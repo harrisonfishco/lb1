@@ -5,6 +5,7 @@
 #include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nu3d/nucamera.h"
 #include "../nu2api/nu3d/nudynamiclight_unk.h"
+#include "../nu2api/nu3d/nulightstate_unk.h"
 #include "../nu2api/nu3d/nurndrlibscene.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/common.h"
@@ -12,20 +13,132 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec4.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gamecamera_unk.h"
+#include "gamepads_unk.h"
 #include "timer_unk.h"
 #include <stdio.h>
 #include <string.h>
+// GLOBAL: LEGOBATMAN 0x00ad0bcc
+static nulight_s *PCShadowCurrentLight = 0;
+extern WORLDINFO_s *WORLD;
+
+i32 Players_AveragePos(struct nuvec_s *position,
+                       struct SOCKPOSITION_s *socket_position);
+
+struct CutStopInfo_unk;
+// GLOBAL: LEGOBATMAN 0x00acb71c
+extern CutStopInfo_unk *g_unk00acb71c;
+// GLOBAL: LEGOBATMAN 0x009cabf4
+extern i32 editor_active;
+
+struct ShadowEditor_s {
+  nuvec_s direction;      // 0x00
+  f32 secondary_strength; // 0x0c
+  f32 spread;             // 0x10
+  f32 falloff;            // 0x14
+  f32 bias;               // 0x18
+  f32 softness;           // 0x1c
+  f32 distance20;         // 0x20
+  f32 distance24;         // 0x24
+  char pad28[0x34 - 0x28];
+  f32 height_offset; // 0x34
+};
+
+struct ShadowLevel_s {
+  char pad0[0x64];
+  u32 flags; // 0x64
+  char pad68[0xd4 - 0x68];
+  i32 mode; // 0xd4
+};
+
+struct ShadowArea_s {
+  char pad0[0x7c];
+  u32 flags; // 0x7c
+};
+
+struct ShadowWorld_s {
+  char pad0[0x12c];
+  ShadowLevel_s *current_level; // 0x12c
+  ShadowArea_s *area;           // 0x130
+  char pad134[0x5284 - 0x134];
+  ShadowEditor_s *shadow_editor; // 0x5284
+};
+
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+
+struct BURN_SET;
+struct BURN_PARAMETERS;
+extern i32 netclient;
+
+struct BurnParams00439fd0 {
+  i32 enabled;
+  i32 w1, w2, w3, w4;
+  f32 intensity;
+  i32 w6, w7, w8, w9, w10, w11, w12, w13, w14, w15, w16, w17, w18, w19, w20;
+};
+struct CutStop00439fd0 {
+  char pad0[0x50];
+  u32 flags;
+};
+struct Light00439fd0 {
+  char pad0[4];
+  u8 enabled;
+};
+struct ShadowEd00439fd0 {
+  char pad0[0x28];
+  f32 c0, c1, c2;
+};
+struct BurnWorld00439fd0 {
+  char pad0[0x2aec];
+  void *burnset;
+};
+struct CutStopInfo_unk;
+extern CutStopInfo_unk *g_unk00acb71c;
+extern f32 FRAMETIME;
+void edrtlCalculateBurnoutEx(struct BURN_SET *set, BURN_PARAMETERS *parameters,
+                             NUVEC *camera_position, f32 frame_time);
+void Unk_SetPostBlock(void *unused, BURN_PARAMETERS *src);
+extern "C" void NuRndrSetShadowCoefficient(i32 index, f32 value);
+void UpdateShadowFlag(void);
+
+// FUNCTION: LEGOBATMAN 0x00439fd0
+void FUN_00439fd0(void *view) {
+  BurnParams00439fd0 parameters;
+  nuvec_s average;
+  parameters.enabled = 0;
+  memset(&parameters.w1, 0, 0x50);
+  if (((CutStop00439fd0 *)g_unk00acb71c == NULL ||
+       (((CutStop00439fd0 *)g_unk00acb71c)->flags & 0x80) == 0) &&
+      ((BurnWorld00439fd0 *)WORLD)->burnset != NULL) {
+    edrtlCalculateBurnoutEx(
+        (struct BURN_SET *)(((BurnWorld00439fd0 *)WORLD)->burnset),
+        (BURN_PARAMETERS *)&parameters,
+        (nuvec_s *)(((char *)(NUVEC *)&global_camera.mtx.m30)), FRAMETIME);
+  }
+  if (parameters.intensity > 0.0f) {
+    Unk_SetPostBlock(view, (BURN_PARAMETERS *)&parameters);
+  }
+  if ((Players_AveragePos(&average, NULL) != 0 || netclient != 0) &&
+      ((Light00439fd0 *)PCShadowCurrentLight)->enabled != 0) {
+    NuRndrSetShadowCoefficient(
+        0, ((ShadowEd00439fd0 *)((ShadowWorld_s *)WORLD)->shadow_editor)->c0);
+    NuRndrSetShadowCoefficient(
+        1, ((ShadowEd00439fd0 *)((ShadowWorld_s *)WORLD)->shadow_editor)->c1);
+    NuRndrSetShadowCoefficient(
+        2, ((ShadowEd00439fd0 *)((ShadowWorld_s *)WORLD)->shadow_editor)->c2);
+    UpdateShadowFlag();
+  }
+}
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0063d930
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x0063d9d0
 static f32 NuCosApprox(i32 angle);
-
-#include "../nu2api/numath/nuvec4.h"
-#include "gamecamera_unk.h"
 
 // The shared empty string, for the two arrays that copy its byte at run time.
 // GLOBAL: LEGOBATMAN 0x00851479
@@ -41,8 +154,6 @@ typedef struct PC_GLOBAL_LIGHTING_STATE { // size 0x78
   NUVEC4 specular_intensity;              // 0x64
   i32 specular_intensity_present;         // 0x74
 } PC_GLOBAL_LIGHTING_STATE;
-#include "../nu2api/nu3d/nulightstate_unk.h"
-#include "gamepads_unk.h"
 
 struct Unk63e9b0GameChar {
   char pad0[0x13c];
@@ -229,8 +340,6 @@ f32 g_unk00ad0bbc = 0.0f;
 i32 (*g_unk00ad0bc0)(Unk63e9b0Obj *) = 0;
 // GLOBAL: LEGOBATMAN 0x00ad0bc8
 i32 g_unk00ad0bc8 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad0bcc
-static nulight_s *PCShadowCurrentLight = 0;
 // GLOBAL: LEGOBATMAN 0x00ad0bd0
 i32 g_unk00ad0bd0 = 0;
 // GLOBAL: LEGOBATMAN 0x00ad0bd4
@@ -266,6 +375,13 @@ static void ZeroLightSetupPrivate(NUVEC *direction0, NUVEC *colour0,
 // Out-of-line copy of LightingSetAmbientLight above (its callers inline it).
 // FUNCTION: LEGOBATMAN 0x0063daa0
 static i32 LightingSetAmbientLight(NUVEC *ambient);
+static __forceinline i32 LightingSetSpecularLight(NUVEC *direction,
+                                                  NUVEC4 *intensity);
+
+// FUNCTION: LEGOBATMAN 0x0063dad0
+static void FUN_0063dad0(NUVEC *direction, NUVEC4 *intensity) {
+  LightingSetSpecularLight(direction, intensity);
+}
 
 // FUNCTION: LEGOBATMAN 0x0063db60
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -645,6 +761,77 @@ void FUN_0063e330(void *c, f32 f, void *a, void *buf) {
   FUN_0058c440((char *)buf);
 }
 
+i32 NuFileExists(char *name);
+void *rtlLoadSet(const char *path, variptr_u *buffer_, void *buffer_end);
+struct BURN_SET *edrtlBurnoutLoad(char *filename, VARIPTR *buffer,
+                                  i32 unused_end);
+
+// FUNCTION: LEGOBATMAN 0x0063e3b0
+void LoadLights(WORLDINFO_s *world, char *path) {
+  char filename[256];
+  sprintf(filename, "%s.rtl", path);
+  if (NuFileExists(filename)) {
+    world->rtl_set = ((void *(*)(char *, variptr_u *, variptr_u))rtlLoadSet)(
+        filename, &world->buf104, world->bufEnd108);
+  } else {
+    world->rtl_set = ((void *(*)(char *, variptr_u *, variptr_u))rtlLoadSet)(
+        "levels\\default.rtl", &world->buf104, world->bufEnd108);
+  }
+  sprintf(filename, "%s.bur", path);
+  world->burnset =
+      ((void *(*)(char *, variptr_u *, variptr_u))edrtlBurnoutLoad)(
+          filename, &world->buf104, world->bufEnd108);
+}
+
+i32 rtlDynamicAlloc(void);
+i32 rtlDynamicSetType(i32 id, i32 type);
+i32 rtlDynamicEnable(i32 id, i32 enabled);
+
+// FUNCTION: LEGOBATMAN 0x0063e470
+void InitGameObjectLights(void) {
+  for (i32 i = 0; i < 64; ++i) {
+    Obj[i].dynamic_light_id = -1;
+    for (i32 j = 0; j < 2; j++) {
+      if (Obj[i].lights[j].light != 0) {
+        NuDynamicLight::destroy(Obj[i].lights[j].light);
+        Obj[i].lights[j].light = 0;
+      }
+    }
+  }
+  GameObject_s *object = Obj;
+  for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
+    if ((object->flags1fc & 1) && (object->flags1fc & 0x1000)) {
+      object->dynamic_light_id = rtlDynamicAlloc();
+      if (object->dynamic_light_id != -1) {
+        rtlDynamicSetType(object->dynamic_light_id, 2);
+        rtlDynamicEnable(object->dynamic_light_id, 0);
+      }
+    }
+  }
+}
+
+extern "C" void rtlDynamicFree(i32 id);
+
+// FUNCTION: LEGOBATMAN 0x0063e540
+void FreeGameObjectLights() {
+  i32 i = 0;
+  GameObject_s *object = Obj;
+  for (; i < HIGHGAMEOBJECT; ++i, ++object) {
+    if ((object->flags1fc & 1) && (object->flags1fc & 0x1000)) {
+      if (object->dynamic_light_id != -1) {
+        rtlDynamicFree(object->dynamic_light_id);
+        object->dynamic_light_id = -1;
+      }
+      for (i32 j = 0; j < 2; j++) {
+        if (object->lights[j].light != 0) {
+          NuDynamicLight::destroy(object->lights[j].light);
+          object->lights[j].light = 0;
+        }
+      }
+    }
+  }
+}
+
 struct PcShadowLightView {
   i32 f0;
   u8 pad4;
@@ -683,7 +870,6 @@ struct LgoObj {
   u32 flags;
 };
 struct WORLDINFO_s;
-extern WORLDINFO_s *WORLD;
 extern i32 FUN_00703d20(void *a, nuvec_s *b, nuvec_s *c, nuvec_s *d);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 
@@ -901,9 +1087,6 @@ struct Unk63f0f0Block {
   u32 f4;
   u32 f5;
 };
-
-i32 Players_AveragePos(struct nuvec_s *position,
-                       struct SOCKPOSITION_s *socket_position);
 f32 NuCameraFOVToFocalLen(f32 fov);
 extern "C" f32 NuCameraCalcAperture(f32 focal, f32 root);
 struct nucamera_s;
@@ -911,18 +1094,12 @@ nucamera_s *NuCameraGetAxes(void);
 numtx_s *NuCameraGetMtx(void);
 void NuVecInvMtxRotateTranslate_00692400(nuvec_s *out, nuvec_s *v, numtx_s *m);
 void Unk_007149e0(NU_POST_DOF_PARAMETERS *src);
-
-struct CutStopInfo_unk;
-// GLOBAL: LEGOBATMAN 0x00acb71c
-extern CutStopInfo_unk *g_unk00acb71c;
 // GLOBAL: LEGOBATMAN 0x00ad7555
 extern u8 CutSceneCameraCTRL;
 // GLOBAL: LEGOBATMAN 0x00ad7556
 extern u8 cutscenecam_usefocusloc;
 // GLOBAL: LEGOBATMAN 0x00ad7558
 extern i32 cutscenecamchange;
-// GLOBAL: LEGOBATMAN 0x009cabf4
-extern i32 editor_active;
 // GLOBAL: LEGOBATMAN 0x00a97c40
 extern f32 dof_fstop;
 // GLOBAL: LEGOBATMAN 0x009c5828
@@ -1055,39 +1232,6 @@ void ShadowLightSetFlag(ShadowObjView *obj) {
   }
   }
 }
-
-struct ShadowEditor_s {
-  nuvec_s direction;      // 0x00
-  f32 secondary_strength; // 0x0c
-  f32 spread;             // 0x10
-  f32 falloff;            // 0x14
-  f32 bias;               // 0x18
-  f32 softness;           // 0x1c
-  f32 distance20;         // 0x20
-  f32 distance24;         // 0x24
-  char pad28[0x34 - 0x28];
-  f32 height_offset; // 0x34
-};
-
-struct ShadowLevel_s {
-  char pad0[0x64];
-  u32 flags; // 0x64
-  char pad68[0xd4 - 0x68];
-  i32 mode; // 0xd4
-};
-
-struct ShadowArea_s {
-  char pad0[0x7c];
-  u32 flags; // 0x7c
-};
-
-struct ShadowWorld_s {
-  char pad0[0x12c];
-  ShadowLevel_s *current_level; // 0x12c
-  ShadowArea_s *area;           // 0x130
-  char pad134[0x5284 - 0x134];
-  ShadowEditor_s *shadow_editor; // 0x5284
-};
 
 #define SHADOW_WORLD ((ShadowWorld_s *)WORLD)
 #define SHADOW_LIGHT ((Unk63dc90Obj *)PCShadowCurrentLight)
@@ -1413,9 +1557,6 @@ void FUN_0063fd30(Unk63fd30Owner *owner) {
     memset(owner->data, 0, 0x6c);
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x00a95fe0
-extern f32 FRAMETIME;
 void FUN_0058e6f0(struct RtlUpdView *view, f32 v);
 
 // from saga-pc legoapi/lighting.cpp LightProcessCharacters
@@ -1443,17 +1584,6 @@ static f32 NuFabs(f32 f);
 static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x00641850
 static i16 NuASin(f32 sin);
-
-extern "C" void rtlDynamicFree(i32 id);
-
-i32 NuFileExists(char *name);
-void *rtlLoadSet(const char *path, variptr_u *buffer_, void *buffer_end);
-struct BURN_SET *edrtlBurnoutLoad(char *filename, VARIPTR *buffer,
-                                  i32 unused_end);
-
-i32 rtlDynamicAlloc(void);
-i32 rtlDynamicSetType(i32 id, i32 type);
-i32 rtlDynamicEnable(i32 id, i32 enabled);
 
 // GLOBAL: LEGOBATMAN 0x00ad0c18
 nuhspecial_s snake_hspecials[3];
@@ -2146,6 +2276,98 @@ have_angle:
     OF(obj, f32, 0x988) = 0.5f;
 }
 
+// GLOBAL: LEGOBATMAN 0x0095fd2c
+extern nuvec_s v001;
+PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
+i32 PlayerItems_DontPickUpItemType(GameObject_s *obj, PLAYERITEMTYPE_s *type);
+
+// FUNCTION: LEGOBATMAN 0x00644ab0
+static char *FUN_00644ab0(GameObject_s *obj, char *w, char *p2) {
+  struct {
+    f32 best;
+    char *found;
+  } res;
+  nuvec_s dv;
+  nuvec_s rot;
+  char *e;
+  i32 i;
+  res.best = 100000.0f;
+  NuVecRotateY(&rot, (nuvec_s *)((f32 *)&v001), OF(obj, u16, 0x5a));
+  e = OF(w, char *, 0x5230);
+  i = 0;
+  res.found = 0;
+  if (e == 0)
+    goto done;
+  i32 n = OF(w, i32, 0x5228);
+  if (i < n) {
+    do {
+      if (p2 != 0) {
+        e = p2;
+        i = n;
+      }
+      u32 fl = OF(e, u32, 0xa0);
+      if ((fl & 1) == 0 && (fl & 0x800000) != 0 && (fl & 0x4000) != 0 &&
+          (fl & 0x8000) != 0 && (OF(e, u16, 0xa8) & 5) != 0 &&
+          (OF(e, i16, 0x10e) == -1 ||
+           OF(obj, i16, 0x15b8) != OF(e, i16, 0x10e))) {
+        u32 pf = OF(OF(OF(obj, void *, 0x54), void *, 0x24), u32, 0x148);
+        void *it;
+        if (((pf & 0x80000000) == 0 || (OF(e, u16, 0xa8) & 4) == 0) &&
+            ((pf & 0x200) == 0 || (OF(obj, u32, 0x1418) & 0x400000) != 0 ||
+             (it = PlayerItemType_FindFromIx(
+                  OF(OF(e, char *, 0xb0), i8, 0x106))) == 0 ||
+             (OF(it, u64, 0x30) & 0x200000) == 0) &&
+            ((OF(e, u8, 0xa8) & 4) == 0 ||
+             (it = PlayerItemType_FindFromIx(
+                  OF(OF(e, char *, 0xb0), i8, 0x106))) == 0 ||
+             PlayerItems_DontPickUpItemType(obj, (PLAYERITEMTYPE_s *)it) ==
+                 0) &&
+            !(OF(e, f32, 0x68) > OF(obj, f32, 0x194))) {
+          f32 d = NuVecDistSqr((nuvec_s *)(e + 0x58),
+                               (nuvec_s *)((char *)obj + 0x80), &dv);
+          if (d < res.best) {
+            f32 r = OF(obj, f32, 0x1dc) + OF(e, f32, 0xb4) + 0.25;
+            if (d < r * r) {
+              if (dv.x * rot.x + dv.z * rot.z > 0.0) {
+                res.best = d;
+                res.found = e;
+              } else if ((OF(e, u8, 0xa8) & 4) != 0) {
+                f32 t = d * 2.0f;
+                if (t < res.best) {
+                  res.best = t;
+                  res.found = e;
+                }
+              }
+            }
+          }
+        }
+      }
+      n = OF(w, i32, 0x5228);
+      i++;
+      e += 0x12c;
+    } while (i < n);
+  }
+  if (Player[0] != 0 && Player[1] != 0 &&
+      ((void *)obj == Player[0] || (void *)obj == (void *)Player[1])) {
+    void *o = (void *)Player[OF(obj, i8, 0x24c) == 0];
+    if (OF(o, i8, 0x9db) == LEGOCONTEXT_SUPERCARRY) {
+      e = OF(o, char *, 0x9bc);
+      if ((OF(e, u8, 0xa8) & 2) != 0) {
+        f32 d = NuVecDistSqr((nuvec_s *)(e + 0x58),
+                             (nuvec_s *)((char *)obj + 0x80), &dv);
+        if (d < res.best) {
+          f32 r = OF(obj, f32, 0x1dc) + OF(e, f32, 0xb4) + 0.25;
+          if (d < r * r && rot.z * dv.z + rot.x * dv.x > 0.0) {
+            res.found = e;
+          }
+        }
+      }
+    }
+  }
+done:
+  return res.found;
+}
+
 u16 SeekRot(u16 current, u16 target, f32 rate);
 u16 TurnRot(u16 current, u16 target, i32 rate, i32 *difference);
 struct Unk00ad1080 *SuperCarry_FindCoopCarryByObj(struct GameObject_s *obj);
@@ -2318,11 +2540,6 @@ i32 FUN_006451c0(GameObject_s *obj, i32 target) {
   }
   return 1;
 }
-
-// GLOBAL: LEGOBATMAN 0x0095fd2c
-extern nuvec_s v001;
-PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
-i32 PlayerItems_DontPickUpItemType(GameObject_s *obj, PLAYERITEMTYPE_s *type);
 static char *FUN_00644ab0(GameObject_s *obj, char *w, char *p2);
 
 // Keeps FUN_00644ab0 alive and static until its callers (0x00645f20 ..
@@ -2331,220 +2548,4 @@ char *Unk_InlineUser_00644ab0(GameObject_s *obj, char *w, char *p) {
   char *a = FUN_00644ab0(obj, w, 0);
   char *b = FUN_00644ab0(obj, w, p);
   return a ? a : b;
-}
-
-struct BURN_SET;
-struct BURN_PARAMETERS;
-extern i32 netclient;
-
-struct BurnParams00439fd0 {
-  i32 enabled;
-  i32 w1, w2, w3, w4;
-  f32 intensity;
-  i32 w6, w7, w8, w9, w10, w11, w12, w13, w14, w15, w16, w17, w18, w19, w20;
-};
-struct CutStop00439fd0 {
-  char pad0[0x50];
-  u32 flags;
-};
-struct Light00439fd0 {
-  char pad0[4];
-  u8 enabled;
-};
-struct ShadowEd00439fd0 {
-  char pad0[0x28];
-  f32 c0, c1, c2;
-};
-struct BurnWorld00439fd0 {
-  char pad0[0x2aec];
-  void *burnset;
-};
-struct CutStopInfo_unk;
-extern CutStopInfo_unk *g_unk00acb71c;
-extern f32 FRAMETIME;
-void edrtlCalculateBurnoutEx(struct BURN_SET *set, BURN_PARAMETERS *parameters,
-                             NUVEC *camera_position, f32 frame_time);
-void Unk_SetPostBlock(void *unused, BURN_PARAMETERS *src);
-extern "C" void NuRndrSetShadowCoefficient(i32 index, f32 value);
-void UpdateShadowFlag(void);
-
-// FUNCTION: LEGOBATMAN 0x00439fd0
-void FUN_00439fd0(void *view) {
-  BurnParams00439fd0 parameters;
-  nuvec_s average;
-  parameters.enabled = 0;
-  memset(&parameters.w1, 0, 0x50);
-  if (((CutStop00439fd0 *)g_unk00acb71c == NULL ||
-       (((CutStop00439fd0 *)g_unk00acb71c)->flags & 0x80) == 0) &&
-      ((BurnWorld00439fd0 *)WORLD)->burnset != NULL) {
-    edrtlCalculateBurnoutEx(
-        (struct BURN_SET *)(((BurnWorld00439fd0 *)WORLD)->burnset),
-        (BURN_PARAMETERS *)&parameters,
-        (nuvec_s *)(((char *)(NUVEC *)&global_camera.mtx.m30)), FRAMETIME);
-  }
-  if (parameters.intensity > 0.0f) {
-    Unk_SetPostBlock(view, (BURN_PARAMETERS *)&parameters);
-  }
-  if ((Players_AveragePos(&average, NULL) != 0 || netclient != 0) &&
-      ((Light00439fd0 *)PCShadowCurrentLight)->enabled != 0) {
-    NuRndrSetShadowCoefficient(
-        0, ((ShadowEd00439fd0 *)((ShadowWorld_s *)WORLD)->shadow_editor)->c0);
-    NuRndrSetShadowCoefficient(
-        1, ((ShadowEd00439fd0 *)((ShadowWorld_s *)WORLD)->shadow_editor)->c1);
-    NuRndrSetShadowCoefficient(
-        2, ((ShadowEd00439fd0 *)((ShadowWorld_s *)WORLD)->shadow_editor)->c2);
-    UpdateShadowFlag();
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x0063dad0
-static void FUN_0063dad0(NUVEC *direction, NUVEC4 *intensity) {
-  LightingSetSpecularLight(direction, intensity);
-}
-
-// FUNCTION: LEGOBATMAN 0x0063e3b0
-void LoadLights(WORLDINFO_s *world, char *path) {
-  char filename[256];
-  sprintf(filename, "%s.rtl", path);
-  if (NuFileExists(filename)) {
-    world->rtl_set = ((void *(*)(char *, variptr_u *, variptr_u))rtlLoadSet)(
-        filename, &world->buf104, world->bufEnd108);
-  } else {
-    world->rtl_set = ((void *(*)(char *, variptr_u *, variptr_u))rtlLoadSet)(
-        "levels\\default.rtl", &world->buf104, world->bufEnd108);
-  }
-  sprintf(filename, "%s.bur", path);
-  world->burnset =
-      ((void *(*)(char *, variptr_u *, variptr_u))edrtlBurnoutLoad)(
-          filename, &world->buf104, world->bufEnd108);
-}
-
-// FUNCTION: LEGOBATMAN 0x0063e470
-void InitGameObjectLights(void) {
-  for (i32 i = 0; i < 64; ++i) {
-    Obj[i].dynamic_light_id = -1;
-    for (i32 j = 0; j < 2; j++) {
-      if (Obj[i].lights[j].light != 0) {
-        NuDynamicLight::destroy(Obj[i].lights[j].light);
-        Obj[i].lights[j].light = 0;
-      }
-    }
-  }
-  GameObject_s *object = Obj;
-  for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
-    if ((object->flags1fc & 1) && (object->flags1fc & 0x1000)) {
-      object->dynamic_light_id = rtlDynamicAlloc();
-      if (object->dynamic_light_id != -1) {
-        rtlDynamicSetType(object->dynamic_light_id, 2);
-        rtlDynamicEnable(object->dynamic_light_id, 0);
-      }
-    }
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x0063e540
-void FreeGameObjectLights() {
-  i32 i = 0;
-  GameObject_s *object = Obj;
-  for (; i < HIGHGAMEOBJECT; ++i, ++object) {
-    if ((object->flags1fc & 1) && (object->flags1fc & 0x1000)) {
-      if (object->dynamic_light_id != -1) {
-        rtlDynamicFree(object->dynamic_light_id);
-        object->dynamic_light_id = -1;
-      }
-      for (i32 j = 0; j < 2; j++) {
-        if (object->lights[j].light != 0) {
-          NuDynamicLight::destroy(object->lights[j].light);
-          object->lights[j].light = 0;
-        }
-      }
-    }
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00644ab0
-static char *FUN_00644ab0(GameObject_s *obj, char *w, char *p2) {
-  struct {
-    f32 best;
-    char *found;
-  } res;
-  nuvec_s dv;
-  nuvec_s rot;
-  char *e;
-  i32 i;
-  res.best = 100000.0f;
-  NuVecRotateY(&rot, (nuvec_s *)((f32 *)&v001), OF(obj, u16, 0x5a));
-  e = OF(w, char *, 0x5230);
-  i = 0;
-  res.found = 0;
-  if (e == 0)
-    goto done;
-  i32 n = OF(w, i32, 0x5228);
-  if (i < n) {
-    do {
-      if (p2 != 0) {
-        e = p2;
-        i = n;
-      }
-      u32 fl = OF(e, u32, 0xa0);
-      if ((fl & 1) == 0 && (fl & 0x800000) != 0 && (fl & 0x4000) != 0 &&
-          (fl & 0x8000) != 0 && (OF(e, u16, 0xa8) & 5) != 0 &&
-          (OF(e, i16, 0x10e) == -1 ||
-           OF(obj, i16, 0x15b8) != OF(e, i16, 0x10e))) {
-        u32 pf = OF(OF(OF(obj, void *, 0x54), void *, 0x24), u32, 0x148);
-        void *it;
-        if (((pf & 0x80000000) == 0 || (OF(e, u16, 0xa8) & 4) == 0) &&
-            ((pf & 0x200) == 0 || (OF(obj, u32, 0x1418) & 0x400000) != 0 ||
-             (it = PlayerItemType_FindFromIx(
-                  OF(OF(e, char *, 0xb0), i8, 0x106))) == 0 ||
-             (OF(it, u64, 0x30) & 0x200000) == 0) &&
-            ((OF(e, u8, 0xa8) & 4) == 0 ||
-             (it = PlayerItemType_FindFromIx(
-                  OF(OF(e, char *, 0xb0), i8, 0x106))) == 0 ||
-             PlayerItems_DontPickUpItemType(obj, (PLAYERITEMTYPE_s *)it) ==
-                 0) &&
-            !(OF(e, f32, 0x68) > OF(obj, f32, 0x194))) {
-          f32 d = NuVecDistSqr((nuvec_s *)(e + 0x58),
-                               (nuvec_s *)((char *)obj + 0x80), &dv);
-          if (d < res.best) {
-            f32 r = OF(obj, f32, 0x1dc) + OF(e, f32, 0xb4) + 0.25;
-            if (d < r * r) {
-              if (dv.x * rot.x + dv.z * rot.z > 0.0) {
-                res.best = d;
-                res.found = e;
-              } else if ((OF(e, u8, 0xa8) & 4) != 0) {
-                f32 t = d * 2.0f;
-                if (t < res.best) {
-                  res.best = t;
-                  res.found = e;
-                }
-              }
-            }
-          }
-        }
-      }
-      n = OF(w, i32, 0x5228);
-      i++;
-      e += 0x12c;
-    } while (i < n);
-  }
-  if (Player[0] != 0 && Player[1] != 0 &&
-      ((void *)obj == Player[0] || (void *)obj == (void *)Player[1])) {
-    void *o = (void *)Player[OF(obj, i8, 0x24c) == 0];
-    if (OF(o, i8, 0x9db) == LEGOCONTEXT_SUPERCARRY) {
-      e = OF(o, char *, 0x9bc);
-      if ((OF(e, u8, 0xa8) & 2) != 0) {
-        f32 d = NuVecDistSqr((nuvec_s *)(e + 0x58),
-                             (nuvec_s *)((char *)obj + 0x80), &dv);
-        if (d < res.best) {
-          f32 r = OF(obj, f32, 0x1dc) + OF(e, f32, 0xb4) + 0.25;
-          if (d < r * r && rot.z * dv.z + rot.x * dv.x > 0.0) {
-            res.found = e;
-          }
-        }
-      }
-    }
-  }
-done:
-  return res.found;
 }

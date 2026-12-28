@@ -6,18 +6,16 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "splinepos_unk.h"
 #include "timer_unk.h"
+#include <stddef.h>
+#include <stdlib.h>
 
 // FUNCTION: LEGOBATMAN 0x005e23d0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-#include "../nu2api/numath/nuvec.h"
-#include "splinepos_unk.h"
-
-#include <stddef.h>
-#include <stdlib.h>
 
 // GLOBAL: LEGOBATMAN 0x00961714
 f32 g_unk00961714 = 2.0f;
@@ -405,6 +403,25 @@ i32 FUN_005e2c60(Unk005e2c60Obj *o) {
       10.0;
   o->f1444 = (o->f950 - o->f194) * 10.0;
   return 1;
+}
+
+struct ClimbType_s {
+  u32 flags; // 0x00
+  u8 pad4[0x1c - 4];
+};
+
+// FUNCTION: LEGOBATMAN 0x005e2ce0
+i32 ClimbType_Allowed(void *obj, u32 type) {
+  if (type <= 0x1f && (ClimbTypes[type].flags & 0x10000)) {
+    if (type == 5) {
+      if ((*(i32(*(*))(void *obj)) & ClimbCheckFn) == NULL)
+        return 0;
+      if ((*(i32(*(*))(void *obj)) & ClimbCheckFn)(obj) == 0)
+        return 0;
+    }
+    return 1;
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x005e2d30
@@ -1444,11 +1461,6 @@ struct World005e4c60 {
   char pad1[0x478c - 0x2bfc];
   CLIMB_SYSTEM *climb;
 };
-
-struct ClimbType_s {
-  u32 flags; // 0x00
-  u8 pad4[0x1c - 4];
-};
 extern "C" NUVEC ShadNorm;
 
 // FUNCTION: LEGOBATMAN 0x005e49d0
@@ -1600,20 +1612,6 @@ CLIMB_SLOT *FindClimbObject(CLIMB_SYSTEM *system, AIPATHCNX_s *connection) {
     }
   }
   return NULL;
-}
-
-// FUNCTION: LEGOBATMAN 0x005e2ce0
-i32 ClimbType_Allowed(void *obj, u32 type) {
-  if (type <= 0x1f && (ClimbTypes[type].flags & 0x10000)) {
-    if (type == 5) {
-      if ((*(i32(*(*))(void *obj)) & ClimbCheckFn) == NULL)
-        return 0;
-      if ((*(i32(*(*))(void *obj)) & ClimbCheckFn)(obj) == 0)
-        return 0;
-    }
-    return 1;
-  }
-  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x005e4dc0

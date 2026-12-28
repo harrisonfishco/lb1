@@ -106,22 +106,6 @@ void *GameAntnode_CreateSys(void *world, AntVari_s *buffer, AntVari_s *end,
   return system;
 }
 
-struct Unk65dc50Player {
-  char pad0[0x84];
-  f32 y;
-};
-struct Unk65dc50Box {
-  char pad0[0x14c];
-  f32 x0;
-  char pad150[4];
-  f32 z0;
-  f32 x1;
-  char pad15c[4];
-  f32 z1;
-};
-// GLOBAL: LEGOBATMAN 0x00ab3960
-extern GameObject_s *Player[8];
-
 typedef struct antinodesys_s {
   u8 unknown_00[4];        // 0x00
   struct antinode_s *used; // 0x04
@@ -151,6 +135,50 @@ typedef struct antinode_s { // size 0x40
   struct antinode_s *next;  // 0x38
   u8 unknown_3c[4];         // 0x3c
 } ANTINODE;
+
+// from saga-pc legoapi/gameantinode.cpp
+// FUNCTION: LEGOBATMAN 0x0065d9b0
+void GameAntinode_UnregisterAntiNode(void *opaque_system, void *opaque_node) {
+  ANTINODESYS *system = (ANTINODESYS *)opaque_system;
+  ANTINODE *node = (ANTINODE *)opaque_node;
+  ANTINODE *previous;
+  if (!system || !system->used || !node) {
+    return;
+  }
+  previous = system->used;
+  if (previous == node) {
+    system->used = previous->next;
+    node->next = system->free;
+    system->free = node;
+  } else {
+    while (previous->next) {
+      if (previous->next == node) {
+        previous->next = node->next;
+        node->next = system->free;
+        system->free = node;
+        break;
+      }
+      previous = previous->next;
+    }
+  }
+  system->count--;
+}
+
+struct Unk65dc50Player {
+  char pad0[0x84];
+  f32 y;
+};
+struct Unk65dc50Box {
+  char pad0[0x14c];
+  f32 x0;
+  char pad150[4];
+  f32 z0;
+  f32 x1;
+  char pad15c[4];
+  f32 z1;
+};
+// GLOBAL: LEGOBATMAN 0x00ab3960
+extern GameObject_s *Player[8];
 
 void GameAntinode_UnregisterAntiNode(void *opaque_system, void *opaque_node);
 
@@ -446,34 +474,6 @@ typedef struct antinode_data_s { // size 0x24
   u8 shape;                      // 0x22
   u8 mode;                       // 0x23
 } ANTINODE_DATA;
-
-// from saga-pc legoapi/gameantinode.cpp
-// FUNCTION: LEGOBATMAN 0x0065d9b0
-void GameAntinode_UnregisterAntiNode(void *opaque_system, void *opaque_node) {
-  ANTINODESYS *system = (ANTINODESYS *)opaque_system;
-  ANTINODE *node = (ANTINODE *)opaque_node;
-  ANTINODE *previous;
-  if (!system || !system->used || !node) {
-    return;
-  }
-  previous = system->used;
-  if (previous == node) {
-    system->used = previous->next;
-    node->next = system->free;
-    system->free = node;
-  } else {
-    while (previous->next) {
-      if (previous->next == node) {
-        previous->next = node->next;
-        node->next = system->free;
-        system->free = node;
-        break;
-      }
-      previous = previous->next;
-    }
-  }
-  system->count--;
-}
 
 void *GameAntinode_RegisterAntiNode(void *, NUVEC *, f32, f32, f32, u16, i32,
                                     f32);

@@ -851,38 +851,10 @@ void CS_play_sfx(NUFPAR *fp) {
     }
   }
 }
-
-// FUNCTION: LEGOBATMAN 0x006194f0
-void CS_next_cut_scene(NUFPAR *parser) {
-  if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 0x40 &&
-      NuStrICmp(parser->word_buf, CS_CutInfo->next_cutscene) != 0) {
-    NuStrCpy(CS_CutInfo->next_cutscene, parser->word_buf);
-    CS_CutInfo->linked_audio = 1;
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00619570
-void CS_level_intro(NUFPAR *parser) { CS_CutInfo->flags |= 0x1000; }
-
-// FUNCTION: LEGOBATMAN 0x00619580
-void CS_nearclip(NUFPAR *parser) {
-  CS_CutInfo->near_clip = NuFParGetFloat(parser);
-}
-
-// FUNCTION: LEGOBATMAN 0x006195a0
-void CS_farclip(NUFPAR *parser) {
-  CS_CutInfo->far_clip = (u16)NuFParGetInt(parser);
-}
-
-// FUNCTION: LEGOBATMAN 0x006195c0
-void CS_hold_audio(NUFPAR *parser) { CS_CutInfo->linked_audio = 1; }
-
-LEVELDATA *Level_FindByName(char *name, i32 *idx_out);
 LEVELDATA *Area_FindStatusLevel(AREADATA *area, i32 *indexDest);
 
 // GLOBAL: LEGOBATMAN 0x00aca8b4
 extern LEVELDATA_s *BatcaveLevelE;
-extern LEVELDATA *LDataList;
 extern AREADATA *ADataList;
 
 // FUNCTION: LEGOBATMAN 0x006193f0
@@ -913,6 +885,34 @@ void CS_goto_level(NUFPAR *parser) {
 void CS_skipto_level(NUFPAR *parser) {
   CS_level(parser, &CS_CutInfo->skip_level);
 }
+
+// FUNCTION: LEGOBATMAN 0x006194f0
+void CS_next_cut_scene(NUFPAR *parser) {
+  if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 0x40 &&
+      NuStrICmp(parser->word_buf, CS_CutInfo->next_cutscene) != 0) {
+    NuStrCpy(CS_CutInfo->next_cutscene, parser->word_buf);
+    CS_CutInfo->linked_audio = 1;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00619570
+void CS_level_intro(NUFPAR *parser) { CS_CutInfo->flags |= 0x1000; }
+
+// FUNCTION: LEGOBATMAN 0x00619580
+void CS_nearclip(NUFPAR *parser) {
+  CS_CutInfo->near_clip = NuFParGetFloat(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x006195a0
+void CS_farclip(NUFPAR *parser) {
+  CS_CutInfo->far_clip = (u16)NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x006195c0
+void CS_hold_audio(NUFPAR *parser) { CS_CutInfo->linked_audio = 1; }
+
+LEVELDATA *Level_FindByName(char *name, i32 *idx_out);
+extern LEVELDATA *LDataList;
 
 // FUNCTION: LEGOBATMAN 0x006195d0
 void CS_tex_anim(NUFPAR *fp) {

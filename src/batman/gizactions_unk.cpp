@@ -10,15 +10,22 @@
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/sfx_unk.h"
 #include "../gameapi/timer_unk.h"
+#include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nufile/nufpar.h"
+#include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig.h"
+#include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
+#include "leveldata_unk.h"
 #include "worldinfo_unk.h"
+#include <stddef.h>
+#include <string.h>
 // GLOBAL: LEGOBATMAN 0x00a96060
 extern TIMER_s g_unk00a96060;
-#include <stddef.h>
 
 struct GIZFORCE_s;
 
@@ -432,12 +439,6 @@ static void GizActions_PlayRadio(GIZFLOW_s *flow, FLOWBOX_s *box, char **args,
     PlayRadio(special, blowup, loop);
 }
 
-#include "../nu2api/nufile/nufpar.h"
-#include "../nu2api/numath/nuinline_unk.h"
-#include "../nu2api/numath/nutrig_unk.h"
-#include "worldinfo_unk.h"
-#include <stddef.h>
-
 struct GIZACTIONDEFN_s {
   char *name;
   void *action;
@@ -706,6 +707,39 @@ static void GizActions_ActivateBelt(GIZFLOW_s *flow, FLOWBOX_s *box,
     }
   }
   *(i32 *)((u8 *)WorldInfo_CurrentlyActive() + 0x5304) = active;
+}
+
+SOCK_s *FindSock(SOCKSYS_s *sys, char *name);
+void SockOn(SOCKSYS_s *sys, i32 index);
+void SockOff(SOCKSYS_s *sys, i32 index);
+
+// FUNCTION: LEGOBATMAN 0x004847e0
+static void GizActions_EnableSock(GIZFLOW_s *unused0, FLOWBOX_s *unused1,
+                                  char **params, i32 count) {
+  i32 i;
+  i32 enabled = 1;
+  i32 index = -1;
+  for (i = 0; i < count; ++i) {
+    char *value = NuStrIStr(params[i], "ix=");
+    if (value != 0) {
+      index = (i32)NuAToF(value + 3);
+    } else {
+      value = NuStrIStr(params[i], "name=");
+      if (value != 0) {
+        SOCK_s *sock = FindSock(WORLD->sock_sys, value + 5);
+        if (sock != 0) {
+          index = sock - WORLD->sock_sys->socks;
+        }
+      } else if (NuStrIStr(params[i], "FALSE") != 0) {
+        enabled = 0;
+      }
+    }
+  }
+  if (enabled != 0) {
+    SockOn(WORLD->sock_sys, index);
+  } else {
+    SockOff(WORLD->sock_sys, index);
+  }
 }
 
 struct GRABBERSYS_s {
@@ -1037,7 +1071,6 @@ void NuFParDestroy(NUFPAR *parser);
 
 char *NuSpecialGetName(nuhspecial_s *sp);
 
-#include <string.h>
 struct Unk486120View {
   char pad0[0xb8c];
   void *buf;
@@ -1133,10 +1166,6 @@ void GizForceSFX_Configure(WORLDINFO_s *world, char *config) {
 // The gizmo callbacks (Mac GizForces_* / GizmoForce_*), named by their
 // RegisterGizmo 0x48a620 slot.
 
-#include "../nu2api/gamelib/socksys_unk.h"
-#include "leveldata_unk.h"
-#include <string.h>
-
 typedef struct GIZFORCEPROGRESS_s {
   u32 a0[4];    // 0x00
   u32 a10[4];   // 0x10
@@ -1174,39 +1203,6 @@ i32 GizmoFileReadGameAnimSet(GAMEANIMSET *set, char *world,
 i32 GizmoBlowupGetNameTableId(char *name);
 i32 GizmoFileReadName(char *name);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 a);
-
-SOCK_s *FindSock(SOCKSYS_s *sys, char *name);
-void SockOn(SOCKSYS_s *sys, i32 index);
-void SockOff(SOCKSYS_s *sys, i32 index);
-
-// FUNCTION: LEGOBATMAN 0x004847e0
-static void GizActions_EnableSock(GIZFLOW_s *unused0, FLOWBOX_s *unused1,
-                                  char **params, i32 count) {
-  i32 i;
-  i32 enabled = 1;
-  i32 index = -1;
-  for (i = 0; i < count; ++i) {
-    char *value = NuStrIStr(params[i], "ix=");
-    if (value != 0) {
-      index = (i32)NuAToF(value + 3);
-    } else {
-      value = NuStrIStr(params[i], "name=");
-      if (value != 0) {
-        SOCK_s *sock = FindSock(WORLD->sock_sys, value + 5);
-        if (sock != 0) {
-          index = sock - WORLD->sock_sys->socks;
-        }
-      } else if (NuStrIStr(params[i], "FALSE") != 0) {
-        enabled = 0;
-      }
-    }
-  }
-  if (enabled != 0) {
-    SockOn(WORLD->sock_sys, index);
-  } else {
-    SockOff(WORLD->sock_sys, index);
-  }
-}
 
 // FUNCTION: LEGOBATMAN 0x004864a0
 // No Mac symbol; strncpy order (dst, src, size) is the one whose caller
@@ -1485,7 +1481,6 @@ struct Unk00487280Player {
   u8 b82;
 };
 
-#include "../nu2api/numath/nuvec.h"
 struct Unk004870b0Node {
   Unk004870b0Node *next;
   char special[4];

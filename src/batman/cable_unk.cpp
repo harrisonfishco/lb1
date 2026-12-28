@@ -99,15 +99,6 @@ static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x004160f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// GLOBAL: LEGOBATMAN 0x00ab3980
-extern GameObject_s *player;
-// GLOBAL: LEGOBATMAN 0x00ab3984
-extern GameObject_s *player2;
-// GLOBAL: LEGOBATMAN 0x00ab3960
-extern GameObject_s *Player[8];
-
-void GameCam_Blend(GAMECAMERA_s *cam, f32 time, f32 delay, i32 flags);
-
 struct CableWorldView {
   char pad[0x130];
   struct CableWorldInner *inner;
@@ -116,9 +107,36 @@ struct CableWorldInner {
   char pad[0x7c];
   u32 flags;
 };
-struct Unk418870World;
 // GLOBAL: LEGOBATMAN 0x009ca900
 extern CableWorldInner *AREA_9ca900;
+extern WORLDINFO_s *WORLD;
+// FUNCTION: LEGOBATMAN 0x00416120
+void CableInitScale(void) {
+  memset(g_unk009c44c0, 0, 0xfe0);
+  CableWorldView *w = (CableWorldView *)WORLD;
+  if (w && *(i32 *)((u8 *)w + 0x130) != 0 &&
+      (((CableWorldView *)WORLD)->inner->flags & 4)) {
+    g_unk009c54ac = 0.15f;
+  } else if (w->inner == AREA_9ca900) {
+    g_unk009c54ac = 0.7f;
+  } else {
+    g_unk009c54ac = 1.0f;
+  }
+  g_unk00936038 = g_unk00936028 * g_unk009c54ac;
+  g_unk0093603c = g_unk0093602c * g_unk009c54ac;
+  g_unk00936040 = g_unk00936030 * g_unk009c54ac;
+  g_unk00936044 = g_unk00936034 * g_unk009c54ac;
+}
+
+// GLOBAL: LEGOBATMAN 0x00ab3980
+extern GameObject_s *player;
+// GLOBAL: LEGOBATMAN 0x00ab3984
+extern GameObject_s *player2;
+// GLOBAL: LEGOBATMAN 0x00ab3960
+extern GameObject_s *Player[8];
+
+void GameCam_Blend(GAMECAMERA_s *cam, f32 time, f32 delay, i32 flags);
+struct Unk418870World;
 
 // FUNCTION: LEGOBATMAN 0x004161e0
 CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx,
@@ -1050,24 +1068,6 @@ struct Unk418870World {
   Unk418870Table *table;
 };
 struct WORLDINFO_s;
-extern WORLDINFO_s *WORLD;
-// FUNCTION: LEGOBATMAN 0x00416120
-void CableInitScale(void) {
-  memset(g_unk009c44c0, 0, 0xfe0);
-  CableWorldView *w = (CableWorldView *)WORLD;
-  if (w && *(i32 *)((u8 *)w + 0x130) != 0 &&
-      (((CableWorldView *)WORLD)->inner->flags & 4)) {
-    g_unk009c54ac = 0.15f;
-  } else if (w->inner == AREA_9ca900) {
-    g_unk009c54ac = 0.7f;
-  } else {
-    g_unk009c54ac = 1.0f;
-  }
-  g_unk00936038 = g_unk00936028 * g_unk009c54ac;
-  g_unk0093603c = g_unk0093602c * g_unk009c54ac;
-  g_unk00936040 = g_unk00936030 * g_unk009c54ac;
-  g_unk00936044 = g_unk00936034 * g_unk009c54ac;
-}
 
 // FUNCTION: LEGOBATMAN 0x00418870
 Unk418870Slot *Unk_00418870(char *obj, i32 unused, f32 radius) {

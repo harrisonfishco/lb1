@@ -798,6 +798,28 @@ void Bolt_End(BOLT *bolt, i32 run_callback) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x005e8700
+// Adds a bolt type to the first free world slot (inlined on the Mac); type in
+// eax, the world on the stack.
+static void Unk005e8700(BoltTypeKw_s *type, BTWorld_s *world) {
+  if (type == 0)
+    return;
+  for (i32 i = 0; i < 8; i++) {
+    if (NuStrLen(world->bolt_types[i].name) == 0) {
+      world->bolt_types[i] = *type;
+      return;
+    }
+  }
+}
+
+i32 NuFParGetWord(NUFPAR *parser);
+
+// FUNCTION: LEGOBATMAN 0x005e8750
+void BT_name(NUFPAR *parser) {
+  if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) <= 15)
+    NuStrCpy(BT_bolttype->name, parser->word_buf);
+}
+
 struct Unk5e9370Inner {
   char pad0[0x24c];
   u8 kind;
@@ -884,8 +906,6 @@ void BT_gravity(NUFPAR *parser) {
 void BT_rand_angle(NUFPAR *parser) {
   BT_bolttype->rand_angle = (i32)(NuFParGetFloat(parser) * 182.04445f);
 }
-
-i32 NuFParGetWord(NUFPAR *parser);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 i32 PARTLookupType(char *name);
 i32 LookupDebrisEffect(char *name);
@@ -1388,26 +1408,6 @@ void Bolt_AddDeflectedBolt(BOLT *bolt, NUVEC *incoming, NUVEC *normal,
       processed[created->index] = 1;
     }
   }
-}
-
-// FUNCTION: LEGOBATMAN 0x005e8700
-// Adds a bolt type to the first free world slot (inlined on the Mac); type in
-// eax, the world on the stack.
-static void Unk005e8700(BoltTypeKw_s *type, BTWorld_s *world) {
-  if (type == 0)
-    return;
-  for (i32 i = 0; i < 8; i++) {
-    if (NuStrLen(world->bolt_types[i].name) == 0) {
-      world->bolt_types[i] = *type;
-      return;
-    }
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x005e8750
-void BT_name(NUFPAR *parser) {
-  if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) <= 15)
-    NuStrCpy(BT_bolttype->name, parser->word_buf);
 }
 
 // FUNCTION: LEGOBATMAN 0x005e8ed0

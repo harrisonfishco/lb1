@@ -600,6 +600,24 @@ struct Unk_0052a230_s {
 // FUNCTION: LEGOBATMAN 0x0052a230
 i32 Unk_0052a230_s::Get() { return value == 0; }
 
+// TCS layout, from saga-pc nu2api/nuwin32/d3dCore.h; only the field the
+// getter below reads is kept (full struct starts the CD3DCore globals).
+typedef struct PC_DEVICE_BACKEND { // size 0x700
+  u8 pad00[0x638];                 // 0x000
+  i32 multisample_index;           // 0x638
+  u8 multisample_enabled;          // 0x63c
+  u8 pad3d[3];
+  i32 multisample_quality[5]; // 0x640
+
+  u32 GetMultisampleType();
+  bool SupportsMultisample(i32 type);
+} PC_DEVICE_BACKEND;
+
+// FUNCTION: LEGOBATMAN 0x0052a240
+inline bool PC_DEVICE_BACKEND::SupportsMultisample(i32 type) {
+  return multisample_enabled && multisample_quality[type] != -1;
+}
+
 struct Unk_0052a270_s {
   u8 unk_00[0x66c];
   u8 value; // 0x66c
@@ -768,19 +786,6 @@ CD3DCoreGrab::CD3DCoreGrab() {
   }
   f740 = -1;
 }
-
-// TCS layout, from saga-pc nu2api/nuwin32/d3dCore.h; only the field the
-// getter below reads is kept (full struct starts the CD3DCore globals).
-typedef struct PC_DEVICE_BACKEND { // size 0x700
-  u8 pad00[0x638];                 // 0x000
-  i32 multisample_index;           // 0x638
-  u8 multisample_enabled;          // 0x63c
-  u8 pad3d[3];
-  i32 multisample_quality[5]; // 0x640
-
-  u32 GetMultisampleType();
-  bool SupportsMultisample(i32 type);
-} PC_DEVICE_BACKEND;
 
 typedef struct GRAPHICS_DISPLAY_MODE { // size 0x10
   u32 width;                           // 0x0
@@ -1043,11 +1048,6 @@ u16 Unk_0052abe0_s::Unk_0052abe0() {
     return f100;
   }
   return 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x0052a240
-inline bool PC_DEVICE_BACKEND::SupportsMultisample(i32 type) {
-  return multisample_enabled && multisample_quality[type] != -1;
 }
 
 struct RndrTexState006ec890;

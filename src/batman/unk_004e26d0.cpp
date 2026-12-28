@@ -28,6 +28,9 @@ static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x004e27b0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
+// FUNCTION: LEGOBATMAN 0x004e27e0
+void Unk_ClearShort_004e27e0(void) { (*(short *)g_Unk_009ccafc_bytes) = 0; }
+
 // FUNCTION: LEGOBATMAN 0x004e27f0
 void Unk_Shift_004e27f0(void) {
   g_Unk_009ccafc_bytes[0] = g_Unk_009ccafc_bytes[1];
@@ -359,9 +362,6 @@ void FUN_004e3060(char *actor, char *state, char *src, char *desc, f32 amount,
 
 // FUNCTION: LEGOBATMAN 0x004e3370
 int Unk_ReturnZero_004e3370() { return 0; }
-
-// FUNCTION: LEGOBATMAN 0x004e27e0
-void Unk_ClearShort_004e27e0(void) { (*(short *)g_Unk_009ccafc_bytes) = 0; }
 
 // FUNCTION: LEGOBATMAN 0x004e3380
 i32 Unk_004e3380(void) { return 0; }

@@ -1,11 +1,20 @@
 // gameapi/sfx_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nufloat.h"
+#include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig.h"
+#include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numusic/debris_types.h"
 #include "../nu2api/numusic/numusic_types.h"
 #include "../nu2api/numusic/sfx_id.h"
+#include "anim_unk.h"
 #include "basething_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
@@ -30,19 +39,10 @@ typedef struct WORLDINFO_s {
 i32 NuFileExists(char *name);
 i32 SpecialSfxLoad(char *path, WORLDINFO_s *world_);
 
-#include "../nu2api/numath/nuinline_unk.h"
-#include "../nu2api/numath/nutrig_unk.h"
-#include "../nu2api/numath/nuvec.h"
-
-#include "../nu2api/numath/numtx.h"
-
 void AddVariableShotDebrisEffectTimed5(i32, NUVEC *, NUVEC *, NUVEC *, i32, f32,
                                        NUMTX *, NUMTX *, u16, i8);
 
 extern f32 g_debrisSetterF32;
-
-#include "../nu2api/nufile/nufpar.h"
-#include "../nu2api/numath/numtx_inline_unk.h"
 
 struct SfxMtxEntry {
   char pad0[0x40];
@@ -118,8 +118,6 @@ void FUN_006928c0(NUVEC *out, NUVEC *v, NUMTX *m);
 void FUN_006eea60(DEBRIS_INFO *);
 // GLOBAL: LEGOBATMAN 0x0095dedc
 extern i32 debrisseed;
-
-#include "../nu2api/numusic/debris_types.h"
 
 void FUN_0055bb40();
 // GLOBAL: LEGOBATMAN 0x00a28c74
@@ -2324,6 +2322,73 @@ void LoadSpecialSfxFile(WORLDINFO *world) {
   }
 }
 
+NUFPAR *NuFParCreate(char *file);
+i32 NuFParGetLine(NUFPAR *parser);
+i32 NuFParGetWord(NUFPAR *parser);
+i32 NuFParGetInt(NUFPAR *parser);
+f32 NuFParGetFloat(NUFPAR *parser);
+void NuFParDestroy(NUFPAR *parser);
+i32 CharIDFromName(char *name);
+i32 ActionFromName(const char *name);
+
+typedef struct CHARPIVOT_s {
+  i16 action;       // 0x00
+  i16 locator;      // 0x02
+  f32 start_frame;  // 0x04
+  f32 end_frame;    // 0x08
+  i16 character_id; // 0x0c
+  u16 pad;
+} CHARPIVOT;
+
+// GLOBAL: LEGOBATMAN 0x00ad2a54
+static CHARPIVOT *CharPivot;
+
+// FUNCTION: LEGOBATMAN 0x006754c0
+void CharPivot_Init(char *file, VARIPTR *buf) {
+  i32 count = 0;
+  CharPivot = 0;
+  if (file == 0)
+    return;
+  NUFPAR *parser = NuFParCreate(file);
+  if (parser == 0)
+    return;
+  buf->addr = (buf->addr + 3) & ~3;
+  CharPivot = (CHARPIVOT *)buf->addr;
+  while (NuFParGetLine(parser)) {
+    CharPivot[count].start_frame = 0.0f;
+    CharPivot[count].end_frame = 0.0f;
+    CharPivot[count].character_id = -1;
+    CharPivot[count].action = -1;
+    CharPivot[count].locator = -1;
+    while (NuFParGetWord(parser)) {
+      if (NuStrICmp(parser->word_buf, "character") == 0) {
+        if (NuFParGetWord(parser))
+          CharPivot[count].character_id = CharIDFromName(parser->word_buf);
+      } else if (NuStrICmp(parser->word_buf, "action") == 0) {
+        if (NuFParGetWord(parser))
+          CharPivot[count].action = ActionFromName(parser->word_buf);
+      } else if (NuStrICmp(parser->word_buf, "locator") == 0) {
+        i32 locator = NuFParGetInt(parser);
+        if (locator >= 0 && locator < 20)
+          CharPivot[count].locator = locator;
+      } else if (NuStrICmp(parser->word_buf, "start_frame") == 0) {
+        CharPivot[count].start_frame = NuFParGetFloat(parser);
+      } else if (NuStrICmp(parser->word_buf, "end_frame") == 0) {
+        CharPivot[count].end_frame = NuFParGetFloat(parser);
+      }
+    }
+    if (CharPivot[count].character_id != -1 && CharPivot[count].action != -1)
+      count++;
+  }
+  NuFParDestroy(parser);
+  if (count > 0) {
+    CharPivot[count].character_id = -1;
+    buf->addr += (count + 1) * sizeof(CHARPIVOT);
+  } else {
+    CharPivot = 0;
+  }
+}
+
 struct Unk675ab0B {
   char pad0[0x24];
   char *p24;
@@ -2355,6 +2420,124 @@ static void Unk_006756d0(char *obj, NUVEC *in, NUVEC *out) {
   NuVecScale(&b, &b, 1.0f / FRAMETIME);
   out->x -= b.x;
   out->z -= b.z;
+}
+
+void Unk631040(struct Unk631040Obj *obj, f32 *m, nuvec_s *out);
+
+struct Unk6757a0Ctx {
+  char pad0[0xa8];
+  f32 fa8;
+  char padac[4];
+  f32 fb0;
+  char padb4[0x13c - 0xb4];
+  u32 flags;
+  char pad140[0x20c - 0x140];
+  signed char loc0;
+  signed char loc1;
+  char pad20e[0x230 - 0x20e];
+  u8 state;
+};
+struct Unk6757a0Data {
+  char pad0[0x24];
+  Unk6757a0Ctx *ctx;
+};
+// FUNCTION: LEGOBATMAN 0x006757a0
+void FUN_006757a0(struct JObj *object, NUVEC *out) {
+  char *obj = (char *)object;
+  NUVEC a;
+  NUVEC b;
+  f32 bb[12];
+  i32 s;
+  f32 t;
+  i32 k;
+  if (*(u16 *)(obj + 0x246) == *(u16 *)(obj + 0x15aa)) {
+    return;
+  }
+  s = 0;
+  if (((Unk6757a0Data *)*(char **)(obj + 0x54))->ctx->state != 0 &&
+      (((Unk6757a0Data *)*(char **)(obj + 0x54))->ctx->flags & 0x200000) != 0) {
+    Unk631040((struct Unk631040Obj *)obj, 0, (nuvec_s *)bb);
+    b.x = (bb[0] + bb[3]) * 0.5;
+    s = ((Unk6757a0Data *)*(char **)(obj + 0x54))->ctx->state;
+    b.z = (bb[2] + bb[5]) * 0.5;
+    a.x = (bb[6] + bb[9]) * 0.5;
+    a.z = (bb[8] + bb[11]) * 0.5;
+  } else {
+    k = ((Unk6757a0Data *)*(char **)(obj + 0x54))->ctx->loc0;
+    if (k != -1) {
+      if (*(i32 *)(*(char **)(obj + 0x50) + 0x14 + k * 4) == 0) {
+        return;
+      }
+      if ((obj[0x1310] & 0x20) == 0) {
+        return;
+      }
+      a.x = *(f32 *)(obj + k * 0x40 + 0xbc8);
+      s = 2;
+      a.z = *(f32 *)(obj + k * 0x40 + 0xbd0);
+      b = a;
+      k = ((Unk6757a0Data *)*(char **)(obj + 0x54))->ctx->loc1;
+      if (k != -1 && *(i32 *)(*(char **)(obj + 0x50) + 0x14 + k * 4) != 0) {
+        b.x = *(f32 *)(obj + k * 0x40 + 0xbc8);
+        s = 4;
+        b.z = *(f32 *)(obj + k * 0x40 + 0xbd0);
+      }
+    }
+  }
+  if (s != 0) {
+    if (s == 1) {
+      t = 0.5f;
+    } else if (s == 2) {
+      t = 0.0f;
+    } else if (s == 3) {
+      t = 1.0f;
+    } else {
+      t = (NuFsqrt(*(f32 *)(obj + 0x68) * *(f32 *)(obj + 0x68) +
+                   *(f32 *)(obj + 0x70) * *(f32 *)(obj + 0x70)) -
+           ((Unk6757a0Data *)*(char **)(obj + 0x54))->ctx->fa8) /
+          (((Unk6757a0Data *)*(char **)(obj + 0x54))->ctx->fb0 -
+           ((Unk6757a0Data *)*(char **)(obj + 0x54))->ctx->fa8);
+      t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+      if (s == 5) {
+        t = 1.0f - t;
+      }
+    }
+    a.x = t * (b.x - a.x) + a.x;
+    a.z = a.z + (b.z - a.z) * t;
+    Unk_006756d0(obj, &a, out);
+  }
+  if (s == 0) {
+    if (CharPivot != 0) {
+      CHARPIVOT *e = CharPivot;
+      if (e->character_id != -1) {
+        for (;;) {
+          if (*(i16 *)(obj + 0x15b0) == e->character_id) {
+            if (e->action == -1) {
+              break;
+            }
+            f32 *f = AnimPlaying((ANIMPACKET_s *)(obj + 8), e->action, 1, 1);
+            if (f != 0 && *f >= e->start_frame && *f <= e->end_frame) {
+              break;
+            }
+          }
+          e++;
+          if (e->character_id == -1) {
+            return;
+          }
+        }
+        if (e->locator == -1) {
+          u16 v = *(u16 *)(obj + 0x15aa);
+          *(u16 *)(obj + 0x246) = v;
+          *(u16 *)(obj + 0x5a) = v;
+          *(u16 *)(obj + 0x58) = v;
+          return;
+        }
+        if (*(i32 *)(*(char **)(obj + 0x50) + 0x14 + e->locator * 4) != 0 &&
+            (obj[0x1310] & 0x20) != 0) {
+          Unk_006756d0(obj, (NUVEC *)(obj + e->locator * 0x40 + 0xbc8), out);
+        }
+      }
+    }
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x00675ab0
@@ -2556,195 +2739,6 @@ void FUN_00675b60(GameObject_s *obj_, i32 a2, i32 a3, i32 a4) {
       PlatOnOff((i16)plat, 1);
   }
 }
-
-NUFPAR *NuFParCreate(char *file);
-i32 NuFParGetLine(NUFPAR *parser);
-i32 NuFParGetWord(NUFPAR *parser);
-i32 NuFParGetInt(NUFPAR *parser);
-f32 NuFParGetFloat(NUFPAR *parser);
-void NuFParDestroy(NUFPAR *parser);
-i32 CharIDFromName(char *name);
-i32 ActionFromName(const char *name);
-
-typedef struct CHARPIVOT_s {
-  i16 action;       // 0x00
-  i16 locator;      // 0x02
-  f32 start_frame;  // 0x04
-  f32 end_frame;    // 0x08
-  i16 character_id; // 0x0c
-  u16 pad;
-} CHARPIVOT;
-
-// GLOBAL: LEGOBATMAN 0x00ad2a54
-static CHARPIVOT *CharPivot;
-
-#include "anim_unk.h"
-
-void Unk631040(struct Unk631040Obj *obj, f32 *m, nuvec_s *out);
-
-struct Unk6757a0Ctx {
-  char pad0[0xa8];
-  f32 fa8;
-  char padac[4];
-  f32 fb0;
-  char padb4[0x13c - 0xb4];
-  u32 flags;
-  char pad140[0x20c - 0x140];
-  signed char loc0;
-  signed char loc1;
-  char pad20e[0x230 - 0x20e];
-  u8 state;
-};
-struct Unk6757a0Data {
-  char pad0[0x24];
-  Unk6757a0Ctx *ctx;
-};
-
-// FUNCTION: LEGOBATMAN 0x006754c0
-void CharPivot_Init(char *file, VARIPTR *buf) {
-  i32 count = 0;
-  CharPivot = 0;
-  if (file == 0)
-    return;
-  NUFPAR *parser = NuFParCreate(file);
-  if (parser == 0)
-    return;
-  buf->addr = (buf->addr + 3) & ~3;
-  CharPivot = (CHARPIVOT *)buf->addr;
-  while (NuFParGetLine(parser)) {
-    CharPivot[count].start_frame = 0.0f;
-    CharPivot[count].end_frame = 0.0f;
-    CharPivot[count].character_id = -1;
-    CharPivot[count].action = -1;
-    CharPivot[count].locator = -1;
-    while (NuFParGetWord(parser)) {
-      if (NuStrICmp(parser->word_buf, "character") == 0) {
-        if (NuFParGetWord(parser))
-          CharPivot[count].character_id = CharIDFromName(parser->word_buf);
-      } else if (NuStrICmp(parser->word_buf, "action") == 0) {
-        if (NuFParGetWord(parser))
-          CharPivot[count].action = ActionFromName(parser->word_buf);
-      } else if (NuStrICmp(parser->word_buf, "locator") == 0) {
-        i32 locator = NuFParGetInt(parser);
-        if (locator >= 0 && locator < 20)
-          CharPivot[count].locator = locator;
-      } else if (NuStrICmp(parser->word_buf, "start_frame") == 0) {
-        CharPivot[count].start_frame = NuFParGetFloat(parser);
-      } else if (NuStrICmp(parser->word_buf, "end_frame") == 0) {
-        CharPivot[count].end_frame = NuFParGetFloat(parser);
-      }
-    }
-    if (CharPivot[count].character_id != -1 && CharPivot[count].action != -1)
-      count++;
-  }
-  NuFParDestroy(parser);
-  if (count > 0) {
-    CharPivot[count].character_id = -1;
-    buf->addr += (count + 1) * sizeof(CHARPIVOT);
-  } else {
-    CharPivot = 0;
-  }
-}
-// FUNCTION: LEGOBATMAN 0x006757a0
-void FUN_006757a0(struct JObj *object, NUVEC *out) {
-  char *obj = (char *)object;
-  NUVEC a;
-  NUVEC b;
-  f32 bb[12];
-  i32 s;
-  f32 t;
-  i32 k;
-  if (*(u16 *)(obj + 0x246) == *(u16 *)(obj + 0x15aa)) {
-    return;
-  }
-  s = 0;
-  if (((Unk6757a0Data *)*(char **)(obj + 0x54))->ctx->state != 0 &&
-      (((Unk6757a0Data *)*(char **)(obj + 0x54))->ctx->flags & 0x200000) != 0) {
-    Unk631040((struct Unk631040Obj *)obj, 0, (nuvec_s *)bb);
-    b.x = (bb[0] + bb[3]) * 0.5;
-    s = ((Unk6757a0Data *)*(char **)(obj + 0x54))->ctx->state;
-    b.z = (bb[2] + bb[5]) * 0.5;
-    a.x = (bb[6] + bb[9]) * 0.5;
-    a.z = (bb[8] + bb[11]) * 0.5;
-  } else {
-    k = ((Unk6757a0Data *)*(char **)(obj + 0x54))->ctx->loc0;
-    if (k != -1) {
-      if (*(i32 *)(*(char **)(obj + 0x50) + 0x14 + k * 4) == 0) {
-        return;
-      }
-      if ((obj[0x1310] & 0x20) == 0) {
-        return;
-      }
-      a.x = *(f32 *)(obj + k * 0x40 + 0xbc8);
-      s = 2;
-      a.z = *(f32 *)(obj + k * 0x40 + 0xbd0);
-      b = a;
-      k = ((Unk6757a0Data *)*(char **)(obj + 0x54))->ctx->loc1;
-      if (k != -1 && *(i32 *)(*(char **)(obj + 0x50) + 0x14 + k * 4) != 0) {
-        b.x = *(f32 *)(obj + k * 0x40 + 0xbc8);
-        s = 4;
-        b.z = *(f32 *)(obj + k * 0x40 + 0xbd0);
-      }
-    }
-  }
-  if (s != 0) {
-    if (s == 1) {
-      t = 0.5f;
-    } else if (s == 2) {
-      t = 0.0f;
-    } else if (s == 3) {
-      t = 1.0f;
-    } else {
-      t = (NuFsqrt(*(f32 *)(obj + 0x68) * *(f32 *)(obj + 0x68) +
-                   *(f32 *)(obj + 0x70) * *(f32 *)(obj + 0x70)) -
-           ((Unk6757a0Data *)*(char **)(obj + 0x54))->ctx->fa8) /
-          (((Unk6757a0Data *)*(char **)(obj + 0x54))->ctx->fb0 -
-           ((Unk6757a0Data *)*(char **)(obj + 0x54))->ctx->fa8);
-      t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
-      if (s == 5) {
-        t = 1.0f - t;
-      }
-    }
-    a.x = t * (b.x - a.x) + a.x;
-    a.z = a.z + (b.z - a.z) * t;
-    Unk_006756d0(obj, &a, out);
-  }
-  if (s == 0) {
-    if (CharPivot != 0) {
-      CHARPIVOT *e = CharPivot;
-      if (e->character_id != -1) {
-        for (;;) {
-          if (*(i16 *)(obj + 0x15b0) == e->character_id) {
-            if (e->action == -1) {
-              break;
-            }
-            f32 *f = AnimPlaying((ANIMPACKET_s *)(obj + 8), e->action, 1, 1);
-            if (f != 0 && *f >= e->start_frame && *f <= e->end_frame) {
-              break;
-            }
-          }
-          e++;
-          if (e->character_id == -1) {
-            return;
-          }
-        }
-        if (e->locator == -1) {
-          u16 v = *(u16 *)(obj + 0x15aa);
-          *(u16 *)(obj + 0x246) = v;
-          *(u16 *)(obj + 0x5a) = v;
-          *(u16 *)(obj + 0x58) = v;
-          return;
-        }
-        if (*(i32 *)(*(char **)(obj + 0x50) + 0x14 + e->locator * 4) != 0 &&
-            (obj[0x1310] & 0x20) != 0) {
-          Unk_006756d0(obj, (NUVEC *)(obj + e->locator * 0x40 + 0xbc8), out);
-        }
-      }
-    }
-  }
-}
-
-#include "../nu2api/nu3d/nuhspecial.h"
 
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 extern "C" nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);

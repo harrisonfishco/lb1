@@ -3,15 +3,23 @@
 // functions after them are not matched yet).
 
 #include "../../nu2api/nu3d/nucamera.h"
+#include "../../nu2api/nu3d/numtl.h"
+#include "../../nu2api/nucore/nustring.h"
 #include "../../nu2api/numath/nuinline_unk.h"
+#include "../../nu2api/numath/numtx.h"
 #include "../../nu2api/numath/numtx_inline_unk.h"
+#include "../../nu2api/numath/nutrig.h"
 #include "../../nu2api/numath/nutrig_unk.h"
+#include "../../nu2api/numath/nuvec.h"
+#include "../../nu2api/numath/nuvec4.h"
 #include "../basething_unk.h"
 #include "../emptystring_unk.h"
 #include "baseeditor_unk.h"
 #include "edclass_unk.h"
 #include "edtools_types.h"
 #include "knothelper_unk.h"
+#include <stddef.h>
+#include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h/
 // numtx_inline_unk.h).
@@ -52,8 +60,6 @@ static void NuMtxSetTransInline(f32 *m, f32 *v);
 
 // FUNCTION: LEGOBATMAN 0x00795bf0
 static __declspec(noinline) f32 *NuMtxGetTransInline(f32 *m) { return m + 12; }
-
-#include "../../nu2api/numath/nuvec.h"
 
 // TCS layout, from saga-pc nu2api/nucore/nuvuvectype.h
 struct VuVec { // size 0x10
@@ -162,8 +168,6 @@ void NuPrimFlushCount2(void);
 
 i32 NewPrim;
 
-#include <stddef.h>
-
 // TCS layout, from saga-pc editor/edlevelall.h
 
 struct Unk_00795d20_s {
@@ -255,8 +259,6 @@ struct Unk_EdStreamDtorC : EdStream {
 
 // FUNCTION: LEGOBATMAN 0x00795e10
 Unk_EdStreamDtorC::~Unk_EdStreamDtorC() {}
-
-#include <string.h>
 
 // TCS layout, from saga-pc editor/edlevelall.cpp
 
@@ -1104,7 +1106,6 @@ i32 Unk796a50(NUVEC *p) {
 }
 
 // from saga-pc nu3d/numtl.h (attribs word at 0x40)
-#include "../../nu2api/nu3d/numtl.h"
 
 NUMTL *NuMtlCreate3D(i32 count);
 void NuMtlUpdate(NUMTL *mtl);
@@ -1151,11 +1152,6 @@ void EdDrawEnd(void) {
     NewPrim = EDDRAW_PRIM_NONE;
   }
 }
-
-#include "../../nu2api/nucore/nustring.h"
-#include "../../nu2api/numath/numtx.h"
-#include "../../nu2api/numath/nutrig.h"
-#include "../../nu2api/numath/nuvec4.h"
 
 char *NuStrRChr(char *s, char c);
 
@@ -1250,6 +1246,188 @@ void Unk00796e40(NUVEC *position, f32 size, i32 colour) {
     Unk00796d40(&start.xyz, &end.xyz, colour);
   }
 }
+static inline void VuVecCopy(VuVec &destination, const VuVec &source);
+static inline void VuVecMtxTransform(VuVec &result, VuVec &v, NUMTX *matrix);
+
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x007972b0
+void EdDrawLineArrow(NUMTX *transform, f32 size, i32 colour) {
+  VuVec points[4];
+  __declspec(align(16)) VuVec point;
+  i32 i;
+  if (Unk796a50((NUVEC *)&transform->m30)) {
+    point.x = 0.0f;
+    point.y = 0.0f;
+    point.z = -size;
+    point.w = 0.0f;
+    VuVecCopy(points[0], point);
+    point.x = 0.0f;
+    point.y = 0.0f;
+    point.z = size;
+    point.w = 0.0f;
+    VuVecCopy(points[1], point);
+    point.x = size * 0.5f;
+    point.y = 0.0f;
+    point.z = 0.0f;
+    point.w = 0.0f;
+    VuVecCopy(points[2], point);
+    point.x = -size * 0.5f;
+    point.y = 0.0f;
+    point.z = 0.0f;
+    point.w = 0.0f;
+    VuVecCopy(points[3], point);
+    for (i = 0; i < 4; i++) {
+      VuVecMtxTransform(points[i], points[i], transform);
+    }
+    Unk00796d40(&points[0].xyz, &points[1].xyz, colour);
+    Unk00796d40(&points[1].xyz, &points[2].xyz, colour);
+    Unk00796d40(&points[1].xyz, &points[3].xyz, colour);
+    Unk00796d40(&points[2].xyz, &points[3].xyz, colour);
+  }
+}
+
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x007973b0
+void EdDrawLineCube(NUMTX *transform, f32 size, i32 colour) {
+  VuVec points[9];
+  __declspec(align(16)) VuVec point;
+  i32 i;
+  if (Unk796a50((NUVEC *)&transform->m30)) {
+    point.x = size;
+    point.y = size;
+    point.z = -size;
+    point.w = 0.0f;
+    VuVecCopy(points[0], point);
+    point.x = size;
+    point.y = size;
+    point.z = size;
+    point.w = 0.0f;
+    VuVecCopy(points[1], point);
+    point.x = -size;
+    point.y = size;
+    point.z = size;
+    point.w = 0.0f;
+    VuVecCopy(points[2], point);
+    point.x = -size;
+    point.y = size;
+    point.z = -size;
+    point.w = 0.0f;
+    VuVecCopy(points[3], point);
+    point.x = size;
+    point.y = -size;
+    point.z = -size;
+    point.w = 0.0f;
+    VuVecCopy(points[4], point);
+    point.x = size;
+    point.y = -size;
+    point.z = size;
+    point.w = 0.0f;
+    VuVecCopy(points[5], point);
+    point.x = -size;
+    point.y = -size;
+    point.z = size;
+    point.w = 0.0f;
+    VuVecCopy(points[6], point);
+    point.x = -size;
+    point.y = -size;
+    point.z = -size;
+    point.w = 0.0f;
+    VuVecCopy(points[7], point);
+    point.x = 0.0f;
+    point.y = 0.0f;
+    point.z = size;
+    point.w = 0.0f;
+    VuVecCopy(points[8], point);
+    for (i = 0; i < 9; i++) {
+      VuVecMtxTransform(points[i], points[i], transform);
+    }
+    Unk00796d40(&points[0].xyz, &points[1].xyz, colour);
+    Unk00796d40(&points[1].xyz, &points[2].xyz, colour);
+    Unk00796d40(&points[2].xyz, &points[3].xyz, colour);
+    Unk00796d40(&points[3].xyz, &points[0].xyz, colour);
+    Unk00796d40(&points[0].xyz, &points[2].xyz, colour);
+    Unk00796d40(&points[1].xyz, &points[3].xyz, colour);
+    Unk00796d40(&points[4].xyz, &points[5].xyz, colour);
+    Unk00796d40(&points[5].xyz, &points[6].xyz, colour);
+    Unk00796d40(&points[6].xyz, &points[7].xyz, colour);
+    Unk00796d40(&points[7].xyz, &points[4].xyz, colour);
+    Unk00796d40(&points[0].xyz, &points[4].xyz, colour);
+    Unk00796d40(&points[1].xyz, &points[5].xyz, colour);
+    Unk00796d40(&points[2].xyz, &points[6].xyz, colour);
+    Unk00796d40(&points[3].xyz, &points[7].xyz, colour);
+    Unk00796d40(&points[5].xyz, &points[8].xyz, colour);
+    Unk00796d40(&points[6].xyz, &points[8].xyz, colour);
+  }
+}
+static inline VuVec VuVecMake(f32 x, f32 y, f32 z, f32 w);
+
+// from saga-pc editor/edlevelall.cpp _EdDrawLineSphere
+// FUNCTION: LEGOBATMAN 0x00797690
+void EdDrawLineSphere(NUVEC *center, f32 radius, f32 scale, i32 colour) {
+  NUVEC *center_local = center;
+  VuVec first;
+  __declspec(align(16)) VuVec second;
+  f64 radius_squared;
+  f32 first_radius;
+  f32 second_radius;
+  f32 first_height;
+  f32 second_height;
+  i32 latitude;
+  i32 angle;
+  f32 cosine;
+  f32 sine;
+  if (Unk796a50(center_local)) {
+    radius_squared = radius * radius;
+    for (latitude = 0; latitude < 8; latitude++) {
+      if (latitude < 4) {
+        first_radius = NuSinApprox(latitude * 0x1000) * radius;
+      } else {
+        first_radius = NuSinApprox((8 - latitude) * 0x1000) * radius;
+      }
+      if (latitude < 3) {
+        second_radius = NuSinApprox((latitude + 1) * 0x1000) * radius;
+      } else {
+        second_radius = NuSinApprox((7 - latitude) * 0x1000) * radius;
+      }
+      first_height =
+          NuFsqrt((f32)(radius_squared - first_radius * first_radius)) * scale;
+      second_height =
+          NuFsqrt((f32)(radius_squared - second_radius * second_radius)) *
+          scale;
+      if (latitude > 4) {
+        first_height = -first_height;
+      }
+      if (latitude > 3) {
+        second_height = -second_height;
+      }
+      first_height += center_local->y;
+      second_height += center_local->y;
+      for (angle = 0; angle < 0x10000; angle += 0x2000) {
+        cosine = NuCosApprox(angle);
+        sine = NuSinApprox(angle);
+        VuVecCopy(first,
+                  VuVecMake(center_local->x + first_radius * cosine,
+                            first_height, center_local->z + first_radius * sine,
+                            1.0f));
+        VuVecCopy(second,
+                  VuVecMake(center_local->x + second_radius * cosine,
+                            second_height,
+                            center_local->z + second_radius * sine, 1.0f));
+        Unk00796d40(&first.xyz, &second.xyz, colour);
+        if (latitude != 0) {
+          VuVecCopy(
+              second,
+              VuVecMake(
+                  center_local->x + first_radius * NuCosApprox(angle + 0x2000),
+                  first_height,
+                  center_local->z + first_radius * NuSinApprox(angle + 0x2000),
+                  1.0f));
+          Unk00796d40(&first.xyz, &second.xyz, colour);
+        }
+      }
+    }
+  }
+}
 
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x00797910
@@ -1266,6 +1444,78 @@ void EdDrawPolyTri(NUVEC *a, NUVEC *b, NUVEC *c, i32 colour) {
   NuPrim2DAddXYZInline(b->x, b->y, b->z);
   NuPrim2DAddCLR(vertex_colour);
   NuPrim2DAddXYZInline(c->x, c->y, c->z);
+}
+static inline void VuVecScale(VuVec &product, const VuVec &a, f32 scale);
+static inline i32 VuAngleDifference(i32 from, i32 to);
+
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x00797a30
+void EdDrawPolySector(NUVEC *center, f32 radius, i32 axis, i32 first_angle,
+                      i32 last_angle, i32 colour, i32 segments) {
+  __declspec(align(16)) VuVec first;
+  __declspec(align(16)) VuVec second;
+  i32 step;
+  i32 angle;
+  i32 remaining;
+  if (segments == 0) {
+    segments = 16;
+  }
+  step = 0x10000 / segments;
+  if (first_angle < last_angle) {
+    remaining = VuAngleDifference(last_angle, first_angle);
+    angle = first_angle;
+  } else {
+    remaining = VuAngleDifference(first_angle, last_angle);
+    angle = last_angle;
+  }
+  if (remaining <= 0) {
+    return;
+  }
+  do {
+    i32 delta;
+    if (remaining > step) {
+      delta = step;
+      remaining -= step;
+    } else {
+      delta = remaining;
+      remaining = 0;
+    }
+    i32 next_angle = angle + delta;
+    switch (axis) {
+    case 1:
+      first.SetUnitZ();
+      VuVecScale(first, first, -radius);
+      NuVecRotateY(&first.xyz, &first.xyz, -angle);
+      second.SetUnitZ();
+      VuVecScale(second, second, -radius);
+      NuVecRotateY(&second.xyz, &second.xyz, -next_angle);
+      break;
+    case 2:
+      first.SetUnitY();
+      VuVecScale(first, first, radius);
+      NuVecRotateZ(&first.xyz, &first.xyz, -angle);
+      second.SetUnitY();
+      VuVecScale(second, second, radius);
+      NuVecRotateZ(&second.xyz, &second.xyz, -next_angle);
+      break;
+    case 0:
+      first.SetUnitZ();
+      VuVecScale(first, first, radius);
+      NuVecRotateX(&first.xyz, &first.xyz, -angle);
+      second.SetUnitZ();
+      VuVecScale(second, second, radius);
+      NuVecRotateX(&second.xyz, &second.xyz, -next_angle);
+      break;
+    }
+    first.x += center->x;
+    first.y += center->y;
+    first.z += center->z;
+    second.x += center->x;
+    second.y += center->y;
+    second.z += center->z;
+    EdDrawPolyTri(center, &first.xyz, &second.xyz, colour);
+    angle = next_angle;
+  } while (remaining > 0);
 }
 
 void NuPrimFlushCount2(void);
@@ -2038,117 +2288,6 @@ static inline void VuVecMtxTransform(VuVec &result, VuVec &v, NUMTX *matrix) {
   NuVecMtxTransform(&result.xyz, &v.xyz, (numtx_s *)matrix);
 }
 
-// from saga-pc editor/edlevelall.cpp
-// FUNCTION: LEGOBATMAN 0x007972b0
-void EdDrawLineArrow(NUMTX *transform, f32 size, i32 colour) {
-  VuVec points[4];
-  __declspec(align(16)) VuVec point;
-  i32 i;
-  if (Unk796a50((NUVEC *)&transform->m30)) {
-    point.x = 0.0f;
-    point.y = 0.0f;
-    point.z = -size;
-    point.w = 0.0f;
-    VuVecCopy(points[0], point);
-    point.x = 0.0f;
-    point.y = 0.0f;
-    point.z = size;
-    point.w = 0.0f;
-    VuVecCopy(points[1], point);
-    point.x = size * 0.5f;
-    point.y = 0.0f;
-    point.z = 0.0f;
-    point.w = 0.0f;
-    VuVecCopy(points[2], point);
-    point.x = -size * 0.5f;
-    point.y = 0.0f;
-    point.z = 0.0f;
-    point.w = 0.0f;
-    VuVecCopy(points[3], point);
-    for (i = 0; i < 4; i++) {
-      VuVecMtxTransform(points[i], points[i], transform);
-    }
-    Unk00796d40(&points[0].xyz, &points[1].xyz, colour);
-    Unk00796d40(&points[1].xyz, &points[2].xyz, colour);
-    Unk00796d40(&points[1].xyz, &points[3].xyz, colour);
-    Unk00796d40(&points[2].xyz, &points[3].xyz, colour);
-  }
-}
-
-// from saga-pc editor/edlevelall.cpp
-// FUNCTION: LEGOBATMAN 0x007973b0
-void EdDrawLineCube(NUMTX *transform, f32 size, i32 colour) {
-  VuVec points[9];
-  __declspec(align(16)) VuVec point;
-  i32 i;
-  if (Unk796a50((NUVEC *)&transform->m30)) {
-    point.x = size;
-    point.y = size;
-    point.z = -size;
-    point.w = 0.0f;
-    VuVecCopy(points[0], point);
-    point.x = size;
-    point.y = size;
-    point.z = size;
-    point.w = 0.0f;
-    VuVecCopy(points[1], point);
-    point.x = -size;
-    point.y = size;
-    point.z = size;
-    point.w = 0.0f;
-    VuVecCopy(points[2], point);
-    point.x = -size;
-    point.y = size;
-    point.z = -size;
-    point.w = 0.0f;
-    VuVecCopy(points[3], point);
-    point.x = size;
-    point.y = -size;
-    point.z = -size;
-    point.w = 0.0f;
-    VuVecCopy(points[4], point);
-    point.x = size;
-    point.y = -size;
-    point.z = size;
-    point.w = 0.0f;
-    VuVecCopy(points[5], point);
-    point.x = -size;
-    point.y = -size;
-    point.z = size;
-    point.w = 0.0f;
-    VuVecCopy(points[6], point);
-    point.x = -size;
-    point.y = -size;
-    point.z = -size;
-    point.w = 0.0f;
-    VuVecCopy(points[7], point);
-    point.x = 0.0f;
-    point.y = 0.0f;
-    point.z = size;
-    point.w = 0.0f;
-    VuVecCopy(points[8], point);
-    for (i = 0; i < 9; i++) {
-      VuVecMtxTransform(points[i], points[i], transform);
-    }
-    Unk00796d40(&points[0].xyz, &points[1].xyz, colour);
-    Unk00796d40(&points[1].xyz, &points[2].xyz, colour);
-    Unk00796d40(&points[2].xyz, &points[3].xyz, colour);
-    Unk00796d40(&points[3].xyz, &points[0].xyz, colour);
-    Unk00796d40(&points[0].xyz, &points[2].xyz, colour);
-    Unk00796d40(&points[1].xyz, &points[3].xyz, colour);
-    Unk00796d40(&points[4].xyz, &points[5].xyz, colour);
-    Unk00796d40(&points[5].xyz, &points[6].xyz, colour);
-    Unk00796d40(&points[6].xyz, &points[7].xyz, colour);
-    Unk00796d40(&points[7].xyz, &points[4].xyz, colour);
-    Unk00796d40(&points[0].xyz, &points[4].xyz, colour);
-    Unk00796d40(&points[1].xyz, &points[5].xyz, colour);
-    Unk00796d40(&points[2].xyz, &points[6].xyz, colour);
-    Unk00796d40(&points[3].xyz, &points[7].xyz, colour);
-    Unk00796d40(&points[5].xyz, &points[8].xyz, colour);
-    Unk00796d40(&points[6].xyz, &points[8].xyz, colour);
-  }
-}
-
 static inline VuVec VuVecMake(f32 x, f32 y, f32 z, f32 w) {
   VuVec v;
   v.x = x;
@@ -2158,150 +2297,12 @@ static inline VuVec VuVecMake(f32 x, f32 y, f32 z, f32 w) {
   return v;
 }
 
-// from saga-pc editor/edlevelall.cpp _EdDrawLineSphere
-// FUNCTION: LEGOBATMAN 0x00797690
-void EdDrawLineSphere(NUVEC *center, f32 radius, f32 scale, i32 colour) {
-  NUVEC *center_local = center;
-  VuVec first;
-  __declspec(align(16)) VuVec second;
-  f64 radius_squared;
-  f32 first_radius;
-  f32 second_radius;
-  f32 first_height;
-  f32 second_height;
-  i32 latitude;
-  i32 angle;
-  f32 cosine;
-  f32 sine;
-  if (Unk796a50(center_local)) {
-    radius_squared = radius * radius;
-    for (latitude = 0; latitude < 8; latitude++) {
-      if (latitude < 4) {
-        first_radius = NuSinApprox(latitude * 0x1000) * radius;
-      } else {
-        first_radius = NuSinApprox((8 - latitude) * 0x1000) * radius;
-      }
-      if (latitude < 3) {
-        second_radius = NuSinApprox((latitude + 1) * 0x1000) * radius;
-      } else {
-        second_radius = NuSinApprox((7 - latitude) * 0x1000) * radius;
-      }
-      first_height =
-          NuFsqrt((f32)(radius_squared - first_radius * first_radius)) * scale;
-      second_height =
-          NuFsqrt((f32)(radius_squared - second_radius * second_radius)) *
-          scale;
-      if (latitude > 4) {
-        first_height = -first_height;
-      }
-      if (latitude > 3) {
-        second_height = -second_height;
-      }
-      first_height += center_local->y;
-      second_height += center_local->y;
-      for (angle = 0; angle < 0x10000; angle += 0x2000) {
-        cosine = NuCosApprox(angle);
-        sine = NuSinApprox(angle);
-        VuVecCopy(first,
-                  VuVecMake(center_local->x + first_radius * cosine,
-                            first_height, center_local->z + first_radius * sine,
-                            1.0f));
-        VuVecCopy(second,
-                  VuVecMake(center_local->x + second_radius * cosine,
-                            second_height,
-                            center_local->z + second_radius * sine, 1.0f));
-        Unk00796d40(&first.xyz, &second.xyz, colour);
-        if (latitude != 0) {
-          VuVecCopy(
-              second,
-              VuVecMake(
-                  center_local->x + first_radius * NuCosApprox(angle + 0x2000),
-                  first_height,
-                  center_local->z + first_radius * NuSinApprox(angle + 0x2000),
-                  1.0f));
-          Unk00796d40(&first.xyz, &second.xyz, colour);
-        }
-      }
-    }
-  }
-}
-
 static inline i32 VuAngleDifference(i32 from, i32 to) {
   i32 difference = (from - to) & 0xffff;
   if (difference >= 0x8000) {
     difference -= 0x10000;
   }
   return difference;
-}
-
-// from saga-pc editor/edlevelall.cpp
-// FUNCTION: LEGOBATMAN 0x00797a30
-void EdDrawPolySector(NUVEC *center, f32 radius, i32 axis, i32 first_angle,
-                      i32 last_angle, i32 colour, i32 segments) {
-  __declspec(align(16)) VuVec first;
-  __declspec(align(16)) VuVec second;
-  i32 step;
-  i32 angle;
-  i32 remaining;
-  if (segments == 0) {
-    segments = 16;
-  }
-  step = 0x10000 / segments;
-  if (first_angle < last_angle) {
-    remaining = VuAngleDifference(last_angle, first_angle);
-    angle = first_angle;
-  } else {
-    remaining = VuAngleDifference(first_angle, last_angle);
-    angle = last_angle;
-  }
-  if (remaining <= 0) {
-    return;
-  }
-  do {
-    i32 delta;
-    if (remaining > step) {
-      delta = step;
-      remaining -= step;
-    } else {
-      delta = remaining;
-      remaining = 0;
-    }
-    i32 next_angle = angle + delta;
-    switch (axis) {
-    case 1:
-      first.SetUnitZ();
-      VuVecScale(first, first, -radius);
-      NuVecRotateY(&first.xyz, &first.xyz, -angle);
-      second.SetUnitZ();
-      VuVecScale(second, second, -radius);
-      NuVecRotateY(&second.xyz, &second.xyz, -next_angle);
-      break;
-    case 2:
-      first.SetUnitY();
-      VuVecScale(first, first, radius);
-      NuVecRotateZ(&first.xyz, &first.xyz, -angle);
-      second.SetUnitY();
-      VuVecScale(second, second, radius);
-      NuVecRotateZ(&second.xyz, &second.xyz, -next_angle);
-      break;
-    case 0:
-      first.SetUnitZ();
-      VuVecScale(first, first, radius);
-      NuVecRotateX(&first.xyz, &first.xyz, -angle);
-      second.SetUnitZ();
-      VuVecScale(second, second, radius);
-      NuVecRotateX(&second.xyz, &second.xyz, -next_angle);
-      break;
-    }
-    first.x += center->x;
-    first.y += center->y;
-    first.z += center->z;
-    second.x += center->x;
-    second.y += center->y;
-    second.z += center->z;
-    EdDrawPolyTri(center, &first.xyz, &second.xyz, colour);
-    angle = next_angle;
-  } while (remaining > 0);
 }
 
 // from saga-pc editor/edlevelall.cpp
