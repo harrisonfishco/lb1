@@ -334,6 +334,14 @@ i32 Unk_0058f9c0(i32 value, u8 invert) {
   return sum;
 }
 
+// FUNCTION: LEGOBATMAN 0x00590650
+void Unk00590650Obj::Reset() {
+  f9c = 0;
+  f4 = 0;
+  f5 = 0;
+  fac = 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0058fa10
 Unk00590650Obj *Unk0058fa10(void) {
   Unk00590650Obj *o = 0;
@@ -360,13 +368,6 @@ struct Unk005906b0Obj {
   void Select(i32 key);
   void SelectFirst();
 };
-
-// FUNCTION: LEGOBATMAN 0x0058fa50
-Unk00590650Obj *Unk0058fa50(i32 key) {
-  Unk00590650Obj *o = Unk0058fa10();
-  ((Unk005906b0Obj *)o)->Select(key);
-  return o;
-}
 
 // FUNCTION: LEGOBATMAN 0x0058fa70
 void Unk0058fa70Obj::Set(i32 a, Unk00590990Obj *b) {
@@ -864,14 +865,6 @@ void Unk00590650Obj::Init() {
   f8 = (char *)this + 0x134;
 }
 
-// FUNCTION: LEGOBATMAN 0x00590650
-void Unk00590650Obj::Reset() {
-  f9c = 0;
-  f4 = 0;
-  f5 = 0;
-  fac = 0;
-}
-
 struct Unk00590810Obj {
   u8 pad[5];
   u8 f5;
@@ -1011,6 +1004,13 @@ void Unk_00590920(f32 *v, f32 x, f32 y, f32 z, f32 w) {
 
 // FUNCTION: LEGOBATMAN 0x00590950
 Unk00590650Obj::Unk00590650Obj() { Reset(); }
+
+// FUNCTION: LEGOBATMAN 0x0058fa50
+Unk00590650Obj *Unk0058fa50(i32 key) {
+  Unk00590650Obj *o = Unk0058fa10();
+  ((Unk005906b0Obj *)o)->Select(key);
+  return o;
+}
 
 // FUNCTION: LEGOBATMAN 0x00590970
 Unk00590650Obj *Unk_00590970(i32 key) { return Unk0058fa50(key); }
@@ -2525,8 +2525,6 @@ struct Unk00592df0Obj {
   void Find(i32 *out, char **list);
   void ParseInt(i32 *out);
   void ParseFloat(f32 *out);
-  bool Eof();
-  i32 ReadChar();
   char *ReadWord() {
     FUN_00592b00(0);
     return buf.data;
@@ -2542,13 +2540,6 @@ struct Unk00592df0Obj {
 char NuFilePeekCharUnk006deb50(int file);
 unsigned char NuFileReadUnsignedChar(int file);
 
-inline bool Unk00592df0Obj::Eof() {
-  return NuFilePeekCharUnk006deb50(file) < 0;
-}
-inline i32 Unk00592df0Obj::ReadChar() {
-  col++;
-  return (char)NuFileReadUnsignedChar(file);
-}
 static inline void Unk00592b00Assign(Unk00591c70Obj *dst, const char *s) {
   memset(dst->data, 0, dst->cap);
   dst->len = NuStrLen(s);
@@ -2590,23 +2581,23 @@ void Unk00592df0Obj::FUN_00592b00(Unk00591c70Obj *out) {
   NuStrNCpy(tmp.data, "", tmp.len + 1);
   Unk00591c70Obj *b = &buf;
   b->Copy((Unk00591c70Obj *)&tmp);
-  if (file != 0 && !Eof()) {
+  if (file != 0 && NuFilePeekCharUnk006deb50(file) >= 0) {
     done = false;
     // The read stands before the loop and at its end. The compiler folds the
     // two into one after it has chosen registers and placed the loop padding.
-    c = ReadChar();
+    c = ((Unk_00591cf0_s *)this)->ReadChar();
     for (;;) {
       if (c == '"') {
-        c = ReadChar();
+        c = ((Unk_00591cf0_s *)this)->ReadChar();
         while (c != '"') {
           if (b->len + 1 < b->cap) {
             b->data[b->len] = c;
             b->len++;
             b->data[b->len] = 0;
           }
-          c = ReadChar();
+          c = ((Unk_00591cf0_s *)this)->ReadChar();
         }
-        c = ReadChar();
+        c = ((Unk_00591cf0_s *)this)->ReadChar();
       }
       if (c == ' ' || c == ',' || c <= 13 || c == ';') {
         if (b->len > 0) {
@@ -2623,10 +2614,10 @@ void Unk00592df0Obj::FUN_00592b00(Unk00591c70Obj *out) {
         line++;
         col = 0;
       }
-      if (Eof() || done) {
+      if (NuFilePeekCharUnk006deb50(file) < 0 || done) {
         break;
       }
-      c = ReadChar();
+      c = ((Unk_00591cf0_s *)this)->ReadChar();
     }
   }
   if (out != 0) {
@@ -2887,22 +2878,12 @@ void Unk00593260Obj::Fn(const char *a, u32 *out) {
 int NuFileOpen(char *path, int mode);
 void NuFileClose(int file);
 
-struct Unk00593290Str : Unk00591c70Obj {
-  Unk00593290Str(const char *s) {
-    cap = 0x100;
-    data = tail;
-    memset(data, 0, cap);
-    len = NuStrLen(s);
-    NuStrNCpy(data, s, len + 1);
-  }
-};
-
 // FUNCTION: LEGOBATMAN 0x00593290
 i32 Unk00592df0Obj::Load(char *path) {
   ((UnkList00591d20 *)((char *)this + 0x374))->Clear();
   file = NuFileOpen(path, 0);
   if (!file) {
-    Unk00593290Str full(*(const char **)(pad0 + 8));
+    Unk005926a0Str full(*(const char **)(pad0 + 8));
     ((Unk00591b20Buf *)&full)->Append(path);
     file = NuFileOpen(full.data, 0);
   }
@@ -2910,8 +2891,8 @@ i32 Unk00592df0Obj::Load(char *path) {
     g_Unk00a93ff0 = 1;
     line = 1;
     col = 0;
-    Unk00593290Str name(path);
-    ((Unk00591c70Obj *)((char *)this + 0x114))->Copy(&name);
+    Unk005926a0Str name(path);
+    ((Unk00591c70Obj *)((char *)this + 0x114))->Copy((Unk00591c70Obj *)&name);
     while (NuFilePeekCharUnk006deb50(file) >= 0) {
       FUN_00592b00(0);
       while (buf.len > 0) {

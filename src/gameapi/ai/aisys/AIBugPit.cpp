@@ -1,4 +1,4 @@
-// gameapi/ai/aisys/AIBugPit.cpp: one translation unit, 0x006a10d0..0x006bec20.
+// gameapi/ai/aisys/AIBugPit.cpp: one translation unit, 0x006a10a0..0x006bec20.
 // The AI state machine, script loader/VM and bug-AI pathing: their code,
 // .data, .bss and file statics interleave.
 
@@ -738,7 +738,7 @@ i32 g_ad4380 = 0;
 // GLOBAL: LEGOBATMAN 0x00ad4384
 f32 g_ad4384 = 0.0f;
 // GLOBAL: LEGOBATMAN 0x00ad4388
-GMemPool *g_memPool = 0;
+ChainOwnerB *g_memPool = 0;
 // GLOBAL: LEGOBATMAN 0x00ad438c
 f32 g_ad438c = 0.0f;
 // GLOBAL: LEGOBATMAN 0x00ad4390
@@ -893,10 +893,21 @@ u8 dme_b = 0;
 u8 dme_r = 0;
 // GLOBAL: LEGOBATMAN 0x00ad6972
 u8 dme_g = 0;
+// GLOBAL: LEGOBATMAN 0x00ad6974
+i32 menu_flash = 0;
 
 struct AIPATH_s;
 struct AIPATHNODE_s;
 struct nuhspecial_s;
+
+// Debug reports, compiled out: lone `ret`s in the shipped build. Calls with no
+// side effects to keep vanish.
+// FUNCTION: LEGOBATMAN 0x006a10a0
+static void AIDebugUnk006a10a0(...) {}
+// FUNCTION: LEGOBATMAN 0x006a10b0
+static void AIDebugUnk006a10b0(...) {}
+// FUNCTION: LEGOBATMAN 0x006a10c0
+static void AIDebugUnk006a10c0(...) {}
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x006a10d0
@@ -989,21 +1000,21 @@ f32 Unk_Floorf_006a1670(f32 value) {
 struct ChainPool : ChainOwnerB {
   // Release() with a constant size, as inlined into the class deletes.
   __forceinline void Free(void *p, i32 size) {
-    if (p != NULL) {
-      Unlink((char *)p, size);
-      i32 index = (size - 1) / 32;
-      *(ChainNodeB **)p = bucket[index];
-      bucket[index] = (ChainNodeB *)p;
-      count++;
-      bucket_count[index]++;
+    if (!p) {
+      return;
     }
+    Unlink((char *)p, size);
+    ChainNodeB **list = &bucket[(size - 1) / 32];
+    *(ChainNodeB **)p = *list;
+    *list = (ChainNodeB *)p;
+    count++;
+    bucket_count[(size - 1) / 32]++;
   }
 };
-struct GMemPool;
 
 // FUNCTION: LEGOBATMAN 0x006a16b0
 char *Unk_006a16b0(i32 size) {
-  return ((ChainOwnerB *)g_memPool)->Alloc(size, 1, (i32) "CreepyCrawly", 0);
+  return g_memPool->Alloc(size, 1, (i32) "CreepyCrawly", 0);
 }
 
 // Pool delete of a 0x20-byte block.
@@ -1013,24 +1024,26 @@ void Unk_006a16d0(void *p) { ((ChainPool *)g_memPool)->Free(p, 0x20); }
 // FUNCTION: LEGOBATMAN 0x006a1710
 void Unk_006a1710(void) {}
 
-// FUNCTION: LEGOBATMAN 0x006a1720
-char *Unk_006a1720(i32 size) {
-  return ((ChainOwnerB *)g_memPool)
-      ->Alloc(size, 1, (i32) "BugPitSplatterGrid", 0);
+// SYNTHETIC: LEGOBATMAN 0x006a1720 BugPitGrid48Full::operator new
+void *BugPitGrid48Full::operator new(unsigned int size) {
+  return g_memPool->Alloc(size, 1, (i32) "BugPitSplatterGrid", 0);
 }
 
 // Pool delete of a 0x60-byte block.
-// FUNCTION: LEGOBATMAN 0x006a1740
-void Unk_006a1740(void *p) { ((ChainPool *)g_memPool)->Free(p, 0x60); }
-
-// FUNCTION: LEGOBATMAN 0x006a1780
-char *Unk_006a1780(i32 size) {
-  return ((ChainOwnerB *)g_memPool)
-      ->Alloc(size, 1, (i32) "BugPitDensityGrid", 0);
+// SYNTHETIC: LEGOBATMAN 0x006a1740 BugPitGrid48Full::operator delete
+void BugPitGrid48Full::operator delete(void *p) {
+  ((ChainPool *)g_memPool)->Free(p, 0x60);
 }
 
-// FUNCTION: LEGOBATMAN 0x006a17a0
-void Unk_006a17a0(void *p) { ((ChainPool *)g_memPool)->Free(p, 0x60); }
+// SYNTHETIC: LEGOBATMAN 0x006a1780 BugPitGrid32Full::operator new
+void *BugPitGrid32Full::operator new(unsigned int size) {
+  return g_memPool->Alloc(size, 1, (i32) "BugPitDensityGrid", 0);
+}
+
+// SYNTHETIC: LEGOBATMAN 0x006a17a0 BugPitGrid32Full::operator delete
+void BugPitGrid32Full::operator delete(void *p) {
+  ((ChainPool *)g_memPool)->Free(p, 0x60);
+}
 
 // FUNCTION: LEGOBATMAN 0x006a17e0
 extern "C" void SetScriptErrorLevel(u32 level) {
@@ -1038,13 +1051,6 @@ extern "C" void SetScriptErrorLevel(u32 level) {
     g_unk00ad4524 = level;
   }
 }
-
-// Lone `ret`s in the shipped build (debug reports compiled out; bodies in
-// unk_0069e110.cpp). Static and empty: calls vanish until one passes a pointer
-// (xConst), then stay.
-static void AIDebugUnk006a10a0(...) {}
-static void AIDebugUnk006a10b0(...) {}
-static void AIDebugUnk006a10c0(...) {}
 
 // FUNCTION: LEGOBATMAN 0x006a17f0
 static void *FUN_006a17f0(VARIPTR *buf, VARIPTR *buf_end, u32 size) {
@@ -1054,7 +1060,11 @@ static void *FUN_006a17f0(VARIPTR *buf, VARIPTR *buf_end, u32 size) {
       ret = (void *)((buf->addr + 15) & ~15u);
       buf->addr = ((buf->addr + 15) & ~15u) + size;
       memset(ret, 0, size);
+    } else {
+      AIDebugUnk006a10a0();
     }
+  } else {
+    AIDebugUnk006a10a0();
   }
   return ret;
 }
@@ -1213,29 +1223,13 @@ typedef struct AICONDITION_s {
 
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 
-static void *AIScriptBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, u32 size) {
-  void *ret = 0;
-  if (buf != 0 && buf_end != 0) {
-    if (buf->addr + size < buf_end->addr) {
-      ret = (void *)((buf->addr + 15) & ~15);
-      buf->addr = ((buf->addr + 15) & ~15) + size;
-      memset(ret, 0, size);
-    } else {
-      AIDebugUnk006a10a0();
-    }
-  } else {
-    AIDebugUnk006a10a0();
-  }
-  return ret;
-}
-
 // FUNCTION: LEGOBATMAN 0x006a1a90
 static char *AIScriptCopyString(char *str, VARIPTR *buf, VARIPTR *buf_end) {
   char *dst = 0;
   if (str != 0) {
     u32 len = NuStrLen(str);
     if (len != 0) {
-      dst = (char *)AIScriptBufferAlloc(buf, buf_end, len + 1);
+      dst = (char *)FUN_006a17f0(buf, buf_end, len + 1);
       NuStrCpy(dst, str);
     }
   }
@@ -1340,8 +1334,6 @@ struct Unk6a1c90Script {
   char pad0[8];
   i32 f8;
 };
-void Unk_006a10a0(...);
-void Unk_006a10b0(...);
 
 // FUNCTION: LEGOBATMAN 0x006a1c90
 static void FUN_006a1c90(Unk6a1c90Cond *cond, Unk6a1c90Parser *parser) {
@@ -1358,13 +1350,13 @@ static void FUN_006a1c90(Unk6a1c90Cond *cond, Unk6a1c90Parser *parser) {
     cond->flags |= 1;
   } else if (condition_has_no_goto == 0) {
     if (g_unk00ad4524 == 1) {
-      Unk_006a10b0(((Unk6a1c90Script *)load_aiscript)->f8,
-                   g_unk00ad44fc ? g_unk00ad44fc->name : (char *)"?",
-                   parser->f90c);
+      AIDebugUnk006a10b0(((Unk6a1c90Script *)load_aiscript)->f8,
+                         g_unk00ad44fc ? g_unk00ad44fc->name : (char *)"?",
+                         parser->f90c);
     } else {
-      Unk_006a10a0(((Unk6a1c90Script *)load_aiscript)->f8,
-                   g_unk00ad44fc ? g_unk00ad44fc->name : (char *)"?",
-                   parser->f90c);
+      AIDebugUnk006a10a0(((Unk6a1c90Script *)load_aiscript)->f8,
+                         g_unk00ad44fc ? g_unk00ad44fc->name : (char *)"?",
+                         parser->f90c);
     }
   }
 }
@@ -1395,8 +1387,8 @@ static void FUN_006a1d90(NUFPAR *parser_, i32 *complex_idx) {
 
   definition = AIConditionFind(parser->word_buf);
   if (definition != NULL) {
-    cond = (AIParseCondition *)AIScriptBufferAlloc(load_buff, load_endbuff,
-                                                   sizeof(AIParseCondition));
+    cond = (AIParseCondition *)FUN_006a17f0(load_buff, load_endbuff,
+                                            sizeof(AIParseCondition));
     if (cond == NULL) {
       return;
     }
@@ -1580,7 +1572,7 @@ void xState(NUFPAR *parser) {
 
   buf_end = load_endbuff;
   buf = load_buff;
-  state = (AISTATE *)AIScriptBufferAlloc(buf, buf_end, sizeof(AISTATE));
+  state = (AISTATE *)FUN_006a17f0(buf, buf_end, sizeof(AISTATE));
   g_unk00ad44fc = state;
   g_unk00ad4508 = (NULISTHDR *)&state->ref_scripts;
   if (state == NULL) {
@@ -1701,7 +1693,7 @@ static void AIScriptCopyConditions(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf,
   src_cond = (AICONDITION *)NuListGetHead(src);
   while (src_cond != 0) {
     AICONDITION *dst_cond =
-        (AICONDITION *)AIScriptBufferAlloc(buf, buf_end, sizeof(AICONDITION));
+        (AICONDITION *)FUN_006a17f0(buf, buf_end, sizeof(AICONDITION));
     if (dst_cond != 0) {
       memset(dst_cond, 0, sizeof(AICONDITION));
       NuMemCpy((unsigned char *)dst_cond, (unsigned char *)src_cond,
@@ -1759,10 +1751,10 @@ static void FUN_006a28d0(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf,
   while (src_action != NULL) {
     AIActionCopyView *dst_action;
 
-    dst_action = (AIActionCopyView *)AIScriptBufferAlloc(
-        buf, buf_end, sizeof(AIActionCopyView));
+    dst_action = (AIActionCopyView *)FUN_006a17f0(buf, buf_end,
+                                                  sizeof(AIActionCopyView));
     if (dst_action != NULL) {
-      dst_action->params = (char **)AIScriptBufferAlloc(
+      dst_action->params = (char **)FUN_006a17f0(
           buf, buf_end, src_action->param_count * sizeof(char *));
       dst_action->param_count = src_action->param_count;
 
@@ -1787,7 +1779,7 @@ static AISTATE *FUN_006a2a60(VARIPTR *buffer_in, AISTATE *source_state,
   AISTATE *copy;
   AIREFSCRIPT *source_reference;
 
-  copy = (AISTATE *)AIScriptBufferAlloc(buffer, end_buffer, sizeof(AISTATE));
+  copy = (AISTATE *)FUN_006a17f0(buffer, end_buffer, sizeof(AISTATE));
   if (copy != NULL) {
     copy->name = AIScriptCopyString(source_state->name, buffer, end_buffer);
     AIScriptCopyConditions(&source_state->conditions, &copy->conditions, buffer,
@@ -1796,8 +1788,8 @@ static AISTATE *FUN_006a2a60(VARIPTR *buffer_in, AISTATE *source_state,
     source_reference = (AIREFSCRIPT *)NuListGetHead(&source_state->ref_scripts);
     while (source_reference != NULL) {
       AIREFSCRIPT *reference_copy;
-      reference_copy = (AIREFSCRIPT *)AIScriptBufferAlloc(buffer, end_buffer,
-                                                          sizeof(AIREFSCRIPT));
+      reference_copy =
+          (AIREFSCRIPT *)FUN_006a17f0(buffer, end_buffer, sizeof(AIREFSCRIPT));
       if (reference_copy != NULL) {
         reference_copy->name =
             AIScriptCopyString(source_reference->name, buffer, end_buffer);
@@ -1817,8 +1809,6 @@ static AISTATE *FUN_006a2a60(VARIPTR *buffer_in, AISTATE *source_state,
   }
   return copy;
 }
-void FUN_006a10a0(char *a, char *b);
-void Unk_006a10b0(...);
 
 // FUNCTION: LEGOBATMAN 0x006a2cc0
 i32 AIScriptBuildDerivedScript(AISCRIPT *script_, VARIPTR *buffer,
@@ -1881,11 +1871,11 @@ i32 AIScriptBuildDerivedScript(AISCRIPT *script_, VARIPTR *buffer,
             if (condition->next_state_name != NULL &&
                 condition->next_state == NULL) {
               if (g_unk00ad4524 == 1) {
-                Unk_006a10b0((i32)condition->next_state_name, script->name,
-                             (i32)state->name);
+                AIDebugUnk006a10b0((i32)condition->next_state_name,
+                                   script->name, (i32)state->name);
               } else {
-                Unk_006a10a0((i32)condition->next_state_name, script->name,
-                             (i32)state->name);
+                AIDebugUnk006a10a0((i32)condition->next_state_name,
+                                   script->name, (i32)state->name);
               }
             }
             condition = (AICondBDView *)NuListGetNext(&state->conditions,
@@ -1896,9 +1886,9 @@ i32 AIScriptBuildDerivedScript(AISCRIPT *script_, VARIPTR *buffer,
         }
       }
     } else if (g_unk00ad4524 == 1) {
-      Unk_006a10b0(script->name, script->derived_from);
+      AIDebugUnk006a10b0(script->name, script->derived_from);
     } else {
-      Unk_006a10a0(script->name, script->derived_from);
+      AIDebugUnk006a10a0(script->name, script->derived_from);
     }
     script->flags &= ~2u;
   }
@@ -2251,14 +2241,6 @@ f32 NuVecXZDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
 float NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-
-static i32 AiAngDiff(i32 a, i32 b) {
-  i32 difference = (a - b) & 0xffff;
-  if (difference >= 0x8000) {
-    difference -= 0x10000;
-  }
-  return difference;
-}
 
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
@@ -3125,7 +3107,7 @@ i32 IsFacingTarget(NUVEC *target, NUVEC *origin, i32 facing, i32 degrees) {
   i32 half_angle = (degrees << 15) / 360;
   i32 difference;
   NuVecSub(&direction, target, origin);
-  difference = AiAngDiff(NuAtan2D(direction.x, direction.z), facing);
+  difference = NuAngSubInline(NuAtan2D(direction.x, direction.z), facing);
   return abs(difference) < half_angle;
 }
 
@@ -3732,7 +3714,6 @@ void FUN_006a5d90(void) {
 int NuFileOpen(char *path, int mode);
 void NuFParClose(NUFPAR *parser);
 void NuFileClose(int file);
-void Unk_006a10a0(...); // empty; called here with the message buffer
 
 struct Unk006a5e30Sys {
   char pad0[0x1c];
@@ -3743,6 +3724,10 @@ struct Unk006a5e30Sys {
 i32 FUN_006a5e30(Unk006a5e30Sys *sys, char *dir, char **names, i32 *count) {
   char buffers[128][24];
   char path[0x80];
+  struct {
+    char head[0x10]; // purpose unknown
+    char text[0x98];
+  } message;
   i32 total = 0;
   *count = 0;
   for (i32 i = 0; sys->names[i] != NULL; i++) {
@@ -3759,8 +3744,7 @@ i32 FUN_006a5e30(Unk006a5e30Sys *sys, char *dir, char **names, i32 *count) {
       while (NuFParGetLine(parser) != 0) {
         NuFParGetWord(parser);
         if ((u32)NuStrLen(parser->word_buf) > 15) {
-          i32 message[0x2a];
-          ((void (*)(i32 *))Unk_006a10a0)(message + 4); // past a 16-byte header
+          AIDebugUnk006a10a0(message.text);
         }
         i32 j;
         for (j = 0; j < *count; j++) {
@@ -4477,8 +4461,8 @@ void FUN_006a7440(AISYS_s *system, APIOBJECT_s *player_1,
       continue;
     }
     draw_matrix = NuSpecialGetDrawMtx(&antinode->special_handle);
-    NuVecMtxTransform(&antinode->position, &antinode->special_position,
-                      draw_matrix);
+    NuVecMtxTransformInline(&antinode->position.x,
+                            &antinode->special_position.x, (f32 *)draw_matrix);
     antinode->min_y = antinode->min_y_offset + antinode->position.y;
     antinode->max_y = antinode->max_y_offset + antinode->position.y;
     if (antinode->type != 0) {
@@ -4738,13 +4722,6 @@ void AISysCheckAntinode_Circle(APIOBJECT_s *object, AIANTINODE *antinode,
 extern "C" int __cdecl abs(int n);
 #pragma intrinsic(abs)
 
-static f32 SafeDivide6a7c50(f32 numerator, f32 denominator) {
-  if (numerator == 0.0f || denominator == 0.0f) {
-    return 0.0f;
-  }
-  return numerator / denominator;
-}
-
 // FUNCTION: LEGOBATMAN 0x006a7c50
 void FUN_006a7c50(APIOBJECT_s *object, AIANTINODE *antinode, NUVEC *difference,
                   f32 radius) {
@@ -4765,7 +4742,7 @@ void FUN_006a7c50(APIOBJECT_s *object, AIANTINODE *antinode, NUVEC *difference,
   distance_squared =
       (difference->x * difference->x) + (difference->z * difference->z);
   if (distance_squared < radius * radius) {
-    aspect = SafeDivide6a7c50(antinode->base_height, antinode->base_radius);
+    aspect = NuFdiv(antinode->base_height, antinode->base_radius);
     difference->y = 0.0f;
     NuVecRotateY(&local_position, difference, -antinode->rotation);
     angle = NuAtan2D(aspect * local_position.x, local_position.z);
@@ -5491,7 +5468,7 @@ f32 AIPathNodeDistanceToPathNode(AIPATH_s *path, i32 start_node,
               route->route_nodes[route->node_routes[node_index]]
                                 [route->node_routes[destination_node]];
         } else {
-          Unk_006a10b0(route->name, node_index, destination_node);
+          AIDebugUnk006a10b0(route->name, node_index, destination_node);
         }
       } else {
         f32 nearest = FLT_MAX;
@@ -5622,62 +5599,12 @@ AIPATHNODE_s *AIPathFindNode(AISYS_s *system, AIPATH_s *path, char *name) {
   return NULL;
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_aistate_unk(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[3] = NuFdiv(a, v[4]);
-  v[5] = NuFsign(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Copy(v + 4, v);
-  NuVec4Set(v, a, a, a, a);
-  NuVecScaleInline(v + 8, v, a);
-}
-
-// Keeps the header-static copies above alive until their real callers are
+// Keeps the header-static matrix copy above alive until its real caller is
 // matched.
 void Unk_InlineUser_2_aistate_unk(f32 *v, f32 a, i32 i) {
   NuMtxCopyInline(v + 32, v + 16);
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_3_aistate_unk(f32 *v, f32 a, i32 i) {
-  v[48] = NuVecMagInline(v);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_4_aistate_unk(f32 *v, f32 a, i32 i) {
-  NuVecZeroInline(v + 80);
-}
-
-// Keeps the vector add/sub copies above alive.
-void Unk_InlineUser_AddSub_006a13c0(f32 *v) {
-  NuVecAddInline(v, v + 4, v + 8);
-  NuVecSubInline(v, v + 4, v + 8);
-}
-
-// Keeps the vector dot/magnitude copies above alive.
-void Unk_InlineUser_Dot_006a1450(f32 *v) {
-  v[12] = NuVecDotInline(v, v + 4);
-  v[13] = NuVecMagSqrInline(v);
-}
-
-// Keeps the vector wrapper copies above alive.
-void Unk_InlineUser_VecWrap_006a1420(f32 *v) {
-  NuVec4NormInline(v, v + 4);
-  NuVecCrossInline(v, v + 4, v + 8);
-  NuVecMinInline(v, v + 4, v + 8);
-  NuVecMaxInline(v, v + 4, v + 8);
-  NuVecMtxTransformInline(v, v + 4, v + 8);
-}
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_006a1130(f32 *v, i32 i) {
-  v[1] = (f32)NuAngSubInline(i, (i32)v[0]);
-}
 extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 i32 NuLineLineIntersect(NUVEC *pnt0, NUVEC *v0, NUVEC *pnt1, NUVEC *v1, f32 *s,
                         f32 *t);
@@ -6604,8 +6531,6 @@ u32 CalculateIntersection(void *system, AIPACKET_s *packet, APIOBJECT_s *object,
 f32 FUN_00691540(NUVEC *start, NUVEC *end, NUVEC *point);
 u32 NuRandInt(void);
 
-static void AisysallVecZero(NUVEC *v) { v->z = v->y = v->x = 0.0f; }
-
 // FUNCTION: LEGOBATMAN 0x006ab640
 i32 RowMoveWander(AIGROUP_s *group, AIROW_s *row, AIROW_s *previous,
                   APIOBJECT_s *leader) {
@@ -6783,7 +6708,7 @@ i32 RowMoveWander(AIGROUP_s *group, AIROW_s *row, AIROW_s *previous,
       difference = -step;
     }
     row->rotation = NuAngAdd(difference, row->rotation);
-    AisysallVecZero(&rotated);
+    rotated.z = rotated.y = rotated.x = 0.0f;
     if (g_ad692c != NULL) {
       rotated.z = g_ad692c(leader);
     }
@@ -7080,19 +7005,6 @@ u32 CalculateIntersection(void *system, AIPACKET_s *packet, APIOBJECT_s *object,
                           AIPATHCNX_s *current_connection,
                           AIPATHCNX_s *target_connection);
 u32 NuRandInt(void);
-static f32 AIPathFabs(f32 f) {
-  f32 rv;
-  *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
-  return rv;
-}
-
-static f32 AIPathSafeDivide(f32 numerator, f32 denominator) {
-  if (numerator == 0.0f || denominator == 0.0f) {
-    return 0.0f;
-  }
-  return numerator / denominator;
-}
-
 struct nuvec_s;
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
@@ -8206,12 +8118,12 @@ static void AIRetreatFromDestinationPath(AISYS_s *system, AIPACKET_s *packet,
     } else if (distance < 0.0f) {
       distance = 0.0f;
     }
-    partial_distance = AIPathFabs(distance * connection->distance);
-    partial_distance_2 = AIPathFabs((1.0f - distance) * connection->distance);
-    destination_a = AIPathFabs(destination_connection->distance *
-                               packet->fallback_path_info.distance);
-    destination_b = AIPathFabs((1.0f - packet->fallback_path_info.distance) *
-                               destination_connection->distance);
+    partial_distance = NuFabs(distance * connection->distance);
+    partial_distance_2 = NuFabs((1.0f - distance) * connection->distance);
+    destination_a = NuFabs(destination_connection->distance *
+                           packet->fallback_path_info.distance);
+    destination_b = NuFabs((1.0f - packet->fallback_path_info.distance) *
+                           destination_connection->distance);
     if (packet->current_route != 0xff &&
         (((u64)1 << packet->current_route) &
          (destination_connection->route_mask)) == 0) {
@@ -9117,20 +9029,6 @@ struct BioSpline {
   char pad98[8];
 };
 
-static inline void BioVec3Sub(BioVec4 &d, const BioVec4 &a, const BioVec4 &b) {
-  d.x = a.x - b.x;
-  d.y = a.y - b.y;
-  d.z = a.z - b.z;
-}
-
-static inline f32 BioVec3Dot(const BioVec4 &a, const BioVec4 &b) {
-  return a.x * b.x + a.y * b.y + a.z * b.z;
-}
-
-static inline f32 BioVec3LenSq(const BioVec4 &v) {
-  return v.x * v.x + v.y * v.y + v.z * v.z;
-}
-
 // FUNCTION: LEGOBATMAN 0x006af990
 i32 FUN_006af990(i32 lo, i32 hi) {
   f32 r = NuRandFloat() * (hi - lo + 1);
@@ -9170,8 +9068,8 @@ f32 FUN_006afa10(BioSpline *s, AIVec *p, i32 a) {
     AIDebugUnk006a10a0(s->name);
   }
   for (i32 i = 0; i < n; i++) {
-    BioVec3Sub(d, *(BioVec4 *)p, s->points[i]);
-    f32 dot = BioVec3Dot(s->dirs[i], d);
+    NuVecSubInline(&d.x, (f32 *)p, &s->points[i].x);
+    f32 dot = NuVecDotInline(&s->dirs[i].x, &d.x);
     t[i] = (dot / s->length_sq[i]);
     f32 c = -s->dirs[i].x * d.z + s->dirs[i].z * d.x;
     c = NuFabs(c);
@@ -9193,7 +9091,7 @@ f32 FUN_006afa10(BioSpline *s, AIVec *p, i32 a) {
   i32 prev = n - 1;
   for (i32 i = 0; i < n; prev = i++) {
     if (t[prev] > 1.0f && t[i] < 0.0f) {
-      BioVec3Sub(d, *(BioVec4 *)p, s->points[i]);
+      NuVecSubInline(&d.x, (f32 *)p, &s->points[i].x);
       // Exact, but this spelling is a guess: x as a double orders the loads
       // here and one address in the first loop.
       f64 x = d.x;
@@ -9292,36 +9190,11 @@ struct BugPitSeq {
 };
 void FUN_006b0560(BugPitLerpVec *out, BugPitLerpVec *arr, f32 t, int n, int c);
 
-static inline void BugPitAdd3(BugPitPoly4 &d, const BugPitPoly4 &a,
-                              const BugPitPoly4 &b) {
-  d.x = a.x + b.x;
-  d.y = a.y + b.y;
-  d.z = a.z + b.z;
-}
-
-static inline void BugPitScale3(BugPitPoly4 &d, f32 s) {
-  f32 k = s;
-  d.x *= k;
-  d.y *= k;
-  d.z *= k;
-}
-
-static inline void BugPitSub3(BugPitPoly4 &d, const BugPitPoly4 &a,
-                              const BugPitPoly4 &b) {
-  d.x = a.x - b.x;
-  d.y = a.y - b.y;
-  d.z = a.z - b.z;
-}
-
-static inline void BugPitScaleTo3(BugPitPoly4 &d, const BugPitPoly4 &a, f32 s) {
-  d.x = a.x * s;
-  d.y = a.y * s;
-  d.z = a.z * s;
-}
-
+// Kept as functions: written out, the f32 rounding is lost.
 static inline f32 BugPitSq(f32 t) { return t * t; }
 
 static inline f32 BugPitCube(f32 t) { return t * t * t; }
+
 // Scales d by an inline call s: x by the f32 result, y and z by a f64 copy.
 #define BugPitMul3(d, s)                                                       \
   {                                                                            \
@@ -9345,20 +9218,20 @@ void FUN_006b02a0(BugPitLerpVec *out, BugPitPoly4 *p, f32 t, int c) {
     BugPitVecLerp(out, (BugPitLerpVec *)&p[1], (BugPitLerpVec *)&p[2], t);
     return;
   }
-  BugPitAdd3(v40, p[1], p[1]);
-  BugPitSub3(v30, p[2], p[0]);
-  BugPitScale3(v30, t);
-  BugPitAdd3(v20, p[0], p[0]);
-  BugPitScaleTo3(v10, p[1], 5.0);
-  BugPitSub3(v20, v20, v10);
-  BugPitScaleTo3(v10, p[2], 4.0);
-  BugPitAdd3(v20, v20, v10);
-  BugPitSub3(v20, v20, p[3]);
+  NuVecAddInline(&v40.x, &p[1].x, &p[1].x);
+  NuVecSubInline(&v30.x, &p[2].x, &p[0].x);
+  NuVecScaleInline(&v30.x, &v30.x, t);
+  NuVecAddInline(&v20.x, &p[0].x, &p[0].x);
+  NuVecScaleInline(&v10.x, &p[1].x, 5.0f);
+  NuVecSubInline(&v20.x, &v20.x, &v10.x);
+  NuVecScaleInline(&v10.x, &p[2].x, 4.0f);
+  NuVecAddInline(&v20.x, &v20.x, &v10.x);
+  NuVecSubInline(&v20.x, &v20.x, &p[3].x);
   BugPitMul3(v20, BugPitSq(t));
-  BugPitSub3(v10, p[1], p[2]);
-  BugPitScale3(v10, 3.0);
-  BugPitSub3(v10, v10, p[0]);
-  BugPitAdd3(v10, v10, p[3]);
+  NuVecSubInline(&v10.x, &p[1].x, &p[2].x);
+  NuVecScaleInline(&v10.x, &v10.x, 3.0f);
+  NuVecSubInline(&v10.x, &v10.x, &p[0].x);
+  NuVecAddInline(&v10.x, &v10.x, &p[3].x);
   BugPitMul3(v10, BugPitCube(t));
   f = v30.x + v40.x;
   f += v20.x;
@@ -9415,9 +9288,9 @@ struct ChainNodeB {
 
 // FUNCTION: LEGOBATMAN 0x006b0630
 void Unk_006b0630(ChainNodeB **node) {
-  ((ChainOwnerB *)g_memPool)->Release(*node, (*node)->size, 0);
+  g_memPool->Release(*node, (*node)->size, 0);
   *node = 0;
-  ((ChainOwnerB *)g_memPool)->Fn591f90(0);
+  g_memPool->Fn591f90(0);
 }
 
 // FUNCTION: LEGOBATMAN 0x006b0660
@@ -9444,7 +9317,7 @@ int BugPitSeqFrame(BugPitSeq *p, f32 t, BugPitFrame *out, int c) {
   u.z = 0.0f;
   u.w = 1.0f;
   *(BugPitPoly4 *)out->up = u;
-  NuVecCross(&out->side, &out->tangent, (nuvec_s *)out->up);
+  NuVecCrossInline(&out->side.x, &out->tangent.x, (f32 *)out->up);
   return 1;
 }
 
@@ -9471,20 +9344,15 @@ int FUN_006b0840(BugPitSeq *p, AIVec *pos, int out, int c) {
   return BugPitSeqEval(p, FUN_006afa10((BioSpline *)p, pos, c), out, c);
 }
 
-static __forceinline void BugPitSetPoint(BugPitVec4 *out, const BugPitVec3 &v,
-                                         f32 w) {
-  BugPitVec4 t;
-  t.v = v;
-  t.w = w;
-  out->v = t.v;
-  out->w = t.w;
-}
-
 // FUNCTION: LEGOBATMAN 0x006b0870
 void GenSplineGetPoint(BugPitPointList *list, i32 unused, i32 index,
                        BugPitVec4 *out, i32 count) {
   if (index >= 0 && index < count) {
-    BugPitSetPoint(out, list->points[index], 0.0f);
+    BugPitVec4 t;
+    t.v = list->points[index];
+    t.w = 0.0f;
+    out->v = t.v;
+    out->w = t.w;
   } else {
     out->v.x = 0.0f;
     out->v.y = 0.0f;
@@ -9521,26 +9389,6 @@ void Unk_006b08c0(Unk6b08c0Set *set, nuvec_s *min, nuvec_s *max) {
   }
 }
 
-static inline void BioVec4Copy(BioVec4 &d, const BioVec4 &s) {
-  d.x = s.x;
-  d.y = s.y;
-  d.z = s.z;
-  d.w = s.w;
-}
-
-static inline void BioVec3Add(BioVec4 &d, const BioVec4 &a, const BioVec4 &b) {
-  d.x = a.x + b.x;
-  d.y = a.y + b.y;
-  d.z = a.z + b.z;
-}
-
-static inline void BioVec3Scale(BioVec4 &d, f32 s) {
-  f32 k = s;
-  d.x *= k;
-  d.y *= k;
-  d.z *= k;
-}
-
 // FUNCTION: LEGOBATMAN 0x006b0950
 BioSpline *GenerateBioSpline(nugspline_s *spline, int a2, int loop,
                              int points_only, f32 pad_height, int flags) {
@@ -9561,10 +9409,8 @@ BioSpline *GenerateBioSpline(nugspline_s *spline, int a2, int loop,
   if (!points_only) {
     size += (count - 1) * 40;
   }
-  BioSpline *bio =
-      (BioSpline *)((ChainOwnerB *)g_memPool)
-          ->Alloc(size, 1,
-                  (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AISupport.cpp", 0x165);
+  BioSpline *bio = (BioSpline *)g_memPool->Alloc(
+      size, 1, (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AISupport.cpp", 0x165);
   if (!bio) {
     AIDebugUnk006a10a0();
     return 0;
@@ -9586,19 +9432,17 @@ BioSpline *GenerateBioSpline(nugspline_s *spline, int a2, int loop,
     GenSplineGetPoint((BugPitPointList *)spline, a2, i,
                       (BugPitVec4 *)&bio->points[i], n);
   }
-  BioVec4Copy(bio->min, bio->points[0]);
-  BioVec4Copy(bio->max, bio->points[0]);
-  BioVec4Copy(bio->centre, bio->points[0]);
+  NuVec4Copy(&bio->min.x, &bio->points[0].x);
+  NuVec4Copy(&bio->max.x, &bio->points[0].x);
+  NuVec4Copy(&bio->centre.x, &bio->points[0].x);
   for (i32 i = 1; i < n; i++) {
-    BioVec3Add(bio->centre, bio->centre, bio->points[i]);
-    NuVecMin((nuvec_s *)&bio->min, (nuvec_s *)&bio->min,
-             (nuvec_s *)&bio->points[i]);
-    NuVecMax((nuvec_s *)&bio->max, (nuvec_s *)&bio->max,
-             (nuvec_s *)&bio->points[i]);
+    NuVecAddInline(&bio->centre.x, &bio->centre.x, &bio->points[i].x);
+    NuVecMinInline(&bio->min.x, &bio->min.x, &bio->points[i].x);
+    NuVecMaxInline(&bio->max.x, &bio->max.x, &bio->points[i].x);
   }
   if (n) {
     f32 inv = 1.0f / n;
-    BioVec3Scale(bio->centre, inv);
+    NuVecScaleInline(&bio->centre.x, &bio->centre.x, inv);
   }
   if (pad_height == 0.0f) {
     bio->min.y = -FLT_MAX;
@@ -9608,14 +9452,14 @@ BioSpline *GenerateBioSpline(nugspline_s *spline, int a2, int loop,
     bio->max.y += pad_height;
   }
   if (loop) {
-    BioVec4Copy(bio->points[n], bio->points[0]);
+    NuVec4Copy(&bio->points[n].x, &bio->points[0].x);
   }
   bio->loop = loop;
   if (!points_only) {
     i32 segments = bio->count - 1;
     for (i32 i = 0; i < segments; i++) {
-      BioVec3Sub(bio->dirs[i], bio->points[i + 1], bio->points[i]);
-      bio->length_sq[i] = BioVec3LenSq(bio->dirs[i]);
+      NuVecSubInline(&bio->dirs[i].x, &bio->points[i + 1].x, &bio->points[i].x);
+      bio->length_sq[i] = NuVecMagSqrInline(&bio->dirs[i].x);
       bio->length[i] = NuFsqrt(bio->length_sq[i]);
       bio->normals[i].x = -bio->dirs[i].z;
       bio->normals[i].y = 0.0f;
@@ -9782,6 +9626,23 @@ Unk6b15b0 &Unk6b15b0::operator=(const Unk6b15b0 &o) {
 static __forceinline void BugPitCells(nuvec_s *lo, nuvec_s *hi, f32 s, i32 &nz,
                                       i32 &nx);
 
+// Counts the cells a grid of 1/s wide cells needs to cover lo..hi.
+#define BUG_PIT_CELLS(lo, hi, s, nz, nx)                                       \
+  {                                                                            \
+    AIVec v_;                                                                  \
+    AIVec w_;                                                                  \
+    NuVecScale((nuvec_s *)&v_, lo, s);                                         \
+    v_.x = Unk_Floorf_006a1670(v_.x);                                          \
+    v_.z = Unk_Floorf_006a1670(v_.z);                                          \
+    NuVecScale((nuvec_s *)&w_, hi, s);                                         \
+    nx = (i32)(w_.x + 1.0f - v_.x);                                            \
+    nz = (i32)(w_.z + 1.0f - v_.z);                                            \
+  }
+
+// Sits here, ahead of its first user, so that callers inline it.
+// FUNCTION: LEGOBATMAN 0x006b8ec0
+AIVec::AIVec() {}
+
 // FUNCTION: LEGOBATMAN 0x006b16a0
 i32 __stdcall BugPitGetMemNeeded(nuvec_s *lo, nuvec_s *hi, i32 argc,
                                  char **argv, i32 a5, i32 a6, i32 a7) {
@@ -9806,12 +9667,12 @@ i32 __stdcall BugPitGetMemNeeded(nuvec_s *lo, nuvec_s *hi, i32 argc,
     }
   }
   i32 nx, nz;
-  BugPitCells(lo, hi, 1.0f, nz, nx);
+  BUG_PIT_CELLS(lo, hi, 1.0f, nz, nx);
   i32 total = (nx * nz + 15) << 5;
   if (a6 > 0) {
     total += ((u32)(nx * nz * density << 5) / (u32)a6) * a7;
   }
-  BugPitCells(lo, hi, 2.0f, nz, nx);
+  BUG_PIT_CELLS(lo, hi, 2.0f, nz, nx);
   return ((a5 + nx * nz * 3) << 4) + total;
 }
 
@@ -9927,27 +9788,6 @@ i32 __stdcall Unk_006b1b40(i32 a, AIBugPitRangeView *view,
   return 0;
 }
 
-// The 0x20-byte bucket of the pool behind g_memPool.
-struct BugPitPool32 {
-  i32 total;
-  u8 pad4[8];
-  i32 count; // 0x0c
-  u8 pad10[0x258 - 0x10];
-  void *head; // 0x258
-
-  __forceinline void Delete(void *p) {
-    if (!p) {
-      return;
-    }
-    ((ChainOwnerB *)this)->Unlink((char *)p, 0x20);
-    void **list = &head;
-    *(void **)p = *list;
-    *list = p;
-    total++;
-    count++;
-  }
-};
-
 struct Unk006b1b80 {
   void *next;
   void *Destroy(unsigned int flags);
@@ -9956,7 +9796,7 @@ struct Unk006b1b80 {
 // FUNCTION: LEGOBATMAN 0x006b1b80
 void *Unk006b1b80::Destroy(unsigned int flags) {
   if (flags & 1) {
-    ((BugPitPool32 *)g_memPool)->Delete(this);
+    ((ChainPool *)g_memPool)->Free(this, 0x20);
   }
   return this;
 }
@@ -10266,6 +10106,7 @@ struct __declspec(align(16)) BugPitFrP {
   }
 };
 
+// w is copied from an unset temporary.
 static inline BugPitFrP operator*(const BugPitFrP &a, f32 s) {
   BugPitFrP r;
   r.x = a.x * s;
@@ -10328,16 +10169,8 @@ AIVec AIBugPitGrid48::CellCenter(int ix, int iz) {
   return v;
 }
 
-// Constructor of a buffer laid out like AIBugPitBufferA.
-struct Unk006b2540 {
-  void *data;
-  int size;
-  unsigned char owned;
-  Unk006b2540();
-};
-
 // FUNCTION: LEGOBATMAN 0x006b2540
-Unk006b2540::Unk006b2540() {
+AIBugPitBufferA::AIBugPitBufferA() {
   data = 0;
   owned = 1;
 }
@@ -10389,8 +10222,8 @@ void Unk006b25d0::Set(void *d, int count) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006b25f0
-void AIBugPitBufferA::Free() {
-  g_memPool->Free(data, size, 0);
+AIBugPitBufferA::~AIBugPitBufferA() {
+  g_memPool->Release((ChainNodeB *)data, size, 0);
   data = 0;
 }
 
@@ -10408,7 +10241,7 @@ void Unk006b2610::Set(void *d, int count) {
 
 // FUNCTION: LEGOBATMAN 0x006b2630
 void AIBugPitBufferB::Free() {
-  g_memPool->Free(data, size, 0);
+  g_memPool->Release((ChainNodeB *)data, size, 0);
   data = 0;
 }
 
@@ -10547,66 +10380,6 @@ f32 AiParseExpression(char *expr);
 i32 FUN_006b2650(AISYS_s *system, AISCRIPTPROCESS_s *processor,
                  AIPACKET_s *packet, AICONDITION *condition, i32 stack_index);
 
-static __forceinline int Unk6b2800Op(const char *s, Unk6b2800Rec *r) {
-  if (NuStrICmp(s, "=") == 0 || NuStrICmp(s, "==") == 0) {
-    r->op = 0;
-    return 1;
-  }
-  if (NuStrICmp(s, "<") == 0) {
-    r->op = 1;
-    return 1;
-  }
-  if (NuStrICmp(s, ">") == 0) {
-    r->op = 2;
-    return 1;
-  }
-  if (NuStrICmp(s, "<=") == 0) {
-    r->op = 3;
-    return 1;
-  }
-  if (NuStrICmp(s, ">=") == 0) {
-    r->op = 4;
-    return 1;
-  }
-  if (NuStrICmp(s, "!=") == 0) {
-    r->op = 5;
-    return 1;
-  }
-  return 0;
-}
-
-static __forceinline int Unk6b2800FirstOp(const char *s, Unk6b2800Rec *r) {
-  if (NuStrICmp(s, "=") == 0) {
-    r->op = 0;
-    return 1;
-  }
-  if (NuStrICmp(s, "==") == 0) {
-    r->op = 0;
-    return 1;
-  }
-  if (NuStrICmp(s, "<") == 0) {
-    r->op = 1;
-    return 1;
-  }
-  if (NuStrICmp(s, ">") == 0) {
-    r->op = 2;
-    return 1;
-  }
-  if (NuStrICmp(s, "<=") == 0) {
-    r->op = 3;
-    return 1;
-  }
-  if (NuStrICmp(s, ">=") == 0) {
-    r->op = 4;
-    return 1;
-  }
-  if (NuStrICmp(s, "!=") == 0) {
-    r->op = 5;
-    return 1;
-  }
-  return 0;
-}
-
 // FUNCTION: LEGOBATMAN 0x006b2800
 static i32 ConditionsParseLineRunTime(AISYS_s *sys, AIPACKET_s *packet,
                                       AISCRIPTPROCESS_s *process, char **args,
@@ -10620,11 +10393,37 @@ static i32 ConditionsParseLineRunTime(AISYS_s *sys, AIPACKET_s *packet,
     rec.cond = cond;
     char *t = args[1];
     int idx = 2;
-    if (!Unk6b2800FirstOp(t, &rec)) {
+    if (NuStrICmp(t, "=") == 0) {
+      rec.op = 0;
+    } else if (NuStrICmp(t, "==") == 0) {
+      rec.op = 0;
+    } else if (NuStrICmp(t, "<") == 0) {
+      rec.op = 1;
+    } else if (NuStrICmp(t, ">") == 0) {
+      rec.op = 2;
+    } else if (NuStrICmp(t, "<=") == 0) {
+      rec.op = 3;
+    } else if (NuStrICmp(t, ">=") == 0) {
+      rec.op = 4;
+    } else if (NuStrICmp(t, "!=") == 0) {
+      rec.op = 5;
+    } else {
       rec.tok = t;
       t = args[2];
       idx = 3;
-      Unk6b2800Op(t, &rec);
+      if (NuStrICmp(t, "=") == 0 || NuStrICmp(t, "==") == 0) {
+        rec.op = 0;
+      } else if (NuStrICmp(t, "<") == 0) {
+        rec.op = 1;
+      } else if (NuStrICmp(t, ">") == 0) {
+        rec.op = 2;
+      } else if (NuStrICmp(t, "<=") == 0) {
+        rec.op = 3;
+      } else if (NuStrICmp(t, ">=") == 0) {
+        rec.op = 4;
+      } else if (NuStrICmp(t, "!=") == 0) {
+        rec.op = 5;
+      }
     }
     char *e = args[idx];
     if (rec.f28 == 0) {
@@ -10841,7 +10640,7 @@ void AIScriptOpenPakFileParse(AISCRIPT_s **script_ref, void *pak,
   AISCRIPT_s *script;
   if (parser != 0) {
     if (*script_ref == 0) {
-      script = (AISCRIPT_s *)AIScriptBufferAlloc(buffer, end, 0x5c);
+      script = (AISCRIPT_s *)FUN_006a17f0(buffer, end, 0x5c);
       *script_ref = script;
       if (script != 0) {
         memset(script, 0, 0x5c);
@@ -10909,7 +10708,7 @@ void xConditionMacro(struct nufpar_s *parser) {
     return;
   VARIPTR *buf = load_buff;
   VARIPTR *buf_end = load_endbuff;
-  macro = (XMacro *)AIScriptBufferAlloc(buf, buf_end, sizeof(XMacro));
+  macro = (XMacro *)FUN_006a17f0(buf, buf_end, sizeof(XMacro));
   if (macro == 0)
     return;
   memset(macro, 0, sizeof(XMacro));
@@ -10931,7 +10730,7 @@ void xActionMacro(struct nufpar_s *parser) {
     return;
   VARIPTR *buf = load_buff;
   VARIPTR *buf_end = load_endbuff;
-  macro = (XMacro *)AIScriptBufferAlloc(buf, buf_end, sizeof(XMacro));
+  macro = (XMacro *)FUN_006a17f0(buf, buf_end, sizeof(XMacro));
   if (macro == 0)
     return;
   memset(macro, 0, sizeof(XMacro));
@@ -10968,7 +10767,7 @@ void xRefScript(struct nufpar_s *parser) {
     return;
   }
   saved_buffer = *load_buff;
-  reference = (XRefScript *)AIScriptBufferAlloc(load_buff, load_endbuff, 0x24);
+  reference = (XRefScript *)FUN_006a17f0(load_buff, load_endbuff, 0x24);
   if (reference == 0) {
     return;
   }
@@ -11758,7 +11557,6 @@ i32 Action_ClearInterrupt(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
   }
   return 1;
 }
-static void AiSysSetStateDebugee(AISCRIPTPROCESS_s *process);
 
 // FUNCTION: LEGOBATMAN 0x006b48a0
 i32 Action_NotifyStateChange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -11770,9 +11568,9 @@ i32 Action_NotifyStateChange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       enabled = 0;
   }
   if (enabled)
-    AiSysSetStateDebugee(process);
+    g_unk00ad68e0 = process;
   else
-    AiSysSetStateDebugee(NULL);
+    g_unk00ad68e0 = NULL;
   return 1;
 }
 
@@ -11827,6 +11625,160 @@ i32 Action_ElseIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
   return 1;
 }
 
+extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
+
+i32 FUN_006a5c40(AISYS_s *sys, char *name);
+
+struct Unk6b4d00Sys {
+  char pad0[0x10];
+  VARIPTR buffer;
+  VARIPTR end;
+  VARIPTR start;
+  char *script_names[0x83];
+  NULISTHDR scripts;
+};
+
+// FUNCTION: LEGOBATMAN 0x006b4a80
+void Unk_006b4a80(Unk6b4d00Sys *sys, i32 index, char *path) {
+  char names[128][24];
+  char filepath[0x80];
+  struct {
+    char head[0x10]; // purpose unknown; FUN_006a5e30 has the same 16 bytes
+    char text[0x98];
+  } message;
+  i32 count = 0;
+  i32 i;
+  i32 file;
+  char *dir = path;
+
+  while (sys->script_names[count] != 0) {
+    NuStrCpy(names[count], sys->script_names[count]);
+    count++;
+  }
+  sys->buffer = sys->start;
+
+  sprintf(filepath, "%s\\new_scripts.txt", dir);
+  file = NuFileOpen(filepath, 0);
+  if (file != 0) {
+    i32 base_count = count;
+    i32 line = count;
+    NUFPAR *parser = NuFParOpen(file);
+    if (parser != 0) {
+      while (NuFParGetLine(parser) != 0) {
+        NuFParGetWord(parser);
+        if (NuStrLen(parser->word_buf) > 15u) {
+          AIDebugUnk006a10a0(message.text);
+        }
+        for (i = 0; i < base_count; i++) {
+          if (NuStrCmp(parser->word_buf, names[i]) == 0) {
+            goto next_line;
+          }
+        }
+        if (line == index - 1) {
+          NuStrCpy(names[count], parser->word_buf);
+          count++;
+        }
+        line++;
+      next_line:;
+      }
+      NuFParClose(parser);
+    }
+    NuFileClose(file);
+
+    for (i32 j = 0; j < count; j++) {
+      NuStrCat(names[j], ".scp");
+      void *list = FUN_006a5c40((AISYS_s *)sys, names[j]) == 1
+                       ? (void *)&sys->scripts
+                       : (void *)&global_aiscripts;
+      char *script =
+          AIScriptLoadPakFile(0, dir, names[j], &sys->buffer, &sys->end);
+      *(i16 *)(script + 0xc) = 0;
+      NuListAppend((NULISTHDR *)list, (NULISTLNK *)script);
+      sys->script_names[j] = *(char **)(script + 8);
+    }
+
+    i32 done;
+    do {
+      done = 1;
+      for (NULISTLNK *script = (NULISTLNK *)NuListGetHead(&sys->scripts);
+           script != 0; script = NuListGetNext(&sys->scripts, script)) {
+        if (AIScriptBuildDerivedScript((AISCRIPT *)script, &sys->buffer,
+                                       &sys->end, (AISYS_s *)sys) == 0) {
+          done = 0;
+        }
+      }
+    } while (done == 0);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006b4d00
+void Unk_006b4d00(Unk6b4d00Sys *sys, char *path) {
+  char names[128][24];
+  char filepath[0x80];
+  struct {
+    char head[0x10]; // purpose unknown, as in Unk_006b4a80
+    char text[0x98];
+  } message;
+  i32 count = 0;
+  i32 i;
+  i32 file;
+
+  while (sys->script_names[count] != 0) {
+    NuStrCpy(names[count], sys->script_names[count]);
+    count++;
+  }
+  sys->buffer = sys->start;
+
+  sprintf(filepath, "%s\\new_scripts.txt", path);
+  file = NuFileOpen(filepath, 0);
+  if (file != 0) {
+    i32 base_count = count;
+    NUFPAR *parser = NuFParOpen(file);
+    if (parser != 0) {
+      while (NuFParGetLine(parser) != 0) {
+        NuFParGetWord(parser);
+        if (NuStrLen(parser->word_buf) > 15u) {
+          AIDebugUnk006a10a0(message.text);
+        }
+        for (i = 0; i < base_count; i++) {
+          if (NuStrCmp(parser->word_buf, names[i]) == 0) {
+            goto next_line;
+          }
+        }
+        NuStrCpy(names[count], parser->word_buf);
+        count++;
+      next_line:;
+      }
+      NuFParClose(parser);
+    }
+    NuFileClose(file);
+
+    for (i32 j = 0; j < count; j++) {
+      NuStrCat(names[j], ".scp");
+      void *list = FUN_006a5c40((AISYS_s *)sys, names[j]) == 1
+                       ? (void *)&sys->scripts
+                       : (void *)&global_aiscripts;
+      char *script =
+          AIScriptLoadPakFile(0, path, names[j], &sys->buffer, &sys->end);
+      *(i16 *)(script + 0xc) = 0;
+      NuListAppend((NULISTHDR *)list, (NULISTLNK *)script);
+      sys->script_names[j] = *(char **)(script + 8);
+    }
+
+    i32 done;
+    do {
+      done = 1;
+      for (NULISTLNK *script = (NULISTLNK *)NuListGetHead(&sys->scripts);
+           script != 0; script = NuListGetNext(&sys->scripts, script)) {
+        if (AIScriptBuildDerivedScript((AISCRIPT *)script, &sys->buffer,
+                                       &sys->end, (AISYS_s *)sys) == 0) {
+          done = 0;
+        }
+      }
+    } while (done == 0);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006b4f70
 void AISysRegisterDefaultPathCnxTypes(void) {
   AISysRegisterPathCnxType("Permanent Block", "PermBlock", 0x40000000, 0, 0);
@@ -11835,7 +11787,6 @@ void AISysRegisterDefaultPathCnxTypes(void) {
 }
 
 extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
-extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 
 i32 NuThreadCreate(unsigned long(__stdcall *func)(void *), void *param,
                    i32 priority);
@@ -12371,13 +12322,12 @@ static u32 CharacterTestPathCnx(AIPACKET_s *packet, AISYS_s *system,
 
   NuVecRotateY(&local, &delta, -connection->rotation);
 
-  if (connection->horizontal_distance <
-      AIPathFabs(second_radius - first_radius)) {
+  if (connection->horizontal_distance < NuFabs(second_radius - first_radius)) {
     if (second_radius > first_radius) {
       first_radius = second_radius;
       first = second;
     }
-    height_distance = AIPathFabs(first->position.y - packet->terrain_origin.y);
+    height_distance = NuFabs(first->position.y - packet->terrain_origin.y);
     distance = NuVecXZDist(&object->position, &first->position, &radial);
 
     if (packet->terrain_origin.y < first->min_height ||
@@ -12435,7 +12385,7 @@ static u32 CharacterTestPathCnx(AIPACKET_s *packet, AISYS_s *system,
   NuVecRotateY(&wall, &wall, -angle);
   length = NuCosApprox(angle) * connection->horizontal_distance;
   if (wall.z < 0.0f) {
-    height_distance = AIPathFabs(first->position.y - packet->terrain_origin.y);
+    height_distance = NuFabs(first->position.y - packet->terrain_origin.y);
     distance = NuVecXZDist(&object->position, &first->position, &radial);
 
     if (packet->terrain_origin.y < first->min_height ||
@@ -12480,7 +12430,7 @@ static u32 CharacterTestPathCnx(AIPACKET_s *packet, AISYS_s *system,
     }
   }
   if (wall.z > length) {
-    height_distance = AIPathFabs(second->position.y - packet->terrain_origin.y);
+    height_distance = NuFabs(second->position.y - packet->terrain_origin.y);
     distance = NuVecXZDist(&object->position, &second->position, &radial);
 
     if (packet->terrain_origin.y < second->min_height ||
@@ -12538,7 +12488,7 @@ static u32 CharacterTestPathCnx(AIPACKET_s *packet, AISYS_s *system,
     denominator =
         connection->horizontal_distance - (first_radius + second_radius);
     numerator = local.z - first_radius;
-    fraction = AIPathSafeDivide(numerator, denominator);
+    fraction = NuFdiv(numerator, denominator);
     height =
         second->position.y * fraction + first->position.y * (1.0f - fraction);
     minimum =
@@ -12546,7 +12496,7 @@ static u32 CharacterTestPathCnx(AIPACKET_s *packet, AISYS_s *system,
     maximum =
         second->max_height * fraction + first->max_height * (1.0f - fraction);
   }
-  height_distance = AIPathFabs(height - packet->terrain_origin.y);
+  height_distance = NuFabs(height - packet->terrain_origin.y);
 
   if (height_distance > 0.0f && (packet->terrain_origin.y < minimum ||
                                  packet->terrain_origin.y > maximum)) {
@@ -12837,47 +12787,6 @@ extern "C" void AIMoveInstruction(AIPACKET_s *packet, nuvec_s *destination,
   packet->movement_mode = mode;
   *(f32 *)((u8 *)packet + 0x1c8) = movement_parameter;
 }
-static __forceinline void AIMoveInstructionFull(AIPACKET_s *packet,
-                                                nuvec_s *destination,
-                                                f32 stopping_distance,
-                                                AIPATHINFO *path_info, i32 mode,
-                                                f32 movement_parameter);
-// FUNCTION: LEGOBATMAN 0x006b71e0
-void AIFormationFollow(AIPACKET_s *packet) {
-  AIGROUP_s *group = packet->group;
-  if (packet->group_row < group->row_count) {
-    AIROW_s *row = &group->rows[packet->group_row];
-    u8 column = packet->group_column;
-    i32 side = (column + 1) / 2;
-    nuvec_s offset;
-    if ((*((u8 *)packet + 0x1f3) & 1) != 0) {
-      if ((group->count_across & 1) != 0)
-        offset.x = 0.0f;
-      else
-        offset.x = -(0.5f * group->x_spacing);
-    } else {
-      offset.x = group->x_spacing * side;
-      if ((column & 1) != 0)
-        offset.x = -offset.x;
-    }
-    if (group->is_reversed)
-      offset.x = -offset.x;
-    offset.y = 0.0f;
-    offset.z = 0.0f;
-    NuVecRotateY(&offset, &offset, row->rotation);
-    nuvec_s destination;
-    NuVecAdd(&destination, &offset, &row->position);
-    packet->flags |= 8;
-    AIMoveInstructionFull(packet, &destination, 0.0f, &row->path_info, 5, 0.0f);
-    ((nuvec_s *)((u8 *)packet + 0x78))->x = 0.0f;
-    ((nuvec_s *)((u8 *)packet + 0x78))->y = 0.0f;
-    ((nuvec_s *)((u8 *)packet + 0x78))->z = 100.0f;
-    nuvec_s *look = (nuvec_s *)((u8 *)packet + 0x78);
-    NuVecRotateY(look, look, row->rotation);
-    NuVecAdd(look, look, &row->position);
-    packet->movement_look_target = look;
-  }
-}
 
 // FUNCTION: LEGOBATMAN 0x006b7360
 void FUN_006b7360(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *object,
@@ -13150,14 +13059,13 @@ void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet,
         } else if (candidate < 0.0f) {
           candidate = 0.0f;
         }
-        endpoint_distances[0] = AIPathFabs(candidate * connection->distance);
+        endpoint_distances[0] = NuFabs(candidate * connection->distance);
         endpoint_distances[1] =
-            AIPathFabs((1.0f - candidate) * connection->distance);
-        destination_a = AIPathFabs(packet->fallback_path_info.distance *
-                                   destination_connection->distance);
-        destination_b =
-            AIPathFabs((1.0f - packet->fallback_path_info.distance) *
-                       destination_connection->distance);
+            NuFabs((1.0f - candidate) * connection->distance);
+        destination_a = NuFabs(packet->fallback_path_info.distance *
+                               destination_connection->distance);
+        destination_b = NuFabs((1.0f - packet->fallback_path_info.distance) *
+                               destination_connection->distance);
         if (packet->current_route != 0xff) {
           packet->flags |= 0x100000;
         }
@@ -13279,11 +13187,10 @@ void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet,
           if ((attempted_routes & (1u << packet->current_route)) != 0) {
             return;
           }
-          destination_a = AIPathFabs(packet->fallback_path_info.distance *
-                                     destination_connection->distance);
-          destination_b =
-              AIPathFabs((1.0f - packet->fallback_path_info.distance) *
-                         destination_connection->distance);
+          destination_a = NuFabs(packet->fallback_path_info.distance *
+                                 destination_connection->distance);
+          destination_b = NuFabs((1.0f - packet->fallback_path_info.distance) *
+                                 destination_connection->distance);
         }
         packet->goal_path_node = &path->nodes[goal_index];
         AISysCharacterSetPathCnx(packet, &object->position, connection,
@@ -13715,17 +13622,6 @@ Unk_006b8eb0_s::Unk_006b8eb0_s() {
   field_08 = 0;
 }
 
-struct Unk_006b8ec0_s {
-  Unk_006b8ec0_s *Get();
-};
-
-// FUNCTION: LEGOBATMAN 0x006b8ec0
-Unk_006b8ec0_s *Unk_006b8ec0_s::Get() { return this; }
-
-static __forceinline float BugPitDistSqr(float x, float y, float z) {
-  return x * x + y * y + z * z;
-}
-
 // Marks the cells of the splatter grid around a point.
 // FUNCTION: LEGOBATMAN 0x006b8ed0
 void BugPitCallee::FUN_006b8ed0(int a, float b, float c) {
@@ -13751,7 +13647,8 @@ void BugPitCallee::FUN_006b8ed0(int a, float b, float c) {
         AIVec dd;
         dd.x = ctr.x - p.x;
         dd.z = ctr.z - p.z;
-        if (BugPitDistSqr(dd.x, 0.0f, dd.z) < r2) {
+        dd.y = 0.0f;
+        if (NuVecMagSqrInline(&dd.x) < r2) {
           ((float *)cell)[4] = c + 0.1f;
         }
       }
@@ -13778,6 +13675,54 @@ void __stdcall Unk_006b90b0(i32 a) {}
 
 // FUNCTION: LEGOBATMAN 0x006b90c0
 void __stdcall Unk_006b90c0(i32 a) {}
+
+// Builds the view frustum for a camera: corner points at 1.5 and at the clipped
+// far distance, clamped to the two height limits, then the five planes.
+// FUNCTION: LEGOBATMAN 0x006b1e90
+void BugPitView::BuildFrustum(BugPitCamData *cam, BugPitFrP *lo, BugPitFrP *hi,
+                              BugPitFrustum *out, f32 angle) {
+  f32 f = cam->fov * 0.75;
+  i32 a = (i32)(f * -10430.3779296875);
+  i32 b = (i32)(angle * 182.04444885253906);
+  i32 d = b - a;
+  f64 s = NuSinApprox(d) * 1.5;
+  f32 t = s / NuCosApprox(d);
+  f32 x = t / cam->aspect;
+  f32 fd = cam->far_dist > 500.0 ? 500.0f : cam->far_dist;
+  f32 far_d = fd / 1.5;
+  out->near_pts[0].Set(-x, -t, 1.5f);
+  out->near_pts[1].Set(-x, t, 1.5f);
+  out->near_pts[2].Set(x, t, 1.5f);
+  out->near_pts[3].Set(x, -t, 1.5f);
+  out->far_pts[0] = out->near_pts[0] * far_d;
+  out->far_pts[1] = out->near_pts[1] * far_d;
+  BugPitFrP *far_pt = &out->far_pts[2];
+  *far_pt = out->near_pts[2] * far_d;
+  out->far_pts[3] = out->near_pts[3] * far_d;
+  numtx_s m = *(numtx_s *)cam;
+  BugPitFrP *pts = out->near_pts;
+  for (i32 i = 0; i < 8; i++) {
+    NuVecMtxTransform((nuvec_s *)&pts[i], (nuvec_s *)&pts[i], &m);
+    BugPitFrP *lim;
+    if (i == 1 || i == 2 || i == 5 || i == 6) {
+      lim = hi;
+      pts[i].y = lim->y > pts[i].y ? lim->y : pts[i].y;
+    } else {
+      lim = lo;
+      pts[i].y = lim->y < pts[i].y ? lim->y : pts[i].y;
+    }
+  }
+  NuPlnEqn((nuplane_s *)&out->planes[0], (nuvec_s *)&out->near_pts[0],
+           (nuvec_s *)&out->far_pts[1], (nuvec_s *)&out->near_pts[1]);
+  NuPlnEqn((nuplane_s *)&out->planes[1], (nuvec_s *)&out->near_pts[1],
+           (nuvec_s *)&out->far_pts[2], (nuvec_s *)&out->near_pts[2]);
+  NuPlnEqn((nuplane_s *)&out->planes[2], (nuvec_s *)&out->near_pts[2],
+           (nuvec_s *)&out->far_pts[3], (nuvec_s *)&out->near_pts[3]);
+  NuPlnEqn((nuplane_s *)&out->planes[3], (nuvec_s *)&out->near_pts[3],
+           (nuvec_s *)&out->far_pts[0], (nuvec_s *)&out->near_pts[0]);
+  NuPlnEqn((nuplane_s *)&out->planes[4], (nuvec_s *)&out->near_pts[0],
+           (nuvec_s *)&out->near_pts[1], (nuvec_s *)&out->near_pts[2]);
+}
 
 // Marks every cell as hidden, then clears the flag of the cells each grid row's
 // ray (clipped against the frustum) crosses; with farFlag set, cells further
@@ -13846,7 +13791,7 @@ void BugPitView::MarkVisible(BugPitFrustum *frustum) {
         to.x = eye.x - q->x;
         to.y = eye.y - q->y;
         to.z = eye.z - q->z;
-        f32 d = NuFsqrt(to.x * to.x + to.y * to.y + to.z * to.z);
+        f32 d = NuVecMagInline(&to.x);
         if (d > g_bugPitFarDist) {
           q->flag = 0x20;
         }
@@ -13921,27 +13866,6 @@ AIVec AIBugPitGrid32::CellCenterOf(const AIBugPitCell32 *cell) {
 
 int NuStrNICmp(const char *a, const char *b, int n);
 
-static __forceinline f32 BugPitFloor(f32 x) {
-  i32 n = (i32)x;
-  f32 t = (f32)n;
-  if (t > x) {
-    t -= 1.0;
-  }
-  return t;
-}
-
-static __forceinline void BugPitCells(nuvec_s *lo, nuvec_s *hi, f32 s, i32 &nz,
-                                      i32 &nx) {
-  AIVec v;
-  AIVec w;
-  NuVecScale((nuvec_s *)&v, lo, s);
-  v.x = BugPitFloor(v.x);
-  v.z = BugPitFloor(v.z);
-  NuVecScale((nuvec_s *)&w, hi, s);
-  nx = (i32)(w.x + 1.0f - v.x);
-  nz = (i32)(w.z + 1.0f - v.z);
-}
-
 struct BugPitElem48 {
   u8 data[0x30];
 };
@@ -13956,9 +13880,8 @@ struct BugPitElem48Buffer {
 // FUNCTION: LEGOBATMAN 0x006b95a0
 void BugPitElem48Buffer::Alloc(BugPitElem48 *&out, i32 count) {
   i32 bytes = count * sizeof(BugPitElem48);
-  data = (BugPitElem48 *)((ChainOwnerB *)g_memPool)
-             ->Alloc(bytes, 1,
-                     (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.h", 0x23);
+  data = (BugPitElem48 *)g_memPool->Alloc(
+      bytes, 1, (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.h", 0x23);
   size = bytes;
   out = data;
 }
@@ -13966,7 +13889,7 @@ void BugPitElem48Buffer::Alloc(BugPitElem48 *&out, i32 count) {
 // FUNCTION: LEGOBATMAN 0x006b95e0
 void AIBugPitBufferA::Release() {
   if (owned) {
-    g_memPool->Free(data, size, 0);
+    g_memPool->Release((ChainNodeB *)data, size, 0);
     data = 0;
   }
 }
@@ -13986,9 +13909,8 @@ struct BugDensityZoneBuffer {
 // FUNCTION: LEGOBATMAN 0x006b9610
 void BugDensityZoneBuffer::Alloc(BugDensityZone *&out, i32 count) {
   i32 bytes = count * sizeof(BugDensityZone);
-  data = (BugDensityZone *)((ChainOwnerB *)g_memPool)
-             ->Alloc(bytes, 1,
-                     (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.h", 0x23);
+  data = (BugDensityZone *)g_memPool->Alloc(
+      bytes, 1, (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.h", 0x23);
   size = bytes;
   out = data;
 }
@@ -13996,7 +13918,7 @@ void BugDensityZoneBuffer::Alloc(BugDensityZone *&out, i32 count) {
 // FUNCTION: LEGOBATMAN 0x006b9640
 void AIBugPitBufferB::Release() {
   if (owned) {
-    g_memPool->Free(data, size, 0);
+    g_memPool->Release((ChainNodeB *)data, size, 0);
     data = 0;
   }
 }
@@ -14029,9 +13951,6 @@ struct FaiObj {
   u8 pad0[4];
   u8 *ai;
 };
-extern "C" void AIMoveInstruction(AIPACKET_s *packet, nuvec_s *destination,
-                                  f32 stopping_distance, AIPATHINFO *path_info,
-                                  i32 mode, f32 movement_parameter);
 
 struct BugPitScriptOwner {
   u8 pad0[8];
@@ -14055,6 +13974,7 @@ struct BugPitScriptLink {
   BugPitScriptEntry *entry;
 };
 
+// Skips to the next branch of the if.
 static __forceinline NULISTLNK *BugPitSkipToElse(BugPitScriptOwner *self,
                                                  NULISTLNK *node) {
   if ((self->flagsb5 & 3) != 0) {
@@ -14268,11 +14188,6 @@ struct AIACTION {
   AIACTIONDEF *definition; // 0x10
 };
 
-static inline void BugPitVecClear(NUVEC *v) {
-  v->z = 0.0f;
-  v->y = 0.0f;
-  v->x = 0.0f;
-}
 // FUNCTION: LEGOBATMAN 0x006b9ae0
 void AIScriptProcess(AISYS_s *system_, GameObject_s *object,
                      AIPACKET_s *packet_, AISCRIPTPROCESS_s *processor,
@@ -14363,7 +14278,7 @@ void AIScriptProcess(AISYS_s *system_, GameObject_s *object,
           processor->action_data_5 = 0.0f;
           processor->action_data_7 = 0;
           processor->action_timer = 0.0f;
-          BugPitVecClear(&processor->action_pos);
+          NuVecZeroInline(&processor->action_pos.x);
           memset(&processor->path_info, 0, sizeof(processor->path_info));
           if (packet_ != NULL) {
             *((u8 *)packet_ + 0x13f) = 0;
@@ -14520,20 +14435,6 @@ i32 Action_FollowPlayer(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
   return 0;
 }
 
-// Inlined into its callers in this file; Batman drops saga's formation case.
-static __forceinline void
-AIMoveInstructionInline(AIPACKET_s *packet, nuvec_s *destination,
-                        f32 stopping_distance, AIPATHINFO *path_info, i32 mode,
-                        f32 movement_parameter) {
-  if (destination != NULL)
-    *(nuvec_s *)((u8 *)packet + 0x1b8) = *destination;
-  if (path_info != NULL)
-    *(AIPATHINFO *)((u8 *)packet + 0x1d0) = *path_info;
-  *(f32 *)((u8 *)packet + 0x1c4) = stopping_distance;
-  packet->flags = (packet->flags & ~7) | (mode & 7);
-  *(f32 *)((u8 *)packet + 0x1c8) = movement_parameter;
-}
-
 f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // 0x1698/0x169c: sys->player_1/player_2
@@ -14607,8 +14508,8 @@ i32 Action_Circle(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
     if ((processor->action_data_1 & 4) != 0)
       packet->movement_instruction_parameter =
           NuVecXZDist((nuvec_s *)((u8 *)packet + 0x14c), position, &difference);
-    AIMoveInstructionInline(packet, position, 0.0f, path, 3,
-                            packet->movement_instruction_parameter);
+    AIMoveInstruction(packet, position, 0.0f, path, 3,
+                      packet->movement_instruction_parameter);
     if ((processor->action_data_1 & 1) != 0)
       packet->movement_look_target = position;
   }
@@ -14652,10 +14553,10 @@ i32 Action_CirclePlayer(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
     nuvec_s *position = (processor->action_data_1 & 2) != 0
                             ? (nuvec_s *)((u8 *)PLAYER(sys, 0)->ai + 0x14c)
                             : (nuvec_s *)((u8 *)PLAYER(sys, 0)->ai + 0x174);
-    AIMoveInstructionInline(packet, position,
-                            *(f32 *)((u8 *)PLAYER(sys, 0)->ai + 0x120),
-                            (AIPATHINFO *)((u8 *)PLAYER(sys, 0)->ai + 0x158), 3,
-                            packet->movement_instruction_parameter);
+    AIMoveInstruction(packet, position,
+                      *(f32 *)((u8 *)PLAYER(sys, 0)->ai + 0x120),
+                      (AIPATHINFO *)((u8 *)PLAYER(sys, 0)->ai + 0x158), 3,
+                      packet->movement_instruction_parameter);
     if ((processor->action_data_1 & 1) != 0)
       packet->movement_look_target = position;
   }
@@ -14704,10 +14605,10 @@ i32 Action_CircleOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
     nuvec_s *position = (processor->action_data_1 & 2) != 0
                             ? (nuvec_s *)((u8 *)packet->opponent->ai + 0x14c)
                             : (nuvec_s *)((u8 *)packet->opponent->ai + 0x174);
-    AIMoveInstructionInline(packet, position,
-                            *(f32 *)((u8 *)packet->opponent->ai + 0x120),
-                            (AIPATHINFO *)((u8 *)packet->opponent->ai + 0x158),
-                            3, packet->movement_instruction_parameter);
+    AIMoveInstruction(packet, position,
+                      *(f32 *)((u8 *)packet->opponent->ai + 0x120),
+                      (AIPATHINFO *)((u8 *)packet->opponent->ai + 0x158), 3,
+                      packet->movement_instruction_parameter);
     if ((processor->action_data_1 & 1) != 0)
       packet->movement_look_target = position;
   }
@@ -14734,10 +14635,10 @@ i32 Action_MoveAwayFromOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
   }
   APIOBJECT_s *target = packet->opponent;
   if (target != NULL && target->ai != NULL) {
-    AIMoveInstructionInline(packet, (nuvec_s *)((u8 *)target->ai + 0x174),
-                            *(f32 *)((u8 *)target->ai + 0x120),
-                            (AIPATHINFO *)((u8 *)target->ai + 0x158), 2,
-                            packet->movement_instruction_parameter);
+    AIMoveInstruction(packet, (nuvec_s *)((u8 *)target->ai + 0x174),
+                      *(f32 *)((u8 *)target->ai + 0x120),
+                      (AIPATHINFO *)((u8 *)target->ai + 0x158), 2,
+                      packet->movement_instruction_parameter);
     if (processor->action_data_1 != 0)
       packet->movement_look_target = &target->position;
   }
@@ -14768,10 +14669,10 @@ i32 Action_MoveAwayFromPlayer(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
     }
   }
   if (PLAYER(sys, 0) != NULL) {
-    AIMoveInstructionInline(packet, &PLAYER_AI(sys, 0)->last_path_position,
-                            PLAYER_AI(sys, 0)->mover_height,
-                            (AIPATHINFO *)&PLAYER_AI(sys, 0)->path_info.path, 2,
-                            packet->movement_instruction_parameter);
+    AIMoveInstruction(packet, &PLAYER_AI(sys, 0)->last_path_position,
+                      PLAYER_AI(sys, 0)->mover_height,
+                      (AIPATHINFO *)&PLAYER_AI(sys, 0)->path_info.path, 2,
+                      packet->movement_instruction_parameter);
     if (processor->action_data_1 != 0) {
       packet->movement_look_target = &PLAYER(sys, 0)->position;
     }
@@ -14803,10 +14704,10 @@ i32 Action_MoveAwayFromPlayer2(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
     }
   }
   if (PLAYER(sys, 1) != NULL) {
-    AIMoveInstructionInline(packet, &PLAYER_AI(sys, 1)->last_path_position,
-                            PLAYER_AI(sys, 1)->mover_height,
-                            (AIPATHINFO *)&PLAYER_AI(sys, 1)->path_info.path, 2,
-                            packet->movement_instruction_parameter);
+    AIMoveInstruction(packet, &PLAYER_AI(sys, 1)->last_path_position,
+                      PLAYER_AI(sys, 1)->mover_height,
+                      (AIPATHINFO *)&PLAYER_AI(sys, 1)->path_info.path, 2,
+                      packet->movement_instruction_parameter);
     if (processor->action_data_1 != 0) {
       packet->movement_look_target = &PLAYER(sys, 1)->position;
     }
@@ -14830,19 +14731,14 @@ i32 Action_RetreatFromOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
     }
   }
   if (packet->opponent != NULL && packet->opponent->ai != NULL) {
-    AIMoveInstructionInline(packet,
-                            (nuvec_s *)((u8 *)packet->opponent->ai + 0x174),
-                            *(f32 *)((u8 *)packet->opponent->ai + 0x120),
-                            (AIPATHINFO *)((u8 *)packet->opponent->ai + 0x158),
-                            2, packet->movement_instruction_parameter);
+    AIMoveInstruction(packet, (nuvec_s *)((u8 *)packet->opponent->ai + 0x174),
+                      *(f32 *)((u8 *)packet->opponent->ai + 0x120),
+                      (AIPATHINFO *)((u8 *)packet->opponent->ai + 0x158), 2,
+                      packet->movement_instruction_parameter);
   }
   return 0;
 }
 
-// the out-of-line copy (0x006b7110)
-extern "C" void AIMoveInstruction(AIPACKET_s *packet, nuvec_s *destination,
-                                  f32 stopping_distance, AIPATHINFO *path_info,
-                                  i32 mode, f32 movement_parameter);
 f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 struct AIPATHNODE_s *AIPathFindNode(AISYS_s *system, struct AIPATH_s *path,
                                     char *name);
@@ -14901,10 +14797,9 @@ i32 Action_RetreatFromNearestOpponent(AISYS_s *sys,
   }
   if (packet->nearest_opponent != NULL) {
     u8 *target = (u8 *)packet->nearest_opponent->ai;
-    AIMoveInstructionInline(packet, (nuvec_s *)(target + 0x174),
-                            *(f32 *)(target + 0x120),
-                            (AIPATHINFO *)(target + 0x158), 2,
-                            packet->movement_instruction_parameter);
+    AIMoveInstruction(packet, (nuvec_s *)(target + 0x174),
+                      *(f32 *)(target + 0x120), (AIPATHINFO *)(target + 0x158),
+                      2, packet->movement_instruction_parameter);
   }
   return 0;
 }
@@ -15151,40 +15046,6 @@ i32 Action_GoToOrigin(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
     }
   }
   return 0;
-}
-
-// The whole of AIMoveInstruction, formation case included; constant modes
-// other than 1/4/5 fold the group test away.
-static __forceinline void AIMoveInstructionFull(AIPACKET_s *packet,
-                                                nuvec_s *destination,
-                                                f32 stopping_distance,
-                                                AIPATHINFO *path_info, i32 mode,
-                                                f32 movement_parameter) {
-  AIGROUP_s *group = packet->group;
-  if (group != NULL && group->is_in_formation) {
-    switch (mode) {
-    case 1:
-      if (group->leader == packet->owner)
-        FormationMove(group, RowMoveTowards);
-      AIFormationFollow(packet);
-      return;
-    case 4:
-      if (group->leader == packet->owner)
-        FormationMove(group, RowMoveWander);
-      AIFormationFollow(packet);
-      return;
-    case 5:
-      mode = 1;
-      break;
-    }
-  }
-  if (destination != NULL)
-    *(nuvec_s *)((u8 *)packet + 0x1b8) = *destination;
-  if (path_info != NULL)
-    *(AIPATHINFO *)((u8 *)packet + 0x1d0) = *path_info;
-  *(f32 *)((u8 *)packet + 0x1c4) = stopping_distance;
-  packet->movement_mode = mode;
-  *(f32 *)((u8 *)packet + 0x1c8) = movement_parameter;
 }
 
 void AISysGetPathPosEx(AISYS_s *system, NUVEC *position, AIPATHINFO *info,
@@ -15449,8 +15310,8 @@ i32 Action_FollowPath(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
       GTO_TIMER(processor) = (f32)(random * max_time + first_term);
     }
   }
-  AIMoveInstructionFull(packet, NULL, 0.0f, NULL, 4,
-                        packet->movement_instruction_parameter);
+  AIMoveInstruction(packet, NULL, 0.0f, NULL, 4,
+                    packet->movement_instruction_parameter);
   if (GTO_TIMER(processor) > completion_time) {
     GTO_TIMER(processor) -= elapsed;
     return GTO_TIMER(processor) <= completion_time;
@@ -15491,9 +15352,9 @@ i32 Action_MoveAwayFromNode(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
     GTN_PATHINFO(processor)->flags |= 1;
     GTN_PATHINFO(processor)->width = 0.0f;
     GTN_PATHINFO(processor)->direction = 0;
-    AIMoveInstructionInline(packet, &node->position, 0.0f,
-                            (AIPATHINFO *)GTN_PATHINFO(processor), 2,
-                            packet->movement_instruction_parameter);
+    AIMoveInstruction(packet, &node->position, 0.0f,
+                      (AIPATHINFO *)GTN_PATHINFO(processor), 2,
+                      packet->movement_instruction_parameter);
     return 0;
   }
   GTNPATHNODE_s *node = (GTNPATHNODE_s *)processor->action_data_3;
@@ -15501,9 +15362,9 @@ i32 Action_MoveAwayFromNode(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
     f32 distance = NuVecXZDistSqr((nuvec_s *)((u8 *)packet + 0x14c),
                                   &node->position, &difference);
     if (!(distance < node->radius_squared)) {
-      AIMoveInstructionInline(packet, &node->position, 0.0f,
-                              (AIPATHINFO *)GTN_PATHINFO(processor), 2,
-                              packet->movement_instruction_parameter);
+      AIMoveInstruction(packet, &node->position, 0.0f,
+                        (AIPATHINFO *)GTN_PATHINFO(processor), 2,
+                        packet->movement_instruction_parameter);
       return 0;
     }
   }
@@ -15727,12 +15588,12 @@ void AISysProcessCharacter(AISYS_s *system, APIOBJECT_s *object,
         NuVecDist(&packet->movement_destination, &object->position, &delta);
     if (distance >
         clearance + packet->mover_height + packet->movement_stopping_distance) {
-      scale = AIPathSafeDivide(packet->mover_height, distance);
+      scale = NuFdiv(packet->mover_height, distance);
       NuVecScale(&delta, &delta, scale);
       NuVecAdd(&packet->movement_position, &object->position, &delta);
     } else {
       stopping_clearance = clearance + packet->movement_stopping_distance;
-      scale = AIPathSafeDivide(stopping_clearance, distance);
+      scale = NuFdiv(stopping_clearance, distance);
       NuVecScale(&delta, &delta, scale);
       NuVecSub(&packet->movement_position, &packet->movement_destination,
                &delta);
@@ -15742,12 +15603,12 @@ void AISysProcessCharacter(AISYS_s *system, APIOBJECT_s *object,
         NuVecXZDist(&packet->movement_destination, &object->position, &delta);
     if (distance >
         clearance + packet->mover_height + packet->movement_stopping_distance) {
-      scale = AIPathSafeDivide(packet->mover_height, distance);
+      scale = NuFdiv(packet->mover_height, distance);
       NuVecScale(&delta, &delta, scale);
       NuVecAdd(&packet->movement_position, &object->position, &delta);
     } else {
       stopping_clearance = clearance + packet->movement_stopping_distance;
-      scale = AIPathSafeDivide(stopping_clearance, distance);
+      scale = NuFdiv(stopping_clearance, distance);
       NuVecScale(&delta, &delta, scale);
       NuVecSub(&packet->movement_position, &packet->movement_destination,
                &delta);
@@ -15789,25 +15650,6 @@ struct BugPitFlowNode {
   void FUN_006bd510(void *owner, float x, void *sp, float g, float a4);
 };
 
-static __forceinline AIBugPitCell32 *BugPitCellAt(Unk006b94c0Grid *g, int i) {
-  if (i >= 0 && i < g->cellCount) {
-    return g->cells + i;
-  }
-  return 0;
-}
-
-static __forceinline AIBugPitCell32 *BugPitCellUnder(Unk006b94c0Grid *g,
-                                                     const AIVec *pos) {
-  return BugPitCellAt(g, g->IndexOfPos(pos));
-}
-
-static __forceinline i32 BugPitCellFlags(AIBugPitCell32 *cell) {
-  if (cell != 0) {
-    return *(i32 *)((char *)cell + 0x18);
-  }
-  return 0;
-}
-
 struct BugPitProcNode {
   float x;
   float y;
@@ -15843,14 +15685,6 @@ struct BugPitProcOwner {
 // GLOBAL: LEGOBATMAN 0x00867ec8
 extern const f64 g_unk00867ec8;
 f32 FUN_006afa10(BioSpline *s, AIVec *p, i32 a);
-
-// FUN_006af920 inlined.
-static __forceinline f32 BugPitRandRange(f32 lo, f32 hi) {
-  f32 v = NuRandFloat() * (f32)(hi - lo + (f64)0.1f) + lo;
-  v = v < lo ? lo : v;
-  v = v > hi ? hi : v;
-  return v;
-}
 
 struct Unk4f6a50 {
   Unk4f6a50 *FUN_004f6a50();
@@ -15899,13 +15733,6 @@ f32 FUN_006bc9e0(char *self, const char *name, int item) {
 // FUNCTION: LEGOBATMAN 0x006bca10
 Unk006bca10::Unk006bca10() : f10(100000000) { f4ac = 0; }
 
-static __forceinline void BugPitCopyVec(AIVec &d, const AIVec &s) {
-  d.x = s.x;
-  d.y = s.y;
-  d.z = s.z;
-  d.w = s.w;
-}
-
 // FUNCTION: LEGOBATMAN 0x006bca40
 void BugPitProcNode::FUN_006bca40(void *owner) {
   BugPitProcOwner *o = (BugPitProcOwner *)owner;
@@ -15924,7 +15751,8 @@ void BugPitProcNode::FUN_006bca40(void *owner) {
       cells[k] = 0;
       counts[k] = 0;
       if (jx >= 0 && jx < g->width && jz >= 0 && jz < g->height) {
-        AIBugPitCell32 *c = BugPitCellAt(g, g->IndexOf(jx, jz));
+        i32 ci = g->IndexOf(jx, jz);
+        AIBugPitCell32 *c = ci >= 0 && ci < g->cellCount ? g->cells + ci : 0;
         cells[k] = c;
         if (c != 0) {
           i32 v = c->cur;
@@ -15972,13 +15800,13 @@ void BugPitProcNode::FUN_006bca40(void *owner) {
       tmp.x = c[0] + rx;
       tmp.y = c[1] + 0.0;
       tmp.z = c[2] + rz;
-      BugPitCopyVec(p, tmp);
+      NuVec4Copy(&p.x, &tmp.x);
     } else {
       AIVec tmp;
       tmp.x = x + rx;
       tmp.y = y + 0.0;
       tmp.z = z + rz;
-      BugPitCopyVec(p, tmp);
+      NuVec4Copy(&p.x, &tmp.x);
     }
     BugPitProcBox *box = (BugPitProcBox *)&o->lo;
     bad = box != 0 &&
@@ -15990,7 +15818,7 @@ void BugPitProcNode::FUN_006bca40(void *owner) {
         if (BugPitSeqEval((BugPitSeq *)box,
                           FUN_006afa10((BioSpline *)box, &p, 1), (int)&out,
                           1)) {
-          BugPitCopyVec(p, out);
+          NuVec4Copy(&p.x, &out.x);
         }
       }
     }
@@ -16011,13 +15839,6 @@ void BugPitProcNode::FUN_006bca40(void *owner) {
   tz = p.z;
   flag = 0;
   best = FLT_MAX;
-}
-
-static __forceinline void BugPitAddVec(AIVec &d, const AIVec &a,
-                                       const AIVec &b) {
-  d.x = a.x + b.x;
-  d.y = a.y + b.y;
-  d.z = a.z + b.z;
 }
 
 static __forceinline i32 BugPitGetProcCell(Unk006b93a0Grid *g, int i,
@@ -16070,8 +15891,8 @@ float *BugPitProcNode::FUN_006bd010(void *owner) {
     rnd.y = 0.0f;
     rnd.z = FUN_006af920(-hi, hi);
     AIVec t;
-    BugPitAddVec(t, *(const AIVec *)cell->pos, rnd);
-    BugPitCopyVec(p, t);
+    NuVecAddInline(&t.x, cell->pos, &rnd.x);
+    NuVec4Copy(&p.x, &t.x);
     p.y = y;
     bad = box != 0 &&
           (!NuVecInBoxInline(&p.x, &box->lo.x, &box->hi.x) ||
@@ -16082,7 +15903,7 @@ float *BugPitProcNode::FUN_006bd010(void *owner) {
         if (BugPitSeqEval((BugPitSeq *)box,
                           FUN_006afa10((BioSpline *)box, &p, 1), (int)&out,
                           1)) {
-          BugPitCopyVec(p, out);
+          NuVec4Copy(&p.x, &out.x);
         }
       }
     }
@@ -16121,6 +15942,7 @@ static __forceinline void BugPitSetRow(float *row, const AIVec &v) {
   *(BugPitFloat *)&row[3] = BugPitFloat(v.w);
 }
 
+// Eases v towards target.
 static __forceinline void BugPitSeek(float &v, float target) {
   float d = target - v;
   v = d * g_ad43b8 + v;
@@ -16130,7 +15952,12 @@ static __forceinline void BugPitSeek(float &v, float target) {
 void BugPitProcNode::FUN_006bd2c0(void *owner, float f, void *sp) {
   Unk006b94c0Grid *g = ((BugPitDrawOwner *)owner)->grid;
   int i = g->IndexOfPos((const AIVec *)this);
-  AIBugPitCell32 *c = BugPitCellAt(g, i);
+  AIBugPitCell32 *c;
+  if (i >= 0 && i < g->cellCount) {
+    c = g->cells + i;
+  } else {
+    c = 0;
+  }
   if (c != 0) {
     c->next++;
   }
@@ -16188,7 +16015,7 @@ void BugPitProcNode::FUN_006bd2c0(void *owner, float f, void *sp) {
   mtx.m[11] = 0.0f;
   mtx.m[15] = 1.0f;
   float w = best;
-  BugPitCopyVec(*(AIVec *)this, *(AIVec *)&mtx.m[12]);
+  NuVec4Copy(&x, &mtx.m[12]);
   best = w;
   if (h != 0) {
     BugPitSeek(y, h[1]);
@@ -16199,9 +16026,10 @@ void BugPitProcNode::FUN_006bd2c0(void *owner, float f, void *sp) {
 void BugPitFlowNode::FUN_006bd510(void *owner, float x, void *sp, float p5,
                                   float scale) {
   BugPitDrawPos *pos = (BugPitDrawPos *)this;
-  AIBugPitCell32 *cell =
-      BugPitCellUnder(((BugPitDrawOwner *)owner)->grid, (const AIVec *)pos);
-  if (BugPitCellFlags(cell) == -2) {
+  Unk006b94c0Grid *g = ((BugPitDrawOwner *)owner)->grid;
+  i32 i = g->IndexOfPos((const AIVec *)pos);
+  AIBugPitCell32 *cell = i >= 0 && i < g->cellCount ? g->cells + i : 0;
+  if ((cell != 0 ? *(i32 *)((char *)cell + 0x18) : 0) == -2) {
     return;
   }
   if (scale > 0.0f) {
@@ -16439,58 +16267,13 @@ void BugPitFlowOwner::FUN_006bdac0(int a0, BugPitFlowOwner **pp, float a2,
     g[2] = 0.0f;
 }
 
-// 1/v, 0 for 0.
-static __forceinline f32 BugPitInverse(f32 v) {
-  if (v != 0.0f) {
-    return 1.0f / v;
+// Sets t's x and z to a's, scaled by s.
+#define BUG_PIT_SCALE_XZ(t, a, s)                                              \
+  {                                                                            \
+    f32 s_ = (s);                                                              \
+    (t).x = (a)->x * s_;                                                       \
+    (t).z = (a)->z * s_;                                                       \
   }
-  return 0.0f;
-}
-
-static __forceinline AIVec BugPitScaleXZ(const AIVec *a, f32 s) {
-  AIVec r;
-  r.x = a->x * s;
-  r.z = a->z * s;
-  return r;
-}
-
-// The grid's owned cell buffer; the destructor gives the constructors their
-// unwind frame.
-struct BugPitGridBuffer : AIBugPitBufferA {
-  BugPitGridBuffer() {
-    data = 0;
-    owned = 1;
-  }
-  ~BugPitGridBuffer() { Free(); }
-  void *Allocate(i32 bytes) {
-    data =
-        ((ChainOwnerB *)g_memPool)
-            ->Alloc(bytes, 1,
-                    (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.h", 0x23);
-    size = bytes;
-    return data;
-  }
-};
-
-struct BugPitGrid48Init : AIBugPitGrid48 {
-  BugPitGrid48Init(f32 cell, char clampFlag) {
-    cellSize = cell;
-    invCellSize = BugPitInverse(cell);
-    clamp = clampFlag;
-  }
-};
-
-struct BugPitGrid48Full : BugPitGrid48Init {
-  BugPitGridBuffer buf;
-  BugPitGrid48Full(f32 cell, const AIVec *a, const AIVec *b, char clampFlag);
-  ~BugPitGrid48Full();
-  u8 pad38[0x50 - 0x38];
-  static void *operator new(unsigned int size) {
-    return ((ChainOwnerB *)g_memPool)
-        ->Alloc(size, 1, (i32) "BugPitSplatterGrid", 0);
-  }
-  static void operator delete(void *) {}
-};
 
 // FUNCTION: LEGOBATMAN 0x006bdbf0
 void __stdcall Unk_006bdbf0(i32 a, i32 b) {}
@@ -16526,14 +16309,15 @@ void Unk006bdc50::Update(int a0, BugPitFlowOwner *u, float a2, float a3,
 BugPitGrid48Full::BugPitGrid48Full(f32 cell, const AIVec *a, const AIVec *b,
                                    char clampFlag)
     : BugPitGrid48Init(cell, clampFlag) {
-  AIVec t = BugPitScaleXZ(a, invCellSize);
-  f32 fx = BugPitFloor(t.x);
-  f32 fz = BugPitFloor(t.z);
+  AIVec t;
+  BUG_PIT_SCALE_XZ(t, a, invCellSize);
+  f32 fx = Unk_Floorf_006a1670(t.x);
+  f32 fz = Unk_Floorf_006a1670(t.z);
   f32 s = cellSize;
   originX = s * fx;
   originZ = s * fz;
   originY = 1.0f;
-  t = BugPitScaleXZ(b, invCellSize);
+  BUG_PIT_SCALE_XZ(t, b, invCellSize);
   width = (int)(t.x + 1.0f - fx);
   height = (int)(t.z + 1.0f - fz);
   cellCount = height * width + (clamp == 0);
@@ -16544,43 +16328,24 @@ BugPitGrid48Full::BugPitGrid48Full(f32 cell, const AIVec *a, const AIVec *b,
 // FUNCTION: LEGOBATMAN 0x006bde60
 void AIBugPitOwnerA::Release() {
   if (owned) {
-    g_memPool->Free(data, size, 0);
+    g_memPool->Release((ChainNodeB *)data, size, 0);
     data = 0;
   }
 }
-
-struct BugPitGrid32Init : AIBugPitGrid32 {
-  BugPitGrid32Init(f32 cell, char clampFlag) {
-    cellSize = cell;
-    invCellSize = BugPitInverse(cell);
-    clamp = clampFlag;
-  }
-};
-
-struct BugPitGrid32Full : BugPitGrid32Init {
-  BugPitGridBuffer buf;
-  BugPitGrid32Full(f32 cell, const AIVec *a, const AIVec *b, char clampFlag);
-  ~BugPitGrid32Full();
-  u8 pad38[0x50 - 0x38];
-  static void *operator new(unsigned int size) {
-    return ((ChainOwnerB *)g_memPool)
-        ->Alloc(size, 1, (i32) "BugPitDensityGrid", 0);
-  }
-  static void operator delete(void *) {}
-};
 
 // FUNCTION: LEGOBATMAN 0x006bde90
 BugPitGrid32Full::BugPitGrid32Full(f32 cell, const AIVec *a, const AIVec *b,
                                    char clampFlag)
     : BugPitGrid32Init(cell, clampFlag) {
-  AIVec t = BugPitScaleXZ(a, invCellSize);
-  f32 fx = BugPitFloor(t.x);
-  f32 fz = BugPitFloor(t.z);
+  AIVec t;
+  BUG_PIT_SCALE_XZ(t, a, invCellSize);
+  f32 fx = Unk_Floorf_006a1670(t.x);
+  f32 fz = Unk_Floorf_006a1670(t.z);
   f32 s = cellSize;
   originX = s * fx;
   originZ = s * fz;
   originY = 1.0f;
-  t = BugPitScaleXZ(b, invCellSize);
+  BUG_PIT_SCALE_XZ(t, b, invCellSize);
   width = (int)(t.x + 1.0f - fx);
   height = (int)(t.z + 1.0f - fz);
   cellCount = height * width + (clamp == 0);
@@ -16591,7 +16356,7 @@ BugPitGrid32Full::BugPitGrid32Full(f32 cell, const AIVec *a, const AIVec *b,
 // FUNCTION: LEGOBATMAN 0x006be050
 void AIBugPitOwnerB::Release() {
   if (owned) {
-    g_memPool->Free(data, size, 0);
+    g_memPool->Release((ChainNodeB *)data, size, 0);
     data = 0;
   }
 }
@@ -16602,21 +16367,6 @@ void AIBugPitOwnerB::Release() {
 AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
 struct AILOCATOR_s *AIPathFindLocator(AISYS_s *aisys, char *name);
 AIPATHNODE_s *AIPathFindNode(AISYS_s *system, AIPATH_s *path, char *name);
-
-static void AiSysSetStateDebugee(AISCRIPTPROCESS_s *process) {
-  g_unk00ad68e0 = process;
-}
-
-i32 FUN_006a5c40(AISYS_s *sys, char *name);
-
-struct Unk6b4d00Sys {
-  char pad0[0x10];
-  VARIPTR buffer;
-  VARIPTR end;
-  VARIPTR start;
-  char *script_names[0x83];
-  NULISTHDR scripts;
-};
 
 struct Unk006be150 {
   char pad0[4];
@@ -16694,22 +16444,13 @@ struct BugPitCrawly {
 
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
 
-static __forceinline i32 BugPitBoxHas(Unk6b15b0 *box, AIVec *p) {
-  if (p->x > box->f[0] && p->x < box->f[4] && p->y > box->f[1] &&
-      p->y < box->f[5] && p->z > box->f[2] && p->z < box->f[6]) {
-    return FUN_006b00e0((BugPitPoly4 *)box->d[0], box->b, (BugPitLerpVec *)p);
-  }
-  return 0;
-}
-
 // FUNCTION: LEGOBATMAN 0x006b1220
 void BugPitData::InitCreepyCrawlies(struct biospline_s *sp, char *name,
                                     struct nugscn_s **scenes, i32 count) {
   cellCount = count;
-  aux =
-      ((ChainOwnerB *)g_memPool)
-          ->Alloc(count * 12, 1,
-                  (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.cpp", 0x1da);
+  aux = g_memPool->Alloc(count * 12, 1,
+                         (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.cpp",
+                         0x1da);
   for (i32 i = 0; i < cellCount; i++) {
     NuSpecialFind(scenes[i], (struct nuhspecial_s *)((char *)aux + i * 12),
                   name, 0);
@@ -16721,10 +16462,9 @@ void BugPitData::InitCreepyCrawlies(struct biospline_s *sp, char *name,
   cells = 0;
   Unk6b15b0 *box = &spline;
   if (box) {
-    cells = (void **)((ChainOwnerB *)g_memPool)
-                ->Alloc(cellCount * 4, 1,
-                        (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.cpp",
-                        0x1f2);
+    cells = (void **)g_memPool->Alloc(
+        cellCount * 4, 1, (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.cpp",
+        0x1f2);
     for (i32 j = 0; j < density->height; j++) {
       AIVec mn;
       AIVec mx;
@@ -16753,9 +16493,13 @@ void BugPitData::InitCreepyCrawlies(struct biospline_s *sp, char *name,
           p.x = px;
           p.y = level;
           p.z = pz;
-          if (BugPitBoxHas(box, &p)) {
-            BugPitCrawly *c = (BugPitCrawly *)((ChainOwnerB *)g_memPool)
-                                  ->Alloc(0x20, 1, (i32) "CreepyCrawly", 0);
+          if (p.x > box->f[0] && p.x < box->f[4] && p.y > box->f[1] &&
+                      p.y < box->f[5] && p.z > box->f[2] && p.z < box->f[6]
+                  ? FUN_006b00e0((BugPitPoly4 *)box->d[0], box->b,
+                                 (BugPitLerpVec *)&p)
+                  : 0) {
+            BugPitCrawly *c = (BugPitCrawly *)g_memPool->Alloc(
+                0x20, 1, (i32) "CreepyCrawly", 0);
             if (c) {
               c->w1a = 0;
               c->x = px;
@@ -16786,192 +16530,40 @@ void BugPitData::InitCreepyCrawlies(struct biospline_s *sp, char *name,
   }
 }
 
-// Builds the view frustum for a camera: corner points at 1.5 and at the clipped
-// far distance, clamped to the two height limits, then the five planes.
-// FUNCTION: LEGOBATMAN 0x006b1e90
-void BugPitView::BuildFrustum(BugPitCamData *cam, BugPitFrP *lo, BugPitFrP *hi,
-                              BugPitFrustum *out, f32 angle) {
-  f32 f = cam->fov * 0.75;
-  i32 a = (i32)(f * -10430.3779296875);
-  i32 b = (i32)(angle * 182.04444885253906);
-  i32 d = b - a;
-  f64 s = NuSinApprox(d) * 1.5;
-  f32 t = s / NuCosApprox(d);
-  f32 x = t / cam->aspect;
-  f32 fd = cam->far_dist > 500.0 ? 500.0f : cam->far_dist;
-  f32 far_d = fd / 1.5;
-  out->near_pts[0].Set(-x, -t, 1.5f);
-  out->near_pts[1].Set(-x, t, 1.5f);
-  out->near_pts[2].Set(x, t, 1.5f);
-  out->near_pts[3].Set(x, -t, 1.5f);
-  out->far_pts[0] = out->near_pts[0] * far_d;
-  out->far_pts[1] = out->near_pts[1] * far_d;
-  BugPitFrP *far_pt = &out->far_pts[2];
-  *far_pt = out->near_pts[2] * far_d;
-  out->far_pts[3] = out->near_pts[3] * far_d;
-  numtx_s m = *(numtx_s *)cam;
-  BugPitFrP *pts = out->near_pts;
-  for (i32 i = 0; i < 8; i++) {
-    NuVecMtxTransform((nuvec_s *)&pts[i], (nuvec_s *)&pts[i], &m);
-    BugPitFrP *lim;
-    if (i == 1 || i == 2 || i == 5 || i == 6) {
-      lim = hi;
-      pts[i].y = lim->y > pts[i].y ? lim->y : pts[i].y;
+// FUNCTION: LEGOBATMAN 0x006b71e0
+void AIFormationFollow(AIPACKET_s *packet) {
+  AIGROUP_s *group = packet->group;
+  if (packet->group_row < group->row_count) {
+    AIROW_s *row = &group->rows[packet->group_row];
+    u8 column = packet->group_column;
+    i32 side = (column + 1) / 2;
+    nuvec_s offset;
+    if ((*((u8 *)packet + 0x1f3) & 1) != 0) {
+      if ((group->count_across & 1) != 0)
+        offset.x = 0.0f;
+      else
+        offset.x = -(0.5f * group->x_spacing);
     } else {
-      lim = lo;
-      pts[i].y = lim->y < pts[i].y ? lim->y : pts[i].y;
+      offset.x = group->x_spacing * side;
+      if ((column & 1) != 0)
+        offset.x = -offset.x;
     }
-  }
-  NuPlnEqn((nuplane_s *)&out->planes[0], (nuvec_s *)&out->near_pts[0],
-           (nuvec_s *)&out->far_pts[1], (nuvec_s *)&out->near_pts[1]);
-  NuPlnEqn((nuplane_s *)&out->planes[1], (nuvec_s *)&out->near_pts[1],
-           (nuvec_s *)&out->far_pts[2], (nuvec_s *)&out->near_pts[2]);
-  NuPlnEqn((nuplane_s *)&out->planes[2], (nuvec_s *)&out->near_pts[2],
-           (nuvec_s *)&out->far_pts[3], (nuvec_s *)&out->near_pts[3]);
-  NuPlnEqn((nuplane_s *)&out->planes[3], (nuvec_s *)&out->near_pts[3],
-           (nuvec_s *)&out->far_pts[0], (nuvec_s *)&out->near_pts[0]);
-  NuPlnEqn((nuplane_s *)&out->planes[4], (nuvec_s *)&out->near_pts[0],
-           (nuvec_s *)&out->near_pts[1], (nuvec_s *)&out->near_pts[2]);
-}
-
-// FUNCTION: LEGOBATMAN 0x006b4a80
-void Unk_006b4a80(Unk6b4d00Sys *sys, i32 index, char *path) {
-  char names[128][24];
-  char filepath[0x80];
-  struct {
-    char head[0x10]; // purpose unknown; FUN_006a5e30 has the same 16 bytes
-    char text[0x98];
-  } message;
-  i32 count = 0;
-  i32 i;
-  i32 file;
-  char *dir = path;
-
-  while (sys->script_names[count] != 0) {
-    NuStrCpy(names[count], sys->script_names[count]);
-    count++;
-  }
-  sys->buffer = sys->start;
-
-  sprintf(filepath, "%s\\new_scripts.txt", dir);
-  file = NuFileOpen(filepath, 0);
-  if (file != 0) {
-    i32 base_count = count;
-    i32 line = count;
-    NUFPAR *parser = NuFParOpen(file);
-    if (parser != 0) {
-      while (NuFParGetLine(parser) != 0) {
-        NuFParGetWord(parser);
-        if (NuStrLen(parser->word_buf) > 15u) {
-          AIDebugUnk006a10a0(message.text);
-        }
-        for (i = 0; i < base_count; i++) {
-          if (NuStrCmp(parser->word_buf, names[i]) == 0) {
-            goto next_line;
-          }
-        }
-        if (line == index - 1) {
-          NuStrCpy(names[count], parser->word_buf);
-          count++;
-        }
-        line++;
-      next_line:;
-      }
-      NuFParClose(parser);
-    }
-    NuFileClose(file);
-
-    for (i32 j = 0; j < count; j++) {
-      NuStrCat(names[j], ".scp");
-      void *list = FUN_006a5c40((AISYS_s *)sys, names[j]) == 1
-                       ? (void *)&sys->scripts
-                       : (void *)&global_aiscripts;
-      char *script =
-          AIScriptLoadPakFile(0, dir, names[j], &sys->buffer, &sys->end);
-      *(i16 *)(script + 0xc) = 0;
-      NuListAppend((NULISTHDR *)list, (NULISTLNK *)script);
-      sys->script_names[j] = *(char **)(script + 8);
-    }
-
-    i32 done;
-    do {
-      done = 1;
-      for (NULISTLNK *script = (NULISTLNK *)NuListGetHead(&sys->scripts);
-           script != 0; script = NuListGetNext(&sys->scripts, script)) {
-        if (AIScriptBuildDerivedScript((AISCRIPT *)script, &sys->buffer,
-                                       &sys->end, (AISYS_s *)sys) == 0) {
-          done = 0;
-        }
-      }
-    } while (done == 0);
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x006b4d00
-void Unk_006b4d00(Unk6b4d00Sys *sys, char *path) {
-  char names[128][24];
-  char filepath[0x80];
-  struct {
-    char head[0x10]; // purpose unknown, as in Unk_006b4a80
-    char text[0x98];
-  } message;
-  i32 count = 0;
-  i32 i;
-  i32 file;
-
-  while (sys->script_names[count] != 0) {
-    NuStrCpy(names[count], sys->script_names[count]);
-    count++;
-  }
-  sys->buffer = sys->start;
-
-  sprintf(filepath, "%s\\new_scripts.txt", path);
-  file = NuFileOpen(filepath, 0);
-  if (file != 0) {
-    i32 base_count = count;
-    NUFPAR *parser = NuFParOpen(file);
-    if (parser != 0) {
-      while (NuFParGetLine(parser) != 0) {
-        NuFParGetWord(parser);
-        if (NuStrLen(parser->word_buf) > 15u) {
-          AIDebugUnk006a10a0(message.text);
-        }
-        for (i = 0; i < base_count; i++) {
-          if (NuStrCmp(parser->word_buf, names[i]) == 0) {
-            goto next_line;
-          }
-        }
-        NuStrCpy(names[count], parser->word_buf);
-        count++;
-      next_line:;
-      }
-      NuFParClose(parser);
-    }
-    NuFileClose(file);
-
-    for (i32 j = 0; j < count; j++) {
-      NuStrCat(names[j], ".scp");
-      void *list = FUN_006a5c40((AISYS_s *)sys, names[j]) == 1
-                       ? (void *)&sys->scripts
-                       : (void *)&global_aiscripts;
-      char *script =
-          AIScriptLoadPakFile(0, path, names[j], &sys->buffer, &sys->end);
-      *(i16 *)(script + 0xc) = 0;
-      NuListAppend((NULISTHDR *)list, (NULISTLNK *)script);
-      sys->script_names[j] = *(char **)(script + 8);
-    }
-
-    i32 done;
-    do {
-      done = 1;
-      for (NULISTLNK *script = (NULISTLNK *)NuListGetHead(&sys->scripts);
-           script != 0; script = NuListGetNext(&sys->scripts, script)) {
-        if (AIScriptBuildDerivedScript((AISCRIPT *)script, &sys->buffer,
-                                       &sys->end, (AISYS_s *)sys) == 0) {
-          done = 0;
-        }
-      }
-    } while (done == 0);
+    if (group->is_reversed)
+      offset.x = -offset.x;
+    offset.y = 0.0f;
+    offset.z = 0.0f;
+    NuVecRotateY(&offset, &offset, row->rotation);
+    nuvec_s destination;
+    NuVecAdd(&destination, &offset, &row->position);
+    packet->flags |= 8;
+    AIMoveInstruction(packet, &destination, 0.0f, &row->path_info, 5, 0.0f);
+    ((nuvec_s *)((u8 *)packet + 0x78))->x = 0.0f;
+    ((nuvec_s *)((u8 *)packet + 0x78))->y = 0.0f;
+    ((nuvec_s *)((u8 *)packet + 0x78))->z = 100.0f;
+    nuvec_s *look = (nuvec_s *)((u8 *)packet + 0x78);
+    NuVecRotateY(look, look, row->rotation);
+    NuVecAdd(look, look, &row->position);
+    packet->movement_look_target = look;
   }
 }
 
@@ -17187,7 +16779,7 @@ struct AIBugPitOwnerC {
 // FUNCTION: LEGOBATMAN 0x006be780
 void AIBugPitOwnerC::Release() {
   if (owned) {
-    g_memPool->Free(data, size, 0);
+    g_memPool->Release((ChainNodeB *)data, size, 0);
     data = 0;
   }
 }
@@ -17203,7 +16795,7 @@ struct AIBugPitOwnerD {
 // FUNCTION: LEGOBATMAN 0x006be7b0
 void AIBugPitOwnerD::Release() {
   if (owned) {
-    g_memPool->Free(data, size, 0);
+    g_memPool->Release((ChainNodeB *)data, size, 0);
     data = 0;
   }
 }
@@ -17216,85 +16808,52 @@ void BugPitDataList::SpecialParseOne(struct biospline_s *spline, void *unused,
   SpecialParse(spline, unused, argc, argv, out, mtx, scenes, 1);
 }
 
-// Size-bucketed free-list pool (0x20-byte buckets) behind g_memPool.
-struct BugPitFreePool {
-  i32 total;
-  i32 maxSize;
-  u8 pad8[4];
-  i32 counts[0x93];
-  void *lists[0x8b];
+// Release() of a block of any size.
+#define POOL_FREE(pool, p, n)                                                  \
+  do {                                                                         \
+    ChainOwnerB *pl_ = (pool);                                                 \
+    void *b_ = (p);                                                            \
+    i32 n_ = (n);                                                              \
+    if (b_) {                                                                  \
+      i32 rounded_ = ((((n_ - 1) > 0 ? n_ - 1 : 0) / 32) + 1) * 32;            \
+      i32 bucket_ = (rounded_ - 1 > 0 ? rounded_ - 1 : 0) / 32;                \
+      pl_->Unlink((char *)b_, rounded_);                                       \
+      if (bucket_ < 0x8b) {                                                    \
+        *(ChainNodeB **)b_ = pl_->bucket[bucket_];                             \
+        pl_->bucket[bucket_] = (ChainNodeB *)b_;                               \
+        pl_->count++;                                                          \
+        pl_->bucket_count[bucket_]++;                                          \
+      } else {                                                                 \
+        i32 r_ = pl_->Fn590ca0((ChainNodeB *)b_, rounded_);                    \
+        if (r_ > pl_->peak) {                                                  \
+          pl_->peak = r_;                                                      \
+        }                                                                      \
+      }                                                                        \
+    }                                                                          \
+  } while (0)
 
-  // Free() of one 0x120-byte BugPitData: bucket 8.
-  __forceinline void DeleteData(void *p) {
-    if (!p) {
-      return;
-    }
-    ((ChainOwnerB *)this)->Unlink((char *)p, 0x120);
-    void **head = &lists[8];
-    *(void **)p = *head;
-    *head = p;
-    total++;
-    counts[8]++;
-  }
-
-  __forceinline void Free(void *p, i32 n) {
-    if (!p) {
-      return;
-    }
-    i32 rounded = ((((n - 1) > 0 ? n - 1 : 0) / 32) + 1) * 32;
-    i32 bucket = (rounded - 1 > 0 ? rounded - 1 : 0) / 32;
-    ((ChainOwnerB *)this)->Unlink((char *)p, rounded);
-    if (bucket < 0x8b) {
-      *(void **)p = lists[bucket];
-      lists[bucket] = p;
-      total++;
-      counts[bucket]++;
-    } else {
-      i32 r = ((ChainOwnerB *)this)->Fn590ca0((ChainNodeB *)p, rounded);
-      if (r > maxSize) {
-        maxSize = r;
-      }
-    }
-  }
-
-  // Free() of one 0x60-byte node: bucket 2.
-  __forceinline void DeleteNode(void *p) {
-    if (!p) {
-      return;
-    }
-    ((ChainOwnerB *)this)->Unlink((char *)p, 0x60);
-    void **head = &lists[2];
-    *(void **)p = *head;
-    *head = p;
-    total++;
-    counts[2]++;
-  }
-};
-
-struct Unk006be820Buf {
-  void *data;
-  int size;
-  unsigned char owned;
-  __forceinline void Release() {
-    if (owned) {
-      g_memPool->Free(data, size, 0);
-      data = 0;
-    }
-  }
-};
+// AIBugPitBufferA::Release() as inlined into the grid deletes.
+#define BUF_RELEASE(buf)                                                       \
+  do {                                                                         \
+    AIBugPitBufferA *bf_ = &(buf);                                             \
+    if (bf_->owned) {                                                          \
+      g_memPool->Release((ChainNodeB *)bf_->data, bf_->size, 0);               \
+      bf_->data = 0;                                                           \
+    }                                                                          \
+  } while (0)
 
 struct Unk006be820 {
   void *next;
   char pad4[0x28];
-  Unk006be820Buf buf;
+  AIBugPitBufferA buf;
   __declspec(noinline) void *Destroy(unsigned int flags);
 };
 
 // FUNCTION: LEGOBATMAN 0x006be820
 void *Unk006be820::Destroy(unsigned int flags) {
-  buf.Release();
+  BUF_RELEASE(buf);
   if (flags & 1) {
-    ((BugPitFreePool *)g_memPool)->DeleteNode(this);
+    ((ChainPool *)g_memPool)->Free(this, 0x60);
   }
   return this;
 }
@@ -17302,7 +16861,7 @@ void *Unk006be820::Destroy(unsigned int flags) {
 struct Unk006be880 {
   void *next;
   char pad4[0x28];
-  Unk006be820Buf buf;
+  AIBugPitBufferA buf;
   __declspec(noinline) void *Destroy(unsigned int flags);
 };
 
@@ -17313,18 +16872,18 @@ struct BugPitRawBlock {
 
 // FUNCTION: LEGOBATMAN 0x006be880
 void *Unk006be880::Destroy(unsigned int flags) {
-  buf.Release();
+  BUF_RELEASE(buf);
   if (flags & 1) {
-    ((BugPitFreePool *)g_memPool)->DeleteNode(this);
+    ((ChainPool *)g_memPool)->Free(this, 0x60);
   }
   return this;
 }
 
 // FUNCTION: LEGOBATMAN 0x006be8e0
 void BugPitDataList::DestroyNode(BugPitRawBlock *&blk, BugPitData *&node) {
-  GMemPool *saved = g_memPool;
-  BugPitFreePool *pool = (BugPitFreePool *)((char *)this + 0x1c);
-  g_memPool = (GMemPool *)pool;
+  ChainOwnerB *saved = g_memPool;
+  ChainOwnerB *pool = (ChainOwnerB *)((char *)this + 0x1c);
+  g_memPool = pool;
   BugPitData *n = node;
   if (node) {
     if (n->next) {
@@ -17351,22 +16910,22 @@ void BugPitDataList::DestroyNode(BugPitRawBlock *&blk, BugPitData *&node) {
       if (c) {
         do {
           char *nxt = *(char **)(c + 0x1c);
-          ((BugPitFreePool *)g_memPool)->Free(c, 0x20);
+          ((ChainPool *)g_memPool)->Free(c, 0x20);
           c = nxt;
         } while (c);
       }
       n->cells[i] = 0;
     }
     i32 cnt = n->cellCount;
-    pool->Free(n->cells, cnt * 4);
-    pool->Free(n->aux, cnt * 12);
-    pool->DeleteData(node);
+    POOL_FREE(pool, n->cells, cnt * 4);
+    POOL_FREE(pool, n->aux, cnt * 12);
+    ((ChainPool *)pool)->Free(node, 0x120);
     node = 0;
   }
   if (blk) {
-    pool->Free(blk, blk->size);
+    POOL_FREE(pool, blk, blk->size);
     blk = 0;
-    ((ChainOwnerB *)pool)->Fn591f90(0);
+    pool->Fn591f90(0);
   }
   g_memPool = saved;
 }

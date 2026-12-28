@@ -28,6 +28,7 @@
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "../nu2api/numusic/numusic_unk.h"
+#include "aiactions_unk.h"
 #include "batman_types.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
@@ -83,15 +84,7 @@ struct Unk448a10Owner {
   char pad0[0x374];
   Unk448a10Inner *inner;
 };
-struct Unk448a10Ent {
-  Unk448a10Obj *obj;
-  f32 distance;
-};
-struct Unk448a10Row {
-  Unk448a10Ent ents[17];
-};
-// GLOBAL: LEGOBATMAN 0x009c5b68
-Unk448a10Row g_unk009c5b68[8];
+extern Unk448a10Row g_unk009c5b68[8];
 
 // FUNCTION: LEGOBATMAN 0x004489b0
 i32 oneAtOnce_CanAttack(GameObject_s *obj_, GameObject_s *target_) {

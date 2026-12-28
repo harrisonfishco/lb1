@@ -38,7 +38,7 @@ LIBPATH = (match.VC8 / "lib", match.DXSDK / "Lib/x86", match.WINSDK6 / "Lib")
 # libcmt.lib and oldnames.lib are not here: the objects ask for them (/MT)
 LIBS = ("kernel32 user32 gdi32 advapi32 shell32 ole32 oleaut32 uuid winmm ws2_32 "
         "wbemuuid d3d9 d3dx9 dxerr9 dsound dinput8 xinput dxguid").split()
-FLAGS = ("/nologo /machine:x86 /subsystem:windows /base:0x400000 /fixed /incremental:no /manifest:no "
+FLAGS = ("/nologo /machine:x86 /subsystem:windows /section:.shr,RWS /base:0x400000 /fixed /incremental:no /manifest:no "
          "/opt:noref /opt:noicf").split()
 
 I386 = 0x14C  # IMAGE_FILE_MACHINE_I386

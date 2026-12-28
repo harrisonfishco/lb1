@@ -133,10 +133,11 @@ TELEPORT *Teleport_FindNearest(char *world, nuvec_s *pos, f32 *out_dist,
   return found;
 }
 
-static inline void ReadString(char *s) {
-  i32 len = EdFileReadChar();
-  EdFileRead(s, len);
-}
+#define READSTRING0066C3E0(s)                                                  \
+  {                                                                            \
+    i32 len = EdFileReadChar();                                                \
+    EdFileRead(s, len);                                                        \
+  }
 
 // FUNCTION: LEGOBATMAN 0x0066c3e0
 i32 Teleports_Load(void *world_ptr, void *unused) {
@@ -149,14 +150,14 @@ i32 Teleports_Load(void *world_ptr, void *unused) {
     world->teleport_count = 0;
     for (i32 i = 0; i < count; i++) {
       i32 failed = 0;
-      ReadString(t->name);
-      ReadString(name);
+      READSTRING0066C3E0(t->name);
+      READSTRING0066C3E0(name);
       if (!NuSpecialFind(things_scene, &t->special_c0, name, 0))
         failed = 1;
-      ReadString(name);
+      READSTRING0066C3E0(name);
       if (!NuSpecialFind(things_scene, &t->special_cc, name, 0))
         failed = 1;
-      ReadString(name);
+      READSTRING0066C3E0(name);
       if (!NuSpecialFind(things_scene, &t->special_d8, name, 0))
         failed = 1;
       EdFileReadNuVec(&t->v40);
@@ -252,14 +253,10 @@ void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 // GLOBAL: LEGOBATMAN 0x009f7a44
 extern "C" nuvec_s ShadNorm;
 
-static __forceinline void Teleport_SetOffset(nuvec_s *v) {
-  v->x = v->y = 0.0f;
-  v->z = 0.3f;
-}
-
 #define TELEPORT_RESET_END(pos, mid, side, angle, x_rot, z_rot)                \
   {                                                                            \
-    Teleport_SetOffset(&v);                                                    \
+    v.x = v.y = 0.0f;                                                          \
+    v.z = 0.3f;                                                                \
     NuVecRotateY(&v, &v, angle);                                               \
     NuVecAdd(&side, &mid, &v);                                                 \
     NuVecSub(&pos, &mid, &v);                                                  \
@@ -504,21 +501,20 @@ extern f32 SeekLinearF(f32 cur, f32 tgt, f32 step);
 extern i32 NuSpecialExistsFn(nuhspecial_s *sp);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
-static inline void SpinPanel(u16 *rot, nuhspecial_s *sp, numtx_s *m) {
-  *rot = SeekRot(*rot, rot[2], 5.0f);
-  if (NuSpecialExistsFn(sp)) {
-    *m = *NuSpecialGetDrawMtx(sp);
-    NuMtxPreRotateX(m, *rot);
-  }
-}
-
 // FUNCTION: LEGOBATMAN 0x0066cfc0
 void FUN_0066cfc0(WORLDINFO_s *world) {
   TELEPORT *t = world->teleports;
   if (t != NULL) {
     for (i32 i = 0; i < WORLD->teleport_count; i++, t++) {
       for (i32 j = 0; j < 2; j++) {
-        SpinPanel(&t->rot[j], &(&t->special_cc)[j], &t->mtx[j]);
+        numtx_s *m = &t->mtx[j];
+        nuhspecial_s *sp = &(&t->special_cc)[j];
+        u16 *rot = &t->rot[j];
+        *rot = SeekRot(*rot, rot[2], 5.0f);
+        if (NuSpecialExistsFn(sp)) {
+          *m = *NuSpecialGetDrawMtx(sp);
+          NuMtxPreRotateX(m, *rot);
+        }
       }
       if (g_unk00960544 != -1 && t->active) {
         i32 k;

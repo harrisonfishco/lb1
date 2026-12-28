@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../nu2api/nu3d/pc/pc_types.h"
+#include "../nu2api/nu3d/pc/pcframestats.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nuapi_unk.h"
 #include "../nu2api/nucore/numem.h"
@@ -12,6 +13,7 @@
 #include <stdlib.h>
 #include <windows.h>
 
+typedef struct nudathdr_s NUDATHDR;
 // GLOBAL: LEGOBATMAN 0x0094c270
 char *g_unk0094c270 = "";
 // GLOBAL: LEGOBATMAN 0x0094c274
@@ -20,6 +22,10 @@ char *g_unk0094c274 = "";
 i32 g_unk009d1024[10] = {0};
 // GLOBAL: LEGOBATMAN 0x009d104c
 i32 g_unk009d104c = 0;
+// GLOBAL: LEGOBATMAN 0x009d1054
+PC_FRAME_STATS PcFrameStats;
+// GLOBAL: LEGOBATMAN 0x009d109c
+NUDATHDR *StartupDatList[7];
 // GLOBAL: LEGOBATMAN 0x009d10c4
 i32 PCDeviceHardwareVertexProcessingPC = 0;
 // GLOBAL: LEGOBATMAN 0x009d10c8
@@ -57,8 +63,7 @@ extern i32 g_unk009d1338;
 extern i32 g_unk009d133c;
 // GLOBAL: LEGOBATMAN 0x00ad31c8
 extern i32 g_ncmdshow_00ad31c8;
-// GLOBAL: LEGOBATMAN 0x00ad31c0
-HINSTANCE g_hinstance;
+extern HINSTANCE g_hinstance;
 
 void NuAPIInit(void);
 void NuFileInitEarly(void);
@@ -122,12 +127,13 @@ void StreamProcessInit(u32 a);
 void bgProcInit(void);
 void NuPadUnk006d5ca0(int value);
 
-static __forceinline void PcDisableHires(void) {
-  g_PCSettings.use_hires = 0;
-  g_PCSettings.use_hires_pending = 0;
-  g_PCSettings.f47d = 0;
-  g_PCSettings.FUN_00524330();
-}
+#define PCDISABLEHIRES00525010()                                               \
+  {                                                                            \
+    g_PCSettings.use_hires = 0;                                                \
+    g_PCSettings.use_hires_pending = 0;                                        \
+    g_PCSettings.f47d = 0;                                                     \
+    g_PCSettings.FUN_00524330();                                               \
+  }
 
 struct Unk_00525010_s {
   u8 unk_00[0x439];
@@ -589,7 +595,7 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
   }
   g_d3dCoreGrab.requested_windowed = show == 1;
   if (PCDeviceHardwareVertexProcessingPC < 4) {
-    PcDisableHires();
+    PCDISABLEHIRES00525010();
   }
   if (g_PCSettings.ignore_vendor_presets == 0) {
     if (g_d3dCoreGrab.identifier.vendor_id == 0x10de) {
@@ -602,7 +608,7 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
       case 0x1df:
       case 0x221:
       case 0x7e1:
-        PcDisableHires();
+        PCDISABLEHIRES00525010();
         break;
       }
     } else if (g_d3dCoreGrab.identifier.vendor_id == 0x1002) {
@@ -627,7 +633,7 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
       case 0x71af:
       case 0x71c3:
       case 0x71e3:
-        PcDisableHires();
+        PCDISABLEHIRES00525010();
         break;
       }
     }

@@ -133,7 +133,7 @@ typedef struct nusortpri_s {
 f32 NuFloorF(f32 x);
 
 // GLOBAL: LEGOBATMAN 0x00851018
-extern f64 g_unk00851018;
+extern const f64 g_unk00851018;
 // GLOBAL: LEGOBATMAN 0x00851088
 extern f64 g_unk00851088;
 // GLOBAL: LEGOBATMAN 0x0085ad50

@@ -29,6 +29,14 @@ struct MemoryBuffer { // size 0x10
     remaining = end->addr - position->addr;
   }
 
+  void Skip(u32 size) {
+    if (size < end->addr - position->addr) {
+      position->addr += size;
+      used += size;
+      remaining -= size;
+    }
+  }
+
   VARIPTR *position; // 0x0
   VARIPTR *end;      // 0x4
   u32 used;          // 0x8

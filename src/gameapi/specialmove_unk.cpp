@@ -792,8 +792,6 @@ static i32 FUN_0062f480(char *obj, char *other) {
 extern i32 g_unk00960594;
 int qrand(void);
 
-static inline i32 RandMod_0062f510(i32 n) { return qrand() % n; }
-
 // FUNCTION: LEGOBATMAN 0x0062f510
 i32 SpecialMove_Check(char *player, char *target, u32 flags, i32 type) {
   i32 i = 0;
@@ -814,7 +812,7 @@ i32 SpecialMove_Check(char *player, char *target, u32 flags, i32 type) {
     return -1;
   {
     {
-      i32 r = RandMod_0062f510(100);
+      i32 r = qrand() % 100;
       if (SpecialMoveCount > 0) {
         char *p = (char *)SpecialMoves + 0x98;
         do {
@@ -991,16 +989,21 @@ void SpecialMove_Start(char *a, char *b, i32 idx, i32 flag) {
   FUN_0062f420(*(i8 *)(b + 0x9de), a, (f32 *)(b + 0x97c));
 }
 
-static __forceinline u32 SpecialMoveFlag(char *obj, u32 bit) {
-  i32 m = *(char *)(obj + 0x9de);
-  if (m != -1)
-    return *(u8 *)((char *)SpecialMoves + m * 0x9c + 0x74) & bit;
-  return 0;
-}
+// Sets r to the flag bit of the move obj is doing, or 0.
+#define SPECIALMOVEFLAG0062FB60(r, obj, bit)                                   \
+  {                                                                            \
+    i32 m = *(char *)((obj) + 0x9de);                                          \
+    if (m != -1)                                                               \
+      r = *(u8 *)((char *)SpecialMoves + m * 0x9c + 0x74) & (bit);             \
+    else                                                                       \
+      r = 0;                                                                   \
+  }
 
 // FUNCTION: LEGOBATMAN 0x0062fb60
 static void FUN_0062fb60(char *obj) {
-  if (SpecialMoveFlag(obj, 0x10)) {
+  u32 flag;
+  SPECIALMOVEFLAG0062FB60(flag, obj, 0x10);
+  if (flag) {
     g_unk00ac745c = 1;
   }
   char *p = *(char **)(obj + 0x9a8);
@@ -1025,18 +1028,17 @@ static void FUN_0062fb60(char *obj) {
   }
 }
 
-static inline i32 InContext0062fc50(char *obj, i32 context) {
-  return context != -1 && *(char *)(obj + 0x9db) == context;
-}
-
 // FUNCTION: LEGOBATMAN 0x0062fc50
 i32 FUN_0062fc50(GameObject_s *object) {
   char *obj = (char *)object;
   if (LEGOCONTEXT_SPECIALMOVE != -1 &&
       *(char *)(obj + 0x9db) == LEGOCONTEXT_SPECIALMOVE &&
       *(char *)(obj + 0x9de) != -1 && *(char **)(obj + 0x9a8) != 0 &&
-      InContext0062fc50(*(char **)(obj + 0x9a8), g_unk0096052c)) {
-    if (SpecialMoveFlag(obj, 4)) {
+      g_unk0096052c != -1 &&
+      *(char *)(*(char **)(obj + 0x9a8) + 0x9db) == g_unk0096052c) {
+    u32 flag;
+    SPECIALMOVEFLAG0062FB60(flag, obj, 4);
+    if (flag) {
       FUN_0062fb60(*(char **)(obj + 0x9a8));
     }
     char *other = *(char **)(obj + 0x9a8);
@@ -1068,13 +1070,6 @@ void FUN_0062fce0(char *obj) {
   }
 }
 
-static __forceinline u32 SpecialMoveObjFlag(char *obj, u32 mask) {
-  i32 idx = *(char *)(obj + 0x9de);
-  if (idx != -1)
-    return *(u8 *)((char *)SpecialMoves + idx * 0x9c + 0x74) & mask;
-  return 0;
-}
-
 extern f32 FRAMETIME;
 i32 PlayDoomedSfx(GameObject_s *object);
 void FUN_005a0200(char *obj);
@@ -1083,23 +1078,6 @@ i32 GizmoBlowUp_Hit(GameObject_s *obj, nuvec_s *points, i32 count, f32 radius,
                     nuvec_s *minimum, nuvec_s *maximum, struct bolt_s *bolt_ptr,
                     i32 as_bolt, u8 *hit_flags);
 i32 StunGameObject(GameObject_s *target, GameObject_s *by, f32 time, i32 flags);
-
-static __forceinline void SpecialMoveHitAround(char *obj, char *victim) {
-  if (victim != 0) {
-    f32 *pos = (f32 *)(obj + 0x80);
-    f32 s = *(f32 *)(obj + 0x1dc) * 1.5;
-    f32 mn[3];
-    f32 mx[3];
-    mn[0] = pos[0] - s;
-    mn[2] = *(f32 *)(obj + 0x88) - s;
-    mx[0] = pos[0] + s;
-    mx[2] = *(f32 *)(obj + 0x88) + s;
-    mn[1] = *(f32 *)(obj + 0x84) - s;
-    mx[1] = *(f32 *)(obj + 0x84) + s;
-    GizmoBlowUp_Hit((GameObject_s *)victim, (nuvec_s *)pos, 1, s, (nuvec_s *)mn,
-                    (nuvec_s *)mx, 0, 6, 0);
-  }
-}
 
 // FUNCTION: LEGOBATMAN 0x0062fd70
 void FUN_0062fd70(char *obj) {
@@ -1130,14 +1108,32 @@ void FUN_0062fd70(char *obj) {
         if (*(f32 *)(obj + 0x98c) <= 0.0f) {
           if (*(char *)(move + 0x9a) != -1)
             *(u32 *)(*(char **)(obj + 0x9a8) + 0x9e4) |= 0x200;
-          if (SpecialMoveObjFlag(obj, 2)) {
-            SpecialMoveHitAround(obj, other);
+          u32 flag;
+          SPECIALMOVEFLAG0062FB60(flag, obj, 2);
+          if (flag) {
+            if (other != 0) {
+              f32 *pos = (f32 *)(obj + 0x80);
+              f32 s = *(f32 *)(obj + 0x1dc) * 1.5;
+              f32 mn[3];
+              f32 mx[3];
+              mn[0] = *(f32 *)(obj + 0x80) - s;
+              mn[2] = *(f32 *)(obj + 0x88) - s;
+              mx[0] = *(f32 *)(obj + 0x80) + s;
+              mx[2] = *(f32 *)(obj + 0x88) + s;
+              mn[1] = *(f32 *)(obj + 0x84) - s;
+              mx[1] = *(f32 *)(obj + 0x84) + s;
+              GizmoBlowUp_Hit((GameObject_s *)other, (nuvec_s *)pos, 1, s,
+                              (nuvec_s *)mn, (nuvec_s *)mx, 0, 6, 0);
+            }
             FUN_0062fb60(obj);
-          } else if (SpecialMoveObjFlag(obj, 0x80)) {
-            *(char *)(obj + 0x9db) = -1;
-            StunGameObject((GameObject_s *)obj, *(GameObject_s **)(obj + 0x9a8),
-                           3.0f, 0x80200);
-            return;
+          } else {
+            SPECIALMOVEFLAG0062FB60(flag, obj, 0x80);
+            if (flag) {
+              *(char *)(obj + 0x9db) = -1;
+              StunGameObject((GameObject_s *)obj,
+                             *(GameObject_s **)(obj + 0x9a8), 3.0f, 0x80200);
+              return;
+            }
           }
           *(char *)(obj + 0x9db) = -1;
         }
@@ -1512,7 +1508,9 @@ void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
         if (has_flag)
           FUN_0062fc50((GameObject_s *)obj);
         *(i8 *)(obj + 0x9db) = -1;
-        if (SpecialMoveObjFlag(obj, 8)) {
+        u32 flag;
+        SPECIALMOVEFLAG0062FB60(flag, obj, 8);
+        if (flag) {
           char *other = *(char **)(obj + 0x9a8);
           if (other != 0 && (*(u8 *)(other + 0x1fc) & 0x80))
             TakeHitRumble((GameObject_s *)obj);
@@ -1521,7 +1519,9 @@ void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
       }
     } else {
       *(i8 *)(obj + 0x9db) = -1;
-      if (SpecialMoveObjFlag(obj, 8)) {
+      u32 flag;
+      SPECIALMOVEFLAG0062FB60(flag, obj, 8);
+      if (flag) {
         char *other = *(char **)(obj + 0x9a8);
         if (other != 0 && (*(u8 *)(other + 0x1fc) & 0x80))
           TakeHitRumble((GameObject_s *)obj);

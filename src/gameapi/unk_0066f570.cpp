@@ -71,9 +71,9 @@ char *edGizShadow_GetOutputName(GIZMO *gizmo, i32 output_index) {
 // FUNCTION: LEGOBATMAN 0x0066f5f0
 i32 edGizShadow_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
-// The body of edGizShadow_SetPreset: ReserveBufferSpace inlines it, Load calls
-// the out-of-line function.
-static __forceinline void SetPresetInl(EDGIZSHADOW *shadow, i32 preset) {
+// FUNCTION: LEGOBATMAN 0x0066f600
+static __declspec(noinline) void edGizShadow_SetPreset(EDGIZSHADOW *shadow,
+                                                       i32 preset) {
   switch (preset) {
   case 0:
     shadow->preset = 0;
@@ -107,12 +107,6 @@ static __forceinline void SetPresetInl(EDGIZSHADOW *shadow, i32 preset) {
     shadow->preset = 2;
     break;
   }
-}
-
-// FUNCTION: LEGOBATMAN 0x0066f600
-static __declspec(noinline) void edGizShadow_SetPreset(EDGIZSHADOW *shadow,
-                                                       i32 preset) {
-  SetPresetInl(shadow, preset);
 }
 
 // FUNCTION: LEGOBATMAN 0x0066f6f0
@@ -196,7 +190,20 @@ void *edGizShadow_ReserveBufferSpace(void *world_ptr) {
   world->shadow_editor->direction.x = -2.0f;
   world->shadow_editor->direction.y = -10.0f;
   world->shadow_editor->direction.z = -2.0f;
-  SetPresetInl(world->shadow_editor, 1);
+  // Preset 1 of edGizShadow_SetPreset.
+  EDGIZSHADOW *shadow = world->shadow_editor;
+  shadow->f10 = 2.0f;
+  shadow->f14 = 0.5f;
+  shadow->f18 = 0.0001f;
+  shadow->f1c = 0.0005f;
+  shadow->f20 = 7.0f;
+  shadow->f24 = 5.0f;
+  shadow->f28 = 1.2f;
+  shadow->f2c = 0.48f;
+  shadow->f30 = 0.0f;
+  shadow->f34 = -0.5f;
+  shadow->f0c = 0.4f;
+  shadow->preset = 1;
   world->shadow_editor->preset = 0;
   return world->shadow_editor;
 }

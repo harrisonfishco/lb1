@@ -12,6 +12,7 @@
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nu3d/nucamera.h"
 #include "../nu2api/numath/nuvec.h"
+#include "unk_0041d1c0.h"
 
 // GLOBAL: LEGOBATMAN 0x00936394
 f32 DrawGameObjectsFarClip = 20.0f;
@@ -238,12 +239,6 @@ GameObject_s *FUN_0042d1c0(u32 idx, void *arg) {
 struct Unk42d220Torpedo {
   u8 count;
 };
-struct Unk42d220Score {
-  i32 coins;
-  i32 pad4;
-  u16 last_coin; // 8
-  char padA[0x10 - 0xa];
-};
 struct Unk42d220Obj {
   char pad0[0x230];
   f32 view_distance;   // 0x230
@@ -354,8 +349,7 @@ extern Group40d5f0 DAT_009be678[8];
 extern u32 g_unk009c5880[8];
 // GLOBAL: LEGOBATMAN 0x009cdd08
 extern u8 g_unk009cdd08[8];
-// GLOBAL: LEGOBATMAN 0x009c594c
-Unk42d220Score g_unk009c594c[2];
+extern Unk42d220Score g_unk009c594c[2];
 // GLOBAL: LEGOBATMAN 0x009631f0
 extern i32 g_unk009631f0;
 // GLOBAL: LEGOBATMAN 0x009c62d8

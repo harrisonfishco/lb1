@@ -28,6 +28,7 @@ extern VARIPTR permbuffer_base;
 
 extern VARIPTR permbuffer_ptr;
 
+typedef struct nugscn_s NUGSCN;
 // GLOBAL: LEGOBATMAN 0x00a958b8
 extern VARIPTR characterbuffer_base;
 // GLOBAL: LEGOBATMAN 0x00a958c0
@@ -83,6 +84,12 @@ typedef struct WORLDINFO_s {
   i32 ntechnos;             // 0x51f0
   u8 pad51f4[0x53c8 - 0x51f4];
 } WORLDINFO;
+// GLOBAL: LEGOBATMAN 0x00a958c4
+NUGSCN *vehicle_scene;
+// GLOBAL: LEGOBATMAN 0x00a958c8
+NUGSCN *area_scene;
+// GLOBAL: LEGOBATMAN 0x00a958cc
+NUGSCN *big_icon_scene;
 // GLOBAL: LEGOBATMAN 0x00ab39e8
 extern WORLDINFO_s WorldInfo[2];
 extern VARIPTR editbuffer_end;

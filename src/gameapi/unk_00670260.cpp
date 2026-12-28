@@ -343,10 +343,6 @@ struct MiniCutWorld {
   i32 count;
 };
 
-// Empty hook: keeps cases 0 and 4 distinct until after the switch is lowered to
-// a jump table.
-static inline void MiniCut_Idle(MiniCutEntry *e) {}
-
 // FUNCTION: LEGOBATMAN 0x006709f0
 void MiniCut_UpdateStates(MiniCutWorld *world) {
   MiniCutEntry *e = world->entries;
@@ -355,11 +351,15 @@ void MiniCut_UpdateStates(MiniCutWorld *world) {
   }
   for (i32 i = 0; i < world->count; i++, e++) {
     switch (e->state) {
+    // The empty loops keep cases 0 and 4 distinct until after the switch is
+    // lowered to a jump table.
     case 0:
-      MiniCut_Idle(e);
+      do {
+      } while (0);
       break;
     case 4:
-      MiniCut_Idle(e);
+      do {
+      } while (0);
       break;
     case 1:
       if (MiniCutCam == 0) {

@@ -1053,12 +1053,10 @@ extern "C" i32 FindPlatInst(i32 instance);
 
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 
-static __forceinline nuvec_s *Grabber_GetGrabPos(GRV *g) {
-  if (g->model != NULL && (g->flags & 1) != 0 && g->model->poi != NULL) {
-    return (nuvec_s *)&g->grab_matrix.m30;
-  }
-  return (nuvec_s *)&g->gx;
-}
+#define GRABBERGRABPOS005FE000(g)                                              \
+  ((g)->model != NULL && ((g)->flags & 1) != 0 && (g)->model->poi != NULL      \
+       ? (nuvec_s *)&(g)->grab_matrix.m30                                      \
+       : (nuvec_s *)&(g)->gx)
 
 void rtlResetEx(char *o, i32 flag);
 void FUN_0058c440(char *obj);
@@ -1111,7 +1109,7 @@ void Grabber_Draw(WORLDINFO_s *world) {
     return;
   }
   if (g->model != 0) {
-    grab_position = (nuvec_s *)Grabber_GetGrabPos(g);
+    grab_position = GRABBERGRABPOS005FE000(g);
     rtlResetEx((char *)&lights, 1);
     ((void (*)(void *, void *, void *, i32, i32, f32, i32))rtlApplySetScale)(
         WORLD->rtl_set, &lights, grab_position, 0, -1, 1.0f, 0);
@@ -1218,7 +1216,7 @@ static void Grabber_SetVictimPos(GRV *g) {
   if (victim == NULL) {
     return;
   }
-  position = *Grabber_GetGrabPos(g);
+  position = *GRABBERGRABPOS005FE000(g);
   if ((g->flags & 0x800) != 0) {
     fraction = victim->ctx_timer / victim->ctx_duration;
     start = victim->ext;
@@ -1601,18 +1599,10 @@ extern u32 g_unk0095f730;
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 
-static __forceinline void Grabber_PlayNamedSfx(char *name, nuvec_s *position) {
-  if (name != NULL) {
-    PlaySfx(name, position);
-  }
-}
-
-static __forceinline i32 Grabber_SwitchIsOn(GRVObstacle *obstacle) {
-  if (obstacle != NULL) {
-    return obstacle->visible && obstacle->anim_set->state == 2;
-  }
-  return 0;
-}
+#define GRABBERSWITCHON00602830(obstacle)                                      \
+  ((obstacle) != NULL                                                          \
+       ? (obstacle)->visible && (obstacle)->anim_set->state == 2               \
+       : 0)
 
 // from saga-pc legogame/grabber.cpp Grabber_Update
 // FUNCTION: LEGOBATMAN 0x00602830
@@ -1705,8 +1695,8 @@ void Grabber_Update(GRVWorld *world) {
       }
     }
   } else {
-    minus = Grabber_SwitchIsOn(grabber->dir[0]);
-    plus = Grabber_SwitchIsOn(grabber->dir[1]);
+    minus = GRABBERSWITCHON00602830(grabber->dir[0]);
+    plus = GRABBERSWITCHON00602830(grabber->dir[1]);
     if (minus != 0) {
       if (plus == 0) {
         grabber->tx = -grabber->speed;
@@ -1714,8 +1704,8 @@ void Grabber_Update(GRVWorld *world) {
     } else if (plus != 0) {
       grabber->tx = grabber->speed;
     }
-    plus = Grabber_SwitchIsOn(grabber->dir[2]);
-    minus = Grabber_SwitchIsOn(grabber->dir[3]);
+    plus = GRABBERSWITCHON00602830(grabber->dir[2]);
+    minus = GRABBERSWITCHON00602830(grabber->dir[3]);
     if (plus != 0) {
       if (minus == 0) {
         grabber->tz = grabber->speed;
@@ -1812,7 +1802,7 @@ void Grabber_Update(GRVWorld *world) {
       break;
     }
     grabber->bits.lifted = 1;
-    position = (nuvec_s *)Grabber_GetGrabPos(grabber);
+    position = GRABBERGRABPOS005FE000(grabber);
     low.x = position->x - 0.5f;
     high.x = position->x + 0.5f;
     low.y = position->y - 0.5f;
@@ -1944,7 +1934,7 @@ void Grabber_Update(GRVWorld *world) {
         grabber->bits.latched = 1;
       }
     }
-    PlaySfxById(grabber->sfx[4], (nuvec_s *)Grabber_GetGrabPos(grabber));
+    PlaySfxById(grabber->sfx[4], GRABBERGRABPOS005FE000(grabber));
     break;
   case 0:
     activate = 0;
@@ -1982,8 +1972,8 @@ void Grabber_Update(GRVWorld *world) {
         NewRumbleAllPlayers(0.0f, 0.0f, 2, 0);
       } else if (grabber->bits.magnet) {
         grabber->victim = (GRVVictim *)FindNearestGameObject(
-            (nuvec_s *)Grabber_GetGrabPos(grabber), NULL, 0x10, 0.5f, 0.0f, -1,
-            -1, -1, NULL, 1, IsGrabbable);
+            GRABBERGRABPOS005FE000(grabber), NULL, 0x10, 0.5f, 0.0f, -1, -1, -1,
+            NULL, 1, IsGrabbable);
         if (grabber->victim != NULL) {
           Grabber_GrabVictim(grabber->victim);
           grabber->stuck_timer = 0.0f;
@@ -1993,21 +1983,23 @@ void Grabber_Update(GRVWorld *world) {
           }
         }
       }
-      PlaySfxById(grabber->sfx[2], (nuvec_s *)Grabber_GetGrabPos(grabber));
+      PlaySfxById(grabber->sfx[2], GRABBERGRABPOS005FE000(grabber));
       if (grabber->grab_effect != -1) {
         AddVariableShotDebrisEffectTimed1(
             world->debris->effects[grabber->grab_effect].id,
-            (nuvec_s *)Grabber_GetGrabPos(grabber), g_unk00962db4, FRAMETIME, 0,
-            0, NULL);
+            GRABBERGRABPOS005FE000(grabber), g_unk00962db4, FRAMETIME, 0, 0,
+            NULL);
       }
     } else if (grabber->bits.held && held != 0 && grabber->grab_effect != -1 &&
                (grabber->model == NULL ||
                 grabber->model->anims[g_unk00961a5c] == NULL)) {
       AddVariableShotDebrisEffectTimed1(
           world->debris->effects[grabber->grab_effect].id,
-          (nuvec_s *)Grabber_GetGrabPos(grabber), g_unk00962db8, FRAMETIME, 0,
-          0, NULL);
-      Grabber_PlayNamedSfx(grabber->grab_sound_effect, (nuvec_s *)&grabber->gx);
+          GRABBERGRABPOS005FE000(grabber), g_unk00962db8, FRAMETIME, 0, 0,
+          NULL);
+      if (grabber->grab_sound_effect != NULL) {
+        PlaySfx(grabber->grab_sound_effect, (nuvec_s *)&grabber->gx);
+      }
     }
     break;
   }

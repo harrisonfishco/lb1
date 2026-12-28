@@ -378,6 +378,18 @@ static __forceinline RIPPLE_NODE *RippleTakeNode(RIPPLE_SET *set);
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern NUVEC v000;
 
+// Takes the oldest node back when the pool is full.
+static __forceinline RIPPLE_NODE *RippleTakeNode(RIPPLE_SET *set) {
+  RIPPLE_NODE *node = RippleAllocNode(set);
+  if (node == NULL) {
+    node = set->newest = set->oldest;
+    set->oldest = set->oldest->next;
+  } else if (set->oldest == NULL) {
+    set->oldest = node;
+  }
+  return node;
+}
+
 // FUNCTION: LEGOBATMAN 0x00656130
 void AddRipple(RIPPLE_SET *set, NUMTX *matrix, f32 size, f32 growth,
                f32 lifetime, f32 delay, u32 start_color, u32 end_color,
@@ -590,16 +602,4 @@ void RE_effect_type(NUFPAR *parser) {
       RE_worldinfo->ripple_effect_indices[index] =
           RE_worldinfo->ripple_effect_count;
   }
-}
-
-// Takes the oldest node back when the pool is full.
-static __forceinline RIPPLE_NODE *RippleTakeNode(RIPPLE_SET *set) {
-  RIPPLE_NODE *node = RippleAllocNode(set);
-  if (node == NULL) {
-    node = set->newest = set->oldest;
-    set->oldest = set->oldest->next;
-  } else if (set->oldest == NULL) {
-    set->oldest = node;
-  }
-  return node;
 }

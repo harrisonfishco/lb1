@@ -1,5 +1,6 @@
 // gameapi/playeritems_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "playeritems_unk.h"
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nu3d_types.h"
@@ -142,6 +143,8 @@ i32 g_unk00aca008 = 0;
 i32 (*g_unk00aca00c)(void *, void *) = 0;
 // GLOBAL: LEGOBATMAN 0x00aca010
 i32 (*g_unk00aca010)(void *, void *) = 0;
+// GLOBAL: LEGOBATMAN 0x00aca018
+EXPLOSION Explosion[8];
 // GLOBAL: LEGOBATMAN 0x00aca1d8
 i32 i_explosion = 0;
 
@@ -2274,7 +2277,6 @@ struct Unk0063a2f0Slot {
   char pad0[8];
   u64 flags;
 };
-// GLOBAL: LEGOBATMAN 0x0094176c
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
 i32 RotDiff(u16 current, u16 target);
@@ -5881,8 +5883,7 @@ struct Pk6352d0Obj {
 };
 // GLOBAL: LEGOBATMAN 0x009652cc
 extern f32 AreaPickupScale;
-// GLOBAL: LEGOBATMAN 0x00acd9c0
-i32 (*g_unk00acd9c0)(Pk6352d0Obj *, f32 *);
+extern i32 (*g_unk00acd9c0)(Pk6352d0Obj *, f32 *);
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
@@ -7792,12 +7793,10 @@ void ScoreMultiplier_IncrementMultiplier(GameObject_s *object, i32 amount,
 void ScoreMultiplier_DrawGameMessage(GameObject_s *object, GameObject_s *other);
 // GLOBAL: LEGOBATMAN 0x009604ac
 extern i32 g_unk009604ac;
-// GLOBAL: LEGOBATMAN 0x00ace0a0
-i32 (*g_unk00ace0a0)(Unk63a750Obj *, Unk63a750Obj *);
+extern i32 (*g_unk00ace0a0)(Unk63a750Obj *, Unk63a750Obj *);
 // GLOBAL: LEGOBATMAN 0x00ace0a4
 extern void *g_unk00ace0a4;
-// GLOBAL: LEGOBATMAN 0x00ace0a8
-void (*g_unk00ace0a8)(Unk63a750Obj *, Unk63a750Obj *);
+extern void (*g_unk00ace0a8)(Unk63a750Obj *, Unk63a750Obj *);
 // GLOBAL: LEGOBATMAN 0x00ace0ac
 extern i32 g_unk00ace0ac;
 // GLOBAL: LEGOBATMAN 0x00ace0b0

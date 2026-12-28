@@ -9,6 +9,7 @@
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gameobject_unk.h"
+#include "../gameapi/playerprogress_unk.h"
 #include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nu3d/nudynamiclight_unk.h"
 #include "../nu2api/nucore/nustring.h"
@@ -31,6 +32,8 @@ GameObject_s *Obj = 0;
 void (*g_unk00ab3650)(GameObject_s *object) = 0;
 // GLOBAL: LEGOBATMAN 0x00ab3654
 i32 (*LastSafePosExtraFn)(GameObject_s *object) = 0;
+// GLOBAL: LEGOBATMAN 0x00ab3658
+PLAYERPROGRESS PlayerProgress[8];
 // GLOBAL: LEGOBATMAN 0x00ab36f8
 i16 PlayerList[8] = {0};
 
@@ -1010,12 +1013,13 @@ i32 NoLayerKill(GameObject_s *object);
 
 // Inlined into UpdateLastSafePosition three times (saga
 // ClearLastSafeTakeoverSource).
-static __forceinline void ClearLastSafeTakeoverSource(GameObject_s *object) {
-  if (object->last_takeover != NULL && !(object->flags1580 & 8) &&
-      (g_unk009604c4 == -1 || object->b9db != g_unk009604c4) &&
-      (g_unk009604c0 == -1 || object->b9db != g_unk009604c0))
-    object->last_takeover = NULL;
-}
+#define CLEARTAKEOVER005C04C0(object)                                          \
+  {                                                                            \
+    if ((object)->last_takeover != NULL && !((object)->flags1580 & 8) &&       \
+        (g_unk009604c4 == -1 || (object)->b9db != g_unk009604c4) &&            \
+        (g_unk009604c0 == -1 || (object)->b9db != g_unk009604c0))              \
+      (object)->last_takeover = NULL;                                          \
+  }
 
 // Mac order between SnapCreaturePos and GameObjectSetCanUse; saga body (saga
 // keeps it in move.cpp) with ClearLastSafeTakeoverSource inlined.
@@ -1083,14 +1087,14 @@ void UpdateLastSafePosition(GameObject_s *object) {
           (((u32 *)((AIPATHINFO *)((u8 *)object + 0x3e8))->connection)[1] |
            ((u32 *)((AIPATHINFO *)((u8 *)object + 0x3e8))->connection)[0]) ==
               0) {
-        ClearLastSafeTakeoverSource(object);
+        CLEARTAKEOVER005C04C0(object);
         object->respawn_position = object->position;
         object->flags1fc |= 0x2000;
       }
       if ((object->b24c == 0 || object->b24c == 1) && object->f1238 <= 0.0f &&
           GameCam->blend_time >= GameCam->blend_duration &&
           object->sock_position.sock_index != -1) {
-        ClearLastSafeTakeoverSource(object);
+        CLEARTAKEOVER005C04C0(object);
         object->last_safe_camera_position = object->position;
       }
       goto done;
@@ -1114,7 +1118,7 @@ done:
       (g_unk00960524 == -1 || object->b9db != g_unk00960524) &&
       (object->flags1fc & 0x2000)) {
     if (((AIPATHINFO *)((u8 *)object + 0x3e8))->flags & 1)
-      ClearLastSafeTakeoverSource(object);
+      CLEARTAKEOVER005C04C0(object);
     object->last_safe_position = object->respawn_position;
   }
   object->flags1414 &= ~0x20;

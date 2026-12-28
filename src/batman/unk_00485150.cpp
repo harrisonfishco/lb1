@@ -191,26 +191,26 @@ i32 GameAnimSet_GetAveragePos(GAMEANIMSET_s *set, nuvec_s *position,
                               i32 include_static);
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 
-static __forceinline void Unk_BombGeneratorReset(GIZBOMBGEN *generator,
-                                                 GIZBOMBGENSYS *system) {
-  generator->active = 1;
-  generator->visible = 1;
-  if (generator->anim_set != NULL) {
-    GameAnimSet_EvaluateState((GAMEANIMSET_s *)generator->anim_set);
-    generator->v1c = generator->position;
-    GameAnimSet_GetAveragePos((GAMEANIMSET_s *)generator->anim_set,
-                              &generator->v1c, 0, 1, 1);
+#define BOMBGENRESET00485460(generator, system)                                \
+  {                                                                            \
+    (generator)->active = 1;                                                   \
+    (generator)->visible = 1;                                                  \
+    if ((generator)->anim_set != NULL) {                                       \
+      GameAnimSet_EvaluateState((GAMEANIMSET_s *)(generator)->anim_set);       \
+      (generator)->v1c = (generator)->position;                                \
+      GameAnimSet_GetAveragePos((GAMEANIMSET_s *)(generator)->anim_set,        \
+                                &(generator)->v1c, 0, 1, 1);                   \
+    }                                                                          \
+    if ((generator)->bomb != NULL && (system)->kill_bombs_on_reset) {          \
+      KillGameObject((generator)->bomb, 4, 0);                                 \
+    }                                                                          \
+    (generator)->bomb = NULL;                                                  \
   }
-  if (generator->bomb != NULL && system->kill_bombs_on_reset) {
-    KillGameObject(generator->bomb, 4, 0);
-  }
-  generator->bomb = NULL;
-}
 
 // FUNCTION: LEGOBATMAN 0x00485460
 static __declspec(noinline) void FUN_00485460(GIZBOMBGEN *generator,
                                               GIZBOMBGENSYS *system) {
-  Unk_BombGeneratorReset(generator, system);
+  BOMBGENRESET00485460(generator, system);
 }
 
 // Keeps FUN_00485460 static and in its register convention until its caller is
@@ -298,19 +298,22 @@ i32 Cheat_IsOn(CHEAT_s *cheat);
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
 
-static __forceinline i32 Unk_DragBombModel() {
-  if (((Unk485540CharSys *)apicharsys)->playermodelids[id_DRAGBOMBGROUND] != -1)
-    return id_DRAGBOMBGROUND;
-  if (((Unk485540CharSys *)apicharsys)->playermodelids[id_DRAGBOMBAIR] != -1)
-    return id_DRAGBOMBAIR;
-  if (((Unk485540CharSys *)apicharsys)->playermodelids[id_DRAGBOMBWATER] != -1)
-    return id_DRAGBOMBWATER;
-  if (((Unk485540CharSys *)apicharsys)->playermodelids[id_DRAGBOMBBONUS] != -1)
-    return id_DRAGBOMBBONUS;
-  if (((Unk485540CharSys *)apicharsys)->playermodelids[id_DRAGBOMBBONUS2] != -1)
-    return id_DRAGBOMBBONUS2;
-  return id_DRAGBOMBGROUND;
-}
+#define HASMODEL00485540(id)                                                   \
+  (((Unk485540CharSys *)apicharsys)->playermodelids[id] != -1)
+// Sets model to the first drag bomb that has one.
+#define PICKDRAGBOMB00485540(model)                                            \
+  if (HASMODEL00485540(id_DRAGBOMBGROUND))                                     \
+    model = id_DRAGBOMBGROUND;                                                 \
+  else if (HASMODEL00485540(id_DRAGBOMBAIR))                                   \
+    model = id_DRAGBOMBAIR;                                                    \
+  else if (HASMODEL00485540(id_DRAGBOMBWATER))                                 \
+    model = id_DRAGBOMBWATER;                                                  \
+  else if (HASMODEL00485540(id_DRAGBOMBBONUS))                                 \
+    model = id_DRAGBOMBBONUS;                                                  \
+  else if (HASMODEL00485540(id_DRAGBOMBBONUS2))                                \
+    model = id_DRAGBOMBBONUS2;                                                 \
+  else                                                                         \
+    model = id_DRAGBOMBGROUND
 
 // FUNCTION: LEGOBATMAN 0x00485540
 static void FUN_00485540(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress) {
@@ -318,7 +321,7 @@ static void FUN_00485540(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress) {
   i32 index;
   i32 shared_bomb;
   for (index = 0; index < system->count; ++index, ++generator) {
-    Unk_BombGeneratorReset(generator, system);
+    BOMBGENRESET00485460(generator, system);
     if (progress != NULL && index < 96) {
       i32 word = index / 32;
       u32 mask = 1u << (index & 31);
@@ -348,7 +351,8 @@ static void FUN_00485540(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress) {
       position.z = -2.0f;
       NuVecRotateY(&position, &position, Player[index]->u246);
       NuVecAdd(&position, &position, &Player[index]->v80);
-      i32 model = Unk_DragBombModel();
+      i32 model;
+      PICKDRAGBOMB00485540(model);
       if (model == id_DRAGBOMBBONUS2) {
         bomb = AddDynamicCreature(model, &position, 0, "dragbombbonus", NULL,
                                   NULL, 0, NULL, NULL, 0, 0, NULL);
@@ -367,19 +371,19 @@ static void FUN_00485540(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress) {
   }
 }
 
-static __forceinline void Unk_SetAnimSetVisibility(GAMEANIMSET_s *set,
-                                                   i32 visible) {
-  GAMEANIMOBJ *obj;
-  for (obj = set->objects; obj != NULL; obj = obj->next) {
-    if (visible || !(*(i16 *)obj->object_data & 1))
-      NuSpecialSetVisibility(&obj->special, visible);
+#define SETANIMSETVISIBILITY00485890(set, visible)                             \
+  {                                                                            \
+    GAMEANIMOBJ *obj;                                                          \
+    for (obj = (set)->objects; obj != NULL; obj = obj->next) {                 \
+      if ((visible) || !(*(i16 *)obj->object_data & 1))                        \
+        NuSpecialSetVisibility(&obj->special, (visible));                      \
+    }                                                                          \
   }
-}
 
 // FUNCTION: LEGOBATMAN 0x00485890
 static __declspec(noinline) void FUN_00485890(GAMEANIMSET_s *set, i32 visible) {
   if (set != NULL)
-    Unk_SetAnimSetVisibility(set, visible);
+    SETANIMSETVISIBILITY00485890(set, visible);
 }
 
 // Keeps FUN_00485890 static and in its register convention until its caller is
@@ -387,18 +391,6 @@ static __declspec(noinline) void FUN_00485890(GAMEANIMSET_s *set, i32 visible) {
 void Unk_InlineUser_00485890(GAMEANIMSET_s **sets, i32 *visible) {
   FUN_00485890(sets[0], visible[0]);
   FUN_00485890(sets[1], visible[1]);
-}
-
-static __forceinline i32 Unk_PlayerNearBombGenerator(GIZBOMBGEN *generator) {
-  f32 range = generator->f34 * generator->f34;
-  for (i32 i = 0; i < g_unk00ab3988; i++) {
-    GameObject_s *player = Player[i];
-    if (player != NULL && (player->flags1fc & 1) &&
-        (player->flags1fc & 0x1000) &&
-        NuVecXZDistSqr(&generator->v1c, &player->v80, NULL) < range)
-      return 1;
-  }
-  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x004858d0
@@ -416,7 +408,7 @@ static void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
           generator->anim_set == NULL)
         continue;
       if (generator->bomb != NULL) {
-        Unk_SetAnimSetVisibility((GAMEANIMSET_s *)generator->anim_set, 0);
+        SETANIMSETVISIBILITY00485890((GAMEANIMSET_s *)generator->anim_set, 0);
         if (generator->bomb->b257 != 0 ||
             !(generator->bomb->flags1fc & 0x1000)) {
           generator->bomb = NULL;
@@ -425,14 +417,29 @@ static void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
           GameAnimSet_SetVisibility((GAMEANIMSET_s *)generator->anim_set, 1);
         }
       } else {
-        if (!(generator->f34 > 0.0f) || Unk_PlayerNearBombGenerator(generator))
+        i32 near_generator = 1;
+        if (generator->f34 > 0.0f) {
+          f32 range = generator->f34 * generator->f34;
+          near_generator = 0;
+          for (i32 j = 0; j < g_unk00ab3988; j++) {
+            GameObject_s *player = Player[j];
+            if (player != NULL && (player->flags1fc & 1) &&
+                (player->flags1fc & 0x1000) &&
+                NuVecXZDistSqr(&generator->v1c, &player->v80, NULL) < range) {
+              near_generator = 1;
+              break;
+            }
+          }
+        }
+        if (near_generator)
           GameAnimSet_Play((GAMEANIMSET_s *)generator->anim_set, 1.0f, 1);
         if (((GAMEANIMSET_s *)generator->anim_set)->state == 2) {
           nuvec_s position;
           GameAnimSet_GetAveragePos((GAMEANIMSET_s *)generator->anim_set,
                                     &position, 2, 1, 1);
           if (netclient == 0) {
-            i32 model = Unk_DragBombModel();
+            i32 model;
+            PICKDRAGBOMB00485540(model);
             if (model == id_DRAGBOMBBONUS2) {
               generator->bomb =
                   AddDynamicCreature(model, &position, 0, "dragbombbonus", NULL,

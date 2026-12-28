@@ -51,11 +51,11 @@ struct Unk005014a0Obj {
 };
 
 // GLOBAL: LEGOBATMAN 0x0085e098
-static f32 g_unk0085e098 = 2.0f;
+static const f32 g_unk0085e098 = 2.0f;
 // GLOBAL: LEGOBATMAN 0x0085e09c
-static nuvec_s g_unk0085e09c = {2.0f, 2.0f, 1.0f};
+static const nuvec_s g_unk0085e09c = {2.0f, 2.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x0085e0ac
-static f32 g_unk0085e0ac = 0.82f;
+static const f32 g_unk0085e0ac = 0.82f;
 // GLOBAL: LEGOBATMAN 0x009ce74c
 u8 g_unk009ce74c = 0;
 // GLOBAL: LEGOBATMAN 0x009ce74d

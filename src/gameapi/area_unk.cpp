@@ -15,6 +15,7 @@
 #include "bolt_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "playeritems_unk.h"
 #include "timer_unk.h"
 #include <stdio.h>
 
@@ -40,6 +41,12 @@ void Particles_DumpAreaPage(void);
 #include "../batman/leveldata_unk.h"
 #include "timer_unk.h"
 
+struct Unk_LastAData;
+struct Unk4a6580Area;
+// GLOBAL: LEGOBATMAN 0x00aca558
+Unk_LastAData *LastAData;
+// GLOBAL: LEGOBATMAN 0x00aca564
+Unk4a6580Area *g_unk00aca564;
 // GLOBAL: LEGOBATMAN 0x00aca894
 extern LEVELDATA *LDataList;
 
@@ -124,32 +131,7 @@ struct GameObject_s { // size 0x1648
   u8 pad15c8[0x1648 - 0x15c8];
 };
 
-struct EXPLOSION {
-  union {
-    struct {
-      i32 field_0x00;
-      i32 field_0x04;
-    };
-    unsigned __int64 hit_mask; // collide_mask bits already hit
-  };
-  GameObject_s *object;
-  nuvec_s position;
-  f32 field_0x18;
-  f32 field_0x1c;
-  f32 field_0x20;
-  i32 field_0x24;
-  i32 field_0x28;
-  u16 field_0x2c;
-  u16 field_0x2e;
-  u16 field_0x30;
-  u8 field_0x32;
-  u8 field_0x33;
-  u8 field_0x34;
-  u8 pad35[3];
-};
-
-// GLOBAL: LEGOBATMAN 0x00aca018
-EXPLOSION Explosion[8];
+extern EXPLOSION Explosion[8];
 // GLOBAL: LEGOBATMAN 0x00aca1d8
 extern i32 i_explosion;
 

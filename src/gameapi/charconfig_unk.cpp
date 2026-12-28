@@ -1576,12 +1576,6 @@ struct CCTab00621e10 {
 struct SGO_Action_s;
 extern SGO_Action_s *g_unk00942cb0;
 #define CCL ((CCList00621e10 *)CCS.character)
-static __inline CCEntry00621e10 *CCEntries00621e10() {
-  if (CCL != 0)
-    return CCL->entries;
-  return 0;
-}
-
 // FUNCTION: LEGOBATMAN 0x00621e10
 static void FUN_00621e10(CCEntry00621e10 *src, char *name) {
   ((CCTab00621e10 *)g_unk00942cb0)[*(i16 *)((char *)src + 8)].flags |= 0x40000;
@@ -1596,7 +1590,7 @@ static void FUN_00621e10(CCEntry00621e10 *src, char *name) {
     *dst = *src;
     CCS.animation_count++;
     CCS.arena->addr += 0x28;
-  } else if (CCL != 0 && CCEntries00621e10() != 0) {
+  } else if (CCL != 0 && (CCL != 0 ? CCL->entries : 0) != 0) {
     i32 i;
     for (i = 0; CCL->entries[i].name != 0; i++)
       if (NuStrICmp(CCL->entries[i].name, name) == 0)
@@ -3582,9 +3576,14 @@ void CC_wall_shuffle_face_wall(NUFPAR *parser) {
       NuFParGetWord(parser) == 0 || NuStrICmp(parser->word_buf, "off") != 0;
 }
 
+// NuFabs through an f32 result, on the caller's locals.
+#define FABS00627E50(r, x) (f = (x), *(u32 *)&r = *(u32 *)&f & 0x7fffffff, r)
+
 // FUNCTION: LEGOBATMAN 0x00627e50
 void CC_awkward_shape(NUFPAR *parser) {
   i32 i;
+  f32 f;
+  f32 r;
   for (i = 0; i < 4; i++) {
     if (CCS.runtime->awkward_locator[i] == -1)
       break;
@@ -3608,13 +3607,16 @@ void CC_awkward_shape(NUFPAR *parser) {
     } else if (NuStrICmp(parser->word_buf, "terrain_xz_loc") == 0) {
       CCS.runtime->awkward_type[i] = 4;
     } else if (NuStrICmp(parser->word_buf, "radius") == 0) {
-      CCS.runtime->awkward_radius[i] = NuFabsU(NuFParGetFloat(parser));
+      CCS.runtime->awkward_radius[i] = FABS00627E50(r, NuFParGetFloat(parser));
     }
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x00627fe0
 void CC_wheel_base(NUFPAR *parser) {
+  f32 f;
+  f32 r;
+  f32 back_r;
   CCS.runtime->gcdata_flags |= 0x200000;
   CCS.runtime->wheel_pivot = 0;
   CCS.runtime->flags &= ~0x100;
@@ -3624,11 +3626,11 @@ void CC_wheel_base(NUFPAR *parser) {
       return;
     }
     if (NuStrICmp(parser->word_buf, "front_x") == 0) {
-      CCS.runtime->wheel_front_x = NuFabsU(NuFParGetFloat(parser));
+      CCS.runtime->wheel_front_x = FABS00627E50(r, NuFParGetFloat(parser));
     } else if (NuStrICmp(parser->word_buf, "front_z") == 0) {
       CCS.runtime->wheel_front_z = NuFParGetFloat(parser);
     } else if (NuStrICmp(parser->word_buf, "back_x") == 0) {
-      CCS.runtime->wheel_back_x = NuFabsU(NuFParGetFloat(parser));
+      CCS.runtime->wheel_back_x = FABS00627E50(back_r, NuFParGetFloat(parser));
     } else if (NuStrICmp(parser->word_buf, "back_z") == 0) {
       CCS.runtime->wheel_back_z = NuFParGetFloat(parser);
     } else if (NuStrICmp(parser->word_buf, "pivot") == 0) {
@@ -3848,18 +3850,11 @@ struct GAMECHARACTERDATA_s;
 // GLOBAL: LEGOBATMAN 0x00acb82c
 extern GAMECHARACTERDATA_s *GCDataList;
 
-static f32 CharConfigFdiv(f32 a, f32 b) {
-  if (a == 0.0f || b == 0.0f) {
-    return 0.0f;
-  }
-  return a / b;
-}
-
 // from saga-pc legoapi/charconfig.cpp
 // FUNCTION: LEGOBATMAN 0x00628970
 void CharConfig_CalculateJumpStats(float jump_speed, float gravity,
                                    float *duration, float *height) {
-  f32 ascent_time = CharConfigFdiv(0.0f - jump_speed, gravity);
+  f32 ascent_time = NuFdiv(0.0f - jump_speed, gravity);
   if (duration != NULL) {
     *duration = ascent_time * 2.0f;
   }
@@ -4097,12 +4092,6 @@ void Unk_InlineUser_00620e10(NUFPAR *parser, i32 *out) {
   out[0] = CC_ReadOnOff(parser);
   out[1] = CC_ReadOnOff(parser);
   out[2] = CC_ReadOnOff(parser);
-}
-
-static inline f32 NuFabsU(f32 f) {
-  f32 r;
-  *(u32 *)&r = *(u32 *)&f & 0x7fffffff;
-  return r;
 }
 
 struct CharData00629270 {

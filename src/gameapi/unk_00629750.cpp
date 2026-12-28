@@ -552,10 +552,12 @@ extern "C" i32 GetSfxId(const char *name);
 #define ANIM_PTR(ix) (&((Unk62a250Anim *)world->anims)[ix])
 #define DT (((Unk629950Type *)SecurityDoorTypes)[door->type])
 
-static inline void LoadSfx(i16 *sfx, const char *name) {
-  if (name != NULL)
-    *sfx = GetSfxId(name);
-}
+#define LOADSFX0062A250(sfx, name)                                             \
+  {                                                                            \
+    const char *sfx_name_ = (name);                                            \
+    if (sfx_name_ != NULL)                                                     \
+      *(sfx) = GetSfxId(sfx_name_);                                            \
+  }
 
 // FUNCTION: LEGOBATMAN 0x0062a250
 void SecurityDoors_Reset(void *world_ptr, void *sys_ptr, void *progress_ptr) {
@@ -605,8 +607,8 @@ void SecurityDoors_Reset(void *world_ptr, void *sys_ptr, void *progress_ptr) {
       if (frame > t->f70)
         t->f70 = frame;
       t->sfx[0] = -1;
-      LoadSfx(&t->sfx[0], t->sfx_name[0]);
-      LoadSfx(&t->sfx[1], t->sfx_name[1]);
+      LOADSFX0062A250(&t->sfx[0], t->sfx_name[0]);
+      LOADSFX0062A250(&t->sfx[1], t->sfx_name[1]);
       t->f88 = 1.0f;
       if (t->anim5 != -1 && ANIM_PTR(t->anim5)->exists) {
         Unk62a250InstAnim *a = (Unk62a250InstAnim *)NuSpecialGetInstAnim(
@@ -728,18 +730,19 @@ void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
 
 #define UNK62A600_TYPE(d) (&((Unk62a600Type *)SecurityDoorTypes)[(d)->type])
 
-static __forceinline void SecurityDoor_Close(Unk62a600Door *door,
-                                             Unk62a600Type *type) {
-  door->state = 6;
-  door->frame = type->frame_max;
-  if (door->flags & 0x800) {
-    door->s1b6 = g_unk00961af4;
+#define SECURITYDOORCLOSE0062A600(door, type)                                  \
+  {                                                                            \
+    (door)->state = 6;                                                         \
+    (door)->frame = (type)->frame_max;                                         \
+    if ((door)->flags & 0x800) {                                               \
+      (door)->s1b6 = g_unk00961af4;                                            \
+    }                                                                          \
+    if ((type)->sfx_close != 0xffff) {                                         \
+      GameAudio_PlaySfxById((i16)(type)->sfx_close, &(door)->pos, 0, 0);       \
+    }                                                                          \
+    NewRumbleAllPlayers(0.0f, 0.0f, 2, 0);                                     \
   }
-  if (type->sfx_close != 0xffff) {
-    GameAudio_PlaySfxById((i16)type->sfx_close, &door->pos, 0, 0);
-  }
-  NewRumbleAllPlayers(0.0f, 0.0f, 2, 0);
-}
+
 // FUNCTION: LEGOBATMAN 0x0062a600
 void SecurityDoors_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
   Unk629950World *world = (Unk629950World *)world_ptr;
@@ -804,7 +807,7 @@ void SecurityDoors_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
     case 2:
       door->flags |= 0x4000;
       if (!(door->flags & 0x80)) {
-        SecurityDoor_Close(door, type);
+        SECURITYDOORCLOSE0062A600(door, type);
       }
       break;
     case 3:
@@ -813,7 +816,7 @@ void SecurityDoors_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
         door->flags |= 4;
       }
       if (door->flags & 4) {
-        SecurityDoor_Close(door, type);
+        SECURITYDOORCLOSE0062A600(door, type);
       }
       break;
     case 4:
@@ -1260,8 +1263,8 @@ void SecurityDoors_AddLevelSfx(void *world, void *sys_ptr, i32 *ids, i32 *count,
     for (Unk629950Type *t = (Unk629950Type *)SecurityDoorTypes;
          t != NULL && t->name != NULL; t++) {
       t->sfx[0] = -1;
-      LoadSfx(&t->sfx[0], t->sfx_name[0]);
-      LoadSfx(&t->sfx[1], t->sfx_name[1]);
+      LOADSFX0062A250(&t->sfx[0], t->sfx_name[0]);
+      LOADSFX0062A250(&t->sfx[1], t->sfx_name[1]);
     }
     if (SecurityDoorTypes != NULL) {
       SECURITYDOOR *door = sys->doors;
@@ -1479,8 +1482,6 @@ extern GIZMOBLOWUPTYPE_s *g_unk00ac739c;
 GIZMOBLOWUP_s *SuperCarry_CarryingType(GameObject_s *object,
                                        GIZMOBLOWUPTYPE_s *type);
 
-static inline bool IsLess(f32 a, f32 b) { return a < b; }
-
 // FUNCTION: LEGOBATMAN 0x0062b910
 i32 FUN_0062b910(Unk62acf0World *world, Unk62b910Obj *obj) {
   f32 y;
@@ -1490,7 +1491,12 @@ i32 FUN_0062b910(Unk62acf0World *world, Unk62b910Obj *obj) {
     y = obj->f1dc + 0.25;
     if (SecurityDoor_FindNearest(world, &obj->pos19c, (i32)obj, &d,
                                  g_unk00964b04, -1) != 0) {
-      if (IsLess(d, y * y)) {
+      bool less;
+      {
+        f32 distance = d, limit = y * y;
+        less = distance < limit;
+      }
+      if (less) {
         return 1;
       }
     }

@@ -1103,30 +1103,17 @@ extern u32 g_unk009c61d4;
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 
-static __forceinline i32 CableUnkUsing(GameObject_s *go) {
-  char *object = (char *)go;
-  return object != 0 && (*(u8 *)(object + 0x1fc) & 0x80) != 0 &&
-         *(u8 *)(object + 0x257) == 0 && (*(u8 *)(object + 0x1310) & 0x40) != 0;
-}
-
-static __forceinline i32 CableUnkIsType(GameObject_s *go, u16 type) {
-  return CableUnkUsing(go) && *(u16 *)((char *)go + 0x15b0) == type;
-}
-
-static __forceinline i32 CableUnkFlaggedIsType(i32 bit, GameObject_s *go,
-                                               u16 type) {
-  return ((g_unk009c61d4 >> bit) & 1) && CableUnkIsType(go, type);
-}
-
-static __forceinline i32 CableUnkIsEitherType(GameObject_s *go, u16 a, u16 b) {
-  if (CableUnkUsing(go)) {
-    u16 type = *(u16 *)((char *)go + 0x15b0);
-    if (type == a || type == b) {
-      return 1;
-    }
-  }
-  return 0;
-}
+#define CABLEUSING00418980(go)                                                 \
+  ((char *)(go) != 0 && (*(u8 *)((char *)(go) + 0x1fc) & 0x80) != 0 &&         \
+   *(u8 *)((char *)(go) + 0x257) == 0 &&                                       \
+   (*(u8 *)((char *)(go) + 0x1310) & 0x40) != 0)
+#define CABLEISTYPE00418980(go, type)                                          \
+  (CABLEUSING00418980(go) && *(u16 *)((char *)(go) + 0x15b0) == (type))
+#define CABLEFLAGGEDISTYPE00418980(bit, go, type)                              \
+  (((g_unk009c61d4 >> (bit)) & 1) && CABLEISTYPE00418980(go, type))
+#define CABLEISEITHERTYPE00418980(go, a, b)                                    \
+  (CABLEUSING00418980(go) && (*(u16 *)((char *)(go) + 0x15b0) == (a) ||        \
+                              *(u16 *)((char *)(go) + 0x15b0) == (b)))
 
 // FUNCTION: LEGOBATMAN 0x00418980
 i32 FUN_00418980(i16 *ability) {
@@ -1134,8 +1121,8 @@ i32 FUN_00418980(i16 *ability) {
   case 0x1e9:
     if (VehicleArea != 0) {
       u16 type = id_BATMOBILE;
-      if (CableUnkFlaggedIsType(3, Player[0], type) ||
-          CableUnkFlaggedIsType(3, Player[1], type)) {
+      if (CABLEFLAGGEDISTYPE00418980(3, Player[0], type) ||
+          CABLEFLAGGEDISTYPE00418980(3, Player[1], type)) {
         g_unk009c61d4 &= ~8;
         return 1;
       }
@@ -1144,8 +1131,8 @@ i32 FUN_00418980(i16 *ability) {
   case 0x1ea:
     if (VehicleArea != 0) {
       u16 type = id_BATMOBILE;
-      if (CableUnkFlaggedIsType(2, Player[0], type) ||
-          CableUnkFlaggedIsType(2, Player[1], type)) {
+      if (CABLEFLAGGEDISTYPE00418980(2, Player[0], type) ||
+          CABLEFLAGGEDISTYPE00418980(2, Player[1], type)) {
         g_unk009c61d4 &= ~4;
         return 1;
       }
@@ -1154,7 +1141,8 @@ i32 FUN_00418980(i16 *ability) {
   case 0x1eb:
     if (VehicleArea != 0) {
       u16 type = id_BATBIKE;
-      if (CableUnkIsType(Player[0], type) || CableUnkIsType(Player[1], type)) {
+      if (CABLEISTYPE00418980(Player[0], type) ||
+          CABLEISTYPE00418980(Player[1], type)) {
         return 1;
       }
     }
@@ -1162,7 +1150,8 @@ i32 FUN_00418980(i16 *ability) {
   case 0x1ec:
     if (VehicleArea != 0) {
       u16 type = id_BATBOAT;
-      if (CableUnkIsType(Player[0], type) || CableUnkIsType(Player[1], type)) {
+      if (CABLEISTYPE00418980(Player[0], type) ||
+          CABLEISTYPE00418980(Player[1], type)) {
         return 1;
       }
     }
@@ -1171,8 +1160,8 @@ i32 FUN_00418980(i16 *ability) {
     if (VehicleArea != 0) {
       u16 a = id_JOKERCOPTER;
       u16 b = id_BATCOPTER;
-      if (CableUnkIsEitherType(Player[0], a, b) ||
-          CableUnkIsEitherType(Player[1], a, b)) {
+      if (CABLEISEITHERTYPE00418980(Player[0], a, b) ||
+          CABLEISEITHERTYPE00418980(Player[1], a, b)) {
         return 1;
       }
     }

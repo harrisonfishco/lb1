@@ -16,6 +16,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "adaptivedifficulty_unk.h"
 #include "tempoptions_unk.h"
+#include "unk_00431950.h"
 
 struct BlurParams004afd60 {
   f32 f0;
@@ -286,10 +287,6 @@ struct GIZAIMESSAGE_s {
 struct MissionSys004b01d0 {
   u8 pad0[0x1d];
   i8 state; // 0x1d
-};
-struct Trailer004b01d0 {
-  char *name;
-  i16 *text_id;
 };
 struct FadeInfo004b01d0 {
   u8 pad0[0xc];
@@ -1110,16 +1107,7 @@ extern i32 GAMEDEMO;
 extern i32 g_unk00ab3988;
 // GLOBAL: LEGOBATMAN 0x009cd838
 extern i16 g_unk009cd838;
-// The videos, with their names in the menu.
-// GLOBAL: LEGOBATMAN 0x00936e80
-Trailer004b01d0 g_unk00936e80[6] = {
-    {"demointro", &g_unk009cd838},
-    {"guinness", 0},
-    {"mainintro", 0},
-    {"?", 0},
-    {"mainoutro", 0},
-    {"tt", 0},
-};
+extern Trailer004b01d0 g_unk00936e80[6];
 // GLOBAL: LEGOBATMAN 0x00a958b8
 extern VARIPTR characterbuffer_base;
 // GLOBAL: LEGOBATMAN 0x00a958bc
@@ -1366,12 +1354,13 @@ void FUN_004a9b20();
 void WorldInfo_ClearAllIfScreenFaded(void);
 i32 Game_Exit(i32 last_area);
 
-static __forceinline void SetMessageOutputs004b01d0(GIZAIMESSAGE_s *message) {
-  message->flags |= 1;
-  message->output_values[0] = 1;
-  message->output_values[1] = 0;
-  message->output_count = 2;
-}
+#define SETMESSAGEOUTPUTS004B01D0(message)                                     \
+  {                                                                            \
+    (message)->flags |= 1;                                                     \
+    (message)->output_values[0] = 1;                                           \
+    (message)->output_values[1] = 0;                                           \
+    (message)->output_count = 2;                                               \
+  }
 
 // FUNCTION: LEGOBATMAN 0x004b01d0
 i32 Batte_main(i32 argc, char **argv) {
@@ -1506,7 +1495,7 @@ i32 Batte_main(i32 argc, char **argv) {
     message = CheckGizAIMessage(gizaimessagesys, "FreePlay", 0);
     if (message != 0) {
       message->value = (f32)FreePlay;
-      SetMessageOutputs004b01d0(message);
+      SETMESSAGEOUTPUTS004B01D0(message);
     }
     g_unk00ad2110 = CheckGizAIMessage(gizaimessagesys, "Player2Active", 0);
     if (g_unk00ad2110 != 0) {
@@ -1523,14 +1512,14 @@ i32 Batte_main(i32 argc, char **argv) {
             ((MissionSys004b01d0 *)MissionSys)->state != 0) {
           message->value = 1.0f;
         }
-        SetMessageOutputs004b01d0(message);
+        SETMESSAGEOUTPUTS004B01D0(message);
       }
       message = CheckGizAIMessage(gizaimessagesys, "ChallengeMode", 0);
       if (message != 0) {
         if (ChallengeMode != 0) {
           message->value = 1.0f;
         }
-        SetMessageOutputs004b01d0(message);
+        SETMESSAGEOUTPUTS004B01D0(message);
       }
     }
     SuperCounter_CreateAIMessages(

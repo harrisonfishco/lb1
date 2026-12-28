@@ -53,6 +53,10 @@ static i32 g_unk00ad11cc = 0; // episode picked in the goto menu
 // GLOBAL: LEGOBATMAN 0x00ad11d0
 static i32 g_unk00ad11d0 = 0; // area picked in the goto menu
 
+// The empty report function: variadic, and its callers keep ecx across it.
+// FUNCTION: LEGOBATMAN 0x00648940
+void Unk_00648940(...) {}
+
 // FUNCTION: LEGOBATMAN 0x00648950
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -85,10 +89,6 @@ void NuFParDestroy(nufpar_s *parser);
 struct AREADATA_s;
 AREADATA_s *Area_FindByName(char *name, i32 *indexDest);
 }
-// Stand-in for the empty report function at 0x00648940 (arcade_unk.cpp): the
-// callers keep ecx across it, so it is visible and variadic here.
-static void Unk_00648940(...) {}
-
 // FUNCTION: LEGOBATMAN 0x00648970
 EpisodeRec *Episodes_ConfigureList(char *path, VARIPTR *buffer,
                                    VARIPTR *buffer_end, i32 max_count,

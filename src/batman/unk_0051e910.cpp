@@ -7941,6 +7941,21 @@ extern "C" void PcInputSetBlockedKeys(const char *keys) {
   }
 }
 
+#define PC_INPUT_DEVICE_XINPUT 6
+
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051f940
+extern "C" i32 PcInputXInputBackPressed(void) {
+  pcfull::PC_INPUT_RUNTIME *state = (pcfull::PC_INPUT_RUNTIME *)g_inputRemap;
+  for (i32 i = 0; i <= 3; ++i) {
+    if (state->devices[i].kind == PC_INPUT_DEVICE_XINPUT &&
+        state->devices[i].back_pressed != 0) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0051f980
 extern "C" i32 PcInput_PortIsKeyboard(i32 port) {
   return port >= 10 && port <= 13;
@@ -8515,7 +8530,6 @@ namespace pcfull {
 #define PC_INPUT_DEVICE_KEYBOARD1 3
 #define PC_INPUT_DEVICE_KEYBOARD2 4
 #define PC_INPUT_DEVICE_DIRECTINPUT 5
-#define PC_INPUT_DEVICE_XINPUT 6
 
 struct PC_XINPUT_GAMEPAD {
   u16 buttons;
@@ -9607,6 +9621,10 @@ extern "C" i32 PcInputAlternateDeadzone(i32 port) {
 }
 static inline PC_INPUT_DEVICE *PcInputDevice(i32 port);
 
+static inline PC_INPUT_DEVICE *PcInputDevice(i32 port) {
+  return (PC_INPUT_DEVICE *)((u8 *)g_inputRemap + 0x4e34) + port;
+}
+
 // FUNCTION: LEGOBATMAN 0x005225b0
 extern "C" void PcInputSetDeadzone(i32 port, i32 value) {
   PC_INPUT_DEVICE *device = PcInputDevice(port);
@@ -9693,10 +9711,6 @@ extern "C" i32 PcInput_RemapVirtualKeyboard(i32 port, i32 slot) {
     port += slot * 2;
   }
   return port;
-}
-
-static inline PC_INPUT_DEVICE *PcInputDevice(i32 port) {
-  return (PC_INPUT_DEVICE *)((u8 *)g_inputRemap + 0x4e34) + port;
 }
 
 struct NuKbRecView {
@@ -10179,19 +10193,6 @@ void pcfull::PC_INPUT_RUNTIME::InstallConfig(PC_INPUT_CONFIG *config, i32 port,
       }
     }
   }
-}
-
-// from saga-pc nu2api/PCInput.cpp
-// FUNCTION: LEGOBATMAN 0x0051f940
-extern "C" i32 PcInputXInputBackPressed(void) {
-  pcfull::PC_INPUT_RUNTIME *state = (pcfull::PC_INPUT_RUNTIME *)g_inputRemap;
-  for (i32 i = 0; i <= 3; ++i) {
-    if (state->devices[i].kind == PC_INPUT_DEVICE_XINPUT &&
-        state->devices[i].back_pressed != 0) {
-      return 1;
-    }
-  }
-  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00520220

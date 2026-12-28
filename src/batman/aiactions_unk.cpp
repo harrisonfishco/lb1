@@ -1,6 +1,7 @@
 // batman/, file unknown: AI script Action_* and Condition_* handlers
 // (0x00443ba0..0x00475e60).
 
+#include "aiactions_unk.h"
 #include "../gameapi/ai/ai_types.h"
 #include "../gameapi/ai/aisys_alloc.h"
 #include "../gameapi/ai/aisys_unk.h"
@@ -15,6 +16,7 @@
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/splinepos_unk.h"
 #include "../gameapi/timer_unk.h"
+#include "../gameapi/unk_006410f0.h"
 #include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/nucore/numem.h"
@@ -29,6 +31,7 @@
 #include "../nu2api/numusic/numusic_unk.h"
 #include "batman_types.h"
 #include "leveldata_unk.h"
+#include "unk_00431950.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
@@ -88,6 +91,8 @@ struct AiMaskOwner {
   char pad0[0x21c];
   AiMaskList *list;
 };
+// GLOBAL: LEGOBATMAN 0x009c5b68
+Unk448a10Row g_unk009c5b68[8];
 // GLOBAL: LEGOBATMAN 0x00ab0800
 extern u32 LEGO_AIPATHCNX_BLOCKAGE;
 
@@ -1657,21 +1662,6 @@ struct SuitRouteRecord {
   char *name; // 0x8
   u8 padc[0x50 - 0xc];
 };
-struct SuitRouteList {
-  SuitRouteRecord *items;
-  i32 count;
-};
-struct SuitRouteItemData {
-  char *names[3];
-  i32 pad0c[3];
-  char icon[0x30];
-  i32 id;
-  i32 pad4c;
-};
-// GLOBAL: LEGOBATMAN 0x00965a18
-SuitRouteItemData g_unk00965a18[1] = {{{"?", "?", "?"}, {0}, "??", -1}};
-// GLOBAL: LEGOBATMAN 0x00965a68
-SuitRouteList g_unk00965a68 = {(SuitRouteRecord *)g_unk00965a18, 1};
 // GLOBAL: LEGOBATMAN 0x00965a14
 extern SuitRouteList *g_itemTable;
 
@@ -3783,113 +3773,12 @@ static void *Condition_NeutralInTriggerAreaInit(AISYS_s *sys, char *name,
 extern AIACTIONENTRY_s g_unk0093bb98[273];
 // GLOBAL: LEGOBATMAN 0x0093b148
 extern AICONDITIONENTRY_s g_unk0093b148[220];
-struct SECURITYDOORTYPE_s {
-  char *name; // 0x00
-  u16 unk04;
-  i16 anim0; // 0x06
-  u16 unk08;
-  i16 anim1;
-  u16 unk0c;
-  i16 anim2;
-  u16 unk10;
-  i16 anim3;
-  u16 unk14;
-  i16 anim4; // 0x16
-  u16 unk18;
-  u16 unk1a;
-  f32 unk1c[3];
-  f32 unk28[3];
-  f32 hold[3]; // 0x34
-  i32 unk40;
-  u32 type_flags;    // 0x44
-  char *sfx_name[2]; // 0x48
-  u16 unk50;
-  i16 anim5;     // 0x52
-  f32 offset[3]; // 0x54
-  u16 unk60;
-  u16 unk62;
-  void *callback;  // 0x64
-  void *callback2; // 0x68
-  i32 unk6c;
-  f32 unk70[4];
-  u16 sfx[2]; // 0x80
-  f32 unk84;
-  f32 unk88;
-};
 struct Unk433910Obj;
 struct Unk433b50Obj;
 u32 Unk_00433910(void *context, Unk433910Obj *obj, u32 flags);
 void FUN_00433970(Unk433b50Obj *obj, NUVEC *position);
 void FUN_00433b50(Unk433b50Obj *obj, NUVEC *position);
-// The last entry ends the table.
-// GLOBAL: LEGOBATMAN 0x00937be0
-SECURITYDOORTYPE_s g_unk00937be0[3] = {
-    {"NoDoor",
-     1,
-     56,
-     65535,
-     58,
-     65535,
-     57,
-     65535,
-     -1,
-     65535,
-     -1,
-     65535,
-     0,
-     {0.15f, 0.0f, 0.05f},
-     {0.0f, 0.0f, 0.0f},
-     {0.0f, -0.2f, 0.1f},
-     0,
-     0,
-     {"Umbrella_Open", "Umbrella_Close"},
-     65535,
-     -1,
-     {0.0f, 0.0f, 0.0f},
-     65535,
-     0,
-     Unk_00433910,
-     FUN_00433970,
-     0,
-     {0.0f, 0.0f, 0.0f, 0.0f},
-     0,
-     0,
-     0.0f,
-     0.0f},
-    {"LoveHearts",
-     1,
-     56,
-     65535,
-     59,
-     65535,
-     60,
-     65535,
-     -1,
-     65535,
-     -1,
-     65535,
-     0,
-     {0.15f, 0.0f, 0.05f},
-     {0.0f, 0.0f, 0.0f},
-     {0.0f, -0.2f, 0.1f},
-     0,
-     0,
-     {"Umbrella_Open", "Umbrella_Close"},
-     65535,
-     -1,
-     {0.0f, 0.0f, 0.0f},
-     65535,
-     0,
-     0,
-     FUN_00433b50,
-     0,
-     {0.0f, 0.0f, 0.0f, 0.0f},
-     0,
-     0,
-     0.0f,
-     0.0f},
-    {0},
-};
+extern SECURITYDOORTYPE_s g_unk00937be0[3];
 // GLOBAL: LEGOBATMAN 0x00ad6948
 extern void *g_unk00ad6948;
 // GLOBAL: LEGOBATMAN 0x00ad694c
@@ -6389,6 +6278,96 @@ static __declspec(noinline) char *__fastcall Unk44cf80(Unk44cf80A *a,
   return result;
 }
 
+struct AISysPathSys_s {
+  u8 pad0[8];
+  AIPATH_s *active_path; // 0x08
+};
+
+struct AssignLocatorAISys_s {
+  u8 pad0[0x21c];
+  AISysPathSys_s *path_sys; // 0x21c
+  u8 pad220[0x234 - 0x220];
+  AILOCATOR_s *locators;        // 0x234
+  i32 locator_set_count;        // 0x238
+  AILOCATORSET_s *locator_sets; // 0x23c
+};
+
+struct Unk6af250Obj;
+
+struct Unk6af250Arg;
+
+void AILocatorSet_CheckLocatorsStillAssigned(Unk6af250Obj *obj,
+                                             Unk6af250Arg *arg);
+
+// FUNCTION: LEGOBATMAN 0x0044cfb0
+// object arrives in edi (register convention: static with a same-TU caller)
+static void GizActionNextLocator(APIOBJECT_s *object, AISYS_s *sys,
+                                 AILOCATORSET_s *set, i32 looping,
+                                 i32 finish_at_end, i32 ignore_assigned) {
+  i32 passed_start = 0;
+  i32 current;
+  i32 direction;
+  i32 candidate;
+  AILOCATOR_s *locator;
+#define locators (((AssignLocatorAISys_s *)sys)->locators)
+  if (set == NULL || set->locator_count <= 1 || object == NULL)
+    return;
+  if (ignore_assigned != 0)
+    AILocatorSet_CheckLocatorsStillAssigned((Unk6af250Obj *)sys,
+                                            (Unk6af250Arg *)set);
+  locator = ((AIPACKET_s *)object->ai)->process.locator;
+  direction = (object->flags & 0x100000) == 0 ? 1 : -1;
+  current = set->locator_count;
+  if (locator != NULL) {
+    i32 index;
+    for (index = 0; index < set->locator_count; ++index) {
+      if (&locators[set->locator_entries[index]] == locator) {
+        set->assigned[index] = 0xff;
+        current = index;
+        break;
+      }
+    }
+  }
+  if (current == set->locator_count)
+    current = qrand() / (0xffff / set->locator_count + 1);
+  candidate = current;
+  for (;;) {
+    i32 count = set->locator_count;
+    candidate += direction;
+    if (candidate >= count) {
+      if (finish_at_end != 0) {
+        ((AIPACKET_s *)object->ai)->process.locator = NULL;
+        return;
+      }
+      if (looping != 0) {
+        candidate = 0;
+      } else {
+        direction = -1;
+        object->flags |= 0x100000;
+        candidate = count - 2;
+      }
+    } else if (candidate < 0) {
+      if (looping != 0) {
+        candidate = count - 1;
+      } else {
+        object->flags &= ~0x100000;
+        candidate = 1;
+        direction = 1;
+      }
+    }
+    if (candidate == current) {
+      if (looping != 0 || ++passed_start > 1)
+        break;
+    } else if (ignore_assigned == 0 || set->assigned[candidate] == 0xff) {
+      break;
+    }
+  }
+  ((AIPACKET_s *)object->ai)->process.locator =
+      &locators[set->locator_entries[candidate]];
+  set->assigned[candidate] = object->object_id;
+#undef locators
+}
+
 // FUNCTION: LEGOBATMAN 0x0044d1d0
 static f32 Condition_GlynTest(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                               AIPACKET_s *packet, char *str, void *data) {
@@ -6432,6 +6411,23 @@ static f32 Condition_GotGun(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                (packet->owner->obj->p54->p24->flags14c & 0x10000000) == 0) {
       return 1.0f;
     }
+  }
+  return 0.0f;
+}
+
+// The packet's owner is the object itself (GameObject_s view of pd0).
+#define OWNER(packet) ((GameObject_s *)(packet)->owner)
+
+// FUNCTION: LEGOBATMAN 0x0044d2d0
+static f32 Condition_PrefersBrawling(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                                     AIPACKET_s *packet, char *str,
+                                     void *data) {
+  if (packet != NULL && packet->owner != NULL) {
+    u32 flags = OWNER(packet)->p54->model_flags;
+    if (flags & 0x80000000)
+      return 1.0f;
+    if (!(flags & 0x80))
+      return 1.0f;
   }
   return 0.0f;
 }
@@ -6685,6 +6681,16 @@ struct CHARACTERDATA;
 // GLOBAL: LEGOBATMAN 0x00acb81c
 extern CHARACTERDATA *CDataList;
 
+// FUNCTION: LEGOBATMAN 0x0044d800
+static f32 Condition_IAmAPartyCharacter(AISYS_s *sys,
+                                        AISCRIPTPROCESS_s *process,
+                                        AIPACKET_s *packet, char *str,
+                                        void *data) {
+  if (packet != NULL && packet->owner != NULL && OWNER(packet)->b24c != -1)
+    return 1.0f;
+  return 0.0f;
+}
+
 // FUNCTION: LEGOBATMAN 0x0044d830
 static void *Condition_IAmAInit(AISYS_s *system, char *name,
                                 AISCRIPT_s *script) {
@@ -6812,9 +6818,6 @@ static f32 Condition_BeenHitByNamedObj(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     return 1.0f;
   return 0.0f;
 }
-
-// The packet's owner is the object itself (GameObject_s view of pd0).
-#define OWNER(packet) ((GameObject_s *)(packet)->owner)
 
 // FUNCTION: LEGOBATMAN 0x0044dbe0
 static f32 Condition_IAmAGoody(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -7617,6 +7620,8 @@ static void *Batman_Condition_LocatorRangeInit(AISYS_s *sys, char *arg,
 }
 static inline f32 NuFmin(f32 a, f32 b);
 
+static inline f32 NuFmin(f32 a, f32 b) { return a < b ? a : b; }
+
 // FUNCTION: LEGOBATMAN 0x0044ec20
 static f32 Condition_EitherPlayerLocatorRangeXZ(AISYS_s *sys,
                                                 AISCRIPTPROCESS_s *process,
@@ -8380,35 +8385,11 @@ void AILocatorSet_CheckLocatorsStillAssigned(AISYS *, AILOCATORSET *);
 
 #endif
 
-// FUNCTION: LEGOBATMAN 0x0044d2d0
-static f32 Condition_PrefersBrawling(AISYS_s *sys, AISCRIPTPROCESS_s *process,
-                                     AIPACKET_s *packet, char *str,
-                                     void *data) {
-  if (packet != NULL && packet->owner != NULL) {
-    u32 flags = OWNER(packet)->p54->model_flags;
-    if (flags & 0x80000000)
-      return 1.0f;
-    if (!(flags & 0x80))
-      return 1.0f;
-  }
-  return 0.0f;
-}
-
 // GLOBAL: LEGOBATMAN 0x0095ff24
 extern i32 obstacle_gizmotype_id;
 
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *special);
 i32 NuSpecialExistsFn(nuhspecial_s *special);
-
-// FUNCTION: LEGOBATMAN 0x0044d800
-static f32 Condition_IAmAPartyCharacter(AISYS_s *sys,
-                                        AISCRIPTPROCESS_s *process,
-                                        AIPACKET_s *packet, char *str,
-                                        void *data) {
-  if (packet != NULL && packet->owner != NULL && OWNER(packet)->b24c != -1)
-    return 1.0f;
-  return 0.0f;
-}
 
 i32 GizmoGetOutput(GIZMOSYS_s *sys, GIZMO_s *gizmo, i32 output, i32 a);
 i32 GizmoGetVisibility(GIZMOSYS_s *sys, GIZMO_s *gizmo);
@@ -9554,8 +9535,6 @@ static f32 Condition_LastAttackerRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   }
   return 1000000000.0f;
 }
-
-static inline f32 NuFmin(f32 a, f32 b) { return a < b ? a : b; }
 
 i32 GetMenuID();
 
@@ -10747,6 +10726,13 @@ static inline GameObject_s *GetNamedGameObjectInl(AISYS_s *sys, char *name);
 extern void (*SetPlayerControlFn)(GameObject_s *object);
 void ResetAICreature(GameObject_s *obj, AISYS_s *sys);
 
+static inline GameObject_s *GetNamedGameObjectInl(AISYS_s *sys, char *name) {
+  APIOBJECT_s *api;
+  if (GetNamedAPIObjectFn && (api = GetNamedAPIObjectFn(sys, name)))
+    return api->obj;
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x00453a10
 static i32 Action_Activate(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                            AIPACKET_s *packet, char **args, int argc, int flags,
@@ -10982,12 +10968,6 @@ i32 StunGameObject(GameObject_s *target, GameObject_s *by, f32 time, i32 flags);
 // Most actions inline this; some (Action_AddPartDebris) call the out-of-line
 // GetNamedGameObject at 0x44c930 instead.
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
-static inline GameObject_s *GetNamedGameObjectInl(AISYS_s *sys, char *name) {
-  APIOBJECT_s *api;
-  if (GetNamedAPIObjectFn && (api = GetNamedAPIObjectFn(sys, name)))
-    return api->obj;
-  return 0;
-}
 
 // GLOBAL: LEGOBATMAN 0x00ad68ec
 extern u8 (*g_unk00ad68ec)(char *name);
@@ -11760,20 +11740,6 @@ static i32 Batman_Action_SetLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     ((AIPACKET_s *)target->ai)->process.locator = locator;
   return 1;
 }
-
-struct AISysPathSys_s {
-  u8 pad0[8];
-  AIPATH_s *active_path; // 0x08
-};
-
-struct AssignLocatorAISys_s {
-  u8 pad0[0x21c];
-  AISysPathSys_s *path_sys; // 0x21c
-  u8 pad220[0x234 - 0x220];
-  AILOCATOR_s *locators;        // 0x234
-  i32 locator_set_count;        // 0x238
-  AILOCATORSET_s *locator_sets; // 0x23c
-};
 
 // FUNCTION: LEGOBATMAN 0x00456410
 static i32 Action_SetLocatorSet(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -17278,6 +17244,18 @@ static i32 Action_ForcePush(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 static inline GameObject_s *NamedGameObject(AISYS_s *sys, char *name);
 void FastWeaponIn(GameObject_s *obj, i32 force_sound);
 
+// GLOBAL: LEGOBATMAN 0x00ad695c
+extern APIOBJECT_s *(*GetNamedAPIObjectFn)(AISYS_s *sys, char *name);
+
+static inline GameObject_s *NamedGameObject(AISYS_s *sys, char *name) {
+  if (GetNamedAPIObjectFn != NULL) {
+    APIOBJECT_s *named = GetNamedAPIObjectFn(sys, name);
+    if (named != NULL)
+      return named->obj;
+  }
+  return NULL;
+}
+
 // FUNCTION: LEGOBATMAN 0x004653d0
 static i32 Action_ZapOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                               AIPACKET_s *packet, char **args, int argc,
@@ -19544,82 +19522,6 @@ i32 Action_AssignLocatorInSet(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 void AlertSurroundingCreatures(GameObject_s *obj, nuvec_s *pos, i32 a);
-
-// GLOBAL: LEGOBATMAN 0x00ad695c
-extern APIOBJECT_s *(*GetNamedAPIObjectFn)(AISYS_s *sys, char *name);
-struct Unk6af250Obj;
-struct Unk6af250Arg;
-void AILocatorSet_CheckLocatorsStillAssigned(Unk6af250Obj *obj,
-                                             Unk6af250Arg *arg);
-
-// FUNCTION: LEGOBATMAN 0x0044cfb0
-// object arrives in edi (register convention: static with a same-TU caller)
-static void GizActionNextLocator(APIOBJECT_s *object, AISYS_s *sys,
-                                 AILOCATORSET_s *set, i32 looping,
-                                 i32 finish_at_end, i32 ignore_assigned) {
-  i32 passed_start = 0;
-  i32 current;
-  i32 direction;
-  i32 candidate;
-  AILOCATOR_s *locator;
-#define locators (((AssignLocatorAISys_s *)sys)->locators)
-  if (set == NULL || set->locator_count <= 1 || object == NULL)
-    return;
-  if (ignore_assigned != 0)
-    AILocatorSet_CheckLocatorsStillAssigned((Unk6af250Obj *)sys,
-                                            (Unk6af250Arg *)set);
-  locator = ((AIPACKET_s *)object->ai)->process.locator;
-  direction = (object->flags & 0x100000) == 0 ? 1 : -1;
-  current = set->locator_count;
-  if (locator != NULL) {
-    i32 index;
-    for (index = 0; index < set->locator_count; ++index) {
-      if (&locators[set->locator_entries[index]] == locator) {
-        set->assigned[index] = 0xff;
-        current = index;
-        break;
-      }
-    }
-  }
-  if (current == set->locator_count)
-    current = qrand() / (0xffff / set->locator_count + 1);
-  candidate = current;
-  for (;;) {
-    i32 count = set->locator_count;
-    candidate += direction;
-    if (candidate >= count) {
-      if (finish_at_end != 0) {
-        ((AIPACKET_s *)object->ai)->process.locator = NULL;
-        return;
-      }
-      if (looping != 0) {
-        candidate = 0;
-      } else {
-        direction = -1;
-        object->flags |= 0x100000;
-        candidate = count - 2;
-      }
-    } else if (candidate < 0) {
-      if (looping != 0) {
-        candidate = count - 1;
-      } else {
-        object->flags &= ~0x100000;
-        candidate = 1;
-        direction = 1;
-      }
-    }
-    if (candidate == current) {
-      if (looping != 0 || ++passed_start > 1)
-        break;
-    } else if (ignore_assigned == 0 || set->assigned[candidate] == 0xff) {
-      break;
-    }
-  }
-  ((AIPACKET_s *)object->ai)->process.locator =
-      &locators[set->locator_entries[candidate]];
-  set->assigned[candidate] = object->object_id;
-#undef locators
-}
 void AILocatorSet_AssignNearestLocator(AISYS_s *sys, AILOCATORSET_s *set,
                                        GameObject_s *target, f32 max_range,
                                        nuvec_s *reference_position,
@@ -21504,15 +21406,6 @@ static i32 Action_MoveNode(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     }
   }
   return 1;
-}
-
-static inline GameObject_s *NamedGameObject(AISYS_s *sys, char *name) {
-  if (GetNamedAPIObjectFn != NULL) {
-    APIOBJECT_s *named = GetNamedAPIObjectFn(sys, name);
-    if (named != NULL)
-      return named->obj;
-  }
-  return NULL;
 }
 
 // FUNCTION: LEGOBATMAN 0x00470a10

@@ -1078,6 +1078,28 @@ struct Unk534c90Rec {
   int f0c;
   char pad10[0x1c - 0x10];
 };
+struct UnkNuSoundInitParam {
+  unsigned int *mem;
+  unsigned int limit;
+  int pad8;
+  int f0c;
+  int count;
+};
+struct UnkNuSoundChannel;
+
+void FUN_00534c90(int a, int b, int c);
+void FUN_00534c90(int a, int b, int c);
+
+DWORD WINAPI FUN_00534e00(LPVOID p);
+DWORD WINAPI FUN_00534e00(LPVOID p);
+
+// The sound error report (0x00533c60), as in saga-pc: its print is compiled out
+// and what is left emits nothing but keeps every call.
+static void PCSoundFailure(...) {
+  int length;
+  int *out = &length;
+  *out = 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x00534c90
 void FUN_00534c90(int a, int b, int c) {
@@ -1158,24 +1180,6 @@ DWORD WINAPI FUN_00534e00(LPVOID p) {
   g_nuSoundThreadRunning = 0;
   return 0;
 }
-struct UnkNuSoundInitParam {
-  unsigned int *mem;
-  unsigned int limit;
-  int pad8;
-  int f0c;
-  int count;
-};
-struct UnkNuSoundChannel;
-
-// The sound error report (0x00533c60), as in saga-pc: its print is compiled out
-// and what is left emits nothing but keeps every call.
-static void PCSoundFailure(...) {
-  int length;
-  int *out = &length;
-  *out = 0;
-}
-void FUN_00534c90(int a, int b, int c);
-DWORD WINAPI FUN_00534e00(LPVOID p);
 
 // FUNCTION: LEGOBATMAN 0x00534ff0
 int NuSoundInitPS(UnkNuSoundInitParam *p) {
@@ -1306,6 +1310,12 @@ void NuSoundUnk00535470(int p1, int p2, int p3, int p4, int p5, float p6,
   NuSoundUnk00535360((const f32 *)p1, p2, p3, p4, p5, p6, p7, p8, p9, 0);
 }
 static inline unsigned char Unk_00534e00Active(int i);
+
+static inline unsigned char Unk_00534e00Active(int i) {
+  if (g_nuSoundMgr.channels != 0)
+    return g_nuSoundMgr.channels[i].active;
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x005354c0
 void NuSoundPlay3dLoopSfx(const float *pos, int chan, int vol, int p4, int p5,
@@ -1538,12 +1548,6 @@ struct Unk5ctlEnt {
 };
 // GLOBAL: LEGOBATMAN 0x009e6e50
 extern Unk5ctlEnt g_unk009e6e50[];
-
-static inline unsigned char Unk_00534e00Active(int i) {
-  if (g_nuSoundMgr.channels != 0)
-    return g_nuSoundMgr.channels[i].active;
-  return 0;
-}
 
 // FUNCTION: LEGOBATMAN 0x005359e0
 void Unk_005359e0(void) {}

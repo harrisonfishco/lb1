@@ -59,8 +59,8 @@ void SHOPMENU_s::Init(WORLDINFO_s *world, i32 n, i32 value) {
 }
 
 extern const f64 g_unk00851130;
-extern const f32 g_unk00945a0c;
-extern const f32 g_unk00945a08;
+extern f32 g_unk00945a0c;
+extern f32 g_unk00945a08;
 f32 SeekValF(f32 current, f32 target, f32 step);
 
 struct Unk00511b40 {

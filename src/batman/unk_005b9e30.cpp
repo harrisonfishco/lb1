@@ -641,11 +641,12 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
-static inline void Lever_AbsTargetPosInline(LEVER *lever, nuvec_s *out) {
-  nuvec_s t = lever->v40;
-  t.y += 0.005f;
-  *out = t;
-}
+#define LEVERABSTARGETPOS005BAED0(lever, out)                                  \
+  {                                                                            \
+    nuvec_s t = (lever)->v40;                                                  \
+    t.y += 0.005f;                                                             \
+    (out) = t;                                                                 \
+  }
 
 // FUNCTION: LEGOBATMAN 0x005baed0
 static void Lever_NewPos(LEVER *lever, nuvec_s *pos) {
@@ -655,7 +656,7 @@ static void Lever_NewPos(LEVER *lever, nuvec_s *pos) {
   lever->v40.z = g_unk00960044;
   NuVecRotateY(&lever->v40, &lever->v40, lever->rot_y + 0x8000);
   NuVecAdd(&lever->v40, &lever->v40, &lever->pos68);
-  Lever_AbsTargetPosInline(lever, &p);
+  LEVERABSTARGETPOS005BAED0(lever, p);
   p.y = lever->pos68.y;
   lever->v40.y = GameShadow(NULL, &lever->v40, 0.2f, -1);
   lever->v4c.y = GameShadow(NULL, &p, 0.2f, -1);
@@ -735,7 +736,7 @@ void Levers_Update(void *world_ptr, void *unused, f32 dt) {
     if (NuSpecialExistsFn(&lever->special))
       Lever_NewPos(lever, NuSpecialGetDrawPos(&lever->special));
     if ((lever->state & 0x2000) && lever->active) {
-      Lever_AbsTargetPosInline(lever, &p);
+      LEVERABSTARGETPOS005BAED0(lever, p);
       p.y = lever->pos68.y;
       lever->v4c.y = GameShadow(NULL, &p, 0.25f, -1);
       if (lever->v4c.y != 2000000.0) {

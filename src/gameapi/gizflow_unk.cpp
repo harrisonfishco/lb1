@@ -298,7 +298,7 @@ typedef struct FLOWBOX_CALLBACKS {
 } FLOWBOX_CALLBACKS;
 
 // GLOBAL: LEGOBATMAN 0x00966e24
-extern const FLOWBOX_CALLBACKS flowbox_callbacks[3];
+extern FLOWBOX_CALLBACKS flowbox_callbacks[3];
 
 // GLOBAL: LEGOBATMAN 0x00ab07f4
 extern GIZMOTYPES *gizmotypes;
@@ -697,19 +697,20 @@ i32 CheckOutputActionFlowBox(GIZFLOW *system, FLOWBOX *box, u8 output) {
   return box->finished;
 }
 
-static __forceinline void MarkParentsReversed(FLOWBOX *box) {
-  i32 i;
-  box->state_flags |= 0x120;
-  for (i = 0; i < box->parent_count; ++i) {
-    if (box->parents[i]->type == 1) {
-      box->parents[i]->state_flags |= 0x200;
-    }
-    if (box->parents[i]->type == 0 && box->parents[i]->reverse) {
-      box->parents[i]->state_flags |= 0x100;
-      box->parents[i]->state_flags |= 0x20;
-    }
+#define MARKPARENTSREVERSED00653D40(box)                                       \
+  {                                                                            \
+    i32 p;                                                                     \
+    (box)->state_flags |= 0x120;                                               \
+    for (p = 0; p < (box)->parent_count; ++p) {                                \
+      if ((box)->parents[p]->type == 1) {                                      \
+        (box)->parents[p]->state_flags |= 0x200;                               \
+      }                                                                        \
+      if ((box)->parents[p]->type == 0 && (box)->parents[p]->reverse) {        \
+        (box)->parents[p]->state_flags |= 0x100;                               \
+        (box)->parents[p]->state_flags |= 0x20;                                \
+      }                                                                        \
+    }                                                                          \
   }
-}
 
 // from saga-pc legoapi/gizflow.cpp
 // FUNCTION: LEGOBATMAN 0x00653d40
@@ -751,7 +752,7 @@ void ProcessFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame) {
       }
     }
     if ((box->state_flags & 0xc0) != 0) {
-      MarkParentsReversed(box);
+      MARKPARENTSREVERSED00653D40(box);
     }
   }
   if (box->type != 0) {
@@ -1519,7 +1520,7 @@ void ResetGizFlow(GIZFLOW *system, FLOWPROGRESS *progress) {
   box = system->flowboxes;
   for (i = 0; i < system->flowbox_count; ++i, ++box) {
     if ((box->state_flags & 0xc0) != 0 && (box->state_flags & 0x100) != 0) {
-      MarkParentsReversed(box);
+      MARKPARENTSREVERSED00653D40(box);
     }
   }
 }
@@ -1616,7 +1617,7 @@ i32 ProcessActionFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame) {
 // FUNCTION: LEGOBATMAN 0x00655760
 void Unk_00655760(void) {}
 
-extern const FLOWBOX_CALLBACKS flowbox_callbacks[3] = {
+FLOWBOX_CALLBACKS flowbox_callbacks[3] = {
     {ResetGizmoFlowBox, ProcessGizmoFlowBox, CheckOutputGizmoFlowBox},
     {0, ProcessConditionFlowBox, CheckOutputConditionFlowBox},
     {0, ProcessActionFlowBox, CheckOutputActionFlowBox}};

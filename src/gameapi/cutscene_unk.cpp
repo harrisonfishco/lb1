@@ -274,7 +274,7 @@ void LocatorFunction_Blaster(void *owner, void *system, void *instance,
                              NUMTX *parent, i32 unused);
 
 // GLOBAL: LEGOBATMAN 0x00851124
-f32 g_unk00851124 = 0.3f;
+extern const f32 g_unk00851124 = 0.3f;
 // GLOBAL: LEGOBATMAN 0x00963954
 i32 g_unk00963954 = 1;
 // GLOBAL: LEGOBATMAN 0x00963958
@@ -511,7 +511,7 @@ f32 CS_fade_factor(f32 a) {
   if (a <= 0.0f) {
     return 0.0f;
   }
-  if (g_unk00851124 > a) {
+  if (a < g_unk00851124) {
     return *(f32 *)((char *)(*(void **)&g_unk00acb71c) + 0x1a0) / (f64)0.3f;
   }
   f32 t = (f32)(g_unk00963988 - (f64)0.3f);
@@ -3459,12 +3459,6 @@ i32 FUN_0061d770(i32 index) {
   return 0;
 }
 
-static __inline void Unk61d8d0Fade(i32 n) {
-  FADETYPE type;
-  type.type = n;
-  FadeSys.SetFade(type, 2);
-}
-
 // FUNCTION: LEGOBATMAN 0x0061d8d0
 i32 FUN_0061d8d0(i32 index) {
   Unk61d8d0Table *t = (*(Unk61d8d0Table **)&CutScenePlayer);
@@ -3480,7 +3474,11 @@ i32 FUN_0061d8d0(i32 index) {
       t = (*(Unk61d8d0Table **)&CutScenePlayer);
       t->cur = (char *)&((Unk61d8d0Ent *)t->entries)[index];
       t->padA = 1;
-      Unk61d8d0Fade(6);
+      {
+        FADETYPE type;
+        type.type = 6;
+        FadeSys.SetFade(type, 2);
+      }
       NextArea_FreePlay = 0;
       FreePlay = 0;
       return 1;
@@ -3970,29 +3968,6 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
                   i32 mode);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-static __inline i32 CutScene_SkipPressed(void) {
-  if (((CutPlayerObj **)Player)[0] != NULL &&
-      (((CutPlayerObj **)Player)[0]->flags & 0x80) != 0 &&
-      (((CutPlayerObj **)Player)[0]->pad->pressed & g_unk0095f750) != 0) {
-    return 1;
-  }
-  if (((CutPlayerObj **)Player)[1] != NULL &&
-      (((CutPlayerObj **)Player)[1]->flags & 0x80) != 0 &&
-      (((CutPlayerObj **)Player)[1]->pad->pressed & g_unk0095f750) != 0) {
-    return 1;
-  }
-  return 0;
-}
-
-static __inline void CutScene_AddEnded(CUTINFO *cut) {
-  if (CutInstEndCount < 4) {
-    struct instnugcutscene_s *instance = cut->instance;
-    g_unk00acb76c[CutInstEndCount] = instance;
-    instance->flags88 |= 2;
-    CutInstEndCount++;
-  }
-}
-
 // The name is ours: saga-pc has no such function.
 __inline i32 instNuGCutSceneIsPlaying(struct instnugcutscene_s *cutscene) {
   return (cutscene->flags88 & 2) != 0;
@@ -4117,7 +4092,12 @@ found:
           if (g_unk00acb7d0 != NULL) {
             g_unk00acb7d0(cut);
           }
-          CutScene_AddEnded(cut);
+          if (CutInstEndCount < 4) {
+            struct instnugcutscene_s *instance = cut->instance;
+            g_unk00acb76c[CutInstEndCount] = instance;
+            instance->flags88 |= 2;
+            CutInstEndCount++;
+          }
         }
       }
     }
@@ -4127,7 +4107,21 @@ found:
   }
   CUTINFO *cut = world->cutscene_sys->records[stop];
   i32 skipped = 0;
-  i32 pressed = CutScene_SkipPressed();
+  i32 pressed;
+  if (((CutPlayerObj **)Player)[0] != NULL &&
+      (((CutPlayerObj **)Player)[0]->flags & 0x80) != 0 &&
+      (((CutPlayerObj **)Player)[0]->pad->pressed & g_unk0095f750) != 0) {
+    pressed = 1;
+    goto held;
+  }
+  if (((CutPlayerObj **)Player)[1] != NULL &&
+      (((CutPlayerObj **)Player)[1]->flags & 0x80) != 0 &&
+      (((CutPlayerObj **)Player)[1]->pad->pressed & g_unk0095f750) != 0) {
+    pressed = 1;
+    goto held;
+  }
+  pressed = 0;
+held:
   if (FUN_0061b620((char *)world, (char *)cut) != 0) {
     if (pressed != 0) {
       if (!(CS_fade_factor(cut->unknown_1a0) >= 1.0f) && g_unk00acb7f0 != 0) {

@@ -104,8 +104,7 @@ extern i32 MenuSaveOccurred;
 // GLOBAL: LEGOBATMAN 0x00ad7430
 extern SAVE_VOID_FN savesuccessfn;
 
-// GLOBAL: LEGOBATMAN 0x00ad6974
-i32 menu_flash;
+extern i32 menu_flash;
 // GLOBAL: LEGOBATMAN 0x00ad7355
 extern u8 MENUFLASH0R;
 // GLOBAL: LEGOBATMAN 0x0099e3d7
@@ -130,8 +129,7 @@ extern u8 MENUENTRYB;
 extern unsigned short *g_txt_GEN_NEWSAVE;
 // GLOBAL: LEGOBATMAN 0x00ad7304
 extern i32 MenuA;
-// GLOBAL: LEGOBATMAN 0x0099e3c4
-f32 MenuTextScale = 0.5f;
+extern f32 MenuTextScale;
 // GLOBAL: LEGOBATMAN 0x00ad742c
 i32 memcard_slotsused;
 // GLOBAL: LEGOBATMAN 0x00ad7350
@@ -1268,7 +1266,7 @@ void MessageBoxInitMtl(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00851018
-extern f64 g_unk00851018;
+extern const f64 g_unk00851018;
 
 i32 NuRndrBeginScene(i32 flags);
 void NuRndrEndScene(void);
@@ -3400,8 +3398,7 @@ void DrawMenuEntryCancel(MENU *menu) {
   _DrawMenuEntryEx(menu, (char *)g_txt_GEN_CANCEL, (u8)MenuA);
 }
 
-// GLOBAL: LEGOBATMAN 0x0099e3ac
-void (*drawslotsfn)(MENU *, f32) = APIMenuDrawMemCardSlots;
+extern void (*drawslotsfn)(MENU *, f32);
 extern i32 Menu_DisableCancel;
 
 // FUNCTION: LEGOBATMAN 0x006c78c0
@@ -3833,8 +3830,6 @@ extern unsigned short *g_txt_GEN_PRESENT;
 extern unsigned short *g_txt_GEN_EMPTY;
 // GLOBAL: LEGOBATMAN 0x0099e424
 extern unsigned short *g_txt_GEN_NOSPACE;
-// GLOBAL: LEGOBATMAN 0x0099e42c
-unsigned short *g_txt_GEN_SAVEGAME = (unsigned short *)"Save Game";
 // GLOBAL: LEGOBATMAN 0x0099e430
 extern unsigned short *apitxt_LOADGAME;
 // GLOBAL: LEGOBATMAN 0x0099e434
@@ -3861,8 +3856,6 @@ extern unsigned short *g_txt_GEN_DOYOUWANTTOABORT;
 extern unsigned short *g_txt_GEN_DOYOUWANTTOABORTLOAD;
 // GLOBAL: LEGOBATMAN 0x0099e46c
 extern unsigned short *apitxt_DOYOUWANTTOABORTFORMAT;
-// GLOBAL: LEGOBATMAN 0x0099e474
-unsigned short *g_txt_GEN_NEWSAVE = (unsigned short *)"New Save";
 // GLOBAL: LEGOBATMAN 0x0099e480
 extern unsigned short *g_txt_GEN_SELECT;
 // GLOBAL: LEGOBATMAN 0x0099e484
@@ -4073,8 +4066,146 @@ extern i32 MenuMemCardFade;
 
 // GLOBAL: LEGOBATMAN 0x0099e4dc
 char *g_unk0099e4dc = " ";
+void MenuEnterSave(MENU *menu);
+void MenuDrawSave(MENU *menu);
+void Unk_006c0660(MENU *menu);
+void Unk_006c05c0(void);
+void Unk_006c0640(void);
+void Unk_006c03f0(void);
+void Unk_006c73c0(void);
+void MenuUpdateNotEnoughSpace(MENU *menu);
+void Unk_006c0400(void);
+void MenuDrawNoMemoryCard(MENU *menu);
+void MenuUpdateNoMemoryCard(MENU *menu);
+void MenuDrawNotEnoughSpace(MENU *menu);
+void Unk_006c07f0(void);
+void MenuDrawWarningCancel(MENU *menu);
+void Unk_006c0800(MENU *menu);
+void Unk_006c0650(void);
+void Unk_006c0830(MENU *menu);
+void MenuUpdateFormatting(MENU *menu);
+void MenuEnterSaveConfirm(MENU *menu);
+void MenuDrawSaveConfirm(MENU *menu);
+void MenuUpdateSaveConfirm(MENU *menu);
+void MenuDrawSaving(MENU *menu);
+void MenuUpdateSaving(MENU *menu);
+void Unk_006c0440(void);
+void MenuDrawWarningOk(MENU *menu);
+void FUN_006c0b70(MENU *menu);
+void MenuEnterAutoSaveCancel(MENU *menu);
+void MenuDrawAutoSaveCancel(MENU *menu);
+void FUN_006c0bc0(MENU *menu);
+void FUN_006c0480(MENU *menu);
+void MenuDrawLoad(MENU *menu);
+void FUN_006c0c20(MENU *menu);
+void Unk_006c05d0(void);
+void MenuDrawLoadConfirm(MENU *menu);
+void MenuUpdateLoadConfirm(MENU *menu);
+void MenuDrawLoading(MENU *menu);
+void MenuUpdateLoading(MENU *menu);
+void MenuDrawDeleting(MENU *menu);
+void MenuUpdateDeleting(MENU *menu);
+void Unk_006c0550(void);
+void MenuDrawSaveCancel(MENU *menu);
+void Unk_006c0df0(MENU *menu);
+void MenuDrawLoadCancel(MENU *menu);
+void Unk_006c0e40(MENU *menu);
+void MenuDrawFormatCancel(MENU *menu);
+void FUN_006c0e90(MENU *menu);
+void Unk_006c0560(void);
+void Unk_006c80b0(void);
+void FUN_006c0f40(MENU *menu);
+void Unk_006c05e0(void);
+void MenuDrawFileCorrupt(MENU *menu);
+void FUN_006c0850(MENU *menu);
+void Unk_006c0570(void);
+void Unk_006c05a0(void);
+void MenuDrawDeleteConfirm(MENU *menu);
+void MenuUpdateDeleteConfirm(MENU *menu);
+void Unk_006bf140(void);
+void Unk_006c42c0(MENU *menu);
+void Unk_006bf150(void);
+void Unk_006bf1c0(void);
+void Unk_006c44b0(MENU *menu);
+void Unk_006bf1d0(void);
+void MenuEnterVideoConfirm(MENU *menu);
+void Unk_006c4710(MENU *menu);
+void Unk_006bf210(void);
+void Unk_006bf220(i16 *menu);
+void FUN_006c8c60(MENU *menu);
+void MenuUpdateHiresNotice(MENU *menu);
+void Unk_006bf230(void);
+void Unk_006bf240(i16 *menu);
+void MenuDrawQuit(MENU *menu);
+void Unk_006bf250(void);
+void Unk_006bf260(void);
+void Unk_006bf270(void);
+void Unk_006bf280(void);
+void Unk_006bf290(void);
+
+extern "C" void MenuUpdateDoNotRemoveCard(MENU *menu);
+extern "C" void MenuDrawFormatting(MENU *menu);
+extern "C" void MenuPCVideoSettingsDraw(MENU *menu);
+extern "C" void MenuPCEffectsSettingsDraw(MENU *menu);
+extern "C" void MenuPCConfirmSettingsDraw(MENU *menu);
+extern "C" void MenuUpdateQuit(MENU *menu);
+// GLOBAL: LEGOBATMAN 0x0099e4e0
+MENUFNINFO MenuInfo[0x64] = {
+    {1000, MenuEnterSave, MenuDrawSave, Unk_006c0660, (MENUFN)Unk_006c05c0, -1,
+     -1, 0, 1, 0},
+    {1001, 0, (MENUFN)Unk_006c0640, MenuUpdateDoNotRemoveCard, 0, -1, -1, 0, 0,
+     0},
+    {1002, (MENUFN)Unk_006c03f0, (MENUFN)Unk_006c73c0, MenuUpdateNotEnoughSpace,
+     0, -1, -1, 0, 1, 0},
+    {1004, (MENUFN)Unk_006c0400, MenuDrawNoMemoryCard, MenuUpdateNoMemoryCard,
+     0, -1, -1, 0, 1, 0},
+    {1003, 0, MenuDrawNotEnoughSpace, (MENUFN)Unk_006c07f0, 0, -1, -1, 0, 1, 0},
+    {1005, 0, MenuDrawWarningCancel, Unk_006c0800, 0, -1, -1, 0, 1, 0},
+    {1006, 0, (MENUFN)Unk_006c0650, Unk_006c0830, 0, -1, -1, 0, 1, 0},
+    {1007, 0, MenuDrawFormatting, MenuUpdateFormatting, 0, -1, -1, 0, 0, 0},
+    {1008, MenuEnterSaveConfirm, MenuDrawSaveConfirm, MenuUpdateSaveConfirm, 0,
+     -1, -1, 0, 1, 1},
+    {1009, 0, MenuDrawSaving, MenuUpdateSaving, 0, -1, -1, 0, 0, 0},
+    {1010, (MENUFN)Unk_006c0440, MenuDrawWarningOk, FUN_006c0b70, 0, -1, -1, 0,
+     1, 0},
+    {1011, MenuEnterAutoSaveCancel, MenuDrawAutoSaveCancel, FUN_006c0bc0, 0, -1,
+     -1, 0, 1, 0},
+    {1012, FUN_006c0480, MenuDrawLoad, FUN_006c0c20, (MENUFN)Unk_006c05d0, -1,
+     -1, 0, 1, 0},
+    {1013, 0, MenuDrawLoadConfirm, MenuUpdateLoadConfirm, 0, -1, -1, 0, 1, 1},
+    {1014, 0, MenuDrawLoading, MenuUpdateLoading, 0, -1, -1, 0, 0, 0},
+    {1015, 0, MenuDrawDeleting, MenuUpdateDeleting, 0, -1, -1, 0, 0, 0},
+    {1016, (MENUFN)Unk_006c0550, MenuDrawSaveCancel, Unk_006c0df0, 0, -1, -1, 0,
+     1, 1},
+    {1017, 0, MenuDrawLoadCancel, Unk_006c0e40, 0, -1, -1, 0, 1, 1},
+    {1018, 0, MenuDrawFormatCancel, FUN_006c0e90, 0, -1, -1, 0, 1, 1},
+    {1019, (MENUFN)Unk_006c0560, (MENUFN)Unk_006c80b0, FUN_006c0f40,
+     (MENUFN)Unk_006c05e0, -1, -1, 0, 1, 0},
+    {1020, 0, MenuDrawFileCorrupt, FUN_006c0850, 0, -1, -1, 0, 1, 0},
+    {1021, (MENUFN)Unk_006c0570, 0, 0, 0, -1, -1, 0, 0, 0},
+    {1022, (MENUFN)Unk_006c05a0, 0, 0, 0, -1, -1, 0, 0, 0},
+    {1023, 0, MenuDrawDeleteConfirm, MenuUpdateDeleteConfirm, 0, -1, -1, 0, 1,
+     1},
+    {1024, 0, 0, 0, 0, -1, -1, 0, 0, 0},
+    {1025, (MENUFN)Unk_006bf140, MenuPCVideoSettingsDraw, Unk_006c42c0,
+     (MENUFN)Unk_006bf150, -1, -1, 0, 1, 1},
+    {1026, (MENUFN)Unk_006bf1c0, MenuPCEffectsSettingsDraw, Unk_006c44b0,
+     (MENUFN)Unk_006bf1d0, -1, -1, 0, 1, 1},
+    {1027, MenuEnterVideoConfirm, MenuPCConfirmSettingsDraw, Unk_006c4710,
+     (MENUFN)Unk_006bf210, -1, -1, 0, 0, 0},
+    {1028, (MENUFN)Unk_006bf220, FUN_006c8c60, MenuUpdateHiresNotice,
+     (MENUFN)Unk_006bf230, -1, -1, 0, 0, 0},
+    {1029, (MENUFN)Unk_006bf240, MenuDrawQuit, MenuUpdateQuit,
+     (MENUFN)Unk_006bf250, -1, -1, 0, 0, 0},
+    {1030, (MENUFN)Unk_006bf260, (MENUFN)Unk_006bf270, (MENUFN)Unk_006bf280,
+     (MENUFN)Unk_006bf290, -1, -1, 0, 0, 0},
+};
 // GLOBAL: LEGOBATMAN 0x0099efd4
 f32 memcard_autosavecanceldelay = 1.5f;
+// GLOBAL: LEGOBATMAN 0x0099efd8
+i32 SAVESIZE = 50;
+// GLOBAL: LEGOBATMAN 0x0099efdc
+i32 SAVESIZE_ADDITIONAL = 3;
 // GLOBAL: LEGOBATMAN 0x0099efe4
 f32 TextScaleX = 1.0f;
 // GLOBAL: LEGOBATMAN 0x0099efe8

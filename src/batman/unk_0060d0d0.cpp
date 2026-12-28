@@ -10,6 +10,7 @@
 
 struct nufpcomjmp_s;
 
+struct LEVELSPLINE;
 // GLOBAL: LEGOBATMAN 0x00963184
 i32 g_unk00963184 = 100;
 // GLOBAL: LEGOBATMAN 0x00963190
@@ -98,6 +99,8 @@ i32 g_unk00aca8c8 = 0;
 nufpcomjmp_s *g_unk00aca8cc = 0;
 // GLOBAL: LEGOBATMAN 0x00aca8d0
 i32 g_unk_00aca8d0 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca8d4
+LEVELSPLINE *LevSplList;
 // GLOBAL: LEGOBATMAN 0x00aca8d8
 i32 LEVELSPLINECOUNT = 0;
 

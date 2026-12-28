@@ -66,7 +66,7 @@ DATA = {"steam": SYMBOLS / "recorded.tsv", "gog": SYMBOLS / "recorded-gog.tsv"}
 STARTS = SYMBOLS / "starts.txt"
 UNCHECKED = ROOT / "tools/unchecked.tsv"
 NOTES, ONLY_NOTES = ROOT / "brain/fn", ROOT / "brain"
-PRAGMAS = set()
+PRAGMAS = {"data_seg"}  # nuwin32_unk.cpp puts a variable in the shared section .shr
 SWITCH = "LB1_GOG"
 # Third-party code the game really was built from, asm and all. Pinned by
 # content: an edit to one of these files is checked like any other file.
@@ -120,8 +120,6 @@ LAYOUT_EXEMPT = {
         "36 matched functions in 2 runs of the exe with 16 functions of 1 other file between them",
     "src/gameapi/doors_unk.cpp":
         "42 matched functions in 3 runs of the exe with 3 functions of 1 other file between them",
-    "src/gameapi/edtools/unk_0079e2d0.cpp":
-        "holds SplineKnotList::~SplineKnotList 0x79ca70, which ReverseKnots has to see",
     "src/gameapi/gamelib/terrain.c":
         "164 matched functions in 2 runs of the exe with 70 functions of 2 other files between them",
     "src/gameapi/gameobjects_unk.cpp":

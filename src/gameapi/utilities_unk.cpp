@@ -896,11 +896,6 @@ i32 LineIntersectXY(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, NUVEC *first,
   return t >= 0.0f && t <= 1.0f && u >= 0.0f && u <= 1.0f;
 }
 
-static __inline f32 UtilitiesFabs(f32 value) {
-  u32 bits = *(u32 *)&value & 0x7fffffff;
-  return *(f32 *)&bits;
-}
-
 extern "C" f32 NuFsign(f32 value);
 
 // from saga-pc legoapi/utilities.cpp
@@ -928,12 +923,10 @@ i32 XZLinesIntersect(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, float *first,
     NuVecRotateY(&bc, &bc, -angle);
     if (NuFsign(ac.x) != NuFsign(bc.x)) {
       if (first != NULL) {
-        *first =
-            UtilitiesFabs(ac.x) / (UtilitiesFabs(ac.x) + UtilitiesFabs(bc.x));
+        *first = NuFabs(ac.x) / (NuFabs(ac.x) + NuFabs(bc.x));
       }
       if (second != NULL) {
-        *second =
-            UtilitiesFabs(ca.x) / (UtilitiesFabs(ca.x) + UtilitiesFabs(da.x));
+        *second = NuFabs(ca.x) / (NuFabs(ca.x) + NuFabs(da.x));
       }
       return 1;
     }
@@ -953,7 +946,7 @@ static f32 XZPointToSegment(NUVEC *point, f32 *fraction, NUVEC *start,
     return NuVecXZDist(end, point, NULL);
   }
   *fraction = point->z / length;
-  return UtilitiesFabs(point->x);
+  return NuFabs(point->x);
 }
 
 // from saga-pc legoapi/utilities.cpp
@@ -986,8 +979,8 @@ f32 XZLinesClosest(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, f32 *first,
   NuVecRotateY(&bc, &bc, -angle);
 
   if (NuFsign(ca.x) != NuFsign(da.x) && NuFsign(ac.x) != NuFsign(bc.x)) {
-    *first = UtilitiesFabs(ac.x) / (UtilitiesFabs(ac.x) + UtilitiesFabs(bc.x));
-    *second = UtilitiesFabs(ca.x) / (UtilitiesFabs(ca.x) + UtilitiesFabs(da.x));
+    *first = NuFabs(ac.x) / (NuFabs(ac.x) + NuFabs(bc.x));
+    *second = NuFabs(ca.x) / (NuFabs(ca.x) + NuFabs(da.x));
     return 0.0f;
   }
 

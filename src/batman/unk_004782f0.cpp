@@ -16,6 +16,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "unk_0041d1c0.h"
 #include <string.h>
 
 // FUNCTION: LEGOBATMAN 0x004781a0
@@ -177,7 +178,7 @@ void FUN_00481a70(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed);
 // GLOBAL: LEGOBATMAN 0x0093d7b0
 extern Unk4785a0Ent g_unk0093d7b0[23];
 // GLOBAL: LEGOBATMAN 0x0093e70c
-extern const f32 g_unk0093e70c = 0.001f;
+f32 g_unk0093e70c = 0.001f;
 extern f32 g_unk0093d774;
 extern f32 g_unk0093d778;
 extern f32 g_unk009c61ec;
@@ -2906,14 +2907,6 @@ void FUN_0047f770(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 dt) {
   }
 }
 
-struct COLLECTION_s {
-  struct COLLECTID *list; // 0x00
-  u16 count_x;            // 0x04
-  u16 count_y;            // 0x06
-  u8 pad8[0x10 - 0x8];
-  f32 unknown_10; // 0x10
-  f32 unknown_14; // 0x14
-};
 struct CollectEntry_s;
 struct Unk00640b80Collection;
 struct APICHARACTERMODELLIST_s;
@@ -2933,14 +2926,7 @@ void Collection_GetPos(COLLECTION_s *collection, i32 id, float *x, float *y);
 i32 Text_SelectFont(TextFontView *t);
 void TextResetState_0059ef00(TextResetView *view);
 
-// GLOBAL: LEGOBATMAN 0x009c58a0
-COLLECTION_s g_unk009c58a0;
-// GLOBAL: LEGOBATMAN 0x009c58b8
-COLLECTION_s g_unk009c58b8;
-// GLOBAL: LEGOBATMAN 0x009c5904
-COLLECTION_s g_unk009c5904;
-// GLOBAL: LEGOBATMAN 0x009c5934
-COLLECTION_s g_unk009c5934;
+extern COLLECTION_s g_unk009c58b8;
 // GLOBAL: LEGOBATMAN 0x00965968
 extern f32 g_unk00965968;
 // GLOBAL: LEGOBATMAN 0x00943810

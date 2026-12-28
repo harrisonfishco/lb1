@@ -295,11 +295,6 @@ extern f32 FRAMETIME;
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00960488
 extern i32 g_unk00960488;
-static f32 PulsesFabs(f32 f) {
-  f32 rv;
-  *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
-  return rv;
-}
 
 // from saga-pc legoapi/pulses.cpp
 // FUNCTION: LEGOBATMAN 0x00657990
@@ -389,7 +384,13 @@ void Pulses_Update(LEVEL_SFX_PULSE *system) {
         NuVecRotateY(&offset, &offset, 0x4000);
         distance = direction.x * offset.x + direction.z * offset.z;
       }
-      if (!(PulsesFabs(distance) < collide_radius)) {
+      f32 positive;
+      {
+        f32 f = distance, rv;
+        *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
+        positive = rv;
+      }
+      if (!(positive < collide_radius)) {
         continue;
       }
       if (system->radial_hit_direction == 0) {

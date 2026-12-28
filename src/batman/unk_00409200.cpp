@@ -780,18 +780,13 @@ struct World0040a6b0 {
   AISYS_s *ai_sys; // 0x2bf8
 };
 
-static inline TriggerSet004092e0 *AITriggerSetCreate(TriggerSet004092e0 *system,
-                                                     i32 index,
-                                                     FlowBox0040a6b0 *box) {
-  if (system != 0) {
-    if (!(*(u16 *)&system[index].flags & 1)) {
-      *(u16 *)&system[index].flags |= 1;
-      system[index].f0 = (u32)box;
-    }
-    return &system[index];
-  }
-  return 0;
-}
+#define TSCREATE0040A6B0(system, i)                                            \
+  ((system) != 0                                                               \
+       ? (!(*(u16 *)&(system)[i].flags & 1)                                    \
+              ? (*(u16 *)&(system)[i].flags |= 1, (system)[i].f0 = 0)          \
+              : 0,                                                             \
+          &(system)[i])                                                        \
+       : 0)
 
 // FUNCTION: LEGOBATMAN 0x0040a6b0
 void FUN_0040a6b0(char *a, char *objs) {
@@ -815,7 +810,7 @@ void FUN_0040a6b0(char *a, char *objs) {
         data = box->data;
         if (group_index >= 0 && group_index < 32) {
           if (groups[group_index] == 0) {
-            groups[group_index] = AITriggerSetCreate(system, group_index, 0);
+            groups[group_index] = TSCREATE0040A6B0(system, group_index);
           }
           set = groups[group_index];
           if (set != 0) {

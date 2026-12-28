@@ -245,7 +245,7 @@ extern f32 DAT_00850fac;
 extern f32 MenuAlpha;
 extern f32 STATSPOSY;
 extern f32 default_path_heighttol;
-extern f32 g_unk00851124;
+extern const f32 g_unk00851124;
 extern f32 g_unk0095e22c;
 extern struct TIMER_s g_unk00a95ff0;
 extern struct TIMER_s g_unk00a96060;

@@ -1,6 +1,7 @@
 // batman/unk_0040a860.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "unk_0040a860.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
@@ -20,6 +21,13 @@
 #include <stddef.h>
 #include <string.h>
 
+extern i16 id_ROBIN;
+extern u16 id_NIGHTWING;
+// GLOBAL: LEGOBATMAN 0x00935750
+RemoteNumberText_unk g_unk00935750[3] = {
+    {0, 0.04f, -0.0175f, 0.7f, 0.3f},
+    {(i16 *)&id_ROBIN, 0.0375f, -0.035f, 0.65f, 0.3f},
+    {(i16 *)&id_NIGHTWING, 0.0375f, -0.035f, 0.65f, 0.3f}};
 // GLOBAL: LEGOBATMAN 0x0093578c
 static char *Attracto_OutputName = "Filled";
 // GLOBAL: LEGOBATMAN 0x0009be5dc

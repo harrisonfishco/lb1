@@ -6,6 +6,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include <new>
+#include <windows.h>
 
 struct HWND__;
 
@@ -15,6 +16,8 @@ char PcExecutableFilename[1024] = {0};
 i32 g_unk00ad31b8 = 0;
 // GLOBAL: LEGOBATMAN 0x00ad31bc
 i32 g_unk00ad31bc = 0;
+// GLOBAL: LEGOBATMAN 0x00ad31c0
+HINSTANCE g_hinstance;
 // GLOBAL: LEGOBATMAN 0x00ad31c4
 HWND__ *g_hwnd = 0;
 // GLOBAL: LEGOBATMAN 0x00ad31c8

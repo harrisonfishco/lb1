@@ -238,7 +238,8 @@ void FUN_00647c10(Unk00647c10Msg *msg, NUVEC *pos, f32 scale);
 struct Unk00647dd0Msg;
 // GLOBAL: LEGOBATMAN 0x00943814
 extern f32 ICONX;
-extern f32 g_unk00851108, g_unk00851124;
+extern f32 g_unk00851108;
+extern const f32 g_unk00851124;
 f32 FUN_004dbdd0(i32 index);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *m);
 

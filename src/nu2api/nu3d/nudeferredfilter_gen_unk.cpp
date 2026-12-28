@@ -202,7 +202,7 @@ extern u8 PCDeviceStateCacheEnabled;
 // GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
 // GLOBAL: LEGOBATMAN 0x00851018
-extern f64 g_unk00851018;
+extern const f64 g_unk00851018;
 // GLOBAL: LEGOBATMAN 0x00851088
 extern f64 g_unk00851088;
 // GLOBAL: LEGOBATMAN 0x029f3e88

@@ -90,8 +90,7 @@ extern i32 Door_UseCutCam;
 extern nuvec_s Door_CutCamPos0;
 // GLOBAL: LEGOBATMAN 0x00acafe8
 extern nuvec_s Door_CutCamPos1;
-// GLOBAL: LEGOBATMAN 0x00963900
-__declspec(align(16)) NUVEC4 g_unk00963900 = {0.0f, 0.0f, 0.0f, 1.0f};
+extern NUVEC4 g_unk00963900;
 // The two players' start positions.
 // GLOBAL: LEGOBATMAN 0x00acb6f0
 __declspec(align(16)) NUVEC4 g_unk00acb6f0[2] = {g_unk00963900, g_unk00963900};

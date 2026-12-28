@@ -227,14 +227,6 @@ void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, nuvec_s *position,
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 
-// Where the collector sucks shards to (the Mac's Attracto_GetSuctionPos).
-static inline void ShardGetSuckPos(GameObject_s *obj, nuvec_s *out) {
-  if (((SHARDSUCKPOSFN *)ShardSys)[1] != NULL)
-    ((SHARDSUCKPOSFN *)ShardSys)[1](obj, out);
-  else
-    *out = obj->v80;
-}
-
 // FUNCTION: LEGOBATMAN 0x005c9e30
 void Shards_UpdateAfterCharacters(void *world_ptr, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -263,7 +255,11 @@ void Shards_UpdateAfterCharacters(void *world_ptr, void *unused, f32 dt) {
         shard->f40 = 0.0f;
         continue;
       }
-      ShardGetSuckPos(shard->collector, &target);
+      // Where the collector sucks shards to (the Mac's Attracto_GetSuctionPos).
+      if (((SHARDSUCKPOSFN *)ShardSys)[1] != NULL)
+        ((SHARDSUCKPOSFN *)ShardSys)[1](shard->collector, &target);
+      else
+        target = shard->collector->v80;
       NuVecSub(&velocity, &target, &shard->draw_position);
       NuVecNorm(&velocity, &velocity);
       NuVecScale(&velocity, &velocity, scale);

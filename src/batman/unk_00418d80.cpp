@@ -887,11 +887,6 @@ f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
 void NuCameraSet(i32 a);
 f32 NuCameraFocalLenToFOV(f32 focal_length);
 
-static __forceinline f32 MagSqrXZ(NUVEC v) { return v.x * v.x + v.z * v.z; }
-static __forceinline f32 DotXZ(NUVEC a, NUVEC b) {
-  return a.x * b.x + a.z * b.z;
-}
-
 // FUNCTION: LEGOBATMAN 0x0041a080
 void MoveGameCamera(GAMECAMERA_s *cam) {
   NUVEC pos;
@@ -1402,7 +1397,8 @@ void MoveGameCamera(GAMECAMERA_s *cam) {
         if (PLAYER41A080(i) != 0) {
           d.x = PLAYER41A080(i)->collision_position.x - target.x;
           d.z = PLAYER41A080(i)->collision_position.z - target.z;
-          f32 dot = DotXZ(d, v8c);
+          NUVEC dotB = v8c, dotA = d;
+          f32 dot = dotA.x * dotB.x + dotA.z * dotB.z;
           v50.x += dot * v8c.x;
           v50.z += dot * v8c.z;
           n++;
@@ -1418,7 +1414,12 @@ void MoveGameCamera(GAMECAMERA_s *cam) {
       target.x = along.x + v50.x;
       target.z = along.z + v50.z;
       NuVecSub((nuvec_s *)&v50, (nuvec_s *)&target, (nuvec_s *)&pos);
-      pitch = -NuAtan2D(v50.y, NuFsqrt(MagSqrXZ(v50)));
+      f32 magSqr;
+      {
+        NUVEC v = v50;
+        magSqr = v.x * v.x + v.z * v.z;
+      }
+      pitch = -NuAtan2D(v50.y, NuFsqrt(magSqr));
       yaw = NuAtan2D(v50.x, v50.z);
       position_seek = 8.0f;
       break;

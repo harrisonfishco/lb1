@@ -26,6 +26,9 @@
 
 void NuLightSpeedBlurOldCameraPos(struct numtx_s *camera);
 
+#include "nufpjmp_unk.h"
+#include "unk_004fbc90.h"
+#include "unk_004ff120.h"
 #include <stddef.h>
 
 extern i16 id_PENGUIN_BOMB;
@@ -2218,10 +2221,6 @@ extern i16 (*g_unk00ad1dc4)(void *);
 extern void *g_unk00ad39dc;
 extern i32 g_unk009ca904;
 typedef struct nufpar_s NUFPAR;
-typedef struct nufpcomjmp_s {
-  char *name;
-  void (*fn)(NUFPAR *parser);
-} nufpcomjmp_s;
 void LC_BL_max_tightropes(NUFPAR *parser);
 void LC_BL_max_signals(NUFPAR *parser);
 void LC_BL_max_levers(NUFPAR *parser);
@@ -2277,67 +2276,7 @@ void LC_BL_wind_speed(NUFPAR *parser);
 void LC_BL_wind_size(NUFPAR *parser);
 void LC_BL_slide_speed(NUFPAR *parser);
 void LC_BL_lateral_slide_speed(NUFPAR *parser);
-// GLOBAL: LEGOBATMAN 0x0093faa8
-nufpcomjmp_s g_unk0093faa8[56] = {
-    {"max_tightropes", (void (*)(NUFPAR *))LC_BL_max_tightropes},
-    {"max_signals", (void (*)(NUFPAR *))LC_BL_max_signals},
-    {"max_levers", (void (*)(NUFPAR *))LC_BL_max_levers},
-    {"max_technos", (void (*)(NUFPAR *))LC_BL_max_technos},
-    {"max_zipups", (void (*)(NUFPAR *))LC_BL_max_zipups},
-    {"max_grapples", (void (*)(NUFPAR *))LC_BL_max_grapples},
-    {"max_obstacles", (void (*)(NUFPAR *))LC_BL_max_obstacles},
-    {"max_obstacle_objects", (void (*)(NUFPAR *))LC_BL_max_obstacle_objects},
-    {"maxdig", (void (*)(NUFPAR *))LC_BL_maxdig},
-    {"maxdig_objects", (void (*)(NUFPAR *))LC_BL_maxdig_objects},
-    {"max_turrets", (void (*)(NUFPAR *))LC_BL_max_turrets},
-    {"max_buildits", (void (*)(NUFPAR *))LC_BL_max_buildits},
-    {"max_buildit_objects", (void (*)(NUFPAR *))LC_BL_max_buildit_objects},
-    {"max_spinneranim_objs", (void (*)(NUFPAR *))LC_BL_max_spinneranim_objs},
-    {"max_shards", (void (*)(NUFPAR *))LC_BL_max_shards},
-    {"max_spinners", (void (*)(NUFPAR *))LC_BL_max_spinners},
-    {"max_minicuts", (void (*)(NUFPAR *))LC_BL_max_minicuts},
-    {"max_minicut_stages", (void (*)(NUFPAR *))LC_BL_max_minicutParts},
-    {"maxgizmoblowuptypes", (void (*)(NUFPAR *))LC_BL_max_gizmoblowuptypes},
-    {"maxgizmoblowups", (void (*)(NUFPAR *))LC_BL_max_gizmoblowups},
-    {"max_climb_objects", (void (*)(NUFPAR *))LC_BL_max_climb_objects},
-    {"max_attractos", (void (*)(NUFPAR *))LC_BL_max_attractos},
-    {"max_timers", (void (*)(NUFPAR *))LC_BL_max_timers},
-    {"max_ledges", (void (*)(NUFPAR *))LC_BL_max_ledges},
-    {"max_securitydoors", (void (*)(NUFPAR *))LC_BL_max_securitydoors},
-    {"max_tubes", (void (*)(NUFPAR *))LC_BL_max_tubes},
-    {"max_pickups", (void (*)(NUFPAR *))LC_BL_max_pickups},
-    {"max_gameantinodes", (void (*)(NUFPAR *))LC_BL_max_gameantinodes},
-    {"max_gizpanels", (void (*)(NUFPAR *))LC_BL_max_gizpanels},
-    {"max_force", (void (*)(NUFPAR *))LC_BL_max_force},
-    {"max_force_objects", (void (*)(NUFPAR *))LC_BL_max_force_objects},
-    {"max_pushblocks", (void (*)(NUFPAR *))LC_BL_max_pushblocks},
-    {"max_pushblock_endpos", (void (*)(NUFPAR *))LC_BL_max_pushblock_endpos},
-    {"max_gizspecials", (void (*)(NUFPAR *))LC_BL_max_gizspecials},
-    {"max_doors", (void (*)(NUFPAR *))LC_BL_max_doors},
-    {"max_teleports", (void (*)(NUFPAR *))LC_BL_max_teleports},
-    {"max_puzzles", (void (*)(NUFPAR *))LC_BL_max_puzzles},
-    {"max_gizrandoms", (void (*)(NUFPAR *))LC_BL_max_gizrandoms},
-    {"max_torpmachines", (void (*)(NUFPAR *))LC_BL_max_torpmachines},
-    {"max_plugs", (void (*)(NUFPAR *))LC_BL_max_plugs},
-    {"max_bombgen_objects", (void (*)(NUFPAR *))LC_BL_max_bombgen_objects},
-    {"max_bombgens", (void (*)(NUFPAR *))LC_BL_max_bombgens},
-    {"max_railcreatures", (void (*)(NUFPAR *))LC_BL_max_railcreatures},
-    {"max_whippers", (void (*)(NUFPAR *))LC_BL_max_whippers},
-    {"max_flocks", (void (*)(NUFPAR *))LC_BL_max_flocks},
-    {"max_flock_creatures", (void (*)(NUFPAR *))LC_BL_max_flock_creatures},
-    {"max_flock_antinodes", (void (*)(NUFPAR *))LC_BL_max_flock_antinodes},
-    {"max_dynamic_flocks", (void (*)(NUFPAR *))LC_BL_max_dynamic_flocks},
-    {"max_dynamic_flock_creatures",
-     (void (*)(NUFPAR *))LC_BL_max_dynamic_flock_creatures},
-    {"max_dynamic_flock_antinodes",
-     (void (*)(NUFPAR *))LC_BL_max_dynamic_flock_antinodes},
-    {"flock_extras", (void (*)(NUFPAR *))LC_BL_flock_extras},
-    {"windspeed", (void (*)(NUFPAR *))LC_BL_wind_speed},
-    {"windsize", (void (*)(NUFPAR *))LC_BL_wind_size},
-    {"slide_speed", (void (*)(NUFPAR *))LC_BL_slide_speed},
-    {"lateral_slide_speed", (void (*)(NUFPAR *))LC_BL_lateral_slide_speed},
-    {0, 0},
-};
+extern nufpcomjmp_s g_unk0093faa8[56];
 // GLOBAL: LEGOBATMAN 0x009ca9a0
 extern char g_unk009ca9a0[];
 // GLOBAL: LEGOBATMAN 0x0093ea80
@@ -2346,34 +2285,14 @@ extern HUBAREAINFO g_unk0093ea80[];
 extern HUBEPISODEINFO g_unk0093f2c0[];
 // GLOBAL: LEGOBATMAN 0x009375c0
 extern SHARDSYS_s g_unk009375c0;
-struct TRANSFORM_TYPE_s {
-  char *name; // 0x00
-  u8 *id;     // 0x04
-};
 extern i8 g_unk009ce749;
 extern i8 g_unk009ce74a;
-// GLOBAL: LEGOBATMAN 0x009450e4
-TRANSFORM_TYPE_s g_unk009450e4[3] = {
-    {"Transform_Freeze", (u8 *)&g_unk009ce749},
-    {"Transform_Plant", (u8 *)&g_unk009ce74a},
-    {0, 0},
-};
-struct TORPEDO_TYPE_s {
-  char *name; // 0x00
-  u8 *id;     // 0x04
-};
+extern TRANSFORM_TYPE_s g_unk009450e4[3];
 extern i8 g_unk009ce590;
 extern i8 g_unk009ce591;
 extern i8 g_unk009ce592;
 extern i8 g_unk009ce593;
-// GLOBAL: LEGOBATMAN 0x00944fd4
-TORPEDO_TYPE_s g_unk00944fd4[5] = {
-    {"Torpedo - Batwing", (u8 *)&g_unk009ce590},
-    {"Torpedo - Robin Jetski", (u8 *)&g_unk009ce591},
-    {"Torpedo - Penguin U-Boat", (u8 *)&g_unk009ce592},
-    {"Torpedo - Scarecrow Plane", (u8 *)&g_unk009ce593},
-    {0, 0},
-};
+extern TORPEDO_TYPE_s g_unk00944fd4[5];
 
 // from saga-pc legogame/game.cpp
 // FUNCTION: LEGOBATMAN 0x004375e0

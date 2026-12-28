@@ -5,6 +5,7 @@
 #include "../gameapi/emptystring_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "levels_unk.h"
 #include "worldinfo_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x00506e80
@@ -150,14 +151,10 @@ struct Unk5073f0Sfx {
 };
 // GLOBAL: LEGOBATMAN 0x009608a0
 extern i32 g_unk009608a0;
-// GLOBAL: LEGOBATMAN 0x009ca804
-Unk5073f0Sfx *g_unk009ca804;
-// GLOBAL: LEGOBATMAN 0x009ca808
-Unk5073f0Sfx *g_unk009ca808;
-// GLOBAL: LEGOBATMAN 0x009ca830
-Unk5073f0Sfx *g_unk009ca830;
-// GLOBAL: LEGOBATMAN 0x009ca834
-Unk5073f0Sfx *g_unk009ca834;
+extern Unk5073f0Sfx *g_unk009ca804;
+extern Unk5073f0Sfx *g_unk009ca808;
+extern Unk5073f0Sfx *g_unk009ca830;
+extern Unk5073f0Sfx *g_unk009ca834;
 i32 InStory();
 
 // FUNCTION: LEGOBATMAN 0x00507330
@@ -289,22 +286,9 @@ struct GIZOBSTACLE_s *GizObstacle_FindByName(struct GIZOBSTACLESYS_s *sys,
 
 // GLOBAL: LEGOBATMAN 0x00ad210c
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
-struct Searchlight {
-  GIZTURRET_s *turret;
-  struct GIZOBSTACLE_s *obstacle;
-  GIZAIMESSAGE_s *message;
-  nuhspecial_s detect;
-  AIAREA_s *area;
-  Obj00507520Y *packet;
-  u8 *target;
-  u8 *rider;
-};
-// GLOBAL: LEGOBATMAN 0x009ceb88
-Searchlight g_unk009ceb88;
-// GLOBAL: LEGOBATMAN 0x009cebb0
-Searchlight g_unk009cebb0;
-// GLOBAL: LEGOBATMAN 0x009cebd8
-Searchlight g_unk009cebd8;
+extern Searchlight g_unk009ceb88;
+extern Searchlight g_unk009cebb0;
+extern Searchlight g_unk009cebd8;
 
 // FUNCTION: LEGOBATMAN 0x00507640
 void EvilHarbourA_Reset(WORLDINFO_s *world) {
@@ -478,24 +462,11 @@ struct nuhspecial_s;
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special);
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *special, i32 visible);
 
-// A searchlight turret of the harbour boss fight, 0x28 bytes.
-struct Unk507d70Turret {
-  GIZTURRET_s *turret;       // 0x00
-  u32 unknown_04;            // 0x04
-  GIZAIMESSAGE_s *spotlight; // 0x08
-  nuhspecial_s detect;       // 0x0c
-  AIAREA_s *area;            // 0x18
-  TORPEDOPACKET_s *packet;   // 0x1c
-  u32 unknown_20[2];         // 0x20
-};
-
-// GLOBAL: LEGOBATMAN 0x009ceaf0
-Unk507d70Turret g_unk507d70_turrets[3];
+extern Unk507d70Turret g_unk507d70_turrets[3];
 
 // GLOBAL: LEGOBATMAN 0x009ca300
 extern nuhspecial_s LevHSpecial[88];
-// GLOBAL: LEGOBATMAN 0x009ceb68
-Unk507d70Anim *g_unk507d70_anims[3];
+extern Unk507d70Anim *g_unk507d70_anims[3];
 
 // GLOBAL: LEGOBATMAN 0x009ceb7c
 extern i32 g_unk507d70_boss_state;

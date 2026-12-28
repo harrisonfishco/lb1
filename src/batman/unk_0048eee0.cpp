@@ -437,12 +437,6 @@ HatFindPanel *FUN_0048f5f0(HatFindWorld *world, nuvec_s *pos, void *obj,
   return NULL;
 }
 
-static inline nuvec_s *PanelGetTrackingPosition(GIZPANEL *panel,
-                                                nuvec_s *position) {
-  *position = panel->position;
-  return position;
-}
-
 // FUNCTION: LEGOBATMAN 0x0048f750
 static void GizPanel_Update(void *world_pointer, void *unused, f32 delta_time) {
   nuvec_s position;
@@ -489,7 +483,7 @@ static void GizPanel_Update(void *world_pointer, void *unused, f32 delta_time) {
         if (player != NULL && (player->flags & 0x1000) != 0 &&
             player->dead == 0) {
           f32 distance;
-          PanelGetTrackingPosition(panel, &position);
+          position = panel->position;
           distance = NuVecDistSqr(&position, &player->coll_pos, &direction);
           if (distance < nearest_distance && distance < maximum_distance) {
             nearest_distance = distance;
@@ -1135,7 +1129,7 @@ void GizPanel_MoveCode(WORLDINFO_s *world, GameObject_s *game_object, i32 use) {
   }
 }
 
-extern const f32 g_unk0093e70c;
+extern f32 g_unk0093e70c;
 extern "C" nuvec_s ShadNorm;
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);

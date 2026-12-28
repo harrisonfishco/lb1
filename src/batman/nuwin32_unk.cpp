@@ -20,8 +20,11 @@ char g_unk009d1490[264] = {0};
 char PcFilePath[256] = {0};
 // GLOBAL: LEGOBATMAN 0x009d1698
 char PcFileDirectory[256] = {0};
+// Shared between instances, so a second one can raise the first's window.
+#pragma data_seg(".shr")
 // GLOBAL: LEGOBATMAN 0x02a1a000
-HWND g_nuPCWindow = 0;
+HWND g_nuPCWindow = NULL;
+#pragma data_seg()
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00525e30
@@ -33,8 +36,7 @@ extern "C" void *NuDatSet(void *value);
 // GLOBAL: LEGOBATMAN 0x009d10cc
 extern i32 StartupDatCount;
 typedef struct nudathdr_s NUDATHDR; // saga-pc nu2api/nufile/nufile.h
-// GLOBAL: LEGOBATMAN 0x009d109c
-NUDATHDR *StartupDatList[7];
+extern NUDATHDR *StartupDatList[7];
 
 struct Unk_00525e50_s {
   u8 unk_00[0x480];
@@ -72,8 +74,7 @@ struct Unk_00525e80_s {
 // FUNCTION: LEGOBATMAN 0x00525e80
 void Unk_00525e80_s::Set(u8 v) { value = v; }
 
-// GLOBAL: LEGOBATMAN 0x009d1054
-PC_FRAME_STATS PcFrameStats;
+extern PC_FRAME_STATS PcFrameStats;
 
 // FUNCTION: LEGOBATMAN 0x00525e90
 extern "C" void PcFrameStatsReset(void) {

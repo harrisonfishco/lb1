@@ -25,6 +25,24 @@ void JobOccVec4Set(float *v, float x, float y, float z, float w) {
   v[3] = w;
 }
 
+struct nuvec_s;
+
+struct nuvec_s;
+
+void NuVecMin(nuvec_s *, nuvec_s *, nuvec_s *);
+
+// FUNCTION: LEGOBATMAN 0x0073bd60
+void JobOccUnk0073bd60(float *a, float *b, float *c) {
+  NuVecMin((nuvec_s *)a, (nuvec_s *)b, (nuvec_s *)c);
+}
+
+void NuVecMax(nuvec_s *, nuvec_s *, nuvec_s *);
+
+// FUNCTION: LEGOBATMAN 0x0073bd80
+void JobOccUnk0073bd80(float *a, float *b, float *c) {
+  NuVecMax((nuvec_s *)a, (nuvec_s *)b, (nuvec_s *)c);
+}
+
 // FUNCTION: LEGOBATMAN 0x0073bda0
 void JobOccVec4Mul(float *d, const float *a, const float *b) {
   d[0] = a[0] * b[0];
@@ -79,6 +97,35 @@ void JobOccVec3Sub(float *d, const float *a, const float *b) {
   d[2] = a[2] - b[2];
 }
 
+// GLOBAL: LEGOBATMAN 0x02a11970
+extern int g_jobOccCubeInitialised;
+
+// GLOBAL: LEGOBATMAN 0x02a11a10
+JobOccVec g_jobOccCube[8];
+
+struct __declspec(align(16)) NUVEC4 {
+  float x, y, z, w;
+  void SetXYZW(float nx, float ny, float nz, float nw);
+  NUVEC4 operator-(const NUVEC4 &o) const;
+};
+
+void JobOccInitCube();
+
+// FUNCTION: LEGOBATMAN 0x0073bfb0
+void JobOccInitCube() {
+  if (g_jobOccCubeInitialised == 0) {
+    ((NUVEC4 *)&g_jobOccCube[0])->SetXYZW(1.0f, 1.0f, 1.0f, 1.0f);
+    ((NUVEC4 *)&g_jobOccCube[1])->SetXYZW(1.0f, 1.0f, -1.0f, 1.0f);
+    ((NUVEC4 *)&g_jobOccCube[2])->SetXYZW(-1.0f, 1.0f, -1.0f, 1.0f);
+    ((NUVEC4 *)&g_jobOccCube[3])->SetXYZW(-1.0f, 1.0f, 1.0f, 1.0f);
+    ((NUVEC4 *)&g_jobOccCube[4])->SetXYZW(-1.0f, -1.0f, 1.0f, 1.0f);
+    ((NUVEC4 *)&g_jobOccCube[5])->SetXYZW(-1.0f, -1.0f, -1.0f, 1.0f);
+    ((NUVEC4 *)&g_jobOccCube[6])->SetXYZW(1.0f, -1.0f, -1.0f, 1.0f);
+    ((NUVEC4 *)&g_jobOccCube[7])->SetXYZW(1.0f, -1.0f, 1.0f, 1.0f);
+    g_jobOccCubeInitialised = 1;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0073c110
 bool JobOccGetBit(unsigned int index, const unsigned char *bits) {
   unsigned int byteIndex = index >> 3;
@@ -87,11 +134,6 @@ bool JobOccGetBit(unsigned int index, const unsigned char *bits) {
   return result;
 }
 int JobOccGet2Bits(const unsigned char *bits, unsigned int index);
-
-struct nuvec_s;
-void NuVecMax(nuvec_s *, nuvec_s *, nuvec_s *);
-struct nuvec_s;
-void NuVecMin(nuvec_s *, nuvec_s *, nuvec_s *);
 void JobOccVec3TransformMtx(float *d, const float *v, const float *m);
 
 // `mask` must be block-scoped: /Od places inner-block locals below the
@@ -112,6 +154,18 @@ void JobOccSet2Bits(unsigned char *bits, unsigned int index,
 // FUNCTION: LEGOBATMAN 0x0073c1d0
 int JobOccGet2Bits(const unsigned char *bits, unsigned int index) {
   return (bits[index >> 2] >> ((index & 3) << 1)) & 3;
+}
+
+struct JobOccVecHolder {
+  float v[4];
+  JobOccVec Mul(const float *other);
+};
+
+// FUNCTION: LEGOBATMAN 0x0073c4b0
+JobOccVec JobOccVecHolder::Mul(const float *other) {
+  JobOccVec result;
+  JobOccVec4Mul(result.v, v, other);
+  return result;
 }
 
 // True when the box [min, max] (xy in clip space, z >= 0) is not fully inside.
@@ -137,18 +191,7 @@ bool JobOccUnk0073c590(const float *a, const float *b, const float *c,
   return result;
 }
 
-struct __declspec(align(16)) NUVEC4 {
-  float x, y, z, w;
-  void SetXYZW(float nx, float ny, float nz, float nw);
-  NUVEC4 operator-(const NUVEC4 &o) const;
-};
-
 void JobOccAlignedVec4Mul(JobOccVec *vec, const float *m);
-
-struct JobOccVecHolder {
-  float v[4];
-  JobOccVec Mul(const float *other);
-};
 
 // FUNCTION: LEGOBATMAN 0x0073c610
 void JobOccProject(JobOccVec *vec, const float *m) {
@@ -178,12 +221,6 @@ Unk00404420 g_unk02a11990(0.0f, 0.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x02a119b0
 Unk00404450 g_unk02a119b0(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
                           0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
-
-// GLOBAL: LEGOBATMAN 0x02a11970
-extern int g_jobOccCubeInitialised;
-// GLOBAL: LEGOBATMAN 0x02a11a10
-JobOccVec g_jobOccCube[8];
-void JobOccInitCube();
 
 // Same 16-byte aligned layout, no constructor (no ctor call in the original).
 struct __declspec(align(16)) JobOccVecB {
@@ -338,31 +375,6 @@ void JobOccRun(JobOccJob *job) {
   NuMemFreeFn(buffer, ".\\job_occlusion.cpp", 0x124);
 }
 
-// FUNCTION: LEGOBATMAN 0x0073bd60
-void JobOccUnk0073bd60(float *a, float *b, float *c) {
-  NuVecMin((nuvec_s *)a, (nuvec_s *)b, (nuvec_s *)c);
-}
-
-// FUNCTION: LEGOBATMAN 0x0073bd80
-void JobOccUnk0073bd80(float *a, float *b, float *c) {
-  NuVecMax((nuvec_s *)a, (nuvec_s *)b, (nuvec_s *)c);
-}
-
-// FUNCTION: LEGOBATMAN 0x0073bfb0
-void JobOccInitCube() {
-  if (g_jobOccCubeInitialised == 0) {
-    ((NUVEC4 *)&g_jobOccCube[0])->SetXYZW(1.0f, 1.0f, 1.0f, 1.0f);
-    ((NUVEC4 *)&g_jobOccCube[1])->SetXYZW(1.0f, 1.0f, -1.0f, 1.0f);
-    ((NUVEC4 *)&g_jobOccCube[2])->SetXYZW(-1.0f, 1.0f, -1.0f, 1.0f);
-    ((NUVEC4 *)&g_jobOccCube[3])->SetXYZW(-1.0f, 1.0f, 1.0f, 1.0f);
-    ((NUVEC4 *)&g_jobOccCube[4])->SetXYZW(-1.0f, -1.0f, 1.0f, 1.0f);
-    ((NUVEC4 *)&g_jobOccCube[5])->SetXYZW(-1.0f, -1.0f, -1.0f, 1.0f);
-    ((NUVEC4 *)&g_jobOccCube[6])->SetXYZW(1.0f, -1.0f, -1.0f, 1.0f);
-    ((NUVEC4 *)&g_jobOccCube[7])->SetXYZW(1.0f, -1.0f, 1.0f, 1.0f);
-    g_jobOccCubeInitialised = 1;
-  }
-}
-
 // Tests the 8 corners of a box (item origin + cube corners * item extent)
 // projected with m against the clip box and the per-entry rectangles in buf
 // (0x60 each).
@@ -405,13 +417,6 @@ unsigned char JobOccUnk0073c1f0(const float *item, const float *m, void *buf,
     return 1;
   }
   return 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x0073c4b0
-JobOccVec JobOccVecHolder::Mul(const float *other) {
-  JobOccVec result;
-  JobOccVec4Mul(result.v, v, other);
-  return result;
 }
 
 // Empty functions at the end of the TU's address neighbourhood.

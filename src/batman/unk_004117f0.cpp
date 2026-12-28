@@ -816,11 +816,12 @@ static i32 FUN_00413160(Packet00411d90 *packet, Object00412f80 *object) {
   return 1;
 }
 
-static __inline i32 Stop413470(Packet00411d90 *packet, void *p2) {
-  packet->movement_stopping_distance = 0.0f;
-  UAT(p2, 0x25e, u16) |= 0x2000;
-  return 1;
-}
+#define STOP00413470(packet, p2)                                               \
+  {                                                                            \
+    (packet)->movement_stopping_distance = 0.0f;                               \
+    UAT(p2, 0x25e, u16) |= 0x2000;                                             \
+    return 1;                                                                  \
+  }
 
 // FUNCTION: LEGOBATMAN 0x00413330
 static i32 FUN_00413330(void *system, Packet00411d90 *packet,
@@ -860,7 +861,7 @@ static i32 FUN_00413470(Packet00411d90 *packet, void *p2, void *p3) {
     if (connection->traversal_flags[dir] & 0x800) {
       packet->movement_destination = source->position;
       packet->flags |= 0x800000;
-      return Stop413470(packet, p2);
+      STOP00413470(packet, p2);
     }
     if (FUN_0044c150((GameObject_s *)go, (TeleportNodeView *)destination, 0,
                      FUN_00411890))
@@ -909,7 +910,7 @@ static i32 FUN_00413470(Packet00411d90 *packet, void *p2, void *p3) {
     }
   }
   packet->movement_destination = *(nuvec_s *)((char *)p2 + 0x5c);
-  return Stop413470(packet, p2);
+  STOP00413470(packet, p2);
 }
 
 // FUNCTION: LEGOBATMAN 0x00413830
@@ -962,12 +963,6 @@ static i32 FUN_00413910(void *system, Packet00411d90 *packet,
   return 0;
 }
 
-static __forceinline i32 BelowLimit00413a30(char *owner) {
-  u8 b = UAT(owner, 0x24d, u8);
-  return b != 0 &&
-         UAT(owner, 0x60, f32) < UAT(UAT(owner, 0x15d8, char *), 0x18, f32);
-}
-
 // FUNCTION: LEGOBATMAN 0x00413a30
 static i32 FUN_00413a30(void *system, Packet00411d90 *packet,
                         Object00412f80 *object) {
@@ -982,7 +977,9 @@ static i32 FUN_00413a30(void *system, Packet00411d90 *packet,
       packet->movement_stopping_distance = 0.0f;
       return 1;
     }
-    if (BelowLimit00413a30(owner))
+    u8 b = UAT(owner, 0x24d, u8);
+    if (b != 0 &&
+        UAT(owner, 0x60, f32) < UAT(UAT(owner, 0x15d8, char *), 0x18, f32))
       goto reset;
     if (UAT(owner, 0x24d, u8) != 0) {
       UAT(owner, 0x394, nuvec_s) = *(nuvec_s *)(UAT(owner, 0x418, char *) + 4);

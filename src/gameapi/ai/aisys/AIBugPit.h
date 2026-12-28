@@ -14,19 +14,12 @@ struct __declspec(align(16)) AIVec {
   float z;
   float w;
 
-  AIVec() {}
+  AIVec();
   AIVec(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
 };
 
-// The ChainOwnerB at 0x00ad4388.
-struct GMemPool {
-  __forceinline void Free(void *p, int size, int flags) {
-    ((ChainOwnerB *)this)->Release((ChainNodeB *)p, size, (char)flags);
-  }
-};
-
 // GLOBAL: LEGOBATMAN 0x00ad4388
-extern GMemPool *g_memPool;
+extern ChainOwnerB *g_memPool;
 
 struct AIBugPitCell48 {
   unsigned char pad[48];
@@ -79,8 +72,63 @@ struct AIBugPitBufferA {
   void *data;
   int size;
   unsigned char owned;
-  void Free();
+  AIBugPitBufferA();
+  ~AIBugPitBufferA();
+  // Written as a function: written out, the store order is lost.
+  void *Allocate(int bytes) {
+    data = g_memPool->Alloc(
+        bytes, 1, (int)SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.h", 0x23);
+    size = bytes;
+    return data;
+  }
   void Release();
+};
+
+// The Init bases give the constructors their unwind frame.
+struct BugPitGrid48Init : AIBugPitGrid48 {
+  BugPitGrid48Init(float cell, char clampFlag) {
+    cellSize = cell;
+    float inv;
+    if (cell != 0.0f) {
+      inv = 1.0f / cell;
+    } else {
+      inv = 0.0f;
+    }
+    invCellSize = inv;
+    clamp = clampFlag;
+  }
+};
+
+struct BugPitGrid48Full : BugPitGrid48Init {
+  AIBugPitBufferA buf;
+  BugPitGrid48Full(float cell, const AIVec *a, const AIVec *b, char clampFlag);
+  ~BugPitGrid48Full();
+  unsigned char pad38[0x50 - 0x38];
+  static void *operator new(unsigned int size);
+  static void operator delete(void *p);
+};
+
+struct BugPitGrid32Init : AIBugPitGrid32 {
+  BugPitGrid32Init(float cell, char clampFlag) {
+    cellSize = cell;
+    float inv;
+    if (cell != 0.0f) {
+      inv = 1.0f / cell;
+    } else {
+      inv = 0.0f;
+    }
+    invCellSize = inv;
+    clamp = clampFlag;
+  }
+};
+
+struct BugPitGrid32Full : BugPitGrid32Init {
+  AIBugPitBufferA buf;
+  BugPitGrid32Full(float cell, const AIVec *a, const AIVec *b, char clampFlag);
+  ~BugPitGrid32Full();
+  unsigned char pad38[0x50 - 0x38];
+  static void *operator new(unsigned int size);
+  static void operator delete(void *p);
 };
 
 struct AIBugPitBufferB {

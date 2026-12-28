@@ -1,6 +1,7 @@
 // batman/unk_004fbc90.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "unk_004fbc90.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gamecamera_unk.h"
@@ -38,6 +39,18 @@ typedef struct TORPEDOPACKET { // size 0x88
   }; // 0x84
 } TORPEDOPACKET;
 
+extern i8 g_unk009ce590;
+extern i8 g_unk009ce591;
+extern i8 g_unk009ce592;
+extern i8 g_unk009ce593;
+// GLOBAL: LEGOBATMAN 0x00944fd4
+TORPEDO_TYPE_s g_unk00944fd4[5] = {
+    {"Torpedo - Batwing", (u8 *)&g_unk009ce590},
+    {"Torpedo - Robin Jetski", (u8 *)&g_unk009ce591},
+    {"Torpedo - Penguin U-Boat", (u8 *)&g_unk009ce592},
+    {"Torpedo - Scarecrow Plane", (u8 *)&g_unk009ce593},
+    {0, 0},
+};
 // GLOBAL: LEGOBATMAN 0x00944ffc
 f32 g_unk00944ffc = 2.0f;
 // GLOBAL: LEGOBATMAN 0x00945000

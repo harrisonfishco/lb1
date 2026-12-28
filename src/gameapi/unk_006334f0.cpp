@@ -35,6 +35,7 @@ struct GIZMOPICKUPSYS_s {
 struct Unk0093e5a4;
 extern Unk0093e5a4 g_unk0093e5a4;
 
+struct Pk6352d0Obj;
 // GLOBAL: LEGOBATMAN 0x009652c4
 i32 pickup_gizmotype_id = -1;
 // GLOBAL: LEGOBATMAN 0x009652c8
@@ -61,6 +62,8 @@ i32 (*g_unk00acd9ac)(void) = 0;
 void *g_unk00acd9b0 = 0;
 // GLOBAL: LEGOBATMAN 0x00acd9b4
 void *g_unk00acd9b4 = 0;
+// GLOBAL: LEGOBATMAN 0x00acd9c0
+i32 (*g_unk00acd9c0)(Pk6352d0Obj *, f32 *);
 // GLOBAL: LEGOBATMAN 0x00acd9c4
 f32 g_unk00acd9c4[2] = {0};
 // GLOBAL: LEGOBATMAN 0x00acd9cc

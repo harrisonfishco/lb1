@@ -412,14 +412,12 @@ struct ChainPool : ChainOwnerB {
   }
 };
 
-// saga: EdRef::EdRef (0x0079d330, matched in edtools/unk_007994c0.cpp).
+// saga: EdRef::EdRef (0x0079d330, matched in edtools/edtoolsall_unk.cpp).
 struct EdRefConstruct : EdRef {
   EdRefConstruct(char *type_name, char *member_name, i32 offset,
                  i32 member_size, i32 member_attributes, EdControl *control,
                  i32 group);
-  static void *operator new(size_t size) {
-    return g_unk02a125cc->Alloc(size, 1, (i32) "EdRef", 0);
-  }
+  static void *operator new(size_t size);
   static void operator delete(void *p) {
     g_unk02a125cc->Release((ChainNodeB *)p, 0x28, 0);
   }
@@ -568,20 +566,9 @@ void ChainOwnerB::Release(ChainNodeB *node, i32 size, char keep) {
     peak = r;
 }
 
-// Classes of unknown name whose vtable is EdClassInterface's (0x86805c).
-struct Unk005893d0 : EdClassInterface {
-  Unk005893d0();
-};
-
-// FUNCTION: LEGOBATMAN 0x005893d0
-Unk005893d0::Unk005893d0() { object_class = NULL; }
-
-struct Unk005893e0 : EdClassInterface {
-  virtual ~Unk005893e0();
-};
-
-// FUNCTION: LEGOBATMAN 0x005893e0
-Unk005893e0::~Unk005893e0() {}
+// Both are inline in edclass_unk.h.
+// SYNTHETIC: LEGOBATMAN 0x005893d0 EdClassInterface::EdClassInterface
+// SYNTHETIC: LEGOBATMAN 0x005893e0 EdClassInterface::~EdClassInterface
 
 // FUNCTION: LEGOBATMAN 0x005893f0
 void EdClassInterface::DefunctObject(void *object) {}
@@ -653,8 +640,8 @@ void EdClassInterface::v30() {}
 
 extern ChainOwnerB *g_unk02a125cc;
 
-// FUNCTION: LEGOBATMAN 0x00589570
-char *Unk_00589570(i32 size) {
+// SYNTHETIC: LEGOBATMAN 0x00589570 EdRefConstruct::operator new
+inline void *EdRefConstruct::operator new(size_t size) {
   return g_unk02a125cc->Alloc(size, 1, (i32) "EdRef", 0);
 }
 
@@ -1885,8 +1872,6 @@ void FUN_0058ba30(RTL_SET *set, VARIPTR *buffer, void *buffer_end) {
 void Unk_00588c70(char *path);
 extern "C" i32 NuFileLoadBuffer(char *filepath, void *buf, i32 buf_size);
 
-static inline void RtlVecClear(NUVEC *v) { v->x = v->y = v->z = 0.0f; }
-
 // from saga-pc gameapi/rtl.cpp (rtlLoadSet)
 // FUNCTION: LEGOBATMAN 0x0058bd60
 void *rtlLoadSet(const char *path, variptr_u *buffer_, void *buffer_end) {
@@ -1903,7 +1888,7 @@ void *rtlLoadSet(const char *path, variptr_u *buffer_, void *buffer_end) {
     break;
   case 2:
     set->legacy_fog[0].radius = 10.0f;
-    RtlVecClear(&set->legacy_fog[0].position);
+    NuVecZeroInline(&set->legacy_fog[0].position.x);
     set->legacy_fog[0].type = 1;
     for (i = 1; i < 32; ++i) {
       set->legacy_fog[i].type = 0;
@@ -2141,8 +2126,6 @@ void rtlSetModifiers(f32 *values, char **names, i32 count) {
 }
 void NuTimeBarSlotReset(i32 a, i32 b);
 
-static __inline void NuVecClear(NUVEC *v) { v->x = v->y = v->z = 0.0f; }
-
 // FUNCTION: LEGOBATMAN 0x0058c440
 void FUN_0058c440(char *obj) {
   FUN_00588d90((nuvec_s *)(obj + 0xd4), (nuvec_s *)(obj + 0xb0),
@@ -2356,7 +2339,7 @@ static void rtlCalcLights(NUVEC *position, NUMTX *rotation, f32 scale,
                  &lighting_data->spot_colours[i], scale);
     }
   }
-  NuVecClear(&lighting_data->ambient);
+  NuVecZeroInline(&lighting_data->ambient.x);
   for (i32 i = 0; i < 3; ++i) {
     if (lighting_data->ambient_lights[i] != NULL) {
       strength =
@@ -2935,7 +2918,7 @@ static void RtlApplyModifiersToChainPrivate(RTL_LIGHT *light) {
   if (light->chain_lights != NULL && light->next_index != -1) {
     light->colour = zero;
     light->secondary_colour = zero;
-    NuVecClear(&light->direction);
+    NuVecZeroInline(&light->direction.x);
     source = &light->chain_lights[light->next_index];
     for (;;) {
       f32 scale = modifiers[source->modifier];
@@ -3532,13 +3515,6 @@ static inline void Unk58f250_Scale(Unk58f250V4 *dst, Unk58f250V4 *v, f64 s) {
   dst->z = v->z * s;
 }
 
-static inline void Unk58f250_Add(Unk58f250V4 *dst, Unk58f250V4 *a,
-                                 Unk58f250V4 *b) {
-  dst->x = a->x + b->x;
-  dst->y = a->y + b->y;
-  dst->z = a->z + b->z;
-}
-
 // FUNCTION: LEGOBATMAN 0x0058f250
 void __stdcall FUN_0058f250(f32 *m, f32 *p) {
   __declspec(align(16)) Unk58f250V4 pos;
@@ -3550,7 +3526,7 @@ void __stdcall FUN_0058f250(f32 *m, f32 *p) {
   NuMtxCopyInline(m, (f32 *)&vumtx_identity);
   NuMtxAlignZ((numtx_s *)m, (nuvec_s *)&rot);
   Unk58f250_Scale(&off, &rot, -0.5);
-  Unk58f250_Add(&rot, &pos, &off);
+  NuVecAddInline(&rot.x, &pos.x, &off.x);
   rot.Store(m + 12);
   m[15] = 1.0f;
 }

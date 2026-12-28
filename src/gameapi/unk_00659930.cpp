@@ -357,11 +357,6 @@ extern i32 g_unk009604bc;
 void GameCam_Blend(struct GAMECAMERA_s *camera, f32 duration, f32 curve,
                    i32 mode);
 
-static __inline void EndForce_00659fb0(Unk659fb0Obj *obj) {
-  obj->f1250 = 0.0f;
-  obj->b9db = -1;
-}
-
 // FUNCTION: LEGOBATMAN 0x00659fb0
 void FUN_00659fb0(GameObject_s *object) {
   Unk659fb0Obj *obj = (Unk659fb0Obj *)object;
@@ -376,7 +371,8 @@ void FUN_00659fb0(GameObject_s *object) {
     } else if (g_unk009604a4 != -1 && id == g_unk009604a4) {
       FUN_00659c90((Unk659d40Obj *)obj);
     }
-    EndForce_00659fb0(obj);
+    obj->f1250 = 0.0f;
+    obj->b9db = -1;
   }
 }
 

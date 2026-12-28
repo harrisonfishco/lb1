@@ -1,5 +1,6 @@
 // gameapi/lighting_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "lighting_unk.h"
 #include "../batman/pcsettings_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nu3d_types.h"
@@ -19,6 +20,7 @@
 #include "gamecamera_unk.h"
 #include "gamepads_unk.h"
 #include "timer_unk.h"
+#include "unk_006410f0.h"
 #include <stdio.h>
 #include <string.h>
 // GLOBAL: LEGOBATMAN 0x00ad0bcc
@@ -196,7 +198,7 @@ struct Unk63e9b0Obj {
 };
 
 // GLOBAL: LEGOBATMAN 0x008515b0
-f32 g_unk008515b0 = 20.0f;
+extern const f32 g_unk008515b0 = 20.0f;
 // GLOBAL: LEGOBATMAN 0x009657e0
 f32 g_unk009657e0 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x009657e4
@@ -350,13 +352,10 @@ void NuRndrSetDirectionalLightsPS(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2,
 
 void NuRndrSetAmbientLightPS(NUVEC *colour);
 
+// GLOBAL: LEGOBATMAN 0x00ad0bd8
+Collection00434630 g_unk00ad0bd8;
 // GLOBAL: LEGOBATMAN 0x029f1b40
 extern PcGlobalLightingState PCGlobalLightingState;
-
-static i32 LightingSetAmbientLight(NUVEC *ambient) {
-  PCGlobalLightingState.ambient = *ambient;
-  return ((i32 (*)(const NUVEC *))NuRndrSetAmbientLightPS)(ambient);
-}
 
 // FUNCTION: LEGOBATMAN 0x0063d9e0
 static void ZeroLightSetupPrivate(NUVEC *direction0, NUVEC *colour0,
@@ -372,11 +371,49 @@ static void ZeroLightSetupPrivate(NUVEC *direction0, NUVEC *colour0,
                                direction2, colour2);
 }
 
+static i32 LightingSetAmbientLight(NUVEC *ambient);
+
 // Out-of-line copy of LightingSetAmbientLight above (its callers inline it).
 // FUNCTION: LEGOBATMAN 0x0063daa0
 static i32 LightingSetAmbientLight(NUVEC *ambient);
 static __forceinline i32 LightingSetSpecularLight(NUVEC *direction,
                                                   NUVEC4 *intensity);
+
+static i32 LightingSetAmbientLight(NUVEC *ambient) {
+  PCGlobalLightingState.ambient = *ambient;
+  return ((i32 (*)(const NUVEC *))NuRndrSetAmbientLightPS)(ambient);
+}
+
+// GLOBAL: LEGOBATMAN 0x029f1bfc
+extern i32 g_unk029f1bfc;
+
+// GLOBAL: LEGOBATMAN 0x029f1bdc
+extern NUVEC g_unk029f1bdc;
+
+// GLOBAL: LEGOBATMAN 0x029f1be8
+extern i32 g_unk029f1be8;
+
+i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
+
+// GLOBAL: LEGOBATMAN 0x029f1bec
+extern NUVEC4 g_unk029f1bec;
+
+static __forceinline i32 LightingSetSpecularLight(NUVEC *direction,
+                                                  NUVEC4 *intensity) {
+  if (direction != NULL) {
+    g_unk029f1bdc = *direction;
+    g_unk029f1be8 = 0;
+  } else {
+    g_unk029f1be8 = 1;
+  }
+  if (intensity != NULL) {
+    g_unk029f1bec = *intensity;
+    g_unk029f1bfc = 1;
+  } else {
+    g_unk029f1bfc = 0;
+  }
+  return NuRndrSetSpecularLightPS(direction, intensity);
+}
 
 // FUNCTION: LEGOBATMAN 0x0063dad0
 static void FUN_0063dad0(NUVEC *direction, NUVEC4 *intensity) {
@@ -616,32 +653,6 @@ void SetLevelLights(void *set, f32 scale) {
   ambient.z = ((f32 *)&LevelLightingData[0xf8])[2] * scale;
   ambient.w = 128.0f;
   NuRndrSetAmbientLightSpecular((const nuvec4_s *)&ambient);
-}
-// GLOBAL: LEGOBATMAN 0x029f1bdc
-extern NUVEC g_unk029f1bdc;
-// GLOBAL: LEGOBATMAN 0x029f1be8
-extern i32 g_unk029f1be8;
-// GLOBAL: LEGOBATMAN 0x029f1bec
-extern NUVEC4 g_unk029f1bec;
-// GLOBAL: LEGOBATMAN 0x029f1bfc
-extern i32 g_unk029f1bfc;
-i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
-
-static __forceinline i32 LightingSetSpecularLight(NUVEC *direction,
-                                                  NUVEC4 *intensity) {
-  if (direction != NULL) {
-    g_unk029f1bdc = *direction;
-    g_unk029f1be8 = 0;
-  } else {
-    g_unk029f1be8 = 1;
-  }
-  if (intensity != NULL) {
-    g_unk029f1bec = *intensity;
-    g_unk029f1bfc = 1;
-  } else {
-    g_unk029f1bfc = 0;
-  }
-  return NuRndrSetSpecularLightPS(direction, intensity);
 }
 static void FUN_0063dad0(NUVEC *direction, NUVEC4 *intensity);
 
@@ -1148,7 +1159,7 @@ void FUN_0063f0f0(void) {
     cutscenecamchange -= 1;
     if (!(cutscenecam_fstop > 1.0f))
       return;
-    if (!(g_unk008515b0 > cutscenecam_fstop))
+    if (!(cutscenecam_fstop < g_unk008515b0))
       return;
     blk.f2 = cutscenecam_focalLength;
     if (cutscenecam_usefocusloc != 0) {
@@ -1585,21 +1596,7 @@ static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x00641850
 static i16 NuASin(f32 sin);
 
-// GLOBAL: LEGOBATMAN 0x00ad0c18
-nuhspecial_s snake_hspecials[3];
-struct SnakeSegment_s {
-  NUVEC position;
-  f32 ground_height; // 0x0c
-  i32 yaw;           // 0x10
-  i32 pitch;         // 0x14
-};
-
-struct SnakeBody_s {
-  SnakeSegment_s segments[11];
-  f32 scale;         // 0x108
-  u16 segment_count; // 0x10c
-  u16 flags;         // 0x10e
-};
+extern nuhspecial_s snake_hspecials[3];
 
 struct SnakeObject_s {
   u8 pad0[0x19c];
@@ -1613,8 +1610,7 @@ struct SnakeObject_s {
   SnakeBody_s *snake_body; // 0x15f0
 };
 
-// GLOBAL: LEGOBATMAN 0x00ad0c40
-SnakeBody_s snakebodies[4];
+extern SnakeBody_s snakebodies[4];
 
 void FUN_006921e0(NUMTX *m, i32 *a);
 

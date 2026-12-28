@@ -1,6 +1,7 @@
 // batman/unk_004ff120.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "unk_004ff120.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gameobject_unk.h"
@@ -12,6 +13,14 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include <stddef.h>
 
+extern i8 g_unk009ce749;
+extern i8 g_unk009ce74a;
+// GLOBAL: LEGOBATMAN 0x009450e4
+TRANSFORM_TYPE_s g_unk009450e4[3] = {
+    {"Transform_Freeze", (u8 *)&g_unk009ce749},
+    {"Transform_Plant", (u8 *)&g_unk009ce74a},
+    {0, 0},
+};
 // GLOBAL: LEGOBATMAN 0x009451c8
 i16 g_unk009451c8 = 4096;
 // GLOBAL: LEGOBATMAN 0x009451cc

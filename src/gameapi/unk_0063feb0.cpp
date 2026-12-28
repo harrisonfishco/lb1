@@ -466,11 +466,9 @@ COLLECTID *CollectIDUnlocked(i32 id) {
 
 i32 AreaFromMiniKitID(i32 minikitId);
 
-static inline i32 Unk_InList(i32 id) {
-  if (id == -1 || g_unk00ad0bf4 == 0)
-    return -1;
-  return ((GCDataView_s *)GCDataList)[id].s1c8;
-}
+#define INLIST006408D0(id)                                                     \
+  ((id) == -1 || g_unk00ad0bf4 == 0 ? -1                                       \
+                                    : ((GCDataView_s *)GCDataList)[id].s1c8)
 
 // FUNCTION: LEGOBATMAN 0x006408d0
 i32 Collection_Got(i32 id) {
@@ -486,7 +484,7 @@ i32 Collection_Got(i32 id) {
       return 0;
     result = 1;
   }
-  if (Unk_InList(id) == -1)
+  if (INLIST006408D0(id) == -1)
     return 0;
   return result;
 }
@@ -514,7 +512,7 @@ i32 FUN_00640950(i32 a, u32 mask) {
 
 // FUNCTION: LEGOBATMAN 0x006409e0
 i32 AddToCollection(i32 id) {
-  if (id > 0 && id < CHARCOUNT && Unk_InList(id) != -1 &&
+  if (id > 0 && id < CHARCOUNT && INLIST006408D0(id) != -1 &&
       Collection_Got(id) == 0) {
     if (Game_CharacterSave != 0) {
       Game_CharacterSave[id] |= 2;

@@ -11,7 +11,7 @@
 #include "worldinfo_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x0085fb04
-i32 g_unk0085fb04[3] = {0, 10000, -10000};
+extern const i32 g_unk0085fb04[3] = {0, 10000, -10000};
 // GLOBAL: LEGOBATMAN 0x00945e54
 char *g_unk00945e54[7] = {
     "batmobile",  "batboat",    "batwing",

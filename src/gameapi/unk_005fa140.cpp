@@ -487,12 +487,9 @@ void IconScenes_Dump(void);
 void CharScenes_AreaDump(void);
 void APIDumpCharacterModels(i32 mode);
 void Particles_DumpAreaPage(void);
-// GLOBAL: LEGOBATMAN 0x00a958cc
-NUGSCN *big_icon_scene;
-// GLOBAL: LEGOBATMAN 0x00a958c8
-NUGSCN *area_scene;
-// GLOBAL: LEGOBATMAN 0x00a958c4
-NUGSCN *vehicle_scene;
+extern NUGSCN *big_icon_scene;
+extern NUGSCN *area_scene;
+extern NUGSCN *vehicle_scene;
 
 // GLOBAL: LEGOBATMAN 0x00aca894
 extern LEVELDATA *LDataList;

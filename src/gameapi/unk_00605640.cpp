@@ -46,7 +46,7 @@ extern i16 g_unk009619fc;
 extern i16 g_unk00961a04;
 
 // GLOBAL: LEGOBATMAN 0x008514d0
-f32 g_unk008514d0 = -1.0f;
+extern const f32 g_unk008514d0 = -1.0f;
 // GLOBAL: LEGOBATMAN 0x00962e74
 WHIPPERSTATE g_unk00962e74 = {-1,     -1,   0.0f, 0.0f,  0.0f,
                               -0.21f, 1.0f, 0.0f, -1.0f, 0.0f,

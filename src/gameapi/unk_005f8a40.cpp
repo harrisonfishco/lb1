@@ -386,23 +386,11 @@ struct Unk5f9000View {
   char f24f;
 };
 
-// Flag 8 marks a water-like ground layer (saga-pc twin: IntersectWater).
-static inline bool Unk_GroundLayerIsLiquid(char layer) {
-  if (layer < 0) {
-    return false;
-  }
-  if (layer >= 0x11) {
-    return false;
-  }
-  if (LayerTypes[layer].flags & 8) {
-    return true;
-  }
-  return false;
-}
-
 // FUNCTION: LEGOBATMAN 0x005f9000
 i32 Unk_005f9000(Unk5f9000View *o) {
-  if (o->f24f == 9 || Unk_GroundLayerIsLiquid(o->f24f)) {
+  // Flag 8 marks a water-like ground layer (saga-pc twin: IntersectWater).
+  if (o->f24f == 9 || (o->f24f >= 0 && o->f24f < 0x11 &&
+                       (LayerTypes[o->f24f].flags & 8) != 0)) {
     if (o->f188 < o->f220) {
       return 0;
     }
@@ -616,12 +604,6 @@ extern "C" double fabs(double);
 i32 FindNameInTable(const char *name);
 i32 FindNameInTable2(const char *name);
 
-// NuFabs through an f32 result: a frame slot of its own.
-static __inline f32 Abs5f95d0(f32 f) {
-  f32 rv;
-  *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
-  return rv;
-}
 // FUNCTION: LEGOBATMAN 0x005f95d0
 void Surfaces_ConfigureOverrides(char *world, char *buffer) {
   bool have_tables = g_unk00aca200 != 0;
@@ -696,7 +678,10 @@ void Surfaces_ConfigureOverrides(char *world, char *buffer) {
           }
         }
       } else if (NuStrICmp(fp->word, "friction") == 0) {
-        *(f32 *)(ent + 0x10) = Abs5f95d0(NuFParGetFloat((nufpar_s *)fp));
+        f32 f = NuFParGetFloat((nufpar_s *)fp);
+        f32 friction;
+        *(i32 *)&friction = *(i32 *)&f & 0x7fffffff;
+        *(f32 *)(ent + 0x10) = friction;
       } else if (NuStrICmp(fp->word, "debris") == 0) {
         if (NuFParGetWord((nufpar_s *)fp) != 0) {
           *(i16 *)(ent + 0x18) = FindGameDebris(

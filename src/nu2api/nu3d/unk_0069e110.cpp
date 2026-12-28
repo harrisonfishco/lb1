@@ -2361,12 +2361,3 @@ void ShaderCompilerParser::ProcessDirective(
     ((ShaderParseStrOwner *)this)->PushStr(name, NULL);
   }
 }
-
-// FUNCTION: LEGOBATMAN 0x006a10a0
-void Unk_006a10a0(...) {}
-
-// FUNCTION: LEGOBATMAN 0x006a10b0
-void Unk_006a10b0(...) {}
-
-// FUNCTION: LEGOBATMAN 0x006a10c0
-void Unk_006a10c0(void) {}

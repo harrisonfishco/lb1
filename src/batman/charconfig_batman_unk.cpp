@@ -8,6 +8,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "nufpjmp_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x00936284
 i32 g_unk00936284 = -1;
@@ -65,6 +66,14 @@ void CC_security_access(NUFPAR *parser) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x00936288
+nufpcomjmp_s g_unk00936288[5] = {
+    {"variant", (void (*)(NUFPAR *))CC_variant},
+    {"security_type", (void (*)(NUFPAR *))CC_security_guard},
+    {"security_guard", (void (*)(NUFPAR *))CC_security_guard},
+    {"security_access", (void (*)(NUFPAR *))CC_security_access},
+    {0, 0},
+};
 // GLOBAL: LEGOBATMAN 0x00936e38
 extern i32 g_unk00936e38;
 // GLOBAL: LEGOBATMAN 0x00936e34

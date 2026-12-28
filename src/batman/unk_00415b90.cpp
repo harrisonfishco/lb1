@@ -1,6 +1,7 @@
 // batman/unk_00415b90.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "unk_00415b90.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gamecamera_unk.h"
@@ -65,6 +66,138 @@ struct Unk415d00World {
   void *part_debris; // 0x13c
 };
 
+struct GameObject_s;
+struct MoveBolt;
+struct MoveObj;
+struct TorpBolt;
+struct Unk004fdce0Bolt;
+void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *pos, int flag);
+u16 FUN_004cb3a0(MoveObj *object, nuvec_s *direction, MoveBolt *bolt);
+i32 FUN_00415c60(char *object, i32 kind);
+void FUN_00415c20(char *part);
+void FUN_00415ef0(u8 *part);
+void FUN_004fdc00(TorpBolt *bolt);
+void FUN_00502c60(Unk004fdce0Bolt *bolt);
+void Torpedo_InitRicochet(TorpBolt *bolt, NUVEC *position);
+f32 Torpedo_Scale(TorpBolt *bolt);
+void Torpedo_UpdateBolt(TorpBolt *bolt);
+void Unk_004fd9b0(TorpBolt *bolt);
+extern i32 g_unk00961c04;
+extern i32 g_unk00961c08;
+extern i32 g_unk00961c0c;
+extern i32 g_unk00961c10;
+extern i32 g_unk00961c14;
+extern i32 g_unk00961c1c;
+extern i32 g_unk00961c28;
+extern i32 g_unk00961c30;
+extern i32 g_unk00961c34;
+extern i32 g_unk00961c38;
+extern i32 g_unk00961c3c;
+extern i32 g_unk00961c40;
+extern i32 g_unk00961c44;
+extern i32 g_unk00961c48;
+extern i32 g_unk00961c4c;
+extern i32 g_unk00961c50;
+extern i16 g_unk00961c54;
+extern i16 g_unk00961c58;
+extern BTFixUp_s g_unk00935c28[23];
+extern i32 FireBoltCreatureMinikit;
+extern i32 FireBoltCreatureDefault;
+extern i32 FireBoltCreatureLarge;
+extern i32 FireBoltCreatureSmall;
+// GLOBAL: LEGOBATMAN 0x00935c04
+GizForceBoltSys g_unk00935c04 = {0,
+                                 g_unk00935c28,
+                                 0,
+                                 {(void *)AlertSurroundingCreatures, 0, 0,
+                                  (void *)FUN_004cb3a0, 0,
+                                  (void *)FUN_00415c60}};
+// GLOBAL: LEGOBATMAN 0x00935c28
+BTFixUp_s g_unk00935c28[23] = {
+    {"red", &g_unk00961c04, {0, 0, 0, 0, 0}},
+    {"bazooka",
+     &g_unk00961c08,
+     {0, 0, (void (*)(struct bolt_s *))FUN_00415ef0, 0, 0}},
+    {"photontorpedo_s",
+     &g_unk00961c0c,
+     {(void (*)(struct bolt_s *))Unk_004fd9b0,
+      (void (*)(struct bolt_s *))Torpedo_UpdateBolt,
+      (void (*)(struct bolt_s *))FUN_004fdc00,
+      (void (*)(struct bolt_s *))Torpedo_InitRicochet,
+      (void (*)(struct bolt_s *))Torpedo_Scale}},
+    {"photontorpedo",
+     &g_unk00961c10,
+     {(void (*)(struct bolt_s *))Unk_004fd9b0,
+      (void (*)(struct bolt_s *))Torpedo_UpdateBolt,
+      (void (*)(struct bolt_s *))FUN_004fdc00,
+      (void (*)(struct bolt_s *))Torpedo_InitRicochet,
+      (void (*)(struct bolt_s *))Torpedo_Scale}},
+    {"boulder", &g_unk00961c14, {0, 0, 0, 0, 0}},
+    {"minikitred", &FireBoltCreatureMinikit, {0, 0, 0, 0, 0}},
+    {"spaceship", &g_unk00961c1c, {0, 0, 0, 0, 0}},
+    {"bullet", &FireBoltCreatureDefault, {0, 0, 0, 0, 0}},
+    {"villaintracer", &FireBoltCreatureLarge, {0, 0, 0, 0, 0}},
+    {"rocket",
+     &g_unk00961c28,
+     {0, 0, (void (*)(struct bolt_s *))FUN_00415c20, 0, 0}},
+    {"herotracer", &FireBoltCreatureSmall, {0, 0, 0, 0, 0}},
+    {"freeze", &g_unk00961c30, {0, 0, 0, 0, 0}},
+    {"torpedo_turret",
+     &g_unk00961c34,
+     {(void (*)(struct bolt_s *))Unk_004fd9b0,
+      (void (*)(struct bolt_s *))Torpedo_UpdateBolt,
+      (void (*)(struct bolt_s *))FUN_004fdc00,
+      (void (*)(struct bolt_s *))Torpedo_InitRicochet,
+      (void (*)(struct bolt_s *))Torpedo_Scale}},
+    {"batmantorpedo",
+     &g_unk00961c38,
+     {(void (*)(struct bolt_s *))Unk_004fd9b0,
+      (void (*)(struct bolt_s *))Torpedo_UpdateBolt,
+      (void (*)(struct bolt_s *))FUN_004fdc00,
+      (void (*)(struct bolt_s *))Torpedo_InitRicochet,
+      (void (*)(struct bolt_s *))Torpedo_Scale}},
+    {"robintorpedo",
+     &g_unk00961c3c,
+     {(void (*)(struct bolt_s *))Unk_004fd9b0,
+      (void (*)(struct bolt_s *))Torpedo_UpdateBolt,
+      (void (*)(struct bolt_s *))FUN_004fdc00,
+      (void (*)(struct bolt_s *))Torpedo_InitRicochet,
+      (void (*)(struct bolt_s *))Torpedo_Scale}},
+    {"penguintorpedo",
+     &g_unk00961c40,
+     {(void (*)(struct bolt_s *))Unk_004fd9b0,
+      (void (*)(struct bolt_s *))Torpedo_UpdateBolt,
+      (void (*)(struct bolt_s *))FUN_004fdc00,
+      (void (*)(struct bolt_s *))Torpedo_InitRicochet,
+      (void (*)(struct bolt_s *))Torpedo_Scale}},
+    {"scarecrowtorp",
+     &g_unk00961c44,
+     {(void (*)(struct bolt_s *))Unk_004fd9b0,
+      (void (*)(struct bolt_s *))Torpedo_UpdateBolt,
+      (void (*)(struct bolt_s *))FUN_004fdc00,
+      (void (*)(struct bolt_s *))Torpedo_InitRicochet,
+      (void (*)(struct bolt_s *))Torpedo_Scale}},
+    {"flight_turret", &g_unk00961c48, {0, 0, 0, 0, 0}},
+    {"evil_turret", &g_unk00961c4c, {0, 0, 0, 0, 0}},
+    {"policeboss_torp",
+     (i32 *)&g_unk00961c54,
+     {(void (*)(struct bolt_s *))Unk_004fd9b0,
+      (void (*)(struct bolt_s *))Torpedo_UpdateBolt,
+      (void (*)(struct bolt_s *))FUN_004fdc00,
+      (void (*)(struct bolt_s *))Torpedo_InitRicochet,
+      (void (*)(struct bolt_s *))Torpedo_Scale}},
+    {"policeboss_fast",
+     (i32 *)&g_unk00961c58,
+     {(void (*)(struct bolt_s *))Unk_004fd9b0,
+      (void (*)(struct bolt_s *))Torpedo_UpdateBolt,
+      (void (*)(struct bolt_s *))FUN_004fdc00,
+      (void (*)(struct bolt_s *))Torpedo_InitRicochet,
+      (void (*)(struct bolt_s *))Torpedo_Scale}},
+    {"FBLaserbolt",
+     &g_unk00961c50,
+     {0, 0, (void (*)(struct bolt_s *))FUN_00502c60, 0, 0}},
+    {0, 0, {0, 0, 0, 0, 0}},
+};
 // GLOBAL: LEGOBATMAN 0x00960894
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;

@@ -562,12 +562,10 @@ i32 GetParentMenuID(void);
 void legoSetMusicVolume(float v);
 f32 GameGetMusicVolume(OPTIONSSAVE_s *options);
 
-static __forceinline f32 OptionsMusicVolume(OPTIONSSAVE_s *options) {
-  if (options->music_enabled == 0) {
-    return 0.0f;
-  }
-  return GameGetMusicVolume((OPTIONSSAVE_s *)((char *)&TempOptions));
-}
+#define OPTIONSMUSICVOLUME004B2250(options)                                    \
+  ((options)->music_enabled == 0                                               \
+       ? 0.0f                                                                  \
+       : GameGetMusicVolume((OPTIONSSAVE_s *)((char *)&TempOptions)))
 
 // FUNCTION: LEGOBATMAN 0x004b2250
 static __declspec(noinline) f32 Unk_004b2250(OPTIONSSAVE_s *options) {
@@ -584,7 +582,7 @@ f32 Unk_InlineUser_004b2250(OPTIONSSAVE_s *options) {
 
 // FUNCTION: LEGOBATMAN 0x004b2270
 static f32 FUN_004b2270(OPTIONSSAVE_s *options) {
-  f32 volume = OptionsMusicVolume(options);
+  f32 volume = OPTIONSMUSICVOLUME004B2250(options);
   legoSetMusicVolume(volume);
   return volume;
 }
@@ -628,10 +626,9 @@ extern i32 MenuSFX;
 // GLOBAL: LEGOBATMAN 0x00ad343c
 extern i32 g_unk00ad343c;
 
-static inline u32 Unk_004b2300_State() {
-  return g_PCSettings.widescreen == 3 ? g_d3dCoreGrab.aspect_mode2
-                                      : g_PCSettings.widescreen;
-}
+#define WIDESCREEN004B2300                                                     \
+  (g_PCSettings.widescreen == 3 ? g_d3dCoreGrab.aspect_mode2                   \
+                                : g_PCSettings.widescreen)
 
 // from saga-pc legogame/menu.cpp (MenuUpdateOptions)
 // FUNCTION: LEGOBATMAN 0x004b2300
@@ -640,7 +637,7 @@ void FUN_004b2300(MENU *menu) {
 
   SetSfxVolumeFromOptions0059f430(options);
   if (*(i32 *)(((char *)WORLD) + 0x12c) == (i32)TITLES_LDATA) {
-    f64 volume = OptionsMusicVolume(options);
+    f64 volume = OPTIONSMUSICVOLUME004B2250(options);
     legoSetMusicVolume(volume);
   } else {
     SetMusicVolumeFromOptions0059f3c0(options);
@@ -692,8 +689,8 @@ void FUN_004b2300(MENU *menu) {
     MenuSFX = sound;
   }
 
-  ((char *)Game_)[0x10] = Unk_004b2300_State() != 0;
-  ((char *)&TempOptions)[0xc] = Unk_004b2300_State() != 0;
+  ((char *)Game_)[0x10] = WIDESCREEN004B2300 != 0;
+  ((char *)&TempOptions)[0xc] = WIDESCREEN004B2300 != 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x004b2710
@@ -959,7 +956,8 @@ void FUN_004b2f10(MENU *menu) {
     (*(i32 *)&NewLData) = (i32)g_unk00aca8b0;
     UsePlayerList = 2;
     SetSfxVolumeFromOptions0059f430((OPTIONSSAVE_s *)((char *)Game_ + 4));
-    f32 volume = OptionsMusicVolume((OPTIONSSAVE_s *)((char *)Game_ + 4));
+    f32 volume =
+        OPTIONSMUSICVOLUME004B2250((OPTIONSSAVE_s *)((char *)Game_ + 4));
     legoSetMusicVolume(volume);
     Unk_005d5050();
     g_unk009cadec = 0.0f;

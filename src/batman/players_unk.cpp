@@ -30,6 +30,7 @@
 #include "../gameapi/gamepads_unk.h"
 #include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/numath/numtx.h"
+#include "players_unk.h"
 #include <stdlib.h>
 
 typedef struct vufnt_s VUFNT;
@@ -90,6 +91,10 @@ f32 BOSSHEARTSIZE = 0.2f;
 f32 g_unk009606c0 = 0.6125f;
 // GLOBAL: LEGOBATMAN 0x009606c4
 f32 g_unk009606c4 = 0.16f;
+// GLOBAL: LEGOBATMAN 0x009606c8
+HeartSlot_004ddc80 g_unk009606c8 = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1};
+// GLOBAL: LEGOBATMAN 0x009606e0
+HeartSlot_004ddc80 g_unk009606e0 = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1};
 // GLOBAL: LEGOBATMAN 0x009606f8
 u32 g_unk009606f8 = 0;
 // GLOBAL: LEGOBATMAN 0x00960710

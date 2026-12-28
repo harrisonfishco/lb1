@@ -32,9 +32,10 @@
 #include "../gameapi/headtarget.h"
 #include "../gameapi/sfx_unk.h"
 #include "../nu2api/nu3d/nuhspecial.h"
+#include "move_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x00851018
-double g_unk00851018 = 0.5;
+extern const double g_unk00851018 = 0.5;
 // GLOBAL: LEGOBATMAN 0x00941728
 f32 ForceThrowGravity = -2.5f;
 // GLOBAL: LEGOBATMAN 0x0094172c
@@ -55,6 +56,9 @@ f32 testlaser_sizewab = 0.01f;
 f32 testlaser_endw = 0.1f;
 // GLOBAL: LEGOBATMAN 0x0094175c
 f32 g_unk0094175c = 1.2f;
+extern CharContextInit g_unk009417c0[125];
+// GLOBAL: LEGOBATMAN 0x0094176c
+CHARCONTEXTINFO *CInfo = (CHARCONTEXTINFO *)&g_unk009417c0[1];
 // The saber table: 16-byte records, also read from +2 (BladeTab) and +4.
 // GLOBAL: LEGOBATMAN 0x00941770
 i16 g_unk00941770[4][8] = {
@@ -62,6 +66,599 @@ i16 g_unk00941770[4][8] = {
     {92, 192, 1, 26, 30, -16610, 15, 0},
     {94, 196, 2, 27, 31, -16640, 255, 0},
     {96, 198, 3, 28, 32, 200, 255, 0},
+};
+// The first row is for context -1.
+// GLOBAL: LEGOBATMAN 0x009417c0
+CharContextInit g_unk009417c0[125] = {
+    {"NoContext", -1, 0x1000},
+    {"Jump", -1, 0x8001000000},
+    {"LandJump", -1, 0x15},
+    {"LandJump2", -1, 0x15},
+    {"LandFlip", -1, 0x15},
+    {"LandComboJump", -1, 0x15},
+    {"Combo", -1, 0x100800010},
+    {"WeaponIn", -1, 0x1013},
+    {"WeaponOut", -1, 0x1013},
+    {"Force", -1, 0x222},
+    {"ComboRotate", -1, 0x11},
+    {"Shoot", -1, 0x11},
+    {"Interface", -1, 0x933},
+    {"Block", -1, 0x4000010},
+    {"LandLunge", -1, 0x800011},
+    {"LandSlam", -1, 0x800011},
+    {"Teleport", -1, 0xc000009b3},
+    {"Swipe", -1, 0x800010},
+    {"Tube", -1, 0x408},
+    {"ForceThrow", -1, 0x12},
+    {"HoverUp", -1, 0x30},
+    {"Rocket", -1, 0x11},
+    {"TakeHit", -1, 0x10000031},
+    {"Zap", -1, 0x20000000011},
+    {"Deactivated", -1, 0x40010200031},
+    {"Hold", -1, 0x4000010},
+    {"LandSpecial", -1, 0x15},
+    {"Communicate", -1, 0x33},
+    {"ForcePush", -1, 2},
+    {"ForcePushed", -1, 0x231},
+    {"ForceDeflect", -1, 2},
+    {"Frozen", -1, 0x10b},
+    {"BigJump", -1, 0x2400111},
+    {"BackFlip", -1, 0x91},
+    {"Recoil", -1, 9},
+    {"ForcedBack", -1, 8},
+    {"DropIn", -1, 0x40113},
+    {"DropOut", -1, 0x40113},
+    {"Dodge", -1, 0x100000092},
+    {"Punch", -1, 0x100010032},
+    {"Push", -1, 0x2030},
+    {"PushSpinner", -1, 0x3010},
+    {"LandCombatRoll", -1, 0xb4},
+    {"Turn", -1, 0x190},
+    {"Doomed", -1, 0x20000400110},
+    {"Launch", -1, 0},
+    {"BuildIt", -1, 0x10},
+    {"ThrowDetonator", -1, 0x33},
+    {"Grabbed", -1, 0x13},
+    {"SpecialMoveVictim", -1, 0x40080000023},
+    {"Roll", -1, 0x1000000010},
+    {"UnRoll", -1, 0x1000000013},
+    {"Slide", -1, 0x40000030},
+    {"BeenDragged", -1, 0},
+    {"ZipDown", -1, 0x30},
+    {"Loop", -1, 0x190},
+    {"Poo", -1, 0x33},
+    {"Grab", -1, 0x33},
+    {"Eaten", -1, 0x60020933},
+    {"BarrelRoll", -1, 0x190},
+    {"BeenTakenOver", -1, 0x600209b0},
+    {"GetIn", -1, 0x60400130},
+    {"Flatten", -1, 0x40000000033},
+    {"Buck", -1, 0x33},
+    {"Eat", -1, 0x33},
+    {"Disorientate", -1, 0x40000000100},
+    {"Activate", -1, 0x200033},
+    {"ZappedByFloor", -1, 0x31},
+    {"Climb", -1, 0x48000000431},
+    {"Tightrope", -1, 0x44000080431},
+    {"WallShuffle", -1, 0x48000003031},
+    {"Grapple", -1, 0x40040000431},
+    {"ZipUp", -1, 0x40000430},
+    {"PlaceDetonator", -1, 0x33},
+    {"PickUpDetonator", -1, 0x31},
+    {"PullLever", -1, 0x131},
+    {"Float", -1, 0x44200000030},
+    {"Signal", -1, 0x4000433},
+    {"Batarang", -1, 0x10008000033},
+    {"Hang", -1, 0x4c000080430},
+    {"Glide", -1, 0x40000000430},
+    {"Catch", -1, 0x13},
+    {"Techno", -1, 0x20080000031},
+    {"AttractoTarget", -1, 0x4000033},
+    {"AttractoDeposit", -1, 0x33},
+    {"Sonar", -1, 0x33},
+    {"LedgeTerrain", -1, 0x8000080431},
+    {"Transform", -1, 0x33},
+    {"WallJumpWait", -1, 0x2431},
+    {"SuperCarry", -1, 0x33},
+    {"PushObstacle", -1, 0x3010},
+    {"Stunned", -1, 0x40010000031},
+    {"Ledge", -1, 0xe000000431},
+    {"Security", -1, 0x20004000133},
+    {"Ballooning", -1, 0x100010},
+    {"ThrowQuick", -1, 0x33},
+    {"DieAir", -1, 0x80b1},
+    {"DieGround", -1, 0x80b1},
+    {"PickingUpHat", -1, 0x33},
+    {"Whip", -1, 0x100000033},
+    {"NetWait", -1, 0x23},
+    {"DigIt", -1, 0x10},
+    {"RoofHang", -1, 0},
+    {"ThrowPlayeritem", -1, 0x33},
+    {"Phobia", -1, 0x10},
+    {"DoorTeleport", -1, 0x10},
+    {"Puzzle", -1, 0x84000831},
+    {"MindControl", -1, 0x50084000233},
+    {"GrappleBatarang", -1, 0x8000433},
+    {"GrappleCatch", -1, 0x8000433},
+    {"InBarrel", -1, 0x1000000030},
+    {"TightropeBatarang", -1, 0x4008080433},
+    {"TightropeCatch", -1, 0x4008080433},
+    {"wheelie", -1, 0x10},
+    {"ZappedByFloor", -1, 0x20000000033},
+    {"RideObject", -1, 0x2000933},
+    {"AIScriptAnimation", -1, 0x932},
+    {"SpecialMoveAttacker", -1, 0x40100010020},
+    {"GrabThrow", -1, 0x33},
+    {"Barge", -1, 0x4004000011},
+    {"MindControl_Enter", -1, 0x10084000833},
+    {"PushObstHelp", -1, 0x1033},
+    {"Cower", -1, 0x33},
+    {"Detonate", -1, 0x33},
+    {"ElectricZap", -1, 0x20000000033}};
+// The first row is for action -1.
+// GLOBAL: LEGOBATMAN 0x00941f90
+SGO_Action_s g_unk00941f90[420] = {{"?", 0},
+                                   {"walk", 2},
+                                   {"idle", 0x200},
+                                   {"fire", 0},
+                                   {"run", 4},
+                                   {"tiptoe", 1},
+                                   {"fall", 0},
+                                   {"jump", 0x400},
+                                   {"land", 0x800},
+                                   {"idle4", 0x200},
+                                   {"jump2", 0x400},
+                                   {"land2", 0x800},
+                                   {"force", 0},
+                                   {"flip", 0},
+                                   {"flipland", 0},
+                                   {"jump3", 0x400},
+                                   {"idle2", 0x200},
+                                   {"weaponin", 0},
+                                   {"weaponout", 0},
+                                   {"combojump", 0},
+                                   {"comboland", 0},
+                                   {"idle3", 0x200},
+                                   {"land3", 0x800},
+                                   {"shoot", 0x1000},
+                                   {"run2", 4},
+                                   {"interface", 0},
+                                   {"weaponidle", 0},
+                                   {"block1", 8},
+                                   {"block2", 8},
+                                   {"block3", 8},
+                                   {"run3", 4},
+                                   {"crawl", 0},
+                                   {"lunge", 0},
+                                   {"lungeland", 0},
+                                   {"slam", 0},
+                                   {"slamland", 0},
+                                   {"open", 0},
+                                   {"hover", 0},
+                                   {"fly", 0},
+                                   {"left", 0},
+                                   {"force2", 0},
+                                   {"fall2", 0},
+                                   {"weaponback", 0},
+                                   {"up", 0},
+                                   {"pushed", 0},
+                                   {"in", 0},
+                                   {"out", 0},
+                                   {"combo1_1", 0},
+                                   {"combo1_2a", 0},
+                                   {"combo1_2b", 0},
+                                   {"combo1_3a", 0},
+                                   {"combo1_3b", 0},
+                                   {"combo1_3c", 0},
+                                   {"combo1_3d", 0},
+                                   {"combo2_1", 0},
+                                   {"combo2_2a", 0},
+                                   {"combo2_2b", 0},
+                                   {"combo2_3a", 0},
+                                   {"combo2_3b", 0},
+                                   {"combo2_3c", 0},
+                                   {"combo2_3d", 0},
+                                   {"shoot2", 0x1000},
+                                   {"takehit", 0},
+                                   {"takehit2", 0},
+                                   {"tiptoe2", 1},
+                                   {"walk2", 2},
+                                   {"deactivated", 0},
+                                   {"deactivated2", 0},
+                                   {"deactivated3", 0},
+                                   {"deactivated4", 0},
+                                   {"interface2", 0},
+                                   {"interface3", 0},
+                                   {"interface4", 0},
+                                   {"hoverup", 0},
+                                   {"hoverdown", 0},
+                                   {"land4", 0x800},
+                                   {"fall3", 0},
+                                   {"fall4", 0},
+                                   {"fire2", 0},
+                                   {"eat", 0},
+                                   {"right", 0},
+                                   {"walkbackwards", 0},
+                                   {"punch1_1", 0x40},
+                                   {"push", 0},
+                                   {"choked", 0},
+                                   {"zapped", 0},
+                                   {"punch1_2", 0x40},
+                                   {"punch1_3", 0x40},
+                                   {"combatroll_fire", 0},
+                                   {"forwards", 0},
+                                   {"fallland", 0},
+                                   {"shootleft", 0x2000},
+                                   {"shootright", 0x4000},
+                                   {"shootback", 0x8000},
+                                   {"pulllever", 0},
+                                   {"helmeton", 0},
+                                   {"build", 0},
+                                   {"idle5", 0x200},
+                                   {"idle6", 0x200},
+                                   {"idle7", 0x200},
+                                   {"idle8", 0x200},
+                                   {"attack", 0},
+                                   {"throw", 0},
+                                   {"pickup", 0},
+                                   {"drop", 0},
+                                   {"grabbed", 0},
+                                   {"attacked", 0},
+                                   {"slide", 0},
+                                   {"communicate", 0},
+                                   {"ride", 0},
+                                   {"helmeton2", 0},
+                                   {"throw2", 0},
+                                   {"throw3", 0},
+                                   {"ride2", 0},
+                                   {"extra_tiptoe", 1},
+                                   {"extra_walk", 2},
+                                   {"extra_run", 4},
+                                   {"extra_fall", 0},
+                                   {"extra_idle", 0},
+                                   {"extra_weaponidle", 0},
+                                   {"backflip", 0},
+                                   {"extra_jump", 0},
+                                   {"extra_jump2", 0},
+                                   {"extra_land", 0},
+                                   {"extra_land2", 0},
+                                   {"extra_lunge", 0},
+                                   {"extra_lungeland", 0},
+                                   {"extra_weaponin", 0},
+                                   {"extra_weaponout", 0},
+                                   {"activate", 0},
+                                   {"deactivate", 0},
+                                   {"walk3", 2},
+                                   {"ride3", 0},
+                                   {"ride4", 0},
+                                   {"splat", 0},
+                                   {"ride5", 0},
+                                   {"climb_idle", 0},
+                                   {"tightrope_idle", 0},
+                                   {"tightrope_move", 0},
+                                   {"wallshuffle_idle", 0},
+                                   {"wallshuffle_left", 0},
+                                   {"wallshuffle_right", 0},
+                                   {"putdown", 0},
+                                   {"float", 0},
+                                   {"tightrope_geton", 0},
+                                   {"target", 0},
+                                   {"hang_idle", 0},
+                                   {"hang_move", 0},
+                                   {"glide", 0},
+                                   {"punch_behind", 0},
+                                   {"tightrope_getoff", 0},
+                                   {"change", 0},
+                                   {"throw_wait", 0},
+                                   {"catch", 0},
+                                   {"techno", 0},
+                                   {"attract", 0},
+                                   {"transfer", 0},
+                                   {"sonar", 0},
+                                   {"ledge_idle", 0},
+                                   {"ledge_left", 0},
+                                   {"ledge_right", 0},
+                                   {"transform", 0},
+                                   {"walljump_wait", 0},
+                                   {"walljump", 0},
+                                   {"supercarry_pickup", 0},
+                                   {"supercarry_idle", 0},
+                                   {"supercarry_walk", 0},
+                                   {"supercarry_throw", 0},
+                                   {"stun", 0},
+                                   {"stun2", 0},
+                                   {"stun3", 0},
+                                   {"stunned", 0x100},
+                                   {"stunned2", 0x100},
+                                   {"stunned3", 0x100},
+                                   {"security", 0},
+                                   {"superpush_idle", 0},
+                                   {"superpush_push", 0},
+                                   {"superpush_pull", 0},
+                                   {"superpush_fail", 0},
+                                   {"ballooning", 0},
+                                   {"throw_quick", 0},
+                                   {"backpackfallland", 0},
+                                   {"combatroll_jump", 0},
+                                   {"combatroll_fall", 0},
+                                   {"combatroll_land", 0},
+                                   {"recoil", 0},
+                                   {"die_air", 0},
+                                   {"stun_die1", 0x20},
+                                   {"grapple_idle", 0},
+                                   {"grapple_up", 0},
+                                   {"grapple_down", 0},
+                                   {"grapple_hang", 0},
+                                   {"idle9", 0x200},
+                                   {"idle10", 0x200},
+                                   {"ride6", 0},
+                                   {"ride7", 0},
+                                   {"ride8", 0},
+                                   {"ride9", 0},
+                                   {"ride10", 0},
+                                   {"magnet_walk_metal", 2},
+                                   {"magnet_tiptoe", 1},
+                                   {"magnet_walk", 2},
+                                   {"magnet_run", 4},
+                                   {"magnet_jump", 0},
+                                   {"magnet_land", 0},
+                                   {"dropin", 0},
+                                   {"dropout", 0},
+                                   {"climb_up", 0},
+                                   {"climb_down", 0},
+                                   {"climb_left", 0},
+                                   {"climb_right", 0},
+                                   {"ai_override1", 0},
+                                   {"ai_override2", 0},
+                                   {"ai_override3", 0},
+                                   {"ai_override4", 0},
+                                   {"supercarry_putdown", 0},
+                                   {"supercarry_bash", 0},
+                                   {"supercarry_jump", 0},
+                                   {"supercarry_land", 0},
+                                   {"supercarry_fallland", 0},
+                                   {"ledge_grab", 0},
+                                   {"teeter", 0},
+                                   {"crawl_idle", 0},
+                                   {"crawl_move", 0},
+                                   {"swim", 0},
+                                   {"wade", 0},
+                                   {"spade_dig", 0},
+                                   {"winch", 0},
+                                   {"attack1", 0},
+                                   {"attack2", 0},
+                                   {"attack3", 0},
+                                   {"attack4", 0},
+                                   {"attack5", 0},
+                                   {"attack6", 0},
+                                   {"attack7", 0},
+                                   {"attack8", 0},
+                                   {"attack9", 0},
+                                   {"attack10", 0},
+                                   {"attack11", 0},
+                                   {"attack12", 0},
+                                   {"attacked1", 0},
+                                   {"attacked2", 0},
+                                   {"attacked3", 0},
+                                   {"attacked4", 0},
+                                   {"attacked5", 0},
+                                   {"attacked6", 0},
+                                   {"attacked7", 0},
+                                   {"attacked8", 0},
+                                   {"attacked9", 0},
+                                   {"attacked10", 0},
+                                   {"attacked11", 0},
+                                   {"attacked12", 0},
+                                   {"fight1", 0x10},
+                                   {"fight2", 0x10},
+                                   {"fight3", 0x10},
+                                   {"fight4", 0x10},
+                                   {"fight5", 0x10},
+                                   {"fight6", 0x10},
+                                   {"fight7", 0x10},
+                                   {"fight8", 0x10},
+                                   {"fight9", 0x10},
+                                   {"fight10", 0x10},
+                                   {"fight11", 0x10},
+                                   {"fight12", 0x10},
+                                   {"fight13", 0x10},
+                                   {"fight14", 0x10},
+                                   {"fight15", 0x10},
+                                   {"jump_trampoline", 0x400},
+                                   {"stun_die2", 0x20},
+                                   {"stun_die3", 0x20},
+                                   {"throw_bottle", 0},
+                                   {"bash_bottle", 0},
+                                   {"punch2_1", 0x80},
+                                   {"punch2_2", 0x80},
+                                   {"punch2_3", 0x80},
+                                   {"spade_paddle", 0},
+                                   {"access_yes", 0},
+                                   {"access_no", 0},
+                                   {"cannot_paddle", 0},
+                                   {"spade_paddle_idle", 0x20200},
+                                   {"electriczap", 0},
+                                   {"mindcontrol", 0},
+                                   {"swim_attack", 0},
+                                   {"electricaccess", 0},
+                                   {"wheelie", 0},
+                                   {"buck", 0},
+                                   {"puzzle", 0},
+                                   {"key_in_crank", 0},
+                                   {"supercarry_fall", 0},
+                                   {"ledge_snatch", 0},
+                                   {"pickup_hat", 0},
+                                   {"dive", 0},
+                                   {"whip_stunned", 0x100},
+                                   {"security2", 0},
+                                   {"monkey_catchthroweat", 0},
+                                   {"security3", 0},
+                                   {"ride_wheelie", 0},
+                                   {"grapple_swing", 0},
+                                   {"ride11", 0},
+                                   {"ride12", 0},
+                                   {"ride13", 0},
+                                   {"ride14", 0},
+                                   {"ride15", 0},
+                                   {"ride16", 0},
+                                   {"ride17", 0},
+                                   {"ride18", 0},
+                                   {"ride19", 0},
+                                   {"ride20", 0},
+                                   {"ride21", 0},
+                                   {"ride22", 0},
+                                   {"ride23", 0},
+                                   {"ride24", 0},
+                                   {"ride25", 0},
+                                   {"ride26", 0},
+                                   {"attack13", 0},
+                                   {"attack14", 0},
+                                   {"attack15", 0},
+                                   {"attack16", 0},
+                                   {"attack17", 0},
+                                   {"attack18", 0},
+                                   {"attack19", 0},
+                                   {"attack20", 0},
+                                   {"attack21", 0},
+                                   {"attack22", 0},
+                                   {"attack23", 0},
+                                   {"attack24", 0},
+                                   {"attacked13", 0},
+                                   {"attacked14", 0},
+                                   {"attacked15", 0},
+                                   {"attacked16", 0},
+                                   {"attacked17", 0},
+                                   {"attacked18", 0},
+                                   {"attacked19", 0},
+                                   {"attacked20", 0},
+                                   {"attacked21", 0},
+                                   {"attacked22", 0},
+                                   {"attacked23", 0},
+                                   {"attacked24", 0},
+                                   {"superstrength_throw", 0},
+                                   {"grapple_grab", 0},
+                                   {"sonar2", 0},
+                                   {"signal_hover", 0},
+                                   {"barge", 0},
+                                   {"mc_walk", 0},
+                                   {"mc_run", 0},
+                                   {"mc_idle", 0},
+                                   {"mc_release", 0},
+                                   {"mc_zapped", 0},
+                                   {"mc_tiptoe", 0},
+                                   {"grappleaim", 0},
+                                   {"grapplethrow", 0},
+                                   {"grapplecatch", 0},
+                                   {"grapplewait", 0},
+                                   {"grapple_gunout", 0},
+                                   {"tightropeaim", 0},
+                                   {"tightropethrow", 0},
+                                   {"tightropecatch", 0},
+                                   {"tightropewait", 0},
+                                   {"takehit3", 0},
+                                   {"access_open", 0},
+                                   {"access_openidle", 0},
+                                   {"access_close", 0},
+                                   {"access_mindcontrolled", 0},
+                                   {"access_scared", 0},
+                                   {"access_lovedup", 0},
+                                   {"scuba_tiptoe", 0},
+                                   {"scuba_walk", 0},
+                                   {"scuba_run", 0},
+                                   {"scuba_jump", 0},
+                                   {"scuba_land", 0},
+                                   {"scuba_up", 0},
+                                   {"scuba_down", 0},
+                                   {"sonar_idle", 0},
+                                   {"sonar_tiptoe", 0},
+                                   {"sonar_walk", 0},
+                                   {"sonar_run", 0},
+                                   {"sonar_jump", 0},
+                                   {"sonar_land", 0},
+                                   {"sonar_fallland", 0},
+                                   {"sonar_turn", 0},
+                                   {"bomb_idle", 0},
+                                   {"bomb_tiptoe", 0},
+                                   {"bomb_walk", 0},
+                                   {"bomb_run", 0},
+                                   {"bomb_jump", 0},
+                                   {"bomb_land", 0},
+                                   {"bomb_fallland", 0},
+                                   {"bomb_detonate", 0},
+                                   {"attract_idle", 0},
+                                   {"attract_tiptoe", 0},
+                                   {"attract_walk", 0},
+                                   {"attract_run", 0},
+                                   {"attract_jump", 0},
+                                   {"attract_land", 0},
+                                   {"attract_fallland", 0},
+                                   {"glide_jump", 0},
+                                   {"glide_land", 0},
+                                   {"gasmask_on", 0},
+                                   {"gasmask_off", 0},
+                                   {"attacked25", 0},
+                                   {"attacked26", 0},
+                                   {"attacked27", 0},
+                                   {"attacked28", 0},
+                                   {"attacked29", 0},
+                                   {"attacked30", 0},
+                                   {"attacked31", 0},
+                                   {"attacked32", 0},
+                                   {"attacked33", 0},
+                                   {"attacked34", 0},
+                                   {"attacked35", 0},
+                                   {"attacked36", 0},
+                                   {"attacked37", 0},
+                                   {"attacked38", 0},
+                                   {"attacked39", 0},
+                                   {"attacked40", 0},
+                                   {"whip_crack", 0},
+                                   {"whip_crack_left", 0},
+                                   {"whip_crack_right", 0},
+                                   {"cower", 0},
+                                   {"zap_em", 0}};
+// GLOBAL: LEGOBATMAN 0x00942cb0
+SGO_Action_s *g_unk00942cb0 = &g_unk00941f90[1];
+// GLOBAL: LEGOBATMAN 0x00942cb8
+EXTRAACTIONDATA_s g_unk00942cb8[38] = {
+    {"run1", 3},
+    {"idle1", 1},
+    {"interface1", 24},
+    {"deactivated1", 65},
+    {"fall1", 5},
+    {"fire1", 2},
+    {"force1", 11},
+    {"walk1", 0},
+    {"tiptoe1", 4},
+    {"jump1", 6},
+    {"land1", 7},
+    {"shoot1", 22},
+    {"block", 26},
+    {"takehit1", 61},
+    {"punch", 81},
+    {"punch1", 81},
+    {"punch2", 85},
+    {"punch3", 86},
+    {"trooperaccess", 69},
+    {"throw1", 101},
+    {"hunteraccess", 70},
+    {"stun1", 167},
+    {"stunned1", 170},
+    {"ride", 108},
+    {"stun_die", 186},
+    {"ride_generic", 108},
+    {"ride_generic_offset", 112},
+    {"ride_armsbyside", 131},
+    {"ride_stickfront", 132},
+    {"ride_stickside", 134},
+    {"ride_bike", 193},
+    {"ride_standing", 194},
+    {"ride_scooter", 195},
+    {"ride_ws_idle", 196},
+    {"ride_ws_walk", 197},
+    {"ride_ws_attack", 297},
+    {"ride_ws_attack2", 298},
+    {0, 0},
 };
 // GLOBAL: LEGOBATMAN 0x00942de8
 f32 lightning_sizew[2] = {0.02f, 0.02f};
@@ -632,6 +1229,8 @@ struct __declspec(align(16)) NUVEC4 {
   NUVEC4 operator*(f32 s) const;
   void NormaliseXYZ();
 };
+
+extern NUVEC4 g_unk00942ed0;
 
 // NUVEC4's copy constructor, under the name batman/hub_unk.cpp gives it.
 struct Vec4Rot_492b00 {
@@ -1673,11 +2272,9 @@ f32 FUN_004ba060(GameObject_s *go, f32 x) {
   return x / obj->character_data->game_character->run_speed;
 }
 
-// GLOBAL: LEGOBATMAN 0x0094176c
 extern CHARCONTEXTINFO *CInfo;
 
-// GLOBAL: LEGOBATMAN 0x009cf40c
-JObj *g_unk009cf40c;
+extern JObj *g_unk009cf40c;
 // GLOBAL: LEGOBATMAN 0x00936544
 extern u16 id_HOVERGUNKER;
 // GLOBAL: LEGOBATMAN 0x009677f4
@@ -2683,7 +3280,6 @@ u16 SeekRot(u16 current, u16 target, f32 rate);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 void APIObjectVelocities(GameObject_s *object);
 void GameObjectOrigin(GameObject_s *object);
-extern NUVEC4 g_unk00942ed0;
 extern f32 FRAMETIME;
 
 #define OF(T, off) (*(T *)(o + (off)))
@@ -3496,8 +4092,6 @@ extern void AddPickups(i32 type, i32 a, i32 b, i32 c, nuvec_s *pos,
 extern i32 BonusArea;
 extern i32 Arcade;
 struct SGO_Action_s;
-// GLOBAL: LEGOBATMAN 0x00942cb0
-extern SGO_Action_s *g_unk00942cb0;
 
 struct Unk4be910Config {
   i32 pad0;
@@ -8291,353 +8885,6 @@ void GameCam_NewShake(GAMECAMERA_s *camera, float amount, float duration,
                       float speed);
 void NewBuzz(void *pad, f32 time, i32 frames);
 
-// FUNCTION: LEGOBATMAN 0x004c7390
-// from saga-pc legogame/move.cpp ForcePushCode (object in eax); LB1 starts the
-// push here too (saga does that in FindForcePushTarget)
-static void ForcePushCode(MoveObj *object, i32 pressed, i32 held) {
-  MoveObj *initial_target;
-  MoveObj *target;
-  f32 remaining;
-  if (object->character_context == 0x1b) {
-    AlertSurroundingCreatures((GameObject_s *)object,
-                              &object->collision_position, 0);
-    if (object->pad->wbits.forced_flag) {
-      held = 1;
-    }
-    object->e20.glowing = 1;
-    initial_target = object->force_target;
-    if (initial_target != NULL) {
-      if (initial_target->character_context == 0xf ||
-          initial_target->character_context == 0x68) {
-        object->force_target = NULL;
-        Unk_ResetJumpCamera((Unk4c6980Obj *)object, 0);
-      } else if (!initial_target->b1fc.in_use ||
-                 !initial_target->b1fc.character || initial_target->dead != 0) {
-        object->force_target = NULL;
-      } else if (!object->e20.take_over && !object->e20.highlight_only &&
-                 initial_target->character_context != 0x1c) {
-        object->force_target = NULL;
-        Unk_ResetJumpCamera((Unk4c6980Obj *)object, 0);
-      }
-    }
-    if (object->force_target != NULL) {
-      target = object->force_target;
-      SetObjAsHeadTarget((GameObject_s *)object, (GameObject_s *)target, 3,
-                         1.0f, 0.0f, 0.0f);
-      SetObjAsHeadTarget((GameObject_s *)target, (GameObject_s *)object, 3,
-                         1.0f, 0.0f, 0.0f);
-      if (object->e20.highlight_only) {
-        object->glow.glow_pending = target;
-        object->glow.glow_pending_kind = 2;
-        if (object->glow.glow_pending != NULL && object->e20.lightning) {
-          DrawLightningBolts(object, target, 0);
-        }
-      } else {
-        f32 duration;
-        i32 throw_target;
-        if (target != NULL) {
-          NewRumble(target->pad->bound_pad,
-                    (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.4f), 0);
-          if (object->e20.lightning) {
-            DrawLightningBolts(object, target, 1);
-          }
-        }
-        object->glow.glow_pending = target;
-        object->glow.glow_pending_kind = 2;
-        if (target->character_context != 0x1c ||
-            (target->character_data->model_flags & 0x20) != 0 ||
-            target->model->data->anims[target->context_animation] == 0 ||
-            CurrentAnim((ANIMPACKET_s *)&target->anim_packet) ==
-                target->context_animation) {
-          object->context_timer = object->context_timer + FRAMETIME;
-        }
-        NewRumble(object->pad->bound_pad,
-                  (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.4f), 0);
-        if (object->e20.take_over) {
-          duration = ForcePushMindTrickDuration;
-        } else if (object->e20.choke || object->e20.lightning) {
-          duration = ForcePushStrongDuration;
-        } else {
-          duration = ForcePushDuration;
-        }
-        throw_target = 0;
-        object->context_phase = 0;
-        if (object->b1fc.player && (object->flags_1f8_word & 0x40000) == 0 &&
-            ForcePush_Waft != 0 && !target->b1fc.player &&
-            object->context_timer >= (f64)0.2f &&
-            object->pad->input_magnitude > 0.0f &&
-            (!object->e20.lightning ||
-             (target->character_data->config->flags_13c & 0x4000) == 0) &&
-            (object->e20.choke || object->e20.lightning)) {
-          i32 difference;
-          object->context_phase = 1;
-          object->external_force_x =
-              NuSinApprox(object->facing_angle) * 0.5 + object->position.x;
-          object->external_force_y =
-              (object->f188 - object->f17c) * 0.0 + object->f17c;
-          object->external_force_z =
-              NuCosApprox(object->facing_angle) * 0.5 + object->position.z;
-          difference =
-              RotDiff(GamePad_InputAngle((GameObject_s *)object,
-                                         (GAMEPAD_s *)object->pad),
-                      NuAtan2D(target->position.x - object->position.x,
-                               target->position.z - object->position.z));
-          if (abs(difference) < 0xaaa) {
-            throw_target = 1;
-          } else if (object->context_timer >= duration - (f64)0.3f) {
-            object->context_timer = duration - (f64)0.3f;
-          }
-        }
-        if (object->context_timer >= duration ||
-            (!object->e20.choke && !object->e20.lightning &&
-             !object->e20.take_over && object->context_timer >= (f64)0.2f &&
-             initial_target->contact_count != 0 &&
-             MoveFabs(initial_target->contact_normal_y) <
-                 NuSinApprox(0x6aaa))) {
-          if (throw_target != 0) {
-            i32 angle;
-            f32 speed;
-            object->context_id = -1;
-            object->force_target = NULL;
-            object->pad->wbits.forced_flag = 0;
-            object->force_action_target = NULL;
-            target->force_target = NULL;
-            Unk_ResetJumpCamera((Unk4c6980Obj *)target, 0);
-            if (throw_target == 1) {
-              PlaySfx("JForcePush", &object->collision_position);
-              KillRumble((GameObject_s *)object);
-              PlayHurtSfx((GameObject_s *)target);
-              GameCam_NewShake(NULL, 0.75f, 0.75f, 1.0f);
-              target->character_context = 0x5f;
-              if (target->model->data->i2e4 != 0) {
-                target->context_animation = 0xb9;
-                ResetAnimPacket((ANIMPACKET_s *)&target->anim_packet, -1);
-              } else if (target->model->data->i14 != 0) {
-                target->context_animation = 5;
-              }
-              target->current_hp = 1;
-              target->context_timer = 0.0f;
-              target->context_duration = 2.0f;
-              angle = NuAtan2D(
-                  target->collision_position.x - object->collision_position.x,
-                  target->collision_position.z - object->collision_position.z);
-              speed = (qrand() * (f64)(1.0f / 65535.0f) * 0.4f + 0.8f) *
-                      CombatReactionHorizontalScale;
-              target->external_force_x = NuSinApprox(angle) * speed;
-              target->external_force_z = NuCosApprox(angle) * speed;
-              target->v9e4.b9 = 0;
-              target->velocity_y =
-                  (qrand() * (f64)(1.0f / 65535.0f) * 0.4f + 0.8f) *
-                  CombatReactionVerticalScale;
-              if (object->player_index != 0 && object->player_index != 1) {
-                target->hit_variant = -1;
-              } else {
-                target->hit_variant = object->player_index;
-              }
-              SetFlicker((GameObject_s *)target, 0.4f);
-            }
-          } else {
-            if (!object->e20.take_over &&
-                ((target->character_data->model_flags & 0x10) == 0 ||
-                 target->max_hitpoints <= 1)) {
-              i32 immune;
-              i32 damage;
-              if (FreePlay != 0 && object->e20.lightning &&
-                  (target->character_data->config->flags_13c & 0x4000) != 0) {
-                immune = 1;
-                damage = 0;
-              } else {
-                immune = 0;
-                damage = 1;
-                if (target->player_index == -1) {
-                  damage = target->current_hp;
-                }
-              }
-              if (ObjHitObj((GameObject_s *)object, (GameObject_s *)target,
-                            damage, 0, 0, 1) != 2) {
-                i32 angle;
-                if (object->e20.choke && immune == 0) {
-                  target->fall_animation_timer = 0.2f;
-                }
-                angle = NuAtan2D(target->collision_position.x -
-                                     object->collision_position.x,
-                                 target->collision_position.z -
-                                     object->collision_position.z);
-                target->velocity_x = NuSinApprox(angle) * 3.0;
-                target->velocity_z = NuCosApprox(angle) * 3.0;
-              }
-              {
-                MoveObj *cleanup_target = object->force_target;
-                if (cleanup_target != NULL) {
-                  cleanup_target->force_target = NULL;
-                  Unk_ResetJumpCamera((Unk4c6980Obj *)cleanup_target, 0);
-                }
-              }
-              object->force_target = NULL;
-              object->pad->wbits.forced_flag = 0;
-              object->force_action_target = NULL;
-            } else {
-              if (object->e20.take_over) {
-                if (DeactivatePlayer((GameObject_s *)target, 5.0f, NULL) != 0) {
-                  target->action_movement_state = 1;
-                  target->context_hover_target_y =
-                      qrand() * (f64)(1.0f / 65535.0f) * 0.3f + 0.2f;
-                }
-              } else {
-                DeactivatePlayer((GameObject_s *)target, Unk009612e4, NULL);
-              }
-              NewBuzz(object->pad->bound_pad, 0.1f, 0);
-              GameCam_Blend((GAMECAMERA_s *)GameCam, 0.5f, 0.0f, 1);
-            }
-          }
-          object->context_duration = 0.0f;
-          GameCam_HitJudder();
-        }
-      }
-    }
-    if (object->context_duration >= (f64)0.2f && held != 0 &&
-        object->force_target != NULL) {
-      remaining = object->context_duration - FRAMETIME;
-      object->context_duration = remaining;
-      if (remaining <= (f64)0.2f) {
-        object->context_duration = 0.2f;
-      }
-    } else if ((object->flags_1f8_word & 0x40000) == 0) {
-      remaining = object->context_duration - FRAMETIME;
-      object->context_duration = remaining;
-      if (remaining <= 0.0f) {
-        target = object->force_target;
-        if (object->context_timer >= (f64)0.4f && target != NULL &&
-            target->b1fc.in_use && target->dead == 0 &&
-            (object->character_data->model_flags & 0x10) != 0) {
-          DeactivatePlayer((GameObject_s *)target, Unk009612e4 * 0.5, NULL);
-          NewRumble(object->pad->bound_pad, 0.5f, 0);
-        }
-        FUN_004c6fa0((GameObject_s *)object, 0);
-        if (object->e20.choke && target != NULL) {
-          target->fall_animation_timer = 0.2f;
-        }
-      }
-    }
-  } else if (object->pad->wbits.forced_flag && object->ground_flags != 0 &&
-             (object->character_context == 0xff ||
-              (((MoveCInfo *)CInfo)[(i8)object->character_context].flags & 4) !=
-                  0 ||
-              object->character_context == 6 ||
-              object->character_context == 7)) {
-    i32 choke_style;
-    i32 second_style;
-    i32 selected_direct;
-    i32 candidate_direct;
-    i32 index;
-    MoveObj *best;
-    MoveObj *candidate;
-    f32 best_distance;
-    f32 distance;
-    nuvec_s delta;
-    choke_style = object->character_data->config->flags_13c & 2;
-    second_style = object->character_data->config->flags_13c & 4;
-    selected_direct = 0;
-    if (object->pad->wbits.forced_flag && object->force_action_target != NULL) {
-      best = object->force_action_target;
-    } else {
-      best_distance = 1.5625f;
-      candidate = (MoveObj *)Obj;
-      best = NULL;
-      selected_direct = 0;
-      for (index = 0; index < HIGHGAMEOBJECT;
-           index++, candidate = (MoveObj *)((u8 *)candidate + 0x1648)) {
-        if (!candidate->b1fc.in_use || !candidate->b1fc.character ||
-            candidate->dead != 0 || candidate->character_context == 0x39 ||
-            candidate->character_context == 0x3c ||
-            candidate->character_context == 0x3b ||
-            candidate->model_draw_result == 0 ||
-            candidate->character_context == 0x17 ||
-            candidate->character_context == 0xf ||
-            candidate->character_context == 0x68 ||
-            candidate->character_context == 0x47 ||
-            candidate->character_context == 0x46) {
-          continue;
-        }
-        if ((((MoveCInfo *)CInfo)[(i8)candidate->character_context].flags &
-             0x8000) != 0) {
-          candidate_direct = 0;
-        }
-        if (choke_style != 0) {
-          if (second_style != 0) {
-            if (candidate->model->data->i150 == 0) {
-              continue;
-            }
-          } else if (candidate->model->data->i14c == 0) {
-            continue;
-          }
-        } else if ((candidate->character_data->model_flags & 0x10) == 0 &&
-                   candidate->model->data->i104 != 0) {
-          candidate_direct = 1;
-        } else if (candidate->model->data->i0ac == 0) {
-          if ((candidate->character_data->model_flags & 0x10) == 0 ||
-              candidate->model->data->i14 == 0) {
-            continue;
-          }
-        }
-        distance = NuVecDistSqr(&object->collision_position,
-                                &candidate->collision_position, &delta);
-        if (distance < best_distance) {
-          best_distance = distance;
-          best = candidate;
-          selected_direct = candidate_direct;
-        }
-      }
-    }
-    if (best != NULL) {
-      object->e20.glowing = 1;
-      object->glow.glow_pending = best;
-      object->glow.glow_pending_kind = 2;
-      SetObjAsHeadTarget((GameObject_s *)object, (GameObject_s *)best, 3, 1.0f,
-                         0.0f, 0.0f);
-      if (pressed != 0) {
-        object->context_timer = 0.0f;
-        object->force_target = best;
-        object->context_duration = 0.3f;
-        object->character_context = 0x1b;
-        GameCam_Blend((GAMECAMERA_s *)GameCam, 0.5f, 0.0f, 1);
-        if (selected_direct != 0) {
-          object->e20.take_over = 1;
-          object->e20.choke = 0;
-          object->e20.lightning = 0;
-          PlaySfx("ForceMindTrick", &object->collision_position);
-        } else {
-          object->e20.take_over = 0;
-          object->e20.lightning = 0;
-          if ((object->character_data->config->flags_13c & 2) != 0) {
-            object->e20.choke = 1;
-            if ((object->character_data->config->flags_13c & 4) != 0) {
-              object->e20.lightning = 1;
-              best->context_animation = 0x54;
-            } else {
-              object->e20.lightning = 0;
-              best->context_animation =
-                  best->model->data->i14c != 0 ? 0x53 : 0x41;
-            }
-          } else if ((best->character_data->model_flags & 0x10) != 0 &&
-                     best->model->data->i0ac == 0 &&
-                     best->model->data->i14 != 0) {
-            object->e20.choke = 0;
-            best->context_animation = 5;
-          } else {
-            object->e20.choke = 0;
-            best->context_animation = 0x2b;
-          }
-          best->force_target = object;
-          best->character_context = 0x1c;
-          FastWeaponIn((GameObject_s *)best, 1);
-          PlaySfx("JForcePush", &object->collision_position);
-        }
-      }
-    }
-  }
-}
-
 struct MoveObjectSys {
   char pad0[8];
   u64 line_of_sight[1]; // 0x08
@@ -9406,55 +9653,6 @@ void DrawForceBackEffect(nuhspecial_s *special) {
   }
 }
 static inline i32 ForceBack_Ignores(MoveObj *object);
-
-// FUNCTION: LEGOBATMAN 0x004c9e70
-// from saga-pc legogame/move.cpp ForcedBackCode
-void ForcedBackCode(MoveObj *object) {
-  f32 radius;
-  f32 distance;
-  if (ForceBackPos != NULL && !ForceBack_Ignores(object)) {
-    distance = NuVecDistSqr(&object->collision_position, ForceBackPos, NULL);
-  } else {
-    distance = 1000000.0f;
-  }
-  if (object->character_context == 0x22) {
-    object->context_hover_target_y += FRAMETIME;
-    if (object->context_timer > 0.0f) {
-      object->context_timer -= FRAMETIME;
-      if (object->context_timer < 0.0f) {
-        object->context_timer = 0.0f;
-      }
-    }
-    if (ForceBackPos == NULL ||
-        distance > (radius = ForceBackRadius + 0.2f) * radius) {
-      if (object->context_timer <= 0.0f) {
-        object->character_context = -1;
-        object->flags_1410 &= ~0x20000000;
-        object->ground_contact_grace_timer = 0.0f;
-        object->flags_e24 |= 0x2000;
-      }
-    } else if (ForceBackType == 4 && (f64)object->context_timer < (f64)0.2f) {
-      object->context_timer = 0.2f;
-    }
-    NewRumble(object->pad->bound_pad,
-              (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.6f), 0);
-  } else if (ForceBackPos != NULL && (GameObject_s *)object != ForceBackObj &&
-             (ForceBackType != 2 ||
-              (object->character_data->model_flags & 0x10) != 0) &&
-             (ForceBackType != 3 || ForceBackObj == NULL ||
-              ((MoveObj *)ForceBackObj)->force_target == object)) {
-    radius = (f32)((f64)ForceBackRadius - (f64)0.2f);
-    if (distance < radius * radius) {
-      Player_ClearContext((GameObject_s *)object, 1);
-      Player_ResetContexts((GameObject_s *)object);
-      object->context_timer = 0.5f;
-      object->context_hover_target_y = 0.0f;
-      object->character_context = 0x22;
-      object->context_animation = 5;
-      PlaySfx("JForcePush", &object->collision_position);
-    }
-  }
-}
 static void Unk004caa70Pick(Unk004caa70 *self, f32 x, i32 flag);
 // Keeps the register-convention Pick alive until its callers are ported.
 void MoveUnk4caa70Keep(Unk004caa70 *self, f32 x, i32 flag) {
@@ -12189,18 +12387,12 @@ void Cheat_SpecialHits(float damage, nuvec_s *position) {
     AddGameMessage(hits[qrand() / (0xffff / 14 + 1)], position, 0.0f, 0, 2.0f,
                    0xff, 0xff, 0xff, 0x47, 0.2f);
 }
-// GLOBAL: LEGOBATMAN 0x009ca80c
-GravityLevel *g_unk009ca80c;
-// GLOBAL: LEGOBATMAN 0x009ca810
-GravityLevel *g_unk009ca810;
-// GLOBAL: LEGOBATMAN 0x009ca878
-GravityLevel *g_unk009ca878;
-// GLOBAL: LEGOBATMAN 0x009ca85c
-GravityLevel *g_unk009ca85c;
-// GLOBAL: LEGOBATMAN 0x009ca860
-GravityLevel *g_unk009ca860;
-// GLOBAL: LEGOBATMAN 0x009ca864
-GravityLevel *g_unk009ca864;
+extern GravityLevel *g_unk009ca80c;
+extern GravityLevel *g_unk009ca810;
+extern GravityLevel *g_unk009ca878;
+extern GravityLevel *g_unk009ca85c;
+extern GravityLevel *g_unk009ca860;
+extern GravityLevel *g_unk009ca864;
 // GLOBAL: LEGOBATMAN 0x009364d4
 extern u16 id_MANBAT;
 // GLOBAL: LEGOBATMAN 0x009364d8
@@ -14502,6 +14694,353 @@ void AddSurfaceRipples(GameObject_s *o);
 
 #define OF(T, off) (*(T *)(object + (off)))
 
+// FUNCTION: LEGOBATMAN 0x004c7390
+// from saga-pc legogame/move.cpp ForcePushCode (object in eax); LB1 starts the
+// push here too (saga does that in FindForcePushTarget)
+static void ForcePushCode(MoveObj *object, i32 pressed, i32 held) {
+  MoveObj *initial_target;
+  MoveObj *target;
+  f32 remaining;
+  if (object->character_context == 0x1b) {
+    AlertSurroundingCreatures((GameObject_s *)object,
+                              &object->collision_position, 0);
+    if (object->pad->wbits.forced_flag) {
+      held = 1;
+    }
+    object->e20.glowing = 1;
+    initial_target = object->force_target;
+    if (initial_target != NULL) {
+      if (initial_target->character_context == 0xf ||
+          initial_target->character_context == 0x68) {
+        object->force_target = NULL;
+        Unk_ResetJumpCamera((Unk4c6980Obj *)object, 0);
+      } else if (!initial_target->b1fc.in_use ||
+                 !initial_target->b1fc.character || initial_target->dead != 0) {
+        object->force_target = NULL;
+      } else if (!object->e20.take_over && !object->e20.highlight_only &&
+                 initial_target->character_context != 0x1c) {
+        object->force_target = NULL;
+        Unk_ResetJumpCamera((Unk4c6980Obj *)object, 0);
+      }
+    }
+    if (object->force_target != NULL) {
+      target = object->force_target;
+      SetObjAsHeadTarget((GameObject_s *)object, (GameObject_s *)target, 3,
+                         1.0f, 0.0f, 0.0f);
+      SetObjAsHeadTarget((GameObject_s *)target, (GameObject_s *)object, 3,
+                         1.0f, 0.0f, 0.0f);
+      if (object->e20.highlight_only) {
+        object->glow.glow_pending = target;
+        object->glow.glow_pending_kind = 2;
+        if (object->glow.glow_pending != NULL && object->e20.lightning) {
+          DrawLightningBolts(object, target, 0);
+        }
+      } else {
+        f32 duration;
+        i32 throw_target;
+        if (target != NULL) {
+          NewRumble(target->pad->bound_pad,
+                    (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.4f), 0);
+          if (object->e20.lightning) {
+            DrawLightningBolts(object, target, 1);
+          }
+        }
+        object->glow.glow_pending = target;
+        object->glow.glow_pending_kind = 2;
+        if (target->character_context != 0x1c ||
+            (target->character_data->model_flags & 0x20) != 0 ||
+            target->model->data->anims[target->context_animation] == 0 ||
+            CurrentAnim((ANIMPACKET_s *)&target->anim_packet) ==
+                target->context_animation) {
+          object->context_timer = object->context_timer + FRAMETIME;
+        }
+        NewRumble(object->pad->bound_pad,
+                  (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.4f), 0);
+        if (object->e20.take_over) {
+          duration = ForcePushMindTrickDuration;
+        } else if (object->e20.choke || object->e20.lightning) {
+          duration = ForcePushStrongDuration;
+        } else {
+          duration = ForcePushDuration;
+        }
+        throw_target = 0;
+        object->context_phase = 0;
+        if (object->b1fc.player && (object->flags_1f8_word & 0x40000) == 0 &&
+            ForcePush_Waft != 0 && !target->b1fc.player &&
+            object->context_timer >= (f64)0.2f &&
+            object->pad->input_magnitude > 0.0f &&
+            (!object->e20.lightning ||
+             (target->character_data->config->flags_13c & 0x4000) == 0) &&
+            (object->e20.choke || object->e20.lightning)) {
+          i32 difference;
+          object->context_phase = 1;
+          object->external_force_x =
+              NuSinApprox(object->facing_angle) * 0.5 + object->position.x;
+          object->external_force_y =
+              (object->f188 - object->f17c) * 0.0 + object->f17c;
+          object->external_force_z =
+              NuCosApprox(object->facing_angle) * 0.5 + object->position.z;
+          difference =
+              RotDiff(GamePad_InputAngle((GameObject_s *)object,
+                                         (GAMEPAD_s *)object->pad),
+                      NuAtan2D(target->position.x - object->position.x,
+                               target->position.z - object->position.z));
+          if (abs(difference) < 0xaaa) {
+            throw_target = 1;
+          } else if (object->context_timer >= duration - (f64)0.3f) {
+            object->context_timer = duration - (f64)0.3f;
+          }
+        }
+        if (object->context_timer >= duration ||
+            (!object->e20.choke && !object->e20.lightning &&
+             !object->e20.take_over && object->context_timer >= (f64)0.2f &&
+             initial_target->contact_count != 0 &&
+             MoveFabs(initial_target->contact_normal_y) <
+                 NuSinApprox(0x6aaa))) {
+          if (throw_target != 0) {
+            i32 angle;
+            f32 speed;
+            object->context_id = -1;
+            object->force_target = NULL;
+            object->pad->wbits.forced_flag = 0;
+            object->force_action_target = NULL;
+            target->force_target = NULL;
+            Unk_ResetJumpCamera((Unk4c6980Obj *)target, 0);
+            if (throw_target == 1) {
+              PlaySfx("JForcePush", &object->collision_position);
+              KillRumble((GameObject_s *)object);
+              PlayHurtSfx((GameObject_s *)target);
+              GameCam_NewShake(NULL, 0.75f, 0.75f, 1.0f);
+              target->character_context = 0x5f;
+              if (target->model->data->i2e4 != 0) {
+                target->context_animation = 0xb9;
+                ResetAnimPacket((ANIMPACKET_s *)&target->anim_packet, -1);
+              } else if (target->model->data->i14 != 0) {
+                target->context_animation = 5;
+              }
+              target->current_hp = 1;
+              target->context_timer = 0.0f;
+              target->context_duration = 2.0f;
+              angle = NuAtan2D(
+                  target->collision_position.x - object->collision_position.x,
+                  target->collision_position.z - object->collision_position.z);
+              speed = (qrand() * (f64)(1.0f / 65535.0f) * 0.4f + 0.8f) *
+                      CombatReactionHorizontalScale;
+              target->external_force_x = NuSinApprox(angle) * speed;
+              target->external_force_z = NuCosApprox(angle) * speed;
+              target->v9e4.b9 = 0;
+              target->velocity_y =
+                  (qrand() * (f64)(1.0f / 65535.0f) * 0.4f + 0.8f) *
+                  CombatReactionVerticalScale;
+              if (object->player_index != 0 && object->player_index != 1) {
+                target->hit_variant = -1;
+              } else {
+                target->hit_variant = object->player_index;
+              }
+              SetFlicker((GameObject_s *)target, 0.4f);
+            }
+          } else {
+            if (!object->e20.take_over &&
+                ((target->character_data->model_flags & 0x10) == 0 ||
+                 target->max_hitpoints <= 1)) {
+              i32 immune;
+              i32 damage;
+              if (FreePlay != 0 && object->e20.lightning &&
+                  (target->character_data->config->flags_13c & 0x4000) != 0) {
+                immune = 1;
+                damage = 0;
+              } else {
+                immune = 0;
+                damage = 1;
+                if (target->player_index == -1) {
+                  damage = target->current_hp;
+                }
+              }
+              if (ObjHitObj((GameObject_s *)object, (GameObject_s *)target,
+                            damage, 0, 0, 1) != 2) {
+                i32 angle;
+                if (object->e20.choke && immune == 0) {
+                  target->fall_animation_timer = 0.2f;
+                }
+                angle = NuAtan2D(target->collision_position.x -
+                                     object->collision_position.x,
+                                 target->collision_position.z -
+                                     object->collision_position.z);
+                target->velocity_x = NuSinApprox(angle) * 3.0;
+                target->velocity_z = NuCosApprox(angle) * 3.0;
+              }
+              {
+                MoveObj *cleanup_target = object->force_target;
+                if (cleanup_target != NULL) {
+                  cleanup_target->force_target = NULL;
+                  Unk_ResetJumpCamera((Unk4c6980Obj *)cleanup_target, 0);
+                }
+              }
+              object->force_target = NULL;
+              object->pad->wbits.forced_flag = 0;
+              object->force_action_target = NULL;
+            } else {
+              if (object->e20.take_over) {
+                if (DeactivatePlayer((GameObject_s *)target, 5.0f, NULL) != 0) {
+                  target->action_movement_state = 1;
+                  target->context_hover_target_y =
+                      qrand() * (f64)(1.0f / 65535.0f) * 0.3f + 0.2f;
+                }
+              } else {
+                DeactivatePlayer((GameObject_s *)target, Unk009612e4, NULL);
+              }
+              NewBuzz(object->pad->bound_pad, 0.1f, 0);
+              GameCam_Blend((GAMECAMERA_s *)GameCam, 0.5f, 0.0f, 1);
+            }
+          }
+          object->context_duration = 0.0f;
+          GameCam_HitJudder();
+        }
+      }
+    }
+    if (object->context_duration >= (f64)0.2f && held != 0 &&
+        object->force_target != NULL) {
+      remaining = object->context_duration - FRAMETIME;
+      object->context_duration = remaining;
+      if (remaining <= (f64)0.2f) {
+        object->context_duration = 0.2f;
+      }
+    } else if ((object->flags_1f8_word & 0x40000) == 0) {
+      remaining = object->context_duration - FRAMETIME;
+      object->context_duration = remaining;
+      if (remaining <= 0.0f) {
+        target = object->force_target;
+        if (object->context_timer >= (f64)0.4f && target != NULL &&
+            target->b1fc.in_use && target->dead == 0 &&
+            (object->character_data->model_flags & 0x10) != 0) {
+          DeactivatePlayer((GameObject_s *)target, Unk009612e4 * 0.5, NULL);
+          NewRumble(object->pad->bound_pad, 0.5f, 0);
+        }
+        FUN_004c6fa0((GameObject_s *)object, 0);
+        if (object->e20.choke && target != NULL) {
+          target->fall_animation_timer = 0.2f;
+        }
+      }
+    }
+  } else if (object->pad->wbits.forced_flag && object->ground_flags != 0 &&
+             (object->character_context == 0xff ||
+              (((MoveCInfo *)CInfo)[(i8)object->character_context].flags & 4) !=
+                  0 ||
+              object->character_context == 6 ||
+              object->character_context == 7)) {
+    i32 choke_style;
+    i32 second_style;
+    i32 selected_direct;
+    i32 candidate_direct;
+    i32 index;
+    MoveObj *best;
+    MoveObj *candidate;
+    f32 best_distance;
+    f32 distance;
+    nuvec_s delta;
+    choke_style = object->character_data->config->flags_13c & 2;
+    second_style = object->character_data->config->flags_13c & 4;
+    selected_direct = 0;
+    if (object->pad->wbits.forced_flag && object->force_action_target != NULL) {
+      best = object->force_action_target;
+    } else {
+      best_distance = 1.5625f;
+      candidate = (MoveObj *)Obj;
+      best = NULL;
+      selected_direct = 0;
+      for (index = 0; index < HIGHGAMEOBJECT;
+           index++, candidate = (MoveObj *)((u8 *)candidate + 0x1648)) {
+        if (!candidate->b1fc.in_use || !candidate->b1fc.character ||
+            candidate->dead != 0 || candidate->character_context == 0x39 ||
+            candidate->character_context == 0x3c ||
+            candidate->character_context == 0x3b ||
+            candidate->model_draw_result == 0 ||
+            candidate->character_context == 0x17 ||
+            candidate->character_context == 0xf ||
+            candidate->character_context == 0x68 ||
+            candidate->character_context == 0x47 ||
+            candidate->character_context == 0x46) {
+          continue;
+        }
+        if ((((MoveCInfo *)CInfo)[(i8)candidate->character_context].flags &
+             0x8000) != 0) {
+          candidate_direct = 0;
+        }
+        if (choke_style != 0) {
+          if (second_style != 0) {
+            if (candidate->model->data->i150 == 0) {
+              continue;
+            }
+          } else if (candidate->model->data->i14c == 0) {
+            continue;
+          }
+        } else if ((candidate->character_data->model_flags & 0x10) == 0 &&
+                   candidate->model->data->i104 != 0) {
+          candidate_direct = 1;
+        } else if (candidate->model->data->i0ac == 0) {
+          if ((candidate->character_data->model_flags & 0x10) == 0 ||
+              candidate->model->data->i14 == 0) {
+            continue;
+          }
+        }
+        distance = NuVecDistSqr(&object->collision_position,
+                                &candidate->collision_position, &delta);
+        if (distance < best_distance) {
+          best_distance = distance;
+          best = candidate;
+          selected_direct = candidate_direct;
+        }
+      }
+    }
+    if (best != NULL) {
+      object->e20.glowing = 1;
+      object->glow.glow_pending = best;
+      object->glow.glow_pending_kind = 2;
+      SetObjAsHeadTarget((GameObject_s *)object, (GameObject_s *)best, 3, 1.0f,
+                         0.0f, 0.0f);
+      if (pressed != 0) {
+        object->context_timer = 0.0f;
+        object->force_target = best;
+        object->context_duration = 0.3f;
+        object->character_context = 0x1b;
+        GameCam_Blend((GAMECAMERA_s *)GameCam, 0.5f, 0.0f, 1);
+        if (selected_direct != 0) {
+          object->e20.take_over = 1;
+          object->e20.choke = 0;
+          object->e20.lightning = 0;
+          PlaySfx("ForceMindTrick", &object->collision_position);
+        } else {
+          object->e20.take_over = 0;
+          object->e20.lightning = 0;
+          if ((object->character_data->config->flags_13c & 2) != 0) {
+            object->e20.choke = 1;
+            if ((object->character_data->config->flags_13c & 4) != 0) {
+              object->e20.lightning = 1;
+              best->context_animation = 0x54;
+            } else {
+              object->e20.lightning = 0;
+              best->context_animation =
+                  best->model->data->i14c != 0 ? 0x53 : 0x41;
+            }
+          } else if ((best->character_data->model_flags & 0x10) != 0 &&
+                     best->model->data->i0ac == 0 &&
+                     best->model->data->i14 != 0) {
+            object->e20.choke = 0;
+            best->context_animation = 5;
+          } else {
+            object->e20.choke = 0;
+            best->context_animation = 0x2b;
+          }
+          best->force_target = object;
+          best->character_context = 0x1c;
+          FastWeaponIn((GameObject_s *)best, 1);
+          PlaySfx("JForcePush", &object->collision_position);
+        }
+      }
+    }
+  }
+}
+
 // ForcePushCode (0x4c7390) and ForceGlowCode (0x4ca4a0) are register-convention
 // statics of other files.
 // from saga-pc legogame/move.cpp MovePlayer_NETWORK
@@ -15692,6 +16231,55 @@ i32 NuAtan2D(f32 x, f32 z);
 extern i32 g_unk00ac7454;
 // GLOBAL: LEGOBATMAN 0x00965498
 extern i32 g_unk00965498;
+
+// FUNCTION: LEGOBATMAN 0x004c9e70
+// from saga-pc legogame/move.cpp ForcedBackCode
+void ForcedBackCode(MoveObj *object) {
+  f32 radius;
+  f32 distance;
+  if (ForceBackPos != NULL && !ForceBack_Ignores(object)) {
+    distance = NuVecDistSqr(&object->collision_position, ForceBackPos, NULL);
+  } else {
+    distance = 1000000.0f;
+  }
+  if (object->character_context == 0x22) {
+    object->context_hover_target_y += FRAMETIME;
+    if (object->context_timer > 0.0f) {
+      object->context_timer -= FRAMETIME;
+      if (object->context_timer < 0.0f) {
+        object->context_timer = 0.0f;
+      }
+    }
+    if (ForceBackPos == NULL ||
+        distance > (radius = ForceBackRadius + 0.2f) * radius) {
+      if (object->context_timer <= 0.0f) {
+        object->character_context = -1;
+        object->flags_1410 &= ~0x20000000;
+        object->ground_contact_grace_timer = 0.0f;
+        object->flags_e24 |= 0x2000;
+      }
+    } else if (ForceBackType == 4 && (f64)object->context_timer < (f64)0.2f) {
+      object->context_timer = 0.2f;
+    }
+    NewRumble(object->pad->bound_pad,
+              (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.6f), 0);
+  } else if (ForceBackPos != NULL && (GameObject_s *)object != ForceBackObj &&
+             (ForceBackType != 2 ||
+              (object->character_data->model_flags & 0x10) != 0) &&
+             (ForceBackType != 3 || ForceBackObj == NULL ||
+              ((MoveObj *)ForceBackObj)->force_target == object)) {
+    radius = (f32)((f64)ForceBackRadius - (f64)0.2f);
+    if (distance < radius * radius) {
+      Player_ClearContext((GameObject_s *)object, 1);
+      Player_ResetContexts((GameObject_s *)object);
+      object->context_timer = 0.5f;
+      object->context_hover_target_y = 0.0f;
+      object->character_context = 0x22;
+      object->context_animation = 5;
+      PlaySfx("JForcePush", &object->collision_position);
+    }
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x004d8380
 void Move_BEAST(GameObject_s *go) {

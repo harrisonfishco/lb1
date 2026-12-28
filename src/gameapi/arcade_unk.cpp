@@ -396,6 +396,3 @@ void FUN_00648850(i32 player_index, u32 *score, u32 previous_score) {
     Arcade_NeedTwoPlayers_Scale = 1.25f;
   }
 }
-
-// FUNCTION: LEGOBATMAN 0x00648940
-void Unk_00648940(void) {}

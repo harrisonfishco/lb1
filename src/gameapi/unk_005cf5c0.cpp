@@ -584,9 +584,8 @@ struct Vehicle005cfe60 {
 
 #define VEH005CFE60(obj) (*(Vehicle005cfe60 **)((obj) + 0x1144))
 
-static inline i32 HasAnim005cfe60(char *obj, i32 a) {
-  return (*(i32 **)(*(char **)(obj + 0x50) + 0xc))[a] != 0;
-}
+#define HASANIM005CFE60(obj, a)                                                \
+  ((*(i32 **)(*(char **)((obj) + 0x50) + 0xc))[a] != 0)
 
 // from saga-pc legoapi/jumping.cpp StartFallLand
 // FUNCTION: LEGOBATMAN 0x005cfe60
@@ -594,7 +593,7 @@ i32 FUN_005cfe60(struct MoveObj *obj_, i32 action) {
   char *obj = (char *)obj_;
   PlayLandSfx((GameObject_s *)obj, 0, 0);
   if (g_unk00960504 != -1) {
-    if (action != -1 && HasAnim005cfe60(obj, action)) {
+    if (action != -1 && HASANIM005CFE60(obj, action)) {
       *(i16 *)(obj + 0x9d0) = (i16)action;
     } else if (VEH005CFE60(obj) != 0 && VEH005CFE60(obj)->b14_3) {
       *(i16 *)(obj + 0x9d0) = g_unk009619a8;
@@ -603,19 +602,19 @@ i32 FUN_005cfe60(struct MoveObj *obj_, i32 action) {
     } else if (VEH005CFE60(obj) != 0 && VEH005CFE60(obj)->b14_7) {
       *(i16 *)(obj + 0x9d0) = g_unk009619b0;
     } else if (g_unk00ab39a4 != 0 && g_unk00ab39a4(obj) &&
-               g_unk009618d8 != -1 && HasAnim005cfe60(obj, g_unk009618d8)) {
+               g_unk009618d8 != -1 && HASANIM005CFE60(obj, g_unk009618d8)) {
       *(i16 *)(obj + 0x9d0) = g_unk009618d8;
     } else if (g_unk00ac757c != 0 && g_unk00ac757c(obj, 0) &&
-               g_unk009619e0 != -1 && HasAnim005cfe60(obj, g_unk009619e0)) {
+               g_unk009619e0 != -1 && HASANIM005CFE60(obj, g_unk009619e0)) {
       *(i16 *)(obj + 0x9d0) = g_unk009619e0;
-    } else if (g_unk009618d4 != -1 && HasAnim005cfe60(obj, g_unk009618d4)) {
+    } else if (g_unk009618d4 != -1 && HASANIM005CFE60(obj, g_unk009618d4)) {
       *(i16 *)(obj + 0x9d0) = g_unk009618d4;
-    } else if (g_unk009618c0 != -1 && HasAnim005cfe60(obj, g_unk009618c0)) {
+    } else if (g_unk009618c0 != -1 && HASANIM005CFE60(obj, g_unk009618c0)) {
       *(i16 *)(obj + 0x9d0) = g_unk009618c0;
     } else {
       *(i16 *)(obj + 0x9d0) = *(i16 *)(obj + 0x1642);
     }
-    if (HasAnim005cfe60(obj, *(i16 *)(obj + 0x9d0))) {
+    if (HASANIM005CFE60(obj, *(i16 *)(obj + 0x9d0))) {
       *(u8 *)(obj + 0x9db) = (u8)g_unk00960504;
       ResetAnimPacket((ANIMPACKET_s *)(obj + 8), -1);
       ResetMiniAnimPacket((struct MINIANIMPACKET_s *)(obj + 0x9f8), -1);
@@ -962,23 +961,16 @@ i32 FUN_005d0910(struct JObj *object) {
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 
-static inline i32 Unk_HasFlags_005d0a60(GameObject_s *obj, u32 flags) {
-  return obj &&
-         (*(u32 *)(*(char **)((char *)obj->character_data + 0x24) + 0x13c) &
-          flags);
-}
-
-static inline GameObject_s *Unk_FindPlayer_005d0a60(u32 flags) {
-  if (Unk_HasFlags_005d0a60(Player[0], flags))
-    return Player[0];
-  if (Unk_HasFlags_005d0a60(Player[1], flags))
-    return Player[1];
-  return 0;
-}
+#define HASFLAGS005D0A60(obj, flags)                                           \
+  ((obj) &&                                                                    \
+   (*(u32 *)(*(char **)((char *)(obj)->character_data + 0x24) + 0x13c) &       \
+    (flags)))
 
 // FUNCTION: LEGOBATMAN 0x005d0a60
 i32 FUN_005d0a60(void) {
-  GameObject_s *obj = Unk_FindPlayer_005d0a60(0x400000);
+  GameObject_s *obj = HASFLAGS005D0A60(Player[0], 0x400000)   ? Player[0]
+                      : HASFLAGS005D0A60(Player[1], 0x400000) ? Player[1]
+                                                              : 0;
   if (obj && (*(u8 *)((char *)obj + 0x1fc) & 0x80))
     return 1;
   return 0;
@@ -1199,10 +1191,6 @@ extern i16 g_unk009619d8;
 extern i16 g_unk009619dc;
 
 // from saga-pc legoapi/jumping.cpp JumpCode
-static inline bool ReachesSecondJumpHeight(GameObject_s *object) {
-  return g_unk00abe2d0 != 0 || object->velocity.y > 0.0f;
-}
-
 // FUNCTION: LEGOBATMAN 0x005d0dd0
 void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
               u32 animation_set, i32 action_pressed, i32 action_held,
@@ -1746,7 +1734,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
       } else if ((animation_set & 0x200) != 0) {
         FUN_005cf890((char *)object,
                      object->character_data->config->jump_height, 0);
-      } else if (ReachesSecondJumpHeight(object)) {
+      } else if ((g_unk00abe2d0 != 0 || object->velocity.y > 0.0f) != 0) {
         FUN_005cf890((char *)object,
                      object->character_data->config->second_jump_height, 0);
       } else {

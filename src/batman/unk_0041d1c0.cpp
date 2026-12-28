@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet). Runs to 0x0042cbd0:
 // calls with register arguments cross 0x004261c0, so it is one source file.
 
+#include "unk_0041d1c0.h"
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/apiobject_load.h"
@@ -12,6 +13,7 @@
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gameobject_unk.h"
+#include "../gameapi/gcdata_unk.h"
 #include "../gameapi/playerprogress_unk.h"
 #include "../gameapi/playplane_unk.h"
 #include "../gameapi/timer_unk.h"
@@ -28,6 +30,8 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "minikitcollection_unk.h"
+#include "unk_0040a860.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
@@ -437,8 +441,24 @@ u8 g_unk00936b68[4] = {2, 4, 6};
 u8 g_unk00936b6c[3] = {15, 16, 17};
 // GLOBAL: LEGOBATMAN 0x009c5880
 u32 g_unk009c5880[8] = {0};
+// GLOBAL: LEGOBATMAN 0x009c58a0
+COLLECTION_s g_unk009c58a0;
+// GLOBAL: LEGOBATMAN 0x009c58b8
+COLLECTION_s g_unk009c58b8;
 // GLOBAL: LEGOBATMAN 0x009c58d0
 f32 g_unk009c58d0 = 0.0f;
+// GLOBAL: LEGOBATMAN 0x009c58d4
+UnkCollection4f7920 g_unk009c58d4;
+// GLOBAL: LEGOBATMAN 0x009c58ec
+UnkCollection4f7920 g_unk009c58ec;
+// GLOBAL: LEGOBATMAN 0x009c591c
+HubCollectionView MiniKitCollection;
+// GLOBAL: LEGOBATMAN 0x009c5904
+COLLECTION_s g_unk009c5904;
+// GLOBAL: LEGOBATMAN 0x009c5934
+COLLECTION_s g_unk009c5934;
+// GLOBAL: LEGOBATMAN 0x009c594c
+Unk42d220Score g_unk009c594c[2];
 // GLOBAL: LEGOBATMAN 0x009c596c
 f32 DEFAULT_MOVE_RANGE = 0.0f;
 // GLOBAL: LEGOBATMAN 0x009c5974
@@ -504,51 +524,6 @@ void Unk_InlineUser_0041d1c0(f32 *v, f32 a, i32 i) {
 // Mac order: Collection_CheckDrivingVehicleFn, ..Floating.., ..Flying..,
 // VehicleArea_GetCollection, FixUpCharacters (after InitDefaultGame).
 
-typedef struct GCDATA_s { // size 0x240
-  void *f000;
-  i32 f004[7];
-  f32 f020[4];
-  i32 f030;
-  i32 f034[6];
-  f32 f04c[4];
-  i32 f05c[4];
-  u32 f06c;
-  i32 f070[2];
-  f32 f078[4];
-  i32 f088[4];
-  u32 f098;
-  i32 f09c;
-  f32 f0a0[31];
-  i32 f11c;
-  f32 f120[3];
-  f32 f12c[4];
-  i32 f13c[4];
-  u32 flags_lo : 13; // 0x14c
-  u32 floating : 1;
-  u32 flying : 1;
-  u32 flags_hi : 17;
-  i32 f150;
-  i32 f154[5];
-  f32 f168[10];
-  i32 f190;
-  i16 f194[34];
-  i16 f1d8;
-  i16 f1da;
-  i16 f1dc[18];
-  i8 f200[4];
-  i16 f204[16];
-  i16 f224;
-  i16 f226;
-  i8 f228[3];
-  i8 movement_type; // 0x22b
-  i8 f22c[4];
-  i32 f230;
-  u8 f234[4];
-  u16 f238;
-  u16 f23a;
-  i32 f23c;
-} GCDATA;
-
 struct GAMECHARACTERDATA_s;
 // GLOBAL: LEGOBATMAN 0x00acb82c
 extern GAMECHARACTERDATA_s *GCDataList;
@@ -587,14 +562,6 @@ i32 Collection_CheckFlyingVehicleFn(i32 id) {
 typedef struct COLLECTION_s COLLECTION;
 
 struct HubCollectionView;
-// GLOBAL: LEGOBATMAN 0x009c591c
-extern HubCollectionView MiniKitCollection;
-// GLOBAL: LEGOBATMAN 0x009c5904
-extern COLLECTION g_unk009c5904;
-// GLOBAL: LEGOBATMAN 0x009c5934
-extern COLLECTION g_unk009c5934;
-// GLOBAL: LEGOBATMAN 0x009c58a0
-extern COLLECTION g_unk009c58a0;
 
 // FUNCTION: LEGOBATMAN 0x0041d830
 COLLECTION *VehicleArea_GetCollection(AREADATA *area) {
@@ -908,8 +875,7 @@ extern i16 PlayerList[8];
 // GLOBAL: LEGOBATMAN 0x009cdd08
 extern u8 g_unk009cdd08[8];
 
-// GLOBAL: LEGOBATMAN 0x00ab3658
-PLAYERPROGRESS PlayerProgress[8];
+extern PLAYERPROGRESS PlayerProgress[8];
 
 // FUNCTION: LEGOBATMAN 0x0041e150
 i32 FUN_0041e150(i32 count) {
@@ -2421,8 +2387,7 @@ extern i32 g_unk00960578;
 extern "C" i32 IgnoreWallSplines;
 // GLOBAL: LEGOBATMAN 0x00960584
 extern i32 g_unk00960584;
-// GLOBAL: LEGOBATMAN 0x009ca870
-Unk4208f0Level *g_unk009ca870;
+extern Unk4208f0Level *g_unk009ca870;
 // GLOBAL: LEGOBATMAN 0x009e9530
 extern "C" i16 TerrImpact;
 // GLOBAL: LEGOBATMAN 0x009cac24
@@ -4653,6 +4618,205 @@ extern i32 VehicleArea;
 void NuRndrShadowDirCol(const NUVEC *direction, u32 colour, f32 near_distance,
                         f32 far_distance);
 
+// GLOBAL: LEGOBATMAN 0x00ab093c
+extern i32 Paused;
+
+// GLOBAL: LEGOBATMAN 0x00961b30
+extern i32 g_unk00961b30;
+
+i32 FUN_0059b990(void *model, void *character_data, void *animation,
+                 void *matrix, void *secondary, void *reflection, void *unused,
+                 void *auxiliary, void *object, u32 flags, void *joints,
+                 i32 joint_count, i32 paused, f32 frametime, void *output,
+                 void *callback, void *debris);
+
+void ResetShadowMapRendering(void);
+
+#define OF(T, p, o) (*(T *)((char *)(p) + (o)))
+
+void ConfigureComplexShadow(UnkShadowObj *object);
+
+struct GCDataView2 {
+  char pad0[4];
+  char *layers;
+  char pad8[0x234];
+  u8 layer_count;
+  char pad23d[3];
+};
+
+// GLOBAL: LEGOBATMAN 0x0096323c
+extern i32 g_unk0096323c;
+
+f32 FUN_0042e480(struct Unk42e480 *o);
+
+struct Unk429060Out {
+  u32 d[0x400];
+};
+
+// GLOBAL: LEGOBATMAN 0x00964e54
+extern i32 g_unk00964e54;
+
+void EnableShadowMapRendering(i32 enable);
+
+extern "C" void NuRndrStartReflectionRender(i32 value);
+
+struct GameObject_s;
+
+struct GameObject_s;
+
+void FUN_00439de0(i32, GameObject_s **);
+
+// GLOBAL: LEGOBATMAN 0x00960894
+extern WORLDINFO_s *WORLD;
+
+// GLOBAL: LEGOBATMAN 0x00960894
+extern WORLDINFO_s *WORLD;
+
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+
+// GLOBAL: LEGOBATMAN 0x0095ea64
+extern i32 MakeLayerList;
+
+extern "C" void NuRndrEndReflectionRender(void);
+
+// GLOBAL: LEGOBATMAN 0x00a9476c
+extern i32 drawcharactermodel_keepmergeaction;
+
+i32 GameDrawCharacterModel(char *model, void *animation, numtx_s *matrix,
+                           numtx_s *secondary, numtx_s *reflection,
+                           numtx_s *auxiliary, char *object, u32 flags,
+                           void *character_data);
+
+void FUN_007328a0(nuvec_s *position, f32 radius, i32 alpha, u16 pitch, u16 zero,
+                  u16 roll);
+
+// Called through a constant heavy wrapper that must not inline it.
+// FUNCTION: LEGOBATMAN 0x00429060
+__declspec(noinline) i32 GameDrawCharacterModel(
+    char *model, void *animation, numtx_s *matrix, numtx_s *secondary,
+    numtx_s *reflection, numtx_s *auxiliary, char *object, u32 flags,
+    void *character_data) {
+  numtx_s special_matrix;
+  numtx_s scaled_matrix;
+  numtx_s scaled_reflection;
+  Unk429060Out output_matrices;
+  i32 drag_bomb;
+  i32 complex_shadow;
+  i32 result;
+  i32 i;
+  i32 alpha;
+  f32 radius;
+  u8 level_alpha;
+  char *config;
+  drag_bomb = 0;
+  if (object != NULL &&
+      (OF(u8, OF(char *, OF(char *, object, 0x54), 0x24), 0x144) & 8) != 0 &&
+      Cheat_IsOn(&g_unk00936f10[CHEAT_TOWDEATHSTAR]) && g_unk0096323c != -1 &&
+      WORLD->lev_objs[g_unk0096323c].active != 0) {
+    ResetShadowMapRendering();
+    special_matrix = *matrix;
+    drag_bomb = 1;
+    NuSpecialDrawAt((nuhspecial_s *)&WORLD->lev_objs[g_unk0096323c].special,
+                    &special_matrix);
+    if (reflection != NULL) {
+      special_matrix = *reflection;
+      NuRndrStartReflectionRender(1);
+      NuSpecialDrawAt((nuhspecial_s *)&WORLD->lev_objs[g_unk0096323c].special,
+                      &special_matrix);
+      NuRndrEndReflectionRender();
+    }
+    nuvec_s half_scale;
+    half_scale.x = half_scale.y = half_scale.z = 0.5f;
+    scaled_matrix = *matrix;
+    matrix = &scaled_matrix;
+    NuMtxPreScale(matrix, &half_scale);
+    if (reflection != NULL) {
+      scaled_reflection = *reflection;
+      reflection = &scaled_reflection;
+      NuMtxPreScale(reflection, &half_scale);
+    }
+  }
+  complex_shadow = 0;
+  if (object != NULL && (OF(u32, OF(char *, object, 0x54), 4) & 0x10000) != 0) {
+    OF(u8, OF(char *, model, 4), 0x1a0) = 0;
+    if (reflection != NULL) {
+      ConfigureComplexShadow((UnkShadowObj *)object);
+      complex_shadow = 1;
+    }
+  } else {
+    OF(u8, OF(char *, model, 4), 0x1a0) = 1;
+  }
+  drawcharactermodel_keepmergeaction = g_unk009c5980;
+  (*(void **)&MakeLayerList) =
+      OF(void *, (GCDataView2 *)GCDataList, OF(i16, model, 0) * 0x240);
+  if (character_data == NULL && object != NULL) {
+    character_data = OF(void *, object, 0x54);
+  }
+  result = FUN_0059b990(
+      model, character_data, animation, matrix, secondary, reflection, NULL,
+      auxiliary, object, flags,
+      object != NULL && g_unk00961b30 != 0 ? object + 0x1470 : NULL,
+      object != NULL && g_unk00961b30 != 0 ? OF(u8, object, 0x15c5) : 0, Paused,
+      FRAMETIME, &output_matrices, (void *)FUN_00439de0, WORLD->p138);
+  if (result == 0) {
+    if (object != NULL && auxiliary != NULL && OF(i32, object, 0x1164) == 0) {
+      for (i = 0; i < 20; i++) {
+        if (OF(void *, model, 0x14 + i * 4) != NULL) {
+          auxiliary[i] = OF(numtx_s, object, 0xb8);
+          OF(nuvec_s, &auxiliary[i], 0x30) = OF(nuvec_s, object, 0x80);
+          auxiliary[i].m31 = auxiliary[i].m31 - (OF(f32, object, 0x1528) +
+                                                 OF(f32, object, 0x1524)) *
+                                                    OF(f32, object, 0xa8) * 0.5;
+        }
+      }
+    }
+  } else if (object == NULL ||
+             ((OF(u32, object, 0x1410) & 0x40000000) == 0 &&
+              (OF(u32, OF(char *, object, 0x54), 4) & 0x10000) == 0)) {
+    if (secondary != NULL && object != NULL) {
+      level_alpha = OF(u8, (char *)WORLD->current_level, 0xa9);
+      if (level_alpha > 0 && OF(f32, object, 0x1554) > 0.0f &&
+          OF(f32, object, 0x1450) > 0.0f &&
+          (OF(f32, object, 0x220) == -1.0f ||
+           (LayerTypes[OF(i8, object, 0x24f)].flags & 1) == 0) &&
+          g_unk00964e54 != 0) {
+        config = OF(char *, OF(char *, object, 0x54), 0x24);
+        if (OF(u8, config, 0x1da) < 0xff) {
+          alpha = OF(u8, config, 0x1da);
+        } else {
+          alpha = level_alpha;
+        }
+        if (alpha > 0) {
+          if (OF(f32, config, 0x120) < 99.0f) {
+            radius = OF(f32, config, 0x120);
+          } else {
+            radius = OF(f32, OF(char *, object, 0x54), 0x30);
+          }
+          if (radius > 0.0f) {
+            radius = FUN_0042e480((struct Unk42e480 *)object) * radius;
+            FUN_007328a0((nuvec_s *)&secondary->m30,
+                         OF(f32, object, 0xa8) * radius,
+                         (i32)(alpha * OF(f32, object, 0x1554) *
+                               OF(f32, object, 0x1450)),
+                         OF(u16, object, 0x159e), 0, OF(u16, object, 0x15a0));
+          }
+        }
+      }
+    }
+  }
+  if (complex_shadow != 0) {
+    ConfigureComplexShadow(NULL);
+  }
+  if (drag_bomb != 0) {
+    EnableShadowMapRendering(0);
+  }
+  return result;
+}
+
 // FUNCTION: LEGOBATMAN 0x004261c0
 void ConfigureComplexShadow(UnkShadowObj *object) {
   NUVEC direction;
@@ -4699,8 +4863,6 @@ struct EXTRAMODEL_s;
 extern i32 LEVELOBJECTCOUNT;
 // GLOBAL: LEGOBATMAN 0x00938378
 extern Unk426270Sc g_unk00938378[];
-// GLOBAL: LEGOBATMAN 0x00960894
-extern WORLDINFO_s *WORLD;
 struct APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
 void Unk_0061f120(i32 idx);
 void ExtraModels_MakeList(APICHARACTERMODELLIST_s *models, i32 count,
@@ -4782,8 +4944,6 @@ void FUN_00426270(void) {
   }
   g_unk00963c54 = -1;
 }
-// GLOBAL: LEGOBATMAN 0x00a95fe0
-extern f32 FRAMETIME;
 struct UnkAnimSceneList;
 // GLOBAL: LEGOBATMAN 0x029f4018
 extern UnkAnimSceneList PCDisplaySceneList;
@@ -4956,13 +5116,6 @@ struct CharSysView2 {
   char pad14[4];
   char *chars;
 };
-struct GCDataView2 {
-  char pad0[4];
-  char *layers;
-  char pad8[0x234];
-  u8 layer_count;
-  char pad23d[3];
-};
 
 struct NUHGOBJ_EVAL;
 i32 NuHGobjGetLayerIndex(const char *name, NUHGOBJ_EVAL *object);
@@ -5034,7 +5187,6 @@ struct Unk4269a0Obj {
 extern i32 g_unk009ca894;
 i32 FUN_005e76b0(struct Unk5e76b0Obj *o);
 i32 FUN_005e7810(struct Unk5e76b0Obj *o);
-struct GameObject_s;
 void SpecialMove_AdjustLayerBits(GameObject_s *object, u32 &bits);
 
 // FUNCTION: LEGOBATMAN 0x004269a0
@@ -5203,8 +5355,6 @@ static __declspec(noinline) void Unk_00426fc0(f32 *dst) {
 // Keeps Unk_00426fc0 alive and static until its caller is in this file.
 void Unk_InlineUser_00426fc0(f32 *dst) { Unk_00426fc0(dst); }
 
-#define OF(T, p, o) (*(T *)((char *)(p) + (o)))
-
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 // GLOBAL: LEGOBATMAN 0x0096069c
@@ -5257,7 +5407,6 @@ void ResetPlayerMoves(GameObject_s *object_) {
 }
 
 struct AISYS_s;
-struct GameObject_s;
 i32 NuStrICmp(const char *a, const char *b);
 void AIScriptProcessorInit(AISYS_s *system, AIPACKET_s *packet,
                            AISCRIPTPROCESS_s *processor, AICREATURE_s *creature,
@@ -5267,8 +5416,6 @@ void AIScriptProcessorInit(AISYS_s *system, AIPACKET_s *packet,
 void ResetAICreature(GameObject_s *obj, AISYS_s *sys);
 // GLOBAL: LEGOBATMAN 0x00ab3648
 extern i32 HIGHGAMEOBJECT;
-// GLOBAL: LEGOBATMAN 0x00960894
-extern WORLDINFO_s *WORLD;
 
 struct AICreatureView {
   char pad0[0x10];
@@ -6091,43 +6238,6 @@ void ResetAICreatures(AISYS_s *system) {
     object->reset_mode = 4;
   }
 }
-
-struct Unk429060Out {
-  u32 d[0x400];
-};
-// GLOBAL: LEGOBATMAN 0x0096323c
-extern i32 g_unk0096323c;
-// GLOBAL: LEGOBATMAN 0x00a9476c
-extern i32 drawcharactermodel_keepmergeaction;
-// GLOBAL: LEGOBATMAN 0x0095ea64
-extern i32 MakeLayerList;
-// GLOBAL: LEGOBATMAN 0x00961b30
-extern i32 g_unk00961b30;
-// GLOBAL: LEGOBATMAN 0x00964e54
-extern i32 g_unk00964e54;
-
-// GLOBAL: LEGOBATMAN 0x00a95fe0
-extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00ab093c
-extern i32 Paused;
-i32 GameDrawCharacterModel(char *model, void *animation, numtx_s *matrix,
-                           numtx_s *secondary, numtx_s *reflection,
-                           numtx_s *auxiliary, char *object, u32 flags,
-                           void *character_data);
-void EnableShadowMapRendering(i32 enable);
-void ResetShadowMapRendering(void);
-
-extern "C" void NuRndrStartReflectionRender(i32 value);
-extern "C" void NuRndrEndReflectionRender(void);
-void FUN_00439de0(i32, GameObject_s **);
-f32 FUN_0042e480(struct Unk42e480 *o);
-i32 FUN_0059b990(void *model, void *character_data, void *animation,
-                 void *matrix, void *secondary, void *reflection, void *unused,
-                 void *auxiliary, void *object, u32 flags, void *joints,
-                 i32 joint_count, i32 paused, f32 frametime, void *output,
-                 void *callback, void *debris);
-void FUN_007328a0(nuvec_s *position, f32 radius, i32 alpha, u16 pitch, u16 zero,
-                  u16 roll);
 GAMEPAD_s *GamePad_Allocate(void);
 void Unk4c51b0_Clear(struct Unk4c51b0 *p);
 void FUN_005f1380(char *o);
@@ -6226,129 +6336,6 @@ i32 InitCreature(GameObject_s *object_, i32 id, i32 parameter) {
   InitCreatureModelFlags((GameObject_s *)object);
   FUN_005f1380(object + 0xa20);
   return 1;
-}
-
-// Called through a constant heavy wrapper that must not inline it.
-// FUNCTION: LEGOBATMAN 0x00429060
-__declspec(noinline) i32 GameDrawCharacterModel(
-    char *model, void *animation, numtx_s *matrix, numtx_s *secondary,
-    numtx_s *reflection, numtx_s *auxiliary, char *object, u32 flags,
-    void *character_data) {
-  numtx_s special_matrix;
-  numtx_s scaled_matrix;
-  numtx_s scaled_reflection;
-  Unk429060Out output_matrices;
-  i32 drag_bomb;
-  i32 complex_shadow;
-  i32 result;
-  i32 i;
-  i32 alpha;
-  f32 radius;
-  u8 level_alpha;
-  char *config;
-  drag_bomb = 0;
-  if (object != NULL &&
-      (OF(u8, OF(char *, OF(char *, object, 0x54), 0x24), 0x144) & 8) != 0 &&
-      Cheat_IsOn(&g_unk00936f10[CHEAT_TOWDEATHSTAR]) && g_unk0096323c != -1 &&
-      WORLD->lev_objs[g_unk0096323c].active != 0) {
-    ResetShadowMapRendering();
-    special_matrix = *matrix;
-    drag_bomb = 1;
-    NuSpecialDrawAt((nuhspecial_s *)&WORLD->lev_objs[g_unk0096323c].special,
-                    &special_matrix);
-    if (reflection != NULL) {
-      special_matrix = *reflection;
-      NuRndrStartReflectionRender(1);
-      NuSpecialDrawAt((nuhspecial_s *)&WORLD->lev_objs[g_unk0096323c].special,
-                      &special_matrix);
-      NuRndrEndReflectionRender();
-    }
-    nuvec_s half_scale;
-    half_scale.x = half_scale.y = half_scale.z = 0.5f;
-    scaled_matrix = *matrix;
-    matrix = &scaled_matrix;
-    NuMtxPreScale(matrix, &half_scale);
-    if (reflection != NULL) {
-      scaled_reflection = *reflection;
-      reflection = &scaled_reflection;
-      NuMtxPreScale(reflection, &half_scale);
-    }
-  }
-  complex_shadow = 0;
-  if (object != NULL && (OF(u32, OF(char *, object, 0x54), 4) & 0x10000) != 0) {
-    OF(u8, OF(char *, model, 4), 0x1a0) = 0;
-    if (reflection != NULL) {
-      ConfigureComplexShadow((UnkShadowObj *)object);
-      complex_shadow = 1;
-    }
-  } else {
-    OF(u8, OF(char *, model, 4), 0x1a0) = 1;
-  }
-  drawcharactermodel_keepmergeaction = g_unk009c5980;
-  (*(void **)&MakeLayerList) =
-      OF(void *, (GCDataView2 *)GCDataList, OF(i16, model, 0) * 0x240);
-  if (character_data == NULL && object != NULL) {
-    character_data = OF(void *, object, 0x54);
-  }
-  result = FUN_0059b990(
-      model, character_data, animation, matrix, secondary, reflection, NULL,
-      auxiliary, object, flags,
-      object != NULL && g_unk00961b30 != 0 ? object + 0x1470 : NULL,
-      object != NULL && g_unk00961b30 != 0 ? OF(u8, object, 0x15c5) : 0, Paused,
-      FRAMETIME, &output_matrices, (void *)FUN_00439de0, WORLD->p138);
-  if (result == 0) {
-    if (object != NULL && auxiliary != NULL && OF(i32, object, 0x1164) == 0) {
-      for (i = 0; i < 20; i++) {
-        if (OF(void *, model, 0x14 + i * 4) != NULL) {
-          auxiliary[i] = OF(numtx_s, object, 0xb8);
-          OF(nuvec_s, &auxiliary[i], 0x30) = OF(nuvec_s, object, 0x80);
-          auxiliary[i].m31 = auxiliary[i].m31 - (OF(f32, object, 0x1528) +
-                                                 OF(f32, object, 0x1524)) *
-                                                    OF(f32, object, 0xa8) * 0.5;
-        }
-      }
-    }
-  } else if (object == NULL ||
-             ((OF(u32, object, 0x1410) & 0x40000000) == 0 &&
-              (OF(u32, OF(char *, object, 0x54), 4) & 0x10000) == 0)) {
-    if (secondary != NULL && object != NULL) {
-      level_alpha = OF(u8, (char *)WORLD->current_level, 0xa9);
-      if (level_alpha > 0 && OF(f32, object, 0x1554) > 0.0f &&
-          OF(f32, object, 0x1450) > 0.0f &&
-          (OF(f32, object, 0x220) == -1.0f ||
-           (LayerTypes[OF(i8, object, 0x24f)].flags & 1) == 0) &&
-          g_unk00964e54 != 0) {
-        config = OF(char *, OF(char *, object, 0x54), 0x24);
-        if (OF(u8, config, 0x1da) < 0xff) {
-          alpha = OF(u8, config, 0x1da);
-        } else {
-          alpha = level_alpha;
-        }
-        if (alpha > 0) {
-          if (OF(f32, config, 0x120) < 99.0f) {
-            radius = OF(f32, config, 0x120);
-          } else {
-            radius = OF(f32, OF(char *, object, 0x54), 0x30);
-          }
-          if (radius > 0.0f) {
-            radius = FUN_0042e480((struct Unk42e480 *)object) * radius;
-            FUN_007328a0((nuvec_s *)&secondary->m30,
-                         OF(f32, object, 0xa8) * radius,
-                         (i32)(alpha * OF(f32, object, 0x1554) *
-                               OF(f32, object, 0x1450)),
-                         OF(u16, object, 0x159e), 0, OF(u16, object, 0x15a0));
-          }
-        }
-      }
-    }
-  }
-  if (complex_shadow != 0) {
-    ConfigureComplexShadow(NULL);
-  }
-  if (drag_bomb != 0) {
-    EnableShadowMapRendering(0);
-  }
-  return result;
 }
 
 struct Unk429ab0Bits {
@@ -6916,18 +6903,7 @@ void DrawForceGlowSprite(nuvec_s *position, f32 radius, i32 model, f32 alpha,
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
 
-struct RemoteNumberText_unk {
-  i16 *character; // 0x00
-  f32 y;          // 0x04
-  f32 z;          // 0x08
-  f32 scale;      // 0x0c
-  f32 scale_add;  // 0x10
-};
-// GLOBAL: LEGOBATMAN 0x00935750
-RemoteNumberText_unk g_unk00935750[3] = {
-    {0, 0.04f, -0.0175f, 0.7f, 0.3f},
-    {(i16 *)&id_ROBIN, 0.0375f, -0.035f, 0.65f, 0.3f},
-    {(i16 *)&id_NIGHTWING, 0.0375f, -0.035f, 0.65f, 0.3f}};
+extern RemoteNumberText_unk g_unk00935750[3];
 // GLOBAL: LEGOBATMAN 0x00961974
 extern i16 g_unk00961974;
 // GLOBAL: LEGOBATMAN 0x00aca578
@@ -7588,50 +7564,3 @@ extern "C" void DrawGameObjectsDraw(i32 pass) {
   ResetShadowMapRendering();
   SetUnk0095e230(1);
 }
-
-// GLOBAL: LEGOBATMAN 0x00963cd0
-GCDATA g_unk00963cd0 = {
-    (void *)MakeLayerList_Index,
-    {0},
-    {0.2f, 0.2f, 0.2f, -0.2f},
-    -1,
-    {0},
-    {2.0f, 2.0f, 1.0f, 0.82f},
-    {0},
-    0x00ff0000,
-    {0},
-    {2.0f, 2.0f, 1.0f, 0.82f},
-    {0},
-    0x00ff0000,
-    0,
-    {0.1f,    0.0f,       1.0f,        2.0f,  3.0f,        0.75f, -5.0f, 0.0f,
-     2.0f,    1.0f,       1.0f,        2.0f,  1.0f,        1.0f,  5.0f,  0.0f,
-     0.3375f, 1.0471976f, 0.34906587f, 10.0f, -1.8325958f, 0.0f,  6.0f,  3.0f,
-     0.5f,    -0.5f,      1.0f,        1.0f,  1.0f,        1.0f,  1.0f},
-    0,
-    {99.0f, 1.0f, 0.5f},
-    {0.0f, 0.0f, 0.0f, 1.0f},
-    {0},
-    0,
-    0,
-    0,
-    0,
-    0,
-    {1, 1, 1, 1, 1},
-    {0.0f, 2.75f, 5.5f, 0.0f, 0.0f, 0.0f, 10.0f, 5.0f},
-    0x204,
-    {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
-    0x456,
-    -1,
-    {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
-    {32, 32, 32, 32},
-    {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
-    -1,
-    1,
-    {-1, -1, -1},
-    -1,
-    {-1, -1, -1, -1},
-    0,
-    {0xff, 0xff, 0xff, 0},
-    0xffff};

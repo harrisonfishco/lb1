@@ -297,7 +297,7 @@ void NuMtxMulR(NUMTX *m, NUMTX *m0, NUMTX *m1);
 void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
 
 // GLOBAL: LEGOBATMAN 0x008513fc
-extern f32 g_unk008513fc;
+extern const f32 g_unk008513fc;
 // GLOBAL: LEGOBATMAN 0x00a28c78
 extern f32 globaltime;
 // GLOBAL: LEGOBATMAN 0x00a28c7c

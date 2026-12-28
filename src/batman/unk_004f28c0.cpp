@@ -328,7 +328,7 @@ struct GameObject_s;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00944024
-extern const f32 g_unk00944024 = 0.25f;
+f32 g_unk00944024 = 0.25f;
 // GLOBAL: LEGOBATMAN 0x0085d378
 extern const f32 BlowupDetectRange = 1.7f;
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 rate);

@@ -42,7 +42,7 @@ NameFlag00672220 g_nameFlags00672220[10] = {
     {"stormtrooperhelmet", 0x0, 0x40000},
     {"batarang", 0x0, 0x20000000}};
 // GLOBAL: LEGOBATMAN 0x00968670
-f32 g_unk00968670[3] = {0.0f};
+f32 g_unk00968670[3] = {0.0f, 0.0f, 0.0f};
 // GLOBAL: LEGOBATMAN 0x009686c0
 static f32 g_unk009686c0 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00ad29f4

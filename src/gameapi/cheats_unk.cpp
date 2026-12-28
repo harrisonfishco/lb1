@@ -311,10 +311,9 @@ i32 CheatUnlocked(i32 cheat) {
   return 0;
 }
 
-static __forceinline i32 CheatHasFlag(i32 i, unsigned __int64 mask) {
-  return i >= 0 && i < CheatSystem->cheats_count &&
-         (CheatSystem->cheats[i].cheat->flags & mask) != 0;
-}
+#define CHEATHASFLAG005CEEB0(i, mask)                                          \
+  ((i) >= 0 && (i) < CheatSystem->cheats_count &&                              \
+   (CheatSystem->cheats[i].cheat->flags & (unsigned __int64)(mask)) != 0)
 
 // The fields of the menu this file reads.
 typedef struct CHEATMENU_s {
@@ -334,25 +333,25 @@ extern CHEAT_s g_unk00936f10[71];
 // GLOBAL: LEGOBATMAN 0x0099e380
 extern i32 MenuSFX;
 
-// The index of the n-th cheat that the menu lists.
-static __forceinline i32 CheatMenuIndex(i32 n) {
-  i32 count = 0;
-  for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
-    if (!CheatHasFlag(i, 0x6000000)) {
-      if (count == n)
-        return i;
-      count++;
-    }
-  }
-  return -1;
-}
-
 // FUNCTION: LEGOBATMAN 0x005ceeb0
 void Unk_005ceeb0(CHEATMENU_s *menu) {
   if (menu->confirm != 0) {
-    i32 i = CheatMenuIndex(menu->selected);
+    // The index of the selected cheat among those the menu lists.
+    i32 i;
+    {
+      i32 count = 0;
+      for (i = 0; i < CheatSystem->cheats_count; i++) {
+        if (!CHEATHASFLAG005CEEB0(i, 0x6000000)) {
+          if (count == menu->selected)
+            goto found;
+          count++;
+        }
+      }
+      i = -1;
+    found:;
+    }
     if (i != -1 && CheatUnlocked(i) &&
-        (BonusArea == 0 || !CheatHasFlag(i, 0x200000))) {
+        (BonusArea == 0 || !CHEATHASFLAG005CEEB0(i, 0x200000))) {
       CHEAT_s *cheat = CheatSystem->cheats[i].cheat;
       Cheat_SetOn(cheat, !Cheat_IsOn(cheat), 1);
       if (g_unk00960b08 != -1 && cheat == &g_unk00936f10[g_unk00960b08])
@@ -376,13 +375,13 @@ i32 Cheat_GetRealRedBrickIndex(i32 slot, i32 flag) {
       continue;
     if (b == slot)
       return count;
-    if (CheatHasFlag(i, 0x4000000))
+    if (CHEATHASFLAG005CEEB0(i, 0x4000000))
       continue;
     if (flag) {
-      if (CheatHasFlag(i, 0x2000000))
+      if (CHEATHASFLAG005CEEB0(i, 0x2000000))
         count++;
     } else {
-      if (!CheatHasFlag(i, 0x2000000))
+      if (!CHEATHASFLAG005CEEB0(i, 0x2000000))
         count++;
     }
   }
@@ -434,7 +433,7 @@ void MenuDrawExtras(MENU *menu) {
   char number[64];
   menu->draw_y = -menu->selected_row * MENUDY * menu->item_scale;
   for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
-    if (CheatHasFlag(i, 0x6000000))
+    if (CHEATHASFLAG005CEEB0(i, 0x6000000))
       continue;
     f32 alpha;
     CHEAT_s *cheat = CheatSystem->cheats[i].cheat;
@@ -450,20 +449,22 @@ void MenuDrawExtras(MENU *menu) {
       if ((CheatUnlocked(i) ||
            (CheatSystem->cheats[i].cheat->flags & 0x1000000) != 0) &&
           (CheatSystem->cheats[i].cheat->flags & 0x2000000) == 0 &&
-          !CheatHasFlag(i, 0x4000000)) {
+          !CHEATHASFLAG005CEEB0(i, 0x4000000)) {
         alpha = 1.0f;
         if (Cheat_IsOn(cheat))
           NuStrCpy(number, g_unk00a95874 ? TTab[*g_unk00a95874] : "On");
         else
           NuStrCpy(number, g_unk00a95878 ? TTab[*g_unk00a95878] : "Off");
-        if (BonusArea && CheatHasFlag(i, 0x200000))
+        if (BonusArea && CHEATHASFLAG005CEEB0(i, 0x200000))
           alpha = 0.5f;
-      } else if (!CheatHasFlag(i, 0x2000000) && !CheatHasFlag(i, 0x4000000)) {
+      } else if (!CHEATHASFLAG005CEEB0(i, 0x2000000) &&
+                 !CHEATHASFLAG005CEEB0(i, 0x4000000)) {
         alpha = 0.5f;
         NuStrCpy(number,
                  g_unk00a9587c ? TTab[*g_unk00a9587c] : "Available To Buy");
       }
-      if (!CheatHasFlag(i, 0x2000000) && !CheatHasFlag(i, 0x4000000))
+      if (!CHEATHASFLAG005CEEB0(i, 0x2000000) &&
+          !CHEATHASFLAG005CEEB0(i, 0x4000000))
         NuSPrintf(text, "%s: %s", TTab[*cheat->text_id], number);
     }
     dme_sy = menu->item_scale;
@@ -490,7 +491,8 @@ void MenuDrawExtras(MENU *menu) {
       dme_align = PauseMenus_Align;
       menu->draw_x = PauseMenus_X;
     }
-    if (!CheatHasFlag(i, 0x2000000) && !CheatHasFlag(i, 0x4000000))
+    if (!CHEATHASFLAG005CEEB0(i, 0x2000000) &&
+        !CHEATHASFLAG005CEEB0(i, 0x4000000))
       _DrawMenuEntryEx(menu, text, (u8)(MenuA * alpha));
   }
 }

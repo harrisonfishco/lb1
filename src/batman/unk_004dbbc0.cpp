@@ -18,6 +18,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "pcsettings_unk.h"
+#include "players_unk.h"
 #include "tempoptions_unk.h"
 #include <string.h>
 
@@ -900,12 +901,6 @@ struct PanelObjView_004dfc30 {
   u8 max_hitpoints;       // 0x15c6
   signed char current_hp; // 0x15c7
 };
-struct HeartSlot_004ddc80 {
-  f32 x, y, z;
-  f32 scale;
-  f32 alpha;
-  i32 object;
-};
 struct PanelOptions_004ddc80 {
   u8 pad0[0xc];
   u8 widescreen;
@@ -930,11 +925,8 @@ extern Unk4208f0Level *g_unk009ca870;
 // GLOBAL: LEGOBATMAN 0x009453e8
 extern i32 g_unk009453e8;
 extern TIMER g_unk00a95ff0;
-// GLOBAL: LEGOBATMAN 0x009606c8
-HeartSlot_004ddc80 g_unk009606c8 = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1};
-// GLOBAL: LEGOBATMAN 0x009606e0
-HeartSlot_004ddc80 g_unk009606e0 = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1};
-// GLOBAL: LEGOBATMAN 0x009606f8
+extern HeartSlot_004ddc80 g_unk009606c8;
+extern HeartSlot_004ddc80 g_unk009606e0;
 extern u32 g_unk009606f8;
 
 // from saga-pc legogame/panel.cpp DrawHitPoints
@@ -1554,7 +1546,6 @@ extern f32 BOSSHEARTSIZE;
 extern f32 g_unk009606c0;
 // GLOBAL: LEGOBATMAN 0x009606c4
 extern f32 g_unk009606c4;
-extern u32 g_unk009606f8;
 void FUN_0061f8f0(i32 id, IconDrawName *zero, f32 x, f32 y, f32 z, f32 scale,
                   i32 a, f32 alpha0, f32 alpha1, i32 one,
                   nuhspecial_s *special);

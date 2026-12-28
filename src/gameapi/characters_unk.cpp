@@ -11,6 +11,7 @@
 #include "customiser_settings_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gcdata_unk.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -56,6 +57,60 @@ char IconPath[64] = "stuff\\icons\\";
 char g_unk00963c98[26] = "stuff\\icons\\icons_all.gsc";
 // GLOBAL: LEGOBATMAN 0x00963cc8
 i32 drawcharicon_i_panel = -1;
+struct CHARACTERMODEL_s;
+i32 MakeLayerList_Index(struct CHARACTERMODEL_s *model, i16 *layers, u32 mask);
+// GLOBAL: LEGOBATMAN 0x00963cd0
+GCDATA g_unk00963cd0 = {
+    (void *)MakeLayerList_Index,
+    0,
+    0,
+    {0},
+    {0},
+    {0.2f, 0.2f, 0.2f, -0.2f},
+    -1,
+    {0},
+    {2.0f, 2.0f, 1.0f, 0.82f},
+    {0},
+    0x00ff0000,
+    {0},
+    {2.0f, 2.0f, 1.0f, 0.82f},
+    {0},
+    0x00ff0000,
+    0,
+    {0.1f,    0.0f,       1.0f,        2.0f,  3.0f,        0.75f, -5.0f, 0.0f,
+     2.0f,    1.0f,       1.0f,        2.0f,  1.0f,        1.0f,  5.0f,  0.0f,
+     0.3375f, 1.0471976f, 0.34906587f, 10.0f, -1.8325958f, 0.0f,  6.0f,  3.0f,
+     0.5f,    -0.5f,      1.0f,        1.0f,  1.0f,        1.0f,  1.0f},
+    0,
+    {99.0f, 1.0f, 0.5f},
+    {0.0f, 0.0f, 0.0f, 1.0f},
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    {1, 1, 1, 1, 1},
+    {0.0f, 2.75f, 5.5f, 0.0f, 0.0f, 0.0f, 10.0f, 5.0f},
+    0x204,
+    {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+    0x456,
+    -1,
+    {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+    {32, 32, 32, 32},
+    {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+    -1,
+    1,
+    {-1, -1, -1},
+    -1,
+    {-1, -1, -1, -1},
+    0,
+    {0xff, 0xff, 0xff, 0},
+    0xffff};
 // GLOBAL: LEGOBATMAN 0x00963fb0
 f32 g_unk00963fb0 = 0.03f;
 // GLOBAL: LEGOBATMAN 0x00963fb4
@@ -102,23 +157,6 @@ typedef struct CHARLAYER_s {
   i16 mask_bit;        // 0x18
   i16 hierarchy_layer; // 0x1a
 } CHARLAYER;
-
-typedef struct GCDATA_s {
-  u32 pad0;
-  CHARLAYER *layers;  // 0x04
-  char *layer_lookup; // 0x08
-  u8 pad0c[0x14 - 0xc];
-  u32 icon_special[3]; // 0x14, nuhspecial_s of the icon scene
-  u8 pad20[0x13c - 0x20];
-  u32 flags13c;  // 0x13c
-  u32 abilities; // 0x140
-  u32 flags144;  // 0x144, 0x400: has a character scene
-  u8 pad148[0x22b - 0x148];
-  i8 movement_type; // 0x22b
-  u8 pad22c[0x23c - 0x22c];
-  u8 layer_count; // 0x23c
-  u8 pad23d[0x240 - 0x23d];
-} GCDATA;
 
 // FUNCTION: LEGOBATMAN 0x0061f100
 void CharacterBitsClear() { memset(g_unk00acb840, 0, 0x2c); }

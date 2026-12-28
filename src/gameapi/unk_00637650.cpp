@@ -34,6 +34,7 @@ struct TagEntry00637c00 {
   char pad29[3];
 };
 
+struct Unk63a750Obj;
 // GLOBAL: LEGOBATMAN 0x00965484
 i32 g_unk00965484 = 2;
 // GLOBAL: LEGOBATMAN 0x00965488
@@ -82,8 +83,12 @@ i32 g_unk00ace094 = 0;
 i32 g_unk00ace098 = 0;
 // GLOBAL: LEGOBATMAN 0x00ace09c
 i32 g_unk00ace09c = 0;
+// GLOBAL: LEGOBATMAN 0x00ace0a0
+i32 (*g_unk00ace0a0)(Unk63a750Obj *, Unk63a750Obj *);
 // GLOBAL: LEGOBATMAN 0x00ace0a4
 void *g_unk00ace0a4 = 0;
+// GLOBAL: LEGOBATMAN 0x00ace0a8
+void (*g_unk00ace0a8)(Unk63a750Obj *, Unk63a750Obj *);
 // GLOBAL: LEGOBATMAN 0x00ace0ac
 i32 g_unk00ace0ac = 0;
 // GLOBAL: LEGOBATMAN 0x00ace0b0
@@ -556,13 +561,6 @@ void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
                                        NUMTX *particle_orientation);
 extern f32 FRAMETIME;
 
-static inline void TagGetPoint(char *obj, NUVEC *out, f32 fraction) {
-  out->x = *(f32 *)(obj + 0x80);
-  out->z = *(f32 *)(obj + 0x88);
-  f32 bottom = *(f32 *)(obj + 0x17c);
-  out->y = (*(f32 *)(obj + 0x188) - bottom) * fraction + bottom;
-}
-
 // from saga-pc legoapi/tagging.cpp Tag_UpdateTransfers
 // FUNCTION: LEGOBATMAN 0x006381c0
 void FUN_006381c0(i32 effect0, i32 effect1, i32 count) {
@@ -586,9 +584,9 @@ void FUN_006381c0(i32 effect0, i32 effect1, i32 count) {
     for (i32 particle = 0; particle < 3; ++particle) {
       NUVEC from;
       NUVEC to;
-      TagGetPoint((char *)transfer->source, &from,
+      TagGetPoint((GameObject_s *)transfer->source, &from,
                   transfer->height_fraction[particle]);
-      TagGetPoint((char *)Player[player], &to,
+      TagGetPoint((GameObject_s *)Player[player], &to,
                   transfer->height_fraction[particle]);
       if (particle == 1) {
         phase = NuSinApprox((i32)(phase * 16384.0));

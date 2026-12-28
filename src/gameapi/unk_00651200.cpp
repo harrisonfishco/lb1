@@ -157,56 +157,6 @@ void Unk_006511f0(char *line);
 // GLOBAL: LEGOBATMAN 0x0095eb8c
 extern i32 Text_Language; // language
 
-static f32 CreditsFabs(f32 f) {
-  f32 rv;
-  *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
-  return rv;
-}
-
-// 0: not a condition, 1: the condition holds, 2: it does not.
-static __forceinline i32 CreditsCheckCondition(NUFPAR *parser) {
-  if (NuStrICmp(parser->word_buf, "360_only") == 0) {
-    return 2;
-  }
-  if (NuStrICmp(parser->word_buf, "pc_only") == 0) {
-    return 1;
-  }
-  if (NuStrICmp(parser->word_buf, "ps2_only") == 0) {
-    return 2;
-  }
-  if (NuStrICmp(parser->word_buf, "ps3_only") == 0) {
-    return 2;
-  }
-  if (NuStrICmp(parser->word_buf, "psp_only") == 0) {
-    return 2;
-  }
-  if (NuStrICmp(parser->word_buf, "wii_only") == 0) {
-    return 2;
-  }
-  if (NuStrICmp(parser->word_buf, "english_only") == 0) {
-    return Text_Language == 2 ? 1 : 2;
-  }
-  if (NuStrICmp(parser->word_buf, "american_only") == 0) {
-    return Text_Language == 3 ? 1 : 2;
-  }
-  if (NuStrICmp(parser->word_buf, "french_only") == 0) {
-    return Text_Language == 5 ? 1 : 2;
-  }
-  if (NuStrICmp(parser->word_buf, "german_only") == 0) {
-    return Text_Language == 4 ? 1 : 2;
-  }
-  if (NuStrICmp(parser->word_buf, "italian_only") == 0) {
-    return Text_Language == 7 ? 1 : 2;
-  }
-  if (NuStrICmp(parser->word_buf, "spanish_only") == 0) {
-    return Text_Language == 6 ? 1 : 2;
-  }
-  if (NuStrICmp(parser->word_buf, "danish_only") == 0) {
-    return Text_Language == 10 ? 1 : 2;
-  }
-  return 0;
-}
-
 // FUNCTION: LEGOBATMAN 0x006514a0
 void Credits_Load(WORLDINFO_s *world, variptr_u *buffer, variptr_u *end) {
   char filename[256];
@@ -244,7 +194,28 @@ void Credits_Load(WORLDINFO_s *world, variptr_u *buffer, variptr_u *end) {
   column = 0;
   while (NuFParGetLine(parser)) {
     if (NuFParGetWord(parser)) {
-      i32 condition = CreditsCheckCondition(parser);
+      // 0: not a condition, 1: the condition holds, 2: it does not.
+      i32 condition = NuStrICmp(parser->word_buf, "360_only") == 0   ? 2
+                      : NuStrICmp(parser->word_buf, "pc_only") == 0  ? 1
+                      : NuStrICmp(parser->word_buf, "ps2_only") == 0 ? 2
+                      : NuStrICmp(parser->word_buf, "ps3_only") == 0 ? 2
+                      : NuStrICmp(parser->word_buf, "psp_only") == 0 ? 2
+                      : NuStrICmp(parser->word_buf, "wii_only") == 0 ? 2
+                      : NuStrICmp(parser->word_buf, "english_only") == 0
+                          ? (Text_Language == 2 ? 1 : 2)
+                      : NuStrICmp(parser->word_buf, "american_only") == 0
+                          ? (Text_Language == 3 ? 1 : 2)
+                      : NuStrICmp(parser->word_buf, "french_only") == 0
+                          ? (Text_Language == 5 ? 1 : 2)
+                      : NuStrICmp(parser->word_buf, "german_only") == 0
+                          ? (Text_Language == 4 ? 1 : 2)
+                      : NuStrICmp(parser->word_buf, "italian_only") == 0
+                          ? (Text_Language == 7 ? 1 : 2)
+                      : NuStrICmp(parser->word_buf, "spanish_only") == 0
+                          ? (Text_Language == 6 ? 1 : 2)
+                      : NuStrICmp(parser->word_buf, "danish_only") == 0
+                          ? (Text_Language == 10 ? 1 : 2)
+                          : 0;
       if (condition == 1 && NuFParGetWord(parser) == 0) {
         condition = 2;
       }
@@ -266,7 +237,10 @@ void Credits_Load(WORLDINFO_s *world, variptr_u *buffer, variptr_u *end) {
             FUN_00651330(parser, &type->colour[2], 255);
             FUN_00651330(parser, &type->colour[3], 128);
           } else if (NuStrICmp(parser->word_buf, "scale") == 0) {
-            type->scale = CreditsFabs(NuFParGetFloat(parser));
+            f32 scale = NuFParGetFloat(parser);
+            f32 positive;
+            *(i32 *)&positive = *(i32 *)&scale & 0x7fffffff;
+            type->scale = positive;
           } else if (g_unk00ad1a5c < 1000) {
             credit->type = type->type;
             if (previous != NULL && previous->type == 5 &&

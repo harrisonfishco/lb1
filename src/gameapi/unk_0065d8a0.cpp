@@ -46,13 +46,6 @@ typedef struct GAME_ANTI_NODE_DATA {
   u8 mode;
 } GAME_ANTI_NODE_DATA;
 
-static f32 GameantinodeFabs(f32 f) {
-  f32 rv;
-
-  *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
-  return rv;
-}
-
 numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
 
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min,
@@ -414,7 +407,7 @@ void GameAntiNodeData_Init(void *opaque_data, nuhspecial_s *special) {
        *(u32 *)&x = *(u32 *)&temporary & 0x7fffffff);
       (temporary = ((maximum.z - minimum.z) * 0.5),
        *(u32 *)&z = *(u32 *)&temporary & 0x7fffffff);
-      difference = GameantinodeFabs(x - z);
+      difference = NuFabs(x - z);
       if (difference < 0.01f) {
         data->shape = 0;
         data->radius = x;

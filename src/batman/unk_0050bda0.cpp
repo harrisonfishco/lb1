@@ -7,6 +7,7 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
+#include "levels_unk.h"
 
 struct AISYS_s;
 struct AIAREA_s;
@@ -53,9 +54,6 @@ i32 FUN_0050c0f0() { return g_unk009cf404 != 0; }
 
 i32 NuRand(struct NURAND *rand);
 
-struct Unk50c100Sp {
-  u32 d[3];
-};
 struct Unk50c100World {
   char pad0[0x140];
   void *scene; // 0x140
@@ -90,48 +88,18 @@ extern GIZAIMESSAGE_s *g_unk009ca264[8];
 struct GIZAIMESSAGESYS_s;
 // GLOBAL: LEGOBATMAN 0x00ad210c
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
-// The disco floor. One object: SlumsB_Init clears its 0x3e8 bytes at once, and
-// a store into tile[] makes the original reload count and select.
-struct DiscoFloor {
-  void *area;                 // 0x000
-  Unk50c100Sp dot_off[16];    // 0x004
-  Unk50c100Sp dot_flash[16];  // 0x0c4
-  Unk50c100Sp dot_select[16]; // 0x184
-  Unk50c100Sp dot_finish[16]; // 0x244
-  Unk50c100Sp dot_on[16];     // 0x304
-  char tile[16];              // 0x3c4
-  char count;                 // 0x3d4
-  char state;                 // 0x3d5
-  char select[2];             // 0x3d6
-  f32 timer;                  // 0x3d8
-  char lit;                   // 0x3dc
-  void *message_3e0;          // 0x3e0
-  void *message_3e4;          // 0x3e4
-};
-// GLOBAL: LEGOBATMAN 0x009ceff8
-DiscoFloor g_disco;
-// GLOBAL: LEGOBATMAN 0x009cee10
-Unk50c100Sp g_9cee10;
-// GLOBAL: LEGOBATMAN 0x009cee1c
-Unk50c100Sp g_9cee1c;
-// GLOBAL: LEGOBATMAN 0x009ceefc
-Unk50c100Sp g_9ceefc;
-// GLOBAL: LEGOBATMAN 0x009cef08
-Unk50c100Sp g_9cef08;
-// GLOBAL: LEGOBATMAN 0x009cef60
-Unk50c100Sp g_9cef60;
-// GLOBAL: LEGOBATMAN 0x009cef6c
-Unk50c100Sp g_9cef6c;
-// GLOBAL: LEGOBATMAN 0x009cedbc
-Unk50c100Sp g_9cedbc;
-// GLOBAL: LEGOBATMAN 0x009cedc8
-Unk50c100Sp g_9cedc8;
-// GLOBAL: LEGOBATMAN 0x009cf3e0
-Unk50c100Sp g_9cf3e0;
-// GLOBAL: LEGOBATMAN 0x009cef40
-Unk50c100Sp g_9cef40;
-// GLOBAL: LEGOBATMAN 0x009cef1c
-Unk50c100Sp g_9cef1c[3];
+extern DiscoFloor g_disco;
+extern Unk50c100Sp g_9cee10;
+extern Unk50c100Sp g_9cee1c;
+extern Unk50c100Sp g_9ceefc;
+extern Unk50c100Sp g_9cef08;
+extern Unk50c100Sp g_9cef60;
+extern Unk50c100Sp g_9cef6c;
+extern Unk50c100Sp g_9cedbc;
+extern Unk50c100Sp g_9cedc8;
+extern Unk50c100Sp g_9cf3e0;
+extern Unk50c100Sp g_9cef40;
+extern Unk50c100Sp g_9cef1c[3];
 // GLOBAL: LEGOBATMAN 0x009cf3ec
 extern void *g_9cf3ec[3];
 struct HubSpecialView;

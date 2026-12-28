@@ -5,6 +5,7 @@
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nuvec4.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
@@ -79,6 +80,8 @@ i32 hub_startoutsidebonusdoor_area = -1;
 i32 hub_from_arcade = -1;
 // GLOBAL: LEGOBATMAN 0x009638ac
 LEVELDATA_s *(*g_unk009638ac)(i32) = (LEVELDATA_s * (*)(i32)) GetUnk00aca8b4;
+// GLOBAL: LEGOBATMAN 0x00963900
+__declspec(align(16)) NUVEC4 g_unk00963900 = {0.0f, 0.0f, 0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x00acb6a4
 f32 HubEpisodeTime = 0.0f;
 // GLOBAL: LEGOBATMAN 0x00acb6a8

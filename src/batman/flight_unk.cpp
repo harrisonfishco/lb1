@@ -4,6 +4,7 @@
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
+#include "levels_unk.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -59,24 +60,6 @@ struct FLIGHTBLOWUP {
   u8 pad0[0xa0];
   u32 flags; // 0xa0
 };
-struct FLIGHTTURRETENT {
-  FLIGHTTURRET *turret; // 0x00
-  FLIGHTBLOWUP *blowup; // 0x04
-  u16 count;            // 0x08
-  u16 index;            // 0x0a
-  nuvec_s *vecs;        // 0x0c
-  u16 state;            // 0x10
-  f32 timer;            // 0x14
-};
-
-typedef struct FLIGHTDATA_s {
-  i32 count;                   // 0x00
-  FLIGHTTURRETENT ent[3];      // 0x04
-  i32 vcount;                  // 0x4c
-  nuvec_s vecs[10];            // 0x50
-  GIZAIMESSAGE *mad_turret[2]; // 0xc8
-  FLIGHTOBJ *boss_chopper;     // 0xd0
-} FLIGHTDATA;
 
 typedef struct FLIGHTWORLD_s {
   u8 pad0[0x12c];
@@ -87,8 +70,7 @@ typedef struct FLIGHTWORLD_s {
   void *ai_sys; // 0x2bf8
 } FLIGHTWORLD;
 
-// GLOBAL: LEGOBATMAN 0x009cee28
-static FLIGHTDATA FlightData;
+extern FLIGHTDATA FlightData;
 
 void Flight_Reset(WORLDINFO *world);
 void Flight_Update(WORLDINFO *world);
@@ -174,7 +156,7 @@ extern i16 g_unk00961c58;
 // FUNCTION: LEGOBATMAN 0x005111f0
 void Flight_Update(WORLDINFO *world) {
   // GLOBAL: LEGOBATMAN 0x0085eb30
-  static f32 wait = 0.3f;
+  static const f32 wait = 0.3f;
   FLIGHTTURRETENT *e = FlightData.ent;
   for (u32 i = 0; i < FlightData.count; i++, e++) {
     if (e->turret == NULL)
