@@ -51,22 +51,6 @@ __declspec(align(16)) Unk52c230Vec4 g_unk0094e200[8] = {
 // GLOBAL: LEGOBATMAN 0x009d596c
 void (*g_unk009d596c)(D3DPRESENT_PARAMETERS *parameters) = 0;
 
-extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
-struct CD3DCoreGrab;
-extern CD3DCoreGrab g_d3dCoreGrab;
-
-// FUNCTION: LEGOBATMAN 0x00529d40
-void NudxFw_GrabThumbnailScreenshotAsBMP(int width, int height) {
-  if (g_unk009d58fc != 0) {
-    NuMemFreeFn(g_unk009d58fc, ".\\d3dApiCalls.cpp", 0x339);
-  }
-  g_unk009d58fc = 0;
-  g_unk009d5900 = 0;
-  g_unk009d5900 =
-      (*(CD3DCoreGrabView *)&g_d3dCoreGrab)
-          .SaveBackBufferAsBMPInMemory(width, height, &g_unk009d58fc);
-}
-
 // FUNCTION: LEGOBATMAN 0x00529d90
 f32 FUN_00529d90(f32 x) { return cosf(x); }
 

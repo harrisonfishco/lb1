@@ -1,6 +1,8 @@
-// batman/unk_00529c30.cpp: placed by tools/new.py; file name unproven.
+// batman/unk_00529c30.cpp: the end of the original's d3dApiCalls.cpp (leaked
+// __FILE__ anchors 0x00529c30 and 0x00529d40).
 
 #include "../nu2api/nu2api_types.h"
+#include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nucore/common.h"
 #include "batman_types.h"
 #include <stddef.h>
@@ -96,3 +98,15 @@ extern "C" void NudxFw_DrawFrameStats(f32 x, f32 y);
 
 // FUNCTION: LEGOBATMAN 0x00529d20
 void FUN_00529d20() { NudxFw_DrawFrameStats(0.0f, 160.0f); }
+
+// FUNCTION: LEGOBATMAN 0x00529d40
+void NudxFw_GrabThumbnailScreenshotAsBMP(int width, int height) {
+  if (g_unk009d58fc != 0) {
+    NuMemFreeFn(g_unk009d58fc, ".\\d3dApiCalls.cpp", 0x339);
+  }
+  g_unk009d58fc = 0;
+  g_unk009d5900 = 0;
+  g_unk009d5900 =
+      (*(CD3DCoreGrabView *)&g_d3dCoreGrab)
+          .SaveBackBufferAsBMPInMemory(width, height, &g_unk009d58fc);
+}
