@@ -1,6 +1,7 @@
 // batman/unk_004b18d0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/arcade_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/fadesys_unk.h"
 #include "../gameapi/gameapi_types.h"
@@ -1747,11 +1748,6 @@ extern i32 g_unk00ad1168[2];
 // GLOBAL: LEGOBATMAN 0x00ad3444
 extern i32 memcard_autosave_blocked;
 extern i32 pause_i_pad;
-struct HubArcadeEntry {
-  i16 *text;
-  i8 index;
-  u8 count;
-};
 // GLOBAL: LEGOBATMAN 0x0093f544
 extern HubArcadeEntry HubArcadeEntries[5];
 // GLOBAL: LEGOBATMAN 0x0093f4dc

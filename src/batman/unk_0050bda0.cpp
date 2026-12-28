@@ -8,6 +8,7 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
+#include "levels_types_unk.h"
 #include "levels_unk.h"
 #include <string.h>
 
@@ -1575,10 +1576,6 @@ extern f32 g_unk0094582c;
 extern f32 g_unk00945830;
 
 extern GIZAIMESSAGE_s *g_unk009ca264[8];
-struct Unk00503f10View {
-  char pad0[0x28];
-  f32 value;
-};
 void FUN_004e07b0(i16 *ids, nuvec_s *flags_, f32 *alphas, i32 count,
                   void *normal, void *special);
 
@@ -1589,10 +1586,6 @@ extern GIZAIMESSAGE_s *g_unk009ca264[8];
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
 
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
-struct Unk504850Msg {
-  char pad0[0x28];
-  f32 value;
-};
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 struct Unk00503f10View;
 struct Unk5103a0Obj;
@@ -1603,32 +1596,7 @@ extern nuvec_s v000;
 
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 GIZMOBLOWUP_s *GizmoBlowUp_FindByName(WORLDINFO_s *world, char *name);
-
-struct View_00510220 {
-  char pad0[0x28];
-  f32 f28;
-};
 extern nuvec_s v000;
-
-struct Unk0050b6a0V3 {
-  f32 x, y, z;
-};
-struct Unk0050b6a0Obj {
-  i32 mode;
-  u8 f4;
-  u8 b5;
-  u8 b6;
-  char pad7[9];
-  f32 v10[4];
-  f32 v[4];
-  f32 f30;
-  f32 f34;
-  f32 f38;
-  char pad3c[4];
-  f32 f40;
-  char pad44[4];
-  Unk0050b6a0V3 c48;
-};
 
 // The original subtracts in 16 bits: its NuASin returns a u16 angle.
 static __forceinline i16 Unk0050b6a0Angle(f32 sine) {
@@ -1636,23 +1604,6 @@ static __forceinline i16 Unk0050b6a0Angle(f32 sine) {
   a -= (u16)NuASin(sine);
   return a;
 }
-
-struct Unk5103a0Obj {
-  i32 i0;
-  u8 pad4;
-  u8 b5;
-  u8 b6;
-  char pad7[9];
-  f32 v10[4];
-  char pad20[0x10];
-  f32 f30;
-  f32 f34;
-  f32 f38;
-  char pad3c[4];
-  f32 f40;
-  char pad44[4];
-  i32 v48[3];
-};
 extern Unk5103a0Obj *g_unk009cefb8;
 extern f32 g_unk00945734;
 extern f32 g_unk00945738;
@@ -1663,58 +1614,7 @@ extern NUVEC g_unk0094574c;
 extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                        f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                        u8 green, u8 blue);
-
-struct Unk510930Obj {
-  char pad0[0xa0];
-  u32 flags : 1;
-};
 Cam00705500 *NuDynamicLightAlloc(void);
-
-struct Unk510a90W7 {
-  u32 w[7];
-};
-struct Unk510a90State {
-  u8 pad0[0x28];
-  f32 f28;
-};
-struct Unk510a90Cam {
-  u8 pad0[0x10];
-  nuvec_s v10;
-  u32 pad1c;
-  Unk510a90W7 w20;
-};
-struct Unk510a90Blow {
-  u8 pad0[0x30];
-  nuvec_s v30;
-  u8 pad3c[0xa0 - 0x3c];
-  u32 flags;
-  u8 pada4[0xf6 - 0xa4];
-  u16 angle;
-};
-struct Unk510a90Src {
-  u8 pad0[0x246];
-  u16 angle;
-  u8 pad248[0x257 - 0x248];
-  u8 b257;
-  u8 pad258[0x3e8 - 0x258];
-  Unk510a90W7 w3e8;
-  u8 pad404[0xbc8 - 0x404];
-  nuvec_s vbc8;
-  u8 padbd4[0xc08 - 0xbd4];
-  nuvec_s vc08;
-};
-struct Unk510a90S {
-  Unk510a90Cam *p0;
-  u32 pad4;
-  Unk510a90Blow *p8;
-  Unk510a90Blow *pc;
-  Unk510a90State *p10;
-  Unk510a90State *p14;
-  Unk510a90State *p18;
-  Unk510a90Src *p1c;
-  void *p20;
-  GIZMO_s *p24;
-};
 
 // GLOBAL: LEGOBATMAN 0x009ced8c
 Unk510a90S g_unk009ced8c = {0};
@@ -1734,10 +1634,6 @@ GIZMO_s *GizmoFindByData(GIZMOSYS_s *gizmo_sys, i32 type_id, void *data);
 struct nugscn_s *IconScene_FindById(i32 id);
 void GizmoBlowup_SetVisibility(GIZMOBLOWUP_s *blowup, i32 visible);
 void GizmoBlowupUpdateMatrix(GIZMOBLOWUP_s *blowup);
-
-struct Unk00510a30Obj {
-  i32 i00, i04, i08, i0c, i10, i14, i18, i1c, i20, i24;
-};
 
 void Hint_SetComplete(i32 id);
 
