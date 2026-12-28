@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/emptystring_unk.h"
+#include "../nu2api/nu3d/nudynamiclight_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -191,10 +192,6 @@ void FUN_00501270(void) {
     Vec4Set_005010c0(g_unk009ce750[0]->a, p.x, p.y, p.z, 1.0f);
   }
 }
-
-struct NuDynamicLight {
-  static void destroy(NuDynamicLight *light);
-};
 
 // FUNCTION: LEGOBATMAN 0x00501370
 void FUN_00501370(void) {

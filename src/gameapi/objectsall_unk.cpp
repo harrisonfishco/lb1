@@ -5,10 +5,19 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 
+#include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nuhspecial.h"
 
 struct LEVELOBJECT;
 struct SC_LEVELSAVE;
+// GLOBAL: LEGOBATMAN 0x00963198
+i32 LEVOBJREF_FIRSTOBJ = -1;
+// GLOBAL: LEGOBATMAN 0x0096319c
+i32 LEVOBJREF_LASTOBJ = -1;
+// GLOBAL: LEGOBATMAN 0x009631a0
+i32 LEVOBJREF_FIRSTREFOBJ = -1;
+// GLOBAL: LEGOBATMAN 0x009631a4
+i32 LEVOBJREF_LASTREFOBJ = -1;
 
 // GLOBAL: LEGOBATMAN 0x00aca8dc
 LEVELOBJECT *ObjTabList = 0;
@@ -79,6 +88,96 @@ nugscn_s *IconScene_FindById(i32 id);
 int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
+int NuStrICmp(const char *a, const char *b);
+void Unk_0060d010(...);
+
+i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
+
+typedef struct LEVELOBJECT {
+  u8 kind;
+  u8 pad_01;
+  u16 reflection;
+  char *name;
+} LEVELOBJECT;
+
+// GLOBAL: LEGOBATMAN 0x00aca8e0
+extern i32 LEVELOBJECTCOUNT;
+// GLOBAL: LEGOBATMAN 0x00aca8dc
+extern LEVELOBJECT *ObjTabList;
+
+extern "C" i32 FindPlatInst(i32 instance);
+// GLOBAL: LEGOBATMAN 0x00aca8e4
+static i32 LEVELOBJECTMAX;
+
+// FUNCTION: LEGOBATMAN 0x0060e8e0
+// LEVELOBJECTMAX is a file static (Mac: local bss); as an extern its store
+// was scheduled the same wherever it stood.
+void LevelObjects_InitForGame(LEVELOBJECT *tab, VARIPTR *buf, VARIPTR *buf_end,
+                              i32 max, i32 name_table_size) {
+  LEVOBJREF_FIRSTOBJ = -1;
+  LEVOBJREF_LASTOBJ = -1;
+  LEVOBJREF_FIRSTREFOBJ = -1;
+  LEVOBJREF_LASTREFOBJ = -1;
+  LEVELOBJECTMAX = max;
+  ObjTabList = tab;
+  LEVELOBJECTCOUNT = 0;
+
+  for (; tab->kind != 0xff; ++tab, ++LEVELOBJECTCOUNT) {
+    if (tab->reflection == 1) {
+      LEVOBJREF_LASTOBJ = LEVELOBJECTCOUNT;
+      if (LEVOBJREF_FIRSTOBJ == -1) {
+        LEVOBJREF_FIRSTOBJ = LEVELOBJECTCOUNT;
+      }
+    }
+    if (tab->reflection == 2) {
+      LEVOBJREF_LASTREFOBJ = LEVELOBJECTCOUNT;
+      if (LEVOBJREF_FIRSTREFOBJ == -1) {
+        LEVOBJREF_FIRSTREFOBJ = LEVELOBJECTCOUNT;
+      }
+    }
+  }
+
+  const i32 object_range = LEVOBJREF_LASTOBJ - LEVOBJREF_FIRSTOBJ;
+  const i32 reflection_range = LEVOBJREF_LASTREFOBJ - LEVOBJREF_FIRSTREFOBJ;
+  if (reflection_range < object_range) {
+    LEVOBJREF_LASTOBJ = LEVOBJREF_FIRSTOBJ + reflection_range;
+  } else if (reflection_range > object_range) {
+    LEVOBJREF_LASTREFOBJ = LEVOBJREF_FIRSTREFOBJ + object_range;
+  }
+
+  if (name_table_size > 0) {
+    u8 *table = buf->u8_ptr;
+    ExtraLevelObject_NameTable = (char *)table;
+    table += name_table_size;
+    buf->u8_ptr = table;
+    if (table < buf_end->u8_ptr) {
+      ExtraLevelObject_NameTableSize = name_table_size;
+      return;
+    }
+    ExtraLevelObject_NameTableSize = name_table_size;
+    Unk_0060d010(name_table_size);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0060e9c0
+i32 LevelObject_AddExtra(char *name, i32 kind) {
+  if (LEVELOBJECTCOUNT >= LEVELOBJECTMAX)
+    return 0;
+  if (ExtraLevelObject_NameTable == 0)
+    return 0;
+  i32 nameLen = NuStrLen(name);
+  i32 index = ExtraLevelObject_NameTableIndex;
+  if (index + nameLen + 1 >= ExtraLevelObject_NameTableSize)
+    return 0;
+  ObjTabList[LEVELOBJECTCOUNT].kind = (u8)kind;
+  char *nameDest = ExtraLevelObject_NameTable + index;
+  ObjTabList[LEVELOBJECTCOUNT].name = nameDest;
+  LEVELOBJECTCOUNT++;
+  EXTRALEVELOBJECTCOUNT++;
+  NuStrCpy(nameDest, name);
+  ExtraLevelObject_NameTableIndex += nameLen + 1;
+  return 1;
+}
 
 // from saga legoapi/items/objects/objectsall.cpp
 // FUNCTION: LEGOBATMAN 0x0060ea60
@@ -155,4 +254,85 @@ void LevelObjects_InitForLevel(World0060ea60 *world) {
       }
     }
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x0060ec80
+i32 LevelObject_FindIndexFromName(char *name) {
+  if (ObjTabList == 0)
+    return -1;
+  for (i32 i = 0; i < LEVELOBJECTCOUNT; i++) {
+    if (NuStrICmp(ObjTabList[i].name, name) == 0) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x0060ecd0
+void LevObj_FixUpPlatIDs(WORLDINFO_s *scene) {
+  i32 i;
+  if (ObjTabList != 0) {
+    for (i = 0; i < LEVELOBJECTCOUNT; i++) {
+      scene->lev_objs[i].platform_id = (i16)0xffff;
+      if (scene->terrain != 0 &&
+          NuSpecialExistsFn(&scene->lev_objs[i].special) != 0 &&
+          ObjTabList[i].kind == 1) {
+        scene->lev_objs[i].platform_id =
+            FindPlatInst(NuSpecialGetInstanceix(&scene->lev_objs[i].special));
+      }
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0060ed60
+void *LevObj_FindByPlatID(WORLDINFO_s *world, i32 platform_id) {
+  LEVEL_OBJECT_RUNTIME_s *object = world->lev_objs;
+  i32 i;
+  for (i = 0; i < LEVELOBJECTCOUNT; ++i, ++object) {
+    if (object->platform_id == platform_id) {
+      return object;
+    }
+  }
+  return NULL;
+}
+
+// from saga-pc legoapi/levels.cpp
+// FUNCTION: LEGOBATMAN 0x0060eda0
+char *LevelObject_FindNameFromIndex(i32 index) {
+  char *name = "";
+  if (ObjTabList == NULL || index < 0 || index >= LEVELOBJECTCOUNT) {
+    return name;
+  }
+  name = ObjTabList[index].name;
+  return name;
+}
+
+// from saga-pc legoapi/levels.cpp
+// FUNCTION: LEGOBATMAN 0x0060edd0
+i32 LevelObject_GetReflection(i32 index) {
+  if (index != -1 && index >= LEVOBJREF_FIRSTOBJ &&
+      index <= LEVOBJREF_LASTOBJ) {
+    return LEVOBJREF_FIRSTREFOBJ - LEVOBJREF_FIRSTOBJ + index;
+  }
+  return index;
+}
+
+// from saga-pc legoapi/levels.cpp
+// FUNCTION: LEGOBATMAN 0x0060ee00
+i32 LevelObject_FindIndexFromName_RefOnly(char *name) {
+  i32 end;
+  i32 i;
+  if (ObjTabList == NULL) {
+    return -1;
+  }
+  if (LEVOBJREF_FIRSTOBJ == -1) {
+    return -1;
+  }
+  end = LEVOBJREF_LASTOBJ - LEVOBJREF_FIRSTOBJ + 1;
+  for (i = LEVOBJREF_FIRSTOBJ; i < end; ++i) {
+    if (NuStrICmp(ObjTabList[i].name, name) == 0) {
+      return i;
+    }
+  }
+  return -1;
 }

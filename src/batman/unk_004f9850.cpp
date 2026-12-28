@@ -3,8 +3,10 @@
 
 #include "unk_004f9850.h"
 #include "../gameapi/emptystring_unk.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "batman_types.h"
 
 extern i16 g_unk009cd6e4;
 extern i16 g_unk009cd6e8;
@@ -574,6 +576,10 @@ LANGUAGEDATA g_unk00944cd0[] = {{2, g_unk0099e3e8},
                                 {6, g_unk0099e3f8},
                                 {10, g_unk0099e3fc},
                                 {-1, 0}};
+// GLOBAL: LEGOBATMAN 0x0095eb68
+char *txt_NULL = "?";
+// GLOBAL: LEGOBATMAN 0x0095eb6c
+char *txt_UNKNOWN = "?";
 
 // FUNCTION: LEGOBATMAN 0x004f9850
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -636,10 +642,6 @@ extern i16 g_unk009cd6d8;
 extern i16 g_unk009cd6dc;
 // GLOBAL: LEGOBATMAN 0x009cd6e0
 extern i16 g_unk009cd6e0;
-// GLOBAL: LEGOBATMAN 0x0095eb68
-extern char *txt_NULL;
-// GLOBAL: LEGOBATMAN 0x0095eb6c
-extern char *txt_UNKNOWN;
 
 // from saga legoapi/menus/core/text.cpp (the language names are the six
 // after tUNKNOWN)
@@ -653,4 +655,60 @@ void Text_InitDefaultStrings(void) {
   TTab[g_unk009cd6d8] = g_unk0099e3f4;
   TTab[g_unk009cd6dc] = g_unk0099e3f8;
   TTab[g_unk009cd6e0] = g_unk0099e3fc;
+}
+
+typedef struct vufnt_s VUFNT;
+// GLOBAL: LEGOBATMAN 0x00a958a0
+union variptr_u;
+
+// FUNCTION: LEGOBATMAN 0x004f9a60
+void Text_DecodeButtons(char *in, char *out) {
+  if (!NuStrICmp(in, "wibble"))
+    NuStrCpy(out, "cross");
+}
+
+// GLOBAL: LEGOBATMAN 0x00ad745c
+extern i32 create_qfont3dz;
+
+VUFNT *LoadGameFont(char *path, char *name, variptr_u *buf, variptr_u *buf_end,
+                    i32 render_plane);
+VUFNT *LoadButtonFont(char *path, char *name, variptr_u *buf,
+                      variptr_u *buf_end, i32 render_plane);
+
+void TextRegisterButtonMapFn(i32 v);
+char *Text_GetLanguagePath(i32 language);
+void Text_LoadAndFixUpStrings(unsigned char *filename, unsigned char **buffer,
+                              char **table, i32 count);
+int NuRegionGet(void);
+void MenuLoadTechnicalStrings(char *filepath, char *language, variptr_u *buf,
+                              variptr_u buf_end);
+
+// FUNCTION: LEGOBATMAN 0x004f9aa0
+void Text_FillInExtendedSaveInfo() {}
+
+// from saga legoapi/menus/core/text.cpp
+// FUNCTION: LEGOBATMAN 0x004f9ab0
+void Text_LoadStrings(variptr_u *buf, variptr_u *buf_end) {
+  unsigned char *string_buffer;
+  char language[32];
+  char path[256];
+
+  ((void (*)(void (*)(char *, char *)))TextRegisterButtonMapFn)(
+      Text_DecodeButtons);
+  NuStrCpy(language, Text_GetLanguagePath(Text_Language));
+  NuStrCpy(path, "stuff\\text\\");
+  NuStrCat(path, language);
+  NuStrCat(path, ".txt");
+  string_buffer = buf->u8_ptr;
+  Text_LoadAndFixUpStrings((unsigned char *)path, &string_buffer, TTab, 1000);
+  buf->u8_ptr = string_buffer;
+  if (Text_Language == 3 && NuRegionGet() == 2) {
+    string_buffer = buf->u8_ptr;
+    Text_LoadAndFixUpStrings((unsigned char *)"stuff\\text\\american.txt",
+                             &string_buffer, TTab, 1000);
+    buf->u8_ptr = string_buffer;
+    NuStrCpy(language, "american");
+  }
+  buf->addr = ((u32)string_buffer + 3) & ~3;
+  MenuLoadTechnicalStrings("stuff\\text\\trc.csv", language, buf, *buf_end);
 }

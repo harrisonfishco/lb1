@@ -2,12 +2,27 @@
 // copies (the functions after them are not matched yet).
 
 #include "../nu2api/nu3d/nuhspecial.h"
+#include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nufile/nufpar.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_inline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numusic/debris_types.h"
+#include "../nu2api/numusic/numusic_types.h"
 #include "../nu2api/numusic/sfx_id.h"
+#include "anim_unk.h"
+#include "basething_unk.h"
 #include "emptystring_unk.h"
+#include "gameapi_types.h"
 #include <stddef.h>
+#include <stdio.h>
+#include <string.h>
 
 // FUNCTION: LEGOBATMAN 0x00674d10
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -335,5 +350,29 @@ void Unk_CollectEntryIds(int *out, int *out_count, IdListOwner *owner) {
         (*out_count)++;
       }
     }
+  }
+}
+
+typedef struct WORLDINFO_s {
+  unsigned char pad0[0x80];
+  char config_file[0x84]; // 0x80
+  variptr_u buf104;       // 0x104
+  variptr_u bufEnd108;    // 0x108
+  unsigned char pad10c[0x140 - 0x10c];
+  struct nugscn_s *scn140; // 0x140
+  unsigned char pad144[0x2af4 - 0x144];
+  void *rtl_set; // 0x2af4
+  unsigned char pad2af8[0x52fc - 0x2af8];
+  struct PUZZLE_s *puzzle; // 0x52fc
+} WORLDINFO;
+
+i32 NuFileExists(char *name);
+
+// FUNCTION: LEGOBATMAN 0x00675430
+void LoadSpecialSfxFile(WORLDINFO *world) {
+  char path[256];
+  sprintf(path, "%s.sfx", world->config_file);
+  if (NuFileExists(path)) {
+    SpecialSfxLoad(path, world);
   }
 }
