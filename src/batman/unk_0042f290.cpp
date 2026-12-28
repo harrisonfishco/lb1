@@ -24,11 +24,7 @@ f32 g_unk00936c6c = 0.01f;
 // GLOBAL: LEGOBATMAN 0x00936c70
 f32 g_unk00936c70 = 0.1f;
 // GLOBAL: LEGOBATMAN 0x00936c74
-i32 g_unk00936c74 = 1033476506; // 0.075
-// GLOBAL: LEGOBATMAN 0x00936c78
-i32 g_unk00936c78 = 0;
-// GLOBAL: LEGOBATMAN 0x00936c7c
-i32 g_unk00936c7c = 1053609165; // 0.4
+i32 g_unk00936c74[3] = {1033476506, 0, 1053609165}; // 0.075, 0, 0.4
 // GLOBAL: LEGOBATMAN 0x00936d48
 f32 g_unk00936d48 = 32768.0f;
 
@@ -539,9 +535,9 @@ void FUN_0042fec0(Unk42fec0Obj *obj) {
   Unk42fec0Target *t = obj->f9a8;
   if (t != 0) {
     i32 iv[3];
-    iv[0] = g_unk00936c74;
-    iv[1] = g_unk00936c78;
-    iv[2] = g_unk00936c7c;
+    iv[0] = g_unk00936c74[0];
+    iv[1] = g_unk00936c74[1];
+    iv[2] = g_unk00936c74[2];
     f32 *v = (f32 *)iv;
     NuVecRotateY((nuvec_s *)v, (nuvec_s *)v, t->f246);
     NuVecAdd((nuvec_s *)v, (nuvec_s *)v, (nuvec_s *)((char *)t + 0x5c));
@@ -716,9 +712,9 @@ void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
     if ((obj->flags9e4 & 0x40) == 0) {
       f32 mtx[16];
       i32 *iv = (i32 *)&forward;
-      iv[0] = g_unk00936c74;
-      iv[1] = g_unk00936c78;
-      iv[2] = g_unk00936c7c;
+      iv[0] = g_unk00936c74[0];
+      iv[1] = g_unk00936c74[1];
+      iv[2] = g_unk00936c74[2];
       nuvec_s *v = &forward;
       NuVecRotateY(v, v, obj->facing);
       NuVecAdd(v, v, &obj->pos80);
@@ -900,9 +896,9 @@ void FUN_00430970(Unk430970Obj *obj) {
     numtx_s mtx;
     numtx_s refl;
     nuvec_s pos;
-    iv[0] = g_unk00936c74;
-    iv[1] = g_unk00936c78;
-    iv[2] = g_unk00936c7c;
+    iv[0] = g_unk00936c74[0];
+    iv[1] = g_unk00936c74[1];
+    iv[2] = g_unk00936c74[2];
     nuvec_s *v = (nuvec_s *)iv;
     EvalAnim(&WORLD->lev_objs[0xf3].special, obj->frame, &mtx, 0);
     NuMtxRotateY(&mtx, obj->facing + 0x8000);

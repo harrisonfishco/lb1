@@ -4493,19 +4493,15 @@ extern i16 g_unk009cd704;
 u32 Unk_00512cf0(u8 r, u8 g, u8 b, u8 a, struct Unk00512cf0Mtl *mtl, i32 flag);
 
 // GLOBAL: LEGOBATMAN 0x00945ca0
-extern f32 g_unk00945ca0;
-// GLOBAL: LEGOBATMAN 0x00945ca4
-extern f32 g_unk00945ca4;
-// GLOBAL: LEGOBATMAN 0x00945ca8
-extern f32 g_unk00945ca8;
+extern f32 g_unk00945ca0[4];
 
 // FUNCTION: LEGOBATMAN 0x00513240
 void SecurityCamera::FUN_00513240() {
   VuVec pos;
   f32 d;
-  pos.x = g_unk00945ca0 * 0.5;
-  pos.y = g_unk00945ca4 * 0.5;
-  pos.z = 0.5 * g_unk00945ca8;
+  pos.x = g_unk00945ca0[0] * 0.5;
+  pos.y = g_unk00945ca0[1] * 0.5;
+  pos.z = 0.5 * g_unk00945ca0[2];
   Unk00512cf0Mtl *mtl = *(Unk00512cf0Mtl **)((char *)this + 0x3f0);
   u32 color = Unk_00512cf0(0, 0x80, 0, 0x40, mtl, 0);
   d = depth;
@@ -4850,16 +4846,8 @@ i32 ShopComputer::IsAnyMenuChanging() {
 extern i32 *GetUnk009ccca8Ptr(void);
 extern i32 *GetUnk009ccc48Ptr(void);
 
-extern f32 g_unk00945d60;
-// GLOBAL: LEGOBATMAN 0x00945d64
-extern f32 g_unk00945d64;
-// GLOBAL: LEGOBATMAN 0x00945d68
-extern f32 g_unk00945d68;
-extern f32 g_unk00945df0;
-// GLOBAL: LEGOBATMAN 0x00945df4
-extern f32 g_unk00945df4;
-// GLOBAL: LEGOBATMAN 0x00945df8
-extern f32 g_unk00945df8;
+extern f32 g_unk00945d60[4];
+extern f32 g_unk00945df0[4];
 
 // FUNCTION: LEGOBATMAN 0x00515200
 i32 ShopComputer::FUN_00515200(i32 a, char *s, i32 f) {
@@ -4869,12 +4857,12 @@ i32 ShopComputer::FUN_00515200(i32 a, char *s, i32 f) {
   VuVec off;
   VuVec pos;
   char buf[0x80];
-  off.x = g_unk00945d60 * depth_f;
-  off.y = g_unk00945d64 * depth_f;
-  off.z = depth_f * g_unk00945d68;
-  pos.x = g_unk00945df0 + off.x;
-  pos.y = g_unk00945df4 + off.y;
-  pos.z = g_unk00945df8 + off.z;
+  off.x = g_unk00945d60[0] * depth_f;
+  off.y = g_unk00945d60[1] * depth_f;
+  off.z = depth_f * g_unk00945d60[2];
+  pos.x = g_unk00945df0[0] + off.x;
+  pos.y = g_unk00945df0[1] + off.y;
+  pos.z = g_unk00945df0[2] + off.z;
   i32 has_a = (a != 0 && NuStrLen((char *)a) != 0) ? 1 : 0;
   i32 has_b = (s != 0 && NuStrLen(s) != 0) ? 1 : 0;
   if (has_a != 0) {
@@ -4915,11 +4903,7 @@ void ShopComputer::FUN_00515540() {
 // GLOBAL: LEGOBATMAN 0x00945e3c
 extern f32 g_unk00945e3c;
 // GLOBAL: LEGOBATMAN 0x00945d40
-extern f32 g_unk00945d40;
-// GLOBAL: LEGOBATMAN 0x00945d44
-extern f32 g_unk00945d44;
-// GLOBAL: LEGOBATMAN 0x00945d48
-extern f32 g_unk00945d48;
+extern f32 g_unk00945d40[4];
 // GLOBAL: LEGOBATMAN 0x00936e6c
 extern char *g_unk00936e6c[5];
 
@@ -4942,9 +4926,9 @@ void ShopComputer::FUN_005155a0(char *s, f32 *pos, f32 scale, u8 sel) {
   f32 sc = (f32)(len - 1) * scale * g_unk00945e3c;
   sc = sc * 0.5;
 
-  off.x = sc * g_unk00945d40;
-  off.y = g_unk00945d44 * sc;
-  off.z = sc * g_unk00945d48;
+  off.x = sc * g_unk00945d40[0];
+  off.y = g_unk00945d40[1] * sc;
+  off.z = sc * g_unk00945d40[2];
   p.x = pos[0] - off.x;
   p.y = pos[1] - off.y;
   p.z = pos[2] - off.z;
@@ -5656,12 +5640,12 @@ void ShopComputer::FUN_00517c00() {
     f32 depth_f = depth;
     VuVec off;
     VuVec pos;
-    off.x = g_unk00945d60 * depth_f;
-    off.y = g_unk00945d64 * depth_f;
-    off.z = depth_f * g_unk00945d68;
-    pos.x = g_unk00945df0 + off.x;
-    pos.y = g_unk00945df4 + off.y;
-    pos.z = g_unk00945df8 + off.z;
+    off.x = g_unk00945d60[0] * depth_f;
+    off.y = g_unk00945d60[1] * depth_f;
+    off.z = depth_f * g_unk00945d60[2];
+    pos.x = g_unk00945df0[0] + off.x;
+    pos.y = g_unk00945df0[1] + off.y;
+    pos.z = g_unk00945df0[2] + off.z;
     FUN_005155a0((char *)GetUnk00943d74Ptr(), &pos.x, 0.1f, FUN_004e8b50());
   }
 }
@@ -7380,33 +7364,17 @@ extern f32 g_unk0094573c;
 // GLOBAL: LEGOBATMAN 0x0094574c
 extern NUVEC g_unk0094574c;
 // GLOBAL: LEGOBATMAN 0x00945ca0
-extern f32 g_unk00945ca0;
-// GLOBAL: LEGOBATMAN 0x00945ca4
-extern f32 g_unk00945ca4;
-// GLOBAL: LEGOBATMAN 0x00945ca8
-extern f32 g_unk00945ca8;
+extern f32 g_unk00945ca0[4];
 // GLOBAL: LEGOBATMAN 0x00945ce4
 extern char *g_shopIconNames[7];
 // GLOBAL: LEGOBATMAN 0x00945d00
 extern nufpcomjmp_s g_unk00945d00[7];
 // GLOBAL: LEGOBATMAN 0x00945d40
-extern f32 g_unk00945d40;
-// GLOBAL: LEGOBATMAN 0x00945d44
-extern f32 g_unk00945d44;
-// GLOBAL: LEGOBATMAN 0x00945d48
-extern f32 g_unk00945d48;
+extern f32 g_unk00945d40[4];
 // GLOBAL: LEGOBATMAN 0x00945d60
-extern f32 g_unk00945d60;
-// GLOBAL: LEGOBATMAN 0x00945d64
-extern f32 g_unk00945d64;
-// GLOBAL: LEGOBATMAN 0x00945d68
-extern f32 g_unk00945d68;
+extern f32 g_unk00945d60[4];
 // GLOBAL: LEGOBATMAN 0x00945df0
-extern f32 g_unk00945df0;
-// GLOBAL: LEGOBATMAN 0x00945df4
-extern f32 g_unk00945df4;
-// GLOBAL: LEGOBATMAN 0x00945df8
-extern f32 g_unk00945df8;
+extern f32 g_unk00945df0[4];
 // GLOBAL: LEGOBATMAN 0x00945e3c
 extern f32 g_unk00945e3c;
 // GLOBAL: LEGOBATMAN 0x00945e40
@@ -7602,11 +7570,7 @@ f32 g_unk0094573c = 26.65f;
 // GLOBAL: LEGOBATMAN 0x0094574c
 NUVEC g_unk0094574c = {1.0f, 1.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x00945ca0
-f32 g_unk00945ca0 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00945ca4
-f32 g_unk00945ca4 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00945ca8
-f32 g_unk00945ca8 = 0.0f;
+f32 g_unk00945ca0[4] = {1.0f, 1.0f, 0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x00945ce4
 char *g_shopIconNames[7] = {"hints_icon", "characters_icon", "extras_icon",
                             "code_icon",  "clips_icon",      "suits_icon"};
@@ -7620,23 +7584,11 @@ nufpcomjmp_s g_unk00945d00[7] = {
     {"villainmode", ShopComputer::parse_villainmode},
     {0, 0}};
 // GLOBAL: LEGOBATMAN 0x00945d40
-f32 g_unk00945d40 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00945d44
-f32 g_unk00945d44 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00945d48
-f32 g_unk00945d48 = 0.0f;
+f32 g_unk00945d40[4] = {1.0f, 0.0f, 0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x00945d60
-f32 g_unk00945d60 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00945d64
-f32 g_unk00945d64 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00945d68
-f32 g_unk00945d68 = 1.0f;
+f32 g_unk00945d60[4] = {0.0f, 0.0f, 1.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x00945df0
-f32 g_unk00945df0 = 0.5f;
-// GLOBAL: LEGOBATMAN 0x00945df4
-f32 g_unk00945df4 = 0.725f;
-// GLOBAL: LEGOBATMAN 0x00945df8
-f32 g_unk00945df8 = 0.0f;
+f32 g_unk00945df0[4] = {0.5f, 0.725f, 0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x00945e3c
 f32 g_unk00945e3c = 0.4f;
 // GLOBAL: LEGOBATMAN 0x00945e40

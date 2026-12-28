@@ -927,7 +927,7 @@ extern i32 g_unk009453e8;
 extern TIMER g_unk00a95ff0;
 extern HeartSlot_004ddc80 g_unk009606c8;
 extern HeartSlot_004ddc80 g_unk009606e0;
-extern u32 g_unk009606f8;
+extern HeartSlot_004ddc80 g_unk009606f8;
 
 // from saga-pc legogame/panel.cpp DrawHitPoints
 // FUNCTION: LEGOBATMAN 0x004ddc80
@@ -1064,7 +1064,7 @@ i32 DrawHitPoints(GameObject_s *obj_, f32 x, f32 y, f32 scale, f32 scale_factor,
       }
     }
     if (slot == 0 || slot == &g_unk009606c8 || slot == &g_unk009606e0 ||
-        slot == (HeartSlot_004ddc80 *)&g_unk009606f8) {
+        slot == &g_unk009606f8) {
       if (scale_factor != 1.0f) {
         scaled.x = object_scale.x * scale_factor;
         scaled.y = object_scale.y * scale_factor;

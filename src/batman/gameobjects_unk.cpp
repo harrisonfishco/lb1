@@ -956,7 +956,7 @@ extern i32 g_unk009c9f68;
 extern u16 id_TREX;
 extern f32 g_unk0096549c;
 extern f32 FRAMETIME;
-f32 g_unk0093f990[3] = {0.0f, 0.0f, 0.0f};
+f32 g_unk0093f990[4] = {0.0f, 0.0f, 0.0f, 1.0f};
 
 static i32 AreaFlag40_004a40f0(void) {
   if (WORLD && ((World004a40f0 *)WORLD)->area &&
