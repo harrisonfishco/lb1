@@ -18,6 +18,14 @@
 #include "../nu2api/numath/nuvec.h"
 #include <string.h>
 
+// FUNCTION: LEGOBATMAN 0x004781a0
+static f32 NuFabs(f32 f);
+// FUNCTION: LEGOBATMAN 0x004781c0
+static f32 NuFdiv(f32 a, f32 b);
+// FUNCTION: LEGOBATMAN 0x00478210
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x004782d0
+static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x004782f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -363,10 +371,10 @@ void FUN_00478900(Unk478900Obj *obj) {
   f32 z = 0.0f;
   if (g_unk009c61f4 < z) {
     f32 t = (f32)((g_unk009c61f4 - -3.0) / 3.0);
-    w = NuSinApprox((i32)(t * 16384.0 + 49152.0) + 0x4000);
+    w = NuCosApprox((i32)(t * 16384.0 + 49152.0));
   } else {
     f32 t = (f32)(1.0 - (g_unk009c61f4 - z) / (0.5 - z));
-    w = (f32)(NuSinApprox((i32)(t * 16384.0 + 49152.0) + 0x4000) * 0.75 + 0.25);
+    w = (f32)(NuCosApprox((i32)(t * 16384.0 + 49152.0)) * 0.75 + 0.25);
   }
   for (; g_unk0093d7b0[i].id != -1; i++) {
     i32 s = i % 9;
@@ -414,7 +422,7 @@ void FUN_00478900(Unk478900Obj *obj) {
       g_unk009c61f4 = SeekLinearF(g_unk009c61f4, 0.0f, q);
     } else if (a->f24 < 2.0f) {
       q = (f32)(a->f24 - 1.0);
-      q = (f32)(NuSinApprox((i32)(q * 16384.0 + 32768.0) + 0x4000) + 1.0);
+      q = (f32)(NuCosApprox((i32)(q * 16384.0 + 32768.0)) + 1.0);
       g_unk009c61ec =
           g_unk009c61ec +
           ((f32)(-slot % g_unk0093d784) * g_unk0093d774 - g_unk009c61ec) * q;
@@ -424,7 +432,7 @@ void FUN_00478900(Unk478900Obj *obj) {
     } else if (a->f24 < 2.1f && !(obj->flagsbc & 2)) {
       q = (f32)(a->f24 - 2.0);
       q = (f32)(1.0 - q / 0.1f);
-      q = NuSinApprox((i32)(q * 16384.0 + 49152.0) + 0x4000);
+      q = NuCosApprox((i32)(q * 16384.0 + 49152.0));
       g_unk009c61ec =
           g_unk009c61ec +
           ((f32)(-slot % g_unk0093d784) * g_unk0093d774 - g_unk009c61ec) * q;
@@ -956,7 +964,7 @@ void TrueHero_Draw(Unk47e300State *stage, void *pkt, i32 current) {
     percent_angle = g_unk009c61fc;
     title_angle = g_unk009c61fc;
     mode_angle = (u16)-g_unk009c61fc;
-    full_fade = NuSinApprox((i32)(full_fade * 16384.0 + 49152.0) + 0x4000);
+    full_fade = NuCosApprox((i32)(full_fade * 16384.0 + 49152.0));
     bar_alpha = full_fade;
     title_alpha = full_fade;
     percent_scale = full_fade;
@@ -2750,7 +2758,7 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
     if (stage->timer < 1.0f) {
       f32 scale;
       scale = alpha = stage->timer;
-      alpha = NuSinApprox((i32)(alpha * 16384.0 + 32768.0) + 0x4000) + 1.0;
+      alpha = NuCosApprox((i32)(alpha * 16384.0 + 32768.0)) + 1.0;
       FUN_0061f8f0(id, item, 0.0f, 0.0f, 0.0f, scale * 0.2f, 0x86, alpha, alpha,
                    1, 0);
       SmartTextEx(TTab[((Unk47ea60Table *)g_itemTable)
@@ -2769,8 +2777,8 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
     } else if (stage->timer < 2.5f) {
       f32 time = stage->timer - 2.0;
       f32 slide = time * 2.0;
-      radius = (NuSinApprox((i32)(slide * 16384.0 + 32768.0) + 0x4000) + 1.0) *
-               g_unk0093dd60;
+      radius =
+          (NuCosApprox((i32)(slide * 16384.0 + 32768.0)) + 1.0) * g_unk0093dd60;
       FUN_0061f8f0(
           id, item,
           NuSinApprox((i32)((g_unk009c6210 / 10.0) * 65536.0)) * radius,
@@ -2783,8 +2791,7 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       } else if (time > 1.0f) {
         time = 1.0f;
       }
-      time =
-          NuSinApprox((i32)((1.0f - time) * 16384.0 + 32768.0) + 0x4000) + 1.0;
+      time = NuCosApprox((i32)((1.0f - time) * 16384.0 + 32768.0)) + 1.0;
       SmartTextEx(TTab[((Unk47ea60Table *)g_itemTable)
                            ->items[g_unk009c6210]
                            .name->text],
@@ -2801,7 +2808,7 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
           g_unk0093dd60;
       f32 scale = stage->timer - 2.5;
       scale *= 2.0f;
-      scale = 1.0 - NuSinApprox((i32)(scale * 16384.0 + 49152.0) + 0x4000);
+      scale = 1.0 - NuCosApprox((i32)(scale * 16384.0 + 49152.0));
       scale = scale * 0.1f + 0.2f;
       if (!g_unk009c6214) {
         PlaySfx("Char_Icon_App", 0);

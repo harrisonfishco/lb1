@@ -14,6 +14,12 @@
 #include <stddef.h>
 #include <stdlib.h>
 
+// FUNCTION: LEGOBATMAN 0x005e2300
+static f32 NuFabs(f32 f);
+// FUNCTION: LEGOBATMAN 0x005e2320
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x005e23c0
+static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005e23d0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -129,7 +135,7 @@ static i32 LedgeTerrain_Attach(LedgeObj_s *object, u16 facing,
   f32 distance = object->radius + g_unk0096171c;
   position->x = NuSinApprox(inward) * distance + object->position.x;
   position->y = object->upper_y;
-  position->z = NuSinApprox(inward + 0x4000) * distance + object->position.z;
+  position->z = NuCosApprox(inward) * distance + object->position.z;
   f32 height = GameShadow(0, position, g_unk009ca98c, -1);
   if (height == 2000000.0f || ShadNorm.y < NuSinApprox(0x4aaa))
     return 0;
@@ -336,8 +342,7 @@ void FUN_005e25e0(GameObject_s *object) {
         travelled = -travelled;
       offset.x = NuSinApprox(sideways) * (FRAMETIME * speed + travelled);
       offset.y = 0.0f;
-      offset.z =
-          NuSinApprox(sideways + 0x4000) * (FRAMETIME * speed + travelled);
+      offset.z = NuCosApprox(sideways) * (FRAMETIME * speed + travelled);
       NuVecAdd(&o->external_force, &o->external_force, &offset);
       NuVecAdd(&o->launch_origin, &o->launch_origin, &offset);
     } else {
@@ -398,9 +403,7 @@ struct Unk005e2c60Obj {
 // FUNCTION: LEGOBATMAN 0x005e2c60
 i32 FUN_005e2c60(Unk005e2c60Obj *o) {
   o->f1440 = (NuSinApprox(o->angle) * g_unk0096171c + o->f94c - o->f190) * 10.0;
-  o->f1448 =
-      (NuSinApprox(o->angle + 0x4000) * g_unk0096171c + o->f954 - o->f198) *
-      10.0;
+  o->f1448 = (NuCosApprox(o->angle) * g_unk0096171c + o->f954 - o->f198) * 10.0;
   o->f1444 = (o->f950 - o->f194) * 10.0;
   return 1;
 }
@@ -566,7 +569,7 @@ void FUN_005e2e90(Unk5e2e90World *w) {
       do {
         dir.x = NuSinApprox(a / 0x168);
         dir.y = 0.0f;
-        dir.z = NuSinApprox(a / 0x168 + 0x4000);
+        dir.z = NuCosApprox(a / 0x168);
         NuVecScale(&dir, &dir, 0.4f);
         if (NewRayCastScaleYMask(&pos.position, &dir, 0.0f, 1.0f, 0,
                                  g_unk009623b4 | g_unk00aca1f0 | 0x5f) != 0 &&
@@ -640,7 +643,7 @@ void FUN_005e30f0(Unk5e30f0World *w, u32 *mem, void **unused) {
               do {
                 dir.x = NuSinApprox(a / 0x168);
                 dir.y = 0.0f;
-                dir.z = NuSinApprox(a / 0x168 + 0x4000);
+                dir.z = NuCosApprox(a / 0x168);
                 NuVecScale(&dir, &dir, 0.4f);
                 if (NewRayCastScaleYMask(&pos.position, &dir, 0.0f, 1.0f, 0,
                                          g_unk009623b4 | g_unk00aca1f0 |
@@ -945,7 +948,7 @@ void FUN_005e3850(Unk5e3850Obj *o) {
       }
       o->f1310 |= 0x8000;
       o->f68 = -NuSinApprox(o->angle) * o->p54->flags->fb0;
-      o->f70 = -NuSinApprox(o->angle + 0x4000) * o->p54->flags->fb0;
+      o->f70 = -NuCosApprox(o->angle) * o->p54->flags->fb0;
       return;
     }
   read_input:
@@ -1232,7 +1235,7 @@ i32 FUN_005e4080(Unk5e4080Obj *o, u16 input) {
     from = &o->pos;
   o->vel.x = NuSinApprox(o->angle) * speed;
   o->vel.y = 0.0f;
-  o->vel.z = NuSinApprox(o->angle + 0x4000) * speed;
+  o->vel.z = NuCosApprox(o->angle) * speed;
   if (!(o->info->f28 > 0.0f))
     return 1;
   if (o->surf != 0 && o->b9dd == 5 && bit7 == 0) {
@@ -1256,7 +1259,7 @@ i32 FUN_005e4080(Unk5e4080Obj *o, u16 input) {
     pa = PushingTowardsAngle(input, (u16)(o->angle + 0x4000));
     f32 push = NuSinApprox(input) * pa * speed;
     o->vel.x = push + o->vel.x;
-    push = NuSinApprox(input + 0x4000) * pa * speed;
+    push = NuCosApprox(input) * pa * speed;
     o->vel.z = push + o->vel.z;
     o->vel.y = PushingTowardsAngle(input, o->angle) * speed + o->vel.y;
     return 1;
@@ -1273,7 +1276,7 @@ i32 FUN_005e4080(Unk5e4080Obj *o, u16 input) {
     u16 dir = (u16)(o->angle + 0x4000);
     pa = PushingTowardsAngle(input, dir);
     o->vel.x = NuSinApprox(dir) * pa * speed + o->vel.x;
-    o->vel.z = NuSinApprox(dir + 0x4000) * pa * speed + o->vel.z;
+    o->vel.z = NuCosApprox(dir) * pa * speed + o->vel.z;
     o->vel.y = PushingTowardsAngle(input, o->angle) * speed + o->vel.y;
   }
   return 1;
@@ -1408,7 +1411,7 @@ i32 Unk_ClimbVelocity_005e4790(Unk5e4790Obj *o) {
     if (Cheat_IsOn(&g_unk00936f10[g_unk00960b04]) && o->b9dd == 5)
       speed = g_unk00961714 * speed;
     o->vel.x = NuSinApprox(o->angle) * speed;
-    o->vel.z = NuSinApprox(o->angle + 0x4000) * speed;
+    o->vel.z = NuCosApprox(o->angle) * speed;
     if (o->surf != 0) {
       FUN_0065f200(*o->surf, &o->pos, &hit, &i0, &i1, 0, 0, 0);
       NuVecSub(&d, &hit, &o->pos);
@@ -1417,7 +1420,7 @@ i32 Unk_ClimbVelocity_005e4790(Unk5e4790Obj *o) {
       nuvec_s *v = (nuvec_s *)(*o->surf)->verts;
       NuVecSub(&e, v + i0, v + i1);
       o->vel.x = NuSinApprox(o->angle) * speed + o->vel.x;
-      o->vel.z = NuSinApprox(o->angle + 0x4000) * speed + o->vel.z;
+      o->vel.z = NuCosApprox(o->angle) * speed + o->vel.z;
     }
   } else {
     o->vel.z = 0.0f;

@@ -82,6 +82,12 @@ i32 g_unk00ac7468 = 0;
 // GLOBAL: LEGOBATMAN 0x00961664
 extern i32 g_unk00961664;
 
+// FUNCTION: LEGOBATMAN 0x005dfc20
+static f32 NuFabs(f32 f);
+// FUNCTION: LEGOBATMAN 0x005dfc40
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x005dfce0
+static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005dfcf0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -591,11 +597,7 @@ static i32 Ledge_LateralMiss(nuvec_s *pos, Unk5e0970Obj *obj) {
   v.x = pos->x - obj->f5c;
   v.z = pos->z - obj->f64;
   NuVecRotateY(&v, &v, -GameCam->input_yaw);
-  f32 a = v.x;
-  u32 bits = *(u32 *)&a;
-  bits &= 0x7fffffff;
-  a = *(f32 *)&bits;
-  if (a > obj->f1dc * g_unk009615a0)
+  if (NuFabs(v.x) > obj->f1dc * g_unk009615a0)
     return 1;
   return 0;
 }

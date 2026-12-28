@@ -118,8 +118,6 @@ LAYOUT_EXEMPT = {
         "29 matched functions in 2 runs of the exe with 1 functions of 1 other file between them",
     "src/batman/unk_005a63c0.cpp":
         "18 matched functions in 2 runs of the exe with 5 functions of 1 other file between them",
-    "src/gameapi/area_unk.cpp":
-        "24 matched functions in 3 runs of the exe with 24 functions of 3 other files between them",
     "src/gameapi/cutscene/gcutscn.cpp":
         "36 matched functions in 2 runs of the exe with 16 functions of 1 other file between them",
     "src/gameapi/doors_unk.cpp":
@@ -128,8 +126,6 @@ LAYOUT_EXEMPT = {
         "holds SplineKnotList::~SplineKnotList 0x79ca70, which ReverseKnots has to see",
     "src/gameapi/gamelib/terrain.c":
         "164 matched functions in 2 runs of the exe with 70 functions of 2 other files between them",
-    "src/gameapi/gamemessages_unk.cpp":
-        "17 matched functions in 2 runs of the exe with 26 functions of 2 other files between them",
     "src/gameapi/gameobjects_unk.cpp":
         "9 matched functions in 5 runs of the exe with 85 functions of 4 other files between them",
     "src/gameapi/gamepads_unk.cpp":
@@ -140,12 +136,8 @@ LAYOUT_EXEMPT = {
         "45 matched functions in 6 runs of the exe with 25 functions of 5 other files between them",
     "src/gameapi/playeritems_unk.cpp":
         "81 matched functions in 6 runs of the exe with 969 functions of 36 other files between them",
-    "src/gameapi/ripples_unk.cpp":
-        "21 matched functions in 2 runs of the exe with 11 functions of 1 other file between them",
     "src/gameapi/sfx_unk.cpp":
         "37 matched functions in 7 runs of the exe with 3059 functions of 138 other files between them",
-    "src/gameapi/unk_005dfa40.cpp":
-        "4 matched functions in 2 runs of the exe with 4 functions of 1 other file between them",
     "src/gameapi/unk_0062d7c0.cpp":
         "4 matched functions in 2 runs of the exe with 7 functions of 1 other file between them",
     "src/gameapi/unk_006334f0.cpp":
