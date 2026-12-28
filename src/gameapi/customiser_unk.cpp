@@ -1273,7 +1273,7 @@ extern "C" int NuFileExtConvert(char *dest, char *path, i32 size);
 i32 NuFilePakGetItem(void *hdr_ptr, char *item_name);
 i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr,
                          i32 *size);
-extern "C" void *NuPtrBlockFix(void *block);
+void *NuPtrBlockFix(void *block);
 i32 NuTexCreateNative(void *tex);
 
 // FUNCTION: LEGOBATMAN 0x006111a0

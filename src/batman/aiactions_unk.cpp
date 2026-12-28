@@ -12836,8 +12836,8 @@ extern f32 g_unk009ca98c; // GameShadow probe height
 
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
-void AISysGetPathPos2(AISYS_s *sys, nuvec_s *pos, AIPATHINFO *info,
-                      nuvec_s *out, AIPATH_s *path, i32 a);
+void AISysGetPathPos2(AISYS_s *system, nuvec_s *position, AIPATHINFO_s *info,
+                      nuvec_s *path_position, AIPATH_s *path, i32 a);
 i32 GizTechno_CanUseTechno(GameObject_s *obj, TECHNO_s *techno);
 
 typedef struct SPINNER_s SPINNER;
@@ -13426,9 +13426,8 @@ extern u32 LEGO_AIPATHCNX_UNK1000000;
 i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out,
                       i32 *d, i32 *e, i32 f);
 i32 Ledge_AttachTo(struct Unk5e1230Obj *obj, u32 a, nuvec_s *pos, u16 angle);
-i32 StartBigJump(struct GameObject_s *object, struct V3_5cfa30 *destination,
-                 i32 mode, f32 height, f32 duration_scale, i32 animation,
-                 i32 use_dest);
+i32 StartBigJump(GameObject_s *object, nuvec_s *destination, i32 mode,
+                 f32 height, f32 duration_scale, i32 animation, i32 use_dest);
 void GameObjectSetCanUse(GameObject_s *obj, void *user, u8 a, u8 b, f32 time);
 f32 NuFdiv(f32 a, f32 b);
 
@@ -13548,8 +13547,8 @@ i32 Action_UseLedge(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 extern f32 g_unk009ca98c;
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
-void AISysGetPathPos2(AISYS_s *sys, nuvec_s *pos, AIPATHINFO *info,
-                      nuvec_s *out, AIPATH_s *path, i32 a);
+void AISysGetPathPos2(AISYS_s *system, nuvec_s *position, AIPATHINFO_s *info,
+                      nuvec_s *path_position, AIPATH_s *path, i32 a);
 
 // FUNCTION: LEGOBATMAN 0x0046b400
 i32 Action_PickUpItem(AISYS_s *sys, AISCRIPTPROCESS_s *process,

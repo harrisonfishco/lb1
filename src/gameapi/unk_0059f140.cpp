@@ -327,7 +327,7 @@ extern void (*ExtraHurtSfxFn)(GameObject_s *object);
 // GLOBAL: LEGOBATMAN 0x00a95db0
 extern void (*ExtraDieSfxFn)(GameObject_s *object);
 
-extern "C" void SfxBitsRestore(void *tab);
+extern "C" void SfxBitsRestore(u16 *bits);
 i32 NuSound3SetReverb(i32 on);
 
 // GLOBAL: LEGOBATMAN 0x00a95cb8

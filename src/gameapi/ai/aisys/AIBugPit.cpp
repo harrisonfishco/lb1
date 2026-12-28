@@ -7616,7 +7616,7 @@ extern "C" void NuListInsert(NULISTHDR *list, NULISTLNK *node);
 extern "C" void NuListInsertBefore(NULISTHDR *list, NULISTLNK *position,
                                    NULISTLNK *node);
 extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
-extern "C" NULISTLNK *NuListGetNext(NULISTHDR *list, NULISTLNK *node);
+NULISTLNK *NuListGetNext(NULISTHDR *list, NULISTLNK *node);
 #define BE0L(x) ((NULISTHDR *)&(x))
 #define BE0N(p) ((NULISTLNK *)(p))
 #define BE0HEAD(x) ((BE0Node *)NuListGetHead(BE0L(x)))

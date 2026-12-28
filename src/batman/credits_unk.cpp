@@ -2002,7 +2002,7 @@ extern "C" void SmartTextExLimit(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                                  u8 red, u8 green, u8 blue, f32 max_width,
                                  i32 max_lines, void *message_box,
                                  i32 suppress_draw, u32 alpha, i32 limit,
-                                 char a18);
+                                 u8 a18);
 int TextTrueCharLength(void *src);
 i32 FUN_0073c990(f32 v);
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,

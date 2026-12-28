@@ -772,7 +772,7 @@ typedef struct SPINNERSAVE_s {
   u8 pad7;
 } SPINNERSAVE;
 
-f32 GameAnimSet_GetAnimPos(GAMEANIMOBJ_s *object);
+f32 GameAnimSet_GetAnimPos(GAMEANIMOBJ *object);
 static i32 GizSpinner_WithinOutput(SPINNER *spinner);
 
 // FUNCTION: LEGOBATMAN 0x005b46a0

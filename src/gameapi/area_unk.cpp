@@ -29,7 +29,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct nugscn_s NUGSCN;
 
-void NuGScnRemove(NUGSCN *scene);
+void NuGScnRemove(nugscn_s *scene);
 i32 Customiser_GetUnk00acacf4(void);
 void CustomiserFlushMaterials(i32 a);
 void FUN_00612c20(struct CustOwner00612c20 *owner);
@@ -341,7 +341,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
               i32 flags, i32 probe, i32 context);
 struct Obj005dfb50;
 i32 CannotKill(Obj005dfb50 *obj);
-extern "C" i32 Player_HasInvincibility(GameObject_s *object);
+i32 Player_HasInvincibility(GameObject_s *object);
 i32 GizmoBlowUp_Hit(GameObject_s *obj, nuvec_s *points, i32 count, f32 radius,
                     nuvec_s *minimum, nuvec_s *maximum, bolt_s *bolt_ptr,
                     i32 as_bolt, u8 *hit_flags);

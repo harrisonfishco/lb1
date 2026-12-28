@@ -1850,7 +1850,7 @@ struct LEVELOBJECT;
 extern LEVELOBJECT *ObjTabList;
 // GLOBAL: LEGOBATMAN 0x00963964
 extern DcoCutScene *CutSceneSys;
-void NuMtxPreRotateZ(numtx_s *m, u32 angle);
+void NuMtxPreRotateZ(numtx_s *m, i32 a);
 extern "C" void NuRndrStartReflectionRender(i32 value);
 extern "C" void NuRndrEndReflectionRender(void);
 
