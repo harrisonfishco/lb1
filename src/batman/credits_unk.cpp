@@ -2102,7 +2102,7 @@ extern nugscn_s *vehicle_scene;
 extern nugscn_s *area_scene;
 // GLOBAL: LEGOBATMAN 0x00a958cc
 extern nugscn_s *big_icon_scene;
-void FreeTorpedoPacket(struct TORPEDOPACKET **packet);
+void FreeTorpedoPacket(struct TORPEDOPACKET_s **packet);
 void RemoveGameObject(GameObject_s *object, i32 unused);
 i32 Customiser_GetUnk00acacf4(void);
 void CustomiserFlushMaterials(i32 a);
@@ -2792,7 +2792,7 @@ void FUN_004a9b20() {
   for (i32 i = 0; i < HIGHGAMEOBJECT; i++) {
     if (((Obj4a9b20 *)Obj)[i].f1fc & 1) {
       FreeTorpedoPacket(
-          (struct TORPEDOPACKET **)(&((Obj4a9b20 *)Obj)[i].f114c));
+          (struct TORPEDOPACKET_s **)(&((Obj4a9b20 *)Obj)[i].f114c));
       RemoveGameObject((GameObject_s *)((char *)&((Obj4a9b20 *)Obj)[i]), 1);
     }
   }

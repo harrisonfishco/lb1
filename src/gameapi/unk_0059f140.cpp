@@ -20,6 +20,7 @@
 #include "fadesys_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
+#include "gameobject1144_unk.h"
 #include "gameobject_unk.h"
 #include "gamepads_unk.h"
 #include "gruntsfx_unk.h"
@@ -101,35 +102,6 @@ i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 
 void PlaySfx(char *name, nuvec_s *position);
 
-struct Unk59f6d0Char {
-  u8 pad0[0x14c];
-  u8 f14c;
-  u8 pad14d[0x1a8 - 0x14d];
-  i16 f1a8;
-  u8 pad1aa[0x1c2 - 0x1aa];
-  i16 f1c2;
-};
-
-struct Unk59f6d0Obj {
-  u8 pad0[0x54];
-  struct {
-    u8 pad0[0x24];
-    Unk59f6d0Char *chr;
-  } *f54;
-  u8 pad58[0x80 - 0x58];
-  nuvec_s pos80;
-  u8 pad8c[0x1fc - 0x8c];
-  u8 f1fc;
-  u8 pad1fd[0x24d - 0x1fd];
-  u8 f24d;
-  u8 pad24e[0x259 - 0x24e];
-  u8 f259;
-  u8 pad25a[0x9db - 0x25a];
-  i8 f9db;
-  u8 pad9dc[0x1228 - 0x9dc];
-  f32 f1228;
-};
-
 extern f32 g_unk0095ed9c;
 extern i32 g_unk00960588;
 extern i32 g_unk00aca580;
@@ -155,71 +127,9 @@ __declspec(noinline) void GameCam_NewShake(GAMECAMERA_s *camera, float amount,
 __declspec(noinline) void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 __declspec(noinline) void NewRumbleAllPlayers(float strength, float duration,
                                               i32 frames, i32);
-struct FSGame {
-  u8 pad0[0x13c];
-  u32 flags13c;
-  u8 pad140[0x1ac - 0x140];
-  u16 sfx1ac;
-};
-struct FSChar {
-  u8 pad0[4];
-  u32 flags4;
-  u8 pad8[0x24 - 8];
-  FSGame *game;
-};
-struct FSCfg {
-  u8 pad0[4];
-  u32 flags;
-};
-struct FSModel {
-  u8 pad0[8];
-  FSCfg **configs;
-};
-struct FSPadHolder {
-  nupad_s *pad;
-};
-struct FSFlagObj {
-  u8 pad0[0x14];
-  u8 flags14;
-};
 struct FSClimb {
   u32 flags;
   u8 pad4[24];
-};
-struct FSObj {
-  u8 pad0[0x39];
-  u8 blending; // 0x39
-  u8 pad3a[4];
-  u16 anim_index; // 0x3e
-  u8 pad40[0x50 - 0x40];
-  FSModel *model; // 0x50
-  FSChar *chr;    // 0x54
-  u8 pad58[0x80 - 0x58];
-  nuvec_s pos80; // 0x80
-  u8 pad8c[0x19c - 0x8c];
-  nuvec_s lower; // 0x19c
-  u8 pad1a8[0x1fc - 0x1a8];
-  u8 flags1fc; // 0x1fc
-  u8 pad1fd[0x24a - 0x1fd];
-  i16 s24a; // 0x24a
-  u8 pad24c[0x24f - 0x24c];
-  u8 b24f; // 0x24f
-  u8 pad250[0x251 - 0x250];
-  i8 surface; // 0x251
-  u8 b252;    // 0x252
-  u8 b253;    // 0x253
-  u8 pad254[0x9db - 0x254];
-  i8 player; // 0x9db
-  u8 pad9dc;
-  u8 b9dd; // 0x9dd
-  u8 pad9de[0x112c - 0x9de];
-  FSPadHolder *padh; // 0x112c
-  u8 pad1130[0x1144 - 0x1130];
-  FSFlagObj *p1144; // 0x1144
-  u8 pad1148[0x140c - 0x1148];
-  u32 f140c; // 0x140c
-  u8 pad1410[0x15b8 - 0x1410];
-  i16 s15b8; // 0x15b8
 };
 
 // GLOBAL: LEGOBATMAN 0x00960494
@@ -475,22 +385,22 @@ void LevChatterSfx(char *name, nuvec_s *position) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0059f6d0
-void EngineNoiseCode(Unk59f6d0Obj *obj, i32 flag, i32 amount) {
+void EngineNoiseCode(GameObject_s *obj, i32 flag, i32 amount) {
   if ((*(u32 *)((u8 *)WORLD->current_level + 0x64) & 0x4e0) == 0) {
-    Unk59f6d0Char *chr = obj->f54->chr;
-    i32 sfx = chr->f1a8;
+    Unk_GameObject54_24 *chr = obj->p54->p24;
+    i32 sfx = chr->s1a8;
     if (sfx != -1) {
       f32 target = (f32)amount;
       f32 lo;
       f32 rate;
-      if ((chr->f14c & 0x20) != 0) {
+      if ((chr->b14c & 0x20) != 0) {
         lo = 0.0f;
         rate = 2.0f;
       } else {
         lo = 0.5f;
         rate = 1.0f;
       }
-      if (g_unk00aca580 != 0 && obj->f24d == 0) {
+      if (g_unk00aca580 != 0 && obj->ground_flags == 0) {
         target = 1.0f;
       } else if (target > 1.0f) {
         target = 1.0f;
@@ -499,23 +409,24 @@ void EngineNoiseCode(Unk59f6d0Obj *obj, i32 flag, i32 amount) {
       obj->f1228 = cur;
       f32 volume = (1.0f - lo) * cur + lo;
       f64 k = (f64)0.6f;
-      if ((obj->f1fc & 0x80) == 0) {
+      if ((obj->b1fc & 0x80) == 0) {
         volume = volume * k;
       }
       f32 base = cur * (f64)0.4f + k;
-      f32 fv = ((f64)obj->f259 / 63.0 * (f64)0.05f - (f64)0.025f) + base;
+      f32 fv = ((f64)obj->b259 / 63.0 * (f64)0.05f - (f64)0.025f) + base;
       f32 pitch =
           ((f32)qrand() * 1.5259021893143654e-05 * (f64)0.03f + (f64)0.985f) *
           fv;
-      if ((g_unk00960588 != -1 && obj->f9db == g_unk00960588) ||
-          (g_unk00aca580 != 0 && obj->f24d == 0)) {
+      if ((g_unk00960588 != -1 && obj->character_context == g_unk00960588) ||
+          (g_unk00aca580 != 0 && obj->ground_flags == 0)) {
         pitch = g_unk0095ed9c * pitch;
       }
-      PlaySfxByIdAndSetVolumeAndPitch(sfx, &obj->pos80, volume, pitch);
+      PlaySfxByIdAndSetVolumeAndPitch(sfx, &obj->collision_position, volume,
+                                      pitch);
     }
-    sfx = obj->f54->chr->f1c2;
+    sfx = obj->p54->p24->s1c2;
     if (sfx != -1 && flag == 0 && GameTimer.time_elapsed != 0.0f) {
-      PlaySfxById(sfx, &obj->pos80);
+      PlaySfxById(sfx, &obj->collision_position);
     }
   }
 }
@@ -617,48 +528,50 @@ void PlayLandSfx(GameObject_s *object, i32 type, i32 unk) {
 
 // FUNCTION: LEGOBATMAN 0x0059fb60
 void PlayFootStepSfx(GameObject_s *object_) {
-  FSObj *object = (FSObj *)object_;
+  GameObject_s *object = (GameObject_s *)object_;
   i32 on_platform;
   i32 sound;
   i32 alternate;
   i32 result;
   i32 (*override_footstep)(GameObject_s *, i32);
-  FSCfg *config;
+  Unk_CharAnimConfig *config;
 
   sound = -1;
-  if ((g_unk00960494 != -1 && object->player == g_unk00960494) ||
-      (g_unk0096048c != -1 && object->player == g_unk0096048c)) {
+  if ((g_unk00960494 != -1 && object->character_context == g_unk00960494) ||
+      (g_unk0096048c != -1 && object->character_context == g_unk0096048c)) {
     if (object->b9dd == 5) {
       sound = GameAudio->sfx_ids[25];
-      NewBuzzFrames(object->padh->pad, 2, 0);
+      NewBuzzFrames(object->p112c->pad, 2, 0);
     } else {
       sound = GameAudio->sfx_ids[27];
     }
-  } else if (g_unk00960574 != -1 && object->player == g_unk00960574) {
+  } else if (g_unk00960574 != -1 &&
+             object->character_context == g_unk00960574) {
     sound = GameAudio->sfx_ids[28];
-  } else if (g_unk009604ec != -1 && object->player == g_unk009604ec) {
-    if ((object->chr->game->flags13c & 0x80000) != 0) {
+  } else if (g_unk009604ec != -1 &&
+             object->character_context == g_unk009604ec) {
+    if ((object->p54->p24->flags13c & 0x80000) != 0) {
       sound = GameAudio->sfx_ids[29];
     } else {
       sound = GameAudio->sfx_ids[30];
     }
   }
   if (sound == -1) {
-    if (object->s15b8 != -1 || object->s24a != -1 ||
+    if (object->s15b8 != -1 || object->supporting_platform_id != -1 ||
         (object->surface != -1 &&
          (((FSClimb *)ClimbTypes)[object->surface].flags & 2) != 0)) {
       on_platform = 1;
     } else {
       on_platform = 0;
     }
-    if (object->b24f == 6 && GameAudio->sfx_ids[26] != -1) {
+    if ((u8)object->ground_layer == 6 && GameAudio->sfx_ids[26] != -1) {
       sound = GameAudio->sfx_ids[26];
-    } else if (object->chr->game->sfx1ac != 0xffff) {
-      sound = (i16)object->chr->game->sfx1ac;
+    } else if (object->p54->p24->sfx1ac != 0xffff) {
+      sound = (i16)object->p54->p24->sfx1ac;
     } else if ((override_footstep = GameAudio->override_footstep_fn) != 0 &&
                (result = override_footstep(object_, on_platform)) != -1) {
       sound = result;
-    } else if (object->b252 == 0 && object->b253 == 0) {
+    } else if (object->is_underwater == 0 && object->intersects_water == 0) {
       alternate =
           *(u32 *)(*(u8 **)((u8 *)WorldInfo_CurrentlyActive() + 0x12c) + 0x64) &
           0x1000;
@@ -668,13 +581,13 @@ void PlayFootStepSfx(GameObject_s *object_) {
         } else {
           sound = GameAudio->sfx_ids[24];
         }
-      } else if ((object->chr->flags4 & 0x10) != 0) {
+      } else if ((object->p54->model_flags & 0x10) != 0) {
         if (alternate) {
           sound = GameAudio->sfx_ids[18];
         } else {
           sound = GameAudio->sfx_ids[17];
         }
-      } else if ((object->chr->flags4 & 0x40000000) != 0) {
+      } else if ((object->p54->model_flags & 0x40000000) != 0) {
         sound = GameAudio->sfx_ids[21];
       } else if (alternate) {
         sound = GameAudio->sfx_ids[16];
@@ -686,19 +599,20 @@ void PlayFootStepSfx(GameObject_s *object_) {
     }
   }
   if (sound != -1) {
-    if ((object->flags1fc & 0x80) != 0 || (object->f140c & 0x80000000) != 0) {
-      PlaySfxById(sound, &object->lower);
+    if ((object->flags1fc & 0x80) != 0 ||
+        (object->flags140c & 0x80000000) != 0) {
+      PlaySfxById(sound, &object->lower_position);
     } else {
-      PlaySfxByIdAndSetVolume(sound, &object->lower, 0.5f);
+      PlaySfxByIdAndSetVolume(sound, &object->lower_position, 0.5f);
     }
   }
-  if (object->blending == 0 && object->anim_index != 0xffff) {
-    config = object->model->configs[(i16)object->anim_index];
+  if (object->anim_blending == 0 && (u16)object->animation_index != 0xffff) {
+    config = object->p50->animation_configs[(i16)(u16)object->animation_index];
     if (config != 0) {
-      if ((config->flags & 0x1000) != 0) {
-        GameCam_Judder(GameCam, -0.25f, 0, &object->pos80);
+      if ((config->flags4 & 0x1000) != 0) {
+        GameCam_Judder(GameCam, -0.25f, 0, &object->collision_position);
         NewRumbleAllPlayers(0.125f, 0.0f, 1, 0);
-      } else if ((config->flags & 0x2000) != 0 && VehicleArea == 0) {
+      } else if ((config->flags4 & 0x2000) != 0 && VehicleArea == 0) {
         GameCam_NewShake(GameCam, 0.5f, 0.5f, 1.0f);
         NewRumbleAllPlayers(0.125f, 0.0f, 2, 0);
       }

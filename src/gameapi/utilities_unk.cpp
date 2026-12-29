@@ -8,6 +8,7 @@
 #include "emptystring_unk.h"
 #include "gamelib/terrain_init.h"
 #include "gamemsg_unk.h"
+#include "gameobject_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1988,37 +1989,9 @@ struct Unk5b1ec0Ent {
   NUVEC pos;
   f32 pad[13];
 };
-struct Unk5b1ec0Tab {
-  char pad0[0x14];
-  i32 present[20];
-};
 struct Unk5b1ec0Area {
   char pad0[0xb8];
   f32 fb8;
-};
-struct Unk5b1ec0Obj {
-  char pad0[0x50];
-  Unk5b1ec0Tab *tab;
-  char pad54[0x60 - 0x54];
-  f32 f60;
-  char pad64[0x84 - 0x64];
-  f32 f84;
-  char pad88[0xa8 - 0x88];
-  f32 fa8;
-  char padac[0x190 - 0xac];
-  f32 f190;
-  char pad194[4];
-  f32 f198;
-  char pad19c[0x9db - 0x19c];
-  i8 b9db;
-  char pad9dc[0xbc8 - 0x9dc];
-  Unk5b1ec0Ent ents[20];
-  char pad10c8[0x1158 - 0x10c8];
-  Unk5b1ec0Obj *f1158;
-  char pad115c[0x1310 - 0x115c];
-  u8 b1310;
-  char pad1311[0x1528 - 0x1311];
-  f32 f1528;
 };
 
 // GLOBAL: LEGOBATMAN 0x00960c98
@@ -2028,7 +2001,7 @@ extern i32 g_unk009604c0;
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
 // FUNCTION: LEGOBATMAN 0x005b1ec0
-void DrawText_WOBBLE(Unk5b1ec0Obj *obj, char *text, i32 colour, u8 flag,
+void DrawText_WOBBLE(GameObject_s *obj, char *text, i32 colour, u8 flag,
                      f32 scale, f32 dz) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   ADDGAMEMSG msg = AddGameMsg_Default;
@@ -2040,25 +2013,25 @@ void DrawText_WOBBLE(Unk5b1ec0Obj *obj, char *text, i32 colour, u8 flag,
   u8 b = colour >> 16;
   u8 a = colour >> 24;
   NUVEC pos;
-  if (obj->f1158 != 0 && g_unk009604c0 != -1 &&
-      obj->f1158->b9db == g_unk009604c0) {
-    obj = obj->f1158;
+  if (obj->p1158 != 0 && g_unk009604c0 != -1 &&
+      obj->p1158->character_context == g_unk009604c0) {
+    obj = obj->p1158;
   }
-  pos.x = obj->f190;
-  pos.y = obj->f1528 * obj->fa8 + obj->f60 + 0.05f;
-  pos.z = obj->f198;
+  pos.x = obj->upper_position.x;
+  pos.y = obj->top1528 * obj->scale + obj->position.y + 0.05f;
+  pos.z = obj->upper_position.z;
   if (obj->b1310 & 0x20) {
     NUVEC sum;
     sum.x = sum.z = 0.0f;
     i32 n = 0;
-    sum.y = obj->f84;
+    sum.y = obj->collision_position.y;
     for (i32 i = 0; i < 20; i++) {
-      if (obj->tab->present[i]) {
+      if (obj->p50->locator_present[i]) {
         n++;
-        sum.x += obj->ents[i].pos.x;
-        sum.z += obj->ents[i].pos.z;
-        if (obj->ents[i].pos.y > sum.y) {
-          sum.y = obj->ents[i].pos.y;
+        sum.x += obj->locator_matrices[i].m30;
+        sum.z += obj->locator_matrices[i].m32;
+        if (obj->locator_matrices[i].m31 > sum.y) {
+          sum.y = obj->locator_matrices[i].m31;
         }
       }
     }

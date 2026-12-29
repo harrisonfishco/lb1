@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nuvec.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gameobject_unk.h"
 #include "timer_unk.h"
 
 struct Unk00637020Entry {
@@ -390,35 +391,24 @@ i32 FUN_006374b0(void) {
   return 0;
 }
 
-struct Unk006374f0Obj {
-  char pad0[0x5c];
-  f32 pos[1];
-  char pad60[0x19c - 0x60];
-  f32 pos2[1];
-  char pad1a0[0x1fc - 0x1a0];
-  u32 flags;
-  char pad200[0x15b0 - 0x200];
-  i16 slot;
-  char pad15b2[0x1648 - 0x15b2];
-};
 extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *Obj;
 
 // FUNCTION: LEGOBATMAN 0x006374f0
 void FUN_006374f0(i32 a, i32 b) {
-  Unk006374f0Obj *o = (Unk006374f0Obj *)Obj;
+  GameObject_s *o = (GameObject_s *)Obj;
   i32 i = 0;
   g_unk00acde90 = 0;
   g_unk00acde94 = 0;
   for (; i < HIGHGAMEOBJECT; i++, o++) {
-    if ((o->flags & 1) && (o->flags & 0x1000)) {
+    if ((o->flags1fc & 1) && (o->flags1fc & 0x1000)) {
       if (PlayerItems_GetAllCarriedItemFlags((GameObject_s *)o) & 0x80) {
-        FUN_00636f40(o->pos, 1.0f);
+        FUN_00636f40(&o->position.x, 1.0f);
       }
-      if (o->slot == a) {
-        FUN_00637020(o->pos2, 0.75f, 1);
-      } else if (o->slot == b) {
-        FUN_00637020(o->pos2, 0.75f, 2);
+      if (o->character_id == a) {
+        FUN_00637020(&o->lower_position.x, 0.75f, 1);
+      } else if (o->character_id == b) {
+        FUN_00637020(&o->lower_position.x, 0.75f, 2);
       }
     }
   }

@@ -14,6 +14,7 @@
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
 #include "gamemsg_unk.h"
+#include "gameobject_unk.h"
 #include "timer_unk.h"
 #include <stdio.h>
 #include <string.h>
@@ -321,42 +322,6 @@ void Detonator_Explode(DETWORLD_s *world, DETONATOR_s *det, i32 clear_char) {
   }
 }
 
-struct Unk5d6000Chr {
-  u8 pad0[0x3e];
-  u16 f3e; // 0x3e
-  u8 pad40[0x58 - 0x40];
-  u16 a58;   // 0x58
-  u16 a5a;   // 0x5a
-  NUVEC p5c; // 0x5c
-  NUVEC v68; // 0x68
-  u8 pad74[0x80 - 0x74];
-  NUVEC p80; // 0x80
-  NUVEC p8c; // 0x8c
-  u8 pad98[0xb0 - 0x98];
-  f32 fb0; // 0xb0
-  u8 padb4[0x1dc - 0xb4];
-  f32 f1dc; // 0x1dc
-  u8 pad1e0[0x246 - 0x1e0];
-  u16 a246; // 0x246
-  u8 pad248[0x257 - 0x248];
-  u8 b257; // 0x257
-  u8 pad258[0x9d0 - 0x258];
-  u16 a9d0; // 0x9d0
-  u8 pad9d2[0x9db - 0x9d2];
-  u8 b9db; // 0x9db
-  u8 pad9dc[0x126c - 0x9dc];
-  f32 f126c; // 0x126c
-  u8 pad1270[0x1418 - 0x1270];
-  u32 flags1418; // 0x1418
-  u8 pad141c[0x1440 - 0x141c];
-  NUVEC p1440; // 0x1440
-  u8 pad144c[0x15aa - 0x144c];
-  u16 a15aa; // 0x15aa
-  u8 pad15ac[0x1608 - 0x15ac];
-  NUVEC p1608; // 0x1608
-  f32 f1614;   // 0x1614
-};
-
 struct Unk5d6000Node {
   NUVEC pos; // 0x00
   f32 f0c;   // 0x0c
@@ -378,7 +343,7 @@ struct Unk5d6000Det {
   NUVEC pos;           // 0x00
   NUVEC pos2;          // 0x0c
   NUVEC screen;        // 0x18
-  Unk5d6000Chr *owner; // 0x24
+  GameObject_s *owner; // 0x24
   u8 type;             // 0x28
   union {
     u8 flags; // 0x29
@@ -394,7 +359,7 @@ struct Unk5d6000Det {
   u16 ay;                  // 0x2c
   u16 az;                  // 0x2e
   f32 timer;               // 0x30
-  Unk5d6000Chr *character; // 0x34
+  GameObject_s *character; // 0x34
   Unk5d6000Node *node;     // 0x38
   Unk5d6000Spl *spline;    // 0x3c
   i16 seg;                 // 0x40
@@ -453,7 +418,7 @@ static void Unk_005d5e80(Unk5d6000Det *d, void *hit) {
                          d->f58 * dist, 0);
       d->character->flags1418 |= 0x10000;
       d->flags |= 0x14;
-      NuVecSub(&dir, &d->target, &d->character->p80);
+      NuVecSub(&dir, &d->target, &d->character->collision_position);
       d->ay = (u16)NuAtan2D(dir.x, dir.z);
     }
   }
@@ -539,7 +504,7 @@ void FUN_005d6000(void *world) {
           i16 sfx;
           u16 flags;
           if (d->timer >= Detonator->bombs[d->type].f00 ||
-              (d->owner != 0 && d->owner->b257 == 0 &&
+              (d->owner != 0 && (u8)d->owner->b257 == 0 &&
                d->owner->f126c >= g_unk00960f94)) {
             sfx = Detonator->bombs[d->type].u24;
             if (sfx >= 0)
@@ -558,12 +523,13 @@ void FUN_005d6000(void *world) {
                 f32 dist;
                 if (d->spline == 0) {
                   if (!(d->flags & 0x10)) {
-                    hit = FUN_0065f4b0((char *)world,
-                                       (nuvec_s *)&d->character->p80, &dist,
-                                       (nuvec_s *)&v, g_unk00ad1fd4, 0);
+                    hit = FUN_0065f4b0(
+                        (char *)world,
+                        (nuvec_s *)&d->character->collision_position, &dist,
+                        (nuvec_s *)&v, g_unk00ad1fd4, 0);
                     if (hit != 0 && dist < g_unk00961048) {
-                      NuVecSub(&v, &v, &d->character->p80);
-                      if (NuVecDot(&d->character->v68, &v) > 0.0f)
+                      NuVecSub(&v, &v, &d->character->collision_position);
+                      if (NuVecDot(&d->character->velocity, &v) > 0.0f)
                         Unk_005d5e80(d, hit);
                     }
                   }
@@ -574,10 +540,10 @@ void FUN_005d6000(void *world) {
                   if (!(d->flags & 4)) {
                     i32 cur;
                     i32 next;
-                    d->character->p80 = d->target;
-                    d->character->p5c = d->character->p80;
-                    d->character->p5c.y =
-                        d->character->p5c.y - d->character->fb0;
+                    d->character->collision_position = d->target;
+                    d->character->position = d->character->collision_position;
+                    d->character->position.y = d->character->position.y -
+                                               d->character->collision_height;
                     cur = d->seg;
                     if (d->flags & 8) {
                       if (cur > 1) {
@@ -594,22 +560,23 @@ void FUN_005d6000(void *world) {
                     if (d->f43 != 0 || ((d->flags & 8) && d->f44 <= 0.0f)) {
                       d->spline = 0;
                       d->character->flags1418 &= 0xfffeffff;
-                      d->character->b9db = 0xff;
+                      d->character->character_context = 0xff;
                     }
                   }
                   if (d->flags & 4) {
-                    SeekVec(&d->character->p80, &d->character->p80, &d->target,
+                    SeekVec(&d->character->collision_position,
+                            &d->character->collision_position, &d->target,
                             3.0f);
-                    d->character->p5c = d->character->p80;
-                    d->character->p5c.y =
-                        d->character->p5c.y - d->character->fb0;
-                    NuVecSub(&v, &d->target, &d->character->p80);
+                    d->character->position = d->character->collision_position;
+                    d->character->position.y = d->character->position.y -
+                                               d->character->collision_height;
+                    NuVecSub(&v, &d->target, &d->character->collision_position);
                     d->ay = (u16)NuAtan2D(v.x, v.z);
                     if (NuVecMagSqr(&v) < 0.2f * 0.2f)
                       d->flags &= 0xfb;
                   }
-                  d->character->a246 = d->ay;
-                  NUVEC *velocity = &d->character->v68;
+                  d->character->movement_angle = d->ay;
+                  NUVEC *velocity = &d->character->velocity;
                   velocity->x = velocity->y = velocity->z = 0.0f;
                   moved = 1;
                 }
@@ -618,11 +585,11 @@ void FUN_005d6000(void *world) {
                 v.x = v.y = 0.0f;
                 v.z = Detonator->bombs[d->type].f04;
                 NuVecRotateY(&v, &v, d->ay);
-                if (d->character->b9db == 0xff) {
-                  d->character->v68.x = v.x;
-                  d->character->v68.z = v.z;
+                if ((u8)d->character->character_context == 0xff) {
+                  d->character->velocity.x = v.x;
+                  d->character->velocity.z = v.z;
                 } else {
-                  d->ay = d->character->a246;
+                  d->ay = d->character->movement_angle;
                 }
                 if (((Unk5d5f70Obj *)d)->FUN_005d5f70() != 0) {
                   NUVEC n;
@@ -632,43 +599,49 @@ void FUN_005d6000(void *world) {
                   }
                   moved = 1;
                   NewRayCastGetImpactNormal(&n);
-                  FullReflect(&n, &d->character->v68, &d->character->v68);
-                  if (d->character->v68.y > 2.0f)
-                    d->character->v68.y = 2.0f;
+                  FullReflect(&n, &d->character->velocity,
+                              &d->character->velocity);
+                  if (d->character->velocity.y > 2.0f)
+                    d->character->velocity.y = 2.0f;
                 }
-                d->ay = (u16)NuAtan2D(d->character->v68.x, d->character->v68.z);
-                d->character->a58 = d->ay;
-                d->character->a15aa = d->character->a58;
+                d->ay = (u16)NuAtan2D(d->character->velocity.x,
+                                      d->character->velocity.z);
+                d->character->facing_angle = d->ay;
+                d->character->previous_movement_angle =
+                    d->character->facing_angle;
               }
               if (moved != 0) {
                 Unk5dec50Hit *h = (Unk5dec50Hit *)FindNearestGizmoBlowUpRadius(
-                    (struct Unk5dec50World *)world, (f32 *)&d->character->p80,
-                    (d->character->f1dc + (f64)0.1f));
+                    (struct Unk5dec50World *)world,
+                    (f32 *)&d->character->collision_position,
+                    (d->character->radius + (f64)0.1f));
                 if (h != 0 && (h->fa4 & 2)) {
                   Detonator_Explode((DETWORLD_s *)world, (DETONATOR_s *)d, 0);
                   Hint_SetComplete(g_unk00960ecc);
                   continue;
                 }
               }
-              d->character->p1608 = d->character->p5c;
-              d->character->p8c = d->character->p1608;
-              d->character->a5a = d->ay;
-              d->character->a246 = d->character->a5a;
-              d->character->p1440 = d->character->v68;
+              d->character->saved_position = d->character->position;
+              d->character->start_position = d->character->saved_position;
+              d->character->movement_facing_angle = d->ay;
+              d->character->movement_angle =
+                  d->character->movement_facing_angle;
+              d->character->target_velocity = d->character->velocity;
               d->character->f1614 = 0.0f;
-              d->pos = d->character->p5c;
-              d->pos2 = d->character->p5c;
+              d->pos = d->character->position;
+              d->pos2 = d->character->position;
               d->pos2.y = d->pos2.y + (f64)0.0775f;
             }
-            if (d->character->b9db == 0xff) {
-              d->character->a9d0 = Detonator->bombs[d->type].u2a;
-              d->character->f3e = d->character->a9d0;
+            if ((u8)d->character->character_context == 0xff) {
+              d->character->context_animation = Detonator->bombs[d->type].u2a;
+              d->character->animation_index =
+                  (u16)d->character->context_animation;
             }
           } else {
             if (d->character != 0) {
               f32 y = GameShadow((GameObject_s *)d->character,
-                                 &d->character->p5c, g_unk009ca98c, 0);
-              d->character->p5c.y = y;
+                                 &d->character->position, g_unk009ca98c, 0);
+              d->character->position.y = y;
               d->pos.y = y;
               d->pos2.x = d->pos2.z = 0.0f;
               d->pos2.y = 0.0775f;
@@ -686,7 +659,7 @@ void FUN_005d6000(void *world) {
           }
           if (d->node != 0) {
             if (d->timer >= Detonator->bombs[d->type].f00 ||
-                (d->owner != 0 && d->owner->b257 == 0 &&
+                (d->owner != 0 && (u8)d->owner->b257 == 0 &&
                  d->owner->f126c >= g_unk00960f94))
               d->node->f0c = g_unk00961040;
             else
@@ -1160,7 +1133,7 @@ void FUN_005d6d10(DETWORLD_s *world, Unk5d6d10Obj *o) {
             *(i16 *)((u8 *)Detonator + (det->type << 6) + 0x2c)) == 0)
       return;
     det->pos = o->launch;
-    det->owner = (Unk5d6000Chr *)o;
+    det->owner = (GameObject_s *)o;
     *((u8 *)det + 0x5c) = o->b24c;
     det->flags |= 1;
     det->ax = o->a9c8;
@@ -1171,7 +1144,7 @@ void FUN_005d6d10(DETWORLD_s *world, Unk5d6d10Obj *o) {
       det->pos.y = o->floor;
       u16 ang = o->facing;
       det->ay = ang;
-      det->character = (Unk5d6000Chr *)AddDynamicCreature(
+      det->character = (GameObject_s *)AddDynamicCreature(
           *(i16 *)((u8 *)Detonator + (det->type << 6) + 0x2c), &det->pos, ang,
           (char *)Detonator + (det->type << 6) + 0x30, 0, 0, 1, 0, 0, 0, 0, 0);
       if (det->character != 0) {
@@ -1182,9 +1155,10 @@ void FUN_005d6d10(DETWORLD_s *world, Unk5d6d10Obj *o) {
                         *(i16 *)((u8 *)Detonator + (det->type << 6) + 0x2e));
         if ((*(u8 *)((u8 *)Detonator + (det->type << 6) + 0xc) & 2) != 0)
           Unk_005d6ac0(world, (Unk5d6ac0Obj *)det);
-        det->character->a5a = det->ay;
-        *(u16 *)((u8 *)det->character + 0x246) = det->character->a5a;
-        det->character->p80 = det->character->p5c;
+        det->character->movement_facing_angle = det->ay;
+        *(u16 *)((u8 *)det->character + 0x246) =
+            det->character->movement_facing_angle;
+        det->character->collision_position = det->character->position;
       }
     } else {
       Hint_SetComplete(g_unk00960e68);

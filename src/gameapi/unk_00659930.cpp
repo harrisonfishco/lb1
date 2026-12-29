@@ -10,6 +10,7 @@
 #include "gamecamera_unk.h"
 #include "gamemsg_unk.h"
 #include "gameobject_unk.h"
+#include "gamepads_unk.h"
 #include "timer_unk.h"
 #include <stdlib.h>
 
@@ -97,33 +98,6 @@ extern i32 g_unk009604b4;
 i32 FUN_00659a20(Unk659c10Obj *obj, i32 *out_angle, i32 *out_type,
                  i32 *out_diff, i32 force);
 
-struct Unk659a20Pad {
-  char pad0[0x28];
-  f32 f28;
-};
-struct Unk659a20Obj {
-  char pad0[0x5a];
-  u16 f5a;
-  char pad5c[0x24c - 0x5c];
-  u8 b24c;
-  char pad24d[0x8b4 - 0x24d];
-  f32 f8b4;
-  f32 f8b8;
-  f32 f8bc;
-  char b8c0;
-  char pad8c1[0x9d0 - 0x8c1];
-  u16 h9d0;
-  char pad9d2[0x9db - 0x9d2];
-  i8 b9db;
-  char pad9dc[0x9df - 0x9dc];
-  u8 b9df;
-  char pad9e0[0x112c - 0x9e0];
-  Unk659a20Pad *f112c;
-  char pad1130[0x1414 - 0x1130];
-  u32 f1414;
-  char pad1418[0x15c0 - 0x1418];
-  u8 b15c0;
-};
 struct Unk659a20Climb {
   u32 flags;
   char pad4[0x1c - 4];
@@ -144,42 +118,45 @@ i32 RotDiff(u16 current, u16 target);
 // FUNCTION: LEGOBATMAN 0x00659a20
 i32 FUN_00659a20(Unk659c10Obj *o, i32 *out_angle, i32 *out_type, i32 *out_diff,
                  i32 force) {
-  Unk659a20Obj *obj = (Unk659a20Obj *)o;
+  GameObject_s *obj = (GameObject_s *)o;
   i32 pushing_obstacle;
   i32 difference;
   u16 input_angle;
   u16 angle;
-  if ((g_unk009604bc != -1 && obj->b9db == g_unk009604bc) ||
-      (g_unk009604b8 != -1 && obj->b9db == g_unk009604b8) ||
-      (g_unk0096049c != -1 && obj->b9db == g_unk0096049c && obj->b9df == 9)) {
+  if ((g_unk009604bc != -1 && obj->character_context == g_unk009604bc) ||
+      (g_unk009604b8 != -1 && obj->character_context == g_unk009604b8) ||
+      (g_unk0096049c != -1 && obj->character_context == g_unk0096049c &&
+       obj->action_movement_state == 9)) {
     pushing_obstacle = 1;
   } else {
     pushing_obstacle = 0;
   }
-  if ((obj->b24c != 0xff || (obj->f1414 & 0xc0000)) &&
-      (obj->f112c->f28 > 0.0f || pushing_obstacle) && obj->b15c0 &&
-      ClimbType_Allowed(obj, obj->b8c0) == 0 &&
-      !(obj->b8c0 >= 0 && obj->b8c0 < 0x20 &&
-        (((Unk659a20Climb *)ClimbTypes)[obj->b8c0].flags & 0x800000)) &&
-      NuFabs(obj->f8b8) < NuSinApprox(0x78e3)) {
+  if (((u8)obj->b24c != 0xff || (obj->flags1414 & 0xc0000)) &&
+      (obj->p112c->input_magnitude > 0.0f || pushing_obstacle) &&
+      obj->contact_count &&
+      ClimbType_Allowed(obj, obj->contact_material[0]) == 0 &&
+      !(obj->contact_material[0] >= 0 && obj->contact_material[0] < 0x20 &&
+        (((Unk659a20Climb *)ClimbTypes)[obj->contact_material[0]].flags &
+         0x800000)) &&
+      NuFabs(obj->contact_normal.y) < NuSinApprox(0x78e3)) {
     input_angle =
         pushing_obstacle
-            ? obj->f5a
-            : GamePad_InputAngle((GameObject_s *)obj, (GAMEPAD_s *)obj->f112c);
-    angle = NuAtan2D(obj->f8b4, obj->f8bc);
+            ? obj->movement_facing_angle
+            : GamePad_InputAngle((GameObject_s *)obj, (GAMEPAD_s *)obj->p112c);
+    angle = NuAtan2D(obj->contact_normal.x, obj->contact_normal.z);
     difference = RotDiff(input_angle, angle);
     if (out_diff != NULL) {
       *out_diff = difference;
     }
     if (force || (difference = abs(difference)) > 0x4e38 ||
-        (difference > 0x1555 && obj->h9d0 != 0xffff &&
-         (obj->h9d0 == (u16)g_unk0096192c ||
-          obj->h9d0 == (u16)g_unk00961928))) {
+        (difference > 0x1555 && (u16)obj->context_animation != 0xffff &&
+         ((u16)obj->context_animation == (u16)g_unk0096192c ||
+          (u16)obj->context_animation == (u16)g_unk00961928))) {
       if (out_angle != NULL) {
         *(u16 *)out_angle = angle;
       }
       if (out_type != NULL) {
-        *out_type = obj->b8c0;
+        *out_type = obj->contact_material[0];
       }
       return 1;
     }

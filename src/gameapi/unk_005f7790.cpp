@@ -242,11 +242,11 @@ void PartImpact_Brick(PART_s *part) {
 
 // FUNCTION: LEGOBATMAN 0x005f7cc0
 void PartStop_Flickerer(PART_s *part) {
-  part->f100 = 5.0f;
+  part->time_remaining = 5.0f;
   if ((part->b21a & 1) != 0)
-    part->f100 = 2.5f;
+    part->time_remaining = 2.5f;
   else if ((part->b21a & 2) != 0)
-    part->f100 = 10.0f;
+    part->time_remaining = 10.0f;
 }
 
 struct nuhspecial_s;
@@ -272,7 +272,7 @@ extern PART_s *Part;
 // FUNCTION: LEGOBATMAN 0x005f7d00
 i32 PartDraw_Flickerer(PART_s *part) {
   i32 result = 1;
-  if (part->f100 > 0.0f && GameTimer.update_count % 6 >= 3) {
+  if (part->time_remaining > 0.0f && GameTimer.update_count % 6 >= 3) {
     u8 b = part->b21a;
     if (b & 0x40) {
       if (((Part8380 *)part)->flags148 & 2) {
@@ -285,7 +285,7 @@ i32 PartDraw_Flickerer(PART_s *part) {
       } else if (b & 2) {
         limit = 4.0f;
       }
-      if (part->f100 < limit) {
+      if (part->time_remaining < limit) {
         result = 0;
       }
     }
@@ -735,7 +735,7 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
         params.impact = PartImpact_Brick;
         part = AddPart((AddPartParams *)&params);
         if (part != 0) {
-          part->f100 = qrand() * (1.0f / 65535.0f) * 2.0f + 7.0f;
+          part->time_remaining = qrand() * (1.0f / 65535.0f) * 2.0f + 7.0f;
         }
       }
     }

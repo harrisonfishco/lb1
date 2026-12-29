@@ -5,6 +5,7 @@
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gameobject_unk.h"
+#include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizmoblowup_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
@@ -612,146 +613,91 @@ struct Tf590Item {
   char pad123[0x128 - 0x123];
   f32 f128;
 };
-struct Tf590Anim {
-  char pad0[4];
-  u8 flags;
-};
-struct Tf590Char {
-  char pad0[0x13c];
-  u32 f13c;
-  char pad140[0x237 - 0x140];
-  u8 f237;
-};
-struct Tf590Obj {
-  char pad0[8];
-  u32 packet[1];
-  char pad0c[0x50 - 0xc];
-  struct {
-    char pad0[8];
-    Tf590Anim **anims;
-    void **table;
-  } *model;
-  struct {
-    char pad0[0x24];
-    Tf590Char *ch;
-  } *f54;
-  char pad58[0x5a - 0x58];
-  u16 f5a;
-  char pad5c[0x80 - 0x5c];
-  f32 x;
-  char pad84[4];
-  f32 z;
-  char pad8c[0x1fc - 0x8c];
-  u8 f1fc;
-  char pad1fd[0x24d - 0x1fd];
-  u8 f24d;
-  char pad24e[0x98c - 0x24e];
-  f32 timer;
-  char pad990[0x998 - 0x990];
-  f32 duration;
-  char pad99c[0x9bc - 0x99c];
-  void *target;
-  char pad9c0[0x9d0 - 0x9c0];
-  i16 anim;
-  char pad9d2[0x9d9 - 0x9d2];
-  u8 mode;
-  char pad9da[1];
-  u8 state;
-  char pad9dc[0x9e4 - 0x9dc];
-  u32 flags;
-  char pad9e8[0xb58 - 0x9e8];
-  nuvec_s v58;
-  void *glow_target;
-  char padb68[0xb78 - 0xb68];
-  f32 fb78;
-  char padb7c[0xb82 - 0xb7c];
-  u8 fb82;
-  char padb83[0x112c - 0xb83];
-  nupad_s **pad;
-  char pad1130[0x15b0 - 0x1130];
-  i16 id;
-};
 // GLOBAL: LEGOBATMAN 0x00960e9c
 extern i32 g_unk00960e9c;
 // GLOBAL: LEGOBATMAN 0x00960ed4
 extern i32 g_unk00960ed4;
 // FUNCTION: LEGOBATMAN 0x00500590
 void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
-  Tf590Obj *obj = (Tf590Obj *)obj_;
+  GameObject_s *obj = (GameObject_s *)obj_;
   f32 range;
   Tf590Item *item;
   Tf590Obstacle *obstacle;
   Tf590Obstacle *near_obstacle;
   Tf590Item *near_item;
-  if (obj->state == 0x56) {
+  if ((u8)obj->character_context == 0x56) {
     f32 *pt = 0;
     i32 reached = 0;
     f32 t;
-    if (obj->model->table[obj->anim] != 0) {
-      pt = AnimPlaying((ANIMPACKET_s *)obj->packet, obj->anim, 1, 0);
+    if (obj->p50->animations[obj->context_animation] != 0) {
+      pt = AnimPlaying((ANIMPACKET_s *)obj->anim_packet, obj->context_animation,
+                       1, 0);
       if (pt == 0) {
         return;
       }
     }
     i32 done = 0;
-    if (pt != 0 && (obj->flags & 0x40) == 0) {
-      f32 frame = AnimListFrame((CHARACTERMODEL_s *)obj->model, obj->anim, 0);
+    if (pt != 0 && (obj->context_variant_flags & 0x40) == 0) {
+      f32 frame = AnimListFrame((CHARACTERMODEL_s *)obj->p50,
+                                obj->context_animation, 0);
       if (frame >= 1.0f) {
         if (*pt >= frame) {
           done = 1;
         }
       }
     }
-    t = obj->timer;
+    t = obj->context_timer;
     if (flag != 0) {
       t = t + FRAMETIME;
-      obj->timer = t;
-      if (obj->duration <= t) {
-        if (obj->mode == 4) {
+      obj->context_timer = t;
+      if (obj->context_duration <= t) {
+        if (obj->context_phase == 4) {
           reached = 1;
-          if ((obj->flags & 0x40) == 0) {
+          if ((obj->context_variant_flags & 0x40) == 0) {
             done = 1;
           }
         }
       }
     } else {
-      obj->timer -= FRAMETIME;
-      obj->state = 0xff;
-      obj->glow_target = 0;
-      if (obj->mode == 5) {
+      obj->context_timer -= FRAMETIME;
+      obj->character_context = 0xff;
+      obj->queued_glow = 0;
+      if (obj->context_phase == 5) {
         if (GameAnimSet_GetCompletionRatio(
-                (GAMEANIMSET_s *)((GAMEANIMSET *)((Tf590Obstacle *)obj->target)
+                (GAMEANIMSET_s *)((GAMEANIMSET *)((Tf590Obstacle *)
+                                                      obj->context_object)
                                       ->set)) < 0.5f) {
-          GizObstacle_PlayBackwards((GIZOBSTACLE_s *)obj->target);
+          GizObstacle_PlayBackwards((GIZOBSTACLE_s *)obj->context_object);
         } else {
-          GizObstacle_PlayForwards((GIZOBSTACLE_s *)obj->target);
+          GizObstacle_PlayForwards((GIZOBSTACLE_s *)obj->context_object);
         }
       }
     }
-    if (obj->mode == 4) {
-      Tf590Item *g = (Tf590Item *)obj->target;
+    if (obj->context_phase == 4) {
+      Tf590Item *g = (Tf590Item *)obj->context_object;
       obj->fb78 = g->f128 * g->fb4;
       FUN_0062c880((char *)obj, (i32)g, 0x25);
       if (done != 0) {
-        obj->flags |= 0x40;
-        NewRumble(*obj->pad, 0.7f, 0);
-        GameCam_Judder(GameCam, 1.25f, 3, &((Tf590Item *)obj->target)->v58);
-        GizmoBlowupBlowup((GIZMOBLOWUP_s *)obj->target, 1, 8, 1, 0, 1);
+        obj->context_variant_flags |= 0x40;
+        NewRumble(obj->p112c->pad, 0.7f, 0);
+        GameCam_Judder(GameCam, 1.25f, 3,
+                       &((Tf590Item *)obj->context_object)->v58);
+        GizmoBlowupBlowup((GIZMOBLOWUP_s *)obj->context_object, 1, 8, 1, 0, 1);
         goto retarget;
       }
-    } else if (obj->mode == 5) {
-      Tf590Obstacle *o = (Tf590Obstacle *)obj->target;
+    } else if (obj->context_phase == 5) {
+      Tf590Obstacle *o = (Tf590Obstacle *)obj->context_object;
       obj->fb78 = o->f6c * o->f6c;
       FUN_0062c880((char *)obj, (i32)o, 0x24);
-      if (obj->state != 0xff) {
-        GizObstacle_PlayForwards((GIZOBSTACLE_s *)obj->target);
+      if ((u8)obj->character_context != 0xff) {
+        GizObstacle_PlayForwards((GIZOBSTACLE_s *)obj->context_object);
       }
-      if (((Tf590Obstacle *)obj->target)->set->f18 == 2) {
-        u32 flags = obj->flags;
+      if (((Tf590Obstacle *)obj->context_object)->set->f18 == 2) {
+        u32 flags = obj->context_variant_flags;
         if ((flags & 0x40) == 0) {
-          obj->timer = 0.0f;
-          obj->flags = flags | 0x40;
-        } else if (obj->timer > (f64)0.03f) {
+          obj->context_timer = 0.0f;
+          obj->context_variant_flags = flags | 0x40;
+        } else if (obj->context_timer > (f64)0.03f) {
           goto retarget;
         }
       }
@@ -766,43 +712,45 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
     obstacle = (Tf590Obstacle *)Transform_FindFreezeObstacleTarget(
         (FzObj *)obj, world, &range, radius);
     if (obstacle != 0) {
-      obj->flags &= ~0x40;
-      obj->timer = 0.0f;
-      obj->target = obstacle;
-      obj->glow_target = obstacle;
-      obj->v58 = obstacle->v28;
+      obj->context_variant_flags &= ~0x40;
+      obj->context_timer = 0.0f;
+      obj->context_object = obstacle;
+      obj->queued_glow = obstacle;
+      obj->vb58 = obstacle->v28;
       obj->fb78 = obstacle->f6c * obstacle->f6c;
       return;
     }
     if (item != 0) {
-      obj->flags &= ~0x40;
-      obj->timer = 0.0f;
-      obj->target = item;
-      obj->glow_target = item;
-      obj->mode = 4;
-      obj->fb82 = 4;
-      obj->v58 = item->v58;
+      obj->context_variant_flags &= ~0x40;
+      obj->context_timer = 0.0f;
+      obj->context_object = item;
+      obj->queued_glow = item;
+      obj->context_phase = 4;
+      obj->queued_type = 4;
+      obj->vb58 = item->v58;
       obj->fb78 = item->f128 * item->fb4;
       return;
     }
-    obj->flags |= 0x40;
-    obj->state = 0xff;
-    obj->glow_target = 0;
-    memset(&obj->v58, 0, 0x2c);
-    NewRumble(*obj->pad, 0.7f, 0);
-    GameCam_Judder(GameCam, 1.25f, 3, &((Tf590Obstacle *)obj->target)->v28);
+    obj->context_variant_flags |= 0x40;
+    obj->character_context = 0xff;
+    obj->queued_glow = 0;
+    memset(&obj->vb58, 0, 0x2c);
+    NewRumble(obj->p112c->pad, 0.7f, 0);
+    GameCam_Judder(GameCam, 1.25f, 3,
+                   &((Tf590Obstacle *)obj->context_object)->v28);
     return;
   }
-  if ((obj->f54->ch->f13c & 0x1000000) == 0) {
+  if ((obj->p54->p24->flags13c & 0x1000000) == 0) {
     return;
   }
-  if ((obj->f1fc & 0x80) == 0) {
+  if ((obj->b1fc & 0x80) == 0) {
     return;
   }
-  if (obj->f24d == 0) {
+  if ((u8)obj->ground_flags == 0) {
     return;
   }
-  if (ObjLandReady((GameObject_s *)obj) == 0 && obj->state != 0xa) {
+  if (ObjLandReady((GameObject_s *)obj) == 0 &&
+      (u8)obj->character_context != 0xa) {
     return;
   }
   if (!((i32 (*)(Unk0062bf50 *, i32))IsUnk0062bf50Clear)((Unk0062bf50 *)obj,
@@ -823,7 +771,7 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
       return;
     }
     FUN_0062c880((char *)obj, (i32)item, 0x25);
-    if (obj->glow_target != 0 && obj->fb82 == 0x25) {
+    if (obj->queued_glow != 0 && obj->queued_type == 0x25) {
       near_item = (Tf590Item *)FUN_0062bff0((Unk0062bff0Obj *)obj);
     }
     if (near_item != item) {
@@ -834,58 +782,61 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
     if (flag == 0) {
       return;
     }
-    obj->flags &= ~0x40;
-    obj->timer = 0.0f;
-    obj->state = 0x56;
-    obj->target = item;
-    obj->anim = 0xa0;
-    obj->mode = 4;
-    if (obj->model->anims[0xa0] != 0 &&
-        (obj->model->anims[0xa0]->flags & 2) == 0) {
-      obj->duration = AnimDuration(obj->id, 0xa0, 0.0f, 0.0f, 1);
+    obj->context_variant_flags &= ~0x40;
+    obj->context_timer = 0.0f;
+    obj->character_context = 0x56;
+    obj->context_object = item;
+    obj->context_animation = 0xa0;
+    obj->context_phase = 4;
+    if (obj->p50->animation_configs[0xa0] != 0 &&
+        (obj->p50->animation_configs[0xa0]->b4 & 2) == 0) {
+      obj->context_duration =
+          AnimDuration(obj->character_id, 0xa0, 0.0f, 0.0f, 1);
     } else {
-      obj->duration = 2.0f;
+      obj->context_duration = 2.0f;
     }
-    if (obj->duration <= 0.0f) {
-      obj->duration = 2.0f;
+    if (obj->context_duration <= 0.0f) {
+      obj->context_duration = 2.0f;
     }
-    obj->f5a = NuAtan2D(((Tf590Item *)obj->target)->v58.x - obj->x,
-                        ((Tf590Item *)obj->target)->v58.z - obj->z);
-    if ((u16)obj->id == (u16)id_MRFREEZE) {
+    obj->movement_facing_angle = NuAtan2D(
+        ((Tf590Item *)obj->context_object)->v58.x - obj->collision_position.x,
+        ((Tf590Item *)obj->context_object)->v58.z - obj->collision_position.z);
+    if ((u16)obj->character_id == (u16)id_MRFREEZE) {
       Hint_SetComplete(g_unk00960e9c);
       return;
     }
-    if ((u16)obj->id == id_POISONIVY) {
+    if ((u16)obj->character_id == id_POISONIVY) {
       Hint_SetComplete(g_unk00960ed4);
     }
     return;
   }
   FUN_0062c880((char *)obj, (i32)obstacle, 0x24);
-  if (obj->glow_target != 0 && obj->fb82 == 0x24) {
+  if (obj->queued_glow != 0 && obj->queued_type == 0x24) {
     near_obstacle = (Tf590Obstacle *)FUN_0062c070((Unk0062c070Obj *)obj);
     obstacle->f98 |= 1;
   }
   if (near_obstacle != obstacle) {
     return;
   }
-  Transform_DrawTarget(obj->f54->ch->f237, 1, &near_obstacle->v28, 1.0f, 1.0f);
+  Transform_DrawTarget(obj->p54->p24->b237, 1, &near_obstacle->v28, 1.0f, 1.0f);
   if (flag == 0) {
     return;
   }
-  obj->flags &= ~0x40;
-  obj->timer = 0.0f;
-  obj->state = 0x56;
-  obj->target = obstacle;
-  obj->anim = 0xa0;
-  obj->mode = 5;
-  if (obj->model->anims[0xa0] != 0 &&
-      (obj->model->anims[0xa0]->flags & 2) == 0) {
-    obj->duration = AnimDuration(obj->id, 0xa0, 0.0f, 0.0f, 1);
+  obj->context_variant_flags &= ~0x40;
+  obj->context_timer = 0.0f;
+  obj->character_context = 0x56;
+  obj->context_object = obstacle;
+  obj->context_animation = 0xa0;
+  obj->context_phase = 5;
+  if (obj->p50->animation_configs[0xa0] != 0 &&
+      (obj->p50->animation_configs[0xa0]->b4 & 2) == 0) {
+    obj->context_duration =
+        AnimDuration(obj->character_id, 0xa0, 0.0f, 0.0f, 1);
   } else {
-    obj->duration = 2.0f;
+    obj->context_duration = 2.0f;
   }
-  if (obj->duration <= 0.0f) {
-    obj->duration = 2.0f;
+  if (obj->context_duration <= 0.0f) {
+    obj->context_duration = 2.0f;
   }
   Hint_SetComplete(g_unk00960e9c);
 }

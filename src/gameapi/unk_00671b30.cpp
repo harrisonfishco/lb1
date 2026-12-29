@@ -12,6 +12,7 @@
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
+#include "gameobject_unk.h"
 #include "gamepads_unk.h"
 #include "timer_unk.h"
 #include <stdlib.h>
@@ -1744,21 +1745,6 @@ void Cls00674420::Fn() {
   }
 }
 
-struct Pl00674610 {
-  char pad0[8];
-  char anim[0x58 - 8];
-  u16 a58;
-  u16 a5a;
-  f32 pos[3];
-  f32 vel[3];
-  char pad74[0x98c - 0x74];
-  f32 f98c;
-  char pad990[0x9d0 - 0x990];
-  i16 f9d0;
-  char pad9d2[0x15b0 - 0x9d2];
-  i16 f15b0;
-};
-
 struct Slot00674610 {
   char pad0[0x190];
   i32 f190;
@@ -1794,20 +1780,20 @@ void Cls00674610::Fn(i32 a) {
   }
   Unk_0060ff20(a, 2);
   Slot00674610 *s = (Slot00674610 *)((char *)this + a * 0x60);
-  s->f190 = ((Pl00674610 *)Player[idx])->f15b0;
-  f32 *from = ((Pl00674610 *)Player[idx])->pos;
+  s->f190 = ((GameObject_s *)Player[idx])->character_id;
+  f32 *from = &((GameObject_s *)Player[idx])->position.x;
   NuVec4Set(s->v1a0, from[0], from[1], from[2], 1.0f);
-  s->f1b0 = ((Pl00674610 *)Player[idx])->a5a;
+  s->f1b0 = ((GameObject_s *)Player[idx])->movement_facing_angle;
   s->f1b8 = 0.0f;
   s->f1b4 = 0;
   FUN_00612090();
-  i16 cur = ((Pl00674610 *)Player[idx])->f15b0;
+  i16 cur = ((GameObject_s *)Player[idx])->character_id;
   if (((i16 *)(p4 + 0x84))[a] != cur) {
     i16 *temp17 = (i16 *)(p4 + 0x84);
 
-    if (NewPlayerCharacter((char *)(((Unk6723e0Player *)Player[idx])),
-                           (temp17)[a], ((Pl00674610 *)Player[idx])->f15b0,
-                           0) == 0) {
+    if (NewPlayerCharacter(
+            (char *)(((Unk6723e0Player *)Player[idx])), (temp17)[a],
+            ((GameObject_s *)Player[idx])->character_id, 0) == 0) {
       ((Cls00673370 *)this)->FUN_00673130(a, 0);
       return;
     }
@@ -1818,16 +1804,17 @@ void Cls00674610::Fn(i32 a) {
   t[1] = g[1];
   t[2] = g[2];
   NuVecAddInline(t, v150[a], t);
-  *(nuvec_s *)((Pl00674610 *)Player[idx])->pos = *(nuvec_s *)t;
-  ((Pl00674610 *)Player[idx])->a5a =
+  *&((GameObject_s *)Player[idx])->position = *(nuvec_s *)t;
+  ((GameObject_s *)Player[idx])->movement_facing_angle =
       (u16)(g_obj00acad30.rot[a * 3 + 1] + 0x8000);
-  ((Pl00674610 *)Player[idx])->a58 = ((Pl00674610 *)Player[idx])->a5a;
-  *(nuvec_s *)((Pl00674610 *)Player[idx])->vel = *(nuvec_s *)g_unk00968670;
+  ((GameObject_s *)Player[idx])->facing_angle =
+      ((GameObject_s *)Player[idx])->movement_facing_angle;
+  *&((GameObject_s *)Player[idx])->velocity = *(nuvec_s *)g_unk00968670;
   fc0[idx] = 1;
   u16 anim = *(u16 *)(p4 + 0xc2 + a * 0x48);
-  ResetAnimPacket((ANIMPACKET_s *)(((Pl00674610 *)Player[idx])->anim),
+  ResetAnimPacket((ANIMPACKET_s *)(((GameObject_s *)Player[idx])->anim_packet),
                   (i16)anim);
-  ((Pl00674610 *)Player[idx])->f9d0 = anim;
-  ((Pl00674610 *)Player[idx])->f98c = AnimDuration(
-      ((Pl00674610 *)Player[idx])->f15b0, (i16)anim, 0.0f, 0.0f, 1);
+  ((GameObject_s *)Player[idx])->context_animation = anim;
+  ((GameObject_s *)Player[idx])->context_timer = AnimDuration(
+      ((GameObject_s *)Player[idx])->character_id, (i16)anim, 0.0f, 0.0f, 1);
 }

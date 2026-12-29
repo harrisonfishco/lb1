@@ -1646,25 +1646,18 @@ void MiniKitDetector(nuvec_s *position) {
 }
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 
-struct SCOREMULTIPLIER_s {
-  u8 pad00[0xa];
-  u8 level; // 0x0a
-  u8 pad0b;
-  f32 timer; // 0x0c
-};
-
 // FUNCTION: LEGOBATMAN 0x00635b10
 void ScoreMultiplier_IncrementMultiplier(GameObject_s *object, i32 amount,
                                          i32 max, f32 time) {
-  if (object != 0 && object->score_multiplier != 0) {
-    if (object->score_multiplier->level <= max) {
-      if (object->score_multiplier->level + amount < max) {
-        object->score_multiplier->level += amount;
+  if (object != 0 && object->coin_packet != 0) {
+    if (object->coin_packet->active <= max) {
+      if (object->coin_packet->active + amount < max) {
+        object->coin_packet->active += amount;
       } else {
-        object->score_multiplier->level = max;
+        object->coin_packet->active = max;
       }
     }
-    object->score_multiplier->timer = time;
+    object->coin_packet->double_score_timer = time;
   }
 }
 
@@ -1675,9 +1668,9 @@ void ScoreMultiplier_DrawGameMessage(GameObject_s *object,
   nuvec_s dir;
   ADDGAMEMSG msg;
 
-  if (object != 0 && object->score_multiplier != 0 &&
-      object->score_multiplier->level > 1) {
-    NuSPrintf(text, "x%i", object->score_multiplier->level);
+  if (object != 0 && object->coin_packet != 0 &&
+      object->coin_packet->active > 1) {
+    NuSPrintf(text, "x%i", object->coin_packet->active);
     msg = AddGameMsg_Default;
     msg.scale = 1.5f;
     msg.position = &other->collision_position;

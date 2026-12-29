@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
@@ -1106,15 +1107,6 @@ struct PlayerCheckInfo {
   u16 id_b;
 };
 
-struct PlayerCheckA {
-  char pad0[0x1fc];
-  u32 flags;
-  char pad1[0x1144 - 0x200];
-  void *target;
-  char pad2[0x15b0 - 0x1148];
-  u16 id;
-};
-
 struct PlayerCheckB {
   char pad0[0x7c];
   f32 value;
@@ -1123,18 +1115,19 @@ struct PlayerCheckB {
 };
 
 // FUNCTION: LEGOBATMAN 0x004f22e0
-static i32 PlayerTargetCheck(PlayerCheckA *a, PlayerCheckB *b) {
+static i32 PlayerTargetCheck(GameObject_s *a, PlayerCheckB *b) {
   void *target;
   PlayerCheckInfo *info;
-  if ((a->flags & 0x80) == 0) {
+  if ((a->flags1fc & 0x80) == 0) {
     return 0;
   }
-  target = a->target;
+  target = a->p1144;
   if (target == NULL) {
     return 0;
   }
   info = b->info;
-  if (a->id != info->id_a && a->id != info->id_b) {
+  if ((u16)a->character_id != info->id_a &&
+      (u16)a->character_id != info->id_b) {
     return 0;
   }
   if (target == info) {
@@ -1281,7 +1274,7 @@ void Signal_MoveCode(char *world, GameObject_s *object_) {
   SIGNAL *signal = (SIGNAL *)FUN_004f11a0(world, &object->position,
                                           (char *)object, &distance, 0);
   if (signal != 0 && distance <= 0.49000006914138794) {
-    if (PlayerTargetCheck((PlayerCheckA *)object, (PlayerCheckB *)signal) ==
+    if (PlayerTargetCheck((GameObject_s *)object, (PlayerCheckB *)signal) ==
         0) {
       distance =
           0.12250001728534698 > distance
