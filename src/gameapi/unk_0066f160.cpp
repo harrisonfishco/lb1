@@ -1,6 +1,7 @@
 // gameapi/unk_0066f160.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nu3d/nugscn_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
@@ -27,12 +28,6 @@ typedef struct NUPORTAL {
   u8 is_active; // 0x1c, bit 0
   u8 pad1d[0x20 - 0x1d];
 } NUPORTAL;
-
-struct nugscn_s {
-  u8 pad0[0x6c];
-  i32 max_portals;   // 0x6c
-  NUPORTAL *portals; // 0x70
-};
 
 typedef struct GIZPORTALPROGRESS_s {
   u32 progress_mask[1];

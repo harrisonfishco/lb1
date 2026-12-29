@@ -167,7 +167,7 @@ int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 unused) {
   if (scene->display_list)
     return NuSpecialFindDisplay(scene, out, name, 1);
   sp = scene->specials;
-  for (i = 0; i < scene->numspecial; i++, sp++) {
+  for (i = 0; i < scene->special_count; i++, sp++) {
     if (NuStrICmp(name, sp->name) == 0) {
       out->scene = scene;
       out->special = sp;
@@ -230,7 +230,7 @@ int NuSpecialFindWildcards(nugscn_s *scene, nuhspecial_s *dest,
                                   flags);
     special = scene->specials;
     count = 0;
-    for (index = 0; index < scene->numspecial;
+    for (index = 0; index < scene->special_count;
          ++index, ++special, ++display_special) {
       int result;
       if (wildcards != NULL) {
@@ -295,7 +295,7 @@ int NuSpecialFindSubstr(nugscn_s *scene, nuhspecial_s *dest, char *pattern,
       return NuSpecialFindMulti(dest, scene, pattern, capacity, flags);
     special = scene->specials;
     count = 0;
-    for (index = 0; index < scene->numspecial;
+    for (index = 0; index < scene->special_count;
          ++index, ++special, ++display_special) {
       if (NuStrIStr(special->name, pattern) != NULL) {
         dest->scene = scene;
@@ -618,8 +618,8 @@ int NuSpecialGetOnScreenFn(nuhspecial_s *special) {
 
 // FUNCTION: LEGOBATMAN 0x0070f7b0
 int NuSpecialGetNumSpecials(nugscn_s *scene) {
-  if (scene->numspecial != 0)
-    return scene->numspecial;
+  if (scene->special_count != 0)
+    return scene->special_count;
   if (scene->display_list != 0 && scene->display_list->nspecials != 0)
     return scene->display_list->nspecials;
   return 0;
@@ -660,7 +660,7 @@ void NuSpecialGetNext(nuhspecial_s *special) {
 i32 NuSpecialGetInstanceix(nuhspecial_s *handle) {
   i32 i;
   if (handle->special != NULL) {
-    for (i = 0; i < handle->scene->instance_count; ++i) {
+    for (i = 0; i < handle->scene->num_instances; ++i) {
       if (&handle->scene->instances[i] ==
           ((nuspecial_s *)handle->special)->instance) {
         return i;
@@ -1016,7 +1016,7 @@ void NuSpecialSetShadowClipTestResultsOff(void) {
 void NuSplineList(nugscn_s *scene) {
   if (scene != 0) {
     nugspline_s *spline = scene->splines;
-    for (int i = 0; i < scene->numsplines; i++, spline++)
+    for (int i = 0; i < scene->spline_count; i++, spline++)
       NuDebugUnk006fced0(i, spline->name);
   }
 }
@@ -1027,7 +1027,7 @@ nugspline_s *NuSplineFind(nugscn_s *scene, char *name) {
   nugspline_s *s;
   if (scene) {
     s = scene->splines;
-    for (i = 0; i < scene->numsplines; i++, s++) {
+    for (i = 0; i < scene->spline_count; i++, s++) {
       if (NuStrICmp(name, s->name) == 0)
         return s;
     }
@@ -1049,7 +1049,7 @@ i32 NuSplineFindAllSub(nugscn_s *scene, char *name, nugspline_s **results,
   }
   count = 0;
   spline = scene->splines;
-  for (index = 0; index < scene->numsplines; ++spline, ++index) {
+  for (index = 0; index < scene->spline_count; ++spline, ++index) {
     if (NuStrIStr(spline->name, name) != NULL) {
       results[count++] = spline;
       if (count >= capacity) {
@@ -1067,7 +1067,7 @@ int NuSplineFindAllBeg(nugscn_s *scene, char *name, nugspline_s **results,
     return 0;
   int count = 0;
   nugspline_s *spline = scene->splines;
-  for (int i = 0; i < scene->numsplines; spline++, i++) {
+  for (int i = 0; i < scene->spline_count; spline++, i++) {
     if (NuStrNICmp(name, spline->name, -1) == 0) {
       results[count++] = spline;
       if (count >= capacity)
@@ -1085,7 +1085,7 @@ nugspline_s *NuSplineFindNextBeg(nugscn_s *scene, char *name,
   nugspline_s *spline = previous + 1;
   if (previous == 0)
     spline = scene->splines;
-  nugspline_s *end = scene->splines + scene->numsplines;
+  nugspline_s *end = scene->splines + scene->spline_count;
   for (; spline < end; spline++) {
     if (NuStrNICmp(name, spline->name, -1) == 0)
       return spline;

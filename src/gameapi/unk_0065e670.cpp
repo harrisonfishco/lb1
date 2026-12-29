@@ -1,6 +1,7 @@
 // gameapi/unk_0065e670.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nu3d/nugscn_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"
@@ -318,12 +319,6 @@ void FUN_0065ed40(char *obj) {
   }
 }
 
-struct nugscn_s {
-  char pad0[0x30];
-  i32 spline_count;
-  VtxSet0065e720 *splines;
-};
-
 // Stand-in for 0x0065e660 (lives in unk_0065d8a0.cpp): an empty callee that
 // gives FUN_0065edb0 its register use.
 static void Unk_0065e660(...) {}
@@ -337,7 +332,7 @@ void FUN_0065edb0(WORLDINFO_s *world) {
     }
   }
   if (scene != 0) {
-    VtxSet0065e720 *spline = scene->splines;
+    VtxSet0065e720 *spline = (VtxSet0065e720 *)scene->splines;
     for (i32 i = 0; i < scene->spline_count; i++, spline++) {
       Unk_0065e660(i, spline->name);
     }
@@ -368,7 +363,7 @@ i32 FUN_0065ee20(WORLDINFO_s *world, char *prefix, VtxSet0065e720 **out,
     }
   }
   if (scene != 0) {
-    spline = scene->splines;
+    spline = (VtxSet0065e720 *)scene->splines;
     for (i = 0; i < scene->spline_count; i++, spline++) {
       if (NuStrNICmp(prefix, spline->name, -1) == 0) {
         out[count++] = spline;
@@ -403,7 +398,7 @@ i32 FUN_0065ef00(WORLDINFO_s *world, char *substring, VtxSet0065e720 **out,
     }
   }
   if (scene != 0) {
-    spline = scene->splines;
+    spline = (VtxSet0065e720 *)scene->splines;
     for (i = 0; i < scene->spline_count; i++, spline++) {
       if (NuStrIStr(spline->name, substring) != 0) {
         out[count++] = spline;

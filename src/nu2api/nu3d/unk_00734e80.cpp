@@ -20,7 +20,7 @@
 #include <string.h>
 
 struct NUHGOBJ_EVAL;
-struct NUGSCN_s;
+struct nugscn_s;
 struct Cam716b20;
 // GLOBAL: LEGOBATMAN 0x029f3d90
 extern Cam716b20 g_cam29f3d90;
@@ -2606,9 +2606,9 @@ extern "C" void Initialise_PS(void *state);
 struct SAIV_SCN;
 void SetAllInstancesVisible(SAIV_SCN *scene);
 void SetAllInstancesHidden(SAIV_SCN *scene);
-struct NUGSCN_s;
+struct nugscn_s;
 struct nuvec_s;
-i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *position);
+i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *position);
 
 // FUNCTION: LEGOBATMAN 0x00731560
 i32 NuPortalVisibility(PortalScene *scene) {
@@ -2638,7 +2638,7 @@ i32 NuPortalVisibility(PortalScene *scene) {
   NuPortalWorldCamera = *(NUVEC *)&global_camera.mtx.m30;
   near_clip = global_camera.near_clip;
   camera_room = NuPortalCameraRoom =
-      NuPortalWhichRoom((NUGSCN_s *)scene, camera_position);
+      NuPortalWhichRoom((nugscn_s *)scene, camera_position);
   scene->camera_room = camera_room;
   if (camera_room == -1) {
     return 0;
@@ -3205,7 +3205,7 @@ void NuTexDestroyPS(nunativetex_s *tex_);
 void FUN_00720900(NUDISPLAY_LIST_VIEW *v);
 void NuPtrBlockRelocate(void *block, unsigned int base);
 // The original passes buf and size too; the callee reads only two arguments.
-void PCRebaseNativeScene(NUGSCN_s *, u32);
+void PCRebaseNativeScene(nugscn_s *, u32);
 // Stand-in for 0x006f10b0 (empty, lives in unk_006f3b70.cpp).
 static void Unk_006f10b0(...) {}
 struct NuTex;
@@ -3284,8 +3284,8 @@ Unk00731b70Scene *FUN_00732220(Unk00731b70Scene *scene, u32 *buf) {
   NuPtrBlockRelocate(source + delta + 0x18, delta);
   moved->f1d4 = data;
   *buf += size;
-  ((void (*)(struct NUGSCN_s *, u32, u32 *, u32))PCRebaseNativeScene)(
-      (struct NUGSCN_s *)moved, delta, buf, size);
+  ((void (*)(struct nugscn_s *, u32, u32 *, u32))PCRebaseNativeScene)(
+      (struct nugscn_s *)moved, delta, buf, size);
   for (i = 0; i != moved->nanim; i++) {
     Unk00731b70Anim *a = &moved->anims[i];
     a->mtl += delta;

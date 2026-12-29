@@ -165,8 +165,8 @@ void *g_unk00abe17c = 0;
 i32 Grass_Available = 0;
 
 i32 NuFileExists(char *name);
-struct NUGSCN_s;
-i32 edanimLoadPage(char *path, struct NUGSCN_s *scene, void *terrain);
+struct nugscn_s;
+i32 edanimLoadPage(char *path, struct nugscn_s *scene, void *terrain);
 
 // FUNCTION: LEGOBATMAN 0x005c8120
 void Unk_005c8120(void) {}
@@ -511,7 +511,7 @@ i32 NuFParGetInt(NUFPAR *parser);
 
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special);
 extern "C" f32 NuAnimEndFrameOld(void *animation);
-void NuPortalSetActive(NUGSCN_s *scene, i32 portal_id, i32 active);
+void NuPortalSetActive(nugscn_s *scene, i32 portal_id, i32 active);
 
 // from saga legoapi/gizmos/transport/gizportal.cpp
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
@@ -580,11 +580,11 @@ void PortalDoors_Update(WORLDINFO_s *world) {
       closed = !(anim->ltime > 1.0f);
     if (!closed) {
       if (!(flags & 2)) {
-        NuPortalSetActive((NUGSCN_s *)world->current_gscn, door->portal_id, 1);
+        NuPortalSetActive((nugscn_s *)world->current_gscn, door->portal_id, 1);
         door->flags = (door->flags & ~4) | 2;
       }
     } else if ((flags & 2) || !(flags & 4)) {
-      NuPortalSetActive((NUGSCN_s *)world->current_gscn, door->portal_id, 0);
+      NuPortalSetActive((nugscn_s *)world->current_gscn, door->portal_id, 0);
       door->flags = (door->flags & ~2) | 4;
     }
   }

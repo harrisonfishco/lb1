@@ -24,8 +24,8 @@ extern f32 FRAMETIME;
 
 i32 NuFileExists(char *name);
 
-struct NUGSCN_s;
-i32 edppLoadPage(char *path, i8 a, NUGSCN_s *scene);
+struct nugscn_s;
+i32 edppLoadPage(char *path, i8 a, nugscn_s *scene);
 APIDEBRISSYS_s *InitGameDebris(variptr_u *cursor, variptr_u end, i32 count,
                                i32 flags, char **names, i32 page);
 
@@ -37,7 +37,7 @@ void Particles_Load(WORLDINFO_s *world, char **debris_name, i32 count,
   world->page_pp = -1;
   sprintf(path, "%s.ptl", world->config_file);
   if (NuFileExists(path) != 0) {
-    world->page_pp = edppLoadPage(path, 1, (NUGSCN_s *)world->scn140);
+    world->page_pp = edppLoadPage(path, 1, (nugscn_s *)world->scn140);
   }
 
   world->p138 =

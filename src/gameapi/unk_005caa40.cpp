@@ -832,9 +832,9 @@ typedef struct BUILDITANIMSET_s {
 
 extern "C" void *memset(void *, int, unsigned int);
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix, i32 flags);
-struct NUGSCN_s;
+struct nugscn_s;
 struct nuvec_s;
-i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *pos);
+i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *pos);
 
 // FUNCTION: LEGOBATMAN 0x005cc3e0
 void GizBuildit_Reset(GIZBUILDIT *buildit, WORLDINFO_s *world) {
@@ -941,7 +941,7 @@ void GizBuildit_Reset(GIZBUILDIT *buildit, WORLDINFO_s *world) {
   if (world != NULL) {
     buildit->room_index =
         world->scn140 != NULL
-            ? NuPortalWhichRoom((NUGSCN_s *)world->scn140, &buildit->v1c)
+            ? NuPortalWhichRoom((nugscn_s *)world->scn140, &buildit->v1c)
             : -1;
   }
 }

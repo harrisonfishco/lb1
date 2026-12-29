@@ -2355,8 +2355,8 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound);
 struct Unk_WorldInfo5220Entry;
 Unk_WorldInfo5220Entry *GizmoPickups_Collide(WORLDINFO_s *world,
                                              GameObject_s *object, i32 unused);
-struct NUGSCN_s;
-i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *position);
+struct nugscn_s;
+i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *position);
 struct Unk4b7950Arg;
 struct Unk4d9290;
 struct LgoObj;
@@ -2586,7 +2586,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
           object->room = -1;
           if (object->b140c_27 && world->scn140 != 0)
             object->room =
-                NuPortalWhichRoom((NUGSCN_s *)world->scn140, &object->v80);
+                NuPortalWhichRoom((nugscn_s *)world->scn140, &object->v80);
         }
       }
       FRAMETIME = frame_time;
@@ -2678,7 +2678,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
         object->room = -1;
         if (object->b140c_27 && world->scn140 != 0)
           object->room =
-              NuPortalWhichRoom((NUGSCN_s *)world->scn140, &object->v80);
+              NuPortalWhichRoom((nugscn_s *)world->scn140, &object->v80);
       }
     }
   }

@@ -6,6 +6,7 @@
 #pragma once
 
 #include "../numath/numath.h"
+#include "nugscn_unk.h"
 #include "nuhspecial.h"
 
 struct NUGSPLINE;
@@ -105,25 +106,6 @@ struct NUDISPLAYSPECIAL {
   nuinstanim_s *instance_animation; // 0xc4, -1 when unset
   unsigned char pad3[0xcc - 0xc8];
   void *app_data; // 0xcc
-};
-
-struct nugscn_s {
-  unsigned char pad0[0x18];
-  nugobject_s **objects;   // 0x18, indexed by nuinstance_s::object_index
-  int instance_count;      // 0x1c
-  nuinstance_s *instances; // 0x20
-  int numspecial;          // 0x24
-  nuspecial_s *specials;   // 0x28
-  unsigned char pad2[0x30 - 0x2c];
-  int numsplines;       // 0x30
-  nugspline_s *splines; // 0x34
-  unsigned char pad3[0x4c - 0x38];
-  nuinstanim_s *instance_animations;    // 0x4c, 0x60 bytes each (EvalAnim2)
-  numtx_s *instance_animation_matrices; // 0x50, parallel to 0x4c
-  void **instance_animation_data;       // 0x54
-  unsigned char pad4[0x110 - 0x58];
-  struct nudisplay_list_s
-      *display_list; // 0x110, non-zero once specials became display specials
 };
 
 struct nudisplay_list_s {

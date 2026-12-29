@@ -899,7 +899,7 @@ extern u8 *g_unk029dcddc;
 // GLOBAL: LEGOBATMAN 0x029dcde0
 extern u8 *g_unk029dcde0;
 // GLOBAL: LEGOBATMAN 0x029dcde8
-extern struct NUGSCN_s *PCRegisteredNativeScenes[100];
+extern struct nugscn_s *PCRegisteredNativeScenes[100];
 // GLOBAL: LEGOBATMAN 0x029dcf80
 extern NUVEC4BLOCK ClipCornerBlocks[2];
 // GLOBAL: LEGOBATMAN 0x029dd000
@@ -1297,7 +1297,7 @@ u8 *g_unk029dcddc = 0;
 // GLOBAL: LEGOBATMAN 0x029dcde0
 u8 *g_unk029dcde0 = 0;
 // GLOBAL: LEGOBATMAN 0x029dcde8
-struct NUGSCN_s *PCRegisteredNativeScenes[100] = {0};
+struct nugscn_s *PCRegisteredNativeScenes[100] = {0};
 // GLOBAL: LEGOBATMAN 0x029dcf80
 __declspec(align(16)) NUVEC4BLOCK ClipCornerBlocks[2] = {0};
 // GLOBAL: LEGOBATMAN 0x029dd000

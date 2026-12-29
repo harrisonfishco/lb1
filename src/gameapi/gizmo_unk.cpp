@@ -14,7 +14,7 @@ i32 gizmoerrorlogsize = 2048;
 extern i32 GizmoInfoVersion;
 // GLOBAL: LEGOBATMAN 0x00ac744c
 struct bolt_s;
-struct NUGSCN_s;
+struct nugscn_s;
 static i32 DefaultGizmo_GetNumOutputs(GIZMO_s *gizmo);
 static i32 DefaultGizmo_GetOutput(GIZMO_s *gizmo, i32 a, i32 b);
 static char *DefaultGizmo_GetOutputName(GIZMO_s *gizmo, i32 output);
@@ -604,8 +604,8 @@ struct PortalRefOut {
   char *a;
   char *b;
 };
-i32 NuGScnNumSpecials(NUGSCN_s *scene_);
-void NuGScnGetSpecial(nuhspecial_s *out_, NUGSCN_s *scene_, i32 idx);
+i32 NuGScnNumSpecials(nugscn_s *scene_);
+void NuGScnGetSpecial(nuhspecial_s *out_, nugscn_s *scene_, i32 idx);
 char *NuSpecialGetName(nuhspecial_s *sp);
 struct GIZACTIONDEFN_s {
   char *name; // 0x00
@@ -722,10 +722,10 @@ i32 GizmoSysWriteInfo(GIZMOSYS_s *gizmo_sys, char *path, nugscn_s *scene) {
             }
           }
         }
-        count = NuGScnNumSpecials((NUGSCN_s *)scene);
+        count = NuGScnNumSpecials((nugscn_s *)scene);
         EdFileWriteInt(count);
         for (output_index = 0; output_index < count; ++output_index) {
-          NuGScnGetSpecial((nuhspecial_s *)&special, (NUGSCN_s *)scene,
+          NuGScnGetSpecial((nuhspecial_s *)&special, (nugscn_s *)scene,
                            output_index);
           name = NuSpecialGetName(&special);
           length = strlen(name) + 1;

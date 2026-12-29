@@ -3115,9 +3115,9 @@ extern i32 freechunkcontrolsptr;
 extern i32 edanim_next_param;
 // GLOBAL: LEGOBATMAN 0x00a0f880
 extern __declspec(align(16)) NUMTX xzfacingmtx;
-struct NUGSCN_s;
+struct nugscn_s;
 // GLOBAL: LEGOBATMAN 0x00a0f8cc
-extern NUGSCN_s *edanim_page_scene[8];
+extern nugscn_s *edanim_page_scene[8];
 
 extern DEBRIS_CHUNK_CONTROL **freechunkcontrols;
 
@@ -3561,10 +3561,10 @@ void DebrisSetDrawFlag(i32 handle, i8 draw_flag) {
   }
 }
 
-struct NUGSCN_s;
-i16 NuPortalWhichRoom(NUGSCN_s *scene, NUVEC *pos);
+struct nugscn_s;
+i16 NuPortalWhichRoom(nugscn_s *scene, NUVEC *pos);
 // FUNCTION: LEGOBATMAN 0x0055e2c0
-void DebrisSetRoomID(i32 handle, NUGSCN_s *scene) {
+void DebrisSetRoomID(i32 handle, nugscn_s *scene) {
   if (scene != NULL) {
     debkeydata[handle].portal_room =
         NuPortalWhichRoom(scene, &debkeydata[handle].position);
@@ -4413,7 +4413,7 @@ i32 edanim_next_param = 0;
 // GLOBAL: LEGOBATMAN 0x00a0f880
 __declspec(align(16)) NUMTX xzfacingmtx = {0};
 // GLOBAL: LEGOBATMAN 0x00a0f8cc
-NUGSCN_s *edanim_page_scene[8] = {0};
+nugscn_s *edanim_page_scene[8] = {0};
 u16 g_globalSfxBits[100] = {0};
 // GLOBAL: LEGOBATMAN 0x00a0f9b8
 SFX_FILE_INFO *g_sfxFileInfo = 0;

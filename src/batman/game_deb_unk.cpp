@@ -63,7 +63,7 @@ nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 
 void NuGScnGetSpecial(nuhspecial_s *, NUGSCN *, i32);
 
-extern NUGSCN_s *edanim_page_scene[8];
+extern nugscn_s *edanim_page_scene[8];
 
 i32 edmainQueryLocVec(void);
 
@@ -887,7 +887,7 @@ void edanimParticleCreate(NUVEC *position) {
 // GLOBAL: LEGOBATMAN 0x00a28ab8
 extern i32 edanim_page_used[8];
 // GLOBAL: LEGOBATMAN 0x00a0f8cc
-struct NUGSCN_s;
+struct nugscn_s;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga legoapi/render/core/gameliball.cpp

@@ -290,8 +290,8 @@ char **PDebNameList = 0;
 
 void edpartSetParticlePage(i32 page);
 i32 NuFileExists(char *name);
-struct NUGSCN_s;
-i32 edpartLoadPage(char *path, i8 a, NUGSCN_s *scene);
+struct nugscn_s;
+i32 edpartLoadPage(char *path, i8 a, nugscn_s *scene);
 PARTDEBRISSYS *InitPartDebris(variptr_u *buf, variptr_u *end, i32 capacity,
                               i32 named_count, char **names, i32 page);
 

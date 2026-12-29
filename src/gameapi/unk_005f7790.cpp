@@ -226,8 +226,8 @@ struct WORLDINFO_s {
 
 void edpartSetParticlePage(i32 page);
 i32 NuFileExists(char *name);
-struct NUGSCN_s;
-i32 edpartLoadPage(char *path, i8 a, NUGSCN_s *scene);
+struct nugscn_s;
+i32 edpartLoadPage(char *path, i8 a, nugscn_s *scene);
 
 extern f32 FRAMETIME;
 struct BTWorld_s;
@@ -246,7 +246,7 @@ void LoadPartFile(WORLDINFO_s *world) {
     sprintf(path, "%s.par", world->config_file);
     if (NuFileExists(path) > 0) {
       world->page_part =
-          edpartLoadPage(path, 1, (NUGSCN_s *)world->current_gscn);
+          edpartLoadPage(path, 1, (nugscn_s *)world->current_gscn);
     }
     world->part_debris_sys =
         InitPartDebris(&world->giz_buffer, &world->giz_end, 0x40,
