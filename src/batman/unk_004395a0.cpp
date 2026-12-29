@@ -21,6 +21,7 @@
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nurand.h"
+#include "unk_00431950.h"
 
 // TCS layout, from saga-pc legoapi/legoapi_types.h
 
@@ -51,13 +52,6 @@ extern AREADATA_s *AREA_9ca8fc;
 struct CableWorldInner;
 extern CableWorldInner *AREA_9ca900;
 extern AREADATA_s *AREA_9ca908;
-struct Unk004e59a0Ent {
-  i16 id;
-  u8 b2;
-  i8 b3;
-  void *area;
-  u32 f8;
-};
 // GLOBAL: LEGOBATMAN 0x009cd9ac
 extern i16 g_unk009cd9ac;
 // GLOBAL: LEGOBATMAN 0x009cd9b0
@@ -78,25 +72,6 @@ extern i16 g_unk009cd9c8;
 extern i16 g_unk009cd9cc;
 // GLOBAL: LEGOBATMAN 0x009cd9d0
 extern i16 g_unk009cd9d0;
-// An entry of the table Unk_InitItemTable works on.
-struct Unk00937608Item {
-  char *name;
-  char *name2;
-  char *model;
-  char *kind;
-  i16 *text_id;
-  i32 i14;
-  i8 c18[2];
-  i16 s1a;
-  u32 colour1[4];
-  u32 u2c;
-  u32 colour2[4];
-  i32 i40;
-  i32 i44;
-  i16 id1;
-  i16 id2;
-  u8 index;
-};
 struct Unk5a64b0Entry {
   char *f0;
   i32 i04;
@@ -118,9 +93,6 @@ struct Unk5a64b0Entry {
   i32 name2;
   i16 sfx1;
   i16 sfx2;
-};
-struct Unk5a64b0Block {
-  Unk5a64b0Entry *entries;
 };
 struct RIPPLE_SET;
 extern i16 id_BAT;
@@ -216,21 +188,6 @@ extern i16 *g_unk00937bbc[8];
 extern Unk60f560Entry g_unk00937d84[5];
 // GLOBAL: LEGOBATMAN 0x009c5b24
 extern RIPPLE_SET *g_unk009c5b24;
-
-// TCS layout, from saga-pc legogame/game.h
-struct EPISODESAVE_s {         // size 0xc
-  f32 superstory_time_limit;   // 0x0
-  i32 superstory_score_target; // 0x4
-
-  union { // size 0x4
-    u32 flags;
-
-    struct {                  // size 0x4
-      u8 superstory_complete; // 0x8
-      u8 reserved_0x9[3];     // 0x9
-    };
-  }; // 0x8
-};
 
 void ReCalculateCompletionPoints(void);
 

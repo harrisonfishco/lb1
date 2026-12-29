@@ -22,6 +22,7 @@
 #include "leveldata_unk.h"
 #include "pcsettings_unk.h"
 #include "tempoptions_unk.h"
+#include "unk_004f9850.h"
 #include "windowoptions_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x0095f728
@@ -1141,10 +1142,6 @@ struct Unk004b3560Player {
   char pad200[0x112c - 0x200];
   GAMEPAD_s *pad; // 0x112c
 };
-typedef struct LANGUAGEDATA_s {
-  i32 language;
-  char *name;
-} LANGUAGEDATA;
 extern LANGUAGEDATA *Text_LanguageList;
 extern i32 LANGUAGECOUNT;
 void Text_SetLanguage(i32 language, i32 unused);

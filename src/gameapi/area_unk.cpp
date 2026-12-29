@@ -12,6 +12,7 @@
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "../nu2api/numusic/numusic_unk.h"
+#include "areaviews_unk.h"
 #include "bolt_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
@@ -60,26 +61,6 @@ struct PART_s {
 };
 
 struct nupad_s;
-
-struct AreaCharInfoView {
-  u8 pad000[0x13c];
-  u32 flags13c; // 0x13c
-  u8 pad140[0x236 - 0x140];
-  i8 b236; // 0x236
-};
-struct AreaCharDataView {
-  u8 pad00[4];
-  u32 model_flags; // 0x04
-  u8 pad08[0x24 - 8];
-  AreaCharInfoView *p24; // 0x24
-};
-struct AreaPadView {
-  nupad_s *pad0;
-};
-struct AreaDeflectView {
-  u8 pad00[0x14];
-  u8 b14; // 0x14
-};
 
 struct GameObject_s { // size 0x1648
   u8 pad000[0x54];
@@ -138,14 +119,6 @@ extern i32 i_explosion;
 i32 ObjHitObj_Flags(GameObject_s *object);
 
 #include <string.h>
-
-struct AreaLevelLoad {
-  i16 level;  // 0x0
-  i16 first;  // 0x2
-  i16 second; // 0x4
-  u8 story : 1;
-  u8 freeplay : 1;
-};
 // TCS layout, from saga-pc legoapi/characters/core/characters.h
 typedef struct apicharactermodellist_s { // size 0x4
   i16 model_id;                          // 0x0

@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../batman/leveldata_unk.h"
+#include "../batman/unk_00431950.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
@@ -65,9 +66,6 @@ struct Unk5a64b0Entry {
   i32 name2;
   i16 sfx1;
   i16 sfx2;
-};
-struct Unk5a64b0Block {
-  Unk5a64b0Entry *entries;
 };
 
 // FUNCTION: LEGOBATMAN 0x005a64b0

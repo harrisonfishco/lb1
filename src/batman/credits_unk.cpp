@@ -24,6 +24,7 @@
 #include "batman_types.h"
 #include "leveldata_unk.h"
 #include "nufpjmp_unk.h"
+#include "unk_00431950.h"
 #include "worldinfo_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -2271,11 +2272,6 @@ extern WORLDINFO_s *WORLD;
 extern i32 Paused;
 // GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
-struct Unk426270Sc {
-  u8 type;
-  char pad1[3];
-  char *name;
-};
 // GLOBAL: LEGOBATMAN 0x00938378
 extern Unk426270Sc g_unk00938378[];
 // GLOBAL: LEGOBATMAN 0x00936f10

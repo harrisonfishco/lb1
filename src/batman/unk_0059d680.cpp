@@ -8,12 +8,8 @@
 // The rest of this TU is saga legoapi/menus/core/text.cpp (Text_LoadFont
 // onwards are in text_unk.cpp for now).
 
+#include "unk_004f9850.h"
 #include <stddef.h>
-
-typedef struct LANGUAGEDATA_s {
-  i32 language;
-  char *name;
-} LANGUAGEDATA;
 extern char *g_unk0099e3e8;
 extern char *g_unk0099e3ec;
 extern char *g_unk0099e3f0;

@@ -15,6 +15,7 @@
 #include "credits_unk.h"
 #include "leveldata_unk.h"
 #include "nufpjmp_unk.h"
+#include "unk_00431950.h"
 #include "worldinfo_unk.h"
 #include <string.h>
 
@@ -624,15 +625,6 @@ void *edSpline_SplineFind(WORLDINFO_s *world, char *name);
 // GLOBAL: LEGOBATMAN 0x00aca554
 struct AREADATA_s;
 extern AREADATA_s *ADataList;
-
-struct LEVELSPLINE {
-  struct nugscn_s **scene;
-  const char *name;
-  u16 min_points;
-  u16 max_points;
-  i16 level;
-  i16 area;
-};
 
 extern LEVELSPLINE *LevSplList;
 // GLOBAL: LEGOBATMAN 0x00aca8d8

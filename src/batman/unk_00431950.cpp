@@ -279,9 +279,6 @@ struct Unk5a64b0Entry {
   i16 sfx1;
   i16 sfx2;
 };
-struct Unk5a64b0Block {
-  Unk5a64b0Entry *entries;
-};
 extern Unk5a64b0Entry g_unk009373d0[3];
 // GLOBAL: LEGOBATMAN 0x009373cc
 Unk5a64b0Block g_unk009373cc = {g_unk009373d0};
@@ -361,24 +358,6 @@ extern i16 g_unk009cd9c4;
 extern i16 g_unk009cd9c8;
 extern i16 g_unk009cd9cc;
 extern i16 g_unk009cd9d0;
-struct Unk00937608Item {
-  char *name;
-  char *name2;
-  char *model;
-  char *kind;
-  i16 *text_id;
-  i32 i14;
-  i8 c18[2];
-  i16 s1a;
-  u32 colour1[4];
-  u32 u2c;
-  u32 colour2[4];
-  i32 i40;
-  i32 i44;
-  i16 id1;
-  i16 id2;
-  u8 index;
-};
 extern i16 g_unk009cd9ac;
 extern i16 g_unk009cd9c0;
 // GLOBAL: LEGOBATMAN 0x00937608
@@ -553,13 +532,6 @@ Unk00937608Item g_unk00937608[10] = {
      0,
      0,
      0},
-};
-struct Unk004e59a0Ent {
-  i16 id;
-  u8 b2;
-  i8 b3;
-  void *area;
-  u32 f8;
 };
 struct AREADATA_s;
 struct CableWorldInner;
@@ -4548,21 +4520,6 @@ extern Unk00937608Item g_unk00937608[10];
 extern Unk004e59a0Ent g_unk00937928[55];
 // GLOBAL: LEGOBATMAN 0x00937bbc
 extern i16 *g_unk00937bbc[8];
-
-// TCS layout, from saga-pc legogame/game.h
-struct EPISODESAVE_s {         // size 0xc
-  f32 superstory_time_limit;   // 0x0
-  i32 superstory_score_target; // 0x4
-
-  union { // size 0x4
-    u32 flags;
-
-    struct {                  // size 0x4
-      u8 superstory_complete; // 0x8
-      u8 reserved_0x9[3];     // 0x9
-    };
-  }; // 0x8
-};
 
 extern struct EPISODESAVE_s *EpisodeSave;
 

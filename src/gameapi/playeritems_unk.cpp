@@ -2213,10 +2213,6 @@ extern i32 g_unk009604c4;
 extern i32 g_unk00960524;
 // GLOBAL: LEGOBATMAN 0x00961104
 extern i32 blowup_gizmotype_id;
-struct Unk0063a2f0Slot {
-  char pad0[8];
-  u64 flags;
-};
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
 i32 RotDiff(u16 current, u16 target);
@@ -5701,10 +5697,6 @@ static __forceinline f32 DecTimer(f32 *p) {
 extern f32 FRAMETIME;
 i32 GameAudio_GetPlrSfxBits(void *object_ptr);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-struct Unk63a200Ent {
-  i32 a;
-  u32 flags;
-};
 
 struct nuvec_s;
 

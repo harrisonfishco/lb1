@@ -11,6 +11,7 @@
 #include "../nu2api/numath/nuinline_fn_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "leveldata_unk.h"
+#include "unk_00431950.h"
 #include "worldinfo_unk.h"
 #include <string.h>
 
@@ -498,10 +499,6 @@ extern LEVELDATA *g_unk00aca8ac;
 extern LEVELDATA_s *GothamStreetsIntroLevel;
 
 extern i32 g_unk009686d4;
-struct Trailer004b01d0 {
-  char *name;
-  i16 *text_id;
-};
 // GLOBAL: LEGOBATMAN 0x00936e80
 extern Trailer004b01d0 g_unk00936e80[];
 void FUN_006748a0(const char *name, char *bik, char *sub);

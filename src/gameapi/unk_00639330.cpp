@@ -94,10 +94,6 @@ extern i32 LEGOCONTEXT_WEAPONIN;
 
 // GLOBAL: LEGOBATMAN 0x009604d4
 extern i32 LEGOCONTEXT_WEAPONOUT;
-struct Unk0063a2f0Slot {
-  char pad0[8];
-  u64 flags;
-};
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
@@ -202,10 +198,6 @@ struct Unk0063a2a0Obj {
 struct Unk63a200Sys {
   char pad0[8];
   i32 count;
-};
-struct Unk63a200Ent {
-  i32 a;
-  u32 flags;
 };
 struct Unk63a200Fl {
   char pad0[0xc];

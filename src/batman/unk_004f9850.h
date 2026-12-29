@@ -7,3 +7,8 @@ struct TEXTENTRY {
   i16 value;
   i16 pad;
 };
+
+typedef struct LANGUAGEDATA_s {
+  i32 language;
+  char *name;
+} LANGUAGEDATA;

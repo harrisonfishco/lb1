@@ -11,6 +11,7 @@
 #include "../nu2api/numath/nuinline_fn_unk.h"
 #include "../nu2api/numath/nuvecclass_unk.h"
 #include "basething_unk.h"
+#include "chainnode_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "rtlhelper_unk.h"
@@ -1201,19 +1202,6 @@ Unk00591a50Obj::Unk00591a50Obj(i32 size, char *mem, const Unk00591a50Obj &src) {
 #if 0
 ThingManager::~ThingManager();
 #endif
-
-struct ChainNode {
-  char pad0[8];
-  ChainNode *next;
-  ChainNode *prev;
-};
-// ChainOwnerB with its list of live blocks.
-struct ChainTracked : ChainOwnerB {
-  ChainNode *head; // 0x484
-  ChainNode *cur;
-  ChainNode *sub;
-  void WalkChain();
-};
 extern i32 g_unk00a93ff8;
 
 struct Unk005925a0Str {

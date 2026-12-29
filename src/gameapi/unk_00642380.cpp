@@ -7,6 +7,7 @@
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
+#include "supercarry_unk.h"
 #include <stdio.h>
 // GLOBAL: LEGOBATMAN 0x009665e4
 extern i32 g_unk009665e4;
@@ -50,20 +51,6 @@ extern "C" void PlatOnOff(i32 index, i32 enabled);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 flags);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void PlayGruntSfx(GameObject_s *object);
-
-// The carried object's view of the +0x9bc pointer.
-struct SUPERCARRYOBJ_s {
-  u32 pad0[0x58 / 4];
-  nuvec_s pos; // 0x58
-  u32 pad64[(0xa0 - 0x64) / 4];
-  u32 flags; // 0xa0
-  u32 pada4[(0x10c - 0xa4) / 4];
-  u16 pad10c;
-  i16 platform; // 0x10e
-  u32 pad110[(0x120 - 0x110) / 4];
-  u16 pad120;
-  u16 flags122; // 0x122
-};
 
 #define SUPERCARRY_OBJ(o) ((SUPERCARRYOBJ_s *)(o)->techno)
 
