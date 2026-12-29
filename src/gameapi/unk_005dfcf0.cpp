@@ -8,6 +8,8 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
 #include "gameobject1144_unk.h"
+#include "gameobject_unk.h"
+#include "gamepads_unk.h"
 #include "gizmo_unk.h"
 // The rest of this TU is the Mac's Ledge file (Ledges_Load ..
 // Ledges_RegisterGizmo 0x5e0750, then the Ledge_* move code); callbacks
@@ -849,10 +851,6 @@ i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out,
   }
   return 0;
 }
-struct Unk5e1230Model {
-  char pad0[0xc];
-  i32 *anims;
-};
 struct Unk5e1230Pad {
   i32 *pad;
 };
@@ -860,7 +858,7 @@ struct Unk5e1230Obj {
   char pad0[8];
   f32 f8;
   char padc[0x50 - 0xc];
-  Unk5e1230Model *model;
+  Unk_GameObject50 *model;
   char pad54[0x58 - 0x54];
   u16 f58;
   u16 f5a;
@@ -908,9 +906,9 @@ extern nuvec_s v000;
 
 // FUNCTION: LEGOBATMAN 0x005e1230
 i32 Ledge_AttachTo(Unk5e1230Obj *obj, u32 a, nuvec_s *pos, u16 angle) {
-  i32 has8 = g_unk009618f8 != -1 && obj->model->anims[g_unk009618f8] != 0;
+  i32 has8 = g_unk009618f8 != -1 && obj->model->animations[g_unk009618f8] != 0;
   obj->f9bc = a;
-  if (g_unk009618f4 == -1 || obj->model->anims[g_unk009618f4] == 0) {
+  if (g_unk009618f4 == -1 || obj->model->animations[g_unk009618f4] == 0) {
     if (has8)
       goto use8;
   } else {
@@ -995,95 +993,9 @@ extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement,
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 i32 ObjHitObj(GameObject_s *a, GameObject_s *obj, i32 b, i32 c, i32 d, i32 e);
 
-struct Unk5e1490Type {
-  char pad0[0xb8];
-  f32 gravity; // 0xb8
-  char padbc[0x13c - 0xbc];
-  u32 flags13c; // 0x13c
-  char pad140[0x14c - 0x140];
-  u32 flags14c; // 0x14c
-};
-struct Unk5e1490Data {
-  char pad0[0x24];
-  Unk5e1490Type *type; // 0x24
-};
-struct Unk5e1490Pad {
-  char pad0[8];
-  u32 pressed; // 0x08
-  char padc[0x28 - 0xc];
-  f32 magnitude; // 0x28
-};
-struct Unk5e1490Obj {
-  char pad0[8];
-  f32 anim_packet[(0x50 - 0x8) / 4]; // 0x08
-  Unk5e1230Model *model;             // 0x50
-  Unk5e1490Data *data;               // 0x54
-  char pad58[0x5a - 0x58];
-  u16 angle;        // 0x5a
-  nuvec_s position; // 0x5c
-  nuvec_s velocity; // 0x68
-  char pad74[0xa8 - 0x74];
-  f32 scale; // 0xa8
-  char padac[0x17c - 0xac];
-  f32 f17c;
-  char pad180[0x188 - 0x180];
-  f32 f188;
-  char pad18c[0x190 - 0x18c];
-  nuvec_s p190;
-  char pad19c[0x1dc - 0x19c];
-  f32 radius; // 0x1dc
-  f32 height; // 0x1e0
-  char pad1e4[0x1fc - 0x1e4];
-  u32 b1fc_0 : 7;
-  u32 is_player : 1; // 0x1fc bit 7
-  u32 b1fc_8 : 24;
-  char pad200[0x246 - 0x200];
-  u16 facing; // 0x246
-  char pad248[0x24a - 0x248];
-  i16 platform; // 0x24a
-  char pad24c;
-  i8 ground; // 0x24d
-  char pad24e[0x94c - 0x24e];
-  nuvec_s attach; // 0x94c
-  nuvec_s body;   // 0x958
-  nuvec_s body_offset;
-  nuvec_s attach_offset;
-  char pad97c[0x988 - 0x97c];
-  f32 grab_time; // 0x988
-  f32 f98c;
-  char pad990[0x9a4 - 0x990];
-  f32 jump_y; // 0x9a4
-  char pad9a8[0x9bc - 0x9a8];
-  LEDGE *ledge; // 0x9bc
-  char pad9c0[0x9d0 - 0x9c0];
-  i16 anim; // 0x9d0
-  char pad9d2[0x9db - 0x9d2];
-  i8 context; // 0x9db
-  char pad9dc[0x9e4 - 0x9dc];
-  u32 b9e4_0 : 9;
-  u32 grabbing : 1; // 0x9e4 bit 9
-  u32 b9e4_10 : 13;
-  u32 end_right : 1; // 0x9e4 bit 23
-  u32 end_left : 1;  // 0x9e4 bit 24
-  u32 b9e4_25 : 7;
-  char pad9e8[0x112c - 0x9e8];
-  Unk5e1490Pad *pad; // 0x112c
-  char pad1130[0x1144 - 0x1130];
-  Unk_GameObject1144 *p1144;
-  char pad1148[0x1310 - 0x1148];
-  u32 flags1310; // 0x1310
-  char pad1314[0x141c - 0x1314];
-  LEDGE *ai_ledge; // 0x141c
-  u8 ai_state;     // 0x1420
-  char pad1421[0x1528 - 0x1421];
-  f32 f1528;
-  char pad152c[0x15c0 - 0x152c];
-  u8 b15c0;
-};
-
 #define Ledge_Drop(obj)                                                        \
   do {                                                                         \
-    (obj)->context = -1;                                                       \
+    (obj)->character_context = -1;                                             \
     (obj)->flags1310 |= 0x400000;                                              \
     (obj)->velocity.x = 0.0f;                                                  \
     (obj)->velocity.y = 0.0f;                                                  \
@@ -1091,7 +1003,7 @@ struct Unk5e1490Obj {
   } while (0)
 
 // FUNCTION: LEGOBATMAN 0x005e1490
-void FUN_005e1490(void *world, Unk5e1490Obj *obj) {
+void FUN_005e1490(void *world, GameObject_s *obj) {
   nuvec_s minimum;
   nuvec_s maximum;
   nuvec_s position;
@@ -1107,56 +1019,57 @@ void FUN_005e1490(void *world, Unk5e1490Obj *obj) {
   if (g_unk0096048c == -1) {
     return;
   }
-  if ((obj->data->type->flags13c & 0x80000000) ||
-      (obj->data->type->flags14c & 0x200000)) {
-    if (g_unk009618fc == -1 || obj->model->anims[g_unk009618fc] == 0) {
+  if ((obj->p54->p24->flags13c & 0x80000000) ||
+      (obj->p54->p24->flags14c & 0x200000)) {
+    if (g_unk009618fc == -1 || obj->p50->animations[g_unk009618fc] == 0) {
       return;
     }
   }
-  if (obj->context == g_unk0096048c && !obj->is_player && obj->ai_state != 6) {
-    obj->context = -1;
+  if (obj->character_context == g_unk0096048c && !obj->player_active &&
+      obj->use_action != 6) {
+    obj->character_context = -1;
   }
-  is_player = obj->is_player;
-  ground = is_player ? obj->ground : 0;
-  if (obj->context == g_unk0096048c) {
+  is_player = obj->player_active;
+  ground = is_player ? obj->ground_flags : 0;
+  if (obj->character_context == g_unk0096048c) {
     if (is_player) {
       GameObjectSetCanUse((GameObject_s *)obj, 0, 6, 0, 1.0f);
     }
     ledge = obj->ledge;
-    f32 magnitude = obj->pad->magnitude;
+    f32 magnitude = obj->p112c->input_magnitude;
     i32 held = 0;
     if (ledge->active && ledge->visible) {
-      if (g_unk0095f728 & obj->pad->pressed) {
+      if (g_unk0095f728 & obj->p112c->buttons_pressed) {
         FUN_005cf760((char *)obj, 0, -1);
         obj->flags1310 |= 0x8000;
         obj->velocity.x = 0.0f;
         obj->velocity.z = 0.0f;
-        f32 height = obj->attach.y + (f64)0.2f - obj->jump_y;
+        f32 height = obj->external_force.y + (f64)0.2f - obj->jump_start_height;
         if (height > 0.0f) {
-          obj->velocity.y = NuFsqrt(obj->data->type->gravity * -2.0 * height);
+          obj->velocity.y = NuFsqrt(obj->p54->p24->gravity * -2.0 * height);
         }
         return;
       }
-      if (!(g_unk0095f730 & obj->pad->pressed)) {
+      if (!(g_unk0095f730 & obj->p112c->buttons_pressed)) {
         if (ground & 2) {
-          obj->context = -1;
+          obj->character_context = -1;
           return;
         }
         held = 1;
-        if (obj->is_player && (ledge->b49 & 8) && obj->b15c0 != 0 &&
+        if (obj->player_active && (ledge->b49 & 8) && obj->contact_count != 0 &&
             NuSpecialExistsFn(&ledge->special)) {
           i32 platform =
               FindPlatInst(NuSpecialGetInstanceix(&obj->ledge->special));
-          if (platform == -1 || obj->platform != platform) {
+          if (platform == -1 || obj->supporting_platform_id != platform) {
             held = 0;
           }
         }
         if (held) {
           if (obj->grabbing) {
-            if (AnimPlaying((ANIMPACKET_s *)obj->anim_packet, obj->anim, 1,
-                            0)) {
-              obj->grab_time -= FRAMETIME;
-              if (obj->grab_time <= 0.0f) {
+            if (AnimPlaying((ANIMPACKET_s *)obj->anim_packet,
+                            obj->context_animation, 1, 0)) {
+              obj->f988 -= FRAMETIME;
+              if (obj->f988 <= 0.0f) {
                 obj->grabbing = 0;
               } else {
                 magnitude = 0.0f;
@@ -1166,7 +1079,7 @@ void FUN_005e1490(void *world, Unk5e1490Obj *obj) {
             }
           }
           if (!(magnitude > 0.0f) && g_unk009615a4 == 0) {
-            obj->anim = g_unk009618fc;
+            obj->context_animation = g_unk009618fc;
             return;
           }
         }
@@ -1180,41 +1093,43 @@ void FUN_005e1490(void *world, Unk5e1490Obj *obj) {
     f32 speed;
     if (magnitude > 0.0f && !obj->grabbing) {
       u16 input =
-          GamePad_InputAngle((GameObject_s *)obj, (GAMEPAD_s *)obj->pad);
-      angle = obj->angle + 0x4000;
+          GamePad_InputAngle((GameObject_s *)obj, (GAMEPAD_s *)obj->p112c);
+      angle = obj->movement_facing_angle + 0x4000;
       push = PushingTowardsAngle(input, angle);
     } else {
       if (obj->ledge) {
-        obj->angle += obj->ledge->turn;
+        obj->movement_facing_angle += obj->ledge->turn;
       }
-      angle = obj->angle;
+      angle = obj->movement_facing_angle;
       push = 0.0f;
     }
     if (!obj->grabbing && push > NuSinApprox(0x6aaa)) {
-      if (g_unk00961904 != -1 && obj->model->anims[g_unk00961904] != 0) {
+      if (g_unk00961904 != -1 && obj->p50->animations[g_unk00961904] != 0) {
         if (obj->end_left) {
-          obj->anim = g_unk009618fc;
+          obj->context_animation = g_unk009618fc;
         } else {
-          obj->anim = g_unk00961904;
+          obj->context_animation = g_unk00961904;
         }
-        speed = AnimSpeedZ((CHARACTERMODEL_s *)obj->model, obj->anim);
+        speed =
+            AnimSpeedZ((CHARACTERMODEL_s *)obj->p50, obj->context_animation);
       } else {
         speed = 0.5f;
       }
     } else if (!obj->grabbing && push < -NuSinApprox(0x6aaa)) {
-      if (g_unk00961900 != -1 && obj->model->anims[g_unk00961900] != 0) {
+      if (g_unk00961900 != -1 && obj->p50->animations[g_unk00961900] != 0) {
         if (obj->end_right) {
-          obj->anim = g_unk009618fc;
+          obj->context_animation = g_unk009618fc;
         } else {
-          obj->anim = g_unk00961900;
+          obj->context_animation = g_unk00961900;
         }
-        speed = -AnimSpeedZ((CHARACTERMODEL_s *)obj->model, obj->anim);
+        speed =
+            -AnimSpeedZ((CHARACTERMODEL_s *)obj->p50, obj->context_animation);
       } else {
         speed = -0.5f;
       }
     } else {
       if (!obj->grabbing) {
-        obj->anim = g_unk009618fc;
+        obj->context_animation = g_unk009618fc;
       }
       speed = 0.0f;
     }
@@ -1222,27 +1137,28 @@ void FUN_005e1490(void *world, Unk5e1490Obj *obj) {
       return;
     }
     nuvec_s offset;
-    NuVecRotateY(&offset, &obj->body_offset, obj->ledge->angle);
-    NuVecAdd(&obj->body, &offset, &obj->ledge->position);
+    NuVecRotateY(&offset, &obj->v964, obj->ledge->angle);
+    NuVecAdd(&obj->launch_origin, &offset, &obj->ledge->position);
     NuVecRotateY(&offset, &obj->attach_offset, obj->ledge->angle);
-    NuVecAdd(&obj->attach, &offset, &obj->ledge->position);
+    NuVecAdd(&obj->external_force, &offset, &obj->ledge->position);
     radius = obj->radius;
-    minimum.x = obj->body.x;
+    minimum.x = obj->launch_origin.x;
     minimum.x -= radius;
-    maximum.x = obj->body.x;
+    maximum.x = obj->launch_origin.x;
     maximum.x += radius;
-    minimum.y = obj->body.y - (obj->f188 - obj->f17c) * 0.5;
-    maximum.y = obj->body.y;
-    minimum.z = obj->body.z;
+    minimum.y = obj->launch_origin.y -
+                (obj->collision_max.y - obj->collision_min.y) * 0.5;
+    maximum.y = obj->launch_origin.y;
+    minimum.z = obj->launch_origin.z;
     minimum.z -= radius;
-    maximum.z = obj->body.z;
+    maximum.z = obj->launch_origin.z;
     maximum.z += radius;
     nuvec_s move = {NuSinApprox(angle) * (FRAMETIME * speed), 0.0f,
                     NuSinApprox(angle + 0x4000) * (FRAMETIME * speed)};
-    NuVecAdd(&position, &obj->attach, &move);
+    NuVecAdd(&position, &obj->external_force, &move);
     NuVecAdd(&minimum, &minimum, &move);
     NuVecAdd(&maximum, &maximum, &move);
-    nuvec_s previous = obj->attach;
+    nuvec_s previous = obj->external_force;
     {
       ledge = (LEDGE *)Ledge_AttachPoint(
           obj, world, (f32 *)&position, (f32 *)&minimum, (f32 *)&maximum,
@@ -1256,10 +1172,12 @@ void FUN_005e1490(void *world, Unk5e1490Obj *obj) {
           obj->end_left = can_left != 0;
           if (speed != 0.0f) {
             f32 limit = LedgeFabs(speed) * FRAMETIME * 0.75;
-            if (NuVecXZDist(&obj->attach, &previous, NULL) < limit) {
-              if ((g_unk009618f4 == -1 || obj->anim != g_unk009618f4) &&
-                  (g_unk009618f8 == -1 || obj->anim != g_unk009618f8)) {
-                obj->anim = g_unk009618fc;
+            if (NuVecXZDist(&obj->external_force, &previous, NULL) < limit) {
+              if ((g_unk009618f4 == -1 ||
+                   obj->context_animation != g_unk009618f4) &&
+                  (g_unk009618f8 == -1 ||
+                   obj->context_animation != g_unk009618f8)) {
+                obj->context_animation = g_unk009618fc;
               }
             }
           }
@@ -1268,7 +1186,7 @@ void FUN_005e1490(void *world, Unk5e1490Obj *obj) {
           ObjHitObj(0, (GameObject_s *)obj, 1, 0, 0, 1);
         }
       } else {
-        obj->anim = g_unk009618fc;
+        obj->context_animation = g_unk009618fc;
       }
     }
     return;
@@ -1279,20 +1197,20 @@ void FUN_005e1490(void *world, Unk5e1490Obj *obj) {
   if (!(obj->velocity.y <= 0.0f) && is_player) {
     return;
   }
-  if (obj->context != -1 &&
-      (g_unk00960494 == -1 || obj->context != g_unk00960494) &&
-      (g_unk0096049c == -1 || obj->context != g_unk0096049c ||
-       !(obj->f98c >= (f64)0.1f)) &&
-      (g_unk00960478 == -1 || obj->context != g_unk00960478)) {
+  if (obj->character_context != -1 &&
+      (g_unk00960494 == -1 || obj->character_context != g_unk00960494) &&
+      (g_unk0096049c == -1 || obj->character_context != g_unk0096049c ||
+       !(obj->context_timer >= (f64)0.1f)) &&
+      (g_unk00960478 == -1 || obj->character_context != g_unk00960478)) {
     return;
   }
-  if (!is_player && obj->ai_state != 6) {
+  if (!is_player && obj->use_action != 6) {
     return;
   }
   radius = obj->radius * 3.0;
   minimum.x = obj->position.x - radius;
   maximum.x = obj->position.x + radius;
-  maximum.y = obj->f1528 * obj->scale + obj->position.y;
+  maximum.y = obj->top1528 * obj->scale + obj->position.y;
   minimum.y = maximum.y - obj->height;
   minimum.z = obj->position.z - radius;
   maximum.z = obj->position.z + radius;
@@ -1310,14 +1228,14 @@ void FUN_005e1490(void *world, Unk5e1490Obj *obj) {
       if (obj->flags1310 & 0x400000) {
         return;
       }
-      if (!obj->is_player && obj->ai_ledge == NULL) {
-        if (abs(RotDiff(obj->facing + 0x8000, angle)) > 0x2000) {
+      if (!obj->player_active && obj->can_use_object == NULL) {
+        if (abs(RotDiff(obj->movement_angle + 0x8000, angle)) > 0x2000) {
           return;
         }
       }
-      if ((ledge->b49 & 8) && obj->is_player) {
-        NuVecSub(&ray, &position, &obj->p190);
-        if (NewRayCastScaleYMask(&obj->p190, &ray, 0.0f, 1.0f, 0,
+      if ((ledge->b49 & 8) && obj->player_active) {
+        NuVecSub(&ray, &position, &obj->upper_position);
+        if (NewRayCastScaleYMask(&obj->upper_position, &ray, 0.0f, 1.0f, 0,
                                  g_unk009623b4 | g_unk00aca1f0 | 0x5f)) {
           return;
         }

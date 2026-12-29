@@ -8,6 +8,8 @@
 #include "anim_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gameobject_unk.h"
+#include "gamepads_unk.h"
 #include "timer_unk.h"
 
 struct GameObject_s;
@@ -248,37 +250,20 @@ i32 FUN_0065c880(char *obj) {
 struct Pad0065c900 {
   int x;
 };
-struct Stats0065c900 {
-  char pad0[0xb0];
-  f32 fb0;
-};
-struct Info0065c900 {
-  char pad0[0x24];
-  Stats0065c900 *p24;
-};
-struct Obj0065c900 {
-  char pad0[0x54];
-  Info0065c900 *p54;
-  char pad1[0x6c - 0x58];
-  f32 f6c;
-  char pad2[0x1fc - 0x70];
-  u32 flags;
-  char pad3[0x112c - 0x200];
-  Pad0065c900 **pads;
-};
 struct nupad_s;
 void NewRumble(nupad_s *pad, f32 strength, i32 b);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 b);
 
 // FUNCTION: LEGOBATMAN 0x0065c900
-void FUN_0065c900(Obj0065c900 *o) {
-  if (o != 0 && (o->flags & 0x80) != 0) {
-    f32 v = (f32)(NuFabs(o->f6c) / o->p54->p24->fb0 * 0.15f + 0.25);
+void FUN_0065c900(GameObject_s *o) {
+  if (o != 0 && (o->flags1fc & 0x80) != 0) {
+    f32 v =
+        (f32)(NuFabs(o->velocity.y) / o->p54->p24->run_speed * 0.15f + 0.25);
     if (v > 1.0f) {
       v = 1.0f;
     }
-    NewRumble((nupad_s *)(*o->pads), v, 0);
-    NewBuzzFrames((nupad_s *)(*o->pads), 1, 0);
+    NewRumble((nupad_s *)(o->p112c->pad), v, 0);
+    NewBuzzFrames((nupad_s *)(o->p112c->pad), 1, 0);
   }
 }
 
@@ -486,7 +471,7 @@ void FUN_0065cc60(char *o) {
     if (*(f32 *)(o + 0x6c) < -1.0f) {
       O65_DEBRIS(hang ? g_unk009665f0 : g_unk009665f8);
     }
-    FUN_0065c900((Obj0065c900 *)o);
+    FUN_0065c900((GameObject_s *)o);
   }
   who = *(i8 *)(o + 0x9db);
   if (who == g_unk00960574) {
@@ -535,7 +520,7 @@ void FUN_0065cc60(char *o) {
       }
     }
     if (*(u8 *)(o + 0x9db) == 0xff) {
-      FUN_0065c900((Obj0065c900 *)o);
+      FUN_0065c900((GameObject_s *)o);
       return;
     }
     if (*(i8 *)(o + 0x9db) != g_unk00960574)
@@ -668,7 +653,7 @@ void FUN_0065cc60(char *o) {
         (*(u8 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x144) & 0x10) ==
             0) {
       if ((*(u32 *)(o + 0x1310) & 0x2000000) == 0)
-        FUN_0065c900((Obj0065c900 *)o);
+        FUN_0065c900((GameObject_s *)o);
       if (g_unk0096049c != -1 && *(i8 *)(o + 0x9db) == g_unk0096049c)
         *(u8 *)(o + 0x9db) = 0xff;
       if (*(u8 *)(o + 0x9db) == 0xff && *(f32 *)(o + 0x127c) >= 0.3f &&
@@ -693,7 +678,7 @@ void FUN_0065cc60(char *o) {
     FastWeaponIn((GameObject_s *)o, 0);
     FUN_004c6fa0((GameObject_s *)o, 0);
     if (GameTimer.time_elapsed >= 0.1f) {
-      FUN_0065c900((Obj0065c900 *)o);
+      FUN_0065c900((GameObject_s *)o);
       if (g_unk00aca588 != 0) {
         GameAudio_PlaySfx(0x61, (nuvec_s *)(o + 0x80), 0, 0);
         O65_DEBRIS(g_unk009665f4);

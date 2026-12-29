@@ -1384,13 +1384,6 @@ struct ViewA_005a7d20 {
   u8 f8b;
 };
 
-struct ViewB_005a7d20 {
-  char pad0[0x1fc];
-  u32 flags1fc;
-  char pad1[0x112c - 0x200];
-  nupad_s **pad112c;
-};
-
 struct TechnoSteerView {
   char pad0[0x5c];
   f32 x5c;
@@ -1509,9 +1502,9 @@ i32 FUN_005a7cc0(TechnoSteerView *obj) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005a7d20
-void FUN_005a7d20(ViewA_005a7d20 *a, ViewB_005a7d20 *b) {
+void FUN_005a7d20(ViewA_005a7d20 *a, GameObject_s *b) {
   a->f8b |= 0x10;
-  NewBuzzFrames(*b->pad112c, 2, 0);
+  NewBuzzFrames(b->p112c->pad, 2, 0);
   PlaySfxById(*(short *)(a->p78 + 0x9c), (nuvec_s *)((char *)b + 0x80));
   if (b->flags1fc & 0x80) {
     Hint_SetComplete(g_unk00960df8);

@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nuvec_api.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "emptystring_unk.h"
+#include "gameobject_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x006573a0
 static f32 NuFabs(f32 f);
@@ -244,31 +245,6 @@ void Pulses_Reset(LEVEL_SFX_PULSE *system) {
   }
 }
 
-struct PulsePlayer {
-  char pad0[0x68];
-  f32 velocity_x; // 0x68
-  char pad6c[4];
-  f32 velocity_z; // 0x70
-  char pad74[0x80 - 0x74];
-  nuvec_s collision_position; // 0x80
-  char pad8c[0x1fc - 0x8c];
-  u32 flags; // 0x1fc
-  char pad200[0x257 - 0x200];
-  u8 dead; // 0x257
-  char pad258[0x9db - 0x258];
-  i8 context; // 0x9db
-  char pad9dc[0x1310 - 0x9dc];
-  u32 bits1310_low : 19; // 0x1310
-  u32 hit_side : 3;
-  u32 bits1310_high : 10;
-  char pad1314[0x1410 - 0x1314];
-  u32 flags_ef0; // 0x1410
-  char pad1414[0x1534 - 0x1414];
-  f32 spawn_protection_timer; // 0x1534
-  char pad1538[0x154c - 0x1538];
-  f32 vehicle_hit_timer; // 0x154c
-};
-
 i32 GizmoGetVisibility(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32);
@@ -358,14 +334,14 @@ void Pulses_Update(LEVEL_SFX_PULSE *system) {
       NuVecNorm(&direction, &direction);
     }
     for (player_index = 0; player_index < 2; ++player_index) {
-      PulsePlayer *player = (PulsePlayer *)Player[player_index];
+      GameObject_s *player = (GameObject_s *)Player[player_index];
       nuvec_s offset;
       f32 distance;
-      if (player == NULL || (player->flags & 0x80) == 0 || player->dead != 0 ||
-          (g_unk00960488 != -1 && player->context == g_unk00960488) ||
-          !(player->vehicle_hit_timer <= 0.0f) ||
-          player->spawn_protection_timer > 0.0f ||
-          (player->flags_ef0 & 0x4000000) != 0) {
+      if (player == NULL || (player->flags1fc & 0x80) == 0 ||
+          player->b257 != 0 ||
+          (g_unk00960488 != -1 && player->character_context == g_unk00960488) ||
+          !(player->flicker_time <= 0.0f) || player->f1534 > 0.0f ||
+          (player->flags1410 & 0x4000000) != 0) {
         continue;
       }
       NuVecSub(&offset, &player->collision_position, position);
@@ -396,8 +372,8 @@ void Pulses_Update(LEVEL_SFX_PULSE *system) {
       }
       TakeHitRumble((GameObject_s *)player);
       player->hit_side = distance < 0.0f ? 3 : 4;
-      player->velocity_x = 0.0f;
-      player->velocity_z = 0.0f;
+      player->velocity.x = 0.0f;
+      player->velocity.z = 0.0f;
       handle = -1;
       AddFiniteShotDebrisEffect(
           &handle,

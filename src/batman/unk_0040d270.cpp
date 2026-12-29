@@ -7,6 +7,7 @@
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamemsg_unk.h"
+#include "../gameapi/gameobject_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
@@ -1059,20 +1060,6 @@ void FUN_0040f450(GameObject_s *o_) {
   }
 }
 
-struct Unk40f6a0Obj {
-  u8 pad0[0x80];
-  nuvec_s pos80;
-  u8 pad8c[0x1fc - 0x8c];
-  u32 f1fc;
-  u8 pad200[0x257 - 0x200];
-  u8 f257;
-  u8 pad258[0x278 - 0x258];
-  u64 f278;
-  u8 pad280[0x9a8 - 0x280];
-  Unk40f6a0Obj *f9a8;
-  u8 pad9ac[0x1144 - 0x9ac];
-  i32 f1144;
-};
 struct Unk40f6a0Sys {
   u8 pad0[0x244];
   char *f244;
@@ -1155,30 +1142,31 @@ void Unk_0040f480(WORLDINFO_s *sys_, Unk40f480Obj *obj) {
 i32 Batarang_UpdateHint(void *hint) {
   WorldInfo_CurrentlyActive();
   for (i32 i = 0; i < 8; i++) {
-    Unk40f6a0Obj *p = (Unk40f6a0Obj *)Player[i];
+    GameObject_s *p = (GameObject_s *)Player[i];
     i32 fl;
-    if (p != 0 && (fl = p->f1fc, (fl & 0x80)) && (fl & 0x1000) &&
-        p->f257 == 0 && p->f1144 != 0) {
+    if (p != 0 && (fl = p->flags1fc, (fl & 0x80)) && (fl & 0x1000) &&
+        p->b257 == 0 && p->p1144 != 0) {
       if ((i32)WORLD->current_level == g_unk009ca7bc ||
           (i32)WORLD->current_level == g_unk009ca7c0) {
         char *area = ((char *(*)(Unk40f6a0Sys *, const char *))AISysFindArea)(
             ((Unk40f6a0Sys *)WORLD->aisys), "SniperArea");
         i32 idx = (area - ((Unk40f6a0Sys *)WORLD->aisys)->f244) >> 6;
         if (area != 0) {
-          if (((Unk40f6a0Obj *)player) != 0 &&
-              ((1ULL << idx) & ((Unk40f6a0Obj *)player)->f278) != 0) {
+          if (((GameObject_s *)player) != 0 &&
+              ((1ULL << idx) & ((GameObject_s *)player)->area_mask) != 0) {
             return 1;
           }
-          if ((Unk40f6a0Obj *)player2 != 0 &&
-              ((1ULL << idx) & ((Unk40f6a0Obj *)player2)->f278) != 0) {
+          if ((GameObject_s *)player2 != 0 &&
+              ((1ULL << idx) & ((GameObject_s *)player2)->area_mask) != 0) {
             return 1;
           }
         }
       } else {
-        if (p->f9a8 == 0) {
+        if (p->force_target == 0) {
           return 1;
         }
-        if (NuVecDistSqr(&p->f9a8->pos80, &p->pos80, 0) > 5.0f) {
+        if (NuVecDistSqr(&p->force_target->collision_position,
+                         &p->collision_position, 0) > 5.0f) {
           return 1;
         }
       }

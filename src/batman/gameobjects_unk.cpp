@@ -1878,9 +1878,9 @@ void Tag_Check(GameObject_s *object) {
                 }
                 from = NULL;
               }
-              if (from != NULL && object->i1148 != 0) {
-                to->i1148 = object->i1148;
-                object->i1148 = 0;
+              if (from != NULL && object->p1148 != 0) {
+                to->p1148 = object->p1148;
+                object->p1148 = 0;
               }
             }
           }

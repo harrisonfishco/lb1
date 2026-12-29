@@ -6,6 +6,7 @@
 #include "../gameapi/fadesys_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
+#include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizaimessage_unk.h"
 #include "../gameapi/menu_unk.h"
@@ -217,22 +218,6 @@ struct GameThings004afd60 {
   virtual void f7();
   virtual void ProcessThings(void *p);
   virtual void RenderThings(void *p);
-};
-struct Object004aee90 {
-  u8 pad0[0x19c];
-  f32 lower_position[3]; // 0x19c
-  u8 pad1a8[0x1fc - 0x1a8];
-  u32 b0 : 7; // 0x1fc
-  u32 active : 1;
-  u32 b8 : 24;
-  u8 pad200[0x24c - 0x200];
-  i8 player_index; // 0x24c
-  u8 pad24d[0xb88 - 0x24d];
-  struct COINPACKET_s *coin_packet; // 0xb88
-  u8 padb8c[0x112c - 0xb8c];
-  GAMEPAD_s *pad; // 0x112c
-  u8 pad1130[0x15b0 - 0x1130];
-  i16 id; // 0x15b0
 };
 struct ProcessData004aee90 {
   f32 frame_time;
@@ -651,7 +636,7 @@ static void DrawSortedDebris(i32 paused) {
 // FUNCTION: LEGOBATMAN 0x004aee90
 static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
                                                    i32 *frame_flag) {
-  Object004aee90 *object;
+  GameObject_s *object;
   LevelData004afd60 *level;
   i32 i;
   void (*callback)(World004afd60 *);
@@ -691,9 +676,9 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
         }
       } else if (Paused == 0) {
         for (i = 0; i < 2; ++i) {
-          object = ((Object004aee90 **)Player)[i];
-          if (object != 0 && object->active) {
-            PauseGame(object->pad - GamePad);
+          object = ((GameObject_s **)Player)[i];
+          if (object != 0 && object->player_active) {
+            PauseGame(object->p112c - GamePad);
             break;
           }
         }
@@ -717,12 +702,12 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
     UpdateLevelSfx((WORLDINFO_s *)world, Paused);
     Unk_00535b90(
         ((GameSave004aee90 *)Game_)->options.rumble[0] != 0 && Player[0] != 0 &&
-                ((Object004aee90 **)Player)[0]->active
-            ? ((Object004aee90 **)Player)[0]->pad->bound_pad
+                ((GameObject_s **)Player)[0]->player_active
+            ? ((GameObject_s **)Player)[0]->p112c->bound_pad
             : 0,
         ((GameSave004aee90 *)Game_)->options.rumble[1] != 0 && Player[1] != 0 &&
-                ((Object004aee90 **)Player)[1]->active
-            ? ((Object004aee90 **)Player)[1]->pad->bound_pad
+                ((GameObject_s **)Player)[1]->player_active
+            ? ((GameObject_s **)Player)[1]->p112c->bound_pad
             : 0);
     Unk_00535b80(FRAMETIME);
     SoundUpdate(FRAMETIME);
@@ -732,7 +717,7 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
   }
   for (i = 0; i < 8; ++i) {
     if (Player[i] != 0) {
-      wind_objects[i] = &((Object004aee90 **)Player)[i]->lower_position;
+      wind_objects[i] = &((GameObject_s **)Player)[i]->lower_position;
     } else {
       wind_objects[i] = 0;
     }
@@ -745,10 +730,10 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
     NuCameraSet((i32)((NUCAMERA *)pNuCam));
     FUN_004b3560(GamePad, 1);
     for (i = 0; i < 2; ++i) {
-      object = ((Object004aee90 **)Player)[i];
+      object = ((GameObject_s **)Player)[i];
       if (object != 0) {
-        UpdateCoinPacket(object->coin_packet, object->active,
-                         object->player_index);
+        UpdateCoinPacket(object->coin_packet, object->player_active,
+                         object->b24c);
       }
     }
     FUN_005836a0(1);
@@ -814,9 +799,10 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
       UpdateGameObjects((WORLDINFO_s *)world);
     } else {
       for (i = 0; i < 8; ++i) {
-        object = ((Object004aee90 **)Player)[i];
-        if (object != 0 && object->active && object->pad->bound_pad != 0) {
-          UpdateRumble(&object->pad->rumble);
+        object = ((GameObject_s **)Player)[i];
+        if (object != 0 && object->player_active &&
+            object->p112c->bound_pad != 0) {
+          UpdateRumble(&object->p112c->rumble);
         }
       }
     }
@@ -1855,10 +1841,10 @@ i32 Batte_main(i32 argc, char **argv) {
       FreePlay = NextArea_FreePlay;
       if (FreePlay != 0) {
         if (Player[0] != 0) {
-          ((Object004aee90 **)Player)[0]->id = -1;
+          ((GameObject_s **)Player)[0]->character_id = -1;
         }
         if (Player[1] != 0) {
-          ((Object004aee90 **)Player)[1]->id = -1;
+          ((GameObject_s **)Player)[1]->character_id = -1;
         }
         g_unk009ca1dc = 1;
       }

@@ -117,7 +117,8 @@ i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by) {
       if (AIScriptSetBaseScriptStateByName(process, "BeenDeactivated"))
         AIScriptProcess(WORLD->aisys, obj, (AIPACKET_s *)process, process,
                         FRAMETIME);
-      if (obj->p50->p0c->p204 && !(obj->p50->p08->p204->flags4 & 2))
+      if (obj->p50->p0c->p204 &&
+          !(obj->p50->animation_configs[0x81]->flags4 & 2))
         obj->context_animation = 0x81;
       else if (obj->p50->p0c->p104)
         obj->context_animation = 0x41;
@@ -1580,7 +1581,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
               }
             } else if (!(target->flags1fc & 0x80)) {
               if (BonusArea) {
-                coins = *(u16 *)&target->p54->p24->pad2[0];
+                coins = target->p54->p24->coin_value;
               } else if (Cheat_IsOn(&g_unk00936f10[CHEAT_CHARACTERSTUDS])) {
                 coins = 350;
               } else if (g_unk00960578 != -1 &&
@@ -1667,7 +1668,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
               index = g_unk0093af60[2 - index];
               if (target->p50->locator_present[index]) {
                 AddGameDebris(WORLD->debris_sys, -1,
-                              (nuvec_s *)&target->locator_mtx[index].m[12]);
+                              (nuvec_s *)&target->locator_matrices[index].m30);
               }
             }
           }

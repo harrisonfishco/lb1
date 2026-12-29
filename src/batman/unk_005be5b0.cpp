@@ -409,14 +409,14 @@ void GameObjectOrigin(GameObject_s *object) {
       object->p50 != NULL && object->p50->locator_present[locator] != NULL) {
     if (object->flags1310 & 0x20) {
       object->collision_position.x =
-          object->locator_mtx[locator].m[12] +
+          object->locator_matrices[locator].m30 +
           object->previous_velocity.x * VOLATILE_FRAMETIME;
       object->collision_position.y =
-          object->locator_mtx[locator].m[13] +
+          object->locator_matrices[locator].m31 +
           object->previous_velocity.y * VOLATILE_FRAMETIME +
           (object->bottom1524 + object->top1528) * object->scale * 0.5f;
       object->collision_position.z =
-          object->locator_mtx[locator].m[14] +
+          object->locator_matrices[locator].m32 +
           object->previous_velocity.z * VOLATILE_FRAMETIME;
     } else {
       object->collision_position.x = 0.0f;
@@ -440,8 +440,9 @@ void GameObjectOrigin(GameObject_s *object) {
                  NULL &&
              object->b258 != 0) {
     object->collision_position =
-        *(nuvec_s *)&object->locator_mtx[object->p54->p24->collision_locator]
-             .m[12];
+        *(nuvec_s *)&object
+             ->locator_matrices[object->p54->p24->collision_locator]
+             .m30;
   } else {
     object->flags1f8 ^= 0x100;
     object->collision_position.x =

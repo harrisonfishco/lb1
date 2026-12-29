@@ -9,6 +9,7 @@
 #include "emptystring_unk.h"
 #include "gamecamera_unk.h"
 #include "gamemsg_unk.h"
+#include "gameobject_unk.h"
 #include "timer_unk.h"
 #include <string.h>
 
@@ -337,40 +338,27 @@ struct Ent00663ec0 {
   char pad18[0x2c - 0x18];
   nuvec_s off;
 };
-struct Obj00663ec0 {
-  char pad0[0x5c];
-  nuvec_s p5c;
-  char pad68[0x80 - 0x68];
-  nuvec_s p80;
-  char pad8c[0x98c - 0x8c];
-  f32 f98c;
-  char pad990[0x9bc - 0x990];
-  void *f9bc;
-  char pad9c0[0x9d9 - 0x9c0];
-  u8 b9d9;
-  char pad9da;
-  char b9db;
-  char pad9dc[0x1608 - 0x9dc];
-  nuvec_s p1608;
-};
 extern i32 g_unk00960594;
 
 // FUNCTION: LEGOBATMAN 0x00663ec0
-Ent00663ec0 *FUN_00663ec0(Obj00663ec0 *obj, void *key) {
+Ent00663ec0 *FUN_00663ec0(GameObject_s *obj, void *key) {
   i32 i = 0;
   Ent00663ec0 *e = (Ent00663ec0 *)lbl_00ad2198;
 #define A ((Ent00663ec0 *)lbl_00ad2198)
   for (; (i32)e < (i32)(A + 4); e++, i++) {
     if (e->key != 0 && e->owner == 0 && key == e->key) {
       Unk664920Mtx *m;
-      obj->b9db = g_unk00960594;
-      obj->f9bc = A[i].key;
-      obj->f98c = 0.0f;
-      obj->b9d9 = 2;
+      obj->character_context = g_unk00960594;
+      obj->context_object = A[i].key;
+      obj->context_timer = 0.0f;
+      obj->context_phase = 2;
       m = (Unk664920Mtx *)NuSpecialGetDrawMtx((nuhspecial_s *)A[i].special);
-      obj->p1608.x = obj->p5c.x = obj->p80.x = A[i].off.x + m->x;
-      obj->p1608.y = obj->p5c.y = obj->p80.y = A[i].off.y + m->y;
-      obj->p1608.z = obj->p5c.z = obj->p80.z = A[i].off.z + m->z;
+      obj->saved_position.x = obj->position.x = obj->collision_position.x =
+          A[i].off.x + m->x;
+      obj->saved_position.y = obj->position.y = obj->collision_position.y =
+          A[i].off.y + m->y;
+      obj->saved_position.z = obj->position.z = obj->collision_position.z =
+          A[i].off.z + m->z;
       A[i].owner = obj;
       return &A[i];
 #undef A

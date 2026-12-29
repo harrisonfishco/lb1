@@ -134,17 +134,9 @@ void DropInOutCode(GameObject_s *o) {
   }
 }
 
-struct Unk42def0Fl {
-  char pad0[0xbc];
-  f32 f_bc;
-};
-struct Unk42def0Mid {
-  char pad0[0x24];
-  Unk42def0Fl *p24;
-};
 struct Unk42def0B {
   char pad0[0x54];
-  Unk42def0Mid *f54;
+  Unk_GameObject54 *f54;
   char pad1[0x9db - 0x58];
   u8 f9db;
 };
@@ -178,7 +170,7 @@ void FUN_0042def0() {
             ((Unk42def0B *)o)->f9db != 0x1f) {
           if (((Unk42def0C *)o)->f24d != 0 ||
               (((Unk42def0C *)o)->f131c == 1 &&
-               (((Unk42def0B *)o)->f54->p24->f_bc > 0.0f))) {
+               (((Unk42def0B *)o)->f54->p24->fbc > 0.0f))) {
             TagCharacter((char *)(*i), (char *)o, 1);
           }
         }
@@ -350,48 +342,6 @@ f32 FUN_0042e480(GameObject_s *o) {
   return 1.0f;
 }
 
-struct Unk42e500Obj {
-  char pad0[0x54];
-  Unk42def0Mid *f54;
-  char pad1[0x80 - 0x58];
-  nuvec_s pos80;
-  char pad2[0x1fc - 0x8c];
-  union {
-    u32 flags1fc;
-    u8 b1fc;
-    struct {
-      u32 : 7;
-      u32 active : 1;
-    };
-  };
-  char pad3[0x24d - 0x200];
-  u8 f24d;
-  char pad4[0x254 - 0x24e];
-  u8 f254;
-  char pad5[0x257 - 0x255];
-  u8 f257;
-  char pad6[0x9db - 0x258];
-  u8 context;
-  char pad7[0x9ed - 0x9dc];
-  u8 tag_flags;
-  char pad8[0x10f0 - 0x9ee];
-  f32 screen_x; // 0x10f0
-  f32 screen_y;
-  f32 screen_z;
-  char pad9[0x120c - 0x10fc];
-  f32 f120c;
-  char pad10[0x1234 - 0x1210];
-  f32 f1234;
-  f32 keep_time; // 0x1238
-  char pad11[0x131c - 0x123c];
-  u8 f131c;
-  char pad12[0x13fc - 0x131d];
-  f32 f13fc;
-  f32 f1400;
-  char pad13[0x140c - 0x1404];
-  u32 flags140c;
-  u32 flags1410;
-};
 struct Unk42def0Fl148 {
   char pad0[0x148];
   u32 flags148;
@@ -445,19 +395,22 @@ void ResetTimer(TIMER_s *timer, f32 reset_time);
 void FUN_00486120(GameObject_s *p);
 void FUN_0040f450(GameObject_s *o);
 
-#define PLAYERS ((Unk42e500Obj **)Player)
+#define PLAYERS ((GameObject_s **)Player)
 #define ON_SCREEN(o)                                                           \
-  ((o)->screen_x > -0.8500000238418579 &&                                      \
-   (o)->screen_x < 0.8500000238418579 &&                                       \
-   (o)->screen_y > -0.8500000238418579 && (o)->screen_y < 0.8500000238418579)
+  ((o)->camera_screen_position.x > -0.8500000238418579 &&                      \
+   (o)->camera_screen_position.x < 0.8500000238418579 &&                       \
+   (o)->camera_screen_position.y > -0.8500000238418579 &&                      \
+   (o)->camera_screen_position.y < 0.8500000238418579)
 #define OFF_SCREEN(o)                                                          \
-  ((o)->screen_x < -1.0f || (o)->screen_x > 1.0f || (o)->screen_y < -1.0f ||   \
-   (o)->screen_y > 1.0f)
+  ((o)->camera_screen_position.x < -1.0f ||                                    \
+   (o)->camera_screen_position.x > 1.0f ||                                     \
+   (o)->camera_screen_position.y < -1.0f ||                                    \
+   (o)->camera_screen_position.y > 1.0f)
 
 // Drops players in and out (saga PlayersDropInOut).
 // FUNCTION: LEGOBATMAN 0x0042e500
 i32 PlayersDropInOut() {
-  Unk42e500Obj *object;
+  GameObject_s *object;
   i32 force_join = 0;
   i32 changed = 0;
   i32 menu;
@@ -479,7 +432,7 @@ i32 PlayersDropInOut() {
         }
         if (object->flags1410 & 0x2000000) {
           if (FUN_0042e010((Unk0042Obj *)PLAYERS[index]) ||
-              PLAYERS[index]->screen_z < 1.0f) {
+              PLAYERS[index]->camera_screen_position.z < 1.0f) {
             force_join = 1;
           }
           break;
@@ -514,7 +467,7 @@ i32 PlayersDropInOut() {
     if (GetMenuID() == -1) {
       i32 kind;
       i32 value;
-      if (object->active == 0 && g_unk00936c58[index]) {
+      if (object->player_active == 0 && g_unk00936c58[index]) {
         --g_unk00936c58[index];
         if (g_unk00936c5c[index] >= 0) {
           u32 mask = 1u << g_unk00936c5c[index];
@@ -523,7 +476,7 @@ i32 PlayersDropInOut() {
             g_unk00936c58[index] = 5;
           }
         }
-      } else if (object->active == 0) {
+      } else if (object->player_active == 0) {
         i32 port1;
         port0 = NuPadGetPort(0);
         if (port0 >= 0) {
@@ -570,35 +523,39 @@ i32 PlayersDropInOut() {
     if (Paused != 0 || menu != -1 || (object->b1fc & 0x80)) {
       continue;
     }
-    join = VehicleArea != 0 && g_unk00ab0938 != 0 && object->context != 0x24;
+    join = VehicleArea != 0 && g_unk00ab0938 != 0 &&
+           object->character_context != 0x24;
     if (!join && CUTSTOPGAME == 0 && MiniCutCam != 2 &&
         !(object->tag_flags & 2) && !(object->flags140c & 0x40000000) &&
-        object->context != 0x24 && object->context != 0x1f &&
-        ((object->f254 != 0 && ON_SCREEN(object)) || force_join) &&
-        (force_join || object->f24d != 0 ||
-         (object->f131c == 1 && object->f54->p24->f_bc > 0.0f) ||
-         object->context == 0x4b ||
-         (((Unk42def0Fl148 *)object->f54->p24)->flags148 & 0x20000000) ||
-         object->context == 0x5b)) {
+        object->character_context != 0x24 &&
+        object->character_context != 0x1f &&
+        ((object->b254 != 0 && ON_SCREEN(object)) || force_join) &&
+        (force_join || object->ground_flags != 0 ||
+         (object->jump_variant_state == 1 && object->p54->p24->fbc > 0.0f) ||
+         object->character_context == 0x4b ||
+         (((Unk42def0Fl148 *)object->p54->p24)->flags148 & 0x20000000) ||
+         object->character_context == 0x5b)) {
       join = 1;
     }
     if (!join) {
       i32 target_index;
       for (target_index = 2; target_index < 8; ++target_index) {
-        Unk42e500Obj *target = PLAYERS[target_index];
+        GameObject_s *target = PLAYERS[target_index];
         u8 tag;
         if (target == 0) {
           continue;
         }
-        tag = VehicleArea != 0 && g_unk00ab0938 != 0 && object->context != 0x24;
+        tag = VehicleArea != 0 && g_unk00ab0938 != 0 &&
+              object->character_context != 0x24;
         if (!tag && CUTSTOPGAME == 0 && MiniCutCam != 2 &&
             !(target->tag_flags & 2) && !(target->flags140c & 0x40000000) &&
-            target->context != 0x24 && target->context != 0x1f &&
-            target->f254 != 0 &&
-            (target->f24d != 0 ||
-             (target->f131c == 1 && target->f54->p24->f_bc > 0.0f) ||
-             target->context == 0x4b ||
-             (((Unk42def0Fl148 *)target->f54->p24)->flags148 & 0x20000000)) &&
+            target->character_context != 0x24 &&
+            target->character_context != 0x1f && target->b254 != 0 &&
+            (target->ground_flags != 0 ||
+             (target->jump_variant_state == 1 &&
+              target->p54->p24->fbc > 0.0f) ||
+             target->character_context == 0x4b ||
+             (((Unk42def0Fl148 *)target->p54->p24)->flags148 & 0x20000000)) &&
             ON_SCREEN(target)) {
           tag = 1;
         }
@@ -625,11 +582,12 @@ i32 PlayersDropInOut() {
       if (MiniCutCam != 2 && (VehicleArea == 0 || g_unk00ab0938 == 0)) {
         GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
       }
-      if (VehicleArea != 0 && g_unk00ab0938 != 0 && object->context != 0x24) {
+      if (VehicleArea != 0 && g_unk00ab0938 != 0 &&
+          object->character_context != 0x24) {
         FUN_0042ddb0((Unk42ddb0 *)object);
       }
       object->flags1410 |= 0x800;
-      GameAudio_PlaySfx(0x2f, &object->pos80, 0, 0);
+      GameAudio_PlaySfx(0x2f, &object->collision_position, 0, 0);
       drop_back_in_timer = 0.0f;
       force_join = 0;
     } else if (VehicleArea == 0 || g_unk00ab0938 == 0) {
@@ -647,28 +605,30 @@ i32 PlayersDropInOut() {
     drop_index = -1;
     for (index = 0; index < 2; ++index) {
       object = PLAYERS[index];
-      if (object == 0 || object->f257 != 0 || object->context == 0x2b ||
-          object->context == 0x51 || object->context == 0x1f) {
+      if (object == 0 || object->b257 != 0 ||
+          object->character_context == 0x2b ||
+          object->character_context == 0x51 ||
+          object->character_context == 0x1f) {
         continue;
       }
       if (object->flags1410 & 0x2000000) {
-        if (ON_SCREEN(object) && object->screen_z < 1.0f) {
+        if (ON_SCREEN(object) && object->camera_screen_position.z < 1.0f) {
           i32 clear_index;
           for (clear_index = 0; clear_index < 8; ++clear_index) {
             if (PLAYERS[clear_index] != 0) {
               PLAYERS[clear_index]->flags1410 &= ~0x2000000;
             }
           }
-        } else if (!(object->keep_time >= 2.0f) &&
-                   (object->f254 != 0 || !OFF_SCREEN(object)) &&
+        } else if (!(object->f1238 >= 2.0f) &&
+                   (object->b254 != 0 || !OFF_SCREEN(object)) &&
                    !(object->tag_flags & 2) &&
                    !(object->flags140c & 0x40000000)) {
           drop_back_in_timer = 0.000001f;
         }
       } else if (PLAYERS[0] != 0 && (PLAYERS[0]->b1fc & 0x80) &&
                  PLAYERS[1] != 0 && (PLAYERS[1]->b1fc & 0x80)) {
-        if (object->keep_time >= 2.0f ||
-            (object->f254 == 0 && OFF_SCREEN(object))) {
+        if (object->f1238 >= 2.0f ||
+            (object->b254 == 0 && OFF_SCREEN(object))) {
           drop_index = index;
         }
       }

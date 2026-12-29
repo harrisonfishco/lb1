@@ -55,16 +55,20 @@ struct GAMEPAD_s { // size 0x60
 
   union { // size 0x2
     u16 runtime_flags;
+    u8 b5a; // 0x5a low byte
 
-    struct {             // size 0x2
-      u16 allocated : 1; // 0x5a:0 (GamePad_Allocate)
-      u16 : 2;           // 0x5a:1
-      u16 waggle : 1;    // 0x5a:3 (GAMEPAD_WAGGLE)
-      u16 : 12;          // 0x5a:4
+    struct {                     // size 0x2
+      u16 allocated : 1;         // 0x5a:0 (GamePad_Allocate)
+      u16 : 2;                   // 0x5a:1
+      u16 waggle : 1;            // 0x5a:3 (GAMEPAD_WAGGLE)
+      u16 : 2;                   // 0x5a:4
+      u16 magnitude_changed : 1; // 0x5a:6
+      u16 : 9;                   // 0x5a:7
     };
   }; // 0x5a
 
-  u8 pad_5c[4]; // 0x5c
+  u16 animation_input_angle; // 0x5c
+  u8 pad_5e[2];              // 0x5e
 };
 
 // Mac _GamePad.

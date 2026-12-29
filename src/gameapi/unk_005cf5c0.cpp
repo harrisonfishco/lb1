@@ -285,8 +285,8 @@ void FUN_005cfc30(GameObject_s *obj, nuvec_s *start, nuvec_s *end) {
       start->x = obj->position.x;
       start->z = obj->position.z;
     } else {
-      start->x = obj->locator_mtx[joint].m[12];
-      start->z = obj->locator_mtx[joint].m[14];
+      start->x = obj->locator_matrices[joint].m30;
+      start->z = obj->locator_matrices[joint].m32;
     }
   }
   start->y = obj->f21c;
@@ -296,7 +296,7 @@ void FUN_005cfc30(GameObject_s *obj, nuvec_s *start, nuvec_s *end) {
         obj->p50->locator_present[joint] == 0) {
       *end = *start;
     } else {
-      *end = *(nuvec_s *)&obj->locator_mtx[joint].m[12];
+      *end = *(nuvec_s *)&obj->locator_matrices[joint].m30;
     }
   }
 }
