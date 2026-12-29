@@ -7,6 +7,7 @@
 #include "nucore/common.h"
 #include "nucore/nuapi_unk.h"
 #include "numath/nutrig_unk.h"
+#include "nustream/nustreamprocess_unk.h"
 #include <stddef.h>
 
 #include "nucore/numem.h"
@@ -2390,12 +2391,11 @@ static void FUN_007213d0(Unk007213d0 *self) {
   }
 }
 
-extern i32 g_unk029f557c;
-extern void Unk_0058fc70(i32 id);
+extern u32 g_unk029f557c;
 
 // FUNCTION: LEGOBATMAN 0x00721520
 static void FUN_00721520(Unk007213d0 *scene) {
-  Unk_0058fc70(g_unk029f557c);
+  NuStreamProcessManager::WaitForJobs(g_unk029f557c);
   u32 *current = (u32 *)scene->tab[(scene->flags >> 15) & 1];
   u32 *other = (u32 *)scene->tab[~(scene->flags >> 15) & 1];
   u16 *counts = scene->counts;

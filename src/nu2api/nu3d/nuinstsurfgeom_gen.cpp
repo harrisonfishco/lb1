@@ -5,6 +5,7 @@
 #include "../nucore/nuapi_unk.h"
 #include "../numath/numtx.h"
 #include "../numath/numtx_api.h"
+#include "../nustream/nustreamprocess_unk.h"
 #include "nu3d_types.h"
 #include <stddef.h>
 
@@ -1756,14 +1757,6 @@ void FUN_0072b170(Out00737320 *out_, Src00737320 *light_, Item00737320 *set_) {
       ShadowMtxMul(ShadowMtxMul(basis, translation), frustum), g_unk00898390);
 }
 i32 NuInstSurfGeom_Add(IsgKey *format);
-struct Unk005909b0Obj {
-  void Fn();
-};
-
-struct Unk005909e0Obj {
-  void Add(i32 a, u32 b, u32 c, void *src, i32 size, u8 f, u8 g);
-};
-
 struct Unk0072bd40Src {
   u8 pad0[0x12c];
   void *f12c;
@@ -1782,7 +1775,6 @@ struct Unk0072bd40Obj {
   u32 flags74;                // 0x74
   struct Unk0072bd40Src *p78; // 0x78
 };
-struct Unk00590650Obj *Unk_00590970(i32 key);
 
 NUMTX *Unk_00716410(void);
 // GLOBAL: LEGOBATMAN 0x00897c08
@@ -1795,7 +1787,7 @@ void FUN_0072bd40(Unk0072bd40Obj *obj) {
   __declspec(align(16)) f32 m[16];
   i32 n;
   i32 sz;
-  Unk005909e0Obj *o;
+  NuStreamProcessJob *o;
 
   if (g_unk029f3e98 != 0) {
     g_unk029f82b0[0] = 5.0f;
@@ -1835,13 +1827,14 @@ void FUN_0072bd40(Unk0072bd40Obj *obj) {
       m[14] = s[14];
       m[15] = s[15];
     }
-    o = (Unk005909e0Obj *)Unk_00590970(g_unk029f557c);
-    o->Add((i32)obj->buf30[(obj->flags74 >> 15) & 1], sz, 0, &obj->f3c, 4, 1,
-           1);
-    o->Add((i32)((Unk0072bd40Src *)obj->p78)->f12c, n, 0, &obj->count, 4, 1, 0);
-    o->Add((i32)obj->f44, obj->f3c << 5, 0x100, &m, 0x40, 1, 0);
-    o->Add((i32)g_unk029f82b0, 0x40, 0, (void *)&g_unk00897c08, 4, 1, 0);
-    ((Unk005909b0Obj *)o)->Fn();
+    o = NuStreamProcessJob::Create(g_unk029f557c);
+    o->AddArgument(obj->buf30[(obj->flags74 >> 15) & 1], sz, 0, &obj->f3c, 4,
+                   true, true);
+    o->AddArgument(((Unk0072bd40Src *)obj->p78)->f12c, n, 0, &obj->count, 4,
+                   true, false);
+    o->AddArgument(obj->f44, obj->f3c << 5, 0x100, &m, 0x40, true, false);
+    o->AddArgument(g_unk029f82b0, 0x40, 0, &g_unk00897c08, 4, true, false);
+    o->Run();
   }
 }
 

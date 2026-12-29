@@ -329,16 +329,16 @@ fn	aeaa8d92a72e2dc687ab535421e987ec	src/batman/job_occlusion.cpp	public: struct 
 fn	0a873f905e50483dbd04819d32a2c173	src/batman/job_occlusion.cpp	public: void __thiscall VuVec::Max(struct VuVec const &)
 fn	966c4dab24778a44b05e3e4a2beaa675	src/batman/job_occlusion.cpp	public: void __thiscall VuVec::Min(struct VuVec const &)
 fn	2b2eec158bcac794da4c20390a0c1b9d	src/batman/job_occlusion.cpp	public: void __thiscall VuVec::Set(float, float, float, float)
+fn	88307b0aa29e02e77db838b58d43f462	src/batman/job_occlusion.cpp	void __cdecl `dynamic initializer for 'VuMtx_Identity''(void)
+fn	156f73b1b28d3116aac24c2f31cb9961	src/batman/job_occlusion.cpp	void __cdecl `dynamic initializer for 'VuVec_Down''(void)
+fn	1fc9c835d21bd32def07cad9d00368b8	src/batman/job_occlusion.cpp	void __cdecl `dynamic initializer for 'VuVec_Up''(void)
+fn	d357dfe206ab139616a17e99c4c246bf	src/batman/job_occlusion.cpp	void __cdecl `dynamic initializer for 'VuVec_X''(void)
+fn	89d30fee45bb1814231842cc816e659c	src/batman/job_occlusion.cpp	void __cdecl `dynamic initializer for 'VuVec_Y''(void)
+fn	f82a1578728dba957a19ac650f5fc175	src/batman/job_occlusion.cpp	void __cdecl `dynamic initializer for 'VuVec_Z''(void)
+fn	972ea502b689c2a5ab02fa4330622f67	src/batman/job_occlusion.cpp	void __cdecl `dynamic initializer for 'VuVec_Zero''(void)
 fn	9d7cd1df73793dbcf219a72a0f438d62	src/batman/job_occlusion.cpp	void __cdecl `dynamic initializer for 'g_jobOccCube''(void)
-fn	1d2654ec390b8d7044da217b976c7cc6	src/batman/job_occlusion.cpp	void __cdecl `dynamic initializer for 'g_unk029f557c''(void)
-fn	472d453cc6b480eaf24da829876eaa18	src/batman/job_occlusion.cpp	void __cdecl `dynamic initializer for 'g_unk029f82a4''(void)
-fn	f3386f7ce19034e60151749f07f0af26	src/batman/job_occlusion.cpp	void __cdecl `dynamic initializer for 'g_unk02a11980''(void)
-fn	5e2e11be4c62b97ac96b8a4d5ac43e3b	src/batman/job_occlusion.cpp	void __cdecl `dynamic initializer for 'g_unk02a11990''(void)
-fn	b9ac123b2e1b170623c93ba43f2de576	src/batman/job_occlusion.cpp	void __cdecl `dynamic initializer for 'g_unk02a119a0''(void)
-fn	32febf09af8b44e7bdd2726ca67c044f	src/batman/job_occlusion.cpp	void __cdecl `dynamic initializer for 'g_unk02a119b0''(void)
-fn	0d988245c3105882534ab458a04d5b12	src/batman/job_occlusion.cpp	void __cdecl `dynamic initializer for 'g_unk02a119f0''(void)
-fn	ef628510b03aefe48e4ca393194e0fe4	src/batman/job_occlusion.cpp	void __cdecl `dynamic initializer for 'g_unk02a11a00''(void)
-fn	7216757e16875529706a55b379e7aaba	src/batman/job_occlusion.cpp	void __cdecl `dynamic initializer for 'g_unk02a11a90''(void)
+fn	eb752c17f43abd6906b92d83741e4515	src/batman/job_occlusion.cpp	void __cdecl `dynamic initializer for 'g_unk029f557c''(void)
+fn	7a1e0a7e8261a14c9f678e7fbdded7b6	src/batman/job_occlusion.cpp	void __cdecl `dynamic initializer for 'g_unk029f82a4''(void)
 fn	32f5318f59877e04c78eba3c5b6f032c	src/batman/levels_unk.cpp	float __cdecl ShopFabs(float)
 fn	02ec32bea4993c79d406919a47233cb4	src/batman/levels_unk.cpp	float __cdecl Unk005160a0Sin(double)
 fn	deb7ce432cc89f2ce238f3484c68b0df	src/batman/levels_unk.cpp	public: void __thiscall SHOPMENU_s::ResetScroll(void)
@@ -552,7 +552,6 @@ fn	903342ada29cafb696d5719efaf124e0	src/gameapi/unk_0058b6d0.cpp	struct RtlFog00
 fn	4465b65688525cec5791c729f8843f6f	src/gameapi/unk_0058b6d0.cpp	void __cdecl DropBlock(struct ChainOwnerB *, char *)
 fn	6a3db95ca07e9a06b777df54d2243855	src/gameapi/unk_0058b6d0.cpp	void __cdecl `dynamic atexit destructor for 'theFogHelper''(void)
 fn	b367af2b434cce92b16a51fee29b5e90	src/gameapi/unk_0058b6d0.cpp	void __cdecl `dynamic atexit destructor for 'theRTLHelper''(void)
-fn	b0136ae72282f896113abaab5db8d591	src/gameapi/unk_0058b6d0.cpp	void __cdecl `dynamic initializer for 'g_unk00a375d8''(void)
 fn	05ff86dcc6e8d2e35282f8b1a430bd0b	src/gameapi/unk_0058b6d0.cpp	void __cdecl `dynamic initializer for 'theFogHelper''(void)
 fn	6670966477098163dfc3fa81eeafc9f5	src/gameapi/unk_0058b6d0.cpp	void __cdecl `dynamic initializer for 'theRTLHelper''(void)
 fn	4b948efcdb9e44ca10b0ba20bac8d168	src/gameapi/unk_005912b0.cpp	int __cdecl Bit(struct ChainOwnerB *)
@@ -564,34 +563,6 @@ fn	6d3a7d377c318bfebf3867ace0b1bf4d	src/gameapi/unk_005912b0.cpp	public: char * 
 fn	4e3c60644f5d2a2adddb2257d7fbbafc	src/gameapi/unk_005912b0.cpp	public: struct Unk00592790Node * __thiscall Unk00592790Link::Links(void)
 fn	72a554380f228b631db9ca6f8129a9a7	src/gameapi/unk_005912b0.cpp	public: unsigned int __thiscall Unk00591ff0Obj::HeadGuardSize(void)
 fn	287994b758ef6151ba48db112b75f81b	src/gameapi/unk_005912b0.cpp	public: unsigned int __thiscall Unk00591ff0Obj::TailGuardSize(void)
-fn	3b2002b3a597e6936747d2cc3372016b	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a374b0''(void)
-fn	1084da16cea32727fdb645319c23a548	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a374c0''(void)
-fn	9fb3e2ceca31eeaccaf8dd8bff4f17c2	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a374d0''(void)
-fn	dc897b0af31f3a7d821701ced5349ccc	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a374e0''(void)
-fn	54dc0fbd2ce4ca8875ede6963a7b09aa	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a37520''(void)
-fn	dd7a3e059d3ceb6fe5ed6e88c78aeab5	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a37530''(void)
-fn	47764e219485172fa2a4837b6ca014aa	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a37540''(void)
-fn	e6ef9bafc58ad4a887e0c143010cf6fe	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a93e10''(void)
-fn	7895d9c313e97e5f17435a3abebd87bd	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a93e20''(void)
-fn	eb794fc53de30606862189445289a7c5	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a93e30''(void)
-fn	cacc423cd03265d2f0314d31651f3f68	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a93e40''(void)
-fn	e9c696735f2d1d2500be3922b71e087e	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a93e80''(void)
-fn	1d0127f8c45be40ae6c61f430440e83d	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a93e90''(void)
-fn	c5f70366d70be7388e21ab40f6059b81	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a93ea0''(void)
-fn	f09be38c92a1c3fc90518a352d2d542f	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a93eb0''(void)
-fn	9b108cd729a23bc5fbed84776582e225	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a93ec0''(void)
-fn	7a16570c472197adaac18b29b7549208	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a93ed0''(void)
-fn	f144c13689ebc2d3b7fc8f7f572158da	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a93ee0''(void)
-fn	e60bc91eea44de80c51214df964cee51	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a93f20''(void)
-fn	69160e2973e38185b1776d364e41d2b0	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a93f30''(void)
-fn	4492a32469e89d2b1d7d5ecd38344abc	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a93f40''(void)
-fn	9e2a1289e0a074ea9beab0e959e35e14	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a93f50''(void)
-fn	2e607f338aac0691755febf94fd1d491	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a93f60''(void)
-fn	9f47b4cd59915f479de561fac686b1af	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a93f70''(void)
-fn	9e9cd3ad231fb67c446f2e0997d3420d	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a93f80''(void)
-fn	e48a6341db649a29b4a42f7d556a1cae	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a93fc0''(void)
-fn	b2f7e0e08bce0b125f8d332525cbabd9	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a93fd0''(void)
-fn	ff0a983b8c407db121dee56175115a35	src/gameapi/unk_005912b0.cpp	void __cdecl `dynamic initializer for 'g_unk00a93fe0''(void)
 fn	92f4fe50cdf89e25bcb19571333ac7ff	src/gameapi/unk_005a63c0.cpp	int __cdecl Unk5a73d0_Wants(struct Unk5a73d0Player *, struct Unk5a73d0Ent *)
 fn	aac9be12278597fa7718434e86a91815	src/gameapi/unk_005d5590.cpp	int __cdecl Unk_005d75d0_Has(struct Unk5d75d0Char_s *)
 fn	9b1b82c16f7e0db1420300b0f9265d02	src/gameapi/unk_005d5590.cpp	void __cdecl `dynamic initializer for 'g_unk00ac6f4c''(void)
@@ -774,6 +745,7 @@ fn	7debf68cc4a207efe783695c6c395727	src/nu2api/nu3d/unk_0069cae0.cpp	public: __t
 fn	84474fb489601699d21816fa762b9f13	src/nu2api/nucore/numem_gen.cpp	int __cdecl NuMemMarkDiffers(char const *, char const *)
 fn	1b0a68036061586d683c6a23a78aa8ef	src/nu2api/numath/numath_includes.cpp	_expf
 fn	f2458912e02a8288b4057308365976ee	src/nu2api/numath/numath_includes.cpp	_logf
+fn	bd4638935f8b809770b29c1f16f93000	src/nu2api/nustream/pc/nustreamprocessmanager_pc_unk.cpp	void __cdecl `dynamic initializer for 'theStreamProcessManager''(void)
 pp	88b24510fc63697c16986aef50715592	src/batman/aiactions_unk.cpp	if 0
 pp	2695cf4102065376158e4a388494c068	src/batman/credits_unk.cpp	if 0
 pp	88d96840858df7f385db7970a9ce79cc	src/batman/gameobjects_unk.cpp	if 0
@@ -2097,7 +2069,7 @@ ref	steam:740ac0:__except_handler4	src/nu2api/nuwin32/d3dCalls_unk.cpp	__except_
 ref	gog:931350:__sehtable$_CpuDetectFeatures	src/nu2api/nuwin32/d3dCalls_unk.cpp	__sehtable$_CpuDetectFeatures
 ref	steam:931350:__sehtable$_CpuDetectFeatures	src/nu2api/nuwin32/d3dCalls_unk.cpp	__sehtable$_CpuDetectFeatures
 sec	df36fe1d3c5e418a676b2b741ac1f2e6	src/batman/cnuconsole_unk.cpp	.CRT$XCU
-sec	4621003e5cc70677ab414fab64677de4	src/batman/job_occlusion.cpp	.CRT$XCU
+sec	6afe3bd45fb3e9e2d0299b90195a92eb	src/batman/job_occlusion.cpp	.CRT$XCU
 sec	47885016c24033023c8fa98e8bf1feb1	src/batman/pc/d3dCore.cpp	.CRT$XCU
 sec	9b5737296b68bd2a92652fe723398411	src/batman/pc/nusound.cpp	.CRT$XCU
 sec	8c3b6106728b75d034ffca398ea9fe4e	src/batman/pc/windows.cpp	.CRT$XCU
@@ -2113,11 +2085,12 @@ sec	1525f7e49f84625210b5e431b9c304c3	src/gameapi/cutscene_unk.cpp	.CRT$XCU
 sec	7f089a527abeb78f97ead7e19c019c25	src/gameapi/edtools/edtoolsall_unk.cpp	.CRT$XCU
 sec	e202da1048c88ba4e4ff1c246b72e9c9	src/gameapi/hubareainfo_unk.cpp	.CRT$XCU
 sec	2fb0982d029eace29fcb16ddb1d72d8d	src/gameapi/screen_unk.cpp	.CRT$XCU
-sec	6ae63f84b7f1eca3ebc5dad44b8326fb	src/gameapi/unk_0058b6d0.cpp	.CRT$XCU
-sec	751eab05adcbd2903b6e6b236ff7d0c2	src/gameapi/unk_005912b0.cpp	.CRT$XCU
+sec	0d64fd04707601d6ba6ed0ce0404e3cd	src/gameapi/unk_0058b6d0.cpp	.CRT$XCU
 sec	4a95432f3251f15d5dc0b80c6c4f1128	src/gameapi/unk_005d5590.cpp	.CRT$XCU
 sec	806c18900bae832bcde39a0fd733dcf9	src/gameapi/unk_0065e670.cpp	.CRT$XCU
 sec	622980c46746bec996d9ea4993ee759a	src/nu2api/nu3d/nu3d_pc_includes.cpp	.CRT$XCU
 sec	3aed0ac7566b9d6bc1acbd0097f47a07	src/nu2api/nu3d/nu3dall_unk.cpp	.CRT$XCU
 sec	840c356e3fdb05b0f43950c2a4f5f2f7	src/nu2api/nu3d/unk_005941e0.cpp	.CRT$XCU
 sec	da3a6c88b0ee51a70bd54842bd24f83c	src/nu2api/nu3d/unk_00696180.cpp	.CRT$XCU
+sec	39bf75c8abc8c59d020f379649718f22	src/nu2api/nustream/nustreamprocessjob_api_unk.cpp	.CRT$XCU
+sec	3e8de72e28056053b933a94fce457117	src/nu2api/nustream/pc/nustreamprocessmanager_pc_unk.cpp	.CRT$XCU

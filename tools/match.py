@@ -70,6 +70,15 @@ NO_GS = [("lib/libvorbis/lib", {"vorbisfile.c"})]
 # `mov eax, 1` in 0x00532160.
 RTM_SRCS = ("batman/pc/unk_00531ff0.cpp",)
 
+# Files the original compiled with /Od, seen from the order of their functions:
+# with /O2 VC8 sorts a file's functions by their calls, even where a pragma
+# turns the optimiser off. The first left out /Gy too, which only the exe's
+# layout needs.
+UNOPTIMISED = ("batman/job_occlusion.cpp", "nu2api/nustream/nustreamprocessmanager_unk.cpp",
+               "nu2api/nustream/pc/nustreamprocessmanager_pc_unk.cpp", "nu2api/nustream/nustreamprocessjob_unk.cpp",
+               "nu2api/nustream/nustreamprocessjob_api_unk.cpp")
+
+
 def vc8_bin(src):
     """The bin/ of the compiler that builds src; msvc8-rtm/ sits beside VC8."""
     rtm = Path(src).resolve() in [(SRC / f).resolve() for f in RTM_SRCS]
@@ -83,6 +92,8 @@ def cflags(src):
     for d, keep in NO_GS:
         if (SRC / d).resolve() in src.parents and src.name not in keep:
             f = ["/GS-" if x == "/GS" else x for x in f]
+    if src in [(SRC / u).resolve() for u in UNOPTIMISED]:
+        f = ["/Od" if x == "/O2" else x for x in f]
     return f + (["/DLB1_GOG"] if VERSION == "gog" else []) + [f"/IZ:{d}" for d in (
         VC8 / "include", DXSDK / "Include", WINSDK6 / "Include")]
 

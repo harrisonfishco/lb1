@@ -81,6 +81,12 @@ copies.
 /Z7 /D_WIN32_WINNT=0x0501` (the Windows XP API). C files have no `/EHsc`, and the libvorbis sources in `src/lib/` mostly
 build with `/GS-` (same file has the list).
 
+Five files were compiled without optimisation, `/Od` instead of `/O2`
+(`UNOPTIMISED`): the occlusion job and the four stream process files in
+`nu2api/nustream/`. The compiler then writes the functions in the order of the
+source, each followed by the inline functions it is the first to use. `/O2` with
+`#pragma optimize("", off)` gives the same bytes in another order.
+
 ## running it on Linux
 
 **wibo** (in the devshell, static 1.3.0 release binary; nixpkgs' 0.6.14 lacks

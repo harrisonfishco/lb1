@@ -5,6 +5,7 @@
 #include "../nucore/common.h"
 #include "../nucore/nuapi_unk.h"
 #include "../numath/numtx.h"
+#include "../nustream/nustreamprocess_unk.h"
 #include "nupostfilter_gen_unk.h"
 #include "pc/devicestatecache_unk.h"
 #include "pc/pc_types.h"
@@ -394,12 +395,11 @@ static __declspec(noinline) u32 Unk_00708ce0(u32 value, u32 align) {
   return (value + align - 1) & ~(align - 1);
 }
 
-void Unk_0058fc70(i32 id);
 // GLOBAL: LEGOBATMAN 0x029f557c
-extern i32 g_unk029f557c;
+extern u32 g_unk029f557c;
 
 // FUNCTION: LEGOBATMAN 0x00708cf0
-void FUN_00708cf0(void) { Unk_0058fc70(g_unk029f557c); }
+void FUN_00708cf0(void) { NuStreamProcessManager::WaitForJobs(g_unk029f557c); }
 
 // FUNCTION: LEGOBATMAN 0x00708d00
 static i32 NuFileWriteBlockHeader(i32 file, void *data, void *data2) {
