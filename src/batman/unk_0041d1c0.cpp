@@ -843,7 +843,7 @@ void FUN_0041e0c0(char *obj) {
 
 extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *Obj;
-void FreeTorpedoPacket(struct TORPEDOPACKET **packet);
+void FreeTorpedoPacket(struct TORPEDOPACKET_s **packet);
 void RemoveGameObject(GameObject_s *object, i32 unused);
 
 // The original calls this out of line from InitCreature (other file of the
@@ -939,7 +939,7 @@ void FUN_0041e3e0() {
   char *obj = (char *)Obj;
   for (i32 i = 0; i < HIGHGAMEOBJECT; i++, obj += 0x1648) {
     if ((*(u8 *)(obj + 0x1fc) & 1) && (*(u32 *)(obj + 0x1f8) & 0x400)) {
-      FreeTorpedoPacket((struct TORPEDOPACKET **)(obj + 0x114c));
+      FreeTorpedoPacket((struct TORPEDOPACKET_s **)(obj + 0x114c));
       RemoveGameObject((GameObject_s *)obj, 1);
     }
   }
@@ -7759,7 +7759,7 @@ void FUN_004b8eb0(GameObject_s *go);
 struct Unk4d9290;
 void FUN_004d9290(GameObject_s *o);
 struct TORPEDOPACKET_s;
-struct TORPEDOPACKET *GetTorpedoPacket(void);
+struct TORPEDOPACKET_s *GetTorpedoPacket(void);
 i32 GetMaxHitPoints(GameObject_s *obj);
 void SetHitPoints(GameObject_s *obj, i32 hp);
 void RememberPlayerIDs(i32 a, i32 b, i32 c);

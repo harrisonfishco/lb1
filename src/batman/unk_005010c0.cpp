@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gameobject_unk.h"
 #include "../nu2api/nu3d/nudynamiclight_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -28,31 +29,6 @@ struct Slot005010c0 {
   char pad44[4];
   i32 v48[3];
 };
-struct Unk005014a0Info {
-  char pad0[0x9db];
-  u8 b9db;
-};
-struct Unk005014a0Obj {
-  char pad0[0x5c];
-  f32 pos5c[3];
-  char pad68[0x1fc - 0x68];
-  u32 f1fc;
-  char pad200[0x228 - 0x200];
-  f32 f228;
-  char pad22c[0x24c - 0x22c];
-  i8 b24c;
-  u8 b24d;
-  char pad24e[0x254 - 0x24e];
-  u8 b254;
-  char pad255[2];
-  u8 b257;
-  char pad258[0x2a4 - 0x258];
-  f32 f2a4;
-  char pad2a8[0x1158 - 0x2a8];
-  Unk005014a0Info *f1158;
-  char pad115c[0x15b0 - 0x115c];
-  u16 f15b0;
-};
 
 // GLOBAL: LEGOBATMAN 0x0085e098
 static const f32 g_unk0085e098 = 2.0f;
@@ -77,7 +53,7 @@ i32 g_unk009ce754[3] = {0}; // a nuhspecial_s
 // GLOBAL: LEGOBATMAN 0x009ce760
 i32 g_aabGhostCount = 0;
 // GLOBAL: LEGOBATMAN 0x009ce764
-Unk005014a0Obj *g_aabGhosts[7] = {0};
+GameObject_s *g_aabGhosts[7] = {0};
 // GLOBAL: LEGOBATMAN 0x009ce780
 u8 g_unk009ce780 = 0;
 
@@ -286,9 +262,8 @@ extern u8 g_unk009ce74f;
 extern u8 g_unk009ce780;
 // GLOBAL: LEGOBATMAN 0x009ce760
 extern i32 g_aabGhostCount;
-struct Unk005014a0Obj;
 // GLOBAL: LEGOBATMAN 0x009ce764
-extern Unk005014a0Obj *g_aabGhosts[7];
+extern GameObject_s *g_aabGhosts[7];
 
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 
@@ -325,7 +300,7 @@ void ArkhamAsylum_B_Reset(WORLDINFO_s *world) {
 void Unk_005014a0(Unk005014a0World *world) {
   u8 a, b, c, d, e;
   u8 fa, fb, fc, fd, fe;
-  Unk005014a0Obj **pp;
+  GameObject_s **pp;
   u32 gi;
   i32 i;
   Unk005014a0List *lst;
@@ -342,12 +317,12 @@ void Unk_005014a0(Unk005014a0World *world) {
   c = 0;
   d = 0;
   e = 0;
-  for (pp = ((Unk005014a0Obj **)Player);
-       (i32)pp < (i32) & ((Unk005014a0Obj **)Player)[8]; pp++) {
-    Unk005014a0Obj *p = *pp;
-    if (p != 0 && (p->f1fc & 0x1000) && p->b257 == 0 && p->b24c >= 0 &&
-        p->f1158 != 0 && p->f1158->b9db == 0x3b) {
-      u16 t = p->f15b0;
+  for (pp = ((GameObject_s **)Player);
+       (i32)pp < (i32) & ((GameObject_s **)Player)[8]; pp++) {
+    GameObject_s *p = *pp;
+    if (p != 0 && (p->flags1fc & 0x1000) && p->b257 == 0 && p->b24c >= 0 &&
+        p->p1158 != 0 && p->p1158->character_context == 0x3b) {
+      u16 t = p->character_id;
       if (t == id_POLICEBIKE) {
         a = ~g_unk009ce780;
         fa = 0xff;
@@ -411,8 +386,9 @@ void Unk_005014a0(Unk005014a0World *world) {
     if (g_aabGhosts[gi] == 0) {
       break;
     }
-    if ((g_aabGhosts[gi]->f1fc & 0x1000) && g_aabGhosts[gi]->b254 != 0 &&
-        g_aabGhosts[gi]->b24d != 0 && g_aabGhosts[gi]->f228 > (f64)0.1f) {
+    if ((g_aabGhosts[gi]->flags1fc & 0x1000) && g_aabGhosts[gi]->b254 != 0 &&
+        g_aabGhosts[gi]->ground_flags != 0 &&
+        g_aabGhosts[gi]->velocity_magnitude > (f64)0.1f) {
       i32 id;
       f32 dir[3];
       if (g_aabGhosts[gi]->f2a4 == 1.0f) {
@@ -423,14 +399,14 @@ void Unk_005014a0(Unk005014a0World *world) {
         id = 0x2c;
       }
       NuVecNeg((nuvec_s *)dir, (nuvec_s *)((char *)g_aabGhosts[gi] + 0x68));
-      if (g_aabGhosts[gi]->f228 > 1.0f) {
+      if (g_aabGhosts[gi]->velocity_magnitude > 1.0f) {
         NuVecScale((nuvec_s *)dir, (nuvec_s *)dir,
-                   1.0f / g_aabGhosts[gi]->f228);
+                   1.0f / g_aabGhosts[gi]->velocity_magnitude);
       }
       AddVariableShotDebrisEffectTimed5(
           ((Unk005014a0Wld *)WORLD)->p138->entries[id].effect,
-          (nuvec_s *)g_aabGhosts[gi]->pos5c, 0, (nuvec_s *)dir, 0x20, FRAMETIME,
-          0, 0, 0, 0);
+          &g_aabGhosts[gi]->position, 0, (nuvec_s *)dir, 0x20, FRAMETIME, 0, 0,
+          0, 0);
     }
   }
 }

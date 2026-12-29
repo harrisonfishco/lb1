@@ -41,6 +41,7 @@
 #include "cable_unk.h"
 #include "gameai_unk.h"
 #include "leveldata_unk.h"
+#include "torpedopacket_unk.h"
 #include "unk_00431950.h"
 #include "worldapiobjsys_unk.h"
 #include "worldinfo_unk.h"
@@ -15229,22 +15230,9 @@ static i32 Action_CanCollideWithObjects(AISYS_s *sys,
   return 1;
 }
 
-struct TORPEDOPACKET_s {
-  u8 count;  // 0x00
-  u8 flags1; // 0x01
-  u8 pad2;
-  u8 field_03; // 0x03
-  u8 field_04; // 0x04
-  u8 pad5[3];
-  f32 field_08; // 0x08
-  u8 padc[0x3c - 0xc];
-  nuvec_s pickup_positions[6]; // 0x3c
-  i32 field_84;                // 0x84
-};
-
 i32 getMaxTorpedos(struct Unk004fc450Obj *obj);
-void FreeTorpedoPacket(struct TORPEDOPACKET **packet);
-struct TORPEDOPACKET *GetTorpedoPacket(void);
+void FreeTorpedoPacket(struct TORPEDOPACKET_s **packet);
+struct TORPEDOPACKET_s *GetTorpedoPacket(void);
 
 // FUNCTION: LEGOBATMAN 0x00470370
 static i32 Action_AddTorpedoPacket(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -15271,15 +15259,15 @@ static i32 Action_AddTorpedoPacket(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   }
   if (obj) {
     if (obj->torpedo)
-      FreeTorpedoPacket((struct TORPEDOPACKET **)&obj->torpedo);
-    obj->torpedo = (TORPEDOPACKET_s *)GetTorpedoPacket();
+      FreeTorpedoPacket((struct TORPEDOPACKET_s **)&obj->torpedo);
+    obj->torpedo = GetTorpedoPacket();
     if (obj->torpedo && torpedo_count) {
       obj->torpedo->count = torpedo_count;
-      obj->torpedo->flags1 |= packet_flags;
+      obj->torpedo->flags |= packet_flags;
       for (i32 i = 0; i < torpedo_count; i++) {
         obj->torpedo->pickup_positions[i] = obj->collision_position;
-        obj->torpedo->field_08 = 0.4f;
-        obj->torpedo->field_03 = 0;
+        obj->torpedo->pickup_timer = 0.4f;
+        obj->torpedo->pickup_state = 0;
       }
     }
   }
@@ -15303,9 +15291,9 @@ static i32 Action_RestockTorpedos(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   }
   if (obj && obj->torpedo && count) {
     if (obj->torpedo->count == 0) {
-      obj->torpedo->field_84 = 0;
-      obj->torpedo->field_04 = 0;
-      obj->torpedo->field_03 = 0;
+      obj->torpedo->target = NULL;
+      obj->torpedo->target_type = 0;
+      obj->torpedo->pickup_state = 0;
     }
     if (count > obj->torpedo->count)
       obj->torpedo->count = count;

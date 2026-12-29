@@ -633,8 +633,8 @@ void KillPart(PART_s *part, i32 reason) {
     part->kill_callback(part, reason);
   if (reason != 6 && part->kill_effect != -1) {
     i32 key = -1;
-    AddScaledFiniteShotDebrisEffect(&key, part->kill_effect, &part->pos, 0, 0,
-                                    1, part->kill_effect_scale);
+    AddScaledFiniteShotDebrisEffect(&key, part->kill_effect, &part->position, 0,
+                                    0, 1, part->kill_effect_scale);
   }
 }
 
@@ -659,10 +659,10 @@ PART_s *FindPart(nuvec_s *position, i32 player, void *owner) {
   for (i32 i = 0; i < MAXPARTS; ++i, ++part) {
     if ((part->flags148 & 1) != 0 &&
         (player == -1 || part->force_player_mask == player) &&
-        (owner == NULL || part->objd4 == owner)) {
+        (owner == NULL || part->owner == owner)) {
       if (position == NULL)
         return part;
-      f32 distance = NuVecDistSqr(position, &part->pos, NULL);
+      f32 distance = NuVecDistSqr(position, &part->position, NULL);
       if (distance < nearest) {
         nearest = distance;
         result = part;

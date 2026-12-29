@@ -2,6 +2,7 @@
 
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
 #include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nucore/common.h"
@@ -1188,95 +1189,7 @@ void TakeOverGameObject(struct GameObject_s *rider,
 // GLOBAL: LEGOBATMAN 0x0094176c
 extern CHARCONTEXTINFO *CInfo;
 
-struct GameData004a4b70 {
-  u8 pad0[0xc8];
-  f32 jump_height; // 0xc8
-  u8 padcc[0x13c - 0xcc];
-  u32 flags13c; // 0x13c
-  u8 pad140[0x148 - 0x140];
-  u32 flags148; // 0x148
-  u32 flags14c; // 0x14c
-};
-struct CharData004a4b70 {
-  u32 f0;
-  u32 flags4; // 0x04
-  u8 pad8[0x24 - 8];
-  GameData004a4b70 *game; // 0x24
-};
-struct Model004a4b70 {
-  u8 pad0[0xc];
-  void **anims; // 0x0c
-};
 struct nupad_s;
-struct Pad004a4b70 {
-  nupad_s *pad; // 0x00
-  u8 pad4[4];
-  u32 buttons; // 0x08
-};
-struct Obj004a4b70 {
-  u8 pad0[0x50];
-  Model004a4b70 *model;   // 0x50
-  CharData004a4b70 *data; // 0x54
-  u16 s58;                // 0x58
-  u16 s5a;                // 0x5a
-  nuvec_s position;       // 0x5c
-  u8 pad68[0x80 - 0x68];
-  nuvec_s v80; // 0x80
-  u8 pad8c[0x17c - 0x8c];
-  f32 min_y; // 0x17c
-  u8 pad180[0x188 - 0x180];
-  f32 max_y; // 0x188
-  u8 pad18c[0x1dc - 0x18c];
-  f32 radius; // 0x1dc
-  f32 height; // 0x1e0
-  u8 pad1e4[0x1fc - 0x1e4];
-  u32 flags1fc; // 0x1fc
-  u8 pad200[0x246 - 0x200];
-  u16 s246; // 0x246
-  u8 pad248[0x24c - 0x248];
-  char b24c; // 0x24c
-  u8 b24d;   // 0x24d
-  u8 pad24e[0x257 - 0x24e];
-  u8 dead257; // 0x257
-  u8 pad258[0x94c - 0x258];
-  nuvec_s start; // 0x94c
-  u8 pad958[0x98c - 0x958];
-  f32 timer98c; // 0x98c
-  u8 pad990[0x998 - 0x990];
-  f32 duration998; // 0x998
-  u8 pad99c[0x9a8 - 0x99c];
-  Obj004a4b70 *entry_target; // 0x9a8
-  u8 pad9ac[0x9ca - 0x9ac];
-  u16 start_angle; // 0x9ca
-  u8 pad9cc[0x9d0 - 0x9cc];
-  i16 anim; // 0x9d0
-  u8 pad9d2[0x9db - 0x9d2];
-  char context; // 0x9db
-  u8 pad9dc[0x9df - 0x9dc];
-  char b9df; // 0x9df
-  u8 pad9e0[0x9ed - 0x9e0];
-  u8 b9ed; // 0x9ed
-  u8 pad9ee[0x112c - 0x9ee];
-  Pad004a4b70 *pad; // 0x112c
-  u8 pad1130[0x1158 - 0x1130];
-  Obj004a4b70 *takeover; // 0x1158
-  u8 pad115c[0x1160 - 0x115c];
-  Obj004a4b70 *part1160; // 0x1160
-  i32 i1164;             // 0x1164
-  u8 pad1168[0x125c - 0x1168];
-  f32 takeover_timer; // 0x125c
-  u8 pad1260[0x127c - 0x1260];
-  f32 f127c; // 0x127c
-  u8 pad1280[0x1310 - 0x1280];
-  u32 flags1310; // 0x1310
-  u8 pad1314[0x1464 - 0x1314];
-  f32 facing_x; // 0x1464
-  u8 pad1468[0x146c - 0x1468];
-  f32 facing_z; // 0x146c
-  u8 pad1470[0x15b0 - 0x1470];
-  u16 character_id; // 0x15b0
-  u8 pad15b2[0x1648 - 0x15b2];
-};
 struct ActInfo004a4b70 {
   u32 f0;
   u32 flags; // 0x04
@@ -1333,74 +1246,78 @@ extern WORLDINFO_s *WORLD;
 
 // FUNCTION: LEGOBATMAN 0x004a4b70
 void TakeOverCode(GameObject_s *object_, i32 tag_pressed) {
-  Obj004a4b70 *object = (Obj004a4b70 *)object_;
+  GameObject_s *object = (GameObject_s *)object_;
   nuvec_s dest;
 
-  if (object->context == 0x3c) {
-    Obj004a4b70 *target = object->entry_target;
+  if (object->character_context == 0x3c) {
+    GameObject_s *target = object->force_target;
     if (target == NULL) {
-      object->context = -1;
+      object->character_context = -1;
       return;
     }
-    f32 timer = FRAMETIME + object->timer98c;
-    object->timer98c = timer;
-    if (timer >= object->duration998) {
-      object->context = -1;
+    f32 timer = FRAMETIME + object->context_timer;
+    object->context_timer = timer;
+    if (timer >= object->context_duration) {
+      object->character_context = -1;
       if (object->flags1fc & 0x80) {
-        if (object->data->game->flags148 & 0x8000000) {
+        if (object->p54->p24->flags148 & 0x8000000) {
           Hint_SetComplete(g_unk00960dd4);
-        } else if (target->data->flags4 & 0x40000000) {
+        } else if (target->p54->model_flags & 0x40000000) {
           Hint_SetComplete(g_unk00960dd0);
         } else {
           Hint_SetComplete(g_unk00960dc8);
         }
       }
       if (((World004a4b70 *)WORLD)->grabber != 0 &&
-          (object->entry_target->data->game->flags148 & 0x8000000)) {
-        PlaySfx("env_crane_in", &object->v80);
+          (object->force_target->p54->p24->flags148 & 0x8000000)) {
+        PlaySfx("env_crane_in", &object->collision_position);
       } else {
         PlayLandSfx(object_, 0, 0);
       }
-      NewBuzz(object->pad->pad, 0.1f, 0);
+      NewBuzz(object->p112c->pad, 0.1f, 0);
       TakeOverGameObject2((GameObject_s *)object,
-                          (GameObject_s *)object->entry_target, 1);
+                          (GameObject_s *)object->force_target, 1);
       return;
     }
-    f32 fraction = timer / object->duration998;
+    f32 fraction = timer / object->context_duration;
     Obj_GetSlotPos_004a3fc0((Obj_004a3fc0 *)target, &dest);
-    object->position.x =
-        (dest.x - object->start.x) * fraction + object->start.x;
-    object->position.y =
-        (dest.y - object->start.y) * fraction + object->start.y;
-    object->position.z =
-        (dest.z - object->start.z) * fraction + object->start.z;
+    object->position.x = (dest.x - object->external_force.x) * fraction +
+                         object->external_force.x;
+    object->position.y = (dest.y - object->external_force.y) * fraction +
+                         object->external_force.y;
+    object->position.z = (dest.z - object->external_force.z) * fraction +
+                         object->external_force.z;
     f32 height = target->height;
-    if ((((ActInfo004a4b70 *)APIActionInfo)[object->anim].flags & 0x400) ||
-        object->anim == 0xca) {
-      if (object->data->game->jump_height > height) {
-        height = object->data->game->jump_height;
+    if ((((ActInfo004a4b70 *)APIActionInfo)[object->context_animation].flags &
+         0x400) ||
+        object->context_animation == 0xca) {
+      if (object->p54->p24->jump_height > height) {
+        height = object->p54->p24->jump_height;
       }
     }
     object->position.y += NuSinApprox((i32)(fraction * 32768.0f)) * height;
-    object->s58 = object->s5a = object->s246 =
-        (u16)((1.0f -
-               (NuSinApprox(0x4000 - (i32)(fraction * -32768.0f)) + 1.0f) *
-                   0.5f) *
-                  RotDiff(object->start_angle, target->s246) +
-              object->start_angle);
+    object->facing_angle = object->movement_facing_angle =
+        object->movement_angle =
+            (u16)((1.0f -
+                   (NuSinApprox(0x4000 - (i32)(fraction * -32768.0f)) + 1.0f) *
+                       0.5f) *
+                      RotDiff(object->start_angle, target->movement_angle) +
+                  object->start_angle);
     return;
   }
 
-  object->b9ed &= 0xfe;
-  if (object->takeover != NULL) {
-    if (object->context != 0x3b) {
+  object->tag_flags &= 0xfe;
+  if (object->p1158 != NULL) {
+    if (object->character_context != 0x3b) {
       return;
     }
-    TakeOver_SetAction((char *)object, (char *)object->takeover);
-    Obj004a4b70 *target = object->takeover;
+    TakeOver_SetAction((char *)object, (char *)object->p1158);
+    GameObject_s *target = object->p1158;
     if (FUN_00631c30((Unk631c30Obj *)target) != 0 ||
-        !((g_unk00965498 != 0 && (target->pad->buttons & g_unk0095f728)) ||
-          (g_unk00965498 == 0 && (target->pad->buttons & g_unk0095f734)))) {
+        !((g_unk00965498 != 0 &&
+           (target->p112c->buttons_pressed & g_unk0095f728)) ||
+          (g_unk00965498 == 0 &&
+           (target->p112c->buttons_pressed & g_unk0095f734)))) {
       FUN_004a4040(0, (Obj_004a4040 *)object);
       object->takeover_timer = g_unk00965494;
       return;
@@ -1414,8 +1331,8 @@ void TakeOverCode(GameObject_s *object_, i32 tag_pressed) {
       return;
     }
     if (g_unk00965498 == 0) {
-      object->b9ed |= 4;
-      target->b9ed |= 4;
+      object->tag_flags |= 4;
+      target->tag_flags |= 4;
     }
     return;
   }
@@ -1424,13 +1341,13 @@ void TakeOverCode(GameObject_s *object_, i32 tag_pressed) {
     object->takeover_timer -= FRAMETIME;
     return;
   }
-  if (MiniCutCam != 0 || !(object->flags1fc & 0x80) || object->dead257 != 0 ||
-      !(object->takeover_timer <= 0.0f) || object->context == 0x2b) {
+  if (MiniCutCam != 0 || !(object->flags1fc & 0x80) || (u8)object->b257 != 0 ||
+      !(object->takeover_timer <= 0.0f) || object->character_context == 0x2b) {
     return;
   }
-  if (object->model->anims[0x6c] == NULL &&
-      ((object->data->game->flags13c & 0x80000000) ||
-       (object->data->game->flags14c & 0x200000))) {
+  if (object->p50->animations[0x6c] == NULL &&
+      ((object->p54->p24->flags13c & 0x80000000) ||
+       (object->p54->p24->flags14c & 0x200000))) {
     return;
   }
   i32 special;
@@ -1438,28 +1355,29 @@ void TakeOverCode(GameObject_s *object_, i32 tag_pressed) {
       ObjLandReady((GameObject_s *)object) != 0) {
     special = 1;
   } else {
-    special = object->context == 0x4b;
+    special = object->character_context == 0x4b;
   }
   i32 crane = TurnOnCraneDirtyHack() != 0;
-  if (special == 0 && object->context != -1 &&
-      (object->context != 0 || object->b9df == 3 || object->b9df == 4)) {
+  if (special == 0 && object->character_context != -1 &&
+      (object->character_context != 0 ||
+       (i8)object->action_movement_state == 3 ||
+       (i8)object->action_movement_state == 4)) {
     return;
   }
   f32 nearest_distance = 9.0f;
-  Obj004a4b70 *nearest = NULL;
-  if (object->b24d == 0 && special == 0 && crane == 0) {
+  GameObject_s *nearest = NULL;
+  if ((u8)object->ground_flags == 0 && special == 0 && crane == 0) {
     return;
   }
-  Obj004a4b70 *candidate = (Obj004a4b70 *)Obj;
+  GameObject_s *candidate = (GameObject_s *)Obj;
   for (i32 i = 0; i < HIGHGAMEOBJECT; i++, candidate++) {
     if (!(candidate->flags1fc & 1) || !(candidate->flags1fc & 0x1000) ||
-        candidate->dead257 != 0 || candidate->b24c != -1 ||
-        (CInfo[candidate->context].flags & 0x8000) ||
-        candidate->takeover != NULL ||
-        !(candidate->data->game->flags13c & 0x40) ||
-        ((candidate->data->flags4 & 0x40000000) &&
-         candidate->context == 0x3e) ||
-        (candidate->b9ed & 2) ||
+        (u8)candidate->b257 != 0 || candidate->b24c != -1 ||
+        (CInfo[candidate->character_context].flags & 0x8000) ||
+        candidate->p1158 != NULL || !(candidate->p54->p24->flags13c & 0x40) ||
+        ((candidate->p54->model_flags & 0x40000000) &&
+         candidate->character_context == 0x3e) ||
+        (candidate->tag_flags & 2) ||
         !Grabber_IsActiveGrabber((GameObject_s *)candidate)) {
       continue;
     }
@@ -1467,32 +1385,36 @@ void TakeOverCode(GameObject_s *object_, i32 tag_pressed) {
         !CraneDirtyHackCheck((FLIGHTOBJ *)object, (FLIGHTOBJ *)candidate)) {
       continue;
     }
-    Obj004a4b70 *part = candidate->i1164 == 2 && candidate->part1160 != NULL
-                            ? candidate->part1160
-                            : candidate;
+    GameObject_s *part =
+        candidate->i1164 == 2 && candidate->coupled_trailer != NULL
+            ? candidate->coupled_trailer
+            : candidate;
     if (((World004a4b70 *)WORLD)->current_level == (void *)g_unk009ca868 &&
-        candidate->character_id == id_WATER_CANNON) {
-      if (object->min_y > part->max_y + 0.5) {
+        (u16)candidate->character_id == id_WATER_CANNON) {
+      if (object->collision_min.y > part->collision_max.y + 0.5) {
         continue;
       }
-      if (object->max_y < part->min_y - 0.5) {
+      if (object->collision_max.y < part->collision_min.y - 0.5) {
         continue;
       }
     } else {
-      if (object->min_y > part->max_y || object->max_y < part->min_y) {
+      if (object->collision_min.y > part->collision_max.y ||
+          object->collision_max.y < part->collision_min.y) {
         continue;
       }
     }
     f32 range;
     if (((World004a4b70 *)WORLD)->current_level == (void *)g_unk009ca868 &&
-        candidate->character_id == id_WATER_CANNON) {
+        (u16)candidate->character_id == id_WATER_CANNON) {
       range = part->radius * 2.0 + object->radius * 2.0;
     } else {
       range = part->radius * 2.0f + object->radius;
     }
-    dest.x = part->v80.x - object->v80.x;
-    dest.z = part->v80.z - object->v80.z;
-    if (object->facing_x * dest.x + object->facing_z * dest.z > 0.0) {
+    dest.x = part->collision_position.x - object->collision_position.x;
+    dest.z = part->collision_position.z - object->collision_position.z;
+    if (object->facing_direction.x * dest.x +
+            object->facing_direction.z * dest.z >
+        0.0) {
       f32 distance = dest.x * dest.x + dest.z * dest.z;
       range *= range;
       if (distance < range && distance < nearest_distance) {
@@ -1503,7 +1425,7 @@ void TakeOverCode(GameObject_s *object_, i32 tag_pressed) {
   }
   if (nearest != NULL) {
     if (tag_pressed == 0) {
-      object->b9ed |= 1;
+      object->tag_flags |= 1;
       if (object->flags1fc & 0x80) {
         nearest->flags1310 |= 2;
       }
@@ -1797,8 +1719,6 @@ extern f32 g_unk00965490;
 extern TIMER_s JoinInTimer;
 // GLOBAL: LEGOBATMAN 0x00ace074
 extern void (*g_unk00ace074)(GameObject_s *obj);
-
-#include "../gameapi/gameobject_unk.h"
 
 static void Unk_004a6250(void);
 

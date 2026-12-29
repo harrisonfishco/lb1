@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gameobject_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
@@ -236,57 +237,9 @@ i32 FUN_004b6410(GameObject_s *a, GameObject_s *b, i32 unused0, i32 unused1) {
   return 1;
 }
 
-struct Unk4b6540Data {
-  char pad0[0x148];
-  u32 flags148;
-  char pad14c[0x1f0 - 0x14c];
-  i8 slot1f0;
-};
-struct Unk4b6540Mid {
-  char pad0[0x24];
-  Unk4b6540Data *data;
-};
 struct Unk4b6540Slot {
   nuvec_s pos;
   f32 pad[13];
-};
-struct Unk4b6540Obj {
-  char pad0[0x54];
-  Unk4b6540Mid *mid;
-  char pad58[0x80 - 0x58];
-  nuvec_s pos;
-  char pad8c[0x190 - 0x8c];
-  nuvec_s pos190;
-  char pad19c[0x1fc - 0x19c];
-  u32 flags1fc;
-  char pad200[0x24c - 0x200];
-  u8 b24c;
-  char pad24d[0x254 - 0x24d];
-  u8 b254;
-  char pad255[0x257 - 0x255];
-  u8 b257;
-  char pad258[0x98c - 0x258];
-  f32 timer;
-  char pad990[0x9db - 0x990];
-  char kind;
-  char pad9dc[0x9e8 - 0x9dc];
-  f32 f9e8;
-  char pad9ec[0x9ed - 0x9ec];
-  u8 b9ed;
-  char pad9ee[0x9f0 - 0x9ee];
-  Unk4b6540Obj *p9f0;
-  char pad9f4[0xb64 - 0x9f4];
-  i32 b64;
-  i32 b68;
-  char padb6c[0xbc8 - 0xb6c];
-  Unk4b6540Slot slots[1];
-  char padc08[0x1158 - 0xc08];
-  Unk4b6540Obj *target;
-  char pad115c[0x1298 - 0x115c];
-  i32 light;
-  char pad129c[0x1418 - 0x129c];
-  u32 flags1418;
-  char pad141c[0x1648 - 0x141c];
 };
 
 void GetUnk4b5ed0Pos(Unk4b5ed0Obj *obj, nuvec_s *out);
@@ -313,11 +266,11 @@ extern u32 g_unk009c61d4;
 
 // FUNCTION: LEGOBATMAN 0x004b6540
 void FUN_004b6540(GameObject_s *obj_, i32 flag) {
-  Unk4b6540Obj *obj = (Unk4b6540Obj *)obj_;
+  GameObject_s *obj = (GameObject_s *)obj_;
   WORLDINFO_s *world;
-  Unk4b6540Obj *best_target = 0;
-  Unk4b6540Obj *target;
-  Unk4b6540Obj *candidate;
+  GameObject_s *best_target = 0;
+  GameObject_s *target;
+  GameObject_s *candidate;
   f32 best = 3.0f;
   f32 dist;
   f32 timer;
@@ -327,68 +280,71 @@ void FUN_004b6540(GameObject_s *obj_, i32 flag) {
   world = WorldInfo_CurrentlyActive();
   if (obj == 0)
     return;
-  if (obj->kind == 0x77) {
-    timer = obj->timer - FRAMETIME;
-    obj->timer = timer;
+  if (obj->character_context == 0x77) {
+    timer = obj->context_timer - FRAMETIME;
+    obj->context_timer = timer;
     if (timer <= 0.0f)
-      obj->kind = 0xff;
+      obj->character_context = 0xff;
     return;
   }
   if (obj->flags1418 & 0x800) {
-    target = obj->target;
-    if (target == 0 || target->kind != 0x6a ||
-        (target->flags1fc & 0x1000) == 0 || target->b257 != 0) {
+    target = obj->p1158;
+    if (target == 0 || target->character_context != 0x6a ||
+        (target->flags1fc & 0x1000) == 0 || (u8)target->b257 != 0) {
       ReleaseTakeOver((GameObject_s *)obj, 1);
       obj->flags1418 &= ~0x800;
       return;
     }
     return;
   }
-  if (obj->kind == 0x6a) {
-    target = obj->target;
+  if (obj->character_context == 0x6a) {
+    target = obj->p1158;
     if (target != 0 && (target->flags1418 & 0x800) &&
-        (target->flags1fc & 0x1000) && target->b257 == 0) {
-      dist = NuVecDist(&obj->pos, &target->pos, 0);
+        (target->flags1fc & 0x1000) && (u8)target->b257 == 0) {
+      dist =
+          NuVecDist(&obj->collision_position, &target->collision_position, 0);
       if (dist > 5.0f) {
         ReleaseTakeOver((GameObject_s *)obj, 1);
         target->flags1418 &= ~0x800;
       }
-      GameAudio_PlaySfx(0xba, &obj->pos, 0, 0);
-      if (obj->light != -1) {
-        i8 slot = obj->mid->data->slot1f0;
+      GameAudio_PlaySfx(0xba, &obj->collision_position, 0, 0);
+      if (obj->dynamic_light_id != -1) {
+        i8 slot = obj->p54->p24->weapon_shoot_joints[0];
         if (slot != -1) {
-          Unk4b6540Slot *s = &obj->slots[slot];
-          ((i32 *)&own)[0] = ((i32 *)&obj->slots[slot])[0];
+          nuvec_s *s = (nuvec_s *)&obj->locator_matrices[slot].m30;
+          ((i32 *)&own)[0] = ((i32 *)&obj->locator_matrices[slot].m30)[0];
           ((i32 *)&own)[1] = ((i32 *)s)[1];
           ((i32 *)&own)[2] = ((i32 *)s)[2];
         } else {
-          ((i32 *)&own)[0] = ((i32 *)&obj->pos190)[0];
-          ((i32 *)&own)[1] = ((i32 *)&obj->pos190)[1];
-          ((i32 *)&own)[2] = ((i32 *)&obj->pos190)[2];
+          ((i32 *)&own)[0] = ((i32 *)&obj->upper_position)[0];
+          ((i32 *)&own)[1] = ((i32 *)&obj->upper_position)[1];
+          ((i32 *)&own)[2] = ((i32 *)&obj->upper_position)[2];
         }
         GetUnk4b5ed0Pos((Unk4b5ed0Obj *)target, (nuvec_s *)&other);
         FUN_004b5f50(world, (struct Zap4e0Obj *)obj, &own, &other, dist);
       }
       return;
     }
-    obj->kind = 0xff;
+    obj->character_context = 0xff;
     return;
   }
-  if ((obj->mid->data->flags148 & 0x4000000) == 0)
+  if ((obj->p54->p24->flags148 & 0x4000000) == 0)
     return;
   if ((obj->flags1fc & 0x80) == 0)
     return;
   if (ObjLandReady((GameObject_s *)obj) == 0)
     return;
-  candidate = (Unk4b6540Obj *)Obj;
+  candidate = (GameObject_s *)Obj;
   for (index = 0; index < HIGHGAMEOBJECT; index++, candidate++) {
-    if ((candidate->flags1fc & 0x1000) && candidate->b257 == 0 &&
+    if ((candidate->flags1fc & 0x1000) && (u8)candidate->b257 == 0 &&
         candidate->b254 != 0 && (candidate->flags1418 & 0x2000) &&
-        candidate->b24c == 0xff && (candidate->flags1418 & 0x800) == 0 &&
-        candidate->kind != 0x6a &&
-        (g_unk00960578 == -1 || (candidate->kind != g_unk00960578 &&
-                                 (candidate->flags1418 & 0x4000) == 0))) {
-      f32 d = NuVecDist(&obj->pos, &candidate->pos, 0);
+        (u8)candidate->b24c == 0xff && (candidate->flags1418 & 0x800) == 0 &&
+        candidate->character_context != 0x6a &&
+        (g_unk00960578 == -1 ||
+         (candidate->character_context != g_unk00960578 &&
+          (candidate->flags1418 & 0x4000) == 0))) {
+      f32 d = NuVecDist(&obj->collision_position,
+                        &candidate->collision_position, 0);
       if (d < best) {
         g_unk009c61d4 |= 1;
         best = d;
@@ -399,16 +355,17 @@ void FUN_004b6540(GameObject_s *obj_, i32 flag) {
   if (best_target == 0)
     return;
   FUN_0062c880((char *)obj, (i32)best_target, 2);
-  SetHeadTarget((struct HeadObj *)obj, &best_target->pos, 2, 2.0f, 5.0f, 10.0f);
+  SetHeadTarget((struct HeadObj *)obj, &best_target->collision_position, 2,
+                2.0f, 5.0f, 10.0f);
   if (flag == 0)
     return;
-  if (obj->b68 != obj->b64)
+  if (obj->ib68 != (i32)obj->queued_glow)
     return;
   Hint_SetComplete(g_unk00960e8c);
   if (FUN_004b6410((GameObject_s *)obj, (GameObject_s *)best_target, 1, 1) ==
       2) {
-    obj->b9ed |= 0xc;
+    obj->tag_flags |= 0xc;
     obj->f9e8 = 1.0f;
-    obj->p9f0 = best_target;
+    obj->pending_tag_target = best_target;
   }
 }

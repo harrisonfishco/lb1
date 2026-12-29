@@ -31,7 +31,6 @@ struct AIAREA_s;
 struct GIZAIMESSAGE_s;
 struct GIZOBSTACLE_s;
 struct GIZTURRET_s;
-struct Obj00507520Y;
 struct TORPEDOPACKET_s;
 
 struct Searchlight {
@@ -40,7 +39,7 @@ struct Searchlight {
   GIZAIMESSAGE_s *message;
   nuhspecial_s detect;
   AIAREA_s *area;
-  Obj00507520Y *packet;
+  TORPEDOPACKET_s *packet;
   u8 *target;
   u8 *rider;
 };

@@ -8,6 +8,7 @@
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamemsg_unk.h"
+#include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../gameapi/unk5f1330mid_unk.h"
@@ -21,6 +22,7 @@
 #include "adaptivedifficulty_unk.h"
 #include "batman_types.h"
 #include "framecounters_unk.h"
+#include "torpedopacket_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <stdio.h>
@@ -146,18 +148,6 @@ void FUN_0043d5b0(Unk43d5b0 *p) {
   }
 }
 
-struct Unk43d630Obj {
-  char pad0[0x1fc];
-  u8 pad1fc : 7;
-  u8 player_controlled : 1; // 0x1fc bit 7
-  char pad1fd[0x11d8 - 0x1fd];
-  f32 weapon_scale; // 0x11d8
-  char pad11dc[0x130c - 0x11dc];
-  u32 pad130c : 19;
-  u32 weapon_animation : 1; // 0x130c bit 19
-  char pad1310[0x13e4 - 0x1310];
-  f32 timer; // 0x13e4
-};
 GameObject_s *Player_FindByID(i32 id);
 // GLOBAL: LEGOBATMAN 0x0085cb20
 extern const f32 ForcePushApproachInnerSquare = 0.1f * 0.1f;
@@ -167,7 +157,7 @@ extern f32 DEFENDTIME;
 // from saga-pc legogame/game_obj.cpp
 // FUNCTION: LEGOBATMAN 0x0043d630
 void FindPlayerAndSetWeapon(i32 id, i32 weapon) {
-  Unk43d630Obj *object = (Unk43d630Obj *)Player_FindByID(id);
+  GameObject_s *object = (GameObject_s *)Player_FindByID(id);
   if (object == NULL) {
     return;
   }
@@ -175,7 +165,7 @@ void FindPlayerAndSetWeapon(i32 id, i32 weapon) {
   if (weapon != 0) {
     object->weapon_scale = 1.0f;
     if (!object->player_controlled) {
-      object->timer = DEFENDTIME;
+      object->f13e4 = DEFENDTIME;
     }
   } else {
     object->weapon_scale = 0.0f;
@@ -332,16 +322,6 @@ struct Unk43eb20Hold {
 struct Unk43eb20Tgt2 {
   char pad0[0x54];
   Unk43eb20Hold *hold;
-};
-struct Unk43eb20Obj {
-  char pad0[0x24c];
-  u8 b24c;
-  char pad1[0x9db - 0x24d];
-  char b9db;
-  char pad2[0x140c - 0x9dc];
-  u32 f140c;
-  char pad3[0x1418 - 0x1410];
-  u32 f1418;
 };
 
 void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
@@ -880,12 +860,13 @@ void FUN_0043eab0(Unk43eab0Obj *o, int a, f32 f) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0043eb20
-i32 FUN_0043eb20(u32 flags, Unk43eb20Obj *o, Unk43eb20Tgt2 *t) {
-  if (t && (flags & 0x40) && o->b24c == 0xff && (o->f140c & 0x80000000) == 0) {
-    char c = o->b9db;
+i32 FUN_0043eb20(u32 flags, GameObject_s *o, Unk43eb20Tgt2 *t) {
+  if (t && (flags & 0x40) && (u8)o->b24c == 0xff &&
+      (o->flags140c & 0x80000000) == 0) {
+    char c = o->character_context;
     if (c != 0x74 && c != 0x30) {
       if (g_unk00960578 == -1 ||
-          (c != g_unk00960578 && (o->f1418 & 0x4000) == 0)) {
+          (c != g_unk00960578 && (o->flags1418 & 0x4000) == 0)) {
         f32 r = (f32)(qrand() * 1.52587890625e-05 * 100.0);
         if (!(r > t->hold->stat->thresh)) {
           return 1;
@@ -992,7 +973,7 @@ extern i32 g_unk0096058c;
 extern WORLDINFO_s *WORLD;
 
 struct GAMECAMERA_s;
-struct TORPEDOPACKET;
+struct TORPEDOPACKET_s;
 struct Unk0048df00Obj;
 struct Unk4c6fa0Obj;
 struct Unk63a200Obj;
@@ -1049,7 +1030,7 @@ void FUN_005a0200(char *obj);
 void LoseHitPoints(GameObject_s *obj, i32 count);
 i32 Cheat_IsOn(CHEAT_s *cheat);
 i32 ReleaseHearts(void);
-void DropTorpedoPickups(TORPEDOPACKET *packet, i32 count);
+void DropTorpedoPickups(TORPEDOPACKET_s *packet, i32 count);
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, NUVEC *source);
 f32 FUN_00431ac0(struct Unk431ac0Ctr *c, f32 delta);
 void Arcade_Kill(i32 player_index, i32 killed_player);
@@ -1482,8 +1463,8 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
         }
         if (health <= 0 && (target->flags1580 & 0x10)) {
           coins = 0;
-          if ((target->flags1fc & 0x80) && target->score_multiplier &&
-              *(u32 *)target->score_multiplier > 0 && BonusWinner == -1) {
+          if ((target->flags1fc & 0x80) && target->coin_packet &&
+              target->coin_packet->coins > 0 && BonusWinner == -1) {
             coins = FUN_0048df00((Unk0048df00Obj *)target, 1);
           }
           AddPickups(coins, 0, 0, 0, &target->collision_position, NULL, 2.0f,
@@ -1496,8 +1477,8 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
                     (target->p54->p24->flags14c & 0x800)) &&
                    (health <= 0 || target->character_context == 0x17)) {
           coins = 0;
-          if ((target->flags1fc & 0x80) && target->score_multiplier &&
-              *(u32 *)target->score_multiplier > 0 && BonusWinner == -1) {
+          if ((target->flags1fc & 0x80) && target->coin_packet &&
+              target->coin_packet->coins > 0 && BonusWinner == -1) {
             coins = FUN_0048df00((Unk0048df00Obj *)target, 1);
           }
           AddPickups(coins, 0, 0, 0, &target->collision_position, NULL, 2.0f,
@@ -1515,7 +1496,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
             FUN_004c1120(target);
             target->current_hp = 1;
           } else if (g_unk009cb0b0 &&
-                     FUN_0043eb20(flags, (Unk43eb20Obj *)target,
+                     FUN_0043eb20(flags, (GameObject_s *)target,
                                   (Unk43eb20Tgt2 *)attacker)) {
             f32 speed;
             LoseHat(target);
@@ -1569,8 +1550,8 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
             coins = 0;
             if (target->b24c != -1) {
               if (target->flags1fc & 0x80) {
-                if (target->score_multiplier &&
-                    *(u32 *)target->score_multiplier > 0 && BonusWinner == -1) {
+                if (target->coin_packet && target->coin_packet->coins > 0 &&
+                    BonusWinner == -1) {
                   coins = FUN_0048df00((Unk0048df00Obj *)target, 1);
                 }
                 if (!g_unk00ab0854) {
@@ -1604,7 +1585,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
             }
             if (target->torpedo &&
                 (!WORLD->area || !(WORLD->area->flags & 4))) {
-              DropTorpedoPickups((TORPEDOPACKET *)target->torpedo,
+              DropTorpedoPickups((TORPEDOPACKET_s *)target->torpedo,
                                  *(u8 *)target->torpedo);
             }
             if (parts_angle) {
@@ -3079,17 +3060,17 @@ void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
 
 // FUNCTION: LEGOBATMAN 0x0043a980
 void CreatureCrate_Stop(PART_s *part) {
-  GameObject_s *obj = part->objd4;
+  GameObject_s *obj = part->owner;
   if (obj) {
     i16 debris = FindGameDebris(WORLD->debris_sys, "CRATE_POP");
     if (debris != -1)
-      AddGameDebris(WORLD->debris_sys, debris, &part->pos);
+      AddGameDebris(WORLD->debris_sys, debris, &part->position);
     i32 type = PARTLookupType("CRATE_PART");
     if (type != -1)
-      AddFiniteShotPART(type, &part->pos, 1);
+      AddFiniteShotPART(type, &part->position, 1);
     obj->flags1fc |= 0x1000;
     obj->b3ce = 2;
-    GameAudio_PlaySfx(0x83, &part->pos, 0, 0);
+    GameAudio_PlaySfx(0x83, &part->position, 0, 0);
     GameCam_Judder(GameCam, 0.1f, 0, 0);
     NewRumbleAllPlayers(0.0f, 0.0f, 2, 0);
   }
@@ -3324,7 +3305,7 @@ struct MGO_Obj_s {
   u8 pad9dc[0x112c - 0x9dc];
   GAMEPAD_s *p112c; // 0x112c
   u8 pad1130[0x114c - 0x1130];
-  TORPEDOPACKET *torpedo; // 0x114c
+  TORPEDOPACKET_s *torpedo; // 0x114c
   u8 pad1150[0x1158 - 0x1150];
   MGO_Obj_s *rider;         // 0x1158
   MGO_Obj_s *last_takeover; // 0x115c
@@ -3402,7 +3383,7 @@ void AISysGetCharacterPathPos(AISYS_s *system, GameObject_s *obj,
 void ResetAICreature(GameObject_s *object, AISYS_s *system);
 void ResetPlayerMoves(GameObject_s *object);
 void AiClear144(void *p);
-void FreeTorpedoPacket(TORPEDOPACKET **packet);
+void FreeTorpedoPacket(TORPEDOPACKET_s **packet);
 void RemoveGameObject(GameObject_s *object, i32 unused);
 void SetToLastSafePos(GameObject_s *object);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
@@ -3709,11 +3690,6 @@ void FUN_0043acd0(void) {
 }
 
 // KillGameObject's own types: LB1 offsets only.
-struct TORPEDOPACKET {
-  u8 count; // 0x00
-  u8 pad1[0x3c - 1];
-  nuvec_s positions[1]; // 0x3c
-};
 struct EXPLOSION {
   u8 pad0[8];
   GameObject_s *target; // 0x08
@@ -3927,7 +3903,8 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
         while (object->torpedo->count > 0) {
           AddVariableShotDebrisEffect(
               *(i32 *)(*(u8 **)((u8 *)WORLD->debris_sys + 8) + 0x2a8),
-              &object->torpedo->positions[object->torpedo->count], 30, 0, 0);
+              &object->torpedo->pickup_positions[object->torpedo->count], 30, 0,
+              0);
           --object->torpedo->count;
         }
       }
@@ -4063,8 +4040,8 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
       }
       part = Part;
       for (i = 0; i < MAXPARTS; ++i, ++part) {
-        if ((part->flags148 & 1) != 0 && part->objd4 == obj) {
-          part->objd4 = NULL;
+        if ((part->flags148 & 1) != 0 && part->owner == obj) {
+          part->owner = NULL;
         }
       }
       if (Explosion[0].time < Explosion[0].duration &&
@@ -4324,46 +4301,13 @@ void PlayerTakeHit(GameObject_s *obj, GameObject_s *att) {
 
 // GLOBAL: LEGOBATMAN 0x00942cb0
 extern SGO_Action_s *g_unk00942cb0;
-struct SGO_Obj_s {
-  char pad0[8];
-  char anim_packet[0x50 - 8];
-  PTH_P50_s *p50;
-  struct {
-    char pad0[0x24];
-    struct {
-      char pad0[0x128];
-      f32 f128;
-    } *p24;
-  } *p54;
-  i16 s58;
-  i16 s5a;
-  char pad5c[0x80 - 0x5c];
-  nuvec_s v80;
-  char pad8c[0x1fc - 0x8c];
-  u8 b1fc;
-  char pad1fd[0x246 - 0x1fd];
-  i16 s246;
-  char pad248[0x24c - 0x248];
-  i8 b24c;
-  char pad24d[0x954 - 0x24d];
-  f32 f954;
-  char pad958[0x988 - 0x958];
-  f32 f988;
-  f32 f98c;
-  char pad990[0x9d0 - 0x990];
-  i16 s9d0;
-  char pad9d2[0x9d9 - 0x9d2];
-  u8 b9d9;
-  char pad9da;
-  i8 b9db;
-  char pad9dc[0x131c - 0x9dc];
-  u8 b131c;
-  char pad131d[0x1418 - 0x131d];
-  u32 f1418;
-  char pad141c[0x15b0 - 0x141c];
-  i16 s15b0;
-  char pad15b2[0x162c - 0x15b2];
-  i16 s162c;
+struct SGO_Obj_s_p24 {
+  char pad0[0x128];
+  f32 f128;
+};
+struct SGO_Obj_s_p54 {
+  char pad0[0x24];
+  SGO_Obj_s_p24 *p24;
 };
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 i32 SpecialMove_VictimIgnoreAttacks(GameObject_s *obj);
@@ -4372,16 +4316,16 @@ int ReturnZero_00433140(i32 character_id);
 // FUNCTION: LEGOBATMAN 0x0043cd40
 i32 StunGameObject(GameObject_s *obj, GameObject_s *att, float duration,
                    i32 flags) {
-  SGO_Obj_s *object = (SGO_Obj_s *)obj;
-  SGO_Obj_s *attacker = (SGO_Obj_s *)att;
+  GameObject_s *object = (GameObject_s *)obj;
+  GameObject_s *attacker = (GameObject_s *)att;
   i32 list[32];
   i32 n = 0;
   i32 animation = -1;
   if (object == NULL) {
     return 0;
   }
-  if (g_unk00960578 != -1 &&
-      (object->b9db == g_unk00960578 || (object->f1418 & 0x4000))) {
+  if (g_unk00960578 != -1 && (object->character_context == g_unk00960578 ||
+                              (object->flags1418 & 0x4000))) {
     return 0;
   }
   if (flags & 0x10000) {
@@ -4390,50 +4334,53 @@ i32 StunGameObject(GameObject_s *obj, GameObject_s *att, float duration,
   if (SpecialMove_VictimIgnoreAttacks((GameObject_s *)object)) {
     return 0;
   }
-  if (ReturnZero_00433140(object->s15b0)) {
+  if (ReturnZero_00433140(object->character_id)) {
     return 0;
   }
   if (object->b24c == -1 || (flags & 0x80000)) {
     if (flags & 0x8000) {
-      if (object->p50->pc[0x123] != 0) {
+      if (object->p50->animations[0x123] != 0) {
         list[n++] = 0x123;
       }
     } else if (attacker != NULL && (attacker->b1fc & 0x80) &&
                !(flags & 0x200) && NuRandFloat() < object->p54->p24->f128) {
-      if (object->p50->pc[0xba] != 0) {
+      if (object->p50->animations[0xba] != 0) {
         list[n++] = 0xba;
       }
-      if (object->p50->pc[0x10b] != 0) {
+      if (object->p50->animations[0x10b] != 0) {
         list[n++] = 0x10b;
       }
-      if (object->p50->pc[0x10c] != 0) {
+      if (object->p50->animations[0x10c] != 0) {
         list[n++] = 0x10c;
       }
     }
     if (animation == -1) {
       if (n == 0) {
-        if (object->p50->pc[0xa7] != 0 && object->p50->pc[0xaa] != 0) {
+        if (object->p50->animations[0xa7] != 0 &&
+            object->p50->animations[0xaa] != 0) {
           list[n++] = 0xa7;
-        } else if (object->p50->pc[0xa7] != 0) {
+        } else if (object->p50->animations[0xa7] != 0) {
           list[n++] = 0xa7;
-        } else if (object->p50->pc[0xaa] != 0) {
+        } else if (object->p50->animations[0xaa] != 0) {
           list[n++] = 0xaa;
         }
-        if (object->p50->pc[0xa8] != 0 && object->p50->pc[0xab] != 0) {
+        if (object->p50->animations[0xa8] != 0 &&
+            object->p50->animations[0xab] != 0) {
           list[n++] = 0xa8;
-        } else if (object->p50->pc[0xa8] != 0) {
+        } else if (object->p50->animations[0xa8] != 0) {
           list[n++] = 0xa8;
-        } else if (object->p50->pc[0xab] != 0) {
+        } else if (object->p50->animations[0xab] != 0) {
           list[n++] = 0xab;
         }
-        if (object->p50->pc[0xa9] != 0 && object->p50->pc[0xac] != 0) {
+        if (object->p50->animations[0xa9] != 0 &&
+            object->p50->animations[0xac] != 0) {
           list[n++] = 0xa9;
-        } else if (object->p50->pc[0xa9] != 0) {
+        } else if (object->p50->animations[0xa9] != 0) {
           list[n++] = 0xa9;
-        } else if (object->p50->pc[0xac] != 0) {
+        } else if (object->p50->animations[0xac] != 0) {
           list[n++] = 0xac;
         }
-        if (!(flags & 0x200) && object->p50->pc[0x3d] != 0) {
+        if (!(flags & 0x200) && object->p50->animations[0x3d] != 0) {
           list[n++] = 0x3d;
         }
       }
@@ -4446,64 +4393,75 @@ i32 StunGameObject(GameObject_s *obj, GameObject_s *att, float duration,
       }
     }
     if (animation != -1) {
-      i32 saved = object->b131c;
-      object->s9d0 = (i16)animation;
-      f32 speed = AnimSpeedZ((CHARACTERMODEL_s *)object->p50, object->s9d0);
-      object->f954 = speed;
-      if (!(g_unk00942cb0[object->s9d0].flags & 0x20) && object->s9d0 != 0x3d) {
+      i32 saved = object->jump_variant_state;
+      object->context_animation = (i16)animation;
+      f32 speed = AnimSpeedZ((CHARACTERMODEL_s *)object->p50,
+                             object->context_animation);
+      object->external_force.z = speed;
+      if (!(g_unk00942cb0[object->context_animation].flags & 0x20) &&
+          object->context_animation != 0x3d) {
         if (speed <= 0.0f) {
-          object->f954 = 1.0f;
+          object->external_force.z = 1.0f;
         } else if (speed <= (f64)0.8f) {
-          object->f954 = 0.8f;
+          object->external_force.z = 0.8f;
         }
       }
-      if (g_unk00942cb0[object->s9d0].flags & 0x20) {
+      if (g_unk00942cb0[object->context_animation].flags & 0x20) {
         LoseHat(obj);
       }
       ResetAnimPacket((ANIMPACKET_s *)object->anim_packet, -1);
       Player_ClearContext(obj, 1);
       Player_ResetContexts(obj);
       object->f988 = duration;
-      object->b9db = 0x5a;
-      if (g_unk00942cb0[object->s9d0].flags & 0x100) {
-        object->b9d9 = 1;
-        if (object->p50->pc[object->s9d0] != 0 &&
-            !(object->p50->p8[object->s9d0]->f4 & 2)) {
-          object->f98c =
-              AnimDuration(object->s15b0, object->s9d0, 0.0f, 0.0f, 1);
+      object->character_context = 0x5a;
+      if (g_unk00942cb0[object->context_animation].flags & 0x100) {
+        object->context_phase = 1;
+        if (object->p50->animations[object->context_animation] != 0 &&
+            !(object->p50->animation_configs[object->context_animation]
+                  ->flags4 &
+              2)) {
+          object->context_timer = AnimDuration(
+              object->character_id, object->context_animation, 0.0f, 0.0f, 1);
         } else {
-          object->f98c = duration;
+          object->context_timer = duration;
         }
       } else {
-        object->b9d9 = 0;
+        object->context_phase = 0;
         if (attacker != NULL) {
-          object->s58 = object->s5a = object->s246 = (i16)NuAtan2D(
-              attacker->v80.x - object->v80.x, attacker->v80.z - object->v80.z);
+          object->facing_angle = object->movement_facing_angle =
+              object->movement_angle = (i16)NuAtan2D(
+                  attacker->collision_position.x - object->collision_position.x,
+                  attacker->collision_position.z -
+                      object->collision_position.z);
         }
-        if (object->p50->pc[object->s9d0] != 0 &&
-            (object->p50->p8[object->s9d0]->f4 & 2)) {
+        if (object->p50->animations[object->context_animation] != 0 &&
+            (object->p50->animation_configs[object->context_animation]->flags4 &
+             2)) {
           if (object->f988 > 0.0f) {
-            object->f98c = object->f988;
+            object->context_timer = object->f988;
           } else {
-            object->f98c = qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 1.0;
+            object->context_timer =
+                qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 1.0;
           }
         } else {
-          f32 length =
-              AnimDuration(object->s15b0, object->s9d0, 0.0f, 0.0f,
-                           !((g_unk00942cb0[object->s9d0].flags >> 5) & 1));
-          object->f98c = length;
+          f32 length = AnimDuration(
+              object->character_id, object->context_animation, 0.0f, 0.0f,
+              !((g_unk00942cb0[object->context_animation].flags >> 5) & 1));
+          object->context_timer = length;
           if (length <= 0.0f) {
-            object->f98c = 0.6f;
+            object->context_timer = 0.6f;
           }
         }
         if (attacker != NULL) {
-          f32 dx = object->v80.x - attacker->v80.x;
-          f32 dz = object->v80.z - attacker->v80.z;
-          object->s5a = (i16)NuAtan2D(-dx, -dz);
+          f32 dx =
+              object->collision_position.x - attacker->collision_position.x;
+          f32 dz =
+              object->collision_position.z - attacker->collision_position.z;
+          object->movement_facing_angle = (i16)NuAtan2D(-dx, -dz);
         }
       }
-      object->b131c = (u8)saved;
-      if (g_unk00942cb0[object->s9d0].flags & 0x20) {
+      object->jump_variant_state = (u8)saved;
+      if (g_unk00942cb0[object->context_animation].flags & 0x20) {
         return 2;
       }
       return 1;
@@ -4514,7 +4472,6 @@ i32 StunGameObject(GameObject_s *obj, GameObject_s *att, float duration,
 
 // batman/, file unknown (KillGameObject / StunGameObject / ObjHitObj TU).
 
-#include "../gameapi/gameobject_unk.h"
 void Arcade_PlayerKilled(i32 player, i32 flag);
 
 // FUNCTION: LEGOBATMAN 0x0043d380

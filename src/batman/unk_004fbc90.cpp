@@ -14,36 +14,13 @@
 #include "../nu2api/numath/nuvec.h"
 #include "cinfoentry_unk.h"
 #include "entry004919b0_unk.h"
+#include "torpedopacket_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
 
-// TCS layout, from saga-pc legoapi/items/base/apiobject.h
-typedef struct TORPEDOPACKET { // size 0x88
-  u8 count;                    // 0x00
-  u8 flags;                    // 0x01
-  u8 ricochet_count;           // 0x02
-  u8 pickup_state;             // 0x03
-  u8 target_type;              // 0x04
-  u8 unknown_05[3];            // 0x05
-  f32 pickup_timer;            // 0x08
-  f32 ricochet_time;           // 0x0c
-  f32 steal_timer;             // 0x10
-  u32 pickup_data[5];          // 0x14
-  u32 pickup_flags[5];         // 0x28
-  NUVEC pickup_positions[5];   // 0x3c
-  NUVEC ricochet_position;     // 0x78
-
-  union { // size 0x4 by target_type (TORPEDO_TARGET_*)
-    void *target;
-    struct GIZMOBLOWUP *target_blowup;
-    struct GIZTURRET_s *target_turret;
-    struct gizobstacle_s *target_obstacle;
-  }; // 0x84
-} TORPEDOPACKET;
-
 // GLOBAL: LEGOBATMAN 0x009cdd10
-static TORPEDOPACKET TorpedoPackets[16] = {0};
+static TORPEDOPACKET_s TorpedoPackets[16] = {0};
 // GLOBAL: LEGOBATMAN 0x009ce590
 i8 g_unk009ce590 = 0;
 // GLOBAL: LEGOBATMAN 0x009ce591
@@ -123,7 +100,7 @@ extern "C" void InitTorpedoPackets(void) {
 
 // from saga-pc legogame/torpedo.cpp
 // FUNCTION: LEGOBATMAN 0x004fc2c0
-TORPEDOPACKET *GetTorpedoPacket(void) {
+TORPEDOPACKET_s *GetTorpedoPacket(void) {
   i32 index;
   for (index = 0; index < 16; ++index) {
     if ((TorpedoPackets[index].flags & 1) == 0) {
@@ -136,7 +113,7 @@ TORPEDOPACKET *GetTorpedoPacket(void) {
 
 // from saga-pc legogame/torpedo.cpp
 // FUNCTION: LEGOBATMAN 0x004fc310
-void FreeTorpedoPacket(TORPEDOPACKET **packet) {
+void FreeTorpedoPacket(TORPEDOPACKET_s **packet) {
   i32 index;
   if (packet == NULL || *packet == NULL) {
     return;
@@ -179,7 +156,7 @@ static void *FUN_004fc380(Unk004fc380Obj *obj) {
 
 // from saga-pc legogame/torpedo.cpp
 // FUNCTION: LEGOBATMAN 0x004fc3a0
-void DropTorpedoPickups(TORPEDOPACKET *packet, i32 count) {
+void DropTorpedoPickups(TORPEDOPACKET_s *packet, i32 count) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
     FUN_004fc380(0);
@@ -372,7 +349,7 @@ struct TorpObj {
   char pad24d[0x257 - 0x24d];
   u8 dead; // 0x257
   char pad258[0x114c - 0x258];
-  TORPEDOPACKET *packet; // 0x114c
+  TORPEDOPACKET_s *packet; // 0x114c
   char pad1150[0x1306 - 0x1150];
   i16 lean; // 0x1306
   char pad1308[0x130c - 0x1308];
@@ -642,7 +619,7 @@ struct TorpBoltOwner {
   char pad24d[0x964 - 0x24d];
   f32 f964; // 0x964
   char pad968[0x114c - 0x968];
-  TORPEDOPACKET *packet; // 0x114c
+  TORPEDOPACKET_s *packet; // 0x114c
 };
 struct TorpBolt {
   char pad0[4];
@@ -677,7 +654,7 @@ u16 SeekRot(u16 current, u16 target, f32 rate);
 struct BoltTypeKw_s *BoltType_FindByName(char *name, struct BTWorld_s *world);
 
 // FUNCTION: LEGOBATMAN 0x004fd180
-void HomeNearestTorpTarget(TorpBolt *bolt, TORPEDOPACKET *packet) {
+void HomeNearestTorpTarget(TorpBolt *bolt, TORPEDOPACKET_s *packet) {
   TorpBoltType *type = (TorpBoltType *)BoltType_FindByName(
       *(char **)bolt, (struct BTWorld_s *)WORLD);
   u16 target_y;
@@ -779,10 +756,10 @@ void *GetTurretTorpedoPacket();
 
 // FUNCTION: LEGOBATMAN 0x004fd630
 void Torpedo_InitRicochet(TorpBolt *bolt, NUVEC *position) {
-  TORPEDOPACKET *packet;
+  TORPEDOPACKET_s *packet;
   if (bolt != NULL &&
       ((bolt->owner != NULL && (packet = bolt->owner->packet) != NULL) ||
-       (packet = (TORPEDOPACKET *)GetTurretTorpedoPacket()) != NULL) &&
+       (packet = (TORPEDOPACKET_s *)GetTurretTorpedoPacket()) != NULL) &&
       packet->target == NULL) {
     if (packet->ricochet_count > 0) {
       packet->flags |= 0x10;
@@ -796,7 +773,7 @@ void Torpedo_InitRicochet(TorpBolt *bolt, NUVEC *position) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004fd6b0
-void Torpedo_Ricochet(TorpBolt *bolt, TORPEDOPACKET *packet) {
+void Torpedo_Ricochet(TorpBolt *bolt, TORPEDOPACKET_s *packet) {
   NUVEC axis;
   f32 matrix[16];
   f32 lengths;
@@ -838,7 +815,7 @@ void Torpedo_Ricochet(TorpBolt *bolt, TORPEDOPACKET *packet) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004fd8e0
-void TorpedoHitTarget(TorpBolt *bolt, TORPEDOPACKET *packet) {
+void TorpedoHitTarget(TorpBolt *bolt, TORPEDOPACKET_s *packet) {
   nuvec_s *target_position;
   NUVEC delta;
   f32 radius;
@@ -861,7 +838,7 @@ void TorpedoHitTarget(TorpBolt *bolt, TORPEDOPACKET *packet) {
   packet->flags = 1;
 }
 
-void HomeNearestTorpTarget(TorpBolt *bolt, TORPEDOPACKET *packet);
+void HomeNearestTorpTarget(TorpBolt *bolt, TORPEDOPACKET_s *packet);
 void Bolt_End(struct bolt_s *bolt, i32 run_callback);
 i32 FUN_005eb160(bolt_s *bolt, nuvec_s *points, nuvec_s *minimum,
                  nuvec_s *maximum, f32 radius, u8 *flags);
@@ -871,11 +848,11 @@ void Unk_004fd9a0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x004fd9b0
 void Unk_004fd9b0(TorpBolt *bolt) {
-  TORPEDOPACKET *packet;
+  TORPEDOPACKET_s *packet;
 
   packet = bolt->owner != NULL && bolt->owner->packet != NULL
                ? bolt->owner->packet
-               : (TORPEDOPACKET *)GetTurretTorpedoPacket();
+               : (TORPEDOPACKET_s *)GetTurretTorpedoPacket();
   if (packet != NULL) {
     HomeNearestTorpTarget(bolt, packet);
     if ((*(u64 *)&bolt->target_arg & 4) == 0) {
@@ -886,12 +863,12 @@ void Unk_004fd9b0(TorpBolt *bolt) {
 
 // FUNCTION: LEGOBATMAN 0x004fda20
 void Torpedo_UpdateBolt(TorpBolt *bolt) {
-  TORPEDOPACKET *packet;
+  TORPEDOPACKET_s *packet;
   f32 radius;
 
   packet = bolt->owner != NULL && bolt->owner->packet != NULL
                ? bolt->owner->packet
-               : (TORPEDOPACKET *)GetTurretTorpedoPacket();
+               : (TORPEDOPACKET_s *)GetTurretTorpedoPacket();
   if (packet == NULL) {
     return;
   }
@@ -948,9 +925,9 @@ i32 qrand(void);
 
 // FUNCTION: LEGOBATMAN 0x004fdc00
 void FUN_004fdc00(TorpBolt *bolt) {
-  TORPEDOPACKET *packet;
+  TORPEDOPACKET_s *packet;
   if (bolt->owner == NULL || (packet = bolt->owner->packet) == NULL) {
-    packet = (TORPEDOPACKET *)GetTurretTorpedoPacket();
+    packet = (TORPEDOPACKET_s *)GetTurretTorpedoPacket();
   }
   TorpedoHitTarget(bolt, packet);
   f32 amount = qrand() < 0x8000 ? 0.4f : -0.4f;
@@ -1174,7 +1151,7 @@ struct Unk004fe0c0Obj {
   char padb70[0x112c - 0xb70];
   nupad_s **pad; // 0x112c
   char pad1130[0x114c - 0x1130];
-  TORPEDOPACKET *packet; // 0x114c
+  TORPEDOPACKET_s *packet; // 0x114c
   char pad1150[0x1208 - 0x1150];
   f32 cooldown; // 0x1208
   char pad120c[0x130c - 0x120c];
@@ -1191,7 +1168,7 @@ struct Unk004fe0c0Obj {
 
 struct Unk004fdfa0Obj {
   char pad0[0x114c];
-  TORPEDOPACKET *packet; // 0x114c
+  TORPEDOPACKET_s *packet; // 0x114c
   char pad1150[0x15b0 - 0x1150];
   u16 model; // 0x15b0
 };
@@ -1466,7 +1443,7 @@ struct Unk004fecd0Obj {
   char pad0[0x246];
   u16 f246; // 0x246
   char pad248[0x114c - 0x248];
-  TORPEDOPACKET *packet; // 0x114c
+  TORPEDOPACKET_s *packet; // 0x114c
   char pad1150[0x159e - 0x1150];
   u16 f159e; // 0x159e
   char pad15a0[0x15b0 - 0x15a0];

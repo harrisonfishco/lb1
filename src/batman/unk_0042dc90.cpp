@@ -249,27 +249,6 @@ i32 FUN_0042e010(Unk0042Obj *object) {
   }
   return 0;
 }
-struct Unk42e280Obj {
-  char pad0[0x54];
-  void *f54;
-  char pad1[0x80 - 0x58];
-  nuvec_s pos80;
-  char pad2[0x257 - 0x8c];
-  u8 f257;
-  char pad3[0x9db - 0x258];
-  u8 f9db;
-  char pad4[0x112c - 0x9dc];
-  GAMEPAD_s *f112c;
-  char pad5[0x1278 - 0x1130];
-  f32 powerup_time;
-  char pad6[0x1304 - 0x127c];
-  i16 f1304;
-  i16 f1306;
-  i16 f1308;
-  char pad7[0x15c6 - 0x130a];
-  u8 f15c6;
-  u8 f15c7;
-};
 
 // GLOBAL: LEGOBATMAN 0x00aca818
 extern u8 MissionPacket[];
@@ -288,32 +267,32 @@ extern i32 Unk_00499190(void);
 
 // FUNCTION: LEGOBATMAN 0x0042e280
 void FUN_0042e280(i32 player, i32 resume, i32 quiet, i32 unused) {
-  Unk42e280Obj *o = (Unk42e280Obj *)Player[player];
+  GameObject_s *o = (GameObject_s *)Player[player];
   if (o != 0) {
     if (quiet == 0) {
-      NuPadSetStatus(o->f112c - GamePad, 0);
-      GameAudio_PlaySfx(0x30, &o->pos80, 0, 0);
+      NuPadSetStatus(o->p112c - GamePad, 0);
+      GameAudio_PlaySfx(0x30, &o->collision_position, 0, 0);
     }
     ReleaseTakeOver((GameObject_s *)o, 1);
-    i32 a = o->f1306;
-    i32 b = o->f1304;
-    i32 c = o->f1308;
+    i32 a = (i16)o->secondary_lean_angle;
+    i32 b = (i16)o->movement_lean_angle;
+    i32 c = (i16)o->tertiary_lean_angle;
     ReleaseEat((GameObject_s *)o);
     if (VehicleArea != 0 && g_unk00ab0938 != 0) {
-      FUN_0041db30((GameObject_s *)o, o->f54);
-      o->f1306 = a;
-      o->f1304 = b;
-      o->f1308 = c;
+      FUN_0041db30((GameObject_s *)o, o->p54);
+      o->secondary_lean_angle = a;
+      o->movement_lean_angle = b;
+      o->tertiary_lean_angle = c;
     }
     SetPlayerControl((GameObject_s *)o, 0);
     FUN_0041e4f0((char *)o);
     if (VehicleArea != 0 && g_unk00ab0938 != 0) {
       FUN_0042de00((Unk42ddb0 *)o);
     }
-    if (o->f257 == 0 && o->f9db != 0x2b) {
-      PlayerProgress[player].hitpoints = o->f15c7;
+    if ((u8)o->b257 == 0 && (u8)o->character_context != 0x2b) {
+      PlayerProgress[player].hitpoints = (u8)o->current_hp;
     } else {
-      PlayerProgress[player].hitpoints = o->f15c6;
+      PlayerProgress[player].hitpoints = o->hitpoints;
     }
     o->powerup_time = 0.0f;
     if (VehicleArea != 0 && g_unk00ab0938 != 0) {

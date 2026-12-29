@@ -66,7 +66,7 @@ void PartImpact_ThermalDetonator(PART_s *part) {
         (SurfaceTypes[(i8)part->surface219].flags & 0x1000) != 0) {
       stuck = 2;
     } else {
-      GameShadow(0, &part->pos, g_unk009ca98c, -1);
+      GameShadow(0, &part->position, g_unk009ca98c, -1);
       shadow = ShadowInfo();
       if (shadow <= 31) {
         if ((SurfaceTypes[shadow].flags & 0x1000) != 0) {
@@ -77,7 +77,7 @@ void PartImpact_ThermalDetonator(PART_s *part) {
             layer = EShadowInfo();
             if ((layer == 9 ||
                  ((u32)layer <= 16 && (LayerTypes[layer].flags & 9))) &&
-                part->pos.y < water) {
+                part->position.y < water) {
               stuck = 1;
             }
           }
@@ -86,9 +86,9 @@ void PartImpact_ThermalDetonator(PART_s *part) {
     }
     if (stuck != 0) {
       if (stuck == 2) {
-        PlaySfx("imp_thermalDet_attach", &part->pos);
+        PlaySfx("imp_thermalDet_attach", &part->position);
       } else {
-        GameAudio_PlaySfx(0x61, &part->pos, 0, 0);
+        GameAudio_PlaySfx(0x61, &part->position, 0, 0);
       }
       stop = part->stop_callback;
       part->flags148 |= 2;
@@ -98,12 +98,15 @@ void PartImpact_ThermalDetonator(PART_s *part) {
     }
     if (stuck != 2 && brickimpactwait <= 0.0f) {
       PartImpact_Brick(part);
-      PlaySfx("ThermalDet_Bnce", &part->pos);
+      PlaySfx("ThermalDet_Bnce", &part->position);
     }
     if ((part->flags148 & 1) != 0 && (part->flags148 & 2) == 0) {
-      trail.x = part->impact_position.x - part->impact_normal.x * part->radius;
-      trail.y = part->impact_position.y - part->impact_normal.y * part->radius;
-      trail.z = part->impact_position.z - part->impact_normal.z * part->radius;
+      trail.x =
+          part->impact_position.x - part->impact_normal.x * part->glow_radius;
+      trail.y =
+          part->impact_position.y - part->impact_normal.y * part->glow_radius;
+      trail.z =
+          part->impact_position.z - part->impact_normal.z * part->glow_radius;
       AddGameDebris(WORLD->debris_sys, 0, &trail);
     }
   }
@@ -112,8 +115,8 @@ void PartImpact_ThermalDetonator(PART_s *part) {
 // FUNCTION: LEGOBATMAN 0x004f9f70
 void PartUpdate_ThermalDetonator(PART_s *part) {
   if (!(part->flags148 & 0x4000) && (part->flags148 & 2)) {
-    if (part->f100 > 0.0f && part->f100 < 1.0f) {
-      PlaySfx("ThermalDet_Beep", &part->pos);
+    if (part->time_remaining > 0.0f && part->time_remaining < 1.0f) {
+      PlaySfx("ThermalDet_Beep", &part->position);
       part->flags148 |= 0x4000;
       return;
     }
@@ -123,10 +126,10 @@ void PartUpdate_ThermalDetonator(PART_s *part) {
 
   part->flags148 &= ~0x20000;
   NewTerrPlatformsOff();
-  f32 height = GameShadow(0, &part->pos, g_unk009ca98c, -1);
+  f32 height = GameShadow(0, &part->position, g_unk009ca98c, -1);
   if (height == 2000000.0)
     return;
-  if (part->pos.y > height) {
+  if (part->position.y > height) {
     i32 surface = ShadowInfo();
     if (surface >= -1 && surface <= 16 && (SurfaceTypes[surface].flags & 2)) {
       part->reflection_height = height;
@@ -139,7 +142,8 @@ void PartUpdate_ThermalDetonator(PART_s *part) {
   i32 layer = EShadowInfo();
   if ((u32)layer > 16)
     return;
-  if (!(part->flags148 & 0x8000) && part->radius + part->pos.y < water &&
+  if (!(part->flags148 & 0x8000) &&
+      part->glow_radius + part->position.y < water &&
       ((LayerTypes[layer].flags & 9) || layer == 9))
     part->flags148 |= 0x8000;
 }
@@ -649,7 +653,7 @@ i32 FUN_004fb2d0(GameObject_s *object) {
         (TAT((u8 *)CInfo, context * 16 + 8, u64) & 4)) {
       PART_s *part = FindPart(0, 0, object);
       if (part != 0) {
-        if (!(part->flags148 & 2) || part->f100 > 1.0f) {
+        if (!(part->flags148 & 2) || part->time_remaining > 1.0f) {
           KillPart(part, 0);
           result = 1;
         }
@@ -726,11 +730,11 @@ i32 FUN_004fb660(GameObject_s *object, i32 alt) {
     PART_s *part = FindPart(0, 0, object);
     if (part != 0) {
       if (alt == 0) {
-        if ((part->flags148 & 2) || part->f100 > 15.0) {
+        if ((part->flags148 & 2) || part->time_remaining > 15.0) {
           KillPart(part, 0);
           result = 1;
         }
-      } else if ((part->flags148 & 2) && part->f100 > 20.0f) {
+      } else if ((part->flags148 & 2) && part->time_remaining > 20.0f) {
         KillPart(part, 0);
         result = 1;
       }

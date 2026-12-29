@@ -992,16 +992,16 @@ static void FUN_0048cf80(PART_s *part, f32 timestep) {
     }
     return;
   }
-  GameObject_s *object = FindNearestGameObject(&part->pos, NULL, 0, 0.0f, 0.0f,
-                                               -1, -1, 99, NULL, 0, NULL);
+  GameObject_s *object = FindNearestGameObject(&part->position, NULL, 0, 0.0f,
+                                               0.0f, -1, -1, 99, NULL, 0, NULL);
   if (object != NULL) {
     f32 target =
-        (f32)((f64)(*(f32 *)((char *)object + 0x84) - part->pos.y) * 3.0);
-    part->v80.y = SeekValF(part->v80.y, target, 3.0f);
+        (f32)((f64)(*(f32 *)((char *)object + 0x84) - part->position.y) * 3.0);
+    part->velocity.y = SeekValF(part->velocity.y, target, 3.0f);
   }
-  part->pos.x += part->v80.x * gain * FRAMETIME;
-  part->pos.y += part->v80.y * gain * FRAMETIME;
-  part->pos.z += part->v80.z * gain * FRAMETIME;
+  part->position.x += part->velocity.x * gain * FRAMETIME;
+  part->position.y += part->velocity.y * gain * FRAMETIME;
+  part->position.z += part->velocity.z * gain * FRAMETIME;
 }
 
 // FUNCTION: LEGOBATMAN 0x0048d120
@@ -1178,7 +1178,7 @@ void FUN_0048d480(void *a, void *b, void *c, f32 d, f32 e, i32 unused) {
 static void PowerUp_ImpactPart(PART_s *part) {
   f32 lo = AreaPickupScale * 0.1f;
   f32 hi = AreaPickupScale * 2.5f;
-  f32 mag = NuVecMag(&part->v80);
+  f32 mag = NuVecMag(&part->velocity);
   f32 vol;
   if (mag >= hi) {
     vol = 1.0f;
@@ -1189,7 +1189,7 @@ static void PowerUp_ImpactPart(PART_s *part) {
     if (!(vol > 0.0f))
       return;
   }
-  PlaySfxAndSetVolume("Gungan_BlueOrbBounce", &part->pos, vol);
+  PlaySfxAndSetVolume("Gungan_BlueOrbBounce", &part->position, vol);
 }
 
 struct Unk0048dd90Obj {

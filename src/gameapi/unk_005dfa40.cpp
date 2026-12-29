@@ -81,30 +81,14 @@ struct CInfoView005dfb50 {
   char pad0[8];
   unsigned __int64 flags;
 };
-struct Sub24_005dfb50 {
-  char pad0[0x144];
-  u32 f144;
-};
-struct Sub54_005dfb50 {
-  char pad0[0x24];
-  Sub24_005dfb50 *p24;
-};
-struct Obj005dfb50 {
-  char pad0[0x54];
-  Sub54_005dfb50 *p54;
-  char pad58[0x24c - 0x58];
-  u8 b24c;
-  char pad24d[0x9db - 0x24d];
-  signed char b9db;
-};
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
 
 // FUNCTION: LEGOBATMAN 0x005dfb50
-i32 CannotKill(Obj005dfb50 *obj) {
-  if (((CInfoView005dfb50 *)CInfo)[obj->b9db].flags & 0x2000000)
+i32 CannotKill(GameObject_s *obj) {
+  if (((CInfoView005dfb50 *)CInfo)[obj->character_context].flags & 0x2000000)
     return 1;
-  if ((obj->p54->p24->f144 & 0x800000) && obj->b24c == 0xff)
+  if ((obj->p54->p24->flags144 & 0x800000) && (u8)obj->b24c == 0xff)
     return 1;
   return 0;
 }

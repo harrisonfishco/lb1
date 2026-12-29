@@ -1965,75 +1965,44 @@ struct Unk4b9f70Player {
 
 extern const f32 g_unk008510d4;
 
-struct Inner4b9d10 {
-  char pad0[0xb0];
-  f32 fb0;
-};
-struct Mid4b9d10 {
-  char pad0[0x24];
-  Inner4b9d10 *f24;
-};
 struct Pad4b9d10 {
   u32 *pad;
-};
-struct Obj4b9d10 {
-  char pad0[0x54];
-  Mid4b9d10 *f54;
-  char pad1[0x1e0 - 0x58];
-  f32 f1e0;
-  char pad2[0x1fc - 0x1e4];
-  u8 f1fc;
-  char pad3[0x24c - 0x1fd];
-  u8 f24c;
-  char pad4[0x8a8 - 0x24d];
-  nuvec_s f8a8;
-  nuvec_s f8b4;
-  char pad5[0x9db - 0x8c0];
-  u8 f9db;
-  char pad6[0x112c - 0x9dc];
-  u32 **f112c;
-  char pad7[0x128c - 0x1130];
-  f32 f128c;
-  char pad8[0x1294 - 0x1290];
-  f32 f1294;
-  char pad9[0x15c0 - 0x1298];
-  u8 f15c0;
 };
 extern TIMER g_unk00a95fa4;
 void GameAudio_PlaySfxAndSetVolume(i32 sfx, nuvec_s *position, f32 volume);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 
 // FUNCTION: LEGOBATMAN 0x004b9d10
-static void FUN_004b9d10(Obj4b9d10 *p) {
-  if (p->f9db != 0xff && p->f9db != 0x3a)
+static void FUN_004b9d10(GameObject_s *p) {
+  if ((u8)p->character_context != 0xff && (u8)p->character_context != 0x3a)
     return;
   if (g_unk00a95fa4.time_elapsed < 1.0f)
     return;
-  if (p->f24c == 0xff)
+  if ((u8)p->b24c == 0xff)
     return;
-  if ((p->f1fc & 0x80) == 0)
+  if ((p->b1fc & 0x80) == 0)
     return;
-  if (p->f15c0 == 0)
+  if (p->contact_count == 0)
     return;
-  nuvec_s *v = &p->f8b4;
-  nuvec_s pos = p->f8a8;
-  f32 r = (f32)qrand() * (p->f1e0 / 65535.0);
-  pos.y = (p->f8a8.y - p->f1e0 * 0.5) + r;
+  nuvec_s *v = &p->contact_normal;
+  nuvec_s pos = p->contact_position;
+  f32 r = (f32)qrand() * (p->height / 65535.0);
+  pos.y = (p->contact_position.y - p->height * 0.5) + r;
   if (v->y <= 0.574f && v->y >= -0.574f) {
     nuvec_s n;
     NuVecNorm(&n, v);
-    f32 a = NuFabs(p->f128c * n.x + p->f1294 * n.z);
-    f32 lim = p->f54->f24->fb0 * 0.125;
+    f32 a = NuFabs(p->reset_velocity.x * n.x + p->reset_velocity.z * n.z);
+    f32 lim = p->p54->p24->run_speed * 0.125;
     if (a > lim) {
-      f32 t = (a - lim) / (p->f54->f24->fb0 - lim);
+      f32 t = (a - lim) / (p->p54->p24->run_speed - lim);
       if (t > 1.0f)
         t = 1.0f;
       GameAudio_PlaySfxAndSetVolume(0xbc, &pos, t);
     }
-    if (p->f54->f24->fb0 * 0.666f < a) {
-      NewBuzzFrames((nupad_s *)(*p->f112c), 2, 0);
-    } else if (p->f54->f24->fb0 * 0.333f < a) {
-      NewBuzzFrames((nupad_s *)(*p->f112c), 1, 0);
+    if (p->p54->p24->run_speed * 0.666f < a) {
+      NewBuzzFrames((nupad_s *)(p->p112c->pad), 2, 0);
+    } else if (p->p54->p24->run_speed * 0.333f < a) {
+      NewBuzzFrames((nupad_s *)(p->p112c->pad), 1, 0);
     }
   }
 }
@@ -2836,7 +2805,7 @@ void FUN_004ba1a0(GameObject_s *obj) {
   }
   FUN_005de070(WORLD, (GameObject_s *)object);
   if (VehicleArea != 0 || (object->character_data->model_flags & 0x2000) != 0) {
-    FUN_004b9d10((Obj4b9d10 *)object);
+    FUN_004b9d10((GameObject_s *)object);
   }
   object->flags_1310 &= ~0x8000000;
 }
@@ -3829,65 +3798,9 @@ extern void AddPickups(i32 type, i32 a, i32 b, i32 c, nuvec_s *pos,
 extern i32 BonusArea;
 extern i32 Arcade;
 
-struct Unk4be910Config {
-  i32 pad0;
-  u8 flags; // 0x4
-};
-struct Unk4be910Model {
-  i32 pad0[2];
-  Unk4be910Config **animation_configs; // 0x8
-  void **model_data_b;                 // 0xc
-};
-struct Unk4be910GameChar {
-  char pad0[0x1d8];
-  u16 coin_value; // 0x1d8
-};
-struct Unk4be910CharData {
-  char pad0[0x24];
-  Unk4be910GameChar *game_character; // 0x24
-};
-struct Unk4be910Obj {
-  char pad0[0x8];
-  char anim_packet[0x48];            // 0x8
-  Unk4be910Model *character_model;   // 0x50
-  Unk4be910CharData *character_data; // 0x54
-  char pad58[0x80 - 0x58];
-  nuvec_s collision_position; // 0x80
-  char pad8c[0x1dc - 0x8c];
-  f32 radius; // 0x1dc
-  char pad1e0[0x24c - 0x1e0];
-  i8 player_index; // 0x24c
-  i8 ground_flags; // 0x24d
-  char pad24e[0x988 - 0x24e];
-  f32 context_hover_target_y; // 0x988
-  f32 context_timer;          // 0x98c
-  char pad990[0x998 - 0x990];
-  f32 context_duration; // 0x998
-  char pad99c[0x9d0 - 0x99c];
-  i16 context_animation; // 0x9d0
-  char pad9d2[0x9d9 - 0x9d2];
-  u8 context_phase; // 0x9d9
-  u8 pad9da;
-  i8 character_context; // 0x9db
-  char pad9dc[0x9e2 - 0x9dc];
-  i8 hit_variant; // 0x9e2
-  char pad9e3[0x1290 - 0x9e3];
-  f32 reset_velocity_y; // 0x1290
-  char pad1294[0x1310 - 0x1294];
-  u32 flags_1310; // 0x1310
-  char pad1314[0x1564 - 0x1314];
-  f32 terrain_impact_speed; // 0x1564
-  char pad1568[0x15b0 - 0x1568];
-  i16 id; // 0x15b0
-  char pad15b2[0x15c0 - 0x15b2];
-  u8 contact_count; // 0x15c0
-  char pad15c1[0x162c - 0x15c1];
-  i16 w162c; // 0x162c
-};
-
 // FUNCTION: LEGOBATMAN 0x004be910
 void FUN_004be910(GameObject_s *obj) {
-  Unk4be910Obj *object = (Unk4be910Obj *)obj;
+  GameObject_s *object = (GameObject_s *)obj;
   i32 active = 0;
   i32 mode = 0;
   i32 coins;
@@ -3895,7 +3808,7 @@ void FUN_004be910(GameObject_s *obj) {
   i16 animation = object->context_animation;
   f32 timer;
   if (animation != -1) {
-    if (object->character_model->model_data_b[animation] == 0 ||
+    if (object->p50->animations[animation] == 0 ||
         AnimPlaying((ANIMPACKET_s *)object->anim_packet, animation, 1, 0) !=
             0) {
       active = 1;
@@ -3911,13 +3824,13 @@ void FUN_004be910(GameObject_s *obj) {
     if (timer >= object->context_duration) {
       mode = 2;
     } else if (timer > 0.5f) {
-      if (object->reset_velocity_y < 0.0f && object->ground_flags != 0) {
+      if (object->reset_velocity.y < 0.0f && object->ground_flags != 0) {
         mode = 2;
       } else if (object->contact_count != 0 &&
                  object->terrain_impact_speed >
                      (timer / object->context_duration * -0.8f) + 0.8f) {
         mode = 2;
-        GameObject_s *p = PlayerIdToGameObj(object->hit_variant);
+        GameObject_s *p = PlayerIdToGameObj((i8)object->hit_variant);
         if (p != 0) {
           nuvec_s *pos = &object->collision_position;
           f32 r = object->radius * 1.5;
@@ -3933,8 +3846,8 @@ void FUN_004be910(GameObject_s *obj) {
       }
     }
     if (mode != 0 && Arcade != 0 &&
-        (object->hit_variant == 0 || object->hit_variant == 1)) {
-      Arcade_Kill(object->hit_variant, object->player_index);
+        ((i8)object->hit_variant == 0 || (i8)object->hit_variant == 1)) {
+      Arcade_Kill((i8)object->hit_variant, object->b24c);
     }
     break;
   case 0x5a:
@@ -3949,7 +3862,7 @@ void FUN_004be910(GameObject_s *obj) {
     switch (object->context_phase) {
     case 0:
       animation = object->context_animation;
-      object->flags_1310 |= 0x40000;
+      object->flags1310 |= 0x40000;
       if (((u32 *)g_unk00942cb0)[animation * 2 + 1] & 0x20) {
         mode = 1;
         break;
@@ -3965,23 +3878,20 @@ void FUN_004be910(GameObject_s *obj) {
       } else if (animation == 0xa9) {
         object->context_animation = 0xac;
       } else {
-        object->context_animation = object->w162c;
+        object->context_animation = object->s162c;
       }
-      if (object->character_model->model_data_b[object->context_animation] ==
-          0) {
+      if (object->p50->animations[object->context_animation] == 0) {
         object->character_context = -1;
         break;
       }
       object->context_phase = 1;
-      if (object->character_model->model_data_b[object->context_animation] !=
-              0 &&
-          (object->character_model->animation_configs[object->context_animation]
-               ->flags &
-           2) == 0) {
-        object->context_timer =
-            AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 1);
+      if (object->p50->animations[object->context_animation] != 0 &&
+          (object->p50->animation_configs[object->context_animation]->b4 & 2) ==
+              0) {
+        object->context_timer = AnimDuration(
+            object->character_id, object->context_animation, 0.0f, 0.0f, 1);
       } else {
-        object->context_timer = object->context_hover_target_y;
+        object->context_timer = object->f988;
       }
       break;
     case 1:
@@ -4006,11 +3916,11 @@ void FUN_004be910(GameObject_s *obj) {
   KillParts((GameObject_s *)obj, -1, -1, 1, 0.0f, mode == 2, 0, 0.0f);
   KillGameObject(obj, 2, 0);
   coins = 0;
-  if (object->player_index != -1) {
+  if (object->b24c != -1) {
     return;
   }
   if (BonusArea != 0) {
-    coins = object->character_data->game_character->coin_value;
+    coins = object->p54->p24->coin_value;
   } else if (Cheat_IsOn(&g_unk00936f10[CHEAT_CHARACTERSTUDS]) != 0) {
     coins = 350;
   }
@@ -8605,39 +8515,14 @@ void FindForcePushTarget(MoveObj *object, i32 activate, i32 target_filter) {
 struct Obj005dfb50;
 i32 CannotKill(Obj005dfb50 *obj);
 
-struct MvInner {
-  char pad0[0x13c];
-  u8 b13c;
-  char pad13d[0x144 - 0x13d];
-  u32 f144;
-};
-struct MvLink {
-  char pad0[4];
-  u32 f4;
-  char pad8[0x24 - 8];
-  MvInner *p24;
-};
-struct MvObj {
-  char pad0[0x54];
-  MvLink *p54;
-  char pad58[0x1fc - 0x58];
-  u32 f1fc;
-  char pad200[0x24c - 0x200];
-  u8 b24c;
-  char pad24d[0x257 - 0x24d];
-  u8 b257;
-  char pad258[0x140c - 0x258];
-  u32 f140c;
-};
-
 // FUNCTION: LEGOBATMAN 0x004c8d40
-static u32 Move_CanGrab(MvObj *o, MvObj *a, MvObj *b) {
-  if ((o->f1fc & 1) && (o->f1fc & 0x1000) && o->b257 == 0 && o != a && o != b &&
-      o->b24c == 0xff && !(o->f140c & 0x80000000) &&
+static u32 Move_CanGrab(GameObject_s *o, GameObject_s *a, GameObject_s *b) {
+  if ((o->flags1fc & 1) && (o->flags1fc & 0x1000) && (u8)o->b257 == 0 &&
+      o != a && o != b && (u8)o->b24c == 0xff && !(o->flags140c & 0x80000000) &&
       CannotKill((Obj005dfb50 *)o) == 0) {
-    MvLink *l = o->p54;
-    if ((l->f4 & 0x4002010) == 0x10 && !(l->p24->b13c & 0x40)) {
-      return ~(l->p24->f144 >> 21) & 1;
+    Unk_GameObject54 *l = o->p54;
+    if ((l->model_flags & 0x4002010) == 0x10 && !(l->p24->b13c & 0x40)) {
+      return ~(l->p24->flags144 >> 21) & 1;
     }
   }
   return 0;
@@ -8681,7 +8566,8 @@ static void ForcePushed_MoveCode(MoveObj *object) {
     i32 index;
     for (index = 0; index < HIGHGAMEOBJECT;
          ++index, target = (MoveObj *)((u8 *)target + 0x1648)) {
-      if (!Move_CanGrab((MvObj *)target, (MvObj *)object, (MvObj *)source)) {
+      if (!Move_CanGrab((GameObject_s *)target, (GameObject_s *)object,
+                        (GameObject_s *)source)) {
         continue;
       }
       if ((target->collision_identity_mask & object->collision_contact_mask) ==
@@ -8740,8 +8626,8 @@ i32 ForcePushed_SetTargetMom(MoveObj *object, f32 *seek_rate) {
         candidate = (MoveObj *)Obj;
         for (index = 0; index < HIGHGAMEOBJECT;
              ++index, candidate = (MoveObj *)((u8 *)candidate + 0x1648)) {
-          if (!Move_CanGrab((MvObj *)candidate, (MvObj *)object,
-                            (MvObj *)source) ||
+          if (!Move_CanGrab((GameObject_s *)candidate, (GameObject_s *)object,
+                            (GameObject_s *)source) ||
               candidate->f17c > object->f188 ||
               candidate->f188 < object->f17c) {
             continue;
@@ -8849,7 +8735,8 @@ i32 Move_CanGrabPair(MvPair *a, MvPair *b) {
       GameObject_s *t = a->p9a8;
       if (t != 0 && t->character_context == 0x1b && !(t->flags130c & 0x300) &&
           !(t->flags130c & 0x80)) {
-        if (Move_CanGrab((MvObj *)b, (MvObj *)a, (MvObj *)t))
+        if (Move_CanGrab((GameObject_s *)b, (GameObject_s *)a,
+                         (GameObject_s *)t))
           return 1;
       }
     }
@@ -8857,7 +8744,7 @@ i32 Move_CanGrabPair(MvPair *a, MvPair *b) {
     GameObject_s *t = b->p9a8;
     if (t != 0 && t->character_context == 0x1b && !(t->flags130c & 0x300) &&
         !(t->flags130c & 0x80)) {
-      if (Move_CanGrab((MvObj *)a, (MvObj *)b, (MvObj *)t))
+      if (Move_CanGrab((GameObject_s *)a, (GameObject_s *)b, (GameObject_s *)t))
         return 1;
     }
   }
@@ -10493,7 +10380,7 @@ void PartStop_Flickerer(PART_s *part);
 // FUNCTION: LEGOBATMAN 0x004ccf20
 void PartStop_Poo(PART_s *part) {
   PartStop_Flickerer(part);
-  PlaySfx("lego_PLOP", &part->pos);
+  PlaySfx("lego_PLOP", &part->position);
 }
 
 i32 Cheat_IsOn(CHEAT_s *cheat);
@@ -10829,40 +10716,21 @@ static void AnimationWeaponEffect(GameObject_s *object) {
                           object->weapon_scale);
 }
 
-struct Unk4cd9a0Obj {
-  char pad0[0x80];
-  f32 v80[3];
-  char pad8c[0x98 - 0x8c];
-  f32 v98[3];
-  char padA4[0x1e8 - 0xa4];
-  u64 f1e8;
-  u64 f1f0;
-  char pad1f8[4];
-  u8 f1fc;
-  char pad1fd[0x24c - 0x1fd];
-  u8 b24c;
-  char pad24d[0x1158 - 0x24d];
-  i32 f1158;
-  char pad115c[0x154c - 0x115c];
-  f32 f154c;
-  char pad1550[0x15c7 - 0x1550];
-  i8 b15c7;
-};
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 a, short b,
                                  short c);
 int ObjHitObj(GameObject_s *a, GameObject_s *b, i32 c, i32 d, i32 e, i32 f);
 
 // FUNCTION: LEGOBATMAN 0x004cd9a0
-static void FUN_004cd9a0(Unk4cd9a0Obj *obj) {
-  if (obj->b15c7 > 1) {
-    if (obj->f1158 != 0 && obj->b24c == 0xff) {
+static void FUN_004cd9a0(GameObject_s *obj) {
+  if (obj->current_hp > 1) {
+    if (obj->p1158 != 0 && (u8)obj->b24c == 0xff) {
       u8 mask = 0x80;
       for (i32 i = 0; i < 2; i++) {
-        Unk4cd9a0Obj *p = ((Unk4cd9a0Obj **)Player)[i];
-        if (p != 0 && (p->f1fc & mask) && p->f1158 != 0 &&
-            (p->f1f0 & obj->f1e8) != 0) {
-          if (obj->f154c <= 0.0f) {
+        GameObject_s *p = ((GameObject_s **)Player)[i];
+        if (p != 0 && (p->b1fc & mask) && p->p1158 != 0 &&
+            (p->collide_with & obj->collide_mask) != 0) {
+          if (obj->flicker_time <= 0.0f) {
             ObjHitObj((GameObject_s *)p, (GameObject_s *)obj, 1, 1, 0, 1);
           }
         }
@@ -10876,9 +10744,12 @@ static void FUN_004cd9a0(Unk4cd9a0Obj *obj) {
     while (n > 0) {
       f32 r = (f32)qrand() * 1.5259021893143654e-05;
       f32 pos[3];
-      pos[0] = (obj->v98[0] - obj->v80[0]) * r + obj->v80[0];
-      pos[1] = (obj->v98[1] - obj->v80[1]) * r + obj->v80[1];
-      pos[2] = (obj->v98[2] - obj->v80[2]) * r + obj->v80[2];
+      pos[0] = (obj->v98.x - obj->collision_position.x) * r +
+               obj->collision_position.x;
+      pos[1] = (obj->v98.y - obj->collision_position.y) * r +
+               obj->collision_position.y;
+      pos[2] = (obj->v98.z - obj->collision_position.z) * r +
+               obj->collision_position.z;
       AddVariableShotDebrisEffect(effect, (nuvec_s *)pos, 1, 0, 0);
       n--;
     }
@@ -11765,128 +11636,7 @@ struct GravityLevel {
   char pad0[0x64 - 0x0];
   u32 flags; // 0x64
 };
-struct GravityType {
-  char pad0[0xb8 - 0x0];
-  f32 gravity; // 0xb8
-  char padbc[0xdc - 0xbc];
-  f32 jump_hold_duration; // 0xdc
-  char pade0[0x13c - 0xe0];
-  u32 flags13c; // 0x13c
-  char pad140[0x144 - 0x140];
-  u32 flags144; // 0x144
-  char pad148[0x14c - 0x148];
-  u32 flags14c; // 0x14c
-  char pad150[0x22b - 0x150];
-  i8 hover_fall_mode; // 0x22b
-};
-struct GravityData {
-  char pad0[0x4 - 0x0];
-  u32 model_flags; // 0x4
-  char pad8[0x24 - 0x8];
-  GravityType *type; // 0x24
-};
-struct GravityModel {
-  char pad0[0xc - 0x0];
-  void **anims; // 0xc
-};
 // What ApplyGravity (0x004cffa0) reads, names after the saga GAMEOBJECT.
-struct GravityObj {
-  char pad0[0x39 - 0x0];
-  u8 anim_blending; // 0x39
-  char pad3a[0x3e - 0x3a];
-  i16 animation; // 0x3e
-  char pad40[0x50 - 0x40];
-  GravityModel *model; // 0x50
-  GravityData *data;   // 0x54
-  char pad58[0x5c - 0x58];
-  nuvec_s position; // 0x5c
-  nuvec_s velocity; // 0x68
-  char pad74[0x84 - 0x74];
-  f32 collision_y; // 0x84
-  char pad88[0xa8 - 0x88];
-  f32 scale; // 0xa8
-  char padac[0x194 - 0xac];
-  f32 upper_y; // 0x194
-  char pad198[0x1a0 - 0x198];
-  f32 lower_y; // 0x1a0
-  char pad1a4[0x1ac - 0x1a4];
-  f32 origin_y; // 0x1ac
-  char pad1b0[0x1fc - 0x1b0];
-  u32 flags1fc; // 0x1fc
-  char pad200[0x21c - 0x200];
-  f32 floor_height; // 0x21c
-  f32 water_height; // 0x220
-  char pad224[0x24c - 0x224];
-  u8 b24c;         // 0x24c
-  u8 ground_flags; // 0x24d
-  char pad24e[0x24f - 0x24e];
-  u8 ground_layer; // 0x24f
-  char pad250[0x251 - 0x250];
-  i8 surface; // 0x251
-  char pad252[0x254 - 0x252];
-  u8 draw_result; // 0x254
-  char pad255[0x8ac - 0x255];
-  f32 contact_y; // 0x8ac
-  char pad8b0[0x988 - 0x8b0];
-  f32 hover_target_y; // 0x988
-  f32 f98c;           // 0x98c
-  char pad990[0x9a8 - 0x990];
-  GravityObj *force_target; // 0x9a8
-  char pad9ac[0x9d0 - 0x9ac];
-  u16 action; // 0x9d0
-  char pad9d2[0x9d9 - 0x9d2];
-  u8 context_phase; // 0x9d9
-  char pad9da[0x9db - 0x9da];
-  i8 context; // 0x9db
-  char pad9dc[0x9df - 0x9dc];
-  u8 jump_kind; // 0x9df
-  char pad9e0[0x9e4 - 0x9e0];
-  u32 flags9e4; // 0x9e4
-  char pad9e8[0x112c - 0x9e8];
-  GAMEPAD_s *pad; // 0x112c
-  char pad1130[0x1158 - 0x1130];
-  i32 takeover_source; // 0x1158
-  char pad115c[0x1160 - 0x115c];
-  GravityObj *p1160; // 0x1160
-  i32 i1164;         // 0x1164
-  char pad1168[0x1210 - 0x1168];
-  f32 jump_timer; // 0x1210
-  char pad1214[0x1224 - 0x1214];
-  f32 terrain_offset; // 0x1224
-  char pad1228[0x122c - 0x1228];
-  f32 fall_recovery_timer; // 0x122c
-  char pad1230[0x1244 - 0x1230];
-  f32 fall_hover_height; // 0x1244
-  char pad1248[0x127c - 0x1248];
-  f32 f127c; // 0x127c
-  char pad1280[0x130c - 0x1280];
-  u32 flags130c; // 0x130c
-  char pad1310[0x131c - 0x1310];
-  u8 jump_state; // 0x131c
-  char pad131d[0x137c - 0x131d];
-  i32 i137c; // 0x137c
-  char pad1380[0x1410 - 0x1380];
-  u8 b1410; // 0x1410
-  char pad1411[0x1418 - 0x1411];
-  u32 flags1418; // 0x1418
-  char pad141c[0x1450 - 0x141c];
-  f32 surface_normal_y; // 0x1450
-  char pad1454[0x1524 - 0x1454];
-  f32 bottom; // 0x1524
-  f32 top;    // 0x1528
-  char pad152c[0x155c - 0x152c];
-  f32 hover_override; // 0x155c
-  char pad1560[0x1570 - 0x1560];
-  f32 fall_timer; // 0x1570
-  char pad1574[0x15b0 - 0x1574];
-  u16 character; // 0x15b0
-  char pad15b2[0x15c0 - 0x15b2];
-  u8 contact_count; // 0x15c0
-  char pad15c1[0x15c2 - 0x15c1];
-  u8 movement_mode; // 0x15c2
-  char pad15c3[0x15f4 - 0x15c3];
-  i32 i15f4; // 0x15f4
-};
 
 // FUNCTION: LEGOBATMAN 0x004cff80
 void FUN_004cff80(GameObject_s *object) {
@@ -11900,8 +11650,8 @@ i32 Unk_004cff90(void) { return 0; }
 // Saga ApplyGravity.
 void ApplyGravity(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
                   f32 *ground_height) {
-  GravityObj *object = (GravityObj *)obj;
-  GravityObj *target;
+  GameObject_s *object = (GameObject_s *)obj;
+  GameObject_s *target;
   f32 acceleration;
   f32 target_ground_height;
   f32 target_velocity;
@@ -11918,69 +11668,71 @@ void ApplyGravity(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
 
   f32 extra_hover_offset = g_unk009cb0bc;
   g_unk009cb0bc = 0.0f;
-  if (object->character == (u16)id_PENGUIN &&
+  if ((u16)object->character_id == (u16)id_PENGUIN &&
       ((Unk4cd9a0World *)WORLD)->level == g_unk009ca80c &&
-      object->b24c == 0xff && object->context == 0x4f) {
+      (u8)object->b24c == 0xff && object->character_context == 0x4f) {
     special = 1;
     hover_height = 1.0f;
-  } else if (object->character == id_MANBAT &&
+  } else if ((u16)object->character_id == id_MANBAT &&
              ((Unk4cd9a0World *)WORLD)->level == g_unk009ca810 &&
-             object->b24c == 0xff && object->context == 0x4f) {
+             (u8)object->b24c == 0xff && object->character_context == 0x4f) {
     special = 1;
     hover_height = 1.4f;
-  } else if (object->character == id_KILLERMOTH &&
+  } else if ((u16)object->character_id == id_KILLERMOTH &&
              ((Unk4cd9a0World *)WORLD)->level == g_unk009ca878 &&
-             object->b24c == 0xff && object->context == 0x4f) {
+             (u8)object->b24c == 0xff && object->character_context == 0x4f) {
     if (GetUnk009cf408() == 1) {
       special = 1;
       hover_height = 1.5f;
     }
   }
-  if ((object->data->type->flags14c & 0x2000) != 0 && object->surface >= 0 &&
+  if ((object->p54->p24->flags14c & 0x2000) != 0 && object->surface >= 0 &&
       object->surface < 0x20 &&
       (((u32(*)[7])ClimbTypes)[object->surface][0] & 0x200) != 0) {
     hover_height = 0.1f;
   }
-  if (object->character == (u16)id_CLOWNWALKERP2 && object->i1164 == 2 &&
-      object->p1160->character == id_CLOWNWALKER) {
+  if ((u16)object->character_id == (u16)id_CLOWNWALKERP2 &&
+      object->i1164 == 2 &&
+      (u16)object->coupled_trailer->character_id == id_CLOWNWALKER) {
     return;
   }
-  if (object->i137c != 0 || (object->flags1fc & 0x20) != 0 ||
-      object->i15f4 != 0) {
+  if (object->movement_spline != 0 || (object->flags1fc & 0x20) != 0 ||
+      object->p15f4 != 0) {
     return;
   }
-  if (special == 0 && (CInfo[object->context].flags & 0x400) != 0 &&
-      (object->context != 0x44 ||
+  if (special == 0 && (CInfo[object->character_context].flags & 0x400) != 0 &&
+      (object->character_context != 0x44 ||
        (((*(u16 *)&g_unk00961a88) == 0xffff ||
-         object->action != (*(u16 *)&g_unk00961a88)) &&
+         (u16)object->context_animation != (*(u16 *)&g_unk00961a88)) &&
         ((u16)g_unk009618d0 == 0xffff ||
-         object->action != (u16)g_unk009618d0)))) {
+         (u16)object->context_animation != (u16)g_unk009618d0)))) {
     return;
   }
-  if (object->context == 0x5f && (object->flags9e4 & 0x200) != 0) {
+  if (object->character_context == 0x5f &&
+      (object->context_variant_flags & 0x200) != 0) {
     return;
   }
-  if (object->context == 0x62 &&
+  if (object->character_context == 0x62 &&
       !((i32 (*)(void *))IsByte9e1NotEight)(object)) {
     return;
   }
-  if (object->context == 0x4b) {
+  if (object->character_context == 0x4b) {
     if (!Unk_0065c4c0((char *)object)) {
       return;
     }
-    if (g_unk00960578 != -1 && (object->context == g_unk00960578 ||
+    if (g_unk00960578 != -1 && (object->character_context == g_unk00960578 ||
                                 (object->flags1418 & 0x4000) != 0)) {
       return;
     }
     acceleration = -1.0f;
     gravity = &acceleration;
   } else if (object->f127c > 0.0f && Unk_0065c4c0((char *)object)) {
-    if (object->f127c >= 0.3f && object->context == -1 &&
-        (object->pad->buttons_held & g_unk0095f728) != 0 &&
-        (object->data->type->flags144 & 0x10) == 0) {
+    if (object->f127c >= 0.3f && object->character_context == -1 &&
+        (object->p112c->buttons_held & g_unk0095f728) != 0 &&
+        (object->p54->p24->flags144 & 0x10) == 0) {
       return;
     }
-    if (object->ground_flags == 0 && object->velocity.y < 0.0f) {
+    if ((u8)object->ground_flags == 0 && object->velocity.y < 0.0f) {
       if (object->velocity.y < -1.0f) {
         object->velocity.y = -1.0f;
       }
@@ -11989,30 +11741,33 @@ void ApplyGravity(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
     }
   }
   flags = object->flags1fc;
-  if ((flags & 4) != 0 || (object->b1410 & 8) != 0 || object->context == 0x2c) {
+  if ((flags & 4) != 0 || (object->b1410 & 8) != 0 ||
+      object->character_context == 0x2c) {
     return;
   }
   if ((object->flags130c & 0x20) != 0 ||
-      ((object->data->model_flags & 0x2000) == 0 &&
-       (object->context == 0x23 || object->context == 0x24))) {
+      ((object->p54->model_flags & 0x2000) == 0 &&
+       (object->character_context == 0x23 ||
+        object->character_context == 0x24))) {
     object->velocity.y = 0.0f;
     return;
   }
   if ((((Unk4cd9a0World *)WORLD)->level->flags & 0x40000) != 0 &&
-      gravity == NULL && !object->data->type->gravity) {
+      gravity == NULL && !object->p54->p24->gravity) {
     return;
   }
-  if (object->movement_mode == 4) {
+  if (object->b15c2 == 4) {
     return;
   }
 
-  if (object->context == 0x22) {
+  if (object->character_context == 0x22) {
     hover_height = g_unk009cb0b8;
     seek_rate = 8.0f;
-  } else if (object->context == 0x42) {
+  } else if (object->character_context == 0x42) {
     hover_height = g_unk00942e14;
     seek_rate = 8.0f;
-  } else if (object->context == 0x1c && object->force_target != NULL &&
+  } else if (object->character_context == 0x1c &&
+             object->force_target != NULL &&
              ((object->force_target->flags130c & 0x80) != 0 ||
               (object->force_target->flags130c & 0x100) != 0)) {
     target = object->force_target;
@@ -12021,25 +11776,26 @@ void ApplyGravity(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
     }
     if ((target->flags130c & 0x400) == 0 &&
         ((target->flags130c & 0x100) == 0 ||
-         (object->data->type->flags13c & 0x4000) == 0)) {
-      target_ground_height = target->lower_y;
+         (object->p54->p24->flags13c & 0x4000) == 0)) {
+      target_ground_height = target->lower_position.y;
       ground_height = &target_ground_height;
-      hover_height = (target->upper_y - target->lower_y) * 0.0;
+      hover_height =
+          (target->upper_position.y - target->lower_position.y) * 0.0;
       seek_rate = 8.0f;
     }
-  } else if (object->context == 0x5d && object->hover_target_y != 1.0e9 &&
+  } else if (object->character_context == 0x5d && object->f988 != 1.0e9 &&
              object->context_phase != 2) {
-    target_velocity = (object->position.y - object->hover_target_y) *
-                      object->data->type->gravity * 0.333f;
+    target_velocity = (object->position.y - object->f988) *
+                      object->p54->p24->gravity * 0.333f;
     object->velocity.y = SeekValF(object->velocity.y, target_velocity, 8.0f);
     goto done;
   }
 
-  if (object->hover_override != 1.0e9) {
-    hover_height = object->hover_override;
+  if (object->hover_height_override != 1.0e9) {
+    hover_height = object->hover_height_override;
   }
   if (hover_height != 0.0f && object->fall_recovery_timer > 0.0f) {
-    if (object->data->type->hover_fall_mode == 2 && (flags & 0x80) != 0) {
+    if ((i8)object->p54->p24->hover_fall_mode == 2 && (flags & 0x80) != 0) {
       if (object->fall_recovery_timer > 0.0f &&
           object->fall_hover_height != 2.0e6) {
         hover_mode = 2;
@@ -12052,12 +11808,12 @@ void ApplyGravity(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
       hover_height = hover_height - object->fall_recovery_timer * 0.5;
     }
   }
-  if (object->context != 0x33) {
-    if ((object->ground_flags & 1) != 0 && object->contact_count == 0 &&
-        !object->velocity.y && object->surface_normal_y > NuSinApprox(0x438e)) {
+  if (object->character_context != 0x33) {
+    if (((u8)object->ground_flags & 1) != 0 && object->contact_count == 0 &&
+        !object->velocity.y && object->surface_normal.y > NuSinApprox(0x438e)) {
       object->ground_flags &= ~1;
     }
-    if (!hover_height && (object->ground_flags & 1) != 0) {
+    if (!hover_height && ((u8)object->ground_flags & 1) != 0) {
       object->velocity.y = 0.0f;
       return;
     }
@@ -12067,48 +11823,48 @@ void ApplyGravity(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
   if (gravity != NULL) {
     acceleration = *gravity;
   } else {
-    if (object->floor_height != 2.0e6 && hover_height != 0.0f) {
-      if (object->context == 0x2b) {
+    if (object->f21c != 2.0e6 && hover_height != 0.0f) {
+      if (object->character_context == 0x2b) {
         goto default_gravity;
       }
       if (hover_mode == 2) {
-        object->terrain_offset = 0.0f;
+        object->terrain_origin_floor_offset = 0.0f;
         target_velocity = (object->position.y - object->fall_hover_height) *
-                          object->data->type->gravity * 0.333f;
+                          object->p54->p24->gravity * 0.333f;
         object->velocity.y =
             SeekValF(object->velocity.y, target_velocity, seek_rate);
         return;
       }
-      if ((object->ground_layer == 7 || object->ground_layer == 0x10) &&
-          (VehicleArea != 0 || (object->data->type->flags13c & 0x40) == 0 ||
-           object->takeover_source != 0)) {
-        if (object->character == (*(u16 *)(i16 *)&id_JOKERCOPTER) &&
+      if (((u8)object->ground_layer == 7 || (u8)object->ground_layer == 0x10) &&
+          (VehicleArea != 0 || (object->p54->p24->flags13c & 0x40) == 0 ||
+           object->p1158 != 0)) {
+        if ((u16)object->character_id == (*(u16 *)(i16 *)&id_JOKERCOPTER) &&
             ((Unk4cd9a0World *)WORLD)->level == g_unk009ca85c &&
-            object->b24c == 0xff) {
+            (u8)object->b24c == 0xff) {
           object->water_height = 14.0f;
         }
-        if (object->character == (*(u16 *)(i16 *)&id_JOKERCOPTER) &&
+        if ((u16)object->character_id == (*(u16 *)(i16 *)&id_JOKERCOPTER) &&
             ((Unk4cd9a0World *)WORLD)->level == g_unk009ca860 &&
-            object->b24c == 0xff) {
+            (u8)object->b24c == 0xff) {
           object->water_height = 20.0f;
         }
-        if (object->character == (*(u16 *)(i16 *)&id_JOKERCOPTER) &&
+        if ((u16)object->character_id == (*(u16 *)(i16 *)&id_JOKERCOPTER) &&
             ((Unk4cd9a0World *)WORLD)->level == g_unk009ca864 &&
-            object->b24c == 0xff) {
+            (u8)object->b24c == 0xff) {
           object->water_height = 40.0f;
         }
         FUN_004b8940((GameObject_s *)object, &target_velocity);
         floor_height = object->water_height + target_velocity;
-        if (object->hover_override != 1.0e9) {
-          floor_height = object->hover_override + floor_height;
+        if (object->hover_height_override != 1.0e9) {
+          floor_height = object->hover_height_override + floor_height;
         }
         floor_height += FUN_004b8690((GameObject_s *)object);
-        if (object->draw_result != 0 || FRAMETIME < 0.016666668f) {
-          target_velocity = (object->collision_y - floor_height) *
-                            object->data->type->gravity * 0.333f;
+        if (object->b254 != 0 || FRAMETIME < 0.016666668f) {
+          target_velocity = (object->collision_position.y - floor_height) *
+                            object->p54->p24->gravity * 0.333f;
         } else {
-          target_velocity = (object->collision_y - floor_height) *
-                            object->data->type->gravity / (FRAMETIME * 180.0);
+          target_velocity = (object->collision_position.y - floor_height) *
+                            object->p54->p24->gravity / (FRAMETIME * 180.0);
         }
         object->velocity.y =
             SeekValF(object->velocity.y, target_velocity, seek_rate);
@@ -12116,23 +11872,24 @@ void ApplyGravity(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
       }
       floor_height = ground_height != NULL && *ground_height != 2.0e6
                          ? *ground_height
-                         : object->floor_height;
+                         : object->f21c;
       if (object->water_height != 2.0e6 &&
-          object->water_height > floor_height && object->ground_layer != 5 &&
-          object->ground_layer != 7 && object->ground_layer != 0x10) {
+          object->water_height > floor_height &&
+          (u8)object->ground_layer != 5 && (u8)object->ground_layer != 7 &&
+          (u8)object->ground_layer != 0x10) {
         floor_height = object->water_height;
       }
       floor_height += extra_hover_offset;
       offset = FUN_004b8690((GameObject_s *)object);
       floor_height += offset;
       hover_height += offset;
-      origin_height = object->origin_y;
-      if ((object->data->type->flags144 & 0x20000) != 0 ||
+      origin_height = object->collision_origin.y;
+      if ((object->p54->p24->flags144 & 0x20000) != 0 ||
           !(g_unk00a95fa4.time_elapsed >= 1.0f) ||
           !((f32)(hover_height * 5.0) + floor_height < origin_height)) {
-        object->terrain_offset = hover_height;
-        acceleration = object->data->type->gravity;
-        if (object->draw_result != 0 || FRAMETIME < 0.016666668f) {
+        object->terrain_origin_floor_offset = hover_height;
+        acceleration = object->p54->p24->gravity;
+        if (object->b254 != 0 || FRAMETIME < 0.016666668f) {
           target_velocity = (origin_height - (floor_height + hover_height)) *
                             acceleration * 0.333f;
         } else {
@@ -12146,25 +11903,25 @@ void ApplyGravity(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
       goto default_gravity;
     }
 
-    if (object->context == 0 && object->jump_kind == 4) {
+    if (object->character_context == 0 && object->action_movement_state == 4) {
       acceleration = g_unk00960be0;
       goto check_fall;
     }
-    if (object->context == 0 && object->jump_kind == 5) {
+    if (object->character_context == 0 && object->action_movement_state == 5) {
       i32 released = 0;
       if (object->surface == 0x1a) {
-        object->jump_state = 3;
+        object->jump_variant_state = 3;
         released = 1;
       }
-      if (released || (object->pad->buttons_held & g_unk0095f728) == 0) {
-        if (object->jump_state == 2) {
-          object->jump_state = 3;
+      if (released || (object->p112c->buttons_held & g_unk0095f728) == 0) {
+        if (object->jump_variant_state == 2) {
+          object->jump_variant_state = 3;
         }
-        object->jump_timer = 0.0f;
-      } else if (object->jump_state == 3) {
+        object->jump_variant_timer = 0.0f;
+      } else if (object->jump_variant_state == 3) {
         acceleration = -1.0f;
         goto check_fall;
-      } else if (object->jump_state == 2) {
+      } else if (object->jump_variant_state == 2) {
         object->velocity.y = 0.0f;
         return;
       } else {
@@ -12173,35 +11930,38 @@ void ApplyGravity(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
     }
   default_gravity:
     if ((object->flags1418 & 0x20000) != 0 && object->contact_count == 1) {
-      acceleration = object->data->type->gravity * 3.0;
+      acceleration = object->p54->p24->gravity * 3.0;
     } else {
-      acceleration = object->data->type->gravity;
+      acceleration = object->p54->p24->gravity;
     }
-    if (object->context == 0x2b) {
-      if (object->jump_kind == 3) {
+    if (object->character_context == 0x2b) {
+      if (object->action_movement_state == 3) {
         acceleration = -acceleration;
-      } else if (object->jump_kind == 2) {
+      } else if (object->action_movement_state == 2) {
         acceleration = g_unk00942e10;
-      } else if (object->jump_kind == 4) {
+      } else if (object->action_movement_state == 4) {
         acceleration = -2.0f;
       }
-    } else if (VehicleArea != 0 && object->context == 0x70 &&
-               (object->flags9e4 & 0x200) != 0 && object->f98c >= 2.0f) {
-      f32 scale = object->f98c - 2.0 + 1.0;
+    } else if (VehicleArea != 0 && object->character_context == 0x70 &&
+               (object->context_variant_flags & 0x200) != 0 &&
+               object->context_timer >= 2.0f) {
+      f32 scale = object->context_timer - 2.0 + 1.0;
       if (scale > 5.0f) {
         scale = 5.0f;
       }
       acceleration = scale * acceleration;
     }
   check_fall:
-    if ((object->ground_flags == 0 && object->contact_count != 0 &&
-         object->contact_y <
-             (middle = (object->position.y - object->bottom * object->scale) +
-                       (object->top - object->bottom) * 0.5 * object->scale) &&
+    if (((u8)object->ground_flags == 0 && object->contact_count != 0 &&
+         object->contact_position.y <
+             (middle =
+                  (object->position.y - object->bottom1524 * object->scale) +
+                  (object->top1528 - object->bottom1524) * 0.5 *
+                      object->scale) &&
          object->anim_blending == 0 &&
-         object->model->anims[object->animation] != NULL &&
-         IsAFallAnim(object->animation) != 0) ||
-        object->fall_timer > 0.0f) {
+         object->p50->animations[object->animation_index] != NULL &&
+         IsAFallAnim(object->animation_index) != 0) ||
+        object->fall_acceleration_timer > 0.0f) {
       acceleration += acceleration;
       if (acceleration > -5.0f) {
         acceleration = -5.0f;
@@ -12209,11 +11969,11 @@ void ApplyGravity(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
     }
   }
   previous_velocity = object->velocity.y;
-  if (object->ground_flags == 0 || object->ground_flags == 2) {
+  if ((u8)object->ground_flags == 0 || (u8)object->ground_flags == 2) {
     object->velocity.y = FRAMETIME * acceleration + object->velocity.y;
   }
-  if (object->context == 0x2b) {
-    if (object->jump_kind == 3) {
+  if (object->character_context == 0x2b) {
+    if (object->action_movement_state == 3) {
       if (object->velocity.y < (f64)0.1f) {
         object->velocity.y = 0.1f;
       }
@@ -12222,16 +11982,16 @@ void ApplyGravity(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
     }
   }
   if (hold_jump && previous_velocity > 0.0f && object->velocity.y <= 0.0f) {
-    if (object->data->type->jump_hold_duration > 0.0f) {
+    if (object->p54->p24->jump_hold_duration > 0.0f) {
       object->velocity.y = 0.0f;
-      duration = object->data->type->jump_hold_duration;
-      object->jump_timer = duration;
+      duration = object->p54->p24->jump_hold_duration;
+      object->jump_variant_timer = duration;
       if ((flags & 0x80) == 0) {
-        object->jump_timer = duration * 1.5;
+        object->jump_variant_timer = duration * 1.5;
       }
-      object->jump_state = 2;
+      object->jump_variant_state = 2;
     } else {
-      object->jump_state = 3;
+      object->jump_variant_state = 3;
     }
   }
 done:
@@ -15533,7 +15293,7 @@ void Move_VEHICLE(GameObject_s *go) {
     DynamicGrapple_Attach(go, 0);
   }
   if (OF(u16, 0x15b0) == id_DODGEM) {
-    FUN_004cd9a0((Unk4cd9a0Obj *)go);
+    FUN_004cd9a0((GameObject_s *)go);
   }
   if (FUN_005de070(WORLD, go) != 0 && g_unk009cb0a8 != NULL) {
     g_unk009cb0a8(go);
