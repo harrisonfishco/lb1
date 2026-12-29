@@ -18,17 +18,15 @@ void Unk_00590bd0(void) {}
 #include "../nu2api/numath/nuinline_fn_unk.h"
 #include "../nu2api/numath/nuvecclass_unk.h"
 #include "basething_unk.h"
-#include "chainnode_unk.h"
+#include "cslist_unk.h"
 #include "emptystring_unk.h"
-#include "gameapi_types.h"
+#include "memorymanager_unk.h"
 #include "rtlhelper_unk.h"
 #include <new>
 #include <string.h>
 
 extern "C" int sprintf(char *dst, const char *fmt, ...);
 #pragma intrinsic(strlen)
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 
 struct ThingProcessData {
   u32 u00;
@@ -43,18 +41,8 @@ extern "C" void NuTimeBarSetRender(i32 set);
 // GLOBAL: LEGOBATMAN 0x00a93ffc
 extern ThingManager *theThingManager;
 
-struct Flag254View {
-  char pad0[0x254];
-  char flag;
-  int GetBit();
-  int GetBit2();
-};
+extern i32 g_unk00a93ff8;
 
-struct Unk_00590c20_s {
-  u8 unk_00[0xc];
-  i32 value; // 0xc
-  i32 Get();
-};
 // FUNCTION: LEGOBATMAN 0x00590be0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -69,46 +57,188 @@ i32 BaseThing::IsActionEnabled(i32 action) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00590c20
-i32 Unk_00590c20_s::Get() { return value; }
-
-struct Unk00590c30Node {
-  Unk00590c30Node *next;
-  i32 size;
-};
-
-// The free list and per-size counts of the small block allocator.
-struct Unk00590c30Obj {
-  char pad0[8];
-  Unk00590c30Node *head; // 0x8
-  i32 counts[139];       // 0xc, block size (i + 1) * 0x20
-  char pad238[0x250 - 0x238];
-  i32 extra; // 0x250
-  i32 FreeBytes();
-};
+i32 BaseThing::IsTimed() { return timed; }
 
 // FUNCTION: LEGOBATMAN 0x00590c30
-i32 Unk00590c30Obj::FreeBytes() {
-  i32 total = extra;
-  i32 size = 0x20;
-  for (i32 *count = counts; size < 140 * 0x20; size += 0x20, count++) {
-    if (*count) {
-      total += *count * size;
+i32 MemoryManager::MemoryRemaining() {
+  i32 total = remaining;
+  for (i32 i = 0; i < POOLS; i++) {
+    i32 size = (i + 1) * 32;
+    if (pool_counts[i]) {
+      total += pool_counts[i] * size;
     }
   }
-  for (Unk00590c30Node *n = head; n; n = n->next) {
-    total += n->size;
+  for (FreeBlock *block = free_list; block; block = block->next) {
+    total += block->size;
   }
   return total;
 }
 
 // FUNCTION: LEGOBATMAN 0x00590c70
-void __stdcall Unk_00590c70(i32 a) {}
+void MemoryManager::Halt(const char *message) const {}
+
+// FUNCTION: LEGOBATMAN 0x00592fb0
+void MemoryManager::AddHeader(void *memory, u32 size, const char *name,
+                              i32 line) {
+  if (debug) {
+    dbgHeader *header = (dbgHeader *)((char *)memory - 0x20);
+    header->size = size;
+    header->name = name;
+    if (line) {
+      header->has_line = 1;
+    } else {
+      header->has_line = 0;
+    }
+    header->next = allocs;
+    header->previous = NULL;
+    if (allocs) {
+      allocs->previous = header;
+    }
+    allocs = header;
+    VerifyAlloc();
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00593020
+void MemoryManager::RemoveAlloc(void *memory, u32 size) {
+  if (debug) {
+    dbgHeader *header = (dbgHeader *)((char *)memory - 0x20);
+    if (header->next) {
+      header->next->previous = header->previous;
+    }
+    if (header->previous) {
+      header->previous->next = header->next;
+      verified = header;
+      VerifyAlloc();
+    } else {
+      allocs = header->next;
+      verified = header;
+      VerifyAlloc();
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00592740
+void MemoryManager::VerifyAlloc() {
+  if (debug && g_unk00a93ff8) {
+    dbgHeader *header = allocs;
+    while (header) {
+      verified = header;
+      CheckBounds(header);
+      dbgHeader *other = header->next;
+      while (other) {
+        checked = other;
+        other = other->next;
+      }
+      header = header->next;
+    }
+  }
+}
+
+// Gives the blocks of the pools back to the free list.
+// FUNCTION: LEGOBATMAN 0x00591f90
+void MemoryManager::Defrag(i32 max_blocks) {
+  i32 blocks = 0;
+  for (i32 i = 0; i < POOLS; i++) {
+    while (pools[i]) {
+      PoolBlock *block = pools[i];
+      pools[i] = block->next;
+      i32 freed = AddToFreeList(block, (i + 1) * 32);
+      if (freed > largest_free) {
+        largest_free = freed;
+      }
+      pool_blocks--;
+      pool_counts[i]--;
+      if (++blocks == max_blocks) {
+        break;
+      }
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00591ff0
+void MemoryManager::CheckBounds(dbgHeader *header) const {
+  char *memory = (char *)header + (HeaderSize() + TrashSize());
+  char *end = memory + header->size;
+  if (memcmp(memory - 0x10, "BAADFOODBAADFOOD", TrashSize()) != 0) {
+  }
+  if (memcmp(end, "BAADFOODBAADFOOD", TrashSize()) != 0) {
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00592080
+void MemoryManager::RenderMemory() {
+  char text[100];
+  i32 initSize = used + remaining;
+  sprintf(text, "InitSize = %i = %iK", initSize, initSize / 1024);
+  Print2d(25.0f, 120.0f, text, 1.0f, 0xff00ff00);
+  sprintf(text, "Remaining = %i = %iK", remaining, remaining / 1024);
+  Print2d(25.0f, 135.0f, text, 1.0f, 0xff00ff00);
+  f32 y = 165.0f;
+  i32 total = 0;
+  for (i32 index = 0; index < POOLS; index++) {
+    if (pool_counts[index] != 0) {
+      i32 size = (index + 1) * 0x20;
+      i32 bytes = pool_counts[index] * size;
+      sprintf(text, "Pool(%i) = %ib * %i = %i = %iK", index, size,
+              pool_counts[index], bytes, bytes / 1024);
+      Print2d(25.0f, y, text, 1.0f, 0xff00ff00);
+      y = y + 15.0;
+      total += bytes;
+    }
+  }
+  f32 fInit = (f32)initSize;
+  sprintf(text, "Total In Pools = %i = %iK = %i%%", total, total / 1024,
+          (i32)(total / fInit * 100.0));
+  Print2d(25.0f, y, text, 1.0f, 0xff00ff00);
+  y = y + 15.0;
+  FreeBlock *node = free_list;
+  total = 0;
+  i32 freeCount = 0;
+  i32 largest = 0;
+  i32 smallest = 0;
+  if (node != 0) {
+    largest = node->size;
+    smallest = largest;
+    do {
+      i32 s = node->size;
+      if (s > largest) {
+        largest = s;
+      }
+      if (s < smallest) {
+        smallest = s;
+      }
+      node = node->next;
+      total += s;
+      freeCount++;
+    } while (node != 0);
+  }
+  y = y + 15.0;
+  sprintf(text, "Total In Free Memory = %i = %iK = %i%% ( %i )", total,
+          total / 1024, (i32)(total / fInit * 100.0), freeCount);
+  Print2d(25.0f, y, text, 1.0f, 0xff00ff00);
+  sprintf(text, "Largest = %ib = %iK -- Smallest = %ib = %iK", largest,
+          largest / 1024, smallest, smallest / 1024);
+  y = y + 15.0;
+  Print2d(25.0f, y, text, 1.0f, 0xff00ff00);
+  RenderTypes();
+}
 
 // FUNCTION: LEGOBATMAN 0x00590c80
-int Flag254View::GetBit() { return flag ? 0x10 : 0; }
+u32 MemoryManager::HeaderSize() const {
+  if (debug) {
+    return 0x10;
+  }
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x00590c90
-int Flag254View::GetBit2() { return flag ? 0x10 : 0; }
+u32 MemoryManager::TrashSize() const {
+  if (debug) {
+    return 0x10;
+  }
+  return 0;
+}
 
 struct vufnt_s;
 typedef struct vufnt_s VUFNT;
@@ -126,63 +256,48 @@ void NuQFntPrint2dU(vufnt_s *font, char *text);
 float NuQFntGetLengthScale(void);
 float NuQFntGetHeightScale(void);
 
-struct FreeNode00590df0 {
-  FreeNode00590df0 *next;
-  u32 size;
-};
-
-// The guard size on each side of a block while tracking is enabled.
-inline int Bit(ChainOwnerB *pool) {
-  if (pool->pad_0x238[0x1c])
-    return 0x10;
-  return 0;
-}
-inline int Bit2(ChainOwnerB *pool) {
-  if (pool->pad_0x238[0x1c])
-    return 0x10;
-  return 0;
-}
-
+// Returns the usable size of the free block the memory ends up in.
 // FUNCTION: LEGOBATMAN 0x00590ca0
-i32 ChainOwnerB::Fn590ca0(ChainNodeB *block, i32 n) {
-  char *ptr = (char *)block;
-  FreeNode00590df0 *cur = freeList;
+i32 MemoryManager::AddToFreeList(void *memory, u32 bytes) {
+  i32 n = bytes;
+  char *ptr = (char *)memory;
+  FreeBlock *cur = free_list;
   i32 m = n - 1 > 0 ? n - 1 : 0;
-  i32 b1 = Bit(this);
-  u32 size = (b1 + ((m / 32) + 1) * 16) * 2 + Bit2(this);
-  const i32 &hdr = Bit(this) + Bit2(this);
-  FreeNode00590df0 *node = (FreeNode00590df0 *)(ptr - hdr);
-  FreeNode00590df0 *end;
-  FreeNode00590df0 *nx;
+  i32 b1 = TrashSize();
+  u32 size = (b1 + ((m / 32) + 1) * 16) * 2 + HeaderSize();
+  const i32 &hdr = TrashSize() + HeaderSize();
+  FreeBlock *node = (FreeBlock *)(ptr - hdr);
+  FreeBlock *end;
+  FreeBlock *nx;
   u32 sz;
-  FreeNode00590df0 *&first = freeList;
-  if (first == 0 || (end = (FreeNode00590df0 *)((char *)node + size)) < cur) {
+  FreeBlock *&first = free_list;
+  if (first == 0 || (end = (FreeBlock *)((char *)node + size)) < cur) {
     node->next = first;
-    freeList = node;
+    free_list = node;
     node->size = size;
-    return size - Bit(this) * 2 - Bit2(this);
+    return size - TrashSize() * 2 - HeaderSize();
   }
-  end = (FreeNode00590df0 *)((char *)node + size);
+  end = (FreeBlock *)((char *)node + size);
   if (end == first) {
     sz = cur->size;
     node->next = cur->next;
-    freeList = node;
+    free_list = node;
     sz += size;
     node->size = sz;
-    return sz - Bit(this) * 2 - Bit2(this);
+    return sz - TrashSize() * 2 - HeaderSize();
   }
   nx = cur->next;
   do {
-    if (node == (FreeNode00590df0 *)((char *)cur + cur->size) && end == nx) {
+    if (node == (FreeBlock *)((char *)cur + cur->size) && end == nx) {
       sz = nx->size + cur->size + size;
       cur->next = nx->next;
       cur->size = sz;
-      return sz - Bit(this) * 2 - Bit2(this);
+      return sz - TrashSize() * 2 - HeaderSize();
     }
-    if (node == (FreeNode00590df0 *)((char *)cur + cur->size)) {
+    if (node == (FreeBlock *)((char *)cur + cur->size)) {
       sz = cur->size + size;
       cur->size = sz;
-      return sz - Bit(this) * 2 - Bit2(this);
+      return sz - TrashSize() * 2 - HeaderSize();
     }
     if (nx != 0) {
       if (end == nx) {
@@ -191,7 +306,7 @@ i32 ChainOwnerB::Fn590ca0(ChainNodeB *block, i32 n) {
         cur->next = node;
         sz += size;
         node->size = sz;
-        return sz - Bit(this) * 2 - Bit2(this);
+        return sz - TrashSize() * 2 - HeaderSize();
       }
       if (end < nx) {
         cur->next = node;
@@ -208,27 +323,29 @@ i32 ChainOwnerB::Fn590ca0(ChainNodeB *block, i32 n) {
     cur = nx;
     nx = nx->next;
   } while (cur != 0);
-  return size - Bit(this) * 2 - Bit2(this);
+  return size - TrashSize() * 2 - HeaderSize();
 }
 
+// First fit.
 // FUNCTION: LEGOBATMAN 0x00590df0
-char *ChainOwnerB::Fn590df0(i32 n) {
+char *MemoryManager::RemFreeMemory(u32 bytes) {
+  i32 n = bytes;
   i32 m = n - 1 > 0 ? n - 1 : 0;
-  i32 b1 = Bit(this);
-  u32 size = (b1 + ((m / 32) + 1) * 16) * 2 + Bit2(this);
-  FreeNode00590df0 *cur = freeList;
-  FreeNode00590df0 *prev = 0;
+  i32 b1 = TrashSize();
+  u32 size = (b1 + ((m / 32) + 1) * 16) * 2 + HeaderSize();
+  FreeBlock *cur = free_list;
+  FreeBlock *prev = 0;
   while (cur != 0) {
     u32 have = cur->size;
     if (have > size) {
       if (prev != 0) {
-        prev->next = (FreeNode00590df0 *)((char *)cur + size);
+        prev->next = (FreeBlock *)((char *)cur + size);
         prev->next->next = cur->next;
         prev->next->size = have - size;
       } else {
-        freeList = (FreeNode00590df0 *)((char *)cur + size);
-        freeList->next = cur->next;
-        freeList->size = have - size;
+        free_list = (FreeBlock *)((char *)cur + size);
+        free_list->next = cur->next;
+        free_list->size = have - size;
       }
       break;
     }
@@ -236,51 +353,26 @@ char *ChainOwnerB::Fn590df0(i32 n) {
       if (prev != 0) {
         prev->next = cur->next;
       } else {
-        freeList = cur->next;
+        free_list = cur->next;
       }
       break;
     }
     prev = cur;
     cur = cur->next;
   }
-  if (freeList == 0) {
-    peak = 0;
+  if (free_list == 0) {
+    largest_free = 0;
   }
   if (cur != 0) {
-    NuMemCpy((char *)cur + Bit(this), "BAADFOODBAADFOOD", Bit(this));
-    NuMemCpy((char *)cur - Bit2(this) + size, "BAADFOODBAADFOOD", Bit(this));
-    return (char *)cur + Bit(this) + Bit2(this);
+    NuMemCpy((char *)cur + HeaderSize(), "BAADFOODBAADFOOD", TrashSize());
+    NuMemCpy((char *)cur - TrashSize() + size, "BAADFOODBAADFOOD", TrashSize());
+    return (char *)cur + TrashSize() + HeaderSize();
   }
   return 0;
 }
 
-struct MemTypeEntry {
-  i32 size;
-  char *name;
-  MemTypeEntry *next;
-};
-
-struct MemFreeNode {
-  MemFreeNode *next;
-  i32 size;
-};
-
-struct MemoryManager {
-  char pad0[8];
-  MemFreeNode *freeList;
-  i32 pools[0x90];
-  i32 initialSize;
-  i32 remaining;
-  char showTypes;
-  char pad1[0x484 - 0x255];
-  MemTypeEntry *head;
-  void RenderTypes();
-  void RenderMemory();
-  void DrawText(f32 x, f32 y, char *text, f32 scale, u32 colour);
-};
-
 // FUNCTION: LEGOBATMAN 0x00590f20
-void MemoryManager::DrawText(f32 x, f32 y, char *text, f32 scale, u32 colour) {
+void MemoryManager::Print2d(f32 x, f32 y, char *text, f32 scale, u32 colour) {
   if (text) {
     x = x * 640.0 * 16.0 / 640.0;
     y = y * 224.0 * 16.0 * 0.001953125;
@@ -305,18 +397,17 @@ void MemoryManager::DrawText(f32 x, f32 y, char *text, f32 scale, u32 colour) {
 
 // FUNCTION: LEGOBATMAN 0x00591040
 void MemoryManager::RenderTypes() {
-  if (showTypes) {
+  if (debug) {
     i32 unknownCount = 0;
     i32 unknownTotal = 0;
     i32 counts[128];
-    MemTypeEntry *types[128];
+    dbgHeader *types[128];
     char text[100];
     memset(counts, 0, 0x200);
     i32 numTypes = 0;
     i32 total = 0;
-    for (MemTypeEntry *e = head; e != 0; e = e->next) {
-      i32 raw = e->size;
-      if (!(raw & 0x80000000)) {
+    for (dbgHeader *e = allocs; e != 0; e = e->next) {
+      if (!e->has_line) {
         for (i32 j = 0; j < numTypes; j++) {
           if (e->name == types[j]->name) {
             counts[j]++;
@@ -328,26 +419,26 @@ void MemoryManager::RenderTypes() {
         numTypes++;
       } else {
         unknownCount++;
-        unknownTotal += raw * 2 >> 1;
+        unknownTotal += e->size;
       }
     counted:
-      total += 0x30 + (raw * 2 >> 1);
+      total += 0x30 + e->size;
     }
     sprintf(text, "Unknown -- %i = %ib = %iK", unknownCount, unknownTotal,
             unknownTotal / 1024);
-    DrawText(315.0f, 30.0f, text, 1.0f, 0xff00ff00);
+    Print2d(315.0f, 30.0f, text, 1.0f, 0xff00ff00);
     f32 y = 45.0f;
     for (i32 k = 0; k < numTypes; k++) {
-      i32 size = types[k]->size * 2 >> 1;
+      i32 size = types[k]->size;
       i32 sum = counts[k] * size;
       sprintf(text, "%s -- %i x %ib = %i = %iK", types[k]->name, counts[k],
               size, sum, sum / 1024);
-      DrawText(315.0f, y, text, 1.0f, 0xff00ff00);
+      Print2d(315.0f, y, text, 1.0f, 0xff00ff00);
       y = y + 15.0;
     }
     sprintf(text, "Total Memory Alloted - %ib = %iK", total, total / 1024);
     y = y + 15.0;
-    DrawText(315.0f, y, text, 1.0f, 0xff00ff00);
+    Print2d(315.0f, y, text, 1.0f, 0xff00ff00);
   }
 }
 
@@ -567,1226 +658,482 @@ void ThingManager::EffectsThings(ThingRenderData *data) {
   }
 }
 
-struct Unk00591990Image {
+// A field of a file's struct.
+struct SEndianSwapData {
   i32 offset; // 0x0
-  u32 width;  // 0x4
-  i32 height; // 0x8
+  u32 size;   // 0x4, of one element
+  i32 count;  // 0x8
 };
 
-// Mirrors each 8-bit image left to right, in place.
+// Reverses the bytes of every element of the fields, in place.
 // FUNCTION: LEGOBATMAN 0x00591990
-void Unk_00591990(u8 *base, Unk00591990Image *images, i32 count) {
+void SwapEndianness(char *data, SEndianSwapData *fields, i32 count) {
   for (i32 i = 0; i < count; i++) {
-    u32 width = images[i].width;
-    for (i32 y = 0; y < images[i].height; y++) {
-      u8 *row = base + images[i].offset + y * width;
-      for (u32 x = 0; x < width / 2; x++) {
-        u8 t = row[x];
-        row[x] = row[width - 1 - x];
-        row[width - 1 - x] = t;
+    u32 size = fields[i].size;
+    for (i32 j = 0; j < fields[i].count; j++) {
+      char *element = data + fields[i].offset + j * size;
+      for (u32 k = 0; k < size / 2; k++) {
+        char byte = element[k];
+        element[k] = element[size - 1 - k];
+        element[size - 1 - k] = byte;
       }
     }
   }
 }
 
-struct UnkListObj;
-struct UnkLink {
-  UnkListObj *next;
-  UnkListObj *prev;
-};
-struct UnkListObj : UnkLink {
-  virtual ~UnkListObj();
-};
-struct UnkList00591d20 {
-  UnkListObj *head;
-  UnkListObj *tail;
-  int count;
-  void Clear();
-  void InsertAfter(UnkListObj *entry, UnkListObj *position);
-};
-struct UnkList00591df0 {
-  UnkListObj *head;
-  UnkListObj *tail;
-  int count;
-  void FUN_00592590(UnkListObj *entry, UnkListObj *position);
-  void Clear();
-  void InsertAfter(UnkListObj *entry, UnkListObj *position);
-};
-
-struct Unk00591b20Buf {
-  int len;
-  int cap;
-  char *buf;
-  void Append(const char *s);
-};
-
-struct Unk00591a50Obj {
-  i32 len;
-  i32 cap;
-  char *data;
-  void Fn(const char *s);
-  u8 Differs(const char *s);
-  i32 Equals(const char *s);
-  i32 Equals(const Unk00591a50Obj &other);
-  void Append(char c);
-  void Set(const Unk00591a50Obj *src);
-  Unk00591a50Obj() {}
-  Unk00591a50Obj(i32 size, char *mem);
-  Unk00591a50Obj(i32 size, char *mem, const char *s);
-  Unk00591a50Obj(i32 size, char *mem, const Unk00591a50Obj &src);
-};
-
-struct Unk_00591a30_s {
-  u8 unk_00[0x8];
-  i32 value; // 0x8
-  i32 Get();
-};
-
-// FUNCTION: LEGOBATMAN 0x00591a30
-i32 Unk_00591a30_s::Get() { return value; }
-
-struct Unk_00591a40_s {
-  i32 value; // 0x0
-  i32 Get();
-};
-
-// FUNCTION: LEGOBATMAN 0x00591a40
-i32 Unk_00591a40_s::Get() { return value; }
-
-// FUNCTION: LEGOBATMAN 0x00591a50
-void Unk00591a50Obj::Fn(const char *s) {
-  memset(data, 0, cap);
-  len = NuStrLen(s);
-  NuStrNCpy(data, s, len + 1);
-}
-
-// FUNCTION: LEGOBATMAN 0x00591a90
-i32 Unk00591a50Obj::Equals(const char *s) { return NuStrCmp(data, s) == 0; }
-
-// FUNCTION: LEGOBATMAN 0x00591ab0
-i32 Unk00591a50Obj::Equals(const Unk00591a50Obj &other) {
-  return NuStrCmp(data, other.data) == 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x00591ad0
-u8 Unk00591a50Obj::Differs(const char *s) { return NuStrCmp(data, s) != 0; }
-
-// FUNCTION: LEGOBATMAN 0x00591af0
-void Unk00591a50Obj::Append(char c) {
-  if (len + 1 < cap) {
-    data[len] = c;
-    len++;
-    data[len] = 0;
+// A string in a buffer of fixed size.
+class FixedString {
+public:
+  FixedString() {}
+  // FUNCTION: LEGOBATMAN 0x005923c0
+  FixedString(i32 size, char *memory) {
+    capacity = size;
+    data = memory;
+    Set("");
   }
-}
+  // FUNCTION: LEGOBATMAN 0x00592410
+  FixedString(i32 size, char *memory, const char *text) {
+    capacity = size;
+    data = memory;
+    Set(text);
+  }
+  // FUNCTION: LEGOBATMAN 0x00592450
+  FixedString(i32 size, char *memory, const FixedString &other) {
+    capacity = size;
+    data = memory;
+    Set(other.data);
+  }
 
-// FUNCTION: LEGOBATMAN 0x00591b20
-void Unk00591b20Buf::Append(const char *s) {
-  while (len + 1 < cap) {
-    char c = *s;
-    if (!c) {
-      break;
+  // FUNCTION: LEGOBATMAN 0x00591a30
+  char *Data() { return data; }
+
+  // FUNCTION: LEGOBATMAN 0x00591a40
+  i32 Length() { return length; }
+
+  // FUNCTION: LEGOBATMAN 0x00591a50
+  void Set(const char *text) {
+    memset(data, 0, capacity);
+    length = NuStrLen(text);
+    NuStrNCpy(data, text, length + 1);
+  }
+
+  // FUNCTION: LEGOBATMAN 0x00591a90
+  i32 operator==(const char *text) { return NuStrCmp(data, text) == 0; }
+
+  // FUNCTION: LEGOBATMAN 0x00591ab0
+  i32 operator==(const FixedString &other) {
+    return NuStrCmp(data, other.data) == 0;
+  }
+
+  // FUNCTION: LEGOBATMAN 0x00591ad0
+  u8 operator!=(const char *text) { return NuStrCmp(data, text) != 0; }
+
+  // FUNCTION: LEGOBATMAN 0x00591af0
+  void Append(char c) {
+    if (length + 1 < capacity) {
+      data[length] = c;
+      length++;
+      data[length] = 0;
     }
-    buf[len] = c;
-    len++;
-    s++;
   }
-  buf[len] = 0;
-}
 
-// FUNCTION: LEGOBATMAN 0x00591b60
-void Unk00591a50Obj::Set(const Unk00591a50Obj *src) { Fn(src->data); }
-
-struct Unk00591bc0Obj {
-  i32 len;
-  i32 cap;
-  char *data;
-  char tail[0x20];
-  Unk00591bc0Obj *Copy(Unk00591bc0Obj *src);
-};
-
-struct Unk_00591ba0_s {
-  u8 unk_00[0x38];
-  i32 value; // 0x38
-  i32 *Get();
-};
-
-// FUNCTION: LEGOBATMAN 0x00591ba0
-i32 *Unk_00591ba0_s::Get() { return &value; }
-
-struct Unk_00591bb0_s {
-  u8 unk_00[0x64];
-  i32 value; // 0x64
-  void Set(i32 v);
-};
-
-// FUNCTION: LEGOBATMAN 0x00591bb0
-void Unk_00591bb0_s::Set(i32 v) { value = v; }
-
-// FUNCTION: LEGOBATMAN 0x00591bc0
-Unk00591bc0Obj *Unk00591bc0Obj::Copy(Unk00591bc0Obj *src) {
-  char *s = src->data;
-  memset(data, 0, cap);
-  len = NuStrLen(s);
-  NuStrNCpy(data, s, len + 1);
-  for (i32 i = 0; i < 0x20; i++) {
-    tail[i] = src->tail[i];
+  // FUNCTION: LEGOBATMAN 0x00591b20
+  void Append(const char *text) {
+    while (length + 1 < capacity) {
+      char c = *text;
+      if (!c) {
+        break;
+      }
+      data[length] = c;
+      length++;
+      text++;
+    }
+    data[length] = 0;
   }
-  return this;
-}
 
-struct Unk00591c70Obj {
-  i32 len;
-  i32 cap;
-  char *data;
-  char tail[0x100];
-  Unk00591c70Obj *Copy(Unk00591c70Obj *src);
-  void Read(struct Unk00591c40Reader *reader);
+  // FUNCTION: LEGOBATMAN 0x00591b60
+  void operator=(const FixedString &other) { Set(other.data); }
+
+  i32 length;   // 0x0
+  i32 capacity; // 0x4
+  char *data;   // 0x8
 };
 
-struct Unk00591c40Reader {
-  virtual void Vfn0();
-  virtual void Vfn1();
-  virtual void Vfn2();
-  virtual void Vfn3();
-  virtual void Vfn4();
-  virtual void Vfn5();
-  virtual void Field(const char *name, void *value); // 6
+template <int N> class TFixedString : public FixedString {
+public:
+  TFixedString() : FixedString(N, buffer) {}
+  TFixedString(const char *text) : FixedString(N, buffer, text) {}
+  TFixedString(const TFixedString &other) : FixedString(N, buffer, other) {}
+
+  char buffer[N]; // 0xc
 };
 
-struct Unk_00591c20_s {
-  u8 unk_00[0x38];
-  i32 value; // 0x38
-  i32 Get();
-  u8 *Unk_00591c60();
+struct PointF {
+  f32 x;
+  f32 y;
 };
 
-// FUNCTION: LEGOBATMAN 0x00591c20
-i32 Unk_00591c20_s::Get() { return value == 0; }
+class ISerialise;
+class ParseNode;
 
-// GLOBAL: LEGOBATMAN 0x00a93ff0
-extern char g_Unk00a93ff0;
+// Names unproven.
+class ParseNodeList : public CSListHeader<ParseNode> {};
+class ISerialiseList : public CSListHeader<ISerialise> {};
 
-// FUNCTION: LEGOBATMAN 0x00591c30
-char Unk_00591c30() { return g_Unk00a93ff0; }
+// What an object reads or writes its members with.
+class ISerialiser {
+public:
+  virtual bool SerialiseOut();
+  virtual bool SerialiseIn();
+  virtual void Serialise(char *label, PointF &value);
+  virtual void Serialise(char *label, FixedString &value);
+  virtual void Serialise(char *label, i32 &value, char **names);
+  virtual void Serialise(char *label, i32 &value);
+  virtual void Serialise(char *label, f32 &value);
+  virtual void Serialise(char *label, u32 &value);
+  virtual ISerialise *GetNewObject(FixedString *type, ISerialise *parent);
+};
+
+// An object of the text format. Nothing in the exe derives from it.
+class ISerialise : public CSListLink<ISerialise> {
+public:
+  virtual ~ISerialise();
+  virtual void Serialise(ISerialiser &serialiser);
+  virtual void SerialiseParseTree(ParseNode &node);
+
+  // FUNCTION: LEGOBATMAN 0x00591ba0
+  FixedString &GetTypeName() { return type_name; }
+
+  // FUNCTION: LEGOBATMAN 0x00591bb0
+  void SetParent(ISerialise *object) { parent = object; }
+
+  void SetName(char *text) { name = text; }
+
+  TFixedString<32> name;      // 0x0c
+  TFixedString<32> type_name; // 0x38
+  ISerialise *parent;         // 0x64
+};
+
+// SYNTHETIC: LEGOBATMAN 0x00591bc0 TFixedString<32>::operator=
+
+// A named node of the parsed tree: a block of the file or an object.
+class ParseNode : public CSListLink<ParseNode> {
+public:
+  // FUNCTION: LEGOBATMAN 0x00592790
+  ParseNode(char *text) throw() {
+    name = text;
+    object = NULL;
+  }
+  ParseNode(ISerialise *serialise);
+
+  // FUNCTION: LEGOBATMAN 0x00592830
+  virtual ~ParseNode() { children.Clear(); }
+
+  FixedString &ToString();
+  ParseNode *Find(TFixedString<32> key);
+  ParseNode *Add(ISerialise *serialise);
+  ParseNode *Add(char *text);
+  void SerialiseList(char *label, ISerialiseList &list);
+
+  // FUNCTION: LEGOBATMAN 0x00591c20
+  i32 IsBlock() { return object == NULL; }
+
+  TFixedString<32> name;  // 0x0c
+  ISerialise *object;     // 0x38
+  ParseNodeList children; // 0x3c
+  ParseNode *parent;      // 0x48
+};
+
+// Reads the text format.
+class TreeParser : public ISerialiser {
+public:
+  virtual bool SerialiseOut();
+  virtual bool SerialiseIn();
+  virtual void Serialise(char *label, PointF &value);
+  virtual void Serialise(char *label, FixedString &value);
+  virtual void Serialise(char *label, i32 &value, char **names);
+  virtual void Serialise(char *label, i32 &value);
+  virtual void Serialise(char *label, f32 &value);
+  virtual void Serialise(char *label, u32 &value);
+  virtual ISerialise *GetNewObject(FixedString *type, ISerialise *parent);
+
+  i32 ReadChar();
+  i32 GetCurrentWordStartColumn();
+  void GetNextWord(FixedString *out);
+  f32 GetNextFloat();
+  i32 GetNextInt();
+  ParseNode *AddNewObject(FixedString &type, ParseNode &parent);
+  void Read(PointF &value);
+  void Read(FixedString &value);
+  void Read(i32 &value, char **names);
+  void Read(i32 &value);
+  void Read(f32 &value);
+  void Read(u32 &value);
+  void SetDirectory(char *path);
+  void SerialiseSkipLabel(char *label);
+  void ReadObjects(ParseNode &parent);
+  i32 Load(char *path);
+
+  // FUNCTION: LEGOBATMAN 0x00591c30
+  static bool IsLoading() { return loading; }
+
+  static bool loading;
+
+  TFixedString<256> directory; // 0x004
+  i32 file;                    // 0x110
+  TFixedString<256> file_name; // 0x114
+  i32 line;                    // 0x220
+  i32 column;                  // 0x224
+  i32 unknown_228;
+  TFixedString<256> word; // 0x22c
+  ParseNode root;         // 0x338
+};
+
+// A ring of N entries. Name unproven.
+template <class T, int N> class FixedQueue {
+public:
+  FixedQueue() {
+    tail = 0;
+    head = 0;
+  }
+  void Add(T entry) {
+    entries[tail] = entry;
+    tail++;
+    if (tail >= N) {
+      tail = 0;
+    }
+  }
+  T Remove() {
+    T entry = entries[head];
+    head++;
+    if (head >= N) {
+      head = 0;
+    }
+    return entry;
+  }
+  bool IsEmpty() { return head == tail; }
+
+  T entries[N];
+  i32 head;
+  i32 tail;
+};
 
 // FUNCTION: LEGOBATMAN 0x00591c40
-void Unk00591c70Obj::Read(Unk00591c40Reader *reader) {
-  reader->Field("name", tail);
+void ISerialise::Serialise(ISerialiser &serialiser) {
+  serialiser.Serialise("name", name);
 }
 
 // FUNCTION: LEGOBATMAN 0x00591c60
-u8 *Unk_00591c20_s::Unk_00591c60() {
-  if (value == 0) {
-    return &unk_00[0xc];
+FixedString &ParseNode::ToString() {
+  if (IsBlock()) {
+    return name;
   }
-  return (u8 *)value + 0x38;
+  return object->GetTypeName();
 }
 
-// FUNCTION: LEGOBATMAN 0x00591c70
-Unk00591c70Obj *Unk00591c70Obj::Copy(Unk00591c70Obj *src) {
-  char *s = src->data;
-  memset(data, 0, cap);
-  len = NuStrLen(s);
-  NuStrNCpy(data, s, len + 1);
-  for (i32 i = 0; i < 0x100; i++) {
-    tail[i] = src->tail[i];
-  }
-  return this;
-}
+// Not in the exe itself; the string's assignment is, at its place.
+inline void TreeParser::SetDirectory(char *path) { directory = path; }
 
-struct Unk_00591cf0_s {
-  u8 unk_00[0x110];
-  i32 file; // 0x110
-  u8 unk_114[0x224 - 0x114];
-  i32 field_224; // 0x224
-  u8 unk_228[0x4];
-  i32 field_22c; // 0x22c
-  i32 ReadChar();
-  i32 Unk_00591cf0();
-};
+// SYNTHETIC: LEGOBATMAN 0x00591c70 TFixedString<256>::operator=
 
 unsigned char NuFileReadUnsignedChar(int file);
 
 // FUNCTION: LEGOBATMAN 0x00591cd0
-i32 Unk_00591cf0_s::ReadChar() {
-  field_224++;
+i32 TreeParser::ReadChar() {
+  column++;
   return (char)NuFileReadUnsignedChar(file);
 }
 
 // FUNCTION: LEGOBATMAN 0x00591cf0
-i32 Unk_00591cf0_s::Unk_00591cf0() { return field_224 - field_22c; }
+i32 TreeParser::GetCurrentWordStartColumn() { return column - word.Length(); }
 
-struct Unk_00591d00_s {
-  i32 field_00; // 0x0
-  i32 field_04; // 0x4
-  i32 field_08; // 0x8
-  Unk_00591d00_s();
-};
-
-// FUNCTION: LEGOBATMAN 0x00591d00
-Unk_00591d00_s::Unk_00591d00_s() {
-  field_00 = 0;
-  field_04 = 0;
-  field_08 = 0;
-}
-
-struct Unk_00591d10_s {
-  i32 value; // 0x0
-  i32 Get();
-};
-
-// FUNCTION: LEGOBATMAN 0x00591d10
-i32 Unk_00591d10_s::Get() { return value; }
-
-// FUNCTION: LEGOBATMAN 0x00591d20
-void UnkList00591d20::Clear() {
-  if (head) {
-    for (UnkLink *l = head; l;) {
-      UnkLink *cur = l;
-      l = cur->next;
-      delete (UnkListObj *)cur;
-    }
-  }
-  count = 0;
-  head = 0;
-  tail = 0;
-}
-
-struct Unk_00591d70_s {
-  i32 value; // 0x0
-  i32 Get();
-};
-
-// FUNCTION: LEGOBATMAN 0x00591d70
-i32 Unk_00591d70_s::Get() { return value; }
-
-// FUNCTION: LEGOBATMAN 0x00591d80
-void UnkList00591d20::InsertAfter(UnkListObj *entry, UnkListObj *position) {
-  if (position) {
-    entry->prev = position;
-    entry->next = position->next;
-    if (position->next) {
-      position->next->prev = entry;
-    } else {
-      tail = entry;
-    }
-    position->next = entry;
-    count++;
-  } else {
-    entry->next = 0;
-    entry->prev = tail;
-    if (tail) {
-      tail->next = entry;
-    }
-    tail = entry;
-    if (!head) {
-      head = entry;
-    }
-    count++;
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00591df0
-void UnkList00591df0::Clear() {
-  if (head) {
-    for (UnkLink *l = head; l;) {
-      UnkLink *cur = l;
-      l = cur->next;
-      delete (UnkListObj *)cur;
-    }
-  }
-  count = 0;
-  head = 0;
-  tail = 0;
-}
-
-struct Unk_00591e40_s {
-  i32 value; // 0x0
-  i32 Get();
-};
-
-// FUNCTION: LEGOBATMAN 0x00591e40
-i32 Unk_00591e40_s::Get() { return value; }
-
-struct Unk_00591e70_s {
-  i32 value; // 0x0
-  i32 Get();
-};
-
-struct Unk_00591e50Node {
-  i32 a;
-  i32 b;
-  Unk_00591e50Node() : a(0), b(0) {}
-};
-
-// Placement-constructs its node: the original null-checks it.
-struct Unk_00591e50_s {
-  char node[sizeof(Unk_00591e50Node)];
-  Unk_00591e50_s();
-};
-
-// FUNCTION: LEGOBATMAN 0x00591e50
-Unk_00591e50_s::Unk_00591e50_s() { new (node) Unk_00591e50Node; }
-
-// FUNCTION: LEGOBATMAN 0x00591e70
-i32 Unk_00591e70_s::Get() { return value; }
-
-struct Unk_00591ea0_s {
-  i32 items[0x100]; // 0x000
-  i32 unk400;
-  i32 next; // 0x404
-  Unk_00591ea0_s();
-  void Add(i32 item);
-  i32 Remove();
-  bool IsEmpty();
-};
-
-// FUNCTION: LEGOBATMAN 0x00591e80
-Unk_00591ea0_s::Unk_00591ea0_s() {
-  next = 0;
-  unk400 = 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x00591ea0
-void Unk_00591ea0_s::Add(i32 item) {
-  items[next] = item;
-  next++;
-  if (next >= 0x100) {
-    next = 0;
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00591ed0
-i32 Unk_00591ea0_s::Remove() {
-  i32 item = items[unk400];
-  unk400++;
-  if (unk400 >= 0x100) {
-    unk400 = 0;
-  }
-  return item;
-}
-
-// FUNCTION: LEGOBATMAN 0x00591f00
-bool Unk_00591ea0_s::IsEmpty() { return unk400 == next; }
-
-// FUNCTION: LEGOBATMAN 0x00591f20
-void UnkList00591df0::InsertAfter(UnkListObj *entry, UnkListObj *position) {
-  if (position) {
-    entry->prev = position;
-    entry->next = position->next;
-    if (position->next) {
-      position->next->prev = entry;
-    } else {
-      tail = entry;
-    }
-    position->next = entry;
-    count++;
-  } else {
-    entry->next = 0;
-    entry->prev = tail;
-    if (tail) {
-      tail->next = entry;
-    }
-    tail = entry;
-    if (!head) {
-      head = entry;
-    }
-    count++;
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00591f90
-void ChainOwnerB::Fn591f90(i32 n) {
-  int i = 0;
-  for (int k = 0; k < 139; k++) {
-    while (bucket[k]) {
-      ChainNodeB *p = bucket[k];
-      bucket[k] = *(ChainNodeB **)p;
-      int r = Fn590ca0(p, (k + 1) * 0x20);
-      if (r > peak)
-        peak = r;
-      count--;
-      bucket_count[k]--;
-      if (++i == n)
-        break;
-    }
-  }
-}
-
-struct Unk00591ff0Block {
-  i32 size : 31;
-};
-
-struct Unk00591ff0Obj {
-  char pad0[0x254];
-  bool guards;
-  u32 HeadGuardSize() {
-    if (guards)
-      return 0x10;
-    return 0;
-  }
-  u32 TailGuardSize() {
-    if (guards)
-      return 0x10;
-    return 0;
-  }
-  void CheckGuards(Unk00591ff0Block *block);
-};
-
-// FUNCTION: LEGOBATMAN 0x00591ff0
-void Unk00591ff0Obj::CheckGuards(Unk00591ff0Block *block) {
-  char *data = (char *)block + (HeadGuardSize() + TailGuardSize());
-  char *end = data + block->size;
-  if (memcmp(data - 0x10, "BAADFOODBAADFOOD", HeadGuardSize()) != 0) {
-  }
-  if (memcmp(end, "BAADFOODBAADFOOD", TailGuardSize()) != 0) {
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00592080
-void MemoryManager::RenderMemory() {
-  char text[100];
-  i32 initSize = initialSize + remaining;
-  sprintf(text, "InitSize = %i = %iK", initSize, initSize / 1024);
-  DrawText(25.0f, 120.0f, text, 1.0f, 0xff00ff00);
-  sprintf(text, "Remaining = %i = %iK", remaining, remaining / 1024);
-  DrawText(25.0f, 135.0f, text, 1.0f, 0xff00ff00);
-  f32 y = 165.0f;
-  i32 total = 0;
-  for (i32 index = 0; index < 0x8b; index++) {
-    if (pools[index] != 0) {
-      i32 size = (index + 1) * 0x20;
-      i32 bytes = pools[index] * size;
-      sprintf(text, "Pool(%i) = %ib * %i = %i = %iK", index, size, pools[index],
-              bytes, bytes / 1024);
-      DrawText(25.0f, y, text, 1.0f, 0xff00ff00);
-      y = y + 15.0;
-      total += bytes;
-    }
-  }
-  f32 fInit = (f32)initSize;
-  sprintf(text, "Total In Pools = %i = %iK = %i%%", total, total / 1024,
-          (i32)(total / fInit * 100.0));
-  DrawText(25.0f, y, text, 1.0f, 0xff00ff00);
-  y = y + 15.0;
-  MemFreeNode *node = freeList;
-  total = 0;
-  i32 freeCount = 0;
-  i32 largest = 0;
-  i32 smallest = 0;
-  if (node != 0) {
-    largest = node->size;
-    smallest = largest;
-    do {
-      i32 s = node->size;
-      if (s > largest) {
-        largest = s;
-      }
-      if (s < smallest) {
-        smallest = s;
-      }
-      node = node->next;
-      total += s;
-      freeCount++;
-    } while (node != 0);
-  }
-  y = y + 15.0;
-  sprintf(text, "Total In Free Memory = %i = %iK = %i%% ( %i )", total,
-          total / 1024, (i32)(total / fInit * 100.0), freeCount);
-  DrawText(25.0f, y, text, 1.0f, 0xff00ff00);
-  sprintf(text, "Largest = %ib = %iK -- Smallest = %ib = %iK", largest,
-          largest / 1024, smallest, smallest / 1024);
-  y = y + 15.0;
-  DrawText(25.0f, y, text, 1.0f, 0xff00ff00);
-  RenderTypes();
-}
+// SYNTHETIC: LEGOBATMAN 0x00591d00 CSListHeader<class ParseNode>::CSListHeader<class ParseNode>
+// SYNTHETIC: LEGOBATMAN 0x00591d10 CSListHeader<class ParseNode>::First
+// SYNTHETIC: LEGOBATMAN 0x00591d20 CSListHeader<class ParseNode>::Clear
+// SYNTHETIC: LEGOBATMAN 0x00591d70 CSListHeader<class ISerialise>::First
+// SYNTHETIC: LEGOBATMAN 0x00591d80 CSListHeader<class ISerialise>::InsertAfter
+// SYNTHETIC: LEGOBATMAN 0x00591df0 CSListHeader<class ISerialise>::Clear
+// SYNTHETIC: LEGOBATMAN 0x00591e40 CSListLink<class ISerialise>::Next
+// SYNTHETIC: LEGOBATMAN 0x00591e50 CSListLink<class ParseNode>::CSListLink<class ParseNode>
+// SYNTHETIC: LEGOBATMAN 0x00591e70 CSListLink<class ParseNode>::Next
+// SYNTHETIC: LEGOBATMAN 0x00591e80 FixedQueue<class ParseNode *, 256>::FixedQueue<class ParseNode *, 256>
+// SYNTHETIC: LEGOBATMAN 0x00591ea0 FixedQueue<class ParseNode *, 256>::Add
+// SYNTHETIC: LEGOBATMAN 0x00591ed0 FixedQueue<class ParseNode *, 256>::Remove
+// SYNTHETIC: LEGOBATMAN 0x00591f00 FixedQueue<class ParseNode *, 256>::IsEmpty
+// SYNTHETIC: LEGOBATMAN 0x00591f20 CSListHeader<class ParseNode>::InsertAfter
 
 // SYNTHETIC: LEGOBATMAN 0x005923a0 BaseThing::`scalar deleting destructor'
-
-// FUNCTION: LEGOBATMAN 0x005923c0
-Unk00591a50Obj::Unk00591a50Obj(i32 size, char *mem) {
-  cap = size;
-  data = mem;
-  Fn("");
-}
-
-// FUNCTION: LEGOBATMAN 0x00592410
-Unk00591a50Obj::Unk00591a50Obj(i32 size, char *mem, const char *s) {
-  cap = size;
-  data = mem;
-  Fn(s);
-}
-
-// FUNCTION: LEGOBATMAN 0x00592450
-Unk00591a50Obj::Unk00591a50Obj(i32 size, char *mem, const Unk00591a50Obj &src) {
-  cap = size;
-  data = mem;
-  Fn(src.data);
-}
 
 // FUNCTION: LEGOBATMAN 0x005913a0
 #if 0
 ThingManager::~ThingManager();
 #endif
-extern i32 g_unk00a93ff8;
+// SYNTHETIC: LEGOBATMAN 0x005924a0 ParseNodeList::ParseNodeList
 
-struct Unk005925a0Str {
-  i32 len;
-  i32 cap;
-  char *data;
-  i32 buf[8];
-  Unk005925a0Str();
-  Unk005925a0Str(const char *s);
-  Unk005925a0Str(const Unk005925a0Str &o);
-};
-
-struct Unk5924b0Name {
-  char pad0[8];
-  const char *name;
-};
-struct Unk5924b0Node {
-  char pad0[4];
-  Unk5924b0Node *next;
-  char pad8[4];
-  Unk5924b0Name inl;
-  char pad14[0x38 - 0x18];
-  char *f38;
-  Unk5924b0Node *child;
-  Unk5924b0Node *Find(Unk005925a0Str key);
-  void Attach(const char *name, UnkList00591df0 *list);
-};
-struct Unk5924b0Queue {
-  Unk5924b0Node *a[256];
-  i32 head;
-  i32 tail;
-};
-
-struct Unk_005924a0_s {
-  i32 field_00; // 0x0
-  i32 field_04; // 0x4
-  i32 field_08; // 0x8
-  Unk_005924a0_s();
-};
-
-// FUNCTION: LEGOBATMAN 0x005924a0
-Unk_005924a0_s::Unk_005924a0_s() {
-  field_00 = 0;
-  field_04 = 0;
-  field_08 = 0;
-}
-
+// Breadth first.
 // FUNCTION: LEGOBATMAN 0x005924b0
-Unk5924b0Node *Unk5924b0Node::Find(Unk005925a0Str key) {
-  Unk5924b0Queue q;
-  q.head = 0;
-  q.a[0] = this;
-  q.tail = 1;
+ParseNode *ParseNode::Find(TFixedString<32> key) {
+  FixedQueue<ParseNode *, 256> queue;
+  queue.Add(this);
   do {
-    Unk5924b0Node *n = q.a[q.head];
-    q.head++;
-    if (q.head >= 256)
-      q.head = 0;
-    Unk5924b0Name *nm = !n->f38 ? &n->inl : (Unk5924b0Name *)(n->f38 + 0x38);
-    if (NuStrCmp(nm->name, key.data) == 0)
-      return n;
-    for (Unk5924b0Node *c = n->child; c; c = c->next) {
-      q.a[q.tail] = c;
-      q.tail++;
-      if (q.tail >= 256)
-        q.tail = 0;
+    ParseNode *node = queue.Remove();
+    if (node->ToString() == key) {
+      return node;
     }
-  } while (q.head != q.tail);
-  return 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x00592590
-void UnkList00591df0::FUN_00592590(UnkListObj *entry, UnkListObj *position) {
-  InsertAfter(entry, position);
-}
-
-// FUNCTION: LEGOBATMAN 0x005925a0
-Unk005925a0Str::Unk005925a0Str() {
-  cap = 0x20;
-  data = (char *)buf;
-  memset(buf, 0, sizeof(buf));
-  len = NuStrLen("");
-  NuStrNCpy(data, "", len + 1);
-}
-
-// FUNCTION: LEGOBATMAN 0x005925f0
-Unk005925a0Str::Unk005925a0Str(const char *s) {
-  cap = 0x20;
-  data = (char *)buf;
-  memset(buf, 0, sizeof(buf));
-  len = NuStrLen(s);
-  NuStrNCpy(data, s, len + 1);
-}
-
-// FUNCTION: LEGOBATMAN 0x00592640
-Unk005925a0Str::Unk005925a0Str(const Unk005925a0Str &o) {
-  cap = 0x20;
-  data = (char *)buf;
-  const char *s = o.data;
-  memset(buf, 0, sizeof(buf));
-  len = NuStrLen(s);
-  NuStrNCpy(data, s, len + 1);
-}
-
-struct Unk005926a0Str {
-  i32 len;
-  i32 cap;
-  char *data;
-  char buf[0x100];
-  Unk005926a0Str(const char *s);
-  Unk005926a0Str(const Unk005926a0Str &o);
-};
-
-// FUNCTION: LEGOBATMAN 0x005926a0
-Unk005926a0Str::Unk005926a0Str(const char *s) {
-  cap = 0x100;
-  data = buf;
-  memset(buf, 0, 0x100);
-  len = NuStrLen(s);
-  NuStrNCpy(data, s, len + 1);
-}
-
-// FUNCTION: LEGOBATMAN 0x005926f0
-Unk005926a0Str::Unk005926a0Str(const Unk005926a0Str &o) {
-  cap = 0x100;
-  data = buf;
-  const char *s = o.data;
-  memset(buf, 0, 0x100);
-  len = NuStrLen(s);
-  NuStrNCpy(data, s, len + 1);
-}
-
-// FUNCTION: LEGOBATMAN 0x00592740
-void ChainTracked::WalkChain() {
-  if (pad_0x238[0x1c] && g_unk00a93ff8) {
-    ChainNode *node = head;
-    while (node) {
-      cur = node;
-      ChainNode *n = node->next;
-      while (n) {
-        sub = n;
-        n = n->next;
-      }
-      node = node->next;
+    for (ParseNode *child = node->children.First(); child;
+         child = child->Next()) {
+      queue.Add(child);
     }
-  }
+  } while (!queue.IsEmpty());
+  return NULL;
 }
 
-struct Unk00592840;
+// SYNTHETIC: LEGOBATMAN 0x00592590 CSListHeader<class ParseNode>::Add
+// SYNTHETIC: LEGOBATMAN 0x005925a0 TFixedString<32>::TFixedString<32>(void)
+// SYNTHETIC: LEGOBATMAN 0x005925f0 TFixedString<32>::TFixedString<32>(char const *)
+// SYNTHETIC: LEGOBATMAN 0x00592640 TFixedString<32>::TFixedString<32>(class TFixedString<32> const &)
+// SYNTHETIC: LEGOBATMAN 0x005926a0 TFixedString<256>::TFixedString<256>(char const *)
+// SYNTHETIC: LEGOBATMAN 0x005926f0 TFixedString<256>::TFixedString<256>(class TFixedString<256> const &)
 
-struct Unk00592790Node {
-  Unk00592840 *prev;
-  Unk00592840 *next;
-  Unk00592790Node() : prev(0), next(0) {}
-};
+// SYNTHETIC: LEGOBATMAN 0x00592840 ParseNode::`scalar deleting destructor'
 
-// The list links are placement-constructed: the original null-checks them.
-struct Unk00592790Link {
-  char node[sizeof(Unk00592790Node)];
-  Unk00592790Link() { new (node) Unk00592790Node; }
-  Unk00592790Node *Links() { return (Unk00592790Node *)node; }
-};
-
-// What a node passes itself to.
-struct Unk00592870Child {
-  virtual void v0();
-  virtual void v1(void *owner);
-  virtual void v2(void *owner);
-};
-
-// A named node of the parsed tree, holding a list of its children.
-struct Unk00592840 : Unk00592790Link {
-  virtual ~Unk00592840();
-  Unk005925a0Str str;
-  Unk00592870Child *f38;
-  Unk00592840 *head; // 0x3c
-  Unk00592840 *tail;
-  int count;
-  void *owner; // 0x48
-  __declspec(noinline) Unk00592840(const char *s) throw();
-  Unk00592840(Unk00592870Child *p);
-  Unk00592840 *Add(const char *name);
-  Unk00592840 *AddNode(void *a);
-};
-
-// FUNCTION: LEGOBATMAN 0x00592790
-Unk00592840::Unk00592840(const char *s) throw() {
-  head = 0;
-  tail = 0;
-  count = 0;
-  Unk005925a0Str tmp(s);
-  ((Unk00591bc0Obj *)&str)->Copy((Unk00591bc0Obj *)&tmp);
-  f38 = 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x00592830
-Unk00592840::~Unk00592840() { ((UnkList00591d20 *)&head)->Clear(); }
+int NuFileOpen(char *path, int mode);
+void NuFileClose(int file);
+char NuFilePeekCharUnk006deb50(int file);
+f32 NuAToF(char *string);
+int NuAToI(const char *s);
 
 // FUNCTION: LEGOBATMAN 0x00592870
-Unk00592840::Unk00592840(Unk00592870Child *p) {
-  head = 0;
-  tail = 0;
-  count = 0;
-  Unk005925a0Str tmp("");
-  ((Unk00591bc0Obj *)&str)->Copy((Unk00591bc0Obj *)&tmp);
-  f38 = p;
-  if (p && !g_Unk00a93ff0) {
-    p->v2(this);
+ParseNode::ParseNode(ISerialise *serialise) {
+  name = "";
+  object = serialise;
+  if (serialise && !TreeParser::IsLoading()) {
+    serialise->SerialiseParseTree(*this);
   }
 }
 
-// SYNTHETIC: LEGOBATMAN 0x00592840 Unk00592840::`scalar deleting destructor'
-
-struct ChainNodeW {
-  u32 low : 31;
-  u32 hi : 1;
-  i32 val;
-  ChainNode *next;
-  ChainNode *prev;
-};
-
 // FUNCTION: LEGOBATMAN 0x00592930
-Unk00592840 *Unk00592840::AddNode(void *a) {
-  Unk00592840 *n = new Unk00592840((Unk00592870Child *)a);
-  n->owner = this;
-  n->Links()->prev = 0;
-  n->Links()->next = tail;
-  if (tail) {
-    tail->Links()->prev = n;
-  }
-  if (head) {
-    tail = n;
-  } else {
-    tail = n;
-    head = n;
-  }
-  count++;
-  return n;
+ParseNode *ParseNode::Add(ISerialise *serialise) {
+  ParseNode *node = new ParseNode(serialise);
+  node->parent = this;
+  children.Add(node, NULL);
+  return node;
 }
 
 // FUNCTION: LEGOBATMAN 0x005929c0
-Unk00592840 *Unk00592840::Add(const char *name) {
-  Unk00592840 *n = new Unk00592840(name);
-  n->owner = this;
-  n->Links()->prev = 0;
-  n->Links()->next = tail;
-  if (tail) {
-    tail->Links()->prev = n;
-  }
-  if (!head) {
-    tail = n;
-    head = n;
-  } else {
-    tail = n;
-  }
-  count++;
-  return n;
+ParseNode *ParseNode::Add(char *text) {
+  ParseNode *node = new ParseNode(text);
+  node->parent = this;
+  children.Add(node, NULL);
+  return node;
 }
 
-struct Unk00592b00Tmp {
-  i32 len;
-  i32 cap;
-  char *data;
-  u32 tail[64];
-};
-
-struct Unk00592df0Obj {
-  virtual void Slot0();
-  virtual bool Slot1();
-  char pad0[0x110 - 4];
-  i32 file; // 0x110
-  char pad1[0x11c - 0x114];
-  i32 name; // 0x11c, the data pointer of the file name
-  char pad3[0x220 - 0x120];
-  i32 line; // 0x220
-  i32 col;  // 0x224
-  char pad2[4];
-  Unk00591c70Obj buf; // 0x22c
-  void FUN_00592b00(Unk00591c70Obj *out);
-  void FUN_00592de0(Unk00591c70Obj *out);
-  void Find(i32 *out, char **list);
-  void ParseInt(i32 *out);
-  void ParseFloat(f32 *out);
-  char *ReadWord() {
-    FUN_00592b00(0);
-    return buf.data;
-  }
-  f32 ReadFloat();
-  i32 ReadInt();
-  void ReadFloat2(f32 *out);
-  i32 Load(char *path);
-  void Set(const char *s);
-  void Pack(u32 *out);
-};
-
-char NuFilePeekCharUnk006deb50(int file);
-unsigned char NuFileReadUnsignedChar(int file);
-
-// The original has a /GS cookie here although the buffer is an int array.
-#pragma strict_gs_check(push, on)
+// Fills the list from the children of the node called label, or adds such a
+// node for the list.
 // FUNCTION: LEGOBATMAN 0x00592a10
-void Unk5924b0Node::Attach(const char *name, UnkList00591df0 *list) {
-  if (g_Unk00a93ff0) {
-    Unk005925a0Str key(name);
-    Unk5924b0Node *found = Find(key);
-    if (found) {
-      list->Clear();
-      for (Unk5924b0Node *c = found->child; c; c = c->next) {
-        *(char **)(c->f38 + 0x64) = f38;
-        list->InsertAfter((UnkListObj *)c->f38, 0);
+void ParseNode::SerialiseList(char *label, ISerialiseList &list) {
+  if (TreeParser::IsLoading()) {
+    TFixedString<32> key(label);
+    ParseNode *node = Find(key);
+    if (node) {
+      list.Clear();
+      for (ParseNode *child = node->children.First(); child;
+           child = child->Next()) {
+        child->object->SetParent(object);
+        list.InsertAfter(child->object, NULL);
       }
     }
   } else {
-    Unk00592840 *node = ((Unk00592840 *)this)->Add(name);
-    for (UnkListObj *e = list->head; e; e = (UnkListObj *)e->next) {
-      node->AddNode(e);
+    ParseNode *node = Add(label);
+    for (ISerialise *entry = list.First(); entry; entry = entry->Next()) {
+      node->Add(entry);
     }
   }
 }
-#pragma strict_gs_check(pop)
-
-// FUNCTION: LEGOBATMAN 0x00592b00
-void Unk00592df0Obj::FUN_00592b00(Unk00591c70Obj *out) {
-  bool done;
-  i32 c;
-  Unk00592b00Tmp tmp;
-  tmp.cap = 0x100;
-  tmp.data = (char *)tmp.tail;
-  memset(tmp.data, 0, 0x100);
-  tmp.len = NuStrLen("");
-  NuStrNCpy(tmp.data, "", tmp.len + 1);
-  Unk00591c70Obj *b = &buf;
-  b->Copy((Unk00591c70Obj *)&tmp);
-  if (file != 0 && NuFilePeekCharUnk006deb50(file) >= 0) {
-    done = false;
-    // The read stands before the loop and at its end. The compiler folds the
-    // two into one after it has chosen registers and placed the loop padding.
-    c = ((Unk_00591cf0_s *)this)->ReadChar();
-    for (;;) {
-      if (c == '"') {
-        c = ((Unk_00591cf0_s *)this)->ReadChar();
-        while (c != '"') {
-          if (b->len + 1 < b->cap) {
-            b->data[b->len] = c;
-            b->len++;
-            b->data[b->len] = 0;
-          }
-          c = ((Unk_00591cf0_s *)this)->ReadChar();
-        }
-        c = ((Unk_00591cf0_s *)this)->ReadChar();
-      }
-      if (c == ' ' || c == ',' || c <= 13 || c == ';') {
-        if (b->len > 0) {
-          done = true;
-        } else if (c == ',') {
-          done = true;
-        }
-      } else if (b->len + 1 < b->cap) {
-        b->data[b->len] = c;
-        b->len++;
-        b->data[b->len] = 0;
-      }
-      if (c == '\n') {
-        line++;
-        col = 0;
-      }
-      if (NuFilePeekCharUnk006deb50(file) < 0 || done) {
-        break;
-      }
-      c = ((Unk_00591cf0_s *)this)->ReadChar();
-    }
-  }
-  if (out != 0) {
-    {
-      Unk00591c70Obj *dst = out;
-      const char *s = buf.data;
-      memset(dst->data, 0, dst->cap);
-      dst->len = NuStrLen(s);
-      NuStrNCpy(dst->data, s, dst->len + 1);
-    }
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00592cf0
-f32 Unk00592df0Obj::ReadFloat() { return NuAToF(ReadWord()); }
-
-// FUNCTION: LEGOBATMAN 0x00592d10
-i32 Unk00592df0Obj::ReadInt() { return NuAToI(ReadWord()); }
-
-struct Unk00592d30Key {
-  char pad0[8];
-  const char *name;
-};
-struct Unk00592d30Obj {
-  virtual void v0();
-  virtual void v1();
-  virtual void v2();
-  virtual void v3();
-  virtual void v4();
-  virtual void v5();
-  virtual void v6();
-  virtual void v7();
-  virtual void *Lookup(Unk00592d30Key *k, i32 z);
-  char pad4[0x334];
-  char defnode[0x14];
-  const char *defname;
-  Unk00592840 *Get(Unk00592d30Key *k, Unk00592840 *list);
-};
-
-// FUNCTION: LEGOBATMAN 0x00592d30
-Unk00592840 *Unk00592d30Obj::Get(Unk00592d30Key *k, Unk00592840 *list) {
-  Unk00592840 *n;
-  void *r = Lookup(k, 0);
-  if (r) {
-    n = list->AddNode(r);
-    if (n) {
-      goto done;
-    }
-  }
-  if (NuStrCmp(k->name, defname) == 0) {
-    n = (Unk00592840 *)defnode;
-  } else {
-    k = (Unk00592d30Key *)k->name;
-    n = list->Add((const char *)k);
-  }
-done:
-  if (n->f38) {
-    n->f38->v1(this);
-  }
-  return n;
-}
-
-// FUNCTION: LEGOBATMAN 0x00592da0
-void Unk00592df0Obj::ReadFloat2(f32 *out) {
-  out[0] = ReadFloat();
-  out[1] = ReadFloat();
-}
-
-// FUNCTION: LEGOBATMAN 0x00592de0
-void Unk00592df0Obj::FUN_00592de0(Unk00591c70Obj *out) { FUN_00592b00(out); }
-
-// FUNCTION: LEGOBATMAN 0x00592df0
-void Unk00592df0Obj::Find(i32 *out, char **list) {
-  FUN_00592b00(0);
-  for (i32 i = 0; *list[i]; i++) {
-    char *s = list[i];
-    if (NuStrCmp(buf.data, s) == 0) {
-      *out = i;
-      return;
-    }
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00592e50
-void Unk00592df0Obj::ParseInt(i32 *out) { *out = NuAToI(ReadWord()); }
-
-// FUNCTION: LEGOBATMAN 0x00592e80
-void Unk00592df0Obj::ParseFloat(f32 *out) { *out = NuAToF(ReadWord()); }
-
-int NuAToI(const char *s);
-
-// FUNCTION: LEGOBATMAN 0x00592eb0
-void Unk00592df0Obj::Pack(u32 *out) {
-  FUN_00592b00(0);
-  const char *t = buf.data;
-  int a = NuAToI(t);
-  FUN_00592b00(0);
-  t = buf.data;
-  int b = NuAToI(t);
-  FUN_00592b00(0);
-  t = buf.data;
-  int c = NuAToI(t);
-  FUN_00592b00(0);
-  t = buf.data;
-  int d = NuAToI(t);
-  *out = (((((a << 8) | (d & 0xff)) << 8) | (c & 0xff)) << 8) | (b & 0xff);
-}
-
-// FUNCTION: LEGOBATMAN 0x00592f50
-void Unk00592df0Obj::Set(const char *s) {
-  FUN_00592b00(0);
-  if (NuStrCmp(buf.data, s) != 0) {
-    Unk_00590bc0(name, line, col - buf.len, s, buf.data);
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00592fb0
-void ChainOwnerB::Link(char *arg, u32 mask, i32 val, i32 set) {
-  if (pad_0x238[0x1c]) {
-    ChainTracked *self = (ChainTracked *)this;
-    ChainNodeW *node = (ChainNodeW *)(arg - 0x20);
-    node->low = mask;
-    node->val = val;
-    if (set) {
-      node->hi = 1;
-    } else {
-      node->hi = 0;
-    }
-    node->next = self->head;
-    node->prev = 0;
-    if (self->head) {
-      self->head->prev = (ChainNode *)node;
-    }
-    self->head = (ChainNode *)node;
-    self->WalkChain();
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00593020
-void ChainOwnerB::Unlink(char *arg, i32 unused) {
-  if (pad_0x238[0x1c]) {
-    ChainTracked *self = (ChainTracked *)this;
-    ChainNode *next = *(ChainNode **)(arg - 0x18);
-    ChainNode *node = (ChainNode *)(arg - 0x20);
-    if (next) {
-      next->prev = node->prev;
-    }
-    if (node->prev) {
-      node->prev->next = node->next;
-      self->cur = node;
-      self->WalkChain();
-    } else {
-      self->head = node->next;
-      self->cur = node;
-      self->WalkChain();
-    }
-  }
-}
-
-struct Unk00593180Obj : Unk00592df0Obj {
-  void Fn(const char *a, i32 b);
-};
-
-f32 NuAToF(char *string);
-
-struct Unk00593120Obj : Unk00592df0Obj {
-  void Fn(const char *a, f32 *out);
-};
-
-struct Unk00593080Obj : Unk00592df0Obj {
-  void Fn(Unk00592840 *list);
-};
 
 // FUNCTION: LEGOBATMAN 0x00593080
-void Unk00593080Obj::Fn(Unk00592840 *list) {
-  FUN_00592b00(0);
-  Unk00592840 *node =
-      ((Unk00592d30Obj *)this)->Get((Unk00592d30Key *)&buf, list);
-  FUN_00592b00(0);
-  while (NuStrCmp(buf.data, "begin") == 0) {
-    Fn(node);
-    FUN_00592b00(0);
-    if (NuStrCmp(buf.data, "end") == 0 && node->f38 != 0) {
-      node->f38->v2(node);
+void TreeParser::ReadObjects(ParseNode &parent) {
+  GetNextWord(NULL);
+  ParseNode *node = AddNewObject(word, parent);
+  GetNextWord(NULL);
+  while (word == "begin") {
+    ReadObjects(*node);
+    GetNextWord(NULL);
+    if (word == "end" && node->object) {
+      node->object->SerialiseParseTree(*node);
     }
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x00593120
-void Unk00593120Obj::Fn(const char *a, f32 *out) {
-  if (Slot1()) {
-    Set(a);
-    FUN_00592b00(0);
-    char *n0 = buf.data;
-    out[0] = NuAToF(n0);
-    FUN_00592b00(0);
-    char *n1 = buf.data;
-    out[1] = NuAToF(n1);
+void TreeParser::Serialise(char *label, PointF &value) {
+  if (SerialiseIn()) {
+    SerialiseSkipLabel(label);
+    Read(value);
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x00593180
-void Unk00593180Obj::Fn(const char *a, i32 b) {
-  if (Slot1()) {
-    Set(a);
-    FUN_00592b00((Unk00591c70Obj *)b);
+void TreeParser::Serialise(char *label, FixedString &value) {
+  if (SerialiseIn()) {
+    SerialiseSkipLabel(label);
+    Read(value);
   }
 }
-
-struct Unk005931b0Obj : Unk00592df0Obj {
-  void Fn(const char *a, i32 *out, char **list);
-};
 
 // FUNCTION: LEGOBATMAN 0x005931b0
-void Unk005931b0Obj::Fn(const char *a, i32 *out, char **list) {
-  if (Slot1()) {
-    Set(a);
-    Find(out, list);
+void TreeParser::Serialise(char *label, i32 &value, char **names) {
+  if (SerialiseIn()) {
+    SerialiseSkipLabel(label);
+    Read(value, names);
   }
 }
-
-struct Unk00593260Obj : Unk00592df0Obj {
-  void Fn(const char *a, u32 *out);
-};
-
-struct Unk005931e0Obj : Unk00592df0Obj {
-  void Fn(const char *a, i32 *out);
-};
-int NuAToI(const char *s);
 
 // FUNCTION: LEGOBATMAN 0x005931e0
-void Unk005931e0Obj::Fn(const char *a, i32 *out) {
-  if (Slot1()) {
-    Set(a);
-    FUN_00592b00(0);
-    const char *t = buf.data;
-    *out = NuAToI(t);
+void TreeParser::Serialise(char *label, i32 &value) {
+  if (SerialiseIn()) {
+    SerialiseSkipLabel(label);
+    Read(value);
   }
 }
 
-struct Unk00593220Obj : Unk00592df0Obj {
-  void Fn(const char *a, f32 *out);
-};
-f32 NuAToF(char *string);
-
 // FUNCTION: LEGOBATMAN 0x00593220
-void Unk00593220Obj::Fn(const char *a, f32 *out) {
-  if (Slot1()) {
-    Set(a);
-    FUN_00592b00(0);
-    char *t = buf.data;
-    *out = NuAToF(t);
+void TreeParser::Serialise(char *label, f32 &value) {
+  if (SerialiseIn()) {
+    SerialiseSkipLabel(label);
+    Read(value);
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x00593260
-void Unk00593260Obj::Fn(const char *a, u32 *out) {
-  if (Slot1()) {
-    Set(a);
-    Pack(out);
+void TreeParser::Serialise(char *label, u32 &value) {
+  if (SerialiseIn()) {
+    SerialiseSkipLabel(label);
+    Read(value);
   }
 }
 
-int NuFileOpen(char *path, int mode);
-void NuFileClose(int file);
-
 // FUNCTION: LEGOBATMAN 0x00593290
-i32 Unk00592df0Obj::Load(char *path) {
-  ((UnkList00591d20 *)((char *)this + 0x374))->Clear();
+i32 TreeParser::Load(char *path) {
+  root.children.Clear();
   file = NuFileOpen(path, 0);
   if (!file) {
-    Unk005926a0Str full(*(const char **)(pad0 + 8));
-    ((Unk00591b20Buf *)&full)->Append(path);
-    file = NuFileOpen(full.data, 0);
+    TFixedString<256> full(directory);
+    full.Append(path);
+    file = NuFileOpen(full.Data(), 0);
   }
   if (file) {
-    g_Unk00a93ff0 = 1;
+    loading = true;
     line = 1;
-    col = 0;
-    Unk005926a0Str name(path);
-    ((Unk00591c70Obj *)((char *)this + 0x114))->Copy((Unk00591c70Obj *)&name);
+    column = 0;
+    file_name = path;
     while (NuFilePeekCharUnk006deb50(file) >= 0) {
-      FUN_00592b00(0);
-      while (buf.len > 0) {
-        if (NuStrCmp(buf.data, "begin") == 0) {
-          ((Unk00593080Obj *)this)->Fn((Unk00592840 *)((char *)this + 0x338));
+      GetNextWord(NULL);
+      while (word.Length() > 0) {
+        if (word == "begin") {
+          ReadObjects(root);
         }
-        FUN_00592b00(0);
+        GetNextWord(NULL);
       }
     }
     NuFileClose(file);
@@ -1794,22 +1141,155 @@ i32 Unk00592df0Obj::Load(char *path) {
   return file;
 }
 
+// The places of these three in the exe say that they called something of this
+// object and that the call was optimised out; which isn't known.
 // FUNCTION: LEGOBATMAN 0x00593450
-void Unk_00593450(void) {}
+void Unk_00593450(void) {
+  if (0) {
+    ((TreeParser *)NULL)->Load(NULL);
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x00593460
-void Unk_00593460(void) {}
+void Unk_00593460(void) {
+  if (0) {
+    ((TreeParser *)NULL)->Load(NULL);
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x00593470
-void Unk_00593470(void) {}
+void Unk_00593470(void) {
+  if (0) {
+    ((TreeParser *)NULL)->Load(NULL);
+  }
+}
+
+// Words end at blanks, commas, semicolons and line ends, except in quotes.
+// FUNCTION: LEGOBATMAN 0x00592b00
+void TreeParser::GetNextWord(FixedString *out) {
+  bool done;
+  i32 c;
+  word = "";
+  if (file != 0 && NuFilePeekCharUnk006deb50(file) >= 0) {
+    done = false;
+    // The read stands before the loop and at its end. The compiler folds the
+    // two into one after it has chosen registers and placed the loop padding.
+    c = ReadChar();
+    for (;;) {
+      if (c == '"') {
+        c = ReadChar();
+        while (c != '"') {
+          word.Append((char)c);
+          c = ReadChar();
+        }
+        c = ReadChar();
+      }
+      if (c == ' ' || c == ',' || c <= 13 || c == ';') {
+        if (word.Length() > 0) {
+          done = true;
+        } else if (c == ',') {
+          done = true;
+        }
+      } else {
+        word.Append((char)c);
+      }
+      if (c == '\n') {
+        line++;
+        column = 0;
+      }
+      if (NuFilePeekCharUnk006deb50(file) < 0 || done) {
+        break;
+      }
+      c = ReadChar();
+    }
+  }
+  if (out != 0) {
+    *out = word;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00592cf0
+f32 TreeParser::GetNextFloat() {
+  GetNextWord(NULL);
+  return NuAToF(word.Data());
+}
+
+// FUNCTION: LEGOBATMAN 0x00592d10
+i32 TreeParser::GetNextInt() {
+  GetNextWord(NULL);
+  return NuAToI(word.Data());
+}
+
+// FUNCTION: LEGOBATMAN 0x00592d30
+ParseNode *TreeParser::AddNewObject(FixedString &type, ParseNode &parent) {
+  ParseNode *node;
+  ISerialise *object = GetNewObject(&type, NULL);
+  if (object) {
+    node = parent.Add(object);
+    if (node) {
+      goto done;
+    }
+  }
+  if (type == root.name) {
+    node = &root;
+  } else {
+    node = parent.Add(type.Data());
+  }
+done:
+  if (node->object) {
+    node->object->Serialise(*this);
+  }
+  return node;
+}
+
+// FUNCTION: LEGOBATMAN 0x00592da0
+void TreeParser::Read(PointF &value) {
+  value.x = GetNextFloat();
+  value.y = GetNextFloat();
+}
+
+// FUNCTION: LEGOBATMAN 0x00592de0
+void TreeParser::Read(FixedString &value) { GetNextWord(&value); }
+
+// The value is the index of the word in names.
+// FUNCTION: LEGOBATMAN 0x00592df0
+void TreeParser::Read(i32 &value, char **names) {
+  GetNextWord(NULL);
+  for (i32 i = 0; *names[i]; i++) {
+    if (word == names[i]) {
+      value = i;
+      return;
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00592e50
+void TreeParser::Read(i32 &value) { value = GetNextInt(); }
+
+// FUNCTION: LEGOBATMAN 0x00592e80
+void TreeParser::Read(f32 &value) { value = GetNextFloat(); }
+
+// A colour, written as alpha, blue, green, red.
+// FUNCTION: LEGOBATMAN 0x00592eb0
+void TreeParser::Read(u32 &value) {
+  i32 a = GetNextInt();
+  i32 b = GetNextInt();
+  i32 c = GetNextInt();
+  i32 d = GetNextInt();
+  value = (((((a << 8) | (d & 0xff)) << 8) | (c & 0xff)) << 8) | (b & 0xff);
+}
+
+// FUNCTION: LEGOBATMAN 0x00592f50
+void TreeParser::SerialiseSkipLabel(char *label) {
+  GetNextWord(NULL);
+  if (word != label) {
+    Unk_00590bc0(file_name.Data(), line, GetCurrentWordStartColumn(), label,
+                 word.Data());
+  }
+}
+
 // GLOBAL: LEGOBATMAN 0x00a93ff0
-extern char g_Unk00a93ff0;
-// GLOBAL: LEGOBATMAN 0x00a93ff8
-extern i32 g_unk00a93ff8;
-// GLOBAL: LEGOBATMAN 0x00a93ffc
-extern ThingManager *theThingManager;
-// GLOBAL: LEGOBATMAN 0x00a93ff0
-char g_Unk00a93ff0 = 0;
+bool TreeParser::loading = false;
 // GLOBAL: LEGOBATMAN 0x00a93ff8
 i32 g_unk00a93ff8 = 0;
 // GLOBAL: LEGOBATMAN 0x00a93ffc

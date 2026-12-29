@@ -34,6 +34,7 @@ public:
   i32 timed; // 0x0c, wrap the calls in timing bars
 
   i32 IsActionEnabled(i32 action);
+  i32 IsTimed(); // name unproven
 };
 
 class ThingManager {

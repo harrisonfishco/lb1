@@ -5,7 +5,6 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
-#include "chainnode_unk.h"
 #include "edtools/edclass_unk.h"
 #include "edtools/edref_unk.h"
 #include "emptystring_unk.h"
@@ -402,24 +401,6 @@ struct RTL_FOG_VIEW {
   nuvec_s position; // 0x20
 };
 
-// GLOBAL: LEGOBATMAN 0x02a125cc
-struct ChainPool : ChainOwnerB {
-  // Release() with a constant size, as inlined into the class deletes.
-  __forceinline void Free(void *p, i32 size) {
-    if (p != NULL) {
-      Unlink((char *)p, size);
-      i32 index = (size - 1) / 32;
-      *(ChainNodeB **)p = bucket[index];
-      bucket[index] = (ChainNodeB *)p;
-      count++;
-      bucket_count[index]++;
-    }
-  }
-};
-// GLOBAL: LEGOBATMAN 0x02a125cc
-
-extern ChainOwnerB *g_unk02a125cc;
-
 struct EdRefFog : EdRef {
   EdRefFog(char *type_name, char *member_name, i32 offset, i32 member_size,
            i32 member_attributes, EdControl *control);
@@ -459,83 +440,64 @@ struct EdRefRTL : EdRef {
                              i16 *changed);
 };
 
-struct Unk00589130 {
-  char pad[0x240];
-  unsigned *cur;
-  unsigned *end;
-  unsigned last;
-  int used;
-  int remain;
-  char *Alloc(unsigned size, unsigned align, int clear);
-};
-
 // FUNCTION: LEGOBATMAN 0x00589130
-char *Unk00589130::Alloc(unsigned size, unsigned align, int clear) {
-  char *p = 0;
-  if (size < *end - *cur) {
-    *cur = (*cur + align - 1) & ~(align - 1);
-    p = (char *)*cur;
-    *cur += size;
+char *MemoryManager::AllocMem(u32 size, i32 align, i32 clear) {
+  char *memory = NULL;
+  if (size < buffer_end->addr - buffer->addr) {
+    buffer->addr = (buffer->addr + align - 1) & ~(align - 1);
+    memory = (char *)buffer->addr;
+    buffer->addr += size;
     if (clear) {
-      memset(p, 0, size);
+      memset(memory, 0, size);
     }
     used += size;
-    remain -= size;
-    last = *cur;
+    remaining -= size;
+    last = *buffer;
   }
-  return p;
+  return memory;
 }
-struct Flag254View : Unk00589130 {
-  int GetBit();
-  int GetBit2();
-  char *Unk589130Pad(int n, unsigned align, int clear);
-};
 
 // FUNCTION: LEGOBATMAN 0x005891b0
-char *Flag254View::Unk589130Pad(int n, unsigned align, int clear) {
-  int a = n - 1 > 0 ? n - 1 : 0;
-  int total = (GetBit2() + ((a / 32) + 1) * 16) * 2 + GetBit();
-  char *p = Alloc(total, align, clear);
-  NuMemCpy(p + GetBit(), "BAADFOODBAADFOOD", GetBit2());
-  NuMemCpy(p + total - GetBit2(), "BAADFOODBAADFOOD", GetBit2());
-  return p + GetBit2() + GetBit();
+char *MemoryManager::_AllocMem(u32 size, i32 align, i32 clear) {
+  i32 last = (i32)size - 1 > 0 ? (i32)size - 1 : 0;
+  i32 total = (TrashSize() + (last / 32 + 1) * 16) * 2 + HeaderSize();
+  char *memory = AllocMem(total, align, clear);
+  NuMemCpy(memory + HeaderSize(), "BAADFOODBAADFOOD", TrashSize());
+  NuMemCpy(memory + total - TrashSize(), "BAADFOODBAADFOOD", TrashSize());
+  return memory + TrashSize() + HeaderSize();
 }
-
-struct ChainOwner2;
 
 // FUNCTION: LEGOBATMAN 0x00589260
-char *ChainOwnerB::Alloc(i32 size, i32 clear, i32 a3, i32 a4) {
-  i32 m = size - 1;
-  i32 a = ((m <= 0) - 1) & m;
-  i32 rounded = ((a / 32) + 1) * 32;
-  m = rounded - 1;
-  a = ((m <= 0) - 1) & m;
-  i32 idx = a / 32;
-  char *node;
-  if (idx < 0x8b && (node = (char *)bucket[idx]) != 0) {
-    bucket[idx] = ((ChainNodeB *)node)->next;
-    count--;
-    bucket_count[idx]--;
+char *MemoryManager::_AllocPool(u32 size, i32 clear, const char *name,
+                                i32 line) {
+  i32 last = size - 1;
+  i32 rounded = ((last > 0 ? last : 0) / 32 + 1) * 32;
+  i32 index = (rounded - 1 > 0 ? rounded - 1 : 0) / 32;
+  char *memory;
+  if (index < POOLS && (memory = (char *)pools[index]) != NULL) {
+    pools[index] = ((PoolBlock *)memory)->next;
+    pool_blocks--;
+    pool_counts[index]--;
   } else {
-    node = 0;
-    if (freeList != 0 && rounded <= peak) {
-      node = Fn590df0(rounded);
+    memory = NULL;
+    if (free_list != NULL && rounded <= largest_free) {
+      memory = RemFreeMemory(rounded);
     }
   }
-  if (node == 0) {
-    node = ((Flag254View *)this)->Unk589130Pad(rounded, 16, 1);
-    Fn591f90(count);
+  if (memory == NULL) {
+    memory = _AllocMem(rounded, 16, 1);
+    Defrag(pool_blocks);
   }
-  if (node != 0) {
-    Link(node, rounded, a3, a4);
-    if (clear != 0) {
-      memset(node, 0, rounded);
+  if (memory != NULL) {
+    AddHeader(memory, rounded, name, line);
+    if (clear) {
+      memset(memory, 0, rounded);
     }
   }
-  return node;
+  return memory;
 }
 
-// SYNTHETIC: LEGOBATMAN 0x00589330 ChainOwnerB::Release
+// SYNTHETIC: LEGOBATMAN 0x00589330 MemoryManager::FreePool
 struct Unk005896b0 : EdClassInterface {
   virtual ~Unk005896b0();
 };
@@ -615,7 +577,7 @@ void EdClassInterface::v30() {}
 // SYNTHETIC: LEGOBATMAN 0x00589570 EdRef::operator new
 
 // FUNCTION: LEGOBATMAN 0x00589590
-void ChainPush(void *p) { ((ChainPool *)g_unk02a125cc)->Free(p, 0x40); }
+void ChainPush(void *p) { g_unk02a125cc->FreePool(p, 0x40, false); }
 
 // FUNCTION: LEGOBATMAN 0x005895d0
 i32 Unk_005895d0(void) { return 0; }
@@ -788,20 +750,11 @@ void __fastcall FUN_00589920(u32 *prev) {
   table->AddType(new EdRef("Float", "Spot Cosine", 0x84, 0, 0, 0, 0));
 }
 
-// The oversized-block half of ChainOwnerB::Release, for 0x6fc0 bytes.
-__forceinline void DropBlock(ChainOwnerB *pool, char *t) {
-  pool->Unlink(t, 0x6fc0);
-  i32 r = pool->Fn590ca0((ChainNodeB *)t, 0x6fc0);
-  if (r > pool->peak) {
-    pool->peak = r;
-  }
-}
-
 // FUNCTION: LEGOBATMAN 0x0058a160
 char *RTLHelper::Get(i32 i) {
   if (tables[i] == 0) {
-    tables[i] = g_unk02a125cc->Alloc(
-        0x6fac, 1, (i32)SOURCE_DIR "\\gameapi\\rtl\\rtleditor.cpp", 0x16d);
+    tables[i] = g_unk02a125cc->_AllocPool(
+        0x6fac, 1, SOURCE_DIR "\\gameapi\\rtl\\rtleditor.cpp", 0x16d);
     *(i32 *)(tables[i] + 0x4f84) = 0;
   }
   return tables[i];
@@ -810,23 +763,19 @@ char *RTLHelper::Get(i32 i) {
 // FUNCTION: LEGOBATMAN 0x0058a1b0
 void RTLHelper::Free(i32 i) {
   if (tables[i] != 0) {
-    g_unk02a125cc->Release((ChainNodeB *)tables[i], 0x6fac, 0);
+    g_unk02a125cc->FreePool(tables[i], 0x6fac, false);
     tables[i] = 0;
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x0058a1e0
 void RTLHelper::ClearScene() {
-  char **p = tables;
-  i32 i = 0x20;
-  do {
-    char *t = *p;
-    if (t) {
-      DropBlock(g_unk02a125cc, t);
-      *p = 0;
+  for (i32 i = 0; i < 0x20; i++) {
+    if (tables[i] != 0) {
+      g_unk02a125cc->FreePool(tables[i], 0x6fac, false);
+      tables[i] = 0;
     }
-    p++;
-  } while (--i != 0);
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x0058a240
@@ -3448,7 +3397,6 @@ struct Unk58f350Light;
 void FUN_0058ba30(RTL_SET *set, VARIPTR *buffer, void *buffer_end);
 void rtlFree(RTL_LIGHT *light);
 
-struct ChainOwnerB;
 struct Unk58f350IV3 {
   i32 a, b, c;
 };
@@ -3494,8 +3442,8 @@ extern nuvec_s APIObjectZeroMomentumPC;
 void *RTLHelper::CreateObject(void *data, i32 index, i32 flags) {
   i32 slot = Placeable_CurrentLedFile;
   if (tables[slot] == 0) {
-    tables[slot] = g_unk02a125cc->Alloc(
-        0x6fac, 1, (i32)SOURCE_DIR "\\gameapi\\rtl\\rtleditor.cpp", 0x16d);
+    tables[slot] = g_unk02a125cc->_AllocPool(
+        0x6fac, 1, SOURCE_DIR "\\gameapi\\rtl\\rtleditor.cpp", 0x16d);
     *(i32 *)(tables[slot] + 0x4f84) = 0;
   }
   (*(RTL_LIGHT **)&curr_set) = (RTL_LIGHT *)tables[slot];
@@ -3599,8 +3547,8 @@ struct RtlSet0058f540 {
 static __forceinline RtlFog0058f540 *fogAlloc0058f540() {
   i32 slot = Placeable_CurrentLedFile;
   if (theRTLHelper.tables[slot] == 0) {
-    theRTLHelper.tables[slot] = g_unk02a125cc->Alloc(
-        0x6fac, 1, (i32)SOURCE_DIR "\\gameapi\\rtl\\rtleditor.cpp", 0x16d);
+    theRTLHelper.tables[slot] = g_unk02a125cc->_AllocPool(
+        0x6fac, 1, SOURCE_DIR "\\gameapi\\rtl\\rtleditor.cpp", 0x16d);
     *(i32 *)(theRTLHelper.tables[slot] + 0x4f84) = 0;
   }
   (*(char **)&curr_set) = theRTLHelper.tables[slot];

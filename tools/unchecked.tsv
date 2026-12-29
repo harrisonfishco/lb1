@@ -8,10 +8,10 @@ data	dd83e0169c946e786f3291f264b11c54	src/batman/aiactions_unk.cpp	_VuVec_Y
 data	abef9e0a294b113e6ac5c323bf918213	src/batman/aiactions_unk.cpp	_VuVec_Z
 data	6844d23b2c261a836459cb7dd4ff78bc	src/batman/aiactions_unk.cpp	_VuVec_Zero
 data	d02e0da119ca17ab4978cf84142b81e7	src/batman/aiactions_unk.cpp	_s_emptyString
-data	1a4f84f3693b4da7ddd09dda01b2c908	src/batman/creaturecrate_unk.cpp	_s_emptyString
 data	e70f21a77700df8f8107c75d61f16a5a	src/batman/hub_unk.cpp	_pMissionPacket1
 data	49aa617be48e4f7bc8ba954f6d7b961a	src/batman/pc/windows.cpp	__GUID_9a5ea990_3034_4d6f_9128_01f3c61022bc
 data	c4438951a6af7085bf49fe501dbd1d8d	src/batman/pc/windows.cpp	__GUID_e7b2fb72_d728_49b3_a5f2_18ebf5f1349e
+data	1a4f84f3693b4da7ddd09dda01b2c908	src/batman/thermaldetonators_unk.cpp	_s_emptyString
 data	e5120372268adf19b8f2c2b99cbf3e38	src/batman/unk_00477dd0.cpp	_s_emptyString
 data	13a12d4b838a39176defba730a13edca	src/batman/unk_004782f0.cpp	_kPanelZ
 data	71978857dc614d38edfae8711a7b78a6	src/batman/unk_0067aa10.cpp	__bad_alloc_Message
@@ -166,10 +166,10 @@ eh	4a962dd09e65f7fe6961c76636abeb4f	src/gameapi/unk_0058b6d0.cpp	__unwindfunclet
 eh	4bd10217f8f6b38dc419c14a7868e35d	src/gameapi/unk_0058b6d0.cpp	__unwindfunclet$?FUN_0058a880@@YIXPAI@Z$9
 eh	8849e74e39da0465c931abd87add2da9	src/gameapi/unk_0058b6d0.cpp	__unwindtable$?FUN_00589920@@YIXPAI@Z
 eh	77bdf612815041322972b59229413ea7	src/gameapi/unk_0058b6d0.cpp	__unwindtable$?FUN_0058a880@@YIXPAI@Z
-eh	38f8f477542c47243906fb7bb37bb6a9	src/gameapi/unk_005912b0.cpp	__ehfuncinfo$?AddNode@Unk00592840@@QAEPAU1@PAX@Z
-eh	fa95b6ab9261e2768ee80f7165b2e329	src/gameapi/unk_005912b0.cpp	__ehhandler$?AddNode@Unk00592840@@QAEPAU1@PAX@Z
-eh	a15893712b41c16565d3f9d24e46bed1	src/gameapi/unk_005912b0.cpp	__unwindfunclet$?AddNode@Unk00592840@@QAEPAU1@PAX@Z$0
-eh	c16f47d5e844f970cc632cd354b915ec	src/gameapi/unk_005912b0.cpp	__unwindtable$?AddNode@Unk00592840@@QAEPAU1@PAX@Z
+eh	d38a197fdace41d0e97b24e69c747b56	src/gameapi/unk_005912b0.cpp	__ehfuncinfo$?Add@ParseNode@@QAEPAV1@PAVISerialise@@@Z
+eh	76b1e3f667ce4cbc8a73e2c3a0052f99	src/gameapi/unk_005912b0.cpp	__ehhandler$?Add@ParseNode@@QAEPAV1@PAVISerialise@@@Z
+eh	e273855b1624434825aa089ac73c5adb	src/gameapi/unk_005912b0.cpp	__unwindfunclet$?Add@ParseNode@@QAEPAV1@PAVISerialise@@@Z$0
+eh	1e56798c93d519ff7e3554c31dfb3a89	src/gameapi/unk_005912b0.cpp	__unwindtable$?Add@ParseNode@@QAEPAV1@PAVISerialise@@@Z
 eh	c8da1915082d51f343c1da0ea30743f1	src/gameapi/unk_00674bd0.cpp	__ehfuncinfo$?SfxThingManager_Create@@YAXXZ
 eh	4525764043d029e3d5dd20b0e2f3bd96	src/gameapi/unk_00674bd0.cpp	__ehhandler$?SfxThingManager_Create@@YAXXZ
 eh	15936a1f6a5146b40e75e866229bba9e	src/gameapi/unk_00674bd0.cpp	__unwindfunclet$?SfxThingManager_Create@@YAXXZ$0
@@ -433,7 +433,7 @@ fn	0063e20006c8ce8cdca2d0abfedc4141	src/batman/unk_0059d680.cpp	void __cdecl `dy
 fn	a9921b5fa5fc4b441d83fbcac46f0dcf	src/batman/unk_005c3640.cpp	public: __thiscall VuMtx::VuMtx(float const *)
 fn	cc1b56e812a0d6e1b395918c88160800	src/batman/unk_005c3640.cpp	public: struct VuVec __thiscall VuVec::operator+(struct VuVec const &) const
 fn	86eaf543fea5203edad83e34d89ccae2	src/batman/unk_00608b00.cpp	float __cdecl PushblocksFabs(float)
-fn	559bc4f2e1aaf21bd4d7676570fa73e0	src/batman/unk_0060f560.cpp	char * __cdecl Unk60f560Find(struct Unk60f560Obj *)
+fn	559bc4f2e1aaf21bd4d7676570fa73e0	src/batman/unk_0060d0d0.cpp	char * __cdecl Unk60f560Find(struct Unk60f560Obj *)
 fn	52fd8f510842ecb0d5b7dd1c545b9125	src/batman/unk_00679840.cpp	float __cdecl WMBlend(float, float)
 fn	d5b24a5de7712e870a570ae7d4d6efc4	src/batman/unk_00679840.cpp	public: __thiscall WmVuVec::WmVuVec(float, float, float)
 fn	819b2bed631f80f87d3cbdddb480f79f	src/batman/unk_00679840.cpp	public: __thiscall WmVuVec::WmVuVec(void)
@@ -490,7 +490,7 @@ fn	6f375dc771fd0923423dd90be532c71c	src/gameapi/debrisall_unk.c	_LpFindPlat
 fn	ea2cc3c29425de425418d1404a22554b	src/gameapi/debrisall_unk.c	_NuFabsX
 fn	be1b6a94726db12a7c10b2ebed54a68d	src/gameapi/edtools/edtoolsall_unk.cpp	float __cdecl VuVecMagnitude(struct VuVec &)
 fn	afe9a7fda437b38d52f078a76bb7a186	src/gameapi/edtools/edtoolsall_unk.cpp	int __cdecl Unk_InlineUser_0079bb20(class EdStack<struct EdFileInputStream::Block, 8> &, class EdStack<int, 8> &, struct PlaceableInterface &)
-fn	1a2b7da5ba12efd606529908c831aa76	src/gameapi/edtools/edtoolsall_unk.cpp	public: __thiscall CSList<struct ClassObjectListEntry>::CSList<struct ClassObjectListEntry>(void)
+fn	f0154af0fe2919ae8f274e902e465860	src/gameapi/edtools/edtoolsall_unk.cpp	public: __thiscall CSListHeader<struct ClassObjectListEntry>::CSListHeader<struct ClassObjectListEntry>(void)
 fn	8f044e53ae440fb86e5e88b7b13507f8	src/gameapi/edtools/edtoolsall_unk.cpp	public: __thiscall EdVuMtx::EdVuMtx(float, float, float, float, float, float, float, float, float, float, float, float, float, float, float, float)
 fn	ca94842c595f8cb25fdfa1e196a01398	src/gameapi/edtools/edtoolsall_unk.cpp	public: __thiscall EdVuVec::EdVuVec(float, float, float, float)
 fn	9a1e4da28a2eb6258e87675e0abb9679	src/gameapi/edtools/edtoolsall_unk.cpp	public: __thiscall SceneObject::SceneObject(int)
@@ -501,8 +501,6 @@ fn	b81f6acc718d921327043de7957db32b	src/gameapi/edtools/edtoolsall_unk.cpp	publi
 fn	d90a41e7261b4159eb1d60a9be669e5e	src/gameapi/edtools/edtoolsall_unk.cpp	public: void __thiscall EdStack<int, 8>::PushChecked(int)
 fn	25570603df0f32d717a98d789be1f718	src/gameapi/edtools/edtoolsall_unk.cpp	public: void __thiscall EdStack<struct EdFileInputStream::Block, 8>::PushChecked(struct EdFileInputStream::Block)
 fn	0c960533010ade622b4283550407c329	src/gameapi/edtools/edtoolsall_unk.cpp	public: void __thiscall EdStack<struct EdViewItem *, 16>::PushChecked(struct EdViewItem *)
-fn	a2ca88ea3b5e807e0f5dff5ca817d0ce	src/gameapi/edtools/edtoolsall_unk.cpp	public: void __thiscall ScenePool::AllocStringChecked(char *&, int)
-fn	e1e49a39720e4310479b5c655fe59db5	src/gameapi/edtools/edtoolsall_unk.cpp	public: void __thiscall ScenePool::AllocStringChecked(char *&, int)
 fn	44080f6f4fea874091e3a57f7c3430d8	src/gameapi/edtools/edtoolsall_unk.cpp	struct Unk007a4660Entry * __cdecl Unk007a46d0Find(struct Unk007a4660Entry, unsigned char *)
 fn	715643a0c55c79bef1ef8cc3502293db	src/gameapi/edtools/edtoolsall_unk.cpp	struct VuVec __cdecl VuVecMake(float, float, float, float)
 fn	f97e6564238704a92d3190b323aefec7	src/gameapi/edtools/edtoolsall_unk.cpp	void __cdecl SceneDefunctObject(void *, struct EdClass *)
@@ -547,22 +545,12 @@ fn	d292087ae4a8d240a520590fed006941	src/gameapi/screen_unk.cpp	void __cdecl `dyn
 fn	9273ef749fc468dd54513e4d2c4fe35c	src/gameapi/techno_unk.cpp	int __cdecl SteerToPoint_005adc70(char *)
 fn	28904a57e38a56e3ebe9656b404c18ac	src/gameapi/unk_0058b6d0.cpp	public: virtual __thiscall FogHelper::~FogHelper(void)
 fn	44426ca77c46a860934b0f4755bf974c	src/gameapi/unk_0058b6d0.cpp	public: virtual __thiscall RTLHelper::~RTLHelper(void)
-fn	5b7d79a4bc30c6c464782019a6f339f8	src/gameapi/unk_0058b6d0.cpp	struct RtlFog0058f540 * __cdecl fogAlloc0058f540(void)
-fn	903342ada29cafb696d5719efaf124e0	src/gameapi/unk_0058b6d0.cpp	struct RtlFog0058f540 * __cdecl fogAlloc0058f540(void)
-fn	4465b65688525cec5791c729f8843f6f	src/gameapi/unk_0058b6d0.cpp	void __cdecl DropBlock(struct ChainOwnerB *, char *)
+fn	aa44f0a9348624b895ce6246d85cbaf5	src/gameapi/unk_0058b6d0.cpp	struct RtlFog0058f540 * __cdecl fogAlloc0058f540(void)
+fn	e5f9933f6fb030839dca0e7da249d926	src/gameapi/unk_0058b6d0.cpp	struct RtlFog0058f540 * __cdecl fogAlloc0058f540(void)
 fn	6a3db95ca07e9a06b777df54d2243855	src/gameapi/unk_0058b6d0.cpp	void __cdecl `dynamic atexit destructor for 'theFogHelper''(void)
 fn	b367af2b434cce92b16a51fee29b5e90	src/gameapi/unk_0058b6d0.cpp	void __cdecl `dynamic atexit destructor for 'theRTLHelper''(void)
 fn	05ff86dcc6e8d2e35282f8b1a430bd0b	src/gameapi/unk_0058b6d0.cpp	void __cdecl `dynamic initializer for 'theFogHelper''(void)
 fn	6670966477098163dfc3fa81eeafc9f5	src/gameapi/unk_0058b6d0.cpp	void __cdecl `dynamic initializer for 'theRTLHelper''(void)
-fn	4b948efcdb9e44ca10b0ba20bac8d168	src/gameapi/unk_005912b0.cpp	int __cdecl Bit(struct ChainOwnerB *)
-fn	329b068ba75a3cb1af68920be6f7a4e0	src/gameapi/unk_005912b0.cpp	int __cdecl Bit2(struct ChainOwnerB *)
-fn	630e5bc86dbb158667f5f422abcbd302	src/gameapi/unk_005912b0.cpp	public: __thiscall Unk00592790Link::Unk00592790Link(void)
-fn	705d5ae4481924bd30cf8fbf643c7158	src/gameapi/unk_005912b0.cpp	public: __thiscall Unk00592790Node::Unk00592790Node(void)
-fn	d3a0f8b1dc72b02faa48daa440447e6d	src/gameapi/unk_005912b0.cpp	public: __thiscall Unk_00591e50Node::Unk_00591e50Node(void)
-fn	6d3a7d377c318bfebf3867ace0b1bf4d	src/gameapi/unk_005912b0.cpp	public: char * __thiscall Unk00592df0Obj::ReadWord(void)
-fn	4e3c60644f5d2a2adddb2257d7fbbafc	src/gameapi/unk_005912b0.cpp	public: struct Unk00592790Node * __thiscall Unk00592790Link::Links(void)
-fn	72a554380f228b631db9ca6f8129a9a7	src/gameapi/unk_005912b0.cpp	public: unsigned int __thiscall Unk00591ff0Obj::HeadGuardSize(void)
-fn	287994b758ef6151ba48db112b75f81b	src/gameapi/unk_005912b0.cpp	public: unsigned int __thiscall Unk00591ff0Obj::TailGuardSize(void)
 fn	92f4fe50cdf89e25bcb19571333ac7ff	src/gameapi/unk_005a63c0.cpp	int __cdecl Unk5a73d0_Wants(struct Unk5a73d0Player *, struct Unk5a73d0Ent *)
 fn	aac9be12278597fa7718434e86a91815	src/gameapi/unk_005d5590.cpp	int __cdecl Unk_005d75d0_Has(struct Unk5d75d0Char_s *)
 fn	9b1b82c16f7e0db1420300b0f9265d02	src/gameapi/unk_005d5590.cpp	void __cdecl `dynamic initializer for 'g_unk00ac6f4c''(void)
@@ -866,8 +854,6 @@ ref	gog:7408d7:_raise	src/batman/cnuconsole_unk.cpp	_raise
 ref	steam:7408d7:_raise	src/batman/cnuconsole_unk.cpp	_raise
 ref	gog:7404c3:_vsprintf	src/batman/cnuconsole_unk.cpp	_vsprintf
 ref	steam:7404c3:_vsprintf	src/batman/cnuconsole_unk.cpp	_vsprintf
-ref	gog:43a870:?NuSinApprox@@YAMH@Z	src/batman/creaturecrate_unk.cpp	float __cdecl NuSinApprox(int)
-ref	steam:43a870:?NuSinApprox@@YAMH@Z	src/batman/creaturecrate_unk.cpp	float __cdecl NuSinApprox(int)
 ref	gog:73cd40:__chkstk	src/batman/credits_unk.cpp	__chkstk
 ref	steam:73cd40:__chkstk	src/batman/credits_unk.cpp	__chkstk
 ref	gog:73cf00:_memcpy	src/batman/credits_unk.cpp	_memcpy
@@ -1028,6 +1014,8 @@ ref	gog:404330:?NuSinApprox@@YAMH@Z	src/batman/pcbatman.cpp	float __cdecl NuSinA
 ref	steam:404330:?NuSinApprox@@YAMH@Z	src/batman/pcbatman.cpp	float __cdecl NuSinApprox(int)
 ref	gog:4044f0:?NuPrim2DAddCLR@@YAXI@Z	src/batman/pcbatman.cpp	void __cdecl NuPrim2DAddCLR(unsigned int)
 ref	steam:4044f0:?NuPrim2DAddCLR@@YAXI@Z	src/batman/pcbatman.cpp	void __cdecl NuPrim2DAddCLR(unsigned int)
+ref	gog:43a870:?NuSinApprox@@YAMH@Z	src/batman/players_unk.cpp	float __cdecl NuSinApprox(int)
+ref	steam:43a870:?NuSinApprox@@YAMH@Z	src/batman/players_unk.cpp	float __cdecl NuSinApprox(int)
 ref	gog:48b6a0:?NuSinApprox@@YAMH@Z	src/batman/powerup_unk.cpp	float __cdecl NuSinApprox(int)
 ref	steam:48b6a0:?NuSinApprox@@YAMH@Z	src/batman/powerup_unk.cpp	float __cdecl NuSinApprox(int)
 ref	gog:4e3390:?NuSinApprox@@YAMH@Z	src/batman/radio_unk.cpp	float __cdecl NuSinApprox(int)
@@ -1222,8 +1210,8 @@ ref	gog:86b120:?deadzone@?1??UpdateInputs@InteractiveDisplayManager@@QAEXXZ@4MB	
 ref	steam:86b120:?deadzone@?1??UpdateInputs@InteractiveDisplayManager@@QAEXXZ@4MB	src/batman/unk_006000c0.cpp	float const `public: void __thiscall InteractiveDisplayManager::UpdateInputs(void)'::`2'::deadzone
 ref	gog:608b20:?NuSinApprox@@YAMH@Z	src/batman/unk_00608b00.cpp	float __cdecl NuSinApprox(int)
 ref	steam:608b20:?NuSinApprox@@YAMH@Z	src/batman/unk_00608b00.cpp	float __cdecl NuSinApprox(int)
-ref	gog:60d030:?NuSinApprox@@YAMH@Z	src/batman/unk_0060f560.cpp	float __cdecl NuSinApprox(int)
-ref	steam:60d030:?NuSinApprox@@YAMH@Z	src/batman/unk_0060f560.cpp	float __cdecl NuSinApprox(int)
+ref	gog:60d030:?NuSinApprox@@YAMH@Z	src/batman/unk_0060d0d0.cpp	float __cdecl NuSinApprox(int)
+ref	steam:60d030:?NuSinApprox@@YAMH@Z	src/batman/unk_0060d0d0.cpp	float __cdecl NuSinApprox(int)
 ref	gog:86f0d8:?tbl@?4??Unk0067abf0@PointerDisplay@@QAEXMM@Z@4QBMB	src/batman/unk_0067abd0.cpp	float const *const `public: void __thiscall PointerDisplay::Unk0067abf0(float, float)'::`5'::tbl
 ref	steam:86f0d8:?tbl@?4??Unk0067abf0@PointerDisplay@@QAEXMM@Z@4QBMB	src/batman/unk_0067abd0.cpp	float const *const `public: void __thiscall PointerDisplay::Unk0067abf0(float, float)'::`5'::tbl
 ref	gog:67c070:?NuSinApprox@@YAMH@Z	src/batman/unk_0067c070.cpp	float __cdecl NuSinApprox(int)
@@ -1264,6 +1252,16 @@ ref	gog:6a10f0:?NuFdiv@@YAMMM@Z	src/gameapi/ai/aisys/AIBugPit.cpp	float __cdecl 
 ref	steam:6a10f0:?NuFdiv@@YAMMM@Z	src/gameapi/ai/aisys/AIBugPit.cpp	float __cdecl NuFdiv(float, float)
 ref	gog:6a12c0:?NuSinApprox@@YAMH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	float __cdecl NuSinApprox(int)
 ref	steam:6a12c0:?NuSinApprox@@YAMH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	float __cdecl NuSinApprox(int)
+ref	gog:589260:?Alloc@ChainOwnerB@@QAEPADHHHH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	public: char * __thiscall ChainOwnerB::Alloc(int, int, int, int)
+ref	steam:589260:?Alloc@ChainOwnerB@@QAEPADHHHH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	public: char * __thiscall ChainOwnerB::Alloc(int, int, int, int)
+ref	gog:590ca0:?Fn590ca0@ChainOwnerB@@QAEHPAUChainNodeB@@H@Z	src/gameapi/ai/aisys/AIBugPit.cpp	public: int __thiscall ChainOwnerB::Fn590ca0(struct ChainNodeB *, int)
+ref	steam:590ca0:?Fn590ca0@ChainOwnerB@@QAEHPAUChainNodeB@@H@Z	src/gameapi/ai/aisys/AIBugPit.cpp	public: int __thiscall ChainOwnerB::Fn590ca0(struct ChainNodeB *, int)
+ref	gog:591f90:?Fn591f90@ChainOwnerB@@QAEXH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	public: void __thiscall ChainOwnerB::Fn591f90(int)
+ref	steam:591f90:?Fn591f90@ChainOwnerB@@QAEXH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	public: void __thiscall ChainOwnerB::Fn591f90(int)
+ref	gog:589330:?Release@ChainOwnerB@@QAEXPAUChainNodeB@@HD@Z	src/gameapi/ai/aisys/AIBugPit.cpp	public: void __thiscall ChainOwnerB::Release(struct ChainNodeB *, int, char)
+ref	steam:589330:?Release@ChainOwnerB@@QAEXPAUChainNodeB@@HD@Z	src/gameapi/ai/aisys/AIBugPit.cpp	public: void __thiscall ChainOwnerB::Release(struct ChainNodeB *, int, char)
+ref	gog:593020:?Unlink@ChainOwnerB@@QAEXPADH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	public: void __thiscall ChainOwnerB::Unlink(char *, int)
+ref	steam:593020:?Unlink@ChainOwnerB@@QAEXPADH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	public: void __thiscall ChainOwnerB::Unlink(char *, int)
 ref	gog:6a1180:?NuASin@@YAFM@Z	src/gameapi/ai/aisys/AIBugPit.cpp	short __cdecl NuASin(float)
 ref	steam:6a1180:?NuASin@@YAFM@Z	src/gameapi/ai/aisys/AIBugPit.cpp	short __cdecl NuASin(float)
 ref	gog:595ec0:?NuFdiv@@YAMMM@Z	src/gameapi/apiobject_unk.cpp	float __cdecl NuFdiv(float, float)
@@ -1530,14 +1528,14 @@ ref	gog:588cd0:?NuSinApprox@@YAMH@Z	src/gameapi/unk_0058b6d0.cpp	float __cdecl N
 ref	steam:588cd0:?NuSinApprox@@YAMH@Z	src/gameapi/unk_0058b6d0.cpp	float __cdecl NuSinApprox(int)
 ref	gog:589050:?NuMtxCopyInline@@YAXPAM0@Z	src/gameapi/unk_0058b6d0.cpp	void __cdecl NuMtxCopyInline(float *, float *)
 ref	steam:589050:?NuMtxCopyInline@@YAXPAM0@Z	src/gameapi/unk_0058b6d0.cpp	void __cdecl NuMtxCopyInline(float *, float *)
-ref	gog:849e2b:__ehhandler$?AddNode@Unk00592840@@QAEPAU1@PAX@Z	src/gameapi/unk_005912b0.cpp	__ehhandler$?AddNode@Unk00592840@@QAEPAU1@PAX@Z
-ref	steam:849e2b:__ehhandler$?AddNode@Unk00592840@@QAEPAU1@PAX@Z	src/gameapi/unk_005912b0.cpp	__ehhandler$?AddNode@Unk00592840@@QAEPAU1@PAX@Z
+ref	gog:849e2b:__ehhandler$?Add@ParseNode@@QAEPAV1@PAVISerialise@@@Z	src/gameapi/unk_005912b0.cpp	__ehhandler$?Add@ParseNode@@QAEPAV1@PAVISerialise@@@Z
+ref	steam:849e2b:__ehhandler$?Add@ParseNode@@QAEPAV1@PAVISerialise@@@Z	src/gameapi/unk_005912b0.cpp	__ehhandler$?Add@ParseNode@@QAEPAV1@PAVISerialise@@@Z
 ref	gog:86855c:??_7BaseThing@@6B@	src/gameapi/unk_005912b0.cpp	const BaseThing::`vftable'
 ref	steam:86855c:??_7BaseThing@@6B@	src/gameapi/unk_005912b0.cpp	const BaseThing::`vftable'
+ref	gog:8686b4:??_7ParseNode@@6B@	src/gameapi/unk_005912b0.cpp	const ParseNode::`vftable'
+ref	steam:8686b4:??_7ParseNode@@6B@	src/gameapi/unk_005912b0.cpp	const ParseNode::`vftable'
 ref	gog:868590:??_7ThingManager@@6B@	src/gameapi/unk_005912b0.cpp	const ThingManager::`vftable'
 ref	steam:868590:??_7ThingManager@@6B@	src/gameapi/unk_005912b0.cpp	const ThingManager::`vftable'
-ref	gog:8686b4:??_7Unk00592840@@6B@	src/gameapi/unk_005912b0.cpp	const Unk00592840::`vftable'
-ref	steam:8686b4:??_7Unk00592840@@6B@	src/gameapi/unk_005912b0.cpp	const Unk00592840::`vftable'
 ref	gog:5a63e0:?NuSinApprox@@YAMH@Z	src/gameapi/unk_005a63c0.cpp	float __cdecl NuSinApprox(int)
 ref	steam:5a63e0:?NuSinApprox@@YAMH@Z	src/gameapi/unk_005a63c0.cpp	float __cdecl NuSinApprox(int)
 ref	gog:5b2d00:?NuSinApprox@@YAMH@Z	src/gameapi/unk_005b2ce0.cpp	float __cdecl NuSinApprox(int)

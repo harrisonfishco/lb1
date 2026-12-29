@@ -59,7 +59,7 @@ typedef void (*EdTypeSerialiseFn)(EdStream &stream, void *data, i32 size,
 typedef void (*EdTypeConvertFn)(i32 type, void *data, i32 size, void *source,
                                 i32 source_size);
 
-extern ChainOwnerB *g_unk02a125cc;
+extern MemoryManager *g_unk02a125cc;
 
 // GLOBAL: LEGOBATMAN 0x02a12598
 extern i32 g_unk02a12598[8]; // saga BaseEditor::blockStart
@@ -763,64 +763,7 @@ public:
 // Included here: its in-class bodies come out at this place.
 struct EdRef;
 
-template <class T> class CSList {
-public:
-  CSList() : first(NULL), last(NULL), count(0) {}
-  T *First() const { return first; }
-  T *Last() const { return last; }
-  void Clear() {
-    last = NULL;
-    first = NULL;
-    count = 0;
-  }
-  // A NULL position appends at the tail.
-  void InsertAfter(T *entry, T *position) {
-    if (position != NULL) {
-      entry->previous = position;
-      entry->next = position->next;
-      if (position->next != NULL) {
-        position->next->previous = entry;
-      } else {
-        last = entry;
-      }
-      position->next = entry;
-      count++;
-    } else {
-      entry->next = NULL;
-      entry->previous = last;
-      if (last != NULL) {
-        last->next = entry;
-      }
-      last = entry;
-      if (first == NULL) {
-        first = entry;
-      }
-      count++;
-    }
-  }
-  void Remove(T *entry) {
-    if (entry->next != NULL) {
-      entry->next->previous = entry->previous;
-    } else {
-      last = entry->previous;
-    }
-    if (entry->previous != NULL) {
-      entry->previous->next = entry->next;
-    } else {
-      first = entry->next;
-    }
-    entry->next = NULL;
-    entry->previous = NULL;
-    count--;
-  }
-  i32 Count() const { return count; }
-
-  T *first;
-  T *last;
-  i32 count;
-};
-
-struct EdRefList : public CSList<EdRef> {};
+struct EdRefList : public CSListHeader<EdRef> {};
 
 #include "edref_unk.h"
 
@@ -862,7 +805,7 @@ struct EdClass { // size 0x28
   };
   u32 unknown_08;
   EdRefList members;                  // 0x0c
-  CSList<EdView> views;               // 0x18
+  CSListHeader<EdView> views;         // 0x18
   EdClassInterface *object_interface; // 0x24
   i32 HasFlags(i32 mask);
   void Serialise(EdStream &stream, i32 *class_mapping);
@@ -918,7 +861,7 @@ struct EdObjectNotifier {
 };
 
 struct EdDefunctListEntry;
-struct EdDefunctList : public CSList<EdDefunctListEntry> {
+struct EdDefunctList : public CSListHeader<EdDefunctListEntry> {
   EdDefunctList();
   void ReviveAll(i32 flags);
 };
@@ -1021,42 +964,30 @@ struct EdRegistry { // size 0x60
 // FUNCTION: LEGOBATMAN 0x00795f40
 i32 EdRegistry::GetTable14Count() { return table_14_count; }
 
-// The pool as the class deletes use it: returns a block of an already rounded
-// size to the free list for that size.
-struct ScenePool : public ChainOwnerB {
-  // A string block with its capacity (rounded up to 32) in the first byte.
-  __forceinline void AllocStringChecked(char *&out, i32 size) {
-    i32 last = ((size - 1) > 0 ? (size - 1) : 0);
-    out = Alloc(size, 1, (i32)SOURCE_DIR "\\gameapi\\edlevel\\edstring.cpp",
-                0x28);
-    *out = (char)((last / 32 + 1) * 32);
-  }
-};
-
 struct EdViewItem : public CSListLink<EdViewItem> { // size 0x20
   static void *operator new(size_t size) {
-    return g_unk02a125cc->Alloc(size, 1, (i32) "EdViewItem", 0);
+    return g_unk02a125cc->_AllocPool(size, 1, "EdViewItem", 0);
   }
   static void operator delete(void *memory);
 
   EdViewItem();
 
-  EdString name;            // 0x08
-  u32 unknown_0c;           // 0x0c
-  u32 unknown_10;           // 0x10
-  CSList<EdViewItem> items; // 0x14
+  EdString name;                  // 0x08
+  u32 unknown_0c;                 // 0x0c
+  u32 unknown_10;                 // 0x10
+  CSListHeader<EdViewItem> items; // 0x14
 };
 
 // SYNTHETIC: LEGOBATMAN 0x00795f50 EdViewItem::operator new
 
 // SYNTHETIC: LEGOBATMAN 0x00795f70 EdViewItem::operator delete
 void EdViewItem::operator delete(void *memory) {
-  g_unk02a125cc->Release((ChainNodeB *)memory, 0x20, 0);
+  g_unk02a125cc->FreePool(memory, 0x20, false);
 }
 
 struct EdView : public CSListLink<EdView> { // size 0x54
   static void *operator new(size_t size) {
-    return g_unk02a125cc->Alloc(size, 1, (i32) "EdView", 0);
+    return g_unk02a125cc->_AllocPool(size, 1, "EdView", 0);
   }
   static void operator delete(void *memory);
 
@@ -1076,7 +1007,7 @@ struct EdView : public CSListLink<EdView> { // size 0x54
 
 // SYNTHETIC: LEGOBATMAN 0x00795fd0 EdView::operator delete
 void EdView::operator delete(void *memory) {
-  g_unk02a125cc->Release((ChainNodeB *)memory, 0x60, 0);
+  g_unk02a125cc->FreePool(memory, 0x60, false);
 }
 
 // FUNCTION: LEGOBATMAN 0x00796010
@@ -1148,7 +1079,7 @@ i32 ClassObject::IsSame(ClassObject &other) {
 i32 Unk_007960d0(void) { return 0; }
 
 struct ClassObjectListEntry;
-struct ClassObjectList : public CSList<ClassObjectListEntry> {
+struct ClassObjectList : public CSListHeader<ClassObjectListEntry> {
   ClassObjectList();
   i32 IsInList(ClassObject object);
   i32 IsInList(void *object, EdRef *reference);
@@ -1161,7 +1092,7 @@ struct ClassObjectListEntry : public CSListLink<ClassObjectListEntry> {
   ClassObject object; // 0x8
 };
 
-struct BaseEditorList : public CSList<BaseEditor> {
+struct BaseEditorList : public CSListHeader<BaseEditor> {
   BaseEditorList();
 };
 
@@ -1328,15 +1259,15 @@ struct PlaceableInterface : EdClassInterface {
 // SYNTHETIC: LEGOBATMAN 0x00796290 PlaceableInterface::GetSceneId
 // SYNTHETIC: LEGOBATMAN 0x007962a0 PlaceableInterface::~PlaceableInterface
 
-#define EDSPLINE_FILE ((i32)SOURCE_DIR "\\gameapi\\edlevel\\edspline.cpp")
+#define EDSPLINE_FILE SOURCE_DIR "\\gameapi\\edlevel\\edspline.cpp"
 
 class SplinePointBlock : public CSListLink<SplinePointBlock> { // size 0x18
 public:
   static void *operator new(size_t size) {
-    return g_unk02a125cc->Alloc(size, 1, (i32) "SplinePointBlock", 0);
+    return g_unk02a125cc->_AllocPool(size, 1, "SplinePointBlock", 0);
   }
   static void operator delete(void *memory) {
-    g_unk02a125cc->Release((ChainNodeB *)memory, 0x20, 0);
+    g_unk02a125cc->FreePool(memory, 0x20, false);
   }
   SplinePointBlock();
   SplinePointBlock(i32 requested_capacity);
@@ -1350,7 +1281,7 @@ public:
 // SYNTHETIC: LEGOBATMAN 0x007962d0 SplinePointBlock::operator delete
 
 // from saga-pc editor/edlevelall.cpp
-struct SplinePointList : public CSList<SplinePointBlock> {
+struct SplinePointList : public CSListHeader<SplinePointBlock> {
   i32 Count();
   void AddPoint(VuVec &point);
   void Clear();
@@ -1371,10 +1302,10 @@ void SplinePointList::SetArray(SplinePointArray *value) { array = value; }
 
 struct SplineKnot : public CSListLink<SplineKnot> { // size 0x50
   static void *operator new(size_t size) {
-    return g_unk02a125cc->Alloc(size, 1, (i32) "SplineKnot", 0);
+    return g_unk02a125cc->_AllocPool(size, 1, "SplineKnot", 0);
   }
   static void operator delete(void *memory) {
-    g_unk02a125cc->Release((ChainNodeB *)memory, 0x60, 0);
+    g_unk02a125cc->FreePool(memory, 0x60, false);
   }
   SplineKnot() { led_file = Placeable_CurrentLedFile; }
   void Smooth();
@@ -1388,7 +1319,7 @@ struct SplineKnot : public CSListLink<SplineKnot> { // size 0x50
 // SYNTHETIC: LEGOBATMAN 0x00796320 SplineKnot::operator new
 // SYNTHETIC: LEGOBATMAN 0x00796340 SplineKnot::operator delete
 
-struct SplineKnotList : public CSList<SplineKnot> {
+struct SplineKnotList : public CSListHeader<SplineKnot> {
   i32 GetPoint(i32 index, VuVec &point);
   ~SplineKnotList() {
     SplineKnot *knot;
@@ -1404,10 +1335,10 @@ class SplineObject : public Placeable, // size 0x60
                      public CSListLink<SplineObject> {
 public:
   static void *operator new(size_t size) {
-    return g_unk02a125cc->Alloc(size, 1, (i32) "SplineObject", 0);
+    return g_unk02a125cc->_AllocPool(size, 1, "SplineObject", 0);
   }
   static void operator delete(void *memory) {
-    g_unk02a125cc->Release((ChainNodeB *)memory, 0x60, 0);
+    g_unk02a125cc->FreePool(memory, 0x60, false);
   }
   SplineObject() {}
   virtual ~SplineObject() {}
@@ -1444,7 +1375,7 @@ public:
 // SYNTHETIC: LEGOBATMAN 0x00796380 SplineObject::operator new
 // SYNTHETIC: LEGOBATMAN 0x007963a0 SplineObject::operator delete
 
-struct SplineObjectList : public CSList<SplineObject> {};
+struct SplineObjectList : public CSListHeader<SplineObject> {};
 
 struct SplineHelper : public PlaceableInterface { // size 0x20
   SplineHelper() : auto_generate_points(1) {}
@@ -1492,7 +1423,7 @@ struct KnotHelper : public EdClassInterface { // size 0x14
 
 struct EdSystem {
   EdSystem();
-  CSList<EdSubSystem> subsystems;
+  CSListHeader<EdSubSystem> subsystems;
 
   void RegisterSubSystem(EdSubSystem *subsystem);
   void Initalise(VARIPTR &buffer, VARIPTR &buffer_end, i32 from_front);
@@ -1560,10 +1491,10 @@ public:
   // The body of SceneObject() again, inlined where LoadSlot constructs one.
   __forceinline SceneObject(i32 owned);
   static void *operator new(size_t size) {
-    return g_unk02a125cc->Alloc(size, 1, (i32) "SceneObject", 0);
+    return g_unk02a125cc->_AllocPool(size, 1, "SceneObject", 0);
   }
   static void operator delete(void *memory) {
-    g_unk02a125cc->Release((ChainNodeB *)memory, 0x40, 0);
+    g_unk02a125cc->FreePool(memory, 0x40, false);
   }
   virtual Placeable *Clone(i32 attributes) const;
   i32 GetEditorOwned();
@@ -1577,7 +1508,7 @@ public:
 // FUNCTION: LEGOBATMAN 0x00796500
 i32 SceneObject::GetEditorOwned() { return editor_owned; }
 
-struct SceneInstanceList : public CSList<SceneInstance> {};
+struct SceneInstanceList : public CSListHeader<SceneInstance> {};
 
 // TCS layout, from saga-pc editor/edlevelall.cpp; the getters copy into the
 // caller's buffer instead of returning a pointer.
@@ -1586,10 +1517,10 @@ class SceneInstance : public SceneObject,
 public:
   SceneInstance();
   static void *operator new(size_t size) {
-    return g_unk02a125cc->Alloc(size, 1, (i32) "SceneInstance", 0);
+    return g_unk02a125cc->_AllocPool(size, 1, "SceneInstance", 0);
   }
   static void operator delete(void *memory) {
-    g_unk02a125cc->Release((ChainNodeB *)memory, 0xe0, 0);
+    g_unk02a125cc->FreePool(memory, 0xe0, false);
   }
   virtual const char *GetName() const {
     return name.data != NULL ? name.data + 1 : NULL;
@@ -1948,7 +1879,7 @@ static i32 NewMtl = 0;
 NUMTX *NewMtx = 0;
 
 // GLOBAL: LEGOBATMAN 0x02a125cc
-ChainOwnerB *g_unk02a125cc = 0;
+MemoryManager *g_unk02a125cc = 0;
 
 // GLOBAL: LEGOBATMAN 0x02a125d8
 i32 g_unk02a125d8 = 0; // "Char"
@@ -3076,7 +3007,7 @@ void LevelEditor::Display(ThingRenderData *data) {}
 // FUNCTION: LEGOBATMAN 0x00798d40
 inline EdString::~EdString() {
   if (data != NULL)
-    g_unk02a125cc->Release((ChainNodeB *)data, *(u8 *)data, 0);
+    g_unk02a125cc->FreePool(data, *(u8 *)data, false);
 }
 
 // from saga-pc editor/edlevelall.cpp
@@ -3085,15 +3016,19 @@ void EdString::Set(const char *value) {
   if (value != NULL) {
     u32 size = NuStrLen(value) + 2;
     if (data != NULL && size > *(u8 *)data) {
-      g_unk02a125cc->Release((ChainNodeB *)data, *(u8 *)data, 0);
+      g_unk02a125cc->FreePool(data, *(u8 *)data, false);
       data = NULL;
     }
     if (data == NULL) {
-      ((ScenePool *)g_unk02a125cc)->AllocStringChecked(data, size);
+      // The first byte holds the capacity, rounded up to 32.
+      i32 last = (i32)size - 1 > 0 ? (i32)size - 1 : 0;
+      data = g_unk02a125cc->_AllocPool(
+          size, 1, SOURCE_DIR "\\gameapi\\edlevel\\edstring.cpp", 0x28);
+      *data = (char)((last / 32 + 1) * 32);
     }
     NuStrNCpy(data + 1, value, 250);
   } else if (data != NULL) {
-    g_unk02a125cc->Release((ChainNodeB *)data, *(u8 *)data, 0);
+    g_unk02a125cc->FreePool(data, *(u8 *)data, false);
     data = NULL;
   }
 }
@@ -4338,7 +4273,7 @@ void Unk_0079b0b0(void) {}
 // FUNCTION: LEGOBATMAN 0x0079b0c0
 SplinePointBlock::~SplinePointBlock() {
   if (points != NULL) {
-    g_unk02a125cc->Release((ChainNodeB *)points, capacity * sizeof(VuVec), 0);
+    g_unk02a125cc->FreePool(points, capacity * sizeof(VuVec), false);
   }
 }
 
@@ -4646,69 +4581,69 @@ i32 LineToSphereIntersection(VuVec &origin, VuVec &direction, VuVec &center,
 // SYNTHETIC: LEGOBATMAN 0x0079bb90 EdStack<int, 8>::EdStack<int, 8>
 // SYNTHETIC: LEGOBATMAN 0x0079bba0 EdStack<int, 8>::Push
 // SYNTHETIC: LEGOBATMAN 0x0079bbc0 EdStack<int, 8>::Pop
-// SYNTHETIC: LEGOBATMAN 0x0079bbd0 CSList<struct EdRef>::First
-// SYNTHETIC: LEGOBATMAN 0x0079bbe0 CSList<struct EdRef>::InsertAfter
+// SYNTHETIC: LEGOBATMAN 0x0079bbd0 CSListHeader<struct EdRef>::First
+// SYNTHETIC: LEGOBATMAN 0x0079bbe0 CSListHeader<struct EdRef>::InsertAfter
 // SYNTHETIC: LEGOBATMAN 0x0079bc50 CSListLink<struct EdRef>::CSListLink<struct EdRef>
 // SYNTHETIC: LEGOBATMAN 0x0079bc70 CSListLink<struct EdRef>::Next
-// SYNTHETIC: LEGOBATMAN 0x0079bc80 CSList<struct EdView>::First
-// SYNTHETIC: LEGOBATMAN 0x0079bc90 CSList<struct EdView>::InsertAfter
+// SYNTHETIC: LEGOBATMAN 0x0079bc80 CSListHeader<struct EdView>::First
+// SYNTHETIC: LEGOBATMAN 0x0079bc90 CSListHeader<struct EdView>::InsertAfter
 // SYNTHETIC: LEGOBATMAN 0x0079bcf0 CSListLink<struct EdView>::CSListLink<struct EdView>
-// SYNTHETIC: LEGOBATMAN 0x0079bd10 CSList<struct EdDefunctListEntry>::CSList<struct EdDefunctListEntry>
-// SYNTHETIC: LEGOBATMAN 0x0079bd20 CSList<struct EdDefunctListEntry>::First
-// SYNTHETIC: LEGOBATMAN 0x0079bd30 CSList<struct EdDefunctListEntry>::InsertAfter
-// SYNTHETIC: LEGOBATMAN 0x0079bd90 CSList<struct EdDefunctListEntry>::Remove
+// SYNTHETIC: LEGOBATMAN 0x0079bd10 CSListHeader<struct EdDefunctListEntry>::CSListHeader<struct EdDefunctListEntry>
+// SYNTHETIC: LEGOBATMAN 0x0079bd20 CSListHeader<struct EdDefunctListEntry>::First
+// SYNTHETIC: LEGOBATMAN 0x0079bd30 CSListHeader<struct EdDefunctListEntry>::InsertAfter
+// SYNTHETIC: LEGOBATMAN 0x0079bd90 CSListHeader<struct EdDefunctListEntry>::Remove
 // SYNTHETIC: LEGOBATMAN 0x0079bdd0 CSListLink<struct EdDefunctListEntry>::CSListLink<struct EdDefunctListEntry>
-// SYNTHETIC: LEGOBATMAN 0x0079bdf0 CSList<struct EdViewItem>::CSList<struct EdViewItem>
-// SYNTHETIC: LEGOBATMAN 0x0079be00 CSList<struct EdViewItem>::InsertAfter
+// SYNTHETIC: LEGOBATMAN 0x0079bdf0 CSListHeader<struct EdViewItem>::CSListHeader<struct EdViewItem>
+// SYNTHETIC: LEGOBATMAN 0x0079be00 CSListHeader<struct EdViewItem>::InsertAfter
 // SYNTHETIC: LEGOBATMAN 0x0079be60 CSListLink<struct EdViewItem>::CSListLink<struct EdViewItem>
 // SYNTHETIC: LEGOBATMAN 0x0079be80 CSListLink<struct EdView>::Next
 // SYNTHETIC: LEGOBATMAN 0x0079be90 EdStack<struct EdViewItem *, 16>::EdStack<struct EdViewItem *, 16>
 // SYNTHETIC: LEGOBATMAN 0x0079bea0 EdStack<struct EdViewItem *, 16>::Push
 // SYNTHETIC: LEGOBATMAN 0x0079bec0 EdStack<struct EdViewItem *, 16>::Pop
 // SYNTHETIC: LEGOBATMAN 0x0079bed0 EdStack<struct EdViewItem *, 16>::Top
-// SYNTHETIC: LEGOBATMAN 0x0079bee0 CSList<struct ClassObjectListEntry>::First
+// SYNTHETIC: LEGOBATMAN 0x0079bee0 CSListHeader<struct ClassObjectListEntry>::First
 // SYNTHETIC: LEGOBATMAN 0x0079bef0 CSListLink<struct ClassObjectListEntry>::Next
-// SYNTHETIC: LEGOBATMAN 0x0079bf00 CSList<class BaseEditor>::CSList<class BaseEditor>
-// SYNTHETIC: LEGOBATMAN 0x0079bf10 CSList<class BaseEditor>::First
-// SYNTHETIC: LEGOBATMAN 0x0079bf20 CSList<class BaseEditor>::InsertAfter
-// SYNTHETIC: LEGOBATMAN 0x0079bf90 CSList<class BaseEditor>::Count
+// SYNTHETIC: LEGOBATMAN 0x0079bf00 CSListHeader<class BaseEditor>::CSListHeader<class BaseEditor>
+// SYNTHETIC: LEGOBATMAN 0x0079bf10 CSListHeader<class BaseEditor>::First
+// SYNTHETIC: LEGOBATMAN 0x0079bf20 CSListHeader<class BaseEditor>::InsertAfter
+// SYNTHETIC: LEGOBATMAN 0x0079bf90 CSListHeader<class BaseEditor>::Count
 // SYNTHETIC: LEGOBATMAN 0x0079bfa0 CSListLink<class BaseEditor>::CSListLink<class BaseEditor>
 // SYNTHETIC: LEGOBATMAN 0x0079bfc0 CSListLink<class BaseEditor>::Next
 // SYNTHETIC: LEGOBATMAN 0x0079bfd0 CSListLink<class SplinePointBlock>::CSListLink<class SplinePointBlock>
 // SYNTHETIC: LEGOBATMAN 0x0079bff0 CSListLink<class SplinePointBlock>::Next
-// SYNTHETIC: LEGOBATMAN 0x0079c000 CSList<class SplinePointBlock>::CSList<class SplinePointBlock>
-// SYNTHETIC: LEGOBATMAN 0x0079c010 CSList<class SplinePointBlock>::First
-// SYNTHETIC: LEGOBATMAN 0x0079c020 CSList<class SplinePointBlock>::InsertAfter
-// SYNTHETIC: LEGOBATMAN 0x0079c090 CSList<class SplinePointBlock>::Remove
+// SYNTHETIC: LEGOBATMAN 0x0079c000 CSListHeader<class SplinePointBlock>::CSListHeader<class SplinePointBlock>
+// SYNTHETIC: LEGOBATMAN 0x0079c010 CSListHeader<class SplinePointBlock>::First
+// SYNTHETIC: LEGOBATMAN 0x0079c020 CSListHeader<class SplinePointBlock>::InsertAfter
+// SYNTHETIC: LEGOBATMAN 0x0079c090 CSListHeader<class SplinePointBlock>::Remove
 // SYNTHETIC: LEGOBATMAN 0x0079c0e0 CSListLink<struct SplineKnot>::CSListLink<struct SplineKnot>
 // SYNTHETIC: LEGOBATMAN 0x0079c100 CSListLink<struct SplineKnot>::Next
 // SYNTHETIC: LEGOBATMAN 0x0079c110 CSListLink<struct SplineKnot>::Previous
-// SYNTHETIC: LEGOBATMAN 0x0079c120 CSList<struct SplineKnot>::CSList<struct SplineKnot>
-// SYNTHETIC: LEGOBATMAN 0x0079c130 CSList<struct SplineKnot>::First
-// SYNTHETIC: LEGOBATMAN 0x0079c140 CSList<struct SplineKnot>::Last
-// SYNTHETIC: LEGOBATMAN 0x0079c150 CSList<struct SplineKnot>::Clear
-// SYNTHETIC: LEGOBATMAN 0x0079c160 CSList<struct SplineKnot>::InsertAfter
-// SYNTHETIC: LEGOBATMAN 0x0079c1c0 CSList<struct SplineKnot>::Remove
-// SYNTHETIC: LEGOBATMAN 0x0079c200 CSList<struct SplineKnot>::Count
-// SYNTHETIC: LEGOBATMAN 0x0079c210 CSList<class SplineObject>::CSList<class SplineObject>
-// SYNTHETIC: LEGOBATMAN 0x0079c220 CSList<class SplineObject>::First
-// SYNTHETIC: LEGOBATMAN 0x0079c230 CSList<class SplineObject>::Clear
-// SYNTHETIC: LEGOBATMAN 0x0079c240 CSList<class SplineObject>::InsertAfter
-// SYNTHETIC: LEGOBATMAN 0x0079c2b0 CSList<class SplineObject>::Remove
-// SYNTHETIC: LEGOBATMAN 0x0079c300 CSList<class SplineObject>::Count
+// SYNTHETIC: LEGOBATMAN 0x0079c120 CSListHeader<struct SplineKnot>::CSListHeader<struct SplineKnot>
+// SYNTHETIC: LEGOBATMAN 0x0079c130 CSListHeader<struct SplineKnot>::First
+// SYNTHETIC: LEGOBATMAN 0x0079c140 CSListHeader<struct SplineKnot>::Last
+// SYNTHETIC: LEGOBATMAN 0x0079c150 CSListHeader<struct SplineKnot>::Reset
+// SYNTHETIC: LEGOBATMAN 0x0079c160 CSListHeader<struct SplineKnot>::InsertAfter
+// SYNTHETIC: LEGOBATMAN 0x0079c1c0 CSListHeader<struct SplineKnot>::Remove
+// SYNTHETIC: LEGOBATMAN 0x0079c200 CSListHeader<struct SplineKnot>::Count
+// SYNTHETIC: LEGOBATMAN 0x0079c210 CSListHeader<class SplineObject>::CSListHeader<class SplineObject>
+// SYNTHETIC: LEGOBATMAN 0x0079c220 CSListHeader<class SplineObject>::First
+// SYNTHETIC: LEGOBATMAN 0x0079c230 CSListHeader<class SplineObject>::Reset
+// SYNTHETIC: LEGOBATMAN 0x0079c240 CSListHeader<class SplineObject>::InsertAfter
+// SYNTHETIC: LEGOBATMAN 0x0079c2b0 CSListHeader<class SplineObject>::Remove
+// SYNTHETIC: LEGOBATMAN 0x0079c300 CSListHeader<class SplineObject>::Count
 // SYNTHETIC: LEGOBATMAN 0x0079c310 CSListLink<class SplineObject>::CSListLink<class SplineObject>
 // SYNTHETIC: LEGOBATMAN 0x0079c330 CSListLink<class SplineObject>::Next
-// SYNTHETIC: LEGOBATMAN 0x0079c340 CSList<class EdSubSystem>::CSList<class EdSubSystem>
-// SYNTHETIC: LEGOBATMAN 0x0079c350 CSList<class EdSubSystem>::First
-// SYNTHETIC: LEGOBATMAN 0x0079c360 CSList<class EdSubSystem>::InsertAfter
+// SYNTHETIC: LEGOBATMAN 0x0079c340 CSListHeader<class EdSubSystem>::CSListHeader<class EdSubSystem>
+// SYNTHETIC: LEGOBATMAN 0x0079c350 CSListHeader<class EdSubSystem>::First
+// SYNTHETIC: LEGOBATMAN 0x0079c360 CSListHeader<class EdSubSystem>::InsertAfter
 // SYNTHETIC: LEGOBATMAN 0x0079c3d0 CSListLink<class EdSubSystem>::CSListLink<class EdSubSystem>
 // SYNTHETIC: LEGOBATMAN 0x0079c3f0 CSListLink<class EdSubSystem>::Next
-// SYNTHETIC: LEGOBATMAN 0x0079c400 CSList<class SceneInstance>::CSList<class SceneInstance>
-// SYNTHETIC: LEGOBATMAN 0x0079c410 CSList<class SceneInstance>::First
-// SYNTHETIC: LEGOBATMAN 0x0079c420 CSList<class SceneInstance>::Clear
-// SYNTHETIC: LEGOBATMAN 0x0079c430 CSList<class SceneInstance>::InsertAfter
-// SYNTHETIC: LEGOBATMAN 0x0079c4a0 CSList<class SceneInstance>::Remove
-// SYNTHETIC: LEGOBATMAN 0x0079c4f0 CSList<class SceneInstance>::Count
+// SYNTHETIC: LEGOBATMAN 0x0079c400 CSListHeader<class SceneInstance>::CSListHeader<class SceneInstance>
+// SYNTHETIC: LEGOBATMAN 0x0079c410 CSListHeader<class SceneInstance>::First
+// SYNTHETIC: LEGOBATMAN 0x0079c420 CSListHeader<class SceneInstance>::Reset
+// SYNTHETIC: LEGOBATMAN 0x0079c430 CSListHeader<class SceneInstance>::InsertAfter
+// SYNTHETIC: LEGOBATMAN 0x0079c4a0 CSListHeader<class SceneInstance>::Remove
+// SYNTHETIC: LEGOBATMAN 0x0079c4f0 CSListHeader<class SceneInstance>::Count
 // SYNTHETIC: LEGOBATMAN 0x0079c500 CSListLink<class SceneInstance>::CSListLink<class SceneInstance>
 // SYNTHETIC: LEGOBATMAN 0x0079c520 CSListLink<class SceneInstance>::Next
 // SYNTHETIC: LEGOBATMAN 0x0079c530 EdStream::Serialise<int>
@@ -5139,7 +5074,7 @@ void EdRefPlaceable::SetMemberData(void *object, i32 requested_type, void *data,
     } else {
       u8 *text = (u8 *)placeable->params.data;
       if (text != NULL) {
-        g_unk02a125cc->Release((ChainNodeB *)text, *text, 0);
+        g_unk02a125cc->FreePool(text, *text, false);
         placeable->params.data = NULL;
       }
     }
@@ -5435,7 +5370,7 @@ void SceneObjectHelper::ClearScene() {
       g_unk02a126a8.destroying_objects = 0;
     }
   }
-  owned.Clear();
+  owned.Reset();
 }
 
 // FUNCTION: LEGOBATMAN 0x0079e570
@@ -5449,8 +5384,8 @@ void SceneObjectHelper::LoadLevel(u32 slot) {
   }
   i32 count = NuGScnNumSpecials((struct nugscn_s *)scene);
   slots_9c[slot] = count;
-  slots_1c[slot] = (u32)g_unk02a125cc->Alloc(
-      count * 4, 1, (i32)SOURCE_DIR "\\gameapi\\edlevel\\edspecial.cpp", 0x173);
+  slots_1c[slot] = (u32)g_unk02a125cc->_AllocPool(
+      count * 4, 1, SOURCE_DIR "\\gameapi\\edlevel\\edspecial.cpp", 0x173);
   for (i32 index = 0; index < (i32)slots_9c[slot]; index++) {
     SceneObject *object = new SceneObject(0);
     ((SceneObject **)slots_1c[slot])[index] = object;
@@ -5492,7 +5427,7 @@ void SceneObjectHelper::ClearLevel(i32 level) {
     }
     unknown_11c[0]--;
   }
-  g_unk02a125cc->Release((ChainNodeB *)slots_1c[level], slots_9c[level] * 4, 0);
+  g_unk02a125cc->FreePool((void *)slots_1c[level], slots_9c[level] * 4, false);
   slots_1c[level] = 0;
   slots_9c[level] = 0;
 }
@@ -5780,8 +5715,8 @@ void SceneObjectHelper::SubRender() {
 // FUNCTION: LEGOBATMAN 0x0079ebe0
 __declspec(noinline) SplinePointBlock::SplinePointBlock() {
   capacity = 16;
-  points = (VuVec *)g_unk02a125cc->Alloc(capacity * sizeof(VuVec), 1,
-                                         EDSPLINE_FILE, 0x105);
+  points = (VuVec *)g_unk02a125cc->_AllocPool(capacity * sizeof(VuVec), 1,
+                                              EDSPLINE_FILE, 0x105);
 }
 
 // SYNTHETIC: LEGOBATMAN 0x0079ec30 SplinePointBlock::`scalar deleting destructor'
@@ -5789,8 +5724,8 @@ __declspec(noinline) SplinePointBlock::SplinePointBlock() {
 // FUNCTION: LEGOBATMAN 0x0079ec90
 SplinePointBlock::SplinePointBlock(i32 requested_capacity) {
   capacity = requested_capacity;
-  points = (VuVec *)g_unk02a125cc->Alloc(requested_capacity * sizeof(VuVec), 1,
-                                         EDSPLINE_FILE, 0x10b);
+  points = (VuVec *)g_unk02a125cc->_AllocPool(
+      requested_capacity * sizeof(VuVec), 1, EDSPLINE_FILE, 0x10b);
 }
 
 // FUNCTION: LEGOBATMAN 0x0079ece0
@@ -5890,7 +5825,7 @@ i32 SplineKnotList::GetPoint(i32 index, VuVec &point) {
 // FUNCTION: LEGOBATMAN 0x0079ef50
 void SplineObject::ReverseKnots() {
   SplineKnotList reversed = knots;
-  knots.Clear();
+  knots.Reset();
   SplineKnot *knot;
   while ((knot = reversed.Last()) != NULL) {
     reversed.Remove(knot);
@@ -6274,7 +6209,7 @@ void SplineHelper::ClearScene() {
   for (i32 level = 0; level < 32; level++) {
     ClearLevel(level);
   }
-  objects.Clear();
+  objects.Reset();
 }
 
 // FUNCTION: LEGOBATMAN 0x0079f9b0

@@ -3,59 +3,21 @@
 // EdRef* files.
 
 #include "../../nu2api/nucore/common.h"
+#include "../cslist_unk.h"
 #include "../gameapi_types.h"
+#include "../memorymanager_unk.h"
 #include <stddef.h>
 
 struct EdControl;
 class EdStream;
 
 // GLOBAL: LEGOBATMAN 0x02a125cc
-extern ChainOwnerB *g_unk02a125cc;
-
-struct ChainNodeB {
-  ChainNodeB *next;
-};
-
-inline void ChainOwnerB::Release(ChainNodeB *node, i32 size, char keep) {
-  if (node == NULL) {
-    return;
-  }
-  i32 rounded = ((size - 1 > 0 ? size - 1 : 0) / 32 + 1) * 32;
-  i32 index = (rounded - 1 > 0 ? rounded - 1 : 0) / 32;
-  Unlink((char *)node, rounded);
-  if (index < 0x8b && !keep) {
-    node->next = bucket[index];
-    bucket[index] = node;
-    count++;
-    bucket_count[index]++;
-    return;
-  }
-  i32 used = Fn590ca0(node, rounded);
-  if (used > peak) {
-    peak = used;
-  }
-}
-
-template <class T> class CSListLink {
-public:
-  CSListLink() {
-    CSListLink *link = this;
-    if (link != NULL) {
-      link->next = NULL;
-      link->previous = NULL;
-    }
-  }
-  T *Next() { return next; }
-  T *Previous() { return previous; }
-
-  T *next;
-  T *previous;
-};
+extern MemoryManager *g_unk02a125cc;
 
 struct EdRef : public CSListLink<EdRef> { // links at 0x04
   static void *operator new(size_t, void *memory) throw() { return memory; }
   static void *operator new(size_t size) {
-    return g_unk02a125cc->Alloc(size, 1, (i32) "EdRef", 0);
+    return g_unk02a125cc->_AllocPool(size, 1, "EdRef", 0);
   }
   EdRef() throw() {}
   EdRef(char *type_name, char *member_name, i32 offset, i32 member_size,

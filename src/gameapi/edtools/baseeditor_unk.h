@@ -4,25 +4,13 @@
 #pragma once
 
 #include "../../nu2api/nucore/common.h"
+#include "../cslist_unk.h"
 #include <stddef.h>
 
 union variptr_u;
 typedef union variptr_u VARIPTR;
 class EdStream;
 struct MemoryBuffer;
-
-template <class T> class CSListLink {
-public:
-  CSListLink() {
-    CSListLink *link = this;
-    if (link != NULL) {
-      link->next = NULL;
-      link->previous = NULL;
-    }
-  }
-  T *next;
-  T *previous;
-};
 
 // Instances are never heap-deleted.
 class EdSubSystem : public CSListLink<EdSubSystem> {
