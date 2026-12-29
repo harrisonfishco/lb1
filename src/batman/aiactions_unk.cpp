@@ -7,6 +7,7 @@
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/apichar_unk.h"
 #include "../gameapi/area_unk.h"
+#include "../gameapi/door_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/fadesys_unk.h"
 #include "../gameapi/gameapi_types.h"
@@ -19,6 +20,8 @@
 #include "../gameapi/gizmopickup_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/splinepos_unk.h"
+#include "../gameapi/supercarry00ad1080_unk.h"
+#include "../gameapi/techno_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../gameapi/unk_006410f0.h"
 #include "../nu2api/gamelib/socksys_unk.h"
@@ -12822,13 +12825,6 @@ i32 Action_HelpWithTriggers(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 
 extern void SuperCarry_Start(GameObject_s *obj, void *blowup, i32 immediate);
 
-struct Unk00ad1080 {
-  u8 unk0;
-  u8 busy; // 0x01
-  u8 pad2[0x10 - 2];
-  GIZMOBLOWUP_s *blowup; // 0x10
-  nuvec_s position;      // 0x14
-};
 i32 RotDiff(u16 current, u16 target);
 // GLOBAL: LEGOBATMAN 0x0093b140
 extern f32 g_unk0093b140;
@@ -13063,18 +13059,6 @@ i32 Action_UsePanel(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   }
   return object->b9db == 0xb && object->techno == (struct TECHNO_s *)panel;
 }
-
-struct TECHNO_s {
-  u8 pad0[0x50];
-  nuvec_s position;        // 0x50
-  nuvec_s ground_position; // 0x5c
-  u8 pad68[0x8b - 0x68];
-  u8 active : 1;  // 0x8b bit 0
-  u8 visible : 1; // 0x8b bit 1
-  u8 flags8b_b2 : 1;
-  u8 complete : 1; // 0x8b bit 3
-  u8 flags8b_hi : 4;
-};
 
 // FUNCTION: LEGOBATMAN 0x0046a670
 i32 Action_UseTechno(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -17156,11 +17140,6 @@ static i32 Action_StartSpecialMove(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 Unk00ad1080 *SuperCarry_FindCoopCarryByObj(struct GameObject_s *obj);
 struct CableTargetView;
-
-struct DOOR_s {
-  u8 pad0[0xfb];
-  u8 locked; // 0xfb, Action_ActivateDoor: set from "FALSE"
-};
 
 DOOR_s *Door_FindByName(WORLDINFO_s *wi, char *name);
 void FUN_006158f0(WORLDINFO_s *wi, DOOR_s *door, GameObject_s *a, i32 b);

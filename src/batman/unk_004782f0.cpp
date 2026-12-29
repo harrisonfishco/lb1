@@ -17,6 +17,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "cdata4a6580_unk.h"
 #include "unk_0041d1c0.h"
 #include <string.h>
 
@@ -2959,10 +2960,6 @@ struct Unk00640b80Collection;
 struct APICHARACTERMODELLIST_s;
 struct TextFontView;
 struct TextResetView;
-struct Unk4a6580Cdata {
-  u32 f0;
-  u8 pad4[0x48 - 0x4];
-};
 
 COLLECTION_s *VehicleArea_GetCollection(AREADATA *area);
 void Collection_Draw(Unk00640b80Collection *collection, f32 x, f32 y, f32 scale,

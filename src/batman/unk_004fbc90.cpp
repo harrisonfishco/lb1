@@ -13,6 +13,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "cinfoentry_unk.h"
+#include "entry004919b0_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
@@ -1121,16 +1122,6 @@ void *AddGameMessage(char *text, nuvec_s *position, float scale,
                      unsigned char red, unsigned char green, unsigned char blue,
                      u32 flags, float duration);
 struct Owner004919b0;
-struct Entry004919b0 {
-  char pad0[0x10];
-  nuvec_s pos; // 0x10
-  f32 f1c;     // 0x1c
-  char pad20[0x28 - 0x20];
-  u16 type; // 0x28
-  char pad2a[0x2d - 0x2a];
-  u8 flags; // 0x2d
-  char pad2e[2];
-};
 Entry004919b0 *GizTorpMachine_FindNearest(Owner004919b0 *owner, nuvec_s *pos,
                                           f32 *out_dist);
 void FUN_005d4220(struct FancyView_005d4480 *v, nuvec_s *pos, f32 scale);

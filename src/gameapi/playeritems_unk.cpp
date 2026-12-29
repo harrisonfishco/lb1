@@ -25,6 +25,7 @@
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
 #include "timer_unk.h"
+#include "unk5f1330mid_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1858,10 +1859,6 @@ __int64 PlayerItems_GetField64(char *p) {
   return 0;
 }
 
-struct Unk5f1330Mid {
-  int pad0[2];
-  int f8;
-};
 struct Unk5f1330Obj {
   char pad0[0xb20];
   Unk5f1330Mid *mid;
@@ -1906,7 +1903,7 @@ i32 FUN_005f12c0(u8 *obj, i32 mask) {
 Unk5f1330Mid *PlayerItems_CurrentItem(Unk5f1330Obj *p) {
   if (p) {
     Unk5f1330Mid *m = p->mid;
-    if (m && m->f8 != 0)
+    if (m && m->type != 0)
       return m;
   }
   return 0;

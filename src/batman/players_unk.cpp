@@ -10,6 +10,7 @@
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/timer_unk.h"
+#include "../gameapi/unk5f1330mid_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"
@@ -1005,10 +1006,6 @@ struct Unk0043ee70ItemType {
   u64 flags; // 0x30
   u8 pad38[0xf4 - 0x38];
   i16 hit_sfx; // 0xf4, -1 = none
-};
-struct Unk5f1330Mid {
-  i32 pad0[2];
-  Unk0043ee70ItemType *type; // 0x08
 };
 
 struct Unk0043ee70Level {

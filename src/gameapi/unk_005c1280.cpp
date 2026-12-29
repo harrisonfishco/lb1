@@ -18,6 +18,7 @@
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
 #include "gamemsg_unk.h"
+#include "gameobject1144_unk.h"
 #include "gamepads_unk.h"
 #include "hint_unk.h"
 #include <stddef.h>
@@ -1178,11 +1179,6 @@ extern i32 g_unk00960b08;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
-
-struct Unk_GameObject1144 {
-  u8 pad0[0x14];
-  u8 flags14; // 0x14
-};
 
 // GLOBAL: LEGOBATMAN 0x00960b10
 extern i32 g_unk00960b10;

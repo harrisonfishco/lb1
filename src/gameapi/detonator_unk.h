@@ -8,8 +8,11 @@
 struct GameObject_s;
 
 typedef struct DETONATOR_s {
-  nuvec_s pos; // 0x00
-  u32 padc[(0x24 - 0xc) / 4];
+  nuvec_s pos;  // 0x00
+  nuvec_s v0c;  // 0x0c
+  f32 screen_x; // 0x18
+  f32 screen_y; // 0x1c
+  u32 pad20;
   GameObject_s *owner; // 0x24
   u8 pad28;
   u8 flags; // 0x29

@@ -6,9 +6,9 @@
 
 typedef struct TECHNO_s {
   u8 pad0[0x40];
-  char name[0x10];  // 0x40
-  nuvec_s position; // 0x50
-  nuvec_s v5c;      // 0x5c
+  char name[0x10];         // 0x40
+  nuvec_s position;        // 0x50
+  nuvec_s ground_position; // 0x5c
   f32 f68;
   f32 f6c;                 // 0x6c
   void *p70;               // 0x70
@@ -25,8 +25,8 @@ typedef struct TECHNO_s {
   u8 active : 1;  // 0x8b
   u8 visible : 1; // 0x8b bit 1
   u8 b2 : 1;
-  u8 b3 : 1;
-  u8 done : 1; // 0x8b bit 4
+  u8 complete : 1; // 0x8b bit 3
+  u8 done : 1;     // 0x8b bit 4
   u8 b5 : 1;
   char name8c[0x10];        // 0x8c
   char name9c[0x1c];        // 0x9c

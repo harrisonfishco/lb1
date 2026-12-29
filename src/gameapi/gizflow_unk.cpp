@@ -1,3 +1,4 @@
+#include "gizflow_unk.h"
 #include "emptystring_unk.h"
 #include <string.h>
 // gameapi/gizflow_unk.cpp: gizmo flow box script parsers (saga
@@ -20,10 +21,6 @@ f32 NuFParGetFloat(NUFPAR *parser);
 
 struct GIZMOSYS_s;
 i32 GizmoGetTypeIDByName(GIZMOSYS_s *gizmo_sys, char *name);
-
-struct GIZFLOW_s {
-  GIZMOSYS_s *gizmo_sys;
-};
 
 struct FLOWBOX_s {
   u8 pad0[3];
@@ -87,12 +84,6 @@ typedef struct nufpcomjmp_s {
   char *fn_name;
   void (*fn)(NUFPAR *parser);
 } NUFPCOMJMP;
-struct GIZACTIONDEFN_s {
-  char *name; // 0x0
-  u8 pad4[4];
-  void (*load)(GIZFLOW_s *gizflow, FLOWBOX_s *flowbox, char **parameters,
-               i32 parameter_count); // 0x8
-};
 struct FLOWBOXACTION_s {
   FLOWBOXACTION_s *next;       // 0x0
   char **parameters;           // 0x4

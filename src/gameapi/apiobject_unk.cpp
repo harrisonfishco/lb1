@@ -16,6 +16,7 @@
 #include "ai/aisys_unk.h"
 #include "anim_unk.h"
 #include "apiobject_load.h"
+#include "characterdata_unk.h"
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
 #include <stddef.h>
@@ -135,28 +136,6 @@ void (*APIObjEnableShadowMapRenderingFn)(void) = 0;
 ACTIONINFO_s *APIActionInfo = 0;
 // GLOBAL: LEGOBATMAN 0x00a94784
 static EXTRAACTIONDATA_s *APIExtraActionData = 0;
-
-struct CHARACTERDATA {
-  i32 name_id;                 // 0x00
-  u32 model_flags;             // 0x04
-  char *dir;                   // 0x08
-  char *name;                  // 0x0c
-  CHARACTERANIM_s *animations; // 0x10
-  i16 animation_count;         // 0x14
-  i16 icon_model;              // 0x16
-  void *move_fn;               // 0x18
-  void *animate_fn;            // 0x1c
-  void *post_animate_fn;       // 0x20
-  void *game_character;        // 0x24
-  void *effects;               // 0x28
-  f32 scaled_radius;           // 0x2c
-  f32 collision_radius;        // 0x30
-  f32 bottom;                  // 0x34
-  f32 top;                     // 0x38
-  f32 model_scale;             // 0x3c
-  u32 ai_path_capabilities;    // 0x40
-  u32 extra_flags;             // 0x44
-};
 
 extern "C" f32 NuAnimEndFrame(void *animation_data);
 
@@ -1850,20 +1829,20 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
     NuStrCat(directory, character->dir);
     NuStrCat(directory, "\\");
     if (apicharsys->playermodelids[model_id] != -1) {
-      ((void (*)(...))Unk_00595e90)(character->name);
+      ((void (*)(...))Unk_00595e90)(character->file);
       ++list;
       continue;
     }
     if (area_models != 0 && list->load != 0)
-      ((void (*)(...))Unk_00595e90)(character->name);
+      ((void (*)(...))Unk_00595e90)(character->file);
     else
-      ((void (*)(...))Unk_00595e90)(character->name);
+      ((void (*)(...))Unk_00595e90)(character->file);
     model = &apicharsys->models[apicharsys->loaded_model_count];
     APICharacterModelReset(model);
     start = buffer->addr;
     NuStrCpy(path, directory);
     NuStrCpy(directory_pack, directory);
-    NuStrCat(path, character->name);
+    NuStrCat(path, character->file);
     NuStrCat(directory_pack, character->dir);
     NuStrCpy(model_pack, path);
     NuStrCat(model_pack, ".fpk");
@@ -2088,7 +2067,7 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
     }
     if (buffer->addr >= buffer_end.addr)
       ((void (*)(...))Unk_00595e80)((buffer->addr - buffer_end.addr) / 1024,
-                                    character->name);
+                                    character->file);
     model->model_id = (u16)model_id;
     model->area = area_models != 0 && list->load != 0 ? 1 : 0;
     model->animation_size = buffer->addr - start;
@@ -3582,7 +3561,7 @@ CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
       current->name_id = -1;
       current->model_flags = 0;
       current->dir = NULL;
-      current->name = NULL;
+      current->file = NULL;
       current->animations = NULL;
       current->animation_count = 0;
       current->move_fn = NULL;
@@ -3607,7 +3586,7 @@ CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
     for (index = 0; index < count; ++index) {
       first[index].dir =
           (char *)buffer_start->void_ptr + directory_offsets[index];
-      first[index].name =
+      first[index].file =
           (char *)buffer_start->void_ptr + filename_offsets[index];
     }
     buffer_start->addr = (buffer_start->addr + offset + 3u) & ~3u;

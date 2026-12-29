@@ -542,7 +542,7 @@ void Doors_Configure(WORLDINFO_s *world, char *config) {
       door->next_sock = -1;
       door->flags = 0;
       door->vehicle = -1;
-      door->active = 0;
+      door->locked = 0;
       door->camera_spline = NULL;
       door->camera_wait = 0.0f;
       door->camera_blend_time = 1.0f;
@@ -786,7 +786,7 @@ i32 Door_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
   if (gizmo == NULL || gizmo->object == NULL)
     return 0;
   DOOR_s *door = (DOOR_s *)gizmo->object;
-  return door->active == 0;
+  return door->locked == 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00615660
@@ -800,7 +800,7 @@ void Door_Activate(GIZMO *gizmo, i32 value) {
   if (gizmo == NULL || gizmo->object == NULL)
     return;
   DOOR_s *door = (DOOR_s *)gizmo->object;
-  door->active = value == 0;
+  door->locked = value == 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x006156a0
@@ -1020,7 +1020,7 @@ void Doors_Check(WORLDINFO_s *world, GameObject_s *object) {
   current.y = object->pos.y + centre_height;
   current.z = object->pos.z;
   for (index = 0; index < WORLD->door_count; ++index, ++door) {
-    if ((door->flags & 4) != 0 || door->active != 0) {
+    if ((door->flags & 4) != 0 || door->locked != 0) {
       continue;
     }
     if (Mission_Active(NULL) != NULL && door->level != world->level_idx) {

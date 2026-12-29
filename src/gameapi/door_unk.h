@@ -26,13 +26,13 @@ typedef struct DOOR_s {
   i8 next_sock;                  // 0xf8
   u8 flags;                      // 0xf9
   i8 vehicle;                    // 0xfa
-  u8 active;                     // 0xfb
-  DOORSPLINE_s *camera_spline;   // 0xfc
-  f32 camera_wait;               // 0x100
-  f32 camera_blend_time;         // 0x104
-  u64 takeover_character_mask;   // 0x108
-  NUPLANE plane;                 // 0x110
-  void *cutscene;                // 0x120
+  u8 locked; // 0xfb, set from "FALSE" by the ActivateDoor action
+  DOORSPLINE_s *camera_spline; // 0xfc
+  f32 camera_wait;             // 0x100
+  f32 camera_blend_time;       // 0x104
+  u64 takeover_character_mask; // 0x108
+  NUPLANE plane;               // 0x110
+  void *cutscene;              // 0x120
   u32 pad124;
 } DOOR_s;
 

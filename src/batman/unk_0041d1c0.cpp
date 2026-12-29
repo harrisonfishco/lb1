@@ -7,6 +7,7 @@
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/apiobject_load.h"
 #include "../gameapi/area_unk.h"
+#include "../gameapi/characterdata_unk.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/climb_unk.h"
 #include "../gameapi/emptystring_unk.h"
@@ -32,6 +33,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "charfixup_unk.h"
 #include "minikitcollection_unk.h"
 #include "unk_0040a860.h"
 #include "unk_00431950.h"
@@ -40,10 +42,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct CHARFIXUP_s {
-  char *name;
-  i16 *id;
-} CHARFIXUP;
 struct GAMESAVE_s;
 // GLOBAL: LEGOBATMAN 0x00936394
 f32 DrawGameObjectsFarClip = 20.0f;
@@ -574,14 +572,6 @@ COLLECTION *VehicleArea_GetCollection(AREADATA *area) {
   return &g_unk009c58a0;
 }
 
-typedef struct CHARACTERDATA {
-  i32 type; // 0x00
-  u8 pad04[0x14];
-  void *move_fn;    // 0x18
-  void *animate_fn; // 0x1c
-  u8 pad20[0x48 - 0x20];
-} CHARACTERDATA;
-
 // GLOBAL: LEGOBATMAN 0x00acb81c
 extern CHARACTERDATA *CDataList;
 extern i32 CHARCOUNT;
@@ -602,8 +592,8 @@ void FixUpCharacters(CHARFIXUP *fixup) {
 
   for (i = 0; i < CHARCOUNT; i++) {
     ((GCDATA *)GCDataList)[i] = g_unk00963cd0;
-    if (CDataList[i].type == -1)
-      CDataList[i].type = tUNKNOWN;
+    if (CDataList[i].name_id == -1)
+      CDataList[i].name_id = tUNKNOWN;
     if (CDataList[i].move_fn == NULL)
       CDataList[i].move_fn = (void *)Move_CHARACTER;
     if (CDataList[i].animate_fn == NULL)

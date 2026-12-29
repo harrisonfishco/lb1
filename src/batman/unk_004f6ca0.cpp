@@ -19,6 +19,7 @@
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "batman_types.h"
+#include "charfixup_unk.h"
 #include "interactivedisplaymanager_unk.h"
 #include "leveldata_unk.h"
 #include "move_unk.h"
@@ -2932,10 +2933,6 @@ struct GAMECHARACTERDATA_s;
 extern GAMECHARACTERDATA_s *GCDataList;
 // GLOBAL: LEGOBATMAN 0x00acb81c
 extern CHARACTERDATA *CDataList;
-struct CHARFIXUP_s {
-  char *name;
-  i16 *id;
-};
 typedef struct CHARFIXUP_s CHARFIXUP;
 extern i16 id_WEIRDO1;
 extern i16 id_WEIRDO2;

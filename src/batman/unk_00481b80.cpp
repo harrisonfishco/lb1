@@ -1309,7 +1309,6 @@ static void GizActions_EnableSock(GIZFLOW_s *unused0, FLOWBOX_s *unused1,
     SockOff(WORLD->sock_sys, index);
   }
 }
-
 struct GRABBERSYS_s {
   u8 pad0[0x692];
   u8 active;  // 0x692
@@ -1546,7 +1545,7 @@ GIZACTIONDEFN_s g_gizActionDefs[38] = {
     {"canTakeOver", (void *)GizActions_CanTakeOver, 0},
     {"canReleaseTakeOver", (void *)GizActions_CanReleaseTakeOver, 0},
     {"SetRailSpecial", (void *)GizActions_SetRailSpecial, 0},
-    {"PlaySfx", (void *)GizActions_PlaySfx, (void *)GizActions_PlaySfxInit},
+    {"PlaySfx", (void *)GizActions_PlaySfx, GizActions_PlaySfxInit},
     {"SetObstacleLooping", (void *)GizActions_SetObstacleLooping, 0},
     {"PlayOverlay", (void *)GizActions_PlayOverlay, 0},
     {"SetSuperCounter", (void *)GizActions_SetSuperCounter, 0},

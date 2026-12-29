@@ -3,6 +3,7 @@
 
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/detonator_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamemsg_unk.h"
@@ -174,17 +175,6 @@ extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement,
                                     u32 terrain_mask);
 extern "C" i32 TerrainPlatId(void);
 
-typedef struct DETONATOR_s {
-  nuvec_s pos;  // 0x00
-  nuvec_s v0c;  // 0x0c
-  f32 screen_x; // 0x18
-  f32 screen_y; // 0x1c
-  u8 pad20[0x29 - 0x20];
-  u8 flags; // 0x29
-  u8 pad2a[0x30 - 0x2a];
-  f32 timer; // 0x30
-  u8 pad34[0x60 - 0x34];
-} DETONATOR_s;
 DETONATOR_s *DetonatorSys_GetList(int *count);
 
 struct Ctx40d7a0Inner {

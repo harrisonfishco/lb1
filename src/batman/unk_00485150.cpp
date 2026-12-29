@@ -9,6 +9,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "cable_unk.h"
 #include <stddef.h>
 #include <string.h>
 // The rest of this TU is the Mac's GizBombGen file (saga
@@ -226,13 +227,6 @@ static void GizBombGens_SetResetFlag(void *world_ptr, void *system_ptr,
   }
   system->progress = progress_ptr;
 }
-
-struct CABLE_s {
-  GameObject_s *source; // 0x00
-  GameObject_s *target; // 0x04
-  u8 pad8[0x1d0 - 8];
-  f32 max_length; // 0x1d0
-};
 
 // View of APICHARACTERSYS_s.
 struct Unk485540CharSys {

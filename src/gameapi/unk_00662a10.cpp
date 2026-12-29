@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
+#include "gizaimessage_unk.h"
 #include "gizmo_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x00662a10
@@ -25,14 +26,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 extern "C" extern "C" char gizSpec_prefix[] = "qaz_";
 // GLOBAL: LEGOBATMAN 0x00967aec
 i32 gizspecial_gizmotype_id = -1;
-
-typedef struct GIZSPECIAL_s {
-  char name[0x20];    // 0x00
-  void *anim_set;     // 0x20
-  u8 is_reversed : 1; // 0x24
-  u8 is_active : 1;   // 0x24 bit 1
-  u8 pad25[3];
-} GIZSPECIAL;
 
 typedef struct GIZSPECIALSYS_s {
   GIZSPECIAL *specials; // 0x00
