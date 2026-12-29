@@ -336,12 +336,11 @@ AREA_FILES = {
         "batman/unk_00501900",  # Cathedral levels
         "batman/unk_00511810",  # fairground level
         "batman/unk_00679840",  # WorldMapBase
-        "batman/unk_0060d0d0",  # Levels_ConfigureList
+        "batman/unk_0060d0d0",  # Levels_ConfigureList, LevelObjects_InitForLevel
         "gameapi/unk_00648950",  # Episodes
         "gameapi/unk_005fa140",  # Areas_Configure
         "gameapi/unk_0063feb0",  # Collection_Configure
         "gameapi/unk_0062d7c0",  # Missions
-        "gameapi/objectsall_unk",  # LevelObjects_InitForLevel
     ),
     "Menus and text": (
         "batman/unk_004b18d0",  # MenuDraw*, save slots
