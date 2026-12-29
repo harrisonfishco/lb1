@@ -10,6 +10,7 @@
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamemsg_unk.h"
+#include "gamepads_unk.h"
 #include "timer_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -224,7 +225,7 @@ void FUN_0065bb40(void *vp) {
           nuvec_s forward;
           NuVecRotateY(&forward, &v001, (u16)obj->movement_facing_angle);
           if (delta.x * forward.x + delta.z * forward.z > 0.0 &&
-              (obj->p112c->buttons8 & g_unk0095f730))
+              (obj->p112c->buttons_pressed & g_unk0095f730))
             found = 1;
           if (found) {
             obj->character_context = (char)g_unk009605a0;

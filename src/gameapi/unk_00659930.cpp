@@ -9,6 +9,7 @@
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
 #include "gamemsg_unk.h"
+#include "gameobject_unk.h"
 #include "timer_unk.h"
 #include <stdlib.h>
 
@@ -388,44 +389,6 @@ int FUN_0065a0a0(Unk0065a0a0Obj *obj) {
   }
   return 0;
 }
-struct Unk65a100Inner {
-  char pad0[0x13c];
-  u32 flags13c;
-};
-struct Unk65a100Part {
-  char pad0[0x24];
-  Unk65a100Inner *f24;
-};
-struct Unk65a100Obj {
-  char pad0[0x54];
-  Unk65a100Part *f54;
-  u16 pad58;
-  u16 f5a;
-  f32 f5c;
-  f32 f60;
-  f32 f64;
-  char pad68[0xa8 - 0x68];
-  f32 fa8;
-  char padac[0x17c - 0xac];
-  f32 f17c;
-  char pad180[0x188 - 0x180];
-  f32 f188;
-  char pad18c[0x1fc - 0x18c];
-  u32 f1fc;
-  char pad200[0x24c - 0x200];
-  i8 b24c;
-  u8 b24d;
-  char pad24e[0x98c - 0x24e];
-  f32 f98c;
-  char pad990[0x998 - 0x990];
-  f32 f998;
-  char pad99c[0x9d0 - 0x99c];
-  u16 f9d0;
-  char pad9d2[0x9db - 0x9d2];
-  i8 b9db;
-  char pad9dc[0x1524 - 0x9dc];
-  f32 f1524;
-};
 struct Unk65a100Input {
   char pad0[8];
   u32 f8;
@@ -476,7 +439,7 @@ i32 ObjLandReady(GameObject_s *obj);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
 // FUNCTION: LEGOBATMAN 0x0065a100
-i32 FUN_0065a100(Unk65a100Obj *obj, Unk65a100Input *input) {
+i32 FUN_0065a100(GameObject_s *obj, Unk65a100Input *input) {
   if (g_unk009604b8 == -1) {
     return 0;
   }
@@ -484,41 +447,44 @@ i32 FUN_0065a100(Unk65a100Obj *obj, Unk65a100Input *input) {
     return 0;
   }
   Unk65a100Entry *e = &g_unk65a100_entries[obj->b24c];
-  if (g_unk009604bc != -1 && obj->b9db == g_unk009604bc) {
+  if (g_unk009604bc != -1 && obj->character_context == g_unk009604bc) {
     e->timer = 0.0f;
-  } else if (obj->b9db == g_unk009604b8) {
-    obj->f98c = obj->f98c + FRAMETIME;
-    if (obj->f998 <= obj->f98c) {
-      obj->b9db = (i8)0xff;
+  } else if (obj->character_context == g_unk009604b8) {
+    obj->context_timer = obj->context_timer + FRAMETIME;
+    if (obj->context_duration <= obj->context_timer) {
+      obj->character_context = (i8)0xff;
     }
-  } else if ((obj->f1fc & 0x80) == 0 ||
-             (obj->f54->f24->flags13c & 0x800000) == 0 ||
+  } else if ((obj->flags1fc & 0x80) == 0 ||
+             (obj->p54->p24->flags13c & 0x800000) == 0 ||
              ObjLandReady((GameObject_s *)obj) == 0 ||
-             (((Unk659fb0Info *)CInfo)[obj->b9db].flags & 0x2000)) {
+             (((Unk659fb0Info *)CInfo)[obj->character_context].flags &
+              0x2000)) {
     e->timer = 0.0f;
   } else {
     if (e->timer > 0.0f) {
       e->timer = e->timer - FRAMETIME;
     }
-    if (obj->b24d != 0 && e->timer > 0.0f && (input->f8 & g_unk0095f730)) {
-      obj->b9db = (i8)g_unk009604b8;
-      obj->f9d0 = g_unk009618ac;
-      obj->f98c = 0.0f;
-      obj->f998 = 1.0f;
-      obj->f5a = e->angle + 0x8000;
+    if (obj->ground_flags != 0 && e->timer > 0.0f &&
+        (input->f8 & g_unk0095f730)) {
+      obj->character_context = (i8)g_unk009604b8;
+      obj->context_animation = g_unk009618ac;
+      obj->context_timer = 0.0f;
+      obj->context_duration = 1.0f;
+      obj->movement_facing_angle = e->angle + 0x8000;
       return 1;
     }
     i32 both = Players_BothActive();
-    if (obj->b24d != 0 &&
+    if (obj->ground_flags != 0 &&
         (!both || (i32)(GameTimer.update_count & 1) == (i32)obj->b24c)) {
       nuvec_s a;
       nuvec_s b;
-      a.x = obj->f5c;
-      a.y = obj->f1524 * obj->fa8 + obj->f60 + (obj->f188 - obj->f17c) * 0.5;
-      a.z = obj->f64;
-      b.x = NuSinApprox(obj->f5a) * (f64)0.3f;
+      a.x = obj->position.x;
+      a.y = obj->bottom1524 * obj->scale + obj->position.y +
+            (obj->collision_max.y - obj->collision_min.y) * 0.5;
+      a.z = obj->position.z;
+      b.x = NuSinApprox(obj->movement_facing_angle) * (f64)0.3f;
       b.y = 0.0f;
-      b.z = NuCosApprox(obj->f5a) * (f64)0.3f;
+      b.z = NuCosApprox(obj->movement_facing_angle) * (f64)0.3f;
       if (NewRayCastScaleYMask(&a, &b, 0.0f, 1.0f, 0, 0x1f)) {
         i32 type = NewRayCastGetImpactTerrainType();
         if (type == 0x1e || type == 0x1f) {

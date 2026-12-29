@@ -9,6 +9,7 @@
 #include "../nu2api/numusic/sfx_id.h"
 #include "area_unk.h"
 #include "emptystring_unk.h"
+#include "gamepads_unk.h"
 #include "gizmo_unk.h"
 #include "gizobstacle_unk.h"
 #include "timer_unk.h"
@@ -1302,7 +1303,7 @@ i32 GizObstacles_Hit(void *world, GIZOBSTACLE *obstacle, nuvec_s *position,
   if (obstacle->flags90 & 0x800) {
     obstacle->b17 = 1;
     if (player != -1 && (Player[player]->b1fc & 0x80))
-      NewBuzz(Player[player]->p112c->pad0, 0.1f, 0);
+      NewBuzz(Player[player]->p112c->pad, 0.1f, 0);
     return 1;
   }
   if (obstacle->flags90 & 0x1000) {
@@ -1327,7 +1328,7 @@ i32 GizObstacles_Hit(void *world, GIZOBSTACLE *obstacle, nuvec_s *position,
     GameAnimSet_SetVisibility(obstacle->parts, 0);
     obstacle->b18 = 1;
     if (player != -1 && (Player[player]->b1fc & 0x80))
-      NewBuzz(Player[player]->p112c->pad0, 0.1f, 0);
+      NewBuzz(Player[player]->p112c->pad, 0.1f, 0);
     return 1;
   }
   return 0;
@@ -1559,7 +1560,7 @@ i32 GizObstacles_BoltHit(void *world, void *set_ptr, GameObject_s *attacker,
                            bolt->owner != NULL ? bolt->owner->b24c : -1,
                            type->damage)) {
         if (attacker != NULL) {
-          NewRumble(attacker->p112c->pad0, 0.4f, 0);
+          NewRumble(attacker->p112c->pad, 0.4f, 0);
           GameCam_HitJudder();
         }
       } else {

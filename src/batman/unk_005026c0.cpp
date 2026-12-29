@@ -3,6 +3,7 @@
 
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/nustring.h"
@@ -1739,7 +1740,7 @@ static void FUN_00505b70() {
             } else if ((u16)g_unk009ce870[j].obj->character_id ==
                            (u16)id_TWO_FACE_TRUCK &&
                        g_unk009ce870[j].obj->character_context == 0x17) {
-              g_unk009ce7a0->p112c->buttons8 |= g_unk0095f730;
+              g_unk009ce7a0->p112c->buttons_pressed |= g_unk0095f730;
               g_unk009ce870[j].obj->velocity.z = 0.0f;
               g_unk009ce870[j].obj->velocity.x = 0.0f;
               g_unk009ce870[j].obj->velocity.y = 0.0f;

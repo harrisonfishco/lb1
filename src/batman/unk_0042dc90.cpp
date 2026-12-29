@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gameobject_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -46,7 +47,6 @@ extern i32 FreePlay;
 struct ANIMPACKET_s;
 void InitSurfaceInfo(GameObject_s *obj);
 i32 SetObjOnSurface(GameObject_s *o, i32 mode);
-struct Unk42de40;
 struct GameObject_s;
 extern GameObject_s *Player[8];
 void SetHitPoints(GameObject_s *obj, i32 hp);
@@ -59,26 +59,6 @@ static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x0042dd70
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-struct Unk42de40Flags {
-  int pad0;
-  unsigned int flags;
-};
-struct Unk42de40 {
-  char pad0[0x54];
-  Unk42de40Flags *fl;
-  char pad58[4];
-  nuvec_s pos;
-  f32 f68;
-  f32 f6c;
-  char pad70[0x24d - 0x70];
-  char f24d;
-  char pad24e[0x98c - 0x24e];
-  f32 timer;
-  char pad990[8];
-  f32 limit;
-  char pad99c[0x9db - 0x99c];
-  unsigned char type;
-};
 extern f32 FRAMETIME;
 struct JObj;
 
@@ -135,33 +115,24 @@ static void FUN_0042de00(Unk42ddb0 *o) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0042de40
-void DropInOutCode(Unk42de40 *o) {
-  if (o->type == 0x23 || o->type == 0x24) {
-    o->timer = o->timer + FRAMETIME;
-    if (o->timer >= o->limit) {
-      if (o->type == 0x24) {
-        Unk42de40 *p = (Unk42de40 *)Player[0];
+void DropInOutCode(GameObject_s *o) {
+  if (o->character_context == 0x23 || o->character_context == 0x24) {
+    o->context_timer = o->context_timer + FRAMETIME;
+    if (o->context_timer >= o->context_duration) {
+      if (o->character_context == 0x24) {
+        GameObject_s *p = (GameObject_s *)Player[0];
         if (o == p)
-          p = (Unk42de40 *)Player[1];
-        o->pos = p->pos;
+          p = (GameObject_s *)Player[1];
+        o->position = p->position;
       }
-      o->type = 0xff;
-      if (!(o->fl->flags & 0x2000)) {
-        o->f6c = -0.1f;
-        o->f24d = 0;
+      o->character_context = 0xff;
+      if (!(o->p54->model_flags & 0x2000)) {
+        o->velocity.y = -0.1f;
+        o->ground_flags = 0;
       }
     }
   }
 }
-
-struct Unk42e480 {
-  char pad0[0x98c];
-  f32 a;
-  char pad1[0x998 - 0x990];
-  f32 b;
-  char pad2[0x9db - 0x99c];
-  char kind;
-};
 
 struct Unk42def0Fl {
   char pad0[0xbc];
@@ -195,12 +166,12 @@ i32 TagCharacter(char *a, char *b, i32 c);
 
 // FUNCTION: LEGOBATMAN 0x0042def0
 void FUN_0042def0() {
-  Unk42de40 **a = (Unk42de40 **)Player;
+  GameObject_s **a = (GameObject_s **)Player;
   for (i32 ii = 0; ii < 2; ii++) {
-    Unk42de40 **i = (Unk42de40 **)&Player[ii];
+    GameObject_s **i = (GameObject_s **)&Player[ii];
     if (*i != 0 && !(((Unk42def0A *)*i)->f1fc & 0x1000)) {
       for (i32 jj = 2; jj < 8; jj++) {
-        Unk42de40 *o = (Unk42de40 *)Player[jj];
+        GameObject_s *o = (GameObject_s *)Player[jj];
         if (o != 0 && !(((Unk42def0C *)o)->f9ed & 2) &&
             !(((Unk42def0C *)o)->f140c & 0x40000000) &&
             ((Unk42def0B *)o)->f9db != 0x24 &&
@@ -368,12 +339,13 @@ void FUN_0042e280(i32 player, i32 resume, i32 quiet, i32 unused) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0042e480
-f32 FUN_0042e480(Unk42e480 *o) {
-  if (o->kind == 0x23) {
-    return NuSinApprox((i32)(o->a / o->b * 16384.0));
+f32 FUN_0042e480(GameObject_s *o) {
+  if (o->character_context == 0x23) {
+    return NuSinApprox((i32)(o->context_timer / o->context_duration * 16384.0));
   }
-  if (o->kind == 0x24) {
-    return NuCosApprox(-(i32)(o->a / o->b * -16384.0));
+  if (o->character_context == 0x24) {
+    return NuCosApprox(
+        -(i32)(o->context_timer / o->context_duration * -16384.0));
   }
   return 1.0f;
 }

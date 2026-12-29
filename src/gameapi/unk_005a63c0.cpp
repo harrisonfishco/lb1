@@ -1454,7 +1454,7 @@ struct GAMEPAD_s;
 // FUNCTION: LEGOBATMAN 0x005a7bd0
 i32 Techno_FindOperator(void *target, struct GAMEPAD_s **pad_,
                         GameObject_s **operator_object) {
-  Unk_GameObject112c **pad = (Unk_GameObject112c **)pad_;
+  GAMEPAD_s **pad = (GAMEPAD_s **)pad_;
   if (LEGOCONTEXT_TECHNO == -1)
     return 0;
   for (i32 index = 0; index < 8; ++index) {

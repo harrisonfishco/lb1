@@ -5,6 +5,7 @@
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/fadesys_unk.h"
 #include "../gameapi/gamecamera_unk.h"
+#include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/gamelib/socksys_unk.h"
@@ -362,24 +363,6 @@ nuvec_s *GetUnk0093616cPtr() { return (nuvec_s *)&g_unk00936168v.target; }
 void Unk004198d0(void) {}
 i32 RotDiff(u16 current, u16 target);
 
-struct Unk00419f90Obj {
-  char pad0[0x246];
-  u16 f246;
-  char pad248[0x896 - 0x248];
-  u16 f896;
-  char pad898[0x988 - 0x898];
-  f32 f988;
-  f32 f98c;
-  char pad990[0x998 - 0x990];
-  f32 f998;
-  char pad99c[0x9d9 - 0x99c];
-  u8 f9d9;
-  char pad9da[0x9db - 0x9da];
-  signed char f9db;
-  char pad9dc[0x1325 - 0x9dc];
-  u8 f1325;
-};
-
 struct Unk4198e0Vec {
   f32 x, y, z;
 };
@@ -624,17 +607,18 @@ void Unk_00419f80(void) {}
 struct GameObject_s;
 // FUNCTION: LEGOBATMAN 0x00419f90
 i32 FUN_00419f90(GameObject_s *o_) {
-  Unk00419f90Obj *o = (Unk00419f90Obj *)o_;
-  if (o->f1325 != 0) {
-    u16 a = o->f896;
-    u16 b = o->f246;
+  GameObject_s *o = (GameObject_s *)o_;
+  if (o->in_narrow_socket != 0) {
+    u16 a = o->sock_position.midpoint_rotation.y;
+    u16 b = o->movement_angle;
     i32 d = RotDiff(a, b);
-    signed char t = o->f9db;
+    signed char t = o->character_context;
     f64 k = (f64)0.8f;
     i32 r = abs(d) < 0x4000;
-    if (t == 0x2a && o->f98c < o->f998 * k)
+    if (t == 0x2a && o->context_timer < o->context_duration * k)
       r = 1 - r;
-    else if (o->f9db == 0x4b && o->f9d9 == 2 && o->f988 < k)
+    else if (o->character_context == 0x4b && o->context_phase == 2 &&
+             o->f988 < k)
       r = 1 - r;
     return r;
   }

@@ -5,6 +5,7 @@
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/fadesys_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/menu_unk.h"
 #include "../gameapi/playerprogress_unk.h"
@@ -1126,13 +1127,6 @@ void ResumeGame(i32 play_sound);
 
 extern i8 DropInPendingPlayer;
 
-struct Unk004b3560Player {
-  char pad0[0x1f8];
-  u32 flags_1f8; // 0x1f8
-  u32 flags_1fc; // 0x1fc
-  char pad200[0x112c - 0x200];
-  GAMEPAD_s *pad; // 0x112c
-};
 extern LANGUAGEDATA *Text_LanguageList;
 extern i32 LANGUAGECOUNT;
 void Text_SetLanguage(i32 language, i32 unused);
@@ -1249,10 +1243,10 @@ void FUN_004b3560(GAMEPAD_s *pad, i32 check_buttons) {
     both_pads = 0;
   } else if ((menu_id == 0x14 && PlayerProgress[0].active != 0 &&
               PlayerProgress[1].active != 0) ||
-             (((Unk004b3560Player *)Player[0]) != 0 &&
-              (((Unk004b3560Player *)Player[0])->flags_1fc & 0x80) != 0 &&
-              ((Unk004b3560Player *)Player[1]) != 0 &&
-              (((Unk004b3560Player *)Player[1])->flags_1fc & 0x80) != 0)) {
+             (((GameObject_s *)Player[0]) != 0 &&
+              (((GameObject_s *)Player[0])->flags1fc & 0x80) != 0 &&
+              ((GameObject_s *)Player[1]) != 0 &&
+              (((GameObject_s *)Player[1])->flags1fc & 0x80) != 0)) {
     both_pads = 1;
   } else if (pad == &GamePad[0]) {
     if (*(i32 *)(((char *)WORLD) + 0x12c) == (i32)CREDITS_LDATA) {
@@ -1261,18 +1255,18 @@ void FUN_004b3560(GAMEPAD_s *pad, i32 check_buttons) {
       if (second_active != 0 && first_active == 0) {
         pad = &GamePad[1];
       }
-    } else if (((Unk004b3560Player *)Player[0]) != 0 &&
-               ((Unk004b3560Player *)Player[1]) != 0) {
-      first_active = (((Unk004b3560Player *)Player[0])->flags_1fc >> 7) & 1;
-      second_active = (((Unk004b3560Player *)Player[1])->flags_1fc >> 7) & 1;
-      if ((((Unk004b3560Player *)Player[0])->flags_1f8 & 0x40000) != 0) {
+    } else if (((GameObject_s *)Player[0]) != 0 &&
+               ((GameObject_s *)Player[1]) != 0) {
+      first_active = (((GameObject_s *)Player[0])->flags1fc >> 7) & 1;
+      second_active = (((GameObject_s *)Player[1])->flags1fc >> 7) & 1;
+      if ((((GameObject_s *)Player[0])->flags1f8 & 0x40000) != 0) {
         first_active = 0;
       }
-      if ((((Unk004b3560Player *)Player[1])->flags_1f8 & 0x40000) != 0) {
+      if ((((GameObject_s *)Player[1])->flags1f8 & 0x40000) != 0) {
         second_active = 0;
       }
       if (second_active != 0 && first_active == 0) {
-        pad = ((Unk004b3560Player *)Player[1])->pad;
+        pad = ((GameObject_s *)Player[1])->p112c;
       }
     } else {
       first_active = 0;
@@ -1552,12 +1546,6 @@ static void FUN_004b3d60(MENU *menu) {
   }
 }
 
-struct Unk004b3e80Player {
-  char pad0[0x112c];
-  GAMEPAD_s *pad; // 0x112c
-  char pad1130[0x1410 - 0x1130];
-  u32 flags_1410; // 0x1410
-};
 // GLOBAL: LEGOBATMAN 0x00ab3960
 struct GameObject_s;
 void FUN_0042e280(i32 player, i32 resume, i32 quiet, i32 unused);
@@ -1603,12 +1591,12 @@ static void FUN_004b3e80(MENU *menu) {
     if (item == drop_item) {
       i32 player = -1;
       for (i32 i = 0; i < 8; ++i) {
-        if (((Unk004b3e80Player *)Player[i]) &&
-            ((Unk004b3e80Player *)Player[i])->pad == &GamePad[pause_i_pad]) {
+        if (((GameObject_s *)Player[i]) &&
+            ((GameObject_s *)Player[i])->p112c == &GamePad[pause_i_pad]) {
           player = i;
         }
-        if ((Unk004b3e80Player *)Player[i]) {
-          ((Unk004b3e80Player *)Player[i])->flags_1410 &= ~0x2000000u;
+        if ((GameObject_s *)Player[i]) {
+          ((GameObject_s *)Player[i])->flags1410 &= ~0x2000000u;
         }
       }
       if (player != -1) {
@@ -2000,18 +1988,16 @@ static void FUN_004b4c50(MENU *menu) {
     const f32 first_alpha = MissionPacket[0] != 0 ? 1.0f : MissionDropInAlpha;
     FUN_0061f8f0(
         HubFreePlayModel[0],
-        ((Unk004b3560Player *)Player[0]) != 0
-            ? *(IconDrawName **)((u8 *)((Unk004b3560Player *)Player[0]) +
-                                 0x1144)
+        ((GameObject_s *)Player[0]) != 0
+            ? *(IconDrawName **)((u8 *)((GameObject_s *)Player[0]) + 0x1144)
             : 0,
         -ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x85, first_alpha,
         first_alpha, 1, 0);
     const f32 second_alpha = MissionPacket[1] != 0 ? 1.0f : MissionDropInAlpha;
     FUN_0061f8f0(
         HubFreePlayModel[1],
-        ((Unk004b3560Player *)Player[1]) != 0
-            ? *(IconDrawName **)((u8 *)((Unk004b3560Player *)Player[1]) +
-                                 0x1144)
+        ((GameObject_s *)Player[1]) != 0
+            ? *(IconDrawName **)((u8 *)((GameObject_s *)Player[1]) + 0x1144)
             : 0,
         ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x84, second_alpha,
         second_alpha, 1, 0);
@@ -2043,17 +2029,15 @@ static void MenuDrawMiniKit(MENU *menu) {
   alpha = MissionPacket[0] != 0 ? 1.0f : MissionDropInAlpha;
   FUN_0061f8f0(
       HubFreePlayModel[0],
-      ((Unk004b3560Player *)Player[0]) != 0
-          ? *(IconDrawName **)((char *)((Unk004b3560Player *)Player[0]) +
-                               0x1144)
+      ((GameObject_s *)Player[0]) != 0
+          ? *(IconDrawName **)((char *)((GameObject_s *)Player[0]) + 0x1144)
           : 0,
       -ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x85, alpha, alpha, 1, 0);
   alpha = MissionPacket[1] != 0 ? 1.0f : MissionDropInAlpha;
   FUN_0061f8f0(
       HubFreePlayModel[1],
-      ((Unk004b3560Player *)Player[1]) != 0
-          ? *(IconDrawName **)((char *)((Unk004b3560Player *)Player[1]) +
-                               0x1144)
+      ((GameObject_s *)Player[1]) != 0
+          ? *(IconDrawName **)((char *)((GameObject_s *)Player[1]) + 0x1144)
           : 0,
       ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x84, alpha, alpha, 1, 0);
   if (g_unk00acb6dc != 0) {
@@ -2140,18 +2124,16 @@ static void FUN_004b54b0(MENU *menu) {
     const f32 first_alpha = MissionPacket[0] != 0 ? 1.0f : MissionDropInAlpha;
     FUN_0061f8f0(
         HubFreePlayModel[0],
-        ((Unk004b3560Player *)Player[0]) != 0
-            ? *(IconDrawName **)((u8 *)((Unk004b3560Player *)Player[0]) +
-                                 0x1144)
+        ((GameObject_s *)Player[0]) != 0
+            ? *(IconDrawName **)((u8 *)((GameObject_s *)Player[0]) + 0x1144)
             : 0,
         -ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x85, first_alpha,
         first_alpha, 1, 0);
     const f32 second_alpha = MissionPacket[1] != 0 ? 1.0f : MissionDropInAlpha;
     FUN_0061f8f0(
         HubFreePlayModel[1],
-        ((Unk004b3560Player *)Player[1]) != 0
-            ? *(IconDrawName **)((u8 *)((Unk004b3560Player *)Player[1]) +
-                                 0x1144)
+        ((GameObject_s *)Player[1]) != 0
+            ? *(IconDrawName **)((u8 *)((GameObject_s *)Player[1]) + 0x1144)
             : 0,
         ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x84, second_alpha,
         second_alpha, 1, 0);

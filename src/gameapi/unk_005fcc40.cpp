@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
+#include "gamepads_unk.h"
 #include "gizmo_unk.h"
 #include "timer_unk.h"
 #include "zipup_unk.h"
@@ -568,7 +569,7 @@ struct ZipUpMoveObj {
   u32 b9e4_9 : 1; // 0x9e4 bit 9
   u32 b9e4_10 : 22;
   u8 pad9e8[0x112c - 0x9e8];
-  Unk_GameObject112c *input; // 0x112c
+  GAMEPAD_s *input; // 0x112c
   u8 pad1130[0x11c4 - 0x1130];
   f32 f11c4; // 0x11c4
   u8 pad11c8[0x123c - 0x11c8];
@@ -724,7 +725,7 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
           }
           GameAudio_PlaySfx(0x70, &object->collision_position,
                             GameAudio_GetPlrSfxBits(object), 0);
-          NewBuzzFrames(object->input->pad0, 2, 0);
+          NewBuzzFrames(object->input->pad, 2, 0);
         }
         break;
       case 1:
@@ -772,7 +773,7 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
           object->velocity.y = -2.0f;
           object->velocity.z = 0.0f;
           object->character_context = -1;
-          if (object->input->f28 == 0.0f) {
+          if (object->input->input_magnitude == 0.0f) {
             FUN_005cfe60((struct MoveObj *)object, object->land_animation);
           }
         }

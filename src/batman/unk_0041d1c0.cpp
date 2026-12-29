@@ -15,6 +15,7 @@
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gameobject_unk.h"
+#include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gcdata_unk.h"
 #include "../gameapi/playerprogress_unk.h"
 #include "../gameapi/playplane_unk.h"
@@ -695,9 +696,9 @@ void FUN_0041db30(GameObject_s *obj, void *unused) {
   At<f32>(obj->p112c, 0x44) = 0.0f;
   At<f32>(obj->p112c, 0x48) = 0.0f;
   At<f32>(obj->p112c, 0x4c) = 0.0f;
-  obj->p112c->flags5a &= (u16)~2;
-  obj->p112c->flags5a &= (u16)~4;
-  obj->p112c->flags5a &= (u16)~0x10;
+  obj->p112c->runtime_flags &= (u16)~2;
+  obj->p112c->runtime_flags &= (u16)~4;
+  obj->p112c->runtime_flags &= (u16)~0x10;
   obj->flags130c &= ~0x400u;
   At<u32>(obj, 0x11bc) = 0;
   obj->p112c->operator_data = NULL;

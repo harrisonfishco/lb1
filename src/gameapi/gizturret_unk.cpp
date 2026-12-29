@@ -16,6 +16,8 @@
 #include "area_unk.h"
 #include "emptystring_unk.h"
 #include "gamecamera_unk.h"
+#include "gameobject_unk.h"
+#include "gamepads_unk.h"
 #include "gizmo_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
@@ -36,35 +38,35 @@ char GizTurret_OutputNameBuf[36] = {0};
 
 typedef struct GIZTURRET_s {
   u32 pad0[2];
-  char name[0x10];  // 0x08
-  void *parts;      // 0x18
-  char *anim1c;     // 0x1c, primary anim object (special at +4)
-  char *anim20;     // 0x20, secondary anim object
-  nuvec_s position; // 0x24
-  nuvec_s v30;      // 0x30
-  nuvec_s v3c;      // 0x3c
-  nuvec_s v48;      // 0x48
-  i32 pitch;        // 0x54
-  i32 i58;          // 0x58
-  i32 i5c;          // 0x5c
-  i32 yaw;          // 0x60
-  i32 i64;          // 0x64
-  i32 i68;          // 0x68
-  i32 i6c;          // 0x6c
-  i32 i70;          // 0x70
-  nuvec_s v74[4];   // 0x74, muzzle offsets
-  numtx_s mtxa4;    // 0xa4, primary relative to secondary
-  void *opponent;   // 0xe4
-  struct TurretCandidate *controller; // 0xe8
-  f32 fec;                            // 0xec
-  f32 ff0;                            // 0xf0
-  f32 ff4;                            // 0xf4
-  f32 fire_cooldown;                  // 0xf8
-  f32 ffc;                            // 0xfc
-  f32 f100;                           // 0x100
-  f32 f104;                           // 0x104
-  u32 flags108;                       // 0x108
-  i16 s10c;                           // 0x10c
+  char name[0x10];                 // 0x08
+  void *parts;                     // 0x18
+  char *anim1c;                    // 0x1c, primary anim object (special at +4)
+  char *anim20;                    // 0x20, secondary anim object
+  nuvec_s position;                // 0x24
+  nuvec_s v30;                     // 0x30
+  nuvec_s v3c;                     // 0x3c
+  nuvec_s v48;                     // 0x48
+  i32 pitch;                       // 0x54
+  i32 i58;                         // 0x58
+  i32 i5c;                         // 0x5c
+  i32 yaw;                         // 0x60
+  i32 i64;                         // 0x64
+  i32 i68;                         // 0x68
+  i32 i6c;                         // 0x6c
+  i32 i70;                         // 0x70
+  nuvec_s v74[4];                  // 0x74, muzzle offsets
+  numtx_s mtxa4;                   // 0xa4, primary relative to secondary
+  void *opponent;                  // 0xe4
+  struct GameObject_s *controller; // 0xe8
+  f32 fec;                         // 0xec
+  f32 ff0;                         // 0xf0
+  f32 ff4;                         // 0xf4
+  f32 fire_cooldown;               // 0xf8
+  f32 ffc;                         // 0xfc
+  f32 f100;                        // 0x100
+  f32 f104;                        // 0x104
+  u32 flags108;                    // 0x108
+  i16 s10c;                        // 0x10c
   u8 pad10e[0x110 - 0x10e];
   i16 s110;         // 0x110
   i16 s112;         // 0x112
@@ -658,38 +660,6 @@ void GizTurret_CalculateInterceptVector(nuvec_s *origin, numtx_s *matrix,
   }
 }
 
-struct TurretPad {
-  u8 pad0[4];
-  u32 buttons_held;    // 0x04
-  u32 buttons_pressed; // 0x08
-  u8 padc[0x2c - 0xc];
-  f32 input_direction_z; // 0x2c
-  f32 input_direction_x; // 0x30
-};
-
-struct TurretCandidateData {
-  u32 pad0;
-  u32 model_flags; // 0x04
-};
-
-struct TurretCandidate {
-  u8 pad0[0x54];
-  TurretCandidateData *data; // 0x54
-  u8 pad58[0x68 - 0x58];
-  nuvec_s velocity; // 0x68
-  u8 pad74[0x80 - 0x74];
-  nuvec_s collision_position; // 0x80
-  u8 pad8c[0x1fc - 0x8c];
-  u32 b0_6 : 7; // 0x1fc
-  u32 player_active : 1;
-  u8 pad200[0x254 - 0x200];
-  u8 model_draw_result; // 0x254
-  u8 pad255[0x112c - 0x255];
-  TurretPad *pad; // 0x112c
-  u8 pad1130[0x1158 - 0x1130];
-  void *rider; // 0x1158
-};
-
 struct BTWorld_s;
 struct BoltTypeKw_s;
 struct BoltObj_s;
@@ -761,7 +731,7 @@ void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {
             TurretUpdateBoltType *bolt_type =
                 (TurretUpdateBoltType *)BoltType_FindByID(turret->b12d,
                                                           (BTWorld_s *)context);
-            TurretCandidate *autoaim_target = NULL;
+            GameObject_s *autoaim_target = NULL;
             should_fire = 0;
             numtx_s *primary_draw;
             numtx_s *primary_base;
@@ -807,9 +777,9 @@ void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {
             i32 desired_pitch = 0;
             i32 desired_yaw = static_cast<i16>(home_yaw);
             if (turret->controller != NULL) {
-              TurretCandidate *controller = turret->controller;
-              if (controller->rider != NULL && controller->player_active) {
-                TurretPad *pad = controller->pad;
+              GameObject_s *controller = turret->controller;
+              if (controller->p1158 != NULL && controller->player_active) {
+                GAMEPAD_s *pad = controller->p112c;
                 f32 pitch_rate = -pad->input_direction_x * turret->f100;
                 if (pitch_rate < 0.0f) {
                   desired_pitch = turret->i58;
@@ -832,7 +802,7 @@ void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {
                     SeekRot(turret->pitch, desired_pitch, pitch_rate);
                 turret->yaw = SeekRot(turret->yaw, desired_yaw, yaw_rate);
                 if (turret->fire_cooldown > 0.0f &&
-                    (turret->controller->pad->buttons_pressed &
+                    (turret->controller->p112c->buttons_pressed &
                      g_unk0095f72c)) {
                   if (turret->fire_cooldown > turret->ffc * g_unk00967a20) {
                     turret->fire_cooldown = turret->ffc * g_unk00967a20;
@@ -840,7 +810,8 @@ void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {
                   turret->b6 = 1;
                 }
                 if (turret->fire_cooldown == 0.0f &&
-                    ((turret->controller->pad->buttons_held & g_unk0095f72c) ||
+                    ((turret->controller->p112c->buttons_held &
+                      g_unk0095f72c) ||
                      (turret->b6))) {
                   should_fire = 1;
                   if (turret->b6) {
@@ -850,9 +821,8 @@ void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {
                   }
                   turret->b6 = 0;
                   if (turret->flags108 & 0x200) {
-                    autoaim_target =
-                        (TurretCandidate *)GizTurret_FindTargetObject(
-                            turret, (char *)primary_draw);
+                    autoaim_target = (GameObject_s *)GizTurret_FindTargetObject(
+                        turret, (char *)primary_draw);
                   }
                 }
               } else {
@@ -884,8 +854,8 @@ void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {
                   if (turret->opponent != NULL) {
                     switch (static_cast<i8>(turret->opponent_type)) {
                     case 0: {
-                      TurretCandidate *target =
-                          static_cast<TurretCandidate *>(turret->opponent);
+                      GameObject_s *target =
+                          static_cast<GameObject_s *>(turret->opponent);
                       target_position = &target->collision_position;
                       target_velocity = &target->velocity;
                       distance = NuVecDistSqr(target_position, &turret->v3c,
@@ -1026,34 +996,30 @@ void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {
               if (player != NULL) {
                 bool nearby = WORLD->area != NULL && (WORLD->area->flags & 1);
                 if (!nearby) {
-                  f32 delta_x =
-                      position->x -
-                      ((TurretCandidate *)player)->collision_position.x;
-                  f32 delta_y =
-                      position->y -
-                      ((TurretCandidate *)player)->collision_position.y;
-                  f32 delta_z =
-                      position->z -
-                      ((TurretCandidate *)player)->collision_position.z;
+                  f32 delta_x = position->x -
+                                ((GameObject_s *)player)->collision_position.x;
+                  f32 delta_y = position->y -
+                                ((GameObject_s *)player)->collision_position.y;
+                  f32 delta_z = position->z -
+                                ((GameObject_s *)player)->collision_position.z;
                   nearby = delta_x * delta_x + delta_y * delta_y +
                                    delta_z * delta_z <
                                9.0f &&
-                           ((TurretCandidate *)player)->model_draw_result != 0;
-                  if (!nearby && (TurretCandidate *)player2 != NULL) {
+                           ((GameObject_s *)player)->b254 != 0;
+                  if (!nearby && (GameObject_s *)player2 != NULL) {
                     f32 delta_x =
                         position->x -
-                        ((TurretCandidate *)player2)->collision_position.x;
+                        ((GameObject_s *)player2)->collision_position.x;
                     f32 delta_y =
                         position->y -
-                        ((TurretCandidate *)player2)->collision_position.y;
+                        ((GameObject_s *)player2)->collision_position.y;
                     f32 delta_z =
                         position->z -
-                        ((TurretCandidate *)player2)->collision_position.z;
-                    nearby =
-                        delta_x * delta_x + delta_y * delta_y +
-                                delta_z * delta_z <
-                            9.0f &&
-                        ((TurretCandidate *)player2)->model_draw_result != 0;
+                        ((GameObject_s *)player2)->collision_position.z;
+                    nearby = delta_x * delta_x + delta_y * delta_y +
+                                     delta_z * delta_z <
+                                 9.0f &&
+                             ((GameObject_s *)player2)->b254 != 0;
                   }
                 }
                 // These are absolute differences of unsigned angles, not
@@ -1202,13 +1168,13 @@ static i32 GizTurretPointWithinBounds(GIZTURRET_s *turret, nuvec_s *position) {
 }
 
 struct TurretApiObject {
-  TurretCandidate *owner;
+  GameObject_s *owner;
 };
 
 // The turret's opponent fields.
 struct TurretOpponentView {
   u8 pad0[0xe4];
-  TurretCandidate *opponent; // 0xe4
+  GameObject_s *opponent; // 0xe4
   u8 pade8[0x12c - 0xe8];
   u8 opponent_type; // 0x12c
 };
@@ -1218,7 +1184,7 @@ void GizTurrets_OpponentSelection(GIZTURRETSYS_s *system, i32 goody_count,
                                   TurretApiObject **goodies, i32 baddy_count,
                                   TurretApiObject **baddies) {
   f32 selected_distance = 1e9f;
-  TurretCandidate *selected = NULL;
+  GameObject_s *selected = NULL;
   GIZTURRET_s *turret;
   TurretApiObject **candidates;
   i32 count;
@@ -1244,11 +1210,10 @@ void GizTurrets_OpponentSelection(GIZTURRETSYS_s *system, i32 goody_count,
   if (count == 0 || candidates == NULL)
     return;
   for (i32 i = 0; i < count; ++i) {
-    TurretCandidate *candidate = candidates[i]->owner;
-    if (!(turret->flags108 & 0x4000) &&
-        (candidate->data->model_flags & 0x80000))
+    GameObject_s *candidate = candidates[i]->owner;
+    if (!(turret->flags108 & 0x4000) && (candidate->p54->model_flags & 0x80000))
       continue;
-    if ((turret->flags108 & 0x20) && candidate->rider == NULL)
+    if ((turret->flags108 & 0x20) && candidate->p1158 == NULL)
       continue;
     f32 distance =
         NuVecDistSqr(&candidate->collision_position, &turret->v30, NULL);
@@ -1258,9 +1223,9 @@ void GizTurrets_OpponentSelection(GIZTURRETSYS_s *system, i32 goody_count,
       continue;
     if (turret->flags108 & 0x10) {
       if (selected != NULL) {
-        u32 droid = candidate->data->model_flags & 0x10;
-        if (!droid || (selected->data->model_flags & 0x10)) {
-          if (droid != (selected->data->model_flags & 0x10))
+        u32 droid = candidate->p54->model_flags & 0x10;
+        if (!droid || (selected->p54->model_flags & 0x10)) {
+          if (droid != (selected->p54->model_flags & 0x10))
             continue;
           if (!(distance < selected_distance))
             continue;
@@ -1552,15 +1517,6 @@ struct Unk661d60Set {
   char pad0[0x24];
   Unk661d60Obj *objects;
 };
-struct Unk661d60Pad {
-  void *bound_pad;
-};
-struct Unk661d60Player {
-  char pad0[0x1fc];
-  u32 flags;
-  char pad200[0x112c - 0x200];
-  Unk661d60Pad *pad;
-};
 i32 qrand(void);
 void GameCam_Judder(struct GAMECAMERA_s *camera, f32 amount, i32 axis,
                     nuvec_s *source);
@@ -1647,9 +1603,9 @@ i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position,
       Hint_SetComplete(g_unk00960d98);
     }
   } else if (player != -1 &&
-             (((Unk661d60Player *)Player[player])->flags & 0x80) != 0) {
-    NewBuzz((nupad_s *)((Unk661d60Player *)Player[player])->pad->bound_pad,
-            0.1f, 0);
+             (((GameObject_s *)Player[player])->flags1fc & 0x80) != 0) {
+    NewBuzz((nupad_s *)((GameObject_s *)Player[player])->p112c->bound_pad, 0.1f,
+            0);
   }
   return 1;
 }

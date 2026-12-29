@@ -18,6 +18,7 @@
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
+#include "gameobject_unk.h"
 #include "gizmo_unk.h"
 #include "timer_unk.h"
 #include <stddef.h>
@@ -1484,14 +1485,6 @@ struct Unk006788a0Item {
   char pad2[0x16 - 2];
   u8 b16; // 0x16
 };
-struct Unk006788a0Obj {
-  char pad0[0x1fc];
-  u8 f1fc;
-  char pad1fd[0x9db - 0x1fd];
-  signed char b9db;
-  char pad9dc[0x1310 - 0x9dc];
-  u32 f1310;
-};
 
 extern GameObject_s *Player[8];
 
@@ -1500,12 +1493,12 @@ i32 Unk_006788a0(Unk006788a0Item *item) {
   if (item->b16 != 0 || item->type == -1)
     return 0;
   for (i32 i = 0; i < 8; i++) {
-    Unk006788a0Obj *o = (Unk006788a0Obj *)Player[i];
-    if (o != NULL && (o->f1fc & 0x80) != 0) {
-      if (g_unk00960564 != -1 && o->b9db == g_unk00960564) {
+    GameObject_s *o = (GameObject_s *)Player[i];
+    if (o != NULL && (o->b1fc & 0x80) != 0) {
+      if (g_unk00960564 != -1 && o->character_context == g_unk00960564) {
         if (item->type == g_unk00960e28)
           return 1;
-      } else if (o->f1310 & 0x100) {
+      } else if (o->flags1310 & 0x100) {
         if (PlayerItems_GetAllCarriedItemFlags((GameObject_s *)o) & 0x100000) {
           if (item->type == g_unk00960e24)
             return 1;

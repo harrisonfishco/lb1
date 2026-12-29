@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
+#include "gameobject_unk.h"
 #include "gizmo_unk.h"
 #include "timer_unk.h"
 // The rest of this TU is the Mac's SecurityDoor file (SecurityDoors_Load ..
@@ -655,13 +656,6 @@ void SecurityDoors_EarlyUpdate(void *world, void *sys_ptr, f32 dt) {
   }
 }
 
-struct Unk62a600Obj {
-  char pad0[0x257];
-  u8 f257;
-  char pad258[0x9db - 0x258];
-  i8 f9db;
-};
-
 // 0x8c-byte SecurityDoorTypes entry, fields the late update reads.
 struct Unk62a600Type {
   char pad0[0x34];
@@ -685,7 +679,7 @@ struct Unk62a600Type {
 struct Unk62a600Door {
   char pad0[0x150];
   nuvec_s pos;       // 0x150
-  Unk62a600Obj *obj; // 0x15c
+  GameObject_s *obj; // 0x15c
   char pad160[0x16c - 0x160];
   u16 flags; // 0x16c
   u16 state; // 0x16e
@@ -829,9 +823,9 @@ void SecurityDoors_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
         door->state = 2;
       }
       if (door->state == 2) {
-        Unk62a600Obj *o = door->obj;
-        if (o != NULL && o->f9db == g_unk0096059c) {
-          o->f9db = -1;
+        GameObject_s *o = door->obj;
+        if (o != NULL && o->character_context == g_unk0096059c) {
+          o->character_context = -1;
         }
       }
       break;
@@ -916,8 +910,8 @@ void SecurityDoors_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
         if (type->f84 <= cur) {
           door->f1c0 = type->f84;
         }
-        Unk62a600Obj *o = door->obj;
-        if (o != NULL && o->f257 == 0) {
+        GameObject_s *o = door->obj;
+        if (o != NULL && o->b257 == 0) {
           if (25.0 > prev && door->f1c0 >= 25.0) {
             PlayGruntSfx((GameObject_s *)o);
           }

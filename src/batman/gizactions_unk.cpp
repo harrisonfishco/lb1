@@ -6,6 +6,8 @@
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameanim_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gameobject_unk.h"
+#include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizflow_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
@@ -1222,15 +1224,6 @@ static void GizForces_StoreProgress(void *world, void *sys_ptr,
 // GLOBAL: LEGOBATMAN 0x0093e144
 extern i32 force_gizmotype_id;
 
-struct Unk487ca0Pad {
-  nupad_s *pad;
-};
-struct Unk487ca0Player {
-  char pad0[0x1fc];
-  u8 flags;
-  char pad1fd[0x112c - 0x1fd];
-  Unk487ca0Pad *pads;
-};
 void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
 void GizmoBlowUpTypeBlowUp(WORLDINFO_s *world, i32 type, nuvec_s *pos);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
@@ -1241,7 +1234,7 @@ static i32 GizUnk00487ca0(GIZFORCE_s *force, WORLDINFO_s *world,
   u32 flags = force->flags;
   u32 config;
   GAMEANIMOBJ_s *animation;
-  Unk487ca0Player *player;
+  GameObject_s *player;
   nuvec_s *position;
   if ((flags & 2) == 0 || (flags & 1) == 0 || (flags & 0x10000) != 0) {
     return 0;
@@ -1250,9 +1243,9 @@ static i32 GizUnk00487ca0(GIZFORCE_s *force, WORLDINFO_s *world,
   if ((config & 0x100) != 0) {
     force->flags = flags | 0x8000;
     if (player_index != -1) {
-      player = (Unk487ca0Player *)Player[player_index];
-      if ((player->flags & 0x80) != 0) {
-        NewBuzz(player->pads->pad, 0.1f, 0);
+      player = (GameObject_s *)Player[player_index];
+      if ((player->b1fc & 0x80) != 0) {
+        NewBuzz(player->p112c->pad, 0.1f, 0);
       }
     }
     return 1;
@@ -1278,9 +1271,9 @@ static i32 GizUnk00487ca0(GIZFORCE_s *force, WORLDINFO_s *world,
     GameAnimSet_SetVisibility(force->anim_set, 0);
     force->flags |= 0x10000;
     if (player_index != -1) {
-      player = (Unk487ca0Player *)Player[player_index];
-      if ((player->flags & 0x80) != 0) {
-        NewBuzz(player->pads->pad, 0.1f, 0);
+      player = (GameObject_s *)Player[player_index];
+      if ((player->b1fc & 0x80) != 0) {
+        NewBuzz(player->p112c->pad, 0.1f, 0);
       }
     }
     return 1;

@@ -2289,31 +2289,19 @@ static i32 GameFindAlternativeSpecialObject(AISYS_s *system,
   return EquivalentObject_Find(WorldInfo_CurrentlyActive(), special);
 }
 
-struct Unk447c70Obj {
-  char pad0[0x1fc];
-  u32 flags; // 0x1fc
-  char pad200[0x257 - 0x200];
-  u8 dead; // 0x257
-  char pad258[0x3ce - 0x258];
-  u8 reset_mode; // 0x3ce
-  char pad3cf[0x1544 - 0x3cf];
-  f32 invulnerable_timer; // 0x1544
-  char pad1548[0x1648 - 0x1548];
-};
-
 // from saga-pc legogame/gameai.cpp (GameAPIOBJECTFromObjID)
 // FUNCTION: LEGOBATMAN 0x00447c70
 void *FUN_00447c70(u8 id) {
   if (id < HIGHGAMEOBJECT) {
-    Unk447c70Obj *object = &((Unk447c70Obj *)(struct Unk449f70Obj *)Obj)[id];
-    u32 flags = object->flags;
+    GameObject_s *object = &((GameObject_s *)(struct Unk449f70Obj *)Obj)[id];
+    u32 flags = object->flags1fc;
     if ((flags & 1) == 0) {
       return NULL;
     }
-    if ((flags & 0x1000) == 0 && object->reset_mode != 3) {
+    if ((flags & 0x1000) == 0 && object->b3ce != 3) {
       return NULL;
     }
-    if (object->dead != 0 && !(object->invulnerable_timer > 0.0f)) {
+    if (object->b257 != 0 && !(object->f1544 > 0.0f)) {
       return NULL;
     }
     return object;

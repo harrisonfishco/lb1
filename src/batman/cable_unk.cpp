@@ -4,6 +4,7 @@
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gameobject_unk.h"
 #include "../gameapi/sfx_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -183,24 +184,17 @@ struct CableObjView {
   } slots[1];
 };
 
-struct Unk416380Obj {
-  char pad0[0x1414];
-  u32 flags1414;
-  char pad1[0x157c - 0x1418];
-  CABLE_s *cable;
-};
-
 // FUNCTION: LEGOBATMAN 0x00416380
 void FUN_00416380(CABLE_s *c) {
   if (c == 0) {
     return;
   }
   if (c->target != 0) {
-    ((Unk416380Obj *)c->target)->flags1414 &= ~0x1000;
+    ((GameObject_s *)c->target)->flags1414 &= ~0x1000;
   }
-  Unk416380Obj *s = (Unk416380Obj *)c->source;
-  if (s != 0 && s->cable == c) {
-    s->cable = 0;
+  GameObject_s *s = (GameObject_s *)c->source;
+  if (s != 0 && s->cable157c == c) {
+    s->cable157c = 0;
   }
   memset(c, 0, 0x1fc);
 }

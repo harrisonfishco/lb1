@@ -11,6 +11,7 @@
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
+#include "gamepads_unk.h"
 #include "menu_unk.h"
 extern CHEATSYSTEM_s g_unk00abe2a0;
 
@@ -203,7 +204,7 @@ void Cheat_StartPowerUp(nuvec_s *position, GameObject_s *object) {
     if (object == 0)
       return;
     object->powerup_time = CHEAT_POWERUPTIME;
-    NewRumble(object->p112c->pad0, 0.7f, 0);
+    NewRumble(object->p112c->pad, 0.7f, 0);
     GameCam_HitRoll();
   } else {
     NewRumbleAllPlayers(0.7f, 0.0f, 0, 0);

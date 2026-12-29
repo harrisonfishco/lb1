@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gameobject_unk.h"
 #include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -512,13 +513,6 @@ void SuperCounters_SetFromSave(char *obj, u16 *mask, i32 n) {
 }
 
 extern i32 HIGHGAMEOBJECT;
-struct Obj00652d00 {
-  char pad0[0x1fc];
-  u32 flags;
-  char pad200[0x15b0 - 0x200];
-  i16 type;
-  char pad15b2[0x1648 - 0x15b2];
-};
 struct GameObject_s;
 extern GameObject_s *Obj;
 
@@ -534,10 +528,10 @@ void SuperCounters_TurnOffChars(char *base, u16 *mask, i32 count) {
         i32 v = counter->pickups[i].character;
         if (v != -1) {
           for (i32 j = 0; j < HIGHGAMEOBJECT; j++) {
-            if ((((Obj00652d00 *)Obj)[j].flags & 1) &&
-                ((Obj00652d00 *)Obj)[j].type == v) {
-              ((Obj00652d00 *)Obj)[j].flags &= ~1u;
-              ((Obj00652d00 *)Obj)[j].flags &= ~0x1000u;
+            if ((((GameObject_s *)Obj)[j].flags1fc & 1) &&
+                ((GameObject_s *)Obj)[j].character_id == v) {
+              ((GameObject_s *)Obj)[j].flags1fc &= ~1u;
+              ((GameObject_s *)Obj)[j].flags1fc &= ~0x1000u;
             }
           }
         }

@@ -25,8 +25,11 @@ typedef struct RUMBLE_PACKET_RESOURCE { // size 0x14
 
 // TCS layout, from saga-pc legoapi/characters/motion/move.h. The tag is the Mac
 // signatures' (GamePad_InputAngle).
-struct GAMEPAD_s {               // size 0x60
-  struct FRAME_PAD *bound_pad;   // 0x00
+struct GAMEPAD_s { // size 0x60
+  union {
+    struct FRAME_PAD *bound_pad; // 0x00
+    struct nupad_s *pad;         // 0x00, the same pad: what NewRumble takes
+  };
   u32 buttons_held;              // 0x04
   u32 buttons_pressed;           // 0x08
   u32 left_held;                 // 0x0c

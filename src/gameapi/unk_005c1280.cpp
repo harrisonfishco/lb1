@@ -586,8 +586,8 @@ void Player_ResetContexts(GameObject_s *object) {
   object->jump_reentry_timer = 0.0f;
   object->jump_sequence = 0;
   object->action_movement_state = 0;
-  object->p112c->flags5a &= ~4;
-  object->p112c->flags5a &= ~0x10;
+  object->p112c->runtime_flags &= ~4;
+  object->p112c->runtime_flags &= ~0x10;
   object->flags130c &= ~0x400;
   object->i11bc = 0;
   object->i11b0 = 0;
@@ -632,9 +632,9 @@ i32 RotDiff(u16 current, u16 target);
 
 // FUNCTION: LEGOBATMAN 0x005c1d20
 i32 MovingBackwards(GameObject_s *object) {
-  Unk_GameObject112c *pad = object->p112c;
+  GAMEPAD_s *pad = object->p112c;
   i32 difference;
-  if (pad->operator_data != 0 && pad->f28 != 0.0f) {
+  if (pad->operator_data != 0 && pad->input_magnitude != 0.0f) {
     difference = RotDiff(object->p112c->input_angle + GameCam->input_yaw,
                          object->movement_angle);
     if (difference < -0x4000 || difference > 0x4000) {

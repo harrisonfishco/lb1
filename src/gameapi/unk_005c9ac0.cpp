@@ -8,6 +8,7 @@
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamemsg_unk.h"
+#include "gamepads_unk.h"
 #include "gizmo_unk.h"
 // The rest of this TU is the Mac's Shard file (ShardSys_Init ..
 // Shards_RegisterGizmo 0x5ca810, then Shard_Collect); callbacks named by
@@ -285,7 +286,7 @@ void Shards_UpdateAfterCharacters(void *world_ptr, void *unused, f32 dt) {
         if (g_unk009605b4 != -1 &&
             shard->collector->character_context == g_unk009605b4)
           shard->collector->f988 = 0.2f;
-        NewBuzzFrames(shard->collector->p112c->pad0, 1, 0);
+        NewBuzzFrames(shard->collector->p112c->pad, 1, 0);
         GameAudio_PlaySfx(0xaf, &shard->collector->collision_position, 0, 0);
         i32 effect = g_unk00966654[qrand() / (0xffff / 3 + 1)];
         if (effect != -1 &&
@@ -549,7 +550,7 @@ void Shard_Collect(SHARD *shard, GameObject_s *obj) {
   NuVecRotateZ(&shard->velocity, &shard->velocity, shard->rot36);
   f32 speed = Cheats_CheckFlags(0x80000000) ? 5.0f : 3.0f;
   NuVecScale(&shard->velocity, &shard->velocity, speed);
-  NewBuzzFrames(shard->collector->p112c->pad0, 1, 0);
+  NewBuzzFrames(shard->collector->p112c->pad, 1, 0);
   shard->tilt_x = qrand() < 0x8000;
 }
 

@@ -3,6 +3,7 @@
 
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gameobject_unk.h"
 #include "../gameapi/menuinfo_unk.h"
 #include "../gameapi/menuview_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -13,7 +14,6 @@
 // FUNCTION: LEGOBATMAN 0x0060ce80
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-struct PlayerView_0060cfb0;
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00aca81c
 extern i32 PauseMenus_Align;
@@ -72,12 +72,6 @@ i32 GetParentMenuID() {
   return MenuInfo[GameMenu[i].menu].id;
 }
 
-struct PlayerView_0060cfb0 {
-  char pad0[0x1fc];
-  u32 flags;
-  char pad1[0x15b0 - 0x200];
-  u16 w;
-};
 // GLOBAL: LEGOBATMAN 0x00aca814
 extern i16 HubFreePlayModel[2];
 // GLOBAL: LEGOBATMAN 0x00aca818
@@ -102,10 +96,10 @@ i32 MenuHasParentWithId(i32 id) {
 void MakeMenuPacket() {
   i32 i = 0;
   do {
-    PlayerView_0060cfb0 *p = (PlayerView_0060cfb0 *)Player[i];
+    GameObject_s *p = (GameObject_s *)Player[i];
     if (p != NULL) {
-      HubFreePlayModel[i] = p->w;
-      MissionPacket[i] = (p->flags >> 7) & 1;
+      HubFreePlayModel[i] = p->character_id;
+      MissionPacket[i] = (p->flags1fc >> 7) & 1;
     } else {
       HubFreePlayModel[i] = 0xffff;
       MissionPacket[i] = 0;

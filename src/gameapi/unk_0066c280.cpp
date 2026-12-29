@@ -5,6 +5,7 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
+#include "gameobject_unk.h"
 #include "gizmo_unk.h"
 // The rest of this TU is the Mac's Teleport file (saga
 // legoapi/gizmos/transport/teleport.cpp, Teleports_Load ..
@@ -824,19 +825,6 @@ void ClearInnerFlag4(GameObject_s *object) {
 }
 
 // Partial view of a player object; only the fields FUN_0066da00 touches.
-struct Unk0066da00Data {
-  u32 u0;
-  u32 flags; // 0x04
-};
-
-struct Unk0066da00Obj {
-  u8 pad0[0x54];
-  Unk0066da00Data *data; // 0x54
-  u8 pad58[0x1fc - 0x58];
-  u32 flags1fc; // 0x1fc
-  u8 pad200[0x1310 - 0x200];
-  u8 flags1310; // 0x1310
-};
 
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
@@ -851,10 +839,10 @@ i32 FUN_0066da00(i16 *id) {
   if (*id == g_unk00960dc4) {
     if (WORLD->teleport_count != 0) {
       for (i32 i = 0; i < g_unk00ab3988; i++) {
-        Unk0066da00Obj *o = (Unk0066da00Obj *)Player[i];
+        GameObject_s *o = (GameObject_s *)Player[i];
         if (o != NULL && (o->flags1fc & 1) != 0 &&
             (o->flags1fc & 0x1000) != 0 && (o->flags1fc & 0x80) != 0 &&
-            (o->data->flags & 0x40000) == 0 &&
+            (o->p54->model_flags & 0x40000) == 0 &&
             (char *)FUN_0066cc20((TpFindObj *)o, 0.0f, NULL) != NULL) {
           return 1;
         }
@@ -862,9 +850,9 @@ i32 FUN_0066da00(i16 *id) {
     }
   } else if (WORLD->teleport_count > 0) {
     if ((Player[0] != NULL &&
-         (((Unk0066da00Obj *)Player[0])->flags1310 & 0x80) != 0) ||
+         (((GameObject_s *)Player[0])->flags1310 & 0x80) != 0) ||
         (Player[1] != NULL &&
-         (((Unk0066da00Obj *)Player[1])->flags1310 & 0x80) != 0)) {
+         (((GameObject_s *)Player[1])->flags1310 & 0x80) != 0)) {
       return 1;
     }
   }

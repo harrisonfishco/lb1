@@ -18,6 +18,8 @@
 #include "cutscene/cutscene_types.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gameobject_unk.h"
+#include "gamepads_unk.h"
 #include "streamstate_unk.h"
 
 #include "../batman/leveldata_unk.h"
@@ -1289,22 +1291,6 @@ struct CutCharData {
   char *name; // 0x0c
   u32 pad10[14];
 };
-struct CutPlayerName {
-  u8 pad0[0xc];
-  char *name; // 0x0c
-};
-struct CutPlayerPad {
-  u8 pad0[8];
-  i32 pressed; // 0x08
-};
-struct CutPlayerObj {
-  u8 pad0[0x54];
-  CutPlayerName *info; // 0x54
-  u8 pad58[0x1fc - 0x58];
-  u32 flags; // 0x1fc
-  u8 pad200[0x112c - 0x200];
-  CutPlayerPad *pad; // 0x112c
-};
 struct CutLevelChar {
   i16 id;
   i16 alt;
@@ -1380,15 +1366,15 @@ static void *CutSceneFindModel(char *name, i32 flag, i32 *out) {
       }
     }
   } else {
-    i32 p = (i32)((CutPlayerObj **)Player);
+    i32 p = (i32)Player;
     do {
-      CutPlayerObj *pl = *(CutPlayerObj **)p;
-      if (pl != NULL && (pl->flags & 1) &&
-          NuStrICmp(pl->info->name, name) == 0) {
+      GameObject_s *pl = *(GameObject_s **)p;
+      if (pl != NULL && (pl->flags1fc & 1) &&
+          NuStrICmp(pl->p54->file, name) == 0) {
         return pl;
       }
       p += 4;
-    } while (p < (i32) & ((CutPlayerObj **)Player)[8]);
+    } while (p < (i32)&Player[8]);
   }
   return NULL;
 }
@@ -2551,11 +2537,11 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
     }
     if (cut != NULL && (cut->flags & 0x80000) != 0) {
       for (i32 i = 0; i < 8; ++i) {
-        CutDrawObject *object = (CutDrawObject *)((CutPlayerObj **)Player)[i];
+        CutDrawObject *object = (CutDrawObject *)Player[i];
         if (object != NULL && object->character_id == character_id &&
             (cut->suit_character == -1 ||
              character_id == cut->suit_character)) {
-          object = (CutDrawObject *)((CutPlayerObj **)Player)[i];
+          object = (CutDrawObject *)Player[i];
           if (object->suit != NULL && (object->suit->flags & 2) == 0) {
             layer_mask = object->suit->layer_mask;
             if ((object->suit->flags & 0x10) != 0) {
@@ -4095,15 +4081,13 @@ found:
   CUTINFO *cut = world->cutscene_sys->records[stop];
   i32 skipped = 0;
   i32 pressed;
-  if (((CutPlayerObj **)Player)[0] != NULL &&
-      (((CutPlayerObj **)Player)[0]->flags & 0x80) != 0 &&
-      (((CutPlayerObj **)Player)[0]->pad->pressed & g_unk0095f750) != 0) {
+  if (Player[0] != NULL && (Player[0]->flags1fc & 0x80) != 0 &&
+      (Player[0]->p112c->buttons_pressed & g_unk0095f750) != 0) {
     pressed = 1;
     goto held;
   }
-  if (((CutPlayerObj **)Player)[1] != NULL &&
-      (((CutPlayerObj **)Player)[1]->flags & 0x80) != 0 &&
-      (((CutPlayerObj **)Player)[1]->pad->pressed & g_unk0095f750) != 0) {
+  if (Player[1] != NULL && (Player[1]->flags1fc & 0x80) != 0 &&
+      (Player[1]->p112c->buttons_pressed & g_unk0095f750) != 0) {
     pressed = 1;
     goto held;
   }

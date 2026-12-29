@@ -18,6 +18,7 @@
 #include "emptystring_unk.h"
 #include "gamecamera_unk.h"
 #include "gamemsg_unk.h"
+#include "gamepads_unk.h"
 #include "gizmo_unk.h"
 #include "gizmoblowup_unk.h"
 #include "gizmoblowuptype_unk.h"
@@ -3031,11 +3032,11 @@ i32 FUN_005de070(WORLDINFO_s *world, GameObject_s *obj) {
       Hint_SetComplete(g_unk00960e30);
     GameCam_NewShake(GameCam, 1.0f, 1.0f, 1.0f);
     GameCam_HitJudder();
-    NewBuzzFrames(esi->p112c->pad0, 2, 0);
-    NewRumble(esi->p112c->pad0, 0.7f, 0);
+    NewBuzzFrames(esi->p112c->pad, 2, 0);
+    NewRumble(esi->p112c->pad, 0.7f, 0);
   } else if (hits > 0) {
     GameCam_HitJudder();
-    NewBuzzFrames(esi->p112c->pad0, 2, 0);
+    NewBuzzFrames(esi->p112c->pad, 2, 0);
   }
   return hits;
 }
