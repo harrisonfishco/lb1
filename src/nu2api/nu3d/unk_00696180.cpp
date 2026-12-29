@@ -862,11 +862,14 @@ extern IDirect3DTexture9 *g_permTexture2d;
 extern IDirect3DTexture9 *g_permGradTexture;
 
 // D3DSAMP_MIPMAPLODBIAS, with the global offset added.
-static __forceinline void
-SetSamplerLodBias(PC_SHADER_PARAMETER_LOCAL *parameter, f32 texture_bias) {
-  f32 bias = texture_bias + g_unk029f3f7c;
-  PCDeviceSetSamplerState(parameter->register_index, 8, ClampPositiveF32(bias));
-}
+#define SetSamplerLodBias(parameter, texture_bias)                             \
+  {                                                                            \
+    PC_SHADER_PARAMETER_LOCAL *parameter_v = (parameter);                      \
+    f32 texture_bias_v = (texture_bias);                                       \
+    f32 bias = texture_bias_v + g_unk029f3f7c;                                 \
+    PCDeviceSetSamplerState(parameter_v->register_index, 8,                    \
+                            ClampPositiveF32(bias));                           \
+  }
 
 // Sends the material's values to every shader constant and sampler the shader
 // uses. Case numbers are the shader uniform semantics.

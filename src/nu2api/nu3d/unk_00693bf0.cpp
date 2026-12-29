@@ -13,30 +13,9 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 #include "shader_filter_light_unk.h"
 #include "shader_filter_vertex_unk.h"
 
-static __forceinline u8 LayerBit(const PC_SHADER_MATERIAL_FILTER *filter,
-                                 i32 bit) {
-  return (u8)(filter->variant10 == 0 ? (filter->desc->layer_flags >> bit) & 1
-                                     : 0);
-}
-
-static __forceinline u64 LayerFlags(const PC_SHADER_MATERIAL_FILTER *filter) {
-  u64 flags;
-  if (filter->variant10) {
-    memset(&flags, 0, sizeof(flags));
-    ((u32 *)&flags)[0] |= 0x1000;
-  } else {
-    memcpy(&flags, &filter->desc->layer_flags, sizeof(flags));
-    ((u32 *)&flags)[1] &= 0xffbfffff;
-    ((u32 *)&flags)[0] &= 0xfffffe3f;
-  }
-  return flags;
-}
-
-static __forceinline u8 Flag14(const PC_SHADER_MATERIAL_FILTER *filter) {
-  return (u8)(!filter->variant10 && !filter->variant16
-                  ? (filter->desc->layer_flags >> 14) & 1
-                  : 0);
-}
+#define LayerBit(filter, bit)                                                  \
+  ((u8)((filter)->variant10 == 0 ? ((filter)->desc->layer_flags >> (bit)) & 1  \
+                                 : 0))
 
 static __forceinline bool
 NormalLayer1(const PC_SHADER_MATERIAL_FILTER *filter) {
@@ -101,7 +80,18 @@ void FUN_00693c70(u32 *out, class ShaderMtlDescFilter *filter_,
     key.words.program_hash[0] = ShaderProgramHashPC[0];
     key.words.program_hash[1] = ShaderProgramHashPC[1];
   }
-  layers = LayerFlags(filter);
+  {
+    u64 flags;
+    if (filter->variant10) {
+      memset(&flags, 0, sizeof(flags));
+      ((u32 *)&flags)[0] |= 0x1000;
+    } else {
+      memcpy(&flags, &filter->desc->layer_flags, sizeof(flags));
+      ((u32 *)&flags)[1] &= 0xffbfffff;
+      ((u32 *)&flags)[0] &= 0xfffffe3f;
+    }
+    layers = flags;
+  }
   NuMemCpy(&key.b[4], &layers, 8);
   vertex_flags = filter->GetVertexFlags();
   key.b[0] = vertex_flags;
@@ -123,7 +113,11 @@ void FUN_00693c70(u32 *out, class ShaderMtlDescFilter *filter_,
   key.b[0x19] = ((LayerCheck *)filter)->Check(2) ? desc->sampler_indices[3] : 0;
   key.b[0x1a] = ((LayerCheck *)filter)->Check(3) ? desc->sampler_indices[4] : 0;
   key.b[0x1b] =
-      LayerBit(filter, 13) || Flag14(filter) ? desc->sampler_indices[5] : 0;
+      LayerBit(filter, 13) || ((u8)(!filter->variant10 && !filter->variant16
+                                        ? (filter->desc->layer_flags >> 14) & 1
+                                        : 0))
+          ? desc->sampler_indices[5]
+          : 0;
   key.b[0x1c] = filter->HasLayer(1) ? desc->blend_ops[0] : 0;
   key.b[0x1d] = filter->HasLayer(2) ? desc->blend_ops[1] : 0;
   key.b[0x1e] = filter->HasLayer(3) ? desc->blend_ops[2] : 0;

@@ -767,9 +767,6 @@ void *InteractiveDisplay::GetFrameMaterial(WORLDINFO_s *world,
   return mtl;
 }
 
-struct Unk00512cf0Mtl;
-u32 Unk_00512cf0(u8 r, u8 g, u8 b, u8 a, Unk00512cf0Mtl *mtl, i32 flag);
-
 // FUNCTION: LEGOBATMAN 0x005c5e50
 void InteractiveDisplay::Unk005c5e50(i32 slot, f32 x, f32 y, f32 depth, f32 h,
                                      i32 frame, f32 alpha, f32 alpha2, i32 u0,
@@ -790,8 +787,8 @@ void InteractiveDisplay::Unk005c5e50(i32 slot, f32 x, f32 y, f32 depth, f32 h,
     void *m = GetFrameMaterial(WORLD, frame);
     if (m != 0) {
       Unk005c47e0(&pos, &size,
-                  Unk_00512cf0(0xff, 0xff, 0xff, (u8)(alpha2 * 255.0),
-                               (Unk00512cf0Mtl *)m, 0),
+                  InteractiveDisplay::MakeColour32(
+                      0xff, 0xff, 0xff, (u8)(alpha2 * 255.0), (numtl_s *)m, 0),
                   (numtl_s *)m, depth, 0);
     }
     i32 idx =
@@ -802,10 +799,10 @@ void InteractiveDisplay::Unk005c5e50(i32 slot, f32 x, f32 y, f32 depth, f32 h,
       if (NuSpecialExistsFn((nuhspecial_s *)((char *)*pp + off))) {
         void *m2 = NuSpecialGetMtl((nuhspecial_s *)((char *)*pp + off), 0);
         if (m2 != 0) {
-          Unk005c47e0(
-              &pos, &size,
-              Unk_00512cf0(0xff, 0xff, 0xff, a, (Unk00512cf0Mtl *)m2, 0),
-              (numtl_s *)m2, depth, 0);
+          Unk005c47e0(&pos, &size,
+                      InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff, a,
+                                                       (numtl_s *)m2, 0),
+                      (numtl_s *)m2, depth, 0);
         }
       }
     }
@@ -983,18 +980,6 @@ struct IDSTROBEMTL_s {
   f32 r, g, b;
 };
 
-// Vertex colour tinted by the material unless it is dynamic.
-static __forceinline u32 TintedColour(IDSTROBEMTL_s *m, u8 r, u8 g, u8 b,
-                                      u8 a) {
-  i32 dyn = DynamicMaterialManager::IsDynamicMaterial((numtl_s *)m);
-  if (m != 0 && !dyn) {
-    r = (u8)(r * m->r);
-    g = (u8)(g * m->g);
-    b = (u8)(b * m->b);
-  }
-  return ((a << 8 | b) << 8 | g) << 8 | r;
-}
-
 // FUNCTION: LEGOBATMAN 0x005c6660
 void InteractiveDisplay::RenderWhiteNoise(f32 alpha) const {
   if (GetUsesWhiteNoise()) {
@@ -1004,7 +989,8 @@ void InteractiveDisplay::RenderWhiteNoise(f32 alpha) const {
       if (noise[i] != 0) {
         u16 s = noise[i];
         IDSTROBEMTL_s *m = (IDSTROBEMTL_s *)white_noise_mtl;
-        u32 colour = TintedColour(m, (u8)s, (u8)s, (u8)s, a);
+        u32 colour = InteractiveDisplay::MakeColour32((u8)s, (u8)s, (u8)s, a,
+                                                      (numtl_s *)m, 0);
         IDVEC2_s pos, size;
         pos.x = 0.0f;
         pos.y = y;
@@ -1026,7 +1012,8 @@ void InteractiveDisplay::RenderBackground(u8 p2, u8 p3, u8 p4, numtl_s *mtl) {
   if (mtl == 0)
     mtl = (numtl_s *)background_mtl;
   u8 a = (u8)(f234 * 128.0);
-  u32 colour = TintedColour((IDSTROBEMTL_s *)mtl, p2, p3, p4, a);
+  u32 colour =
+      InteractiveDisplay::MakeColour32(p2, p3, p4, a, (numtl_s *)mtl, 0);
   IDVEC2_s pos = {0.0f, 0.0f, 0.0f, 0.0f};
   IDVEC2_s size = {1.0f, 1.0f, 1.0f, 1.0f};
   Unk005c47e0(&pos, &size, colour, mtl, depth, 0);
@@ -1036,7 +1023,8 @@ void InteractiveDisplay::RenderBackground(u8 p2, u8 p3, u8 p4, numtl_s *mtl) {
 void InteractiveDisplay::RenderOverlay() {
   if (overlay_mtl->tid != 0) {
     u8 a = (u8)(f234 * 128.0);
-    u32 colour = TintedColour((IDSTROBEMTL_s *)overlay_mtl, 128, 128, 128, a);
+    u32 colour = InteractiveDisplay::MakeColour32(128, 128, 128, a,
+                                                  (numtl_s *)overlay_mtl, 0);
     IDVEC2_s pos = {0.0f, 0.0f, 0.0f, 0.0f};
     IDVEC2_s size = {1.0f, 1.0f, 1.0f, 1.0f};
     Unk005c47e0(&pos, &size, colour, (numtl_s *)overlay_mtl, depth, 0);
@@ -1047,8 +1035,8 @@ void InteractiveDisplay::RenderOverlay() {
 // FUNCTION: LEGOBATMAN 0x005c6b30
 void InteractiveDisplay::RenderInterlacePattern() {
   if (GetUsesInterlacePattern()) {
-    u32 colour = TintedColour((IDSTROBEMTL_s *)interlace_mtl, 128, 128, 128,
-                              g_unk00960880);
+    u32 colour = InteractiveDisplay::MakeColour32(128, 128, 128, g_unk00960880,
+                                                  (numtl_s *)interlace_mtl, 0);
     IDVEC2_s pos = {0.0f, 0.0f, 0.0f, 0.0f};
     IDVEC2_s size = {1.0f, 1.0f, 1.0f, 100.0f};
     Unk005c47e0(&pos, &size, colour, (numtl_s *)interlace_mtl, depth, 0);
@@ -1060,7 +1048,8 @@ void InteractiveDisplay::RenderInterlacePattern() {
 
 // FUNCTION: LEGOBATMAN 0x005c6c80
 void InteractiveDisplay::RenderStrobePattern() {
-  u32 colour = TintedColour((IDSTROBEMTL_s *)strobe_mtl, 16, 16, 16, 4);
+  u32 colour =
+      InteractiveDisplay::MakeColour32(16, 16, 16, 4, (numtl_s *)strobe_mtl, 0);
   f32 t = -0.2f;
   do {
     IDVEC2_s pos = {0.0f, 0.0f, 0.0f, 0.0f};

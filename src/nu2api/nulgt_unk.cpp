@@ -149,41 +149,42 @@ struct Unk71f3f0View {
 };
 
 // One cell holds x in its integer part and z in its fraction.
-static __forceinline void Unk71f3f0Lookup(f32 *table, f32 *out, f32 u, f32 v) {
-  nuvec_s c0, c1, c2, c3, r0, r1;
-  f32 cell;
-  f64 t, t2;
-  i32 iy = (i32)(v * g_unk008982a0);
-  i32 ix = (i32)(u * g_unk008982a0);
-  f32 *p = table - (((iy << 8) + ix) << 2);
-  cell = *p++;
-  c0.x = NuFloorF(cell);
-  c0.z = ((cell - c0.x) - g_unk00851018) * 2.0f;
-  c0.x = c0.x * g_unk0085ad50 - g_unk00851088;
-  cell = *p++;
-  c1.x = NuFloorF(cell);
-  c1.z = ((cell - c1.x) - g_unk00851018) * 2.0f;
-  c1.x = c1.x * g_unk0085ad50 - g_unk00851088;
-  cell = *p++;
-  c2.x = NuFloorF(cell);
-  c2.z = ((cell - c2.x) - g_unk00851018) * 2.0f;
-  c2.x = c2.x * g_unk0085ad50 - g_unk00851088;
-  cell = *p++;
-  c3.x = NuFloorF(cell);
-  c3.z = ((cell - c3.x) - g_unk00851018) * 2.0f;
-  c3.x = c3.x * g_unk0085ad50 - g_unk00851088;
-  t = u * g_unk00898298;
-  f32 fu = t - NuFloorF(t);
-  r0.x = c0.x * (1.0f - fu) + c1.x * fu;
-  r0.z = c0.z * (1.0f - fu) + c1.z * fu;
-  r1.x = c2.x * (1.0f - fu) + c3.x * fu;
-  r1.z = c2.z * (1.0f - fu) + c3.z * fu;
-  t2 = v * g_unk00898298;
-  cell = t2 - NuFloorF(t2);
-  ((nuvec_s *)out)->x = r0.x * (1.0f - cell) + r1.x * cell;
-  ((nuvec_s *)out)->z = r0.z * (1.0f - cell) + r1.z * cell;
-  out[1] = 0.0f;
-}
+#define Unk71f3f0Lookup(table, out, u, v)                                      \
+  do {                                                                         \
+    nuvec_s c0, c1, c2, c3, r0, r1;                                            \
+    f32 cell;                                                                  \
+    f64 t, t2;                                                                 \
+    i32 iy = (i32)((v) * g_unk008982a0);                                       \
+    i32 ix = (i32)((u) * g_unk008982a0);                                       \
+    f32 *p = (table) - (((iy << 8) + ix) << 2);                                \
+    cell = *p++;                                                               \
+    c0.x = NuFloorF(cell);                                                     \
+    c0.z = ((cell - c0.x) - g_unk00851018) * 2.0f;                             \
+    c0.x = c0.x * g_unk0085ad50 - g_unk00851088;                               \
+    cell = *p++;                                                               \
+    c1.x = NuFloorF(cell);                                                     \
+    c1.z = ((cell - c1.x) - g_unk00851018) * 2.0f;                             \
+    c1.x = c1.x * g_unk0085ad50 - g_unk00851088;                               \
+    cell = *p++;                                                               \
+    c2.x = NuFloorF(cell);                                                     \
+    c2.z = ((cell - c2.x) - g_unk00851018) * 2.0f;                             \
+    c2.x = c2.x * g_unk0085ad50 - g_unk00851088;                               \
+    cell = *p++;                                                               \
+    c3.x = NuFloorF(cell);                                                     \
+    c3.z = ((cell - c3.x) - g_unk00851018) * 2.0f;                             \
+    c3.x = c3.x * g_unk0085ad50 - g_unk00851088;                               \
+    t = (u) * g_unk00898298;                                                   \
+    f32 fu = t - NuFloorF(t);                                                  \
+    r0.x = c0.x * (1.0f - fu) + c1.x * fu;                                     \
+    r0.z = c0.z * (1.0f - fu) + c1.z * fu;                                     \
+    r1.x = c2.x * (1.0f - fu) + c3.x * fu;                                     \
+    r1.z = c2.z * (1.0f - fu) + c3.z * fu;                                     \
+    t2 = (v) * g_unk00898298;                                                  \
+    cell = t2 - NuFloorF(t2);                                                  \
+    ((nuvec_s *)(out))->x = r0.x * (1.0f - cell) + r1.x * cell;                \
+    ((nuvec_s *)(out))->z = r0.z * (1.0f - cell) + r1.z * cell;                \
+    (out)[1] = 0.0f;                                                           \
+  } while (0)
 
 // FUNCTION: LEGOBATMAN 0x0071f3f0
 void FUN_0071f3f0(Unk71f3f0View *obj, f32 *out, f32 a, f32 b) {
@@ -413,44 +414,24 @@ static void *Nu3dIncludesItemGetNext(NUDISPLAYLISTITEM *item) {
   return item->next;
 }
 
-static void Nu3dIncludesItemSetCall(NUDISPLAYLISTITEM *item) {
-  item->id = NUDLISTITEM_CALL;
-}
-
-static void Nu3dIncludesItemSetSkip(NUDISPLAYLISTITEM *item) {
-  item->id = NUDLISTITEM_SKIP;
-}
-
-static void Nu3dIncludesItemSetJump(NUDISPLAYLISTITEM *item) {
-  item->id = NUDLISTITEM_JUMP;
-}
-
-static void Nu3dIncludesItemSetEnd(NUDISPLAYLISTITEM *item) {
-  item->id = NUDLISTITEM_END;
-}
-
-static void Nu3dIncludesItemSetOp(NUDISPLAYLISTITEM *item, u8 op) {
-  switch (op) {
-  case NUDLISTITEM_CALL:
-    Nu3dIncludesItemSetCall(item);
-    break;
-  case NUDLISTITEM_SKIP:
-    Nu3dIncludesItemSetSkip(item);
-    break;
-  case NUDLISTITEM_JUMP:
-    Nu3dIncludesItemSetJump(item);
-    break;
-  case NUDLISTITEM_END:
-    Nu3dIncludesItemSetEnd(item);
-    break;
-  }
-}
-
 static void Nu3dIncludesItemInit(NUDISPLAYLISTITEM *item, u8 type, u8 op,
                                  void *next) {
   item->type = type;
   Nu3dIncludesItemSetNext(item, next);
-  Nu3dIncludesItemSetOp(item, op);
+  switch (op) {
+  case NUDLISTITEM_CALL: {
+    item->id = NUDLISTITEM_CALL;
+  } break;
+  case NUDLISTITEM_SKIP: {
+    item->id = NUDLISTITEM_SKIP;
+  } break;
+  case NUDLISTITEM_JUMP: {
+    item->id = NUDLISTITEM_JUMP;
+  } break;
+  case NUDLISTITEM_END: {
+    item->id = NUDLISTITEM_END;
+  } break;
+  }
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp

@@ -1099,8 +1099,6 @@ struct PC_TEXTURE_ANIM_LIST;
 // GLOBAL: LEGOBATMAN 0x029f3f50
 extern NuTexAnmNode *g_nta_free;
 
-static __forceinline void NuTexAnimWarning(const char *message) {}
-
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00712d20
 void NuTexAnimAddList(void *animation) {
@@ -1111,7 +1109,6 @@ void NuTexAnimAddList(void *animation) {
   if (g_nta_free != NULL) {
     NuTexAnmNode *node = g_nta_free;
     if (g_nta_free->next == NULL) {
-      NuTexAnimWarning("Ran out of texture anim slots!");
     }
     g_nta_free = g_nta_free->next;
     node->next = (NuTexAnmNode *)ntal_first;

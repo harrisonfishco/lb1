@@ -172,18 +172,19 @@ static __forceinline void Unk_FmvUnlockAll(void) {
     NuThreadCriticalSectionEnd(g_unk0095e610[i]);
 }
 
-static __forceinline void Unk_FmvClearScreen(void) {
-  i32 old = NuVideoSetSwapMode(1);
-  i32 i = 2;
-  do {
-    NuRndrBeginScene(1);
-    NuRndrClear(0xb00, 0, 1.0f);
-    NuRndrEndScene();
-    NuRndrSwapScreen(0);
-    i--;
-  } while (i != 0);
-  NuVideoSetSwapMode(old);
-}
+#define Unk_FmvClearScreen()                                                   \
+  do {                                                                         \
+    i32 old = NuVideoSetSwapMode(1);                                           \
+    i32 i = 2;                                                                 \
+    do {                                                                       \
+      NuRndrBeginScene(1);                                                     \
+      NuRndrClear(0xb00, 0, 1.0f);                                             \
+      NuRndrEndScene();                                                        \
+      NuRndrSwapScreen(0);                                                     \
+      i--;                                                                     \
+    } while (i != 0);                                                          \
+    NuVideoSetSwapMode(old);                                                   \
+  } while (0)
 
 // FUNCTION: LEGOBATMAN 0x00593600
 i32 NuFmvPlayV(i32 option, ...) {

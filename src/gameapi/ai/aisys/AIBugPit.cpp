@@ -9176,11 +9176,6 @@ struct BugPitSeq {
 };
 void FUN_006b0560(BugPitLerpVec *out, BugPitLerpVec *arr, f32 t, int n, int c);
 
-// Kept as functions: written out, the f32 rounding is lost.
-static inline f32 BugPitSq(f32 t) { return t * t; }
-
-static inline f32 BugPitCube(f32 t) { return t * t * t; }
-
 // Scales d by an inline call s: x by the f32 result, y and z by a f64 copy.
 #define BugPitMul3(d, s)                                                       \
   {                                                                            \
@@ -9213,12 +9208,12 @@ void FUN_006b02a0(BugPitLerpVec *out, BugPitPoly4 *p, f32 t, int c) {
   NuVecScaleInline(&v10.x, &p[2].x, 4.0f);
   NuVecAddInline(&v20.x, &v20.x, &v10.x);
   NuVecSubInline(&v20.x, &v20.x, &p[3].x);
-  BugPitMul3(v20, BugPitSq(t));
+  BugPitMul3(v20, ((f32)(t * t)));
   NuVecSubInline(&v10.x, &p[1].x, &p[2].x);
   NuVecScaleInline(&v10.x, &v10.x, 3.0f);
   NuVecSubInline(&v10.x, &v10.x, &p[0].x);
   NuVecAddInline(&v10.x, &v10.x, &p[3].x);
-  BugPitMul3(v10, BugPitCube(t));
+  BugPitMul3(v10, ((f32)(t * t * t)));
   f = v30.x + v40.x;
   f += v20.x;
   f += v10.x;
@@ -15921,13 +15916,6 @@ struct BugPitFloat {
   BugPitFloat(float a) : f(a) {}
 };
 
-static __forceinline void BugPitSetRow(float *row, const AIVec &v) {
-  *(BugPitFloat *)&row[0] = BugPitFloat(v.x);
-  *(BugPitFloat *)&row[1] = BugPitFloat(v.y);
-  *(BugPitFloat *)&row[2] = BugPitFloat(v.z);
-  *(BugPitFloat *)&row[3] = BugPitFloat(v.w);
-}
-
 // Eases v towards target.
 static __forceinline void BugPitSeek(float &v, float target) {
   float d = target - v;
@@ -15992,7 +15980,10 @@ void BugPitProcNode::FUN_006bd2c0(void *owner, float f, void *sp) {
   n.x = x - v.x;
   n.y = y - v.y;
   n.z = z - v.z;
-  BugPitSetRow(&mtx.m[12], n);
+  *(BugPitFloat *)&(&mtx.m[12])[0] = BugPitFloat(n.x);
+  *(BugPitFloat *)&(&mtx.m[12])[1] = BugPitFloat(n.y);
+  *(BugPitFloat *)&(&mtx.m[12])[2] = BugPitFloat(n.z);
+  *(BugPitFloat *)&(&mtx.m[12])[3] = BugPitFloat(n.w);
   if (h != 0) {
     BugPitSeek(mtx.m[13], h[1]);
   }

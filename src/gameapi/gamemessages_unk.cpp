@@ -436,13 +436,6 @@ extern nuvec_s v001;
 void NuCameraTransformScreenClip(NUVEC *screen, NUVEC *world, i32 count,
                                  NUMTX *matrix);
 
-static f32 GameMessagesFabs(f32 f) {
-  f32 rv;
-
-  *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
-  return rv;
-}
-
 // FUNCTION: LEGOBATMAN 0x005d39a0
 void FUN_005d39a0(nuvec_s *camera_position, nuvec_s *camera_right,
                   nuvec_s *camera_direction) {
@@ -474,7 +467,13 @@ void FUN_005d39a0(nuvec_s *camera_position, nuvec_s *camera_right,
         NuCameraTransformScreenClip((nuvec_s *)&transformed, (nuvec_s *)&target,
                                     1, NULL);
         x = transformed.x;
-        width = GameMessagesFabs(message->start_position.x - x);
+        {
+          f32 f = message->start_position.x - x;
+          f32 rv;
+
+          *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
+          width = rv;
+        }
         message->scale_current = (f32)(width * 0.5249999761581421);
       }
     }

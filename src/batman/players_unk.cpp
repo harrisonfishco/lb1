@@ -2412,13 +2412,14 @@ i32 TagCode(GameObject_s *to, GameObject_s *from, i32 a, i32 b, i32 c);
 
 #define UGO_GAME(object) ((GameObject_s *)(object))
 
-static __forceinline void UgoRidePosition(UgoObj *object, nuvec_s *position) {
-  i32 locator = object->cd->cfg->ride_locator;
-  if (locator != -1 && *(i32 *)(object->p50 + 0x14 + locator * 4) != 0)
-    *position = object->locator[locator].pos;
-  else
-    *position = object->upper_position;
-}
+#define UgoRidePosition(object, position)                                      \
+  do {                                                                         \
+    i32 locator = (object)->cd->cfg->ride_locator;                             \
+    if (locator != -1 && *(i32 *)((object)->p50 + 0x14 + locator * 4) != 0)    \
+      *(position) = (object)->locator[locator].pos;                            \
+    else                                                                       \
+      *(position) = (object)->upper_position;                                  \
+  } while (0)
 
 static void Unk_00443b90(void);
 

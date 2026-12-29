@@ -400,18 +400,19 @@ static void NuQuatMulAligned(f32 *out, const f32 *parent, const f32 *rotation) {
   _mm_store_ps(out, _mm_sub_ps(a, d));
 }
 
-static __forceinline void NuVec4FabsStore(f32 &destination, f32 source) {
-  union {
-    f32 value;
-    u32 bits;
-  } storage;
-  u32 bits;
-  storage.value = source;
-  bits = storage.bits;
-  bits &= 0x7fffffff;
-  storage.bits = bits;
-  destination = storage.value;
-}
+#define NuVec4FabsStore(destination, source)                                   \
+  do {                                                                         \
+    union {                                                                    \
+      f32 value;                                                               \
+      u32 bits;                                                                \
+    } storage;                                                                 \
+    u32 bits;                                                                  \
+    storage.value = (source);                                                  \
+    bits = storage.bits;                                                       \
+    bits &= 0x7fffffff;                                                        \
+    storage.bits = bits;                                                       \
+    (destination) = storage.value;                                             \
+  } while (0)
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x006fd700

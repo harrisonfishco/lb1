@@ -143,13 +143,14 @@ extern Unk006fe540Shaders *g_unk029f3e80;
 // GLOBAL: LEGOBATMAN 0x029f3e84
 extern Unk006fe540Shaders *g_unk029f3e84;
 
-static __forceinline void DeferredSetOpaqueState() {
-  PCDeviceSetRenderState(0x16, 1);
-  PCDeviceSetRenderState(0xf, 0);
-  PCDeviceSetRenderState(0x1b, 0);
-  PCDeviceSetRenderState(7, 0);
-  PCDeviceSetRenderState(0x34, 0);
-}
+#define DeferredSetOpaqueState()                                               \
+  do {                                                                         \
+    PCDeviceSetRenderState(0x16, 1);                                           \
+    PCDeviceSetRenderState(0xf, 0);                                            \
+    PCDeviceSetRenderState(0x1b, 0);                                           \
+    PCDeviceSetRenderState(7, 0);                                              \
+    PCDeviceSetRenderState(0x34, 0);                                           \
+  } while (0)
 
 // FUNCTION: LEGOBATMAN 0x007082f0
 void NuDeferredFilterGen::FUN_007082f0(DeferredLight7082f0 *light, bool first,

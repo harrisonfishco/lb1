@@ -267,15 +267,16 @@ struct PC_NATIVE_DEBUG_POSITION {
   f32 w;
 };
 
-static void DebugPoint(PC_NATIVE_DEBUG_VERTEX *vertex, f32 x, f32 y) {
-  PC_NATIVE_DEBUG_POSITION *out = (PC_NATIVE_DEBUG_POSITION *)vertex;
-  PC_NATIVE_DEBUG_POSITION position;
-  position.x = x;
-  position.y = y;
-  position.z = 0.5f;
-  position.w = 1.0f;
-  *out = position;
-}
+#define DebugPoint(vertex, x_, y_)                                             \
+  do {                                                                         \
+    PC_NATIVE_DEBUG_POSITION *out = (PC_NATIVE_DEBUG_POSITION *)(vertex);      \
+    PC_NATIVE_DEBUG_POSITION position;                                         \
+    position.x = (x_);                                                         \
+    position.y = (y_);                                                         \
+    position.z = 0.5f;                                                         \
+    position.w = 1.0f;                                                         \
+    *out = position;                                                           \
+  } while (0)
 
 #define DEBUG_RECT(vertex, left, top, right, bottom)                           \
   DebugPoint(&(vertex)[0], left, top);                                         \

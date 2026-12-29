@@ -73,7 +73,7 @@ static char *Opt = 0;
 // GLOBAL: LEGOBATMAN 0x009d6d74
 static HMODULE PluginHandle = {0};
 
-static void OaError(const char *msg) { fprintf(stderr, "ERROR: %s\n", msg); }
+#define OaError(msg) (fprintf(stderr, "ERROR: %s\n", (msg)))
 
 // FUNCTION: LEGOBATMAN 0x00533490
 extern "C" const struct oaNamedOption *oaGetNextOption() {

@@ -854,18 +854,10 @@ struct SUPERCOUNTER;
 i32 SuperCounter_AnyCollected(struct SUPERCOUNTER *counter_,
                               WORLDINFO_s *world_);
 
-static inline i32 GizmoPickup_FindType(char code) {
-  for (i32 i = 0; i < GizmoPickupSys->count; i++) {
-    if (GizmoPickupSys->types[i].code == code)
-      return i;
-  }
-  return 0;
-}
-
 // FUNCTION: LEGOBATMAN 0x00634b20
 static void GizmoPickup_Init(WORLDINFO_s *world,
                              Unk_WorldInfo5220Entry *pickup) {
-  pickup->type_index = GizmoPickup_FindType(pickup->type_code);
+  pickup->type_index = FindPickupTypeIndex(pickup->type_code);
   NewTerrPlatformsOff();
   f32 y = GameShadow(NULL, &pickup->position, g_unk009ca98c, -1);
   pickup->shadow_y = y;

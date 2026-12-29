@@ -444,11 +444,6 @@ extern i32 VehicleArea;
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 
-static inline f32 NuFabs(f32 f) {
-  *(u32 *)&f &= 0x7fffffff;
-  return f;
-}
-
 struct Unk5a08a0Obj {
   char pad0[0x64];
   u32 flags;
@@ -748,7 +743,12 @@ void LoadGameAudioSfx(char *filename, i32 a, i32 b) {
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, NUVEC *source) {
   if (camera == 0)
     camera = GameCam;
-  f32 absolute_amount = NuFabs(amount);
+  f32 absolute_amount;
+  {
+    f32 f = amount;
+    *(u32 *)&f &= 0x7fffffff;
+    absolute_amount = f;
+  }
   if (!(absolute_amount > camera->judder_time))
     return;
   if (source != 0) {

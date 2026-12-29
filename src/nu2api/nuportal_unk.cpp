@@ -1275,14 +1275,6 @@ static i32 clipPortalAgainstFrustrum(NUGSCN *scene, i16 room_id,
   return total_inside == frustum->plane_count * portal->vertex_count ? 1 : 2;
 }
 
-static void Nu3dIncludesVecMin(NUVEC *result, NUVEC *a, NUVEC *b) {
-  NuVecMin(result, a, b);
-}
-
-static void Nu3dIncludesVecMax(NUVEC *result, NUVEC *a, NUVEC *b) {
-  NuVecMax(result, a, b);
-}
-
 // FUNCTION: LEGOBATMAN 0x00719380
 static void computePortalExtents(NUPORTAL *portal, NUVEC *maximum,
                                  NUVEC *minimum) {
@@ -1295,8 +1287,8 @@ static void computePortalExtents(NUPORTAL *portal, NUVEC *maximum,
     NUVEC point;
     NuVecMtxTransformH(&point, &portal->vertices[i],
                        &NuPortalProjectionScratch);
-    Nu3dIncludesVecMax(maximum, maximum, &point);
-    Nu3dIncludesVecMin(minimum, minimum, &point);
+    NuVecMax(maximum, maximum, (&point));
+    NuVecMin(minimum, minimum, (&point));
   }
   NuVecMin(maximum, maximum, &NuPortalBoundsOne);
   NuVecMax(maximum, maximum, &NuPortalBoundsMinusOne);

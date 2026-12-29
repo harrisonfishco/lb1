@@ -950,11 +950,17 @@ extern nuvec_s v000;
 // GLOBAL: LEGOBATMAN 0x00945624
 extern f32 g_unk00945624;
 
-static inline void Unk0050b6a0Set(f32 *v, f32 x, f32 y, f32 z, f32 w) {
-  __declspec(align(16)) f32 t[4];
-  NuVec4Set(t, x, y, z, w);
-  NuVec4Copy(v, t);
-}
+#define Unk0050b6a0Set(v, x, y, z, w)                                          \
+  {                                                                            \
+    f32 *v_v = (v);                                                            \
+    f32 x_v = (x);                                                             \
+    f32 y_v = (y);                                                             \
+    f32 z_v = (z);                                                             \
+    f32 w_v = (w);                                                             \
+    __declspec(align(16)) f32 t[4];                                            \
+    NuVec4Set(t, x_v, y_v, z_v, w_v);                                          \
+    NuVec4Copy(v_v, t);                                                        \
+  }
 
 void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *pos, int flag);
 struct EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius);

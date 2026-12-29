@@ -6924,28 +6924,6 @@ void instNuGCutSceneStart(instnugcutscene_s *instance);
 void copyAnims(cut_scene_load_s *target, cut_scene_load_s *source);
 void CutSceneSwapStreamAsset(SwInstance *instance);
 
-// Queues the other stream buffer for loading; 0 if a load is still pending.
-static inline i32 CutSceneSwapStreamBuffers(CutUpdateInst_s *instance,
-                                            i32 force) {
-  if ((instance->flags_8c & CUT_PLAY_STREAM_LOADING) != 0 && force == 0) {
-    Unk_006c8d50((i32)instance->scene->filename);
-    return 0;
-  }
-  if (instance->pending_stream != NULL) {
-    Unk_006c8d50((i32)instance->scene->filename);
-    return 0;
-  }
-  if ((instance->flags_88 & CUT_INST_STREAM_BUFFER_1) != 0) {
-    instance->flags_88 &= ~CUT_INST_STREAM_BUFFER_1;
-    instance->pending_stream = instance->stream_buffers[1];
-  } else {
-    instance->flags_88 |= CUT_INST_STREAM_BUFFER_1;
-    instance->pending_stream = instance->stream_buffers[0];
-  }
-  Unk_006c8d50((i32)instance->scene->filename);
-  return 1;
-}
-
 // Per-frame update of one cutscene instance.
 // FUNCTION: LEGOBATMAN 0x006d14e0
 void FUN_006d14e0(CutUpdateInst_s *instance, i32 paused, i32 skip,
@@ -7094,7 +7072,8 @@ void FUN_006d14e0(CutUpdateInst_s *instance, i32 paused, i32 skip,
               }
               ++instance->stream_index;
               instance->accumulated_duration += current->duration;
-              if (CutSceneSwapStreamBuffers(instance, 0) == 0) {
+              if (instNuGCutSceneSwapBuffers((Unk006c9a80Obj *)instance, 0) ==
+                  0) {
                 ((HoldInst *)instance)->Hold();
                 --instance->stream_index;
               } else {
@@ -7404,21 +7383,6 @@ struct CutCleanupInst_s {
   f32 accumulated_duration; // 0xe0
 };
 
-static __forceinline CutCleanupScene_s *
-CutSceneRelocate(CutCleanupScene_s *source, u32 *cursor) {
-  *cursor = (*cursor + 3) & ~3;
-  CutCleanupScene_s *relocated = (CutCleanupScene_s *)*cursor;
-  i32 delta = (i32)relocated - (i32)source;
-  if (delta != 0) {
-    source->string_delta = delta;
-    source->relocation_delta = delta;
-    NuMemCpy(relocated, source, source->loaded_size);
-    NuGCutSceneFixPtrs((CutSceneFixView *)relocated, delta, 1);
-  }
-  *cursor += relocated->loaded_size;
-  return relocated;
-}
-
 // FUNCTION: LEGOBATMAN 0x006d2270
 u32 FUN_006d2270(void) {
   u32 cursor;
@@ -7472,7 +7436,8 @@ u32 FUN_006d2270(void) {
       break;
     }
     CutCleanupScene_s *source = (CutCleanupScene_s *)lowest;
-    CutCleanupScene_s *relocated = CutSceneRelocate(source, &cursor);
+    CutCleanupScene_s *relocated = (CutCleanupScene_s *)RelocateCutScene(
+        (CUT_SCENE_LOAD *)source, (VARIPTR *)(&cursor));
     for (entry = first; entry < end; ++entry) {
       if ((entry->flags & 1) != 0 &&
           (CutCleanupScene_s *)entry->scene == source) {

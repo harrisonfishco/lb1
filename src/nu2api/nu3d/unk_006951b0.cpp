@@ -864,12 +864,8 @@ void ShaderManagerHLSL::FUN_00695920(u32 idx, u32 first, i32 count, f32 *data) {
 // This one belongs to unk_00696180.cpp's object. It stays here because its
 // caller there (0x006964a0) inlines it when it can see the body.
 
-static inline f32 ClampF32(f32 x) {
-  return x < 0.0f ? 0.0f : (x > 15.96875 ? 15.96875f : x);
-}
-
 // FUNCTION: LEGOBATMAN 0x00695db0
 i32 ClampPositiveF32(f32 x) {
-  f32 r = ClampF32(x);
+  f32 r = (x < 0.0f ? 0.0f : (x > 15.96875 ? 15.96875f : x));
   return *(i32 *)&r;
 }

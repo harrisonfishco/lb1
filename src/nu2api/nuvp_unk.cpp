@@ -1047,17 +1047,17 @@ void FUN_0071c380(NUVEC *min, NUVEC *max, numtx_s *matrix, u32 colour) {
   NuPrimFlushCount2();
 }
 
-static __forceinline void ScaleCornerTo(BoxCorner *out, const BoxCorner *v,
-                                        f32 s) {
-  BoxCorner t;
-  t.x = v->x * s;
-  t.y = v->y * s;
-  t.z = v->z * s;
-  out->x = t.x;
-  out->y = t.y;
-  out->z = t.z;
-  out->w = t.w;
-}
+#define ScaleCornerTo(out, v, s)                                               \
+  do {                                                                         \
+    BoxCorner t;                                                               \
+    t.x = (v)->x * (s);                                                        \
+    t.y = (v)->y * (s);                                                        \
+    t.z = (v)->z * (s);                                                        \
+    (out)->x = t.x;                                                            \
+    (out)->y = t.y;                                                            \
+    (out)->z = t.z;                                                            \
+    (out)->w = t.w;                                                            \
+  } while (0)
 
 // FUNCTION: LEGOBATMAN 0x0071c6c0
 void FUN_0071c6c0(numtx_s *matrix, f32 fov, f32 aspect, f32 near_dist,

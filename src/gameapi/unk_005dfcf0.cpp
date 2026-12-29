@@ -1085,17 +1085,14 @@ struct Unk5e1490Obj {
   u8 b15c0;
 };
 
-static void Ledge_Drop(Unk5e1490Obj *obj) {
-  obj->context = -1;
-  obj->flags1310 |= 0x400000;
-  obj->velocity.x = 0.0f;
-  obj->velocity.y = 0.0f;
-  obj->velocity.z = 0.0f;
-}
-
-static i32 Ledge_Usable(Unk5e1490Obj *obj, LEDGE *ledge) {
-  return !(ledge->b49 & 1) || (obj->p1144 && (obj->p1144->flags14 & 1));
-}
+#define Ledge_Drop(obj)                                                        \
+  do {                                                                         \
+    (obj)->context = -1;                                                       \
+    (obj)->flags1310 |= 0x400000;                                              \
+    (obj)->velocity.x = 0.0f;                                                  \
+    (obj)->velocity.y = 0.0f;                                                  \
+    (obj)->velocity.z = 0.0f;                                                  \
+  } while (0)
 
 // FUNCTION: LEGOBATMAN 0x005e1490
 void FUN_005e1490(void *world, Unk5e1490Obj *obj) {
@@ -1255,7 +1252,8 @@ void FUN_005e1490(void *world, Unk5e1490Obj *obj) {
           obj, world, (f32 *)&position, (f32 *)&minimum, (f32 *)&maximum,
           (i32 *)&angle, &can_right, &can_left, 0);
       if (ledge != NULL) {
-        if (Ledge_Usable(obj, ledge)) {
+        if (((i32)(!(ledge->b49 & 1) ||
+                   (obj->p1144 && (obj->p1144->flags14 & 1))))) {
           obj->ledge = ledge;
           Ledge_SetPlayerAttach((Unk5e0870Obj *)obj, &position, angle + 0x8000);
           obj->end_right = can_right != 0;

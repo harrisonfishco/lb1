@@ -213,13 +213,6 @@ struct Unk00512e70 {
 };
 
 struct numtl_s;
-struct Unk00512cf0Mtl {
-  char pad0[0x54];
-  f32 r;
-  f32 g;
-  f32 b;
-};
-
 // SYNTHETIC: LEGOBATMAN 0x00512c70 VuMtx::operator*=
 
 // SYNTHETIC: LEGOBATMAN 0x00512c90 VuMtx::operator*
@@ -237,16 +230,7 @@ SCMTL_s *FUN_00512cd0(nuhspecial_s *special) {
   return NuSpecialGetMtl(special, 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x00512cf0
-u32 Unk_00512cf0(u8 r, u8 g, u8 b, u8 a, Unk00512cf0Mtl *mtl, i32 flag) {
-  i32 dyn = DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl);
-  if (mtl != 0 && (!dyn || flag != 0)) {
-    r = (u8)(i32)(mtl->r * (f32)r);
-    g = (u8)(i32)(mtl->g * (f32)g);
-    b = (u8)(i32)(mtl->b * (f32)b);
-  }
-  return ((u32)a << 24) | ((u32)b << 16) | ((u32)g << 8) | r;
-}
+// SYNTHETIC: LEGOBATMAN 0x00512cf0 InteractiveDisplay::MakeColour32
 
 struct Unk_00512e20_s {
   u8 unk_00[0x90];
@@ -545,7 +529,6 @@ extern char *g_shopIconNames[7];
 extern char **TTab;
 // GLOBAL: LEGOBATMAN 0x009cd704
 extern i16 g_unk009cd704;
-u32 Unk_00512cf0(u8 r, u8 g, u8 b, u8 a, struct Unk00512cf0Mtl *mtl, i32 flag);
 
 // GLOBAL: LEGOBATMAN 0x00945ca0
 extern f32 g_unk00945ca0[4];
@@ -557,8 +540,8 @@ void SecurityCamera::FUN_00513240() {
   pos.x = g_unk00945ca0[0] * 0.5;
   pos.y = g_unk00945ca0[1] * 0.5;
   pos.z = 0.5 * g_unk00945ca0[2];
-  Unk00512cf0Mtl *mtl = *(Unk00512cf0Mtl **)((char *)this + 0x3f0);
-  u32 color = Unk_00512cf0(0, 0x80, 0, 0x40, mtl, 0);
+  numtl_s *mtl = *(numtl_s **)((char *)this + 0x3f0);
+  u32 color = InteractiveDisplay::MakeColour32(0, 0x80, 0, 0x40, mtl, 0);
   d = depth;
   RenderRectangle((IDVEC2_s *)&pos, GetDisplayAspectRatio(), 1.0f, &color,
                   *(numtl_s **)((char *)this + 0x3f0), d);
@@ -743,8 +726,9 @@ void SecurityCamera::Render() {
     depth += 0.05f;
     static VuVec vs(0.5f, 0.8f, 0.0f, 1.0f);
     if (*(u8 *)(base + 0x3f8) != 0) {
-      u32 c = Unk_00512cf0(0xff, 0xff, 0xff, *(u8 *)(base + 0x3f8),
-                           *(Unk00512cf0Mtl **)(base + 0x3f4), 0);
+      u32 c = InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff,
+                                               *(u8 *)(base + 0x3f8),
+                                               *(numtl_s **)(base + 0x3f4), 0);
       RenderSquare(vs, 0.1f, c, *(numtl_s **)(base + 0x3f4), depth);
     }
   } else {
@@ -1060,12 +1044,12 @@ void ShopComputer::FUN_00515dd0() {
   depth += 0.05f;
   RenderText(base + 0x4b8, &vs.x, 0.075f, 0, 0x80, 0x80, 0x80, 0x80, 0, 0);
   static VuVec vq(0.5f, 0.45f, 0.0f, 1.0f);
-  i32 col =
-      Unk_00512cf0(0, 0xff, 0, 0x80, *(Unk00512cf0Mtl **)(base + 0x518), 1);
+  i32 col = InteractiveDisplay::MakeColour32(0, 0xff, 0, 0x80,
+                                             *(numtl_s **)(base + 0x518), 1);
   RenderSquare(vq, 0.5f, col, *(numtl_s **)(base + 0x518), depth);
   depth += 0.05f;
-  col = Unk_00512cf0(0xff, 0xff, 0xff, 0x80, *(Unk00512cf0Mtl **)(base + 0x4f4),
-                     1);
+  col = InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff, 0x80,
+                                         *(numtl_s **)(base + 0x4f4), 1);
   RenderSquare(vq, 0.5f, col, *(numtl_s **)(base + 0x4f4), depth);
 }
 
@@ -1126,9 +1110,9 @@ void ShopComputer::FUN_00515860() {
     v30.x = ((f32 *)((char *)this + 0x348))[i] * d.x + v30.x;
     f32 z = depth;
     Unk005c47e0((IDVEC2_s *)&v40, (IDVEC2_s *)&v30,
-                Unk_00512cf0(g_unk00945e40[7], g_unk00945e40[4],
-                             g_unk00945e40[5], (u8)(g_unk00945e40[6] * f380),
-                             (Unk00512cf0Mtl *)mtl384, 0),
+                InteractiveDisplay::MakeColour32(
+                    g_unk00945e40[7], g_unk00945e40[4], g_unk00945e40[5],
+                    (u8)(g_unk00945e40[6] * f380), (numtl_s *)mtl384, 0),
                 (numtl_s *)mtl384, z, 0);
   }
   VuVec v50 = lo;
@@ -1136,9 +1120,9 @@ void ShopComputer::FUN_00515860() {
   v50.x = (f32)(v50.x - (f64)0.03f);
   f32 al = g_unk00945e40[2];
   RenderSolidCircle((IDVEC2_s *)&v50, 0.02f, 0x10, mtl384,
-                    Unk_00512cf0(g_unk00945e40[3], g_unk00945e40[1],
-                                 g_unk00945e40[0], (u8)(al * f380),
-                                 (Unk00512cf0Mtl *)mtl384, 0));
+                    InteractiveDisplay::MakeColour32(
+                        g_unk00945e40[3], g_unk00945e40[1], g_unk00945e40[0],
+                        (u8)(al * f380), (numtl_s *)mtl384, 0));
 }
 
 static __forceinline f32 Unk005160a0Sin(f64 t) {
@@ -1638,18 +1622,20 @@ void ShopComputer::FUN_00517290() {
         f32 fade = 1.0f - ShopFabs(sn);
         u8 a = (u8)(i32)(fade * 128.0 * menu->f8);
         f32 savedDepth = depth;
-        u32 col =
-            Unk_00512cf0(0xff, 0xff, 0xff, a, (Unk00512cf0Mtl *)mtl518, 1);
+        u32 col = InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff, a,
+                                                   (numtl_s *)mtl518, 1);
         i32 available = 1;
         u32 kind = GetUnk009ccce8();
         u32 r = FUN_004e8d90(kind, j);
         if (isMenu0 == 0) {
           if (r == -1) {
             available = 0;
-            col = Unk_00512cf0(0xff, 0, 0, a, (Unk00512cf0Mtl *)mtl518, 1);
+            col = InteractiveDisplay::MakeColour32(0xff, 0, 0, a,
+                                                   (numtl_s *)mtl518, 1);
           } else if (r > 0) {
             available = 0;
-            col = Unk_00512cf0(0, 0xff, 0, a, (Unk00512cf0Mtl *)mtl518, 1);
+            col = InteractiveDisplay::MakeColour32(0, 0xff, 0, a,
+                                                   (numtl_s *)mtl518, 1);
           }
         }
         if (isMenu2 != 0 && mtl518 != 0) {
@@ -1665,9 +1651,11 @@ void ShopComputer::FUN_00517290() {
         }
         if (mat2 != 0) {
           if (isMenu2 != 0 && available == 0) {
-            col2 = Unk_00512cf0(0, 0, 0, a, (Unk00512cf0Mtl *)mat2, 1);
+            col2 = InteractiveDisplay::MakeColour32(0, 0, 0, a, (numtl_s *)mat2,
+                                                    1);
           } else {
-            col2 = Unk_00512cf0(0xff, 0xff, 0xff, a, (Unk00512cf0Mtl *)mat2, 1);
+            col2 = InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff, a,
+                                                    (numtl_s *)mat2, 1);
           }
           RenderSquare(pos, menu->sizes[j] * 0.1f, col2, (numtl_s *)mat2,
                        depth);
@@ -1685,7 +1673,8 @@ void ShopComputer::FUN_00517290() {
   char *icn = (char *)menu_data[0].icons[menuIdx];
   if (flag40 != 0 && icn != 0) {
     VuVec pos(0.5f, f4a8, 0.0f, 1.0f);
-    u32 col = Unk_00512cf0(0xff, 0xff, 0xff, 0x7f, (Unk00512cf0Mtl *)icn, 0);
+    u32 col = InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff, 0x7f,
+                                               (numtl_s *)icn, 0);
     RenderSquare(pos, *(f32 *)(((char *)this) + 0x4ac) * 0.1f, col,
                  (numtl_s *)icn, depth);
   }

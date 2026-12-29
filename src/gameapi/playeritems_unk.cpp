@@ -576,11 +576,12 @@ f32 NuFParGetFloat(NUFPAR *parser);
 i32 NuFParGetInt(NUFPAR *parser);
 i16 DefinedLocators_FindIX(char *name);
 
-static __forceinline void Unk5ee210Init(Unk5ee210Loc *l) {
-  memset(l, 0, sizeof(*l));
-  l->scale = 1.0f;
-  l->id = -1;
-}
+#define Unk5ee210Init(l)                                                       \
+  do {                                                                         \
+    memset((l), 0, sizeof(*(l)));                                              \
+    (l)->scale = 1.0f;                                                         \
+    (l)->id = -1;                                                              \
+  } while (0)
 
 // FUNCTION: LEGOBATMAN 0x005ee210
 i16 PlayerItemTypeSys_ParseLocator(NUFPAR *par, PLAYERITEMTYPE_s *type,
@@ -4778,10 +4779,6 @@ extern i16 g_unk00961ab8;
 // GLOBAL: LEGOBATMAN 0x00961abc
 extern i16 g_unk00961abc;
 
-static __forceinline f32 Unk5f5350Dur(Unk5f5350Obj *o) {
-  return AnimDuration(o->f15b0, o->f9d0, 0.0f, 0.0f, 1);
-}
-
 // FUNCTION: LEGOBATMAN 0x005f5350
 i32 FUN_005f5350(GameObject_s *obj, Unk5f5350TgtA *a, Unk5f5350TgtB *b) {
   Unk5f5350Obj *o = (Unk5f5350Obj *)obj;
@@ -4811,7 +4808,7 @@ i32 FUN_005f5350(GameObject_s *obj, Unk5f5350TgtA *a, Unk5f5350TgtB *b) {
           o->f9d0 = t->fd0;
           o->ang = NuAtan2D(a->pos.x - o->f5c, a->pos.z - o->f64);
           o->f9e4 &= 0xffffffbf;
-          dur = Unk5f5350Dur(o);
+          dur = (AnimDuration(o->f15b0, o->f9d0, 0.0f, 0.0f, 1));
           o->f98c = dur;
           if (dur <= 0.0f)
             o->f98c = 0.5f;

@@ -527,10 +527,11 @@ struct Unk703550View {
   char *f90;
 };
 
-static __forceinline void Unk703550Frac(f32 *fr, f32 *p) {
-  fr[0] = p[0] - (f32)(i32)p[0];
-  fr[2] = p[2] - (f32)(i32)p[2];
-}
+#define Unk703550Frac(fr, p)                                                   \
+  {                                                                            \
+    (fr)[0] = (p)[0] - (f32)(i32)(p)[0];                                       \
+    (fr)[2] = (p)[2] - (f32)(i32)(p)[2];                                       \
+  }
 
 static __forceinline u32 Unk703550Face(f32 *fr) {
   if (fr[0] < 0.5f) {

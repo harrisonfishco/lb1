@@ -1500,12 +1500,6 @@ struct Unk00592df0Obj {
 char NuFilePeekCharUnk006deb50(int file);
 unsigned char NuFileReadUnsignedChar(int file);
 
-static inline void Unk00592b00Assign(Unk00591c70Obj *dst, const char *s) {
-  memset(dst->data, 0, dst->cap);
-  dst->len = NuStrLen(s);
-  NuStrNCpy(dst->data, s, dst->len + 1);
-}
-
 // The original has a /GS cookie here although the buffer is an int array.
 #pragma strict_gs_check(push, on)
 // FUNCTION: LEGOBATMAN 0x00592a10
@@ -1581,7 +1575,13 @@ void Unk00592df0Obj::FUN_00592b00(Unk00591c70Obj *out) {
     }
   }
   if (out != 0) {
-    Unk00592b00Assign(out, buf.data);
+    {
+      Unk00591c70Obj *dst = out;
+      const char *s = buf.data;
+      memset(dst->data, 0, dst->cap);
+      dst->len = NuStrLen(s);
+      NuStrNCpy(dst->data, s, dst->len + 1);
+    }
   }
 }
 

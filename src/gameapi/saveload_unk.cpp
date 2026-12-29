@@ -1815,12 +1815,13 @@ void FUN_006c4140(bool confirmed) {
   }
 }
 
-static inline void MenuCancelVideo(void) {
-  (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).FUN_0052ab90();
-  g_unk00ad7294.Fill();
-  MenuSFX = MENUSFX_MENUBACK;
-  BackupMenu();
-}
+#define MenuCancelVideo()                                                      \
+  do {                                                                         \
+    (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).FUN_0052ab90();                     \
+    g_unk00ad7294.Fill();                                                      \
+    MenuSFX = MENUSFX_MENUBACK;                                                \
+    BackupMenu();                                                              \
+  } while (0)
 
 // FUNCTION: LEGOBATMAN 0x006c4290
 void FUN_006c4290(void) { MenuCancelVideo(); }

@@ -223,35 +223,38 @@ extern f32 g_unk029e3c70[84];
 
 // Gribb/Hartmann extraction of the four side planes (right, left, top,
 // bottom) from a clip matrix, four floats per plane, one column at a time.
-static __forceinline void ExtractSidePlanes(NUVEC4 *planes, const NUMTX *m) {
-  planes[0].x = m->m03 - m->m00;
-  planes[0].y = m->m13 - m->m10;
-  planes[0].z = m->m23 - m->m20;
-  planes[0].w = m->m33 - m->m30;
-  planes[1].x = m->m03 + m->m00;
-  planes[1].y = m->m13 + m->m10;
-  planes[1].z = m->m23 + m->m20;
-  planes[1].w = m->m33 + m->m30;
-  planes[2].x = m->m03 - m->m01;
-  planes[2].y = m->m13 - m->m11;
-  planes[2].z = m->m23 - m->m21;
-  planes[2].w = m->m33 - m->m31;
-  planes[3].x = m->m03 + m->m01;
-  planes[3].y = m->m13 + m->m11;
-  planes[3].z = m->m23 + m->m21;
-  planes[3].w = m->m33 + m->m31;
-}
+#define ExtractSidePlanes(planes, m)                                           \
+  do {                                                                         \
+    (planes)[0].x = (m)->m03 - (m)->m00;                                       \
+    (planes)[0].y = (m)->m13 - (m)->m10;                                       \
+    (planes)[0].z = (m)->m23 - (m)->m20;                                       \
+    (planes)[0].w = (m)->m33 - (m)->m30;                                       \
+    (planes)[1].x = (m)->m03 + (m)->m00;                                       \
+    (planes)[1].y = (m)->m13 + (m)->m10;                                       \
+    (planes)[1].z = (m)->m23 + (m)->m20;                                       \
+    (planes)[1].w = (m)->m33 + (m)->m30;                                       \
+    (planes)[2].x = (m)->m03 - (m)->m01;                                       \
+    (planes)[2].y = (m)->m13 - (m)->m11;                                       \
+    (planes)[2].z = (m)->m23 - (m)->m21;                                       \
+    (planes)[2].w = (m)->m33 - (m)->m31;                                       \
+    (planes)[3].x = (m)->m03 + (m)->m01;                                       \
+    (planes)[3].y = (m)->m13 + (m)->m11;                                       \
+    (planes)[3].z = (m)->m23 + (m)->m21;                                       \
+    (planes)[3].w = (m)->m33 + (m)->m31;                                       \
+  } while (0)
 
-static __forceinline void NormalizePlane(NUVEC4 *p) {
-  f32 len = NuFsqrt(p->x * p->x + p->y * p->y + p->z * p->z);
-  if (len > 0.0f) {
-    len = 1.0f / len;
-    p->x = p->x * len;
-    p->y = p->y * len;
-    p->z = p->z * len;
-    p->w = p->w * len;
+#define NormalizePlane(p)                                                      \
+  {                                                                            \
+    NUVEC4 *p_v = (p);                                                         \
+    f32 len = NuFsqrt(p_v->x * p_v->x + p_v->y * p_v->y + p_v->z * p_v->z);    \
+    if (len > 0.0f) {                                                          \
+      len = 1.0f / len;                                                        \
+      p_v->x = p_v->x * len;                                                   \
+      p_v->y = p_v->y * len;                                                   \
+      p_v->z = p_v->z * len;                                                   \
+      p_v->w = p_v->w * len;                                                   \
+    }                                                                          \
   }
-}
 
 static __forceinline void TransposePlanes(f32 *out, const NUVEC4 *planes) {
   out[0] = planes[0].x;

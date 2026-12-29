@@ -116,20 +116,12 @@ static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x005010c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-static __forceinline void Vec4Set_005010c0(f32 *dst, f32 x, f32 y, f32 z,
-                                           f32 w) {
-  __declspec(align(16)) f32 t[4];
-  NuVec4Set(t, x, y, z, w);
-  NuVec4Copy(dst, t);
-}
-
-static __forceinline void Aim_005010c0(Slot005010c0 **light,
-                                       const nuvec_s &colour, f32 sine) {
-  *(nuvec_s *)(*light)->v48 = colour;
-  Slot005010c0 *o = *light;
-  o->f38 = (f32)NuACos(sine) * 0.0054931640625;
-  o->f40 = 1.0f;
-}
+#define Vec4Set_005010c0(dst, x, y, z, w)                                      \
+  do {                                                                         \
+    __declspec(align(16)) f32 t[4];                                            \
+    NuVec4Set(t, (x), (y), (z), (w));                                          \
+    NuVec4Copy((dst), t);                                                      \
+  } while (0)
 
 struct Unk_005010f0_s {
   u8 unk_00[0x6];
@@ -163,7 +155,15 @@ void FUN_00501100(World00501100 *world) {
       dst[2] = t[2];
       dst[3] = t[3];
     }
-    Aim_005010c0(&g_unk009ce750[0], g_unk0085e09c, g_unk0085e0ac);
+    {
+      Slot005010c0 **light = &g_unk009ce750[0];
+      const nuvec_s &colour = g_unk0085e09c;
+      f32 sine = g_unk0085e0ac;
+      *(nuvec_s *)(*light)->v48 = colour;
+      Slot005010c0 *o = *light;
+      o->f38 = (f32)NuACos(sine) * 0.0054931640625;
+      o->f40 = 1.0f;
+    }
     Slot005010c0 *o = g_unk009ce750[0];
     o->f30 = 1.0f;
     o->f34 = g_unk0085e098;

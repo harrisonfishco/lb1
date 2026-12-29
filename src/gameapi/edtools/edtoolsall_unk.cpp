@@ -331,8 +331,6 @@ extern "C" void
 PCDeviceCreateVertexDeclaration(const D3DVERTEXELEMENT9 *elements,
                                 IDirect3DVertexDeclaration9 **decl);
 
-static __forceinline i32 PoolMax(i32 a, i32 b) { return a > b ? a : b; }
-
 // Messages, empty in the release build.
 // FUNCTION: LEGOBATMAN 0x007958e0
 void Unk_007958e0(...) {}
@@ -1028,7 +1026,7 @@ i32 EdRegistry::GetTable14Count() { return table_14_count; }
 struct ScenePool : public ChainOwnerB {
   // A string block with its capacity (rounded up to 32) in the first byte.
   __forceinline void AllocStringChecked(char *&out, i32 size) {
-    i32 last = PoolMax(size - 1, 0);
+    i32 last = ((size - 1) > 0 ? (size - 1) : 0);
     out = Alloc(size, 1, (i32)SOURCE_DIR "\\gameapi\\edlevel\\edstring.cpp",
                 0x28);
     *out = (char)((last / 32 + 1) * 32);

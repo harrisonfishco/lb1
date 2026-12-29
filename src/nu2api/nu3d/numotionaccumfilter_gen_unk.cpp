@@ -45,36 +45,42 @@ extern i32 g_unk029dcc24;
 // GLOBAL: LEGOBATMAN 0x00b09808
 extern i32 PCDeviceSamplerInvalidation[][2];
 
-static inline void MotionAccumSetShaders(Unk006fe540Shaders *shaders) {
-  if (shaders != 0) {
-    if (g_nutex_029dcbec != shaders->vertex) {
-      PCDeviceSetVertexShader(shaders->vertex);
-      g_nutex_029dcbec = shaders->vertex;
-    }
-    if (g_nutex_029dcbf0 != shaders->pixel) {
-      PCDeviceSetPixelShader(shaders->pixel);
-      g_nutex_029dcbf0 = shaders->pixel;
-    }
-  } else {
-    PCDeviceSetVertexShader(0);
-    PCDeviceSetPixelShader(0);
-    g_nutex_029dcbec = 0;
-    g_nutex_029dcbf0 = 0;
+#define MotionAccumSetShaders(shaders)                                         \
+  {                                                                            \
+    Unk006fe540Shaders *shaders_v = (shaders);                                 \
+    if (shaders_v != 0) {                                                      \
+      if (g_nutex_029dcbec != shaders_v->vertex) {                             \
+        PCDeviceSetVertexShader(shaders_v->vertex);                            \
+        g_nutex_029dcbec = shaders_v->vertex;                                  \
+      }                                                                        \
+      if (g_nutex_029dcbf0 != shaders_v->pixel) {                              \
+        PCDeviceSetPixelShader(shaders_v->pixel);                              \
+        g_nutex_029dcbf0 = shaders_v->pixel;                                   \
+      }                                                                        \
+    } else {                                                                   \
+      PCDeviceSetVertexShader(0);                                              \
+      PCDeviceSetPixelShader(0);                                               \
+      g_nutex_029dcbec = 0;                                                    \
+      g_nutex_029dcbf0 = 0;                                                    \
+    }                                                                          \
   }
-}
 
-static inline void MotionAccumBindTexture(PCEffectTexView *texture, u32 stage) {
-  if (texture != 0) {
-    u32 *t =
-        PCGraphicsEffectTextureSampler((UnkGraphicsRenderTexture *)texture);
-    if (PCDeviceSamplerInvalidation[stage][0] != t[0] ||
-        PCDeviceSamplerInvalidation[stage][1] != t[1]) {
-      PCGraphicsSetSamplerTuple(stage, PCGraphicsEffectTextureSampler((
-                                           UnkGraphicsRenderTexture *)texture));
-    }
+#define MotionAccumBindTexture(texture, stage)                                 \
+  {                                                                            \
+    PCEffectTexView *texture_v = (texture);                                    \
+    u32 stage_v = (stage);                                                     \
+    if (texture_v != 0) {                                                      \
+      u32 *t = PCGraphicsEffectTextureSampler(                                 \
+          (UnkGraphicsRenderTexture *)texture_v);                              \
+      if (PCDeviceSamplerInvalidation[stage_v][0] != t[0] ||                   \
+          PCDeviceSamplerInvalidation[stage_v][1] != t[1]) {                   \
+        PCGraphicsSetSamplerTuple(stage_v,                                     \
+                                  PCGraphicsEffectTextureSampler(              \
+                                      (UnkGraphicsRenderTexture *)texture_v)); \
+      }                                                                        \
+    }                                                                          \
+    PCGraphicsBindEffectTexture(texture_v, stage_v);                           \
   }
-  PCGraphicsBindEffectTexture(texture, stage);
-}
 
 #define MOTION_ACCUM_SET_SAMPLING(texture)                                     \
   do {                                                                         \

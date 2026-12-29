@@ -79,17 +79,6 @@ public:
   i32 angles[3];         // 0x968
 };
 
-static __forceinline u32 RingColour(PointerMtl_s *mtl, u8 bl, u8 g, u8 r,
-                                    u8 al) {
-  i32 dyn = DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl);
-  if (mtl != 0 && !dyn) {
-    bl = (u8)(r * mtl->r);
-    g = (u8)(r * mtl->g);
-    r = (u8)(r * mtl->b);
-  }
-  return ((al << 8 | r) << 8 | g) << 8 | bl;
-}
-
 // FUNCTION: LEGOBATMAN 0x0067abf0
 void PointerDisplay::Unk0067abf0(f32 scale, f32 alpha) {
   if (enabled != 0) {
@@ -113,8 +102,10 @@ void PointerDisplay::Unk0067abf0(f32 scale, f32 alpha) {
       PointerMtl_s *mtl = mtls[i];
       ((InteractiveDisplay *)this)
           ->Unk005c47e0((IDVEC2_s *)&a, (IDVEC2_s *)&b,
-                        RingColour(mtl, base, base, base,
-                                   (i16)(i32)(tbl[i] * sc) / g_unk00968de4),
+                        InteractiveDisplay::MakeColour32(
+                            base, base, base,
+                            (i16)(i32)(tbl[i] * sc) / g_unk00968de4,
+                            (numtl_s *)mtl, 0),
                         (numtl_s *)mtls[i], depth, angles[i]);
     }
   }

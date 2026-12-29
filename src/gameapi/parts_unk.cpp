@@ -822,20 +822,6 @@ void DebFree(i32 *handle);
 void DebrisProcessSpheres(DEBRISPARTICLE *particle, f32 time,
                           DEBRIS_INFO *effect, DEBRISKEY *key, i32 finite);
 
-// The inlined form of 0x00558580 (see the stand-in above).
-static inline void SetSfxBitInline(i32 index) {
-  if (index >= 0 && (char *)g_soundInfo != NULL) {
-    i32 sfx_id =
-        (i32)(*(u32 *)((char *)g_soundInfo + index * 0x40 + 4) << 17) >> 17;
-    if ((u32)sfx_id <= 0x63f) {
-      i32 word = sfx_id / 16;
-      if (word < 100) {
-        SfxBits[word] |= (u16)(1u << (sfx_id & 0xf));
-      }
-    }
-  }
-}
-
 // from saga-pc gameapi/gameliball.cpp DebrisProcessGeneration
 // FUNCTION: LEGOBATMAN 0x0057e960
 void FUN_0057e960(void) {
@@ -910,7 +896,20 @@ void FUN_0057e960(void) {
       for (i = 0; i < 4; ++i) {
         i32 sfx = effect->sound_data[i * 3];
         if (sfx != -1 && sfx != 0x270e) {
-          SetSfxBitInline(sfx);
+          {
+            // The inlined form of 0x00558580 (see the stand-in above).
+            if (sfx >= 0 && (char *)g_soundInfo != NULL) {
+              i32 sfx_id =
+                  (i32)(*(u32 *)((char *)g_soundInfo + sfx * 0x40 + 4) << 17) >>
+                  17;
+              if ((u32)sfx_id <= 0x63f) {
+                i32 word = sfx_id / 16;
+                if (word < 100) {
+                  SfxBits[word] |= (u16)(1u << (sfx_id & 0xf));
+                }
+              }
+            }
+          }
         }
       }
       volume = (sound_range - key->cutoff_distance) / sound_range;
@@ -2483,25 +2482,6 @@ struct DebKeyView {
   f32 refl_bounce;
   char pad2e8[0x330 - 0x2e8];
 };
-static __forceinline void DebSetTriggerInline(i32 id, i32 type, i32 switch_id,
-                                              f32 variable) {
-  if (id != -1) {
-    ((DebKeyView *)debkeydata)[id].switch_type = type;
-    ((DebKeyView *)debkeydata)[id].switch_id = switch_id;
-    ((DebKeyView *)debkeydata)[id].switch_variable = variable;
-  }
-}
-
-static __forceinline void DebReflectionInline(i32 id, i16 z, i16 y, f32 offset,
-                                              f32 bounce) {
-  if (id != -1) {
-    ((DebKeyView *)debkeydata)[id].refl_z = z;
-    ((DebKeyView *)debkeydata)[id].refl_y = y;
-    ((DebKeyView *)debkeydata)[id].refl_offset = offset;
-    ((DebKeyView *)debkeydata)[id].refl_bounce = bounce;
-  }
-}
-
 // FUNCTION: LEGOBATMAN 0x005813b0
 void FUN_005813b0(void) {
   for (i32 i = 0; i < 512; i++) {
@@ -2523,12 +2503,30 @@ void FUN_005813b0(void) {
           edpp_ptls[i].emitter_rotation_y, edpp_ptls[i].emitter_rotation_x);
       DebrisStartOffsetEx(&debkeydata[edpp_ptls[i].instance_id],
                           edpp_ptls[i].start_offset);
-      DebSetTriggerInline(edpp_ptls[i].instance_id, edpp_ptls[i].switch_type,
-                          edpp_ptls[i].switch_id, edpp_ptls[i].switch_variable);
-      DebReflectionInline(
-          edpp_ptls[i].instance_id, edpp_ptls[i].reflection_rotation_z,
-          edpp_ptls[i].reflection_rotation_y, edpp_ptls[i].reflection_offset,
-          edpp_ptls[i].reflection_bounce);
+      {
+        i32 id = edpp_ptls[i].instance_id;
+        i32 type = edpp_ptls[i].switch_type;
+        i32 switch_id_ = edpp_ptls[i].switch_id;
+        f32 variable = edpp_ptls[i].switch_variable;
+        if (id != -1) {
+          ((DebKeyView *)debkeydata)[id].switch_type = type;
+          ((DebKeyView *)debkeydata)[id].switch_id = switch_id_;
+          ((DebKeyView *)debkeydata)[id].switch_variable = variable;
+        }
+      }
+      {
+        i32 id = edpp_ptls[i].instance_id;
+        i16 z = edpp_ptls[i].reflection_rotation_z;
+        i16 y = edpp_ptls[i].reflection_rotation_y;
+        f32 offset = edpp_ptls[i].reflection_offset;
+        f32 bounce = edpp_ptls[i].reflection_bounce;
+        if (id != -1) {
+          ((DebKeyView *)debkeydata)[id].refl_z = z;
+          ((DebKeyView *)debkeydata)[id].refl_y = y;
+          ((DebKeyView *)debkeydata)[id].refl_offset = offset;
+          ((DebKeyView *)debkeydata)[id].refl_bounce = bounce;
+        }
+      }
       DebrisSetFacing(edpp_ptls[i].instance_id, edpp_ptls[i].facing_mode,
                       edpp_ptls[i].facing_rotation_x,
                       edpp_ptls[i].facing_rotation_y);

@@ -4,8 +4,10 @@
 // InteractiveDisplay.cpp; file name unproven).
 #pragma once
 #include "../nu2api/nu3d/nuhspecial.h"
+#include "../nu2api/nu3d/numtl.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "dynamicmaterialmanager_unk.h"
 
 struct IDMTL_s;
 struct IDVEC2_s;
@@ -41,6 +43,16 @@ public:
   virtual void UpdateGameCamera(nuvec_s &pos, nuvec_s &target);            // 20
   virtual i32 IsCameraTransitioning() const;                               // 21
 
+  // The colour scaled by the material's; a dynamic material's only with force.
+  static u32 MakeColour32(u8 r, u8 g, u8 b, u8 a, numtl_s *mtl, i32 force) {
+    i32 dyn = DynamicMaterialManager::IsDynamicMaterial(mtl);
+    if (mtl != 0 && (!dyn || force != 0)) {
+      r = (u8)(i32)(mtl->diffuse_r * (f32)r);
+      g = (u8)(i32)(mtl->diffuse_g * (f32)g);
+      b = (u8)(i32)(mtl->diffuse_b * (f32)b);
+    }
+    return ((u32)a << 24) | ((u32)b << 16) | ((u32)g << 8) | r;
+  }
   static void *GetFirstSpecialMaterial(nugscn_s *scene, char *name);
   void RenderSquare(const VuVec &pos, f32 size, const u32 &colour, numtl_s *mtl,
                     f32 depth) const;

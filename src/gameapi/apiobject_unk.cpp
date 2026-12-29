@@ -1560,23 +1560,22 @@ struct Unk598e00Sys {
   i32 count;
 };
 
-static inline i32 CopyLen598e00(char *dst, const char *src) {
-  i32 n = 0;
-  while (src[n] != 0) {
-    dst[n] = src[n];
-    n++;
-  }
-  dst[n] = 0;
-  return n;
-}
-
 // FUNCTION: LEGOBATMAN 0x00598e00
 static i32 FUN_00598e00(char *name, char *buf, i32 flag) {
   if (name[0] == 'c' && name[1] == 'h' && name[2] == 'a' && name[3] == 'r' &&
       name[4] == 's' && name[5] == '\\') {
     name += 6;
   }
-  i32 len = CopyLen598e00(buf, name);
+  i32 len;
+  {
+    i32 n = 0;
+    while (name[n] != 0) {
+      buf[n] = name[n];
+      n++;
+    }
+    buf[n] = 0;
+    len = n;
+  }
   if (flag == 0) {
     len -= g_unk00a94744;
     buf[len] = 'a';

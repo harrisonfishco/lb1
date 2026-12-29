@@ -475,24 +475,19 @@ struct Light63dba0 {
   void SetLookAt(NUVEC *eye, NUVEC *target, NUVEC *up);
 };
 
-static void LightingLookAtD3D(NUMTX *view, NUVEC *eye, NUVEC *target,
-                              NUVEC *up) {
-  NuMtxLookAtD3D(view, eye, target, up);
-}
-
-static void NormaliseLightVec4(LightVec4 &destination, LightVec4 &source) {
-  NuVecNorm((nuvec_s *)&destination, (nuvec_s *)&source);
-  destination.w = 1.0f;
-}
-
 // FUNCTION: LEGOBATMAN 0x0063dba0
 void Light63dba0::SetLookAt(NUVEC *eye, NUVEC *target, NUVEC *up) {
   light_direction4.SetXYZW(target->x - eye->x, target->y - eye->y,
                            target->z - eye->z, 0.0f);
-  NormaliseLightVec4(light_direction4, light_direction4);
+  {
+    LightVec4 &destination = light_direction4;
+    LightVec4 &source = light_direction4;
+    NuVecNorm((nuvec_s *)&destination, (nuvec_s *)&source);
+    destination.w = 1.0f;
+  }
   light_position.SetXYZW(eye->x, eye->y, eye->z, 1.0f);
   light_position.w = 1.0f;
-  LightingLookAtD3D(&view, eye, target, up);
+  NuMtxLookAtD3D((&view), eye, target, up);
 }
 
 struct Unk0063dc40Light {
@@ -675,11 +670,12 @@ void SetLevelLights(void *set, f32 scale) {
 }
 static void FUN_0063dad0(NUVEC *direction, NUVEC4 *intensity);
 
-static __forceinline void PanelLightScale(NUVEC *out, const NUVEC *in, f32 s) {
-  out->x = in->x * s;
-  out->y = in->y * s;
-  out->z = in->z * s;
-}
+#define PanelLightScale(out, in, s)                                            \
+  do {                                                                         \
+    (out)->x = (in)->x * (s);                                                  \
+    (out)->y = (in)->y * (s);                                                  \
+    (out)->z = (in)->z * (s);                                                  \
+  } while (0)
 
 // from saga-pc legoapi/lighting.cpp SetPanelLights
 // FUNCTION: LEGOBATMAN 0x0063e140

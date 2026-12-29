@@ -55,12 +55,6 @@ extern "C" f32 NuFsqrt(f32 f);
 // GLOBAL: LEGOBATMAN 0x009a76c8
 extern f32 PostShadowPlaneExtrusion;
 
-static void OccluderVecSub(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
-  difference.x = a.x - b.x;
-  difference.y = a.y - b.y;
-  difference.z = a.z - b.z;
-}
-
 // saga-pc's VuVec
 struct __declspec(align(16)) PostVuVec {
   union {
@@ -87,7 +81,14 @@ struct __declspec(align(16)) PostVuVec {
   }
   PostVuVec operator-(const PostVuVec &o) const {
     PostVuVec difference;
-    OccluderVecSub(difference.xyz, xyz, o.xyz);
+    {
+      NUVEC &difference_ = difference.xyz;
+      const NUVEC &a = xyz;
+      const NUVEC &b = o.xyz;
+      difference_.x = a.x - b.x;
+      difference_.y = a.y - b.y;
+      difference_.z = a.z - b.z;
+    }
     return difference;
   }
   PostVuVec operator+(const PostVuVec &o) const {
@@ -624,13 +625,17 @@ void NuPrimFlushCount(void);
 void NuPrimFlushCount2(void);
 u32 NuRandInt(void);
 
-static void NuPrim3DAddXYZInline(f32 x, f32 y, f32 z) {
-  (*(struct Unk029dcd34V **)g_unk029dcd34)->x = x;
-  (*(struct Unk029dcd34V **)g_unk029dcd34)->y = y;
-  (*(struct Unk029dcd34V **)g_unk029dcd34)->z = z;
-  (*(struct Unk029dcd34V **)g_unk029dcd34)++;
-  g_unk029dcd38++;
-}
+#define NuPrim3DAddXYZInline(x_, y_, z_)                                       \
+  {                                                                            \
+    f32 x_v = (x_);                                                            \
+    f32 y_v = (y_);                                                            \
+    f32 z_v = (z_);                                                            \
+    (*(struct Unk029dcd34V **)g_unk029dcd34)->x = x_v;                         \
+    (*(struct Unk029dcd34V **)g_unk029dcd34)->y = y_v;                         \
+    (*(struct Unk029dcd34V **)g_unk029dcd34)->z = z_v;                         \
+    (*(struct Unk029dcd34V **)g_unk029dcd34)++;                                \
+    g_unk029dcd38++;                                                           \
+  }
 
 // FUNCTION: LEGOBATMAN 0x00704be0
 void OccluderSet::RenderOccluders(bool depth_only) const {
@@ -914,10 +919,6 @@ static __declspec(noinline) void Unk_007051c0(DlItem *item) {
 // FUNCTION: LEGOBATMAN 0x007051d0
 void Unk_007051d0(void) {}
 
-static inline f32 PlnDot(const NUVEC *left, const NUVEC *right) {
-  return left->x * right->x + left->y * right->y + left->z * right->z;
-}
-
 // FUNCTION: LEGOBATMAN 0x007051e0
 f32 Unk_007051e0(NUPLANE *plane, NUVEC *point) {
   if (0) {
@@ -935,7 +936,10 @@ f32 Unk_007051e0(NUPLANE *plane, NUVEC *point) {
     Nu3dIncludesAddMaterialState(0, 0);
     Unk_007051c0(0);
   }
-  f32 distance = PlnDot(point, (const NUVEC *)plane) + plane->d;
+  f32 distance = ((f32)(point->x * ((const NUVEC *)plane)->x +
+                        point->y * ((const NUVEC *)plane)->y +
+                        point->z * ((const NUVEC *)plane)->z)) +
+                 plane->d;
   return distance;
 }
 
@@ -1357,13 +1361,6 @@ void PostShadowComputeBoundingSpace(const PostVuVec *points, NUMTX *matrix) {
   NuMtxSetOrthoBlend(matrix, min_x, max_x, min_y, max_y, min_z, max_z);
 }
 
-static inline void PostShadowDivide(PostVuVec &v, f32 d) {
-  f32 inverse = 1.0f / d;
-  v.x *= inverse;
-  v.y *= inverse;
-  v.z *= inverse;
-}
-
 // FUNCTION: LEGOBATMAN 0x00705d70
 void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_near,
                                      PostVuVec *left, PostVuVec *right,
@@ -1385,7 +1382,14 @@ void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_near,
             (in->z * matrix->m22) + matrix->m32;
     out.w = (in->x * matrix->m03) + (in->y * matrix->m13) +
             (in->z * matrix->m23) + matrix->m33;
-    PostShadowDivide(corners[i], corners[i].w);
+    {
+      PostVuVec &v = corners[i];
+      f32 d = corners[i].w;
+      f32 inverse = 1.0f / d;
+      v.x *= inverse;
+      v.y *= inverse;
+      v.z *= inverse;
+    }
   }
   PostVuVec depth_left;
   depth_left.x = corners[4].x - corners[0].x;
@@ -1577,11 +1581,6 @@ i32 PostShadowComputePlanes(const nuvec4_s *direction, const nuvec4_s *corners,
 static inline f32 SscLenSq(const nuvec_s &v) {
   return v.x * v.x + v.y * v.y + v.z * v.z;
 }
-static inline void SscAdd(nuvec_s &o, const nuvec_s &a, const nuvec_s &b) {
-  o.x = a.x + b.x;
-  o.y = a.y + b.y;
-  o.z = a.z + b.z;
-}
 static inline f32 SscDot(const nuvec_s &a, const nuvec_s &b) {
   return a.x * b.x + a.y * b.y + a.z * b.z;
 }
@@ -1604,8 +1603,14 @@ void PostShadowComputeCapsule(const nuvec4_s *direction_,
   center->z = corners[0].z;
   center->w = corners[0].w;
   for (i32 i = 1; i < 8; ++i) {
-    SscAdd(*(nuvec_s *)center, *(const nuvec_s *)&corners[i],
-           *(nuvec_s *)center);
+    {
+      nuvec_s &o = *(nuvec_s *)center;
+      const nuvec_s &a = *(const nuvec_s *)&corners[i];
+      const nuvec_s &b = *(nuvec_s *)center;
+      o.x = a.x + b.x;
+      o.y = a.y + b.y;
+      o.z = a.z + b.z;
+    }
   }
   ((nuvec_s *)center)->x = ((nuvec_s *)center)->x * 0.125f;
   ((nuvec_s *)center)->y = ((nuvec_s *)center)->y * 0.125f;

@@ -670,8 +670,6 @@ void NuMtxScaleVU0(NUMTX *, NUVEC *);
 
 void NuMtxPreScaleVU0(NUMTX *matrix, NUVEC *scale);
 
-static void Nu3dIncludesVecZero(NUVEC *v) { v->x = v->y = v->z = 0.0f; }
-
 void NuMtxMulRVU0(NUMTX *, NUMTX *, NUMTX *);
 
 void NuMtxSetRotateXYZVU0(NUMTX *matrix, struct NUANGVEC *angles);
@@ -2106,7 +2104,7 @@ void PCBuildLegacySkeletalJoint(DWA_CURVE_CELL *curves, i8 *formats,
                      ? curves[8].constant
                      : NuAnimCurve2CalcValEx(&curves[8], time, (u32)formats[8]);
     } else {
-      Nu3dIncludesVecZero(scale);
+      scale->x = scale->y = scale->z = 0.0f;
     }
     if ((override_flags & 4) != 0) {
       scale->x = (f32)((f64)scale->x + override->scale.x);

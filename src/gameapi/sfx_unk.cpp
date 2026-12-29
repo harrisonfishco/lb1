@@ -336,10 +336,6 @@ struct debris_particle_chunk_s *CreateDmaParticleSetGlass(void *memory,
                                                           i32 *size);
 struct debris_part_header_s *CreateDmaPartEffectList(void *memory, i32 *size);
 
-// The trash space's overflow report, compiled out. The test in front of it is
-// what tells DebrisSetup2's compile that the end is read.
-static inline void DebrisTrashReport(u32 cursor, u32 end) {}
-
 // FUNCTION: LEGOBATMAN 0x0055ce60
 // from saga-pc gameapi/gameliball.cpp
 void DebrisTrashableSetup(VARIPTR *buffer, VARIPTR *end) {
@@ -385,7 +381,8 @@ void DebrisTrashableSetup(VARIPTR *buffer, VARIPTR *end) {
     cursor += size;
   }
   if (cursor > end->addr) {
-    DebrisTrashReport(cursor, end->addr);
+    // The trash space's overflow report, compiled out. The test in front of it
+    // is what tells DebrisSetup2's compile that the end is read.
   }
   if (debris_trash_space == 0) {
     debris_trash_space = buffer->addr;
@@ -1131,41 +1128,6 @@ void RemoveAnyChunkControls(debris_particle_chunk_s *chunk);
 // GLOBAL: LEGOBATMAN 0x00a28cc4
 extern DEBRISKEY *debris_keystack;
 
-static __forceinline void DebGetLockInline() {
-  while (g_unk00a28c74 != 0)
-    Sleep(1);
-  g_unk00a28c74 = 1;
-}
-
-static inline void DebReleaseLockInline() { g_unk00a28c74 = 0; }
-
-// The bodies of AddChunkControlToStack and RemoveDebrisEffectFromStack as
-// DebFree inlines them.
-static inline void AddChunkControlInline(DEBRIS_CHUNK_CONTROL *control,
-                                         DEBRIS_CHUNK_CONTROL **stack) {
-  while (*stack != NULL && control->expiry_time > (*stack)->expiry_time) {
-    stack = &(*stack)->next;
-  }
-  control->next = *stack;
-  *stack = control;
-}
-
-static inline void RemoveDebrisEffectInline(DEBRISKEY *key) {
-  if (key->next == NULL) {
-    debris_keystack = key->previous;
-    if (debris_keystack != NULL) {
-      debris_keystack->next = NULL;
-    }
-  } else {
-    key->next->previous = key->previous;
-    if (key->previous != NULL) {
-      key->previous->next = key->next;
-    }
-  }
-  key->next = NULL;
-  key->previous = NULL;
-}
-
 // FUNCTION: LEGOBATMAN 0x0057b940
 void DebFree(i32 *handle) {
   DEBRIS_INFO *effect;
@@ -1190,7 +1152,9 @@ void DebFree(i32 *handle) {
   }
   effect = debtab[debkeydata[*handle].effect_index];
   if (debkeydata[*handle].allocated_chunk_count != 0) {
-    DebGetLockInline();
+    while (g_unk00a28c74 != 0)
+      Sleep(1);
+    g_unk00a28c74 = 1;
     for (i = 0; i < debkeydata[*handle].allocated_chunk_count; ++i) {
       RemoveAnyChunkControls(debkeydata[*handle].particle_chunks[i]);
       freechunkcontrols[freechunkcontrolsptr]->particle_chunk =
@@ -1217,10 +1181,21 @@ void DebFree(i32 *handle) {
         panel_time = 0;
       }
       control = freechunkcontrols[freechunkcontrolsptr];
-      AddChunkControlInline(control, &debris_chunk_control_stack[panel_time]);
+      {
+        // The bodies of AddChunkControlToStack and RemoveDebrisEffectFromStack
+        // as DebFree inlines them.
+        DEBRIS_CHUNK_CONTROL *control_ = control;
+        DEBRIS_CHUNK_CONTROL **stack = &debris_chunk_control_stack[panel_time];
+        while (*stack != NULL &&
+               control_->expiry_time > (*stack)->expiry_time) {
+          stack = &(*stack)->next;
+        }
+        control_->next = *stack;
+        *stack = control_;
+      }
       ++freechunkcontrolsptr;
     }
-    DebReleaseLockInline();
+    g_unk00a28c74 = 0;
     for (i = 0; i < debrischunks + debrischunksglass; ++i) {
       if (ParticleChunkToRender[i].particle_chunk ==
           debkeydata[*handle].particle_chunks[0]) {
@@ -1243,7 +1218,22 @@ void DebFree(i32 *handle) {
     }
   }
   if (linked == 0) {
-    RemoveDebrisEffectInline(&debkeydata[*handle]);
+    {
+      DEBRISKEY *key = &debkeydata[*handle];
+      if (key->next == NULL) {
+        debris_keystack = key->previous;
+        if (debris_keystack != NULL) {
+          debris_keystack->next = NULL;
+        }
+      } else {
+        key->next->previous = key->previous;
+        if (key->previous != NULL) {
+          key->previous->next = key->next;
+        }
+      }
+      key->next = NULL;
+      key->previous = NULL;
+    }
   }
   for (i = 0; i < debkeydata[*handle].allocated_chunk_count; ++i) {
     debkeydata[*handle].particle_chunks[i] = NULL;
@@ -2143,33 +2133,6 @@ i32 DebAlloc(void);
 void DebrisEmitterPos(i32 handle, f32 x, f32 y, f32 z);
 void DebrisStartOffset(i32 handle, f32 offset);
 
-static inline void DebrisReflectionOrientation(i32 handle, i16 x, i16 y,
-                                               f32 plane, f32 scale) {
-  if (handle != -1) {
-    debkeydata[handle].reflection_x = x;
-    debkeydata[handle].reflection_y = y;
-    debkeydata[handle].collision_plane = plane;
-    debkeydata[handle].reflection_scale = scale;
-  }
-}
-
-static inline void DebrisSetTrigger(i32 handle, i32 first, i32 second,
-                                    f32 third) {
-  if (handle != -1) {
-    debkeydata[handle].trigger_first = first;
-    debkeydata[handle].trigger_second = second;
-    debkeydata[handle].switch_variable = third;
-  }
-}
-
-static inline void AddDebrisEffectToStack(DEBRISKEY *key) {
-  if (debris_keystack != NULL) {
-    debris_keystack->next = key;
-  }
-  key->previous = debris_keystack;
-  debris_keystack = key;
-}
-
 // FUNCTION: LEGOBATMAN 0x0057d8b0
 void AddDebrisEffect(i32 *handle, i32 effect_index, f32 x, f32 y, f32 z) {
   i32 i;
@@ -2268,10 +2231,26 @@ void AddDebrisEffect(i32 *handle, i32 effect_index, f32 x, f32 y, f32 z) {
   DebrisEmitterPos(key_index, x, y, z);
   DebrisEmitterOrientation(key_index, 0, 0, 0);
   DebrisOrientation(key_index, 0, 0);
-  DebrisReflectionOrientation(key_index, 0, 0, 0, 0.9f);
-  DebrisSetTrigger(key_index, 0, -1, 0);
+  if (key_index != -1) {
+    debkeydata[key_index].reflection_x = 0;
+    debkeydata[key_index].reflection_y = 0;
+    debkeydata[key_index].collision_plane = 0;
+    debkeydata[key_index].reflection_scale = 0.9f;
+  }
+  if (key_index != -1) {
+    debkeydata[key_index].trigger_first = 0;
+    debkeydata[key_index].trigger_second = (-1);
+    debkeydata[key_index].switch_variable = 0;
+  }
   if (newly_allocated) {
-    AddDebrisEffectToStack(debkeydata + key_index);
+    {
+      DEBRISKEY *key = debkeydata + key_index;
+      if (debris_keystack != NULL) {
+        debris_keystack->next = key;
+      }
+      key->previous = debris_keystack;
+      debris_keystack = key;
+    }
   }
   debkeydata[key_index].allocation_locked = 0;
   effecttypes[effect_index].disabled = 0;

@@ -73,18 +73,6 @@ extern i32 g_unk029dcc24;
 // GLOBAL: LEGOBATMAN 0x029f3e2c
 extern nushaderprogram_s *g_unk029f3e2c;
 
-static __forceinline void BindEffectTexture(UnkGraphicsRenderTexture *texture,
-                                            u32 stage) {
-  if (texture != 0) {
-    u32 *s = PCGraphicsEffectTextureSampler(texture);
-    if (PCDeviceSamplerInvalidation[stage][0] != (i32)s[0] ||
-        PCDeviceSamplerInvalidation[stage][1] != (i32)s[1]) {
-      PCGraphicsSetSamplerTuple(stage, PCGraphicsEffectTextureSampler(texture));
-    }
-  }
-  PCGraphicsBindEffectTexture((PCEffectTexView *)texture, stage);
-}
-
 struct NuFramebuffer;
 struct NuProxyAttachment;
 
@@ -177,12 +165,6 @@ void NuMainFilterGen::initResources() {
 // FUNCTION: LEGOBATMAN 0x007289c0
 void NuMainFilterGen::destroyResources() {}
 
-// Inlined in the original: the normalise leaves w at 1.
-static inline void NuVec4Normalise(NUVEC4 *out, NUVEC4 *v) {
-  NuVecNorm((nuvec_s *)out, (nuvec_s *)v);
-  out->w = 1.0f;
-}
-
 // from saga-pc nu2api/nu3d_includes.cpp (NuMainFilterGen::render)
 // FUNCTION: LEGOBATMAN 0x007289d0
 void NuMainFilterGen::render() {
@@ -256,7 +238,7 @@ void NuMainFilterGen::render() {
                                            2);
     PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)blur_texture, 2, 2);
     PCGraphicsEffectTextureSetLowNibbles((nueffecttex_s *)blur_texture, 0, 13);
-    BindEffectTexture((UnkGraphicsRenderTexture *)blur_texture, 1);
+    Nu3dIncludesBindEffectTexture((UnkGraphicsRenderTexture *)blur_texture, 1);
   }
   if (bloom_enabled) {
     f32 blend = bloom->blend / 10.0;
@@ -286,7 +268,9 @@ void NuMainFilterGen::render() {
       f32 direction_z = source[2];
       __declspec(align(16)) NUVEC4 direction = {source[0], direction_y,
                                                 direction_z, 1.0f};
-      NuVec4Normalise(&direction, &direction);
+      // Inlined in the original: the normalise leaves w at 1.
+      NuVecNorm((nuvec_s *)(&direction), (nuvec_s *)(&direction));
+      (&direction)->w = 1.0f;
       direction.w = bloom->direction_bias;
       PCDeviceSetVertexShaderConstantsF(0x8a, &direction.x, 1);
     }
@@ -294,24 +278,25 @@ void NuMainFilterGen::render() {
                                            2, 2, 0);
     PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)downsample_texture, 2,
                                          2);
-    BindEffectTexture((UnkGraphicsRenderTexture *)downsample_texture, 3);
+    Nu3dIncludesBindEffectTexture(
+        (UnkGraphicsRenderTexture *)downsample_texture, 3);
   }
   PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)color, 2, 2, 0);
   PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)color, 2, 2);
-  BindEffectTexture(color, 0);
+  Nu3dIncludesBindEffectTexture(color, 0);
   PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)texture64, 2, 2, 2);
   PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)texture64, 2, 2);
   PCGraphicsEffectTextureSetLowNibbles((nueffecttex_s *)texture64, 0,
                                        texture64_levels);
-  BindEffectTexture((UnkGraphicsRenderTexture *)texture64, 4);
+  Nu3dIncludesBindEffectTexture((UnkGraphicsRenderTexture *)texture64, 4);
   if (normal != 0) {
     PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)normal, 2, 2, 0);
     PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)normal, 2, 2);
-    BindEffectTexture((UnkGraphicsRenderTexture *)g_unk029dcc0c, 5);
+    Nu3dIncludesBindEffectTexture((UnkGraphicsRenderTexture *)g_unk029dcc0c, 5);
   }
   if (depth != 0) {
     PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)depth, 1, 1, 0);
-    BindEffectTexture(depth, 2);
+    Nu3dIncludesBindEffectTexture(depth, 2);
   }
   if (mode != 3) {
     FUN_006ea620();
@@ -381,11 +366,11 @@ void NuMotionFilterGen::render() {
   PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)color_texture, 2, 2,
                                          2);
   PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)color_texture, 2, 2);
-  BindEffectTexture(color_texture, 0);
+  Nu3dIncludesBindEffectTexture(color_texture, 0);
   PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)velocity_texture, 2,
                                          2, 0);
   PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)velocity_texture, 2, 2);
-  BindEffectTexture(velocity_texture, 2);
+  Nu3dIncludesBindEffectTexture(velocity_texture, 2);
   PCDeviceSetRenderState(0x16, 1);
   PCDeviceSetRenderState(0xf, 0);
   PCDeviceSetRenderState(0x1b, 0);
@@ -606,7 +591,7 @@ extern "C" void PostBlurGaussianChain(GraphicsRenderTexture *source,
       }
       PCGraphicsEffectTextureSetLowNibbles((nueffecttex_s *)input, input_lod,
                                            input_lod);
-      BindEffectTexture((UnkGraphicsRenderTexture *)input, 0);
+      Nu3dIncludesBindEffectTexture((UnkGraphicsRenderTexture *)input, 0);
       PCDeviceSetVertexShaderConstantsF(0xa0, &taps[0].x, 13);
       PCDeviceSetVertexShaderConstantsF(0xad, bias, 1);
       FUN_006e84a0();
@@ -1664,10 +1649,6 @@ struct AnimFixKeys0072c390 {
   u32 key_offsets;
   u32 key_data;
 };
-static inline void AnimFixReloc0072c390(u32 &value, u32 delta) {
-  value = value != 0 ? value + delta : 0;
-}
-
 struct Fix0072c220C {
   int w0;
   u32 w4;
@@ -1761,7 +1742,11 @@ AnimFixHdr0072c390 *FUN_0072c390(AnimFixHdr0072c390 *data, u32 delta,
     for (curve_index = 0; curve_index < curve_count; ++curve_index) {
       if (*((u8 *)(anim->curve_types + (u32)curve_index)) != 0) {
         slot = &((AnimFixKeys0072c390 **)anim->curves)[curve_index];
-        AnimFixReloc0072c390(*(u32 *)slot, delta);
+        {
+          u32 &value = *(u32 *)slot;
+          u32 delta_ = delta;
+          value = value != 0 ? value + delta_ : 0;
+        }
         AnimFixKeys0072c390 *keys = *slot;
         keys->key_mask = (*slot)->key_mask ? keys->key_mask + delta : 0;
         keys = *slot;

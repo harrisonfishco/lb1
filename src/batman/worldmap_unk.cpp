@@ -510,18 +510,6 @@ extern const i32 g_unk0085fb04[3] = {0, 10000, -10000};
 
 typedef f32(__thiscall *WMGridVFn)(void *self);
 
-// The material's colour scaled by k, or r, g, b if it cannot be read.
-static __forceinline u32 MtlColour(WMSquareMtl *mtl, u8 r, u8 g, u8 b, u8 a,
-                                   f64 k) {
-  i32 dyn = DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl);
-  if (mtl && !dyn) {
-    r = (u8)(mtl->r * k);
-    g = (u8)(mtl->g * k);
-    b = (u8)(mtl->b * k);
-  }
-  return (((a << 8) | b) << 8 | g) << 8 | r;
-}
-
 // FUNCTION: LEGOBATMAN 0x00518880
 void WorldMap::ActivateLevel(WORLDINFO_s *world) {
   if (NuStrICmp((char *)world, level_name) == 0)
@@ -604,22 +592,7 @@ i32 WorldMap::IsBeaconVisible(int index) const {
 }
 char *NuIToA(i32 value, char *buffer, i32 radix);
 
-// Mac: InteractiveDisplay::MakeColour32. The material's colour scales r, g, b;
-// a dynamic material's only with force set.
-static __forceinline u32 MakeColour32(u8 r, u8 g, u8 b, u8 a, WMSquareMtl *mtl,
-                                      i32 force) {
-  i32 dyn = DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl);
-  if (mtl != 0 && (dyn == 0 || force != 0)) {
-    r = (u8)(mtl->r * r);
-    g = (u8)(mtl->g * g);
-    b = (u8)(mtl->b * b);
-  }
-  return (((a << 8) | b) << 8 | g) << 8 | r;
-}
-
-static __forceinline f32 BeaconProgress(WMBEACON_s *b) {
-  return b->fc > 0.0f ? b->f8 / b->fc : 0.0f;
-}
+#define BeaconProgress(b) ((f32)((b)->fc > 0.0f ? (b)->f8 / (b)->fc : 0.0f))
 
 // FUNCTION: LEGOBATMAN 0x00518b70
 void WorldMap::RenderLocations() {
@@ -632,10 +605,10 @@ void WorldMap::RenderLocations() {
     WorldMapLocation *loc = b->location;
     u8 s20 = (u8)((1.0 - b->f4) * 16.0);
     u8 s24 = (u8)((1.0 - b->f4) * 95.0);
-    u32 col1 = MakeColour32(g_unk00945f62, g_unk00945f62, g_unk00945f62, s20,
-                            (WMSquareMtl *)mtl974, 0);
-    u32 col2 = MakeColour32(g_unk00945f61, g_unk00945f61, g_unk00945f61, s24,
-                            (WMSquareMtl *)mtl974, 0);
+    u32 col1 = InteractiveDisplay::MakeColour32(
+        g_unk00945f62, g_unk00945f62, g_unk00945f62, s20, (numtl_s *)mtl974, 0);
+    u32 col2 = InteractiveDisplay::MakeColour32(
+        g_unk00945f61, g_unk00945f61, g_unk00945f61, s24, (numtl_s *)mtl974, 0);
 
     f32 r = (f32)(b->f4 * 0.35f);
     Unk005c5070(&loc->pos.x, r, 0.005f, 0x40, mtl974, col2);
@@ -711,7 +684,8 @@ void WorldMap::RenderPointer() {
     f32 size = GetPointerRadius() +
                (GetPointerRadiusWithScale() - GetPointerRadius()) * 1.3f;
     RenderSquare(GetPointerPos(), size * 2.0f,
-                 MakeColour32(0xff, 0xff, 0xff, 0x3c, (WMSquareMtl *)mtl994, 0),
+                 InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff, 0x3c,
+                                                  (numtl_s *)mtl994, 0),
                  (numtl_s *)mtl994, depth);
   }
   depth += 0.05f;
@@ -740,8 +714,8 @@ void WorldMap::RenderPointer() {
         f32 outer_len = line[1].Length();
         line[1] += GetPointerPos();
         if (outer_len > inner_len) {
-          u32 color =
-              MakeColour32(0xff, 0xff, 0xff, 0x5a, (WMSquareMtl *)mtl974, 0);
+          u32 color = InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff, 0x5a,
+                                                       (numtl_s *)mtl974, 0);
           VuVec mid = 0.5f * (line[1] + line[0]);
           f32 r = (GetPointerRadiusWithScale() - GetPointerRadius()) * 0.5f -
                   0.0075f;
@@ -759,7 +733,8 @@ void WorldMap::RenderPointer() {
     }
   }
   {
-    u32 color = MakeColour32(0xff, 0xff, 0xff, 0x20, (WMSquareMtl *)mtl974, 0);
+    u32 color = InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff, 0x20,
+                                                 (numtl_s *)mtl974, 0);
     f32 r = GetPointerRadiusWithScale() + 0.01f;
     f32 saved = depth;
     if (area954 != 0) {
@@ -858,7 +833,8 @@ void WMGrid::FUN_0051a1e0(const VuVec &pos, i32 count, f32 alpha) {
       f32 d = depth;
       ((InteractiveDisplay *)this)
           ->Unk005c47e0((IDVEC2_s *)&lo, (IDVEC2_s *)&hi,
-                        MtlColour(mtl, 0xff, 0xff, 0xff, al, 255.0),
+                        InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff, al,
+                                                         (numtl_s *)mtl, 0),
                         (numtl_s *)mtl, d, 0);
       count--;
     }
@@ -869,7 +845,8 @@ void WMGrid::FUN_0051a1e0(const VuVec &pos, i32 count, f32 alpha) {
   VuVec centre = (p + q) * 0.5f;
   WMSquareMtl *mtl = count >= 0 ? mtl9c8 : mtl9c4;
   {
-    u32 color = MtlColour(mtl, 0xff, 0xff, 0xff, a, 255.0);
+    u32 color = InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff, a,
+                                                 (numtl_s *)mtl, 0);
     ((InteractiveDisplay *)this)
         ->RenderSquare(centre, g_unk00945f28, color, (numtl_s *)mtl, depth);
   }
@@ -882,7 +859,8 @@ void WMSquare::FUN_0051ab80(const VuVec &pos, i32 a, i32 b, f32 alpha) {
   VuVec p = pos;
   WMSquareMtl *mtl = sel ? mtl9d8 : mtl9d4;
   if (mtl != 0) {
-    u32 color = MtlColour(mtl, 0xff, 0xff, 0xff, al, 255.0);
+    u32 color = InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff, al,
+                                                 (numtl_s *)mtl, 0);
     ((InteractiveDisplay *)this)
         ->RenderSquare(p, g_unk00945f28, color, (numtl_s *)mtl, depth);
   }
@@ -894,7 +872,8 @@ void WMSquare::FUN_0051ad50(const VuVec &pos, i32 alt, f32 alpha) {
   VuVec p = pos;
   WMSquareMtl *mtl = alt ? mtl9e0 : mtl9dc;
   {
-    u32 color = MtlColour(mtl, 0xff, 0xff, 0xff, a, 255.0);
+    u32 color = InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff, a,
+                                                 (numtl_s *)mtl, 0);
     ((InteractiveDisplay *)this)
         ->RenderSquare(p, g_unk00945f28, color, (numtl_s *)mtl, depth);
   }
@@ -909,7 +888,8 @@ void WorldMap::RenderFadeLayer() {
     pos.y = (f32)(g_unk00945f10[1] * 0.5);
     pos.z = (f32)(g_unk00945f10[2] * 0.5);
     u8 al = (u8)(f9a8 * 128.0);
-    u32 color = MtlColour(mtl, 0, 0, 0, al, 0.0);
+    u32 color =
+        InteractiveDisplay::MakeColour32(0, 0, 0, al, (numtl_s *)mtl, 0);
     WMSquareMtl *m2 = (WMSquareMtl *)white_noise_mtl;
     f32 depth_ = depth;
     RenderRectangle((IDVEC2_s *)&pos, GetDisplayAspectRatio(), 1.0f, &color,
@@ -1014,7 +994,6 @@ extern GAMESAVE_s *Game_;
 extern char **TTab;
 // GLOBAL: LEGOBATMAN 0x00ab096c
 extern struct SUPERCOUNTER *g_unk00ab096c;
-u32 Unk_00512cf0(u8 r, u8 g, u8 b, u8 a, struct Unk00512cf0Mtl *mtl, i32 flag);
 i32 SuperCounter_AreaStatus(i32 id, struct SUPERCOUNTER *obj, u16 *mask);
 
 struct WMAREA_s {
@@ -1153,8 +1132,8 @@ void WorldMap::RenderSelectedLocationInfo() {
   p += d * GetPointerRadiusWithScale();
   depth += 0.05f;
   u8 glow = (u8)(f9ac * 32.0);
-  u32 color =
-      Unk_00512cf0(0xff, 0xff, 0xff, glow, (struct Unk00512cf0Mtl *)mtl974, 0);
+  u32 color = InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff, glow,
+                                               (numtl_s *)mtl974, 0);
   f32 k = height * 0.5f / NuFabs(d.y);
   VuVec end = ref - d * k;
   Unk005c7400(&p.x, &end.x, line, color, mtl974, 0, g_unk00945e70);
@@ -1189,12 +1168,12 @@ void WorldMap::RenderSelectedLocationInfo() {
   i32 status = SuperCounter_AreaStatus(where->id, g_unk00ab096c,
                                        (u16 *)((u8 *)Game_ + 0x7e10));
   if (status & 2) {
-    u32 color =
-        Unk_00512cf0(0x80, 0x80, 0x80, a, (struct Unk00512cf0Mtl *)mtl9a4, 0);
+    u32 color = InteractiveDisplay::MakeColour32(0x80, 0x80, 0x80, a,
+                                                 (numtl_s *)mtl9a4, 0);
     RenderSquare(icon, size, color, (numtl_s *)mtl9a4, depth);
   } else if (status & 1) {
-    u32 color =
-        Unk_00512cf0(0x80, 0x80, 0x80, a, (struct Unk00512cf0Mtl *)mtl9a0, 0);
+    u32 color = InteractiveDisplay::MakeColour32(0x80, 0x80, 0x80, a,
+                                                 (numtl_s *)mtl9a0, 0);
     RenderSquare(icon, size, color, (numtl_s *)mtl9a0, depth);
   }
   depth += 0.05f;

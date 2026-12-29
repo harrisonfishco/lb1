@@ -481,11 +481,6 @@ void WorldMapBase::Unk00679170(f32 dt) {
   f220 = 0.8f;
 }
 
-static inline f32 WMLerp(f32 a, f32 b, f32 t) {
-  f32 p = (b - a) * t;
-  return a + p;
-}
-
 // FUNCTION: LEGOBATMAN 0x006792c0
 void WorldMapBase::UpdateFade(f32 dt) {
   i32 s = fade_mode;
@@ -500,7 +495,13 @@ void WorldMapBase::UpdateFade(f32 dt) {
     if (!(t < z)) {
       f32 r = t / fade_duration;
       alpha = r;
-      r = WMLerp(b, a, s == 2 ? 1.0f - r : r);
+      {
+        f32 a_ = b;
+        f32 b_ = a;
+        f32 t = s == 2 ? 1.0f - r : r;
+        f32 p = (b_ - a_) * t;
+        r = a_ + p;
+      }
       alpha = r;
       if (r == z && s == 2) {
         mode = 0;

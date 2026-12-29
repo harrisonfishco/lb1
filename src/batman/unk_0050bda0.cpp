@@ -1382,24 +1382,28 @@ struct AILOCATOR_s {
   Unk0050ec00Rot unk20;  // 0x20
 };
 
-static __forceinline void Unk_0050ec00Drop(Unk0050db90Tgt *msg, AILOCATOR_s *a,
-                                           AILOCATOR_s *b, AILOCATOR_s *c) {
-  if (msg != 0 && msg->f28 == 1.0f) {
-    a->pos = *(nuvec_s *)((char *)(*(Unk0050db90Obj **)g_unk009c9fd0) + 0xbc8);
-    a->pos.y -= 0.3f;
-    a->unk20 = *(Unk0050ec00Rot *)((char *)(*(Unk0050db90Obj **)g_unk009c9fd0) +
-                                   0x3e8);
-    b->pos = a->pos;
-    b->pos.y -= 3.0f;
-    b->unk20 = *(Unk0050ec00Rot *)((char *)(*(Unk0050db90Obj **)g_unk009c9fd0) +
-                                   0x3e8);
-    c->pos = b->pos;
-    c->pos.y -= 3.0f;
-    c->unk20 = *(Unk0050ec00Rot *)((char *)(*(Unk0050db90Obj **)g_unk009c9fd0) +
-                                   0x3e8);
-    msg->f28 = 0.0f;
-  }
-}
+#define Unk_0050ec00Drop(msg, a, b, c)                                         \
+  do {                                                                         \
+    if ((msg) != 0 && (msg)->f28 == 1.0f) {                                    \
+      (a)->pos =                                                               \
+          *(nuvec_s *)((char *)(*(Unk0050db90Obj **)g_unk009c9fd0) + 0xbc8);   \
+      (a)->pos.y -= 0.3f;                                                      \
+      (a)->unk20 =                                                             \
+          *(Unk0050ec00Rot *)((char *)(*(Unk0050db90Obj **)g_unk009c9fd0) +    \
+                              0x3e8);                                          \
+      (b)->pos = (a)->pos;                                                     \
+      (b)->pos.y -= 3.0f;                                                      \
+      (b)->unk20 =                                                             \
+          *(Unk0050ec00Rot *)((char *)(*(Unk0050db90Obj **)g_unk009c9fd0) +    \
+                              0x3e8);                                          \
+      (c)->pos = (b)->pos;                                                     \
+      (c)->pos.y -= 3.0f;                                                      \
+      (c)->unk20 =                                                             \
+          *(Unk0050ec00Rot *)((char *)(*(Unk0050db90Obj **)g_unk009c9fd0) +    \
+                              0x3e8);                                          \
+      (msg)->f28 = 0.0f;                                                       \
+    }                                                                          \
+  } while (0)
 
 // FUNCTION: LEGOBATMAN 0x0050ec00
 void RooftopFlight_A_Update(WORLDINFO_s *world) {
