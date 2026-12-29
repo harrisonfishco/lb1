@@ -4,6 +4,13 @@
 // the ThingManager loops confirm (ResetThings calls slot 5, ProcessThings
 // slots 6..8, RenderThings 9, DisplayThings 10, EffectsThings 11).
 
+// Two empty functions, in the exe in front of the math header's functions.
+// FUNCTION: LEGOBATMAN 0x00590bc0
+void Unk_00590bc0(...) {}
+
+// FUNCTION: LEGOBATMAN 0x00590bd0
+void Unk_00590bd0(void) {}
+
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
@@ -20,90 +27,6 @@
 
 extern "C" int sprintf(char *dst, const char *fmt, ...);
 #pragma intrinsic(strlen)
-
-#pragma optimize("", off)
-
-// Built without inlining: the arrays go through the compiler's helper.
-#pragma optimize("", on)
-
-#pragma optimize("", off)
-
-// Unreferenced axis vectors and identity matrix from a header's statics, one
-// set per source file.
-// GLOBAL: LEGOBATMAN 0x00a374b0
-VuVec g_unk00a374b0(0.0f, 0.0f, 1.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a374c0
-VuVec g_unk00a374c0(0.0f, 0.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a374d0
-VuVec g_unk00a374d0(0.0f, -1.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a374e0
-VuMtx g_unk00a374e0(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-                    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a37520
-VuVec g_unk00a37520(0.0f, 1.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a37530
-VuVec g_unk00a37530(1.0f, 0.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a37540
-VuVec g_unk00a37540(0.0f, 1.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a375d0
-u8 g_unk00a375d0 = 0;
-// GLOBAL: LEGOBATMAN 0x00a375d4
-u32 g_unk00a375d4 = 0;
-// GLOBAL: LEGOBATMAN 0x00a93e10
-VuVec g_unk00a93e10(0.0f, 0.0f, 1.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a93e20
-VuVec g_unk00a93e20(0.0f, 0.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a93e30
-VuVec g_unk00a93e30(0.0f, -1.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a93e40
-VuMtx g_unk00a93e40(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-                    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a93e80
-VuVec g_unk00a93e80(0.0f, 1.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a93e90
-VuVec g_unk00a93e90(1.0f, 0.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a93ea0
-VuVec g_unk00a93ea0(0.0f, 1.0f, 0.0f, 1.0f);
-
-// GLOBAL: LEGOBATMAN 0x00a93eb0
-VuVec g_unk00a93eb0(0.0f, 0.0f, 1.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a93ec0
-VuVec g_unk00a93ec0(0.0f, 0.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a93ed0
-VuVec g_unk00a93ed0(0.0f, -1.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a93ee0
-VuMtx g_unk00a93ee0(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-                    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a93f20
-VuVec g_unk00a93f20(0.0f, 1.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a93f30
-VuVec g_unk00a93f30(1.0f, 0.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a93f40
-VuVec g_unk00a93f40(0.0f, 1.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a93f50
-VuVec g_unk00a93f50(0.0f, 0.0f, 1.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a93f60
-VuVec g_unk00a93f60(0.0f, 0.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a93f70
-VuVec g_unk00a93f70(0.0f, -1.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a93f80
-VuMtx g_unk00a93f80(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-                    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a93fc0
-VuVec g_unk00a93fc0(0.0f, 1.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a93fd0
-VuVec g_unk00a93fd0(1.0f, 0.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x00a93fe0
-VuVec g_unk00a93fe0(0.0f, 1.0f, 0.0f, 1.0f);
-#pragma optimize("", on)
-
-#pragma optimize("", off)
-
-// ATL's template. Its i32 body is written out below, because the compiler takes
-// the optimize pragma for a template instance from the end of the file.
-template <typename N> N AtlAlignUp(N n, u32 nAlign);
-template <> i32 AtlAlignUp<i32>(i32 n, u32 nAlign);
-#pragma optimize("", on)
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 
@@ -138,6 +61,10 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // A set flag bit switches the action off.
 // FUNCTION: LEGOBATMAN 0x00590c00
 i32 BaseThing::IsActionEnabled(i32 action) {
+  // Called somewhere in this object and optimised out; where isn't known.
+  if (0) {
+    NuVec4Set(0, 0, 0, 0, 0);
+  }
   return (flags & (1 << action)) == 0;
 }
 
@@ -1679,8 +1606,6 @@ void Unk00592df0Obj::Pack(u32 *out) {
   int d = NuAToI(t);
   *out = (((((a << 8) | (d & 0xff)) << 8) | (c & 0xff)) << 8) | (b & 0xff);
 }
-
-void Unk_00590bc0(...);
 
 // FUNCTION: LEGOBATMAN 0x00592f50
 void Unk00592df0Obj::Set(const char *s) {

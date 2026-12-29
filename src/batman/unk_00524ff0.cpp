@@ -8,6 +8,7 @@
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/nustream/nustreamprocess_unk.h"
 #include "pcsettings_unk.h"
 #include <stdarg.h>
 #include <stdlib.h>
@@ -123,7 +124,6 @@ i32 NuRndrBeginScene(i32);
 void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
 void NuRndrEndScene(void);
 extern i32 NuRndrSwapScreen(i32 mode);
-void StreamProcessInit(u32 a);
 void bgProcInit(void);
 void NuPadUnk006d5ca0(int value);
 
@@ -740,7 +740,7 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
   NuRndrClear(0xb00, 0, 1.0f);
   NuRndrEndScene();
   NuRndrSwapScreen(0);
-  StreamProcessInit(3);
+  NuStreamProcessManagerInit(3);
   bgProcInit();
   return 1;
 }

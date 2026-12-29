@@ -24,6 +24,13 @@ struct __declspec(align(16)) VuVec {
   }
   void Set(f32 nx, f32 ny, f32 nz, f32 nw) { NuVec4Set(&x, nx, ny, nz, nw); }
   void Normalise() { NuVec4NormInline(&x, &x); }
+  void Min(const VuVec &v) { NuVecMinInline(&x, &x, (f32 *)&v.x); }
+  void Max(const VuVec &v) { NuVecMaxInline(&x, &x, (f32 *)&v.x); }
+  VuVec Mul(const f32 *v) const {
+    VuVec r;
+    NuVec4MulInline(&r.x, (f32 *)&x, (f32 *)v);
+    return r;
+  }
   VuVec &operator=(const VuVec &v) {
     NuVec4Copy(&x, (f32 *)&v.x);
     return *this;
@@ -77,11 +84,6 @@ struct __declspec(align(16)) VuVec {
     r.z = z * inv;
     return r;
   }
-  VuVec Mul(const f32 *v) const {
-    VuVec r;
-    NuVec4MulInline(&r.x, (f32 *)&x, (f32 *)v);
-    return r;
-  }
   f32 Dot(const VuVec &v) const {
     return NuVecDotInline((f32 *)&v.x, (f32 *)&x);
   }
@@ -91,8 +93,6 @@ struct __declspec(align(16)) VuVec {
     return r;
   }
   void SetOrigin() { NuVec4ZeroW1Inline(&x); }
-  void Min(const VuVec &v) { NuVecMinInline(&x, &x, (f32 *)&v.x); }
-  void Max(const VuVec &v) { NuVecMaxInline(&x, &x, (f32 *)&v.x); }
 };
 
 inline VuVec operator*(f32 s, const VuVec &v) {
