@@ -20,6 +20,7 @@
 #include "batman_types.h"
 #include "interactivedisplaymanager_unk.h"
 #include "leveldata_unk.h"
+#include "optionssave_unk.h"
 #include "pcsettings_unk.h"
 #include "tempoptions_unk.h"
 #include "unk_004f9850.h"
@@ -541,16 +542,6 @@ extern i16 tACCEPT;
 extern i16 tBACK;
 // GLOBAL: LEGOBATMAN 0x009cdab0
 extern i16 tOPT_EXTRA;
-
-struct OPTIONSSAVE_s {
-  i32 field_0;
-  u8 sfx_volume;    // 0x4
-  u8 music_volume;  // 0x5
-  u8 master_volume; // 0x6
-  u8 music_enabled; // 0x7
-  i32 field_8;
-  i32 field_c;
-};
 
 i32 GetParentMenuID(void);
 void legoSetMusicVolume(float v);

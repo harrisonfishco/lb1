@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gizflow_unk.h"
 #include <string.h>
 
 #include "../gameapi/ai/aisys_unk.h"
@@ -10,6 +11,7 @@
 #include "../gameapi/gameanim_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
+#include "../gameapi/gizaimessage_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/sfx_unk.h"
@@ -569,11 +571,6 @@ struct GIZFLOW_s;
 struct FLOWBOX_s;
 struct GIZAIMESSAGESYS_s;
 
-struct GIZAIMESSAGE_s {
-  u8 pad0[0x28];
-  f32 value; // 0x28
-};
-
 // GLOBAL: LEGOBATMAN 0x00ad210c
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
 GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, const char *name,
@@ -617,10 +614,6 @@ static void GizAction_SetAIMessage(GIZFLOW_s *flow, FLOWBOX_s *box,
 }
 
 struct GIZFLOW_s;
-
-struct GIZFLOW_s {
-  GIZMOSYS_s *gizmo_sys; // 0x00
-};
 
 // GLOBAL: LEGOBATMAN 0x0095ff24
 extern i32 obstacle_gizmotype_id;
@@ -899,10 +892,6 @@ static void GizActions_PlayOverlay(GIZFLOW_s *flow, FLOWBOX_s *box,
 void PlayRadio(char *special, char *blowup, i32 loop);
 
 struct GAMEANIMSET_s;
-struct GIZSPECIAL_s {
-  u8 pad0[0x20];
-  GAMEANIMSET_s *anim_set; // 0x20
-};
 extern i32 gizspecial_gizmotype_id;
 i32 GameAnimSet_JumpToStart(GAMEANIMSET_s *set);
 i32 GameAnimSet_JumpToEnd(GAMEANIMSET_s *set);
@@ -1024,11 +1013,6 @@ static void GizActions_PlayRadio(GIZFLOW_s *flow, FLOWBOX_s *box, char **args,
     PlayRadio(special, blowup, loop);
 }
 
-struct GIZACTIONDEFN_s {
-  char *name;
-  void *action;
-  void *load;
-};
 void SetGizActionDefs(GIZACTIONDEFN_s *defs);
 extern GIZACTIONDEFN_s g_gizActionDefs[];
 

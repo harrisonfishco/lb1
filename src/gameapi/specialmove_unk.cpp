@@ -13,6 +13,7 @@
 #include "contextopponent_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gcdata_unk.h"
 #include <string.h>
 
 // 0x9c bytes per special move (fields as SpecialMoves_Configure parses them).
@@ -116,14 +117,6 @@ void SpecialMove_AdjustLayerBits(GameObject_s *object, u32 &bits) {
     bits |= SpecialMoves[object->special_move].layer_bits;
 }
 
-typedef struct GCDATA_s {
-  u8 pad0[0x13c];
-  u32 flags13c;
-  u8 pad140[0x22b - 0x140];
-  i8 weapon22b;
-  u8 pad22c[0x240 - 0x22c];
-} GCDATA;
-
 struct GAMECHARACTERDATA_s;
 // GLOBAL: LEGOBATMAN 0x00acb82c
 extern GAMECHARACTERDATA_s *GCDataList;
@@ -200,7 +193,7 @@ static void SpecialMove_ConfigParticipant(NUFPAR *parser, u32 *bits,
   if (variant != -1) {
     GCDATA *g = (GCDATA *)GCDataList;
     for (i = 0; i < CHARCOUNT; i++, g++) {
-      if (g->weapon22b == variant) {
+      if (g->movement_type == variant) {
         if (except)
           bits[i / 32] &= ~(1 << (i % 32));
         else

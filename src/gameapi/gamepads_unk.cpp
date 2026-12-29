@@ -14,6 +14,7 @@
 #include "gameapi_types.h"
 #include "gruntsfx_unk.h"
 #include "streamstate_unk.h"
+#include "techno_unk.h"
 #include "timer_unk.h"
 #include <string.h>
 
@@ -372,14 +373,6 @@ void ConstantRumble(GameObject_s *object, float strength, float phase) {
     NewRumbleAllPlayers(strength, 0.0f, 0, 0);
   }
 }
-
-typedef struct TECHNO_s {
-  u8 pad0[0x83];
-  u8 target_mode; // 0x83
-  u8 pad84[0xb8 - 0x84];
-  GameObject_s *controlled_object; // 0xb8
-  u8 padbc[0xcc - 0xbc];
-} TECHNO;
 
 // GLOBAL: LEGOBATMAN 0x00a97ba8
 extern i32 readpads_always;

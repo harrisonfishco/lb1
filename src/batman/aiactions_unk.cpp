@@ -5,14 +5,18 @@
 #include "../gameapi/ai/ai_types.h"
 #include "../gameapi/ai/aisys_alloc.h"
 #include "../gameapi/ai/aisys_unk.h"
+#include "../gameapi/apichar_unk.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/fadesys_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gamemsg_unk.h"
+#include "../gameapi/gizaimessage_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/gizmoblowup_unk.h"
+#include "../gameapi/gizmoblowuptype_unk.h"
+#include "../gameapi/gizmopickup_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/splinepos_unk.h"
 #include "../gameapi/timer_unk.h"
@@ -30,9 +34,11 @@
 #include "../nu2api/numath/nuvec_api.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "batman_types.h"
+#include "cable_unk.h"
 #include "gameai_unk.h"
 #include "leveldata_unk.h"
 #include "unk_00431950.h"
+#include "worldapiobjsys_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
@@ -3611,13 +3617,6 @@ static f32 Condition_LocatorIsFirstInSet(AISYS_s *sys,
   return 0.0f;
 }
 
-struct Unk_WorldApiObjSys {
-  u8 pad0[8];
-  unsigned __int64 line_of_sight[64]; // 0x8, bit per object index
-  u8 pad208[0x210 - 0x208];
-  u32 flags210; // 0x210
-};
-
 // FUNCTION: LEGOBATMAN 0x00451690
 static f32 Condition_GotOpponentLOS(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                     AIPACKET_s *packet, char *str, void *data) {
@@ -4995,16 +4994,6 @@ struct Unk_GameObject4 {
   u8 pad124[0x13a - 0x124];
   u16 route_mask; // 0x13a, bit per special route index
   u8 route;       // 0x13c, 0xff = none
-};
-
-struct APICHARDATA_s {
-  u8 pad0[4];
-  u32 model_flags; // 0x04, 0x200 = goody, 4 = baddy
-  u8 pad8[0x24 - 8];
-  Unk_GameObject54_24 *character; // 0x24
-  u8 pad28[0x30 - 0x28];
-  f32 collision_radius; // 0x30
-  u8 pad34[0x48 - 0x34];
 };
 
 struct APICHARSYS_s {
@@ -7675,10 +7664,6 @@ static i32 Action_RemoveThrownForceObjects(AISYS_s *sys,
   return 1;
 }
 
-struct GIZAIMESSAGE_s {
-  u8 pad0[0x28];
-  f32 value; // 0x28
-};
 void LoseHitPoints(GameObject_s *obj, i32 amount);
 
 float SeekValF(float current, float target, float step);
@@ -10377,11 +10362,6 @@ static i32 Action_PlayGizObstacle(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 
 struct GAMEANIMSET_s;
 
-struct GIZSPECIAL_s {
-  u8 pad0[0x20];
-  GAMEANIMSET_s *anim_set; // 0x20
-};
-
 i32 GameAnimSet_JumpToStart(GAMEANIMSET_s *set);
 i32 GameAnimSet_JumpToEnd(GAMEANIMSET_s *set);
 i32 GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 a);
@@ -11156,11 +11136,6 @@ static i32 Action_UseForce(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   }
   return 0;
 }
-
-struct GIZMOBLOWUPTYPE_s {
-  u8 pad0[0x106];
-  i8 b106; // 0x106
-};
 
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
                       i32 damage, GameObject_s *object, i32 hit_context);
@@ -13741,11 +13716,6 @@ struct Unk0046c380Locator {
 
 // GLOBAL: LEGOBATMAN 0x00936040
 extern f32 g_unk00936040;
-
-struct CABLE_s {
-  GameObject_s *source; // 0x00
-  GameObject_s *target; // 0x04
-};
 
 CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx,
                      u8 flags);
@@ -16629,10 +16599,6 @@ static i32 Action_SetFlickerTime(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 struct GAMESAVE_s;
 struct SUPERCOUNTER;
 struct SUPERCOUNTERSAVE;
-
-struct GIZMOPICKUPSYS_s {
-  GIZMOPICKUPTYPE_s *types; // 0x00
-};
 // GLOBAL: LEGOBATMAN 0x00ab096c
 extern SUPERCOUNTER *g_unk00ab096c;
 // GLOBAL: LEGOBATMAN 0x009652d4

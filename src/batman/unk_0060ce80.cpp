@@ -4,6 +4,7 @@
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/menuinfo_unk.h"
+#include "../gameapi/menuview_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "worldinfo_unk.h"
@@ -14,11 +15,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct PlayerView_0060cfb0;
 extern GameObject_s *Player[8];
-
-typedef struct MENU_s {
-  u32 pad0[0x94 / 4];
-  f32 draw_x; // 0x94
-} MENU;
 // GLOBAL: LEGOBATMAN 0x00aca81c
 extern i32 PauseMenus_Align;
 // GLOBAL: LEGOBATMAN 0x00aca820

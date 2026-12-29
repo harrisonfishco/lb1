@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../batman/leveldata_unk.h"
+#include "../batman/optionssave_unk.h"
 #include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nufloat.h"
@@ -21,6 +22,7 @@
 #include "gamepads_unk.h"
 #include "gruntsfx_unk.h"
 #include "streamstate_unk.h"
+#include "techno_unk.h"
 #include "timer_unk.h"
 #include <string.h>
 
@@ -126,14 +128,6 @@ void PlaySfxByIdAndSetVolume(i32 sfx_id, nuvec_s *position, f32 volume);
 
 // GLOBAL: LEGOBATMAN 0x0095ed74
 extern f32 sticky_attack_timeout[2];
-
-typedef struct OPTIONSSAVE_s {
-  u8 pad0[4];
-  u8 b4; // 0x04
-  u8 b5; // 0x05
-  u8 b6; // 0x06
-  u8 b7; // 0x07
-} OPTIONSSAVE_s;
 extern WORLDINFO_s *WORLD;
 extern LEVELDATA_s *TITLES_LDATA;
 
@@ -328,14 +322,6 @@ void GameCam_NewShake(GAMECAMERA_s *camera, float amount, float duration,
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32);
 
-typedef struct TECHNO_s {
-  u8 pad0[0x83];
-  u8 target_mode; // 0x83
-  u8 pad84[0xb8 - 0x84];
-  GameObject_s *controlled_object; // 0xb8
-  u8 padbc[0xcc - 0xbc];
-} TECHNO;
-
 extern GAMEAUDIO *GameAudio;
 
 // GLOBAL: LEGOBATMAN 0x0095ed74
@@ -446,14 +432,15 @@ void legoSetCutVolume(float v) { music_man.SetClassVolume(0x10, v); }
 
 // FUNCTION: LEGOBATMAN 0x0059f380
 f32 GameGetMusicVolume(OPTIONSSAVE_s *options) {
-  f32 volume = (f32)options->b5 / 10.0f;
-  return volume * ((f32)options->b6 / 10.0f);
+  f32 volume = (f32)options->music_volume / 10.0f;
+  return volume * ((f32)options->master_volume / 10.0f);
 }
 
 // FUNCTION: LEGOBATMAN 0x0059f3c0
 f32 SetMusicVolumeFromOptions0059f3c0(OPTIONSSAVE_s *options) {
   f32 volume = GameGetMusicVolume(options);
-  if (options->b7 == 0 && ((WORLDINFO *)WORLD)->current_level == TITLES_LDATA)
+  if (options->music_enabled == 0 &&
+      ((WORLDINFO *)WORLD)->current_level == TITLES_LDATA)
     volume = 0.0f;
   legoSetMusicVolume(volume);
   return volume;
@@ -461,10 +448,10 @@ f32 SetMusicVolumeFromOptions0059f3c0(OPTIONSSAVE_s *options) {
 
 // FUNCTION: LEGOBATMAN 0x0059f430
 f32 SetSfxVolumeFromOptions0059f430(OPTIONSSAVE_s *options) {
-  f32 volume = (f32)options->b4 / 10.0f;
-  volume = volume * ((f32)options->b6 / 10.0f);
+  f32 volume = (f32)options->sfx_volume / 10.0f;
+  volume = volume * ((f32)options->master_volume / 10.0f);
   SetSfxGlobalF32(volume);
-  legoSetCutVolume(options->b6 * 0.85f / 10.0f);
+  legoSetCutVolume(options->master_volume * 0.85f / 10.0f);
   return volume;
 }
 
@@ -1099,8 +1086,8 @@ void UpdateRepeatSfx(void) {
 // FUNCTION: LEGOBATMAN 0x005a0700
 void SetDefaultAudioOptions005a0700(i32 a, OPTIONSSAVE_s *options) {
   i32 (*fn)(i32);
-  options->b4 = 8;
-  options->b5 = 6;
+  options->sfx_volume = 8;
+  options->music_volume = 6;
   if ((fn = g_unk00a95d90) == 0 || fn(a) == 0) {
     if (VehicleArea != 0) {
       g_nuSoundFadeStart = 10.0f;

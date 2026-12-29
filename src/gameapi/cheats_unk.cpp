@@ -1,32 +1,17 @@
 // gameapi/cheats_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "cheats_unk.h"
+#include "../batman/unk_00431950.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
+#include "cheatsystem_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
 #include "menu_unk.h"
-
-typedef struct CHEATENTRY_s {
-  CHEAT_s *cheat; // 0x00
-  u8 pad4[0xf - 4];
-  i8 b0f; // 0x0f
-  u8 pad10[0x18 - 0x10];
-  u8 enabled; // 0x18
-  i8 b19;     // 0x19
-  u8 pad1a[2];
-} CHEATENTRY_s;
-typedef struct CHEATSYSTEM_s {
-  CHEATENTRY_s *cheats; // 0x00
-  i32 cheats_count;     // 0x04
-  i32 i08;              // 0x08
-  u32 pad0c;
-  unsigned __int64 flags; // 0x10
-} CHEATSYSTEM_s;
 extern CHEATSYSTEM_s g_unk00abe2a0;
 
 // GLOBAL: LEGOBATMAN 0x00960af4

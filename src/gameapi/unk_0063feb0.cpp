@@ -6,6 +6,7 @@
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "apichar_unk.h"
 #include "emptystring_unk.h"
 #include "fadesys_unk.h"
 #include "gameapi_types.h"
@@ -237,12 +238,7 @@ void Collection_Init(void *a, void *b, Unk640420View *c, u16 count, f32 f) {
     ((GCDataView_s *)GCDataList)[c->list[i].id].s1c8 = (u16)i;
   }
 }
-
-struct APICHARDATA_s {
-  u8 pad0[4];
-  u32 model_flags; // 0x04
-  u8 pad8[0x48 - 8];
-};
+struct Unk_GameObject54_24;
 struct APICHARSYS_s {
   u8 pad0[0x20];
   APICHARDATA_s *char_data; // 0x20

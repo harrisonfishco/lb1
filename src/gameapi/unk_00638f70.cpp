@@ -6,6 +6,7 @@
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "charplatform_unk.h"
 #include "emptystring_unk.h"
 #include "gamecamera_unk.h"
 #include "timer_unk.h"
@@ -16,19 +17,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
-
-struct CHARPLATFORM_s {
-  nuhspecial_s special; // 0x00
-  i16 object_id;        // 0x0c
-  i16 platform_id;      // 0x0e
-  GameObject_s *object; // 0x10
-};
-
-struct CHARPLATFORMSYS_s {
-  nugscn_s *scene; // 0x00
-  i32 platform_count;
-  CHARPLATFORM_s platforms[1];
-};
 
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
 i32 NuFParGetLine(NUFPAR *parser);

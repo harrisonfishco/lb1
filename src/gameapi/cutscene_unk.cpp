@@ -21,6 +21,7 @@
 #include "streamstate_unk.h"
 
 #include "../batman/leveldata_unk.h"
+#include "cutscene/cutlocator_unk.h"
 #include "fadesys_unk.h"
 #include "gamecamera_unk.h"
 #include <stddef.h>
@@ -170,14 +171,6 @@ typedef struct CUT_PLAYER_ACTIVE { // size 0x28
 } CUT_PLAYER_ACTIVE;
 struct AnimHdrView;
 typedef struct cut_load_locator_s CUT_LOAD_LOCATOR;
-struct cut_load_locator_s {
-  u8 pad0[0x40];
-  NUVEC pivot; // 0x40
-  u8 pad4c[0x50 - 0x4c];
-  AnimHdrView *animation; // 0x50
-  u8 pad54[0x58 - 0x54];
-  u8 flags; // 0x58
-};
 struct DcoCutScene {
   u8 pad0[4];
   i16 blaster_object_0; // 0x4

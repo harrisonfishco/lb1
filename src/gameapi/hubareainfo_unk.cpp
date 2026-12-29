@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nuvec4.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "door_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include <stddef.h>
@@ -303,11 +304,6 @@ struct HIADATA_s {
   i16 levels[0xe]; // 0x60
   u32 flags;       // 0x7c
   u8 pad80[0xbc - 0x80];
-};
-// Raw view of LEVELDATA_s: only the area index is evidenced.
-struct HIDOORLEVEL_s {
-  u8 pad00[0xab];
-  i8 area_index; // 0xab
 };
 struct DOOR_s;
 extern AREADATA_s *ADataList;

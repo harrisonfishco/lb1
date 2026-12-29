@@ -12,6 +12,7 @@ struct AIPATH_s;
 #include "../gameapi/gizmoblowup_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/menuinfo_unk.h"
+#include "../gameapi/menuview_unk.h"
 #include "../gameapi/splinepos_unk.h"
 #include "../gameapi/streamstate_unk.h"
 #include "../gameapi/timer_unk.h"
@@ -118,11 +119,6 @@ extern i32 LEVELCOUNT;
 
 // GLOBAL: LEGOBATMAN 0x00aca894
 extern LEVELDATA *LDataList;
-
-typedef struct MENU_s {
-  u32 pad0[0x94 / 4];
-  f32 draw_x; // 0x94
-} MENU;
 
 // GLOBAL: LEGOBATMAN 0x00ab093c
 extern i32 Paused;

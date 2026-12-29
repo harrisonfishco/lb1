@@ -5,8 +5,10 @@
 #include "../gameapi/apiobject_load.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/cheatsystem_unk.h"
 #include "../gameapi/customiser_settings_unk.h"
 #include "../gameapi/cutscene/cutscene_types.h"
+#include "../gameapi/detonator_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/fadesys_unk.h"
 #include "../gameapi/gameapi_types.h"
@@ -27,6 +29,7 @@
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "adaptivedifficulty_unk.h"
+#include "attracto_unk.h"
 #include "batman_types.h"
 #include "nufpjmp_unk.h"
 #include "tempoptions_unk.h"
@@ -1873,11 +1876,6 @@ struct Unk00432860Obj {
   u8 bfd;
   char padfe[0x102 - 0xfe];
   u8 b102;
-};
-
-struct ATTRACTO_s {
-  char pad0[0x5c];
-  u16 angle;
 };
 struct GameObject_s;
 struct nuvec_s;
@@ -4787,32 +4785,9 @@ struct LEVELDATA {
 };
 struct DETONATOR_s;
 // as in gameapi/gamemessages_unk.cpp, with the -1 fields signed
-typedef struct DETONATORTYPE_s {
-  f32 f00;
-  f32 f04;
-  i16 u08;
-  i16 u0a;
-  i16 light; // 0x0c
-  i16 u0e;
-  nuvec_s v10;
-  i16 pad1c;
-  i16 u1e;
-  i16 u20;
-  i16 u22;
-  i16 u24;
-  i16 u26;
-  i16 u28;
-  i16 u2a;
-  char name[0x10]; // 0x2c
-  void *callback;  // 0x3c
-} DETONATORTYPE;
 struct CHEATENTRY {
   CHEAT_s *cheat;
   u8 pad04[0x1c - 4];
-};
-struct CHEATSYSTEM_s {
-  CHEATENTRY *entries;
-  i32 count;
 };
 typedef struct HUBAREAINFO_s HUBAREAINFO;
 typedef struct HUBEPISODEINFO_s HUBEPISODEINFO;
@@ -6642,8 +6617,8 @@ void InitGameAfterConfig(void) {
   g_unk009c34f8 = 1;
   g_unk00ac73a8 = 1;
   g_unk00ad39dc = (void *)FUN_004159b0;
-  for (i = 0; i < CheatSystem->count; i++) {
-    if ((CheatSystem->entries[i].cheat->flags & 0x1000000) == 0) {
+  for (i = 0; i < CheatSystem->cheats_count; i++) {
+    if ((CheatSystem->cheats[i].cheat->flags & 0x1000000) == 0) {
       COMPLETIONPOINTS += g_unk00ab08f8;
       CompletionPointInfo[4] += g_unk00ab08f8;
     }

@@ -13,6 +13,7 @@
 #include "../../nu2api/numath/nutrig_unk.h"
 #include "../../nu2api/numath/nuvec4.h"
 #include "../emptystring_unk.h"
+#include "cutlocator_unk.h"
 #include "cutscene_types.h"
 #include <float.h>
 #include <stddef.h>
@@ -80,18 +81,6 @@ typedef struct cut_load_bounds_s { // size 0x18
   NUVEC min;
   NUVEC max;
 } CUT_LOAD_BOUNDS;
-typedef struct cut_load_locator_s {       // size 0x64
-  NUMTX matrix;                           // 0x00
-  NUVEC pivot;                            // 0x40
-  f32 scale;                              // 0x4c
-  struct NUANIMDATA2_SKELETAL *animation; // 0x50
-  u32 unknown_54;                         // 0x54
-  u8 flags;                               // 0x58
-  u8 type_index;                          // 0x59
-  u8 joint_index;                         // 0x5a
-  u8 tracks_self;                         // 0x5b
-  u8 unknown_5c[8];                       // 0x5c
-} CUT_LOAD_LOCATOR;
 struct cut_load_character_s {             // size 0x64
   NUMTX matrix;                           // 0x00
   char *name;                             // 0x40

@@ -6,6 +6,7 @@
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameanim_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gizflow_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/sfx_unk.h"
@@ -32,10 +33,6 @@ struct GIZFORCE_s;
 struct GIZFLOW_s;
 struct FLOWBOX_s;
 
-struct GIZFLOW_s {
-  GIZMOSYS_s *gizmo_sys; // 0x00
-};
-
 // GLOBAL: LEGOBATMAN 0x0095ff24
 extern i32 obstacle_gizmotype_id;
 
@@ -54,12 +51,6 @@ i32 GameAnimSet_JumpToStart(GAMEANIMSET_s *set);
 i32 GameAnimSet_JumpToEnd(GAMEANIMSET_s *set);
 i32 GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 a);
 i32 GameAnimSet_SetRepeating(GAMEANIMSET_s *set, i32 repeating);
-
-struct GIZACTIONDEFN_s {
-  char *name;
-  void *action;
-  void *load;
-};
 
 struct Unk00487280Player;
 extern GameObject_s *Player[8];

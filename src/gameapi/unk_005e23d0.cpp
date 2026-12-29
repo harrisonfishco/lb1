@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "climb_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "splinepos_unk.h"
@@ -47,23 +48,6 @@ f32 g_unk00ac74f8 = 0.0f;
 struct AIPATH_s;
 
 struct AIPATHCNX_s;
-
-// TCS layout, from saga-pc legoapi/actions/movement/climbing.h
-typedef struct climb_slot_s { // size 0x20
-  NUVEC normal;               // 0x00
-  f32 impact_x;               // 0x0c
-  f32 impact_z;               // 0x10
-  AIPATHCNX_s *connection;    // 0x14
-  AIPATH_s *path;             // 0x18
-  u32 flags;                  // 0x1c
-} CLIMB_SLOT;
-
-// TCS layout, from saga-pc gameapi/ai/aisys/gameaiscript.h
-typedef struct climb_system_s { // size 0x8
-  struct climb_slot_s *objects; // 0x0
-  u16 count;                    // 0x4
-  u16 capacity;                 // 0x6
-} CLIMB_SYSTEM;
 
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
@@ -407,11 +391,6 @@ i32 FUN_005e2c60(Unk005e2c60Obj *o) {
   o->f1444 = (o->f950 - o->f194) * 10.0;
   return 1;
 }
-
-struct ClimbType_s {
-  u32 flags; // 0x00
-  u8 pad4[0x1c - 4];
-};
 
 // FUNCTION: LEGOBATMAN 0x005e2ce0
 i32 ClimbType_Allowed(void *obj, u32 type) {

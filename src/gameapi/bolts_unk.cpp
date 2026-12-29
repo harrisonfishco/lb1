@@ -22,44 +22,11 @@
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/nurand.h"
+#include "bolttype_unk.h"
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
 
 typedef struct nufpar_s NUFPAR;
-// The keyword parsers' view of a bolt type (PC layout).
-struct BoltTypeKw_s {
-  char name[16];                  // 0x00
-  f32 speed;                      // 0x10
-  f32 duration;                   // 0x14
-  f32 gravity;                    // 0x18
-  f32 radius;                     // 0x1c
-  f32 scale;                      // 0x20
-  f32 scaletime;                  // 0x24
-  i16 debris_shoot;               // 0x28
-  i16 debris_hit[3];              // 0x2a
-  i16 debris_moving[2];           // 0x30
-  u16 debris_moving_count[2];     // 0x34
-  i16 part_hit;                   // 0x38
-  u8 damage;                      // 0x3a
-  i8 reflect_type;                // 0x3b
-  i32 rand_angle;                 // 0x3c
-  void (*fn[5])(struct bolt_s *); // 0x40, callbacks (BoltSys_FixUpBoltTypes)
-  u8 pad54[0x58 - 0x54];
-  unsigned __int64 flags; // 0x58
-  i16 sfx_shoot;          // 0x60
-  i16 sfx_hit;            // 0x62
-  f32 target_dist_near;   // 0x64, squared
-  f32 target_dist_mid;    // 0x68, squared
-  u16 target_deg_near;    // 0x6c
-  u16 target_deg_mid;     // 0x6e
-  u16 target_deg_far;     // 0x70
-  u8 pad72[0x74 - 0x72];
-  nuhspecial_s obj;          // 0x74
-  nuhspecial_s glow_obj;     // 0x80
-  nuhspecial_s ref_obj;      // 0x8c
-  nuhspecial_s ref_glow_obj; // 0x98
-  nuhspecial_s shadow_obj;   // 0xa4
-};
 struct BoltModel_s {
   u8 pad0[0x14];
   void *points_of_interest[1]; // 0x14

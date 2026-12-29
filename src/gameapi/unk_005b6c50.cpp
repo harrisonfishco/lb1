@@ -19,6 +19,7 @@
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
+#include "bolttype_unk.h"
 #include "gameobject_unk.h"
 #include <stddef.h>
 #include <string.h>
@@ -1353,19 +1354,6 @@ typedef struct OBSTACLEGIZMOSET_s {
   u16 count; // 0x0c
 } OBSTACLEGIZMOSET;
 
-struct BoltTypeKw_s {
-  u8 pad0[0x3a];
-  u8 b3a; // 0x3a
-  u8 pad3b[0x58 - 0x3b];
-  u64 flags58; // 0x58
-  u8 pad60[0x64 - 0x60];
-  f32 near_distance; // 0x64
-  f32 mid_distance;  // 0x68
-  u16 near_angle;    // 0x6c
-  u16 mid_angle;     // 0x6e
-  u16 far_angle;     // 0x70
-};
-
 struct BTWorld_s;
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 
@@ -1393,7 +1381,7 @@ i32 GizObstacles_BoltHitPlat(void *world, void *set_ptr, BOLT_s *bolt,
 found:
   BoltTypeKw_s *type = BoltType_FindByID(bolt->type_id, (BTWorld_s *)world);
   GizObstacles_Hit(world, obstacle, &bolt->position,
-                   bolt->owner != NULL ? bolt->owner->b24c : -1, type->b3a);
+                   bolt->owner != NULL ? bolt->owner->b24c : -1, type->damage);
   return 1;
 }
 
@@ -1443,7 +1431,7 @@ GIZMO *GizObstacles_GetBestBoltTarget(void *set_ptr, f32 *output_distance,
     minimum.z = origin->z - radius;
     maximum.x = origin->x + radius;
     maximum.z = origin->z + radius;
-    if (directional != 0 && (type->flags58 & 0x20000) != 0) {
+    if (directional != 0 && (type->flags & 0x20000) != 0) {
       aim.y = 0.0f;
       NuVecNorm(&aim, &aim);
     }
@@ -1474,17 +1462,17 @@ GIZMO *GizObstacles_GetBestBoltTarget(void *set_ptr, f32 *output_distance,
             &aim, &v001,
             NuAtan2D(obstacle->v28.x - origin->x, obstacle->v28.z - origin->z));
       }
-      if ((type->flags58 & 0x20000) != 0) {
+      if ((type->flags & 0x20000) != 0) {
         delta.y = 0.0f;
       }
       NuVecNorm(&delta, &delta);
       dot = NuVecDot(&delta, &aim);
-      if (distance < type->near_distance && directional != 0) {
-        angle = type->near_angle;
-      } else if (type->mid_distance > distance) {
-        angle = type->mid_angle;
+      if (distance < type->target_dist_near && directional != 0) {
+        angle = type->target_deg_near;
+      } else if (type->target_dist_mid > distance) {
+        angle = type->target_deg_mid;
       } else {
-        angle = type->far_angle;
+        angle = type->target_deg_far;
       }
       if (!(dot > NuCosApprox(angle))) {
         continue;
@@ -1568,7 +1556,7 @@ i32 GizObstacles_BoltHit(void *world, void *set_ptr, GameObject_s *attacker,
       BoltTypeKw_s *type = BoltType_FindByID(bolt->type_id, (BTWorld_s *)world);
       if (GizObstacles_Hit(world, nearest, &bolt->position,
                            bolt->owner != NULL ? bolt->owner->b24c : -1,
-                           type->b3a)) {
+                           type->damage)) {
         if (attacker != NULL) {
           NewRumble(attacker->p112c->pad0, 0.4f, 0);
           GameCam_HitJudder();

@@ -2,6 +2,7 @@
 // copies. The status screen stages are part of it.
 
 #include "../gameapi/area_unk.h"
+#include "../gameapi/cheatsystem_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamemsg_unk.h"
@@ -1653,9 +1654,6 @@ struct Unk47be50Text {
 struct CHEATENTRY_s {
   Unk47be50Text *text; // 0x00
   u8 pad04[0x18];
-};
-struct CHEATSYSTEM_s {
-  CHEATENTRY_s *cheats;
 };
 struct Unk47be50Area {
   u8 pad0[0x86];

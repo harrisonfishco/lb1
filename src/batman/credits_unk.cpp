@@ -7,6 +7,7 @@
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/minikit_unk.h"
 #include "../gameapi/playerprogress_unk.h"
 #include "../gameapi/streamstate_unk.h"
 #include "../gameapi/timer_unk.h"
@@ -5622,10 +5623,7 @@ struct APIOBJECTSYS_s;
 struct nufpcomjmp_s;
 struct GAMEANIMSYS_s;
 typedef struct WORLDINFO_s WORLDINFO;
-struct MINIKIT {
-  nugscn_s *gscn; // 0x00
-  u8 pad4[0x18 - 4];
-};
+struct HUBMINIKITPIECE_s;
 
 class LightningManager {
 public:

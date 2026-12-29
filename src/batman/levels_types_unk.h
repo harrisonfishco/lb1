@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "../gameapi/gizaimessage_unk.h"
 #include "../gameapi/splinepos_unk.h"
 #include "../nu2api/nu2api_types.h"
 #include "../nu2api/nu3d/nuhspecial.h"
@@ -20,11 +21,6 @@ struct TRENCHRUN_s { // size 0x20
   GameObject_s *copter;   // 0x0c
   GIZMOBLOWUP_s *safe;    // 0x10
   nuhspecial_s heli_bomb; // 0x14
-};
-
-struct GIZAIMESSAGE_s {
-  u8 pad0[0x28];
-  f32 value;
 };
 
 struct Unk00503f10View {

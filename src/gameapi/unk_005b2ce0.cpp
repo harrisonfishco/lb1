@@ -18,6 +18,7 @@
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
+#include "bolttype_unk.h"
 #include "gameanim_unk.h"
 #include "gamecamera_unk.h"
 #include "gameobject_unk.h"
@@ -1241,18 +1242,6 @@ i32 GizSpinner_UsingSpecial(GIZMO **out, void *world_ptr, i32 max, char *name) {
   return count;
 }
 
-// The bolt-type fields the spinners' bolt hit and auto-aim read.
-struct BoltTypeKw_s {
-  u8 pad0[0x58];
-  u64 flags58; // 0x58
-  u8 pad60[0x64 - 0x60];
-  f32 near_distance_squared; // 0x64
-  f32 mid_distance_squared;  // 0x68
-  u16 near_angle;            // 0x6c
-  u16 mid_angle;             // 0x6e
-  u16 far_angle;             // 0x70
-};
-
 struct BOLT_s {
   BoltTypeKw_s *type;
   GameObject_s *owner; // 0x04
@@ -1298,7 +1287,7 @@ i32 GizSpinner_BoltHitPlat(WORLDINFO_s *world, void *unused, BOLT_s *bolt,
   for (i32 i = 0; i < count; i++, spinner++) {
     if (spinner != NULL && spinner->add_gizmo && !spinner->baa_2) {
       if (spinner->paused || spinner->baa_5 ||
-          (spinner->baa_9 && !(bolt->type->flags58 & 0x200000000ULL))) {
+          (spinner->baa_9 && !(bolt->type->flags & 0x200000000ULL))) {
         if ((u16)spinner->platform_id == bolt->platform_id)
           return 1;
       }
@@ -1400,12 +1389,12 @@ i32 *GizSpinner_GetBestBoltTarget(void *unused_set, f32 *unused_point,
       NuVecNorm(&delta, &delta);
       f32 dot = NuVecDot(&delta, &aim);
       u16 target_angle;
-      if (distance < bolt_type->near_distance_squared && directional != 0) {
-        target_angle = bolt_type->near_angle;
-      } else if (bolt_type->mid_distance_squared > distance) {
-        target_angle = bolt_type->mid_angle;
+      if (distance < bolt_type->target_dist_near && directional != 0) {
+        target_angle = bolt_type->target_deg_near;
+      } else if (bolt_type->target_dist_mid > distance) {
+        target_angle = bolt_type->target_deg_mid;
       } else {
-        target_angle = bolt_type->far_angle;
+        target_angle = bolt_type->target_deg_far;
       }
       if (!(dot > NuCosApprox(target_angle))) {
         continue;

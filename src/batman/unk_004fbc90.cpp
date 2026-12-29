@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "unk_004fbc90.h"
+#include "../gameapi/bolttype_unk.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gamecamera_unk.h"
@@ -11,6 +12,7 @@
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "cinfoentry_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
@@ -310,10 +312,6 @@ struct Unk004fcca0World {
   char pad522c[4];
   Unk004fcca0Ent *list; // 0x5230
 };
-struct CInfoEntry {
-  char pad0[8];
-  u64 f8; // 0x08
-};
 // 0x1648-byte game objects
 struct Unk004fcca0Info {
   char pad0[0x24];
@@ -574,13 +572,13 @@ void *Unk_004fcca0(Unk004fcca0World *world, nuvec_s *pos, f32 radius,
             MiniCutCam != 0 || p->f24c == -1) {
           continue;
         }
-        if ((((CInfoEntry *)CInfo)[p->f9db].f8 & 0x8000) != 0) {
+        if ((((CInfoEntry *)CInfo)[p->f9db].flags & 0x8000) != 0) {
           continue;
         }
       } else {
         if (p == (Unk004fcca0Obj *)Player[0] ||
             p == (Unk004fcca0Obj *)Player[1] ||
-            (((CInfoEntry *)CInfo)[p->f9db].f8 & 0x8000) != 0 ||
+            (((CInfoEntry *)CInfo)[p->f9db].flags & 0x8000) != 0 ||
             !(p->f54->f24[0x144] & 0x20) ||
             (p->f15b0 == id_SCARECROWPLANE && !(p->f1310 & 0x20000000))) {
           continue;
@@ -1076,10 +1074,6 @@ int Unk_004fdf00(numtx_s *mtx) {
 
 struct nuvec_s;
 struct BTWorld_s;
-struct BoltTypeKw_s {
-  u8 pad0[0x20];
-  f32 scale; // 0x20
-};
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 i32 RotDiff(u16 current, u16 target);
 i32 FUN_0073c990(f64 v);
@@ -1292,7 +1286,8 @@ void TorpedoCode(Unk004fe0c0Obj *obj, i32 fire, f32 fire_cooldown) {
     obj->packet->flags &= ~2;
   }
   if (fire != 0 &&
-      (obj->f9db == -1 || (((CInfoEntry *)CInfo)[obj->f9db].f8 & 0x20) != 0) &&
+      (obj->f9db == -1 ||
+       (((CInfoEntry *)CInfo)[obj->f9db].flags & 0x20) != 0) &&
       obj->cooldown <= 0.0f && obj->dead == 0 &&
       (obj->packet->flags & 2) == 0 && obj->packet->pickup_timer >= (f64)0.4f &&
       (obj->player_index == -1 || (obj->flags1fc & 0x80) != 0) &&

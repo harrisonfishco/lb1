@@ -31,6 +31,8 @@ struct NuTexAnmProg;
 // The camera position is its matrix row 3 (+0x30).
 #include "../nu2api/nu3d/nucamera.h"
 #include "../nu2api/nufile/nufpar.h"
+#include "charplatform_unk.h"
+#include "vtxtc1_unk.h"
 
 struct USEFULMTL_s {
   u8 pad0[0x40];
@@ -583,19 +585,6 @@ void QuatInterpolateRotationMatrix(NUMTX *result, NUMTX *first, NUMTX *second,
   NuQuatSlerp(&interpolated, &a, &b, fraction);
   NuQuatToMtx(&interpolated, result);
 }
-
-struct CHARPLATFORM_s {
-  nuhspecial_s special; // 0x00
-  i16 object_id;        // 0x0c
-  i16 platform_id;      // 0x0e
-  GameObject_s *object; // 0x10
-};
-
-struct CHARPLATFORMSYS_s {
-  i32 field_0x00;
-  i32 platform_count;          // 0x04
-  CHARPLATFORM_s platforms[1]; // 0x08
-};
 
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
@@ -2203,14 +2192,6 @@ void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,
   }
 }
 
-// Only the position, the colour and the 0x24 stride are known.
-struct nuvtx_tc1_s {
-  nuvec_s pnt; // 0x00
-  u32 pad0c[(0x18 - 0xc) / 4];
-  i32 colour; // 0x18
-  u32 pad1c[(0x24 - 0x1c) / 4];
-};
-
 i32 NuRndrLine3d(struct RndrVtx3d_s *vertices, void *material, void *matrix);
 
 // FUNCTION: LEGOBATMAN 0x005b2600
@@ -2226,8 +2207,8 @@ void DrawRopeCurved(nuvec_s *start, nuvtx_tc1_s *verts, i32 count, i32 unused,
     return;
   }
   current = verts;
-  line[0].colour = -1;
-  line[1].colour = -1;
+  line[0].diffuse = -1;
+  line[1].diffuse = -1;
   previous.x = ((f64)current->pnt.x - start->x) * 0.5 + start->x;
   previous.y = ((f64)current->pnt.y - start->y) * 0.5 + start->y;
   previous.z = ((f64)current->pnt.z - start->z) * 0.5 + start->z;

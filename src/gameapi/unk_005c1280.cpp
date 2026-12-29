@@ -19,6 +19,7 @@
 #include "gamecamera_unk.h"
 #include "gamemsg_unk.h"
 #include "gamepads_unk.h"
+#include "hint_unk.h"
 #include <stddef.h>
 #include <stdio.h>
 // GLOBAL: LEGOBATMAN 0x00960674
@@ -1151,11 +1152,6 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
     }
   }
 }
-
-struct HINT_s {
-  u8 pad0[0x16];
-  u8 b16; // 0x16, PlayerToggle_UpdateHint: nonzero = no toggle hint
-};
 
 // FUNCTION: LEGOBATMAN 0x005c2b40
 i32 PlayerToggle_UpdateHint(HINT_s *hint) {

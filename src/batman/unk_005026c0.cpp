@@ -9,6 +9,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "cable_unk.h"
 #include "levels_types_unk.h"
 #include "worldinfo_unk.h"
 #include <string.h>
@@ -1628,15 +1629,6 @@ void BotanicVillain_B_Reset(WORLDINFO_s *wi) {
   g_unk009ca23c[7] = GizmoBlowUp_FindByName(wi, "tree29");
   g_unk009ca23c[8] = GizmoBlowUp_FindByName(wi, "tree210");
 }
-
-struct CABLE_s {
-  GameObject_s *source; // 0x00
-  GameObject_s *target; // 0x04
-  u8 pad8[0x14 - 0x8];
-  nuvec_s points[2]; // 0x14
-  u8 pad2c[0x1f7 - 0x2c];
-  u8 point_count; // 0x1f7
-};
 
 // FUNCTION: LEGOBATMAN 0x00505b70
 static void FUN_00505b70() {

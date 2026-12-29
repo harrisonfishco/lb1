@@ -19,6 +19,7 @@
 #include "gamepads_unk.h"
 #include "gruntsfx_unk.h"
 #include "streamstate_unk.h"
+#include "techno_unk.h"
 #include "timer_unk.h"
 #include <string.h>
 
@@ -112,14 +113,6 @@ typedef struct GameObject_s {
   unsigned char pad1410[0x1414 - 0x1410];
   u32 flags1414; // 0x1414
 } GameObject_s;
-
-typedef struct TECHNO_s {
-  u8 pad0[0x83];
-  u8 target_mode; // 0x83
-  u8 pad84[0xb8 - 0x84];
-  GameObject_s *controlled_object; // 0xb8
-  u8 padbc[0xcc - 0xbc];
-} TECHNO;
 // GLOBAL: LEGOBATMAN 0x00a958a4
 extern variptr_u permbuffer_ptr;
 // GLOBAL: LEGOBATMAN 0x00a958a8

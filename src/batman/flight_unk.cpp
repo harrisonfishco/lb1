@@ -2,7 +2,9 @@
 // Flight_Reset, Flight_Update, Flight_A/B/C_*), 0x510ff0..; file name
 // unproven.
 
+#include "../gameapi/gizaimessage_unk.h"
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nulist.h"
 #include "../nu2api/nucore/nustring.h"
 #include "levels_unk.h"
 #include <stddef.h>
@@ -11,10 +13,7 @@
 typedef struct FLIGHTWORLD_s WORLDINFO;
 
 typedef struct GIZAIMESSAGE_s GIZAIMESSAGE;
-struct GIZAIMESSAGE_s {
-  u8 pad0[0x28];
-  f32 value; // 0x28
-};
+
 typedef struct GIZAIMESSAGESYS_s GIZAIMESSAGESYS;
 
 typedef struct FLIGHTOBJ_s {
