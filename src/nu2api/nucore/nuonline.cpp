@@ -1,5 +1,4 @@
-// nu2api/nucore/nuonline.cpp: 0x006d6620..0x006d6700, after nuvideo and
-// before nulanguage. Names from the Mac order (bodies are saga's).
+// Online stubs: sign-in, presence and achievements do nothing on PC.
 
 #include "common.h"
 
@@ -7,8 +6,11 @@ void NuOnlineInitPS(void);
 int NuOnlineHasPlayerSignedInPS(int player);
 int NuOnlineHasPlayerDownloadedPS(int player);
 int NuOnlineAchievementAchievedPS(int achievement, void *callback);
+
 int NuOnlineAchievementAchievedExPS(int player, int achievement,
                                     void *callback);
+
+static i32 isnum(char c);
 
 // FUNCTION: LEGOBATMAN 0x006d6620
 void NuOnlineInit(void) { NuOnlineInitPS(); }
@@ -33,8 +35,6 @@ int NuOnlineHasPlayerDownloaded(int player) {
 int NuOnlineAchievementAchieved(int achievement, void *callback) {
   return NuOnlineAchievementAchievedPS(achievement, callback);
 }
-
-static i32 isnum(char c);
 
 // FUNCTION: LEGOBATMAN 0x006d6680
 int NuOnlineAchievementAchievedEx(int player, int achievement, void *callback) {
@@ -68,21 +68,3 @@ void NuOnlineSetProperty(int property, void *value) {}
 
 // FUNCTION: LEGOBATMAN 0x006d6700
 void NuOnlineSetPropertyEx(int player, int property, void *value) {}
-
-// FUNCTION: LEGOBATMAN 0x006d6710
-static i32 isnum(char c) {
-  switch (c) {
-  case '0':
-  case '1':
-  case '2':
-  case '3':
-  case '4':
-  case '5':
-  case '6':
-  case '7':
-  case '8':
-  case '9':
-    return 1;
-  }
-  return 0;
-}

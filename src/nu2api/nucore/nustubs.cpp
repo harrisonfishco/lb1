@@ -1,7 +1,14 @@
-// nu2api/nucore, file unknown: empty hooks between the cutscene code and
-// nufpar's first header static (0x006d2590).
+// Hooks that do nothing: logging and checks that were compiled out.
 
 #include "common.h"
+
+// Empty debug hook.
+// FUNCTION: LEGOBATMAN 0x006d24b0
+void Unk006d24b0(...) {}
+
+// Second empty debug hook (get_tok_rdpf's unknown-character report).
+// FUNCTION: LEGOBATMAN 0x006d24c0
+static void Unk006d24c0(...) {}
 
 // FUNCTION: LEGOBATMAN 0x006d24d0
 void Unk_006d24d0(...) {}

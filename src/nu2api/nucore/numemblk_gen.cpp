@@ -1,12 +1,10 @@
-// nu2api/nucore/numemblk_gen.cpp: __FILE__ anchor at 0x006d4260
-// (NuMemBlkCreate). Fixed-size block pools; bodies after saga
-// nu2api/nucore/numem.cpp.
+// Pools of blocks of one size.
 
 #include "common.h"
-#include <string.h>
+#include "numem.h"
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
-extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
+#include <stddef.h>
+#include <string.h>
 
 typedef struct numemblklink_s {
   struct numemblklink_s *next;
@@ -19,6 +17,8 @@ typedef struct numemblk_s {
   u16 flags;               // 0x0c, 1 = external storage
   i16 free_count;          // 0x0e
 } NUMEMBLK;
+
+i32 NuMemBlkSize(i32 element_size, i32 count, i32 alignment_mask);
 
 // FUNCTION: LEGOBATMAN 0x006d4260
 NUMEMBLK *NuMemBlkCreate(i32 element_size, i32 count, u32 alignment_mask) {
@@ -73,6 +73,18 @@ NUMEMBLK *NuMemBlkCreateEx(i32 element_size, i32 count, u32 alignment_mask,
   return pool;
 }
 
+// FUNCTION: LEGOBATMAN 0x006daca0
+NUMEMBLK *NuMemBlkCreateVari(i32 element_size, i32 count, u32 alignment_mask,
+                             VARIPTR *buffer) {
+  NUMEMBLK *pool;
+
+  buffer->addr = (buffer->addr + alignment_mask) & ~alignment_mask;
+  pool =
+      NuMemBlkCreateEx(element_size, count, alignment_mask, buffer->void_ptr);
+  buffer->addr += NuMemBlkSize(element_size, count, alignment_mask);
+  return pool;
+}
+
 // FUNCTION: LEGOBATMAN 0x006d4350
 i32 NuMemBlkSize(i32 element_size, i32 count, i32 alignment_mask) {
   i32 header_size = (sizeof(NUMEMBLK) + alignment_mask) & ~alignment_mask;
@@ -110,16 +122,4 @@ void NuMemBlkFree(NUMEMBLK *pool, void *block) {
   memset(block, -2, pool->stride);
   link->next = pool->free_list;
   pool->free_list = link;
-}
-
-// FUNCTION: LEGOBATMAN 0x006daca0
-NUMEMBLK *NuMemBlkCreateVari(i32 element_size, i32 count, u32 alignment_mask,
-                             VARIPTR *buffer) {
-  NUMEMBLK *pool;
-
-  buffer->addr = (buffer->addr + alignment_mask) & ~alignment_mask;
-  pool =
-      NuMemBlkCreateEx(element_size, count, alignment_mask, buffer->void_ptr);
-  buffer->addr += NuMemBlkSize(element_size, count, alignment_mask);
-  return pool;
 }

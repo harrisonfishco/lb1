@@ -158,7 +158,7 @@ i32 do_octree = 0;
 // GLOBAL: LEGOBATMAN 0x029f3fac
 void *g_unk029f3fac = 0;
 
-// Not yet named (nupad_gen.cpp / numemblk_gen.cpp ranges).
+// Not yet named (nucore).
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 struct nufpar_s;
 i32 NuFParGetWord(nufpar_s *parser);

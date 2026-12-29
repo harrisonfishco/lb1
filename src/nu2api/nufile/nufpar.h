@@ -1,6 +1,6 @@
 // nu2api/nufile/nufpar.h: the file parser (NUFPAR). One definition; Batman's
 // offsets as far as matched code reaches (parser->word_buf is 0x910, line_num
-// 0x91c, is_utf16 0x978). Layout from nupad_gen.cpp's NuFParGetWord* and
+// 0x91c, is_utf16 0x978). Layout from nufpar.cpp's NuFParGetWord* and
 // saga-pc's nufpar.h, which agree to 0x92c.
 
 #pragma once

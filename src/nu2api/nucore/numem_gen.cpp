@@ -1,4 +1,4 @@
-// nu2api/nucore/numem_unk.cpp: between nufile_gen.cpp (0x006e0830) and
+// nu2api/nucore/numem_gen.cpp: between nufile_gen.cpp (0x006e0830) and
 // nufile_pc.cpp (0x006e3430).
 
 #include "common.h"
@@ -50,31 +50,7 @@ i32 highallocaddr = 0;
 // GLOBAL: LEGOBATMAN 0x00b03968
 static i32 g_nuMemUnk00b03968 = 0;
 // GLOBAL: LEGOBATMAN 0x00b03ad8
-extern "C" extern "C" char g_nuFileAppDirectory[256] = {0};
-
-void *NuFilePakLoadKeyPrePad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
-                             i32 alignment, unsigned char *key, u32 key_len,
-                             i32 pre_pad);
-
-// FUNCTION: LEGOBATMAN 0x006e0d90
-void *NuFilePakLoadKey(char *filepath, VARIPTR *buf, VARIPTR buf_end,
-                       i32 alignment, unsigned char *key, u32 key_len) {
-  return NuFilePakLoadKeyPrePad(filepath, buf, buf_end, alignment, key, key_len,
-                                0);
-}
-
-// FUNCTION: LEGOBATMAN 0x006e0dc0
-void *NuFilePakLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
-                    i32 alignment) {
-  return NuFilePakLoadKeyPrePad(filepath, buf, buf_end, alignment, 0, 0, 0);
-}
-
-// FUNCTION: LEGOBATMAN 0x006e0df0
-void *NuFilePakLoadPrePad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
-                          i32 alignment, i32 pre_pad) {
-  return NuFilePakLoadKeyPrePad(filepath, buf, buf_end, alignment, 0, 0,
-                                pre_pad);
-}
+extern "C" char g_nuFileAppDirectory[256] = {0};
 
 // Empty debug hooks (allocation failure / bad size reports).
 // FUNCTION: LEGOBATMAN 0x006e1b90

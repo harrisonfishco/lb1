@@ -1,5 +1,5 @@
 #pragma once
-// Engine file API (nucore/nupad_gen.cpp).
+// Engine file API (nucore/nufile_gen.cpp).
 
 #include "common.h"
 

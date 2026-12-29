@@ -1253,7 +1253,7 @@ void instNuGCutSceneAllocCameraTargets(CsCamOwner *instance, i32 count,
 
 // FUNCTION: LEGOBATMAN 0x006c94f0
 void Unk_006c94f0(void) {}
-// Case-insensitive string compare (lives in the nupad_gen.cpp range).
+// Case-insensitive string compare (lives in the nucore/nustring.cpp).
 extern int NuStrICmp(const char *a, const char *b);
 
 // FUNCTION: LEGOBATMAN 0x006c9500

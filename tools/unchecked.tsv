@@ -780,7 +780,7 @@ fn	847c8968990ad43e506b8bc733f8e8d5	src/nu2api/nu3d/unk_00698530.cpp	void __cdec
 fn	d74a99d73fc3df3cd4b7a698b0f4cdea	src/nu2api/nu3d/unk_0069c7f0.cpp	public: bool __thiscall PC_SHADER_MATERIAL_FILTER::HasLayerVertexFlag8(void) const
 fn	3c0cf7609fee9683cc172b814ecae6e1	src/nu2api/nu3d/unk_0069c7f0.cpp	public: bool __thiscall PC_SHADER_MATERIAL_FILTER::HasSpecular(void) const
 fn	7debf68cc4a207efe783695c6c395727	src/nu2api/nu3d/unk_0069cae0.cpp	public: __thiscall Unk0069cb00Water::Unk0069cb00Water(void)
-fn	84474fb489601699d21816fa762b9f13	src/nu2api/nucore/numem_unk.cpp	int __cdecl NuMemMarkDiffers(char const *, char const *)
+fn	84474fb489601699d21816fa762b9f13	src/nu2api/nucore/numem_gen.cpp	int __cdecl NuMemMarkDiffers(char const *, char const *)
 fn	1b0a68036061586d683c6a23a78aa8ef	src/nu2api/numath/numath_includes.cpp	_expf
 fn	f2458912e02a8288b4057308365976ee	src/nu2api/numath/numath_includes.cpp	_logf
 pp	88b24510fc63697c16986aef50715592	src/batman/aiactions_unk.cpp	if 0
@@ -2076,10 +2076,10 @@ ref	gog:74321e:_memmove_s	src/nu2api/nu3d/unk_0069e110.cpp	_memmove_s
 ref	steam:74321e:_memmove_s	src/nu2api/nu3d/unk_0069e110.cpp	_memmove_s
 ref	gog:8713f4:??_7logic_error@std@@6B@	src/nu2api/nu3d/unk_0069e110.cpp	const std::logic_error::`vftable'
 ref	steam:8713f4:??_7logic_error@std@@6B@	src/nu2api/nu3d/unk_0069e110.cpp	const std::logic_error::`vftable'
-ref	gog:743a78:_putc	src/nu2api/nucore/implode_unk.cpp	_putc
-ref	steam:743a78:_putc	src/nu2api/nucore/implode_unk.cpp	_putc
-ref	gog:7438e5:_vfprintf	src/nu2api/nucore/implode_unk.cpp	_vfprintf
-ref	steam:7438e5:_vfprintf	src/nu2api/nucore/implode_unk.cpp	_vfprintf
+ref	gog:743a78:_putc	src/nu2api/nucore/nucore_includes.cpp	_putc
+ref	steam:743a78:_putc	src/nu2api/nucore/nucore_includes.cpp	_putc
+ref	gog:7438e5:_vfprintf	src/nu2api/nucore/nucore_includes.cpp	_vfprintf
+ref	steam:7438e5:_vfprintf	src/nu2api/nucore/nucore_includes.cpp	_vfprintf
 ref	gog:684190:?NuSinApprox@@YAMH@Z	src/nu2api/numath/numath_includes.cpp	float __cdecl NuSinApprox(int)
 ref	steam:684190:?NuSinApprox@@YAMH@Z	src/nu2api/numath/numath_includes.cpp	float __cdecl NuSinApprox(int)
 ref	gog:684030:?NuASin@@YAFM@Z	src/nu2api/numath/numath_includes.cpp	short __cdecl NuASin(float)

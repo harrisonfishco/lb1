@@ -1,6 +1,6 @@
 #pragma once
 // Platform file layer (nucore/pc/nufile_pc.cpp; Open is in
-// nucore/pc/nufile_pc.cpp). C linkage: nupad_gen.cpp's callers need it.
+// nucore/pc/nufile_pc.cpp). C linkage: nufile_gen.cpp's callers need it.
 
 #include "../nucore/common.h"
 

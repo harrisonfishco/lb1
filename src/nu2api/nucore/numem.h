@@ -1,5 +1,5 @@
 #pragma once
-// Memory helpers. NuMemCpy is the engine's (nucore/numem_unk.cpp); memset and
+// Memory helpers. NuMemCpy is the engine's (nucore/numem_gen.cpp); memset and
 // memcpy are the CRT's, called from engine code with C linkage.
 
 #include "common.h"

@@ -1,9 +1,18 @@
-// nu2api/nucore/nuheap_unk.c: saga nu2api/nucore/nuheap.cpp (block helpers
-// 0x006d25c0.., NuHeapCreate, NuHeapAllocAlignedNamed, NuHeapFree,
-// NuHeapDestroy, the stats getters); the PC heap adds a critical section.
+// Blocks of any size out of one buffer (saga nu2api/nucore/nuheap.cpp). The PC
+// heap adds a critical section.
 
+#include "../numath/nuinline_unk.h"
 #include "common.h"
+#include "nuthread.h"
+
 #include <stddef.h>
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x006d2590
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// FUNCTION: LEGOBATMAN 0x006d25b0
+void Unk_006d25b0(void) {}
 
 typedef struct NUHEAPBLOCK_s {
   u32 size_and_flags;
@@ -22,10 +31,14 @@ typedef struct NUHEAP_s {
 #define NUHEAPBLOCK_IN_USE 0x80000000u
 #define NUHEAPBLOCK_SIZE_MASK 0x7fffffffu
 
-i32 NuThreadCreateCriticalSection(void);
-void NuThreadDestroyCriticalSection(i32 cs);
-void NuThreadCriticalSectionBegin(i32 cs);
-void NuThreadCriticalSectionEnd(i32 cs);
+// GLOBAL: LEGOBATMAN 0x00aec760
+static short heap[0x1fe + 1] = {0};
+
+// GLOBAL: LEGOBATMAN 0x00b01878
+extern "C" unsigned char buffer[0x2000] = {0};
+
+extern "C" void *NuHeapAllocAlignedNamed(void *heap, u32 size, u32 alignment,
+                                         char *name);
 
 // FUNCTION: LEGOBATMAN 0x006d25c0
 static void NuHeapBlock_SetInUse(NUHEAPBLOCK *block, u32 in_use) {
@@ -137,7 +150,7 @@ static NUHEAPBLOCK *NuHeapBlock_GetPrev(NUHEAPBLOCK *block) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006d2760
-void *NuHeapCreate(VARIPTR *buffer, void *buffer_end, u32 size) {
+extern "C" void *NuHeapCreate(VARIPTR *buffer, void *buffer_end, u32 size) {
   u8 *base;
   NUHEAP *control;
   NUHEAPBLOCK *free_head;
@@ -188,10 +201,28 @@ void *NuHeapCreate(VARIPTR *buffer, void *buffer_end, u32 size) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006d2800
-void NuHeapDestroy(NUHEAP *heap) { NuThreadDestroyCriticalSection(heap->cs); }
+extern "C" void NuHeapDestroy(NUHEAP *heap) {
+  NuThreadDestroyCriticalSection(heap->cs);
+}
+
+// FUNCTION: LEGOBATMAN 0x006d8e70
+extern "C" void *NuHeapAlloc(void *heap, u32 size) {
+  return NuHeapAllocAlignedNamed(heap, size, 4, NULL);
+}
+
+// FUNCTION: LEGOBATMAN 0x006d8e90
+extern "C" void *NuHeapAllocNamed(void *heap, u32 size, char *name) {
+  return NuHeapAllocAlignedNamed(heap, size, 4, name);
+}
+
+// FUNCTION: LEGOBATMAN 0x006d8eb0
+extern "C" void *NuHeapAllocAligned(void *heap, u32 size, u32 alignment) {
+  return NuHeapAllocAlignedNamed(heap, size, alignment, NULL);
+}
 
 // FUNCTION: LEGOBATMAN 0x006d2810
-void *NuHeapAllocAlignedNamed(void *heap, u32 size, u32 alignment, char *name) {
+extern "C" void *NuHeapAllocAlignedNamed(void *heap, u32 size, u32 alignment,
+                                         char *name) {
   NUHEAPBLOCK *block;
   NUHEAP *control = (NUHEAP *)heap;
   NUHEAPBLOCK *free_head;
@@ -231,7 +262,7 @@ void *NuHeapAllocAlignedNamed(void *heap, u32 size, u32 alignment, char *name) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006d28f0
-void NuHeapFree(void *heap, void *ptr) {
+extern "C" void NuHeapFree(void *heap, void *ptr) {
   NUHEAP *control = (NUHEAP *)heap;
   NUHEAPBLOCK *free_head;
   u8 *address = (u8 *)ptr;
@@ -281,13 +312,13 @@ void NuHeapFree(void *heap, void *ptr) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006d2a00
-u32 NuHeapGetAllocatedBlockCount(void *heap) {
+extern "C" u32 NuHeapGetAllocatedBlockCount(void *heap) {
   NUHEAP *control = (NUHEAP *)heap;
   return control->allocated_blocks;
 }
 
 // FUNCTION: LEGOBATMAN 0x006d2a10
-u32 NuHeapGetFreeBlockCount(void *heap) {
+extern "C" u32 NuHeapGetFreeBlockCount(void *heap) {
   NUHEAPBLOCK *block;
   u32 count;
   NUHEAP *control = (NUHEAP *)heap;
@@ -303,13 +334,13 @@ u32 NuHeapGetFreeBlockCount(void *heap) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006d2a50
-u32 NuHeapGetTotalAllocated(void *heap) {
+extern "C" u32 NuHeapGetTotalAllocated(void *heap) {
   NUHEAP *control = (NUHEAP *)heap;
   return control->allocated_bytes;
 }
 
 // FUNCTION: LEGOBATMAN 0x006d2a60
-u32 NuHeapGetTotalFree(void *heap) {
+extern "C" u32 NuHeapGetTotalFree(void *heap) {
   NUHEAPBLOCK *block;
   u32 size;
   NUHEAP *control = (NUHEAP *)heap;

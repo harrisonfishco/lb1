@@ -1,6 +1,4 @@
-// nu2api/nucore/numemhigh.cpp (saga): 0x006d4410..0x006d4510, after
-// numemblk_gen.cpp. Mac order: NuMemBlkFree, NuAllocHighInit, NuAllocHigh,
-// NuFreeHigh.
+// Allocations from the high end of a buffer.
 
 #include "common.h"
 
