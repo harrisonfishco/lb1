@@ -94,8 +94,6 @@ ASM = {
 # debt: split the file, delete the entry (one that no longer interleaves with a
 # file outside this table is an error, so the table only shrinks).
 LAYOUT_EXEMPT = {
-    "src/batman/aiactions_unk.cpp":
-        "holds the old aiconditions_unk.cpp too; 13 functions of 2 other files lie between its runs",
     "src/batman/cnuconsole_unk.cpp":
         "56 matched functions in 2 runs of the exe with 6 functions of 1 other file between them",
     "src/batman/hub_unk.cpp":
