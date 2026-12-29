@@ -17,6 +17,7 @@
 #include "fadesys_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
+#include "gameobject_unk.h"
 #include "gamepads_unk.h"
 #include "gruntsfx_unk.h"
 #include "streamstate_unk.h"
@@ -68,36 +69,6 @@ struct APICHARSYS_s;
 // GLOBAL: LEGOBATMAN 0x00a94740
 extern APICHARSYS_s *apicharsys;
 
-struct GruntCharacterData_s;
-
-typedef struct GameObject_s {
-  unsigned char pad0[0x54];
-  GruntCharacterData_s *character; // 0x54
-  unsigned char pad58[0x80 - 0x58];
-  nuvec_s pos80; // 0x80
-  unsigned char pad8c[0x19c - 0x8c];
-  nuvec_s lower_position; // 0x19c
-  unsigned char pad1a8[0x1fc - 0x1a8];
-  u8 flags_low; // 0x1fc
-  unsigned char pad1fd[0x252 - 0x1fd];
-  u8 is_underwater;    // 0x252
-  u8 intersects_water; // 0x253
-  u8 b254;             // 0x254
-  unsigned char pad255[0x257 - 0x255];
-  u8 b257; // 0x257
-  unsigned char pad258[0x871 - 0x258];
-  char sock_id; // 0x871
-  unsigned char pad872[0x896 - 0x872];
-  u16 yrot; // 0x896
-  unsigned char pad898[0x9db - 0x898];
-  char b9db; // 0x9db
-  unsigned char pad9dc[0x112c - 0x9dc];
-  GAMEPAD_s *pad_gamepad; // 0x112c
-  unsigned char pad1130[0x140c - 0x1130];
-  u32 flags140c; // 0x140c
-  unsigned char pad1410[0x1414 - 0x1410];
-  u32 flags1414; // 0x1414
-} GameObject_s;
 // GLOBAL: LEGOBATMAN 0x00a958a4
 extern variptr_u permbuffer_ptr;
 // GLOBAL: LEGOBATMAN 0x00a958a8

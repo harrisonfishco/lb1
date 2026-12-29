@@ -607,10 +607,12 @@ static Unk0040c0d0Shard *FUN_0040c0d0(WORLDINFO_s *world, GameObject_s *obj) {
       f32 dx;
       f32 dy;
       f32 distance;
-      if (all || ((dx = NuFabs(shard->screen_x -
-                               *(f32 *)((char *)obj + 0x94c))) < range &&
-                  (dy = NuFabs(shard->screen_y - obj->f950)) < range)) {
-        distance = NuVecDistSqr(&shard->position, &obj->v80, &delta);
+      if (all ||
+          ((dx = NuFabs(shard->screen_x - *(f32 *)((char *)obj + 0x94c))) <
+               range &&
+           (dy = NuFabs(shard->screen_y - obj->external_force.y)) < range)) {
+        distance =
+            NuVecDistSqr(&shard->position, &obj->collision_position, &delta);
         if (distance < best) {
           best = distance;
           nearest = shard;
@@ -620,9 +622,10 @@ static Unk0040c0d0Shard *FUN_0040c0d0(WORLDINFO_s *world, GameObject_s *obj) {
   }
   result = nearest;
   if (nearest != NULL) {
-    origin.x = obj->v80.x;
-    origin.y = ((f64)obj->upper_position.y + (f64)obj->v80.y) * 0.5;
-    origin.z = obj->v80.z;
+    origin.x = obj->collision_position.x;
+    origin.y =
+        ((f64)obj->upper_position.y + (f64)obj->collision_position.y) * 0.5;
+    origin.z = obj->collision_position.z;
     target.z = 0.0f;
     target.x = 0.0f;
     target.y = 0.05f;

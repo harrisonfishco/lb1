@@ -6452,9 +6452,9 @@ i32 FUN_0044c150(GameObject_s *object, TeleportNodeView *node, i32 tightrope,
   }
   object->ai_owner->position = node->position;
   object->v98 = object->ai_owner->position;
-  object->v80 = object->ai_owner->position;
-  plr_lastpos = object->v80;
-  object->v8c = object->v80;
+  object->collision_position = object->ai_owner->position;
+  plr_lastpos = object->collision_position;
+  object->start_position = object->collision_position;
   object->velocity = v000;
   InitSurfaceInfo(object);
   SetObjOnSurface((GameObject_s *)object, 0);

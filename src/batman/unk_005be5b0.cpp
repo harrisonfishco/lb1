@@ -95,9 +95,9 @@ GameObject_s *AddGameObject() {
     object->b15c2 = 2;
     object->collide_mask = (unsigned __int64)1 << object->b259;
     object->u1584 = 1;
-    object->f21c = object->f220 = object->f224 = 2000000.0f;
+    object->f21c = object->water_height = object->f224 = 2000000.0f;
     object->b250 = -1;
-    object->b24f = -1;
+    object->ground_layer = -1;
     object->surface = -1;
     GameObjectsUnk005be6d0();
     object->objptr = object;
@@ -212,8 +212,8 @@ void SetToLastSafePos(GameObject_s *object) {
   } else {
     position = object->last_safe_position;
   }
-  object->v8c = position;
-  object->saved_position = object->position = object->v8c;
+  object->start_position = position;
+  object->saved_position = object->position = object->start_position;
 }
 
 // from saga legoapi/characters/core/players.cpp
@@ -244,8 +244,8 @@ GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
       continue;
     if (character_id != -1 && object->character_id != character_id)
       continue;
-    if (alive_only != 0 &&
-        (object->b257 != 0 || (CInfo[object->b9db].flags & 0x8000)))
+    if (alive_only != 0 && (object->b257 != 0 ||
+                            (CInfo[object->character_context].flags & 0x8000)))
       continue;
     if (non_level_only != 0 && object->platform_id != -1)
       continue;
@@ -270,7 +270,7 @@ GameObject_s *FindNearestGameObject(nuvec_s *position, GameObject_s *exclude,
   for (i32 i = 0; i < HIGHGAMEOBJECT; i++, object++) {
     if (!(object->flags1fc & 1) || !(object->flags1fc & 0x1000) ||
         object->b257 != 0 || (object->flags130c & 0x20) ||
-        (CInfo[object->b9db].flags & 0x8000))
+        (CInfo[object->character_context].flags & 0x8000))
       continue;
     if (character_id != -1 && object->character_id != character_id)
       continue;
@@ -295,9 +295,9 @@ GameObject_s *FindNearestGameObject(nuvec_s *position, GameObject_s *exclude,
       continue;
     if (filter && !filter(object))
       continue;
-    f32 x = object->v80.x - position->x;
-    f32 y = object->v80.y - position->y;
-    f32 z = object->v80.z - position->z;
+    f32 x = object->collision_position.x - position->x;
+    f32 y = object->collision_position.y - position->y;
+    f32 z = object->collision_position.z - position->z;
     f32 distance;
     if (horizontal_only)
       distance = x * x + z * z;
@@ -334,7 +334,7 @@ GameObject_s *FindNearestBoss(nuvec_s *position, f32 range,
     if ((object->flags1fc & 1) && (object->flags1fc & 0x1000) &&
         object->b257 == 0 && !(object->flags130c & 0x20) && object != exclude &&
         (object->flags140c & 0x80000000) &&
-        !(CInfo[object->b9db].flags & 0x8000)) {
+        !(CInfo[object->character_context].flags & 0x8000)) {
       f32 distance = NuVecXZDistSqr(&object->position, position, NULL);
       if (distance < range) {
         range = distance;
@@ -407,51 +407,57 @@ void GameObjectOrigin(GameObject_s *object) {
       (locator = object->p54->p24->model_origin_locator) != -1 &&
       object->p50 != NULL && object->p50->locator_present[locator] != NULL) {
     if (object->flags1310 & 0x20) {
-      object->v80.x = object->locator_mtx[locator].m[12] +
-                      object->previous_velocity.x * VOLATILE_FRAMETIME;
-      object->v80.y =
+      object->collision_position.x =
+          object->locator_mtx[locator].m[12] +
+          object->previous_velocity.x * VOLATILE_FRAMETIME;
+      object->collision_position.y =
           object->locator_mtx[locator].m[13] +
           object->previous_velocity.y * VOLATILE_FRAMETIME +
           (object->bottom1524 + object->top1528) * object->scale * 0.5f;
-      object->v80.z = object->locator_mtx[locator].m[14] +
-                      object->previous_velocity.z * VOLATILE_FRAMETIME;
+      object->collision_position.z =
+          object->locator_mtx[locator].m[14] +
+          object->previous_velocity.z * VOLATILE_FRAMETIME;
     } else {
-      object->v80.x = 0.0f;
-      object->v80.y = -object->bottom1524;
-      object->v80.z = 0.0f;
-      NuVecMtxRotate(&object->v80, &object->v80,
+      object->collision_position.x = 0.0f;
+      object->collision_position.y = -object->bottom1524;
+      object->collision_position.z = 0.0f;
+      NuVecMtxRotate(&object->collision_position, &object->collision_position,
                      (numtx_s *)((u8 *)object + 0xb8));
-      NuVecAdd(&object->v80, &object->v80, &object->position);
+      NuVecAdd(&object->collision_position, &object->collision_position,
+               &object->position);
     }
-    object->v80.x += object->previous_velocity.x * VOLATILE_FRAMETIME;
-    object->v80.y += object->previous_velocity.y * VOLATILE_FRAMETIME;
-    object->v80.z += object->previous_velocity.z * VOLATILE_FRAMETIME;
+    object->collision_position.x +=
+        object->previous_velocity.x * VOLATILE_FRAMETIME;
+    object->collision_position.y +=
+        object->previous_velocity.y * VOLATILE_FRAMETIME;
+    object->collision_position.z +=
+        object->previous_velocity.z * VOLATILE_FRAMETIME;
   } else if (object->b15c1 > 0 && object->f11cc == 1.0f &&
              object->p54->p24->collision_locator != -1 &&
              object->p50
                      ->locator_present[object->p54->p24->collision_locator] !=
                  NULL &&
              object->b258 != 0) {
-    object->v80 =
+    object->collision_position =
         *(nuvec_s *)&object->locator_mtx[object->p54->p24->collision_locator]
              .m[12];
   } else {
     object->flags1f8 ^= 0x100;
-    object->v80.x =
+    object->collision_position.x =
         (object->previous_velocity.x * VOLATILE_FRAMETIME) + object->position.x;
-    object->v80.y =
+    object->collision_position.y =
         object->position.y + object->previous_velocity.y * VOLATILE_FRAMETIME +
         (object->bottom1524 + object->top1528) * object->scale * 0.5f;
-    object->v80.z =
+    object->collision_position.z =
         object->position.z + object->previous_velocity.z * VOLATILE_FRAMETIME;
   }
-  object->collision_min.x = object->v80.x - object->radius;
-  object->collision_max.x = object->v80.x + object->radius;
-  object->collision_min.z = object->v80.z - object->radius;
-  object->collision_max.z = object->v80.z + object->radius;
-  f32 bottom = object->v80.y - object->height;
+  object->collision_min.x = object->collision_position.x - object->radius;
+  object->collision_max.x = object->collision_position.x + object->radius;
+  object->collision_min.z = object->collision_position.z - object->radius;
+  object->collision_max.z = object->collision_position.z + object->radius;
+  f32 bottom = object->collision_position.y - object->height;
   object->collision_min.y = bottom;
-  f32 top = object->height + object->v80.y;
+  f32 top = object->height + object->collision_position.y;
   object->collision_max.y = top;
   object->upper_position.x =
       object->position.x + object->previous_velocity.x * VOLATILE_FRAMETIME;
@@ -470,15 +476,16 @@ void GameObjectOrigin(GameObject_s *object) {
   object->collision_origin.z =
       object->position.z + object->previous_velocity.z * VOLATILE_FRAMETIME;
   ((AIPACKET_s *)object->process290)->terrain_origin = object->collision_origin;
-  if (g_unk00960494 != -1 && object->b9db == g_unk00960494 &&
+  if (g_unk00960494 != -1 && object->character_context == g_unk00960494 &&
       object->b9dd == 5) {
-    ((AIPACKET_s *)object->process290)->terrain_origin = object->v958;
+    ((AIPACKET_s *)object->process290)->terrain_origin = object->launch_origin;
     return;
   }
-  unsigned __int64 flags = CInfo[object->b9db].flags;
+  unsigned __int64 flags = CInfo[object->character_context].flags;
   if (flags & 0x2000000000) {
-    ((AIPACKET_s *)object->process290)->terrain_origin.y = object->f950;
-  } else if ((flags & 0x80000) && !(object->flags9e4 & 0x800)) {
+    ((AIPACKET_s *)object->process290)->terrain_origin.y =
+        object->external_force.y;
+  } else if ((flags & 0x80000) && !(object->context_variant_flags & 0x800)) {
     ((AIPACKET_s *)object->process290)->terrain_origin.y += (f32)(top - bottom);
   } else if (flags & 0x100000) {
     ((AIPACKET_s *)object->process290)->terrain_origin = object->position;
@@ -949,7 +956,8 @@ void PortalGameObject(GameObject_s *object, i32 enabled, i32 update_room,
       object->room = room;
     else
       object->room = scene != NULL
-                         ? NuPortalWhichRoom((nugscn_s *)scene, &object->v80)
+                         ? NuPortalWhichRoom((nugscn_s *)scene,
+                                             &object->collision_position)
                          : -1;
   } else {
     object->portal_enabled = 0;
@@ -971,13 +979,13 @@ void AISysGetCharacterPathPos(AISYS_s *system, GameObject_s *obj,
 void SnapCreaturePos(GameObject_s *object, nuvec_s *position, i32 angle,
                      AIPATHINFO *path_info, i32 set_on_surface) {
   object->position = *position;
-  object->u246 = angle;
-  object->yaw58 = angle;
+  object->movement_angle = angle;
   object->facing_angle = angle;
-  object->v80 = object->position;
+  object->movement_facing_angle = angle;
+  object->collision_position = object->position;
   object->v98 = object->position;
-  plr_lastpos = object->v80;
-  object->v8c = object->v80;
+  plr_lastpos = object->collision_position;
+  object->start_position = object->collision_position;
   object->respawn_position = object->position;
   object->last_safe_position = object->position;
   object->saved_position = object->position;
@@ -1023,8 +1031,9 @@ i32 NoLayerKill(GameObject_s *object);
 #define CLEARTAKEOVER005C04C0(object)                                          \
   {                                                                            \
     if ((object)->last_takeover != NULL && !((object)->flags1580 & 8) &&       \
-        (g_unk009604c4 == -1 || (object)->b9db != g_unk009604c4) &&            \
-        (g_unk009604c0 == -1 || (object)->b9db != g_unk009604c0))              \
+        (g_unk009604c4 == -1 ||                                                \
+         (object)->character_context != g_unk009604c4) &&                      \
+        (g_unk009604c0 == -1 || (object)->character_context != g_unk009604c0)) \
       (object)->last_takeover = NULL;                                          \
   }
 
@@ -1034,20 +1043,20 @@ i32 NoLayerKill(GameObject_s *object);
 void UpdateLastSafePosition(GameObject_s *object) {
   object->flags1414 &= ~0x1000000;
   if (object->b257 == 0 &&
-      (g_unk00960488 == -1 || object->b9db != g_unk00960488) &&
+      (g_unk00960488 == -1 || object->character_context != g_unk00960488) &&
       !(object->b1fc & 4)) {
     object->v1c0 = object->position;
-    GameObject_s *terrain_object = object->p1158 != NULL &&
-                                           g_unk009604c0 != -1 &&
-                                           object->b9db == g_unk009604c0
-                                       ? object->p1158
-                                       : object;
+    GameObject_s *terrain_object =
+        object->p1158 != NULL && g_unk009604c0 != -1 &&
+                object->character_context == g_unk009604c0
+            ? object->p1158
+            : object;
     i8 surface = terrain_object->surface;
     i32 unsafe;
     if (surface != -1 && (SurfaceTypes[surface].flags & 0x8e041)) {
       unsafe = 1;
     } else {
-      i8 layer = terrain_object->b24f;
+      i8 layer = terrain_object->ground_layer;
       if (layer != -1 && ((LayerTypes[layer].flags & 1) || layer == 9))
         unsafe = 1;
       else if (LayerTypes[layer].flags & 0x700000)
@@ -1061,17 +1070,17 @@ void UpdateLastSafePosition(GameObject_s *object) {
     do {
       if (object->flags1414 & 0x20)
         break;
-      char context = object->b9db;
+      char context = object->character_context;
       if (CInfo[context].flags & 0x800000000)
         break;
-      if (object->b24d == 0 &&
+      if (object->ground_flags == 0 &&
           (context == -1 ||
            (context != g_unk009604c0 && context != g_unk00960524 &&
             context != g_unk009604c4 && context != g_unk00960574)) &&
           VehicleArea == 0) {
         u32 flags = object->p54->model_flags;
         if (((flags & 0x2000) == 0 || !(object->p54->p24->fbc > 0.0f)) &&
-            ((flags & 0x8000) == 0 || object->b131c != 1))
+            ((flags & 0x8000) == 0 || object->jump_variant_state != 1))
           break;
       }
       if (object->f21c == 2000000.0f)
@@ -1108,7 +1117,7 @@ void UpdateLastSafePosition(GameObject_s *object) {
     } while (0);
     {
       i8 edge_layer;
-      if ((object->b1fc & 0x80) && (edge_layer = object->b24f) != -1 &&
+      if ((object->b1fc & 0x80) && (edge_layer = object->ground_layer) != -1 &&
           (LayerTypes[edge_layer].flags & 1) && !NoLayerKill(object)) {
         if (object->fall_recovery_timer <= 0.0f)
           object->fall_hover_height = object->position.y;
@@ -1122,7 +1131,7 @@ void UpdateLastSafePosition(GameObject_s *object) {
   }
 done:
   if (!(object->flags1414 & 0x4000000) && !(object->flags1fc & 0x80) &&
-      (g_unk00960524 == -1 || object->b9db != g_unk00960524) &&
+      (g_unk00960524 == -1 || object->character_context != g_unk00960524) &&
       (object->flags1fc & 0x2000)) {
     if (((AIPATHINFO *)((u8 *)object + 0x3e8))->flags & 1)
       CLEARTAKEOVER005C04C0(object);
@@ -1214,13 +1223,13 @@ GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position,
     if (bolt != NULL && (bolt->flags & 0x1000000000) &&
         !(target->flags140c & 0x80000000))
       continue;
-    if (g_unk009604c0 != -1 && target->b9db == g_unk009604c0)
+    if (g_unk009604c0 != -1 && target->character_context == g_unk009604c0)
       continue;
-    if (g_unk00960524 != -1 && target->b9db == g_unk00960524)
+    if (g_unk00960524 != -1 && target->character_context == g_unk00960524)
       continue;
-    if (g_unk009604c4 != -1 && target->b9db == g_unk009604c4)
+    if (g_unk009604c4 != -1 && target->character_context == g_unk009604c4)
       continue;
-    if (CInfo[target->b9db].flags & 0x8000)
+    if (CInfo[target->character_context].flags & 0x8000)
       continue;
     if (model_mask != 0) {
       if (!(target->p54->model_flags & model_mask))
@@ -1228,7 +1237,7 @@ GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position,
     } else if (any_side == 0 &&
                !((target->flags1f8 ^ object->flags1f8) & 0x10001))
       continue;
-    if (CInfo[target->b9db].flags & 0x8000)
+    if (CInfo[target->character_context].flags & 0x8000)
       continue;
     if (any_side == 0 && (object->b1fc & 0x80) &&
         !(target->flags1414 & 0x2000000) &&
@@ -1238,20 +1247,22 @@ GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position,
       continue;
     if (SpecialMove_VictimIgnoreAttacks(target))
       continue;
-    if (target->v80.x < min.x || target->v80.x > max.x ||
-        target->v80.z < min.z || target->v80.z > max.z)
+    if (target->collision_position.x < min.x ||
+        target->collision_position.x > max.x ||
+        target->collision_position.z < min.z ||
+        target->collision_position.z > max.z)
       continue;
     if ((object->i1164 == 2 || object->i1164 == 1) &&
         (object->coupled_trailer == target ||
          target->coupled_trailer == object))
       continue;
     nuvec_s delta;
-    f32 distance = NuVecDistSqr(&target->v80, position, &delta);
+    f32 distance = NuVecDistSqr(&target->collision_position, position, &delta);
     if (distance < nearest_distance && distance > min_range_squared) {
       if (directional == 0)
-        NuVecRotateY(
-            &aim, &v001,
-            NuAtan2D(target->v80.x - position->x, target->v80.z - position->z));
+        NuVecRotateY(&aim, &v001,
+                     NuAtan2D(target->collision_position.x - position->x,
+                              target->collision_position.z - position->z));
       if (bolt != NULL && (bolt->flags & 0x20000))
         delta.y = 0.0f;
       NuVecNorm(&delta, &delta);

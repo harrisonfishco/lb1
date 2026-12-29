@@ -1797,56 +1797,7 @@ extern TIMER_s JoinInTimer;
 // GLOBAL: LEGOBATMAN 0x00ace074
 extern void (*g_unk00ace074)(GameObject_s *obj);
 
-struct Tag4a5ac0Pad {
-  void *pad0; // 0x00
-  u8 pad4[8 - 4];
-  u32 buttons8; // 0x08
-};
-
-struct GameObject_s {
-  u8 pad0[0x5c];
-  nuvec_s position; // 0x5c
-  u8 pad68[0x80 - 0x68];
-  nuvec_s v80; // 0x80
-  u8 pad8c[0x1fc - 0x8c];
-  u32 flags1fc; // 0x1fc
-  u8 pad200[0x24c - 0x200];
-  char b24c; // 0x24c
-  u8 pad24d[0x254 - 0x24d];
-  u8 b254; // 0x254
-  u8 pad255[0x257 - 0x255];
-  u8 dead257; // 0x257
-  u8 pad258[0x290 - 0x258];
-  u8 ai290[4];   // 0x290
-  u8 *script294; // 0x294
-  u8 pad298[0x9db - 0x298];
-  char b9db; // 0x9db
-  u8 pad9dc[0x9e8 - 0x9dc];
-  f32 f9e8;  // 0x9e8
-  char b9ec; // 0x9ec
-  u8 b9ed;   // 0x9ed
-  u8 pad9ee[0x9f0 - 0x9ee];
-  GameObject_s *target9f0; // 0x9f0
-  u8 pad9f4[0x112c - 0x9f4];
-  Tag4a5ac0Pad *p112c; // 0x112c
-  u8 pad1130[0x1148 - 0x1130];
-  i32 i1148; // 0x1148
-  u8 pad114c[0x1158 - 0x114c];
-  void *p1158; // 0x1158
-  u8 pad115c[0x120c - 0x115c];
-  f32 f120c; // 0x120c
-  u8 pad1210[0x1234 - 0x1210];
-  f32 f1234; // 0x1234
-  u8 pad1238[0x13fc - 0x1238];
-  f32 f13fc; // 0x13fc
-  f32 f1400; // 0x1400
-  u8 pad1404[0x1410 - 0x1404];
-  u32 flags1410; // 0x1410
-  u32 flags1414; // 0x1414
-  u32 flags1418; // 0x1418
-  u8 pad141c[0x15b0 - 0x141c];
-  i16 character_id; // 0x15b0
-};
+#include "../gameapi/gameobject_unk.h"
 
 static void Unk_004a6250(void);
 
@@ -1863,7 +1814,7 @@ void Tag_Check(GameObject_s *object) {
   if (FUN_00664920(WORLD, (Unk663e30Obj *)object) != 0) {
     return;
   }
-  if (object->b9db == 0x72) {
+  if (object->character_context == 0x72) {
     return;
   }
   if (Customiser_GetSlotState_00610300(0) == 2) {
@@ -1872,8 +1823,9 @@ void Tag_Check(GameObject_s *object) {
   if (Customiser_GetSlotState_00610300(1) == 2) {
     return;
   }
-  if (Arcade != 0 || (object->b9ed & 1) != 0 || object->b9db == 0x51) {
-    if ((object->b9ed & 1) != 0 || object->b9db == 0x51) {
+  if (Arcade != 0 || object->b9ed_lo != 0 ||
+      object->character_context == 0x51) {
+    if (object->b9ed_lo != 0 || object->character_context == 0x51) {
       object->f120c = 0.0f;
     }
     object->flags1410 &= ~0x1800000;
@@ -1887,12 +1839,12 @@ void Tag_Check(GameObject_s *object) {
     return;
   }
 
-  if ((object->b9ed & 4) == 0) {
+  if (object->b9ed_2 == 0) {
     object->b9ec = -1;
     u32 flags = object->flags1fc;
-    if ((flags & 0x80) != 0 && object->dead257 == 0 &&
-        (CInfo[object->b9db].flags & 0x800) == 0 && (flags & 0x100) == 0 &&
-        object->f9e8 <= 0.0f) {
+    if ((flags & 0x80) != 0 && object->b257 == 0 &&
+        (CInfo[object->character_context].flags & 0x800) == 0 &&
+        (flags & 0x100) == 0 && object->f9e8 <= 0.0f) {
       if (VehicleArea != 0 && g_unk00ab0938 != 0) {
         if ((object->p112c->buttons8 & g_unk0095f734) != 0) {
           object->f120c = 2.0f;
@@ -1902,9 +1854,10 @@ void Tag_Check(GameObject_s *object) {
           object->f120c = 2.0f;
           object->f1234 = TOGGLEHOLDTIME;
         } else if (Arcade == 0 && g_unk00965484 == 3 && g_unk009c5a00 == 0) {
-          if (object->b9db == -1 || object->b9db == 0x17 ||
-              (CInfo[object->b9db].flags & 4) != 0 ||
-              (CInfo[object->b9db].flags & 0x1000000000ULL) != 0) {
+          if (object->character_context == -1 ||
+              object->character_context == 0x17 ||
+              (CInfo[object->character_context].flags & 4) != 0 ||
+              (CInfo[object->character_context].flags & 0x1000000000ULL) != 0) {
             from = object;
             to = (GameObject_s *)Tag_FindGameObject_TRANSFER((char *)object);
             if (to != NULL) {
@@ -1912,14 +1865,15 @@ void Tag_Check(GameObject_s *object) {
                   (to->script294 != NULL &&
                    NuStrICmp(*(char **)(to->script294 + 8), "arkham_goon") ==
                        0)) {
-                GameAudio_PlaySfx(0x32, &object->v80, 0, 0);
+                GameAudio_PlaySfx(0x32, &object->collision_position, 0, 0);
                 NewBuzzFrames((nupad_s *)object->p112c->pad0, 2, 0);
                 if (AIScriptSetBaseScriptStateByName(
-                        (AISCRIPTPROCESS_s *)to->ai290, "MapRunAway")) {
-                  AIScriptProcess((AISYS_s *)((Ai446990Sys *)*(
-                                      void **)((u8 *)WORLD + 0x2bf8)),
-                                  (GameObject_s *)to, (AIPACKET_s *)to->ai290,
-                                  (AISCRIPTPROCESS_s *)to->ai290, FRAMETIME);
+                        (AISCRIPTPROCESS_s *)to->process290, "MapRunAway")) {
+                  AIScriptProcess(
+                      (AISYS_s *)((Ai446990Sys *)*(void **)((u8 *)WORLD +
+                                                            0x2bf8)),
+                      (GameObject_s *)to, (AIPACKET_s *)to->process290,
+                      (AISCRIPTPROCESS_s *)to->process290, FRAMETIME);
                 }
                 from = NULL;
               }
@@ -1933,9 +1887,11 @@ void Tag_Check(GameObject_s *object) {
           ReleaseTakeOver(object, 1);
         } else if (Arcade == 0) {
           if (g_unk00965484 != 2) {
-            if (object->b9db == -1 || object->b9db == 0x17 ||
-                (CInfo[object->b9db].flags & 4) != 0 ||
-                (CInfo[object->b9db].flags & 0x1000000000ULL) != 0) {
+            if (object->character_context == -1 ||
+                object->character_context == 0x17 ||
+                (CInfo[object->character_context].flags & 4) != 0 ||
+                (CInfo[object->character_context].flags & 0x1000000000ULL) !=
+                    0) {
               if (g_unk00965484 == 1) {
                 to =
                     (GameObject_s *)Tag_FindGameObject_TRANSFER((char *)object);
@@ -1955,7 +1911,7 @@ void Tag_Check(GameObject_s *object) {
             to = (GameObject_s *)Player[object->b9ec];
             from = object;
           } else if ((GetUnk00ace070() & 8) != 0 && to == NULL) {
-            GameAudio_PlaySfx(0x32, &object->v80, 0, 0);
+            GameAudio_PlaySfx(0x32, &object->collision_position, 0, 0);
           }
         }
 
@@ -1975,10 +1931,10 @@ void Tag_Check(GameObject_s *object) {
           } else {
             result = TagCode(from, to, 0, 0, 1);
             if (result == 2) {
-              object->b9ed |= 4;
+              object->b9ed_2 = 1;
               object->f9e8 = g_unk0096548c;
-              object->target9f0 = to;
-              object->b9ed &= ~8;
+              object->pending_tag_target = to;
+              object->b9ed_3 = 0;
             }
             goto check;
           }
@@ -1993,25 +1949,25 @@ void Tag_Check(GameObject_s *object) {
     object->f9e8 = time;
     result = 0;
     if (time > 0.0f) {
-      to = object->target9f0;
+      to = object->pending_tag_target;
       from = object;
       if (to != NULL) {
         if ((object->flags1414 & 0x10) != 0) {
           result = TakeOverStart_004a4750((char *)object, (char *)to, 0, 1);
         } else {
-          result = TagCode(object, to, (object->b9ed >> 3) & 1, 0, 1);
+          result = TagCode(object, to, object->b9ed_3, 0, 1);
         }
       }
     }
     if (result == 0) {
-      object->b9ed &= ~4;
+      object->b9ed_2 = 0;
     }
   }
 
 check:
   if (result == 1) {
-    object->b9ed &= ~4;
-    GameAudio_PlaySfx(0x31, &from->v80, 0, 0);
+    object->b9ed_2 = 0;
+    GameAudio_PlaySfx(0x31, &from->collision_position, 0, 0);
     if (to->b254 == 0 &&
         !(NuVecDistSqr(&object->position, &to->position, NULL) < 25.0) &&
         (GetUnk00ace070() & 4) == 0) {

@@ -264,7 +264,7 @@ extern i32 g_unk00960540;
 
 // FUNCTION: LEGOBATMAN 0x005ba400
 void Lever_Release(GameObject_s *obj) {
-  if (obj->b9db == g_unk00960540 && obj->techno != NULL &&
+  if (obj->character_context == g_unk00960540 && obj->techno != NULL &&
       !((LEVER *)obj->techno)->being_pulled)
     ((LEVER *)obj->techno)->b0 = 0;
 }

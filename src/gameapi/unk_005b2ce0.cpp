@@ -70,7 +70,7 @@ static GameObject_s *FUN_005b2f60(void *key) {
   if (g_unk009604b4 == -1)
     return 0;
   for (i32 i = 0; i < 8; i++) {
-    if (Player[i] && Player[i]->b9db == g_unk009604b4 &&
+    if (Player[i] && Player[i]->character_context == g_unk009604b4 &&
         Player[i]->techno == key)
       return Player[i];
   }
@@ -737,7 +737,7 @@ i32 GizSpinner_GetState(SPINNER *spinner) {
 i32 GizSpinner_LookAtPos(GameObject_s *object, nuvec_s *position) {
   if (object == NULL || position == NULL)
     return 0;
-  if (object->b9db != g_unk009604b4)
+  if (object->character_context != g_unk009604b4)
     return 0;
   SPINNER *spinner = (SPINNER *)object->techno;
   if (spinner == NULL || !spinner->baa_7)
@@ -1502,8 +1502,8 @@ void GizSpinner_Update(SPINNER *spinner) {
     for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
       if (!(object->flags1fc & 1) || !(object->flags1fc & 0x1000) ||
           object->b257 != 0 || (object->flags130c & 0x20) ||
-          (CInfo[object->b9db].flags & 0x40000000) ||
-          (CInfo[object->b9db].flags & 0x8000) ||
+          (CInfo[object->character_context].flags & 0x40000000) ||
+          (CInfo[object->character_context].flags & 0x8000) ||
           minimum.x > object->collision_max.x ||
           maximum.x < object->collision_min.x ||
           minimum.z > object->collision_max.z ||
@@ -1519,7 +1519,7 @@ void GizSpinner_Update(SPINNER *spinner) {
       u16 movement;
       f32 speed;
       if (object->velocity.x == 0.0f && object->velocity.z == 0.0f) {
-        movement = object->yaw58;
+        movement = object->facing_angle;
         speed = object->p54->p24->tiptoe_speed;
       } else {
         movement = NuAtan2D(object->velocity.x, object->velocity.z);
@@ -1755,7 +1755,7 @@ void GizSpinners_Update(void *world_ptr, void *unused, f32 dt) {
       if (owner != NULL &&
           (owner->p1144 == NULL || !(((u8 *)owner->p1144)[0x14] & 1))) {
         spinner->flags84 = (spinner->flags84 & ~0x40) | 0x20;
-        owner->b9db = -1;
+        owner->character_context = -1;
         owner->techno = NULL;
         ObjHitObj(NULL, (GameObject_s *)owner, 1, 0, 0, 1);
       }

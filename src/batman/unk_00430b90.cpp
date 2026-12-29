@@ -59,28 +59,28 @@ i32 FreezePlayer(GameObject_s *obj, f32 amount, GameObject_s *attacker) {
   if ((obj->flags140c & 0x80000000) != 0) {
     return 0;
   }
-  if (g_unk00960578 == -1 ||
-      (obj->b9db != g_unk00960578 && (obj->flags1418 & 0x4000) == 0)) {
+  if (g_unk00960578 == -1 || (obj->character_context != g_unk00960578 &&
+                              (obj->flags1418 & 0x4000) == 0)) {
     ReleaseTakeOver(obj, 1);
     obj->flags1418 |= 0x4000;
     obj->f988 = 10.0f;
-    obj->b9db = 0x1e;
+    obj->character_context = 0x1e;
     *(f32 *)((u8 *)obj + 0x99c) = 0.0f;
-    PlaySfxById(GetSfxId("FreezeGun_Hit"), &obj->v80);
+    PlaySfxById(GetSfxId("FreezeGun_Hit"), &obj->collision_position);
   } else if (obj->f988 < 9.25f) {
     if (obj->f1534 > 0.0f || (obj->flags1410 & 0x4000000) != 0) {
       ObjHitObj(attacker, obj, 1, 0, 0, 1);
     } else {
       KillParts(obj, -1, -1, 1, 0.0f, 0, 0, 0.0f);
       KillGameObject(obj, 2, 0);
-      PlaySfxById(GetSfxId("FreezeGun_Hit"), &obj->v80);
+      PlaySfxById(GetSfxId("FreezeGun_Hit"), &obj->collision_position);
     }
     if (obj->b24c == -1) {
       delay = (50 - (i32)(qrand() * (f64)(-15.0f / 32767.5f))) / 10 * 10;
     } else {
       delay = 0;
     }
-    AddMiscPickups(&obj->v80, -1, delay, 0, 1);
+    AddMiscPickups(&obj->collision_position, -1, delay, 0, 1);
   }
   Hint_SetComplete(g_unk00960ea0);
   return 1;
@@ -340,9 +340,9 @@ i32 Unk_PlayerHasPickupType(void) {
   i32 type = g_unk00960578;
   if (type != -1) {
     if ((player != NULL &&
-         (player->b9db == type || (player->flags1418 & 0x4000))) ||
+         (player->character_context == type || (player->flags1418 & 0x4000))) ||
         (player2 != NULL &&
-         (player2->b9db == type || (player2->flags1418 & 0x4000))))
+         (player2->character_context == type || (player2->flags1418 & 0x4000))))
       return 1;
   }
   return 0;

@@ -5203,9 +5203,9 @@ void FUN_0049e860(i32 mode) {
     src.Normalise();
     i32 a = NuACos(src.x);
     i32 yaw = (src.z < 0.0f ? 1 : -1) * a + (i >= 2 ? 0 : 0x8000);
-    slots[i].obj->u246 = yaw;
+    slots[i].obj->movement_angle = yaw;
+    slots[i].obj->movement_facing_angle = yaw;
     slots[i].obj->facing_angle = yaw;
-    slots[i].obj->yaw58 = yaw;
     static VuVec offs[3] = {VuVec(0.0f, -0.15f, -0.45f, 1.0f),
                             VuVec(0.0f, -0.25f, 0.15f, 1.0f),
                             VuVec(0.1f, -0.1f, -0.65f, 1.0f)};
@@ -5758,9 +5758,9 @@ void Hub_Update(WORLDINFO_s *world) {
         active = -1;
       } else {
         for (i = 0; i < 8; i++) {
-          if (Player[i] != 0 &&
-              (Player[i]->b9db == 0x3c || Player[i]->b9db == 0x3b ||
-               *(i32 *)((char *)Player[i] + 0x1158) != 0)) {
+          if (Player[i] != 0 && (Player[i]->character_context == 0x3c ||
+                                 Player[i]->character_context == 0x3b ||
+                                 *(i32 *)((char *)Player[i] + 0x1158) != 0)) {
             active = -1;
             break;
           }
@@ -5861,10 +5861,10 @@ void Hub_Update(WORLDINFO_s *world) {
           areas[i].anchor != 0 &&
           GizmoGetOutput(world->gizmo_sys, (GIZMO_s *)areas[i].anchor, 1, 0)) {
         HubAreaAnchor *anchor = areas[i].anchor->anchor;
-        if ((HUB_IS_PLAYER(Player[0]) && Player[0]->b24d != 0 &&
+        if ((HUB_IS_PLAYER(Player[0]) && Player[0]->ground_flags != 0 &&
              NuVecXZDistSqr(&Player[0]->position, &anchor->position, 0) <
                  0.09f) ||
-            (HUB_IS_PLAYER(Player[1]) && Player[1]->b24d != 0 &&
+            (HUB_IS_PLAYER(Player[1]) && Player[1]->ground_flags != 0 &&
              NuVecXZDistSqr(&Player[1]->position, &anchor->position, 0) <
                  0.09f)) {
           active = areas[i].areadata->area;
@@ -5962,7 +5962,7 @@ void Hub_Update(WORLDINFO_s *world) {
         if (areas[i].buildit != 0 &&
             !GizmoGetOutput(world->gizmo_sys, (GIZMO_s *)areas[i].buildit, 0,
                             0) &&
-            HUB_IS_PLAYER(Player[0]) && Player[0]->b9db != 0x2d) {
+            HUB_IS_PLAYER(Player[0]) && Player[0]->character_context != 0x2d) {
           if ((*((u8 *)areas[i].buildit->view + 0x7e) & 4) ||
               (near_buildit != 0 && near_buildit == areas[i].buildit->view)) {
             buildit = i;
@@ -5973,7 +5973,7 @@ void Hub_Update(WORLDINFO_s *world) {
     if (g_unk009ca180[0] != 0) {
       if (buildit == -1 && !GizmoGetOutput(world->gizmo_sys,
                                            (GIZMO_s *)g_unk009ca180[0], 0, 0)) {
-        if (HUB_IS_PLAYER(Player[0]) && Player[0]->b9db != 0x2d) {
+        if (HUB_IS_PLAYER(Player[0]) && Player[0]->character_context != 0x2d) {
           if ((*((u8 *)g_unk009c9fc0[0] + 0x7e) & 4) ||
               (near_buildit != 0 && near_buildit == g_unk009c9fc0[0])) {
             buildit = 999;

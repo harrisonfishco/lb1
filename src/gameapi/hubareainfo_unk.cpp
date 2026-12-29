@@ -375,11 +375,11 @@ u32 Hub_CanStartMenu(u32 mask, u32 *out) {
     GameObject_s *obj = Player[i];
     if (obj == NULL || !(obj->flags1fc & 0x80))
       continue;
-    if (obj->b24d == 0 && !(obj->f11c0 > 0.0f))
+    if (obj->ground_flags == 0 && !(obj->ground_contact_grace_timer > 0.0f))
       continue;
     if (!ObjLandReady(obj) &&
-        (g_unk0096057c == -1 || obj->b9db != g_unk0096057c) &&
-        (g_unk00960580 == -1 || obj->b9db != g_unk00960580))
+        (g_unk0096057c == -1 || obj->character_context != g_unk0096057c) &&
+        (g_unk00960580 == -1 || obj->character_context != g_unk00960580))
       continue;
     i32 surface = obj->surface;
     u32 flags = SurfaceTypes[surface].flags;

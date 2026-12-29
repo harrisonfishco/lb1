@@ -1392,8 +1392,9 @@ void PushBlocks_Update(void *world_ptr, void *unused, f32 dt) {
       }
     } else if (p->b0) {
       if (!p->b1 && p->pushing_object != NULL) {
-        GameAudio_PlaySfx(0x69, &((GameObject_s *)p->pushing_object)->v80,
-                          GameAudio_GetPlrSfxBits(p->pushing_object), 0);
+        GameAudio_PlaySfx(
+            0x69, &((GameObject_s *)p->pushing_object)->collision_position,
+            GameAudio_GetPlrSfxBits(p->pushing_object), 0);
       }
       if (PushBlockHintId != -1 && p->pushing_object != NULL &&
           (((GameObject_s *)p->pushing_object)->flags1fc & 1) != 0 &&
@@ -1504,8 +1505,8 @@ i32 FUN_0060b9f0(void) {
   for (i32 index = 0; index < 8; ++index) {
     if (Player[index] != NULL && (Player[index]->b1fc & 0x80) &&
         ((void **)Player[index]->p50->p0c)[g_unk00961930] != NULL &&
-        FUN_0060b890((NearBoxWorld *)WORLD, &Player[index]->v80, 2.0f) !=
-            NULL) {
+        FUN_0060b890((NearBoxWorld *)WORLD, &Player[index]->collision_position,
+                     2.0f) != NULL) {
       return 1;
     }
   }

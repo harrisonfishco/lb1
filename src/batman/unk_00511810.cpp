@@ -59,7 +59,7 @@ void FUN_00511870(WORLDINFO_s *world) {
     GameObject_s *object = Player[i];
     if (object != NULL && (object->flags1fc & 0x1000) != 0 &&
         object->b257 == 0 && (object->flags1fc & 0x80) != 0) {
-      position = &object->v80;
+      position = &object->collision_position;
       if (!(position->x < -57.0 || position->x > -47.0f ||
             position->z < -5.2f || position->z > -4.22f)) {
         if (++count >= 2) {
@@ -73,7 +73,7 @@ void FUN_00511870(WORLDINFO_s *world) {
     return;
   }
   g_unk009cf568->position = *position;
-  if (player->v80.y < 1.1f) {
+  if (player->collision_position.y < 1.1f) {
     g_unk009cf568->position.y = 1.5f;
   } else {
     g_unk009cf568->position.y = 0.0f;

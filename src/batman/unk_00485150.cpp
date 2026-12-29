@@ -332,8 +332,8 @@ static void FUN_00485540(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress) {
       position.x = 0.0f;
       position.y = 0.0f;
       position.z = -2.0f;
-      NuVecRotateY(&position, &position, Player[index]->u246);
-      NuVecAdd(&position, &position, &Player[index]->v80);
+      NuVecRotateY(&position, &position, Player[index]->movement_angle);
+      NuVecAdd(&position, &position, &Player[index]->collision_position);
       i32 model;
       PICKDRAGBOMB00485540(model);
       if (model == id_DRAGBOMBBONUS2) {
@@ -401,7 +401,8 @@ static void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
             GameObject_s *player = Player[j];
             if (player != NULL && (player->flags1fc & 1) &&
                 (player->flags1fc & 0x1000) &&
-                NuVecXZDistSqr(&generator->v1c, &player->v80, NULL) < range) {
+                NuVecXZDistSqr(&generator->v1c, &player->collision_position,
+                               NULL) < range) {
               near_generator = 1;
               break;
             }

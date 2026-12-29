@@ -263,7 +263,7 @@ static i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
   GameObject_s *candidate;
   i32 i;
   i32 count;
-  NuVecRotateY(&forward, &v001, (u16)object->facing_angle);
+  NuVecRotateY(&forward, &v001, (u16)object->movement_facing_angle);
   selected = 0;
   selected_distance = 64.0f;
   first_object = 0;
@@ -274,7 +274,7 @@ static i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
     i8 context;
     if (!(candidate->flags1fc & 1) || !(candidate->flags1fc & 0x1000) ||
         candidate->b257 != 0 ||
-        (CInfo[context = candidate->b9db].flags & 0x8000) ||
+        (CInfo[context = candidate->character_context].flags & 0x8000) ||
         candidate->b254 == 0 || candidate == object || candidate->b24c != -1 ||
         context == 0x3b || context == 0x39 || context == 0x3c)
       continue;
@@ -318,8 +318,9 @@ static i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
         (candidate->flags140c & 0x80000000) && context == 0x5b)
       continue;
     if (automatic != 0) {
-      distance = NuVecDistSqr((nuvec_s *)&candidate->v80,
-                              (nuvec_s *)&object->v80, (nuvec_s *)&delta);
+      distance = NuVecDistSqr((nuvec_s *)&candidate->collision_position,
+                              (nuvec_s *)&object->collision_position,
+                              (nuvec_s *)&delta);
       if (!(delta.x * forward.x + delta.z * forward.z > 0.0))
         continue;
       if (distance < nearest_distance) {
@@ -331,7 +332,8 @@ static i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
                             *(f32 *)((char *)batarang + 0xe0)) < (f64)0.1f &&
           Unk_Fabs_0040d7a0(*(f32 *)((char *)candidate + 0x10f4) -
                             *(f32 *)((char *)batarang + 0xe4)) < (f64)0.2f &&
-          NuVecDistSqr((nuvec_s *)&candidate->v80, (nuvec_s *)&object->v80,
+          NuVecDistSqr((nuvec_s *)&candidate->collision_position,
+                       (nuvec_s *)&object->collision_position,
                        (nuvec_s *)&delta) < 64.0f) {
         first_object = candidate;
         break;
@@ -344,12 +346,13 @@ static i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
   }
   if (first_object != 0) {
     selected = first_object;
-    selected_position.x = first_object->v80.x;
+    selected_position.x = first_object->collision_position.x;
     selected_type = 0;
     platform = -1;
-    selected_position.y =
-        (f32)((first_object->upper_position.y + first_object->v80.y) * 0.5);
-    selected_position.z = first_object->v80.z;
+    selected_position.y = (f32)((first_object->upper_position.y +
+                                 first_object->collision_position.y) *
+                                0.5);
+    selected_position.z = first_object->collision_position.z;
   }
   if (automatic == 0) {
     DETONATOR_s *detonator = DetonatorSys_GetList(&count);
@@ -365,7 +368,7 @@ static i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
             Unk_Fabs_0040d7a0(detonator->screen_y -
                               *(f32 *)((char *)batarang + 0xe4)) < (f64)0.1f) {
           distance = NuVecDistSqr((nuvec_s *)&detonator->v0c,
-                                  (nuvec_s *)&object->v80, 0);
+                                  (nuvec_s *)&object->collision_position, 0);
           if (distance < selected_distance) {
             selected_distance = distance;
             selected = detonator;
@@ -397,7 +400,8 @@ static i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
       continue;
     if (automatic != 0) {
       distance = NuVecDistSqr((nuvec_s *)&candidate_blowup->mid,
-                              (nuvec_s *)&object->v80, (nuvec_s *)&delta);
+                              (nuvec_s *)&object->collision_position,
+                              (nuvec_s *)&delta);
       if (!(delta.x * forward.x + delta.z * forward.z > 0.0))
         continue;
       if (distance < nearest_distance) {
@@ -410,7 +414,7 @@ static i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
           Unk_Fabs_0040d7a0(candidate_blowup->screen_y -
                             *(f32 *)((char *)batarang + 0xe4)) < (f64)0.1f &&
           NuVecDistSqr((nuvec_s *)&candidate_blowup->mid,
-                       (nuvec_s *)&object->v80,
+                       (nuvec_s *)&object->collision_position,
                        (nuvec_s *)&delta) < selected_distance) {
         blowup = candidate_blowup;
         break;
@@ -428,9 +432,11 @@ static i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
   }
   if (selected != 0) {
     if (!(selected_type == 2 && (((Blowup40d7a0 *)selected)->b123 & 1))) {
-      origin.x = object->v80.x;
-      origin.y = (f32)((object->upper_position.y + object->v80.y) * 0.5);
-      origin.z = object->v80.z;
+      origin.x = object->collision_position.x;
+      origin.y =
+          (f32)((object->upper_position.y + object->collision_position.y) *
+                0.5);
+      origin.z = object->collision_position.z;
       NuVecSub(&ray, &selected_position, &origin);
       if (NewRayCastScaleYMask(&origin, &ray, 0.0f, 1.0f, 0, 0x1f) != 0 &&
           (platform == -1 || TerrainPlatId() != platform))

@@ -374,10 +374,10 @@ void FUN_00637cf0(void) {
       continue;
     }
     takeoverobjects[index].position = object->last_safe_position;
-    takeoverobjects[index].heading = object->u246;
+    takeoverobjects[index].heading = object->movement_angle;
     if (object->p1158 != NULL && g_unk009604c0 != -1 &&
-        object->p1158->b9db == g_unk009604c0 && object->b24c != -1 &&
-        (Unk00637cf0Area *)g_unk00acaff8 != NULL &&
+        object->p1158->character_context == g_unk009604c0 &&
+        object->b24c != -1 && (Unk00637cf0Area *)g_unk00acaff8 != NULL &&
         ((Unk00637cf0Area *)g_unk00acaff8)->mask != 0 &&
         (((Unk00637cf0Area *)g_unk00acaff8)->mask == CharacterMaskAll ||
          ((character_index =
@@ -474,7 +474,8 @@ void FUN_00637e50(i32 restore_progress) {
         takeover[i].object->flags1fc |= 1;
         takeover[i].object->b3ce = 2;
         SnapCreaturePos(
-            takeover[i].object, &controller->position, controller->u246,
+            takeover[i].object, &controller->position,
+            controller->movement_angle,
             (AIPATHINFO_s *)((AIPATHINFO *)((char *)controller + 0x3e8)), 1);
         InitPlayerAI((GameObject_s *)controller);
         TakeOverGameObject(controller, takeover[i].object, 0, 1);
@@ -486,8 +487,8 @@ void FUN_00637e50(i32 restore_progress) {
 // FUNCTION: LEGOBATMAN 0x00638040
 static void TagGetPoint(GameObject_s *object, nuvec_s *point, f32 height) {
   f32 lower;
-  point->x = object->v80.x;
-  point->z = object->v80.z;
+  point->x = object->collision_position.x;
+  point->z = object->collision_position.z;
   lower = object->collision_min.y;
   point->y = lower + (object->collision_max.y - lower) * height;
 }

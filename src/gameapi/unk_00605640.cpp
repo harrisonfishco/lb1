@@ -300,7 +300,7 @@ void Whippers_EarlyUpdate(void *world_ptr, void *unused, f32 dt) {
     if (g_unk00960534 != -1) {
       for (i32 j = 0; j < 8; j++) {
         GameObject_s *obj = Player[j];
-        if (obj != NULL && obj->b9db == g_unk00960534 &&
+        if (obj != NULL && obj->character_context == g_unk00960534 &&
             (obj->b9e1 == 7 || obj->b9e1 == 8) &&
             (WHIPPER *)obj->techno == whipper) {
           whipper->in_use = 1;

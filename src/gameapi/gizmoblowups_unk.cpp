@@ -1577,20 +1577,20 @@ void GizmoBlowupLateUpdate(void *world_ptr, void *unused, f32 dt) {
     g_unk00ac7398 = (u8 *)Hint_FindHint(g_unk00960e1c);
   if (g_unk00ac7398 != NULL && g_unk00ac7398[0x16] == 0) {
     if (player != NULL) {
-      mn[0].x = player->v80.x - BlowupDetectRange;
-      mn[0].y = player->v80.y - BlowupDetectRange;
-      mn[0].z = player->v80.z - BlowupDetectRange;
-      mx[0].x = player->v80.x + BlowupDetectRange;
-      mx[0].y = player->v80.y + BlowupDetectRange;
-      mx[0].z = player->v80.z + BlowupDetectRange;
+      mn[0].x = player->collision_position.x - BlowupDetectRange;
+      mn[0].y = player->collision_position.y - BlowupDetectRange;
+      mn[0].z = player->collision_position.z - BlowupDetectRange;
+      mx[0].x = player->collision_position.x + BlowupDetectRange;
+      mx[0].y = player->collision_position.y + BlowupDetectRange;
+      mx[0].z = player->collision_position.z + BlowupDetectRange;
     }
     if (player2 != NULL) {
-      mn[1].x = player2->v80.x - BlowupDetectRange;
-      mn[1].y = player2->v80.y - BlowupDetectRange;
-      mn[1].z = player2->v80.z - BlowupDetectRange;
-      mx[1].x = player2->v80.x + BlowupDetectRange;
-      mx[1].y = player2->v80.y + BlowupDetectRange;
-      mx[1].z = player2->v80.z + BlowupDetectRange;
+      mn[1].x = player2->collision_position.x - BlowupDetectRange;
+      mn[1].y = player2->collision_position.y - BlowupDetectRange;
+      mn[1].z = player2->collision_position.z - BlowupDetectRange;
+      mx[1].x = player2->collision_position.x + BlowupDetectRange;
+      mx[1].y = player2->collision_position.y + BlowupDetectRange;
+      mx[1].z = player2->collision_position.z + BlowupDetectRange;
     }
   }
   if ((player != NULL && player->cable157c != NULL &&
@@ -1613,8 +1613,8 @@ void GizmoBlowupLateUpdate(void *world_ptr, void *unused, f32 dt) {
             blowup->mid_position.z < mx[0].z &&
             blowup->mid_position.y > mn[0].y &&
             blowup->mid_position.y < mx[0].y &&
-            NuVecDistSqr(&blowup->mid_position, &player->v80, NULL) <
-                BlowupDetectRange * BlowupDetectRange) {
+            NuVecDistSqr(&blowup->mid_position, &player->collision_position,
+                         NULL) < BlowupDetectRange * BlowupDetectRange) {
           g_unk00ac7394++;
         } else if (player2 != NULL && blowup->mid_position.x > mn[1].x &&
                    blowup->mid_position.x < mx[1].x &&
@@ -1622,8 +1622,9 @@ void GizmoBlowupLateUpdate(void *world_ptr, void *unused, f32 dt) {
                    blowup->mid_position.z < mx[1].z &&
                    blowup->mid_position.y > mn[1].y &&
                    blowup->mid_position.y < mx[1].y &&
-                   NuVecDistSqr(&blowup->mid_position, &player2->v80, NULL) <
-                       BlowupDetectRange * BlowupDetectRange) {
+                   NuVecDistSqr(&blowup->mid_position,
+                                &player2->collision_position,
+                                NULL) < BlowupDetectRange * BlowupDetectRange) {
           g_unk00ac7394++;
         }
       }
@@ -2939,7 +2940,7 @@ i32 FUN_005de070(WORLDINFO_s *world, GameObject_s *obj) {
   }
   if (g_unk0096110c != 0) {
     radii[0] = obj->radius;
-    ptrs[0] = &obj->v80;
+    ptrs[0] = &obj->collision_position;
     nspots = 1;
     if (*((u8 *)obj->p54->p24 + 0x30) != 0xff) {
       nspots = FUN_00675ab0((Unk675ab0Obj *)obj, &ptrs[1], 0, &radii[1], 4) + 1;
@@ -2969,9 +2970,9 @@ i32 FUN_005de070(WORLDINFO_s *world, GameObject_s *obj) {
             hit = 1;
         }
       } else {
-        f32 dx = obj->v80.x - bl->mid_position.x;
-        f32 dy = obj->v80.y - bl->mid_position.y;
-        f32 dz = obj->v80.z - bl->mid_position.z;
+        f32 dx = obj->collision_position.x - bl->mid_position.x;
+        f32 dy = obj->collision_position.y - bl->mid_position.y;
+        f32 dz = obj->collision_position.z - bl->mid_position.z;
         if (dx * dx + dy * dy + dz * dz < bl->fb8 * bl->fb8)
           hit = 1;
       }

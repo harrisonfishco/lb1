@@ -10,198 +10,9 @@
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
+#include "gameobject1144_unk.h"
+#include "gameobject_unk.h"
 
-struct Unk005cfd70Res {
-  char pad0[0xc];
-  i32 *list;
-};
-struct Unk5cfc30Inner {
-  char pad0[0x24];
-  char *p24;
-};
-struct Unk5cfc30Arr {
-  char pad0[0x14];
-  i32 slots[1];
-};
-struct Mtx5cfc30 {
-  f32 m[12];
-  nuvec_s translation;
-  f32 w;
-};
-struct Unk5cfc30Obj {
-  char pad0[0x50];
-  Unk5cfc30Arr *p50;
-  Unk5cfc30Inner *p54;
-  char pad58[4];
-  f32 f5c;
-  char pad60[4];
-  f32 f64;
-  char pad68[0x80 - 0x68];
-  f32 f80;
-  char pad84[4];
-  f32 f88;
-  char pad8c[0x21c - 0x8c];
-  f32 f21c;
-  char pad220[0x258 - 0x220];
-  u8 b258;
-  char pad259[0xb98 - 0x259];
-  Mtx5cfc30 locators[1];
-};
-struct CharacterConfig {
-  char pad0[0xc0];
-  f32 jump_speed; // 0xc0
-  char padc4[4];
-  f32 jump_height;       // 0xc8
-  f32 second_jump_speed; // 0xcc
-  char padd0[4];
-  f32 second_jump_height; // 0xd4
-  char padd8[4];
-  f32 jump_hold_duration; // 0xdc
-  char pade0[0x13c - 0xe0];
-  u32 flags_13c;
-  char pad140[4];
-  u32 flags_144;
-  u32 flags_148;
-  char pad14c[0x22b - 0x14c];
-  u8 hover_fall_mode; // 0x22b
-};
-struct CharacterData {
-  char pad0[4];
-  u32 model_flags; // 0x4
-  char pad8[0x24 - 8];
-  CharacterConfig *config; // 0x24
-};
-struct JumpPad {
-  void *bound_pad; // 0x0
-  char pad4[4];
-  u32 pressed; // 0x8
-  char padc[0x28 - 0xc];
-  f32 input_magnitude; // 0x28
-};
-struct JumpVehicle {
-  char pad0[0x14];
-  u8 flags_14;
-};
-struct GameObject_s {
-  char pad0[8];
-  char anim_packet[0x50 - 8];
-  Unk005cfd70Res *character_model; // 0x50
-  CharacterData *character_data;   // 0x54
-  u16 facing_angle;
-  u16 movement_facing_angle;
-  nuvec_s position;
-  nuvec_s velocity; // 0x68
-  char pad74[0x80 - 0x74];
-  nuvec_s collision_position; // 0x80
-  nuvec_s start_position;     // 0x8c
-  char pad98[0xa8 - 0x98];
-  f32 origin_scale;
-  char padac[0x17c - 0xac];
-  f32 collision_min_y; // 0x17c
-  char pad180[0x1e0 - 0x180];
-  f32 bounds_half_height; // 0x1e0
-  char pad1e4[0x1fc - 0x1e4];
-  u32 flags_1fc;
-  char pad200[0x220 - 0x200];
-  f32 water_height; // 0x220
-  char pad224[0x246 - 0x224];
-  u16 movement_angle;
-  char pad248[0x24d - 0x248];
-  u8 ground_flags; // 0x24d
-  char pad24e;
-  i8 ground_layer; // 0x24f
-  char pad250;
-  i8 context_251;
-  u8 is_underwater; // 0x252
-  u8 b253;
-  char pad254[0x418 - 0x254];
-  i32 path_target;
-  char pad41c[0x480 - 0x41c];
-  u32 ai_flags;
-  char pad484[0x94c - 0x484];
-  nuvec_s external_force;
-  nuvec_s launch_origin;
-  char pad964[0x978 - 0x964];
-  f32 jump_press_timer; // 0x978
-  char pad97c[0x98c - 0x97c];
-  f32 context_timer;
-  char pad990[0x998 - 0x990];
-  f32 context_duration;
-  char pad99c[0x9a4 - 0x99c];
-  f32 jump_start_height; // 0x9a4
-  i32 targets_9a8[3];    // 0x9a8
-  char pad9b4[0x9bc - 0x9b4];
-  nuvec_s *big_jump_destination;
-  char pad9c0[0x9d0 - 0x9c0];
-  i16 context_animation;
-  char pad9d2[0x9d7 - 0x9d2];
-  u8 landing_followup; // 0x9d7
-  char pad9d8;
-  u8 context_phase;
-  u8 big_jump_animation;
-  i8 character_context;
-  char pad9dc[0x9de - 0x9dc];
-  i8 b9de;
-  u8 action_movement_state; // 0x9df
-  u8 jump_sequence;         // 0x9e0
-  char pad9e1[0x9e4 - 0x9e1];
-  u32 context_variant_flags;
-  char pad9e8[0x9f8 - 0x9e8];
-  char mini_anim_packet[0x112c - 0x9f8]; // 0x9f8
-  JumpPad *pad;                          // 0x112c
-  char pad1130[0x1144 - 0x1130];
-  JumpVehicle *vehicle; // 0x1144
-  char pad1148[0x11b8 - 0x1148];
-  void *airborne_collision_target; // 0x11b8
-  char pad11bc[0x11c0 - 0x11bc];
-  f32 ground_contact_grace_timer; // 0x11c0
-  f32 jump_reentry_timer;         // 0x11c4
-  f32 airborne_input_timer;       // 0x11c8
-  char pad11cc[0x11d4 - 0x11cc];
-  f32 communicate_blend; // 0x11d4
-  char pad11d8[0x11e4 - 0x11d8];
-  f32 delayed_turn_timer; // 0x11e4
-  char pad11e8[0x1204 - 0x11e8];
-  f32 quick_shoot_timer; // 0x1204
-  char pad1208[0x1210 - 0x1208];
-  f32 jump_variant_timer; // 0x1210
-  f32 jump_chain_timer;   // 0x1214
-  char pad1218[0x123c - 0x1218];
-  f32 fall_animation_timer; // 0x123c
-  char pad1240[0x127c - 0x1240];
-  f32 f127c;
-  char pad1280[0x12f8 - 0x1280];
-  u16 current_input_angle; // 0x12f8
-  char pad12fa[0x130c - 0x12fa];
-  u32 flags_130c;
-  u32 flags_1310;
-  char pad1314[0x131c - 0x1314];
-  u8 jump_variant_state; // 0x131c
-  char pad131d[0x1324 - 0x131d];
-  u8 action_suppressed; // 0x1324
-  char pad1325[0x132a - 0x1325];
-  u8 slam_effect; // 0x132a
-  char pad132b[0x140c - 0x132b];
-  u32 flags_140c;
-  u32 flags_1410;
-  u32 flags_1414;
-  u32 flags_1418;
-  char pad141c[0x1434 - 0x141c];
-  f32 big_jump_height;
-  char pad1438[0x1524 - 0x1438];
-  f32 character_bottom;
-  char pad1528[0x1570 - 0x1528];
-  f32 fall_acceleration_timer; // 0x1570
-  char pad1574[0x159c - 0x1574];
-  i16 terrain_contact_mask; // 0x159c
-  char pad159e[0x15b0 - 0x159e];
-  i16 id;
-  char pad15b2[0x15c0 - 0x15b2];
-  u8 contact_count; // 0x15c0
-  char pad15c1[0x1640 - 0x15c1];
-  i16 jump_animation; // 0x1640
-  i16 land_animation; // 0x1642
-};
 i32 Unk005cf990(char *obj);
 i32 Unk005cf9e0(char *obj);
 
@@ -238,7 +49,7 @@ void *g_unk00abe2dc = 0;
 // GLOBAL: LEGOBATMAN 0x00abe2e0
 void *g_unk00abe2e0 = 0;
 // GLOBAL: LEGOBATMAN 0x00abe2e4
-i32 (*g_unk00abe2e4)(Unk5cfc30Obj *) = 0;
+i32 (*g_unk00abe2e4)(GameObject_s *) = 0;
 // GLOBAL: LEGOBATMAN 0x00abe2e8
 i32 (*g_unk00abe2e8)(GameObject_s *, i32) = 0;
 // GLOBAL: LEGOBATMAN 0x00abe2ec
@@ -421,7 +232,7 @@ i32 StartBigJump(GameObject_s *object, nuvec_s *destination, i32 mode,
   if (g_unk009604a0 == -1) {
     return 0;
   }
-  if ((object->character_data->model_flags & 0x200000) != 0) {
+  if ((object->p54->model_flags & 0x200000) != 0) {
     return 0;
   }
   Player_ClearContext(object, 0);
@@ -430,8 +241,8 @@ i32 StartBigJump(GameObject_s *object, nuvec_s *destination, i32 mode,
   object->character_context = (i8)g_unk009604a0;
   object->context_phase = 1;
   object->context_animation = (i16)g_unk00960bd4(object);
-  object->context_duration =
-      AnimDuration((i16)object->id, object->context_animation, 0.0f, 0.0f, 0);
+  object->context_duration = AnimDuration(
+      (i16)object->character_id, object->context_animation, 0.0f, 0.0f, 0);
   if (object->context_duration == 0.0f) {
     object->context_duration = 1.0f;
     object->context_animation = g_unk009618d0;
@@ -443,14 +254,14 @@ i32 StartBigJump(GameObject_s *object, nuvec_s *destination, i32 mode,
   object->context_timer = 0.0f;
   object->launch_origin = *destination;
   object->big_jump_destination = use_dest ? destination : 0;
-  object->launch_origin.y -= object->character_bottom * object->origin_scale;
+  object->launch_origin.y -= object->bottom1524 * object->scale;
   object->movement_angle = object->facing_angle =
       object->movement_facing_angle =
           NuAtan2D(destination->x - object->external_force.x,
                    destination->z - object->external_force.z);
-  object->flags_1410 = (object->flags_1410 & ~0x20000) | ((mode & 1) << 17);
+  object->flags1410 = (object->flags1410 & ~0x20000) | ((mode & 1) << 17);
   PlayJumpSfx((GameObject_s *)object, 2);
-  object->ai_flags |= 0x2000000;
+  object->flags480 |= 0x2000000;
   object->path_target = 0;
   object->big_jump_height = height;
   if (height < 0.0f) {
@@ -461,30 +272,30 @@ i32 StartBigJump(GameObject_s *object, nuvec_s *destination, i32 mode,
 }
 
 // FUNCTION: LEGOBATMAN 0x005cfc30
-void FUN_005cfc30(Unk5cfc30Obj *obj, nuvec_s *start, nuvec_s *end) {
+void FUN_005cfc30(GameObject_s *obj, nuvec_s *start, nuvec_s *end) {
   i32 joint;
   if (g_unk00abe2e4 != 0 && g_unk00abe2e4(obj)) {
-    start->x = obj->f80;
-    start->z = obj->f88;
+    start->x = obj->collision_position.x;
+    start->z = obj->collision_position.z;
   } else {
-    joint = (i8)obj->p54->p24[0x1f8];
+    joint = obj->p54->p24->locators1f8[0];
     if (joint == -1 || obj->b258 == 0 || obj->p50 == 0 ||
-        obj->p50->slots[joint] == 0) {
-      start->x = obj->f5c;
-      start->z = obj->f64;
+        obj->p50->locator_present[joint] == 0) {
+      start->x = obj->position.x;
+      start->z = obj->position.z;
     } else {
-      start->x = obj->locators[joint].translation.x;
-      start->z = obj->locators[joint].translation.z;
+      start->x = obj->locator_mtx[joint].m[12];
+      start->z = obj->locator_mtx[joint].m[14];
     }
   }
   start->y = obj->f21c;
   if (end != 0) {
-    joint = (i8)obj->p54->p24[0x1f9];
+    joint = obj->p54->p24->locators1f8[1];
     if (joint == -1 || obj->b258 == 0 || obj->p50 == 0 ||
-        obj->p50->slots[joint] == 0) {
+        obj->p50->locator_present[joint] == 0) {
       *end = *start;
     } else {
-      *end = obj->locators[joint].translation;
+      *end = *(nuvec_s *)&obj->locator_mtx[joint].m[12];
     }
   }
 }
@@ -962,9 +773,7 @@ i32 FUN_005d0910(struct JObj *object) {
 extern GameObject_s *Player[8];
 
 #define HASFLAGS005D0A60(obj, flags)                                           \
-  ((obj) &&                                                                    \
-   (*(u32 *)(*(char **)((char *)(obj)->character_data + 0x24) + 0x13c) &       \
-    (flags)))
+  ((obj) && (*(u32 *)(*(char **)((char *)(obj)->p54 + 0x24) + 0x13c) & (flags)))
 
 // FUNCTION: LEGOBATMAN 0x005d0a60
 i32 FUN_005d0a60(void) {
@@ -1203,19 +1012,18 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
   if (FUN_005d0ab0((char *)object)) {
     return;
   }
-  if ((object->flags_1310 & 0x8000) != 0) {
+  if ((object->flags1310 & 0x8000) != 0) {
     return;
   }
   force_flip = -1;
   world = WorldInfo_CurrentlyActive();
   flip_kind = 0;
-  player_flag = (object->flags_1fc >> 7) & 1;
-  if (player_flag != 0 || (object->flags_140c & 0x1000) != 0) {
-    if (g_unk00961954 != -1 &&
-        object->character_model->list[g_unk00961954] != 0) {
+  player_flag = (object->flags1fc >> 7) & 1;
+  if (player_flag != 0 || (object->flags140c & 0x1000) != 0) {
+    if (g_unk00961954 != -1 && object->p50->animations[g_unk00961954] != 0) {
       flip_kind = 1;
     } else if ((animation_set & 2) != 0 && g_unk0096194c != -1 &&
-               object->character_model->list[g_unk0096194c] != 0) {
+               object->p50->animations[g_unk0096194c] != 0) {
       flip_kind = 2;
     }
   }
@@ -1239,13 +1047,13 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
     }
     if (object->character_context == g_unk00960514) {
       if ((object->context_variant_flags & 0x40) == 0) {
-        frame = AnimListFrame((CHARACTERMODEL_s *)object->character_model,
+        frame = AnimListFrame((CHARACTERMODEL_s *)object->p50,
                               object->context_animation, 0);
         if (frame > 0.0f) {
           f32 *time = AnimPlaying((ANIMPACKET_s *)object->anim_packet,
                                   object->context_animation, 1, 0);
           if (time != 0 && *time >= frame) {
-            if ((object->character_data->model_flags & 8) != 0) {
+            if ((object->p54->model_flags & 8) != 0) {
               FUN_0063a5a0((Unk0063a5a0View *)object, 1);
             } else {
               Unk005cf690((char *)object);
@@ -1270,17 +1078,15 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
         (g_unk00960520 == -1 || object->character_context != g_unk00960520)) {
       goto jump_takeoff;
     }
-    if (((object->flags_1fc >> 7) & 1) != 0 &&
-        object->pad->input_magnitude > 0.0f &&
-        (object->flags_1310 & 0x4000) == 0 && object->landing_followup == 0 &&
+    if (((object->flags1fc >> 7) & 1) != 0 && object->p112c->f28 > 0.0f &&
+        (object->flags1310 & 0x4000) == 0 && object->landing_followup == 0 &&
         g_unk00960520 != -1 && object->character_context == g_unk00960520 &&
         object->context_phase == 1) {
       object->character_context = -1;
       return;
     }
-    if (object->pad->input_magnitude > 0.0f &&
-        (object->flags_1310 & 0x4000) == 0 &&
-        (((object->flags_1fc >> 7) & 1) != 0 ||
+    if (object->p112c->f28 > 0.0f && (object->flags1310 & 0x4000) == 0 &&
+        (((object->flags1fc >> 7) & 1) != 0 ||
          object->character_context != g_unk00960504 ||
          object->context_animation == -1 ||
          (object->context_animation != g_unk009618d4 &&
@@ -1291,7 +1097,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
         (g_unk00960514 == -1 || object->character_context != g_unk00960514) &&
         (g_unk00960518 == -1 || object->character_context != g_unk00960518) &&
         (g_unk00960520 == -1 || object->character_context != g_unk00960520 ||
-         ((object->character_data->config->flags_144 & 0x80000000) != 0 &&
+         ((object->p54->p24->flags144 & 0x80000000) != 0 &&
           !(object->context_phase == 1 && object->landing_followup == 0)))) {
       object->character_context = -1;
       return;
@@ -1300,7 +1106,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
       if (jump_pressed != 0) {
         object->landing_followup = 1;
       } else if (action_pressed != 0 && g_unk009619d0 != -1 &&
-                 object->character_model->list[g_unk009619d0] != 0) {
+                 object->p50->animations[g_unk009619d0] != 0) {
         object->landing_followup = 2;
       }
     }
@@ -1314,7 +1120,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
           object->action_suppressed = 0;
           object->facing_angle = object->movement_facing_angle =
               object->movement_angle =
-                  GamePad_InputAngle(object, (GAMEPAD_s *)object->pad);
+                  GamePad_InputAngle(object, (GAMEPAD_s *)object->p112c);
           StartQuickShoot(object, g_unk009619d0);
           object->quick_shoot_timer = 0.1f;
           return;
@@ -1327,7 +1133,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
       }
       if (g_unk00960514 != -1 && object->character_context == g_unk00960514 &&
           (object->context_variant_flags & 0x40) == 0 &&
-          (object->character_data->model_flags & 8) != 0) {
+          (object->p54->model_flags & 8) != 0) {
         FUN_0063a5a0((Unk0063a5a0View *)object, 1);
       }
       if ((object->character_context == g_unk00960514 ||
@@ -1341,7 +1147,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
       i32 count = ParticlesPerSecond(25.0f, FRAMETIME);
       nuvec_s start;
       nuvec_s end;
-      FUN_005cfc30((Unk5cfc30Obj *)object, &start, &end);
+      FUN_005cfc30(object, &start, &end);
       AddGameDebrisRot(*(APIDEBRISSYS_s **)((char *)world + 0x138), hit_effect,
                        (nuvec_s *)&start, ParticlesPerSecond(20.0f, FRAMETIME),
                        0, 0);
@@ -1359,15 +1165,15 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
   } else if (g_unk0096049c != -1 &&
              object->character_context == g_unk0096049c) {
     if ((object->context_variant_flags & 0x1000) != 0) {
-      object->flags_1310 |= 0x40000;
+      object->flags1310 |= 0x40000;
     }
     if (jump_pressed != 0) {
       object->jump_press_timer = 0.25f;
     } else if (object->jump_press_timer > 0.0f) {
       object->jump_press_timer -= FRAMETIME;
     }
-    if ((object->flags_130c & 0x400000) != 0 && jump_held == 0) {
-      object->flags_130c &= ~0x400000;
+    if ((object->flags130c & 0x400000) != 0 && jump_held == 0) {
+      object->flags130c &= ~0x400000;
     }
     if (object->velocity.y < 0.0f) {
       object->airborne_collision_target = 0;
@@ -1382,10 +1188,9 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
     object->context_timer += FRAMETIME;
     if (object->action_movement_state == 8 &&
         (object->context_variant_flags & 0x8000) == 0 &&
-        object->character_model->list[object->context_animation] != 0 &&
+        object->p50->animations[object->context_animation] != 0 &&
         object->context_timer >= object->context_duration &&
-        g_unk009619c8 != -1 &&
-        object->character_model->list[g_unk009619c8] != 0) {
+        g_unk009619c8 != -1 && object->p50->animations[g_unk009619c8] != 0) {
       object->context_variant_flags |= 0x8000;
     }
     if ((object->action_movement_state == 8 ||
@@ -1413,21 +1218,19 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
       i32 no_judder = 0;
       i32 land_sfx;
       if (player_flag != 0) {
-        object->flags_140c |= 0x8000;
+        object->flags140c |= 0x8000;
       }
-      if (jump_held != 0 && (object->flags_130c & 0x400000) == 0 &&
+      if (jump_held != 0 && (object->flags130c & 0x400000) == 0 &&
           object->action_movement_state != 3 &&
           object->action_movement_state != 4 &&
           object->action_movement_state != 5 &&
           object->action_movement_state != 8) {
-        if ((object->action_movement_state == 1 &&
-             object->pad->input_magnitude > 0.0f &&
-             (object->flags_130c & 0x800000) != 0 &&
+        if ((object->action_movement_state == 1 && object->p112c->f28 > 0.0f &&
+             (object->flags130c & 0x800000) != 0 &&
              abs(RotDiff(object->movement_facing_angle,
                          object->current_input_angle)) > 0x6aaa) ||
-            (object->action_movement_state == 2 &&
-             object->pad->input_magnitude > 0.0f &&
-             (object->flags_130c & 0x800000) != 0 &&
+            (object->action_movement_state == 2 && object->p112c->f28 > 0.0f &&
+             (object->flags130c & 0x800000) != 0 &&
              abs(RotDiff(object->movement_facing_angle,
                          object->current_input_angle)) < 0x1555)) {
           force_flip = 1;
@@ -1437,23 +1240,23 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
       land_sfx = 0;
       if (object->action_movement_state == 3) {
         if (g_unk00960514 != -1 && g_unk009619b8 != -1 &&
-            object->character_model->list[g_unk009619b8] != 0) {
-          if ((object->character_data->config->flags_13c & 0x800000) != 0) {
+            object->p50->animations[g_unk009619b8] != 0) {
+          if ((object->p54->p24->flags13c & 0x800000) != 0) {
             GameCam_Judder(GameCam, 0.5f, 0,
                            (nuvec_s *)&object->collision_position);
           }
-          NewRumble((nupad_s *)object->pad->bound_pad, 0.3f, 0);
+          NewRumble((nupad_s *)object->p112c->pad0, 0.3f, 0);
           object->character_context = (i8)g_unk00960514;
           object->context_animation = g_unk009619b8;
           object->context_timer = AnimDuration(
-              object->id, object->context_animation, 0.0f, 0.0f, 1);
+              object->character_id, object->context_animation, 0.0f, 0.0f, 1);
           object->context_variant_flags &= ~0x40;
           object->jump_reentry_timer = 0.0f;
           if (!restart_jump) {
             ResetAnimPacket((ANIMPACKET_s *)object->anim_packet, -1);
           }
-          if ((object->character_data->config->flags_148 & 0x200) != 0 &&
-              (object->flags_1418 & 0x400000) == 0) {
+          if ((object->p54->p24->flags148 & 0x200) != 0 &&
+              (object->flags1418 & 0x400000) == 0) {
             if (object->ground_flags != 0) {
               PlayLandSfx(object, 0, 0);
             }
@@ -1461,16 +1264,16 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
           } else {
             land_sfx = 1;
           }
-          if ((object->character_data->model_flags & 8) == 0 &&
-              AnimListFrame((CHARACTERMODEL_s *)object->character_model,
+          if ((object->p54->model_flags & 8) == 0 &&
+              AnimListFrame((CHARACTERMODEL_s *)object->p50,
                             object->context_animation, 0) == 0.0f) {
             Unk005cf690((char *)object);
           }
           no_judder = 1;
         } else {
-          if ((object->character_data->model_flags & 8) == 0) {
+          if ((object->p54->model_flags & 8) == 0) {
             FUN_0063a750((struct Unk63a750Obj *)object,
-                         (struct Unk63a750Obj *)object->targets_9a8[0],
+                         (struct Unk63a750Obj *)object->force_target,
                          g_unk00965608, g_unk00965608);
           }
           object->character_context = -1;
@@ -1481,18 +1284,18 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
         }
       } else if (object->action_movement_state == 4 && g_unk00960518 != -1 &&
                  g_unk009619c0 != -1 &&
-                 object->character_model->list[g_unk009619c0] != 0) {
+                 object->p50->animations[g_unk009619c0] != 0) {
         GameCam_Judder(GameCam, 0.5f, 0,
                        (nuvec_s *)&object->collision_position);
-        NewRumble((nupad_s *)object->pad->bound_pad, 0.75f, 0);
+        NewRumble((nupad_s *)object->p112c->pad0, 0.75f, 0);
         object->slam_effect = (u8)hit_effect;
         if (g_unk00abe2e8 != 0) {
           object->slam_effect = (u8)g_unk00abe2e8(object, hit_effect);
         }
         object->character_context = (i8)g_unk00960518;
         object->context_animation = g_unk009619c0;
-        object->context_timer =
-            AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 1);
+        object->context_timer = AnimDuration(
+            object->character_id, object->context_animation, 0.0f, 0.0f, 1);
         if (object->context_timer <= 0.0f) {
           object->context_timer = 0.75f;
         }
@@ -1505,7 +1308,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
         no_judder = 1;
       } else if (object->action_movement_state == 2 && g_unk00960510 != -1 &&
                  g_unk009618cc != -1 &&
-                 object->character_model->list[g_unk009618cc] != 0) {
+                 object->p50->animations[g_unk009618cc] != 0) {
         if ((object->context_variant_flags & 0x2000) == 0) {
           object->movement_angle += 0x8000;
           object->facing_angle += 0x8000;
@@ -1515,29 +1318,29 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
           }
         }
         object->jump_reentry_timer = 0.0f;
-        if (object->pad->input_magnitude == 0.0f) {
+        if (object->p112c->f28 == 0.0f) {
           object->character_context = (i8)g_unk00960510;
           if ((object->context_variant_flags & 0x2000) != 0 &&
               g_unk00961950 != -1 &&
-              object->character_model->list[g_unk00961950] != 0) {
+              object->p50->animations[g_unk00961950] != 0) {
             object->context_animation = g_unk00961950;
           } else {
             object->context_animation = g_unk009618cc;
           }
           object->context_timer = AnimDuration(
-              object->id, object->context_animation, 0.0f, 0.0f, 1);
+              object->character_id, object->context_animation, 0.0f, 0.0f, 1);
         } else {
           object->character_context = -1;
         }
       } else if (object->action_movement_state == 1 && g_unk0096050c != -1 &&
                  g_unk00961950 != -1 &&
-                 object->character_model->list[g_unk00961950] != 0) {
+                 object->p50->animations[g_unk00961950] != 0) {
         object->jump_reentry_timer = 0.0f;
-        if (object->pad->input_magnitude == 0.0f) {
+        if (object->p112c->f28 == 0.0f) {
           object->character_context = (i8)g_unk0096050c;
           object->context_animation = g_unk00961950;
           object->context_timer = AnimDuration(
-              object->id, object->context_animation, 0.0f, 0.0f, 1);
+              object->character_id, object->context_animation, 0.0f, 0.0f, 1);
           if (!restart_jump) {
             ResetAnimPacket((ANIMPACKET_s *)object->anim_packet, -1);
           }
@@ -1545,13 +1348,13 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
           object->character_context = -1;
         }
       } else if (object->action_movement_state == 8 && g_unk00960520 != -1 &&
-                 object->character_model->list[g_unk009619cc] != 0) {
-        NewRumble((nupad_s *)object->pad->bound_pad, 0.4f, 0);
+                 object->p50->animations[g_unk009619cc] != 0) {
+        NewRumble((nupad_s *)object->p112c->pad0, 0.4f, 0);
         object->character_context = (i8)g_unk00960520;
         object->context_phase = 0;
         object->context_animation = g_unk009619cc;
-        object->context_timer =
-            AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 1);
+        object->context_timer = AnimDuration(
+            object->character_id, object->context_animation, 0.0f, 0.0f, 1);
         object->context_variant_flags &= ~0x40;
         object->jump_reentry_timer = 0.0f;
         if (!restart_jump) {
@@ -1559,24 +1362,24 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
         }
         land_sfx = 4;
         object->landing_followup = 0;
-        if (jump_held != 0 && (object->flags_130c & 0x400000) == 0) {
+        if (jump_held != 0 && (object->flags130c & 0x400000) == 0) {
           object->landing_followup = 1;
         } else if (action_held != 0 && g_unk009619d0 != -1 &&
-                   object->character_model->list[g_unk009619d0] != 0) {
+                   object->p50->animations[g_unk009619d0] != 0) {
           object->landing_followup = 2;
         }
       } else if (object->action_movement_state == 0 &&
                  object->jump_sequence > 1 && g_unk00960508 != -1 &&
                  ((((object->context_variant_flags >> 14) & 1) == 0 &&
                    g_unk009618c0 != -1 &&
-                   object->character_model->list[g_unk009618c0] != 0) ||
+                   object->p50->animations[g_unk009618c0] != 0) ||
                   (((object->context_variant_flags >> 14) & 1) != 0 &&
                    ((g_unk009618c0 != -1 &&
-                     object->character_model->list[g_unk009618c0] != 0) ||
+                     object->p50->animations[g_unk009618c0] != 0) ||
                     (g_unk009618c4 != -1 &&
-                     object->character_model->list[g_unk009618c4] != 0))))) {
+                     object->p50->animations[g_unk009618c4] != 0))))) {
         object->jump_reentry_timer = 0.0f;
-        if (object->pad->input_magnitude == 0.0f) {
+        if (object->p112c->f28 == 0.0f) {
           if (object->fall_animation_timer >= (f64)0.2f &&
               (object->context_variant_flags & 0x80000) == 0) {
             FUN_005cfe60((struct MoveObj *)object, -1);
@@ -1585,17 +1388,17 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
             object->character_context = (i8)g_unk00960508;
             if (((object->context_variant_flags >> 14) & 1) != 0 &&
                 g_unk009618c4 != -1 &&
-                object->character_model->list[g_unk009618c4] != 0) {
+                object->p50->animations[g_unk009618c4] != 0) {
               object->context_animation = g_unk009618c4;
             } else if (g_unk00ac757c != 0 && g_unk00ac757c((char *)object, 0) &&
                        g_unk009619e0 != -1 &&
-                       object->character_model->list[g_unk009619e0] != 0) {
+                       object->p50->animations[g_unk009619e0] != 0) {
               object->context_animation = g_unk009619e0;
             } else {
               object->context_animation = g_unk009618c0;
             }
             object->context_timer = AnimDuration(
-                object->id, object->context_animation, 0.0f, 0.0f, 1);
+                object->character_id, object->context_animation, 0.0f, 0.0f, 1);
             if (!restart_jump) {
               ResetAnimPacket((ANIMPACKET_s *)object->anim_packet, -1);
             }
@@ -1608,8 +1411,8 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
                   object->action_movement_state == 7 ||
                   object->action_movement_state == 9) &&
                  g_unk00960504 != -1 && object->land_animation != -1 &&
-                 object->character_model->list[object->land_animation] != 0 &&
-                 object->pad->input_magnitude == 0.0f) {
+                 object->p50->animations[object->land_animation] != 0 &&
+                 object->p112c->f28 == 0.0f) {
         if (object->fall_animation_timer >= (f64)0.2f &&
             (object->context_variant_flags & 0x80000) == 0) {
           FUN_005cfe60((struct MoveObj *)object, -1);
@@ -1618,13 +1421,13 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
           object->character_context = (i8)g_unk00960504;
           if (g_unk00ac757c != 0 && g_unk00ac757c((char *)object, 0) &&
               g_unk009619dc != -1 &&
-              object->character_model->list[g_unk009619dc] != 0) {
+              object->p50->animations[g_unk009619dc] != 0) {
             object->context_animation = g_unk009619dc;
           } else {
             object->context_animation = object->land_animation;
           }
           object->context_timer = AnimDuration(
-              object->id, object->context_animation, 0.0f, 0.0f, 1);
+              object->character_id, object->context_animation, 0.0f, 0.0f, 1);
           if (object->jump_sequence > 1) {
             object->jump_reentry_timer = 0.0f;
           } else {
@@ -1642,10 +1445,9 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
         }
       }
       PlayLandSfx(object, land_sfx, 0);
-      if (!no_judder &&
-          (object->character_data->config->flags_13c & 0x800000) != 0) {
+      if (!no_judder && (object->p54->p24->flags13c & 0x800000) != 0) {
         GameCam_Judder(0, 0.25f, 0, 0);
-        NewRumble((nupad_s *)object->pad->bound_pad, 0.3f, 0);
+        NewRumble((nupad_s *)object->p112c->pad0, 0.3f, 0);
       }
       if (restart_jump) {
         UpdateLastSafePosition(object);
@@ -1654,29 +1456,29 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
       return;
     }
     if (((action_pressed != 0 &&
-          ((object->character_data->config->flags_148 >> 9) & 1) == 0) ||
-         ((object->pad->pressed & g_unk0095f730) != 0 &&
-          ((object->character_data->config->flags_148 >> 9) & 1) != 0 &&
-          (object->flags_1418 & 0x400000) == 0)) &&
-        object->velocity.y > -1.25f && (object->flags_1418 & 0x20000) == 0 &&
+          ((object->p54->p24->flags148 >> 9) & 1) == 0) ||
+         ((object->p112c->buttons8 & g_unk0095f730) != 0 &&
+          ((object->p54->p24->flags148 >> 9) & 1) != 0 &&
+          (object->flags1418 & 0x400000) == 0)) &&
+        object->velocity.y > -1.25f && (object->flags1418 & 0x20000) == 0 &&
         (object->context_variant_flags & 0x40000) == 0 &&
-        ((((object->character_data->config->flags_148 >> 9) & 1) != 0 &&
-          (object->flags_1418 & 0x400000) == 0) ||
-         object->character_data->config->hover_fall_mode != 0 ||
-         (object->character_data->model_flags & 8) != 0) &&
+        ((((object->p54->p24->flags148 >> 9) & 1) != 0 &&
+          (object->flags1418 & 0x400000) == 0) ||
+         object->p54->p24->hover_fall_mode != 0 ||
+         (object->p54->model_flags & 8) != 0) &&
         object->action_movement_state == 0 &&
         (object->context_variant_flags & 0x8000) == 0 &&
         object->jump_sequence < 2 && g_unk009619b4 != -1 &&
-        object->character_model->list[g_unk009619b4] != 0) {
-      object->targets_9a8[0] = 0;
-      object->targets_9a8[1] = 0;
-      object->targets_9a8[2] = 0;
-      if ((object->character_data->model_flags & 8) != 0) {
-        FUN_005d0bf0((char *)object, 0.0f, object->bounds_half_height);
+        object->p50->animations[g_unk009619b4] != 0) {
+      object->force_target = 0;
+      object->blowup_target = 0;
+      object->p9b0 = 0;
+      if ((object->p54->model_flags & 8) != 0) {
+        FUN_005d0bf0((char *)object, 0.0f, object->height);
       } else {
         FUN_005d0bf0((char *)object, 0.0f,
                      object->velocity.y > 0.0f
-                         ? object->character_data->config->second_jump_height
+                         ? object->p54->p24->second_jump_height
                          : 0.0f);
       }
       return;
@@ -1684,14 +1486,13 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
     if (g_unk00abe2d4 != 0 && (animation_set & 0x10) != 0 &&
         action_pressed != 0 && object->velocity.y > -1.25f &&
         (object->context_variant_flags & 0x48000) == 0 &&
-        (object->flags_1418 & 0x20000) == 0 &&
+        (object->flags1418 & 0x20000) == 0 &&
         ((object->action_movement_state == 0 &&
           (object->jump_sequence == 2 ||
-           (object->character_data->config->flags_148 & 0x40000) != 0)) ||
+           (object->p54->p24->flags148 & 0x40000) != 0)) ||
          object->action_movement_state == 1 ||
          object->action_movement_state == 2) &&
-        g_unk009619bc != -1 &&
-        object->character_model->list[g_unk009619bc] != 0) {
+        g_unk009619bc != -1 && object->p50->animations[g_unk009619bc] != 0) {
       if (FUN_005d02a0((char *)object, g_unk00960bdc) != 0) {
         FUN_005a0300(0, (char *)object, 0, 0);
         if (object->action_movement_state == 1 ||
@@ -1709,13 +1510,13 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
     }
     if (jump_pressed != 0 && (animation_set & 8) != 0 &&
         (object->context_variant_flags & 0x40000) == 0 &&
-        (object->flags_1418 & 0x20000) == 0 &&
+        (object->flags1418 & 0x20000) == 0 &&
         object->action_movement_state == 0 && object->jump_sequence < 2 &&
         object->velocity.y > -1.25f) {
       if (g_unk00960488 != -1 && object->character_context == g_unk00960488) {
         return;
       }
-      if ((object->character_data->config->flags_144 & 0x2000000) != 0) {
+      if ((object->p54->p24->flags144 & 0x2000000) != 0) {
         object->jump_variant_timer = 0.0f;
         object->character_context = -1;
         object->jump_variant_state = 1;
@@ -1723,20 +1524,18 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
         return;
       }
       if ((animation_set & 0x110) == 0 &&
-          (object->character_data->config->flags_13c & 0x40400000) == 0) {
+          (object->p54->p24->flags13c & 0x40400000) == 0) {
         return;
       }
       if ((animation_set & 0x100) != 0) {
         FUN_005cf890((char *)object, g_unk00960bc4, 1);
-        if ((object->flags_1fc & 0x80) != 0) {
+        if ((object->flags1fc & 0x80) != 0) {
           Hint_SetComplete(g_unk00960e18);
         }
       } else if ((animation_set & 0x200) != 0) {
-        FUN_005cf890((char *)object,
-                     object->character_data->config->jump_height, 0);
+        FUN_005cf890((char *)object, object->p54->p24->jump_height, 0);
       } else if ((g_unk00abe2d0 != 0 || object->velocity.y > 0.0f) != 0) {
-        FUN_005cf890((char *)object,
-                     object->character_data->config->second_jump_height, 0);
+        FUN_005cf890((char *)object, object->p54->p24->second_jump_height, 0);
       } else {
         object->velocity.y = 0.0f;
       }
@@ -1747,38 +1546,37 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
       object->jump_sequence++;
       object->context_variant_flags |= 0x4000;
       if ((animation_set & 0x110) != 0 ||
-          (object->character_data->config->flags_13c & 0x400000) != 0) {
+          (object->p54->p24->flags13c & 0x400000) != 0) {
         object->action_movement_state = 0;
         if (g_unk009618bc != -1 &&
-            object->character_model->list[g_unk009618bc] != 0) {
+            object->p50->animations[g_unk009618bc] != 0) {
           object->context_animation = g_unk009618bc;
         } else if (g_unk00ac757c != 0 && g_unk00ac757c((char *)object, 0) &&
                    g_unk009619d8 != -1 &&
-                   object->character_model->list[g_unk009619d8] != 0) {
+                   object->p50->animations[g_unk009619d8] != 0) {
           object->context_animation = g_unk009619d8;
         } else if (g_unk009618b8 != -1 &&
-                   object->character_model->list[g_unk009618b8] != 0) {
+                   object->p50->animations[g_unk009618b8] != 0) {
           object->context_animation = g_unk009618b8;
         } else {
           object->context_animation = object->jump_animation;
         }
         Hint_SetComplete(g_unk00960e98);
-      } else if ((object->character_data->config->flags_13c & 0x40000000) !=
-                     0 &&
-                 (object->flags_1418 & 0x20000) == 0) {
+      } else if ((object->p54->p24->flags13c & 0x40000000) != 0 &&
+                 (object->flags1418 & 0x20000) == 0) {
         object->action_movement_state = 8;
         if (g_unk009619c4 != -1 &&
-            object->character_model->list[g_unk009619c4] != 0) {
+            object->p50->animations[g_unk009619c4] != 0) {
           object->context_animation = g_unk009619c4;
           object->context_duration = AnimDuration(
-              object->id, object->context_animation, 0.0f, 0.0f, 1);
+              object->character_id, object->context_animation, 0.0f, 0.0f, 1);
         } else {
           object->context_duration = 0.5f;
         }
         object->context_variant_flags &= ~0x8000;
       }
       object->context_timer = 0.0f;
-      object->flags_130c |= 0x400000;
+      object->flags130c |= 0x400000;
       PlayJumpSfx((GameObject_s *)object, 1);
       if ((animation_set & 0x10) == 0) {
         object->context_variant_flags |= 0x1000;
@@ -1787,7 +1585,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
   } else if ((animation_set & 0x80) == 0 && g_unk0096049c != -1 &&
              object->f127c == 0.0f && object->fall_acceleration_timer <= 0.0f &&
              (jump_pressed != 0 ||
-              ((object->flags_140c & 0x1000) != 0 && flip_kind != 0)) &&
+              ((object->flags140c & 0x1000) != 0 && flip_kind != 0)) &&
              (object->ground_flags != 0 ||
               object->ground_contact_grace_timer > 0.0f) &&
              ((((Unk005cfd70Info *)CInfo)[object->character_context].flags &
@@ -1796,22 +1594,22 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
                object->character_context == LEGOCONTEXT_TECHNO &&
                Unk5a6520_TestBits((Unk5a6520Obj *)object->big_jump_destination,
                                   8)) ||
-              (((object->flags_1fc >> 7) & 1) != 0 && g_unk009604ac != -1 &&
+              (((object->flags1fc >> 7) & 1) != 0 && g_unk009604ac != -1 &&
                object->character_context == g_unk009604ac &&
-               object->b9de == -1) ||
-              (((object->flags_1fc >> 7) & 1) != 0 && g_unk00960534 != -1 &&
+               object->special_move == -1) ||
+              (((object->flags1fc >> 7) & 1) != 0 && g_unk00960534 != -1 &&
                object->character_context == g_unk00960534 &&
                Unk_00607140((Unk00607140Obj *)object, 0)) ||
-              ((object->flags_1fc & 0x80) != 0 && g_unk009604a8 != -1 &&
+              ((object->flags1fc & 0x80) != 0 && g_unk009604a8 != -1 &&
                object->character_context == g_unk009604a8 &&
                (g_unk009618c8 == -1 ||
-                object->character_model->list[g_unk009618c8] == 0))) &&
+                object->p50->animations[g_unk009618c8] == 0))) &&
              ((animation_set & 4) == 0 ||
               (!(object->jump_chain_timer > 0.0f) &&
                (object->is_underwater == 0 ||
                 object->communicate_blend == 0.0f)))) {
   jump_takeoff:
-    if ((object->character_data->config->flags_144 & 0x2000) != 0) {
+    if ((object->p54->p24->flags144 & 0x2000) != 0) {
       return;
     }
     if (g_unk00abe2d8 != 0 && g_unk00abe2d8(object)) {
@@ -1825,12 +1623,12 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
       }
     }
     FUN_00659fb0((GameObject_s *)object);
-    if ((object->context_251 == 5 || object->context_251 == 4) &&
-        object->vehicle != 0 && (object->vehicle->flags_14 & 0x40) != 0 &&
+    if ((object->surface == 5 || object->surface == 4) && object->p1144 != 0 &&
+        (object->p1144->flags14 & 0x40) != 0 &&
         object->character_context == g_unk00960498) {
       return;
     }
-    if (g_unk00abe2c8 != 0 && (object->flags_1fc & 0x80) != 0) {
+    if (g_unk00abe2c8 != 0 && (object->flags1fc & 0x80) != 0) {
       Hint_SetComplete(g_unk00960e18);
     }
     if (LEGOCONTEXT_WEAPONOUT != -1 &&
@@ -1841,27 +1639,26 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
       FastWeaponIn(object, 0);
     }
     if (object->ground_flags != 0) {
-      object->flags_1414 |= 0x80000000;
+      object->flags1414 |= 0x80000000;
     }
     if (object->jump_reentry_timer <= 0.0f) {
       object->jump_sequence = 0;
     }
     if (flip_kind == 0 ||
         (!(object->delayed_turn_timer > 0.0f) && force_flip != 1 &&
-         (object->flags_140c & 0x1000) == 0)) {
+         (object->flags140c & 0x1000) == 0)) {
       if ((animation_set & 4) != 0) {
         object->action_movement_state = 5;
       } else {
         object->action_movement_state = 0;
       }
       if (g_unk00ac757c != 0 && g_unk00ac757c((char *)object, 0) &&
-          g_unk009619d4 != -1 &&
-          object->character_model->list[g_unk009619d4] != 0) {
+          g_unk009619d4 != -1 && object->p50->animations[g_unk009619d4] != 0) {
         object->context_animation = g_unk009619d4;
       } else {
         object->context_animation = object->jump_animation;
       }
-      object->jump_start_height = object->collision_min_y;
+      object->jump_start_height = object->collision_min.y;
       if ((animation_set & 1) == 0) {
         object->jump_sequence = 0;
       }
@@ -1869,41 +1666,41 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
       if (object->jump_sequence > 1) {
         if (g_unk00ac757c != 0 && g_unk00ac757c((char *)object, 0) &&
             g_unk009619d8 != -1 &&
-            object->character_model->list[g_unk009619d8] != 0) {
+            object->p50->animations[g_unk009619d8] != 0) {
           object->context_animation = g_unk009619d8;
         } else if (g_unk009618b8 != -1 &&
-                   object->character_model->list[g_unk009618b8] != 0) {
+                   object->p50->animations[g_unk009618b8] != 0) {
           object->context_animation = g_unk009618b8;
         } else {
           object->context_animation = object->jump_animation;
         }
-        object->velocity.y = object->character_data->config->second_jump_speed;
+        object->velocity.y = object->p54->p24->second_jump_speed;
         ResetAnimPacket((ANIMPACKET_s *)object->anim_packet,
                         object->context_animation);
         object->context_variant_flags &= ~0x4000;
         if ((animation_set & 0x100) != 0) {
           FUN_005cf890((char *)object, g_unk00960bc4, 1);
-          if ((object->flags_1fc & 0x80) != 0) {
+          if ((object->flags1fc & 0x80) != 0) {
             Hint_SetComplete(g_unk00960e18);
           }
         }
       } else {
         if ((animation_set & 0x40) != 0 &&
             (object->context_animation == -1 ||
-             object->character_model->list[object->context_animation] == 0)) {
+             object->p50->animations[object->context_animation] == 0)) {
           object->context_animation = g_unk009618d0;
         }
         if (object->action_movement_state != 5) {
           ResetAnimPacket((ANIMPACKET_s *)object->anim_packet,
                           object->context_animation);
         }
-        if ((object->flags_1418 & 0x20000) != 0) {
+        if ((object->flags1418 & 0x20000) != 0) {
           object->velocity.y = 0.85f;
         } else {
-          object->velocity.y = object->character_data->config->jump_speed;
+          object->velocity.y = object->p54->p24->jump_speed;
           if ((animation_set & 0x101) == 0x100) {
             FUN_005cf890((char *)object, g_unk00960bc4, 1);
-            if ((object->flags_1fc & 0x80) != 0) {
+            if ((object->flags1fc & 0x80) != 0) {
               Hint_SetComplete(g_unk00960e18);
             }
           }
@@ -1917,24 +1714,23 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
       object->context_animation = g_unk0096194c;
       ResetAnimPacket((ANIMPACKET_s *)object->anim_packet,
                       object->context_animation);
-      object->velocity.y = object->character_data->config->second_jump_speed;
+      object->velocity.y = object->p54->p24->second_jump_speed;
     }
     object->character_context = (i8)g_unk0096049c;
     object->context_timer = 0.0f;
     object->context_variant_flags &= ~0x11000;
     if (object->action_movement_state == 1 && g_unk0096194c != -1 &&
-        object->character_model->list[g_unk0096194c] != 0) {
+        object->p50->animations[g_unk0096194c] != 0) {
       object->context_animation = g_unk0096194c;
     }
-    object->flags_130c |= 0x400000;
+    object->flags130c |= 0x400000;
     object->ground_flags = 0;
     object->terrain_contact_mask = 0;
     object->delayed_turn_timer = 0.0f;
     object->context_variant_flags &= ~0xc0000;
     if ((animation_set & 4) != 0) {
-      object->jump_variant_timer =
-          object->character_data->config->jump_hold_duration;
-      if ((object->flags_1fc & 0x80) == 0) {
+      object->jump_variant_timer = object->p54->p24->jump_hold_duration;
+      if ((object->flags1fc & 0x80) == 0) {
         object->jump_variant_timer = object->jump_variant_timer * 1.5f;
       }
       object->jump_variant_state = 1;
@@ -1944,15 +1740,16 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
     object->context_variant_flags &= ~0x8000;
     PlayJumpSfx((GameObject_s *)object, object->jump_sequence > 1);
     object->jump_press_timer = 0.0f;
-    object->flags_1310 &= ~0x800000;
+    object->flags1310 &= ~0x800000;
     if (object->ground_layer >= 0 && object->ground_layer < 0x11 &&
         (LayerTypes[object->ground_layer].flags & 8) != 0 &&
-        object->collision_min_y < object->water_height && object->b253 != 0) {
+        object->collision_min.y < object->water_height &&
+        object->intersects_water != 0) {
       FUN_00439bf0((SplashObjView *)object,
                    (nuvec_s *)&object->collision_position, 1);
     } else if (object->ground_layer == 6 &&
-               (object->flags_1418 & 0x10000000) != 0 &&
-               (object->character_data->config->flags_13c & 0x4000000) != 0) {
+               (object->flags1418 & 0x10000000) != 0 &&
+               (object->p54->p24->flags13c & 0x4000000) != 0) {
       FUN_005f9090((Unk5f9090View *)object, 1);
     }
   }
@@ -2029,7 +1826,7 @@ void FUN_005d2c50(char *obj) {
         *(f32 *)(obj + 0x68) = *(f32 *)(obj + 0x6c) = *(f32 *)(obj + 0x70) =
             0.0f;
         if (*(u32 *)(obj + 0x1410) & 0x20000) {
-          FUN_005cfc30((Unk5cfc30Obj *)obj, (nuvec_s *)origin, 0);
+          FUN_005cfc30((GameObject_s *)obj, (nuvec_s *)origin, 0);
           AddExplosion((nuvec_s *)origin, 2.0f, 0.4f, (GameObject_s *)obj,
                        *(i8 *)(obj + 0x132a), 0x19, -1);
         }

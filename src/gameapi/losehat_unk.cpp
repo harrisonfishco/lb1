@@ -215,27 +215,28 @@ void FUN_0065bb40(void *vp) {
     for (i32 i = 0; i < 8; i++) {
       GameObject_s *obj = Player[i];
       if (obj != 0 && (obj->flags1fc & 1) && (obj->flags1fc & 0x1000) &&
-          obj->b257 == 0 && (obj->flags1fc & 0x80) && obj->b24d != 0 &&
+          obj->b257 == 0 && (obj->flags1fc & 0x80) && obj->ground_flags != 0 &&
           ObjLandReady((GameObject_s *)obj)) {
         nuvec_s delta;
-        f32 dist = NuVecXZDistSqr(&p->pos, &obj->v80, &delta);
+        f32 dist = NuVecXZDistSqr(&p->pos, &obj->collision_position, &delta);
         f32 range = obj->radius + p->radius + 0.2f;
         if (dist < range * range) {
           nuvec_s forward;
-          NuVecRotateY(&forward, &v001, (u16)obj->facing_angle);
+          NuVecRotateY(&forward, &v001, (u16)obj->movement_facing_angle);
           if (delta.x * forward.x + delta.z * forward.z > 0.0 &&
               (obj->p112c->buttons8 & g_unk0095f730))
             found = 1;
           if (found) {
-            obj->b9db = (char)g_unk009605a0;
+            obj->character_context = (char)g_unk009605a0;
             obj->b9d8 = 0;
             obj->techno = (TECHNO_s *)p;
-            obj->s9d0 = g_unk00961a60;
-            f32 t = AnimDuration(obj->character_id, obj->s9d0, 0.0f, 0.0f, 1);
-            obj->f98c = t;
+            obj->context_animation = g_unk00961a60;
+            f32 t = AnimDuration(obj->character_id, obj->context_animation,
+                                 0.0f, 0.0f, 1);
+            obj->context_timer = t;
             if (t <= 0.0f) {
-              obj->f98c = 0.5f;
-              obj->s9d0 = ClimbDefault;
+              obj->context_timer = 0.5f;
+              obj->context_animation = ClimbDefault;
             }
             if (obj->hat != 0) {
               LoseHat(obj);
