@@ -3,6 +3,7 @@
 
 #include "../batman/gameai_unk.h"
 #include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
@@ -19,6 +20,7 @@
 #include "bolt_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gizaimessage_unk.h"
 #include "timer_unk.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -497,21 +499,10 @@ extern NUGSCN *vehicle_scene;
 extern LEVELDATA *LDataList;
 // GLOBAL: LEGOBATMAN 0x00aca210
 AreaLevelLoad LevelLoad[12] = {0};
-
-struct WORLDINFO_s {
-  u8 pad0[0x80];
-  char config_file[0x84]; // 0x80
-  variptr_u giz_buffer;   // 0x104
-  variptr_u giz_end;      // 0x108
-  u8 pad10c[0x12c - 0x10c];
-  LEVELDATA *current_level; // 0x12c
-  u8 pad130[0x13c - 0x130];
-  void *part_debris_sys; // 0x13c
-  void *current_gscn;    // 0x140
-  u8 pad144[0x2adc - 0x144];
-  i32 page_pp;   // 0x2adc
-  i32 page_part; // 0x2ae0
-};
+struct LEVEL_OBJECT_RUNTIME_s;
+struct GIZMOSYS_s;
+struct Unk_WorldInfo5220;
+struct GIZMOBLOWUP_s;
 extern WORLDINFO_s *WORLD;
 
 // FUNCTION: LEGOBATMAN 0x005fb060
@@ -715,13 +706,6 @@ struct AreaMissionSys {
 };
 
 struct GIZAIMESSAGESYS_s;
-struct GIZAIMESSAGE_s {
-  u8 pad0[0x2c];
-  i8 output_values[8]; // 0x2c
-  i8 output_count;     // 0x34
-  u8 pad35;
-  u16 flags; // 0x36
-};
 
 GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, char const *name,
                                   GIZAIMESSAGE_s *message);

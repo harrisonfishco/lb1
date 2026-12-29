@@ -8,6 +8,7 @@
 #include "../gameapi/apiobject_load.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/climb_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/fadesys_unk.h"
 #include "../gameapi/gameapi_types.h"
@@ -2210,11 +2211,6 @@ static __declspec(noinline) void FUN_00420700(char *obj) {
     Hint_SetComplete(g_unk00960e48);
   }
 }
-
-struct ClimbType_s {
-  u32 flags;
-  char pad[24];
-};
 // GLOBAL: LEGOBATMAN 0x009623b8
 extern struct TERRSURFACE_s SurfaceTypes[32];
 i32 Unk_006370f0(f32 *pos, struct Unk00637080Obj *o);

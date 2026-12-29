@@ -13,6 +13,7 @@
 #include "gameapi_types.h"
 #include "gamemsg_unk.h"
 #include "gameobject_unk.h"
+#include "mission_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x0062d7c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -30,23 +31,9 @@ struct MISSIONDATA_s { // size 0x18 (saga-pc legoapi/world/mission.h)
   i8 index;
   u8 unknown_13[5];
 };
-struct MISSIONSAVE_s;
-typedef struct MISSIONDATA_s MISSIONDATA;
-typedef struct MISSIONSAVE_s MISSIONSAVE;
 
 #include "timer_unk.h"
 
-struct MISSIONSYS_s {
-  MISSIONDATA *missions;       // mission table
-  MISSIONDATA *active_mission; // 0x04 (pointer to the active mission entry)
-  TIMER timer;                 // 0x08
-  MISSIONSAVE *mission_save;   // 0x18
-  u8 count;                    // 0x1c
-  u8 state;                    // 0x1d (mission state)
-  u8 flags;                    // 0x1e
-  u8 character_count;          // 0x1f
-  i16 character_ids[8];        // 0x20
-};
 typedef struct MISSIONSYS_s MISSIONSYS;
 
 void ResetTimer(TIMER_s *, float);

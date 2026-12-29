@@ -16,6 +16,7 @@
 #include "gameobject_unk.h"
 #include "gizmo_unk.h"
 #include "timer_unk.h"
+#include "vtxtc1_unk.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -687,13 +688,6 @@ struct TERRSURFACE_s;
 extern TERRSURFACE_s LayerTypes[17];
 extern "C" f32 EShadY;
 extern "C" i32 EShadowInfo(void);
-struct nuvtx_tc1_s {
-  nuvec_s pnt;
-  nuvec_s nrm;
-  u32 diffuse;
-  f32 u;
-  f32 v;
-};
 struct numtl_s;
 struct Unk5a73d0World;
 void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,

@@ -16,6 +16,7 @@
 #include "gamemsg_unk.h"
 #include "gameobject_unk.h"
 #include "gizmoblowup_unk.h"
+#include "minikit_unk.h"
 #include "timer_unk.h"
 #include <stddef.h>
 #include <string.h>
@@ -70,15 +71,6 @@ struct HUBMINIKITPIECE_s {
   u8 direction; // 0x64
   u8 pad65[2];
   u8 direction_index; // 0x67
-};
-
-struct MINIKIT {
-  nugscn_s *gscn;            // 0x00
-  HUBMINIKITPIECE_s *pieces; // 0x04
-  u8 piece_count;            // 0x08
-  i8 field_0x9;              // 0x09
-  i16 id;                    // 0x0a
-  nuhspecial_s shadow;       // 0x0c
 };
 
 struct MiniKitCharData_s {

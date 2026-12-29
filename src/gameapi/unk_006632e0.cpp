@@ -18,6 +18,7 @@
 #include "area_unk.h"
 #include "emptystring_unk.h"
 #include "gamecamera_unk.h"
+#include "gizaimessage_unk.h"
 #include "gizmo_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
@@ -90,15 +91,6 @@ void Unk_ClearListF28(char *obj) {
   }
 }
 
-struct GIZAIMESSAGE_s {
-  NULISTLNK links;     // 0x00
-  char name[0x20];     // 0x08
-  f32 value;           // 0x28
-  i8 output_values[8]; // 0x2c
-  i8 output_count;     // 0x34
-  u8 field_0x35;
-  u16 flags; // 0x36, bit 0 add as gizmo, bit 1 gizmo added
-};
 struct GIZAIMESSAGESYS_s {
   i32 count;                // 0x00
   GIZAIMESSAGE_s *messages; // 0x04

@@ -6,6 +6,7 @@
 #include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "worldinfo_unk.h"
 // Action_JokerCopter_CathC: per-frame state machine of a scripted character
 // move (seven states in a view at +0x68): it steers the character towards one
 // of four anchor points, with camera shake and a laser beam in between.
@@ -189,11 +190,8 @@ void Cathedral_A_Draw(WORLDINFO_s *world) {
 
 // FUNCTION: LEGOBATMAN 0x00501b70
 void Unk_00501b70(void) {}
-
-struct WORLDINFO_s {
-  char pad0[0x47b4];
-  struct GIZOBSTACLESYS_s *giz_obstacle_sys; // 0x47b4
-};
+struct LEVEL_OBJECT_RUNTIME_s;
+struct Unk_WorldInfo5220;
 struct GIZOBSTACLE_s *GizObstacle_FindByName(struct GIZOBSTACLESYS_s *sys,
                                              char *name);
 

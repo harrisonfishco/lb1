@@ -5,6 +5,7 @@
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/menu_unk.h"
+#include "../gameapi/mission_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
@@ -51,10 +52,6 @@ static f32 NuFabs(f32 f);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct MISSIONSYS_s MISSIONSYS;
-struct MISSIONSYS_s {
-  u8 pad00[0x1c];
-  u8 count; // 0x1c
-};
 
 f32 SeekValF(f32 current, f32 target, f32 rate);
 

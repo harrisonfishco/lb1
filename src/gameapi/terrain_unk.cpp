@@ -5,7 +5,9 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nuplane.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "door_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamelib/terrain_init.h"
@@ -49,6 +51,8 @@ struct cutsys_s {
   CutSceneRecord_unk **records;
   i32 count;
 };
+struct APIOBJECT_s;
+
 struct APIOBJECTSYS_s {
   u32 pad0;
   void *objects; // 0x4
@@ -68,11 +72,7 @@ struct WorldScene_s {
   i32 num_rooms; // 0x74
   u8 *rooms;     // 0x78, 0x18 bytes per room, byte 0x10 bit 2 = visible
 };
-struct DOOR_s {
-  unsigned char pad0[0xd4];
-  nuvec_s pos; // 0xd4
-  unsigned char pade0[0x128 - 0xe0];
-};
+struct DOORSPLINE_s;
 typedef struct WORLDINFO_s {
   char name[0x80];
   char config_file[0x80]; // 0x80

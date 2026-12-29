@@ -7,6 +7,7 @@
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gamepads_unk.h"
+#include "../gameapi/gizaimessage_unk.h"
 #include "../gameapi/menu_unk.h"
 #include "../gameapi/playerprogress_unk.h"
 #include "../gameapi/statuspacket_unk.h"
@@ -271,14 +272,6 @@ struct Mission004aee90 {
   i32 state; // 0xc
 };
 
-struct GIZAIMESSAGE_s {
-  u8 pad0[0x28];
-  f32 value;           // 0x28
-  i8 output_values[8]; // 0x2c
-  i8 output_count;     // 0x34
-  u8 pad35;
-  u16 flags; // 0x36
-};
 struct MissionSys004b01d0 {
   u8 pad0[0x1d];
   i8 state; // 0x1d

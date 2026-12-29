@@ -21,6 +21,7 @@
 #include "../batman/leveldata_unk.h"
 #include "../nu2api/numath/numtx.h"
 #include "gamecamera_unk.h"
+#include "hint_unk.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -836,12 +837,6 @@ void ResetShadowMapRendering();
 extern i32 g_unk00960df0;
 // GLOBAL: LEGOBATMAN 0x00960df4
 extern i32 g_unk00960df4;
-
-struct HINT_s {
-  i16 id; // 0x00
-  u8 pad2[0x16 - 2];
-  u8 b16; // 0x16
-};
 
 // FUNCTION: LEGOBATMAN 0x0063c180
 i32 GizDig_UpdateHint(HINT_s *hint) {

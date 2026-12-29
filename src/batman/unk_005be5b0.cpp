@@ -4,6 +4,7 @@
 
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/area_unk.h"
+#include "../gameapi/bolttype_unk.h"
 #include "../gameapi/customiser_settings_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
@@ -21,6 +22,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
 #include "leveldata_unk.h"
+#include "worldapiobjsys_unk.h"
 #include "worldinfo_unk.h"
 #include <string.h>
 
@@ -1143,23 +1145,8 @@ extern i32 g_unk00aca8f8;
 extern nuvec_s v001;
 
 struct BTWorld_s;
-struct BoltTypeKw_s {
-  u8 pad0[0x58];
-  unsigned __int64 flags; // 0x58
-  u8 pad60[0x64 - 0x60];
-  f32 target_dist_near; // 0x64, squared
-  f32 target_dist_mid;  // 0x68, squared
-  u16 target_deg_near;  // 0x6c
-  u16 target_deg_mid;   // 0x6e
-  u16 target_deg_far;   // 0x70
-};
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 i32 Arcade_GetMode(u32 *flags);
-
-struct Unk_WorldApiObjSys {
-  u8 pad0[8];
-  unsigned __int64 line_of_sight[64]; // 0x8, bit per object index
-};
 
 i32 SpecialMove_VictimIgnoreAttacks(GameObject_s *object);
 

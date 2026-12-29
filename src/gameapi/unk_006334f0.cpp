@@ -32,21 +32,11 @@
 #include "gamecamera_unk.h"
 #include "gamemsg_unk.h"
 #include "gameobject_unk.h"
+#include "gizmopickup_unk.h"
 #include "playeritems_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
-
-struct GIZMOPICKUPSYS_s {
-  GIZMOPICKUPTYPE_s *types; // 0x00
-  u8 pad4[0x8 - 0x4];
-  u16 count; // 0x08
-  u8 pada;
-  i8 type_b; // 0x0b
-  i8 type_c; // 0x0c
-  i8 type_d; // 0x0d
-  i8 type_e; // 0x0e
-};
 struct Unk0093e5a4;
 extern Unk0093e5a4 g_unk0093e5a4;
 

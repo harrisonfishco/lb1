@@ -32,6 +32,7 @@
 #include "../gameapi/headtarget.h"
 #include "../gameapi/sfx_unk.h"
 #include "../nu2api/nu3d/nuhspecial.h"
+#include "cinfoentry_unk.h"
 #include "move_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x00851018
@@ -4210,11 +4211,6 @@ struct Unk004bf280View {
 struct Unk0042f410Obj;
 i32 FUN_0042f410(Unk0042f410Obj *o);
 i32 CannotKill(struct Obj005dfb50 *obj);
-
-struct CInfoEntry {
-  char pad0[8];
-  u64 flags;
-};
 struct Unk4bf140Lim {
   char pad0[0x13c];
   u32 f13c;

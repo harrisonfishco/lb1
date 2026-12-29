@@ -4,8 +4,10 @@
 #include "../gameapi/emptystring_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numusic/sfx_id.h"
 
+#include "../gameapi/detonator_unk.h"
 #include "../nu2api/nucore/common.h"
 
 #include <stddef.h>
@@ -164,25 +166,6 @@ struct APICHARSYS_s {
   i16 *playermodelids;      // 0x1c
 };
 
-struct DETONATORTYPE_s {
-  u8 pad00[0x1e];
-  i16 unk1e;
-  i16 unk20;
-  i16 unk22;
-  i16 unk24;
-  i16 unk26;
-  i16 unk28;
-  i16 unk2a;
-  u8 pad2c[0x40 - 0x2c];
-};
-
-struct DETONATORSYS_s {
-  u8 pad00[4];
-  DETONATORTYPE_s types[3]; // 0x04
-  u8 padc4;
-  u8 type_count; // 0xc5
-};
-
 i32 GameAudio_GetSfxId(i32 sfx);
 void AddSfxIdUnique0059f2d0(i32 sfx, i32 *list, i32 *count, i32 max);
 void AddLevelSfxFromName(char *sfx_name, i32 *sfx_ids, i32 *sfx_count,
@@ -322,16 +305,16 @@ void SetLevelSfxBits(WORLDINFO_s *world) {
     AddSfxIdUnique0059f2d0(0x9d, sfx_ids, &sfx_count, 0x400);
     AddSfxIdUnique0059f2d0(0xc6, sfx_ids, &sfx_count, 0x400);
     if (Detonator != NULL) {
-      for (i = 0; i < Detonator->type_count; i++) {
-        AddSfxIdUnique0059f2d0(Detonator->types[i].unk1e, sfx_ids, &sfx_count,
+      for (i = 0; i < Detonator->bomb_count; i++) {
+        AddSfxIdUnique0059f2d0(Detonator->bombs[i].u1e, sfx_ids, &sfx_count,
                                0x400);
-        AddSfxIdUnique0059f2d0(Detonator->types[i].unk20, sfx_ids, &sfx_count,
+        AddSfxIdUnique0059f2d0(Detonator->bombs[i].u20, sfx_ids, &sfx_count,
                                0x400);
-        AddSfxIdUnique0059f2d0(Detonator->types[i].unk22, sfx_ids, &sfx_count,
+        AddSfxIdUnique0059f2d0(Detonator->bombs[i].u22, sfx_ids, &sfx_count,
                                0x400);
-        AddSfxIdUnique0059f2d0(Detonator->types[i].unk24, sfx_ids, &sfx_count,
+        AddSfxIdUnique0059f2d0(Detonator->bombs[i].u24, sfx_ids, &sfx_count,
                                0x400);
-        AddSfxIdUnique0059f2d0(Detonator->types[i].unk26, sfx_ids, &sfx_count,
+        AddSfxIdUnique0059f2d0(Detonator->bombs[i].u26, sfx_ids, &sfx_count,
                                0x400);
       }
     }

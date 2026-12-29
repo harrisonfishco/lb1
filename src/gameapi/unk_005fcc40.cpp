@@ -22,6 +22,7 @@
 #include "../nu2api/numath/nuvec.h"
 #include "area_unk.h"
 #include "gameobject_unk.h"
+#include "hint_unk.h"
 #include <stddef.h>
 
 struct Unk5ff920Mtl {
@@ -1086,11 +1087,6 @@ void ZipUps_Update(void *world_ptr, void *unused, f32 dt) {
     }
   }
 }
-
-struct HINT_s {
-  u8 pad00[0x16];
-  u8 b16; // 0x16
-};
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 i32 ActivePlayerInRange(nuvec_s *position, float range_squared,

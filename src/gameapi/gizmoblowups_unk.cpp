@@ -14,47 +14,15 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "addpart_unk.h"
+#include "bolttype_unk.h"
 #include "emptystring_unk.h"
 #include "gamecamera_unk.h"
 #include "gamemsg_unk.h"
 #include "gizmo_unk.h"
 #include "gizmoblowup_unk.h"
+#include "gizmoblowuptype_unk.h"
 #include "timer_unk.h"
 #include <string.h>
-
-struct GIZMOBLOWUPTYPE_s {
-  nuhspecial_s emit_specials[4]; // 0x00
-  nuhspecial_s animated_special; // 0x30
-  nuhspecial_s decal_special;    // 0x3c
-  nuhspecial_s shadow_special;   // 0x48
-  nuhspecial_s burst_special;    // 0x54
-  u8 pad60[0x78 - 0x60];
-  f32 f78;                   // 0x78
-  u32 animation_flags;       // 0x7c
-  i32 effect_flags;          // 0x80
-  f32 f84;                   // 0x84
-  f32 animation_start_frame; // 0x88
-  f32 animation_end_frame;   // 0x8c
-  f32 animation_base_frame;  // 0x90
-  f32 f94;                   // 0x94
-  f32 f98;                   // 0x98
-  f32 f9c;                   // 0x9c
-  u8 pada0[0xa4 - 0xa0];
-  i16 particle_types[9];          // 0xa4
-  u16 count;                      // 0xb6
-  u8 anti_node_data[0xdc - 0xb8]; // 0xb8
-  char name[0x20];                // 0xdc
-  u8 bfc;                         // 0xfc
-  u8 bfd;                         // 0xfd
-  u8 bfe;                         // 0xfe
-  i8 bff;                         // 0xff
-  u8 b100;                        // 0x100
-  u8 pad101[0x102 - 0x101];
-  i16 sfx0; // 0x102
-  i16 sfx1; // 0x104
-  i8 b106;  // 0x106
-  u8 pad107[0x10c - 0x107];
-};
 struct bolt_s;
 struct MoveObj;
 void GizmoBlowUp_PlaySfx(GIZMOBLOWUP_s *blowup, nuvec_s *position);
@@ -2815,17 +2783,6 @@ GIZMOBLOWUP_s *FUN_005dda90(f32 *pos, f32 *dir, f32 radius, i32 angle, i32 xz,
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 struct BTWorld_s;
 
-struct BoltTypeKw_s {
-  u8 pad0[0x58];
-  u64 flags; // 0x58
-  u8 pad60[0x64 - 0x60];
-  f32 near_dist;  // 0x64
-  f32 mid_dist;   // 0x68
-  u16 near_angle; // 0x6c
-  u16 mid_angle;  // 0x6e
-  u16 far_angle;  // 0x70
-};
-
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 // GLOBAL: LEGOBATMAN 0x0095fd2c
@@ -2908,12 +2865,12 @@ void *FUN_005ddcd0(GameObject_s *object_, nuvec_s *position, nuvec_s *direction,
       delta.y = 0.0f;
     NuVecNorm(&delta, &delta);
     dot = NuVecDot(&delta, &aim);
-    if (distance < bolt->near_dist && directional != 0)
-      angle = bolt->near_angle;
-    else if (distance < bolt->mid_dist)
-      angle = bolt->mid_angle;
+    if (distance < bolt->target_dist_near && directional != 0)
+      angle = bolt->target_deg_near;
+    else if (distance < bolt->target_dist_mid)
+      angle = bolt->target_deg_mid;
     else
-      angle = bolt->far_angle;
+      angle = bolt->target_deg_far;
     if (!(dot > NuCosApprox(angle)) || !(distance < nearest_distance))
       continue;
     if (object != NULL &&

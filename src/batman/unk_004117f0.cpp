@@ -1,6 +1,7 @@
 // batman/unk_004117f0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/climb_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -754,15 +755,6 @@ static i32 FUN_00413080(void *system, void *packet, Object00412f80 *object) {
   }
   return 1;
 }
-
-typedef struct climb_slot_s { // size 0x20
-  nuvec_s normal;             // 0x00
-  f32 impact_x;               // 0x0c
-  f32 impact_z;               // 0x10
-  AIPATHCNX_s *connection;    // 0x14
-  AIPATH_s *path;             // 0x18
-  u32 flags;                  // 0x1c
-} CLIMB_SLOT;
 typedef struct climb_system_s CLIMB_SYSTEM;
 CLIMB_SLOT *FindClimbObject(CLIMB_SYSTEM *system, AIPATHCNX_s *connection);
 

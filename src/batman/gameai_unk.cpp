@@ -8,6 +8,8 @@
 #include "../gameapi/ai/aisys_alloc.h"
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/area_unk.h"
+#include "../gameapi/bolttype_unk.h"
+#include "../gameapi/climb_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gamemsg_unk.h"
@@ -1460,20 +1462,6 @@ static i32 GameAIWallShuffle(WallShuffleObj *object) {
   object->movement_position.z = object->position.z + movement.z;
   return 1;
 }
-
-typedef struct climb_slot_s { // size 0x20
-  nuvec_s normal;             // 0x00
-  f32 impact_x;               // 0x0c
-  f32 impact_z;               // 0x10
-  AIPATHCNX_s *connection;    // 0x14
-  AIPATH_s *path;             // 0x18
-  u32 flags;                  // 0x1c
-} CLIMB_SLOT;
-typedef struct climb_system_s { // size 0x8
-  struct climb_slot_s *objects; // 0x0
-  u16 count;                    // 0x4
-  u16 capacity;                 // 0x6
-} CLIMB_SYSTEM;
 CLIMB_SLOT *FindClimbObject(CLIMB_SYSTEM *system, AIPATHCNX_s *connection);
 f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out, i32 *a, i32 *b, f32 *c,
                  f32 *d, f32 *e);
@@ -5484,11 +5472,6 @@ struct GameAIWorld {
 };
 #define GAME_AI_WORLD ((GameAIWorld *)WORLD)
 #define GAME_AI_PLAYER(index) ((GameAIObj *)Player[index])
-struct BoltTypeKw_s {
-  u8 pad0[0x10];
-  f32 speed;    // 0x10
-  f32 lifetime; // 0x14
-};
 BoltTypeKw_s *BoltType_FindByID(i32 id, struct BTWorld_s *world);
 i32 PlayerItems_GetSlotValue(GameObject_s *obj, i32 fallback);
 i32 Unk_FindItemIndex(char *item);
@@ -6133,7 +6116,7 @@ void FUN_00449ff0(void) {
           bolt = BoltType_FindByID(bolt_id, (struct BTWorld_s *)WORLD);
           defend = 1;
           if (object->ai_packet.opponent_metric <
-              bolt->speed * bolt->lifetime) {
+              bolt->speed * bolt->duration) {
             NuVecSub(&direction,
                      &object->ai_packet.opponent->collision_position,
                      &object->collision_position);
