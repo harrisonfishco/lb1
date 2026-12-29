@@ -969,7 +969,7 @@ void WorldMap::InitializeLevel(WORLDINFO_s *world) {
     }
     i32 plane = NuMtlSetCurrentRenderPlane(3);
     scene = NuGScnRead(
-        &world->buf104, world->bufEnd108,
+        &world->buffer_ptr, world->buffer_end,
         "stuff\\interactivedisplay\\worldmap\\map_icons\\map_icons.gsc");
     NuMtlSetCurrentRenderPlane(plane);
     char *names[8] = {"minkit_OFF",   "minikit_ON",   "bar_OFF",

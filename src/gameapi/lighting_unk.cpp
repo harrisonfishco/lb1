@@ -792,15 +792,15 @@ void LoadLights(WORLDINFO_s *world, char *path) {
   sprintf(filename, "%s.rtl", path);
   if (NuFileExists(filename)) {
     world->rtl_set = ((void *(*)(char *, variptr_u *, variptr_u))rtlLoadSet)(
-        filename, &world->buf104, world->bufEnd108);
+        filename, &world->buffer_ptr, world->buffer_end);
   } else {
     world->rtl_set = ((void *(*)(char *, variptr_u *, variptr_u))rtlLoadSet)(
-        "levels\\default.rtl", &world->buf104, world->bufEnd108);
+        "levels\\default.rtl", &world->buffer_ptr, world->buffer_end);
   }
   sprintf(filename, "%s.bur", path);
   world->burnset =
       ((void *(*)(char *, variptr_u *, variptr_u))edrtlBurnoutLoad)(
-          filename, &world->buf104, world->bufEnd108);
+          filename, &world->buffer_ptr, world->buffer_end);
 }
 
 i32 rtlDynamicAlloc(void);

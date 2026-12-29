@@ -200,9 +200,9 @@ void *Teleports_ReserveBufferSpace(void *world_ptr) {
   world->teleports = NULL;
   world->teleport_count = 0;
   if (world->current_level->max_teleports > 0) {
-    world->buf104.addr = (world->buf104.addr + 0xf) & ~0xf;
-    world->teleports = (TELEPORT *)world->buf104.void_ptr;
-    world->buf104.addr +=
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 0xf) & ~0xf;
+    world->teleports = (TELEPORT *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr +=
         world->current_level->max_teleports * sizeof(TELEPORT);
   }
   return world->teleports;

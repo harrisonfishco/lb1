@@ -502,9 +502,9 @@ void GizFlock_ConfigureExtras(WORLDINFO_s *world, const char *config,
           NuStrCat(path, ".gsc");
           if (NuStrICmp(parser->word_buf, "BatSwarm") == 0)
             load_swarm = 0;
-          world->buf104.addr = (world->buf104.addr + 3) & ~3;
+          world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
           *(nugscn_s **)g_unk00ad258c =
-              NuGScnRead(&world->buf104, world->bufEnd108, path);
+              NuGScnRead(&world->buffer_ptr, world->buffer_end, path);
         }
       } else {
         NuFParInterpretWord(parser);
@@ -518,9 +518,9 @@ void GizFlock_ConfigureExtras(WORLDINFO_s *world, const char *config,
   }
   NuFParDestroy(parser);
   if (load_swarm != 0 && sys->extra_count < 5) {
-    world->buf104.addr = (world->buf104.addr + 3) & ~3;
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
     sys->extras[sys->extra_count].scene = NuGScnRead(
-        &world->buf104, world->bufEnd108, "stuff\\extra\\BatSwarm.gsc");
+        &world->buffer_ptr, world->buffer_end, "stuff\\extra\\BatSwarm.gsc");
     sys->extras[sys->extra_count].anim_speed = 24.0f;
     sys->extra_count++;
   }
@@ -3012,23 +3012,23 @@ char *FUN_0066b920(GizFlockAllocOwner *owner, u16 value) {
 // FUNCTION: LEGOBATMAN 0x0066b970
 sGizFlockSys *GizFlock_ReserveBufferSpace(WORLDINFO_s *world) {
   sGizFlockSys *sys;
-  sys =
-      (sGizFlockSys *)GameBufferAlloc(&world->buf104, &world->bufEnd108, 0x64);
+  sys = (sGizFlockSys *)GameBufferAlloc(&world->buffer_ptr, &world->buffer_end,
+                                        0x64);
   if (world->current_level->max_flocks > 0) {
     sys->flocks =
-        (GIZFLOCK *)GameBufferAlloc(&world->buf104, &world->bufEnd108,
+        (GIZFLOCK *)GameBufferAlloc(&world->buffer_ptr, &world->buffer_end,
                                     world->current_level->max_flocks * 0x1d4);
   }
   if ((u16)world->current_level->max_flock_creatures > 0) {
     sys->creatures = (GIZFLOCKCREATURE *)GameBufferAlloc(
-        &world->buf104, &world->bufEnd108,
+        &world->buffer_ptr, &world->buffer_end,
         (u16)world->current_level->max_flock_creatures * 0x38);
   }
   i32 points = world->current_level->max_dynamic_flock_antinodes +
                world->current_level->max_flock_antinodes + g_unk00ad2591;
   if (points != 0) {
     sys->points = (GIZFLOCKPOINT *)GameBufferAlloc(
-        &world->buf104, &world->bufEnd108, points * 0x60);
+        &world->buffer_ptr, &world->buffer_end, points * 0x60);
     sys->points_top = sys->points + world->current_level->max_flock_antinodes;
   }
   sys->dyn_point_cap =
@@ -3036,13 +3036,13 @@ sGizFlockSys *GizFlock_ReserveBufferSpace(WORLDINFO_s *world) {
   sys->dyn_flock_cap = world->current_level->max_dynamic_flocks + g_unk00ad2590;
   if (sys->dyn_flock_cap != 0) {
     sys->dyn_flocks = (GIZFLOCK *)GameBufferAlloc(
-        &world->buf104, &world->bufEnd108, sys->dyn_flock_cap * 0x1d4);
+        &world->buffer_ptr, &world->buffer_end, sys->dyn_flock_cap * 0x1d4);
   }
   sys->dyn_creature_cap =
       world->current_level->max_dynamic_flock_creatures + g_unk00ad2594;
   if (sys->dyn_creature_cap != 0) {
     sys->dyn_creatures = (GIZFLOCKCREATURE *)GameBufferAlloc(
-        &world->buf104, &world->bufEnd108, sys->dyn_creature_cap * 0x38);
+        &world->buffer_ptr, &world->buffer_end, sys->dyn_creature_cap * 0x38);
   }
   sys->count = 0;
   sys->dyn_count = 0;
@@ -3121,7 +3121,8 @@ i32 GizFlock_Load(void *world_ptr, void *sys_ptr) {
         total += *(i16 *)edSpline_GetSplinePtr((WORLDINFO_s *)world, i);
     }
     if (total > 0) {
-      sys->p30 = GameBufferAlloc(&world->buf104, &world->bufEnd108, total * 4);
+      sys->p30 =
+          GameBufferAlloc(&world->buffer_ptr, &world->buffer_end, total * 4);
       GizFlock_CalcSplineLengths(world);
     }
     version = EdFileReadInt();

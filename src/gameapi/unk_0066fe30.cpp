@@ -106,9 +106,10 @@ void *GizTimer_ReserveBufferSpace(void *world_info) {
   world->giz_timers = NULL;
   world->giz_timer_count = 0;
   if (world->current_level->max_timers > 0) {
-    world->buf104.addr = (world->buf104.addr + 3) & ~3;
-    world->giz_timers = (GIZTIMER *)world->buf104.void_ptr;
-    world->buf104.addr += world->current_level->max_timers * sizeof(GIZTIMER);
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
+    world->giz_timers = (GIZTIMER *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr +=
+        world->current_level->max_timers * sizeof(GIZTIMER);
   }
   return world->giz_timers;
 }
@@ -124,7 +125,7 @@ GIZMO *createGizTimer(void *unused, f32 time, i32 random_time, char *name) {
   timer->random_time = random_time;
   NuStrNCpy(timer->name, name, sizeof(timer->name));
   world->giz_timer_count++;
-  return AddGizmo(world->gizmoSys2b0c, giztimer_gizmotype_id, NULL, timer);
+  return AddGizmo(world->gizmo_sys, giztimer_gizmotype_id, NULL, timer);
 }
 
 // FUNCTION: LEGOBATMAN 0x006700c0

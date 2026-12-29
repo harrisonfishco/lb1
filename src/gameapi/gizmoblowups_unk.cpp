@@ -251,7 +251,7 @@ i32 InitGizmoBlowupTypes(WORLDINFO_s *world) {
   if (world->current_level->max_gizmoblowuptypes == 0)
     return 0;
   world->gizmo_blowup_types = (GIZMOBLOWUPTYPE_s *)GameBufferAlloc(
-      &world->buf104, &world->bufEnd108,
+      &world->buffer_ptr, &world->buffer_end,
       (world->current_level->max_gizmoblowuptypes + 0x40) * 0x10c);
   return world->gizmo_blowup_types != NULL;
 }
@@ -262,9 +262,9 @@ i32 InitGizmoBlowups(WORLDINFO_s *world) {
   world->gizmo_blowup_count = 0;
   if (world->current_level->max_gizmoblowups == 0)
     return 0;
-  world->buf104.addr = (world->buf104.addr + 0xf) & ~0xf;
+  world->buffer_ptr.addr = (world->buffer_ptr.addr + 0xf) & ~0xf;
   world->gizmo_blowups = (GIZMOBLOWUP_s *)GameBufferAlloc(
-      &world->buf104, &world->bufEnd108,
+      &world->buffer_ptr, &world->buffer_end,
       world->current_level->max_gizmoblowups * sizeof(GIZMOBLOWUP_s));
   return world->gizmo_blowups != NULL;
 }
@@ -272,9 +272,9 @@ i32 InitGizmoBlowups(WORLDINFO_s *world) {
 // FUNCTION: LEGOBATMAN 0x005d8a70
 i32 InitGizmoBlowupsMtxBuffer(WORLDINFO_s *world) {
   world->gizmo_blowup_mtx_buffer = NULL;
-  world->buf104.addr = (world->buf104.addr + 0x7f) & ~0x7f;
-  world->gizmo_blowup_mtx_buffer =
-      (numtx_s *)GameBufferAlloc(&world->buf104, &world->bufEnd108, 0x8000);
+  world->buffer_ptr.addr = (world->buffer_ptr.addr + 0x7f) & ~0x7f;
+  world->gizmo_blowup_mtx_buffer = (numtx_s *)GameBufferAlloc(
+      &world->buffer_ptr, &world->buffer_end, 0x8000);
   numtx_s *mtx = world->gizmo_blowup_mtx_buffer;
   for (i32 i = 0x200; i != 0; i--)
     *mtx++ = numtx_identity;
@@ -784,7 +784,7 @@ void GizmoBlowUp_PlaySfx(GIZMOBLOWUP_s *blowup, nuvec_s *position) {
 // FUNCTION: LEGOBATMAN 0x005d9810
 void GizmoBlowupAddDefaultExplosionDebris(nuvec_s *position) {
   if (g_unk00966624 != -1)
-    AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, g_unk00966624, position);
+    AddGameDebris(WORLD->debris_sys, g_unk00966624, position);
 }
 
 struct PART_s;
@@ -1653,8 +1653,8 @@ void GizmoBlowupLateUpdate(void *world_ptr, void *unused, f32 dt) {
         blowup->scale = SeekLinearF(blowup->scale, 1.0f, FRAMETIME);
     }
     if (Cheats_CheckFlags(0x40000) &&
-        (world->i124 == -1 || ((u8 *)Game_AreaSave) == NULL ||
-         !(((u8 *)Game_AreaSave)[world->i124 * 12 + 7] & 1))) {
+        (world->area_index == -1 || ((u8 *)Game_AreaSave) == NULL ||
+         !(((u8 *)Game_AreaSave)[world->area_index * 12 + 7] & 1))) {
       if (blowup->type == g_unk00ac739c && !blowup->b29) {
         if (blowup->visible)
           MiniKitDetector(&blowup->position);
@@ -1667,7 +1667,7 @@ void GizmoBlowupLateUpdate(void *world_ptr, void *unused, f32 dt) {
   if (ncand > 0) {
     i32 effect = VehicleArea ? g_unk0096662c : g_unk00966628;
     if (effect != -1 &&
-        ((i32 *)*(u8 **)((u8 *)world->p138 + 8))[effect * 5] != -1) {
+        ((i32 *)*(u8 **)((u8 *)world->debris_sys + 8))[effect * 5] != -1) {
       GIZMOBLOWUP_s *b =
           &world->gizmo_blowups[cand[qrand() / (0xffff / ncand + 1)]];
       if (ParticlesPerSecond(ncand * g_unk00961224, FRAMETIME) > 0) {
@@ -1681,8 +1681,8 @@ void GizmoBlowupLateUpdate(void *world_ptr, void *unused, f32 dt) {
           if (b->platform_id == -1 || plat == b->platform_id) {
             v.y = h;
             AddVariableShotDebrisEffect(
-                ((i32 *)*(u8 **)((u8 *)world->p138 + 8))[effect * 5], &v, 1, 0,
-                0);
+                ((i32 *)*(u8 **)((u8 *)world->debris_sys + 8))[effect * 5], &v,
+                1, 0, 0);
           }
         }
       }
@@ -1945,8 +1945,8 @@ i32 gizmoblowup_Load(void *world_ptr, void *unused) {
         NuStrCpy(type.name, text);
         len = EdFileReadChar();
         EdFileRead(text, len);
-        Gizmo_FindNuSpecial(world->scn140, &type.animated_special, text, 1,
-                            world->gizmoSys2b0c, "BlowUp", type.name);
+        Gizmo_FindNuSpecial(world->current_gscn, &type.animated_special, text,
+                            1, world->gizmo_sys, "BlowUp", type.name);
         if (!NuSpecialExistsFn(&type.animated_special))
           missing = 1;
         for (j = 0; j < 2; j++)
@@ -2026,12 +2026,11 @@ i32 gizmoblowup_Load(void *world_ptr, void *unused) {
           len = EdFileReadChar();
           if (len > 0) {
             EdFileRead(text, len);
-            if (!Gizmo_FindNuSpecial(world->scn140, &type.decal_special, text,
-                                     1, world->gizmoSys2b0c, "BlowUpDecal",
+            if (!Gizmo_FindNuSpecial(world->current_gscn, &type.decal_special,
+                                     text, 1, world->gizmo_sys, "BlowUpDecal",
                                      type.name))
               Gizmo_FindNuSpecial(things_scene, &type.decal_special, text, 1,
-                                  world->gizmoSys2b0c, "BlowUpDecal",
-                                  type.name);
+                                  world->gizmo_sys, "BlowUpDecal", type.name);
           }
         }
         if (version >= 14) {
@@ -2065,8 +2064,8 @@ i32 gizmoblowup_Load(void *world_ptr, void *unused) {
             len = EdFileReadChar();
             if (len > 0) {
               EdFileRead(text, len);
-              Gizmo_FindNuSpecial(world->scn140, &type.emit_specials[j], text,
-                                  1, world->gizmoSys2b0c, "BlowUpEmitObj",
+              Gizmo_FindNuSpecial(world->current_gscn, &type.emit_specials[j],
+                                  text, 1, world->gizmo_sys, "BlowUpEmitObj",
                                   type.name);
             }
           }
@@ -2078,8 +2077,8 @@ i32 gizmoblowup_Load(void *world_ptr, void *unused) {
           len = EdFileReadChar();
           if (len > 0) {
             EdFileRead(text, len);
-            Gizmo_FindNuSpecial(world->scn140, &type.emit_specials[0], text, 1,
-                                world->gizmoSys2b0c, "BlowUpEmitObj",
+            Gizmo_FindNuSpecial(world->current_gscn, &type.emit_specials[0],
+                                text, 1, world->gizmo_sys, "BlowUpEmitObj",
                                 type.name);
           }
           type.bfe = EdFileReadChar();
@@ -2096,8 +2095,8 @@ i32 gizmoblowup_Load(void *world_ptr, void *unused) {
           if (len > 0) {
             EdFileRead(text, len);
             text[16] = 0;
-            Gizmo_FindNuSpecial(world->scn140, &type.shadow_special, text, 1,
-                                world->gizmoSys2b0c, "BlowUpShadow", type.name);
+            Gizmo_FindNuSpecial(world->current_gscn, &type.shadow_special, text,
+                                1, world->gizmo_sys, "BlowUpShadow", type.name);
           }
         }
         if (version >= 20) {
@@ -2106,8 +2105,8 @@ i32 gizmoblowup_Load(void *world_ptr, void *unused) {
           len = EdFileReadChar();
           if (len > 0) {
             EdFileRead(text, len);
-            Gizmo_FindNuSpecial(world->scn140, &type.burst_special, text, 1,
-                                world->gizmoSys2b0c, "BlowUpSwap", type.name);
+            Gizmo_FindNuSpecial(world->current_gscn, &type.burst_special, text,
+                                1, world->gizmo_sys, "BlowUpSwap", type.name);
           }
         }
         if (version >= 23)

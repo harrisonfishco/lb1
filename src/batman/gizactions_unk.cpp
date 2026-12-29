@@ -503,20 +503,20 @@ static void GizForces_AddLevelSfx(void *, void *data, i32 *sfx_ids,
 static void *GizForces_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   GIZFORCESYS_s *sys = (GIZFORCESYS_s *)GameBufferAlloc(
-      &world->buf104, &world->bufEnd108, sizeof(GIZFORCESYS_s));
+      &world->buffer_ptr, &world->buffer_end, sizeof(GIZFORCESYS_s));
   sys->max = world->current_level->max_force;
-  sys->forces = (GIZFORCE_s *)GameBufferAlloc(&world->buf104, &world->bufEnd108,
-                                              sys->max * sizeof(GIZFORCE_s));
-  sys->p8 = (GIZMO_s **)GameBufferAlloc(&world->buf104, &world->bufEnd108,
+  sys->forces = (GIZFORCE_s *)GameBufferAlloc(
+      &world->buffer_ptr, &world->buffer_end, sys->max * sizeof(GIZFORCE_s));
+  sys->p8 = (GIZMO_s **)GameBufferAlloc(&world->buffer_ptr, &world->buffer_end,
                                         sys->max * 4);
-  sys->p4 = (GIZFORCE_s **)GameBufferAlloc(&world->buf104, &world->bufEnd108,
-                                           sys->max * 4);
+  sys->p4 = (GIZFORCE_s **)GameBufferAlloc(&world->buffer_ptr,
+                                           &world->buffer_end, sys->max * 4);
   sys->pool = GameAnimSet_CreateObjectPool(
-      &world->buf104, &world->bufEnd108, 8,
+      &world->buffer_ptr, &world->buffer_end, 8,
       (u16)world->current_level->max_force_objects);
   for (i32 i = 0; i < sys->max; i++)
     sys->forces[i].anim_set = (GAMEANIMSET_s *)GameAnimSet_Create(
-        &world->buf104, &world->bufEnd108, (GAMEANIMOBJPOOL_s *)sys->pool,
+        &world->buffer_ptr, &world->buffer_end, (GAMEANIMOBJPOOL_s *)sys->pool,
         world->game_anim_sys);
   world->giz_force_sys = sys;
   return sys;
@@ -649,8 +649,8 @@ static void ForceResetSingle(WORLDINFO_s *world, GIZFORCE_s *force) {
     }
   }
   force->room_id =
-      world->scn140 != NULL
-          ? NuPortalWhichRoom((nugscn_s *)world->scn140, &force->v10)
+      world->current_gscn != NULL
+          ? NuPortalWhichRoom((nugscn_s *)world->current_gscn, &force->v10)
           : -1;
   GameAnimSet_SetOffset(force->anim_set, &v000);
   FUN_00486d20(force, 2);
@@ -843,7 +843,8 @@ static void GizForces_Draw(void *world_ptr, void *system_ptr, f32 dt) {
   force = system->forces;
   for (index = 0; index < system->count; ++index, ++force) {
     if (!(force->flags & 2) || !(force->flags & 0x80) ||
-        (force->room_id >= 0 && world->p2ad8[force->room_id] == 0)) {
+        (force->room_id >= 0 &&
+         world->rooms_visible_ptr[force->room_id] == 0)) {
       continue;
     }
     ResetShadowMapRendering();
@@ -1551,8 +1552,7 @@ static i32 GizForces_BoltHit(WORLDINFO_s *world, GizForceHitSys *sys,
 
 // FUNCTION: LEGOBATMAN 0x00488710
 GIZFORCE_s *GizForces_FindForce(WORLDINFO_s *world, char *name) {
-  GIZMO_s *gizmo =
-      GizmoFindByName(world->gizmoSys2b0c, force_gizmotype_id, name);
+  GIZMO_s *gizmo = GizmoFindByName(world->gizmo_sys, force_gizmotype_id, name);
   if (gizmo != NULL)
     return (GIZFORCE_s *)gizmo->object;
   return NULL;
@@ -1719,7 +1719,7 @@ static void GizForces_Update(void *world_pointer, void *system_pointer,
   if (world == NULL || system == NULL) {
     return;
   }
-  GIZMOSYS_s *gizmo_sys = world->gizmoSys2b0c;
+  GIZMOSYS_s *gizmo_sys = world->gizmo_sys;
   if (gizmo_sys == NULL || gizmo_sys->sets == NULL) {
     return;
   }
@@ -2003,13 +2003,13 @@ static void GizForces_Update(void *world_pointer, void *system_pointer,
           if ((force->flags74 & 0x10) != 0) {
             if ((force->flags & 0x20000) == 0) {
               AddVariableShotDebrisEffectTimed1(
-                  ((GizForceDebrisSys *)WORLD->p138)->entries[60].effect,
+                  ((GizForceDebrisSys *)WORLD->debris_sys)->entries[60].effect,
                   &centre, (i32)((f64)radius * 90.0), FRAMETIME, 0, 0, NULL);
             }
           } else if ((force->flags & 0x20000) == 0) {
             AddVariableShotDebrisEffectTimed1(
-                ((GizForceDebrisSys *)WORLD->p138)->entries[59].effect, &centre,
-                (i32)((f64)radius * 90.0), FRAMETIME, 0, 0, NULL);
+                ((GizForceDebrisSys *)WORLD->debris_sys)->entries[59].effect,
+                &centre, (i32)((f64)radius * 90.0), FRAMETIME, 0, 0, NULL);
           }
         }
       } else if ((force->flags & 0x20000) == 0) {
@@ -2031,12 +2031,12 @@ static void GizForces_Update(void *world_pointer, void *system_pointer,
         NuVecAdd(&centre, &centre, &particle_offset);
         if ((force->flags74 & 0x10) != 0) {
           AddVariableShotDebrisEffectTimed1(
-              ((GizForceDebrisSys *)WORLD->p138)->entries[60].effect, &centre,
-              (i32)((f64)radius * 90.0), FRAMETIME, 0, 0, NULL);
+              ((GizForceDebrisSys *)WORLD->debris_sys)->entries[60].effect,
+              &centre, (i32)((f64)radius * 90.0), FRAMETIME, 0, 0, NULL);
         } else {
           AddVariableShotDebrisEffectTimed1(
-              ((GizForceDebrisSys *)WORLD->p138)->entries[59].effect, &centre,
-              (i32)((f64)radius * 90.0), FRAMETIME, 0, 0, NULL);
+              ((GizForceDebrisSys *)WORLD->debris_sys)->entries[59].effect,
+              &centre, (i32)((f64)radius * 90.0), FRAMETIME, 0, 0, NULL);
         }
       }
     }

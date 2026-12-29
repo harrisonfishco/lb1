@@ -921,8 +921,8 @@ void FUN_00417720(void) {
         distance_along += cable->seglen[segment];
       }
       AddVariableShotDebrisEffectTimed1(
-          ((CableDebrisC *)WORLD->p138)->a->effect, &laser_end, 100, FRAMETIME,
-          0, 0, 0);
+          ((CableDebrisC *)WORLD->debris_sys)->a->effect, &laser_end, 100,
+          FRAMETIME, 0, 0, 0);
     }
   }
 }

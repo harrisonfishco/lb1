@@ -45,7 +45,7 @@ struct Special00656990 {
 
 struct World00656990 {
   char pad0[0x140];
-  void *scn140;
+  void *current_gscn;
 };
 
 int NuSpecialFind(struct nugscn_s *scene, struct nuhspecial_s *out, char *name,
@@ -202,7 +202,7 @@ void List00656910::Reset() {
 // FUNCTION: LEGOBATMAN 0x00656990
 void SpecialList00656990::AddHidden(World00656990 *world, char *name) {
   if (count < 16) {
-    NuSpecialFind((struct nugscn_s *)world->scn140,
+    NuSpecialFind((struct nugscn_s *)world->current_gscn,
                   (struct nuhspecial_s *)&specials[count], name, 0);
     NuSpecialSetVisibility(&specials[count], 0);
     count++;
@@ -582,7 +582,7 @@ void LMC_AddCutSceneStrike(NUFPAR *parser) {
   }
   if (frame != -1) {
     if (special_name != NULL) {
-      NuSpecialFind(world->scn140, &special, special_name, 0);
+      NuSpecialFind(world->current_gscn, &special, special_name, 0);
       LM_OF(world)->Add((void *)frame, (Special00656990 *)&special);
       return;
     }
@@ -624,7 +624,7 @@ void LightningManager::Lightning_Configure(WORLDINFO_s *world, char *buffer) {
         if (NuFParGetWord(parser)) {
           if (NuStrICmp(parser->word_buf, "lightning_start") == 0) {
             LightningManager *lm = (LightningManager *)GameBufferAlloc(
-                &world->buf104, &world->bufEnd108, 0x3e4);
+                &world->buffer_ptr, &world->buffer_end, 0x3e4);
             LM_OF(world) = lm != NULL ? (lm->Init(), lm) : NULL;
           } else if (NuStrICmp(parser->word_buf, "lightning_end") == 0) {
             break;

@@ -114,9 +114,9 @@ void *Shards_ReserveBufferSpace(void *world_ptr) {
   world->shards = NULL;
   world->shard_count = 0;
   if (world->current_level->max_shards > 0) {
-    world->buf104.addr = (world->buf104.addr + 3) & ~3;
-    world->shards = (SHARD *)world->buf104.void_ptr;
-    world->buf104.addr += world->current_level->max_shards * sizeof(SHARD);
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
+    world->shards = (SHARD *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr += world->current_level->max_shards * sizeof(SHARD);
   }
   return world->shards;
 }
@@ -288,10 +288,10 @@ void Shards_UpdateAfterCharacters(void *world_ptr, void *unused, f32 dt) {
         GameAudio_PlaySfx(0xaf, &shard->collector->v80, 0, 0);
         i32 effect = g_unk00966654[qrand() / (0xffff / 3 + 1)];
         if (effect != -1 &&
-            ((SHARDEFFECTS *)world->p138)->list[effect].effect != -1) {
+            ((SHARDEFFECTS *)world->debris_sys)->list[effect].effect != -1) {
           handle = -1;
           AddFiniteShotDebrisEffect2(
-              &handle, ((SHARDEFFECTS *)world->p138)->list[effect].effect,
+              &handle, ((SHARDEFFECTS *)world->debris_sys)->list[effect].effect,
               &target, NULL, &shard->collector->velocity, 1);
         }
       }

@@ -296,18 +296,18 @@ void GizObstacles_AddLevelSfx(void *world, void *sys_ptr, i32 *sfx_ids,
 void *GizObstacles_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   GIZOBSTACLESYS *sys = (GIZOBSTACLESYS *)GameBufferAlloc(
-      &world->buf104, &world->bufEnd108, sizeof(GIZOBSTACLESYS));
+      &world->buffer_ptr, &world->buffer_end, sizeof(GIZOBSTACLESYS));
   sys->max = world->current_level->max_obstacles;
   sys->obstacles = (GIZOBSTACLE *)GameBufferAlloc(
-      &world->buf104, &world->bufEnd108, sys->max * sizeof(GIZOBSTACLE));
-  sys->p4 = (GIZMO **)GameBufferAlloc(&world->buf104, &world->bufEnd108,
+      &world->buffer_ptr, &world->buffer_end, sys->max * sizeof(GIZOBSTACLE));
+  sys->p4 = (GIZMO **)GameBufferAlloc(&world->buffer_ptr, &world->buffer_end,
                                       sys->max * sizeof(GIZMO *));
   sys->pool = GameAnimSet_CreateObjectPool(
-      &world->buf104, &world->bufEnd108, 4,
+      &world->buffer_ptr, &world->buffer_end, 4,
       (u16)world->current_level->max_obstacle_objects);
   for (i32 i = 0; i < sys->max; i++)
     sys->obstacles[i].parts = GameAnimSet_Create(
-        &world->buf104, &world->bufEnd108, (GAMEANIMOBJPOOL_s *)sys->pool,
+        &world->buffer_ptr, &world->buffer_end, (GAMEANIMOBJPOOL_s *)sys->pool,
         world->game_anim_sys);
   world->giz_obstacle_sys = sys;
   return sys;
@@ -385,10 +385,11 @@ static void GizObstacle_ResetUnk005b7390(GIZOBSTACLE *obstacle,
     if (data[0] & 2)
       obstacle->flags |= 0x10000;
   }
-  obstacle->sba = world->scn140 != NULL
-                      ? (i16)NuPortalWhichRoom((struct nugscn_s *)world->scn140,
-                                               &obstacle->position)
-                      : -1;
+  obstacle->sba =
+      world->current_gscn != NULL
+          ? (i16)NuPortalWhichRoom((struct nugscn_s *)world->current_gscn,
+                                   &obstacle->position)
+          : -1;
   if (obstacle->flags90 & 2)
     GameAnimSet_GetAveragePos(obstacle->parts, &obstacle->position2, 0, 1, 1);
   GameAnimSet_EvaluateState(obstacle->parts);
@@ -871,7 +872,7 @@ void GizObstacles_Update(void *world_ptr, void *sys_ptr, f32 dt) {
   GIZOBSTACLESYS *sys = (GIZOBSTACLESYS *)sys_ptr;
   if (world == NULL || sys == NULL)
     return;
-  GIZMOSYS_s *gizmo_sys = world->gizmoSys2b0c;
+  GIZMOSYS_s *gizmo_sys = world->gizmo_sys;
   if (gizmo_sys == NULL || gizmo_sys->sets == NULL)
     return;
   sys->active_count = 0;
@@ -883,8 +884,7 @@ void GizObstacles_Update(void *world_ptr, void *sys_ptr, f32 dt) {
     obstacle->pusher = NULL;
     i32 flickering = 0;
     if (obstacle->flags & 0x200000) {
-      obstacle->object3c =
-          GetNamedGameObject(WORLD->aiSys2bf8, obstacle->name40);
+      obstacle->object3c = GetNamedGameObject(WORLD->aisys, obstacle->name40);
       obstacle->flags &= ~0x200000;
     }
     if ((obstacle->flags90 & 0x40000) && !(obstacle->parts->flags & 4))
@@ -1098,7 +1098,7 @@ void GizObstacles_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
   GIZOBSTACLE *obstacle = sys->obstacles;
   for (i32 i = 0; i < sys->count; i++, obstacle++) {
     if (obstacle->visible &&
-        (obstacle->sba < 0 || world->p2ad8[obstacle->sba] != 0) &&
+        (obstacle->sba < 0 || world->rooms_visible_ptr[obstacle->sba] != 0) &&
         !obstacle->b18) {
       if (obstacle->flags90 & 0x40)
         GameAnimSet_DrawReflection(obstacle->parts, 2, obstacle->f68, 0);

@@ -960,9 +960,10 @@ void *Technos_ReserveBufferSpace(WORLDINFO_s *world) {
   world->technos = NULL;
   world->techno_count = 0;
   if (world->current_level->max_technos > 0) {
-    world->buf104.addr = (world->buf104.addr + 0xf) & ~0xfu;
-    world->technos = (TECHNO_s *)world->buf104.addr;
-    world->buf104.addr += world->current_level->max_technos * sizeof(TECHNO);
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 0xf) & ~0xfu;
+    world->technos = (TECHNO_s *)world->buffer_ptr.addr;
+    world->buffer_ptr.addr +=
+        world->current_level->max_technos * sizeof(TECHNO);
   }
   return world->technos;
 }

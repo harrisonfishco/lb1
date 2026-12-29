@@ -103,7 +103,7 @@ void Puzzle_PreLoad(void *world_ptr, void *unused) {
     nuhspecial_s *piece = world->puzzle_sys->pieces;
     for (; i < 9; i++, piece++) {
       sprintf(name, "Ac_%d", i + 1);
-      if (NuSpecialFind(world->scn140, piece, name, 1))
+      if (NuSpecialFind(world->current_gscn, piece, name, 1))
         NuSpecialSetVisibility(piece, 0);
     }
     if (!NuSpecialExistsFn(&g_puzzleTarget))
@@ -1395,22 +1395,23 @@ i32 Puzzles_Load(void *world_ptr, void *unused) {
 // FUNCTION: LEGOBATMAN 0x00678680
 void *Puzzles_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-  VARIPTR start = world->buf104;
+  VARIPTR start = world->buffer_ptr;
   world->puzzle_sys = NULL;
   if (world->current_level->max_puzzles > 0) {
-    world->buf104.addr = (world->buf104.addr + 0xf) & ~0xf;
-    world->puzzle_sys = (PUZZLESYS *)world->buf104.void_ptr;
-    world->buf104.addr += sizeof(PUZZLESYS);
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 0xf) & ~0xf;
+    world->puzzle_sys = (PUZZLESYS *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr += sizeof(PUZZLESYS);
     if (world->puzzle_sys != NULL) {
       memset(world->puzzle_sys, 0, sizeof(PUZZLESYS));
-      world->buf104.addr = (world->buf104.addr + 0xf) & ~0xf;
-      world->puzzle_sys->puzzles = (PUZZLE *)world->buf104.void_ptr;
-      world->buf104.addr += world->current_level->max_puzzles * sizeof(PUZZLE);
+      world->buffer_ptr.addr = (world->buffer_ptr.addr + 0xf) & ~0xf;
+      world->puzzle_sys->puzzles = (PUZZLE *)world->buffer_ptr.void_ptr;
+      world->buffer_ptr.addr +=
+          world->current_level->max_puzzles * sizeof(PUZZLE);
       memset(world->puzzle_sys->puzzles, 0,
              world->current_level->max_puzzles * sizeof(PUZZLE));
       return world->puzzle_sys->puzzles;
     }
-    world->buf104 = start;
+    world->buffer_ptr = start;
   }
   return NULL;
 }

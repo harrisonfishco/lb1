@@ -282,9 +282,9 @@ void *ZipUps_ReserveBufferSpace(void *world_ptr) {
   world->zipups = NULL;
   world->zipup_count = 0;
   if (world->current_level->max_zipups > 0) {
-    world->buf104.addr = (world->buf104.addr + 3) & ~3;
-    world->zipups = (ZIPUP *)world->buf104.void_ptr;
-    world->buf104.addr += world->current_level->max_zipups * sizeof(ZIPUP);
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
+    world->zipups = (ZIPUP *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr += world->current_level->max_zipups * sizeof(ZIPUP);
   }
   return world->zipups;
 }

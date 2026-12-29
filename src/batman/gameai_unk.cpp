@@ -4172,11 +4172,11 @@ Ai447fb0Controller *FUN_00447fb0(Ai447fb0System *system, Ai447fb0Ai *ai,
         target = GizDigs_FindDig(WORLD, target_name);
         break;
       case 3:
-        target = GizmoFindByName(WORLD->gizmoSys2b0c, -1, target_name);
+        target = GizmoFindByName(WORLD->gizmo_sys, -1, target_name);
         break;
       case 4:
-        gizmo = GizmoFindByName(WORLD->gizmoSys2b0c, blowup_gizmotype_id,
-                                target_name);
+        gizmo =
+            GizmoFindByName(WORLD->gizmo_sys, blowup_gizmotype_id, target_name);
         if (gizmo != NULL) {
           target = *(void **)gizmo;
         }
@@ -4191,28 +4191,28 @@ Ai447fb0Controller *FUN_00447fb0(Ai447fb0System *system, Ai447fb0Ai *ai,
                                            target_name);
         break;
       case 7:
-        gizmo = GizmoFindByName(WORLD->gizmoSys2b0c, force_gizmotype_id,
-                                target_name);
+        gizmo =
+            GizmoFindByName(WORLD->gizmo_sys, force_gizmotype_id, target_name);
         if (gizmo != NULL) {
           target = *(void **)gizmo;
         }
         break;
       case 8:
-        gizmo = GizmoFindByName(WORLD->gizmoSys2b0c, obstacle_gizmotype_id,
+        gizmo = GizmoFindByName(WORLD->gizmo_sys, obstacle_gizmotype_id,
                                 target_name);
         if (gizmo != NULL) {
           target = *(void **)gizmo;
         }
         break;
       case 9:
-        gizmo = GizmoFindByName(WORLD->gizmoSys2b0c, zipup_gizmotype_id,
-                                target_name);
+        gizmo =
+            GizmoFindByName(WORLD->gizmo_sys, zipup_gizmotype_id, target_name);
         if (gizmo != NULL) {
           target = *(void **)gizmo;
         }
         break;
       case 10:
-        gizmo = GizmoFindByName(WORLD->gizmoSys2b0c, grapple_gizmotype_id,
+        gizmo = GizmoFindByName(WORLD->gizmo_sys, grapple_gizmotype_id,
                                 target_name);
         if (gizmo != NULL) {
           target = *(void **)gizmo;
@@ -4469,7 +4469,7 @@ void FUN_00448540(Ai447fb0System *system) {
       }
       break;
     case 3:
-      if (GizmoGetOutput((GIZMOSYS_s *)WORLD->gizmoSys2b0c,
+      if (GizmoGetOutput((GIZMOSYS_s *)WORLD->gizmo_sys,
                          (GIZMO_s *)controller->target,
                          controller->gizmo_output, 1) == 0) {
         active = 0;
@@ -6331,7 +6331,7 @@ void GameAISysReset(AISYS_s *system) {
     else
       sprintf(script_name, "Level");
 
-    if (AIScriptFind(WORLD->aiSys2bf8, script_name, 0, 1, 0) == NULL)
+    if (AIScriptFind(WORLD->aisys, script_name, 0, 1, 0) == NULL)
       continue;
 
     AIScriptProcessorInit(
@@ -6356,7 +6356,7 @@ void GameAISysReset(AISYS_s *system) {
   InitAICreatures(system);
   ResetAICreatures(system);
   if (WORLD->processor_count != 0)
-    GizmoSysAddGizmos(WORLD->gizmoSys2b0c, (struct GIZFLOW_s *)WORLD->p2b10,
+    GizmoSysAddGizmos(WORLD->gizmo_sys, (struct GIZFLOW_s *)WORLD->p2b10,
                       WORLD);
   g_unk0093b108 = g_unk0093b104 = -1;
 }

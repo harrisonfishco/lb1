@@ -441,7 +441,8 @@ static void FUN_00633ef0(Unk_WorldInfo5220Entry *pickup, WORLDINFO_s *world,
     }
     pickup->state &= ~0x10;
     if (!pickup->visible || pickup->collected || !(pickup->state & 0x20) ||
-        ((i8)pickup->b24 >= 0 && world->p2ad8[(i8)pickup->b24] == 0)) {
+        ((i8)pickup->b24 >= 0 &&
+         world->rooms_visible_ptr[(i8)pickup->b24] == 0)) {
       continue;
     }
     if ((pickup->state & 0x40) && GizmoPickupSys->type_c != -1) {
@@ -612,8 +613,7 @@ void GizmoPickup_Activate(GIZMO *gizmo, i32 active) {
         if (t->sfx != NULL)
           PlaySfx(t->sfx, &pickup->position);
         if (t->debris != -1)
-          AddGameDebris((APIDEBRISSYS_s *)world->p138, t->debris,
-                        &pickup->position);
+          AddGameDebris(world->debris_sys, t->debris, &pickup->position);
       }
     done:;
     }
@@ -745,24 +745,24 @@ void GizmoPickups_SetAreaGlobals(WORLDINFO_s *world) {
     AreaPickupScale = world->p5220->pickup_scale;
     AreaPickupGravity = world->p5220->gravity;
   } else {
-    AreaPickupScale = GizmoPickupsAreaScaleUnk006347e0(world->i124);
+    AreaPickupScale = GizmoPickupsAreaScaleUnk006347e0(world->area_index);
     AreaPickupGravity =
-        GizmoPickupsAreaGravityUnk00634830(world->i124, world->level_idx);
+        GizmoPickupsAreaGravityUnk00634830(world->area_index, world->level_idx);
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x00634940
 void *GizmoPickups_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-  world->buf104.addr = (world->buf104.addr + 3) & ~3;
-  world->p5220 = (Unk_WorldInfo5220 *)world->buf104.addr;
-  world->buf104.addr += sizeof(Unk_WorldInfo5220);
+  world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
+  world->p5220 = (Unk_WorldInfo5220 *)world->buffer_ptr.addr;
+  world->buffer_ptr.addr += sizeof(Unk_WorldInfo5220);
   memset(world->p5220, 0, sizeof(Unk_WorldInfo5220));
   world->p5220->draw_distance =
       world->area != NULL && (world->area->flags & 1) ? 100.0f : 10.0f;
   f32 scale;
-  if (world->i124 >= 0 && world->i124 < AREACOUNT) {
-    u32 flags = ADataList[world->i124].flags;
+  if (world->area_index >= 0 && world->area_index < AREACOUNT) {
+    u32 flags = ADataList[world->area_index].flags;
     if (flags & 0x200)
       scale = 6.0f;
     else if (flags & 1)
@@ -774,8 +774,8 @@ void *GizmoPickups_ReserveBufferSpace(void *world_ptr) {
   }
   world->p5220->pickup_scale = scale;
   f32 gravity;
-  if (world->i124 >= 0 && world->i124 < AREACOUNT) {
-    u32 flags = ADataList[world->i124].flags;
+  if (world->area_index >= 0 && world->area_index < AREACOUNT) {
+    u32 flags = ADataList[world->area_index].flags;
     if ((flags & 0x200) && !(LDataList[world->level_idx].flags & 0x400000))
       gravity = 0.0f;
     else if (flags & 1)
@@ -787,14 +787,14 @@ void *GizmoPickups_ReserveBufferSpace(void *world_ptr) {
   }
   world->p5220->gravity = gravity;
   if ((u16)world->current_level->max_pickups > 0) {
-    world->buf104.addr = (world->buf104.addr + 3) & ~3;
-    world->p5220->list = (Unk_WorldInfo5220Entry *)world->buf104.addr;
-    world->buf104.addr +=
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
+    world->p5220->list = (Unk_WorldInfo5220Entry *)world->buffer_ptr.addr;
+    world->buffer_ptr.addr +=
         (u16)world->current_level->max_pickups * sizeof(Unk_WorldInfo5220Entry);
   }
-  world->buf104.addr = (world->buf104.addr + 3) & ~3;
-  world->p5220->temp_list = (Unk_WorldInfo5220Entry *)world->buf104.addr;
-  world->buf104.addr += 0x40 * sizeof(Unk_WorldInfo5220Entry);
+  world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
+  world->p5220->temp_list = (Unk_WorldInfo5220Entry *)world->buffer_ptr.addr;
+  world->buffer_ptr.addr += 0x40 * sizeof(Unk_WorldInfo5220Entry);
   return world->p5220;
 }
 
@@ -864,10 +864,10 @@ static void GizmoPickup_Init(WORLDINFO_s *world,
         (0xffff / GizmoPickupSys->types[pickup->type_index].variants + 1);
   else
     pickup->b16 = 0;
-  pickup->b24 =
-      world->scn140 != NULL
-          ? NuPortalWhichRoom((nugscn_s *)world->scn140, &pickup->position)
-          : -1;
+  pickup->b24 = world->current_gscn != NULL
+                    ? NuPortalWhichRoom((nugscn_s *)world->current_gscn,
+                                        &pickup->position)
+                    : -1;
   pickup->s26 = qrand();
   pickup->f28 = 0.0f;
   pickup->state = (pickup->state & ~0x40) | 0x20;
@@ -933,7 +933,7 @@ void GizmoPickups_Reset(void *world_ptr, void *unused, void *progress_ptr) {
           pickup->type_index == GizmoPickupSys->type_d) {
         if (SuperStory != 0 ||
             (((u8 *)Game_AreaSave) != NULL &&
-             (((u8 *)Game_AreaSave)[world->i124 * 12 + 7] & 1)))
+             (((u8 *)Game_AreaSave)[world->area_index * 12 + 7] & 1)))
           pickup->state |= 0x100;
       }
     }
@@ -970,14 +970,14 @@ i32 GizmoPickups_Load(void *world_ptr, void *unused) {
       world->p5220->pickup_scale = EdFileReadFloat();
       if (version == 5)
         world->p5220->pickup_scale =
-            GizmoPickupsAreaScaleUnk006347e0(world->i124);
+            GizmoPickupsAreaScaleUnk006347e0(world->area_index);
     } else {
       world->p5220->pickup_scale = 1.0f;
     }
-    GizmoPickupsFixDrawDistanceUnk00634880(version, world->i124,
+    GizmoPickupsFixDrawDistanceUnk00634880(version, world->area_index,
                                            &world->p5220->draw_distance);
     world->p5220->gravity =
-        GizmoPickupsAreaGravityUnk00634830(world->i124, world->level_idx);
+        GizmoPickupsAreaGravityUnk00634830(world->area_index, world->level_idx);
     Unk_WorldInfo5220Entry *pickup = world->p5220->list;
     for (i32 i = 0; i < world->p5220->count; i++, pickup++) {
       EdFileRead(pickup->name, 8);
@@ -1217,7 +1217,7 @@ struct MiniKitWorld {
   char pad0[0x104];
   u32 buf;
   char pad108[0x140 - 0x108];
-  void *scn140;
+  void *current_gscn;
   char pad144[0x51c8 - 0x144];
   MiniKitSys *minikits;
 };
@@ -1850,7 +1850,7 @@ void SpecialMiniKits_Configure(MiniKitWorld *world, char *config) {
   MiniKitSys temporary;
   NUFPAR *parser;
   world->minikits = NULL;
-  if (world->scn140 == NULL) {
+  if (world->current_gscn == NULL) {
     return;
   }
   parser = NuFParCreateMem("specialminikits", config, 0xffff);
@@ -1875,7 +1875,7 @@ void SpecialMiniKits_Configure(MiniKitWorld *world, char *config) {
         }
       } else if (NuStrICmp(parser->word_buf, "at_object") == 0) {
         if (NuFParGetWord(parser) != 0) {
-          NuSpecialFind((nugscn_s *)world->scn140,
+          NuSpecialFind((nugscn_s *)world->current_gscn,
                         (nuhspecial_s *)&cursor->special, parser->word_buf, 1);
           cursor->flags &= ~0x20;
         }

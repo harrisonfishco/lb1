@@ -121,9 +121,9 @@ void TheHarbourC_Reset(WORLDINFO_s *world) {
   g_unk009ca23c[4] = GizmoBlowUp_FindByName(world, "PS_Shoot_BU1");
   g_unk009ca23c[5] = GizmoBlowUp_FindByName(world, "PS_Shoot_BU2");
   g_unk009ca180[0] = (GIZMO_s *)GizmoFindByName(
-      world->gizmoSys2b0c, door_gizmotype_id, "Harbour_C_to_B1");
+      world->gizmo_sys, door_gizmotype_id, "Harbour_C_to_B1");
   g_unk009455e4 = 6;
-  g_unk009c9fd0[0] = GetNamedGameObject(world->aiSys2bf8, "boss");
+  g_unk009c9fd0[0] = GetNamedGameObject(world->aisys, "boss");
   if (g_unk009ca23c[0] != 0 && (*((u8 *)g_unk009ca23c[0] + 0xa0) & 1)) {
     g_unk009455e4--;
   }
@@ -176,7 +176,7 @@ void Unk_005073b0(void) { FUN_00507100(); }
 // FUNCTION: LEGOBATMAN 0x005073c0
 void EvilDocks_C_Reset(WORLDINFO_s *world) {
   g_unk009ca180[0] = (GIZMO_s *)GizmoFindByName(
-      world->gizmoSys2b0c, door_gizmotype_id, "door_c_to_b1");
+      world->gizmo_sys, door_gizmotype_id, "door_c_to_b1");
 }
 
 // FUNCTION: LEGOBATMAN 0x005073f0
@@ -294,8 +294,8 @@ void EvilHarbourA_Reset(WORLDINFO_s *world) {
   g_unk009cebd8.obstacle =
       GizObstacle_FindByName(WORLD->giz_obstacle_sys, "PENG_SILO_1");
   g_unk009cebd8.message = CheckGizAIMessage(gizaimessagesys, "Onspotlight", 0);
-  g_unk009cebd8.area = AISysFindArea(world->aiSys2bf8, "Spot1");
-  NuSpecialFind(world->scn140, &g_unk009cebd8.detect, "detect1", 1);
+  g_unk009cebd8.area = AISysFindArea(world->aisys, "Spot1");
+  NuSpecialFind(world->current_gscn, &g_unk009cebd8.detect, "detect1", 1);
   if (g_unk009cebd8.packet == 0) {
     g_unk009cebd8.packet = (Obj00507520Y *)GetTorpedoPacket();
   }
@@ -326,9 +326,9 @@ void EvilHarbourA_Update(WORLDINFO_s *world) {
   }
   FUN_00507100();
   if (*(f32 *)((u8 *)g_unk009cebd8.message + 0x28) == 1.0f) {
-    g_unk009cebd8.target = *(u8 **)((u8 *)world->aiSys2bf8 + 0x1698);
+    g_unk009cebd8.target = *(u8 **)((u8 *)world->aisys + 0x1698);
   } else if (*(f32 *)((u8 *)g_unk009cebd8.message + 0x28) == 2.0f) {
-    g_unk009cebd8.target = *(u8 **)((u8 *)world->aiSys2bf8 + 0x169c);
+    g_unk009cebd8.target = *(u8 **)((u8 *)world->aisys + 0x169c);
   }
   if (*(f32 *)((u8 *)g_unk009cebd8.message + 0x28) != 0.0f &&
       !g_unk009cebd8.turret->f13a_5) {
@@ -361,8 +361,8 @@ void EvilHarbourB_Reset(WORLDINFO_s *world) {
   g_unk009ceb88.obstacle =
       GizObstacle_FindByName(WORLD->giz_obstacle_sys, "PUSHSWITCH_3");
   g_unk009ceb88.message = CheckGizAIMessage(gizaimessagesys, "Onspotlight1", 0);
-  g_unk009ceb88.area = AISysFindArea(world->aiSys2bf8, "Spot1");
-  NuSpecialFind(world->scn140, &g_unk009ceb88.detect, "detect1", 1);
+  g_unk009ceb88.area = AISysFindArea(world->aisys, "Spot1");
+  NuSpecialFind(world->current_gscn, &g_unk009ceb88.detect, "detect1", 1);
   if (g_unk009ceb88.packet == 0) {
     g_unk009ceb88.packet = (Obj00507520Y *)GetTorpedoPacket();
   }
@@ -371,8 +371,8 @@ void EvilHarbourB_Reset(WORLDINFO_s *world) {
   g_unk009cebb0.obstacle =
       GizObstacle_FindByName(WORLD->giz_obstacle_sys, "PUSHSWITCH_4");
   g_unk009cebb0.message = CheckGizAIMessage(gizaimessagesys, "Onspotlight2", 0);
-  g_unk009cebb0.area = AISysFindArea(world->aiSys2bf8, "Spot2");
-  NuSpecialFind(world->scn140, &g_unk009cebb0.detect, "detect2", 1);
+  g_unk009cebb0.area = AISysFindArea(world->aisys, "Spot2");
+  NuSpecialFind(world->current_gscn, &g_unk009cebb0.detect, "detect2", 1);
   if (g_unk009cebb0.packet == 0) {
     g_unk009cebb0.packet = (Obj00507520Y *)GetTorpedoPacket();
   }
@@ -392,14 +392,14 @@ void EvilHarbourB_Update(WORLDINFO_s *world) {
   }
   FUN_00507100();
   if (*(f32 *)((u8 *)g_unk009ceb88.message + 0x28) == 1.0f) {
-    g_unk009ceb88.target = *(u8 **)((u8 *)world->aiSys2bf8 + 0x1698);
+    g_unk009ceb88.target = *(u8 **)((u8 *)world->aisys + 0x1698);
   } else if (*(f32 *)((u8 *)g_unk009ceb88.message + 0x28) == 2.0f) {
-    g_unk009ceb88.target = *(u8 **)((u8 *)world->aiSys2bf8 + 0x169c);
+    g_unk009ceb88.target = *(u8 **)((u8 *)world->aisys + 0x169c);
   }
   if (*(f32 *)((u8 *)g_unk009cebb0.message + 0x28) == 1.0f) {
-    g_unk009cebb0.target = *(u8 **)((u8 *)world->aiSys2bf8 + 0x1698);
+    g_unk009cebb0.target = *(u8 **)((u8 *)world->aisys + 0x1698);
   } else if (*(f32 *)((u8 *)g_unk009cebb0.message + 0x28) == 2.0f) {
-    g_unk009cebb0.target = *(u8 **)((u8 *)world->aiSys2bf8 + 0x169c);
+    g_unk009cebb0.target = *(u8 **)((u8 *)world->aisys + 0x169c);
   }
 
   if (*(f32 *)((u8 *)g_unk009ceb88.message + 0x28) != 0.0f &&
@@ -481,8 +481,9 @@ void EvilHarbourC_Reset(WORLDINFO_s *world) {
       *(GIZTURRETSYS_s **)((u8 *)world + 0x47cc), "turret1");
   g_unk507d70_turrets[0].spotlight =
       CheckGizAIMessage(gizaimessagesys, "Onspotlight1", 0);
-  g_unk507d70_turrets[0].area = AISysFindArea(world->aiSys2bf8, "Spot1");
-  NuSpecialFind(world->scn140, &g_unk507d70_turrets[0].detect, "detect1", 1);
+  g_unk507d70_turrets[0].area = AISysFindArea(world->aisys, "Spot1");
+  NuSpecialFind(world->current_gscn, &g_unk507d70_turrets[0].detect, "detect1",
+                1);
   if (g_unk507d70_turrets[0].packet == 0) {
     g_unk507d70_turrets[0].packet = (TORPEDOPACKET_s *)GetTorpedoPacket();
   }
@@ -490,8 +491,9 @@ void EvilHarbourC_Reset(WORLDINFO_s *world) {
       *(GIZTURRETSYS_s **)((u8 *)world + 0x47cc), "turret4");
   g_unk507d70_turrets[1].spotlight =
       CheckGizAIMessage(gizaimessagesys, "Onspotlight2", 0);
-  g_unk507d70_turrets[1].area = AISysFindArea(world->aiSys2bf8, "Spot2");
-  NuSpecialFind(world->scn140, &g_unk507d70_turrets[1].detect, "detect2", 1);
+  g_unk507d70_turrets[1].area = AISysFindArea(world->aisys, "Spot2");
+  NuSpecialFind(world->current_gscn, &g_unk507d70_turrets[1].detect, "detect2",
+                1);
   if (g_unk507d70_turrets[1].packet == 0) {
     g_unk507d70_turrets[1].packet = (TORPEDOPACKET_s *)GetTorpedoPacket();
   }
@@ -499,18 +501,19 @@ void EvilHarbourC_Reset(WORLDINFO_s *world) {
       *(GIZTURRETSYS_s **)((u8 *)world + 0x47cc), "turret3");
   g_unk507d70_turrets[2].spotlight =
       CheckGizAIMessage(gizaimessagesys, "Onspotlight3", 0);
-  g_unk507d70_turrets[2].area = AISysFindArea(world->aiSys2bf8, "Spot3");
-  NuSpecialFind(world->scn140, &g_unk507d70_turrets[2].detect, "detect3", 1);
+  g_unk507d70_turrets[2].area = AISysFindArea(world->aisys, "Spot3");
+  NuSpecialFind(world->current_gscn, &g_unk507d70_turrets[2].detect, "detect3",
+                1);
   if (g_unk507d70_turrets[2].packet == 0) {
     g_unk507d70_turrets[2].packet = (TORPEDOPACKET_s *)GetTorpedoPacket();
   }
-  g_unk009c9fd0[0] = GetNamedGameObject(world->aiSys2bf8, "boss");
-  NuSpecialFind(world->scn140, &LevHSpecial[0], "beam1", 0);
-  NuSpecialFind(world->scn140, &LevHSpecial[1], "beam2", 0);
-  NuSpecialFind(world->scn140, &LevHSpecial[2], "beam3", 0);
-  NuSpecialFind(world->scn140, &LevHSpecial[3], "searchlight1", 0);
-  NuSpecialFind(world->scn140, &LevHSpecial[4], "searchlight2", 0);
-  NuSpecialFind(world->scn140, &LevHSpecial[5], "searchlight3", 0);
+  g_unk009c9fd0[0] = GetNamedGameObject(world->aisys, "boss");
+  NuSpecialFind(world->current_gscn, &LevHSpecial[0], "beam1", 0);
+  NuSpecialFind(world->current_gscn, &LevHSpecial[1], "beam2", 0);
+  NuSpecialFind(world->current_gscn, &LevHSpecial[2], "beam3", 0);
+  NuSpecialFind(world->current_gscn, &LevHSpecial[3], "searchlight1", 0);
+  NuSpecialFind(world->current_gscn, &LevHSpecial[4], "searchlight2", 0);
+  NuSpecialFind(world->current_gscn, &LevHSpecial[5], "searchlight3", 0);
   if (NuSpecialExistsFn(&LevHSpecial[3])) {
     g_unk507d70_anims[0] =
         (Unk507d70Anim *)NuSpecialGetInstAnim(&LevHSpecial[3]);
@@ -545,7 +548,7 @@ void EvilHarbourC_Reset(WORLDINFO_s *world) {
       (*anim)->f50 &= 0xfffffffe;
     }
   }
-  g_unk507d70_boss_area = AISysFindArea(world->aiSys2bf8, "BossArea");
+  g_unk507d70_boss_area = AISysFindArea(world->aisys, "BossArea");
   g_unk507d70_attack_message =
       CheckGizAIMessage(gizaimessagesys, "AttackBoss", 0);
 }
@@ -790,7 +793,7 @@ void NastySewersA_Reset(WORLDINFO_s *world) {
   (*(Unk508840Cfg **)&g_fa0[0]) =
       (Unk508840Cfg *)GizObstacle_FindByName(world->giz_obstacle_sys, "WD1");
   (*(Unk508840Entry **)g_unk009ca160) =
-      (Unk508840Entry *)AISysFindArea(world->aiSys2bf8, "Jammin");
+      (Unk508840Entry *)AISysFindArea(world->aisys, "Jammin");
 }
 
 // FUNCTION: LEGOBATMAN 0x00508840
@@ -1039,11 +1042,11 @@ void Zoo_D_Init(WORLDINFO_s *wi) {
 
 // FUNCTION: LEGOBATMAN 0x00508920
 void Zoo_D_Reset(WORLDINFO_s *world) {
-  g_unk009cea80.f0c = GetNamedGameObject(world->aiSys2bf8, "manbat_1");
-  g_unk009cea80.f10 = AIPathFindLocatorSet(world->aiSys2bf8, "BOMB");
+  g_unk009cea80.f0c = GetNamedGameObject(world->aisys, "manbat_1");
+  g_unk009cea80.f10 = AIPathFindLocatorSet(world->aisys, "BOMB");
   g_unk009cea80.f14 = GizmoBlowUp_FindByName(world, "BoomBomb1");
-  NuSpecialFind(world->scn140, &g_unk009cea80.f18, "Bomb11", 0);
-  NuSpecialFind(world->scn140, &g_unk009cea80.f24, "Bomb11Lit", 0);
+  NuSpecialFind(world->current_gscn, &g_unk009cea80.f18, "Bomb11", 0);
+  NuSpecialFind(world->current_gscn, &g_unk009cea80.f24, "Bomb11Lit", 0);
   g_unk009cea80.f30 = CheckGizAIMessage(gizaimessagesys, "Flying", 0);
   g_unk009cea80.f34 = CheckGizAIMessage(gizaimessagesys, "Sabotage", 0);
   g_unk009cea80.f38 = 0.0f;
@@ -1177,7 +1180,7 @@ void FUN_00508e60(WORLDINFO_s *world) {
       i32 n = 0;
       for (i32 i = 0; i < ((Unk00508e60Set *)g_unk009cea80.f10)->count; i++) {
         if (NuVecDistSqr(&pos,
-                         &((Unk00508e60Sys *)world->aiSys2bf8)
+                         &((Unk00508e60Sys *)world->aisys)
                               ->locators[((Unk00508e60Set *)g_unk009cea80.f10)
                                              ->indices[i]]
                               .pos,
@@ -1195,7 +1198,7 @@ void FUN_00508e60(WORLDINFO_s *world) {
         i32 r = qrand() % n;
         g_unk009cea80.used[g_unk009cea80.f3c] = g_unk009cea80.candidates[r];
         g_unk009cea80.f00 =
-            ((Unk00508e60Sys *)world->aiSys2bf8)
+            ((Unk00508e60Sys *)world->aisys)
                 ->locators[((Unk00508e60Set *)g_unk009cea80.f10)
                                ->indices[g_unk009cea80.candidates[r]]]
                 .pos;
@@ -1262,16 +1265,16 @@ void FUN_00509160(void) {
 
 // FUNCTION: LEGOBATMAN 0x00509240
 void RoofBottoms_A_Reset(WORLDINFO_s *world) {
-  g_unk009cec88.chopper = GetNamedGameObject(world->aiSys2bf8, "policeChopper");
+  g_unk009cec88.chopper = GetNamedGameObject(world->aisys, "policeChopper");
   if (g_unk009cec88.chopper != NULL) {
     g_unk009cec88.target = g_unk009cec88.chopper->position;
     g_unk009cec88.chopper->hover_height_override = g_unk009456d4;
     g_unk009cec88.chopper->flags1418 |= 0x8000000;
   }
-  NuSpecialFind(world->scn140, &g_unk009cec88.flare, "flare", 0);
-  NuSpecialFind(world->scn140, &g_unk009cec88.bomb, "policeBomb", 0);
-  g_unk009cec88.chop_locs = AIPathFindLocatorSet(world->aiSys2bf8, "Chopper");
-  g_unk009cec88.flare_locs = AIPathFindLocatorSet(world->aiSys2bf8, "Flare");
+  NuSpecialFind(world->current_gscn, &g_unk009cec88.flare, "flare", 0);
+  NuSpecialFind(world->current_gscn, &g_unk009cec88.bomb, "policeBomb", 0);
+  g_unk009cec88.chop_locs = AIPathFindLocatorSet(world->aisys, "Chopper");
+  g_unk009cec88.flare_locs = AIPathFindLocatorSet(world->aisys, "Flare");
   g_unk009cec88.blowups[0] = GizmoBlowUp_FindByName(world, "HelicopterBLOW1");
   g_unk009cec88.blowups[1] = GizmoBlowUp_FindByName(world, "HelicopterBLOW2");
   g_unk009cec88.blowups[2] = GizmoBlowUp_FindByName(world, "HelicopterBLOW3");
@@ -1498,7 +1501,7 @@ void RoofBottoms_A_Update(WORLDINFO_s *world) {
       u32 j;
       for (j = 0; j < g_unk009cec88.chop_locs->locator_count; j++) {
         if (&(*(AILOCATOR_s *
-                    *)((u8 *)world->aiSys2bf8 +
+                    *)((u8 *)world->aisys +
                        0x234))[g_unk009cec88.chop_locs->locator_entries[j]] ==
             cur) {
           break;
@@ -1508,7 +1511,7 @@ void RoofBottoms_A_Update(WORLDINFO_s *world) {
         g_unk009cec88.drop = 1;
         g_unk009cec88.pos =
             (*(AILOCATOR_s *
-                   *)((u8 *)world->aiSys2bf8 +
+                   *)((u8 *)world->aisys +
                       0x234))[g_unk009cec88.flare_locs->locator_entries[j]]
                 .pos;
       } else {
@@ -1520,7 +1523,7 @@ void RoofBottoms_A_Update(WORLDINFO_s *world) {
         g_unk009cec88.pos = ((GameObject_s *)Player[n])->position;
         for (j = 0; j < 4; j++) {
           if (NuVecDistSqr(&g_unk009cec88.pos,
-                           &(*(AILOCATOR_s **)((u8 *)world->aiSys2bf8 +
+                           &(*(AILOCATOR_s **)((u8 *)world->aisys +
                                                0x234))[g_unk009cec88.flare_locs
                                                            ->locator_entries[j]]
                                 .pos,
@@ -1547,10 +1550,10 @@ void RoofTops_B_Reset(WORLDINFO_s *world) {
   FUN_005f8b20((int *)&g_unk009623b4);
   SurfaceMaskOn(&g_unk00aca1f4);
   (*(char **)g_unk009c9fd0) =
-      (char *)GetNamedGameObject(world->aiSys2bf8, "GyroCopter_1");
-  ((i32 *)g_unk009ca160)[0] = (i32)AISysFindArea(world->aiSys2bf8, "NoFlyZone");
+      (char *)GetNamedGameObject(world->aisys, "GyroCopter_1");
+  ((i32 *)g_unk009ca160)[0] = (i32)AISysFindArea(world->aisys, "NoFlyZone");
   ((i32 *)&g_unk009ca2dc)[0] =
-      (i32)AIPathFindLocator(world->aiSys2bf8, "hele_pickup");
+      (i32)AIPathFindLocator(world->aisys, "hele_pickup");
 }
 
 // FUNCTION: LEGOBATMAN 0x00509fe0
@@ -1604,9 +1607,9 @@ void DeathStarBattleDReset(WORLDINFO_s *) {
 
 // FUNCTION: LEGOBATMAN 0x0050a380
 void RoofBottoms_B_Reset(WORLDINFO_s *world) {
-  trenchrun.copter = GetNamedGameObject(world->aiSys2bf8, "rcCopter_gre_1");
+  trenchrun.copter = GetNamedGameObject(world->aisys, "rcCopter_gre_1");
   trenchrun.safe = GizmoBlowUp_FindByName(world, "SilverSAFE11");
-  NuSpecialFind(world->scn140, &trenchrun.heli_bomb, "heli_bomb", 0);
+  NuSpecialFind(world->current_gscn, &trenchrun.heli_bomb, "heli_bomb", 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x0050a3e0
@@ -1700,7 +1703,7 @@ void FUN_0050a6a0(void) {
 // FUNCTION: LEGOBATMAN 0x0050a880
 void Spinner2_Init(WORLDINFO_s *wi) {
   g_unk009ca180[0] =
-      GizmoFindByName(wi->gizmoSys2b0c, spinner_gizmotype_id, "spinner2");
+      GizmoFindByName(wi->gizmo_sys, spinner_gizmotype_id, "spinner2");
   g_unk009cec7c = 1;
 }
 
@@ -1753,15 +1756,15 @@ void FUN_0050a9a0(void) {
 
 // FUNCTION: LEGOBATMAN 0x0050a9f0
 void EvilArctic_A_Init(WORLDINFO_s *world) {
-  NuSpecialFind(world->scn140, (nuhspecial_s *)((char *)LevHSpecial),
+  NuSpecialFind(world->current_gscn, (nuhspecial_s *)((char *)LevHSpecial),
                 "spotlight1null", 0);
-  NuSpecialFind(world->scn140, (nuhspecial_s *)((char *)&LevHSpecial[1]),
+  NuSpecialFind(world->current_gscn, (nuhspecial_s *)((char *)&LevHSpecial[1]),
                 "spotlight2null", 0);
-  NuSpecialFind(world->scn140, (nuhspecial_s *)((char *)&LevHSpecial[2]),
+  NuSpecialFind(world->current_gscn, (nuhspecial_s *)((char *)&LevHSpecial[2]),
                 "spotlight1_HL", 0);
-  NuSpecialFind(world->scn140, (nuhspecial_s *)&LevHSpecial[3], "spotlight2_HL",
-                0);
-  NuSpecialFind(world->scn140, (nuhspecial_s *)((char *)&LevHSpecial[4]),
+  NuSpecialFind(world->current_gscn, (nuhspecial_s *)&LevHSpecial[3],
+                "spotlight2_HL", 0);
+  NuSpecialFind(world->current_gscn, (nuhspecial_s *)((char *)&LevHSpecial[4]),
                 "arrow_lightson", 0);
   g_unk009cec78 = NULL;
   g_unk009cec78 = (Unk0050b6a0Obj *)NuDynamicLightAlloc();
@@ -1875,19 +1878,19 @@ void EvilArctic_C_Init(WORLDINFO_s *world) {
   g_unk009cec00.f48 = 0.0f;
   g_unk009cec00.f50 = g_unk009455e8;
   InitSplinePosition(&g_unk009cec00.f0c, (nugspline_s *)path, 0.0f, 1);
-  NuSpecialFind(world->scn140, &g_unk009cec00.f2c, "helispot", 0);
-  NuSpecialFind(world->scn140, &g_unk009cec00.f54, "dabomb", 0);
-  NuSpecialFind(world->scn140, &g_unk009cec00.f38, "helibeam", 0);
+  NuSpecialFind(world->current_gscn, &g_unk009cec00.f2c, "helispot", 0);
+  NuSpecialFind(world->current_gscn, &g_unk009cec00.f54, "dabomb", 0);
+  NuSpecialFind(world->current_gscn, &g_unk009cec00.f38, "helibeam", 0);
   g_unk009cec00.f4c = (View50b7f0Cam *)CheckGizAIMessage(gizaimessagesys,
                                                          "SpawnRappelGoons", 0);
   g_unk009cec00.f60 = (void **)GizmoFindByName(
-      world->gizmoSys2b0c, obstacle_gizmotype_id, "ICEBREAK1");
+      world->gizmo_sys, obstacle_gizmotype_id, "ICEBREAK1");
   g_unk009cec80 = 0.0f;
   GIZMO_s *g =
-      GizmoFindByName(world->gizmoSys2b0c, spinner_gizmotype_id, "spinner3");
+      GizmoFindByName(world->gizmo_sys, spinner_gizmotype_id, "spinner3");
   if (g != 0)
     g_unk009cec00.f70 = *(char **)g;
-  g = GizmoFindByName(world->gizmoSys2b0c, spinner_gizmotype_id, "spinner2");
+  g = GizmoFindByName(world->gizmo_sys, spinner_gizmotype_id, "spinner2");
   if (g != 0)
     g_unk009cec00.f74 = *(char **)g;
 
@@ -2090,7 +2093,7 @@ void Unk0050b7f0(WORLDINFO_s *world) {
           }
         }
       }
-      void *gpos = GizmoGetPos(WorldInfo_CurrentlyActive()->gizmoSys2b0c,
+      void *gpos = GizmoGetPos(WorldInfo_CurrentlyActive()->gizmo_sys,
                                (GIZMO_s *)g_unk009cec00.f60);
       f32 dist =
           NuVecXZDist(&g_unk009cec00.f0c.position, (nuvec_s *)gpos, &tmp);
@@ -2111,17 +2114,17 @@ void Unk0050b7f0(WORLDINFO_s *world) {
 
 // FUNCTION: LEGOBATMAN 0x0050bb30
 void EvilArctic_C_Update(WORLDINFO_s *world) {
-  GIZMO_s *tread1 = GizmoFindByName(
-      world->gizmoSys2b0c, gizspecial_gizmotype_id, "qaz_tread1_elecbit");
-  GIZMO_s *tread2 = GizmoFindByName(
-      world->gizmoSys2b0c, gizspecial_gizmotype_id, "qaz_tread2_elecbit");
-  GizmoFindByName(world->gizmoSys2b0c, gizspecial_gizmotype_id,
+  GIZMO_s *tread1 = GizmoFindByName(world->gizmo_sys, gizspecial_gizmotype_id,
+                                    "qaz_tread1_elecbit");
+  GIZMO_s *tread2 = GizmoFindByName(world->gizmo_sys, gizspecial_gizmotype_id,
+                                    "qaz_tread2_elecbit");
+  GizmoFindByName(world->gizmo_sys, gizspecial_gizmotype_id,
                   "qaz_tread3_elecbit");
-  GizmoFindByName(world->gizmoSys2b0c, gizspecial_gizmotype_id,
+  GizmoFindByName(world->gizmo_sys, gizspecial_gizmotype_id,
                   "qaz_tread4_elecbit");
   Unk_0050b6a0();
-  if (GizmoGetOutput(world->gizmoSys2b0c, tread1, 0, 0) &&
-      GizmoGetOutput(world->gizmoSys2b0c, tread2, 0, 0)) {
+  if (GizmoGetOutput(world->gizmo_sys, tread1, 0, 0) &&
+      GizmoGetOutput(world->gizmo_sys, tread2, 0, 0)) {
     g_unk009cec00.f64[4] = 1;
     Unk0050b7f0(world);
     return;

@@ -34,13 +34,13 @@ void NuFParDestroy(NUFPAR *parser);
 void Faders_Configure(WORLDINFO_s *world, char *config) {
   world->faders = NULL;
   world->fader_count = 0;
-  if (world->scn140 == NULL)
+  if (world->current_gscn == NULL)
     return;
   NUFPAR *parser = NuFParCreateMem("faders", config, 0xffff);
   if (parser == NULL)
     return;
-  world->buf104.addr = (world->buf104.addr + 3) & ~3;
-  world->faders = (FADER_s *)world->buf104.addr;
+  world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
+  world->faders = (FADER_s *)world->buffer_ptr.addr;
   FADER_s *fader = world->faders;
   while (NuFParGetLine(parser) != 0) {
     NuFParGetWord(parser);
@@ -51,16 +51,18 @@ void Faders_Configure(WORLDINFO_s *world, char *config) {
     memset(&fader->draw_at, 0, sizeof(fader->draw_at));
     fader->flags &= ~1;
     if (NuFParGetWord(parser) == 0 ||
-        NuSpecialFind(world->scn140, &fader->special, parser->word_buf, 1) == 0)
+        NuSpecialFind(world->current_gscn, &fader->special, parser->word_buf,
+                      1) == 0)
       continue;
     while (NuFParGetWord(parser) != 0) {
       if (NuStrICmp(parser->word_buf, "while_animating") == 0) {
         if (NuFParGetWord(parser) != 0)
-          NuSpecialFind(world->scn140, &fader->while_animating,
+          NuSpecialFind(world->current_gscn, &fader->while_animating,
                         parser->word_buf, 1);
       } else if (NuStrICmp(parser->word_buf, "draw_at") == 0) {
         if (NuFParGetWord(parser) != 0)
-          NuSpecialFind(world->scn140, &fader->draw_at, parser->word_buf, 1);
+          NuSpecialFind(world->current_gscn, &fader->draw_at, parser->word_buf,
+                        1);
       } else if (NuStrICmp(parser->word_buf, "fade_up") == 0) {
         fader->flags &= ~1;
       }
@@ -70,7 +72,7 @@ void Faders_Configure(WORLDINFO_s *world, char *config) {
   }
   NuFParDestroy(parser);
   if (world->fader_count > 0)
-    world->buf104.addr = ((u32)fader + 3) & ~3;
+    world->buffer_ptr.addr = ((u32)fader + 3) & ~3;
   else
     world->faders = NULL;
 }

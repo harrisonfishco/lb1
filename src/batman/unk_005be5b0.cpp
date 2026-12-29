@@ -989,7 +989,7 @@ void SnapCreaturePos(GameObject_s *object, nuvec_s *position, i32 angle,
   if (path_info != NULL)
     *(AIPATHINFO *)((u8 *)object + 0x3e8) = *path_info;
   else
-    AISysGetCharacterPathPos(WORLD->aiSys2bf8, (GameObject_s *)object,
+    AISysGetCharacterPathPos(WORLD->aisys, (GameObject_s *)object,
                              (AIPACKET_s *)object->process290, 0xff, 1);
 }
 

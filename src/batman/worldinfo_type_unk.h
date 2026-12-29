@@ -71,23 +71,23 @@ struct LEVEL_OBJECT_RUNTIME_s {
 struct WORLDINFO_s {
   u8 pad0[0x80];
   char config_file[0x80]; // 0x80
-  variptr_u buf100;       // 0x100
-  variptr_u buf104;       // 0x104
-  variptr_u bufEnd108;    // 0x108
+  variptr_u buffer_start; // 0x100
+  variptr_u buffer_ptr;   // 0x104
+  variptr_u buffer_end;   // 0x108
   i32 config_count;       // 0x10c
   u8 pad1[0x114 - 0x110];
-  i32 i114;        // 0x114, nonzero: Game_Exit dumps this world
+  i32 loaded;      // 0x114, nonzero: Game_Exit dumps this world
   i32 initialized; // 0x118
   u8 reset_flags;  // 0x11c, bit 0 kill bombs on reset
   i32 level_idx;   // 0x120
-  i32 i124;        // 0x124, SuperCounter_AreaCheck area
+  i32 area_index;  // 0x124, SuperCounter_AreaCheck area
   u8 pad128[0x12c - 0x128];
   struct LEVELDATA_s *current_level;      // 0x12c
   struct AREADATA_s *area;                // 0x130
   struct LEVELPROGRESS_s *level_progress; // 0x134
-  void *p138;                             // 0x138
+  struct APIDEBRISSYS_s *debris_sys;      // 0x138
   void *part_debris_sys;                  // 0x13c
-  nugscn_s *scn140;                       // 0x140
+  nugscn_s *current_gscn;                 // 0x140
   u8 pad3[0x148 - 0x144];
   nugscn_s *scn148; // 0x148
   u8 pad4[0x164 - 0x14c];
@@ -103,25 +103,25 @@ struct WORLDINFO_s {
   u8 room_visibility_flag;                   // 0x29d4
   u8 rooms_visible[0x100];                   // 0x29d5
   u8 pad5x[3];
-  u8 *p2ad8;          // 0x2ad8, one byte per portal room (GizObstacles_Draw)
-  i32 page_pp;        // 0x2adc
-  i32 page_part;      // 0x2ae0
-  i32 page_anim;      // 0x2ae4
-  i32 page_grass;     // 0x2ae8
-  void *burnset;      // 0x2aec
-  void *cutscene_sys; // 0x2af0
-  void *rtl_set;      // 0x2af4
+  u8 *rooms_visible_ptr; // 0x2ad8, one byte per portal room (GizObstacles_Draw)
+  i32 page_pp;           // 0x2adc
+  i32 page_part;         // 0x2ae0
+  i32 page_anim;         // 0x2ae4
+  i32 page_grass;        // 0x2ae8
+  void *burnset;         // 0x2aec
+  void *cutscene_sys;    // 0x2af0
+  void *rtl_set;         // 0x2af4
   u8 pad5c[0x2b04 - 0x2af8];
   LEVEL_OBJECT_RUNTIME_s *lev_objs;    // 0x2b04, saga name
   struct nugspline_s **camera_splines; // 0x2b08
-  GIZMOSYS_s *gizmoSys2b0c;            // 0x2b0c
+  GIZMOSYS_s *gizmo_sys;               // 0x2b0c
   void *p2b10;                         // 0x2b10
   u8 pad7[0x2b20 - 0x2b14];
   u16 sfx_bits[100]; // 0x2b20
   u8 pad2be8[0x2bec - 0x2be8];
   struct CHARPLATFORMSYS_s *char_platform_sys; // 0x2bec
   u8 pad7b[0x2bf8 - 0x2bf0];
-  AISYS_s *aiSys2bf8;             // 0x2bf8
+  AISYS_s *aisys;                 // 0x2bf8
   i32 processor_count;            // 0x2bfc
   u8 processors[0x4780 - 0x2c00]; // 0x2c00, 0xdc-byte LEVELSCRIPTPROCESS
   void *ai_path_cnx_control_sys;  // 0x4780

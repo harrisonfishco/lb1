@@ -1107,7 +1107,7 @@ void ChemicalWorks_C_Reset(WORLDINFO_s *world) {
   (*(Unk0050db90Tgt **)&g_unk009ca264[0]) = (Unk0050db90Tgt *)CheckGizAIMessage(
       (GIZAIMESSAGESYS_s *)gizaimessagesys, "BossPhase", 0);
   Unk0050df70Gizmo *gizmo = (Unk0050df70Gizmo *)GizmoFindByName(
-      world->gizmoSys2b0c, obstacle_gizmotype_id, "Obst_Sliders");
+      world->gizmo_sys, obstacle_gizmotype_id, "Obst_Sliders");
   if (gizmo != 0) {
     Unk0050df70Obstacle *obstacle = gizmo->object;
     g_fa0[0] = (GIZOBSTACLE_s *)obstacle;
@@ -1116,12 +1116,12 @@ void ChemicalWorks_C_Reset(WORLDINFO_s *world) {
     }
   }
   LevTime[0] = 0.0f;
-  NuSpecialFind((nugscn_s *)world->scn140, (nuhspecial_s *)&LevHSpecial[0],
-                "sliders1", 0);
-  NuSpecialFind((nugscn_s *)world->scn140, (nuhspecial_s *)&LevHSpecial[1],
-                "PaintPipe1", 0);
-  NuSpecialFind((nugscn_s *)WORLD->scn140, (nuhspecial_s *)&LevHSpecial[2],
-                "Bomb", 0);
+  NuSpecialFind((nugscn_s *)world->current_gscn,
+                (nuhspecial_s *)&LevHSpecial[0], "sliders1", 0);
+  NuSpecialFind((nugscn_s *)world->current_gscn,
+                (nuhspecial_s *)&LevHSpecial[1], "PaintPipe1", 0);
+  NuSpecialFind((nugscn_s *)WORLD->current_gscn,
+                (nuhspecial_s *)&LevHSpecial[2], "Bomb", 0);
   if (g_unk009ca1b0[0] & 1) {
     g_unk009c9ff0[0] = NuSpecialGetInstAnim(&LevHSpecial[0]);
   }
@@ -1203,8 +1203,7 @@ void ChemicalWorks_C_Update(WORLDINFO_s *world) {
   nuvec_s diff;
   GameObject_s *&hatter = *(GameObject_s **)(Unk0050db90Obj **)g_unk009c9fd0;
   if (hatter == 0) {
-    hatter =
-        (GameObject_s *)GetNamedGameObject(world->aiSys2bf8, "madhatter_1");
+    hatter = (GameObject_s *)GetNamedGameObject(world->aisys, "madhatter_1");
   }
   if (hatter != 0 && (*(Unk0050db90Tgt **)&g_unk009ca264[0]) != 0) {
     if (*(f32 *)((char *)(*(Unk0050db90Tgt **)&g_unk009ca264[0]) + 0x28) ==
@@ -1762,14 +1761,14 @@ void EvilSlums_D_Reset(WORLDINFO_s *world) {
   g_unk009cede8.pc =
       (Unk510a90Blow *)GizmoBlowUp_FindByName(world, "truck_carcus3");
   g_unk009ced8c.p1c =
-      (Unk510a90Src *)GetNamedGameObject(world->aiSys2bf8, "CopCab_1");
+      (Unk510a90Src *)GetNamedGameObject(world->aisys, "CopCab_1");
   g_unk009cefbc.p1c =
-      (Unk510a90Src *)GetNamedGameObject(world->aiSys2bf8, "CopCab_2");
+      (Unk510a90Src *)GetNamedGameObject(world->aisys, "CopCab_2");
   g_unk009cede8.p1c =
-      (Unk510a90Src *)GetNamedGameObject(world->aiSys2bf8, "CopCab_3");
-  g_unk009ced8c.p20 = GetNamedGameObject(world->aiSys2bf8, "CopTrailer_1");
-  g_unk009cefbc.p20 = GetNamedGameObject(world->aiSys2bf8, "CopTrailer_2");
-  g_unk009cede8.p20 = GetNamedGameObject(world->aiSys2bf8, "CopTrailer_3");
+      (Unk510a90Src *)GetNamedGameObject(world->aisys, "CopCab_3");
+  g_unk009ced8c.p20 = GetNamedGameObject(world->aisys, "CopTrailer_1");
+  g_unk009cefbc.p20 = GetNamedGameObject(world->aisys, "CopTrailer_2");
+  g_unk009cede8.p20 = GetNamedGameObject(world->aisys, "CopTrailer_3");
   g_unk009ced8c.p10 =
       (Unk510a90State *)CheckGizAIMessage(gizaimessagesys, "SwapTrailer1", 0);
   g_unk009cefbc.p10 =
@@ -1788,18 +1787,15 @@ void EvilSlums_D_Reset(WORLDINFO_s *world) {
       (Unk510a90State *)CheckGizAIMessage(gizaimessagesys, "CabBlownUp2", 0);
   g_unk009cede8.p18 =
       (Unk510a90State *)CheckGizAIMessage(gizaimessagesys, "CabBlownUp3", 0);
-  g_unk009ced8c.p0 =
-      (Unk510a90Cam *)AIPathFindLocator(world->aiSys2bf8, "CabLoc1");
-  g_unk009cefbc.p0 =
-      (Unk510a90Cam *)AIPathFindLocator(world->aiSys2bf8, "CabLoc2");
-  g_unk009cede8.p0 =
-      (Unk510a90Cam *)AIPathFindLocator(world->aiSys2bf8, "CabLoc3");
-  g_unk009ced8c.p24 = GizmoFindByData(
-      world->gizmoSys2b0c, obstacle_gizmotype_id, (void *)g_unk009ced8c.pad4);
-  g_unk009cefbc.p24 = GizmoFindByData(
-      world->gizmoSys2b0c, obstacle_gizmotype_id, (void *)g_unk009cefbc.pad4);
-  g_unk009cede8.p24 = GizmoFindByData(
-      world->gizmoSys2b0c, obstacle_gizmotype_id, (void *)g_unk009cede8.pad4);
+  g_unk009ced8c.p0 = (Unk510a90Cam *)AIPathFindLocator(world->aisys, "CabLoc1");
+  g_unk009cefbc.p0 = (Unk510a90Cam *)AIPathFindLocator(world->aisys, "CabLoc2");
+  g_unk009cede8.p0 = (Unk510a90Cam *)AIPathFindLocator(world->aisys, "CabLoc3");
+  g_unk009ced8c.p24 = GizmoFindByData(world->gizmo_sys, obstacle_gizmotype_id,
+                                      (void *)g_unk009ced8c.pad4);
+  g_unk009cefbc.p24 = GizmoFindByData(world->gizmo_sys, obstacle_gizmotype_id,
+                                      (void *)g_unk009cefbc.pad4);
+  g_unk009cede8.p24 = GizmoFindByData(world->gizmo_sys, obstacle_gizmotype_id,
+                                      (void *)g_unk009cede8.pad4);
   g_unk009ca264[0] = CheckGizAIMessage(gizaimessagesys, "Visible", 0);
   (*(Unk00503f10View **)&g_unk009ca264[1]) =
       (Unk00503f10View *)CheckGizAIMessage(gizaimessagesys, "BeginConvoy", 0);
@@ -1876,11 +1872,11 @@ void FUN_00510a90(Unk510a90S *s, WORLDINFO_s *wi) {
   if (s->p10->f28 == 2.0f && s->p14->f28 == 0.0f)
     s->p8->flags |= 0x800000;
   if (s->p10->f28 == 3.0f)
-    GizmoSetVisibility(wi->gizmoSys2b0c, s->p24, 0, 1);
+    GizmoSetVisibility(wi->gizmo_sys, s->p24, 0, 1);
   if (s->p10->f28 == 1.0f && (s->p8->flags & 1) == 0) {
     s->p8->flags |= 0x10000;
     GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)s->p8, 1);
-    GizmoSetVisibility(wi->gizmoSys2b0c, s->p24, 1, 1);
+    GizmoSetVisibility(wi->gizmo_sys, s->p24, 1, 1);
     s->p10->f28 = 2.0f;
   }
   if (s->p1c->b257 != 0)
@@ -1913,9 +1909,9 @@ void FUN_00510d90(WORLDINFO_s *wi) {
     GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)g_unk009ced8c.pc, 0);
     GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)g_unk009cefbc.pc, 0);
     GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)g_unk009cede8.pc, 0);
-    GizmoSetVisibility(wi->gizmoSys2b0c, g_unk009ced8c.p24, 0, 1);
-    GizmoSetVisibility(wi->gizmoSys2b0c, g_unk009cefbc.p24, 0, 1);
-    GizmoSetVisibility(wi->gizmoSys2b0c, g_unk009cede8.p24, 0, 1);
+    GizmoSetVisibility(wi->gizmo_sys, g_unk009ced8c.p24, 0, 1);
+    GizmoSetVisibility(wi->gizmo_sys, g_unk009cefbc.p24, 0, 1);
+    GizmoSetVisibility(wi->gizmo_sys, g_unk009cede8.p24, 0, 1);
     if (g_unk009cede8.p1c != NULL)
       ((GameObject_s *)g_unk009cede8.p1c)->respawnable = 0;
     if (g_unk009cefbc.p1c != NULL)

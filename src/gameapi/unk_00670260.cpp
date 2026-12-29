@@ -202,16 +202,17 @@ void *GizMiniCut_ReserveBufferSpace(void *world_ptr) {
   world->minicuts = NULL;
   world->minicut_count = 0;
   if (world->current_level->max_minicuts != 0) {
-    world->buf104.addr = (world->buf104.addr + 3) & ~3;
-    world->minicuts = (MINICUT *)world->buf104.void_ptr;
-    world->buf104.addr += world->current_level->max_minicuts * sizeof(MINICUT);
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
+    world->minicuts = (MINICUT *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr +=
+        world->current_level->max_minicuts * sizeof(MINICUT);
     memset(world->minicuts, 0,
            world->current_level->max_minicuts * sizeof(MINICUT));
-    world->buf104.addr = (world->buf104.addr + 3) & ~3;
-    world->minicut_parts = (MINICUTPART *)world->buf104.void_ptr;
-    world->buf104.addr += world->current_level->max_minicutParts *
-                          world->current_level->max_minicuts *
-                          sizeof(MINICUTPART);
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
+    world->minicut_parts = (MINICUTPART *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr += world->current_level->max_minicutParts *
+                              world->current_level->max_minicuts *
+                              sizeof(MINICUTPART);
     memset(world->minicut_parts, 0,
            world->current_level->max_minicutParts *
                world->current_level->max_minicuts * sizeof(MINICUTPART));
@@ -300,11 +301,12 @@ void GizMiniCut_Reset(MINICUT *minicut, WORLDINFO_s *world) {
   minicut->state = 0;
   for (i32 i = 0; i < minicut->part_count; i++) {
     MINICUTPART *part = &minicut->parts[i];
-    char *object = (char *)GetNamedGameObject(world->aiSys2bf8, part->name);
+    char *object = (char *)GetNamedGameObject(world->aisys, part->name);
     if (object == NULL) {
-      NuSpecialFind(world->scn140, (nuhspecial_s *)&special, part->name, 0);
+      NuSpecialFind(world->current_gscn, (nuhspecial_s *)&special, part->name,
+                    0);
       if (NuSpecialExistsFn((nuhspecial_s *)&special) == 0) {
-        char *locator = (char *)AIPathFindLocator(world->aiSys2bf8, part->name);
+        char *locator = (char *)AIPathFindLocator(world->aisys, part->name);
         if (locator != NULL)
           part->resolved_position = (nuvec_s *)(locator + 0x10);
       } else {

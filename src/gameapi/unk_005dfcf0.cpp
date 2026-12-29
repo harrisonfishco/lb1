@@ -179,7 +179,7 @@ i32 Ledges_Load(void *world_ptr, void *unused) {
       else
         world->ledges[i].b49 = 0;
       if (version >= 4 && GizmoFileReadName(name)) {
-        NuSpecialFind(world->scn140, &world->ledges[i].special, name, 1);
+        NuSpecialFind(world->current_gscn, &world->ledges[i].special, name, 1);
         EdFileReadNuVec(&world->ledges[i].local_position);
         world->ledges[i].local_angle = EdFileReadShort();
       }
@@ -199,9 +199,9 @@ void *Ledges_ReserveBufferSpace(void *world_ptr) {
   world->ledges = NULL;
   world->ledge_count = 0;
   if (world->current_level->max_ledges > 0) {
-    world->ledges = (LEDGE *)GameBufferAlloc(&world->buf104, &world->bufEnd108,
-                                             world->current_level->max_ledges *
-                                                 sizeof(LEDGE));
+    world->ledges = (LEDGE *)GameBufferAlloc(
+        &world->buffer_ptr, &world->buffer_end,
+        world->current_level->max_ledges * sizeof(LEDGE));
   }
   return world->ledges;
 }
@@ -275,8 +275,8 @@ void Ledges_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   for (i32 i = 0; i < 8; i++) {
     LEDGETYPE *type = &LedgeTypes[i];
     memset(&type->special, 0, sizeof(nuhspecial_s));
-    if ((world->scn140 == NULL ||
-         !NuSpecialFind(world->scn140, &type->special, type->name, 1)) &&
+    if ((world->current_gscn == NULL ||
+         !NuSpecialFind(world->current_gscn, &type->special, type->name, 1)) &&
         (area_scene == NULL ||
          !NuSpecialFind(area_scene, &type->special, type->name, 1)) &&
         things_scene != NULL)
@@ -284,8 +284,8 @@ void Ledges_Reset(void *world_ptr, void *unused, void *progress_ptr) {
     NuMemCpy(&type->hot_special, &type->special, sizeof(nuhspecial_s));
     NuStrCpy(name, type->name);
     NuStrCat(name, "_hot");
-    if ((world->scn140 == NULL ||
-         !NuSpecialFind(world->scn140, &type->hot_special, name, 1)) &&
+    if ((world->current_gscn == NULL ||
+         !NuSpecialFind(world->current_gscn, &type->hot_special, name, 1)) &&
         (area_scene == NULL ||
          !NuSpecialFind(area_scene, &type->hot_special, name, 1)) &&
         things_scene != NULL)

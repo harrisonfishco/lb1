@@ -377,9 +377,9 @@ static __declspec(noinline) void FUN_004e5b70(char *name) {
   Unk4e5b70Shop *s = (Unk4e5b70Shop *)WORLD->shop;
   if (s == 0)
     return;
-  s->top = (Unk4e5b70Spline *)NuSplineFind(WORLD->scn140, name);
-  s->bottom = (Unk4e5b70Spline *)NuSplineFind(WORLD->scn140, name);
-  s->codes = (Unk4e5b70Spline *)NuSplineFind(WORLD->scn140, name);
+  s->top = (Unk4e5b70Spline *)NuSplineFind(WORLD->current_gscn, name);
+  s->bottom = (Unk4e5b70Spline *)NuSplineFind(WORLD->current_gscn, name);
+  s->codes = (Unk4e5b70Spline *)NuSplineFind(WORLD->current_gscn, name);
   if (s->top == 0 || s->bottom == 0 || s->codes == 0)
     return;
   i32 n1 = s->top->count;
@@ -478,7 +478,7 @@ static void __fastcall Shop_Init(char *s) {
       NuStrCpy((*(ShopListItem **)(s + 0xc74))[*(i32 *)(s + 0x628)].name,
                ((ShopCheatSystem *)CheatSystem)->cheats[i].name);
       NuSpecialFind(
-          WORLD->scn140,
+          WORLD->current_gscn,
           (nuhspecial_s *)((*(ShopListItem **)(s + 0xc74))[*(i32 *)(s + 0x628)]
                                .special),
           (*(ShopListItem **)(s + 0xc74))[*(i32 *)(s + 0x628)].name, 1);
@@ -507,11 +507,11 @@ static void __fastcall Shop_Init(char *s) {
   for (i = 0; i < *(i32 *)(s + 0x628); i++) {
     NuStrCpy(name, (*(ShopListItem **)(s + 0xc74))[i].name);
     NuStrCat(name, "b");
-    NuSpecialFind(WORLD->scn140, (nuhspecial_s *)(s + 0x2b8 + i * 0xc), name,
-                  1);
+    NuSpecialFind(WORLD->current_gscn, (nuhspecial_s *)(s + 0x2b8 + i * 0xc),
+                  name, 1);
   }
   {
-    void *scene = (void *)WORLD->scn140;
+    void *scene = (void *)WORLD->current_gscn;
     char *spl = (char *)NuSplineFind((nugscn_s *)scene, "extras_spline");
     *(char **)(s + 0x60c) = spl;
     if (spl != 0) {
@@ -524,9 +524,10 @@ static void __fastcall Shop_Init(char *s) {
       }
     }
   }
-  *(void **)(s + 0x610) = NuSplineFind(WORLD->scn140, "extras_cam");
-  *(void **)(s + 0x614) = NuSplineFind(WORLD->scn140, "extras");
-  NuSpecialFind(WORLD->scn140, (nuhspecial_s *)(s + 0x618), "extras_blank", 1);
+  *(void **)(s + 0x610) = NuSplineFind(WORLD->current_gscn, "extras_cam");
+  *(void **)(s + 0x614) = NuSplineFind(WORLD->current_gscn, "extras");
+  NuSpecialFind(WORLD->current_gscn, (nuhspecial_s *)(s + 0x618),
+                "extras_blank", 1);
 }
 
 // FUNCTION: LEGOBATMAN 0x004e62b0
@@ -540,7 +541,7 @@ static void FUN_004e62b0(char *s) {
       NuStrCpy((*(ShopListItem **)(s + 0xc8c))[*(i32 *)(s + 0x9ac)].name,
                ((ShopCheatSystem *)CheatSystem)->cheats[i].name);
       NuSpecialFind(
-          WORLD->scn140,
+          WORLD->current_gscn,
           (nuhspecial_s *)((*(ShopListItem **)(s + 0xc8c))[*(i32 *)(s + 0x9ac)]
                                .special),
           (*(ShopListItem **)(s + 0xc8c))[*(i32 *)(s + 0x9ac)].name, 1);
@@ -567,11 +568,11 @@ static void FUN_004e62b0(char *s) {
   for (i = 0; i < *(i32 *)(s + 0x9ac); i++) {
     NuStrCpy(name, (*(ShopListItem **)(s + 0xc8c))[i].name);
     NuStrCat(name, "b");
-    NuSpecialFind(WORLD->scn140, (nuhspecial_s *)(s + 0x64c + i * 0xc), name,
-                  1);
+    NuSpecialFind(WORLD->current_gscn, (nuhspecial_s *)(s + 0x64c + i * 0xc),
+                  name, 1);
   }
   {
-    void *scene = (void *)WORLD->scn140;
+    void *scene = (void *)WORLD->current_gscn;
     char *spl = (char *)NuSplineFind((nugscn_s *)scene, "extras_spline");
     *(char **)(s + 0x9a0) = spl;
     if (spl != 0) {
@@ -584,7 +585,7 @@ static void FUN_004e62b0(char *s) {
       }
     }
   }
-  *(void **)(s + 0x9a4) = NuSplineFind(WORLD->scn140, "extras_cam");
+  *(void **)(s + 0x9a4) = NuSplineFind(WORLD->current_gscn, "extras_cam");
 }
 
 // FUNCTION: LEGOBATMAN 0x004e6610
@@ -595,7 +596,7 @@ static void FUN_004e6610(char *obj) {
     char name[16];
     memset(name, 0, sizeof(name));
     NuSPrintf(name, "shop_%c", c);
-    if (NuSpecialFind(WORLD->scn140, (nuhspecial_s *)sp, name, 1)) {
+    if (NuSpecialFind(WORLD->current_gscn, (nuhspecial_s *)sp, name, 1)) {
       NuSpecialSetVisibility(sp, 0);
     }
   }
@@ -604,11 +605,11 @@ static void FUN_004e6610(char *obj) {
     char name[16];
     memset(name, 0, sizeof(name));
     NuSPrintf(name, "shop_%c", c);
-    if (NuSpecialFind(WORLD->scn140, (nuhspecial_s *)sp, name, 1)) {
+    if (NuSpecialFind(WORLD->current_gscn, (nuhspecial_s *)sp, name, 1)) {
       NuSpecialSetVisibility(sp, 0);
     }
   }
-  spline = NuSplineFind(WORLD->scn140, "codes_spline");
+  spline = NuSplineFind(WORLD->current_gscn, "codes_spline");
   *(void **)(obj + 0xfc) = spline;
   if (spline != 0) {
     if (*(i16 *)spline != 6) {
@@ -620,7 +621,7 @@ static void FUN_004e6610(char *obj) {
     }
   }
   WORLDINFO_s *world = WORLD;
-  *(void **)(obj + 0x100) = NuSplineFind(world->scn140, "codes_cam");
+  *(void **)(obj + 0x100) = NuSplineFind(world->current_gscn, "codes_cam");
 }
 
 // FUNCTION: LEGOBATMAN 0x004e6800
@@ -630,7 +631,7 @@ static void FUN_004e6800(char *obj) {
     char name[16];
     memset(name, 0, sizeof(name));
     NuSPrintf(name, "cutscene_%c", c);
-    if (NuSpecialFind(WORLD->scn140, (nuhspecial_s *)sp, name, 1)) {
+    if (NuSpecialFind(WORLD->current_gscn, (nuhspecial_s *)sp, name, 1)) {
       NuSpecialSetVisibility(sp, 0);
     }
   }
@@ -3094,11 +3095,11 @@ static i32 FUN_004ed2d0(void) {
       g_unk009ccbfc = 0.4f;
       v = *(nuvec_s *)(s + 0x1008);
       v.y += scale;
-      AddGameDebris((APIDEBRISSYS_s *)(WORLD->p138),
+      AddGameDebris(WORLD->debris_sys,
                     g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)], &v);
       v = *(nuvec_s *)(s + 0x1050);
       v.y += scale;
-      AddGameDebris((APIDEBRISSYS_s *)(WORLD->p138),
+      AddGameDebris(WORLD->debris_sys,
                     g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)], &v);
       g_unk009ccbd8 = 1;
       *(f32 *)(s + 0x1328) = *(f32 *)(s + 0x132c) = wait;
@@ -3113,11 +3114,11 @@ static i32 FUN_004ed2d0(void) {
       g_unk009ccbfc = 0.4f;
       v = *(nuvec_s *)(s + 0x1050);
       v.y += scale;
-      AddGameDebris((APIDEBRISSYS_s *)(WORLD->p138),
+      AddGameDebris(WORLD->debris_sys,
                     g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)], &v);
       v = *(nuvec_s *)(s + 0x1008);
       v.y += scale;
-      AddGameDebris((APIDEBRISSYS_s *)(WORLD->p138),
+      AddGameDebris(WORLD->debris_sys,
                     g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)], &v);
       g_unk009ccbd8 = 2;
       *(f32 *)(s + 0x132c) = wait;

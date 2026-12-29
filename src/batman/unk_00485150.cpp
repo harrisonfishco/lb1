@@ -130,16 +130,17 @@ static i32 GizBombGens_Load(void *world_ptr, void *system_ptr) {
 static void *GizBombGens_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)GameBufferAlloc(
-      &world->buf104, &world->bufEnd108, sizeof(GIZBOMBGENSYS));
+      &world->buffer_ptr, &world->buffer_end, sizeof(GIZBOMBGENSYS));
   system->capacity = world->current_level->max_bombgens;
-  system->bomb_generators = (GIZBOMBGEN *)GameBufferAlloc(
-      &world->buf104, &world->bufEnd108, system->capacity * sizeof(GIZBOMBGEN));
+  system->bomb_generators =
+      (GIZBOMBGEN *)GameBufferAlloc(&world->buffer_ptr, &world->buffer_end,
+                                    system->capacity * sizeof(GIZBOMBGEN));
   system->anim_object_pool = (void *)GameAnimSet_CreateObjectPool(
-      &world->buf104, &world->bufEnd108, 4,
+      &world->buffer_ptr, &world->buffer_end, 4,
       (u16)world->current_level->max_bombgen_objects);
   for (i32 i = 0; i < system->capacity; i++) {
     system->bomb_generators[i].anim_set = GameAnimSet_Create(
-        &world->buf104, &world->bufEnd108,
+        &world->buffer_ptr, &world->buffer_end,
         (GAMEANIMOBJPOOL_s *)system->anim_object_pool, world->game_anim_sys);
   }
   world->giz_bombgen_sys = system;
@@ -425,8 +426,8 @@ static void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
                                      NULL, 1, NULL, NULL, 0, 0, NULL);
             }
             if (Cheat_IsOn(&g_unk00936f10[CHEAT_TOWDEATHSTAR])) {
-              AddGameDebris((APIDEBRISSYS_s *)world->p138, 0x40, &position);
-              AddGameDebris((APIDEBRISSYS_s *)world->p138, 0x41, &position);
+              AddGameDebris(world->debris_sys, 0x40, &position);
+              AddGameDebris(world->debris_sys, 0x41, &position);
             }
           }
         }

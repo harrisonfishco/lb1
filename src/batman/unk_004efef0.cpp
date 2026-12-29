@@ -124,7 +124,7 @@ static i32 Signals_Load(void *world_ptr, void *unused) {
         if (len != 0) {
           memset(special_name, 0, sizeof(special_name));
           EdFileRead(special_name, len);
-          NuSpecialFind(world->scn140,
+          NuSpecialFind(world->current_gscn,
                         (nuhspecial_s *)world->signals[i].special5c,
                         special_name, 0);
           if (!NuSpecialExistsFn((nuhspecial_s *)world->signals[i].special5c))
@@ -177,9 +177,10 @@ static void *Signals_ReserveBufferSpace(void *world_info) {
   world->signals = NULL;
   world->signal_count = 0;
   if (world->current_level->max_signals > 0) {
-    world->buf104.addr = (world->buf104.addr + 3) & ~3;
-    world->signals = (SIGNAL *)world->buf104.void_ptr;
-    world->buf104.addr += world->current_level->max_signals * sizeof(SIGNAL);
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
+    world->signals = (SIGNAL *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr +=
+        world->current_level->max_signals * sizeof(SIGNAL);
   }
   return world->signals;
 }

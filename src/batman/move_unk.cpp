@@ -10123,7 +10123,7 @@ void BobaRocket_Move(MovePart *part, f32 elapsed) {
     delta.x = -part->velocity.x;
     delta.y = -part->velocity.y;
     delta.z = -part->velocity.z;
-    AddGameDebrisMom((APIDEBRISSYS_s *)WORLD->p138, 5, &next, count, &delta);
+    AddGameDebrisMom(WORLD->debris_sys, 5, &next, count, &delta);
   }
 }
 
@@ -10539,7 +10539,7 @@ static void FireCode(MoveObj *object, i32 pressed, i32 held, f32 fire_delay,
         }
       } else if ((bolt->flags & 0x1000000000ull) == 0) {
         if (GizmoSys_SetBestBoltTarget(
-                WORLD->gizmoSys2b0c, WORLD, (char *)object, &origin, &direction,
+                WORLD->gizmo_sys, WORLD, (char *)object, &origin, &direction,
                 range, range_squared, target_mode, 0, bolt_id) == 0) {
           blowup =
               FUN_005ddcd0((GameObject_s *)object, &origin, &direction, range,
@@ -10689,7 +10689,7 @@ static void CommunicateCode(MoveObj *object, i32 pressed, i32 mode) {
               DeactivatePlayer((GameObject_s *)target, Unk009612e4,
                                (GameObject_s *)object)) {
             PlaySfx("R2Zap", &target->collision_position);
-            AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, (g_unk00941770[0][2]),
+            AddGameDebris(WORLD->debris_sys, (g_unk00941770[0][2]),
                           &target->collision_position);
             GameCam_HitJudder();
             target->action_movement_state = 2;
@@ -10860,7 +10860,8 @@ static void FUN_004ccc30(char *o) {
     } else if (*(u32 *)(o + 0x1f8) & 1) {
       a = 0;
     }
-    if (a && g_alertObjB != 0 && WORLD->p2ad8[*(i16 *)(o + 0x15b6)] != 0) {
+    if (a && g_alertObjB != 0 &&
+        WORLD->rooms_visible_ptr[*(i16 *)(o + 0x15b6)] != 0) {
       nuvec_s d;
       d.x = g_alertPosB.x - *(f32 *)(o + 0x80);
       if (d.x < *(f32 *)(o + 0x234)) {

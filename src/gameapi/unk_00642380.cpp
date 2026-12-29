@@ -38,13 +38,13 @@ void Particles_Load(WORLDINFO_s *world, char **debris_name, i32 count,
   world->page_pp = -1;
   sprintf(path, "%s.ptl", world->config_file);
   if (NuFileExists(path) != 0) {
-    world->page_pp = edppLoadPage(path, 1, (nugscn_s *)world->scn140);
+    world->page_pp = edppLoadPage(path, 1, (nugscn_s *)world->current_gscn);
   }
 
-  world->p138 =
-      ((void *(*)(variptr_u *, variptr_u *, i32, i32, char **,
-                  i32))InitGameDebris)(&world->buf104, &world->bufEnd108, count,
-                                       flags, debris_name, world->page_pp);
+  world->debris_sys =
+      ((APIDEBRISSYS_s * (*)(variptr_u *, variptr_u *, i32, i32, char **, i32))
+           InitGameDebris)(&world->buffer_ptr, &world->buffer_end, count, flags,
+                           debris_name, world->page_pp);
 }
 
 extern "C" void PlatOnOff(i32 index, i32 enabled);

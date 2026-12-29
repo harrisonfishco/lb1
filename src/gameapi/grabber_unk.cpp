@@ -358,9 +358,8 @@ void Grab_swapblowup(NUFPAR *parser) { Grab_grabber->flags |= 0x400; }
 // FUNCTION: LEGOBATMAN 0x00600cc0
 void Grab_grabeffect(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0)
-    Grab_grabber->grab_effect =
-        FindGameDebris((APIDEBRISSYS_s *)(WorldInfo_CurrentlyLoading()->p138),
-                       parser->word_buf);
+    Grab_grabber->grab_effect = FindGameDebris(
+        WorldInfo_CurrentlyLoading()->debris_sys, parser->word_buf);
 }
 
 // FUNCTION: LEGOBATMAN 0x00600d00
@@ -415,10 +414,10 @@ void Grabber_Configure(WORLDINFO_s *world, char *config) {
   if (VehicleArea != 0 || (world->current_level->flags & 0xe0) != 0 ||
       world->grabber_sys != 0)
     return;
-  if (NuSpecialFind(world->scn140, &special, "grabber", 1) == 0)
+  if (NuSpecialFind(world->current_gscn, &special, "grabber", 1) == 0)
     return;
-  world->grabber_sys = (GRABBERSYS_s *)((world->buf104.addr + 15) & ~15u);
-  world->buf104.void_ptr = (GRABBER_s *)world->grabber_sys + 1;
+  world->grabber_sys = (GRABBERSYS_s *)((world->buffer_ptr.addr + 15) & ~15u);
+  world->buffer_ptr.void_ptr = (GRABBER_s *)world->grabber_sys + 1;
   Grab_grabber = (GRABBER_s *)world->grabber_sys;
   Grab_grabber->special = special;
   parser = NuFParCreateMem("grabbers", config, 0xffff);
@@ -476,8 +475,8 @@ void Grabber_Configure(WORLDINFO_s *world, char *config) {
   Grab_grabber->matrix = *NuSpecialGetDrawMtx(&Grab_grabber->special);
   NuMemCpy(&Grab_grabber->initial_position, &Grab_grabber->matrix.m30,
            sizeof(NUVEC));
-  NuSpecialFind(world->scn140, &Grab_grabber->shadow_special, "grabber_shadow",
-                1);
+  NuSpecialFind(world->current_gscn, &Grab_grabber->shadow_special,
+                "grabber_shadow", 1);
   ((GRABBER_s *)world->grabber_sys)->platform_id = -1;
 }
 
@@ -705,8 +704,8 @@ void PartKill_Grabber(PART_s *part_in, i32 unused) {
   GameCam_Judder(GameCam, 0.5f, 0, position);
   for (i = 4; i < 7; ++i) {
     if (blowup->type->particle_types[i] != -1) {
-      AddGameDebris((APIDEBRISSYS_s *)WORLD->p138,
-                    blowup->type->particle_types[i], position);
+      AddGameDebris(WORLD->debris_sys, blowup->type->particle_types[i],
+                    position);
     }
   }
   for (i = 0; i < 2; ++i) {
@@ -1164,7 +1163,7 @@ void Grabber_Draw(WORLDINFO_s *world) {
     if (FUN_0059b990(g->model, &((GRVCData *)CDataList)[g->model->id], g->anim,
                      &matrix, 0, g->shadow_h != 2000000.0f ? &reflection : 0, 0,
                      &g->grab_matrix, 0, 0xffff, 0, 0, Paused, FRAMETIME,
-                     joints, 0, WORLD->p138)) {
+                     joints, 0, WORLD->debris_sys)) {
       g->flags |= 1;
     }
     if (g->flags & 0x20) {

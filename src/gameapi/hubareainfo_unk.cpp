@@ -155,25 +155,25 @@ void HubAreaInfo_Init(WORLDINFO_s *world) {
     HUBAREAINFO *e = info;
     do {
       e->gizmo_ptr = e->gizmo != NULL
-                         ? GizmoFindByName(world->gizmoSys2b0c, -1, e->gizmo)
+                         ? GizmoFindByName(world->gizmo_sys, -1, e->gizmo)
                          : NULL;
       e->gizmo2_ptr = e->gizmo2 != NULL
-                          ? GizmoFindByName(world->gizmoSys2b0c, -1, e->gizmo2)
+                          ? GizmoFindByName(world->gizmo_sys, -1, e->gizmo2)
                           : NULL;
       e->camera_gizmo = NULL;
       e->camera_spline = NULL;
       if (e->camera != NULL) {
         char name[32];
-        e->camera_gizmo = GizmoFindByName(world->gizmoSys2b0c, -1, e->camera);
+        e->camera_gizmo = GizmoFindByName(world->gizmo_sys, -1, e->camera);
         NuSPrintf(name, "cam_%s", e->camera);
-        e->camera_spline = NuSplineFind(world->scn140, name);
+        e->camera_spline = NuSplineFind(world->current_gscn, name);
         if (e->camera_spline != NULL && e->camera_spline->len < 2)
           e->camera_spline = NULL;
       }
       e->areadata = (HIAREADATA_s *)Area_FindByName(e->area, NULL);
       if (e->special != NULL)
-        NuSpecialFind(world->scn140, (nuhspecial_s *)e->sp_dummy, e->special,
-                      1);
+        NuSpecialFind(world->current_gscn, (nuhspecial_s *)e->sp_dummy,
+                      e->special, 1);
       else
         memset(e->sp_dummy, 0, sizeof(e->sp_dummy));
       e++;
@@ -199,7 +199,7 @@ i32 HubAreaInfo_IsAreaOpen(WORLDINFO_s *world, HUBAREAINFO *info) {
   if (((u8 *)Game_AreaSave)[info->areadata->index * 12 + 2])
     return 1;
   if (info->gizmo2_ptr != NULL &&
-      GizmoGetOutput(world->gizmoSys2b0c, info->gizmo2_ptr, 0, 0))
+      GizmoGetOutput(world->gizmo_sys, info->gizmo2_ptr, 0, 0))
     return 1;
   return info->b1d == 1;
 }
@@ -221,18 +221,21 @@ void HubEpisodeInfo_Init(WORLDINFO_s *world) {
       else
         e->level = NULL;
       e->gizmo_ptr = e->gizmo != NULL
-                         ? GizmoFindByName(world->gizmoSys2b0c, -1, e->gizmo)
+                         ? GizmoFindByName(world->gizmo_sys, -1, e->gizmo)
                          : NULL;
       if (e->special != NULL)
-        NuSpecialFind(world->scn140, (nuhspecial_s *)e->sp, e->special, 1);
+        NuSpecialFind(world->current_gscn, (nuhspecial_s *)e->sp, e->special,
+                      1);
       else
         memset(e->sp, 0, sizeof(e->sp));
       if (e->special2 != NULL)
-        NuSpecialFind(world->scn140, (nuhspecial_s *)e->sp2, e->special2, 1);
+        NuSpecialFind(world->current_gscn, (nuhspecial_s *)e->sp2, e->special2,
+                      1);
       else
         memset(e->sp2, 0, sizeof(e->sp2));
-      e->spline_ptr =
-          e->spline != NULL ? NuSplineFind(world->scn140, e->spline) : NULL;
+      e->spline_ptr = e->spline != NULL
+                          ? NuSplineFind(world->current_gscn, e->spline)
+                          : NULL;
       e++;
     } while (e->episode != -1);
   }

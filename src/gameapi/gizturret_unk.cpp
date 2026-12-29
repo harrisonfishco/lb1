@@ -345,16 +345,17 @@ void GizTurrets_AddLevelSfx(void *, void *system_ptr, i32 *sfx_ids,
 // FUNCTION: LEGOBATMAN 0x00660030
 void *GizTurrets_ReserveBufferSpace(WORLDINFO_s *world) {
   GIZTURRETSYS_s *system = (GIZTURRETSYS_s *)GameBufferAlloc(
-      &world->buf104, &world->bufEnd108, sizeof(GIZTURRETSYS_s));
+      &world->buffer_ptr, &world->buffer_end, sizeof(GIZTURRETSYS_s));
   system->max = world->current_level->max_turrets;
-  system->turrets = (GIZTURRET_s *)GameBufferAlloc(
-      &world->buf104, &world->bufEnd108, system->max * sizeof(GIZTURRET_s));
-  system->pool = GameAnimSet_CreateObjectPool(&world->buf104, &world->bufEnd108,
-                                              4, system->max * 2);
+  system->turrets =
+      (GIZTURRET_s *)GameBufferAlloc(&world->buffer_ptr, &world->buffer_end,
+                                     system->max * sizeof(GIZTURRET_s));
+  system->pool = GameAnimSet_CreateObjectPool(
+      &world->buffer_ptr, &world->buffer_end, 4, system->max * 2);
   for (i32 i = 0; i < system->max; ++i) {
     system->turrets[i].parts = GameAnimSet_Create(
-        &world->buf104, &world->bufEnd108, (GAMEANIMOBJPOOL_s *)system->pool,
-        world->game_anim_sys);
+        &world->buffer_ptr, &world->buffer_end,
+        (GAMEANIMOBJPOOL_s *)system->pool, world->game_anim_sys);
   }
   *(GIZTURRETSYS_s **)((char *)world + 0x47cc) = system;
   return system;
@@ -425,7 +426,7 @@ struct nugscn_s;
 struct nuhspecial_s;
 struct TurretResetWorld {
   u8 pad0[0x140];
-  nugscn_s *scn140; // 0x140
+  nugscn_s *current_gscn; // 0x140
   u8 pad144[0x2964 - 0x144];
   i32 f2964; // 0x2964
 };
@@ -512,9 +513,10 @@ static void GizTurret_ResetState(TurretResetView *t, TurretResetWorld *world) {
       }
     }
   }
-  t->s10e = world->scn140 != NULL
-                ? NuPortalWhichRoom((nugscn_s *)world->scn140, &t->position)
-                : -1;
+  t->s10e =
+      world->current_gscn != NULL
+          ? NuPortalWhichRoom((nugscn_s *)world->current_gscn, &t->position)
+          : -1;
   if (t->flags108 & 2) {
     t->v30 = t->position;
     GameAnimSet_GetAveragePos((GAMEANIMSET_s *)t->set, &t->v30, 0, 1, 1);

@@ -92,7 +92,7 @@ nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 
 struct World00501100 {
   char pad0[0x140];
-  void *scn140;
+  void *current_gscn;
 };
 typedef Slot005010c0 Obj00501100;
 extern i32 g_unk0085e0b0;
@@ -135,7 +135,7 @@ void Unk_005010f0_s::Set(u8 v) { value = v; }
 // FUNCTION: LEGOBATMAN 0x00501100
 void FUN_00501100(World00501100 *world) {
   memset(g_unk009ce750, 0, sizeof(g_unk009ce750));
-  NuSpecialFind((nugscn_s *)world->scn140, (nuhspecial_s *)g_unk009ce754,
+  NuSpecialFind((nugscn_s *)world->current_gscn, (nuhspecial_s *)g_unk009ce754,
                 "Big_T", 0);
   if (NuSpecialExistsFn((nuhspecial_s *)g_unk009ce754)) {
     g_unk009ce750[0] = (Obj00501100 *)NuDynamicLightAlloc();
@@ -314,7 +314,7 @@ void ArkhamAsylum_B_Reset(WORLDINFO_s *world) {
   g_aabGhostCount = 0;
   for (i32 i = 0; i < 7; i++) {
     NuSPrintf(name, "GHOST%d", i + 1);
-    ((void **)g_aabGhosts)[i] = GetNamedGameObject(world->aiSys2bf8, name);
+    ((void **)g_aabGhosts)[i] = GetNamedGameObject(world->aisys, name);
     if (((void **)g_aabGhosts)[i] == NULL)
       break;
     g_aabGhostCount++;

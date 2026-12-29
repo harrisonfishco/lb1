@@ -179,12 +179,12 @@ static void *Plugs_ReserveBufferSpace(void *world_ptr) {
   if (world->current_level->max_plugs > 0) {
     PLUGSYS sys;
     memset(&sys, 0, sizeof(sys));
-    world->buf104.addr = (world->buf104.addr + 3) & ~3u;
-    sys.plugs = (PLUG *)world->buf104.void_ptr;
-    world->buf104.addr += world->current_level->max_plugs * sizeof(PLUG);
-    world->buf104.addr = (world->buf104.addr + 3) & ~3u;
-    world->plug_sys = (PLUGSYS *)world->buf104.void_ptr;
-    world->buf104.addr += sizeof(PLUGSYS);
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3u;
+    sys.plugs = (PLUG *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr += world->current_level->max_plugs * sizeof(PLUG);
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3u;
+    world->plug_sys = (PLUGSYS *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr += sizeof(PLUGSYS);
     *world->plug_sys = sys;
   }
   return world->plug_sys;

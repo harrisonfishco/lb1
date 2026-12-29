@@ -105,11 +105,12 @@ void *GizRandom_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   world->giz_randoms = NULL;
   if (world->current_level->max_gizrandoms > 0) {
-    world->buf104.addr = (world->buf104.addr + 3) & ~3;
-    world->giz_randoms = (GIZRANDOMSYS *)world->buf104.void_ptr;
-    world->buf104.addr = (world->buf104.addr + sizeof(GIZRANDOMSYS) + 3) & ~3;
-    world->giz_randoms->randoms = (GIZRANDOM *)world->buf104.void_ptr;
-    world->buf104.addr +=
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
+    world->giz_randoms = (GIZRANDOMSYS *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr =
+        (world->buffer_ptr.addr + sizeof(GIZRANDOMSYS) + 3) & ~3;
+    world->giz_randoms->randoms = (GIZRANDOM *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr +=
         world->current_level->max_gizrandoms * sizeof(GIZRANDOM);
     world->giz_randoms->capacity = world->current_level->max_gizrandoms;
   }
@@ -130,7 +131,7 @@ GIZMO *createGizRandom(void *unused, i32 output_count, i32 *output_weights,
     random->output_weights[i] = output_weights[i];
   NuStrNCpy(random->name, name, sizeof(random->name));
   world->giz_randoms->count++;
-  return AddGizmo(world->gizmoSys2b0c, gizrandom_gizmotype_id, NULL, random);
+  return AddGizmo(world->gizmo_sys, gizrandom_gizmotype_id, NULL, random);
 }
 
 // FUNCTION: LEGOBATMAN 0x0066fd30

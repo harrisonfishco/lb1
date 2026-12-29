@@ -898,20 +898,19 @@ static void FUN_00493470(WORLDINFO_s *world) {
       if (gizmo == 0) {
         continue;
       }
-      if (GizmoGetOutput(world->gizmoSys2b0c, (GIZMO_s *)gizmo, 0, 0) == 0) {
+      if (GizmoGetOutput(world->gizmo_sys, (GIZMO_s *)gizmo, 0, 0) == 0) {
         gizmo = info[i].p34;
         HubSpecialView *buildit = gizmo->view;
         if (buildit->count <= gold_bricks) {
           if ((*(u8 *)((char *)buildit + 0x7e) & 1) == 0) {
-            GizmoActivate(world->gizmoSys2b0c, (GIZMO_s *)gizmo, 1, 0);
+            GizmoActivate(world->gizmo_sys, (GIZMO_s *)gizmo, 1, 0);
           }
         } else {
-          GizmoSetVisibility(world->gizmoSys2b0c, (GIZMO_s *)gizmo, 0, 0);
+          GizmoSetVisibility(world->gizmo_sys, (GIZMO_s *)gizmo, 0, 0);
           Hub_SetSpecialsVisible(buildit, gold_bricks);
         }
       }
-      if (GizmoGetOutput(world->gizmoSys2b0c, (GIZMO_s *)info[i].p34, 0, 0) !=
-          0) {
+      if (GizmoGetOutput(world->gizmo_sys, (GIZMO_s *)info[i].p34, 0, 0) != 0) {
         *(u8 *)((char *)Game_ + 0x7bd8) |= (u8)(1 << bit);
       }
       ++bit;
@@ -2651,12 +2650,12 @@ void FUN_00497c60(MENU *menu) {
 
 // FUNCTION: LEGOBATMAN 0x00497d70
 void InitializeDummyChars(WORLDINFO_s *wi) {
-  g_unk009c9134[0].obj = GetNamedGameObject(wi->aiSys2bf8, "dummychar_1");
-  NuSpecialFind(wi->scn140, &g_unk009c9134[0].sp, "batCar_door", 0);
-  g_unk009c9134[1].obj = GetNamedGameObject(wi->aiSys2bf8, "dummychar_3");
-  NuSpecialFind(wi->scn140, &g_unk009c9134[1].sp, "batBoat_door", 0);
-  g_unk009c9134[2].obj = GetNamedGameObject(wi->aiSys2bf8, "dummychar_5");
-  NuSpecialFind(wi->scn140, &g_unk009c9134[2].sp, "batWing_door", 0);
+  g_unk009c9134[0].obj = GetNamedGameObject(wi->aisys, "dummychar_1");
+  NuSpecialFind(wi->current_gscn, &g_unk009c9134[0].sp, "batCar_door", 0);
+  g_unk009c9134[1].obj = GetNamedGameObject(wi->aisys, "dummychar_3");
+  NuSpecialFind(wi->current_gscn, &g_unk009c9134[1].sp, "batBoat_door", 0);
+  g_unk009c9134[2].obj = GetNamedGameObject(wi->aisys, "dummychar_5");
+  NuSpecialFind(wi->current_gscn, &g_unk009c9134[2].sp, "batWing_door", 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x00497e30
@@ -2763,9 +2762,9 @@ void Hub_Reset(WORLDINFO_s *wi) {
     nuhspecial_s off;
     char name[0x20];
     NuSPrintf(name, "%s_on", h->special);
-    NuSpecialFind(wi->scn140, &on, name, 1);
+    NuSpecialFind(wi->current_gscn, &on, name, 1);
     NuSPrintf(name, "%s_off", h->special);
-    NuSpecialFind(wi->scn140, &off, name, 1);
+    NuSpecialFind(wi->current_gscn, &off, name, 1);
     HubResetAreaData *data = h->areadata;
     char *save = (char *)Game_;
     if (data && !*(save + data->area * 12 + 0x77db)) {
@@ -2777,39 +2776,39 @@ void Hub_Reset(WORLDINFO_s *wi) {
       NuSpecialSetVisibility(&off, 0);
     }
   }
-  NuSpecialFind(wi->scn140, &LevHSpecial[0], "lock_4_off", 1);
-  NuSpecialFind(wi->scn140, &LevHSpecial[1], "lock_4_on", 1);
-  NuSpecialFind(wi->scn140, &LevHSpecial[2], "lock_5_off", 1);
-  NuSpecialFind(wi->scn140, &LevHSpecial[3], "lock_5_on", 1);
-  NuSpecialFind(wi->scn140, &LevHSpecial[4], "lock_6_off", 1);
-  NuSpecialFind(wi->scn140, &LevHSpecial[5], "lock_6_on", 1);
-  NuSpecialFind(wi->scn140, &LevHSpecial[6], "lock_b_off", 1);
-  NuSpecialFind(wi->scn140, &LevHSpecial[7], "lock_b_on", 1);
-  NuSpecialFind(wi->scn140, &LevHSpecial[8], "lock_4_7_off", 1);
-  NuSpecialFind(wi->scn140, &LevHSpecial[9], "lock_4_7_on", 1);
-  NuSpecialFind(wi->scn140, &LevHSpecial[10], "lock_5_7_off", 1);
-  NuSpecialFind(wi->scn140, &LevHSpecial[11], "lock_5_7_on", 1);
-  NuSpecialFind(wi->scn140, &LevHSpecial[12], "lock_6_7_off", 1);
-  NuSpecialFind(wi->scn140, &LevHSpecial[13], "lock_6_7_on", 1);
-  if (NuSpecialFind(wi->scn140, &LevHSpecial[15], "holo", 1))
+  NuSpecialFind(wi->current_gscn, &LevHSpecial[0], "lock_4_off", 1);
+  NuSpecialFind(wi->current_gscn, &LevHSpecial[1], "lock_4_on", 1);
+  NuSpecialFind(wi->current_gscn, &LevHSpecial[2], "lock_5_off", 1);
+  NuSpecialFind(wi->current_gscn, &LevHSpecial[3], "lock_5_on", 1);
+  NuSpecialFind(wi->current_gscn, &LevHSpecial[4], "lock_6_off", 1);
+  NuSpecialFind(wi->current_gscn, &LevHSpecial[5], "lock_6_on", 1);
+  NuSpecialFind(wi->current_gscn, &LevHSpecial[6], "lock_b_off", 1);
+  NuSpecialFind(wi->current_gscn, &LevHSpecial[7], "lock_b_on", 1);
+  NuSpecialFind(wi->current_gscn, &LevHSpecial[8], "lock_4_7_off", 1);
+  NuSpecialFind(wi->current_gscn, &LevHSpecial[9], "lock_4_7_on", 1);
+  NuSpecialFind(wi->current_gscn, &LevHSpecial[10], "lock_5_7_off", 1);
+  NuSpecialFind(wi->current_gscn, &LevHSpecial[11], "lock_5_7_on", 1);
+  NuSpecialFind(wi->current_gscn, &LevHSpecial[12], "lock_6_7_off", 1);
+  NuSpecialFind(wi->current_gscn, &LevHSpecial[13], "lock_6_7_on", 1);
+  if (NuSpecialFind(wi->current_gscn, &LevHSpecial[15], "holo", 1))
     NuSpecialSetVisibility(&LevHSpecial[15], 0);
-  if (NuSpecialFind(wi->scn140, &LevHSpecial[16], "ray1", 1))
+  if (NuSpecialFind(wi->current_gscn, &LevHSpecial[16], "ray1", 1))
     NuSpecialSetVisibility((char *)&LevHSpecial[16], 0);
-  if (NuSpecialFind(wi->scn140, &LevHSpecial[17], "ray2", 1))
+  if (NuSpecialFind(wi->current_gscn, &LevHSpecial[17], "ray2", 1))
     NuSpecialSetVisibility((char *)&LevHSpecial[17], 0);
-  if (NuSpecialFind(wi->scn140, &LevHSpecial[18], "ray3", 1))
+  if (NuSpecialFind(wi->current_gscn, &LevHSpecial[18], "ray3", 1))
     NuSpecialSetVisibility((char *)&LevHSpecial[18], 0);
-  if (NuSpecialFind(wi->scn140, &LevHSpecial[19], "relicGlow_A_1", 1))
+  if (NuSpecialFind(wi->current_gscn, &LevHSpecial[19], "relicGlow_A_1", 1))
     NuSpecialSetVisibility((char *)&LevHSpecial[19], 0);
-  if (NuSpecialFind(wi->scn140, &LevHSpecial[20], "relicGlow_A_2", 1))
+  if (NuSpecialFind(wi->current_gscn, &LevHSpecial[20], "relicGlow_A_2", 1))
     NuSpecialSetVisibility((char *)&LevHSpecial[20], 0);
-  if (NuSpecialFind(wi->scn140, &LevHSpecial[21], "relicGlow_B_1", 1))
+  if (NuSpecialFind(wi->current_gscn, &LevHSpecial[21], "relicGlow_B_1", 1))
     NuSpecialSetVisibility((char *)&LevHSpecial[21], 0);
-  if (NuSpecialFind(wi->scn140, &LevHSpecial[22], "relicGlow_B_2", 1))
+  if (NuSpecialFind(wi->current_gscn, &LevHSpecial[22], "relicGlow_B_2", 1))
     NuSpecialSetVisibility((char *)&LevHSpecial[22], 0);
-  if (NuSpecialFind(wi->scn140, &LevHSpecial[23], "relicGlow_C_1", 1))
+  if (NuSpecialFind(wi->current_gscn, &LevHSpecial[23], "relicGlow_C_1", 1))
     NuSpecialSetVisibility((char *)&LevHSpecial[23], 0);
-  if (NuSpecialFind(wi->scn140, &LevHSpecial[24], "relicGlow_C_2", 1))
+  if (NuSpecialFind(wi->current_gscn, &LevHSpecial[24], "relicGlow_C_2", 1))
     NuSpecialSetVisibility((char *)&LevHSpecial[24], 0);
   if ((void *)wi->current_level != (void *)BatcaveLevels[0] &&
       (void *)wi->current_level != BatcaveLevels[4]) {
@@ -2823,8 +2822,8 @@ void Hub_Reset(WORLDINFO_s *wi) {
       g_unk009c9758 = 0;
     }
   } else {
-    NuSpecialFind(wi->scn140, &LevHSpecial[26], "lightBeam1", 1);
-    NuSpecialFind(wi->scn140, &LevHSpecial[27], "lightBeam2", 1);
+    NuSpecialFind(wi->current_gscn, &LevHSpecial[26], "lightBeam1", 1);
+    NuSpecialFind(wi->current_gscn, &LevHSpecial[27], "lightBeam2", 1);
     if (NuSpecialExistsFn(&LevHSpecial[26])) {
       if (g_unk009c9754) {
         NuDynamicLight::destroy(g_unk009c9754);
@@ -5144,9 +5143,9 @@ void Hub_Init(WORLDINFO_s *wi) {
   HubAreaPanelX = g_unk0093f5a0;
   HubAreaInfo_Init(wi);
   HubEpisodeInfo_Init(wi);
-  g_unk009c9130 = (i32)GizmoFindByName(wi->gizmoSys2b0c, obstacle_gizmotype_id,
+  g_unk009c9130 = (i32)GizmoFindByName(wi->gizmo_sys, obstacle_gizmotype_id,
                                        "conveyor_test");
-  g_unk009c96f4 = (i32)NuSplineFind(wi->scn140, "mini_cam_e1_1");
+  g_unk009c96f4 = (i32)NuSplineFind(wi->current_gscn, "mini_cam_e1_1");
   if (g_unk009c9130 == 0) {
     g_unk009c96f4 = 0;
   }
@@ -5173,8 +5172,7 @@ void Hub_Init(WORLDINFO_s *wi) {
   CutScenePlayer_Reset();
   g_unk009c9fc0[0] =
       (HubSpecialView *)FUN_005cab70((struct Unk005cab70Obj *)wi, "fountain");
-  g_unk009ca180[0] =
-      (GIZMO_s *)GizmoFindByName(wi->gizmoSys2b0c, -1, "fountain");
+  g_unk009ca180[0] = (GIZMO_s *)GizmoFindByName(wi->gizmo_sys, -1, "fountain");
   if (g_unk009c9fc0[0] == 0 || g_unk009ca180[0] == 0) {
     g_unk009c9fc0[0] = 0;
     g_unk009ca180[0] = 0;
@@ -5745,7 +5743,7 @@ void Hub_Update(WORLDINFO_s *world) {
       i32 episode;
       for (i = 0; (episode = episodes[i].episode) != -1; i++) {
         if (episodes[i].gizmo != 0 &&
-            GizmoGetOutput(world->gizmoSys2b0c, (GIZMO_s *)episodes[i].gizmo,
+            GizmoGetOutput(world->gizmo_sys, (GIZMO_s *)episodes[i].gizmo,
                            episodes[i].output, 0)) {
           active = episode;
           if (episode == 0x64) {
@@ -5806,8 +5804,7 @@ void Hub_Update(WORLDINFO_s *world) {
     }
     for (i = 0; areas[i].area != 0; i++) {
       if (areas[i].areadata != 0 && areas[i].gizmo != 0 &&
-          GizmoGetOutput(world->gizmoSys2b0c, (GIZMO_s *)areas[i].gizmo, 1,
-                         0)) {
+          GizmoGetOutput(world->gizmo_sys, (GIZMO_s *)areas[i].gizmo, 1, 0)) {
         active = areas[i].areadata->area;
         break;
       }
@@ -5863,8 +5860,7 @@ void Hub_Update(WORLDINFO_s *world) {
       if (areas[i].areadata != 0 &&
           HUB_SAVE_AREA(areas[i].areadata->area, 2) != 0 &&
           areas[i].anchor != 0 &&
-          GizmoGetOutput(world->gizmoSys2b0c, (GIZMO_s *)areas[i].anchor, 1,
-                         0)) {
+          GizmoGetOutput(world->gizmo_sys, (GIZMO_s *)areas[i].anchor, 1, 0)) {
         HubAreaAnchor *anchor = areas[i].anchor->anchor;
         if ((HUB_IS_PLAYER(Player[0]) && Player[0]->b24d != 0 &&
              NuVecXZDistSqr(&Player[0]->position, &anchor->position, 0) <
@@ -5879,7 +5875,7 @@ void Hub_Update(WORLDINFO_s *world) {
     }
   }
   if (g_unk009c9130 != 0) {
-    if (GizmoGetOutput(world->gizmoSys2b0c, (GIZMO_s *)g_unk009c9130, 1, 0)) {
+    if (GizmoGetOutput(world->gizmo_sys, (GIZMO_s *)g_unk009c9130, 1, 0)) {
       active = g_unk009c96ec;
     } else {
       active = -1;
@@ -5965,7 +5961,7 @@ void Hub_Update(WORLDINFO_s *world) {
     if (areas != 0) {
       for (i = 0; areas[i].area != 0 && buildit == -1; i++) {
         if (areas[i].buildit != 0 &&
-            !GizmoGetOutput(world->gizmoSys2b0c, (GIZMO_s *)areas[i].buildit, 0,
+            !GizmoGetOutput(world->gizmo_sys, (GIZMO_s *)areas[i].buildit, 0,
                             0) &&
             HUB_IS_PLAYER(Player[0]) && Player[0]->b9db != 0x2d) {
           if ((*((u8 *)areas[i].buildit->view + 0x7e) & 4) ||
@@ -5976,7 +5972,7 @@ void Hub_Update(WORLDINFO_s *world) {
       }
     }
     if (g_unk009ca180[0] != 0) {
-      if (buildit == -1 && !GizmoGetOutput(world->gizmoSys2b0c,
+      if (buildit == -1 && !GizmoGetOutput(world->gizmo_sys,
                                            (GIZMO_s *)g_unk009ca180[0], 0, 0)) {
         if (HUB_IS_PLAYER(Player[0]) && Player[0]->b9db != 0x2d) {
           if ((*((u8 *)g_unk009c9fc0[0] + 0x7e) & 4) ||
@@ -5985,15 +5981,15 @@ void Hub_Update(WORLDINFO_s *world) {
           }
         }
         if (*(u8 *)((char *)Game_ + 0x7bd6) < 160.0) {
-          GizmoSetVisibility(world->gizmoSys2b0c, (GIZMO_s *)g_unk009ca180[0],
-                             0, 0);
+          GizmoSetVisibility(world->gizmo_sys, (GIZMO_s *)g_unk009ca180[0], 0,
+                             0);
           Hub_SetSpecialsVisible((HubSpecialView *)*(void **)g_unk009ca180[0],
                                  (i32)(*(u8 *)((char *)Game_ + 0x7bd6) * 0.5));
         } else if (!(*((u8 *)*(void **)g_unk009ca180[0] + 0x7e) & 1)) {
-          GizmoActivate(world->gizmoSys2b0c, (GIZMO_s *)g_unk009ca180[0], 1, 0);
+          GizmoActivate(world->gizmo_sys, (GIZMO_s *)g_unk009ca180[0], 1, 0);
         }
-      } else if (GizmoGetOutput(world->gizmoSys2b0c,
-                                (GIZMO_s *)g_unk009ca180[0], 0, 0)) {
+      } else if (GizmoGetOutput(world->gizmo_sys, (GIZMO_s *)g_unk009ca180[0],
+                                0, 0)) {
         *(u8 *)((char *)Game_ + 0x7bd8) |= 0x80;
       }
     }

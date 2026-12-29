@@ -77,11 +77,11 @@ GIZMO_s *createGizSpecial(void *unused, char *name) {
   nuhspecial_s special;
   char gizmo_name[0x20];
   if (world != NULL && name != NULL) {
-    NuSpecialFind(world->scn140, &special, name, 0);
+    NuSpecialFind(world->current_gscn, &special, name, 0);
     NuStrCpy(gizmo_name, gizSpec_prefix);
     NuStrNCat(gizmo_name, name, 0x20 - NuStrLen(gizSpec_prefix));
     if (NuSpecialExistsFn(&special)) {
-      GIZMO_s *gizmo = GizmoFindByName(world->gizmoSys2b0c,
+      GIZMO_s *gizmo = GizmoFindByName(world->gizmo_sys,
                                        gizspecial_gizmotype_id, gizmo_name);
       if (gizmo != NULL) {
         return gizmo;
@@ -95,8 +95,7 @@ GIZMO_s *createGizSpecial(void *unused, char *name) {
         world->giz_special_sys->count++;
         NuStrCpy(entry->name, gizSpec_prefix);
         NuStrNCat(entry->name, name, 0x20 - NuStrLen(gizSpec_prefix));
-        return AddGizmo(world->gizmoSys2b0c, gizspecial_gizmotype_id, NULL,
-                        entry);
+        return AddGizmo(world->gizmo_sys, gizspecial_gizmotype_id, NULL, entry);
       }
     }
   }
@@ -236,7 +235,7 @@ i32 GizSpecial_UsingSpecial(GIZMO **out, void *world_ptr, i32 max, char *name) {
     if (world->giz_special_sys->specials[i].anim_set != NULL) {
       GIZSPECIAL *special = &world->giz_special_sys->specials[i];
       if (NuStrICmp(name, special->name) == 0) {
-        out[count++] = GizmoFindByName(world->gizmoSys2b0c, -1, special->name);
+        out[count++] = GizmoFindByName(world->gizmo_sys, -1, special->name);
         if (count == max)
           return -1;
       }
@@ -316,8 +315,8 @@ GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end,
 void *GizSpecial_ReserveBuffer(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world->current_level->max_gizspecials != 0) {
-    VARIPTR *buf = &world->buf104;
-    VARIPTR *buf_end = &world->bufEnd108;
+    VARIPTR *buf = &world->buffer_ptr;
+    VARIPTR *buf_end = &world->buffer_end;
     GIZSPECIALSYS *sys =
         (GIZSPECIALSYS *)GameBufferAlloc(buf, buf_end, sizeof(GIZSPECIALSYS));
     world->giz_special_sys = sys;

@@ -112,9 +112,9 @@ static void *Attractos_ReserveBufferSpace(void *context) {
   world->attractos = NULL;
   world->attracto_count = 0;
   if (world->current_level->max_attractos > 0) {
-    world->buf104.addr = (world->buf104.addr + 0xf) & ~0xf;
-    world->attractos = (ATTRACTO *)world->buf104.void_ptr;
-    world->buf104.addr +=
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 0xf) & ~0xf;
+    world->attractos = (ATTRACTO *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr +=
         world->current_level->max_attractos * sizeof(ATTRACTO);
   }
   return world->attractos;
@@ -257,7 +257,7 @@ static void Attractos_Update(void *context, void *unused, f32 dt) {
               (1.0f -
                NuSinApprox((u16)(NuFmod(t, 5.0f) / 5.0f * 65536.0f)) * 0.75f);
           NuVecMtxTranslate(&pos, &pos, &attracto->transform);
-          AddGameDebris((APIDEBRISSYS_s *)world->p138,
+          AddGameDebris(world->debris_sys,
                         g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)],
                         &pos);
           attracto->collected_count--;

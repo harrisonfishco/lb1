@@ -381,7 +381,7 @@ i32 SecurityCamera::AllowPlayerDropOut() {
 // FUNCTION: LEGOBATMAN 0x00512fe0
 void SecurityCamera::ActivateLevel(WORLDINFO_s *world) {
   if (NuStrICmp((char *)world, level_name) == 0) {
-    lever = GizmoFindByName(WORLD->gizmoSys2b0c, lever_gizmotype_id,
+    lever = GizmoFindByName(WORLD->gizmo_sys, lever_gizmotype_id,
                             kind == 1 ? "hologram_lever" : "projectorLever");
     lever = (lever != NULL && ((u8 *)lever)[6] == lever_gizmotype_id) ? lever
                                                                       : NULL;
@@ -696,7 +696,7 @@ void SecurityCamera::Update(f32 dt) {
       }
       if (!(*(u8 *)(data + 0x94) & 0x80)) {
       activate:
-        GizmoActivate(WORLD->gizmoSys2b0c, lever, want, 1);
+        GizmoActivate(WORLD->gizmo_sys, lever, want, 1);
       }
     }
   }
@@ -776,7 +776,7 @@ void ShopComputer::InitializeLevel(WORLDINFO_s *world) {
     menu_data[0].Init(world, 6, 0);
     i32 plane = NuMtlSetCurrentRenderPlane(3);
     icons_scene = NuGScnRead(
-        &world->buf104, world->bufEnd108,
+        &world->buffer_ptr, world->buffer_end,
         "stuff\\interactivedisplay\\shopcomputer\\icons\\computer_icons.gsc");
     NuMtlSetCurrentRenderPlane(plane);
     if (icons_scene != NULL) {

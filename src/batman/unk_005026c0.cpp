@@ -200,14 +200,14 @@ void FortBloxHero_B_Init(WORLDINFO_s *wi) {
     // original has a copy of each. Which function it is isn't known.
     NuVecZeroInline(0);
   }
-  g_unk009ce9f0 = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_1");
-  g_unk009ce9f4 = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_2");
-  g_unk009ce9f8 = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_3");
-  g_unk009ce9fc = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_4");
-  NuSpecialFind(wi->scn140, &g_unk009ce960, "Coils_Lane1", 0);
-  NuSpecialFind(wi->scn140, &g_unk009ce994, "Coils_Lane2", 0);
-  NuSpecialFind(wi->scn140, &g_unk009ce7a4, "Coils_Lane3", 0);
-  NuSpecialFind(wi->scn140, &g_unk009ce8c4, "Coils_Lane4", 0);
+  g_unk009ce9f0 = AIPathFindLocator(wi->aisys, "ElectricFloor_1");
+  g_unk009ce9f4 = AIPathFindLocator(wi->aisys, "ElectricFloor_2");
+  g_unk009ce9f8 = AIPathFindLocator(wi->aisys, "ElectricFloor_3");
+  g_unk009ce9fc = AIPathFindLocator(wi->aisys, "ElectricFloor_4");
+  NuSpecialFind(wi->current_gscn, &g_unk009ce960, "Coils_Lane1", 0);
+  NuSpecialFind(wi->current_gscn, &g_unk009ce994, "Coils_Lane2", 0);
+  NuSpecialFind(wi->current_gscn, &g_unk009ce7a4, "Coils_Lane3", 0);
+  NuSpecialFind(wi->current_gscn, &g_unk009ce8c4, "Coils_Lane4", 0);
   g_unk009ca264[0] = CheckGizAIMessage(gizaimessagesys, "InLaserRoom", 0);
 }
 extern nuvec_s *g_unk009ce7ec;
@@ -297,9 +297,9 @@ typedef void (*Unk00449a10Fn)(AISYS_s *, nuvec_s *, void *, nuvec_s *,
     locator->pos = *NuSpecialGetDrawPos(&special);                             \
     locator->pos.z -= 1.0;                                                     \
     locator->pos.y = GameShadow(NULL, &locator->pos, 0.2f, -1);                \
-    ((Unk00449a10Fn)AISysGetPathPos2)((AISYS_s *)world->aiSys2bf8,             \
-                                      &locator->pos, &locator->path,           \
-                                      &locator->pos, NULL, 0xff);              \
+    ((Unk00449a10Fn)AISysGetPathPos2)((AISYS_s *)world->aisys, &locator->pos,  \
+                                      &locator->path, &locator->pos, NULL,     \
+                                      0xff);                                   \
   }
 
 // FUNCTION: LEGOBATMAN 0x00502810
@@ -332,14 +332,14 @@ void FortBloxHero_B_Update(WORLDINFO_s *world) {
 
 // FUNCTION: LEGOBATMAN 0x00502b60
 void FortBloxHero_B_Reset(WORLDINFO_s *wi) {
-  g_unk009ce9f0 = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_1");
-  g_unk009ce9f4 = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_2");
-  g_unk009ce9f8 = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_3");
-  g_unk009ce9fc = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_4");
-  NuSpecialFind(wi->scn140, &g_unk009ce960, "Coils_Lane1", 0);
-  NuSpecialFind(wi->scn140, &g_unk009ce994, "Coils_Lane2", 0);
-  NuSpecialFind(wi->scn140, &g_unk009ce7a4, "Coils_Lane3", 0);
-  NuSpecialFind(wi->scn140, &g_unk009ce8c4, "Coils_Lane4", 0);
+  g_unk009ce9f0 = AIPathFindLocator(wi->aisys, "ElectricFloor_1");
+  g_unk009ce9f4 = AIPathFindLocator(wi->aisys, "ElectricFloor_2");
+  g_unk009ce9f8 = AIPathFindLocator(wi->aisys, "ElectricFloor_3");
+  g_unk009ce9fc = AIPathFindLocator(wi->aisys, "ElectricFloor_4");
+  NuSpecialFind(wi->current_gscn, &g_unk009ce960, "Coils_Lane1", 0);
+  NuSpecialFind(wi->current_gscn, &g_unk009ce994, "Coils_Lane2", 0);
+  NuSpecialFind(wi->current_gscn, &g_unk009ce7a4, "Coils_Lane3", 0);
+  NuSpecialFind(wi->current_gscn, &g_unk009ce8c4, "Coils_Lane4", 0);
 }
 
 struct Unk004fdce0Bolt {
@@ -506,7 +506,7 @@ void FortBloxHero_C_Update(WORLDINFO_s *world) {
   }
   if ((*(char **)&g_unk009c9fd0[1]) == 0) {
     (*(char **)&g_unk009c9fd0[1]) =
-        (char *)GetNamedGameObject(world->aiSys2bf8, (char *)"TheRiddler");
+        (char *)GetNamedGameObject(world->aisys, (char *)"TheRiddler");
   }
   if (g_unk009ca264[3] != 0 && g_unk009ca264[3]->value == 0.0f &&
       g_unk009ca264[4] != 0 && g_unk009ca264[4]->value == 0.0f) {
@@ -550,12 +550,12 @@ void FortBloxHero_C_Update(WORLDINFO_s *world) {
 
 // FUNCTION: LEGOBATMAN 0x00503420
 void FortBloxHero_C_Reset(WORLDINFO_s *world) {
-  NuSpecialFind(WORLD->scn140, &g_unk009ce7b8, "Mirror1base", 0);
+  NuSpecialFind(WORLD->current_gscn, &g_unk009ce7b8, "Mirror1base", 0);
   g_unk009ce7d0 = FindPlatInst(NuSpecialGetInstanceix(&g_unk009ce7b8));
-  NuSpecialFind(WORLD->scn140, &g_unk009ce7b8, "Mirror", 0);
+  NuSpecialFind(WORLD->current_gscn, &g_unk009ce7b8, "Mirror", 0);
   g_unk009ce7d8 = FindPlatInst(NuSpecialGetInstanceix(&g_unk009ce7b8));
   g_unk009ce7dc = 0;
-  NuSpecialFind(WORLD->scn140, &g_unk009ce7c4, "Mirror1", 0);
+  NuSpecialFind(WORLD->current_gscn, &g_unk009ce7c4, "Mirror1", 0);
   g_unk009ce7d4 = FindPlatInst(NuSpecialGetInstanceix(&g_unk009ce7c4));
   g_unk009ca264[0] = CheckGizAIMessage(gizaimessagesys, "FiringAtMirror1", 0);
   (*(Unk00503f10View **)&g_unk009ca264[1]) =
@@ -566,10 +566,10 @@ void FortBloxHero_C_Reset(WORLDINFO_s *world) {
       CheckGizAIMessage(gizaimessagesys, "ShouldBeControlled", 0);
   g_unk009ca264[4] = CheckGizAIMessage(gizaimessagesys, "MoreControlled", 0);
   (*(char **)g_unk009c9fd0) =
-      (char *)GetNamedGameObject(world->aiSys2bf8, "BankLaser1");
+      (char *)GetNamedGameObject(world->aisys, "BankLaser1");
   (*(char **)&g_unk009c9fd0[1]) =
-      (char *)GetNamedGameObject(world->aiSys2bf8, "BobRiddler");
-  g_unk009c9fd0[2] = GetNamedGameObject(world->aiSys2bf8, "CheeseMonkey");
+      (char *)GetNamedGameObject(world->aisys, "BobRiddler");
+  g_unk009c9fd0[2] = GetNamedGameObject(world->aisys, "CheeseMonkey");
   g_unk009ca23c[0] = GizmoBlowUp_FindByName(world, "Core1");
   g_unk009ca23c[1] = GizmoBlowUp_FindByName(world, "Core2");
 }
@@ -578,10 +578,10 @@ void FortBloxHero_C_Reset(WORLDINFO_s *world) {
 static void StreetsChase_Reset(WORLDINFO_s *world) {
   g_unk009ce8c0 = CheckGizAIMessage(gizaimessagesys, "msgOpenRoadblock", 0);
   g_unk009ce984 = CheckGizAIMessage(gizaimessagesys, "Onspotlight", 0);
-  NuSpecialFind(world->scn140, &g_unk009ce908, "helicopter", 0);
-  NuSpecialFind(world->scn140, &g_unk009ce8f8, "helicopter_spotlight", 0);
-  NuSpecialFind(world->scn140, &g_unk009ce9e0, "exit_terr_dummy", 0);
-  NuSpecialFind(world->scn140, &g_unk009ce914, "signal", 0);
+  NuSpecialFind(world->current_gscn, &g_unk009ce908, "helicopter", 0);
+  NuSpecialFind(world->current_gscn, &g_unk009ce8f8, "helicopter_spotlight", 0);
+  NuSpecialFind(world->current_gscn, &g_unk009ce9e0, "exit_terr_dummy", 0);
+  NuSpecialFind(world->current_gscn, &g_unk009ce914, "signal", 0);
   if (NuSpecialExistsFn(&g_unk009ce914)) {
     NuSpecialSetVisibility(&g_unk009ce914, 0);
   }
@@ -674,7 +674,7 @@ void Unk_00503a30(void) { FUN_00503870(); }
 
 // FUNCTION: LEGOBATMAN 0x00503a40
 void StreetsChase_D_Reset(WORLDINFO_s *world) {
-  g_unk009ce988 = AIPathFindLocator(world->aiSys2bf8, "Boss");
+  g_unk009ce988 = AIPathFindLocator(world->aisys, "Boss");
   g_unk009ce98c = FindGameObject(id_TWO_FACE_TRUCK, 1, 0, 0, 0);
   g_unk009ca264[0] = CheckGizAIMessage(gizaimessagesys, "DeactivateHits", 0);
   g_unk009ce990 = 3;
@@ -1113,7 +1113,7 @@ void BotanicGardens_B_Reset(WORLDINFO_s *wi) {
   FUN_005f8b20((int *)&g_unk009623b4);
   SurfaceMaskOn((u32 *)&g_unk00aca1f8);
   g_unk009ca180[0] =
-      GizmoFindByName(wi->gizmoSys2b0c, techno_gizmotype_id, "techno1");
+      GizmoFindByName(wi->gizmo_sys, techno_gizmotype_id, "techno1");
   g_unk009ca23c[0] = GizmoBlowUp_FindByName(wi, "bomb_dropb1");
 }
 
@@ -1199,9 +1199,9 @@ char *FUN_005cab70(struct Unk005cab70Obj *obj, const char *name);
 
 // FUNCTION: LEGOBATMAN 0x005043f0
 void BotanicGardens_D_Update(WORLDINFO_s *world) {
-  AILOCATOR_s *mouth1 = AIPathFindLocator(world->aiSys2bf8, "PLANTMOUTH1");
-  AILOCATOR_s *mouth2 = AIPathFindLocator(world->aiSys2bf8, "PLANTMOUTH2");
-  AILOCATOR_s *mouth3 = AIPathFindLocator(world->aiSys2bf8, "PLANTMOUTH3");
+  AILOCATOR_s *mouth1 = AIPathFindLocator(world->aisys, "PLANTMOUTH1");
+  AILOCATOR_s *mouth2 = AIPathFindLocator(world->aisys, "PLANTMOUTH2");
+  AILOCATOR_s *mouth3 = AIPathFindLocator(world->aisys, "PLANTMOUTH3");
 
   if ((*(Unk504850Giz **)&g_unk009c9fc0[0]) == 0 ||
       (*(Unk504850Giz **)&g_unk009c9fc0[1]) == 0 ||
@@ -1223,10 +1223,10 @@ void BotanicGardens_D_Update(WORLDINFO_s *world) {
   if ((*(GameObject_s **)g_unk009c9fd0) == 0 ||
       (*(char **)&g_unk009c9fd0[1]) == 0 || g_unk009c9fd0[2] == 0) {
     (*(GameObject_s **)g_unk009c9fd0) =
-        GetNamedGameObject(world->aiSys2bf8, "Plant1");
+        GetNamedGameObject(world->aisys, "Plant1");
     (*(char **)&g_unk009c9fd0[1]) =
-        (char *)GetNamedGameObject(world->aiSys2bf8, "Plant2");
-    g_unk009c9fd0[2] = GetNamedGameObject(world->aiSys2bf8, "Plant3");
+        (char *)GetNamedGameObject(world->aisys, "Plant2");
+    g_unk009c9fd0[2] = GetNamedGameObject(world->aisys, "Plant3");
   }
 
   FUN_00504390((Unk00504390Obj *)(*(GameObject_s **)g_unk009c9fd0),
@@ -1240,21 +1240,18 @@ void BotanicGardens_D_Update(WORLDINFO_s *world) {
 AILOCATOR_s *GetPlantLocator(char *name) {
   AILOCATOR_s *locator = NULL;
   if (NuStrICmp(name, "Plant1") == 0)
-    locator =
-        AIPathFindLocator(WorldInfo_CurrentlyActive()->aiSys2bf8, "SEED1");
+    locator = AIPathFindLocator(WorldInfo_CurrentlyActive()->aisys, "SEED1");
   else if (NuStrICmp(name, "Plant2") == 0)
-    locator =
-        AIPathFindLocator(WorldInfo_CurrentlyActive()->aiSys2bf8, "SEED2");
+    locator = AIPathFindLocator(WorldInfo_CurrentlyActive()->aisys, "SEED2");
   else if (NuStrICmp(name, "Plant3") == 0)
-    locator =
-        AIPathFindLocator(WorldInfo_CurrentlyActive()->aiSys2bf8, "SEED3");
+    locator = AIPathFindLocator(WorldInfo_CurrentlyActive()->aisys, "SEED3");
   return locator;
 }
 
 // FUNCTION: LEGOBATMAN 0x00504740
 void PartImpact_Seed(Unk504740Part *part) {
   Unk504740Obj *o = part->obj;
-  char *e = *(char **)((char *)WorldInfo_CurrentlyActive()->aiSys2bf8 + 0x224) +
+  char *e = *(char **)((char *)WorldInfo_CurrentlyActive()->aisys + 0x224) +
             o->idx * 0xa8;
   GameCam_HitJudder();
   NewRumbleAllPlayers(0.0f, 0.0f, 2, 0);
@@ -1285,7 +1282,7 @@ void PartKill_BlackSeed(void *part, i32 a2) {
 // FUNCTION: LEGOBATMAN 0x00504a40
 void PartImpact_BlackSeed(Unk504740Part *part) {
   Unk504740Obj *o = part->obj;
-  char *e = *(char **)((char *)WorldInfo_CurrentlyActive()->aiSys2bf8 + 0x224) +
+  char *e = *(char **)((char *)WorldInfo_CurrentlyActive()->aisys + 0x224) +
             o->idx * 0xa8;
   GameCam_HitJudder();
   NewRumbleAllPlayers(0.0f, 0.0f, 2, 0);
@@ -1318,7 +1315,8 @@ void BotanicGardens_D_FireSeed(GameObject_s *obj, i32 type) {
   NewRumbleAllPlayers(0.0f, 0.0f, 1, 0);
   PlaySfx("Chomp_Plant_Spit", &obj->v80);
   if (type == 0) {
-    NuSpecialFind(WorldInfo_CurrentlyActive()->scn140, &special, "SEED", 0);
+    NuSpecialFind(WorldInfo_CurrentlyActive()->current_gscn, &special, "SEED",
+                  0);
     part.impact_fn = ((void (*)(PART_s *))PartImpact_Seed);
     NuMtxSetIdentity(&mtx);
     NuMtxSetTranslation(&mtx, (nuvec_s *)&obj->locator_mtx[1].m[12]);
@@ -1328,8 +1326,8 @@ void BotanicGardens_D_FireSeed(GameObject_s *obj, i32 type) {
     vec.y = 0.5f;
     NuVecScale(&vec, &vec, 3.0f);
   } else {
-    NuSpecialFind(WorldInfo_CurrentlyActive()->scn140, &special, "BOMB_SEED",
-                  0);
+    NuSpecialFind(WorldInfo_CurrentlyActive()->current_gscn, &special,
+                  "BOMB_SEED", 0);
     part.impact_fn = ((void (*)(PART_s *))PartImpact_BlackSeed);
     part.kill_fn = ((void (*)(PART_s *))PartKill_BlackSeed);
     NuMtxSetIdentity(&mtx);
@@ -1388,7 +1386,7 @@ extern void NuMtxInvLookAtY(numtx_s *m, nuvec_s *pnt);
 // FUNCTION: LEGOBATMAN 0x00505020
 void FortBloxVillain_A_Reset(WORLDINFO_s *world) {
   (*(char **)g_unk009c9fd0) =
-      (char *)GetNamedGameObject(world->aiSys2bf8, "ai_chopper");
+      (char *)GetNamedGameObject(world->aisys, "ai_chopper");
   if ((*(char **)g_unk009c9fd0) != NULL) {
     g_unk009ce96c = g_unk009454fc;
     NuVecRotateY(&g_unk009ce96c, &g_unk009ce96c,
@@ -1396,10 +1394,10 @@ void FortBloxVillain_A_Reset(WORLDINFO_s *world) {
     NuVecAdd(&g_unk009ce96c, &g_unk009ce96c,
              &((GameObject_s *)(*(char **)g_unk009c9fd0))->v80);
   }
-  NuSpecialFind(world->scn140, (nuhspecial_s *)((char *)LevHSpecial),
+  NuSpecialFind(world->current_gscn, (nuhspecial_s *)((char *)LevHSpecial),
                 "LightCone", 0);
   (*(char **)&g_unk009c9fd0[1]) =
-      (char *)GetNamedGameObject(world->aiSys2bf8, "swatvan_1");
+      (char *)GetNamedGameObject(world->aisys, "swatvan_1");
 }
 
 // FUNCTION: LEGOBATMAN 0x00505100
@@ -1535,8 +1533,8 @@ void BotanicVillain_B_Update(WORLDINFO_s *world) {
   GIZMOBLOWUP_s *blowup = GizmoBlowUp_FindByName(world, "botanicBarrier1");
   if (blowup != NULL &&
       GizmoGetOutput(
-          world->gizmoSys2b0c,
-          GizmoFindByData(world->gizmoSys2b0c, blowup_gizmotype_id, blowup), 0,
+          world->gizmo_sys,
+          GizmoFindByData(world->gizmo_sys, blowup_gizmotype_id, blowup), 0,
           0) == 0) {
     for (char **pp = (char **)Player; (i32)pp < (i32)(((char **)Player) + 8);
          pp++) {
@@ -1562,8 +1560,8 @@ void BotanicVillain_B_Update(WORLDINFO_s *world) {
   }
   GIZMOBLOWUP_s **bp = g_unk009ca23c;
   do {
-    if (*bp != NULL && GizmoGetOutput(world->gizmoSys2b0c,
-                                      GizmoFindByData(world->gizmoSys2b0c,
+    if (*bp != NULL && GizmoGetOutput(world->gizmo_sys,
+                                      GizmoFindByData(world->gizmo_sys,
                                                       blowup_gizmotype_id, *bp),
                                       0, 0) == 0) {
       for (char **pp = (char **)Player; (i32)pp < (i32)(((char **)Player) + 8);

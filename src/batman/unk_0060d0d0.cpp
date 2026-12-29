@@ -1067,10 +1067,10 @@ void LevelSplines_InitForLevel(WORLDINFO_s *world) {
   i32 i;
   u32 size;
 
-  world->buf104.addr = (world->buf104.addr + 3u) & ~3u;
-  world->camera_splines = (nugspline_s **)world->buf104.void_ptr;
+  world->buffer_ptr.addr = (world->buffer_ptr.addr + 3u) & ~3u;
+  world->camera_splines = (nugspline_s **)world->buffer_ptr.void_ptr;
   size = LEVELSPLINECOUNT * sizeof(*world->camera_splines);
-  world->buf104.addr += size;
+  world->buffer_ptr.addr += size;
   memset(world->camera_splines, 0, size);
   if (LevSplList == NULL) {
     return;
@@ -1078,13 +1078,13 @@ void LevelSplines_InitForLevel(WORLDINFO_s *world) {
   for (i = 0; i < LEVELSPLINECOUNT; ++i) {
     nugscn_s *scene;
     nugspline_s *spline;
-    if ((LevSplList[i].area != -1 && world->i124 != LevSplList[i].area) ||
+    if ((LevSplList[i].area != -1 && world->area_index != LevSplList[i].area) ||
         (LevSplList[i].level != -1 &&
          world->level_idx != LevSplList[i].level)) {
       continue;
     }
-    scene =
-        *(LevSplList[i].scene != NULL ? LevSplList[i].scene : &world->scn140);
+    scene = *(LevSplList[i].scene != NULL ? LevSplList[i].scene
+                                          : &world->current_gscn);
     if (scene != NULL) {
       world->camera_splines[i] =
           (nugspline_s *)edSpline_SplineFind(world, (char *)LevSplList[i].name);
@@ -1104,7 +1104,8 @@ void LevelSplines_InitForLevel(WORLDINFO_s *world) {
       name[0] = '\0';
       if ((Unk60f100Mission *)Mission_Active(NULL) != NULL) {
         NuStrCpy(name, "bounty_start");
-      } else if (world->i124 != -1 && (ADataList[world->i124].flags & 0x40) &&
+      } else if (world->area_index != -1 &&
+                 (ADataList[world->area_index].flags & 0x40) &&
                  RenderHubFromCutscenePlayer != 0) {
         NuStrCpy(name, "shop_start");
       }
@@ -1172,13 +1173,13 @@ void Level_LoadConfigFile(WORLDINFO_s *world) {
   ConfigBuffer[0] = '\0';
   NuSPrintf(name, "%s.txt", world->config_file);
 
-  world->buf104.addr = (world->buf104.addr + 3) & ~3;
-  i32 bytesRead = NuFileLoadBuffer(name, world->buf104.void_ptr, 0x10000);
+  world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
+  i32 bytesRead = NuFileLoadBuffer(name, world->buffer_ptr.void_ptr, 0x10000);
   world->config_count = bytesRead;
   if (bytesRead > 0) {
-    ((char *)world->buf104.void_ptr)[bytesRead] = '\0';
+    ((char *)world->buffer_ptr.void_ptr)[bytesRead] = '\0';
     bytesRead =
-        Text_StripComments((char *)world->buf104.void_ptr, ConfigBuffer, 1);
+        Text_StripComments((char *)world->buffer_ptr.void_ptr, ConfigBuffer, 1);
     world->config_count = bytesRead;
   }
 }
@@ -1297,7 +1298,7 @@ void FUN_0060f050(WORLDINFO_s *world, char *cutscene) {
     ResetBits |= 0x17;
     g_unk009c5a58 = 1;
     g_unk00a97d5c = 1;
-    GizmoTypeStoreProgress(WORLD->gizmoSys2b0c, WORLD,
+    GizmoTypeStoreProgress(WORLD->gizmo_sys, WORLD,
                            ((i8 *)WORLD->current_level)[0xd8],
                            pickup_gizmotype_id, NULL);
   }

@@ -85,7 +85,7 @@ int NuSpecialExistsFn(nuhspecial_s *sp);
 // FUNCTION: LEGOBATMAN 0x005b2fa0
 static i32 SpinnerFindSpecial(WORLDINFO_s *world, nuhspecial_s *special,
                               char *name) {
-  NuSpecialFind(world->scn140, special, name, 0);
+  NuSpecialFind(world->current_gscn, special, name, 0);
   if (NuSpecialExistsFn(special) != 0) {
     return 1;
   }
@@ -299,7 +299,7 @@ i32 GizSpinner_Load(void *world_ptr, void *unused) {
         memset(special_name, 0, sizeof(special_name));
         length = EdFileReadChar();
         EdFileRead(special_name, length);
-        NuSpecialFind(world->scn140, &special, special_name, 0);
+        NuSpecialFind(world->current_gscn, &special, special_name, 0);
         if (NuSpecialExistsFn(&special) == 0) {
           NuSpecialFind((nugscn_s *)things_scene, &special, special_name, 0);
           if (NuSpecialExistsFn(&special) == 0)
@@ -398,8 +398,8 @@ i32 GizSpinner_Load(void *world_ptr, void *unused) {
           if (length != 0) {
             memset(special_name, 0, sizeof(special_name));
             EdFileRead(special_name, length);
-            NuSpecialFind(world->scn140, &world->spinners[index].special308,
-                          special_name, 0);
+            NuSpecialFind(world->current_gscn,
+                          &world->spinners[index].special308, special_name, 0);
             if (NuSpecialExistsFn(&world->spinners[index].special308) == 0)
               memset(&world->spinners[index].special308, 0,
                      sizeof(nuhspecial_s));
@@ -446,16 +446,16 @@ void *GizSpinner_ReserveBufferSpace(void *world_ptr) {
   world->spinner_count = 0;
   if (world->current_level->max_spinners != 0) {
     world->spinner_pool = GameAnimSet_CreateObjectPool(
-        &world->buf104, &world->bufEnd108, 4,
+        &world->buffer_ptr, &world->buffer_end, 4,
         world->current_level->max_spinneranim_objs);
     world->spinners = (SPINNER *)GameBufferAlloc(
-        &world->buf104, &world->bufEnd108,
+        &world->buffer_ptr, &world->buffer_end,
         world->current_level->max_spinners * sizeof(SPINNER));
     for (i32 i = 0; i < world->current_level->max_spinners; i++)
       world->spinners[i].parts = GameAnimSet_Create(
-          &world->buf104, &world->bufEnd108,
+          &world->buffer_ptr, &world->buffer_end,
           (GAMEANIMOBJPOOL_s *)world->spinner_pool, world->game_anim_sys);
-    world->buf104.addr = (world->buf104.addr + 3) & ~3;
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
   }
   return world->spinners;
 }
@@ -758,10 +758,8 @@ void GizSpinner_PushFail(GameObject_s *object, SPINNER *unused) {
   position.y = ((SPINNER *)object->techno)->position.y +
                (qrand() * (1.0f / 65535.0f) * 0.25f + 0.15f);
   position.z = ((SPINNER *)object->techno)->position.z;
-  AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, GizSpinnerGDeb_Fail[1],
-                &position);
-  AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, GizSpinnerGDeb_Fail[2],
-                &position);
+  AddGameDebris(WORLD->debris_sys, GizSpinnerGDeb_Fail[1], &position);
+  AddGameDebris(WORLD->debris_sys, GizSpinnerGDeb_Fail[2], &position);
   GameAudio_PlaySfx(0x4c, &((SPINNER *)object->techno)->position, 0, 0);
 }
 
@@ -1217,7 +1215,7 @@ i32 GizSpinner_UsingSpecial(GIZMO **out, void *world_ptr, i32 max, char *name) {
   nuhspecial_s special;
   if (out == NULL || world == NULL || world->spinners == NULL)
     return 0;
-  NuSpecialFind(world->scn140, &special, name, 0);
+  NuSpecialFind(world->current_gscn, &special, name, 0);
   if (NuSpecialExistsFn(&special) == 0)
     return 0;
   SPINNER *spinner = world->spinners;
@@ -1229,7 +1227,7 @@ i32 GizSpinner_UsingSpecial(GIZMO **out, void *world_ptr, i32 max, char *name) {
       for (GAMEANIMOBJ *node = ((GAMEANIMSET_s *)spinner->parts)->objects;
            node != NULL && searching; node = node->next) {
         if (NuSpecialCompare(&special, &node->special) != 0) {
-          GIZMO *gizmo = GizmoFindByName(world->gizmoSys2b0c, type_id, name);
+          GIZMO *gizmo = GizmoFindByName(world->gizmo_sys, type_id, name);
           if (gizmo != NULL) {
             type_id = gizmo->type_id;
             out[count++] = gizmo;
@@ -1336,9 +1334,9 @@ i32 *GizSpinner_GetBestBoltTarget(void *unused_set, f32 *unused_point,
   maximum.x = position->x + radius;
   maximum.z = position->z + radius;
   i32 index = 0;
-  GIZMOSET *set = &world->gizmoSys2b0c->sets[spinner_gizmotype_id];
+  GIZMOSET *set = &world->gizmo_sys->sets[spinner_gizmotype_id];
   for (; index < set->count;
-       ++index, set = &world->gizmoSys2b0c->sets[spinner_gizmotype_id]) {
+       ++index, set = &world->gizmo_sys->sets[spinner_gizmotype_id]) {
     GIZMO *gizmo = &set->gizmos[index];
     SPINNER *spinner = &world->spinners[index];
     if ((spinner->uflagsaa & 1) == 0 || (spinner->uflagsaa & 0x26) != 0 ||
@@ -1741,12 +1739,12 @@ void GizSpinners_Update(void *world_ptr, void *unused, f32 dt) {
         position = spinner->position;
         position.y = (f32)(position.y + (f64)0.3f);
         if (GizSpinnerGDeb_Fail[0] != -1)
-          AddVariableShotDebrisEffect(((SpinnerDebrisSys *)WORLD->p138)
+          AddVariableShotDebrisEffect(((SpinnerDebrisSys *)WORLD->debris_sys)
                                           ->entries[GizSpinnerGDeb_Fail[0]]
                                           .effect,
                                       &position, 2, 0, 0);
         if (GizSpinnerGDeb_Fail[2] != -1)
-          AddVariableShotDebrisEffect(((SpinnerDebrisSys *)WORLD->p138)
+          AddVariableShotDebrisEffect(((SpinnerDebrisSys *)WORLD->debris_sys)
                                           ->entries[GizSpinnerGDeb_Fail[2]]
                                           .effect,
                                       &position, 2, 0, 0);

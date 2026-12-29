@@ -32,7 +32,7 @@ struct AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name);
 // FUNCTION: LEGOBATMAN 0x00511840
 void fairgroundBad_a_Init(WORLDINFO_s *world) {
   g_unk009cf568 =
-      (Unk00511870Locator *)AIPathFindLocator(world->aiSys2bf8, "Split_Party");
+      (Unk00511870Locator *)AIPathFindLocator(world->aisys, "Split_Party");
 }
 
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
@@ -80,7 +80,7 @@ void FUN_00511870(WORLDINFO_s *world) {
   }
   g_unk009cf568->position.y =
       GameShadow(NULL, &g_unk009cf568->position, 0.2f, -1);
-  AISysGetPathPos2((AISYS_s *)world->aiSys2bf8, &g_unk009cf568->position,
+  AISysGetPathPos2((AISYS_s *)world->aisys, &g_unk009cf568->position,
                    (struct AIPATHINFO_s *)g_unk009cf568->path_info,
                    &g_unk009cf568->position, NULL, 0xff);
 }

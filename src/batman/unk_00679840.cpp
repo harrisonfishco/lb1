@@ -388,7 +388,7 @@ void WorldMapBase::InitializeLevel(WORLDINFO_s *world) {
     memset(pointer_mtls, 0, sizeof(pointer_mtls));
     i32 plane = NuMtlSetCurrentRenderPlane(3);
     scene = NuGScnRead(
-        &world->buf104, world->bufEnd108,
+        &world->buffer_ptr, world->buffer_end,
         "stuff/interactivedisplay/worldmap/map_pointers/map_pointers.gsc");
     NuMtlSetCurrentRenderPlane(plane);
     for (i32 i = 0; i < 3; i++) {
