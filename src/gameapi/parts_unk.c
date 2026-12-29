@@ -1,4 +1,4 @@
-// gameapi/parts_unk.cpp: placed by tools/new.py; file name unproven.
+// gameapi/parts_unk.c: a part of gameapi/debrisall_unk.c; file name unproven.
 
 #include "../nu2api/nucore/common.h"
 #include "gamelib/terrain_init.h"
@@ -8,7 +8,7 @@
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec4.h"
 #include "../nu2api/numusic/numusic_types.h"
-#include "gameapi_types.h"
+#include "edpart_unk.h"
 
 void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, NUVEC *position,
                                 NUVEC *emitter_momentum,
@@ -23,7 +23,7 @@ void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, NUVEC *position,
 
 void DebrisSetRoomID(i32, struct nugscn_s *);
 
-extern "C" struct nugscn_s *EdppPageScenes[8];
+extern struct nugscn_s *EdppPageScenes[8];
 
 void DebrisSetFacing(i32, u8, i16, i16);
 
@@ -37,26 +37,23 @@ void DebrisEmitterOrientation(i32, i16, i16, i16);
 
 void DebrisOrientation(i32, i16, i16);
 
-extern debris_key_s *debkeydata;
-
 void AddDebrisEffect(i32 *, i32, f32, f32, f32);
 
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include <string.h>
 
-struct DdMaterial {
+typedef struct DdMaterial {
   char pad0[0x74];
   i16 texture_id;
-};
-struct PC_EDGRACLUMP;
-struct PC_EDGRAINDIVIDUAL;
-extern "C" extern i32 g_unk00a28cf8[2];
+} DdMaterial;
+typedef struct PC_EDGRACLUMP PC_EDGRACLUMP;
+typedef struct PC_EDGRAINDIVIDUAL PC_EDGRAINDIVIDUAL;
 
 // GLOBAL: LEGOBATMAN 0x0095df44
 f32 debris_render_scale = 1.0f;
 // GLOBAL: LEGOBATMAN 0x0095df48
-extern "C" extern "C" i32 *g_unk0095df48 = g_unk00a28cf8;
+extern i32 *g_unk0095df48 = g_unk00a28cf8;
 // GLOBAL: LEGOBATMAN 0x0095df50
 i32 g_unk0095df50 = 100;
 // GLOBAL: LEGOBATMAN 0x0095df54
@@ -73,56 +70,16 @@ i32 edgra_elementthin = 1;
 i32 g_unk0095e060 = 1;
 // GLOBAL: LEGOBATMAN 0x009e9540
 void *edgra_page_terrain[8] = {0};
-// GLOBAL: LEGOBATMAN 0x009eae84
-extern i32 edanim_nearest;
-// GLOBAL: LEGOBATMAN 0x009eae90
-extern i32 g_unk009eae90;
-// GLOBAL: LEGOBATMAN 0x009eaeac
-extern i32 edanim_sound_mode;
-// GLOBAL: LEGOBATMAN 0x009eaeb0
-extern i32 edanim_sound_type;
-// GLOBAL: LEGOBATMAN 0x009eaeec
-extern i32 freeDmaDebType;
 // GLOBAL: LEGOBATMAN 0x009eaef8
 EDPP_PARTICLE edpp_ptls[512] = {0};
-// GLOBAL: LEGOBATMAN 0x009f7808
-extern char g_credits_flags[0x80];
-// GLOBAL: LEGOBATMAN 0x009f7890
-extern DEBRIS_CHUNK_CONTROL *debris_chunk_control_stack[2];
-// GLOBAL: LEGOBATMAN 0x009f78a0
-extern i32 g_unk009f78a0[8];
-// GLOBAL: LEGOBATMAN 0x009f78c0
-extern i32 edgra_page_calculate_done[8];
-// GLOBAL: LEGOBATMAN 0x009f795c
-extern NUMTX *edgra_page_matrix_stack[8];
-// GLOBAL: LEGOBATMAN 0x009f7984
-extern i32 edgra_page_vectors_valid[8];
-// GLOBAL: LEGOBATMAN 0x009f79a4
-extern struct debris_render_chunk_s *ParticleChunkRenderStack[5];
-// GLOBAL: LEGOBATMAN 0x009f79c0
-extern DdMaterial *DebMat[20];
 // GLOBAL: LEGOBATMAN 0x009f7aa0
 EDANIM_PARAM AnimParams[64] = {0};
-// GLOBAL: LEGOBATMAN 0x00a0f7e0
-extern i32 freechunkcontrolsptr;
-struct NUSOUNDINFO;
+
 NUSOUNDINFO *g_soundInfo = 0;
-// GLOBAL: LEGOBATMAN 0x00a0f878
-extern i32 edanim_next_param;
 // GLOBAL: LEGOBATMAN 0x00a0f880
-extern __declspec(align(16)) NUMTX xzfacingmtx;
-// GLOBAL: LEGOBATMAN 0x00a0f8cc
-extern nugscn_s *edanim_page_scene[8];
-// GLOBAL: LEGOBATMAN 0x00a0fa1c
-extern i32 g_unk00a0fa1c[8];
+__declspec(align(16)) NUMTX xzfacingmtx;
 // GLOBAL: LEGOBATMAN 0x00a28a90
 void *edgra_page_scene[8] = {0};
-// GLOBAL: LEGOBATMAN 0x00a28ab4
-extern i32 edanim_particle_mode;
-// GLOBAL: LEGOBATMAN 0x00a28ab8
-extern i32 edanim_page_used[8];
-// GLOBAL: LEGOBATMAN 0x00a28c68
-extern i32 DebrisCutSceneMode;
 // GLOBAL: LEGOBATMAN 0x00a28ccc
 i32 debris_rt = 0;
 // GLOBAL: LEGOBATMAN 0x00a28cd0
@@ -210,16 +167,13 @@ i32 g_unk00a29560 = 0;
 // GLOBAL: LEGOBATMAN 0x00a29564
 i32 g_unk00a29564 = 0;
 // GLOBAL: LEGOBATMAN 0x00a2957c
-nuvec_s g_listenerLoopPosition = {0};
+struct nuvec_s g_listenerLoopPosition = {0};
 // GLOBAL: LEGOBATMAN 0x00a29588
 i32 g_unk00a29588 = 0;
 // GLOBAL: LEGOBATMAN 0x00a2958c
 i32 g_unk00a2958c = 0;
 
 // TCS layout, from saga-pc gameapi/edtools/edanim_internal.h
-
-void edanimSoundPlace(i32 sound_index, NUVEC *position);
-extern const f64 g_unk00851130;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -230,28 +184,24 @@ void AddRotatedDebrisEffect(i32 *handle, i32 effect, f32 x, f32 y, f32 z,
   DebrisEmitterOrientation(*handle, rotation_x, rotation_y, 0);
 }
 
-struct Unk57faSlot {
+typedef struct Unk57faSlot {
   i32 id;
   char pad4[0x2d0 - 4];
   i8 owner;
   char pad2d1[3];
-};
-// GLOBAL: LEGOBATMAN 0x009f7a10
-extern i32 edanim_page_on[8];
+} Unk57faSlot;
 
-struct DebrisKeyView {
+typedef struct DebrisKeyView {
   char pad0[0x186];
   u16 previous_particle_count;
   char pad188[6];
   u16 particle_count;
   char pad190[0x1c8 - 0x190];
-  DebrisKeyView *previous;
-};
-// GLOBAL: LEGOBATMAN 0x00a28cc4
-extern DEBRISKEY *debris_keystack;
-void DebReAlloc2(debris_key_s *key);
+  struct DebrisKeyView *previous;
+} DebrisKeyView;
+void DebReAlloc2(struct debris_key_s *key);
 
-struct DsKey {
+typedef struct DsKey {
   char pad0[0x40];
   NUMTX effect_orientation;
   char pad80[0x100 - 0x80];
@@ -265,67 +215,52 @@ struct DsKey {
   char pad19c[0x300 - 0x19c];
   f32 dirty;
   char pad304[0x330 - 0x304];
-};
-struct DsCtl {
+} DsKey;
+typedef struct DsCtl {
   void *chunk;
   char pad4[0xc];
-  DsCtl *next;
-};
-struct DsEff {
+  struct DsCtl *next;
+} DsCtl;
+typedef struct DsEff {
   char pad0[0x2f1];
   u8 group;
   char pad2f2[0x3d0 - 0x2f2];
   i16 keys[8];
-};
-struct DsChunk {
+} DsEff;
+typedef struct DsChunk {
   void *chunk;
   char pad4[4];
   void *key;
   NUMTX effect_orientation;
   char pad4c[0x64 - 0x4c];
-};
-// GLOBAL: LEGOBATMAN 0x00a28cb8
-extern DEBRIS_INFO **debtab;
-struct debris_chunk_control_s;
-extern debris_chunk_control_s **freechunkcontrols;
-struct debris_render_chunk_s;
-extern debris_render_chunk_s *ParticleChunkToRender;
-// GLOBAL: LEGOBATMAN 0x0095dec4
-extern i32 debrischunks;
-// GLOBAL: LEGOBATMAN 0x0095dec8
-extern i32 debrischunksglass;
-void DebReAlloc(debris_key_s *key, i32 particle_count);
+} DsChunk;
+typedef struct debris_chunk_control_s debris_chunk_control_s;
+typedef struct debris_render_chunk_s debris_render_chunk_s;
+extern struct debris_render_chunk_s *ParticleChunkToRender;
+void DebReAlloc(struct debris_key_s *key, i32 particle_count);
 void NuMtxMulR(NUMTX *m, NUMTX *m0, NUMTX *m1);
 void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
-
-// GLOBAL: LEGOBATMAN 0x008513fc
-extern const f32 g_unk008513fc;
-// GLOBAL: LEGOBATMAN 0x00a28c78
-extern f32 globaltime;
-// GLOBAL: LEGOBATMAN 0x00a28c7c
-extern f32 panelglobaltime;
-// GLOBAL: LEGOBATMAN 0x0095dec0
-extern f32 g_debrisSetterF32;
-// GLOBAL: LEGOBATMAN 0x0095dee4
-extern f32 debris_thinning_level;
-f32 NuFmin(f32 a, f32 b);
-f32 NuFmax(f32 a, f32 b);
-void DebrisProcessSpheres(DEBRISPARTICLE *particle, f32 time,
-                          DEBRIS_INFO *effect, DEBRISKEY *key, i32 finite);
 
 // from saga-pc gameapi/gameliball.cpp DebrisPopulateInstance
 // FUNCTION: LEGOBATMAN 0x0057dd70
 void FUN_0057dd70(i32 handle, f32 duration) {
+  DEBRISKEY *key;
+  DEBRIS_INFO *effect;
+  f32 end_time;
+  f32 emission_time;
+  f32 thin;
+  f32 interval;
+  f32 time;
+  i32 count;
   if (duration < 0.0f || handle == -1)
     return;
-  DEBRISKEY *key = (DEBRISKEY *)((DsKey *)debkeydata) + handle;
-  DEBRIS_INFO *effect = ((DEBRIS_INFO **)(DsEff **)debtab)[key->effect_index];
+  key = (DEBRISKEY *)((DsKey *)debkeydata) + handle;
+  effect = ((DEBRIS_INFO **)(DsEff **)debtab)[key->effect_index];
   if (effect->frequency == 0.0)
     return;
   if (duration == 0.0f)
     duration = effect->particle_lifetime;
-  f32 end_time;
-  f32 emission_time;
+
   if (effect->time_group == 4) {
     end_time = panelglobaltime + g_debrisSetterF32;
     emission_time = panelglobaltime - duration;
@@ -334,24 +269,27 @@ void FUN_0057dd70(i32 handle, f32 duration) {
     emission_time = globaltime - duration;
   }
   // Set only when chunks are (re)allocated, yet read below either way.
-  f32 thin;
+
   if (key->previous_allocated_chunk_count == 0) {
+    f32 frequency;
+    f32 least;
     thin = forced_debris_thinning != 0
                ? debris_thinning_level
                : NuFmin(effect->thinning, debris_thinning_level);
-    f32 frequency = (f32)effect->frequency;
-    if (NuFdiv(frequency, thin) < g_unk008513fc)
-      thin = NuFmax(1.0f, NuFdiv(frequency, g_unk008513fc));
-    DebReAlloc((debris_key_s *)key,
+    frequency = (f32)effect->frequency;
+    least = 4.0f;
+    if (NuFdiv(frequency, thin) < least)
+      thin = NuFmax(1.0f, NuFdiv(frequency, least));
+    DebReAlloc((struct debris_key_s *)key,
                (i32)NuFdiv((f32)effect->max_particles, thin));
   }
   key->finite = 1;
   if (key->allocated_chunk_count <= 0)
     return;
-  f32 interval = 1.0f / ((f32)effect->frequency / thin);
+  interval = 1.0f / ((f32)effect->frequency / thin);
   key->emission_epoch = emission_time;
-  f32 time = emission_time + interval;
-  i32 count = 0;
+  time = emission_time + interval;
+  count = 0;
   while (time < end_time && ++count < 1000) {
     DEBRISPARTICLE *particle = key->generator(key, effect, time);
     if (effect->process_spheres != 0 && particle != 0)
@@ -403,7 +341,7 @@ void DebrisShift(NUMTX *transform) {
         }
         key->chunk_count = 0;
       }
-      DebReAlloc((debris_key_s *)&((DsKey *)debkeydata)[i], 0);
+      DebReAlloc((struct debris_key_s *)&((DsKey *)debkeydata)[i], 0);
     } else {
       NuMtxMulR(&((DsKey *)debkeydata)[i].effect_orientation, transform,
                 &((DsKey *)debkeydata)[i].effect_orientation);
@@ -426,72 +364,44 @@ void DebrisShift(NUMTX *transform) {
   }
 }
 
-struct DebEffectView {
+typedef struct DebEffectView {
   char pad0[0x2f2];
   u8 collision_flags;
-};
-struct DebKeyView2 {
+} DebEffectView;
+typedef struct DebKeyView2 {
   char pad0[0x182];
   i16 effect_index;
   u8 finite;
   char pad185[0x1c8 - 0x185];
-  DebKeyView2 *previous;
+  struct DebKeyView2 *previous;
   char pad1cc[0x32a - 0x1cc];
   i16 allocation_index;
-};
+} DebKeyView2;
 
-struct PtEff {
+typedef struct PtEff {
   char pad0[0x38];
   f32 clip_extent;
   f32 sound_range;
   f32 sound_range_override;
   char pad44[0x3e0 - 0x44];
   i32 sound_data[12];
-};
-struct nuvec_s;
-// GLOBAL: LEGOBATMAN 0x00a28c9c
-extern nuvec_s *g_cameraEmitterPos;
+} PtEff;
+typedef struct nuvec_s nuvec_s;
 
-struct SOUNDINFO_00558580 {
-  char pad0[4];
-  i32 sfx_id : 15;
-  char pad1[0x38];
-};
-struct NUSOUNDINFO;
-// GLOBAL: LEGOBATMAN 0x00a0f7e4
-extern "C" {}
-// GLOBAL: LEGOBATMAN 0x009e9468
-extern "C" u16 SfxBits[100];
-
-// Stand-in for 0x00558580 (lives in nu2api/gamelib/crc_unk.cpp): keeps the
-// caller's x87 stack live across the call.
-static __declspec(noinline) void SetSfxBitOnByIndex(i32 index) {
-  i32 sfx_id;
-  i32 word;
-  if (index >= 0 && (char *)g_soundInfo != 0) {
-    sfx_id = ((SOUNDINFO_00558580 *)(char *)g_soundInfo)[index].sfx_id;
-    if ((u32)sfx_id <= 0x63f) {
-      word = sfx_id / 16;
-      if (word < 100) {
-        SfxBits[word] |= (u16)(1u << (sfx_id & 0xf));
-      }
-    }
-  }
-}
 void PlaySfxByIdEx(i32 sfx, NUVEC *pos, f32 volume, f32 pitch);
 f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
 
-struct DdChunk {            // size 0x64
+typedef struct DdChunk {    // size 0x64
   void *particle_chunk;     // 0x00
   struct DdEffect *effect;  // 0x04
   DEBRISKEY *key;           // 0x08
   NUMTX effect_orientation; // 0x0c
   NUVEC position;           // 0x4c
   char pad58[0x5c - 0x58];
-  DdChunk *next; // 0x5c
+  struct DdChunk *next; // 0x5c
   char pad60[4];
-};
-struct DdEffect {
+} DdChunk;
+typedef struct DdEffect {
   char name[16];
   u8 unused10;
   i8 unused11;
@@ -519,20 +429,10 @@ struct DdEffect {
   i16 particle_keys[8]; // 0x3d0
   char pad3e0[0x412 - 0x3e0];
   u8 camera_facing; // 0x412
-};
+} DdEffect;
 
-// GLOBAL: LEGOBATMAN 0x00a28c6c
-extern i32 debris_suspended;
-// GLOBAL: LEGOBATMAN 0x0095dee0
-extern i32 DebrisSuspendDrawObjectSwitch;
-extern i32 EDPP_MAX_DMADEBTYPES;
-// GLOBAL: LEGOBATMAN 0x00a28c80
-extern f32 debris_render_global_time;
-// GLOBAL: LEGOBATMAN 0x00a28c84
-extern f32 debris_render_panel_time;
-void DebrisFreeOldestDmaDebTypeTable(void);
-void FUN_006eea60(DEBRIS_INFO *effect);
-void DebrisDrawCalculateClipBoxes(debris_info_s *, debris_key_s *);
+void DebrisDrawCalculateClipBoxes(struct debris_info_s *,
+                                  struct debris_key_s *);
 i32 NuPortalClipTest(struct nugscn_s *, NUVEC *, f32, i16);
 i32 NuCameraClipTestExtents(NUVEC *, NUVEC *, NUMTX *, f32, i32);
 void NuMtxTranslate(NUMTX *matrix, NUVEC *translation);
@@ -545,7 +445,6 @@ void FUN_006fb1e0(void *, void *, DdMaterial *, f32, NUMTX *, i32, f32, f32,
 void NuRndrSetDebBox(NUVEC *);
 void NuTimeBarSlotBegin(i32 bar, i32 slot, i32 value);
 i32 NuTimeBarSlotEnd(i32 bar, i32 slot);
-f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
 
 // FUNCTION: LEGOBATMAN 0x0057e1d0
 void DebrisDraw(i32 unused, i32 pass) {
@@ -612,7 +511,7 @@ void DebrisDraw(i32 unused, i32 pass) {
           if (pass != 4 && visible && effect->generator_type == 0 &&
               effect->use_explicit_clip_box == 0 && !assigned) {
             if (key->clip_radius == 0.0f || *g_unk0095df48 != 0) {
-              DebrisDrawCalculateClipBoxes((debris_info_s *)effect, key);
+              DebrisDrawCalculateClipBoxes((struct debris_info_s *)effect, key);
             }
             if (edbits_editmode == 0 && key->gscene != NULL &&
                 key->portal_room != -1) {
@@ -803,24 +702,11 @@ void DebrisProcessAllocation(void) {
   while (key != 0) {
     DebrisKeyView *next = key->previous;
     if (key->particle_count != key->previous_particle_count) {
-      DebReAlloc2((debris_key_s *)key);
+      DebReAlloc2((struct debris_key_s *)key);
     }
     key = next;
   }
 }
-
-extern f32 debris_thinning_level;
-// GLOBAL: LEGOBATMAN 0x0095dee8
-extern i32 debris_detail_level;
-// GLOBAL: LEGOBATMAN 0x0095dedc
-extern i32 debrisseed;
-
-f32 NuFmin(f32 a, f32 b);
-f32 NuFmax(f32 a, f32 b);
-f32 NuRandFloatSeeded(u32 *seed);
-void DebFree(i32 *handle);
-void DebrisProcessSpheres(DEBRISPARTICLE *particle, f32 time,
-                          DEBRIS_INFO *effect, DEBRISKEY *key, i32 finite);
 
 // from saga-pc gameapi/gameliball.cpp DebrisProcessGeneration
 // FUNCTION: LEGOBATMAN 0x0057e960
@@ -840,6 +726,7 @@ void FUN_0057e960(void) {
   i32 i;
   i32 emission;
   for (key = (DEBRISKEY *)debris_keystack; key != NULL; key = next) {
+    f32 distance;
     emission_interval = 0.0f;
     pause = 0.0f;
     volume = 1.0f;
@@ -866,7 +753,7 @@ void FUN_0057e960(void) {
     if (key->emission_disabled != 0) {
       continue;
     }
-    f32 distance;
+
     if (g_cameraEmitterPos == NULL) {
       distance = 0.0f;
     } else {
@@ -936,7 +823,7 @@ void FUN_0057e960(void) {
       }
     }
     if (key->finite != 0 && key->previous_allocated_chunk_count == 0) {
-      DebReAlloc((debris_key_s *)key,
+      DebReAlloc((struct debris_key_s *)key,
                  (i32)NuFdiv((f32)effect->max_particles, thin));
     }
     key->emission_position.x =
@@ -1037,136 +924,19 @@ void FUN_0057e960(void) {
         key->finite = 1;
       }
       if (key->finite == 0 && key->previous_allocated_chunk_count != 0) {
-        DebReAlloc((debris_key_s *)key, 0);
+        DebReAlloc((struct debris_key_s *)key, 0);
       }
     }
   }
 }
 
-struct DebCollEntry {
-  i32 key_index;
-  i32 flags;
-};
-extern DebCollEntry *spherecolldata;
-extern DebCollEntry *toruscolldata;
-void FUN_0055bb80(i32 index);
-extern volatile i32 g_unk00a28c74;
-
-void FUN_0055bb40();
-void RemoveAnyChunkControls(struct debris_particle_chunk_s *chunk);
-void AddChunkControlToStack(DEBRIS_CHUNK_CONTROL *control,
-                            DEBRIS_CHUNK_CONTROL **stack);
-void RemoveChunkFromRenderStack(DEBRIS_RENDER_CHUNK *chunk,
-                                DEBRIS_RENDER_CHUNK **stack);
-
-// Stand-in for 0x0055d780 (lives in numusic/sfx_unk.cpp): gives
-// DebFreeInstantly below the knowledge that the handle's address is not kept.
-__declspec(noinline) static void DebFreeChunksInstantly(i32 *handle) {
-  DEBRIS_INFO *effect;
-  i32 i;
-  i32 panel_time;
-  DEBRIS_CHUNK_CONTROL *control;
-  if (debkeydata[*handle].effect_index == 0) {
-    return;
-  }
-  effect = (DEBRIS_INFO *)((
-      DebEffectView **)debtab)[debkeydata[*handle].effect_index];
-  if (debkeydata[*handle].allocated_chunk_count == 0) {
-    return;
-  }
-  FUN_0055bb40();
-  for (i = 0; i < debkeydata[*handle].allocated_chunk_count; ++i) {
-    RemoveAnyChunkControls(debkeydata[*handle].particle_chunks[i]);
-    freechunkcontrols[freechunkcontrolsptr]->particle_chunk =
-        debkeydata[*handle].particle_chunks[i];
-    if (effect->particle_type == 7) {
-      freechunkcontrols[freechunkcontrolsptr]->active = 9;
-    } else {
-      freechunkcontrols[freechunkcontrolsptr]->active = 2;
-    }
-    freechunkcontrols[freechunkcontrolsptr]->owner = NULL;
-    if (effect->time_group == 4) {
-      freechunkcontrols[freechunkcontrolsptr]->expiry_time = panelglobaltime;
-      panel_time = 1;
-    } else {
-      freechunkcontrols[freechunkcontrolsptr]->expiry_time = globaltime;
-      panel_time = 0;
-    }
-    control = freechunkcontrols[freechunkcontrolsptr];
-    AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
-    ++freechunkcontrolsptr;
-  }
-  g_unk00a28c74 = 0;
-  for (i = 0; i < debrischunks + debrischunksglass; ++i) {
-    if (ParticleChunkToRender[i].particle_chunk ==
-        debkeydata[*handle].particle_chunks[0]) {
-      if (debkeydata[*handle].visible != 0) {
-        RemoveChunkFromRenderStack(
-            &ParticleChunkToRender[i],
-            (DEBRIS_RENDER_CHUNK **)&(
-                (DdChunk **)ParticleChunkRenderStack)[effect->time_group]);
-      }
-      ParticleChunkToRender[i].particle_chunk = NULL;
-      ParticleChunkToRender[i].effect = NULL;
-    }
-  }
-  for (i = 0; i < debkeydata[*handle].allocated_chunk_count; ++i) {
-    debkeydata[*handle].particle_chunks[i] = NULL;
-  }
-  debkeydata[*handle].particle_count = 0;
-  debkeydata[*handle].allocated_chunk_count = 0;
-  debkeydata[*handle].previous_particle_count = 0;
-  debkeydata[*handle].previous_allocated_chunk_count = 0;
-  debkeydata[*handle].controlled_chunk_count = 0;
-  debkeydata[*handle].particle_cursor = 0;
-}
-void RemoveDebrisEffectFromStack(debris_key_s *key);
-i32 DebrisSingleCollisionCheckScaleYFlag(i32 key_index, nuvec_s *position,
-                                         f32 radius, f32 scale, u8 flag);
-i32 DebrisSingleTorusCollisionCheckScaleYFlag(i32 key_index, nuvec_s *position,
+void RemoveDebrisEffectFromStack(struct debris_key_s *key);
+i32 DebrisSingleCollisionCheckScaleYFlag(i32 key_index,
+                                         struct nuvec_s *position, f32 radius,
+                                         f32 scale, u8 flag);
+i32 DebrisSingleTorusCollisionCheckScaleYFlag(i32 key_index,
+                                              struct nuvec_s *position,
                                               f32 radius, f32 scale, u8 flag);
-
-// Stand-in for 0x0057be20 (lives in sfx_unk.cpp): DebrisPreCheckCollisions
-// needs the body in this file, so that VC8 knows the handle's address is not
-// kept.
-__declspec(noinline) void Unk_StandIn_0057be20(i32 *handle) {
-  DEBRIS_INFO *effect;
-  i32 i;
-  i32 linked;
-  if (*handle == -1) {
-    return;
-  }
-  FUN_0055bb80(*handle);
-  for (i = freedebkeyptr; i < maxdebkeys; ++i) {
-    if (freedebkeys[i] == *handle) {
-      debkeydata[*handle].allocation_locked = 0;
-      *handle = -1;
-      return;
-    }
-  }
-  if (debkeydata[*handle].effect_index == 0) {
-    debkeydata[*handle].allocation_locked = 0;
-    return;
-  }
-  effect = (DEBRIS_INFO *)((
-      DebEffectView **)debtab)[debkeydata[*handle].effect_index];
-  DebFreeChunksInstantly(handle);
-  linked = 0;
-  for (i = 0; i < 8; ++i) {
-    if (effect->particle_keys[i] == *handle) {
-      linked = 1;
-      effect->particle_keys[i] = -1;
-    }
-  }
-  if (linked == 0) {
-    RemoveDebrisEffectFromStack(&debkeydata[*handle]);
-  }
-  debkeydata[*handle].effect_index = 0;
-  debkeydata[*handle].allocation_index = -1;
-  freedebkeys[--freedebkeyptr] = (i16)*handle;
-  debkeydata[*handle].allocation_locked = 0;
-  *handle = -1;
-}
 
 // FUNCTION: LEGOBATMAN 0x0057f230
 i32 DebrisPreCheckCollisions(void *position, f32 radius) {
@@ -1178,18 +948,18 @@ i32 DebrisPreCheckCollisions(void *position, f32 radius) {
     i32 key_index = key->allocation_index;
     DebKeyView2 *previous = key->previous;
     if (((DebEffectView **)debtab)[effect_index] == NULL) {
-      Unk_StandIn_0057be20(&key_index);
+      DebFreeInstantly(&key_index);
       key->allocation_index = -1;
     }
     if (key->finite != 0) {
-      if (DebrisSingleCollisionCheckScaleYFlag(key_index, (nuvec_s *)position,
-                                               radius, 1.0f, 3) != 0) {
+      if (DebrisSingleCollisionCheckScaleYFlag(
+              key_index, (struct nuvec_s *)position, radius, 1.0f, 3) != 0) {
         spherecolldata[numspherecolldata].key_index = key_index;
         spherecolldata[numspherecolldata++].flags =
             ((DebEffectView **)debtab)[effect_index]->collision_flags;
       }
       if (DebrisSingleTorusCollisionCheckScaleYFlag(
-              key_index, (nuvec_s *)position, radius, 1.0f, 3) != 0) {
+              key_index, (struct nuvec_s *)position, radius, 1.0f, 3) != 0) {
         toruscolldata[numtoruscolldata].key_index = key_index;
         toruscolldata[numtoruscolldata++].flags =
             ((DebEffectView **)debtab)[effect_index]->collision_flags;
@@ -1200,9 +970,6 @@ i32 DebrisPreCheckCollisions(void *position, f32 radius) {
   return numspherecolldata + numtoruscolldata;
 }
 
-// GLOBAL: LEGOBATMAN 0x0095da8c
-extern i32 g_unk0095da8c;
-extern i32 freedebchkptrg;
 int NuTexUnk006e6220(int a, int b);
 int NuTexUnk006e6230(int a);
 void NuTexUnk006e6240(int a);
@@ -1245,9 +1012,9 @@ void FUN_0057f3e0(void) {
     NuTexUnk006e6240(g_unk0095da8c);
   }
 }
-struct PortalRefOut;
-struct RiaScene;
-struct LpPlatform {
+typedef struct PortalRefOut PortalRefOut;
+typedef struct RiaScene RiaScene;
+typedef struct LpPlatform {
   char pad0[0x40];
   void *scene_object; // 0x40
   char pad44[6];
@@ -1259,31 +1026,25 @@ struct LpPlatform {
   f32 bounce_spring;   // 0x60
   f32 bounce_damping;  // 0x64
   char pad68[4];
-};
-struct LpTerrain {
+} LpPlatform;
+typedef struct LpTerrain {
   char pad0[0x68];
   LpPlatform *platforms; // 0x68
   char pad6c[0xa48c - 0x6c];
   i32 max_platforms; // 0xa48c
-};
+} LpTerrain;
 // GLOBAL: LEGOBATMAN 0x009f78f4
-extern "C" struct TERRAIN_SET *CurTerr;
-#define CurrentTerrain_x ((LpTerrain *)(*(struct TERRAIN_SET **)&CurTerr))
-void NuGScnGetSpecial(nuhspecial_s *out, struct nugscn_s *scene, i32 idx);
+
+#define CurrentTerrain_x ((LpTerrain *)CurTerr)
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 i32 NuGScnFindSpecialByName(char *name, struct nugscn_s *scene);
 
 extern void *edanim_page_terrain[8];
-extern i32 edanim_nearest_param_id;
-extern "C" void EdFileReadNuVec(NUVEC *out);
-extern "C" i16 EdFileReadShort(void);
-extern "C" i32 EdFileReadInt(void);
-extern "C" f32 EdFileReadFloat(void);
-extern "C" void EdFileRead(void *buf, i32 len);
-extern "C" void EdFileSetMedia(i32 media);
-extern "C" i32 EdFileOpen(char *filepath, i32 mode);
-extern "C" void EdFileSetReadWrongEndianess(i32 value);
-extern "C" i32 EdFileClose(void);
+extern void EdFileReadNuVec(NUVEC *out);
+extern void EdFileSetMedia(i32 media);
+extern i32 EdFileOpen(char *filepath, i32 mode);
+extern void EdFileSetReadWrongEndianess(i32 value);
+extern i32 EdFileClose(void);
 
 static i32 EdAnimFindFreePage(void) {
   i32 i;
@@ -1331,7 +1092,6 @@ i32 edanimLoadPage(char *path, struct nugscn_s *scene, void *terrain) {
   char discarded_name[16];
   NUVEC discarded_position;
   nuhspecial_s special;
-  i32 found;
   if (scene == NULL) {
     return -1;
   }
@@ -1432,7 +1192,7 @@ i32 edanimLoadPage(char *path, struct nugscn_s *scene, void *terrain) {
             EdFileReadNuVec(&discarded_position);
           }
         }
-        NuGScnGetSpecial(&special, (nugscn_s *)scene,
+        NuGScnGetSpecial(&special, (struct nugscn_s *)scene,
                          AnimParams[slot].instance_id);
         instance = NuSpecialGetInstanceix(&special);
         AnimParams[slot].platform_id = LpFindPlat(instance);
@@ -1504,38 +1264,25 @@ void FUN_0057fa50(i32 page) {
   ((i32 *)edanim_page_scene)[page] = 0;
 }
 
-struct PortalRefOut;
-struct RiaScene;
-void NuGScnGetSpecial(nuhspecial_s *out_, nugscn_s *scene_, i32 idx);
-i32 NuSpecialGetInstanceix(nuhspecial_s *special);
-extern "C" i32 FindPlatInst(i32 instance);
-extern "C" void PlatInstBounce(i32 index, f32 impulse, f32 spring, f32 damping);
+typedef struct PortalRefOut PortalRefOut;
+typedef struct RiaScene RiaScene;
+void NuGScnGetSpecial(nuhspecial_s *out_, struct nugscn_s *scene_, i32 idx);
 
 // Flags and lap time of nuinstanim_s, read as one dword here.
-struct EdAnimInstView {
+typedef struct EdAnimInstView {
   u8 pad0[0x4c];
   f32 ltime; // 0x4c
   u32 flags; // 0x50
-};
+} EdAnimInstView;
 
-i32 LookupDebrisEffectPageIgnore(char *name, i8 page, i32 ignore);
-float edanimPlayerAnimDistance(i32 parameter_index);
-void edanimParticleDestroy(i32 parameter_index, i32 particle_index);
-void edanimSoundDestroy(i32 parameter_index, i32 sound_index);
-void AddVariableShotDebrisEffectTimed3(i32 effect, NUVEC *position,
-                                       NUVEC *momentum, i32 count, f32 time,
-                                       NUMTX *emitter_orientation,
-                                       NUMTX *particle_orientation);
-nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
-numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
-numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
+struct nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
+struct numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+struct numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
-extern "C" void NuMtxInvRSS(numtx_s *inverse, numtx_s *matrix);
-void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
-void NuMtxRotateZ(numtx_s *m, i32 a);
-void NuMtxRotateY(numtx_s *m, i32 a);
-extern numtx_s numtx_identity;
-extern nuvec_s APIObjectZeroMomentumPC;
+extern void NuMtxInvRSS(struct numtx_s *inverse, struct numtx_s *matrix);
+void NuMtxMul(struct numtx_s *m, struct numtx_s *m0, struct numtx_s *m1);
+void NuMtxRotateZ(struct numtx_s *m, i32 a);
+void NuMtxRotateY(struct numtx_s *m, i32 a);
 
 static f32 EdAnimFabs(f32 value) {
   f32 result;
@@ -1560,9 +1307,10 @@ void edanimUpdateObjects(f32 elapsed) {
     }
     animation = NULL;
     if (((RiaScene **)edanim_page_scene)[AnimParams[index].page] != NULL) {
-      NuGScnGetSpecial(&special,
-                       ((nugscn_s **)edanim_page_scene)[AnimParams[index].page],
-                       AnimParams[index].instance_id);
+      NuGScnGetSpecial(
+          &special,
+          ((struct nugscn_s **)edanim_page_scene)[AnimParams[index].page],
+          AnimParams[index].instance_id);
       animation = (EdAnimInstView *)NuSpecialGetInstAnim(&special);
       NuSpecialGetInstanceix(&special);
     }
@@ -1749,7 +1497,7 @@ i32 edanimParamCreate(i32 instance_id) {
   if (found != 0) {
     AnimParams[edanim_next_param].instance_id = instance_id;
     AnimParams[edanim_next_param].effect_count = 0;
-    NuGScnGetSpecial(&special, (nugscn_s *)unk_00a28d00, instance_id);
+    NuGScnGetSpecial(&special, (struct nugscn_s *)unk_00a28d00, instance_id);
     AnimParams[edanim_next_param].platform_id =
         FindPlatInst(NuSpecialGetInstanceix(&special));
     AnimParams[edanim_next_param].bounce_impulse = 0.0f;
@@ -1795,47 +1543,47 @@ void NuFadeObjInit(void);
 
 void NuWindInit(void);
 
-struct EdgraClumpView { // size 0x50
-  i32 special_index;    // 0x00
-  i32 element_count;    // 0x04
-  NUVEC position;       // 0x08
-  f32 size;             // 0x14
-  f32 wind;             // 0x18
-  i32 flags;            // 0x1c
-  f32 bend_height;      // 0x20
-  u8 page;              // 0x24
-  u8 area_shape;        // 0x25
-  u8 distribution;      // 0x26
-  u8 kind;              // 0x27
-  i32 seed;             // 0x28
-  f32 min_model_size;   // 0x2c
-  f32 max_model_size;   // 0x30
-  i16 rotation_z;       // 0x34
-  i16 rotation_y;       // 0x36
-  f32 near_distance;    // 0x38
-  f32 far_distance;     // 0x3c
-  i16 individual_index; // 0x40
-  u8 follow_terrain;    // 0x42
-  u8 follow_slope;      // 0x43
-  f32 terrain_offset;   // 0x44
-  void *matrices;       // 0x48
-  NUVEC *vector_buffer; // 0x4c
-};
-struct EdgraIndividualView { // size 0x20
-  NUVEC position;            // 0x00
-  f32 scale;                 // 0x0c
-  i16 rotation_z;            // 0x10
-  i16 rotation_y;            // 0x12
-  u8 unknown_14[0xc];        // 0x14
-};
+typedef struct EdgraClumpView { // size 0x50
+  i32 special_index;            // 0x00
+  i32 element_count;            // 0x04
+  NUVEC position;               // 0x08
+  f32 size;                     // 0x14
+  f32 wind;                     // 0x18
+  i32 flags;                    // 0x1c
+  f32 bend_height;              // 0x20
+  u8 page;                      // 0x24
+  u8 area_shape;                // 0x25
+  u8 distribution;              // 0x26
+  u8 kind;                      // 0x27
+  i32 seed;                     // 0x28
+  f32 min_model_size;           // 0x2c
+  f32 max_model_size;           // 0x30
+  i16 rotation_z;               // 0x34
+  i16 rotation_y;               // 0x36
+  f32 near_distance;            // 0x38
+  f32 far_distance;             // 0x3c
+  i16 individual_index;         // 0x40
+  u8 follow_terrain;            // 0x42
+  u8 follow_slope;              // 0x43
+  f32 terrain_offset;           // 0x44
+  void *matrices;               // 0x48
+  NUVEC *vector_buffer;         // 0x4c
+} EdgraClumpView;
+typedef struct EdgraIndividualView { // size 0x20
+  NUVEC position;                    // 0x00
+  f32 scale;                         // 0x0c
+  i16 rotation_z;                    // 0x10
+  i16 rotation_y;                    // 0x12
+  u8 unknown_14[0xc];                // 0x14
+} EdgraIndividualView;
 
-struct FadeSource;
-struct FadeMtx;
-struct FadeGrpFull;
-struct NuWSrc;
-struct NuWMtx;
-struct NuWNewGrp;
-FadeGrpFull *NuFadeObjCreateMtx(FadeSource *source, numtx_s *matrices,
+typedef struct FadeSource FadeSource;
+typedef struct FadeMtx FadeMtx;
+typedef struct FadeGrpFull FadeGrpFull;
+typedef struct NuWSrc NuWSrc;
+typedef struct NuWMtx NuWMtx;
+typedef struct NuWNewGrp NuWNewGrp;
+FadeGrpFull *NuFadeObjCreateMtx(FadeSource *source, struct numtx_s *matrices,
                                 i16 count, f32 near_distance, f32 far_distance,
                                 i32 flags);
 NuWNewGrp *NuWindCreateMtx(NuWSrc *source, NuWMtx *matrices, i16 count,
@@ -1872,7 +1620,7 @@ void edgraStartPage(i8 page) {
         count = 0x3000 - edgra_units_used;
       }
       if (count > 0) {
-        special.scene = (nugscn_s *)edgra_page_scene[page];
+        special.scene = (struct nugscn_s *)edgra_page_scene[page];
         if (special.scene->display_list == NULL) {
           special.special =
               &special.scene
@@ -1888,8 +1636,8 @@ void edgraStartPage(i8 page) {
             ((EdgraClumpView *)GrassClumps)[i].kind == 3) {
           NuFadeObjCreateMtx(
               (FadeSource *)&special,
-              (numtx_s *)((FadeMtx *)((EdgraClumpView *)GrassClumps)[i]
-                              .matrices),
+              (struct numtx_s *)((FadeMtx *)((EdgraClumpView *)GrassClumps)[i]
+                                     .matrices),
               (i16)count, ((EdgraClumpView *)GrassClumps)[i].near_distance,
               ((EdgraClumpView *)GrassClumps)[i].far_distance,
               ((EdgraClumpView *)GrassClumps)[i].flags);
@@ -1972,19 +1720,8 @@ void edgraInitAllClumps(void) {
   }
 }
 
-extern "C" void EdFileSetMedia(i32 media);
-extern "C" i32 EdFileOpen(char *filepath, i32 mode);
-extern "C" void EdFileSetReadWrongEndianess(i32 value);
-extern "C" i32 EdFileReadInt(void);
-extern "C" i32 EdFileClose(void);
-extern "C" f32 EdFileReadFloat(void);
-extern "C" void EdFileRead(void *buf, i32 len);
-extern "C" char EdFileReadChar(void);
-extern "C" i16 EdFileReadShort(void);
-i32 edbitsFindSpecialByName(char *name, struct nugscn_s *scene);
-
-static inline EdgraIndividualView *GetIndGrassClumpInline(i32 clump,
-                                                          i32 element) {
+static __inline EdgraIndividualView *GetIndGrassClumpInline(i32 clump,
+                                                            i32 element) {
   return &((EdgraIndividualView *)
                IndGrassClumps)[clump * EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP +
                                element];
@@ -2229,27 +1966,27 @@ i32 edgraLoadPage(char *path, struct nugscn_s *scene, void *terrain,
 static void UpdateTotalPtls(DEBRIS_INFO *effect) {
   f32 active = 0.0f;
   f32 elapsed = 0.0f;
-  if (effect->particle_lifetime > g_unk00851130) {
+  f32 ratio;
+  i32 i;
+  while (elapsed < effect->particle_lifetime) {
     f64 emission =
         (f64)effect->emission_period_random + effect->emission_period;
-    do {
-      f32 remaining = effect->particle_lifetime - elapsed;
-      if (remaining < emission) {
-        active += remaining;
-        elapsed += remaining;
-      } else {
-        active += emission;
-        elapsed += emission;
-      }
-      remaining = effect->particle_lifetime - elapsed;
-      if (remaining < effect->emission_pause) {
-        elapsed += remaining;
-      } else {
-        elapsed += effect->emission_pause;
-      }
-    } while (elapsed < effect->particle_lifetime);
+    f32 remaining = effect->particle_lifetime - elapsed;
+    if (remaining < emission) {
+      active += remaining;
+      elapsed += remaining;
+    } else {
+      active += emission;
+      elapsed += emission;
+    }
+    remaining = effect->particle_lifetime - elapsed;
+    if (remaining < effect->emission_pause) {
+      elapsed += remaining;
+    } else {
+      elapsed += effect->emission_pause;
+    }
   }
-  f32 ratio = active / elapsed;
+  ratio = active / elapsed;
   effect->max_particles =
       (i16)(i32)(effect->frequency * ratio * effect->particle_lifetime);
   if (effect->max_particles < 1) {
@@ -2257,27 +1994,19 @@ static void UpdateTotalPtls(DEBRIS_INFO *effect) {
   }
   effect->max_particles =
       (i16)(effect->max_particles * (i16)(effect->trail_count + 1));
-  for (i32 i = 0; i < 512; ++i) {
+  for (i = 0; i < 512; ++i) {
     i32 id = edpp_ptls[i].instance_id;
     if (id != -1 && id != 99999) {
       if (((DEBRIS_INFO **)(DebEffectView **)
                debtab)[debkeydata[id].effect_index] == effect) {
-        DebReAlloc((debris_key_s *)((DsKey *)&debkeydata[id]),
+        DebReAlloc((struct debris_key_s *)((DsKey *)&debkeydata[id]),
                    effect->max_particles);
       }
     }
   }
 }
 
-extern "C" u16 EdFileReadUnsignedShort(void);
-extern "C" char EdFileReadChar(void);
-extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page);
-void FileLoadSingleEffectType(DEBRIS_INFO *destination, i32 version,
-                              i8 category);
-extern "C" i32 edpp_page_used[8];
-extern i32 debinf_count;
-// GLOBAL: LEGOBATMAN 0x00a28cbc
-extern DEBRIS_INFO *effecttypes;
+extern u16 EdFileReadUnsignedShort(void);
 
 // FUNCTION: LEGOBATMAN 0x00580e30
 i32 edppLoadPage(char *path, i8 flag, struct nugscn_s *scene) {
@@ -2470,8 +2199,7 @@ i32 edppLoadPage(char *path, i8 flag, struct nugscn_s *scene) {
   return -1;
 }
 
-i32 LookupDebrisEffectPageIgnore(char *name, i8 page, i32 ignore);
-struct DebKeyView {
+typedef struct DebKeyView {
   char pad0[0x2d0];
   i32 switch_type;
   i32 switch_id;
@@ -2481,10 +2209,11 @@ struct DebKeyView {
   f32 refl_offset;
   f32 refl_bounce;
   char pad2e8[0x330 - 0x2e8];
-};
+} DebKeyView;
 // FUNCTION: LEGOBATMAN 0x005813b0
 void FUN_005813b0(void) {
-  for (i32 i = 0; i < 512; i++) {
+  i32 i;
+  for (i = 0; i < 512; i++) {
     if (edpp_ptls[i].instance_id == -1) {
       continue;
     }
@@ -2587,19 +2316,19 @@ void edppStartSingleEffect(i32 index) {
 
 void DebFreeInstantly(i32 *);
 
-i32 LookupDebrisEffectPageIgnore(char *name, i8 page, i32 ignore);
 void DebFree(i32 *);
 
-struct Unk581730Eff {
+typedef struct Unk581730Eff {
   char pad0[0x34];
   f32 f34;
   f32 f38;
-};
+} Unk581730Eff;
 
 // FUNCTION: LEGOBATMAN 0x00581730
 void FUN_00581730(i32 count) {
   i32 first;
   i32 end;
+  i32 i;
   if (count < 1) {
     first = 0;
     end = 0x200;
@@ -2613,13 +2342,15 @@ void FUN_00581730(i32 count) {
       g_unk00a29564 = end;
     }
   }
-  for (i32 i = first; i < end; i++) {
+  for (i = first; i < end; i++) {
     if (edpp_ptls[i].instance_id != -1 &&
         g_unk00a0fa1c[edpp_ptls[i].page] != 0 &&
         edpp_ptls[i].effect_index != -1 &&
         ((i32 *)(DebEffectView **)debtab)[edpp_ptls[i].effect_index] != 0) {
       Unk581730Eff *e = 0;
       f32 dist = 0.0f;
+      i32 start;
+      i32 stop;
       if (g_unk009e8954[edpp_ptls[i].page] != 0) {
         dist = g_cameraEmitterPos != 0
                    ? NuVecDist(&edpp_ptls[i].position, g_cameraEmitterPos, 0)
@@ -2627,8 +2358,8 @@ void FUN_00581730(i32 count) {
         e = ((Unk581730Eff **)(DebEffectView **)
                  debtab)[edpp_ptls[i].effect_index];
       }
-      i32 start = 0;
-      i32 stop = 0;
+      start = 0;
+      stop = 0;
       if (edpp_ptls[i].instance_id == 99999) {
         start = 1;
         if (g_unk009e8954[edpp_ptls[i].page] != 0 &&
@@ -2655,7 +2386,8 @@ void FUN_00581730(i32 count) {
 
 // FUNCTION: LEGOBATMAN 0x005818d0
 void FUN_005818d0(i32 page) {
-  for (i32 i = 0; i < 512; i++) {
+  i32 i;
+  for (i = 0; i < 512; i++) {
     if (edpp_ptls[i].instance_id != -1 && edpp_ptls[i].page == (i8)page) {
       edpp_ptls[i].effect_index =
           LookupDebrisEffectPageIgnore(edpp_ptls[i].name, page, 0);
@@ -2667,8 +2399,6 @@ void FUN_005818d0(i32 page) {
 
 // GLOBAL: LEGOBATMAN 0x009e8954
 extern i32 g_unk009e8954[];
-// GLOBAL: LEGOBATMAN 0x009e89a8
-extern i32 g_unk009e89a8;
 
 // FUNCTION: LEGOBATMAN 0x00581930
 void Unk_00581930(i32 page) {
@@ -2698,25 +2428,27 @@ void edppPtlDestroy(i32 index) {
     edpp_ptls[index].instance_id = -1;
   }
 }
-void DebFreeOrphansInstantly(debris_info_s *effect);
+void DebFreeOrphansInstantly(struct debris_info_s *effect);
 
-struct Unk5819e0Eff {
+typedef struct Unk5819e0Eff {
   char pad0[0x11];
   i8 page;
-};
+} Unk5819e0Eff;
 
 // FUNCTION: LEGOBATMAN 0x005819e0
 void edppStopPage(i8 page) {
+  i32 i;
+  i32 e;
   g_unk00a0fa1c[page] = 0;
   g_unk009e8954[page] = 0;
   g_unk009e89a8 = 0;
-  for (i32 i = 0; i < 8; i++) {
+  for (i = 0; i < 8; i++) {
     if (g_unk009e8954[i] != 0) {
       g_unk009e89a8 = 1;
       break;
     }
   }
-  for (i32 i = 0; i < 512; i++) {
+  for (i = 0; i < 512; i++) {
     if (edpp_ptls[i].instance_id != -1 && edpp_ptls[i].instance_id != 99999) {
       if (edpp_ptls[i].page == page) {
         DebFreeInstantly(&edpp_ptls[i].instance_id);
@@ -2733,42 +2465,40 @@ void edppStopPage(i8 page) {
       }
     }
   }
-  for (i32 e = 1; e < debinf_count; e++) {
+  for (e = 1; e < debinf_count; e++) {
     if (((Unk5819e0Eff **)(DebEffectView **)debtab)[e] != 0 &&
         ((Unk5819e0Eff **)(DebEffectView **)debtab)[e]->page == page) {
-      for (i32 k = 0; k < maxdebkeys; k++) {
+      i32 k;
+      for (k = 0; k < maxdebkeys; k++) {
         if (debkeydata[k].effect_index == e) {
           i32 key = k;
           DebFreeInstantly(&key);
         }
       }
-      DebFreeOrphansInstantly((debris_info_s *)((DebEffectView **)debtab)[e]);
+      DebFreeOrphansInstantly(
+          (struct debris_info_s *)((DebEffectView **)debtab)[e]);
     }
   }
 }
 
-extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
+__declspec(dllimport) void __stdcall Sleep(unsigned long ms);
 
-struct PageFreeLock {
+typedef struct PageFreeLock {
   char pad0[0x13];
   char disabled;
   char pad14[0x428 - 0x14];
-};
-struct PageFreeEff {
+} PageFreeLock;
+typedef struct PageFreeEff {
   char pad0[0x11];
   i8 page;
   char pad12[0x2a8 - 0x12];
   i32 slot;
-};
-struct PageFreeKey {
+} PageFreeEff;
+typedef struct PageFreeKey {
   char pad0[0x182];
   i16 effect_index;
   char pad184[0x330 - 0x184];
-};
-extern "C" i32 edpp_page_used[8];
-
-// GLOBAL: LEGOBATMAN 0x00a28cac
-extern struct debris_part_header_s **DmaDebTypes;
+} PageFreeKey;
 
 // FUNCTION: LEGOBATMAN 0x00581b20
 void edppClearPage(i8 page) {
@@ -2801,7 +2531,8 @@ void edppClearPage(i8 page) {
           DebFreeInstantly(&key);
         }
       }
-      DebFreeOrphansInstantly((debris_info_s *)((PageFreeEff **)debtab)[i]);
+      DebFreeOrphansInstantly(
+          (struct debris_info_s *)((PageFreeEff **)debtab)[i]);
       if (((PageFreeEff **)debtab)[i]->slot != 0) {
         freeDmaDebType--;
         ((i32 *)DmaDebTypes)[freeDmaDebType] =
@@ -2817,13 +2548,16 @@ void edppClearPage(i8 page) {
 
 // FUNCTION: LEGOBATMAN 0x00581ca0
 void FUN_00581ca0(i32 a) {
+  i32 page;
+  i32 i;
   if (edpp_ptls[g_unk009eae90].effect_index == a) {
     g_unk009eae90 = -1;
   }
-  DebFreeOrphansInstantly((debris_info_s *)((DebEffectView **)debtab)[a]);
-  i32 page =
+  DebFreeOrphansInstantly(
+      (struct debris_info_s *)((DebEffectView **)debtab)[a]);
+  page =
       LookupDebrisEffectPageIgnore((char *)((DebEffectView **)debtab)[a], 1, a);
-  for (i32 i = 0; i < 512; i++) {
+  for (i = 0; i < 512; i++) {
     if (edpp_ptls[i].effect_index == a) {
       if (page == -1) {
         if (edpp_ptls[i].instance_id != page) {
@@ -2842,7 +2576,7 @@ void FUN_00581ca0(i32 a) {
       }
     }
   }
-  for (i32 i = 0; i < maxdebkeys; i++) {
+  for (i = 0; i < maxdebkeys; i++) {
     if (debkeydata[i].effect_index == a) {
       if (page == -1) {
         i32 k = i;
@@ -2865,33 +2599,596 @@ void *terraininit(i32 level_num, void *buffer, void *buffer_end, i32 options,
                        group, 0x1000, 0xc00, 0x100);
 }
 
-extern "C" void NewTerrainScaleYMask(NUVEC *, NUVEC *, u8 *, i32, f32, f32, f32,
-                                     i32, i32, i32);
+extern void NewTerrainScaleYMask(NUVEC *, NUVEC *, u8 *, i32, f32, f32, f32,
+                                 i32, i32, i32);
+
+// FUNCTION: LEGOBATMAN 0x00581e10
+void TerrainPlatformOldUpdate(void) {
+  i32 i;
+  i32 j;
+  if (CurTerr == NULL) {
+    return;
+  }
+  curPickInst = 0;
+  for (i = 0; i < CurTerr->removed_platform_count; ++i) {
+    DeletePlatinst(CurTerr->removed_platforms[i]);
+  }
+  CurTerr->removed_platform_count = 0;
+  curSphereter = 0;
+  for (j = 0; j < CurTerr->max_platforms; ++j) {
+    if (CurTerr->platforms[j].scene_object != NULL) {
+      CurTerr->platforms[j].previous_matrix =
+          *CurTerr->platforms[j].scene_object;
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00581ec0
+i32 PlatformChecks(i32 count, NUVEC *movement) {
+  NUVEC4 points[2];
+  f32 dist;
+  f32 dist2;
+  u8 flags[2];
+  TerrainQuery_s *old_query;
+  TerrainQuery_s *query;
+  i16 *output;
+  i16 *input;
+  f32 tolerance;
+  TERRAIN_GROUP *group;
+  i32 platform_index;
+  f32 platform_z;
+  i32 clear;
+  f64 height;
+  if (TerI->scan_list == NULL || *(i16 *)TerI->scan_list == 0 ||
+      CurTrackInfo == NULL || CurTrackInfo->platform_contact_state == 0 ||
+      TerConTol == 0.0f) {
+    return count;
+  }
+  old_query = TerI;
+  query = (TerrainQuery_s *)NuScratchAlloc32(sizeof(TerrainQuery_s));
+  TerI = query;
+  output = (i16 *)query->scan_list_storage;
+  input = (i16 *)old_query->scan_list;
+  while (*input > 0) {
+    i32 remaining = output[0] = input[0];
+    output[1] = input[1];
+    output += 2;
+    input += 2;
+    for (; remaining > 0; --remaining) {
+      *output++ = *input++;
+      *output++ = *input++;
+    }
+  }
+  output[0] = 0;
+  output[1] = 0;
+  TerI->collision_radius = old_query->collision_radius;
+  TerI->object_scale = old_query->object_scale;
+  TerI->inverse_object_scale_sq = old_query->inverse_object_scale_sq;
+  TerI->inverse_collision_radius = old_query->inverse_collision_radius;
+  TerI->separation_epsilon = old_query->separation_epsilon;
+  TerI->inverse_object_scale = old_query->inverse_object_scale;
+  TerI->compare_epsilon = old_query->compare_epsilon;
+  TerI->collision_radius_sq = old_query->collision_radius_sq;
+  TerI->object_scale_sq = old_query->object_scale_sq;
+  TerI->platform_position = old_query->position;
+  if (CurTrackInfo != NULL && (CurTrackInfo->flags & 1)) {
+    if (CurTerr->platforms[CurTrackInfo->platform_index].rotating) {
+      NuMtxInvRSS(
+          &tertempmat,
+          &CurTerr->platforms[CurTrackInfo->platform_index].previous_matrix);
+      tertempvec4.x =
+          old_query->position.x -
+          CurTerr->platforms[CurTrackInfo->platform_index].previous_matrix.m30;
+      tertempvec4.y =
+          (old_query->position.y - TerI->collision_radius) *
+              TerI->object_scale -
+          CurTerr->platforms[CurTrackInfo->platform_index].previous_matrix.m31;
+      tertempvec4.z =
+          old_query->position.z -
+          CurTerr->platforms[CurTrackInfo->platform_index].previous_matrix.m32;
+      tertempvec4.w = 1.0f;
+      NuVec4MtxTransformVU0(&tertempvec4, &tertempvec4, &tertempmat);
+      NuVec4MtxTransformVU0(
+          &tertempvec4, &tertempvec4,
+          CurTerr->platforms[CurTrackInfo->platform_index].scene_object);
+      TerI->platform_position.x = tertempvec4.x;
+      height = tertempvec4.y * TerI->inverse_object_scale;
+      TerI->platform_position.y = height + TerI->collision_radius;
+      TerI->platform_position.z = tertempvec4.z;
+    } else {
+      TerI->platform_position.x +=
+          CurTerr->platforms[CurTrackInfo->platform_index].scene_object->m30 -
+          CurTerr->platforms[CurTrackInfo->platform_index].previous_matrix.m30;
+      TerI->platform_position.y +=
+          (CurTerr->platforms[CurTrackInfo->platform_index].scene_object->m31 -
+           CurTerr->platforms[CurTrackInfo->platform_index]
+               .previous_matrix.m31) *
+          old_query->inverse_object_scale;
+      TerI->platform_position.z +=
+          CurTerr->platforms[CurTrackInfo->platform_index].scene_object->m32 -
+          CurTerr->platforms[CurTrackInfo->platform_index].previous_matrix.m32;
+    }
+  }
+  TerI->position = TerI->platform_normal = TerI->platform_position;
+  TerI->movement.x = 0.0f;
+  TerI->movement.z = 0.0f;
+  tolerance = TerConTol;
+  TerI->position.y += tolerance;
+  TerI->movement.y = tolerance * -2.0;
+  DerotateMovementVector();
+  dist = TerI->separation_epsilon;
+  TerI->separation_epsilon = 0.0f;
+  HitTerrain();
+  StorePlatImpact();
+  TerI->separation_epsilon = dist;
+  TerrainImpactNorm();
+  TerrainImpactPlatform(flags);
+  if (TerI->hit_type != 0) {
+    ShadNorm = TerI->impact_normal;
+  }
+  TerI->platform_position.y = TerI->position.y - TerI->collision_radius;
+  TerI = old_query;
+  if (query->hit_type == 0) {
+    NuScratchRelease();
+    return count;
+  }
+  if (DebrisFabs(query->platform_normal.y - query->platform_position.y -
+                 TerI->collision_radius) > TerConTol * 0.5) {
+    NuScratchRelease();
+    return count;
+  }
+  if (query->movement_normal.y < 0.707f) {
+    NuScratchRelease();
+    return count;
+  }
+  group = &CurTerr->groups[query->terrain_group_index];
+  platform_index = group->scene_index;
+  if (movement->y > TerConTol * 0.5 &&
+      movement->y >
+          TerConTol * 0.5 +
+              CurTerr->platforms[platform_index].scene_object->m31 -
+              CurTerr->platforms[platform_index].previous_matrix.m31) {
+    NuScratchRelease();
+    return count;
+  }
+  if (query->movement_normal.y >= 0.707f && query->terrain_group_index >= 0 &&
+      group->chunk_type == 1) {
+    CurTerr->platforms[group->scene_index].hit = 1;
+  }
+  TerI->platform_position.x = query->platform_position.x;
+  if (CurTerr->platforms[CurTrackInfo->platform_index].rotating) {
+    TerI->platform_position.y =
+        TerI->collision_radius + query->platform_position.y;
+  } else {
+    TerI->platform_position.y =
+        TerI->collision_radius + query->platform_position.y + (f64)0.0025f;
+  }
+  platform_z = query->platform_position.z;
+  TerI->platform_position.z = platform_z;
+  points[0].x = TerI->platform_position.x - TerI->position.x;
+  points[0].y = TerI->platform_position.y - TerI->position.y;
+  points[0].z = platform_z - TerI->position.z;
+  points[0].w = NuFsqrt(points[0].x * points[0].x + points[0].y * points[0].y +
+                        points[0].z * points[0].z);
+  points[0].x = NuFdiv(points[0].x, points[0].w);
+  points[0].y = NuFdiv(points[0].y, points[0].w);
+  points[0].z = NuFdiv(points[0].z, points[0].w);
+  points[1].x = TerI->position.x;
+  points[1].y = TerI->position.y;
+  points[1].z = TerI->position.z;
+  clear = TerrainPlatformMoveCheck(
+      &TerI->platform_position, &TerI->platform_normal, platform_index, 1, 0);
+  if (TerI->hit_type != 0 && TerI->terrain_group_index >= 0) {
+    TERRAIN_GROUP *hit_group = &CurTerr->groups[TerI->terrain_group_index];
+    if (hit_group->chunk_type == 1) {
+      CurTrackInfo->platform_index = hit_group->scene_index;
+    }
+    if (TerI->platform_normal.y * points[0].y +
+            TerI->platform_normal.x * points[0].x +
+            TerI->platform_normal.z * points[0].z <
+        -(f64)0.7f) {
+      clear = 1;
+    }
+  }
+  --count;
+  if (clear == 0 && count > 0) {
+    dist = (TerI->position.x - points[1].x) * points[0].x +
+           (TerI->position.y - points[1].y) * points[0].y +
+           (TerI->position.z - points[1].z) * points[0].z;
+    if (dist < points[0].w &&
+        FullDeflectTest(&TerI->platform_normal, (NUVEC *)&points[0],
+                        &TerI->platform_position)) {
+      dist2 = points[0].x * TerI->platform_position.x +
+              points[0].y * TerI->platform_position.y +
+              points[0].z * TerI->platform_position.z;
+      if (dist2 > 0.0f) {
+        dist2 = (points[0].w - dist) / dist2;
+        if (dist2 < (f64)0.8f) {
+          TerI->platform_position.x =
+              TerI->platform_position.x * dist2 + TerI->position.x;
+          TerI->platform_position.y =
+              TerI->platform_position.y * dist2 + TerI->position.y;
+          TerI->platform_position.z =
+              TerI->platform_position.z * dist2 + TerI->position.z;
+        }
+      }
+    }
+  } else if (clear != 0) {
+    TerrPoly = query->surface;
+    TerI->position = TerI->platform_position;
+    if (movement->y < 0.0f) {
+      FullDeflect(&ShadNorm, &TerI->movement, &TerI->movement);
+      FullDeflect(&ShadNorm, movement, movement);
+    } else {
+      TerI->movement.y *= (f64)0.75f;
+    }
+    TerI->hit_flags[1] = 1;
+    PlatformConnect((char *)old_query->hit_flags, &old_query->movement,
+                    movement,
+                    CurTerr->groups[query->terrain_group_index].scene_index);
+  }
+  NuScratchRelease();
+  TerI = old_query;
+  return count;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// FUNCTION: LEGOBATMAN 0x005826a0
+i32 AddMSituExtraTerrRot(i32 source_index, NUMTX *matrix, NUMTX *previous,
+                         i32 rotating, TERRSET *source) {
+  TERRSET *terrain;
+  TERRAIN_GROUP *group;
+  i32 index;
+  i32 i;
+
+  if (source == NULL) {
+    return -1;
+  }
+  if (CurTerr == NULL) {
+    CurTerr = source;
+    for (i = 0; i < CurTerr->removed_platform_count; ++i) {
+      DeletePlatinst(CurTerr->removed_platforms[i]);
+    }
+    CurTerr->removed_platform_count = 0;
+    curSphereter = 0;
+  }
+  terrain = CurTerr;
+  if (terrain->group_index_count >= terrain->max_group_indices) {
+    return -1;
+  }
+  if (terrain->group_count >= terrain->max_groups) {
+    return -1;
+  }
+  if (matrix == NULL) {
+    return -1;
+  }
+  if (previous == NULL && rotating) {
+    return -1;
+  }
+  if (source->removed_platform_count >= 32) {
+    return -1;
+  }
+  if (source_index >= source->group_count) {
+    return -1;
+  }
+  index = -1;
+  for (i = 0; i < terrain->max_platforms; ++i) {
+    if (terrain->platforms[i].scene_object == NULL) {
+      index = i;
+      break;
+    }
+  }
+  if (index == -1) {
+    return -1;
+  }
+
+  group = &terrain->groups[terrain->group_count];
+  *group = source->groups[source_index];
+  group->scene_index = index;
+  group->chunk_type = 1;
+  CurTerr->platforms[index].scene_object = matrix;
+  if (rotating) {
+    CurTerr->platforms[index].previous_matrix = *previous;
+    CurTerr->platforms[index].rotating = 1;
+  } else {
+    if (previous != NULL) {
+      CurTerr->platforms[index].previous_matrix.m30 = previous->m30;
+      CurTerr->platforms[index].previous_matrix.m31 = previous->m31;
+      CurTerr->platforms[index].previous_matrix.m32 = previous->m32;
+    } else {
+      CurTerr->platforms[index].previous_matrix.m30 = matrix->m30;
+      CurTerr->platforms[index].previous_matrix.m31 = matrix->m31;
+      CurTerr->platforms[index].previous_matrix.m32 = matrix->m32;
+    }
+    CurTerr->platforms[index].rotating = 0;
+  }
+  group->origin.x = matrix->m30;
+  group->origin.y = matrix->m31;
+  group->origin.z = matrix->m32;
+  CurTerr->platforms[index].terrain_group_index = CurTerr->group_count;
+  CurTerr->platforms[index].scene_object_index = 0;
+  CurTerr->platforms[index].instance_flags = NULL;
+  CurTerr->group_indices[CurTerr->group_index_count] = CurTerr->group_count;
+  CurTerr->group_index_count++;
+  CurTerr->platforms[index].bounce_impulse = 0.0f;
+  CurTerr->platforms[index].bounce_offset = 0.0f;
+  CurTerr->platforms[index].bounce_velocity = 0.0f;
+  CurTerr->platforms[index].bounce_damping = 0.0f;
+  CurTerr->platforms[index].bounce_spring = 0.0f;
+  CurTerr->platforms[index].hit = 0;
+  if (CurTerr->active_platform_count < 96) {
+    CurTerr->active_platform_groups[CurTerr->active_platform_count] =
+        CurTerr->group_count;
+    CurTerr->active_platform_count++;
+  }
+  CurTerr->group_count++;
+  CurTerr->cells[256].group_count++;
+  CurTerr->removed_platforms[CurTerr->removed_platform_count] = index;
+  CurTerr->removed_platform_count++;
+  return index;
+}
+
+// FUNCTION: LEGOBATMAN 0x005829c0
+void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_flags,
+                          i32 object_index, f32 radius, f32 collision_radius,
+                          f32 object_scale, i32 embedded_retry, i32 scan_flags,
+                          i32 terrain_mask) {
+  u8 *info = TerrPolyInfo.material;
+  f32 inverse;
+  i32 resolved;
+  i32 scan_count;
+  TERRAIN_SHAPE *surface;
+  f32 wall_limit;
+  NUVEC before;
+  i32 embedded;
+  info[0] = 0;
+  info[1] = 0;
+  info[2] = 0;
+  info[3] = 0;
+  TerrImpact = 0;
+  plathitid = -1;
+  TerrPolyObj = -1;
+  TerrPoly = 0;
+  TerrWallInfo = 0;
+  PlatCrush = 0;
+  terrhitflags = 0;
+  castnum = -1;
+
+  if (CurTerr == NULL) {
+    TerImpactData = 0;
+    return;
+  }
+
+  TerrLastImpact.hit_type = 0.0f;
+  CurTrackInfo = ScanTerrId(hit_flags);
+  TerrOverRideScan = 0;
+
+  TerI = (TerrainQuery_s *)NuScratchAlloc32(sizeof(TerrainQuery_s));
+  TerI->object_scale = object_scale;
+  TerI->object_scale_sq = object_scale * object_scale;
+  inverse = NuFdiv(1.0f, object_scale);
+  TerI->inverse_object_scale = inverse;
+  TerI->inverse_object_scale_sq = inverse * inverse;
+  TerI->collision_radius = collision_radius;
+  inverse = NuFdiv(1.0f, collision_radius);
+  TerI->inverse_collision_radius = inverse;
+  TerI->collision_radius_sq = collision_radius * collision_radius;
+
+  TerI->start_position.x = TerI->position.x = position->x;
+  TerI->start_position.y = TerI->position.y =
+      collision_radius * object_scale + position->y;
+  TerI->start_position.z = TerI->position.z = position->z;
+  TerI->start_movement.x = TerI->movement.x = movement->x;
+  TerI->start_movement.y = TerI->movement.y = movement->y;
+  TerI->start_movement.z = TerI->movement.z = movement->z;
+  TerI->flags &= ~1u;
+  TerI->radius = radius;
+  TerI->separation_epsilon = 0.005f;
+  TerI->object_index = (i16)object_index;
+  TerI->hit_flags = hit_flags;
+  TerI->compare_epsilon = 0.000005f;
+  TerI->scan_result = 0;
+  castnum = -1;
+  if (scan_flags != 0) {
+    scan_flags = 0x40;
+  } else {
+    scan_flags = 0;
+  }
+  ScanTerrain(1, terrain_mask, scan_flags);
+
+  if (hit_flags[1] != 0) {
+    f32 absolute_x;
+    FABS_STORE(absolute_x, movement->x);
+    if (absolute_x < radius) {
+      f32 absolute_y;
+      FABS_STORE(absolute_y, movement->y);
+      if (absolute_y < radius) {
+        f32 absolute_z;
+        FABS_STORE(absolute_z, movement->z);
+        if (absolute_z < radius && platinrange == 0) {
+          NuScratchRelease();
+          terrhitflags |= 2;
+          ShadNorm.x = 0.0f;
+          ShadNorm.y = 1.0f;
+          ShadNorm.z = 0.0f;
+          TerrShapeAdjCnt = 0;
+          TerImpactData = 0;
+          return;
+        }
+      }
+    }
+  }
+
+  TerI->position.y = TerI->inverse_object_scale * TerI->position.y;
+  TerI->movement.y = TerI->inverse_object_scale * TerI->movement.y;
+  hit_flags[0] = 0;
+  hit_flags[1] = 0;
+
+  scan_count = PlatformChecks(6, movement);
+  do {
+    DerotateMovementVector();
+    HitTerrain();
+    TerrainImpactNorm();
+    StorePlatImpact();
+
+    resolved = 0;
+    if (TerI->hit_type > 16 && TerI->terrain_group_index != -1 &&
+        CurTerr->groups[TerI->terrain_group_index].chunk_type == 1) {
+      --scan_count;
+      NewTerrStoreAnyInfo();
+      before = TerI->position;
+      embedded = TerrainPlatformEmbedded(movement);
+      if (embedded == 0 &&
+          (before.x != TerI->position.x || before.y != TerI->position.y ||
+           before.z != TerI->position.z)) {
+        resolved = 1;
+      }
+    }
+
+    if (resolved == 0) {
+      --scan_count;
+      if (TerI->hit_type != 0 && TerI->terrain_group_index >= 0) {
+        ShadNorm = TerI->impact_normal;
+
+        surface = TerI->surface;
+        if (surface != NULL) {
+          wall_limit = surface->normals[0].y * TerI->movement_normal.y +
+                       surface->normals[0].x * TerI->movement_normal.x +
+                       surface->normals[0].z * TerI->movement_normal.z;
+        } else {
+          wall_limit = 0.707f;
+        }
+
+        // resolved is 0 here; adding it gives the original's base and index
+        if (CurTerr->groups[resolved + TerI->terrain_group_index].chunk_type ==
+            1) {
+          wall_limit = (TerI->hit_type & 15) > 1 && (f64)0.95f > wall_limit
+                           ? 0.98f
+                           : 0.707f;
+        } else {
+          wall_limit = TerI->shape_adjusted != 0 ? 1.1f : -1.1f;
+        }
+
+        if (wallover != 0.0f) {
+          wall_limit = wallover;
+        }
+        if ((TerI->hit_type & 15) != 1) {
+          wall_limit = 0.707f;
+        }
+        if (surface != NULL && TerI->terrain_group_index >= 0 &&
+            (surface->normal_flags & 0x7c) == 4) {
+          TerI->position.x += TerI->movement_normal.x * (f64)0.001f;
+          TerI->position.z += TerI->movement_normal.z * (f64)0.001f;
+          wall_limit = 1.1f;
+        }
+
+        if (TerI->impact_normal.y >= wall_limit &&
+            CurTerr->groups[TerI->terrain_group_index].chunk_type == 1) {
+          CurTerr
+              ->platforms[CurTerr->groups[TerI->terrain_group_index]
+                              .scene_index]
+              .hit = 1;
+        }
+      }
+
+      if (TerrShapeAdjCnt != 0) {
+        if (TerrShapeSideStep(position, movement, hit_flags) != 0) {
+          TerrainImpact(position, movement, hit_flags);
+        }
+      } else {
+        TerrainImpact(position, movement, hit_flags);
+      }
+
+      TerrLastImpact.position.x =
+          TerI->position.x - TerI->movement_normal.x * TerI->collision_radius;
+      TerrLastImpact.position.y =
+          (TerI->position.y -
+           TerI->movement_normal.y * TerI->collision_radius) *
+          TerI->object_scale;
+      TerrLastImpact.position.z =
+          TerI->position.z - TerI->movement_normal.z * TerI->collision_radius;
+      TerrLastImpact.hit_type = (f32)(i32)TerI->hit_type;
+    }
+
+    if (TerI->hit_type != 0) {
+      TerrImpact = TerI->surface == NULL ? 2 : 1;
+      TerrImpactPos.x =
+          TerI->position.x - TerI->movement_normal.x * TerI->collision_radius;
+      TerrImpactPos.y = (TerI->position.y -
+                         TerI->movement_normal.y * TerI->collision_radius) *
+                        TerI->object_scale;
+      TerrImpactPos.z =
+          TerI->position.z - TerI->movement_normal.z * TerI->collision_radius;
+      TerrImpactNormal = TerI->impact_normal;
+    }
+  } while (TerI->hit_type != 0 && scan_count > 0 &&
+           TerI->movement_normal.y * TerI->movement_normal.y +
+                   TerI->movement_normal.x * TerI->movement_normal.x +
+                   TerI->movement_normal.z * TerI->movement_normal.z <=
+               1.5);
+
+  if (TerI->hit_type != 0) {
+    position->x = TerI->position.x;
+    position->y = TerI->position.y * TerI->object_scale -
+                  TerI->collision_radius * TerI->object_scale;
+    position->z = TerI->position.z;
+  } else if (scan_count > 3 && hit_flags[0] == 0 && hit_flags[1] == 0 &&
+             embedded_retry != 0) {
+    TerI->position.x = position->x;
+    TerI->position.y = TerI->inverse_object_scale * position->y +
+                       TerI->collision_radius + (f64)0.003f;
+    TerI->position.z = position->z;
+    TerI->movement.x = 0.0f;
+    TerI->movement.y = -0.007f;
+    TerI->movement.z = 0.0f;
+    DerotateMovementVector();
+    HitTerrain();
+    if (TerI->hit_type != 0 && (TerI->terrain_group_index < 0 ||
+                                (TerI->surface->normal_flags & 0x7c) != 4)) {
+      TerrainImpactNorm();
+      ShadNorm = TerI->impact_normal;
+      TerI->start_movement.x = movement->x;
+      TerI->start_movement.y = movement->y;
+      TerI->start_movement.z = movement->z;
+      TerrainImpact(position, movement, hit_flags);
+      position->x = TerI->position.x;
+      position->y = TerI->position.y * TerI->object_scale -
+                    TerI->collision_radius * TerI->object_scale;
+      position->z = TerI->position.z;
+      movement->x = TerI->start_movement.x;
+      movement->y = TerI->start_movement.y;
+      movement->z = TerI->start_movement.z;
+    }
+  }
+
+  NuScratchRelease();
+  TerrShapeAdjCnt = 0;
+  TerImpactData = 0;
+}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00583180
-extern "C" void NewTerrainScaleY(NUVEC *position, NUVEC *movement,
-                                 u8 *hit_flags, i32 object_index, f32 radius,
-                                 f32 collision_radius, f32 object_scale,
-                                 i32 embedded_retry, i32 scan_flags) {
+void NewTerrainScaleY(NUVEC *position, NUVEC *movement, u8 *hit_flags,
+                      i32 object_index, f32 radius, f32 collision_radius,
+                      f32 object_scale, i32 embedded_retry, i32 scan_flags) {
   NewTerrainScaleYMask(position, movement, hit_flags, object_index, radius,
                        collision_radius, object_scale, embedded_retry,
                        scan_flags, 0);
 }
 
-extern "C" i32 NewRayCastScaleYMask(NUVEC *, NUVEC *, f32, f32, i32, u32);
+extern i32 NewRayCastScaleYMask(NUVEC *, NUVEC *, f32, f32, i32, u32);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x005831d0
-extern "C" i32 NewRayCastScaleY(NUVEC *position, NUVEC *movement, f32 radius,
-                                f32 scale_y, i32 scan_flags) {
+i32 NewRayCastScaleY(NUVEC *position, NUVEC *movement, f32 radius, f32 scale_y,
+                     i32 scan_flags) {
   return NewRayCastScaleYMask(position, movement, radius, scale_y, scan_flags,
                               0);
 }
 
-struct Fse2Eff {
+typedef struct Fse2Eff {
   char pad0[0x38];
   f32 clip_extent;
   f32 sound_range;
@@ -2900,8 +3197,8 @@ struct Fse2Eff {
   u8 time_group;
   char pad2f2[0x3e0 - 0x2f2];
   i32 sound_data[12];
-};
-struct Fse2Key {
+} Fse2Eff;
+typedef struct Fse2Key {
   char pad0[0x184];
   u8 finite;
   char pad185[0x1d4 - 0x185];
@@ -2917,14 +3214,8 @@ struct Fse2Key {
   f32 pad320;
   f32 emission_epoch;
   char pad328[0x330 - 0x328];
-};
-// GLOBAL: LEGOBATMAN 0x0095deb8
-extern i32 update_debris_enabled;
+} Fse2Key;
 extern char *g_unk_00a28cc0;
-void PlaySfxByIdEx(i32 sfx, NUVEC *pos, f32 volume, f32 pitch);
-f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
-void DebrisEmitterMomentum(i32 handle, f32 x, f32 y, f32 z);
-void DebrisParticleMomentum(i32 handle, f32 x, f32 y, f32 z);
 
 #define KEY(h) (((Fse2Key *)debkeydata)[h])
 #define EFF(e) (((Fse2Eff **)(DebEffectView **)debtab)[e])
@@ -2933,15 +3224,16 @@ void DebrisParticleMomentum(i32 handle, f32 x, f32 y, f32 z);
 void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, NUVEC *position,
                                 NUVEC *emitter_momentum,
                                 NUVEC *particle_momentum, i32 count) {
-  if (0) {
-    // Its address keeps the stand-in on the original's stack convention.
-    void *unused = (void *)SetSfxBitOnByIndex;
-  }
   i32 sound;
   f32 now;
   f32 offset;
   f32 range;
   f32 volume;
+  if (0) {
+    // Its address keeps the stand-in on the original's stack convention.
+    void *unused = (void *)SetSfxBitOnByIndex;
+  }
+
   if (!debris_suspended && update_debris_enabled) {
     f32 y;
     f32 emission_time;
@@ -3012,8 +3304,6 @@ void AddFiniteShotDebrisEffect(i32 *handle, i32 effect, NUVEC *position,
   AddFiniteShotDebrisEffect2(handle, effect, position, NULL, NULL, count);
 }
 
-i32 CreateScaledEffect(i32 effect_index, f32 requested_scale);
-
 // from saga legoapi/render/fx/parts.cpp
 // FUNCTION: LEGOBATMAN 0x00583520
 void AddScaledFiniteShotDebrisEffect(i32 *key, i32 effect, NUVEC *position,
@@ -3037,18 +3327,12 @@ void AddFiniteShotDebrisEffectUserData(i32 *handle, i32 effect, NUVEC *position,
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x0095debc
-extern i32 g_unk0095debc;
-
-// GLOBAL: LEGOBATMAN 0x00a28c88
-extern i32 globalframes;
-
 void DebrisProcessControlChunks(i32 a);
 void DebrisProcessTriggers(void);
 void FUN_0057e960(void);
 void FUN_005835b0(void);
 
-struct Unk5835b0Eff {
+typedef struct Unk5835b0Eff {
   char pad0[0x2a8];
   i32 slot;
   f32 age;
@@ -3056,9 +3340,8 @@ struct Unk5835b0Eff {
   u8 kind;
   char pad2f2[0x424 - 0x2f2];
   i32 f424;
-};
+} Unk5835b0Eff;
 #define DT ((Unk5835b0Eff **)(DebEffectView **)debtab)
-extern i32 debinf_count;
 
 void FUN_00581ca0(i32 a);
 
@@ -3117,7 +3400,7 @@ void FUN_005836a0(i32 a) {
 void NewTerrain(NUVEC *position, NUVEC *movement, u8 *hit_flags,
                 i32 object_index, f32 radius, f32 collision_radius,
                 i32 scan_flags) {
-  if ((*(struct TERRAIN_SET **)&CurTerr) != NULL) {
+  if (CurTerr != NULL) {
     NewTerrainScaleYMask(position, movement, hit_flags, object_index, radius,
                          collision_radius, 1.0f, 0, scan_flags, 0);
   }

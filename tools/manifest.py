@@ -106,14 +106,10 @@ LAYOUT_EXEMPT = {
         "29 matched functions in 5 runs of the exe with 3093 functions of 139 other files between them",
     "src/batman/unk_0053a4b0.cpp":
         "29 matched functions in 2 runs of the exe with 1 functions of 1 other file between them",
-    "src/gameapi/gamelib/terrain.c":
-        "164 matched functions in 2 runs of the exe with 70 functions of 2 other files between them",
     "src/gameapi/gameobjects_unk.cpp":
         "9 matched functions in 5 runs of the exe with 85 functions of 4 other files between them",
     "src/gameapi/lighting_unk.cpp":
         "45 matched functions in 6 runs of the exe with 25 functions of 5 other files between them",
-    "src/gameapi/sfx_unk.cpp":
-        "37 matched functions in 7 runs of the exe with 3059 functions of 138 other files between them",
     "src/nu2api/nu3d/nudiagnostic_unk.cpp":
         "one empty function 0x6fceb0 inside nu3dall_unk.cpp's run, whose callers did not see its body",
     "src/nu2api/nu3d/unk_006951b0.cpp":

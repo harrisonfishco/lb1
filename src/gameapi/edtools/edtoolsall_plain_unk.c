@@ -8,41 +8,28 @@
 #include "../../nu2api/numath/nutrig_unk.h"
 #include "../../nu2api/numath/nuvec.h"
 #include "../../nu2api/numusic/debris_types.h"
-#include "../gameapi_types.h"
+#include "../edpart_unk.h"
 #include "edpp_unk.h"
 
-// GLOBAL: LEGOBATMAN 0x009e8198
-extern i32 edgra_page_used[8];
-// GLOBAL: LEGOBATMAN 0x009e894e
-extern i8 edbits_what_game;
-// GLOBAL: LEGOBATMAN 0x009e8954
-extern i32 g_unk009e8954[8];
-// GLOBAL: LEGOBATMAN 0x009e8984
-extern i32 edgra_page_on[8];
-// GLOBAL: LEGOBATMAN 0x009e89a8
-extern i32 g_unk009e89a8;
+typedef struct nugscn_s nugscn_s;
 
-struct nugscn_s;
+typedef struct nugscn_s nugscn_s;
 
-struct nugscn_s;
-
-// GLOBAL: LEGOBATMAN 0x00a28d00
-extern void *unk_00a28d00;
 // GLOBAL: LEGOBATMAN 0x00a28d04
 extern struct nugscn_s *edbits_things_scene;
 // GLOBAL: LEGOBATMAN 0x00a28d08
 extern void *unk_00a28d08;
 
 // FUNCTION: LEGOBATMAN 0x00561560
-extern "C" void SetUnk00a28d00(void *value) { unk_00a28d00 = value; }
+void SetUnk00a28d00(void *value) { unk_00a28d00 = value; }
 
 // FUNCTION: LEGOBATMAN 0x00561570
-extern "C" void edbitsRegisterThingsScene(struct nugscn_s *scene) {
+void edbitsRegisterThingsScene(struct nugscn_s *scene) {
   edbits_things_scene = scene;
 }
 
 // FUNCTION: LEGOBATMAN 0x00561580
-extern "C" void SetUnk00a28d08(void *value) { unk_00a28d08 = value; }
+void SetUnk00a28d08(void *value) { unk_00a28d08 = value; }
 
 // TCS layout, from saga-pc gameapi/edptl.h
 typedef struct PC_EDGRAINDIVIDUAL { // size 0x20
@@ -60,14 +47,13 @@ extern PC_EDGRAINDIVIDUAL *IndGrassClumps;
 // GLOBAL: LEGOBATMAN 0x00a28d18
 extern char edbits_level_filename[256];
 
-struct SpecialBuf {
+typedef struct SpecialBuf {
   i32 b[3];
-};
-struct nuhspecial_s;
+} SpecialBuf;
+typedef struct nuhspecial_s nuhspecial_s;
 char *NuSpecialGetName(nuhspecial_s *sp);
-int NuStrNICmp(const char *a, const char *b, int n);
-i32 NuGScnNumSpecials(nugscn_s *scene);
-void NuGScnGetSpecial(nuhspecial_s *out, nugscn_s *scene, i32 idx);
+i32 NuGScnNumSpecials(struct nugscn_s *scene);
+void NuGScnGetSpecial(nuhspecial_s *out, struct nugscn_s *scene, i32 idx);
 
 // FUNCTION: LEGOBATMAN 0x00561590
 i32 Unk_00561590(void) { return -1; }
@@ -87,9 +73,10 @@ i32 Unk_005615c0(void) { return 0; }
 // FUNCTION: LEGOBATMAN 0x005615d0
 i32 edbitsFindSpecialByName(char *name, struct nugscn_s *scene) {
   if (scene != 0) {
-    for (i32 i = 0; i < NuGScnNumSpecials((nugscn_s *)scene); i++) {
+    i32 i;
+    for (i = 0; i < NuGScnNumSpecials((struct nugscn_s *)scene); i++) {
       SpecialBuf special;
-      NuGScnGetSpecial((nuhspecial_s *)&special, (nugscn_s *)scene, i);
+      NuGScnGetSpecial((nuhspecial_s *)&special, (struct nugscn_s *)scene, i);
       if (NuStrNICmp(NuSpecialGetName((nuhspecial_s *)&special), name, 0x13) ==
           0) {
         return i;
@@ -197,7 +184,7 @@ PC_EDGRAINDIVIDUAL *GetIndGrassClump(i32 clump, i32 element) {
 }
 
 // LB1 layout, offsets from the edgra code (0x561840).
-struct PC_EDGRACLUMP { // size 0x50
+typedef struct PC_EDGRACLUMP { // size 0x50
   u32 unknown_00;
   i32 element_count;    // 0x04
   NUVEC position;       // 0x08
@@ -222,7 +209,7 @@ struct PC_EDGRACLUMP { // size 0x50
   f32 terrain_offset;   // 0x44
   NUMTX *matrices;      // 0x48
   NUVEC *vector_buffer; // 0x4c
-};
+} PC_EDGRACLUMP;
 
 extern i32 EdgraMaxIndividualClumps; // 0x00a29520
 extern PC_EDGRACLUMP *GrassClumps;   // 0x00a29528
@@ -253,17 +240,14 @@ void edgraSetup(VARIPTR *buffer, VARIPTR *end, i32 clumps,
   NuFadeObjSetup(buffer, end, 0x3000, clumps);
 }
 
-struct EdgraSample {
+typedef struct EdgraSample {
   f32 x;
   f32 y;
   f32 z;
   f32 w;
-};
+} EdgraSample;
 
-// GLOBAL: LEGOBATMAN 0x009f795c
-extern NUMTX *edgra_page_matrix_stack[8];
-extern "C" f32 NuFsqrt(f32 f);
-u32 NuRandIntSeeded(u32 *seed);
+extern f32 NuFsqrt(f32 f);
 f32 NuRandFloatSeeded(u32 *seed);
 f32 *FUN_0067b920(f32 *out, void *pos);
 
@@ -553,13 +537,12 @@ void edgraClumpsReset(void) {
   edgra_ind_clumps_used = 0;
 }
 
-extern "C" void EdFileRead(void *buf, i32 len);
-extern "C" f32 EdFileReadFloat(void);
-extern "C" i32 EdFileReadInt(void);
-extern "C" i16 EdFileReadShort(void);
-extern "C" char EdFileReadChar(void);
-extern "C" u8 EdFileReadUnsignedChar(void);
-i32 FindSfxByName(const char *name, i32 n);
+extern void EdFileRead(void *buf, i32 len);
+extern f32 EdFileReadFloat(void);
+extern i32 EdFileReadInt(void);
+extern i16 EdFileReadShort(void);
+extern char EdFileReadChar(void);
+extern u8 EdFileReadUnsignedChar(void);
 
 // FUNCTION: LEGOBATMAN 0x005621d0
 void Unk_005621d0(void) {}
@@ -912,8 +895,6 @@ void FileLoadSingleEffectType(DEBRIS_INFO *destination, i32 version,
     effect->unknown_413 = 0;
   }
 }
-
-extern "C" i32 edpp_page_used[8];
 
 // FUNCTION: LEGOBATMAN 0x00562be0
 void FUN_00562be0(void) {

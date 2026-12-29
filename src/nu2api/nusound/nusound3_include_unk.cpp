@@ -389,7 +389,7 @@ static NARROWSOCKEXCEPTION *NarrowSockException = 0;
 i32 g_unk00a9637c = 0;
 
 // GLOBAL: LEGOBATMAN 0x0095d910
-extern char *audio_ps2_music_ext;
+extern "C" char *audio_ps2_music_ext;
 
 // FUNCTION: LEGOBATMAN 0x005a0780
 i32 ActionFromQuiet(i32 idx) {

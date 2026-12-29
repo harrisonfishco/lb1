@@ -465,6 +465,3 @@ void Unk_00557cf0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00557d00
 void Unk_00557d00(const char *fmt, ...) {}
-
-// FUNCTION: LEGOBATMAN 0x00557d10
-void Unk_00557d10(void) {}

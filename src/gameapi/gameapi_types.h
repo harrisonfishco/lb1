@@ -191,34 +191,7 @@ struct Unk5e7600Obj {
   i32 *flags;
 };
 
-typedef struct edanim_param_s { // size 0x2d4
-  i32 instance_id;              // 0x000
-  i32 effect_count;             // 0x004
-  i32 sound_count;              // 0x008
-  i32 control_mode;             // 0x00c
-  i32 control_switch;           // 0x010
-  f32 control_distance;         // 0x014
-  f32 switch_delay;             // 0x018
-  char effect_names[8][16];     // 0x01c
-  i32 effect_ids[8];            // 0x09c
-  i32 effect_intervals[8];      // 0x0bc
-  i32 effect_flags[8];          // 0x0dc
-  f32 effect_positions[8][3];   // 0x0fc
-  i16 effect_angles[8];         // 0x15c
-  i16 effect_angle_ranges[8];   // 0x16c
-  f32 previous_time;            // 0x17c
-  char sound_names[8][16];      // 0x180
-  i32 sound_ids[8];             // 0x200
-  i32 sound_flags[8];           // 0x220
-  f32 sound_values[8];          // 0x240
-  NUVEC sound_positions[8];     // 0x260
-  i32 platform_id;              // 0x2c0
-  f32 bounce_impulse;           // 0x2c4
-  f32 bounce_spring;            // 0x2c8
-  f32 bounce_damping;           // 0x2cc
-  i8 page;                      // 0x2d0
-  u8 unknown_2d1[3];            // 0x2d1
-} EDANIM_PARAM;
+#include "edpart_unk.h"
 
 typedef struct partdebrisentry_s { // size 0x14
   i32 id;                          // 0x00
@@ -237,7 +210,6 @@ typedef float f32;
 typedef short i16;
 typedef unsigned int u32;
 
-extern EDANIM_PARAM AnimParams[64];
 extern GIZMOPICKUPSYS_s *GizmoPickupSys;
 extern HINTSYS hintsys;
 extern char *g_unk00936e6c[5];
@@ -254,25 +226,18 @@ extern f32 memcard_deletemessage_delay;
 extern f32 memcard_formatmessage_delay;
 extern i16 g_unk00960a2c[];
 extern i16 g_unk009618d0;
-extern i32 *IndGrassClumpsUsed;
 extern i32 BonusArea;
 extern i32 BonusWinFlag;
 extern i32 BonusWinner;
 extern i32 CHARCOUNT;
 extern i32 CUTSTOPGAME;
 extern i32 EPISODECOUNT;
-extern i32 EdgraMaxClumps;
 extern "C" i32 IgnoreWallSplines;
 extern i32 LEGOCONTEXT_TECHNO;
 extern i32 MenuStopDraw;
 extern i32 Menu_Overwriteflag;
 extern i32 NewMode;
 extern i32 Paused;
-extern i32 edanim_nearest_param_id;
-extern i32 edgra_clumps_used;
-extern i32 edgra_ind_clumps_used;
-extern i32 edgra_page_on[8];
-extern i32 edgra_page_used[8];
 extern i32 g_unk00a96070;
 extern i32 g_unk0095f750;
 extern i32 g_unk0095f834;
@@ -288,12 +253,8 @@ extern i32 g_unk0099e384;
 extern i32 g_unk009c5a00;
 extern i32 g_unk009c9f50;
 extern i32 g_unk009c9f54;
-extern i32 g_unk009e8954[8];
-extern i32 g_unk009e89a8;
-extern i32 g_unk009f78a0[8];
 extern i32 g_unk00a0fa1c[8];
 extern i32 g_unk00a28cb0;
-extern i32 g_unk00a29550;
 extern i32 g_unk00ab3988;
 extern i32 g_unk00aca428;
 extern i32 g_unk00acb110;
@@ -309,8 +270,6 @@ extern i32 memcard_savefailed;
 extern i32 memcard_saveneeded;
 extern i32 memcard_savestarted;
 extern i32 netclient;
-extern i32 numspherecolldata;
-extern i32 numtoruscolldata;
 extern i32 saveload_savepresent;
 extern i32 saveload_status;
 extern struct FRAME_PAD **Game_NuPad;
@@ -319,7 +278,6 @@ extern struct vufnt_s *QFont3DZ;
 extern u32 g_unk00aca1f0;
 extern u8 (*g_unk00ad68ec)(char *name);
 extern u8 *Game_CharacterSave;
-extern void *edgra_page_scene[8];
 
 typedef struct CHARCONTEXTINFO_s {
   u8 pad0[8];

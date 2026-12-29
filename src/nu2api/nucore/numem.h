@@ -4,7 +4,13 @@
 
 #include "common.h"
 
-extern "C" void *memset(void *, int, unsigned int);
-extern "C" void *memcpy(void *, const void *, unsigned int);
+#ifdef __cplusplus
+extern "C" {
+#endif
+void *memset(void *, int, unsigned int);
+void *memcpy(void *, const void *, unsigned int);
+#ifdef __cplusplus
+}
+#endif
 
 void NuMemCpy(void *destination, const void *source, u32 count);

@@ -1,7 +1,5 @@
-// gameapi/sfx_unk.cpp: placed by tools/new.py; file name unproven.
+// gameapi/sfx_unk.c: a part of gameapi/debrisall_unk.c; file name unproven.
 
-#include "../batman/worldinfo_unk.h"
-#include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nufile/nufpar.h"
@@ -15,26 +13,29 @@
 #include "../nu2api/numusic/debris_types.h"
 #include "../nu2api/numusic/numusic_types.h"
 #include "../nu2api/numusic/sfx_id.h"
-#include "anim_unk.h"
-#include "basething_unk.h"
-#include "emptystring_unk.h"
-#include "gameapi_types.h"
+#include "edpart_unk.h"
 #include <stdio.h>
 #include <string.h>
 
 typedef struct debris_info_s DEBRIS_INFO;
-struct LEVEL_OBJECT_RUNTIME_s;
-struct GIZMOSYS_s;
-struct AISYS_s;
-struct Unk_WorldInfo5220;
-struct GIZMOBLOWUP_s;
+
+typedef struct WORLDINFO_s {
+  unsigned char pad0[0x80];
+  char config_file[0x84];    // 0x80
+  union variptr_u buf104;    // 0x104
+  union variptr_u bufEnd108; // 0x108
+  unsigned char pad10c[0x140 - 0x10c];
+  struct nugscn_s *scn140; // 0x140
+  unsigned char pad144[0x2af4 - 0x144];
+  void *rtl_set; // 0x2af4
+  unsigned char pad2af8[0x52fc - 0x2af8];
+  struct PUZZLE_s *puzzle; // 0x52fc
+} WORLDINFO;
 
 void AddVariableShotDebrisEffectTimed5(i32, NUVEC *, NUVEC *, NUVEC *, i32, f32,
                                        NUMTX *, NUMTX *, u16, i8);
 
-extern f32 g_debrisSetterF32;
-
-struct SfxMtxEntry {
+typedef struct SfxMtxEntry {
   char pad0[0x40];
   f32 mtx[16];
   char pad80[0xc0 - 0x80];
@@ -46,30 +47,29 @@ struct SfxMtxEntry {
   char pad2fa[0x300 - 0x2fa];
   f32 f300;
   char pad304[0x330 - 0x304];
-};
-struct debris_key_s;
-extern debris_key_s *debkeydata;
+} SfxMtxEntry;
+typedef struct debris_key_s debris_key_s;
 void DebFreeInstantly(i32 *handle);
 
 void DebrisSetup2(VARIPTR *, VARIPTR, VARIPTR *, VARIPTR, char *, i32, i32, i32,
                   i32);
 
-struct SpVec3 {
+typedef struct SpVec3 {
   f32 x, y, z;
-};
-struct SpPart {
+} SpVec3;
+typedef struct SpPart {
   SpVec3 position;
   f32 start;
   SpVec3 momentum;
   f32 inv;
-};
-struct SpChunk {
+} SpPart;
+typedef struct SpChunk {
   char hdr[0x20];
   SpPart p[32];
-};
-struct SpKey;
-struct SpEff;
-struct SpKey {
+} SpChunk;
+typedef struct SpKey SpKey;
+typedef struct SpEff SpEff;
+typedef struct SpKey {
   char pad0[0x80];
   NUMTX emitter;
   char padc0[0x100 - 0xc0];
@@ -82,11 +82,11 @@ struct SpKey {
   SpVec3 epos;
   SpVec3 mom;
   char pad1b4[0x1c4 - 0x1b4];
-  void (*adjuster)(SpKey *, SpEff *, SpPart *);
+  void (*adjuster)(struct SpKey *, SpEff *, SpPart *);
   char pad1c8[0x324 - 0x1c8];
   f32 epoch;
-};
-struct SpEff {
+} SpKey;
+typedef struct SpEff {
   char pad0[0x2e];
   u8 particle_type;
   char pad2f[0x48 - 0x2f];
@@ -100,329 +100,66 @@ struct SpEff {
   i8 trail_count;
   char pad411[3];
   f32 trail_time;
-};
-float NuRandFloatSeeded(unsigned int *seed);
-void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 a);
-extern "C" void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
-void FUN_006928c0(NUVEC *out, NUVEC *v, NUMTX *m);
+} SpEff;
 void FUN_006eea60(DEBRIS_INFO *);
-// GLOBAL: LEGOBATMAN 0x0095dedc
-extern i32 debrisseed;
 
-void FUN_0055bb40();
-// GLOBAL: LEGOBATMAN 0x00a28c74
-static volatile i32 g_unk00a28c74 = 0;
-// GLOBAL: LEGOBATMAN 0x00a0f7e0
-extern i32 freechunkcontrolsptr;
-// GLOBAL: LEGOBATMAN 0x009eae88
-extern DEBRIS_CHUNK_CONTROL **freechunkcontrols;
-// GLOBAL: LEGOBATMAN 0x009f7890
-extern DEBRIS_CHUNK_CONTROL *debris_chunk_control_stack[2];
-// GLOBAL: LEGOBATMAN 0x0095dec4
-extern i32 debrischunks;
-// GLOBAL: LEGOBATMAN 0x0095dec8
-extern i32 debrischunksglass;
 void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
-void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
-void AddChunkControlToStack(DEBRIS_CHUNK_CONTROL *control,
-                            DEBRIS_CHUNK_CONTROL **stack);
-
-// from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOBATMAN 0x0055ba40
-i32 SolveQuadratic(f32 a, f32 b, f32 c, f32 *first, f32 *second) {
-  f64 four_ac;
-  f64 b_squared;
-  f32 root;
-  if (a == 0.0f) {
-    if (b == 0.0f) {
-      return 0;
-    }
-    *first = *second = -c / b;
-    return 1;
-  }
-  four_ac = 4.0 * a * c;
-  b_squared = (f64)b * b;
-  if (four_ac > b_squared) {
-    return 0;
-  }
-  if (four_ac == b_squared) {
-    *first = *second = -b / (a * 2.0f);
-    return 1;
-  }
-  root = NuFsqrt(b_squared - four_ac);
-  *first = (-b - root) / (a * 2.0f);
-  *second = (root - b) / (a * 2.0f);
-  return 1;
-}
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
-// Local view of the debris materials (NUMTL).
-struct CopyMtl {
-  u8 pad0[0x40];
-  union {
-    u32 attr;
-    struct {
-      u32 alpha_mode : 4;
-      u32 filter_mode : 2;
-      u32 attrib6 : 2;
-      u32 u_address : 2;
-      u32 v_address : 2;
-      u32 cull_mode : 2;
-      u32 z_mode : 2;
-      u32 lighting : 2;
-      u32 vertex_colour : 1;
-      u32 attrib19 : 1;
-      u32 alpha_test : 3;
-      u32 attrib23 : 9;
-    };
-  };
-  union {
-    u32 flags;
-    struct {
-      u32 alpha_fail : 2;
-      u32 flags2 : 30;
-    };
-  };
-  u8 pad48[0x54 - 0x48];
-  f32 dx, dy, dz;      // 0x54
-  f32 transform_scale; // 0x60
-  u8 pad64[0x70 - 0x64];
-  f32 opacity; // 0x70
-  i16 tex;     // 0x74
-  u16 prio;    // 0x76
-  u8 pad78[0x99 - 0x78];
-  u8 material_kind; // 0x99
-  u8 pad9a[0x1f0 - 0x9a];
-  u32 vertex_format; // 0x1f0
-};
-numtl_s *NuMtlCreate3D(i32 count);
-numtl_s *NuMtlCreateEx3D(i32 count, u32 plane);
-void NuMtlUpdate(numtl_s *mtl);
-CopyMtl *CreateCopyMat(CopyMtl *source, i32 enable_uv_mode, i32 alpha_mode,
-                       i32 depth_mode, i32 filter_mode);
-int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
+struct numtl_s *NuMtlCreateEx3D(i32 count, u32 plane);
 
-// The copy of CreateCopyMat (0x55cd50) that is inlined into DebrisSetup2.
-static __forceinline CopyMtl *
-CreateCopyMatInline(CopyMtl *source, i32 enable_uv_mode, i32 alpha_mode,
-                    i32 depth_mode, i32 filter_mode) {
-  CopyMtl *material;
-  CopyMtl *original = source;
-  if (source == NULL) {
-    return NULL;
-  }
-  material = (CopyMtl *)NuMtlCreate3D(1);
-  material->dx = 1.0f;
-  material->dy = 1.0f;
-  material->dz = 1.0f;
-  material->opacity = 0.999f;
-  material->attr =
-      (material->attr & 0xffff2fc0) |
-      ((((((u32)depth_mode & 3) << 10) | ((u32)filter_mode & 3)) | 0x200)
-       << 4) |
-      ((u32)alpha_mode & 15);
-  if (enable_uv_mode != 0) {
-    material->flags |= 4;
-  }
-  material->attr = (material->attr & 0xfffff5ff) | 0x500;
-  material->tex = original->tex;
-  material->prio = original->prio;
-  material->flags = (material->flags & 0xfffffffd) | 1;
-  NuMtlUpdate((numtl_s *)material);
-  return material;
-}
-
-static __forceinline CopyMtl *
-CreateAlphaBlendTexture(variptr_u *buffer, variptr_u buffer_end, char *name,
-                        i32 disable_depth_write, i32 alpha_mode,
-                        i32 sort_priority, i32 depth_mode) {
-  i32 texture_id = ((i32 (*)(char *, variptr_u *, variptr_u))NuTexRead)(
-      name, buffer, buffer_end);
-  buffer->addr = (buffer->addr + 15) & ~15;
-  CopyMtl *material = (CopyMtl *)NuMtlCreate3D(1);
-  material->dx = 1.0f;
-  material->dy = 1.0f;
-  material->dz = 1.0f;
-  material->opacity = 0.999f;
-  material->cull_mode = 2;
-  material->z_mode = depth_mode;
-  material->lighting = 2;
-  material->alpha_mode = alpha_mode;
-  if (disable_depth_write != 0) {
-    material->flags |= 4;
-  }
-  material->tex = (i16)texture_id;
-  material->prio = (u16)sort_priority;
-  NuMtlUpdate((numtl_s *)material);
-  return material;
-}
-
-struct DebCollEntry {
+typedef struct DebCollEntry {
   i32 key_index;
   i32 flags;
-};
+} DebCollEntry;
 
-// GLOBAL: LEGOBATMAN 0x00a28c8c
-extern u32 debris_trash_space;
-// GLOBAL: LEGOBATMAN 0x00a28c94
-extern i32 debris_setup_called;
 // GLOBAL: LEGOBATMAN 0x00a28c98
 extern i32 DebrisArenaInitialized;
 // GLOBAL: LEGOBATMAN 0x00a28cb0
 extern i32 maxdebkeys;
-// GLOBAL: LEGOBATMAN 0x00a28cb4
-extern i32 debinf_count;
-// GLOBAL: LEGOBATMAN 0x00a0f9d0
-extern DEBRIS_CHUNK_CONTROL *debris_chunk_controls;
-// GLOBAL: LEGOBATMAN 0x00a28ca0
-extern i16 *freedebkeys;
-// GLOBAL: LEGOBATMAN 0x00a28cbc
-extern DEBRIS_INFO *effecttypes;
 // GLOBAL: LEGOBATMAN 0x00a28cb8
 extern DEBRIS_INFO **debtab;
-// GLOBAL: LEGOBATMAN 0x00a28cac
-extern struct debris_part_header_s **DmaDebTypes;
-// GLOBAL: LEGOBATMAN 0x0095ded8
-extern i32 EDPP_MAX_DMADEBTYPES;
-// GLOBAL: LEGOBATMAN 0x009f7a50
-extern DebCollEntry *spherecolldata;
-// GLOBAL: LEGOBATMAN 0x00a28b10
-extern DebCollEntry *toruscolldata;
-struct DebScale;
+typedef struct DebScale DebScale;
 // GLOBAL: LEGOBATMAN 0x00a28cc8
 extern DebScale *debscale;
 // GLOBAL: LEGOBATMAN 0x0095ded4
 extern i32 EDPP_SCALE_TYPES;
 // GLOBAL: LEGOBATMAN 0x0095da90
 extern DEBRIS_INFO DebrisNullEffect;
-// GLOBAL: LEGOBATMAN 0x009f7980
-extern i32 numspherecolldata;
-// GLOBAL: LEGOBATMAN 0x009e818c
-extern i32 numtoruscolldata;
 // GLOBAL: LEGOBATMAN 0x00a29558
 extern i32 edpp_types_used;
-struct DdMaterial;
+typedef struct DdMaterial DdMaterial;
 // GLOBAL: LEGOBATMAN 0x009f79c0
 extern DdMaterial *DebMat[];
-// GLOBAL: LEGOBATMAN 0x009eaeec
-extern i32 freeDmaDebType;
 // GLOBAL: LEGOBATMAN 0x00a28c6c
 extern i32 debris_suspended;
 // GLOBAL: LEGOBATMAN 0x00a0f880
 extern NUMTX xzfacingmtx;
-// GLOBAL: LEGOBATMAN 0x00a28b14
-extern DEBRIS_RENDER_CHUNK *ParticleChunkToRender;
-// GLOBAL: LEGOBATMAN 0x009e89b0
-extern debris_particle_chunk_s **freedebchunksglass;
-// GLOBAL: LEGOBATMAN 0x009e89b4
-extern debris_particle_chunk_s **freedebchunks;
 
 void NuRegisterEndFrameCallBackFn(void (*callback)(void));
-void DebrisProcessTimeSlip(void);
-extern u32 debris_trash_size;
-extern i32 freedebchkptr;
-extern i32 freedebchkptrg;
-extern DEBRIS_RENDER_CHUNK *ParticleChunkRenderStack[];
-struct debris_particle_chunk_s *CreateDmaParticleSet(void *memory, i32 *size);
-struct debris_particle_chunk_s *CreateDmaParticleSetGlass(void *memory,
-                                                          i32 *size);
-struct debris_part_header_s *CreateDmaPartEffectList(void *memory, i32 *size);
-
-// FUNCTION: LEGOBATMAN 0x0055ce60
-// from saga-pc gameapi/gameliball.cpp
-void DebrisTrashableSetup(VARIPTR *buffer, VARIPTR *end) {
-  u32 cursor;
-  i32 i;
-  i32 size;
-  if (debris_setup_called == 0) {
-    return;
-  }
-  cursor = debris_trash_space;
-  if (cursor == 0) {
-    if (buffer == NULL) {
-      return;
-    }
-    buffer->addr = (buffer->addr + 0xf) & ~0xf;
-    cursor = buffer->addr;
-  }
-  memset(debris_chunk_controls, 0,
-         (debrischunks + debrischunksglass) * 2 * sizeof(DEBRIS_CHUNK_CONTROL));
-  memset(freechunkcontrols, 0,
-         (debrischunks + debrischunksglass) * 2 *
-             sizeof(DEBRIS_CHUNK_CONTROL *));
-  memset(freedebchunks, 0, debrischunks * sizeof(debris_particle_chunk_s *));
-  memset(freedebchunksglass, 0,
-         debrischunksglass * sizeof(debris_particle_chunk_s *));
-  memset(ParticleChunkToRender, 0,
-         (debrischunks + debrischunksglass) * sizeof(DEBRIS_RENDER_CHUNK));
-  for (i = 0; i < debrischunks; ++i) {
-    freedebchunks[i] = (struct debris_particle_chunk_s *)CreateDmaParticleSet(
-        (void *)cursor, &size);
-    cursor += size;
-  }
-  for (i = 0; i < debrischunksglass; ++i) {
-    freedebchunksglass[i] =
-        (struct debris_particle_chunk_s *)CreateDmaParticleSetGlass(
-            (void *)cursor, &size);
-    cursor += size;
-  }
-  freedebchkptr = 0;
-  freedebchkptrg = 0;
-  for (i = 0; i < EDPP_MAX_DMADEBTYPES; ++i) {
-    DmaDebTypes[i] = CreateDmaPartEffectList((void *)cursor, &size);
-    cursor += size;
-  }
-  if (cursor > end->addr) {
-    // The trash space's overflow report, compiled out. The test in front of it
-    // is what tells DebrisSetup2's compile that the end is read.
-  }
-  if (debris_trash_space == 0) {
-    debris_trash_space = buffer->addr;
-    debris_trash_size = cursor - buffer->addr;
-    buffer->addr = cursor;
-  }
-  debris_chunk_control_stack[0] = NULL;
-  debris_chunk_control_stack[1] = NULL;
-  for (i = 0; i < (debrischunks + debrischunksglass) * 2; ++i) {
-    freechunkcontrols[i] = &debris_chunk_controls[i];
-  }
-  freechunkcontrolsptr = 0;
-  for (i = 0; i < (debrischunks + debrischunksglass); ++i) {
-    ParticleChunkToRender[i].particle_chunk = NULL;
-    ParticleChunkToRender[i].effect = NULL;
-    ParticleChunkToRender[i].key = NULL;
-    ParticleChunkToRender[i].previous = NULL;
-    ParticleChunkToRender[i].next = NULL;
-  }
-  for (i = 0; i < 5; ++i) {
-    ParticleChunkRenderStack[i] = NULL;
-  }
-}
-
-void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch);
 
 // from saga legoapi/audio/sfx.cpp
 // FUNCTION: LEGOBATMAN 0x005797f0
-void PlaySfxById(i32 sfx_id, nuvec_s *position) {
+void PlaySfxById(i32 sfx_id, struct nuvec_s *position) {
   PlaySfxByIdEx(sfx_id, position, 1.0f, 1.0f);
 }
 
 // PlaySfxByIdEx with pitch 1 (Mac PlaySfxByIdAndSetVolume)
 // FUNCTION: LEGOBATMAN 0x00579810
-void PlaySfxByIdAndSetVolume(i32 sfx_id, nuvec_s *position, f32 volume) {
+void PlaySfxByIdAndSetVolume(i32 sfx_id, struct nuvec_s *position, f32 volume) {
   PlaySfxByIdEx(sfx_id, position, volume, 1.0f);
 }
 
 // PlaySfxByIdEx with volume 1 (Mac PlaySfxByIdAndSetPitch)
 // FUNCTION: LEGOBATMAN 0x00579840
-void PlaySfxByIdAndSetPitch(i32 sfx_id, nuvec_s *position, f32 pitch) {
+void PlaySfxByIdAndSetPitch(i32 sfx_id, struct nuvec_s *position, f32 pitch) {
   PlaySfxByIdEx(sfx_id, position, 1.0f, pitch);
 }
 
 // FUNCTION: LEGOBATMAN 0x00579870
-void PlaySfxByIdAndSetVolumeAndPitch(i32 sfx_id, nuvec_s *position, f32 volume,
-                                     f32 pitch) {
+void PlaySfxByIdAndSetVolumeAndPitch(i32 sfx_id, struct nuvec_s *position,
+                                     f32 volume, f32 pitch) {
   PlaySfxByIdEx(sfx_id, position, volume, pitch);
 }
 
@@ -521,20 +258,23 @@ SpPart *GenDebIndexSpheroid(SpKey *key, SpEff *effect, float time) {
 // FUNCTION: LEGOBATMAN 0x00579bf0
 DEBRISPARTICLE *GenDebIndexBounceY(DEBRISKEY *key, DEBRIS_INFO *effect,
                                    float time) {
+  struct debris_particle_chunk_s *chunk;
+  DEBRISPARTICLE *particle;
+  NUVEC vector;
+  f32 first;
+  f32 second;
   if (key->particle_cursor >= key->particle_count) {
     key->particle_cursor = 0;
   }
   if (effect->particle_type == 7) {
     return NULL;
   }
-  debris_particle_chunk_s *chunk =
-      key->particle_chunks[key->particle_cursor / 32];
-  DEBRISPARTICLE *particle = &chunk->particles[key->particle_cursor % 32];
+  chunk = key->particle_chunks[key->particle_cursor / 32];
+  particle = &chunk->particles[key->particle_cursor % 32];
   particle->start_time = time;
   key->emission_epoch = time;
   particle->inverse_lifetime = 64.0 / effect->particle_lifetime;
 
-  NUVEC vector;
   vector.x = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
                  effect->emitter_random_extent.x -
              effect->emitter_random_extent.x;
@@ -563,8 +303,6 @@ DEBRISPARTICLE *GenDebIndexBounceY(DEBRISKEY *key, DEBRIS_INFO *effect,
   particle->momentum.y = vector.y;
   particle->momentum.z = vector.z;
 
-  f32 first;
-  f32 second;
   if (SolveQuadratic(effect->gravity, particle->momentum.y,
                      particle->position.y - key->collision_plane, &first,
                      &second)) {
@@ -617,6 +355,17 @@ DEBRISPARTICLE *GenDebIndexBounceXZ(DEBRISKEY *key, DEBRIS_INFO *effect,
                                     float time) {
   NUVEC normal = {1.0f, 0.0f, 0.0f};
   DEBRIS_INFO *effect_local = effect;
+  struct debris_particle_chunk_s *chunk;
+  DEBRISPARTICLE *particle;
+  NUVEC vector;
+  NUVEC plane_position;
+  NUVEC end_position;
+  NUVEC *mom;
+  NUVEC *pos;
+  NUVEC start_delta;
+  NUVEC end_delta;
+  f32 start_distance;
+  f32 end_distance;
 
   if (key->particle_cursor >= key->particle_count) {
     key->particle_cursor = 0;
@@ -624,14 +373,12 @@ DEBRISPARTICLE *GenDebIndexBounceXZ(DEBRISKEY *key, DEBRIS_INFO *effect,
   if (effect->particle_type == 7) {
     return NULL;
   }
-  debris_particle_chunk_s *chunk =
-      key->particle_chunks[key->particle_cursor / 32];
-  DEBRISPARTICLE *particle = &chunk->particles[key->particle_cursor % 32];
+  chunk = key->particle_chunks[key->particle_cursor / 32];
+  particle = &chunk->particles[key->particle_cursor % 32];
   particle->start_time = time;
   key->emission_epoch = time;
   particle->inverse_lifetime = 64.0 / effect_local->particle_lifetime;
 
-  NUVEC vector;
   vector.x = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
                  effect->emitter_random_extent.x -
              effect->emitter_random_extent.x;
@@ -661,20 +408,19 @@ DEBRISPARTICLE *GenDebIndexBounceXZ(DEBRISKEY *key, DEBRIS_INFO *effect,
   particle->momentum.z = vector.z;
 
   NuVecRotateY(&normal, &normal, key->reflection_y);
-  NUVEC plane_position;
+
   NuVecScale(&plane_position, &normal, key->collision_plane);
-  NUVEC end_position;
-  NUVEC *mom = &particle->momentum;
-  NUVEC *pos = &particle->position;
+
+  mom = &particle->momentum;
+  pos = &particle->position;
   end_position.x = pos->x + mom->x * effect->particle_lifetime;
   end_position.y = 0.0f;
   end_position.z = pos->z + mom->z * effect->particle_lifetime;
-  NUVEC start_delta;
-  NUVEC end_delta;
+
   NuVecSub(&start_delta, &plane_position, &particle->position);
   NuVecSub(&end_delta, &plane_position, &end_position);
-  f32 start_distance = start_delta.x * normal.x + start_delta.z * normal.z;
-  f32 end_distance = normal.x * end_delta.x + normal.z * end_delta.z;
+  start_distance = start_delta.x * normal.x + start_delta.z * normal.z;
+  end_distance = normal.x * end_delta.x + normal.z * end_delta.z;
   if ((start_distance < 0.0f && end_distance > 0.0f) ||
       (start_distance > 0.0f && end_distance < 0.0f)) {
     f32 collision_time = (0.0f - start_distance) /
@@ -744,10 +490,10 @@ void DebrisSetup2(VARIPTR *buffer, VARIPTR buffer_end, VARIPTR *trash_buffer,
   freechunkcontrols = (DEBRIS_CHUNK_CONTROL **)buffer->addr;
   buffer->addr +=
       (debrischunks + debrischunksglass) * 2 * sizeof(DEBRIS_CHUNK_CONTROL *);
-  freedebchunks = (debris_particle_chunk_s **)buffer->addr;
-  buffer->addr += debrischunks * sizeof(debris_particle_chunk_s *);
-  freedebchunksglass = (debris_particle_chunk_s **)buffer->addr;
-  buffer->addr += debrischunksglass * sizeof(debris_particle_chunk_s *);
+  freedebchunks = (struct debris_particle_chunk_s **)buffer->addr;
+  buffer->addr += debrischunks * sizeof(struct debris_particle_chunk_s *);
+  freedebchunksglass = (struct debris_particle_chunk_s **)buffer->addr;
+  buffer->addr += debrischunksglass * sizeof(struct debris_particle_chunk_s *);
   ParticleChunkToRender = (DEBRIS_RENDER_CHUNK *)buffer->addr;
   buffer->addr +=
       (debrischunks + debrischunksglass) * sizeof(DEBRIS_RENDER_CHUNK);
@@ -785,20 +531,17 @@ void DebrisSetup2(VARIPTR *buffer, VARIPTR buffer_end, VARIPTR *trash_buffer,
   numtoruscolldata = maxdebkeys;
   edpp_types_used = 1;
   ((CopyMtl **)DebMat)[0] =
-      CreateAlphaBlendTexture(buffer, buffer_end, texture_name, 1, 2, 256, 0);
+      FUN_0055d0c0(texture_name, buffer, buffer_end, 1, 2, 256, 0);
   texture_id = ((CopyMtl **)DebMat)[0]->tex;
   ((CopyMtl **)DebMat)[0]->z_mode = 1;
   ((CopyMtl **)DebMat)[0]->alpha_test = 1;
-  NuMtlUpdate((numtl_s *)((CopyMtl **)DebMat)[0]);
+  NuMtlUpdate((struct numtl_s *)((CopyMtl **)DebMat)[0]);
   ((CopyMtl **)DebMat)[1] = CreateCopyMat(((CopyMtl **)DebMat)[0], 1, 0, 3, 0);
   ((CopyMtl **)DebMat)[2] = CreateCopyMat(((CopyMtl **)DebMat)[0], 1, 1, 1, 1);
   ((CopyMtl **)DebMat)[3] = CreateCopyMat(((CopyMtl **)DebMat)[0], 1, 3, 1, 1);
-  ((CopyMtl **)DebMat)[4] =
-      CreateCopyMatInline(((CopyMtl **)DebMat)[0], 0, 1, 1, 1);
-  ((CopyMtl **)DebMat)[5] =
-      CreateCopyMatInline(((CopyMtl **)DebMat)[0], 0, 2, 1, 1);
-  ((CopyMtl **)DebMat)[6] =
-      CreateCopyMatInline(((CopyMtl **)DebMat)[0], 0, 0, 0, 1);
+  ((CopyMtl **)DebMat)[4] = CreateCopyMat(((CopyMtl **)DebMat)[0], 0, 1, 1, 1);
+  ((CopyMtl **)DebMat)[5] = CreateCopyMat(((CopyMtl **)DebMat)[0], 0, 2, 1, 1);
+  ((CopyMtl **)DebMat)[6] = CreateCopyMat(((CopyMtl **)DebMat)[0], 0, 0, 0, 1);
   ((CopyMtl **)DebMat)[0]->vertex_format |= 0x100000;
   ((CopyMtl **)DebMat)[1]->vertex_format |= 0x100000;
   ((CopyMtl **)DebMat)[2]->vertex_format |= 0x100000;
@@ -832,13 +575,10 @@ void DebrisSetup2(VARIPTR *buffer, VARIPTR buffer_end, VARIPTR *trash_buffer,
   ((CopyMtl **)DebMat)[7]->vertex_format |= 0x100000;
   ((CopyMtl **)DebMat)[7]->transform_scale = 0.25f;
   ((CopyMtl **)DebMat)[7]->material_kind = 0x97;
-  NuMtlUpdate((numtl_s *)((CopyMtl **)DebMat)[7]);
-  ((CopyMtl **)DebMat)[8] =
-      CreateCopyMatInline(((CopyMtl **)DebMat)[0], 0, 6, 0, 1);
-  ((CopyMtl **)DebMat)[10] =
-      CreateCopyMatInline(((CopyMtl **)DebMat)[2], 0, 1, 1, 1);
-  ((CopyMtl **)DebMat)[11] =
-      CreateCopyMatInline(((CopyMtl **)DebMat)[3], 0, 3, 1, 1);
+  NuMtlUpdate((struct numtl_s *)((CopyMtl **)DebMat)[7]);
+  ((CopyMtl **)DebMat)[8] = CreateCopyMat(((CopyMtl **)DebMat)[0], 0, 6, 0, 1);
+  ((CopyMtl **)DebMat)[10] = CreateCopyMat(((CopyMtl **)DebMat)[2], 0, 1, 1, 1);
+  ((CopyMtl **)DebMat)[11] = CreateCopyMat(((CopyMtl **)DebMat)[3], 0, 3, 1, 1);
   ((CopyMtl **)DebMat)[12] = CreateCopyMat(((CopyMtl **)DebMat)[0], 1, 2, 1, 1);
   ((CopyMtl **)DebMat)[13] = CreateCopyMat(((CopyMtl **)DebMat)[0], 1, 1, 1, 1);
   ((CopyMtl **)DebMat)[14] = CreateCopyMat(((CopyMtl **)DebMat)[0], 1, 3, 1, 1);
@@ -900,18 +640,10 @@ void DebrisSetup(VARIPTR *buffer, VARIPTR buffer_end, char *texture_name,
                chunk_count, 0x20, key_count, effect_count);
 }
 
-// GLOBAL: LEGOBATMAN 0x009f79a4
-extern DEBRIS_RENDER_CHUNK *ParticleChunkRenderStack[];
-// GLOBAL: LEGOBATMAN 0x00a0f9c4
-extern i32 freedebchkptrg;
-// GLOBAL: LEGOBATMAN 0x00a0f9d4
-extern i32 freedebchkptr;
 // GLOBAL: LEGOBATMAN 0x00a28c78
 extern f32 globaltime;
 // GLOBAL: LEGOBATMAN 0x00a28c7c
 extern f32 panelglobaltime;
-void AddChunkToRenderStack(DEBRIS_RENDER_CHUNK *chunk,
-                           DEBRIS_RENDER_CHUNK **stack);
 void LinkDmaParticalSets(struct debris_particle_chunk_s **chunks, i32 count);
 
 // FUNCTION: LEGOBATMAN 0x0057af60
@@ -1112,12 +844,8 @@ void DebReAlloc(DEBRISKEY *key, i32 particle_count) {
   }
 }
 
-void FUN_0055bb80(i32 index);
-void DebFreeChunksInstantly(i32 *handle);
-void RemoveDebrisEffectFromStack(DEBRISKEY *key);
-
-extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
-void RemoveAnyChunkControls(debris_particle_chunk_s *chunk);
+__declspec(dllimport) void __stdcall Sleep(unsigned long ms);
+void RemoveAnyChunkControls(struct debris_particle_chunk_s *chunk);
 // GLOBAL: LEGOBATMAN 0x00a28cc4
 extern DEBRISKEY *debris_keystack;
 
@@ -1352,14 +1080,7 @@ typedef struct DebScale {
   f32 scale;               // 0x8
 } DebScale;
 
-// GLOBAL: LEGOBATMAN 0x00a28cc8
-extern DebScale *debscale;
-// GLOBAL: LEGOBATMAN 0x0095ded4
-extern i32 EDPP_SCALE_TYPES;
-// GLOBAL: LEGOBATMAN 0x00a29558
-extern i32 edpp_types_used;
-extern "C" void Unk_00557d00(const char *fmt, ...);
-void DebrisReScale(i32 effect_index, f32 scale);
+extern void Unk_00557d00(const char *fmt, ...);
 
 // FUNCTION: LEGOBATMAN 0x0057c1a0
 i32 CreateScaledEffect(i32 effect_index, f32 requested_scale) {
@@ -1480,8 +1201,6 @@ i32 CreateScaledEffect(i32 effect_index, f32 requested_scale) {
   return result;
 }
 
-void DebrisReColour(i32 index, i32 r, i32 g, i32 b);
-
 // FUNCTION: LEGOBATMAN 0x0057c640
 i32 FUN_0057c640(i32 effect_index, i32 r, i32 g, i32 b) {
   i32 result;
@@ -1545,60 +1264,24 @@ i32 FUN_0057c640(i32 effect_index, i32 r, i32 g, i32 b) {
   return result;
 }
 
-// GLOBAL: LEGOBATMAN 0x00a28c6c
-extern i32 debris_suspended;
 // GLOBAL: LEGOBATMAN 0x0095deb8
 extern i32 update_debris_enabled;
-// GLOBAL: LEGOBATMAN 0x00a28cd4
-extern i32 forced_debris_thinning;
-// GLOBAL: LEGOBATMAN 0x0095dee4
-extern f32 debris_thinning_level;
-// GLOBAL: LEGOBATMAN 0x009e89a4
-extern i32 freedebkeyptr;
 // GLOBAL: LEGOBATMAN 0x009696f0
-struct numtx_s;
-extern numtx_s numtx_identity;
-void DebrisInfoLock(i32 index);
+typedef struct numtx_s numtx_s;
+extern struct numtx_s numtx_identity;
 f32 CameraEmitterDistance(NUVEC *position);
 f32 NuFmin(f32 a, f32 b);
 f32 NuFmax(f32 a, f32 b);
-void DebrisEmitterOrientationMtx(i32 handle, NUMTX *source);
 void DebrisProcessSpheres(DEBRISPARTICLE *particle, f32 time,
                           DEBRIS_INFO *effect, DEBRISKEY *key, i32 flag);
 void NuVecAddScale(NUVEC *out, NUVEC *a, NUVEC *b, f32 k);
-void RemoveChunkControlFromStack(DEBRIS_CHUNK_CONTROL *control,
-                                 DEBRIS_CHUNK_CONTROL **stack);
-i32 DebAlloc(void);
-void DebrisEmitterPos(i32 handle, f32 x, f32 y, f32 z);
-DEBRISPARTICLE *GenDebIndex(DEBRISKEY *key, DEBRIS_INFO *effect, float time);
-DEBRISPARTICLE *FUN_0055cbf0(DEBRISKEY *key, DEBRIS_INFO *effect, f32 time);
-DEBRISPARTICLE *GenDebIndexRadial(DEBRISKEY *key, DEBRIS_INFO *effect,
-                                  float time);
-DEBRISPARTICLE *GenDebIndexRadialRotor(DEBRISKEY *key, DEBRIS_INFO *effect,
-                                       float time);
 SpPart *GenDebIndexSpheroid(SpKey *key, SpEff *effect, float time);
 DEBRISPARTICLE *GenDebIndexBounceY(DEBRISKEY *key, DEBRIS_INFO *effect,
                                    float time);
 DEBRISPARTICLE *GenDebIndexBounceXZ(DEBRISKEY *key, DEBRIS_INFO *effect,
                                     float time);
-DEBRISPARTICLE *GenDebIndexImprovedRadial(DEBRISKEY *key, DEBRIS_INFO *effect,
-                                          float time);
-DEBRISPARTICLE *GenDebIndexRadialStar(DEBRISKEY *key, DEBRIS_INFO *effect,
-                                      float time);
 // GLOBAL: LEGOBATMAN 0x0095deec
 extern DEBRISGENERATOR g_gensorttab_95deec[13];
-void FUN_0055cc10(DEBRISKEY *key, DEBRIS_INFO *effect,
-                  DEBRISPARTICLE *particle);
-void GenDebMomAdjFromPosRev(DEBRISKEY *key, DEBRIS_INFO *effect,
-                            DEBRISPARTICLE *particle);
-void FUN_0055cc80(DEBRISKEY *key, DEBRIS_INFO *effect,
-                  DEBRISPARTICLE *particle);
-void FUN_0055cca0(DEBRISKEY *key, DEBRIS_INFO *effect,
-                  DEBRISPARTICLE *particle);
-void GenDebMomAdjFromPosRevTree(DEBRISKEY *key, DEBRIS_INFO *effect,
-                                DEBRISPARTICLE *particle);
-void GenDebMomAdjFromPosAll(DEBRISKEY *key, DEBRIS_INFO *effect,
-                            DEBRISPARTICLE *particle);
 extern DEBRISMOMENTUMADJUSTER g_gencodetab_95df20[7];
 
 #define DEB5_RETURN()                                                          \
@@ -1639,7 +1322,7 @@ void AddVariableShotDebrisEffectTimed5(i32 effect_index, NUVEC *position,
   i32 chunk_index;
   DEBRIS_CHUNK_CONTROL *control;
   DEBRIS_CHUNK_CONTROL **stack;
-  debris_particle_chunk_s *last_chunk;
+  struct debris_particle_chunk_s *last_chunk;
 
   if (debris_suspended != 0 || update_debris_enabled == 0 ||
       effect_index == -1 || effect_index == 0 || effect_index >= debinf_count) {
@@ -1923,10 +1606,10 @@ void AddVariableShotDebrisEffectTimed1(i32, NUVEC *, i32, f32, i16, i16,
 
 i32 CreateScaledEffect(i32, f32);
 
-struct DebrisTabEntry {
+typedef struct DebrisTabEntry {
   char pad0[0x2e];
   i8 particle_type;
-};
+} DebrisTabEntry;
 
 // FUNCTION: LEGOBATMAN 0x0057d4a0
 void AddVariableShotDebrisEffectTimed3(i32 effect, NUVEC *position,
@@ -1984,9 +1667,9 @@ void AddVariableShotDebrisEffectMtx3(i32 effect, NUVEC *position,
       emitter_orientation, particle_orientation, priority, 0);
 }
 
-struct nuvec_s;
+typedef struct nuvec_s nuvec_s;
 // GLOBAL: LEGOBATMAN 0x00ad3b60
-extern nuvec_s APIObjectZeroMomentumPC;
+extern struct nuvec_s APIObjectZeroMomentumPC;
 
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0057d5a0
@@ -2121,11 +1804,6 @@ i32 AddScaledVariableShotDebrisEffect5(i32 effect, NUVEC *position,
   return scaled;
 }
 
-void FUN_0055bb80(i32 index);
-i32 DebAlloc(void);
-void DebrisEmitterPos(i32 handle, f32 x, f32 y, f32 z);
-void DebrisStartOffset(i32 handle, f32 offset);
-
 // FUNCTION: LEGOBATMAN 0x0057d8b0
 void AddDebrisEffect(i32 *handle, i32 effect_index, f32 x, f32 y, f32 z) {
   i32 i;
@@ -2248,86 +1926,11 @@ void AddDebrisEffect(i32 *handle, i32 effect_index, f32 x, f32 y, f32 z) {
   debkeydata[key_index].allocation_locked = 0;
   effecttypes[effect_index].disabled = 0;
 }
-void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
-extern "C" void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
-void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 
-// GLOBAL: LEGOBATMAN 0x0095da90
-extern DEBRIS_INFO DebrisNullEffect;
-// GLOBAL: LEGOBATMAN 0x0095deb8
-extern i32 update_debris_enabled;
 // GLOBAL: LEGOBATMAN 0x0095debc
 extern i32 g_unk0095debc;
-// GLOBAL: LEGOBATMAN 0x0095dec0
-extern f32 g_debrisSetterF32;
-// GLOBAL: LEGOBATMAN 0x0095dec4
-extern i32 debrischunks;
-// GLOBAL: LEGOBATMAN 0x0095dec8
-extern i32 debrischunksglass;
-// GLOBAL: LEGOBATMAN 0x0095ded4
-extern i32 EDPP_SCALE_TYPES;
-// GLOBAL: LEGOBATMAN 0x0095ded8
-extern i32 EDPP_MAX_DMADEBTYPES;
-// GLOBAL: LEGOBATMAN 0x0095dedc
-extern i32 debrisseed;
 // GLOBAL: LEGOBATMAN 0x0095dee0
 extern i32 DebrisSuspendDrawObjectSwitch;
-// GLOBAL: LEGOBATMAN 0x0095dee4
-extern f32 debris_thinning_level;
-// GLOBAL: LEGOBATMAN 0x0095dee8
-extern i32 debris_detail_level;
-// GLOBAL: LEGOBATMAN 0x0095deec
-extern DEBRISGENERATOR g_gensorttab_95deec[13];
-// GLOBAL: LEGOBATMAN 0x0095df20
-extern DEBRISMOMENTUMADJUSTER g_gencodetab_95df20[7];
-// GLOBAL: LEGOBATMAN 0x0095df3c
-extern i32 g_unk0095df3c;
-// GLOBAL: LEGOBATMAN 0x0095df40
-extern i32 debris_update_delay;
-// GLOBAL: LEGOBATMAN 0x00a0f9d0
-extern DEBRIS_CHUNK_CONTROL *debris_chunk_controls;
-// GLOBAL: LEGOBATMAN 0x00a0f9d4
-extern i32 freedebchkptr;
-// GLOBAL: LEGOBATMAN 0x00a28c6c
-extern i32 debris_suspended;
-// GLOBAL: LEGOBATMAN 0x00a28c78
-extern f32 globaltime;
-// GLOBAL: LEGOBATMAN 0x00a28c7c
-extern f32 panelglobaltime;
-// GLOBAL: LEGOBATMAN 0x00a28c80
-extern f32 debris_render_global_time;
-// GLOBAL: LEGOBATMAN 0x00a28c84
-extern f32 debris_render_panel_time;
-// GLOBAL: LEGOBATMAN 0x00a28c88
-extern i32 globalframes;
-// GLOBAL: LEGOBATMAN 0x00a28c8c
-extern u32 debris_trash_space;
-// GLOBAL: LEGOBATMAN 0x00a28c90
-extern u32 debris_trash_size;
-// GLOBAL: LEGOBATMAN 0x00a28c94
-extern i32 debris_setup_called;
-// GLOBAL: LEGOBATMAN 0x00a28c98
-extern i32 DebrisArenaInitialized;
-// GLOBAL: LEGOBATMAN 0x00a28c9c
-extern nuvec_s *g_cameraEmitterPos;
-// GLOBAL: LEGOBATMAN 0x00a28ca0
-extern i16 *freedebkeys;
-// GLOBAL: LEGOBATMAN 0x00a28cac
-extern struct debris_part_header_s **DmaDebTypes;
-// GLOBAL: LEGOBATMAN 0x00a28cb0
-extern i32 maxdebkeys;
-// GLOBAL: LEGOBATMAN 0x00a28cb4
-extern i32 debinf_count;
-// GLOBAL: LEGOBATMAN 0x00a28cb8
-extern DEBRIS_INFO **debtab;
-// GLOBAL: LEGOBATMAN 0x00a28cbc
-extern DEBRIS_INFO *effecttypes;
-// GLOBAL: LEGOBATMAN 0x00a28cc0
-extern debris_key_s *debkeydata;
-// GLOBAL: LEGOBATMAN 0x00a28cc4
-extern DEBRISKEY *debris_keystack;
-// GLOBAL: LEGOBATMAN 0x00a28cc8
-extern DebScale *debscale;
 
 // GLOBAL: LEGOBATMAN 0x0095da90
 DEBRIS_INFO DebrisNullEffect = {"null",
@@ -2463,10 +2066,6 @@ i32 g_unk0095df3c = 6;
 i32 debris_update_delay = 3;
 // GLOBAL: LEGOBATMAN 0x00968c74
 extern f32 g_unk00968c74;
-// GLOBAL: LEGOBATMAN 0x00a0f9d0
-extern DEBRIS_CHUNK_CONTROL *debris_chunk_controls;
-// GLOBAL: LEGOBATMAN 0x00a0f9d4
-extern i32 freedebchkptr;
 // GLOBAL: LEGOBATMAN 0x00a28c6c
 i32 debris_suspended = 0;
 // GLOBAL: LEGOBATMAN 0x00a28c78
@@ -2488,7 +2087,7 @@ i32 debris_setup_called = 0;
 // GLOBAL: LEGOBATMAN 0x00a28c98
 i32 DebrisArenaInitialized = 0;
 // GLOBAL: LEGOBATMAN 0x00a28c9c
-nuvec_s *g_cameraEmitterPos = 0;
+struct nuvec_s *g_cameraEmitterPos = 0;
 // GLOBAL: LEGOBATMAN 0x00a28ca0
 i16 *freedebkeys = 0;
 // GLOBAL: LEGOBATMAN 0x00a28cac
@@ -2502,7 +2101,7 @@ DEBRIS_INFO **debtab = 0;
 // GLOBAL: LEGOBATMAN 0x00a28cbc
 DEBRIS_INFO *effecttypes = 0;
 // GLOBAL: LEGOBATMAN 0x00a28cc0
-debris_key_s *debkeydata = 0;
+struct debris_key_s *debkeydata = 0;
 // GLOBAL: LEGOBATMAN 0x00a28cc4
 DEBRISKEY *debris_keystack = 0;
 // GLOBAL: LEGOBATMAN 0x00a28cc8
