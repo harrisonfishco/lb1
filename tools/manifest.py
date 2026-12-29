@@ -114,8 +114,6 @@ LAYOUT_EXEMPT = {
         "one empty function 0x6fceb0 inside nu3dall_unk.cpp's run, whose callers did not see its body",
     "src/nu2api/nu3d/unk_006951b0.cpp":
         "holds ClampPositiveF32 0x695db0, which lies in unk_00696180.cpp's run",
-    "src/nu2api/nucore/nuerror_unk.cpp":
-        "20 matched functions in 2 runs of the exe with 6 functions of 1 other file between them",
     "src/nu2api/nusound/nusound3_include_unk.cpp":
         "15 matched functions in 2 runs of the exe with 12 functions of 4 other files between them",
 }

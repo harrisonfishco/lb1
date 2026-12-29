@@ -1,5 +1,4 @@
-// nu2api/nucore/pc/nuonline_pc.cpp: the PC layer under nuonline.cpp,
-// 0x006e26a0..0x006e26f0. Names from the Mac order.
+// The PC layer under nuonline.cpp.
 
 #include "../common.h"
 

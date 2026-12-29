@@ -1745,6 +1745,97 @@ void NuEdgeAAFilter::initResources() {
   program = Unk006fc310(2, g_unk008731b8, g_unk008930b0);
 }
 
+i32 Unk006fc310(i32 count, ...);
+
+struct Nu360DistortTex {
+  char pad0[0x74];
+  const void *image;
+  i32 size;
+  char pad1[0x80 - 0x7c];
+};
+
+extern u32 g_unk00895b70[], g_unk00895ca0[], g_unk00895d50[], g_unk00895eb8[];
+extern u32 g_unk008960a8[], g_unk00896208[], g_unk008962e0[], g_unk00896708[];
+extern u32 g_unk00896838[], g_unk008969a8[], g_unk00896a58[], g_unk00896b08[];
+extern u32 g_unk00896b98[], g_unk00896c48[], g_unk00896db8[], g_unk00896fd8[];
+extern u32 g_unk00897090[], g_unk008971b8[], g_unk008972b0[], g_unk008974f0[];
+extern u32 g_unk00897590[], g_unk008731b8[], g_unk008733b0[], g_unk00873458[];
+// GLOBAL: LEGOBATMAN 0x009a1df8
+extern u8 g_unk009a1df8[40];
+// GLOBAL: LEGOBATMAN 0x009a1dd8
+extern u8 g_unk009a1dd8[32];
+// GLOBAL: LEGOBATMAN 0x009a1db8
+extern u8 g_unk009a1db8[32];
+extern u8 g_unk009a1a80[];
+// GLOBAL: LEGOBATMAN 0x029dcd60
+extern i32 g_unk029dcd60;
+// GLOBAL: LEGOBATMAN 0x029dcd64
+extern i32 g_unk029dcd64;
+extern i32 g_unk029dcd58, g_unk029dcd5c;
+// GLOBAL: LEGOBATMAN 0x029dcd70
+extern i32 g_unk029dcd70;
+// GLOBAL: LEGOBATMAN 0x029dcd68
+extern i32 g_unk029dcd68;
+// GLOBAL: LEGOBATMAN 0x029dcd6c
+extern i32 g_unk029dcd6c;
+// GLOBAL: LEGOBATMAN 0x029dcd74
+extern i32 g_unk029dcd74;
+// GLOBAL: LEGOBATMAN 0x029dcd78
+extern i32 g_unk029dcd78;
+// GLOBAL: LEGOBATMAN 0x029dcd7c
+extern i32 g_unk029dcd7c;
+struct Unk6f5590Shaders;
+// GLOBAL: LEGOBATMAN 0x029dcd80
+extern Unk6f5590Shaders *g_unk029dcd80;
+// GLOBAL: LEGOBATMAN 0x029dcd84
+extern i32 g_unk029dcd84;
+// GLOBAL: LEGOBATMAN 0x029dcd88
+extern i32 g_unk029dcd88;
+extern i32 g_unk029dcd8c;
+extern i32 g_unk029dcd90;
+extern i32 g_unk029dcd94;
+
+// FUNCTION: LEGOBATMAN 0x006fcc80
+extern "C" void Nu360MtlInit(void) {
+  g_unk029dcd58 = Unk006fc310(2, g_unk00895b70, g_unk00895ca0);
+  if (PCDeviceHardwareVertexProcessingPC > 1) {
+    g_unk029dcd5c = Unk006fc310(2, g_unk00895d50, g_unk00895eb8);
+  } else {
+    g_unk029dcd5c = Unk006fc310(2, g_unk008960a8, g_unk00896208);
+  }
+  if (PCDeviceHardwareVertexProcessingPC > 1) {
+    g_unk029dcd60 = Unk006fc310(2, g_unk008962e0, g_unk00896838);
+  }
+  g_unk029dcd64 = Unk006fc310(2, g_unk008962e0, g_unk00896708);
+  if (PCDeviceHardwareVertexProcessingPC >= 4) {
+    g_unk029dcd6c = Unk006fc310(2, g_unk00896b98, g_unk00896db8);
+    g_unk029dcd68 = Unk006fc310(2, g_unk00896c48, g_unk00896db8);
+  } else {
+    g_unk029dcd6c = Unk006fc310(2, g_unk00896b98, g_unk00896fd8);
+    g_unk029dcd68 = Unk006fc310(2, g_unk00896c48, g_unk00896fd8);
+  }
+  g_unk029dcd70 = Unk006fc310(2, g_unk008969a8, g_unk00896a58);
+  g_unk029dcd74 = Unk006fc310(2, g_unk00873458, g_unk00896b08);
+  g_unk029dcd78 = Unk006fc310(2, g_unk00897090, g_unk008971b8);
+  if (PCDeviceHardwareVertexProcessingPC >= 4) {
+    g_unk029dcd7c = Unk006fc310(2, g_unk008731b8, g_unk008972b0);
+    (*(i32 *)&g_unk029dcd80) = Unk006fc310(2, g_unk008731b8, g_unk008733b0);
+  }
+  g_unk029dcd84 = Unk006fc310(2, g_unk008974f0, g_unk00897590);
+  PCDeviceCreateVertexDeclaration(g_unk009a1df8, (void **)&g_unk029dcd8c);
+  PCDeviceCreateVertexDeclaration(g_unk009a1dd8, (void **)&g_unk029dcd88);
+  PCDeviceCreateVertexDeclaration(g_unk009a1db8, (void **)&g_unk029dcd90);
+  Nu360DistortTex *tex = (Nu360DistortTex *)NuMemAllocFn(
+      0x80, SOURCE_DIR "\\nu2api\\nu3d\\pc\\numtl_dlist.cpp", 0x14d);
+  memset(tex, 0, 0x80);
+  tex->image = g_unk009a1a80;
+  tex->size = 0x338;
+  g_unk029dcd94 = NuTexCreateNative((nunativetex_s *)tex);
+}
+
+// FUNCTION: LEGOBATMAN 0x006fce60
+void FUN_006fce60(...) { Nu360MtlInit(); }
+
 extern f32 g_unk009a2288;
 extern f32 g_unk009a2284;
 // GLOBAL: LEGOBATMAN 0x029de3c8

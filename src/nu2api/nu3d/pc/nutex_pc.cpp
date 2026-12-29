@@ -11,7 +11,6 @@
 #include "../nulightstate_unk.h"
 #include "../nuqfnt.h"
 #include "../nurndrstat.h"
-#include "../nutex.h"
 #include "devicestatecache_unk.h"
 #include "pc_types.h"
 #include <d3d9.h>

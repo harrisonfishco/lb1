@@ -6269,7 +6269,7 @@ void FUN_007386e0(u32 flags, u32 *time, i32 arg2) {
   PFALIGN;
   void *m = (void *)PFPTR;
   PFPTR += 0x10;
-  NuPostFilterGen *r = m ? new (m) Unk897c70Filter() : 0;
+  NuPostFilterGen *r = m ? new (m) NuCopyFilter() : 0;
   (*(NuPostFilterGen **)&g_unk029f3e24) = r;
   g_unk029df984 = *time;
   Unk_006e4790((i32)time, arg2);

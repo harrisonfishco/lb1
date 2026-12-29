@@ -1,86 +1,9 @@
 #pragma once
-// Small header statics that every user TU gets its own out-of-line copy of:
-// VC8 emits a referenced static even when every call to it was inlined, and
-// the incremental link keeps the unreferenced COMDAT. Each copy is annotated
-// in its own .cpp by re-declaring the prototype under the annotation (as for
-// NuSinApprox in nutrig_unk.h). NuFabs/NuFdiv after saga nufloat.h; the other
-// names are unproven (the Mac inlines them all). The vector helpers take raw
-// float pointers so this header does not pull in the vector types.
-// The order is the exe's: VC8 emits the copies in the order written here.
+// The rest of the header statics: nuinline_scalar_unk.h explains them. A file
+// of nu3d also uses the blocks under NU3D_INLINES, which need the vector and
+// SSE types.
 
-#include "../nucore/common.h"
-#include "nufloat.h"
-
-static f32 NuFabs(f32 f) {
-  u32 bits = *(u32 *)&f & 0x7fffffff;
-  return *(f32 *)&bits;
-}
-
-static f32 NuFdiv(f32 a, f32 b) {
-  if (a == 0.0f || b == 0.0f)
-    return 0.0f;
-  return a / b;
-}
-
-// 22 bytes, a in eax, b on the stack: saga's NuAngSub with a >= 0x8000 test
-// (NuAngSub is a global on the Mac); emitted between NuFdiv and NuFsign. Name
-// unproven.
-static i32 NuAngSubInline(i32 a, i32 b) {
-  i32 d = (a - b) & 0xffff;
-  if (d >= 0x8000)
-    d -= 0x10000;
-  return d;
-}
-
-// -1, 0 or 1 (the global NuFsign has no 0 case).
-static f32 NuFsign(f32 f) {
-  if (f > 0.0f)
-    return 1.0f;
-  if (f < 0.0f)
-    return -1.0f;
-  return 0.0f;
-}
-
-#define POW2(x) ((x) * (x))
-#define POW3(x) ((x) * POW2(x))
-#define POW4(x) (POW2(x) * POW2(x))
-#define POW5(x) (POW2(x) * POW3(x))
-
-// 319 bytes. Mac `_NuASin` is a local 't' in many TUs; saga nutrig.h body,
-// with Batman's clamps compiled as NuFsign. The parenthesised products keep
-// faddp with negative constants.
-// numainfilter_gen_unk.cpp defines NUASIN_LINKAGE empty: other files call its
-// copy (0x006fcfc0).
-#ifndef NUASIN_LINKAGE
-#define NUASIN_LINKAGE static
-#endif
-NUASIN_LINKAGE i16 NuASin(f32 sin) {
-  f32 abs = NuFabs(sin);
-  f32 sqrt = NuFsqrt(1.0f - sin * sin);
-  f32 a = sqrt < abs ? sqrt : abs;
-  f32 b = NuFsign(abs - 0.70710677f);
-  f32 c = NuFsign(sin);
-  f32 d = b * c + c;
-  return (i16)((d * 0.785398f + (-1.0f * (b * c * a)) +
-                (-0.166667f * (b * c * a) * POW2(b * c * a)) +
-                (-0.075f * POW2(b * c * a) * POW3(b * c * a)) +
-                (-0.0446429f * POW3(b * c * a) * POW4(b * c * a)) +
-                (-0.0303819f * POW4(b * c * a) * POW5(b * c * a))) *
-               10430.4f);
-}
-
-// saga-pc's NuACos.
-static i16 NuACos(f32 cos) { return 0x4000 - NuASin(cos); }
-
-#undef POW2
-#undef POW3
-#undef POW4
-#undef POW5
-
-#include "nutrig_unk.h" // NuSinApprox, NuCosApprox: here in the exe's order
-
-// 11 bytes, v in eax; name unproven.
-static void NuVecZeroInline(f32 *v) { v[0] = v[1] = v[2] = 0.0f; }
+#include "nuinline_scalar_unk.h"
 
 // 23 bytes, dst in ecx, src in eax.
 static void NuVec4Copy(f32 *dst, f32 *src) {
@@ -127,6 +50,15 @@ static void NuVecScaleInline(f32 *dst, f32 *src, f32 s) {
   dst[2] = src[2] * s;
 }
 
+#ifdef NU3D_INLINES
+static __declspec(noinline) void Nu3dIncludesVecNeg(NUVEC *destination,
+                                                    const NUVEC *source) {
+  destination->x = -source->x;
+  destination->y = -source->y;
+  destination->z = -source->z;
+}
+#endif
+
 // Global vector functions (nuvec_unk.cpp) wrapped by the statics below; struct
 // tags only, so this header still needs no vector types.
 struct nuvec_s;
@@ -156,6 +88,70 @@ static void NuVecCrossInline(f32 *out, f32 *a, f32 *b) {
   NuVecCross((struct nuvec_s *)out, (struct nuvec_s *)a, (struct nuvec_s *)b);
 }
 
+#ifdef NU3D_INLINES
+static void AnimQuatNegate(f32 *q) {
+  _mm_store_ps(q, _mm_sub_ps(_mm_setzero_ps(), _mm_load_ps(q)));
+}
+
+static f32 Vec4Dot(const f32 *a, const f32 *o) {
+  __m128 b = _mm_mul_ps(_mm_load_ps(o), _mm_load_ps(a));
+  __m128 t = _mm_add_ps(_mm_shuffle_ps(b, b, 0x4e), b);
+  t = _mm_add_ss(_mm_shuffle_ps(t, t, 0xb1), t);
+  return t.m128_f32[0];
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp
+static void AnimQuatAlign(f32 *quat, const f32 *reference) {
+  if (Vec4Dot(reference, quat) < 0.0f) {
+    AnimQuatNegate(quat);
+  }
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp (AnimQuatLerp)
+static void AnimQuatLerp(f32 *out, const f32 *a, const f32 *b, f32 fraction) {
+  _mm_store_ps(out,
+               _mm_add_ps(_mm_mul_ps(_mm_sub_ps(_mm_load_ps(b), _mm_load_ps(a)),
+                                     _mm_set1_ps(fraction)),
+                          _mm_load_ps(a)));
+}
+
+static void VuVecNormaliseSse(f32 *out, f32 *src_) {
+  __m128 v = _mm_load_ps(src_);
+  __m128 sq = _mm_mul_ps(v, v);
+  __m128 t = _mm_add_ps(_mm_shuffle_ps(sq, sq, 0x4e), sq);
+  t = _mm_add_ps(_mm_shuffle_ps(t, t, 0xb1), t);
+  __m128 inv = _mm_div_ss(_mm_load_ps((f32 *)&vumtx_identity), _mm_sqrt_ss(t));
+  _mm_store_ps(out, _mm_mul_ps(_mm_shuffle_ps(inv, inv, 0), v));
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp (NuQuatMulAligned)
+static void NuQuatMulAligned(f32 *out, const f32 *parent, const f32 *rotation) {
+  __m128 p = _mm_load_ps(parent);
+  __m128 q = _mm_load_ps(rotation);
+  __m128 a = _mm_mul_ps(q, p);
+  q = _mm_shuffle_ps(q, q, 0x1b);
+  __m128 b = _mm_mul_ps(q, p);
+  q = _mm_shuffle_ps(q, q, 0xb1);
+  __m128 c = _mm_mul_ps(q, p);
+  a = _mm_sub_ps(_mm_setzero_ps(), a);
+  q = _mm_shuffle_ps(q, q, 0x1b);
+  __m128 d = _mm_mul_ps(q, p);
+  c = _mm_shuffle_ps(c, c, 0x36);
+  d = _mm_shuffle_ps(d, d, 0x6c);
+  b = _mm_shuffle_ps(b, b, 0xb4);
+  __m128 t0 = _mm_unpacklo_ps(b, c);
+  __m128 t1 = _mm_unpacklo_ps(d, a);
+  b = _mm_unpackhi_ps(b, c);
+  d = _mm_unpackhi_ps(d, a);
+  c = _mm_movelh_ps(b, d);
+  a = _mm_movelh_ps(t0, t1);
+  a = _mm_add_ps(a, _mm_movehl_ps(t1, t0));
+  a = _mm_add_ps(a, c);
+  d = _mm_movehl_ps(d, b);
+  _mm_store_ps(out, _mm_sub_ps(a, d));
+}
+#endif
+
 // 29 bytes, a in ecx, b in eax; name unproven.
 static f32 NuVecDotInline(f32 *a, f32 *b) {
   return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -173,6 +169,15 @@ static f32 NuVecMagInline(f32 *v) {
   return NuFsqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
 }
 
+#ifdef NU3D_INLINES
+static void NuVec4AbsPrivate(f32 *out, const f32 *in) {
+  NuVec4FabsStore(out[0], in[0]);
+  NuVec4FabsStore(out[1], in[1]);
+  NuVec4FabsStore(out[2], in[2]);
+  NuVec4FabsStore(out[3], in[3]);
+}
+#endif
+
 static void NuVecMinInline(f32 *out, f32 *a, f32 *b) {
   NuVecMin((struct nuvec_s *)out, (struct nuvec_s *)a, (struct nuvec_s *)b);
 }
@@ -180,6 +185,27 @@ static void NuVecMinInline(f32 *out, f32 *a, f32 *b) {
 static void NuVecMaxInline(f32 *out, f32 *a, f32 *b) {
   NuVecMax((struct nuvec_s *)out, (struct nuvec_s *)a, (struct nuvec_s *)b);
 }
+
+#ifdef NU3D_INLINES
+static void NuMtxCopyRaw(f32 *dst, f32 *src) {
+  dst[0] = src[0];
+  dst[1] = src[1];
+  dst[2] = src[2];
+  dst[3] = src[3];
+  dst[4] = src[4];
+  dst[5] = src[5];
+  dst[6] = src[6];
+  dst[7] = src[7];
+  dst[8] = src[8];
+  dst[9] = src[9];
+  dst[10] = src[10];
+  dst[11] = src[11];
+  dst[12] = src[12];
+  dst[13] = src[13];
+  dst[14] = src[14];
+  dst[15] = src[15];
+}
+#endif
 
 // 128 bytes, dst in ecx, src in eax; name unproven.
 static void NuMtxCopyInline(f32 *dst, f32 *src) {
@@ -222,6 +248,36 @@ static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m) {
                     (struct numtx_s *)m);
 }
 
+#ifdef NU3D_INLINES
+static void VisibilityTransformFour(NUVEC4 *out, NUVEC *point, NUMTX *matrix) {
+  out->x = matrix->m10 * point->y + point->x * matrix->m00 +
+           matrix->m20 * point->z + matrix->m30;
+  out->y = matrix->m01 * point->x + matrix->m11 * point->y +
+           matrix->m21 * point->z + matrix->m31;
+  out->z = matrix->m02 * point->x + matrix->m12 * point->y +
+           matrix->m22 * point->z + matrix->m32;
+  out->w = matrix->m03 * point->x + matrix->m13 * point->y +
+           matrix->m23 * point->z + matrix->m33;
+}
+
+static void Unk_006fd8f0(NUVEC *output, const NUVEC *input,
+                         const NUMTX *matrix) {
+  f32 x =
+      input->x * matrix->m00 + input->y * matrix->m10 + input->z * matrix->m20;
+  f32 y =
+      input->x * matrix->m01 + input->y * matrix->m11 + input->z * matrix->m21;
+  f32 z =
+      input->x * matrix->m02 + input->y * matrix->m12 + input->z * matrix->m22;
+  output->z = z;
+  output->x = x;
+  output->y = y;
+}
+
+static void Unk_006fd950(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
+  NuMtxMulArrayVU0(out, left, right, count);
+}
+#endif
+
 // 29 bytes, m in eax, v in ecx: row 3 = v, then w = 1. The copy has to be the
 // inlined NuVec4Copy: written out, the dead v[3] store is dropped. Name
 // unproven.
@@ -230,63 +286,6 @@ static void NuMtxSetTransInline(f32 *m, f32 *v) {
   m[15] = 1.0f;
 }
 
-// 105 bytes, colour in eax: store an ABGR colour into the current 2D prim
-// vertex (*g_unk029dcd34)->colour, as ARGB when g_unk029dcc13 is set, else
-// with each channel halved (0x80 = full). Mac: local `_NuPrim2DAddCLR` in 9
-// TUs, same body; 9 copies here too.
-struct Unk029dcd34 {
-  f32 x, y, z; // 0x00
-  u32 colour;  // 0x0c
-  f32 u, v;    // 0x10
-};
-
-// GLOBAL: LEGOBATMAN 0x029dcc13
-extern u8 g_unk029dcc13;
-// GLOBAL: LEGOBATMAN 0x029dcd34
-extern struct Unk029dcd34 **g_unk029dcd34;
-// GLOBAL: LEGOBATMAN 0x029dcd38
-extern i32 g_unk029dcd38; // 2D prim vertex count
-// GLOBAL: LEGOBATMAN 0x029dcd40
-extern i32 g_unk029dcd40; // coordinate-system stack depth
-// GLOBAL: LEGOBATMAN 0x00b0bab8
-extern i32 g_unk00b0bab8[];
-
-void FUN_006ef3d0(i32 cs); // Mac: NuPrimSetCoordinateSystem at this spot
-
-static void NuPrim2DAddCLR(u32 c) {
-  if (g_unk029dcc13)
-    (*g_unk029dcd34)->colour = ((c >> 16) & 0xff) + ((c & 0xff) << 16) +
-                               (c & 0xff000000) + (c & 0xff00);
-  else
-    (*g_unk029dcd34)->colour = ((c >> 1) & 0x7f00) + ((c & 0xfe) << 15) +
-                               ((c >> 17) & 0x7f) + (c & 0xff000000);
-}
-
-// 22 bytes: the current 2D prim vertex's uv. Name unproven.
-static void NuPrim2DAddUVInline(f32 u, f32 v) {
-  struct Unk029dcd34 *vtx = *g_unk029dcd34;
-  vtx->u = u;
-  vtx->v = v;
-}
-
-// 51 bytes: the current 2D prim vertex's position, then the next vertex
-// (Mac NuPrim2DAddXYZ is global; these are per-TU copies). Name unproven.
-static void NuPrim2DAddXYZInline(f32 x, f32 y, f32 z) {
-  (*g_unk029dcd34)->x = x;
-  (*g_unk029dcd34)->y = y;
-  (*g_unk029dcd34)->z = z;
-  (*g_unk029dcd34)++;
-  g_unk029dcd38++;
-}
-
-// 15 bytes, cs in eax: push a coordinate system. Name unproven.
-static void NuPrimPushCoordSystemInline(i32 cs) {
-  g_unk029dcd40++;
-  FUN_006ef3d0(cs);
-}
-
-// 28 bytes: pop back to the previous coordinate system. Name unproven.
-static void NuPrimPopCoordSystemInline(void) {
-  g_unk029dcd40--;
-  FUN_006ef3d0(g_unk00b0bab8[g_unk029dcd40]);
-}
+#ifndef NU3D_INLINES // nu3d has members of its own before these
+#include "nuinline_prim_unk.h"
+#endif

@@ -5,6 +5,7 @@
 #include "../../../batman/pcsettings_unk.h"
 #include "../../nufile/nupsfile.h"
 #include "../common.h"
+#include "../nuapi_unk.h"
 #include "../nustring.h"
 #include "../nustub.h"
 #include "../nuthread.h"
@@ -558,11 +559,6 @@ void NuThreadSignalRecieve(i32 thread) {
 void NuThreadSignalRecieveTimeout(i32 thread, i32 timeout) {
   WaitForSingleObject(g_nuThreads[thread].signal, timeout);
 }
-
-typedef struct nutime_s {
-  u32 low;
-  i32 high;
-} NUTIME;
 
 void NuTimeGet(NUTIME *t);
 float NuTimeSeconds(NUTIME *t);

@@ -676,8 +676,6 @@ fn	46b352ef59261434e8b94aee237c6167	src/nu2api/nu3d/nu3dall_unk.cpp	int __cdecl 
 fn	e531d418a6ea182882ac5cdf331a8de3	src/nu2api/nu3d/nu3dall_unk.cpp	int __cdecl Unk_00729d50_Ang(float)
 fn	1877d799b97f6f2cfc0b2c6461c2bf4a	src/nu2api/nu3d/nu3dall_unk.cpp	public: __thiscall NuDataPort<struct NuFramebuffer *>::NuDataPort<struct NuFramebuffer *>(void)
 fn	ca86bba26cebdf46d7e1faf33c139ac5	src/nu2api/nu3d/nu3dall_unk.cpp	public: __thiscall NuDataPort<struct NuProxyAttachment *>::NuDataPort<struct NuProxyAttachment *>(void)
-fn	f3179f76ec27b8a56b571ab565de7e13	src/nu2api/nu3d/nu3dall_unk.cpp	public: __thiscall NuDataPortManager::NuDataPortManager(void)
-fn	bf04d5e65616f6258b1960b79047edd9	src/nu2api/nu3d/nu3dall_unk.cpp	public: __thiscall NuDataPortManager::~NuDataPortManager(void)
 fn	290d8f7753652db9b1b511c573f77839	src/nu2api/nu3d/nu3dall_unk.cpp	public: __thiscall NuMotionFilterGen::NuMotionFilterGen(int)
 fn	a191b8297a779e66c6b40d2c8327989b	src/nu2api/nu3d/nu3dall_unk.cpp	public: __thiscall NuSpeedBlurConstants::NuSpeedBlurConstants(struct NuSpeedBlurFilterGen *)
 fn	977e8dc89a249a09363eb1916668d6b0	src/nu2api/nu3d/nu3dall_unk.cpp	public: __thiscall PostVuVec::PostVuVec(float, float, float, float)
@@ -691,8 +689,6 @@ fn	b8d9093e7f257134d2ee70fbfaffb359	src/nu2api/nu3d/nu3dall_unk.cpp	public: __th
 fn	8393a03ad4ab4e0d7e67c0f5763ae1fc	src/nu2api/nu3d/nu3dall_unk.cpp	public: float __thiscall PostVuVec::Dot(struct PostVuVec const &) const
 fn	f2b26ca5cc535058f3cf3836daa9b38b	src/nu2api/nu3d/nu3dall_unk.cpp	public: int __thiscall Unk_006feed0_s::GetUnused(void)
 fn	7daba85b7de7a0e06bfa2e67318d6723	src/nu2api/nu3d/nu3dall_unk.cpp	public: struct ClipV4 & __thiscall ClipV4::operator=(struct ClipV4 const &)
-fn	f558ff6970add37f74190edd34af483a	src/nu2api/nu3d/nu3dall_unk.cpp	public: struct NuDataPortEntry * __thiscall NuDataPort<struct NuFramebuffer *>::unregister(void)
-fn	0a1e4faccce3231998733ec9638b4607	src/nu2api/nu3d/nu3dall_unk.cpp	public: struct NuDataPortEntry * __thiscall NuDataPort<struct NuProxyAttachment *>::unregister(void)
 fn	a741e2ca724406213284c77b7ce76ea3	src/nu2api/nu3d/nu3dall_unk.cpp	public: struct PostVuVec & __thiscall PostVuVec::Set(struct PostVuVec const &)
 fn	542817dfc94158061679303c0565882d	src/nu2api/nu3d/nu3dall_unk.cpp	public: struct PostVuVec __thiscall PostVuVec::operator+(struct PostVuVec const &) const
 fn	7c756250ab9baffe4773d2146bd197f5	src/nu2api/nu3d/nu3dall_unk.cpp	public: struct PostVuVec __thiscall PostVuVec::operator-(struct PostVuVec const &) const
@@ -872,7 +868,13 @@ pp	54cfab50074ab80c966e210ab02d7c15	src/lib/libvorbis/lib/vorbisfile.c	ifdef DEB
 pp	1c77d90b0f34e10377a674d391bb777f	src/nu2api/nu3d/numtl_unk.cpp	if 0
 pp	b66532ef96aaef78b317cbf2083f5a58	src/nu2api/nu3d/unk_005941e0.cpp	ifndef MIN
 pp	d6723d7502905f0fbc33e98fe5bcd66f	src/nu2api/nu3d/unk_00734e80.cpp	if 0
-pp	296b86677fd70651ea0f3daf378a95ea	src/nu2api/numath/nuinline_fn_unk.h	ifndef NUASIN_LINKAGE
+pp	55faf6876e047ee2f68bde3fcedfbd61	src/nu2api/numath/nuinline_fn_unk.h	ifdef NU3D_INLINES
+pp	6b13a5a2422b005ef94628fe94739dcd	src/nu2api/numath/nuinline_fn_unk.h	ifdef NU3D_INLINES
+pp	6ee908195ed9a51a7c069035b9c944a7	src/nu2api/numath/nuinline_fn_unk.h	ifdef NU3D_INLINES
+pp	90a54cfb5f0cf950aa1b5bb37d2318da	src/nu2api/numath/nuinline_fn_unk.h	ifdef NU3D_INLINES
+pp	fdac261b3ab718b1f9a85a5970ffdd84	src/nu2api/numath/nuinline_fn_unk.h	ifdef NU3D_INLINES
+pp	c086e02ed30c756afc3bfc374d4fdc01	src/nu2api/numath/nuinline_fn_unk.h	ifndef NU3D_INLINES
+pp	296b86677fd70651ea0f3daf378a95ea	src/nu2api/numath/nuinline_scalar_unk.h	ifndef NUASIN_LINKAGE
 pp	5820c4688859aadd7cbf7bd633227760	src/nu2api/numath/nutrig_unk.h	ifndef NUSINAPPROX_LINKAGE
 pp	95585de00f428569e80780d9704fb89d	src/nu2api/numath/nuvec_unk.cpp	#define NUMTX_GET_ROW_VEC(mtx, row) ((nuvec_s *)&((mtx)[0].m##row##0))
 pp	97bf6f4da0a30aa18b0f9be70fed909c	src/nu2api/numusic/sfx_unk.c	ifndef MAX
@@ -1908,6 +1910,8 @@ ref	gog:864ed0:_nu_wind_phase_scale	src/nu2api/nu3d/nu3dall_unk.cpp	_nu_wind_pha
 ref	steam:864ed0:_nu_wind_phase_scale	src/nu2api/nu3d/nu3dall_unk.cpp	_nu_wind_phase_scale
 ref	gog:73ce00:_sprintf_s	src/nu2api/nu3d/nu3dall_unk.cpp	_sprintf_s
 ref	steam:73ce00:_sprintf_s	src/nu2api/nu3d/nu3dall_unk.cpp	_sprintf_s
+ref	gog:897c70:??_7NuCopyFilter@@6B@	src/nu2api/nu3d/nu3dall_unk.cpp	const NuCopyFilter::`vftable'
+ref	steam:897c70:??_7NuCopyFilter@@6B@	src/nu2api/nu3d/nu3dall_unk.cpp	const NuCopyFilter::`vftable'
 ref	gog:89835c:??_7NuDeferredFilter@@6B@	src/nu2api/nu3d/nu3dall_unk.cpp	const NuDeferredFilter::`vftable'
 ref	steam:89835c:??_7NuDeferredFilter@@6B@	src/nu2api/nu3d/nu3dall_unk.cpp	const NuDeferredFilter::`vftable'
 ref	gog:897e34:??_7NuDeferredFilterGen@@6B@	src/nu2api/nu3d/nu3dall_unk.cpp	const NuDeferredFilterGen::`vftable'
@@ -1936,8 +1940,6 @@ ref	gog:89830c:??_7NuSpeedBlurFilter@@6B@	src/nu2api/nu3d/nu3dall_unk.cpp	const 
 ref	steam:89830c:??_7NuSpeedBlurFilter@@6B@	src/nu2api/nu3d/nu3dall_unk.cpp	const NuSpeedBlurFilter::`vftable'
 ref	gog:897cd4:??_7NuSpeedBlurFilterGen@@6B@	src/nu2api/nu3d/nu3dall_unk.cpp	const NuSpeedBlurFilterGen::`vftable'
 ref	steam:897cd4:??_7NuSpeedBlurFilterGen@@6B@	src/nu2api/nu3d/nu3dall_unk.cpp	const NuSpeedBlurFilterGen::`vftable'
-ref	gog:897c70:??_7Unk897c70Filter@@6B@	src/nu2api/nu3d/nu3dall_unk.cpp	const Unk897c70Filter::`vftable'
-ref	steam:897c70:??_7Unk897c70Filter@@6B@	src/nu2api/nu3d/nu3dall_unk.cpp	const Unk897c70Filter::`vftable'
 ref	gog:6fcf50:?NuFdiv@@YAMMM@Z	src/nu2api/nu3d/nu3dall_unk.cpp	float __cdecl NuFdiv(float, float)
 ref	steam:6fcf50:?NuFdiv@@YAMMM@Z	src/nu2api/nu3d/nu3dall_unk.cpp	float __cdecl NuFdiv(float, float)
 ref	gog:6fd120:?NuSinApprox@@YAMH@Z	src/nu2api/nu3d/nu3dall_unk.cpp	float __cdecl NuSinApprox(int)

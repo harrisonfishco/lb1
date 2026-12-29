@@ -10,6 +10,7 @@
 #include "../numath/nuvec.h"
 #include "../numath/nuvec4.h"
 #include "nu3d_types.h"
+#include "nudataportmanager_unk.h"
 #include "nupostfilter_gen_unk.h"
 #include "nuspecial.h"
 #include "shader_alloc_unk.h"
@@ -77,33 +78,6 @@ struct NuFramebuffer;
 struct NuProxyAttachment;
 
 // 12-byte port entry; only the reference count is evidenced.
-
-// Entries first.
-
-// Mac NuDataPort<T>: {index, manager}; the Mac assert in unregister is
-// compiled out here.
-template <class T> class NuDataPort {
-public:
-  NuDataPort() : index(-1), manager(0) {}
-  ~NuDataPort() {
-    if (index >= 0)
-      unregister();
-  }
-  NuDataPortEntry *unregister() {
-    NuDataPortEntry *e = &manager->ports[index];
-    e->refs += -1;
-    return e;
-  }
-  void registerData(char const *name, T data, NuDataPortManager &mgr) {
-    if (index >= 0)
-      unregister();
-    manager = &mgr;
-    index = mgr.registerPort(name, data);
-  }
-
-  i32 index;                  // 0x00
-  NuDataPortManager *manager; // 0x04
-};
 
 struct NuMotionFilterGen : NuPostFilterGen {
   NuMotionFilterGen();
@@ -318,23 +292,22 @@ void NuMainFilterGen::render() {
 
 // FUNCTION: LEGOBATMAN 0x00728fe0
 void NuMotionFilterGen::destroyResources() {
-  out_framebuffer.unregister();
-  color_buffer.unregister();
-  velocity_buffer.unregister();
-  depth_buffer.unregister();
+  out_framebuffer.manager->Release(out_framebuffer.index);
+  color_buffer.manager->Release(color_buffer.index);
+  velocity_buffer.manager->Release(velocity_buffer.index);
+  depth_buffer.manager->Release(depth_buffer.index);
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuMotionFilterGen::render)
 // FUNCTION: LEGOBATMAN 0x00729030
 void NuMotionFilterGen::render() {
   NuFramebuffer *output =
-      (NuFramebuffer *)out_framebuffer.manager->ports[out_framebuffer.index]
-          .u00;
+      (NuFramebuffer *)out_framebuffer.manager->GetData(out_framebuffer.index);
   NuProxyAttachment *color =
-      (NuProxyAttachment *)color_buffer.manager->ports[color_buffer.index].u00;
+      (NuProxyAttachment *)color_buffer.manager->GetData(color_buffer.index);
   NuProxyAttachment *velocity =
-      (NuProxyAttachment *)velocity_buffer.manager->ports[velocity_buffer.index]
-          .u00;
+      (NuProxyAttachment *)velocity_buffer.manager->GetData(
+          velocity_buffer.index);
   if (!color->resolved) {
     Unk_006e5f60(color->kind, color->enabled);
     color->resolved = true;
@@ -382,7 +355,7 @@ void NuMotionFilterGen::render() {
   color->kind = 4;
   color->enabled = true;
   color->resolved = false;
-  color_buffer.manager->ports[color_buffer.index].u00 = (u32)color;
+  color_buffer.manager->SetData(color_buffer.index, color);
 }
 
 // The platform filters derived from the *Gen classes, constructed here with
@@ -447,11 +420,6 @@ struct NuEdgeAAFilter : NuEdgeAAFilterGen {
   PC_EFFECT_SURFACE attachment; // 0x0c
 };
 
-// The base's constructor is implicit: its copy is emitted here, and its members
-// are in unk_00702160.cpp.
-// SYNTHETIC: LEGOBATMAN 0x00702160 NuEdgeAAFilterGen::NuEdgeAAFilterGen
-// SYNTHETIC: LEGOBATMAN 0x00702170 NuEdgeAAFilterGen::`scalar deleting destructor'
-
 // SYNTHETIC: LEGOBATMAN 0x007293f0 NuEdgeAAFilter::~NuEdgeAAFilter
 
 // FUNCTION: LEGOBATMAN 0x00729390
@@ -469,7 +437,7 @@ inline NuDeferredFilter::~NuDeferredFilter() {}
 
 // SYNTHETIC: LEGOBATMAN 0x007294d0 NuDeferredFilter::`scalar deleting destructor'
 
-// SYNTHETIC: LEGOBATMAN 0x007294f0 Unk897c70Filter::`scalar deleting destructor'
+// SYNTHETIC: LEGOBATMAN 0x007294f0 NuCopyFilter::`scalar deleting destructor'
 
 // GLOBAL: LEGOBATMAN 0x029f3e04
 extern NuPostFilterGen *g_filterParams;

@@ -1,6 +1,4 @@
-// nu2api/nucore/pc/nuvideo_pc.cpp: 0x006e2ab0..0x006e2ae0, between nuerror
-// and bgproc. Mac order: NuVideoSetSwapModePS, NuVideoSetBrightnessPS,
-// NuVideoGetRetraceRatePS.
+// The PC layer under nuvideo.cpp.
 
 #include "../nuapi_unk.h"
 

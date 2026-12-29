@@ -8,6 +8,7 @@
 #include "../numath/numtx_api.h"
 #include "../numath/nuvec.h"
 #include "nu3d_types.h"
+#include "nudataportmanager_unk.h"
 #include "nulightstate_unk.h"
 #include "nupostfilter_gen_unk.h"
 
@@ -28,6 +29,11 @@ f32 g_unk009a233c = 0.005f;
 f32 g_unk009a2340 = 110.0f;
 // GLOBAL: LEGOBATMAN 0x009a2344
 f32 g_unk009a2344 = 1.0f;
+
+// FUNCTION: LEGOBATMAN 0x00702160
+NuEdgeAAFilterGen::NuEdgeAAFilterGen() {}
+
+// SYNTHETIC: LEGOBATMAN 0x00702170 NuEdgeAAFilterGen::`scalar deleting destructor'
 
 // FUNCTION: LEGOBATMAN 0x00702190
 void NuEdgeAAFilterGen::initResources() {}
@@ -92,16 +98,16 @@ i32 NuDataPortManager::registerPort(const char *name, void *value) {
   NuDataPortEntry *end = ports + 256;
   NuDataPortEntry *p;
   for (p = ports; p < end; p++) {
-    if (p->refs > 0 && p->u04 == h) {
-      p->u00 = (i32)value;
+    if (p->refs > 0 && p->hash == h) {
+      p->data = value;
       return p - ports;
     }
   }
   for (p = ports; p < end; p++) {
     if (p->refs == 0) {
       p->refs++;
-      p->u04 = h;
-      p->u00 = (i32)value;
+      p->hash = h;
+      p->data = value;
       return p - ports;
     }
   }
@@ -113,7 +119,7 @@ i32 NuDataPortManager::FUN_00702340(const char *name) {
   i32 h = FUN_007021e0(NuStrLen(name), (const i16 *)name);
   NuDataPortEntry *end = ports + 256;
   for (NuDataPortEntry *p = ports; p < end; p++) {
-    if (p->refs > 0 && p->u04 == h)
+    if (p->refs > 0 && p->hash == h)
       return p - ports;
   }
   return -1;

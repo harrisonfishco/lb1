@@ -25,7 +25,7 @@ struct Unk006fe540Shaders {
 };
 
 struct NuPostFilterGen {
-  NuPostFilterGen() : enabled(false) {}
+  NuPostFilterGen();
   virtual ~NuPostFilterGen() {}
   virtual void initResources();
   virtual void destroyResources();
@@ -42,6 +42,7 @@ struct NuPostFilterGen {
 
 struct NuPostFilter : NuPostFilterGen {
   NuPostFilter();
+  virtual ~NuPostFilter() {}
   i32 program; // 0x08
   static void copy(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst,
                    i32 dst_level, nushaderprogram_s *program,
@@ -73,6 +74,7 @@ struct NuBloomParameters { // only the fields used
 
 struct NuMainFilterGen : NuPostFilterGen {
   NuMainFilterGen();
+  virtual ~NuMainFilterGen() {}
   virtual void initResources();
   virtual void destroyResources();
   virtual void render();
@@ -134,6 +136,7 @@ struct NuMainFilterGen : NuPostFilterGen {
 
 struct NuMotionAccumFilterGen : NuPostFilterGen {
   NuMotionAccumFilterGen();
+  virtual ~NuMotionAccumFilterGen() {}
   virtual void initResources();
   virtual void destroyResources();
   virtual void initTextureResources(i32 width, i32 height);
@@ -164,6 +167,7 @@ struct NuSpeedBlurCam {
 
 struct NuSpeedBlurFilterGen : NuPostFilterGen {
   NuSpeedBlurFilterGen();
+  virtual ~NuSpeedBlurFilterGen() {}
   virtual void initResources();
   virtual void destroyResources();
   virtual void initTextureResources(i32 width, i32 height);
@@ -202,6 +206,8 @@ struct NuProcessColourFilterGen : NuPostFilterGen {
 };
 
 struct NuEdgeAAFilterGen : NuPostFilterGen {
+  NuEdgeAAFilterGen();
+  virtual ~NuEdgeAAFilterGen() {}
   virtual void initResources();
   virtual void destroyResources();
   virtual void initTextureResources(i32 width, i32 height);
@@ -224,6 +230,7 @@ struct NuSSAOFilterGen : NuPostFilterGen {
 
 struct NuDeferredFilterGen : NuPostFilterGen {
   NuDeferredFilterGen();
+  virtual ~NuDeferredFilterGen() {}
   virtual void initResources();
   virtual void destroyResources();
   virtual void initTextureResources(i32 width, i32 height);
@@ -267,8 +274,8 @@ struct NuDeferredFilter : NuDeferredFilterGen {
 };
 
 // Vtable 0x897c70, bodies in numainfilter_gen_unk.cpp.
-struct Unk897c70Filter : NuPostFilterGen {
-  Unk897c70Filter();
+struct NuCopyFilter : NuPostFilterGen {
+  NuCopyFilter();
   virtual void initResources();
   virtual void destroyResources();
   virtual void reset();
