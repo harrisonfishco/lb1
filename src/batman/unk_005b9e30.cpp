@@ -3,6 +3,7 @@
 
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
@@ -870,7 +871,7 @@ typedef struct LEVERUSER_s {
   u8 padb68[0xb82 - 0xb68];
   u8 bb82; // 0xb82
   u8 padb83[0x112c - 0xb83];
-  Unk_GameObject112c *pad; // 0x112c
+  GAMEPAD_s *pad; // 0x112c
   u8 pad1130[0x1144 - 0x1130];
   u8 *p1144; // 0x1144
   u8 pad1148[0x1420 - 0x1148];
@@ -988,7 +989,7 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
   }
   if (lever == NULL)
     return;
-  if (!(obj->pad->buttons8 & g_unk0095f730) &&
+  if (!(obj->pad->buttons_pressed & g_unk0095f730) &&
       !NetCharMatches((struct NetCharView *)obj, g_unk00960540))
     return;
   obj->context = g_unk00960540;

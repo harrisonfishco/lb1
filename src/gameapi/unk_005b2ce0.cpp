@@ -9,6 +9,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
+#include "gamepads_unk.h"
 #include "gizmo_unk.h"
 // The rest of this TU is the Mac's Spinner file (GizSpinner_Load 0x5b30f0 ..
 // Spinner_RegisterGizmo 0x5b6b00); callbacks named by their RegisterGizmo
@@ -753,7 +754,7 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 // FUNCTION: LEGOBATMAN 0x005b45e0
 void GizSpinner_PushFail(GameObject_s *object, SPINNER *unused) {
   nuvec_s position;
-  NewBuzzFrames(object->p112c->pad0, 1, 0);
+  NewBuzzFrames(object->p112c->pad, 1, 0);
   position.x = ((SPINNER *)object->techno)->position.x;
   position.y = ((SPINNER *)object->techno)->position.y +
                (qrand() * (1.0f / 65535.0f) * 0.25f + 0.15f);
@@ -1273,7 +1274,7 @@ static void FUN_005b5230(SPINNER *spinner, BOLT_s *bolt, u8 *hit_flags) {
     Bolt_AddDeflectedBolt((bolt_s *)bolt, &bolt->velocity, &bolt->normal,
                           hit_flags);
   }
-  NewRumble(owner->p112c->pad0, 0.5f, 0);
+  NewRumble(owner->p112c->pad, 0.5f, 0);
   Bolt_PlayHitSfx((bolt_s *)bolt);
 }
 
@@ -1775,7 +1776,7 @@ void GizSpinners_Update(void *world_ptr, void *unused, f32 dt) {
       spinner->flagsaa |= 0x40;
       player = FUN_005b2f60(spinner);
       if (player != NULL)
-        NewRumble(player->p112c->pad0, 0.8f, 0);
+        NewRumble(player->p112c->pad, 0.8f, 0);
     }
     if (output != -1) {
       if (spinner->f90 == 0.0f && !spinner->paused &&

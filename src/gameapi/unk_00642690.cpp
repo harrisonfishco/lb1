@@ -948,7 +948,7 @@ void SuperCarry_PickUpBlowUp(GameObject_s *obj) {
   SUPERCARRY_OBJ(obj)->flags &= ~0x800000;
   SUPERCARRY_OBJ(obj)->flags &= ~0x4000;
   PlatOnOff(SUPERCARRY_OBJ(obj)->platform, 0);
-  NewBuzzFrames(obj->p112c->pad0, 1, 0);
+  NewBuzzFrames(obj->p112c->pad, 1, 0);
   GameAudio_PlaySfx(0x92, &SUPERCARRY_OBJ(obj)->pos, 0, 0);
   PlayGruntSfx(obj);
 }
@@ -1858,7 +1858,7 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
       }
       if (event) {
         object->context_variant_flags |= 0x40;
-        NewBuzzFrames(object->p112c->pad0, 1, 0);
+        NewBuzzFrames(object->p112c->pad, 1, 0);
         FUN_00643d10((char *)object, &position.x, 0.1f);
         if (SuperCarry_PutDownDrop != 0) {
           if (!FUN_00642e40(
@@ -1891,14 +1891,14 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
           }
         }
         if (g_unk00ad10a8 != 0) {
-          if (object->p112c->buttons8 & g_unk0095f72c) {
+          if (object->p112c->buttons_pressed & g_unk0095f72c) {
             throw_object = 1;
-          } else if (object->p112c->buttons8 & g_unk0095f730) {
+          } else if (object->p112c->buttons_pressed & g_unk0095f730) {
             put_down = 1;
           }
-        } else if (object->p112c->buttons8 & g_unk0095f730) {
+        } else if (object->p112c->buttons_pressed & g_unk0095f730) {
           if (g_unk00ad10b0 != 0 || g_unk00ad10ac != 0) {
-            if (object->p112c->f28 > 0.0f) {
+            if (object->p112c->input_magnitude > 0.0f) {
               throw_object = 1;
             } else {
               put_down = 1;
@@ -1955,7 +1955,7 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
               FUN_00642b70(object);
               object->character_context = -1;
               object->flags130c |= 0x2000000;
-              NewRumble(object->p112c->pad0, 0.6f, 0);
+              NewRumble(object->p112c->pad, 0.6f, 0);
             }
             return;
           }
@@ -2007,7 +2007,7 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
       }
       if (g_unk00ad10b4 != 0 && LEGOACT_SUPERCARRY_JUMP != -1 &&
           (OF(object->p54->p24, u32, 0x144) & 0x2000) == 0 &&
-          (object->p112c->buttons8 & g_unk0095f728) != 0 &&
+          (object->p112c->buttons_pressed & g_unk0095f728) != 0 &&
           object->ground_flags != 0) {
         object->context_phase = 6;
         object->context_animation = HAS_ANIM(object, LEGOACT_SUPERCARRY_JUMP)
@@ -2031,7 +2031,7 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
         PlayJumpSfx(object, 0);
         return;
       }
-      if (object->p112c->f28 > 0.0f) {
+      if (object->p112c->input_magnitude > 0.0f) {
         object->context_phase = 3;
         object->context_animation = LEGOACT_SUPERCARRY_WALK;
       } else {
@@ -2072,7 +2072,7 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
       }
       object->context_variant_flags |= 0x40;
       object->flags130c |= 0x2000000;
-      NewRumble(object->p112c->pad0, 0.6f, 0);
+      NewRumble(object->p112c->pad, 0.6f, 0);
       return;
     }
     case 5: {
@@ -2118,8 +2118,8 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
           effect = 0xb;
         }
         GizmoBlowUp_AddEffects(&position, blowup, 0, effect, 0);
-        NewRumble(object->p112c->pad0, 0.6f, 0);
-        NewBuzzFrames(object->p112c->pad0, 2, 0);
+        NewRumble(object->p112c->pad, 0.6f, 0);
+        NewBuzzFrames(object->p112c->pad, 2, 0);
       }
       return;
     }
@@ -2131,7 +2131,7 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
       if (object->context_timer >= 0.1f) {
         if (object->ground_flags != 0) {
           i32 fell = OF(object, CarryFlags9e4, 0x9e4).fell;
-          if (fell || object->p112c->f28 == 0.0f) {
+          if (fell || object->p112c->input_magnitude == 0.0f) {
             object->context_phase = 7;
             if (fell && LEGOACT_SUPERCARRY_FALLLAND != -1 &&
                 HAS_ANIM(object, LEGOACT_SUPERCARRY_FALLLAND)) {
@@ -2150,7 +2150,7 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
               ResetAnimPacket(&OF(object, ANIMPACKET_s, 8), -1);
               object->velocity.x = object->velocity.z = 0.0f;
               NewBuzzFrames(
-                  object->p112c->pad0,
+                  object->p112c->pad,
                   object->context_animation == LEGOACT_SUPERCARRY_FALLLAND ? 2
                                                                            : 1,
                   0);
@@ -2158,7 +2158,7 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
               return;
             }
           }
-          if (object->p112c->f28 > 0.0f) {
+          if (object->p112c->input_magnitude > 0.0f) {
             object->context_phase = 3;
             object->context_animation = LEGOACT_SUPERCARRY_WALK;
           } else {
@@ -2177,8 +2177,8 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
       object->context_timer -= FRAMETIME;
       if (object->context_timer <= 0.0f ||
           (!OF(object, CarryFlags9e4, 0x9e4).fell &&
-           object->p112c->f28 > 0.0f)) {
-        if (object->p112c->f28 > 0.0f) {
+           object->p112c->input_magnitude > 0.0f)) {
+        if (object->p112c->input_magnitude > 0.0f) {
           object->context_phase = 3;
           object->context_animation = LEGOACT_SUPERCARRY_WALK;
         } else {

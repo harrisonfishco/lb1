@@ -12,6 +12,7 @@
 #include "gamecamera_unk.h"
 #include "gameobject1144_unk.h"
 #include "gameobject_unk.h"
+#include "gamepads_unk.h"
 
 i32 Unk005cf990(char *obj);
 i32 Unk005cf9e0(char *obj);
@@ -1078,14 +1079,16 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
         (g_unk00960520 == -1 || object->character_context != g_unk00960520)) {
       goto jump_takeoff;
     }
-    if (((object->flags1fc >> 7) & 1) != 0 && object->p112c->f28 > 0.0f &&
+    if (((object->flags1fc >> 7) & 1) != 0 &&
+        object->p112c->input_magnitude > 0.0f &&
         (object->flags1310 & 0x4000) == 0 && object->landing_followup == 0 &&
         g_unk00960520 != -1 && object->character_context == g_unk00960520 &&
         object->context_phase == 1) {
       object->character_context = -1;
       return;
     }
-    if (object->p112c->f28 > 0.0f && (object->flags1310 & 0x4000) == 0 &&
+    if (object->p112c->input_magnitude > 0.0f &&
+        (object->flags1310 & 0x4000) == 0 &&
         (((object->flags1fc >> 7) & 1) != 0 ||
          object->character_context != g_unk00960504 ||
          object->context_animation == -1 ||
@@ -1225,11 +1228,13 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
           object->action_movement_state != 4 &&
           object->action_movement_state != 5 &&
           object->action_movement_state != 8) {
-        if ((object->action_movement_state == 1 && object->p112c->f28 > 0.0f &&
+        if ((object->action_movement_state == 1 &&
+             object->p112c->input_magnitude > 0.0f &&
              (object->flags130c & 0x800000) != 0 &&
              abs(RotDiff(object->movement_facing_angle,
                          object->current_input_angle)) > 0x6aaa) ||
-            (object->action_movement_state == 2 && object->p112c->f28 > 0.0f &&
+            (object->action_movement_state == 2 &&
+             object->p112c->input_magnitude > 0.0f &&
              (object->flags130c & 0x800000) != 0 &&
              abs(RotDiff(object->movement_facing_angle,
                          object->current_input_angle)) < 0x1555)) {
@@ -1245,7 +1250,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
             GameCam_Judder(GameCam, 0.5f, 0,
                            (nuvec_s *)&object->collision_position);
           }
-          NewRumble((nupad_s *)object->p112c->pad0, 0.3f, 0);
+          NewRumble(object->p112c->pad, 0.3f, 0);
           object->character_context = (i8)g_unk00960514;
           object->context_animation = g_unk009619b8;
           object->context_timer = AnimDuration(
@@ -1287,7 +1292,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
                  object->p50->animations[g_unk009619c0] != 0) {
         GameCam_Judder(GameCam, 0.5f, 0,
                        (nuvec_s *)&object->collision_position);
-        NewRumble((nupad_s *)object->p112c->pad0, 0.75f, 0);
+        NewRumble(object->p112c->pad, 0.75f, 0);
         object->slam_effect = (u8)hit_effect;
         if (g_unk00abe2e8 != 0) {
           object->slam_effect = (u8)g_unk00abe2e8(object, hit_effect);
@@ -1318,7 +1323,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
           }
         }
         object->jump_reentry_timer = 0.0f;
-        if (object->p112c->f28 == 0.0f) {
+        if (object->p112c->input_magnitude == 0.0f) {
           object->character_context = (i8)g_unk00960510;
           if ((object->context_variant_flags & 0x2000) != 0 &&
               g_unk00961950 != -1 &&
@@ -1336,7 +1341,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
                  g_unk00961950 != -1 &&
                  object->p50->animations[g_unk00961950] != 0) {
         object->jump_reentry_timer = 0.0f;
-        if (object->p112c->f28 == 0.0f) {
+        if (object->p112c->input_magnitude == 0.0f) {
           object->character_context = (i8)g_unk0096050c;
           object->context_animation = g_unk00961950;
           object->context_timer = AnimDuration(
@@ -1349,7 +1354,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
         }
       } else if (object->action_movement_state == 8 && g_unk00960520 != -1 &&
                  object->p50->animations[g_unk009619cc] != 0) {
-        NewRumble((nupad_s *)object->p112c->pad0, 0.4f, 0);
+        NewRumble(object->p112c->pad, 0.4f, 0);
         object->character_context = (i8)g_unk00960520;
         object->context_phase = 0;
         object->context_animation = g_unk009619cc;
@@ -1379,7 +1384,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
                     (g_unk009618c4 != -1 &&
                      object->p50->animations[g_unk009618c4] != 0))))) {
         object->jump_reentry_timer = 0.0f;
-        if (object->p112c->f28 == 0.0f) {
+        if (object->p112c->input_magnitude == 0.0f) {
           if (object->fall_animation_timer >= (f64)0.2f &&
               (object->context_variant_flags & 0x80000) == 0) {
             FUN_005cfe60((struct MoveObj *)object, -1);
@@ -1412,7 +1417,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
                   object->action_movement_state == 9) &&
                  g_unk00960504 != -1 && object->land_animation != -1 &&
                  object->p50->animations[object->land_animation] != 0 &&
-                 object->p112c->f28 == 0.0f) {
+                 object->p112c->input_magnitude == 0.0f) {
         if (object->fall_animation_timer >= (f64)0.2f &&
             (object->context_variant_flags & 0x80000) == 0) {
           FUN_005cfe60((struct MoveObj *)object, -1);
@@ -1447,7 +1452,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
       PlayLandSfx(object, land_sfx, 0);
       if (!no_judder && (object->p54->p24->flags13c & 0x800000) != 0) {
         GameCam_Judder(0, 0.25f, 0, 0);
-        NewRumble((nupad_s *)object->p112c->pad0, 0.3f, 0);
+        NewRumble(object->p112c->pad, 0.3f, 0);
       }
       if (restart_jump) {
         UpdateLastSafePosition(object);
@@ -1457,7 +1462,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
     }
     if (((action_pressed != 0 &&
           ((object->p54->p24->flags148 >> 9) & 1) == 0) ||
-         ((object->p112c->buttons8 & g_unk0095f730) != 0 &&
+         ((object->p112c->buttons_pressed & g_unk0095f730) != 0 &&
           ((object->p54->p24->flags148 >> 9) & 1) != 0 &&
           (object->flags1418 & 0x400000) == 0)) &&
         object->velocity.y > -1.25f && (object->flags1418 & 0x20000) == 0 &&

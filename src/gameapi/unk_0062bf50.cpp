@@ -170,17 +170,9 @@ struct Unk0062bff0Obj {
   u8 index;
 };
 
-struct Unk0062bf60Target {
-  char pad0[0x1fc];
-  u32 flags;
-  char pad200[0x257 - 0x200];
-  u8 b257;
-  char pad258[0x1544 - 0x258];
-  f32 f1544;
-};
 struct Unk0062bf60Obj {
   char pad0[0xb64];
-  Unk0062bf60Target *target;
+  GameObject_s *target;
   i32 fb68;
   f32 fb6c;
   f32 fb70;
@@ -194,9 +186,9 @@ struct Unk0062bf60Obj {
 // FUNCTION: LEGOBATMAN 0x0062bf60
 struct MoveGlowTarget *FUN_0062bf60(struct MoveObj *object) {
   Unk0062bf60Obj *o = (Unk0062bf60Obj *)object;
-  Unk0062bf60Target *t = o->target;
+  GameObject_s *t = o->target;
   if (t != 0 && ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 1) {
-    if ((t->flags & 1) && (t->flags & 0x1000) && t->b257 == 0 &&
+    if ((t->flags1fc & 1) && (t->flags1fc & 0x1000) && t->b257 == 0 &&
         !(t->f1544 > 0.0f)) {
       return (struct MoveGlowTarget *)t;
     }

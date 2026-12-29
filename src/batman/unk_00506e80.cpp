@@ -3,6 +3,7 @@
 
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizmoblowup_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/splinepos_unk.h"
@@ -1127,7 +1128,7 @@ static void FUN_00508b40(i32 mode, GameObject_s *obj, nuvec_s *pos) {
     }
     GameAudio_PlaySfx(0x91, (nuvec_s *)((u8 *)obj->techno + 0x10),
                       GameAudio_GetPlrSfxBits(obj), 0);
-    NewBuzzFrames(obj->p112c->pad0, 2, 0);
+    NewBuzzFrames(obj->p112c->pad, 2, 0);
   }
 }
 
@@ -1432,7 +1433,7 @@ static void FUN_005096b0(i32 a, GameObject_s *obj, nuvec_s *pos) {
       }
       GameAudio_PlaySfx(0x91, (nuvec_s *)((u8 *)obj->techno + 0x10),
                         GameAudio_GetPlrSfxBits(obj), 0);
-      NewBuzzFrames(obj->p112c->pad0, 2, 0);
+      NewBuzzFrames(obj->p112c->pad, 2, 0);
       if (a == 0) {
         if (g_unk009cec88.light != NULL) {
           ((Unk00492cb0 *)g_unk009cec88.light)->SetPos((const f32 *)pos);
@@ -1659,7 +1660,7 @@ static void FUN_0050a3e0(GameObject_s *obj, nuvec_s *pos) {
     }
     GameAudio_PlaySfx(0x91, (nuvec_s *)((u8 *)obj->techno + 0x10),
                       GameAudio_GetPlrSfxBits(obj), 0);
-    NewBuzzFrames(obj->p112c->pad0, 2, 0);
+    NewBuzzFrames(obj->p112c->pad, 2, 0);
   }
 }
 

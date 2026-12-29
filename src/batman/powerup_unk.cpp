@@ -1349,13 +1349,6 @@ extern i32 MAXPARTS;
 extern i8 (*g_unk00936e68)[4];
 i32 Cheat_IsOn(CHEAT_s *cheat);
 
-struct HeartPlayerView {
-  u8 pad0[0x257];
-  u8 dead; // 0x257
-  u8 pad258[0x15c6 - 0x258];
-  u8 max_hitpoints; // 0x15c6
-  i8 current_hp;    // 0x15c7
-};
 struct HeartPartView {
   u8 pad0[0x142];
   u16 part_id; // 0x142
@@ -1366,23 +1359,23 @@ struct HeartPartView {
 
 // FUNCTION: LEGOBATMAN 0x0048dc20
 i32 ReleaseHearts(void) {
-  HeartPlayerView *player = (HeartPlayerView *)Player[0];
+  GameObject_s *player = (GameObject_s *)Player[0];
   i32 missing_hitpoints = 0;
   i32 total_hitpoints = 0;
   i32 i;
   i32 hitpoints;
   i32 chance;
   i32 adjustment;
-  if (player != NULL && player->dead == 0) {
-    hitpoints = player->max_hitpoints;
+  if (player != NULL && player->b257 == 0) {
+    hitpoints = player->hitpoints;
     if (hitpoints > 0) {
       missing_hitpoints = hitpoints - player->current_hp;
       total_hitpoints = hitpoints;
     }
   }
-  player = (HeartPlayerView *)Player[1];
-  if (player != NULL && player->dead == 0) {
-    hitpoints = player->max_hitpoints;
+  player = (GameObject_s *)Player[1];
+  if (player != NULL && player->b257 == 0) {
+    hitpoints = player->hitpoints;
     if (hitpoints > 0) {
       missing_hitpoints += hitpoints - player->current_hp;
       total_hitpoints += hitpoints;

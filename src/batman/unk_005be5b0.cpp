@@ -11,6 +11,7 @@
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gameobject1144_unk.h"
 #include "../gameapi/gameobject_unk.h"
+#include "../gameapi/gamepads_unk.h"
 #include "../gameapi/playerprogress_unk.h"
 #include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nu3d/nudynamiclight_unk.h"
@@ -126,7 +127,7 @@ void RemoveGameObject(GameObject_s *object, i32 unused) {
       other->last_takeover = NULL;
   }
   if (object->p112c != NULL)
-    object->p112c->flags5a &= ~1;
+    object->p112c->runtime_flags &= ~1;
   for (i32 j = 0; j < 2; j++) {
     if (object->lights[j].light != NULL) {
       NuDynamicLight::destroy(object->lights[j].light);

@@ -16,6 +16,7 @@
 #include "emptystring_unk.h"
 #include "gamecamera_unk.h"
 #include "gamemsg_unk.h"
+#include "gameobject_unk.h"
 #include "gizmo_unk.h"
 #include "gizmoblowup_unk.h"
 #include "timer_unk.h"
@@ -137,20 +138,12 @@ i32 NoLayerKill(GameObject_s *o_) {
 struct GameObject_s;
 GameObject_s *FindGameObject(i32 character_id, u32 required_flags, i32 a, i32 b,
                              i32 c);
-struct Unk5dfbd0 {
-  char pad0[0x257];
-  char c257;
-  char pad1[0x140c - 0x258];
-  u32 f140c;
-  char pad2[0x15c7 - 0x1410];
-  char c15c7;
-};
 
 // FUNCTION: LEGOBATMAN 0x005dfbd0
-Unk5dfbd0 *FUN_005dfbd0(i32 id) {
-  Unk5dfbd0 *obj = (Unk5dfbd0 *)FindGameObject(id, 1, 1, 1, 0);
-  if (obj != 0 && (obj->f140c & 0x80000000) != 0 &&
-      (obj->c257 != 0 || obj->c15c7 == 0)) {
+GameObject_s *FUN_005dfbd0(i32 id) {
+  GameObject_s *obj = (GameObject_s *)FindGameObject(id, 1, 1, 1, 0);
+  if (obj != 0 && (obj->flags140c & 0x80000000) != 0 &&
+      (obj->b257 != 0 || obj->current_hp == 0)) {
     return obj;
   }
   return 0;

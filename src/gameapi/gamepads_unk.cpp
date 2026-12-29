@@ -256,9 +256,9 @@ void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32) {
   for (i32 i = 0; i < 8; i++) {
     GameObject_s *object = Player[i];
     if (object != 0 && (object->b1fc & 0x80)) {
-      if ((nupad_s *)object->p112c->pad0 != 0) {
-        NuSoundAddRumble((nupad_s *)object->p112c->pad0, duration,
-                         (i32)(strength * 255.0f), 0.0f, strength);
+      if (object->p112c->pad != 0) {
+        NuSoundAddRumble(object->p112c->pad, duration, (i32)(strength * 255.0f),
+                         0.0f, strength);
       }
     }
   }
@@ -270,8 +270,8 @@ f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005a2e70
 void PlayerRumblePulse(GameObject_s *object) {
   if (object != 0 && (object->b1fc & 0x80)) {
-    NewRumble((nupad_s *)object->p112c->pad0, 1.0f, 0);
-    nupad_s *pad = (nupad_s *)object->p112c->pad0;
+    NewRumble(object->p112c->pad, 1.0f, 0);
+    nupad_s *pad = object->p112c->pad;
     if (pad != 0) {
       NuSoundAddRumble(pad, 0.1f, 0, 0.0f, 0.0f);
     }
@@ -281,8 +281,8 @@ void PlayerRumblePulse(GameObject_s *object) {
 // FUNCTION: LEGOBATMAN 0x005a2ed0
 void KillRumble(GameObject_s *object) {
   if (object != 0 && (object->b1fc & 0x80)) {
-    NewRumble((nupad_s *)object->p112c->pad0, 0.5f, 0);
-    nupad_s *pad = (nupad_s *)object->p112c->pad0;
+    NewRumble(object->p112c->pad, 0.5f, 0);
+    nupad_s *pad = object->p112c->pad;
     if (pad != 0) {
       NuSoundAddRumble(pad, 2.0 / DEFAULTFPS, 0, 0.0f, 0.0f);
     }
@@ -292,8 +292,8 @@ void KillRumble(GameObject_s *object) {
 // FUNCTION: LEGOBATMAN 0x005a2f40
 void HitRumble(GameObject_s *object) {
   if (object != 0 && (object->b1fc & 0x80)) {
-    NewRumble((nupad_s *)object->p112c->pad0, 0.25f, 0);
-    nupad_s *pad = (nupad_s *)object->p112c->pad0;
+    NewRumble(object->p112c->pad, 0.25f, 0);
+    nupad_s *pad = object->p112c->pad;
     if (pad != 0) {
       NuSoundAddRumble(pad, 1.0f / DEFAULTFPS, 0, 0.0f, 0.0f);
     }
@@ -303,8 +303,8 @@ void HitRumble(GameObject_s *object) {
 // FUNCTION: LEGOBATMAN 0x005a2fb0
 void TakeHitRumble(GameObject_s *object) {
   if (object != 0 && (object->b1fc & 0x80)) {
-    NewRumble((nupad_s *)object->p112c->pad0, 0.5f, 0);
-    nupad_s *pad = (nupad_s *)object->p112c->pad0;
+    NewRumble(object->p112c->pad, 0.5f, 0);
+    nupad_s *pad = object->p112c->pad;
     if (pad != 0) {
       NuSoundAddRumble(pad, 1.0f / DEFAULTFPS, 0, 0.0f, 0.0f);
     }
@@ -323,7 +323,7 @@ void ConstantRumble(GameObject_s *object, float strength, float phase) {
   strength = weight * strength;
   if (object != 0) {
     if (object->b1fc & 0x80)
-      NewRumble((nupad_s *)object->p112c->pad0, strength, 0);
+      NewRumble(object->p112c->pad, strength, 0);
   } else {
     NewRumbleAllPlayers(strength, 0.0f, 0, 0);
   }
@@ -537,34 +537,6 @@ void ReadPads(void) {
   readpads_always = 0;
 }
 
-struct DoInputCharData {
-  u8 pad0[0xb0];
-  f32 fb0; // 0xb0
-};
-struct DoInputCharModel {
-  u8 pad0[0x24];
-  DoInputCharData *data; // 0x24
-};
-struct DoInputPlayer {
-  u8 pad0[0x54];
-  DoInputCharModel *model; // 0x54
-  u8 pad58[0x5c - 0x58];
-  nuvec_s position; // 0x5c
-  u8 pad68[0x8c - 0x68];
-  nuvec_s previous; // 0x8c
-  u8 pad98[0x1fc - 0x98];
-  u8 flags1fc; // 0x1fc
-  u8 pad1fd[0x257 - 0x1fd];
-  u8 dead; // 0x257
-  u8 pad258[0x9db - 0x258];
-  i8 context; // 0x9db
-  u8 pad9dc[0x112c - 0x9dc];
-  GAMEPAD_s *gamepad; // 0x112c
-  u8 pad1130[0x120c - 0x1130];
-  f32 f120c; // 0x120c
-  u8 pad1210[0x1534 - 0x1210];
-  f32 f1534; // 0x1534
-};
 extern "C" i32 PcInput_PortIsKeyboard(i32 port);
 int NuPadGetPort(int i);
 i32 NuKeyboard_db(i32 key);
@@ -618,7 +590,7 @@ void DoInput(WORLDINFO_s *world) {
   }
   changed = PlayersDropInOut();
   for (index = 0; index < 2; ++index) {
-    DoInputPlayer *player = (DoInputPlayer *)Player[index];
+    GameObject_s *player = (GameObject_s *)Player[index];
     FRAME_PAD *pad = GamePad[index].bound_pad;
     if (CUTSTOPGAME == 0 &&
         (g_unk00ab39d0.current == -1 || g_unk00acb7a4 == 0) &&
@@ -631,15 +603,16 @@ void DoInput(WORLDINFO_s *world) {
       } else if (Paused == 0 && GetMenuID() != -1) {
         g_unk00ab399c[index] = 0.0f;
       } else if (player != 0 && (player->flags1fc & 0x80)) {
-        if (input[index] == 1 || player->dead || player->f1534 > 0.0f ||
+        if (input[index] == 1 || player->b257 || player->f1534 > 0.0f ||
             player->f120c > 0.0f ||
-            NuVecDist(&player->position, &player->previous, 0) / FRAMETIME >
-                player->model->data->fb0 * 0.05f) {
+            NuVecDist(&player->position, &player->start_position, 0) /
+                    FRAMETIME >
+                player->p54->p24->run_speed * 0.05f) {
           g_unk00ab399c[index] = 0.0f;
         } else if (input[index] != 0 &&
                    (pad->digital_buttons != 0 ||
                     GamePad[index].left_held != 0 ||
-                    player->gamepad->input_magnitude != 0.0f)) {
+                    player->p112c->input_magnitude != 0.0f)) {
           g_unk00ab399c[index] = 0.0f;
         } else {
           g_unk00ab399c[index] += FRAMETIME;
@@ -668,7 +641,7 @@ void DoInput(WORLDINFO_s *world) {
       if (!(player->flags1fc & 0x80)) {
         continue;
       }
-      if (g_unk00960484 != -1 && player->context == g_unk00960484) {
+      if (g_unk00960484 != -1 && player->character_context == g_unk00960484) {
         continue;
       }
     }
@@ -696,7 +669,7 @@ void DoInput(WORLDINFO_s *world) {
         g_unk00acb788 == 0 && CUTSTOPGAME == 0 && MiniCutCam == 0 &&
         memcard_autosavestarted == 0 && !(memcard_autosavepostdelay > 0.0f) &&
         !(memcard_autosavepredelay > 0.0f) && GameTimer.update_count > 0) {
-      PauseGame(player->gamepad - GamePad);
+      PauseGame(player->p112c - GamePad);
       changed = 1;
     } else if ((Paused != 0 || NetPaused != 0) &&
                (pause_i_pad == -1 || index == pause_i_pad)) {

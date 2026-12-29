@@ -22,6 +22,7 @@
 #include "fadesys_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
+#include "gamepads_unk.h"
 #include "playeritems_unk.h"
 #include "timer_unk.h"
 #include <stddef.h>
@@ -216,16 +217,6 @@ struct Unk63a200Obj {
 struct APICHARSYS_s;
 // GLOBAL: LEGOBATMAN 0x00a94740
 extern APICHARSYS_s *apicharsys;
-
-struct Obj0063a110 {
-  char pad0[0x11d8];
-  f32 f11d8;
-  f32 f11dc;
-  char pad1[0x130c - 0x11e0];
-  u32 f130c;
-  char pad2[0x131d - 0x1310];
-  u8 f131d;
-};
 
 // GLOBAL: LEGOBATMAN 0x00ace084
 extern i32 (*Fighting_WeaponInActionFn)(GameObject_s *);
@@ -541,7 +532,7 @@ void WeaponOutCode(GameObject_s *object) {
       object->character_context != LEGOCONTEXT_WEAPONOUT) {
     return;
   }
-  if (object->p112c->f28 > 0.0f &&
+  if (object->p112c->input_magnitude > 0.0f &&
       (*((u8 *)object->p54->p24 + 0x147) & 1) == 0) {
     if (object->weapon_scale == 0.0f && object->weapon_scale_state != 1) {
       FastWeaponOut(object, 0);
@@ -678,7 +669,7 @@ void WeaponInCode(GameObject_s *object) {
       object->character_context != LEGOCONTEXT_WEAPONIN) {
     return;
   }
-  if (object->p112c->f28 > 0.0f &&
+  if (object->p112c->input_magnitude > 0.0f &&
       (*((u8 *)object->p54->p24 + 0x147) & 1) == 0) {
     if (object->weapon_scale == 1.0f && object->weapon_scale_state != 2) {
       FastWeaponIn(object, 0);
@@ -789,23 +780,25 @@ void FUN_0063a020(GameObject_s *object) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0063a110
-void FUN_0063a110(Obj0063a110 *o) {
+void FUN_0063a110(GameObject_s *o) {
   if (g_unk00962144 != 0) {
     return;
   }
-  switch (o->f131d) {
+  switch (o->weapon_scale_state) {
   case 1:
-    o->f11d8 = SeekLinearF(o->f11d8, 1.0f, o->f11dc * FRAMETIME);
-    if (o->f11d8 >= 1.0f) {
-      o->f130c |= 0x80000;
-      o->f131d = 0;
+    o->weapon_scale =
+        SeekLinearF(o->weapon_scale, 1.0f, o->weapon_scale_rate * FRAMETIME);
+    if (o->weapon_scale >= 1.0f) {
+      o->flags130c |= 0x80000;
+      o->weapon_scale_state = 0;
     }
     break;
   case 2:
-    o->f11d8 = SeekLinearF(o->f11d8, 0.0f, o->f11dc * FRAMETIME);
-    if (o->f11d8 <= 0.0f) {
-      o->f130c &= ~0x80000;
-      o->f131d = 0;
+    o->weapon_scale =
+        SeekLinearF(o->weapon_scale, 0.0f, o->weapon_scale_rate * FRAMETIME);
+    if (o->weapon_scale <= 0.0f) {
+      o->flags130c &= ~0x80000;
+      o->weapon_scale_state = 0;
     }
     break;
   }

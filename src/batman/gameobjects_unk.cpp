@@ -2,6 +2,7 @@
 
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gamepads_unk.h"
 #include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
@@ -1846,10 +1847,10 @@ void Tag_Check(GameObject_s *object) {
         (CInfo[object->character_context].flags & 0x800) == 0 &&
         (flags & 0x100) == 0 && object->f9e8 <= 0.0f) {
       if (VehicleArea != 0 && g_unk00ab0938 != 0) {
-        if ((object->p112c->buttons8 & g_unk0095f734) != 0) {
+        if ((object->p112c->buttons_pressed & g_unk0095f734) != 0) {
           object->f120c = 2.0f;
         }
-      } else if ((object->p112c->buttons8 & g_unk0095f734) != 0) {
+      } else if ((object->p112c->buttons_pressed & g_unk0095f734) != 0) {
         if (g_unk00acb78c != 0) {
           object->f120c = 2.0f;
           object->f1234 = TOGGLEHOLDTIME;
@@ -1866,7 +1867,7 @@ void Tag_Check(GameObject_s *object) {
                    NuStrICmp(*(char **)(to->script294 + 8), "arkham_goon") ==
                        0)) {
                 GameAudio_PlaySfx(0x32, &object->collision_position, 0, 0);
-                NewBuzzFrames((nupad_s *)object->p112c->pad0, 2, 0);
+                NewBuzzFrames(object->p112c->pad, 2, 0);
                 if (AIScriptSetBaseScriptStateByName(
                         (AISCRIPTPROCESS_s *)to->process290, "MapRunAway")) {
                   AIScriptProcess(

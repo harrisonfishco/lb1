@@ -14,6 +14,7 @@
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
 #include "gameobject_unk.h"
+#include "gamepads_unk.h"
 #include "gizmo_unk.h"
 #include "timer_unk.h"
 #include "vtxtc1_unk.h"
@@ -1762,21 +1763,6 @@ static u16 Grapple_SelectAngle(GrappleSelView *obj, u16 angle) {
   return (u16)base;
 }
 
-struct TechnoView_005ade50 {
-  char pad0[0x9d9];
-  u8 a;
-  char pad1[0x15c2 - 0x9da];
-  u8 b;
-};
-
-struct TechnoView_005adb00 {
-  char pad0[0x998];
-  f32 f998;
-  char pad1[0x9d9 - 0x99c];
-  u8 a;
-  char pad2[0x9db - 0x9da];
-  signed char id;
-};
 extern i32 g_unk009604e0;
 extern i32 g_unk009604e4;
 extern i32 g_unk009604e8;
@@ -2678,12 +2664,12 @@ void Grapple_MoveObject(GrappleMoveObj *obj) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005adb00
-i32 FUN_005adb00(TechnoView_005adb00 *t) {
-  signed char id = t->id;
+i32 FUN_005adb00(GameObject_s *t) {
+  signed char id = t->character_context;
   if (id != -1 &&
       (id == g_unk009604e0 || id == g_unk009604e4 || id == g_unk009604e8)) {
-    u8 a = t->a;
-    if (a == 1 || (a == 0 && t->f998 >= 0.5f)) {
+    u8 a = t->context_phase;
+    if (a == 1 || (a == 0 && t->context_duration >= 0.5f)) {
       return 1;
     }
   }
@@ -2771,9 +2757,9 @@ i32 FUN_005adc70(char *self) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005ade50
-void Techno_SetUnk15c2(TechnoView_005ade50 *t) {
-  if (t->a != 1) {
-    t->b = 2;
+void Techno_SetUnk15c2(GameObject_s *t) {
+  if (t->context_phase != 1) {
+    t->b15c2 = 2;
   }
 }
 

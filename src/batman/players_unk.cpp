@@ -127,7 +127,7 @@ i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by) {
       obj->context_duration = 0.0f;
       obj->action_movement_state = 0;
       obj->f988 = 0.0f;
-      NewBuzz(obj->p112c->pad0, 0.1f, 0);
+      NewBuzz(obj->p112c->pad, 0.1f, 0);
       return 1;
     }
   }
@@ -1264,9 +1264,9 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
                       target->movement_facing_angle)) > 0x4000 &&
           !(g_unk009604a8 != -1 &&
             attacker->character_context == g_unk009604a8 &&
-            attacker->pad10[0] == 6)) {
+            attacker->b9d4 == 6)) {
         if (target->flags1fc & 0x80) {
-          NewRumble(target->p112c->pad0, 0.75f, 0);
+          NewRumble(target->p112c->pad, 0.75f, 0);
         }
         if (g_unk00960480 != -1 && target->character_context == g_unk00960480) {
           NewBlockAction((Unk63a200Obj *)target);
@@ -1281,7 +1281,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
     if (sabre) {
       if (damage == -1 || (g_unk009604a8 != -1 &&
                            attacker->character_context == g_unk009604a8 &&
-                           attacker->pad10[0] == 6)) {
+                           attacker->b9d4 == 6)) {
         shield_damage = target->shield_hitpoints;
       } else {
         shield_damage = original_damage;
@@ -1300,7 +1300,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
       damage = 0;
     }
   } else if (attacker && sabre && attacker->character_context == 5 &&
-             attacker->pad10[0] == 6) {
+             attacker->b9d4 == 6) {
     if (target->b24c == -1) {
       damage = -1;
     }
@@ -1315,7 +1315,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
     }
     SetFlicker(target, 0.4f);
     if (attacker && (attacker->flags1fc & 0x80)) {
-      NewBuzzFrames(attacker->p112c->pad0, 2, 0);
+      NewBuzzFrames(attacker->p112c->pad, 2, 0);
     }
     PlayHurtSfx(target);
     damage = 0;
@@ -1334,9 +1334,8 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
         if (flags & 0x80) {
           reaction_trigger = 1;
         } else {
-          attacker->pad18[0x1593 - 0x1588] =
-              (attacker->pad18[0x1593 - 0x1588] + 1) % g_unk0093ae6c;
-          if (attacker->pad18[0x1593 - 0x1588] == 0) {
+          attacker->b1593 = (attacker->b1593 + 1) % g_unk0093ae6c;
+          if (attacker->b1593 == 0) {
             reaction_trigger = 1;
           } else {
             damage = 0;
@@ -1370,9 +1369,8 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
       if (flags & 0x8000) {
         reaction_trigger = 1;
       } else {
-        attacker->pad18[0x1593 - 0x1588] =
-            (attacker->pad18[0x1593 - 0x1588] + 1) % g_unk0093ae6c;
-        if (attacker->pad18[0x1593 - 0x1588] == 0) {
+        attacker->b1593 = (attacker->b1593 + 1) % g_unk0093ae6c;
+        if (attacker->b1593 == 0) {
           reaction_trigger = 1;
         }
       }
@@ -1537,9 +1535,9 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
             target->external_force.z = NuCosApprox(angle) * speed;
             *(u16 *)&target->movement_facing_angle = angle + 0x8000;
             if (attacker->b24c == 0 || attacker->b24c == 1) {
-              target->pad9e2[0] = attacker->b24c;
+              target->hit_variant = attacker->b24c;
             } else {
-              target->pad9e2[0] = 0xff;
+              target->hit_variant = 0xff;
             }
             target->context_variant_flags &= ~0x200;
             target->velocity.y =
@@ -3323,7 +3321,7 @@ struct MGO_Obj_s {
   u8 pad9ac[0x9db - 0x9ac];
   i8 context; // 0x9db
   u8 pad9dc[0x112c - 0x9dc];
-  Unk_GameObject112c *p112c; // 0x112c
+  GAMEPAD_s *p112c; // 0x112c
   u8 pad1130[0x114c - 0x1130];
   TORPEDOPACKET *torpedo; // 0x114c
   u8 pad1150[0x1158 - 0x1150];
@@ -3602,7 +3600,7 @@ void FUN_0043acd0(void) {
                 i32 sfx =
                     (f32)qrand() * (f64)(1.0f / 65535.0f) < 0.5 ? 0x34 : 0x35;
                 GameAudio_PlaySfx(sfx, &object->v80, 0, 0);
-                NewBuzzFrames(object->p112c->pad0, 1, 0);
+                NewBuzzFrames(object->p112c->pad, 1, 0);
               }
             }
             AISysGetCharacterPathPos((AISYS_s *)WORLD->aisys,

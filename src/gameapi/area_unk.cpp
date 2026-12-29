@@ -19,6 +19,7 @@
 #include "gameapi_types.h"
 #include "gameobject1144_unk.h"
 #include "gameobject_unk.h"
+#include "gamepads_unk.h"
 #include "playeritems_unk.h"
 #include "timer_unk.h"
 #include <stdio.h>
@@ -447,7 +448,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
         }
         if (ObjHitObj(source, target, damage, hit_flags, 0, 1) == 2) {
           if (source != 0) {
-            NewRumble(source->p112c->pad0, 0.5f, 0);
+            NewRumble(source->p112c->pad, 0.5f, 0);
           }
           ++explosion->field_0x30;
           if ((explosion->field_0x24 & 0x200) != 0 &&
