@@ -814,6 +814,7 @@ pp	c42b64821a460482688ff3f46da1006d	src/lib/libvorbis/lib/sharedbook.c	if 0
 pp	b640b144f2826dace281856646538810	src/lib/libvorbis/lib/sharedbook.c	ifdef _V_SELFTEST
 pp	54cfab50074ab80c966e210ab02d7c15	src/lib/libvorbis/lib/vorbisfile.c	ifdef DEBUG_LEAKS
 pp	b66532ef96aaef78b317cbf2083f5a58	src/nu2api/nu3d/unk_005941e0.cpp	ifndef MIN
+pp	f27058449380db6eacb62bf8955b115c	src/nu2api/numath/nuinline_fn_unk.h	ifdef AI_INLINES
 pp	55faf6876e047ee2f68bde3fcedfbd61	src/nu2api/numath/nuinline_fn_unk.h	ifdef NU3D_INLINES
 pp	6b13a5a2422b005ef94628fe94739dcd	src/nu2api/numath/nuinline_fn_unk.h	ifdef NU3D_INLINES
 pp	6ee908195ed9a51a7c069035b9c944a7	src/nu2api/numath/nuinline_fn_unk.h	ifdef NU3D_INLINES

@@ -186,6 +186,15 @@ static void NuVecMaxInline(f32 *out, f32 *a, f32 *b) {
   NuVecMax((struct nuvec_s *)out, (struct nuvec_s *)a, (struct nuvec_s *)b);
 }
 
+#ifdef AI_INLINES // AIBugPit.cpp alone
+static i32 NuVecInBoxInline(f32 *p, f32 *min, f32 *max) {
+  if (p[0] > min[0] && p[0] < max[0] && p[1] > min[1] && p[1] < max[1] &&
+      p[2] > min[2] && p[2] < max[2])
+    return 1;
+  return 0;
+}
+#endif
+
 #ifdef NU3D_INLINES
 static void NuMtxCopyRaw(f32 *dst, f32 *src) {
   dst[0] = src[0];

@@ -145,6 +145,30 @@ template <class T> struct BattleGrid { // size 0x40
     memset(cells, 0, cell_count * sizeof(T));
   }
 
+  ~BattleGrid() {}
+
+  i32 PosToIndex(const AIVec &pos) const {
+    i32 ix;
+    i32 iz;
+    PosToCoords(pos, ix, iz);
+    return CoordsToIndex(ix, iz);
+  }
+  i32 PosToIndex(f32 x, f32 z) const {
+    i32 ix;
+    i32 iz;
+    PosToCoords(x, z, ix, iz);
+    return CoordsToIndex(ix, iz);
+  }
+  AIVec CalcCentrePos(const T *cell) const {
+    i32 index = cell - cells;
+    if (index >= 0 && index < cell_count) {
+      i32 ix;
+      i32 iz;
+      IndexToCoords(index, ix, iz);
+      return CoordsToPos(ix, iz);
+    }
+    return AIVec(0.0f, 0.0f, 0.0f, 1.0f);
+  }
   void PosToCoords(const AIVec &pos, i32 &ix, i32 &iz) const {
     AIVec d;
     d.x = pos.x - origin.x;
@@ -198,28 +222,6 @@ template <class T> struct BattleGrid { // size 0x40
     v.y = 1.0f;
     v.z = (f32)((iz + 0.5) * cell_size + origin.z);
     return v;
-  }
-  i32 PosToIndex(const AIVec &pos) const {
-    i32 ix;
-    i32 iz;
-    PosToCoords(pos, ix, iz);
-    return CoordsToIndex(ix, iz);
-  }
-  i32 PosToIndex(f32 x, f32 z) const {
-    i32 ix;
-    i32 iz;
-    PosToCoords(x, z, ix, iz);
-    return CoordsToIndex(ix, iz);
-  }
-  AIVec CalcCentrePos(const T *cell) const {
-    i32 index = cell - cells;
-    if (index >= 0 && index < cell_count) {
-      i32 ix;
-      i32 iz;
-      IndexToCoords(index, ix, iz);
-      return CoordsToPos(ix, iz);
-    }
-    return AIVec(0.0f, 0.0f, 0.0f, 1.0f);
   }
 
   AIVec origin;             // 0x00

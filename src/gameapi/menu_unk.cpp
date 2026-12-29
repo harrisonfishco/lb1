@@ -1,6 +1,13 @@
 // gameapi/menu_unk.cpp: menu system setup (saga legoapi/menus/screens/
 // gamemenuall.cpp); after AIBugPit.cpp, before apisave.c. File name unproven.
 
+// Empty and never called, like the debug reports of AIBugPit.cpp.
+// FUNCTION: LEGOBATMAN 0x006bec10
+void Unk_006bec10(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006bec20
+void Unk_006bec20(void) {}
+
 #include "../batman/pcsettings_unk.h"
 #include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/nucore/common.h"
