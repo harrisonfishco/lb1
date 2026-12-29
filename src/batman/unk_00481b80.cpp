@@ -670,7 +670,7 @@ static void GizAction_SetAIState(GIZFLOW_s *unused0, FLOWBOX_s *unused1,
     return;
   }
   if (named_object != NULL) {
-    origin = named_object->v80;
+    origin = named_object->collision_position;
   }
   for (object_index = 0; object_index < HIGHGAMEOBJECT; ++object_index) {
     nuvec_s difference;

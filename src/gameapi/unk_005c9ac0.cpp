@@ -259,7 +259,7 @@ void Shards_UpdateAfterCharacters(void *world_ptr, void *unused, f32 dt) {
       if (((SHARDSUCKPOSFN *)ShardSys)[1] != NULL)
         ((SHARDSUCKPOSFN *)ShardSys)[1](shard->collector, &target);
       else
-        target = shard->collector->v80;
+        target = shard->collector->collision_position;
       NuVecSub(&velocity, &target, &shard->draw_position);
       NuVecNorm(&velocity, &velocity);
       NuVecScale(&velocity, &velocity, scale);
@@ -282,10 +282,11 @@ void Shards_UpdateAfterCharacters(void *world_ptr, void *unused, f32 dt) {
         shard->spinning = 0;
         shard->collected = 1;
         ((SHARDCOLLECTOR *)shard->collector)->shards++;
-        if (g_unk009605b4 != -1 && shard->collector->b9db == g_unk009605b4)
+        if (g_unk009605b4 != -1 &&
+            shard->collector->character_context == g_unk009605b4)
           shard->collector->f988 = 0.2f;
         NewBuzzFrames(shard->collector->p112c->pad0, 1, 0);
-        GameAudio_PlaySfx(0xaf, &shard->collector->v80, 0, 0);
+        GameAudio_PlaySfx(0xaf, &shard->collector->collision_position, 0, 0);
         i32 effect = g_unk00966654[qrand() / (0xffff / 3 + 1)];
         if (effect != -1 &&
             ((SHARDEFFECTS *)world->debris_sys)->list[effect].effect != -1) {

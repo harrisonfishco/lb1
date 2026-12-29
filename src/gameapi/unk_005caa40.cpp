@@ -183,7 +183,7 @@ static GameObject_s *BuildItFindActiveBuilder(GIZBUILDIT *buildit) {
   for (index = 0; index < 8; ++index) {
     GameObject_s *player = Player[index];
     if (player != NULL && (player->b1fc & 0x80) &&
-        player->b9db == g_unk009604c8 &&
+        player->character_context == g_unk009604c8 &&
         player->techno == (TECHNO_s *)buildit) {
       return player;
     }
@@ -222,13 +222,13 @@ GIZBUILDIT *FUN_005cac90(WORLDINFO_s *world, GameObject_s *player, i32 mode) {
   if (world->giz_buildit_sys == NULL || player == NULL) {
     return NULL;
   }
-  nuvec_s position = player->v80;
+  nuvec_s position = player->collision_position;
   f32 lower_y = player->lower_position.y;
   f32 upper_y = player->upper_position.y;
   f32 nearest_distance = 1000000.0f;
   GIZBUILDIT *nearest = NULL;
   nuvec_s direction;
-  NuVecRotateY(&direction, &v001, (u16)player->facing_angle);
+  NuVecRotateY(&direction, &v001, (u16)player->movement_facing_angle);
   GIZBUILDIT *buildit = world->giz_buildit_sys->buildits;
   for (i32 i = 0; i < world->giz_buildit_sys->count; i++, buildit++) {
     if (mode != 2) {
@@ -243,7 +243,7 @@ GIZBUILDIT *FUN_005cac90(WORLDINFO_s *world, GameObject_s *player, i32 mode) {
         i32 p;
         for (p = 0; p < 8; p++) {
           GameObject_s *object = Player[p];
-          if (object != NULL && object->b9db == g_unk009604c8 &&
+          if (object != NULL && object->character_context == g_unk009604c8 &&
               object->techno == (TECHNO_s *)buildit) {
             break;
           }
@@ -576,7 +576,7 @@ void GizBuildItPushAwayFromStart(GameObject_s *player, GIZBUILDIT *buildit) {
   }
   minimum.x = 1.0e9f;
   minimum.z = 1.0e9f;
-  player_position = player->v80;
+  player_position = player->collision_position;
   maximum.x = -1.0e9f;
   maximum.z = -1.0e9f;
   start_position = buildit->start_position;
@@ -653,7 +653,7 @@ void GizBuildItPushAwayFromEnd(GameObject_s *player) {
   if (WORLD->giz_buildit_sys == NULL) {
     return;
   }
-  player_position = player->v80;
+  player_position = player->collision_position;
   buildit = ((GIZBUILDITSYS *)WORLD->giz_buildit_sys)->buildits;
   for (i = 0; i < ((GIZBUILDITSYS *)WORLD->giz_buildit_sys)->count;
        ++i, ++buildit) {
@@ -735,7 +735,7 @@ f32 GizBuildItMul(GameObject_s *player) {
   i32 amount;
   i32 completed;
   i32 total;
-  amount = player->b9da;
+  amount = player->big_jump_animation;
   buildit = (GIZBUILDIT *)player->techno;
   completed = buildit->built_object_count - amount;
   total = buildit->anim_object_count;
@@ -750,8 +750,8 @@ f32 GizBuildItMul(GameObject_s *player) {
 
 // FUNCTION: LEGOBATMAN 0x005cc1a0
 void ReleaseBuildIt(GameObject_s *player, i32 blend) {
-  if (g_unk009604c8 != -1 && player->b9db == g_unk009604c8) {
-    player->b9db = -1;
+  if (g_unk009604c8 != -1 && player->character_context == g_unk009604c8) {
+    player->character_context = -1;
     GameCam_Blend(GameCam, 0.5f, blend ? 0.6f : 0.0f, 1);
   }
 }
@@ -1791,8 +1791,8 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
               builder->flags130c =
                   ((~builder->flags130c ^ builder->flags130c) & 0x8000) ^
                   builder->flags130c;
-              if (builder->b9da < 10) {
-                ++builder->b9da;
+              if (builder->big_jump_animation < 10) {
+                ++builder->big_jump_animation;
               }
             } else {
               ReleaseBuildIt(builder, buildit->build_state);
@@ -1979,39 +1979,40 @@ void BuildIt_MoveCode(GameObject_s *player) {
   if (player->p54->model_flags & 0x2010) {
     return;
   }
-  if (player->b9db == g_unk009604c8) {
+  if (player->character_context == g_unk009604c8) {
     if (((BuildItMoveBoltSys *)BoltSys)->stop_targeting != NULL) {
-      ((BuildItMoveBoltSys *)BoltSys)->stop_targeting(player, &player->v80, 1);
+      ((BuildItMoveBoltSys *)BoltSys)
+          ->stop_targeting(player, &player->collision_position, 1);
     }
     if (player->techno == NULL) {
       return;
     }
     FUN_005caf40((Unk5caf40Obj *)player->techno, player);
-    if (((void **)player->p50->p0c)[player->s9d0] != NULL &&
-        AnimPlaying((ANIMPACKET_s *)((u8 *)player + 8), player->s9d0, 1, 0) ==
-            NULL) {
+    if (((void **)player->p50->p0c)[player->context_animation] != NULL &&
+        AnimPlaying((ANIMPACKET_s *)((u8 *)player + 8),
+                    player->context_animation, 1, 0) == NULL) {
       return;
     }
     buildit = (GIZBUILDIT *)player->techno;
     if (buildit->build_state == 0 &&
         (BI_OFS(u32, player->p112c, 4) & g_unk0095f730) &&
-        (f64)player->f98c < (f64)0.2f) {
+        (f64)player->context_timer < (f64)0.2f) {
       if (buildit->flags76 & 0x80) {
         if (player->p1144 == NULL || !(BI_OFS(u8, player->p1144, 0x14) & 1)) {
-          player->b9db = -1;
+          player->character_context = -1;
           buildit->b72 = 0;
           ObjHitObj(NULL, player, 1, 0, 0, 1);
         }
       }
-      player->f98c = 0.2f;
+      player->context_timer = 0.2f;
     } else {
-      timer = (f64)player->f98c - FRAMETIME;
-      player->f98c = timer;
+      timer = (f64)player->context_timer - FRAMETIME;
+      player->context_timer = timer;
       if (timer <= 0.0f) {
-        player->b9db = -1;
+        player->character_context = -1;
       }
     }
-    if (player->b9db != -1) {
+    if (player->character_context != -1) {
       ((GIZBUILDIT *)player->techno)->b72 = 1;
       BI_OFS(u16, player->techno, 0x7e) |= 4;
     }
@@ -2025,7 +2026,7 @@ void BuildIt_MoveCode(GameObject_s *player) {
       NULL) {
     return;
   }
-  if (player->b24d == 0) {
+  if (player->ground_flags == 0) {
     return;
   }
   if (ObjLandReady(player) == 0 &&
@@ -2044,10 +2045,10 @@ void BuildIt_MoveCode(GameObject_s *player) {
     buildit = (GIZBUILDIT *)FUN_0062c240((struct Unk0062c240Obj *)player);
   }
   if (NetCharMatches((struct NetCharView *)player, g_unk009604c8) != 0) {
-    timer = (f64)player->f98c - FRAMETIME;
-    player->f98c = timer;
+    timer = (f64)player->context_timer - FRAMETIME;
+    player->context_timer = timer;
     if (timer <= 0.0f) {
-      player->b9db = -1;
+      player->character_context = -1;
       BI_OFS(void *, player, 0x9c4) = NULL;
     }
   }
@@ -2055,7 +2056,7 @@ void BuildIt_MoveCode(GameObject_s *player) {
       !(player->b1fc & 0x80)) {
     return;
   }
-  if (player->b24d != 0 && (buildit->flags76 & 4)) {
+  if (player->ground_flags != 0 && (buildit->flags76 & 4)) {
     GizBuildItPushAwayFromStart(player, buildit);
   }
   FUN_005caf40((Unk5caf40Obj *)buildit, player);
@@ -2067,17 +2068,17 @@ void BuildIt_MoveCode(GameObject_s *player) {
         GizBuildIt_CanStartBuildingFn(buildit, player) == 0) {
       return;
     }
-    player->b9db = (i8)g_unk009604c8;
-    player->s9d0 = g_unk00961944;
-    player->f98c = 0.4f;
+    player->character_context = (i8)g_unk009604c8;
+    player->context_animation = g_unk00961944;
+    player->context_timer = 0.4f;
     player->flags130c &= ~0x8000;
     player->techno = (TECHNO_s *)buildit;
-    player->b9da = 0;
+    player->big_jump_animation = 0;
     GizBuildIt_SetStepTime(buildit, player);
     GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
     Hint_SetComplete(g_unk00960da4);
   }
-  if ((player->b1fc & 0x80) && player->b24d != 0) {
+  if ((player->b1fc & 0x80) && player->ground_flags != 0) {
     GizBuildItPushAwayFromEnd(player);
   }
 }

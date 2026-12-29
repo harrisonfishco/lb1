@@ -2821,15 +2821,15 @@ static void GizFlock_UpdateBoids(GIZFLOCK *flocks, u16 count,
             continue;
           nuvec_s d;
           nuvec_s *center = &flock->v1b0;
-          NuVecSubInline(&d.x, &obj->v80.x, &center->x);
+          NuVecSubInline(&d.x, &obj->collision_position.x, &center->x);
           if (NuVecMagSqrInline(&d.x) < flock->f1a0 * flock->f1a0 &&
               (flock->b190 != 4 && flock->b190 != 5 ||
-               !(obj->v80.x < flock->v1b0.x - flock->v1a4.x ||
-                 obj->v80.x > flock->v1a4.x + center->x ||
-                 obj->v80.z < flock->v1b0.z - flock->v1a4.z ||
-                 obj->v80.z > flock->v1a4.z + center->z ||
-                 obj->v80.y < flock->v1b0.y - flock->v1a4.y ||
-                 obj->v80.y > flock->v1a4.y + center->y))) {
+               !(obj->collision_position.x < flock->v1b0.x - flock->v1a4.x ||
+                 obj->collision_position.x > flock->v1a4.x + center->x ||
+                 obj->collision_position.z < flock->v1b0.z - flock->v1a4.z ||
+                 obj->collision_position.z > flock->v1a4.z + center->z ||
+                 obj->collision_position.y < flock->v1b0.y - flock->v1a4.y ||
+                 obj->collision_position.y > flock->v1a4.y + center->y))) {
             *fl |= 5;
             break;
           }
@@ -2844,7 +2844,7 @@ static void GizFlock_UpdateBoids(GIZFLOCK *flocks, u16 count,
           if ((obj->flags1fc & 1) != 0 && (obj->flags1fc & 0x1000) != 0 &&
               obj->b257 == 0) {
             b->kind = 0;
-            *(nuvec_s *)b->pos = obj->v80;
+            *(nuvec_s *)b->pos = obj->collision_position;
             if ((flock->flags_lo & 2) == 0)
               b->pos[1] = flock->f2c;
             b->kind = 0;

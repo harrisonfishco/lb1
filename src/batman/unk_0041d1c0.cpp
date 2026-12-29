@@ -675,7 +675,7 @@ extern nuvec_s v010;
 void FUN_0041db30(GameObject_s *obj, void *unused) {
   i32 i;
   obj->b9ed_lo = 0;
-  obj->f11c0 = 0.0f;
+  obj->ground_contact_grace_timer = 0.0f;
   At<f32>(obj, 0x11e4) = 0.0f;
   At<i16>(obj, 0x1304) = 0;
   At<i16>(obj, 0x132e) = 0;
@@ -761,7 +761,7 @@ void ResetPlayerAI(GameObject_s *obj) {
   obj->b480_9 = 0;
   obj->p424 = NULL;
   obj->p428 = NULL;
-  obj->u418 = 0;
+  obj->path_target = 0;
   obj->b15ca = 0;
   obj->b15cb = 0;
   obj->u15d0 = 0;

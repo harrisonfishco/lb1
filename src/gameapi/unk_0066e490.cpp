@@ -404,10 +404,10 @@ void Plugs_Update(Unk66e9c0World *world, void *unused0, f32 unused1) {
             }
             p = *pp;
             if (p != 0 && (p->flags1fc & 0x80) != 0) {
-              if (p->b9db == LEGOCONTEXT_SUPERCARRY &&
+              if (p->character_context == LEGOCONTEXT_SUPERCARRY &&
                   (plug->s22 & ((Unk66e9c0Techno *)p->techno)->mask) != 0 &&
-                  (p->b9d9 == 2 || p->b9d9 == 3 || p->b9d9 == 6 ||
-                   p->b9d9 == 7)) {
+                  (p->context_phase == 2 || p->context_phase == 3 ||
+                   p->context_phase == 6 || p->context_phase == 7)) {
                 if (*(void **)((u8 *)p + 0xb64) == plug &&
                     *((u8 *)p + 0xb82) == 0xf) {
                   target = 0.0f;

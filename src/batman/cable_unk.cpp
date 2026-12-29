@@ -134,7 +134,7 @@ CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx,
         if (source == player || source == player2)
           GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
         if (sfx)
-          PlaySfx("TowCable_Fire", &source->v80);
+          PlaySfx("TowCable_Fire", &source->collision_position);
         cable->flags1f9 = flags;
         return cable;
       }
@@ -159,7 +159,7 @@ CABLE_s *CreateCable2(GameObject_s *source, GameObject_s *target, i32 sfx,
         if (source == player || source == player2)
           GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
         if (sfx)
-          PlaySfx("TowCable_Fire", &source->v80);
+          PlaySfx("TowCable_Fire", &source->collision_position);
         cable->flags1f9 = flags;
         return cable;
       }

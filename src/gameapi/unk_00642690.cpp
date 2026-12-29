@@ -1523,8 +1523,10 @@ extern GIZMOBLOWUPTYPE_s *g_unk00ac739c;
 
 // FUNCTION: LEGOBATMAN 0x00645450
 i32 SuperCarry_Carrying(GameObject_s *object) {
-  if (LEGOCONTEXT_SUPERCARRY != -1 && object->b9db == LEGOCONTEXT_SUPERCARRY) {
-    if (object->b9d9 == 2 || object->b9d9 == 3 || object->b9d9 == 6)
+  if (LEGOCONTEXT_SUPERCARRY != -1 &&
+      object->character_context == LEGOCONTEXT_SUPERCARRY) {
+    if (object->context_phase == 2 || object->context_phase == 3 ||
+        object->context_phase == 6)
       return 1;
   }
   return 0;
@@ -1552,12 +1554,12 @@ i32 FUN_006454f0(void) { return g_unk00ad10b8 != 0; }
 // FUNCTION: LEGOBATMAN 0x00645500
 GIZMOBLOWUP_s *SuperCarry_CarryingType(GameObject_s *object,
                                        GIZMOBLOWUPTYPE_s *type) {
-  if (LEGOCONTEXT_SUPERCARRY != -1 && object->b9db == LEGOCONTEXT_SUPERCARRY &&
-      type != 0) {
+  if (LEGOCONTEXT_SUPERCARRY != -1 &&
+      object->character_context == LEGOCONTEXT_SUPERCARRY && type != 0) {
     // 0x9bc holds the carried blowup while super-carrying.
     GIZMOBLOWUP_s *blowup = (GIZMOBLOWUP_s *)object->techno;
-    if (blowup != 0 && blowup->type == type && object->b9d9 != 4 &&
-        object->b9d9 != 1)
+    if (blowup != 0 && blowup->type == type && object->context_phase != 4 &&
+        object->context_phase != 1)
       return blowup;
   }
   return 0;
@@ -1642,13 +1644,15 @@ void FUN_00645660(Unk645660Obj *obj, i32 unused) {
 // FUNCTION: LEGOBATMAN 0x006458d0
 void FUN_006458d0(GameObject_s *obj) {
   if (!(obj->flags130c & 0x2000000)) {
-    if (LEGOCONTEXT_SUPERCARRY == -1 || obj->b9db != LEGOCONTEXT_SUPERCARRY)
+    if (LEGOCONTEXT_SUPERCARRY == -1 ||
+        obj->character_context != LEGOCONTEXT_SUPERCARRY)
       return;
-    if (!((obj->b9d9 == 0 && (obj->flags9e4 & 0x40)) ||
-          (obj->b9d9 == 1 && !(obj->flags9e4 & 0x40)) || obj->b9d9 == 2 ||
-          obj->b9d9 == 3 || obj->b9d9 == 6 || obj->b9d9 == 7 ||
-          (obj->b9d9 == 4 && !(obj->flags9e4 & 0x40)) ||
-          (obj->b9d9 == 5 && !(obj->flags9e4 & 0x40))))
+    if (!((obj->context_phase == 0 && (obj->context_variant_flags & 0x40)) ||
+          (obj->context_phase == 1 && !(obj->context_variant_flags & 0x40)) ||
+          obj->context_phase == 2 || obj->context_phase == 3 ||
+          obj->context_phase == 6 || obj->context_phase == 7 ||
+          (obj->context_phase == 4 && !(obj->context_variant_flags & 0x40)) ||
+          (obj->context_phase == 5 && !(obj->context_variant_flags & 0x40))))
       return;
   }
   Unk00ad1080 *slot = SuperCarry_FindCoopCarryByObj(obj);
@@ -1667,8 +1671,8 @@ void FUN_006458d0(GameObject_s *obj) {
       if (slot->busy == 0) {
         pos.y = v.y;
         f32 len = slot->f4 + (f64)0.1f;
-        f32 c = NuSinApprox(obj->u246 + 0x4000);
-        f32 s = NuSinApprox(obj->u246);
+        f32 c = NuSinApprox(obj->movement_angle + 0x4000);
+        f32 s = NuSinApprox(obj->movement_angle);
         pos.x = 0.0f * c + v.x + len * s;
         pos.z = len * c + v.z - 0.0f * s;
         pos.y = GameShadow(0, &pos, g_unk009ca98c, 0);
@@ -1695,12 +1699,13 @@ void FUN_006458d0(GameObject_s *obj) {
     *(nuvec_s *)&mtx.m20 = r[2];
   }
   if (g_unk0096671c != 0) {
-    NuMtxRotateY(&mtx, obj->u246);
-    if (obj->b9d9 != 0)
+    NuMtxRotateY(&mtx, obj->movement_angle);
+    if (obj->context_phase != 0)
       ((Unk006458d0Techno *)obj->techno)->mtx = mtx;
     dco_locatorposonly = 1;
   }
-  if (obj->b9d9 == 0 && obj->techno != 0 && (obj->flags9e4 & 0x40)) {
+  if (obj->context_phase == 0 && obj->techno != 0 &&
+      (obj->context_variant_flags & 0x40)) {
     numtx_s from;
     numtx_s to;
     nuvec_s pos;
@@ -1721,9 +1726,10 @@ void FUN_006458d0(GameObject_s *obj) {
     } else {
       if (*(f32 *)((char *)obj + 0x970) > 0.25f) {
         f32 lo = *(f32 *)((char *)obj + 0x970) - 0.25;
-        t = 1.0f - (obj->f98c - lo) / (*(f32 *)((char *)obj + 0x970) - lo);
+        t = 1.0f -
+            (obj->context_timer - lo) / (*(f32 *)((char *)obj + 0x970) - lo);
       } else {
-        t = 1.0f - obj->f98c / *(f32 *)((char *)obj + 0x970);
+        t = 1.0f - obj->context_timer / *(f32 *)((char *)obj + 0x970);
       }
       if (t > 1.0f)
         t = 1.0f;
@@ -1766,7 +1772,7 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
   if (LEGOCONTEXT_SUPERCARRY == -1) {
     return;
   }
-  if (object->b9db == LEGOCONTEXT_SUPERCARRY) {
+  if (object->character_context == LEGOCONTEXT_SUPERCARRY) {
     f32 *frame = 0;
     if (OF(object, CarryFlags1fc, 0x1fc).active_player) {
       GameObjectSetCanUse(object, 0, 8, 0, 0.5f);
@@ -1775,7 +1781,8 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
       return;
     }
     if (g_unk00ad10bc != 0 &&
-        (object->b9d9 == 2 || object->b9d9 == 3 || object->b9d9 == 6)) {
+        (object->context_phase == 2 || object->context_phase == 3 ||
+         object->context_phase == 6)) {
       if (!OF(object, CarryFlags9e4, 0x9e4).has_boss_target) {
         object->force_target =
             FindNearestBoss(&object->position, g_unk0096672c, object);
@@ -1790,39 +1797,41 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
         }
       }
     }
-    if (HAS_ANIM(object, object->s9d0)) {
-      frame = AnimPlaying(&OF(object, ANIMPACKET_s, 8), object->s9d0, 1, 0);
+    if (HAS_ANIM(object, object->context_animation)) {
+      frame = AnimPlaying(&OF(object, ANIMPACKET_s, 8),
+                          object->context_animation, 1, 0);
       if (frame == 0) {
         return;
       }
     }
-    switch (object->b9d9) {
+    switch (object->context_phase) {
     case 0: {
       i32 event = 0;
       if (!OF(object, CarryFlags9e4, 0x9e4).event_done) {
         char *blowup = (char *)object->techno;
-        object->facing_angle = NuAtan2D(OF(blowup, f32, 0x58) - object->v80.x,
-                                        OF(blowup, f32, 0x60) - object->v80.z);
+        object->movement_facing_angle =
+            NuAtan2D(OF(blowup, f32, 0x58) - object->collision_position.x,
+                     OF(blowup, f32, 0x60) - object->collision_position.z);
         if (frame != 0) {
-          f32 marker =
-              AnimListFrame((CHARACTERMODEL_s *)object->p50, object->s9d0, 0);
+          f32 marker = AnimListFrame((CHARACTERMODEL_s *)object->p50,
+                                     object->context_animation, 0);
           if (marker >= 1.0f && *frame >= marker) {
             event = 1;
           }
         }
       }
-      object->f98c -= FRAMETIME;
-      if (object->f98c <= 0.0f) {
-        object->b9d9 = 2;
-        object->s9d0 = LEGOACT_SUPERCARRY_IDLE;
+      object->context_timer -= FRAMETIME;
+      if (object->context_timer <= 0.0f) {
+        object->context_phase = 2;
+        object->context_animation = LEGOACT_SUPERCARRY_IDLE;
         if (!OF(object, CarryFlags9e4, 0x9e4).event_done) {
           event = 1;
         }
       }
       if (event) {
-        object->flags9e4 |= 0x40;
+        object->context_variant_flags |= 0x40;
         SuperCarry_PickUpBlowUp(object);
-        OF(object, f32, 0x970) = object->f98c;
+        OF(object, f32, 0x970) = object->context_timer;
       }
       return;
     }
@@ -1830,8 +1839,8 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
       i32 event = 0;
       if (!OF(object, CarryFlags9e4, 0x9e4).event_done) {
         if (frame != 0) {
-          f32 marker =
-              AnimListFrame((CHARACTERMODEL_s *)object->p50, object->s9d0, 0);
+          f32 marker = AnimListFrame((CHARACTERMODEL_s *)object->p50,
+                                     object->context_animation, 0);
           if (marker >= 1.0f && *frame >= marker) {
             event = 1;
           }
@@ -1839,28 +1848,28 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
           event = 1;
         }
       }
-      object->f98c -= FRAMETIME;
-      if (object->f98c <= 0.0f) {
+      object->context_timer -= FRAMETIME;
+      if (object->context_timer <= 0.0f) {
         FUN_00642b70(object);
-        object->b9db = -1;
+        object->character_context = -1;
         if (!OF(object, CarryFlags9e4, 0x9e4).event_done) {
           event = 1;
         }
       }
       if (event) {
-        object->flags9e4 |= 0x40;
+        object->context_variant_flags |= 0x40;
         NewBuzzFrames(object->p112c->pad0, 1, 0);
         FUN_00643d10((char *)object, &position.x, 0.1f);
         if (SuperCarry_PutDownDrop != 0) {
-          if (!FUN_00642e40(&position.x, (char *)object->techno,
-                            (char *)object + 0x970,
-                            OF(object, u16, 0x9ca) + object->facing_angle, 1)) {
+          if (!FUN_00642e40(
+                  &position.x, (char *)object->techno, (char *)object + 0x970,
+                  OF(object, u16, 0x9ca) + object->movement_facing_angle, 1)) {
             FUN_00643ec0((char *)object, 3);
           }
         } else {
-          FUN_00642e40(&position.x, (char *)object->techno,
-                       (char *)object + 0x970,
-                       OF(object, u16, 0x9ca) + object->facing_angle, 0);
+          FUN_00642e40(
+              &position.x, (char *)object->techno, (char *)object + 0x970,
+              OF(object, u16, 0x9ca) + object->movement_facing_angle, 0);
         }
       }
       return;
@@ -1869,13 +1878,14 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
     case 3: {
       i32 throw_object = 0;
       i32 put_down = 0;
-      object->f98c = object->f98c + FRAMETIME;
-      if (object->b24d != 0) {
+      object->context_timer = object->context_timer + FRAMETIME;
+      if (object->ground_flags != 0) {
         if (((i32 (*)(void *, i32))IsUnk0062bf50Clear)(object, 0xf)) {
           f32 dist;
           char *plug = (char *)Plug_FindNearest(
-              (struct Unk66e8b0List *)OF(WORLD, void *, 0x52f8), &object->v80,
-              &dist, 1, OF(object->techno, u16, 0xaa), 0);
+              (struct Unk66e8b0List *)OF(WORLD, void *, 0x52f8),
+              &object->collision_position, &dist, 1,
+              OF(object->techno, u16, 0xaa), 0);
           if (plug != 0 && dist < OF(plug, f32, 0x40) * OF(plug, f32, 0x40)) {
             FUN_0062c880((char *)object, (i32)plug, 0xf);
           }
@@ -1914,13 +1924,14 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
                   (JObj *)object, 1.0f, PUNCHGAP, 1, 0, 2);
             }
             if (object->force_target != 0) {
-              object->b9d9 = 5;
-              object->s9d0 = LEGOACT_SUPERCARRY_BASH;
-              object->flags9e4 &= ~0x40;
-              object->f98c = AnimDuration(object->character_id, object->s9d0,
-                                          0.0f, 0.0f, 1);
-              if (object->f98c <= 0.0f) {
-                object->f98c = 0.5f;
+              object->context_phase = 5;
+              object->context_animation = LEGOACT_SUPERCARRY_BASH;
+              object->context_variant_flags &= ~0x40;
+              object->context_timer =
+                  AnimDuration(object->character_id, object->context_animation,
+                               0.0f, 0.0f, 1);
+              if (object->context_timer <= 0.0f) {
+                object->context_timer = 0.5f;
               }
               return;
             }
@@ -1931,17 +1942,18 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
             }
             if (LEGOACT_SUPERCARRY_THROW != -1 &&
                 HAS_ANIM(object, LEGOACT_SUPERCARRY_THROW)) {
-              object->b9d9 = 4;
-              object->s9d0 = LEGOACT_SUPERCARRY_THROW;
-              object->flags9e4 &= ~0x40;
-              object->f98c = AnimDuration(object->character_id, object->s9d0,
-                                          0.0f, 0.0f, 1);
-              if (object->f98c <= 0.0f) {
-                object->f98c = 0.5f;
+              object->context_phase = 4;
+              object->context_animation = LEGOACT_SUPERCARRY_THROW;
+              object->context_variant_flags &= ~0x40;
+              object->context_timer =
+                  AnimDuration(object->character_id, object->context_animation,
+                               0.0f, 0.0f, 1);
+              if (object->context_timer <= 0.0f) {
+                object->context_timer = 0.5f;
               }
             } else {
               FUN_00642b70(object);
-              object->b9db = -1;
+              object->character_context = -1;
               object->flags130c |= 0x2000000;
               NewRumble(object->p112c->pad0, 0.6f, 0);
             }
@@ -1953,18 +1965,20 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
                            (struct Unk62b910Obj *)object) == 0) {
             if (LEGOACT_SUPERCARRY_PUTDOWN != -1 &&
                 HAS_ANIM(object, LEGOACT_SUPERCARRY_PUTDOWN)) {
-              object->b9d9 = 1;
-              object->s9d0 = LEGOACT_SUPERCARRY_PUTDOWN;
-              object->flags9e4 &= ~0x40;
-              object->f98c = AnimDuration(object->character_id, object->s9d0,
-                                          0.0f, 0.0f, 1);
-              if (object->f98c <= 0.0f) {
-                object->f98c = 0.5f;
+              object->context_phase = 1;
+              object->context_animation = LEGOACT_SUPERCARRY_PUTDOWN;
+              object->context_variant_flags &= ~0x40;
+              object->context_timer =
+                  AnimDuration(object->character_id, object->context_animation,
+                               0.0f, 0.0f, 1);
+              if (object->context_timer <= 0.0f) {
+                object->context_timer = 0.5f;
               }
               OF(object, f32, 0x970) = object->lower_position.x;
               OF(object, f32, 0x974) = object->f21c;
               OF(object, f32, 0x978) = object->lower_position.z;
-              NuVecRotateY(&offset, &OF(object, nuvec_s, 0x94c), object->u246);
+              NuVecRotateY(&offset, &OF(object, nuvec_s, 0x94c),
+                           object->movement_angle);
               OF(object, nuvec_s, 0x970).x =
                   offset.x + OF(object, nuvec_s, 0x970).x;
               OF(object, nuvec_s, 0x970).z =
@@ -1975,16 +1989,17 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
               if (SuperCarry_PutDownDrop != 0) {
                 if (!FUN_00642e40(&position.x, (char *)object->techno,
                                   (char *)object + 0x970,
-                                  OF(object, u16, 0x9ca) + object->facing_angle,
+                                  OF(object, u16, 0x9ca) +
+                                      object->movement_facing_angle,
                                   1)) {
                   FUN_00643ec0((char *)object, 3);
                 }
               } else {
-                FUN_00642e40(&position.x, (char *)object->techno,
-                             (char *)object + 0x970,
-                             OF(object, u16, 0x9ca) + object->facing_angle, 0);
+                FUN_00642e40(
+                    &position.x, (char *)object->techno, (char *)object + 0x970,
+                    OF(object, u16, 0x9ca) + object->movement_facing_angle, 0);
               }
-              object->b9db = -1;
+              object->character_context = -1;
             }
             return;
           }
@@ -1992,23 +2007,24 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
       }
       if (g_unk00ad10b4 != 0 && LEGOACT_SUPERCARRY_JUMP != -1 &&
           (OF(object->p54->p24, u32, 0x144) & 0x2000) == 0 &&
-          (object->p112c->buttons8 & g_unk0095f728) != 0 && object->b24d != 0) {
-        object->b9d9 = 6;
-        object->s9d0 = HAS_ANIM(object, LEGOACT_SUPERCARRY_JUMP)
-                           ? LEGOACT_SUPERCARRY_JUMP
-                           : LEGOACT_SUPERCARRY_WALK;
-        object->f98c = 0.0f;
+          (object->p112c->buttons8 & g_unk0095f728) != 0 &&
+          object->ground_flags != 0) {
+        object->context_phase = 6;
+        object->context_animation = HAS_ANIM(object, LEGOACT_SUPERCARRY_JUMP)
+                                        ? LEGOACT_SUPERCARRY_JUMP
+                                        : LEGOACT_SUPERCARRY_WALK;
+        object->context_timer = 0.0f;
         object->velocity.y = SUPERCARRY_JUMPSPEED;
-        if (HAS_ANIM(object, object->s9d0)) {
-          object->f998 =
-              AnimDuration(object->character_id, object->s9d0, 0.0f, 0.0f, 0);
+        if (HAS_ANIM(object, object->context_animation)) {
+          object->context_duration = AnimDuration(
+              object->character_id, object->context_animation, 0.0f, 0.0f, 0);
         } else {
-          object->f998 =
+          object->context_duration =
               (-object->velocity.y / OF(object->p54->p24, f32, 0xb8)) * 2.0f;
         }
-        object->flags9e4 &= ~0x8000;
-        object->f998 += 0.1f;
-        object->b24d = 0;
+        object->context_variant_flags &= ~0x8000;
+        object->context_duration += 0.1f;
+        object->ground_flags = 0;
         OF(object, u16, 0x159c) = 0;
         OF(object, f32, 0x9a4) = object->collision_min.y;
         ResetAnimPacket(&OF(object, ANIMPACKET_s, 8), -1);
@@ -2016,78 +2032,81 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
         return;
       }
       if (object->p112c->f28 > 0.0f) {
-        object->b9d9 = 3;
-        object->s9d0 = LEGOACT_SUPERCARRY_WALK;
+        object->context_phase = 3;
+        object->context_animation = LEGOACT_SUPERCARRY_WALK;
       } else {
-        object->b9d9 = 2;
-        object->s9d0 = LEGOACT_SUPERCARRY_IDLE;
+        object->context_phase = 2;
+        object->context_animation = LEGOACT_SUPERCARRY_IDLE;
       }
       if (OF(object, f32, 0x1230) > 0.2f && g_unk0096199c != -1 &&
           HAS_ANIM(object, g_unk0096199c)) {
-        object->s9d0 = g_unk0096199c;
+        object->context_animation = g_unk0096199c;
       }
       return;
     }
     case 4: {
       i32 event;
-      if (object->f98c <= 0.0f && OF(object, CarryFlags9e4, 0x9e4).event_done) {
-        object->b9db = -1;
+      if (object->context_timer <= 0.0f &&
+          OF(object, CarryFlags9e4, 0x9e4).event_done) {
+        object->character_context = -1;
         return;
       }
       event = 0;
       if (frame != 0 && !OF(object, CarryFlags9e4, 0x9e4).event_done) {
-        f32 marker =
-            AnimListFrame((CHARACTERMODEL_s *)object->p50, object->s9d0, 0);
+        f32 marker = AnimListFrame((CHARACTERMODEL_s *)object->p50,
+                                   object->context_animation, 0);
         if (marker >= 1.0f && *frame >= marker) {
           event = 1;
         }
       }
-      object->f98c -= FRAMETIME;
-      if (object->f98c <= 0.0f) {
+      object->context_timer -= FRAMETIME;
+      if (object->context_timer <= 0.0f) {
         if (!OF(object, CarryFlags9e4, 0x9e4).event_done) {
           event = 1;
         } else {
-          object->b9db = -1;
+          object->character_context = -1;
         }
       }
       if (!event) {
         return;
       }
-      object->flags9e4 |= 0x40;
+      object->context_variant_flags |= 0x40;
       object->flags130c |= 0x2000000;
       NewRumble(object->p112c->pad0, 0.6f, 0);
       return;
     }
     case 5: {
       i32 event;
-      if (object->f98c <= 0.0f && OF(object, CarryFlags9e4, 0x9e4).event_done) {
-        object->b9db = -1;
+      if (object->context_timer <= 0.0f &&
+          OF(object, CarryFlags9e4, 0x9e4).event_done) {
+        object->character_context = -1;
         return;
       }
       event = 0;
       if (frame != 0 && !OF(object, CarryFlags9e4, 0x9e4).event_done) {
-        f32 marker =
-            AnimListFrame((CHARACTERMODEL_s *)object->p50, object->s9d0, 0);
+        f32 marker = AnimListFrame((CHARACTERMODEL_s *)object->p50,
+                                   object->context_animation, 0);
         if (marker >= 1.0f && *frame >= marker) {
           event = 1;
         }
       }
-      object->f98c -= FRAMETIME;
-      if (object->f98c <= 0.0f) {
+      object->context_timer -= FRAMETIME;
+      if (object->context_timer <= 0.0f) {
         if (!OF(object, CarryFlags9e4, 0x9e4).event_done) {
           event = 1;
         } else {
-          object->b9db = -1;
+          object->character_context = -1;
         }
       }
       if (!event) {
         return;
       }
-      object->flags9e4 |= 0x40;
+      object->context_variant_flags |= 0x40;
       if (ObjOpponentStillThere(object, object->force_target, PUNCHGAP)) {
         ObjHitObj(object, object->force_target, 1, 0x2000, 0, 1);
-      } else if (object->b9db != -1 && object->f98c > 0.0f) {
-        object->flags9e4 &= ~0x40;
+      } else if (object->character_context != -1 &&
+                 object->context_timer > 0.0f) {
+        object->context_variant_flags &= ~0x40;
       }
       if (OF(object, CarryFlags9e4, 0x9e4).event_done) {
         GIZMOBLOWUP_s *blowup;
@@ -2105,61 +2124,66 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
       return;
     }
     case 6: {
-      object->f98c += FRAMETIME;
-      if (object->f98c >= object->f998) {
-        object->flags9e4 |= 0x8000;
+      object->context_timer += FRAMETIME;
+      if (object->context_timer >= object->context_duration) {
+        object->context_variant_flags |= 0x8000;
       }
-      if (object->f98c >= 0.1f) {
-        if (object->b24d != 0) {
+      if (object->context_timer >= 0.1f) {
+        if (object->ground_flags != 0) {
           i32 fell = OF(object, CarryFlags9e4, 0x9e4).fell;
           if (fell || object->p112c->f28 == 0.0f) {
-            object->b9d9 = 7;
+            object->context_phase = 7;
             if (fell && LEGOACT_SUPERCARRY_FALLLAND != -1 &&
                 HAS_ANIM(object, LEGOACT_SUPERCARRY_FALLLAND)) {
-              object->s9d0 = LEGOACT_SUPERCARRY_FALLLAND;
+              object->context_animation = LEGOACT_SUPERCARRY_FALLLAND;
             } else {
-              object->s9d0 = LEGOACT_SUPERCARRY_LAND;
+              object->context_animation = LEGOACT_SUPERCARRY_LAND;
             }
-            if (object->s9d0 != -1 && HAS_ANIM(object, object->s9d0)) {
-              object->f98c = AnimDuration(object->character_id, object->s9d0,
-                                          0.0f, 0.0f, 1);
-              if (object->f98c <= 0.0f) {
-                object->f98c = 0.5f;
+            if (object->context_animation != -1 &&
+                HAS_ANIM(object, object->context_animation)) {
+              object->context_timer =
+                  AnimDuration(object->character_id, object->context_animation,
+                               0.0f, 0.0f, 1);
+              if (object->context_timer <= 0.0f) {
+                object->context_timer = 0.5f;
               }
               ResetAnimPacket(&OF(object, ANIMPACKET_s, 8), -1);
               object->velocity.x = object->velocity.z = 0.0f;
-              NewBuzzFrames(object->p112c->pad0,
-                            object->s9d0 == LEGOACT_SUPERCARRY_FALLLAND ? 2 : 1,
-                            0);
+              NewBuzzFrames(
+                  object->p112c->pad0,
+                  object->context_animation == LEGOACT_SUPERCARRY_FALLLAND ? 2
+                                                                           : 1,
+                  0);
               PlayLandSfx(object, 0, 0);
               return;
             }
           }
           if (object->p112c->f28 > 0.0f) {
-            object->b9d9 = 3;
-            object->s9d0 = LEGOACT_SUPERCARRY_WALK;
+            object->context_phase = 3;
+            object->context_animation = LEGOACT_SUPERCARRY_WALK;
           } else {
-            object->b9d9 = 2;
-            object->s9d0 = LEGOACT_SUPERCARRY_IDLE;
+            object->context_phase = 2;
+            object->context_animation = LEGOACT_SUPERCARRY_IDLE;
           }
         } else if (OF(object, CarryFlags9e4, 0x9e4).fell &&
-                   object->f98c >= object->f998 + 0.1f && g_unk0096199c != -1 &&
-                   HAS_ANIM(object, g_unk0096199c)) {
-          object->s9d0 = g_unk0096199c;
+                   object->context_timer >= object->context_duration + 0.1f &&
+                   g_unk0096199c != -1 && HAS_ANIM(object, g_unk0096199c)) {
+          object->context_animation = g_unk0096199c;
         }
       }
       return;
     }
     case 7:
-      object->f98c -= FRAMETIME;
-      if (object->f98c <= 0.0f || (!OF(object, CarryFlags9e4, 0x9e4).fell &&
-                                   object->p112c->f28 > 0.0f)) {
+      object->context_timer -= FRAMETIME;
+      if (object->context_timer <= 0.0f ||
+          (!OF(object, CarryFlags9e4, 0x9e4).fell &&
+           object->p112c->f28 > 0.0f)) {
         if (object->p112c->f28 > 0.0f) {
-          object->b9d9 = 3;
-          object->s9d0 = LEGOACT_SUPERCARRY_WALK;
+          object->context_phase = 3;
+          object->context_animation = LEGOACT_SUPERCARRY_WALK;
         } else {
-          object->b9d9 = 2;
-          object->s9d0 = LEGOACT_SUPERCARRY_IDLE;
+          object->context_phase = 2;
+          object->context_animation = LEGOACT_SUPERCARRY_IDLE;
         }
       }
       return;
@@ -2173,7 +2197,8 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
     if ((object->b1fc & 0x80) == 0) {
       return;
     }
-    if (object->b24d == 0 || ObjLandReady((GameObject_s *)object) == 0) {
+    if (object->ground_flags == 0 ||
+        ObjLandReady((GameObject_s *)object) == 0) {
       return;
     }
     if (SuperCarry_FindCoopCarryByObj(object)) {
@@ -2215,7 +2240,7 @@ i32 FUN_00646ee0(Unk646ee0Obj *obj) {
       GIZMOBLOWUPTYPE_s *type = g_unk00ac739c;
       for (i32 i = 0; i < 8; i++) {
         GameObject_s *o = (GameObject_s *)Player[i];
-        if (o != NULL && (o->b1fc & 0x80) && o->b9db == context &&
+        if (o != NULL && (o->b1fc & 0x80) && o->character_context == context &&
             SuperCarry_CarryingType(o, type) == NULL)
           return 1;
       }

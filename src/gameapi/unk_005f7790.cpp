@@ -8,6 +8,8 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gameobject1144_unk.h"
+#include "gameobject_unk.h"
 #include <stddef.h>
 // TCS layout, from saga-pc legoapi/items/objects/objectsall.h
 
@@ -130,66 +132,7 @@ i32 FindPartDebris(PARTDEBRISSYS *system, char *name) {
   return -1;
 }
 
-struct PART_s {
-  u32 pad0[0x100 / 4];
-  f32 f100; // 0x100
-  u8 pad104[0x21a - 0x104];
-  u8 b21a; // 0x21a
-  u8 pad21b[0x22c - 0x21b];
-  f32 f22c;
-};
-
 struct nupad_s;
-
-struct GameObject_s { // size 0x1648
-  u8 pad000[0x54];
-  AreaCharDataView *p54; // 0x54
-  u8 pad058[0x80 - 0x58];
-  nuvec_s v80; // 0x80
-  u8 pad08c[0x178 - 0x8c];
-  nuvec_s collision_min; // 0x178
-  nuvec_s collision_max; // 0x184
-  u8 pad190[0x1dc - 0x190];
-  f32 radius; // 0x1dc
-  f32 height; // 0x1e0
-  u8 pad1e4[4];
-  unsigned __int64 collide_mask; // 0x1e8
-  u8 pad1f0[8];
-  u32 flags1f8; // 0x1f8
-  union {
-    u32 flags1fc; // 0x1fc
-    u8 b1fc;
-  };
-  f32 f200; // 0x200
-  u8 pad204[4];
-  f32 f208; // 0x208
-  u8 pad20c[0x24c - 0x20c];
-  char b24c; // 0x24c
-  u8 pad24d[0x257 - 0x24d];
-  u8 b257; // 0x257
-  u8 pad258[0x9db - 0x258];
-  i8 b9db; // 0x9db
-  u8 pad9dc[0x112c - 0x9dc];
-  AreaPadView *p112c; // 0x112c
-  u8 pad1130[0x1144 - 0x1130];
-  AreaDeflectView *p1144; // 0x1144
-  u8 pad1148[0x11cc - 0x1148];
-  f32 f11cc; // 0x11cc
-  u8 pad11d0[0x1321 - 0x11d0];
-  u8 shield_hitpoints; // 0x1321
-  u8 pad1322[0x140c - 0x1322];
-  u32 flags140c; // 0x140c
-  u32 flags1410; // 0x1410
-  u8 pad1414[0x142c - 0x1414];
-  u32 invulnerable_except; // 0x142c
-  u8 pad1430[0x1534 - 0x1430];
-  f32 f1534; // 0x1534
-  u8 pad1538[0x154c - 0x1538];
-  f32 flicker_time; // 0x154c
-  u8 pad1550[0x15c7 - 0x1550];
-  i8 current_hp; // 0x15c7
-  u8 pad15c8[0x1648 - 0x15c8];
-};
 
 void edpartSetParticlePage(i32 page);
 i32 NuFileExists(char *name);

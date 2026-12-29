@@ -20,6 +20,7 @@
 #include "fadesys_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
+#include "gameobject_unk.h"
 #include "gamepads_unk.h"
 #include "gruntsfx_unk.h"
 #include "streamstate_unk.h"
@@ -54,37 +55,6 @@ struct CHARACTERMODEL_s;
 u32 AnimFlags(CHARACTERMODEL_s *model, i32 animation);
 
 typedef struct nupad_s nupad_s;
-
-struct GruntCharacterData_s;
-
-typedef struct GameObject_s {
-  unsigned char pad0[0x54];
-  GruntCharacterData_s *character; // 0x54
-  unsigned char pad58[0x80 - 0x58];
-  nuvec_s pos80; // 0x80
-  unsigned char pad8c[0x19c - 0x8c];
-  nuvec_s lower_position; // 0x19c
-  unsigned char pad1a8[0x1fc - 0x1a8];
-  u8 flags_low; // 0x1fc
-  unsigned char pad1fd[0x252 - 0x1fd];
-  u8 is_underwater;    // 0x252
-  u8 intersects_water; // 0x253
-  u8 b254;             // 0x254
-  unsigned char pad255[0x257 - 0x255];
-  u8 b257; // 0x257
-  unsigned char pad258[0x871 - 0x258];
-  char sock_id; // 0x871
-  unsigned char pad872[0x896 - 0x872];
-  u16 yrot; // 0x896
-  unsigned char pad898[0x9db - 0x898];
-  char b9db; // 0x9db
-  unsigned char pad9dc[0x112c - 0x9dc];
-  GAMEPAD_s *pad_gamepad; // 0x112c
-  unsigned char pad1130[0x140c - 0x1130];
-  u32 flags140c; // 0x140c
-  unsigned char pad1410[0x1414 - 0x1410];
-  u32 flags1414; // 0x1414
-} GameObject_s;
 
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 
@@ -482,12 +452,12 @@ void AddLevSfx(WORLDINFO_s *world, nuvec_s *position, char *name, i32 sfx) {
 // FUNCTION: LEGOBATMAN 0x0059f5c0
 void ChatterSfx(GameObject_s *g, i32 a, float b) {
   if (chattersfxwait <= 0.0f && ParticlesPerSecond(2.0f, FRAMETIME) > 0 &&
-      g->b257 == 0 && g->b9db == -1) {
+      g->b257 == 0 && g->character_context == -1) {
     if (a == last_chatter_sfx && b > 0.0f) {
       chattersfxwait = b;
       last_chatter_sfx = -1;
     } else {
-      PlaySfxById(a, &g->pos80);
+      PlaySfxById(a, &g->collision_position);
       i32 random = qrand();
       last_chatter_sfx = a;
       chattersfxwait = (f32)random * (1.0f / 65535.0f) * 2.0f + 3.0f;
@@ -596,33 +566,32 @@ void PlayLandSfx(GameObject_s *object, i32 type, i32 unk) {
   if (type == -1)
     return;
   if (type == 1) {
-    if (object->character->game_character->s1bc != -1) {
-      if ((object->character->game_character->flags13c & 0x800000) &&
-          object->character->game_character->s1be != -1)
-        PlaySfxById(object->character->game_character->s1be,
-                    &object->lower_position);
-      sfx = object->character->game_character->s1bc;
+    if (object->p54->p24->s1bc != -1) {
+      if ((object->p54->p24->flags13c & 0x800000) &&
+          object->p54->p24->s1be != -1)
+        PlaySfxById(object->p54->p24->s1be, &object->lower_position);
+      sfx = object->p54->p24->s1bc;
     } else {
-      if ((object->character->model_flags & 8) == 0)
+      if ((object->p54->model_flags & 8) == 0)
         return;
       sfx = GameAudio->sfx_ids[0xb];
     }
   } else if (type == 2) {
-    if (object->character->game_character->s1be == -1)
+    if (object->p54->p24->s1be == -1)
       return;
-    sfx = object->character->game_character->s1be;
+    sfx = object->p54->p24->s1be;
   } else if (type == 3) {
     sfx = GameAudio->sfx_ids[0xd];
   } else if (type == 4) {
-    if (object->character->game_character->s1c0 != -1)
-      sfx = object->character->game_character->s1bc;
+    if (object->p54->p24->s1c0 != -1)
+      sfx = object->p54->p24->s1bc;
     else
       sfx = GameAudio->sfx_ids[0xe];
   } else {
     if (object->is_underwater != 0 || object->intersects_water != 0)
       return;
     i32 alternate = WorldInfo_CurrentlyActive()->current_level->flags & 0x1000;
-    if (object->character->model_flags & 0x10) {
+    if (object->p54->model_flags & 0x10) {
       if (alternate != 0)
         sfx = GameAudio->sfx_ids[10];
       else
@@ -632,14 +601,14 @@ void PlayLandSfx(GameObject_s *object, i32 type, i32 unk) {
         return;
       if (alternate != 0)
         sfx = GameAudio->sfx_ids[8];
-      else if (object->character->game_character->s1ba != -1)
-        sfx = object->character->game_character->s1ba;
+      else if (object->p54->p24->s1ba != -1)
+        sfx = object->p54->p24->s1ba;
       else
         sfx = GameAudio->sfx_ids[7];
     }
   }
   if (sfx != -1) {
-    if ((object->flags_low & 0x80) || (object->flags140c & 0x80000000))
+    if ((object->b1fc & 0x80) || (object->flags140c & 0x80000000))
       PlaySfxById(sfx, &object->lower_position);
     else
       PlaySfxByIdAndSetVolume(sfx, &object->lower_position, 0.5f);
@@ -742,10 +711,10 @@ void PlayFootStepSfx(GameObject_s *object_) {
 
 // FUNCTION: LEGOBATMAN 0x0059fe80
 void PlayGruntSfx(GameObject_s *object) {
-  if ((object->flags_low & 0x80) || (object->flags140c & 0x80000000) ||
+  if ((object->b1fc & 0x80) || (object->flags140c & 0x80000000) ||
       object->b254) {
-    GruntCharacterData_s *character = object->character;
-    GruntGameCharacter_s *game_character = character->game_character;
+    Unk_GameObject54 *character = object->p54;
+    Unk_GameObject54_24 *game_character = character->p24;
     i16 configured_sfx = game_character->sfx_grunt;
     i32 sfx;
     if (configured_sfx != -1 &&
@@ -768,17 +737,17 @@ void PlayGruntSfx(GameObject_s *object) {
       }
     }
     if (sfx != -1) {
-      PlaySfxById(sfx, &object->pos80);
+      PlaySfxById(sfx, &object->collision_position);
     }
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x0059ff50
 void PlayHurtSfx(GameObject_s *object) {
-  if ((object->flags_low & 0x80) || (object->flags140c & 0x80000000) ||
+  if ((object->b1fc & 0x80) || (object->flags140c & 0x80000000) ||
       object->b254) {
-    GruntCharacterData_s *character = object->character;
-    GruntGameCharacter_s *game_character = character->game_character;
+    Unk_GameObject54 *character = object->p54;
+    Unk_GameObject54_24 *game_character = character->p24;
     i16 configured_sfx = game_character->sfx_hurt;
     i32 sfx;
     if (configured_sfx != -1 &&
@@ -801,7 +770,7 @@ void PlayHurtSfx(GameObject_s *object) {
       }
     }
     if (sfx != -1) {
-      PlaySfxById(sfx, &object->pos80);
+      PlaySfxById(sfx, &object->collision_position);
     }
   extra:
     if (ExtraHurtSfxFn != 0)
@@ -811,16 +780,16 @@ void PlayHurtSfx(GameObject_s *object) {
 
 // FUNCTION: LEGOBATMAN 0x005a0030
 i32 PlayDoomedSfx(GameObject_s *object) {
-  if ((object->flags_low & 0x80) || (object->flags140c & 0x80000000) ||
+  if ((object->b1fc & 0x80) || (object->flags140c & 0x80000000) ||
       object->b254) {
-    GruntGameCharacter_s *game_character = object->character->game_character;
+    Unk_GameObject54_24 *game_character = object->p54->p24;
     i16 configured_sfx = game_character->sfx_doomed;
     if (configured_sfx != -1 &&
         ((game_character->flags13c & 0x20000) ||
          !(object->flags1414 & 0x4000)) &&
         (!(game_character->flags13c & 0x20000) ||
          (object->flags1414 & 0x4000))) {
-      PlaySfxById(configured_sfx, &object->pos80);
+      PlaySfxById(configured_sfx, &object->collision_position);
       return 1;
     }
   }
@@ -829,10 +798,10 @@ i32 PlayDoomedSfx(GameObject_s *object) {
 
 // FUNCTION: LEGOBATMAN 0x005a00b0
 void PlayDieSfx(GameObject_s *object) {
-  if ((object->flags_low & 0x80) || (object->flags140c & 0x80000000) ||
+  if ((object->b1fc & 0x80) || (object->flags140c & 0x80000000) ||
       object->b254) {
-    GruntCharacterData_s *character = object->character;
-    GruntGameCharacter_s *game_character = character->game_character;
+    Unk_GameObject54 *character = object->p54;
+    Unk_GameObject54_24 *game_character = character->p24;
     i16 configured_sfx = game_character->sfx_die;
     i32 sfx;
     if (configured_sfx != -1 &&
@@ -868,7 +837,7 @@ void PlayDieSfx(GameObject_s *object) {
       }
     }
     if (sfx != -1) {
-      PlaySfxById(sfx, &object->pos80);
+      PlaySfxById(sfx, &object->collision_position);
     }
   extra:
     if (ExtraDieSfxFn != 0)

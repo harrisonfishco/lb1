@@ -90,7 +90,6 @@ u8 Unk5a6520_TestBits(Unk5a6520Obj *obj, u8 mask) {
 }
 struct nuvec_s;
 
-struct GruntCharacterData_s;
 struct WORLDINFO_s;
 
 extern WORLDINFO_s *WORLD;
@@ -1459,7 +1458,8 @@ i32 Techno_FindOperator(void *target, struct GAMEPAD_s **pad_,
   if (LEGOCONTEXT_TECHNO == -1)
     return 0;
   for (i32 index = 0; index < 8; ++index) {
-    if (Player[index] != 0 && Player[index]->b9db == LEGOCONTEXT_TECHNO &&
+    if (Player[index] != 0 &&
+        Player[index]->character_context == LEGOCONTEXT_TECHNO &&
         Player[index]->techno != 0) {
       TechnoView_005a7bd0 *techno =
           (TechnoView_005a7bd0 *)Player[index]->techno;
@@ -1588,12 +1588,13 @@ void Technos_LateUpdate(TechnoArrayWorld_005a7e40 *world, void *unused,
     if (techno->type->s58 != -1) {
       GameObject_s *o = (GameObject_s *)Unk_005a7c80((char *)techno);
       f32 *time;
-      if (o && ((TechnoModel_005a7e40 *)o->p50)->anims[o->s9d0] &&
-          (time = AnimPlaying((ANIMPACKET_s *)((char *)o + 8), o->s9d0, 0,
-                              0)) != 0) {
+      if (o && ((TechnoModel_005a7e40 *)o->p50)->anims[o->context_animation] &&
+          (time = AnimPlaying((ANIMPACKET_s *)((char *)o + 8),
+                              o->context_animation, 0, 0)) != 0) {
         f32 ratio =
-            (f32)((*time - 1.0) /
-                  (AnimEndFrame((CHARACTERMODEL_s *)o->p50, o->s9d0) - 1.0));
+            (f32)((*time - 1.0) / (AnimEndFrame((CHARACTERMODEL_s *)o->p50,
+                                                o->context_animation) -
+                                   1.0));
         i32 turn = (i32)(ratio * 65536.0);
         TechnoType_005a7e40 *type = techno->type;
         if (type->flags12 & 0x20) {

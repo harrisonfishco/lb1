@@ -12,6 +12,7 @@
 #include "door_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gameobject_unk.h"
 #include "gizmo_unk.h"
 #include <stddef.h>
 
@@ -117,47 +118,6 @@ extern PLAYERSTARTENTRY PlayerStart[8];
 #include "gamecamera_unk.h"
 #include <string.h>
 
-// Partial view of a player/NPC object; only the fields this file touches.
-struct GameObject_s {
-  u8 pad0[0x58];
-  i16 angle58; // 0x58
-  i16 angle5a; // 0x5a
-  nuvec_s pos; // 0x5c
-  f32 vel_x;   // 0x68
-  f32 vel_y;   // 0x6c
-  f32 vel_z;   // 0x70
-  u8 pad74[0x8c - 0x74];
-  nuvec_s start_pos; // 0x8c
-  u8 pad98[0xa8 - 0x98];
-  f32 origin_scale; // 0xa8
-  u8 padac[0x1f8 - 0xac];
-  u32 flags1f8; // 0x1f8
-  u32 flags1fc; // 0x1fc
-  f32 move_x;   // 0x200
-  f32 move_y;   // 0x204
-  f32 move_z;   // 0x208
-  u8 pad20c[0x246 - 0x20c];
-  i16 angle246; // 0x246
-  u8 pad248[5];
-  u8 b24d; // 0x24d
-  u8 pad24e[9];
-  u8 b257; // 0x257
-  u8 pad258[0x290 - 0x258];
-  u8 packet[1]; // 0x290
-  u8 pad291[0x3dc - 0x291];
-  nuvec_s pos3dc; // 0x3dc
-  u8 pad3e8[0x9db - 0x3e8];
-  i8 context; // 0x9db
-  u8 pad9dc[0x131c - 0x9dc];
-  u8 b131c; // 0x131c
-  u8 pad131d[5];
-  u8 b1322; // 0x1322
-  u8 pad1323[0x1418 - 0x1323];
-  u32 flags1418; // 0x1418
-  u8 pad141c[0x1524 - 0x141c];
-  f32 bottom; // 0x1524
-  f32 top;    // 0x1528
-};
 // Per-player state at 0x00ab3661, stride 0x14.
 
 struct AISYS_s;
@@ -863,21 +823,24 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
     if (object != NULL && door->level == world->level_idx &&
         (door->flags & 0x20) && door->spline->length >= 6) {
       nuvec_s *pts = door->spline->pts;
-      object->pos = door->spline->pts[4];
-      object->vel_z = object->vel_x = 0.0f;
-      object->pos3dc = object->pos;
+      object->position = door->spline->pts[4];
+      object->velocity.z = object->velocity.x = 0.0f;
+      object->v3dc = object->position;
       AISysGetCharacterPathPos(WORLD->aisys, (GameObject_s *)object,
-                               (struct AIPACKET_s *)object->packet, 0xff, 1);
+                               (struct AIPACKET_s *)object->process290, 0xff,
+                               1);
       if (door->teleport_out == 1) {
-        object->angle5a = object->angle58 = object->angle246 =
-            NuAtan2D(pts[5].x - pts[4].x, pts[5].z - pts[4].z);
+        object->movement_facing_angle = object->facing_angle =
+            object->movement_angle =
+                NuAtan2D(pts[5].x - pts[4].x, pts[5].z - pts[4].z);
         Player_ClearContext(object, 1);
         Player_ResetContexts(object);
         SetObjOnSurface((GameObject_s *)object, 0);
       } else {
-        object->angle5a = object->angle58 = object->angle246 = qrand();
-        object->vel_y = 0.0f;
-        object->b24d = 0;
+        object->movement_facing_angle = object->facing_angle =
+            object->movement_angle = qrand();
+        object->velocity.y = 0.0f;
+        object->ground_flags = 0;
       }
       GameCam_Blend(NULL, 1.0f, 0.0f, 1);
       return;
@@ -919,9 +882,9 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
       NewGameMode();
       for (i = 0; i < 8; i++) {
         if (Player[i] != NULL) {
-          PlayerProgress[i].jump_variant = Player[i]->b131c == 1;
+          PlayerProgress[i].jump_variant = Player[i]->jump_variant_state == 1;
           PlayerProgress[i].saved_hitpoints =
-              Player[i]->b257 ? 4 : Player[i]->b1322;
+              Player[i]->b257 ? 4 : Player[i]->shield_state;
         }
       }
       g_unk00acb070 = 1;
@@ -975,10 +938,10 @@ void Doors_Check(WORLDINFO_s *world, GameObject_s *object) {
   i32 two_players;
   i32 allow = 1;
   if (object->b257 != 0 ||
-      (g_unk00960488 != -1 && object->context == g_unk00960488) ||
+      (g_unk00960488 != -1 && object->character_context == g_unk00960488) ||
       (*(HIDOORLEVEL_s **)&NewLData) != NULL ||
-      (g_unk00960544 != -1 && object->context == g_unk00960544) ||
-      (g_unk00960548 != -1 && object->context == g_unk00960548)) {
+      (g_unk00960544 != -1 && object->character_context == g_unk00960544) ||
+      (g_unk00960548 != -1 && object->character_context == g_unk00960548)) {
     return;
   }
   door = WORLD->doors;
@@ -990,13 +953,13 @@ void Doors_Check(WORLDINFO_s *world, GameObject_s *object) {
   }
   two_players = Player[0] != NULL && (Player[0]->flags1fc & 0x80) != 0 &&
                 Player[1] != NULL && (Player[1]->flags1fc & 0x80) != 0;
-  centre_height = (object->bottom + object->top) * object->origin_scale * 0.5;
-  previous.x = object->start_pos.x;
-  previous.y = object->start_pos.y + centre_height;
-  previous.z = object->start_pos.z;
-  current.x = object->pos.x;
-  current.y = object->pos.y + centre_height;
-  current.z = object->pos.z;
+  centre_height = (object->bottom1524 + object->top1528) * object->scale * 0.5;
+  previous.x = object->start_position.x;
+  previous.y = object->start_position.y + centre_height;
+  previous.z = object->start_position.z;
+  current.x = object->position.x;
+  current.y = object->position.y + centre_height;
+  current.z = object->position.z;
   for (index = 0; index < WORLD->door_count; ++index, ++door) {
     if ((door->flags & 4) != 0 || door->locked != 0) {
       continue;
@@ -1039,13 +1002,13 @@ void Doors_Check(WORLDINFO_s *world, GameObject_s *object) {
     if (!(NuFabs(door->normal.y) < NuSinApprox(0x1555))) {
       return;
     }
-    object->pos = object->start_pos;
+    object->position = object->start_position;
     block_normal = door->normal;
     if (direction == 2) {
       NuVecRotateY(&block_normal, &block_normal, 0x8000);
     }
-    object->move_x = object->move_x - block_normal.x * 10.0;
-    object->move_z = object->move_z - block_normal.z * 10.0;
+    object->v200.x = object->v200.x - block_normal.x * 10.0;
+    object->v200.z = object->v200.z - block_normal.z * 10.0;
     return;
   }
 }

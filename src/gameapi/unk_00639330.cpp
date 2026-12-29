@@ -131,10 +131,11 @@ static __forceinline void FastWeaponOutSfx(GameObject_s *object) {
   u32 model_flags = object->p54->model_flags;
   if ((model_flags & 8) != 0) {
     if (object->b24c != -1 || WeaponInOut_NoAIJediSfx == 0) {
-      GameAudio_PlaySfx(0x53, &object->v80, GameAudio_GetPlrSfxBits(object), 1);
+      GameAudio_PlaySfx(0x53, &object->collision_position,
+                        GameAudio_GetPlrSfxBits(object), 1);
     }
   } else if ((model_flags & 0x80) != 0) {
-    GameAudio_PlaySfx(0x5b, &object->v80, 0, 1);
+    GameAudio_PlaySfx(0x5b, &object->collision_position, 0, 1);
   }
 }
 
@@ -159,10 +160,11 @@ static __forceinline void FastWeaponInSfx(GameObject_s *object) {
   u32 model_flags = object->p54->model_flags;
   if ((model_flags & 8) != 0) {
     if (object->b24c != -1 || WeaponInOut_NoAIJediSfx == 0) {
-      GameAudio_PlaySfx(0x52, &object->v80, GameAudio_GetPlrSfxBits(object), 1);
+      GameAudio_PlaySfx(0x52, &object->collision_position,
+                        GameAudio_GetPlrSfxBits(object), 1);
     }
   } else if ((model_flags & 0x80) != 0) {
-    GameAudio_PlaySfx(0x5a, &object->v80, 0, 1);
+    GameAudio_PlaySfx(0x5a, &object->collision_position, 0, 1);
   }
 }
 
@@ -429,8 +431,8 @@ i32 FaceOpponent(GameObject_s *object, nuvec_s *position) {
     }
   }
   if (position != 0) {
-    object->facing_angle = NuAtan2D(position->x - object->position.x,
-                                    position->z - object->position.z);
+    object->movement_facing_angle = NuAtan2D(position->x - object->position.x,
+                                             position->z - object->position.z);
     return 1;
   }
   return 0;
@@ -450,7 +452,7 @@ i32 ObjOpponentStillThere(GameObject_s *object, GameObject_s *opponent,
   if (object->force_target == 0) {
     return 0;
   }
-  NuVecRotateY(&forward, &v001, object->u246);
+  NuVecRotateY(&forward, &v001, object->movement_angle);
   distance = NuVecDistSqr(&opponent->position, &object->position, &difference);
   dot = forward.x * difference.x + forward.z * difference.z;
   if ((!object->facing_reversed && dot >= 0.0f) ||
@@ -468,10 +470,10 @@ i32 ObjOpponentStillThere(GameObject_s *object, GameObject_s *opponent,
 // FUNCTION: LEGOBATMAN 0x00639670
 void SetWeaponOut(GameObject_s *object) {
   if (g_unk00962144 == 0) {
-    char context = object->b9db;
+    char context = object->character_context;
     if (context != -1 &&
         (context == LEGOCONTEXT_WEAPONIN || context == LEGOCONTEXT_WEAPONOUT)) {
-      object->b9db = -1;
+      object->character_context = -1;
     }
     object->weapon_scale = 1.0f;
     object->flags130c |= 0x80000;
@@ -482,10 +484,10 @@ void SetWeaponOut(GameObject_s *object) {
 // FUNCTION: LEGOBATMAN 0x006396c0
 void FastWeaponOut(GameObject_s *object, i32 force_sound) {
   if (g_unk00962144 == 0) {
-    char context = object->b9db;
+    char context = object->character_context;
     if (context != -1 &&
         (context == LEGOCONTEXT_WEAPONIN || context == LEGOCONTEXT_WEAPONOUT)) {
-      object->b9db = -1;
+      object->character_context = -1;
     }
     if (force_sound != 0 && object->weapon_scale == 0.0f)
       FastWeaponOutSfx(object);
@@ -516,9 +518,9 @@ void SlowWeaponOut(GameObject_s *object) {
             finish = end;
           }
           if (finish > start) {
-            object->b9db = (i8)LEGOCONTEXT_WEAPONOUT;
-            object->s9d0 = (i16)action;
-            object->f98c =
+            object->character_context = (i8)LEGOCONTEXT_WEAPONOUT;
+            object->context_animation = (i16)action;
+            object->context_timer =
                 AnimDuration(object->character_id, (i16)action, 0.0f, 0.0f, 1);
             object->weapon_scale = 0.0f;
             return;
@@ -536,7 +538,7 @@ void WeaponOutCode(GameObject_s *object) {
   f32 end;
   f32 *time;
   if (g_unk00962144 != 0 || LEGOCONTEXT_WEAPONOUT == -1 ||
-      object->b9db != LEGOCONTEXT_WEAPONOUT) {
+      object->character_context != LEGOCONTEXT_WEAPONOUT) {
     return;
   }
   if (object->p112c->f28 > 0.0f &&
@@ -544,25 +546,27 @@ void WeaponOutCode(GameObject_s *object) {
     if (object->weapon_scale == 0.0f && object->weapon_scale_state != 1) {
       FastWeaponOut(object, 0);
     }
-    object->b9db = -1;
+    object->character_context = -1;
     return;
   }
-  if ((((u8 *)object)[0x39] && *(i16 *)((u8 *)object + 0x3c) != object->s9d0) ||
+  if ((((u8 *)object)[0x39] &&
+       *(i16 *)((u8 *)object + 0x3c) != object->context_animation) ||
       (!((u8 *)object)[0x39] &&
-       *(i16 *)((u8 *)object + 0x3e) != object->s9d0)) {
+       *(i16 *)((u8 *)object + 0x3e) != object->context_animation)) {
     object->weapon_scale = 0.0f;
     return;
   }
-  start = AnimListFrame((CHARACTERMODEL_s *)object->p50, object->s9d0, 0);
-  object->f98c -= FRAMETIME;
-  if (object->f98c <= 0.0f) {
-    object->b9db = -1;
+  start = AnimListFrame((CHARACTERMODEL_s *)object->p50,
+                        object->context_animation, 0);
+  object->context_timer -= FRAMETIME;
+  if (object->context_timer <= 0.0f) {
+    object->character_context = -1;
     if (object->weapon_scale != 0.0f) {
       return;
     }
   } else {
     if (object->weapon_scale != 0.0f || object->weapon_scale_state == 1 ||
-        object->requested_anim != object->s9d0) {
+        object->requested_anim != object->context_animation) {
       return;
     }
     time = ((u8 *)object)[0x39] ? (f32 *)((u8 *)object + 0x1c)
@@ -571,16 +575,19 @@ void WeaponOutCode(GameObject_s *object) {
       return;
     }
   }
-  end = AnimListFrame((CHARACTERMODEL_s *)object->p50, object->s9d0, 1);
+  end = AnimListFrame((CHARACTERMODEL_s *)object->p50,
+                      object->context_animation, 1);
   object->weapon_scale_state = 1;
   object->weapon_scale_rate =
-      1.0f / AnimDuration(object->character_id, object->s9d0, start, end, 0);
+      1.0f / AnimDuration(object->character_id, object->context_animation,
+                          start, end, 0);
   if ((object->p54->model_flags & 8) != 0) {
     if (object->b24c != -1 || WeaponInOut_NoAIJediSfx == 0) {
-      GameAudio_PlaySfx(0x53, &object->v80, GameAudio_GetPlrSfxBits(object), 1);
+      GameAudio_PlaySfx(0x53, &object->collision_position,
+                        GameAudio_GetPlrSfxBits(object), 1);
     }
   } else {
-    GameAudio_PlaySfx(0x5b, &object->v80, 0, 1);
+    GameAudio_PlaySfx(0x5b, &object->collision_position, 0, 1);
   }
   ResetCharacterIdle(object, 1, object->s162c);
 }
@@ -598,10 +605,10 @@ void KeepWeaponOut(GameObject_s *object) {
 // FUNCTION: LEGOBATMAN 0x00639b50
 void SetWeaponIn(GameObject_s *object) {
   if (g_unk00962144 == 0) {
-    char context = object->b9db;
+    char context = object->character_context;
     if (context != -1 &&
         (context == LEGOCONTEXT_WEAPONIN || context == LEGOCONTEXT_WEAPONOUT)) {
-      object->b9db = -1;
+      object->character_context = -1;
     }
     object->weapon_scale = 0.0f;
     object->flags130c &= ~0x80000;
@@ -612,10 +619,10 @@ void SetWeaponIn(GameObject_s *object) {
 // FUNCTION: LEGOBATMAN 0x00639ba0
 void FastWeaponIn(GameObject_s *object, i32 force_sound) {
   if (g_unk00962144 == 0) {
-    char context = object->b9db;
+    char context = object->character_context;
     if (context != -1 &&
         (context == LEGOCONTEXT_WEAPONIN || context == LEGOCONTEXT_WEAPONOUT)) {
-      object->b9db = -1;
+      object->character_context = -1;
     }
     if (force_sound != 0 && object->weapon_scale == 1.0f)
       FastWeaponInSfx(object);
@@ -648,9 +655,9 @@ void SlowWeaponIn(GameObject_s *object) {
             finish = end;
           }
           if (finish > start) {
-            object->b9db = (i8)LEGOCONTEXT_WEAPONIN;
-            object->s9d0 = (i16)action;
-            object->f98c =
+            object->character_context = (i8)LEGOCONTEXT_WEAPONIN;
+            object->context_animation = (i16)action;
+            object->context_timer =
                 AnimDuration(object->character_id, (i16)action, 0.0f, 0.0f, 1);
             object->weapon_scale = 1.0f;
             return;
@@ -668,7 +675,7 @@ void WeaponInCode(GameObject_s *object) {
   f32 left;
   f32 *time;
   if (g_unk00962144 != 0 || LEGOCONTEXT_WEAPONIN == -1 ||
-      object->b9db != LEGOCONTEXT_WEAPONIN) {
+      object->character_context != LEGOCONTEXT_WEAPONIN) {
     return;
   }
   if (object->p112c->f28 > 0.0f &&
@@ -676,26 +683,28 @@ void WeaponInCode(GameObject_s *object) {
     if (object->weapon_scale == 1.0f && object->weapon_scale_state != 2) {
       FastWeaponIn(object, 0);
     }
-    object->b9db = -1;
+    object->character_context = -1;
     return;
   }
-  if ((((u8 *)object)[0x39] && *(i16 *)((u8 *)object + 0x3c) != object->s9d0) ||
+  if ((((u8 *)object)[0x39] &&
+       *(i16 *)((u8 *)object + 0x3c) != object->context_animation) ||
       (!((u8 *)object)[0x39] &&
-       *(i16 *)((u8 *)object + 0x3e) != object->s9d0)) {
+       *(i16 *)((u8 *)object + 0x3e) != object->context_animation)) {
     object->weapon_scale = 1.0f;
     return;
   }
-  start = AnimListFrame((CHARACTERMODEL_s *)object->p50, object->s9d0, 0);
-  left = object->f98c - FRAMETIME;
-  object->f98c = left;
+  start = AnimListFrame((CHARACTERMODEL_s *)object->p50,
+                        object->context_animation, 0);
+  left = object->context_timer - FRAMETIME;
+  object->context_timer = left;
   if (left <= 0.0f) {
-    object->b9db = -1;
+    object->character_context = -1;
     if (object->weapon_scale != 1.0f) {
       return;
     }
   } else {
     if (object->weapon_scale != 1.0f || object->weapon_scale_state == 2 ||
-        object->requested_anim != object->s9d0) {
+        object->requested_anim != object->context_animation) {
       return;
     }
     time = ((u8 *)object)[0x39] ? (f32 *)((u8 *)object + 0x1c)
@@ -704,16 +713,19 @@ void WeaponInCode(GameObject_s *object) {
       return;
     }
   }
-  f32 end = AnimListFrame((CHARACTERMODEL_s *)object->p50, object->s9d0, 1);
+  f32 end = AnimListFrame((CHARACTERMODEL_s *)object->p50,
+                          object->context_animation, 1);
   object->weapon_scale_state = 2;
   object->weapon_scale_rate =
-      1.0f / AnimDuration(object->character_id, object->s9d0, start, end, 0);
+      1.0f / AnimDuration(object->character_id, object->context_animation,
+                          start, end, 0);
   if ((object->p54->model_flags & 8) != 0) {
     if (object->b24c != -1 || WeaponInOut_NoAIJediSfx == 0) {
-      GameAudio_PlaySfx(0x52, &object->v80, GameAudio_GetPlrSfxBits(object), 1);
+      GameAudio_PlaySfx(0x52, &object->collision_position,
+                        GameAudio_GetPlrSfxBits(object), 1);
     }
   } else {
-    GameAudio_PlaySfx(0x5a, &object->v80, 0, 1);
+    GameAudio_PlaySfx(0x5a, &object->collision_position, 0, 1);
   }
   ResetCharacterIdle(object, 1, object->s162c);
 }
@@ -734,7 +746,7 @@ void FUN_0063a020(GameObject_s *object) {
   if (g_unk00962144 != 0) {
     return;
   }
-  char context = object->b9db;
+  char context = object->character_context;
   if (context != -1 &&
       (context == LEGOCONTEXT_WEAPONOUT || context == LEGOCONTEXT_WEAPONIN)) {
     return;

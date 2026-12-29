@@ -1742,8 +1742,8 @@ static void GizForces_Update(void *world_pointer, void *system_pointer,
     GfGroup *group;
     if (force->using_object != NULL && force->group != NULL &&
         !force->in_stack && (force->group->flags24 & 0x1) != 0 &&
-        force->using_object->b9db == 8) {
-      force->using_object->b9db = -1;
+        force->using_object->character_context == 8) {
+      force->using_object->character_context = -1;
       force->using_object->gizforce_target = NULL;
       force->using_object = NULL;
     }

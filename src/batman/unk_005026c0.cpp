@@ -523,9 +523,9 @@ void FortBloxHero_C_Update(WORLDINFO_s *world) {
       if (g_unk009ce7dc != 0) {
         *(u16 *)((*(char **)&g_unk009c9fd0[1]) + 0x1644) +=
             FRAMETIME * 196608.0;
-        f32 dist =
-            NuVecDist(&((GameObject_s *)(*(char **)&g_unk009c9fd0[1]))->v80,
-                      &g_unk009c9fd0[2]->v80, 0);
+        f32 dist = NuVecDist(&((GameObject_s *)(*(char **)&g_unk009c9fd0[1]))
+                                  ->collision_position,
+                             &g_unk009c9fd0[2]->collision_position, 0);
         nuvec_s from;
         nuvec_s to;
         i8 s = (*(Unk502e80Mid **)((*(char **)&g_unk009c9fd0[1]) + 0x54))
@@ -1126,14 +1126,15 @@ void GizObstacles_AddTrigger(nuvec_s *pos, i32 type);
 void FUN_00504160(WORLDINFO_s *wi) {
   for (i32 i = 0; i < HIGHGAMEOBJECT; i++) {
     if ((u16)Obj[i].character_id == (u16)id_POISONBATTRAP &&
-        Obj[i].b9db == 0x17) {
+        Obj[i].character_context == 0x17) {
       Obj[i].process_when_deactivated = 1;
-      Obj[i].b9db = -1;
+      Obj[i].character_context = -1;
     } else if ((u16)Obj[i].character_id == (u16)id_POISONBATTRAP &&
                (*(u32 *)((u8 *)g_unk009ca23c[0] + 0xa0) & 0x4000) &&
-               Obj[i].b9db == 0x73 && Obj[i].s9d0 == 0xb8) {
-      f32 *t =
-          AnimPlaying((ANIMPACKET_s *)((u8 *)&Obj[i] + 8), Obj[i].s9d0, 1, 0);
+               Obj[i].character_context == 0x73 &&
+               Obj[i].context_animation == 0xb8) {
+      f32 *t = AnimPlaying((ANIMPACKET_s *)((u8 *)&Obj[i] + 8),
+                           Obj[i].context_animation, 1, 0);
       if (*t > 10.0f)
         NuMtxSetTranslation((numtx_s *)g_unk009ca23c[0],
                             (nuvec_s *)((u8 *)&Obj[i] + 0xc08));
@@ -1313,7 +1314,7 @@ void BotanicGardens_D_FireSeed(GameObject_s *obj, i32 type) {
   nuvec_s vec;
   GameCam_HitJudder();
   NewRumbleAllPlayers(0.0f, 0.0f, 1, 0);
-  PlaySfx("Chomp_Plant_Spit", &obj->v80);
+  PlaySfx("Chomp_Plant_Spit", &obj->collision_position);
   if (type == 0) {
     NuSpecialFind(WorldInfo_CurrentlyActive()->current_gscn, &special, "SEED",
                   0);
@@ -1390,9 +1391,9 @@ void FortBloxVillain_A_Reset(WORLDINFO_s *world) {
   if ((*(char **)g_unk009c9fd0) != NULL) {
     g_unk009ce96c = g_unk009454fc;
     NuVecRotateY(&g_unk009ce96c, &g_unk009ce96c,
-                 ((GameObject_s *)(*(char **)g_unk009c9fd0))->u246);
+                 ((GameObject_s *)(*(char **)g_unk009c9fd0))->movement_angle);
     NuVecAdd(&g_unk009ce96c, &g_unk009ce96c,
-             &((GameObject_s *)(*(char **)g_unk009c9fd0))->v80);
+             &((GameObject_s *)(*(char **)g_unk009c9fd0))->collision_position);
   }
   NuSpecialFind(world->current_gscn, (nuhspecial_s *)((char *)LevHSpecial),
                 "LightCone", 0);
@@ -1520,9 +1521,9 @@ void FUN_005051d0(char *self) {
 void FUN_005056d0(void) {
   for (i32 i = 0; i < HIGHGAMEOBJECT; i++) {
     if (Obj[i].character_id == (i16)(u16)id_POISONBATTRAP &&
-        Obj[i].b9db == 0x17) {
+        Obj[i].character_context == 0x17) {
       Obj[i].flags1418 |= 8;
-      Obj[i].b9db = -1;
+      Obj[i].character_context = -1;
       return;
     }
   }
@@ -1647,11 +1648,11 @@ static void FUN_00505b70() {
         for (j = 0; j < g_unk009ce9ec; j++) {
           if (g_unk009ce870[j].obj == obj) {
             if (g_unk009ce870[j].obj->flags1414 & 0x1000) {
-              g_unk009ce870[j].obj->s9d0 = 0x42;
+              g_unk009ce870[j].obj->context_animation = 0x42;
             }
             if (g_unk009ce870[j].obj->current_hp <= 0 &&
-                g_unk009ce870[j].obj->b9db != 0x17 &&
-                g_unk009ce870[j].obj->b9db != 0x34) {
+                g_unk009ce870[j].obj->character_context != 0x17 &&
+                g_unk009ce870[j].obj->character_context != 0x34) {
               DeactivatePlayer(g_unk009ce870[j].obj, 1000000000.0f, obj);
             }
             if (g_unk009ce870[j].obj->current_hp <= 0 &&
@@ -1675,14 +1676,15 @@ static void FUN_00505b70() {
       CABLE_s *cable = obj->cable157c;
       if (cable != NULL && cable->target != NULL &&
           (u16)cable->target->character_id == (u16)id_TWO_FACE_TRUCK &&
-          cable->target->b9db != 0x17) {
+          cable->target->character_context != 0x17) {
         FUN_00416380(cable);
       }
       if (obj->cable157c != NULL && obj->f1254 > 0.5f) {
         for (j = 0; j < g_unk009ce9ec; j++) {
           cable = obj->cable157c;
           if (cable != NULL && cable->target == g_unk009ce870[j].obj) {
-            if ((u16)obj->character_id == id_BATBIKE && obj->b24d != 0 &&
+            if ((u16)obj->character_id == id_BATBIKE &&
+                obj->ground_flags != 0 &&
                 (obj->surface < 0 || obj->surface >= 0x20 ||
                  !(((u32 *)ClimbTypes)[obj->surface * 7] & 0x200))) {
               *(GameObject_s **)((char *)cable->target->p4 + 0xe4) = obj;
@@ -1706,18 +1708,18 @@ static void FUN_00505b70() {
   g_unk009ce8d4.z = 0.0f;
   if (g_unk009ce8f0 == 0) {
     if (g_unk009ce990 == 0) {
-      *(u16 *)&g_unk009ce7a0->facing_angle = 0;
+      *(u16 *)&g_unk009ce7a0->movement_facing_angle = 0;
     } else if (g_unk009ce990 == 2) {
-      *(u16 *)&g_unk009ce7a0->facing_angle = 0x4000;
+      *(u16 *)&g_unk009ce7a0->movement_facing_angle = 0x4000;
     } else if (g_unk009ce990 == 3) {
-      *(u16 *)&g_unk009ce7a0->facing_angle = 0x8000;
+      *(u16 *)&g_unk009ce7a0->movement_facing_angle = 0x8000;
     }
     if (g_unk009ce8ec < 0) {
       for (j = 0; j < g_unk009ce9ec; j++) {
         if (g_unk009ce870[j].obj != NULL &&
-            g_unk009ce870[j].obj->b9db == 0x17) {
-          f32 dx = g_unk009ce870[j].obj->v80.x - g_unk009ce978.x;
-          f32 dz = g_unk009ce870[j].obj->v80.z - g_unk009ce978.z;
+            g_unk009ce870[j].obj->character_context == 0x17) {
+          f32 dx = g_unk009ce870[j].obj->collision_position.x - g_unk009ce978.x;
+          f32 dz = g_unk009ce870[j].obj->collision_position.z - g_unk009ce978.z;
           f32 range =
               g_unk009ce870[j].obj->radius * g_unk009ce870[j].obj->radius +
               1.4f * 1.4f;
@@ -1736,7 +1738,7 @@ static void FUN_00505b70() {
               g_unk009ce8ec = j;
             } else if ((u16)g_unk009ce870[j].obj->character_id ==
                            (u16)id_TWO_FACE_TRUCK &&
-                       g_unk009ce870[j].obj->b9db == 0x17) {
+                       g_unk009ce870[j].obj->character_context == 0x17) {
               g_unk009ce7a0->p112c->buttons8 |= g_unk0095f730;
               g_unk009ce870[j].obj->velocity.z = 0.0f;
               g_unk009ce870[j].obj->velocity.x = 0.0f;
@@ -1746,7 +1748,7 @@ static void FUN_00505b70() {
               FUN_004fb660(g_unk009ce7a0, 0);
             }
             if (g_unk009ce870[j].obj->flags1414 & 0x1000) {
-              obj->s9d0 = 0x43;
+              obj->context_animation = 0x43;
             }
             g_unk009ce984->value = 1.0f;
           }
@@ -1766,7 +1768,8 @@ static void FUN_00505b70() {
         g_unk009ce870[g_unk009ce8ec].obj->flags1410 |= 8;
         NuMtxGetTranslation(&g_unk009ce9a0, &g_unk009ce8e0);
         NuVecAdd(&g_unk009ce8e0, &g_unk009ce8e0, &g_unk009ce8d4);
-        NuVecSub(&g_unk009ce8e0, &g_unk009ce870[g_unk009ce8ec].obj->v80,
+        NuVecSub(&g_unk009ce8e0,
+                 &g_unk009ce870[g_unk009ce8ec].obj->collision_position,
                  &g_unk009ce8e0);
         g_unk009ce8e0.y -= -3.7f;
       }
@@ -1795,16 +1798,17 @@ static void FUN_00505b70() {
     g_unk009ce8d4.z = g_unk0085e154[g_unk009ce990] * (g_unk009ce904 / 5.0);
     if (g_unk009ce904 < 1.0f) {
       if (g_unk009ce990 == 0) {
-        *(u16 *)&g_unk009ce7a0->facing_angle = (u16)(g_unk009ce904 * 16384.0);
+        *(u16 *)&g_unk009ce7a0->movement_facing_angle =
+            (u16)(g_unk009ce904 * 16384.0);
       } else {
-        *(u16 *)&g_unk009ce7a0->facing_angle =
+        *(u16 *)&g_unk009ce7a0->movement_facing_angle =
             (u16)((1.0f - g_unk009ce904) * 16384.0);
       }
     } else {
       if (g_unk009ce990 == 0) {
-        *(u16 *)&g_unk009ce7a0->facing_angle = 0x4000;
+        *(u16 *)&g_unk009ce7a0->movement_facing_angle = 0x4000;
       } else {
-        *(u16 *)&g_unk009ce7a0->facing_angle = 0;
+        *(u16 *)&g_unk009ce7a0->movement_facing_angle = 0;
       }
     }
     if (g_unk009ce904 >= 5.0f) {
@@ -1813,7 +1817,7 @@ static void FUN_00505b70() {
       g_unk009ce8d4.x = g_unk0085e144[g_unk009ce990];
       g_unk009ce8d4.z = g_unk0085e154[g_unk009ce990];
       if (g_unk009ce8ec >= 0) {
-        *(u16 *)&g_unk009ce7a0->facing_angle = 0xc000;
+        *(u16 *)&g_unk009ce7a0->movement_facing_angle = 0xc000;
         FUN_00416380(g_unk009ce7a0->cable157c);
         KillGameObject(g_unk009ce870[g_unk009ce8ec].obj, 2, 0);
         g_unk009ce870[g_unk009ce8ec].flag = 1;
@@ -1829,7 +1833,8 @@ static void FUN_00505b70() {
     }
     break;
   case 4:
-    *(u16 *)&g_unk009ce7a0->facing_angle = g_unk009ce990 != 0 ? 0x8000 : 0xc000;
+    *(u16 *)&g_unk009ce7a0->movement_facing_angle =
+        g_unk009ce990 != 0 ? 0x8000 : 0xc000;
     g_unk009ce904 += FRAMETIME;
     g_unk009ce8d4.x = g_unk0085e144[g_unk009ce990] -
                       g_unk0085e144[g_unk009ce990] * (g_unk009ce904 / 5.0);
@@ -1849,15 +1854,16 @@ static void FUN_00505b70() {
   ((f32 *)&m)[12] = pos.x;
   ((f32 *)&m)[13] = pos.y - 0.2f;
   ((f32 *)&m)[14] = pos.z;
-  NuMtxGetTranslation(&m, &g_unk009ce7a0->v80);
-  g_unk009ce7a0->position = g_unk009ce7a0->v80;
-  *(nuvec_s *)((char *)g_unk009ce7a0 + 0x3dc) = g_unk009ce7a0->v80;
+  NuMtxGetTranslation(&m, &g_unk009ce7a0->collision_position);
+  g_unk009ce7a0->position = g_unk009ce7a0->collision_position;
+  *(nuvec_s *)((char *)g_unk009ce7a0 + 0x3dc) =
+      g_unk009ce7a0->collision_position;
   if (g_unk009ce7a0->cable157c != NULL &&
       g_unk009ce7a0->cable157c->point_count != 0) {
-    g_unk009ce7a0->cable157c->points[1] = g_unk009ce7a0->v80;
+    g_unk009ce7a0->cable157c->points[1] = g_unk009ce7a0->collision_position;
   }
   if (g_unk009ce8f0 != 3 || g_unk009ce904 > 1.0f) {
-    g_unk009ce7a0->saved_position = g_unk009ce7a0->v80;
+    g_unk009ce7a0->saved_position = g_unk009ce7a0->collision_position;
   }
   m = g_unk009ce920;
   ((f32 *)&m)[12] = g_unk009ce9a0.m30;
@@ -1884,10 +1890,10 @@ static void FUN_00505b70() {
       angle = g_unk009ce8d0 * 1.884955644607544;
       g_unk009ce870[g_unk009ce8ec].obj->position.z -=
           NuSinApprox(0x4000 - (i32)(angle * -10430.3779296875)) * 0.05f;
-      g_unk009ce870[g_unk009ce8ec].obj->v80 =
+      g_unk009ce870[g_unk009ce8ec].obj->collision_position =
           g_unk009ce870[g_unk009ce8ec].obj->position;
       g_unk009ce7a0->cable157c->points[0] =
-          g_unk009ce870[g_unk009ce8ec].obj->v80;
+          g_unk009ce870[g_unk009ce8ec].obj->collision_position;
       *(nuvec_s *)((char *)g_unk009ce870[g_unk009ce8ec].obj + 0x3dc) =
           g_unk009ce7a0->cable157c->points[0];
       g_unk009ce870[g_unk009ce8ec].obj->saved_position =
@@ -1933,7 +1939,7 @@ void FUN_00506c50(void) {
     if (*((u8 *)g_unk009ce98c + 0x257) == 0) {
       if (g_unk009ca264[0] != NULL &&
           ((Unk504850Msg *)g_unk009ca264[0])->value <= 0.0f &&
-          g_unk009ce98c->b9db != 0x17) {
+          g_unk009ce98c->character_context != 0x17) {
         DeactivatePlayer(g_unk009ce98c, 15.0f, 0);
         if (NuSpecialExistsFn(&g_unk009ce914) &&
             NuSpecialExistsFn(&g_unk009ce908) &&
@@ -1943,7 +1949,7 @@ void FUN_00506c50(void) {
               ((Unk00506c50Anim *)NuSpecialGetInstAnim(&g_unk009ce908))->f4c;
         }
       }
-      if (g_unk009ce98c->b9db == 0x17) {
+      if (g_unk009ce98c->character_context == 0x17) {
         ((Unk504850Msg *)g_unk009ca264[0])->value = 15.0f;
         StreetsChase_VanParticles((char *)g_unk009ce98c, 0);
         StreetsChase_VanParticles((char *)g_unk009ce98c, 4);

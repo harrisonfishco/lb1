@@ -1079,8 +1079,8 @@ void ZipUps_Update(void *world_ptr, void *unused, f32 dt) {
   if (AvailableToPlayer(0x100000, 0, 0, -1, 0, 0))
     ZipUp_State->flags |= 2;
   for (i32 i = 0; i < world->zipup_count; i++, zipup++) {
-    if (zipup->occupant != NULL && zipup->occupant->b9db == -1) {
-      zipup->occupant->flags9e4 &= ~0x20;
+    if (zipup->occupant != NULL && zipup->occupant->character_context == -1) {
+      zipup->occupant->context_variant_flags &= ~0x20;
       zipup->in_use = 0;
       zipup->occupant->techno = NULL;
       zipup->occupant = NULL;
@@ -1127,7 +1127,7 @@ i32 ZipUps_UpdateHint(HINT_s *hint) {
 
 // FUNCTION: LEGOBATMAN 0x005fed80
 void ZipUp_Release(GameObject_s *obj) {
-  if (obj->b9db == g_unk0096055c && obj->techno != NULL) {
+  if (obj->character_context == g_unk0096055c && obj->techno != NULL) {
     ((ZIPUP *)obj->techno)->in_use = 0;
     obj->techno = NULL;
   }
@@ -1596,13 +1596,13 @@ void FUN_005ffe80() {
   GameObject_s *obj = (GameObject_s *)Obj;
 
   for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++obj) {
-    if (g_unk0096055c != -1 && obj->b9db == g_unk0096055c) {
-      if (obj->b9df == 0) {
+    if (g_unk0096055c != -1 && obj->character_context == g_unk0096055c) {
+      if (obj->action_movement_state == 0) {
         FUN_005fead0((Unk5fead0Obj *)obj, (nuvec_s *)vtx[0].pos);
         vtx[0].col = 0xffffffff;
         *(nuvec_s *)vtx[1].pos = ((ZIPUP *)obj->techno)->hook_position;
-        if (obj->f98c < (f64)0.2f) {
-          f32 fraction = (f32)(obj->f98c / (f64)0.2f);
+        if (obj->context_timer < (f64)0.2f) {
+          f32 fraction = (f32)(obj->context_timer / (f64)0.2f);
           vtx[1].pos[0] =
               (vtx[1].pos[0] - vtx[0].pos[0]) * fraction + vtx[0].pos[0];
           vtx[1].pos[1] =
@@ -1612,15 +1612,15 @@ void FUN_005ffe80() {
         }
         vtx[1].col = 0xff808080;
         FUN_005ffa50((nuvec_s *)vtx[0].pos, (nuvec_s *)vtx[1].pos, 1.0f,
-                     g_unk00aca5b0, obj->f98c, 0.2f, 3.5f, 1.0f);
+                     g_unk00aca5b0, obj->context_timer, 0.2f, 3.5f, 1.0f);
       }
-    } else if (g_unk00960560 != -1 && obj->b9db == g_unk00960560) {
+    } else if (g_unk00960560 != -1 && obj->character_context == g_unk00960560) {
       vtx[0].col = 0xffffffff;
       vtx[1].col = 0xff808080;
       *(nuvec_s *)vtx[1].pos = *(nuvec_s *)((char *)obj + 0x94c);
       FUN_005fead0((Unk5fead0Obj *)obj, (nuvec_s *)vtx[0].pos);
       FUN_005ffa50((nuvec_s *)vtx[0].pos, (nuvec_s *)vtx[1].pos, 1.0f,
-                   g_unk00aca5b0, obj->f98c, 0.2f, 3.5f, 1.0f);
+                   g_unk00aca5b0, obj->context_timer, 0.2f, 3.5f, 1.0f);
     }
   }
 }

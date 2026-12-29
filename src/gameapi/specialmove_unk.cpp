@@ -90,7 +90,7 @@ extern i32 g_unk0096052c;
 // FUNCTION: LEGOBATMAN 0x0062dea0
 i32 SpecialMove_HasNextPhase(GameObject_s *object) {
   if (LEGOCONTEXT_SPECIALMOVE != -1 &&
-      object->b9db == LEGOCONTEXT_SPECIALMOVE &&
+      object->character_context == LEGOCONTEXT_SPECIALMOVE &&
       SpecialMoves[object->special_move].next_phase > 0)
     return 1;
   return 0;
@@ -99,8 +99,8 @@ i32 SpecialMove_HasNextPhase(GameObject_s *object) {
 // FUNCTION: LEGOBATMAN 0x0062dee0
 i32 SpecialMove_IsInMultiPhase(GameObject_s *object) {
   if (object != 0 &&
-      (object->b9db == LEGOCONTEXT_SPECIALMOVE ||
-       object->b9db == g_unk0096052c) &&
+      (object->character_context == LEGOCONTEXT_SPECIALMOVE ||
+       object->character_context == g_unk0096052c) &&
       object->special_move != -1 &&
       SpecialMoves[object->special_move].next_phase != -1)
     return 1;
@@ -112,8 +112,8 @@ void SpecialMove_AdjustLayerBits(GameObject_s *object, u32 &bits) {
   if (object == 0)
     return;
   if ((LEGOCONTEXT_SPECIALMOVE != -1 &&
-       object->b9db == LEGOCONTEXT_SPECIALMOVE) ||
-      (g_unk0096052c != -1 && object->b9db == g_unk0096052c))
+       object->character_context == LEGOCONTEXT_SPECIALMOVE) ||
+      (g_unk0096052c != -1 && object->character_context == g_unk0096052c))
     bits |= SpecialMoves[object->special_move].layer_bits;
 }
 

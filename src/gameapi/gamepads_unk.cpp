@@ -13,6 +13,7 @@
 #include "../nu2api/nusound/nusound_api.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gameobject_unk.h"
 #include "gruntsfx_unk.h"
 #include "streamstate_unk.h"
 #include "techno_unk.h"
@@ -81,37 +82,6 @@ extern f32 FRAMETIME;
 
 // FUNCTION: LEGOBATMAN 0x005a2950
 static f32 NuFabs(f32 f);
-
-struct GruntCharacterData_s;
-
-typedef struct GameObject_s {
-  unsigned char pad0[0x54];
-  GruntCharacterData_s *character; // 0x54
-  unsigned char pad58[0x80 - 0x58];
-  nuvec_s pos80; // 0x80
-  unsigned char pad8c[0x19c - 0x8c];
-  nuvec_s lower_position; // 0x19c
-  unsigned char pad1a8[0x1fc - 0x1a8];
-  u8 flags_low; // 0x1fc
-  unsigned char pad1fd[0x252 - 0x1fd];
-  u8 is_underwater;    // 0x252
-  u8 intersects_water; // 0x253
-  u8 b254;             // 0x254
-  unsigned char pad255[0x257 - 0x255];
-  u8 b257; // 0x257
-  unsigned char pad258[0x871 - 0x258];
-  char sock_id; // 0x871
-  unsigned char pad872[0x896 - 0x872];
-  u16 yrot; // 0x896
-  unsigned char pad898[0x9db - 0x898];
-  char b9db; // 0x9db
-  unsigned char pad9dc[0x112c - 0x9dc];
-  GAMEPAD_s *pad_gamepad; // 0x112c
-  unsigned char pad1130[0x140c - 0x1130];
-  u32 flags140c; // 0x140c
-  unsigned char pad1410[0x1414 - 0x1410];
-  u32 flags1414; // 0x1414
-} GameObject_s;
 
 // GLOBAL: LEGOBATMAN 0x00a95fec
 extern f32 DEFAULTFPS;
@@ -285,9 +255,9 @@ void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32) {
   }
   for (i32 i = 0; i < 8; i++) {
     GameObject_s *object = Player[i];
-    if (object != 0 && (object->flags_low & 0x80)) {
-      if ((nupad_s *)object->pad_gamepad->bound_pad != 0) {
-        NuSoundAddRumble((nupad_s *)object->pad_gamepad->bound_pad, duration,
+    if (object != 0 && (object->b1fc & 0x80)) {
+      if ((nupad_s *)object->p112c->pad0 != 0) {
+        NuSoundAddRumble((nupad_s *)object->p112c->pad0, duration,
                          (i32)(strength * 255.0f), 0.0f, strength);
       }
     }
@@ -299,9 +269,9 @@ f32 NuSinApprox(i32 angle);
 
 // FUNCTION: LEGOBATMAN 0x005a2e70
 void PlayerRumblePulse(GameObject_s *object) {
-  if (object != 0 && (object->flags_low & 0x80)) {
-    NewRumble((nupad_s *)object->pad_gamepad->bound_pad, 1.0f, 0);
-    nupad_s *pad = (nupad_s *)object->pad_gamepad->bound_pad;
+  if (object != 0 && (object->b1fc & 0x80)) {
+    NewRumble((nupad_s *)object->p112c->pad0, 1.0f, 0);
+    nupad_s *pad = (nupad_s *)object->p112c->pad0;
     if (pad != 0) {
       NuSoundAddRumble(pad, 0.1f, 0, 0.0f, 0.0f);
     }
@@ -310,9 +280,9 @@ void PlayerRumblePulse(GameObject_s *object) {
 
 // FUNCTION: LEGOBATMAN 0x005a2ed0
 void KillRumble(GameObject_s *object) {
-  if (object != 0 && (object->flags_low & 0x80)) {
-    NewRumble((nupad_s *)object->pad_gamepad->bound_pad, 0.5f, 0);
-    nupad_s *pad = (nupad_s *)object->pad_gamepad->bound_pad;
+  if (object != 0 && (object->b1fc & 0x80)) {
+    NewRumble((nupad_s *)object->p112c->pad0, 0.5f, 0);
+    nupad_s *pad = (nupad_s *)object->p112c->pad0;
     if (pad != 0) {
       NuSoundAddRumble(pad, 2.0 / DEFAULTFPS, 0, 0.0f, 0.0f);
     }
@@ -321,9 +291,9 @@ void KillRumble(GameObject_s *object) {
 
 // FUNCTION: LEGOBATMAN 0x005a2f40
 void HitRumble(GameObject_s *object) {
-  if (object != 0 && (object->flags_low & 0x80)) {
-    NewRumble((nupad_s *)object->pad_gamepad->bound_pad, 0.25f, 0);
-    nupad_s *pad = (nupad_s *)object->pad_gamepad->bound_pad;
+  if (object != 0 && (object->b1fc & 0x80)) {
+    NewRumble((nupad_s *)object->p112c->pad0, 0.25f, 0);
+    nupad_s *pad = (nupad_s *)object->p112c->pad0;
     if (pad != 0) {
       NuSoundAddRumble(pad, 1.0f / DEFAULTFPS, 0, 0.0f, 0.0f);
     }
@@ -332,9 +302,9 @@ void HitRumble(GameObject_s *object) {
 
 // FUNCTION: LEGOBATMAN 0x005a2fb0
 void TakeHitRumble(GameObject_s *object) {
-  if (object != 0 && (object->flags_low & 0x80)) {
-    NewRumble((nupad_s *)object->pad_gamepad->bound_pad, 0.5f, 0);
-    nupad_s *pad = (nupad_s *)object->pad_gamepad->bound_pad;
+  if (object != 0 && (object->b1fc & 0x80)) {
+    NewRumble((nupad_s *)object->p112c->pad0, 0.5f, 0);
+    nupad_s *pad = (nupad_s *)object->p112c->pad0;
     if (pad != 0) {
       NuSoundAddRumble(pad, 1.0f / DEFAULTFPS, 0, 0.0f, 0.0f);
     }
@@ -352,8 +322,8 @@ void ConstantRumble(GameObject_s *object, float strength, float phase) {
   }
   strength = weight * strength;
   if (object != 0) {
-    if (object->flags_low & 0x80)
-      NewRumble((nupad_s *)object->pad_gamepad->bound_pad, strength, 0);
+    if (object->b1fc & 0x80)
+      NewRumble((nupad_s *)object->p112c->pad0, strength, 0);
   } else {
     NewRumbleAllPlayers(strength, 0.0f, 0, 0);
   }
@@ -738,11 +708,13 @@ void DoInput(WORLDINFO_s *world) {
 
 // FUNCTION: LEGOBATMAN 0x005a3940
 u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad) {
-  if ((object->flags_low & 0x80) == 0 || object->sock_id == -1) {
+  if ((object->b1fc & 0x80) == 0 || object->sock_position.sock_index == -1) {
     goto camera_relative;
   }
-  if ((((WORLDINFO *)WORLD)->sock_sys->socks[object->sock_id].flags & 0x40) !=
-      0) {
+  if ((((WORLDINFO *)WORLD)
+           ->sock_sys->socks[object->sock_position.sock_index]
+           .flags &
+       0x40) != 0) {
     goto socket_relative;
   }
 
@@ -750,8 +722,10 @@ camera_relative:
   return pad->input_angle + GameCam->input_yaw;
 
 socket_relative:
-  return ((WORLDINFO *)WORLD)->sock_sys->socks[object->sock_id].input_yaw +
-         object->yrot + pad->input_angle;
+  return ((WORLDINFO *)WORLD)
+             ->sock_sys->socks[object->sock_position.sock_index]
+             .input_yaw +
+         object->sock_position.midpoint_rotation.y + pad->input_angle;
 }
 
 i32 PcInput_ScanForAnyInput(u32 mask, u8 flags, i32 *out1, i32 *out2,

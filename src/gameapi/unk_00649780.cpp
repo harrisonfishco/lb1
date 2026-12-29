@@ -166,9 +166,10 @@ static void TightRope_Reset(TIGHTROPE *rope) {
 
 // FUNCTION: LEGOBATMAN 0x00649ac0
 void TightRope_Release(GameObject_s *obj) {
-  if (obj->b9db != -1 &&
-      (obj->b9db == g_unk009604ec || obj->b9db == g_unk009604f0 ||
-       obj->b9db == g_unk009604f4)) {
+  if (obj->character_context != -1 &&
+      (obj->character_context == g_unk009604ec ||
+       obj->character_context == g_unk009604f0 ||
+       obj->character_context == g_unk009604f4)) {
     if (obj->techno != NULL && ((TIGHTROPE *)obj->techno)->users > 0)
       ((TIGHTROPE *)obj->techno)->users--;
   }
@@ -304,8 +305,9 @@ i32 FUN_00649ec0(void) {
   for (i = 0; i < 2; i++) {
     GameObject_s *obj = Player[i];
     if (obj != 0 && (obj->flags1fc & 0x1000) && (obj->flags1fc & 0x80) &&
-        (obj->b9db == g_unk009604ec || obj->b9db == g_unk009604f0 ||
-         obj->b9db == g_unk009604f4))
+        (obj->character_context == g_unk009604ec ||
+         obj->character_context == g_unk009604f0 ||
+         obj->character_context == g_unk009604f4))
       return 1;
   }
   for (i = 0; i < world->tightrope_count; i++, rope++) {
@@ -313,8 +315,10 @@ i32 FUN_00649ec0(void) {
       if (rope->active) {
         if (Player[j] != 0 && (Player[j]->flags1fc & 0x1000) &&
             (Player[j]->flags1fc & 0x80) && Player[j]->b257 == 0 &&
-            (NuVecDistSqr(&rope->position, &Player[j]->v80, 0) < 2.25f ||
-             NuVecDistSqr(&rope->end, &Player[j]->v80, 0) < 2.25f))
+            (NuVecDistSqr(&rope->position, &Player[j]->collision_position, 0) <
+                 2.25f ||
+             NuVecDistSqr(&rope->end, &Player[j]->collision_position, 0) <
+                 2.25f))
           return 1;
       }
     }
@@ -995,17 +999,19 @@ struct Flags64b500 {
 i32 FUN_0064b500(GameObject_s *object, nuvec_s *position) {
   object->lower_position = *position;
   object->upper_position = *position;
-  object->v80 = *position;
+  object->collision_position = *position;
   object->upper_position.y += object->height;
   object->lower_position.y -= object->height;
   if (FUN_0064b1f0((char *)object, WORLD, 0) != 0) {
-    object->position.x = object->v80.x;
-    object->position.z = object->v80.z;
+    object->position.x = object->collision_position.x;
+    object->position.z = object->collision_position.z;
     if ((object->p54->p24->flags13c & 0x80000) != 0 ||
         ((TIGHTROPE *)object->techno)->steep) {
-      object->position.y = object->v958.y - object->bottom1524 * object->scale;
+      object->position.y =
+          object->launch_origin.y - object->bottom1524 * object->scale;
     } else {
-      object->position.y = object->v958.y - object->top1528 * object->scale;
+      object->position.y =
+          object->launch_origin.y - object->top1528 * object->scale;
     }
     u32 origin_flag = (object->flags1310 >> 5) & 1;
     object->flags1310 &= ~0x20;

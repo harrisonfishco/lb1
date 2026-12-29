@@ -1680,9 +1680,9 @@ void ScoreMultiplier_DrawGameMessage(GameObject_s *object,
     NuSPrintf(text, "x%i", object->score_multiplier->level);
     msg = AddGameMsg_Default;
     msg.scale = 1.5f;
-    msg.position = &other->v80;
+    msg.position = &other->collision_position;
     msg.text = text;
-    NuVecSub(&dir, &other->v80, &object->v80);
+    NuVecSub(&dir, &other->collision_position, &object->collision_position);
     NuVecNorm(&dir, &dir);
     NuVecScale(&dir, &dir, 0.2f);
     NuVecAdd(&dir, &dir, msg.position);
@@ -1717,7 +1717,7 @@ void UpdateCoinPacket(COINPACKET_s *packet, i32 active, i32 player_index) {
   if (active != 0) {
     packet->scale = SeekLinearF(packet->scale, 1.0f, FRAMETIME * 3.0f);
     if (packet->double_score_timer > 0.0f && LEGOCONTEXT_SPECIALMOVE != -1 &&
-        Player[player_index]->b9db != LEGOCONTEXT_SPECIALMOVE) {
+        Player[player_index]->character_context != LEGOCONTEXT_SPECIALMOVE) {
       packet->double_score_timer -= FRAMETIME;
       if (packet->double_score_timer <= 0.0f)
         packet->active = 1;

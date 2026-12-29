@@ -1539,8 +1539,9 @@ i32 GizObstacles_BoltHit(void *world, void *set_ptr, GameObject_s *attacker,
                                  radius)) {
           continue;
         }
-        f32 distance = NuVecDistSqr(attacker ? &attacker->v80 : &points[j],
-                                    &obstacle->v28, 0);
+        f32 distance =
+            NuVecDistSqr(attacker ? &attacker->collision_position : &points[j],
+                         &obstacle->v28, 0);
         if (distance < nearest_distance) {
           nearest_distance = distance;
           nearest = obstacle;

@@ -1089,7 +1089,7 @@ static void FUN_00508b40(i32 mode, GameObject_s *obj, nuvec_s *pos) {
       NuVecNorm((nuvec_s *)&mtx.m10, (nuvec_s *)&mtx.m10);
       NuVecNorm((nuvec_s *)&mtx.m20, (nuvec_s *)&mtx.m20);
     } else {
-      NuMtxSetTranslation(&mtx, &obj->v80);
+      NuMtxSetTranslation(&mtx, &obj->collision_position);
     }
     MakeThrowVector((nuvec_s *)&vec, (nuvec_s *)&mtx.m30, (nuvec_s *)pos,
                     (nuvec_s *)&v000, 2.0f, -2.0f);
@@ -1386,7 +1386,7 @@ static void FUN_005096b0(i32 a, GameObject_s *obj, nuvec_s *pos) {
         NuVecNorm((nuvec_s *)&mtx.m10, (nuvec_s *)&mtx.m10);
         NuVecNorm((nuvec_s *)&mtx.m20, (nuvec_s *)&mtx.m20);
       } else {
-        NuMtxSetTranslation(&mtx, &obj->v80);
+        NuMtxSetTranslation(&mtx, &obj->collision_position);
       }
       NuVecSub(&vec, pos, (nuvec_s *)&mtx.m30);
       NuVecScale(&vec, &vec, a == 0 ? 1.0f : 1.5f);
@@ -1571,20 +1571,20 @@ void RoofTops_B_Update(WORLDINFO_s *) {
         ((AILOCATOR_s *)((i32 *)&g_unk009ca2dc)[0])->pos;
     *(nuvec_s *)((u8 *)(*(char **)g_unk009c9fd0) + 0x3dc) =
         ((GameObject_s *)(*(char **)g_unk009c9fd0))->position;
-    ((GameObject_s *)(*(char **)g_unk009c9fd0))->u246 =
-        ((AILOCATOR_s *)((i32 *)&g_unk009ca2dc)[0])->angle;
-    ((GameObject_s *)(*(char **)g_unk009c9fd0))->yaw58 =
+    ((GameObject_s *)(*(char **)g_unk009c9fd0))->movement_angle =
         ((AILOCATOR_s *)((i32 *)&g_unk009ca2dc)[0])->angle;
     ((GameObject_s *)(*(char **)g_unk009c9fd0))->facing_angle =
+        ((AILOCATOR_s *)((i32 *)&g_unk009ca2dc)[0])->angle;
+    ((GameObject_s *)(*(char **)g_unk009c9fd0))->movement_facing_angle =
         ((AILOCATOR_s *)((i32 *)&g_unk009ca2dc)[0])->angle;
     *(Unk00509fe0PathInfo *)((u8 *)(*(char **)g_unk009c9fd0) + 0x3e8) =
         ((AILOCATOR_s *)((i32 *)&g_unk009ca2dc)[0])->path;
     ((GameObject_s *)(*(char **)g_unk009c9fd0))->v98 =
         ((GameObject_s *)(*(char **)g_unk009c9fd0))->position;
-    ((GameObject_s *)(*(char **)g_unk009c9fd0))->v80 =
+    ((GameObject_s *)(*(char **)g_unk009c9fd0))->collision_position =
         ((GameObject_s *)(*(char **)g_unk009c9fd0))->v98;
-    ((GameObject_s *)(*(char **)g_unk009c9fd0))->v8c =
-        ((GameObject_s *)(*(char **)g_unk009c9fd0))->v80;
+    ((GameObject_s *)(*(char **)g_unk009c9fd0))->start_position =
+        ((GameObject_s *)(*(char **)g_unk009c9fd0))->collision_position;
     ((GameObject_s *)(*(char **)g_unk009c9fd0))->respawn_position =
         ((GameObject_s *)(*(char **)g_unk009c9fd0))->position;
     ((GameObject_s *)(*(char **)g_unk009c9fd0))->last_safe_position =
@@ -1626,7 +1626,7 @@ static void FUN_0050a3e0(GameObject_s *obj, nuvec_s *pos) {
       NuVecNorm((nuvec_s *)&mtx.m10, (nuvec_s *)&mtx.m10);
       NuVecNorm((nuvec_s *)&mtx.m20, (nuvec_s *)&mtx.m20);
     } else {
-      NuMtxSetTranslation(&mtx, &obj->v80);
+      NuMtxSetTranslation(&mtx, &obj->collision_position);
     }
     NuVecSub(&vec, pos, (nuvec_s *)&mtx.m30);
     NuVecScale(&vec, &vec, 2.0f);
@@ -1671,18 +1671,19 @@ void FUN_0050a6a0(void) {
       trenchrun.copter->position.x = -4.2f;
       *(nuvec_s *)((u8 *)trenchrun.copter + 0x1608) =
           trenchrun.copter->position;
-      trenchrun.copter->v8c = *(nuvec_s *)((u8 *)trenchrun.copter + 0x1608);
-      trenchrun.copter->facing_angle = 0x4000;
+      trenchrun.copter->start_position =
+          *(nuvec_s *)((u8 *)trenchrun.copter + 0x1608);
+      trenchrun.copter->movement_facing_angle = 0x4000;
       NuVecZeroInline(&trenchrun.copter->velocity.x);
       fell = 1;
     }
     for (i32 i = 0; i < 2; i++) {
       GameObject_s *p = (GameObject_s *)Player[i];
-      if (p != NULL && p->b9db == 0x51 && p->techno != NULL &&
+      if (p != NULL && p->character_context == 0x51 && p->techno != NULL &&
           *(GameObject_s **)((u8 *)p->techno + 0xb8) == trenchrun.copter) {
         if (fell) {
           *(i32 *)((u8 *)((GameObject_s *)Player[i])->techno + 0x70) = 0;
-          ((GameObject_s *)Player[i])->b9db = -1;
+          ((GameObject_s *)Player[i])->character_context = -1;
           return;
         }
         if (*(u32 *)((u8 *)p->p112c + 8) & g_unk0095f730) {

@@ -529,7 +529,7 @@ void FUN_0050cc30(WORLDINFO_s *world_) {
       for (i32 j = 0; j < 8; j++) {
         GameObject_s *obj = Player[j];
         if (pos != 0 && obj != 0 && (obj->flags1fc & 1) != 0 &&
-            (obj->flags1fc & 0x1000) != 0 && obj->b24d != 0) {
+            (obj->flags1fc & 0x1000) != 0 && obj->ground_flags != 0) {
           f32 dx = pos->x - obj->position.x;
           f32 dy = pos->y - obj->position.y;
           f32 dz = pos->z - obj->position.z;
@@ -879,11 +879,12 @@ void ChemicalWorks_A_Update(WORLDINFO_s *world_) {
                       (Unk0050d450Slot *)g_unk009ca160[1]->f38->f244))))) {
       hover->position = snap->position;
       *(nuvec_s *)((char *)hover + 0x3dc) = hover->position;
-      hover->u246 = snap->angle;
-      hover->yaw58 = snap->angle;
+      hover->movement_angle = snap->angle;
       hover->facing_angle = snap->angle;
+      hover->movement_facing_angle = snap->angle;
       *(Unk0050d800PathPos *)((char *)hover + 0x3e8) = snap->path_pos;
-      hover->v8c = hover->v80 = hover->v98 = hover->position;
+      hover->start_position = hover->collision_position = hover->v98 =
+          hover->position;
       hover->saved_position = hover->last_safe_position =
           hover->respawn_position = hover->position;
       hover->velocity = v000;
@@ -1208,19 +1209,21 @@ void ChemicalWorks_C_Update(WORLDINFO_s *world) {
   if (hatter != 0 && (*(Unk0050db90Tgt **)&g_unk009ca264[0]) != 0) {
     if (*(f32 *)((char *)(*(Unk0050db90Tgt **)&g_unk009ca264[0]) + 0x28) ==
         3.0f) {
-      hatter->f11d4 = SeekLinearF(hatter->f11d4, 1.0f, FRAMETIME * 5.0);
+      hatter->communicate_blend =
+          SeekLinearF(hatter->communicate_blend, 1.0f, FRAMETIME * 5.0);
       i32 found = -1;
       for (i32 i = 0; found == -1; i++) {
         if (i >= 8) {
           break;
         }
-        if (Player[i] != 0 && Player[i]->b9db == 0x1c) {
+        if (Player[i] != 0 && Player[i]->character_context == 0x1c) {
           found = i;
         }
       }
       if (found != -1) {
         *(u16 *)((char *)hatter + 0x1644) += FRAMETIME * 196608.0;
-        f32 dist = NuVecDist(&hatter->v80, &Player[found]->v80, 0);
+        f32 dist = NuVecDist(&hatter->collision_position,
+                             &Player[found]->collision_position, 0);
         nuvec_s pos;
         char joint = *(char *)((char *)hatter->p54->p24 + 0x1f0);
         if (joint != -1) {
@@ -1235,7 +1238,8 @@ void ChemicalWorks_C_Update(WORLDINFO_s *world) {
         *(u16 *)((char *)hatter + 0x1644) += FRAMETIME * 65536.0;
       }
     } else {
-      hatter->f11d4 = SeekLinearF(hatter->f11d4, 0.0f, FRAMETIME * 5.0);
+      hatter->communicate_blend =
+          SeekLinearF(hatter->communicate_blend, 0.0f, FRAMETIME * 5.0);
     }
   }
   if (g_fa0[0] != 0 && (*(Unk0050db90Tgt **)&g_unk009ca264[0]) != 0 &&
@@ -1285,15 +1289,17 @@ void ChemicalWorks_C_Update(WORLDINFO_s *world) {
           NuMtxGetTranslation(&mtx, &end);
           f32 ratio;
           if (Player[0] != 0) {
-            ratio = Unk0050e0d0Ratio(Player[0]->v80.z, start.z, end.z, 0);
+            ratio = Unk0050e0d0Ratio(Player[0]->collision_position.z, start.z,
+                                     end.z, 0);
             nuvec_s *draw_pos = NuSpecialGetDrawPos(&LevHSpecial[0]);
-            NuVecSub(&diff, &Player[0]->v80, draw_pos);
+            NuVecSub(&diff, &Player[0]->collision_position, draw_pos);
             g_unk009ceff0 =
                 diff.x < (-0.0f) ? (-0.0f) : (diff.x > 5.0f ? 5.0f : diff.x);
           } else if (Player[1] != 0) {
-            ratio = Unk0050e0d0Ratio(Player[1]->v80.z, start.z, end.z, 1);
+            ratio = Unk0050e0d0Ratio(Player[1]->collision_position.z, start.z,
+                                     end.z, 1);
             nuvec_s *draw_pos = NuSpecialGetDrawPos(&LevHSpecial[0]);
-            NuVecSub(&diff, &Player[1]->v80, draw_pos);
+            NuVecSub(&diff, &Player[1]->collision_position, draw_pos);
             g_unk009ceff0 =
                 diff.x < (-0.0f) ? (-0.0f) : (diff.x > 5.0f ? 5.0f : diff.x);
           }
@@ -1943,7 +1949,8 @@ i32 FUN_00510f50(void) {
       GIZMOBLOWUP_s *blowup = GizmoBlowUp_FindByName(wi, "Truck_blow_up3");
       if (blowup != NULL &&
           NuVecDistSqr((nuvec_s *)((u8 *)blowup + 0x58),
-                       &((GameObject_s **)Player)[i]->v80, NULL) < 60.0) {
+                       &((GameObject_s **)Player)[i]->collision_position,
+                       NULL) < 60.0) {
         return 1;
       }
     }

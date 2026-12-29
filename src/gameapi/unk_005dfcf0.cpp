@@ -431,7 +431,7 @@ i32 Ledge_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
     if (ledge->visible && ledge->active && g_unk0096048c != -1) {
       for (i32 i = 0; i < 8; i++) {
         GameObject_s *obj = Player[i];
-        if (obj != NULL && obj->b9db == g_unk0096048c &&
+        if (obj != NULL && obj->character_context == g_unk0096048c &&
             (LEDGE *)obj->techno == ledge)
           return 1;
       }

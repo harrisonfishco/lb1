@@ -25,7 +25,6 @@ struct GRABBERSYS_s {
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numath.h"
-#include "../nu2api/numath/numath_types.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -39,46 +38,6 @@ struct ClimbTypeEnt {
 struct Unk601a40Sub {
   char pad0[0x24];
   struct Unk601a40Sub2 *sub24;
-};
-
-struct GRVVicModel {
-  char pad0[0xc];
-  void **anims;
-};
-struct GRVVictim {
-  char pad0[0x50];
-  GRVVicModel *vmodel; // 0x50
-  char pad54[0x5c - 0x54];
-  f32 x, y, z;
-  nuvec_s velocity; // 0x68
-  char pad74[0x8c - 0x74];
-  nuvec_s start_pos; // 0x8c
-  char pad98[0x1e0 - 0x98];
-  f32 half_h;
-  char pad1e4[0x1fc - 0x1e4];
-  u32 flags_1fc; // 0x1fc
-  char pad200[0x246 - 0x200];
-  u16 angle;
-  char pad248[0x24d - 0x248];
-  u8 ground_flags; // 0x24d
-  char pad24e[0x257 - 0x24e];
-  u8 dead; // 0x257
-  char pad258[0x94c - 0x258];
-  nuvec_s ext;
-  char pad958[0x98c - 0x958];
-  f32 ctx_timer;
-  char pad990[0x998 - 0x990];
-  f32 ctx_duration;
-  char pad99c[0x9d0 - 0x99c];
-  i16 ctx_anim;
-  char pad9d2[0x9d9 - 0x9d2];
-  u8 ctx_phase;
-  char pad9da;
-  u8 b9db;
-  char pad9dc[0x1410 - 0x9dc];
-  u32 flags_1410;
-  char pad1414[0x1608 - 0x1414];
-  nuvec_s ai_pos;
 };
 
 struct Unk00601460Mtx {
@@ -546,17 +505,17 @@ static i32 Grabber_Terrain(GrabberTerrainView *g, nuvec_s *pos, i32 off) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006013b0
-static void Grabber_GrabVictim(GRVVictim *victim) {
+static void Grabber_GrabVictim(GameObject_s *victim) {
   Player_ClearContext((GameObject_s *)victim, 0);
-  victim->b9db = g_unk0096054c;
-  victim->ctx_anim = g_unk00961a4c;
-  if (victim->vmodel->anims[victim->ctx_anim] == 0)
-    victim->ctx_anim = g_unk009618d0;
+  victim->character_context = g_unk0096054c;
+  victim->context_animation = g_unk00961a4c;
+  if (victim->p50->animations[victim->context_animation] == 0)
+    victim->context_animation = g_unk009618d0;
   NewRumbleAllPlayers(0.0f, 0.1f, 0, 0);
-  victim->ctx_timer = 0.0f;
-  victim->ctx_duration = 0.75f;
-  victim->ext = victim->start_pos;
-  victim->ctx_phase = 0;
+  victim->context_timer = 0.0f;
+  victim->context_duration = 0.75f;
+  victim->external_force = victim->start_position;
+  victim->context_phase = 0;
   Hint_SetComplete(g_unk00960dd8);
 }
 
@@ -978,7 +937,7 @@ struct GRV {
   nuhspecial_s special;                  // 0x5fc
   nuhspecial_s shadow_special;           // 0x608
   char grab_sound_effect[0x634 - 0x614]; // 0x614
-  GRVVictim *victim;
+  GameObject_s *victim;
   GRVObstacle *act;
   GRVObstacle *dir[4];
   GRVBlowup *blowup;
@@ -1204,7 +1163,7 @@ void Unk00601f70(char *a, char *b) {
 
 // FUNCTION: LEGOBATMAN 0x00601fe0
 static void Grabber_SetVictimPos(GRV *g) {
-  GRVVictim *victim;
+  GameObject_s *victim;
   nuvec_s position;
   nuvec_s start;
   f32 fraction;
@@ -1215,32 +1174,34 @@ static void Grabber_SetVictimPos(GRV *g) {
   }
   position = *GRABBERGRABPOS005FE000(g);
   if ((g->flags & 0x800) != 0) {
-    fraction = victim->ctx_timer / victim->ctx_duration;
-    start = victim->ext;
+    fraction = victim->context_timer / victim->context_duration;
+    start = victim->external_force;
     if (fraction > 1.0f) {
       fraction = 1.0f;
     }
-    g->victim->x = start.x + (position.x - start.x) * fraction;
-    g->victim->y = start.y + (position.y - start.y) * fraction;
-    g->victim->z = start.z + (position.z - start.z) * fraction;
-    g->victim->x -=
-        NuSinApprox(g->victim->angle) * g->victim->half_h * fraction;
-    g->victim->z -=
-        NuCosApprox(g->victim->angle) * g->victim->half_h * fraction;
-    if (g->victim->ctx_phase == 0 && fraction == 1.0f) {
+    g->victim->position.x = start.x + (position.x - start.x) * fraction;
+    g->victim->position.y = start.y + (position.y - start.y) * fraction;
+    g->victim->position.z = start.z + (position.z - start.z) * fraction;
+    g->victim->position.x -=
+        NuSinApprox(g->victim->movement_angle) * g->victim->height * fraction;
+    g->victim->position.z -=
+        NuCosApprox(g->victim->movement_angle) * g->victim->height * fraction;
+    if (g->victim->context_phase == 0 && fraction == 1.0f) {
       PlaySfxById(g->sfx[6], (nuvec_s *)&position);
-      g->victim->ctx_phase = 1;
+      g->victim->context_phase = 1;
     }
-  } else if (victim->ctx_anim == g_unk009618d0) {
-    g->victim->x = position.x - NuSinApprox(victim->angle) * g->victim->half_h;
-    g->victim->y = position.y;
+  } else if (victim->context_animation == g_unk009618d0) {
+    g->victim->position.x =
+        position.x - NuSinApprox(victim->movement_angle) * g->victim->height;
+    g->victim->position.y = position.y;
     victim = g->victim;
-    g->victim->z = position.z - NuCosApprox(victim->angle) * g->victim->half_h;
+    g->victim->position.z =
+        position.z - NuCosApprox(victim->movement_angle) * g->victim->height;
   } else {
-    *(nuvec_s *)&victim->x = position;
+    *(nuvec_s *)&victim->position.x = position;
   }
-  g->victim->flags_1410 &= ~0x20000000;
-  g->victim->ai_pos = *(nuvec_s *)&g->victim->x;
+  g->victim->flags1410 &= ~0x20000000;
+  g->victim->saved_position = *(nuvec_s *)&g->victim->position.x;
 }
 
 #define GRV_PAD(slot, name)                                                    \
@@ -1281,7 +1242,7 @@ void Grabber_Reset(GRVWorld *world) {
   grabber->state = 0;
   if (grabber->victim != NULL) {
     Grabber_SetVictimPos(grabber);
-    grabber->victim->b9db = 0xff;
+    grabber->victim->character_context = 0xff;
   }
   grabber->victim = NULL;
   grabber->blowup = NULL;
@@ -1637,9 +1598,9 @@ void Grabber_Update(GRVWorld *world) {
   if (grabber == NULL) {
     return;
   }
-  if (grabber->victim != NULL && ((grabber->victim->flags_1fc & 1) == 0 ||
-                                  (grabber->victim->flags_1fc & 0x1000) == 0 ||
-                                  grabber->victim->dead != 0)) {
+  if (grabber->victim != NULL && ((grabber->victim->flags1fc & 1) == 0 ||
+                                  (grabber->victim->flags1fc & 0x1000) == 0 ||
+                                  grabber->victim->b257 != 0)) {
     grabber->victim = NULL;
   }
   if (grabber->timer > 0.0f) {
@@ -1653,7 +1614,8 @@ void Grabber_Update(GRVWorld *world) {
   if (control != NULL) {
     pad = (GRVPad *)control->p112c;
     if (grabber->bits.driven && grabber->b692 == 0) {
-      control->yaw58 = SeekRot(control->yaw58, grabber->start_ang, 1.0f);
+      control->facing_angle =
+          SeekRot(control->facing_angle, grabber->start_ang, 1.0f);
     }
   } else {
     Techno_FindOperator(&grabber->special, (GAMEPAD_s **)&pad, &control);
@@ -1663,7 +1625,8 @@ void Grabber_Update(GRVWorld *world) {
   }
   if (control != NULL &&
       (control->p1158 != NULL ||
-       (LEGOCONTEXT_TECHNO != -1 && control->b9db == LEGOCONTEXT_TECHNO)) &&
+       (LEGOCONTEXT_TECHNO != -1 &&
+        control->character_context == LEGOCONTEXT_TECHNO)) &&
       (control->flags1fc & 0x80) != 0) {
     if (pad->input_magnitude > 0.0f) {
       if (grabber->move == 1) {
@@ -1764,7 +1727,7 @@ void Grabber_Update(GRVWorld *world) {
     NuMtxPreRotateY(&matrix, grabber->yaw);
   }
   if (grabber->bits.driven && control != NULL) {
-    grabber->yaw = control->u246;
+    grabber->yaw = control->movement_angle;
     NuMtxPreRotateY(&matrix, grabber->yaw);
   }
   if (grabber->scale != 1.0f) {
@@ -1823,7 +1786,7 @@ void Grabber_Update(GRVWorld *world) {
       NewRumbleAllPlayers(0.0f, 0.1f, 0, 0);
       Hint_SetComplete(g_unk00960dd8);
     } else {
-      grabber->victim = (GRVVictim *)FindNearestGameObject(
+      grabber->victim = (GameObject_s *)FindNearestGameObject(
           position, NULL, 0, 0.5f, 0.0f, -1, -1, -1, NULL, 0, IsGrabbable);
       if (grabber->victim != NULL) {
         Grabber_GrabVictim(grabber->victim);
@@ -1881,7 +1844,7 @@ void Grabber_Update(GRVWorld *world) {
       release = 1;
     }
     if (moved == 0 && grabber->victim != NULL &&
-        (grabber->victim->flags_1fc & 0x80) != 0) {
+        (grabber->victim->flags1fc & 0x80) != 0) {
       grabber->stuck_timer += FRAMETIME;
       if (grabber->stuck_timer >= 3.0f) {
         release = 1;
@@ -1968,7 +1931,7 @@ void Grabber_Update(GRVWorld *world) {
         }
         NewRumbleAllPlayers(0.0f, 0.0f, 2, 0);
       } else if (grabber->bits.magnet) {
-        grabber->victim = (GRVVictim *)FindNearestGameObject(
+        grabber->victim = (GameObject_s *)FindNearestGameObject(
             GRABBERGRABPOS005FE000(grabber), NULL, 0x10, 0.5f, 0.0f, -1, -1, -1,
             NULL, 1, IsGrabbable);
         if (grabber->victim != NULL) {
@@ -2021,7 +1984,7 @@ void Grabber_Update(GRVWorld *world) {
                      grabber->speed, FRAMETIME, 0.0f);
   }
   if (grabber->victim != NULL) {
-    grabber->victim->ctx_timer += FRAMETIME;
+    grabber->victim->context_timer += FRAMETIME;
     Grabber_SetVictimPos(grabber);
     grabber->victim->velocity.z = 0.0f;
     grabber->victim->velocity.x = 0.0f;

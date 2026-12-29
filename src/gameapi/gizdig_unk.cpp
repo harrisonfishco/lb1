@@ -982,7 +982,7 @@ i32 GizDig_ObjAnimComplete(DigUserView_s *obj) {
 
 // FUNCTION: LEGOBATMAN 0x0063c3f0
 i32 GizDig_GameObjUsingdig(GameObject_s *obj, GIZDIG_s *dig) {
-  if (dig != NULL && obj != NULL && obj->b9db == g_unk009604cc &&
+  if (dig != NULL && obj != NULL && obj->character_context == g_unk009604cc &&
       obj->dig == dig)
     return 1;
   return 0;
