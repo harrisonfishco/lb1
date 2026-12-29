@@ -77,6 +77,31 @@ struct HubUpdateView9114 {
   u8 pad0[0x28];
   f32 f28;
 };
+
+// SYNTHETIC: LEGOBATMAN 0x00492ab0 VuVec::VuVec(void)
+
+// SYNTHETIC: LEGOBATMAN 0x00492ac0 VuVec::operator=(struct nuvec_s const &)
+
+// SYNTHETIC: LEGOBATMAN 0x00492b00 VuVec::VuVec(struct nuvec4_s const &)
+
+// SYNTHETIC: LEGOBATMAN 0x00492b50 VuVec::Normalise
+
+struct Byte5Setter {
+  char pad0[5];
+  char v;
+  void Set(char c);
+};
+
+// SYNTHETIC: LEGOBATMAN 0x00492bd0 VuMtx::VuMtx(void)
+
+// SYNTHETIC: LEGOBATMAN 0x00492be0 VuMtx::SetRotY
+
+// SYNTHETIC: LEGOBATMAN 0x00492c00 operator*(struct VuVec const &, struct VuMtx const &)
+
+struct Unk_00492c80_s {
+  i32 value; // 0x0
+  void Set(i32 v);
+};
 // GLOBAL: LEGOBATMAN 0x009cd7d8
 extern i16 g_unk009cd7d8;
 // GLOBAL: LEGOBATMAN 0x009cd7dc
@@ -385,37 +410,12 @@ GameObject_s *GetNamedGameObject(AISYS_s *aisys, char *name);
 
 enum HubSwitchMode {};
 
-// SYNTHETIC: LEGOBATMAN 0x00492ab0 VuVec::VuVec(void)
-
-// SYNTHETIC: LEGOBATMAN 0x00492ac0 VuVec::operator=(struct nuvec_s const &)
-
-// SYNTHETIC: LEGOBATMAN 0x00492b00 VuVec::VuVec(struct nuvec4_s const &)
-
-// SYNTHETIC: LEGOBATMAN 0x00492b50 VuVec::Normalise
-
-struct Byte5Setter {
-  char pad0[5];
-  char v;
-  void Set(char c);
-};
-
 // SYNTHETIC: LEGOBATMAN 0x00492b70 VuVec::operator=(struct VuVec const &)
 
 // SYNTHETIC: LEGOBATMAN 0x00492ba0 VuVec::operator+=
 
 struct nuvec_s;
 struct numtx_s;
-
-// SYNTHETIC: LEGOBATMAN 0x00492bd0 VuMtx::VuMtx(void)
-
-// SYNTHETIC: LEGOBATMAN 0x00492be0 VuMtx::SetRotY
-
-// SYNTHETIC: LEGOBATMAN 0x00492c00 operator*(struct VuVec const &, struct VuMtx const &)
-
-struct Unk_00492c80_s {
-  i32 value; // 0x0
-  void Set(i32 v);
-};
 
 // FUNCTION: LEGOBATMAN 0x00492c80
 void Unk_00492c80_s::Set(i32 v) { value = v; }

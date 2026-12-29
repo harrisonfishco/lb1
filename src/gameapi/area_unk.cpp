@@ -1,6 +1,7 @@
 // gameapi/area_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "area_unk.h"
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
@@ -240,21 +241,6 @@ EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
   }
   return explosion;
 }
-
-struct WORLDINFO_s {
-  u8 pad0[0x80];
-  char config_file[0x84]; // 0x80
-  variptr_u giz_buffer;   // 0x104
-  variptr_u giz_end;      // 0x108
-  u8 pad10c[0x12c - 0x10c];
-  LEVELDATA *current_level; // 0x12c
-  u8 pad130[0x13c - 0x130];
-  void *part_debris_sys; // 0x13c
-  void *current_gscn;    // 0x140
-  u8 pad144[0x2adc - 0x144];
-  i32 page_pp;   // 0x2adc
-  i32 page_part; // 0x2ae0
-};
 
 // GLOBAL: LEGOBATMAN 0x00aca1dc
 i32 part_debris_count = 0;

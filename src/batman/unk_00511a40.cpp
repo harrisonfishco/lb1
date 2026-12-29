@@ -4,6 +4,7 @@
 #include "../gameapi/emptystring_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "worldinfo_unk.h"
 #include <math.h>
 
 // GLOBAL: LEGOBATMAN 0x00945924
@@ -13,10 +14,6 @@ static f32 g_unk00945924 = 0.8f;
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // Only the allocation cursor is used here.
-struct WORLDINFO_s {
-  char pad0[0x104];
-  u32 cur;
-};
 
 struct SHOPMENU_s {
   u32 *vals;
@@ -41,11 +38,11 @@ f32 Unk_00511a90(void) { return 1.6f; }
 // FUNCTION: LEGOBATMAN 0x00511aa0
 void SHOPMENU_s::Init(WORLDINFO_s *world, i32 n, i32 value) {
   i32 i;
-  world->cur = (world->cur + 0xf) & 0xfffffff0;
-  vals = (u32 *)world->cur;
-  world->cur = (world->cur + n * 4 + 0xf) & 0xfffffff0;
-  fvals = (f32 *)world->cur;
-  world->cur += n * 4;
+  world->buf104.addr = (world->buf104.addr + 0xf) & 0xfffffff0;
+  vals = (u32 *)world->buf104.addr;
+  world->buf104.addr = (world->buf104.addr + n * 4 + 0xf) & 0xfffffff0;
+  fvals = (f32 *)world->buf104.addr;
+  world->buf104.addr += n * 4;
   fc = 0.0f;
   f8 = 0.0f;
   f18 = 0.0f;

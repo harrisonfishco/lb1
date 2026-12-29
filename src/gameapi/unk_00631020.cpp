@@ -1,11 +1,13 @@
 // gameapi/unk_00631020.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "area_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include <stddef.h>
@@ -310,15 +312,6 @@ void FUN_00631120(Unk631120Obj *obj) {
     Hint_SetComplete(g_unk00960de0);
 }
 
-struct Area00631610 {
-  char pad0[0x7c];
-  u32 flags;
-};
-struct WORLDINFO_s {
-  char pad0[0x12c];
-  void *f12c;
-  Area00631610 *area; // 0x130
-};
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00ab3960
@@ -542,7 +535,7 @@ void FUN_00631960(GameObject_s *object_) {
   }
   object->f98c += FRAMETIME;
   if (object->f98c >= object->f998) {
-    if (WORLD->f12c == g_unk009ca8cc && nearest != NULL &&
+    if (WORLD->current_level == g_unk009ca8cc && nearest != NULL &&
         (object->flags1fc & 0x80) == 0) {
       ObjHitObj((GameObject_s *)nearest, (GameObject_s *)object, 10, 1, 0, 1);
     } else {
