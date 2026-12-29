@@ -2923,8 +2923,6 @@ struct Fse2Key {
 // GLOBAL: LEGOBATMAN 0x0095deb8
 extern i32 update_debris_enabled;
 extern char *g_unk_00a28cc0;
-// Takes the stand-in's address so it keeps the original's stack convention.
-void *Unk_AddrUser_00558580(void) { return (void *)SetSfxBitOnByIndex; }
 void PlaySfxByIdEx(i32 sfx, NUVEC *pos, f32 volume, f32 pitch);
 f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
 void DebrisEmitterMomentum(i32 handle, f32 x, f32 y, f32 z);
@@ -2937,6 +2935,10 @@ void DebrisParticleMomentum(i32 handle, f32 x, f32 y, f32 z);
 void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, NUVEC *position,
                                 NUVEC *emitter_momentum,
                                 NUVEC *particle_momentum, i32 count) {
+  if (0) {
+    // Its address keeps the stand-in on the original's stack convention.
+    void *unused = (void *)SetSfxBitOnByIndex;
+  }
   i32 sound;
   f32 now;
   f32 offset;

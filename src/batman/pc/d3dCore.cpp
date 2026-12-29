@@ -59,13 +59,8 @@ f32 FUN_00529db0(f32 x) { return sinf(x); }
 
 // FUNCTION: LEGOBATMAN 0x00529dd0
 static void Unk_00529dd0(...) {}
-// The pointer argument makes VC8 keep the argument-less calls further down.
-void Unk_HookUser_00529dd0(void *p) { Unk_00529dd0(p); }
-
 // FUNCTION: LEGOBATMAN 0x00529de0
 static void Unk_00529de0(...) {}
-void Unk_HookUser_00529de0(void *p) { Unk_00529de0(p); }
-
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00529df0
 static f32 NuSinApprox(i32 angle);
@@ -245,6 +240,14 @@ struct Unk_00529fa0_s {
 
 // FUNCTION: LEGOBATMAN 0x00529fa0
 Unk_00529fa0_s *Unk_00529fa0_s::Set(f32 *src) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_00529de0((void *)0);
+  }
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_00529dd0((void *)0);
+  }
   NuMtxCopyInline(m, src);
   return this;
 }

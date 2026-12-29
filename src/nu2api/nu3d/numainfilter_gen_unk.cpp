@@ -221,8 +221,6 @@ void Unk_006fcea0(...) {}
 // inside this unit.
 // FUNCTION: LEGOBATMAN 0x006fcec0
 static void Unk_006fcec0(...) {}
-void Unk_HookUser_006fcec0(void *p) { Unk_006fcec0(p); }
-
 // Empty, but called with arguments, so a variadic static.
 // FUNCTION: LEGOBATMAN 0x006fced0
 static void NuDebugUnk006fced0(...) {}
@@ -255,6 +253,10 @@ static void NuVecZeroInline(f32 *v);
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006fd1e0
 static void Nu3dIncludesMtxFlipZ(NUMTX *matrix) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_006fcec0((void *)0);
+  }
   matrix->m02 = -matrix->m02;
   matrix->m12 = -matrix->m12;
   matrix->m20 = -matrix->m20;

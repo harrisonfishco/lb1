@@ -106,11 +106,6 @@ static __forceinline void NuRndrSwapStreamBuffers004b01d0(void) {
   g_unk029ee87c = g_unk029dcac4;
 }
 
-// Keeps an out-of-line copy of the header static above (no direct caller).
-void (*Unk_AddrUser_004aedc0(void))(void) {
-  return NuRndrSwapStreamBuffers004b01d0;
-}
-
 struct World004afd60;
 struct LevelFlags004afd60 {
   u32 b0 : 3;
@@ -650,9 +645,6 @@ static __forceinline void Unk_004aede0(void) {
   g_unk009cabc0.f14 = 2.0f;
   g_unk009cabc0.f8 = 1.25f;
 }
-
-// Keeps an out-of-line copy of the header static above (no direct caller).
-void (*Unk_AddrUser_004aede0(void))(void) { return Unk_004aede0; }
 
 // from saga-pc batman.cpp
 // FUNCTION: LEGOBATMAN 0x004aee50

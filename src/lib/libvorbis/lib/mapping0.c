@@ -254,11 +254,6 @@ static __declspec(noinline) float Unk_005520a0(const float *x){
   return (float)(ix.i * 7.17711438e-7f -764.6161886f);
 }
 
-/* Keeps Unk_005520a0 alive and static: its callers are not in this file. */
-float Unk_InlineUser_005520a0(const float *x){
-  return Unk_005520a0(x);
-}
-
 // FUNCTION: LEGOBATMAN 0x005520e0
 static int mapping0_forward(vorbis_block *vb){
   vorbis_dsp_state      *vd=vb->vd;
@@ -747,6 +742,10 @@ static int mapping0_forward(vorbis_block *vb){
   total+=ci->blocksizes[vb->W]/4+ci->blocksizes[vb->nW]/4;
 #endif
   return(0);
+  if(0){
+    /* Called somewhere in this object and optimised out; where isn't known. */
+    Unk_005520a0(0);
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x00552c10

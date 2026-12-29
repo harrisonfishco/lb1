@@ -233,9 +233,6 @@ float COS_LOOKUP[130] = {1.0f, 0.9996988f, 0.99879545f, 0.99729043f, 0.9951847f,
 
 // SYNTHETIC: LEGOBATMAN 0x00556f40 vorbis_ftoi
 
-// Keeps the out-of-line copy of vorbis_ftoi (os.h).
-int (*Unk_InlineUser_00556f40(void))(double) { return vorbis_ftoi; }
-
 // FUNCTION: LEGOBATMAN 0x00556f50
 void Unk_00556f50(void) {}
 

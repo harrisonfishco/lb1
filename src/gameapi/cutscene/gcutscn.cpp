@@ -2444,10 +2444,6 @@ static void CutSceneLocatorSysStart(Unk006ca670 *sys, Unk006ca670Out *out) {
   }
 }
 
-void Unk006ca670User(Unk006ca670 *sys, Unk006ca670Out *out) {
-  CutSceneLocatorSysStart(sys, out);
-}
-
 // FUNCTION: LEGOBATMAN 0x006ca6c0
 void CutSceneLocatorSysReset(INSTNUGCUTSCENE *instance) {
   CUT_LOAD_LOCATOR_SYSTEM *system = instance->scene->locator_system;
@@ -2940,10 +2936,6 @@ static int FUN_006cb1e0(CutObjView *obj, int dir) {
   }
   return n;
 }
-int Unk_KeepFUN_006cb1e0(CutObjView *obj, int dir) {
-  return FUN_006cb1e0(obj, dir);
-}
-
 // FUNCTION: LEGOBATMAN 0x006cb230
 void NuGCutRigidForceInstanced(CUT_SCENE_LOAD *scene) {
   CUT_LOAD_RIGID_SYSTEM *system = scene->rigid_system;
@@ -3922,10 +3914,6 @@ static Unk006cc7f0Out *Unk006cc7f0(Unk006cc7f0Cnt *self, u8 **arena, i32 a) {
   o->b = g_unk00ad7584->Alloc(n * 4, 1, CUT_SOURCE_FILE, 0x18e5);
   return o;
 }
-Unk006cc7f0Out *Unk_KeepUnk006cc7f0(Unk006cc7f0Cnt *self, u8 **arena, i32 a) {
-  return Unk006cc7f0(self, arena, a);
-}
-
 // FUNCTION: LEGOBATMAN 0x006cc880
 static void CutSceneTriggerSysUpdate(INSTNUGCUTSCENE *instance, f32 frame) {
   CUT_LOAD_TRIGGER_INSTANCE *states = instance->trigger_instance;

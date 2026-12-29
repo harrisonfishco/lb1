@@ -234,6 +234,8 @@ int vorbis_bitrate_addblock(vorbis_block *vb){
   return(0);
 }
 
+static __declspec(noinline) float todB(const float *x);
+
 // FUNCTION: LEGOBATMAN 0x005509f0
 int vorbis_bitrate_flushpacket(vorbis_dsp_state *vd,ogg_packet *op){
   private_state         *b=vd->backend_state;
@@ -258,6 +260,10 @@ int vorbis_bitrate_flushpacket(vorbis_dsp_state *vd,ogg_packet *op){
   
   bm->vb=0;
   return(1);
+  if(0){
+    /* Called somewhere in this object and optimised out; where isn't known. */
+    todB(0);
+  }
 }
 
 // The out-of-line copy of scales.h's todB (x in eax).
@@ -270,9 +276,4 @@ static __declspec(noinline) float todB(const float *x){
   ix.f = *x;
   ix.i = ix.i&0x7fffffff;
   return (float)(ix.i * 7.17711438e-7f -764.6161886f);
-}
-
-// Keeps todB alive and static: its callers are not in this file.
-float Unk_InlineUser_00550a90(const float *x){
-  return todB(x);
 }

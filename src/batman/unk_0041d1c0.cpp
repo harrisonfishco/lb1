@@ -4584,12 +4584,6 @@ void FUN_00425ed0(i32 slot, CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
   }
 }
 
-// Keeps the register-convention statics above alive until their real callers
-// are matched.
-void Unk_Caller_0041d2c0(NUMTX *m, i32 x, i32 y) {
-  MtxSetRotationXY_0041d2c0(m, x, y);
-}
-
 void ResetPlayer(char *object, i32 reset_moves, nuvec_s *position,
                  i32 snap_to_surface);
 
@@ -4683,6 +4677,10 @@ void FUN_007328a0(nuvec_s *position, f32 radius, i32 alpha, u16 pitch, u16 zero,
 
 // FUNCTION: LEGOBATMAN 0x004261c0
 void ConfigureComplexShadow(UnkShadowObj *object) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    MtxSetRotationXY_0041d2c0(0, 0, 0);
+  }
   NUVEC direction;
   f32 distance;
   if (object != NULL) {

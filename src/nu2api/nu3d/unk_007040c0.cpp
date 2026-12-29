@@ -782,9 +782,7 @@ u32 *Unk_00705030(void) {
 // FUNCTION: LEGOBATMAN 0x00705050
 i32 Unk_00705050(void) { return g_unk029ee87c; }
 
-// Display list item helpers (saga-pc nu2api/nu3d_includes.cpp). The
-// Unk_InlineUser functions keep them alive and static until their callers are
-// in this file.
+// Display list item helpers (saga-pc nu2api/nu3d_includes.cpp).
 struct DlItem {
   u8 type;      // 0x0
   u8 id;        // 0x1
@@ -996,11 +994,6 @@ extern "C" void NuDynamicLightSetDirectional(PcShadowLight00705330 *light,
                      far_plane);
 }
 
-void Unk_NuVec4MinMax_Caller(PostVuVec *o, PostVuVec *a, PostVuVec *b) {
-  NuVec4Min(o, a, b);
-  NuVec4Max(o + 1, a, b);
-}
-
 // FUNCTION: LEGOBATMAN 0x00705380
 i32 Unk_00705380(Unk_00705380_s *p) { return p->value; }
 
@@ -1025,6 +1018,11 @@ struct Light63dba0 {
 
 // FUNCTION: LEGOBATMAN 0x007053c0
 void Unk_007053c0(Light63dba0 *light, NUVEC *eye, NUVEC *target, NUVEC *up) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    NuVec4Min(0, 0, 0);
+    NuVec4Max(0, 0, 0);
+  }
   light->SetLookAt(eye, target, up);
 }
 

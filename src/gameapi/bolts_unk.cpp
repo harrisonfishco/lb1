@@ -668,19 +668,6 @@ void Unk_005e81b0(BOLT *bolt) { bolt->active = 0; }
 static i32 Bolt_HitBlowupPrivate(BOLT *bolt, NUVEC *points, NUVEC *minimum,
                                  NUVEC *maximum, f32 radius, u8 *hit_flags);
 static i32 Bolt_HitPlatformPrivate(BOLT *bolt, u8 *processed);
-void BoltsDummy(BOLT *b, NUVEC *p, NUVEC *q) {
-  Bolt_RayCastPrivate(b, p, q);
-  Bolt_RayCastPrivate(b, q, p);
-  Bolt_GeneratePointsPrivate(b, p);
-  Bolt_GeneratePointsPrivate(b, q);
-  Bolt_OrientationPrivate(b);
-  Bolt_OrientationPrivate(b + 1);
-  Bolt_HitBlowupPrivate(b, 0, 0, 0, 0.0f, 0);
-  Bolt_HitBlowupPrivate(b, p, q, q, 1.0f, 0);
-  Bolt_HitPlatformPrivate(b, 0);
-  Bolt_HitPlatformPrivate(b + 1, 0);
-}
-
 // FUNCTION: LEGOBATMAN 0x005e81c0
 void Bolt_Reflect(nuvec_s *normal, nuvec_s *dir, nuvec_s *out) {
   f32 d = 2.0f * (normal->x * dir->x + normal->y * dir->y + normal->z * dir->z);

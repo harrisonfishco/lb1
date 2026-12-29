@@ -1002,6 +1002,8 @@ int vorbis_synthesis_lapout(vorbis_dsp_state *v,float ***pcm){
 
 }
 
+static __declspec(noinline) float todB(const float *x);
+
 // FUNCTION: LEGOBATMAN 0x00543280
 float *vorbis_window(vorbis_dsp_state *v,int W){
   vorbis_info *vi=v->vi;
@@ -1011,6 +1013,10 @@ float *vorbis_window(vorbis_dsp_state *v,int W){
 
   if(b->window[W]-1<0)return NULL;
   return _vorbis_window_get(b->window[W]-hs);
+  if(0){
+    /* Called somewhere in this object and optimised out; where isn't known. */
+    todB(0);
+  }
 }
 
 /* The out-of-line copy of scales.h's todB (x in eax). */
@@ -1023,10 +1029,5 @@ static __declspec(noinline) float todB(const float *x){
   ix.f = *x;
   ix.i = ix.i&0x7fffffff;
   return (float)(ix.i * 7.17711438e-7f -764.6161886f);
-}
-
-/* Keeps todB alive and static: its callers are not in this file. */
-float Unk_InlineUser_005432c0(const float *x){
-  return todB(x);
 }
 	
