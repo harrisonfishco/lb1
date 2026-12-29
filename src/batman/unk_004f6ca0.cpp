@@ -1788,7 +1788,7 @@ void InitParts(i32 count, PartVariPtr *buffer, PartVariPtr end);
 void FUN_00562be0(void);
 int NuStrCpy(char *dst, const char *src);
 int NuFileExists(char *name);
-i32 edppLoadPage(char *path, i8 flag, struct NUGSCN_s *scene);
+i32 edppLoadPage(char *path, i8 flag, struct nugscn_s *scene);
 struct APIDEBRISSYS_s;
 APIDEBRISSYS_s *InitGameDebris(variptr_u *cursor, variptr_u end, i32 count,
                                i32 flags, char **names, i32 page);
@@ -1815,8 +1815,7 @@ void FUN_00620950(char *path, void *buf, void *buf_end);
 void BackDrop_Init(char *path, VARIPTR *buffer, VARIPTR *end);
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 void edpartSetParticlePage(i32 page);
-struct NUGSCN;
-struct NUGSCN_s;
+struct nugscn_s;
 struct TorpBolt;
 struct Unk004fdce0Bolt;
 struct GameObject_s;
@@ -1824,7 +1823,7 @@ struct CHARVARIANT;
 struct LEVELDATA_s;
 struct GAMEPAD_s;
 struct NuMusic;
-i32 edpartLoadPage(char *path, i8 mode, NUGSCN_s *scene);
+i32 edpartLoadPage(char *path, i8 mode, nugscn_s *scene);
 void PlayerItemTypeSys_LoadGlobal(char *file, nugscn_s *scene,
                                   variptr_u *buffer, variptr_u *buffer_end);
 void AIScriptLoadAll(char *path, VARIPTR *buf, VARIPTR *buf_end, AISYS_s *sys);
@@ -1979,7 +1978,7 @@ static void LoadPerm1(void) {
   edpartSetParticlePage(g_unk009665e4);
   NuStrCpy(path, "stuff\\general.par");
   if (NuFileExists(path) != 0)
-    g_unk009622f8 = edpartLoadPage(path, 0, (NUGSCN_s *)things_scene);
+    g_unk009622f8 = edpartLoadPage(path, 0, (nugscn_s *)things_scene);
   NuMtlSetCurrentRenderPlane(0);
   PlayerItemTypeSys_LoadGlobal("Chars\\PlayerItemTypes.txt", things_scene,
                                &permbuffer_ptr, &permbuffer_end);

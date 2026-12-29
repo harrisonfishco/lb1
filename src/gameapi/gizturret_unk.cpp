@@ -473,9 +473,9 @@ struct TurretResetView {
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 i32 NuSpecialGetInstanceix(nuhspecial_s *sp);
 extern "C" i32 FindPlatInst(i32 instance);
-struct NUGSCN_s;
+struct nugscn_s;
 struct nuvec_s;
-i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *pos);
+i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *pos);
 i32 GameAnimSet_GetAveragePos(GAMEANIMSET_s *set, nuvec_s *position, i32 a,
                               i32 b, i32 c);
 void GameAnimSet_EvaluateState(GAMEANIMSET_s *set);
@@ -513,7 +513,7 @@ static void GizTurret_ResetState(TurretResetView *t, TurretResetWorld *world) {
     }
   }
   t->s10e = world->scn140 != NULL
-                ? NuPortalWhichRoom((NUGSCN_s *)world->scn140, &t->position)
+                ? NuPortalWhichRoom((nugscn_s *)world->scn140, &t->position)
                 : -1;
   if (t->flags108 & 2) {
     t->v30 = t->position;

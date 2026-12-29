@@ -1686,7 +1686,7 @@ extern "C" void ReadInstAnimBlock(NUFILE file, NUGSCN *scene) {
 extern volatile i32 g_unk029f4004;
 
 // FUNCTION: LEGOBATMAN 0x00719c70
-i32 NuGScnNumSpecials(NUGSCN_s *scene_) {
+i32 NuGScnNumSpecials(nugscn_s *scene_) {
   RiaScene *scene = (RiaScene *)scene_;
   if (scene != NULL) {
     if (scene->display_list != NULL) {
@@ -1704,7 +1704,7 @@ struct PortalRefOut {
 };
 
 // FUNCTION: LEGOBATMAN 0x00719c90
-void NuGScnGetSpecial(nuhspecial_s *out_, NUGSCN_s *scene_, i32 idx) {
+void NuGScnGetSpecial(nuhspecial_s *out_, nugscn_s *scene_, i32 idx) {
   PortalRefOut *out = (PortalRefOut *)out_;
   RiaScene *scene = (RiaScene *)scene_;
   if (scene != NULL && out != NULL) {

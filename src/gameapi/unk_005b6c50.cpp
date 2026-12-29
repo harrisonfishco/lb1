@@ -345,7 +345,7 @@ typedef struct OBSTACLEANIMOBJ_s {
 int NuSpecialExistsFn(nuhspecial_s *sp);
 i32 NuSpecialGetInstanceix(nuhspecial_s *sp);
 extern "C" i16 FindPlatInst(i32 ix);
-i16 NuPortalWhichRoom(struct NUGSCN_s *scene, NUVEC *position);
+i16 NuPortalWhichRoom(struct nugscn_s *scene, NUVEC *position);
 i32 GameAnimSet_GetAveragePos(GAMEANIMSET_s *set, nuvec_s *out, i32 a, i32 b,
                               i32 c);
 void GameAnimSet_EvaluateState(GAMEANIMSET_s *set);
@@ -385,7 +385,7 @@ static void GizObstacle_ResetUnk005b7390(GIZOBSTACLE *obstacle,
       obstacle->flags |= 0x10000;
   }
   obstacle->sba = world->scn140 != NULL
-                      ? (i16)NuPortalWhichRoom((struct NUGSCN_s *)world->scn140,
+                      ? (i16)NuPortalWhichRoom((struct nugscn_s *)world->scn140,
                                                &obstacle->position)
                       : -1;
   if (obstacle->flags90 & 2)

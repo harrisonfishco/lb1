@@ -1,6 +1,7 @@
 // batman/, file unknown: hub functions near Hub_Reset.
 
 #include "../gameapi/addpart_unk.h"
+#include "../gameapi/arcade_unk.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/customiser_settings_unk.h"
 #include "../gameapi/emptystring_unk.h"
@@ -34,6 +35,24 @@
 #include <stdlib.h>
 #include <string.h>
 
+struct HubCursorIcon {
+  u8 pad0[0x14];
+  f32 grid_x; // 0x14
+  f32 grid_y; // 0x18
+};
+struct HubCursorCollection {
+  HubCursorIcon *list; // 0x0
+  u8 pad4[2];
+  u16 count; // 0x6
+  u8 pad8[8];
+  f32 scale; // 0x10
+};
+// Raw view of the hub's WORLDINFO_s: only what the mini-kit code touches.
+struct HubMkLevel {
+  u16 pad0[0x62 / 2];
+  i16 id; // 0x62
+};
+
 struct Unk49e860Slot {
   GameObject_s *obj;
   nuhspecial_s sp;
@@ -48,16 +67,6 @@ struct HubWmArea {
   u32 pad7c;
   u32 pad80;
   u8 area; // 0x84
-};
-struct HubArcadeEntry {
-  i16 *text;
-  i8 index;
-  u8 count;
-};
-struct HubArcadeMode {
-  i16 *text;
-  u32 target;
-  u32 flags;
 };
 struct Unk009c96b4 {
   u8 pad0[0x28];
@@ -1928,19 +1937,6 @@ void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
                   i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
                   nuhspecial_s *special);
 
-struct HubCursorIcon {
-  u8 pad0[0x14];
-  f32 grid_x; // 0x14
-  f32 grid_y; // 0x18
-};
-struct HubCursorCollection {
-  HubCursorIcon *list; // 0x0
-  u8 pad4[2];
-  u16 count; // 0x6
-  u8 pad8[8];
-  f32 scale; // 0x10
-};
-
 struct OPTIONSSAVE_s;
 // GLOBAL: LEGOBATMAN 0x00ab0578
 extern OPTIONSSAVE_s *Game_OptionsSave;
@@ -2009,11 +2005,6 @@ static void HubDrawIconCursors(HubCursorCollection *collection,
 void FUN_00495d20(WORLDINFO_s *wi, i32 unused) { Customiser::LoadAll(wi); }
 
 extern "C" void *memset(void *, int, unsigned int);
-// Raw view of the hub's WORLDINFO_s: only what the mini-kit code touches.
-struct HubMkLevel {
-  u16 pad0[0x62 / 2];
-  i16 id; // 0x62
-};
 struct MINIKIT;
 struct HubMkWorld {
   u32 pad0[0x12c / 4];

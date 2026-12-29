@@ -216,9 +216,9 @@ void NuFParDestroy(NUFPAR *parser);
 i32 NuFParGetLine(NUFPAR *parser);
 void *GameBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *m, i32 flag);
-struct NUGSCN_s;
+struct nugscn_s;
 struct nuvec_s;
-i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *pos);
+i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *pos);
 extern "C" float NuAnimEndFrameOld(void *animation_data);
 
 // FUNCTION: LEGOBATMAN 0x00659110
@@ -293,7 +293,7 @@ void TrafficAnimSys_Configure(TWorldView *world, char *config) {
           matrix.m[3][1] = yo + matrix.m[3][1];
         }
         *((i8 *)animation + 0x38 + frame) = -1;
-        room = NuPortalWhichRoom((NUGSCN_s *)world->current_gscn,
+        room = NuPortalWhichRoom((nugscn_s *)world->current_gscn,
                                  (nuvec_s *)&matrix.m[3][0]);
         if ((int)(unsigned int)(i16)room < 64) {
           if ((i16)room >= 0) {

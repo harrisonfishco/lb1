@@ -117,7 +117,7 @@ void Unk_00674dc0(void) {}
 struct PortalRefOut;
 struct RiaScene;
 struct WORLDINFO_s;
-void NuGScnGetSpecial(nuhspecial_s *out_, struct NUGSCN_s *scene_, i32 idx);
+void NuGScnGetSpecial(nuhspecial_s *out_, struct nugscn_s *scene_, i32 idx);
 extern WORLDINFO_s *WORLD;
 
 // FUNCTION: LEGOBATMAN 0x00674dd0
@@ -227,7 +227,7 @@ i32 FUN_00675030(i32 special_index) {
 
   if (SPECIALSFX_WORLD->count < 96) {
     NuGScnGetSpecial((nuhspecial_s *)&special,
-                     (struct NUGSCN_s *)SPECIALSFX_WORLD->current_gscn,
+                     (struct nugscn_s *)SPECIALSFX_WORLD->current_gscn,
                      special_index);
     if (NuSpecialExistsFn(&special) != 0) {
       entry = &SPECIALSFX_WORLD->entries[SPECIALSFX_WORLD->count];

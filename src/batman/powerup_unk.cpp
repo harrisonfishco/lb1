@@ -1681,8 +1681,8 @@ struct CoinPartView {
   u32 active; // 0x148
 };
 struct nugscn_s;
-struct NUGSCN_s;
-i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *position);
+struct nugscn_s;
+i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *position);
 
 // from saga-pc legogame/gizmopickup.cpp (PartStop_Coin)
 // FUNCTION: LEGOBATMAN 0x0048e620
@@ -1707,7 +1707,7 @@ void FUN_0048e620(CoinPartView *part) {
   pickup->rotation = 0;
   pickup->room =
       WORLD->scn140 != 0
-          ? NuPortalWhichRoom((NUGSCN_s *)WORLD->scn140, &pickup->position)
+          ? NuPortalWhichRoom((nugscn_s *)WORLD->scn140, &pickup->position)
           : -1;
   pickup->floor = 2000000.0f;
   pickup->timer = 5.0f;

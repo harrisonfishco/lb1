@@ -1609,7 +1609,7 @@ void SaveSceneObjectAnimTFactors(nugscn_s *scene) {
     return;
   if (scene->display_list != NULL)
     return;
-  i32 count = scene->instance_count;
+  i32 count = scene->num_instances;
   nuinstance_s *instance = &scene->instances[count];
   if (count == 0)
     return;

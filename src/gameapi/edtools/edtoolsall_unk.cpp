@@ -286,9 +286,9 @@ void NuSpecialSetAppData(nuhspecial_s *sp, void *data);
 
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 on);
 
-i32 NuGScnNumSpecials(struct NUGSCN_s *scene_);
+i32 NuGScnNumSpecials(struct nugscn_s *scene_);
 
-void NuGScnGetSpecial(nuhspecial_s *out_, struct NUGSCN_s *scene_, i32 idx);
+void NuGScnGetSpecial(nuhspecial_s *out_, struct nugscn_s *scene_, i32 idx);
 
 i32 BezierLinePos(VuVec &result, VuVec &start, VuVec &first_control, VuVec &end,
                   VuVec &second_control, f32 t);
@@ -5449,14 +5449,14 @@ void SceneObjectHelper::LoadLevel(u32 slot) {
   if (scene == NULL) {
     return;
   }
-  i32 count = NuGScnNumSpecials((struct NUGSCN_s *)scene);
+  i32 count = NuGScnNumSpecials((struct nugscn_s *)scene);
   slots_9c[slot] = count;
   slots_1c[slot] = (u32)g_unk02a125cc->Alloc(
       count * 4, 1, (i32)SOURCE_DIR "\\gameapi\\edlevel\\edspecial.cpp", 0x173);
   for (i32 index = 0; index < (i32)slots_9c[slot]; index++) {
     SceneObject *object = new SceneObject(0);
     ((SceneObject **)slots_1c[slot])[index] = object;
-    NuGScnGetSpecial((nuhspecial_s *)&object->special, (struct NUGSCN_s *)scene,
+    NuGScnGetSpecial((nuhspecial_s *)&object->special, (struct nugscn_s *)scene,
                      index);
     object->attributes = 0x12400000;
     object->led_file = (char)slot;

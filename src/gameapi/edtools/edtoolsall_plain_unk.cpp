@@ -22,7 +22,7 @@ extern i32 edgra_page_on[8];
 // GLOBAL: LEGOBATMAN 0x009e89a8
 extern i32 g_unk009e89a8;
 
-struct NUGSCN_s;
+struct nugscn_s;
 
 struct nugscn_s;
 
@@ -66,8 +66,8 @@ struct SpecialBuf {
 struct nuhspecial_s;
 char *NuSpecialGetName(nuhspecial_s *sp);
 int NuStrNICmp(const char *a, const char *b, int n);
-i32 NuGScnNumSpecials(NUGSCN_s *scene);
-void NuGScnGetSpecial(nuhspecial_s *out, NUGSCN_s *scene, i32 idx);
+i32 NuGScnNumSpecials(nugscn_s *scene);
+void NuGScnGetSpecial(nuhspecial_s *out, nugscn_s *scene, i32 idx);
 
 // FUNCTION: LEGOBATMAN 0x00561590
 i32 Unk_00561590(void) { return -1; }
@@ -87,9 +87,9 @@ i32 Unk_005615c0(void) { return 0; }
 // FUNCTION: LEGOBATMAN 0x005615d0
 i32 edbitsFindSpecialByName(char *name, struct nugscn_s *scene) {
   if (scene != 0) {
-    for (i32 i = 0; i < NuGScnNumSpecials((NUGSCN_s *)scene); i++) {
+    for (i32 i = 0; i < NuGScnNumSpecials((nugscn_s *)scene); i++) {
       SpecialBuf special;
-      NuGScnGetSpecial((nuhspecial_s *)&special, (NUGSCN_s *)scene, i);
+      NuGScnGetSpecial((nuhspecial_s *)&special, (nugscn_s *)scene, i);
       if (NuStrNICmp(NuSpecialGetName((nuhspecial_s *)&special), name, 0x13) ==
           0) {
         return i;

@@ -206,7 +206,7 @@ struct debris_key_s {                                  // size 0x330
   u8 runtime_created;                                  // 0x2f9
   u8 custom_facing;                                    // 0x2fa
   u8 unknown_2fb;                                      // 0x2fb
-  struct NUGSCN_s *gscene;                             // 0x2fc
+  struct nugscn_s *gscene;                             // 0x2fc
 
   union { // size 0x4
     f32 orientation_dirty;

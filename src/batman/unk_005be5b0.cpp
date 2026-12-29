@@ -932,9 +932,9 @@ void GameObjectRotation(RotationObject *object, i32 mode) {
 }
 
 struct nugscn_s;
-struct NUGSCN_s;
+struct nugscn_s;
 struct nuvec_s;
-i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *pos);
+i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *pos);
 
 // FUNCTION: LEGOBATMAN 0x005c02c0
 void PortalGameObject(GameObject_s *object, i32 enabled, i32 update_room,
@@ -946,7 +946,7 @@ void PortalGameObject(GameObject_s *object, i32 enabled, i32 update_room,
       object->room = room;
     else
       object->room = scene != NULL
-                         ? NuPortalWhichRoom((NUGSCN_s *)scene, &object->v80)
+                         ? NuPortalWhichRoom((nugscn_s *)scene, &object->v80)
                          : -1;
   } else {
     object->portal_enabled = 0;

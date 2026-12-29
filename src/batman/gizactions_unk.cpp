@@ -629,9 +629,9 @@ struct GizForceAnimData {
 };
 i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
 extern "C" i32 FindPlatInst(i32 instance);
-struct NUGSCN_s;
+struct nugscn_s;
 struct nuvec_s;
-i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *position);
+i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *position);
 void GameAnimSet_SetOffset(GAMEANIMSET_s *set, nuvec_s *offset);
 void GameAnimSet_EvaluateState(GAMEANIMSET_s *set);
 int NuSpecialExistsFn(nuhspecial_s *sp);
@@ -659,7 +659,7 @@ static void ForceResetSingle(WORLDINFO_s *world, GIZFORCE_s *force) {
   }
   force->room_id =
       world->scn140 != NULL
-          ? NuPortalWhichRoom((NUGSCN_s *)world->scn140, &force->v10)
+          ? NuPortalWhichRoom((nugscn_s *)world->scn140, &force->v10)
           : -1;
   GameAnimSet_SetOffset(force->anim_set, &v000);
   FUN_00486d20(force, 2);

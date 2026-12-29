@@ -92,8 +92,8 @@ SnakeBody_s *FUN_00641a40(SnakeObject_s *object, i32 segment_count) {
   return NULL;
 }
 
-struct NUGSCN_s;
-i32 edppLoadPage(char *path, i8 a, NUGSCN_s *scene);
+struct nugscn_s;
+i32 edppLoadPage(char *path, i8 a, nugscn_s *scene);
 APIDEBRISSYS_s *InitGameDebris(variptr_u *cursor, variptr_u end, i32 count,
                                i32 flags, char **names, i32 page);
 

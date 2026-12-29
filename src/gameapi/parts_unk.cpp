@@ -21,9 +21,9 @@ void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, NUVEC *position,
 
 // TCS layout, from saga-pc legoapi/legoapi_types.h
 
-void DebrisSetRoomID(i32, struct NUGSCN_s *);
+void DebrisSetRoomID(i32, struct nugscn_s *);
 
-extern "C" struct NUGSCN_s *EdppPageScenes[8];
+extern "C" struct nugscn_s *EdppPageScenes[8];
 
 void DebrisSetFacing(i32, u8, i16, i16);
 
@@ -112,7 +112,7 @@ extern i32 edanim_next_param;
 // GLOBAL: LEGOBATMAN 0x00a0f880
 extern __declspec(align(16)) NUMTX xzfacingmtx;
 // GLOBAL: LEGOBATMAN 0x00a0f8cc
-extern NUGSCN_s *edanim_page_scene[8];
+extern nugscn_s *edanim_page_scene[8];
 // GLOBAL: LEGOBATMAN 0x00a0fa1c
 extern i32 g_unk00a0fa1c[8];
 // GLOBAL: LEGOBATMAN 0x00a28a90
@@ -533,7 +533,7 @@ extern f32 debris_render_panel_time;
 void DebrisFreeOldestDmaDebTypeTable(void);
 void FUN_006eea60(DEBRIS_INFO *effect);
 void DebrisDrawCalculateClipBoxes(debris_info_s *, debris_key_s *);
-i32 NuPortalClipTest(struct NUGSCN_s *, NUVEC *, f32, i16);
+i32 NuPortalClipTest(struct nugscn_s *, NUVEC *, f32, i16);
 i32 NuCameraClipTestExtents(NUVEC *, NUVEC *, NUMTX *, f32, i32);
 void NuMtxTranslate(NUMTX *matrix, NUVEC *translation);
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
@@ -1270,9 +1270,9 @@ struct LpTerrain {
 // GLOBAL: LEGOBATMAN 0x009f78f4
 extern "C" struct TERRAIN_SET *CurTerr;
 #define CurrentTerrain_x ((LpTerrain *)(*(struct TERRAIN_SET **)&CurTerr))
-void NuGScnGetSpecial(nuhspecial_s *out, struct NUGSCN_s *scene, i32 idx);
+void NuGScnGetSpecial(nuhspecial_s *out, struct nugscn_s *scene, i32 idx);
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
-i32 NuGScnFindSpecialByName(char *name, struct NUGSCN_s *scene);
+i32 NuGScnFindSpecialByName(char *name, struct nugscn_s *scene);
 
 extern void *edanim_page_terrain[8];
 extern i32 edanim_nearest_param_id;
@@ -1315,7 +1315,7 @@ static __inline i32 LpFindPlat(i32 instance) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0057f450
-i32 edanimLoadPage(char *path, struct NUGSCN_s *scene, void *terrain) {
+i32 edanimLoadPage(char *path, struct nugscn_s *scene, void *terrain) {
   i32 page;
   i32 version;
   i32 count;
@@ -1433,7 +1433,7 @@ i32 edanimLoadPage(char *path, struct NUGSCN_s *scene, void *terrain) {
             EdFileReadNuVec(&discarded_position);
           }
         }
-        NuGScnGetSpecial(&special, (NUGSCN_s *)scene,
+        NuGScnGetSpecial(&special, (nugscn_s *)scene,
                          AnimParams[slot].instance_id);
         instance = NuSpecialGetInstanceix(&special);
         AnimParams[slot].platform_id = LpFindPlat(instance);
@@ -1481,7 +1481,7 @@ i32 edanimLoadPage(char *path, struct NUGSCN_s *scene, void *terrain) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0057fa30
-i32 FUN_0057fa30(char *path, struct NUGSCN_s *scene) {
+i32 FUN_0057fa30(char *path, struct nugscn_s *scene) {
   return edanimLoadPage(path, scene, (void *)-1);
 }
 
@@ -1507,7 +1507,7 @@ void FUN_0057fa50(i32 page) {
 
 struct PortalRefOut;
 struct RiaScene;
-void NuGScnGetSpecial(nuhspecial_s *out_, NUGSCN_s *scene_, i32 idx);
+void NuGScnGetSpecial(nuhspecial_s *out_, nugscn_s *scene_, i32 idx);
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 extern "C" i32 FindPlatInst(i32 instance);
 extern "C" void PlatInstBounce(i32 index, f32 impulse, f32 spring, f32 damping);
@@ -1562,7 +1562,7 @@ void edanimUpdateObjects(f32 elapsed) {
     animation = NULL;
     if (((RiaScene **)edanim_page_scene)[AnimParams[index].page] != NULL) {
       NuGScnGetSpecial(&special,
-                       ((NUGSCN_s **)edanim_page_scene)[AnimParams[index].page],
+                       ((nugscn_s **)edanim_page_scene)[AnimParams[index].page],
                        AnimParams[index].instance_id);
       animation = (EdAnimInstView *)NuSpecialGetInstAnim(&special);
       NuSpecialGetInstanceix(&special);
@@ -1750,7 +1750,7 @@ i32 edanimParamCreate(i32 instance_id) {
   if (found != 0) {
     AnimParams[edanim_next_param].instance_id = instance_id;
     AnimParams[edanim_next_param].effect_count = 0;
-    NuGScnGetSpecial(&special, (NUGSCN_s *)unk_00a28d00, instance_id);
+    NuGScnGetSpecial(&special, (nugscn_s *)unk_00a28d00, instance_id);
     AnimParams[edanim_next_param].platform_id =
         FindPlatInst(NuSpecialGetInstanceix(&special));
     AnimParams[edanim_next_param].bounce_impulse = 0.0f;
@@ -2281,7 +2281,7 @@ extern i32 debinf_count;
 extern DEBRIS_INFO *effecttypes;
 
 // FUNCTION: LEGOBATMAN 0x00580e30
-i32 edppLoadPage(char *path, i8 flag, struct NUGSCN_s *scene) {
+i32 edppLoadPage(char *path, i8 flag, struct nugscn_s *scene) {
   i32 page;
   i32 n;
   i32 version;

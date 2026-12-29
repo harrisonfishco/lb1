@@ -949,11 +949,11 @@ void NuRndrInitStartupMaterials(void) {
 // FUNCTION: LEGOBATMAN 0x006f04e0
 i32 Unk_006f04e0(void) { return 0; }
 
-struct NUGSCN_s;
-void NuGScnRndr(NUGSCN_s *scene);
+struct nugscn_s;
+void NuGScnRndr(nugscn_s *scene);
 
 // FUNCTION: LEGOBATMAN 0x006f04f0
-void FUN_006f04f0(NUGSCN *scene) { NuGScnRndr((NUGSCN_s *)scene); }
+void FUN_006f04f0(NUGSCN *scene) { NuGScnRndr((nugscn_s *)scene); }
 
 // GLOBAL: LEGOBATMAN 0x029dcdd8
 extern u8 *g_unk029dcdd8;

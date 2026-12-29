@@ -41,7 +41,7 @@ extern u8 g_unk0299656c[32]; // effect texture pool: used flags
 #include "pc/devicestatecache_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x029dcde8
-extern struct NUGSCN_s *PCRegisteredNativeScenes[100];
+extern struct nugscn_s *PCRegisteredNativeScenes[100];
 
 struct Unk006f0bb0Item {
   char pad0[0x74];
@@ -572,7 +572,7 @@ extern void NudxFw_D3DBeginCriticalSection(void);
 extern void NudxFw_D3DEndCriticalSection(void);
 
 void NuMtlUpdate(numtl_s *mtl);
-void NuPortalMaxDepth(NUGSCN_s *scene, i32 depth);
+void NuPortalMaxDepth(nugscn_s *scene, i32 depth);
 
 // FUNCTION: LEGOBATMAN 0x006f0da0
 void FUN_006f0da0(Unk006f0da0Scene *scene) {
@@ -629,7 +629,7 @@ void FUN_006f0da0(Unk006f0da0Scene *scene) {
   for (i32 m = 0; m < scene->material_count; ++m) {
     NuMtlUpdate((numtl_s *)scene->materials[m]);
   }
-  NuPortalMaxDepth((NUGSCN_s *)scene, scene->max_portals);
+  NuPortalMaxDepth((nugscn_s *)scene, scene->max_portals);
 }
 
 struct Unk6f0f50Sub {

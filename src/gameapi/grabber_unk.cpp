@@ -32,6 +32,74 @@ struct GRABBERSYS_s {
 #include "../nu2api/numath/nuvec4.h"
 #include "cheats_unk.h"
 
+struct GRVVicModel {
+  char pad0[0xc];
+  void **anims;
+};
+struct GRVVictim {
+  char pad0[0x50];
+  GRVVicModel *vmodel; // 0x50
+  char pad54[0x5c - 0x54];
+  f32 x, y, z;
+  nuvec_s velocity; // 0x68
+  char pad74[0x8c - 0x74];
+  nuvec_s start_pos; // 0x8c
+  char pad98[0x1e0 - 0x98];
+  f32 half_h;
+  char pad1e4[0x1fc - 0x1e4];
+  u32 flags_1fc; // 0x1fc
+  char pad200[0x246 - 0x200];
+  u16 angle;
+  char pad248[0x24d - 0x248];
+  u8 ground_flags; // 0x24d
+  char pad24e[0x257 - 0x24e];
+  u8 dead; // 0x257
+  char pad258[0x94c - 0x258];
+  nuvec_s ext;
+  char pad958[0x98c - 0x958];
+  f32 ctx_timer;
+  char pad990[0x998 - 0x990];
+  f32 ctx_duration;
+  char pad99c[0x9d0 - 0x99c];
+  i16 ctx_anim;
+  char pad9d2[0x9d9 - 0x9d2];
+  u8 ctx_phase;
+  char pad9da;
+  u8 b9db;
+  char pad9dc[0x1410 - 0x9dc];
+  u32 flags_1410;
+  char pad1414[0x1608 - 0x1414];
+  nuvec_s ai_pos;
+};
+
+struct Unk00601460Mtx {
+  u32 m[16];
+};
+struct Unk00601460Sub {
+  char pad0[0x14];
+  i32 f14;
+};
+struct Unk00601460 {
+  char pad0[0x40];
+  Unk00601460Mtx mtx;
+  char pad1[0x5b0 - 0x80];
+  Unk00601460Sub *sub5b0;
+  char pad2[0x694 - 0x5b4];
+  u8 flags694;
+};
+
+struct GrabberTerrainView {
+  char pad0[0x660];
+  f32 f660;
+  char pad664[4];
+  f32 f668;
+  char pad66c[0x678 - 0x66c];
+  u16 a678;
+  u16 a67a;
+  char pad67c[0x694 - 0x67c];
+  u32 flags694;
+};
+
 // The grabber being configured by the Grab_ keyword parsers.
 struct APICHARACTERMODEL;
 struct GRABBER_s {
@@ -413,46 +481,6 @@ i32 Grabber_IsActiveGrabber(GameObject_s *object) {
   return sys->active != 0;
 }
 
-struct GRVVicModel {
-  char pad0[0xc];
-  void **anims;
-};
-struct GRVVictim {
-  char pad0[0x50];
-  GRVVicModel *vmodel; // 0x50
-  char pad54[0x5c - 0x54];
-  f32 x, y, z;
-  nuvec_s velocity; // 0x68
-  char pad74[0x8c - 0x74];
-  nuvec_s start_pos; // 0x8c
-  char pad98[0x1e0 - 0x98];
-  f32 half_h;
-  char pad1e4[0x1fc - 0x1e4];
-  u32 flags_1fc; // 0x1fc
-  char pad200[0x246 - 0x200];
-  u16 angle;
-  char pad248[0x24d - 0x248];
-  u8 ground_flags; // 0x24d
-  char pad24e[0x257 - 0x24e];
-  u8 dead; // 0x257
-  char pad258[0x94c - 0x258];
-  nuvec_s ext;
-  char pad958[0x98c - 0x958];
-  f32 ctx_timer;
-  char pad990[0x998 - 0x990];
-  f32 ctx_duration;
-  char pad99c[0x9d0 - 0x99c];
-  i16 ctx_anim;
-  char pad9d2[0x9d9 - 0x9d2];
-  u8 ctx_phase;
-  char pad9da;
-  u8 b9db;
-  char pad9dc[0x1410 - 0x9dc];
-  u32 flags_1410;
-  char pad1414[0x1608 - 0x1414];
-  nuvec_s ai_pos;
-};
-
 struct GameObject_s;
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 a);
@@ -464,34 +492,6 @@ extern i32 g_unk0096054c;
 extern i16 g_unk00961a4c;
 // GLOBAL: LEGOBATMAN 0x00960dd8
 extern i32 g_unk00960dd8;
-
-struct Unk00601460Mtx {
-  u32 m[16];
-};
-struct Unk00601460Sub {
-  char pad0[0x14];
-  i32 f14;
-};
-struct Unk00601460 {
-  char pad0[0x40];
-  Unk00601460Mtx mtx;
-  char pad1[0x5b0 - 0x80];
-  Unk00601460Sub *sub5b0;
-  char pad2[0x694 - 0x5b4];
-  u8 flags694;
-};
-
-struct GrabberTerrainView {
-  char pad0[0x660];
-  f32 f660;
-  char pad664[4];
-  f32 f668;
-  char pad66c[0x678 - 0x66c];
-  u16 a678;
-  u16 a67a;
-  char pad67c[0x694 - 0x67c];
-  u32 flags694;
-};
 struct ClimbTypeEnt {
   u32 flags;
   char pad4[0x18];

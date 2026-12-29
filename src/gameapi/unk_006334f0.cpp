@@ -835,8 +835,8 @@ extern "C" void NewTerrPlatformsOff(void);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
-struct NUGSCN_s;
-i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *pos);
+struct nugscn_s;
+i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *pos);
 struct SC_COUNTER;
 struct Unk636930Gizmo {
   u8 *object;
@@ -884,7 +884,7 @@ static void GizmoPickup_Init(WORLDINFO_s *world,
     pickup->b16 = 0;
   pickup->b24 =
       world->scn140 != NULL
-          ? NuPortalWhichRoom((NUGSCN_s *)world->scn140, &pickup->position)
+          ? NuPortalWhichRoom((nugscn_s *)world->scn140, &pickup->position)
           : -1;
   pickup->s26 = qrand();
   pickup->f28 = 0.0f;

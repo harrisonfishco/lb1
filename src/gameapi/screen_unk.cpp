@@ -125,9 +125,9 @@ FADEMTL_s *g_unk00a97cec = 0;
 // GLOBAL: LEGOBATMAN 0x00a97cf0
 numtl_s *g_unk00a97cf0 = 0;
 // GLOBAL: LEGOBATMAN 0x00a97cf4
-struct NUGSCN_s *FadeLoop_ObjScene = 0;
+struct nugscn_s *FadeLoop_ObjScene = 0;
 // GLOBAL: LEGOBATMAN 0x00a97cf8
-NUGSCN_s *backdrop_scene = 0;
+nugscn_s *backdrop_scene = 0;
 // GLOBAL: LEGOBATMAN 0x00a97cfc
 f32 g_backdropColourTarget0 = 0.0f;
 // GLOBAL: LEGOBATMAN 0x00a97d00
@@ -318,7 +318,7 @@ int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 unused);
 
 // from saga-pc legoapi/screen.cpp
 // FUNCTION: LEGOBATMAN 0x005a3eb0
-void FadeLoop_SetObj(struct NUGSCN_s *scene, char *name) {
+void FadeLoop_SetObj(struct nugscn_s *scene, char *name) {
   FadeLoop_ObjScene = scene;
   if (scene != NULL &&
       NuSpecialFind((nugscn_s *)scene, &FadeLoop_ObjHSpecial, name, 1) == 0) {
