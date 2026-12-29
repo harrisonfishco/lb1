@@ -104,7 +104,7 @@ void PartImpact_ThermalDetonator(PART_s *part) {
       trail.x = part->impact_position.x - part->impact_normal.x * part->radius;
       trail.y = part->impact_position.y - part->impact_normal.y * part->radius;
       trail.z = part->impact_position.z - part->impact_normal.z * part->radius;
-      AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0, &trail);
+      AddGameDebris(WORLD->debris_sys, 0, &trail);
     }
   }
 }

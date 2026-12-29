@@ -53,8 +53,8 @@ struct BDSYS_s {
 };
 struct BDWORLD_s {
   u8 pad0[0x104];
-  u8 buf104[4];
-  u8 bufEnd108[4];
+  u8 buffer_ptr[4];
+  u8 buffer_end[4];
   u8 pad10c[0x140 - 0x10c];
   nugscn_s *current_gscn; // 0x140
   u8 pad144[0x52f4 - 0x144];
@@ -264,7 +264,7 @@ void BackdropSys_Configure(BDWORLD_s *world, char *config) {
     return;
   }
   world->backdrop_sys = (BDSYS_s *)GameBufferAlloc(
-      (variptr_u *)world->buf104, (variptr_u *)world->bufEnd108, 0x3170);
+      (variptr_u *)world->buffer_ptr, (variptr_u *)world->buffer_end, 0x3170);
   if (world->backdrop_sys == 0) {
     return;
   }

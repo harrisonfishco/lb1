@@ -172,7 +172,7 @@ i32 LoadEditorSplines(WORLDINFO_s *world, char *path, variptr_u *buf,
         }
 
         i32 has_offset;
-        if (n != 0 && NuSpecialFind(world->scn140,
+        if (n != 0 && NuSpecialFind(world->current_gscn,
                                     (nuhspecial_s *)world->splines[i].special,
                                     special_name, 0)) {
           has_offset = 1;
@@ -318,7 +318,7 @@ static void Unk_0065e660(...) {}
 
 // FUNCTION: LEGOBATMAN 0x0065edb0
 void FUN_0065edb0(WORLDINFO_s *world) {
-  nugscn_s *scene = world->scn140;
+  nugscn_s *scene = world->current_gscn;
   if (world->splines != 0) {
     for (i32 i = 0; i < world->spline_count; i++) {
       Unk_0065e660(i, world->splines[i].src->name);
@@ -337,7 +337,7 @@ int NuStrNICmp(const char *a, const char *b, int n);
 // FUNCTION: LEGOBATMAN 0x0065ee20
 i32 FUN_0065ee20(WORLDINFO_s *world, char *prefix, VtxSet0065e720 **out,
                  i32 max) {
-  nugscn_s *scene = world->scn140;
+  nugscn_s *scene = world->current_gscn;
   i32 count = 0;
   i32 i;
   VtxSet0065e720 *spline;
@@ -372,7 +372,7 @@ i32 FUN_0065ee20(WORLDINFO_s *world, char *prefix, VtxSet0065e720 **out,
 // FUNCTION: LEGOBATMAN 0x0065ef00
 i32 FUN_0065ef00(WORLDINFO_s *world, char *substring, VtxSet0065e720 **out,
                  i32 max) {
-  nugscn_s *scene = world->scn140;
+  nugscn_s *scene = world->current_gscn;
   i32 count = 0;
   i32 i;
   VtxSet0065e720 *spline;

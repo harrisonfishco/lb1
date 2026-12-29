@@ -95,7 +95,7 @@ struct Special00481d70 {
 };
 struct World00481d70 {
   char pad0[0x140];
-  void *scn140;
+  void *current_gscn;
 };
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
@@ -114,7 +114,7 @@ static void GizAction_SetVisibility(void *a, void *b, char **args, i32 count) {
     char *s = NuStrIStr(args[i], "name=");
     if (s != 0) {
       s += NuStrLen("name=");
-      NuSpecialFind((nugscn_s *)((World00481d70 *)WORLD)->scn140,
+      NuSpecialFind((nugscn_s *)((World00481d70 *)WORLD)->current_gscn,
                     (nuhspecial_s *)&special, s, 1);
     } else if (NuStrIStr(args[i], "FALSE") != 0) {
       visible = 0;
@@ -645,7 +645,7 @@ static void GizAction_SetAIState(GIZFLOW_s *unused0, FLOWBOX_s *unused1,
   for (index = 0; index < count; ++index) {
     char *value = NuStrIStr(params[index], "Character");
     if (value != NULL) {
-      named_object = GetNamedGameObject(WORLD->aiSys2bf8, value + 10);
+      named_object = GetNamedGameObject(WORLD->aisys, value + 10);
     }
     if ((value = NuStrIStr(params[index], "range")) != NULL) {
       value += NuStrLen("range") + 1;
@@ -1188,13 +1188,13 @@ static void GizActions_SetSuperCounter(GIZFLOW_s *flow, FLOWBOX_s *box,
     } else if ((value = NuStrIStr(params[i], "obstacle=")) != 0) {
       value += NuStrLen("obstacle") + 1;
       GIZMO_s *gizmo =
-          GizmoFindByName(world->gizmoSys2b0c, obstacle_gizmotype_id, value);
+          GizmoFindByName(world->gizmo_sys, obstacle_gizmotype_id, value);
       if (gizmo != 0 && gizmo->object != 0)
         obstacle = (char *)gizmo->object;
     } else if ((value = NuStrIStr(params[i], "teleport0=")) != 0) {
       value += NuStrLen("teleport0") + 1;
       GIZMO_s *gizmo =
-          GizmoFindByName(world->gizmoSys2b0c, teleport_gizmotype_id, value);
+          GizmoFindByName(world->gizmo_sys, teleport_gizmotype_id, value);
       if (gizmo != 0 && gizmo->object != 0) {
         teleport_index = 1;
         teleport = (char *)gizmo->object;
@@ -1202,7 +1202,7 @@ static void GizActions_SetSuperCounter(GIZFLOW_s *flow, FLOWBOX_s *box,
     } else if ((value = NuStrIStr(params[i], "teleport1=")) != 0) {
       value += NuStrLen("teleport1") + 1;
       GIZMO_s *gizmo =
-          GizmoFindByName(world->gizmoSys2b0c, teleport_gizmotype_id, value);
+          GizmoFindByName(world->gizmo_sys, teleport_gizmotype_id, value);
       if (gizmo != 0 && gizmo->object != 0) {
         teleport_index = 3;
         teleport = (char *)gizmo->object;
@@ -1248,14 +1248,14 @@ static void GizActions_HitBlowup(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
   switch (gizmo_type) {
   case 0: {
     GIZMO_s *gizmo =
-        GizmoFindByName(WORLD->gizmoSys2b0c, blowup_gizmotype_id, name);
+        GizmoFindByName(WORLD->gizmo_sys, blowup_gizmotype_id, name);
     if (gizmo != 0 && gizmo->object != 0)
       GizmoBlowupBlowup((GIZMOBLOWUP_s *)gizmo->object, 1, -1, damage, 0, 1);
     break;
   }
   case 1: {
     GIZMO_s *gizmo =
-        GizmoFindByName(WORLD->gizmoSys2b0c, turret_gizmotype_id, name);
+        GizmoFindByName(WORLD->gizmo_sys, turret_gizmotype_id, name);
     if (gizmo != 0 && gizmo->object != 0)
       GizTurrets_Hit(WORLD, (GIZTURRET_s *)gizmo->object, 0, -1, damage);
     break;
@@ -1355,7 +1355,7 @@ static void GizActions_CanTakeOver(GIZFLOW_s *flow, FLOWBOX_s *box,
   for (i32 index = 0; index < count; ++index) {
     char *value = NuStrIStr(params[index], "name");
     if (value != 0)
-      obj = GetNamedGameObject(WORLD->aiSys2bf8, value + 5);
+      obj = GetNamedGameObject(WORLD->aisys, value + 5);
     if (NuStrICmp(params[index], "TRUE") == 0)
       can_take_over = 1;
     if (NuStrICmp(params[index], "FALSE") == 0)

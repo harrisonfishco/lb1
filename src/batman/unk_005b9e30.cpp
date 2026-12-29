@@ -209,7 +209,8 @@ i32 Levers_Load(void *world_ptr, void *unused) {
         if (len != 0) {
           memset(name, 0, sizeof(name));
           EdFileRead(name, len);
-          NuSpecialFind(world->scn140, &world->levers[i].special, name, 0);
+          NuSpecialFind(world->current_gscn, &world->levers[i].special, name,
+                        0);
           if (!NuSpecialExistsFn(&world->levers[i].special))
             memset(&world->levers[i].special, 0, sizeof(nuhspecial_s));
         }
@@ -251,9 +252,9 @@ void *Levers_ReserveBufferSpace(void *world_ptr) {
   world->levers = NULL;
   world->lever_count = 0;
   if (world->current_level->max_levers > 0) {
-    world->buf104.addr = (world->buf104.addr + 0xf) & ~0xf;
-    world->levers = (LEVER *)world->buf104.void_ptr;
-    world->buf104.addr += world->current_level->max_levers * sizeof(LEVER);
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 0xf) & ~0xf;
+    world->levers = (LEVER *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr += world->current_level->max_levers * sizeof(LEVER);
   }
   return world->levers;
 }
@@ -486,8 +487,7 @@ void Levers_Draw(void *world_ptr, void *unused, f32 dt) {
     } else {
       status = g_unk0096322c;
       if (lever->pull == 0.0f && ParticlesPerSecond(0.5f, FRAMETIME) > 0)
-        AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, g_unk0096661c,
-                      &lever->pos68);
+        AddGameDebris(WORLD->debris_sys, g_unk0096661c, &lever->pos68);
     }
 
     if (world->lev_objs[status].active && !lever->b8)

@@ -188,9 +188,10 @@ void *Whippers_ReserveBufferSpace(void *world_ptr) {
   world->whippers = NULL;
   world->whipper_count = 0;
   if (world->current_level->max_whippers > 0) {
-    world->buf104.addr = (world->buf104.addr + 3) & ~3;
-    world->whippers = (WHIPPER *)world->buf104.void_ptr;
-    world->buf104.addr += world->current_level->max_whippers * sizeof(WHIPPER);
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
+    world->whippers = (WHIPPER *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr +=
+        world->current_level->max_whippers * sizeof(WHIPPER);
   }
   return world->whippers;
 }

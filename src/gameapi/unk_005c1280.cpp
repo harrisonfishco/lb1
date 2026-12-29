@@ -225,7 +225,8 @@ void Players_InitPositions(WORLDINFO_s *world) {
     }
   }
   if ((world->area != NULL && (world->area->flags & 0x40) != 0 &&
-       g_unk00aca34c != world->i124 && RenderHubFromCutscenePlayer == 0) ||
+       g_unk00aca34c != world->area_index &&
+       RenderHubFromCutscenePlayer == 0) ||
       g_unk00acb6c0 != 0) {
     void *door = NULL;
     if (hub_from_superstory != -1) {
@@ -263,7 +264,7 @@ void Players_InitPositions(WORLDINFO_s *world) {
   Door_CutSpline = NULL;
   if (Door_ExitCameraSplineName[0] != '\0') {
     nugspline_s *camera =
-        NuSplineFind(world->scn140, Door_ExitCameraSplineName);
+        NuSplineFind(world->current_gscn, Door_ExitCameraSplineName);
     Door_CutSpline = camera;
     if (camera != NULL) {
       Door_CutCamPos0 = camera->pts[0];

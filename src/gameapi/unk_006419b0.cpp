@@ -66,9 +66,9 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // FUNCTION: LEGOBATMAN 0x006419d0
 void InitSnakes(WORLDINFO_s *world) {
   memset(snakebodies, 0, sizeof(snakebodies));
-  NuSpecialFind(world->scn140, &snake_hspecials[0], "Snake_bit_1", 1);
-  NuSpecialFind(world->scn140, &snake_hspecials[1], "Snake_bit_2", 1);
-  NuSpecialFind(world->scn140, &snake_hspecials[2], "Snake_bit_3", 1);
+  NuSpecialFind(world->current_gscn, &snake_hspecials[0], "Snake_bit_1", 1);
+  NuSpecialFind(world->current_gscn, &snake_hspecials[1], "Snake_bit_2", 1);
+  NuSpecialFind(world->current_gscn, &snake_hspecials[2], "Snake_bit_3", 1);
 }
 
 // from saga-pc legoapi/snake.cpp CreateSnakeBody

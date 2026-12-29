@@ -481,9 +481,9 @@ extern i32 obstacle_gizmotype_id;
 extern f32 FRAMETIME;
 struct Unk663fb0World {
   char pad0[0x2b0c];
-  GIZMOSYS_s *gizmoSys2b0c;
+  GIZMOSYS_s *gizmo_sys;
   char pad2b10[0x2bf8 - 0x2b10];
-  AISYS_s *aiSys2bf8;
+  AISYS_s *aisys;
 };
 // GLOBAL: LEGOBATMAN 0x00960894
 struct WORLDINFO_s;
@@ -610,8 +610,8 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
           } while (n != 0);
         }
         {
-          char *area = (char *)AISysFindArea(
-              ((Unk663fb0World *)WORLD)->aiSys2bf8, (char *)e->ref);
+          char *area = (char *)AISysFindArea(((Unk663fb0World *)WORLD)->aisys,
+                                             (char *)e->ref);
           if (area != 0 && *(char **)(area + 0x38) != 0) {
             i32 idx = (area - *(char **)(*(char **)(area + 0x38) + 0x244)) >> 6;
             if (((i64)(1 << idx) & other->mask) != 0) {
@@ -652,11 +652,10 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
         GameCam_NewShake(GameCam, sh + 1.0, 1.0f, 1.0f);
       }
       if (e->b28 != 0 &&
-          GizmoGetOutput(
-              ((Unk663fb0World *)WORLD)->gizmoSys2b0c,
-              GizmoFindByData(((Unk663fb0World *)WORLD)->gizmoSys2b0c,
-                              obstacle_gizmotype_id, e->ref),
-              0, 1) != 0) {
+          GizmoGetOutput(((Unk663fb0World *)WORLD)->gizmo_sys,
+                         GizmoFindByData(((Unk663fb0World *)WORLD)->gizmo_sys,
+                                         obstacle_gizmotype_id, e->ref),
+                         0, 1) != 0) {
         obj->b9d9 = 3;
       }
       return;
@@ -674,11 +673,10 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
         obj->s9d0 = (i16)e->anim20;
       }
       if ((obj->flags1fc & 0x80) != 0 &&
-          GizmoGetOutput(
-              ((Unk663fb0World *)WORLD)->gizmoSys2b0c,
-              GizmoFindByData(((Unk663fb0World *)WORLD)->gizmoSys2b0c,
-                              obstacle_gizmotype_id, obj->f9bc),
-              0, 1) == 0) {
+          GizmoGetOutput(((Unk663fb0World *)WORLD)->gizmo_sys,
+                         GizmoFindByData(((Unk663fb0World *)WORLD)->gizmo_sys,
+                                         obstacle_gizmotype_id, obj->f9bc),
+                         0, 1) == 0) {
         g_unk00ad2278[obj->b24c] =
             SeekLinearF(g_unk00ad2278[obj->b24c], -1.0f, FRAMETIME * 2.5);
         GizObstacle_SetTechnoControlled((GIZOBSTACLE_s *)obj->f9bc,
@@ -692,8 +690,8 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
         e->owner = 0;
         if ((obj->flags1fc & 0x80) != 0) {
           if (GizmoGetOutput(
-                  ((Unk663fb0World *)WORLD)->gizmoSys2b0c,
-                  GizmoFindByData(((Unk663fb0World *)WORLD)->gizmoSys2b0c,
+                  ((Unk663fb0World *)WORLD)->gizmo_sys,
+                  GizmoFindByData(((Unk663fb0World *)WORLD)->gizmo_sys,
                                   obstacle_gizmotype_id, obj->f9bc),
                   0, 1) != 0) {
             e->b25 = 0;

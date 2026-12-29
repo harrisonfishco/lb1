@@ -306,7 +306,8 @@ i32 SecurityDoors_Load(void *world_ptr, void *sys_ptr) {
         door->type = SecurityDoor_FindTypeIX(name);
       memset(door->special1c4, 0, sizeof(door->special1c4));
       if (version >= 3 && GizmoFileReadName(name))
-        NuSpecialFind(world->scn140, (nuhspecial_s *)door->special1c4, name, 1);
+        NuSpecialFind(world->current_gscn, (nuhspecial_s *)door->special1c4,
+                      name, 1);
       if (door->type != -1) {
         sys->count++;
         door++;
@@ -384,12 +385,12 @@ void *SecurityDoors_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   SECURITYDOORSYS *sys = NULL;
   if (world->current_level->max_securitydoors > 0) {
-    sys = (SECURITYDOORSYS *)GameBufferAlloc(&world->buf104, &world->bufEnd108,
-                                             sizeof(SECURITYDOORSYS));
+    sys = (SECURITYDOORSYS *)GameBufferAlloc(
+        &world->buffer_ptr, &world->buffer_end, sizeof(SECURITYDOORSYS));
     if (sys != NULL) {
       world->securitydoor_sys = sys;
       sys->doors = (SECURITYDOOR *)GameBufferAlloc(
-          &world->buf104, &world->bufEnd108,
+          &world->buffer_ptr, &world->buffer_end,
           world->current_level->max_securitydoors * sizeof(SECURITYDOOR));
     }
   }

@@ -80,7 +80,7 @@ struct FUN_00632110_sys {
 
 struct FUN_00632110_ctx {
   char pad0[0x104];
-  char buf104[4];
+  char buffer_ptr[4];
   char buf108[4];
   char pad10c[0x20];
   char *info;
@@ -92,12 +92,13 @@ struct FUN_00632110_ctx {
 void FUN_00632110(FUN_00632110_ctx *w) {
   w->sys = 0;
   if ((u8)w->info[0x11b] > 0) {
-    w->sys = (FUN_00632110_sys *)GameBufferAlloc((variptr_u *)w->buf104,
+    w->sys = (FUN_00632110_sys *)GameBufferAlloc((variptr_u *)w->buffer_ptr,
                                                  (variptr_u *)w->buf108, 8);
     w->sys->pad6 = 0;
     w->sys->count = (u8)w->info[0x11b];
-    w->sys->forces = (char *)GameBufferAlloc(
-        (variptr_u *)w->buf104, (variptr_u *)w->buf108, w->sys->count * 0xa84);
+    w->sys->forces =
+        (char *)GameBufferAlloc((variptr_u *)w->buffer_ptr,
+                                (variptr_u *)w->buf108, w->sys->count * 0xa84);
     for (i32 i = 0; i < w->sys->count; i++) {
       *(i32 *)(w->sys->forces + i * 0xa84 + 0xa64) = -1;
       *(i32 *)(w->sys->forces + i * 0xa84 + 0xa68) = -1;

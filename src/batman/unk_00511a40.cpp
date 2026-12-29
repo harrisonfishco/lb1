@@ -38,11 +38,11 @@ f32 Unk_00511a90(void) { return 1.6f; }
 // FUNCTION: LEGOBATMAN 0x00511aa0
 void SHOPMENU_s::Init(WORLDINFO_s *world, i32 n, i32 value) {
   i32 i;
-  world->buf104.addr = (world->buf104.addr + 0xf) & 0xfffffff0;
-  vals = (u32 *)world->buf104.addr;
-  world->buf104.addr = (world->buf104.addr + n * 4 + 0xf) & 0xfffffff0;
-  fvals = (f32 *)world->buf104.addr;
-  world->buf104.addr += n * 4;
+  world->buffer_ptr.addr = (world->buffer_ptr.addr + 0xf) & 0xfffffff0;
+  vals = (u32 *)world->buffer_ptr.addr;
+  world->buffer_ptr.addr = (world->buffer_ptr.addr + n * 4 + 0xf) & 0xfffffff0;
+  fvals = (f32 *)world->buffer_ptr.addr;
+  world->buffer_ptr.addr += n * 4;
   fc = 0.0f;
   f8 = 0.0f;
   f18 = 0.0f;

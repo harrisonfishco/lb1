@@ -28,17 +28,17 @@ void NuFParDestroy(NUFPAR *parser);
 // FUNCTION: LEGOBATMAN 0x00638f90
 void CharPlatforms_Configure(WORLDINFO_s *world, char *config) {
   world->char_platform_sys = NULL;
-  if (world->scn140 == NULL)
+  if (world->current_gscn == NULL)
     return;
 
   NUFPAR *parser = NuFParCreateMem("CharPlatforms", config, 0xffff);
   if (parser == NULL)
     return;
 
-  world->buf104.addr = (world->buf104.addr + 3) & ~3;
-  CHARPLATFORMSYS_s *system = (CHARPLATFORMSYS_s *)world->buf104.void_ptr;
+  world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
+  CHARPLATFORMSYS_s *system = (CHARPLATFORMSYS_s *)world->buffer_ptr.void_ptr;
   world->char_platform_sys = system;
-  system->scene = world->scn140;
+  system->scene = world->current_gscn;
   world->char_platform_sys->platform_count = 0;
 
   while (NuFParGetLine(parser) != 0) {
@@ -53,8 +53,8 @@ void CharPlatforms_Configure(WORLDINFO_s *world, char *config) {
     platform->object_id = CharIDFromName(parser->word_buf);
     if (platform->object_id == -1 || NuFParGetWord(parser) == 0)
       continue;
-    if (NuSpecialFind(world->scn140, &platform->special, parser->word_buf, 1) ==
-        0)
+    if (NuSpecialFind(world->current_gscn, &platform->special, parser->word_buf,
+                      1) == 0)
       continue;
 
     platform->platform_id = -1;
@@ -64,11 +64,12 @@ void CharPlatforms_Configure(WORLDINFO_s *world, char *config) {
 
   NuFParDestroy(parser);
   if (world->char_platform_sys->platform_count > 0) {
-    world->buf104.addr = (world->buf104.addr + sizeof(CHARPLATFORMSYS_s) +
-                          (world->char_platform_sys->platform_count - 1) *
-                              sizeof(CHARPLATFORM_s) +
-                          3) &
-                         ~3;
+    world->buffer_ptr.addr =
+        (world->buffer_ptr.addr + sizeof(CHARPLATFORMSYS_s) +
+         (world->char_platform_sys->platform_count - 1) *
+             sizeof(CHARPLATFORM_s) +
+         3) &
+        ~3;
   } else {
     world->char_platform_sys = NULL;
   }

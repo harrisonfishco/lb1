@@ -413,19 +413,21 @@ void GizDigs_AddLevelSfx(void *world, void *sys_ptr, i32 *sfx_ids,
 void *GizDigs_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   GIZDIGSYS_s *sys = (GIZDIGSYS_s *)GameBufferAlloc(
-      &world->buf104, &world->bufEnd108, sizeof(GIZDIGSYS_s));
+      &world->buffer_ptr, &world->buffer_end, sizeof(GIZDIGSYS_s));
   sys->max = world->current_level->maxdig;
-  sys->digs = (GIZDIG_s *)GameBufferAlloc(&world->buf104, &world->bufEnd108,
-                                          sys->max * sizeof(GIZDIG_s));
-  sys->p8 = GameBufferAlloc(&world->buf104, &world->bufEnd108, sys->max * 4);
-  sys->p4 = GameBufferAlloc(&world->buf104, &world->bufEnd108, sys->max * 4);
+  sys->digs = (GIZDIG_s *)GameBufferAlloc(
+      &world->buffer_ptr, &world->buffer_end, sys->max * sizeof(GIZDIG_s));
+  sys->p8 =
+      GameBufferAlloc(&world->buffer_ptr, &world->buffer_end, sys->max * 4);
+  sys->p4 =
+      GameBufferAlloc(&world->buffer_ptr, &world->buffer_end, sys->max * 4);
   sys->pool =
-      GameAnimSet_CreateObjectPool(&world->buf104, &world->bufEnd108, 0xcc,
+      GameAnimSet_CreateObjectPool(&world->buffer_ptr, &world->buffer_end, 0xcc,
                                    world->current_level->maxdig_objects);
-  sys->p18 = GameBufferAlloc(&world->buf104, &world->bufEnd108, 0x200);
+  sys->p18 = GameBufferAlloc(&world->buffer_ptr, &world->buffer_end, 0x200);
   for (i32 i = 0; i < 128; i++)
     sys->digs[i].anim_set = (GAMEANIMSET_s *)GameAnimSet_Create(
-        &world->buf104, &world->bufEnd108, (GAMEANIMOBJPOOL_s *)sys->pool,
+        &world->buffer_ptr, &world->buffer_end, (GAMEANIMOBJPOOL_s *)sys->pool,
         world->game_anim_sys);
   world->giz_dig_sys = sys;
   return sys;
@@ -711,7 +713,7 @@ void GizDigs_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
   GIZDIGSYS_s *sys = (GIZDIGSYS_s *)sys_ptr;
   if (world == NULL || sys == NULL)
     return;
-  GIZMOSYS_s *gizmo_sys = world->gizmoSys2b0c;
+  GIZMOSYS_s *gizmo_sys = world->gizmo_sys;
   if (gizmo_sys == NULL || gizmo_sys->sets == NULL)
     return;
   sys->u10 = 0;
@@ -806,14 +808,14 @@ void GizDigs_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
             handle = -1;
             AddFiniteShotDebrisEffect(
                 &handle,
-                ((DigDebrisSys *)world->p138)
+                ((DigDebrisSys *)world->debris_sys)
                     ->entries[effects[qrand() / (0xffff / count + 1)]]
                     .effect,
                 &offset, 1);
           } else {
             offset.y += (f64)0.05f;
             AddVariableShotDebrisEffect(
-                ((DigDebrisSys *)world->p138)
+                ((DigDebrisSys *)world->debris_sys)
                     ->entries[effects[qrand() / (0xffff / count + 1)]]
                     .effect,
                 &offset, 1, 0, 0);
@@ -824,8 +826,8 @@ void GizDigs_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
 
     if (effects == s_short_effects) {
       AddVariableShotDebrisEffectTimed1(
-          ((DigDebrisSys *)world->p138)->entries[g_unk00966640].effect, &centre,
-          0x1e, FRAMETIME, 0, 0, NULL);
+          ((DigDebrisSys *)world->debris_sys)->entries[g_unk00966640].effect,
+          &centre, 0x1e, FRAMETIME, 0, 0, NULL);
     }
   }
 }
@@ -877,7 +879,8 @@ void GizDigs_Draw(void *world_ptr, void *data, f32 time) {
   GIZDIG_s *dig = sys->digs;
   for (i32 i = 0; i < sys->count; i++, dig++) {
     if ((dig->flags & 2) && (dig->flags & 0x100) &&
-        (*(i16 *)&dig->pad78 < 0 || world->p2ad8[*(i16 *)&dig->pad78])) {
+        (*(i16 *)&dig->pad78 < 0 ||
+         world->rooms_visible_ptr[*(i16 *)&dig->pad78])) {
       ResetShadowMapRendering();
       if (!(dig->flags58 & 0x1000)) {
         EnableShadowMapRendering(0);

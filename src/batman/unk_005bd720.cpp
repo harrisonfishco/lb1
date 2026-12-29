@@ -376,9 +376,9 @@ void BackDrop_Dump();
 // FUNCTION: LEGOBATMAN 0x005bdd10
 i32 Game_Exit(i32 last_area) {
   if (g_unk00ad31bc != 0) {
-    if (WorldInfo[0].i114 != 0)
+    if (WorldInfo[0].loaded != 0)
       WorldInfo_Dump(&WorldInfo[0]);
-    if (WorldInfo[1].i114 != 0)
+    if (WorldInfo[1].loaded != 0)
       WorldInfo_Dump(&WorldInfo[1]);
     DumpAreaData(1, last_area);
     if (g_unk00a958b4 != NULL)
@@ -411,7 +411,8 @@ LEVELDATA_s *CanSaveAndExit(WORLDINFO_s *world) {
   if (GAMEDEMO == 0 && SuperStory == 0 && world->area != NULL &&
       (world->area->flags & 0x146) == 0 && Mission_Active(NULL) == NULL &&
       ChallengeMode == 0 && Arcade == 0 && CutScenePlayer_Active() == 0 &&
-      Game_AreaSave != NULL && Game_AreaSave[world->i124].area_complete != 0 &&
+      Game_AreaSave != NULL &&
+      Game_AreaSave[world->area_index].area_complete != 0 &&
       (g_unk00aca430 > 0 || g_unk00aca43c != 0))
     return Area_FindStatusLevel(world->area, NULL);
   return NULL;
@@ -573,8 +574,9 @@ void MenuDrawEndChallenge(MENU_s *menu) {
   if (ChallengeMode == 2) {
     if (NuFmod(GameTimer.time_elapsed, 0.3f) < 0.2f) {
       char text[64];
-      f32 remaining = (f32)(i32)ADataList[WORLD->i124].challenge_trial_time -
-                      ChallengeTimer.time_elapsed;
+      f32 remaining =
+          (f32)(i32)ADataList[WORLD->area_index].challenge_trial_time -
+          ChallengeTimer.time_elapsed;
       if (remaining < 0.0f)
         remaining = 0.0f;
       Text_MakeTime(remaining, 0, 1, 1, text);
@@ -616,10 +618,10 @@ i32 TrueHeroBarActive() {
       Arcade == 0 && WORLD->area != NULL &&
       (WORLD->area->flags & 0x76) == 0x10 && Game_AreaSave != NULL) {
     if (g_unk00ab090c != 0) {
-      if (Game_AreaSave[WORLD->i124].done[mode] != 0)
+      if (Game_AreaSave[WORLD->area_index].done[mode] != 0)
         return 0;
-    } else if (Game_AreaSave[WORLD->i124].done[0] != 0 ||
-               Game_AreaSave[WORLD->i124].done[1] != 0) {
+    } else if (Game_AreaSave[WORLD->area_index].done[0] != 0 ||
+               Game_AreaSave[WORLD->area_index].done[1] != 0) {
       return 0;
     }
     return WORLD->area->true_hero_targets[mode];

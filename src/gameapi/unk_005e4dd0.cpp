@@ -580,8 +580,8 @@ i32 Tubes_Load(void *world_ptr, void *unused) {
         if (len != 0) {
           char name[0x100] = {0};
           EdFileRead(name, len);
-          NuSpecialFind(world->scn140, (nuhspecial_s *)world->tubes[i].special,
-                        name, 0);
+          NuSpecialFind(world->current_gscn,
+                        (nuhspecial_s *)world->tubes[i].special, name, 0);
           if (!NuSpecialExistsFn((nuhspecial_s *)world->tubes[i].special))
             memset(world->tubes[i].special, 0, sizeof(world->tubes[i].special));
         }
@@ -609,9 +609,9 @@ void *Tubes_ReserveBufferSpace(void *world_ptr) {
   world->tubes = NULL;
   world->tube_count = 0;
   if (world->current_level->max_tubes > 0) {
-    world->buf104.addr = (world->buf104.addr + 0xf) & ~0xf;
-    world->tubes = (TUBE *)world->buf104.void_ptr;
-    world->buf104.addr += world->current_level->max_tubes * sizeof(TUBE);
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 0xf) & ~0xf;
+    world->tubes = (TUBE *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr += world->current_level->max_tubes * sizeof(TUBE);
   }
   return world->tubes;
 }

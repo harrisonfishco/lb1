@@ -1518,9 +1518,9 @@ void *PushBlocks_ReserveBufferSpace(void *world_ptr) {
   world->pushblocks = NULL;
   world->pushblock_count = 0;
   if (world->current_level->max_pushblocks > 0) {
-    world->buf104.addr = (world->buf104.addr + 3) & ~3;
-    world->pushblocks = (PUSHBLOCK *)world->buf104.void_ptr;
-    world->buf104.addr +=
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
+    world->pushblocks = (PUSHBLOCK *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr +=
         world->current_level->max_pushblocks * sizeof(PUSHBLOCK);
   }
   return world->pushblocks;
@@ -1715,8 +1715,8 @@ static i32 PushBlocks_Load(void *world_ptr, void *) {
       memset(special_name, 0, sizeof(special_name));
       length = EdFileReadChar();
       EdFileRead(special_name, length);
-      if (Gizmo_FindNuSpecial(world->scn140, &block->special, special_name, 1,
-                              world->gizmoSys2b0c,
+      if (Gizmo_FindNuSpecial(world->current_gscn, &block->special,
+                              special_name, 1, world->gizmo_sys,
                               const_cast<char *>("PushBlock"),
                               block->name) == 0) {
         missing = 1;
@@ -1775,8 +1775,8 @@ static i32 PushBlocks_Load(void *world_ptr, void *) {
           length = EdFileReadChar();
           EdFileRead(special_name, length);
           special_name[16] = '\0';
-          if (Gizmo_FindNuSpecial(world->scn140, &block->parts[index],
-                                  special_name, 1, world->gizmoSys2b0c,
+          if (Gizmo_FindNuSpecial(world->current_gscn, &block->parts[index],
+                                  special_name, 1, world->gizmo_sys,
                                   const_cast<char *>("PushBlockLinkObject"),
                                   block->name) == 0) {
             --block->num_parts;

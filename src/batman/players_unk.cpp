@@ -115,7 +115,7 @@ i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by) {
       process = (AISCRIPTPROCESS_s *)obj->process290;
       obj->b9db = 0x17;
       if (AIScriptSetBaseScriptStateByName(process, "BeenDeactivated"))
-        AIScriptProcess(WORLD->aiSys2bf8, obj, (AIPACKET_s *)process, process,
+        AIScriptProcess(WORLD->aisys, obj, (AIPACKET_s *)process, process,
                         FRAMETIME);
       if (obj->p50->p0c->p204 && !(obj->p50->p08->p204->flags4 & 2))
         obj->s9d0 = 0x81;
@@ -292,29 +292,29 @@ i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 // FUNCTION: LEGOBATMAN 0x0043d8c0
 static void FUN_0043d8c0(void *part) {
   nuvec_s *position = (nuvec_s *)((char *)part + 0x30);
-  AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0x78, position);
+  AddGameDebris(WORLD->debris_sys, 0x78, position);
 }
 
 // FUNCTION: LEGOBATMAN 0x0043d8f0
 static void FUN_0043d8f0(void *part) {
   nuvec_s *position = (nuvec_s *)((char *)part + 0x30);
-  AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0x78, position);
-  AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0x79, position);
-  AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0x7a, position);
+  AddGameDebris(WORLD->debris_sys, 0x78, position);
+  AddGameDebris(WORLD->debris_sys, 0x79, position);
+  AddGameDebris(WORLD->debris_sys, 0x7a, position);
 }
 
 // from saga-pc legogame/game_obj.cpp (TiePart_KillExplode)
 // FUNCTION: LEGOBATMAN 0x0043d950
 static void FUN_0043d950(void *part) {
   nuvec_s *position = (nuvec_s *)((char *)part + 0x30);
-  AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0x71, position);
-  AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0x72, position);
+  AddGameDebris(WORLD->debris_sys, 0x71, position);
+  AddGameDebris(WORLD->debris_sys, 0x72, position);
 }
 
 // FUNCTION: LEGOBATMAN 0x0043d9a0
 static void FUN_0043d9a0(void *part) {
   nuvec_s *position = (nuvec_s *)((char *)part + 0x30);
-  AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0x78, position);
+  AddGameDebris(WORLD->debris_sys, 0x78, position);
 }
 
 struct Unk43eb20Stat {
@@ -1378,11 +1378,11 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
   if (attacker && (attacker->flags1fc & 0x80) &&
       AIScriptSetBaseScriptStateByName((AISCRIPTPROCESS_s *)target->process290,
                                        "TakenHitFromPlayer")) {
-    AIScriptProcess(WORLD->aiSys2bf8, target, (AIPACKET_s *)target->process290,
+    AIScriptProcess(WORLD->aisys, target, (AIPACKET_s *)target->process290,
                     (AISCRIPTPROCESS_s *)target->process290, FRAMETIME);
   } else if (AIScriptSetBaseScriptStateByName(
                  (AISCRIPTPROCESS_s *)target->process290, "TakenHit")) {
-    AIScriptProcess(WORLD->aiSys2bf8, target, (AIPACKET_s *)target->process290,
+    AIScriptProcess(WORLD->aisys, target, (AIPACKET_s *)target->process290,
                     (AISCRIPTPROCESS_s *)target->process290, FRAMETIME);
   }
   if (!stun) {
@@ -1636,7 +1636,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
             if (AIScriptSetBaseScriptStateByName(
                     (AISCRIPTPROCESS_s *)target->process290, "LostHitPoints")) {
               AIScriptProcess(
-                  WORLD->aiSys2bf8, target, (AIPACKET_s *)target->process290,
+                  WORLD->aisys, target, (AIPACKET_s *)target->process290,
                   (AISCRIPTPROCESS_s *)target->process290, FRAMETIME);
             }
             SetFlicker(target, 0.4f);
@@ -1655,7 +1655,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
               }
               index = g_unk0093af60[2 - index];
               if (target->p50->locator_present[index]) {
-                AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, -1,
+                AddGameDebris(WORLD->debris_sys, -1,
                               (nuvec_s *)&target->locator_mtx[index].m[12]);
               }
             }
@@ -1938,7 +1938,7 @@ void CollideGameObjects(WORLDINFO_s *world) {
   u32 flags;
   u32 is_player;
   i8 context;
-  if (world->i124 != -1 && (world->area->flags & 0x80)) {
+  if (world->area_index != -1 && (world->area->flags & 0x80)) {
     return;
   }
   for (index = 0, object = (Unk440fd0Obj *)Obj; index < HIGHGAMEOBJECT;
@@ -2507,7 +2507,8 @@ void UpdateGameObjects(WORLDINFO_s *world) {
         interval = 1;
       } else if (object->group != 0 && (object->group->flags & 8)) {
         interval = 1;
-      } else if (world->p2ad8[object->room] == 0 || object->drawn == 0) {
+      } else if (world->rooms_visible_ptr[object->room] == 0 ||
+                 object->drawn == 0) {
         interval = 10;
       } else if (object->b24d == 0) {
         interval = 1;
@@ -2582,9 +2583,9 @@ void UpdateGameObjects(WORLDINFO_s *world) {
       {
         if (object->b140c_26 && !object->b1fc_2) {
           object->room = -1;
-          if (object->b140c_27 && world->scn140 != 0)
-            object->room =
-                NuPortalWhichRoom((nugscn_s *)world->scn140, &object->v80);
+          if (object->b140c_27 && world->current_gscn != 0)
+            object->room = NuPortalWhichRoom((nugscn_s *)world->current_gscn,
+                                             &object->v80);
         }
       }
       FRAMETIME = frame_time;
@@ -2674,9 +2675,9 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     {
       if (object->b140c_26 && !object->b1fc_2) {
         object->room = -1;
-        if (object->b140c_27 && world->scn140 != 0)
+        if (object->b140c_27 && world->current_gscn != 0)
           object->room =
-              NuPortalWhichRoom((nugscn_s *)world->scn140, &object->v80);
+              NuPortalWhichRoom((nugscn_s *)world->current_gscn, &object->v80);
       }
     }
   }
@@ -2869,7 +2870,8 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     start = MainFrameCounters.third_frame * HIGHGAMEOBJECT / 3;
   object = (UgoObj *)Obj;
   for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
-    if (world->p2ad8[object->room] == 0 || !object->b1fc_0 || !object->b1fc_12)
+    if (world->rooms_visible_ptr[object->room] == 0 || !object->b1fc_0 ||
+        !object->b1fc_12)
       continue;
     f32 target = object->b1310_1 ? 1.0f : 0.0f;
     object->arrow_blend =
@@ -3065,9 +3067,9 @@ void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
 void CreatureCrate_Stop(PART_s *part) {
   GameObject_s *obj = part->objd4;
   if (obj) {
-    i16 debris = FindGameDebris((APIDEBRISSYS_s *)WORLD->p138, "CRATE_POP");
+    i16 debris = FindGameDebris(WORLD->debris_sys, "CRATE_POP");
     if (debris != -1)
-      AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, debris, &part->pos);
+      AddGameDebris(WORLD->debris_sys, debris, &part->pos);
     i32 type = PARTLookupType("CRATE_PART");
     if (type != -1)
       AddFiniteShotPART(type, &part->pos, 1);
@@ -3398,7 +3400,7 @@ void TakeOverGameObject(struct GameObject_s *rider,
                         struct GameObject_s *vehicle, i32 blend_camera,
                         i32 immediate);
 
-#define MGO_SYS ((MGO_Sys_s *)WORLD->aiSys2bf8)
+#define MGO_SYS ((MGO_Sys_s *)WORLD->aisys)
 
 // FUNCTION: LEGOBATMAN 0x0043acd0
 void FUN_0043acd0(void) {
@@ -3580,8 +3582,7 @@ void FUN_0043acd0(void) {
             object->context = -1;
             if (object->b24c != -1) {
               object->f1534 = 2.5f;
-              AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, g_unk00966620,
-                            &object->v80);
+              AddGameDebris(WORLD->debris_sys, g_unk00966620, &object->v80);
               if (object->b1fc & 0x80) {
                 i32 sfx =
                     (f32)qrand() * (f64)(1.0f / 65535.0f) < 0.5 ? 0x34 : 0x35;
@@ -3589,7 +3590,7 @@ void FUN_0043acd0(void) {
                 NewBuzzFrames(object->p112c->pad0, 1, 0);
               }
             }
-            AISysGetCharacterPathPos((AISYS_s *)WORLD->aiSys2bf8,
+            AISysGetCharacterPathPos((AISYS_s *)WORLD->aisys,
                                      (GameObject_s *)object,
                                      (AIPACKET_s *)object->process290, 0xff, 1);
             MGO_Obj_s *vehicle = object->last_takeover;
@@ -3855,11 +3856,10 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
       for (i = 0; i < 4; ++i) {
         if (debris[i] != -1) {
           if (object->p54->model_flags & 0x2000) {
-            AddGameDebrisMomentum((APIDEBRISSYS_s *)WORLD->p138, debris[i],
-                                  &object->v80, &momentum, &momentum);
+            AddGameDebrisMomentum(WORLD->debris_sys, debris[i], &object->v80,
+                                  &momentum, &momentum);
           } else {
-            AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, debris[i],
-                          &object->v80);
+            AddGameDebris(WORLD->debris_sys, debris[i], &object->v80);
           }
         }
       }
@@ -3912,7 +3912,7 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
       if (object->torpedo != NULL) {
         while (object->torpedo->count > 0) {
           AddVariableShotDebrisEffect(
-              *(i32 *)(*(u8 **)((u8 *)WORLD->p138 + 8) + 0x2a8),
+              *(i32 *)(*(u8 **)((u8 *)WORLD->debris_sys + 8) + 0x2a8),
               &object->torpedo->positions[object->torpedo->count], 30, 0, 0);
           --object->torpedo->count;
         }

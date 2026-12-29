@@ -183,9 +183,9 @@ i32 edGizShadow_Load(void *world_ptr, void *unused) {
 // FUNCTION: LEGOBATMAN 0x0066f8b0
 void *edGizShadow_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-  world->buf104.addr = (world->buf104.addr + 3) & ~3;
-  world->shadow_editor = (EDGIZSHADOW *)world->buf104.void_ptr;
-  world->buf104.addr += sizeof(EDGIZSHADOW);
+  world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
+  world->shadow_editor = (EDGIZSHADOW *)world->buffer_ptr.void_ptr;
+  world->buffer_ptr.addr += sizeof(EDGIZSHADOW);
   memset(world->shadow_editor, 0, sizeof(EDGIZSHADOW));
   world->shadow_editor->direction.x = -2.0f;
   world->shadow_editor->direction.y = -10.0f;

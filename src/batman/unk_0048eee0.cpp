@@ -220,13 +220,13 @@ static void *GizPanels_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   world->gizpanel_sys = NULL;
   if (world->current_level->max_gizpanels > 0) {
-    world->buf104.addr = (world->buf104.addr + 0xf) & ~0xf;
-    world->gizpanel_sys = (GIZPANELSYS *)world->buf104.void_ptr;
-    world->buf104.addr += sizeof(GIZPANELSYS);
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 0xf) & ~0xf;
+    world->gizpanel_sys = (GIZPANELSYS *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr += sizeof(GIZPANELSYS);
     memset(world->gizpanel_sys, 0, sizeof(GIZPANELSYS));
-    world->buf104.addr = (world->buf104.addr + 0xf) & ~0xf;
-    world->gizpanel_sys->panels = (GIZPANEL *)world->buf104.void_ptr;
-    world->buf104.addr +=
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 0xf) & ~0xf;
+    world->gizpanel_sys->panels = (GIZPANEL *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr +=
         world->current_level->max_gizpanels * sizeof(GIZPANEL);
     memset(world->gizpanel_sys->panels, 0,
            world->current_level->max_gizpanels * sizeof(GIZPANEL));

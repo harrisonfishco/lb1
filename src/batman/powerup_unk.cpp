@@ -398,7 +398,7 @@ void MiniKit_End(Unk00647dd0Msg *message);
 static void FUN_0048bd00(void *world, char *pickup, i32 type, char *object,
                          i32 flags) {
   NewBuzz(**(nupad_s ***)(object + 0x112c), 0.2f, 0);
-  AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0xc, (nuvec_s *)(pickup + 8));
+  AddGameDebris(WORLD->debris_sys, 0xc, (nuvec_s *)(pickup + 8));
   if (WORLD->lev_objs[0xb1].active != 0) {
     nuvec_s target;
     ADDGAMEMSG msg;
@@ -431,7 +431,7 @@ static void FUN_0048bd00(void *world, char *pickup, i32 type, char *object,
 
 // FUNCTION: LEGOBATMAN 0x0048be60
 static void FUN_0048be60(i32 index, nuvec_s *position) {
-  i32 effect = ((Unk48be60Tbl *)WORLD->p138)->ids[index * 5];
+  i32 effect = ((Unk48be60Tbl *)WORLD->debris_sys)->ids[index * 5];
   i32 count;
   if (effect == -1) {
     return;
@@ -1705,10 +1705,10 @@ void FUN_0048e620(CoinPartView *part) {
   pickup->flags = (pickup->flags & 0xfff7) | 0x17;
   pickup->position = part->position;
   pickup->rotation = 0;
-  pickup->room =
-      WORLD->scn140 != 0
-          ? NuPortalWhichRoom((nugscn_s *)WORLD->scn140, &pickup->position)
-          : -1;
+  pickup->room = WORLD->current_gscn != 0
+                     ? NuPortalWhichRoom((nugscn_s *)WORLD->current_gscn,
+                                         &pickup->position)
+                     : -1;
   pickup->floor = 2000000.0f;
   pickup->timer = 5.0f;
   pickup->shadow_x = 0;

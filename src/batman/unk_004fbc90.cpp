@@ -478,12 +478,12 @@ void Torpedo_UpdateJobbies(struct GameObject_s *obj) {
                &object->packet->pickup_positions[index - 1]);
       GetRotationAngles(&direction, &target_y, &target_z);
       AddVariableShotDebrisEffectTimed1(
-          *(i32 *)(*(char **)((char *)WORLD->p138 + 8) + 0x53c),
+          *(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + 0x53c),
           &object->packet->pickup_positions[index - 1], 90, FRAMETIME, target_y,
           target_z, NULL);
     } else {
       AddVariableShotDebrisEffectTimed1(
-          *(i32 *)(*(char **)((char *)WORLD->p138 + 8) + 0x53c),
+          *(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + 0x53c),
           &object->position, 90, FRAMETIME,
           (u16)(object->packet->pickup_flags[0] - 0x4000),
           (u16)(object->packet->pickup_data[0] - 0x4000), NULL);
@@ -824,8 +824,8 @@ void Torpedo_Ricochet(TorpBolt *bolt, TORPEDOPACKET *packet) {
     NuVecScale(&bolt->velocity, &bolt->velocity, 0.8f);
     bolt->speed = (f32)(bolt->speed * (f64)0.8f);
     AddVariableShotDebrisEffectTimed1(
-        *(i32 *)(*(char **)((char *)WORLD->p138 + 8) + 0x2a8), &bolt->position,
-        60, FRAMETIME, 0, 0, NULL);
+        *(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + 0x2a8),
+        &bolt->position, 60, FRAMETIME, 0, 0, NULL);
     packet->ricochet_time += FRAMETIME;
     packet->flags |= 0x10;
   } else if ((flags & 8) != 0 && packet->ricochet_time < (f64)0.2f) {
@@ -1309,11 +1309,11 @@ void TorpedoCode(Unk004fe0c0Obj *obj, i32 fire, f32 fire_cooldown) {
     if (WORLD != 0 && WORLD->area != 0 &&
         ((Unk004fe0c0Area *)WORLD->area)->flag7c_2) {
       AddVariableShotDebrisEffect(
-          *(i32 *)(*(char **)((char *)WORLD->p138 + 8) + 0x2bc),
+          *(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + 0x2bc),
           &obj->packet->pickup_positions[obj->packet->count], 30, 0, 0);
     } else {
       AddVariableShotDebrisEffect(
-          *(i32 *)(*(char **)((char *)WORLD->p138 + 8) + 0x2a8),
+          *(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + 0x2a8),
           &obj->packet->pickup_positions[obj->packet->count], 30, 0, 0);
     }
     --obj->packet->count;

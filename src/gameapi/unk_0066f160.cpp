@@ -42,21 +42,21 @@ extern "C" int sprintf(char *buf, const char *fmt, ...);
 // FUNCTION: LEGOBATMAN 0x0066f180
 i32 Portal_GetMaxGizmos(void *world_info) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_info;
-  if (world == NULL || world->scn140 == NULL)
+  if (world == NULL || world->current_gscn == NULL)
     return 0;
-  return world->scn140->max_portals;
+  return world->current_gscn->max_portals;
 }
 
 // FUNCTION: LEGOBATMAN 0x0066f1a0
 void Portal_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_info,
                       void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_info;
-  if (world == NULL || world->scn140 == NULL)
+  if (world == NULL || world->current_gscn == NULL)
     return;
-  for (i32 i = 0; i < world->scn140->max_portals; i++) {
-    if (world->scn140->portals[i].id == 0)
+  for (i32 i = 0; i < world->current_gscn->max_portals; i++) {
+    if (world->current_gscn->portals[i].id == 0)
       continue;
-    AddGizmo(gizmo_sys, type_id, NULL, &world->scn140->portals[i]);
+    AddGizmo(gizmo_sys, type_id, NULL, &world->current_gscn->portals[i]);
   }
 }
 
@@ -114,18 +114,18 @@ i32 Portal_ActivateRev(GIZMO *gizmo, i32 is_inactive, i32 query) {
 void Portals_Reset(void *world_info, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_info;
   GIZPORTALPROGRESS *progress = (GIZPORTALPROGRESS *)progress_ptr;
-  if (world == NULL || world->scn140 == NULL)
+  if (world == NULL || world->current_gscn == NULL)
     return;
   PortalDoors_Reset(world);
   i32 index = 0;
-  for (i32 i = 0; i < world->scn140->max_portals; i++) {
-    if (world->scn140->portals[i].id == 0)
+  for (i32 i = 0; i < world->current_gscn->max_portals; i++) {
+    if (world->current_gscn->portals[i].id == 0)
       continue;
-    NuPortalSetActiveDirect(&world->scn140->portals[i], 1);
+    NuPortalSetActiveDirect(&world->current_gscn->portals[i], 1);
     if (progress != NULL && index < 32) {
       i32 word = index / 32;
       u32 bit = 1 << (index & 31);
-      if (world->scn140->portals[i].is_active & 1)
+      if (world->current_gscn->portals[i].is_active & 1)
         progress->progress_mask[word] |= bit;
     }
     index++;
@@ -151,14 +151,14 @@ void Portals_StoreProgress(void *world_info, void *unused, void *progress_ptr) {
   if (progress != NULL)
     progress->progress_mask[0] = ~0u;
   WORLDINFO_s *world = (WORLDINFO_s *)world_info;
-  if (world == NULL || world->scn140 == NULL || progress == NULL)
+  if (world == NULL || world->current_gscn == NULL || progress == NULL)
     return;
   i32 index = 0;
-  for (i32 i = 0; i < world->scn140->max_portals; i++) {
-    if (world->scn140->portals[i].id != 0 && index < 32) {
+  for (i32 i = 0; i < world->current_gscn->max_portals; i++) {
+    if (world->current_gscn->portals[i].id != 0 && index < 32) {
       i32 word = index / 32;
       u32 bit = 1 << (index & 31);
-      if (world->scn140->portals[i].is_active & 1)
+      if (world->current_gscn->portals[i].is_active & 1)
         progress->progress_mask[word] |= bit;
       index++;
     }

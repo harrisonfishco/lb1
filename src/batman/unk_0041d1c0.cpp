@@ -775,7 +775,7 @@ void ResetPlayerAI(GameObject_s *obj) {
   obj->b3cd = 0;
   obj->s3b4 = -1;
   obj->b3cc = 0xff;
-  AISysGetCharacterPathPos(WORLD->aiSys2bf8, obj, (AIPACKET_s *)obj->process290,
+  AISysGetCharacterPathPos(WORLD->aisys, obj, (AIPACKET_s *)obj->process290,
                            0xff, 1);
 }
 
@@ -809,7 +809,7 @@ void DeactivateGameObject(GameObject_s *obj) {
       AIScriptSetBaseScriptStateByName((AISCRIPTPROCESS_s *)obj->process290,
                                        "InActive") != 0) {
     obj->b3ce = 0;
-    *(u8 *)(*(char **)((char *)WORLD->aiSys2bf8 + 0x224) + obj->b3c8 * 0xa8 +
+    *(u8 *)(*(char **)((char *)WORLD->aisys + 0x224) + obj->b3c8 * 0xa8 +
             0x87) = 2;
   } else {
     obj->b3ce = 4;
@@ -821,7 +821,7 @@ extern i32 FreePlay;
 // FUNCTION: LEGOBATMAN 0x0041e050
 void DeactivateCharacter(char *name) {
   if (Mission_Active(NULL) == NULL && name != NULL) {
-    GameObject_s *obj = GetNamedGameObject(WORLD->aiSys2bf8, name);
+    GameObject_s *obj = GetNamedGameObject(WORLD->aisys, name);
     if (obj != NULL) {
       if (FreePlay == 0 || (*(u32 *)((char *)obj + 0x1f8) & 0x400) != 0) {
         DeactivateGameObject(obj);
@@ -2667,7 +2667,7 @@ void TerrainPlayer(GameObject_s *obj) {
           g_unk00aca208 = 1;
           if ((GAMECHAR(object)->flags13c & 0x4000000) != 0) {
             AddVariableShotDebrisEffectTimed5(
-                ((Unk4208f0Debris *)WORLD->p138)->p08->ida50,
+                ((Unk4208f0Debris *)WORLD->debris_sys)->p08->ida50,
                 &object->lower_position, NULL, &object->velocity, 0x19,
                 FRAMETIME, &numtx_identity, 0, 0x4e20, 0);
           } else {
@@ -5643,7 +5643,7 @@ void ResetPlayer(char *object, i32 reset_moves, nuvec_s *position,
     }
     FUN_00486120(object_);
     FUN_0040f450(object_);
-    PortalGameObject(object_, 1, 1, -1, WORLD->scn140);
+    PortalGameObject(object_, 1, 1, -1, WORLD->current_gscn);
     if ((ResetBits & 2) != 0 || OF(u8, object, 0x257) != 0 ||
         restore_hitpoints != 0) {
       SetHitPoints(object_, GetMaxHitPoints(object_));
@@ -5764,8 +5764,7 @@ i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused) {
   }
   Shards_HandleLostObj(WORLD, (GameObject_s *)object);
   if (VehicleArea == 0) {
-    AddGameDebris((APIDEBRISSYS_s *)(WORLD->p138), g_unk00966620,
-                  (nuvec_s *)(object + 0x80));
+    AddGameDebris(WORLD->debris_sys, g_unk00966620, (nuvec_s *)(object + 0x80));
   }
   context = OF(i8, object, 0x9db);
   lean = OF(i16, object, 0x1304);
@@ -5987,13 +5986,13 @@ void ResetAICreature(GameObject_s *object_, AISYS_s *system) {
       (AIPATHCNX_s *)OF(void *, path_info, 4), OF(u8, path_info, 8));
   OF(u8, object, 0x257) = 0;
   ((void (*)(AISYS_s *, void *, void *, void *, void *, void *, i32, void *,
-             void *))AIScriptProcessorInit)(WORLD->aiSys2bf8, object + 0x290,
+             void *))AIScriptProcessorInit)(WORLD->aisys, object + 0x290,
                                             object + 0x290, creature,
                                             creature + 0x10, 0, 1, 0, 0);
   OF(i16, object, 0x3b4) = -1;
   OF(u8, object, 0x3cc) = 0xff;
   OF(u8, object, 0x3cd) = 0;
-  AISysGetCharacterPathPos(WORLD->aiSys2bf8, (GameObject_s *)object,
+  AISysGetCharacterPathPos(WORLD->aisys, (GameObject_s *)object,
                            (AIPACKET_s *)(object + 0x290), 0xff,
                            OF(i8, object, 0x24d));
   ResetAnimPacket((ANIMPACKET_s *)(object + 8), OF(i16, object, 0x162c));
@@ -6006,7 +6005,7 @@ void ResetAICreature(GameObject_s *object_, AISYS_s *system) {
   OF(u32, object, 0x418) = 0;
   OF(u8, object, 0x15ca) = 0;
   OF(u8, object, 0x15cb) = 0;
-  PortalGameObject(object_, 1, 1, -1, WORLD->scn140);
+  PortalGameObject(object_, 1, 1, -1, WORLD->current_gscn);
   OF(u32, object, 0x1fc) |= 0x1000;
   ++OF(u32, object, 0x494);
   OF(u8, object, 0x3ce) = 2;
@@ -6061,7 +6060,7 @@ void ResetAICreatures(AISYS_s *system) {
       object->reset_mode = 0;
       ((void (*)(AISYS_s *, void *, void *, void *, void *, void *, i32, void *,
                  void *))AIScriptProcessorInit)(
-          WORLD->aiSys2bf8, object->ai_packet, object->ai_packet, creature,
+          WORLD->aisys, object->ai_packet, object->ai_packet, creature,
           creature->script_name, (void *)"InActive", 1, NULL, NULL);
       if (object->state != NULL && object->state->name != NULL &&
           NuStrICmp(object->state->name, "InActive") == 0) {
@@ -6252,7 +6251,7 @@ __declspec(noinline) i32 GameDrawCharacterModel(
       auxiliary, object, flags,
       object != NULL && g_unk00961b30 != 0 ? object + 0x1470 : NULL,
       object != NULL && g_unk00961b30 != 0 ? OF(u8, object, 0x15c5) : 0, Paused,
-      FRAMETIME, &output_matrices, (void *)FUN_00439de0, WORLD->p138);
+      FRAMETIME, &output_matrices, (void *)FUN_00439de0, WORLD->debris_sys);
   if (result == 0) {
     if (object != NULL && auxiliary != NULL && OF(i32, object, 0x1164) == 0) {
       for (i = 0; i < 20; i++) {

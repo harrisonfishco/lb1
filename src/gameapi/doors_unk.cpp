@@ -329,7 +329,7 @@ void D_spline(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 64) {
     NuStrCpy(D_door->name, parser->word_buf);
     D_door->spline =
-        (DOORSPLINE_s *)NuSplineFind(D_worldinfo->scn140, D_door->name);
+        (DOORSPLINE_s *)NuSplineFind(D_worldinfo->current_gscn, D_door->name);
     if (D_door->spline == 0 || D_door->spline->length < 4) {
       D_door->spline = 0;
     } else {
@@ -387,7 +387,7 @@ void D_cam_spline(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 32) {
     NuStrCpy(D_door->camera_spline_name, parser->word_buf);
     D_door->camera_spline = (DOORSPLINE_s *)NuSplineFind(
-        D_worldinfo->scn140, D_door->camera_spline_name);
+        D_worldinfo->current_gscn, D_door->camera_spline_name);
     if (D_door->camera_spline != 0 && D_door->camera_spline->length != 2) {
       D_door->camera_spline = 0;
       D_door->camera_spline_name[0] = '\0';
@@ -476,15 +476,15 @@ void Doors_Configure(WORLDINFO_s *world, char *config) {
   DOOR_s *door;
   i32 in_door;
   world->doors = NULL;
-  if (world->scn140 == NULL) {
+  if (world->current_gscn == NULL) {
     return;
   }
   parser = NuFParCreateMem("doors", config, 0xffff);
   if (parser == NULL) {
     return;
   }
-  world->buf104.addr = (world->buf104.addr + 15) & ~15u;
-  world->doors = door = (DOOR_s *)world->buf104.addr;
+  world->buffer_ptr.addr = (world->buffer_ptr.addr + 15) & ~15u;
+  world->doors = door = (DOOR_s *)world->buffer_ptr.addr;
   NuFParPushCom(parser, Door_ConfigKeywords);
   in_door = 0;
   while (NuFParGetLine(parser) != 0) {
@@ -529,7 +529,7 @@ void Doors_Configure(WORLDINFO_s *world, char *config) {
   }
   NuFParDestroy(parser);
   if (world->door_count > 0) {
-    world->buf104.addr = ((u32)door + 15) & ~15u;
+    world->buffer_ptr.addr = ((u32)door + 15) & ~15u;
   } else {
     world->doors = NULL;
   }
@@ -744,7 +744,7 @@ void Door_AddGizmos(struct GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world != NULL && world->doors != NULL) {
     for (i32 i = 0; i < world->door_count; i++) {
-      GizmoGetUniqueName(world->gizmoSys2b0c, "Door_", world->doors[i].name,
+      GizmoGetUniqueName(world->gizmo_sys, "Door_", world->doors[i].name,
                          &world->doors[i].name[0x40], 0x40);
       AddGizmo(gizmo_sys, type_id, NULL, &world->doors[i]);
     }
@@ -866,7 +866,7 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
       object->pos = door->spline->pts[4];
       object->vel_z = object->vel_x = 0.0f;
       object->pos3dc = object->pos;
-      AISysGetCharacterPathPos(WORLD->aiSys2bf8, (GameObject_s *)object,
+      AISysGetCharacterPathPos(WORLD->aisys, (GameObject_s *)object,
                                (struct AIPACKET_s *)object->packet, 0xff, 1);
       if (door->teleport_out == 1) {
         object->angle5a = object->angle58 = object->angle246 =
@@ -936,7 +936,7 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
     if (world->area != NULL && (world->area->flags & 0x40) &&
         !(level->flags & 0x1000000)) {
       Hub_ActivateDoorMenu(world, door, (HIDOORLEVEL_s **)&NewLData);
-    } else if (level->area_index == world->i124) {
+    } else if (level->area_index == world->area_index) {
       g_unk00acafd0 = 1;
     }
   }

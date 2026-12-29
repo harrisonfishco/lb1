@@ -775,18 +775,18 @@ void GizBuildIts_PostLoad(void *world, void *sys_ptr) {
 void *GizBuildIts_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   GIZBUILDITSYS *sys = (GIZBUILDITSYS *)GameBufferAlloc(
-      &world->buf104, &world->bufEnd108, sizeof(GIZBUILDITSYS));
+      &world->buffer_ptr, &world->buffer_end, sizeof(GIZBUILDITSYS));
   sys->max = world->current_level->max_buildits;
   sys->max_parts = world->current_level->max_buildit_objects;
   sys->buildits = (GIZBUILDIT *)GameBufferAlloc(
-      &world->buf104, &world->bufEnd108, sys->max * sizeof(GIZBUILDIT));
-  sys->p0c = GameAnimSet_CreateObjectPool(&world->buf104, &world->bufEnd108,
-                                          200, sys->max_parts);
-  sys->p10 =
-      GameBufferAlloc(&world->buf104, &world->bufEnd108, sys->max_parts * 4);
+      &world->buffer_ptr, &world->buffer_end, sys->max * sizeof(GIZBUILDIT));
+  sys->p0c = GameAnimSet_CreateObjectPool(
+      &world->buffer_ptr, &world->buffer_end, 200, sys->max_parts);
+  sys->p10 = GameBufferAlloc(&world->buffer_ptr, &world->buffer_end,
+                             sys->max_parts * 4);
   for (i32 i = 0; i < sys->max; i++)
     sys->buildits[i].parts =
-        GameAnimSet_Create(&world->buf104, &world->bufEnd108,
+        GameAnimSet_Create(&world->buffer_ptr, &world->buffer_end,
                            (GAMEANIMOBJPOOL_s *)sys->p0c, world->game_anim_sys);
   world->giz_buildit_sys = sys;
   return sys;
@@ -940,8 +940,8 @@ void GizBuildit_Reset(GIZBUILDIT *buildit, WORLDINFO_s *world) {
   buildit->built_object_count = 0;
   if (world != NULL) {
     buildit->room_index =
-        world->scn140 != NULL
-            ? NuPortalWhichRoom((nugscn_s *)world->scn140, &buildit->v1c)
+        world->current_gscn != NULL
+            ? NuPortalWhichRoom((nugscn_s *)world->current_gscn, &buildit->v1c)
             : -1;
   }
 }
@@ -1102,7 +1102,8 @@ void GizBuildIts_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
   GIZBUILDIT *buildit = sys->buildits;
   for (i32 i = 0; i < sys->count; i++, buildit++) {
     if (!buildit->visible ||
-        (buildit->room_index >= 0 && world->p2ad8[buildit->room_index] == 0))
+        (buildit->room_index >= 0 &&
+         world->rooms_visible_ptr[buildit->room_index] == 0))
       continue;
     if (!(buildit->flags76 & 0x400))
       ResetShadowMapRendering();
@@ -1337,7 +1338,7 @@ void GizBuildIt_SetToStart(Unk5ccee0Obj *obj, i32 a, i32 b) {
   for (i = 0; i < obj->count; ++i) {
     BuildItAnimData *data = obj->parts[i]->data;
     if (a && i < obj->cur) {
-      AddGameDebris((APIDEBRISSYS_s *)WORLD->p138,
+      AddGameDebris(WORLD->debris_sys,
                     g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)],
                     (nuvec_s *)&data->end_mtx.m30);
     }
@@ -1521,7 +1522,7 @@ void GizmoBuildit_Activate(GIZMO *gizmo, i32 active) {
                                ->special),
           (nuvec_s *)&position.x);
     }
-    AddGameDebris((APIDEBRISSYS_s *)WORLD->p138,
+    AddGameDebris(WORLD->debris_sys,
                   g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)],
                   &position);
   }
@@ -1720,7 +1721,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
             for (i = 0; i < buildit->anim_object_count; ++i) {
               BuildItAnimData *data = BUILDIT_PIECES(buildit)[i]->data;
               AddGameDebris(
-                  (APIDEBRISSYS_s *)world->p138,
+                  world->debris_sys,
                   g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)],
                   (nuvec_s *)&data->end_mtx.m30);
             }
@@ -1732,7 +1733,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
           BuildItAnimPiece *piece =
               BUILDIT_PIECES(buildit)[buildit->built_object_count];
           if (previous_timer == buildit->step_duration) {
-            AddGameDebris((APIDEBRISSYS_s *)world->p138,
+            AddGameDebris(world->debris_sys,
                           g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)],
                           NuSpecialGetDrawPos((nuhspecial_s *)&piece->special));
           }
@@ -1768,7 +1769,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
             for (i = 0; i < buildit->anim_object_count; ++i) {
               BuildItAnimData *data = BUILDIT_PIECES(buildit)[i]->data;
               AddGameDebris(
-                  (APIDEBRISSYS_s *)world->p138,
+                  world->debris_sys,
                   g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)],
                   (nuvec_s *)&data->end_mtx.m30);
             }
@@ -1808,7 +1809,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
           BuildItAnimPiece *piece =
               BUILDIT_PIECES(buildit)[buildit->built_object_count];
           if (previous_timer == buildit->step_duration) {
-            AddGameDebris((APIDEBRISSYS_s *)world->p138,
+            AddGameDebris(world->debris_sys,
                           g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)],
                           NuSpecialGetDrawPos((nuhspecial_s *)&piece->special));
           }

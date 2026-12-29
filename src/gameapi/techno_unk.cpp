@@ -197,8 +197,9 @@ i32 Grapples_Load(void *world_ptr, void *unused) {
         if (name_length > 0) {
           EdFileRead(special_name, name_length);
           special_name[name_length] = '\0';
-          NuSpecialFind(world->scn140, &world->grapples[index].display_special,
-                        special_name, 1);
+          NuSpecialFind(world->current_gscn,
+                        &world->grapples[index].display_special, special_name,
+                        1);
         }
       }
       if (version >= 8)
@@ -231,9 +232,10 @@ void *Grapples_ReserveBufferSpace(void *world_ptr) {
   world->grapples = NULL;
   world->grapple_count = 0;
   if (world->current_level->max_grapples > 0) {
-    world->buf104.addr = (world->buf104.addr + 3) & ~3;
-    world->grapples = (GRAPPLE *)world->buf104.void_ptr;
-    world->buf104.addr += world->current_level->max_grapples * sizeof(GRAPPLE);
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
+    world->grapples = (GRAPPLE *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr +=
+        world->current_level->max_grapples * sizeof(GRAPPLE);
   }
   return world->grapples;
 }
@@ -309,8 +311,8 @@ static void Grapple_Reset(GRAPPLE *grapple, nuvec_s *offset) {
   grapple->visible = 1;
   grapple->has_terrain_platform = 0;
   if (grapple->name2[0] != '\0') {
-    grapple->gizmo = GizmoFindByName(WorldInfo_CurrentlyActive()->gizmoSys2b0c,
-                                     -1, grapple->name2);
+    grapple->gizmo = GizmoFindByName(WorldInfo_CurrentlyActive()->gizmo_sys, -1,
+                                     grapple->name2);
     if (grapple->gizmo == NULL ||
         grapple->gizmo->type_id == blowup_gizmotype_id)
       return;

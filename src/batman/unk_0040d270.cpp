@@ -784,10 +784,10 @@ void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count,
 static void FUN_0040eb00(Unk40eb00Plr *plr, i32 arg) {
   u16 c = plr->chr;
   if (c == (u16)id_BATMAN || c == (u16)id_BATGIRL) {
-    AddVariableShotDebrisEffect(((Unk40eb00Mid *)WORLD->p138)->p8->e384,
+    AddVariableShotDebrisEffect(((Unk40eb00Mid *)WORLD->debris_sys)->p8->e384,
                                 (nuvec_s *)arg, 3, 0, 0);
   } else {
-    AddVariableShotDebrisEffect(((Unk40eb00Mid *)WORLD->p138)->p8->e370,
+    AddVariableShotDebrisEffect(((Unk40eb00Mid *)WORLD->debris_sys)->p8->e370,
                                 (nuvec_s *)arg, 3, 0, 0);
   }
 }
@@ -1156,8 +1156,8 @@ i32 Batarang_UpdateHint(void *hint) {
       if ((i32)WORLD->current_level == g_unk009ca7bc ||
           (i32)WORLD->current_level == g_unk009ca7c0) {
         char *area = ((char *(*)(Unk40f6a0Sys *, const char *))AISysFindArea)(
-            ((Unk40f6a0Sys *)WORLD->aiSys2bf8), "SniperArea");
-        i32 idx = (area - ((Unk40f6a0Sys *)WORLD->aiSys2bf8)->f244) >> 6;
+            ((Unk40f6a0Sys *)WORLD->aisys), "SniperArea");
+        i32 idx = (area - ((Unk40f6a0Sys *)WORLD->aisys)->f244) >> 6;
         if (area != 0) {
           if (((Unk40f6a0Obj *)player) != 0 &&
               ((1ULL << idx) & ((Unk40f6a0Obj *)player)->f278) != 0) {

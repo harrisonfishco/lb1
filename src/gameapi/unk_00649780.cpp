@@ -139,9 +139,9 @@ void *TightRopes_ReserveBufferSpace(void *world_ptr) {
   world->tightropes = NULL;
   world->tightrope_count = 0;
   if (world->current_level->max_tightropes > 0) {
-    world->buf104.addr = (world->buf104.addr + 3) & ~3;
-    world->tightropes = (TIGHTROPE *)world->buf104.void_ptr;
-    world->buf104.addr +=
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
+    world->tightropes = (TIGHTROPE *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr +=
         world->current_level->max_tightropes * sizeof(TIGHTROPE);
   }
   return world->tightropes;
@@ -551,7 +551,8 @@ void TightRopes_Draw(Unk64a130World *world, void *unused0, f32 unused1) {
       NuVecAdd(&strip[idx].p, &h, &d);
       NuVecSub(&strip[idx + 1].p, &h, &d);
       AddVariableShotDebrisEffect(
-          *(i32 *)(*(char **)((char *)WORLD->p138 + 8) + g_unk0096661c * 0x14),
+          *(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) +
+                   g_unk0096661c * 0x14),
           (nuvec_s *)&h, 8, 0, 0);
     } else {
       NuVecAdd(&strip[idx].p, &rope->end, &d);

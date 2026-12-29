@@ -92,14 +92,15 @@ static void *GizTorps_ReserveBufferSpace(void *pointer) {
   WORLDINFO_s *world = (WORLDINFO_s *)pointer;
   world->giz_torp_machine_sys = NULL;
   if (world->current_level->max_torpmachines > 0) {
-    world->buf104.addr = (world->buf104.addr + 3) & ~3u;
-    world->giz_torp_machine_sys = (GIZTORPMACHINESYS *)world->buf104.void_ptr;
-    world->buf104.addr += sizeof(GIZTORPMACHINESYS);
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3u;
+    world->giz_torp_machine_sys =
+        (GIZTORPMACHINESYS *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr += sizeof(GIZTORPMACHINESYS);
     memset(world->giz_torp_machine_sys, 0, sizeof(GIZTORPMACHINESYS));
-    world->buf104.addr = (world->buf104.addr + 3) & ~3u;
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3u;
     world->giz_torp_machine_sys->machines =
-        (GIZTORPMACHINE *)world->buf104.void_ptr;
-    world->buf104.addr +=
+        (GIZTORPMACHINE *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr +=
         world->current_level->max_torpmachines * sizeof(GIZTORPMACHINE);
     memset(world->giz_torp_machine_sys->machines, 0,
            world->current_level->max_torpmachines * sizeof(GIZTORPMACHINE));

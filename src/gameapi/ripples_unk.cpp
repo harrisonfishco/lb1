@@ -157,8 +157,8 @@ void RippleEffects_Configure(WORLDINFO_s *world, char *config) {
   NUFPAR *parser = NuFParCreateMem("rippleeffects", config, 0xffff);
   if (parser == 0)
     return;
-  world->buf104.addr = (world->buf104.addr + 3) & ~3;
-  world->ripple_effects = (RIPPLEEFFECT_s *)world->buf104.addr;
+  world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
+  world->ripple_effects = (RIPPLEEFFECT_s *)world->buffer_ptr.addr;
   RIPPLEEFFECT_s *effect = world->ripple_effects;
   NuFParPushCom(parser, RippleEffect_ConfigKeywords);
   i32 active = 0;
@@ -198,12 +198,12 @@ void RippleEffects_Configure(WORLDINFO_s *world, char *config) {
   }
   NuFParDestroy(parser);
   if (world->ripple_effect_count > 0) {
-    world->buf104.addr =
+    world->buffer_ptr.addr =
         ((u32)(world->ripple_effects + world->ripple_effect_count) + 15) & ~15;
     for (i32 i = 0; i < world->ripple_effect_count; i++)
       InitRippleMtl(world->ripple_effects[i].texture_name,
                     (MtlView439e00 **)&world->ripple_effects[i].material,
-                    &world->buf104, (void **)&world->bufEnd108);
+                    &world->buffer_ptr, (void **)&world->buffer_end);
   } else {
     world->ripple_effects = 0;
   }

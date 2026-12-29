@@ -212,10 +212,11 @@ void LoadPartFile(WORLDINFO_s *world) {
   if ((world->current_level->flags & 0xe0) == 0) {
     sprintf(path, "%s.par", world->config_file);
     if (NuFileExists(path) > 0) {
-      world->page_part = edpartLoadPage(path, 1, (nugscn_s *)world->scn140);
+      world->page_part =
+          edpartLoadPage(path, 1, (nugscn_s *)world->current_gscn);
     }
     world->part_debris_sys =
-        InitPartDebris(&world->buf104, &world->bufEnd108, 0x40,
+        InitPartDebris(&world->buffer_ptr, &world->buffer_end, 0x40,
                        part_debris_count, PDebNameList, world->page_part);
   }
 }

@@ -248,10 +248,10 @@ AILOCATOR_s *LocalGetRandomLocator(AILOCATOR_s **locators_, i32 count,
       if (clip_radius > 0.0f) {
         if (NuCameraClipTestSphere(&locators[i]->position, clip_radius,
                                    &numtx_identity) == 0) {
-          const i16 room = NuPortalWhichRoom((nugscn_s *)WORLD->scn140,
+          const i16 room = NuPortalWhichRoom((nugscn_s *)WORLD->current_gscn,
                                              &locators[i]->position);
           valid = 0;
-          if (room >= 0 && WORLD->p2ad8[room] == 0) {
+          if (room >= 0 && WORLD->rooms_visible_ptr[room] == 0) {
             valid = 1;
           }
         }
@@ -510,8 +510,8 @@ static f32 Condition_PrefersBrawling(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 // FUNCTION: LEGOBATMAN 0x0044d300
 static f32 Condition_LocatorExist(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                   AIPACKET_s *packet, char *str, void *data) {
-  if (WORLD->aiSys2bf8 != NULL && str != NULL &&
-      AIPathFindLocator(WORLD->aiSys2bf8, str) != NULL)
+  if (WORLD->aisys != NULL && str != NULL &&
+      AIPathFindLocator(WORLD->aisys, str) != NULL)
     return 1.0f;
   return 0.0f;
 }
@@ -523,8 +523,8 @@ AILOCATORSET_s *AIPathFindLocatorSet(AISYS_s *sys, char *name);
 static f32 Condition_LocatorSetExist(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                      AIPACKET_s *packet, char *str,
                                      void *data) {
-  if (WORLD->aiSys2bf8 != NULL && str != NULL &&
-      AIPathFindLocatorSet(WORLD->aiSys2bf8, str) != NULL)
+  if (WORLD->aisys != NULL && str != NULL &&
+      AIPathFindLocatorSet(WORLD->aisys, str) != NULL)
     return 1.0f;
   return 0.0f;
 }
@@ -532,7 +532,7 @@ static f32 Condition_LocatorSetExist(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 // FUNCTION: LEGOBATMAN 0x0044d380
 static void *Condition_ObstacleInit(AISYS_s *sys, char *name,
                                     AISCRIPT_s *script) {
-  return GizmoFindByName(WORLD->gizmoSys2b0c, obstacle_gizmotype_id, name);
+  return GizmoFindByName(WORLD->gizmo_sys, obstacle_gizmotype_id, name);
 }
 // GLOBAL: LEGOBATMAN 0x00967aec
 extern i32 gizspecial_gizmotype_id;
@@ -542,7 +542,7 @@ GIZMO_s *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
 // FUNCTION: LEGOBATMAN 0x0044d3b0
 static void *Condition_GizSpecialInit(AISYS_s *sys, char *name,
                                       AISCRIPT_s *script) {
-  return GizmoFindByName(WORLD->gizmoSys2b0c, gizspecial_gizmotype_id, name);
+  return GizmoFindByName(WORLD->gizmo_sys, gizspecial_gizmotype_id, name);
 }
 
 // FUNCTION: LEGOBATMAN 0x0044d3e0
@@ -550,7 +550,7 @@ static f32 Condition_ObstacleAtStart(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                      AIPACKET_s *packet, char *str,
                                      void *argument) {
   if (argument != NULL &&
-      GizmoGetOutput(WORLD->gizmoSys2b0c, (GIZMO_s *)argument, 1, 1) == 0)
+      GizmoGetOutput(WORLD->gizmo_sys, (GIZMO_s *)argument, 1, 1) == 0)
     return 1.0f;
   return 0.0f;
 }
@@ -560,7 +560,7 @@ static f32 Condition_ObstacleAtEnd(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                    AIPACKET_s *packet, char *str,
                                    void *argument) {
   if (argument != NULL &&
-      GizmoGetOutput(WORLD->gizmoSys2b0c, (GIZMO_s *)argument, 0, 1) != 0)
+      GizmoGetOutput(WORLD->gizmo_sys, (GIZMO_s *)argument, 0, 1) != 0)
     return 1.0f;
   return 0.0f;
 }
@@ -569,7 +569,7 @@ static f32 Condition_ObstacleAtEnd(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 static void *Condition_ObstaclePlayingInit(AISYS_s *sys, char *name,
                                            AISCRIPT_s *script) {
   GIZMO_s *gizmo =
-      GizmoFindByName(WORLD->gizmoSys2b0c, obstacle_gizmotype_id, name);
+      GizmoFindByName(WORLD->gizmo_sys, obstacle_gizmotype_id, name);
   return gizmo != NULL ? *(void **)gizmo : NULL;
 }
 
@@ -608,7 +608,7 @@ static f32 Condition_ObstacleLockedOpen(AISYS_s *sys,
 static void *Condition_ObstacleOpenedByPlayerInit(AISYS_s *sys, char *name,
                                                   AISCRIPT_s *script) {
   GIZMO_s *gizmo =
-      GizmoFindByName(WORLD->gizmoSys2b0c, obstacle_gizmotype_id, name);
+      GizmoFindByName(WORLD->gizmo_sys, obstacle_gizmotype_id, name);
   return gizmo != NULL ? *(void **)gizmo : NULL;
 }
 
@@ -640,7 +640,7 @@ static f32 Condition_ObstacleOpenedByEitherPlayer(AISYS_s *sys,
 
 // FUNCTION: LEGOBATMAN 0x0044d5c0
 static void *Condition_ForceInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
-  return GizmoFindByName(WORLD->gizmoSys2b0c, force_gizmotype_id, name);
+  return GizmoFindByName(WORLD->gizmo_sys, force_gizmotype_id, name);
 }
 
 // FUNCTION: LEGOBATMAN 0x0044d5f0
@@ -648,7 +648,7 @@ static f32 Condition_ForceAtStart(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                   AIPACKET_s *packet, char *str,
                                   void *argument) {
   if (argument != NULL &&
-      GizmoGetOutput(WORLD->gizmoSys2b0c, (GIZMO_s *)argument, 1, 1) == 0)
+      GizmoGetOutput(WORLD->gizmo_sys, (GIZMO_s *)argument, 1, 1) == 0)
     return 1.0f;
   return 0.0f;
 }
@@ -657,7 +657,7 @@ static f32 Condition_ForceAtStart(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 static f32 Condition_ForceAtEnd(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                 AIPACKET_s *packet, char *str, void *argument) {
   if (argument != NULL &&
-      GizmoGetOutput(WORLD->gizmoSys2b0c, (GIZMO_s *)argument, 0, 1) != 0)
+      GizmoGetOutput(WORLD->gizmo_sys, (GIZMO_s *)argument, 0, 1) != 0)
     return 1.0f;
   return 0.0f;
 }
@@ -672,7 +672,7 @@ static void *Condition_IsVisibleInit(AISYS_s *sys, char *name,
 static f32 Condition_IsVisible(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                AIPACKET_s *packet, char *str, void *argument) {
   nuhspecial_s special = {0};
-  NuSpecialFind(WORLD->scn140, &special, (char *)argument, 1);
+  NuSpecialFind(WORLD->current_gscn, &special, (char *)argument, 1);
   if (NuSpecialExistsFn(&special) != 0)
     return (f32)NuSpecialGetVisibilityFn(&special);
   return 0.0f;
@@ -713,8 +713,7 @@ extern i32 turret_gizmotype_id;
 // FUNCTION: LEGOBATMAN 0x0044d7a0
 static void *Condition_TurretAliveInit(AISYS_s *sys, char *name,
                                        AISCRIPT_s *script) {
-  GIZMO_s *gizmo =
-      GizmoFindByName(WORLD->gizmoSys2b0c, turret_gizmotype_id, name);
+  GIZMO_s *gizmo = GizmoFindByName(WORLD->gizmo_sys, turret_gizmotype_id, name);
   if (gizmo != NULL) {
     void *turret = *(void **)gizmo;
     if (turret != NULL)
@@ -1005,8 +1004,7 @@ i32 GizForce_GameObjUsingForce(GameObject_s *object, GIZFORCE_s *force);
 // FUNCTION: LEGOBATMAN 0x0044ddc0
 static void *Condition_UsingForceInit(AISYS_s *sys, char *name,
                                       AISCRIPT_s *script) {
-  GIZMO_s *gizmo =
-      GizmoFindByName(WORLD->gizmoSys2b0c, force_gizmotype_id, name);
+  GIZMO_s *gizmo = GizmoFindByName(WORLD->gizmo_sys, force_gizmotype_id, name);
   return gizmo != NULL ? *(void **)gizmo : NULL;
 }
 
@@ -1044,8 +1042,7 @@ static f32 Condition_EitherPlayerUsingForce(AISYS_s *sys,
 // FUNCTION: LEGOBATMAN 0x0044deb0
 static void *Condition_OnForcePlatformInit(AISYS_s *sys, char *name,
                                            AISCRIPT_s *script) {
-  GIZMO_s *gizmo =
-      GizmoFindByName(WORLD->gizmoSys2b0c, force_gizmotype_id, name);
+  GIZMO_s *gizmo = GizmoFindByName(WORLD->gizmo_sys, force_gizmotype_id, name);
   if (gizmo != NULL) {
     GIZFORCE_s *force = *(GIZFORCE_s **)gizmo;
     if (force != NULL && (force->runtime_flags & 0x100) != 0)
@@ -1298,7 +1295,7 @@ static void *Condition_LeverActiveInit(AISYS_s *sys, char *name,
   void *lever = NULL;
   if (name != NULL) {
     GIZMO_s *gizmo =
-        GizmoFindByName(WORLD->gizmoSys2b0c, lever_gizmotype_id, name);
+        GizmoFindByName(WORLD->gizmo_sys, lever_gizmotype_id, name);
     if (gizmo != NULL && *(void **)gizmo != NULL)
       lever = *(void **)gizmo;
   }
@@ -1325,8 +1322,7 @@ static f32 Condition_EitherPlayerWearingHelmet(AISYS_s *sys,
 // FUNCTION: LEGOBATMAN 0x0044e500
 static void *Condition_ForceCompleteInit(AISYS_s *sys, char *name,
                                          AISCRIPT_s *script) {
-  GIZMO_s *gizmo =
-      GizmoFindByName(WORLD->gizmoSys2b0c, force_gizmotype_id, name);
+  GIZMO_s *gizmo = GizmoFindByName(WORLD->gizmo_sys, force_gizmotype_id, name);
   return gizmo != NULL ? *(void **)gizmo : NULL;
 }
 
@@ -1351,7 +1347,7 @@ static f32 Condition_ForceFinished(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 // FUNCTION: LEGOBATMAN 0x0044e5a0
 static void *Condition_BuildItCompleteInit(AISYS_s *sys, char *name,
                                            AISCRIPT_s *script) {
-  return GizmoFindByName(WORLD->gizmoSys2b0c, buildit_gizmotype_id, name);
+  return GizmoFindByName(WORLD->gizmo_sys, buildit_gizmotype_id, name);
 }
 
 // FUNCTION: LEGOBATMAN 0x0044e5d0
@@ -1369,7 +1365,7 @@ static f32 Condition_BuildItComplete(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 // FUNCTION: LEGOBATMAN 0x0044e5f0
 static void *Condition_DigCompleteInit(AISYS_s *sys, char *name,
                                        AISCRIPT_s *script) {
-  return GizmoFindByName(WORLD->gizmoSys2b0c, dig_gizmotype_id, name);
+  return GizmoFindByName(WORLD->gizmo_sys, dig_gizmotype_id, name);
 }
 
 // FUNCTION: LEGOBATMAN 0x0044e620
@@ -1387,7 +1383,7 @@ static f32 Condition_DigComplete(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 // FUNCTION: LEGOBATMAN 0x0044e650
 static void *Condition_BlowupInit(AISYS_s *sys, char *name,
                                   AISCRIPT_s *script) {
-  return GizmoFindByName(WORLD->gizmoSys2b0c, blowup_gizmotype_id, name);
+  return GizmoFindByName(WORLD->gizmo_sys, blowup_gizmotype_id, name);
 }
 
 // FUNCTION: LEGOBATMAN 0x0044e680
@@ -1395,7 +1391,7 @@ static f32 Condition_BlowupBlownup(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                    AIPACKET_s *packet, char *str,
                                    void *argument) {
   if (argument != NULL &&
-      GizmoGetOutput(WORLD->gizmoSys2b0c, (GIZMO_s *)argument, 0, 1) != 0)
+      GizmoGetOutput(WORLD->gizmo_sys, (GIZMO_s *)argument, 0, 1) != 0)
     return 1.0f;
   return 0.0f;
 }
@@ -1403,8 +1399,7 @@ static f32 Condition_BlowupBlownup(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 // FUNCTION: LEGOBATMAN 0x0044e6c0
 static void *Condition_BlowupBeenPickedUpInit(AISYS_s *sys, char *name,
                                               AISCRIPT_s *script) {
-  GIZMO_s *gizmo =
-      GizmoFindByName(WORLD->gizmoSys2b0c, blowup_gizmotype_id, name);
+  GIZMO_s *gizmo = GizmoFindByName(WORLD->gizmo_sys, blowup_gizmotype_id, name);
   return gizmo != NULL ? *(void **)gizmo : NULL;
 }
 
@@ -1613,7 +1608,8 @@ extern "C" i32 FindPlatInst(i32 instance);
 static void *Condition_OnObjectInit(AISYS_s *sys, char *name,
                                     AISCRIPT_s *script) {
   nuhspecial_s special;
-  if (CurTerr != NULL && NuSpecialFind(WORLD->scn140, &special, name, 1) != 0)
+  if (CurTerr != NULL &&
+      NuSpecialFind(WORLD->current_gscn, &special, name, 1) != 0)
     return (void *)FindPlatInst(NuSpecialGetInstanceix(&special));
   return (void *)-1;
 }
@@ -2186,7 +2182,7 @@ static void *Condition_OnGrappleInit(AISYS_s *sys, char *name,
                                      AISCRIPT_s *script) {
   if (name != NULL && sys != NULL) {
     GIZMO_s *gizmo =
-        GizmoFindByName(WORLD->gizmoSys2b0c, grapple_gizmotype_id, name);
+        GizmoFindByName(WORLD->gizmo_sys, grapple_gizmotype_id, name);
     if (gizmo != NULL)
       return *(void **)gizmo;
   }
@@ -2212,7 +2208,7 @@ static void *Condition_EitherPlayerOnLedgeInit(AISYS_s *sys, char *name,
                                                AISCRIPT_s *script) {
   if (name != NULL && sys != NULL) {
     GIZMO_s *gizmo =
-        GizmoFindByName(WORLD->gizmoSys2b0c, ledge_gizmotype_id, name);
+        GizmoFindByName(WORLD->gizmo_sys, ledge_gizmotype_id, name);
     if (gizmo != NULL)
       return *(void **)gizmo;
   }
@@ -2660,7 +2656,7 @@ nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special);
 static void *Condition_AnimationFinishedInit(AISYS_s *sys, char *name,
                                              AISCRIPT_s *script) {
   nuhspecial_s special;
-  NuSpecialFind(WORLD->scn140, &special, name, 1);
+  NuSpecialFind(WORLD->current_gscn, &special, name, 1);
   return NuSpecialExistsFn(&special) != 0 ? NuSpecialGetInstAnim(&special)
                                           : NULL;
 }
@@ -2673,7 +2669,8 @@ static f32 Condition_AnimationFinished(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                        void *argument) {
   nuinstanim_s *animation = (nuinstanim_s *)argument;
   if (animation != NULL && !(animation->flags50 & 1)) {
-    void *data = WORLD->scn140->instance_animation_data[animation->anim_ix];
+    void *data =
+        WORLD->current_gscn->instance_animation_data[animation->anim_ix];
     if (data != NULL && animation->ltime >= NuAnimEndFrameOld(data))
       return 1.0f;
   }
@@ -2684,7 +2681,7 @@ static f32 Condition_AnimationFinished(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 static void *Condition_RigidAnimFrameInit(AISYS_s *sys, char *name,
                                           AISCRIPT_s *script) {
   nuhspecial_s special;
-  NuSpecialFind(WORLD->scn140, &special, name, 1);
+  NuSpecialFind(WORLD->current_gscn, &special, name, 1);
   return NuSpecialExistsFn(&special) != 0 ? NuSpecialGetInstAnim(&special)
                                           : NULL;
 }
@@ -3187,7 +3184,7 @@ extern i32 spinner_gizmotype_id;
 // FUNCTION: LEGOBATMAN 0x00450b30
 static void *Condition_EitherPlayerPushingSpinnerInit(AISYS_s *sys, char *name,
                                                       AISCRIPT_s *script) {
-  return GizmoFindByName(WORLD->gizmoSys2b0c, spinner_gizmotype_id, name);
+  return GizmoFindByName(WORLD->gizmo_sys, spinner_gizmotype_id, name);
 }
 
 // FUNCTION: LEGOBATMAN 0x00450b60
@@ -3255,7 +3252,7 @@ static f32 Condition_TakeOverTargetInTriggerArea(AISYS_s *sys,
     i32 index;
     if (area == NULL)
       area = ((AIAREA_s **)process)[0xa4 / 4];
-    index = area - ((AIAreaOwner_s *)WORLD->aiSys2bf8)->areas;
+    index = area - ((AIAreaOwner_s *)WORLD->aisys)->areas;
     if (packet->owner->obj != NULL)
       target = packet->owner->obj->takeover_target;
     if (((AISysPlayer1_s *)sys)->player_1 != NULL && target != NULL &&
@@ -3880,7 +3877,7 @@ static f32 Condition_OpponentRangeY(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 // FUNCTION: LEGOBATMAN 0x00451ec0
 static void *Condition_GizmoOutputInit(AISYS_s *sys, char *name,
                                        AISCRIPT_s *script) {
-  return name != NULL ? GizmoFindByName(WORLD->gizmoSys2b0c, -1, name) : NULL;
+  return name != NULL ? GizmoFindByName(WORLD->gizmo_sys, -1, name) : NULL;
 }
 
 // FUNCTION: LEGOBATMAN 0x00451f00
@@ -3888,7 +3885,7 @@ static f32 Condition_GizmoOutput0(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                   AIPACKET_s *packet, char *str,
                                   void *argument) {
   if (argument != NULL)
-    return (f32)(u32)GizmoGetOutput(WORLD->gizmoSys2b0c, (GIZMO_s *)argument, 0,
+    return (f32)(u32)GizmoGetOutput(WORLD->gizmo_sys, (GIZMO_s *)argument, 0,
                                     1);
   return 0.0f;
 }
@@ -3898,7 +3895,7 @@ static f32 Condition_GizmoOutput1(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                   AIPACKET_s *packet, char *str,
                                   void *argument) {
   if (argument != NULL)
-    return (f32)(u32)GizmoGetOutput(WORLD->gizmoSys2b0c, (GIZMO_s *)argument, 1,
+    return (f32)(u32)GizmoGetOutput(WORLD->gizmo_sys, (GIZMO_s *)argument, 1,
                                     1);
   return 0.0f;
 }
@@ -3908,7 +3905,7 @@ static f32 Condition_GizmoOutput2(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                   AIPACKET_s *packet, char *str,
                                   void *argument) {
   if (argument != NULL)
-    return (f32)(u32)GizmoGetOutput(WORLD->gizmoSys2b0c, (GIZMO_s *)argument, 2,
+    return (f32)(u32)GizmoGetOutput(WORLD->gizmo_sys, (GIZMO_s *)argument, 2,
                                     1);
   return 0.0f;
 }
@@ -3918,7 +3915,7 @@ static f32 Condition_GizmoOutput3(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                   AIPACKET_s *packet, char *str,
                                   void *argument) {
   if (argument != NULL)
-    return (f32)(u32)GizmoGetOutput(WORLD->gizmoSys2b0c, (GIZMO_s *)argument, 3,
+    return (f32)(u32)GizmoGetOutput(WORLD->gizmo_sys, (GIZMO_s *)argument, 3,
                                     1);
   return 0.0f;
 }
@@ -3926,7 +3923,7 @@ static f32 Condition_GizmoOutput3(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 // FUNCTION: LEGOBATMAN 0x00452040
 static void *Condition_GizmoVisibilityInit(AISYS_s *sys, char *name,
                                            AISCRIPT_s *script) {
-  return name != NULL ? GizmoFindByName(WORLD->gizmoSys2b0c, -1, name) : NULL;
+  return name != NULL ? GizmoFindByName(WORLD->gizmo_sys, -1, name) : NULL;
 }
 
 // FUNCTION: LEGOBATMAN 0x00452080
@@ -3934,7 +3931,7 @@ static f32 Condition_GizmoVisibility(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                      AIPACKET_s *packet, char *str,
                                      void *argument) {
   if (argument != NULL)
-    return (f32)GizmoGetVisibility(WORLD->gizmoSys2b0c, (GIZMO_s *)argument);
+    return (f32)GizmoGetVisibility(WORLD->gizmo_sys, (GIZMO_s *)argument);
   return 0.0f;
 }
 
@@ -4402,7 +4399,7 @@ static f32 Condition_AlertRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 // FUNCTION: LEGOBATMAN 0x00452de0
 static void *Condition_LocatorSetIsInit(AISYS_s *sys, char *name,
                                         AISCRIPT_s *script) {
-  return name != NULL ? AIPathFindLocatorSet(WORLD->aiSys2bf8, name) : NULL;
+  return name != NULL ? AIPathFindLocatorSet(WORLD->aisys, name) : NULL;
 }
 
 // FUNCTION: LEGOBATMAN 0x00452e10
@@ -5352,7 +5349,7 @@ static i32 Action_Kill(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         if (creature_set < 0 || creature_set > 16)
           creature_set = 0;
       } else if ((value = NuStrIStr(args[i], "area=")) != NULL) {
-        area = AISysFindArea(WORLD->aiSys2bf8, value + 5);
+        area = AISysFindArea(WORLD->aisys, value + 5);
       }
     }
     if (all_ai) {
@@ -5753,7 +5750,7 @@ static i32 Action_SetLocatorSet(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     for (i32 i = 0; i < argc; i++) {
       char *s = NuStrIStr(args[i], "name=");
       if (s != 0) {
-        process->locator_set = AIPathFindLocatorSet(WORLD->aiSys2bf8, s + 5);
+        process->locator_set = AIPathFindLocatorSet(WORLD->aisys, s + 5);
       } else if (NuStrICmp(args[i], "from_current_loc") == 0) {
         AILOCATOR_s *locator = process->locator;
         if (locator != 0) {
@@ -6094,7 +6091,7 @@ static i32 Action_SnapToPosition(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       }
     } else if ((value = NuStrIStr(args[i], "special_xz")) != NULL) {
       char *name = value + NuStrLen("special_xz") + 1;
-      NuSpecialFind(world->scn140, &special, name, 0);
+      NuSpecialFind(world->current_gscn, &special, name, 0);
       if (NuSpecialExistsFn(&special)) {
         nuvec_s *p = NuSpecialGetDrawPos(&special);
         pos.x = p->x;
@@ -6102,7 +6099,7 @@ static i32 Action_SnapToPosition(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       }
     } else if ((value = NuStrIStr(args[i], "special")) != NULL) {
       char *name = value + NuStrLen("special") + 1;
-      NuSpecialFind(world->scn140, &special, name, 0);
+      NuSpecialFind(world->current_gscn, &special, name, 0);
       if (NuSpecialExistsFn(&special)) {
         nuvec_s *p = NuSpecialGetDrawPos(&special);
         pos.x = p->x;
@@ -7016,7 +7013,7 @@ static i32 Action_EngageObject(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
       if (nearest != 0) {
         nuhspecial_s specials[50];
         i32 special_count =
-            NuSpecialFindSubstr(WORLD->scn140, specials, name, 50, 0);
+            NuSpecialFindSubstr(WORLD->current_gscn, specials, name, 50, 0);
         if (special_count != 0) {
           f32 nearest_distance = 1.0e9f;
           nuvec_s difference;
@@ -7031,7 +7028,7 @@ static i32 Action_EngageObject(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
           }
         }
       } else {
-        if (NuSpecialFind(WORLD->scn140, &special, name, 1) != 0) {
+        if (NuSpecialFind(WORLD->current_gscn, &special, name, 1) != 0) {
           processor->action_data_3 = NuSpecialGetDrawPos(&special);
         }
       }
@@ -7573,7 +7570,7 @@ static i32 Action_SetSpline(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     for (index = 0; index < argc; ++index) {
       value = NuStrIStr(args[index], "spline=");
       if (value != 0) {
-        spline = NuSplineFind(WORLD->scn140, value + 7);
+        spline = NuSplineFind(WORLD->current_gscn, value + 7);
       } else if (NuStrICmp(args[index], "looping") == 0) {
         looping = 1;
       }
@@ -7770,7 +7767,7 @@ static i32 Action_CreateRailCreature(AISYS_s *sys, AISCRIPTPROCESS_s *process,
             passenger = ((GlobalTypeFn_0045c1d0)g_unk00ad68fc)(passenger);
         }
       } else if ((value = NuStrIStr(args[i], "obj")) != NULL) {
-        NuSpecialFind(world->scn140, &special, value + 4, 0);
+        NuSpecialFind(world->current_gscn, &special, value + 4, 0);
       } else if ((value = NuStrIStr(args[i], "scriptname")) != NULL) {
         value += NuStrLen("scriptname") + 1;
         NuStrNCpy(name, value, 0x40);
@@ -7833,10 +7830,10 @@ static i32 Action_SelectRandomSpline(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     for (index = 0; index < argc; ++index) {
       value = NuStrIStr(args[index], "splines=");
       if (value != NULL) {
-        count += NuSplineFindAllBeg(WORLD->scn140, value + 8, &splines[count],
-                                    32 - count);
+        count += NuSplineFindAllBeg(WORLD->current_gscn, value + 8,
+                                    &splines[count], 32 - count);
       } else if ((value = NuStrIStr(args[index], "spline=")) != NULL) {
-        spline = NuSplineFind(WORLD->scn140, value + 7);
+        spline = NuSplineFind(WORLD->current_gscn, value + 7);
         if (spline != NULL && count < 32) {
           splines[count++] = spline;
         }
@@ -7974,13 +7971,14 @@ static i32 Action_CreateSplineCreatures(AISYS_s *sys,
         use_selected = 1;
       } else if ((value = NuStrIStr(args[i], "splines=")) != NULL) {
         spline_count +=
-            NuSplineFindAllBeg(WORLD->scn140, value + 8, &splines[spline_count],
-                               32 - spline_count);
+            NuSplineFindAllBeg(WORLD->current_gscn, value + 8,
+                               &splines[spline_count], 32 - spline_count);
       } else if (NuStrIStr(args[i], "spline=myspline") != NULL) {
         if (process->unknown_ac != NULL)
           splines[spline_count++] = (struct nugspline_s *)process->unknown_ac;
       } else if ((value = NuStrIStr(args[i], "spline=")) != NULL) {
-        struct nugspline_s *found = NuSplineFind(WORLD->scn140, value + 7);
+        struct nugspline_s *found =
+            NuSplineFind(WORLD->current_gscn, value + 7);
         if (found != NULL && spline_count < 32)
           splines[spline_count++] = found;
       } else if ((value = NuStrIStr(args[i], "x_offset=")) != NULL) {
@@ -8557,7 +8555,7 @@ static i32 Action_AddPart(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     for (i32 i = 0; i < argc; i++) {
       char *s = NuStrIStr(args[i], "name");
       if (s != 0)
-        NuSpecialFind(WORLD->scn140, &special, s + 5, 1);
+        NuSpecialFind(WORLD->current_gscn, &special, s + 5, 1);
       else if ((s = NuStrIStr(args[i], "x")) != 0)
         pos.x = AIParamToFloat(process, s + 2);
       else if ((s = NuStrIStr(args[i], "y")) != 0)
@@ -8783,7 +8781,7 @@ static i32 Action_LaunchGuidedMissile(AISYS_s *sys,
     for (index = 0; index < count; ++index) {
       value = NuStrIStr(params[index], "from=");
       if (value != NULL) {
-        NuSpecialFind(WORLD->scn140, &source, value + 5, 1);
+        NuSpecialFind(WORLD->current_gscn, &source, value + 5, 1);
       } else if ((value = NuStrIStr(params[index], "dx=")) != NULL) {
         offset.x = AIParamToFloat(processor, value + 3);
       } else if ((value = NuStrIStr(params[index], "dy=")) != NULL) {
@@ -9188,7 +9186,7 @@ i32 Action_SetVisibility(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     for (i32 i = 0; i < argc; i++) {
       char *s = NuStrIStr(args[i], "name");
       if (s != 0)
-        NuSpecialFind(WORLD->scn140, &special, s + 5, 1);
+        NuSpecialFind(WORLD->current_gscn, &special, s + 5, 1);
       else if (NuStrIStr(args[i], "FALSE") != 0)
         visible = 0;
     }
@@ -9215,7 +9213,7 @@ i32 Action_SpecialObjSetPos(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     for (i32 i = 0; i < argc; i++) {
       char *s = NuStrIStr(args[i], "name");
       if (s != 0)
-        NuSpecialFind(WORLD->scn140, &special, s + 5, 1);
+        NuSpecialFind(WORLD->current_gscn, &special, s + 5, 1);
       else if ((s = NuStrIStr(args[i], "x=")) != 0)
         pos.x = AIParamToFloat(process, s + 2);
       else if ((s = NuStrIStr(args[i], "y=")) != 0)
@@ -9305,14 +9303,12 @@ static i32 Action_AddDebris(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     if (pos.x != 1000000000.0 && pos.y != 1000000000.0 &&
         pos.z != 1000000000.0) {
       AddFiniteShotDebrisEffect(
-          &handle, ((APIDEBRISSYS_s *)WORLD->p138)->entries[type].effect, &pos,
-          1);
+          &handle, WORLD->debris_sys->entries[type].effect, &pos, 1);
       return 1;
     }
     if (obj != 0)
       AddFiniteShotDebrisEffect(
-          &handle, ((APIDEBRISSYS_s *)WORLD->p138)->entries[type].effect,
-          &obj->v80, 1);
+          &handle, WORLD->debris_sys->entries[type].effect, &obj->v80, 1);
   }
   return 1;
 }
@@ -9435,7 +9431,7 @@ static i32 Action_SetLevelPath(AISYS_s *sys, AISCRIPTPROCESS_s *process,
           AISysCharacterSetPath(
               (AIPACKET_s *)obj->process290,
               (AIPATH_s *)(((SetPathAISys_s *)sys)->path_sys->active_path));
-          AISysGetCharacterPathPos(WORLD->aiSys2bf8, obj,
+          AISysGetCharacterPathPos(WORLD->aisys, obj,
                                    (AIPACKET_s *)obj->process290, 0xff,
                                    obj->b24d);
         }
@@ -9715,8 +9711,8 @@ static i32 Action_CnxController(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
 
     controller =
         FUN_00447fb0((Ai447fb0System *)WORLD->ai_path_cnx_control_sys,
-                     (Ai447fb0Ai *)WORLD->aiSys2bf8, path, from, to,
-                     target_type, target_name, fake_animation_id, gizmo_output);
+                     (Ai447fb0Ai *)WORLD->aisys, path, from, to, target_type,
+                     target_name, fake_animation_id, gizmo_output);
     if (controller != NULL) {
       controller->on_flags = on_flags;
       controller->off_flags = off_flags;
@@ -9797,19 +9793,19 @@ static i32 Action_CnxHelper(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     } else if ((value = NuStrIStr(params[i], "grapple=")) != NULL) {
       value += NuStrLen("grapple=");
       GIZMO_s *gizmo =
-          GizmoFindByName(WORLD->gizmoSys2b0c, grapple_gizmotype_id, value);
+          GizmoFindByName(WORLD->gizmo_sys, grapple_gizmotype_id, value);
       if (gizmo != NULL)
         grapple = gizmo->object;
     } else if ((value = NuStrIStr(params[i], "ledge1")) != NULL) {
       value += NuStrLen("ledge1") + 1;
       GIZMO_s *gizmo =
-          GizmoFindByName(WORLD->gizmoSys2b0c, ledge_gizmotype_id, value);
+          GizmoFindByName(WORLD->gizmo_sys, ledge_gizmotype_id, value);
       if (gizmo != NULL)
         ledge1 = gizmo->object;
     } else if ((value = NuStrIStr(params[i], "ledge2")) != NULL) {
       value += NuStrLen("ledge2") + 1;
       GIZMO_s *gizmo =
-          GizmoFindByName(WORLD->gizmoSys2b0c, ledge_gizmotype_id, value);
+          GizmoFindByName(WORLD->gizmo_sys, ledge_gizmotype_id, value);
       if (gizmo != NULL)
         ledge2 = gizmo->object;
     } else if ((value = NuStrIStr(params[i], "ledge_dir")) != NULL) {
@@ -9935,8 +9931,8 @@ static i32 Action_SetPath(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     }
     if (obj != NULL && path != NULL) {
       AISysCharacterSetPath((AIPACKET_s *)obj->process290, (AIPATH_s *)path);
-      AISysGetCharacterPathPos(WORLD->aiSys2bf8, obj,
-                               (AIPACKET_s *)obj->process290, 0xff, 1);
+      AISysGetCharacterPathPos(WORLD->aisys, obj, (AIPACKET_s *)obj->process290,
+                               0xff, 1);
     }
   }
   return 1;
@@ -9976,8 +9972,7 @@ static i32 Action_GoToLevelPath(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       SetPathAIPath_s *active = ((SetPathAISys_s *)sys)->path_sys->active_path;
       if ((SetPathAIPath_s *)packet->path_info.path != active) {
         AISysCharacterSetPath(packet, (AIPATH_s *)active);
-        AISysGetCharacterPathPos(WORLD->aiSys2bf8,
-                                 (GameObject_s *)packet->owner,
+        AISysGetCharacterPathPos(WORLD->aisys, (GameObject_s *)packet->owner,
                                  (AIPACKET_s *)packet, 0xff, 1);
       }
       return 1;
@@ -10245,8 +10240,8 @@ static i32 Action_AlwaysTriggerObstacle(AISYS_s *sys,
       for (i32 i = 0; i < argc; i++) {
         char *s = NuStrIStr(args[i], "name=");
         if (s != 0) {
-          GIZMO_s *gizmo = GizmoFindByName(WORLD->gizmoSys2b0c,
-                                           obstacle_gizmotype_id, s + 5);
+          GIZMO_s *gizmo =
+              GizmoFindByName(WORLD->gizmo_sys, obstacle_gizmotype_id, s + 5);
           if (gizmo != 0)
             obstacle = (GIZOBSTACLE_s *)gizmo->object;
         } else if (NuStrICmp(args[i], "FALSE") == 0) {
@@ -10271,8 +10266,8 @@ static i32 Action_CanTriggerObstacle(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       for (i32 i = 0; i < argc; i++) {
         char *s = NuStrIStr(args[i], "name=");
         if (s != 0) {
-          GIZMO_s *gizmo = GizmoFindByName(WORLD->gizmoSys2b0c,
-                                           obstacle_gizmotype_id, s + 5);
+          GIZMO_s *gizmo =
+              GizmoFindByName(WORLD->gizmo_sys, obstacle_gizmotype_id, s + 5);
           if (gizmo != 0)
             obstacle = (GIZOBSTACLE_s *)gizmo->object;
         } else if (NuStrICmp(args[i], "FALSE") == 0) {
@@ -10299,7 +10294,7 @@ static i32 Action_StopObstacleLooping(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       char *s = NuStrIStr(args[i], "name=");
       if (s != 0) {
         GIZMO_s *gizmo =
-            GizmoFindByName(WORLD->gizmoSys2b0c, obstacle_gizmotype_id, s + 5);
+            GizmoFindByName(WORLD->gizmo_sys, obstacle_gizmotype_id, s + 5);
         if (gizmo != 0)
           obstacle = (GIZOBSTACLE_s *)gizmo->object;
       } else if (NuStrICmp(args[i], "FALSE") == 0) {
@@ -10330,8 +10325,8 @@ static i32 Action_PlayGizObstacle(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     for (i32 index = 0; index < argc; ++index) {
       char *value = NuStrIStr(args[index], "name=");
       if (value != 0) {
-        GIZMO_s *gizmo = GizmoFindByName(WORLD->gizmoSys2b0c,
-                                         obstacle_gizmotype_id, value + 5);
+        GIZMO_s *gizmo =
+            GizmoFindByName(WORLD->gizmo_sys, obstacle_gizmotype_id, value + 5);
         if (gizmo != 0)
           obstacle = (GIZOBSTACLE_s *)gizmo->object;
       } else if (NuStrICmp(args[index], "backwards") == 0) {
@@ -10381,7 +10376,7 @@ static i32 Action_PlayGizSpecial(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     for (i32 index = 0; index < argc; ++index) {
       char *value = NuStrIStr(args[index], "name=");
       if (value != 0) {
-        GIZMO_s *gizmo = GizmoFindByName(WORLD->gizmoSys2b0c,
+        GIZMO_s *gizmo = GizmoFindByName(WORLD->gizmo_sys,
                                          gizspecial_gizmotype_id, value + 5);
         if (gizmo != 0)
           special = (GIZSPECIAL_s *)gizmo->object;
@@ -10989,7 +10984,7 @@ static i32 Action_TakeDamage(AISYS_s *sys, AISCRIPTPROCESS_s *process,
           damage = (i32)AIParamToFloat(process, value + 7);
         } else if ((value = NuStrIStr(params[i], "PlayersInTriggerArea=")) !=
                    NULL) {
-          area = AISysFindArea(WORLD->aiSys2bf8, value + 21);
+          area = AISysFindArea(WORLD->aisys, value + 21);
         } else if ((value = NuStrIStr(params[i], "PlayersInRange=")) != NULL) {
           range = AIParamToFloat(process, value + 15);
         } else if (NuStrIStr(params[i], "opponent") != NULL) {
@@ -11100,7 +11095,7 @@ static i32 Action_UseForce(AISYS_s *sys, AISCRIPTPROCESS_s *process,
             name = params[i];
           if (name != 0 && candidate_count < 16) {
             GIZMO_s *gizmo =
-                GizmoFindByName(WORLD->gizmoSys2b0c, force_gizmotype_id, name);
+                GizmoFindByName(WORLD->gizmo_sys, force_gizmotype_id, name);
             if (gizmo != 0 && gizmo->object != 0) {
               force = (GIZFORCE_s *)gizmo->object;
               candidates[candidate_count] = force;
@@ -11153,8 +11148,8 @@ static i32 Action_TriggerBlowUp(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     for (i = 0; i < argc; i++) {
       char *value = NuStrIStr(args[i], "name=");
       if (value != NULL) {
-        GIZMO_s *gizmo = GizmoFindByName(WORLD->gizmoSys2b0c,
-                                         blowup_gizmotype_id, value + 5);
+        GIZMO_s *gizmo =
+            GizmoFindByName(WORLD->gizmo_sys, blowup_gizmotype_id, value + 5);
         if (gizmo != NULL)
           blowup = (GIZMOBLOWUP_s *)gizmo->object;
       }
@@ -11806,7 +11801,7 @@ i32 Action_DynamicCameraCut(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                  NULL) {
         flags |= 0x2000;
         value += NuStrLen("attach_to_spline=");
-        spline = NuSplineFind(WORLD->scn140, value);
+        spline = NuSplineFind(WORLD->current_gscn, value);
       } else if ((value = NuStrIStr(params[index], "spline_dist_offset=")) !=
                  NULL) {
         flags |= 0x4000;
@@ -11943,12 +11938,12 @@ i32 Action_DynamicCameraCut(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         target = &object->v80;
       }
     } else if (target_object != NULL) {
-      if (NuSpecialFind(WORLD->scn140, &special, target_object, 1) != 0) {
+      if (NuSpecialFind(WORLD->current_gscn, &special, target_object, 1) != 0) {
         target = NuSpecialGetDrawPos(&special);
       }
     } else if (target_blowup != NULL) {
-      GIZMO_s *gizmo = GizmoFindByName(WORLD->gizmoSys2b0c, blowup_gizmotype_id,
-                                       target_blowup);
+      GIZMO_s *gizmo =
+          GizmoFindByName(WORLD->gizmo_sys, blowup_gizmotype_id, target_blowup);
       if (gizmo != NULL) {
         target = (nuvec_s *)((u8 *)gizmo->object + 0x58);
       }
@@ -12275,7 +12270,7 @@ static i32 Action_TurnToFaceOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         process->action_data_1 = 1;
       } else if ((s = NuStrIStr(args[i], "turret")) != 0) {
         GIZMO_s *gizmo =
-            GizmoFindByName(WORLD->gizmoSys2b0c, turret_gizmotype_id, s + 7);
+            GizmoFindByName(WORLD->gizmo_sys, turret_gizmotype_id, s + 7);
         if (gizmo != 0 && gizmo->object != 0)
           process->action_data_3 = gizmo->object;
       } else {
@@ -12927,7 +12922,7 @@ i32 Action_PullLever(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       char *name = NuStrIStr(args[i], "lever=");
       if (name != NULL) {
         GIZMO_s *gizmo =
-            GizmoFindByName(WORLD->gizmoSys2b0c, lever_gizmotype_id, name + 6);
+            GizmoFindByName(WORLD->gizmo_sys, lever_gizmotype_id, name + 6);
         if (gizmo == NULL || gizmo->object == NULL) {
           continue;
         }
@@ -13017,7 +13012,7 @@ i32 Action_UsePanel(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         continue;
       }
       GIZMO_s *gizmo =
-          GizmoFindByName(WORLD->gizmoSys2b0c, panel_gizmotype_id, name + 5);
+          GizmoFindByName(WORLD->gizmo_sys, panel_gizmotype_id, name + 5);
       if (gizmo == NULL || gizmo->object == NULL) {
         continue;
       }
@@ -13073,7 +13068,7 @@ i32 Action_UseTechno(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       if (s == 0)
         continue;
       GIZMO_s *gizmo =
-          GizmoFindByName(WORLD->gizmoSys2b0c, techno_gizmotype_id, s + 5);
+          GizmoFindByName(WORLD->gizmo_sys, techno_gizmotype_id, s + 5);
       if (gizmo == 0 || gizmo->object == 0)
         continue;
       TECHNO_s *techno = (TECHNO_s *)gizmo->object;
@@ -13126,7 +13121,7 @@ i32 Action_UseGrapple(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       char *s;
       if ((s = NuStrIStr(args[i], "name=")) != NULL) {
         GIZMO_s *gizmo =
-            GizmoFindByName(WORLD->gizmoSys2b0c, grapple_gizmotype_id, s + 5);
+            GizmoFindByName(WORLD->gizmo_sys, grapple_gizmotype_id, s + 5);
         void *object;
         if (gizmo != NULL && (object = gizmo->object) != NULL) {
           process->action_data_3 = object;
@@ -13234,7 +13229,7 @@ i32 Action_UseLedge(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       char *s = NuStrIStr(args[i], "name=");
       if (s != 0) {
         GIZMO_s *gizmo =
-            GizmoFindByName(WORLD->gizmoSys2b0c, ledge_gizmotype_id, s + 5);
+            GizmoFindByName(WORLD->gizmo_sys, ledge_gizmotype_id, s + 5);
         if (gizmo != 0 && gizmo->object != 0) {
           ledge = (u8 *)(process->action_data_3 = gizmo->object);
         }
@@ -13349,7 +13344,7 @@ i32 Action_PickUpItem(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       if (s != 0) {
         if (ncand < 4) {
           GIZMO_s *gizmo =
-              GizmoFindByName(WORLD->gizmoSys2b0c, blowup_gizmotype_id, s + 5);
+              GizmoFindByName(WORLD->gizmo_sys, blowup_gizmotype_id, s + 5);
           if (gizmo != 0) {
             GIZMOBLOWUP_s *b = (GIZMOBLOWUP_s *)gizmo->object;
             if ((b->sa8 & 4) && !(b->flags & 1) && (b->flags & 0x4000) &&
@@ -13360,7 +13355,7 @@ i32 Action_PickUpItem(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       } else if ((s = NuStrIStr(args[i], "itemforce=")) != 0) {
         if (ncand < 4) {
           GIZMO_s *gizmo =
-              GizmoFindByName(WORLD->gizmoSys2b0c, blowup_gizmotype_id, s + 10);
+              GizmoFindByName(WORLD->gizmo_sys, blowup_gizmotype_id, s + 10);
           if (gizmo != 0) {
             GIZMOBLOWUP_s *b = (GIZMOBLOWUP_s *)gizmo->object;
             b->sa8 |= 4;
@@ -13642,7 +13637,7 @@ i32 Action_GetLocatorFromSet(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   if (object == NULL)
     return 1;
   if (set_name != NULL)
-    locator_set = AIPathFindLocatorSet(WORLD->aiSys2bf8, set_name);
+    locator_set = AIPathFindLocatorSet(WORLD->aisys, set_name);
   if (locator_set == NULL)
     return 1;
 
@@ -13837,8 +13832,8 @@ static i32 Action_LinkTurretToController(AISYS_s *sys,
     for (i32 i = 0; i < argc; i++) {
       char *value = NuStrIStr(args[i], "turret=");
       if (value != NULL) {
-        GIZMO_s *gizmo = GizmoFindByName(WORLD->gizmoSys2b0c,
-                                         turret_gizmotype_id, value + 7);
+        GIZMO_s *gizmo =
+            GizmoFindByName(WORLD->gizmo_sys, turret_gizmotype_id, value + 7);
         if (gizmo != NULL && gizmo->object != NULL)
           turret = (GIZTURRET_s *)gizmo->object;
       } else if ((value = NuStrIStr(args[i], "controller=")) != NULL) {
@@ -14498,8 +14493,8 @@ static i32 Action_ThrowDetonator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       } else if ((value = NuStrIStr(params[i], "opponent=")) != NULL) {
         opponent = GetNamedGameObject(sys, value + 9);
       } else if ((value = NuStrIStr(params[i], "blowup=")) != NULL) {
-        GIZMO_s *gizmo = GizmoFindByName(WORLD->gizmoSys2b0c,
-                                         blowup_gizmotype_id, value + 7);
+        GIZMO_s *gizmo =
+            GizmoFindByName(WORLD->gizmo_sys, blowup_gizmotype_id, value + 7);
         if (gizmo != NULL)
           blowup = (BlowupTarget_s *)gizmo->object;
       } else if (NuStrICmp(params[i], "explode_on_impact") == 0) {
@@ -14626,7 +14621,7 @@ static i32 Action_AddScriptProcessor(AISYS_s *system,
     for (index = 0; index < count; ++index) {
       if ((value = NuStrIStr(params[index], "script=")) != NULL) {
         value += 7;
-        if (AIScriptFind(WORLD->aiSys2bf8, value, 0, 1, 1) != NULL) {
+        if (AIScriptFind(WORLD->aisys, value, 0, 1, 1) != NULL) {
           script_name = value;
         }
       } else if ((value = NuStrIStr(params[index], "name=")) != NULL) {
@@ -14643,7 +14638,7 @@ static i32 Action_AddScriptProcessor(AISYS_s *system,
           set = 0;
         }
       } else if ((value = NuStrIStr(params[index], "spline=")) != NULL) {
-        spline = NuSplineFind(WORLD->scn140, value + 7);
+        spline = NuSplineFind(WORLD->current_gscn, value + 7);
       } else if ((value = NuStrIStr(params[index], "param")) != NULL) {
         if (override_count < 4) {
           NuStrNCpy(override_names[override_count], value + 6,
@@ -14690,7 +14685,7 @@ static i32 Action_AddScriptProcessor(AISYS_s *system,
         }
       }
       ++WORLD->processor_count;
-      GizmoSysAddGizmos(WORLD->gizmoSys2b0c, (GIZFLOW_s *)WORLD->p2b10, WORLD);
+      GizmoSysAddGizmos(WORLD->gizmo_sys, (GIZFLOW_s *)WORLD->p2b10, WORLD);
     }
   }
   return 1;
@@ -14762,7 +14757,7 @@ static i32 Action_SetUseOneAtOnce(AISYS_s *sys, AISCRIPTPROCESS_s *process,
           if (NuStrICmp(value, "myself") == 0 && packet != NULL)
             obj = packet->owner->obj;
           else
-            obj = GetNamedGameObjectInl(WORLD->aiSys2bf8, value);
+            obj = GetNamedGameObjectInl(WORLD->aisys, value);
         } else if (NuStrICmp(args[i], "FALSE") == 0) {
           enabled = 0;
         }
@@ -14858,15 +14853,15 @@ static i32 Action_SetTechnoComplete(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       if ((s = NuStrIStr(args[i], "techno"))) {
         s = s + NuStrLen("techno") + 1;
         GIZMO_s *gizmo = GizmoFindByName(
-            WORLD->gizmoSys2b0c,
-            GizmoGetTypeIDByName(WORLD->gizmoSys2b0c, "Techno"), s);
+            WORLD->gizmo_sys, GizmoGetTypeIDByName(WORLD->gizmo_sys, "Techno"),
+            s);
         if (gizmo != 0 && gizmo->object != 0)
           techno = (TECHNO_s *)gizmo->object;
       } else if (!NuStrICmp(args[i], "FALSE")) {
         complete = 0;
       } else if ((s = NuStrIStr(args[i], "controlling"))) {
         s = s + NuStrLen("controlling") + 1;
-        obj = GetNamedGameObjectInl(WORLD->aiSys2bf8, s);
+        obj = GetNamedGameObjectInl(WORLD->aisys, s);
       }
     }
     if (obj)
@@ -15081,13 +15076,13 @@ static i32 Action_GizmoActivate(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       char *s = NuStrIStr(args[i], "name=");
       if (s != 0) {
         s += NuStrLen("name=");
-        gizmo = GizmoFindByName(WORLD->gizmoSys2b0c, -1, s);
+        gizmo = GizmoFindByName(WORLD->gizmo_sys, -1, s);
       } else if (NuStrICmp(args[i], "FALSE") == 0) {
         active = 0;
       }
     }
     if (gizmo != 0)
-      GizmoActivate(WORLD->gizmoSys2b0c, gizmo, active, 1);
+      GizmoActivate(WORLD->gizmo_sys, gizmo, active, 1);
   }
   return 1;
 }
@@ -15105,13 +15100,13 @@ static i32 Action_GizmoSetVisibility(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       char *s = NuStrIStr(args[i], "name=");
       if (s != 0) {
         s += NuStrLen("name=");
-        gizmo = GizmoFindByName(WORLD->gizmoSys2b0c, -1, s);
+        gizmo = GizmoFindByName(WORLD->gizmo_sys, -1, s);
       } else if (NuStrICmp(args[i], "FALSE") == 0) {
         visible = 0;
       }
     }
     if (gizmo != 0)
-      GizmoSetVisibility(WORLD->gizmoSys2b0c, gizmo, visible, 1);
+      GizmoSetVisibility(WORLD->gizmo_sys, gizmo, visible, 1);
   }
   return 1;
 }
@@ -16046,7 +16041,7 @@ static i32 Action_AttachNodeToPlatform(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     if (node_name != 0) {
       AIPATHNODE_s *node = AIPathFindNode(sys, path, node_name);
       if (node != 0) {
-        NuSpecialFind(world->scn140, &special, platform_name, 0);
+        NuSpecialFind(world->current_gscn, &special, platform_name, 0);
         if (NuSpecialExistsFn(&special) != 0) {
           node->special_handle = special;
           node->has_special = 1;
@@ -16426,7 +16421,7 @@ static i32 Action_SetBallooning(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     char *s = NuStrIStr(args[i], "locator_set");
     if (s != 0) {
       s = s + NuStrLen("locator_set") + 1;
-      set = AIPathFindLocatorSet(WORLD->aiSys2bf8, s);
+      set = AIPathFindLocatorSet(WORLD->aisys, s);
     } else if (NuStrIStr(args[i], "FALSE") != 0)
       obj->b9db = -1;
   }
@@ -16511,8 +16506,8 @@ static i32 GizAction_ChangeTechnoTgt(void *unused0, void *unused1,
   }
   if (techno_name == NULL || (target_name == NULL && target_kind != -1))
     return 0;
-  gizmo = GizmoFindByName(WORLD->gizmoSys2b0c,
-                          GizmoGetTypeIDByName(WORLD->gizmoSys2b0c, "Techno"),
+  gizmo = GizmoFindByName(WORLD->gizmo_sys,
+                          GizmoGetTypeIDByName(WORLD->gizmo_sys, "Techno"),
                           techno_name);
   techno = (TechnoTgtView_s *)(gizmo != NULL ? gizmo->object : NULL);
   if (techno == NULL)
@@ -16683,7 +16678,7 @@ static i32 Action_SetSuperCounter(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     GameObject_s *obj = packet->owner->obj;
     if (obj != 0) {
       nuvec_s *pos = &obj->v80;
-      if (SuperCounter_AreaCheck(pos, WORLD->i124, (char *)g_unk00ab096c,
+      if (SuperCounter_AreaCheck(pos, WORLD->area_index, (char *)g_unk00ab096c,
                                  (char *)((u8 *)Game_ + 0x7e10), 1) == 1 &&
           g_unk009652d4 != -1)
         AddPickups(GizmoPickupSys->types[g_unk009652d4].score, 0, 0, 0, pos,
@@ -17003,7 +16998,7 @@ static i32 Action_EngageBlowup(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     process->action_timer = NuRandFloat() * process->action_data_5;
     if (name != NULL) {
       GIZMO_s *gizmo =
-          GizmoFindByName(WORLD->gizmoSys2b0c, blowup_gizmotype_id, name);
+          GizmoFindByName(WORLD->gizmo_sys, blowup_gizmotype_id, name);
       if (gizmo != NULL && gizmo->object != NULL)
         process->action_data_3 = (u8 *)gizmo->object + 0x58;
     }
@@ -17350,8 +17345,8 @@ static i32 Action_UpdatePathInfo(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       obj->b3cd = 0;
     }
     GameObjectOrigin(obj);
-    AISysGetCharacterPathPos(WORLD->aiSys2bf8, obj,
-                             (AIPACKET_s *)obj->process290, 0xff, 1);
+    AISysGetCharacterPathPos(WORLD->aisys, obj, (AIPACKET_s *)obj->process290,
+                             0xff, 1);
   }
   return 1;
 }
@@ -17480,14 +17475,14 @@ static i32 Action_CreateCreatures(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         if (NuStrICmp("myset", value) == 0) {
           locator_set = process->locator_set;
         } else {
-          locator_set = AIPathFindLocatorSet(WORLD->aiSys2bf8, value);
+          locator_set = AIPathFindLocatorSet(WORLD->aisys, value);
         }
         if (locator_set != NULL) {
           start_locator = 1;
         }
       } else if ((value = NuStrIStr(params[index], "set_locatorset=")) !=
                  NULL) {
-        locator_set = AIPathFindLocatorSet(WORLD->aiSys2bf8, value + 15);
+        locator_set = AIPathFindLocatorSet(WORLD->aisys, value + 15);
       } else if (NuStrICmp("dont_inherit_locator_set", params[index]) == 0) {
         inherit = 0;
       } else if ((value = NuStrIStr(params[index], "locator_set=")) != NULL) {
@@ -17495,7 +17490,7 @@ static i32 Action_CreateCreatures(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         if (NuStrICmp("myset", value) == 0) {
           locator_set = process->locator_set;
         } else {
-          locator_set = AIPathFindLocatorSet(WORLD->aiSys2bf8, value);
+          locator_set = AIPathFindLocatorSet(WORLD->aisys, value);
         }
         if (locator_set != NULL) {
           i32 i;
@@ -17544,7 +17539,7 @@ static i32 Action_CreateCreatures(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         }
       } else if ((value = NuStrIStr(params[index], "ledge=")) != NULL) {
         GIZMO_s *gizmo =
-            GizmoFindByName(WORLD->gizmoSys2b0c, ledge_gizmotype_id, value + 6);
+            GizmoFindByName(WORLD->gizmo_sys, ledge_gizmotype_id, value + 6);
         if (gizmo != NULL) {
           ledge = (CreateCreaturesLedge_s *)gizmo->object;
         }
