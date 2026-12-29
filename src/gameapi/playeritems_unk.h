@@ -28,3 +28,13 @@ struct EXPLOSION {
   u8 field_0x34;
   u8 pad35[3];
 };
+
+struct Unk0063a2f0Slot {
+  char pad0[8];
+  u64 flags;
+};
+
+struct Unk63a200Ent {
+  i32 a;
+  u32 flags;
+};

@@ -15,17 +15,10 @@
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec4.h"
 #include "interactivedisplaymanager_unk.h"
+#include "unk_00431950.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
-
-struct Unk004e59a0Ent {
-  i16 id;
-  u8 b2;
-  i8 b3;
-  void *area;
-  u32 f8;
-};
 typedef int (*Unk4ecaa0Fn)(int);
 
 // GLOBAL: LEGOBATMAN 0x00943cc4

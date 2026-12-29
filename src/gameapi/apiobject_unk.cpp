@@ -1,6 +1,7 @@
 // gameapi/apiobject_unk.cpp: saga keeps these in
 // legoapi/items/base/apiobject.cpp; Batman file name unproven.
 
+#include "../batman/move_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
@@ -68,10 +69,6 @@ struct APICHARSYS_s {
 struct ACTIONINFO_s {
   char *name; // 0x00
   u32 flags;  // 0x04
-};
-struct EXTRAACTIONDATA_s {
-  char *name; // 0x00
-  i32 action; // 0x04
 };
 i32 MakeLayerList_Index(CHARACTERMODEL_s *model, i16 *layers, u32 mask);
 

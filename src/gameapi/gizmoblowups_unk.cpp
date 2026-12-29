@@ -1,6 +1,8 @@
 // gameapi/gizmoblowups_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../batman/leveldata_unk.h"
+#include "../batman/unk_004fbc90.h"
+#include "../batman/unk_004ff120.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/nustring.h"
@@ -54,14 +56,6 @@ struct GIZMOBLOWUPTYPE_s {
   u8 pad107[0x10c - 0x107];
 };
 struct bolt_s;
-typedef struct TRANSFORM_TYPE_s {
-  char *name; // 0x00
-  u8 *id;     // 0x04
-} TRANSFORM_TYPE_s;
-typedef struct TORPEDO_TYPE_s {
-  char *name; // 0x00
-  u8 *id;     // 0x04
-} TORPEDO_TYPE_s;
 struct MoveObj;
 void GizmoBlowUp_PlaySfx(GIZMOBLOWUP_s *blowup, nuvec_s *position);
 

@@ -21,6 +21,7 @@
 #include "../nu2api/numath/nuvec_api.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "area_unk.h"
+#include "areaviews_unk.h"
 #include "bolt_unk.h"
 #include "timer_unk.h"
 #include <stdio.h>
@@ -138,26 +139,6 @@ struct PART_s {
 };
 
 struct nupad_s;
-
-struct AreaCharInfoView {
-  u8 pad000[0x13c];
-  u32 flags13c; // 0x13c
-  u8 pad140[0x236 - 0x140];
-  i8 b236; // 0x236
-};
-struct AreaCharDataView {
-  u8 pad00[4];
-  u32 model_flags; // 0x04
-  u8 pad08[0x24 - 8];
-  AreaCharInfoView *p24; // 0x24
-};
-struct AreaPadView {
-  nupad_s *pad0;
-};
-struct AreaDeflectView {
-  u8 pad00[0x14];
-  u8 b14; // 0x14
-};
 
 struct GameObject_s { // size 0x1648
   u8 pad000[0x54];

@@ -5,6 +5,7 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "chainnode_unk.h"
 #include "edtools/edclass_unk.h"
 #include "edtools/edref_unk.h"
 #include "emptystring_unk.h"
@@ -3898,19 +3899,6 @@ struct Unk005909e0Obj {
   u8 unknown_9c[0x5bc - 0x9c];
   u8 locked; // 0x5bc
   void Add(i32 a, u32 b, u32 c, void *src, i32 size, u8 f, u8 g);
-};
-
-struct ChainNode {
-  char pad0[8];
-  ChainNode *next;
-  ChainNode *prev;
-};
-// ChainOwnerB with its list of live blocks.
-struct ChainTracked : ChainOwnerB {
-  ChainNode *head; // 0x484
-  ChainNode *cur;
-  ChainNode *sub;
-  void WalkChain();
 };
 
 // GLOBAL: LEGOBATMAN 0x00a374a0

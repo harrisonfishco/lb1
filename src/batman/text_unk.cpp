@@ -16,6 +16,7 @@
 #include "batman_types.h"
 #include "framecounters_unk.h"
 #include "pcsettings_unk.h"
+#include "unk_004f9850.h"
 #include "windowoptions_unk.h"
 #include <stdio.h>
 #include <string.h>
@@ -59,10 +60,6 @@ char *txtpath_eb84 = "danish";
 char *txtpath_eb88 = "japanese";
 // GLOBAL: LEGOBATMAN 0x0095eb8c
 i32 Text_Language = 2;
-typedef struct LANGUAGEDATA_s {
-  i32 language;
-  char *name;
-} LANGUAGEDATA;
 extern LANGUAGEDATA g_unk0095ec80[];
 // GLOBAL: LEGOBATMAN 0x0095eb90
 LANGUAGEDATA *Text_LanguageList = g_unk0095ec80;
@@ -550,12 +547,6 @@ void Text_InitStringTable(i32 count, variptr_u *buf, variptr_u *) {
 i32 Text_GetMaxOverallStrings(void) { return Text_MaxStrings_Overall; }
 
 void Text_InsertCommasIntoNumber(char *number, char *text, i32 length);
-
-struct TEXTENTRY {
-  i16 *text_id;
-  i16 value;
-  i16 pad;
-};
 
 // FUNCTION: LEGOBATMAN 0x0059db20
 void Text_InitTable(TEXTENTRY *entry, i32 first, i32 last) {

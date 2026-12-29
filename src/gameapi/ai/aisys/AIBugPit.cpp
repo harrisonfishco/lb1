@@ -3,6 +3,7 @@
 // .data, .bss and file statics interleave.
 
 #include "AIBugPit.h"
+#include "../../../batman/gameai_unk.h"
 #include "../../../nu2api/nu3d/nu3d_types.h"
 #include "../../../nu2api/nu3d/nuspecial.h"
 #include "../../../nu2api/nucore/common.h"
@@ -29,23 +30,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-typedef struct AIACTIONENTRY_s {
-  char *name;    // 0x0
-  void *eval_fn; // 0x4
-  u8 pad8;       // 0x8
-  u8 registered; // 0x9
-  u16 id;        // 0xa
-} AIACTIONENTRY;
 typedef struct nufpcomjmp_s {
   char *fn_name;
   void (*fn)(struct nufpar_s *parser);
 } NUFPCOMJMP;
-typedef struct AICONDITIONENTRY_s {
-  char *name;    // 0x0
-  void *eval_fn; // 0x4
-  void *init_fn; // 0x8
-} AICONDITIONENTRY;
 struct AISCRIPTCONST_s {
   char name[0x20]; // 0x00
   f32 default_val; // 0x20

@@ -1,6 +1,7 @@
 // gameapi/unk_005fa140.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/gameai_unk.h"
 #include "../batman/leveldata_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
@@ -14,6 +15,7 @@
 #include "../nu2api/numath/nuvec_api.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "area_unk.h"
+#include "areaviews_unk.h"
 #include "bolt_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
@@ -493,19 +495,6 @@ extern NUGSCN *vehicle_scene;
 
 // GLOBAL: LEGOBATMAN 0x00aca894
 extern LEVELDATA *LDataList;
-
-struct AreaLevelLoad {
-  i16 level;  // 0x0
-  i16 first;  // 0x2
-  i16 second; // 0x4
-  u8 story : 1;
-  u8 freeplay : 1;
-};
-// TCS layout, from saga-pc legoapi/characters/core/characters.h
-typedef struct apicharactermodellist_s { // size 0x4
-  i16 model_id;                          // 0x0
-  i16 count;                             // 0x2
-} APICHARACTERMODELLIST;
 // GLOBAL: LEGOBATMAN 0x00aca210
 AreaLevelLoad LevelLoad[12] = {0};
 

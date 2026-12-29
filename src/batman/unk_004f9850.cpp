@@ -563,10 +563,6 @@ extern char *g_unk0099e3f4;
 extern char *g_unk0099e3f8;
 // GLOBAL: LEGOBATMAN 0x0099e3fc
 extern char *g_unk0099e3fc;
-typedef struct LANGUAGEDATA_s {
-  i32 language;
-  char *name;
-} LANGUAGEDATA;
 
 // GLOBAL: LEGOBATMAN 0x00944cd0
 LANGUAGEDATA g_unk00944cd0[] = {{2, g_unk0099e3e8},
