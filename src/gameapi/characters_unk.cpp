@@ -8,6 +8,7 @@
 #include "anim_unk.h"
 #include "apiobject_load.h"
 #include "area_unk.h"
+#include "characterdata_unk.h"
 #include "customiser_settings_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
@@ -15,18 +16,6 @@
 #include <stddef.h>
 #include <string.h>
 
-typedef struct CHARACTERDATA {
-  u32 pad0;
-  u32 model_flags; // 0x04
-  char *dir;       // 0x08
-  char *file;      // 0x0c
-  u16 pad10[3];
-  i16 level_index;  // 0x16
-  void *move_fn;    // 0x18
-  void *animate_fn; // 0x1c
-  void *draw_fn;    // 0x20
-  u32 pad24[(0x48 - 0x24) / 4];
-} CHARACTERDATA;
 struct GAMECHARACTERDATA_s;
 typedef struct nugscn_s NUGSCN;
 typedef struct CHARSCENE_s {
@@ -427,7 +416,7 @@ void IconScenes_Load(ICONLISTENT *list, i32 unused, VARIPTR *buf_a,
     while (id != -1) {
       i32 lvl;
       if (IconScene[id] == NULL && list->enabled != 0 &&
-          (lvl = CDataList[id].level_index) != -1) {
+          (lvl = CDataList[id].icon_model) != -1) {
         memset(((GCDATA *)GCDataList)[id].icon_special, 0, 12);
         NuStrCpy(name, LevelObject_FindNameFromIndex(lvl));
         NuStrCpy(path, IconPath);
@@ -539,7 +528,7 @@ void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
     if (id == -1) {
       idx = g_unk009631b4;
     } else {
-      idx = CDataList[id].level_index;
+      idx = CDataList[id].icon_model;
       if (idx == -1)
         return;
       if (((GCDATA *)GCDataList)[id].movement_type == 0 && idx != g_unk009631b8)
@@ -641,7 +630,7 @@ void SetMoveAndAnimateFunctions(u32 model_flag_mask, u32 model_flag_value,
       if (animate_function != 0)
         CDataList[i].animate_fn = animate_function;
       if (draw_function != 0)
-        CDataList[i].draw_fn = draw_function;
+        CDataList[i].post_animate_fn = draw_function;
     }
   }
 }

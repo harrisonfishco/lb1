@@ -969,14 +969,14 @@ void *Technos_ReserveBufferSpace(WORLDINFO_s *world) {
 
 // FUNCTION: LEGOBATMAN 0x005a6e40
 static void FUN_005a6e40(TECHNO *t) {
-  t->v5c = *(nuvec_s *)((char *)t->type + 4);
-  NuVecRotateY(&t->v5c, &t->v5c, (u16)t->s7c);
-  NuVecAdd(&t->v5c, &t->v5c, &t->position);
+  t->ground_position = *(nuvec_s *)((char *)t->type + 4);
+  NuVecRotateY(&t->ground_position, &t->ground_position, (u16)t->s7c);
+  NuVecAdd(&t->ground_position, &t->ground_position, &t->position);
   NewTerrPlatformsOff();
-  f32 h = GameShadow(NULL, &t->v5c, g_unk009ca98c, -1);
-  t->v5c.y = h;
+  f32 h = GameShadow(NULL, &t->ground_position, g_unk009ca98c, -1);
+  t->ground_position.y = h;
   if (h != 2000000.0f) {
-    t->v5c.y = h + 0.005f;
+    t->ground_position.y = h + 0.005f;
     FindAnglesZX(&ShadNorm, &t->s7e, &t->s80);
   }
   t->f68 = 0.0f;

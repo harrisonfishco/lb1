@@ -8,6 +8,7 @@
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "entry004919b0_unk.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
 // The rest of this TU is saga legoapi/gizmo/object/giztorpedo.cpp; PC order
@@ -137,13 +138,6 @@ static i32 GizTorp_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
   }
   return 1;
 }
-struct Entry004919b0 {
-  char pad0[0x10];
-  nuvec_s pos;
-  char pad1c[0x2d - 0x1c];
-  u8 flags;
-  char pad2e[2];
-};
 struct List004919b0 {
   Entry004919b0 *data;
   i32 count;

@@ -7,10 +7,13 @@
 
 struct GAMEANIMSET_s;
 
-struct GIZSPECIAL_s {
-  u8 pad0[0x20];
+typedef struct GIZSPECIAL_s {
+  char name[0x20];         // 0x00
   GAMEANIMSET_s *anim_set; // 0x20
-};
+  u8 is_reversed : 1;      // 0x24
+  u8 is_active : 1;        // 0x24 bit 1
+  u8 pad25[3];
+} GIZSPECIAL;
 
 struct GIZAIMESSAGE_s {
   NULISTLNK links;     // 0x00

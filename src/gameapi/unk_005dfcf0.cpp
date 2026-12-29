@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
+#include "gameobject1144_unk.h"
 #include "gizmo_unk.h"
 // The rest of this TU is the Mac's Ledge file (Ledges_Load ..
 // Ledges_RegisterGizmo 0x5e0750, then the Ledge_* move code); callbacks
@@ -135,11 +136,6 @@ int NuSpecialExistsFn(nuhspecial_s *sp);
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 i32 RotDiff(u16 current, u16 target);
-
-struct Unk_GameObject1144 {
-  u8 pad0[0x14];
-  u8 flags14; // 0x14
-};
 
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;

@@ -20,18 +20,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #include "../nu2api/numath/nuvec.h"
 
-struct MISSIONDATA_s { // size 0x18 (saga-pc legoapi/world/mission.h)
-  i16 find_character;
-  i16 level;
-  i16 name_id;
-  i16 text_id;
-  i32 bounty;
-  i32 alternate_bounty;
-  u16 time;
-  i8 index;
-  u8 unknown_13[5];
-};
-
 #include "timer_unk.h"
 
 typedef struct MISSIONSYS_s MISSIONSYS;

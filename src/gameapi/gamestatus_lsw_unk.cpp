@@ -13,6 +13,7 @@
 #include "gameapi_types.h"
 #include "gamemsg_unk.h"
 #include "gamepads_unk.h"
+#include "mission_unk.h"
 #include "sfx_unk.h"
 #include "statuspacket_unk.h"
 #include "timer_unk.h"
@@ -634,21 +635,9 @@ struct StatusInitObject64d2c0 {
   char padb8c[0x15b0 - 0xb8c];
   i16 id;
 };
-struct StatusMissionSys64d2c0 {
-  char pad0[4];
-  struct {
-    char pad0[0x12];
-    i8 index;
-  } *active;
-  f32 time_elapsed;
-};
 struct StatusMissionSave64d2c0 {
   f32 best_times[20];
   u8 completed[20];
-};
-struct StatusMissionData64d2c0 {
-  char pad0[0x10];
-  u16 time;
 };
 struct StatusCollect64d2c0 {
   u8 completion_points;
@@ -998,16 +987,14 @@ void FUN_0064d2c0(void *world) {
       p->newly_completed = 0;
       p->original_score = *p->score;
       p->reward_score = p->original_score;
-      p->elapsed_time = ((StatusMissionSys64d2c0 *)MissionSys)->time_elapsed;
+      p->elapsed_time = MissionSys->timer.time_elapsed;
       if (p->mission_state == 2) {
         if (g_unk00acd7fc == 0 ||
             ((StatusMissionSave64d2c0 *)g_unk00acd7fc)
-                    ->completed[((StatusMissionSys64d2c0 *)MissionSys)
-                                    ->active->index] == 0) {
+                    ->completed[MissionSys->active_mission->index] == 0) {
           if (g_unk00acd7fc != 0) {
             ((StatusMissionSave64d2c0 *)g_unk00acd7fc)
-                ->completed[((StatusMissionSys64d2c0 *)MissionSys)
-                                ->active->index] = 1;
+                ->completed[MissionSys->active_mission->index] = 1;
           }
           AddToCompletionPoints(g_unk00ab08f4);
           if (g_unk00ab092c != 0 && g_unk00a95844 != 0) {
@@ -1015,9 +1002,9 @@ void FUN_0064d2c0(void *world) {
           }
         }
         {
-          u64 reward = (i32)(((StatusMissionData64d2c0 *)p->mission)->time -
-                             p->elapsed_time) *
-                       150;
+          u64 reward =
+              (i32)(((MISSIONDATA_s *)p->mission)->time - p->elapsed_time) *
+              150;
           if (reward < 150) {
             reward = 150;
           }
@@ -1025,8 +1012,7 @@ void FUN_0064d2c0(void *world) {
         }
         if (g_unk00acd7fc != 0) {
           f32 *best = &((StatusMissionSave64d2c0 *)g_unk00acd7fc)
-                           ->best_times[((StatusMissionSys64d2c0 *)MissionSys)
-                                            ->active->index];
+                           ->best_times[MissionSys->active_mission->index];
           if (*best == 0.0f || *best > p->elapsed_time) {
             *best = p->elapsed_time;
           }
@@ -2179,17 +2165,7 @@ struct StatusWorld64 {
   char pad0[0x12c];
   i32 f12c;
 };
-struct StatusMission64 {
-  char pad0[2];
-  i16 level;
-  char pad4[0x12 - 4];
-  i8 index;
-};
 typedef struct MISSIONSYS_s MISSIONSYS;
-struct MISSIONSYS_s {
-  char pad0[4];
-  StatusMission64 *active;
-};
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00aca894
 struct LEVELDATA_s;
@@ -2263,9 +2239,9 @@ void FUN_00650410(i32 choice) {
       InitChallenge(((StatusArea64 *)g_unk00ad18a8.area)->index);
     }
     if (g_unk00ad18a8.mission_state != 0) {
-      InitMission(MissionSys, MissionSys->active->index);
+      InitMission(MissionSys, MissionSys->active_mission->index);
       (*(StatusLevel64 **)&NewLData) =
-          &((StatusLevel64 *)LDataList)[MissionSys->active->level];
+          &((StatusLevel64 *)LDataList)[MissionSys->active_mission->level];
     }
   } else if (choice == 0 && next != -1) {
     if ((g_unk00ad18a8.flag_bits & 0x40) == 0) {
@@ -2296,8 +2272,8 @@ void FUN_00650410(i32 choice) {
   if ((*(StatusLevel64 **)&NewLData)->area != -1 &&
       (((StatusArea64 *)ADataList)[(*(StatusLevel64 **)&NewLData)->area].flags &
        0x40) != 0 &&
-      g_unk00ad18a8.mission_state != 0 && MissionSys->active != 0) {
-    g_unk009638a0 = MissionSys->active->index;
+      g_unk00ad18a8.mission_state != 0 && MissionSys->active_mission != 0) {
+    g_unk009638a0 = MissionSys->active_mission->index;
   }
   if (((*(StatusLevel64 **)&NewLData)->flags & 0x1000000) != 0) {
     g_unk00ab0840 = g_unk00ab0844 = 0;

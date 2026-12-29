@@ -23,6 +23,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "batman_types.h"
+#include "cdata4a6580_unk.h"
 #include "leveldata_unk.h"
 #include "nufpjmp_unk.h"
 #include "unk_00431950.h"
@@ -74,18 +75,6 @@ struct Unk4a84c0Cd2 {
   f32 fac;
   u8 padb0[0x221 - 0xb0];
   i8 b221;
-};
-struct Unk4a6580Cdata {
-  u32 f0;
-  u32 flags;
-  u32 f8;
-  u32 fc;
-  i32 f10;
-  u8 pad14[0x24 - 0x14];
-  Unk4a84c0Cd2 *p24;
-  u8 pad28[0x34 - 0x28];
-  f32 f34;
-  u8 pad38[0x48 - 0x38];
 };
 struct Unk4a6580Gc {
   i32 f0;

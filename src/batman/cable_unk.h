@@ -18,7 +18,9 @@ struct CABLE_s {
   nuvec_s points[1]; // 0x14
   u8 pad1[0xd8 - 0x20];
   nuvec_s velocities[1]; // 0xd8
-  u8 pad2[0x1f7 - 0xe4];
+  u8 pad2[0x1d0 - 0xe4];
+  f32 max_length; // 0x1d0
+  u8 pad1d4[0x1f7 - 0x1d4];
   u8 point_count; // 0x1f7
   u8 pad3[1];
   u8 flags1f9; // 0x1f9

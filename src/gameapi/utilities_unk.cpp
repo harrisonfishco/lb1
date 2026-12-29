@@ -4,6 +4,7 @@
 
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/common.h"
+#include "dcocutscene_unk.h"
 #include "emptystring_unk.h"
 #include "gamelib/terrain_init.h"
 #include "gamemsg_unk.h"
@@ -1828,10 +1829,6 @@ struct DcoObjTab {
   u8 pad0;
   u8 use_alpha;
   u8 pad2[6];
-};
-struct DcoCutScene {
-  u8 pad0[8];
-  i16 object_id;
 };
 struct LEVELOBJECT;
 // GLOBAL: LEGOBATMAN 0x00aca8dc

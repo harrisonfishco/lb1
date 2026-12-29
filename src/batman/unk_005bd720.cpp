@@ -16,6 +16,7 @@
 #include "../nu2api/numusic/numusic_unk.h"
 #include "batman_types.h"
 #include "interactivedisplaymanager_unk.h"
+#include "optionssave_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
@@ -308,11 +309,6 @@ void NewGameMode() {
   NewMode = 1;
   reset_load = 1;
 }
-
-typedef struct OPTIONSSAVE_s {
-  u8 pad0[0xd];
-  u8 brightness; // 0x0d, tenths
-} OPTIONSSAVE_s;
 
 // GLOBAL: LEGOBATMAN 0x00ab0578
 extern OPTIONSSAVE_s *Game_OptionsSave;

@@ -5,6 +5,7 @@
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "gizflow_unk.h"
 #include <stdio.h>
 #include <string.h>
 struct BOLT_s;
@@ -607,10 +608,6 @@ struct PortalRefOut {
 i32 NuGScnNumSpecials(nugscn_s *scene_);
 void NuGScnGetSpecial(nuhspecial_s *out_, nugscn_s *scene_, i32 idx);
 char *NuSpecialGetName(nuhspecial_s *sp);
-struct GIZACTIONDEFN_s {
-  char *name; // 0x00
-  u8 pad4[8];
-};
 // GLOBAL: LEGOBATMAN 0x00ad1bcc
 extern "C" GIZACTIONDEFN_s *gizactiondefs;
 // GLOBAL: LEGOBATMAN 0x00967aec
@@ -928,11 +925,6 @@ void LoadGizmoSys(GIZMOSYS_s *gizmo_sys, void *world, char *config_file) {
   GizmoSysPostLoadUnk005bbf70(gizmo_sys, world);
   gizmo_sys->flags &= ~4;
 }
-
-struct GIZFLOW_s {
-  u8 pad0[0xd];
-  u8 pointers_need_reset; // 0x0d
-};
 
 void ResetGizFlowPointers(struct GIZFLOW *system);
 

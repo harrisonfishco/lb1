@@ -16,6 +16,7 @@
 #include "../nu2api/nusound/nusound_types.h"
 #include "batman_types.h"
 #include "framecounters_unk.h"
+#include "optionssave_unk.h"
 #include "pcsettings_unk.h"
 #include "unk_004f9850.h"
 #include "windowoptions_unk.h"
@@ -312,15 +313,6 @@ void NuTimeBarInit(void);
 struct NUCAMERA;
 struct nucamera_s *NuCameraCreate(void);
 i32 NuTimeBarCreateSet(i32 *colours);
-struct OPTIONSSAVE_s {
-  u8 pad0[4];
-  u8 sound_volume;  // 0x4
-  u8 music_volume;  // 0x5
-  u8 master_volume; // 0x6
-  u8 music_enabled; // 0x7
-  u8 pad8[0xc - 8];
-  u8 widescreen; // 0xc
-};
 struct Unk408900Game {
   u8 pad0[4];
   OPTIONSSAVE_s options_save; // 0x04
@@ -425,7 +417,7 @@ extern "C" void InitOnce(i32 argc, char **argv) {
   g_unk00a95fb4 = NuTimeBarCreateSet(NULL);
   g_unk00a95fb8 = NuTimeBarCreateSet(NULL);
   g_unk00a95fbc = NuTimeBarCreateSet(NULL);
-  ((Unk408900Game *)Game_)->options_save.sound_volume =
+  ((Unk408900Game *)Game_)->options_save.sfx_volume =
       (u8)(*(Unk408900Settings *)&g_PCSettings).GetSfxVolume();
   ((Unk408900Game *)Game_)->options_save.music_volume =
       (u8)(*(Unk408900Settings *)&g_PCSettings).GetMusicVolume();

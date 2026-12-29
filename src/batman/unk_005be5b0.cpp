@@ -9,6 +9,7 @@
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
+#include "../gameapi/gameobject1144_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/playerprogress_unk.h"
 #include "../nu2api/nu3d/nu3d_types.h"
@@ -1314,12 +1315,6 @@ struct Unk_0060ff90 {
 };
 unsigned char *Unk_0060ff90(i32 index, i32 b);
 
-struct Unk_GameObject1144 {
-  u8 pad0[0x10];
-  i16 *p10; // 0x10, text id of the " (...)" suffix
-  i32 i14;  // 0x14
-};
-
 i32 Text_GetMaxOverallStrings(void);
 
 // Both CDataList blocks are check-then-reload: name_id is re-read after
@@ -1375,7 +1370,7 @@ char *GameObj_GetName(i32 model, GameObject_s *object, char *buffer,
     return txt_UNKNOWN;
   i32 name_id = ((CHARACTERDATA_s *)CDataList)[model].name_id;
   if (object != NULL && buffer != NULL && object->p1144 != NULL &&
-      object->p1144->i14 != 0 && object->p1144->p10 != NULL &&
+      object->p1144->flags14 != 0 && object->p1144->p10 != NULL &&
       *object->p1144->p10 > 0 && TTab[*object->p1144->p10] != NULL) {
     NuStrCpy(buffer, TTab[name_id]);
     NuStrCat(buffer, " (");

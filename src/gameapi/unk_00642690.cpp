@@ -27,6 +27,7 @@
 #include "gamepads_unk.h"
 #include "gizmoblowup_unk.h"
 #include "lighting_unk.h"
+#include "supercarry00ad1080_unk.h"
 #include "supercarry_unk.h"
 #include "timer_unk.h"
 #include "unk_006410f0.h"
@@ -122,15 +123,6 @@ void FUN_006428f0(i32 flag, f32 s) {
 }
 
 // A carry in progress.
-struct Unk00ad1080 {
-  u8 active;
-  u8 b1;
-  u8 pad2[2];
-  f32 f4;
-  GameObject_s *p[2];
-  void *blowup;
-  nuvec_s v14;
-};
 Unk00ad1080 g_unk00ad1080[1];
 // FUNCTION: LEGOBATMAN 0x00642ac0
 Unk00ad1080 *Unk_00642ac0(void *p) {
@@ -184,7 +176,7 @@ static i32 FUN_00642b70(void *key) {
   return 0;
 found:
   g_unk00ad1080[i].p[which] = 0;
-  g_unk00ad1080[i].b1 = 0;
+  g_unk00ad1080[i].busy = 0;
   if (g_unk00ad1080[i].p[which == 0] == 0) {
     g_unk00ad1080[i].active = 0;
     g_unk00ad1080[i].f4 = 0.0f;
@@ -1045,7 +1037,7 @@ have_angle:
   if (s) {
     if (idx != -1) {
       s->p[idx == 0] = obj;
-      s->b1 = 1;
+      s->busy = 1;
     } else {
       s->f4 = f;
     }
@@ -1184,7 +1176,7 @@ i32 FUN_00644dc0(GameObject_s *obj, f32 speed, u16 target) {
   OF(obj, nuvec_s, 0x1440).x = 0.0f;
   OF(obj, nuvec_s, 0x1440).z = 0.0f;
   if (s != NULL) {
-    if (s->b1 == 0) {
+    if (s->busy == 0) {
       OF(obj, nuvec_s, 0x1440).x = 0.0f;
       OF(obj, nuvec_s, 0x1440).y = 0.0f;
       OF(obj, nuvec_s, 0x1440).z = 0.0f;
@@ -1267,7 +1259,7 @@ i32 FUN_00644dc0(GameObject_s *obj, f32 speed, u16 target) {
       OF(obj, nuvec_s, 0x1440).x = NuSinApprox(a) * spd;
       OF(obj, nuvec_s, 0x1440).z = NuCosApprox(a) * spd;
     }
-  } else if (s != NULL && s->b1 != 0 && !(OF(obj, u8, 0x1fc) & 0x80)) {
+  } else if (s != NULL && s->busy != 0 && !(OF(obj, u8, 0x1fc) & 0x80)) {
     void *other = s->p[obj == s->p[0]];
     if (OF(other, GAMEPAD_s *, 0x112c)->input_magnitude != 0.0f) {
       OF(obj, nuvec_s, 0x1440) = OF(other, nuvec_s, 0x1440);
@@ -1294,7 +1286,7 @@ i32 FUN_006451c0(GameObject_s *obj, i32 target) {
       return 1;
     Unk00ad1080 *s = SuperCarry_FindCoopCarryByObj((GameObject_s *)obj);
     if (s != 0) {
-      if (s->b1 == 0)
+      if (s->busy == 0)
         return 1;
       u32 k = (obj != s->p[0]);
       nuvec_s d;
@@ -1672,7 +1664,7 @@ void FUN_006458d0(GameObject_s *obj) {
                (nuvec_s *)((char *)obj + 0xbc8));
       NuVecScale(&v, &v, 0.5f);
       NuVecAdd(&v, (nuvec_s *)((char *)obj + 0xbc8), &v);
-      if (slot->b1 == 0) {
+      if (slot->busy == 0) {
         pos.y = v.y;
         f32 len = slot->f4 + (f64)0.1f;
         f32 c = NuSinApprox(obj->u246 + 0x4000);
@@ -1680,7 +1672,7 @@ void FUN_006458d0(GameObject_s *obj) {
         pos.x = 0.0f * c + v.x + len * s;
         pos.z = len * c + v.z - 0.0f * s;
         pos.y = GameShadow(0, &pos, g_unk009ca98c, 0);
-        slot->v14 = pos;
+        slot->position = pos;
       } else {
         NuVecSub(&pos, (nuvec_s *)((char *)other + 0xc08),
                  (nuvec_s *)((char *)other + 0xbc8));
@@ -1745,7 +1737,7 @@ void FUN_006458d0(GameObject_s *obj) {
         (nuhspecial_s *)(((Unk006458d0Techno *)obj->techno)->type + 0x30),
         &mtx);
   } else if (slot != 0) {
-    if ((slot->b1 != 0 && slot->p[0] == obj) || slot->b1 == 0) {
+    if ((slot->busy != 0 && slot->p[0] == obj) || slot->busy == 0) {
       char *data = *(char **)((char *)obj->p54 + 0x24);
       DrawObjectOnCharacter(
           WORLD, obj, -1,

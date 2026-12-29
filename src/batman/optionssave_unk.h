@@ -11,5 +11,7 @@ struct OPTIONSSAVE_s {
   u8 master_volume; // 0x6
   u8 music_enabled; // 0x7
   i32 field_8;
-  i32 field_c;
+  u8 widescreen; // 0xc
+  u8 brightness; // 0xd, tenths
+  u8 pade[2];
 };

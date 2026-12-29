@@ -5,7 +5,18 @@
 #include "../nu2api/nu2api_types.h"
 #include "timer_unk.h"
 
-struct MISSIONDATA_s;
+struct MISSIONDATA_s { // size 0x18 (saga-pc legoapi/world/mission.h)
+  i16 find_character;
+  i16 level;
+  i16 name_id;
+  i16 text_id;
+  i32 bounty;
+  i32 alternate_bounty;
+  u16 time;
+  i8 index;
+  u8 unknown_13[5];
+};
+
 struct MISSIONSAVE_s;
 typedef struct MISSIONDATA_s MISSIONDATA;
 typedef struct MISSIONSAVE_s MISSIONSAVE;
