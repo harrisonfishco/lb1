@@ -10,8 +10,6 @@ int NuOnlineAchievementAchievedPS(int achievement, void *callback);
 int NuOnlineAchievementAchievedExPS(int player, int achievement,
                                     void *callback);
 
-static i32 isnum(char c);
-
 // FUNCTION: LEGOBATMAN 0x006d6620
 void NuOnlineInit(void) { NuOnlineInitPS(); }
 
@@ -38,10 +36,6 @@ int NuOnlineAchievementAchieved(int achievement, void *callback) {
 
 // FUNCTION: LEGOBATMAN 0x006d6680
 int NuOnlineAchievementAchievedEx(int player, int achievement, void *callback) {
-  if (0) {
-    // Called somewhere in this object and optimised out; where isn't known.
-    isnum(0);
-  }
   return NuOnlineAchievementAchievedExPS(player, achievement, callback);
 }
 

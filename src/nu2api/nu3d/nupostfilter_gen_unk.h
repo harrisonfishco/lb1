@@ -182,8 +182,6 @@ struct NuSpeedBlurFilterGen : NuPostFilterGen {
 };
 
 struct NuSpeedBlurFilter : NuSpeedBlurFilterGen {
-  NuSpeedBlurFilter();
-  ~NuSpeedBlurFilter();
   virtual void initResources();
   virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
@@ -237,7 +235,9 @@ struct NuDeferredFilterGen : NuPostFilterGen {
   virtual void destroyTextureResources();
   virtual void render();
   virtual void resetAll();
-  virtual bool isEnabled();
+  virtual bool isEnabled() {
+    return enabled && (dynamic_light_count != 0 || deferred_geometry_count > 0);
+  }
   virtual void template_blurLuminanceMap(); // 9
   void FUN_007082f0(DeferredLight7082f0 *light, bool first,
                     nueffecttex_s *normal, nueffecttex_s *depth);
@@ -264,8 +264,6 @@ struct NuDeferredFilterGen : NuPostFilterGen {
 };
 
 struct NuDeferredFilter : NuDeferredFilterGen {
-  NuDeferredFilter();
-  ~NuDeferredFilter();
   virtual void initResources();
   virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
@@ -275,7 +273,6 @@ struct NuDeferredFilter : NuDeferredFilterGen {
 
 // Vtable 0x897c70, bodies in numainfilter_gen_unk.cpp.
 struct NuCopyFilter : NuPostFilterGen {
-  NuCopyFilter();
   virtual void initResources();
   virtual void destroyResources();
   virtual void reset();

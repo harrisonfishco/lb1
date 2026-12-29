@@ -996,7 +996,13 @@ int NuFileEOF(int file) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006dcbb0
-i32 Unk_006dcbb0(void) { return 0; }
+i32 Unk_006dcbb0(void) {
+  if (0) {
+    // Its place says it calls a later function; which one isn't known.
+    NuFileSeek(0, 0, 0);
+  }
+  return 0;
+}
 
 // Opens a file held in the small-file pak (g_nuFileUnk0b038a4) as id 0x2000.
 // FUNCTION: LEGOBATMAN 0x006dd740

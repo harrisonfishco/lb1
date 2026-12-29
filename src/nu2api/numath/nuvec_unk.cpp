@@ -7,8 +7,64 @@
 #include "../nu2api_types.h"
 // The header's NuFsign has another name here, for the global one (0x688fe0).
 #define NuFsign NuFsignInline
-#include "./nuinline_unk.h"
+#define NUMATH_INLINES
+#include "nuinline_scalar_unk.h"
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x00683fc0
+static f32 NuFdiv(f32 a, f32 b);
+// FUNCTION: LEGOBATMAN 0x00683f70
+static f32 NuFabs(f32 f);
+// FUNCTION: LEGOBATMAN 0x00683f90
+static f32 NuFsel(f32 test, f32 positive, f32 other);
+// FUNCTION: LEGOBATMAN 0x00684000
+static f32 NuFsignInline(f32 f);
+// FUNCTION: LEGOBATMAN 0x00684030
+static i16 NuASin(f32 sin);
+// FUNCTION: LEGOBATMAN 0x00684170
+static i16 NuACos(f32 cos);
+// FUNCTION: LEGOBATMAN 0x00684190
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x00684230
+static f32 NuCosApprox(i32 angle);
+
+// FUNCTION: LEGOBATMAN 0x00684240
+f32 FUN_00684240(f32 x) {
+  f32 s = x + 1.5707963705062866;
+  x = NuFabs(s);
+  f32 u = x - 3.1415927410125732;
+  if (u > 0.0f) {
+    x = 6.2831854820251465 - x;
+  }
+  f32 na = -x;
+  if (na > 0.0f) {
+    x = na;
+  }
+  f32 y = x - 1.5707963705062866;
+  f64 y2 = y * y;
+  f64 y3 = y * y2;
+  f64 y5 = y3 * y2;
+  f64 y7 = y5 * y2;
+  f64 term3 = y3 * -0.16666656732559204;
+  f64 term5 = y5 * 0.008333025500178337;
+  f64 term7 = -0.00019807413627859205 * y7;
+  f64 term9 = y7 * y2 * 2.601886990305502e-6;
+  return y + term3 + term5 + term7 + term9;
+}
+
+// FUNCTION: LEGOBATMAN 0x00684310
+f32 FUN_00684310(f32 x) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    NuACos(0);
+    NuFsel(0, 0, 0);
+  }
+  f32 s = (f32)(x + (f64)1.5707964f);
+  return FUN_00684240(s);
+}
+
 #include "nufloat.h"
+#include "nuinline_unk.h"
 #include "numath.h"
 #include "numath_types.h"
 #include "nuplane.h"
@@ -43,63 +99,6 @@ unsigned int fseed = 0;
 __declspec(align(16)) NUVEC4 g_unk00ad3b80 = {0};
 // GLOBAL: LEGOBATMAN 0x00ad3b90
 __declspec(align(16)) numtx_s numtx_zero = {0};
-
-// FUNCTION: LEGOBATMAN 0x00683f90
-f32 FUN_00683f90(f32 a, f32 b, f32 c) {
-  if (a > 0.0f) {
-    a = b;
-  } else {
-    a = c;
-  }
-  return a;
-}
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00683fc0
-static f32 NuFdiv(f32 a, f32 b);
-// FUNCTION: LEGOBATMAN 0x00683f70
-static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x00684000
-static f32 NuFsignInline(f32 f);
-// FUNCTION: LEGOBATMAN 0x00684030
-static i16 NuASin(f32 sin);
-// FUNCTION: LEGOBATMAN 0x00684190
-static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00684230
-static f32 NuCosApprox(i32 angle);
-
-// FUNCTION: LEGOBATMAN 0x00684170
-u16 FUN_00684170(f32 sin) { return (u16)(0x4000 - NuASin(sin)); }
-
-// FUNCTION: LEGOBATMAN 0x00684240
-f32 FUN_00684240(f32 x) {
-  f32 s = x + 1.5707963705062866;
-  x = NuFabs(s);
-  f32 u = x - 3.1415927410125732;
-  if (u > 0.0f) {
-    x = 6.2831854820251465 - x;
-  }
-  f32 na = -x;
-  if (na > 0.0f) {
-    x = na;
-  }
-  f32 y = x - 1.5707963705062866;
-  f64 y2 = y * y;
-  f64 y3 = y * y2;
-  f64 y5 = y3 * y2;
-  f64 y7 = y5 * y2;
-  f64 term3 = y3 * -0.16666656732559204;
-  f64 term5 = y5 * 0.008333025500178337;
-  f64 term7 = -0.00019807413627859205 * y7;
-  f64 term9 = y7 * y2 * 2.601886990305502e-6;
-  return y + term3 + term5 + term7 + term9;
-}
-
-// FUNCTION: LEGOBATMAN 0x00684310
-f32 FUN_00684310(f32 x) {
-  f32 s = (f32)(x + (f64)1.5707964f);
-  return FUN_00684240(s);
-}
 
 // FUNCTION: LEGOBATMAN 0x00684330
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);

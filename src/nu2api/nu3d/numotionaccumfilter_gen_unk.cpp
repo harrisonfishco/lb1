@@ -38,10 +38,6 @@ void NuMotionAccumFilterGen::initTextureResources(i32 width, i32 height) {
 void NuMotionAccumFilterGen::destroyTextureResources() {
   NuEffectTexDestroy(accumulation_texture);
 }
-
-f32 NuPowCached(f32 x, f32 y);
-// GLOBAL: LEGOBATMAN 0x029dcc24
-extern i32 g_unk029dcc24;
 // GLOBAL: LEGOBATMAN 0x00b09808
 extern i32 PCDeviceSamplerInvalidation[][2];
 

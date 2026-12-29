@@ -66,7 +66,7 @@ extern u32 nuspecial_vertex_offsets;
 // GLOBAL: LEGOBATMAN 0x00b0ba90
 extern D3DVIEWPORT9 g_nutex_viewport;
 // GLOBAL: LEGOBATMAN 0x029dd080
-extern FixedPool<EffectNativeTex, 16> g_Unk029dd080;
+extern NuStaticPool<EffectNativeTex, 16> g_Unk029dd080;
 // GLOBAL: LEGOBATMAN 0x029dcd08
 extern void (*g_unk029dcd08)(void);
 // GLOBAL: LEGOBATMAN 0x029dcac4
@@ -162,10 +162,10 @@ nunativetex_s *NuTextureGetDimensions(i32 tex_id);
 // SYNTHETIC: LEGOBATMAN 0x006f3230 std::_Vector_const_iterator<struct POST_PIXEL_SHADER_CACHE_ENTRY, class std::allocator<struct POST_PIXEL_SHADER_CACHE_ENTRY>>::operator-
 // SYNTHETIC: LEGOBATMAN 0x006f3260 std::_Vector_const_iterator<struct POST_VERTEX_SHADER_CACHE_ENTRY, class std::allocator<struct POST_VERTEX_SHADER_CACHE_ENTRY>>::operator+=
 // SYNTHETIC: LEGOBATMAN 0x006f32a0 std::_Vector_const_iterator<struct POST_PIXEL_SHADER_CACHE_ENTRY, class std::allocator<struct POST_PIXEL_SHADER_CACHE_ENTRY>>::operator+=
-// SYNTHETIC: LEGOBATMAN 0x006f32e0 FixedPool<struct EffectNativeTex, 16>::FixedPool<struct EffectNativeTex, 16>
-// SYNTHETIC: LEGOBATMAN 0x006f3300 FixedPool<struct EffectNativeTex, 16>::Contains
-// SYNTHETIC: LEGOBATMAN 0x006f3330 FixedPool<struct POST_SHADER_PROGRAM, 64>::FixedPool<struct POST_SHADER_PROGRAM, 64>
-// SYNTHETIC: LEGOBATMAN 0x006f3410 FixedPool<struct EffectNativeTex, 16>::SetOccupied
+// SYNTHETIC: LEGOBATMAN 0x006f32e0 NuStaticPool<struct EffectNativeTex, 16>::NuStaticPool<struct EffectNativeTex, 16>
+// SYNTHETIC: LEGOBATMAN 0x006f3300 NuStaticPool<struct EffectNativeTex, 16>::Contains
+// SYNTHETIC: LEGOBATMAN 0x006f3330 NuStaticPool<struct POST_SHADER_PROGRAM, 64>::NuStaticPool<struct POST_SHADER_PROGRAM, 64>
+// SYNTHETIC: LEGOBATMAN 0x006f3410 NuStaticPool<struct EffectNativeTex, 16>::SetOccupied
 // SYNTHETIC: LEGOBATMAN 0x006f3440 std::_Ptr_cat<struct POST_VERTEX_SHADER_CACHE_ENTRY *, struct POST_VERTEX_SHADER_CACHE_ENTRY *>
 // SYNTHETIC: LEGOBATMAN 0x006f3450 std::_Ptr_cat<struct POST_PIXEL_SHADER_CACHE_ENTRY *, struct POST_PIXEL_SHADER_CACHE_ENTRY *>
 // SYNTHETIC: LEGOBATMAN 0x006f3460 std::_Fill<struct POST_VERTEX_SHADER_CACHE_ENTRY *, struct POST_VERTEX_SHADER_CACHE_ENTRY>
@@ -174,9 +174,9 @@ nunativetex_s *NuTextureGetDimensions(i32 tex_id);
 // SYNTHETIC: LEGOBATMAN 0x006f34b0 std::_Fill<struct POST_PIXEL_SHADER_CACHE_ENTRY *, struct POST_PIXEL_SHADER_CACHE_ENTRY>
 // SYNTHETIC: LEGOBATMAN 0x006f34e0 std::_Iter_random<struct POST_PIXEL_SHADER_CACHE_ENTRY *, struct POST_PIXEL_SHADER_CACHE_ENTRY *>
 // SYNTHETIC: LEGOBATMAN 0x006f34f0 std::_Move_cat<struct POST_PIXEL_SHADER_CACHE_ENTRY *>
-// SYNTHETIC: LEGOBATMAN 0x006f3500 FixedPool<struct EffectNativeTex, 16>::IsOccupied
-// SYNTHETIC: LEGOBATMAN 0x006f3520 FixedPool<struct POST_SHADER_PROGRAM, 64>::IsOccupied
-// SYNTHETIC: LEGOBATMAN 0x006f3540 FixedPool<struct POST_SHADER_PROGRAM, 64>::SetOccupied
+// SYNTHETIC: LEGOBATMAN 0x006f3500 NuStaticPool<struct EffectNativeTex, 16>::IsOccupied
+// SYNTHETIC: LEGOBATMAN 0x006f3520 NuStaticPool<struct POST_SHADER_PROGRAM, 64>::IsOccupied
+// SYNTHETIC: LEGOBATMAN 0x006f3540 NuStaticPool<struct POST_SHADER_PROGRAM, 64>::SetOccupied
 // SYNTHETIC: LEGOBATMAN 0x006f3570 std::_Checked_base<struct POST_VERTEX_SHADER_CACHE_ENTRY *>(struct POST_VERTEX_SHADER_CACHE_ENTRY *&, struct std::_Unchanged_checked_iterator_base_type_tag)
 // SYNTHETIC: LEGOBATMAN 0x006f3580 std::_Checked_base<struct POST_PIXEL_SHADER_CACHE_ENTRY *>(struct POST_PIXEL_SHADER_CACHE_ENTRY *&, struct std::_Unchanged_checked_iterator_base_type_tag)
 // SYNTHETIC: LEGOBATMAN 0x006f3590 std::_Construct<struct POST_VERTEX_SHADER_CACHE_ENTRY, struct POST_VERTEX_SHADER_CACHE_ENTRY>
@@ -203,9 +203,9 @@ nunativetex_s *NuTextureGetDimensions(i32 tex_id);
 // SYNTHETIC: LEGOBATMAN 0x006f6970 std::_Vector_const_iterator<struct POST_PIXEL_SHADER_CACHE_ENTRY, class std::allocator<struct POST_PIXEL_SHADER_CACHE_ENTRY>>::_Vector_const_iterator<struct POST_PIXEL_SHADER_CACHE_ENTRY, class std::allocator<struct POST_PIXEL_SHADER_CACHE_ENTRY>>
 // SYNTHETIC: LEGOBATMAN 0x006f69b0 std::_Vector_iterator<struct POST_VERTEX_SHADER_CACHE_ENTRY, class std::allocator<struct POST_VERTEX_SHADER_CACHE_ENTRY>>::operator+=
 // SYNTHETIC: LEGOBATMAN 0x006f69f0 std::_Vector_iterator<struct POST_PIXEL_SHADER_CACHE_ENTRY, class std::allocator<struct POST_PIXEL_SHADER_CACHE_ENTRY>>::operator+=
-// SYNTHETIC: LEGOBATMAN 0x006f6a30 FixedPool<struct EffectNativeTex, 16>::Free
-// SYNTHETIC: LEGOBATMAN 0x006f6a70 FixedPool<struct EffectNativeTex, 16>::Alloc
-// SYNTHETIC: LEGOBATMAN 0x006f6b10 FixedPool<struct POST_SHADER_PROGRAM, 64>::Alloc
+// SYNTHETIC: LEGOBATMAN 0x006f6a30 NuStaticPool<struct EffectNativeTex, 16>::Free
+// SYNTHETIC: LEGOBATMAN 0x006f6a70 NuStaticPool<struct EffectNativeTex, 16>::Alloc
+// SYNTHETIC: LEGOBATMAN 0x006f6b10 NuStaticPool<struct POST_SHADER_PROGRAM, 64>::Alloc
 // SYNTHETIC: LEGOBATMAN 0x006f6bb0 std::_Checked_base<struct POST_VERTEX_SHADER_CACHE_ENTRY *>(struct POST_VERTEX_SHADER_CACHE_ENTRY *&)
 // SYNTHETIC: LEGOBATMAN 0x006f6bc0 std::_Checked_base<struct POST_PIXEL_SHADER_CACHE_ENTRY *>(struct POST_PIXEL_SHADER_CACHE_ENTRY *&)
 // SYNTHETIC: LEGOBATMAN 0x006f6bd0 std::allocator<struct POST_VERTEX_SHADER_CACHE_ENTRY>::construct

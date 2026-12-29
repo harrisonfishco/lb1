@@ -113,14 +113,8 @@ i32 g_unk009a6eac = 1;
 extern "C" extern "C" i32 dump_state = -1;
 // GLOBAL: LEGOBATMAN 0x009a6eb4
 i32 OctreeDrawBounds = 1;
-// GLOBAL: LEGOBATMAN 0x009a6eb8
-i32 g_unk009a6eb8 = 1;
 // GLOBAL: LEGOBATMAN 0x029f3f54
 i32 g_unk029f3f54 = 0;
-// GLOBAL: LEGOBATMAN 0x029f3f58
-i32 ddmaxjoints = 0;
-// GLOBAL: LEGOBATMAN 0x029f3f5c
-i32 motionBlurAccumActiveThisFrame = 0;
 // GLOBAL: LEGOBATMAN 0x029f3f60
 i32 g_unk029f3f60 = 0;
 // GLOBAL: LEGOBATMAN 0x029f3f64
@@ -147,16 +141,10 @@ i32 g_unk029f3f88 = 0;
 i32 g_unk029f3f8c = 0;
 // GLOBAL: LEGOBATMAN 0x029f3f90
 i32 g_nuRndrUnk029f3f90 = 0;
-// GLOBAL: LEGOBATMAN 0x029f3f94
-static PrimMtl *g_unk029f3f94 = 0; // z-clear material
-// GLOBAL: LEGOBATMAN 0x029f3f98
-static PrimMtl *g_unk029f3f98 = 0; // alpha mask material
 // GLOBAL: LEGOBATMAN 0x029f3f9c
 i32 NuRndrDoingScreenGrab = 0;
 // GLOBAL: LEGOBATMAN 0x029f3fa8
 i32 do_octree = 0;
-// GLOBAL: LEGOBATMAN 0x029f3fac
-void *g_unk029f3fac = 0;
 
 // Not yet named (nucore).
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
@@ -1326,9 +1314,7 @@ void NuHGobjEval(NUHGOBJ_EVAL *object, i32 override_count, void *override_data,
       NuMtxMulVU0(output, local, &matrices[object->joints[i].parent_index]);
     }
   }
-  g_unk029f3eec.callback = 0;
-  g_unk029f3eec.data = 0;
-  g_unk029f3eec.joints = 0;
+  NuAnimBuffEvaluateCallback(NULL, NULL, NULL);
 }
 
 struct DwaTime {
@@ -1360,7 +1346,6 @@ f32 NuAnimCurve2CalcValEx(union DWA_CURVE_CELL *curve, NUANIM_TIME2 *time,
 extern void *NuRndrAllocDWABlock(i32 count);
 extern void **NuRndrCreateBlendShapeDWAPointers(i32 count);
 f32 NuFloorF(f32 x);
-extern u8 NuAnimDataBitCount[256];
 
 void AnimationDiagnosticNoOp(void);
 
@@ -1657,6 +1642,239 @@ extern NUMTX debris_box_camera_cache;
 // GLOBAL: LEGOBATMAN 0x029ee860
 extern i32 NuRndrStopUpdate;
 
+// Joints to play from first_joint on: its subtree, or all of them for 0
+// (as FUN_0072d530 counts them).
+static __forceinline i32 JointRangeCount(Unk0072e970Obj *obj, i32 first_joint) {
+  i32 count;
+  if (first_joint != 0) {
+    count = findrange((NUHGOBJ_EVAL *)obj, first_joint) + 1;
+  } else {
+    count = obj->f168;
+  }
+  count -= first_joint;
+  return count;
+}
+struct Unk0072e970Anim {
+  char pad0[4];
+  u16 count;
+};
+struct Unk0072e970Glob {
+  char pad0[4];
+  i16 count;
+};
+
+// FUNCTION: LEGOBATMAN 0x0072e970
+void FUN_0072e970(Unk0072e970Obj *obj, Unk0072e970Anim *anim, f32 time,
+                  void *a4, void *a5, void *a6, void *a7, void *a8) {
+  Unk0072e970Buf buffer;
+  NUVEC root_translation;
+  f32 adjusted_time;
+  root_translation.x = root_translation.y = root_translation.z = 0.0f;
+  buffer.max_joints = ((Unk0072e970Glob *)globalbuffer)->count;
+  buffer.joint_count = 0;
+  buffer.joints =
+      (void *)(((u32)NuScratchAlloc32((buffer.max_joints + 1) * 48) + 15u) &
+               ~15u);
+  buffer.joint_flags = (u8 *)NuScratchAlloc32(buffer.max_joints);
+  buffer.joint_count = anim->count;
+  adjusted_time = time - 1.0;
+  i32 first_joint = 0;
+  i32 count = JointRangeCount(obj, first_joint);
+  FUN_0070c860((struct ani3_playheader_s *)anim, adjusted_time,
+               (ANI3_BUFFER *)&buffer, count, first_joint, obj);
+  if (a4 != NULL && JointProcAnimFn != NULL) {
+    JointProcAnimFn(&buffer, obj, a4, a5);
+  }
+  FUN_0072d000(
+      (ANI3_BUFFER *)&buffer, (NUHGOBJ_EVAL *)obj, (numtx_s *)a6,
+      (void (*)(numtx_s *, void *, nuvec_s *, nuvec_s *, nuvec_s *, float))a7,
+      (nuvec_s *)&root_translation.x, a8);
+  NuScratchRelease();
+  NuScratchRelease();
+}
+
+// FUNCTION: LEGOBATMAN 0x0072ea60
+i32 FUN_0072ea60(Unk0072e970Obj *obj, Unk0072e970Anim *anim, f32 time,
+                 void *matrices, i32 count) {
+  i32 joint_count = obj->f168;
+  if (joint_count < count) {
+    return 0;
+  }
+  if (anim == NULL) {
+    obj->f168 = count;
+    NuHGobjEval((NUHGOBJ_EVAL *)obj, 0, anim, (numtx_s *)matrices);
+    obj->f168 = joint_count;
+    return 1;
+  }
+  if (anim->count != joint_count) {
+    return 0;
+  }
+  if (anim->count < count) {
+    return 0;
+  }
+  Unk0072e970Buf buffer;
+  NUVEC root_translation;
+  anim->count = count;
+  obj->f168 = count;
+  NuAnimBuffCreateScratch((nuanimbuff_s *)&buffer);
+  buffer.joint_count = anim->count;
+  f32 adjusted_time = time - 1.0;
+  i32 first_joint = 0;
+  i32 joints = JointRangeCount(obj, first_joint);
+  FUN_0070c860((struct ani3_playheader_s *)anim, adjusted_time,
+               (ANI3_BUFFER *)&buffer, joints, first_joint, obj);
+  FUN_0072d000((ANI3_BUFFER *)&buffer, (NUHGOBJ_EVAL *)obj, (numtx_s *)matrices,
+               NULL, (nuvec_s *)&root_translation.x, NULL);
+  NuAnimBuffDestroyScratch((nuanimbuff_s *)&buffer);
+  anim->count = joint_count;
+  obj->f168 = joint_count;
+  return 1;
+}
+struct Unk0072eb50Anim {
+  u32 magic;              // 0x00
+  i16 node_count;         // 0x04
+  i16 curve_count;        // 0x06
+  u32 pad8;               // 0x08
+  DWA_CURVE_CELL *curves; // 0x0c
+  i8 *curve_types;        // 0x10
+  i8 *node_flags;         // 0x14
+};
+
+struct Unk0072eb50Obj {
+  char pad0[0x168];
+  i32 joint_count;            // 0x168
+  NUHGOBJ_EVAL_JOINT *joints; // 0x16c
+  char pad170[0x178 - 0x170];
+  i32 override_map_count; // 0x178
+  u8 *override_map;       // 0x17c
+};
+
+// FUNCTION: LEGOBATMAN 0x0072eb50
+void NuHGobjEvalAnim2Root(NUHGOBJ_EVAL *object_, struct ANI3_HEADER *animation_,
+                          f32 time, i32 override_count,
+                          NUHGOBJ_JOINT_OVERRIDE *overrides, NUMTX *matrices,
+                          Unk0072eb50RootFn root_fn, void *root_data) {
+  Unk0072eb50Obj *object = (Unk0072eb50Obj *)object_;
+  Unk0072eb50Anim *animation = (Unk0072eb50Anim *)animation_;
+  NUVEC scales[256];
+  NUHGOBJ_JOINT_OVERRIDE *joint_overrides[256];
+  NUANIM_TIME2 anim_time;
+  NUMTX local_matrix;
+  NUVEC translation;
+  NUVEC locator_translation;
+  u8 i;
+  if ((animation->magic & 0xffffff00) == 0x414e4900) {
+    FUN_0072e970((Unk0072e970Obj *)object, (Unk0072e970Anim *)animation, time,
+                 (void *)override_count, overrides, matrices, (void *)root_fn,
+                 root_data);
+    return;
+  }
+  if (object->joint_count > ddmaxjoints) {
+    ddmaxjoints = object->joint_count;
+  }
+  scales[255].x = 1.0f;
+  scales[255].y = 1.0f;
+  scales[255].z = 1.0f;
+  NuAnimData2CalcTime((struct NUANIMDATA2 *)animation, time, &anim_time);
+  if (override_count != 0) {
+    memset(joint_overrides, 0, object->joint_count * 4);
+    for (i = 0; (i32)i < override_count; ++i) {
+      if ((i32)overrides[i].joint_index < object->override_map_count) {
+        u8 index = object->override_map[overrides[i].joint_index];
+        if (index != 255) {
+          joint_overrides[index] = &overrides[i];
+        }
+      }
+    }
+  }
+  for (i = 0; (i32)i < object->joint_count; ++i) {
+    NUMTX *output = &matrices[i];
+    NUHGOBJ_JOINT_OVERRIDE *override_anim;
+    DWA_CURVE_CELL *curves;
+    i8 *types;
+    i32 flags;
+    if ((i32)i >= animation->node_count) {
+      *output = numtx_identity;
+      continue;
+    }
+    override_anim = override_count != 0 ? joint_overrides[i] : NULL;
+    curves = (DWA_CURVE_CELL *)((u32)animation->curves +
+                                i * animation->curve_count * 4);
+    types = &animation->curve_types[i * animation->curve_count];
+    flags = animation->node_flags[i];
+    if (i == 0) {
+      PCBuildLegacySkeletalJoint(
+          curves, types, flags, &anim_time, &object->joints[i], &scales[i],
+          &scales[object->joints[i].parent_index], &local_matrix, override_anim,
+          &translation, &locator_translation);
+    } else {
+      PCBuildLegacySkeletalJoint(curves, types, flags, &anim_time,
+                                 &object->joints[i], &scales[i],
+                                 &scales[object->joints[i].parent_index],
+                                 &local_matrix, override_anim, NULL, NULL);
+    }
+    if (i == 0 && root_fn != NULL) {
+      root_fn(&local_matrix, root_data, &translation, NULL,
+              &locator_translation, 0.0f);
+    }
+    u8 parent = object->joints[i].parent_index;
+    if (parent == 255) {
+      if (flags & 0x40) {
+        scales[i].x = 1.0f;
+        scales[i].y = 1.0f;
+        scales[i].z = 1.0f;
+      }
+      *output = local_matrix;
+    } else {
+      NuMtxMulVU0(output, &local_matrix, &matrices[parent]);
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0072ee60
+void FUN_0072ee60(Unk0072e970Obj *obj, Unk0072ee60Anim *a1, f32 t1,
+                  Unk0072ee60Anim *a2, f32 t2, f32 w, void *a4, void *a5,
+                  void *a6, void *a7, void *a8) {
+  Unk0072e970Buf buf;
+  NUVEC root;
+  __declspec(align(16)) f32 blend[12];
+  buf.max_joints = ((Unk0072e970Glob *)globalbuffer)->count;
+  buf.joint_count = 0;
+  void *p = NuScratchAlloc32((buf.max_joints + 1) * 0x30);
+  buf.joints = (void *)(((u32)p + 0xf) & ~0xf);
+  buf.joint_flags = (u8 *)NuScratchAlloc32(buf.max_joints);
+  root.x = root.y = root.z = 0.0f;
+  unsigned char prev = ForceEulerToQuat;
+  unsigned char nv = (a1->flag | a2->flag) & 1 | prev;
+  if (NumQuatPushes < 4) {
+    QuatPushes[NumQuatPushes++] = ForceEulerToQuat;
+    ForceEulerToQuat = nv;
+  } else {
+    NuErrorUnk006fceb0();
+  }
+  i32 first_joint = 0;
+  FUN_0072d530((ANI3_BUFFER *)&buf, (struct ani3_playheader_s *)a1, t1, 1, 0.0f,
+               first_joint, obj, (ANI3_JOINT *)blend);
+  buf.joint_count = a2->count;
+  i32 joints = JointRangeCount(obj, first_joint);
+  FUN_0070d900((struct ani3_playheader_s *)a2, t2 - 1.0f, (ANI3_BUFFER *)&buf,
+               w, joints, first_joint, blend, obj);
+  if (a4 != NULL && JointProcAnimFn != NULL) {
+    JointProcAnimFn(&buf, obj, a4, a5);
+  }
+  FUN_0072d000(
+      (ANI3_BUFFER *)&buf, (NUHGOBJ_EVAL *)obj, (numtx_s *)a6,
+      (void (*)(numtx_s *, void *, nuvec_s *, nuvec_s *, nuvec_s *, float))a7,
+      (nuvec_s *)&root.x, a8);
+  NuScratchRelease();
+  NuScratchRelease();
+  if (NumQuatPushes != 0) {
+    ForceEulerToQuat = QuatPushes[--NumQuatPushes];
+  } else {
+    AnimationDiagnosticNoOp();
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x007139f0
 void SetUnk009a6ea4(i32 v) { g_nuTexAnmUnk009a6ea4 = v; }
 
@@ -1813,8 +2031,6 @@ extern "C" void NuRndrEndReflectionRender(void) {
   g_unk029f3f20 = 0;
   RndrStateSetReflection(0);
 }
-
-extern f32 NuTrigTable[32768];
 
 float NuRandFloatSeeded(unsigned int *seed);
 extern "C" int qrand(void); // 0x0068b5b0, nu2api's own
@@ -2393,7 +2609,6 @@ struct Unk714f20Light {
 };
 
 struct NuPostFilterGen;
-extern NuPostFilterGen *g_unk029f3e08;
 
 // GLOBAL: LEGOBATMAN 0x029dcc24
 extern i32 g_unk029dcc24;

@@ -16,6 +16,17 @@ static f32 NuFabs(f32 f) {
   return *(f32 *)&bits;
 }
 
+// The PowerPC's fsel; name unproven. Only nuvec_unk.cpp has it.
+#ifdef NUMATH_INLINES
+static f32 NuFsel(f32 test, f32 positive, f32 other) {
+  if (test > 0.0f)
+    test = positive;
+  else
+    test = other;
+  return test;
+}
+#endif
+
 static f32 NuFdiv(f32 a, f32 b) {
   if (a == 0.0f || b == 0.0f)
     return 0.0f;

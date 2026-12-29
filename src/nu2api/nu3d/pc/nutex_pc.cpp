@@ -10,7 +10,6 @@
 #include "../nu3d_types.h"
 #include "../nulightstate_unk.h"
 #include "../nuqfnt.h"
-#include "../nurndrstat.h"
 #include "devicestatecache_unk.h"
 #include "pc_types.h"
 #include <d3d9.h>
@@ -678,74 +677,7 @@ struct EffectNativeTex {
   char pad88[0x90 - 0x88];
 };
 
-template <class T, int N> struct FixedPool {
-  T items[N];
-  i8 occupied[(N + 7) / 8];
-  i32 cursor;
-
-  FixedPool();
-  bool Contains(const T *item) const;
-  bool IsOccupied(i32 index) const;
-  void SetOccupied(i32 index, bool set);
-  void Free(T *item);
-  T *Alloc();
-};
-
-// Out of the class: the members' order in the object needs it.
-template <class T, int N> FixedPool<T, N>::FixedPool() {
-  memset(occupied, 0, sizeof(occupied));
-  cursor = 0;
-}
-
-template <class T, int N> bool FixedPool<T, N>::Contains(const T *item) const {
-  i32 index = item - items;
-  return index >= 0 && index < N;
-}
-
-template <class T, int N> bool FixedPool<T, N>::IsOccupied(i32 index) const {
-  return (occupied[index >> 3] >> (index & 7)) & 1;
-}
-
-template <class T, int N>
-void FixedPool<T, N>::SetOccupied(i32 index, bool set) {
-  i32 bit = index & 7;
-  if (set) {
-    occupied[index >> 3] |= 1 << bit;
-  } else {
-    occupied[index >> 3] &= ~(1 << bit);
-  }
-}
-
-template <class T, int N> void FixedPool<T, N>::Free(T *item) {
-  i32 index = item - items;
-  SetOccupied(index, false);
-  cursor = index;
-}
-
-template <class T, int N> T *FixedPool<T, N>::Alloc() {
-  i32 start = cursor;
-  i32 i;
-  for (i = cursor; i < N; ++i) {
-    if (!IsOccupied(i)) {
-      goto found;
-    }
-  }
-  for (i = 0; i < start; ++i) {
-    if (!IsOccupied(i)) {
-      goto found;
-    }
-  }
-  return NULL;
-found:
-  SetOccupied(i, true);
-  cursor = (i + 1) % N;
-  return &items[i];
-}
-
-template <class T, int N>
-inline void *operator new(size_t size, FixedPool<T, N> &pool) {
-  return pool.Alloc();
-}
+#include "../nustaticpool_unk.h"
 
 struct nunativetex_s *NuTextureGetDimensions(i32 tex_id);
 
@@ -778,7 +710,7 @@ std::vector<POST_VERTEX_SHADER_CACHE_ENTRY> PostVertexShaderCache;
 std::vector<POST_PIXEL_SHADER_CACHE_ENTRY> PostPixelShaderCache;
 
 // GLOBAL: LEGOBATMAN 0x029dd080
-FixedPool<EffectNativeTex, 16> g_Unk029dd080;
+NuStaticPool<EffectNativeTex, 16> g_Unk029dd080;
 
 // FUNCTION: LEGOBATMAN 0x006f3890
 void *FUN_006f3890(i32 tex_id) {

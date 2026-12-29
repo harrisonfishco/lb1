@@ -252,6 +252,8 @@ extern "C" void NuPPUnpack(void *source, void *destination) {
   }
 }
 
+f32 NuTimeGetFrameTime(void);
+
 // Relocates a memory file's self-relative pointer table in place and returns
 // its data (Mac name unknown).
 // FUNCTION: LEGOBATMAN 0x006db2d0
@@ -262,6 +264,10 @@ void *NuMemFileUnk006db2d0(int file) {
   int *slot;
   int i;
 
+  if (0) {
+    // Its place says it calls a later function; which one isn't known.
+    NuTimeGetFrameTime();
+  }
   p = (char *)NuMemFileAddr(file);
   data = p + 4;
   p += *(int *)p;

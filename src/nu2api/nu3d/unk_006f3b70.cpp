@@ -905,7 +905,7 @@ extern NUVEC4BLOCK ClipCornerBlocks[2];
 // GLOBAL: LEGOBATMAN 0x029dd000
 extern NUVEC4BLOCK ClipTransformedBlocks[2];
 // GLOBAL: LEGOBATMAN 0x029dd080
-extern FixedPool<EffectNativeTex, 16> g_Unk029dd080;
+extern NuStaticPool<EffectNativeTex, 16> g_Unk029dd080;
 // GLOBAL: LEGOBATMAN 0x029dd988
 extern POST_SHADER_PROGRAM_POOL PostShaderProgramPool;
 // GLOBAL: LEGOBATMAN 0x029ddd94

@@ -73,6 +73,721 @@ struct RPV_PREFIX;
 // GLOBAL: LEGOBATMAN 0x009a19e8
 extern RPV_PREFIX RenderPostViewportPrefix;
 
+struct Unk00731760Scene {
+  i32 *table;
+  i32 count;
+  NUNATIVETEX **texs;
+  u8 padc[0x110 - 0xc];
+  i32 *p110;
+};
+
+int FUN_00728340(Unk00731760Scene *scene, int id);
+
+void NuTexAddReference(i32 tex_id, NUGSCN *scene);
+int NuTexGetUnresolvedTextureTIDPS();
+
+// FUNCTION: LEGOBATMAN 0x00731760
+int FUN_00731760(Unk00731760Scene *scene, int id) {
+  if (id == -1) {
+    return 0;
+  }
+  int idx = id & 0x3fff;
+  if (idx < scene->count && idx >= 0) {
+    if (id & 0x4000) {
+      int r = FUN_00728340(scene, id);
+      if (r != 0) {
+        return r;
+      }
+      Unk_006fcec0();
+      int tid = NuTexGetUnresolvedTextureTIDPS();
+      NuTexAddReference(tid, (NUGSCN *)scene);
+      return tid;
+    }
+    return scene->table[id];
+  }
+  Unk_006fcec0(*scene->p110);
+  return 0;
+}
+void FUN_006f0c00(struct Unk006f0cd0Obj *scene);
+
+struct Unk007317d0Mtl {
+  char pad0[0x44];
+  u32 flags44;
+  char pad48[0x74 - 0x48];
+  i16 w74;
+  char pad76[0xb8 - 0x76];
+  i32 f_b8, f_bc, f_c0, f_c4;
+  char pad_c8[0xe8 - 0xc8];
+  i32 f_e8, f_ec;
+  char pad_f0[0xfc - 0xf0];
+  i32 f_fc, f_100, f_104, f_108, f_10c, f_110;
+  char pad114[0x24c - 0x114];
+  i32 f_24c;
+  char pad250[0x298 - 0x250];
+  i32 f_298, f_29c;
+  char pad2a0[0x2c0 - 0x2a0];
+  u16 w2c0;
+};
+struct Unk007317d0Scene {
+  char pad0[0xc];
+  Unk007317d0Mtl **mtls;
+  i32 count;
+};
+
+// FUNCTION: LEGOBATMAN 0x007317d0
+void FUN_007317d0(Unk007317d0Scene *s) {
+  i32 i;
+  for (i = 0; i < s->count; i++) {
+    Unk007317d0Mtl *m = s->mtls[i];
+    s->mtls[i]->w74 = 0;
+    m->f_fc = FUN_00731760((Unk00731760Scene *)s, m->f_fc);
+    m->f_e8 = FUN_00731760((Unk00731760Scene *)s, m->f_e8);
+    m->f_100 = FUN_00731760((Unk00731760Scene *)s, m->f_100);
+    m->f_ec = FUN_00731760((Unk00731760Scene *)s, m->f_ec);
+    m->f_104 = FUN_00731760((Unk00731760Scene *)s, m->f_104);
+    m->f_24c = FUN_00731760((Unk00731760Scene *)s, m->f_24c);
+    m->f_108 = FUN_00731760((Unk00731760Scene *)s, m->f_108);
+    m->f_b8 = FUN_00731760((Unk00731760Scene *)s, m->f_b8);
+    m->f_bc = FUN_00731760((Unk00731760Scene *)s, m->f_bc);
+    m->f_c0 = FUN_00731760((Unk00731760Scene *)s, m->f_c0);
+    m->f_c4 = FUN_00731760((Unk00731760Scene *)s, m->f_c4);
+    m->f_10c = FUN_00731760((Unk00731760Scene *)s, m->f_10c);
+    m->f_110 = FUN_00731760((Unk00731760Scene *)s, m->f_110);
+    m->f_298 = FUN_00731760((Unk00731760Scene *)s, m->f_298);
+    m->f_29c = FUN_00731760((Unk00731760Scene *)s, m->f_29c);
+    s->mtls[i]->flags44 &= 0xffbfffff;
+    Unk007317d0Mtl *m2 = s->mtls[i];
+    NuMtlUpdatePS((NUMTL *)m2);
+    m2->w2c0 += 1;
+  }
+  FUN_006f0c00((struct Unk006f0cd0Obj *)s);
+}
+
+struct Unk00731950List {
+  i32 *ids;
+  i32 count;
+  NUNATIVETEX **tex;
+};
+
+int FUN_00731950(Unk00731950List *list, int tid);
+
+struct Unk00731a50Sub {
+  int pad0;
+  int f4, f8, fc, f10;
+  char pad14[0x34 - 0x14];
+  int f34, f38;
+  char pad3c[0x48 - 0x3c];
+  int f48, f4c, f50, f54, f58, f5c;
+  char pad60[0x198 - 0x60];
+  int f198;
+  char pad19c[0x1e4 - 0x19c];
+  int f1e4, f1e8;
+};
+struct Unk00731a50Item {
+  char pad0[0xb4];
+  Unk00731a50Sub sub;
+};
+
+void Unk_006f0cd0(struct Unk006f0cd0Obj *scene);
+
+void NuTexRemoveReference(i32 tex_id);
+
+NUNATIVETEX *NuTextureGetDimensions(i32 tex_id);
+
+// FUNCTION: LEGOBATMAN 0x00731950
+int FUN_00731950(Unk00731950List *list, int tid) {
+  NUNATIVETEX *texture;
+  i32 result = -1;
+  u32 i;
+  i32 j;
+  i32 matched;
+
+  if (tid != 0) {
+    if (tid == NuTexGetUnresolvedTextureTIDPS()) {
+      NuTexRemoveReference(tid);
+    } else {
+      texture = NuTextureGetDimensions(tid);
+      for (i = 0; i != (u32)list->count; ++i) {
+        matched = 1;
+        for (j = 0; j < 16; ++j) {
+          if (texture->checksum[j] != list->tex[i]->checksum[j]) {
+            matched = 0;
+            break;
+          }
+        }
+        if (!matched) {
+          continue;
+        }
+        if (list->ids[i] != tid) {
+          continue;
+        }
+        if (list->tex[i]->ref_count < 0) {
+          NuTexRemoveReference(tid);
+          result = i | 0x4000;
+        } else {
+          result = i;
+        }
+        break;
+      }
+      if (result == -1) {
+        Unk_006fcec0();
+      }
+    }
+  }
+  return result;
+}
+
+// FUNCTION: LEGOBATMAN 0x00731a50
+void FUN_00731a50(Unk00731950List *list) {
+  for (int i = 0; i < *(int *)((char *)list + 0x10); i++) {
+    Unk00731a50Sub *s = &(*(Unk00731a50Item ***)((char *)list + 0xc))[i]->sub;
+    s->f48 = FUN_00731950(list, s->f48);
+    s->f34 = FUN_00731950(list, s->f34);
+    s->f4c = FUN_00731950(list, s->f4c);
+    s->f38 = FUN_00731950(list, s->f38);
+    s->f50 = FUN_00731950(list, s->f50);
+    s->f198 = FUN_00731950(list, s->f198);
+    s->f54 = FUN_00731950(list, s->f54);
+    s->f4 = FUN_00731950(list, s->f4);
+    s->f8 = FUN_00731950(list, s->f8);
+    s->fc = FUN_00731950(list, s->fc);
+    s->f10 = FUN_00731950(list, s->f10);
+    s->f58 = FUN_00731950(list, s->f58);
+    s->f5c = FUN_00731950(list, s->f5c);
+    s->f1e4 = FUN_00731950(list, s->f1e4);
+    s->f1e8 = FUN_00731950(list, s->f1e8);
+  }
+  Unk_006f0cd0((struct Unk006f0cd0Obj *)list);
+}
+i32 FUN_006f0520(VARIPTR *cursor, VARIPTR end, i32 file, void *a4,
+                 struct Unk6f0520Scene *scene);
+void FUN_006f0da0(struct Unk006f0da0Scene *scene);
+void FUN_00720810(NUDISPLAY_LIST_VIEW *sc, u32 *p);
+
+extern "C" int NuFileExtConvert(char *dest, char *path, i32 size);
+u32 NuFileReadUnsignedInt(int file);
+i32 NuInitItemLinks(struct Unk006f0bb0Obj *obj, u32 *unused0, u32 unused1,
+                    char *unused2);
+struct Unk00731b70Anim {
+  Unk00731b70Anim *next; // 0x00
+  Unk00731b70Anim *prev; // 0x04
+  u32 ids;               // 0x08
+  i16 count;             // 0x0c
+  u8 flags;              // 0x0e
+  u8 pad0f;
+  u32 mtl;              // 0x10
+  NuTexAnm *env;        // 0x14
+  u32 pad18;            // 0x18
+  const char *progname; // 0x1c
+};
+struct Unk00731b70Node {
+  void *list;            // 0x00
+  Unk00731b70Node *link; // 0x04
+  Unk00731b70Node *back; // 0x08
+};
+static __forceinline void QfntTexAnimAddList(Unk00731b70Anim *anims) {
+  Unk00731b70Node *node;
+  if (anims == 0) {
+    return;
+  }
+  NuThreadCriticalSectionBegin(nutexanm_critical_section);
+  if (g_nta_free != 0) {
+    node = (Unk00731b70Node *)g_nta_free;
+    if (((Unk00731b70Node *)g_nta_free)->link == 0) {
+      Unk_006fcea0();
+    }
+    g_nta_free = (NuTexAnmNode *)((Unk00731b70Node *)g_nta_free)->link;
+    node->link = (*(Unk00731b70Node **)&ntal_first);
+    node->back = 0;
+    node->list = anims;
+    if (node->link != 0) {
+      node->link->back = node;
+    }
+    (*(Unk00731b70Node **)&ntal_first) = node;
+  }
+  NuThreadCriticalSectionEnd(nutexanm_critical_section);
+}
+struct Unk00731b70Prog {
+  Unk00731b70Prog *next; // 0x00
+  u32 f4;
+  char name[1]; // 0x08
+};
+struct Unk00731b70Dl {
+  char pad0[0x48];
+  u8 *vis; // 0x48
+  char pad4c[0x6c - 0x4c];
+  i32 vcount; // 0x6c
+  char pad70[0x80 - 0x70];
+  u32 local_state; // 0x80
+};
+
+struct Unk00731b70Tex {
+  char pad0[0x18];
+  i32 refcnt;
+};
+struct Unk00731b70Scene {
+  u32 *tids;             // 0x00
+  i32 ntex;              // 0x04
+  Unk00731b70Tex **texs; // 0x08
+  u32 *mtls;             // 0x0c
+  char pad10[0x40 - 0x10];
+  u32 f40, f44;
+  char pad48[0x60 - 0x48];
+  i32 nanim;              // 0x60
+  Unk00731b70Anim *anims; // 0x64
+  u16 *idtab;             // 0x68
+  u32 f6c;
+  char pad70[0xe4 - 0x70];
+  u32 fe4;
+  char pade8[0x110 - 0xe8];
+  Unk00731b70Dl *dl; // 0x110
+  char pad114[0x168 - 0x114];
+  i32 charver; // 0x168
+  char pad16c[0x1d4 - 0x16c];
+  u32 f1d4, f1d8;
+  char pad1dc[0x1f4 - 0x1dc];
+  i32 legacy; // 0x1f4
+};
+
+// FUNCTION: LEGOBATMAN 0x00731b70
+static Unk00731b70Scene *FUN_00731b70(char *path, u32 *buf, variptr_u end,
+                                      u32 *data) {
+  char converted_path[1024 + 1];
+  Unk00731b70Scene *scene;
+  i32 file;
+  i32 size;
+  i32 version;
+  i32 max_version;
+  i32 i;
+  u32 start;
+  u32 data_start;
+  g_unk029f4004 = 0;
+  start = 0;
+  // Exact, but this spelling is a guess: `size` is 0 on both paths and the
+  // compiler only sees that late, so it keeps the zero in edi for the open.
+  size = data != 0 ? (i32)start : 0;
+  if (data == 0) {
+    u32 magic;
+    u32 file_version;
+    u32 gfx_offset;
+    NuFileExtConvert(converted_path, path, sizeof(converted_path) - 1);
+    if (*buf >= end.addr || *buf == 0 || end.addr == 0) {
+      return 0;
+    }
+    start = *buf;
+    file = NuFileOpen(converted_path, 0);
+    if (file == size) { // a guess too: 0, compared in edi
+      Unk_006fcec0(converted_path);
+      file = 0;
+      goto fail;
+    }
+    magic = NuFileReadUnsignedInt(file);
+    size = -NuFileReadInt(file);
+    file_version = NuFileReadUnsignedInt(file);
+    gfx_offset = NuFileReadUnsignedInt(file);
+    if (magic != 0x3032554e) {
+      i32 remaining;
+      i32 uploaded;
+      i32 done;
+      i32 chunk;
+      char *dest;
+      u32 *header;
+      NuFileClose(file);
+      file = NuFileOpen(converted_path, 0);
+      remaining = (i32)NuFileOpenSize(file);
+      *buf = (*buf + 31) & ~31u;
+      data_start = *buf;
+      uploaded = ((i32 (*)(u32 *, u32, i32, char *, void *))FUN_006f0520)(
+          buf, end.addr, file, converted_path, 0);
+      if (uploaded < 0) {
+        goto fail;
+      }
+      remaining -= uploaded;
+      *buf = (*buf + 31) & ~31u;
+      header = (u32 *)*buf;
+      *buf += remaining;
+      if (*buf > end.addr) {
+        Unk_006fcea0(converted_path);
+        goto fail;
+      }
+      done = 0;
+      dest = (char *)header;
+      for (i = 0; i < remaining; i += 0x100000) {
+        chunk = 0x100000;
+        if (done + 0x100000 > remaining) {
+          chunk = remaining - done;
+        }
+        NuFileRead(file, dest, chunk);
+        dest += chunk;
+        done += chunk;
+        if (g_unk029f4004 != 0) {
+          goto fail;
+        }
+      }
+      size = remaining;
+      header += 2;
+      version = header[0];
+      header += 4;
+      scene = *(Unk00731b70Scene **)NuPtrBlockFix(header);
+    } else {
+      i32 done;
+      i32 chunk;
+      i32 remaining;
+      char *dest;
+      if (gfx_offset == 0) {
+        size = (i32)NuFileOpenSize(file);
+      }
+      data_start = (*buf + 31) & ~31u;
+      *buf = data_start + size;
+      if (*buf > end.addr) {
+        Unk_006fcea0(converted_path);
+        goto fail;
+      }
+      ((u32 *)data_start)[0] = 0x3032554e;
+      ((u32 *)data_start)[1] = size;
+      ((u32 *)data_start)[2] = file_version;
+      ((u32 *)data_start)[3] = gfx_offset;
+      dest = (char *)data_start + 16;
+      remaining = size - 16;
+      done = 0;
+      for (i = 0; i < remaining; i += 0x100000) {
+        chunk = 0x100000;
+        if (done + 0x100000 > remaining) {
+          chunk = size - done - 16;
+        }
+        NuFileRead(file, dest, chunk);
+        dest += chunk;
+        done += chunk;
+        if (g_unk029f4004 != 0) {
+          goto fail;
+        }
+      }
+      version = ((u32 *)data_start)[2];
+      scene = *(Unk00731b70Scene **)NuPtrBlockFix((u32 *)data_start + 6);
+      if (gfx_offset != 0) {
+        *buf = (*buf + 31) & ~31u;
+        if (((i32 (*)(u32 *, u32, i32, char *, void *))FUN_006f0520)(
+                buf, end.addr, file, converted_path, scene) < 0) {
+          goto fail;
+        }
+      }
+    }
+    NuFileClose(file);
+    file = -1;
+  } else {
+    data_start = (u32)data;
+    version = data[2];
+    scene = *(Unk00731b70Scene **)NuPtrBlockFix(data + 6);
+  }
+  if (scene == 0) {
+    return 0;
+  }
+  max_version = 3;
+  if (scene->charver > 0) {
+    max_version = 4;
+  }
+  if (version < 0 || version > max_version) {
+    Unk_006fcea0(converted_path, version, 0, max_version);
+    goto fail;
+  }
+  if (version < 2) {
+    scene->legacy = 1;
+  }
+  scene->dl->local_state = (*buf + 15) & ~15u;
+  *buf = ((*buf + 15) & ~15u) + 0x29c;
+  if (*buf > end.addr) {
+    Unk_006fcea0(converted_path);
+    goto fail;
+  }
+  memset((void *)scene->dl->local_state, 0, 0x29c);
+  scene->f1d4 = data_start;
+  if (data == 0) {
+    scene->f1d8 = size;
+  } else {
+    scene->f1d8 = 0;
+  }
+  if (NuInitItemLinks((struct Unk006f0bb0Obj *)scene, buf, end.addr,
+                      converted_path) == 0) {
+    goto fail;
+  }
+  for (i = 0; i < scene->ntex; i++) {
+    Unk00731b70Tex *texture = scene->texs[i];
+    if (texture->refcnt < 0) {
+      scene->tids[i] = 0xabcdabcd;
+    } else {
+      scene->tids[i] = NuTexCreateNative((nunativetex_s *)texture);
+      if (scene->tids[i] == 0) {
+        Unk_006fcea0(converted_path);
+        goto fail;
+      }
+    }
+  }
+  // Exact, but this spelling is a guess: both arms make the same call.
+  if (version < 2) {
+    FUN_007317d0((Unk007317d0Scene *)scene);
+  } else {
+    FUN_007317d0((Unk007317d0Scene *)scene);
+  }
+  {
+    i32 texture_count = 0;
+    i32 last;
+    for (i = 0; i < scene->nanim; i++) {
+      last = scene->anims[i].ids + scene->anims[i].count;
+      if (last > texture_count) {
+        texture_count = last;
+      }
+    }
+    for (i = 0; i < texture_count; i++) {
+      u16 index = scene->idtab[i];
+      scene->idtab[i] = (u16)scene->tids[index];
+    }
+  }
+  for (i = 0; i < scene->nanim; i++) {
+    Unk00731b70Anim *anim = &scene->anims[i];
+    Unk00731b70Prog *prog = (Unk00731b70Prog *)g_texAnmProgs;
+    const char *name;
+    anim->next = 0;
+    anim->prev = 0;
+    anim->ids = (u32)(scene->idtab + anim->ids);
+    anim->flags = 0;
+    anim->mtl = scene->mtls[anim->mtl];
+    name = anim->progname;
+    while (prog != 0) {
+      if (NuStrICmp(name, prog->name) == 0) {
+        break;
+      }
+      prog = prog->next;
+    }
+    anim->env = NuTexAnimEnvCreate((int *)buf, anim->mtl, anim->ids, (int)prog);
+  }
+  for (i = 0; i < scene->nanim - 1; i++) {
+    scene->anims[i].next = &scene->anims[i + 1];
+    scene->anims[i + 1].prev = &scene->anims[i];
+  }
+  QfntTexAnimAddList(scene->anims);
+  if (scene->dl != 0) {
+    FUN_00720810((NUDISPLAY_LIST_VIEW *)scene->dl, buf);
+  }
+  scene->fe4 = scene->f6c;
+  FUN_006f0da0((struct Unk006f0da0Scene *)scene);
+  scene->f1d8 = *buf - data_start;
+  scene->f40 = 0;
+  scene->f44 = 0;
+  for (i = 0; i != scene->dl->vcount; i++) {
+    if (nuapi.loading_hgobj != 0) {
+      if (nuapi.force_shadows_on_characters != 0) {
+        scene->dl->vis[i] |= 0x20;
+      }
+    } else {
+      scene->dl->vis[i] &= ~0x20;
+    }
+  }
+  return scene;
+fail:
+  if (file > 0) {
+    NuFileClose(file);
+  }
+  if (start != 0) {
+    i32 used = *buf - start;
+    if (used > 0) {
+      memset((void *)start, 0, used);
+    }
+    *buf = start;
+  }
+  g_unk029f4004 = 0;
+  return 0;
+}
+void FUN_00720900(struct NUDISPLAY_LIST_VIEW *sc);
+void NuPtrBlockRelocate(void *block, unsigned int base);
+
+void NuTexDestroyPS(NUNATIVETEX *tex);
+
+i32 NuTexGetRefCount(i32 tex_id);
+// The original passes buf and size too; the callee reads only two arguments.
+void PCRebaseNativeScene(nugscn_s *, u32);
+void NuTexCreatePS(NUNATIVETEX *tex);
+// GLOBAL: LEGOBATMAN 0x029ee878
+extern i32 g_unk029ee878;
+// GLOBAL: LEGOBATMAN 0x029f1aac
+static i32 *g_unk029f1aac = 0;
+static inline i32 QfntTexCreateNative(NUNATIVETEX *tex) {
+  if (tex == 0) {
+    return 0;
+  }
+  for (i32 i = 0; i < g_unk029ee878; i++) {
+    if (g_unk029f1884[i] == 0) {
+      g_unk029f1884[i] = tex;
+      g_unk029f1aac[i] = g_unk029e6510++;
+      NuTexCreatePS((nunativetex_s *)tex);
+      return i + 1;
+    }
+  }
+  Unk_006fcec0();
+  return 0;
+}
+// Stand-in for 0x006f10b0 (empty, lives in unk_006f3b70.cpp).
+static void Unk_006f10b0(...) {}
+
+// FUNCTION: LEGOBATMAN 0x00732220
+Unk00731b70Scene *FUN_00732220(Unk00731b70Scene *scene, u32 *buf) {
+  u32 saved[0xa7];
+  u32 size;
+  u8 *source;
+  i32 delta;
+  i32 i;
+  size = scene->f1d8;
+  source = (u8 *)scene->f1d4;
+  *buf = (*buf + 0x1f) & 0xffffffe0;
+  delta = (u8 *)*buf - source;
+  if (size == 0 || source == 0) {
+    AnimationDiagnosticNoOp();
+    return 0;
+  }
+  NuMemCpy((unsigned char *)saved, (unsigned char *)scene->dl->local_state,
+           0x29c);
+  FUN_00731a50((Unk00731950List *)scene);
+  FUN_00712d80((i32)scene->anims);
+  FUN_00720900((NUDISPLAY_LIST_VIEW *)((i32)scene->dl));
+  for (i = 0; i < scene->ntex; i++) {
+    {
+      i32 index = scene->tids[i] - 1;
+      if (NuTexGetRefCount(scene->tids[i]) <= 0) {
+        NuTexDestroyPS((nunativetex_s *)g_unk029f1884[index]);
+        g_unk029f1884[index] = 0;
+      } else {
+        NUNATIVETEX *t = g_unk029f1884[index];
+        if (t != 0) {
+          --t->ref_count;
+        }
+      }
+    }
+  }
+  Unk_006f10b0(scene);
+  NuDebugUnk006fced0(source, *buf);
+  NuMemCpy((unsigned char *)*buf, source, size);
+  Unk00731b70Scene *moved = (Unk00731b70Scene *)((u8 *)scene + delta);
+  u32 data = moved->f1d4 + delta;
+  NuPtrBlockRelocate(source + delta + 0x18, delta);
+  moved->f1d4 = data;
+  *buf += size;
+  ((void (*)(struct nugscn_s *, u32, u32 *, u32))PCRebaseNativeScene)(
+      (struct nugscn_s *)moved, delta, buf, size);
+  for (i = 0; i != moved->nanim; i++) {
+    Unk00731b70Anim *a = &moved->anims[i];
+    a->mtl += delta;
+    a->env = (NuTexAnm *)((u8 *)a->env + delta);
+  }
+  for (i = 0; i < moved->nanim - 1; i++) {
+    moved->anims[i].next =
+        (Unk00731b70Anim *)((u8 *)moved->anims[i].next + delta);
+    moved->anims[i + 1].prev =
+        (Unk00731b70Anim *)((u8 *)moved->anims[i + 1].prev + delta);
+  }
+  for (i = 0; i < moved->ntex; i++) {
+    moved->tids[i] = QfntTexCreateNative((NUNATIVETEX *)moved->texs[i]);
+  }
+  FUN_007317d0((Unk007317d0Scene *)moved);
+  QfntTexAnimAddList(moved->anims);
+  moved->dl->local_state = (*buf + 0xf) & 0xfffffff0;
+  *buf = ((*buf + 0xf) & 0xfffffff0) + 0x29c;
+  NuMemCpy((unsigned char *)moved->dl->local_state, (unsigned char *)saved,
+           0x29c);
+  moved->f40 = 0;
+  moved->f44 = 0;
+  if (moved->dl != 0) {
+    FUN_00720810((NUDISPLAY_LIST_VIEW *)moved->dl, buf);
+  }
+  return moved;
+}
+
+// FUNCTION: LEGOBATMAN 0x00732510
+extern "C" nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path) {
+  return (nugscn_s *)FUN_00731b70(path, (u32 *)buf, buf_end, 0);
+}
+
+struct Unk00732530Obj {
+  char pad0[0xc];
+  int *items;
+  int count;
+};
+
+// FUNCTION: LEGOBATMAN 0x00732530
+NUHGOBJ_EVAL *NuGHGRead(char *path, variptr_u *buf_, variptr_u end) {
+  u32 *buf = (u32 *)buf_;
+  int i = 0;
+  nuapi.loading_hgobj = 1;
+  Unk00732530Obj *obj = (Unk00732530Obj *)FUN_00731b70(path, buf, end, 0);
+  if (obj != 0 && obj->count != 0) {
+    do {
+      char *m = (char *)obj->items[i];
+      *(unsigned *)(m + 0x270) |= 0x400000;
+      char *m2 = (char *)obj->items[i];
+      NuMtlUpdatePS((NUMTL *)m2);
+      *(short *)(m2 + 0x2c0) += 1;
+      i++;
+    } while (i != obj->count);
+    nuapi.loading_hgobj = 0;
+    return (NUHGOBJ_EVAL *)obj;
+  }
+  nuapi.loading_hgobj = i;
+  return (NUHGOBJ_EVAL *)obj;
+}
+void FUN_006f0f50(struct Unk6f0f50Arg *arg);
+
+// FUNCTION: LEGOBATMAN 0x007325c0
+void NuGScnRemove(nugscn_s *obj_) {
+  Unk007325c0Obj *obj = (Unk007325c0Obj *)obj_;
+  if (obj->key != 0) {
+    FUN_00712d80(obj->key);
+  }
+  FUN_00731a50((Unk00731950List *)obj);
+  for (i32 i = 0; i < obj->count; i++) {
+    if (obj->tex[i]->ref_count >= 0) {
+      NuTexDestroy(obj->ids[i]);
+    }
+  }
+  if (obj->p40 != 0) {
+    for (i32 i = 0; obj->p40[i] != 0; i++) {
+      FUN_00720900((struct NUDISPLAY_LIST_VIEW *)obj->p40[i]->f110);
+    }
+  }
+  FUN_00720900((struct NUDISPLAY_LIST_VIEW *)obj->f110);
+  FUN_006f0f50((struct Unk6f0f50Arg *)obj);
+}
+
+// FUNCTION: LEGOBATMAN 0x00732690
+void NuHGobjDestroy(void *obj) { NuGScnRemove((nugscn_s *)obj); }
+
+// FUNCTION: LEGOBATMAN 0x007326a0
+Unk00731b70Scene *FUN_007326a0(u32 *data) {
+  variptr_u end;
+  end.void_ptr = 0;
+  return FUN_00731b70(0, 0, end, data);
+}
+
+// FUNCTION: LEGOBATMAN 0x007326c0
+Unk00731b70Scene *FUN_007326c0(u32 *data, u32 *buf, variptr_u end) {
+  return FUN_00731b70(0, buf, end, data);
+}
+
+void NuVpSetPosition2(f32 x, f32 y);
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x007326e0
+void NuVpSetPosition(f32 x, f32 y) {
+  f32 pixel_height = (f32)PS2_REZ_H;
+  f32 virtual_height = (f32)PS2_VREZ_H;
+  f32 y_ratio = NuFdiv(pixel_height, virtual_height);
+  f32 y_offset = (f32)((f64)y * 0.0625 - ((f32)PS2_VCNTR_Y - (PS2_REZ_H >> 1)));
+  f32 new_y = NuFdiv(y_offset, y_ratio);
+  f32 pixel_width = (f32)PS2_REZ_W;
+  f32 virtual_width = (f32)PS2_VREZ_W;
+  f32 x_ratio = NuFdiv(pixel_width, virtual_width);
+  f32 x_offset = (f32)((f64)x * 0.0625 - ((f32)PS2_VCNTR_X - (PS2_REZ_W >> 1)));
+  f32 new_x = NuFdiv(x_offset, x_ratio);
+  NuVpSetPosition2(new_x, new_y);
+}
+
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0071a280
 void NuVpSetPosition2(f32 x, f32 y) {
@@ -98,6 +813,16 @@ void NuVpGetPosition2(f32 *x, f32 *y) {
   *y = NuFdiv((f32)(*(NUVPCURRENT *)&vpCurrent_29e3ae0).y * 0.0625f -
                   ((f32)PS2_VCNTR_Y - (f32)(PS2_REZ_H >> 1)),
               NuFdiv((f32)PS2_REZ_H, (f32)PS2_VREZ_H));
+}
+
+void NuVpSetSize2(f32 width, f32 height);
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00732840
+void NuVpSetSize(f32 width, f32 height) {
+  f32 new_height = (height * 0.0625) / ((f64)PS2_REZ_H / PS2_VREZ_H);
+  f32 new_width = (width * 0.0625) / ((f64)PS2_REZ_W / PS2_VREZ_W);
+  NuVpSetSize2(new_width, new_height);
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -325,8 +1050,6 @@ void FUN_0071a970(u32 *p, i32 b) {
   *p = ((*p + 15) & ~15) + 0xc00;
 }
 
-i32 FUN_00716930(nuvec_s *pts, i32 count, numtx_s *m);
-
 struct RndrStripVtx_s;
 i32 FUN_0071d6a0(RndrStripVtx_s *, void *, void *, i32);
 
@@ -472,8 +1195,6 @@ extern "C" void NuRndrRect(f32 x, f32 y, f32 z, f32 width, f32 height, f32 u0,
   NuPrimFlushCount();
 }
 
-void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
-
 // FUNCTION: LEGOBATMAN 0x0071aee0
 extern "C" void NuRndrRect2d(f32 x, f32 y, f32 z, f32 width, f32 height,
                              u32 colour, void *material) {
@@ -537,8 +1258,6 @@ struct RndrVtx3d_s {
   u32 colour;
   f32 u, v;
 };
-
-void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 
 // FUNCTION: LEGOBATMAN 0x0071b100
 void NuRndrRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1,
@@ -1491,6 +2210,14 @@ void FUN_0071dce0(f32 x, f32 y, f32 z, f32 size) {
   NuRndrLine3d((RndrVtx3d_s *)line, 0, 0);
 }
 
+void FUN_0071ddc0(f32 *p, f32 r, u16 a, u16 b, u16 c, u16 d, int flag);
+
+// FUNCTION: LEGOBATMAN 0x007328a0
+void FUN_007328a0(nuvec_s *p_, f32 r, i32 a, u16 b, u16 c, u16 d) {
+  f32 *p = (f32 *)p_;
+  FUN_0071ddc0(p, r, a, b, c, d, 0);
+}
+
 // FUNCTION: LEGOBATMAN 0x0071ddc0
 void FUN_0071ddc0(f32 *p, f32 r, u16 a, u16 b, u16 c, u16 d, int flag) {
   struct E {
@@ -1763,7 +2490,6 @@ static u8 _AddCurvePoint(CurveV4 *a, u8 draw, CurveV4 *c, f32 w, f32 *acc,
 extern numtx_s vpc_vport_mtx;
 // GLOBAL: LEGOBATMAN 0x00b0bab8
 extern i32 g_unk00b0bab8[];
-void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 
 // NuFabs writing straight to its result (the header's copies the bits).
 static f32 NuFabsOut(f32 f) {

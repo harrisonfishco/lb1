@@ -50,8 +50,6 @@ void NuEdgeAAFilterGen::destroyTextureResources() {}
 // FUNCTION: LEGOBATMAN 0x007021d0
 void NuEdgeAAFilterGen::render() {}
 
-extern const f32 g_unk008510a4;
-
 // FUNCTION: LEGOBATMAN 0x007021e0
 static i32 FUN_007021e0(i32 n, const i16 *p) {
   i32 hash = n;
@@ -461,9 +459,6 @@ void FUN_00702e00(char *view, f32 *v, f32 *out) {
   out[8] = lower[8] * h + upper[8] * fr[1];
 }
 
-struct nuvec_s;
-struct numtx_s;
-
 struct Unk703350View {
   char pad0[0x34];
   f32 f34;
@@ -496,7 +491,6 @@ bool FUN_00703350(Unk703350View *a, f32 *v, f32 *out) {
 }
 
 extern const double g_unk00851018;
-extern const double g_unk00897da0;
 
 // FUNCTION: LEGOBATMAN 0x00703430
 void FUN_00703430(Unk703350View *a, f32 *v, f32 *out) {
@@ -615,17 +609,8 @@ struct Unk703f10Obj {
   char pad[0x20c];
   void *f20c;
 };
-extern Unk703f10Obj *g_adf710;
-// GLOBAL: LEGOBATMAN 0x00adf700
-extern f32 g_unkadf700;
-// GLOBAL: LEGOBATMAN 0x00adf704
-extern f32 g_unkadf704;
-// GLOBAL: LEGOBATMAN 0x00adf708
-extern f32 g_unkadf708;
 extern PcGlobalLightingState PCGlobalLightingState;
 i32 FUN_00703d20(void *obj, nuvec_s *v, nuvec_s *out, nuvec_s *axes);
-void NuRndrSetDirectionalLightsPS(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2,
-                                  nuvec_s *a3, nuvec_s *a4, nuvec_s *a5);
 void NuRndrSetAmbientLightPS(nuvec_s *colour);
 
 struct Unk7038b0View {
@@ -732,9 +717,6 @@ struct Unk703d20Set {
   char *a2;
 };
 
-extern const f32 g_unk0085ca5c;
-extern const f32 g_unk00897da8, g_unk00897dac, g_unk00897db0, g_unk00897db4;
-extern const f32 g_unk00867c98;
 void FUN_00702e00(char *a, f32 *v, f32 *out);
 
 // FUNCTION: LEGOBATMAN 0x00703d20

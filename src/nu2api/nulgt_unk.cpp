@@ -51,34 +51,6 @@ extern i32 NuLgtLaserCnt;
 
 #define NUDLIST_NEXT 0x8d
 
-// TCS layout, from saga-pc nu2api/nu3d/nudlist.h
-typedef struct nudisplaylistitem_s { // size 0x10
-  u8 type;                           // 0x0
-  u8 id;                             // 0x1
-  u8 unknown_02[2];                  // 0x2
-  void *next;                        // 0x4
-  u32 data[2];                       // 0x8
-} NUDISPLAYLISTITEM;
-
-// TCS layout, from saga-pc nu2api/nu3d/nudlist.h
-typedef struct nudisplaylist_s {       // size 0x44
-  struct nudisplay_list_s *scene;      // 0x00
-  i32 material_id;                     // 0x04
-  struct nurndrlibstate_s *state;      // 0x08
-  NUDISPLAYLISTITEM *mtl_item;         // 0x0c
-  NUDISPLAYLISTITEM *first;            // 0x10
-  NUDISPLAYLISTITEM *mtl_last;         // 0x14
-  NUDISPLAYLISTITEM *dynamic_geometry; // 0x18
-  u32 texture_slots;                   // 0x1c
-  u32 bitfield;                        // 0x20
-  NUDISPLAYLISTITEM *items;            // 0x24
-  NUDISPLAYLISTITEM *scene_first[2];   // 0x28
-  NUDISPLAYLISTITEM *scene_next;       // 0x30
-  i32 scene_buffer;                    // 0x34
-  i32 scene_item_count;                // 0x38
-  u8 unknown_003c[8];                  // 0x3c
-} NUDISPLAYLIST;
-
 extern i32 g_unk029f45f4;
 
 typedef struct NUDISPLAYSORTNODE {
@@ -104,8 +76,6 @@ void NuWindAnimate(NUWIND *wind, f32 frame_time) {
     wind->scaled_accumulated_time += wind->scale64 * frame_time;
   }
 }
-
-struct Unk6eaf10;
 void NuDisplayListResetStateCache(struct nurndrlibstate_s *state);
 void NuMemSet128(void *dst, u8 value, i32 count);
 
@@ -135,18 +105,6 @@ extern const f64 g_unk0085ad50;
 extern const f64 g_unk00898298;
 // GLOBAL: LEGOBATMAN 0x008982a0
 extern const f64 g_unk008982a0;
-
-// Vertex-colour/normal lookup: reads the 256x256 table at +0x40 (+0x44 in
-// the twin below) bilinearly at the wrapped (a, b) position.
-struct Unk71f3f0View {
-  i32 slots[16];
-  f32 *tab40;
-  f32 *tab44;
-  i32 idx;
-  f32 scale;
-  i32 pad50;
-  f32 off;
-};
 
 // One cell holds x in its integer part and z in its fraction.
 #define Unk71f3f0Lookup(table, out, u, v)                                      \
@@ -234,6 +192,900 @@ extern char g_unk00b05ffc[];
 
 // FUNCTION: LEGOBATMAN 0x0071f980
 u8 *Unk_0071f980(void) { return ((u8 *)g_unk00b05ffc); }
+
+u32 NuTexUnk006e6880(u32 *offset, i32 unused, i32 tex_id, i32 w, i32 h,
+                     i32 mode);
+
+struct NuTexDim734bd0 {
+  i32 width;
+  i32 height;
+  char pad8[0x10];
+  i32 ref_count;
+};
+
+#define Unk_TexDim(id)                                                         \
+  ((id) <= 0 ? 0 : ((NuTexDim734bd0 **)g_unk029f1884)[(id) - 1])
+
+// FUNCTION: LEGOBATMAN 0x007328d0
+i32 FUN_007328d0(i32 *obj, u32 idx, char *path, u32 *buf, i32 end) {
+  if (obj != 0 && idx < 8) {
+    if (obj[idx] >= 0)
+      NuTexDestroy(obj[idx]);
+    if (obj[idx + 8] >= 0)
+      NuTexDestroy(obj[idx + 8]);
+    i32 id = ((i32 (*)(char *, u32 *, u32))NuTexRead)(path, buf, end);
+    obj[idx] = id;
+    if (id != 0) {
+      obj[16] = NuTexUnk006e6880(buf, end, id, Unk_TexDim(id)->width,
+                                 Unk_TexDim(id)->height, 1);
+      NuStrCat(path, "tree");
+      id = ((i32 (*)(char *, u32 *, u32))NuTexRead)(path, buf, end);
+      obj[idx + 8] = id;
+      if (id != 0)
+        obj[17] = NuTexUnk006e6880(buf, end, id, Unk_TexDim(id)->width,
+                                   Unk_TexDim(id)->height, 1);
+    } else {
+      obj[idx] = -1;
+    }
+    return obj[idx];
+  }
+  return -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x007329e0
+void FUN_007329e0(int *obj, int idx) {
+  if (obj != 0) {
+    if (obj[idx] > 0) {
+      NuTexDestroy(obj[idx]);
+      obj[idx] = -1;
+      obj[0x10] = 0;
+    }
+    if (obj[0x11] != 0) {
+      NuTexDestroy(obj[idx + 8]);
+      obj[idx + 8] = -1;
+      obj[0x11] = 0;
+    }
+  }
+}
+
+// 16-byte display-list item.
+struct DynItem732a40 {
+  u8 type;
+  u8 id;
+  u8 *next; // 0x04
+  u32 pad8[2];
+};
+// Display-list special material, saga NUDISPLAYLISTSPECIAL.
+struct DynList732a40 {
+  void *scene;     // 0x00
+  i32 material_id; // 0x04
+  u32 pad8;
+  DynItem732a40 *mtl_item; // 0x0c
+  u32 pad10[2];
+  DynItem732a40 *dynamic_geometry; // 0x18
+};
+extern "C" void NuDisplayListCreate(NUDISPLAY_LIST_VIEW *scene, u32 *buffer,
+                                    u32 end, i32 item_count, i32 material_count,
+                                    i32 unused5, i32 unused6, i32 sort_count,
+                                    i32 unused8, i32 unused9);
+// GLOBAL: LEGOBATMAN 0x009a7264
+static i32 g_unk009a7264 = 8;
+
+static i32 g_unk009a7268 = 6;
+
+extern char *g_unk009a7830;
+
+// from saga-pc nu2api/nu3d_includes.cpp (NuDisplayListCreateDynMtlList)
+// FUNCTION: LEGOBATMAN 0x00732a40
+void FUN_00732a40(int buffer_ptr, int end) {
+  u32 *buffer = (u32 *)buffer_ptr;
+  i32 i;
+  NuDisplayListCreate(
+      (NUDISPLAY_LIST_VIEW *)((char *)&PCDisplaySceneList.dynamic_scene),
+      buffer, end, g_unk009a7264 * 128, 128, 0, 0, 128, 0, 0);
+  i32 geometry = g_unk009a7268;
+  i32 block = g_unk009a7264;
+  PCDisplaySceneList.dynamic_scene.sort_count = 0;
+  *(char **)((char *)&PCDisplaySceneList.dynamic_scene) = g_unk009a7830;
+  for (i = 0; i < 128; i += 4) {
+    ((DynList732a40 **)PCDisplaySceneList.dynamic_scene.material_lists)[i]
+        ->mtl_item =
+        ((DynItem732a40 *)PCDisplaySceneList.dynamic_scene.items) + i * block;
+    ((DynList732a40 **)PCDisplaySceneList.dynamic_scene.material_lists)[i]
+        ->dynamic_geometry =
+        ((DynItem732a40 *)PCDisplaySceneList.dynamic_scene.items) + i * block +
+        geometry;
+    ((DynList732a40 **)PCDisplaySceneList.dynamic_scene.material_lists)[i]
+        ->scene = ((char *)&PCDisplaySceneList.dynamic_scene);
+    ((DynList732a40 **)PCDisplaySceneList.dynamic_scene.material_lists)[i]
+        ->material_id = i;
+    ((DynList732a40 **)PCDisplaySceneList.dynamic_scene.material_lists)[i + 1]
+        ->mtl_item = ((DynItem732a40 *)PCDisplaySceneList.dynamic_scene.items) +
+                     (i + 1) * block;
+    ((DynList732a40 **)PCDisplaySceneList.dynamic_scene.material_lists)[i + 1]
+        ->dynamic_geometry =
+        ((DynItem732a40 *)PCDisplaySceneList.dynamic_scene.items) +
+        (i + 1) * block + geometry;
+    ((DynList732a40 **)PCDisplaySceneList.dynamic_scene.material_lists)[i + 1]
+        ->scene = ((char *)&PCDisplaySceneList.dynamic_scene);
+    ((DynList732a40 **)PCDisplaySceneList.dynamic_scene.material_lists)[i + 1]
+        ->material_id = i + 1;
+    ((DynList732a40 **)PCDisplaySceneList.dynamic_scene.material_lists)[i + 2]
+        ->mtl_item = ((DynItem732a40 *)PCDisplaySceneList.dynamic_scene.items) +
+                     (i + 2) * block;
+    ((DynList732a40 **)PCDisplaySceneList.dynamic_scene.material_lists)[i + 2]
+        ->dynamic_geometry =
+        ((DynItem732a40 *)PCDisplaySceneList.dynamic_scene.items) +
+        (i + 2) * block + geometry;
+    ((DynList732a40 **)PCDisplaySceneList.dynamic_scene.material_lists)[i + 2]
+        ->scene = ((char *)&PCDisplaySceneList.dynamic_scene);
+    ((DynList732a40 **)PCDisplaySceneList.dynamic_scene.material_lists)[i + 2]
+        ->material_id = i + 2;
+    ((DynList732a40 **)PCDisplaySceneList.dynamic_scene.material_lists)[i + 3]
+        ->mtl_item = ((DynItem732a40 *)PCDisplaySceneList.dynamic_scene.items) +
+                     (i + 3) * block;
+    ((DynList732a40 **)PCDisplaySceneList.dynamic_scene.material_lists)[i + 3]
+        ->dynamic_geometry =
+        ((DynItem732a40 *)PCDisplaySceneList.dynamic_scene.items) +
+        (i + 3) * block + geometry;
+    ((DynList732a40 **)PCDisplaySceneList.dynamic_scene.material_lists)[i + 3]
+        ->scene = ((char *)&PCDisplaySceneList.dynamic_scene);
+    ((DynList732a40 **)PCDisplaySceneList.dynamic_scene.material_lists)[i + 3]
+        ->material_id = i + 3;
+  }
+  *buffer = (*buffer + 15) & ~15u;
+  PCDisplaySceneList.new_material_count = 0;
+  (*(QFntLoadMtl ***)&PCDisplaySceneList.new_materials) =
+      (QFntLoadMtl **)*buffer;
+  *buffer += 0x200;
+  PCDisplaySceneList.deleted_material_count = 0;
+  (*(u32 *)&PCDisplaySceneList.deleted_materials) = *buffer;
+  *buffer += 0x200;
+  PCDisplaySceneList.material_used = (u8 *)*buffer;
+  *buffer += 0x80;
+  PCDisplaySceneList.material_buffers_used = (u8 *)*buffer;
+  *buffer += 0x80;
+  memset(PCDisplaySceneList.material_used, 0, 0x80);
+  memset(PCDisplaySceneList.material_buffers_used, 0, 0x80);
+  PCDisplaySceneList.material_buffer = (*buffer + 15) & ~15u;
+  *buffer = ((*buffer + 15) & ~15u) + 0x4000;
+  PCDisplaySceneList.material_buffer_end = *buffer;
+  DynItem732a40 *first = PCDisplaySceneList.particles.first;
+  first->type = 0x8d;
+  first->next = 0;
+  first->id = 1;
+  (*(DynItem732a40 **)&PCDisplaySceneList.particles.mtl_last) =
+      PCDisplaySceneList.particles.first;
+  PCDisplaySceneList.particles.state = (Unk6eaf10 *)((*buffer + 3) & ~3u);
+  *buffer = ((*buffer + 3) & ~3u) + 0x24;
+  NuDisplayListResetStateCache(
+      (struct nurndrlibstate_s *)PCDisplaySceneList.particles.state);
+  PCDisplaySceneList.dynamic_scene.render_flags |= 0x10;
+  (*(DynItem732a40 **)&PCDisplaySceneList.particles.mtl_last) =
+      PCDisplaySceneList.particles.first;
+}
+
+static inline u32 AlignUp(u32 value, u32 align) {
+  return (value + (align - 1)) & ~(align - 1);
+}
+
+struct Anim733170;
+
+// The display scene and its parts (saga NUDISPLAY_LIST).
+struct Item733170 { // size 0x10
+  u8 type;          // 0x00
+  u8 id;            // 0x01
+  u8 pad2[2];
+  void *next; // 0x04
+  u32 pad8[2];
+};
+
+struct Scene733170;
+struct State733170 {
+  u8 pad0[0x24];
+};
+struct List733170 {     // size 0x44
+  Scene733170 *scene;   // 0x00
+  i32 material_id;      // 0x04
+  State733170 *state;   // 0x08
+  Item733170 *mtl_item; // 0x0c
+  Item733170 *first;    // 0x10
+  Item733170 *mtl_last; // 0x14
+  Item733170 *dynamic;  // 0x18
+  u32 pad1c[3];
+  Item733170 *scene_first[2]; // 0x28
+  Item733170 *scene_next;     // 0x30
+  i32 scene_buffer;           // 0x34
+  i32 scene_item_count;       // 0x38
+  u32 pad3c[2];
+};
+struct Mtl733170 { // size 0x2c4
+  u8 pad0[0x3c];
+  List733170 *display_list; // 0x3c
+  u8 pad40[0x2c0 - 0x40];
+  u16 version; // 0x2c0
+  u16 pad2c2;
+};
+
+struct Scene733170;
+struct SortPri733170 { // size 0x24
+  i32 sort_pri;        // 0x00
+  Item733170 *items;   // 0x04
+  SortPri733170 *next; // 0x08
+  u32 padc;
+  SortPri733170 *self; // 0x10
+  u32 pad14[2];
+  Scene733170 *scene; // 0x1c
+  u32 pad20;
+};
+struct Unk78_733170 {
+  u8 pad0[0x12c];
+  u32 addr12c;
+};
+struct Scene733170 { // size 0x90
+  u32 pad0;
+  i32 item_count;    // 0x04
+  Item733170 *items; // 0x08
+  u32 padc;
+  i32 clip_count; // 0x10
+  u32 pad14[7];
+  void *clip_used[2]; // 0x30
+  u32 pad38[5];
+  u32 material_count;          // 0x4c
+  Mtl733170 **materials;       // 0x50
+  List733170 **material_lists; // 0x54
+  void *material_used[2];      // 0x58
+  i32 sort_count;              // 0x60
+  SortPri733170 *sort_pris;    // 0x64
+  u32 pad68[3];                // 0x68
+  u32 render_flags;            // 0x74
+  Unk78_733170 *p78;           // 0x78
+  u32 pad7c;                   // 0x7c
+  void *local_state;           // 0x80
+  u32 pad84[2];                // 0x84
+  Anim733170 *material_anims;  // 0x8c
+};
+struct Anim733170 { // size 0x10
+  Scene733170 *scene;
+  u32 pad4[2];
+  i32 next;
+};
+struct NuDisplayScene;
+void NuDisplaySceneAddPS(NuDisplayScene *scene);
+
+static void ResetSceneBeforeFramePC(NUDISPLAY_LIST_VIEW *scene, i32 force);
+
+// The scene registry: the count at 0x029f4018, the scenes right after it.
+struct SceneList733170 {
+  i32 count;
+  Scene733170 *scenes[1];
+};
+i32 Unk006f1b70(struct Unk006f1b70Obj *a, struct Unk006f1b70Obj *b, u32 *cursor,
+                u32 limit);
+struct Obj732d50 {
+  u32 pad0;
+  i32 id;              // 0x04
+  Unk6eaf10 *o;        // 0x08
+  char *mtl;           // 0x0c
+  DynItem732a40 *head; // 0x10
+  DynItem732a40 *tail; // 0x14
+};
+struct Scene732d50 {
+  u8 pad0[0x54];
+  Obj732d50 **objs;     // 0x54
+  u8 *material_used[2]; // 0x58
+  u8 pad60[0x74 - 0x60];
+  u32 flags; // 0x74
+};
+struct DynScene732d50 {
+  u32 a;                // 0x00
+  DynItem732a40 *items; // 0x04
+  u32 pad8[3];
+  u32 flags; // 0x14
+  u32 pad18;
+  Scene732d50 *scene; // 0x1c
+  u16 count;          // 0x20
+  u16 first;          // 0x22
+};
+struct Node732d50 {
+  u32 a; // 0x00
+  u32 pad4;
+  Node732d50 *next; // 0x08
+  u32 padc[2];
+  u32 flags; // 0x14
+  u32 pad18;
+  Scene732d50 *scene; // 0x1c
+  u16 count;          // 0x20
+  u16 first;          // 0x22
+};
+struct SceneList732d50 {
+  i32 count;
+  void **entries;
+  u32 pad8;
+  u32 padc;
+  DynItem732a40 item; // 0x10
+};
+
+// from saga-pc nu2api/nu3d_includes.cpp (NuDisplayListAddRenderScene)
+// FUNCTION: LEGOBATMAN 0x00732d50
+i32 NuDisplayListAddRenderScene(void) {
+  i32 n = 0;
+  void **list = NULL;
+  *(u32 *)(u32 **)NuDisplayListStreamCursor =
+      (*(u32 *)(u32 **)NuDisplayListStreamCursor + 15) & ~15u;
+  u32 *cursor = (u32 *)(u32 **)NuDisplayListStreamCursor;
+  if (nuapi.unkb4 == 0) {
+    list = (void **)*cursor;
+    *cursor += PCDisplaySceneList.sort_count * 4 + 4;
+    for (Node732d50 *node =
+             (Node732d50 *)(*(int *)&PCDisplaySceneList.sort_list);
+         node != NULL; node = node->next) {
+      if (node->scene != NULL && (node->scene->flags & 0x10) != 0) {
+        if ((node->scene->flags & 2) != 0) {
+          DynScene732d50 *out = (DynScene732d50 *)((*cursor + 3) & ~3u);
+          *cursor = ((*cursor + 3) & ~3u) + 0x24;
+          out->a = node->a;
+          out->items = (DynItem732a40 *)*cursor;
+          out->scene = node->scene;
+          out->count = node->count;
+          out->first = node->first;
+          i32 v = 0;
+          for (i32 k = 0; k < node->count; ++k) {
+            Obj732d50 *obj = node->scene->objs[node->first + k];
+            if (obj->tail != obj->head) {
+              char *mtl = obj->mtl;
+              if (*(u8 *)(mtl + 0x10) == 0x80) {
+                out->items[v] = *(DynItem732a40 *)(mtl + 0x10);
+              } else {
+                out->items[v] = *(DynItem732a40 *)(mtl + 0x30);
+              }
+              ++v;
+              out->items[v] = *obj->head;
+              ++v;
+              obj->tail->next = (u8 *)&out->items[v];
+              obj->tail = obj->head;
+              NuDisplayListResetStateCache((struct nurndrlibstate_s *)obj->o);
+            }
+          }
+          out->items[v].id = 4;
+          out->items[v].next = NULL;
+          out->items[v].type = 0x84;
+          ++v;
+          *cursor += v * 16;
+          list[n] = out;
+          ++n;
+          out->flags |= 2;
+        }
+      } else if ((node->flags & 2) == 0 &&
+                 (node->scene == NULL || (node->scene->flags & 6) != 0)) {
+        i32 visible = 0;
+        for (i32 k = 0; k < node->count; ++k) {
+          Obj732d50 *obj = node->scene->objs[node->first + k];
+          u8 *used = node->scene->material_used[(node->scene->flags >> 15) & 1];
+          if (((1 << (obj->id % 8)) & used[obj->id / 8]) != 0) {
+            ++visible;
+          }
+        }
+        if (visible > 0) {
+          list[n] = node;
+          ++n;
+          node->flags |= 2;
+        }
+      }
+    }
+  }
+  if (n == 0 && (*(DynItem732a40 **)&PCDisplaySceneList.particles.mtl_last) ==
+                    PCDisplaySceneList.particles.first) {
+    return -1;
+  }
+  g_unk029f4534[g_unk029f4530] = (void *)((*cursor + 3) & ~3u);
+  *cursor = ((*cursor + 3) & ~3u) + 0x20;
+  ((SceneList732d50 *)g_unk029f4534[g_unk029f4530])->count = n;
+  ((SceneList732d50 *)g_unk029f4534[g_unk029f4530])->entries = list;
+  ((SceneList732d50 *)g_unk029f4534[g_unk029f4530])->pad8 = 0;
+  ((SceneList732d50 *)g_unk029f4534[g_unk029f4530])->padc = 0;
+  DynItem732a40 *end =
+      (*(DynItem732a40 **)&PCDisplaySceneList.particles.mtl_last);
+  if (end != PCDisplaySceneList.particles.first) {
+    end->type = 0x84;
+    end->next = NULL;
+    end->id = 4;
+    ((SceneList732d50 *)g_unk029f4534[g_unk029f4530])->item =
+        *PCDisplaySceneList.particles.first;
+    NuDisplayListResetMaterialCursor(
+        (NUDISPLAYLIST *)&PCDisplaySceneList.particles);
+  } else {
+    DynItem732a40 *item =
+        &((SceneList732d50 *)g_unk029f4534[g_unk029f4530])->item;
+    item->type = 0x84;
+    item->next = NULL;
+    item->id = 4;
+  }
+  g_unk029f4530++;
+  return g_unk029f4530 - 1;
+}
+
+struct DrawBucket007330f0 {
+  i32 n0;
+  void **l0;
+  i32 n1;
+  void **l1;
+};
+
+extern "C" void NuDisplayListBeginCriticalSection();
+
+extern "C" void NuDisplayListEndCriticalSection();
+
+// FUNCTION: LEGOBATMAN 0x007330f0
+void DrawBucketFlush_007330f0(i32 idx, u8 flag) {
+  NuDisplayListBeginCriticalSection();
+  DrawBucket007330f0 **slot = &g_unk029f4594[idx];
+  i32 n;
+  void **list;
+  if (flag) {
+    n = (*&g_unk029f4594[idx])->n1;
+    list = (*&g_unk029f4594[idx])->l1;
+  } else {
+    n = (*&g_unk029f4594[idx])->n0;
+    list = (*&g_unk029f4594[idx])->l0;
+  }
+  i32 i = 0;
+  if (n != 0) {
+    do {
+      NuDisplayListDrawItems(((void **)list[i])[1]);
+      i++;
+    } while (i != n);
+  }
+  if (!flag) {
+    NuDisplayListDrawItems((char *)*&g_unk029f4594[idx] + 0x10);
+  }
+  NuDisplayListEndCriticalSection();
+}
+
+struct Gscn738510 { // size 0x25c
+  u8 pad0[0x40];
+  Gscn738510 **copies; // 0x40
+  u8 pad44[0x110 - 0x44];
+  Scene733170 *display; // 0x110
+  u8 pad114[0x25c - 0x114];
+};
+
+Scene733170 *NuDisplaySceneClone(Scene733170 *source, VARIPTR *buffer,
+                                 VARIPTR buffer_end);
+
+struct AnimHeader738160 {
+  u32 magic;
+  u8 pad4[6];
+  u16 length_a; // 0x0a
+  u8 padc[2];
+  u16 length_b; // 0x0e
+  u8 pad10[6];
+  u16 frames; // 0x16
+};
+struct Special738160 {
+  u8 pad0[0x70];
+  f32 tx, ty, tz; // 0x70
+  u8 pad7c[0xb8 - 0x7c];
+  u32 flags; // 0xb8
+  u8 padbc[0xd0 - 0xbc];
+};
+struct Display738160 {
+  u8 pad0[0x70];
+  Special738160 *specials; // 0x70
+};
+struct Instance738160 {
+  f32 m[12];
+  f32 tx, ty, tz, tw; // 0x30
+  f32 tfactor;        // 0x40
+  f32 first_frame;    // 0x44
+  f32 interval;       // 0x48
+  f32 ltime;          // 0x4c
+  u32 flags;          // 0x50
+  u32 pad54;
+  f32 prev_eval_time; // 0x58
+  u16 anim_index;     // 0x5c
+  u16 special_index;  // 0x5e
+};
+struct Lookup738160 {
+  u16 pad0;
+  u16 end_frame; // 0x02
+  u32 pad4[2];
+};
+struct Gscn738160 {
+  u8 pad0[0x48];
+  i16 num_instances;         // 0x48
+  i16 num_anims;             // 0x4a
+  Instance738160 *instances; // 0x4c
+  u8 *matrices;              // 0x50
+  AnimHeader738160 **anims;  // 0x54
+  u8 pad58[0x110 - 0x58];
+  Display738160 *display; // 0x110
+  u8 pad114[0x1e0 - 0x114];
+  Lookup738160 *lookups; // 0x1e0
+};
+
+// from saga-pc nu2api/nu3d_includes.cpp (NuGScnUpdate)
+// FUNCTION: LEGOBATMAN 0x00738160
+void NuGScnUpdate(void *scene, f32 delta) {
+  Gscn738160 *gscn = (Gscn738160 *)scene;
+  u8 *matrix = gscn->matrices;
+  f32 frame = 0.0f;
+  if (gscn->anims == NULL) {
+    return;
+  }
+  Display738160 *display = gscn->display;
+  Instance738160 *instance = gscn->instances;
+  if (gscn->lookups != NULL && ((i32 *)gscn->lookups)[-1] < 2) {
+    gscn->lookups = NULL;
+  }
+  for (i32 i = 0; i < gscn->num_instances; ++i, ++instance, matrix += 0x40) {
+    i32 visible = 1;
+    if (instance->anim_index >= gscn->num_anims) {
+      continue;
+    }
+    Special738160 *special = &display->specials[instance->special_index];
+    if ((special->flags & 2) == 0) {
+      visible = 0;
+    }
+    Lookup738160 *lookup = NULL;
+    if ((instance->flags >> 22) != 0 && gscn->lookups != NULL) {
+      lookup = &gscn->lookups[(instance->flags >> 22) - 1];
+    } else if (!visible) {
+      continue;
+    }
+    AnimHeader738160 *anim = gscn->anims[instance->anim_index];
+    f32 end_frame;
+    if (anim != NULL) {
+      if ((anim->magic & 0xffffff00) == 0x414e4900) {
+        if (anim->frames != 0) {
+          end_frame = (f32)(i32)anim->frames;
+        } else {
+          end_frame = (f32)(anim->length_b + anim->length_a);
+        }
+      } else {
+        end_frame = *(f32 *)anim;
+      }
+    } else if (lookup != NULL) {
+      end_frame = (f32)lookup->end_frame;
+    } else {
+      continue;
+    }
+    if (end_frame == 0.0f) {
+      continue;
+    }
+    if ((instance->flags & 1) != 0) {
+      instance->ltime = delta * instance->tfactor + instance->ltime;
+      if ((instance->flags & 4) != 0 &&
+          instance->ltime >= instance->first_frame) {
+        instance->flags &= ~4u;
+        instance->ltime -= instance->first_frame - 1.0f;
+      }
+      if ((instance->flags & 4) == 0) {
+        if (instance->ltime >= instance->interval + end_frame) {
+          if ((instance->flags & 8) != 0) {
+            // Floored through a pointer: by name, the period is kept across
+            // the call.
+            f32 *repeats = &frame;
+            frame = (instance->ltime - 1.0f) /
+                    (instance->interval + end_frame - 1.0f);
+            *repeats = NuFloorF(frame);
+            f32 elapsed = (instance->interval + end_frame - 1.0f) * *repeats;
+            instance->ltime -= elapsed;
+            frame = instance->ltime;
+          } else {
+            instance->flags &= ~1u;
+            instance->ltime = end_frame;
+            frame = end_frame;
+          }
+        } else if (instance->ltime > end_frame) {
+          frame = end_frame;
+        } else if (instance->ltime < 1.0f) {
+          instance->flags &= ~1u;
+          instance->ltime = 1.0f;
+          frame = 1.0f;
+        } else {
+          frame = instance->ltime;
+        }
+        if ((instance->flags & 2) != 0) {
+          frame = end_frame + 1.0f - frame;
+        }
+      }
+    } else {
+      frame = instance->ltime;
+    }
+    if (frame != instance->prev_eval_time) {
+      if (lookup != NULL) {
+        u32 flags = instance->flags;
+        u8 index = (u8)(flags >> 14);
+        u8 value;
+        i32 changed =
+            StateAnimEvaluate2((STATE_ANIM *)lookup, &index, &value, frame);
+        instance->flags = (flags & ~0x3fc000u) | ((u32)index << 14);
+        if (changed != 0) {
+          u8 shown = value;
+          i32 special_index = instance->special_index;
+          if (special_index != 0xffff) {
+            special = &display->specials[special_index];
+            if (shown != 0) {
+              special->flags |= 2;
+            } else {
+              special->flags &= ~2u;
+            }
+          }
+          if (shown == 0) {
+            anim = NULL;
+          }
+        }
+      }
+      if (anim != NULL) {
+        NuAnimData2CalcMatrix((i32)anim, 0, frame, (i32)matrix);
+      }
+      instance->prev_eval_time = frame;
+    }
+    if (anim != NULL) {
+      NuMtxCopyRaw(instance->m, (f32 *)matrix);
+      instance->tx += special->tx;
+      instance->ty += special->ty;
+      instance->tz += special->tz;
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00738510
+Gscn738510 *FUN_00738510(VARIPTR *buf, VARIPTR end, char *name, i32 count) {
+  u32 original = buf->addr;
+  Gscn738510 *scene = (Gscn738510 *)FUN_00731b70(name, &buf->addr, end, 0);
+  if (scene == 0 || count == 1)
+    return scene;
+  Gscn738510 **copies = (Gscn738510 **)((buf->addr + 0x1f) & 0xffffffe0);
+  buf->addr = ((buf->addr + 0x1f) & 0xffffffe0) + count * 4;
+  i32 i;
+  for (i = 0; i < count - 1; i++) {
+    copies[i] = (Gscn738510 *)((buf->addr + 0x1f) & 0xffffffe0);
+    buf->addr = ((buf->addr + 0x1f) & 0xffffffe0) + sizeof(Gscn738510);
+  }
+  if (buf->addr > end.addr) {
+    NuGScnRemove((nugscn_s *)scene);
+    buf->addr = original;
+    Unk_006fcea0(name);
+    return 0;
+  }
+  for (i = 0; i < count - 1; i++) {
+    *copies[i] = *scene;
+    copies[i]->display = NuDisplaySceneClone(scene->display, buf, end);
+    if (copies[i]->display == 0) {
+      for (i32 j = 0; j < i; j++)
+        FUN_00720900((NUDISPLAY_LIST_VIEW *)copies[j]->display);
+      NuGScnRemove((nugscn_s *)scene);
+      buf->addr = original;
+      Unk_006fcea0(name);
+      return 0;
+    }
+    copies[i]->display->p78 = (Unk78_733170 *)copies[i];
+  }
+  copies[count - 1] = 0;
+  scene->copies = copies;
+  return scene;
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp (NuDisplaySceneClone)
+// FUNCTION: LEGOBATMAN 0x00733170
+Scene733170 *NuDisplaySceneClone(Scene733170 *source, VARIPTR *buffer,
+                                 VARIPTR buffer_end) {
+  u32 original;
+  Scene733170 *scene;
+  List733170 *first_list;
+  State733170 *states;
+  Item733170 *heads;
+  Mtl733170 *materials;
+  i32 i;
+  i32 j;
+  i32 clip_bytes;
+  i32 material_bytes;
+
+  NuThreadCriticalSectionBegin(g_unk029f45f4);
+  original = buffer->addr;
+  scene = (Scene733170 *)AlignUp(buffer->addr, 4);
+  buffer->addr = AlignUp(buffer->addr, 4);
+  buffer->addr += sizeof(*scene);
+  if (buffer->addr > buffer_end.addr) {
+    buffer->addr = original;
+    NuThreadCriticalSectionEnd(g_unk029f45f4);
+    return NULL;
+  }
+  *scene = *source;
+  scene->items = (Item733170 *)AlignUp(buffer->addr, 4);
+  buffer->addr = AlignUp(buffer->addr, 4);
+  buffer->addr += source->item_count * sizeof(Item733170);
+  clip_bytes = (((source->clip_count + 7) / 8) * 2 / 16 + 1) * 16;
+  scene->clip_used[0] = (void *)AlignUp(buffer->addr, 16);
+  buffer->addr = AlignUp(buffer->addr, 16);
+  buffer->addr += clip_bytes;
+  scene->clip_used[1] = (void *)AlignUp(buffer->addr, 16);
+  buffer->addr = AlignUp(buffer->addr, 16);
+  buffer->addr += clip_bytes;
+  material_bytes = (((i32)((source->material_count + 7) >> 3) >> 4) + 1) * 16;
+  scene->material_used[0] = (void *)AlignUp(buffer->addr, 16);
+  buffer->addr = AlignUp(buffer->addr, 16);
+  buffer->addr += material_bytes;
+  scene->material_used[1] = (void *)AlignUp(buffer->addr, 16);
+  buffer->addr = AlignUp(buffer->addr, 16);
+  buffer->addr += material_bytes;
+  first_list = (List733170 *)AlignUp(buffer->addr, 4);
+  buffer->addr = AlignUp(buffer->addr, 4);
+  buffer->addr += source->material_count * sizeof(*first_list);
+  scene->material_lists = (List733170 **)AlignUp(buffer->addr, 4);
+  buffer->addr = AlignUp(buffer->addr, 4);
+  buffer->addr += source->material_count * sizeof(*scene->material_lists);
+  states = (State733170 *)AlignUp(buffer->addr, 4);
+  buffer->addr = AlignUp(buffer->addr, 4);
+  buffer->addr += source->material_count * sizeof(*states);
+  heads = (Item733170 *)AlignUp(buffer->addr, 4);
+  buffer->addr = AlignUp(buffer->addr, 4);
+  buffer->addr += source->material_count * sizeof(*heads);
+  materials = (Mtl733170 *)AlignUp(buffer->addr, 4);
+  buffer->addr = AlignUp(buffer->addr, 4);
+  buffer->addr += source->material_count * sizeof(*materials);
+  scene->materials = (Mtl733170 **)AlignUp(buffer->addr, 4);
+  buffer->addr = AlignUp(buffer->addr, 4);
+  buffer->addr += source->material_count * sizeof(*scene->materials);
+  if (source->material_anims != NULL) {
+    scene->material_anims = (Anim733170 *)AlignUp(buffer->addr, 4);
+  }
+  buffer->addr = AlignUp(buffer->addr, 4);
+  buffer->addr += sizeof(Anim733170);
+  scene->local_state = (void *)AlignUp(buffer->addr, 4);
+  buffer->addr = AlignUp(buffer->addr, 4);
+  buffer->addr += 0x29c;
+  if (buffer->addr > buffer_end.addr) {
+    buffer->addr = original;
+    NuThreadCriticalSectionEnd(g_unk029f45f4);
+    return NULL;
+  }
+  memcpy(scene->items, source->items, source->item_count * sizeof(Item733170));
+  scene->sort_pris = (SortPri733170 *)AlignUp(buffer->addr, 4);
+  buffer->addr = AlignUp(buffer->addr, 4);
+  buffer->addr += source->sort_count * sizeof(SortPri733170);
+  memset(scene->clip_used[0], 0, clip_bytes);
+  memset(scene->clip_used[1], 0, clip_bytes);
+  memset(scene->material_used[0], 0, material_bytes);
+  memset(scene->material_used[1], 0, material_bytes);
+  memset(states, 0, source->material_count * sizeof(*states));
+  memset(heads, 0, source->material_count * sizeof(*heads));
+  for (i = 0; i < (i32)source->material_count; ++i) {
+    scene->material_lists[i] = &first_list[i];
+    *scene->material_lists[i] = *source->material_lists[i];
+    scene->material_lists[i]->scene = scene;
+    scene->material_lists[i]->state = &states[i];
+    scene->material_lists[i]->mtl_item =
+        scene->items + (source->material_lists[i]->mtl_item - source->items);
+    scene->material_lists[i]->dynamic =
+        scene->items + (source->material_lists[i]->dynamic - source->items);
+    scene->material_lists[i]->first = &heads[i];
+    scene->material_lists[i]->mtl_last = scene->material_lists[i]->first;
+    scene->material_lists[i]->scene_first[0] =
+        (Item733170 *)AlignUp(buffer->addr, 16);
+    buffer->addr = AlignUp(buffer->addr, 16);
+    buffer->addr +=
+        source->material_lists[i]->scene_item_count * sizeof(Item733170);
+    scene->material_lists[i]->scene_first[1] =
+        (Item733170 *)AlignUp(buffer->addr, 16);
+    buffer->addr = AlignUp(buffer->addr, 16);
+    buffer->addr +=
+        source->material_lists[i]->scene_item_count * sizeof(Item733170);
+    {
+      Item733170 *head = scene->material_lists[i]->first;
+      head->type = 0x8d;
+      head->next = NULL;
+      head->id = 1;
+    }
+  }
+  for (i = 0; i < (i32)source->material_count; ++i) {
+    scene->materials[i] = &materials[i];
+    *scene->materials[i] = *source->materials[i];
+    scene->materials[i]->display_list =
+        &first_list[source->materials[i]->display_list -
+                    source->material_lists[0]];
+    {
+      Mtl733170 *material = scene->materials[i];
+      NuMtlUpdatePS((numtl_s *)material);
+      ++material->version;
+    }
+  }
+  memcpy(scene->sort_pris, source->sort_pris,
+         source->sort_count * sizeof(SortPri733170));
+  for (i = 0; i < source->sort_count; ++i) {
+    scene->sort_pris[i].items =
+        scene->items + (source->sort_pris[i].items - source->items);
+    scene->sort_pris[i].scene = scene;
+    scene->sort_pris[i].self = &scene->sort_pris[i];
+  }
+  for (i = 0; i < source->item_count; ++i) {
+    switch (scene->items[i].type) {
+    case 0x80: {
+      void *next = source->items[i].next;
+      for (j = 0; j < (i32)source->material_count; ++j) {
+        if (next == source->materials[j]) {
+          scene->items[i].next = scene->materials[j];
+          break;
+        }
+      }
+      break;
+    }
+    case 0x85:
+      scene->items[i].next =
+          scene->items + ((Item733170 *)source->items[i].next - source->items);
+      break;
+    }
+  }
+  if (scene->material_anims != NULL) {
+    *scene->material_anims = *source->material_anims;
+    scene->material_anims->scene = scene;
+    scene->material_anims->next = g_unk029f45f8;
+    g_unk029f45f8 = (int)scene->material_anims;
+  }
+  memset(scene->local_state, 0, 0x29c);
+  if (!Unk006f1b70((Unk006f1b70Obj *)source, (Unk006f1b70Obj *)scene,
+                   &buffer->addr, buffer_end.addr)) {
+    goto fail;
+  }
+  {
+    SceneList733170 *list = (SceneList733170 *)(i32 *)&PCDisplaySceneList;
+    list->scenes[list->count] = scene;
+    list->count++;
+  }
+  ResetSceneBeforeFramePC((NUDISPLAY_LIST_VIEW *)scene, 1);
+  for (i = 0; i < scene->sort_count; ++i) {
+    scene->sort_pris[i].sort_pri &= 0x1ffff;
+    if (numtl_renderplane != 0) {
+      scene->sort_pris[i].sort_pri += numtl_renderplane << 17;
+    }
+    {
+      // The inlined copy of DisplayInsertSortPC (0x0071fce0).
+      SortPri733170 *node = &scene->sort_pris[i];
+      SortPri733170 *prev = NULL;
+      SortPri733170 *cur =
+          (SortPri733170 *)(*(int *)&PCDisplaySceneList.sort_list);
+
+      if ((*(int *)&PCDisplaySceneList.sort_list) == 0) {
+        (*(int *)&PCDisplaySceneList.sort_list) = (int)node;
+        node->next = NULL;
+      } else {
+        while (cur != NULL && cur->sort_pri < node->sort_pri) {
+          prev = cur;
+          cur = cur->next;
+        }
+        if (prev == NULL) {
+          node->next = (SortPri733170 *)(*(int *)&PCDisplaySceneList.sort_list);
+          (*(int *)&PCDisplaySceneList.sort_list) = (int)node;
+        } else {
+          node->next = cur;
+          prev->next = node;
+        }
+      }
+      PCDisplaySceneList.sort_count++;
+    }
+  }
+  scene->render_flags = (scene->render_flags & ~0x10u) | 0x2000;
+  {
+    i32 bytes = (source->clip_count + 7) / 8;
+    source->p78->addr12c = AlignUp(buffer->addr, 128);
+    buffer->addr = AlignUp(buffer->addr, 128);
+    buffer->addr += bytes;
+  }
+  NuDisplaySceneAddPS((NuDisplayScene *)scene);
+  NuThreadCriticalSectionEnd(g_unk029f45f4);
+  if (buffer->addr > buffer_end.addr) {
+    buffer->addr = original;
+    return NULL;
+  }
+  return scene;
+
+fail:
+  buffer->addr = original;
+  NuThreadCriticalSectionEnd(g_unk029f45f4);
+  return NULL;
+}
 
 // FUNCTION: LEGOBATMAN 0x0071f990
 static void ResetSceneBeforeFramePC(NUDISPLAY_LIST_VIEW *scene, i32 force) {
@@ -398,17 +1250,11 @@ struct MtlView74 {
 struct MtlCursor {
   u8 *addr;
 };
-// GLOBAL: LEGOBATMAN 0x009a7264
-static i32 g_unk009a7264 = 8;
 void NuDisplayListAddCmd87(void *state, i32);
 void NuDisplayListAddCmd87b(void *state, i32);
 void NuDisplayListAddMaterialState(void *state, u32 value);
 void NuDisplayListAddCmd87c(void *state, void *);
 void NuDisplayListAddCmd87d(void *state, void *);
-
-static void Nu3dIncludesItemSetNext(NUDISPLAYLISTITEM *item, void *next) {
-  item->next = next;
-}
 
 static void *Nu3dIncludesItemGetNext(NUDISPLAYLISTITEM *item) {
   return item->next;
@@ -417,7 +1263,7 @@ static void *Nu3dIncludesItemGetNext(NUDISPLAYLISTITEM *item) {
 static void Nu3dIncludesItemInit(NUDISPLAYLISTITEM *item, u8 type, u8 op,
                                  void *next) {
   item->type = type;
-  Nu3dIncludesItemSetNext(item, next);
+  Nu3dIncludesItemSetNext((DlItem *)item, next);
   switch (op) {
   case NUDLISTITEM_CALL: {
     item->id = NUDLISTITEM_CALL;
@@ -637,8 +1483,6 @@ NuDisplayListRecalculateMaterialStartsPC(NuDisplayListData *scene) {
     }
   }
 }
-
-static i32 g_unk009a7268 = 6;
 static i32 g_unk009a726c = 7;
 
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -697,7 +1541,7 @@ void FUN_007200b0(void) {
                 ->display_list->mtl_item;
         if (Nu3dIncludesItemGetNext(&previous[g_unk009a726c]) == items) {
           Nu3dIncludesItemSetNext(
-              &previous[g_unk009a726c],
+              (DlItem *)&previous[g_unk009a726c],
               Nu3dIncludesItemGetNext(&items[g_unk009a726c]));
           Nu3dIncludesItemInit(&items[g_unk009a726c], 0x84, NUDLISTITEM_END,
                                NULL);
@@ -836,7 +1680,7 @@ void FUN_007200b0(void) {
         Nu3dIncludesItemInit(&items[g_unk009a726c], NUDLIST_NEXT,
                              NUDLISTITEM_JUMP,
                              Nu3dIncludesItemGetNext(&anchor[g_unk009a726c]));
-        Nu3dIncludesItemSetNext(&anchor[g_unk009a726c], items);
+        Nu3dIncludesItemSetNext((DlItem *)&anchor[g_unk009a726c], items);
       }
     } else {
       if (scene->sort_count >= 0x80) {
@@ -878,8 +1722,6 @@ void Unk_007207c0(void) {}
 
 extern i32 numtl_renderplane;
 extern int g_unk029f45f8;
-struct NuDisplayScene;
-void NuDisplaySceneAddPS(NuDisplayScene *scene);
 
 struct Unk720810Node {
   i32 key;
@@ -1272,6 +2114,152 @@ void NuDisplayListUpdateSpecial(nuhspecial_s *special_) {
   FUN_006f1bc0(special, &draw_matrix);
 }
 
+// Display scene as the clip walkers see it (saga NUDISPLAY_LIST).
+struct ClipObjects7338b0 {
+  i32 material_count;
+  i32 *material_ids;
+  i32 pad8;
+};
+struct ClipScene7338b0 {
+  u32 pad0[3];
+  f32 *fade_ranges;                // 0x0c
+  i32 clip_count;                  // 0x10
+  ClipObjects7338b0 *clip_objects; // 0x14
+  u32 pad18[4];
+  f32 *fade_levels;     // 0x28
+  f32 *far_clip_ranges; // 0x2c
+  u8 *clip_used[2];     // 0x30
+  u32 pad38[3];
+  NUVEC4 *clip_bounds;  // 0x44
+  i8 *visibility_flags; // 0x48
+  u32 pad4c[3];
+  u8 *material_used[2]; // 0x58
+  u32 pad60[2];
+  f32 *alpha_values; // 0x68
+  u32 pad6c[2];
+  u32 render_flags; // 0x74
+  struct {
+    u8 pad[0x12c];
+    u8 *bits12c;
+  } *p78; // 0x78
+};
+struct ClipVisibility7338b0 {
+  u32 pad0[6];
+  void *portal_marker; // 0x18
+  u8 *portal_bits;     // 0x1c
+  u32 pad20;
+  u8 *instance_tree_bits; // 0x24
+};
+f32 DisplaySceneDistanceFadePC(f32 distance, f32 start, f32 end);
+void FUN_0072bd40(Unk0072bd40Obj *obj);
+static __forceinline f32 LenSq7338b0(const NUVEC4 &v) {
+  return v.x * v.x + v.y * v.y + v.z * v.z;
+}
+
+#define SetBit7338b0(bits, n)                                                  \
+  {                                                                            \
+    u8 *bits_v = (bits);                                                       \
+    u32 n_v = (n);                                                             \
+    u32 byte = n_v >> 3;                                                       \
+    u8 *p = bits_v + byte;                                                     \
+    *p |= (u8)(1 << (n_v - byte * 8));                                         \
+  }
+
+static __forceinline void VecSub7338b0(NUVEC4 &out, const NUVEC4 &a,
+                                       const NUVEC4 &b) {
+  out.x = a.x - b.x;
+  out.y = a.y - b.y;
+  out.z = a.z - b.z;
+}
+
+// Stand-in register convention: `scene` in esi.
+// from saga-pc nu2api/nu3d_includes.cpp (DisplayClipFallbackPC)
+// FUNCTION: LEGOBATMAN 0x007338b0
+static void FUN_007338b0(ClipScene7338b0 *scene,
+                         ClipVisibility7338b0 *visibility) {
+  i32 instance_index = 0;
+  i32 fade_mask = 0;
+  i32 clip_index;
+  scene->alpha_values = NULL;
+  if (scene->fade_ranges != NULL) {
+    *(u32 *)(u32 **)NuDisplayListStreamCursor =
+        (*(u32 *)(u32 **)NuDisplayListStreamCursor + 15) & ~15u;
+    f32 **cursor = (f32 **)(u32 **)NuDisplayListStreamCursor;
+    scene->alpha_values = (f32 *)(((u32)*cursor + 3) & ~3u);
+    *cursor = (f32 *)(((u32)*cursor + 3) & ~3u);
+    *cursor += scene->clip_count;
+    fade_mask = 0x40;
+  }
+  memset(scene->p78->bits12c, 0, (scene->clip_count + 7) / 8);
+  for (clip_index = 0; clip_index < scene->clip_count;
+       ++instance_index, ++clip_index) {
+    i32 visible = 1;
+    i32 flags;
+    if (visibility != NULL && visibility->instance_tree_bits != NULL) {
+      visible = (visibility->instance_tree_bits[instance_index >> 3] >>
+                 (instance_index % 8)) &
+                1;
+    }
+    flags = scene->visibility_flags[instance_index];
+    if (visibility->portal_marker != NULL && g_unk009a7214 != 0) {
+      if ((flags & 8) != 0) {
+        visible = 1;
+      } else {
+        visible = (visibility->portal_bits[instance_index >> 3] >>
+                   (instance_index & 7)) &
+                  1;
+      }
+    }
+    if (visible == 1 && (flags & 1) != 0) {
+      __declspec(align(16)) NUVEC4 delta;
+      VecSub7338b0(delta, *(NUVEC4 *)(NUVEC *)&global_camera.mtx.m30,
+                   scene->clip_bounds[instance_index * 2]);
+      f32 distance = LenSq7338b0(delta);
+      if (scene->fade_levels[clip_index] != 0.0f) {
+        while (distance < scene->fade_levels[clip_index]) {
+          ++clip_index;
+        }
+      }
+      SetBit7338b0(scene->p78->bits12c, clip_index);
+      f32 far_clip = scene->far_clip_ranges[clip_index];
+      if ((flags & fade_mask) != 0 &&
+          scene->fade_ranges[instance_index * 2 + 1] >
+              scene->fade_ranges[instance_index * 2]) {
+        far_clip = scene->fade_ranges[instance_index * 2 + 1];
+      }
+      i32 result = NuCameraClipTestExtentsAxisAligned(
+          (nuvec_s *)(&scene->clip_bounds[instance_index * 2]),
+          (nuvec_s *)(&scene->clip_bounds[instance_index * 2 + 1]), far_clip);
+      if (result != 0) {
+        if (scene->alpha_values != NULL) {
+          scene->alpha_values[clip_index] = 1.0f;
+          if ((flags & fade_mask) != 0) {
+            scene->alpha_values[clip_index] = DisplaySceneDistanceFadePC(
+                distance, scene->fade_ranges[instance_index * 2],
+                scene->fade_ranges[instance_index * 2 + 1]);
+          }
+        }
+        for (i32 material = 0;
+             material < scene->clip_objects[clip_index].material_count;
+             ++material) {
+          u32 index =
+              (u32)scene->clip_objects[clip_index].material_ids[material];
+          scene->material_used[(scene->render_flags >> 15) & 1][index >> 3] |=
+              (u8)(1u << (index & 7));
+        }
+        scene->clip_used[(scene->render_flags >> 15) & 1][clip_index >> 2] |=
+            (u8)(result << ((clip_index & 3) * 2));
+      }
+    } else {
+      SetBit7338b0(scene->p78->bits12c, clip_index);
+    }
+    while (scene->fade_levels[clip_index] != 0.0f) {
+      ++clip_index;
+    }
+  }
+  FUN_0072bd40((Unk0072bd40Obj *)scene);
+}
+
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00721270
 f32 DisplaySceneDistanceFadePC(f32 distance, f32 start, f32 end) {
@@ -1612,32 +2600,10 @@ extern "C" void NuDisplayListAppendJump(NUDISPLAYLIST *list, void *next,
   list->mtl_last = item;
 }
 
-// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct nurndrlibstate_s { // size 0x34
-  u32 unknown_00[2];              // 0x00
-  struct numtl_s *mtl;            // 0x08
-  u32 unknown_0c[2];              // 0x0c
-  i32 tex_id;                     // 0x14
-  u16 unknown_18;                 // 0x18
-  u16 unknown_1a;                 // 0x1a
-  u16 unknown_1c;                 // 0x1c
-  i16 konst_id;                   // 0x1e
-  i32 global_id;                  // 0x20
-  i16 lights_id;                  // 0x24
-  u16 unknown_26;                 // 0x26
-  u16 unknown_28;                 // 0x28
-  u16 unknown_2a;                 // 0x2a
-  i16 camera_id;                  // 0x2c
-  i16 fog_id;                     // 0x2e
-  i16 vertex_groups_id;           // 0x30
-  i16 reflection_id;              // 0x32
-} NURNDRLIBSTATE;
-
 void NuDisplayListResetStateCache(NURNDRLIBSTATE *state);
 
 struct Unk006f16d0Item;
 struct DLVari;
-struct DLMtx;
 struct DLVec;
 union SkinCursor;
 struct SkinWeights;
@@ -2048,6 +3014,118 @@ struct Unk722430Mtl {
   char pad0[0x44];
   u32 word2;
 };
+void FUN_00722430(void);
+void Unk_006f1af0(void);
+
+static __forceinline bool TestBounds00733bf0(PCFrustumClipSet *set,
+                                             const NUVEC4 *bounds,
+                                             const NUVEC4 *half, i32 group) {
+  __declspec(align(16)) NUVEC extent;
+  extent.x = half->x;
+  extent.y = half->y;
+  extent.z = half->z;
+  __declspec(align(16)) NUVEC4 centre;
+  centre.x = bounds[0].x;
+  centre.y = bounds[0].y;
+  centre.z = bounds[0].z;
+  return set->TestCenterExtent((NUVEC *)&centre, &extent, group);
+}
+
+// Stand-in register convention: `scene` in esi.
+// from saga-pc nu2api/nu3d_includes.cpp (DisplayClipMaterialsPC)
+// FUNCTION: LEGOBATMAN 0x00733bf0
+static void FUN_00733bf0(ClipScene7338b0 *scene) {
+  i32 clip_index = 0;
+  i32 group_index = 0;
+  while (clip_index < scene->clip_count) {
+    f32 *range = &scene->fade_levels[clip_index];
+    if (*range != 0.0f) {
+      if ((scene->visibility_flags[group_index] & 0x20) != 0) {
+        __declspec(align(16)) NUVEC4 delta;
+        delta.x = NuCameraGetMtx()->m30 - scene->clip_bounds[group_index * 2].x;
+        delta.y = NuCameraGetMtx()->m31 - scene->clip_bounds[group_index * 2].y;
+        delta.z = NuCameraGetMtx()->m32 - scene->clip_bounds[group_index * 2].z;
+        f32 distance =
+            (delta.x * delta.x + delta.y * delta.y) + delta.z * delta.z;
+        while (*range > distance) {
+          ++range;
+          ++clip_index;
+        }
+        if (TestBounds00733bf0(
+                (PCFrustumClipSet *)nuspecial_shadow_manager.first,
+                &scene->clip_bounds[group_index * 2],
+                &scene->clip_bounds[group_index * 2 + 1],
+                *(i32 *)((u8 *)nuspecial_shadow_manager.first + 0x12e8))) {
+          for (i32 material = 0;
+               material < scene->clip_objects[clip_index].material_count;
+               ++material) {
+            u32 index =
+                (u32)scene->clip_objects[clip_index].material_ids[material];
+            scene->material_used[(scene->render_flags >> 15) & 1][index >> 3] |=
+                (u8)(1u << (index & 7));
+          }
+          scene->clip_used[(scene->render_flags >> 15) & 1][clip_index >> 2] |=
+              (u8)(1u << ((clip_index & 3) * 2));
+        }
+      }
+      range = &scene->fade_levels[clip_index];
+      while (*range != 0.0f) {
+        ++range;
+        ++clip_index;
+      }
+    } else if ((scene->visibility_flags[group_index] & 0x20) != 0) {
+      if (TestBounds00733bf0(
+              (PCFrustumClipSet *)nuspecial_shadow_manager.first,
+              &scene->clip_bounds[group_index * 2],
+              &scene->clip_bounds[group_index * 2 + 1],
+              *(i32 *)((u8 *)nuspecial_shadow_manager.first + 0x12e8))) {
+        for (i32 material = 0;
+             material < scene->clip_objects[clip_index].material_count;
+             ++material) {
+          u32 index =
+              (u32)scene->clip_objects[clip_index].material_ids[material];
+          scene->material_used[(scene->render_flags >> 15) & 1][index >> 3] |=
+              (u8)(1u << (index & 7));
+        }
+        scene->clip_used[(scene->render_flags >> 15) & 1][clip_index >> 2] |=
+            (u8)(1u << ((clip_index & 3) * 2));
+      }
+    }
+    ++group_index;
+    ++clip_index;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00733f50
+void FUN_00733f50(void) {
+  NuThreadCriticalSectionBegin(g_unk029f45f4);
+  if (nuapi.unkb4 == 0) {
+    FUN_007200b0();
+    Unk_006f1af0();
+    FUN_00722300((Unk722300 *)((char *)&PCDisplaySceneList.dynamic_scene));
+    i32 i = 0;
+    if (i < (*(i32 *)&PCDisplaySceneList)) {
+      Unk007213d0 **slot = ((Unk007213d0 **)PCDisplaySceneList.scenes);
+      do {
+        Unk007213d0 *scene = *slot;
+        if (scene->flags & 4) {
+          FUN_00721520(scene);
+          FUN_007213d0(scene);
+        }
+        if (scene->flags & 6) {
+          FUN_00722300((Unk722300 *)scene);
+        }
+        i++;
+        slot++;
+      } while (i < (*(i32 *)&PCDisplaySceneList));
+    }
+    FUN_00722430();
+  }
+  for (i32 i = 0; i < 24; i++) {
+    ((void **)g_unk029f4594)[i] = g_unk029f4534[i];
+  }
+  NuThreadCriticalSectionEnd(g_unk029f45f4);
+}
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00722430
@@ -2185,8 +3263,6 @@ Unk007233b0Slot g_arr029ee7f0[4] = {0};
 NUPLANE VisibilityAbsoluteDepthPlane = {0};
 // GLOBAL: LEGOBATMAN 0x029ee864
 static u8 *g_unk029ee864 = 0;
-// GLOBAL: LEGOBATMAN 0x029f1888
-extern NuTexAnmProg *g_texAnmProg;
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00722720
@@ -2242,10 +3318,6 @@ void NuLgtLaser(i32 type, f32 width, f32 segment_length, f32 width_wobble,
   }
   ++NuLgtLaserCnt;
 }
-
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
 
 struct Unk00723da0Entry {
   NUVEC a;
@@ -2917,6 +3989,227 @@ extern "C" u8 FUN_00723fc0(i32 minimum_unused, i32 maximum_unused, f32 value) {
   return (u8)MIN(255.0f, MAX(0.0f, value));
 }
 
+struct BloomParams7340f0 {
+  u32 unk_0x00;
+  f32 near_angle;           // 0x04
+  f32 near_scale;           // 0x08
+  f32 far_angle;            // 0x0c
+  f32 far_scale;            // 0x10
+  f32 intensity;            // 0x14
+  i32 clear_screen;         // 0x18
+  u32 unk_0x1c[3];          // 0x1c
+  i32 directional;          // 0x28
+  NUVEC direction;          // 0x2c
+  f32 direction_near_angle; // 0x38
+  f32 direction_far_scale;  // 0x3c
+  f32 direction_far_angle;  // 0x40
+  f32 direction_near_scale; // 0x44
+  f32 direction_bias;       // 0x48
+};
+
+struct Mtl7340f0 {
+  u8 pad0[0x74];
+  i16 texture_id;
+};
+f32 NuPow(f32 x, f32 y);
+
+struct RPV_PREFIX {
+  u32 words[16];
+};
+extern "C" void RenderPostClearScreen(void);
+// GLOBAL: LEGOBATMAN 0x029e6410
+extern u8 g_unk029e6410[256];
+
+// FUNCTION: LEGOBATMAN 0x007340f0
+void FUN_007340f0(i32 rows, i32 cols, Mtl7340f0 *material,
+                  i32 use_pixel_offsets, BloomParams7340f0 *parameters) {
+  f32 inv_col = 1.0f / (cols - 1);
+  f32 inv_row = 1.0f / (rows - 1);
+  f32 x0 = (0.0f * inv_row) * 2.0f - 1.0f;
+  f32 y0 = 0.0f * inv_col * 2.0f - 1.0f;
+  f32 y_start = y0;
+  f32 x1 = inv_row * 2.0f - 1.0f;
+  f32 step_y = inv_col * 2.0f;
+  f32 step_x = inv_row * 2.0f;
+  f32 near_scale = parameters->near_scale * 128.0f;
+  f32 far_scale = parameters->far_scale * 128.0f;
+  f32 near_angle = parameters->near_angle / 180.0f;
+  f32 far_angle = parameters->far_angle / 180.0f;
+  f32 scale_delta = far_scale - near_scale;
+  f32 angle_delta = far_angle - near_angle;
+  RPV_PREFIX saved_prefix = RenderPostViewportPrefix;
+  __declspec(align(16)) NUCAMERA camera;
+  // GLOBAL: LEGOBATMAN 0x02a11964
+  static f32 pixelOffsetX = 0;
+  // GLOBAL: LEGOBATMAN 0x02a11960
+  static f32 pixelOffsetY = 0;
+  // GLOBAL: LEGOBATMAN 0x009a7834
+  static i32 first = 1;
+  // GLOBAL: LEGOBATMAN 0x02a1195c
+  static f32 camFov = 0;
+  // GLOBAL: LEGOBATMAN 0x02a11958
+  static f32 adjacent = 0;
+  // GLOBAL: LEGOBATMAN 0x02a11954
+  static i32 row = 0;
+  // GLOBAL: LEGOBATMAN 0x02a11950
+  static i32 col = 0;
+  RenderPostViewportReset();
+
+  camera = global_camera;
+  if (parameters->clear_screen != 0) {
+    RenderPostClearScreen();
+  }
+  if (parameters->directional) {
+    NuVecNorm(&parameters->direction, &parameters->direction);
+  }
+
+  if (use_pixel_offsets) {
+    pixelOffsetX =
+        0.5f / (f32)((NuTexDim734bd0 **)g_unk029f1884)[material->texture_id - 1]
+                   ->width;
+    pixelOffsetY =
+        0.5f / (f32)((NuTexDim734bd0 **)g_unk029f1884)[material->texture_id - 1]
+                   ->height;
+  }
+
+  if (first) {
+    f32 half_fov;
+    camFov = camera.fov;
+    half_fov = camera.fov * 0.5f;
+    f32 sine = NuSinApprox((i32)(half_fov * 10430.378f));
+    adjacent =
+        1.0f / (sine / NuSinApprox(0x4000 - (i32)(half_fov * -10430.378f)));
+    first = 0;
+  }
+  if (camFov != camera.fov) {
+    f32 half_fov = camera.fov * 0.5f;
+    f32 sine = NuSinApprox((i32)(half_fov * 10430.378f));
+    adjacent =
+        1.0f / (sine / NuSinApprox(0x4000 - (i32)(half_fov * -10430.378f)));
+    camera.fov = camFov;
+  }
+  camera.mtx.m30 = 0.0f;
+  camera.mtx.m31 = 0.0f;
+  camera.mtx.m32 = 0.0f;
+  camera.mtx.m33 = 1.0f;
+
+  g_unk029dcd40++;
+  FUN_006ef3d0(1);
+  for (row = 0; row < rows - 1; ++row) {
+    const i32 strip_row = row > 0;
+    FUN_006f5b20(13, 7, (PrimMtl *)material);
+    for (col = 0; col < cols; ++col, y0 += step_y) {
+      NUVEC4 direction;
+      f32 brightness;
+      const f32 direction_y = ((1.0f + y0) - 1.0f) * -camera.aspect;
+      direction.x = (1.0f + x0) - 1.0f;
+      direction.y = direction_y;
+      direction.z = adjacent;
+      NuVecNorm((nuvec_s *)&direction, (nuvec_s *)&direction);
+      direction.w = 1.0f;
+      NuVecMtxTransform((nuvec_s *)&direction, (nuvec_s *)&direction,
+                        &camera.mtx);
+      NuVecNorm((nuvec_s *)&direction, (nuvec_s *)&direction);
+      direction.w = 1.0f;
+      brightness = direction.y * 0.5 + 0.5;
+      if (strip_row) {
+        NuPrim2DAddCLRInline(((u32)g_unk029e6410[col] << 24) | 0x808080);
+      } else {
+        if (brightness <= near_angle) {
+          brightness = parameters->intensity * near_scale;
+        } else if (brightness >= far_angle) {
+          brightness = parameters->intensity * far_scale;
+        } else {
+          brightness = ((brightness - near_angle) * scale_delta / angle_delta +
+                        near_scale) *
+                       parameters->intensity;
+        }
+        if (parameters->directional) {
+          f32 dot = NuVecDot(&parameters->direction, (nuvec_s *)&direction);
+          f32 angle = (i16)(0x4000 - NuASin(dot)) * 0.0054931640625;
+          if (angle < parameters->direction_near_angle) {
+            brightness += parameters->direction_far_scale * 128.0;
+          } else if (!(angle > parameters->direction_far_angle)) {
+            brightness +=
+                ((1.0f -
+                  (parameters->direction_bias == 1.0f
+                       ? (angle - parameters->direction_near_angle) /
+                             (parameters->direction_far_angle -
+                              parameters->direction_near_angle)
+                       : NuPow((angle - parameters->direction_near_angle) /
+                                   (parameters->direction_far_angle -
+                                    parameters->direction_near_angle),
+                               parameters->direction_bias))) *
+                     (parameters->direction_far_scale -
+                      parameters->direction_near_scale) +
+                 parameters->direction_near_scale) *
+                128.0;
+          }
+        }
+        NuPrim2DAddCLRInline(((u32)FUN_00723fc0(0, 255, brightness) << 24) |
+                             0x808080);
+      }
+      NuPrim2DAddUVInline((f32)row * inv_row + pixelOffsetX,
+                          ((f32)col * inv_col + pixelOffsetY) * 0.9f);
+      NuPrim2DAddXYZ(x0, y0 * -1.0f, 0.0f);
+
+      direction.x = (1.0f + x1) - 1.0f;
+      direction.y = direction_y;
+      direction.z = adjacent;
+      NuVecNorm((nuvec_s *)&direction, (nuvec_s *)&direction);
+      direction.w = 1.0f;
+      NuVecMtxTransform((nuvec_s *)&direction, (nuvec_s *)&direction,
+                        &camera.mtx);
+      NuVecNorm((nuvec_s *)&direction, (nuvec_s *)&direction);
+      direction.w = 1.0f;
+      brightness = direction.y * 0.5 + 0.5;
+      if (brightness <= near_angle) {
+        brightness = parameters->intensity * near_scale;
+      } else if (brightness >= far_angle) {
+        brightness = parameters->intensity * far_scale;
+      } else {
+        brightness = ((brightness - near_angle) * scale_delta / angle_delta +
+                      near_scale) *
+                     parameters->intensity;
+      }
+      if (parameters->directional) {
+        f32 dot = NuVecDot(&parameters->direction, (nuvec_s *)&direction);
+        f32 angle = (i16)(0x4000 - NuASin(dot)) * 0.0054931640625;
+        if (angle < parameters->direction_near_angle) {
+          brightness += parameters->direction_far_scale * 128.0;
+        } else if (!(angle > parameters->direction_far_angle)) {
+          brightness +=
+              ((1.0f - (parameters->direction_bias == 1.0f
+                            ? (angle - parameters->direction_near_angle) /
+                                  (parameters->direction_far_angle -
+                                   parameters->direction_near_angle)
+                            : NuPow((angle - parameters->direction_near_angle) /
+                                        (parameters->direction_far_angle -
+                                         parameters->direction_near_angle),
+                                    parameters->direction_bias))) *
+                   (parameters->direction_far_scale -
+                    parameters->direction_near_scale) +
+               parameters->direction_near_scale) *
+              128.0;
+        }
+      }
+      g_unk029e6410[col] =
+          (u8)(MAX(0.0f, brightness) > 255.0f ? 255.0f : MAX(0.0f, brightness));
+      NuPrim2DAddCLRInline(((u32)g_unk029e6410[col] << 24) | 0x808080);
+      NuPrim2DAddUVInline((f32)(row + 1) * inv_row + pixelOffsetX,
+                          ((f32)col * inv_col + pixelOffsetY) * 0.9f);
+      NuPrim2DAddXYZ(x1, y0 * -1.0f, 0.0f);
+    }
+    NuPrimFlushCount();
+    y0 = y_start;
+    x0 += step_x;
+    x1 += step_x;
+  }
+  i32 restore_mode = g_unk00b0bab8[--g_unk029dcd40];
+  FUN_006ef3d0(restore_mode);
+  RenderPostViewportPrefix = saved_prefix;
+}
+
 // FUNCTION: LEGOBATMAN 0x00724040
 extern "C" void RenderPostClearScreen(void) {
   i32 restore_mode;
@@ -2977,7 +4270,6 @@ struct NU_POST_BLOOM_PARAMETERS { // size 0x54
 // GLOBAL: LEGOBATMAN 0x029f3d20
 extern "C" NUCAMERA global_camera;
 f32 NuVecDot(nuvec_s *a, nuvec_s *b);
-f32 NuPow(f32 x, f32 y);
 i16 NuASin(f32 sin);
 
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -4015,32 +5307,9 @@ void FUN_007272d0(NUMTX *matrix, Unk7272d0Face *face, NUVEC4 *verts,
 }
 
 struct NUDISPLAY_LIST_VIEW;
-extern "C" void NuDisplayListCreate(NUDISPLAY_LIST_VIEW *scene, u32 *buffer,
-                                    u32 end, i32 item_count, i32 material_count,
-                                    i32 unused5, i32 unused6, i32 sort_count,
-                                    i32 unused8, i32 unused9);
-
-// 16-byte display-list item.
-struct DynItem732a40 {
-  u8 type;
-  u8 id;
-  u8 *next; // 0x04
-  u32 pad8[2];
-};
-// Display-list special material, saga NUDISPLAYLISTSPECIAL.
-struct DynList732a40 {
-  void *scene;     // 0x00
-  i32 material_id; // 0x04
-  u32 pad8;
-  DynItem732a40 *mtl_item; // 0x0c
-  u32 pad10[2];
-  DynItem732a40 *dynamic_geometry; // 0x18
-};
 
 struct Unk6eaf10;
 void NuDisplayListResetStateCache(struct nurndrlibstate_s *state);
-
-extern char *g_unk009a7830;
 struct Unk71fe90Obj;
 struct QFntLoadMtl;
 struct NUMTL_PS;

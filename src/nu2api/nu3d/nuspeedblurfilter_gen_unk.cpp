@@ -44,6 +44,58 @@ void NuSpeedBlurFilterGen::destroyTextureResources() {
 
 void NuVec4MtxTransformH(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
 
+// GLOBAL: LEGOBATMAN 0x009a22e0
+extern f32 g_unk009a22e0;
+
+struct __declspec(align(16)) NuSpeedBlurConstants {
+  NuSpeedBlurConstants(NuSpeedBlurFilterGen *filter)
+      : zero(0.0f), scale(filter->cam->scale * g_unk009a22e0),
+        blur(filter->computeBlurVec()) {}
+  f32 zero;
+  f32 scale;
+  f32 pad[2];
+  NUVEC4 blur;
+};
+
+// from saga-pc nu2api/nu3d_includes.cpp (NuSpeedBlurFilterGen::render)
+// FUNCTION: LEGOBATMAN 0x007298d0
+inline void NuSpeedBlurFilterGen::render() {
+  i32 mode = g_unk029dcc24;
+  UnkGraphicsRenderTexture *color =
+      (UnkGraphicsRenderTexture *)g_d3dCoreGrab.textures[0];
+  UnkGraphicsRenderTexture *depth =
+      (UnkGraphicsRenderTexture *)g_d3dCoreGrab.surfaces[2] != 0
+          ? (UnkGraphicsRenderTexture *)g_d3dCoreGrab.surfaces[2]
+          : (UnkGraphicsRenderTexture *)g_d3dCoreGrab.textures[3];
+  NuSpeedBlurConstants values(this);
+  if (texture != 0) {
+    NuPostFilter::copy(texture, 0, (nueffecttex_s *)color, 0, g_unk029f3e2c, 0);
+  }
+  Unk006fe540Shaders *shaders = (Unk006fe540Shaders *)program;
+  PCDeviceSetRenderState(0x16, 1);
+  PCDeviceSetRenderState(0xf, 0);
+  PCDeviceSetRenderState(0x1b, 0);
+  PCDeviceSetRenderState(7, 0);
+  PCDeviceSetRenderState(0x34, 0);
+  Nu3dSetShaders(shaders);
+  PCDeviceSetVertexShaderConstantsF(0x80, &values.zero, 2);
+  PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)color, 2, 2, 1);
+  PCGraphicsEffectTextureSetLowNibbles((nueffecttex_s *)color, 0, 2);
+  PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)color, 2, 2);
+  Nu3dIncludesBindEffectTexture(color, 0);
+  PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)depth, 2, 2, 1);
+  PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)depth, 2, 2);
+  Nu3dIncludesBindEffectTexture(depth, 4);
+  Nu3dIncludesBindEffectTexture(
+      texture != 0 ? (UnkGraphicsRenderTexture *)texture : color, 9);
+  FUN_006f49e0(mode);
+  FUN_006e84b0();
+  PCGraphicsBindEffectTexture(0, 0);
+  PCGraphicsBindEffectTexture(0, 1);
+  PCGraphicsBindEffectTexture(0, 4);
+  PCGraphicsBindEffectTexture(0, 9);
+}
+
 // FUNCTION: LEGOBATMAN 0x00701ca0
 NUVEC4 NuSpeedBlurFilterGen::computeBlurVec() {
   NUMTX previous_inverse;
@@ -84,21 +136,8 @@ void NuSpeedBlurSetMotionFactors(f32 pan, f32 pull, f32 clamp) {
   motionFactorPull = pull;
   motionFactorPanClamp = clamp;
 }
-
-// GLOBAL: LEGOBATMAN 0x009a22e0
-extern f32 g_unk009a22e0;
 // GLOBAL: LEGOBATMAN 0x029dcc24
 extern i32 g_unk029dcc24;
-
-struct __declspec(align(16)) NuSpeedBlurConstants {
-  NuSpeedBlurConstants(NuSpeedBlurFilterGen *filter)
-      : zero(0.0f), scale(filter->cam->scale * g_unk009a22e0),
-        blur(filter->computeBlurVec()) {}
-  f32 zero;
-  f32 scale;
-  f32 pad[2];
-  NUVEC4 blur;
-};
 
 // Keeps the header-inline copies above alive until their real callers are
 // matched.

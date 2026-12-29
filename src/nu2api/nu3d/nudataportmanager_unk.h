@@ -33,22 +33,45 @@ public:
   NuDataPortEntry ports[256];
 };
 
-// The Mac has the release as a member of its own, `unregister`. Here no copy of
-// one exists, and the filter's members call the manager.
 template <class T> class NuDataPort {
 public:
-  NuDataPort() : index(-1), manager(0) {}
-  ~NuDataPort() {
-    if (index >= 0)
-      manager->Release(index);
-  }
-  void registerData(char const *name, T data, NuDataPortManager &mgr) {
-    if (index >= 0)
-      manager->Release(index);
-    manager = &mgr;
-    index = mgr.registerPort(name, data);
-  }
+  NuDataPort();
+  void setData(T data);
+  T getData();
+  void unregister();
+  bool isRegistered();
+  ~NuDataPort();
+  void registerData(char const *name, T data, NuDataPortManager &mgr);
 
   i32 index;                  // 0x00
   NuDataPortManager *manager; // 0x04
 };
+
+// Out of the class: the members' order in the object needs it.
+template <class T> NuDataPort<T>::NuDataPort() : index(-1), manager(0) {}
+
+template <class T> void NuDataPort<T>::setData(T data) {
+  manager->SetData(index, data);
+}
+
+template <class T> T NuDataPort<T>::getData() {
+  return (T)manager->GetData(index);
+}
+
+template <class T> void NuDataPort<T>::unregister() { manager->Release(index); }
+
+template <class T> bool NuDataPort<T>::isRegistered() { return index >= 0; }
+
+template <class T> NuDataPort<T>::~NuDataPort() {
+  if (isRegistered())
+    unregister();
+}
+
+template <class T>
+void NuDataPort<T>::registerData(char const *name, T data,
+                                 NuDataPortManager &mgr) {
+  if (isRegistered())
+    unregister();
+  manager = &mgr;
+  index = mgr.registerPort(name, data);
+}

@@ -31,11 +31,7 @@ inline NuDeferredFilterGen::NuDeferredFilterGen() {
   f3c = 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x00708100
-bool NuDeferredFilterGen::isEnabled() {
-  return enabled && (dynamic_light_count != 0 || deferred_geometry_count > 0);
-}
-
+// SYNTHETIC: LEGOBATMAN 0x00708100 NuDeferredFilterGen::isEnabled
 // SYNTHETIC: LEGOBATMAN 0x00708120 NuDeferredFilterGen::`scalar deleting destructor'
 
 // FUNCTION: LEGOBATMAN 0x00708140
@@ -445,7 +441,6 @@ static void NuFileEndBlock(i32 file) {
   NuFileSeek(file, end, 0);
 }
 
-u32 NuFileWriteUnsignedInt(i32 file, u32 value);
 i32 NuFileWriteUnsignedShort(i32 file, u16 value);
 
 struct Unk708e10Data {
@@ -550,7 +545,6 @@ NUPLANE NuPortalCameraPlane = {0};
 NURNDRLIBSCENE g_unk029e3dc0[16] = {0};
 // GLOBAL: LEGOBATMAN 0x029e6510
 static i32 g_unk029e6510 = 0;
-struct NUPORTAL_FRUSTUM;
 // GLOBAL: LEGOBATMAN 0x029f3eb0
 extern i32 g_unk029f3eb0;
 
@@ -948,9 +942,6 @@ extern i32 g_nuInstSurfGeomUnk009a2464;
 // FUNCTION: LEGOBATMAN 0x00709da0
 void Unk_00709da0(i32 value) { g_nuInstSurfGeomUnk009a2464 = value; }
 
-// GLOBAL: LEGOBATMAN 0x009a2460
-extern i32 g_unk009a2460;
-
 // FUNCTION: LEGOBATMAN 0x00709db0
 i32 Unk_00709db0(void) { return g_unk009a2460; }
 
@@ -959,64 +950,12 @@ i32 Unk_00709db0(void) { return g_unk009a2460; }
 #pragma inline_depth(0)
 #pragma inline_depth()
 
-// GLOBAL: LEGOBATMAN 0x009a234c
-extern u32 g_unk009a234c;
-// GLOBAL: LEGOBATMAN 0x009a2350
-extern i32 g_unk009a2350;
-// GLOBAL: LEGOBATMAN 0x009a2354
-extern i32 g_unk009a2354;
-// GLOBAL: LEGOBATMAN 0x009a2358
-extern i32 g_unk009a2358;
-// GLOBAL: LEGOBATMAN 0x009a235c
-extern i32 g_unk009a235c;
-// GLOBAL: LEGOBATMAN 0x009a2360
-extern char g_unk009a2360[10];
-// GLOBAL: LEGOBATMAN 0x009a2460
-extern i32 g_unk009a2460;
-// GLOBAL: LEGOBATMAN 0x009a2464
-extern i32 g_nuInstSurfGeomUnk009a2464;
-// GLOBAL: LEGOBATMAN 0x009a246c
-extern i32 g_unk009a246c;
-// GLOBAL: LEGOBATMAN 0x009a2470
-extern i32 g_unk009a2470;
-// GLOBAL: LEGOBATMAN 0x009a2474
-extern i32 g_unk009a2474;
-// GLOBAL: LEGOBATMAN 0x009a2478
-extern i32 g_unk009a2478;
-// GLOBAL: LEGOBATMAN 0x029f3e70
-extern Unk006fe540Shaders *g_unk029f3e70;
-// GLOBAL: LEGOBATMAN 0x029f3e74
-extern Unk006fe540Shaders *g_unk029f3e74;
-// GLOBAL: LEGOBATMAN 0x029f3e78
-extern Unk006fe540Shaders *g_unk029f3e78;
-// GLOBAL: LEGOBATMAN 0x029f3e7c
-extern Unk006fe540Shaders *g_unk029f3e7c;
-// GLOBAL: LEGOBATMAN 0x029f3e80
-extern Unk006fe540Shaders *g_unk029f3e80;
-// GLOBAL: LEGOBATMAN 0x029f3e84
-extern Unk006fe540Shaders *g_unk029f3e84;
-// GLOBAL: LEGOBATMAN 0x029f3e88
-extern Unk006fe540Shaders *g_unk029f3e88;
 // GLOBAL: LEGOBATMAN 0x029f3e90
 extern Unk006fe540Shaders *g_unk029f3e90;
 // GLOBAL: LEGOBATMAN 0x029f3e94
 extern Unk006fe540Shaders *g_unk029f3e94;
 // GLOBAL: LEGOBATMAN 0x029f3e98
 extern i32 g_unk029f3e98;
-// GLOBAL: LEGOBATMAN 0x029f3e9c
-extern i32 g_unk029f3e9c;
-// GLOBAL: LEGOBATMAN 0x029f3ea0
-extern i32 g_unk029f3ea0;
-// GLOBAL: LEGOBATMAN 0x029f3ea8
-extern i32 g_unk029f3ea8;
-// GLOBAL: LEGOBATMAN 0x029f3eac
-extern i32 g_unk029f3eac;
-// GLOBAL: LEGOBATMAN 0x029f3eb0
-extern i32 g_unk029f3eb0;
-// GLOBAL: LEGOBATMAN 0x029f3eb4
-extern i32 g_unk029f3eb4;
-// GLOBAL: LEGOBATMAN 0x029f3eb8
-extern i32 g_unk029f3eb8;
 
 // GLOBAL: LEGOBATMAN 0x009a234c
 u32 g_unk009a234c = 1200;

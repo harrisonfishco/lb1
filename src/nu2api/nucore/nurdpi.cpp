@@ -55,6 +55,10 @@ static int ishexnum(char c) {
 
 // FUNCTION: LEGOBATMAN 0x006d67a0
 static int hexcodetoint(char c) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    isnum(0);
+  }
   switch (c) {
   case '0':
   case '1':
