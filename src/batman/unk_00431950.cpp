@@ -33,6 +33,7 @@
 #include "batman_types.h"
 #include "nufpjmp_unk.h"
 #include "tempoptions_unk.h"
+#include "worldinfo_type_unk.h"
 #include <stddef.h>
 
 // Points per kind: 0 super story, 1 area, 2 character, 3 mission, 4 cheat,
@@ -1404,9 +1405,6 @@ extern void (*Text_GameSetLanguageFn)(i32 language);
 // GLOBAL: LEGOBATMAN 0x00a95820
 extern void *g_unk00a95820;
 extern i16 g_unk009cd6f8;
-struct WORLDINFO_s {
-  u8 pad0[0x53c8];
-};
 extern WORLDINFO_s WorldInfo[2];
 // GLOBAL: LEGOBATMAN 0x00ad05d8
 extern char ZeroRTL[];

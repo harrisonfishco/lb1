@@ -1,5 +1,6 @@
 // gameapi/doors_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -32,29 +33,6 @@ typedef struct DOORSPLINE_s {
   u32 pad4;
   nuvec_s *pts; // 0x08
 } DOORSPLINE_s;
-
-typedef struct WORLDINFO_s {
-  u8 pad0[0x104];
-  VARIPTR buf104; // 0x104
-  u8 pad108[0x120 - 0x108];
-  i32 level_idx; // 0x120
-  i32 area_idx;  // 0x124
-  u8 pad128[0x12c - 0x128];
-  struct LEVELDATA_s *current_level; // 0x12c
-  struct AREADATA_s *area;           // 0x130
-  u8 pad134[0x140 - 0x134];
-  struct nugscn_s *scn140; // 0x140
-  u8 pad144[0x2af0 - 0x144];
-  void *cutscene_sys; // 0x2af0
-  u8 pad2af4[0x2b0c - 0x2af4];
-  struct GIZMOSYS_s *gizmo_sys; // 0x2b0c
-  u8 pad2b10[0x2bf8 - 0x2b10];
-  struct AISYS_s *aisys; // 0x2bf8
-  u8 pad2bfc[0x47a8 - 0x2bfc];
-  DOOR_s *doors;      // 0x47a8
-  i32 door_count;     // 0x47ac
-  DOOR_s *start_door; // 0x47b0
-} WORLDINFO_s;
 
 #define DOOR_FLAG_USE_AS_START 0x8
 
@@ -766,7 +744,7 @@ void Door_AddGizmos(struct GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world != NULL && world->doors != NULL) {
     for (i32 i = 0; i < world->door_count; i++) {
-      GizmoGetUniqueName(world->gizmo_sys, "Door_", world->doors[i].name,
+      GizmoGetUniqueName(world->gizmoSys2b0c, "Door_", world->doors[i].name,
                          &world->doors[i].name[0x40], 0x40);
       AddGizmo(gizmo_sys, type_id, NULL, &world->doors[i]);
     }
@@ -888,7 +866,7 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
       object->pos = door->spline->pts[4];
       object->vel_z = object->vel_x = 0.0f;
       object->pos3dc = object->pos;
-      AISysGetCharacterPathPos(WORLD->aisys, (GameObject_s *)object,
+      AISysGetCharacterPathPos(WORLD->aiSys2bf8, (GameObject_s *)object,
                                (struct AIPACKET_s *)object->packet, 0xff, 1);
       if (door->teleport_out == 1) {
         object->angle5a = object->angle58 = object->angle246 =
@@ -958,7 +936,7 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
     if (world->area != NULL && (world->area->flags & 0x40) &&
         !(level->flags & 0x1000000)) {
       Hub_ActivateDoorMenu(world, door, (HIDOORLEVEL_s **)&NewLData);
-    } else if (level->area_index == world->area_idx) {
+    } else if (level->area_index == world->i124) {
       g_unk00acafd0 = 1;
     }
   }

@@ -1,6 +1,7 @@
 // gameapi/unk_00674d10.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
@@ -353,18 +354,7 @@ void Unk_CollectEntryIds(int *out, int *out_count, IdListOwner *owner) {
   }
 }
 
-typedef struct WORLDINFO_s {
-  unsigned char pad0[0x80];
-  char config_file[0x84]; // 0x80
-  variptr_u buf104;       // 0x104
-  variptr_u bufEnd108;    // 0x108
-  unsigned char pad10c[0x140 - 0x10c];
-  struct nugscn_s *scn140; // 0x140
-  unsigned char pad144[0x2af4 - 0x144];
-  void *rtl_set; // 0x2af4
-  unsigned char pad2af8[0x52fc - 0x2af8];
-  struct PUZZLE_s *puzzle; // 0x52fc
-} WORLDINFO;
+typedef struct WORLDINFO_s WORLDINFO;
 
 i32 NuFileExists(char *name);
 

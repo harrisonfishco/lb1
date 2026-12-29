@@ -32,6 +32,15 @@ struct GRABBERSYS_s {
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec4.h"
 #include "cheats_unk.h"
+struct ClimbTypeEnt {
+  u32 flags;
+  char pad4[0x18];
+};
+
+struct Unk601a40Sub {
+  char pad0[0x24];
+  struct Unk601a40Sub2 *sub24;
+};
 
 struct GRVVicModel {
   char pad0[0xc];
@@ -493,10 +502,6 @@ extern i32 g_unk0096054c;
 extern i16 g_unk00961a4c;
 // GLOBAL: LEGOBATMAN 0x00960dd8
 extern i32 g_unk00960dd8;
-struct ClimbTypeEnt {
-  u32 flags;
-  char pad4[0x18];
-};
 struct ClimbType_s;
 // GLOBAL: LEGOBATMAN 0x009623b8
 extern struct TERRSURFACE_s SurfaceTypes[32];
@@ -570,11 +575,6 @@ void *FUN_00601460(Unk00601460 *p, Unk00601460Mtx *out) {
   }
   return (char *)p + 0x58c;
 }
-
-struct Unk601a40Sub {
-  char pad0[0x24];
-  struct Unk601a40Sub2 *sub24;
-};
 struct Unk601a40Sub2 {
   char pad0[0x148];
   u32 flags148;

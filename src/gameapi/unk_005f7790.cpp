@@ -1,6 +1,7 @@
 // gameapi/unk_005f7790.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -190,21 +191,6 @@ struct GameObject_s { // size 0x1648
   u8 pad15c8[0x1648 - 0x15c8];
 };
 
-struct WORLDINFO_s {
-  u8 pad0[0x80];
-  char config_file[0x84]; // 0x80
-  variptr_u giz_buffer;   // 0x104
-  variptr_u giz_end;      // 0x108
-  u8 pad10c[0x12c - 0x10c];
-  LEVELDATA *current_level; // 0x12c
-  u8 pad130[0x13c - 0x130];
-  void *part_debris_sys; // 0x13c
-  void *current_gscn;    // 0x140
-  u8 pad144[0x2adc - 0x144];
-  i32 page_pp;   // 0x2adc
-  i32 page_part; // 0x2ae0
-};
-
 void edpartSetParticlePage(i32 page);
 i32 NuFileExists(char *name);
 struct nugscn_s;
@@ -226,11 +212,10 @@ void LoadPartFile(WORLDINFO_s *world) {
   if ((world->current_level->flags & 0xe0) == 0) {
     sprintf(path, "%s.par", world->config_file);
     if (NuFileExists(path) > 0) {
-      world->page_part =
-          edpartLoadPage(path, 1, (nugscn_s *)world->current_gscn);
+      world->page_part = edpartLoadPage(path, 1, (nugscn_s *)world->scn140);
     }
     world->part_debris_sys =
-        InitPartDebris(&world->giz_buffer, &world->giz_end, 0x40,
+        InitPartDebris(&world->buf104, &world->bufEnd108, 0x40,
                        part_debris_count, PDebNameList, world->page_part);
   }
 }

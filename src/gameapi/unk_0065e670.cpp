@@ -1,6 +1,7 @@
 // gameapi/unk_0065e670.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nu3d/nugscn_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -111,14 +112,6 @@ union variptr_u;
 struct nugscn_s;
 struct nuhspecial_s;
 
-struct WORLDINFO_s {
-  char pad0[0x140];
-  nugscn_s *scene;
-  char pad144[0x481c - 0x144];
-  SpecialObj0065e720 *splines;
-  i32 spline_count;
-};
-
 extern "C" void EdFileSetMedia(i32 media);
 extern "C" i32 EdFileOpen(char *filepath, i32 mode);
 extern "C" i32 EdFileClose(void);
@@ -179,7 +172,7 @@ i32 LoadEditorSplines(WORLDINFO_s *world, char *path, variptr_u *buf,
         }
 
         i32 has_offset;
-        if (n != 0 && NuSpecialFind(world->scene,
+        if (n != 0 && NuSpecialFind(world->scn140,
                                     (nuhspecial_s *)world->splines[i].special,
                                     special_name, 0)) {
           has_offset = 1;
@@ -325,7 +318,7 @@ static void Unk_0065e660(...) {}
 
 // FUNCTION: LEGOBATMAN 0x0065edb0
 void FUN_0065edb0(WORLDINFO_s *world) {
-  nugscn_s *scene = world->scene;
+  nugscn_s *scene = world->scn140;
   if (world->splines != 0) {
     for (i32 i = 0; i < world->spline_count; i++) {
       Unk_0065e660(i, world->splines[i].src->name);
@@ -344,7 +337,7 @@ int NuStrNICmp(const char *a, const char *b, int n);
 // FUNCTION: LEGOBATMAN 0x0065ee20
 i32 FUN_0065ee20(WORLDINFO_s *world, char *prefix, VtxSet0065e720 **out,
                  i32 max) {
-  nugscn_s *scene = world->scene;
+  nugscn_s *scene = world->scn140;
   i32 count = 0;
   i32 i;
   VtxSet0065e720 *spline;
@@ -379,7 +372,7 @@ i32 FUN_0065ee20(WORLDINFO_s *world, char *prefix, VtxSet0065e720 **out,
 // FUNCTION: LEGOBATMAN 0x0065ef00
 i32 FUN_0065ef00(WORLDINFO_s *world, char *substring, VtxSet0065e720 **out,
                  i32 max) {
-  nugscn_s *scene = world->scene;
+  nugscn_s *scene = world->scn140;
   i32 count = 0;
   i32 i;
   VtxSet0065e720 *spline;

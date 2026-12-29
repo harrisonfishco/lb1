@@ -1,5 +1,6 @@
 // gameapi/gamepads_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -22,23 +23,7 @@ typedef struct nugscn_s NUGSCN;
 
 #include "../batman/leveldata_unk.h"
 
-typedef struct WORLDINFO_s {
-  u8 pad0[0x100];
-  variptr_u buffer_start; // 0x100
-  variptr_u buffer_ptr;   // 0x104
-  variptr_u buffer_end;   // 0x108
-  u8 pad10c[0x12c - 0x10c];
-  LEVELDATA_s *current_level; // 0x12c
-  u8 pad130[0x29cc - 0x130];
-  struct SOCKSYS_s *sock_sys; // 0x29cc
-  u8 pad29d0[0x4824 - 0x29d0];
-  LEVELSFXENTRY_s level_sfx[64]; // 0x4824
-  i32 level_sfx_count;           // 0x4c24
-  u8 pad4c28[0x51ec - 0x4c28];
-  struct TECHNO_s *technos; // 0x51ec
-  i32 ntechnos;             // 0x51f0
-  u8 pad51f4[0x53c8 - 0x51f4];
-} WORLDINFO;
+typedef struct WORLDINFO_s WORLDINFO;
 // GLOBAL: LEGOBATMAN 0x00a958c4
 NUGSCN *vehicle_scene = 0;
 // GLOBAL: LEGOBATMAN 0x00a958c8
