@@ -122,10 +122,8 @@ static __forceinline void FastWeaponOutSfx(GameObject_s *object) {
     return;
   i32 current_animation = CurrentAnim((ANIMPACKET_s *)((u8 *)object + 8));
   if (current_animation != -1) {
-    if (((Unk_GameObject50_08_204 **)object->p50->p08)[current_animation] !=
-            0 &&
-        (((Unk_GameObject50_08_204 **)object->p50->p08)[current_animation]
-             ->flags4 &
+    if (object->p50->animation_configs[current_animation] != 0 &&
+        (object->p50->animation_configs[current_animation]->flags4 &
          0x100000) != 0)
       return;
   }
@@ -151,10 +149,8 @@ static __forceinline void FastWeaponInSfx(GameObject_s *object) {
     return;
   i32 current_animation = CurrentAnim((ANIMPACKET_s *)((u8 *)object + 8));
   if (current_animation != -1) {
-    if (((Unk_GameObject50_08_204 **)object->p50->p08)[current_animation] !=
-            0 &&
-        (((Unk_GameObject50_08_204 **)object->p50->p08)[current_animation]
-             ->flags4 &
+    if (object->p50->animation_configs[current_animation] != 0 &&
+        (object->p50->animation_configs[current_animation]->flags4 &
          0x200000) != 0)
       return;
   }
@@ -746,10 +742,10 @@ void FUN_0063a020(GameObject_s *object) {
   if (anim == -1) {
     return;
   }
-  if (((Unk_GameObject50_08_204 **)object->p50->p08)[anim] == 0) {
+  if (object->p50->animation_configs[anim] == 0) {
     return;
   }
-  u32 f = ((Unk_GameObject50_08_204 **)object->p50->p08)[anim]->flags4;
+  u32 f = object->p50->animation_configs[anim]->flags4;
   if (f & 0x100000) {
     if (!(object->weapon_scale > 0.0f)) {
       return;

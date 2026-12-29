@@ -19,6 +19,8 @@
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
+#include "gameobject1144_unk.h"
+#include "gameobject_unk.h"
 #include "gamepads_unk.h"
 #include "lighting_unk.h"
 #include "timer_unk.h"
@@ -221,31 +223,19 @@ char *Unk_FindItemByIdReverse(i32 id, i32 useMask) {
   return 0;
 }
 
-struct Unk641450Inner {
-  char pad0[0x4c];
-  u8 b4c;
-};
-struct Unk641450Obj {
-  char pad0[0x1fc];
-  u32 f1fc;
-  char pad1[0x1144 - 0x200];
-  Unk641450Inner *inner;
-  char pad2[0x15b0 - 0x1148];
-  i16 s15b0;
-};
 void Hint_SetComplete(i32 id);
 extern i32 g_unk00960db0;
 extern i32 g_unk00960db4;
 
 // FUNCTION: LEGOBATMAN 0x00641450
-void FUN_00641450(Unk641450Obj *o) {
-  if (o->f1fc & 0x80) {
+void FUN_00641450(GameObject_s *o) {
+  if (o->flags1fc & 0x80) {
     if (g_unk00ad0c0c == 0) {
       g_unk00ad0c0c = 1;
-      g_unk00966474 = o->inner->b4c;
-      g_unk00966478 = o->s15b0;
-    } else if (o->inner && g_unk00ad0c0c == 1 &&
-               o->inner->b4c != g_unk00966474) {
+      g_unk00966474 = o->p1144->b4c;
+      g_unk00966478 = o->character_id;
+    } else if (o->p1144 && g_unk00ad0c0c == 1 &&
+               o->p1144->b4c != g_unk00966474) {
       g_unk00ad0c0c = 2;
     }
     if (g_unk00ad0c0c == 1) {
@@ -283,7 +273,7 @@ static i32 FindPlayerWithMask(u32 mask) {
     if (p != 0 && ((flags = p->flags) & 0x1000) != 0 && p->b257 == 0 &&
         (flags & 0x80) != 0 && p->inner != 0 &&
         (p->inner->mask & mask) == mask) {
-      FUN_00641450((Unk641450Obj *)Player[i]);
+      FUN_00641450((GameObject_s *)Player[i]);
       return 1;
     }
   }
@@ -373,7 +363,7 @@ i32 FUN_00641560(i16 *id) {
               if (NuVecDistSqr((nuvec_s *)g->pos, (nuvec_s *)p->pos, 0) <
                   2.25f) {
                 if (((Unk641500Player *)Player[j])->inner != 0) {
-                  FUN_00641450((Unk641450Obj *)Player[j]);
+                  FUN_00641450((GameObject_s *)Player[j]);
                 }
                 return 1;
               }
@@ -399,7 +389,7 @@ i32 FUN_00641560(i16 *id) {
     for (i32 j = 0; j < 8; j++) {
       Unk641500Player *p = (Unk641500Player *)Player[j];
       if (p != 0 && (p->flags & 0x1000) && p->b257 == 0 && (p->flags & 0x80)) {
-        FUN_00641450((Unk641450Obj *)p);
+        FUN_00641450((GameObject_s *)p);
       }
     }
   }

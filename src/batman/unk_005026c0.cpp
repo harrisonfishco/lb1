@@ -1321,7 +1321,7 @@ void BotanicGardens_D_FireSeed(GameObject_s *obj, i32 type) {
                   0);
     part.impact_fn = ((void (*)(PART_s *))PartImpact_Seed);
     NuMtxSetIdentity(&mtx);
-    NuMtxSetTranslation(&mtx, (nuvec_s *)&obj->locator_mtx[1].m[12]);
+    NuMtxSetTranslation(&mtx, (nuvec_s *)&obj->locator_matrices[1].m30);
     mtx.m31 = mtx.m31 + (f64)0.12f;
     memset(&vec, 0, sizeof(vec));
     vec.x = -0.2f - NuRandFloat() * 0.5;
@@ -1333,21 +1333,21 @@ void BotanicGardens_D_FireSeed(GameObject_s *obj, i32 type) {
     part.impact_fn = ((void (*)(PART_s *))PartImpact_BlackSeed);
     part.kill_fn = ((void (*)(PART_s *))PartKill_BlackSeed);
     NuMtxSetIdentity(&mtx);
-    NuMtxSetTranslation(&mtx, (nuvec_s *)&obj->locator_mtx[1].m[12]);
+    NuMtxSetTranslation(&mtx, (nuvec_s *)&obj->locator_matrices[1].m30);
     mtx.m31 = mtx.m31 + (f64)0.12f;
     memset(&vec, 0, sizeof(vec));
     if (((Unk504850Msg *)g_unk009ca264[0])->value == 0.0f)
       NuVecSub(&vec,
                (nuvec_s *)((u8 *)(*(Unk504850Giz **)&g_unk009c9fc0[0]) + 0x28),
-               (nuvec_s *)&obj->locator_mtx[1].m[12]);
+               (nuvec_s *)&obj->locator_matrices[1].m30);
     if (((Unk504850Msg *)g_unk009ca264[0])->value == 1.0f)
       NuVecSub(&vec,
                (nuvec_s *)((u8 *)(*(Unk504850Giz **)&g_unk009c9fc0[1]) + 0x28),
-               (nuvec_s *)&obj->locator_mtx[1].m[12]);
+               (nuvec_s *)&obj->locator_matrices[1].m30);
     if (((Unk504850Msg *)g_unk009ca264[0])->value == 2.0f)
       NuVecSub(&vec,
                (nuvec_s *)((u8 *)(*(Unk504850Giz **)&g_unk009c9fc0[2]) + 0x28),
-               (nuvec_s *)&obj->locator_mtx[1].m[12]);
+               (nuvec_s *)&obj->locator_matrices[1].m30);
     vec.y = g_unk009454f8;
   }
   part.end_radius = part.start_radius;

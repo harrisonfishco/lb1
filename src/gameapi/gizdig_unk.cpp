@@ -13,6 +13,7 @@
 #include "area_unk.h"
 #include "emptystring_unk.h"
 #include "gameanim_unk.h"
+#include "gameobject_unk.h"
 #include "gizmo_unk.h"
 #include "timer_unk.h"
 // The gizmo callbacks (Mac GizDigs_* / GizmoDig_*), named by their
@@ -572,14 +573,6 @@ struct Unk0063b970Sys {
   char pad4[0xe - 4];
   u16 count;
 };
-struct Unk0063b970Player {
-  char pad0[0x1fc];
-  u8 b1fc;
-  char pad1fd[0x9bc - 0x1fd];
-  void *p9bc;
-  char pad9c0[0x9db - 0x9c0];
-  i8 b9db;
-};
 
 struct GameObject_s;
 extern GameObject_s *Player[8];
@@ -610,9 +603,9 @@ GizDig_FindNearest(Unk0063b970Obj *obj, Unk0063b970Ctx *ctx, i32 mode, i32 id) {
           continue;
         i32 j;
         for (j = 0; j < 8; j++) {
-          if (((Unk0063b970Player *)Player[j]) != NULL &&
-              ((Unk0063b970Player *)Player[j])->b9db == g_unk009604cc &&
-              ((Unk0063b970Player *)Player[j])->p9bc == e)
+          if (((GameObject_s *)Player[j]) != NULL &&
+              ((GameObject_s *)Player[j])->character_context == g_unk009604cc &&
+              ((GameObject_s *)Player[j])->context_object == e)
             break;
         }
         if (j < 8)
@@ -849,9 +842,9 @@ i32 GizDig_UpdateHint(HINT_s *hint) {
       (world->area != NULL && (world->area->flags & 0x40)))
     return 0;
   for (i32 i = 0; i < 8; i++) {
-    Unk0063b970Player *p = (Unk0063b970Player *)Player[i];
+    GameObject_s *p = (GameObject_s *)Player[i];
     if (p != NULL && (p->b1fc & 0x80) &&
-        (g_unk009604cc == -1 || p->b9db != g_unk009604cc)) {
+        (g_unk009604cc == -1 || p->character_context != g_unk009604cc)) {
       GIZDIG_s *dig = (GIZDIG_s *)GizDig_FindNearest(
           (Unk0063b970Obj *)p, (Unk0063b970Ctx *)world, 3, 2);
       if (dig != NULL && dig->anim_set != NULL &&

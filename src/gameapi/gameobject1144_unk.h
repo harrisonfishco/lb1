@@ -6,6 +6,17 @@
 
 struct Unk_GameObject1144 {
   u8 pad0[0x10];
-  i16 *p10;    // 0x10, text id of the " (...)" suffix
-  i32 flags14; // 0x14
+  i16 *p10; // 0x10, text id of the " (...)" suffix
+  union {
+    i32 flags14; // 0x14
+    u8 b14;      // 0x14 low byte
+    struct {
+      u32 : 7;
+      u32 b14_7 : 1; // 0x14 bit 7
+    };
+  };
+  u8 pad18[0x44 - 0x18];
+  u32 character_flags; // 0x44
+  u8 pad48[0x4c - 0x48];
+  u8 b4c; // 0x4c
 };

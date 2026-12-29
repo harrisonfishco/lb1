@@ -24,6 +24,8 @@
 #include "fadesys_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
+#include "gameobject_unk.h"
+#include "gamepads_unk.h"
 #include "timer_unk.h"
 #include "unk5f1330mid_unk.h"
 #include <stddef.h>
@@ -4343,16 +4345,6 @@ struct Unk5f4b50Slot {
   u16 flags;
   u16 pad16;
 };
-struct Unk5f4b50Obj {
-  char pad0[0x1fc];
-  u32 f1fc;
-  char pad200[0x9bc - 0x200];
-  void *f9bc;
-  char pad9c0[0x9d9 - 0x9c0];
-  u8 b9d9;
-  char pad9da;
-  i8 b9db;
-};
 struct Unk5f4b50Type {
   char pad0[0x30];
   u64 flags;
@@ -4406,17 +4398,17 @@ void FUN_005f4b50(Unk5edc20World *world) {
     }
   }
   for (i32 j = 0; j < 8; j++) {
-    Unk5f4b50Obj *p = (Unk5f4b50Obj *)Player[j];
-    if (p != 0 && (p->f1fc & 1)) {
+    GameObject_s *p = (GameObject_s *)Player[j];
+    if (p != 0 && (p->flags1fc & 1)) {
       FUN_005f13d0((GameObject_s *)p);
-      if (p->f1fc & 0x1000) {
+      if (p->flags1fc & 0x1000) {
         NULISTHDR *list = (NULISTHDR *)((char *)p + 0xb18);
         NULISTLNK *node = NuListGetHead(list);
         while (node != 0) {
           if (((Unk5f4b50Node *)node)->type->flags & 0x8000) {
-            p->b9db = g_unk00960584;
-            p->b9d9 = 1;
-            p->f9bc = node;
+            p->character_context = g_unk00960584;
+            p->context_phase = 1;
+            p->context_object = node;
             break;
           }
           node = NuListGetNext(list, node);
@@ -4728,43 +4720,6 @@ struct Unk5f5350TgtB {
   char pad3c[0x244 - 0x3c];
   Unk5f5350Type *f244;
 };
-struct Unk5f5350Sub {
-  char pad0[0x148];
-  i32 f148;
-};
-struct Unk5f5350Mid {
-  char pad0[0x24];
-  Unk5f5350Sub *f24;
-};
-struct Unk5f5350Obj {
-  char pad0[0x54];
-  Unk5f5350Mid *f54;
-  char pad58[2];
-  u16 ang;
-  f32 f5c;
-  char pad60[4];
-  f32 f64;
-  char pad68[0x84 - 0x68];
-  f32 f84;
-  char pad88[0x98c - 0x88];
-  f32 f98c;
-  char pad990[0x9bc - 0x990];
-  void *f9bc;
-  char pad9c0[0x9d0 - 0x9c0];
-  i16 f9d0;
-  char pad9d2[0x9d9 - 0x9d2];
-  u8 f9d9;
-  char pad9da;
-  u8 f9db;
-  char pad9dc[0x9e1 - 0x9dc];
-  u8 f9e1;
-  char pad9e2[2];
-  u32 f9e4;
-  char pad9e8[0x1418 - 0x9e8];
-  u32 f1418;
-  char pad141c[0x15b0 - 0x141c];
-  i16 f15b0;
-};
 // GLOBAL: LEGOBATMAN 0x00963238
 extern i32 g_unk00963238;
 // GLOBAL: LEGOBATMAN 0x00961ab0
@@ -4778,8 +4733,8 @@ extern i16 g_unk00961abc;
 
 // FUNCTION: LEGOBATMAN 0x005f5350
 i32 FUN_005f5350(GameObject_s *obj, Unk5f5350TgtA *a, Unk5f5350TgtB *b) {
-  Unk5f5350Obj *o = (Unk5f5350Obj *)obj;
-  u32 fl = o->f54->f24->f148;
+  GameObject_s *o = (GameObject_s *)obj;
+  u32 fl = o->p54->p24->flags148;
   if ((fl & 0x80000000) != 0)
     return 0;
   Unk5f5350Type *t;
@@ -4792,30 +4747,33 @@ i32 FUN_005f5350(GameObject_s *obj, Unk5f5350TgtA *a, Unk5f5350TgtB *b) {
     if (t != 0) {
       pos = &a->pos;
       if (ix != -1 && (a->fa8 & 4) != 0 &&
-          ((fl & 0x200) == 0 || (o->f1418 & 0x400000) != 0 ||
+          ((fl & 0x200) == 0 || (o->flags1418 & 0x400000) != 0 ||
            (t->flags & 0x200000) == 0)) {
         if ((t->flags & 0x8000) != 0) {
-          o->f9db = g_unk00960584;
-          o->f9e4 &= 0xf7ffffff;
-          o->f9d9 = 0;
-          o->f9bc = a;
-          o->f9e1 = 0;
+          o->character_context = g_unk00960584;
+          o->context_variant_flags &= 0xf7ffffff;
+          o->context_phase = 0;
+          o->context_object = a;
+          o->b9e1 = 0;
           if (g_unk00963238 != -1 && t->fc8 == g_unk00963238)
-            o->f9e1 = 1;
-          o->f9d0 = t->fd0;
-          o->ang = NuAtan2D(a->pos.x - o->f5c, a->pos.z - o->f64);
-          o->f9e4 &= 0xffffffbf;
-          dur = (AnimDuration(o->f15b0, o->f9d0, 0.0f, 0.0f, 1));
-          o->f98c = dur;
+            o->b9e1 = 1;
+          o->context_animation = t->fd0;
+          o->movement_facing_angle =
+              NuAtan2D(a->pos.x - o->position.x, a->pos.z - o->position.z);
+          o->context_variant_flags &= 0xffffffbf;
+          dur = (AnimDuration(o->character_id, o->context_animation, 0.0f, 0.0f,
+                              1));
+          o->context_timer = dur;
           if (dur <= 0.0f)
-            o->f98c = 0.5f;
+            o->context_timer = 0.5f;
           return 1;
         }
         if (PlayerItems_CanAddItem_005f3e70(obj, (Unk5f3e70Type *)t, 0) != 0) {
-          o->f9db = g_unk00960550;
-          o->f9d9 = 0;
-          o->f9bc = a;
-          o->ang = NuAtan2D(a->pos.x - o->f5c, a->pos.z - o->f64);
+          o->character_context = g_unk00960550;
+          o->context_phase = 0;
+          o->context_object = a;
+          o->movement_facing_angle =
+              NuAtan2D(a->pos.x - o->position.x, a->pos.z - o->position.z);
           ok = 1;
         }
       }
@@ -4823,32 +4781,34 @@ i32 FUN_005f5350(GameObject_s *obj, Unk5f5350TgtA *a, Unk5f5350TgtB *b) {
   } else if (b != 0 && (t = b->f244) != 0) {
     pos = &b->pos;
     if (PlayerItems_CanAddItem_005f3e70(obj, (Unk5f3e70Type *)t, 0) != 0) {
-      o->f9db = g_unk00960550;
-      o->f9d9 = 1;
-      o->f9bc = b;
-      o->ang = NuAtan2D(b->pos.x - o->f5c, b->pos.z - o->f64);
+      o->character_context = g_unk00960550;
+      o->context_phase = 1;
+      o->context_object = b;
+      o->movement_facing_angle =
+          NuAtan2D(b->pos.x - o->position.x, b->pos.z - o->position.z);
       ok = 1;
     }
   }
   if (!ok)
     return 0;
   if ((t->flags & 0x8000) != 0) {
-    o->f9d0 = t->fd0;
-  } else if (pos && pos->y > o->f84) {
+    o->context_animation = t->fd0;
+  } else if (pos && pos->y > o->collision_position.y) {
     if ((t->flags & 0x400) != 0)
-      o->f9d0 = g_unk00961ab8;
+      o->context_animation = g_unk00961ab8;
     else
-      o->f9d0 = g_unk00961ab0;
+      o->context_animation = g_unk00961ab0;
   } else {
     if ((t->flags & 0x400) != 0)
-      o->f9d0 = g_unk00961abc;
+      o->context_animation = g_unk00961abc;
     else
-      o->f9d0 = g_unk00961ab4;
+      o->context_animation = g_unk00961ab4;
   }
-  o->f9e4 &= 0xffffffbf;
-  o->f98c = AnimDuration(o->f15b0, o->f9d0, 0.0f, 0.0f, 1);
-  if (o->f98c <= 0.0f)
-    o->f98c = 0.5f;
+  o->context_variant_flags &= 0xffffffbf;
+  o->context_timer =
+      AnimDuration(o->character_id, o->context_animation, 0.0f, 0.0f, 1);
+  if (o->context_timer <= 0.0f)
+    o->context_timer = 0.5f;
   return 1;
 }
 

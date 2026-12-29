@@ -1749,8 +1749,8 @@ void FUN_006458d0(GameObject_s *obj) {
           WORLD, obj, -1,
           (nuhspecial_s *)(((Unk006458d0Techno *)obj->techno)->type + 0x30),
           *(signed char *)(data + 0x208), *(signed char *)(data + 0x209),
-          (numtx_s *)obj->locator_mtx, *(u8 *)((char *)obj + 0x15c4),
-          obj->u1584, &mtx, &off, 1.0f, 1.0f, 0, 0);
+          obj->locator_matrices, *(u8 *)((char *)obj + 0x15c4), obj->u1584,
+          &mtx, &off, 1.0f, 1.0f, 0, 0);
     }
   } else {
     char *data = *(char **)((char *)obj->p54 + 0x24);
@@ -1758,8 +1758,8 @@ void FUN_006458d0(GameObject_s *obj) {
         WORLD, obj, -1,
         (nuhspecial_s *)(((Unk006458d0Techno *)obj->techno)->type + 0x30),
         *(signed char *)(data + 0x208), *(signed char *)(data + 0x209),
-        (numtx_s *)obj->locator_mtx, *(u8 *)((char *)obj + 0x15c4), obj->u1584,
-        &mtx, &off, 1.0f, 1.0f, 0, 0);
+        obj->locator_matrices, *(u8 *)((char *)obj + 0x15c4), obj->u1584, &mtx,
+        &off, 1.0f, 1.0f, 0, 0);
   }
   dco_locatorposonly = 0;
 }

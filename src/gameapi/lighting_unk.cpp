@@ -18,6 +18,7 @@
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
+#include "gameobject_unk.h"
 #include "gamepads_unk.h"
 #include "timer_unk.h"
 #include "unk_006410f0.h"
@@ -157,46 +158,6 @@ typedef struct PC_GLOBAL_LIGHTING_STATE { // size 0x78
   NUVEC4 specular_intensity;              // 0x64
   i32 specular_intensity_present;         // 0x74
 } PC_GLOBAL_LIGHTING_STATE;
-
-struct Unk63e9b0GameChar {
-  char pad0[0x13c];
-  u32 f13c;
-  char pad140[4];
-  u32 f144;
-};
-struct Unk63e9b0CharData {
-  char pad0[0x24];
-  Unk63e9b0GameChar *game_character;
-};
-struct Unk63e9b0Obj {
-  char pad0[0x54];
-  Unk63e9b0CharData *character_data;
-  char pad58[0x1fc - 0x58];
-  u8 f1fc;
-  char pad1fd[0x24c - 0x1fd];
-  signed char f24c;
-  char pad24d[0x257 - 0x24d];
-  u8 dead;
-  char pad258[0x5e0 - 0x258];
-  nuvec_s pk_intensity[3];
-  nuvec_s pk_direction[3];
-  nuvec_s pk_ambient;
-  char pad634[0x81c - 0x634];
-  nuvec_s st_ambient;
-  nuvec_s st_intensity[3];
-  nuvec_s st_direction[3];
-  char pad870[0x120c - 0x870];
-  f32 f120c;
-  char pad1210[0x1260 - 0x1210];
-  f32 f1260;
-  char pad1264[0x1534 - 0x1264];
-  f32 f1534;
-  char pad1538[0x154c - 0x1538];
-  f32 f154c;
-  char pad1550[0x15c6 - 0x1550];
-  u8 f15c6;
-  signed char f15c7;
-};
 
 // GLOBAL: LEGOBATMAN 0x008515b0
 extern const f32 g_unk008515b0 = 20.0f;
@@ -358,7 +319,7 @@ f32 g_unk00ad0bb8 = 0.0f;
 // GLOBAL: LEGOBATMAN 0x00ad0bbc
 f32 g_unk00ad0bbc = 0.0f;
 // GLOBAL: LEGOBATMAN 0x00ad0bc0
-i32 (*g_unk00ad0bc0)(Unk63e9b0Obj *) = 0;
+i32 (*g_unk00ad0bc0)(GameObject_s *) = 0;
 // GLOBAL: LEGOBATMAN 0x00ad0bc8
 i32 g_unk00ad0bc8 = 0;
 // GLOBAL: LEGOBATMAN 0x00ad0bd0
@@ -960,7 +921,7 @@ void LightGameObject(LgoObj *object, void *set) {
   object->flags &= ~0x800u;
 }
 struct Unk63e9b0Owner {
-  Unk63e9b0Obj *owner;
+  GameObject_s *owner;
 };
 
 i32 qrand(void);
@@ -968,7 +929,7 @@ unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 
 // FUNCTION: LEGOBATMAN 0x0063e9b0
 extern "C" void FUN_0063e9b0(Unk63e9b0Owner *object) {
-  Unk63e9b0Obj *owner = object->owner;
+  GameObject_s *owner = object->owner;
   nuvec_s ambient;
   nuvec_s intensity[3];
   nuvec_s direction[3];
@@ -980,25 +941,25 @@ extern "C" void FUN_0063e9b0(Unk63e9b0Owner *object) {
     SetZeroLights();
     return;
   }
-  if (owner->dead != 0) {
-    SetLights(&owner->pk_intensity[0], &owner->pk_direction[0],
-              &owner->pk_intensity[1], &owner->pk_direction[1],
-              &owner->pk_intensity[2], &owner->pk_direction[2],
-              &owner->pk_ambient);
+  if (owner->b257 != 0) {
+    SetLights(&owner->light_intensity[0], &owner->light_direction[0],
+              &owner->light_intensity[1], &owner->light_direction[1],
+              &owner->light_intensity[2], &owner->light_direction[2],
+              &owner->light_ambient);
     return;
   }
   red = green = blue = 1.0f;
-  ambient = owner->st_ambient;
-  intensity[0] = owner->st_intensity[0];
-  direction[0] = owner->st_direction[0];
-  intensity[1] = owner->st_intensity[1];
-  direction[1] = owner->st_direction[1];
-  intensity[2] = owner->st_intensity[2];
-  direction[2] = owner->st_direction[2];
+  ambient = owner->old_light_ambient;
+  intensity[0] = owner->old_light_intensity[0];
+  direction[0] = owner->old_light_direction[0];
+  intensity[1] = owner->old_light_intensity[1];
+  direction[1] = owner->old_light_direction[1];
+  intensity[2] = owner->old_light_intensity[2];
+  direction[2] = owner->old_light_direction[2];
   if (g_unk00965868 == 1.0f && g_unk0096586c == 1.0f && g_unk00965870 == 1.0f) {
-    if (owner->f154c > 0.0f) {
-      f32 flash = (f32)(owner->f154c / (f64)0.4f);
-      if (owner->character_data->game_character->f144 & 0x10000000) {
+    if (owner->flicker_time > 0.0f) {
+      f32 flash = (f32)(owner->flicker_time / (f64)0.4f);
+      if (owner->p54->p24->flags144 & 0x10000000) {
         flash = (f32)(flash + 1.0);
         red = flash;
         green = flash;
@@ -1008,11 +969,11 @@ extern "C" void FUN_0063e9b0(Unk63e9b0Owner *object) {
         green = (f32)(((f64)g_unk00ad0bb4 - 1.0) * flash + 1.0);
         blue = (f32)(((f64)g_unk00ad0bb8 - 1.0) * flash + 1.0);
       }
-    } else if (g_unk00965840 != 0 && (owner->f1fc & 0x80) &&
+    } else if (g_unk00965840 != 0 && (owner->b1fc & 0x80) &&
                owner->f120c > 0.0f &&
                (owner->f120c >= 2.0f ||
                 (f64)NuFmod(owner->f120c, 0.4f) >= (f64)0.2f)) {
-      if (owner->f24c == 1) {
+      if (owner->b24c == 1) {
         red = 1.7f;
         green = 2.0f;
         blue = 1.4f;
@@ -1021,14 +982,13 @@ extern "C" void FUN_0063e9b0(Unk63e9b0Owner *object) {
         green = 1.85f;
         blue = 2.0f;
       }
-    } else if ((owner->character_data->game_character->f13c & 0x8000) &&
-               !(owner->f1fc & 0x80)) {
+    } else if ((owner->p54->p24->flags13c & 0x8000) && !(owner->b1fc & 0x80)) {
       red = 1.4f;
       green = 1.85f;
       blue = 2.0f;
     } else if (g_unk00ad0bc0 != NULL && g_unk00ad0bc0(owner) != 0) {
       f32 flicker = qrand() < 0x8000 ? 1.0f : 0.25f;
-      if (owner->character_data->game_character->f144 & 0x10000000) {
+      if (owner->p54->p24->flags144 & 0x10000000) {
         blue = flicker + flicker;
         red = green = blue;
       } else {
@@ -1041,16 +1001,18 @@ extern "C" void FUN_0063e9b0(Unk63e9b0Owner *object) {
                         2.0f * 65536.0);
       red = green = blue =
           (f32)(NuSinApprox(angle) * (owner->f1260 * 0.5) + 1.0);
-    } else if (g_unk0096583c != 0 && (owner->f1fc & 0x80) &&
-               owner->f15c7 == 1 && owner->f15c6 > 1 && owner->f154c < -0.5f) {
-      f32 flash = (f32)((1.0 - NuCosApprox(-(i32)(((1.0f - -owner->f154c) +
-                                                   (1.0f - -owner->f154c)) *
-                                                  -65536.0))) *
-                        0.5 * (f64)0.333f);
+    } else if (g_unk0096583c != 0 && (owner->b1fc & 0x80) &&
+               owner->current_hp == 1 && owner->hitpoints > 1 &&
+               owner->flicker_time < -0.5f) {
+      f32 flash =
+          (f32)((1.0 - NuCosApprox(-(i32)(((1.0f - -owner->flicker_time) +
+                                           (1.0f - -owner->flicker_time)) *
+                                          -65536.0))) *
+                0.5 * (f64)0.333f);
       red = (f32)(((f64)g_unk00965844 - 1.0) * flash + 1.0);
       green = (f32)(((f64)g_unk00ad0bb4 - 1.0) * flash + 1.0);
       blue = (f32)(((f64)g_unk00ad0bb8 - 1.0) * flash + 1.0);
-    } else if (owner->f1534 > 0.0f && owner->f24c != -1) {
+    } else if (owner->f1534 > 0.0f && owner->b24c != -1) {
       u16 angle =
           (u16)(NuFmod((f32)(2.5 - owner->f1534), 0.5f) * 2.0f * 65536.0);
       red = green = blue = (f32)(NuSinApprox(angle) + 1.0);
@@ -1061,7 +1023,7 @@ extern "C" void FUN_0063e9b0(Unk63e9b0Owner *object) {
     blue = g_unk00965870;
     g_unk00965868 = g_unk0096586c = g_unk00965870 = 1.0f;
   }
-  if (owner->character_data->game_character->f13c & 0x8000) {
+  if (owner->p54->p24->flags13c & 0x8000) {
     red *= g_unk009657e0;
     if (red > 2.0f) {
       red = 2.0f;

@@ -10,6 +10,8 @@
 #include "area_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gameobject_unk.h"
+#include "gamepads_unk.h"
 #include <stddef.h>
 
 // GLOBAL: LEGOBATMAN 0x00965064
@@ -336,76 +338,6 @@ i32 FUN_00631610(Unk00631610Obj *obj) {
   return 0;
 }
 
-struct Unk631670Rec {
-  char pad0[0xbc];
-  f32 fbc;
-  char pad0c0[0x13c - 0xc0];
-  u32 f13c;
-  char pad140[0x14c - 0x140];
-  u32 f14c;
-};
-struct Unk631670Mid {
-  char pad0[0x24];
-  Unk631670Rec *inner;
-};
-struct Unk631670Tab {
-  char pad0[0xc];
-  i32 *slots;
-};
-struct Unk631670Obj {
-  char pad0[0x50];
-  Unk631670Tab *tab;
-  Unk631670Mid *mid;
-  u16 f58;
-  u16 f5a;
-  nuvec_s position;
-  f32 f68;
-  char pad6c[0x70 - 0x6c];
-  f32 f70;
-  char pad74[0x80 - 0x74];
-  nuvec_s pos;
-  char pad8c[0x1dc - 0x8c];
-  f32 radius;
-  char pad1e0[0x1fc - 0x1e0];
-  u32 flags1fc;
-  char pad200[0x246 - 0x200];
-  u16 f246;
-  char pad248[0x24c - 0x248];
-  i8 b24c;
-  u8 b24d;
-  char pad24e[0x254 - 0x24e];
-  u8 b254;
-  char pad255[0x257 - 0x255];
-  u8 dead;
-  char pad258[0x98c - 0x258];
-  f32 f98c;
-  char pad990[0x998 - 0x990];
-  f32 f998;
-  char pad99c[0x9a8 - 0x99c];
-  Unk631670Obj *f9a8;
-  char pad9ac[0x9d0 - 0x9ac];
-  i16 f9d0;
-  char pad9d2[0x9d9 - 0x9d2];
-  u8 b9d9;
-  char pad9da;
-  i8 b9db;
-  char pad9dc[0x112c - 0x9dc];
-  nupad_s **pads;
-  char pad1130[0x11e4 - 0x1130];
-  f32 f11e4;
-  char pad11e8[0x131c - 0x11e8];
-  u8 b131c;
-  char pad131d[0x140c - 0x131d];
-  u32 f140c;
-  char pad1410[0x1464 - 0x1410];
-  f32 f1464;
-  char pad1468[4];
-  f32 f146c;
-  char pad1470[0x1640 - 0x1470];
-  i16 anim;
-  char pad1642[0x1648 - 0x1642];
-};
-
 extern i32 g_unk009604ac;
 extern i32 g_unk00960488;
 extern i32 g_unk00960590;
@@ -425,64 +357,67 @@ i32 KillPlayer(GameObject_s *o, i32 a, i32 b, nuvec_s *c);
 i32 qrand(void);
 
 // FUNCTION: LEGOBATMAN 0x00631670
-i32 FUN_00631670(Unk631670Obj *a, Unk631670Obj *b) {
-  Unk631670Rec *rec;
-  Unk631670Mid *mid;
+i32 FUN_00631670(GameObject_s *a, GameObject_s *b) {
+  Unk_GameObject54_24 *rec;
+  Unk_GameObject54 *mid;
   u32 fl = a->flags1fc;
   if ((fl & 0x80) && (b->flags1fc & 0x80) == 0 &&
-      (g_unk009604ac == -1 || a->b9db != g_unk009604ac || a->f9a8 != b) &&
-      (b->f140c & 0x80000000) == 0 &&
-      (g_unk00960488 == -1 || b->b9db != g_unk00960488) &&
-      (g_unk00960590 == -1 || b->b9db != g_unk00960590) &&
-      (g_unk009604f8 == -1 || b->b9db != g_unk009604f8)) {
-    Unk631670Mid *mid = b->mid;
-    rec = mid->inner;
-    if ((rec->f13c & 0x40) == 0 && (rec->fbc == 0.0f || b->b131c != 1) &&
-        (fl & 4) == 0 && b->b24d != 0) {
-      if (b->mid->inner->f14c & 0x10) {
-        NewBuzzFrames(*a->pads, 1, 0);
+      (g_unk009604ac == -1 || a->character_context != g_unk009604ac ||
+       a->force_target != b) &&
+      (b->flags140c & 0x80000000) == 0 &&
+      (g_unk00960488 == -1 || b->character_context != g_unk00960488) &&
+      (g_unk00960590 == -1 || b->character_context != g_unk00960590) &&
+      (g_unk009604f8 == -1 || b->character_context != g_unk009604f8)) {
+    Unk_GameObject54 *mid = b->p54;
+    rec = mid->p24;
+    if ((rec->flags13c & 0x40) == 0 &&
+        (rec->fbc == 0.0f || b->jump_variant_state != 1) && (fl & 4) == 0 &&
+        b->ground_flags != 0) {
+      if (b->p54->p24->flags14c & 0x10) {
+        NewBuzzFrames(a->p112c->pad, 1, 0);
         if (b->b254 != 0) {
           FUN_0043eab0((struct Unk43eab0Obj *)b, 1, 0.0f);
         }
         KillPlayer((GameObject_s *)b, 2, 1, 0);
       } else {
-        if ((g_unk00961ad0 != -1 && b->tab->slots[g_unk00961ad0] != 0) ||
-            (g_unk009618d0 != -1 && b->tab->slots[g_unk009618d0] != 0)) {
+        if ((g_unk00961ad0 != -1 && b->p50->animations[g_unk00961ad0] != 0) ||
+            (g_unk009618d0 != -1 && b->p50->animations[g_unk009618d0] != 0)) {
           nuvec_s d;
           u16 ang;
           Player_ClearContext((GameObject_s *)b, 0);
           Player_ResetContexts((GameObject_s *)b);
-          b->b9db = (i8)g_unk00960590;
-          if (g_unk00961ad0 == -1 || b->tab->slots[g_unk00961ad0] == 0) {
-            b->f9d0 = g_unk009618d0;
+          b->character_context = (i8)g_unk00960590;
+          if (g_unk00961ad0 == -1 || b->p50->animations[g_unk00961ad0] == 0) {
+            b->context_animation = g_unk009618d0;
           } else {
-            b->f9d0 = g_unk00961ad0;
+            b->context_animation = g_unk00961ad0;
           }
-          b->f68 = b->f68 * 0.5;
-          b->f70 = 0.5 * b->f70;
-          b->f98c = 0.0f;
-          b->f998 = (f32)qrand() * 1.5259021893143654e-05 + 1.0;
+          b->velocity.x = b->velocity.x * 0.5;
+          b->velocity.z = 0.5 * b->velocity.z;
+          b->context_timer = 0.0f;
+          b->context_duration = (f32)qrand() * 1.5259021893143654e-05 + 1.0;
           if (b->b24c == -1) {
-            b->f998 = (f32)qrand() * 1.5259021893143654e-05 + b->f998;
+            b->context_duration =
+                (f32)qrand() * 1.5259021893143654e-05 + b->context_duration;
           }
-          NuVecSub(&d, &b->pos, &a->pos);
+          NuVecSub(&d, &b->collision_position, &a->collision_position);
           ang = NuAtan2D(d.x, d.z);
-          if (b->f1464 * d.x + b->f146c * d.z < 0.0) {
+          if (b->facing_direction.x * d.x + b->facing_direction.z * d.z < 0.0) {
             ang += 0x8000;
-            b->b9d9 = 1;
+            b->context_phase = 1;
           } else {
-            b->b9d9 = 0;
+            b->context_phase = 0;
           }
           i32 yaw = (u16)ang;
-          if (g_unk00961ad0 == -1 || b->f9d0 != g_unk00961ad0) {
-            b->f246 = yaw;
-            b->f58 = yaw;
-            b->f5a = yaw;
+          if (g_unk00961ad0 == -1 || b->context_animation != g_unk00961ad0) {
+            b->movement_angle = yaw;
+            b->facing_angle = yaw;
+            b->movement_facing_angle = yaw;
           }
-          b->f11e4 = 0.0f;
-          NewBuzzFrames(*a->pads, 1, 0);
+          b->delayed_turn_timer = 0.0f;
+          NewBuzzFrames(a->p112c->pad, 1, 0);
           PlayHurtSfx((GameObject_s *)b);
-          NewBuzz(*b->pads, 0.1f, 0);
+          NewBuzz(b->p112c->pad, 0.1f, 0);
           return 1;
         }
       }
@@ -509,23 +444,24 @@ void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 
 // FUNCTION: LEGOBATMAN 0x00631960
 void FUN_00631960(GameObject_s *object_) {
-  Unk631670Obj *object = (Unk631670Obj *)object_;
-  Unk631670Obj *nearest = NULL;
-  if (object->b9db != g_unk00960590) {
+  GameObject_s *object = (GameObject_s *)object_;
+  GameObject_s *nearest = NULL;
+  if (object->character_context != g_unk00960590) {
     return;
   }
   f32 nearest_distance = 1000000000.0f;
-  Unk631670Obj *candidate = (Unk631670Obj *)Obj;
+  GameObject_s *candidate = (GameObject_s *)Obj;
   for (i32 i = 0; i < HIGHGAMEOBJECT; i++, candidate++) {
     if ((candidate->flags1fc & 1) == 0 || (candidate->flags1fc & 0x1000) == 0 ||
-        candidate->dead != 0 || (candidate->mid->inner->f13c & 0x1000) == 0 ||
-        (CInfo[candidate->b9db].flags & 0x8000) != 0) {
+        candidate->b257 != 0 || (candidate->p54->p24->flags13c & 0x1000) == 0 ||
+        (CInfo[candidate->character_context].flags & 0x8000) != 0) {
       continue;
     }
     f32 radius = object->radius + candidate->radius + (f64)0.1f;
-    f32 distance = NuVecDistSqr(&object->pos, &candidate->pos, NULL);
+    f32 distance = NuVecDistSqr(&object->collision_position,
+                                &candidate->collision_position, NULL);
     if (distance < radius * radius && (object->flags1fc & 0x80) == 0) {
-      object->f98c = 0.0f;
+      object->context_timer = 0.0f;
       return;
     }
     if (distance < nearest_distance && candidate != object) {
@@ -533,14 +469,14 @@ void FUN_00631960(GameObject_s *object_) {
       nearest = candidate;
     }
   }
-  object->f98c += FRAMETIME;
-  if (object->f98c >= object->f998) {
+  object->context_timer += FRAMETIME;
+  if (object->context_timer >= object->context_duration) {
     if (WORLD->current_level == g_unk009ca8cc && nearest != NULL &&
         (object->flags1fc & 0x80) == 0) {
       ObjHitObj((GameObject_s *)nearest, (GameObject_s *)object, 10, 1, 0, 1);
     } else {
-      object->b9db = -1;
-      if (object->tab->slots[object->anim] != 0) {
+      object->character_context = -1;
+      if (object->p50->animations[object->jump_animation] != 0) {
         FUN_005cf760((char *)object, 0, -1);
         if (nearest != NULL && (object->flags1fc & 0x80) != 0) {
           nuvec_s direction;
@@ -548,13 +484,14 @@ void FUN_00631960(GameObject_s *object_) {
           direction.y = 0.0f;
           NuVecNorm(&direction, &direction);
           NuVecScale(&direction, &direction, 12.0f);
-          NuVecAdd((nuvec_s *)&object->f68, (nuvec_s *)&object->f68,
-                   &direction);
+          NuVecAdd((nuvec_s *)&object->velocity.x,
+                   (nuvec_s *)&object->velocity.x, &direction);
         }
       }
     }
   } else {
-    NewRumble(*object->pads, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.4f), 0);
+    NewRumble(object->p112c->pad,
+              (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.4f), 0);
   }
 }
 

@@ -1085,7 +1085,7 @@ static void FUN_00508b40(i32 mode, GameObject_s *obj, nuvec_s *pos) {
     nuvec_s centre;
     i32 loc = ((Unk50a3e0Dims *)obj->p54->p24)->locator;
     if (loc != -1 && obj->p50->locator_present[loc] != 0) {
-      mtx = *(numtx_s *)&obj->locator_mtx[loc];
+      mtx = obj->locator_matrices[loc];
       NuVecNorm((nuvec_s *)&mtx.m00, (nuvec_s *)&mtx.m00);
       NuVecNorm((nuvec_s *)&mtx.m10, (nuvec_s *)&mtx.m10);
       NuVecNorm((nuvec_s *)&mtx.m20, (nuvec_s *)&mtx.m20);
@@ -1382,7 +1382,7 @@ static void FUN_005096b0(i32 a, GameObject_s *obj, nuvec_s *pos) {
       nuvec_s centre;
       i32 loc = ((Unk50a3e0Dims *)obj->p54->p24)->locator;
       if (loc != -1 && obj->p50->locator_present[loc] != 0) {
-        mtx = *(numtx_s *)&obj->locator_mtx[loc];
+        mtx = obj->locator_matrices[loc];
         NuVecNorm((nuvec_s *)&mtx.m00, (nuvec_s *)&mtx.m00);
         NuVecNorm((nuvec_s *)&mtx.m10, (nuvec_s *)&mtx.m10);
         NuVecNorm((nuvec_s *)&mtx.m20, (nuvec_s *)&mtx.m20);
@@ -1622,7 +1622,7 @@ static void FUN_0050a3e0(GameObject_s *obj, nuvec_s *pos) {
     nuvec_s centre;
     i32 loc = ((Unk50a3e0Dims *)obj->p54->p24)->locator;
     if (loc != -1 && obj->p50->locator_present[loc] != 0) {
-      mtx = *(numtx_s *)&obj->locator_mtx[loc];
+      mtx = obj->locator_matrices[loc];
       NuVecNorm((nuvec_s *)&mtx.m00, (nuvec_s *)&mtx.m00);
       NuVecNorm((nuvec_s *)&mtx.m10, (nuvec_s *)&mtx.m10);
       NuVecNorm((nuvec_s *)&mtx.m20, (nuvec_s *)&mtx.m20);

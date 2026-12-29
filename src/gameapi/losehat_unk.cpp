@@ -378,12 +378,12 @@ void LoseHat(GameObject_s *object) {
     return;
   i32 locator = object->p54->p24->hat_locator;
   if (locator != -1 && object->p50->locator_present[locator] != 0) {
-    Unk0065c0b0(&object->locator_mtx[locator], 0, object, 1);
+    Unk0065c0b0(&object->locator_matrices[locator], 0, object, 1);
     object->hat = 0;
     return;
   }
   locator = object->p54->p24->hat_locator2;
   if (locator != -1 && object->p50->locator_present[locator] != 0)
-    Unk0065c0b0(&object->locator_mtx[locator], 0, object, 1);
+    Unk0065c0b0(&object->locator_matrices[locator], 0, object, 1);
   object->hat = 0;
 }
