@@ -31,7 +31,6 @@ struct GRABBERSYS_s {
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec4.h"
-#include "cheats_unk.h"
 struct ClimbTypeEnt {
   u32 flags;
   char pad4[0x18];

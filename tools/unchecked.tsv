@@ -61,19 +61,19 @@ eh	dc10c6422c2e64d097c5b6670d9e26d1	src/batman/unk_0053ac00.cpp	__ehfuncinfo$??1
 eh	07732d7564c70c7bd54071450f66d215	src/batman/unk_0053ac00.cpp	__ehhandler$??1OggReader@@UAE@XZ
 eh	47fbfd997fe36bc532f690e96e343239	src/batman/unk_0053ac00.cpp	__unwindfunclet$??1OggReader@@UAE@XZ$0
 eh	aa2681a916366cf4be00a20134b40f7d	src/batman/unk_0053ac00.cpp	__unwindtable$??1OggReader@@UAE@XZ
-eh	7145d60d5c1249f0000bc957ae8e27f5	src/gameapi/ai/aisys/AIBugPit.cpp	__ehfuncinfo$??0BugPitGrid32Full@@QAE@MPBUAIVec@@0D@Z
-eh	1aa18c52b181ea8742a35e572e817dfd	src/gameapi/ai/aisys/AIBugPit.cpp	__ehfuncinfo$??0BugPitGrid48Full@@QAE@MPBUAIVec@@0D@Z
-eh	35d356b24d904eccb623440a85ab6a25	src/gameapi/ai/aisys/AIBugPit.cpp	__ehfuncinfo$?Init@BugPitData@@QAEXPAUbiospline_s@@MMPADHMMMMMMHPAPAUnugscn_s@@HH@Z
-eh	16ec0d1368bbcc695d472bec95f163af	src/gameapi/ai/aisys/AIBugPit.cpp	__ehhandler$??0BugPitGrid32Full@@QAE@MPBUAIVec@@0D@Z
-eh	939f52b5da700447d84710a0f09473c8	src/gameapi/ai/aisys/AIBugPit.cpp	__ehhandler$??0BugPitGrid48Full@@QAE@MPBUAIVec@@0D@Z
-eh	df9dba87170ec27162ecd5a22aa8721b	src/gameapi/ai/aisys/AIBugPit.cpp	__ehhandler$?Init@BugPitData@@QAEXPAUbiospline_s@@MMPADHMMMMMMHPAPAUnugscn_s@@HH@Z
-eh	1a2326817563f9a71efa674de283c107	src/gameapi/ai/aisys/AIBugPit.cpp	__unwindfunclet$??0BugPitGrid32Full@@QAE@MPBUAIVec@@0D@Z$0
-eh	6685405a930e388678ce294debbf16d9	src/gameapi/ai/aisys/AIBugPit.cpp	__unwindfunclet$??0BugPitGrid48Full@@QAE@MPBUAIVec@@0D@Z$0
-eh	1e68767c4207630c8bdfc8d7418a0e44	src/gameapi/ai/aisys/AIBugPit.cpp	__unwindfunclet$?Init@BugPitData@@QAEXPAUbiospline_s@@MMPADHMMMMMMHPAPAUnugscn_s@@HH@Z$0
-eh	e454fe8ebdd9a46ad85211c169bcbbee	src/gameapi/ai/aisys/AIBugPit.cpp	__unwindfunclet$?Init@BugPitData@@QAEXPAUbiospline_s@@MMPADHMMMMMMHPAPAUnugscn_s@@HH@Z$1
-eh	e4b3cc7c3c7616b1cf50735f06972544	src/gameapi/ai/aisys/AIBugPit.cpp	__unwindtable$??0BugPitGrid32Full@@QAE@MPBUAIVec@@0D@Z
-eh	67b7abc4b9331430906eb0f01c87cc7d	src/gameapi/ai/aisys/AIBugPit.cpp	__unwindtable$??0BugPitGrid48Full@@QAE@MPBUAIVec@@0D@Z
-eh	5b17aa94c6b6d45473c59c7f6fa09e94	src/gameapi/ai/aisys/AIBugPit.cpp	__unwindtable$?Init@BugPitData@@QAEXPAUbiospline_s@@MMPADHMMMMMMHPAPAUnugscn_s@@HH@Z
+eh	ea630db1e6288fadefe52f92badbc5b1	src/gameapi/ai/aisys/AIBugPit.cpp	__ehfuncinfo$??0?$BattleGrid@UBUGDENSITYZONE@bugThing@@@@QAE@MABUAIVec@@0_N@Z
+eh	f8a85a644f000b493f42a5783fd82c20	src/gameapi/ai/aisys/AIBugPit.cpp	__ehfuncinfo$??0?$BattleGrid@UBUGSPLATTERZONE@bugThing@@@@QAE@MABUAIVec@@0_N@Z
+eh	a862d9b1efef259612c07a0fef97595e	src/gameapi/ai/aisys/AIBugPit.cpp	__ehfuncinfo$?Init@BugPitData@bugThing@@QAEXPAUbiospline_s@@MMPADHMMMMMMHPAPAUnugscn_s@@HH@Z
+eh	1a4606dfe2337045d008107e504168ab	src/gameapi/ai/aisys/AIBugPit.cpp	__ehhandler$??0?$BattleGrid@UBUGDENSITYZONE@bugThing@@@@QAE@MABUAIVec@@0_N@Z
+eh	bfe5aedc280bb1e91ebb5e077c3bd75f	src/gameapi/ai/aisys/AIBugPit.cpp	__ehhandler$??0?$BattleGrid@UBUGSPLATTERZONE@bugThing@@@@QAE@MABUAIVec@@0_N@Z
+eh	d3e0d418782969c6a386b0c3fa0955c0	src/gameapi/ai/aisys/AIBugPit.cpp	__ehhandler$?Init@BugPitData@bugThing@@QAEXPAUbiospline_s@@MMPADHMMMMMMHPAPAUnugscn_s@@HH@Z
+eh	61217f4c5a7291b3c3d8488486dcde17	src/gameapi/ai/aisys/AIBugPit.cpp	__unwindfunclet$??0?$BattleGrid@UBUGDENSITYZONE@bugThing@@@@QAE@MABUAIVec@@0_N@Z$0
+eh	cf1ba19331eb459affc3a48d0f9b363b	src/gameapi/ai/aisys/AIBugPit.cpp	__unwindfunclet$??0?$BattleGrid@UBUGSPLATTERZONE@bugThing@@@@QAE@MABUAIVec@@0_N@Z$0
+eh	155b19fdc0f73e3cedebcd3c65b9fe8a	src/gameapi/ai/aisys/AIBugPit.cpp	__unwindfunclet$?Init@BugPitData@bugThing@@QAEXPAUbiospline_s@@MMPADHMMMMMMHPAPAUnugscn_s@@HH@Z$0
+eh	e5d0adb494b19d247e6fced3518c72b0	src/gameapi/ai/aisys/AIBugPit.cpp	__unwindfunclet$?Init@BugPitData@bugThing@@QAEXPAUbiospline_s@@MMPADHMMMMMMHPAPAUnugscn_s@@HH@Z$1
+eh	a0cc9d234721e2e53f4d2af29c62bee3	src/gameapi/ai/aisys/AIBugPit.cpp	__unwindtable$??0?$BattleGrid@UBUGDENSITYZONE@bugThing@@@@QAE@MABUAIVec@@0_N@Z
+eh	cfc4b8476ccf0d447ebb9eaec7a1095a	src/gameapi/ai/aisys/AIBugPit.cpp	__unwindtable$??0?$BattleGrid@UBUGSPLATTERZONE@bugThing@@@@QAE@MABUAIVec@@0_N@Z
+eh	65c35d5d6f7dad5359eb8f9202b03989	src/gameapi/ai/aisys/AIBugPit.cpp	__unwindtable$?Init@BugPitData@bugThing@@QAEXPAUbiospline_s@@MMPADHMMMMMMHPAPAUnugscn_s@@HH@Z
 eh	0f414d238aa9a8974329ece1622fd04d	src/gameapi/bolts_unk.cpp	__ehfuncinfo$?Bolt_Add@@YAPAUbolt_s@@PAUBoltObj_s@@PAUnuvec_s@@PAUnumtx_s@@HI@Z
 eh	06cbd96fd95398587f2b58f290445bd8	src/gameapi/bolts_unk.cpp	__ehfuncinfo$?Bolt_HitGameObject@@YAHPAUbolt_s@@PAUBoltObj_s@@PAUnuvec_s@@22MPAE@Z
 eh	43d90a17298ff2325378036dd2fcb25e	src/gameapi/bolts_unk.cpp	__ehhandler$?Bolt_Add@@YAPAUbolt_s@@PAUBoltObj_s@@PAUnuvec_s@@PAUnumtx_s@@HI@Z
@@ -449,19 +449,12 @@ fn	241a7c0dc77010a4f9b703647a825fa4	src/batman/unk_00679840.cpp	public: struct W
 fn	2f00f9f0add02aba23747dc442d4599f	src/batman/worldmap_unk.cpp	float __cdecl AtRunTime(float)
 fn	13d1df3b4b253fc61c827f7a4f6b69be	src/batman/worldmap_unk.cpp	public: float __thiscall WorldMap::GetPointerRadius(void) const
 fn	8aacadfd900aaa76f46fe9d985091ce8	src/batman/worldmap_unk.cpp	public: struct VuVec const & __thiscall WorldMap::GetPointerPos(void) const
-fn	a5b085b22824ccb854ca71f2131d0325	src/gameapi/ai/aisys/AIBugPit.cpp	int __cdecl BugPitGetProcCell(struct Unk006b93a0Grid *, int, struct BugPitProcCell **)
 fn	e6b2848ceafa31b5b6bf4b4428657f46	src/gameapi/ai/aisys/AIBugPit.cpp	public: __thiscall AIVec::AIVec(float, float, float, float)
+fn	ea5a9797412275f4590b3bdeb6218a5b	src/gameapi/ai/aisys/AIBugPit.cpp	public: __thiscall AIVec::AIVec(void)
 fn	2d44562ffc79f2362ccbf47eb8d59f55	src/gameapi/ai/aisys/AIBugPit.cpp	public: __thiscall BugPitFloat::BugPitFloat(float)
-fn	fe74f06bb25bc2af3d354a6a8b6d0d96	src/gameapi/ai/aisys/AIBugPit.cpp	public: __thiscall BugPitGrid32Init::BugPitGrid32Init(float, char)
-fn	cf7043cdc5aef48beeff814ac9049bea	src/gameapi/ai/aisys/AIBugPit.cpp	public: __thiscall BugPitGrid48Init::BugPitGrid48Init(float, char)
-fn	6940a510854d24d84ebbd953cf571c28	src/gameapi/ai/aisys/AIBugPit.cpp	public: __thiscall Unk006bca10Member::Unk006bca10Member(void)
-fn	4f21a6b17abe96fa020aaf509aff641d	src/gameapi/ai/aisys/AIBugPit.cpp	public: __thiscall Unk006bca10Pair::Unk006bca10Pair(void)
-fn	48c37d01b0c52745951e67eb6963d13e	src/gameapi/ai/aisys/AIBugPit.cpp	public: struct BugPitFrP & __thiscall BugPitFrP::operator=(struct BugPitFrP const &)
-fn	903830bad8f91094bc52cd5aafa27ad4	src/gameapi/ai/aisys/AIBugPit.cpp	public: void * __thiscall AIBugPitBufferA::Allocate(int)
-fn	a2b91f2e244c6027b67b4b1ced4adaca	src/gameapi/ai/aisys/AIBugPit.cpp	public: void * __thiscall AIBugPitBufferA::Allocate(int)
-fn	b445e8382a01b2c8861b66bc484d9ab7	src/gameapi/ai/aisys/AIBugPit.cpp	public: void __thiscall BugPitFrP::Set(float, float, float)
-fn	3ad1bb31e78bcd5341fa11ddbb0ac064	src/gameapi/ai/aisys/AIBugPit.cpp	public: void __thiscall ChainPool::Free(void *, int)
-fn	3bac3a72a2292bd9e374ab3af3221353	src/gameapi/ai/aisys/AIBugPit.cpp	struct BugPitFrP __cdecl operator*(struct BugPitFrP const &, float)
+fn	6812628ec753b13030a6286e5a55e5ab	src/gameapi/ai/aisys/AIBugPit.cpp	public: struct AIVec & __thiscall AIVec::operator=(struct AIVec const &)
+fn	bb693c50a2033b3bcecf5c1586751b3a	src/gameapi/ai/aisys/AIBugPit.cpp	public: void __thiscall AIVec::Set(float, float, float)
+fn	619fb6c779af63f4b564cf9834c8a1e0	src/gameapi/ai/aisys/AIBugPit.cpp	struct AIVec __cdecl operator*(struct AIVec const &, float)
 fn	3db14536dc90f66c07a67e9b5042c541	src/gameapi/ai/aisys/AIBugPit.cpp	struct nulistlnk_s * __cdecl BugPitSkipToElse(struct BugPitScriptOwner *, struct nulistlnk_s *)
 fn	cf2544bdceada8cd0f5d78c2de15ff51	src/gameapi/ai/aisys/AIBugPit.cpp	void __cdecl BugPitSeek(float &, float)
 fn	d4fbeff827f740df14df40c340cb79cd	src/gameapi/charconfig_unk.cpp	void __cdecl CharConfigLimitDiagnostic(...)
@@ -1242,26 +1235,16 @@ ref	gog:9cf6c8:?$S1@?1??FUN_0051a1e0@WMGrid@@QAEXABUVuVec@@HM@Z@4IA	src/batman/w
 ref	steam:9cf6c8:?$S1@?1??FUN_0051a1e0@WMGrid@@QAEXABUVuVec@@HM@Z@4IA	src/batman/worldmap_unk.cpp	unsigned int `public: void __thiscall WMGrid::FUN_0051a1e0(struct VuVec const &, int, float)'::`2'::$S1
 ref	gog:9cf6e4:?$S2@?1??RenderSelectedLocationInfo@WorldMap@@QAEXXZ@4IA	src/batman/worldmap_unk.cpp	unsigned int `public: void __thiscall WorldMap::RenderSelectedLocationInfo(void)'::`2'::$S2
 ref	steam:9cf6e4:?$S2@?1??RenderSelectedLocationInfo@WorldMap@@QAEXXZ@4IA	src/batman/worldmap_unk.cpp	unsigned int `public: void __thiscall WorldMap::RenderSelectedLocationInfo(void)'::`2'::$S2
-ref	gog:84a37b:__ehhandler$??0BugPitGrid32Full@@QAE@MPBUAIVec@@0D@Z	src/gameapi/ai/aisys/AIBugPit.cpp	__ehhandler$??0BugPitGrid32Full@@QAE@MPBUAIVec@@0D@Z
-ref	steam:84a37b:__ehhandler$??0BugPitGrid32Full@@QAE@MPBUAIVec@@0D@Z	src/gameapi/ai/aisys/AIBugPit.cpp	__ehhandler$??0BugPitGrid32Full@@QAE@MPBUAIVec@@0D@Z
-ref	gog:84a34b:__ehhandler$??0BugPitGrid48Full@@QAE@MPBUAIVec@@0D@Z	src/gameapi/ai/aisys/AIBugPit.cpp	__ehhandler$??0BugPitGrid48Full@@QAE@MPBUAIVec@@0D@Z
-ref	steam:84a34b:__ehhandler$??0BugPitGrid48Full@@QAE@MPBUAIVec@@0D@Z	src/gameapi/ai/aisys/AIBugPit.cpp	__ehhandler$??0BugPitGrid48Full@@QAE@MPBUAIVec@@0D@Z
-ref	gog:84a3b6:__ehhandler$?Init@BugPitData@@QAEXPAUbiospline_s@@MMPADHMMMMMMHPAPAUnugscn_s@@HH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	__ehhandler$?Init@BugPitData@@QAEXPAUbiospline_s@@MMPADHMMMMMMHPAPAUnugscn_s@@HH@Z
-ref	steam:84a3b6:__ehhandler$?Init@BugPitData@@QAEXPAUbiospline_s@@MMPADHMMMMMMHPAPAUnugscn_s@@HH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	__ehhandler$?Init@BugPitData@@QAEXPAUbiospline_s@@MMPADHMMMMMMHPAPAUnugscn_s@@HH@Z
+ref	gog:84a37b:__ehhandler$??0?$BattleGrid@UBUGDENSITYZONE@bugThing@@@@QAE@MABUAIVec@@0_N@Z	src/gameapi/ai/aisys/AIBugPit.cpp	__ehhandler$??0?$BattleGrid@UBUGDENSITYZONE@bugThing@@@@QAE@MABUAIVec@@0_N@Z
+ref	steam:84a37b:__ehhandler$??0?$BattleGrid@UBUGDENSITYZONE@bugThing@@@@QAE@MABUAIVec@@0_N@Z	src/gameapi/ai/aisys/AIBugPit.cpp	__ehhandler$??0?$BattleGrid@UBUGDENSITYZONE@bugThing@@@@QAE@MABUAIVec@@0_N@Z
+ref	gog:84a34b:__ehhandler$??0?$BattleGrid@UBUGSPLATTERZONE@bugThing@@@@QAE@MABUAIVec@@0_N@Z	src/gameapi/ai/aisys/AIBugPit.cpp	__ehhandler$??0?$BattleGrid@UBUGSPLATTERZONE@bugThing@@@@QAE@MABUAIVec@@0_N@Z
+ref	steam:84a34b:__ehhandler$??0?$BattleGrid@UBUGSPLATTERZONE@bugThing@@@@QAE@MABUAIVec@@0_N@Z	src/gameapi/ai/aisys/AIBugPit.cpp	__ehhandler$??0?$BattleGrid@UBUGSPLATTERZONE@bugThing@@@@QAE@MABUAIVec@@0_N@Z
+ref	gog:84a3b6:__ehhandler$?Init@BugPitData@bugThing@@QAEXPAUbiospline_s@@MMPADHMMMMMMHPAPAUnugscn_s@@HH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	__ehhandler$?Init@BugPitData@bugThing@@QAEXPAUbiospline_s@@MMPADHMMMMMMHPAPAUnugscn_s@@HH@Z
+ref	steam:84a3b6:__ehhandler$?Init@BugPitData@bugThing@@QAEXPAUbiospline_s@@MMPADHMMMMMMHPAPAUnugscn_s@@HH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	__ehhandler$?Init@BugPitData@bugThing@@QAEXPAUbiospline_s@@MMPADHMMMMMMHPAPAUnugscn_s@@HH@Z
 ref	gog:6a10f0:?NuFdiv@@YAMMM@Z	src/gameapi/ai/aisys/AIBugPit.cpp	float __cdecl NuFdiv(float, float)
 ref	steam:6a10f0:?NuFdiv@@YAMMM@Z	src/gameapi/ai/aisys/AIBugPit.cpp	float __cdecl NuFdiv(float, float)
 ref	gog:6a12c0:?NuSinApprox@@YAMH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	float __cdecl NuSinApprox(int)
 ref	steam:6a12c0:?NuSinApprox@@YAMH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	float __cdecl NuSinApprox(int)
-ref	gog:589260:?Alloc@ChainOwnerB@@QAEPADHHHH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	public: char * __thiscall ChainOwnerB::Alloc(int, int, int, int)
-ref	steam:589260:?Alloc@ChainOwnerB@@QAEPADHHHH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	public: char * __thiscall ChainOwnerB::Alloc(int, int, int, int)
-ref	gog:590ca0:?Fn590ca0@ChainOwnerB@@QAEHPAUChainNodeB@@H@Z	src/gameapi/ai/aisys/AIBugPit.cpp	public: int __thiscall ChainOwnerB::Fn590ca0(struct ChainNodeB *, int)
-ref	steam:590ca0:?Fn590ca0@ChainOwnerB@@QAEHPAUChainNodeB@@H@Z	src/gameapi/ai/aisys/AIBugPit.cpp	public: int __thiscall ChainOwnerB::Fn590ca0(struct ChainNodeB *, int)
-ref	gog:591f90:?Fn591f90@ChainOwnerB@@QAEXH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	public: void __thiscall ChainOwnerB::Fn591f90(int)
-ref	steam:591f90:?Fn591f90@ChainOwnerB@@QAEXH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	public: void __thiscall ChainOwnerB::Fn591f90(int)
-ref	gog:589330:?Release@ChainOwnerB@@QAEXPAUChainNodeB@@HD@Z	src/gameapi/ai/aisys/AIBugPit.cpp	public: void __thiscall ChainOwnerB::Release(struct ChainNodeB *, int, char)
-ref	steam:589330:?Release@ChainOwnerB@@QAEXPAUChainNodeB@@HD@Z	src/gameapi/ai/aisys/AIBugPit.cpp	public: void __thiscall ChainOwnerB::Release(struct ChainNodeB *, int, char)
-ref	gog:593020:?Unlink@ChainOwnerB@@QAEXPADH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	public: void __thiscall ChainOwnerB::Unlink(char *, int)
-ref	steam:593020:?Unlink@ChainOwnerB@@QAEXPADH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	public: void __thiscall ChainOwnerB::Unlink(char *, int)
 ref	gog:6a1180:?NuASin@@YAFM@Z	src/gameapi/ai/aisys/AIBugPit.cpp	short __cdecl NuASin(float)
 ref	steam:6a1180:?NuASin@@YAFM@Z	src/gameapi/ai/aisys/AIBugPit.cpp	short __cdecl NuASin(float)
 ref	gog:595ec0:?NuFdiv@@YAMMM@Z	src/gameapi/apiobject_unk.cpp	float __cdecl NuFdiv(float, float)

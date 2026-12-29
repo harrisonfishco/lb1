@@ -6,7 +6,6 @@
 #include "../nu2api/numath/nuvec.h"
 #include "cheat_types.h"
 
-struct ChainNodeB;
 struct PLAYERITEMTYPE_s;
 struct nuvec_s;
 
@@ -63,22 +62,6 @@ struct COLLECTID {              // size 0x1c
       f32 grid_y;          // 0x18
     };
   }; // 0x0c
-};
-
-struct ChainOwnerB {
-  i32 count;
-  i32 peak;
-  struct FreeNode00590df0 *freeList;
-  i32 bucket_count[0x8b];
-  u8 pad_0x238[0x20]; // +0x1c: live blocks are tracked
-  ChainNodeB *bucket[0x8b];
-  char *Alloc(i32 size, i32 clear, i32 a3, i32 a4);
-  char *Fn590df0(i32 size);
-  void Fn591f90(i32 n);
-  void Link(char *arg, u32 mask, i32 val, i32 set);
-  void Unlink(char *arg, i32 unused);
-  i32 Fn590ca0(ChainNodeB *node, i32 size);
-  void Release(ChainNodeB *node, i32 size, char keep);
 };
 
 struct FADETYPE {

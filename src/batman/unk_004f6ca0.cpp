@@ -7,6 +7,7 @@
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/fade_unk.h"
 #include "../gameapi/gamepads_unk.h"
+#include "../gameapi/memorymanager_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nu3d/nucamera.h"
 #include "../nu2api/nu3d/pc/pc_types.h"
@@ -69,16 +70,6 @@ struct UnkMtl4f6230 {
   f32 opacity;
   i16 texture_id;
 };
-struct Unk4f6ad0 {
-  int f0, f4, f8;
-  char b0[0x22c];
-  int f238, f23c, f240, f244, f248, f24c, f250;
-  char f254;
-  char pad255[3];
-  char b258[0x22c];
-  int f484;
-  void FUN_004f6ad0(int *cursor, int unused, int size);
-};
 struct APIOBJECTSYS_s;
 int Ret6_004f6840();
 int Ret6_004f6850();
@@ -124,8 +115,10 @@ extern f32 g_unk0094413c;
 extern f32 g_unk00944140;
 // GLOBAL: LEGOBATMAN 0x009cd0d8
 f32 g_unk009cd0d8 = g_unk0094413c + g_unk00944140;
+// _theMemoryManager in the Mac build, which match.py can't tell from the
+// pointer to it, theMemoryManager.
 // GLOBAL: LEGOBATMAN 0x009cd0e0
-Unk4f6ad0 g_unk009cd0e0 = {0};
+static char theMemoryManagerData[sizeof(MemoryManager)] = {0};
 // GLOBAL: LEGOBATMAN 0x009cd6c4
 i16 tNULL = 0;
 // GLOBAL: LEGOBATMAN 0x009cd6c8
@@ -767,7 +760,7 @@ i16 g_unk009cdbf8 = 0;
 u8 g_unk009cdd08[8] = {0};
 
 // GLOBAL: LEGOBATMAN 0x00944054
-Unk4f6ad0 *g_unk00944054 = &g_unk009cd0e0;
+static MemoryManager *theMemoryManager = (MemoryManager *)theMemoryManagerData;
 // GLOBAL: LEGOBATMAN 0x00944058
 char g_unk00944058[9] = "esrb_ten";
 // GLOBAL: LEGOBATMAN 0x00944078
@@ -2059,51 +2052,40 @@ static f32 FUN_004f6970(f32 t, f32 a) {
   return 0.0f;
 }
 
-struct Unk4f6a50 {
-  int f0, f4, f8;
-  char b0[0x22c];
-  char pad238[8];
-  int f240, f244, f248, f24c, f250;
-  char f254;
-  char pad255[3];
-  char b258[0x22c];
-  int f484;
-  Unk4f6a50 *FUN_004f6a50();
-};
 // FUNCTION: LEGOBATMAN 0x004f6a50
-Unk4f6a50 *Unk4f6a50::FUN_004f6a50() {
-  f240 = 0;
-  f244 = 0;
-  f24c = 0;
-  f250 = 0;
-  f4 = 0;
-  f8 = 0;
-  f254 = 0;
-  memset(b258, 0, 0x22c);
-  f0 = 0;
-  f484 = 0;
-  memset(b0, 0, 0x22c);
-  return this;
+MemoryManager::MemoryManager() {
+  buffer = NULL;
+  buffer_end = NULL;
+  used = 0;
+  remaining = 0;
+  largest_free = 0;
+  free_list = NULL;
+  debug = false;
+  memset(pools, 0, sizeof(pools));
+  pool_blocks = 0;
+  allocs = NULL;
+  memset(pool_counts, 0, sizeof(pool_counts));
 }
+
+// Takes size bytes off the front of buffer_ for its own use.
 // FUNCTION: LEGOBATMAN 0x004f6ad0
-void Unk4f6ad0::FUN_004f6ad0(int *cursor, int unused, int size) {
-  *cursor = (*cursor + 0xf) & ~0xf;
-  f238 = *cursor;
-  *cursor += size;
-  f23c = *cursor;
-  int *a = &f238;
-  f240 = (int)a;
-  f244 = (int)&f23c;
-  f24c = 0;
-  f250 = f23c - *a;
-  f4 = 0;
-  f8 = 0;
-  f254 = 0;
-  f248 = 0;
-  memset(b258, 0, 0x22c);
-  f0 = 0;
-  f484 = 0;
-  memset(b0, 0, 0x22c);
+void MemoryManager::Initialise(VARIPTR &buffer_, VARIPTR &end, i32 size) {
+  buffer_.addr = (buffer_.addr + 15) & ~15;
+  own_buffer.addr = buffer_.addr;
+  buffer_.addr += size;
+  own_buffer_end.addr = buffer_.addr;
+  buffer = &own_buffer;
+  buffer_end = &own_buffer_end;
+  used = 0;
+  remaining = own_buffer_end.addr - buffer->addr;
+  largest_free = 0;
+  free_list = NULL;
+  debug = false;
+  last.addr = 0;
+  memset(pools, 0, sizeof(pools));
+  pool_blocks = 0;
+  allocs = NULL;
+  memset(pool_counts, 0, sizeof(pool_counts));
 }
 
 // The Mac names end in A: windows.h maps GetClassName to GetClassNameA.
@@ -3113,7 +3095,7 @@ static void Unk_004f7d80(i32 show_legal) {
                            0x2ee, 0x1f40);
   LevelSplines_InitForGame(g_unk009381d8);
   LoadPermLoadSaveIconScene();
-  g_unk00944054->FUN_004f6ad0((int *)THINGS_BUF, (int)THINGS_END, 0x200);
+  theMemoryManager->Initialise(*THINGS_BUF, *THINGS_END, 0x200);
   SfxThingManager_Create();
   RegisterLswGizmoTypes(THINGS_BUF, THINGS_END);
   GameAnimSys_AllocateLevelProgressData(THINGS_BUF, THINGS_END, 0x280, 0xc);

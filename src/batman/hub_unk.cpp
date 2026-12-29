@@ -10,7 +10,6 @@
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizmoblowup_unk.h"
 #include "../gameapi/menu_unk.h"
-#include "../gameapi/rtlhelper_unk.h"
 #include "../gameapi/streamstate_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nu3d/nudynamiclight_unk.h"

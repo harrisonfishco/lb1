@@ -28,6 +28,8 @@ public:
     u32 size;
   };
 
+  MemoryManager();
+  void Initialise(VARIPTR &buffer, VARIPTR &end, i32 size);
   i32 MemoryRemaining();
   void Halt(const char *message) const;
   u32 HeaderSize() const;
@@ -67,12 +69,12 @@ public:
     }
   }
 
-  i32 pool_blocks;        // 0x000
-  i32 largest_free;       // 0x004
-  FreeBlock *free_list;   // 0x008, by address
-  i32 pool_counts[POOLS]; // 0x00c
-  i32 unknown_238;
-  i32 unknown_23c;
+  i32 pool_blocks;         // 0x000
+  i32 largest_free;        // 0x004
+  FreeBlock *free_list;    // 0x008, by address
+  i32 pool_counts[POOLS];  // 0x00c
+  VARIPTR own_buffer;      // 0x238
+  VARIPTR own_buffer_end;  // 0x23c
   VARIPTR *buffer;         // 0x240
   VARIPTR *buffer_end;     // 0x244
   VARIPTR last;            // 0x248

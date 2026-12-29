@@ -726,7 +726,7 @@ i32 g_ad4380 = 0;
 // GLOBAL: LEGOBATMAN 0x00ad4384
 f32 g_ad4384 = 0.0f;
 // GLOBAL: LEGOBATMAN 0x00ad4388
-ChainOwnerB *g_memPool = 0;
+MemoryManager *bugMemoryManager = 0;
 // GLOBAL: LEGOBATMAN 0x00ad438c
 f32 g_ad438c = 0.0f;
 // GLOBAL: LEGOBATMAN 0x00ad4390
@@ -989,53 +989,180 @@ f32 Unk_Floorf_006a1670(f32 value) {
   return result;
 }
 
-struct ChainPool : ChainOwnerB {
-  // Release() with a constant size, as inlined into the class deletes.
-  __forceinline void Free(void *p, i32 size) {
-    if (!p) {
-      return;
+struct nucamera_s;
+struct nugscn_s;
+
+// Bugs that crawl about inside a spline, keep apart and run from the light.
+// Class and function names are the Mac's; the members' are not known.
+class bugThing {
+public:
+  struct BugPitData;
+
+  struct __declspec(align(16)) BUGSPLATTERZONE { // size 0x30
+    AIVec pos;                                   // 0x00
+    f32 light;                                   // 0x10
+    BUGSPLATTERZONE *nearest_dark;               // 0x14, null in a dark cell
+    BUGSPLATTERZONE *neighbours[4];              // 0x18
+    i32 dark_steps;                              // 0x28
+  };
+
+  struct __declspec(align(16)) BUGDENSITYZONE { // size 0x20
+    AIVec pos;                                  // 0x00
+    i32 bugs;                                   // 0x10
+    i32 next_bugs;                              // 0x14, counted for next frame
+    i32 hidden;                                 // 0x18, mask of bugs not drawn
+  };
+
+  class CreepyCrawly { // size 0x20
+  public:
+    // SYNTHETIC: LEGOBATMAN 0x006a16b0 bugThing::CreepyCrawly::operator new
+    static void *operator new(size_t size) {
+      return bugMemoryManager->_AllocPool(size, 1, "CreepyCrawly", 0);
     }
-    Unlink((char *)p, size);
-    ChainNodeB **list = &bucket[(size - 1) / 32];
-    *(ChainNodeB **)p = *list;
-    *list = (ChainNodeB *)p;
-    count++;
-    bucket_count[(size - 1) / 32]++;
-  }
+    // SYNTHETIC: LEGOBATMAN 0x006a16d0 bugThing::CreepyCrawly::operator delete
+    static void operator delete(void *memory) {
+      bugMemoryManager->FreePool(memory, sizeof(CreepyCrawly), false);
+    }
+    CreepyCrawly(BugPitData *pit, AIVec &at);
+    // FUNCTION: LEGOBATMAN 0x006a1710
+    ~CreepyCrawly() {}
+
+    void ChooseNewTargetPoint(BugPitData *pit);
+    BUGSPLATTERZONE *CheckSplatter(BugPitData *pit);
+    void Process(BugPitData *pit, f32 dt, nuhspecial_s &special);
+    void RenderBugs(BugPitData *pit, f32 unused, nuhspecial_s &special,
+                    f32 frame, f32 blend);
+    void Render(nuhspecial_s &special, BugPitData *pit);
+
+    AIVec pos;    // 0x00, w is the smallest squared distance to the target
+    f32 target_x; // 0x10
+    f32 target_z; // 0x14
+    i16 yaw;      // 0x18
+    i16 fleeing;  // 0x1a
+    CreepyCrawly *next; // 0x1c
+  };
+
+  class BugPitSplatterGrid : public BattleGrid<BUGSPLATTERZONE> {
+  public:
+    // SYNTHETIC: LEGOBATMAN 0x006a1720 bugThing::BugPitSplatterGrid::operator new
+    static void *operator new(size_t size) {
+      return bugMemoryManager->_AllocPool(size, 1, "BugPitSplatterGrid", 0);
+    }
+    // SYNTHETIC: LEGOBATMAN 0x006a1740 bugThing::BugPitSplatterGrid::operator delete
+    static void operator delete(void *memory) {
+      bugMemoryManager->FreePool(memory, sizeof(BugPitSplatterGrid), false);
+    }
+    BugPitSplatterGrid(f32 cell, const AIVec &lo, const AIVec &hi,
+                       bool clamped);
+
+    void Init();
+    void Update(f32 dark);
+    void AddSplatterLight(AIVec &at, f32 radius, f32 light);
+    void Render(f32 unused);
+
+    BugPitData *pit; // 0x40
+  };
+
+  class BugPitDensityGrid : public BattleGrid<BUGDENSITYZONE> {
+  public:
+    // SYNTHETIC: LEGOBATMAN 0x006a1780 bugThing::BugPitDensityGrid::operator new
+    static void *operator new(size_t size) {
+      return bugMemoryManager->_AllocPool(size, 1, "BugPitDensityGrid", 0);
+    }
+    // SYNTHETIC: LEGOBATMAN 0x006a17a0 bugThing::BugPitDensityGrid::operator delete
+    static void operator delete(void *memory) {
+      bugMemoryManager->FreePool(memory, sizeof(BugPitDensityGrid), false);
+    }
+    BugPitDensityGrid(f32 cell, const AIVec &lo, const AIVec &hi, bool clamped);
+
+    void Update();
+    void ClipMakePlanesFromCamera(nucamera_s *camera, const AIVec &lo,
+                                  const AIVec &hi, cClipPlaneInfo *out,
+                                  f32 angle);
+    void CalcVisible(cClipPlaneInfo *clip);
+    void Render(bool unused);
+
+    BugPitData *pit;   // 0x40
+    i32 distance_clip; // 0x44
+  };
+
+  struct BugPitData : CSListLink<BugPitData> { // size 0x120
+    void UpdateActive(AIMtx *camera);
+    void AddLight(AIVec &at, f32 radius, f32 light);
+    void FixUpSplatterGrid(f32 terrain_offset);
+    void FixUpDensityGrid(i32 distance_clip);
+    void Process(biospline_s *spline, BugPitData *&current,
+                 cClipPlaneInfo *clip, f32 dark, f32 dt);
+    void RenderBugPit(biospline_s *spline, BugPitData *&current, f32 unused,
+                      f32 speed, f32 dt);
+    void DebugDraw(biospline_s *spline, f32 unused);
+    void InitCreepyCrawlies(biospline_s *spline, char *name, nugscn_s **scenes,
+                            i32 scene_count);
+    void Init(biospline_s *spline, f32 density_cell, f32 splatter_cell,
+              char *name, i32 bugs_per_cell, f32 scale, f32 spread,
+              f32 terrain_offset, f32 active_dist, f32 active_z_min,
+              f32 active_z_max, i32 flat, nugscn_s **scenes, i32 scene_count,
+              i32 distance_clip);
+    void Render(BugPitData *&current);
+
+    biospline_s spline;           // 0x010
+    BugPitDensityGrid *density;   // 0x0b0
+    BugPitSplatterGrid *splatter; // 0x0b4
+    CreepyCrawly **crawlies;      // 0x0b8, a list per special
+    f32 frames[3];                // 0x0bc
+    i32 count;                    // 0x0c8, of specials
+    nuhspecial_s *specials;       // 0x0cc
+    AIVec pos;                    // 0x0d0
+    i32 failed;                   // 0x0e0, bugs without memory
+    i32 placed;                   // 0x0e4
+    i32 rejected;                 // 0x0e8, bugs outside the spline
+    f32 timer;                    // 0x0ec
+    i32 ready;                    // 0x0f0
+    i32 in_range;                 // 0x0f4
+    f32 floor;                    // 0x0f8
+    i32 bugs_per_cell;            // 0x0fc
+    f32 scale;                    // 0x100
+    f32 spread;                   // 0x104
+    f32 active_dist_sq;           // 0x108, 0 is any
+    f32 active_z_min;             // 0x10c, -1000 is any
+    f32 active_z_max;             // 0x110, -1000 is any
+    i32 active;                   // 0x114
+  };
+
+  class BugPitList : public CSListHeader<BugPitData> {
+  public:
+    BugPitList();
+    void AddLight(AIVec &at, f32 radius, f32 light);
+  };
+
+  bugThing();
+  void SetMemoryManagerBuff(VARIPTR *buffer, VARIPTR *end, u32 size);
+  i32 BugPitGetMemNeeded(const AIVec &lo, const AIVec &hi, i32 argc,
+                         char **argv, i32 points, i32 crawly_divisor,
+                         i32 scene_count);
+  i32 BugPitSpecialFunc(void *spline, void *pit, AIMtx *camera);
+  void BugPitSpecialProcessFunc(biospline_s *spline, void *pit, f32 dark,
+                                f32 dt);
+  void BugPitSpecialRenderFunc(biospline_s *spline, void *pit, f32 unused,
+                               f32 speed, f32 dt);
+  void BugPitAddLight(AIVec &at, f32 radius, f32 light);
+  void BugPitSpecialParseFunc(biospline_s *spline, void *unused, i32 argc,
+                              char **argv, void *&pit, AIMtx *mtx,
+                              nugscn_s **scenes, i32 scene_count);
+  void BugPitSpecialParseFunc(biospline_s *spline, void *unused, i32 argc,
+                              char **argv, void *&pit, AIMtx *mtx,
+                              nugscn_s *scene);
+  void BugPitSpecialEndFunc(biospline_s *&spline, void *&pit);
+
+  BugPitData *current; // 0x000, being processed or drawn
+  BugPitList pits;     // 0x004
+  i32 unknown_010;
+  VARIPTR memory_start; // 0x014
+  VARIPTR memory_end;   // 0x018
+  MemoryManager memory; // 0x01c
+  bool unknown_4ac;
+  cClipPlaneInfo clip; // 0x4b0
 };
-
-// FUNCTION: LEGOBATMAN 0x006a16b0
-char *Unk_006a16b0(i32 size) {
-  return g_memPool->Alloc(size, 1, (i32) "CreepyCrawly", 0);
-}
-
-// Pool delete of a 0x20-byte block.
-// FUNCTION: LEGOBATMAN 0x006a16d0
-void Unk_006a16d0(void *p) { ((ChainPool *)g_memPool)->Free(p, 0x20); }
-
-// FUNCTION: LEGOBATMAN 0x006a1710
-void Unk_006a1710(void) {}
-
-// SYNTHETIC: LEGOBATMAN 0x006a1720 BugPitGrid48Full::operator new
-void *BugPitGrid48Full::operator new(unsigned int size) {
-  return g_memPool->Alloc(size, 1, (i32) "BugPitSplatterGrid", 0);
-}
-
-// Pool delete of a 0x60-byte block.
-// SYNTHETIC: LEGOBATMAN 0x006a1740 BugPitGrid48Full::operator delete
-void BugPitGrid48Full::operator delete(void *p) {
-  ((ChainPool *)g_memPool)->Free(p, 0x60);
-}
-
-// SYNTHETIC: LEGOBATMAN 0x006a1780 BugPitGrid32Full::operator new
-void *BugPitGrid32Full::operator new(unsigned int size) {
-  return g_memPool->Alloc(size, 1, (i32) "BugPitDensityGrid", 0);
-}
-
-// SYNTHETIC: LEGOBATMAN 0x006a17a0 BugPitGrid32Full::operator delete
-void BugPitGrid32Full::operator delete(void *p) {
-  ((ChainPool *)g_memPool)->Free(p, 0x60);
-}
 
 // FUNCTION: LEGOBATMAN 0x006a17e0
 extern "C" void SetScriptErrorLevel(u32 level) {
@@ -8987,32 +9114,8 @@ f32 FUN_006af920(f32 lo, f32 hi) {
   return v;
 }
 
-struct BugPitLerpVec {
-  f32 x, y, z;
-};
-
 struct BioVec4 {
   f32 x, y, z, w;
-};
-
-// Runtime form of a spline: bounds, centre, then the point, segment, normal and
-// length arrays that follow it in the same block.
-struct BioSpline {
-  BioVec4 min;    // 0x00
-  BioVec4 max;    // 0x10
-  BioVec4 centre; // 0x20
-  i32 size;       // 0x30
-  i32 count;      // 0x34
-  u32 loop : 1;   // 0x38
-  char *source_name;
-  char name[0x40];  // 0x40
-  BioVec4 *points;  // 0x80
-  BioVec4 *dirs;    // 0x84
-  BioVec4 *normals; // 0x88
-  f32 *length;      // 0x8c
-  f32 *length_sq;   // 0x90
-  i32 flags;        // 0x94
-  char pad98[8];
 };
 
 // FUNCTION: LEGOBATMAN 0x006af990
@@ -9044,7 +9147,7 @@ extern const f32 g_unk008673a8;
 // Closest-segment search on a spline: returns segment index + parameter along
 // the segment, or -10000 when no segment qualifies.
 // FUNCTION: LEGOBATMAN 0x006afa10
-f32 FUN_006afa10(BioSpline *s, AIVec *p, i32 a) {
+f32 FindBestSplineKVal(const biospline_s *s, const AIVec *p, i32 a) {
   f32 t[100];
   f32 u[100];
   __declspec(align(16)) BioVec4 d;
@@ -9099,14 +9202,11 @@ f32 FUN_006afa10(BioSpline *s, AIVec *p, i32 a) {
   return -10000.0f;
 }
 
-struct BugPitPoly4 {
-  f32 x, y, z, w;
-};
-
+// Whether p is inside the outline of the spline, seen from above.
 // FUNCTION: LEGOBATMAN 0x006b00e0
-i32 FUN_006b00e0(BugPitPoly4 *v, i32 n, BugPitLerpVec *p) {
-  f32 px = p->x;
-  f32 pz = p->z;
+i32 InsideSpline(const AIVec *v, i32 n, const AIVec &p) {
+  f32 px = p.x;
+  f32 pz = p.z;
   i32 c = 0;
   i32 cnt = n - 1;
   if (cnt > 0) {
@@ -9136,27 +9236,18 @@ i32 FUN_006b00e0(BugPitPoly4 *v, i32 n, BugPitLerpVec *p) {
   return c & 1;
 }
 
-struct BugPitProcBox {
-  BugPitPoly4 lo;
-  BugPitPoly4 hi;
-  char pad20[0x14];
-  i32 count;
-  char pad38[0x48];
-  BugPitPoly4 *points;
-};
-
 // FUNCTION: LEGOBATMAN 0x006b0200
-i32 FUN_006b0200(BugPitProcBox *box, BugPitLerpVec *p) {
-  if (!NuVecInBoxInline(&p->x, &box->lo.x, &box->hi.x)) {
+i32 InsideSpline(const biospline_s &spline, const AIVec &p) {
+  if (!NuVecInBoxInline((f32 *)&p.x, (f32 *)&spline.min.x,
+                        (f32 *)&spline.max.x)) {
     return 0;
   }
-  return FUN_006b00e0(box->points, box->count, p);
+  return InsideSpline(spline.points, spline.count, p);
 }
 
 // FUNCTION: LEGOBATMAN 0x006b0230
-void BugPitVecLerp(BugPitLerpVec *out, BugPitLerpVec *a, BugPitLerpVec *b,
-                   f32 t) {
-  __declspec(align(16)) BugPitLerpVec d;
+void VuVecTween(AIVec *out, const AIVec *a, const AIVec *b, f32 t) {
+  __declspec(align(16)) BioVec4 d;
   d.x = b->x - a->x;
   d.y = b->y - a->y;
   d.z = b->z - a->z;
@@ -9168,13 +9259,7 @@ void BugPitVecLerp(BugPitLerpVec *out, BugPitLerpVec *a, BugPitLerpVec *b,
   out->z = a->z + d.z;
 }
 
-struct BugPitSeq {
-  char pad[0x34];
-  int count;
-  char pad2[0x80 - 0x38];
-  int field80;
-};
-void FUN_006b0560(BugPitLerpVec *out, BugPitLerpVec *arr, f32 t, int n, int c);
+void VuVecSplinePointSafe(AIVec *out, AIVec *points, f32 t, i32 n, i32 linear);
 
 // Scales d by an inline call s: x by the f32 result, y and z by a f64 copy.
 #define BugPitMul3(d, s)                                                       \
@@ -9185,18 +9270,18 @@ void FUN_006b0560(BugPitLerpVec *out, BugPitLerpVec *arr, f32 t, int n, int c);
     d.z *= k;                                                                  \
   }
 
-// Catmull-Rom point between p[1] and p[2] (vectors are 0x10 apart); with c set
-// it is a plain lerp.
+// Catmull-Rom point between p[1] and p[2]; with `linear` set it is a plain
+// lerp.
 // FUNCTION: LEGOBATMAN 0x006b02a0
-void FUN_006b02a0(BugPitLerpVec *out, BugPitPoly4 *p, f32 t, int c) {
-  __declspec(align(16)) BugPitPoly4 vv[4];
-  BugPitPoly4 &v40 = vv[3];
-  BugPitPoly4 &v30 = vv[2];
-  BugPitPoly4 &v10 = vv[1];
-  BugPitPoly4 &v20 = vv[0];
+void VuVecSplinePoint(AIVec *out, AIVec *p, f32 t, i32 linear) {
+  __declspec(align(16)) BioVec4 vv[4];
+  BioVec4 &v40 = vv[3];
+  BioVec4 &v30 = vv[2];
+  BioVec4 &v10 = vv[1];
+  BioVec4 &v20 = vv[0];
   f32 f;
-  if (c) {
-    BugPitVecLerp(out, (BugPitLerpVec *)&p[1], (BugPitLerpVec *)&p[2], t);
+  if (linear) {
+    VuVecTween(out, &p[1], &p[2], t);
     return;
   }
   NuVecAddInline(&v40.x, &p[1].x, &p[1].x);
@@ -9226,103 +9311,88 @@ void FUN_006b02a0(BugPitLerpVec *out, BugPitPoly4 *p, f32 t, int c) {
   f += v20.z;
   f += v10.z;
   out->z = f * 0.5;
-  ((BugPitPoly4 *)out)->w = 1.0f;
+  out->w = 1.0f;
 }
 
 // FUNCTION: LEGOBATMAN 0x006b0560
-void FUN_006b0560(BugPitLerpVec *out, BugPitLerpVec *arr, f32 t, int n, int c) {
-  int i = (int)t;
+void VuVecSplinePointSafe(AIVec *out, AIVec *points, f32 t, i32 n, i32 linear) {
+  i32 i = (i32)t;
   f32 fi = (f32)i;
   t -= fi;
   if (i <= 0) {
-    BugPitPoly4 *pts = (BugPitPoly4 *)arr;
-    BugPitVecLerp(out, arr, (BugPitLerpVec *)(pts + 1), t + fi);
+    VuVecTween(out, points, points + 1, t + fi);
     return;
   }
   if (i >= n - 1) {
-    BugPitPoly4 *pts = (BugPitPoly4 *)arr;
-    BugPitVecLerp(out, (BugPitLerpVec *)&pts[n - 1], (BugPitLerpVec *)&pts[n],
-                  (f32)(i - n + 1) + t);
+    VuVecTween(out, &points[n - 1], &points[n], (f32)(i - n + 1) + t);
     return;
   }
-  FUN_006b02a0(out, (BugPitPoly4 *)arr + i - 1, t, c);
+  VuVecSplinePoint(out, points + i - 1, t, linear);
 }
 
 extern "C" void NuVecCross(nuvec_s *out, const nuvec_s *left,
                            const nuvec_s *right);
 
-struct BugPitFrame {
-  nuvec_s tangent;
-  f32 w;
-  f32 up[4];
-  nuvec_s side;
-  f32 pad2c;
-  BugPitLerpVec pos;
-};
-
-// Local view of one block of the pool object at 0x00ad4388.
-struct ChainNodeB {
-  ChainNodeB *next;
-  u8 pad4[0x2c];
-  i32 size;
-};
-
 // FUNCTION: LEGOBATMAN 0x006b0630
-void Unk_006b0630(ChainNodeB **node) {
-  g_memPool->Release(*node, (*node)->size, 0);
-  *node = 0;
-  g_memPool->Fn591f90(0);
+void deleteBioSpline(biospline_s *&spline) {
+  bugMemoryManager->FreePool(spline, spline->size, false);
+  spline = 0;
+  bugMemoryManager->Defrag(0);
 }
 
 // FUNCTION: LEGOBATMAN 0x006b0660
-int BugPitSeqFrame(BugPitSeq *p, f32 t, BugPitFrame *out, int c) {
+i32 FindBestSplinePoint(const biospline_s *spline, f32 t, AIMtx *out,
+                        i32 linear) {
   if (t < 0.0f) {
     t = 0.0f;
   }
-  FUN_006b0560((BugPitLerpVec *)&out->pos, (BugPitLerpVec *)p->field80, t,
-               p->count - 1, c);
-  __declspec(align(16)) BugPitPoly4 a;
-  BugPitPoly4 b;
-  FUN_006b0560((BugPitLerpVec *)&a, (BugPitLerpVec *)p->field80,
-               (f32)(t - (f64)0.1f), p->count - 1, c);
-  FUN_006b0560((BugPitLerpVec *)&b, (BugPitLerpVec *)p->field80,
-               (f32)(t + (f64)0.1f), p->count - 1, c);
+  VuVecSplinePointSafe(&out->pos, spline->points, t, spline->count - 1, linear);
+  __declspec(align(16)) BioVec4 a;
+  BioVec4 b;
+  VuVecSplinePointSafe((AIVec *)&a, spline->points, (f32)(t - (f64)0.1f),
+                       spline->count - 1, linear);
+  VuVecSplinePointSafe((AIVec *)&b, spline->points, (f32)(t + (f64)0.1f),
+                       spline->count - 1, linear);
   a.x = b.x - a.x;
   a.y = b.y - a.y;
   a.z = b.z - a.z;
-  NuVecNorm(&out->tangent, (nuvec_s *)&a);
-  out->w = 1.0f;
-  BugPitPoly4 u;
+  NuVecNorm((nuvec_s *)&out->x, (nuvec_s *)&a);
+  out->x.w = 1.0f;
+  BioVec4 u;
   u.x = 0.0f;
   u.y = 1.0f;
   u.z = 0.0f;
   u.w = 1.0f;
-  *(BugPitPoly4 *)out->up = u;
-  NuVecCrossInline(&out->side.x, &out->tangent.x, (f32 *)out->up);
+  *(BioVec4 *)&out->y = u;
+  NuVecCrossInline(&out->z.x, &out->x.x, &out->y.x);
   return 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x006b0790
-int FUN_006b0790(BugPitSeq *p, AIVec *pos, BugPitFrame *out, int c) {
-  return BugPitSeqFrame(p, FUN_006afa10((BioSpline *)p, pos, c), out, c);
+i32 FindBestSplinePoint(const biospline_s *spline, AIVec *pos, AIMtx *out,
+                        i32 linear) {
+  return FindBestSplinePoint(spline, FindBestSplineKVal(spline, pos, linear),
+                             out, linear);
 }
 
 // FUNCTION: LEGOBATMAN 0x006b07c0
-int BugPitSeqEval(BugPitSeq *p, f32 t, int a, int c) {
+i32 FindBestSplinePoint(const biospline_s *spline, f32 t, AIVec *out,
+                        i32 linear) {
   if (t < 0.0f) {
     t = 0.0f;
   }
-  if (t > (f32)(p->count - 1)) {
-    t = (f32)(p->count - 1) - (f64)0.00001f;
+  if (t > (f32)(spline->count - 1)) {
+    t = (f32)(spline->count - 1) - (f64)0.00001f;
   }
-  FUN_006b0560((BugPitLerpVec *)a, (BugPitLerpVec *)p->field80, t, p->count - 1,
-               c);
+  VuVecSplinePointSafe(out, spline->points, t, spline->count - 1, linear);
   return 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x006b0840
-int FUN_006b0840(BugPitSeq *p, AIVec *pos, int out, int c) {
-  return BugPitSeqEval(p, FUN_006afa10((BioSpline *)p, pos, c), out, c);
+i32 FindBestSplinePoint(const biospline_s *spline, AIVec *pos, AIVec *out,
+                        i32 linear) {
+  return FindBestSplinePoint(spline, FindBestSplineKVal(spline, pos, linear),
+                             out, linear);
 }
 
 // FUNCTION: LEGOBATMAN 0x006b0870
@@ -9346,11 +9416,6 @@ struct nuvec4_s;
 f32 NuPlnDist(nuvec4_s *p, nuvec4_s *v);
 f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 
-struct Unk6b10f0 {
-  BugPitVec4 planes[5];
-  i32 Clip(BugPitVec4 *point, nuvec_s *dir, f32 *tmin, f32 *tmax);
-};
-
 struct Unk6b08c0Set {
   i16 count;
   char pad2[6];
@@ -9371,8 +9436,8 @@ void Unk_006b08c0(Unk6b08c0Set *set, nuvec_s *min, nuvec_s *max) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006b0950
-BioSpline *GenerateBioSpline(nugspline_s *spline, int a2, int loop,
-                             int points_only, f32 pad_height, int flags) {
+biospline_s *GenerateBioSpline(nugspline_s *spline, int a2, int loop,
+                               int points_only, f32 pad_height, int flags) {
   if (!spline) {
     AIDebugUnk006a10b0();
     return 0;
@@ -9390,8 +9455,8 @@ BioSpline *GenerateBioSpline(nugspline_s *spline, int a2, int loop,
   if (!points_only) {
     size += (count - 1) * 40;
   }
-  BioSpline *bio = (BioSpline *)g_memPool->Alloc(
-      size, 1, (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AISupport.cpp", 0x165);
+  biospline_s *bio = (biospline_s *)bugMemoryManager->_AllocPool(
+      size, 1, SOURCE_DIR "\\gameapi\\ai\\aisys\\AISupport.cpp", 0x165);
   if (!bio) {
     AIDebugUnk006a10a0();
     return 0;
@@ -9402,7 +9467,7 @@ BioSpline *GenerateBioSpline(nugspline_s *spline, int a2, int loop,
   bio->count = count;
   bio->source_name = spline->name;
   NuStrCpy(bio->name, bio->source_name);
-  bio->points = (BioVec4 *)(bio + 1);
+  bio->points = (AIVec *)(bio + 1);
   if (!points_only) {
     bio->dirs = bio->points + bio->count;
     bio->normals = bio->dirs + bio->count - 1;
@@ -9500,10 +9565,10 @@ void Unk_006b0d20(f32 timeScale, f32 dt, f32 maxDt, f32 minDt) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006b10f0
-i32 Unk6b10f0::Clip(BugPitVec4 *point, nuvec_s *dir, f32 *tmin, f32 *tmax) {
+i32 cClipPlaneInfo::ClipLine(AIVec *point, AIVec *dir, f32 *tmin, f32 *tmax) {
   for (i32 i = 0; i < 5; i++) {
     f32 dist = NuPlnDist((nuvec4_s *)&planes[i], (nuvec4_s *)point);
-    f32 denom = NuVecDot(dir, (nuvec_s *)&planes[i]);
+    f32 denom = NuVecDot((nuvec_s *)dir, (nuvec_s *)&planes[i]);
     if (denom != 0.0f) {
       f32 t = -dist / denom;
       if (denom < 0.0f) {
@@ -9520,113 +9585,149 @@ i32 Unk6b10f0::Clip(BugPitVec4 *point, nuvec_s *dir, f32 *tmin, f32 *tmax) {
   return *tmax >= *tmin;
 }
 
-struct Unk6b11a0 {
-  u8 pad0[0x14];
-  u32 start; // 0x14
-  u32 end;   // 0x18
-  u8 pad1c[0x4ac - 0x1c];
-  u8 used; // 0x4ac
-
-  void InitBuffer(VARIPTR *buffer, VARIPTR unused, i32 size);
-};
-
 // FUNCTION: LEGOBATMAN 0x006b11a0
-void Unk6b11a0::InitBuffer(VARIPTR *buffer, VARIPTR unused, i32 size) {
-  start = buffer->addr;
-  end = (buffer->addr + 15) & ~15u;
+void bugThing::SetMemoryManagerBuff(VARIPTR *buffer, VARIPTR *end, u32 size) {
+  memory_start.addr = buffer->addr;
+  memory_end.addr = (buffer->addr + 15) & ~15u;
   buffer->addr = ((buffer->addr + 15) & ~15u) + size;
-  end = buffer->addr;
-  used = 0;
+  memory_end.addr = buffer->addr;
+  unknown_4ac = false;
 }
-
-struct Unk6b11e0 {
-  f32 x, y, z; // 0x00
-  f32 nearest; // 0x0c
-  f32 start_x; // 0x10
-  f32 start_z; // 0x14
-  u8 pad18[2]; // 0x18
-  u16 flags;   // 0x1a
-  Unk6b11e0(i32 unused, const nuvec_s *v);
-};
 
 // FUNCTION: LEGOBATMAN 0x006b11e0
-Unk6b11e0::Unk6b11e0(i32 unused, const nuvec_s *v) {
-  x = v->x;
-  y = v->y;
-  z = v->z;
-  flags = 0;
-  start_x = x;
-  start_z = z;
-  nearest = FLT_MAX;
+bugThing::CreepyCrawly::CreepyCrawly(BugPitData *pit, AIVec &at) {
+  pos.x = at.x;
+  pos.y = at.y;
+  pos.z = at.z;
+  target_x = pos.x;
+  target_z = pos.z;
+  fleeing = 0;
+  pos.w = FLT_MAX;
 }
 
-struct Unk6b15b0 {
-  f32 f[12];
-  int a;
-  int b;
-  unsigned int bit0 : 1;
-  unsigned int bits1 : 15;
-  unsigned int bits2 : 16;
-  int c;
-  char blob[0x40];
-  int d[6];
-  Unk6b15b0 &operator=(const Unk6b15b0 &o);
-};
+// FUNCTION: LEGOBATMAN 0x006b1220
+void bugThing::BugPitData::InitCreepyCrawlies(biospline_s *spline_, char *name,
+                                              nugscn_s **scenes,
+                                              i32 scene_count) {
+  count = scene_count;
+  specials = (nuhspecial_s *)bugMemoryManager->_AllocPool(
+      scene_count * sizeof(nuhspecial_s), 1,
+      SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.cpp", 0x1da);
+  for (i32 i = 0; i < count; i++) {
+    NuSpecialFind(scenes[i], &specials[i], name, 0);
+  }
+  i32 idx = 0;
+  failed = 0;
+  placed = 0;
+  rejected = 0;
+  crawlies = 0;
+  biospline_s *box = &spline;
+  if (box) {
+    crawlies = (CreepyCrawly **)bugMemoryManager->_AllocPool(
+        count * sizeof(CreepyCrawly *), 1,
+        SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.cpp", 0x1f2);
+    for (i32 j = 0; j < density->height; j++) {
+      AIVec mn;
+      AIVec mx;
+      mn.z = j * density->cell_size + density->origin.z;
+      mx.z = (j + 1) * density->cell_size + density->origin.z;
+      for (i32 k = 0; k < density->width; k++) {
+        mn.x = k * density->cell_size + density->origin.x;
+        mx.x = (k + 1) * density->cell_size + density->origin.x;
+        for (i32 m = 0; m < bugs_per_cell; m++) {
+          f32 pz = NuRandFloat() * (f32)((mx.z - mn.z) + (f64)0.1f) + mn.z;
+          if (pz < mn.z) {
+            pz = mn.z;
+          }
+          if (pz > mx.z) {
+            pz = mx.z;
+          }
+          f32 px = NuRandFloat() * (f32)((mx.x - mn.x) + (f64)0.1f) + mn.x;
+          if (px < mn.x) {
+            px = mn.x;
+          }
+          if (px > mx.x) {
+            px = mx.x;
+          }
+          AIVec p;
+          p.w = 1.0f;
+          p.x = px;
+          p.y = floor;
+          p.z = pz;
+          if (InsideSpline(*box, p)) {
+            CreepyCrawly *c = new CreepyCrawly(this, p);
+            if (c) {
+              c->next = crawlies[idx];
+              crawlies[idx] = c;
+              idx++;
+              placed++;
+              if (idx >= count) {
+                idx = 0;
+              }
+            } else {
+              failed++;
+            }
+          } else {
+            rejected++;
+          }
+        }
+      }
+    }
+    if (failed != 0) {
+      AIDebugUnk006a10b0();
+    }
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x006b15b0
-Unk6b15b0 &Unk6b15b0::operator=(const Unk6b15b0 &o) {
-  f[0] = o.f[0];
-  f[1] = o.f[1];
-  f[2] = o.f[2];
-  f[3] = o.f[3];
-  f[4] = o.f[4];
-  f[5] = o.f[5];
-  f[6] = o.f[6];
-  f[7] = o.f[7];
-  f[8] = o.f[8];
-  f[9] = o.f[9];
-  f[10] = o.f[10];
-  f[11] = o.f[11];
-  a = o.a;
-  b = o.b;
-  bit0 = o.bit0;
-  bits1 = o.bits1;
-  bits2 = o.bits2;
-  c = o.c;
-  for (int i = 0; i < 0x40; i++) {
-    blob[i] = o.blob[i];
+biospline_s &biospline_s::operator=(const biospline_s &o) {
+  min.x = o.min.x;
+  min.y = o.min.y;
+  min.z = o.min.z;
+  min.w = o.min.w;
+  max.x = o.max.x;
+  max.y = o.max.y;
+  max.z = o.max.z;
+  max.w = o.max.w;
+  centre.x = o.centre.x;
+  centre.y = o.centre.y;
+  centre.z = o.centre.z;
+  centre.w = o.centre.w;
+  size = o.size;
+  count = o.count;
+  loop = o.loop;
+  unknown_38_1 = o.unknown_38_1;
+  unknown_38_16 = o.unknown_38_16;
+  source_name = o.source_name;
+  for (i32 i = 0; i < 0x40; i++) {
+    name[i] = o.name[i];
   }
-  d[0] = o.d[0];
-  d[1] = o.d[1];
-  d[2] = o.d[2];
-  d[3] = o.d[3];
-  d[4] = o.d[4];
-  d[5] = o.d[5];
+  points = o.points;
+  dirs = o.dirs;
+  normals = o.normals;
+  length = o.length;
+  length_sq = o.length_sq;
+  flags = o.flags;
   return *this;
 }
-static __forceinline void BugPitCells(nuvec_s *lo, nuvec_s *hi, f32 s, i32 &nz,
-                                      i32 &nx);
 
 // Counts the cells a grid of 1/s wide cells needs to cover lo..hi.
 #define BUG_PIT_CELLS(lo, hi, s, nz, nx)                                       \
   {                                                                            \
     AIVec v_;                                                                  \
     AIVec w_;                                                                  \
-    NuVecScale((nuvec_s *)&v_, lo, s);                                         \
+    NuVecScale((nuvec_s *)&v_, (nuvec_s *)&lo, s);                             \
     v_.x = Unk_Floorf_006a1670(v_.x);                                          \
     v_.z = Unk_Floorf_006a1670(v_.z);                                          \
-    NuVecScale((nuvec_s *)&w_, hi, s);                                         \
+    NuVecScale((nuvec_s *)&w_, (nuvec_s *)&hi, s);                             \
     nx = (i32)(w_.x + 1.0f - v_.x);                                            \
     nz = (i32)(w_.z + 1.0f - v_.z);                                            \
   }
 
-// Sits here, ahead of its first user, so that callers inline it.
-// FUNCTION: LEGOBATMAN 0x006b8ec0
-AIVec::AIVec() {}
-
 // FUNCTION: LEGOBATMAN 0x006b16a0
-i32 __stdcall BugPitGetMemNeeded(nuvec_s *lo, nuvec_s *hi, i32 argc,
-                                 char **argv, i32 a5, i32 a6, i32 a7) {
+i32 bugThing::BugPitGetMemNeeded(const AIVec &lo, const AIVec &hi, i32 argc,
+                                 char **argv, i32 points, i32 crawly_divisor,
+                                 i32 scene_count) {
   i32 density = 25;
   for (i32 i = 0; i < argc; i++) {
     if (NuStrNICmp("Bug=", argv[i], -1) == 0) {
@@ -9650,458 +9751,137 @@ i32 __stdcall BugPitGetMemNeeded(nuvec_s *lo, nuvec_s *hi, i32 argc,
   i32 nx, nz;
   BUG_PIT_CELLS(lo, hi, 1.0f, nz, nx);
   i32 total = (nx * nz + 15) << 5;
-  if (a6 > 0) {
-    total += ((u32)(nx * nz * density << 5) / (u32)a6) * a7;
+  if (crawly_divisor > 0) {
+    total +=
+        ((u32)(nx * nz * density << 5) / (u32)crawly_divisor) * scene_count;
   }
   BUG_PIT_CELLS(lo, hi, 2.0f, nz, nx);
-  return ((a5 + nx * nz * 3) << 4) + total;
+  return ((points + nx * nz * 3) << 4) + total;
 }
 
-struct AIBugPitPropCell {
-  unsigned char pad0[0x10];
-  float threshold;
-  AIBugPitPropCell *target;
-  AIBugPitPropCell *n[4];
-  int dist;
-  unsigned char pad2c[4];
-};
-
-struct AIBugPitGridProp : AIBugPitGridBase {
-  AIBugPitPropCell *cells;
-  void Propagate(float limit);
-};
-
-struct __declspec(align(16)) AIBugPitInitCell {
-  float x;
-  float y;
-  float z;
-  float w;
-  int pad10;
-  int f14;
-  AIBugPitInitCell *n[4];
-};
-
-struct AIBugPitOwnerView {
-  char pad0[0xf8];
-  float groundY;
-};
-
-struct AIBugPitGridInit : AIBugPitGridBase {
-  AIBugPitInitCell *cells;
-  char pad28[0x40 - 0x28];
-  AIBugPitOwnerView *owner;
-  void InitCells();
-};
-
-struct AIBugPitRangeObj {
-  char pad0[0x20];
-  float dx, dy, dz;
-  char pad2c[4];
-  float px, py, pz;
-};
-
-struct AIBugPitRangeView {
-  char pad0[0xd0];
-  float x, y, z;
-  char padDC[0xf0 - 0xdc];
-  int f0;
-  int f4;
-  char padF8[0x108 - 0xf8];
-  float maxDistSq;
-  float minDot;
-  float maxDot;
-  int active; // 0x114
-  void CheckRange(AIBugPitRangeObj *o);
-};
-
-struct __declspec(align(16)) AIBugPitRangeVec {
-  float x, y, z;
-};
-
 // FUNCTION: LEGOBATMAN 0x006b19c0
-void AIBugPitRangeView::CheckRange(AIBugPitRangeObj *o) {
-  f4 = 1;
-  if (o == 0)
+void bugThing::BugPitData::UpdateActive(AIMtx *camera) {
+  in_range = 1;
+  if (camera == NULL)
     AIDebugUnk006a10a0();
-  if (maxDistSq != 0.0f) {
-    AIBugPitRangeVec d;
-    d.x = x - o->px;
-    d.y = y - o->py;
-    d.z = z - o->pz;
-    float s = d.x * d.x + d.y * d.y + d.z * d.z;
-    if (s > maxDistSq)
-      f4 = 0;
+  if (active_dist_sq != 0.0f) {
+    AIVec d;
+    d.x = pos.x - camera->pos.x;
+    d.y = pos.y - camera->pos.y;
+    d.z = pos.z - camera->pos.z;
+    f32 dist = d.x * d.x + d.y * d.y + d.z * d.z;
+    if (dist > active_dist_sq)
+      in_range = 0;
   }
-  if (minDot != -1000.0) {
-    AIBugPitRangeVec d;
-    d.x = x - o->px;
-    d.y = y - o->py;
-    d.z = z - o->pz;
-    float s = o->dy * d.y + o->dx * d.x + o->dz * d.z;
-    if (s < minDot)
-      f4 = 0;
+  if (active_z_min != -1000.0) {
+    AIVec d;
+    d.x = pos.x - camera->pos.x;
+    d.y = pos.y - camera->pos.y;
+    d.z = pos.z - camera->pos.z;
+    f32 depth = camera->z.y * d.y + camera->z.x * d.x + camera->z.z * d.z;
+    if (depth < active_z_min)
+      in_range = 0;
   }
-  if (maxDot != -1000.0) {
-    AIBugPitRangeVec d;
-    d.x = x - o->px;
-    d.y = y - o->py;
-    d.z = z - o->pz;
-    float s = o->dy * d.y + o->dx * d.x + o->dz * d.z;
-    if (s > maxDot)
-      f4 = 0;
+  if (active_z_max != -1000.0) {
+    AIVec d;
+    d.x = pos.x - camera->pos.x;
+    d.y = pos.y - camera->pos.y;
+    d.z = pos.z - camera->pos.z;
+    f32 depth = camera->z.y * d.y + camera->z.x * d.x + camera->z.z * d.z;
+    if (depth > active_z_max)
+      in_range = 0;
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x006b1b40
-i32 __stdcall Unk_006b1b40(i32 a, AIBugPitRangeView *view,
-                           AIBugPitRangeObj *o) {
+i32 bugThing::BugPitSpecialFunc(void *spline, void *pit_, AIMtx *camera) {
+  BugPitData *pit = (BugPitData *)pit_;
   if (g_bugPitParseSkip) {
     return 1;
   }
-  if (!view->f0) {
+  if (!pit->ready) {
     return 1;
   }
-  view->CheckRange(o);
-  if (view->f4) {
-    view->active = 1;
+  pit->UpdateActive(camera);
+  if (pit->in_range) {
+    pit->active = 1;
     return 0;
   }
   return 0;
 }
 
-struct Unk006b1b80 {
-  void *next;
-  void *Destroy(unsigned int flags);
-};
-
-// FUNCTION: LEGOBATMAN 0x006b1b80
-void *Unk006b1b80::Destroy(unsigned int flags) {
-  if (flags & 1) {
-    ((ChainPool *)g_memPool)->Free(this, 0x20);
-  }
-  return this;
-}
+// SYNTHETIC: LEGOBATMAN 0x006b1b80 bugThing::CreepyCrawly::`scalar deleting destructor'
 
 // FUNCTION: LEGOBATMAN 0x006b1bc0
-void AIBugPitGridInit::InitCells() {
-  AIVec v = *(AIVec *)this;
-  v.z = originZ + cellSize * 0.5;
-  v.y = owner->groundY;
-  int h = height;
-  int w = width;
-  AIBugPitInitCell *c = cells;
-  for (int j = 0; j < h; j++) {
-    v.x = originX + cellSize * 0.5;
-    for (int i = 0; i < w; i++) {
-      c->x = v.x;
-      c->y = v.y;
-      c->z = v.z;
-      c->w = v.w;
-      c->f14 = 0;
-      for (int k = 0; k < 4; k++)
-        c->n[k] = 0;
+void bugThing::BugPitSplatterGrid::Init() {
+  AIVec v = origin;
+  v.z = origin.z + cell_size * 0.5;
+  v.y = pit->floor;
+  i32 h = height;
+  i32 w = width;
+  BUGSPLATTERZONE *zone = cells;
+  for (i32 j = 0; j < h; j++) {
+    v.x = origin.x + cell_size * 0.5;
+    for (i32 i = 0; i < w; i++) {
+      zone->pos.x = v.x;
+      zone->pos.y = v.y;
+      zone->pos.z = v.z;
+      zone->pos.w = v.w;
+      zone->nearest_dark = NULL;
+      for (i32 k = 0; k < 4; k++)
+        zone->neighbours[k] = NULL;
       if (j > 0)
-        c->n[0] = &cells[(j - 1) * w + i];
+        zone->neighbours[0] = &cells[(j - 1) * w + i];
       if (i < w - 1)
-        c->n[1] = &cells[j * w + i + 1];
+        zone->neighbours[1] = &cells[j * w + i + 1];
       if (j < h - 1)
-        c->n[2] = &cells[(j + 1) * w + i];
+        zone->neighbours[2] = &cells[(j + 1) * w + i];
       if (i > 0)
-        c->n[3] = &cells[j * w + i - 1];
-      v.x += cellSize;
-      c++;
+        zone->neighbours[3] = &cells[j * w + i - 1];
+      v.x += cell_size;
+      zone++;
     }
-    v.z += cellSize;
+    v.z += cell_size;
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x006b1d30
-void AIBugPitGridProp::Propagate(float limit) {
-  AIBugPitPropCell *c = cells;
-  for (int z = 0; z < height; z++) {
-    for (int x = 0; x < width; x++, c++) {
-      if (c->threshold <= limit) {
-        c->target = 0;
-        c->dist = 0;
+void bugThing::BugPitSplatterGrid::Update(f32 dark) {
+  BUGSPLATTERZONE *zone = cells;
+  for (i32 z = 0; z < height; z++) {
+    for (i32 x = 0; x < width; x++, zone++) {
+      if (zone->light <= dark) {
+        zone->nearest_dark = NULL;
+        zone->dark_steps = 0;
       } else {
-        c->target = 0;
-        c->dist = 10;
-        for (int i = 0; i < 4; i++) {
-          if (c->n[i] != 0 && c->n[i]->dist < c->dist) {
-            c->dist = c->n[i]->dist;
-            c->target = c->n[i]->target ? c->n[i]->target : c->n[i];
+        zone->nearest_dark = NULL;
+        zone->dark_steps = 10;
+        for (i32 i = 0; i < 4; i++) {
+          if (zone->neighbours[i] != NULL &&
+              zone->neighbours[i]->dark_steps < zone->dark_steps) {
+            zone->dark_steps = zone->neighbours[i]->dark_steps;
+            zone->nearest_dark = zone->neighbours[i]->nearest_dark
+                                     ? zone->neighbours[i]->nearest_dark
+                                     : zone->neighbours[i];
           }
         }
-        c->dist += 1;
+        zone->dark_steps += 1;
       }
     }
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x006b1e40
-void AIBugPitGrid32::AdvanceCells() {
-  AIBugPitCell32 *cell = cells;
-  for (int iz = 0; iz < height; iz++) {
-    for (int ix = 0; ix < width; ix++) {
-      cell->cur = cell->next;
-      cell->next = 0;
-      cell++;
+void bugThing::BugPitDensityGrid::Update() {
+  BUGDENSITYZONE *zone = cells;
+  for (i32 iz = 0; iz < height; iz++) {
+    for (i32 ix = 0; ix < width; ix++) {
+      zone->bugs = zone->next_bugs;
+      zone->next_bugs = 0;
+      zone++;
     }
   }
 }
-
-// FUNCTION: LEGOBATMAN 0x006b21d0
-void AIBugPitGrid48::WorldToCell(const AIVec *pos, int *ix, int *iz) {
-  AIVec d;
-  d.x = pos->x - originX;
-  d.z = pos->z - originZ;
-  float s = invCellSize;
-  d.x *= s;
-  d.z *= s;
-  *ix = (int)d.x;
-  *iz = (int)d.z;
-}
-
-struct BugPitGridAt48 : AIBugPitGrid48 {
-  AIBugPitCell48 *At(int index);
-};
-
-// FUNCTION: LEGOBATMAN 0x006b2230
-AIBugPitCell48 *BugPitGridAt48::At(int index) {
-  if (index >= 0 && index < cellCount) {
-    return cells + index;
-  }
-  return 0;
-}
-
-// `inline`: FUN_006b8ed0 only matches if VC8 does not rely on the registers
-// this one leaves alone.
-// FUNCTION: LEGOBATMAN 0x006b2250
-inline int AIBugPitGrid48::IndexOf(int ix, int iz) {
-  if (clamp) {
-    int cx;
-    int cz;
-    if (ix < 0)
-      cx = 0;
-    else if (ix > width - 1)
-      cx = width - 1;
-    else
-      cx = ix;
-    if (iz < 0)
-      cz = 0;
-    else if (iz > height - 1)
-      cz = height - 1;
-    else
-      cz = iz;
-    return width * cz + cx;
-  }
-  if (ix >= 0 && ix < width && iz >= 0 && iz < height)
-    return width * iz + ix;
-  return cellCount - 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x006b22d0
-void AIBugPitGrid32::WorldToCell(const AIVec *pos, int *ix, int *iz) {
-  AIVec d;
-  d.x = pos->x - originX;
-  d.z = pos->z - originZ;
-  float s = invCellSize;
-  d.x *= s;
-  d.z *= s;
-  *ix = (int)d.x;
-  *iz = (int)d.z;
-}
-
-struct Unk006b2330Entry {
-  u8 data[0x20];
-};
-
-struct Unk006b2330 {
-  u8 pad0[0x18];
-  i32 count;
-  u8 pad1c[8];
-  Unk006b2330Entry *entries;
-
-  Unk006b2330Entry *Get(i32 index);
-};
-
-// FUNCTION: LEGOBATMAN 0x006b2330
-Unk006b2330Entry *Unk006b2330::Get(i32 index) {
-  if (index >= 0 && index < count) {
-    return &entries[index];
-  }
-  return 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x006b2350
-int AIBugPitGrid32::IndexOf(int ix, int iz) {
-  if (clamp) {
-    int cx;
-    int cz;
-    if (ix < 0)
-      cx = 0;
-    else if (ix > width - 1)
-      cx = width - 1;
-    else
-      cx = ix;
-    if (iz < 0)
-      cz = 0;
-    else if (iz > height - 1)
-      cz = height - 1;
-    else
-      cz = iz;
-    return width * cz + cx;
-  }
-  if (ix >= 0 && ix < width && iz >= 0 && iz < height)
-    return width * iz + ix;
-  return cellCount - 1;
-}
-
-struct Unk_006b23d0_s {
-  i32 value; // 0x0
-  i32 Get();
-};
-
-// FUNCTION: LEGOBATMAN 0x006b23d0
-i32 Unk_006b23d0_s::Get() { return value; }
-
-struct Unk_006b23e0_s {
-  i32 field_00; // 0x0
-  i32 field_04; // 0x4
-  i32 field_08; // 0x8
-  Unk_006b23e0_s();
-};
-
-// FUNCTION: LEGOBATMAN 0x006b23e0
-Unk_006b23e0_s::Unk_006b23e0_s() {
-  field_00 = 0;
-  field_04 = 0;
-  field_08 = 0;
-}
-
-struct Unk_006b23f0_s {
-  i32 value; // 0x0
-  i32 Get();
-};
-
-// FUNCTION: LEGOBATMAN 0x006b23f0
-i32 Unk_006b23f0_s::Get() { return value; }
-
-struct Unk006b2400Node {
-  Unk006b2400Node *next; // 0x0
-  Unk006b2400Node *prev; // 0x4
-};
-struct Unk006b2400List {
-  Unk006b2400Node *first; // 0x0
-  Unk006b2400Node *last;  // 0x4
-  i32 count;              // 0x8
-  void InsertAfter(Unk006b2400Node *entry, Unk006b2400Node *position);
-};
-
-// FUNCTION: LEGOBATMAN 0x006b2400
-void Unk006b2400List::InsertAfter(Unk006b2400Node *entry,
-                                  Unk006b2400Node *position) {
-  if (position != NULL) {
-    entry->prev = position;
-    entry->next = position->next;
-    if (position->next != NULL) {
-      position->next->prev = entry;
-    } else {
-      last = entry;
-    }
-    position->next = entry;
-    count++;
-  } else {
-    entry->next = NULL;
-    entry->prev = last;
-    if (last != NULL) {
-      last->next = entry;
-    }
-    last = entry;
-    if (first == NULL) {
-      first = entry;
-    }
-    count++;
-  }
-}
-
-struct Unk006b2460Node {
-  Unk006b2460Node *prev; // 0x0
-  Unk006b2460Node *next; // 0x4
-};
-struct Unk006b2460List {
-  Unk006b2460Node *head; // 0x0
-  Unk006b2460Node *tail; // 0x4
-  i32 count;             // 0x8
-  void Remove(Unk006b2460Node *node);
-};
-
-// FUNCTION: LEGOBATMAN 0x006b2460
-void Unk006b2460List::Remove(Unk006b2460Node *node) {
-  if (node->prev) {
-    node->prev->next = node->next;
-  } else {
-    tail = node->next;
-  }
-  if (node->next) {
-    node->next->prev = node->prev;
-  } else {
-    head = node->prev;
-  }
-  node->prev = 0;
-  node->next = 0;
-  count--;
-}
-
-struct Unk006b24a0Grid : AIBugPitGridBase {
-  void CellAt(f32 x, f32 z, int *ix, int *iz);
-};
-
-// FUNCTION: LEGOBATMAN 0x006b24a0
-void Unk006b24a0Grid::CellAt(f32 x, f32 z, int *ix, int *iz) {
-  *ix = (int)((x - originX) * invCellSize);
-  *iz = (int)((z - originZ) * invCellSize);
-}
-
-// FUNCTION: LEGOBATMAN 0x006b24d0
-void AIBugPitGridBase::CellOf(int index, int *ix, int *iz) {
-  int q = index / width;
-  *iz = q;
-  *ix = index - q * width;
-}
-
-struct __declspec(align(16)) BugPitFrP {
-  f32 x, y, z, w;
-  void Set(f32 ix, f32 iy, f32 iz) {
-    x = ix;
-    y = iy;
-    z = iz;
-    w = 1.0f;
-  }
-  BugPitFrP &operator=(const BugPitFrP &o) {
-    x = o.x;
-    y = o.y;
-    z = o.z;
-    w = o.w;
-    return *this;
-  }
-};
-
-// w is copied from an unset temporary.
-static inline BugPitFrP operator*(const BugPitFrP &a, f32 s) {
-  BugPitFrP r;
-  r.x = a.x * s;
-  r.y = a.y * s;
-  r.z = a.z * s;
-  return r;
-}
-
-// View frustum: five planes, then the near and far corner points.
-struct BugPitFrustum {
-  f32 planes[5][4];
-  BugPitFrP near_pts[4];
-  BugPitFrP far_pts[4];
-};
 
 struct BugPitCamData {
   f32 mtx[16];
@@ -10114,117 +9894,31 @@ struct BugPitCamData {
 
 void NuPlnEqn(nuplane_s *out, nuvec_s *pnt0, nuvec_s *pnt1, nuvec_s *pnt2);
 
-struct BugPitViewCell {
-  f32 x, y, z;
-  u8 pad[0x0c];
-  i32 flag;
-  i32 pad1c;
-};
-
-struct BugPitCamState {
-  u8 pad[0xec];
-  f32 f_ec;
-  f32 pad_f0;
-  f32 pad_f4;
-  f32 y;
-};
-
-// Grid of 0x20-byte cells (AIBugPitGrid32 layout) that marks which cells the
-// camera frustum sees.
-struct BugPitView : AIBugPitGrid32 {
-  u8 pad2c[0x14];
-  BugPitCamState *cam;
-  i32 farFlag;
-
-  void BuildFrustum(BugPitCamData *cam, BugPitFrP *lo, BugPitFrP *hi,
-                    BugPitFrustum *out, f32 angle);
-  void MarkVisible(BugPitFrustum *frustum);
-};
-
-// FUNCTION: LEGOBATMAN 0x006b2500
-AIVec AIBugPitGrid48::CellCenter(int ix, int iz) {
-  AIVec v;
-  v.x = (float)((ix + 0.5) * cellSize + originX);
-  v.y = 1.0f;
-  v.z = (float)((iz + 0.5) * cellSize + originZ);
-  return v;
-}
-
-// FUNCTION: LEGOBATMAN 0x006b2540
-AIBugPitBufferA::AIBugPitBufferA() {
-  data = 0;
-  owned = 1;
-}
-
-struct Unk006b2550Grid : AIBugPitGridBase {
-  void CellOf(int index, int *ix, int *iz);
-};
-
-// FUNCTION: LEGOBATMAN 0x006b2550
-void Unk006b2550Grid::CellOf(int index, int *ix, int *iz) {
-  int q = index / width;
-  *iz = q;
-  *ix = index - q * width;
-}
-
-// FUNCTION: LEGOBATMAN 0x006b2580
-AIVec AIBugPitGrid32::CellCenter(int ix, int iz) {
-  AIVec v;
-  v.x = (float)((ix + 0.5) * cellSize + originX);
-  v.y = 1.0f;
-  v.z = (float)((iz + 0.5) * cellSize + originZ);
-  return v;
-}
-
-// Constructor of a buffer laid out like AIBugPitBufferB.
-struct Unk006b25c0 {
-  void *data;
-  int size;
-  unsigned char owned;
-  Unk006b25c0();
-};
-
-// FUNCTION: LEGOBATMAN 0x006b25c0
-Unk006b25c0::Unk006b25c0() {
-  data = 0;
-  owned = 1;
-}
-
-struct Unk006b25d0 {
-  void *data;
-  int size;
-  void Set(void *d, int count);
-};
-
-// FUNCTION: LEGOBATMAN 0x006b25d0
-void Unk006b25d0::Set(void *d, int count) {
-  data = d;
-  size = count * 48;
-}
-
-// FUNCTION: LEGOBATMAN 0x006b25f0
-AIBugPitBufferA::~AIBugPitBufferA() {
-  g_memPool->Release((ChainNodeB *)data, size, 0);
-  data = 0;
-}
-
-struct Unk006b2610 {
-  void *data;
-  int size;
-  void Set(void *d, int count);
-};
-
-// FUNCTION: LEGOBATMAN 0x006b2610
-void Unk006b2610::Set(void *d, int count) {
-  data = d;
-  size = count * 32;
-}
-
-// FUNCTION: LEGOBATMAN 0x006b2630
-void AIBugPitBufferB::Free() {
-  g_memPool->Release((ChainNodeB *)data, size, 0);
-  data = 0;
-}
+// clang-format off
+// The members of the templates, which the compiler writes out here.
+// SYNTHETIC: LEGOBATMAN 0x006b21d0 BattleGrid<struct bugThing::BUGSPLATTERZONE>::PosToCoords(struct AIVec const &, int &, int &)
+// SYNTHETIC: LEGOBATMAN 0x006b2230 BattleGrid<struct bugThing::BUGSPLATTERZONE>::At
+// SYNTHETIC: LEGOBATMAN 0x006b2250 BattleGrid<struct bugThing::BUGSPLATTERZONE>::CoordsToIndex
+// SYNTHETIC: LEGOBATMAN 0x006b22d0 BattleGrid<struct bugThing::BUGDENSITYZONE>::PosToCoords
+// SYNTHETIC: LEGOBATMAN 0x006b2330 BattleGrid<struct bugThing::BUGDENSITYZONE>::At
+// SYNTHETIC: LEGOBATMAN 0x006b2350 BattleGrid<struct bugThing::BUGDENSITYZONE>::CoordsToIndex
+// SYNTHETIC: LEGOBATMAN 0x006b23d0 CSListLink<struct bugThing::BugPitData>::Next
+// SYNTHETIC: LEGOBATMAN 0x006b23e0 CSListHeader<struct bugThing::BugPitData>::CSListHeader<struct bugThing::BugPitData>
+// SYNTHETIC: LEGOBATMAN 0x006b23f0 CSListHeader<struct bugThing::BugPitData>::First
+// SYNTHETIC: LEGOBATMAN 0x006b2400 CSListHeader<struct bugThing::BugPitData>::InsertAfter
+// SYNTHETIC: LEGOBATMAN 0x006b2460 CSListHeader<struct bugThing::BugPitData>::Remove
+// SYNTHETIC: LEGOBATMAN 0x006b24a0 BattleGrid<struct bugThing::BUGSPLATTERZONE>::PosToCoords(float, float, int &, int &)
+// SYNTHETIC: LEGOBATMAN 0x006b24d0 BattleGrid<struct bugThing::BUGSPLATTERZONE>::IndexToCoords
+// SYNTHETIC: LEGOBATMAN 0x006b2500 BattleGrid<struct bugThing::BUGSPLATTERZONE>::CoordsToPos
+// SYNTHETIC: LEGOBATMAN 0x006b2540 BattleAllocObj<struct bugThing::BUGSPLATTERZONE>::BattleAllocObj<struct bugThing::BUGSPLATTERZONE>
+// SYNTHETIC: LEGOBATMAN 0x006b2550 BattleGrid<struct bugThing::BUGDENSITYZONE>::IndexToCoords
+// SYNTHETIC: LEGOBATMAN 0x006b2580 BattleGrid<struct bugThing::BUGDENSITYZONE>::CoordsToPos
+// SYNTHETIC: LEGOBATMAN 0x006b25c0 BattleAllocObj<struct bugThing::BUGDENSITYZONE>::BattleAllocObj<struct bugThing::BUGDENSITYZONE>
+// SYNTHETIC: LEGOBATMAN 0x006b25d0 BattleAllocObj<struct bugThing::BUGSPLATTERZONE>::Set
+// SYNTHETIC: LEGOBATMAN 0x006b25f0 BattleAllocObj<struct bugThing::BUGSPLATTERZONE>::Free
+// SYNTHETIC: LEGOBATMAN 0x006b2610 BattleAllocObj<struct bugThing::BUGDENSITYZONE>::Set
+// SYNTHETIC: LEGOBATMAN 0x006b2630 BattleAllocObj<struct bugThing::BUGDENSITYZONE>::Free
+// clang-format on
 
 struct AICONDITIONDEF {
   char pad0[4];
@@ -13585,83 +13279,69 @@ NULISTLNK *FUN_006b8e20(char *self, const char *name, int unused) {
   return result;
 }
 
-struct BugPitCallee : AIBugPitGrid48 {
-  void FUN_006b8ed0(int a, float b, float c);
-};
-
-struct Unk_006b8eb0_s {
-  i32 field_00; // 0x0
-  i32 field_04; // 0x4
-  i32 field_08; // 0x8
-  Unk_006b8eb0_s();
-};
-
 // FUNCTION: LEGOBATMAN 0x006b8eb0
-Unk_006b8eb0_s::Unk_006b8eb0_s() {
-  field_00 = 0;
-  field_04 = 0;
-  field_08 = 0;
-}
+bugThing::BugPitList::BugPitList() {}
 
-// Marks the cells of the splatter grid around a point.
+// An empty constructor nobody calls; that it is this class's is a guess.
+// FUNCTION: LEGOBATMAN 0x006b8ec0
+cClipPlaneInfo::cClipPlaneInfo() {}
+
+// Lights the cells around a point.
 // FUNCTION: LEGOBATMAN 0x006b8ed0
-void BugPitCallee::FUN_006b8ed0(int a, float b, float c) {
-  float r2 = b * b;
-  AIVec ctr = *(AIVec *)a;
+void bugThing::BugPitSplatterGrid::AddSplatterLight(AIVec &at, f32 radius,
+                                                    f32 light) {
+  f32 radius_sq = radius * radius;
+  AIVec centre = at;
   AIVec lo;
-  lo.x = ctr.x - b;
-  lo.z = ctr.z - b;
+  lo.x = centre.x - radius;
+  lo.z = centre.z - radius;
   AIVec hi;
-  hi.x = ctr.x + b;
-  hi.z = ctr.z + b;
-  int x0, z0, x1, z1, ix, iz;
-  WorldToCell(&lo, &x0, &z0);
-  WorldToCell(&hi, &x1, &z1);
+  hi.x = centre.x + radius;
+  hi.z = centre.z + radius;
+  i32 x0, z0, x1, z1, ix, iz;
+  PosToCoords(lo, x0, z0);
+  PosToCoords(hi, x1, z1);
   for (ix = x0; ix <= x1; ix++) {
     for (iz = z0; iz <= z1; iz++) {
-      int idx = IndexOf(ix, iz);
-      AIBugPitCell48 *cell = (idx >= 0 && idx < cellCount) ? cells + idx : 0;
-      if (cell) {
+      BUGSPLATTERZONE *zone = At(CoordsToIndex(ix, iz));
+      if (zone) {
         AIVec p;
-        p.x = ((float *)cell)[0];
-        p.z = ((float *)cell)[2];
-        AIVec dd;
-        dd.x = ctr.x - p.x;
-        dd.z = ctr.z - p.z;
-        dd.y = 0.0f;
-        if (NuVecMagSqrInline(&dd.x) < r2) {
-          ((float *)cell)[4] = c + 0.1f;
+        p.x = zone->pos.x;
+        p.z = zone->pos.z;
+        AIVec d;
+        d.x = centre.x - p.x;
+        d.z = centre.z - p.z;
+        d.y = 0.0f;
+        if (NuVecMagSqrInline(&d.x) < radius_sq) {
+          zone->light = light + 0.1f;
         }
       }
     }
   }
 }
 
-struct Unk006b9080 {
-  unsigned char pad0[0xb4];
-  BugPitCallee *grid;
-  void FUN_006b9080(int a, float b, float c);
-};
-
 // FUNCTION: LEGOBATMAN 0x006b9080
-void Unk006b9080::FUN_006b9080(int a, float b, float c) {
-  grid->FUN_006b8ed0(a, b, c);
+void bugThing::BugPitData::AddLight(AIVec &at, f32 radius, f32 light) {
+  splatter->AddSplatterLight(at, radius, light);
 }
 
-struct nucamera_s;
 nucamera_s *NuCameraGetAxes(void);
 
 // FUNCTION: LEGOBATMAN 0x006b90b0
-void __stdcall Unk_006b90b0(i32 a) {}
+void bugThing::BugPitDensityGrid::Render(bool unused) {}
 
 // FUNCTION: LEGOBATMAN 0x006b90c0
-void __stdcall Unk_006b90c0(i32 a) {}
+void bugThing::BugPitSplatterGrid::Render(f32 unused) {}
 
 // Builds the view frustum for a camera: corner points at 1.5 and at the clipped
 // far distance, clamped to the two height limits, then the five planes.
 // FUNCTION: LEGOBATMAN 0x006b1e90
-void BugPitView::BuildFrustum(BugPitCamData *cam, BugPitFrP *lo, BugPitFrP *hi,
-                              BugPitFrustum *out, f32 angle) {
+void bugThing::BugPitDensityGrid::ClipMakePlanesFromCamera(nucamera_s *camera,
+                                                           const AIVec &lo,
+                                                           const AIVec &hi,
+                                                           cClipPlaneInfo *out,
+                                                           f32 angle) {
+  BugPitCamData *cam = (BugPitCamData *)camera;
   f32 f = cam->fov * 0.75;
   i32 a = (i32)(f * -10430.3779296875);
   i32 b = (i32)(angle * 182.04444885253906);
@@ -13677,20 +13357,17 @@ void BugPitView::BuildFrustum(BugPitCamData *cam, BugPitFrP *lo, BugPitFrP *hi,
   out->near_pts[3].Set(x, -t, 1.5f);
   out->far_pts[0] = out->near_pts[0] * far_d;
   out->far_pts[1] = out->near_pts[1] * far_d;
-  BugPitFrP *far_pt = &out->far_pts[2];
+  AIVec *far_pt = &out->far_pts[2];
   *far_pt = out->near_pts[2] * far_d;
   out->far_pts[3] = out->near_pts[3] * far_d;
   numtx_s m = *(numtx_s *)cam;
-  BugPitFrP *pts = out->near_pts;
+  AIVec *pts = out->near_pts;
   for (i32 i = 0; i < 8; i++) {
     NuVecMtxTransform((nuvec_s *)&pts[i], (nuvec_s *)&pts[i], &m);
-    BugPitFrP *lim;
     if (i == 1 || i == 2 || i == 5 || i == 6) {
-      lim = hi;
-      pts[i].y = lim->y > pts[i].y ? lim->y : pts[i].y;
+      pts[i].y = hi.y > pts[i].y ? hi.y : pts[i].y;
     } else {
-      lim = lo;
-      pts[i].y = lim->y < pts[i].y ? lim->y : pts[i].y;
+      pts[i].y = lo.y < pts[i].y ? lo.y : pts[i].y;
     }
   }
   NuPlnEqn((nuplane_s *)&out->planes[0], (nuvec_s *)&out->near_pts[0],
@@ -13705,205 +13382,95 @@ void BugPitView::BuildFrustum(BugPitCamData *cam, BugPitFrP *lo, BugPitFrP *hi,
            (nuvec_s *)&out->near_pts[1], (nuvec_s *)&out->near_pts[2]);
 }
 
-// Marks every cell as hidden, then clears the flag of the cells each grid row's
-// ray (clipped against the frustum) crosses; with farFlag set, cells further
-// than g_bugPitFarDist from the camera are re-marked with 0x20.
+// Hides all cells, then shows those each grid row's ray (clipped against the
+// frustum) crosses; with distance_clip set, cells further than g_bugPitFarDist
+// from the camera hide the bugs with 0x20 in their address.
 // FUNCTION: LEGOBATMAN 0x006b90d0
-void BugPitView::MarkVisible(BugPitFrustum *frustum) {
-  BugPitViewCell *prev = 0;
-  BugPitFrP lo;
-  BugPitFrP hi;
+void bugThing::BugPitDensityGrid::CalcVisible(cClipPlaneInfo *clip) {
+  BUGDENSITYZONE *prev = NULL;
+  AIVec lo;
+  AIVec hi;
   f32 *axes = (f32 *)NuCameraGetAxes();
-  lo.y = cam->y - 1.0f;
-  hi.y = cam->y + 1.0f;
-  BuildFrustum((BugPitCamData *)axes, &lo, &hi, frustum, 10.0f);
-  BugPitViewCell *c = (BugPitViewCell *)cells;
-  i32 v = cam->f_ec != 0.0f ? -1 : -2;
+  lo.y = pit->floor - 1.0f;
+  hi.y = pit->floor + 1.0f;
+  ClipMakePlanesFromCamera((nucamera_s *)axes, lo, hi, clip, 10.0f);
+  BUGDENSITYZONE *zones = cells;
+  i32 v = pit->timer != 0.0f ? -1 : -2;
   for (i32 i = 0; i < width * height; i++) {
-    c[i].flag = v;
+    zones[i].hidden = v;
   }
-  f32 span = width * cellSize;
-  BugPitViewCell *cur = (BugPitViewCell *)cells;
+  f32 span = width * cell_size;
+  BUGDENSITYZONE *cur = cells;
   i32 row = 0;
-  BugPitVec4 pt;
+  AIVec pt;
   f32 tmin;
   f32 tmax;
-  pt.v.y = cam->y;
+  pt.y = pit->floor;
   for (; row < height + 1; row++, prev = cur, cur += width) {
-    BugPitVec4 dir;
-    pt.v.x = originX;
-    pt.v.z = originZ + row * cellSize;
+    AIVec dir;
+    pt.x = origin.x;
+    pt.z = origin.z + row * cell_size;
     tmin = 0.0f;
     tmax = span;
-    dir.v.x = 1.0f;
-    dir.v.y = 0.0f;
-    dir.v.z = 0.0f;
+    dir.x = 1.0f;
+    dir.y = 0.0f;
+    dir.z = 0.0f;
     dir.w = 1.0f;
-    if (((Unk6b10f0 *)frustum)->Clip(&pt, (nuvec_s *)&dir, &tmin, &tmax)) {
-      f32 t0 = tmin / cellSize;
+    if (clip->ClipLine(&pt, &dir, &tmin, &tmax)) {
+      f32 t0 = tmin / cell_size;
       i32 i0 = (i32)t0;
-      f32 t1 = tmax / cellSize;
+      f32 t1 = tmax / cell_size;
       i32 i1 = (i32)t1 + 1;
       if (i1 > width) {
         i1 = width;
       }
       if (prev && i0 < i1) {
         for (i32 i = i0; i < i1; i++) {
-          prev[i].flag = 0;
+          prev[i].hidden = 0;
         }
       }
       if (row < height && i0 < i1) {
         for (i32 i = i0; i < i1; i++) {
-          cur[i].flag = 0;
+          cur[i].hidden = 0;
         }
       }
     }
   }
-  if (farFlag) {
-    BugPitFrP mtx[4]; // camera matrix; only the position row is copied
+  if (distance_clip) {
+    AIVec mtx[4]; // camera matrix; only the position row is copied
     mtx[3].x = axes[12];
     mtx[3].y = axes[13];
     mtx[3].z = axes[14];
-    BugPitFrP &eye = mtx[3];
-    BugPitViewCell *q = (BugPitViewCell *)cells;
-    for (i32 i = 0; i < width * height; i++, q++) {
-      if (q->flag == 0) {
+    AIVec &eye = mtx[3];
+    BUGDENSITYZONE *zone = cells;
+    for (i32 i = 0; i < width * height; i++, zone++) {
+      if (zone->hidden == 0) {
         AIVec to;
-        to.x = eye.x - q->x;
-        to.y = eye.y - q->y;
-        to.z = eye.z - q->z;
+        to.x = eye.x - zone->pos.x;
+        to.y = eye.y - zone->pos.y;
+        to.z = eye.z - zone->pos.z;
         f32 d = NuVecMagInline(&to.x);
         if (d > g_bugPitFarDist) {
-          q->flag = 0x20;
+          zone->hidden = 0x20;
         }
       }
     }
   }
 }
 
-struct Unk006b93a0Grid : AIBugPitGrid48 {
-  int IndexOfPos(const AIVec *pos);
-};
-
-// FUNCTION: LEGOBATMAN 0x006b93a0
-int Unk006b93a0Grid::IndexOfPos(const AIVec *pos) {
-  AIVec d;
-  d.x = pos->x - originX;
-  d.z = pos->z - originZ;
-  float s = invCellSize;
-  d.x *= s;
-  d.z *= s;
-  return IndexOf((int)d.x, (int)d.z);
-}
-
-struct Unk006b9400Grid : AIBugPitGrid48 {
-  int IndexAt(f32 x, f32 z);
-};
-
-// FUNCTION: LEGOBATMAN 0x006b9400
-int Unk006b9400Grid::IndexAt(f32 x, f32 z) {
-  return IndexOf((int)((x - originX) * invCellSize),
-                 (int)((z - originZ) * invCellSize));
-}
-
-// FUNCTION: LEGOBATMAN 0x006b9430
-AIVec AIBugPitGrid48::CellCenterOf(const AIBugPitCell48 *cell) {
-  int index = cell - cells;
-  if (index >= 0 && index < cellCount) {
-    int ix;
-    int iz;
-    CellOf(index, &ix, &iz);
-    return CellCenter(ix, iz);
-  }
-  return AIVec(0.0f, 0.0f, 0.0f, 1.0f);
-}
-
-struct Unk006b94c0Grid : AIBugPitGrid32 {
-  int IndexOfPos(const AIVec *pos);
-};
-
-// FUNCTION: LEGOBATMAN 0x006b94c0
-int Unk006b94c0Grid::IndexOfPos(const AIVec *pos) {
-  AIVec d;
-  d.x = pos->x - originX;
-  d.z = pos->z - originZ;
-  float s = invCellSize;
-  d.x *= s;
-  d.z *= s;
-  return IndexOf((int)d.x, (int)d.z);
-}
-
-// FUNCTION: LEGOBATMAN 0x006b9520
-AIVec AIBugPitGrid32::CellCenterOf(const AIBugPitCell32 *cell) {
-  int index = cell - cells;
-  if (index >= 0 && index < cellCount) {
-    int ix;
-    int iz;
-    CellOf(index, &ix, &iz);
-    return CellCenter(ix, iz);
-  }
-  return AIVec(0.0f, 0.0f, 0.0f, 1.0f);
-}
+// clang-format off
+// SYNTHETIC: LEGOBATMAN 0x006b93a0 BattleGrid<struct bugThing::BUGSPLATTERZONE>::PosToIndex(struct AIVec const &)
+// SYNTHETIC: LEGOBATMAN 0x006b9400 BattleGrid<struct bugThing::BUGSPLATTERZONE>::PosToIndex(float, float)
+// SYNTHETIC: LEGOBATMAN 0x006b9430 BattleGrid<struct bugThing::BUGSPLATTERZONE>::CalcCentrePos
+// SYNTHETIC: LEGOBATMAN 0x006b94c0 BattleGrid<struct bugThing::BUGDENSITYZONE>::PosToIndex
+// SYNTHETIC: LEGOBATMAN 0x006b9520 BattleGrid<struct bugThing::BUGDENSITYZONE>::CalcCentrePos
+// SYNTHETIC: LEGOBATMAN 0x006b95a0 BattleAllocObj<struct bugThing::BUGSPLATTERZONE>::Alloc
+// SYNTHETIC: LEGOBATMAN 0x006b95e0 BattleAllocObj<struct bugThing::BUGSPLATTERZONE>::~BattleAllocObj<struct bugThing::BUGSPLATTERZONE>
+// SYNTHETIC: LEGOBATMAN 0x006b9610 BattleAllocObj<struct bugThing::BUGDENSITYZONE>::Alloc
+// SYNTHETIC: LEGOBATMAN 0x006b9640 BattleAllocObj<struct bugThing::BUGDENSITYZONE>::~BattleAllocObj<struct bugThing::BUGDENSITYZONE>
+// clang-format on
 
 int NuStrNICmp(const char *a, const char *b, int n);
-
-struct BugPitElem48 {
-  u8 data[0x30];
-};
-
-struct BugPitElem48Buffer {
-  BugPitElem48 *data;
-  i32 size;
-
-  void Alloc(BugPitElem48 *&out, i32 count);
-};
-
-// FUNCTION: LEGOBATMAN 0x006b95a0
-void BugPitElem48Buffer::Alloc(BugPitElem48 *&out, i32 count) {
-  i32 bytes = count * sizeof(BugPitElem48);
-  data = (BugPitElem48 *)g_memPool->Alloc(
-      bytes, 1, (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.h", 0x23);
-  size = bytes;
-  out = data;
-}
-
-// FUNCTION: LEGOBATMAN 0x006b95e0
-void AIBugPitBufferA::Release() {
-  if (owned) {
-    g_memPool->Release((ChainNodeB *)data, size, 0);
-    data = 0;
-  }
-}
-
-struct BugDensityZone {
-  u8 data[0x20];
-};
-
-// BattleAllocObj<bugThing::BUGDENSITYZONE> in the Mac build.
-struct BugDensityZoneBuffer {
-  BugDensityZone *data;
-  i32 size;
-
-  void Alloc(BugDensityZone *&out, i32 count);
-};
-
-// FUNCTION: LEGOBATMAN 0x006b9610
-void BugDensityZoneBuffer::Alloc(BugDensityZone *&out, i32 count) {
-  i32 bytes = count * sizeof(BugDensityZone);
-  data = (BugDensityZone *)g_memPool->Alloc(
-      bytes, 1, (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.h", 0x23);
-  size = bytes;
-  out = data;
-}
-
-// FUNCTION: LEGOBATMAN 0x006b9640
-void AIBugPitBufferB::Release() {
-  if (owned) {
-    g_memPool->Release((ChainNodeB *)data, size, 0);
-    data = 0;
-  }
-}
-
 void FollowAPIObject(APIOBJECT_s *api, void *target, u8 flags, f32 param);
 
 struct FaiRoute {
@@ -15352,30 +14919,6 @@ i32 Action_MoveAwayFromNode(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
   return 1;
 }
 
-struct BugPitGridX : AIBugPitGrid32 {
-  unsigned char pad2c[0x40 - 0x2c];
-  void *owner;
-  int arg;
-};
-struct BugPitInitObj {
-  unsigned char pad0[0xb0];
-  BugPitGridX *grid;
-  unsigned char padb4[0xf8 - 0xb4];
-  float level;
-  void FUN_006bd840(int arg);
-};
-
-struct BugPitGrid48X : AIBugPitGrid48 {
-  unsigned char pad2c[0x40 - 0x2c];
-  void *owner;
-};
-struct BugPitInitObj48 {
-  unsigned char pad0[0xb4];
-  BugPitGrid48X *grid;
-  unsigned char pad1[0xf8 - 0xb8];
-  float level;
-  void FUN_006bd6c0(float h);
-};
 struct BugPitV3 {
   float x, y, z;
 };
@@ -15600,16 +15143,6 @@ void AISysProcessCharacter(AISYS_s *system, APIOBJECT_s *object,
 __declspec(align(16)) struct BugPitDrawMtx {
   float m[16];
 };
-struct BugPitDrawPos {
-  float x, y, z;
-  char pad[0xc];
-  short rot;
-  void DrawAt(void *sp, struct BugPitDrawOwner *owner);
-};
-struct BugPitDrawOwner {
-  char pad[0xb0];
-  Unk006b94c0Grid *grid;
-};
 void NuMtxSetRotationY(numtx_s *m, i32 a);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
@@ -15625,74 +15158,8 @@ struct Unk6bd510Blk {
 };
 i32 SetRndrBlock(struct Blk8 *src, i32 value);
 
-struct BugPitFlowNode {
-  char pad0[0x1c];
-  BugPitFlowNode *next;
-  void FUN_006bd510(void *owner, float x, void *sp, float g, float a4);
-};
-
-struct BugPitProcNode {
-  float x;
-  float y;
-  float z;
-  float best;
-  float tx;
-  float tz;
-  short yaw;
-  short flag;
-  BugPitProcNode *next;
-  float *FUN_006bd010(void *owner);
-  void FUN_006bca40(void *owner);
-  void FUN_006bd2c0(void *owner, float f, void *sp);
-};
-
-struct BugPitProcCell {
-  char pad0[0x14];
-  float *pos;
-  char pad18[0x18];
-};
-struct BugPitProcOwner {
-  char pad0[0x10];
-  BugPitPoly4 lo;
-  BugPitPoly4 hi;
-  char pad30[0x14];
-  i32 f44;
-  char pad48[0x48];
-  BugPitPoly4 *f90;
-  char pad94[0x1c];
-  Unk006b94c0Grid *cell_grid;
-  Unk006b93a0Grid *grid;
-};
 // GLOBAL: LEGOBATMAN 0x00867ec8
 extern const f64 g_unk00867ec8;
-f32 FUN_006afa10(BioSpline *s, AIVec *p, i32 a);
-
-struct Unk4f6a50 {
-  Unk4f6a50 *FUN_004f6a50();
-};
-
-// The Unk4f6a50 object at +0x1c, built by FUN_004f6a50.
-struct Unk006bca10Member {
-  u8 data[0x4ac - 0x1c];
-  Unk006bca10Member() { ((Unk4f6a50 *)this)->FUN_004f6a50(); }
-};
-
-struct Unk006bca10Pair {
-  i32 a;
-  i32 b;
-  Unk006bca10Pair() : a(0), b(0) {}
-};
-
-struct Unk006bca10 {
-  Unk006bca10Pair p0;
-  Unk006bca10Pair p1;
-  i32 f10;
-  u8 pad14[8];
-  Unk006bca10Member member;
-  u8 f4ac;
-
-  Unk006bca10();
-};
 
 // FUNCTION: LEGOBATMAN 0x006bc9b0
 void FUN_006bc9b0(char *self, const char *name, f32 value, int item) {
@@ -15712,16 +15179,17 @@ f32 FUN_006bc9e0(char *self, const char *name, int item) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006bca10
-Unk006bca10::Unk006bca10() : f10(100000000) { f4ac = 0; }
+bugThing::bugThing() : current(NULL), unknown_010(100000000) {
+  unknown_4ac = false;
+}
 
 // FUNCTION: LEGOBATMAN 0x006bca40
-void BugPitProcNode::FUN_006bca40(void *owner) {
-  BugPitProcOwner *o = (BugPitProcOwner *)owner;
-  Unk006b94c0Grid *g = o->cell_grid;
+void bugThing::CreepyCrawly::ChooseNewTargetPoint(BugPitData *pit) {
+  BugPitDensityGrid *g = pit->density;
   i32 ix;
   i32 iz;
-  g->WorldToCell((const AIVec *)this, &ix, &iz);
-  AIBugPitCell32 *cells[9];
+  g->PosToCoords(pos, ix, iz);
+  BUGDENSITYZONE *cells[9];
   i32 counts[9];
   i32 k = 0;
   i32 sum = 0;
@@ -15732,11 +15200,10 @@ void BugPitProcNode::FUN_006bca40(void *owner) {
       cells[k] = 0;
       counts[k] = 0;
       if (jx >= 0 && jx < g->width && jz >= 0 && jz < g->height) {
-        i32 ci = g->IndexOf(jx, jz);
-        AIBugPitCell32 *c = ci >= 0 && ci < g->cellCount ? g->cells + ci : 0;
+        BUGDENSITYZONE *c = g->At(g->CoordsToIndex(jx, jz));
         cells[k] = c;
         if (c != 0) {
-          i32 v = c->cur;
+          i32 v = c->bugs;
           n++;
           sum += v;
           counts[k] = v;
@@ -15764,7 +15231,7 @@ void BugPitProcNode::FUN_006bca40(void *owner) {
         }
       }
     }
-    f32 half = o->cell_grid->cellSize * 0.5;
+    f32 half = pit->density->cell_size * 0.5;
     f32 rz = FUN_006af920(-half, half);
     f32 rx = FUN_006af920(-half, half);
     if (pick == -1 && n != 0) {
@@ -15776,139 +15243,102 @@ void BugPitProcNode::FUN_006bca40(void *owner) {
       }
     }
     if (pick != -1) {
-      f32 *c = (f32 *)cells[pick];
+      AIVec &c = cells[pick]->pos;
       AIVec tmp;
-      tmp.x = c[0] + rx;
-      tmp.y = c[1] + 0.0;
-      tmp.z = c[2] + rz;
+      tmp.x = c.x + rx;
+      tmp.y = c.y + 0.0;
+      tmp.z = c.z + rz;
       NuVec4Copy(&p.x, &tmp.x);
     } else {
       AIVec tmp;
-      tmp.x = x + rx;
-      tmp.y = y + 0.0;
-      tmp.z = z + rz;
+      tmp.x = pos.x + rx;
+      tmp.y = pos.y + 0.0;
+      tmp.z = pos.z + rz;
       NuVec4Copy(&p.x, &tmp.x);
     }
-    BugPitProcBox *box = (BugPitProcBox *)&o->lo;
-    bad = box != 0 &&
-          (!NuVecInBoxInline(&p.x, &box->lo.x, &box->hi.x) ||
-           FUN_006b00e0(box->points, box->count, (BugPitLerpVec *)&p) == 0);
+    biospline_s *spline = &pit->spline;
+    bad = spline != 0 &&
+          (!NuVecInBoxInline(&p.x, &spline->min.x, &spline->max.x) ||
+           InsideSpline(spline->points, spline->count, p) == 0);
     if (bad) {
       if (tries <= 1) {
         AIVec out;
-        if (BugPitSeqEval((BugPitSeq *)box,
-                          FUN_006afa10((BioSpline *)box, &p, 1), (int)&out,
-                          1)) {
+        if (FindBestSplinePoint(spline, FindBestSplineKVal(spline, &p, 1), &out,
+                                1)) {
           NuVec4Copy(&p.x, &out.x);
         }
       }
     }
-    Unk006b93a0Grid *g2 = o->grid;
-    i32 cx;
-    i32 cz;
-    g2->WorldToCell(&p, &cx, &cz);
-    i32 gi = g2->IndexOf(cx, cz);
-    if (gi >= 0 && gi < g2->cellCount) {
-      BugPitProcCell *pc = &((BugPitProcCell *)g2->cells)[gi];
-      if (pc != 0 && pc->pos != 0) {
-        bad = 1;
-      }
+    BUGSPLATTERZONE *zone = pit->splatter->At(pit->splatter->PosToIndex(p));
+    if (zone != 0 && zone->nearest_dark != 0) {
+      bad = 1;
     }
     tries--;
   } while (tries > 0 && bad);
-  tx = p.x;
-  tz = p.z;
-  flag = 0;
-  best = FLT_MAX;
-}
-
-static __forceinline i32 BugPitGetProcCell(Unk006b93a0Grid *g, int i,
-                                           BugPitProcCell **out) {
-  if (i < 0 || i >= g->cellCount) {
-    return 0;
-  }
-  *out = &((BugPitProcCell *)g->cells)[i];
-  return 1;
+  target_x = p.x;
+  target_z = p.z;
+  fleeing = 0;
+  pos.w = FLT_MAX;
 }
 
 // FUNCTION: LEGOBATMAN 0x006bd010
-float *BugPitProcNode::FUN_006bd010(void *owner) {
-  BugPitProcOwner *o = (BugPitProcOwner *)owner;
-  Unk006b93a0Grid *g = o->grid;
-  int i = g->IndexOfPos((const AIVec *)this);
-  BugPitProcCell *cell;
-  if (!BugPitGetProcCell(g, i, &cell)) {
-    return 0;
-  }
-  if (cell == 0 || cell->pos == 0) {
-    return (float *)cell;
-  }
-  i32 pick = flag == 0;
-  if (!pick) {
-    Unk006b93a0Grid *g1 = o->grid;
-    int iz = g1->IndexOf((int)((tx - g1->originX) * g1->invCellSize),
-                         (int)((tz - g1->originZ) * g1->invCellSize));
-    pick = 1;
-    if (iz >= 0 && iz < g1->cellCount) {
-      BugPitProcCell *c2 = &((BugPitProcCell *)g1->cells)[iz];
-      if (c2 != 0 && c2->pos == 0) {
+bugThing::BUGSPLATTERZONE *
+bugThing::CreepyCrawly::CheckSplatter(BugPitData *pit) {
+  BugPitSplatterGrid *g = pit->splatter;
+  BUGSPLATTERZONE *cell = g->At(g->PosToIndex(pos));
+  if (cell && cell->nearest_dark) {
+    i32 pick = fleeing == 0;
+    if (!pick) {
+      BUGSPLATTERZONE *zone =
+          pit->splatter->At(pit->splatter->PosToIndex(target_x, target_z));
+      pick = 1;
+      if (zone != 0 && zone->nearest_dark == 0) {
         pick = 0;
       }
     }
-  }
-  if (!pick) {
-    return (float *)cell;
-  }
-  int tries = 3;
-  f32 r = g->cellSize + g->cellSize;
-  BugPitProcBox *box = (BugPitProcBox *)&o->lo;
-  int bad;
-  AIVec p;
-  do {
-    f32 hi = r;
-    r = (f32)(r * 0.5);
-    AIVec rnd;
-    rnd.x = FUN_006af920(-hi, hi);
-    rnd.y = 0.0f;
-    rnd.z = FUN_006af920(-hi, hi);
-    AIVec t;
-    NuVecAddInline(&t.x, cell->pos, &rnd.x);
-    NuVec4Copy(&p.x, &t.x);
-    p.y = y;
-    bad = box != 0 &&
-          (!NuVecInBoxInline(&p.x, &box->lo.x, &box->hi.x) ||
-           FUN_006b00e0(box->points, box->count, (BugPitLerpVec *)&p) == 0);
-    if (bad) {
-      if (tries <= 1) {
-        AIVec out;
-        if (BugPitSeqEval((BugPitSeq *)box,
-                          FUN_006afa10((BioSpline *)box, &p, 1), (int)&out,
-                          1)) {
-          NuVec4Copy(&p.x, &out.x);
+    if (pick) {
+      int tries = 3;
+      f32 r = g->cell_size + g->cell_size;
+      biospline_s *spline = &pit->spline;
+      int bad;
+      AIVec p(0.0f, 0.0f, 0.0f, 1.0f);
+      do {
+        f32 hi = r;
+        r = (f32)(r * 0.5);
+        AIVec rnd;
+        rnd.x = FUN_006af920(-hi, hi);
+        rnd.y = 0.0f;
+        rnd.z = FUN_006af920(-hi, hi);
+        AIVec t;
+        NuVecAddInline(&t.x, &cell->nearest_dark->pos.x, &rnd.x);
+        NuVec4Copy(&p.x, &t.x);
+        p.y = pos.y;
+        bad = spline != 0 &&
+              (!NuVecInBoxInline(&p.x, &spline->min.x, &spline->max.x) ||
+               InsideSpline(spline->points, spline->count, p) == 0);
+        if (bad) {
+          if (tries <= 1) {
+            AIVec out;
+            i32 ok = FindBestSplinePoint(
+                spline, FindBestSplineKVal(spline, &p, 1), &out, 1);
+            if (ok) {
+              NuVec4Copy(&p.x, &out.x);
+            }
+          }
         }
-      }
+        BUGSPLATTERZONE *zone = pit->splatter->At(pit->splatter->PosToIndex(p));
+        if (zone != 0 && zone->nearest_dark != 0) {
+          bad = 1;
+        }
+        tries--;
+      } while (tries > 0 && bad);
+      target_x = p.x;
+      fleeing = 1;
+      target_z = p.z;
+      pos.w = FLT_MAX;
     }
-    Unk006b93a0Grid *g2 = o->grid;
-    AIVec d;
-    d.x = p.x - g2->originX;
-    d.z = p.z - g2->originZ;
-    f32 s = g2->invCellSize;
-    d.x *= s;
-    d.z *= s;
-    int k = g2->IndexOf((int)d.x, (int)d.z);
-    if (k >= 0 && k < g2->cellCount) {
-      BugPitProcCell *c3 = &((BugPitProcCell *)g2->cells)[k];
-      if (c3 != 0 && c3->pos != 0) {
-        bad = 1;
-      }
-    }
-    tries--;
-  } while (tries > 0 && bad);
-  tx = p.x;
-  flag = 1;
-  tz = p.z;
-  best = FLT_MAX;
-  return (float *)cell;
+  }
+  return cell;
 }
 
 struct BugPitFloat {
@@ -15923,30 +15353,24 @@ static __forceinline void BugPitSeek(float &v, float target) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006bd2c0
-void BugPitProcNode::FUN_006bd2c0(void *owner, float f, void *sp) {
-  Unk006b94c0Grid *g = ((BugPitDrawOwner *)owner)->grid;
-  int i = g->IndexOfPos((const AIVec *)this);
-  AIBugPitCell32 *c;
-  if (i >= 0 && i < g->cellCount) {
-    c = g->cells + i;
-  } else {
-    c = 0;
-  }
+void bugThing::CreepyCrawly::Process(BugPitData *pit, f32 dt,
+                                     nuhspecial_s &special) {
+  BUGDENSITYZONE *c = pit->density->At(pit->density->PosToIndex(pos));
   if (c != 0) {
-    c->next++;
+    c->next_bugs++;
   }
-  float *h = FUN_006bd010(owner);
+  BUGSPLATTERZONE *zone = CheckSplatter(pit);
   AIVec d;
-  d.x = tx - x;
+  d.x = target_x - pos.x;
   d.y = 0.0f;
-  d.z = tz - z;
+  d.z = target_z - pos.z;
   float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
-  if (d2 >= best) {
-    FUN_006bca40(owner);
-    d.x = tx - x;
-    d.z = tz - z;
+  if (d2 >= pos.w) {
+    ChooseNewTargetPoint(pit);
+    d.x = target_x - pos.x;
+    d.z = target_z - pos.z;
   } else {
-    best = d2;
+    pos.w = d2;
   }
   u16 ang = NuAtan2D(d.x, d.z);
   short diff = (u16)(ang - yaw);
@@ -15960,61 +15384,59 @@ void BugPitProcNode::FUN_006bd2c0(void *owner, float f, void *sp) {
   } else {
     k = 16384.0f;
   }
-  yaw += (short)(k * f);
+  yaw += (short)(k * dt);
   BugPitDrawMtx mtx;
   NuMtxSetRotationY((numtx_s *)&mtx, yaw + 0x8000);
   AIVec v;
-  if (flag != 0) {
-    d.x = f * mtx.m[8];
-    d.y = mtx.m[9] * f;
-    d.z = f * mtx.m[10];
+  if (fleeing != 0) {
+    d.x = dt * mtx.m[8];
+    d.y = mtx.m[9] * dt;
+    d.z = dt * mtx.m[10];
     v.x = d.x * 3.0;
     v.y = d.y * 3.0;
     v.z = d.z * 3.0;
   } else {
-    v.x = f * mtx.m[8];
-    v.y = mtx.m[9] * f;
-    v.z = f * mtx.m[10];
+    v.x = dt * mtx.m[8];
+    v.y = mtx.m[9] * dt;
+    v.z = dt * mtx.m[10];
   }
   AIVec n;
-  n.x = x - v.x;
-  n.y = y - v.y;
-  n.z = z - v.z;
+  n.x = pos.x - v.x;
+  n.y = pos.y - v.y;
+  n.z = pos.z - v.z;
   *(BugPitFloat *)&(&mtx.m[12])[0] = BugPitFloat(n.x);
   *(BugPitFloat *)&(&mtx.m[12])[1] = BugPitFloat(n.y);
   *(BugPitFloat *)&(&mtx.m[12])[2] = BugPitFloat(n.z);
   *(BugPitFloat *)&(&mtx.m[12])[3] = BugPitFloat(n.w);
-  if (h != 0) {
-    BugPitSeek(mtx.m[13], h[1]);
+  if (zone != 0) {
+    BugPitSeek(mtx.m[13], zone->pos.y);
   }
   mtx.m[3] = 0.0f;
   mtx.m[7] = 0.0f;
   mtx.m[11] = 0.0f;
   mtx.m[15] = 1.0f;
-  float w = best;
-  NuVec4Copy(&x, &mtx.m[12]);
-  best = w;
-  if (h != 0) {
-    BugPitSeek(y, h[1]);
+  float w = pos.w;
+  NuVec4Copy(&pos.x, &mtx.m[12]);
+  pos.w = w;
+  if (zone != 0) {
+    BugPitSeek(pos.y, zone->pos.y);
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x006bd510
-void BugPitFlowNode::FUN_006bd510(void *owner, float x, void *sp, float p5,
-                                  float scale) {
-  BugPitDrawPos *pos = (BugPitDrawPos *)this;
-  Unk006b94c0Grid *g = ((BugPitDrawOwner *)owner)->grid;
-  i32 i = g->IndexOfPos((const AIVec *)pos);
-  AIBugPitCell32 *cell = i >= 0 && i < g->cellCount ? g->cells + i : 0;
-  if ((cell != 0 ? *(i32 *)((char *)cell + 0x18) : 0) == -2) {
+void bugThing::CreepyCrawly::RenderBugs(BugPitData *pit, f32 unused,
+                                        nuhspecial_s &special, f32 frame,
+                                        f32 blend) {
+  BUGDENSITYZONE *cell = pit->density->At(pit->density->PosToIndex(pos));
+  if ((cell != 0 ? cell->hidden : 0) == -2) {
     return;
   }
-  if (scale > 0.0f) {
+  if (blend > 0.0f) {
     Unk6bd510Blk blk;
     memset(&blk, 0, sizeof(blk));
-    blk.idx = (i32)p5;
+    blk.idx = (i32)frame;
     i32 next = blk.idx + 1;
-    *(f32 *)&blk.f0 = 1.0f - (p5 - p5);
+    *(f32 *)&blk.f0 = 1.0f - (frame - frame);
     if (next >= 8) {
       next = 0;
     }
@@ -16026,7 +15448,7 @@ void BugPitFlowNode::FUN_006bd510(void *owner, float x, void *sp, float p5,
     SetRndrBlock((struct Blk8 *)&blk, 1);
   }
   BugPitDrawMtx mtx;
-  NuMtxSetRotationY((numtx_s *)&mtx, pos->rot + 0x8000);
+  NuMtxSetRotationY((numtx_s *)&mtx, yaw + 0x8000);
   f32 k = (f32)0.75;
   mtx.m[0] = mtx.m[0] * k;
   mtx.m[1] = mtx.m[1] * k;
@@ -16037,51 +15459,39 @@ void BugPitFlowNode::FUN_006bd510(void *owner, float x, void *sp, float p5,
   mtx.m[8] = mtx.m[8] * k;
   mtx.m[9] = mtx.m[9] * k;
   mtx.m[10] = k * mtx.m[10];
-  mtx.m[12] = pos->x;
-  mtx.m[13] = pos->y;
-  mtx.m[14] = pos->z;
+  mtx.m[12] = pos.x;
+  mtx.m[13] = pos.y;
+  mtx.m[14] = pos.z;
   mtx.m[3] = 0.0f;
   mtx.m[7] = 0.0f;
   mtx.m[11] = 0.0f;
   mtx.m[15] = 1.0f;
   if (cell == 0) {
-    NuSpecialDrawAt((nuhspecial_s *)sp, (numtx_s *)&mtx);
-  } else if ((*(u32 *)((char *)cell + 0x18) & (u32)pos) == 0) {
-    NuSpecialDrawAt((nuhspecial_s *)sp, (numtx_s *)&mtx);
+    NuSpecialDrawAt(&special, (numtx_s *)&mtx);
+  } else if ((cell->hidden & (u32)this) == 0) {
+    NuSpecialDrawAt(&special, (numtx_s *)&mtx);
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x006bd6c0
-void BugPitInitObj48::FUN_006bd6c0(float h) {
-  grid->owner = this;
-  ((AIBugPitGridInit *)grid)->InitCells();
-  int n = grid->height * grid->width;
+void bugThing::BugPitData::FixUpSplatterGrid(f32 terrain_offset) {
+  splatter->pit = this;
+  splatter->Init();
+  int n = splatter->height * splatter->width;
   for (int i = 0; i < n; i++) {
-    BugPitGrid48X *g = grid;
-    AIBugPitCell48 *cell;
-    if (i >= 0 && i < g->cellCount) {
-      cell = g->cells + i;
-    } else {
-      cell = 0;
-    }
-    if (cell == 0) {
+    BUGSPLATTERZONE *zone = splatter->At(i);
+    if (zone == 0) {
       continue;
     }
-    AIVec *c = &g->CellCenterOf(cell);
-    float *d = (float *)cell;
-    d[0] = c->x;
-    d[1] = c->y;
-    d[2] = c->z;
-    d[3] = c->w;
-    ((int *)cell)[5] = 0;
-    ((int *)cell)[10] = 0;
-    float lv = level;
-    d[1] = lv;
-    if (h != -1000.0) {
+    zone->pos = splatter->CalcCentrePos(zone);
+    zone->nearest_dark = 0;
+    zone->dark_steps = 0;
+    zone->pos.y = floor;
+    if (terrain_offset != -1000.0) {
       AIVec origin;
-      origin.x = d[0] + 0.0f;
-      origin.y = d[1] + 1.0;
-      origin.z = 0.0f + d[2];
+      origin.x = zone->pos.x + 0.0f;
+      origin.y = zone->pos.y + 1.0;
+      origin.z = 0.0f + zone->pos.z;
       AIVec dir;
       dir.x = 0.0f;
       dir.y = -1.0f;
@@ -16091,252 +15501,134 @@ void BugPitInitObj48::FUN_006bd6c0(float h) {
       BugPitV3 r;
       if (NewRayCast(&o2, &d2, 4.0f, 0)) {
         NuVecAdd((nuvec_s *)&r, (nuvec_s *)&o2, (nuvec_s *)&d2);
-        d[1] = r.y + h;
+        zone->pos.y = r.y + terrain_offset;
       }
     }
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x006bd840
-void BugPitInitObj::FUN_006bd840(int arg) {
-  grid->arg = arg;
-  grid->owner = this;
-  int n = grid->height * grid->width;
+void bugThing::BugPitData::FixUpDensityGrid(i32 distance_clip) {
+  density->distance_clip = distance_clip;
+  density->pit = this;
+  int n = density->height * density->width;
   for (int i = 0; i < n; i++) {
-    BugPitGridX *g = grid;
-    AIBugPitCell32 *cell;
-    if (i >= 0 && i < g->cellCount) {
-      cell = g->cells + i;
-    } else {
-      cell = 0;
-    }
-    AIVec *c = &g->CellCenterOf(cell);
-    AIVec *d = (AIVec *)cell;
-    d->x = c->x;
-    d->y = c->y;
-    d->z = c->z;
-    d->w = c->w;
-    ((float *)cell)[1] = level;
-    cell->cur = 0;
-    cell->next = 0;
+    BUGDENSITYZONE *zone = density->At(i);
+    zone->pos = density->CalcCentrePos(zone);
+    zone->pos.y = floor;
+    zone->bugs = 0;
+    zone->next_bugs = 0;
   }
 }
 
-struct BugPitNode {
-  BugPitNode *next;
-  char pad[0xb0];
-  BugPitCallee *obj;
-};
-struct BugPitList {
-  BugPitNode *head;
-  void FUN_006bd8f0(int a, float b, float c);
-};
-
 // FUNCTION: LEGOBATMAN 0x006bd8f0
-void BugPitList::FUN_006bd8f0(int a, float b, float c) {
-  for (BugPitNode *n = head; n; n = n->next) {
-    n->obj->FUN_006b8ed0(a, b, c);
+void bugThing::BugPitList::AddLight(AIVec &at, f32 radius, f32 light) {
+  for (BugPitData *pit = First(); pit; pit = pit->Next()) {
+    pit->AddLight(at, radius, light);
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x006bd930
-void BugPitDrawPos::DrawAt(void *sp, BugPitDrawOwner *owner) {
-  Unk006b94c0Grid *g = owner->grid;
-  int i = g->IndexOfPos((const AIVec *)this);
-  AIBugPitCell32 *cell = (i >= 0 && i < g->cellCount) ? g->cells + i : 0;
-  if (!cell || !(*(unsigned *)((char *)cell + 0x18) & (unsigned)this)) {
+void bugThing::CreepyCrawly::Render(nuhspecial_s &special, BugPitData *pit) {
+  BUGDENSITYZONE *cell = pit->density->At(pit->density->PosToIndex(pos));
+  if (!cell || !(cell->hidden & (u32)this)) {
     BugPitDrawMtx mtx;
-    NuMtxSetRotationY((numtx_s *)&mtx, rot + 0x8000);
-    mtx.m[12] = x;
-    mtx.m[13] = y;
-    mtx.m[14] = z;
+    NuMtxSetRotationY((numtx_s *)&mtx, yaw + 0x8000);
+    mtx.m[12] = pos.x;
+    mtx.m[13] = pos.y;
+    mtx.m[14] = pos.z;
     mtx.m[3] = 0.0f;
     mtx.m[7] = 0.0f;
     mtx.m[11] = 0.0f;
     mtx.m[15] = 1.0f;
-    NuSpecialDrawAt((nuhspecial_s *)sp, (numtx_s *)&mtx);
+    NuSpecialDrawAt(&special, (numtx_s *)&mtx);
   }
 }
 
-struct BugPitG0 : AIBugPitGrid32 {};
-struct BugPitUpdater {
-  char pad0[0xb0];
-  BugPitG0 *g0;
-  AIBugPitGridProp *g1;
-  BugPitProcNode **lists;
-  char padbc[0xc8 - 0xbc];
-  int count;
-  char *specials;
-  char padd0[0xec - 0xd0];
-  float timer;
-  int f0;
-  int f4;
-  char padf8[0x114 - 0xf8];
-  int active;
-  void FUN_006bd9c0(int a0, BugPitUpdater **pp, int a2, float a3, float a4);
-  void FUN_006be420(BugPitDrawOwner **owner);
-};
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x006bd9c0
-void BugPitUpdater::FUN_006bd9c0(int a0, BugPitUpdater **pp, int a2, float a3,
-                                 float a4) {
-  *pp = this;
+void bugThing::BugPitData::Process(biospline_s *spline, BugPitData *&current,
+                                   cClipPlaneInfo *clip, f32 dark, f32 dt) {
+  current = this;
   if (active) {
-    float t = timer - a4;
+    float t = timer - dt;
     timer = t;
     if (t < 0.0f) {
       timer = 0.0f;
     }
-    g1->Propagate(a3);
-    g0->AdvanceCells();
-    ((BugPitView *)g0)->MarkVisible((BugPitFrustum *)a2);
+    splatter->Update(dark);
+    density->Update();
+    density->CalcVisible(clip);
   }
   for (int i = 0; i < count; i++) {
-    if (!NuSpecialExistsFn((nuhspecial_s *)(specials + i * 12))) {
+    if (!NuSpecialExistsFn(&specials[i])) {
       return;
     }
     if (active) {
-      for (BugPitProcNode *n = lists[i]; n; n = n->next) {
-        n->FUN_006bd2c0(*pp, a4, specials + i * 12);
+      for (CreepyCrawly *n = crawlies[i]; n; n = n->next) {
+        n->Process(current, dt, specials[i]);
       }
     }
   }
-  *pp = 0;
+  current = 0;
 }
 
-struct BugPitFlowOwner {
-  char pad0[0xb8];
-  BugPitFlowNode **lists;
-  float g[3];
-  int count;
-  char *specials;
-  char padd0[0xf0 - 0xd0];
-  int f0;
-  int f4;
-  char padf8[0x114 - 0xf8];
-  int active;
-  void FUN_006bdac0(int a0, BugPitFlowOwner **pp, float a2, float a3, float a4);
-};
-
 // FUNCTION: LEGOBATMAN 0x006bdac0
-void BugPitFlowOwner::FUN_006bdac0(int a0, BugPitFlowOwner **pp, float a2,
-                                   float a3, float a4) {
-  *pp = this;
-  float x = a3 * 3.0;
+void bugThing::BugPitData::RenderBugPit(biospline_s *spline,
+                                        BugPitData *&current, f32 unused,
+                                        f32 speed, f32 dt) {
+  current = this;
+  float x = speed * 3.0;
   for (int i = 0; i < count; i++) {
     int k = 0;
-    for (BugPitFlowNode *n = lists[i]; n; n = n->next) {
-      n->FUN_006bd510(*pp, x, specials + i * 12, g[k], a4);
+    for (CreepyCrawly *n = crawlies[i]; n; n = n->next) {
+      n->RenderBugs(current, x, specials[i], frames[k], dt);
       k++;
       if (k > 2)
         k = 0;
     }
   }
-  g[0] = g[0] + x * a4;
-  if (g[0] >= 8.0f)
-    g[0] = 0.0f;
-  g[1] = g[1] + x * a4;
-  if (g[1] >= 8.0f)
-    g[1] = 0.0f;
-  g[2] = g[2] + x * a4;
-  if (g[2] >= 8.0f)
-    g[2] = 0.0f;
+  frames[0] = frames[0] + x * dt;
+  if (frames[0] >= 8.0f)
+    frames[0] = 0.0f;
+  frames[1] = frames[1] + x * dt;
+  if (frames[1] >= 8.0f)
+    frames[1] = 0.0f;
+  frames[2] = frames[2] + x * dt;
+  if (frames[2] >= 8.0f)
+    frames[2] = 0.0f;
 }
-
-// Sets t's x and z to a's, scaled by s.
-#define BUG_PIT_SCALE_XZ(t, a, s)                                              \
-  {                                                                            \
-    f32 s_ = (s);                                                              \
-    (t).x = (a)->x * s_;                                                       \
-    (t).z = (a)->z * s_;                                                       \
-  }
 
 // FUNCTION: LEGOBATMAN 0x006bdbf0
-void __stdcall Unk_006bdbf0(i32 a, i32 b) {}
-
-struct Unk006bdc00 {
-  u8 pad0[0x4b0];
-  int f4b0;
-  void Update(int a0, BugPitUpdater *u, float a3, float a4);
-};
+void bugThing::BugPitData::DebugDraw(biospline_s *spline, f32 unused) {}
 
 // FUNCTION: LEGOBATMAN 0x006bdc00
-void Unk006bdc00::Update(int a0, BugPitUpdater *u, float a3, float a4) {
-  if (u->f4 && u->f0 && a0) {
-    u->FUN_006bd9c0(a0, (BugPitUpdater **)this, (int)&f4b0, a3, a4);
+void bugThing::BugPitSpecialProcessFunc(biospline_s *spline, void *pit_,
+                                        f32 dark, f32 dt) {
+  BugPitData *pit = (BugPitData *)pit_;
+  if (pit->in_range && pit->ready && spline) {
+    pit->Process(spline, current, &clip, dark, dt);
   }
-  u->active = 0;
+  pit->active = 0;
 }
-
-struct Unk006bdc50 {
-  void Update(int a0, BugPitFlowOwner *u, float a2, float a3, float a4);
-};
 
 // FUNCTION: LEGOBATMAN 0x006bdc50
-void Unk006bdc50::Update(int a0, BugPitFlowOwner *u, float a2, float a3,
-                         float a4) {
-  if (u->f4 && u->f0 && a0) {
-    u->FUN_006bdac0(a0, (BugPitFlowOwner **)this, a2, a3, a4);
+void bugThing::BugPitSpecialRenderFunc(biospline_s *spline, void *pit_,
+                                       f32 unused, f32 speed, f32 dt) {
+  BugPitData *pit = (BugPitData *)pit_;
+  if (pit->in_range && pit->ready && spline) {
+    pit->RenderBugPit(spline, current, unused, speed, dt);
   }
-  u->active = 0;
+  pit->active = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006bdca0
-BugPitGrid48Full::BugPitGrid48Full(f32 cell, const AIVec *a, const AIVec *b,
-                                   char clampFlag)
-    : BugPitGrid48Init(cell, clampFlag) {
-  AIVec t;
-  BUG_PIT_SCALE_XZ(t, a, invCellSize);
-  f32 fx = Unk_Floorf_006a1670(t.x);
-  f32 fz = Unk_Floorf_006a1670(t.z);
-  f32 s = cellSize;
-  originX = s * fx;
-  originZ = s * fz;
-  originY = 1.0f;
-  BUG_PIT_SCALE_XZ(t, b, invCellSize);
-  width = (int)(t.x + 1.0f - fx);
-  height = (int)(t.z + 1.0f - fz);
-  cellCount = height * width + (clamp == 0);
-  cells = (AIBugPitCell48 *)buf.Allocate(cellCount * 0x30);
-  memset(cells, 0, cellCount * 0x30);
-}
-
-// FUNCTION: LEGOBATMAN 0x006bde60
-void AIBugPitOwnerA::Release() {
-  if (owned) {
-    g_memPool->Release((ChainNodeB *)data, size, 0);
-    data = 0;
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x006bde90
-BugPitGrid32Full::BugPitGrid32Full(f32 cell, const AIVec *a, const AIVec *b,
-                                   char clampFlag)
-    : BugPitGrid32Init(cell, clampFlag) {
-  AIVec t;
-  BUG_PIT_SCALE_XZ(t, a, invCellSize);
-  f32 fx = Unk_Floorf_006a1670(t.x);
-  f32 fz = Unk_Floorf_006a1670(t.z);
-  f32 s = cellSize;
-  originX = s * fx;
-  originZ = s * fz;
-  originY = 1.0f;
-  BUG_PIT_SCALE_XZ(t, b, invCellSize);
-  width = (int)(t.x + 1.0f - fx);
-  height = (int)(t.z + 1.0f - fz);
-  cellCount = height * width + (clamp == 0);
-  cells = (AIBugPitCell32 *)buf.Allocate(cellCount << 5);
-  memset(cells, 0, cellCount << 5);
-}
-
-// FUNCTION: LEGOBATMAN 0x006be050
-void AIBugPitOwnerB::Release() {
-  if (owned) {
-    g_memPool->Release((ChainNodeB *)data, size, 0);
-    data = 0;
-  }
-}
+// clang-format off
+// SYNTHETIC: LEGOBATMAN 0x006bdca0 BattleGrid<struct bugThing::BUGSPLATTERZONE>::BattleGrid<struct bugThing::BUGSPLATTERZONE>
+// SYNTHETIC: LEGOBATMAN 0x006bde60 BattleGrid<struct bugThing::BUGSPLATTERZONE>::~BattleGrid<struct bugThing::BUGSPLATTERZONE>
+// SYNTHETIC: LEGOBATMAN 0x006bde90 BattleGrid<struct bugThing::BUGDENSITYZONE>::BattleGrid<struct bugThing::BUGDENSITYZONE>
+// SYNTHETIC: LEGOBATMAN 0x006be050 BattleGrid<struct bugThing::BUGDENSITYZONE>::~BattleGrid<struct bugThing::BUGDENSITYZONE>
+// clang-format on
 
 // Script condition inits (saga aisys.cpp), reached through the condition
 // keyword table.
@@ -16345,167 +15637,19 @@ AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
 struct AILOCATOR_s *AIPathFindLocator(AISYS_s *aisys, char *name);
 AIPATHNODE_s *AIPathFindNode(AISYS_s *system, AIPATH_s *path, char *name);
 
-struct Unk006be150 {
-  char pad0[4];
-  BugPitList inner;
-  void FUN_006be150(i32 a, f32 b, f32 c);
-};
-
 // GLOBAL: LEGOBATMAN 0x00854398
 // GLOBAL: LEGOBATMAN 0x008543a4
-struct BugPitData {
-  BugPitData *next;
-  BugPitData *prev;
-  u8 pad8[0x10 - 8];
-  Unk6b15b0 spline;
-  u8 pad_a0[0xb0 - 0x10 - sizeof(Unk6b15b0)];
-  BugPitGrid32Full *density;
-  BugPitGrid48Full *splatter;
-  void **cells;
-  f32 f_bc;
-  f32 f_c0;
-  f32 f_c4;
-  i32 cellCount;
-  void *aux;
-  f32 v[4];
-  i32 failed;
-  i32 placed;
-  i32 rejected;
-  f32 tolerance;
-  i32 ready;
-  u8 padf4[0xf8 - 0xf4];
-  f32 level;
-  i32 f_fc;
-  f32 f_100;
-  f32 f_104;
-  f32 f_108;
-  f32 f_10c;
-  f32 f_110;
-  i32 f_114;
-
-  void Init(struct biospline_s *spline, f32 densityCell, f32 splatterCell,
-            char *names, i32 a18, f32 a1c, f32 a20, f32 level, f32 a28, f32 a2c,
-            f32 a30, i32 noLevel, struct nugscn_s **scenes, i32 a3c, i32 a40);
-  void InitCreepyCrawlies(struct biospline_s *spline, char *names,
-                          struct nugscn_s **scenes, i32 count);
-};
-
-struct BugPitDensityGrid : BugPitGrid32Full {
-  BugPitDensityGrid(f32 cell, const AIVec *a, const AIVec *b, char clampFlag);
-};
-struct BugPitSplatterGrid : BugPitGrid48Full {
-  BugPitSplatterGrid(f32 cell, const AIVec *a, const AIVec *b, char clampFlag);
-};
-
 // FUNCTION: LEGOBATMAN 0x006be080
-BugPitSplatterGrid::BugPitSplatterGrid(f32 cell, const AIVec *a, const AIVec *b,
-                                       char clampFlag)
-    : BugPitGrid48Full(cell, a, b, clampFlag) {}
+bugThing::BugPitSplatterGrid::BugPitSplatterGrid(f32 cell, const AIVec &lo,
+                                                 const AIVec &hi, bool clamped)
+    : BattleGrid<BUGSPLATTERZONE>(cell, lo, hi, clamped) {}
 
 // FUNCTION: LEGOBATMAN 0x006be0b0
-BugPitDensityGrid::BugPitDensityGrid(f32 cell, const AIVec *a, const AIVec *b,
-                                     char clampFlag)
-    : BugPitGrid32Full(cell, a, b, clampFlag) {}
-
-struct BugPitCrawly {
-  f32 x;
-  f32 y;
-  f32 z;
-  f32 range;
-  f32 px;
-  f32 pz;
-  u8 pad18[2];
-  u16 w1a;
-  BugPitCrawly *next;
-};
+bugThing::BugPitDensityGrid::BugPitDensityGrid(f32 cell, const AIVec &lo,
+                                               const AIVec &hi, bool clamped)
+    : BattleGrid<BUGDENSITYZONE>(cell, lo, hi, clamped) {}
 
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
-
-// FUNCTION: LEGOBATMAN 0x006b1220
-void BugPitData::InitCreepyCrawlies(struct biospline_s *sp, char *name,
-                                    struct nugscn_s **scenes, i32 count) {
-  cellCount = count;
-  aux = g_memPool->Alloc(count * 12, 1,
-                         (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.cpp",
-                         0x1da);
-  for (i32 i = 0; i < cellCount; i++) {
-    NuSpecialFind(scenes[i], (struct nuhspecial_s *)((char *)aux + i * 12),
-                  name, 0);
-  }
-  i32 idx = 0;
-  failed = 0;
-  placed = 0;
-  rejected = 0;
-  cells = 0;
-  Unk6b15b0 *box = &spline;
-  if (box) {
-    cells = (void **)g_memPool->Alloc(
-        cellCount * 4, 1, (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.cpp",
-        0x1f2);
-    for (i32 j = 0; j < density->height; j++) {
-      AIVec mn;
-      AIVec mx;
-      mn.z = j * density->cellSize + density->originZ;
-      mx.z = (j + 1) * density->cellSize + density->originZ;
-      for (i32 k = 0; k < density->width; k++) {
-        mn.x = k * density->cellSize + density->originX;
-        mx.x = (k + 1) * density->cellSize + density->originX;
-        for (i32 m = 0; m < f_fc; m++) {
-          f32 pz = NuRandFloat() * (f32)((mx.z - mn.z) + (f64)0.1f) + mn.z;
-          if (pz < mn.z) {
-            pz = mn.z;
-          }
-          if (pz > mx.z) {
-            pz = mx.z;
-          }
-          f32 px = NuRandFloat() * (f32)((mx.x - mn.x) + (f64)0.1f) + mn.x;
-          if (px < mn.x) {
-            px = mn.x;
-          }
-          if (px > mx.x) {
-            px = mx.x;
-          }
-          AIVec p;
-          p.w = 1.0f;
-          p.x = px;
-          p.y = level;
-          p.z = pz;
-          if (p.x > box->f[0] && p.x < box->f[4] && p.y > box->f[1] &&
-                      p.y < box->f[5] && p.z > box->f[2] && p.z < box->f[6]
-                  ? FUN_006b00e0((BugPitPoly4 *)box->d[0], box->b,
-                                 (BugPitLerpVec *)&p)
-                  : 0) {
-            BugPitCrawly *c = (BugPitCrawly *)g_memPool->Alloc(
-                0x20, 1, (i32) "CreepyCrawly", 0);
-            if (c) {
-              c->w1a = 0;
-              c->x = px;
-              idx++;
-              c->y = p.y;
-              c->z = pz;
-              c->px = px;
-              c->pz = pz;
-              c->range = 3.4028234e38f;
-              c->next = (BugPitCrawly *)cells[idx - 1];
-              cells[idx - 1] = c;
-              placed++;
-              if (idx >= cellCount) {
-                idx = 0;
-              }
-            } else {
-              failed++;
-            }
-          } else {
-            rejected++;
-          }
-        }
-      }
-    }
-    if (failed != 0) {
-      AIDebugUnk006a10b0();
-    }
-  }
-}
 
 // FUNCTION: LEGOBATMAN 0x006b71e0
 void AIFormationFollow(AIPACKET_s *packet) {
@@ -16582,26 +15726,28 @@ i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *processor_,
 }
 
 // FUNCTION: LEGOBATMAN 0x006be150
-void Unk006be150::FUN_006be150(i32 a, f32 b, f32 c) {
-  inner.FUN_006bd8f0(a, b, c);
+void bugThing::BugPitAddLight(AIVec &at, f32 radius, f32 light) {
+  pits.AddLight(at, radius, light);
 }
 
 // FUNCTION: LEGOBATMAN 0x006be180
-void BugPitData::Init(struct biospline_s *sp, f32 densityCell, f32 splatterCell,
-                      char *names, i32 a18, f32 a1c, f32 a20, f32 lvl, f32 a28,
-                      f32 a2c, f32 a30, i32 noLevel, struct nugscn_s **scenes,
-                      i32 a3c, i32 a40) {
+void bugThing::BugPitData::Init(biospline_s *spline_, f32 density_cell,
+                                f32 splatter_cell, char *name,
+                                i32 bugs_per_cell_, f32 scale_, f32 spread_,
+                                f32 terrain_offset, f32 active_dist,
+                                f32 active_z_min_, f32 active_z_max_, i32 flat,
+                                nugscn_s **scenes, i32 scene_count,
+                                i32 distance_clip) {
   ready = 0;
-  if (sp == 0) {
+  if (spline_ == 0) {
     return;
   }
-  f32 *s = (f32 *)sp;
-  level = s[9];
-  if (lvl != -1000.0) {
+  floor = spline_->centre.y;
+  if (terrain_offset != -1000.0) {
     AIVec origin;
-    origin.x = s[8] + 0.0f;
-    origin.y = s[9] + 1.0;
-    origin.z = 0.0f + s[10];
+    origin.x = spline_->centre.x + 0.0f;
+    origin.y = spline_->centre.y + 1.0;
+    origin.z = 0.0f + spline_->centre.z;
     AIVec dir;
     dir.x = 0.0f;
     dir.y = -1.0f;
@@ -16611,99 +15757,69 @@ void BugPitData::Init(struct biospline_s *sp, f32 densityCell, f32 splatterCell,
     BugPitV3 r;
     if (NewRayCast(&o2, &d2, 4.0f, 0)) {
       NuVecAdd((nuvec_s *)&r, (nuvec_s *)&o2, (nuvec_s *)&d2);
-      level = r.y + lvl;
+      floor = r.y + terrain_offset;
     }
   }
-  v[0] = s[8];
-  v[1] = s[9];
-  v[2] = s[10];
-  v[3] = s[11];
-  v[1] = level;
-  tolerance = 2.0f;
-  spline = *(Unk6b15b0 *)sp;
-  f_108 = a28 * a28;
-  f_fc = a18;
-  f_10c = a2c;
-  f_110 = a30;
-  f_100 = a1c;
-  f_104 = a20;
+  pos.x = spline_->centre.x;
+  pos.y = spline_->centre.y;
+  pos.z = spline_->centre.z;
+  pos.w = spline_->centre.w;
+  pos.y = floor;
+  timer = 2.0f;
+  spline = *spline_;
+  active_dist_sq = active_dist * active_dist;
+  bugs_per_cell = bugs_per_cell_;
+  active_z_min = active_z_min_;
+  active_z_max = active_z_max_;
+  scale = scale_;
+  spread = spread_;
   density =
-      new BugPitDensityGrid(densityCell, (AIVec *)sp, (AIVec *)(s + 4), 1);
+      new BugPitDensityGrid(density_cell, spline_->min, spline_->max, true);
   if (density == 0) {
     return;
   }
-  ((BugPitInitObj *)this)->FUN_006bd840(a40);
+  FixUpDensityGrid(distance_clip);
   splatter =
-      new BugPitSplatterGrid(splatterCell, (AIVec *)sp, (AIVec *)(s + 4), 1);
+      new BugPitSplatterGrid(splatter_cell, spline_->min, spline_->max, true);
   if (splatter == 0) {
     return;
   }
   f32 h;
-  if (noLevel) {
+  if (flat) {
     h = -1000.0f;
   } else {
-    h = lvl;
+    h = terrain_offset;
   }
-  ((BugPitInitObj48 *)this)->FUN_006bd6c0(h);
-  InitCreepyCrawlies(sp, names, scenes, a3c);
-  f_114 = 0;
+  FixUpSplatterGrid(h);
+  InitCreepyCrawlies(spline_, name, scenes, scene_count);
+  active = 0;
   ready = 1;
 }
 
-int NuStrNICmp(const char *a, const char *b, int n);
-
-// List of BugPitData nodes (head/tail/count at 4/8/0xc) with the node pool
-// embedded at 0x1c.
-struct BugPitDataList {
-  u8 pad0[4];
-  BugPitData *head;
-  BugPitData *tail;
-  i32 count;
-  u8 pad10[0x1c - 0x10];
-
-  void SpecialParse(struct biospline_s *spline, void *unused, i32 argc,
-                    char **argv, void *&out, void *mtx,
-                    struct nugscn_s **scenes, i32 a8);
-  void DestroyNode(struct BugPitRawBlock *&blk, BugPitData *&node);
-  void SpecialParseOne(struct biospline_s *spline, void *unused, i32 argc,
-                       char **argv, void *&out, void *mtx,
-                       struct nugscn_s *scene);
-};
-
 // FUNCTION: LEGOBATMAN 0x006be420
-void BugPitUpdater::FUN_006be420(BugPitDrawOwner **owner) {
+void bugThing::BugPitData::Render(BugPitData *&current) {
   for (int i = 0; i < count; i++) {
-    if (NuSpecialExistsFn((nuhspecial_s *)(specials + i * 12))) {
-      for (BugPitProcNode *n = lists[i]; n; n = n->next) {
-        ((BugPitDrawPos *)n)->DrawAt(specials + i * 12, *owner);
+    if (NuSpecialExistsFn(&specials[i])) {
+      for (CreepyCrawly *n = crawlies[i]; n; n = n->next) {
+        n->Render(specials[i], current);
       }
     }
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x006be490
-void BugPitDataList::SpecialParse(struct biospline_s *spline, void *unused,
-                                  i32 argc, char **argv, void *&out, void *mtx,
-                                  struct nugscn_s **scenes, i32 a8) {
-  BugPitData *node =
-      (BugPitData *)((ChainOwnerB *)((char *)this + 0x1c))
-          ->Alloc(0x120, 1,
-                  (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.cpp", 0x38a);
-  out = node;
-  node->f_bc = 0.0f;
-  node->f_c0 = 1.0f;
-  node->next = 0;
-  node->f_c4 = 2.0f;
-  node->prev = tail;
-  if (tail) {
-    tail->next = node;
-  }
-  BugPitData *oldHead = head;
-  tail = node;
-  if (oldHead == 0) {
-    head = node;
-  }
-  count++;
+void bugThing::BugPitSpecialParseFunc(biospline_s *spline, void *unused,
+                                      i32 argc, char **argv, void *&pit,
+                                      AIMtx *mtx, nugscn_s **scenes,
+                                      i32 scene_count) {
+  BugPitData *node = (BugPitData *)memory._AllocPool(
+      sizeof(BugPitData), 1, SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.cpp",
+      0x38a);
+  pit = node;
+  node->frames[0] = 0.0f;
+  node->frames[1] = 1.0f;
+  node->frames[2] = 2.0f;
+  pits.InsertAfter(node, NULL);
   node->ready = 0;
   if (g_bugPitParseSkip) {
     return;
@@ -16742,169 +15858,59 @@ void BugPitDataList::SpecialParse(struct biospline_s *spline, void *unused,
     }
   }
   node->Init(spline, 1.0f, 0.5f, name, density, scale, spread, terrainOffset,
-             activeDist, zMin, zMax, flat, scenes, a8, clip);
+             activeDist, zMin, zMax, flat, scenes, scene_count, clip);
 }
 
-struct AIBugPitOwnerC {
-  unsigned char pad[0x2c];
-  void *data;
-  int size;
-  unsigned char owned;
-  void Release();
-};
-
-// FUNCTION: LEGOBATMAN 0x006be780
-void AIBugPitOwnerC::Release() {
-  if (owned) {
-    g_memPool->Release((ChainNodeB *)data, size, 0);
-    data = 0;
-  }
-}
-
-struct AIBugPitOwnerD {
-  unsigned char pad[0x2c];
-  void *data;
-  int size;
-  unsigned char owned;
-  void Release();
-};
-
-// FUNCTION: LEGOBATMAN 0x006be7b0
-void AIBugPitOwnerD::Release() {
-  if (owned) {
-    g_memPool->Release((ChainNodeB *)data, size, 0);
-    data = 0;
-  }
-}
+// clang-format off
+// SYNTHETIC: LEGOBATMAN 0x006be780 bugThing::BugPitSplatterGrid::~BugPitSplatterGrid
+// SYNTHETIC: LEGOBATMAN 0x006be7b0 bugThing::BugPitDensityGrid::~BugPitDensityGrid
+// SYNTHETIC: LEGOBATMAN 0x006be820 bugThing::BugPitSplatterGrid::`scalar deleting destructor'
+// SYNTHETIC: LEGOBATMAN 0x006be880 bugThing::BugPitDensityGrid::`scalar deleting destructor'
+// clang-format on
 
 // FUNCTION: LEGOBATMAN 0x006be7e0
-void BugPitDataList::SpecialParseOne(struct biospline_s *spline, void *unused,
-                                     i32 argc, char **argv, void *&out,
-                                     void *mtx, struct nugscn_s *scene) {
-  struct nugscn_s *scenes[1] = {scene};
-  SpecialParse(spline, unused, argc, argv, out, mtx, scenes, 1);
-}
-
-// Release() of a block of any size.
-#define POOL_FREE(pool, p, n)                                                  \
-  do {                                                                         \
-    ChainOwnerB *pl_ = (pool);                                                 \
-    void *b_ = (p);                                                            \
-    i32 n_ = (n);                                                              \
-    if (b_) {                                                                  \
-      i32 rounded_ = ((((n_ - 1) > 0 ? n_ - 1 : 0) / 32) + 1) * 32;            \
-      i32 bucket_ = (rounded_ - 1 > 0 ? rounded_ - 1 : 0) / 32;                \
-      pl_->Unlink((char *)b_, rounded_);                                       \
-      if (bucket_ < 0x8b) {                                                    \
-        *(ChainNodeB **)b_ = pl_->bucket[bucket_];                             \
-        pl_->bucket[bucket_] = (ChainNodeB *)b_;                               \
-        pl_->count++;                                                          \
-        pl_->bucket_count[bucket_]++;                                          \
-      } else {                                                                 \
-        i32 r_ = pl_->Fn590ca0((ChainNodeB *)b_, rounded_);                    \
-        if (r_ > pl_->peak) {                                                  \
-          pl_->peak = r_;                                                      \
-        }                                                                      \
-      }                                                                        \
-    }                                                                          \
-  } while (0)
-
-// AIBugPitBufferA::Release() as inlined into the grid deletes.
-#define BUF_RELEASE(buf)                                                       \
-  do {                                                                         \
-    AIBugPitBufferA *bf_ = &(buf);                                             \
-    if (bf_->owned) {                                                          \
-      g_memPool->Release((ChainNodeB *)bf_->data, bf_->size, 0);               \
-      bf_->data = 0;                                                           \
-    }                                                                          \
-  } while (0)
-
-struct Unk006be820 {
-  void *next;
-  char pad4[0x28];
-  AIBugPitBufferA buf;
-  __declspec(noinline) void *Destroy(unsigned int flags);
-};
-
-// FUNCTION: LEGOBATMAN 0x006be820
-void *Unk006be820::Destroy(unsigned int flags) {
-  BUF_RELEASE(buf);
-  if (flags & 1) {
-    ((ChainPool *)g_memPool)->Free(this, 0x60);
-  }
-  return this;
-}
-
-struct Unk006be880 {
-  void *next;
-  char pad4[0x28];
-  AIBugPitBufferA buf;
-  __declspec(noinline) void *Destroy(unsigned int flags);
-};
-
-struct BugPitRawBlock {
-  u8 pad0[0x30];
-  i32 size;
-};
-
-// FUNCTION: LEGOBATMAN 0x006be880
-void *Unk006be880::Destroy(unsigned int flags) {
-  BUF_RELEASE(buf);
-  if (flags & 1) {
-    ((ChainPool *)g_memPool)->Free(this, 0x60);
-  }
-  return this;
+void bugThing::BugPitSpecialParseFunc(biospline_s *spline, void *unused,
+                                      i32 argc, char **argv, void *&pit,
+                                      AIMtx *mtx, nugscn_s *scene) {
+  nugscn_s *scenes[1] = {scene};
+  BugPitSpecialParseFunc(spline, unused, argc, argv, pit, mtx, scenes, 1);
 }
 
 // FUNCTION: LEGOBATMAN 0x006be8e0
-void BugPitDataList::DestroyNode(BugPitRawBlock *&blk, BugPitData *&node) {
-  ChainOwnerB *saved = g_memPool;
-  ChainOwnerB *pool = (ChainOwnerB *)((char *)this + 0x1c);
-  g_memPool = pool;
-  BugPitData *n = node;
-  if (node) {
-    if (n->next) {
-      n->next->prev = n->prev;
-    } else {
-      tail = n->prev;
+void bugThing::BugPitSpecialEndFunc(biospline_s *&spline, void *&pit_) {
+  MemoryManager *saved = bugMemoryManager;
+  MemoryManager *pool = &memory;
+  bugMemoryManager = pool;
+  BugPitData *pit = (BugPitData *)pit_;
+  if (pit_) {
+    pits.Remove(pit);
+    if (pit->splatter) {
+      delete pit->splatter;
     }
-    if (n->prev) {
-      n->prev->next = n->next;
-    } else {
-      head = n->next;
+    if (pit->density) {
+      delete pit->density;
     }
-    n->next = 0;
-    n->prev = 0;
-    count--;
-    if (n->splatter) {
-      ((Unk006be820 *)n->splatter)->Destroy(1);
-    }
-    if (n->density) {
-      ((Unk006be880 *)n->density)->Destroy(1);
-    }
-    for (i32 i = 0; i < n->cellCount; i++) {
-      char *c = (char *)n->cells[i];
-      if (c) {
-        do {
-          char *nxt = *(char **)(c + 0x1c);
-          ((ChainPool *)g_memPool)->Free(c, 0x20);
-          c = nxt;
-        } while (c);
+    for (i32 i = 0; i < pit->count; i++) {
+      CreepyCrawly *bug = pit->crawlies[i];
+      while (bug) {
+        CreepyCrawly *next = bug->next;
+        delete bug;
+        bug = next;
       }
-      n->cells[i] = 0;
+      pit->crawlies[i] = 0;
     }
-    i32 cnt = n->cellCount;
-    POOL_FREE(pool, n->cells, cnt * 4);
-    POOL_FREE(pool, n->aux, cnt * 12);
-    ((ChainPool *)pool)->Free(node, 0x120);
-    node = 0;
+    i32 count = pit->count;
+    pool->FreePool(pit->crawlies, count * sizeof(CreepyCrawly *), false);
+    pool->FreePool(pit->specials, count * sizeof(nuhspecial_s), false);
+    pool->FreePool(pit_, sizeof(BugPitData), false);
+    pit_ = 0;
   }
-  if (blk) {
-    POOL_FREE(pool, blk, blk->size);
-    blk = 0;
-    pool->Fn591f90(0);
+  if (spline) {
+    pool->FreePool(spline, spline->size, false);
+    spline = 0;
+    pool->Defrag(0);
   }
-  g_memPool = saved;
+  bugMemoryManager = saved;
 }
 
 // FUNCTION: LEGOBATMAN 0x006bec10
