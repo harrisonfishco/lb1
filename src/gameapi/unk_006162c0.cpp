@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../batman/leveldata_unk.h"
+#include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -15,28 +16,27 @@
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
 #include "gizmo_unk.h"
+#include "minicam_unk.h"
 #include "playerprogress_unk.h"
 #include <stddef.h>
 extern nuvec_s v000;
 struct MINICAM_SUBTITLE_s {
-  i16 id; // 0x00
-  u8 b2;  // 0x02
-  u8 b3;  // 0x03
-  u8 b4;  // 0x04
-  u8 b5;  // 0x05
-  u8 b6;  // 0x06
+  i16 id;   // 0x00
+  u8 r;     // 0x02
+  u8 g;     // 0x03
+  u8 b;     // 0x04
+  u8 a;     // 0x05
+  u8 align; // 0x06
   u8 pad7;
-  f32 start;  // 0x08
-  f32 end;    // 0x0c
-  f32 f10[6]; // 0x10
+  f32 start;     // 0x08
+  f32 end;       // 0x0c
+  f32 x;         // 0x10
+  f32 y;         // 0x14
+  f32 scale_x;   // 0x18
+  f32 scale_y;   // 0x1c
+  f32 fit_width; // 0x20
+  f32 fade_time; // 0x24
 };
-// TCS layout, from saga-pc nu2api/nu3d/nuspline.h
-typedef struct nugspline_s { // size 0xc
-  i16 length;                // 0x0
-  i16 pt_size;               // 0x2
-  char *name;                // 0x4
-  NUVEC *pts;                // 0x8
-} NUGSPLINE;
 // TCS layout, from saga-pc legoapi/cutscenes/minicamcut.h
 typedef struct MINICAM_COMMAND { // size 0x1c
   i32 type;                      // 0x00
@@ -82,7 +82,7 @@ typedef union MINICAM { // size 0x540
     NUVEC focus_offset;              // 0x50c
     NUVEC target;                    // 0x518
     NUVEC position;                  // 0x524
-    NUGSPLINE *position_spline;      // 0x530
+    nugspline_s *position_spline;    // 0x530
     f32 delta_time;                  // 0x534
     f32 duration;                    // 0x538
     f32 elapsed_time;                // 0x53c
@@ -116,19 +116,6 @@ nuvec_s *g_unk00acb698p = 0;
 u16 g_unk00acb6a0[2] = {0};
 
 struct nugspline_s;
-
-struct MINICAM_ADDSUBTITLE_s {
-  i16 id;     // 0x00
-  u8 b2;      // 0x02
-  u8 b3;      // 0x03
-  u8 b4;      // 0x04
-  u8 b5;      // 0x05
-  u8 b6;      // 0x06
-  u8 flags;   // 0x07, 1/2: start/end times are relative
-  f32 start;  // 0x08
-  f32 end;    // 0x0c
-  f32 f10[6]; // 0x10
-};
 
 #define MINICAM_COMMAND_SPLINE 17
 
@@ -202,11 +189,11 @@ void Minicam_AddSubtitle(const MINICAM_ADDSUBTITLE_s *add) {
   if (add != 0 && add->id != -1 && MiniCam.subtitle_count < 8) {
     MINICAM_SUBTITLE_s *sub = &MiniCam.subtitles[MiniCam.subtitle_count];
     sub->id = add->id;
-    sub->b2 = add->b2;
-    sub->b3 = add->b3;
-    sub->b4 = add->b4;
-    sub->b5 = add->b5;
-    sub->b6 = add->b6;
+    sub->r = add->r;
+    sub->g = add->g;
+    sub->b = add->b;
+    sub->a = add->a;
+    sub->align = add->align;
     sub->id = add->id;
     if (add->flags & 1)
       sub->start = add->start + MiniCam.elapsed_time;
@@ -216,12 +203,12 @@ void Minicam_AddSubtitle(const MINICAM_ADDSUBTITLE_s *add) {
       sub->end = add->end + MiniCam.elapsed_time;
     else
       sub->end = add->end;
-    sub->f10[0] = add->f10[0];
-    sub->f10[1] = add->f10[1];
-    sub->f10[2] = add->f10[2];
-    sub->f10[3] = add->f10[3];
-    sub->f10[4] = add->f10[4];
-    sub->f10[5] = add->f10[5];
+    sub->x = add->x;
+    sub->y = add->y;
+    sub->scale_x = add->scale_x;
+    sub->scale_y = add->scale_y;
+    sub->fit_width = add->fit_width;
+    sub->fade_time = add->fade_time;
     MiniCam.subtitle_count++;
   }
 }
@@ -367,20 +354,20 @@ void FUN_00616870(void) {
     if (sub->id != -1 && MiniCam.elapsed_time >= sub->start &&
         MiniCam.elapsed_time <= sub->end) {
       f32 alpha = 1.0f;
-      if (sub->f10[5] > 0.0f) {
-        f32 fade = sub->start + sub->f10[5];
+      if (sub->fade_time > 0.0f) {
+        f32 fade = sub->start + sub->fade_time;
         if (MiniCam.elapsed_time < fade) {
           alpha = (MiniCam.elapsed_time - sub->start) / (fade - sub->start);
         } else {
-          fade = sub->end - sub->f10[5];
+          fade = sub->end - sub->fade_time;
           if (MiniCam.elapsed_time > fade) {
             alpha = 1.0f - (MiniCam.elapsed_time - fade) / (sub->end - fade);
           }
         }
       }
-      SmartTextEx(TTab[sub->id], sub->f10[0], sub->f10[1], 1.0f, sub->f10[2],
-                  sub->f10[3], 1.0f, sub->b6, sub->b2, sub->b3, sub->b4,
-                  sub->f10[4], 1, 0, 0, (i32)((f32)sub->b5 * alpha));
+      SmartTextEx(TTab[sub->id], sub->x, sub->y, 1.0f, sub->scale_x,
+                  sub->scale_y, 1.0f, sub->align, sub->r, sub->g, sub->b,
+                  sub->fit_width, 1, 0, 0, (i32)((f32)sub->a * alpha));
     }
   }
 }
@@ -661,7 +648,7 @@ void Minicam_Update(void) {
       break;
     case 17:
       MiniCam.position_spline =
-          (NUGSPLINE *)MiniCam.commands[MiniCam.current_command].target;
+          (nugspline_s *)MiniCam.commands[MiniCam.current_command].target;
       ++MiniCam.current_command;
       break;
     default:

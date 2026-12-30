@@ -5,6 +5,7 @@
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/apichar_unk.h"
 #include "../gameapi/arcade_unk.h"
+#include "../gameapi/area_unk.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/edata_unk.h"
 #include "../gameapi/emptystring_unk.h"
@@ -370,10 +371,6 @@ struct Unk4a84c0Model {
   i32 pad8;
   i32 *anims;
 };
-struct AREAFIXUP {
-  char *name;
-  void *area;
-};
 struct Unk009cac90Area;
 struct CableWorldInner;
 extern Unk4a6580Area *g_unk00aca564;
@@ -722,38 +719,38 @@ LEVELFIXUP LevelFixupTable[70] = {
       (LEVELFIXUPFN)Unk_005014a0}},
     {NULL}};
 AREAFIXUP g_unk00940990[36] = {{"main_intro", &g_unk00aca568},
-                               {"batcave", &g_unk00aca564},
+                               {"batcave", (AREADATA **)&g_unk00aca564},
                                {"gothamstreets", &AREA_9ca8d0},
                                {"factory", &AREA_9ca8d4},
                                {"streetschase", &g_unk009ca8d8},
                                {"botanicgardens", &AREA_9ca8dc},
                                {"fortblox", &AREA_9ca8e0},
-                               {"rooftops", &g_unk009ca8e4},
-                               {"theharbour", &AREA_9ca8e8},
+                               {"rooftops", (AREADATA **)&g_unk009ca8e4},
+                               {"theharbour", (AREADATA **)&AREA_9ca8e8},
                                {"sewers", &AREA_9ca8ec},
                                {"zoo", &AREA_9ca8f0},
                                {"arctic", &AREA_9ca8f4},
                                {"chemicalworks", &AREA_9ca8f8},
                                {"fairground", &AREA_9ca8fc},
-                               {"rooftopflight", &AREA_9ca900},
-                               {"slums", &g_unk009ca904},
+                               {"rooftopflight", (AREADATA **)&AREA_9ca900},
+                               {"slums", (AREADATA **)&g_unk009ca904},
                                {"cathedral", &AREA_9ca908},
                                {"evilstreets", &AREA_9ca90c},
-                               {"evilicecream", &g_unk009ca910},
+                               {"evilicecream", (AREADATA **)&g_unk009ca910},
                                {"botanicvillain", &AREA_9ca914},
                                {"waynevillain", &AREA_9ca918},
                                {"fortbloxvillain", &AREA_9ca91c},
                                {"evil_docks", &AREA_9ca920},
                                {"roofbottoms", &AREA_9ca924},
-                               {"evilharbour", &AREA_9ca928},
+                               {"evilharbour", (AREADATA **)&AREA_9ca928},
                                {"nastysewers", &AREA_9ca92c},
                                {"evilarctic", &AREA_9ca930},
-                               {"fairgroundbad", &g_unk009ca934},
-                               {"flight", &AREA_9ca938},
+                               {"fairgroundbad", (AREADATA **)&g_unk009ca934},
+                               {"flight", (AREADATA **)&AREA_9ca938},
                                {"gallery", &AREA_9ca93c},
                                {"evilslums", &AREA_9ca940},
                                {"evilcathedral", &AREA_9ca944},
-                               {"gameoutro", &g_unkaca56c},
+                               {"gameoutro", (AREADATA **)&g_unkaca56c},
                                {"WayneManor", &AREA_9ca948},
                                {"ArkhamAsylum", &AREA_9ca94c}};
 f32 g_unk00940ee0 = 0.5f;
@@ -4125,7 +4122,6 @@ void FUN_004ab800(LEVELDATA_s *level) {
   level->lateral_slide_speed = 1.0f;
 }
 
-struct AREAFIXUP;
 void Areas_FixUp(AREAFIXUP *fixup);
 struct Unk4a6580Area;
 void FUN_004ab9d0() { Areas_FixUp(g_unk00940990); }

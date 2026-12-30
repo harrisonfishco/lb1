@@ -21,39 +21,6 @@ f32 NuFParGetFloat(NUFPAR *parser);
 struct GIZMOSYS_s;
 i32 GizmoGetTypeIDByName(GIZMOSYS_s *gizmo_sys, char *name);
 
-struct FLOWBOX_s {
-  u8 pad0[3];
-  u8 type;       // 0x3
-  u8 runtime_id; // 0x4
-  u8 pad5[0xa - 0x5];
-  union {
-    u16 state_flags; // 0xa
-
-    struct {
-      u16 enabled : 1;           // 0x0a:0
-      u16 finished : 1;          // 0x0a:1
-      u16 start_invisible : 1;   // 0x0a:2
-      u16 end_invisible : 1;     // 0x0a:3
-      u16 end_deactivated : 1;   // 0x0a:4
-      u16 latched : 1;           // 0x0a:5
-      u16 reverse : 1;           // 0x0a:6
-      u16 reverse_invisible : 1; // 0x0a:7
-      u16 triggered : 1;         // 0x0a:8
-      u16 monitor_inputs : 1;    // 0x0a:9
-      u16 output_state : 1;      // 0x0a:10
-      u16 unk0b : 1;             // 0x0a:11
-      u16 output_only : 1;       // 0x0a:12
-      u16 story_mode : 1;        // 0x0a:13
-      u16 freeplay : 1;          // 0x0a:14
-    };
-  };
-  union {
-    void *data;                      // 0xc
-    u8 *condition_data;              // 0xc
-    struct FLOWBOXACTION_s *actions; // 0xc
-  };
-};
-
 struct FLOWCONDITIONTYPE {
   i32 type;
   char *name;
@@ -175,7 +142,7 @@ static VARIPTR *load_endbuff = 0;
 extern "C" extern "C" GIZACTIONDEFN_s *gizactiondefs = 0;
 static GIZFLOW_s *load_gizflow = 0;
 static i32 load_nflowboxes = 0;
-static FLOWBOX_s *load_flowbox = 0;
+static FLOWBOX *load_flowbox = 0;
 static i32 load_nparents = 0;
 static i32 load_nchildren = 0;
 
@@ -768,32 +735,32 @@ void GizFlowConfigFlowBox(NUFPAR *parser) {
   NuFParPopCom(parser);
   if (load_gizflow != NULL && load_flowbox != NULL) {
     if (load_nparents != 0) {
-      ((FLOWBOX *)load_flowbox)->parent_count = load_nparents;
-      ((FLOWBOX *)load_flowbox)->parents = (FLOWBOX **)GizmoBufferAlloc(
+      load_flowbox->parent_count = load_nparents;
+      load_flowbox->parents = (FLOWBOX **)GizmoBufferAlloc(
           load_buff, load_endbuff, load_nparents * sizeof(FLOWBOX *));
-      ((FLOWBOX *)load_flowbox)->output_indices =
+      load_flowbox->output_indices =
           (u8 *)GizmoBufferAlloc(load_buff, load_endbuff, load_nparents);
-      for (i = 0; i < ((FLOWBOX *)load_flowbox)->parent_count; ++i) {
-        ((FLOWBOX *)load_flowbox)->parents[i] =
+      for (i = 0; i < load_flowbox->parent_count; ++i) {
+        load_flowbox->parents[i] =
             &((GIZFLOW *)load_gizflow)->flowboxes[load_parents[i]];
-        ((FLOWBOX *)load_flowbox)->output_indices[i] = load_parent_output_ix[i];
+        load_flowbox->output_indices[i] = load_parent_output_ix[i];
       }
     }
     if (load_nchildren != 0) {
-      ((FLOWBOX *)load_flowbox)->child_count = load_nchildren;
-      ((FLOWBOX *)load_flowbox)->children = (FLOWBOX **)GizmoBufferAlloc(
+      load_flowbox->child_count = load_nchildren;
+      load_flowbox->children = (FLOWBOX **)GizmoBufferAlloc(
           load_buff, load_endbuff, load_nchildren * sizeof(FLOWBOX *));
-      for (i = 0; i < ((FLOWBOX *)load_flowbox)->child_count; ++i) {
-        ((FLOWBOX *)load_flowbox)->children[i] =
+      for (i = 0; i < load_flowbox->child_count; ++i) {
+        load_flowbox->children[i] =
             &((GIZFLOW *)load_gizflow)->flowboxes[load_children[i]];
       }
     }
-    ((FLOWBOX *)load_flowbox)->name = (char *)GizmoBufferAlloc(
-        load_buff, load_endbuff, strlen(load_name) + 1);
-    NuStrCpy(((FLOWBOX *)load_flowbox)->name, load_name);
+    load_flowbox->name = (char *)GizmoBufferAlloc(load_buff, load_endbuff,
+                                                  strlen(load_name) + 1);
+    NuStrCpy(load_flowbox->name, load_name);
   }
   --load_nflowboxes;
-  load_flowbox = (FLOWBOX_s *)((FLOWBOX *)load_flowbox + 1);
+  load_flowbox = load_flowbox + 1;
 }
 
 void xParent(NUFPAR *parser) {
@@ -960,7 +927,7 @@ void xName(NUFPAR *parser) {
 void xNumGizmos(NUFPAR *parser) { load_numgizmos = NuFParGetInt(parser); }
 
 void xAIAssistID(NUFPAR *parser) {
-  load_flowbox->runtime_id = NuFParGetInt(parser);
+  load_flowbox->ai_trigger_group = NuFParGetInt(parser);
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -1168,7 +1135,7 @@ GIZFLOW *LoadGizFlow(void *world, void *gizmo_sys, char *path, VARIPTR *buffer,
           flow->flowboxes = (FLOWBOX *)GizmoBufferAlloc(
               load_buff, load_endbuff, load_nflowboxes * sizeof(FLOWBOX));
           load_gizflow = (GIZFLOW_s *)flow;
-          load_flowbox = (FLOWBOX_s *)flow->flowboxes;
+          load_flowbox = flow->flowboxes;
           NuFParPushCom(parser, cfgtab_git);
           while (NuFParGetLine(parser)) {
             NuFParGetWord(parser);

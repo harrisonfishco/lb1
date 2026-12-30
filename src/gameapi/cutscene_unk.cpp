@@ -15,6 +15,8 @@
 #include "../nu2api/numusic/numusic_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "area_unk.h"
+#include "cutscene/cutinfo_unk.h"
+#include "cutscene/cutload_unk.h"
 #include "cutscene/cutscene_types.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
@@ -33,83 +35,6 @@
 #include <stddef.h>
 
 typedef struct nufpar_s NUFPAR;
-struct CUTSCENEPLAYEROBJ_s {
-  nuhspecial_s special; // 0x00
-  u8 flags;             // 0x0c: 1 show, 2 hide, 4 anim end
-  u8 padd[3];
-};
-struct instnugcutscene_s {
-  u8 pad0[0x18];
-  NUMTX matrix; // 0x18
-  u8 pad58[0x88 - 0x58];
-  u32 flags88; // 0x88: 2 playing, 8 loop
-  u8 pad8c[0x90 - 0x8c];
-  f32 current_frame; // 0x90
-  u8 pad94[0x98 - 0x94];
-  f32 rate; // 0x98
-};
-struct CUTINFO_s {
-  void *scene;                        // 0x00
-  struct instnugcutscene_s *instance; // 0x04
-  char name[0x40];                    // 0x08
-  CUTSCENEPLAYEROBJ_s *state_entries; // 0x48
-  u8 state_count;                     // 0x4c
-  u8 unknown_4d;
-  u8 pad4e;
-  u8 end_flags;          // 0x4f
-  u32 flags;             // 0x50
-  f32 instance_frame;    // 0x54: the instance's frame at the last update
-  f32 previous_frame;    // 0x58
-  f32 current_frame;     // 0x5c
-  f32 frames_per_second; // 0x60
-  f32 burnout_threshold; // 0x64
-  f32 burnout_intensity; // 0x68
-  f32 burnout_flare;     // 0x6c
-  f32 near_clip;         // 0x70
-  struct {
-    i16 id;   // 0x00
-    u8 flags; // 0x02
-    u8 pad3;
-    f32 frame;           // 0x04
-    f32 x, y, z;         // 0x08
-  } sfx[6];              // 0x74
-  u16 far_clip;          // 0xec
-  u16 map_overlay_count; // 0xee
-  struct CUTSCENEMAPOVERLAY_s {
-    f32 start_time;         // 0x00
-    f32 end_time;           // 0x04
-    i32 start_location;     // 0x08
-    i32 end_location;       // 0x0c
-    f32 fade_time;          // 0x10
-    f32 max_alpha;          // 0x14
-  } *map_overlays;          // 0xf0
-  i16 goto_level;           // 0xf4
-  i16 skip_level;           // 0xf6
-  i16 suit_character;       // 0xf8
-  u8 linked_audio;          // 0xfa
-  u8 blob_shadow_alpha;     // 0xfb
-  u8 blob_shadow_fadenear;  // 0xfc
-  u8 blob_shadow_fadefar;   // 0xfd
-  u8 reflect_range;         // 0xfe
-  i8 render_group;          // 0xff
-  char door_name[0x10];     // 0x100
-  char next_cutscene[0x40]; // 0x110
-  struct CUTINFO_texanim_s {
-    f32 frame;             // 0x00
-    i32 index;             // 0x04
-  } texture_animations[4]; // 0x150
-  struct {
-    f32 time, r, g, b;
-  } fades[2];          // 0x170
-  u8 fade_type[2];     // 0x190
-  u16 subtitle_count;  // 0x192
-  void *subtitle_data; // 0x194
-  i32 music_handle;    // 0x198
-  f32 stop_debris;     // 0x19c
-  f32 unknown_1a0;     // 0x1a0, cleared on start, read by CS_fade_factor
-  f32 fade_up_time;    // 0x1a4
-  f32 fade_down_time;  // 0x1a8
-};
 struct CutStopInfo_unk;
 struct CutNameEntry_unk {
   char *directory;
@@ -121,15 +46,6 @@ struct CS_WORLDINFO_s {
   u8 pad0[0x140];
   struct nugscn_s *current_gscn; // 0x140
 };
-typedef CUTINFO_s CUTINFO;
-// TCS layout, from saga-pc legoapi/legoapi_types.h
-struct cutsys_s {      // size 0xc
-  CUTINFO **records;   // 0x0
-  i32 count;           // 0x4
-  u32 *character_bits; // 0x8
-};
-// TCS layout, from saga-pc legoapi/legoapi_types.h
-typedef struct cutsys_s CUTSYS;
 struct CutLevelProgress {
   u8 pad0[0x2800];
   u8 flags; // 0x2800
@@ -175,7 +91,6 @@ typedef struct CUT_PLAYER_ACTIVE { // size 0x28
   i16 *text24;                     // 0x24
 } CUT_PLAYER_ACTIVE;
 struct AnimHdrView;
-typedef struct cut_load_locator_s CUT_LOAD_LOCATOR;
 struct CutDrawWorld {
   u8 pad0[0x12c];
   LEVELDATA *current_level; // 0x12c
@@ -184,25 +99,6 @@ struct CutDrawWorld {
   u8 pad144[0x2af0 - 0x144];
   void *cutscene_sys; // 0x2af0
   void *rtl_set;      // 0x2af4
-};
-typedef struct cut_locator_function_entry_s { // size 0x14
-  char *name;
-  u32 unknown_04;
-  void *reset;
-  u32 unknown_0c;
-  void *update;
-} CUT_LOCATOR_FUNCTION_ENTRY;
-struct CutDrawCharacter { // size 0x64
-  u8 pad0[0x48];
-  void *face_animation;  // 0x48
-  void *extra_animation; // 0x4c
-  u8 pad50[0x5c - 0x50];
-  u8 flags; // 0x5c: 2 model only, 0x10 shadow, 0x20 reflection
-  u8 animation_index;
-  u8 locator_count; // 0x5e
-  u8 pad5f;
-  u8 locator_index; // 0x60
-  u8 pad61[3];
 };
 struct CfgClip_unk {
   i16 level_id;
@@ -260,7 +156,9 @@ void CS_tex_anim(NUFPAR *fp);
 void CS_unskippable(NUFPAR *parser);
 void CS_update_gizmo_flow(NUFPAR *parser);
 void CS_wipe_out(NUFPAR *parser);
-void LocatorFunction_Blaster(void *owner, void *system, void *instance,
+void LocatorFunction_Blaster(instnugcutscene_s *owner,
+                             CUT_LOAD_LOCATOR_SYSTEM *system,
+                             CUT_LOAD_LOCATOR_INSTANCE *instance,
                              CUT_LOAD_LOCATOR *locator, f32 frame,
                              NUMTX *parent, i32 unused);
 
@@ -348,7 +246,7 @@ NUFPCOMJMP CutScene_ConfigKeywords[] = {
     {0, 0},
 };
 CUT_LOCATOR_FUNCTION_ENTRY g_unk00963b88[2] = {
-    {"blaster", 0, 0, 0, (void *)LocatorFunction_Blaster}, {0}};
+    {"blaster", 0, 0, 0, LocatorFunction_Blaster}, {0}};
 i32 CUTSTOPGAME = 0;
 static VARIPTR *CS_buffend = 0;
 CutStopInfo_unk *g_unk00acb71c = 0;
@@ -388,7 +286,7 @@ void (*g_unk00acb7c8)(CUTINFO *) = 0;
 void (*g_unk00acb7cc)(void) = 0;
 void (*g_unk00acb7d0)(CUTINFO *) = 0;
 CUTINFO *(*g_unk00acb7d4)(CutWorld *) = 0;
-i32 (*g_unk00acb7d8)(CUTINFO_s *cut, CutDrawCharacter *character) = 0;
+i32 (*g_unk00acb7d8)(CUTINFO_s *cut, cut_load_character_s *character) = 0;
 void (*g_unk00acb7dc)(char *, i32, i32) = 0;
 i32 g_unk00acb7e0 = 0;
 i32 g_unk00acb7e4 = 0;
@@ -1475,9 +1373,9 @@ CUTINFO *CutScene_Find(CUTSYS *system, char *name) {
   return NULL;
 }
 
-void NuGCutSceneDestroy(struct GCutscene *cs);
+void NuGCutSceneDestroy(CUT_SCENE_LOAD *cs);
 
-void instNuGCutSceneDestroy(struct CutDtorInst_s *inst);
+void instNuGCutSceneDestroy(struct instnugcutscene_s *inst);
 
 extern i32 texanimbits;
 
@@ -1567,16 +1465,6 @@ static void CutSceneUpdateTextureAnimationsPrivate(CUTINFO *cut) {
   }
 }
 
-typedef struct cut_load_character_s CUT_LOAD_CHARACTER;
-struct cut_load_character_s {
-  u8 pad0[0x50];
-  struct CutEvalObject *model; // 0x50
-  u8 pad54[0x5c - 0x54];
-  u8 flags; // 0x5c: 2 model only
-};
-struct CutEvalCharacterInstance {
-  struct CutEvalObject *model;
-};
 struct CutEvalObject {
   u8 pad0[0x5c];
   NUVEC position; // 0x5c
@@ -1591,18 +1479,18 @@ void NuGCutCharAnimProcess(CUT_LOAD_CHARACTER *character, f32 frame,
 void NuMtxMul(NUMTX *m, NUMTX *m0, NUMTX *m1);
 
 void CutScene_EvalCharacter(instnugcutscene_s *owner, void *load,
-                            CutEvalCharacterInstance *instance,
+                            cut_load_character_instance_s *instance,
                             CUT_LOAD_CHARACTER *character, f32 frame) {
   CutEvalObject *object = 0;
   NUMTX matrix;
   i32 visible;
   if ((character->flags & 2) == 0) {
-    object = instance->model;
+    object = (CutEvalObject *)instance->model;
   }
-  NuGCutCharAnimProcess((cut_load_character_s *)character, frame,
-                        (numtx_s *)&matrix, &visible, 0, 0, 0, 0, 0);
+  NuGCutCharAnimProcess(character, frame, (numtx_s *)&matrix, &visible, 0, 0, 0,
+                        0, 0);
   instnugcutscene_s *state = owner;
-  if ((state->flags88 & 0x80) != 0) {
+  if ((state->flags_88 & 0x80) != 0) {
     NuMtxMul(&matrix, &matrix, &state->matrix);
   }
   if (object != 0) {
@@ -1612,7 +1500,7 @@ void CutScene_EvalCharacter(instnugcutscene_s *owner, void *load,
 }
 
 void CutScene_CreateCharacterInstance(CUT_LOAD_CHARACTER *character,
-                                      CutEvalCharacterInstance *instance) {
+                                      cut_load_character_instance_s *instance) {
   if ((character->flags & 2) != 0) {
     instance->model = character->model;
   }
@@ -1738,11 +1626,11 @@ static void SetStopCutFlags(CUTINFO *cut) {
   PcSetFlag009d58f8(1);
 }
 
-void FUN_006d1200(struct CutEndInst_s *inst);
+void FUN_006d1200(struct instnugcutscene_s *inst);
 
 void FUN_0061b520(CutsceneHolder_unk *h) {
   if (h != NULL) {
-    FUN_006d1200((struct CutEndInst_s *)h->inst);
+    FUN_006d1200((instnugcutscene_s *)h->inst);
   }
 }
 
@@ -1775,14 +1663,13 @@ void CutScenes_Destroy(CUTSYS *system) {
   }
   for (i = 0; i < system->count; ++i) {
     if (system->records[i]->instance != NULL) {
-      instNuGCutSceneDestroy(
-          (struct CutDtorInst_s *)system->records[i]->instance);
+      instNuGCutSceneDestroy((instnugcutscene_s *)system->records[i]->instance);
       system->records[i]->instance = NULL;
     }
   }
   for (i = 0; i < system->count; ++i) {
     if (system->records[i]->scene != NULL) {
-      NuGCutSceneDestroy((struct GCutscene *)system->records[i]->scene);
+      NuGCutSceneDestroy((CUT_SCENE_LOAD *)system->records[i]->scene);
       system->records[i]->scene = NULL;
     }
   }
@@ -1821,7 +1708,9 @@ f32 *NuGCutLocatorCalcMtx(CUT_LOAD_LOCATOR *locator, f32 frame, NUMTX *matrix,
                           NUANIM_TIME2 *time);
 i32 Draw3DObjectMtx(struct WORLDINFO_s *world, i32 object_index, numtx_s *mtx);
 
-void LocatorFunction_Blaster(void *owner, void *system, void *instance,
+void LocatorFunction_Blaster(instnugcutscene_s *owner,
+                             CUT_LOAD_LOCATOR_SYSTEM *system,
+                             CUT_LOAD_LOCATOR_INSTANCE *instance,
                              CUT_LOAD_LOCATOR *locator, f32 frame,
                              NUMTX *parent, i32 unused) {
   NUANIM_TIME2 time;
@@ -1841,37 +1730,11 @@ void LocatorFunction_Blaster(void *owner, void *system, void *instance,
   Draw3DObjectMtx(0, CutSceneSys->blaster_object_1, &matrix);
 }
 
-struct CutResetState {
-  i32 pad0;
-  f32 blend_progress; // 0x4
-  u8 pad8[0x14 - 0x8];
-  u8 flags;             // 0x14
-  u8 current_animation; // 0x15
-  u8 pad16[2];
-};
-struct CutResetStates {
-  CutResetState *characters;
-};
-struct CutResetSystem {
-  i32 pad0;
-  u16 count; // 0x4
-};
-struct CutResetScene {
-  u8 pad0[0x18];
-  CutResetSystem *character_system; // 0x18
-};
-struct CutResetInstance {
-  u8 pad0[0x58];
-  CutResetScene *scene; // 0x58
-  u8 pad5c[0xa4 - 0x5c];
-  CutResetStates *character_instance; // 0xa4
-};
-
-void CutScene_ResetCharacters(CutResetInstance *instance) {
-  CutResetSystem *system = instance->scene->character_system;
-  CutResetStates *states = instance->character_instance;
+void CutScene_ResetCharacters(instnugcutscene_s *instance) {
+  cut_load_character_system_s *system = instance->scene->character_system;
+  cut_load_character_instance_system_s *states = instance->character_instance;
   for (i32 i = 0; i < system->count; ++i) {
-    CutResetState *state = &states->characters[i];
+    cut_load_character_instance_s *state = &states->characters[i];
     state->blend_progress = 0;
     state->flags = 0;
     state->current_animation = 0xff;
@@ -1935,9 +1798,8 @@ void CutScene_DrawGizmos(char *world) {
   }
 }
 
-struct GCutscene;
 typedef void (*GCutsceneCallback)(void *);
-typedef void (*GCutsceneItemCallback)(int index, GCutscene *cs, float t,
+typedef void (*GCutsceneItemCallback)(int index, instnugcutscene_s *cs, float t,
                                       void *user);
 void Unk_006c9050(i32 v);
 void GCutsceneSetCallback_ad7590(GCutsceneItemCallback fn);
@@ -1946,14 +1808,14 @@ void GCutsceneSetCallback_ad759c(GCutsceneCallback fn);
 void GCutsceneSetCallback_ad75a4(GCutsceneCallback fn);
 void GCutsceneSetCallback_ad75a8(GCutsceneCallback fn);
 void GCutsceneSetCallback_ad75b4(GCutsceneCallback fn);
-void CutScene_Cb_0061bb10(int index, GCutscene *cs, float t, i32 paused);
-void CutScene_ResetCharacters(CutResetInstance *instance);
+void CutScene_Cb_0061bb10(int index, instnugcutscene_s *cs, float t,
+                          i32 paused);
+void CutScene_ResetCharacters(instnugcutscene_s *instance);
 void CutScene_EvalCharacter(instnugcutscene_s *owner, void *load,
-                            CutEvalCharacterInstance *instance,
+                            cut_load_character_instance_s *instance,
                             CUT_LOAD_CHARACTER *character, f32 frame);
 void CutScene_Cb_0061b9d0(void *rigid, nuhspecial_s *instance, NUMTX *matrix);
 
-struct instnugcutscene_s;
 extern volatile instnugcutscene_s *g_cutSceneLoadingInstance;
 void bgLoadStreamCutScene_0061b970(void *);
 void bgAckStreamCutScene_0061b960(void *);
@@ -2078,55 +1940,6 @@ struct CutDrawObject {
   i16 character_id; // 0x15b0
 };
 
-struct CutDrawCharInst { // size 0x18
-  void *model;           // 0x00
-  f32 blend_progress;    // 0x04
-  u8 pad8[4];
-  f32 frame_a;          // 0x0c
-  f32 frame_b;          // 0x10
-  u8 flags;             // 0x14
-  u8 current_animation; // 0x15
-  u8 animation_a;       // 0x16
-  u8 animation_b;       // 0x17
-};
-
-struct CutDrawLocator { // size 0x64
-  u8 pad0[0x5a];
-  u8 joint_index; // 0x5a
-  u8 pad5b[0x64 - 0x5b];
-};
-
-struct CutDrawLocatorSys {
-  CutDrawLocator *locators;
-};
-
-struct CutDrawLocatorInst { // size 0x08
-  u32 pad[2];
-};
-
-struct CutDrawLocatorInstSys {
-  CutDrawLocatorInst *locators;
-};
-
-struct CutDrawScene {
-  u8 pad0[0x18];
-  CutDrawCharacter **characters;     // 0x18
-  CutDrawLocatorSys *locator_system; // 0x1c
-  u8 pad20[0x41 - 0x20];
-  u8 unknown_41; // 0x41
-};
-
-struct GCutscene {
-  u8 pad0[0x18];
-  NUMTX matrix;           // 0x18
-  CutDrawScene *cutscene; // 0x58
-  u8 pad5c[0x88 - 0x5c];
-  u8 flags_88; // 0x88
-  u8 pad89[0xa4 - 0x89];
-  CutDrawCharInst **character_instance;    // 0xa4
-  CutDrawLocatorInstSys *locator_instance; // 0xa8
-};
-
 struct CutDrawItem { // size 0x50
   u8 pad0[0x1a];
   i16 model_id; // 0x1a
@@ -2201,10 +2014,12 @@ void DrawObjectOnCharacter(struct WORLDINFO_s *world, struct GameObject_s *gobj,
 struct CHARACTERMODEL_s *APICharacterLoaded(i32 character_id);
 i32 NuHGobjRndr(NUHGOBJ_EVAL *hierarchy, numtx_s *matrix, i32 count,
                 i16 *layers);
-void FUN_006d0ba0(instnugcutscene_s *, CutDrawLocatorSys *,
-                  CutDrawLocatorInst *, CutDrawLocator *, f32, numtx_s *, i32);
+void FUN_006d0ba0(instnugcutscene_s *, cut_load_locator_system_s *,
+                  cut_load_locator_instance_s *, cut_load_locator_s *, f32,
+                  numtx_s *, i32);
 
-void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
+void CutScene_Cb_0061bb10(int index, instnugcutscene_s *cs, float frame,
+                          i32 paused) {
   f32 animation_start_frame = 1.0f;
   f32 reflection_height = 2000000.0f;
   i32 visible;
@@ -2212,12 +2027,14 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
   CutDrawObject *scene_object = NULL;
   CutDrawWorld *world =
       (CutDrawWorld *)((Unk0061b460World * (*)()) WorldInfo_CurrentlyActive)();
-  CutDrawCharInst *instance = &cs->character_instance[0][index];
+  cut_load_character_instance_s *instance =
+      &cs->character_instance->characters[index];
   if (instance->model == NULL) {
     return;
   }
-  CutDrawScene *cutscene = cs->cutscene;
-  CutDrawCharacter *character = &cutscene->characters[0][index];
+  cut_scene_load_s *cutscene = cs->scene;
+  cut_load_character_s *character =
+      &cutscene->character_system->characters[index];
   CUTSYS *cutscene_system = (CUTSYS *)world->cutscene_sys;
   if (cutscene_system == NULL) {
     return;
@@ -2226,7 +2043,7 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
   CUTINFO_s *cut = NULL;
   for (i32 i = 0; i < cutscene_system->count && cut == NULL; ++i) {
     CUTINFO_s *candidate = cutscene_system->records[i];
-    if ((GCutscene *)candidate->instance == cs) {
+    if (candidate->instance == cs) {
       cut = candidate;
     }
   }
@@ -2256,10 +2073,9 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
   u32 animation_index;
   f32 animation_rate;
   f32 blend_time;
-  NuGCutCharAnimProcess((cut_load_character_s *)character, frame,
-                        (numtx_s *)&world_matrix, &visible, &animation_index,
-                        &animation_rate, &blend_time, &animation_start_frame,
-                        &layer_mask);
+  NuGCutCharAnimProcess(character, frame, (numtx_s *)&world_matrix, &visible,
+                        &animation_index, &animation_rate, &blend_time,
+                        &animation_start_frame, &layer_mask);
   if (paused != 0) {
     animation_rate = 0.0f;
   }
@@ -2690,12 +2506,12 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
   }
 
   if (character->locator_index != 0xff) {
-    CutDrawLocatorSys *locator_system = cutscene->locator_system;
-    CutDrawLocatorInstSys *locator_instance = cs->locator_instance;
+    cut_load_locator_system_s *locator_system = cutscene->locator_system;
+    cut_load_locator_instance_system_s *locator_instance = cs->locator_instance;
     for (i32 i = 0; i < character->locator_count; ++i) {
       i32 locator_index = character->locator_index + i;
       if (locator_system->locators[locator_index].joint_index == 0xff) {
-        FUN_006d0ba0((instnugcutscene_s *)cs, locator_system,
+        FUN_006d0ba0(cs, locator_system,
                      &locator_instance->locators[locator_index],
                      &locator_system->locators[locator_index], frame,
                      (numtx_s *)&world_matrix, paused);
@@ -2704,7 +2520,7 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
                     &joint_matrices[locator_system->locators[locator_index]
                                         .joint_index],
                     &world_matrix);
-        FUN_006d0ba0((instnugcutscene_s *)cs, locator_system,
+        FUN_006d0ba0(cs, locator_system,
                      &locator_instance->locators[locator_index],
                      &locator_system->locators[locator_index], frame,
                      (numtx_s *)&locator_parent, paused);
@@ -3469,9 +3285,9 @@ static i32 CutScene_Start(CutWorld *world, CUTINFO *cut) {
   cut->instance->rate = rate;
   instNuGCutSceneStart(cut->instance);
   if ((cut->flags & 0x200) != 0) {
-    cut->instance->flags88 |= 8;
+    cut->instance->flags_88 |= 8;
   } else {
-    cut->instance->flags88 &= ~8;
+    cut->instance->flags_88 &= ~8;
   }
   cut->end_flags &= ~4;
   cut->previous_frame = 0.0f;
@@ -3511,7 +3327,7 @@ static i32 CutScene_Start(CutWorld *world, CUTINFO *cut) {
   Panel_Clear();
   i32 i;
   for (g_unk00acb784 = i = 0; i < world->cutscene_sys->count; ++i) {
-    if ((world->cutscene_sys->records[i]->instance->flags88 & 2) != 0) {
+    if ((world->cutscene_sys->records[i]->instance->flags_88 & 2) != 0) {
       if (world->cutscene_sys->records[i] != cut &&
           world->cutscene_sys->records[i]->instance != NULL &&
           (world->cutscene_sys->records[i]->flags & 1) != 0) {
@@ -3605,7 +3421,7 @@ void FUN_0061e4a0() {
   }
   if (CutInstEndCount > 0) {
     for (i32 i = 0; i < CutInstEndCount; i++) {
-      FUN_006d1200((struct CutEndInst_s *)g_unk00acb76c[i]);
+      FUN_006d1200((instnugcutscene_s *)g_unk00acb76c[i]);
       if (i == g_unk00acb72c) {
         CUTSTOPGAME = 0;
         (*(void **)&g_unk00acb71c) = NULL;
@@ -3646,7 +3462,7 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 // The name is ours: saga-pc has no such function.
 __inline i32 instNuGCutSceneIsPlaying(struct instnugcutscene_s *cutscene) {
-  return (cutscene->flags88 & 2) != 0;
+  return (cutscene->flags_88 & 2) != 0;
 }
 
 void CutScenes_Update(CutWorld *world, i32 arg) {
@@ -3770,7 +3586,7 @@ found:
           if (CutInstEndCount < 4) {
             struct instnugcutscene_s *instance = cut->instance;
             g_unk00acb76c[CutInstEndCount] = instance;
-            instance->flags88 |= 2;
+            instance->flags_88 |= 2;
             CutInstEndCount++;
           }
         }
@@ -3802,7 +3618,7 @@ held:
           cut->unknown_1a0 = g_unk00963988;
         }
       } else {
-        FUN_006d1200((struct CutEndInst_s *)cut->instance);
+        FUN_006d1200((instnugcutscene_s *)cut->instance);
         g_unk00acb78c = 1;
         cut->unknown_1a0 = 0.0f;
         if (g_unk00963984 != 0) {
@@ -3989,7 +3805,7 @@ held:
   if (CutInstEndCount < 4) {
     struct instnugcutscene_s *instance = cut->instance;
     g_unk00acb76c[CutInstEndCount] = instance;
-    instance->flags88 |= 2;
+    instance->flags_88 |= 2;
     g_unk00acb72c = CutInstEndCount;
     CutInstEndCount++;
   }

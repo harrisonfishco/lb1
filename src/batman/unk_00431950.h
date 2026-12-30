@@ -70,7 +70,28 @@ struct CHEATENTRY_s {
   i8 b19;
 };
 
-struct Unk5a64b0Entry;
+struct Unk5a64b0Entry {
+  char *name;
+  i32 i04;
+  i32 i08;
+  f32 f0c;
+  i32 i10;
+  i32 i14;
+  i32 i18;
+  i32 i1c;
+  i32 a20[5];
+  i32 a34[5];
+  i32 a48[5];
+  i32 a5c[4];
+  struct {
+    i32 id;
+    f32 v[4];
+  } pos[2];
+  i32 name1;
+  i32 name2;
+  i16 sfx1;
+  i16 sfx2;
+};
 
 struct Unk5a64b0Block {
   Unk5a64b0Entry *entries;

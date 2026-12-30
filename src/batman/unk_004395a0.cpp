@@ -60,28 +60,6 @@ extern i16 g_unk009cd9c4;
 extern i16 g_unk009cd9c8;
 extern i16 g_unk009cd9cc;
 extern i16 g_unk009cd9d0;
-struct Unk5a64b0Entry {
-  char *f0;
-  i32 i04;
-  i32 i08;
-  f32 f0c;
-  i32 i10;
-  i32 i14;
-  i32 i18;
-  i32 i1c;
-  i32 a20[5];
-  i32 a34[5];
-  i32 a48[5];
-  i32 a5c[4];
-  struct {
-    i32 id;
-    f32 v[4];
-  } pos[2];
-  i32 name1;
-  i32 name2;
-  i16 sfx1;
-  i16 sfx2;
-};
 struct RIPPLE_SET;
 extern i16 id_BAT;
 extern i16 id_JOKER_GOON_GUN;

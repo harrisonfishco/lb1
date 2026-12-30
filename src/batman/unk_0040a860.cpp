@@ -7,6 +7,7 @@
 #include "../gameapi/gameobject1144_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
+#include "../gameapi/gizbuildit_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
@@ -283,16 +284,6 @@ ATTRACTO *Attracto_FindNearest(WORLDINFO_s *world, nuvec_s *position,
     *distance = best;
   return nearest;
 }
-
-typedef struct GIZBUILDIT_s {
-  u8 pad0[0x44];
-  f32 step_timer;    // 0x44
-  f32 step_duration; // 0x48
-  u8 pad4c[0x70 - 0x4c];
-  u8 anim_object_count; // 0x70
-  u8 pad71[2];
-  u8 built_object_count; // 0x73
-} GIZBUILDIT;
 
 extern f32 g_unk00a96078;
 

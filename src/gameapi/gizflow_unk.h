@@ -6,8 +6,6 @@
 
 struct GIZMOSYS_s;
 
-struct FLOWBOX_s;
-
 // TCS layout, from saga-pc legoapi/gizmo/base/gizflow.h
 struct FLOWBOX {        // size 0x20
   u8 parent_count;      // 0x00
@@ -42,10 +40,18 @@ struct FLOWBOX {        // size 0x20
       u16 triggered : 1;         // 0x0a:8
       u16 monitor_inputs : 1;    // 0x0a:9
       u16 output_state : 1;      // 0x0a:10
+      u16 unk0b : 1;             // 0x0a:11
+      u16 output_only : 1;       // 0x0a:12
+      u16 story_mode : 1;        // 0x0a:13
+      u16 freeplay : 1;          // 0x0a:14
     };
   }; // 0x0a
 
-  void *data;         // 0x0c
+  union {
+    void *data;                      // 0x0c
+    u8 *condition_data;              // 0x0c
+    struct FLOWBOXACTION_s *actions; // 0x0c
+  };
   FLOWBOX **parents;  // 0x10
   FLOWBOX **children; // 0x14
   u8 *output_indices; // 0x18
@@ -63,6 +69,6 @@ struct GIZFLOW_s {        // size 0x10
 struct GIZACTIONDEFN_s {
   char *name;
   void *action;
-  void (*load)(GIZFLOW_s *gizflow, FLOWBOX_s *flowbox, char **parameters,
+  void (*load)(GIZFLOW_s *gizflow, FLOWBOX *flowbox, char **parameters,
                i32 parameter_count);
 };

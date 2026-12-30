@@ -18,21 +18,13 @@
 #include "framecounters_unk.h"
 #include "optionssave_unk.h"
 #include "pcsettings_unk.h"
+#include "textcrawl_unk.h"
 #include "unk_004f9850.h"
 #include "windowoptions_unk.h"
 #include <stdio.h>
 #include <string.h>
 
 typedef struct vufnt_s VUFNT;
-// TCS layout, from saga-pc legoapi/menus/core/text.h
-typedef struct textcrawl_s { // size 0x10
-  i16 *heading_text;         // 0x0
-  i16 *vehicle_bonus_text;   // 0x4
-  i16 *character_bonus_text; // 0x8
-  u8 paragraph_count;        // 0xc
-  i8 area;                   // 0xd
-  u8 unknown_0e[2];          // 0xe
-} TEXTCRAWL;
 
 extern i32 g_unk0093546c;
 extern i32 g_unk0093547c;

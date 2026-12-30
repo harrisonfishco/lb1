@@ -555,15 +555,14 @@ void GizAction_ChangeTechnoTgt(void *flow, void *box, char **params,
 }
 
 struct GIZFLOW_s;
-struct FLOWBOX_s;
 struct GIZAIMESSAGESYS_s;
 
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
 GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, const char *name,
                                   GIZAIMESSAGE_s *def);
 
-static void GizAction_SetAIMessage(GIZFLOW_s *flow, FLOWBOX_s *box,
-                                   char **params, int count) {
+static void GizAction_SetAIMessage(GIZFLOW_s *flow, FLOWBOX *box, char **params,
+                                   int count) {
   f32 value = 0.0f;
   i32 mode = 0;
   char *name = 0;
@@ -614,7 +613,7 @@ AISTATE *AIStateFind(char *name, AISCRIPT *script);
 i32 CharIDFromName(char *name);
 
 // from saga-pc legogame/gizactions.cpp
-static void GizAction_SetAIState(GIZFLOW_s *unused0, FLOWBOX_s *unused1,
+static void GizAction_SetAIState(GIZFLOW_s *unused0, FLOWBOX *unused1,
                                  char **params, int count) {
   i32 index;
   i32 object_index;
@@ -697,7 +696,7 @@ void GoToNewLevel(i32 idx);
 void CompleteLevel(WORLDINFO_s *world);
 extern i32 FreePlay;
 
-static void GizActions_CompleteLevel(GIZFLOW_s *unused0, FLOWBOX_s *unused1,
+static void GizActions_CompleteLevel(GIZFLOW_s *unused0, FLOWBOX *unused1,
                                      char **params, int count) {
   char *cutscene = 0;
   LEVELDATA_s483510 *level = 0;
@@ -723,7 +722,7 @@ static void GizActions_CompleteLevel(GIZFLOW_s *unused0, FLOWBOX_s *unused1,
   }
 }
 
-static void GizActions_GoToNewLevel(GIZFLOW_s *unused0, FLOWBOX_s *unused1,
+static void GizActions_GoToNewLevel(GIZFLOW_s *unused0, FLOWBOX *unused1,
                                     char **params, int count) {
   LEVELDATA_s483510 *level = 0;
   LEVELDATA_s483510 *freeplay_level = 0;
@@ -759,7 +758,7 @@ DOOR_s *Door_FindByName(WORLDINFO_s *world, char *name);
 void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
                   i32 mode);
 
-static void GizActions_GoThroughDoor(GIZFLOW_s *unused0, FLOWBOX_s *unused1,
+static void GizActions_GoThroughDoor(GIZFLOW_s *unused0, FLOWBOX *unused1,
                                      char **params, int param_count) {
   i32 param_index;
   char *door_name = NULL;
@@ -780,7 +779,7 @@ static void GizActions_GoThroughDoor(GIZFLOW_s *unused0, FLOWBOX_s *unused1,
 }
 
 // from saga legoapi/gizmo/gizmos/gizactions.cpp
-static void GizActions_PlayObstacle(GIZFLOW_s *flow, FLOWBOX_s *box,
+static void GizActions_PlayObstacle(GIZFLOW_s *flow, FLOWBOX *box,
                                     char **params, int count) {
   i32 forwards = 1;
   i32 snap = 0;
@@ -826,7 +825,7 @@ static void GizActions_PlayObstacle(GIZFLOW_s *flow, FLOWBOX_s *box,
 
 void GizObstacle_StopLooping(GIZOBSTACLE_s *obstacle, i32 looping);
 
-static void GizActions_SetObstacleLooping(GIZFLOW_s *flow, FLOWBOX_s *box,
+static void GizActions_SetObstacleLooping(GIZFLOW_s *flow, FLOWBOX *box,
                                           char **params, int count) {
   i32 looping = 1;
   char *name = 0;
@@ -848,8 +847,8 @@ static void GizActions_SetObstacleLooping(GIZFLOW_s *flow, FLOWBOX_s *box,
   }
 }
 
-static void GizActions_PlayOverlay(GIZFLOW_s *flow, FLOWBOX_s *box,
-                                   char **params, i32 count) {
+static void GizActions_PlayOverlay(GIZFLOW_s *flow, FLOWBOX *box, char **params,
+                                   i32 count) {
   char *name = 0;
   for (i32 i = 0; i < count; i++) {
     char *value = NuStrIStr(params[i], "name");
@@ -876,7 +875,7 @@ i32 GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 a);
 i32 GameAnimSet_SetRepeating(GAMEANIMSET_s *set, i32 repeating);
 
 // from saga-pc legogame/gizactions.cpp
-static void GizActions_PlaySpecial(GIZFLOW_s *flow, FLOWBOX_s *unused,
+static void GizActions_PlaySpecial(GIZFLOW_s *flow, FLOWBOX *unused,
                                    char **params, i32 count) {
   i32 i;
   char *name = NULL;
@@ -927,7 +926,7 @@ struct GIZFORCEV {
 __declspec(noinline) void GizForce_PlayForwards(GIZFORCE_s *force);
 __declspec(noinline) void GizForce_PlayBackwards(GIZFORCE_s *force);
 
-static void GizActions_PlayForce(GIZFLOW_s *flow, FLOWBOX_s *unused,
+static void GizActions_PlayForce(GIZFLOW_s *flow, FLOWBOX *unused,
                                  char **params, i32 count) {
   i32 i;
   char *name = NULL;
@@ -968,7 +967,7 @@ static void GizActions_PlayForce(GIZFLOW_s *flow, FLOWBOX_s *unused,
   }
 }
 
-static void GizActions_PlayRadio(GIZFLOW_s *flow, FLOWBOX_s *box, char **args,
+static void GizActions_PlayRadio(GIZFLOW_s *flow, FLOWBOX *box, char **args,
                                  int argc) {
   i32 loop = 1;
   char *special = 0;
@@ -1040,9 +1039,8 @@ struct Hub4988f0Obj;
 HUBEPISODEINFO_s *HubEpisodeInfo_FindFromEpisodeIndex(i32 index);
 void Unk_004988f0(Hub4988f0Obj *obj);
 
-static void GizActions_ActivateEpisodeLevelSelect(GIZFLOW_s *flow,
-                                                  FLOWBOX_s *box, char **params,
-                                                  i32 count) {
+static void GizActions_ActivateEpisodeLevelSelect(GIZFLOW_s *flow, FLOWBOX *box,
+                                                  char **params, i32 count) {
   i32 episode = -1;
   for (i32 i = 0; i < count; i++) {
     char *value = NuStrIStr(params[i], "episodeId=");
@@ -1057,7 +1055,7 @@ static void GizActions_ActivateEpisodeLevelSelect(GIZFLOW_s *flow,
 enum HubSwitchMode {};
 void Hub_SignalSwitchHeroVillain(HubSwitchMode mode);
 
-static void GizActions_HubSwitchHeroVillain(GIZFLOW_s *flow, FLOWBOX_s *box,
+static void GizActions_HubSwitchHeroVillain(GIZFLOW_s *flow, FLOWBOX *box,
                                             char **params, i32 count) {
   for (i32 i = 0; i < count; i++) {
     char *value = NuStrIStr(params[i], "dest=");
@@ -1072,7 +1070,7 @@ static void GizActions_HubSwitchHeroVillain(GIZFLOW_s *flow, FLOWBOX_s *box,
   }
 }
 
-static void GizActions_PlayCutscene(GIZFLOW_s *flow, FLOWBOX_s *box,
+static void GizActions_PlayCutscene(GIZFLOW_s *flow, FLOWBOX *box,
                                     char **params, i32 count) {
   char *name = 0;
   for (i32 i = 0; i < count; i++) {
@@ -1091,7 +1089,7 @@ struct CutsceneHolder_unk;
 CUTINFO_s *CutScene_Find(CUTSYS *system, char *name);
 void FUN_0061b540(CutsceneHolder_unk *h);
 
-static void GizActions_StopCutscene(GIZFLOW_s *flow, FLOWBOX_s *box,
+static void GizActions_StopCutscene(GIZFLOW_s *flow, FLOWBOX *box,
                                     char **params, i32 count) {
   char *name = 0;
   for (i32 i = 0; i < count; i++) {
@@ -1128,7 +1126,7 @@ GIZMOBLOWUP_s *GizmoBlowUp_FindByName(WORLDINFO_s *world, char *name);
 i32 SuperCounter_CharCheck(i32 id1, nuvec_s *pos, i32 id3, char *base,
                            char *mask, i32 count);
 
-static void GizActions_SetSuperCounter(GIZFLOW_s *flow, FLOWBOX_s *box,
+static void GizActions_SetSuperCounter(GIZFLOW_s *flow, FLOWBOX *box,
                                        char **params, int count) {
   i32 char_id = -1;
   i32 teleport_index = -1;
@@ -1184,7 +1182,7 @@ static void GizActions_SetSuperCounter(GIZFLOW_s *flow, FLOWBOX_s *box,
 }
 
 // from saga legoapi/gizmo/gizmos/gizactions.cpp
-static void GizActions_HitBlowup(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
+static void GizActions_HitBlowup(GIZFLOW_s *flow, FLOWBOX *box, char **params,
                                  int count) {
   i8 gizmo_type = 0;
   i32 damage = 0;
@@ -1222,7 +1220,7 @@ static void GizActions_HitBlowup(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
   }
 }
 
-static void GizActions_ActivateBelt(GIZFLOW_s *flow, FLOWBOX_s *box,
+static void GizActions_ActivateBelt(GIZFLOW_s *flow, FLOWBOX *box,
                                     char **params, int count) {
   i8 active = 1;
   for (i32 index = 0; index < count; ++index) {
@@ -1239,7 +1237,7 @@ SOCK_s *FindSock(SOCKSYS_s *sys, char *name);
 void SockOn(SOCKSYS_s *sys, i32 index);
 void SockOff(SOCKSYS_s *sys, i32 index);
 
-static void GizActions_EnableSock(GIZFLOW_s *unused0, FLOWBOX_s *unused1,
+static void GizActions_EnableSock(GIZFLOW_s *unused0, FLOWBOX *unused1,
                                   char **params, i32 count) {
   i32 i;
   i32 enabled = 1;
@@ -1272,7 +1270,7 @@ struct GRABBERSYS_s {
   u8 visible; // 0x693
 };
 
-static void GizActions_ActivateGrabber(GIZFLOW_s *flow, FLOWBOX_s *box,
+static void GizActions_ActivateGrabber(GIZFLOW_s *flow, FLOWBOX *box,
                                        char **params, int count) {
   if (WORLD->grabber_sys != 0) {
     for (i32 index = 0; index < count; ++index) {
@@ -1290,7 +1288,7 @@ static void GizActions_ActivateGrabber(GIZFLOW_s *flow, FLOWBOX_s *box,
 
 extern i32 g_unk009c9f68;
 
-static void GizActions_CanReleaseTakeOver(GIZFLOW_s *flow, FLOWBOX_s *box,
+static void GizActions_CanReleaseTakeOver(GIZFLOW_s *flow, FLOWBOX *box,
                                           char **params, int count) {
   for (i32 index = 0; index < count; ++index) {
     if (NuStrICmp(params[index], "TRUE") == 0)
@@ -1300,8 +1298,8 @@ static void GizActions_CanReleaseTakeOver(GIZFLOW_s *flow, FLOWBOX_s *box,
   }
 }
 
-static void GizActions_CanTakeOver(GIZFLOW_s *flow, FLOWBOX_s *box,
-                                   char **params, int count) {
+static void GizActions_CanTakeOver(GIZFLOW_s *flow, FLOWBOX *box, char **params,
+                                   int count) {
   i32 can_take_over = 1;
   i32 disable = 0;
   GameObject_s *obj = 0;
@@ -1373,8 +1371,8 @@ static void GizActions_SetRailSpecial(void *flow, void *box, char **params,
   }
 }
 
-static void GizActions_PlaySfxInit(GIZFLOW_s *flow, FLOWBOX_s *box,
-                                   char **params, i32 count) {
+static void GizActions_PlaySfxInit(GIZFLOW_s *flow, FLOWBOX *box, char **params,
+                                   i32 count) {
   char *name = 0;
   char *world = (char *)WorldInfo_CurrentlyActive();
   for (i32 i = 0; i < count; i++) {
@@ -1391,7 +1389,7 @@ static void GizActions_PlaySfxInit(GIZFLOW_s *flow, FLOWBOX_s *box,
   }
 }
 
-static void GizActions_PlaySfx(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
+static void GizActions_PlaySfx(GIZFLOW_s *flow, FLOWBOX *box, char **params,
                                i32 count) {
   char *name = 0;
   WorldInfo_CurrentlyActive();

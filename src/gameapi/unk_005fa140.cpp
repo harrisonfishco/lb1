@@ -497,11 +497,6 @@ AREADATA *Area_FindByName(char *name, i32 *indexDest) {
   return 0;
 }
 
-typedef struct AREAFIXUP {
-  char *name;
-  AREADATA **area;
-} AREAFIXUP;
-
 void Areas_FixUp(AREAFIXUP *fixup) {
   if (fixup != 0) {
     char *name = fixup->name;

@@ -1,6 +1,7 @@
 // batman/unk_004e3870.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/area_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -24,13 +25,6 @@ typedef struct level_sfx_pulse_prefix_s LEVEL_SFX_PULSE;
 
 #include "../gameapi/anim_unk.h"
 #include "leveldata_unk.h"
-
-struct AREADATA_s {
-  u8 pad00[0x7c];
-  u32 flags; // 0x7c
-  u8 pad80[0x87 - 0x80];
-  u8 super_counter_count; // 0x87
-};
 
 struct LevelSfx {
   i16 id;

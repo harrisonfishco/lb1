@@ -11,6 +11,7 @@
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizflow_unk.h"
+#include "../gameapi/gizforce_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/sfx_unk.h"
@@ -34,7 +35,6 @@ extern TIMER_s g_unk00a96060;
 struct GIZFORCE_s;
 
 struct GIZFLOW_s;
-struct FLOWBOX_s;
 
 extern i32 obstacle_gizmotype_id;
 
@@ -66,77 +66,6 @@ struct GameAnimObjectData {
   u16 flags;       // 0x00
   i16 platform_id; // 0x02
   u32 glow_flags;  // 0x04
-};
-
-struct GIZFORCE_s {
-  char name[0x10];            // 0x00
-  nuvec_s v10;                // 0x10
-  nuvec_s position;           // 0x1c
-  GAMEANIMSET_s *anim_set;    // 0x28
-  u32 special2c[3];           // 0x2c, nuhspecial_s
-  GameObject_s *using_object; // 0x38
-  i32 reset_word;             // 0x3c
-  struct GfGroup *group;      // 0x40
-  f32 f44;                    // 0x44
-  f32 f48;                    // 0x48
-  f32 f4c;                    // 0x4c
-  f32 f50;                    // 0x50
-  f32 f54;                    // 0x54
-  f32 animation_speed;        // 0x58
-  f32 start_frame;            // 0x5c
-  f32 end_frame;              // 0x60
-  f32 f64;                    // 0x64
-  f32 f68;                    // 0x68
-  f32 f6c;                    // 0x6c
-  f32 f70;                    // 0x70
-  u32 flags74;                // 0x74
-  u8 pad78[0x7c - 0x78];
-  u8 b7c; // 0x7c
-  u8 b7d; // 0x7d
-  u8 b7e; // 0x7e
-  u8 pad7f;
-  i16 room_id;      // 0x80
-  i16 sfx_process;  // 0x82
-  i16 sfx_complete; // 0x84
-  i16 sfx_return;   // 0x86
-  i16 s88;          // 0x88, resolved in PostLoad when flags bit 10 is set
-  u16 score;        // 0x8a
-  u16 s8c;          // 0x8c
-  u16 s8e;          // 0x8e
-  nuvec_s v90;      // 0x90
-  f32 f9c;          // 0x9c
-  union {
-    u32 flags; // 0xa0
-    struct {
-      u32 active : 1;  // bit 0
-      u32 visible : 1; // bit 1
-      u32 flags_lo : 2;
-      u32 bit4 : 1;
-      u32 in_stack : 1;
-      u32 bit6 : 1;
-      u32 on_screen : 1;
-      u32 bit8 : 1;
-      u32 bit9 : 1;
-      u32 bit10 : 1;
-      u32 bit11 : 1;
-      u32 bit12 : 1;
-      u32 bit13 : 1;
-      u32 bit14 : 1;
-      u32 bit15 : 1;
-      u32 bit16 : 1;
-      u32 flags_17 : 4;
-      u32 being_used : 1; // bit 21
-    };
-  };
-};
-
-struct GfForce;
-struct GfGroup {
-  GfForce *forces[8]; // 0x00
-  f32 height;         // 0x20
-  u16 flags24;        // 0x24
-  u8 count;           // 0x26
-  u8 configured;      // 0x27
 };
 
 struct GIZFORCESYS_s {
@@ -719,19 +648,11 @@ static f32 GizForce_GetHeight(Unk004870b0Obj *o) {
   return 0.0f;
 }
 
-struct GfForce {
-  u8 pad0[0x28];
-  GAMEANIMSET_s *anim_set; // 0x28
-  u8 pad2c[0x40 - 0x2c];
-  GfGroup *group; // 0x40
-  u8 pad44[0xa0 - 0x44];
-  u32 flags; // 0xa0
-};
-static void GizForce_AddToStack(GfForce *force) {
+static void GizForce_AddToStack(GIZFORCE_s *force) {
   if ((force->flags & 0x20) == 0 && force->group != 0 &&
       force->group->count < 8) {
     if (force->group->count != 0) {
-      GfForce *previous = force->group->forces[force->group->count - 1];
+      GIZFORCE_s *previous = force->group->forces[force->group->count - 1];
       force->group->height += GizForce_GetHeight((Unk004870b0Obj *)previous);
     }
     force->group->forces[force->group->count] = force;
@@ -744,7 +665,7 @@ static void GizForce_AddToStack(GfForce *force) {
 // aliases the forces array (slot 8 is combined_height).
 void GameAnimSet_SetOffset(GAMEANIMSET_s *set, nuvec_s *offset);
 
-static void ForceGroupPop(GfForce *force) {
+static void ForceGroupPop(GIZFORCE_s *force) {
   if ((force->flags & 0x20) != 0 && force->group != NULL &&
       force->group->count != 0 &&
       force->group->forces[force->group->count - 1] == force) {
@@ -752,7 +673,7 @@ static void ForceGroupPop(GfForce *force) {
     ((u32 *)force->group)[force->group->count] = 0;
     --force->group->count;
     if (force->group->count != 0) {
-      GfForce *top = force->group->forces[force->group->count - 1];
+      GIZFORCE_s *top = force->group->forces[force->group->count - 1];
       force->group->height -= GizForce_GetHeight((Unk004870b0Obj *)top);
     }
     force->flags &= ~0x20;
@@ -1058,7 +979,7 @@ static i32 GizmoForce_GetOutput(GIZMO_s *gizmo, i32 output, i32 force_read) {
     }
     break;
   case 6:
-    return GizForce_Complete((GIZFORCE_s *)force);
+    return GizForce_Complete(force);
   case 7:
     if (force->flags & 0x200000) {
       return 1;
@@ -1158,8 +1079,7 @@ static void GizForces_StoreProgress(void *world, void *sys_ptr,
     group = &sys->groups[g];
     for (slot = 0; slot < 8; ++slot) {
       if (slot < group->count) {
-        progress->a70[g * 8 + slot] =
-            (u8)((GIZFORCE_s *)group->forces[slot] - sys->forces);
+        progress->a70[g * 8 + slot] = (u8)(group->forces[slot] - sys->forces);
       } else {
         progress->a70[g * 8 + slot] = 0xff;
       }
@@ -1556,7 +1476,7 @@ static void GizForces_Reset(void *world_ptr, void *sys_ptr,
         if (force_index >= sys->count)
           continue;
         force = sys->forces + force_index;
-        GizForce_AddToStack((GfForce *)force);
+        GizForce_AddToStack(force);
         if (force->flags & 0x20) {
           offset.x = 0.0f;
           offset.y = GameAnimSet_GetCompletionRatio(force->anim_set) *
@@ -1675,11 +1595,11 @@ static void GizForces_Update(void *world_pointer, void *system_pointer,
     still_rising = user == NULL && force->f64 > 1.0f &&
                    (force->flags74 & 2) == 0 && force->group == NULL &&
                    GameAnimSet_GetCurrentFrame(force->anim_set) > force->f64 &&
-                   !GizForce_AnimComplete((GIZFORCE_s *)force);
+                   !GizForce_AnimComplete(force);
     force->animation_speed = ForceUpdateSpeed(force, user);
     if (user == NULL && !still_rising && (force->flags & 0x8000) == 0) {
       force->f50 = 0.0f;
-      if (GizForce_AnimComplete((GIZFORCE_s *)force)) {
+      if (GizForce_AnimComplete(force)) {
         if (!force->in_stack &&
             ((force->flags74 & 2) != 0 || force->f48 > 0.0f)) {
           f32 remaining = (f64)force->f48 - FRAMETIME;
@@ -1722,7 +1642,7 @@ static void GizForces_Update(void *world_pointer, void *system_pointer,
           force->f50 = 0.0f;
         }
         if ((force->flags74 & 0x40) != 0 && (force->flags & 0x800) == 0 &&
-            GizForce_AnimComplete((GIZFORCE_s *)force) &&
+            GizForce_AnimComplete(force) &&
             (force->f4c == 0.0f || (force->flags & 0x2000) != 0)) {
           GameAnimSet_SetVisibility(force->anim_set, 0);
           force->flags |= 0x800;
@@ -1755,7 +1675,7 @@ static void GizForces_Update(void *world_pointer, void *system_pointer,
       updating_animation = 1;
       if (force->group != NULL) {
         if (!force->in_stack) {
-          GizForce_AddToStack((GfForce *)force);
+          GizForce_AddToStack(force);
         }
         if (force->in_stack) {
           force->group->flags24 |= 0x1;
@@ -1768,7 +1688,7 @@ static void GizForces_Update(void *world_pointer, void *system_pointer,
       }
       FUN_00486d20(force, 2);
       if (was_moving) {
-        if (GizForce_AnimComplete((GIZFORCE_s *)force)) {
+        if (GizForce_AnimComplete(force)) {
           if (force->sfx_complete != -1) {
             GameAudio_PlaySfxById(force->sfx_complete, &force->position, 0, 0);
           }
@@ -1798,7 +1718,7 @@ static void GizForces_Update(void *world_pointer, void *system_pointer,
     }
     if (force->anim_set->state == 2) {
       if (force->in_stack) {
-        if (GizForce_Complete((GIZFORCE_s *)force) && user == NULL) {
+        if (GizForce_Complete(force) && user == NULL) {
           force->flags |= 0x40;
         }
       } else if (!(force->f4c > 0.0f && (force->flags & 0x2000) == 0) &&
@@ -1837,7 +1757,7 @@ static void GizForces_Update(void *world_pointer, void *system_pointer,
       }
     } else if (!updating_animation && force->anim_set->state == 0 &&
                force->in_stack) {
-      ForceGroupPop((GfForce *)force);
+      ForceGroupPop(force);
       force->flags &= ~0x40;
     }
     group = force->group;
@@ -1849,8 +1769,7 @@ static void GizForces_Update(void *world_pointer, void *system_pointer,
           group = force->group;
           for (group_index = 0; group_index < force->group->configured;
                ++group_index) {
-            const i8 mask =
-                (i8)((GIZFORCE_s *)force->group->forces[group_index])->b7d;
+            const i8 mask = (i8)(force->group->forces[group_index])->b7d;
             if (mask != 0 && (mask & (1 << group_index)) == 0) {
               group->flags24 &= ~0x4;
               break;
@@ -1862,14 +1781,13 @@ static void GizForces_Update(void *world_pointer, void *system_pointer,
         force->group->flags24 &= ~0x4;
       }
     }
-    if ((force->flags & 0x8000) != 0 &&
-        GizForce_Complete((GIZFORCE_s *)force)) {
+    if ((force->flags & 0x8000) != 0 && GizForce_Complete(force)) {
       force->flags &= ~0x8000;
     }
     if (!force->bit16 && (force->flags74 & 0x300) != 0) {
       system->p8[system->count_hit_test++] = gizmo;
     }
-    if ((force->flags & 0x80) && !GizForce_Complete((GIZFORCE_s *)force)) {
+    if ((force->flags & 0x80) && !GizForce_Complete(force)) {
       if ((force->flags74 & 0x400) != 0) {
         for (object = force->anim_set->objects; object != NULL;
              object = object->next) {
@@ -2044,15 +1962,14 @@ i32 FUN_00489c60(GIZFORCESYS_s *system, GameObject_s *game_object) {
     }
     if (force->group != NULL) {
       if (force->group->count != 0 &&
-          force !=
-              (GIZFORCE_s *)force->group->forces[force->group->count - 1]) {
+          force != force->group->forces[force->group->count - 1]) {
         if (force->group->flags24 & 1) {
           continue;
         }
         if (force->anim_set->state == 2) {
           continue;
         }
-        last = (GIZFORCE_s *)force->group->forces[force->group->count - 1];
+        last = force->group->forces[force->group->count - 1];
         if (last != NULL &&
             (last->anim_set->playing != 0 || last->anim_set->stopped != 0 ||
              last->anim_set->in_active_list != 0 ||
@@ -2060,7 +1977,7 @@ i32 FUN_00489c60(GIZFORCESYS_s *system, GameObject_s *game_object) {
           continue;
         }
       }
-    } else if (GizForce_Complete((GIZFORCE_s *)force)) {
+    } else if (GizForce_Complete(force)) {
       continue;
     }
     if (Unk_HasMatchingListId((UnkIdObj *)force, (UnkIdSrc *)object)) {

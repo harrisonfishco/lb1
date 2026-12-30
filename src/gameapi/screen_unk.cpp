@@ -11,6 +11,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
+#include "cutscene/cutinfo_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamefog_unk.h"
@@ -541,13 +542,8 @@ struct FogWorld_unk {
   u8 pad0[0x2af4];
   char *rtl_set; // 0x2af4
 };
-struct FogCutStop_unk {
-  u8 pad0[0x50];
-  u8 flags; // 0x50
-};
 struct RtlLightView;
 RtlLightView *rtlFindNearestLight(char *base, NUVEC *pos);
-struct Unk5a5330Flags;
 struct CutStopInfo_unk;
 extern CutStopInfo_unk *g_unk00acb71c; // CutStopInfo
 extern i32 CUTSTOPGAME;
@@ -559,9 +555,8 @@ void GameFog_Update(FogWorld_unk *world) {
   FogSet_unk *fog;
   f32 blend;
   if (world->rtl_set != NULL &&
-      !(CUTSTOPGAME != 0 && (Unk5a5330Flags *)g_unk00acb71c != NULL &&
-        (((FogCutStop_unk *)(Unk5a5330Flags *)g_unk00acb71c)->flags & 4) !=
-            0)) {
+      !(CUTSTOPGAME != 0 && (CUTINFO_s *)g_unk00acb71c != NULL &&
+        (((CUTINFO_s *)g_unk00acb71c)->flags & 4) != 0)) {
     fog = (FogSet_unk *)rtlFindNearestLight(world->rtl_set,
                                             (NUVEC *)((char *)pNuCam + 0x30));
   } else {
@@ -698,12 +693,6 @@ void GameFog_Update(FogWorld_unk *world) {
       (u32)GameFog.low_quality_colour_channels[3];
 }
 
-struct CutStopInfo_unk {
-  u8 pad0[0x70];
-  f32 camera_near_clip; // 0x70
-  u8 pad74[0xec - 0x74];
-  u16 camera_far_clip; // 0xec
-};
 struct LEVEL_DISPLAY_unk {
   u8 pad0[4];
   f32 near_clip; // 0x04
@@ -735,14 +724,14 @@ extern LEVELDATA_s *CREDITS_LDATA;
 
 // from saga-pc legoapi/screen.cpp
 void GameDisplaySettings(LEVEL_DISPLAY_unk *display, i32 *colours) {
-  CutStopInfo_unk *cut = (CutStopInfo_unk *)(Unk5a5330Flags *)g_unk00acb71c;
-  if (cut != NULL && cut->camera_near_clip != 0.0f)
-    ((f32 *)pNuCam)[0x4c / 4] = cut->camera_near_clip;
+  CUTINFO_s *cut = (CUTINFO_s *)g_unk00acb71c;
+  if (cut != NULL && cut->near_clip != 0.0f)
+    ((f32 *)pNuCam)[0x4c / 4] = cut->near_clip;
   else
     ((f32 *)pNuCam)[0x4c / 4] = display->near_clip;
-  cut = (CutStopInfo_unk *)(Unk5a5330Flags *)g_unk00acb71c;
-  if (cut != NULL && cut->camera_far_clip != 0)
-    ((f32 *)pNuCam)[0x50 / 4] = (f32)cut->camera_far_clip;
+  cut = (CUTINFO_s *)g_unk00acb71c;
+  if (cut != NULL && cut->far_clip != 0)
+    ((f32 *)pNuCam)[0x50 / 4] = (f32)cut->far_clip;
   else
     ((f32 *)pNuCam)[0x50 / 4] = (f32)display->far_clip;
   if ((i32)((WorldLevel_unk *)WORLD)->current_level != (int)TITLES_LDATA &&
@@ -910,22 +899,11 @@ extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 extern numtl_s *NuMtlCreate3D(i32 count);
 
 extern "C" i32 FUN_0073c990(f32 v);
-struct Unk5a5330Flags {
-  char pad0[0x50];
-  int flags;
-};
-struct Unk5a5330Inner {
-  Unk5a5330Flags **ppp;
-};
-struct Unk5a5330Ref {
-  Unk5a5330Flags **inner;
-  int kind;
-};
 struct Unk5a5330World {
   char pad0[0x12c];
   int f12c;
   char pad130[0x2af0 - 0x130];
-  Unk5a5330Ref *ref;
+  cutsys_s *ref;
 };
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
@@ -941,11 +919,11 @@ void FUN_005a5330(i32 widescreen) {
     return;
   }
   NuRndrBeginScene(1);
-  if (((Unk5a5330Flags *)g_unk00acb71c != NULL &&
-       (((Unk5a5330Flags *)g_unk00acb71c)->flags & 0x4000) != 0) ||
+  if (((CUTINFO_s *)g_unk00acb71c != NULL &&
+       (((CUTINFO_s *)g_unk00acb71c)->flags & 0x4000) != 0) ||
       (((Unk5a5330World *)WORLD)->ref != NULL &&
-       ((Unk5a5330World *)WORLD)->ref->kind == 1 &&
-       ((*((Unk5a5330World *)WORLD)->ref->inner)->flags & 0x4000) != 0)) {
+       ((Unk5a5330World *)WORLD)->ref->count == 1 &&
+       ((*((Unk5a5330World *)WORLD)->ref->records)->flags & 0x4000) != 0)) {
     border_scale = 0.21631205f;
   } else {
     border_scale = 0.125f;
@@ -961,8 +939,8 @@ void FUN_005a5330(i32 widescreen) {
   NuRndrRect2di(-10, -10, 0x2814, height + 10, 0x80ffffff, g_unk00a97ce8);
   NuRndrRect2di(-10, 0xe20 - height, 0x2814, height + 10, 0x80ffffff,
                 g_unk00a97ce8);
-  if ((Unk5a5330Flags *)g_unk00acb71c != NULL) {
-    FUN_0061ce10((Unk5a5330Flags *)g_unk00acb71c);
+  if ((CUTINFO_s *)g_unk00acb71c != NULL) {
+    FUN_0061ce10((CUTINFO_s *)g_unk00acb71c);
   }
   NuRndrEndScene();
 }

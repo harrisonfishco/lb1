@@ -19,7 +19,9 @@ typedef struct AREADATA_s {
   f32 object_scale;         // 0x80, ScaleGameObject's radius multiplier
   u8 index;                 // 0x84
   u8 level_count;           // 0x85
-  u8 pad86[0x8c - 0x86];    // 0x86
+  u8 pad86;                 // 0x86
+  u8 super_counter_count;   // 0x87
+  u8 pad88[0x8c - 0x88];    // 0x88
   u16 challenge_trial_time; // 0x8c
   u8 episode_index;         // 0x8e, set by InitGameAfterConfig
   u8 area_index;            // 0x8f, its place in that episode
@@ -29,3 +31,9 @@ typedef struct AREADATA_s {
   i32 true_hero_targets[2]; // 0x98, indexed by FreePlay (TrueHeroBarActive)
   u8 pada0[0xbc - 0xa0];    // 0xa0
 } AREADATA;
+
+// A name and where to put the area it names (Areas_FixUp).
+struct AREAFIXUP {
+  char *name;
+  AREADATA **area;
+};
