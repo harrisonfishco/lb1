@@ -18,6 +18,7 @@
 // legoapi/props/objects/signal.cpp, .. Signals_RegisterGizmo 0x4f2170);
 // callbacks named by their RegisterGizmo slot.
 
+#include "../gameapi/apichar_unk.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
@@ -252,23 +253,6 @@ struct MINIANIMPACKET_s;
 struct CHARACTERMODEL_s;
 void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 animation);
 void SetMiniAnimTimeRandom(CHARACTERMODEL_s *model, MINIANIMPACKET_s *packet);
-struct SignalCharModelInner {
-  char pad0[0x550];
-  i32 f550;
-};
-struct SignalCharModel {
-  char pad0[0xc];
-  SignalCharModelInner *inner;
-  char pad10[0x6c - 0x10];
-};
-struct SignalCharSys {
-  char pad0[0x18];
-  SignalCharModel *models;
-  i16 *model_ids;
-};
-struct APICHARSYS_s;
-// GLOBAL: LEGOBATMAN 0x00a94740
-extern APICHARSYS_s *apicharsys;
 struct SignalAnimView {
   char pad0[0xae];
   i16 char_index;
@@ -276,19 +260,18 @@ struct SignalAnimView {
 
 // FUNCTION: LEGOBATMAN 0x004f0690
 static void Signal_ResetAnim(SignalAnimView *signal) {
-  SignalCharSys *sys = (SignalCharSys *)apicharsys;
-  i16 *ids = sys->model_ids;
-  SignalCharModel *model = NULL;
+  APICHARSYS_s *sys = apicharsys;
+  i16 *ids = sys->playermodelids;
+  CHARACTERMODEL_s *model = NULL;
   i32 anim = 0x154;
   i32 id = ids[signal->char_index];
   if (id != -1) {
     model = &sys->models[id];
-    if (model->inner->f550 == 0)
+    if (model->model_data_b[0x154] == 0)
       anim = 1;
   }
   ResetMiniAnimPacket((MINIANIMPACKET_s *)((char *)signal + 0x3ac), anim);
-  SetMiniAnimTimeRandom((CHARACTERMODEL_s *)model,
-                        (MINIANIMPACKET_s *)((char *)signal + 0x3ac));
+  SetMiniAnimTimeRandom(model, (MINIANIMPACKET_s *)((char *)signal + 0x3ac));
 }
 
 struct Unk4f0c80Sig {
@@ -576,20 +559,18 @@ static void Signals_LateUpdate(WORLDINFO_s *world) {
         FUN_0063e260(&s->position, (char *)s + 0xc0, world->rtl_set);
         if (s->sae != -1) {
           if (s->b74 == 'b') {
-            i16 m = ((SignalCharSys *)apicharsys)->model_ids[id_BATMAN];
+            i16 m = apicharsys->playermodelids[id_BATMAN];
             if (m != -1) {
-              UpdateMiniAnimPacket(
-                  (CHARACTERMODEL_s *)&((SignalCharSys *)apicharsys)->models[m],
-                  (MINIANIMPACKET_s *)((char *)s + 0x3ac), FRAMETIME * 30.0,
-                  1.0f, FRAMETIME);
+              UpdateMiniAnimPacket(&apicharsys->models[m],
+                                   (MINIANIMPACKET_s *)((char *)s + 0x3ac),
+                                   FRAMETIME * 30.0, 1.0f, FRAMETIME);
             }
           } else if (s->b74 == 'r') {
-            i16 m = ((SignalCharSys *)apicharsys)->model_ids[id_ROBIN];
+            i16 m = apicharsys->playermodelids[id_ROBIN];
             if (m != -1) {
-              UpdateMiniAnimPacket(
-                  (CHARACTERMODEL_s *)&((SignalCharSys *)apicharsys)->models[m],
-                  (MINIANIMPACKET_s *)((char *)s + 0x3ac), FRAMETIME * 30.0,
-                  1.0f, FRAMETIME);
+              UpdateMiniAnimPacket(&apicharsys->models[m],
+                                   (MINIANIMPACKET_s *)((char *)s + 0x3ac),
+                                   FRAMETIME * 30.0, 1.0f, FRAMETIME);
             }
           }
         }
@@ -699,9 +680,6 @@ struct Unk4f1550Anim {
   u32 rest[0x44 / 4];
 };
 struct MINIANIMPACKET_s;
-struct CHARACTERDATA;
-// GLOBAL: LEGOBATMAN 0x00acb81c
-extern CHARACTERDATA *CDataList;
 // GLOBAL: LEGOBATMAN 0x009363d4
 extern i16 id_GLIDEPACK;
 // GLOBAL: LEGOBATMAN 0x009364e4
@@ -738,24 +716,22 @@ static void FUN_004f1550(SIGNAL *s, f32 scale) {
   if (s->b74 == 'b') {
     i16 a = id_BATMAN;
     u16 t;
-    if (a != -1 &&
-        (i16)(t = ((SignalCharSys *)apicharsys)->model_ids[a]) != -1) {
+    if (a != -1 && (i16)(t = apicharsys->playermodelids[a]) != -1) {
       cd = (char *)CDataList + a * 0x48;
       h = *(f32 *)(cd + 0x38) - *(f32 *)(cd + 0x34);
-      model = (char *)((SignalCharSys *)apicharsys)->models + (i16)t * 0x6c;
+      model = (char *)apicharsys->models + (i16)t * 0x6c;
     } else {
       a = id_BATGIRL;
-      if (a != -1 &&
-          (i16)(t = ((SignalCharSys *)apicharsys)->model_ids[a]) != -1) {
+      if (a != -1 && (i16)(t = apicharsys->playermodelids[a]) != -1) {
         cd = (char *)CDataList + a * 0x48;
         h = *(f32 *)(cd + 0x38) - *(f32 *)(cd + 0x34);
-        model = (char *)((SignalCharSys *)apicharsys)->models + (i16)t * 0x6c;
+        model = (char *)apicharsys->models + (i16)t * 0x6c;
       }
     }
     if (*(u8 *)(s->item8c + 0x14) & 2) {
-      u16 u = ((SignalCharSys *)apicharsys)->model_ids[id_GLIDEPACK];
+      u16 u = apicharsys->playermodelids[id_GLIDEPACK];
       if ((i16)u != -1) {
-        model2 = (char *)((SignalCharSys *)apicharsys)->models + (i16)u * 0x6c;
+        model2 = (char *)apicharsys->models + (i16)u * 0x6c;
       }
     }
     u8 kind = *(u8 *)(s->item8c + 0x4c);
@@ -767,12 +743,10 @@ static void FUN_004f1550(SIGNAL *s, f32 scale) {
   } else if (s->b74 == 'r') {
     u16 a = id_ROBIN;
     u16 t;
-    if (a != 0xffff &&
-        (i16)(t = ((SignalCharSys *)apicharsys)->model_ids[(i16)a]) != -1) {
+    if (a != 0xffff && (i16)(t = apicharsys->playermodelids[(i16)a]) != -1) {
       cd = (char *)CDataList + id_BATMAN * 0x48;
-      h = *(f32 *)((char *)CDataList + (i16)a * 0x48 + 0x38) -
-          *(f32 *)((char *)CDataList + (i16)a * 0x48 + 0x34);
-      model = (char *)((SignalCharSys *)apicharsys)->models + (i16)t * 0x6c;
+      h = CDataList[(i16)a].top - CDataList[(i16)a].bottom;
+      model = (char *)apicharsys->models + (i16)t * 0x6c;
       if (*(u8 *)(s->item8c + 0x4c) == 9) {
         special = 0x4a;
       }
@@ -781,13 +755,13 @@ static void FUN_004f1550(SIGNAL *s, f32 scale) {
       if (a == 0xffff) {
         return;
       }
-      t = ((SignalCharSys *)apicharsys)->model_ids[(i16)a];
+      t = apicharsys->playermodelids[(i16)a];
       if ((i16)t == -1) {
         return;
       }
       cd = (char *)CDataList + (i16)a * 0x48;
       h = *(f32 *)(cd + 0x38) - *(f32 *)(cd + 0x34);
-      model = (char *)((SignalCharSys *)apicharsys)->models + (i16)t * 0x6c;
+      model = (char *)apicharsys->models + (i16)t * 0x6c;
       if (*(u8 *)(s->item8c + 0x4c) == 9) {
         special = 0x4b;
       }

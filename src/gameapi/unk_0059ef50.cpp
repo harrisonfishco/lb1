@@ -14,6 +14,7 @@
 #include "../nu2api/numusic/numusic_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "../nu2api/nusound/nusound_api.h"
+#include "apichar_unk.h"
 #include "fadesys_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
@@ -53,21 +54,8 @@ extern WORLDINFO_s WorldInfo[2];
 extern VARIPTR editbuffer_end;
 extern i32 EDITBUFFERENDSIZE;
 
-struct UnkCharSysView {
-  char pad0[0xc];
-  i32 f0c;
-  i32 f10;
-  char pad14[0x14];
-  i32 f28;
-  i32 f2c;
-  i32 f30;
-};
 extern i32 g_unk009629c4;
 extern i32 g_unk00aca34c;
-
-struct APICHARSYS_s;
-// GLOBAL: LEGOBATMAN 0x00a94740
-extern APICHARSYS_s *apicharsys;
 
 // GLOBAL: LEGOBATMAN 0x00a958a4
 extern variptr_u permbuffer_ptr;
@@ -200,8 +188,8 @@ i32 FUN_0059f0a0(i32 force) {
   WorldInfo[1].buffer_start.addr = mid;
   WorldInfo[1].buffer_ptr.addr = mid;
   memset((void *)base, 0, end - base);
-  ((UnkCharSysView *)apicharsys)->f10 = ((UnkCharSysView *)apicharsys)->f0c;
-  ((UnkCharSysView *)apicharsys)->f30 = ((UnkCharSysView *)apicharsys)->f28;
-  ((UnkCharSysView *)apicharsys)->f2c = ((UnkCharSysView *)apicharsys)->f30;
+  apicharsys->loaded_model_count = apicharsys->permanent_model_count;
+  apicharsys->i30 = apicharsys->i28;
+  apicharsys->i2c = apicharsys->i30;
   return 1;
 }

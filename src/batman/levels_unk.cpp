@@ -4,6 +4,7 @@ struct AIPATH_s;
 
 #include "levels_unk.h"
 #include "../gameapi/anim_unk.h"
+#include "../gameapi/apichar_unk.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/emptystring_unk.h"
@@ -261,11 +262,6 @@ void Unk00512e50::SetName(const char *s) { NuStrCpy(name, s); }
 // FUNCTION: LEGOBATMAN 0x00512e70
 void Unk00512e70::SetName(const char *s) { NuStrCpy(name, s); }
 
-struct Unk00513130Chars {
-  char pad0[0x18];
-  char *items;
-  i16 *map;
-};
 struct Unk00513130 {
   char pad0[0x340];
   char arr340[2][0x48];
@@ -274,12 +270,6 @@ struct Unk00513130 {
   char *b[2];
   void Update(f32 x);
 };
-struct APICHARSYS_s;
-// GLOBAL: LEGOBATMAN 0x00a94740
-extern APICHARSYS_s *apicharsys;
-struct CHARACTERDATA;
-// GLOBAL: LEGOBATMAN 0x00acb81c
-extern CHARACTERDATA *CDataList;
 extern f32 FRAMETIME;
 void UpdateAnimPacket(struct CHARACTER_MODEL_LAYERS *model,
                       ANIMPACKET_s *packet, f32 frame_step, f32 movement_speed,
@@ -418,9 +408,9 @@ void Unk00513130::Update(f32 x) {
     if (ids != 0) {
       i32 id = ids[i];
       if (id >= 0) {
-        i16 s = ((Unk00513130Chars *)apicharsys)->map[id];
+        i16 s = apicharsys->playermodelids[id];
         if (s >= 0) {
-          char *item = ((Unk00513130Chars *)apicharsys)->items + s * 0x6c;
+          char *item = (char *)&apicharsys->models[s];
           a[i] = item;
           b[i] = (char *)CDataList + id * 0x48;
           if (a[i] != 0 && b[i] != 0) {

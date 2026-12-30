@@ -21,10 +21,12 @@
 #include "../gameapi/gizmoblowuptype_unk.h"
 #include "../gameapi/gizmopickup_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
+#include "../gameapi/gizturret_unk.h"
 #include "../gameapi/grapple_unk.h"
 #include "../gameapi/playeritem_unk.h"
 #include "../gameapi/splinepos_unk.h"
 #include "../gameapi/supercarry00ad1080_unk.h"
+#include "../gameapi/supercounter_unk.h"
 #include "../gameapi/techno_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../gameapi/unk_006410f0.h"
@@ -74,9 +76,6 @@ i32 NuAngAdd(i32 a, i32 b);
 extern f32 ai_moveradius;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-struct APICHARSYS_s;
-// GLOBAL: LEGOBATMAN 0x00a94740
-extern APICHARSYS_s *apicharsys;
 extern GameObject_s *Player[8];
 
 i32 NuAngSub(i32 a, i32 b);
@@ -729,13 +728,6 @@ static void *Condition_TurretAliveInit(AISYS_s *sys, char *name,
   return NULL;
 }
 
-struct GIZTURRET_s {
-  u8 pad0[0xe8];
-  GameObject_s *controller; // 0xe8
-  u8 padec[0x13a - 0xec];
-  u16 flags; // 0x13a, bits 4-5: dead
-};
-
 // from saga-pc legogame/gameaiscript.cpp
 // FUNCTION: LEGOBATMAN 0x0044d7e0
 static f32 Condition_TurretAlive(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -752,16 +744,6 @@ static f32 Condition_TurretAlive(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-struct CDATA48_s {
-  u8 pad0[0xc];
-  char *file; // 0x0c
-  u8 pad10[0x48 - 0x10];
-};
-
-struct CHARACTERDATA;
-// GLOBAL: LEGOBATMAN 0x00acb81c
-extern CHARACTERDATA *CDataList;
-
 // FUNCTION: LEGOBATMAN 0x0044d800
 static f32 Condition_IAmAPartyCharacter(AISYS_s *sys,
                                         AISCRIPTPROCESS_s *process,
@@ -777,7 +759,7 @@ static void *Condition_IAmAInit(AISYS_s *system, char *name,
                                 AISCRIPT_s *script) {
   if (name != NULL && system != NULL) {
     for (i32 index = 0; index < CHARCOUNT; ++index) {
-      if (NuStrICmp(((CDATA48_s *)CDataList)[index].file, name) == 0)
+      if (NuStrICmp(CDataList[index].file, name) == 0)
         return (void *)index;
     }
   }
@@ -799,7 +781,7 @@ static void *Condition_OpponentIsAInit(AISYS_s *system, char *name,
                                        AISCRIPT_s *script) {
   if (name != NULL && system != NULL) {
     for (i32 index = 0; index < CHARCOUNT; ++index) {
-      if (NuStrICmp(((CDATA48_s *)CDataList)[index].file, name) == 0)
+      if (NuStrICmp(CDataList[index].file, name) == 0)
         return (void *)index;
     }
   }
@@ -2458,7 +2440,7 @@ struct GAMESAVE_s {
 extern GAMESAVE_s *Game_;
 
 i32 CharIDFromName(char *name);
-struct APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
+struct CHARACTERMODEL_s *APICharacterLoaded(i32 character_id);
 
 AREADATA *Area_FindByName(char *name, i32 *indexDest);
 
@@ -3506,7 +3488,7 @@ static void *Condition_CharacterTypeExistsInit(AISYS_s *system, char *name,
                                                AISCRIPT_s *script) {
   if (name != NULL && system != NULL) {
     for (i32 index = 0; index < CHARCOUNT; ++index) {
-      if (NuStrICmp(((CDATA48_s *)CDataList)[index].file, name) == 0)
+      if (NuStrICmp(CDataList[index].file, name) == 0)
         return (void *)index;
     }
   }
@@ -3639,7 +3621,7 @@ static f32 Condition_EmptyTakeOver(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   i32 character = -1;
   if (name != NULL && sys != NULL) {
     for (i32 index = 0; index < CHARCOUNT && character == -1; ++index) {
-      if (NuStrICmp(((CDATA48_s *)CDataList)[index].file, name) == 0)
+      if (NuStrICmp(CDataList[index].file, name) == 0)
         character = index;
     }
     for (i32 i = 0; i < HIGHGAMEOBJECT; ++i) {
@@ -4527,7 +4509,7 @@ static i32 Action_SetTakeOverTarget(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     if (type_name == NULL && target == NULL)
       return 1;
     for (i32 index = 0; index < CHARCOUNT && type == -1; index++) {
-      if (NuStrICmp(((CDATA48_s *)CDataList)[index].file, type_name) == 0)
+      if (NuStrICmp(CDataList[index].file, type_name) == 0)
         type = index;
     }
     for (i32 index = 0; index < HIGHGAMEOBJECT; index++) {
@@ -4639,7 +4621,7 @@ static i32 Action_ThrowItem(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         item = (ThrowItemNode *)PlayerItems_CurrentItem((Unk5f1330Obj *)object);
       if (target == NULL && !no_target) {
         for (i32 i = 0; i < CHARCOUNT; i++) {
-          if (NuStrICmp(((CDATA48_s *)CDataList)[i].file, type_name) == 0) {
+          if (NuStrICmp(CDataList[i].file, type_name) == 0) {
             type = i;
             break;
           }
@@ -4988,11 +4970,6 @@ struct Unk_GameObject4 {
   u8 route;       // 0x13c, 0xff = none
 };
 
-struct APICHARSYS_s {
-  u8 pad0[0x1c];
-  i16 *playermodelids;      // 0x1c
-  APICHARDATA_s *char_data; // 0x20
-};
 // GLOBAL: LEGOBATMAN 0x00ab0818
 extern u32 LEGO_AIPATHCNX_FORGOODIES;
 // GLOBAL: LEGOBATMAN 0x00ab081c
@@ -16566,10 +16543,7 @@ static i32 Action_SetFlickerTime(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 struct GAMESAVE_s;
-struct SUPERCOUNTER;
 struct SUPERCOUNTERSAVE;
-// GLOBAL: LEGOBATMAN 0x00ab096c
-extern SUPERCOUNTER *g_unk00ab096c;
 // GLOBAL: LEGOBATMAN 0x009652d4
 extern i32 g_unk009652d4; // GizmoPickupSys type index
 // GLOBAL: LEGOBATMAN 0x0095fd20
@@ -17746,9 +17720,9 @@ static i32 Action_CreateCreatures(AISYS_s *sys, AISCRIPTPROCESS_s *process,
           GameObject_s *object;
           PLAYERITEMTYPE_s *item;
           if (member == 0 && members > 1) {
-            group =
-                FUN_006a7200((char *)sys, across, xspacing, zspacing,
-                             apicharsys->char_data[model].character->run_speed);
+            group = FUN_006a7200(
+                (char *)sys, across, xspacing, zspacing,
+                apicharsys->char_data[model].game_character->run_speed);
           }
           item = NULL;
           if (item_count != 0) {

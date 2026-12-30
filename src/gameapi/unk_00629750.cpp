@@ -17,6 +17,7 @@
 
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
+#include "apichar_unk.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -411,9 +412,6 @@ void SecurityDoor_SetVisibility(GIZMO *gizmo, i32 visible) {
 extern f32 g_unk009ca98c;
 // GLOBAL: LEGOBATMAN 0x009f7a44
 extern "C" nuvec_s ShadNorm;
-struct APICHARSYS_s;
-// GLOBAL: LEGOBATMAN 0x00a94740
-extern APICHARSYS_s *apicharsys;
 
 // GLOBAL: LEGOBATMAN 0x00961ae4
 extern i16 g_unk00961ae4;
@@ -437,28 +435,9 @@ extern "C" void PlatInstRotate(i32 index, i32 rotate);
 struct MINIANIMPACKET_s;
 void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 animation);
 
-struct Ent629fa0 {
-  i16 id;
-  char pad0[0xc - 2];
-  i32 *tab;
-  char pad1[0x6c - 0x10];
-};
 struct Data629fa0 {
   char pad0[0x234];
   i8 c234;
-};
-struct Char629fa0 {
-  char pad0[0x24];
-  Data629fa0 *data;
-  char pad1[0x48 - 0x28];
-};
-struct Sys629fa0 {
-  char pad0[0x10];
-  i32 count;
-  char pad1[4];
-  Ent629fa0 *ents;
-  char pad2[4];
-  Char629fa0 *chars;
 };
 // FUNCTION: LEGOBATMAN 0x00629fa0
 static void FUN_00629fa0(char *o) {
@@ -496,29 +475,29 @@ static void FUN_00629fa0(char *o) {
   } while (n != 0);
   *(u16 *)(o + 0x16c) &= 0xc3ff;
   *(i16 *)(o + 0x1b8) = -1;
-  for (i = 0; i < ((Sys629fa0 *)(char *)apicharsys)->count; i++) {
-    i16 s = ((Sys629fa0 *)(char *)apicharsys)->ents[i].id;
-    if (((Sys629fa0 *)(char *)apicharsys)->chars[s].data->c234 ==
+  for (i = 0; i < apicharsys->loaded_model_count; i++) {
+    i16 s = apicharsys->models[i].model_id;
+    if (((Data629fa0 *)apicharsys->char_data[s].game_character)->c234 ==
         *(i8 *)(o + 0x1ba)) {
       *(i16 *)(o + 0x1b8) = s;
       if (g_unk00961b04 != -1 &&
-          ((Sys629fa0 *)(char *)apicharsys)->ents[i].tab[g_unk00961b04] != 0) {
+          apicharsys->models[i].model_data_b[g_unk00961b04] != 0) {
         *(u16 *)(o + 0x16c) |= 0x400;
       }
       if (g_unk00961b08 != -1 &&
-          ((Sys629fa0 *)(char *)apicharsys)->ents[i].tab[g_unk00961b08] != 0) {
+          apicharsys->models[i].model_data_b[g_unk00961b08] != 0) {
         *(u16 *)(o + 0x16c) |= 0x2000;
       }
       if (g_unk00961ae8 != -1 &&
-          ((Sys629fa0 *)(char *)apicharsys)->ents[i].tab[g_unk00961ae8] != 0) {
+          apicharsys->models[i].model_data_b[g_unk00961ae8] != 0) {
         *(u16 *)(o + 0x16c) |= 0x1000;
       }
       if (g_unk00961aec != -1 &&
-          ((Sys629fa0 *)(char *)apicharsys)->ents[i].tab[g_unk00961aec] != 0 &&
+          apicharsys->models[i].model_data_b[g_unk00961aec] != 0 &&
           g_unk00961af0 != -1 &&
-          ((Sys629fa0 *)(char *)apicharsys)->ents[i].tab[g_unk00961af0] != 0 &&
+          apicharsys->models[i].model_data_b[g_unk00961af0] != 0 &&
           g_unk00961af4 != -1 &&
-          ((Sys629fa0 *)(char *)apicharsys)->ents[i].tab[g_unk00961af4] != 0) {
+          apicharsys->models[i].model_data_b[g_unk00961af4] != 0) {
         *(u16 *)(o + 0x16c) |= 0x800;
         break;
       }
@@ -947,10 +926,9 @@ struct Unk62acf0World {
 
 struct numtx_s;
 struct nuhspecial_s;
-struct APICHARACTERMODEL;
-struct SecCharSys_0062b540;
+struct CHARACTERMODEL_s;
 
-APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
+CHARACTERMODEL_s *APICharacterLoaded(i32 character_id);
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 void SetZeroLights(void);
 void SetLevelLights(void *set, f32 scale);
@@ -1016,30 +994,6 @@ struct Unk62adf0Type {
   f32 frame_max; // 0x84
   char pad88[0x8c - 0x88];
 };
-struct Unk62adf0CharInfo {
-  char pad0[0x158];
-  u32 draw_flags; // 0x158
-  char pad15c[0x214 - 0x15c];
-  i8 locator; // 0x214
-  char pad215[0x229 - 0x215];
-  i8 hide_layer; // 0x229
-};
-struct Unk62adf0CharData {
-  char pad0[0x24];
-  Unk62adf0CharInfo *info; // 0x24
-  char pad28[0x48 - 0x28];
-};
-struct Unk62adf0Model {
-  char pad0[0x6c];
-};
-struct Unk62adf0CharSys {
-  char pad0[0x18];
-  Unk62adf0Model *models;       // 0x18
-  i16 *model_ids;               // 0x1c
-  Unk62adf0CharData *char_data; // 0x20
-};
-
-#define UNK62ADF0_SYS ((Unk62adf0CharSys *)(SecCharSys_0062b540 *)apicharsys)
 
 // FUNCTION: LEGOBATMAN 0x0062acf0
 Unk62acf0Entry *SecurityDoor_FindNearest(Unk62acf0World *world, nuvec_s *pos,
@@ -1122,22 +1076,25 @@ void SecurityDoors_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
                             (ANIMPACKET_s *)&packet);
       if (Cheats_CheckFlags(1))
         SetZeroLights();
-      u32 flags = UNK62ADF0_SYS->char_data[door->character_id].info->draw_flags;
-      i32 layer = UNK62ADF0_SYS->char_data[door->character_id].info->hide_layer;
+      u32 flags =
+          apicharsys->char_data[door->character_id].game_character->layer_mask;
+      i32 layer =
+          apicharsys->char_data[door->character_id].game_character->b229;
       if (layer != -1)
         flags &= ~(1 << layer);
       if (((Unk62adf0Type *)SecurityDoorTypes)[door->type].callback != 0)
         flags = ((Unk62adf0Type *)SecurityDoorTypes)[door->type].callback(
-            door, &UNK62ADF0_SYS->char_data[door->character_id], flags);
+            door, &apicharsys->char_data[door->character_id], flags);
       if (GameDrawCharacterModel(
-              (char *)&UNK62ADF0_SYS
-                  ->models[UNK62ADF0_SYS->model_ids[door->character_id]],
+              (char *)&apicharsys
+                  ->models[apicharsys->playermodelids[door->character_id]],
               &packet, &mtx, NULL, NULL, locators, NULL, flags,
-              &UNK62ADF0_SYS->char_data[door->character_id]))
+              &apicharsys->char_data[door->character_id]))
         door->flags |= 8;
       if (Cheats_CheckFlags(1))
         SetLevelLights(world->rtl_set, 1.0f);
-      i32 locator = UNK62ADF0_SYS->char_data[door->character_id].info->locator;
+      i32 locator = apicharsys->char_data[door->character_id]
+                        .game_character->head_locator;
       if (locator != -1) {
         NuMtxGetTranslation((numtx_s *)&locators[locator], &door->locator);
         door->flags |= 0x8000;
@@ -1314,16 +1271,6 @@ struct SecPlayer_0062b680 {
   SecLink_0062b680 *l1574;
 };
 
-struct SecCharEnt_0062b540 {
-  char pad0[0xc];
-  i32 *tab;
-  char pad1[0x6c - 0x10];
-};
-struct SecCharSys_0062b540 {
-  char pad0[0x18];
-  SecCharEnt_0062b540 *ents;
-  i16 *map;
-};
 struct SecDoorView_0062b540 {
   char pad0[0x1b8];
   i16 c1b8;
@@ -1331,7 +1278,7 @@ struct SecDoorView_0062b540 {
 };
 struct SecObj_0062b540 {
   char pad0[0x50];
-  SecCharEnt_0062b540 *ent;
+  CHARACTERMODEL_s *ent;
 };
 
 extern i16 DAT_00961ae0;
@@ -1348,26 +1295,23 @@ static i32 FUN_0062b540(SecDoorView_0062b540 *door, SecObj_0062b540 *a,
   *out2 = -1;
   if (door->type == SecurityDoor_FindTypeIX("LoveHearts")) {
     if (g_unk00961b00 != -1 && door->c1b8 >= 0 &&
-        ((SecCharSys_0062b540 *)apicharsys)
-                ->ents[((SecCharSys_0062b540 *)apicharsys)->map[door->c1b8]]
-                .tab[g_unk00961b00] != 0) {
+        apicharsys->models[apicharsys->playermodelids[door->c1b8]]
+                .model_data_b[g_unk00961b00] != 0) {
       *out1 = g_unk00961b00;
     }
   } else if (door->type == SecurityDoor_FindTypeIX("NoDoor")) {
     if (DAT_00961af8 != -1 && door->c1b8 >= 0 &&
-        ((SecCharSys_0062b540 *)apicharsys)
-                ->ents[((SecCharSys_0062b540 *)apicharsys)->map[door->c1b8]]
-                .tab[DAT_00961af8] != 0) {
+        apicharsys->models[apicharsys->playermodelids[door->c1b8]]
+                .model_data_b[DAT_00961af8] != 0) {
       *out1 = DAT_00961af8;
     }
   }
   if (*out1 == -1 && g_unk00961ae4 != -1 && door->c1b8 >= 0 &&
-      ((SecCharSys_0062b540 *)apicharsys)
-              ->ents[((SecCharSys_0062b540 *)apicharsys)->map[door->c1b8]]
-              .tab[g_unk00961ae4] != 0) {
+      apicharsys->models[apicharsys->playermodelids[door->c1b8]]
+              .model_data_b[g_unk00961ae4] != 0) {
     *out1 = g_unk00961ae4;
   }
-  if (DAT_00961ae0 != -1 && a->ent->tab[DAT_00961ae0] != 0) {
+  if (DAT_00961ae0 != -1 && a->ent->model_data_b[DAT_00961ae0] != 0) {
     *out2 = DAT_00961ae0;
   }
   if (*out1 == -1 || *out2 == -1) {

@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "characterdata_unk.h"
 #include "customiser_settings_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
@@ -833,20 +834,12 @@ struct Tab00672ed0 {
   Rec00672ed0 *t30;
   Rec00672ed0 *t34;
 };
-struct Cd00672ed0 {
-  char pad0[0x16];
-  i16 s16;
-  char pad18[0x48 - 0x18];
-};
 struct Cls00672ed0 {
   char pad0[4];
   Tab00672ed0 *p4;
   i32 Fn(i32 x);
 };
 u8 *Unk_0060ff90(i32 idx, i32 saved);
-struct CHARACTERDATA;
-// GLOBAL: LEGOBATMAN 0x00acb81c
-extern CHARACTERDATA *CDataList;
 
 i16 PlayerItemType_FindIXFromName(char *name);
 PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
@@ -959,7 +952,7 @@ i32 Cls00672ed0::Fn(i32 x) {
     }
   }
   if (v != -1) {
-    return ((Cd00672ed0 *)CDataList)[v].s16;
+    return CDataList[v].icon_model;
   }
   return g_unk009631b8;
 }

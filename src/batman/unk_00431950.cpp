@@ -4,11 +4,13 @@
 #include "unk_00431950.h"
 #include "../gameapi/apiobject_load.h"
 #include "../gameapi/area_unk.h"
+#include "../gameapi/characterdata_unk.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/cheatsystem_unk.h"
 #include "../gameapi/customiser_settings_unk.h"
 #include "../gameapi/cutscene/cutscene_types.h"
 #include "../gameapi/detonator_unk.h"
+#include "../gameapi/edata_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/fadesys_unk.h"
 #include "../gameapi/gameapi_types.h"
@@ -21,6 +23,7 @@
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/lighting_unk.h"
 #include "../gameapi/statuspacket_unk.h"
+#include "../gameapi/supercounter_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../gameapi/unk_0060f560.h"
 #include "../gameapi/zipup_unk.h"
@@ -2296,25 +2299,11 @@ static i32 Unk_004332c0(void) {
   return 0;
 }
 
-struct EpisodeCheckEntry {
-  char pad0[4];
-  u16 id;
-};
-
 struct EpisodeCheckObj {
   char pad0[0xc9];
   u8 active;
   char pad1[0x128 - 0xca];
   u16 id;
-};
-
-struct EDATA_s;
-// GLOBAL: LEGOBATMAN 0x00ad11c0
-extern EDATA_s *EDataList;
-
-struct CharDataView {
-  char pad0[4];
-  u32 flags;
 };
 
 struct CharDataBlock {
@@ -2334,9 +2323,6 @@ struct CharDataBlock {
 
 extern i32 SecurityDoor_FindTypeIX(char *name);
 char *Unk_FindItemByIdsMask(i32 id, u32 mask);
-struct CHARACTERDATA;
-// GLOBAL: LEGOBATMAN 0x00acb81c
-extern CHARACTERDATA *CDataList;
 struct GAMECHARACTERDATA_s;
 // GLOBAL: LEGOBATMAN 0x00acb82c
 extern GAMECHARACTERDATA_s *GCDataList;
@@ -2490,16 +2476,16 @@ static void Unk_004335f0(Unk0040c390Obj *obj, u32 *out) {
 // FUNCTION: LEGOBATMAN 0x00433600
 void CharFlagsUpdate_00433600() {
   CharDataBlock *g = (CharDataBlock *)GCDataList;
-  CharDataView *c = (CharDataView *)CDataList;
+  CHARACTERDATA *c = CDataList;
   i32 noDoor = SecurityDoor_FindTypeIX("NoDoor");
   i32 loveHearts = SecurityDoor_FindTypeIX("LoveHearts");
   i32 i;
 
   g_unk00acb834 |= 0x3ffff;
-  for (i = 0; i < CHARCOUNT; i++, c = (CharDataView *)((char *)c + 0x48), g++) {
+  for (i = 0; i < CHARCOUNT; i++, c++, g++) {
     u32 f;
     u32 h;
-    if (c->flags & 0x2000) {
+    if (c->model_flags & 0x2000) {
       continue;
     }
     if (Unk_FindItemByIdsMask(i, 2))
@@ -2569,7 +2555,7 @@ static i32 Unk_00433880(void *context, f32 *v) {
 i32 EpisodeObjMatchesFirst(EpisodeCheckObj *obj) {
   if (g_unk009c5a00 != 0 && (*(EpisodeCheckGame **)&Game_)->flag == 0 &&
       obj->active != 0 && EPISODECOUNT > 0 &&
-      obj->id == ((EpisodeCheckEntry *)EDataList)->id) {
+      obj->id == (u16)EDataList->area_ids[0]) {
     return 1;
   }
   return 0;
@@ -2849,9 +2835,6 @@ struct AreaData00434120 {
   u16 trialTime;
   char pad8e[0xbc - 0x8e];
 };
-struct SUPERCOUNTER;
-// GLOBAL: LEGOBATMAN 0x00ab096c
-extern SUPERCOUNTER *g_unk00ab096c;
 // GLOBAL: LEGOBATMAN 0x00ab09b4
 extern i32 g_unk00ab09b4;
 void Cheats_TurnOff(i32 cheat);
@@ -2886,18 +2869,19 @@ void FUN_00434120() {
   *(Save4_00434120 *)((char *)(*(EpisodeCheckGame **)&Game_) + 4) = TempOptions;
   AdaptiveDifficultyReset();
   ((char *)(*(EpisodeCheckGame **)&Game_))[1] = 5;
-  if ((char *)EDataList != 0) {
+  if (EDataList != 0) {
     if (g_unk00936e34 != 0) {
       for (i = 0; i < EPISODECOUNT; i++) {
-        if (((char *)EDataList)[i * 0x20 + 0x1b] & 1) {
-          ((char *)(*(EpisodeCheckGame **)&Game_))
-              [*(i16 *)((char *)EDataList + i * 0x20 + 4) * 12 + 0x77da] = 1;
+        if (EDataList[i].flags & 1) {
+          ((char *)(*(EpisodeCheckGame *
+                          *)&Game_))[EDataList[i].area_ids[0] * 12 + 0x77da] =
+              1;
         }
       }
     } else {
       ((char *)(*(
-          EpisodeCheckGame **)&Game_))[*(i16 *)((char *)EDataList + 4) * 12 +
-                                       0x77da] = 1;
+          EpisodeCheckGame **)&Game_))[EDataList->area_ids[0] * 12 + 0x77da] =
+          1;
     }
   } else {
     ((char *)(*(EpisodeCheckGame **)&Game_))[0x77da] = 1;
@@ -2936,15 +2920,15 @@ void FUN_00434120() {
   if (id_WEIRDO1 != -1) {
     ((char *)(*(EpisodeCheckGame **)&Game_))[id_WEIRDO1 + 0x7cc4] |= 2;
     ((char *)(*(EpisodeCheckGame **)&Game_))[id_WEIRDO1 + 0x7cc4] |= 1;
-    if ((char *)CDataList != 0) {
-      *(u32 *)((char *)CDataList + id_WEIRDO1 * 0x48) = g_937dc0;
+    if (CDataList != 0) {
+      CDataList[id_WEIRDO1].name_id = g_937dc0;
     }
   }
   if (id_WEIRDO2 != -1) {
     ((char *)(*(EpisodeCheckGame **)&Game_))[id_WEIRDO2 + 0x7cc4] |= 2;
     ((char *)(*(EpisodeCheckGame **)&Game_))[id_WEIRDO2 + 0x7cc4] |= 1;
-    if ((char *)CDataList != 0) {
-      *(u32 *)((char *)CDataList + id_WEIRDO2 * 0x48) = g_937dc4;
+    if (CDataList != 0) {
+      CDataList[id_WEIRDO2].name_id = g_937dc4;
     }
   }
   Unk_0060ff90(0, 0)[0x38] = 1;
@@ -3428,7 +3412,6 @@ struct Unk639100Sys;
 struct Obj00636110;
 struct GIZFLOW;
 struct FLOWPROGRESS;
-struct SUPERCOUNTER;
 struct List006323a0;
 struct List00430f30;
 struct cutsys_s;
@@ -4052,15 +4035,15 @@ struct Unk659fb0Obj;
 struct Obj005dfb50;
 struct PowerObjView;
 struct Unk0048dd90Obj;
-struct BOLT_s;
 u32 ObjBlocking(GameObject_s *object);
 i32 FUN_005f04d0(Unk5f04d0Obj *p, i32 v);
 void FUN_0065bac0(char *p);
 void FUN_00659fb0(GameObject_s *object);
 i32 CannotKill(Obj005dfb50 *obj);
 void ReleaseBuildIt(GameObject_s *player, i32 blend);
+struct bolt_s;
 void ObjHitShield(GameObject_s *attacker, GameObject_s *target, i32 damage,
-                  BOLT_s *bolt);
+                  bolt_s *bolt);
 i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
               i32 flags, i32 probe, i32 context);
 i32 SphereSphereOverlapScaleY(nuvec_s *position_a, float radius_a,

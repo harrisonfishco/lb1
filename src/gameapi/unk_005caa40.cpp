@@ -18,6 +18,7 @@
 
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
+#include "bolttype_unk.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -1946,14 +1947,6 @@ ADDGIZMOTYPE *GizBuildIts_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-struct BuildItMoveBoltSys {
-  char pad0[0xc];
-  void (*stop_targeting)(GameObject_s *player, nuvec_s *position,
-                         i32 flag); // 0x0c
-};
-struct GizForceBoltSys;
-// GLOBAL: LEGOBATMAN 0x00962094
-extern GizForceBoltSys *BoltSys;
 // GLOBAL: LEGOBATMAN 0x00961944
 extern i16 g_unk00961944; // build animation
 i32 NetCharMatches(struct NetCharView *p, i32 v);
@@ -1980,9 +1973,8 @@ void BuildIt_MoveCode(GameObject_s *player) {
     return;
   }
   if (player->character_context == g_unk009604c8) {
-    if (((BuildItMoveBoltSys *)BoltSys)->stop_targeting != NULL) {
-      ((BuildItMoveBoltSys *)BoltSys)
-          ->stop_targeting(player, &player->collision_position, 1);
+    if (BoltSys->stop_targeting != NULL) {
+      BoltSys->stop_targeting(player, &player->collision_position, 1);
     }
     if (player->techno == NULL) {
       return;

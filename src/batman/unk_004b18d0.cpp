@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/arcade_unk.h"
+#include "../gameapi/edata_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/fadesys_unk.h"
 #include "../gameapi/gameapi_types.h"
@@ -9,6 +10,7 @@
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/menu_unk.h"
 #include "../gameapi/playerprogress_unk.h"
+#include "../gameapi/supercounter_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/nu3d/pc/pc_types.h"
@@ -899,9 +901,6 @@ extern LEVELDATA *NewLData;
 extern LEVELDATA *g_unk00aca8b0;
 // GLOBAL: LEGOBATMAN 0x00ab398c
 extern i32 UsePlayerList;
-struct SUPERCOUNTER;
-// GLOBAL: LEGOBATMAN 0x00ab096c
-extern SUPERCOUNTER *g_unk00ab096c;
 // GLOBAL: LEGOBATMAN 0x0095f724
 extern u32 g_unk0095f724;
 // GLOBAL: LEGOBATMAN 0x0095f738
@@ -1030,19 +1029,6 @@ done:
 }
 // GLOBAL: LEGOBATMAN 0x00ad11c4
 extern i32 EPISODECOUNT;
-struct Unk00ad11c0 {
-  i32 unk00;
-  i16 area; // 0x4
-  char pad06[0x24 - 6];
-  i16 area_24; // 0x24
-  char pad26[0x66 - 0x26];
-  i16 area_66; // 0x66
-  char pad68[0xa4 - 0x68];
-  i16 area_a4; // 0xa4
-};
-struct EDATA_s;
-// GLOBAL: LEGOBATMAN 0x00ad11c0
-extern EDATA_s *EDataList;
 struct Unk00aca554Area {
   char pad0[0x78];
   i16 name; // 0x78
@@ -1090,8 +1076,7 @@ void FUN_004b32d0(MENU *menu) {
   _DrawMenuEntryEx(
       menu,
       TTab[GAMEDEMO != 0 && EPISODECOUNT > 0
-               ? (i32)((Unk00aca554Area *)
-                           ADataList)[((Unk00ad11c0 *)EDataList)->area]
+               ? (i32)((Unk00aca554Area *)ADataList)[EDataList->area_ids[0]]
                      .name
                : (i32)g_unk009cd858],
       alpha);
@@ -2241,19 +2226,13 @@ static void FUN_004b5a70(MENU *menu) {
   i32 alpha = (i32)((f32)MenuA * g_unk009cadec);
   menu->draw_y = g_unk00941054 - menu->centre_offset;
   _DrawMenuEntryEx(
-      menu,
-      TTab[((Unk00aca554Area *)ADataList)[((Unk00ad11c0 *)EDataList)->area_24]
-               .name],
+      menu, TTab[((Unk00aca554Area *)ADataList)[EDataList[1].area_ids[0]].name],
       alpha);
   _DrawMenuEntryEx(
-      menu,
-      TTab[((Unk00aca554Area *)ADataList)[((Unk00ad11c0 *)EDataList)->area_66]
-               .name],
+      menu, TTab[((Unk00aca554Area *)ADataList)[EDataList[3].area_ids[1]].name],
       alpha);
   _DrawMenuEntryEx(
-      menu,
-      TTab[((Unk00aca554Area *)ADataList)[((Unk00ad11c0 *)EDataList)->area_a4]
-               .name],
+      menu, TTab[((Unk00aca554Area *)ADataList)[EDataList[5].area_ids[0]].name],
       alpha);
 }
 

@@ -33,6 +33,10 @@
 #include <stdlib.h>
 // batman/move_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../gameapi/apichar_unk.h"
+#include "../gameapi/bolt_unk.h"
+#include "../gameapi/bolttype_unk.h"
+#include "../gameapi/explosion_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/headtarget.h"
 #include "../gameapi/sfx_unk.h"
@@ -828,7 +832,6 @@ struct SOCK_s;
 struct SOCKSYS_s;
 struct JWorld;
 struct JNearest;
-struct JBolt;
 struct JForce;
 struct JCreature {
   u8 pad0[0xe4];
@@ -857,14 +860,6 @@ struct JWorld {
 };
 struct JNearest {
   GameObject_s *owner; // 0x0
-};
-struct JBolt {
-  u32 pad0[1];
-  void *owner; // 0x4
-  u32 pad8[32];
-  nuvec_s position; // 0x88
-  u32 pad94[6];
-  nuvec_s direction; // 0xac
 };
 struct JForce {
   u32 pad0[4];
@@ -4401,7 +4396,7 @@ finished:
 }
 
 // FUNCTION: LEGOBATMAN 0x004c0be0
-static void FUN_004c0be0(GameObject_s *object, JBolt *bolt, i32 bolt_id,
+static void FUN_004c0be0(GameObject_s *object, bolt_s *bolt, i32 bolt_id,
                          i32 flags) {
   if ((object->flags1f8 & 0x40000) != 0 && object->b24c != -1) {
     return;
@@ -4789,11 +4784,11 @@ bolt_s *FindIncomingBolt(struct GameObject_s *o, i32 check_owner, i32 mark_hit);
 void Bolt_Shoot(struct GameObject_s *object, i32 type_id, i32 fire_flags);
 
 // FUNCTION: LEGOBATMAN 0x004c17a0
-static JBolt *BlockFindBolt(GameObject_s *object) {
+static bolt_s *BlockFindBolt(GameObject_s *object) {
   void **animations = (void **)object->p50->p0c;
   if (animations[0x1a] != NULL || animations[0x1b] != NULL ||
       animations[0x1c] != NULL) {
-    return (JBolt *)FindIncomingBolt((struct GameObject_s *)object, 0, 0);
+    return (bolt_s *)FindIncomingBolt((struct GameObject_s *)object, 0, 0);
   }
   return NULL;
 }
@@ -4971,7 +4966,7 @@ u32 ObjBlocking(GameObject_s *object) {
 }
 static GameObject_s *BlockFindAttack(GameObject_s *object);
 static GameObject_s *BlockFindSpecialAttack(GameObject_s *object);
-static JBolt *BlockFindBolt(GameObject_s *object);
+static bolt_s *BlockFindBolt(GameObject_s *object);
 
 // FUNCTION: LEGOBATMAN 0x004c1c60
 static void FUN_004c1c60(GameObject_s *object, i32 pressed, i32 held,
@@ -4979,7 +4974,7 @@ static void FUN_004c1c60(GameObject_s *object, i32 pressed, i32 held,
   GameObject_s *attacker;
   f32 remaining;
   if ((object->flags130c & 0x80000) != 0 && object->weapon_scale_state == 0) {
-    JBolt *bolt;
+    bolt_s *bolt;
     GameObject_s *melee;
     bolt = BlockFindBolt(object);
     object->incoming_bolt = bolt;
@@ -5133,7 +5128,7 @@ i32 FaceOpponent(GameObject_s *object, nuvec_s *position);
 // FUNCTION: LEGOBATMAN 0x004c2000
 static void FUN_004c2000(GameObject_s *object) {
   i32 previous_animation = object->context_animation;
-  JBolt *bolt = (JBolt *)object->incoming_bolt;
+  bolt_s *bolt = object->incoming_bolt;
   nuvec_s perpendicular = bolt->direction;
   f32 side;
   f32 duration;
@@ -8790,12 +8785,6 @@ void BobaRocket_Move(MovePart *part, f32 elapsed) {
   }
 }
 
-struct EXPLOSION {
-  u8 pad0[8];
-  GameObject_s *owner; // 0x08
-  u8 pad0c[0x24 - 0xc];
-  u32 flags; // 0x24
-};
 EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius);
 
 // FUNCTION: LEGOBATMAN 0x004cb2e0
@@ -8821,19 +8810,11 @@ void Unk_004cb370(char *part) {
   PartRandomizeSeedsUnk(part);
 }
 
-struct MoveBolt {
-  char pad0[0x10];
-  f32 speed;    // 0x10
-  f32 duration; // 0x14
-  char pad18[0x58 - 0x18];
-  u64 flags; // 0x58
-};
-
 // GLOBAL: LEGOBATMAN 0x00936518
 extern u16 id_CLOWNWALKERP2;
 
 // FUNCTION: LEGOBATMAN 0x004cb3a0
-u16 FUN_004cb3a0(GameObject_s *object, nuvec_s *direction, MoveBolt *bolt) {
+u16 FUN_004cb3a0(GameObject_s *object, nuvec_s *direction, BoltTypeKw_s *bolt) {
   nuvec_s aim;
   nuvec_s local_direction;
   numtx_s matrix;
@@ -8967,12 +8948,6 @@ i32 FUN_004cb7e0(Unk004cb7e0Obj *object, Unk004cb7e0Src *target) {
   object->collision_target = ((void *)VehicleArea) != 0 ? NULL : target;
   return 1;
 }
-struct MoveBoltSys {
-  char pad0[0x14];
-  void (*shoot_origin)(GameObject_s *object, nuvec_s *origin); // 0x14
-  i32 (*shoot_direction)(GameObject_s *object, nuvec_s *direction,
-                         MoveBolt *bolt); // 0x18
-};
 struct Unk415bc0Obj;
 i32 PlayerItems_GetSlotValue(GameObject_s *obj_, i32 fallback);
 struct BTWorld_s;
@@ -9001,9 +8976,6 @@ void SetWeaponIn(GameObject_s *object);
 
 #define MFO(T, off) (*(T *)((u8 *)object + (off)))
 #undef MFO
-struct GizForceBoltSys;
-// GLOBAL: LEGOBATMAN 0x00962094
-extern GizForceBoltSys *BoltSys;
 // GLOBAL: LEGOBATMAN 0x00960314
 extern i32 BonusWinner;
 // GLOBAL: LEGOBATMAN 0x00ac9cd8
@@ -9111,7 +9083,7 @@ void Unk_004cbb40(GameObject_s *object, nuvec_s *out) {
 // from saga-pc legogame/move.cpp FireCode
 static void FireCode(GameObject_s *object, i32 pressed, i32 held,
                      f32 fire_delay, f32 delay_threshold) {
-  MoveBolt *bolt;
+  BoltTypeKw_s *bolt;
   GameObject_s *target;
   void *blowup;
   void *part;
@@ -9165,11 +9137,11 @@ static void FireCode(GameObject_s *object, i32 pressed, i32 held,
     bolt_id = PlayerItems_GetSlotValue((GameObject_s *)object,
                                        FireBoltCreatureDefault);
   }
-  bolt = (MoveBolt *)BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
+  bolt = (BoltTypeKw_s *)BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
   target_mode = (bolt->flags & 0x4000) != 0 ? 0 : 1;
   if ((object->flags1fc & 0x80) != 0 ||
       Techno_GetFlag25((struct TechnoFlagView *)object) != 0) {
-    ((MoveBoltSys *)BoltSys)->shoot_direction(object, &direction, bolt);
+    BoltSys->shoot_direction(object, &direction, bolt);
     range =
         BoltOverridePlayerSpeed != 0.0f && BoltOverridePlayerDuration != 0.0f
             ? BoltOverridePlayerSpeed * BoltOverridePlayerDuration
@@ -9177,7 +9149,7 @@ static void FireCode(GameObject_s *object, i32 pressed, i32 held,
     animation = object->context_animation;
     object->context_animation = 2;
     range_squared = range * range;
-    ((MoveBoltSys *)BoltSys)->shoot_origin(object, &origin);
+    BoltSys->shoot_origin(object, &origin);
     if ((bolt->flags & 0x800) == 0) {
       target = (GameObject_s *)TargetGameObject(
           (GameObject_s *)object, &origin, &direction, range, range_squared, 0,
@@ -9238,7 +9210,7 @@ static void FireCode(GameObject_s *object, i32 pressed, i32 held,
   } else if ((object->flags130c & 0x1000) != 0) {
     object->flags130c |= 0x800;
   }
-  FUN_004c0be0((GameObject_s *)object, (JBolt *)NULL, bolt_id, 3);
+  FUN_004c0be0((GameObject_s *)object, (bolt_s *)NULL, bolt_id, 3);
   object->quick_shoot_timer = fire_delay;
   object->pad1323 = object->pad1323 == 0;
 }
@@ -10049,19 +10021,6 @@ struct DETONATOR_s;
 struct SMObj0062f070;
 struct MvAnim004cab90;
 struct Unk004caa70;
-struct Unk4ce100Model {
-  u8 pad0[0xc];
-  i32 *action_animations; // 0x0c
-  u8 pad10[0x6c - 0x10];
-};
-struct Unk4ce100CharSys {
-  u8 pad0[0x18];
-  Unk4ce100Model *models; // 0x18
-  i16 *model_index;       // 0x1c
-};
-struct APICHARSYS_s;
-// GLOBAL: LEGOBATMAN 0x00a94740
-extern APICHARSYS_s *apicharsys;
 // GLOBAL: LEGOBATMAN 0x00960528
 extern i32 LEGOCONTEXT_SPECIALMOVE;
 // GLOBAL: LEGOBATMAN 0x0096052c
@@ -10163,23 +10122,20 @@ void Animate_CHARACTER(GameObject_s *obj) {
     obj->fall_animation_timer = 0.0f;
   }
   if (*(u16 *)((char *)obj + 0x15b0) == (u16)id_PENGUIN) {
-    i32 index = ((Unk4ce100CharSys *)apicharsys)->model_index[id_UMBRELLA];
+    i32 index = apicharsys->playermodelids[id_UMBRELLA];
     if (index != -1) {
-      if (anim == -1 || ((Unk4ce100CharSys *)apicharsys)
-                                ->models[index]
-                                .action_animations[anim] == 0)
+      if (anim == -1 || apicharsys->models[index].model_data_b[anim] == 0)
         *(i16 *)((char *)obj + 0xa1a) = obj->idle_anim;
       else
         *(i16 *)((char *)obj + 0xa1a) = anim;
       UpdateMiniAnimPacket(
-          (CHARACTERMODEL_s *)((CHARACTER_MODEL_LAYERS *)&(
-                                   (Unk4ce100CharSys *)apicharsys)
+          (CHARACTERMODEL_s *)((CHARACTER_MODEL_LAYERS *)&apicharsys
                                    ->models[index]),
           (MINIANIMPACKET_s *)((char *)obj + 0x9f8), FRAMETIME * 30.0, 0.0f,
           FRAMETIME);
     }
   } else if (obj->p1144 != 0 && (*((u8 *)obj->p1144 + 0x14) & 2) != 0) {
-    i32 index = ((Unk4ce100CharSys *)apicharsys)->model_index[id_GLIDEPACK];
+    i32 index = apicharsys->playermodelids[id_GLIDEPACK];
     if (index != -1) {
       if (obj->character_context == 0x4f) {
         *(i16 *)((char *)obj + 0xa1a) = 0x2d;
@@ -10195,8 +10151,7 @@ void Animate_CHARACTER(GameObject_s *obj) {
         *(i16 *)((char *)obj + 0xa1a) = 0x2c;
       }
       UpdateMiniAnimPacket(
-          (CHARACTERMODEL_s *)((CHARACTER_MODEL_LAYERS *)&(
-                                   (Unk4ce100CharSys *)apicharsys)
+          (CHARACTERMODEL_s *)((CHARACTER_MODEL_LAYERS *)&apicharsys
                                    ->models[index]),
           (MINIANIMPACKET_s *)((char *)obj + 0x9f8), FRAMETIME * 30.0, 0.0f,
           FRAMETIME);
@@ -11248,12 +11203,6 @@ union Unk4d1100Attached {
     u8 flagse8; // 0xe8
   } zipup;
 };
-struct Unk4d1100Bolt {
-  u8 pad00[0x88];
-  nuvec_s position; // 0x88
-  u8 pad94[0x102 - 0x94];
-  u8 active; // 0x102
-};
 struct Unk4d1100Push {
   void *surface; // 0x00
   u8 pad04[0x14 - 4];
@@ -11774,8 +11723,8 @@ void FUN_004d1100(GameObject_s *object) {
       if (object->block_latch == 0) {
         focus = NULL;
         if (object->blocked_bolt != NULL) {
-          if (((Unk4d1100Bolt *)object->blocked_bolt)->active != 0) {
-            focus = &((Unk4d1100Bolt *)object->blocked_bolt)->position;
+          if ((object->blocked_bolt)->active != 0) {
+            focus = &(object->blocked_bolt)->position;
           }
         } else if (object->block_attacker != NULL) {
           if ((object->block_attacker->flags1fc & 0x1000) != 0 &&
@@ -11794,8 +11743,8 @@ void FUN_004d1100(GameObject_s *object) {
     } else if (object->character_context == 0x18) {
       focus = NULL;
       if (object->incoming_bolt != NULL) {
-        if (((Unk4d1100Bolt *)object->incoming_bolt)->active != 0) {
-          focus = &((Unk4d1100Bolt *)object->incoming_bolt)->position;
+        if ((object->incoming_bolt)->active != 0) {
+          focus = &(object->incoming_bolt)->position;
         }
       } else if (object->incoming_melee != NULL) {
         if ((object->incoming_melee->flags1fc & 0x1000) != 0 &&
@@ -12707,12 +12656,6 @@ struct CHARACTERMODEL_s;
 struct BoltTypeKw_s;
 struct BTWorld_s;
 struct GizmoBlowUp_s;
-struct MoveVehBoltSys {
-  char pad0[0x14];
-  void (*shoot_origin)(GameObject_s *object, nuvec_s *origin); // 0x14
-  void (*shoot_direction)(GameObject_s *object, nuvec_s *direction,
-                          BoltTypeKw_s *bolt); // 0x18
-};
 
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position,
@@ -13248,8 +13191,7 @@ void StartQuickShoot(GameObject_s *o, i32 action) {
   bolt_id =
       PlayerItems_GetSlotValue((GameObject_s *)o, FireBoltCreatureDefault);
   BoltTypeKw_s *bolt = BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
-  ((MoveVehBoltSys *)(MoveBoltSys *)BoltSys)
-      ->shoot_direction(o, &direction, bolt);
+  BoltSys->shoot_direction(o, &direction, bolt);
   range =
       *(f32 *)((char *)BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD) + 0x10) *
       (f64) *
@@ -13296,7 +13238,7 @@ void StartQuickShoot(GameObject_s *o, i32 action) {
   ResetAnimPacket((ANIMPACKET_s *)(object + 8), -1);
   OF(u8, 0x38) |= 0x10;
   FUN_004c0be0(
-      (GameObject_s *)object, (JBolt *)NULL,
+      (GameObject_s *)object, (bolt_s *)NULL,
       PlayerItems_GetSlotValue((GameObject_s *)o, FireBoltCreatureDefault),
       AnimListFrame(OF(CHARACTERMODEL_s *, 0x50), OF(i16, 0x9d0), 1) > 1.0f
           ? 1
@@ -13336,7 +13278,7 @@ static void DodgeCode(char *object, i32 action_pressed, i32 jump_pressed) {
       if (OF(i16, 0x9d0) == 0x58 &&
           *(f32 *)(OF(char *, 0x112c) + 0x28) > 0.0f) {
         SetWeaponOut((GameObject_s *)object);
-        FUN_004c0be0((GameObject_s *)object, (JBolt *)NULL,
+        FUN_004c0be0((GameObject_s *)object, (bolt_s *)NULL,
                      PlayerItems_GetSlotValue((GameObject_s *)object,
                                               FireBoltCreatureDefault),
                      3);
@@ -13827,8 +13769,7 @@ void FUN_004d6360(void) {
             (f32)((OF(u8, 0x1fc) & 0x80) != 0
                       ? 4.0 + 2.0 * (qrand() * (f64)(1.0f / 65535.0f))
                       : 10.0);
-        ((MoveVehBoltSys *)(MoveBoltSys *)BoltSys)
-            ->shoot_direction((GameObject_s *)object, &direction, NULL);
+        BoltSys->shoot_direction((GameObject_s *)object, &direction, NULL);
         range = part.fade_time * rocket_speed;
         part.recipient = TargetGameObject(
             (GameObject_s *)object, (nuvec_s *)(object + 0x80), &direction,
@@ -14833,7 +14774,7 @@ static i32 ShootCode(GameObject_s *o, i32 pressed, i32 special_pressed,
   char *object = (char *)o;
   u8 *weapon = NULL;
   i32 bolt_id;
-  MoveBolt *bolt;
+  BoltTypeKw_s *bolt;
   i32 previous_animation;
   i8 context;
   nuvec_s position;
@@ -14847,7 +14788,7 @@ static i32 ShootCode(GameObject_s *o, i32 pressed, i32 special_pressed,
     return 0;
   }
   bolt_id = PlayerItems_GetSlotValue(o, FireBoltCreatureDefault);
-  bolt = (MoveBolt *)BoltType_FindByID(bolt_id, (BTWorld_s *)world);
+  bolt = (BoltTypeKw_s *)BoltType_FindByID(bolt_id, (BTWorld_s *)world);
   if (OF(f32, 0x1204) > 0.0f) {
     OF(f32, 0x1204) -= FRAMETIME;
   }
@@ -14865,7 +14806,7 @@ static i32 ShootCode(GameObject_s *o, i32 pressed, i32 special_pressed,
         }
         weapon = *(u8 **)(item + 8);
         bolt_id = GetUnk5f10c0((Unk5f10c0View *)object);
-        bolt = (MoveBolt *)BoltType_FindByID(bolt_id, (BTWorld_s *)world);
+        bolt = (BoltTypeKw_s *)BoltType_FindByID(bolt_id, (BTWorld_s *)world);
       }
     } else if ((*(u32 *)(OF(char *, 0x54) + 4) & 0x80) == 0 &&
                (*(u32 *)(SHOOT_CONFIG + 0x148) & 0x80000000) != 0x80000000) {
@@ -14897,7 +14838,7 @@ static i32 ShootCode(GameObject_s *o, i32 pressed, i32 special_pressed,
       if ((bolt->flags & 0x80000000) != 0) {
         if (OF(f32, 0x1204) <= 0.0f) {
           OF(f32, 0x1204) = 0.5f;
-          FUN_004c0be0((GameObject_s *)object, (JBolt *)weapon, bolt_id, 3);
+          FUN_004c0be0((GameObject_s *)object, (bolt_s *)weapon, bolt_id, 3);
         }
         return 0;
       }
@@ -14905,7 +14846,7 @@ static i32 ShootCode(GameObject_s *o, i32 pressed, i32 special_pressed,
           OF(u16, 0x15b0) == id_STOMPYROBOT) {
         if (OF(f32, 0x1204) <= 0.0f) {
           OF(f32, 0x1204) = 0.5f;
-          FUN_004c0be0((GameObject_s *)object, (JBolt *)weapon, bolt_id, 3);
+          FUN_004c0be0((GameObject_s *)object, (bolt_s *)weapon, bolt_id, 3);
         }
         return 0;
       }
@@ -14919,7 +14860,7 @@ static i32 ShootCode(GameObject_s *o, i32 pressed, i32 special_pressed,
             time = OF(u8, 0x39) != 0 ? OF(f32, 0x1c) : OF(f32, 8);
             if (time >= frame) {
               if (ammunition != 0) {
-                FUN_004c0be0((GameObject_s *)object, (JBolt *)weapon, bolt_id,
+                FUN_004c0be0((GameObject_s *)object, (bolt_s *)weapon, bolt_id,
                              i != 0 ? 2 : 1);
                 OF(u32, 0x130c) |= 0x800;
               }
@@ -14938,7 +14879,7 @@ static i32 ShootCode(GameObject_s *o, i32 pressed, i32 special_pressed,
             time = OF(u8, 0x39) != 0 ? OF(f32, 0x1c) : OF(f32, 8);
             if (time >= frame) {
               if (ammunition != 0) {
-                FUN_004c0be0((GameObject_s *)object, (JBolt *)weapon, bolt_id,
+                FUN_004c0be0((GameObject_s *)object, (bolt_s *)weapon, bolt_id,
                              2);
               }
               OF(u8, 0x131b) |= 1 << i;
@@ -14957,7 +14898,7 @@ static i32 ShootCode(GameObject_s *o, i32 pressed, i32 special_pressed,
     OF(i8, 0x9db) = -1;
     if ((((u32 *)g_unk00942cb0)[OF(i16, 0x9d0) * 2 + 1] & 0xe000) != 0 &&
         (OF(u8, 0x131b) & 1) == 0 && ammunition != 0) {
-      FUN_004c0be0((GameObject_s *)object, (JBolt *)weapon, bolt_id, 1);
+      FUN_004c0be0((GameObject_s *)object, (bolt_s *)weapon, bolt_id, 1);
     }
     return 0;
   }
@@ -15009,13 +14950,13 @@ static i32 ShootCode(GameObject_s *o, i32 pressed, i32 special_pressed,
         }
         weapon = *(u8 **)(item + 8);
         bolt_id = GetUnk5f10c0((Unk5f10c0View *)object);
-        bolt = (MoveBolt *)BoltType_FindByID(bolt_id, (BTWorld_s *)world);
+        bolt = (BoltTypeKw_s *)BoltType_FindByID(bolt_id, (BTWorld_s *)world);
       } else {
         if ((*(u32 *)(SHOOT_CONFIG + 0x148) & 0x80000000) != 0x80000000) {
           return 0;
         }
         bolt_id = PlayerItems_GetSlotValue(o, FireBoltCreatureDefault);
-        bolt = (MoveBolt *)BoltType_FindByID(bolt_id, (BTWorld_s *)world);
+        bolt = (BoltTypeKw_s *)BoltType_FindByID(bolt_id, (BTWorld_s *)world);
       }
     }
   } else if ((*(u32 *)(OF(char *, 0x54) + 4) & 0x80) == 0) {
@@ -15082,8 +15023,7 @@ static i32 ShootCode(GameObject_s *o, i32 pressed, i32 special_pressed,
     position = OF(nuvec_s, 0x80);
     GameObject_s *target;
     void *blowup;
-    ((MoveVehBoltSys *)(MoveBoltSys *)BoltSys)
-        ->shoot_direction(o, &direction, (BoltTypeKw_s *)bolt);
+    BoltSys->shoot_direction(o, &direction, (BoltTypeKw_s *)bolt);
     forward = direction;
     range = bolt->duration * bolt->speed;
     range_squared = range * range;
@@ -15185,11 +15125,11 @@ static i32 ShootCode(GameObject_s *o, i32 pressed, i32 special_pressed,
     immediate_shot:
       if (g_unk00967804(o) == 0) {
         if ((*(u8 *)(SHOOT_CONFIG + 0x14a) & 1) == 0) {
-          FUN_004c0be0((GameObject_s *)object, (JBolt *)weapon, bolt_id, 3);
+          FUN_004c0be0((GameObject_s *)object, (bolt_s *)weapon, bolt_id, 3);
           OF(f32, 0x68) = OF(f32, 0x68) * 0.5;
           OF(f32, 0x70) = 0.5 * OF(f32, 0x70);
         } else if (OF(f32, 0x1204) == 0.0f) {
-          FUN_004c0be0((GameObject_s *)object, (JBolt *)weapon, bolt_id, 3);
+          FUN_004c0be0((GameObject_s *)object, (bolt_s *)weapon, bolt_id, 3);
           OF(f32, 0x68) = OF(f32, 0x68) * 0.5;
           OF(f32, 0x70) = 0.5 * OF(f32, 0x70);
         }
@@ -15233,7 +15173,7 @@ static i32 ShootCode(GameObject_s *o, i32 pressed, i32 special_pressed,
     } else {
       flags = 3;
     }
-    FUN_004c0be0((GameObject_s *)object, (JBolt *)weapon, bolt_id, flags);
+    FUN_004c0be0((GameObject_s *)object, (bolt_s *)weapon, bolt_id, flags);
   }
 cooldown:
   if (OF(f32, 0x1204) <= 0.0f) {
@@ -15257,11 +15197,10 @@ weapon_in:
     char *item = (char *)FUN_005f1260(o, 0x10000000000);
     if (item != NULL && *(char **)(item + 8) != NULL) {
       i32 item_bolt_id = (*(char **)(item + 8))[0xfb];
-      MoveBolt *item_bolt =
-          (MoveBolt *)BoltType_FindByID(item_bolt_id, (BTWorld_s *)WORLD);
+      BoltTypeKw_s *item_bolt =
+          (BoltTypeKw_s *)BoltType_FindByID(item_bolt_id, (BTWorld_s *)WORLD);
       position = OF(nuvec_s, 0x80);
-      ((MoveVehBoltSys *)(MoveBoltSys *)BoltSys)
-          ->shoot_direction(o, &direction, (BoltTypeKw_s *)item_bolt);
+      BoltSys->shoot_direction(o, &direction, (BoltTypeKw_s *)item_bolt);
       forward = direction;
       range = item_bolt->duration * item_bolt->speed;
       range_squared = range * range;

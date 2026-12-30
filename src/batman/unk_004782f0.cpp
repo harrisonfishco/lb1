@@ -2,7 +2,9 @@
 // copies. The status screen stages are part of it.
 
 #include "../gameapi/area_unk.h"
+#include "../gameapi/characterdata_unk.h"
 #include "../gameapi/cheatsystem_unk.h"
+#include "../gameapi/edata_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamemsg_unk.h"
@@ -40,21 +42,10 @@ struct Unk_00478320 {
 // FUNCTION: LEGOBATMAN 0x00478320
 void Unk_00478320::SetB(f32 v) { b = v; }
 
-struct Unk478810Ent {
-  u16 w[12];
-  u8 b18;
-  u8 b19;
-  u8 b1a;
-  u8 flags1b;
-  u8 pad1c[4];
-};
 struct Unk478810Obj {
   u8 pad0[0x84];
   u8 b84;
 };
-struct EDATA_s;
-// GLOBAL: LEGOBATMAN 0x00ad11c0
-extern EDATA_s *EDataList;
 struct GAMESAVE_s;
 // GLOBAL: LEGOBATMAN 0x009c59cc
 extern GAMESAVE_s *Game_;
@@ -378,18 +369,15 @@ void FUN_00478810(Unk478810Obj *obj) {
   i = 0;
   k = -1;
   for (; i < n; i++) {
-    if (((Unk478810Ent *)EDataList)[i].flags1b & 1) {
+    if (EDataList[i].flags & 1) {
       k++;
-      if ((i16)((Unk478810Ent *)EDataList)[i]
-              .w[((Unk478810Ent *)EDataList)[i].b19 + 1] == obj->b84) {
+      if (EDataList[i].area_ids[EDataList[i].regular_areas - 1] == obj->b84) {
         i32 j = -1;
         for (i = 0; i < n; i++) {
-          if (((Unk478810Ent *)EDataList)[i].flags1b & 2) {
+          if (EDataList[i].flags & 2) {
             j++;
             if (j == k) {
-              ((u8 *)
-                   Game_)[((i16 *)(Unk478810Ent *)EDataList)[i * 16 + 2] * 12 +
-                          0x77da] = 1;
+              ((u8 *)Game_)[EDataList[i].area_ids[0] * 12 + 0x77da] = 1;
               return;
             }
           }
@@ -1499,9 +1487,6 @@ void FUN_0047b660(Unk47e300State *stage, void *packet, f32 elapsed) {
 
 struct Unk_GameObject1144;
 #include "../nu2api/nu3d/nuhspecial.h"
-struct CHARACTERDATA;
-// GLOBAL: LEGOBATMAN 0x00acb81c
-extern CHARACTERDATA *CDataList;
 // GLOBAL: LEGOBATMAN 0x009cd764
 extern i16 g_unk009cd764;
 void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
@@ -1546,8 +1531,8 @@ void FUN_0047b790(Unk47e300State *stage, void *packet, i32 current) {
                  : 0.0f) +
             0.225f,
         0.0f, 0.4f, 0x86, icon_alpha, icon_alpha, 1, NULL);
-    SmartTextEx((char *)TTab[*(i32 *)((char *)CDataList - 0x48)], 0.0f, -0.1f,
-                1.0f, 0.5f, 0.5f, 0.5f, 0, (u8)g_unk00966b58, (u8)g_unk00966b5c,
+    SmartTextEx((char *)TTab[CDataList[-1].name_id], 0.0f, -0.1f, 1.0f, 0.5f,
+                0.5f, 0.5f, 0, (u8)g_unk00966b58, (u8)g_unk00966b5c,
                 (u8)g_unk00ad1a08, 1.7f, 1, NULL, 0,
                 (i32)(icon_alpha * 128.0f));
   }

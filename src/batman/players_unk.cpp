@@ -29,6 +29,9 @@
 #include <stdio.h>
 #include <string.h>
 // KillParts view of the object tree (offsets from the disassembly).
+#include "../gameapi/apichar_unk.h"
+#include "../gameapi/bolt_unk.h"
+#include "../gameapi/explosion_unk.h"
 #include "../gameapi/fadesys_unk.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gamepads_unk.h"
@@ -175,10 +178,6 @@ struct Unk43d6a0Data {
   Unk43d6a0GameChar *gc;
   char pad28[0x48 - 0x28];
 };
-struct Unk43d6a0CharSys {
-  char pad0[0x20];
-  Unk43d6a0Data *char_data;
-};
 struct Unk43d6a0Level {
   char pad0[0xd9];
   u8 blob_shadow_fade_near;
@@ -199,9 +198,6 @@ struct Unk43d6a0Obj {
   u32 hidden_layers;
   u8 lod;
 };
-struct APICHARSYS_s;
-// GLOBAL: LEGOBATMAN 0x00a94740
-extern APICHARSYS_s *apicharsys;
 u32 FUN_004269a0(u32 bits, struct Unk4269a0Obj *obj);
 
 // from saga-pc legogame/game_obj.cpp
@@ -230,9 +226,9 @@ void FUN_0043d6a0(Unk43d6a0Obj *object) {
   if (GameTimer.update_count > 0) {
     data = object->data->gc;
     if ((data->flags144 & 0x8000) == 0) {
-      if (object->dead != 0 && (mask = ((Unk43d6a0CharSys *)apicharsys)
-                                           ->char_data[*object->model]
-                                           .gc->layer_mask_dead) != 0) {
+      if (object->dead != 0 &&
+          (mask = apicharsys->char_data[*object->model]
+                      .game_character->layer_mask_dead) != 0) {
         object->lod = 4;
         object->layers = mask;
       } else if (object->distance > data->layer_distance_low) {
@@ -804,7 +800,6 @@ i32 FUN_0043eb20(u32 flags, GameObject_s *o, Unk43eb20Tgt2 *t) {
 }
 
 struct nupad_s;
-struct BOLT_s;
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 void NewBuzz(nupad_s *pad, f32 duration, i32 mode);
 void PlaySfx(char *name, nuvec_s *position);
@@ -819,7 +814,7 @@ extern f32 g_unk00941744;
 // from saga-pc legogame/game_obj.cpp
 // FUNCTION: LEGOBATMAN 0x0043ebf0
 void ObjHitShield(GameObject_s *attacker, GameObject_s *target, i32 damage,
-                  BOLT_s *bolt) {
+                  bolt_s *bolt) {
   i32 health;
   f32 first_rumble;
   f32 second_rumble;
@@ -1056,7 +1051,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
   i32 hearts;
   i32 reaction_result;
   i16 *parts_angle;
-  BOLT_s *bolt;
+  bolt_s *bolt;
   u16 angle;
   f32 random_unit;
   f32 vertical_scale;
@@ -1089,7 +1084,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
   g_unk00ac745c = 0;
   g_unk00ac7464 = NULL;
   g_unk00ac7460 = 0;
-  bolt = (BOLT_s *)g_unk00ac744c;
+  bolt = (bolt_s *)g_unk00ac744c;
   g_unk00ac744c = (bolt_s *)(NULL);
   amplitude = 0.0f;
   if (vertical_scale == 0.0f && (target->p54->p24->flags14c & 0x80000000)) {
@@ -3232,21 +3227,6 @@ void FUN_0043acd0(void) {
 }
 
 // KillGameObject's own types: LB1 offsets only.
-struct EXPLOSION {
-  u8 pad0[8];
-  GameObject_s *target; // 0x08
-  u8 pad0c[0x1c - 0xc];
-  f32 time;     // 0x1c
-  f32 duration; // 0x20
-  u8 pad24[0x38 - 0x24];
-};
-struct BOLT {
-  u8 pad0[4];
-  GameObject_s *owner; // 0x04
-  u8 pad8[0x102 - 8];
-  u8 active; // 0x102
-  u8 pad103[0x138 - 0x103];
-};
 struct DETWORLD_s;
 struct LightingWorld_s;
 struct SnakeObject_s;
@@ -3270,8 +3250,6 @@ extern bolt_s Bolt[32];
 extern PART_s *Part;
 // GLOBAL: LEGOBATMAN 0x0095e148
 extern i32 MAXPARTS;
-// GLOBAL: LEGOBATMAN 0x00aca018
-extern EXPLOSION Explosion[8];
 void Detonator_Explode(DETWORLD_s *world, DETONATOR_s *det, i32 clear_char);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 void Unk_00535c90(void);
@@ -3580,7 +3558,7 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
       }
     }
     if (object->b24c == -1) {
-      BOLT *bolt = ((BOLT *)Bolt);
+      bolt_s *bolt = Bolt;
       for (i = 0; i < 32; ++i, ++bolt) {
         if (bolt->active != 0 && bolt->owner == obj) {
           bolt->owner = NULL;
@@ -3593,36 +3571,36 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
         }
       }
       if (Explosion[0].time < Explosion[0].duration &&
-          Explosion[0].target == obj) {
-        Explosion[0].target = NULL;
+          Explosion[0].owner == obj) {
+        Explosion[0].owner = NULL;
       }
       if (Explosion[1].time < Explosion[1].duration &&
-          Explosion[1].target == obj) {
-        Explosion[1].target = NULL;
+          Explosion[1].owner == obj) {
+        Explosion[1].owner = NULL;
       }
       if (Explosion[2].time < Explosion[2].duration &&
-          Explosion[2].target == obj) {
-        Explosion[2].target = NULL;
+          Explosion[2].owner == obj) {
+        Explosion[2].owner = NULL;
       }
       if (Explosion[3].time < Explosion[3].duration &&
-          Explosion[3].target == obj) {
-        Explosion[3].target = NULL;
+          Explosion[3].owner == obj) {
+        Explosion[3].owner = NULL;
       }
       if (Explosion[4].time < Explosion[4].duration &&
-          Explosion[4].target == obj) {
-        Explosion[4].target = NULL;
+          Explosion[4].owner == obj) {
+        Explosion[4].owner = NULL;
       }
       if (Explosion[5].time < Explosion[5].duration &&
-          Explosion[5].target == obj) {
-        Explosion[5].target = NULL;
+          Explosion[5].owner == obj) {
+        Explosion[5].owner = NULL;
       }
       if (Explosion[6].time < Explosion[6].duration &&
-          Explosion[6].target == obj) {
-        Explosion[6].target = NULL;
+          Explosion[6].owner == obj) {
+        Explosion[6].owner = NULL;
       }
       if (Explosion[7].time < Explosion[7].duration &&
-          Explosion[7].target == obj) {
-        Explosion[7].target = NULL;
+          Explosion[7].owner == obj) {
+        Explosion[7].owner = NULL;
       }
     }
     if (terminal_kill != 0 && object->b24c == -1) {

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "../nu2api/nucore/common.h"
+#include "edata_unk.h"
 
 struct StatusPacket64d2c0 {
   void *lsw_packet;
@@ -14,7 +15,7 @@ struct StatusPacket64d2c0 {
   void (*completed_callback)(StatusPacket64d2c0 *p);        // 0x18
   void (*final_callback)(StatusPacket64d2c0 *p);            // 0x1c
   struct StatusAreaData64d2c0 *area;                        // 0x20
-  struct StatusEpisode64d2c0 *episode;                      // 0x24
+  struct EDATA_s *episode;                                  // 0x24
   u32 *score;                                               // 0x28
   struct MISSIONDATA_s *mission;                            // 0x2c
   char rumble0[0x14];                                       // 0x30

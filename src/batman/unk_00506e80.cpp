@@ -1,11 +1,13 @@
 // batman/unk_00506e80.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizmoblowup_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
+#include "../gameapi/gizturret_unk.h"
 #include "../gameapi/splinepos_unk.h"
 #include "../nu2api/nu3d/nudynamiclight_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -266,7 +268,6 @@ extern f32 FRAMETIME;
 struct GIZTURRETSYS_s;
 struct GIZTURRET_s;
 struct TORPEDOPACKET_s;
-struct AIAREA_s;
 struct GIZAIMESSAGE_s;
 struct GIZAIMESSAGESYS_s;
 
@@ -293,20 +294,6 @@ void EvilHarbourA_Reset(WORLDINFO_s *world) {
   }
 }
 
-struct GIZTURRET_s {
-  char pad0[0xe4];
-  u32 fe4; // 0xe4, cleared when the turret is shut down
-  char pade8[0x13a - 0xe8];
-  union {
-    u16 flags; // 0x13a
-    struct {
-      u16 f13a_0 : 1;
-      u16 shooting : 1;
-      u16 f13a_2 : 3;
-      u16 f13a_5 : 1;
-    };
-  };
-};
 i32 NuSpecialExistsFn(nuhspecial_s *special);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
 // FUNCTION: LEGOBATMAN 0x00507700
@@ -323,7 +310,7 @@ void EvilHarbourA_Update(WORLDINFO_s *world) {
     g_unk009cebd8.target = *(u8 **)((u8 *)world->aisys + 0x169c);
   }
   if (*(f32 *)((u8 *)g_unk009cebd8.message + 0x28) != 0.0f &&
-      !g_unk009cebd8.turret->f13a_5) {
+      !g_unk009cebd8.turret->b5) {
     SearchLight_UpdateTarget((Obj00507520 *)&g_unk009cebd8,
                              (Obj00507460A *)world);
   } else if (g_unk009cebd8.target != 0 && g_unk009cebd8.target[0x257] == 0 &&
@@ -333,10 +320,10 @@ void EvilHarbourA_Update(WORLDINFO_s *world) {
     g_unk009cebd8.packet->pickup_timer += FRAMETIME;
     SearchLight_Reticule((Obj00507460B *)&g_unk009cebd8, (Obj00507460A *)world);
   } else {
-    g_unk009cebd8.turret->shooting = 0;
+    g_unk009cebd8.turret->active = 0;
     g_unk009cebd8.rider = 0;
     g_unk009cebd8.target = 0;
-    g_unk009cebd8.turret->fe4 = 0;
+    g_unk009cebd8.turret->opponent = 0;
     g_unk009cebd8.packet->target = 0;
   }
 }
@@ -536,7 +523,7 @@ void EvilHarbourC_Reset(WORLDINFO_s *world) {
       NuSpecialSetVisibility(&turret->detect, 0);
       NuSpecialSetVisibility(beam, 0);
       turret->turret->flags &= 0xfffd;
-      turret->turret->fe4 = 0;
+      turret->turret->opponent = 0;
       (*anim)->f50 &= 0xfffffffe;
     }
   }
@@ -702,7 +689,7 @@ void EvilHarbourC_Update(Unk5081e0World *world) {
         if (g_unk009c9fd0[0] != 0) {
           ObjHitObj(0, (GameObject_s *)g_unk009c9fd0[0], 1, 1, 1, 1);
           ((Unk5081e0Blowup *)g_unk009ca23c[3])->flags &= 0xfffff7ff;
-          entry->turret->fe4 = 0;
+          entry->turret->opponent = 0;
           entry->turret->flags &= 0xfffd;
           *(void **)((char *)entry->packet + 0x84) = 0;
         }
@@ -825,22 +812,12 @@ extern GIZMO_s *g_unk009ca180[12];
 struct nuvec_s;
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
                       i32 damage, GameObject_s *object, i32 hit_context);
-struct AILOCATORSET_s;
 // GLOBAL: LEGOBATMAN 0x009cec88
 extern Unk509160State g_unk009cec88;
 
-struct AILOCATORSET_s;
-
-struct AILOCATORSET_s {
-  char name[0x10];
-  i8 locator_count;
-  u8 pad11[3];
-  u8 *locator_entries;
-};
 // GLOBAL: LEGOBATMAN 0x009cea80
 extern ZooDState g_unk009cea80;
 
-struct AILOCATORSET_s;
 // GLOBAL: LEGOBATMAN 0x009cea80
 extern ZooDState g_unk009cea80;
 // GLOBAL: LEGOBATMAN 0x009cea80
@@ -868,7 +845,6 @@ struct GameObject_s;
 extern f32 g_unk009456d4;
 
 struct GameObject_s;
-struct AIAREA_s;
 void FUN_005f8b20(int *p);
 void SurfaceMaskOn(u32 *surface_mask);
 extern u32 g_unk009623b4;
@@ -876,21 +852,6 @@ extern Unk0050d450Area *g_unk009ca160[3];
 extern AILOCATOR_s *g_unk009ca2dc[];
 // GLOBAL: LEGOBATMAN 0x00aca1f4
 extern u32 g_unk00aca1f4;
-
-struct AILOCATOR_s {
-  char name[0x10];          // 0x00
-  nuvec_s pos;              // 0x10
-  u16 angle;                // 0x1c
-  u8 pad1e[2];              // 0x1e
-  Unk00509fe0PathInfo path; // 0x20
-  u8 pad3c[0x44 - 0x3c];
-};
-
-struct AIAREA_s {
-  u8 pad0[0x38];
-  Unk00509fe0AiSys *sys; // 0x38
-  u8 pad3c[0x40 - 0x3c];
-};
 
 i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused);
 void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
@@ -1459,7 +1420,7 @@ void RoofBottoms_A_Update(WORLDINFO_s *world) {
         AILOCATOR_s *loc =
             *(AILOCATOR_s **)((u8 *)g_unk009cec88.chopper->p4 + 0xa8);
         if (loc != NULL) {
-          g_unk009cec88.target = loc->pos;
+          g_unk009cec88.target = loc->position;
         }
         g_unk009cec88.f54 = 3.0f;
         g_unk009cec88.f58 = 3.0f;
@@ -1470,7 +1431,7 @@ void RoofBottoms_A_Update(WORLDINFO_s *world) {
         AILOCATOR_s *loc =
             *(AILOCATOR_s **)((u8 *)g_unk009cec88.chopper->p4 + 0xa8);
         if (loc != NULL) {
-          g_unk009cec88.target = loc->pos;
+          g_unk009cec88.target = loc->position;
         }
         g_unk009cec88.f54 = 1.0f;
         g_unk009cec88.f58 = 3.0f;
@@ -1505,7 +1466,7 @@ void RoofBottoms_A_Update(WORLDINFO_s *world) {
             (*(AILOCATOR_s *
                    *)((u8 *)world->aisys +
                       0x234))[g_unk009cec88.flare_locs->locator_entries[j]]
-                .pos;
+                .position;
       } else {
         g_unk009cec88.drop = 0;
         i32 n = qrand() % 2;
@@ -1518,7 +1479,7 @@ void RoofBottoms_A_Update(WORLDINFO_s *world) {
                            &(*(AILOCATOR_s **)((u8 *)world->aisys +
                                                0x234))[g_unk009cec88.flare_locs
                                                            ->locator_entries[j]]
-                                .pos,
+                                .position,
                            NULL) < g_unk009456d8) {
             g_unk009cec88.pos = g_unk009cec88.chopper->position;
             g_unk009cec88.pos.y -= 1.0;
@@ -1555,22 +1516,22 @@ void RoofTops_B_Update(WORLDINFO_s *) {
       ((i32 *)&g_unk009ca2dc)[0] != 0 && (boss->flags1fc & 0x1000) &&
       boss->b257 == 0 &&
       ((1i64 << ((AIAREA_s *)((i32 *)g_unk009ca160)[0] -
-                 ((AIAREA_s *)((i32 *)g_unk009ca160)[0])->sys->areas)) &
+                 ((AIAREA_s *)((i32 *)g_unk009ca160)[0])->system->areas)) &
        boss->area_mask)) {
     KillParts(boss, -1, -1, 1, 0.0f, 0, NULL, 0.0f);
     KillGameObject((GameObject_s *)(*(char **)g_unk009c9fd0), 2, 0);
     ((GameObject_s *)(*(char **)g_unk009c9fd0))->position =
-        ((AILOCATOR_s *)((i32 *)&g_unk009ca2dc)[0])->pos;
+        ((AILOCATOR_s *)((i32 *)&g_unk009ca2dc)[0])->position;
     *(nuvec_s *)((u8 *)(*(char **)g_unk009c9fd0) + 0x3dc) =
         ((GameObject_s *)(*(char **)g_unk009c9fd0))->position;
     ((GameObject_s *)(*(char **)g_unk009c9fd0))->movement_angle =
-        ((AILOCATOR_s *)((i32 *)&g_unk009ca2dc)[0])->angle;
+        (u16)((AILOCATOR_s *)((i32 *)&g_unk009ca2dc)[0])->rotation;
     ((GameObject_s *)(*(char **)g_unk009c9fd0))->facing_angle =
-        ((AILOCATOR_s *)((i32 *)&g_unk009ca2dc)[0])->angle;
+        (u16)((AILOCATOR_s *)((i32 *)&g_unk009ca2dc)[0])->rotation;
     ((GameObject_s *)(*(char **)g_unk009c9fd0))->movement_facing_angle =
-        ((AILOCATOR_s *)((i32 *)&g_unk009ca2dc)[0])->angle;
-    *(Unk00509fe0PathInfo *)((u8 *)(*(char **)g_unk009c9fd0) + 0x3e8) =
-        ((AILOCATOR_s *)((i32 *)&g_unk009ca2dc)[0])->path;
+        (u16)((AILOCATOR_s *)((i32 *)&g_unk009ca2dc)[0])->rotation;
+    *(AIPATHINFO *)((u8 *)(*(char **)g_unk009c9fd0) + 0x3e8) =
+        ((AILOCATOR_s *)((i32 *)&g_unk009ca2dc)[0])->path_info;
     ((GameObject_s *)(*(char **)g_unk009c9fd0))->v98 =
         ((GameObject_s *)(*(char **)g_unk009c9fd0))->position;
     ((GameObject_s *)(*(char **)g_unk009c9fd0))->collision_position =

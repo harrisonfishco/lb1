@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nuplane.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "bolttype_unk.h"
 #include "door_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
@@ -787,9 +788,6 @@ extern APIOBJECTSYS_s *g_unk009cced0;
 extern u32 ResetBits;
 // GLOBAL: LEGOBATMAN 0x00a28b4c
 extern i32 g_unk00a28b4c;
-struct GizForceBoltSys;
-// GLOBAL: LEGOBATMAN 0x00962094
-extern GizForceBoltSys *BoltSys;
 // GLOBAL: LEGOBATMAN 0x00ab364c
 struct GameObject_s;
 extern GameObject_s *Obj;

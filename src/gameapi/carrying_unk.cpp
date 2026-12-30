@@ -10,6 +10,7 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "characterdata_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
@@ -73,16 +74,6 @@ struct HUBMINIKITPIECE_s {
   u8 direction_index; // 0x67
 };
 
-struct MiniKitCharData_s {
-  u8 pad0[0xc];
-  char *file; // 0x0c
-  u8 pad10[0x48 - 0x10];
-};
-
-struct CHARACTERDATA;
-// GLOBAL: LEGOBATMAN 0x00acb81c
-extern CHARACTERDATA *CDataList;
-
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
@@ -122,9 +113,9 @@ void MiniKit_Load(MINIKIT *minikit, i32 id, variptr_u *buf, variptr_u *buf_end,
   if (id != -1) {
     i32 plane;
     NuStrCpy(path, g_unk0096683c);
-    NuStrCat(path, ((MiniKitCharData_s *)CDataList)[id].file);
+    NuStrCat(path, CDataList[id].file);
     NuStrCat(path, "\\");
-    NuStrCat(path, ((MiniKitCharData_s *)CDataList)[id].file);
+    NuStrCat(path, CDataList[id].file);
     NuStrCat(path, ".gsc");
     buf->addr = (buf->addr + 3) & ~3;
     plane = NuMtlSetCurrentRenderPlane(1);
@@ -149,8 +140,7 @@ void MiniKit_InitPieces(MINIKIT *minikit, i32 count, variptr_u *buf,
     minikit->piece_count = 0;
     for (index = 0; index < count; ++index) {
       for (direction = 0; direction < 6; ++direction) {
-        sprintf(name, "%s_%s_%i",
-                ((MiniKitCharData_s *)CDataList)[minikit->id].file,
+        sprintf(name, "%s_%s_%i", CDataList[minikit->id].file,
                 minikit_direction_names[direction], index);
         if (NuSpecialFind(minikit->gscn,
                           &minikit->pieces[minikit->piece_count].special, name,
@@ -165,8 +155,7 @@ void MiniKit_InitPieces(MINIKIT *minikit, i32 count, variptr_u *buf,
         }
       }
     }
-    sprintf(name, "%s_shadow",
-            ((MiniKitCharData_s *)CDataList)[minikit->id].file);
+    sprintf(name, "%s_shadow", CDataList[minikit->id].file);
     NuSpecialFind(minikit->gscn, &minikit->shadow, name, 1);
     if (minikit->piece_count > 0) {
       buf->addr += minikit->piece_count * sizeof(HUBMINIKITPIECE_s);
@@ -243,7 +232,7 @@ extern variptr_u characterbuffer_ptr;
 // GLOBAL: LEGOBATMAN 0x00a958c0
 extern variptr_u characterbuffer_end;
 
-struct APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
+struct CHARACTERMODEL_s *APICharacterLoaded(i32 character_id);
 
 // from saga-pc legoapi/minikits.cpp (CharacterMiniKits_Load)
 // FUNCTION: LEGOBATMAN 0x00647430
@@ -274,9 +263,9 @@ void CharacterMiniKits_Load(MiniKitCollection00647430 *collection, char *world,
     (*(MINIKIT ***)(world + 0x29c8))[id] = (MINIKIT *)buf->addr;
     buf->addr += 0x18;
     NuStrCpy(path, "chars\\minikits\\");
-    NuStrCat(path, ((MiniKitCharData_s *)CDataList)[id].file);
+    NuStrCat(path, CDataList[id].file);
     NuStrCat(path, "\\");
-    NuStrCat(path, ((MiniKitCharData_s *)CDataList)[id].file);
+    NuStrCat(path, CDataList[id].file);
     NuStrCat(path, ".gsc");
     buf->addr = (buf->addr + 3) & ~3;
     if (i >= 18) {

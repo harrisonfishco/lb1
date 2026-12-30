@@ -10,6 +10,7 @@
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "anim_unk.h"
+#include "characterdata_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamemsg_unk.h"
@@ -806,9 +807,6 @@ extern i32 g_unk009604c0;
 extern f32 MissionPlayerIconSize;
 // GLOBAL: LEGOBATMAN 0x00a95800
 extern char *g_unk00a95800;
-struct CHARACTERDATA;
-// GLOBAL: LEGOBATMAN 0x00acb81c
-extern CHARACTERDATA *CDataList;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
@@ -904,7 +902,7 @@ void FUN_00638900(char *o, i32 alpha) {
   pos.y = g_unk009654a0 * factor * 0.5 + pos.y;
   msg.scale = factor * MissionPlayerIconSize;
   {
-    msg.icon = *(i16 *)((char *)CDataList + *(i16 *)(o + 0x15b0) * 0x48 + 0x16);
+    msg.icon = CDataList[*(i16 *)(o + 0x15b0)].icon_model;
     if (msg.icon != -1) {
       msg.special =
           (nuhspecial_s *)(*(char **)((char *)world + 0x2b04) + msg.icon * 16);

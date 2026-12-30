@@ -20,6 +20,7 @@
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
+#include "bolt_unk.h"
 #include "bolttype_unk.h"
 #include "gameanim_unk.h"
 #include "gamecamera_unk.h"
@@ -1174,21 +1175,6 @@ i32 GizSpinner_UsingSpecial(GIZMO **out, void *world_ptr, i32 max, char *name) {
   return count;
 }
 
-struct BOLT_s {
-  BoltTypeKw_s *type;
-  GameObject_s *owner; // 0x04
-  u8 pad8[0x88 - 8];
-  nuvec_s position; // 0x88
-  u8 pad94[0xa0 - 0x94];
-  nuvec_s velocity; // 0xa0
-  u8 padac[0x100 - 0xac];
-  u16 platform_id; // 0x100
-  u8 pad102[0x106 - 0x102];
-  i8 b106; // 0x106
-  u8 pad107[0x120 - 0x107];
-  nuvec_s normal; // 0x120
-};
-
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 struct bolt_s;
 struct nuvec_s;
@@ -1197,22 +1183,22 @@ void Bolt_AddDeflectedBolt(bolt_s *bolt, nuvec_s *incoming, nuvec_s *normal,
 void Bolt_PlayHitSfx(bolt_s *bolt);
 
 // FUNCTION: LEGOBATMAN 0x005b5230
-static void FUN_005b5230(SPINNER *spinner, BOLT_s *bolt, u8 *hit_flags) {
+static void FUN_005b5230(SPINNER *spinner, bolt_s *bolt, u8 *hit_flags) {
   GameObject_s *owner = bolt->owner;
   if (spinner == NULL || (spinner->flags84 & 8))
     return;
-  i32 state = FUN_005b4870((SpinnerAnimObj5b4870 *)spinner, bolt->b106);
+  i32 state =
+      FUN_005b4870((SpinnerAnimObj5b4870 *)spinner, bolt->impact_surface);
   if ((state == 2 || state == 1) && hit_flags != NULL) {
     GameAudio_PlaySfx(0x3c, &bolt->position, 0, 0);
-    Bolt_AddDeflectedBolt((bolt_s *)bolt, &bolt->velocity, &bolt->normal,
-                          hit_flags);
+    Bolt_AddDeflectedBolt(bolt, &bolt->velocity, &bolt->hit_normal, hit_flags);
   }
   NewRumble(owner->p112c->pad, 0.5f, 0);
-  Bolt_PlayHitSfx((bolt_s *)bolt);
+  Bolt_PlayHitSfx(bolt);
 }
 
 // FUNCTION: LEGOBATMAN 0x005b52c0
-i32 GizSpinner_BoltHitPlat(WORLDINFO_s *world, void *unused, BOLT_s *bolt,
+i32 GizSpinner_BoltHitPlat(WORLDINFO_s *world, void *unused, bolt_s *bolt,
                            u8 *hit_flags) {
   SPINNER *spinner = world->spinners;
   i32 count = world->spinner_count;
@@ -1220,15 +1206,15 @@ i32 GizSpinner_BoltHitPlat(WORLDINFO_s *world, void *unused, BOLT_s *bolt,
     if (spinner != NULL && spinner->add_gizmo && !spinner->baa_2) {
       if (spinner->paused || spinner->baa_5 ||
           (spinner->baa_9 && !(bolt->type->flags & 0x200000000ULL))) {
-        if ((u16)spinner->platform_id == bolt->platform_id)
+        if ((u16)spinner->platform_id == (u16)bolt->hit_platform)
           return 1;
       }
-      if ((u16)spinner->platform_id == bolt->platform_id) {
+      if ((u16)spinner->platform_id == (u16)bolt->hit_platform) {
         FUN_005b5230(spinner, bolt, hit_flags);
         return 1;
       }
       for (i32 arm = 0; arm < spinner->type; arm++) {
-        if ((u16)spinner->arms[arm].platform_id == bolt->platform_id) {
+        if ((u16)spinner->arms[arm].platform_id == (u16)bolt->hit_platform) {
           FUN_005b5230(spinner, bolt, hit_flags);
           return 1;
         }
@@ -1599,9 +1585,8 @@ void GizSpinner_Update(SPINNER *spinner) {
 i32 GizSpinner_Load(void *world, void *unused);
 void GizSpinners_Update(void *world, void *unused, f32 dt);
 void GizSpinner_Draw(void *world, void *unused, f32 dt);
-struct BOLT_s;
 i32 GizSpinner_HasBoltHit(void *world, void *a, void *b, nuvec_s *position,
-                          i32 c, f32 d, nuvec_s *e, nuvec_s *f, BOLT_s *bolt,
+                          i32 c, f32 d, nuvec_s *e, nuvec_s *f, bolt_s *bolt,
                           u32 g, u8 *h);
 
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
@@ -1804,7 +1789,7 @@ i32 Spinners_UpdateHint(HINT_s *hint) {
 
 // FUNCTION: LEGOBATMAN 0x005b6af0
 i32 GizSpinner_HasBoltHit(void *world, void *a, void *b, nuvec_s *position,
-                          i32 c, f32 d, nuvec_s *e, nuvec_s *f, BOLT_s *bolt,
+                          i32 c, f32 d, nuvec_s *e, nuvec_s *f, bolt_s *bolt,
                           u32 g, u8 *h) {
   return 0;
 }

@@ -923,24 +923,6 @@ void BT_TargetDeg_Far(NUFPAR *parser) {
 
 // The bolt system's view used by the BoltType lookups.
 // One BoltTypeFixUp_* entry: callbacks patched into a named bolt type.
-struct BTFixUp_s {
-  char *name;                     // 0x00
-  i32 *id;                        // 0x04, receives the type id
-  void (*fn[5])(struct bolt_s *); // 0x08, copied to the type at 0x40
-};
-
-struct GizForceBoltSys {
-  BoltTypeKw_s *types;                                         // 0x0
-  BTFixUp_s *fixups;                                           // 0x4
-  i32 count;                                                   // 0x8
-  void (*stop_targeting)(GameObject_s *, NUVEC *, i32);        // 0xc
-  void (*debris)(struct bolt_s *, NUVEC *, i32, NUVEC *, i32); // 0x10
-  void (*shoot_origin)(GameObject_s *, NUVEC *);               // 0x14
-  i32 (*shoot_direction)(GameObject_s *, NUVEC *,
-                         struct BoltTypeKw_s *); // 0x18
-  i32 (*hit_part)(struct bolt_s *, void *);      // 0x1c
-  i32 (*alternate_fire)(GameObject_s *, i32);    // 0x20
-};
 
 // Raw view of the per-character runtime data (0x240 bytes).
 struct BTCharData_s {
@@ -955,9 +937,6 @@ extern i32 CHARCOUNT;
 struct GAMECHARACTERDATA_s;
 // GLOBAL: LEGOBATMAN 0x00acb82c
 extern GAMECHARACTERDATA_s *GCDataList;
-
-// GLOBAL: LEGOBATMAN 0x00962094
-extern GizForceBoltSys *BoltSys;
 
 struct BTVec_s {
   i32 x, y, z;
@@ -1678,8 +1657,7 @@ static i32 Bolt_HitPlatformPrivate(BOLT *bolt, u8 *processed) {
   }
   if ((bolt->hit_flags & 0x800) != 0 &&
       GizmoSys_BoltHitPlat((GIZMOSYS_s *)(*(void **)((u8 *)WORLD + 0x2b0c)),
-                           ((BTWorld_s *)WORLD), (bolt_s *)bolt,
-                           processed) != 0)
+                           ((BTWorld_s *)WORLD), bolt, processed) != 0)
     return 1;
   blowup = (BoltBlowup_s *)GizmoBlowUp_FindFromPlatID((WORLDINFO_s *)WORLD,
                                                       bolt->hit_platform);
@@ -1741,8 +1719,8 @@ static i32 Bolt_HitBlowupPrivate(BOLT *bolt, NUVEC *points, NUVEC *minimum,
     count = 3;
   }
   if (GizmoBlowUp_Hit((GameObject_s *)bolt->owner, (nuvec_s *)hit_points, count,
-                      radius, (nuvec_s *)minimum, (nuvec_s *)maximum,
-                      (bolt_s *)bolt, 1, hit_flags)) {
+                      radius, (nuvec_s *)minimum, (nuvec_s *)maximum, bolt, 1,
+                      hit_flags)) {
     BoltSys->debris(bolt, points, -1, NULL, 0);
     if (bolt->owner) {
       NewRumble(*(nupad_s **)((BoltPlayerRef_s *)bolt->owner)->pad112c, 0.6f,
@@ -1794,10 +1772,9 @@ extern f32 Unk009612e4;
 extern u16 temp_xrot;
 // GLOBAL: LEGOBATMAN 0x00ac744c
 extern BOLT *g_unk00ac744c;
-struct BOLT_s;
 
 i32 Player_HasDeflectBolts(GameObject_s *object);
-i32 Player_HasDoubleBoltDamage_FromBolt(BOLT_s *bolt);
+i32 Player_HasDoubleBoltDamage_FromBolt(bolt_s *bolt);
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 void NewBuzz(nupad_s *pad, float duration, i32 unused);
 struct FlagView;
@@ -1811,7 +1788,7 @@ i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by);
 i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
               i32 flags, i32 probe, i32 context);
 void ObjHitShield(GameObject_s *attacker, GameObject_s *target, i32 damage,
-                  BOLT_s *bolt);
+                  bolt_s *bolt);
 void CalculateInterceptVector(NUVEC *origin, NUVEC *target, NUVEC *velocity,
                               f32 speed, NUVEC *out, NUVEC *extra);
 
@@ -1926,11 +1903,11 @@ void Bolt_HitGameObjectRC(NETMESSAGE &message) {
     if ((bolt->flags & 0x4000000) != 0) {
       BoltSys->debris(bolt, points, hit, &object->velocity, 0);
       ObjHitShield((GameObject_s *)bolt->owner, (GameObject_s *)object,
-                   type->damage, (BOLT_s *)bolt);
+                   type->damage, bolt);
     } else {
       BoltSys->debris(bolt, points, hit, &object->velocity, 1);
       ObjHitShield((GameObject_s *)bolt->owner, (GameObject_s *)object, 0,
-                   (BOLT_s *)bolt);
+                   bolt);
       GameAudio_PlaySfx(0x3c, &bolt->position, 0, 0);
       NewBuzz(object->p112c->pad, 0.1f, 0);
       if ((bolt->flags & 0x100000) == 0) {
@@ -1955,7 +1932,7 @@ void Bolt_HitGameObjectRC(NETMESSAGE &message) {
       damage = 0;
     } else {
       damage = type->damage;
-      if (Player_HasDoubleBoltDamage_FromBolt((BOLT_s *)bolt)) {
+      if (Player_HasDoubleBoltDamage_FromBolt(bolt)) {
         damage += damage;
       }
     }
@@ -2150,9 +2127,8 @@ extern f32 g_unk009ca98c;
 extern i32 g_unk00aca588;
 // GLOBAL: LEGOBATMAN 0x00ab3648
 extern i32 HIGHGAMEOBJECT;
-struct Unk0048acaBolt;
 struct TechnoFlagView;
-i32 GizmoSys_BoltHit(GIZMOSYS_s *system, void *world, Unk0048acaBolt *bolt,
+i32 GizmoSys_BoltHit(GIZMOSYS_s *system, void *world, bolt_s *bolt,
                      nuvec_s *points, nuvec_s *minimum, nuvec_s *maximum,
                      f32 radius, u8 *hit_flags);
 u32 Techno_GetFlag25(TechnoFlagView *t);
@@ -2504,9 +2480,9 @@ void Bolt_Init(BOLT *bolt, NETMESSAGE &message) {
               ((bolt->hit_platform != -1 &&
                 Bolt_HitPlatformPrivate(bolt, NULL)) ||
                GizmoSys_BoltHit(*(GIZMOSYS_s **)((u8 *)world + 0x2b0c), world,
-                                (Unk0048acaBolt *)bolt, points,
-                                &bolt->bounds_min, &bolt->bounds_max,
-                                bolt->collision_radius, NULL) ||
+                                bolt, points, &bolt->bounds_min,
+                                &bolt->bounds_max, bolt->collision_radius,
+                                NULL) ||
                Bolt_HitBlowupPrivate(bolt, points, &bolt->bounds_min,
                                      &bolt->bounds_max, bolt->collision_radius,
                                      NULL) ||
@@ -2668,8 +2644,7 @@ void Bolts_Update(BTWorld_s *world) {
             Bolt_HitPlatformPrivate(bolt, processed);
           }
           hit = 1;
-        } else if (GizmoSys_BoltHit(world->gizmo_sys, world,
-                                    (Unk0048acaBolt *)bolt, points,
+        } else if (GizmoSys_BoltHit(world->gizmo_sys, world, bolt, points,
                                     &bolt->bounds_min, &bolt->bounds_max,
                                     bolt->collision_radius, NULL)) {
           hit = 1;
@@ -2801,8 +2776,8 @@ void Bolts_Update(BTWorld_s *world) {
       if ((bolt->flags & 0x13) != 0 ||
           (bolt->owner != NULL && ((bolt->owner->flags1410 & 1) != 0 ||
                                    bolt->owner->use_action == 5))) {
-        if (GizmoSys_BoltHit(world->gizmo_sys, world, (Unk0048acaBolt *)bolt,
-                             points, &bolt->bounds_min, &bolt->bounds_max,
+        if (GizmoSys_BoltHit(world->gizmo_sys, world, bolt, points,
+                             &bolt->bounds_min, &bolt->bounds_max,
                              bolt->collision_radius, processed)) {
           continue;
         }

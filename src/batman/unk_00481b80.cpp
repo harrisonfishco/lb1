@@ -15,6 +15,7 @@
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/sfx_unk.h"
+#include "../gameapi/supercounter_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nucore/nustring.h"
@@ -1156,10 +1157,7 @@ f32 NuAToF(char *string);
 
 // GLOBAL: LEGOBATMAN 0x00967e84
 extern i32 teleport_gizmotype_id;
-struct SUPERCOUNTER;
 struct SUPERCOUNTERSAVE;
-// GLOBAL: LEGOBATMAN 0x00ab096c
-extern SUPERCOUNTER *g_unk00ab096c;
 struct GAMESAVE_s;
 // GLOBAL: LEGOBATMAN 0x009c59cc
 extern GAMESAVE_s *Game_;

@@ -1,5 +1,6 @@
 // batman/shop_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../gameapi/characterdata_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/timer_unk.h"
@@ -671,9 +672,6 @@ i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 struct COLLECTID;
 COLLECTID *CollectIDUnlocked(i32 id);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
-struct CHARACTERDATA;
-// GLOBAL: LEGOBATMAN 0x00acb81c
-extern CHARACTERDATA *CDataList;
 
 // FUNCTION: LEGOBATMAN 0x004e6a00
 static void FUN_004e6a00(char *item, f32 *pos, f32 scale, f32 ypush, u16 xrot,
@@ -717,7 +715,7 @@ static void FUN_004e6a00(char *item, f32 *pos, f32 scale, f32 ypush, u16 xrot,
         pos[0] = (f32)(pos[0] + (f64)0.02f);
         NuMtxTranslate((numtx_s *)m, (nuvec_s *)pos);
         m[13] = m[13] + ypush;
-        icon = *(i16 *)((char *)CDataList + id * 0x48 + 0x16);
+        icon = CDataList[id].icon_model;
         if (icon != -1) {
           if (unavail != 0) {
             icon = icon + 1;
@@ -3328,8 +3326,7 @@ static i32 FUN_004ee0a0(void) {
             PlaySfx("Shop_NotEnufMuny", 0);
           }
           i32 id = (*(ShopListItem **)(s + 0xc7c))[i].id;
-          *(char **)(s + 0x1320) =
-              TTab[*(i32 *)((char *)CDataList + id * 0x48)];
+          *(char **)(s + 0x1320) = TTab[CDataList[id].name_id];
         } else if (i < *(i32 *)(s + 0x13fc)) {
           i32 id = *(u16 *)(*(char **)(s + 0xc74) +
                             (i - *(i32 *)(s + 0x13f8)) * 0x74 + 0x60);

@@ -1,6 +1,8 @@
 // batman/unk_0050bda0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/ai/aisys_unk.h"
+#include "../gameapi/apichar_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../nu2api/nu3d/nudynamiclight_unk.h"
@@ -13,7 +15,6 @@
 #include <string.h>
 
 struct AISYS_s;
-struct AIAREA_s;
 struct GameObject_s;
 // GLOBAL: LEGOBATMAN 0x009cedbc
 Unk50c100Sp g_9cedbc = {0};
@@ -774,23 +775,6 @@ void SlumsD_Update(WORLDINFO_s *world_) {
 // FUNCTION: LEGOBATMAN 0x0050d6a0
 i32 GetUnk009cf408(void) { return g_unk009cf408; }
 
-struct Unk0050d6b0Anim {
-  char pad0[0xc];
-  void *p0c;
-};
-struct Unk0050d6b0Model {
-  char pad0[0xc];
-  Unk0050d6b0Anim *p0c;
-  char pad10[0x6c - 0x10];
-};
-struct Unk0050d6b0CharSys {
-  char pad0[0x18];
-  Unk0050d6b0Model *models; // 0x18
-  i16 *remap;               // 0x1c
-};
-struct APICHARSYS_s;
-// GLOBAL: LEGOBATMAN 0x00a94740
-extern APICHARSYS_s *apicharsys;
 // GLOBAL: LEGOBATMAN 0x00936544
 extern u16 id_HOVERGUNKER;
 f32 g_unk00945724 = 2.0f;
@@ -816,11 +800,11 @@ extern AILOCATOR_s *g_unk009ca2dc[];
 void ChemicalWorks_A_Reset(WORLDINFO_s *world_) {
   (*(Unk0050db90Tgt **)&g_unk009ca264[0]) = (Unk0050db90Tgt *)CheckGizAIMessage(
       (GIZAIMESSAGESYS_s *)gizaimessagesys, "GoopCount", 0);
-  i32 idx = ((Unk0050d6b0CharSys *)apicharsys)->remap[(i16)id_HOVERGUNKER];
+  i32 idx = apicharsys->playermodelids[(i16)id_HOVERGUNKER];
   if (idx != -1) {
-    Unk0050d6b0Model *model = &((Unk0050d6b0CharSys *)apicharsys)->models[idx];
-    if (model->p0c->p0c != 0) {
-      g_unk00945724 = AnimEndFrame((CHARACTERMODEL_s *)model, 3);
+    CHARACTERMODEL_s *model = &apicharsys->models[idx];
+    if (model->model_data_b[3] != 0) {
+      g_unk00945724 = AnimEndFrame(model, 3);
     }
   }
   Unk50c100World *world = (Unk50c100World *)world_;
@@ -1377,35 +1361,22 @@ void RooftopFlight_A_Reset(WORLDINFO_s *world_) {
       (GIZAIMESSAGESYS_s *)gizaimessagesys, "BombPhase1_5", 0);
 }
 
-struct Unk0050ec00Rot {
-  i32 v[7];
-};
-struct AILOCATOR_s {
-  char name[0x10];       // 0x00
-  nuvec_s pos;           // 0x10
-  u8 pad1c[0x20 - 0x1c]; // 0x1c
-  Unk0050ec00Rot unk20;  // 0x20
-};
-
 #define Unk_0050ec00Drop(msg, a, b, c)                                         \
   do {                                                                         \
     if ((msg) != 0 && (msg)->f28 == 1.0f) {                                    \
-      (a)->pos =                                                               \
+      (a)->position =                                                          \
           *(nuvec_s *)((char *)(*(Unk0050db90Obj **)g_unk009c9fd0) + 0xbc8);   \
-      (a)->pos.y -= 0.3f;                                                      \
-      (a)->unk20 =                                                             \
-          *(Unk0050ec00Rot *)((char *)(*(Unk0050db90Obj **)g_unk009c9fd0) +    \
-                              0x3e8);                                          \
-      (b)->pos = (a)->pos;                                                     \
-      (b)->pos.y -= 3.0f;                                                      \
-      (b)->unk20 =                                                             \
-          *(Unk0050ec00Rot *)((char *)(*(Unk0050db90Obj **)g_unk009c9fd0) +    \
-                              0x3e8);                                          \
-      (c)->pos = (b)->pos;                                                     \
-      (c)->pos.y -= 3.0f;                                                      \
-      (c)->unk20 =                                                             \
-          *(Unk0050ec00Rot *)((char *)(*(Unk0050db90Obj **)g_unk009c9fd0) +    \
-                              0x3e8);                                          \
+      (a)->position.y -= 0.3f;                                                 \
+      (a)->path_info = *(                                                      \
+          AIPATHINFO *)((char *)(*(Unk0050db90Obj **)g_unk009c9fd0) + 0x3e8);  \
+      (b)->position = (a)->position;                                           \
+      (b)->position.y -= 3.0f;                                                 \
+      (b)->path_info = *(                                                      \
+          AIPATHINFO *)((char *)(*(Unk0050db90Obj **)g_unk009c9fd0) + 0x3e8);  \
+      (c)->position = (b)->position;                                           \
+      (c)->position.y -= 3.0f;                                                 \
+      (c)->path_info = *(                                                      \
+          AIPATHINFO *)((char *)(*(Unk0050db90Obj **)g_unk009c9fd0) + 0x3e8);  \
       (msg)->f28 = 0.0f;                                                       \
     }                                                                          \
   } while (0)

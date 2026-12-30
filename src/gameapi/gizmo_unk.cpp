@@ -8,7 +8,6 @@
 #include "gizflow_unk.h"
 #include <stdio.h>
 #include <string.h>
-struct BOLT_s;
 // GLOBAL: LEGOBATMAN 0x00960114
 i32 gizmoerrorlogsize = 2048;
 // GLOBAL: LEGOBATMAN 0x00960240
@@ -804,12 +803,10 @@ i32 GizmoGetUniqueName(GIZMOSYS_s *gizmo_sys, char *prefix, char *name,
   return 0;
 }
 
-struct BOLT_s;
-
 // FUNCTION: LEGOBATMAN 0x005bd130
 i32 GizmoSys_BoltHitPlat(GIZMOSYS_s *gizmo_sys, void *world, bolt_s *bolt_,
                          unsigned char *hit) {
-  BOLT_s *bolt = (BOLT_s *)bolt_;
+  bolt_s *bolt = (bolt_s *)bolt_;
   if (gizmotypes != NULL && gizmo_sys != NULL && bolt != NULL) {
     GIZMOTYPE *type = gizmotypes->types;
     GIZMOSET *set = gizmo_sys->sets;

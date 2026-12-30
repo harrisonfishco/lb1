@@ -1,6 +1,7 @@
 // batman/unk_004dbbc0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/apichar_unk.h"
 #include "../gameapi/arcade_unk.h"
 #include "../gameapi/customiser_settings_unk.h"
 #include "../gameapi/emptystring_unk.h"
@@ -1900,24 +1901,6 @@ struct Unk004e0d90MissionSys {
   Unk004e0d90ActiveMission *active_mission;
   f32 time_elapsed; // 0x08
 };
-struct Unk004e0d90CharModel { // size 0x6c
-  i16 character_id;
-  char pad2[0x62];
-  u32 model_size; // 0x64
-  u32 anim_size;  // 0x68
-};
-struct Unk004e0d90CharSys {
-  char pad0[0x10];
-  i32 count; // 0x10
-  char pad14[4];
-  Unk004e0d90CharModel *models; // 0x18
-};
-struct Unk004e0d90CharData { // size 0x48
-  char pad0[8];
-  char *directory; // 0x08
-  char *file;      // 0x0c
-  char pad10[0x38];
-};
 
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
@@ -1968,12 +1951,6 @@ extern MISSIONSYS *MissionSys;
 extern GameObject_s *player;
 // GLOBAL: LEGOBATMAN 0x00ab3984
 extern GameObject_s *player2;
-struct APICHARSYS_s;
-// GLOBAL: LEGOBATMAN 0x00a94740
-extern APICHARSYS_s *apicharsys;
-struct CHARACTERDATA;
-// GLOBAL: LEGOBATMAN 0x00acb81c
-extern CHARACTERDATA *CDataList;
 // GLOBAL: LEGOBATMAN 0x009cae2c
 extern i32 g_unk009cae2c; // ShowPlayerCoordinate
 // GLOBAL: LEGOBATMAN 0x009cabf4
@@ -2240,12 +2217,10 @@ void DrawPanel(void) {
                 1, NULL, 0, opacity);
     y -= 0.1f;
     if (g_unk00acb83c > Unk_004dbdc0()) {
-      Unk004e0d90CharData *character =
-          &((Unk004e0d90CharData *)CDataList)
-              [((Unk004e0d90CharSys *)apicharsys)
-                   ->models[((Unk004e0d90CharSys *)apicharsys)->count - 1]
-                   .character_id];
-      NuSPrintf(text, "Last Character Loaded: ''%s\\%s''", character->directory,
+      CHARACTERDATA *character =
+          &CDataList[apicharsys->models[apicharsys->loaded_model_count - 1]
+                         .model_id];
+      NuSPrintf(text, "Last Character Loaded: ''%s\\%s''", character->dir,
                 character->file);
     } else {
       NuStrCpy(text, "All Characters Loaded");
@@ -2255,11 +2230,9 @@ void DrawPanel(void) {
     y -= 0.1f;
     model_size = 0;
     anim_size = 0;
-    for (index = 0; index < ((Unk004e0d90CharSys *)apicharsys)->count;
-         ++index) {
-      model_size +=
-          ((Unk004e0d90CharSys *)apicharsys)->models[index].model_size;
-      anim_size += ((Unk004e0d90CharSys *)apicharsys)->models[index].anim_size;
+    for (index = 0; index < apicharsys->loaded_model_count; ++index) {
+      model_size += apicharsys->models[index].geometry_size;
+      anim_size += apicharsys->models[index].animation_size;
     }
     NuSPrintf(text, "Model Data Size: %.2fMB", (f32)model_size / 1048576.0);
     SmartTextEx(text, 0.0f, y, 1.0f, 0.5f, 0.5f, 0.5f, 0, red, green, 0, 1.7f,

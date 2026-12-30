@@ -1,10 +1,12 @@
 // gameapi/supercounter_unk.cpp: SuperCounter config helpers (Mac
 // SuperCounterConfig_*); file name unproven.
 
+#include "supercounter_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "characterdata_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
@@ -13,27 +15,6 @@
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00652240
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-typedef struct SUPERCOUNTER_PICKUP {
-  u8 pad0[0x14];
-  char name[8];   // 0x14
-  char gizmo[16]; // 0x1c
-  i16 level;      // 0x2c
-  i16 character;  // 0x2e
-  u8 at_object;   // 0x30
-  i8 area;        // 0x31
-  u8 pad32[2];
-} SUPERCOUNTER_PICKUP;
-
-typedef struct SUPERCOUNTER {
-  SUPERCOUNTER_PICKUP pickups[25];
-  u16 count;     // 0x514
-  u16 collected; // 0x516
-  u8 field_518;  // 0x518
-  u8 field_519;  // 0x519
-  u8 field_51a;  // 0x51a
-  u8 pad51b;
-} SUPERCOUNTER;
 
 // FUNCTION: LEGOBATMAN 0x00652260
 void SuperCounterConfig_Reset(SUPERCOUNTER *counter) {
@@ -657,9 +638,6 @@ struct GIZAIMESSAGE_s *CheckGizAIMessage(struct GIZAIMESSAGESYS_s *sys,
 struct GIZAIMESSAGESYS_s;
 // GLOBAL: LEGOBATMAN 0x00ad210c
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
-struct CHARACTERDATA;
-// GLOBAL: LEGOBATMAN 0x00acb81c
-extern CHARACTERDATA *CDataList;
 
 // FUNCTION: LEGOBATMAN 0x00653250
 void SuperCounter_CreateAIMessages(i32 area, i32 level, u8 *counter, u16 *save,
@@ -692,8 +670,7 @@ void SuperCounter_CreateAIMessages(i32 area, i32 level, u8 *counter, u16 *save,
                 f = 1.0f;
               }
             }
-            NuSPrintf(buf, "supercount_%s",
-                      *(char **)((char *)CDataList + (i16)id * 0x48 + 0xc));
+            NuSPrintf(buf, "supercount_%s", CDataList[(i16)id].file);
             if (NuStrLen(buf) + 5 >= 0x20) {
               buf[26] = 0;
             }
