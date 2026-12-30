@@ -44,9 +44,8 @@ void Particles_DumpAreaPage(void);
 #include "../batman/leveldata_unk.h"
 #include "timer_unk.h"
 
-struct Unk_LastAData;
 struct Unk4a6580Area;
-extern Unk_LastAData *LastAData;
+extern struct AREADATA_s *LastAData;
 extern Unk4a6580Area *g_unk00aca564;
 extern LEVELDATA *LDataList;
 
@@ -86,7 +85,7 @@ i32 Area_StoryModelCount = 0;
 APICHARACTERMODELLIST_s Area_MissionModelList[49] = {0};
 struct AREADATA_s;
 AREADATA_s *ADataList = 0;
-Unk_LastAData *LastAData = 0;
+struct AREADATA_s *LastAData = 0;
 i32 AREACOUNT = 0;
 Unk4a6580Area *g_unk00aca564 = 0;
 AREADATA *g_unk00aca568 = 0;

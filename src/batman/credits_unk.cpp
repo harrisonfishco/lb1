@@ -939,13 +939,8 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // Episode data entries indexed by WORLDINFO_s::i2974; bit 0 of +0x1b
 // selects hero vs villain.
 
-struct Unk_LastAData {
-  u8 pad0[0x8e];
-  char b8e; // 0x8e
-};
-
 extern i32 EPISODECOUNT;
-extern Unk_LastAData *LastAData;
+extern struct AREADATA_s *LastAData;
 extern f32 LevTime[16];
 
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *special, i32 visible);
@@ -958,6 +953,7 @@ extern variptr_u characterbuffer_ptr;
 extern variptr_u characterbuffer_end;
 extern i32 CHARACTERBUFFERSIZE;
 
+#include "../gameapi/lightningmanager_unk.h"
 #include "interactivedisplay_unk.h"
 i32 InteractiveDisplay::m_bForceAllVisible = 0;
 
@@ -2998,7 +2994,7 @@ void Credits_LoadImages(WORLDINFO_s *wi) {
   char name[64];
   wi->i2974 = -1;
   if (LastAData)
-    wi->i2974 = LastAData->b8e;
+    wi->i2974 = LastAData->episode_index;
   if (wi->i2974 == -1) {
     if (EPISODECOUNT > 0)
       wi->i2974 = qrand() / (0xffff / EPISODECOUNT + 1);
@@ -5068,7 +5064,7 @@ struct CS_WORLDINFO_s;
 struct CUTSYS;
 struct FUN_00632110_ctx;
 struct GIZFLOW;
-struct GIZFLOW_s;
+struct GIZFLOW;
 struct IdListInit;
 struct MiniKitCollection00647430;
 struct MiniKitWorld;
@@ -5086,10 +5082,6 @@ struct GAMEANIMSYS_s;
 typedef struct WORLDINFO_s WORLDINFO;
 struct HUBMINIKITPIECE_s;
 
-class LightningManager {
-public:
-  static void Lightning_Configure(WORLDINFO_s *world, char *buffer);
-};
 extern char ConfigBuffer[65536];
 extern nufpcomjmp_s *g_unk00aca8cc;
 extern char *g_unk0093a4d0[];
@@ -5180,7 +5172,7 @@ extern "C" i32 rtlGetDirection(RtlDirectionEntry *entries, u32 index,
 void RippleEffects_Configure(WORLDINFO_s *world, char *config);
 void PortalDoors_Configure(WORLDINFO_s *world, char *config);
 void Surfaces_ConfigureOverrides(char *world, char *buffer);
-void GizmoSysAddGizmos(GIZMOSYS_s *gizmo_sys, GIZFLOW_s *giz_flow,
+void GizmoSysAddGizmos(GIZMOSYS_s *gizmo_sys, GIZFLOW *giz_flow,
                        WORLDINFO_s *world);
 GIZFLOW *LoadGizFlow(void *world, void *gizmo_sys, char *path, VARIPTR *buffer,
                      VARIPTR *end);
@@ -5448,8 +5440,8 @@ void WorldInfo_Load(WORLDINFO_s *world) {
   if (g_unk009cced4 == 0)
     world->api_object_sys = 0;
   else
-    world->api_object_sys = (Unk_WorldApiObjSys *)APIObjectSysInit(
-        0x1648, &world->buffer_ptr, &world->buffer_end);
+    world->api_object_sys =
+        APIObjectSysInit(0x1648, &world->buffer_ptr, &world->buffer_end);
   if (g_unk00ab39d0.abort != 0)
     goto abort;
   if ((world->current_level->flags & 4) != 0) {
@@ -5481,7 +5473,7 @@ void WorldInfo_Load(WORLDINFO_s *world) {
     goto abort;
   NuStrCpy(path, world->config_file);
   NuStrCat(path, ".git");
-  world->giz_flow = (GIZFLOW_s *)LoadGizFlow(
+  world->giz_flow = (GIZFLOW *)LoadGizFlow(
       world, world->gizmo_sys, path, &world->buffer_ptr, &world->buffer_end);
   if (g_unk00ab39d0.abort != 0)
     goto abort;

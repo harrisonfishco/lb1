@@ -704,16 +704,10 @@ struct PcShadowLightView {
 extern "C" PcShadowLightView *FUN_00735140(void);
 extern "C" void NuDynamicLightSetParameterf(void *light, i32 idx, f32 v);
 
+// nugscn_s and what follows it.
 struct LgoWorld140 {
   char pad0[0x20c];
   void *f20c;
-};
-struct WorldView140 {
-  char pad0[0x140];
-  LgoWorld140 *p140;
-  char pad144[0x5380 - 0x144];
-  f32 amb[3];
-  f32 scale;
 };
 struct LgoObj {
   char pad0[0x80];
@@ -737,22 +731,22 @@ f32 SeekValF(f32 current, f32 target, f32 rate);
 void LightGameObject(LgoObj *object, void *set) {
   i32 index;
   rtlResetEx((char *)object->packet, 1);
-  if (((WorldView140 *)WORLD)->p140 != NULL &&
-      ((WorldView140 *)WORLD)->p140->f20c != NULL) {
-    if (FUN_00703d20(((WorldView140 *)WORLD)->p140->f20c, &object->pos,
+  if (WORLD->current_gscn != NULL &&
+      ((LgoWorld140 *)WORLD->current_gscn)->f20c != NULL) {
+    if (FUN_00703d20(((LgoWorld140 *)WORLD->current_gscn)->f20c, &object->pos,
                      object->pk_intensity, object->pk_direction) != 0) {
-      object->pk_intensity[0].x *= ((WorldView140 *)WORLD)->scale;
-      object->pk_intensity[0].y *= ((WorldView140 *)WORLD)->scale;
-      object->pk_intensity[0].z *= ((WorldView140 *)WORLD)->scale;
-      object->pk_intensity[1].x *= ((WorldView140 *)WORLD)->scale;
-      object->pk_intensity[1].y *= ((WorldView140 *)WORLD)->scale;
-      object->pk_intensity[1].z *= ((WorldView140 *)WORLD)->scale;
-      object->pk_intensity[2].x *= ((WorldView140 *)WORLD)->scale;
-      object->pk_intensity[2].y *= ((WorldView140 *)WORLD)->scale;
-      object->pk_intensity[2].z *= ((WorldView140 *)WORLD)->scale;
-      object->pk_ambient.x = ((WorldView140 *)WORLD)->amb[0];
-      object->pk_ambient.y = ((WorldView140 *)WORLD)->amb[1];
-      object->pk_ambient.z = ((WorldView140 *)WORLD)->amb[2];
+      object->pk_intensity[0].x *= WORLD->light_scale;
+      object->pk_intensity[0].y *= WORLD->light_scale;
+      object->pk_intensity[0].z *= WORLD->light_scale;
+      object->pk_intensity[1].x *= WORLD->light_scale;
+      object->pk_intensity[1].y *= WORLD->light_scale;
+      object->pk_intensity[1].z *= WORLD->light_scale;
+      object->pk_intensity[2].x *= WORLD->light_scale;
+      object->pk_intensity[2].y *= WORLD->light_scale;
+      object->pk_intensity[2].z *= WORLD->light_scale;
+      object->pk_ambient.x = WORLD->light_ambient.x;
+      object->pk_ambient.y = WORLD->light_ambient.y;
+      object->pk_ambient.z = WORLD->light_ambient.z;
     } else {
       ((void (*)(void *, void *, void *, i32, i32, f32, i32))rtlApplySetScale)(
           set, object->packet, &object->pos, 0, -1, 1.0f, 0);
@@ -1231,9 +1225,9 @@ void FUN_0063faa0(i32 unused) {
     NuSpecialClearShadowClipTestResults();
     NuRndrBeginScene(1);
     ((Unk_0063dda0Obj *)PCShadowCurrentLight)->Activate(0);
-    if (((WorldView140 *)WORLD)->p140 != NULL) {
+    if (WORLD->current_gscn != NULL) {
       ((Unk73b470Shadows *)PCShadowCurrentLight)
-          ->FUN_0073b470((Unk73b470Scene *)((WorldView140 *)WORLD)->p140);
+          ->FUN_0073b470((Unk73b470Scene *)WORLD->current_gscn);
     }
     NuSpecialSetClipping(0, old);
     NuRndrEndScene();

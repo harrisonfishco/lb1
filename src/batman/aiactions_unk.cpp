@@ -3,6 +3,7 @@
 
 #include "aiactions_unk.h"
 #include "../gameapi/ai/ai_types.h"
+#include "../gameapi/ai/aipathcnxtype_unk.h"
 #include "../gameapi/ai/aisys_alloc.h"
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/ai/aitriggerset_unk.h"
@@ -8971,19 +8972,14 @@ struct AIPATHCNXHELPER_s {
 struct AIPATH_s *AISysFindPath(AISYS_s *sys, char *name);
 AIPATHCNXOBS_s *AIPAthFindPathCnx(AISYS_s *sys, struct AIPATH_s *path,
                                   char *from, char *to, i32 *dir);
-struct AIPATHCNXHELPER_s *AIPathCnxHelperSys_AddHelper(struct Unk5e2220Table *t,
-                                                       i32 id, u8 b, i32 c,
-                                                       u8 d);
+struct AIPATHCNXHELPER_s *
+AIPathCnxHelperSys_AddHelper(struct AIPATHCNXHELPERSYS_s *t, i32 id, u8 b,
+                             i32 c, u8 d);
 void AddClimbHelper(WORLDINFO_s *world_, AIPATHCNX_s *connection,
                     struct AILOCATOR_s *locator);
 void AddLedgeHelper(WORLDINFO_s *world_, struct Unk5e1f10Link *link, i32 id,
                     i32 a, i32 b, i32 mode);
 
-struct AIPATHCNXTYPE_s {
-  i32 type;
-  char pad[0x44];
-  char name[0x24];
-};
 extern AIPATHCNXTYPE_s aipathcnxtypes[];
 extern i32 naipathcnxtypes;
 
@@ -8991,8 +8987,8 @@ static i32 AIPathCnxTypeFromName(char *name) {
   i32 index;
 
   for (index = 0; index < naipathcnxtypes; ++index) {
-    if (NuStrICmp(aipathcnxtypes[index].name, name) == 0) {
-      return aipathcnxtypes[index].type;
+    if (NuStrICmp(aipathcnxtypes[index].short_name, name) == 0) {
+      return aipathcnxtypes[index].connection_flag;
     }
   }
   return 0;
@@ -9275,8 +9271,8 @@ static i32 Action_CnxHelper(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         first_time = 0xff;
       if (grapple != NULL) {
         AIPATHCNXHELPER_s *helper = AIPathCnxHelperSys_AddHelper(
-            (struct Unk5e2220Table *)WORLD->ai_path_cnx_helper_sys, (i32)cnx,
-            first_time, (i32)grapple, 1);
+            (struct AIPATHCNXHELPERSYS_s *)WORLD->ai_path_cnx_helper_sys,
+            (i32)cnx, first_time, (i32)grapple, 1);
         if (helper != NULL)
           helper->jump_off_dy = jump_off_dy;
       } else if (climb != NULL) {
@@ -11508,10 +11504,10 @@ static i32 Action_DontRaycastLOS(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                  AIPACKET_s *packet, char **args, int argc,
                                  int flags, f32 time) {
   if (flags != 0 && WORLD->api_object_sys != 0) {
-    WORLD->api_object_sys->flags210 |= 1;
+    WORLD->api_object_sys->los_flags |= 1;
     for (i32 i = 0; i < argc; i++) {
       if (NuStrICmp(args[i], "false") == 0)
-        WORLD->api_object_sys->flags210 &= ~1;
+        WORLD->api_object_sys->los_flags &= ~1;
     }
   }
   return 1;
@@ -13926,8 +13922,8 @@ static i32 Action_WalkBackwards(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0;
 }
 
-struct GIZFLOW_s;
-void GizmoSysAddGizmos(GIZMOSYS_s *gizmo_sys, GIZFLOW_s *giz_flow,
+struct GIZFLOW;
+void GizmoSysAddGizmos(GIZMOSYS_s *gizmo_sys, GIZFLOW *giz_flow,
                        WORLDINFO_s *world);
 AISCRIPT *AIScriptFind(AISYS_s *sys, char *name, i32 can_use_default,
                        i32 search_level, i32 search_global);

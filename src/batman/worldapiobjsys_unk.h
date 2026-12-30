@@ -1,12 +1,15 @@
-// batman/worldapiobjsys_unk.h: the object system as WORLDINFO_s points at it.
+// batman/worldapiobjsys_unk.h: APIOBJECTSYS_s, the objects of a world.
 
 #pragma once
 
-#include "../nu2api/nu2api_types.h"
+#include "../nu2api/nucore/common.h"
 
-struct Unk_WorldApiObjSys {
-  u8 pad0[8];
-  unsigned __int64 line_of_sight[64]; // 0x8, bit per object index
-  u8 pad208[0x210 - 0x208];
-  u32 flags210; // 0x210
+struct APIOBJECTSYS_s {
+  u32 object_size;                    // 0x00
+  struct Unk_AIPacketObj *objects;    // 0x04, APIOBJECT_s
+  unsigned __int64 line_of_sight[64]; // 0x08, bit per object index
+  i32 los_cursor_source;              // 0x208
+  i32 los_cursor_target;              // 0x20c
+  u32 los_flags;                      // 0x210
+  u32 pad214;
 };

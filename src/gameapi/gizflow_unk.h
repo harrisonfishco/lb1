@@ -58,7 +58,7 @@ struct FLOWBOX {        // size 0x20
   char *name;         // 0x1c
 };
 
-struct GIZFLOW_s {        // size 0x10
+struct GIZFLOW {          // size 0x10
   GIZMOSYS_s *gizmo_sys;  // 0x0
   i32 flowbox_count;      // 0x4
   FLOWBOX *flowboxes;     // 0x8
@@ -69,6 +69,6 @@ struct GIZFLOW_s {        // size 0x10
 struct GIZACTIONDEFN_s {
   char *name;
   void *action;
-  void (*load)(GIZFLOW_s *gizflow, FLOWBOX *flowbox, char **parameters,
+  void (*load)(GIZFLOW *gizflow, FLOWBOX *flowbox, char **parameters,
                i32 parameter_count);
 };

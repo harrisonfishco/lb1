@@ -3080,7 +3080,7 @@ void CutScenePlayer_GetText(i32 id, char *title, char *subtitle, i32 mode) {
       LEVELDATA *level = &LDataList[id2];
       if (area != -1) {
         if (ADataList[area].flags & 2) {
-          i32 episode = level->dfs_mode;
+          i32 episode = level->episode_index;
           if (episode != -1) {
             i32 text = EDataList[episode].text_id;
             if (text != 0 &&

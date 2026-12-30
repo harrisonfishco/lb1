@@ -363,7 +363,7 @@ LEVELDATA *Levels_ConfigureList(char *path, VARIPTR *buffer,
       current_level->music_other_index = -1;
       current_level->mipmapmode = 3;
       current_level->blobshadow_alpha = 0x7f;
-      current_level->dfs_mode = -1;
+      current_level->episode_index = -1;
       current_level->area_index = -1;
       current_level->cam_tilt = 0.0f;
       current_level->hover_height = 0.0f;

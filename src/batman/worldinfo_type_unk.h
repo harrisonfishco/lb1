@@ -69,27 +69,30 @@ struct LEVEL_OBJECT_RUNTIME_s {
 };
 
 struct WORLDINFO_s {
-  u8 pad0[0x80];
+  char dir[0x80];         // 0x00, levels/...
   char config_file[0x80]; // 0x80
   variptr_u buffer_start; // 0x100
   variptr_u buffer_ptr;   // 0x104
   variptr_u buffer_end;   // 0x108
   i32 config_count;       // 0x10c
-  u8 pad1[0x114 - 0x110];
+  i32 f110;        // 0x110, nonzero: loaded once, WorldInfo_Dump has work
   i32 loaded;      // 0x114, nonzero: Game_Exit dumps this world
   i32 initialized; // 0x118
-  u8 reset_flags;  // 0x11c, bit 0 kill bombs on reset
-  i32 level_idx;   // 0x120
-  i32 area_index;  // 0x124, SuperCounter_AreaCheck area
-  u8 pad128[0x12c - 0x128];
+  union {
+    u8 reset_flags; // 0x11c, bit 0 kill bombs on reset
+    i32 reset_flags_all;
+  };
+  i32 level_idx;                          // 0x120
+  i32 area_index;                         // 0x124, SuperCounter_AreaCheck area
+  i32 episode_index;                      // 0x128
   struct LEVELDATA_s *current_level;      // 0x12c
   struct AREADATA_s *area;                // 0x130
   struct LEVELPROGRESS_s *level_progress; // 0x134
   struct APIDEBRISSYS_s *debris_sys;      // 0x138
   void *part_debris_sys;                  // 0x13c
   nugscn_s *current_gscn;                 // 0x140
-  u8 pad3[0x148 - 0x144];
-  nugscn_s *scn148; // 0x148
+  nugscn_s *scn144;                       // 0x144
+  nugscn_s *scn148;                       // 0x148
   u8 pad4[0x164 - 0x14c];
   u8 scene_progress[0x2800];           // 0x164
   void *terrain;                       // 0x2964
@@ -98,11 +101,11 @@ struct WORLDINFO_s {
   i32 i2974;         // 0x2974
   void *icons_scene; // 0x2978
   u8 pad5[0x29c8 - 0x297c];
-  struct MINIKIT **minikits;  // 0x29c8, one per area, for the hub
-  struct SOCKSYS_s *sock_sys; // 0x29cc
-  struct Unk_WorldApiObjSys *api_object_sys; // 0x29d0, APIOBJECTSYS_s
-  u8 room_visibility_flag;                   // 0x29d4
-  u8 rooms_visible[0x100];                   // 0x29d5
+  struct MINIKIT **minikits;             // 0x29c8, one per area, for the hub
+  struct SOCKSYS_s *sock_sys;            // 0x29cc
+  struct APIOBJECTSYS_s *api_object_sys; // 0x29d0
+  u8 room_visibility_flag;               // 0x29d4
+  u8 rooms_visible[0x100];               // 0x29d5
   u8 pad5x[3];
   u8 *rooms_visible_ptr; // 0x2ad8, one byte per portal room (GizObstacles_Draw)
   i32 page_pp;           // 0x2adc
@@ -110,13 +113,13 @@ struct WORLDINFO_s {
   i32 page_anim;         // 0x2ae4
   i32 page_grass;        // 0x2ae8
   void *burnset;         // 0x2aec
-  void *cutscene_sys;    // 0x2af0
-  void *rtl_set;         // 0x2af4
+  struct cutsys_s *cutscene_sys; // 0x2af0
+  void *rtl_set;                 // 0x2af4
   u8 pad5c[0x2b04 - 0x2af8];
   LEVEL_OBJECT_RUNTIME_s *lev_objs;    // 0x2b04, saga name
   struct nugspline_s **camera_splines; // 0x2b08
   GIZMOSYS_s *gizmo_sys;               // 0x2b0c
-  struct GIZFLOW_s *giz_flow;          // 0x2b10
+  struct GIZFLOW *giz_flow;            // 0x2b10
   u8 pad7[0x2b20 - 0x2b14];
   u16 sfx_bits[100]; // 0x2b20
   u8 pad2be8[0x2bec - 0x2be8];
@@ -196,7 +199,8 @@ struct WORLDINFO_s {
   i32 gizmo_blowup_count;                       // 0x5228
   struct GIZMOBLOWUPTYPE_s *gizmo_blowup_types; // 0x522c
   GIZMOBLOWUP_s *gizmo_blowups;                 // 0x5230
-  u8 pad5234[0x5250 - 0x5234];
+  i32 blowup_targets;                           // 0x5234
+  u8 pad5238[0x5250 - 0x5238];
   struct numtx_s *gizmo_blowup_mtx_buffer; // 0x5250
   u8 pad5254[0x5258 - 0x5254];
   i32 gizmo_blowup_extra_types;                     // 0x5258
@@ -212,7 +216,8 @@ struct WORLDINFO_s {
   struct GAMEANTINODESYS_s *game_antinode_sys;      // 0x5280
   struct EDGIZSHADOW_s *shadow_editor;              // 0x5284
   struct GIZBOMBGENSYS_s *giz_bombgen_sys;          // 0x5288
-  u8 pad528c[0x52f0 - 0x528c];
+  struct List006323a0 *rail_sys;                    // 0x528c
+  u8 pad5290[0x52f0 - 0x5290];
   struct TRAFFICANIMSYS_s *trafficanim_sys; // 0x52f0
   struct BDSYS_s *bd_sys;                   // 0x52f4
   struct PLUGSYS_s *plug_sys;               // 0x52f8
@@ -220,11 +225,14 @@ struct WORLDINFO_s {
   struct List00430f60 *f5300;               // 0x5300
   i32 belt_active;                          // 0x5304
   u32 ripple_mtls;                          // 0x5308
-  u8 pad530c[0x53a0 - 0x530c];
+  u8 pad530c[0x5380 - 0x530c];
+  nuvec_s light_ambient; // 0x5380, of what the lights scene reaches
+  f32 light_scale;       // 0x538c
+  u8 pad5390[0x53a0 - 0x5390];
   struct Unk5f3630Set *f53a0; // 0x53a0
   u8 pad53a4[0x53ac - 0x53a4];
-  struct vufnt_s *font;        // 0x53ac
-  void *shop;                  // 0x53b0, shop_unk.cpp
-  void *lightning;             // 0x53b4
-  u8 pad53b8[0x53c8 - 0x53b8]; // WorldInfo[] stride is 0x53c8
+  struct vufnt_s *font;               // 0x53ac
+  void *shop;                         // 0x53b0, shop_unk.cpp
+  struct LightningManager *lightning; // 0x53b4
+  u8 pad53b8[0x53c8 - 0x53b8];        // WorldInfo[] stride is 0x53c8
 };

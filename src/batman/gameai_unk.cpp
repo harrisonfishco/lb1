@@ -5,6 +5,7 @@
 
 #include "gameai_unk.h"
 #include "../gameapi/ai/ai_types.h"
+#include "../gameapi/ai/aipathcnxhelper_unk.h"
 #include "../gameapi/ai/aisys_alloc.h"
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/apichar_unk.h"
@@ -924,12 +925,10 @@ struct Ai445World {
 };
 void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action,
                          u8 action2, f32 parameter);
-struct Unk5e2220Table;
-struct Unk5e2220Entry;
 struct Unk5e22c0;
 extern "C++" Ai445Entry *
-FUN_005e2220(Unk5e2220Table *t, Ai445Obj *p, i32 id, u8 a, u8 b,
-             i32 (*cb)(Unk5e2220Entry *, Unk5e22c0 *, i32, u8, u8));
+FUN_005e2220(AIPATHCNXHELPERSYS_s *t, Ai445Obj *p, i32 id, u8 a, u8 b,
+             i32 (*cb)(AIPATHCNXHELPER_s *, Unk5e22c0 *, i32, u8, u8));
 extern "C++" i32 FUN_005e22c0(Ai445Obj *p, u8 v);
 
 // Local views of APIOBJECT and its AI packet for the 2D creature separation
@@ -1151,8 +1150,8 @@ static i32 FUN_00445f00(Ai445Obj *o) {
     }
   }
   if (o->p15d0 == 0) {
-    o->p15d0 = FUN_005e2220((Unk5e2220Table *)((Ai445World *)WORLD)->tbl, o,
-                            o->f3ec, o->f3f0, 2, 0);
+    o->p15d0 = FUN_005e2220((AIPATHCNXHELPERSYS_s *)((Ai445World *)WORLD)->tbl,
+                            o, o->f3ec, o->f3f0, 2, 0);
   }
   i32 c;
   if ((o->p15d0 != NULL) ? o->p15d0->b0e : 0) {
@@ -4711,7 +4710,7 @@ void AIPathCnxControlSysReset(struct ai_control_system_s *sys);
 void AIPathCnxHelperSysReset(WORLDINFO_s *ctx, struct Unk5e2130Buf *b);
 void InitAICreatures(AISYS_s *sys);
 void ResetAICreatures(AISYS_s *sys);
-void GizmoSysAddGizmos(GIZMOSYS_s *gizmo_sys, struct GIZFLOW_s *giz_flow,
+void GizmoSysAddGizmos(GIZMOSYS_s *gizmo_sys, struct GIZFLOW *giz_flow,
                        WORLDINFO_s *world);
 
 extern i32 g_unk0093b104;

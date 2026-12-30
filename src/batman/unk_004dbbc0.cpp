@@ -1694,7 +1694,6 @@ void NuPrimFlushCount(void);
 i32 Unk_004e0d80(void) { return g_obj00acad30.f34; }
 
 struct GIZMOSYS_s;
-struct WorldView005c9920;
 struct GAMECAMERA_s;
 struct Unk004e0d90Player {
   char pad0[0x5c];
@@ -1765,7 +1764,7 @@ extern nucamera_s *pNuCam; // pNuCam
 void FUN_005d39a0(nuvec_s *camera_position, nuvec_s *camera_right,
                   nuvec_s *camera_direction);
 void LevelStreaming_DrawDebugText(int idx, float time);
-void LevelStreaming_DrawDebugDestination(WorldView005c9920 *world);
+void LevelStreaming_DrawDebugDestination(WORLDINFO_s *world);
 i32 GamePad_InputAllowed(i32 player, i32 check_active);
 i32 FUN_006c1050(void);
 void FUN_004ab2f0(void);
@@ -1824,7 +1823,7 @@ void DrawPanel(void) {
       goto draw_menu;
     }
   } else if (g_unk00940f40 == 0 || g_unk009cac38 != 0) {
-    LevelStreaming_DrawDebugDestination((WorldView005c9920 *)WORLD);
+    LevelStreaming_DrawDebugDestination(WORLD);
   }
   removed_controller = -1;
   alpha = NuSinApprox((i32)(g_unk00a95ff0.time_elapsed_mod_seconds * 65536.0)) *

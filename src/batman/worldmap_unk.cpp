@@ -111,9 +111,9 @@ union variptr_u;
 struct nuvec_s;
 
 // Slot order from the PC vtable at 0x0085d75c (src/batman/unk_004f6ca0.cpp).
+#include "../gameapi/area_unk.h"
 #include "interactivedisplay_unk.h"
 
-struct WMAREA_s;
 struct PointerDisplay {
   void Unk0067abf0(f32 scale, f32 alpha);
 };
@@ -126,7 +126,7 @@ public:
   virtual void Update(f32 dt);
   void SetAreaOpenComplete(i32 area, i32 open, i32 complete);
   void ToggleInteractive(int on, int instant);
-  WorldMapLocation *GetLocation(const WMAREA_s *area);
+  WorldMapLocation *GetLocation(const AREADATA_s *area);
 };
 
 struct WMSquareMtl;
@@ -695,7 +695,7 @@ void WorldMap::RenderTrueHeroInfo(f32 dt) {
   VuVec pos;
   f32 target;
   void *area = area954;
-  WorldMapLocation *loc = GetLocation((const WMAREA_s *)area);
+  WorldMapLocation *loc = GetLocation((const AREADATA_s *)area);
   if ((i32)loc != i9b4) {
     if (loc != 0) {
       Unk005c40b0(&pos.x, &loc->pos.x);
@@ -915,13 +915,6 @@ extern GAMESAVE_s *Game_;
 extern char **TTab;
 i32 SuperCounter_AreaStatus(i32 id, struct SUPERCOUNTER *obj, u16 *mask);
 
-struct WMAREA_s {
-  u8 pad00[0x78];
-  i16 name; // 0x78, string index
-  u8 pad7a[0x84 - 0x7a];
-  u8 id; // 0x84
-};
-
 // One area's progress in the save block (g_unk009c59cc + 0x77d8).
 struct WMAREASAVE_s {
   u8 b0;
@@ -1026,8 +1019,8 @@ void WorldMap::RenderSelectedLocationInfo() {
   WorldMapLocation *loc = loc9b0;
   if (loc == 0)
     return;
-  WMAREA_s *area = (WMAREA_s *)loc->area;
-  if (area == 0 || area->name < 0)
+  AREADATA_s *area = (AREADATA_s *)loc->area;
+  if (area == 0 || area->name_id < 0)
     return;
   const VuVec &pos = *(VuVec *)((char *)this + 0x930);
   VuVec ref = *(VuVec *)((char *)this + 0x910);
@@ -1076,9 +1069,9 @@ void WorldMap::RenderSelectedLocationInfo() {
   static f32 along = AtRunTime(0.02f);
   static f32 size = AtRunTime(0.035f);
   VuVec icon = p + d * along;
-  WMAREA_s *where = (WMAREA_s *)loc->area;
+  AREADATA_s *where = (AREADATA_s *)loc->area;
   u8 a = (u8)(f9ac * 0.65f * 128.0);
-  i32 status = SuperCounter_AreaStatus(where->id, g_unk00ab096c,
+  i32 status = SuperCounter_AreaStatus(where->index, g_unk00ab096c,
                                        (u16 *)((u8 *)Game_ + 0x7e10));
   if (status & 2) {
     u32 color = InteractiveDisplay::MakeColour32(0x80, 0x80, 0x80, a,
@@ -1095,23 +1088,24 @@ void WorldMap::RenderSelectedLocationInfo() {
   c.y = ref.y - height * 0.5f + text;
   c.z = 0.0f;
   c.w = 1.0f;
-  RenderText(TTab[area->name], &c.x, text, 0, 0x80, 0x80, 0x80,
+  RenderText(TTab[area->name_id], &c.x, text, 0, 0x80, 0x80, 0x80,
              (u8)(f9ac * 100.0), 0, 0);
   f32 alpha = (f32)(f9ac * 100.0 * 0.0078125);
   c.y = height * 0.5f + ref.y - text;
   c.x = ref.x - width * 0.2f;
   ((WMGrid *)this)
-      ->FUN_0051a1e0(c, ((WMAREASAVE_s *)((u8 *)Game_ + 0x77d8))[area->id].b5,
-                     alpha);
+      ->FUN_0051a1e0(
+          c, ((WMAREASAVE_s *)((u8 *)Game_ + 0x77d8))[area->index].b5, alpha);
   c.x = ref.x;
   ((WMSquare *)this)
-      ->FUN_0051ab80(c, ((WMAREASAVE_s *)((u8 *)Game_ + 0x77d8))[area->id].b0,
-                     ((WMAREASAVE_s *)((u8 *)Game_ + 0x77d8))[area->id].b1,
-                     alpha);
+      ->FUN_0051ab80(
+          c, ((WMAREASAVE_s *)((u8 *)Game_ + 0x77d8))[area->index].b0,
+          ((WMAREASAVE_s *)((u8 *)Game_ + 0x77d8))[area->index].b1, alpha);
   c.x = width * 0.2f + ref.x;
   ((WMSquare *)this)
       ->FUN_0051ad50(
-          c, ((WMAREASAVE_s *)((u8 *)Game_ + 0x77d8))[area->id].b7 & 1, alpha);
+          c, ((WMAREASAVE_s *)((u8 *)Game_ + 0x77d8))[area->index].b7 & 1,
+          alpha);
 }
 
 void WorldMap::Render() {

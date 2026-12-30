@@ -740,21 +740,6 @@ struct Unk40c550Entry {
   char pad8[0x24 - 0x8];
   Unk40c550Mtx3 *mtx; // 0x24
 };
-struct Unk40c550Obj {
-  char pad0[0x14];
-  Unk40c550Entry **entries; // 0x14
-  i32 f18;                  // 0x18
-  char pad1c[0x28 - 0x1c];
-  nuvec_s pos; // 0x28
-  char pad34[0x44 - 0x34];
-  f32 step_timer;    // 0x44
-  f32 step_duration; // 0x48
-  char pad4c[0x70 - 0x4c];
-  u8 f70;
-  u8 f71;
-  u8 f72;
-  u8 built_object_count; // 0x73
-};
 
 void NuQuatSlerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t);
 void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
@@ -762,9 +747,9 @@ void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
 void NuMtxToQuat(numtx_s *m, NUQUAT *q);
 void NuQuatToMtx(NUQUAT *quat, numtx_s *out);
 
-void FUN_0040c550(Unk40c550Obj *obj) {
+void FUN_0040c550(GIZBUILDIT_s *obj) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
-  if (obj != NULL && obj->f72 && !obj->f71 && obj->f70) {
+  if (obj != NULL && obj->b72 && !obj->build_state && obj->anim_object_count) {
     f32 len;
     f32 ratio;
     ATTRACTO *nearest;
@@ -784,13 +769,13 @@ void FUN_0040c550(Unk40c550Obj *obj) {
     nuvec_s *p;
     NuMtxSetIdentity(&mtx);
     ratio = 1.0f - obj->step_timer / obj->step_duration;
-    entry = obj->entries[obj->built_object_count];
+    entry = ((Unk40c550Entry **)obj->p14)[obj->built_object_count];
     m = entry->mtx;
     nearest = NULL;
     best = 1e9f;
     ATTRACTO *attracto = world->attractos;
     for (i32 i = 0; i < world->attracto_count; i++, attracto++) {
-      f32 dist = NuVecDistSqr(&obj->pos, &attracto->pos, NULL);
+      f32 dist = NuVecDistSqr(&obj->start_position, &attracto->pos, NULL);
       if (dist < best) {
         best = dist;
         nearest = attracto;
@@ -814,7 +799,7 @@ void FUN_0040c550(Unk40c550Obj *obj) {
         p->y = a.y + (b.y - a.y) * ratio;
         p->z = a.z + (b.z - a.z) * ratio;
       }
-      if (obj->f18) {
+      if (obj->p18) {
         m->out = mtx;
         return;
       }

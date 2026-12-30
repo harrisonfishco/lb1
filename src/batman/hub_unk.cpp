@@ -1938,6 +1938,7 @@ void Hub_DrawImportantBrick(i32 object, f32 x, f32 y, f32 alpha, i32 count,
 
 class InteractiveDisplay;
 struct HubWmDisp;
+#include "batman_types.h"
 #include "interactivedisplaymanager_unk.h"
 extern i16 g_unk009cd728;
 extern i32 g_unk00ab090c;
@@ -2436,9 +2437,6 @@ extern HUBEPISODEINFO_s *g_unk00acb6c8;
 
 extern LEVELDATA_s *BatcaveLevelE;
 
-struct STATUSCOLLECT_s {
-  u16 completion_points; // 0x00
-};
 extern STATUSCOLLECT_s *Game_CompletionSave;
 extern i32 COMPLETIONPOINTS;
 

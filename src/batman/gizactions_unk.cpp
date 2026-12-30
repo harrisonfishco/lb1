@@ -34,7 +34,7 @@ extern TIMER_s g_unk00a96060;
 
 struct GIZFORCE_s;
 
-struct GIZFLOW_s;
+struct GIZFLOW;
 
 extern i32 obstacle_gizmotype_id;
 
