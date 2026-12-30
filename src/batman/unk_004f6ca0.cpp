@@ -2,8 +2,11 @@
 // emitted between 0x4f6c80 and 0x4f7530 (before LoadPerm2).
 
 #include "../gameapi/apiobject_load.h"
+#include "../gameapi/bolttype_unk.h"
+#include "../gameapi/characterdata_unk.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/cutscene/cutscene_types.h"
+#include "../gameapi/edata_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/fade_unk.h"
 #include "../gameapi/gamepads_unk.h"
@@ -1763,7 +1766,6 @@ extern variptr_u permbuffer_end;
 typedef union variptr_u VARIPTR;
 union PartVariPtr;
 struct RIPPLE_SET;
-struct GizForceBoltSys;
 struct AISYS_s;
 
 struct numtl_s;
@@ -1810,8 +1812,6 @@ void BackDrop_Init(char *path, VARIPTR *buffer, VARIPTR *end);
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 void edpartSetParticlePage(i32 page);
 struct nugscn_s;
-struct TorpBolt;
-struct Unk004fdce0Bolt;
 struct GameObject_s;
 struct CHARVARIANT;
 struct LEVELDATA_s;
@@ -1875,16 +1875,15 @@ extern i32 g_unk00961c4c;
 extern i16 g_unk00961c54;
 extern i16 g_unk00961c58;
 extern i32 g_unk00961c50;
-void Unk_004fd9b0(TorpBolt *bolt);
-void Torpedo_UpdateBolt(TorpBolt *bolt);
-void FUN_004fdc00(TorpBolt *bolt);
-void Torpedo_InitRicochet(TorpBolt *bolt, NUVEC *position);
-f32 Torpedo_Scale(TorpBolt *bolt);
-void FUN_00502c60(Unk004fdce0Bolt *bolt);
+void Unk_004fd9b0(bolt_s *bolt);
+void Torpedo_UpdateBolt(bolt_s *bolt);
+void FUN_004fdc00(bolt_s *bolt);
+void Torpedo_InitRicochet(bolt_s *bolt, NUVEC *position);
+f32 Torpedo_Scale(bolt_s *bolt);
+void FUN_00502c60(bolt_s *bolt);
 void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *pos, int flag);
 struct GameObject_s;
-struct MoveBolt;
-u16 FUN_004cb3a0(GameObject_s *object, nuvec_s *direction, MoveBolt *bolt);
+u16 FUN_004cb3a0(GameObject_s *object, nuvec_s *direction, BoltTypeKw_s *bolt);
 extern GizForceBoltSys g_unk00935c04;
 
 // FUNCTION: LEGOBATMAN 0x004f61f0
@@ -2778,14 +2777,11 @@ struct SFX_FILE_INFO;
 struct TEXTENTRY;
 struct LEVELOBJECT;
 struct LEVELSPLINE;
-struct CHARACTERDATA;
 typedef struct CHARFIXUP_s CHARFIXUP;
 struct CHEATENTRY_s;
 struct AREAX;
-struct EpisodeRec;
 struct ACTIONINFO_s;
 struct EXTRAACTIONDATA_s;
-struct APICHARDATA;
 typedef struct gizaimessagesys_s GIZAIMESSAGESYS;
 
 void Text_LoadFont(char *path, variptr_u *buf, variptr_u *buf_end);
@@ -2831,9 +2827,9 @@ void FixUpLevels(void);
 AREAX *Areas_ConfigureList(char *path, variptr_u *buffer, variptr_u *buffer_end,
                            i32 max_count, i32 *count_out);
 void FUN_004ab9d0();
-EpisodeRec *Episodes_ConfigureList(char *path, VARIPTR *buffer,
-                                   VARIPTR *buffer_end, i32 max_count,
-                                   i32 *count_out);
+EDATA_s *Episodes_ConfigureList(char *path, VARIPTR *buffer,
+                                VARIPTR *buffer_end, i32 max_count,
+                                i32 *count_out);
 i32 LevelObject_FindIndexFromName(char *name);
 void FUN_00434120();
 void InitGameAfterConfig();
@@ -2843,7 +2839,7 @@ void CutScenePlayer_Configure(char *file, VARIPTR *buffer, VARIPTR *end,
                               i16 *a9, i16 *a10);
 void APICharacterSysInit(VARIPTR *cursor, VARIPTR end, i32 character_count,
                          i32 model_capacity, i32 model_id_capacity,
-                         i32 animation_capacity, APICHARDATA *characters,
+                         i32 animation_capacity, CHARACTERDATA *characters,
                          void *lights);
 void SetActionInfo(ACTIONINFO_s *action_info,
                    EXTRAACTIONDATA_s *extra_action_data);
@@ -2912,8 +2908,6 @@ extern i32 CHARCOUNT;
 struct GAMECHARACTERDATA_s;
 // GLOBAL: LEGOBATMAN 0x00acb82c
 extern GAMECHARACTERDATA_s *GCDataList;
-// GLOBAL: LEGOBATMAN 0x00acb81c
-extern CHARACTERDATA *CDataList;
 typedef struct CHARFIXUP_s CHARFIXUP;
 extern i16 id_WEIRDO1;
 extern i16 id_WEIRDO2;
@@ -3025,9 +3019,6 @@ struct AREADATA_s;
 extern AREADATA_s *ADataList;
 // GLOBAL: LEGOBATMAN 0x00aca560
 extern i32 AREACOUNT;
-struct EDATA_s;
-// GLOBAL: LEGOBATMAN 0x00ad11c0
-extern EDATA_s *EDataList;
 // GLOBAL: LEGOBATMAN 0x00ad11c4
 extern i32 EPISODECOUNT;
 // GLOBAL: LEGOBATMAN 0x009363b4
@@ -3122,8 +3113,8 @@ static void Unk_004f7d80(i32 show_legal) {
   (*(AREAX **)&ADataList) = Areas_ConfigureList("levels\\areas.txt", THINGS_BUF,
                                                 THINGS_END, 0x48, &AREACOUNT);
   FUN_004ab9d0();
-  (*(EpisodeRec **)&EDataList) = Episodes_ConfigureList(
-      "levels\\episodes.txt", THINGS_BUF, THINGS_END, 6, &EPISODECOUNT);
+  EDataList = Episodes_ConfigureList("levels\\episodes.txt", THINGS_BUF,
+                                     THINGS_END, 6, &EPISODECOUNT);
   Customiser::Configure("chars\\weirdo\\customiser_data.txt", THINGS_BUF,
                         THINGS_END, id_WEIRDO1, id_WEIRDO2, 0xc, 0x12, 0xf,
                         LevelObject_FindIndexFromName);
@@ -3135,7 +3126,7 @@ static void Unk_004f7d80(i32 show_legal) {
                            &g_unk009cd840, &g_unk009cd844, &g_unk009cd848,
                            &g_unk009cd84c);
   APICharacterSysInit(THINGS_BUF, permbuffer_end, CHARCOUNT, 0x30, 0x1a3, 0x900,
-                      (APICHARDATA *)CDataList, FUN_0063e9b0);
+                      CDataList, FUN_0063e9b0);
   SetActionInfo((ACTIONINFO_s *)g_unk00942cb0, g_unk00942cb8);
   ((void (*)(char *, variptr_u *, variptr_u))CharPivot_Init)(
       "chars\\pivots.txt", THINGS_BUF, permbuffer_end);

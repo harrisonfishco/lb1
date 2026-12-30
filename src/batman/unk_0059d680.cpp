@@ -8,6 +8,7 @@
 // The rest of this TU is saga legoapi/menus/core/text.cpp (Text_LoadFont
 // onwards are in text_unk.cpp for now).
 
+#include "../gameapi/edata_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamefog_unk.h"
 #include "../gameapi/menuview_unk.h"
@@ -575,11 +576,6 @@ struct TextCrawlArea { // size 0xbc
   u8 paragraph_count; // 0xa2
   char pada3[0xbc - 0xa3];
 };
-struct TextCrawlEpisode { // size 0x20
-  i16 name_id;            // 0x0
-  i16 text_id;            // 0x2
-  char pad4[0x20 - 4];
-};
 struct TextCrawlMission {
   char pad0[4];
   i16 name_id; // 0x4
@@ -604,9 +600,6 @@ f32 NuQFntHeight(VUFNT *font);
 // GLOBAL: LEGOBATMAN 0x00aca554
 struct AREADATA_s;
 extern AREADATA_s *ADataList;
-struct EDATA_s;
-// GLOBAL: LEGOBATMAN 0x00ad11c0
-extern EDATA_s *EDataList;
 // GLOBAL: LEGOBATMAN 0x00ad1178
 extern i32 Arcade;
 // GLOBAL: LEGOBATMAN 0x0093f57c
@@ -678,13 +671,11 @@ void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
       paragraph_count = Arcade_TextCrawlParagraphs;
     } else {
       if (episode_index != -1) {
-        if (((TextCrawlEpisode *)EDataList)[episode_index].name_id != -1) {
-          lines[0] =
-              TTab[((TextCrawlEpisode *)EDataList)[episode_index].name_id];
+        if (EDataList[episode_index].name_id != -1) {
+          lines[0] = TTab[EDataList[episode_index].name_id];
         }
-        if (((TextCrawlEpisode *)EDataList)[episode_index].text_id != -1) {
-          lines[1] =
-              TTab[((TextCrawlEpisode *)EDataList)[episode_index].text_id];
+        if (EDataList[episode_index].text_id != -1) {
+          lines[1] = TTab[EDataList[episode_index].text_id];
         }
       } else {
         if (area != NULL && area->name_id != -1) {

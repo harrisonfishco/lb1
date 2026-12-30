@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "unk_004fbc90.h"
+#include "../gameapi/bolt_unk.h"
 #include "../gameapi/bolttype_unk.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/emptystring_unk.h"
@@ -559,53 +560,14 @@ extern NUVEC v000;
 
 void FUN_006858d0(numtx_s *m, i32 angle, NUVEC *axis);
 
-struct TorpBoltOwner {
-  char pad0[0x80];
-  NUVEC position; // 0x80
-  char pad8c[0x1dc - 0x8c];
-  f32 bounds_radius; // 0x1dc
-  char pad1e0[0x24c - 0x1e0];
-  i8 player_index; // 0x24c
-  char pad24d[0x964 - 0x24d];
-  f32 f964; // 0x964
-  char pad968[0x114c - 0x968];
-  TORPEDOPACKET_s *packet; // 0x114c
-};
-struct TorpBolt {
-  char pad0[4];
-  TorpBoltOwner *owner; // 0x04
-  f32 orientation[16];  // 0x08
-  char pad48[0x88 - 0x48];
-  NUVEC position; // 0x88
-  char pad94[0xa0 - 0x94];
-  NUVEC velocity;  // 0xa0
-  NUVEC direction; // 0xac
-  char padb8[0xc8 - 0xb8];
-  f32 time;     // 0xc8
-  f32 speed;    // 0xcc
-  f32 lifetime; // 0xd0
-  char padd4[4];
-  f32 collision_radius; // 0xd8
-  char paddc[0xf0 - 0xdc];
-  i32 target_arg;  // 0xf0
-  u32 target_mask; // 0xf4
-  char padf8[0x108 - 0xf8];
-  NUVEC bounds_min; // 0x108
-  NUVEC bounds_max; // 0x114
-};
-struct TorpBoltType {
-  char pad0[0x14];
-  f32 lifetime; // 0x14
-};
-
 float SeekLinearF(float current, float target, float step);
 void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
 u16 SeekRot(u16 current, u16 target, f32 rate);
 struct BoltTypeKw_s *BoltType_FindByName(char *name, struct BTWorld_s *world);
 
 // FUNCTION: LEGOBATMAN 0x004fd180
-void HomeNearestTorpTarget(TorpBolt *bolt, TORPEDOPACKET_s *packet) {
-  TorpBoltType *type = (TorpBoltType *)BoltType_FindByName(
+void HomeNearestTorpTarget(bolt_s *bolt, TORPEDOPACKET_s *packet) {
+  BoltTypeKw_s *type = (BoltTypeKw_s *)BoltType_FindByName(
       *(char **)bolt, (struct BTWorld_s *)WORLD);
   u16 target_y;
   u16 target_x;
@@ -633,9 +595,9 @@ void HomeNearestTorpTarget(TorpBolt *bolt, TORPEDOPACKET_s *packet) {
     target_type = packet->target_type;
     target = packet->target;
   } else {
-    target = Unk_004fcca0(
-        (Unk004fcca0World *)WORLD, &bolt->position, range * range, &target_type,
-        *(u64 *)&bolt->target_arg, (GameObject_s *)bolt->owner);
+    target =
+        Unk_004fcca0((Unk004fcca0World *)WORLD, &bolt->position, range * range,
+                     &target_type, bolt->flags, (GameObject_s *)bolt->owner);
   }
   if (target != NULL) {
     switch (target_type) {
@@ -664,7 +626,7 @@ void HomeNearestTorpTarget(TorpBolt *bolt, TORPEDOPACKET_s *packet) {
     if (bolt->time == 0.0f) {
       bolt->velocity.y = -2.0f;
     } else if ((!(bolt->time < 0.5f) || bolt->owner == NULL ||
-                !(bolt->owner->f964 <= 0.0f)) &&
+                !(bolt->owner->v964.x <= 0.0f)) &&
                (packet->flags & 0x10) == 0) {
       FindAnglesXY(&bolt->velocity, &current_x, &current_y);
       bolt->velocity.x = 0.0f;
@@ -673,7 +635,7 @@ void HomeNearestTorpTarget(TorpBolt *bolt, TORPEDOPACKET_s *packet) {
       delta.y = height;
       NuVecNorm(&delta, &delta);
       FindAnglesXY(&delta, &target_x, &target_y);
-      seek = (f32)((NuCosApprox((i32)(bolt->time / type->lifetime * 16384.0 +
+      seek = (f32)((NuCosApprox((i32)(bolt->time / type->duration * 16384.0 +
                                       32768.0)) +
                     1.0) *
                    (bolt->time * 25.0));
@@ -696,7 +658,7 @@ void HomeNearestTorpTarget(TorpBolt *bolt, TORPEDOPACKET_s *packet) {
   } else if (bolt->time == 0.0f) {
     bolt->velocity.y = (f32)(bolt->velocity.y - 2.0);
   } else if (!(bolt->time < 0.5f) && bolt->owner != NULL) {
-    NuVecDist(&bolt->owner->position, &bolt->position, &delta);
+    NuVecDist(&bolt->owner->collision_position, &bolt->position, &delta);
     bolt->velocity.y =
         SeekLinearF(bolt->velocity.y, delta.y, FRAMETIME * g_unk009450dc);
   }
@@ -705,10 +667,10 @@ void HomeNearestTorpTarget(TorpBolt *bolt, TORPEDOPACKET_s *packet) {
 void *GetTurretTorpedoPacket();
 
 // FUNCTION: LEGOBATMAN 0x004fd630
-void Torpedo_InitRicochet(TorpBolt *bolt, NUVEC *position) {
+void Torpedo_InitRicochet(bolt_s *bolt, NUVEC *position) {
   TORPEDOPACKET_s *packet;
   if (bolt != NULL &&
-      ((bolt->owner != NULL && (packet = bolt->owner->packet) != NULL) ||
+      ((bolt->owner != NULL && (packet = bolt->owner->torpedo) != NULL) ||
        (packet = (TORPEDOPACKET_s *)GetTurretTorpedoPacket()) != NULL) &&
       packet->target == NULL) {
     if (packet->ricochet_count > 0) {
@@ -723,7 +685,7 @@ void Torpedo_InitRicochet(TorpBolt *bolt, NUVEC *position) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004fd6b0
-void Torpedo_Ricochet(TorpBolt *bolt, TORPEDOPACKET_s *packet) {
+void Torpedo_Ricochet(bolt_s *bolt, TORPEDOPACKET_s *packet) {
   NUVEC axis;
   f32 matrix[16];
   f32 lengths;
@@ -765,7 +727,7 @@ void Torpedo_Ricochet(TorpBolt *bolt, TORPEDOPACKET_s *packet) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004fd8e0
-void TorpedoHitTarget(TorpBolt *bolt, TORPEDOPACKET_s *packet) {
+void TorpedoHitTarget(bolt_s *bolt, TORPEDOPACKET_s *packet) {
   nuvec_s *target_position;
   NUVEC delta;
   f32 radius;
@@ -779,7 +741,7 @@ void TorpedoHitTarget(TorpBolt *bolt, TORPEDOPACKET_s *packet) {
     if (target_position != NULL) {
       NuVecSub((nuvec_s *)&delta, target_position, (nuvec_s *)&bolt->position);
       if (NuVecMagSqr((nuvec_s *)&delta) < radius * radius) {
-        player = bolt->owner != NULL ? bolt->owner->player_index : -1;
+        player = bolt->owner != NULL ? bolt->owner->b24c : -1;
         FUN_004fc520(packet->target, &bolt->position, (void *)player,
                      packet->target_type);
       }
@@ -788,7 +750,7 @@ void TorpedoHitTarget(TorpBolt *bolt, TORPEDOPACKET_s *packet) {
   packet->flags = 1;
 }
 
-void HomeNearestTorpTarget(TorpBolt *bolt, TORPEDOPACKET_s *packet);
+void HomeNearestTorpTarget(bolt_s *bolt, TORPEDOPACKET_s *packet);
 void Bolt_End(struct bolt_s *bolt, i32 run_callback);
 i32 FUN_005eb160(bolt_s *bolt, nuvec_s *points, nuvec_s *minimum,
                  nuvec_s *maximum, f32 radius, u8 *flags);
@@ -797,27 +759,27 @@ i32 FUN_005eb160(bolt_s *bolt, nuvec_s *points, nuvec_s *minimum,
 void Unk_004fd9a0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x004fd9b0
-void Unk_004fd9b0(TorpBolt *bolt) {
+void Unk_004fd9b0(bolt_s *bolt) {
   TORPEDOPACKET_s *packet;
 
-  packet = bolt->owner != NULL && bolt->owner->packet != NULL
-               ? bolt->owner->packet
+  packet = bolt->owner != NULL && bolt->owner->torpedo != NULL
+               ? bolt->owner->torpedo
                : (TORPEDOPACKET_s *)GetTurretTorpedoPacket();
   if (packet != NULL) {
     HomeNearestTorpTarget(bolt, packet);
-    if ((*(u64 *)&bolt->target_arg & 4) == 0) {
-      *(NUVEC *)bolt->padb8 = bolt->position;
+    if ((bolt->flags & 4) == 0) {
+      bolt->ray_end = bolt->position;
     }
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x004fda20
-void Torpedo_UpdateBolt(TorpBolt *bolt) {
+void Torpedo_UpdateBolt(bolt_s *bolt) {
   TORPEDOPACKET_s *packet;
   f32 radius;
 
-  packet = bolt->owner != NULL && bolt->owner->packet != NULL
-               ? bolt->owner->packet
+  packet = bolt->owner != NULL && bolt->owner->torpedo != NULL
+               ? bolt->owner->torpedo
                : (TORPEDOPACKET_s *)GetTurretTorpedoPacket();
   if (packet == NULL) {
     return;
@@ -832,7 +794,7 @@ void Torpedo_UpdateBolt(TorpBolt *bolt) {
       NUVEC diff;
       NuVecSub(&diff, target, &bolt->position);
       if (NuVecMagSqr(&diff) < radius * radius) {
-        Bolt_End((struct bolt_s *)bolt, 1);
+        Bolt_End(bolt, 1);
       }
     }
   }
@@ -842,23 +804,23 @@ void Torpedo_UpdateBolt(TorpBolt *bolt) {
     NUVEC points;
     offset.x = offset.y = 0.0f;
     offset.z = bolt->collision_radius * 2.0f;
-    NuVecMtxRotate(&offset, &offset, (numtx_s *)bolt->orientation);
+    NuVecMtxRotate(&offset, &offset, &bolt->orientation);
     NuVecSub(&points, &bolt->position, &offset);
-    if (!FUN_005eb160((struct bolt_s *)bolt, &points, &bolt->bounds_min,
-                      &bolt->bounds_max, bolt->collision_radius, 0)) {
+    if (!FUN_005eb160(bolt, &points, &bolt->bounds_min, &bolt->bounds_max,
+                      bolt->collision_radius, 0)) {
       Torpedo_Ricochet(bolt, packet);
     }
   }
 
   if (bolt->time > 20.0f) {
-    Bolt_End((struct bolt_s *)bolt, 1);
+    Bolt_End(bolt, 1);
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x004fdbc0
-f32 Torpedo_Scale(TorpBolt *bolt) {
+f32 Torpedo_Scale(bolt_s *bolt) {
   if (bolt != NULL && bolt->owner != NULL) {
-    f32 scale = bolt->owner->bounds_radius * 8.0;
+    f32 scale = bolt->owner->radius * 8.0;
     return scale;
   }
   return 3.0f;
@@ -874,9 +836,9 @@ EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
 i32 qrand(void);
 
 // FUNCTION: LEGOBATMAN 0x004fdc00
-void FUN_004fdc00(TorpBolt *bolt) {
+void FUN_004fdc00(bolt_s *bolt) {
   TORPEDOPACKET_s *packet;
-  if (bolt->owner == NULL || (packet = bolt->owner->packet) == NULL) {
+  if (bolt->owner == NULL || (packet = bolt->owner->torpedo) == NULL) {
     packet = (TORPEDOPACKET_s *)GetTurretTorpedoPacket();
   }
   TorpedoHitTarget(bolt, packet);
@@ -887,18 +849,6 @@ void FUN_004fdc00(TorpBolt *bolt) {
                0x25, -1);
 }
 
-struct Unk004fdce0BoltSys {
-  char pad0[0x18];
-  i32 (*shoot_direction)(char *object, nuvec_s *direction, void *bolt); // 0x18
-};
-struct Unk004fdce0Bolt {
-  char pad0[0xf0];
-  u64 f0; // 0xf0
-  u32 f8; // 0xf8
-};
-struct GizForceBoltSys;
-// GLOBAL: LEGOBATMAN 0x00962094
-extern GizForceBoltSys *BoltSys;
 // GLOBAL: LEGOBATMAN 0x00961c0c
 extern i32 g_unk00961c0c;
 // GLOBAL: LEGOBATMAN 0x00961c10
@@ -925,42 +875,41 @@ void Hint_SetComplete(i32 id);
 void FUN_004fdce0(GameObject_s *obj) {
   nuvec_s pos;
   f32 m[16];
-  Unk004fdce0Bolt *bolt;
+  bolt_s *bolt;
   u16 angle;
   nuvec_s dir;
   pos = obj->torpedo->pickup_positions[obj->torpedo->count - 1];
-  angle =
-      ((Unk004fdce0BoltSys *)BoltSys)->shoot_direction((char *)obj, &dir, 0);
+  angle = BoltSys->shoot_direction(obj, &dir, 0);
   NuMtxSetRotationYInline(m, angle);
   bolt = 0;
   if (obj->bolt_type >= 0) {
-    bolt = (Unk004fdce0Bolt *)Bolt_Add((struct BoltObj_s *)obj, &pos,
-                                       (numtx_s *)m, obj->bolt_type, 0);
+    bolt = (bolt_s *)Bolt_Add((struct BoltObj_s *)obj, &pos, (numtx_s *)m,
+                              obj->bolt_type, 0);
   } else if (WORLD != 0 && WORLD->area != 0 &&
              (*((u8 *)WORLD->area + 0x7c) & 4) != 0) {
-    bolt = (Unk004fdce0Bolt *)Bolt_Add((struct BoltObj_s *)obj, &pos,
-                                       (numtx_s *)m, g_unk00961c0c, 0);
+    bolt = (bolt_s *)Bolt_Add((struct BoltObj_s *)obj, &pos, (numtx_s *)m,
+                              g_unk00961c0c, 0);
   } else if ((u16)obj->character_id == id_BATWING) {
-    bolt = (Unk004fdce0Bolt *)Bolt_Add((struct BoltObj_s *)obj, &pos,
-                                       (numtx_s *)m, g_unk00961c38, 0);
+    bolt = (bolt_s *)Bolt_Add((struct BoltObj_s *)obj, &pos, (numtx_s *)m,
+                              g_unk00961c38, 0);
   } else if ((u16)obj->character_id == id_ROBINJETSKI) {
-    bolt = (Unk004fdce0Bolt *)Bolt_Add((struct BoltObj_s *)obj, &pos,
-                                       (numtx_s *)m, g_unk00961c3c, 0);
+    bolt = (bolt_s *)Bolt_Add((struct BoltObj_s *)obj, &pos, (numtx_s *)m,
+                              g_unk00961c3c, 0);
   } else if ((u16)obj->character_id == id_PENGUIN_UBOAT) {
-    bolt = (Unk004fdce0Bolt *)Bolt_Add((struct BoltObj_s *)obj, &pos,
-                                       (numtx_s *)m, g_unk00961c40, 0);
+    bolt = (bolt_s *)Bolt_Add((struct BoltObj_s *)obj, &pos, (numtx_s *)m,
+                              g_unk00961c40, 0);
   } else if ((u16)obj->character_id == id_SCARECROWPLANE ||
              (u16)obj->character_id == id_RIDDLERJET) {
-    bolt = (Unk004fdce0Bolt *)Bolt_Add((struct BoltObj_s *)obj, &pos,
-                                       (numtx_s *)m, g_unk00961c44, 0);
+    bolt = (bolt_s *)Bolt_Add((struct BoltObj_s *)obj, &pos, (numtx_s *)m,
+                              g_unk00961c44, 0);
   }
   if (bolt == 0) {
-    bolt = (Unk004fdce0Bolt *)Bolt_Add((struct BoltObj_s *)obj, &pos,
-                                       (numtx_s *)m, g_unk00961c10, 0);
+    bolt = (bolt_s *)Bolt_Add((struct BoltObj_s *)obj, &pos, (numtx_s *)m,
+                              g_unk00961c10, 0);
   }
   if (bolt != 0) {
-    bolt->f0 |= 0x400000000ULL;
-    bolt->f8 |= 0x100000;
+    bolt->flags |= 0x400000000ULL;
+    bolt->hit_flags |= 0x100000;
   }
   obj->torpedo->count--;
   obj->torpedo->flags |= 2;

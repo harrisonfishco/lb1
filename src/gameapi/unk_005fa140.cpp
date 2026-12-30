@@ -21,6 +21,7 @@
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gizaimessage_unk.h"
+#include "supercounter_unk.h"
 #include "timer_unk.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -654,10 +655,6 @@ static void AddToModelList(APICHARACTERMODELLIST_s *list, i32 *count, i32 max,
     }
   }
 }
-
-typedef struct SUPERCOUNTER {
-  u8 data[0x51c];
-} SUPERCOUNTER;
 
 void SuperCounterConfig_Reset(SUPERCOUNTER *counter);
 i32 SuperCounterConfig_ParseLine(SUPERCOUNTER *counter, NUFPAR *parser);

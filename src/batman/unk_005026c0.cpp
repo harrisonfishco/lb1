@@ -1,6 +1,8 @@
 // batman/unk_005026c0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/ai/aisys_unk.h"
+#include "../gameapi/bolt_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gameobject_unk.h"
@@ -107,11 +109,10 @@ extern u32 g_unk00aca1f8;
 static GameObject_s *g_unk009ce7a0 = 0;
 // GLOBAL: LEGOBATMAN 0x009ce7a4
 nuhspecial_s g_unk009ce7a4 = {0};
-struct Unk004fdce0Bolt;
 // GLOBAL: LEGOBATMAN 0x009ce7b0
-Unk004fdce0Bolt *g_unk009ce7b0 = 0;
+bolt_s *g_unk009ce7b0 = 0;
 // GLOBAL: LEGOBATMAN 0x009ce7b4
-Unk004fdce0Bolt *g_unk009ce7b4 = 0;
+bolt_s *g_unk009ce7b4 = 0;
 // GLOBAL: LEGOBATMAN 0x009ce7b8
 nuhspecial_s g_unk009ce7b8 = {0};
 // GLOBAL: LEGOBATMAN 0x009ce7c4
@@ -272,15 +273,6 @@ struct GameObject_s;
 
 struct GameObject_s;
 
-struct AILOCATOR_s {
-  char name[0x10];          // 0x00
-  nuvec_s pos;              // 0x10
-  u16 angle;                // 0x1c
-  u8 pad1e[2];              // 0x1e
-  Unk00509fe0PathInfo path; // 0x20
-  u8 pad3c[0x44 - 0x3c];
-};
-
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 
 extern GIZAIMESSAGE_s *g_unk009ca264[8];
@@ -296,12 +288,12 @@ typedef void (*Unk00449a10Fn)(AISYS_s *, nuvec_s *, void *, nuvec_s *,
 // A macro: the original reads the locator global again for every access.
 #define UNK_00502810_LANE(special, locator)                                    \
   if (NuSpecialExistsFn(&special)) {                                           \
-    locator->pos = *NuSpecialGetDrawPos(&special);                             \
-    locator->pos.z -= 1.0;                                                     \
-    locator->pos.y = GameShadow(NULL, &locator->pos, 0.2f, -1);                \
-    ((Unk00449a10Fn)AISysGetPathPos2)((AISYS_s *)world->aisys, &locator->pos,  \
-                                      &locator->path, &locator->pos, NULL,     \
-                                      0xff);                                   \
+    locator->position = *NuSpecialGetDrawPos(&special);                        \
+    locator->position.z -= 1.0;                                                \
+    locator->position.y = GameShadow(NULL, &locator->position, 0.2f, -1);      \
+    ((Unk00449a10Fn)AISysGetPathPos2)((AISYS_s *)world->aisys,                 \
+                                      &locator->position, &locator->path_info, \
+                                      &locator->position, NULL, 0xff);         \
   }
 
 // FUNCTION: LEGOBATMAN 0x00502810
@@ -344,45 +336,28 @@ void FortBloxHero_B_Reset(WORLDINFO_s *wi) {
   NuSpecialFind(wi->current_gscn, &g_unk009ce8c4, "Coils_Lane4", 0);
 }
 
-struct Unk004fdce0Bolt {
-  u8 pad0[0x100];
-  i16 platform; // 0x100
-};
-
-extern Unk004fdce0Bolt *g_unk009ce7b0;
+extern bolt_s *g_unk009ce7b0;
 extern f32 g_unk009ce814[16];
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
                       i32 damage, GameObject_s *object, i32 hit_context);
-struct AILOCATORSET_s;
 
-struct AILOCATORSET_s;
-
-struct AILOCATORSET_s {
-  char name[0x10];
-  i8 locator_count;
-  u8 pad11[3];
-  u8 *locator_entries;
-};
 // GLOBAL: LEGOBATMAN 0x009cea80
 extern ZooDState g_unk009cea80;
 
-struct AILOCATORSET_s;
-
-struct Unk004fdce0Bolt;
 struct bolt_s *Bolt_Add(struct GameObject_s *owner, NUVEC *position,
                         NUMTX *matrix, i32 type_id, u32 hit_flags);
 // GLOBAL: LEGOBATMAN 0x009ce7b0
-extern Unk004fdce0Bolt *g_unk009ce7b0;
+extern bolt_s *g_unk009ce7b0;
 // GLOBAL: LEGOBATMAN 0x009ce7b4
-extern Unk004fdce0Bolt *g_unk009ce7b4;
+extern bolt_s *g_unk009ce7b4;
 // GLOBAL: LEGOBATMAN 0x009ce814
 extern f32 g_unk009ce814[];
 // GLOBAL: LEGOBATMAN 0x00961c50
 extern i32 g_unk00961c50;
 // GLOBAL: LEGOBATMAN 0x009ce7b0
-extern Unk004fdce0Bolt *g_unk009ce7b0;
+extern bolt_s *g_unk009ce7b0;
 // GLOBAL: LEGOBATMAN 0x009ce7b4
-extern Unk004fdce0Bolt *g_unk009ce7b4;
+extern bolt_s *g_unk009ce7b4;
 // GLOBAL: LEGOBATMAN 0x009ce814
 extern f32 g_unk009ce814[16];
 // GLOBAL: LEGOBATMAN 0x009cea80
@@ -391,11 +366,11 @@ extern ZooDState g_unk009cea80;
 ZooDState g_unk009cea80 = {0};
 
 // FUNCTION: LEGOBATMAN 0x00502c60
-void FUN_00502c60(Unk004fdce0Bolt *bolt) {
+void FUN_00502c60(bolt_s *bolt) {
   if (g_unk009ce7b0 != NULL && g_unk009ce7b0 == bolt && g_unk009ce7ec != NULL &&
       g_unk009ca264[0] != NULL &&
       ((Unk504850Msg *)g_unk009ca264[0])->value == 2.0f) {
-    g_unk009ce7b4 = (Unk004fdce0Bolt *)Bolt_Add(
+    g_unk009ce7b4 = (bolt_s *)Bolt_Add(
         0, g_unk009ce7ec, (numtx_s *)g_unk009ce814, g_unk00961c50, 0x10);
     ((Unk504850Msg *)g_unk009ca264[0])->value = 3.0f;
   }
@@ -413,7 +388,7 @@ void FUN_00502c60(Unk004fdce0Bolt *bolt) {
       (*(Unk00503f10View **)&g_unk009ca264[1]) != NULL &&
       ((Unk504850Msg *)(*(Unk00503f10View **)&g_unk009ca264[1]))->value ==
           2.0f) {
-    g_unk009ce7b4 = (Unk004fdce0Bolt *)Bolt_Add(
+    g_unk009ce7b4 = (bolt_s *)Bolt_Add(
         0, g_unk009ce7ec, (numtx_s *)g_unk009ce814, g_unk00961c50, 0x10);
     ((Unk504850Msg *)(*(Unk00503f10View **)&g_unk009ca264[1]))->value = 3.0f;
   }
@@ -472,12 +447,11 @@ extern u16 temp_yrot;
 // FUNCTION: LEGOBATMAN 0x00502e80
 void FortBloxHero_C_Update(WORLDINFO_s *world) {
   if (g_unk009ca264[0] != 0 && g_unk009ca264[0]->value == 1.0f) {
-    g_unk009ce7b0 =
-        (Unk004fdce0Bolt *)Bolt_Find(-1, 0, (*(char **)g_unk009c9fd0));
-    if (g_unk009ce7b0 != 0 && g_unk009ce7b0->platform != 0 &&
+    g_unk009ce7b0 = (bolt_s *)Bolt_Find(-1, 0, (*(char **)g_unk009c9fd0));
+    if (g_unk009ce7b0 != 0 && g_unk009ce7b0->hit_platform != 0 &&
         (g_unk009ce7d0 != 0 || g_unk009ce7d8 != 0) &&
-        (g_unk009ce7b0->platform == g_unk009ce7d0 ||
-         g_unk009ce7b0->platform == g_unk009ce7d8)) {
+        (g_unk009ce7b0->hit_platform == g_unk009ce7d0 ||
+         g_unk009ce7b0->hit_platform == g_unk009ce7d8)) {
       g_unk009ca264[0]->value = 2.0f;
       g_unk009ce7ec = NuSpecialGetDrawPos(&g_unk009ce7b8);
       NuSpecialGetRadius(&g_unk009ce7b8, &g_unk009ce808, &g_unk009ce854);
@@ -491,10 +465,9 @@ void FortBloxHero_C_Update(WORLDINFO_s *world) {
   }
   if ((*(Unk00503f10View **)&g_unk009ca264[1]) != 0 &&
       (*(Unk00503f10View **)&g_unk009ca264[1])->value == 1.0f) {
-    g_unk009ce7b0 =
-        (Unk004fdce0Bolt *)Bolt_Find(-1, 0, (*(char **)g_unk009c9fd0));
-    if (g_unk009ce7b0 != 0 && g_unk009ce7b0->platform != 0 &&
-        g_unk009ce7d4 != 0 && g_unk009ce7b0->platform == g_unk009ce7d4) {
+    g_unk009ce7b0 = (bolt_s *)Bolt_Find(-1, 0, (*(char **)g_unk009c9fd0));
+    if (g_unk009ce7b0 != 0 && g_unk009ce7b0->hit_platform != 0 &&
+        g_unk009ce7d4 != 0 && g_unk009ce7b0->hit_platform == g_unk009ce7d4) {
       (*(Unk00503f10View **)&g_unk009ca264[1])->value = 2.0f;
       g_unk009ce7ec = NuSpecialGetDrawPos(&g_unk009ce7c4);
       NuSpecialGetRadius(&g_unk009ce7b8, &g_unk009ce808, &g_unk009ce854);
@@ -875,7 +848,6 @@ GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 // GLOBAL: LEGOBATMAN 0x009456d4
 extern f32 g_unk009456d4;
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
-struct AIAREA_s;
 AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
 void FUN_005f8b20(int *p);
 void SurfaceMaskOn(u32 *surface_mask);
@@ -886,12 +858,6 @@ extern Unk0050d450Area *g_unk009ca160[3];
 extern AILOCATOR_s *g_unk009ca2dc[];
 // GLOBAL: LEGOBATMAN 0x00aca1f4
 extern u32 g_unk00aca1f4;
-
-struct AIAREA_s {
-  u8 pad0[0x38];
-  Unk00509fe0AiSys *sys; // 0x38
-  u8 pad3c[0x40 - 0x3c];
-};
 
 i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused);
 void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
@@ -1170,7 +1136,7 @@ void FUN_00504300(void) {
 void FUN_00504390(GameObject_s *obj, AILOCATOR_s *out) {
   if (obj != NULL) {
     if (obj->p50->locator_present[1] != 0) {
-      out->pos = *(nuvec_s *)&obj->locator_matrices[1].m30;
+      out->position = *(nuvec_s *)&obj->locator_matrices[1].m30;
     }
     if (obj->character_context == 0x17) {
       obj->flags1418 |= 8;
@@ -1913,7 +1879,7 @@ void FUN_00506c50(void) {
   if (out != NULL && g_unk009ce98c != NULL) {
     g_unk009ce864 = *(nuvec_s *)((u8 *)g_unk009ce98c + 0xc08);
     if (g_unk009ce864.z != 0.0f && g_unk009ce864.x != 0.0f) {
-      out->pos = g_unk009ce864;
+      out->position = g_unk009ce864;
     }
   }
   if (g_unk009ce98c != NULL) {

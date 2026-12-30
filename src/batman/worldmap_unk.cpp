@@ -1,6 +1,8 @@
 // batman/worldmap_unk.cpp: WorldMap (Mac WorldMap::*); file name unproven.
 
+#include "../gameapi/characterdata_unk.h"
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/supercounter_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
@@ -109,20 +111,11 @@ struct WMPLAYER_s {
   WMCHARMODEL_s *p54; // 0x54
 };
 
-struct WMCDATA_s {
-  u8 pad00[0x16];
-  i16 icon; // 0x16
-  u8 pad18[0x48 - 0x18];
-};
-
 // GLOBAL: LEGOBATMAN 0x00ab3960
 struct GameObject_s;
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x0096067c
 extern i32 PlayerID[2];
-struct CHARACTERDATA;
-// GLOBAL: LEGOBATMAN 0x00acb81c
-extern CHARACTERDATA *CDataList;
 // GLOBAL: LEGOBATMAN 0x009c5870
 extern i32 g_unk009c5870;
 struct Hub4988f0Obj;
@@ -572,10 +565,9 @@ void WorldMap::UpdateOverallMode() {
 void UpdatePlayerCharacterIcons() {
   for (i32 i = 0; i < 2; i++) {
     if (((WMPLAYER_s *)Player[i]) && ((WMPLAYER_s *)Player[i])->p54 &&
-        PlayerID[i] >= 0 && (WMCDATA_s *)CDataList &&
+        PlayerID[i] >= 0 && CDataList &&
         NuStrIStr(((WMPLAYER_s *)Player[i])->p54->file, "dummychar"))
-      ((WMPLAYER_s *)Player[i])->p54->icon =
-          ((WMCDATA_s *)CDataList)[PlayerID[i]].icon;
+      ((WMPLAYER_s *)Player[i])->p54->icon = CDataList[PlayerID[i]].icon_model;
   }
 }
 
@@ -992,8 +984,6 @@ struct GAMESAVE_s;
 extern GAMESAVE_s *Game_;
 // GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **TTab;
-// GLOBAL: LEGOBATMAN 0x00ab096c
-extern struct SUPERCOUNTER *g_unk00ab096c;
 i32 SuperCounter_AreaStatus(i32 id, struct SUPERCOUNTER *obj, u16 *mask);
 
 struct WMAREA_s {

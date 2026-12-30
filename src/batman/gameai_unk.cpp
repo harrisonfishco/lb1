@@ -7,6 +7,7 @@
 #include "../gameapi/ai/ai_types.h"
 #include "../gameapi/ai/aisys_alloc.h"
 #include "../gameapi/ai/aisys_unk.h"
+#include "../gameapi/apichar_unk.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/bolttype_unk.h"
 #include "../gameapi/climb_unk.h"
@@ -78,8 +79,6 @@ struct Unk448a10Owner {
 };
 extern Unk448a10Row g_unk009c5b68[8];
 
-struct APICHARSYS_s;
-extern APICHARSYS_s *apicharsys;
 void ResetPlayerMoves(GameObject_s *object_);
 extern nuvec_s v000;
 
@@ -117,25 +116,6 @@ struct DynSplinePos {
   f32 along;    // 0x1c
   NUVEC offset; // 0x20
   u8 pad2c[0x4c - 0x2c];
-};
-struct DynCharGame {
-  u8 pad0[0xf8];
-  f32 view_distance;   // 0xf8
-  f32 hear_distance;   // 0xfc
-  f32 max_view_height; // 0x100
-  f32 min_view_height; // 0x104
-};
-struct DynCharData {
-  u8 pad0[4];
-  u32 model_flags; // 0x04
-  u8 pad8[0x24 - 8];
-  DynCharGame *game_character; // 0x24
-  u8 pad28[0x48 - 0x28];
-};
-struct DynCharSys {
-  u8 pad0[0x1c];
-  i16 *playermodelids;    // 0x1c
-  DynCharData *char_data; // 0x20
 };
 struct DynW130 {
   u8 pad0[0x7c];
@@ -1619,33 +1599,6 @@ i32 CheckPosAIArea(UnkAIArea *area, NUVEC *position, float tolerance) {
          local_position.z - tolerance <= area->half_depth;
 }
 
-struct CharRangeView {
-  char pad0[0xf8];
-  f32 view_range;      // 0xf8
-  f32 hear_distance;   // 0xfc
-  f32 max_view_height; // 0x100
-  f32 min_view_height; // 0x104
-};
-struct CharNameView {
-  char pad0[0xc];
-  char *name;
-  char pad10[0x24 - 0x10];
-  CharRangeView *range; // 0x24
-  char pad28[0x48 - 0x28];
-};
-struct CharModelView {
-  char pad0[4];
-  void *hierarchy;
-  char pad8[0x6c - 8];
-};
-struct CharSysNameView {
-  i32 count;
-  char pad4[0x18 - 4];
-  CharModelView *models; // 0x18
-  i16 *model_index;      // 0x1c
-  CharNameView *chars;   // 0x20
-};
-
 // GLOBAL: LEGOBATMAN 0x0093afb8
 extern char *g_unk0093afb8[];
 
@@ -1657,9 +1610,9 @@ static char FindStoryCharByName(char *name) {
   if (CurrentStoryCList != NULL) {
     i32 i = 0;
     while (CurrentStoryCList[i].model_id != -1 && i < 0x40) {
-      if (NuStrICmp(name, ((CharSysNameView *)apicharsys)
-                              ->chars[CurrentStoryCList[i].model_id]
-                              .name) == 0) {
+      if (NuStrICmp(
+              name,
+              apicharsys->char_data[CurrentStoryCList[i].model_id].file) == 0) {
         return (char)i;
       }
       i++;
@@ -1704,15 +1657,15 @@ static char SpecialRouteCharacterTypeID(char *name) {
     while (CurrentStoryCList[route + skipped].model_id != -1 &&
            route + skipped < 0x40) {
       if (IsSpecialRouteCharacterSkipped(
-              ((CharSysNameView *)apicharsys)
-                  ->chars[CurrentStoryCList[route + skipped].model_id]
-                  .name)) {
+              apicharsys->char_data[CurrentStoryCList[route + skipped].model_id]
+                  .file)) {
         ++skipped;
       } else {
-        if (NuStrICmp(name,
-                      ((CharSysNameView *)apicharsys)
-                          ->chars[CurrentStoryCList[route + skipped].model_id]
-                          .name) == 0) {
+        if (NuStrICmp(
+                name,
+                apicharsys
+                    ->char_data[CurrentStoryCList[route + skipped].model_id]
+                    .file) == 0) {
           return (char)(g_itemTable->count + route);
         }
         ++route;
@@ -1727,9 +1680,7 @@ static char SpecialRouteCharacterTypeID(char *name) {
 static char *FUN_00446fd0(u8 index) {
   if (index != 0xff && CurrentStoryCList != NULL &&
       CurrentStoryCList[index].model_id != -1) {
-    return ((CharSysNameView *)apicharsys)
-        ->chars[CurrentStoryCList[index].model_id]
-        .name;
+    return apicharsys->char_data[CurrentStoryCList[index].model_id].file;
   }
   return NULL;
 }
@@ -1746,15 +1697,14 @@ static char *FUN_00447020(u8 id) {
     while (CurrentStoryCList[route + skipped].model_id != -1 &&
            route + skipped < 0x40) {
       if (IsSpecialRouteCharacterSkipped(
-              ((CharSysNameView *)apicharsys)
-                  ->chars[CurrentStoryCList[route + skipped].model_id]
-                  .name)) {
+              apicharsys->char_data[CurrentStoryCList[route + skipped].model_id]
+                  .file)) {
         ++skipped;
       } else {
         if (g_itemTable->count + route == id) {
-          return ((CharSysNameView *)apicharsys)
-              ->chars[CurrentStoryCList[route + skipped].model_id]
-              .name;
+          return apicharsys
+              ->char_data[CurrentStoryCList[route + skipped].model_id]
+              .file;
         }
         ++route;
       }
@@ -1801,9 +1751,7 @@ static const char *FUN_00447180(i32 charidx, i16 item) {
   }
   if (charidx < CHARCOUNT && item < 5) {
     const char *name = (const char *)PlayerItemType_FindFromIx(
-        ((CharItemsSys *)(CharSysNameView *)apicharsys)
-            ->chars[charidx]
-            .data->items[item]);
+        ((CharItemsSys *)apicharsys)->chars[charidx].data->items[item]);
     if (name != NULL) {
       return name;
     }
@@ -1820,9 +1768,7 @@ static i16 FindCharItemByName(i32 charidx, const char *name) {
     i16 i = 0;
     do {
       const char *temp4 = (const char *)PlayerItemType_FindFromIx(
-          ((CharItemsSys *)(CharSysNameView *)apicharsys)
-              ->chars[charidx]
-              .data->items[i]);
+          ((CharItemsSys *)apicharsys)->chars[charidx].data->items[i]);
       if (NuStrICmp(name, temp4) == 0) {
         return i;
       }
@@ -1835,8 +1781,8 @@ static i16 FindCharItemByName(i32 charidx, const char *name) {
 // from saga-pc legogame/gameai.cpp (GlobalCharacterTypeID)
 // FUNCTION: LEGOBATMAN 0x004472a0
 static i32 FUN_004472a0(char *name) {
-  for (i32 i = 0; i < ((CharSysNameView *)apicharsys)->count; ++i) {
-    if (NuStrICmp(name, ((CharSysNameView *)apicharsys)->chars[i].name) == 0) {
+  for (i32 i = 0; i < apicharsys->character_count; ++i) {
+    if (NuStrICmp(name, apicharsys->char_data[i].file) == 0) {
       return i;
     }
   }
@@ -1845,8 +1791,8 @@ static i32 FUN_004472a0(char *name) {
 
 // FUNCTION: LEGOBATMAN 0x00447300
 static char *FUN_00447300(i32 id) {
-  if (id != -1 && id < ((CharSysNameView *)apicharsys)->count) {
-    return ((CharSysNameView *)apicharsys)->chars[id].name;
+  if (id != -1 && id < apicharsys->character_count) {
+    return apicharsys->char_data[id].file;
   }
   return NULL;
 }
@@ -1855,9 +1801,9 @@ static char *FUN_00447300(i32 id) {
 // FUNCTION: LEGOBATMAN 0x00447330
 static void *FUN_00447330(i32 id) {
   if (id != -1) {
-    i16 model = ((CharSysNameView *)apicharsys)->model_index[id];
+    i16 model = apicharsys->playermodelids[id];
     if (model != -1) {
-      return ((CharSysNameView *)apicharsys)->models[model].hierarchy;
+      return apicharsys->models[model].hierarchy;
     }
   }
   return NULL;
@@ -1925,7 +1871,7 @@ static f32 FUN_004474a0(i32 id) {
   if (id == -1) {
     return 0.0f;
   }
-  return ((CharSysNameView *)apicharsys)->chars[id].range->view_range;
+  return apicharsys->char_data[id].game_character->view_distance;
 }
 
 // FUNCTION: LEGOBATMAN 0x004474d0
@@ -1933,7 +1879,7 @@ static f32 FUN_004474d0(i32 id) {
   if (id == -1) {
     return 0.0f;
   }
-  return ((CharSysNameView *)apicharsys)->chars[id].range->hear_distance;
+  return apicharsys->char_data[id].game_character->hear_distance;
 }
 
 // FUNCTION: LEGOBATMAN 0x00447500
@@ -1941,7 +1887,7 @@ static f32 FUN_00447500(i32 id) {
   if (id == -1) {
     return 0.0f;
   }
-  return ((CharSysNameView *)apicharsys)->chars[id].range->max_view_height;
+  return apicharsys->char_data[id].game_character->max_view_height;
 }
 
 // FUNCTION: LEGOBATMAN 0x00447530
@@ -1949,7 +1895,7 @@ static f32 FUN_00447530(i32 id) {
   if (id == -1) {
     return 0.0f;
   }
-  return ((CharSysNameView *)apicharsys)->chars[id].range->min_view_height;
+  return apicharsys->char_data[id].game_character->min_view_height;
 }
 
 struct GetNamedAICreature_s {
@@ -4603,7 +4549,7 @@ GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle,
     return NULL;
   }
   if (Arcade_GetMode(NULL) == 0 || (u32)model > 0x147 ||
-      ((DynCharSys *)apicharsys)->playermodelids[model] == -1) {
+      apicharsys->playermodelids[model] == -1) {
     return NULL;
   }
   obj = FUN_0042d1c0(model, NULL);
@@ -4612,39 +4558,30 @@ GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle,
     object->flags1f8 |= 0x400;
     if (((DynWorld *)WORLD)->p130 != NULL &&
         (((DynWorld *)WORLD)->p130->flags7c & 0x8000) != 0) {
-      if ((((DynCharSys *)apicharsys)->char_data[model].model_flags & 0x200) !=
-          0) {
+      if ((apicharsys->char_data[model].model_flags & 0x200) != 0) {
         object->flags1f8 |= 4;
-      } else if ((((DynCharSys *)apicharsys)->char_data[model].model_flags &
-                  4) == 0) {
+      } else if ((apicharsys->char_data[model].model_flags & 4) == 0) {
         object->flags1f8 |= 1;
       }
     } else {
-      if ((((DynCharSys *)apicharsys)->char_data[model].model_flags & 0x200) !=
-          0) {
+      if ((apicharsys->char_data[model].model_flags & 0x200) != 0) {
         object->flags1f8 |= 4;
-      } else if ((((DynCharSys *)apicharsys)->char_data[model].model_flags &
-                  4) != 0) {
+      } else if ((apicharsys->char_data[model].model_flags & 4) != 0) {
         object->flags1f8 |= 1;
       }
     }
     object->flags1580 |= 1;
-    if ((((DynCharSys *)apicharsys)->char_data[model].model_flags & 0x1000) !=
-        0) {
+    if ((apicharsys->char_data[model].model_flags & 0x1000) != 0) {
       object->flags1580 |= 4;
     }
-    object->view_distance = ((DynCharSys *)apicharsys)
-                                ->char_data[model]
-                                .game_character->view_distance;
-    object->hear_distance = ((DynCharSys *)apicharsys)
-                                ->char_data[model]
-                                .game_character->hear_distance;
-    object->max_view_height = ((DynCharSys *)apicharsys)
-                                  ->char_data[model]
-                                  .game_character->max_view_height;
-    object->min_view_height = ((DynCharSys *)apicharsys)
-                                  ->char_data[model]
-                                  .game_character->min_view_height;
+    object->view_distance =
+        apicharsys->char_data[model].game_character->view_distance;
+    object->hear_distance =
+        apicharsys->char_data[model].game_character->hear_distance;
+    object->max_view_height =
+        apicharsys->char_data[model].game_character->max_view_height;
+    object->min_view_height =
+        apicharsys->char_data[model].game_character->min_view_height;
     object->flags480 &= ~0x5000;
     object->flags140c &= ~0x801f;
     object->nearest_opponent = NULL;

@@ -15,6 +15,7 @@
 #include "ai/aisys_alloc.h"
 #include "ai/aisys_unk.h"
 #include "anim_unk.h"
+#include "apichar_unk.h"
 #include "apiobject_load.h"
 #include "characterdata_unk.h"
 #include "gameapi_types.h"
@@ -32,40 +33,6 @@ struct CHARACTERANIM_s {
   f32 speed_x;        // 0x1c
   f32 action_speed;   // 0x20
   u8 event_frames[4]; // 0x24
-};
-struct APICHARACTERMODEL {
-  u16 model_id; // 0x00
-  union {
-    u8 flags;
-    u8 area : 1;
-  }; // 0x02
-  u8 field_0x3;                // 0x03
-  void *hierarchy;             // 0x04
-  void **model_data_a;         // 0x08
-  void **model_data_b;         // 0x0c
-  void **model_data_c;         // 0x10
-  u8 points_of_interest[0x50]; // 0x14
-  i32 geometry_size;           // 0x64
-  i32 animation_size;          // 0x68
-};
-struct APICHARDATA {
-  u32 pad00;
-  u32 model_flags; // 0x04
-  u8 pad08[0x48 - 0x08];
-};
-struct APICHARSYS_s {
-  i32 character_count;       // 0x00
-  i32 model_capacity;        // 0x04
-  i32 model_id_capacity;     // 0x08
-  i32 permanent_model_count; // 0x0c
-  i32 loaded_model_count;    // 0x10
-  i32 animation_capacity;    // 0x14
-  APICHARACTERMODEL *models; // 0x18
-  i16 *playermodelids;       // 0x1c
-  APICHARDATA *char_data;    // 0x20
-  void *animations;          // 0x24
-  u32 pad28[(0x34 - 0x28) / 4];
-  void *set_creature_lights; // 0x34
 };
 struct ACTIONINFO_s {
   char *name; // 0x00
@@ -1172,7 +1139,7 @@ struct Unk598240Effect {
 
 struct Unk598240Object {
   u8 pad000[0x50];
-  APICHARACTERMODEL *character_model; // 0x50
+  CHARACTERMODEL_s *character_model; // 0x50
   u8 pad054[0x5c - 0x54];
   NUVEC position; // 0x5c
   NUVEC velocity; // 0x68
@@ -1203,7 +1170,7 @@ void Unk_00528a10(void);
 
 // from saga-pc gameapi/apiobject.c (AddAnimEffects)
 // FUNCTION: LEGOBATMAN 0x00598240
-void FUN_00598240(APICHARACTERMODEL *layers, void *character_data,
+void FUN_00598240(CHARACTERMODEL_s *layers, void *character_data,
                   ANIMPACKET_s *packet, NUMTX *locator_matrices,
                   Unk598240Object *obj, Unk598240Effect *effect, i32 paused,
                   f32 frametime, void (*footprint)(void *, void *, i32, i32),
@@ -1512,10 +1479,10 @@ void FUN_00598240(APICHARACTERMODEL *layers, void *character_data,
 }
 
 // FUNCTION: LEGOBATMAN 0x00598d80
-void APICharacterModelReset(APICHARACTERMODEL *model) {
+void APICharacterModelReset(CHARACTERMODEL_s *model) {
   model->flags &= 0xfe;
   model->model_id = 0;
-  model->field_0x3 = 0;
+  model->load_state = 0;
   model->hierarchy = 0;
   if (apicharsys->model_id_capacity != 0) {
     memset(model->model_data_a, 0,
@@ -1776,7 +1743,7 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
   char model_pack[0x100];
   VARIPTR scratch;
   VARIPTR scratch_end;
-  APICHARACTERMODEL *model;
+  CHARACTERMODEL_s *model;
   CHARACTERDATA *character;
   CHARACTERANIM_s *animation;
   i32 model_index;
@@ -1849,7 +1816,7 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
     NuStrCat(directory_pack, ".fpk");
     buffer->addr = (buffer->addr + 3) & ~3;
     NuStrCat(path, ".ghg");
-    model->hierarchy = NuGHGRead(path, buffer, buffer_end);
+    model->hierarchy = (NUHGOBJ *)NuGHGRead(path, buffer, buffer_end);
     if (model->hierarchy == 0) {
       ++list;
       continue;
@@ -2077,13 +2044,13 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
       character->model_flags |= 2;
     }
     ++apicharsys->loaded_model_count;
-    model->field_0x3 = (u8)state;
+    model->load_state = (u8)state;
     ++list;
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x0059a050
-APICHARACTERMODEL *APICharacterLoaded(i32 character_id) {
+CHARACTERMODEL_s *APICharacterLoaded(i32 character_id) {
   if (character_id != -1) {
     i16 model_index = apicharsys->playermodelids[character_id];
     if (model_index != -1)
@@ -2132,7 +2099,7 @@ extern f32 animduration_blendouttime;
 f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                  f32 end_frame, i32 subtract_blend_out) {
   i16 model_id;
-  APICHARACTERMODEL *model;
+  CHARACTERMODEL_s *model;
   ANIMLOCATOR_s *animation_info;
   f32 duration;
   if (character_id < 0 || character_id >= apicharsys->character_count) {
@@ -2967,12 +2934,12 @@ i32 Unk59b640(Unk59b640Info *info, i32 a, i32 b) {
     i16 *ids = apicharsys->playermodelids;
     i32 ia = ids[a];
     if (ia != -1) {
-      APICHARACTERMODEL *models = apicharsys->models;
-      APICHARACTERMODEL *ma = &models[ia];
+      CHARACTERMODEL_s *models = apicharsys->models;
+      CHARACTERMODEL_s *ma = &models[ia];
       if (b != -1) {
         i32 ib = ids[b];
         if (ib != -1) {
-          APICHARACTERMODEL *mb = &models[ib];
+          CHARACTERMODEL_s *mb = &models[ib];
           if (info->f31 != 0) {
             u16 x = info->f32;
             if ((i16)x != -1) {
@@ -3328,7 +3295,7 @@ i32 FUN_0059b990(void *model_ptr, void *character_data, void *animation_ptr,
 
       if (locator_matrices != NULL && paused == 0 && character_data != NULL &&
           ((CHARACTERDATA *)character_data)->effects != NULL) {
-        FUN_00598240((APICHARACTERMODEL *)model, character_data, animation,
+        FUN_00598240((CHARACTERMODEL_s *)model, character_data, animation,
                      locator_matrices, (Unk598240Object *)object,
                      (Unk598240Effect *)((CHARACTERDATA *)apicharsys
                                              ->char_data)[model->model_id]
@@ -3595,7 +3562,8 @@ CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
         *game_data_out = buffer_start->void_ptr;
       }
       for (index = 0; index < count; ++index) {
-        first[index].game_character = buffer_start->void_ptr;
+        first[index].game_character =
+            (Unk_GameObject54_24 *)buffer_start->void_ptr;
         buffer_start->addr += game_stride;
       }
     }
@@ -3612,10 +3580,10 @@ CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
 // FUNCTION: LEGOBATMAN 0x0059c910
 void APICharacterSysInit(VARIPTR *cursor, VARIPTR end, i32 character_count,
                          i32 model_capacity, i32 model_id_capacity,
-                         i32 animation_capacity, APICHARDATA *characters,
+                         i32 animation_capacity, CHARACTERDATA *characters,
                          void *lights) {
   i32 i;
-  APICHARACTERMODEL *model;
+  CHARACTERMODEL_s *model;
   if (apicharsys != NULL) {
     ((void (*)(...))Unk_00595e80)();
   }
@@ -3627,7 +3595,7 @@ void APICharacterSysInit(VARIPTR *cursor, VARIPTR end, i32 character_count,
   apicharsys->model_id_capacity = model_id_capacity;
   apicharsys->animation_capacity = animation_capacity;
   if (apicharsys->model_capacity != 0) {
-    apicharsys->models = (APICHARACTERMODEL *)((cursor->addr + 3) & ~3u);
+    apicharsys->models = (CHARACTERMODEL_s *)((cursor->addr + 3) & ~3u);
     cursor->addr = (cursor->addr + 3) & ~3u;
     cursor->addr += apicharsys->model_capacity * sizeof(*apicharsys->models);
     memset(apicharsys->models, 0,

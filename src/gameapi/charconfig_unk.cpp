@@ -9,6 +9,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
+#include "apichar_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include <stddef.h>
@@ -3873,11 +3874,7 @@ struct CCRuntime00628a70 {
   i32 name_count;   // 0x10
 };
 
-struct CharData00629270;
-struct CHARACTERDATA;
-// GLOBAL: LEGOBATMAN 0x00acb81c
-extern CHARACTERDATA *CDataList;
-#define CCDATA ((CCData00628a70 *)(CharData00629270 *)CDataList)
+#define CCDATA ((CCData00628a70 *)CDataList)
 
 // GLOBAL: LEGOBATMAN 0x00a98558
 extern char MiniBuffer[32768];
@@ -4077,20 +4074,6 @@ done:
 
 #undef CCDATA
 
-struct CharData00629270 {
-  char pad0[8];
-  char *dir;
-  char *name;
-  char pad10[0x48 - 0x10];
-};
-struct CharSys00629270 {
-  char pad0[0x1c];
-  i16 *playermodelids;
-};
-
-struct APICHARSYS_s;
-// GLOBAL: LEGOBATMAN 0x00a94740
-extern APICHARSYS_s *apicharsys;
 extern variptr_u superbuffer_end;
 extern variptr_u permbuffer_ptr;
 extern variptr_u permbuffer_end;
@@ -4128,23 +4111,22 @@ void CharConfig_ConfigureAll(i32 permanent, NUFPCOMJMP *game_keywords) {
   } else {
     pak = NULL;
   }
-  CharData00629270 *character = (CharData00629270 *)CDataList;
+  CHARACTERDATA *character = CDataList;
   for (i32 id = 0; id < CHARCOUNT; ++id, ++character) {
     i32 item;
     i32 result;
     i32 end;
     char saved;
-    if (permanent == 0 &&
-        ((CharSys00629270 *)apicharsys)->playermodelids[id] == -1) {
+    if (permanent == 0 && apicharsys->playermodelids[id] == -1) {
       continue;
     }
     NuStrCpy(path, "chars\\");
     NuStrCat(path, character->dir);
     NuStrCat(path, "\\");
     NuStrCpy(directory, path);
-    NuStrCat(path, character->name);
+    NuStrCat(path, character->file);
     NuStrCat(path, ".txt");
-    NuStrCpy(filename, character->name);
+    NuStrCpy(filename, character->file);
     NuStrCat(filename, ".txt");
     NuStrCpy(original_path, path);
     i32 redirect_id = -1;

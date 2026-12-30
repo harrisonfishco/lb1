@@ -33,6 +33,7 @@
 // (FaceOpponent onwards are in playeritems_unk.cpp for now).
 // (FaceOpponent onwards are in playeritems_unk.cpp for now).
 
+#include "apichar_unk.h"
 #include "contextopponent_unk.h"
 #include "gameobject_unk.h"
 #include <string.h>
@@ -196,10 +197,6 @@ struct Unk0063a2a0Obj {
   void *p9a8;
 };
 
-struct Unk63a200Sys {
-  char pad0[8];
-  i32 count;
-};
 struct Unk63a200Fl {
   char pad0[0xc];
   i32 *flags;
@@ -212,9 +209,6 @@ struct Unk63a200Obj {
   char pad9d2[0x12fc - 0x9d2];
   i16 s12fc;
 };
-struct APICHARSYS_s;
-// GLOBAL: LEGOBATMAN 0x00a94740
-extern APICHARSYS_s *apicharsys;
 
 // GLOBAL: LEGOBATMAN 0x00ace084
 extern i32 (*Fighting_WeaponInActionFn)(GameObject_s *);
@@ -723,7 +717,7 @@ i32 NewBlockAction(Unk63a200Obj *obj) {
   i32 list[3];
   i32 n = 0;
   i32 i;
-  for (i = 0; n < 3 && i < ((Unk63a200Sys *)apicharsys)->count; i++) {
+  for (i = 0; n < 3 && i < apicharsys->model_id_capacity; i++) {
     if ((((Unk63a200Ent *)g_unk00942cb0)[i].flags & 8) &&
         obj->p50->flags[i] != 0) {
       list[n] = i;

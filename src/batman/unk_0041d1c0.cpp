@@ -5,6 +5,7 @@
 #include "unk_0041d1c0.h"
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/anim_unk.h"
+#include "../gameapi/apichar_unk.h"
 #include "../gameapi/apiobject_load.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/characterdata_unk.h"
@@ -575,8 +576,6 @@ COLLECTION *VehicleArea_GetCollection(AREADATA *area) {
   return &g_unk009c58a0;
 }
 
-// GLOBAL: LEGOBATMAN 0x00acb81c
-extern CHARACTERDATA *CDataList;
 extern i32 CHARCOUNT;
 // GLOBAL: LEGOBATMAN 0x00963cd0
 extern GCDATA g_unk00963cd0;
@@ -4340,7 +4339,7 @@ struct EXTRAMODEL_s;
 extern i32 LEVELOBJECTCOUNT;
 // GLOBAL: LEGOBATMAN 0x00938378
 extern Unk426270Sc g_unk00938378[];
-struct APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
+struct CHARACTERMODEL_s *APICharacterLoaded(i32 character_id);
 void Unk_0061f120(i32 idx);
 void ExtraModels_MakeList(APICHARACTERMODELLIST_s *models, i32 count,
                           EXTRAMODEL_s *extra, i16 *out, i32 max);
@@ -4433,9 +4432,6 @@ extern i32 g_unk0096068c[2];
 extern i16 **g_unk00acb6d0;
 // GLOBAL: LEGOBATMAN 0x00acb6d4
 extern i16 **g_unk00acb6d4;
-struct APICHARSYS_s;
-// GLOBAL: LEGOBATMAN 0x00a94740
-extern APICHARSYS_s *apicharsys;
 i32 GetMenuID(void);
 struct nulstnode_s *bgGetProcActive(void);
 i32 Players_AveragePos(nuvec_s *position, SOCKPOSITION_s *socket_position);
@@ -4447,13 +4443,6 @@ struct Unk426510Model {
   u8 pad0[0x148];
   u32 flags;
   u8 pad14c[0x240 - 0x14c];
-};
-struct Unk426510Char {
-  u32 pad0;
-  u32 flags;
-  u8 pad8[0x14 - 8];
-  u16 size;
-  u8 pad16[0x48 - 0x16];
 };
 
 // FUNCTION: LEGOBATMAN 0x00426510
@@ -4550,11 +4539,10 @@ void FUN_00426510(void) {
                     0x200000) == 0) {
           goto next;
         }
-        if ((((Unk426510Char *)CDataList)[ch].flags & 0x4002000) == 0 &&
+        if ((CDataList[ch].model_flags & 0x4002000) == 0 &&
             APICharacterLoaded(ch) == 0 &&
-            (i32)((Unk426510Char *)CDataList)[ch].size +
-                    *(i32 *)((char *)apicharsys + 0x2c) <=
-                *(i32 *)((char *)apicharsys + 0x14) &&
+            (u16)CDataList[ch].animation_count + apicharsys->i2c <=
+                apicharsys->animation_capacity &&
             Collection_Got(ch) != 0) {
           ents[n] = ch;
           n++;
@@ -4585,13 +4573,6 @@ void FUN_00426510(void) {
 struct Unk426f80Obj {
   char pad0[0x1278];
   f32 powerup_time;
-};
-
-struct CharSysView2 {
-  char pad0[0x10];
-  i32 count;
-  char pad14[4];
-  char *chars;
 };
 
 struct NUHGOBJ_EVAL;
@@ -4777,10 +4758,10 @@ static void FUN_00426d10(char *obj) {
 // FUNCTION: LEGOBATMAN 0x00426ec0
 void FUN_00426ec0(void) {
   i32 i = 0;
-  if (((CharSysView2 *)apicharsys)->count > 0) {
+  if (apicharsys->loaded_model_count > 0) {
     char *c = 0;
     do {
-      char *ch = ((CharSysView2 *)apicharsys)->chars + (i32)c;
+      char *ch = (char *)apicharsys->models + (i32)c;
       GCDataView2 *d = &((GCDataView2 *)GCDataList)[*(i16 *)ch];
       i32 j;
       for (j = 0; j < d->layer_count; j++) {
@@ -4789,7 +4770,7 @@ void FUN_00426ec0(void) {
       }
       i++;
       c += 0x6c;
-    } while (i < ((CharSysView2 *)apicharsys)->count);
+    } while (i < apicharsys->loaded_model_count);
   }
 }
 
@@ -5375,7 +5356,7 @@ i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused) {
   i32 saved_frame;
   i32 saved_sprite;
   if (id == old_id || id < 0 || id >= CHARCOUNT ||
-      OF(i16, OF(char *, (CharSysView2 *)apicharsys, 0x1c), id * 2) == -1) {
+      apicharsys->playermodelids[id] == -1) {
     return 0;
   }
   Shards_HandleLostObj(WORLD, (GameObject_s *)object);
@@ -5388,10 +5369,8 @@ i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused) {
   DestroySnakeBody((GameObject_s *)object);
   OF(i16, object, 0x15b0) = (i16)id;
   OF(char *, object, 0x50) =
-      OF(char *, (CharSysView2 *)apicharsys, 0x18) +
-      OF(i16, OF(char *, (CharSysView2 *)apicharsys, 0x1c), id * 2) * 0x6c;
-  OF(char *, object, 0x54) =
-      OF(char *, (CharSysView2 *)apicharsys, 0x20) + id * 0x48;
+      (char *)&apicharsys->models[apicharsys->playermodelids[id]];
+  OF(char *, object, 0x54) = (char *)&apicharsys->char_data[id];
   velocity = OF(nuvec_s, object, 0x68);
   health = OF(i8, object, 0x15c7);
   hitpoints = OF(u8, object, 0x15c6);
@@ -5473,30 +5452,14 @@ i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused) {
       (OF(u32, OF(char *, object, 0x54), 4) & 0x2000) != 0) {
     OF(u16, object, 0x1304) = (u16)lean;
   }
-  OF(f32, object, 0x230) = OF(f32,
-                              OF(char *,
-                                 OF(char *, (CharSysView2 *)apicharsys, 0x20) +
-                                     OF(i16, object, 0x15b0) * 0x48,
-                                 0x24),
-                              0xf8);
-  OF(f32, object, 0x234) = OF(f32,
-                              OF(char *,
-                                 OF(char *, (CharSysView2 *)apicharsys, 0x20) +
-                                     OF(i16, object, 0x15b0) * 0x48,
-                                 0x24),
-                              0xfc);
-  OF(f32, object, 0x238) = OF(f32,
-                              OF(char *,
-                                 OF(char *, (CharSysView2 *)apicharsys, 0x20) +
-                                     OF(i16, object, 0x15b0) * 0x48,
-                                 0x24),
-                              0x100);
-  OF(f32, object, 0x23c) = OF(f32,
-                              OF(char *,
-                                 OF(char *, (CharSysView2 *)apicharsys, 0x20) +
-                                     OF(i16, object, 0x15b0) * 0x48,
-                                 0x24),
-                              0x104);
+  OF(f32, object, 0x230) = apicharsys->char_data[OF(i16, object, 0x15b0)]
+                               .game_character->view_distance;
+  OF(f32, object, 0x234) = apicharsys->char_data[OF(i16, object, 0x15b0)]
+                               .game_character->hear_distance;
+  OF(f32, object, 0x238) = apicharsys->char_data[OF(i16, object, 0x15b0)]
+                               .game_character->max_view_height;
+  OF(f32, object, 0x23c) = apicharsys->char_data[OF(i16, object, 0x15b0)]
+                               .game_character->min_view_height;
   if (OF(i16, object, 0x15b0) == id_CIVVY) {
     FUN_00426d10(object);
   } else if ((OF(u8, OF(char *, OF(char *, object, 0x54), 0x24), 0x146) & 1) !=
@@ -5719,11 +5682,10 @@ i32 InitCreature(GameObject_s *object_, i32 id, i32 parameter) {
   if (id >= 0x148) {
     return 0;
   }
-  if (OF(i16, OF(char *, (CharSysView2 *)apicharsys, 0x1c), id * 2) == -1) {
+  if (apicharsys->playermodelids[id] == -1) {
     return 0;
   }
-  OF(char *, object, 0x54) =
-      OF(char *, (CharSysView2 *)apicharsys, 0x20) + id * 0x48;
+  OF(char *, object, 0x54) = (char *)&apicharsys->char_data[id];
   OF(u32, object, 0x1584) =
       OF(u32, OF(char *, OF(char *, object, 0x54), 0x24), 0x158);
   OF(u32, object, 0x1f8) = 0;
@@ -5752,8 +5714,7 @@ i32 InitCreature(GameObject_s *object_, i32 id, i32 parameter) {
   OF(u8, object, 0x1322) = 4;
   OF(i16, object, 0x15b0) = (i16)id;
   OF(char *, object, 0x50) =
-      OF(char *, (CharSysView2 *)apicharsys, 0x18) +
-      OF(i16, OF(char *, (CharSysView2 *)apicharsys, 0x1c), id * 2) * 0x6c;
+      (char *)&apicharsys->models[apicharsys->playermodelids[id]];
   OF(char *, object, 0x1144) = Unk_FindItemByIds((i16)id);
   OF(u8, object, 0x3c8) = 0xff;
   FUN_0041e0c0(object);
@@ -6299,11 +6260,6 @@ struct Unk42a990Obj {
   u8 f15c3;
   u8 f15c4;
 };
-struct Unk42a990CharSys {
-  char pad0[0x18];
-  char *f18;
-  u16 *f1c;
-};
 struct Unk42a990WorldPlayer {
   char padd[0xd0];
   f32 fd0;
@@ -6329,12 +6285,11 @@ static void FUN_0042a990(i32 locator, numtx_s *override_matrix,
       (locator == -1 || *(i32 *)(obj->f50 + locator * 4 + 0x14) == 0)) {
     return;
   }
-  model_index = ((Unk42a990CharSys *)(CharSysView2 *)apicharsys)->f1c[ci];
+  model_index = apicharsys->playermodelids[ci];
   if (model_index == -1) {
     return;
   }
-  model = ((Unk42a990CharSys *)(CharSysView2 *)apicharsys)->f18 +
-          model_index * 0x6c;
+  model = (char *)&apicharsys->models[model_index];
   if (override_matrix != 0) {
     matrix = *override_matrix;
   } else {
@@ -7199,24 +7154,12 @@ void *ActivateCharacter(char *name, void *pos, i32 has_angle, i32 angle) {
   return 0;
 }
 
-struct CharSysModelData {
-  char pad0[4];
-  u32 model_flags;
-  char pad8[0x24 - 8];
-  char *game; // 0x24
-  char pad28[0x48 - 0x28];
-};
-struct CharSysSpawnView {
-  char pad0[0x1c];
-  i16 *char_map;
-  CharSysModelData *char_data;
-};
 GameObject_s *AddGameObject();
 int InitCreature(GameObject_s *obj, int idx, int arg);
 
 // FUNCTION: LEGOBATMAN 0x0042d1c0
 GameObject_s *FUN_0042d1c0(u32 idx, void *arg) {
-  if (idx <= 0x147 && ((CharSysSpawnView *)apicharsys)->char_map[idx] != -1) {
+  if (idx <= 0x147 && apicharsys->playermodelids[idx] != -1) {
     GameObject_s *obj = AddGameObject();
     if (obj == 0) {
       return 0;
@@ -7295,11 +7238,10 @@ void Players_Init() {
       if (UsePlayerList == 1) {
         list = PlayerList;
         if (PlayerList[0] != -1) {
-          if (((CharSysSpawnView *)apicharsys)->char_map[PlayerList[0]] == -1) {
+          if (apicharsys->playermodelids[PlayerList[0]] == -1) {
             list = Area_PlayerIDList;
           } else if (PlayerList[1] != -1 &&
-                     ((CharSysSpawnView *)apicharsys)
-                             ->char_map[PlayerList[1]] == -1) {
+                     apicharsys->playermodelids[PlayerList[1]] == -1) {
             list = Area_PlayerIDList;
           }
         }
@@ -7322,8 +7264,7 @@ void Players_Init() {
     }
     for (index = 0; list[index] != -1 && index < 8; ++index) {
       i32 id = list[index];
-      if ((u32)id > 0x147 ||
-          ((CharSysSpawnView *)apicharsys)->char_map[id] == -1) {
+      if ((u32)id > 0x147 || apicharsys->playermodelids[id] == -1) {
         continue;
       }
       GameObject_s *object = (GameObject_s *)AddGameObject();
@@ -7369,22 +7310,14 @@ void Players_Init() {
         PlayerProgress[object->object_id].hitpoints = object->current_hp;
         object->s15ac = 0;
       }
-      object->view_distance = *(f32 *)(((CharSysSpawnView *)apicharsys)
-                                           ->char_data[object->character_id]
-                                           .game +
-                                       0xf8);
-      object->hear_distance = *(f32 *)(((CharSysSpawnView *)apicharsys)
-                                           ->char_data[object->character_id]
-                                           .game +
-                                       0xfc);
-      object->max_view_height = *(f32 *)(((CharSysSpawnView *)apicharsys)
-                                             ->char_data[object->character_id]
-                                             .game +
-                                         0x100);
-      object->min_view_height = *(f32 *)(((CharSysSpawnView *)apicharsys)
-                                             ->char_data[object->character_id]
-                                             .game +
-                                         0x104);
+      object->view_distance = apicharsys->char_data[object->character_id]
+                                  .game_character->view_distance;
+      object->hear_distance = apicharsys->char_data[object->character_id]
+                                  .game_character->hear_distance;
+      object->max_view_height = apicharsys->char_data[object->character_id]
+                                    .game_character->max_view_height;
+      object->min_view_height = apicharsys->char_data[object->character_id]
+                                    .game_character->min_view_height;
       object->flags480 &= ~0x5000u;
       object->flags140c &= ~0x801fu;
       object->flags1414 |= 0x200;
@@ -7463,8 +7396,7 @@ void InitAICreatures(AISYS_s *system_) {
         continue;
       }
       i32 type = creature->type;
-      if ((u32)type > 0x147 ||
-          ((CharSysSpawnView *)apicharsys)->char_map[type] == -1) {
+      if ((u32)type > 0x147 || apicharsys->playermodelids[type] == -1) {
         continue;
       }
       GameObject_s *object = (GameObject_s *)AddGameObject();
@@ -7475,18 +7407,14 @@ void InitAICreatures(AISYS_s *system_) {
       object->flags1f8 |= 0x400;
       object->flags1fc &= ~0x1000;
       if (WORLD->area != 0 && (WORLD->area->flags & 0x8000) != 0) {
-        u32 model_flags = ((CharSysSpawnView *)apicharsys)
-                              ->char_data[creature->type]
-                              .model_flags;
+        u32 model_flags = apicharsys->char_data[creature->type].model_flags;
         if ((model_flags & 0x200) != 0) {
           object->flags1f8 |= 4;
         } else if ((model_flags & 4) == 0) {
           object->flags1f8 |= 1;
         }
       } else {
-        u32 model_flags = ((CharSysSpawnView *)apicharsys)
-                              ->char_data[creature->type]
-                              .model_flags;
+        u32 model_flags = apicharsys->char_data[creature->type].model_flags;
         if ((model_flags & 0x200) != 0) {
           object->flags1f8 |= 4;
         } else if ((model_flags & 4) != 0) {
@@ -7494,10 +7422,7 @@ void InitAICreatures(AISYS_s *system_) {
         }
       }
       object->flags1580 |= 1;
-      if ((((CharSysSpawnView *)apicharsys)
-               ->char_data[creature->type]
-               .model_flags &
-           0x1000) != 0) {
+      if ((apicharsys->char_data[creature->type].model_flags & 0x1000) != 0) {
         object->flags1580 |= 4;
       }
       object->b3c8 = (u8)i;

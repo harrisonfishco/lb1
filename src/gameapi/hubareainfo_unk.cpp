@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nuvec4.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "door_unk.h"
+#include "edata_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include <stddef.h>
@@ -24,11 +25,6 @@ struct HIAREADATA_s {
   u8 index; // 0x84
 };
 // Raw view of LEVELDATA_s: only the episode is evidenced.
-struct HILEVELDATA_s {
-  u8 pad00[0x1a];
-  u8 episode; // 0x1a
-  u8 pad1b[0x20 - 0x1b];
-};
 // 0x40 bytes, terminated by a NULL area name.
 typedef struct HUBAREAINFO_s {
   char *area;    // 0x00
@@ -57,7 +53,7 @@ typedef struct HUBEPISODEINFO_s {
   char *special2;          // 0x0c
   char *spline;            // 0x10
   i32 b14;                 // 0x14
-  HILEVELDATA_s *level;    // 0x18
+  EDATA_s *level;          // 0x18
   GIZMO_s *gizmo_ptr;      // 0x1c
   u32 sp[3];               // 0x20, an nuhspecial_s
   u32 sp2[3];              // 0x2c, an nuhspecial_s
@@ -133,9 +129,6 @@ struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave; // per-area progress, 12 bytes each
 // GLOBAL: LEGOBATMAN 0x00ad11c4
 extern i32 EPISODECOUNT;
-struct EDATA_s;
-// GLOBAL: LEGOBATMAN 0x00ad11c0
-extern EDATA_s *EDataList; // level data list, 0x20 bytes each
 // GLOBAL: LEGOBATMAN 0x00aca8b4
 extern LEVELDATA_s *BatcaveLevelE;
 
@@ -217,7 +210,7 @@ void HubEpisodeInfo_Init(WORLDINFO_s *world) {
     HUBEPISODEINFO *e = info;
     do {
       if (e->episode >= 0 && e->episode < EPISODECOUNT)
-        e->level = &((HILEVELDATA_s *)EDataList)[e->episode];
+        e->level = &EDataList[e->episode];
       else
         e->level = NULL;
       e->gizmo_ptr = e->gizmo != NULL
@@ -250,7 +243,7 @@ HUBEPISODEINFO *HubEpisodeInfo_FindFromEpisodeIndex(i32 index) {
     HUBEPISODEINFO *e = info;
     do {
       if (e->level != NULL) {
-        if (e->level->episode == e->episode && e->episode == index)
+        if (e->level->index == e->episode && e->episode == index)
           return e;
       } else if (e->episode >= EPISODECOUNT && e->episode == index) {
         return e;

@@ -73,16 +73,19 @@ struct Unk_GameObject54_24 {
   f32 jump_height;       // 0xc8
   f32 second_jump_speed; // 0xcc
   u8 pad0d0[0xd4 - 0xd0];
-  f32 second_jump_height; // 0xd4
-  f32 velocity_seek_rate; // 0xd8
-  f32 jump_hold_duration; // 0xdc
-  f32 collision_radius;   // 0xe0, GameObjectDimensions (times f152c)
-  f32 head_yaw_limit;     // 0xe4
-  f32 head_pitch_limit;   // 0xe8
-  f32 head_turn_rate;     // 0xec
-  f32 lean_max;           // 0xf0
-  f32 lean_min;           // 0xf4
-  u8 padf8[0x108 - 0xf8];
+  f32 second_jump_height;    // 0xd4
+  f32 velocity_seek_rate;    // 0xd8
+  f32 jump_hold_duration;    // 0xdc
+  f32 collision_radius;      // 0xe0, GameObjectDimensions (times f152c)
+  f32 head_yaw_limit;        // 0xe4
+  f32 head_pitch_limit;      // 0xe8
+  f32 head_turn_rate;        // 0xec
+  f32 lean_max;              // 0xf0
+  f32 lean_min;              // 0xf4
+  f32 view_distance;         // 0xf8, for the AI
+  f32 hear_distance;         // 0xfc
+  f32 max_view_height;       // 0x100
+  f32 min_view_height;       // 0x104
   f32 turn_rate;             // 0x108
   f32 high_speed_turn_rate;  // 0x10c
   f32 acceleration_time;     // 0x110
@@ -144,9 +147,12 @@ struct Unk_GameObject54_24 {
     };
   };
   u8 b150; // 0x150, bit 1: Player_HasFastBuild
-  u8 pad151[0x164 - 0x151];
-  i32 layer_mask_dead; // 0x164
-  u32 mask168;         // 0x168
+  u8 pad151[0x158 - 0x151];
+  u32 layer_mask;        // 0x158
+  i32 layer_mask_medium; // 0x15c
+  i32 layer_mask_low;    // 0x160
+  i32 layer_mask_dead;   // 0x164
+  u32 mask168;           // 0x168
   u8 pad16c[0x174 - 0x16c];
   i32 shadow_locators; // 0x174
   u8 pad178[0x180 - 0x178];
@@ -242,11 +248,12 @@ struct Unk_GameObject54 {
   u8 pad1c[0x24 - 0x1c];
   Unk_GameObject54_24 *p24; // 0x24
   u8 pad28[0x2c - 0x28];
-  f32 radius2c;         // 0x2c, ScaleGameObject: radius before scaling
-  f32 collision_radius; // 0x30
-  f32 bottom34;         // 0x34, GetTopBot
-  f32 top38;            // 0x38, GetTopBot
-  f32 model_scale;      // 0x3c
+  f32 radius2c;             // 0x2c, ScaleGameObject: radius before scaling
+  f32 collision_radius;     // 0x30
+  f32 bottom34;             // 0x34, GetTopBot
+  f32 top38;                // 0x38, GetTopBot
+  f32 model_scale;          // 0x3c
+  u32 ai_path_capabilities; // 0x40
 };
 
 // FaceOpponent: aim point at +0x58.
@@ -758,8 +765,8 @@ struct GameObject_s {
   GameObject_s *block_attacker;            // 0x119c
   GameObject_s *incoming_melee;            // 0x11a0
   GameObject_s *incoming_special;          // 0x11a4
-  void *incoming_bolt;                     // 0x11a8
-  void *blocked_bolt;                      // 0x11ac
+  struct bolt_s *incoming_bolt;            // 0x11a8
+  struct bolt_s *blocked_bolt;             // 0x11ac
   i32 i11b0;                               // 0x11b0
   GameObject_s *force_throw_target;        // 0x11b4
   GameObject_s *airborne_collision_target; // 0x11b8

@@ -31,6 +31,7 @@ static void AIDebugUnk006a10c0(...) {}
 #include "../../../nu2api/numath/nurand.h"
 #include "../../../nu2api/numath/nutrig.h"
 #include "../../../nu2api/numath/nutrig_unk.h"
+#include "../../apichar_unk.h"
 #include "../../emptystring_unk.h"
 #include "../../gameapi_types.h"
 #include "../ai_types.h"
@@ -3544,14 +3545,6 @@ f32 AIParamToFloatEx(AIPACKET_s *packet, AISCRIPTPROCESS *processor,
 
   return result;
 }
-
-struct APICHARSYS_s {
-  u8 pad0[8];
-  u16 model_id_capacity; // 0x08
-};
-
-// GLOBAL: LEGOBATMAN 0x00a94740
-extern APICHARSYS_s *apicharsys;
 
 struct OverrideAnimPacket_s {
   u8 pad0[0x126];

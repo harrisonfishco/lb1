@@ -14,6 +14,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "addpart_unk.h"
+#include "bolt_unk.h"
 #include "bolttype_unk.h"
 #include "emptystring_unk.h"
 #include "gamecamera_unk.h"
@@ -1468,28 +1469,6 @@ struct GIZMOBLOWUP_s;
 // GLOBAL: LEGOBATMAN 0x009618e0
 extern i16 g_unk009618e0;
 
-typedef struct BlowupBoltType_s {
-  u8 pad0[0x3a];
-  u8 damage; // 0x3a
-  u8 pad3b[0x58 - 0x3b];
-  u64 flags; // 0x58
-} BlowupBoltType;
-
-typedef struct BlowupBolt_s {
-  BlowupBoltType *type; // 0x00
-  u8 pad04[0x88 - 0x04];
-  nuvec_s position; // 0x88
-  u8 pad94[0xac - 0x94];
-  nuvec_s direction; // 0xac
-  u8 padb8[0xf0 - 0xb8];
-  u64 flags; // 0xf0
-} BlowupBolt;
-
-typedef struct GizForceBoltSys {
-  u8 pad0[0xc];
-  void (*stop_targeting)(void *owner, nuvec_s *points, i32 flag); // 0x0c
-} GizForceBoltSys;
-
 i32 SphereSphereOverlap(nuvec_s *a, f32 radius_a, nuvec_s *b, f32 radius_b);
 void Hint_SetComplete(i32 id);
 void NewRumble(nupad_s *pad, f32 strength, i32 unused);
@@ -1497,8 +1476,6 @@ void GameCam_HitJudder(void);
 void Bolt_AddDeflectedBolt(bolt_s *bolt, nuvec_s *incoming, nuvec_s *normal,
                            u8 *processed);
 
-// GLOBAL: LEGOBATMAN 0x00962094
-extern GizForceBoltSys *BoltSys;
 // GLOBAL: LEGOBATMAN 0x00960e2c
 extern i32 g_unk00960e2c;
 
@@ -2537,7 +2514,7 @@ i32 GizmoBlowUp_Hit(GameObject_s *obj, nuvec_s *points, i32 count, f32 radius,
                     i32 as_bolt, u8 *hit_flags) {
   struct GameObject_s *owner = obj;
   GIZMOBLOWUP_s *blowup = WORLD->gizmo_blowups;
-  BlowupBolt *bolt = (BlowupBolt *)bolt_ptr;
+  bolt_s *bolt = bolt_ptr;
   GIZMOBLOWUP_s *nearest;
   f32 nearest_distance;
   i32 index;

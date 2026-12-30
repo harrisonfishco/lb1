@@ -66,13 +66,13 @@ struct GrabberTerrainView {
 };
 
 // The grabber being configured by the Grab_ keyword parsers.
-struct APICHARACTERMODEL;
+struct CHARACTERMODEL_s;
 struct GRABBER_s {
   numtx_s matrix; // 0x000
   u8 pad040[0x580 - 0x40];
   NUVEC initial_position; // 0x580
   u8 pad58c[0x5b0 - 0x58c];
-  APICHARACTERMODEL *character_model; // 0x5b0
+  CHARACTERMODEL_s *character_model; // 0x5b0
   u8 pad5b4[0x5fc - 0x5b4];
   nuhspecial_s special;         // 0x5fc
   nuhspecial_s shadow_special;  // 0x608
@@ -356,7 +356,7 @@ i32 NuFParPushCom(NUFPAR *parser, void *commands);
 int NuFParGetLine(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
-APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
+CHARACTERMODEL_s *APICharacterLoaded(i32 character_id);
 extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 i32 GameAudio_GetSfxId(i32 sfx);

@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
+#include "apichar_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "timer_unk.h"
@@ -222,19 +223,11 @@ struct Entry00632480 {
   char pad[0xa80 - 0xa6c];
   u32 flags;
 };
-struct CharSys00632480 {
-  char pad0[0x18];
-  char *models;
-  u16 *map;
-};
 struct List00632480 {
   char *entries;
   char pad4[2];
   i16 count;
 };
-struct APICHARSYS_s;
-// GLOBAL: LEGOBATMAN 0x00a94740
-extern APICHARSYS_s *apicharsys;
 extern f32 FRAMETIME;
 extern i32 HIGHGAMEOBJECT;
 struct GameObject_s;
@@ -262,16 +255,13 @@ void RailSys_Update(List00632480 *list, f32 blend) {
             e->flags = flags & ~4;
           } else {
             i32 c = e->chr;
-            u16 m = ((CharSys00632480 *)apicharsys)->map[c];
+            u16 m = (u16)apicharsys->playermodelids[c];
             if (m != 0xffff) {
+              UpdateMiniAnimPacket(&apicharsys->models[(i16)m],
+                                   (MINIANIMPACKET_s *)e->pk1, FRAMETIME * 30.0,
+                                   1.0f, blend);
               UpdateMiniAnimPacket(
-                  (CHARACTERMODEL_s *)(((CharSys00632480 *)apicharsys)->models +
-                                       (i16)m * 0x6c),
-                  (MINIANIMPACKET_s *)e->pk1, FRAMETIME * 30.0, 1.0f, blend);
-              UpdateMiniAnimPacket(
-                  (CHARACTERMODEL_s
-                       *)(((CharSys00632480 *)apicharsys)->models +
-                          (i16)((CharSys00632480 *)apicharsys)->map[c] * 0x6c),
+                  &apicharsys->models[(i16)apicharsys->playermodelids[c]],
                   (MINIANIMPACKET_s *)e->pk2, FRAMETIME * 30.0, 1.0f, blend);
             }
           }

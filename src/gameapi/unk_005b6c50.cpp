@@ -20,6 +20,7 @@
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
+#include "bolt_unk.h"
 #include "bolttype_unk.h"
 #include "gameobject_unk.h"
 #include <stddef.h>
@@ -1335,18 +1336,6 @@ i32 GizObstacles_Hit(void *world, GIZOBSTACLE *obstacle, nuvec_s *position,
 }
 
 // Raw views of what the bolt_hit_plat slot reads.
-typedef struct BOLT_s {
-  u8 pad0[4];
-  GameObject_s *owner; // 0x04
-  u8 pad8[0x88 - 8];
-  nuvec_s position; // 0x88
-  u8 pad94[0xac - 0x94];
-  nuvec_s direction; // 0xac
-  u8 padb8[0x100 - 0xb8];
-  i16 plat_id; // 0x100
-  u8 pad102;
-  u8 type_id; // 0x103
-} BOLT_s;
 
 typedef struct OBSTACLEGIZMOSET_s {
   u32 pad0;
@@ -1359,7 +1348,7 @@ struct BTWorld_s;
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 
 // FUNCTION: LEGOBATMAN 0x005b91a0
-i32 GizObstacles_BoltHitPlat(void *world, void *set_ptr, BOLT_s *bolt,
+i32 GizObstacles_BoltHitPlat(void *world, void *set_ptr, bolt_s *bolt,
                              u8 *unk) {
   OBSTACLEGIZMOSET *set = (OBSTACLEGIZMOSET *)set_ptr;
   GIZOBSTACLE *obstacle;
@@ -1371,7 +1360,7 @@ i32 GizObstacles_BoltHitPlat(void *world, void *set_ptr, BOLT_s *bolt,
         OBSTACLEANIMOBJ *obj = (OBSTACLEANIMOBJ *)obstacle->parts->objects;
         if (obj != NULL) {
           for (; obj != NULL; obj = obj->next) {
-            if (obj->object_data[1] == bolt->plat_id)
+            if (obj->object_data[1] == bolt->hit_platform)
               goto found;
           }
         }
@@ -1394,14 +1383,6 @@ void GameCam_HitJudder(void);
 i32 SphereSphereOverlap(nuvec_s *a, f32 radius_a, nuvec_s *b, f32 radius_b);
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 
-struct GizForceBoltSys {
-  u8 pad0[0xc];
-  void (*stop_targeting)(GameObject_s *object, nuvec_s *points,
-                         i32 a); // 0x0c
-};
-
-// GLOBAL: LEGOBATMAN 0x00962094
-extern GizForceBoltSys *BoltSys;
 // GLOBAL: LEGOBATMAN 0x009ca8c4
 extern LEVELDATA_s *g_unk009ca8c4;
 extern WORLDINFO_s *WORLD;
@@ -1512,7 +1493,7 @@ GIZMO *GizObstacles_GetBestBoltTarget(void *set_ptr, f32 *output_distance,
 // FUNCTION: LEGOBATMAN 0x005b95d0
 i32 GizObstacles_BoltHit(void *world, void *set_ptr, GameObject_s *attacker,
                          nuvec_s *points, i32 point_count, f32 radius,
-                         nuvec_s *minimum, nuvec_s *maximum, BOLT_s *bolt,
+                         nuvec_s *minimum, nuvec_s *maximum, bolt_s *bolt,
                          i32 hit_type, u8 *hit_flags) {
   OBSTACLEGIZMOSET *set = (OBSTACLEGIZMOSET *)set_ptr;
   GIZOBSTACLE *nearest = NULL;
@@ -1567,8 +1548,7 @@ i32 GizObstacles_BoltHit(void *world, void *set_ptr, GameObject_s *attacker,
         nuvec_s normal;
         NuVecSub(&normal, &nearest->v28, &bolt->position);
         NuVecNorm(&normal, &normal);
-        Bolt_AddDeflectedBolt((bolt_s *)bolt, &bolt->direction, &normal,
-                              hit_flags);
+        Bolt_AddDeflectedBolt(bolt, &bolt->direction, &normal, hit_flags);
       }
       if (BoltSys->stop_targeting != NULL) {
         BoltSys->stop_targeting(attacker, points, 1);

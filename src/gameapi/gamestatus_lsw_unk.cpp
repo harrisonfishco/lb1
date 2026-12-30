@@ -8,6 +8,7 @@
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
+#include "edata_unk.h"
 #include "emptystring_unk.h"
 #include "fadesys_unk.h"
 #include "gameapi_types.h"
@@ -598,13 +599,6 @@ struct StatusAreaData64d2c0 {
   u32 true_hero_targets[2];
   char pada0[0xbc - 0xa0];
 };
-struct StatusEpisode64d2c0 {
-  char pad0[4];
-  i16 area_ids[10];
-  u8 area_count;
-  u8 regular_areas;
-  char pad1a[0x20 - 0x1a];
-};
 struct StatusEpisodeSave64d2c0 {
   f32 time;
   u32 score;
@@ -643,10 +637,8 @@ struct MISSIONSYS_s;
 MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 struct MISSIONSYS_s;
 i32 Mission_CurrentState(MISSIONSYS_s *ms);
-struct AreaList00648de0;
-struct Unk00648d80Obj;
-int Episode_CountOpenAreas(AreaList00648de0 *list, int *num_done);
-i32 FUN_00648d80(Unk00648d80Obj *o, u32 mask, u32 value);
+int Episode_CountOpenAreas(EDATA_s *list, int *num_done);
+i32 FUN_00648d80(EDATA_s *o, u32 mask, u32 value);
 int AllMiniKitsDone(char *p, u32 mask);
 i32 AddToCollection(i32 id);
 void FUN_00647f80(i32 idx);
@@ -660,9 +652,6 @@ extern WORLDINFO_s *WORLD;
 struct StatusArea64;
 struct AREADATA_s;
 extern AREADATA_s *ADataList;
-struct EDATA_s;
-// GLOBAL: LEGOBATMAN 0x00ad11c0
-extern EDATA_s *EDataList;
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
 extern f32 STATSPOSY;
@@ -734,7 +723,7 @@ extern u8 *g_unk00ad1160;
 extern u8 *g_unk00ad115c;
 
 #define STATUS_AREA(i) (((StatusAreaData64d2c0 *)ADataList)[i])
-#define STATUS_EPISODE(i) (((StatusEpisode64d2c0 *)(u8 *)EDataList)[i])
+#define STATUS_EPISODE(i) (EDataList[i])
 #define STATUS_SAVE ((StatusAreaSave64d2c0 *)Game_AreaSave)
 #define STATUS_WORLD ((StatusWorld64d2c0 *)WORLD)
 #define STATUS_PLAYER(i) ((GameObject_s *)Player[i])
@@ -1138,7 +1127,7 @@ void FUN_0064d2c0(void *world) {
         gold = Unk_AddBrickEntry((char *)p, *g_unk00a95838);
       }
       if (p->episode != 0 &&
-          Episode_CountOpenAreas((AreaList00648de0 *)p->episode, 0) != 0) {
+          Episode_CountOpenAreas((EDATA_s *)p->episode, 0) != 0) {
         completed_episode = p->area->episode_index;
       }
       if (p->area_callback != 0) {
@@ -1147,8 +1136,8 @@ void FUN_0064d2c0(void *world) {
       if (p->flags.next_in_chapter) {
         STATUS_SAVE[p->next_area].complete = 1;
       } else if (p->episode != 0) {
-        i32 bonus = FUN_00648d80((Unk00648d80Obj *)p->episode, 5, 4);
-        i32 bonus2 = FUN_00648d80((Unk00648d80Obj *)p->episode, 5, 5);
+        i32 bonus = FUN_00648d80((EDATA_s *)p->episode, 5, 4);
+        i32 bonus2 = FUN_00648d80((EDATA_s *)p->episode, 5, 5);
         if (bonus != -1) {
           STATUS_SAVE[bonus].complete = 1;
         }
@@ -1827,7 +1816,7 @@ void FUN_0064f500(StatusPacket64 *packet, i32 selected, f32 alpha) {
   } else {
     y = 0.0f;
     if (g_unk00960e58 != -1 && packet->newly_completed != 0 &&
-        EPISODECOUNT > 0 && packet->area_id == *(i16 *)((u8 *)EDataList + 4)) {
+        EPISODECOUNT > 0 && packet->area_id == EDataList->area_ids[0]) {
       Hint_SetHintFromId(g_unk00960e58, 0, 1);
       Hint_Draw(-1);
       y = g_unk00966b7c;
@@ -2313,20 +2302,12 @@ struct Unk00650720Obj {
   u8 type; // 0x84
 };
 
-struct Unk00650720Episode {
-  u8 pad0[4];
-  i16 type; // 0x4
-  u8 pad6[0x20 - 6];
-};
-
 // FUNCTION: LEGOBATMAN 0x00650720
 void FUN_00650720(Unk00650720Obj *o) {
   if (((u8 *)Game_AreaSave) != 0 && o != 0 && EPISODECOUNT > 0 &&
-      ((Unk00650720Episode *)(u8 *)EDataList)[0].type == o->type) {
+      EDataList[0].area_ids[0] == o->type) {
     for (i32 i = 1; i < EPISODECOUNT; i++) {
-      ((u8 *)
-           Game_AreaSave)[((Unk00650720Episode *)(u8 *)EDataList)[i].type * 12 +
-                          2] = 1;
+      ((u8 *)Game_AreaSave)[EDataList[i].area_ids[0] * 12 + 2] = 1;
     }
   }
 }
@@ -2505,11 +2486,6 @@ f32 SeekLinearF(f32 current, f32 target, f32 step);
 void FUN_00650410(i32 a);
 void Unk_UpdateAllRumble();
 
-struct StatusArea650df0 {
-  u8 pad0[4];
-  u16 id;
-};
-
 struct StatusStage650df0 {
   u8 pad0[4];
   void (*update)(StatusStage650df0 *stage, void *packet, f32 elapsed);
@@ -2599,11 +2575,9 @@ void UpdateStatusScreen(void) {
     }
   }
   if (!(g_unk00ad18a8.newly_completed != 0 &&
-        (u8)g_unk00ad18a8.episode_id == 0 &&
-        ((StatusArea650df0 *)(u8 *)EDataList) != NULL &&
-        &((StatusArea650df0 *)(u8 *)EDataList)->id != NULL &&
-        (u16)g_unk00ad18a8.area_id ==
-            ((StatusArea650df0 *)(u8 *)EDataList)->id)) {
+        (u8)g_unk00ad18a8.episode_id == 0 && EDataList != NULL &&
+        &EDataList->area_ids[0] != NULL &&
+        (u16)g_unk00ad18a8.area_id == (u16)EDataList->area_ids[0])) {
     u32 button = Text_Language == 0 ? g_unk0095f778 : g_unk0095f728;
     if ((g_unk00ad18a8.player_active[0] != 0 &&
          (GamePad[0].buttons_pressed & button) != 0) ||

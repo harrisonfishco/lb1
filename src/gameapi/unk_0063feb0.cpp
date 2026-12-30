@@ -10,6 +10,7 @@
 #include "emptystring_unk.h"
 #include "fadesys_unk.h"
 #include "gameapi_types.h"
+#include "supercounter_unk.h"
 #include "timer_unk.h"
 #include <string.h>
 
@@ -239,19 +240,6 @@ void Collection_Init(void *a, void *b, Unk640420View *c, u16 count, f32 f) {
   }
 }
 struct Unk_GameObject54_24;
-struct APICHARSYS_s {
-  u8 pad0[0x20];
-  APICHARDATA_s *char_data; // 0x20
-};
-struct CDATA48_s {
-  u8 pad0[4];
-  u32 model_flags; // 0x04
-  u8 pad8[0x48 - 8];
-};
-extern APICHARSYS_s *apicharsys;
-struct CHARACTERDATA;
-// GLOBAL: LEGOBATMAN 0x00acb81c
-extern CHARACTERDATA *CDataList;
 extern i32 CHARCOUNT;
 
 struct UnkCollection4f7920 {
@@ -300,8 +288,8 @@ void FUN_006404a0(char *name, void *title, UnkCollection4f7920 *collection,
       if (check != 0 && check(id) == 0) {
         continue;
       }
-      if (model_mask != 0 && (((CDATA48_s *)CDataList)[id].model_flags &
-                              model_mask) != model_mask) {
+      if (model_mask != 0 &&
+          (CDataList[id].model_flags & model_mask) != model_mask) {
         continue;
       }
       collection->list[collection->count] = ((COLLECTID *)g_unk00ad0bf4)[i];
@@ -320,8 +308,8 @@ void FUN_006404a0(char *name, void *title, UnkCollection4f7920 *collection,
           (((GCDataView_s *)GCDataList)[i].f13c & game_mask) != game_mask) {
         continue;
       }
-      if (model_mask != 0 && (((CDATA48_s *)CDataList)[i].model_flags &
-                              model_mask) != model_mask) {
+      if (model_mask != 0 &&
+          (CDataList[i].model_flags & model_mask) != model_mask) {
         continue;
       }
       memset(&collection->list[collection->count], 0, sizeof(COLLECTID));
@@ -366,8 +354,6 @@ extern AREASAVE_s *Game_AreaSave;
 struct STATUSCOLLECT_s;
 // GLOBAL: LEGOBATMAN 0x00ab08ac
 extern STATUSCOLLECT_s *Game_CompletionSave;
-struct SUPERCOUNTER;
-extern SUPERCOUNTER *g_unk00ab096c;
 extern Rec6 *g_unk00ab09b0;
 extern i32 g_unk00ab09b4;
 
@@ -464,7 +450,7 @@ i32 AreaFromMiniKitID(i32 minikitId);
 i32 Collection_Got(i32 id) {
   i32 result;
   i32 area;
-  if ((((CDATA48_s *)CDataList)[id].model_flags & 0x4000000) &&
+  if ((CDataList[id].model_flags & 0x4000000) &&
       (area = AreaFromMiniKitID(id)) != -1) {
     if (Game_AreaSave == 0 || Game_AreaSave[area].minikit_complete == 0)
       return 0;
@@ -488,9 +474,7 @@ i32 FUN_00640950(i32 a, u32 mask) {
     i32 id = *(i16 *)((char *)g_unk00ad0bf4 + i * 0x1c);
     if (a == -1 ||
         *((i8 *)(GCDataView_s *)GCDataList + id * 0x240 + 0x22b) == a) {
-      if (mask == 0 ||
-          (*(u32 *)((char *)(CDATA48_s *)CDataList + id * 0x48 + 4) & mask) ==
-              mask) {
+      if (mask == 0 || (CDataList[id].model_flags & mask) == mask) {
         if (Collection_Got(id) != 0) {
           return 1;
         }
@@ -545,8 +529,7 @@ i32 FUN_00640aa0(Unk640aa0List *list, u32 mask, u32 value, i16 *out, i32 *first,
   }
   for (i32 i = 0; i < list->count; i++) {
     i32 id = *(i16 *)(list->entries + i * 0x1c);
-    if ((*(u32 *)((char *)(CDATA48_s *)CDataList + id * 0x48 + 4) & mask) ==
-            value &&
+    if ((CDataList[id].model_flags & mask) == value &&
         Collection_Got(id) != 0) {
       if (out != NULL) {
         out[n] = (i16)id;

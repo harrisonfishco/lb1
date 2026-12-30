@@ -13,6 +13,7 @@
 #include "../gameapi/playerprogress_unk.h"
 #include "../gameapi/statuspacket_unk.h"
 #include "../gameapi/streamstate_unk.h"
+#include "../gameapi/supercounter_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -1120,9 +1121,6 @@ typedef struct MISSIONSYS_s MISSIONSYS;
 extern MISSIONSYS *MissionSys;
 // GLOBAL: LEGOBATMAN 0x00ab084c
 extern i32 ChallengeMode;
-struct SUPERCOUNTER;
-// GLOBAL: LEGOBATMAN 0x00ab096c
-extern SUPERCOUNTER *g_unk00ab096c;
 // GLOBAL: LEGOBATMAN 0x009686d4
 extern i32 g_unk009686d4;
 // GLOBAL: LEGOBATMAN 0x009608a8

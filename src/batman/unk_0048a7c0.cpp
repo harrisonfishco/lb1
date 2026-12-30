@@ -1,8 +1,12 @@
 // batman/unk_0048a7c0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/bolt_unk.h"
+#include "../gameapi/bolttype_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gameobject_unk.h"
+#include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -95,27 +99,10 @@ void RegisterLswGizmoTypes(variptr_u *buffer, variptr_u *buffer_end) {
 }
 
 struct GameObject_s;
-struct BOLT_s;
 struct nupad_s;
 
 // The fields of a bolt that the gizmo hit test reads.
-struct Unk0048acaBolt {
-  u8 pad000[4];
-  char *owner; // 0x04
-  u8 pad008[0xf0 - 8];
-  unsigned __int64 flags; // 0xf0
-  u32 hit_flags;          // 0xf8
-};
 
-struct Unk0048acaBoltSys {
-  u8 pad00[0x10];
-  void (*debris)(Unk0048acaBolt *bolt, nuvec_s *points, i32 a, void *b,
-                 i32 c); // 0x10
-};
-
-struct GizForceBoltSys;
-// GLOBAL: LEGOBATMAN 0x00962094
-extern GizForceBoltSys *BoltSys;
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 
@@ -135,7 +122,7 @@ typedef void *(*UnkGizmoBestBoltTargetFn)(GIZMOSET *set, f32 *distance,
 typedef i32 (*UnkGizmoBoltHitFn)(void *world, void *data, void *owner,
                                  nuvec_s *points, i32 mode, f32 radius,
                                  nuvec_s *minimum, nuvec_s *maximum,
-                                 Unk0048acaBolt *bolt, i32 a, u8 *hit_flags);
+                                 bolt_s *bolt, i32 a, u8 *hit_flags);
 
 struct WORLDINFO_s;
 // FUNCTION: LEGOBATMAN 0x0048a980
@@ -202,7 +189,7 @@ i32 GizmoSys_SetBestBoltTarget(GIZMOSYS_s *system, WORLDINFO_s *world,
 }
 
 // FUNCTION: LEGOBATMAN 0x0048aca0
-i32 GizmoSys_BoltHit(GIZMOSYS_s *system, void *world, Unk0048acaBolt *bolt,
+i32 GizmoSys_BoltHit(GIZMOSYS_s *system, void *world, bolt_s *bolt,
                      nuvec_s *points, nuvec_s *minimum, nuvec_s *maximum,
                      f32 radius, u8 *hit_flags) {
   nuvec_s *hit_points;
@@ -225,12 +212,12 @@ i32 GizmoSys_BoltHit(GIZMOSYS_s *system, void *world, Unk0048acaBolt *bolt,
           ((UnkGizmoBoltHitFn)type->fns.bolt_hit_fn)(
               world, set->data, bolt->owner, hit_points, mode, radius, minimum,
               maximum, bolt, 1, hit_flags) != 0) {
-        ((Unk0048acaBoltSys *)BoltSys)->debris(bolt, points, -1, NULL, 0);
+        BoltSys->debris(bolt, points, -1, NULL, 0);
         if (bolt->owner != NULL) {
-          NewRumble(**(nupad_s ***)(bolt->owner + 0x112c), 0.6f, 0);
+          NewRumble(bolt->owner->p112c->pad, 0.6f, 0);
         }
-        Bolt_End((bolt_s *)bolt, 1);
-        Bolt_PlayHitSfx((bolt_s *)bolt);
+        Bolt_End(bolt, 1);
+        Bolt_PlayHitSfx(bolt);
         return 1;
       }
     }

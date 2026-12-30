@@ -17,6 +17,7 @@
 // GizBombGen_RegisterGizmo 0x485e90); callbacks named by their
 // RegisterGizmo slot.
 
+#include "../gameapi/apichar_unk.h"
 #include "../gameapi/gameanim_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "leveldata_unk.h"
@@ -230,14 +231,7 @@ static void GizBombGens_SetResetFlag(void *world_ptr, void *system_ptr,
 }
 
 // View of APICHARACTERSYS_s.
-struct Unk485540CharSys {
-  u8 pad0[0x1c];
-  i16 *playermodelids; // 0x1c
-};
 
-struct APICHARSYS_s;
-// GLOBAL: LEGOBATMAN 0x00a94740
-extern APICHARSYS_s *apicharsys;
 // GLOBAL: LEGOBATMAN 0x009364a4
 extern i16 id_DRAGBOMBGROUND;
 // GLOBAL: LEGOBATMAN 0x009364a8
@@ -281,8 +275,7 @@ i32 Cheat_IsOn(CHEAT_s *cheat);
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
 
-#define HASMODEL00485540(id)                                                   \
-  (((Unk485540CharSys *)apicharsys)->playermodelids[id] != -1)
+#define HASMODEL00485540(id) (apicharsys->playermodelids[id] != -1)
 // Sets model to the first drag bomb that has one.
 #define PICKDRAGBOMB00485540(model)                                            \
   if (HASMODEL00485540(id_DRAGBOMBGROUND))                                     \

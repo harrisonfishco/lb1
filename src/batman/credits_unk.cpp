@@ -3,8 +3,10 @@
 #include "credits_unk.h"
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/anim_unk.h"
+#include "../gameapi/apichar_unk.h"
 #include "../gameapi/arcade_unk.h"
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/edata_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/minikit_unk.h"
@@ -1163,19 +1165,12 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // Episode data entries indexed by WORLDINFO_s::i2974; bit 0 of +0x1b
 // selects hero vs villain.
-struct EDATA_s {
-  u8 pad0[0x1b];
-  u8 flags1b; // 0x1b
-  u8 pad1[0x20 - 0x1c];
-};
 
 struct Unk_LastAData {
   u8 pad0[0x8e];
   char b8e; // 0x8e
 };
 
-// GLOBAL: LEGOBATMAN 0x00ad11c0
-extern EDATA_s *EDataList;
 // GLOBAL: LEGOBATMAN 0x00ad11c4
 extern i32 EPISODECOUNT;
 extern Unk_LastAData *LastAData;
@@ -1276,9 +1271,6 @@ extern HubArcadeEntry HubArcadeEntries[5];
 extern HubArcadeMode HubArcadeModes[];
 // GLOBAL: LEGOBATMAN 0x00aca554
 extern AREADATA_s *ADataList;
-struct CHARACTERDATA;
-// GLOBAL: LEGOBATMAN 0x00acb81c
-extern CHARACTERDATA *CDataList;
 struct GAMECHARACTERDATA_s;
 // GLOBAL: LEGOBATMAN 0x00acb82c
 extern GAMECHARACTERDATA_s *GCDataList;
@@ -1487,7 +1479,7 @@ static void Credits_Init_Game(WORLDINFO_s *world) {
     Credits_SpecialCount = 0;
     for (i32 j = 0; j < 3; j++) {
       for (i32 i = 0; i < 6; i++) {
-        if (EDataList[world->i2974].flags1b & 1)
+        if (EDataList[world->i2974].flags & 1)
           NuSPrintf(name, "hero_%i", i + 1);
         else
           NuSPrintf(name, "villain_%i", i + 1);
@@ -2203,7 +2195,7 @@ struct CHARACTERMODEL_s;
 struct Set41e6f0;
 struct Unk42a990Obj;
 struct Unk42a990Mtx;
-struct APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
+struct CHARACTERMODEL_s *APICharacterLoaded(i32 character_id);
 f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                  f32 end_frame, i32 flag);
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
@@ -2537,19 +2529,6 @@ struct Unk4a9310DisplayList {
   u8 pad0[0x74];
   u32 flags; // 0x74
 };
-struct Unk4a9310CharEntry {
-  i16 id;
-  i16 pad2;
-  void *ptr; // 0x04
-  u8 pad8[0x6c - 8];
-};
-struct Unk4a9310CharSys {
-  u8 pad0[0x10];
-  i32 count; // 0x10
-  u8 pad14[4];
-  Unk4a9310CharEntry *entries; // 0x18
-  i16 *remap;                  // 0x1c
-};
 struct PLAYERITEMTYPESYS_s;
 // GLOBAL: LEGOBATMAN 0x009629c4
 extern i32 g_unk009629c4;
@@ -2574,9 +2553,6 @@ extern struct apicharactermodellist_s *CurrentStoryCList;
 extern i32 g_unk00a94750;
 // GLOBAL: LEGOBATMAN 0x00963fc4
 extern i32 g_unk00963fc4;
-struct APICHARSYS_s;
-// GLOBAL: LEGOBATMAN 0x00a94740
-extern APICHARSYS_s *apicharsys;
 // GLOBAL: LEGOBATMAN 0x00acb83c
 extern i32 g_unk00acb83c;
 
@@ -2726,21 +2702,15 @@ static void LoadAreaData(bgprocinfo_s *) {
     g_unk00acb83c = characterbuffer_ptr.addr - characterbuffer_base.addr;
     if (reload == 0) {
       while (characterbuffer_ptr.addr >= characterbuffer_end.addr &&
-             (*(Unk4a9310CharSys **)&apicharsys)->count > 0) {
+             apicharsys->loaded_model_count > 0) {
         characterbuffer_ptr.void_ptr =
-            (*(Unk4a9310CharSys **)&apicharsys)
-                ->entries[(*(Unk4a9310CharSys **)&apicharsys)->count - 1]
-                .ptr;
+            apicharsys->models[apicharsys->loaded_model_count - 1].hierarchy;
         NuHGobjDestroy(
-            (*(Unk4a9310CharSys **)&apicharsys)
-                ->entries[(*(Unk4a9310CharSys **)&apicharsys)->count - 1]
-                .ptr);
-        (*(Unk4a9310CharSys **)&apicharsys)
-            ->remap[(*(Unk4a9310CharSys **)&apicharsys)
-                        ->entries[(*(Unk4a9310CharSys **)&apicharsys)->count -
-                                  1]
-                        .id] = -1;
-        (*(Unk4a9310CharSys **)&apicharsys)->count--;
+            apicharsys->models[apicharsys->loaded_model_count - 1].hierarchy);
+        apicharsys->playermodelids
+            [apicharsys->models[apicharsys->loaded_model_count - 1].model_id] =
+            -1;
+        apicharsys->loaded_model_count--;
       }
     }
     CharScenes_AreaLoad((u8 *)list, &characterbuffer_ptr,
@@ -3457,7 +3427,7 @@ void Credits_LoadImages(WORLDINFO_s *wi) {
       return;
   }
   NuStrCpy(name, "levels\\titles\\pictures");
-  if (EDataList[wi->i2974].flags1b & 1)
+  if (EDataList[wi->i2974].flags & 1)
     NuStrCat(name, "_1.gsc");
   else
     NuStrCat(name, "_2.gsc");

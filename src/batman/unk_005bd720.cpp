@@ -5,6 +5,7 @@
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
+#include "../gameapi/supercounter_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nuapi_unk.h"
 #include "../nu2api/nucore/nustring.h"
@@ -21,9 +22,6 @@
 #include <stddef.h>
 #include <string.h>
 
-typedef struct SUPERCOUNTER {
-  u8 data[0x51c];
-} SUPERCOUNTER;
 struct Rec6;
 
 // GLOBAL: LEGOBATMAN 0x00960304

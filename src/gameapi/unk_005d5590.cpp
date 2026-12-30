@@ -850,7 +850,7 @@ f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
-struct APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
+struct CHARACTERMODEL_s *APICharacterLoaded(i32 character_id);
 i32 ObjLandReady(GameObject_s *obj);
 void *GameAntinode_RegisterAntiNode(void *opaque_system, NUVEC *position,
                                     f32 radius, f32 extent_x, f32 extent_z,

@@ -1,6 +1,7 @@
 // batman/unk_005c3640.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/characterdata_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -92,18 +93,6 @@ typedef struct vufnt_s VUFNT;
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00ab39cc
 VUFNT *InteractiveDisplayQFont3DZ = 0;
-
-struct CHARACTERDATA_s {
-  u8 pad0[4];
-  u32 model_flags; // 0x04
-  u8 pad8[0x16 - 8];
-  i16 icon_special; // 0x16
-  u8 pad18[0x48 - 0x18];
-};
-
-struct CHARACTERDATA;
-// GLOBAL: LEGOBATMAN 0x00acb81c
-extern CHARACTERDATA *CDataList;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 
@@ -750,7 +739,7 @@ void *InteractiveDisplay::GetCharacterIconMaterial(WORLDINFO_s *world,
                                                    i32 character,
                                                    i32 alt) const {
   void *mtl = 0;
-  i32 index = ((CHARACTERDATA_s *)CDataList)[character].icon_special;
+  i32 index = CDataList[character].icon_model;
   if (alt)
     index++;
   if (index != -1 && NuSpecialExistsFn(&world->lev_objs[index].special))
@@ -791,8 +780,7 @@ void InteractiveDisplay::Unk005c5e50(i32 slot, f32 x, f32 y, f32 depth, f32 h,
                       0xff, 0xff, 0xff, (u8)(alpha2 * 255.0), (numtl_s *)m, 0),
                   (numtl_s *)m, depth, 0);
     }
-    i32 idx =
-        *(i16 *)((char *)(CHARACTERDATA_s *)CDataList + slot * 0x48 + 0x16);
+    i32 idx = CDataList[slot].icon_model;
     if (idx != -1) {
       LEVEL_OBJECT_RUNTIME_s **pp = &WORLD->lev_objs;
       i32 off = idx * 16;

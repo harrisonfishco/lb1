@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numusic/sfx_id.h"
 
+#include "../gameapi/apichar_unk.h"
 #include "../gameapi/detonator_unk.h"
 #include "../nu2api/nucore/common.h"
 
@@ -146,26 +147,6 @@ struct PLAYERCHARACTERCONFIG {
 
 struct GameObject_s;
 
-struct CHARACTERDATA_s {
-  u8 pad00[4];
-  u32 model_flags; // 0x04
-  u8 pad08[0x18 - 8];
-  void (*move_fn)(GameObject_s *object); // 0x18
-  u8 pad1c[0x24 - 0x1c];
-  PLAYERCHARACTERCONFIG *config; // 0x24
-  CHARACTEREFFECT *effects;      // 0x28
-  u8 pad2c[0x48 - 0x2c];
-};
-
-struct APICHARSYS_s {
-  i32 character_count; // 0x00
-  u8 pad04[0x10 - 4];
-  i32 loaded_model_count; // 0x10
-  u8 pad14[0x18 - 0x14];
-  CHARACTERMODEL_s *models; // 0x18
-  i16 *playermodelids;      // 0x1c
-};
-
 i32 GameAudio_GetSfxId(i32 sfx);
 void AddSfxIdUnique0059f2d0(i32 sfx, i32 *list, i32 *count, i32 max);
 void AddLevelSfxFromName(char *sfx_name, i32 *sfx_ids, i32 *sfx_count,
@@ -203,11 +184,6 @@ extern LEVELDATA_s *g_unk009ca838;
 extern i32 Arcade;
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
-// GLOBAL: LEGOBATMAN 0x00a94740
-extern APICHARSYS_s *apicharsys;
-struct CHARACTERDATA;
-// GLOBAL: LEGOBATMAN 0x00acb81c
-extern CHARACTERDATA *CDataList;
 // GLOBAL: LEGOBATMAN 0x009363f4
 extern i16 id_RIDDLER;
 // GLOBAL: LEGOBATMAN 0x00936408
@@ -414,9 +390,9 @@ void SetLevelSfxBits(WORLDINFO_s *world) {
     if (apicharsys->playermodelids[character_id] != -1 &&
         (apicharsys->models[apicharsys->playermodelids[character_id]].flags &
          1) != 0) {
-      CHARACTERDATA_s *character =
-          &((CHARACTERDATA_s *)CDataList)[character_id];
-      PLAYERCHARACTERCONFIG *config = character->config;
+      CHARACTERDATA *character = &CDataList[character_id];
+      PLAYERCHARACTERCONFIG *config =
+          (PLAYERCHARACTERCONFIG *)character->game_character;
       if ((character->model_flags & 0x2000) != 0) {
         AddSfxIdUnique0059f2d0(0xbc, sfx_ids, &sfx_count, 0x400);
       }
@@ -519,7 +495,7 @@ void SetLevelSfxBits(WORLDINFO_s *world) {
       if ((config->flags_14c & 8) != 0) {
         AddSfxIdUnique0059f2d0(0xa1, sfx_ids, &sfx_count, 0x400);
       }
-      CHARACTEREFFECT *effect = character->effects;
+      CHARACTEREFFECT *effect = (CHARACTEREFFECT *)character->effects;
       if (effect != NULL) {
         while (effect->character_id != -1) {
           if (effect->sound_id != -1) {

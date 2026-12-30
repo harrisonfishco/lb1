@@ -8,7 +8,6 @@
 
 #include "../nu2api/nucore/common.h"
 
-struct BOLT_s;
 struct GIZMOSYS_s;
 struct nuvec_s;
 
@@ -33,7 +32,7 @@ typedef void (*GIZMOSETVISIBILITYFN)(GIZMO *gizmo, i32 visible);
 typedef i32 (*GIZMOGETVISIBILITYFN)(GIZMO *gizmo);
 typedef struct nuvec_s *(*GIZMOGETPOSFN)(GIZMO *gizmo);
 typedef i32 (*GIZMOUSINGSPECIALFN)(void *out, void *world, i32 max, char *name);
-typedef i32 (*GIZMOBOLTHITPLATFN)(void *world, void *data, struct BOLT_s *bolt,
+typedef i32 (*GIZMOBOLTHITPLATFN)(void *world, void *data, struct bolt_s *bolt,
                                   u8 *hit_flags);
 typedef void *(*GIZMOALLOCATEPROGRESSDATAFN)(VARIPTR *buffer,
                                              VARIPTR *buffer_end);

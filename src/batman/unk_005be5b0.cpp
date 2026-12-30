@@ -5,6 +5,7 @@
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/bolttype_unk.h"
+#include "../gameapi/characterdata_unk.h"
 #include "../gameapi/customiser_settings_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
@@ -1206,16 +1207,6 @@ void SetFlicker(GameObject_s *object, float duration) {
   object->flags1310 &= ~0x380000;
 }
 
-struct CHARACTERDATA_s {
-  i32 name_id; // 0x00
-  u8 pad4[0xc - 4];
-  char *file; // 0x0c
-  u8 pad10[0x48 - 0x10];
-};
-
-struct CHARACTERDATA;
-// GLOBAL: LEGOBATMAN 0x00acb81c
-extern CHARACTERDATA *CDataList;
 // GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **TTab;
 // GLOBAL: LEGOBATMAN 0x0095eb6c
@@ -1271,22 +1262,19 @@ char *GameObj_GetName(i32 model, GameObject_s *object, char *buffer,
     }
   }
   if (use_file_name && buffer != NULL) {
-    if (((CHARACTERDATA_s *)CDataList)[model].name_id < 0 ||
-        ((CHARACTERDATA_s *)CDataList)[model].name_id >=
-            Text_GetMaxOverallStrings() ||
-        TTab[((CHARACTERDATA_s *)CDataList)[model].name_id] == NULL ||
-        (g_unk00a9581c != NULL &&
-         ((CHARACTERDATA_s *)CDataList)[model].name_id == *g_unk00a9581c)) {
-      NuStrCpy(buffer, ((CHARACTERDATA_s *)CDataList)[model].file);
+    if (CDataList[model].name_id < 0 ||
+        CDataList[model].name_id >= Text_GetMaxOverallStrings() ||
+        TTab[CDataList[model].name_id] == NULL ||
+        (g_unk00a9581c != NULL && CDataList[model].name_id == *g_unk00a9581c)) {
+      NuStrCpy(buffer, CDataList[model].file);
       return buffer;
     }
   }
-  if (((CHARACTERDATA_s *)CDataList)[model].name_id < 0 ||
-      ((CHARACTERDATA_s *)CDataList)[model].name_id >=
-          Text_GetMaxOverallStrings() ||
-      TTab[((CHARACTERDATA_s *)CDataList)[model].name_id] == NULL)
+  if (CDataList[model].name_id < 0 ||
+      CDataList[model].name_id >= Text_GetMaxOverallStrings() ||
+      TTab[CDataList[model].name_id] == NULL)
     return txt_UNKNOWN;
-  i32 name_id = ((CHARACTERDATA_s *)CDataList)[model].name_id;
+  i32 name_id = CDataList[model].name_id;
   if (object != NULL && buffer != NULL && object->p1144 != NULL &&
       object->p1144->flags14 != 0 && object->p1144->p10 != NULL &&
       *object->p1144->p10 > 0 && TTab[*object->p1144->p10] != NULL) {

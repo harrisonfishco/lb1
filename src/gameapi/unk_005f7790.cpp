@@ -26,6 +26,7 @@
 #include "area_unk.h"
 #include "areaviews_unk.h"
 #include "bolt_unk.h"
+#include "bolttype_unk.h"
 #include "timer_unk.h"
 #include <stdio.h>
 #include <string.h>
@@ -378,17 +379,6 @@ void MakePartVector(nuvec_s *out, nuvec_s *normal, f32 scale) {
 
 extern nuvec_s v001;
 
-struct BoltTypeTargetView {
-  u8 pad0[0x58];
-  u64 flags58; // 0x58
-  u8 pad60[4];
-  f32 near_dist;  // 0x64
-  f32 mid_dist;   // 0x68
-  u16 near_angle; // 0x6c
-  u16 mid_angle;  // 0x6e
-  u16 far_angle;  // 0x70
-};
-
 struct TargeterView {
   u8 pad0[0x1150];
   Part8380 *collision_target; // 0x1150
@@ -404,8 +394,8 @@ Part8380 *FUN_005f80c0(GameObject_s *object_, nuvec_s *position,
   nuvec_s delta;
   nuvec_s minimum;
   nuvec_s maximum;
-  BoltTypeTargetView *bolt =
-      (BoltTypeTargetView *)BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
+  BoltTypeKw_s *bolt =
+      (BoltTypeKw_s *)BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
   Part8380 *part = (Part8380 *)Part;
   Part8380 *best = 0;
   f32 nearest_distance = range_squared;
@@ -419,7 +409,7 @@ Part8380 *FUN_005f80c0(GameObject_s *object_, nuvec_s *position,
   maximum.z = position->z + radius;
   if (directional != 0) {
     aim = *direction;
-    if ((bolt->flags58 & 0x20000) != 0) {
+    if ((bolt->flags & 0x20000) != 0) {
       aim.y = 0.0f;
       NuVecNorm(&aim, &aim);
     }
@@ -442,17 +432,17 @@ Part8380 *FUN_005f80c0(GameObject_s *object_, nuvec_s *position,
                    NuAtan2D(part->position.x - position->x,
                             part->position.z - position->z));
     }
-    if ((bolt->flags58 & 0x20000) != 0) {
+    if ((bolt->flags & 0x20000) != 0) {
       delta.y = 0.0f;
     }
     NuVecNorm(&delta, &delta);
     dot = NuVecDot(&delta, &aim);
-    if (distance < bolt->near_dist && directional != 0) {
-      angle = bolt->near_angle;
-    } else if (bolt->mid_dist > distance) {
-      angle = bolt->mid_angle;
+    if (distance < bolt->target_dist_near && directional != 0) {
+      angle = bolt->target_deg_near;
+    } else if (bolt->target_dist_mid > distance) {
+      angle = bolt->target_deg_mid;
     } else {
-      angle = bolt->far_angle;
+      angle = bolt->target_deg_far;
     }
     if (!(dot > NuCosApprox(angle)) || !(distance < nearest_distance)) {
       continue;

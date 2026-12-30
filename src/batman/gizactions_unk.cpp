@@ -2,6 +2,8 @@
 
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/area_unk.h"
+#include "../gameapi/bolt_unk.h"
+#include "../gameapi/bolttype_unk.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameanim_unk.h"
@@ -1285,37 +1287,17 @@ struct GizForceBoltOwner {
   u8 pad0[0x24c];
   i8 player_index; // 0x24c
 };
-struct GizForceBolt {
-  u8 pad0[4];
-  GizForceBoltOwner *owner; // 0x04
-  u8 pad8[0x88 - 8];
-  nuvec_s position; // 0x88
-  u8 pad94[0xac - 0x94];
-  nuvec_s direction; // 0xac
-  u8 padb8[0x100 - 0xb8];
-  u16 hit_platform; // 0x100
-  u8 pad102;
-  u8 type_id; // 0x103
-};
 struct GizForceHitSys {
   u8 pad0[8];
   GIZMO_s **gizmos; // 0x08
   u8 padc[0x12 - 0xc];
   u16 count; // 0x12
 };
-struct GizForceBoltSys {
-  u8 pad0[0xc];
-  void (*stop_targeting)(GameObject_s *object, nuvec_s *points,
-                         i32 a); // 0x0c
-};
-// GLOBAL: LEGOBATMAN 0x00962094
-extern GizForceBoltSys *BoltSys;
 struct BoltTypeKw_s;
 struct BTWorld_s;
-struct BOLT_s;
 typedef nuvec_s NUVEC;
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
-i32 Player_HasDoubleBoltDamage_FromBolt(BOLT_s *bolt);
+i32 Player_HasDoubleBoltDamage_FromBolt(bolt_s *bolt);
 i32 SphereSphereOverlap(NUVEC *a, f32 radius_a, NUVEC *b, f32 radius_b);
 void GameCam_HitJudder(void);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -1323,16 +1305,6 @@ struct bolt_s;
 void Bolt_AddDeflectedBolt(bolt_s *bolt, nuvec_s *incoming, nuvec_s *normal,
                            u8 *hit_flags);
 
-struct GizForceBoltType {
-  u8 pad0[0x58];
-  unsigned __int64 flags; // 0x58
-  u8 pad60[4];
-  f32 near_dist2; // 0x64
-  f32 mid_dist2;  // 0x68
-  u16 near_angle; // 0x6c
-  u16 mid_angle;  // 0x6e
-  u16 far_angle;  // 0x70
-};
 struct GizForceSetRef {
   u8 pad0[0x10];
   GizForceHitSys *sys; // 0x10
@@ -1342,7 +1314,7 @@ extern nuvec_s v001;
 
 // FUNCTION: LEGOBATMAN 0x00487e60
 static i32 GizForces_BoltHitPlatAll(WORLDINFO_s *world, GizForceHitSys *sys,
-                                    GizForceBolt *bolt, u8 *hit_flags) {
+                                    bolt_s *bolt, u8 *hit_flags) {
   if (sys != NULL) {
     i32 count = sys->count;
     for (i32 index = 0; index < count; ++index) {
@@ -1357,7 +1329,7 @@ static i32 GizForces_BoltHitPlatAll(WORLDINFO_s *world, GizForceHitSys *sys,
             (i16)bolt->hit_platform) {
           BoltType_FindByID(bolt->type_id, (BTWorld_s *)world);
           GizUnk00487ca0(force, world,
-                         bolt->owner != NULL ? bolt->owner->player_index : -1);
+                         bolt->owner != NULL ? bolt->owner->b24c : -1);
           return 1;
         }
         animation = animation->next;
@@ -1374,8 +1346,8 @@ GizForces_GetBestBoltTarget(GizForceSetRef *set, f32 *result_distance,
                             GameObject_s *object_ptr, nuvec_s *position,
                             nuvec_s *direction, f32 radius, f32 range_squared,
                             i32 directional, i32 planar, i32 bolt_id) {
-  GizForceBoltType *type =
-      (GizForceBoltType *)BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
+  BoltTypeKw_s *type =
+      (BoltTypeKw_s *)BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
   GizForceHitSys *system;
   nuvec_s aim;
   nuvec_s min;
@@ -1436,12 +1408,12 @@ GizForces_GetBestBoltTarget(GizForceSetRef *set, f32 *result_distance,
       }
       NuVecNorm(&delta, &delta);
       dot = NuVecDot(&delta, &aim);
-      if (distance < type->near_dist2 && directional) {
-        angle = type->near_angle;
-      } else if (type->mid_dist2 > distance) {
-        angle = type->mid_angle;
+      if (distance < type->target_dist_near && directional) {
+        angle = type->target_deg_near;
+      } else if (type->target_dist_mid > distance) {
+        angle = type->target_deg_mid;
       } else {
-        angle = type->far_angle;
+        angle = type->target_deg_far;
       }
       if (!(dot > NuCosApprox(angle))) {
         continue;
@@ -1481,7 +1453,7 @@ GizForces_GetBestBoltTarget(GizForceSetRef *set, f32 *result_distance,
 static i32 GizForces_BoltHit(WORLDINFO_s *world, GizForceHitSys *sys,
                              GameObject_s *object, nuvec_s *points,
                              i32 point_count, f32 radius, nuvec_s *minimum,
-                             nuvec_s *maximum, GizForceBolt *bolt, i32 hit_type,
+                             nuvec_s *maximum, bolt_s *bolt, i32 hit_type,
                              u8 *hit_flags) {
   GIZFORCE_s *best = NULL;
   f32 best_distance = 1000000000.0f;
@@ -1519,11 +1491,11 @@ static i32 GizForces_BoltHit(WORLDINFO_s *world, GizForceHitSys *sys,
   if (best != NULL) {
     if (hit_type != 2 && hit_type != 7 && bolt != NULL) {
       BoltType_FindByID(bolt->type_id, (BTWorld_s *)WORLD);
-      Player_HasDoubleBoltDamage_FromBolt((BOLT_s *)bolt);
+      Player_HasDoubleBoltDamage_FromBolt(bolt);
     }
     BoltType_FindByID(bolt->type_id, (BTWorld_s *)world);
     if (GizUnk00487ca0((GIZFORCE_s *)best, world,
-                       bolt->owner != NULL ? bolt->owner->player_index : -1)) {
+                       bolt->owner != NULL ? bolt->owner->b24c : -1)) {
       if (object != NULL) {
         NewRumble(**(nupad_s ***)((u8 *)object + 0x112c), 0.4f, 0);
         GameCam_HitJudder();
@@ -1533,8 +1505,7 @@ static i32 GizForces_BoltHit(WORLDINFO_s *world, GizForceHitSys *sys,
       NuVecSub(&normal, &best->position, &bolt->position);
       NuVecNorm(&normal, &normal);
       GameAudio_PlaySfx(0x3c, &bolt->position, 0, 0);
-      Bolt_AddDeflectedBolt((bolt_s *)bolt, &bolt->direction, &normal,
-                            hit_flags);
+      Bolt_AddDeflectedBolt(bolt, &bolt->direction, &normal, hit_flags);
     }
     if (BoltSys->stop_targeting != NULL)
       BoltSys->stop_targeting(object, points, 1);

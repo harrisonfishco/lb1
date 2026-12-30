@@ -4,6 +4,10 @@
 
 #include "../nu2api/nu2api_types.h"
 #include "../nu2api/nu3d/nuhspecial.h"
+#include "../nu2api/numath/nuvec.h"
+
+struct GameObject_s;
+struct bolt_s;
 
 // The keyword parsers' view of a bolt type (PC layout).
 struct BoltTypeKw_s {
@@ -39,3 +43,27 @@ struct BoltTypeKw_s {
   nuhspecial_s ref_glow_obj; // 0x98
   nuhspecial_s shadow_obj;   // 0xa4
 };
+
+// The callbacks of a named bolt type, patched in by BoltSys_FixUpBoltTypes.
+struct BTFixUp_s {
+  char *name;                     // 0x00
+  i32 *id;                        // 0x04, receives the type id
+  void (*fn[5])(struct bolt_s *); // 0x08, copied to the type at 0x40
+};
+
+// The bolt types and the callbacks that a game installs.
+struct GizForceBoltSys {
+  BoltTypeKw_s *types; // 0x00
+  BTFixUp_s *fixups;   // 0x04
+  i32 count;           // 0x08
+  void (*stop_targeting)(GameObject_s *object, nuvec_s *points,
+                         i32 flag); // 0x0c
+  void (*debris)(struct bolt_s *bolt, nuvec_s *points, i32 point,
+                 nuvec_s *normal, i32 count);                  // 0x10
+  void (*shoot_origin)(GameObject_s *object, nuvec_s *origin); // 0x14
+  i32 (*shoot_direction)(GameObject_s *object, nuvec_s *direction,
+                         BoltTypeKw_s *bolt);            // 0x18
+  i32 (*hit_part)(struct bolt_s *bolt, void *part);      // 0x1c
+  i32 (*alternate_fire)(GameObject_s *object, i32 flag); // 0x20
+};
+extern GizForceBoltSys *BoltSys;

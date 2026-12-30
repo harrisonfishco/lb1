@@ -23,8 +23,10 @@
 #include "streamstate_unk.h"
 
 #include "../batman/leveldata_unk.h"
+#include "apichar_unk.h"
 #include "cutscene/cutlocator_unk.h"
 #include "dcocutscene_unk.h"
+#include "edata_unk.h"
 #include "fadesys_unk.h"
 #include "gamecamera_unk.h"
 #include <stddef.h>
@@ -1278,19 +1280,6 @@ struct CutCharEntry {
   i16 id; // 0x00
   u8 pad2[0x6c - 2];
 };
-struct CutCharList {
-  u8 pad0[0x10];
-  i32 count; // 0x10
-  u32 pad14;
-  CutCharEntry *chars; // 0x18
-  i16 *map;            // 0x1c
-};
-struct CutCharData {
-  u8 pad0[0x8];
-  char *dir;  // 0x08
-  char *name; // 0x0c
-  u32 pad10[14];
-};
 struct CutLevelChar {
   i16 id;
   i16 alt;
@@ -1307,12 +1296,6 @@ struct CutWorld2 {
   CutCharEntry *chars; // 0x5398
   i32 char_count;      // 0x539c
 };
-struct APICHARSYS_s;
-// GLOBAL: LEGOBATMAN 0x00a94740
-extern APICHARSYS_s *apicharsys;
-struct CHARACTERDATA;
-// GLOBAL: LEGOBATMAN 0x00acb81c
-extern CHARACTERDATA *CDataList;
 struct GameObject_s;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
@@ -1325,22 +1308,18 @@ static void *CutSceneFindModel(char *name, i32 flag, i32 *out) {
     *out = -1;
   }
   if (flag != 0) {
-    for (i = 0; i < ((CutCharList *)apicharsys)->count; i++) {
-      if (NuStrICmp(name,
-                    ((CutCharData *)
-                         CDataList)[((CutCharList *)apicharsys)->chars[i].id]
-                        .name) == 0) {
+    for (i = 0; i < apicharsys->loaded_model_count; i++) {
+      if (NuStrICmp(name, CDataList[apicharsys->models[i].model_id].file) ==
+          0) {
         if (out != NULL) {
-          *out = ((CutCharList *)apicharsys)->chars[i].id;
+          *out = apicharsys->models[i].model_id;
         }
-        return &((CutCharList *)apicharsys)->chars[i];
+        return &apicharsys->models[i];
       }
     }
     if (world != NULL) {
       for (i = 0; i < world->char_count; i++) {
-        if (NuStrICmp(name,
-                      ((CutCharData *)CDataList)[world->chars[i].id].name) ==
-            0) {
+        if (NuStrICmp(name, CDataList[world->chars[i].id].file) == 0) {
           if (out != NULL) {
             *out = world->chars[i].id;
           }
@@ -1349,17 +1328,15 @@ static void *CutSceneFindModel(char *name, i32 flag, i32 *out) {
       }
       if (world->level_chars != NULL && world->level_chars->list != NULL) {
         for (i = 0; i < world->level_chars->count; i++) {
-          if (NuStrICmp(
-                  name,
-                  ((CutCharData *)CDataList)[world->level_chars->list[i].id]
-                      .name) == 0) {
-            i32 idx = ((CutCharList *)apicharsys)
-                          ->map[world->level_chars->list[i].alt];
+          if (NuStrICmp(name, CDataList[world->level_chars->list[i].id].file) ==
+              0) {
+            i32 idx =
+                apicharsys->playermodelids[world->level_chars->list[i].alt];
             if (idx != -1) {
               if (out != NULL) {
-                *out = ((CutCharList *)apicharsys)->chars[idx].id;
+                *out = apicharsys->models[idx].model_id;
               }
-              return &((CutCharList *)apicharsys)->chars[idx];
+              return &apicharsys->models[idx];
             }
           }
         }
@@ -2305,13 +2282,6 @@ struct CutDrawCharData { // size 0x48
   u8 pad41[0x48 - 0x41];
 };
 
-struct CutDrawCharSys {
-  u8 pad0[0x18];
-  CutDrawModel *models;       // 0x18
-  i16 *playermodelids;        // 0x1c
-  CutDrawCharData *char_data; // 0x20
-};
-
 struct CutDrawSuit {
   u8 pad0[0x14];
   u32 flags; // 0x14
@@ -2458,7 +2428,7 @@ void DrawObjectOnCharacter(struct WORLDINFO_s *world, struct GameObject_s *gobj,
                            struct numtx_s *rotation,
                            struct nuvec_s *translation, f32 alpha, f32 scale,
                            i32 extra, struct numtx_s *out);
-struct APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
+struct CHARACTERMODEL_s *APICharacterLoaded(i32 character_id);
 i32 NuHGobjRndr(NUHGOBJ_EVAL *hierarchy, numtx_s *matrix, i32 count,
                 i16 *layers);
 void FUN_006d0ba0(instnugcutscene_s *, CutDrawLocatorSys *,
@@ -2496,11 +2466,9 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
   i32 replacement_id;
   if (cut != NULL && g_unk00acb7d8 != NULL &&
       (replacement_id = g_unk00acb7d8(cut, character)) != -1 &&
-      ((CutDrawCharSys *)(CutCharList *)apicharsys)
-              ->playermodelids[replacement_id] != -1) {
-    model = &((CutDrawCharSys *)(CutCharList *)apicharsys)
-                 ->models[((CutDrawCharSys *)(CutCharList *)apicharsys)
-                              ->playermodelids[replacement_id]];
+      apicharsys->playermodelids[replacement_id] != -1) {
+    model = (CutDrawModel *)&apicharsys
+                ->models[apicharsys->playermodelids[replacement_id]];
   } else if ((character->flags & 2) != 0) {
     model = (CutDrawModel *)instance->model;
   } else {
@@ -2514,7 +2482,7 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
 
   const i32 character_id = model->model_id;
   CutDrawCharData *character_data =
-      &((CutDrawCharSys *)(CutCharList *)apicharsys)->char_data[character_id];
+      (CutDrawCharData *)&apicharsys->char_data[character_id];
   CutDrawGameData *game_data = character_data->game_character;
   NUMTX world_matrix;
   u32 animation_index;
@@ -3374,10 +3342,7 @@ struct Unk61d770Save {
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
 extern i32 Game_100PercentComplete(void);
-int Episode_CountOpenAreas(struct AreaList00648de0 *list, int *num_done);
-struct EDATA_s;
-// GLOBAL: LEGOBATMAN 0x00ad11c0
-extern EDATA_s *EDataList;
+int Episode_CountOpenAreas(struct EDATA_s *list, int *num_done);
 
 // FUNCTION: LEGOBATMAN 0x0061d770
 i32 FUN_0061d770(i32 index) {
@@ -3395,9 +3360,9 @@ i32 FUN_0061d770(i32 index) {
     } else if (k == 1 || k == 2) {
       u8 bl = (k != 1) + 1;
       for (i32 i = 0; i < EPISODECOUNT; i++) {
-        char *ep = (char *)EDataList + i * 0x20;
-        if ((u8)ep[0x1b] & bl) {
-          if (Episode_CountOpenAreas((struct AreaList00648de0 *)ep, 0) == 0)
+        EDATA_s *ep = &EDataList[i];
+        if (ep->flags & bl) {
+          if (Episode_CountOpenAreas(ep, 0) == 0)
             return 0;
         }
       }
@@ -3417,9 +3382,7 @@ i32 FUN_0061d770(i32 index) {
         i32 x = ((Unk61d770Area *)ADataList)[a].f8e;
         if (x == -1)
           return 0;
-        if (Episode_CountOpenAreas(
-                (struct AreaList00648de0 *)((char *)EDataList + x * 0x20), 0) !=
-            0)
+        if (Episode_CountOpenAreas(&EDataList[x], 0) != 0)
           return 2;
       } else if (((Unk61d770Save *)Game_AreaSave) != NULL &&
                  ((Unk61d770Save *)Game_AreaSave)[a].b3 != 0) {
@@ -3462,12 +3425,6 @@ i32 FUN_0061d8d0(i32 index) {
 
 extern char **TTab;
 extern i16 *g_unk00a9581c;
-
-struct CutEpisodeData_unk { // size 0x20
-  i16 name_id;              // 0x00
-  i16 text_id;              // 0x02
-  u8 pad4[0x1c];
-};
 
 // FUNCTION: LEGOBATMAN 0x0061d990
 void CutScenePlayer_GetText(i32 id, char *title, char *subtitle, i32 mode) {
@@ -3553,7 +3510,7 @@ void CutScenePlayer_GetText(i32 id, char *title, char *subtitle, i32 mode) {
         if (ADataList[area].flags & 2) {
           i32 episode = level->dfs_mode;
           if (episode != -1) {
-            i32 text = ((CutEpisodeData_unk *)EDataList)[episode].text_id;
+            i32 text = EDataList[episode].text_id;
             if (text != 0 &&
                 (g_unk00a9581c == NULL || text != *g_unk00a9581c) &&
                 TTab[text] != NULL) {
@@ -3670,9 +3627,9 @@ void CutScenes_LoadLevelCharacters(WORLDINFO_s *w, char *buffer, i32 *abort) {
                               NuStrICmp(fp->word_buf, "always_load") == 0))) {
         u32 start;
         NuStrCpy(path, "chars\\");
-        NuStrCat(path, ((CutCharData *)CDataList)[id].dir);
+        NuStrCat(path, CDataList[id].dir);
         NuStrCat(path, "\\");
-        NuStrCat(path, ((CutCharData *)CDataList)[id].name);
+        NuStrCat(path, CDataList[id].file);
         NuStrCat(path, ".ghg");
         start = world->buffptr;
         world->buffptr = (start + 3) & ~3U;
