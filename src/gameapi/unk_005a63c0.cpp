@@ -36,7 +36,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-struct TECHNOTYPE;
 extern TECHNOTYPE *g_unk0095fa04;
 
 // GLOBAL: LEGOBATMAN 0x0095fb48
@@ -140,7 +139,7 @@ TECHNO *Technos_FindControllingTechno(GameObject_s *object) {
   if (object != 0) {
     for (i32 index = 0; index < WORLD->techno_count; ++index) {
       TECHNO *techno = &WORLD->technos[index];
-      if (techno->b83 == 1 && techno->pb8 == (GameObject_s *)object)
+      if (techno->target_mode == 1 && techno->pb8 == (GameObject_s *)object)
         return techno;
     }
   }
@@ -335,27 +334,6 @@ void FUN_005a6750(char *t, char *o) {
   }
 }
 
-typedef struct TECHNOTYPE {
-  char *name; // 0x00
-  i32 i04;
-  i32 i08;
-  i32 i0c;
-  i16 s10;
-  i16 s12;
-  u8 b14;   // 0x14
-  char b15; // 0x15, pickup platform type, -1 for none
-  i16 s16;
-  i16 s18;
-  i16 s1a;
-  struct {
-    i16 id;
-    i16 s02;
-    i32 pad[4];
-  } slots[6]; // 0x1c
-  i32 i94;
-  i32 i98;
-  i32 i9c;
-} TECHNOTYPE;
 extern TECHNOTYPE g_unk0095fa08[2];
 
 // GLOBAL: LEGOBATMAN 0x0095fa04
@@ -375,6 +353,7 @@ TECHNOTYPE g_unk0095fa08[2] = {{"Default",
                                 {{-1}, {-1}, {-1}, {-1}, {-1}, {-1, 9}},
                                 0,
                                 0,
+                                -1,
                                 -1}};
 // GLOBAL: LEGOBATMAN 0x0095fb50
 static char *Techno_OutputNames[3] = {"Active", "Special Button Down",
@@ -682,8 +661,8 @@ struct Unk5a7970Gz {
 };
 struct Unk5a7970Anim {
   char pad0[0x12];
-  u8 flags12;
-  char pad13[0x9e - 0x13];
+  u16 flags12;
+  char pad14[0x9e - 0x14];
   i16 sfx;
 };
 struct Unk5a7970Ent {
@@ -694,22 +673,12 @@ struct Unk5a7970Ent {
   Unk5a7970Anim *anim;
   char pad7c[0x83 - 0x7c];
   u8 f83;
-  u8 f84;
-  char pad85[0x8b - 0x85];
-  u8 f8b;
+  i32 f84;
+  char pad88[0x8b - 0x88];
+  u8 f8b_0 : 5;
+  u8 f8b_5 : 1;
   char pad8c[0xb8 - 0x8c];
   Unk5a7970Gz *gz;
-};
-struct Unk5a7970Obj {
-  char pad0[8];
-  char packet[0x9bc - 8];
-  Unk5a7970Ent *ent;
-  char pad9c0[0x9d0 - 0x9c0];
-  i16 f9d0;
-  char pad9d2[0x9db - 0x9d2];
-  i8 f9db;
-  char pad9dc[0x112c - 0x9dc];
-  void **pad;
 };
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 struct nupad_s;
@@ -739,111 +708,8 @@ struct Unk0062c4c0Target *FUN_0062c4c0(struct Unk0062c4c0Obj *o);
 i32 ObjLandReady(GameObject_s *obj);
 bool IsUnk0062bf50Clear(struct Unk0062bf50 *p, i32 item);
 
-struct TechnoHoldPlayer;
-struct TechnoHoldType {
-  u8 pad0[0x10];
-  i16 action; // 0x10
-  u8 flags;   // 0x12
-};
 // GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
-struct TechnoHoldTarget {
-  u8 pad0[0x50];
-  nuvec_s pos;       // 0x50
-  nuvec_s stand_pos; // 0x5c
-  u8 pad68[0x6c - 0x68];
-  f32 camera_time;          // 0x6c
-  TechnoHoldPlayer *player; // 0x70
-  u8 pad74[0x78 - 0x74];
-  TechnoHoldType *type; // 0x78
-  u16 angle;            // 0x7c
-  u8 pad7e[0x82 - 0x7e];
-  u8 kind; // 0x82
-  u8 pad83;
-  u8 flags84; // 0x84
-  u8 pad85[0x8b - 0x85];
-  u8 in_use : 1; // 0x8b
-  u8 unk1 : 1;
-  u8 near_player : 1;
-  u8 unk3 : 1;
-  u8 built : 1;
-  u8 pad8c[0xb8 - 0x8c];
-  TechnoHoldPlayer *partner; // 0xb8
-  u8 padbc[0xc4 - 0xbc];
-  f32 range; // 0xc4
-};
-struct TechnoHoldAnims {
-  u8 pad0[0xc];
-  i32 *anims; // 0x0c
-};
-struct TechnoHoldPad {
-  u32 pad0[2];
-  u32 pressed; // 0x08
-};
-struct TechnoHoldPlayer {
-  u8 pad0[8];
-  u8 anim_packet[0x50 - 8]; // 0x08
-  TechnoHoldAnims *model;   // 0x50
-  u8 pad54[0x5a - 0x54];
-  u16 angle;    // 0x5a
-  nuvec_s feet; // 0x5c
-  u8 pad68[0x80 - 0x68];
-  nuvec_s pos; // 0x80
-  u8 pad8c[0x19c - 0x8c];
-  nuvec_s reach_pos; // 0x19c
-  u8 pad1a8[0x1b4 - 0x1a8];
-  nuvec_s kill_pos; // 0x1b4
-  u8 pad1c0[0x1dc - 0x1c0];
-  f32 radius; // 0x1dc
-  u8 pad1e0[0x1fc - 0x1e0];
-  u8 flags1fc; // 0x1fc
-  u8 pad1fd[0x24c - 0x1fd];
-  i8 player; // 0x24c
-  u8 b24d;   // 0x24d
-  u8 pad24e[0x257 - 0x24e];
-  u8 dead; // 0x257
-  u8 pad258[0x290 - 0x258];
-  char name[0x94c - 0x290]; // 0x290
-  nuvec_s start_pos;        // 0x94c
-  u8 pad958[0x98c - 0x958];
-  f32 timer; // 0x98c
-  u8 pad990[0x998 - 0x990];
-  f32 duration; // 0x998
-  u8 pad99c[0x9b8 - 0x99c];
-  TechnoHoldTarget *build;  // 0x9b8
-  TechnoHoldTarget *techno; // 0x9bc
-  u8 pad9c0[0x9ca - 0x9c0];
-  u16 start_angle; // 0x9ca
-  u8 pad9cc[0x9d0 - 0x9cc];
-  i16 action; // 0x9d0
-  u8 pad9d2[0x9d9 - 0x9d2];
-  u8 step; // 0x9d9
-  u8 pad9da;
-  i8 context; // 0x9db
-  u8 pad9dc[0x9e4 - 0x9dc];
-  u32 flags9e4; // 0x9e4
-  u8 pad9e8[0xb64 - 0x9e8];
-  void *fb64; // 0xb64
-  u8 padb68[0xb82 - 0xb68];
-  u8 b82; // 0xb82
-  u8 padb83[0x112c - 0xb83];
-  TechnoHoldPad *pad; // 0x112c
-  u8 pad1130[0x140c - 0x1130];
-  u32 flags140c; // 0x140c
-  u8 pad1410[0x1414 - 0x1410];
-  u32 flags1414;     // 0x1414
-  u32 bits1418 : 21; // 0x1418
-  u32 near_techno : 1;
-  u32 bits1418b : 10;
-  u8 pad141c[0x1420 - 0x141c];
-  u8 b1420; // 0x1420
-  u8 pad1421[0x1544 - 0x1421];
-  f32 f1544; // 0x1544
-  u8 pad1548[0x15b0 - 0x1548];
-  i16 character; // 0x15b0
-  u8 pad15b2[0x1640 - 0x15b2];
-  i16 hold_action; // 0x1640
-};
 struct TechnoHoldEffect {
   i32 id;
   i32 unk[4];
@@ -887,7 +753,7 @@ i32 Technos_Load(void *world_ptr, void *unused) {
       if (world->technos[i].type == NULL)
         world->technos[i].type = *g_unk0095fb48;
       if (version >= 2) {
-        world->technos[i].b83 = EdFileReadChar();
+        world->technos[i].target_mode = EdFileReadChar();
         EdFileRead(world->technos[i].name9c, EdFileReadInt());
         NuStrCpy(world->technos[i].name8c, world->technos[i].name9c);
         if (version >= 3) {
@@ -1079,7 +945,7 @@ void Technos_EarlyUpdate(Unk5a7010World *world) {
       t->b2 = 0;
       t->b5 = 0;
       t->f74 = 0.0f;
-      t->p70 = 0;
+      t->user = 0;
     }
     GameObject_s *o = (GameObject_s *)Obj;
     for (i = 0; i < HIGHGAMEOBJECT; i++, o++)
@@ -1090,8 +956,8 @@ void Technos_EarlyUpdate(Unk5a7010World *world) {
           o->character_context == LEGOCONTEXT_TECHNO) {
         TECHNO *tech = (TECHNO *)o->context_object;
         if (tech) {
-          tech->p70 = o;
-          if (tech->b83 == 1 && tech->pb8)
+          tech->user = o;
+          if (tech->target_mode == 1 && tech->pb8)
             tech->pb8->flags1418 |= 0x2000000;
         }
       }
@@ -1288,29 +1154,31 @@ f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 
 // FUNCTION: LEGOBATMAN 0x005a7970
-i32 FUN_005a7970(Unk5a7970Obj *obj, i32 anim, f32 *out) {
-  if (LEGOCONTEXT_TECHNO != -1 && obj->f9db == LEGOCONTEXT_TECHNO &&
-      obj->ent != 0 && anim != -1 && obj->f9d0 == anim &&
-      AnimPlaying((ANIMPACKET_s *)obj->packet, anim, 0, 0) != 0) {
+i32 FUN_005a7970(GameObject_s *obj, i32 anim, f32 *out) {
+  if (LEGOCONTEXT_TECHNO != -1 &&
+      obj->character_context == LEGOCONTEXT_TECHNO && obj->techno != 0 &&
+      anim != -1 && obj->context_animation == anim &&
+      AnimPlaying((ANIMPACKET_s *)obj->anim_packet, anim, 0, 0) != 0) {
     i32 kind = -1;
-    Unk5a7970Gz *gz = obj->ent->gz;
-    if (gz != 0 && obj->ent->f83 == 3 && gz->type == obstacle_gizmotype_id) {
-      kind = *(i32 *)(gz->vt->f34 + 0x18);
+    GIZMO_s *gz = obj->techno->gizmo;
+    if (gz != 0 && obj->techno->target_mode == 3 &&
+        gz->type_id == obstacle_gizmotype_id) {
+      kind = *(i32 *)(((Unk5a7970Vt *)gz->object)->f34 + 0x18);
     }
-    f32 val = obj->ent->f74;
+    f32 val = obj->techno->f74;
     *out = val;
-    if (!(obj->ent->f8b & 0x20)) {
-      if (val < 0.0f ? (kind == 0 || (obj->ent->f84 & 1))
+    if (!(obj->techno->b5)) {
+      if (val < 0.0f ? (kind == 0 || (obj->techno->i84 & 1))
                      : (val > 0.0f && kind == 2)) {
-        PlaySfxById(obj->ent->anim->sfx, &obj->ent->pos);
+        PlaySfxById(obj->techno->type->sfx, &obj->techno->position);
         if (ParticlesPerSecond(NuFabs(*out) * 2.5, FRAMETIME) > 0) {
-          NewBuzzFrames((nupad_s *)(*obj->pad), 1, 0);
+          NewBuzzFrames((nupad_s *)(obj->p112c->pad), 1, 0);
         } else {
           *out = 0.0f;
         }
       }
     }
-    if (obj->ent->anim->flags12 & 4) {
+    if (obj->techno->type->flags & 4) {
       *out = -*out;
     }
     if (*out < -1.0f) {
@@ -1727,8 +1595,8 @@ ADDGIZMOTYPE *Technos_RegisterGizmo(i32 type_id) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005a8400
-void FUN_005a8400(TechnoHoldWorld *world, TechnoHoldPlayer *player) {
-  TechnoHoldTarget *techno;
+void FUN_005a8400(TechnoHoldWorld *world, GameObject_s *player) {
+  TECHNO_s *techno;
   nuvec_s delta;
   f32 dist;
   f32 radius;
@@ -1738,15 +1606,16 @@ void FUN_005a8400(TechnoHoldWorld *world, TechnoHoldPlayer *player) {
   }
   u32 was_near = player->near_techno;
   player->near_techno = 0;
-  if (player->context == LEGOCONTEXT_TECHNO) {
-    if (!(player->flags1fc & 0x80)) {
+  if (player->character_context == LEGOCONTEXT_TECHNO) {
+    if (!(player->b1fc & 0x80)) {
       Unk5a78f0((Unk5a78f0Obj *)player);
       return;
     }
     if (player->techno != NULL) {
-      player->timer += FRAMETIME;
-      dist = NuVecDistSqr((nuvec_s *)(char *)&player->reach_pos,
-                          (nuvec_s *)(char *)&player->techno->stand_pos, 0);
+      player->context_timer += FRAMETIME;
+      dist =
+          NuVecDistSqr((nuvec_s *)(char *)&player->lower_position,
+                       (nuvec_s *)(char *)&player->techno->ground_position, 0);
       radius = (f32)(player->radius + 0.25);
       if ((player->techno != NULL && (player->techno->type->flags & 0x80)) ||
           !(dist > radius * radius)) {
@@ -1755,98 +1624,98 @@ void FUN_005a8400(TechnoHoldWorld *world, TechnoHoldPlayer *player) {
           v.x = 0.0f;
           v.y = -0.15f;
           v.z = 0.0f;
-          NuVecRotateY(&v, &v, player->techno->angle);
-          NuVecAdd(&v, &v, &player->techno->pos);
-          player->angle = player->techno->angle;
-          switch (player->step) {
+          NuVecRotateY(&v, &v, (u16)player->techno->s7c);
+          NuVecAdd(&v, &v, &player->techno->position);
+          player->movement_facing_angle = (u16)player->techno->s7c;
+          switch (player->context_phase) {
           case 0:
-            if (player->timer < player->duration) {
-              f32 ratio = player->timer / player->duration;
-              player->feet.x =
-                  (v.x - player->start_pos.x) * ratio + player->start_pos.x;
-              player->feet.z =
-                  (v.z - player->start_pos.z) * ratio + player->start_pos.z;
-              player->feet.y = (f32)(NuSinApprox((i32)(ratio * 32768.0)) * 0.5 +
-                                     (f32)((v.y - player->start_pos.y) * ratio +
-                                           player->start_pos.y));
+            if (player->context_timer < player->context_duration) {
+              f32 ratio = player->context_timer / player->context_duration;
+              player->position.x = (v.x - player->external_force.x) * ratio +
+                                   player->external_force.x;
+              player->position.z = (v.z - player->external_force.z) * ratio +
+                                   player->external_force.z;
+              player->position.y =
+                  (f32)(NuSinApprox((i32)(ratio * 32768.0)) * 0.5 +
+                        (f32)((v.y - player->external_force.y) * ratio +
+                              player->external_force.y));
               break;
             }
-            player->feet = v;
-            player->action = player->techno->type->action;
-            if (!(player->timer > player->duration + 0.5)) {
+            player->position = v;
+            player->context_animation = player->techno->type->animation;
+            if (!(player->context_timer > player->context_duration + 0.5)) {
               break;
             }
-            player->step = 1;
+            player->context_phase = 1;
           case 1:
-            player->feet = v;
+            player->position = v;
             break;
           }
         }
-        if (player->techno->partner != NULL &&
-            player->techno->partner->dead == 0) {
-          if (NuVecDist(&player->techno->pos,
+        if (player->techno->pb8 != NULL && (u8)player->techno->pb8->b257 == 0) {
+          if (NuVecDist(&player->techno->position,
                         (nuvec_s *)FUN_005a7dd0((char *)player->techno),
-                        &delta) > player->techno->range) {
+                        &delta) > player->techno->fc4) {
             techno = player->techno;
             nuvec_s *pos = FUN_00447740(
                 *(char **)((char *)WorldInfo_CurrentlyActive() + 0x2bf8),
-                techno->partner->name);
-            techno->partner->flags140c |= 0x1000000;
-            AddVariableShotDebrisEffect(world->effects->list[g_unk00966624].id,
-                                        (nuvec_s *)&techno->partner->pos.x, 1,
-                                        0, 0);
-            Detonate((nuvec_s *)&techno->partner->pos.x, 7, 1.0f);
-            KillGameObject((GameObject_s *)techno->partner, 4, 0);
-            techno->partner->kill_pos = *pos;
-            techno->partner->f1544 = 1.0f;
-            techno->partner->flags1414 |= 0x4000000;
+                (char *)techno->pb8->process290);
+            techno->pb8->flags140c |= 0x1000000;
+            AddVariableShotDebrisEffect(
+                world->effects->list[g_unk00966624].id,
+                (nuvec_s *)&techno->pb8->collision_position.x, 1, 0, 0);
+            Detonate((nuvec_s *)&techno->pb8->collision_position.x, 7, 1.0f);
+            KillGameObject((GameObject_s *)techno->pb8, 4, 0);
+            techno->pb8->last_safe_position = *pos;
+            techno->pb8->f1544 = 1.0f;
+            techno->pb8->flags1414 |= 0x4000000;
             return;
           }
         }
-        player->techno->player = player;
-        player->techno->near_player = 1;
-        if (player->model->anims[player->action] != 0 &&
-            AnimPlaying((ANIMPACKET_s *)player->anim_packet, player->action, 1,
-                        0) == 0) {
+        player->techno->user = player;
+        player->techno->b2 = 1;
+        if (player->p50->animations[player->context_animation] != 0 &&
+            AnimPlaying((ANIMPACKET_s *)player->anim_packet,
+                        player->context_animation, 1, 0) == 0) {
           return;
         }
-        GameAudio_PlaySfx(0xb3, &player->pos, 0, 0);
-        if (!(player->pad->pressed & g_unk0095f734)) {
+        GameAudio_PlaySfx(0xb3, &player->collision_position, 0, 0);
+        if (!(player->p112c->buttons_pressed & g_unk0095f734)) {
           techno = player->techno;
           if (GizTechno_CanUseTechno((GameObject_s *)player,
                                      (TECHNO_s *)techno) &&
-              techno->in_use) {
+              techno->active) {
             FUN_005a6750((char *)techno, (char *)((i32)player));
             return;
           }
         }
-        if (player->techno->camera_time > 0.0f) {
+        if (player->techno->f6c > 0.0f) {
           GameCam_Blend(GameCam, 0.75f, 0.0f, 1);
         }
         Unk5a78f0((Unk5a78f0Obj *)player);
         return;
       }
     }
-    player->context = -1;
+    player->character_context = -1;
     return;
   }
   radius = (f32)(player->radius + 0.25);
   near_radius = (f32)(radius * 2.5);
   if (((i32 (*)(void *, i32))IsUnk0062bf50Clear)(player, 0x20)) {
-    techno = (TechnoHoldTarget *)FindNearestTechno(
-        (Unk5a7140World *)world, &player->reach_pos.x,
-        (TechnoViewWorld *)player, &dist);
+    techno = (TECHNO_s *)FindNearestTechno((Unk5a7140World *)world,
+                                           &player->lower_position.x,
+                                           (TechnoViewWorld *)player, &dist);
     if (techno != NULL && dist < near_radius * near_radius) {
-      techno->near_player = 1;
+      techno->b2 = 1;
       player->near_techno = 1;
-      if (!techno->built && techno->near_player &&
+      if (!techno->done && techno->b2 &&
           (PlayerItems_GetAllCarriedItemFlags((GameObject_s *)player) &
            0x200) &&
           !was_near) {
         Unk_005f40d0((u8 *)player, 0x200, 0, 1, 0);
       }
       if (dist < radius * radius) {
-        if (techno->built) {
+        if (techno->done) {
           if (Unk5a7b30((Unk5a7b30Obj *)techno)) {
             FUN_0062c880((char *)player, (i32)techno, 0x20);
           }
@@ -1857,69 +1726,69 @@ void FUN_005a8400(TechnoHoldWorld *world, TechnoHoldPlayer *player) {
       }
     }
   }
-  if (player->fb64 != NULL && player->b82 == 0x20) {
-    techno = (TechnoHoldTarget *)FUN_0062c4c0((struct Unk0062c4c0Obj *)player);
-    if (techno != NULL && player->b24d != 0 &&
+  if (player->queued_glow != NULL && player->queued_type == 0x20) {
+    techno = (TECHNO_s *)FUN_0062c4c0((struct Unk0062c4c0Obj *)player);
+    if (techno != NULL && (u8)player->ground_flags != 0 &&
         ObjLandReady((GameObject_s *)player)) {
-      dist = NuVecDistSqr((nuvec_s *)(char *)&player->reach_pos,
-                          (nuvec_s *)(char *)&techno->stand_pos, 0);
-      if (techno->built && dist < radius * radius &&
-          ((player->pad->pressed & g_unk0095f730) || player->b1420 == 2)) {
+      dist = NuVecDistSqr((nuvec_s *)(char *)&player->lower_position,
+                          (nuvec_s *)(char *)&techno->ground_position, 0);
+      if (techno->done && dist < radius * radius &&
+          ((player->p112c->buttons_pressed & g_unk0095f730) ||
+           player->use_action == 2)) {
         if (Unk5a7b30((Unk5a7b30Obj *)techno)) {
-          player->context = (i8)LEGOCONTEXT_TECHNO;
+          player->character_context = (i8)LEGOCONTEXT_TECHNO;
           player->techno = techno;
-          player->action = techno->type->action;
+          player->context_animation = techno->type->animation;
           if (techno->type->flags & 0x80) {
-            player->action = player->hold_action;
-            player->step = 0;
-            player->duration =
-                AnimDuration(player->character, player->action, 0.0f, 0.0f, 1);
-            player->start_pos = player->feet;
-            player->start_angle = player->techno->angle;
+            player->context_animation = player->jump_animation;
+            player->context_phase = 0;
+            player->context_duration = AnimDuration(
+                player->character_id, player->context_animation, 0.0f, 0.0f, 1);
+            player->external_force = player->position;
+            player->start_angle = (u16)player->techno->s7c;
           } else {
-            player->step = 1;
+            player->context_phase = 1;
           }
-          player->timer = 0.0f;
-          player->techno->player = player;
-          player->angle = player->techno->angle;
-          if (player->techno->camera_time > 0.0f) {
+          player->context_timer = 0.0f;
+          player->techno->user = player;
+          player->movement_facing_angle = (u16)player->techno->s7c;
+          if (player->techno->f6c > 0.0f) {
             GameCam_Blend(GameCam, 0.75f, 0.0f, 1);
           }
-          if (player->player == 0 || player->player == 1) {
-            g_unk00a97dbc[player->player] = 0.0f;
+          if (player->b24c == 0 || player->b24c == 1) {
+            g_unk00a97dbc[player->b24c] = 0.0f;
           }
-          player->timer = 0.0f;
-          player->flags9e4 &= ~0x200000;
-          if (player->techno->kind == 2) {
-            if (player->flags1fc & 0x80) {
+          player->context_timer = 0.0f;
+          player->context_variant_flags &= ~0x200000;
+          if (player->techno->b82 == 2) {
+            if (player->b1fc & 0x80) {
               Hint_SetComplete(g_unk00960dfc);
             }
-            if (!(techno->type->flags & 0x40) &&
-                (player->techno->flags84 & 4)) {
-              player->flags9e4 |= 0x200000;
+            if (!(techno->type->flags & 0x40) && (player->techno->i84 & 4)) {
+              player->context_variant_flags |= 0x200000;
             }
           }
         } else {
-          GameAudio_PlaySfx(0x45, &techno->pos, 0, 0);
+          GameAudio_PlaySfx(0x45, &techno->position, 0, 0);
         }
-      } else if ((player->pad->pressed & g_unk0095f730) && !techno->built &&
-                 techno->near_player &&
+      } else if ((player->p112c->buttons_pressed & g_unk0095f730) &&
+                 !techno->done && techno->b2 &&
                  (PlayerItems_GetAllCarriedItemFlags((GameObject_s *)player) &
                   0x200)) {
         u8 *item = Unk_005f40d0((u8 *)player, 0x200, 0, 1, 1);
         if (item != NULL) {
-          player->context = (i8)g_unk00960550;
-          player->step = 7;
-          player->techno = (TechnoHoldTarget *)item;
-          player->build = techno;
-          player->action = g_unk00961acc;
-          player->start_pos = techno->stand_pos;
-          player->angle = techno->angle;
-          f32 duration =
-              AnimDuration(player->character, player->action, 0.0f, 0.0f, 1);
-          player->timer = duration;
+          player->character_context = (i8)g_unk00960550;
+          player->context_phase = 7;
+          player->techno = (TECHNO_s *)item;
+          player->p9b8 = techno;
+          player->context_animation = g_unk00961acc;
+          player->external_force = techno->ground_position;
+          player->movement_facing_angle = (u16)techno->s7c;
+          f32 duration = AnimDuration(player->character_id,
+                                      player->context_animation, 0.0f, 0.0f, 1);
+          player->context_timer = duration;
           if (duration <= 0.0f) {
-            player->timer = 0.5f;
+            player->context_timer = 0.5f;
           }
         }
       }

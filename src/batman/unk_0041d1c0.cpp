@@ -7722,7 +7722,7 @@ void Players_Init() {
           SetHitPoints((GameObject_s *)object,
                        PlayerProgress[object->b24c].hitpoints);
           i32 slot = object->b24c;
-          object->hat = (void *)PlayerProgress[slot].attract_count;
+          object->hat = (Unk_GameObject54 *)PlayerProgress[slot].attract_count;
           object->s15ac = PlayerProgress[slot].helmet;
           object->powerup_time = PlayerProgress[slot].powerup_time;
           object->p1144 = (struct Unk_GameObject1144 *)g_unk009c5880[slot];

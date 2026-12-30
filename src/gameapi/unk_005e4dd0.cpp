@@ -479,23 +479,6 @@ struct GameObject_s;
 void Player_ClearContext(struct GameObject_s *obj, i32 mode);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-struct Unk5e5850Obj {
-  char pad0[0x80];
-  nuvec_s v80; // 0x80
-  char pad8c[0x1fc - 0x8c];
-  u8 b1fc; // 0x1fc
-  char pad1fd[0x9bc - 0x1fd];
-  TUBE *link; // 0x9bc
-  i32 i9c0;   // 0x9c0
-  i32 i9c4;   // 0x9c4
-  char pad9c8[0x9db - 0x9c8];
-  signed char slot; // 0x9db
-  char pad9dc[0x131c - 0x9dc];
-  u8 b131c; // 0x131c
-  char pad131d[0x1418 - 0x131d];
-  u32 flags1418; // 0x1418
-};
-
 struct HeadCharInfo {
   u32 pad0[2];
   u64 flags; // 0x08
@@ -836,27 +819,28 @@ i32 BitsObj005e57f0Test(BitsObj005e57f0 *o, i32 idx) {
 
 // FUNCTION: LEGOBATMAN 0x005e5850
 void FUN_005e5850(GameObject_s *obj_, WORLDINFO_s *world) {
-  Unk5e5850Obj *obj = (Unk5e5850Obj *)obj_;
+  GameObject_s *obj = (GameObject_s *)obj_;
   i32 i;
   if (obj == 0 || (obj->flags1418 & 0x8000000) != 0) {
     return;
   }
-  if (g_unk00960478 != -1 && obj->slot == g_unk00960478 && obj->link != 0) {
-    if (FUN_005e5570((Unk5e5570Obj *)obj, obj->link, 0, 0) == 0) {
-      obj->link = 0;
+  if (g_unk00960478 != -1 && obj->character_context == g_unk00960478 &&
+      obj->tube != 0) {
+    if (FUN_005e5570((Unk5e5570Obj *)obj, obj->tube, 0, 0) == 0) {
+      obj->tube = 0;
     }
     return;
   }
   if (g_unk00960474 == -1) {
     return;
   }
-  if (obj->slot == g_unk00960474) {
-    if (FUN_005e5570((Unk5e5570Obj *)obj, obj->link, 0, 0) == 0) {
-      obj->slot = -1;
+  if (obj->character_context == g_unk00960474) {
+    if (FUN_005e5570((Unk5e5570Obj *)obj, obj->tube, 0, 0) == 0) {
+      obj->character_context = -1;
     }
     return;
   }
-  if ((((HeadCharInfo *)CInfo)[obj->slot].flags & 0x400000) != 0) {
+  if ((((HeadCharInfo *)CInfo)[obj->character_context].flags & 0x400000) != 0) {
     return;
   }
   TUBE *t = world->tubes;
@@ -864,22 +848,24 @@ void FUN_005e5850(GameObject_s *obj_, WORLDINFO_s *world) {
     for (i = 0; i < world->tube_count; i++, t++) {
       if (t->visible && t->active && !t->b2 &&
           (FUN_005e5570((Unk5e5570Obj *)obj, t, 0, 0) != 0 ||
-           (obj->i9c0 == 5 && obj->i9c4 != 0))) {
+           (obj->i9c0 == 5 && obj->p9c4 != 0))) {
         g_unk00ac74fc = 0;
-        if (!t->b5 && g_unk00960478 != -1 && obj->slot == g_unk00960478) {
-          obj->link = t;
+        if (!t->b5 && g_unk00960478 != -1 &&
+            obj->character_context == g_unk00960478) {
+          obj->tube = t;
           g_unk00ac74fc = 1;
           return;
         }
         Player_ClearContext((struct GameObject_s *)obj, 0);
-        obj->link = t;
-        if (g_unk00ac74fc != 0 || (!t->b4 && obj->slot != g_unk0096058c)) {
-          obj->slot = (u8)g_unk00960474;
-          obj->b131c = 0;
+        obj->tube = t;
+        if (g_unk00ac74fc != 0 ||
+            (!t->b4 && obj->character_context != g_unk0096058c)) {
+          obj->character_context = (u8)g_unk00960474;
+          obj->jump_variant_state = 0;
         }
         if ((obj->b1fc & 0x80) != 0 && t->f40 == 0.0f) {
           t->f40 = 4.0f;
-          GameAudio_PlaySfx(6, &obj->v80, 0, 0);
+          GameAudio_PlaySfx(6, &obj->collision_position, 0, 0);
         }
         return;
       }

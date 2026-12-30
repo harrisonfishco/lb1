@@ -2,7 +2,9 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gameobject1144_unk.h"
 #include "../gameapi/gameobject_unk.h"
+#include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
@@ -1144,63 +1146,13 @@ void NewRumble(nupad_s *pad, float strength, i32);
 void NewBuzz(nupad_s *pad, float duration, i32);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-struct SignalSuit {
-  u8 pad0[0x44];
-  u32 character_flags; // 0x44
-  u8 pad48[0x50 - 0x48];
-};
 struct SignalSuitTable {
-  SignalSuit *items;
+  Unk_GameObject1144 *items;
   i32 count;
-};
-struct SignalMoveModel {
-  u8 pad0[0xc];
-  void **animations; // 0x0c
 };
 struct SignalContextInfo {
   u8 pad0[8];
   u64 flags; // 0x08
-};
-struct SignalPad {
-  nupad_s *nupad;
-};
-struct SignalObject {
-  u8 pad0[0x50];
-  SignalMoveModel *model; // 0x50
-  u8 pad54[0x80 - 0x54];
-  nuvec_s position; // 0x80
-  u8 pad8c[0x1fc - 0x8c];
-  u32 flags1fc; // 0x1fc
-  u8 pad200[0x246 - 0x200];
-  u16 h246; // 0x246
-  u8 pad248[0x24d - 0x248];
-  u8 f24d; // 0x24d
-  u8 pad24e[0x48c - 0x24e];
-  u32 capabilities; // 0x48c
-  u8 pad490[0x98c - 0x490];
-  f32 context_timer; // 0x98c
-  u8 pad990[0x998 - 0x990];
-  f32 context_duration; // 0x998
-  u8 pad99c[0x9bc - 0x99c];
-  SIGNAL *signal; // 0x9bc
-  u8 pad9c0[0x9c4 - 0x9c0];
-  SIGNAL *f9c4; // 0x9c4
-  u8 pad9c8[0x9ca - 0x9c8];
-  u16 h9ca; // 0x9ca
-  u8 pad9cc[0x9d0 - 0x9cc];
-  i16 context_animation; // 0x9d0
-  u8 pad9d2[0x9db - 0x9d2];
-  signed char context; // 0x9db
-  u8 pad9dc[0x9e4 - 0x9dc];
-  u32 context_flags; // 0x9e4
-  u8 pad9e8[0x112c - 0x9e8];
-  SignalPad *pad; // 0x112c
-  u8 pad1130[0x1144 - 0x1130];
-  SignalSuit *suit; // 0x1144
-  u8 pad1148[0x15b0 - 0x1148];
-  i16 character_id; // 0x15b0
-  u8 pad15b2[0x15b8 - 0x15b2];
-  i16 platform_id; // 0x15b8
 };
 
 // GLOBAL: LEGOBATMAN 0x00aca450
@@ -1211,10 +1163,10 @@ extern CHARCONTEXTINFO_s *CInfo;
 
 // FUNCTION: LEGOBATMAN 0x004f2340
 void Signal_MoveCode(char *world, GameObject_s *object_) {
-  SignalObject *object = (SignalObject *)object_;
-  if (object->context == 0x4c) {
+  GameObject_s *object = (GameObject_s *)object_;
+  if (object->character_context == 0x4c) {
     f32 *animation_time = 0;
-    if (object->model->animations[object->context_animation] == 0 ||
+    if (object->p50->animations[object->context_animation] == 0 ||
         (animation_time = AnimPlaying((ANIMPACKET_s *)((char *)object + 8),
                                       object->context_animation, 1, 0)) != 0) {
       i32 exchange = 0;
@@ -1222,13 +1174,14 @@ void Signal_MoveCode(char *world, GameObject_s *object_) {
       f32 elapsed = object->context_timer + FRAMETIME;
       object->context_timer = elapsed;
       if (elapsed >= object->context_duration) {
-        object->context = -1;
-        if ((object->context_flags & 0x40) == 0) {
+        object->character_context = -1;
+        if ((object->context_variant_flags & 0x40) == 0) {
           exchange = 1;
         }
         Unk005cf920((char *)object);
-      } else if ((object->context_flags & 0x40) == 0 && animation_time != 0) {
-        f32 frame = AnimListFrame((CHARACTERMODEL_s *)object->model,
+      } else if ((object->context_variant_flags & 0x40) == 0 &&
+                 animation_time != 0) {
+        f32 frame = AnimListFrame((CHARACTERMODEL_s *)object->p50,
                                   object->context_animation, 0);
         if (frame >= 1.0f && *animation_time >= frame) {
           exchange = 1;
@@ -1236,33 +1189,33 @@ void Signal_MoveCode(char *world, GameObject_s *object_) {
       }
       if (exchange != 0) {
         object->signal->b77_2 = 1;
-        object->context_flags |= 0x40;
-        object->capabilities &= ~object->suit->character_flags;
+        object->context_variant_flags |= 0x40;
+        object->capabilities &= ~object->p1144->character_flags;
         SIGNAL *signal = object->signal;
-        SignalSuit *old_suit = object->suit;
-        object->suit = (SignalSuit *)signal->item8c;
+        Unk_GameObject1144 *old_suit = object->p1144;
+        object->p1144 = (Unk_GameObject1144 *)signal->item8c;
         signal->item8c = (char *)old_suit;
-        object->capabilities |= object->suit->character_flags;
+        object->capabilities |= object->p1144->character_flags;
         for (i32 i = 0; i < ((SignalSuitTable *)(char **)g_itemTable)->count;
              i++) {
-          if (object->suit ==
+          if (object->p1144 ==
               &((SignalSuitTable *)(char **)g_itemTable)->items[i]) {
             g_itemMask |= 1 << i;
             break;
           }
         }
         Signal_ResetAnim((SignalAnimView *)object->signal);
-        NewBuzz(object->pad->nupad, 0.1f, 0);
-        NewRumble(object->pad->nupad, 0.4f, 0);
+        NewBuzz(object->p112c->pad, 0.1f, 0);
+        NewRumble(object->p112c->pad, 0.4f, 0);
       }
-      if ((object->context_flags & 0x40) == 0) {
-        NewRumble(object->pad->nupad,
+      if ((object->context_variant_flags & 0x40) == 0) {
+        NewRumble(object->p112c->pad,
                   (f32)(qrand() * (f64)(1.0f / 65535.0f) * (f64)0.4f), 0);
       }
     }
   }
   f32 distance;
-  SIGNAL *signal = (SIGNAL *)FUN_004f11a0(world, &object->position,
+  SIGNAL *signal = (SIGNAL *)FUN_004f11a0(world, &object->collision_position,
                                           (char *)object, &distance, 0);
   if (signal != 0 && distance <= 0.49000006914138794) {
     if (PlayerTargetCheck((GameObject_s *)object, (PlayerCheckB *)signal) ==
@@ -1276,24 +1229,26 @@ void Signal_MoveCode(char *world, GameObject_s *object_) {
       }
     } else if (object->flags1fc & 0x80) {
       if (!NetCharMatches((NetCharView *)object, 0x4c) ||
-          object->f9c4 != signal) {
+          object->p9c4 != signal) {
         if (!(distance < 0.1224999949336052) &&
-            !(object->f24d != 0 &&
-              object->platform_id == signal->platform_id)) {
+            !(object->ground_flags != 0 &&
+              object->s15b8 == signal->platform_id)) {
           return;
         }
-        if (object->f24d != 0 && object->platform_id != signal->platform_id) {
+        if (object->ground_flags != 0 && object->s15b8 != signal->platform_id) {
           return;
         }
-        if (object->context == 0x4c || object->context == 0x1f ||
-            object->context == 0x2b || object->context == 0x4b ||
-            (((SignalContextInfo *)CInfo)[object->context].flags & 0x800) !=
-                0) {
+        if (object->character_context == 0x4c ||
+            object->character_context == 0x1f ||
+            object->character_context == 0x2b ||
+            object->character_context == 0x4b ||
+            (((SignalContextInfo *)CInfo)[object->character_context].flags &
+             0x800) != 0) {
           return;
         }
       }
       object->context_timer = 0.0f;
-      object->context = 0x4c;
+      object->character_context = 0x4c;
       object->signal = signal;
       object->context_animation = 0x96;
       object->context_duration =
@@ -1301,9 +1256,9 @@ void Signal_MoveCode(char *world, GameObject_s *object_) {
       if (object->context_duration <= 0.0f) {
         object->context_duration = 1.0f;
       }
-      object->context_flags &= ~0x40;
-      object->h9ca = object->h246;
-      GameAudio_PlaySfx(0x79, &object->position, 0, 0);
+      object->context_variant_flags &= ~0x40;
+      object->start_angle = object->movement_angle;
+      GameAudio_PlaySfx(0x79, &object->collision_position, 0, 0);
     }
   }
 }

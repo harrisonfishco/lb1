@@ -3,6 +3,7 @@
 
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
@@ -368,8 +369,8 @@ extern ZooDState g_unk009cea80;
 struct AILOCATORSET_s;
 
 struct Unk004fdce0Bolt;
-struct bolt_s *Bolt_Add(struct BoltObj_s *owner, NUVEC *position, NUMTX *matrix,
-                        i32 type_id, u32 hit_flags);
+struct bolt_s *Bolt_Add(struct GameObject_s *owner, NUVEC *position,
+                        NUMTX *matrix, i32 type_id, u32 hit_flags);
 // GLOBAL: LEGOBATMAN 0x009ce7b0
 extern Unk004fdce0Bolt *g_unk009ce7b0;
 // GLOBAL: LEGOBATMAN 0x009ce7b4
@@ -1165,34 +1166,15 @@ void FUN_00504300(void) {
   }
 }
 
-struct Unk00504390Info {
-  u8 pad00[0x18];
-  i32 i18; // 0x18
-};
-struct Unk00504390Obj {
-  u8 pad00[0x50];
-  Unk00504390Info *info; // 0x50
-  u8 pad54[0x9db - 0x54];
-  i8 state; // 0x9db
-  u8 pad9dc[0xc08 - 0x9dc];
-  nuvec_s pos; // 0xc08
-  u8 padc14[0x1418 - 0xc14];
-  u32 flags; // 0x1418
-};
-struct Unk00504390Out {
-  u8 pad00[0x10];
-  nuvec_s pos; // 0x10
-};
-
 // FUNCTION: LEGOBATMAN 0x00504390
-void FUN_00504390(Unk00504390Obj *obj, Unk00504390Out *out) {
+void FUN_00504390(GameObject_s *obj, AILOCATOR_s *out) {
   if (obj != NULL) {
-    if (obj->info->i18 != 0) {
-      out->pos = obj->pos;
+    if (obj->p50->locator_present[1] != 0) {
+      out->pos = *(nuvec_s *)&obj->locator_matrices[1].m30;
     }
-    if (obj->state == 0x17) {
-      obj->flags |= 8;
-      obj->state = -1;
+    if (obj->character_context == 0x17) {
+      obj->flags1418 |= 8;
+      obj->character_context = -1;
     }
   }
 }
@@ -1231,11 +1213,9 @@ void BotanicGardens_D_Update(WORLDINFO_s *world) {
     g_unk009c9fd0[2] = GetNamedGameObject(world->aisys, "Plant3");
   }
 
-  FUN_00504390((Unk00504390Obj *)(*(GameObject_s **)g_unk009c9fd0),
-               (Unk00504390Out *)mouth1);
-  FUN_00504390((Unk00504390Obj *)(*(char **)&g_unk009c9fd0[1]),
-               (Unk00504390Out *)mouth2);
-  FUN_00504390((Unk00504390Obj *)g_unk009c9fd0[2], (Unk00504390Out *)mouth3);
+  FUN_00504390(*(GameObject_s **)g_unk009c9fd0, mouth1);
+  FUN_00504390(*(GameObject_s **)&g_unk009c9fd0[1], mouth2);
+  FUN_00504390((GameObject_s *)g_unk009c9fd0[2], mouth3);
 }
 
 // FUNCTION: LEGOBATMAN 0x00504680
@@ -1929,7 +1909,7 @@ struct Unk00506c50Anim {
 
 // FUNCTION: LEGOBATMAN 0x00506c50
 void FUN_00506c50(void) {
-  Unk00504390Out *out = (Unk00504390Out *)g_unk009ce988;
+  AILOCATOR_s *out = (AILOCATOR_s *)g_unk009ce988;
   if (out != NULL && g_unk009ce98c != NULL) {
     g_unk009ce864 = *(nuvec_s *)((u8 *)g_unk009ce98c + 0xc08);
     if (g_unk009ce864.z != 0.0f && g_unk009ce864.x != 0.0f) {

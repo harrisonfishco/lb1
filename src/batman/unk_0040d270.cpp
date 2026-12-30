@@ -368,13 +368,13 @@ static i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
                               *(f32 *)((char *)batarang + 0xe0)) < (f64)0.1f &&
             Unk_Fabs_0040d7a0(detonator->screen_y -
                               *(f32 *)((char *)batarang + 0xe4)) < (f64)0.1f) {
-          distance = NuVecDistSqr((nuvec_s *)&detonator->v0c,
+          distance = NuVecDistSqr((nuvec_s *)&detonator->pos2,
                                   (nuvec_s *)&object->collision_position, 0);
           if (distance < selected_distance) {
             selected_distance = distance;
             selected = detonator;
             selected_type = 1;
-            selected_position = detonator->v0c;
+            selected_position = detonator->pos2;
             platform = -1;
           }
         }
@@ -1176,41 +1176,20 @@ i32 Batarang_UpdateHint(void *hint) {
 }
 void KeepPointOnScreen(NUVEC *position, NUVEC *velocity);
 
-struct Unk40f840Obj {
-  char pad0[0x50];
-  char *f50;
-  char *f54;
-  char pad58[0x98c - 0x58];
-  f32 f98c;
-  char pad990[0x9d0 - 0x990];
-  i16 f9d0;
-  char pad9d2[0x9d7 - 0x9d2];
-  u8 f9d7;
-  char pad9d8;
-  u8 f9d9;
-  char pad9da;
-  char f9db;
-  char pad9dc[0x9e4 - 0x9dc];
-  u32 f9e4;
-  char pad9e8[0x1148 - 0x9e8];
-  char *f1148;
-  char pad114c[0x15b0 - 0x114c];
-  i16 f15b0;
-};
-
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 
 // FUNCTION: LEGOBATMAN 0x0040f840
-i32 Unk_0040f840(Unk40f840Obj *obj) {
+i32 Unk_0040f840(GameObject_s *obj) {
   char t;
-  if ((*(u32 *)(*(char **)(obj->f54 + 0x24) + 0x13c) & 0x20000000) == 0) {
+  if ((obj->p54->p24->flags13c & 0x20000000) == 0) {
     return 0;
   }
-  SelectModeValues(obj->f15b0, (i16 *)(obj->f1148 + 0x184),
-                   (i16 *)(obj->f1148 + 0x186));
-  if (((char *)WORLD->lev_objs)[*(i16 *)(obj->f1148 + 0x184) * 16 + 0xe] != 0) {
-    t = obj->f9db;
+  SelectModeValues(obj->character_id, (i16 *)((char *)obj->p1148 + 0x184),
+                   (i16 *)((char *)obj->p1148 + 0x186));
+  if (((char *)WORLD
+           ->lev_objs)[*(i16 *)((char *)obj->p1148 + 0x184) * 16 + 0xe] != 0) {
+    t = obj->character_context;
     if (t == 'F' || t == 'k' || t == 'l') {
       goto A;
     }
@@ -1220,35 +1199,36 @@ i32 Unk_0040f840(Unk40f840Obj *obj) {
     if (t == 'n' || t == 'o') {
     A:
       if (t != 'D' && t != 'n' && t != 'o') {
-        obj->f9db = 'k';
+        obj->character_context = 'k';
         goto done;
       }
     N:
-      obj->f9db = 'n';
+      obj->character_context = 'n';
     } else {
-      obj->f9db = 'M';
+      obj->character_context = 'M';
     }
   done:
-    if (obj->f9db != 'n' && obj->f9db != 'o') {
-      obj->f9d0 = 0x90;
+    if (obj->character_context != 'n' && obj->character_context != 'o') {
+      obj->context_animation = 0x90;
     }
-    if (obj->f9db == 'k' && *(i32 *)(*(char **)(obj->f50 + 0xc) + 0x570) != 0) {
-      obj->f9d0 = 0x15c;
+    if (obj->character_context == 'k' && obj->p50->animations[0x15c] != 0) {
+      obj->context_animation = 0x15c;
     }
-    if (obj->f9db == 'n' && *(i32 *)(*(char **)(obj->f50 + 0xc) + 0x584) != 0) {
-      obj->f9d0 = 0x161;
+    if (obj->character_context == 'n' && obj->p50->animations[0x161] != 0) {
+      obj->context_animation = 0x161;
     }
-    obj->f98c = 0.0f;
-    obj->f9e4 = (obj->f9e4 & 0xfffffdff) | 0x20000;
-    obj->f9d9 = 0;
-    obj->f9d7 = 0;
-    *(Unk40f840Obj **)(obj->f1148 + 0x164) = obj;
-    *(u8 *)(obj->f1148 + 0x188) = 0;
+    obj->context_timer = 0.0f;
+    obj->context_variant_flags =
+        (obj->context_variant_flags & 0xfffffdff) | 0x20000;
+    obj->context_phase = 0;
+    obj->landing_followup = 0;
+    *(GameObject_s **)((char *)obj->p1148 + 0x164) = obj;
+    *(u8 *)((char *)obj->p1148 + 0x188) = 0;
     FUN_0040e670((char *)obj);
-    *(i32 *)(obj->f1148 + 0x178) = 0;
-    memset(obj->f1148 + 0xec, 0, 0x60);
-    KeepPointOnScreen((NUVEC *)(obj->f1148 + 0xe0),
-                      (NUVEC *)(obj->f1148 + 0x14c));
+    *(i32 *)((char *)obj->p1148 + 0x178) = 0;
+    memset((char *)obj->p1148 + 0xec, 0, 0x60);
+    KeepPointOnScreen((NUVEC *)((char *)obj->p1148 + 0xe0),
+                      (NUVEC *)((char *)obj->p1148 + 0x14c));
     return 1;
   }
   return 0;
@@ -1299,7 +1279,7 @@ extern u32 g_unk0095f72c;
 extern i32 g_unk009604e4;
 // GLOBAL: LEGOBATMAN 0x009604f0
 extern i32 g_unk009604f0;
-i32 Unk_0040f840(Unk40f840Obj *obj);
+i32 Unk_0040f840(GameObject_s *obj);
 void Unk_0040f480(WORLDINFO_s *sys_, Unk40f480Obj *obj);
 void FUN_0040e830(char *obj);
 static i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 a);
@@ -1325,7 +1305,7 @@ void FUN_0040fc20(GameObject_s *o_) {
   if (st == 0x50 || st == 0x6c || st == 0x6f) {
     OB(u32, 0x130c) |= 0x1000000;
     if (OB(f32, 0x1270) >= 0.25f) {
-      Unk_0040f840((Unk40f840Obj *)o);
+      Unk_0040f840((GameObject_s *)o);
     } else if (AnimPlaying((ANIMPACKET_s *)(o + 8), OB(i16, 0x9d0), 0, 0)) {
       if (*(f32 *)(OB(char *, 0x112c) + 0x28) > 0.0f && OB(u8, 0x9db) == 0x50) {
         OB(u8, 0x9db) = 0xff;
@@ -1333,7 +1313,7 @@ void FUN_0040fc20(GameObject_s *o_) {
         OB(f32, 0x98c) -= FRAMETIME;
         if (OB(f32, 0x98c) <= 0.0f) {
           if (*(u32 *)(OB(char *, 0x112c) + 4) & g_unk0095f72c) {
-            if (!Unk_0040f840((Unk40f840Obj *)o)) {
+            if (!Unk_0040f840((GameObject_s *)o)) {
               OB(f32, 0x1270) = 0.0f;
               OB(u8, 0x9db) = 0xff;
             }
@@ -1518,7 +1498,7 @@ void FUN_0040fc20(GameObject_s *o_) {
              OB(f32, 0x10f8) > 0.0f && OB(f32, 0x1270) >= 0.25f &&
              OB(u8, 0x24d) != 0 && ObjLandReady((GameObject_s *)o) &&
              (OB(f32, 0x1270) - FRAMETIME) < 0.25 &&
-             Unk_0040f840((Unk40f840Obj *)o)) {
+             Unk_0040f840((GameObject_s *)o)) {
     OB(u32, 0x130c) |= 0x1000000;
   }
 }
@@ -1789,7 +1769,7 @@ void FUN_00410fe0(char *pl) {
           FUN_0040eb00((Unk40eb00Plr *)e->owner, (i32)pos);
           o = e->owner;
           if (SB_AT(SB_AT(o, 0x112c, char *), 4, u32) & g_unk0095f72c) {
-            Unk_0040f840((Unk40f840Obj *)o);
+            Unk_0040f840((GameObject_s *)o);
           } else if (SB_AT(SB_AT(o, 0x112c, char *), 0x28, f32) == 0.0f) {
             u8 c = SB_AT(o, 0x9db, u8);
             if (c == 0xff ||

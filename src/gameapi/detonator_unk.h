@@ -9,18 +9,21 @@ struct GameObject_s;
 
 typedef struct DETONATOR_s {
   nuvec_s pos;  // 0x00
-  nuvec_s v0c;  // 0x0c
+  nuvec_s pos2; // 0x0c
   f32 screen_x; // 0x18
   f32 screen_y; // 0x1c
   u32 pad20;
-  GameObject_s *owner; // 0x24
-  u8 pad28;
-  u8 flags; // 0x29
-  u8 pad2a[0x30 - 0x2a];
-  f32 timer;               // 0x30
-  GameObject_s *character; // 0x34
-  void *node;              // 0x38
-  u32 pad3c[(0x5c - 0x3c) / 4];
+  GameObject_s *owner;        // 0x24
+  u8 type;                    // 0x28
+  u8 flags;                   // 0x29
+  u16 x_rotation;             // 0x2a
+  u16 y_rotation;             // 0x2c
+  u16 z_rotation;             // 0x2e
+  f32 timer;                  // 0x30
+  GameObject_s *character;    // 0x34
+  void *node;                 // 0x38
+  struct nugspline_s *spline; // 0x3c, start of a SPLINEPOS_s
+  u32 pad40[(0x5c - 0x40) / 4];
   u8 f5c; // 0x5c
   u8 pad5d[3];
 } DETONATOR_s;

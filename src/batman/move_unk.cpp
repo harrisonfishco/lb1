@@ -5575,7 +5575,7 @@ nuvec_s *FUN_0063a750(struct Unk63a750Obj *attacker,
                       struct Unk63a750Obj *target, f32 unused, f32 gap);
 void FUN_0063a620(char *obj);
 i32 NetCharMatches(struct NetCharView *p, i32 v);
-i32 Unk_0040f840(struct Unk40f840Obj *obj);
+i32 Unk_0040f840(struct GameObject_s *obj);
 void FUN_005a0200(char *obj);
 void GameCam_Blend(struct GAMECAMERA_s *camera, f32 a, f32 b, i32 c);
 struct CONTEXTOPPONENT_s;
@@ -5822,7 +5822,7 @@ static void FUN_004c2340(GameObject_s *obj, i32 pressed, i32 held,
           object->p1148 != NULL && object->p1148[0x189] == 0 &&
           object->b15c1 > 0 && (object->flags1310 & 0x20) != 0 &&
           object->draw_result != 0 && object->f10f8 > 0.0f) {
-        if (Unk_0040f840((struct Unk40f840Obj *)object)) {
+        if (Unk_0040f840((struct GameObject_s *)object)) {
           object->flags130c |= 0x1000000;
         }
       } else if (suppress_combo == 0 && !object->move.behind &&

@@ -1678,8 +1678,7 @@ static i32 FUN_00432310(i32 a, char **name) {
   return 0;
 }
 
-struct Unk40f840Obj;
-i32 Unk_0040f840(Unk40f840Obj *obj);
+i32 Unk_0040f840(GameObject_s *obj);
 
 // FUNCTION: LEGOBATMAN 0x00432330
 static i32 FUN_00432330(Unk432290Obj *obj) {
@@ -1687,7 +1686,7 @@ static i32 FUN_00432330(Unk432290Obj *obj) {
     return 1;
   }
   if ((obj->chr->data->flags & 0x20000000) != 0 &&
-      Unk_0040f840((Unk40f840Obj *)obj)) {
+      Unk_0040f840((GameObject_s *)obj)) {
     return 0;
   }
   return 2;
@@ -4719,7 +4718,7 @@ static i32 Unk_004334c0(void);
 static void FUN_00433e00(char *);
 void FUN_0040f1e0(void *);
 i32 FUN_0040e790(char *);
-i32 Unk_0040f840(struct Unk40f840Obj *obj);
+i32 Unk_0040f840(struct GameObject_s *obj);
 static void *FUN_00433f50(struct Unk433f50Obj *obj);
 static i32 Unk_00433870(void);
 static i32 Unk_00433860(void);

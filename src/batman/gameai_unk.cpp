@@ -65,23 +65,8 @@ struct UnkTargetView {
   u8 b24c; // 0x24c
 };
 
-struct Unk448a10Obj;
 struct Unk448a10Api {
-  Unk448a10Obj *owner; // 0x0
-};
-struct Unk448a10Obj {
-  char pad0[0x80];
-  nuvec_s collision_position; // 0x80
-  char pad8c[0x1fc - 0x8c];
-  u32 flags_1fc; // 0x1fc
-  char pad200[0x374 - 0x200];
-  Unk448a10Api *opponent; // 0x374
-  char pad378[0x1414 - 0x378];
-  u8 pad1414[2];
-  u8 flags_1416; // 0x1416 bit 0 = use one-at-once
-  char pad1417[0x15c8 - 0x1417];
-  u8 slot;
-  char pad15c9[0x1648 - 0x15c9];
+  GameObject_s *owner; // 0x0
 };
 struct Unk448a10Inner {
   char pad0[0x24c];
@@ -288,33 +273,6 @@ extern nuvec_s g_alertPosB;
 extern AiAlertObj *g_alertObjB;
 extern f32 g_alertTimerB;
 
-struct Unk443cf0Obj {
-  struct Inner {
-    char pad0[0x140c];
-    u32 f140c;
-    char pad1410[0x1464 - 0x1410];
-    f32 f1464;
-    char pad1468[4];
-    f32 f146c;
-  };
-  struct Mid {
-    char pad0[0x24];
-    struct {
-      char pad0[0x14c];
-      u32 f14c;
-    } *p24;
-  };
-  Inner *p0;
-  char pad4[0x54 - 4];
-  Mid *p54;
-  char pad58[0x1f8 - 0x58];
-  u32 f1f8;
-  u32 f1fc;
-  char pad200[0x234 - 0x200];
-  f32 f234;
-  char pad238[0x259 - 0x238];
-  u8 f259;
-};
 struct Unk443cf0World {
   char pad0[0x29d0];
   struct {
@@ -331,25 +289,27 @@ extern f32 g_unk00850fb4;
 extern WORLDINFO_s *WORLD;
 
 // FUNCTION: LEGOBATMAN 0x00443cf0
-static i32 FUN_00443cf0(Unk443cf0Obj *a, Unk443cf0Obj *b, f32 dist, u64 mask,
+static i32 FUN_00443cf0(GameObject_s *a, GameObject_s *b, f32 dist, u64 mask,
                         f32 dx, f32 dz) {
-  if (party_under_cover != 0 && !(a->p54->p24->f14c & 0x400) &&
-      !(b->p54->p24->f14c & 0x400) && !(a->p0->f140c & 0x80000000) &&
-      !(b->p0->f140c & 0x80000000) &&
-      (!(a->f1f8 & 0x400) || !(b->f1f8 & 0x400))) {
+  if (party_under_cover != 0 && !(a->p54->p24->flags14c & 0x400) &&
+      !(b->p54->p24->flags14c & 0x400) &&
+      !(a->objptr->flags140c & 0x80000000) &&
+      !(b->objptr->flags140c & 0x80000000) &&
+      (!(a->flags1f8 & 0x400) || !(b->flags1f8 & 0x400))) {
     return 0;
   }
-  if (((1ULL << b->f259) & mask) != 0)
+  if (((1ULL << b->b259) & mask) != 0)
     return 1;
-  if ((((u64 *)((Unk443cf0World *)WORLD)->f29d0)[a->f259 + 1] &
-       (1ULL << b->f259)) == 0)
+  if ((((u64 *)((Unk443cf0World *)WORLD)->f29d0)[a->b259 + 1] &
+       (1ULL << b->b259)) == 0)
     return 0;
-  if (a->f1fc & 0x800)
+  if (a->flags1fc & 0x800)
     return 1;
-  f32 dot = a->p0->f1464 * dx + a->p0->f146c * dz;
+  f32 dot =
+      a->objptr->facing_direction.x * dx + a->objptr->facing_direction.z * dz;
   if (dot >= 0.0f)
     return 1;
-  if (dist < a->f234 && (b->p0->f140c & 0x8000))
+  if (dist < a->hear_distance && (b->objptr->flags140c & 0x8000))
     return 1;
   return 0;
 }
@@ -529,7 +489,7 @@ void FUN_00443f20(AiSelectSys *system, i32 count, AiAlertObj **objects,
             distance =
                 NuVecDist(&baddy->position, &goody->position, &difference);
             have_distance = 1;
-            if (FUN_00443cf0((Unk443cf0Obj *)goody, (Unk443cf0Obj *)baddy,
+            if (FUN_00443cf0((GameObject_s *)goody, (GameObject_s *)baddy,
                              distance, awareness, difference.x, difference.z)) {
               goody->awareness |= (u64)1 << baddy->object_id;
               awareness |= goody->awareness;
@@ -563,7 +523,7 @@ void FUN_00443f20(AiSelectSys *system, i32 count, AiAlertObj **objects,
                   NuVecDist(&baddy->position, &goody->position, &difference);
             }
             have_distance = 1;
-            if (FUN_00443cf0((Unk443cf0Obj *)baddy, (Unk443cf0Obj *)goody,
+            if (FUN_00443cf0((GameObject_s *)baddy, (GameObject_s *)goody,
                              distance, awareness, -difference.x,
                              -difference.z)) {
               baddy->awareness |= (u64)1 << goody->object_id;
@@ -4047,7 +4007,7 @@ Ai447fb0Controller *FUN_00447fb0(Ai447fb0System *system, Ai447fb0Ai *ai,
         }
         break;
       case 6:
-        target = (void *)FlowBoxFindByName((struct GIZFLOW *)WORLD->p2b10,
+        target = (void *)FlowBoxFindByName((struct GIZFLOW *)WORLD->giz_flow,
                                            target_name);
         break;
       case 7:
@@ -4459,12 +4419,12 @@ f32 oneAtOnce_GetHoldRange(GameObject_s *owner_) {
   i32 group = owner->inner->group;
   if ((u32)group <= 8) {
     i32 j = 0;
-    Unk448a10Obj *o = g_unk009c5b68[group].ents[0].obj;
+    GameObject_s *o = g_unk009c5b68[group].ents[0].obj;
     while (o != 0 && j < 17) {
       if ((void *)o == (void *)owner) {
         return (f32)row * g_unk0093af80 + g_unk0093af84;
       }
-      if (o->slot == 0xff) {
+      if (o->b15c8 == 0xff) {
         n++;
       }
       if (n >= AtOnce_attackersPerRow) {
@@ -4518,10 +4478,10 @@ void UnkSetClampedF32B(f32 x) {
 
 // FUNCTION: LEGOBATMAN 0x00448bc0
 void oneAtOnce_MaintainArray(void) {
-  Unk448a10Obj *previous_attackers[8][4];
+  GameObject_s *previous_attackers[8][4];
   i32 attacker_count[8] = {0, 0, 0, 0};
   i32 previous_count[8] = {0, 0, 0, 0};
-  Unk448a10Obj *object;
+  GameObject_s *object;
   i32 index;
   i32 player_index;
   i32 slot;
@@ -4531,24 +4491,25 @@ void oneAtOnce_MaintainArray(void) {
   f32 distance;
 
   for (index = 0; index < HIGHGAMEOBJECT; ++index) {
-    object = &((Unk448a10Obj *)Obj)[index];
-    if (object == NULL || (object->flags_1fc & 1) == 0 ||
-        (object->flags_1fc & 0x1000) == 0 || object->opponent == NULL ||
-        (object->flags_1416 & 1) == 0) {
+    object = &((GameObject_s *)Obj)[index];
+    if (object == NULL || (object->flags1fc & 1) == 0 ||
+        (object->flags1fc & 0x1000) == 0 || object->ai_opponent == NULL ||
+        (object->b1416 & 1) == 0) {
       continue;
     }
-    old_player = object->slot;
+    old_player = object->b15c8;
     if (old_player != 0xff) {
       previous_attackers[old_player][previous_count[old_player]++] = object;
     }
-    object->slot = 0xff;
+    object->b15c8 = 0xff;
     for (player_index = 0; player_index < 8; ++player_index) {
       if (Player[player_index] != NULL &&
-          object->opponent->owner == (Unk448a10Obj *)Player[player_index]) {
+          ((APIOBJECT_s *)object->ai_opponent)->obj ==
+              (GameObject_s *)Player[player_index]) {
         slot = attacker_count[player_index];
         g_unk009c5b68[player_index].ents[slot].obj = object;
         g_unk009c5b68[player_index].ents[slot].distance = NuVecDistSqr(
-            &((Unk448a10Obj *)Player[player_index])->collision_position,
+            &((GameObject_s *)Player[player_index])->collision_position,
             &object->collision_position, NULL);
         ++attacker_count[player_index];
         break;
@@ -4591,7 +4552,7 @@ void oneAtOnce_MaintainArray(void) {
     for (slot = 0; slot < AtOnce_maxAttackers &&
                    g_unk009c5b68[player_index].ents[slot].obj != NULL;
          ++slot) {
-      g_unk009c5b68[player_index].ents[slot].obj->slot = (u8)player_index;
+      g_unk009c5b68[player_index].ents[slot].obj->b15c8 = (u8)player_index;
     }
   }
 }
@@ -6216,8 +6177,7 @@ void GameAISysReset(AISYS_s *system) {
   InitAICreatures(system);
   ResetAICreatures(system);
   if (WORLD->processor_count != 0)
-    GizmoSysAddGizmos(WORLD->gizmo_sys, (struct GIZFLOW_s *)WORLD->p2b10,
-                      WORLD);
+    GizmoSysAddGizmos(WORLD->gizmo_sys, WORLD->giz_flow, WORLD);
   g_unk0093b108 = g_unk0093b104 = -1;
 }
 

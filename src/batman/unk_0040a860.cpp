@@ -4,6 +4,9 @@
 #include "unk_0040a860.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gameobject1144_unk.h"
+#include "../gameapi/gameobject_unk.h"
+#include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
@@ -942,80 +945,9 @@ void *AddGameMessage(char *text, nuvec_s *position, f32 scale,
                      u8 green, u8 blue, u32 flags, f32 duration);
 void Unk0040f3a0(i32 mode, i32 *a, i32 *b, i32 *c, char *name);
 
-struct Unk0040ca00Pad {
-  void *pad;   // 0x00
-  u32 held;    // 0x04
-  u32 pressed; // 0x08
-  char padc[0x2c - 0xc];
-  f32 stick_x; // 0x2c
-  f32 stick_y; // 0x30
-};
-
-struct Unk0040ca00Model {
-  char pad0[0xc];
-  void **animations; // 0x0c
-};
-
-struct Unk0040ca00Def {
-  char pad0[0x14];
-  u32 f14_0 : 7;
-  u32 f14_7 : 1; // 0x14 bit 7
-  u32 f14_8 : 24;
-};
-
-struct Unk0040ca00Obj {
-  char pad0[8];
-  char anim_packet[0x50 - 8]; // 0x08
-  Unk0040ca00Model *model;    // 0x50
-  char pad54[0x5a - 0x54];
-  u16 angle; // 0x5a
-  char pad5c[0x80 - 0x5c];
-  nuvec_s pos; // 0x80
-  char pad8c[0x19c - 0x8c];
-  nuvec_s collision_pos; // 0x19c
-  char pad1a8[0x1dc - 0x1a8];
-  f32 radius; // 0x1dc
-  char pad1e0[0x1fc - 0x1e0];
-  u32 f1fc_0 : 7;
-  u32 f1fc_7 : 1; // 0x1fc bit 7
-  u32 f1fc_8 : 24;
-  char pad200[0x24d - 0x200];
-  u8 b24d; // 0x24d
-  char pad24e[0x254 - 0x24e];
-  u8 b254; // 0x254
-  char pad255[0x94c - 0x255];
-  nuvec_s aim;          // 0x94c
-  nuvec_s aim_velocity; // 0x958
-  char pad964[0x988 - 0x964];
-  f32 f988; // 0x988
-  f32 f98c; // 0x98c
-  char pad990[0x998 - 0x990];
-  f32 f998; // 0x998
-  char pad99c[0x9bc - 0x99c];
-  ATTRACTO *attracto; // 0x9bc
-  char pad9c0[0x9d0 - 0x9c0];
-  i16 animation; // 0x9d0
-  char pad9d2[0x9d9 - 0x9d2];
-  u8 b9d9; // 0x9d9
-  char pad9da;
-  u8 state; // 0x9db
-  char pad9dc[0x9e4 - 0x9dc];
-  u32 flags9e4; // 0x9e4
-  char pad9e8[0x10f8 - 0x9e8];
-  f32 f10f8; // 0x10f8
-  char pad10fc[0x112c - 0x10fc];
-  Unk0040ca00Pad *pad; // 0x112c
-  char pad1130[0x1144 - 0x1130];
-  Unk0040ca00Def *f1144; // 0x1144
-  char pad1148[0x15ac - 0x1148];
-  u16 shard_count; // 0x15ac
-  char pad15ae[2];
-  i16 id; // 0x15b0
-};
-
 // FUNCTION: LEGOBATMAN 0x0040ca00
 void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {
-  Unk0040ca00Obj *obj = (Unk0040ca00Obj *)obj_;
+  GameObject_s *obj = (GameObject_s *)obj_;
   i32 held;
   f32 x;
   f32 y;
@@ -1023,119 +955,124 @@ void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {
   i32 red;
   i32 green;
   i32 blue;
-  held = obj->f1fc_7 && obj->f1144 != NULL && obj->f1144->f14_7;
-  if (obj->state == 0x53) {
-    GameAudio_PlaySfx(0xb1, &obj->pos, 0, 0);
-    if (obj->model->animations[obj->animation] == NULL ||
-        AnimPlaying((ANIMPACKET_s *)obj->anim_packet, obj->animation, 1, 0)) {
-      if (obj->pad->held & g_unk0095f730) {
-        obj->f98c += FRAMETIME;
-        obj->f998 -= FRAMETIME;
-        if (obj->f998 <= 0.0f) {
-          if (obj->shard_count > 0 &&
+  held = obj->player_active && obj->p1144 != NULL && obj->p1144->b14_7;
+  if (obj->character_context == 0x53) {
+    GameAudio_PlaySfx(0xb1, &obj->collision_position, 0, 0);
+    if (obj->p50->animations[obj->context_animation] == NULL ||
+        AnimPlaying((ANIMPACKET_s *)obj->anim_packet, obj->context_animation, 1,
+                    0)) {
+      if (obj->p112c->buttons_held & g_unk0095f730) {
+        obj->context_timer += FRAMETIME;
+        obj->context_duration -= FRAMETIME;
+        if (obj->context_duration <= 0.0f) {
+          if (obj->s15ac > 0 &&
               obj->attracto->collected_count < obj->attracto->capacity) {
-            GameAudio_PlaySfx(0xb0, &obj->pos, 0, 0);
+            GameAudio_PlaySfx(0xb0, &obj->collision_position, 0, 0);
             Hint_SetComplete(0x1a3);
-            obj->shard_count--;
+            obj->s15ac--;
             obj->attracto->collected_count++;
-            obj->f998 = 0.2f;
+            obj->context_duration = 0.2f;
             obj->attracto->timer = 0.1f;
-            NewBuzzFrames((nupad_s *)obj->pad->pad, 1, 0);
+            NewBuzzFrames((nupad_s *)obj->p112c->bound_pad, 1, 0);
             if (obj->attracto->collected_count == obj->attracto->capacity) {
               obj->attracto->filled = 1;
               obj->attracto->timer = 0.0f;
-              obj->state = 0xff;
-            } else if (obj->shard_count == 0) {
-              obj->state = 0xff;
+              obj->character_context = 0xff;
+            } else if (obj->s15ac == 0) {
+              obj->character_context = 0xff;
             }
           } else {
-            obj->state = 0xff;
+            obj->character_context = 0xff;
           }
         }
       } else {
-        obj->f998 -= FRAMETIME;
-        if (obj->f998 <= 0.0f) {
-          obj->state = 0xff;
+        obj->context_duration -= FRAMETIME;
+        if (obj->context_duration <= 0.0f) {
+          obj->character_context = 0xff;
         }
       }
     }
-  } else if (obj->state == 0x52) {
-    if (obj->b9d9 == 1) {
-      obj->f98c += FRAMETIME;
-      if (obj->f98c > 0.25f) {
-        obj->f98c = 0.0f;
-        obj->state = 0xff;
-        obj->b9d9 = 0;
-        GameAudio_PlaySfx(0xae, &obj->pos, 0, 0);
+  } else if (obj->character_context == 0x52) {
+    if (obj->context_phase == 1) {
+      obj->context_timer += FRAMETIME;
+      if (obj->context_timer > 0.25f) {
+        obj->context_timer = 0.0f;
+        obj->character_context = 0xff;
+        obj->context_phase = 0;
+        GameAudio_PlaySfx(0xae, &obj->collision_position, 0, 0);
       }
-    } else if (!(obj->pad->held & g_unk0095f730) && !(obj->f98c < 0.3f)) {
-      obj->f98c = 0.0f;
-      obj->b9d9 = 1;
+    } else if (!(obj->p112c->buttons_held & g_unk0095f730) &&
+               !(obj->context_timer < 0.3f)) {
+      obj->context_timer = 0.0f;
+      obj->context_phase = 1;
     } else {
-      if (obj->model->animations[obj->animation] == NULL ||
-          AnimPlaying((ANIMPACKET_s *)obj->anim_packet, obj->animation, 1, 0)) {
-        obj->f98c += FRAMETIME;
-        x = obj->pad->stick_x * 1.25;
-        y = obj->pad->stick_y * 1.25;
+      if (obj->p50->animations[obj->context_animation] == NULL ||
+          AnimPlaying((ANIMPACKET_s *)obj->anim_packet, obj->context_animation,
+                      1, 0)) {
+        obj->context_timer += FRAMETIME;
+        x = obj->p112c->input_direction_z * 1.25;
+        y = obj->p112c->input_direction_x * 1.25;
         if (x != 0.0f || y != 0.0f) {
-          obj->flags9e4 |= 0x200;
+          obj->context_variant_flags |= 0x200;
         }
-        if (!(obj->flags9e4 & 0x200)) {
+        if (!(obj->context_variant_flags & 0x200)) {
           FUN_0040c920((Unk0040c920Obj *)obj);
         } else {
-          if (obj->f98c < 0.25f) {
-            f32 scale = obj->f98c * 4.0;
+          if (obj->context_timer < 0.25f) {
+            f32 scale = obj->context_timer * 4.0;
             x *= scale;
             y *= scale;
           }
-          obj->aim_velocity.x = SeekValF(obj->aim_velocity.x, x, 10.0f);
-          obj->aim_velocity.y = SeekValF(obj->aim_velocity.y, y, 10.0f);
-          obj->aim.x += obj->aim_velocity.x * FRAMETIME;
-          obj->aim.y += obj->aim_velocity.y * FRAMETIME;
+          obj->launch_origin.x = SeekValF(obj->launch_origin.x, x, 10.0f);
+          obj->launch_origin.y = SeekValF(obj->launch_origin.y, y, 10.0f);
+          obj->external_force.x += obj->launch_origin.x * FRAMETIME;
+          obj->external_force.y += obj->launch_origin.y * FRAMETIME;
         }
         Unk0040c0d0Shard *shard = FUN_0040c0d0(world, (GameObject_s *)obj);
         if (shard != NULL) {
-          obj->angle = NuAtan2D(shard->position.x - obj->pos.x,
-                                shard->position.z - obj->pos.z);
+          obj->movement_facing_angle =
+              NuAtan2D(shard->position.x - obj->collision_position.x,
+                       shard->position.z - obj->collision_position.z);
           if (ParticlesPerSecond(Cheats_CheckFlags(0x80000000) != 0 ? 10.0f
                                                                     : 3.0f,
                                  FRAMETIME) > 0) {
             Shard_Collect((SHARD_s *)shard, (GameObject_s *)obj);
           } else {
             shard->f3c_5 = 1;
-            NewRumble((nupad_s *)obj->pad->pad,
+            NewRumble((nupad_s *)obj->p112c->bound_pad,
                       qrand() * 1.5259021893143654e-05 * 0.25, 0);
           }
         }
       }
-      KeepPointOnScreen(&obj->aim, &obj->aim_velocity);
+      KeepPointOnScreen(&obj->external_force, &obj->launch_origin);
       if (!(Cheats_CheckFlags(0x80000000) != 0 && g_unk009be5dc != 0)) {
-        Unk0040f3a0(obj->id, &red, &green, &blue, 0);
-        char *msg = (char *)AddGameMessage("[  ]", &obj->aim, 1.0f, 0, 0.0f,
-                                           red, green, blue, 0x1080, 0.0f);
-        if (msg != NULL && obj->f98c < 0.25f) {
-          *(u8 *)(msg + 0xf7) = obj->f98c * 4.0 * *(u8 *)(msg + 0xf7);
+        Unk0040f3a0(obj->character_id, &red, &green, &blue, 0);
+        char *msg =
+            (char *)AddGameMessage("[  ]", &obj->external_force, 1.0f, 0, 0.0f,
+                                   red, green, blue, 0x1080, 0.0f);
+        if (msg != NULL && obj->context_timer < 0.25f) {
+          *(u8 *)(msg + 0xf7) = obj->context_timer * 4.0 * *(u8 *)(msg + 0xf7);
         }
       }
       if (obj->f988 > 0.0f) {
         obj->f988 -= FRAMETIME;
       }
-      GameAudio_PlaySfx(0xad, &obj->pos, 0, 0);
+      GameAudio_PlaySfx(0xad, &obj->collision_position, 0, 0);
     }
-  } else if (held != 0 && obj->b24d != 0 &&
+  } else if (held != 0 && obj->ground_flags != 0 &&
              ObjLandReady((GameObject_s *)obj) != 0) {
     f32 reach = obj->radius + 0.25;
-    ATTRACTO *attracto = Attracto_FindNearest(world, &obj->collision_pos,
+    ATTRACTO *attracto = Attracto_FindNearest(world, &obj->lower_position,
                                               (GameObject_s *)obj, &distance);
-    if (attracto != NULL && distance < (f32)(reach * reach) &&
-        obj->shard_count > 0 && (obj->pad->pressed & g_unk0095f730)) {
+    if (attracto != NULL && distance < (f32)(reach * reach) && obj->s15ac > 0 &&
+        (obj->p112c->buttons_pressed & g_unk0095f730)) {
       obj->attracto = attracto;
-      obj->f98c = 0.0f;
-      obj->state = 0x53;
-      obj->animation = 0x9b;
-      obj->angle = attracto->angle + 0x8000;
-    } else if (obj->b254 != 0 && obj->f10f8 > 0.0f &&
-               (obj->pad->pressed & g_unk0095f730)) {
+      obj->context_timer = 0.0f;
+      obj->character_context = 0x53;
+      obj->context_animation = 0x9b;
+      obj->movement_facing_angle = attracto->angle + 0x8000;
+    } else if (obj->b254 != 0 && obj->camera_screen_position.z > 0.0f &&
+               (obj->p112c->buttons_pressed & g_unk0095f730)) {
       FUN_0040c990((Unk0040c990Obj *)obj);
     }
   }

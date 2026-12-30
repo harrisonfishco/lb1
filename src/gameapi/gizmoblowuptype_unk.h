@@ -2,7 +2,8 @@
 
 #pragma once
 
-#include "../nu2api/nu2api_types.h"
+#include "../nu2api/nu3d/nuhspecial.h"
+#include "../nu2api/nucore/common.h"
 
 struct GIZMOBLOWUPTYPE_s {
   nuhspecial_s emit_specials[4]; // 0x00
