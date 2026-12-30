@@ -261,13 +261,18 @@ Extensions installed ≠ plugins enabled. After the first `make ghidra`:
 
 ## reference source
 
-`ref/saga` (opensagadev/saga, TCS for Android) and `ref/saga-pc`
-(opensagadev/saga-pc, TCS for PC) are git submodules, both GPL-3.0, pinned to
-a commit; `make hooks` keeps them in step on every pull and checkout.
-`tools/decomp.py saga NAME|0xADDR` prints saga's body for a function, and `make new`
-pastes it for you. Copy, never symlink: our version has to diverge for VC8 and
-the 2008 layouts. Dependabot moves the pins. Other clones under `ref/` are
-local and gitignored.
+Optional: the decompilations of The Complete Saga for PC and for Android, both
+GPL-3.0. Matching and CI don't need them. Clone them into `ref/`, which git
+ignores, or point `SAGA_PC` and `SAGA` at clones you already have:
+
+```
+git clone https://github.com/opensagadev/saga-pc ref/saga-pc
+git clone https://github.com/opensagadev/saga ref/saga
+```
+
+With them `tools/decomp.py saga NAME|0xADDR` prints their body for a function,
+and `make new` pastes it for you. Copy, never symlink: our version has to
+diverge for VC8 and the 2008 layouts.
 
 Third-party code statically linked into the game, for matching it from its
 real source (the exe says `Xiph.Org libVorbis I 20070622`):

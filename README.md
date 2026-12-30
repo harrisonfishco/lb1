@@ -88,7 +88,6 @@ code is judged by the same check.
 | `brain/` | what has been learned about the game and its functions |
 | `docs/` | setup, toolchain, pipeline and reverse-engineering notes |
 | `orig/` | where your own copy of the exe goes (ignored by git) |
-| `ref/` | reference submodules: saga and saga-pc |
 | `site/` | the source of [lb1.dev](https://lb1.dev) |
 
 ## Related projects and credits

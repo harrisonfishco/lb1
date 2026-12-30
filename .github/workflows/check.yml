@@ -137,8 +137,8 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0 # the site's chart is the history
-      - name: ref/saga, ref/saga-pc (the todo list's saga columns), the shared tools
-        run: git submodule update --init --depth 1
+      - name: the shared tools
+        run: git submodule update --init --depth 1 tools/decomp-tools
       - name: progress
         run: python3 tools/progress.py --complete
       - name: site

@@ -30,8 +30,8 @@ checking the licence and the engine revision.
   as our RTTI (`NuSSAOFilter`, `NuDeferredFilter`, `NuPostFilterGen`...),
   `src/nu2api/{nucore,nu3d,numath,nusound,nufile}` layout, `nupad.cpp`.
 - **saga-pc** — LEGO® Star Wars™: The Complete Saga (PC), matching decomp with
-  our compiler, GPL-3.0. https://github.com/opensagadev/saga-pc . The
-  `ref/saga-pc` submodule: bodies, names, VC8 compiler notes, and the permuter,
+  our compiler, GPL-3.0. https://github.com/opensagadev/saga-pc . Source
+  of bodies, names, VC8 compiler notes, and the permuter,
   `whyline` and the compiler setup in `tools/decomp-tools`
   (https://github.com/opensagadev/decomp-tools), which the TT Games decomps
   share.

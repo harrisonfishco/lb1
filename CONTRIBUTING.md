@@ -21,10 +21,6 @@ make verify          # sha1 must be one of orig/checksum.sha1
 make match           # should end with 0 differ
 ```
 
-`fatal: gitfile does not point to a valid repository: ref/...` after a pull
-means a new reference submodule was set up halfway. For `ref/saga-pc`:
-`rm ref/saga-pc/.git && rm -r .git/modules/ref/saga-pc && git submodule update --init`.
-
 `toolchain/msvc8/bin/cl.exe is missing` in a clone that already had the
 compiler: it moved. Run `git submodule update --init tools/decomp-tools` and
 `make vc8` once, and delete the old `toolchain/vc8`, `vc8-rtm`, `winsdk6` and

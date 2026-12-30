@@ -34,8 +34,8 @@ jobs:
           fetch-depth: 0 # the chart is main's history
           persist-credentials: false
       # not checkout's `submodules`: with fetch-depth 0 it clones all of their history too
-      - name: ref/saga, ref/saga-pc (the todo list's saga columns), decomp-tools (the badges)
-        run: git submodule update --init --depth 1
+      - name: the shared tools
+        run: git submodule update --init --depth 1 tools/decomp-tools
       - name: contributors and authors
         env:
           GH_TOKEN: ${{ github.token }}

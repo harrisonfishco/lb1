@@ -15,12 +15,12 @@ output with `head` or a line range.
 
 ```
 make match                 # builds every object; without it call targets go unchecked
-tools/decomp.py twinmap           # pairs every open function with its saga-pc twin (needs ref/saga-pc)
+tools/decomp.py twinmap           # pairs every open function with its saga-pc twin (needs a clone in ref/saga-pc: setup.md)
 tools/decomp.py siblings          # pairs every stub with our own most similar matched function
 ```
 
 The results are in `build/`, never committed. Run `tools/decomp.py siblings` again after a
-pull, `twinmap` when the `ref/saga-pc` pin moves.
+pull, `twinmap` when you update `ref/saga-pc`.
 
 In a git worktree the exe, the toolchain and the submodules are missing.
 `tools/lb.py` finds the main checkout's by itself; for the other tools:
