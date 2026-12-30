@@ -15,6 +15,7 @@
 #include "../gameapi/fadesys_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
+#include "../gameapi/gamecharacterdata_unk.h"
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/gameobject1144_unk.h"
 #include "../gameapi/gameobject_unk.h"
@@ -2306,26 +2307,8 @@ struct EpisodeCheckObj {
   u16 id;
 };
 
-struct CharDataBlock {
-  char pad0[0x13c];
-  u32 f13c;
-  u32 out;
-  u32 f144;
-  u32 f148;
-  char pad1[0x150 - 0x14c];
-  u8 f150;
-  char pad2[0x235 - 0x151];
-  i8 f235;
-  char pad3;
-  i8 f237;
-  char pad4[0x240 - 0x238];
-};
-
 extern i32 SecurityDoor_FindTypeIX(char *name);
 char *Unk_FindItemByIdsMask(i32 id, u32 mask);
-struct GAMECHARACTERDATA_s;
-// GLOBAL: LEGOBATMAN 0x00acb82c
-extern GAMECHARACTERDATA_s *GCDataList;
 extern u32 g_unk00acb834;
 extern i8 g_unk009ce749;
 extern i8 g_unk009ce74a;
@@ -2475,7 +2458,7 @@ static void Unk_004335f0(Unk0040c390Obj *obj, u32 *out) {
 
 // FUNCTION: LEGOBATMAN 0x00433600
 void CharFlagsUpdate_00433600() {
-  CharDataBlock *g = (CharDataBlock *)GCDataList;
+  GAMECHARACTERDATA_s *g = GCDataList;
   CHARACTERDATA *c = CDataList;
   i32 noDoor = SecurityDoor_FindTypeIX("NoDoor");
   i32 loveHearts = SecurityDoor_FindTypeIX("LoveHearts");
@@ -2489,50 +2472,50 @@ void CharFlagsUpdate_00433600() {
       continue;
     }
     if (Unk_FindItemByIdsMask(i, 2))
-      g->out |= 1;
+      g->abilities |= 1;
     if (Unk_FindItemByIdsMask(i, 4))
-      g->out |= 2;
+      g->abilities |= 2;
     if (Unk_FindItemByIdsMask(i, 8))
-      g->out |= 4;
+      g->abilities |= 4;
     if (Unk_FindItemByIdsMask(i, 1))
-      g->out |= 8;
+      g->abilities |= 8;
     if (Unk_FindItemByIdsMask(i, 0x80))
-      g->out |= 0x10;
+      g->abilities |= 0x10;
     if (Unk_FindItemByIdsMask(i, 0x40))
-      g->out |= 0x20;
+      g->abilities |= 0x20;
     if (Unk_FindItemByIdsMask(i, 0x20))
-      g->out |= 0x40;
+      g->abilities |= 0x40;
     if (Unk_FindItemByIdsMask(i, 0x10))
-      g->out |= 0x80;
-    f = g->f13c;
+      g->abilities |= 0x80;
+    f = g->flags13c;
     if (f & 0x400000)
-      g->out |= 0x100;
+      g->abilities |= 0x100;
     if (f & 0x4000000)
-      g->out |= 0x200;
+      g->abilities |= 0x200;
     if (f & 0x800000)
-      g->out |= 0x400;
-    h = g->f148;
+      g->abilities |= 0x400;
+    h = g->flags148;
     if (h & 0x4000000)
-      g->out |= 0x800;
+      g->abilities |= 0x800;
     if (f & 0x1000000) {
-      u8 v = g->f237;
+      u8 v = g->transformatron_type;
       if (v == g_unk009ce749)
-        g->out |= 0x1000;
+        g->abilities |= 0x1000;
       if (v == g_unk009ce74a)
-        g->out |= 0x2000;
+        g->abilities |= 0x2000;
     }
-    if (g->f150 & 1)
-      g->out |= 0x4000;
+    if (g->b150 & 1)
+      g->abilities |= 0x4000;
     if (h & 0x40000000)
-      g->out |= 0x80;
-    if (g->f144 & 0x40000)
-      g->out |= 1;
-    if (g->f235 == noDoor)
-      g->out |= 0x20000;
-    if (g->f235 == loveHearts)
-      g->out |= 0x10000;
+      g->abilities |= 0x80;
+    if (g->flags144 & 0x40000)
+      g->abilities |= 1;
+    if (g->security_access == noDoor)
+      g->abilities |= 0x20000;
+    if (g->security_access == loveHearts)
+      g->abilities |= 0x10000;
     if (i == id_PENGUIN)
-      g->out |= 0x8000;
+      g->abilities |= 0x8000;
   }
 }
 
@@ -4135,7 +4118,7 @@ void PartCollide(PART_s *part, i32 threeDimensional) {
       continue;
     }
     if ((part->flags10c & 0x40) == 0) {
-      if ((api->p54->p24->flags13c & 0x8000) != 0) {
+      if ((api->p54->game_character->flags13c & 0x8000) != 0) {
         continue;
       }
       if (!SphereSphereOverlapScaleY(
@@ -4179,7 +4162,7 @@ void PartCollide(PART_s *part, i32 threeDimensional) {
         continue;
       }
       if ((part->b148 & 1) == 0) {
-        speed = api->p54->p24->run_speed;
+        speed = api->p54->game_character->run_speed;
         if (api->scaled_radius > 1.0f) {
           speed /= api->scaled_radius;
         }
@@ -4191,8 +4174,8 @@ void PartCollide(PART_s *part, i32 threeDimensional) {
           ((part->flags10c & 0x4000000) == 0 || (part->b148 & 2) != 0)) {
         angle = NuAtan2D(api->position.x - part->position.x,
                          api->position.z - part->position.z);
-        api->v200.x = NuSinApprox(angle) * api->p54->p24->run_speed;
-        api->v200.z = NuCosApprox(angle) * api->p54->p24->run_speed;
+        api->v200.x = NuSinApprox(angle) * api->p54->game_character->run_speed;
+        api->v200.z = NuCosApprox(angle) * api->p54->game_character->run_speed;
       }
     } else {
       if ((part->b148 & 2) == 0) {

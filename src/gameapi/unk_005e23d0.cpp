@@ -191,7 +191,8 @@ void FUN_005e25e0(GameObject_s *object) {
       f32 start_height = o->jump_start_height;
       f32 height = ledge_height + (f64)0.1f - start_height;
       if (height > 0.0f)
-        o->velocity.y = NuFsqrt(o->p54->p24->gravity * -2.0 * height);
+        o->velocity.y =
+            NuFsqrt(o->p54->game_character->air_gravity * -2.0 * height);
       return;
     }
     if (o->ground_flags & 2) {
@@ -777,10 +778,10 @@ void FUN_005e3850(GameObject_s *o) {
         o->context_variant_flags |= 0x40000;
       }
       o->flags1310 |= 0x8000;
-      o->velocity.x =
-          -NuSinApprox(o->movement_facing_angle) * o->p54->p24->run_speed;
-      o->velocity.z =
-          -NuCosApprox(o->movement_facing_angle) * o->p54->p24->run_speed;
+      o->velocity.x = -NuSinApprox(o->movement_facing_angle) *
+                      o->p54->game_character->run_speed;
+      o->velocity.z = -NuCosApprox(o->movement_facing_angle) *
+                      o->p54->game_character->run_speed;
       return;
     }
   read_input:
@@ -864,7 +865,7 @@ void FUN_005e3850(GameObject_s *o) {
     return;
   }
   {
-    Unk_GameObject54_24 *c = o->p54->p24;
+    GAMECHARACTERDATA_s *c = o->p54->game_character;
     i32 cur;
     if (c->b146 & 1) {
       return;

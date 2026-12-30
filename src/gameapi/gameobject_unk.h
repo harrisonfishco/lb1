@@ -7,6 +7,8 @@
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/nuvec.h"
 #include "ai/aipathinfo_unk.h"
+#include "characterdata_unk.h"
+#include "charactermodel_unk.h"
 #include "charshadows_unk.h"
 #include "jointanim_unk.h"
 #include "playeritem_unk.h"
@@ -17,244 +19,6 @@ struct GAMEPAD_s;
 struct nupad_s;
 
 struct GameObject_s;
-// What a character model has per animation.
-struct Unk_CharAnimConfig {
-  u8 pad0[4];
-  union {
-    u32 flags4; // 0x04
-    u8 b4;      // 0x04 low byte
-  };
-  u8 pad8[0xa - 8];
-  u8 locator; // 0x0a
-  u8 padb[0x24 - 0xb];
-  u8 event[4]; // 0x24
-};
-
-struct Unk_GameObject50_0c {
-  u8 pad0[0x104];
-  void *p104; // 0x104
-  u8 pad1[0x204 - 0x108];
-  void *p204; // 0x204
-  u8 pad2[0x2c8 - 0x208];
-  i32 i2c8; // 0x2c8
-};
-
-struct Unk_GameObject50 {
-  u8 pad0[4];
-  struct NUHGOBJ *hierarchy;              // 0x04
-  Unk_CharAnimConfig **animation_configs; // 0x08, indexed by animation
-  union {
-    Unk_GameObject50_0c *p0c; // 0x0c
-    i32 *animations;          // 0x0c, indexed by animation, 0 = none
-  };
-  u8 pad10[4];
-  void *locator_present[1]; // 0x14, indexed by locator
-};
-
-struct Unk_GameObject54_24 {
-  void *make_layer_list; // 0x00
-  u8 pad4[0x14 - 0x4];
-  u32 special14[3]; // 0x14
-  f32 min_x;        // 0x20
-  f32 min_z;        // 0x24
-  f32 max_x;        // 0x28
-  f32 max_z;        // 0x2c
-  u8 pad30[0xa0 - 0x30];
-  f32 stop_speed;        // 0xa0
-  f32 idle_speed;        // 0xa4
-  f32 tiptoe_speed;      // 0xa8
-  f32 walk_speed;        // 0xac
-  f32 run_speed;         // 0xb0
-  f32 backwards_factor;  // 0xb4
-  f32 gravity;           // 0xb8
-  f32 fbc;               // 0xbc, GameShadow: 0 = ignore hover layer
-  f32 jump_speed;        // 0xc0
-  f32 jump_duration;     // 0xc4
-  f32 jump_height;       // 0xc8
-  f32 second_jump_speed; // 0xcc
-  u8 pad0d0[0xd4 - 0xd0];
-  f32 second_jump_height;    // 0xd4
-  f32 velocity_seek_rate;    // 0xd8
-  f32 jump_hold_duration;    // 0xdc
-  f32 collision_radius;      // 0xe0, GameObjectDimensions (times f152c)
-  f32 head_yaw_limit;        // 0xe4
-  f32 head_pitch_limit;      // 0xe8
-  f32 head_turn_rate;        // 0xec
-  f32 lean_max;              // 0xf0
-  f32 lean_min;              // 0xf4
-  f32 view_distance;         // 0xf8, for the AI
-  f32 hear_distance;         // 0xfc
-  f32 max_view_height;       // 0x100
-  f32 min_view_height;       // 0x104
-  f32 turn_rate;             // 0x108
-  f32 high_speed_turn_rate;  // 0x10c
-  f32 acceleration_time;     // 0x110
-  f32 deceleration_time;     // 0x114
-  f32 jump_move_speed_scale; // 0x118
-  f32 f11c;                  // 0x11c
-  f32 shadow_radius;         // 0x120
-  u8 pad124[0x128 - 0x124];
-  f32 f128; // 0x128
-  u8 pad12c[0x130 - 0x12c];
-  f32 lean_factor;        // 0x130
-  f32 second_lean_factor; // 0x134
-  u8 pad138[0x13c - 0x138];
-  union {
-    u32 flags13c; // 0x13c, ability bits (Condition_HasAbility)
-    u8 b13c;      // 0x13c low byte
-    struct {
-      u32 : 3;
-      u32 no_tiptoe : 1; // 0x13c bit 3
-      u32 : 3;
-      u32 dont_move_character : 1; // 0x13c bit 7
-      u32 : 4;
-      u32 b13c_12 : 1; // 0x13c bit 12
-      u32 : 8;
-      u32 four_point_suspension : 1; // 0x13c bit 21
-      u32 : 9;
-      u32 b13c_31 : 1; // 0x13c bit 31
-    };
-  };
-  u8 pad140[0x144 - 0x140];
-  union {
-    u32 flags144; // 0x144
-    u8 b144;      // 0x144 low byte
-    struct {
-      u8 pad144[2];
-      u8 b146; // 0x146
-    };
-    struct {
-      u32 : 3;
-      u32 b144_3 : 1; // 0x144 bit 3
-    };
-  };
-  union {
-    u32 flags148; // 0x148
-    u8 b148;      // 0x148 low byte
-    struct {
-      u32 : 29;
-      u32 on_rails : 1; // 0x148 bit 29
-    };
-  };
-  union {
-    u32 flags14c; // 0x14c, 0x10000000 = Condition_GotGun override
-    u8 b14c;      // 0x14c low byte
-    struct {
-      u32 : 21;
-      u32 b14c_21 : 1; // 0x14c bit 21
-      u32 : 3;
-      u32 b14c_25 : 1; // 0x14c bit 25
-    };
-  };
-  u8 b150; // 0x150, bit 1: Player_HasFastBuild
-  u8 pad151[0x158 - 0x151];
-  u32 layer_mask;        // 0x158
-  i32 layer_mask_medium; // 0x15c
-  i32 layer_mask_low;    // 0x160
-  i32 layer_mask_dead;   // 0x164
-  u32 mask168;           // 0x168
-  u8 pad16c[0x174 - 0x16c];
-  i32 shadow_locators; // 0x174
-  u8 pad178[0x180 - 0x178];
-  f32 update_distance[4]; // 0x180
-  u8 update_interval[4];  // 0x190
-  u8 pad194[0x1a0 - 0x194];
-  i16 sfx_die;    // 0x1a0
-  i16 sfx_hurt;   // 0x1a2
-  i16 sfx_doomed; // 0x1a4
-  i16 sfx_grunt;  // 0x1a6
-  i16 s1a8;       // 0x1a8
-  i16 sfx_shoot;  // 0x1aa
-  u16 sfx1ac;     // 0x1ac
-  u8 pad1ae[0x1b4 - 0x1ae];
-  u16 sfx1b4; // 0x1b4
-  u8 pad1b6[0x1ba - 0x1b6];
-  i16 s1ba; // 0x1ba, PlayLandSfx: per-character land sfx ids (-1 = none)
-  i16 s1bc; // 0x1bc
-  i16 s1be; // 0x1be
-  i16 s1c0; // 0x1c0
-  i16 s1c2; // 0x1c2
-  u8 pad1c4[0x1ca - 0x1c4];
-  i16 s1ca;         // 0x1ca
-  i16 default_item; // 0x1cc, PLAYERITEMTYPE_s index
-  u8 pad1ce[0x1d6 - 0x1ce];
-  i16 s1d6;             // 0x1d6
-  u16 coin_value;       // 0x1d8
-  u8 blob_shadow_alpha; // 0x1da
-  u8 pad1db[0x1dc - 0x1db];
-  i8 defined_locators[0x10]; // 0x1dc, by index of DefinedLocators, -1 = none
-  i8 weapon_joints[4];       // 0x1ec
-  i8 weapon_shoot_joints[4]; // 0x1f0
-  u8 pad1f4[0x1f8 - 0x1f4];
-  i8 streak_joints[4][2]; // 0x1f8, start and end point of each, -1 = none
-  u8 streak_times[4];     // 0x200
-  u8 pad204[0x208 - 0x204];
-  i8 b208; // 0x208
-  u8 pad209[0x212 - 0x209];
-  i8 rocket_locator;       // 0x212
-  i8 collision_locator;    // 0x213, GameObjectDimensions: -1 = none
-  i8 head_locator;         // 0x214
-  i8 model_origin_locator; // 0x215, GameObjectOrigin: -1 = none (saga
-                           // model_origin_joint)
-  u8 pad216[0x217 - 0x216];
-  i8 hat_locator2; // 0x217, LoseHat fallback locator
-  i8 hat_locator;  // 0x218
-  u8 pad219[0x21a - 0x219];
-  i8 ride_locator; // 0x21a
-  i8 poo_locator;  // 0x21b
-  u8 pad21c[0x21d - 0x21c];
-  i8 head_joint;    // 0x21d
-  i8 cloak_joint;   // 0x21e
-  i8 cloak_joint_2; // 0x21f
-  u8 pad220[0x222 - 0x220];
-  i8 platform_locator; // 0x222
-  u8 pad223[0x226 - 0x223];
-  u8 b226;             // 0x226, Action_SetHitPoints default hit points
-  u8 shield_hitpoints; // 0x227
-  i8 b228;             // 0x228
-  i8 b229;             // 0x229
-  i8 b22a;             // 0x22a
-  union {
-    u8 hover_fall_mode; // 0x22b
-    i8 b22b;
-  };
-  i8 b22c; // 0x22c
-  i8 b22d; // 0x22d
-  i8 b22e; // 0x22e
-  i8 b22f; // 0x22f
-  u8 pad230[0x236 - 0x230];
-  i8 b236; // 0x236
-  u8 b237; // 0x237
-};
-
-struct Unk_GameObject54 {
-  i32 name_id; // 0x00, GameObj_GetName (saga character_data->name_id)
-  union {
-    u32 model_flags; // 0x04
-    u8 b4;           // 0x04 low byte
-    struct {
-      u32 : 5;
-      u32 protocol : 1; // 0x04 bit 5
-      u32 : 7;
-      u32 vehicle : 1; // 0x04 bit 13
-      u32 : 5;
-      u32 untargetable : 1; // 0x04 bit 19
-    };
-  };
-  u8 pad8[0xc - 8];
-  char *file; // 0x0c
-  u8 pad10[0x18 - 0x10];
-  void (*move_fn)(GameObject_s *object); // 0x18
-  u8 pad1c[0x24 - 0x1c];
-  Unk_GameObject54_24 *p24; // 0x24
-  u8 pad28[0x2c - 0x28];
-  f32 radius2c;             // 0x2c, ScaleGameObject: radius before scaling
-  f32 collision_radius;     // 0x30
-  f32 bottom34;             // 0x34, GetTopBot
-  f32 top38;                // 0x38, GetTopBot
-  f32 model_scale;          // 0x3c
-  u32 ai_path_capabilities; // 0x40
-};
 
 // FaceOpponent: aim point at +0x58.
 struct GIZMOBLOWUP_s;
@@ -305,8 +69,8 @@ struct GameObject_s {
   u8 pad49[0x4a - 0x49];
   i16 overlay_animation; // 0x4a, -1 = none
   f32 f4c;               // 0x4c
-  Unk_GameObject50 *p50; // 0x50
-  Unk_GameObject54 *p54; // 0x54
+  CHARACTERMODEL_s *p50; // 0x50
+  CHARACTERDATA *p54;    // 0x54
   u16 facing_angle;      // 0x58, Action_SetCurrentSpeed rotates velocity by it
   u16 movement_facing_angle;  // 0x5a
   nuvec_s position;           // 0x5c
@@ -1110,7 +874,7 @@ struct GameObject_s {
   f32 anim_speed_mul;               // 0x1568
   f32 f156c;                        // 0x156c
   f32 fall_acceleration_timer;      // 0x1570
-  Unk_GameObject54 *hat;            // 0x1574, LoseHat clears it
+  CHARACTERDATA *hat;               // 0x1574, LoseHat clears it
   void *p1578;                      // 0x1578
   CABLE_s *cable157c;               // 0x157c
   union {

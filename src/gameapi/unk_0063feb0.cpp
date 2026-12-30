@@ -10,6 +10,7 @@
 #include "emptystring_unk.h"
 #include "fadesys_unk.h"
 #include "gameapi_types.h"
+#include "gamecharacterdata_unk.h"
 #include "supercounter_unk.h"
 #include "timer_unk.h"
 #include <string.h>
@@ -57,16 +58,6 @@ struct COLLECTION_s {     // size 0x18
   f32 unknown_10;         // 0x10
   f32 unknown_14;         // 0x14
 };
-struct GCDataView_s {
-  char pad0[0x13c];
-  u32 f13c;
-  char pad140[0x1c8 - 0x140];
-  i16 s1c8;
-  char pad1ca[0x240 - 0x1ca];
-};
-struct GAMECHARACTERDATA_s;
-// GLOBAL: LEGOBATMAN 0x00acb82c
-extern GAMECHARACTERDATA_s *GCDataList;
 
 // FUNCTION: LEGOBATMAN 0x0063ff70
 i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count) {
@@ -81,7 +72,7 @@ i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count) {
   }
   if (!g_unk00ad0bf4)
     return -1;
-  return ((GCDataView_s *)GCDataList)[id].s1c8;
+  return GCDataList[id].s1c8;
 }
 
 struct CollectCfg_s {
@@ -236,10 +227,9 @@ void Collection_Init(void *a, void *b, Unk640420View *c, u16 count, f32 f) {
   c->count_y = n;
   c->w14 = n;
   for (i = 0; i < c->count_y; i++) {
-    ((GCDataView_s *)GCDataList)[c->list[i].id].s1c8 = (u16)i;
+    GCDataList[c->list[i].id].s1c8 = (u16)i;
   }
 }
-struct Unk_GameObject54_24;
 extern i32 CHARCOUNT;
 
 struct UnkCollection4f7920 {
@@ -282,7 +272,7 @@ void FUN_006404a0(char *name, void *title, UnkCollection4f7920 *collection,
         continue;
       }
       if (game_mask != 0 &&
-          (((GCDataView_s *)GCDataList)[id].f13c & game_mask) != game_mask) {
+          (GCDataList[id].flags13c & game_mask) != game_mask) {
         continue;
       }
       if (check != 0 && check(id) == 0) {
@@ -304,8 +294,7 @@ void FUN_006404a0(char *name, void *title, UnkCollection4f7920 *collection,
           (apicharsys->char_data[i].model_flags & excluded_mask) != 0) {
         continue;
       }
-      if (game_mask != 0 &&
-          (((GCDataView_s *)GCDataList)[i].f13c & game_mask) != game_mask) {
+      if (game_mask != 0 && (GCDataList[i].flags13c & game_mask) != game_mask) {
         continue;
       }
       if (model_mask != 0 &&
@@ -443,8 +432,7 @@ COLLECTID *CollectIDUnlocked(i32 id) {
 i32 AreaFromMiniKitID(i32 minikitId);
 
 #define INLIST006408D0(id)                                                     \
-  ((id) == -1 || g_unk00ad0bf4 == 0 ? -1                                       \
-                                    : ((GCDataView_s *)GCDataList)[id].s1c8)
+  ((id) == -1 || g_unk00ad0bf4 == 0 ? -1 : GCDataList[id].s1c8)
 
 // FUNCTION: LEGOBATMAN 0x006408d0
 i32 Collection_Got(i32 id) {
@@ -472,8 +460,7 @@ i32 FUN_00640950(i32 a, u32 mask) {
   }
   for (i32 i = 0; i < g_unk00ad0bf0; i++) {
     i32 id = *(i16 *)((char *)g_unk00ad0bf4 + i * 0x1c);
-    if (a == -1 ||
-        *((i8 *)(GCDataView_s *)GCDataList + id * 0x240 + 0x22b) == a) {
+    if (a == -1 || *((i8 *)GCDataList + id * 0x240 + 0x22b) == a) {
       if (mask == 0 || (CDataList[id].model_flags & mask) == mask) {
         if (Collection_Got(id) != 0) {
           return 1;

@@ -267,7 +267,7 @@ static void Signal_ResetAnim(SignalAnimView *signal) {
   i32 id = ids[signal->char_index];
   if (id != -1) {
     model = &sys->models[id];
-    if (model->model_data_b[0x154] == 0)
+    if (model->animations[0x154] == 0)
       anim = 1;
   }
   ResetMiniAnimPacket((MINIANIMPACKET_s *)((char *)signal + 0x3ac), anim);

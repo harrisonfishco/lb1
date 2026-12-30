@@ -1561,7 +1561,7 @@ static void Unk5abbd0(GameObject_s *o) {
   if (a->has_terrain_platform == 0 && o->context_phase == 1) {
     f32 d = a->position.y + 0.10000000149011612 - o->lower_position.y;
     if (d > 0.0f) {
-      f32 s = NuFsqrt(o->p54->p24->gravity * -2.0 * d);
+      f32 s = NuFsqrt(o->p54->game_character->air_gravity * -2.0 * d);
       if (s > o->velocity.y) {
         o->velocity.y = s;
       }
@@ -1572,9 +1572,9 @@ static void Unk5abbd0(GameObject_s *o) {
     v.x = (o->position.x - o->start_position.x) / FRAMETIME;
     v.z = (o->position.z - o->start_position.z) / FRAMETIME;
     f32 m2 = v.x * v.x + v.z * v.z;
-    Unk_GameObject54 *in = o->p54;
-    if (m2 > in->p24->run_speed * in->p24->run_speed) {
-      f32 sc = in->p24->run_speed / NuFsqrt(m2);
+    CHARACTERDATA *in = o->p54;
+    if (m2 > in->game_character->run_speed * in->game_character->run_speed) {
+      f32 sc = in->game_character->run_speed / NuFsqrt(m2);
       v.x *= sc;
       v.z *= sc;
     }
@@ -2414,8 +2414,9 @@ void Grapple_MoveObject(GameObject_s *obj) {
           if (!left && !right) {
             obj->big_jump_animation = 0;
           } else {
-            obj->big_jump_animation = (u8)(obj->p112c->input_magnitude /
-                                           obj->p54->p24->run_speed * 30.0);
+            obj->big_jump_animation =
+                (u8)(obj->p112c->input_magnitude /
+                     obj->p54->game_character->run_speed * 30.0);
           }
           if (obj->big_jump_animation > 0) {
             GameAudio_PlaySfx(0x5f, &obj->collision_position, 0, 0);

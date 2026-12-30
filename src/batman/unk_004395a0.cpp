@@ -276,7 +276,7 @@ void FUN_004396c0(void) {
         !(p->f1534 > z) && !(p->flags1410 & 0x4000000) &&
         CannotKill((struct Obj005dfb50 *)p) == 0 &&
         Player_HasInvincibility(p) == 0 &&
-        !(p->p54->p24->flags13c & 0x4008000)) {
+        !(p->p54->game_character->flags13c & 0x4008000)) {
       if (DebrisCollisionCheck3(&p->collision_position, p->collision_radius,
                                 p->collision_y_scale) != -1) {
         ObjHitObj(0, p, 1, 0, 0, 1);
@@ -542,8 +542,8 @@ void AddSurfaceRipples(GameObject_s *obj) {
     return;
   }
   if (object->contact_count == 1 && object->contact_material[0] == 12) {
-    f32 rate =
-        object->p112c->input_magnitude / object->p54->p24->run_speed * 100.0;
+    f32 rate = object->p112c->input_magnitude /
+               object->p54->game_character->run_speed * 100.0;
     if (rate < 0.5f) {
       rate = 0.5f;
     }
@@ -595,7 +595,7 @@ void AddSurfaceRipples(GameObject_s *obj) {
     }
     f32 speed = NuFsqrt(object->velocity.x * object->velocity.x +
                         object->velocity.z * object->velocity.z) /
-                object->p54->p24->run_speed;
+                object->p54->game_character->run_speed;
     if (speed > 1.0f) {
       speed = 1.0f;
     }

@@ -1476,28 +1476,15 @@ i32 Player_HasInvincibility(GameObject_s *object);
 i32 Cheat_IsOn(CHEAT_s *cheat);
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 
-struct Unk0048df00Obj {
-  char pad0[0x54];
-  struct {
-    char pad0[0x24];
-    struct {
-      char pad0[0x13c];
-      u32 flags;
-    } *p24;
-  } *p54;
-  char pad58[0xb88 - 0x58];
-  u32 *pb88;
-};
-
 // FUNCTION: LEGOBATMAN 0x0048df00
-u32 FUN_0048df00(Unk0048df00Obj *obj, i32 type) {
-  if (Player_HasInvincibility((GameObject_s *)obj) != 0) {
+u32 FUN_0048df00(GameObject_s *obj, i32 type) {
+  if (Player_HasInvincibility(obj) != 0) {
     return 0;
   }
-  if (obj->p54->p24->flags & 0x8000) {
+  if (obj->p54->game_character->flags13c & 0x8000) {
     return 0;
   }
-  if (obj->pb88 == 0) {
+  if (obj->coin_packet == 0) {
     return 0;
   }
   i32 half = FUN_006338d0((PickV *)WORLD);
@@ -1528,11 +1515,11 @@ u32 FUN_0048df00(Unk0048df00Obj *obj, i32 type) {
   if (rem > 0) {
     amount -= rem;
   }
-  if (amount > *obj->pb88) {
-    amount = *obj->pb88;
-    *obj->pb88 = 0;
+  if (amount > *(u32 *)obj->coin_packet) {
+    amount = *(u32 *)obj->coin_packet;
+    *(u32 *)obj->coin_packet = 0;
   } else if (amount > 0) {
-    *obj->pb88 -= amount;
+    *(u32 *)obj->coin_packet -= amount;
   }
   if (Cheats_CheckFlags(0x7c) != 0 || DoubleScoreTime > 0.0f) {
     amount = 0;

@@ -20,6 +20,7 @@
 #include "fadesys_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
+#include "gamecharacterdata_unk.h"
 #include "gamemsg_unk.h"
 #include "gameobject1144_unk.h"
 #include "gamepads_unk.h"
@@ -302,20 +303,10 @@ struct RememberLevelData_s {
   u32 flags; // 0x64
 };
 
-struct RememberGameCharData_s {
-  u8 pad0[0x148];
-  u32 flags148; // 0x148
-  u8 pad14c[0x22b - 0x14c];
-  u8 b22b; // 0x22b
-  u8 pad22c[0x240 - 0x22c];
-};
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 // GLOBAL: LEGOBATMAN 0x00ab0950
 extern i32 GAMEDEMO;
-struct GAMECHARACTERDATA_s;
-// GLOBAL: LEGOBATMAN 0x00acb82c
-extern GAMECHARACTERDATA_s *GCDataList;
 
 i32 Collection_Got(i32 id);
 
@@ -324,14 +315,14 @@ void SetPlayerIDs(i32 id0, i32 id1) {
   PlayerID[0] = id0;
   PlayerID[1] = id1;
   if (id0 != -1) {
-    u32 flags = ((RememberGameCharData_s *)GCDataList)[id0].flags148;
+    u32 flags = GCDataList[id0].flags148;
     if (flags & 0x100000)
       g_unk00960684[0] = id0;
     else if (flags & 0x200000)
       g_unk0096068c[0] = id0;
   }
   if (id1 != -1) {
-    u32 flags = ((RememberGameCharData_s *)GCDataList)[id1].flags148;
+    u32 flags = GCDataList[id1].flags148;
     if (flags & 0x100000)
       g_unk00960684[1] = id1;
     else if (flags & 0x200000)
@@ -359,13 +350,11 @@ void RememberPlayerIDs(i32 a, i32 b, i32 c) {
         id != PlayerID[i]) {
       i32 got = Collection_Got(id);
       if (got != 0 && got == 1) {
-        if (((RememberGameCharData_s *)GCDataList)[id].b22b != 0 &&
-            id != PlayerID[(i - 1) & 1]) {
+        if (GCDataList[id].movement_type != 0 && id != PlayerID[(i - 1) & 1]) {
           PlayerID[i] = id;
-          if (((RememberGameCharData_s *)GCDataList)[id].flags148 & 0x100000) {
+          if (GCDataList[id].flags148 & 0x100000) {
             g_unk00960684[i] = id;
-          } else if (((RememberGameCharData_s *)GCDataList)[id].flags148 &
-                     0x200000) {
+          } else if (GCDataList[id].flags148 & 0x200000) {
             g_unk0096068c[i] = id;
           }
         }
@@ -493,8 +482,7 @@ i32 CanPullLevers(i32 character_id) {
     return 1;
   if (g_unk00961a44 != 0) {
     i16 entry = apicharsys->playermodelids[character_id];
-    if (entry != -1 &&
-        apicharsys->models[entry].model_data_b[g_unk00961a44] != 0)
+    if (entry != -1 && apicharsys->models[entry].animations[g_unk00961a44] != 0)
       return 1;
   }
   return 0;
@@ -679,7 +667,7 @@ void PushAway(nuvec_s *position, f32 radius, i32 minimum, i32 maximum,
     if (CInfo[object->character_context].flags & 0x40000000) {
       continue;
     }
-    if (object->p54->p24->flags13c & 0x8000) {
+    if (object->p54->game_character->flags13c & 0x8000) {
       continue;
     }
     nuvec_s *low = (nuvec_s *)minimum;
@@ -703,7 +691,7 @@ void PushAway(nuvec_s *position, f32 radius, i32 minimum, i32 maximum,
       } else {
         angle = NuAtan2D(dx, dz);
       }
-      f32 speed = object->p54->p24->run_speed * speed_multiplier;
+      f32 speed = object->p54->game_character->run_speed * speed_multiplier;
       if (speed < 1.0f) {
         speed = 1.0f;
       } else if (speed > 5.0f) {
@@ -727,7 +715,8 @@ bool FindNearestPlayerToVec(nuvec_s *position, GameObject_s **found,
     if (Player[i] != NULL && (Player[i]->b1fc & 0x80)) {
       f32 d = NuVecDistSqr(&Player[i]->position, position, NULL);
       if (d < distance || *found == NULL) {
-        if (!check_ability || (Player[i]->p54->p24->flags13c & ability)) {
+        if (!check_ability ||
+            (Player[i]->p54->game_character->flags13c & ability)) {
           distance = d;
           *found = Player[i];
         }
@@ -747,7 +736,8 @@ bool FindFurthestPlayerFromVec(nuvec_s *position, GameObject_s **found,
     if (Player[i] != NULL && (Player[i]->b1fc & 0x80)) {
       f32 d = NuVecDistSqr(&Player[i]->position, position, NULL);
       if (d > distance || *found == NULL) {
-        if (!check_ability || (Player[i]->p54->p24->flags13c & ability)) {
+        if (!check_ability ||
+            (Player[i]->p54->game_character->flags13c & ability)) {
           distance = d;
           *found = Player[i];
         }
@@ -769,15 +759,6 @@ struct Unk005c2250Pad {
   u32 pad0;
   u32 buttons_held;    // 0x04
   u32 buttons_pressed; // 0x08
-};
-struct Unk005c2250GameChar {
-  u8 pad0[0xbc];
-  f32 hover_height; // 0xbc
-  u8 padc0[0x13c - 0xc0];
-  u32 flags13c; // 0x13c
-  u8 pad140[0x148 - 0x140];
-  u32 flags148; // 0x148
-  u8 pad14c[0x240 - 0x14c];
 };
 struct Unk005c2250CharData54 {
   u8 pad0[0x18];
@@ -809,7 +790,6 @@ void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused);
 void RememberPlayerIDs(i32 a, i32 b, i32 c);
 void Move_DEFAULT(GameObject_s *object);
-extern struct GAMECHARACTERDATA_s *GCDataList;
 // GLOBAL: LEGOBATMAN 0x009604fc
 extern i32 LEGOCONTEXT_SUPERCARRY;
 // GLOBAL: LEGOBATMAN 0x0096049c
@@ -865,7 +845,8 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
       FadeSys.fade != 0.0f ||
       (CInfo[object->character_context].flags & 0x100) != 0 ||
       FUN_00631c30((Unk631c30Obj *)object) != 0 || object->p1158 != NULL ||
-      (object->p54->p24->flags148 & 0x20000000) != 0 || FreePlay == 0) {
+      (object->p54->game_character->flags148 & 0x20000000) != 0 ||
+      FreePlay == 0) {
     return;
   }
   if ((MiniCutCam != 0 && (object->flags1fc & 0x80) &&
@@ -880,8 +861,9 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
        object->context_phase == 4)) {
     return;
   }
-  if ((object->p54->p24->flags13c & 0x400000) && g_unk0096049c != -1 &&
-      object->character_context == g_unk0096049c && object->jump_sequence > 1) {
+  if ((object->p54->game_character->flags13c & 0x400000) &&
+      g_unk0096049c != -1 && object->character_context == g_unk0096049c &&
+      object->jump_sequence > 1) {
     return;
   }
   old_id = object->character_id;
@@ -972,19 +954,18 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
     if (!(apicharsys->models[index].flags & 1)) {
       continue;
     }
-    if (collected == -1 &&
-        !(((Unk005c2250GameChar *)GCDataList)[id].flags13c & 0x80000000) &&
-        !(((Unk005c2250GameChar *)GCDataList)[id].flags148 & 0x10) &&
+    if (collected == -1 && !(GCDataList[id].flags13c & 0x80000000) &&
+        !(GCDataList[id].flags148 & 0x10) &&
         !(VehicleArea != 0 && BonusArea != 0 && Cheats_CheckFlags(0x100) != 0 &&
-          (((Unk005c2250GameChar *)GCDataList)[id].flags148 & 0x20))) {
+          (GCDataList[id].flags148 & 0x20))) {
       continue;
     }
     if (VehicleArea != 0) {
       if (!(CDataList[id].model_flags & 0x2000) &&
           !(BonusArea != 0 && (CDataList[id].model_flags & 0x4000000)) &&
-          !(((Unk005c2250GameChar *)GCDataList)[id].flags13c & 0x80000000) &&
+          !(GCDataList[id].flags13c & 0x80000000) &&
           !(BonusArea != 0 && Cheats_CheckFlags(0x100) != 0 &&
-            (((Unk005c2250GameChar *)GCDataList)[id].flags148 & 0x20))) {
+            (GCDataList[id].flags148 & 0x20))) {
         continue;
       }
       if (BonusArea != 0) {
@@ -995,26 +976,23 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
                   0) {
             continue;
           }
-        } else if (!(((Unk005c2250GameChar *)GCDataList)[id].flags13c &
-                     0x80000000) &&
+        } else if (!(GCDataList[id].flags13c & 0x80000000) &&
                    !(BonusArea != 0 && Cheats_CheckFlags(0x100) != 0 &&
-                     (((Unk005c2250GameChar *)GCDataList)[id].flags148 &
-                      0x20))) {
+                     (GCDataList[id].flags148 & 0x20))) {
           continue;
         }
         if (object->ground_layer >= 0 && object->ground_layer < 17 &&
             (LayerTypes[object->ground_layer].flags & 1) &&
-            ((Unk005c2250GameChar *)GCDataList)[id].hover_height <= 0.0f) {
+            GCDataList[id].hover_height <= 0.0f) {
           continue;
         }
       }
     } else if ((CDataList[id].model_flags & 0x2000) ||
-               (((Unk005c2250GameChar *)GCDataList)[id].flags13c & 0x40)) {
+               (GCDataList[id].flags13c & 0x40)) {
       continue;
     }
     if (BonusArea == 0 || VehicleArea == 0) {
-      if (!in_freeplay &&
-          (((Unk005c2250GameChar *)GCDataList)[id].flags13c & 0x80000000)) {
+      if (!in_freeplay && (GCDataList[id].flags13c & 0x80000000)) {
         if (!(object->flags1fc & 0x80)) {
           continue;
         }
@@ -1023,10 +1001,10 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
         }
       } else {
         if (!(object->flags1fc & 0x80) && collected == -1 &&
-            !(((Unk005c2250GameChar *)GCDataList)[id].flags148 & 0x10)) {
+            !(GCDataList[id].flags148 & 0x10)) {
           continue;
         }
-        if (!(((Unk005c2250GameChar *)GCDataList)[id].flags148 & 0x10) &&
+        if (!(GCDataList[id].flags148 & 0x10) &&
             (collected == -1 || Collection_Got(id) == 0)) {
           continue;
         }
@@ -1120,7 +1098,7 @@ i32 Player_HasFastBuild(GameObject_s *player) {
     return 1;
   if (player != 0 && player->powerup_time > 0.0f)
     return 1;
-  return (player->p54->p24->b150 >> 1) & 1;
+  return (player->p54->game_character->b150 >> 1) & 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x005c2c70
@@ -1202,16 +1180,6 @@ i32 ActivePlayerInRange(nuvec_s *position, float range_squared,
 
 // Mac: GAMECHARACTERDATA_s, 0x240 bytes. CanPullLevers gates on flags13c
 // bit 4; AvailableToPlayer tests flags13c bit 31 and the weapon byte.
-typedef struct GAMECHARACTERDATA_s {
-  u8 pad0[0x13c];
-  u32 flags13c; // 0x13c
-  u8 pad140[0x22b - 0x140];
-  i8 weapon22b; // 0x22b
-  u8 pad22c[0x240 - 0x22c];
-} GCDATA;
-
-// GLOBAL: LEGOBATMAN 0x00acb82c
-extern GCDATA *GCDataList;
 
 i32 InStory(void);
 char *Suits_CollectedFlags(u32 flags);
@@ -1223,7 +1191,7 @@ i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,
   i32 i;
   for (i = 0; i < 8; i++) {
     GameObject_s *obj = Player[i];
-    Unk_GameObject54 *cd;
+    CHARACTERDATA *cd;
     if (obj == NULL || (cd = obj->p54) == NULL)
       continue;
     if (flags1144 != 0) {
@@ -1242,21 +1210,22 @@ i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,
         continue;
     }
     if (ability_flags != 0) {
-      if ((cd->p24->flags13c & ability_flags) == ability_flags) {
+      if ((cd->game_character->flags13c & ability_flags) == ability_flags) {
         if (!require_all)
           return 1;
       } else if (require_all)
         continue;
     }
     if (weapon != -1) {
-      if (((GCDATA *)cd->p24)->weapon22b == weapon) {
+      if (((GAMECHARACTERDATA_s *)cd->game_character)->movement_type ==
+          weapon) {
         if (!require_all)
           return 1;
       } else if (require_all)
         continue;
     }
     if (fn != NULL) {
-      if (fn((GCDATA *)cd->p24))
+      if (fn((GAMECHARACTERDATA_s *)cd->game_character))
         return 1;
     } else if (require_all)
       return 1;
@@ -1289,7 +1258,7 @@ i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,
           continue;
       }
       if (weapon != -1) {
-        if (GCDataList[i].weapon22b == weapon) {
+        if (GCDataList[i].movement_type == weapon) {
           if (!require_all)
             return 1;
         } else if (require_all)

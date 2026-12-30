@@ -167,10 +167,12 @@ void FUN_006391b0(Unk639100Sys *sys) {
         numtx_s *m = NuSpecialGetDrawMtx((nuhspecial_s *)e);
         if (m != 0) {
           f32 *src;
-          if ((o->flags1310 & 0x20) && o->p54->p24->platform_locator != -1 &&
-              o->p50->locator_present[o->p54->p24->platform_locator] != 0) {
-            src =
-                (f32 *)((char *)o + 0xb98 + o->p54->p24->platform_locator * 64);
+          if ((o->flags1310 & 0x20) &&
+              o->p54->game_character->charplatform_locator != -1 &&
+              o->p50->points_of_interest[o->p54->game_character
+                                             ->charplatform_locator] != 0) {
+            src = (f32 *)((char *)o + 0xb98 +
+                          o->p54->game_character->charplatform_locator * 64);
           } else {
             src = (f32 *)&o->world;
           }

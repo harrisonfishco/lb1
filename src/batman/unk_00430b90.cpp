@@ -42,7 +42,7 @@ i32 FreezePlayer(GameObject_s *obj, f32 amount, GameObject_s *attacker) {
   i32 delay;
 
   obj->velocity = v000;
-  if ((obj->p54->p24->flags14c & 0x100000) != 0) {
+  if ((obj->p54->game_character->flags14c & 0x100000) != 0) {
     return 0;
   }
   if ((obj->p54->model_flags & 0x2000) != 0 && VehicleArea == 0) {

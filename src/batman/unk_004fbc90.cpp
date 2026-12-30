@@ -349,8 +349,9 @@ void Torpedo_UpdateJobbies(struct GameObject_s *obj) {
     cos_y = NuCosApprox(object->torpedo->pickup_flags[index]);
     if ((u16)object->character_id == id_POLICECHOPPERBOSS &&
         *(u32 *)((char *)WORLD + 0x12c) == g_unk009ca8c0) {
-      i32 locator = ((i8 *)object->p54->p24)[object->pad1323 + 0x1ee];
-      if (locator >= 0 && object->p50->locator_present[locator] != 0) {
+      i32 locator =
+          ((i8 *)object->p54->game_character)[object->pad1323 + 0x1ee];
+      if (locator >= 0 && object->p50->points_of_interest[locator] != 0) {
         position = *(NUVEC *)&object->locator_matrices[locator].m30;
       }
     } else {
@@ -507,7 +508,7 @@ void *Unk_004fcca0(Unk004fcca0World *world, nuvec_s *pos, f32 radius,
       } else {
         if (p == (GameObject_s *)Player[0] || p == (GameObject_s *)Player[1] ||
             (((CInfoEntry *)CInfo)[p->character_context].flags & 0x8000) != 0 ||
-            !(p->p54->p24->b144 & 0x20) ||
+            !(p->p54->game_character->b144 & 0x20) ||
             ((u16)p->character_id == id_SCARECROWPLANE &&
              !(p->flags1310 & 0x20000000))) {
           continue;
@@ -1148,12 +1149,14 @@ void TorpedoCode(GameObject_s *obj, i32 fire, f32 fire_cooldown) {
   } else if (Cheat_IsOn(&g_unk00936f10[CHEAT_INFINITETORPEDOS]) != 0 &&
              (obj->flags1fc & 0x80) != 0 && obj->f1208 <= 0.0f &&
              (u8)obj->b257 == 0 && (obj->torpedo->flags & 2) == 0 &&
-             obj->torpedo->count < maximum && (obj->p54->p24->b144 & 4) != 0) {
+             obj->torpedo->count < maximum &&
+             (obj->p54->game_character->b144 & 4) != 0) {
     obj->torpedo->pickup_positions[obj->torpedo->count] = obj->position;
     ++obj->torpedo->count;
     obj->torpedo->pickup_timer = 0.0f;
     obj->torpedo->pickup_state = 0;
-  } else if (obj->torpedo->count < maximum && (obj->p54->p24->b144 & 4) != 0) {
+  } else if (obj->torpedo->count < maximum &&
+             (obj->p54->game_character->b144 & 4) != 0) {
     Entry004919b0 *machine = GizTorpMachine_FindNearest(
         (Owner004919b0 *)WORLD, &obj->collision_position, &distance);
     if (machine != NULL && (machine->flags & 1) != 0 &&

@@ -14,6 +14,7 @@
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
+#include "gamecharacterdata_unk.h"
 #include "gamemsg_unk.h"
 #include "gameobject_unk.h"
 #include "gizmoblowup_unk.h"
@@ -210,11 +211,6 @@ void CharMiniKit_Draw(i32 id, NUMTX *matrix, i32 reflection_axis,
   }
 }
 
-struct GameCharData00647430 {
-  u8 pad0[0x144];
-  u32 flags; // 0x144
-  u8 pad148[0x240 - 0x148];
-};
 struct MiniKitList00647430 {
   i16 id; // 0x00
   u8 pad2[0x1c - 2];
@@ -224,9 +220,6 @@ struct MiniKitCollection00647430 {
   u8 pad4[2];
   u16 count; // 0x06
 };
-struct GAMECHARACTERDATA_s;
-// GLOBAL: LEGOBATMAN 0x00acb82c
-extern GAMECHARACTERDATA_s *GCDataList;
 // GLOBAL: LEGOBATMAN 0x00a958bc
 extern variptr_u characterbuffer_ptr;
 // GLOBAL: LEGOBATMAN 0x00a958c0
@@ -256,7 +249,7 @@ void CharacterMiniKits_Load(MiniKitCollection00647430 *collection, char *world,
   buf->addr += table_size;
   for (i = 0; i < collection->count; ++i) {
     id = collection->list[i].id;
-    if ((((GameCharData00647430 *)GCDataList)[id].flags & 0x400000) != 0 ||
+    if ((GCDataList[id].flags144 & 0x400000) != 0 ||
         APICharacterLoaded(id) == NULL) {
       continue;
     }

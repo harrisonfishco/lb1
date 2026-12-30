@@ -117,7 +117,7 @@ extern CHARCONTEXTINFO_s *CInfo;
 // FUNCTION: LEGOBATMAN 0x0042f410
 i32 FUN_0042f410(GameObject_s *o) {
   if ((o->flags1fc & 1) && (o->flags1fc & 0x1000) && o->b257 == 0) {
-    i32 *e = o->p50->animations;
+    void **e = o->p50->animations;
     if (e[0x41] != 0) {
       signed char c = o->character_context;
       if ((((Unk0042f410Info *)CInfo)[c].flags & 0x8000) == 0) {
@@ -230,7 +230,7 @@ void FUN_0042f4e0(GameObject_s *obj_, i32 unused, i32 pressed) {
             GameCam_HitJudder();
             if (Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERASTROMECH]) != 0 &&
                 (target->p54->model_flags & 0x10) != 0 &&
-                (target->p54->p24->flags13c & 0x40) == 0) {
+                (target->p54->game_character->flags13c & 0x40) == 0) {
               target->action_movement_state = 2;
               target->f988 =
                   (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * (f64)0.3f +
@@ -256,7 +256,7 @@ void FUN_0042f4e0(GameObject_s *obj_, i32 unused, i32 pressed) {
         }
         if (*frame >= lightning_start && *frame <= lightning_end &&
             obj->dynamic_light_id != -1) {
-          signed char loc = obj->p54->p24->weapon_shoot_joints[0];
+          signed char loc = obj->p54->game_character->weapon_shoot_locator[0];
           if (loc != -1) {
             nuvec_s *s = (nuvec_s *)&obj->locator_matrices[loc].m30;
             ((i32 *)&origin)[0] = ((i32 *)&obj->locator_matrices[loc].m30)[0];
@@ -310,7 +310,7 @@ void FUN_0042f4e0(GameObject_s *obj_, i32 unused, i32 pressed) {
   if (pressed == 0) {
     return;
   }
-  if ((obj->p54->p24->flags148 & 0x2000) == 0) {
+  if ((obj->p54->game_character->flags148 & 0x2000) == 0) {
     return;
   }
   i32 anim;
@@ -323,7 +323,7 @@ void FUN_0042f4e0(GameObject_s *obj_, i32 unused, i32 pressed) {
     }
     anim = 0x3c;
   } else {
-    i32 *table;
+    void **table;
     if ((u8)obj->ground_flags == 0 || ObjLandReady((GameObject_s *)obj) == 0) {
       return;
     }
@@ -359,7 +359,7 @@ void FUN_0042f4e0(GameObject_s *obj_, i32 unused, i32 pressed) {
           continue;
         }
         if ((obj->p54->model_flags & 0x40) == 0 ||
-            cand->p54->p24->hover_fall_mode != 1) {
+            cand->p54->game_character->hover_fall_mode != 1) {
           if (Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERZAPPER]) == 0 ||
               cand->p50->animations[0x41] == 0) {
             continue;
@@ -367,7 +367,7 @@ void FUN_0042f4e0(GameObject_s *obj_, i32 unused, i32 pressed) {
         }
       }
       {
-        signed char loc = obj->p54->p24->weapon_shoot_joints[0];
+        signed char loc = obj->p54->game_character->weapon_shoot_locator[0];
         if (loc != -1) {
           nuvec_s *s = (nuvec_s *)&obj->locator_matrices[loc].m30;
           ((i32 *)&origin)[0] = ((i32 *)&obj->locator_matrices[loc].m30)[0];
@@ -542,8 +542,10 @@ void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
     nuvec_s *hand = (nuvec_s *)FUN_0042fe30((Unk42fe30 *)obj);
     AddVariableShotDebrisEffectTimed1(
         *(i32 *)(*(i32 *)((char *)WORLD->debris_sys + 8) + 0x6f4),
-        (nuvec_s *)&obj->locator_matrices[obj->p54->p24->b208].m30, 0x1e,
-        FRAMETIME, 0, 0, 0);
+        (nuvec_s *)&obj
+            ->locator_matrices[obj->p54->game_character->hand_locators[0]]
+            .m30,
+        0x1e, FRAMETIME, 0, 0, 0);
     if ((obj->context_variant_flags & 0x40) == 0) {
       f32 mtx[16];
       i32 *iv = (i32 *)&forward;
@@ -628,7 +630,7 @@ void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
   if (pressed == 0) {
     return;
   }
-  if ((obj->p54->p24->b150 & 1) == 0) {
+  if ((obj->p54->game_character->b150 & 1) == 0) {
     return;
   }
   if (ObjLandReady((GameObject_s *)obj) == 0) {

@@ -198,7 +198,7 @@ struct Unk_AIPacketObj { // size 0x270
   struct AIPACKET_s *ai; // 0x04
   u8 pad08[0x50 - 0x08];
   struct AICHARMODEL_s *character_model; // 0x50, model id (i16) first
-  struct Unk_GameObject54 *character;    // 0x54
+  struct CHARACTERDATA *character;       // 0x54
   u8 pad58[0x5c - 0x58];
   nuvec_s position; // 0x5c
   u8 pad68[0x80 - 0x68];

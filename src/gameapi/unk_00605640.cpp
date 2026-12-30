@@ -1107,7 +1107,7 @@ i32 FUN_00606f10(WhipTargetObj *obj) {
   {                                                                            \
     GameObject_s *p = (GameObject_s *)(e);                                     \
     if (p != NULL && (p->b1fc & 0x80) != 0 &&                                  \
-        (p->p54->p24->flags148 & 0x200) != 0 &&                                \
+        (p->p54->game_character->flags148 & 0x200) != 0 &&                     \
         (p->flags1418 & 0x400000) == 0) {                                      \
       list[n++] = p;                                                           \
     }                                                                          \

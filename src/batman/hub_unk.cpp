@@ -1,6 +1,5 @@
 // batman/, file unknown: hub functions near Hub_Reset.
 
-#include "../gameapi/addpart_unk.h"
 #include "../gameapi/arcade_unk.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/customiser_settings_unk.h"
@@ -750,9 +749,6 @@ HUBAREAINFO_s *HubAreaInfo_Get(void);
 
 struct CHARACTERDATA;
 extern CHARACTERDATA *CDataList;
-struct GAMECHARACTERDATA_s;
-// GLOBAL: LEGOBATMAN 0x00acb82c
-extern GAMECHARACTERDATA_s *GCDataList;
 extern i16 id_WEIRDO1;
 extern i16 id_WEIRDO2;
 extern i32 g_unk0096068c[2];

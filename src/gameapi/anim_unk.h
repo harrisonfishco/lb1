@@ -3,6 +3,7 @@
 // Files with their own views (MoveAnimPacket, MoveModel, ...) cast to these.
 
 #include "../nu2api/nucore/common.h"
+#include "charactermodel_unk.h"
 
 // What a character is playing and blending.
 struct ANIMPACKET_s {
@@ -57,23 +58,6 @@ struct ANIMPACKET_s {
     u16 frame;
   }; // 0x42
   f32 field_0x44; // 0x44
-};
-
-// A loaded character model; APICHARSYS_s::models holds these.
-struct CHARACTERMODEL_s {
-  i16 model_id; // 0x00
-  union {
-    u8 flags; // 0x02
-    u8 area : 1;
-  };
-  u8 load_state;             // 0x03
-  struct NUHGOBJ *hierarchy; // 0x04
-  void **model_data_a;       // 0x08, indexed by animation: its settings
-  void **model_data_b;       // 0x0c, indexed by animation: its data, 0 = none
-  void **model_data_c;       // 0x10
-  void *points_of_interest[20]; // 0x14, indexed by locator
-  i32 geometry_size;            // 0x64
-  i32 animation_size;           // 0x68
 };
 
 // 0x59b3c0

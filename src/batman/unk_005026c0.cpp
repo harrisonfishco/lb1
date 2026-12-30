@@ -1135,7 +1135,7 @@ void FUN_00504300(void) {
 // FUNCTION: LEGOBATMAN 0x00504390
 void FUN_00504390(GameObject_s *obj, AILOCATOR_s *out) {
   if (obj != NULL) {
-    if (obj->p50->locator_present[1] != 0) {
+    if (obj->p50->points_of_interest[1] != 0) {
       out->position = *(nuvec_s *)&obj->locator_matrices[1].m30;
     }
     if (obj->character_context == 0x17) {

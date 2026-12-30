@@ -17,6 +17,7 @@
 #include "apichar_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gamecharacterdata_unk.h"
 #include "gameobject_unk.h"
 #include "timer_unk.h"
 #include <stdio.h>
@@ -1048,7 +1049,7 @@ extern "C" void NuRndrEndReflectionRender(void);
 
 // FUNCTION: LEGOBATMAN 0x00610df0
 void FUN_00610df0(GameObject_s *obj, f32 *matrices) {
-  Unk_GameObject54_24 *cd = obj->p54->p24;
+  GAMECHARACTERDATA_s *cd = obj->p54->game_character;
   Cust00610df0 *c = (Cust00610df0 *)CUSTOMISER_SLOTS->chars;
   i32 side;
   i32 cat;
@@ -1064,7 +1065,7 @@ void FUN_00610df0(GameObject_s *obj, f32 *matrices) {
       } else {
         continue;
       }
-      if ((joint == -1 || obj->p50->locator_present[joint] != 0) &&
+      if ((joint == -1 || obj->p50->points_of_interest[joint] != 0) &&
           ((Cust00610df0 *)CUSTOMISER_SLOTS->chars)->counts[cat] > 0 &&
           cat != 3 && cat != 4) {
         if (cat == 0) {
@@ -1758,21 +1759,6 @@ struct Cust00612090 {
   i32 counts[11];
   i16 ids[2];
 };
-struct CharCfg00612090 {
-  char pad0[0x13c];
-  u32 f13c;
-  char pad140[0x14];
-  i32 f154;
-  i32 f158;
-  i32 f15c;
-  i32 f160;
-  i32 f164;
-  char pad168[0x62];
-  i16 f1ca;
-  i16 f1cc;
-  char pad1ce[0x67];
-  i8 f235;
-};
 i32 LevelObject_FindIndexFromName(char *name);
 
 // FUNCTION: LEGOBATMAN 0x00612090
@@ -1785,22 +1771,22 @@ void FUN_00612090() {
       i32 id = c->ids[side];
       if (id != -1) {
         CHARACTERDATA *cd = &CDataList[id];
-        CharCfg00612090 *cfg = (CharCfg00612090 *)cd->game_character;
+        GAMECHARACTERDATA_s *cfg = (GAMECHARACTERDATA_s *)cd->game_character;
         i32 cat;
         i32 base;
-        cfg->f13c = 0x80000;
+        cfg->flags13c = 0x80000;
         base = c->sets[0][sel[0]].f6;
-        cfg->f235 =
-            base >= 0
-                ? ((CharCfg00612090 *)CDataList[base].game_character)->f235
-                : -1;
+        cfg->security_access =
+            base >= 0 ? ((GAMECHARACTERDATA_s *)CDataList[base].game_character)
+                            ->security_access
+                      : -1;
         i32 r = ((Unk672310View *)(u8 **)&g_obj00acad30)
                     ->Mask(sel, -1, (i32)cfg, 0);
-        cfg->f154 = r;
-        cfg->f158 = r;
-        cfg->f15c = r;
-        cfg->f160 = r;
-        cfg->f164 = r;
+        cfg->layer_mask_special = r;
+        cfg->layer_mask = r;
+        cfg->layer_mask_medium = r;
+        cfg->layer_mask_low = r;
+        cfg->layer_mask_dead = r;
         cd->model_flags &= 3;
         for (cat = 0; cat < 11; cat++) {
           if (c->counts[cat] > 0) {
@@ -1814,23 +1800,23 @@ void FUN_00612090() {
                 cd->model_flags = f;
               }
             }
-            cfg->f13c |= c->sets[cat][sel[cat]].f18 | 0x10000000;
+            cfg->flags13c |= c->sets[cat][sel[cat]].f18 | 0x10000000;
           }
         }
         if ((c->sets[2][sel[2]].f12 & 1) != 0) {
-          cfg->f13c |= 0x10;
+          cfg->flags13c |= 0x10;
         }
         {
           Piece00612090 *p =
               &((Cust00612090 *)CustomiserMenu::g_obj00acad30.chars)
                    ->sets[3][((u16 *)g_unk009c59d0)[side * 0x1e + 3]];
-          cfg->f1cc = PlayerItemType_FindIXFromName(p->name);
+          cfg->default_items[0] = PlayerItemType_FindIXFromName(p->name);
         }
         {
           Piece00612090 *p =
               &((Cust00612090 *)CustomiserMenu::g_obj00acad30.chars)
                    ->sets[3][((u16 *)g_unk009c59d0)[side * 0x1e + 3]];
-          cfg->f1ca = LevelObject_FindIndexFromName(p ? p->name : 0);
+          cfg->weapon_model = LevelObject_FindIndexFromName(p ? p->name : 0);
         }
       }
     }
@@ -2413,7 +2399,7 @@ extern i16 ClimbDefault;
 // GLOBAL: LEGOBATMAN 0x0096195c
 extern u16 g_unk0096195c;
 i32 Unk_JumpSlotFromId(i32 id, i32 *next_out);
-void UpdateAnimPacket(struct CHARACTER_MODEL_LAYERS *model,
+void UpdateAnimPacket(struct CHARACTERMODEL_s *model,
                       struct ANIMPACKET_s *packet, f32 frame_step,
                       f32 movement_speed, f32 blend_step,
                       f32 backwards_multiplier);
@@ -2528,7 +2514,7 @@ void FUN_006130b0(CustomiserOwnerView *world) {
       CUSTOMISER_SETTINGS->f188[side] =
           SeekValF(CUSTOMISER_SETTINGS->f188[side], 1.0f, FRAMETIME * 80.0);
       UpdateAnimPacket(
-          (struct CHARACTER_MODEL_LAYERS *)model,
+          (struct CHARACTERMODEL_s *)model,
           (struct ANIMPACKET_s *)&customiser->animation_packets[side],
           CUSTOMISER_SETTINGS->f188[side] * (FRAMETIME * 30.0), 0.0f, FRAMETIME,
           0.0f);
@@ -2652,9 +2638,6 @@ i32 NuStrICmp(const char *a, const char *b);
 i32 GetMenuID();
 void SetLevelLights(void *set, f32 scale);
 
-struct GAMECHARACTERDATA_s;
-// GLOBAL: LEGOBATMAN 0x00acb82c
-extern GAMECHARACTERDATA_s *GCDataList;
 // GLOBAL: LEGOBATMAN 0x00a95ff0
 extern TIMER g_unk00a95ff0;
 

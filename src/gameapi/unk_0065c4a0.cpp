@@ -257,8 +257,9 @@ void NewBuzzFrames(nupad_s *pad, i32 frames, i32 b);
 // FUNCTION: LEGOBATMAN 0x0065c900
 void FUN_0065c900(GameObject_s *o) {
   if (o != 0 && (o->flags1fc & 0x80) != 0) {
-    f32 v =
-        (f32)(NuFabs(o->velocity.y) / o->p54->p24->run_speed * 0.15f + 0.25);
+    f32 v = (f32)(NuFabs(o->velocity.y) / o->p54->game_character->run_speed *
+                      0.15f +
+                  0.25);
     if (v > 1.0f) {
       v = 1.0f;
     }

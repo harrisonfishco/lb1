@@ -1980,7 +1980,7 @@ void BuildIt_MoveCode(GameObject_s *player) {
       return;
     }
     FUN_005caf40((Unk5caf40Obj *)player->techno, player);
-    if (((void **)player->p50->p0c)[player->context_animation] != NULL &&
+    if (player->p50->animations[player->context_animation] != NULL &&
         AnimPlaying((ANIMPACKET_s *)((u8 *)player + 8),
                     player->context_animation, 1, 0) == NULL) {
       return;
@@ -2010,8 +2010,7 @@ void BuildIt_MoveCode(GameObject_s *player) {
     }
     return;
   }
-  if (g_unk00961944 == -1 ||
-      ((void **)player->p50->p0c)[g_unk00961944] == NULL) {
+  if (g_unk00961944 == -1 || player->p50->animations[g_unk00961944] == NULL) {
     return;
   }
   if (AnimPlaying((ANIMPACKET_s *)((u8 *)player + 8), g_unk00961944, 1, 1) !=

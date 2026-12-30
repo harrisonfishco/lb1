@@ -155,23 +155,11 @@ extern i32 g_unk00960b00;
 
 i32 Cheat_IsOn(CHEAT_s *cheat);
 
-// What FindFreeSlot reads of the thrower: obj->p54->p24->b236.
-struct DETTHROWER_s {
-  u8 pad0[0x54];
-  struct {
-    u8 pad0[0x24];
-    struct {
-      u8 pad0[0x236];
-      i8 detonator_type; // 0x236
-    } *p24;
-  } *p54;
-};
-
 // FUNCTION: LEGOBATMAN 0x005d59d0
 // close: orig loads obj into ebx before the Detonator test; ours after it.
 static DETONATOR_s *Detonator_FindFreeSlot(GameObject_s *obj) {
   if (Detonator != 0) {
-    i32 type = ((DETTHROWER_s *)obj)->p54->p24->detonator_type;
+    i32 type = obj->p54->game_character->detonator_type;
     i16 max;
     if (Cheat_IsOn(&g_unk00936f10[g_unk00960b00]) && type == 0)
       max = type + 6;
@@ -1060,7 +1048,7 @@ void FUN_005d6d10(DETWORLD_s *world, GameObject_s *o) {
   }
   det = Detonator_FindFreeSlot((GameObject_s *)o);
   if (det != 0) {
-    det->type = o->p54->p24->b236;
+    det->type = o->p54->game_character->detonator_type;
     if ((f64)det->type == 2.0)
       *(u16 *)((u8 *)Detonator + (det->type << 6) + 0x2c) = o->character_id;
     if (Detonator == 0 || det->type >= Detonator->bomb_count)

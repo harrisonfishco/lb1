@@ -619,7 +619,8 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
     for (i32 i = 0; i < disabled_platform_count; i++)
       PlatOnOff(disabled_platforms[i], 0);
 
-    if (LAYER_HOVERIGNORE != 0xffffffff && object->p54->p24->fbc == 0.0f)
+    if (LAYER_HOVERIGNORE != 0xffffffff &&
+        object->p54->game_character->hover_height == 0.0f)
       terrain_mask &= ~LAYER_HOVERIGNORE;
   }
 
@@ -2026,7 +2027,7 @@ void DrawText_WOBBLE(GameObject_s *obj, char *text, i32 colour, u8 flag,
     i32 n = 0;
     sum.y = obj->collision_position.y;
     for (i32 i = 0; i < 20; i++) {
-      if (obj->p50->locator_present[i]) {
+      if (obj->p50->points_of_interest[i]) {
         n++;
         sum.x += obj->locator_matrices[i].m30;
         sum.z += obj->locator_matrices[i].m32;

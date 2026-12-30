@@ -14,6 +14,7 @@
 #include "anim_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gamecharacterdata_unk.h"
 #include "gameobject_unk.h"
 #include "gizmo_unk.h"
 #include "headtarget.h"
@@ -452,29 +453,6 @@ struct Unk005e54c0B {
   u32 flags;
 };
 
-struct Unk5e5570P24 {
-  char pad0[0x13c];
-  u32 flags; // 0x13c
-};
-struct Unk5e5570P54 {
-  char pad0[0x24];
-  Unk5e5570P24 *p24; // 0x24
-};
-struct Unk5e5570Obj {
-  char pad0[0x54];
-  Unk5e5570P54 *p54; // 0x54
-  char pad58[0x80 - 0x58];
-  f32 x80;
-  f32 y80;
-  f32 z80;
-  char pad8c[0x17c - 0x8c];
-  f32 f17c;
-  char pad180[0x188 - 0x180];
-  f32 f188;
-  char pad18c[0x1dc - 0x18c];
-  f32 radius;
-};
-
 struct GameObject_s;
 void Player_ClearContext(struct GameObject_s *obj, i32 mode);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -502,12 +480,6 @@ struct Unk5e5a20Obj {
   signed char slot;
 };
 
-struct GAMECHARACTERDATA_s {
-  u8 pad0[0x144];
-  u32 flags144;
-  u8 pad148[0x240 - 0x148];
-};
-extern GAMECHARACTERDATA_s *GCDataList;
 extern GameObject_s *Obj;
 extern i32 HIGHGAMEOBJECT;
 i32 GameAudio_GetPlrSfxBits(void *object_ptr);
@@ -734,24 +706,24 @@ i32 FUN_005e54c0(Unk005e54c0A *a, Unk005e54c0B *b, f32 *out, i32 force) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005e5570
-i32 FUN_005e5570(Unk5e5570Obj *player, TUBE *tube, f32 *out, i32 force) {
+i32 FUN_005e5570(GameObject_s *player, TUBE *tube, f32 *out, i32 force) {
   if (tube == 0 || player == 0) {
     return 0;
   }
   if (tube->b5 == 0) {
-    if (player->p54->p24->flags & 0x2000) {
+    if (player->p54->game_character->flags13c & 0x2000) {
       return 0;
     }
     if (force == 0) {
-      if (player->f188 < tube->position.y) {
+      if (player->collision_max.y < tube->position.y) {
         return 0;
       }
-      if (player->f17c > tube->top) {
+      if (player->collision_min.y > tube->top) {
         return 0;
       }
     }
-    f32 dx = player->x80 - tube->position.x;
-    f32 dz = player->z80 - tube->position.z;
+    f32 dx = player->collision_position.x - tube->position.x;
+    f32 dz = player->collision_position.z - tube->position.z;
     f32 d2 = dx * dx + dz * dz;
     f32 r = player->radius + tube->radius;
     if (d2 > r * r) {
@@ -769,9 +741,9 @@ i32 FUN_005e5570(Unk5e5570Obj *player, TUBE *tube, f32 *out, i32 force) {
   pos.x = tube->position.x;
   pos.y = tube->position.y;
   pos.z = tube->position.z;
-  p.x = player->x80;
-  p.y = player->y80;
-  p.z = player->z80;
+  p.x = player->collision_position.x;
+  p.y = player->collision_position.y;
+  p.z = player->collision_position.z;
   delta.x = p.x - pos.x;
   delta.y = p.y - pos.y;
   delta.z = p.z - pos.z;
@@ -791,7 +763,7 @@ i32 FUN_005e5570(Unk5e5570Obj *player, TUBE *tube, f32 *out, i32 force) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005e5790
-TUBE *FUN_005e5790(WORLDINFO_s *world, Unk5e5570Obj *object,
+TUBE *FUN_005e5790(WORLDINFO_s *world, GameObject_s *object,
                    i32 ignore_height) {
   TUBE *tube = world->tubes;
   i32 index;
@@ -826,7 +798,7 @@ void FUN_005e5850(GameObject_s *obj_, WORLDINFO_s *world) {
   }
   if (g_unk00960478 != -1 && obj->character_context == g_unk00960478 &&
       obj->tube != 0) {
-    if (FUN_005e5570((Unk5e5570Obj *)obj, obj->tube, 0, 0) == 0) {
+    if (FUN_005e5570((GameObject_s *)obj, obj->tube, 0, 0) == 0) {
       obj->tube = 0;
     }
     return;
@@ -835,7 +807,7 @@ void FUN_005e5850(GameObject_s *obj_, WORLDINFO_s *world) {
     return;
   }
   if (obj->character_context == g_unk00960474) {
-    if (FUN_005e5570((Unk5e5570Obj *)obj, obj->tube, 0, 0) == 0) {
+    if (FUN_005e5570((GameObject_s *)obj, obj->tube, 0, 0) == 0) {
       obj->character_context = -1;
     }
     return;
@@ -847,7 +819,7 @@ void FUN_005e5850(GameObject_s *obj_, WORLDINFO_s *world) {
   if (t != 0) {
     for (i = 0; i < world->tube_count; i++, t++) {
       if (t->visible && t->active && !t->b2 &&
-          (FUN_005e5570((Unk5e5570Obj *)obj, t, 0, 0) != 0 ||
+          (FUN_005e5570((GameObject_s *)obj, t, 0, 0) != 0 ||
            (obj->i9c0 == 5 && obj->p9c4 != 0))) {
         g_unk00ac74fc = 0;
         if (!t->b5 && g_unk00960478 != -1 &&
@@ -921,7 +893,7 @@ void Tubes_Update(void *world_ptr, void *unused, f32 dt) {
             (GCDataList[object->character_id].flags144 & 0x100000)) {
           continue;
         }
-        if (FUN_005e5570((Unk5e5570Obj *)object, tube, &distance, 0) == 0) {
+        if (FUN_005e5570((GameObject_s *)object, tube, &distance, 0) == 0) {
           continue;
         }
         nuvec_s *object_pos = &object->collision_position;

@@ -9,6 +9,7 @@
 #include "../gameapi/edata_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gamecharacterdata_unk.h"
 #include "../gameapi/minikit_unk.h"
 #include "../gameapi/playerprogress_unk.h"
 #include "../gameapi/streamstate_unk.h"
@@ -77,16 +78,6 @@ struct Unk4a84c0Cd2 {
   f32 fac;
   u8 padb0[0x221 - 0xb0];
   i8 b221;
-};
-struct Unk4a6580Gc {
-  i32 f0;
-  u8 pad4[0x140 - 4];
-  i32 f140;
-  u8 pad144[0x158 - 0x144];
-  u32 f158;
-  u8 pad15c[0x214 - 0x15c];
-  i8 b214;
-  u8 pad215[0x240 - 0x215];
 };
 struct HubSpecialView;
 struct Unk5073f0Sfx;
@@ -1100,7 +1091,7 @@ struct Unk4a84c0Model *g_unk009ca968 = 0;
 // GLOBAL: LEGOBATMAN 0x009ca96c
 static Unk4a6580Cdata *g_unk009ca96c = 0;
 // GLOBAL: LEGOBATMAN 0x009ca970
-static Unk4a6580Gc *g_unk009ca970 = 0;
+static GAMECHARACTERDATA_s *g_unk009ca970 = 0;
 // GLOBAL: LEGOBATMAN 0x009ca978
 f32 g_unk009ca978 = 0.0f;
 // GLOBAL: LEGOBATMAN 0x009ca97c
@@ -1108,7 +1099,7 @@ Unk4a84c0Model *g_unk009ca97c = 0;
 // GLOBAL: LEGOBATMAN 0x009ca980
 Unk4a6580Cdata *g_unk009ca980 = 0;
 // GLOBAL: LEGOBATMAN 0x009ca984
-Unk4a6580Gc *g_unk009ca984 = 0;
+GAMECHARACTERDATA_s *g_unk009ca984 = 0;
 // GLOBAL: LEGOBATMAN 0x009ca988
 i32 g_unk009ca988 = 0;
 // GLOBAL: LEGOBATMAN 0x009ca98c
@@ -1271,9 +1262,6 @@ extern HubArcadeEntry HubArcadeEntries[5];
 extern HubArcadeMode HubArcadeModes[];
 // GLOBAL: LEGOBATMAN 0x00aca554
 extern AREADATA_s *ADataList;
-struct GAMECHARACTERDATA_s;
-// GLOBAL: LEGOBATMAN 0x00acb82c
-extern GAMECHARACTERDATA_s *GCDataList;
 // GLOBAL: LEGOBATMAN 0x00acb834
 extern u32 g_unk00acb834;
 // GLOBAL: LEGOBATMAN 0x009363ac
@@ -1452,7 +1440,7 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level,
       if ((c & 0x10) == 0) {
         if (c == 8) {
           ((Unk4a64e0Entry *)FreePlayModelList)[k++] = tmp[i];
-        } else if (c == 0 && ((Unk4a6580Gc *)GCDataList)[tmp[i].id].f140 != 0) {
+        } else if (c == 0 && GCDataList[tmp[i].id].abilities != 0) {
           tmp[i].b3 = 8;
           ((Unk4a64e0Entry *)FreePlayModelList)[k++] = tmp[i];
         }
@@ -2200,9 +2188,9 @@ f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                  f32 end_frame, i32 flag);
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 void SetAnimTimeRandom(CHARACTERMODEL_s *model, ANIMPACKET_s *packet);
-void UpdateAnimPacket(struct CHARACTER_MODEL_LAYERS *model,
-                      ANIMPACKET_s *packet, f32 frame_step, f32 movement_speed,
-                      f32 blend_step, f32 backwards_multiplier);
+void UpdateAnimPacket(struct CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
+                      f32 frame_step, f32 movement_speed, f32 blend_step,
+                      f32 backwards_multiplier);
 i32 FUN_0059b990(void *model, void *character_data, void *animation,
                  void *matrix, void *secondary, void *reflection, void *unused,
                  void *auxiliary, void *object, u32 flags, void *joints,
@@ -2312,12 +2300,12 @@ static void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
         if (g_unk009ca97c != NULL && g_unk009ca97c->loaded != 0) {
           i32 id = g_unk009ca97c->id;
           g_unk009ca980 = &((Unk4a6580Cdata *)CDataList)[id];
-          g_unk009ca984 = &((Unk4a6580Gc *)GCDataList)[id];
+          g_unk009ca984 = &GCDataList[id];
         }
       }
       i32 id = g_unk009ca968->id;
       g_unk009ca96c = &((Unk4a6580Cdata *)CDataList)[id];
-      g_unk009ca970 = &((Unk4a6580Gc *)GCDataList)[id];
+      g_unk009ca970 = &GCDataList[id];
       i32 *anims = (i32 *)g_unk009ca968->anims;
       if (anims != NULL) {
         if (g_unk0093fa64 == -1) {
@@ -2345,7 +2333,7 @@ static void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
             speed = g_unk009ca96c->p24->fac;
           }
         }
-        UpdateAnimPacket((struct CHARACTER_MODEL_LAYERS *)g_unk009ca968,
+        UpdateAnimPacket((struct CHARACTERMODEL_s *)g_unk009ca968,
                          &g_unk009ca0e0, FRAMETIME * 30.0f, speed, FRAMETIME,
                          0.0f);
       }
@@ -2357,7 +2345,7 @@ static void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
                     g_unk009ca97c->anims[g_unk009ca0e0.requested_animation] != 0
                 ? g_unk009ca0e0.requested_animation
                 : ClimbDefault;
-        UpdateAnimPacket((struct CHARACTER_MODEL_LAYERS *)g_unk009ca97c,
+        UpdateAnimPacket((struct CHARACTERMODEL_s *)g_unk009ca97c,
                          &g_unk009c9f78, FRAMETIME * 30.0f,
                          g_unk009ca96c->p24->fac, FRAMETIME, 0.0f);
       }
@@ -2388,8 +2376,8 @@ static void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
       NuMtxRotateZ(&mtx, 0);
       NuMtxTranslate(&mtx, &pos);
       g_unk009ca968->p4->f1a0 = 1;
-      MakeLayerList = g_unk009ca970->f0;
-      layers = g_unk009ca970->f158;
+      MakeLayerList = (i32)g_unk009ca970->make_layer_list;
+      layers = g_unk009ca970->layer_mask;
       NuVecScale((nuvec_s *)&ambient, (nuvec_s *)&ambient, 0.1f);
       (*(Unk4a84c0Vec *)&PCGlobalLightingState.ambient) = ambient;
       ((i32 (*)(nuvec_s *))NuRndrSetAmbientLightPS)((nuvec_s *)&ambient);
@@ -2402,7 +2390,7 @@ static void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
       api.model = g_unk009ca968;
       *(Unk4a84c0Api *)&obj = api;
       if (Cheat_IsOn(&g_unk00936f10[CHEAT_DISGUISES]) != 0) {
-        i32 locator = ((Unk4a6580Gc *)GCDataList)[g_unk0093fa60].b214;
+        i32 locator = GCDataList[g_unk0093fa60].head_locator;
         NuSpecialFind(things_scene, &special, g_unk00938378[206].name, 0);
         DrawObjectOnCharacter(WORLD, &obj, -1, &special, locator, -1, locators,
                               0, -1, 0, 0, 1.0f, 1.0f, 0, 0);

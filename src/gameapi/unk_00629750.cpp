@@ -18,6 +18,7 @@
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "apichar_unk.h"
+#include "gamecharacterdata_unk.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -435,10 +436,6 @@ extern "C" void PlatInstRotate(i32 index, i32 rotate);
 struct MINIANIMPACKET_s;
 void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 animation);
 
-struct Data629fa0 {
-  char pad0[0x234];
-  i8 c234;
-};
 // FUNCTION: LEGOBATMAN 0x00629fa0
 static void FUN_00629fa0(char *o) {
   i32 i;
@@ -477,27 +474,27 @@ static void FUN_00629fa0(char *o) {
   *(i16 *)(o + 0x1b8) = -1;
   for (i = 0; i < apicharsys->loaded_model_count; i++) {
     i16 s = apicharsys->models[i].model_id;
-    if (((Data629fa0 *)apicharsys->char_data[s].game_character)->c234 ==
-        *(i8 *)(o + 0x1ba)) {
+    if (((GAMECHARACTERDATA_s *)apicharsys->char_data[s].game_character)
+            ->security_guard == *(i8 *)(o + 0x1ba)) {
       *(i16 *)(o + 0x1b8) = s;
       if (g_unk00961b04 != -1 &&
-          apicharsys->models[i].model_data_b[g_unk00961b04] != 0) {
+          apicharsys->models[i].animations[g_unk00961b04] != 0) {
         *(u16 *)(o + 0x16c) |= 0x400;
       }
       if (g_unk00961b08 != -1 &&
-          apicharsys->models[i].model_data_b[g_unk00961b08] != 0) {
+          apicharsys->models[i].animations[g_unk00961b08] != 0) {
         *(u16 *)(o + 0x16c) |= 0x2000;
       }
       if (g_unk00961ae8 != -1 &&
-          apicharsys->models[i].model_data_b[g_unk00961ae8] != 0) {
+          apicharsys->models[i].animations[g_unk00961ae8] != 0) {
         *(u16 *)(o + 0x16c) |= 0x1000;
       }
       if (g_unk00961aec != -1 &&
-          apicharsys->models[i].model_data_b[g_unk00961aec] != 0 &&
+          apicharsys->models[i].animations[g_unk00961aec] != 0 &&
           g_unk00961af0 != -1 &&
-          apicharsys->models[i].model_data_b[g_unk00961af0] != 0 &&
+          apicharsys->models[i].animations[g_unk00961af0] != 0 &&
           g_unk00961af4 != -1 &&
-          apicharsys->models[i].model_data_b[g_unk00961af4] != 0) {
+          apicharsys->models[i].animations[g_unk00961af4] != 0) {
         *(u16 *)(o + 0x16c) |= 0x800;
         break;
       }
@@ -1079,7 +1076,7 @@ void SecurityDoors_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
       u32 flags =
           apicharsys->char_data[door->character_id].game_character->layer_mask;
       i32 layer =
-          apicharsys->char_data[door->character_id].game_character->b229;
+          apicharsys->char_data[door->character_id].game_character->hat_layer;
       if (layer != -1)
         flags &= ~(1 << layer);
       if (((Unk62adf0Type *)SecurityDoorTypes)[door->type].callback != 0)
@@ -1296,22 +1293,22 @@ static i32 FUN_0062b540(SecDoorView_0062b540 *door, SecObj_0062b540 *a,
   if (door->type == SecurityDoor_FindTypeIX("LoveHearts")) {
     if (g_unk00961b00 != -1 && door->c1b8 >= 0 &&
         apicharsys->models[apicharsys->playermodelids[door->c1b8]]
-                .model_data_b[g_unk00961b00] != 0) {
+                .animations[g_unk00961b00] != 0) {
       *out1 = g_unk00961b00;
     }
   } else if (door->type == SecurityDoor_FindTypeIX("NoDoor")) {
     if (DAT_00961af8 != -1 && door->c1b8 >= 0 &&
         apicharsys->models[apicharsys->playermodelids[door->c1b8]]
-                .model_data_b[DAT_00961af8] != 0) {
+                .animations[DAT_00961af8] != 0) {
       *out1 = DAT_00961af8;
     }
   }
   if (*out1 == -1 && g_unk00961ae4 != -1 && door->c1b8 >= 0 &&
       apicharsys->models[apicharsys->playermodelids[door->c1b8]]
-              .model_data_b[g_unk00961ae4] != 0) {
+              .animations[g_unk00961ae4] != 0) {
     *out1 = g_unk00961ae4;
   }
-  if (DAT_00961ae0 != -1 && a->ent->model_data_b[DAT_00961ae0] != 0) {
+  if (DAT_00961ae0 != -1 && a->ent->animations[DAT_00961ae0] != 0) {
     *out2 = DAT_00961ae0;
   }
   if (*out1 == -1 || *out2 == -1) {

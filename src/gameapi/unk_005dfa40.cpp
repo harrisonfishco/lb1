@@ -88,7 +88,7 @@ extern CHARCONTEXTINFO_s *CInfo;
 i32 CannotKill(GameObject_s *obj) {
   if (((CInfoView005dfb50 *)CInfo)[obj->character_context].flags & 0x2000000)
     return 1;
-  if ((obj->p54->p24->flags144 & 0x800000) && (u8)obj->b24c == 0xff)
+  if ((obj->p54->game_character->flags144 & 0x800000) && (u8)obj->b24c == 0xff)
     return 1;
   return 0;
 }

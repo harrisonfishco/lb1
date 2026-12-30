@@ -1440,15 +1440,15 @@ void GizSpinner_Update(SPINNER *spinner) {
       f32 speed;
       if (object->velocity.x == 0.0f && object->velocity.z == 0.0f) {
         movement = object->facing_angle;
-        speed = object->p54->p24->tiptoe_speed;
+        speed = object->p54->game_character->tiptoe_speed;
       } else {
         movement = NuAtan2D(object->velocity.x, object->velocity.z);
         speed = NuFsqrt(object->velocity.x * object->velocity.x +
                         object->velocity.z * object->velocity.z);
-        if (speed < object->p54->p24->tiptoe_speed)
-          speed = object->p54->p24->tiptoe_speed;
-        else if (speed < object->p54->p24->run_speed)
-          speed = object->p54->p24->run_speed;
+        if (speed < object->p54->game_character->tiptoe_speed)
+          speed = object->p54->game_character->tiptoe_speed;
+        else if (speed < object->p54->game_character->run_speed)
+          speed = object->p54->game_character->run_speed;
       }
       if (RotDiff(radial, movement) < 0)
         radial += 0xcaab;
