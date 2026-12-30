@@ -14,6 +14,7 @@
 #include "../gameapi/fadesys_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
+#include "../gameapi/gameobject1144_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gcdata_unk.h"
@@ -36,6 +37,7 @@
 #include "../nu2api/numath/nuvec.h"
 #include "charfixup_unk.h"
 #include "minikitcollection_unk.h"
+#include "torpedopacket_unk.h"
 #include "unk_0040a860.h"
 #include "unk_00431950.h"
 #include "worldinfo_unk.h"
@@ -465,7 +467,7 @@ HubCollectionView MiniKitCollection = {0};
 // GLOBAL: LEGOBATMAN 0x009c5934
 COLLECTION_s g_unk009c5934 = {0};
 // GLOBAL: LEGOBATMAN 0x009c594c
-Unk42d220Score g_unk009c594c[2] = {0};
+COINPACKET_s g_unk009c594c[2] = {0};
 // GLOBAL: LEGOBATMAN 0x009c596c
 f32 DEFAULT_MOVE_RANGE = 0.0f;
 // GLOBAL: LEGOBATMAN 0x009c5974
@@ -4990,7 +4992,7 @@ struct Unk4269a0Data {
   signed char b228;
   signed char b229;
   signed char b22a;
-  signed char b22b;
+  signed char b22b__v;
   signed char b22c;
   signed char b22d;
   signed char b22e;
@@ -4998,7 +5000,7 @@ struct Unk4269a0Data {
 };
 struct Unk4269a0P54 {
   char pad0[0x24];
-  Unk4269a0Data *data;
+  Unk_GameObject54_24 *data;
 };
 struct Unk4269a0P1144 {
   char pad0[0x14];
@@ -5010,24 +5012,6 @@ struct Unk4269a0P1144 {
   u32 v28;
   u32 v2c;
 };
-struct Unk4269a0Obj {
-  char pad0[0x54];
-  Unk4269a0P54 *p54;
-  char pad58[0x9db - 0x58];
-  char b9db;
-  char pad9dc[0x1144 - 0x9dc];
-  Unk4269a0P1144 *p1144;
-  char pad1148[0x1158 - 0x1148];
-  void *p1158;
-  char pad115c[0x1418 - 0x115c];
-  u32 flags1418;
-  char pad141c[0x1574 - 0x141c];
-  i32 v1574;
-  char pad1578[0x1590 - 0x1578];
-  u8 b1590;
-  char pad1591[0x15b0 - 0x1591];
-  i16 s15b0;
-};
 // GLOBAL: LEGOBATMAN 0x009ca894
 extern i32 g_unk009ca894;
 i32 FUN_005e76b0(struct Unk5e76b0Obj *o);
@@ -5035,8 +5019,8 @@ i32 FUN_005e7810(struct Unk5e76b0Obj *o);
 void SpecialMove_AdjustLayerBits(GameObject_s *object, u32 &bits);
 
 // FUNCTION: LEGOBATMAN 0x004269a0
-u32 FUN_004269a0(u32 bits, Unk4269a0Obj *obj) {
-  Unk4269a0Data *d = obj->p54->data;
+u32 FUN_004269a0(u32 bits, GameObject_s *obj) {
+  Unk_GameObject54_24 *d = obj->p54->p24;
   u32 a;
   u32 b;
   u32 c;
@@ -5058,7 +5042,7 @@ u32 FUN_004269a0(u32 bits, Unk4269a0Obj *obj) {
   } else {
     c = 0;
   }
-  if (obj->v1574 == 0 && obj->b9db != 'a') {
+  if (obj->hat == 0 && obj->character_context != 'a') {
     if ((obj->flags1418 & 0x2000) != 0) {
       bits = (bits & ~c) | b;
     }
@@ -5076,41 +5060,42 @@ u32 FUN_004269a0(u32 bits, Unk4269a0Obj *obj) {
   if (c != 0 && FUN_005e7810((struct Unk5e76b0Obj *)obj) != 0) {
     bits &= ~c;
   }
-  Unk4269a0P1144 *p = obj->p1144;
+  Unk_GameObject1144 *p = obj->p1144;
   if (p != 0) {
     if ((p->flags14 & 0x200) != 0) {
       bits &= ~a;
     }
     switch (obj->b1590) {
     case 0:
-      bits = p->v1c;
+      bits = p->layer_masks[0];
       break;
     case 1:
-      bits = p->v20;
+      bits = p->layer_masks[1];
       break;
     case 2:
-      bits = p->v24;
+      bits = p->layer_masks[2];
       break;
     case 3:
-      bits = p->v28;
+      bits = p->layer_masks[3];
       break;
     case 4:
-      bits = p->v2c;
+      bits = p->layer_masks[4];
       break;
     default:
-      bits = p->v20;
+      bits = p->layer_masks[1];
     }
   }
-  u32 m = obj->p54->data->mask168;
-  if (m != 0 && obj->p1158 != 0 && obj->b9db == ';') {
+  u32 m = obj->p54->p24->mask168;
+  if (m != 0 && obj->p1158 != 0 && obj->character_context == ';') {
     bits &= ~m;
   }
   if (*(i32 *)(((char *)WORLD) + 0x12c) == g_unk009ca894 &&
-      obj->s15b0 == id_POISONBATTRAP) {
+      obj->character_id == id_POISONBATTRAP) {
     bits = 0xe;
   }
-  if ((obj->p1158 != 0 && obj->b9db == ';') || obj->b9db == 'E') {
-    Unk4269a0Data *e = obj->p54->data;
+  if ((obj->p1158 != 0 && obj->character_context == ';') ||
+      obj->character_context == 'E') {
+    Unk_GameObject54_24 *e = obj->p54->p24;
     u32 mk = 0;
     i32 s0 = e->b22c;
     if (s0 != -1) {
@@ -6537,37 +6522,6 @@ i32 DrawGameObjectsProcess(void) {
 
 // Player item holders (4 slots): draws each held item's object at its joint
 // matrix, plus an optional reflection pass.
-struct Unk42a440P24 {
-  char pad0[0x148];
-  u8 f148;
-  char pad149[0x1ca - 0x149];
-  i16 f1ca;
-  char pad1cc[0x1ec - 0x1cc];
-  i8 slots[4]; // 0x1ec
-};
-struct Unk42a440P54 {
-  char pad0[4];
-  u8 f4;
-  char pad5[0x24 - 5];
-  Unk42a440P24 *f24;
-};
-struct Unk42a440Obj {
-  char pad0[0x50];
-  char *f50;
-  Unk42a440P54 *f54;
-  char pad58[0x24c - 0x58];
-  u8 f24c;
-  char pad24d[0x9db - 0x24d];
-  u8 f9db;
-  char pad9dc[0x10e4 - 0x9dc];
-  f32 f10e4[3];
-  char pad10f0[0x1548 - 0x10f0];
-  f32 f1548;
-  char pad154c[0x15b0 - 0x154c];
-  u16 f15b0;
-  char pad15b2[0x15c3 - 0x15b2];
-  u8 f15c3;
-};
 struct Unk42a440World {
   char pad0[0x12c];
   struct {
@@ -6582,7 +6536,7 @@ i32 LevelObject_GetReflection(i32 index);
 
 i32 FUN_00426f80(Unk426f80Obj *obj);
 // FUNCTION: LEGOBATMAN 0x0042a440
-static void DrawWeapons(Unk42a440Obj *o, i32 draw_reflection, f32 scale) {
+static void DrawWeapons(GameObject_s *o, i32 draw_reflection, f32 scale) {
   i32 ids[4] = {-1, -1, -1, -1};
   i32 main_id = -1;
   i32 refl[4] = {-1, -1, -1, -1};
@@ -6593,15 +6547,15 @@ static void DrawWeapons(Unk42a440Obj *o, i32 draw_reflection, f32 scale) {
     return;
   }
   mid = (Unk423780Mid *)PlayerItems_CurrentItem((struct Unk5f1330Obj *)o);
-  if (scale <= 0.0f || (o->f54->f24->f148 & 2)) {
+  if (scale <= 0.0f || (o->p54->p24->b148 & 2)) {
     return;
   }
   for (slot = 0; slot < 4; slot++) {
-    Unk42a440P24 *p24 = o->f54->f24;
-    i32 idx = p24->slots[slot];
+    Unk_GameObject54_24 *p24 = o->p54->p24;
+    i32 idx = p24->weapon_joints[slot];
     i32 count;
     i32 i;
-    if (idx == -1 || *(i32 *)(o->f50 + idx * 4 + 0x14) == 0) {
+    if (idx == -1 || o->p50->locator_present[idx] == 0) {
       continue;
     }
     {
@@ -6610,14 +6564,16 @@ static void DrawWeapons(Unk42a440Obj *o, i32 draw_reflection, f32 scale) {
       i32 flag_b = 0;
       i32 flag_d = 0;
       if (mid == 0) {
-        ids[0] = p24->f1ca;
+        ids[0] = p24->s1ca;
       }
       if (ids[0] != -1) {
         if (ids[0] == 0x5a || ids[0] == 0x5c || ids[0] == 0x5e ||
             ids[0] == 0x60) {
-          if (o->f24c != 0xff && Cheat_IsOn(&g_unk00936f10[CHEAT_DARKSIDE])) {
+          if ((u8)o->b24c != 0xff &&
+              Cheat_IsOn(&g_unk00936f10[CHEAT_DARKSIDE])) {
             flag_a = 1;
-          } else if (o->f24c != 0xff && FUN_00426f80((Unk426f80Obj *)o) != 0) {
+          } else if ((u8)o->b24c != 0xff &&
+                     FUN_00426f80((Unk426f80Obj *)o) != 0) {
             flag_d = 1;
           } else if (ids[0] == 0x5a) {
             flag_a = 1;
@@ -6631,11 +6587,11 @@ static void DrawWeapons(Unk42a440Obj *o, i32 draw_reflection, f32 scale) {
           FUN_00424630((char *)o, flag_a, ids, flag_b, flag_c, flag_d,
                        &main_id);
         }
-      } else if (o->f15b0 == id_HENCHMAN) {
+      } else if ((u16)o->character_id == id_HENCHMAN) {
         ids[0] = 9;
-      } else if (o->f9db == 0x56) {
+      } else if ((u8)o->character_context == 0x56) {
         ids[0] = 0xdb;
-      } else if (o->f54->f4 & 0x80) {
+      } else if (o->p54->b4 & 0x80) {
         ids[0] = 9;
       }
       count = 0;
@@ -6670,9 +6626,9 @@ static void DrawWeapons(Unk42a440Obj *o, i32 draw_reflection, f32 scale) {
           if (ids[i] != -1) {
             numtx_s *m;
             if (i == 3) {
-              mtx1.m30 = o->f10e4[0] + mtx1.m30;
-              mtx1.m31 = o->f10e4[1] + mtx1.m31;
-              mtx1.m32 = o->f10e4[2] + mtx1.m32;
+              mtx1.m30 = ((f32 *)o->pad10e4)[0] + mtx1.m30;
+              mtx1.m31 = ((f32 *)o->pad10e4)[1] + mtx1.m31;
+              mtx1.m32 = ((f32 *)o->pad10e4)[2] + mtx1.m32;
             }
             m = (ids[i] == main_id) ? &mtx2 : &mtx1;
             Draw3DObjectMtx(0, ids[i], m);
@@ -6682,7 +6638,7 @@ static void DrawWeapons(Unk42a440Obj *o, i32 draw_reflection, f32 scale) {
                                      0xe) == 0) {
                 r = ids[i];
               }
-              if (MatrixReflection(m, o->f15c3, o->f1548,
+              if (MatrixReflection(m, o->reflection_enabled, o->f1548,
                                    ((Unk42a440World *)WORLD)->f12c->fd0,
                                    &mtx3) != 0) {
                 NuRndrStartReflectionRender(0);
@@ -6692,9 +6648,9 @@ static void DrawWeapons(Unk42a440Obj *o, i32 draw_reflection, f32 scale) {
             }
           } else if (spec[i] != 0) {
             if (i == 3) {
-              mtx1.m30 = o->f10e4[0] + mtx1.m30;
-              mtx1.m31 = o->f10e4[1] + mtx1.m31;
-              mtx1.m32 = o->f10e4[2] + mtx1.m32;
+              mtx1.m30 = ((f32 *)o->pad10e4)[0] + mtx1.m30;
+              mtx1.m31 = ((f32 *)o->pad10e4)[1] + mtx1.m31;
+              mtx1.m32 = ((f32 *)o->pad10e4)[2] + mtx1.m32;
             }
             NuSpecialDrawAt((nuhspecial_s *)spec[i], &mtx1);
           }
@@ -6828,7 +6784,7 @@ void FUN_0042ab30(Unk42a990Obj *obj, numtx_s *joints, i32 a3) {
 struct GAMECHARACTERDATA_s;
 void FUN_00610df0(struct Obj00610df0 *obj, f32 *matrices);
 void FUN_0042ab30(Unk42a990Obj *obj, numtx_s *joints, i32 a3);
-u32 FUN_004269a0(u32 bits, Unk4269a0Obj *obj);
+u32 FUN_004269a0(u32 bits, GameObject_s *obj);
 void CharMiniKit_Draw(i32 id, NUMTX *matrix, i32 reflection_axis,
                       f32 reflection_plane, f32 reflection_height);
 void CharScene_Draw(struct CSWORLD_s *world, i32 id, struct numtx_s *mtx,
@@ -6961,7 +6917,7 @@ static void FUN_0042ad10(void *object) {
       reflection = 0;
     }
     u32 layers = OF(u32, OF(char *, OF(char *, carried, 0x54), 0x24), 0x15c);
-    layers = FUN_004269a0(layers, (Unk4269a0Obj *)carried);
+    layers = FUN_004269a0(layers, (GameObject_s *)carried);
     if (GameDrawCharacterModel(OF(char *, carried, 0x50), carried + 8,
                                (numtx_s *)&matrix, 0, (numtx_s *)reflection,
                                (numtx_s *)(carried + 0xb98), carried, layers,
@@ -7043,9 +6999,9 @@ static void FUN_0042ad10(void *object) {
                    &matrix, OF(u8, obj, 0x15c4) != 0 ? &reflected : 0);
   }
   if (OF(f32, obj, 0x11d8) > 0.0f) {
-    DrawWeapons((Unk42a440Obj *)obj, OF(u8, obj, 0x15c4), OF(f32, obj, 0x11d8));
+    DrawWeapons((GameObject_s *)obj, OF(u8, obj, 0x15c4), OF(f32, obj, 0x11d8));
   } else {
-    DrawWeapons((Unk42a440Obj *)obj, OF(u8, obj, 0x15c4), 0.0f);
+    DrawWeapons((GameObject_s *)obj, OF(u8, obj, 0x15c4), 0.0f);
   }
   if (g_unk00962144 == 0) {
     fraction = OF(char *, ((char *)WORLD), 0x130) != 0
@@ -7642,79 +7598,6 @@ GameObject_s *FUN_0042d1c0(u32 idx, void *arg) {
 struct Unk42d220Torpedo {
   u8 count;
 };
-struct Unk42d220Obj {
-  char pad0[0x230];
-  f32 view_distance;   // 0x230
-  f32 hear_distance;   // 0x234
-  f32 max_view_height; // 0x238
-  f32 min_view_height; // 0x23c
-  char pad240[0x24c - 0x240];
-  i8 player_index; // 0x24c
-  char pad24d[0x259 - 0x24d];
-  u8 object_id; // 0x259
-  char pad25a[0x270 - 0x25a];
-  i32 awareness;      // 0x270
-  i32 seen_opponents; // 0x274
-  char pad278[0x364 - 0x278];
-  void *nearest_opponent; // 0x364
-  char pad368[4];
-  void *pending_nearest_opponent; // 0x36c
-  f32 pending_nearest_metric;     // 0x370
-  void *opponent;                 // 0x374
-  char pad378[4];
-  void *pending_opponent;      // 0x37c
-  f32 pending_opponent_metric; // 0x380
-  char pad384[0x420 - 0x384];
-  f32 antinode_timer; // 0x420
-  char pad424[0x480 - 0x424];
-  u32 ai_flags; // 0x480
-  char pad484[0xb88 - 0x484];
-  Unk42d220Score *score; // 0xb88
-  void *fb8c;
-  char padb90[4];
-  void *fb94;
-  char padb98[0x1130 - 0xb98];
-  void *batarang; // 0x1130
-  char pad1134[0x1144 - 0x1134];
-  i32 suit;                  // 0x1144
-  void *sock_pos;            // 0x1148
-  Unk42d220Torpedo *torpedo; // 0x114c
-  char pad1150[0x1278 - 0x1150];
-  f32 powerup_time; // 0x1278
-  char pad127c[0x130c - 0x127c];
-  u32 : 19;
-  u32 weapon_out : 1; // 0x130c bit 19
-  u32 : 12;
-  char pad1310[0x134c - 0x1310];
-  char *items; // 0x134c
-  char pad1350[0x13c8 - 0x1350];
-  void *ai_opponent;   // 0x13c8
-  void *last_attacker; // 0x13cc
-  void *f13d0;
-  void *f13d4;
-  void *f13d8;
-  f32 alert_timer; // 0x13dc
-  char pad13e0[4];
-  f32 timer_13e4; // 0x13e4
-  char pad13e8[0x140c - 0x13e8];
-  u32 portal_flags; // 0x140c
-  char pad1410[4];
-  u32 flags1414;
-  char pad1418[0x1574 - 0x1418];
-  i32 attract_count; // 0x1574
-  char pad1578[0x1580 - 0x1578];
-  u32 flags1580;
-  char pad1584[0x15ac - 0x1584];
-  u16 helmet; // 0x15ac
-  char pad15ae[0x15b0 - 0x15ae];
-  i16 id; // 0x15b0
-  char pad15b2[0x15c6 - 0x15b2];
-  i8 max_hitpoints; // 0x15c6
-  u8 hitpoints;     // 0x15c7
-  char pad15c8[0x15e8 - 0x15c8];
-  void *f15e8;
-  void *f15ec;
-};
 struct Unk42d220Story {
   u16 model_id;
   u16 pad;
@@ -7723,7 +7606,7 @@ extern "C" void *memset(void *dst, int c, unsigned int n);
 // GLOBAL: LEGOBATMAN 0x009cb33c
 extern i32 netclient;
 struct Unk42de40;
-#define PLAYER(i) (((Unk42d220Obj **)Player)[i])
+#define PLAYER(i) (((GameObject_s **)Player)[i])
 // GLOBAL: LEGOBATMAN 0x00ab398c
 extern i32 UsePlayerList;
 // GLOBAL: LEGOBATMAN 0x00aca274
@@ -7744,7 +7627,7 @@ struct Group40d5f0;
 extern Group40d5f0 DAT_009be678[8];
 // GLOBAL: LEGOBATMAN 0x009c5880
 extern u32 g_unk009c5880[8];
-extern Unk42d220Score g_unk009c594c[2];
+extern COINPACKET_s g_unk009c594c[2];
 // GLOBAL: LEGOBATMAN 0x009631f0
 extern i32 g_unk009631f0;
 // GLOBAL: LEGOBATMAN 0x009c62d8
@@ -7811,7 +7694,7 @@ void Players_Init() {
           ((CharSysSpawnView *)apicharsys)->char_map[id] == -1) {
         continue;
       }
-      Unk42d220Obj *object = (Unk42d220Obj *)AddGameObject();
+      GameObject_s *object = (GameObject_s *)AddGameObject();
       if (object == 0) {
         continue;
       }
@@ -7819,101 +7702,105 @@ void Players_Init() {
       FUN_004b8eb0((GameObject_s *)object);
       FUN_004d9290((GameObject_s *)object);
       PLAYER(g_unk00ab3988) = object;
-      object->batarang = g_unk00ab37a0[g_unk00ab3988];
-      PLAYER(g_unk00ab3988)->player_index = (i8)g_unk00ab3988;
-      PLAYER(g_unk00ab3988)->sock_pos =
+      object->p1130 = g_unk00ab37a0[g_unk00ab3988];
+      PLAYER(g_unk00ab3988)->b24c = (i8)g_unk00ab3988;
+      PLAYER(g_unk00ab3988)->p1148 =
           ((char (*)[0x190])DAT_009be678)[g_unk00ab3988];
-      PLAYER(g_unk00ab3988)->torpedo = (Unk42d220Torpedo *)GetTorpedoPacket();
+      PLAYER(g_unk00ab3988)->torpedo = GetTorpedoPacket();
       ++g_unk00ab3988;
       object->flags1580 |= 1;
-      object->max_hitpoints = GetMaxHitPoints((GameObject_s *)object);
-      object->attract_count = 0;
+      object->hitpoints = GetMaxHitPoints((GameObject_s *)object);
+      object->hat = 0;
       if (UsePlayerList != 0) {
         SetPlayerControl((GameObject_s *)object,
-                         PlayerProgress[object->player_index].active);
+                         PlayerProgress[object->b24c].active);
         if (g_unk009629c4 != g_unk00aca34c) {
-          object->weapon_out = 0;
-          object->helmet = 0;
+          object->weapon_animation = 0;
+          object->s15ac = 0;
         } else if (UsePlayerList == 1) {
-          object->weapon_out = PlayerProgress[object->player_index].weapon_out;
+          object->weapon_animation = PlayerProgress[object->b24c].weapon_out;
           SetHitPoints((GameObject_s *)object,
-                       PlayerProgress[object->player_index].hitpoints);
-          i32 slot = object->player_index;
-          object->attract_count = PlayerProgress[slot].attract_count;
-          object->helmet = PlayerProgress[slot].helmet;
+                       PlayerProgress[object->b24c].hitpoints);
+          i32 slot = object->b24c;
+          object->hat = (void *)PlayerProgress[slot].attract_count;
+          object->s15ac = PlayerProgress[slot].helmet;
           object->powerup_time = PlayerProgress[slot].powerup_time;
-          object->suit = g_unk009c5880[slot];
+          object->p1144 = (struct Unk_GameObject1144 *)g_unk009c5880[slot];
           if (object->torpedo != 0) {
             object->torpedo->count = g_unk009cdd08[slot];
           }
         }
       } else {
-        if (object->object_id == 0) {
+        if (object->b259 == 0) {
           SetPlayerControl((GameObject_s *)object, 1);
         } else {
           SetPlayerControl((GameObject_s *)object, 0);
         }
-        PlayerProgress[object->object_id].hitpoints = object->hitpoints;
-        object->helmet = 0;
+        PlayerProgress[object->b259].hitpoints = object->current_hp;
+        object->s15ac = 0;
       }
-      object->view_distance = *(
-          f32 *)(((CharSysSpawnView *)apicharsys)->char_data[object->id].game +
-                 0xf8);
-      object->hear_distance = *(
-          f32 *)(((CharSysSpawnView *)apicharsys)->char_data[object->id].game +
-                 0xfc);
-      object->max_view_height = *(
-          f32 *)(((CharSysSpawnView *)apicharsys)->char_data[object->id].game +
-                 0x100);
-      object->min_view_height = *(
-          f32 *)(((CharSysSpawnView *)apicharsys)->char_data[object->id].game +
-                 0x104);
-      object->ai_flags &= ~0x5000u;
-      object->portal_flags &= ~0x801fu;
+      object->view_distance = *(f32 *)(((CharSysSpawnView *)apicharsys)
+                                           ->char_data[object->character_id]
+                                           .game +
+                                       0xf8);
+      object->hear_distance = *(f32 *)(((CharSysSpawnView *)apicharsys)
+                                           ->char_data[object->character_id]
+                                           .game +
+                                       0xfc);
+      object->max_view_height = *(f32 *)(((CharSysSpawnView *)apicharsys)
+                                             ->char_data[object->character_id]
+                                             .game +
+                                         0x100);
+      object->min_view_height = *(f32 *)(((CharSysSpawnView *)apicharsys)
+                                             ->char_data[object->character_id]
+                                             .game +
+                                         0x104);
+      object->flags480 &= ~0x5000u;
+      object->flags140c &= ~0x801fu;
       object->flags1414 |= 0x200;
       object->pending_nearest_metric = 1.0e9f;
       object->pending_opponent_metric = 1.0e9f;
       object->nearest_opponent = 0;
       object->pending_nearest_opponent = 0;
-      object->opponent = 0;
+      object->ai_opponent = 0;
       object->pending_opponent = 0;
-      object->alert_timer = 0.0f;
+      object->alert_target_timer = 0.0f;
       object->antinode_timer = 0.0f;
       object->awareness = 0;
       object->seen_opponents = 0;
-      object->ai_opponent = 0;
+      object->mask13c8_lo = 0;
+      object->mask13c8_hi = 0;
+      object->opponent = 0;
       object->last_attacker = 0;
-      object->f15e8 = 0;
-      object->f15ec = 0;
-      object->f13d8 = 0;
-      object->f13d0 = 0;
-      object->f13d4 = 0;
-      object->timer_13e4 = 0.0f;
+      object->alert_target = 0;
+      object->mask13d0_lo = 0;
+      object->mask13d0_hi = 0;
+      object->f13e4 = 0.0f;
     }
   }
   UsePlayerList = 0;
   for (index = 0; index < 2; ++index) {
     if (PLAYER(index) != 0) {
-      PLAYER(index)->score = &g_unk009c594c[index];
-      PLAYER(index)->score->last_coin = g_unk009631f0;
+      PLAYER(index)->coin_packet = &g_unk009c594c[index];
+      PLAYER(index)->coin_packet->lastcoin = g_unk009631f0;
       if (g_unk009629c4 == g_unk00aca34c) {
-        PLAYER(index)->score->coins = PlayerProgress[index].coins;
+        PLAYER(index)->coin_packet->coins = PlayerProgress[index].coins;
       } else {
-        PLAYER(index)->score->coins = 0;
+        PLAYER(index)->coin_packet->coins = 0;
       }
-      PLAYER(index)->fb8c = g_unk009c62d8[index];
-      PLAYER(index)->fb94 = (char *)g_unk009bf2f8[index];
+      PLAYER(index)->los_info = g_unk009c62d8[index];
+      PLAYER(index)->pb94 = (char *)g_unk009bf2f8[index];
     }
   }
   if ((char *)g_itemTable != 0) {
     for (index = 0; index < 2; ++index) {
       if (PLAYER(index) != 0) {
-        PLAYER(index)->items = (char *)g_itemTable + 8 + index * 0x500;
+        PLAYER(index)->p134c = (char *)g_itemTable + 8 + index * 0x500;
       }
     }
   }
-  RememberPlayerIDs(0, PLAYER(0) != 0 ? PLAYER(0)->id : -1,
-                    PLAYER(1) != 0 ? PLAYER(1)->id : -1);
+  RememberPlayerIDs(0, PLAYER(0) != 0 ? PLAYER(0)->character_id : -1,
+                    PLAYER(1) != 0 ? PLAYER(1)->character_id : -1);
 }
 struct Unk0042AiSys {
   char pad0[0x220];

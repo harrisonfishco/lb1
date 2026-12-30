@@ -3,6 +3,7 @@
 
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/menu_unk.h"
 #include "../gameapi/mission_unk.h"
@@ -274,22 +275,8 @@ void MenuUpdateMissions(MENU *menu) {
   }
 }
 
-struct IconDrawName;
+struct Unk_GameObject1144;
 struct nuhspecial_s;
-struct Unk4b7890Player {
-  char pad0[0x1e8];
-  u64 collision_identity_mask; // 0x1e8
-  u64 collision_contact_mask;  // 0x1f0
-  char pad1f8[4];
-  u32 b1fc; // 0x1fc
-  char pad200[0x24c - 0x200];
-  i8 player_index; // 0x24c
-  char pad24d[0x257 - 0x24d];
-  u8 dead; // 0x257
-  char pad258[0x1144 - 0x258];
-  IconDrawName *icon_name; // 0x1144
-  char pad1148[0x1648 - 0x1148];
-};
 struct GameObject_s;
 extern GameObject_s *Player[8];
 
@@ -334,9 +321,9 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
                             void *message_box, i32 suppress_draw, i32 alpha);
-void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
-                  i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
-                  nuhspecial_s *special);
+void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
+                  f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
+                  i32 draw_icon, nuhspecial_s *special);
 void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 other0,
                            i32 back0, i32 alternate0, i32 selecting0,
                            i32 active1, i32 select1, f32 alpha1, i32 other1,
@@ -408,14 +395,12 @@ void MenuDrawMissions(MENU *menu) {
   size = MissionActivePlayer[0] ? 1.0f : MissionDropInAlpha;
   FUN_0061f8f0(
       HubFreePlayModel[0],
-      ((Unk4b7890Player *)Player[0]) ? ((Unk4b7890Player *)Player[0])->icon_name
-                                     : 0,
+      ((GameObject_s *)Player[0]) ? ((GameObject_s *)Player[0])->p1144 : 0,
       -ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x85, size, size, 1, 0);
   size = MissionActivePlayer[1] ? 1.0f : MissionDropInAlpha;
   FUN_0061f8f0(
       HubFreePlayModel[1],
-      ((Unk4b7890Player *)Player[1]) ? ((Unk4b7890Player *)Player[1])->icon_name
-                                     : 0,
+      ((GameObject_s *)Player[1]) ? ((GameObject_s *)Player[1])->p1144 : 0,
       ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x84, size, size, 1, 0);
   if (MissionActivePlayer[0] != 0 && MissionActivePlayer[1] != 0) {
     const i16 select = g_unk009cd8bc;
@@ -513,8 +498,8 @@ void FUN_004b7890(Unk4b7890Obj *obj, i32 mode, i32 b) {
   if (netclient == 0 || b == 0) {
     obj->mode = mode;
     SetBonusWinner(qrand() / 0x8000);
-    if (((Unk4b7890Player *)Player[BonusWinner]) == 0 ||
-        !(((Unk4b7890Player *)Player[BonusWinner])->b1fc & 0x80))
+    if (((GameObject_s *)Player[BonusWinner]) == 0 ||
+        !(((GameObject_s *)Player[BonusWinner])->flags1fc & 0x80))
       BonusWinner = BonusWinner == 0;
     BonusWinFlag = 0;
     NewMenuBatte(9, -1, -1);
@@ -547,11 +532,11 @@ void FUN_004b7950(Unk4b7950Arg *system) {
     // Called somewhere in this object and optimised out; where isn't known.
     Unk_004b7af0();
   }
-  Unk4b7890Player *target;
-  Unk4b7890Player *candidate;
+  GameObject_s *target;
+  GameObject_s *candidate;
   u64 mask;
   i32 index;
-  target = (Unk4b7890Player *)FindGameObject(*system->p4, 0, 0, 1, 0);
+  target = (GameObject_s *)FindGameObject(*system->p4, 0, 0, 1, 0);
   if (system->f8 < 3.0f) {
     return;
   }
@@ -559,28 +544,29 @@ void FUN_004b7950(Unk4b7950Arg *system) {
     return;
   }
   if (target != 0) {
-    mask = target->collision_identity_mask;
+    mask = target->collide_mask;
   } else {
     mask = 0;
     for (index = 0; index < HIGHGAMEOBJECT; ++index) {
-      candidate = &((Unk4b7890Player *)Obj)[index];
-      if ((candidate->b1fc & 1) != 0 && (candidate->b1fc & 0x1000) != 0 &&
-          candidate->dead == 0 && candidate->player_index == -1) {
-        mask |= candidate->collision_identity_mask;
+      candidate = &((GameObject_s *)Obj)[index];
+      if ((candidate->flags1fc & 1) != 0 &&
+          (candidate->flags1fc & 0x1000) != 0 && candidate->b257 == 0 &&
+          candidate->b24c == -1) {
+        mask |= candidate->collide_mask;
       }
     }
   }
   for (index = 0; index < 8; ++index) {
-    candidate = (Unk4b7890Player *)Player[index];
-    if (candidate != 0 && (candidate->b1fc & 0x80) != 0 &&
-        (candidate->collision_contact_mask & mask) != 0) {
+    candidate = (GameObject_s *)Player[index];
+    if (candidate != 0 && (candidate->flags1fc & 0x80) != 0 &&
+        (candidate->collide_with & mask) != 0) {
       if (netclient != 0) {
         return;
       }
       system->mode = 2;
       SetBonusWinner(qrand() / 0x8000);
-      if (((Unk4b7890Player *)Player[BonusWinner]) == 0 ||
-          ((((Unk4b7890Player *)Player[BonusWinner])->b1fc & 0x80) == 0)) {
+      if (((GameObject_s *)Player[BonusWinner]) == 0 ||
+          ((((GameObject_s *)Player[BonusWinner])->flags1fc & 0x80) == 0)) {
         BonusWinner = BonusWinner == 0;
       }
       BonusWinFlag = 0;

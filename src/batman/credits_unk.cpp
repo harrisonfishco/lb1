@@ -4851,7 +4851,7 @@ struct Unk5a08a0Obj;
 struct Unk5a0960Flag;
 struct OPTIONSSAVE_s;
 struct AreaExtraModel;
-struct IconDrawName;
+struct Unk_GameObject1144;
 struct BGPROCREQ;
 // GLOBAL: LEGOBATMAN 0x00aca580
 extern i32 g_unk00aca580;
@@ -4980,9 +4980,9 @@ void loadsaveCallEachFrame(void);
 void NuRndrGradClear(i32 clear_flags, i32 top_colour, i32 bottom_colour,
                      f32 alpha);
 void BackDrop_Draw(f32 alpha, i32 flag);
-void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
-                  i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
-                  NUHSPECIAL *special);
+void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
+                  f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
+                  i32 draw_icon, NUHSPECIAL *special);
 void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text);
 void NeedScreenGrab(i32 needed);
 void FUN_005a57d0(void);

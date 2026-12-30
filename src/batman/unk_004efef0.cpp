@@ -424,20 +424,7 @@ struct Unk4f0a70Item {
   char padb0[0x3d8 - 0xb0];
 };
 
-#define UNK_4F0A70_PLAYER(j) ((Unk4f0a70Object *)Player[j])
-
-struct Unk4f0a70Object {
-  char pad0[0x80];
-  nuvec_s position;
-  char pad8c[0x1fc - 0x8c];
-  u32 flags;
-  char pad200[0x257 - 0x200];
-  u8 state257;
-  char pad258[0x1144 - 0x258];
-  char *item;
-  char pad1148[0x15b0 - 0x1148];
-  i16 id;
-};
+#define UNK_4F0A70_PLAYER(j) ((GameObject_s *)Player[j])
 
 extern GameObject_s *Player[8];
 char *Unk_FindItemByIds(i32 id);
@@ -453,27 +440,31 @@ i32 Unk_004f0a70(i16 *type) {
     case 0x194:
       for (j = 0; j < 8; j++) {
         if (UNK_4F0A70_PLAYER(j) != NULL &&
-            (UNK_4F0A70_PLAYER(j)->flags & 0x1000) != 0 &&
-            UNK_4F0A70_PLAYER(j)->state257 == 0 &&
-            (UNK_4F0A70_PLAYER(j)->flags & 0x80) != 0 &&
-            NuVecDistSqr(&item->position, &UNK_4F0A70_PLAYER(j)->position,
+            (UNK_4F0A70_PLAYER(j)->flags1fc & 0x1000) != 0 &&
+            UNK_4F0A70_PLAYER(j)->b257 == 0 &&
+            (UNK_4F0A70_PLAYER(j)->flags1fc & 0x80) != 0 &&
+            NuVecDistSqr(&item->position,
+                         &UNK_4F0A70_PLAYER(j)->collision_position,
                          NULL) < 2.25f &&
-            item->b1 && item->b0 && item->id == UNK_4F0A70_PLAYER(j)->id) {
+            item->b1 && item->b0 &&
+            item->id == UNK_4F0A70_PLAYER(j)->character_id) {
           return 1;
         }
       }
     case 0x195:
       for (j = 0; j < 8; j++) {
         if (UNK_4F0A70_PLAYER(j) != NULL &&
-            (UNK_4F0A70_PLAYER(j)->flags & 0x1000) != 0 &&
-            UNK_4F0A70_PLAYER(j)->state257 == 0 &&
-            (UNK_4F0A70_PLAYER(j)->flags & 0x80) != 0 &&
-            UNK_4F0A70_PLAYER(j)->item !=
-                Unk_FindItemByIds(UNK_4F0A70_PLAYER(j)->id) &&
-            NuVecDistSqr(&item->position, &UNK_4F0A70_PLAYER(j)->position,
+            (UNK_4F0A70_PLAYER(j)->flags1fc & 0x1000) != 0 &&
+            UNK_4F0A70_PLAYER(j)->b257 == 0 &&
+            (UNK_4F0A70_PLAYER(j)->flags1fc & 0x80) != 0 &&
+            UNK_4F0A70_PLAYER(j)->p1144 !=
+                (Unk_GameObject1144 *)Unk_FindItemByIds(
+                    UNK_4F0A70_PLAYER(j)->character_id) &&
+            NuVecDistSqr(&item->position,
+                         &UNK_4F0A70_PLAYER(j)->collision_position,
                          NULL) < 2.25f &&
             item->b1 && item->b0) {
-          u16 id = UNK_4F0A70_PLAYER(j)->id;
+          u16 id = UNK_4F0A70_PLAYER(j)->character_id;
           if ((u16)item->id == id && item->item == Unk_FindItemByIds((i16)id)) {
             return 1;
           }

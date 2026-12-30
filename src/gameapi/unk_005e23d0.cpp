@@ -1124,113 +1124,70 @@ i32 FUN_005e4080(Unk5e4080Obj *o, u16 input) {
   return 1;
 }
 
-struct Unk5e4500Pad {
-  char pad0[8];
-  u32 buttons; // 0x08
-};
-struct Unk5e4500Ref {
-  char pad0[0x14];
-  u8 b14;
-};
-struct Unk5e4500Obj {
-  char pad0[0x6c];
-  f32 vel_y; // 0x6c
-  char pad70[0x80 - 0x70];
-  nuvec_s pos; // 0x80
-  char pad8c[0x24d - 0x8c];
-  u8 b24d;
-  char pad24e[0x250 - 0x24e];
-  u8 b250;
-  char pad251[0x8b4 - 0x251];
-  nuvec_s normal; // 0x8b4
-  u8 b8c0;
-  char pad8c1[0x94c - 0x8c1];
-  nuvec_s v94c; // 0x94c
-  char pad958[0x964 - 0x958];
-  nuvec_s v964; // 0x964
-  char pad970[0x98c - 0x970];
-  f32 f98c;
-  char pad990[0x998 - 0x990];
-  f32 f998;
-  char pad99c[0x9c8 - 0x99c];
-  u16 a9c8;
-  char pad9ca[0x9d0 - 0x9ca];
-  i16 anim; // 0x9d0
-  char pad9d2[0x9db - 0x9d2];
-  i8 b9db;
-  char pad9dc;
-  u8 b9dd;
-  char pad9de[0x112c - 0x9de];
-  Unk5e4500Pad *input; // 0x112c, ClimbInfo_s in the other views
-  char pad1130[0x1144 - 0x1130];
-  Unk5e4500Ref *p1144;
-  char pad1148[0x1578 - 0x1148];
-  void *surf; // 0x1578
-  char pad157c[0x15c0 - 0x157c];
-  u8 b15c0;
-};
-
 // GLOBAL: LEGOBATMAN 0x00960498
 extern i32 g_unk00960498;
 // GLOBAL: LEGOBATMAN 0x00961908
 extern i16 g_unk00961908;
 
 // FUNCTION: LEGOBATMAN 0x005e4500
-void FUN_005e4500(Unk5e4500Obj *o) {
+void FUN_005e4500(GameObject_s *o) {
   if (g_unk00960498 == -1)
     return;
-  if (o->b9db == g_unk00960498) {
-    if ((o->input->buttons & g_unk0095f728) != 0) {
-      o->vel_y = 0.0f;
-      o->b9db = -1;
+  if (o->character_context == g_unk00960498) {
+    if ((o->p112c->buttons_pressed & g_unk0095f728) != 0) {
+      o->velocity.y = 0.0f;
+      o->character_context = -1;
       return;
     }
-    if (o->b24d != 0) {
-      o->b9db = -1;
+    if ((u8)o->ground_flags != 0) {
+      o->character_context = -1;
       return;
     }
-    if (o->b250 != o->b9dd) {
-      o->vel_y = 0.0f;
-      o->b9db = -1;
+    if ((u8)o->b250 != o->b9dd) {
+      o->velocity.y = 0.0f;
+      o->character_context = -1;
       return;
     }
     if (o->b9dd == 5 && o->p1144 != 0 && (o->p1144->b14 & 0x40) != 0) {
-      o->a9c8 = 0;
+      o->saved_pitch = 0;
       ClimbObj_SelectAnim((ClimbObj_s *)o);
       Unk_AdjustVec_005e3730((char *)o, &o->v964);
       return;
     }
-    if (((ClimbInfo_s *)o->input)->f28 > 0.0f && g_unk0096190c != -1)
-      o->anim = g_unk0096190c;
+    if (((ClimbInfo_s *)o->p112c)->f28 > 0.0f && g_unk0096190c != -1)
+      o->context_animation = g_unk0096190c;
     else
-      o->anim = g_unk00961908;
-    if (o->b15c0 != 0 && o->b8c0 == o->b9dd) {
-      o->f998 = 0.25f;
-      o->v94c = o->normal;
+      o->context_animation = g_unk00961908;
+    if (o->contact_count != 0 && (u8)o->contact_material[0] == o->b9dd) {
+      o->context_duration = 0.25f;
+      o->external_force = o->contact_normal;
       return;
     }
-    o->f998 -= FRAMETIME;
-    if (o->f998 <= 0.0f)
-      o->b9db = -1;
+    o->context_duration -= FRAMETIME;
+    if (o->context_duration <= 0.0f)
+      o->character_context = -1;
     return;
   }
-  if (o->b24d != 0 || o->b15c0 == 0 || !ClimbType_Allowed(o, (i8)o->b8c0) ||
-      !(o->normal.y < -NuSinApprox(0x6000)))
+  if ((u8)o->ground_flags != 0 || o->contact_count == 0 ||
+      !ClimbType_Allowed(o, (i8)o->contact_material[0]) ||
+      !(o->contact_normal.y < -NuSinApprox(0x6000)))
     return;
-  if (o->b9db != -1 && !(g_unk00960494 != -1 && o->b9db == g_unk00960494) &&
-      !(g_unk0096049c != -1 && o->b9db == g_unk0096049c && o->f98c >= 0.1f))
+  if (o->character_context != -1 &&
+      !(g_unk00960494 != -1 && o->character_context == g_unk00960494) &&
+      !(g_unk0096049c != -1 && o->character_context == g_unk0096049c &&
+        o->context_timer >= 0.1f))
     return;
-  o->b9db = g_unk00960498;
-  o->f998 = 0.25f;
-  o->anim = g_unk00961908;
-  o->b9dd = o->b8c0;
-  o->v94c = o->normal;
+  o->character_context = g_unk00960498;
+  o->context_duration = 0.25f;
+  o->context_animation = g_unk00961908;
+  o->b9dd = o->contact_material[0];
+  o->external_force = o->contact_normal;
   f32 dist;
   void *entry;
-  if (FUN_0065f4b0((char *)WORLD, &o->pos, &dist, 0, g_unk00ad1fdc, &entry) !=
-          0 &&
+  if (FUN_0065f4b0((char *)WORLD, &o->collision_position, &dist, 0,
+                   g_unk00ad1fdc, &entry) != 0 &&
       dist < 0.2f)
-    o->surf = entry;
+    o->p1578 = entry;
 }
 
 // FUNCTION: LEGOBATMAN 0x005e4790

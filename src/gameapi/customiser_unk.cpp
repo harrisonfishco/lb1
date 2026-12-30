@@ -1935,7 +1935,7 @@ extern i16 g_unk009cda70;
 struct Unk672520View {
   i32 Get(i32 i);
 };
-void FUN_0061f8f0(i32 id, struct IconDrawName *name, f32 x, f32 y, f32 z,
+void FUN_0061f8f0(i32 id, struct Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
                   f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
                   i32 draw_icon, NUHSPECIAL *special);
 void DrawPlayerIconPrompts(i32, i32, f32, i32, i32, i32, i32, i32, i32, f32,

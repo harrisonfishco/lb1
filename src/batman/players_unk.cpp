@@ -79,21 +79,6 @@ extern GameObject_s *player;
 // TCS layout, from saga-pc nu2api/numath/nuang.h
 typedef i32 NUANG;
 
-struct Unk43d5b0 {
-  char pad0[0x50];
-  char **p50;
-  char pad54[0x98c - 0x54];
-  f32 f98c;
-  char pad990[0x998 - 0x990];
-  f32 f998;
-  char pad99c[0x9d0 - 0x99c];
-  i16 s9d0;
-  char pad9d2[0x9db - 0x9d2];
-  char c9db;
-  char pad9dc[0x15b0 - 0x9dc];
-  i16 s15b0;
-};
-
 f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                  f32 end_frame, i32 subtract_blend_out);
 
@@ -138,13 +123,13 @@ i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0043d5b0
-void FUN_0043d5b0(Unk43d5b0 *p) {
-  p->c9db = -1;
-  if (*(i32 *)(p->p50[3] + 0x200) != 0) {
-    p->c9db = 0x41;
-    p->s9d0 = 0x80;
-    p->f98c = AnimDuration(p->s15b0, 0x80, 0.0f, 0.0f, 1);
-    p->f998 = 0.0f;
+void FUN_0043d5b0(GameObject_s *p) {
+  p->character_context = -1;
+  if (p->p50->animations[0x80] != 0) {
+    p->character_context = 0x41;
+    p->context_animation = 0x80;
+    p->context_timer = AnimDuration(p->character_id, 0x80, 0.0f, 0.0f, 1);
+    p->context_duration = 0.0f;
   }
 }
 
@@ -4145,46 +4130,6 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
 
 #undef object
 
-struct PTH_Tab_s {
-  char pad0[4];
-  u32 f4;
-};
-struct PTH_P50_s {
-  char pad0[8];
-  PTH_Tab_s **p8;
-  void **pc;
-};
-struct PTH_Obj_s {
-  char pad0[0x50];
-  PTH_P50_s *p50;
-  char pad54[0x58 - 0x54];
-  i16 s58;
-  i16 s5a;
-  char pad5c[0x80 - 0x5c];
-  f32 x80;
-  char pad84[4];
-  f32 z88;
-  char pad8c[0x246 - 0x8c];
-  i16 s246;
-  char pad248[0x98c - 0x248];
-  f32 f98c;
-  char pad990[0x9a8 - 0x990];
-  PTH_Obj_s *p9a8;
-  char pad9ac[0x9d0 - 0x9ac];
-  i16 s9d0;
-  char pad9d2[0x9db - 0x9d2];
-  i8 b9db;
-  char pad9dc[0x1158 - 0x9dc];
-  PTH_Obj_s *p1158;
-  char pad115c[0x131c - 0x115c];
-  u8 b131c;
-  char pad131d[0x140c - 0x131d];
-  u32 f140c;
-  char pad1410[0x1418 - 0x1410];
-  u32 f1418;
-  char pad141c[0x15b0 - 0x141c];
-  i16 s15b0;
-};
 void SetFlicker(GameObject_s *object, float duration);
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void Player_ResetContexts(GameObject_s *object);
@@ -4194,7 +4139,7 @@ extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
 
 // FUNCTION: LEGOBATMAN 0x0043c900
 void PlayerTakeHit(GameObject_s *obj, GameObject_s *att) {
-  PTH_Obj_s *object = (PTH_Obj_s *)obj;
+  GameObject_s *object = (GameObject_s *)obj;
   i32 animation;
   i32 n;
   i32 list[8];
@@ -4202,40 +4147,48 @@ void PlayerTakeHit(GameObject_s *obj, GameObject_s *att) {
   if (*(u8 *)&((char *)object)[0x1fc] & 0x80) {
     return;
   }
-  u8 variant = object->b131c;
+  u8 variant = object->jump_variant_state;
   animation = -1;
   n = 0;
-  if (object->b131c == 1 && object->p50->pc[0x3e] != 0) {
+  if (object->jump_variant_state == 1 && object->p50->animations[0x3e] != 0) {
     animation = 0x3e;
   } else if (variant != 1) {
     u32 mask;
-    PTH_P50_s *p;
-    void *a;
-    void *b;
-    void *c;
-    void *d;
-    if (((PTH_Obj_s *)att) != 0 && ((PTH_Obj_s *)att)->b9db == 0x26 &&
-        ((PTH_Obj_s *)att)->p9a8 == object) {
-      mask = ((PTH_Obj_s *)att)->p50->p8[((PTH_Obj_s *)att)->s9d0]->f4 &
-             0x1c000000;
+    Unk_GameObject50 *p;
+    i32 a;
+    i32 b;
+    i32 c;
+    i32 d;
+    if (((GameObject_s *)att) != 0 &&
+        ((GameObject_s *)att)->character_context == 0x26 &&
+        ((GameObject_s *)att)->force_target == object) {
+      mask =
+          ((GameObject_s *)att)
+              ->p50->animation_configs[((GameObject_s *)att)->context_animation]
+              ->flags4 &
+          0x1c000000;
     } else {
       mask = 0;
     }
     p = object->p50;
-    a = p->pc[0x3d];
-    if (a != 0 && (mask == 0 || (p->p8[0x3d]->f4 & mask & 0x1c000000))) {
+    a = p->animations[0x3d];
+    if (a != 0 && (mask == 0 ||
+                   (p->animation_configs[0x3d]->flags4 & mask & 0x1c000000))) {
       list[n++] = 0x3d;
     }
-    b = p->pc[0x3e];
-    if (b != 0 && (mask == 0 || (p->p8[0x3e]->f4 & mask & 0x1c000000))) {
+    b = p->animations[0x3e];
+    if (b != 0 && (mask == 0 ||
+                   (p->animation_configs[0x3e]->flags4 & mask & 0x1c000000))) {
       list[n++] = 0x3e;
     }
-    c = p->pc[0x165];
-    if (c != 0 && (mask == 0 || (p->p8[0x165]->f4 & mask & 0x1c000000))) {
+    c = p->animations[0x165];
+    if (c != 0 && (mask == 0 ||
+                   (p->animation_configs[0x165]->flags4 & mask & 0x1c000000))) {
       list[n++] = 0x165;
     }
-    d = p->pc[0xb8];
-    if (d != 0 && (mask == 0 || (p->p8[0xb8]->f4 & mask & 0x1c000000))) {
+    d = p->animations[0xb8];
+    if (d != 0 && (mask == 0 ||
+                   (p->animation_configs[0xb8]->flags4 & mask & 0x1c000000))) {
       list[n++] = 0xb8;
     }
     if (n <= 0) {
@@ -4258,41 +4211,46 @@ void PlayerTakeHit(GameObject_s *obj, GameObject_s *att) {
   } else {
     animation = -1;
   }
-  state = object->b9db;
+  state = object->character_context;
   if (state == g_unk0096052c) {
     SetFlicker(obj, 0.4f);
     return;
   }
-  if (animation != -1 && (g_unk00960578 == -1 || (state != g_unk00960578 &&
-                                                  !(object->f1418 & 0x4000)))) {
-    i32 saved = object->b131c;
+  if (animation != -1 &&
+      (g_unk00960578 == -1 ||
+       (state != g_unk00960578 && !(object->flags1418 & 0x4000)))) {
+    i32 saved = object->jump_variant_state;
     f32 duration;
-    if (object->b9db == 0x1b && object->p9a8 != 0 &&
-        object->p9a8->b9db == 0x1c) {
-      object->p9a8->b9db = (i8)0xff;
+    if (object->character_context == 0x1b && object->force_target != 0 &&
+        object->force_target->character_context == 0x1c) {
+      object->force_target->character_context = (i8)0xff;
     }
-    if ((object->f1418 & 0x800) ||
-        (object->p1158 != 0 && (object->p1158->f1418 & 0x800))) {
+    if ((object->flags1418 & 0x800) ||
+        (object->p1158 != 0 && (object->p1158->flags1418 & 0x800))) {
       Player_ClearContext(obj, 1);
     }
     Player_ResetContexts(obj);
-    object->b9db = 0x15;
-    object->s9d0 = (i16)animation;
+    object->character_context = 0x15;
+    object->context_animation = (i16)animation;
     ResetAnimPacket((ANIMPACKET_s *)((char *)object + 8), animation);
-    duration = AnimDuration(object->s15b0, object->s9d0, 0.0f, 0.0f, 1);
-    object->f98c = duration;
+    duration = AnimDuration(object->character_id, object->context_animation,
+                            0.0f, 0.0f, 1);
+    object->context_timer = duration;
     if (duration <= 0.0f) {
-      object->f98c = 1.0f;
+      object->context_timer = 1.0f;
     }
-    object->b131c = (u8)saved;
+    object->jump_variant_state = (u8)saved;
     SetFlicker(obj, 0.4f);
-    if (((PTH_Obj_s *)att) != 0) {
-      object->s58 = object->s5a = object->s246 =
-          (i16)NuAtan2D(((PTH_Obj_s *)att)->x80 - object->x80,
-                        ((PTH_Obj_s *)att)->z88 - object->z88);
+    if (((GameObject_s *)att) != 0) {
+      object->facing_angle = object->movement_facing_angle =
+          object->movement_angle =
+              (i16)NuAtan2D(((GameObject_s *)att)->collision_position.x -
+                                object->collision_position.x,
+                            ((GameObject_s *)att)->collision_position.z -
+                                object->collision_position.z);
     }
   } else {
-    if (object->f140c & 0x80000000) {
+    if (object->flags140c & 0x80000000) {
       Player_ClearContext(obj, 1);
       Player_ResetContexts(obj);
     }

@@ -4,6 +4,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
+#include "gameobject_unk.h"
 
 #include "../batman/leveldata_unk.h"
 #include "../nu2api/gamelib/socksys_unk.h"
@@ -124,18 +125,6 @@ struct Unk5a1770Raw {
   u8 pad0[0x90];
   u8 lx, ly, rx, ry; // 0x90..0x93
 };
-struct Unk5a1770Pad {
-  Unk5a1770Raw *raw; // 0x00
-  u32 btn;           // 0x04
-  u8 pad8[0x1d];
-  u8 type; // 0x25
-};
-struct Unk5a1770Pl {
-  u8 pad0[0x1fc];
-  u32 flags; // 0x1fc
-  u8 pad200[0x112c - 0x200];
-  Unk5a1770Pad *pad; // 0x112c
-};
 struct Unk5a1770Wx {
   u8 pad0[0xc8];
   f32 fc8, fcc;
@@ -153,7 +142,7 @@ extern i32 MiniCutCam;
 struct GameObject_s;
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00a96094
-i32 (*g_unk00a96094)(Unk5a1770Pl *);
+i32 (*g_unk00a96094)(GameObject_s *);
 // GLOBAL: LEGOBATMAN 0x0095f740
 extern u32 g_unk0095f740;
 // GLOBAL: LEGOBATMAN 0x0095f744
@@ -185,16 +174,16 @@ void CamPadSway_005a1770(GAMECAMERA_s *cam_) {
   if (MiniCutCam == 0) {
     f32 n = 0.0f;
     for (i32 i = 0; i < 2; i++) {
-      Unk5a1770Pl *pl = (Unk5a1770Pl *)Player[i];
-      if (pl != 0 && (pl->flags & 0x80) && pl->pad->raw != 0) {
+      GameObject_s *pl = (GameObject_s *)Player[i];
+      if (pl != 0 && (pl->flags1fc & 0x80) && pl->p112c->bound_pad != 0) {
         f32 xv, yv;
         i32 mode = 1;
         if (g_unk00a96094 != 0)
           mode = g_unk00a96094(pl);
         if (mode == 2) {
-          Unk5a1770Pad *pad = ((Unk5a1770Pl *)Player[i])->pad;
-          if (pad->type == 1) {
-            u32 btn = pad->btn;
+          GAMEPAD_s *pad = ((GameObject_s *)Player[i])->p112c;
+          if (pad->input_mode == 1) {
+            u32 btn = pad->buttons_held;
             u32 m = btn & (g_unk0095f748 | g_unk0095f74c);
             if (m == g_unk0095f748)
               xv = -1.0f;
@@ -210,9 +199,13 @@ void CamPadSway_005a1770(GAMECAMERA_s *cam_) {
             else
               yv = 0.0f;
           } else {
-            xv = (f32)(((Unk5a1770Pl *)Player[i])->pad->raw->rx - 127.5);
+            xv = (f32)(((GameObject_s *)Player[i])
+                           ->p112c->bound_pad->analog_left_x -
+                       127.5);
             xv = xv * (1.0f / 127.5f);
-            yv = (f32)(((Unk5a1770Pl *)Player[i])->pad->raw->ry - 127.5);
+            yv = (f32)(((GameObject_s *)Player[i])
+                           ->p112c->bound_pad->analog_left_y -
+                       127.5);
             yv = yv * (1.0f / 127.5f);
           }
           Unk5a1770Wx *wx = ((Unk5a1770World *)WORLD)->f12c;
@@ -224,10 +217,10 @@ void CamPadSway_005a1770(GAMECAMERA_s *cam_) {
               cam->look_yaw_target;
           n = n + 1.0;
         } else if (mode == 1) {
-          Unk5a1770Raw *raw = ((Unk5a1770Pl *)Player[i])->pad->raw;
-          xv = (f32)(raw->lx - 127.5);
+          FRAME_PAD *raw = ((GameObject_s *)Player[i])->p112c->bound_pad;
+          xv = (f32)(raw->analog_right_x - 127.5);
           xv = xv * (1.0f / 127.5f);
-          yv = (f32)(raw->ly - 127.5);
+          yv = (f32)(raw->analog_right_y - 127.5);
           yv = yv * (1.0f / 127.5f);
           Unk5a1770Wx *wx = ((Unk5a1770World *)WORLD)->f12c;
           cam->look_pitch_target =

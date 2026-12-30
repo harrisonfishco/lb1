@@ -246,7 +246,6 @@ struct BoltTypeKw_s;
 struct BTWorld_s;
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 extern WORLDINFO_s *WORLD;
-struct BoltObj_s;
 struct BOLT_s;
 typedef struct bolt_s BOLT;
 struct BoltPart_s;
@@ -486,7 +485,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
         (explosion->field_0x24 & 4) != 0)) {
     return;
   }
-  bolt.owner = (BoltObj_s *)explosion->object;
+  bolt.owner = (struct GameObject_s *)explosion->object;
   bolt.active = 0;
   bolt.flags = 0x200;
   points[1] = explosion->position;

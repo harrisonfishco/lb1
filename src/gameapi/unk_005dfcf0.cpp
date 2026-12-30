@@ -851,35 +851,6 @@ i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out,
   }
   return 0;
 }
-struct Unk5e1230Pad {
-  i32 *pad;
-};
-struct Unk5e1230Obj {
-  char pad0[8];
-  f32 f8;
-  char padc[0x50 - 0xc];
-  Unk_GameObject50 *model;
-  char pad54[0x58 - 0x54];
-  u16 f58;
-  u16 f5a;
-  char pad5c[0x68 - 0x5c];
-  u32 f68, f6c, f70;
-  char pad74[0x988 - 0x74];
-  f32 f988;
-  char pad98c[0x9bc - 0x98c];
-  u32 f9bc;
-  char pad9c0[0x9d0 - 0x9c0];
-  i16 s9d0;
-  char pad9d2[0x9db - 0x9d2];
-  u8 b9db;
-  char pad9dc[0x9e4 - 0x9dc];
-  u32 f9e4;
-  char pad9e8[0x112c - 0x9e8];
-  Unk5e1230Pad *pad112c;
-  char pad1130[0x15b0 - 0x1130];
-  i16 s15b0;
-  char pad15b2[2];
-};
 
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 struct CHARACTERMODEL_s;
@@ -905,54 +876,57 @@ extern i32 g_unk0096048c;
 extern nuvec_s v000;
 
 // FUNCTION: LEGOBATMAN 0x005e1230
-i32 Ledge_AttachTo(Unk5e1230Obj *obj, u32 a, nuvec_s *pos, u16 angle) {
-  i32 has8 = g_unk009618f8 != -1 && obj->model->animations[g_unk009618f8] != 0;
-  obj->f9bc = a;
-  if (g_unk009618f4 == -1 || obj->model->animations[g_unk009618f4] == 0) {
+i32 Ledge_AttachTo(GameObject_s *obj, u32 a, nuvec_s *pos, u16 angle) {
+  i32 has8 = g_unk009618f8 != -1 && obj->p50->animations[g_unk009618f8] != 0;
+  obj->context_object = (void *)a;
+  if (g_unk009618f4 == -1 || obj->p50->animations[g_unk009618f4] == 0) {
     if (has8)
       goto use8;
   } else {
-    if (g_unk0096049c != -1 && (i8)obj->b9db == g_unk0096049c &&
-        g_unk009619c4 != -1 && obj->s9d0 == g_unk009619c4) {
-      obj->s9d0 = g_unk009618f4;
-      obj->f988 = AnimDuration(obj->s15b0, obj->s9d0, 0.0f, 0.0f, 1);
-      ResetAnimPacket((ANIMPACKET_s *)&obj->f8, -1);
-      obj->f9e4 |= 0x200;
+    if (g_unk0096049c != -1 && (i8)obj->character_context == g_unk0096049c &&
+        g_unk009619c4 != -1 && obj->context_animation == g_unk009619c4) {
+      obj->context_animation = g_unk009618f4;
+      obj->f988 = AnimDuration(obj->character_id, obj->context_animation, 0.0f,
+                               0.0f, 1);
+      ResetAnimPacket((ANIMPACKET_s *)&obj->anim_time, -1);
+      obj->context_variant_flags |= 0x200;
       goto done;
     }
     if (has8)
       goto use8;
-    f32 frame = AnimListFrame((CHARACTERMODEL_s *)obj->model, g_unk009618f4, 0);
+    f32 frame = AnimListFrame((CHARACTERMODEL_s *)obj->p50, g_unk009618f4, 0);
     if (frame >= 1.0f) {
-      f32 dur = AnimDuration(obj->s15b0, g_unk009618f4, frame, 0.0f, 1);
+      f32 dur = AnimDuration(obj->character_id, g_unk009618f4, frame, 0.0f, 1);
       if (dur > 0.0f) {
-        obj->s9d0 = g_unk009618f4;
-        ResetAnimPacket((ANIMPACKET_s *)&obj->f8, obj->s9d0);
-        obj->f9e4 |= 0x200;
+        obj->context_animation = g_unk009618f4;
+        ResetAnimPacket((ANIMPACKET_s *)&obj->anim_time,
+                        obj->context_animation);
+        obj->context_variant_flags |= 0x200;
         obj->f988 = dur;
-        obj->f8 = frame;
+        obj->anim_time = frame;
         goto done;
       }
     }
   }
-  obj->s9d0 = g_unk009618fc;
-  obj->f9e4 &= 0xfffffdff;
-  ResetAnimPacket((ANIMPACKET_s *)&obj->f8, -1);
+  obj->context_animation = g_unk009618fc;
+  obj->context_variant_flags &= 0xfffffdff;
+  ResetAnimPacket((ANIMPACKET_s *)&obj->anim_time, -1);
   goto done;
 use8:
-  obj->s9d0 = g_unk009618f8;
-  obj->f988 = AnimDuration(obj->s15b0, obj->s9d0, 0.0f, 0.0f, 1);
-  obj->f9e4 |= 0x200;
-  ResetAnimPacket((ANIMPACKET_s *)&obj->f8, -1);
+  obj->context_animation = g_unk009618f8;
+  obj->f988 =
+      AnimDuration(obj->character_id, obj->context_animation, 0.0f, 0.0f, 1);
+  obj->context_variant_flags |= 0x200;
+  ResetAnimPacket((ANIMPACKET_s *)&obj->anim_time, -1);
 done:
-  obj->b9db = (u8)g_unk0096048c;
-  obj->f68 = ((u32 *)&v000)[0];
-  obj->f6c = ((u32 *)&v000)[1];
-  obj->f70 = ((u32 *)&v000)[2];
+  obj->character_context = (u8)g_unk0096048c;
+  ((u32 *)&obj->velocity)[0] = ((u32 *)&v000)[0];
+  ((u32 *)&obj->velocity)[1] = ((u32 *)&v000)[1];
+  ((u32 *)&obj->velocity)[2] = ((u32 *)&v000)[2];
   Ledge_SetPlayerAttach((Unk5e0870Obj *)obj, pos, (u16)(angle + 0x8000));
-  *(u16 *)((char *)obj + 0x246) = obj->f5a;
-  obj->f58 = obj->f5a;
-  NewBuzzFrames((nupad_s *)obj->pad112c->pad, 2, 0);
+  *(u16 *)((char *)obj + 0x246) = obj->movement_facing_angle;
+  obj->facing_angle = obj->movement_facing_angle;
+  NewBuzzFrames((nupad_s *)obj->p112c->pad, 2, 0);
   PlayGruntSfx((GameObject_s *)obj);
   return 0;
 }
@@ -1240,7 +1214,7 @@ void FUN_005e1490(void *world, GameObject_s *obj) {
           return;
         }
       }
-      Ledge_AttachTo((Unk5e1230Obj *)obj, (u32)ledge, &position, angle);
+      Ledge_AttachTo((GameObject_s *)obj, (u32)ledge, &position, angle);
       obj->end_right = can_right != 0;
       obj->end_left = can_left != 0;
       GameCam_Blend(GameCam, 0.4f, 0.0f, 1);
