@@ -1,6 +1,7 @@
 // gameapi/doors_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../batman/worldinfo_type_unk.h"
+#include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -112,13 +113,6 @@ struct AISYS_s;
 typedef void (*DoorCallback)(WORLDINFO_s *world, DOOR_s *door);
 typedef i32 (*DoorCheckCallback)(WORLDINFO_s *world, DOOR_s *door,
                                  GameObject_s *object);
-// TCS layout, from saga-pc nu2api/nu3d/nuspline.h
-typedef struct nugspline_s { // size 0xc
-  i16 length;                // 0x0
-  i16 pt_size;               // 0x2
-  char *name;                // 0x4
-  NUVEC *pts;                // 0x8
-} NUGSPLINE;
 
 i32 Door_NextSock = -1;
 NUFPCOMJMP Door_ConfigKeywords[] = {

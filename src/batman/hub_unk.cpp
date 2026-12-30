@@ -24,7 +24,6 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec4.h"
 #include "../nu2api/numath/nuvecclass_unk.h"
-#include "adaptivedifficulty_unk.h"
 #include "leveldata_unk.h"
 #include "pcsettings_unk.h"
 #include "worldinfo_unk.h"

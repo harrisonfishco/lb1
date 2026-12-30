@@ -7,7 +7,9 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nuplane.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "area_unk.h"
 #include "bolttype_unk.h"
+#include "cutscene/cutinfo_unk.h"
 #include "door_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
@@ -30,26 +32,11 @@ struct WORLDINFO_s;
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
 
-typedef struct AREADATA_s {
-  unsigned char pad0[0x7c];
-  u32 flags; // 0x7c
-  unsigned char pad80[0x8e - 0x80];
-  i8 episode_index; // 0x8e
-  unsigned char pad8f[0xbc - 0x8f];
-} AREADATA;
 typedef struct LEVELPROGRESS_s {
   unsigned char scene_progress[0x2800];
   u32 flags; // 0x2800
   unsigned char pad2804[0x2e90 - 0x2804];
 } LEVELPROGRESS;
-struct CutSceneRecord_unk {
-  u32 pad0;
-  void *instance;
-};
-struct cutsys_s {
-  CutSceneRecord_unk **records;
-  i32 count;
-};
 struct APIOBJECT_s;
 
 struct APIOBJECTSYS_s {
@@ -285,11 +272,6 @@ static i32 FUN_005c8350(World005c8350 *world, i32 *out, nuvec_s *in_pos, i32 a,
   return 0;
 }
 
-struct CutStopInfo_unk {
-  unsigned char pad0[0xf4];
-  i16 skip_level; // 0xf4
-};
-
 struct LevelLoad_unk {
   i16 level;
   i16 first_level;
@@ -303,6 +285,7 @@ i32 InStory(void);
 LEVELDATA_s *Area_FindStatusLevel(AREADATA_s *area, i32 *index);
 void *CutScenePlayer_Active(void);
 extern i32 CUTSTOPGAME;
+struct CutStopInfo_unk;
 extern CutStopInfo_unk *g_unk00acb71c;
 extern i32 LevelLoadCount;
 struct AreaLevelLoad;
@@ -312,15 +295,15 @@ extern LEVELDATA *LDataList;
 // from saga-pc legoapi/worldinfo.cpp LevelStreaming_Update
 i32 FUN_005c8410(WORLDINFO *world) {
   i32 other_level = -1;
-  CutStopInfo_unk *cut;
+  CUTINFO_s *cut;
   nuvec_s position;
   if (g_unk009608a0 != -1) {
     other_level = g_unk009608a0;
-  } else if (CUTSTOPGAME != 0 && (cut = g_unk00acb71c) != NULL &&
-             cut->skip_level != -1 && cut->skip_level != world->level_idx &&
-             LDataList[cut->skip_level].area_index ==
+  } else if (CUTSTOPGAME != 0 && (cut = (CUTINFO_s *)g_unk00acb71c) != NULL &&
+             cut->goto_level != -1 && cut->goto_level != world->level_idx &&
+             LDataList[cut->goto_level].area_index ==
                  LDataList[world->level_idx].area_index) {
-    other_level = cut->skip_level;
+    other_level = cut->goto_level;
   } else if ((world->current_level->flags & 0xe0) == 0 &&
              Players_AveragePos(&position, NULL) != 0) {
     other_level = -1;
@@ -1026,7 +1009,7 @@ i32 FUN_005c9620(WORLDINFO *world, i32 level_index) {
     if (world->area_index != -1) {
       world->area = &((AREADATA *)ADataList)[world->area_index];
       world->episode_index =
-          ((AREADATA *)ADataList)[world->area_index].episode_index;
+          (i8)((AREADATA *)ADataList)[world->area_index].episode_index;
     }
     world->page_pp = -1;
     world->page_anim = -1;

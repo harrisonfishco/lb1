@@ -3,6 +3,7 @@
 // HubEpisodeInfo_Set, _Get, _Init, _FindFromEpisodeIndex).
 
 #include "../batman/worldinfo_unk.h"
+#include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nuvec4.h"
@@ -14,11 +15,6 @@
 #include <stddef.h>
 #include <string.h>
 
-struct nugspline_s {
-  i16 len; // 0x00
-  u8 pad02[8 - 2];
-  nuvec_s *pts; // 0x08
-};
 // Raw view: only the area index is evidenced.
 struct HIAREADATA_s {
   u8 pad00[0x84];
@@ -126,7 +122,7 @@ void HubAreaInfo_Init(WORLDINFO_s *world) {
         e->camera_gizmo = GizmoFindByName(world->gizmo_sys, -1, e->camera);
         NuSPrintf(name, "cam_%s", e->camera);
         e->camera_spline = NuSplineFind(world->current_gscn, name);
-        if (e->camera_spline != NULL && e->camera_spline->len < 2)
+        if (e->camera_spline != NULL && e->camera_spline->length < 2)
           e->camera_spline = NULL;
       }
       e->areadata = (HIAREADATA_s *)Area_FindByName(e->area, NULL);

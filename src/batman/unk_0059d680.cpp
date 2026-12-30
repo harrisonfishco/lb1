@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
+#include "textcrawl_unk.h"
 // The rest of this TU is saga legoapi/menus/core/text.cpp (Text_LoadFont
 // onwards are in text_unk.cpp for now).
 
@@ -203,15 +204,6 @@ void Text_LoadAndFixUpStrings(unsigned char *filename, unsigned char **buffer,
   *buffer = out;
 }
 
-// TCS layout, from saga-pc legoapi/menus/core/text.h
-typedef struct textcrawl_s { // size 0x10
-  i16 *heading_text;         // 0x0
-  i16 *vehicle_bonus_text;   // 0x4
-  i16 *character_bonus_text; // 0x8
-  u8 paragraph_count;        // 0xc
-  i8 area;                   // 0xd
-  u8 unknown_0e[2];          // 0xe
-} TEXTCRAWL;
 extern char *Text_ErrString;
 extern i32 INTROTEXT_ID;
 extern f32 INTROTEXT_SCALE;

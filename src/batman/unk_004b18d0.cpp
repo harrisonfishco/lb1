@@ -2,6 +2,8 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/arcade_unk.h"
+#include "../gameapi/cutscene/cutinfo_unk.h"
+#include "../gameapi/cutscene/cutload_unk.h"
 #include "../gameapi/edata_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/fadesys_unk.h"
@@ -599,24 +601,6 @@ void MenuDrawOptions(MENU *menu) {
   GameDrawMenuEntry(menu, text);
 }
 
-struct Unk004b2a10CutObj {
-  char pad0[0x88];
-  u8 flags; // 0x88
-  char pad89[0x90 - 0x89];
-  f32 speed; // 0x90
-  char pad94[4];
-  f32 rate; // 0x98
-};
-struct CUTINFO_s {
-  char pad0[4];
-  Unk004b2a10CutObj *object; // 0x4
-  char pad8[0x54 - 8];
-  f32 speed; // 0x54
-  f32 time;  // 0x58
-  char pad5c[4];
-  f32 frames; // 0x60
-};
-struct cutsys_s;
 struct TIMER_s;
 struct OPTIONSSAVE_s;
 CUTINFO_s *CutScene_Find(cutsys_s *system, char *name);
@@ -688,11 +672,12 @@ static i32 FUN_004b2a10(MENU *menu) {
         ResetTimer(&GameTimer, 0.0f);
         CUTINFO_s *cut =
             CutScene_Find(*(cutsys_s **)(((char *)WORLD) + 0x2af0), "titles");
-        if (cut != 0 && cut->object != 0 && (cut->object->flags & 2) != 0) {
-          cut->object->speed = 1.0f;
-          cut->speed = cut->object->speed;
-          cut->time = 0.0f;
-          cut->object->rate = cut->frames * g_unk00a95fe4;
+        if (cut != 0 && cut->instance != 0 &&
+            (cut->instance->flags_88 & 2) != 0) {
+          cut->instance->current_frame = 1.0f;
+          cut->instance_frame = cut->instance->current_frame;
+          cut->previous_frame = 0.0f;
+          cut->instance->rate = cut->frames_per_second * g_unk00a95fe4;
         }
         menu->menu_time = 0.0f;
         menu->time_04 = 0.0f;

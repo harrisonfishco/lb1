@@ -8,6 +8,8 @@
 #include "../gameapi/ai/aitriggerset_unk.h"
 #include "../gameapi/apichar_unk.h"
 #include "../gameapi/area_unk.h"
+#include "../gameapi/cutscene/cutinfo_unk.h"
+#include "../gameapi/cutscene/cutload_unk.h"
 #include "../gameapi/door_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/fadesys_unk.h"
@@ -16,6 +18,8 @@
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizaimessage_unk.h"
+#include "../gameapi/gizflow_unk.h"
+#include "../gameapi/gizforce_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/gizmoblowup_unk.h"
 #include "../gameapi/gizmoblowuptype_unk.h"
@@ -23,6 +27,7 @@
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/gizturret_unk.h"
 #include "../gameapi/grapple_unk.h"
+#include "../gameapi/minicam_unk.h"
 #include "../gameapi/playeritem_unk.h"
 #include "../gameapi/splinepos_unk.h"
 #include "../gameapi/supercarry00ad1080_unk.h"
@@ -896,17 +901,6 @@ static f32 Condition_IAmPlayer2(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 extern i32 force_gizmotype_id;
 extern GameObject_s *player2;
 
-struct GIZFORCE_s {
-  u8 pad0[0x1c];
-  nuvec_s position; // 0x1c
-  u8 pad28[0xa0 - 0x28];
-  // bit 0 = enabled, bit 1 = visible, bit 15 = pending
-  union {
-    u32 runtime_flags; // 0xa0
-    u32 flags;
-  };
-};
-
 i32 GizForce_GameObjUsingForce(GameObject_s *object, GIZFORCE_s *force);
 
 static void *Condition_UsingForceInit(AISYS_s *sys, char *name,
@@ -948,7 +942,7 @@ static void *Condition_OnForcePlatformInit(AISYS_s *sys, char *name,
   GIZMO_s *gizmo = GizmoFindByName(WORLD->gizmo_sys, force_gizmotype_id, name);
   if (gizmo != NULL) {
     GIZFORCE_s *force = *(GIZFORCE_s **)gizmo;
-    if (force != NULL && (force->runtime_flags & 0x100) != 0)
+    if (force != NULL && (force->flags & 0x100) != 0)
       return force;
   }
   return NULL;
@@ -1080,8 +1074,8 @@ static f32 Condition_ForceBeingUsed(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                     void *argument) {
   GIZFORCE_s *force = (GIZFORCE_s *)argument;
   // 0x3c: current user.
-  if (force != NULL && ((force->runtime_flags & 0x200000) != 0 ||
-                        ((void **)force)[0x3c / 4] != 0))
+  if (force != NULL &&
+      ((force->flags & 0x200000) != 0 || force->reset_word != 0))
     return 1.0f;
   return 0.0f;
 }
@@ -2230,11 +2224,6 @@ i32 NuSpecialExistsFn(nuhspecial_s *special);
 i32 GizmoGetOutput(GIZMOSYS_s *sys, GIZMO_s *gizmo, i32 output, i32 a);
 i32 GizmoGetVisibility(GIZMOSYS_s *sys, GIZMO_s *gizmo);
 
-struct FLOWBOX_s {
-  u8 pad0[0xa];
-  u8 state_flags_low; // 0x0a
-};
-
 Unk_WorldInfo5220Entry *GizmoPickup_FindByName(WORLDINFO_s *world, char *name);
 i32 GizmoPickup_BeenTurnedOn(Unk_WorldInfo5220Entry *pickup);
 
@@ -2478,11 +2467,6 @@ static f32 Condition_RigidAnimFrame(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 struct CUTINFO_s *CutScene_Find(cutsys_s *system, char *name);
 i32 instNuGCutSceneIsFinished(void *instance);
 
-struct CUTINFO_s {
-  u8 pad0[4];
-  u8 *instance; // 0x04, byte 0x88 bit 1: started
-};
-
 static void *Condition_CutSceneStartedInit(AISYS_s *sys, char *name,
                                            AISCRIPT_s *script) {
   return (void *)CutScene_Find((cutsys_s *)WORLD->cutscene_sys, name);
@@ -2492,7 +2476,8 @@ static f32 Condition_CutSceneStarted(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                      AIPACKET_s *packet, char *str,
                                      void *argument) {
   CUTINFO_s *cut = (CUTINFO_s *)argument;
-  if (cut != NULL && cut->instance != NULL && (cut->instance[0x88] & 2) != 0)
+  if (cut != NULL && cut->instance != NULL &&
+      (cut->instance->flags_88 & 2) != 0)
     return 1.0f;
   return 0.0f;
 }
@@ -3598,9 +3583,9 @@ static void *Condition_FlowBoxCompleteInit(AISYS_s *sys, char *name,
 static f32 Condition_FlowBoxComplete(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                      AIPACKET_s *packet, char *str,
                                      void *argument) {
-  FLOWBOX_s *box = (FLOWBOX_s *)argument;
+  FLOWBOX *box = (FLOWBOX *)argument;
   if (box != NULL)
-    return (box->state_flags_low & 2) != 0 ? 1.0 : 0.0;
+    return (box->finished) != 0 ? 1.0 : 0.0;
   return 0.0f;
 }
 
@@ -11441,23 +11426,6 @@ i32 Action_EndCameraCut(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-struct MINICAM_ADDSUBTITLE_s {
-  i16 id;        // 0x00
-  u8 r;          // 0x02
-  u8 g;          // 0x03
-  u8 b;          // 0x04
-  u8 a;          // 0x05
-  u8 align;      // 0x06, 0 centre, 1 top, 2 left, 4 bottom, 8 right
-  u8 flags;      // 0x07, 1/2: start/end times are relative
-  f32 start;     // 0x08
-  f32 end;       // 0x0c
-  f32 x;         // 0x10
-  f32 y;         // 0x14
-  f32 scale_x;   // 0x18
-  f32 scale_y;   // 0x1c
-  f32 fit_width; // 0x20
-  f32 fade_time; // 0x24
-};
 void Minicam_AddSubtitle(const MINICAM_ADDSUBTITLE_s *add);
 struct CUT_LOAD_SUBTITLE;
 extern CUT_LOAD_SUBTITLE g_unk00963860;
@@ -12171,7 +12139,7 @@ i32 Action_HelpWithTriggers(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       dist =
           NuVecXZDistSqr(&packet->terrain_origin, &target->position, &offset);
       if (dist < ai_moveradius * ai_moveradius) {
-        packet->movement_look_target = (nuvec_s *)((u8 *)force + 0x1c);
+        packet->movement_look_target = &force->position;
         object->p112c->runtime_flags |= 4;
         object->gizforce_target = force;
       }

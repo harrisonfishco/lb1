@@ -257,28 +257,6 @@ CHARVARIANT g_unk00937394[14] = {
     {"weirdo"}, {"stormtrooper"}, {"fett"},     {"battledroid"}, {"clone"},
     {"tie"},    {"luke"},         {"critter"},  {"henchman"},    {"police"},
     {"civvy"},  {"joker"},        {"catwoman"}, {"wreckingball"}};
-struct Unk5a64b0Entry {
-  char *f0;
-  i32 i04;
-  i32 i08;
-  f32 f0c;
-  i32 i10;
-  i32 i14;
-  i32 i18;
-  i32 i1c;
-  i32 a20[5];
-  i32 a34[5];
-  i32 a48[5];
-  i32 a5c[4];
-  struct {
-    i32 id;
-    f32 v[4];
-  } pos[2];
-  i32 name1;
-  i32 name2;
-  i16 sfx1;
-  i16 sfx2;
-};
 extern Unk5a64b0Entry g_unk009373d0[3];
 Unk5a64b0Block g_unk009373cc = {g_unk009373d0};
 Unk5a64b0Entry g_unk009373d0[3] = {

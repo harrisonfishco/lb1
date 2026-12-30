@@ -29,6 +29,7 @@
 #include "leveldata_unk.h"
 #include "move_unk.h"
 #include "nufpjmp_unk.h"
+#include "pccontrol_unk.h"
 #include "pcsettings_unk.h"
 #include "unk_00415b90.h"
 #include "unk_0041d1c0.h"
@@ -997,7 +998,7 @@ static void Unk_004f5150(i32 idx, ShObj *obj, f32 t) {
   }
 }
 
-void GCutsceneSetCallback_ad7590(void (*)(i32, struct GCutscene *, f32,
+void GCutsceneSetCallback_ad7590(void (*)(i32, struct instnugcutscene_s *, f32,
                                           void *));
 void GCutsceneSetCallback_ad7598(void (*)(void *));
 void GCutsceneSetCallback_ad759c(void (*)(void *));
@@ -1005,15 +1006,14 @@ void GCutsceneSetCallback_ad75a4(void (*)(void *));
 void GCutsceneSetCallback_ad75a8(void (*)(void *));
 void GCutsceneSetCallback_ad75b4(void (*)(void *));
 struct cut_load_character_s;
-struct CutEvalCharacterInstance;
+struct cut_load_character_instance_s;
 extern void CutScene_CreateCharacterInstance(cut_load_character_s *,
-                                             CutEvalCharacterInstance *);
-struct CutResetInstance;
-extern void CutScene_ResetCharacters(CutResetInstance *);
+                                             cut_load_character_instance_s *);
+extern void CutScene_ResetCharacters(struct instnugcutscene_s *);
 
 static void FUN_004f53f0(void) {
-  GCutsceneSetCallback_ad7590(
-      (void (*)(i32, struct GCutscene *, f32, void *))((void *)Unk_004f5150));
+  GCutsceneSetCallback_ad7590((void (*)(i32, struct instnugcutscene_s *, f32,
+                                        void *))((void *)Unk_004f5150));
   GCutsceneSetCallback_ad759c((void (*)(void *))((void *)Unk4f5000));
   GCutsceneSetCallback_ad75a8(
       (void (*)(void *))((void *)CutScene_CreateCharacterInstance));
@@ -1101,7 +1101,7 @@ extern void rtlFrameUpdate(f32 frame_time);
 extern void NuGScnUpdate(void *scene, f32 t);
 extern void FUN_006d1e40(i32 a, i32 b, f32 c);
 extern i32 instNuGCutSceneIsFinished(void *cutscene);
-void FUN_006d1200(struct CutEndInst_s *inst);
+void FUN_006d1200(struct instnugcutscene_s *inst);
 
 static void Unk_004f5740(f32 a, f32 b) {
   f32 p;
@@ -1149,7 +1149,7 @@ static void Unk_004f5740(f32 a, f32 b) {
       g_unk009cd0b4 = g_unk009cd0b4 + FRAMETIME;
       if ((GamePad[0].buttons_pressed & g_unk0095f750) != 0 ||
           (GamePad[1].buttons_pressed & g_unk0095f750) != 0) {
-        FUN_006d1200((struct CutEndInst_s *)BatIdent.instance);
+        FUN_006d1200((instnugcutscene_s *)BatIdent.instance);
         g_unk009cd0b8 = 7;
         music_man.StopAll(0);
         if (g_unk00944098 == 0) {
@@ -2249,14 +2249,6 @@ public:
                         i32 b, i32 c, i32 d, i32 e, i32 (*find)(char *));
 };
 struct vufnt_s;
-struct PC_CONTROL_ITEM;
-struct PC_CONTROL_CONFIG {
-  struct vufnt_s *font;
-  void (*draw_background)(f32, f32, f32);
-  PC_CONTROL_ITEM **rows;
-  void (*play_sound)(i32);
-  const char *blocked_keys;
-};
 typedef struct nusound_filename_info_s nusound_filename_info_s;
 struct SFX_FILE_INFO;
 struct TEXTENTRY;
