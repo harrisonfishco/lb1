@@ -502,7 +502,7 @@ Unk5fd7a0Ent *FUN_005fd7a0(Unk5fd7a0World *world, void *pos, f32 radius,
 // ZipUp_MoveCode's view of the player.
 
 i32 ObjLandReady(GameObject_s *obj);
-i32 FUN_005cfe60(struct MoveObj *obj_, i32 action);
+i32 FUN_005cfe60(struct GameObject_s *obj_, i32 action);
 void FUN_005cf760(char *obj, i32 type, i32 sfx);
 i32 StartBigJump(GameObject_s *object, nuvec_s *destination, i32 mode,
                  f32 height, f32 duration_scale, i32 animation, i32 use_dest);
@@ -685,7 +685,7 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
           object->velocity.z = 0.0f;
           object->character_context = -1;
           if (object->p112c->input_magnitude == 0.0f) {
-            FUN_005cfe60((struct MoveObj *)object, object->land_animation);
+            FUN_005cfe60((GameObject_s *)object, object->land_animation);
           }
         }
         break;

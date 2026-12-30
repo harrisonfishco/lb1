@@ -60,7 +60,7 @@ static f32 NuCosApprox(i32 angle);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 extern f32 FRAMETIME;
-struct JObj;
+struct GameObject_s;
 
 i32 CurrentAnim(ANIMPACKET_s *packet);
 
@@ -196,33 +196,33 @@ void GameObjectOrigin(GameObject_s *object);
 i32 AddGameDebris(struct APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
 // FUNCTION: LEGOBATMAN 0x0042e010
-i32 FUN_0042e010(Unk0042Obj *object) {
+i32 FUN_0042e010(GameObject_s *object) {
   if (FreePlay != 0 && g_unk00936b74 >= 2 &&
       (VehicleArea == 0 || g_unk00ab0938 == 0) &&
-      (Arcade != 0 || g_unk00936b78 != 0) && object->takeover == 0 &&
-      (((CHARCONTEXTINFO *)CInfo)[object->context].flags & 0x8000) == 0 &&
-      object->context != 0x2b && object->draw_result == 0 &&
+      (Arcade != 0 || g_unk00936b78 != 0) && object->p1158 == 0 &&
+      (((CHARCONTEXTINFO *)CInfo)[object->character_context].flags & 0x8000) ==
+          0 &&
+      object->character_context != 0x2b && object->b254 == 0 &&
       (object->tag_flags & 2) == 0) {
-    nuvec_s position = ((Unk0042Obj *)player)->last_safe_position;
-    if (position.x == ((Unk0042Obj *)player)->position.x &&
-        position.y == ((Unk0042Obj *)player)->position.y &&
-        position.z == ((Unk0042Obj *)player)->position.z) {
+    nuvec_s position = player->last_safe_position;
+    if (position.x == player->position.x && position.y == player->position.y &&
+        position.z == player->position.z) {
       position.z = (f32)((f64)position.z + (f64)0.01f);
     }
-    if (NuCameraClipTestSphere(&position, object->radius, &numtx_identity) ==
+    if (NuCameraClipTestSphere(&position, object->height, &numtx_identity) ==
         0) {
-      ResetPlayerMoves((GameObject_s *)object);
-      Player_ClearContext((GameObject_s *)object, 1);
-      Player_ResetContexts((GameObject_s *)object);
+      ResetPlayerMoves(object);
+      Player_ClearContext(object, 1);
+      Player_ResetContexts(object);
       object->start_position = position;
       object->position = position;
       object->velocity = v000;
-      object->angle = ((Unk0042Obj *)player)->angle;
-      ResetPlayerMoves((GameObject_s *)object);
+      object->movement_angle = player->movement_angle;
+      ResetPlayerMoves(object);
       object->respawn_timer = 0.0f;
-      InitSurfaceInfo((GameObject_s *)object);
-      SetObjOnSurface((GameObject_s *)object, 1);
-      GameObjectOrigin((GameObject_s *)object);
+      InitSurfaceInfo(object);
+      SetObjOnSurface(object, 1);
+      GameObjectOrigin(object);
       AddGameDebris((struct APIDEBRISSYS_s *)WORLD->debris, g_unk00966620,
                     &object->collision_position);
       return 1;
@@ -391,13 +391,13 @@ i32 PlayersDropInOut() {
           continue;
         }
         if (object->flags1410 & 0x2000000) {
-          if (FUN_0042e010((Unk0042Obj *)PLAYERS[index]) ||
+          if (FUN_0042e010((GameObject_s *)PLAYERS[index]) ||
               PLAYERS[index]->camera_screen_position.z < 1.0f) {
             force_join = 1;
           }
           break;
         }
-        if (g_unk00936b74 == 3 && FUN_0042e010((Unk0042Obj *)object)) {
+        if (g_unk00936b74 == 3 && FUN_0042e010((GameObject_s *)object)) {
           force_join = 1;
           break;
         }
@@ -527,15 +527,15 @@ i32 PlayersDropInOut() {
       }
     }
     if (join) {
-      SetPlayerControl((GameObject_s *)object, 1);
+      SetPlayerControl(object, 1);
       object->f120c = 2.0f;
       object->f1234 = TOGGLEHOLDTIME;
       NuSound3StopRumble();
       ResetTimer(&JoinInTimer, 0.0f);
       changed = 1;
-      SetHitPoints((GameObject_s *)object, PlayerProgress[index].hitpoints);
-      FUN_00486120((GameObject_s *)object);
-      FUN_0040f450((GameObject_s *)object);
+      SetHitPoints(object, PlayerProgress[index].hitpoints);
+      FUN_00486120(object);
+      FUN_0040f450(object);
       object->flags1410 &= 0xfe7fffff;
       object->f13fc = 0.0f;
       object->f1400 = 0.0f;
@@ -544,7 +544,7 @@ i32 PlayersDropInOut() {
       }
       if (VehicleArea != 0 && g_unk00ab0938 != 0 &&
           object->character_context != 0x24) {
-        FUN_0042ddb0((GameObject_s *)object);
+        FUN_0042ddb0(object);
       }
       object->flags1410 |= 0x800;
       GameAudio_PlaySfx(0x2f, &object->collision_position, 0, 0);

@@ -135,7 +135,7 @@ struct Unk663ad0Obj {
   char pad18c[0x1dc - 0x18c];
   f32 f1dc;
   char pad1e0[0x259 - 0x1e0];
-  u8 b259;
+  u8 object_id;
   char pad25a[0x1524 - 0x25a];
   f32 f1524;
 };
@@ -155,7 +155,7 @@ void FUN_00663ad0(Unk663ad0Obj *obj, f32 scale, f32 intensity) {
   ADDGAMEMSG msg;
   char buf[128];
   v = obj->pos;
-  u8 b = obj->b259;
+  u8 b = obj->object_id;
   v.y = obj->f1524 * obj->fa8 + obj->pos.y + (obj->f188 - obj->f17c);
   s = obj->f1dc * 0.05f;
   b &= 7;

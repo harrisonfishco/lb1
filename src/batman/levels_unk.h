@@ -57,7 +57,7 @@ struct Unk507d70Turret {
 
 struct FLIGHTBLOWUP;
 struct FLIGHTTURRET;
-typedef struct FLIGHTOBJ_s FLIGHTOBJ;
+struct GameObject_s;
 typedef struct GIZAIMESSAGE_s GIZAIMESSAGE;
 
 struct FLIGHTTURRETENT {
@@ -76,5 +76,5 @@ typedef struct FLIGHTDATA_s {
   i32 vcount;                  // 0x4c
   nuvec_s vecs[10];            // 0x50
   GIZAIMESSAGE *mad_turret[2]; // 0xc8
-  FLIGHTOBJ *boss_chopper;     // 0xd0
+  GameObject_s *boss_chopper;  // 0xd0
 } FLIGHTDATA;

@@ -136,7 +136,7 @@ void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
 #define DEBRIS_FX(off)                                                         \
   (*(i32 *)(*(char **)(*(char **)(((char *)WORLD) + 0x138) + 8) + (off)))
 
-struct AiAlertObj;
+struct GameObject_s;
 struct GIZMOBLOWUP_s;
 void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *pos, int flag);
 GIZMOBLOWUP_s *GizmoBlowUp_FindFromPlatID(WORLDINFO_s *world, i32 platform_id);
@@ -151,7 +151,7 @@ struct Unk_004e29d0_Info {
 struct Unk_004e29d0_Obj {
   u8 pad0[0x30];
   u8 pos[0xd4 - 0x30]; // 0x30
-  AiAlertObj *alert;   // 0xd4
+  GameObject_s *alert; // 0xd4
   u8 padd8[0x148 - 0xd8];
   u32 f148; // 0x148
   u8 pad14c[0x210 - 0x14c];
@@ -184,7 +184,7 @@ void FUN_004e29d0(Unk_004e29d0_Obj *obj) {
     return;
   }
   Unk_004e29d0_Info *info = obj->info;
-  AiAlertObj *alert = obj->alert;
+  GameObject_s *alert = obj->alert;
   if ((obj->f21a & 8) != 0) {
     if (alert != NULL) {
       AlertSurroundingCreatures((GameObject_s *)alert, (nuvec_s *)obj->pos, 0);
@@ -205,9 +205,9 @@ void FUN_004e29d0(Unk_004e29d0_Obj *obj) {
         }
       }
       if ((*(void (*(*))(Unk_004e29d0_Info *, Unk_004e29d0_Obj *,
-                         AiAlertObj *))&g_unk00aca004) != NULL) {
+                         GameObject_s *))&g_unk00aca004) != NULL) {
         (*(void (*(*))(Unk_004e29d0_Info *, Unk_004e29d0_Obj *,
-                       AiAlertObj *))&g_unk00aca004)(info, obj, alert);
+                       GameObject_s *))&g_unk00aca004)(info, obj, alert);
       }
     }
   }

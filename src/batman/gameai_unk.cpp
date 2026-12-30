@@ -262,15 +262,14 @@ struct AiMaskOwner {
 // GLOBAL: LEGOBATMAN 0x00ab0800
 extern u32 LEGO_AIPATHCNX_BLOCKAGE;
 
-struct AiAlertObj;
 extern f32 g_alertConstA;
 extern f32 g_alertConstB;
 extern nuvec_s g_unk009c5fc8;
-extern AiAlertObj *g_alertObjA;
+extern GameObject_s *g_alertObjA;
 extern f32 g_unk009c5ffc;
 // GLOBAL: LEGOBATMAN 0x009c5fd4
 extern nuvec_s g_alertPosB;
-extern AiAlertObj *g_alertObjB;
+extern GameObject_s *g_alertObjB;
 extern f32 g_alertTimerB;
 
 struct Unk443cf0World {
@@ -298,10 +297,10 @@ static i32 FUN_00443cf0(GameObject_s *a, GameObject_s *b, f32 dist, u64 mask,
       (!(a->flags1f8 & 0x400) || !(b->flags1f8 & 0x400))) {
     return 0;
   }
-  if (((1ULL << b->b259) & mask) != 0)
+  if (((1ULL << b->object_id) & mask) != 0)
     return 1;
-  if ((((u64 *)((Unk443cf0World *)WORLD)->f29d0)[a->b259 + 1] &
-       (1ULL << b->b259)) == 0)
+  if ((((u64 *)((Unk443cf0World *)WORLD)->f29d0)[a->object_id + 1] &
+       (1ULL << b->object_id)) == 0)
     return 0;
   if (a->flags1fc & 0x800)
     return 1;
@@ -316,10 +315,10 @@ static i32 FUN_00443cf0(GameObject_s *a, GameObject_s *b, f32 dist, u64 mask,
 
 // FUNCTION: LEGOBATMAN 0x00443e60
 void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *pos, int flag) {
-  AiAlertObj *obj = (AiAlertObj *)object;
+  GameObject_s *obj = (GameObject_s *)object;
   if (obj != 0) {
     if (!(obj->flags1fc & 1) || !(obj->flags1fc & 0x1000) ||
-        (obj->p54->p->flags & 0x8000)) {
+        (obj->p54->p24->flags13c & 0x8000)) {
       return;
     }
     if (flag != 0) {
@@ -360,7 +359,7 @@ extern i16 id_PENG_MINES;
 // GLOBAL: LEGOBATMAN 0x0093b0a4
 extern f32 g_unk0093b0a4;
 // GLOBAL: LEGOBATMAN 0x009c5ff0
-extern i32 (*g_unk009c5ff0)(AiAlertObj *object);
+extern i32 (*g_unk009c5ff0)(GameObject_s *object);
 extern i32 nbaddies_can_see_players;
 // GLOBAL: LEGOBATMAN 0x009c5b54
 extern i32 g_unk009c5b54;
@@ -370,23 +369,23 @@ extern i32 g_unk009c5b4c;
 // Ages who is aware of whom and picks an opponent for every creature
 // (saga-pc GameCreatureOpponentSelection).
 // FUNCTION: LEGOBATMAN 0x00443f20
-void FUN_00443f20(AiSelectSys *system, i32 count, AiAlertObj **objects,
-                  i32 goody_count, AiAlertObj **goodies, i32 baddy_count,
-                  AiAlertObj **baddies, u64 awareness, f32 unused) {
+void FUN_00443f20(AiSelectSys *system, i32 count, GameObject_s **objects,
+                  i32 goody_count, GameObject_s **goodies, i32 baddy_count,
+                  GameObject_s **baddies, u64 awareness, f32 unused) {
   i32 i;
   i32 j;
   f32 distance;
   i32 complete;
-  AiAlertObj *object;
+  GameObject_s *object;
   i32 budget;
-  AiAlertObj *goody;
+  GameObject_s *goody;
   f32 best_distance;
-  AiAlertObj *best_baddy;
-  AiAlertObj *baddy;
+  GameObject_s *best_baddy;
+  GameObject_s *baddy;
   i32 have_distance;
-  i32 (*ignored)(AiAlertObj *object);
-  AiAlertObj *baddy_object;
-  AiAlertObj *other;
+  i32 (*ignored)(GameObject_s *object);
+  GameObject_s *baddy_object;
+  GameObject_s *other;
   f32 metric;
   u64 bit;
   u64 known;
@@ -412,16 +411,16 @@ void FUN_00443f20(AiSelectSys *system, i32 count, AiAlertObj **objects,
   }
   if (g_alertObjA != NULL && g_alertObjA->is_character &&
       (g_alertObjA->flags1f8 & 5) == 0 &&
-      (g_alertObjA->p54->p->flags & 0x8000) == 0) {
+      (g_alertObjA->p54->p24->flags13c & 0x8000) == 0) {
     i = 0;
     if (baddy_count > 0) {
       do {
         baddy = baddies[i];
         if ((((u64)1 << g_alertObjA->object_id) & baddy->awareness) != 0) {
-          baddy->owner->alert_target = g_alertObjA;
-          baddy->owner->alert_timer = 5.0f;
-        } else if (AI_SELECT_WORLD
-                       ->rooms_visible_ptr[baddy->owner->portal_room] != 0) {
+          baddy->objptr->alert_target = g_alertObjA;
+          baddy->objptr->alert_target_timer = 5.0f;
+        } else if (AI_SELECT_WORLD->rooms_visible_ptr[baddy->objptr->room] !=
+                   0) {
           difference.x = g_unk009c5fc8.x - baddy->collision_position.x;
           if (difference.x < baddy->hear_distance) {
             difference.z = g_unk009c5fc8.z - baddy->collision_position.z;
@@ -432,10 +431,10 @@ void FUN_00443f20(AiSelectSys *system, i32 count, AiAlertObj **objects,
                 distance =
                     difference.x * difference.x + difference.z * difference.z;
                 if (distance < baddy->hear_distance * baddy->hear_distance) {
-                  baddy->owner->alert_target = g_alertObjA;
+                  baddy->objptr->alert_target = g_alertObjA;
                   baddy->awareness |= (u64)1 << g_alertObjA->object_id;
                   awareness |= baddy->awareness;
-                  baddy->owner->alert_timer = 5.0f;
+                  baddy->objptr->alert_target_timer = 5.0f;
                 }
               }
             }
@@ -467,10 +466,11 @@ void FUN_00443f20(AiSelectSys *system, i32 count, AiAlertObj **objects,
           baddy = baddies[i];
           --budget;
           have_distance = 0;
-          if (baddy == goody || baddy->ai->pending_opponent == goody) {
+          if (baddy == goody ||
+              ((AiAlertPacket *)baddy->p4)->pending_opponent == goody) {
             continue;
           }
-          baddy_object = baddy->owner;
+          baddy_object = baddy->objptr;
           if (baddy_object->character_context == 0x6d) {
             goody->awareness &= ~((u64)1 << baddy->object_id);
           } else if (baddy_object->cannot_be_seen) {
@@ -496,13 +496,13 @@ void FUN_00443f20(AiSelectSys *system, i32 count, AiAlertObj **objects,
             }
           }
           ignored = g_unk009c5ff0;
-          if (ignored != NULL && ignored(goody->owner) &&
-              !baddy->owner->sees_hidden) {
+          if (ignored != NULL && ignored(goody->objptr) &&
+              !baddy->objptr->sees_hidden) {
             baddy->awareness &= ~((u64)1 << goody->object_id);
-          } else if (goody->owner->character_context == 0x6d ||
-                     goody->owner->cannot_be_seen) {
+          } else if (goody->objptr->character_context == 0x6d ||
+                     goody->objptr->cannot_be_seen) {
             baddy->awareness &= ~((u64)1 << goody->object_id);
-          } else if (baddy->owner->alert_target == goody) {
+          } else if (baddy->objptr->alert_target == goody) {
             baddy->awareness |= (u64)1 << goody->object_id;
             awareness |= baddy->awareness;
           } else if (baddy->awareness & ((u64)1 << goody->object_id)) {
@@ -538,46 +538,49 @@ void FUN_00443f20(AiSelectSys *system, i32 count, AiAlertObj **objects,
             distance =
                 NuVecDist(&baddy->position, &goody->position, &difference);
           }
-          baddy_object = baddy->owner;
+          baddy_object = baddy->objptr;
           if (goody->p54->untargetable) {
             baddy_object->excluded_opponents |= (u64)1 << goody->object_id;
           } else if ((baddy_object->players_only &&
-                      goody->owner != (AiAlertObj *)player &&
-                      goody->owner != (AiAlertObj *)player2) ||
-                     goody->owner->id == id_DRAGBOMBGROUND ||
-                     goody->owner->id == id_DRAGBOMBAIR ||
-                     goody->owner->id == id_DRAGBOMBWATER ||
-                     goody->owner->id == id_DRAGBOMBBONUS ||
-                     goody->owner->id == id_DRAGBOMBBONUS2) {
+                      goody->objptr != (GameObject_s *)player &&
+                      goody->objptr != (GameObject_s *)player2) ||
+                     goody->objptr->character_id == id_DRAGBOMBGROUND ||
+                     goody->objptr->character_id == id_DRAGBOMBAIR ||
+                     goody->objptr->character_id == id_DRAGBOMBWATER ||
+                     goody->objptr->character_id == id_DRAGBOMBBONUS ||
+                     goody->objptr->character_id == id_DRAGBOMBBONUS2) {
             baddy_object->excluded_opponents |= (u64)1 << goody->object_id;
-          } else if (baddy_object->id == id_PENG_MINES) {
-            goody->owner->excluded_opponents |= (u64)1 << goody->object_id;
+          } else if (baddy_object->character_id == id_PENG_MINES) {
+            goody->objptr->excluded_opponents |= (u64)1 << goody->object_id;
           }
-          if (!(baddy->owner->excluded_opponents &
+          if (!(baddy->objptr->excluded_opponents &
                 ((u64)1 << goody->object_id))) {
-            if (baddy->ai->pending_nearest_metric > distance) {
-              baddy->ai->pending_nearest_opponent = goody;
-              baddy->ai->pending_nearest_metric = distance;
+            if (((AiAlertPacket *)baddy->p4)->pending_nearest_metric >
+                distance) {
+              ((AiAlertPacket *)baddy->p4)->pending_nearest_opponent = goody;
+              ((AiAlertPacket *)baddy->p4)->pending_nearest_metric = distance;
             }
-            if (baddy->ai->opponent == goody) {
+            if (((AiAlertPacket *)baddy->p4)->opponent == goody) {
               metric = distance - g_unk0093b0a4;
             } else {
               metric = distance;
             }
             if (baddy->awareness & ((u64)1 << goody->object_id)) {
-              if (baddy->ai->pending_opponent != NULL) {
-                if (goody->is_player && baddy->owner->prefers_players) {
-                  if (!baddy->ai->pending_opponent->is_player ||
-                      metric < baddy->ai->pending_opponent_metric) {
+              if (((AiAlertPacket *)baddy->p4)->pending_opponent != NULL) {
+                if (goody->player_active && baddy->objptr->prefers_players) {
+                  if (!((AiAlertPacket *)baddy->p4)
+                           ->pending_opponent->player_active ||
+                      metric < ((AiAlertPacket *)baddy->p4)
+                                   ->pending_opponent_metric) {
                     best_distance = distance;
                     best_baddy = baddy;
                   }
                 }
-              } else if (!baddy->ai->needs_line_of_sight ||
+              } else if (!((AiAlertPacket *)baddy->p4)->needs_line_of_sight ||
                          (AI_SELECT_WORLD->object_sys
                               ->line_of_sight[baddy->object_id] &
                           ((u64)1 << goody->object_id)) ||
-                         baddy->owner->alert_target == goody) {
+                         baddy->objptr->alert_target == goody) {
                 if (metric < best_distance) {
                   best_distance = distance;
                   best_baddy = baddy;
@@ -586,67 +589,76 @@ void FUN_00443f20(AiSelectSys *system, i32 count, AiAlertObj **objects,
             }
           }
           if (baddy->p54->untargetable) {
-            goody->owner->excluded_opponents |= (u64)1 << baddy->object_id;
+            goody->objptr->excluded_opponents |= (u64)1 << baddy->object_id;
           }
-          if (!(goody->owner->excluded_opponents &
+          if (!(goody->objptr->excluded_opponents &
                 ((u64)1 << baddy->object_id))) {
             other = NULL;
             if (Player[0] != NULL && Player[1] != NULL) {
-              if (goody->owner == (AiAlertObj *)Player[0]) {
-                other = (AiAlertObj *)Player[1];
-              } else if (goody->owner == (AiAlertObj *)Player[1]) {
-                other = (AiAlertObj *)Player[0];
+              if (goody->objptr == (GameObject_s *)Player[0]) {
+                other = (GameObject_s *)Player[1];
+              } else if (goody->objptr == (GameObject_s *)Player[1]) {
+                other = (GameObject_s *)Player[0];
               }
             }
-            if (goody->ai->pending_nearest_metric > distance) {
-              goody->ai->pending_nearest_opponent = baddy;
-              goody->ai->pending_nearest_metric = distance;
+            if (((AiAlertPacket *)goody->p4)->pending_nearest_metric >
+                distance) {
+              ((AiAlertPacket *)goody->p4)->pending_nearest_opponent = baddy;
+              ((AiAlertPacket *)goody->p4)->pending_nearest_metric = distance;
             }
-            if (goody->ai->opponent == baddy) {
+            if (((AiAlertPacket *)goody->p4)->opponent == baddy) {
               metric = distance - g_unk0093b0a4;
-            } else if (goody->owner->shares_opponents &&
-                       baddy->ai->opponent == other) {
+            } else if (goody->objptr->dont_target_others_opponent &&
+                       ((AiAlertPacket *)baddy->p4)->opponent == other) {
               metric = 1.0e9f;
             } else {
               metric = distance;
             }
             if ((goody->awareness & ((u64)1 << baddy->object_id)) &&
-                (!goody->ai->needs_line_of_sight ||
+                (!((AiAlertPacket *)goody->p4)->needs_line_of_sight ||
                  (AI_SELECT_WORLD->object_sys->line_of_sight[goody->object_id] &
                   ((u64)1 << baddy->object_id)))) {
-              if (goody->ai->pending_opponent != NULL &&
-                  goody->ai->pending_opponent->owner != NULL) {
-                if (baddy->owner->character_context == 0x5a) {
-                  if (goody->ai->pending_opponent->owner->character_context !=
+              if (((AiAlertPacket *)goody->p4)->pending_opponent != NULL &&
+                  ((AiAlertPacket *)goody->p4)->pending_opponent->objptr !=
+                      NULL) {
+                if (baddy->objptr->character_context == 0x5a) {
+                  if (((AiAlertPacket *)goody->p4)
+                          ->pending_opponent->objptr->character_context !=
                       0x5a) {
                     continue;
                   }
-                } else if (goody->ai->pending_opponent->owner
-                               ->character_context == 0x5a) {
+                } else if (((AiAlertPacket *)goody->p4)
+                               ->pending_opponent->objptr->character_context ==
+                           0x5a) {
                   goto choose;
                 }
-                if (!(metric < goody->ai->pending_opponent_metric)) {
+                if (!(metric <
+                      ((AiAlertPacket *)goody->p4)->pending_opponent_metric)) {
                   continue;
                 }
               }
             choose:
-              goody->ai->pending_opponent = baddy;
-              goody->ai->pending_opponent_metric = distance;
+              ((AiAlertPacket *)goody->p4)->pending_opponent = baddy;
+              ((AiAlertPacket *)goody->p4)->pending_opponent_metric = distance;
             }
           }
         } while (++i < baddy_count);
-      if (best_baddy != NULL && best_baddy->ai->pending_opponent != goody) {
-        best_baddy->ai->pending_opponent = goody;
-        best_baddy->ai->pending_opponent_metric = best_distance;
+      if (best_baddy != NULL &&
+          ((AiAlertPacket *)best_baddy->p4)->pending_opponent != goody) {
+        ((AiAlertPacket *)best_baddy->p4)->pending_opponent = goody;
+        ((AiAlertPacket *)best_baddy->p4)->pending_opponent_metric =
+            best_distance;
         system->reset_flags |= 2;
-        if (!(goody->owner->excluded_opponents &
+        if (!(goody->objptr->excluded_opponents &
               ((u64)1 << best_baddy->object_id)) &&
             (goody->awareness & ((u64)1 << best_baddy->object_id))) {
-          if (!goody->ai->pending_opponent_is_a_threat ||
-              goody->ai->pending_opponent_metric > best_distance) {
-            goody->ai->pending_opponent = best_baddy;
-            goody->ai->pending_opponent_metric = best_distance;
-            goody->ai->pending_opponent_is_a_threat = 1;
+          if (!((AiAlertPacket *)goody->p4)->pending_opponent_is_a_threat ||
+              ((AiAlertPacket *)goody->p4)->pending_opponent_metric >
+                  best_distance) {
+            ((AiAlertPacket *)goody->p4)->pending_opponent = best_baddy;
+            ((AiAlertPacket *)goody->p4)->pending_opponent_metric =
+                best_distance;
+            ((AiAlertPacket *)goody->p4)->pending_opponent_is_a_threat = 1;
           }
         }
       }
@@ -679,9 +691,9 @@ void FUN_00443f20(AiSelectSys *system, i32 count, AiAlertObj **objects,
       if (known != 0 &&
           (AI_SELECT_WORLD->object_sys->line_of_sight[goody->object_id] &
            bit) != 0) {
-        goody->owner->seen_opponents |= bit;
+        goody->objptr->seen_opponents |= bit;
       } else {
-        other = goody->owner;
+        other = goody->objptr;
         if ((other->seen_opponents & bit) != 0 && known == 0) {
           other->seen_opponents &= ~bit;
         }
@@ -691,9 +703,9 @@ void FUN_00443f20(AiSelectSys *system, i32 count, AiAlertObj **objects,
       if (known2 != 0 &&
           (AI_SELECT_WORLD->object_sys->line_of_sight[baddy->object_id] &
            bit) != 0) {
-        baddy->owner->seen_opponents |= bit;
+        baddy->objptr->seen_opponents |= bit;
       } else {
-        other = baddy->owner;
+        other = baddy->objptr;
         if ((other->seen_opponents & bit) != 0 && known2 == 0) {
           other->seen_opponents &= ~bit;
         }
@@ -702,41 +714,48 @@ void FUN_00443f20(AiSelectSys *system, i32 count, AiAlertObj **objects,
   }
   for (i = 0; i < count; ++i) {
     object = objects[i];
-    object->ai->opponent = object->ai->pending_opponent;
-    object->ai->opponent_metric = object->ai->pending_opponent_metric;
-    object->ai->opponent_is_a_threat = object->ai->pending_opponent_is_a_threat;
-    object->ai->nearest_opponent = object->ai->pending_nearest_opponent;
-    object->ai->nearest_opponent_metric = object->ai->pending_nearest_metric;
-    object->ai->pending_nearest_opponent = NULL;
-    object->ai->pending_nearest_metric = 1.0e9f;
-    object->ai->pending_opponent = NULL;
-    object->ai->pending_opponent_metric = 1.0e9f;
-    object->ai->pending_opponent_is_a_threat = 0;
+    ((AiAlertPacket *)object->p4)->opponent =
+        ((AiAlertPacket *)object->p4)->pending_opponent;
+    ((AiAlertPacket *)object->p4)->opponent_metric =
+        ((AiAlertPacket *)object->p4)->pending_opponent_metric;
+    ((AiAlertPacket *)object->p4)->opponent_is_a_threat =
+        ((AiAlertPacket *)object->p4)->pending_opponent_is_a_threat;
+    ((AiAlertPacket *)object->p4)->nearest_opponent =
+        ((AiAlertPacket *)object->p4)->pending_nearest_opponent;
+    ((AiAlertPacket *)object->p4)->nearest_opponent_metric =
+        ((AiAlertPacket *)object->p4)->pending_nearest_metric;
+    ((AiAlertPacket *)object->p4)->pending_nearest_opponent = NULL;
+    ((AiAlertPacket *)object->p4)->pending_nearest_metric = 1.0e9f;
+    ((AiAlertPacket *)object->p4)->pending_opponent = NULL;
+    ((AiAlertPacket *)object->p4)->pending_opponent_metric = 1.0e9f;
+    ((AiAlertPacket *)object->p4)->pending_opponent_is_a_threat = 0;
     if (awareness & ((u64)1 << object->object_id)) {
-      object->ai->draws_attention = 1;
+      ((AiAlertPacket *)object->p4)->draws_attention = 1;
     } else {
-      object->ai->draws_attention = 0;
+      ((AiAlertPacket *)object->p4)->draws_attention = 0;
     }
-    object->owner->made_noise = 0;
-    object->owner->excluded_opponents = 0;
-    if (player != NULL && (object->owner->seen_opponents &
-                           ((u64)1 << ((AiAlertObj *)player)->object_id))) {
+    object->objptr->made_noise = 0;
+    object->objptr->excluded_opponents = 0;
+    if (player != NULL && (object->objptr->seen_opponents &
+                           ((u64)1 << ((GameObject_s *)player)->object_id))) {
       ++nbaddies_can_see_players;
       ++g_unk009c5b54;
     } else if (player2 != NULL &&
-               (object->owner->seen_opponents &
-                ((u64)1 << ((AiAlertObj *)player2)->object_id))) {
+               (object->objptr->seen_opponents &
+                ((u64)1 << ((GameObject_s *)player2)->object_id))) {
       ++nbaddies_can_see_players;
       ++g_unk009c5b4c;
     }
-    if (object->owner->forced_opponent != NULL) {
-      object->ai->opponent = object->owner->forced_opponent;
-      object->ai->opponent_metric = NuVecDist(&object->ai->opponent->position,
-                                              &object->position, &difference);
-      if (object->ai->opponent->ai->opponent == object) {
-        object->ai->opponent_is_a_threat = 1;
+    if (object->objptr->opponent != NULL) {
+      ((AiAlertPacket *)object->p4)->opponent = object->objptr->opponent;
+      ((AiAlertPacket *)object->p4)->opponent_metric =
+          NuVecDist(&((AiAlertPacket *)object->p4)->opponent->position,
+                    &object->position, &difference);
+      if (((AiAlertPacket *)((AiAlertPacket *)object->p4)->opponent->p4)
+              ->opponent == object) {
+        ((AiAlertPacket *)object->p4)->opponent_is_a_threat = 1;
       } else {
-        object->ai->opponent_is_a_threat = 0;
+        ((AiAlertPacket *)object->p4)->opponent_is_a_threat = 0;
       }
     }
   }
@@ -4635,8 +4654,8 @@ GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle,
     object->ai_opponent = NULL;
     object->pending_opponent = NULL;
     object->pending_opponent_metric = 1000000000.0f;
-    object->mask270 = 0;
-    object->mask13c8 = 0;
+    object->awareness = 0;
+    object->seen_opponents = 0;
     object->alert_target_timer = 0.0f;
     object->f13e4 = 0.0f;
     object->alert_target = NULL;
@@ -5088,54 +5107,16 @@ i32 FUN_00449f70() {
 }
 
 // Local views for GameAIProcess (offsets from the disassembly).
-struct GameAIPad {
-  void *bound_pad;     // 0x0
-  u32 buttons_held;    // 0x4
-  u32 buttons_pressed; // 0x8
-  i32 left_held;       // 0xc
-  i32 left_pressed;    // 0x10
-  i32 left_previous;   // 0x14
-  i32 right_held;      // 0x18
-  i32 right_pressed;   // 0x1c
-  i32 right_previous;  // 0x20
-  u8 pad24[4];
-  f32 input_magnitude; // 0x28
-  u8 pad2c[0x5a - 0x2c];
-  u8 runtime_flags; // 0x5a
-};
-struct GameAICharacter {
-  u8 pad0[0xa8];
-  f32 tiptoe_speed; // 0xa8
-  f32 walk_speed;   // 0xac
-  u8 padb0[0x13c - 0xb0];
-  u32 flags_13c; // 0x13c
-  u8 pad140[0x148 - 0x140];
-  u32 flags_148; // 0x148
-  u32 flags_14c; // 0x14c
-};
-struct GameAICharacterData {
-  u8 pad0[4];
-  u32 model_flags; // 0x4
-  u8 pad8[0x24 - 8];
-  GameAICharacter *game_character; // 0x24
-};
-struct GameAIConnection {
-  u32 traversal_flags[2];          // 0x0, per direction
-  u32 original_traversal_flags[2]; // 0x8
-  u8 pad10[4];
-  u16 route_mask; // 0x14
-};
-struct GameAIObj;
 struct GameAIPacket {
   u8 pad0[0xd4];
-  GameAIObj *nearest_opponent;         // 0xd4
-  f32 nearest_opponent_metric;         // 0xd8
-  GameAIObj *pending_nearest_opponent; // 0xdc
-  f32 pending_nearest_metric;          // 0xe0
-  GameAIObj *opponent;                 // 0xe4
-  f32 opponent_metric;                 // 0xe8
-  GameAIObj *pending_opponent;         // 0xec
-  f32 pending_opponent_metric;         // 0xf0
+  GameObject_s *nearest_opponent;         // 0xd4
+  f32 nearest_opponent_metric;            // 0xd8
+  GameObject_s *pending_nearest_opponent; // 0xdc
+  f32 pending_nearest_metric;             // 0xe0
+  GameObject_s *opponent;                 // 0xe4
+  f32 opponent_metric;                    // 0xe8
+  GameObject_s *pending_opponent;         // 0xec
+  f32 pending_opponent_metric;            // 0xf0
   u8 padf4[0x108 - 0xf4];
   f32 movement_destination_y; // 0x108
   u8 pad10c[0x120 - 0x10c];
@@ -5146,8 +5127,8 @@ struct GameAIPacket {
   u8 current_route; // 0x13c
   u8 next_route;    // 0x13d
   u8 pad13e[0x15c - 0x13e];
-  GameAIConnection *connection; // 0x15c
-  u8 direction;                 // 0x160
+  AIPATHCNX_s *connection; // 0x15c
+  u8 direction;            // 0x160
   u8 pad161[0x166 - 0x161];
   u8 path_flags; // 0x166
   u8 pad167[0x1b8 - 0x167];
@@ -5160,116 +5141,6 @@ struct GameAIPacket {
   u8 pad1f8[0x1fc - 0x1f8];
   u32 capabilities; // 0x1fc
   u32 frame_state;  // 0x200
-};
-struct GameAIObj {
-  GameAIObj *owner; // 0x0, the object itself
-  GameAIPacket *ai; // 0x4
-  u8 pad8[0x54 - 8];
-  GameAICharacterData *character_data; // 0x54
-  u8 pad58[2];
-  u16 movement_facing_angle; // 0x5a
-  nuvec_s position;          // 0x5c
-  nuvec_s velocity;          // 0x68
-  u8 pad74[0x80 - 0x74];
-  nuvec_s collision_position; // 0x80
-  nuvec_s start_position;     // 0x8c
-  u8 pad98[0x1b4 - 0x98];
-  nuvec_s last_safe_position; // 0x1b4
-  u8 pad1c0[0x1d8 - 0x1c0];
-  f32 respawn_timer; // 0x1d8
-  u8 pad1dc[0x1f8 - 0x1dc];
-  u32 flags_1f8; // 0x1f8
-  u32 flags_1fc; // 0x1fc
-  u8 pad200[0x240 - 0x200];
-  f32 ai_visibility_extension; // 0x240
-  u8 pad244[0x246 - 0x244];
-  u16 movement_angle; // 0x246
-  u8 pad248[0x24a - 0x248];
-  i16 supporting_platform_id; // 0x24a
-  i8 player_index;            // 0x24c
-  u8 ground_flags;            // 0x24d
-  u8 pad24e[0x254 - 0x24e];
-  u8 model_draw_result; // 0x254
-  u8 pad255[2];
-  u8 dead; // 0x257
-  u8 pad258;
-  u8 object_id; // 0x259
-  u8 pad25a[0x25e - 0x25a];
-  u16 collision_priority;          // 0x25e
-  u16 resolved_collision_priority; // 0x260
-  u8 pad262[0x270 - 0x262];
-  u64 awareness; // 0x270
-  u8 pad278[0x290 - 0x278];
-  GameAIPacket ai_packet; // 0x290
-  u8 pad494[0x9db - 0x494];
-  i8 character_context; // 0x9db
-  u8 pad9dc;
-  i8 context_variant; // 0x9dd
-  u8 pad9de[0x9ed - 0x9de];
-  u8 tag_flags; // 0x9ed
-  u8 pad9ee[0x10f0 - 0x9ee];
-  nuvec_s camera_screen_position; // 0x10f0
-  u8 pad10fc[0x112c - 0x10fc];
-  GameAIPad *pad; // 0x112c
-  u8 pad1130[0x1144 - 0x1130];
-  char *item; // 0x1144
-  u8 pad1148[0x1158 - 0x1148];
-  void *takeover_source; // 0x1158
-  u8 pad115c[0x1234 - 0x115c];
-  f32 input_toggle_hold_time; // 0x1234
-  u8 pad1238[0x1274 - 0x1238];
-  f32 ai_hop_timer; // 0x1274
-  u8 pad1278[0x127c - 0x1278];
-  f32 timer_127c; // 0x127c
-  u8 pad1280[0x130c - 0x1280];
-  u32 flags_130c; // 0x130c
-  u8 pad1310[0x131c - 0x1310];
-  u8 jump_variant_state; // 0x131c
-  u8 weapon_draw_state;  // 0x131d
-  u8 pad131e[0x1364 - 0x131e];
-  nuvec_s script_target_position;          // 0x1364
-  nuvec_s previous_script_target_position; // 0x1370
-  u8 pad137c[0x13b8 - 0x137c];
-  GameAIObj *script_fire_target; // 0x13b8
-  u8 pad13bc[0x13c4 - 0x13bc];
-  void *context_target_position; // 0x13c4
-  u8 pad13c8[0x13d0 - 0x13c8];
-  u64 excluded_opponents; // 0x13d0
-  void *alert_target;     // 0x13d8
-  f32 alert_timer;        // 0x13dc
-  u8 pad13e0[0x140c - 0x13e0];
-  u32 flags_140c;       // 0x140c
-  u32 flags_1410;       // 0x1410
-  u32 flags_1414;       // 0x1414
-  u32 flags_1418;       // 0x1418
-  void *can_use_object; // 0x141c
-  u8 use_action;        // 0x1420
-  u8 use_action_frames; // 0x1421
-  u8 pad1422[2];
-  f32 use_action_parameter; // 0x1424
-  u32 route_frame_state;    // 0x1428
-  u8 pad142c[0x1544 - 0x142c];
-  f32 invulnerable_timer; // 0x1544
-  u8 pad1548[0x1574 - 0x1548];
-  Ai445230Data *disguise; // 0x1574
-  u8 pad1578[0x1592 - 0x1578];
-  u8 route_start_index; // 0x1592
-  u8 pad1593[0x15b0 - 0x1593];
-  i16 id;                 // 0x15b0
-  i16 route_character_id; // 0x15b2
-  i16 route_item_index;   // 0x15b4
-  u8 pad15b6[0x15be - 0x15b6];
-  u8 ai_frame_event; // 0x15be
-  u8 pad15bf[0x15cc - 0x15bf];
-  u8 helper_retry_delay; // 0x15cc
-  u8 route_search_index; // 0x15cd
-  u8 pad15ce[0x15e8 - 0x15ce];
-  GameAIObj *opponent; // 0x15e8
-  u8 pad15ec[0x1604 - 0x15ec];
-  f32 ai_elapsed_time; // 0x1604
-  u8 pad1608[0x1628 - 0x1608];
-  void *active_trigger_set; // 0x1628
-  u8 pad162c[0x1648 - 0x162c];
 };
 struct GameAILevel {
   u8 pad0[0x64];
@@ -5292,7 +5163,7 @@ struct GameAIWorld {
   struct GIZTURRETSYS_s *giz_turret_sys; // 0x47cc
 };
 #define GAME_AI_WORLD ((GameAIWorld *)WORLD)
-#define GAME_AI_PLAYER(index) ((GameAIObj *)Player[index])
+#define GAME_AI_PLAYER(index) ((GameObject_s *)Player[index])
 BoltTypeKw_s *BoltType_FindByID(i32 id, struct BTWorld_s *world);
 i32 PlayerItems_GetSlotValue(GameObject_s *obj, i32 fallback);
 i32 Unk_FindItemIndex(char *item);
@@ -5430,27 +5301,27 @@ void oneAtOnce_MaintainArray(void);
 void FUN_00449ff0(void) {
   i32 index;
   u16 angle;
-  GameAIObj *object;
+  GameObject_s *object;
   f32 frame_time;
   f32 follow_offset;
   i32 all_under_cover;
-  GameAIObj *neutral_objects[64];
-  GameAIObj *interactive_objects[64];
-  GameAIObj *goodies[64];
-  GameAIObj *baddies[64];
+  GameObject_s *neutral_objects[64];
+  GameObject_s *interactive_objects[64];
+  GameObject_s *goodies[64];
+  GameObject_s *baddies[64];
   i32 neutral_count;
   i32 interactive_count;
   i32 goody_count;
   i32 baddy_count;
-  GameAIObj **neutral_cursor;
-  GameAIObj **goody_cursor;
+  GameObject_s **neutral_cursor;
+  GameObject_s **goody_cursor;
   u64 awareness;
   nuvec_s direction;
   nuvec_s forward;
   u32 combat_flags;
   u32 saved_ai_flags;
-  GameAIObj **interactive_cursor;
-  GameAIObj **baddy_cursor;
+  GameObject_s **interactive_cursor;
+  GameObject_s **baddy_cursor;
   i32 ground_checks;
   u32 update_now;
   i32 defend;
@@ -5458,7 +5329,7 @@ void FUN_00449ff0(void) {
   f32 scale;
   f32 dot;
   f32 threshold;
-  GameAIConnection *connection;
+  AIPATHCNX_s *connection;
   nuvec_s position;
   i32 los_count;
   GameObject_s *first_player;
@@ -5484,17 +5355,17 @@ void FUN_00449ff0(void) {
   FUN_006a7440((AISYS_s *)GAME_AI_WORLD->ai_sys, (APIOBJECT_s *)first_player,
                (APIOBJECT_s *)second_player);
 
-  object = (GameAIObj *)(Unk449f70Obj *)Obj;
+  object = (GameObject_s *)(Unk449f70Obj *)Obj;
   for (index = 0; index < HIGHGAMEOBJECT; ++object, ++index) {
-    if (!((object->flags_1fc & 0x1000) != 0 && object->dead == 0)) {
+    if (!((object->flags1fc & 0x1000) != 0 && object->b257 == 0)) {
       continue;
     }
-    object->flags_1410 &= ~0x80000;
-    object->flags_1414 &= 0xfff1ffff;
-    object->flags_130c &= ~0x1000;
+    object->flags1410 &= ~0x80000;
+    object->flags1414 &= 0xfff1ffff;
+    object->flags130c &= ~0x1000;
     object->ai_frame_event = 0;
-    if (object->use_action_frames != 0) {
-      --object->use_action_frames;
+    if (object->use_action2 != 0) {
+      --object->use_action2;
     } else if (object->use_action_parameter > 0.0f) {
       if (object->use_action_parameter != 1.0e9f) {
         object->use_action_parameter -= FRAMETIME;
@@ -5503,23 +5374,23 @@ void FUN_00449ff0(void) {
       object->can_use_object = NULL;
       object->use_action = 0;
     }
-    if (object->helper_retry_delay != 0) {
-      --object->helper_retry_delay;
+    if (object->b15cc != 0) {
+      --object->b15cc;
     }
-    if ((object->ai_packet.flags & 0x4000) != 0) {
+    if ((object->flags480 & 0x4000) != 0) {
       object->ai_visibility_extension = draw_attention_distance;
     } else {
       object->ai_visibility_extension = 0.0f;
     }
-    if (MiniCutCam != 0 && (object->flags_1fc & 0x100) != 0) {
-      object->pad->buttons_held &= g_unk0095f724;
-      object->pad->buttons_pressed &= g_unk0095f724;
+    if (MiniCutCam != 0 && (object->flags1fc & 0x100) != 0) {
+      object->p112c->buttons_held &= g_unk0095f724;
+      object->p112c->buttons_pressed &= g_unk0095f724;
     }
     if (object->alert_target != NULL) {
-      frame_time = object->alert_timer - FRAMETIME;
-      object->alert_timer = frame_time;
+      frame_time = object->alert_target_timer - FRAMETIME;
+      object->alert_target_timer = frame_time;
       if (frame_time <= 0.0f) {
-        object->alert_timer = 0.0f;
+        object->alert_target_timer = 0.0f;
         object->alert_target = NULL;
       }
     }
@@ -5536,22 +5407,20 @@ void FUN_00449ff0(void) {
   all_under_cover = 1;
   for (index = 0; index < 8; ++index) {
     object = GAME_AI_PLAYER(index);
-    if (object != NULL && (object->flags_1fc & 1) != 0 &&
-        (object->flags_1fc & 0x1000) != 0 &&
-        (object->dead == 0 || object->invulnerable_timer > 0.0f) &&
-        (object->flags_1410 & 0x10000000) == 0 &&
+    if (object != NULL && (object->flags1fc & 1) != 0 &&
+        (object->flags1fc & 0x1000) != 0 &&
+        (object->b257 == 0 || object->f1544 > 0.0f) &&
+        (object->flags1410 & 0x10000000) == 0 &&
         party_cant_be_under_cover == 0) {
       disguised = 0;
-      Ai445230Data *disguise = object->disguise;
+      Ai445230Data *disguise = (Ai445230Data *)object->hat;
       if ((disguise != NULL && GAME_AI_BADDIE_FLAGS(disguise) != 0) ||
           ((FreePlay != 0 ||
             (GAME_AI_WORLD->current_level->flags_64 & 0x1000000) != 0) &&
-           GAME_AI_BADDIE_FLAGS(*(Ai445230Data **)&object->character_data) !=
-               0 &&
-           object->takeover_source == NULL)) {
-        if (g_alertObjA == NULL ||
-            ((GameAIObj *)g_alertObjA)->player_index == -1 ||
-            (((GameAIObj *)g_alertObjA)->flags_1410 & 0x10000000) != 0) {
+           GAME_AI_BADDIE_FLAGS(*(Ai445230Data **)&object->p54) != 0 &&
+           object->p1158 == NULL)) {
+        if (g_alertObjA == NULL || ((GameObject_s *)g_alertObjA)->b24c == -1 ||
+            (((GameObject_s *)g_alertObjA)->flags1410 & 0x10000000) != 0) {
           if (g_unk00936e34 != 0) {
             disguised = 1;
           } else {
@@ -5559,7 +5428,7 @@ void FUN_00449ff0(void) {
           }
         }
       }
-      if ((object->character_data->model_flags & 0x80000) == 0) {
+      if ((object->p54->model_flags & 0x80000) == 0) {
         all_under_cover = 0;
       }
       if (g_unk00936e34 != 0 && disguised == 0) {
@@ -5584,12 +5453,12 @@ void FUN_00449ff0(void) {
     } else {
       object = GAME_AI_PLAYER(index);
     }
-    if (object != NULL && (object->flags_1fc & 1) != 0 &&
-        (object->flags_1fc & 0x1000) != 0 &&
-        (object->dead == 0 || object->invulnerable_timer > 0.0f) &&
+    if (object != NULL && (object->flags1fc & 1) != 0 &&
+        (object->flags1fc & 0x1000) != 0 &&
+        (object->b257 == 0 || object->f1544 > 0.0f) &&
         object->character_context != 0x17 &&
         object->character_context != 0x5a) {
-      if (party_under_cover != 0 && (object->ai_packet.flags & 0x4000) != 0) {
+      if (party_under_cover != 0 && (object->flags480 & 0x4000) != 0) {
         party_under_cover = 0;
       }
       if (!(object->camera_screen_position.x > (f64)-0.85f &&
@@ -5597,17 +5466,17 @@ void FUN_00449ff0(void) {
             object->camera_screen_position.y > (f64)-0.85f &&
             object->camera_screen_position.y < (f64)0.85f) &&
           (object->tag_flags & 2) == 0 && drop_back_in_timer > 0.0f) {
-        object->ai_packet.flags &= ~0x1000;
-        object->ai_packet.pending_nearest_metric = 1.0e9f;
-        object->ai_packet.pending_opponent_metric = 1.0e9f;
-        object->ai_packet.nearest_opponent = NULL;
-        object->ai_packet.pending_nearest_opponent = NULL;
-        object->ai_packet.opponent = NULL;
-        object->ai_packet.pending_opponent = NULL;
-      } else if ((object->flags_1f8 & 1) != 0) {
+        object->flags480 &= ~0x1000;
+        object->pending_nearest_metric = 1.0e9f;
+        object->pending_opponent_metric = 1.0e9f;
+        object->nearest_opponent = NULL;
+        object->pending_nearest_opponent = NULL;
+        object->ai_opponent = NULL;
+        object->pending_opponent = NULL;
+      } else if ((object->flags1f8 & 1) != 0) {
         ++baddy_count;
         *baddy_cursor++ = object;
-      } else if ((object->flags_1f8 & 4) != 0) {
+      } else if ((object->flags1f8 & 4) != 0) {
         ++neutral_count;
         *neutral_cursor++ = object;
       } else {
@@ -5616,52 +5485,51 @@ void FUN_00449ff0(void) {
       }
     }
     object = GAME_AI_PLAYER(index);
-    if (object != NULL && (object->flags_1fc & 1) != 0 &&
-        (object->flags_1fc & 0x1000) != 0 &&
-        (object->dead == 0 || object->invulnerable_timer > 0.0f) &&
-        (object->flags_1410 & 0x10000000) == 0 &&
-        (object->flags_1fc & 0x80) == 0) {
-      party_follow_offsets[object->player_index] = follow_offset;
+    if (object != NULL && (object->flags1fc & 1) != 0 &&
+        (object->flags1fc & 0x1000) != 0 &&
+        (object->b257 == 0 || object->f1544 > 0.0f) &&
+        (object->flags1410 & 0x10000000) == 0 &&
+        (object->flags1fc & 0x80) == 0) {
+      party_follow_offsets[object->b24c] = follow_offset;
       follow_offset += GameAiPartyFollowSpacing;
     }
   }
-  object = (GameAIObj *)(Unk449f70Obj *)Obj;
+  object = (GameObject_s *)(Unk449f70Obj *)Obj;
   for (index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
     object->active_trigger_set = NULL;
-    if ((object->flags_1fc & 1) == 0 || (object->flags_1fc & 0x1000) == 0 ||
-        object->dead != 0 || object->character_context == 0x3b ||
+    if ((object->flags1fc & 1) == 0 || (object->flags1fc & 0x1000) == 0 ||
+        object->b257 != 0 || object->character_context == 0x3b ||
         object->character_context == 0x6a) {
       goto interaction;
     }
 
     ground_checks =
-        object->ground_flags != 0 ||
-        (object->character_data->model_flags & 0x2000) != 0 ||
+        object->ground_flags != 0 || (object->p54->model_flags & 0x2000) != 0 ||
         (CInfo[object->character_context].flags & 0x4000000000) != 0 ||
         (g_unk00960494 != -1 && object->character_context == g_unk00960494 &&
-         object->context_variant == 5);
+         object->b9dd == 5);
     if ((g_unk00936e34 != 0 || g_unk009c5a00 != 0) &&
-        ((object->character_context == 0x17 && (object->flags_1418 & 8) == 0) ||
+        ((object->character_context == 0x17 && (object->flags1418 & 8) == 0) ||
          (g_unk00960578 != -1 && (object->character_context == g_unk00960578 ||
-                                  (object->flags_1418 & 0x4000) != 0)))) {
-      if ((object->flags_1414 & 0x40) != 0) {
+                                  (object->flags1418 & 0x4000) != 0)))) {
+      if ((object->flags1414 & 0x40) != 0) {
         FUN_006bc240(GAME_AI_WORLD->ai_sys, (APIOBJECT_s *)object,
-                     (AIPACKET_s *)&object->ai_packet, ground_checks,
+                     (AIPACKET_s *)&object->process290, ground_checks,
                      object->ai_elapsed_time);
       }
       continue;
     }
 
-    if ((object->flags_1f8 & 0x400) != 0) {
-      if ((object->flags_1f8 & 0x10000) != 0) {
+    if ((object->flags1f8 & 0x400) != 0) {
+      if ((object->flags1f8 & 0x10000) != 0) {
         ++baddy_count;
         *baddy_cursor++ = object;
         ++goody_count;
         *goody_cursor++ = object;
-      } else if ((object->flags_1f8 & 1) != 0) {
+      } else if ((object->flags1f8 & 1) != 0) {
         ++baddy_count;
         *baddy_cursor++ = object;
-      } else if ((object->flags_1f8 & 4) != 0) {
+      } else if ((object->flags1f8 & 4) != 0) {
         ++neutral_count;
         *neutral_cursor++ = object;
       } else {
@@ -5669,104 +5537,102 @@ void FUN_00449ff0(void) {
         *goody_cursor++ = object;
       }
     }
-    if ((object->flags_1f8 & 0x40000) != 0) {
-      if ((object->flags_1fc & 0x1000) != 0 && object->dead == 0 &&
+    if ((object->flags1f8 & 0x40000) != 0) {
+      if ((object->flags1fc & 0x1000) != 0 && object->b257 == 0 &&
           object->context_target_position == NULL &&
-          (object->character_data->game_character->flags_13c & 0x8000) == 0) {
+          (object->p54->p24->flags13c & 0x8000) == 0) {
         ++interactive_count;
         *interactive_cursor++ = object;
         object->collision_priority = HIGHGAMEOBJECT - object->object_id;
         object->resolved_collision_priority = 0;
-        object->ai_packet.flags |= 0x2000;
-      } else if (object->invulnerable_timer > 0.0f) {
-        object->ai_packet.flags |= 0x2000;
+        object->flags480 |= 0x2000;
+      } else if (object->f1544 > 0.0f) {
+        object->flags480 |= 0x2000;
       } else {
-        object->ai_packet.flags &= ~0x2000;
-        object->ai_packet.nearest_opponent = NULL;
-        object->ai_packet.opponent = NULL;
+        object->flags480 &= ~0x2000;
+        object->nearest_opponent = NULL;
+        object->ai_opponent = NULL;
       }
-      if (object->opponent != NULL && (object->opponent->flags_1fc & 1) == 0) {
+      if (object->opponent != NULL && (object->opponent->flags1fc & 1) == 0) {
         object->opponent = NULL;
       }
-      if (object->ai_packet.opponent != NULL &&
-          ((object->ai_packet.opponent->flags_1fc & 1) == 0 ||
-           (object->ai_packet.opponent->ai->flags & 0x2000) == 0)) {
-        object->ai_packet.opponent_metric = 1.0e9f;
-        object->ai_packet.opponent = NULL;
+      if (object->ai_opponent != NULL &&
+          ((object->ai_opponent->flags1fc & 1) == 0 ||
+           (((GameAIPacket *)object->ai_opponent->p4)->flags & 0x2000) == 0)) {
+        object->ai_opponent_metric = 1.0e9f;
+        object->ai_opponent = NULL;
       }
-      if ((object->flags_1414 & 0x40) != 0) {
+      if ((object->flags1414 & 0x40) != 0) {
         FUN_006bc240(GAME_AI_WORLD->ai_sys, (APIOBJECT_s *)object,
-                     (AIPACKET_s *)&object->ai_packet, ground_checks,
+                     (AIPACKET_s *)&object->process290, ground_checks,
                      object->ai_elapsed_time);
       }
       continue;
     }
-    if (object->pad->bound_pad == NULL) {
-      object->pad->left_held = 0;
-      object->pad->left_pressed = 0;
-      object->pad->left_previous = 0;
-      object->pad->right_held = 0;
-      object->pad->right_pressed = 0;
-      object->pad->right_previous = 0;
-      object->pad->buttons_held = 0;
-      object->pad->buttons_pressed = 0;
+    if (object->p112c->bound_pad == NULL) {
+      object->p112c->left_held = 0;
+      object->p112c->left_pressed = 0;
+      object->p112c->left_previous = 0;
+      object->p112c->right_held = 0;
+      object->p112c->right_pressed = 0;
+      object->p112c->right_previous = 0;
+      object->p112c->buttons_held = 0;
+      object->p112c->buttons_pressed = 0;
     }
     awareness |= object->awareness;
-    update_now = (object->flags_1414 >> 6) & 1;
+    update_now = (object->flags1414 >> 6) & 1;
     if (update_now != 0) {
-      combat_flags = object->flags_140c;
+      combat_flags = object->flags140c;
       combat_flags =
           (combat_flags & ~0x4200u) | ((combat_flags & 0x2000u) << 1);
-      object->flags_140c = combat_flags;
-      object->script_fire_target = NULL;
+      object->flags140c = combat_flags;
+      object->fire_target13b8 = NULL;
       if ((combat_flags & 0x80000u) != 0) {
-        object->flags_140c = combat_flags & ~0x80000u;
-        object->previous_script_target_position =
-            object->script_target_position;
+        object->flags140c = combat_flags & ~0x80000u;
+        object->previous_script_target_position = object->aim_target;
       }
-      object->flags_140c &= ~0x300000u;
+      object->flags140c &= ~0x300000u;
     }
-    if (LEGO_AIPATHCNX_UNK8 != 0 && (object->flags_1fc & 0x80) != 0 &&
+    if (LEGO_AIPATHCNX_UNK8 != 0 && (object->flags1fc & 0x80) != 0 &&
         object->character_context != g_unk009604e0 &&
         object->character_context != g_unk009604e4 &&
         object->character_context != g_unk009604e8) {
-      saved_ai_flags = object->ai_packet.capabilities;
-      object->ai_packet.capabilities = saved_ai_flags & ~LEGO_AIPATHCNX_UNK8;
+      saved_ai_flags = object->capabilities;
+      object->capabilities = saved_ai_flags & ~LEGO_AIPATHCNX_UNK8;
       AISysProcessCharacter(GAME_AI_WORLD->ai_sys, (APIOBJECT_s *)object,
-                            (AIPACKET_s *)&object->ai_packet, ground_checks,
+                            (AIPACKET_s *)&object->process290, ground_checks,
                             object->ai_elapsed_time, 0, update_now);
-      object->ai_packet.capabilities = saved_ai_flags;
+      object->capabilities = saved_ai_flags;
     } else {
       AISysProcessCharacter(GAME_AI_WORLD->ai_sys, (APIOBJECT_s *)object,
-                            (AIPACKET_s *)&object->ai_packet, ground_checks,
+                            (AIPACKET_s *)&object->process290, ground_checks,
                             object->ai_elapsed_time, 0, update_now);
     }
-    if ((object->flags_1fc & 0x80) != 0) {
-      if ((object->flags_1418 & 0x8000) != 0) {
+    if ((object->flags1fc & 0x80) != 0) {
+      if ((object->flags1418 & 0x8000) != 0) {
         AIScriptProcess((AISYS_s *)GAME_AI_WORLD->ai_sys,
                         (GameObject_s *)object,
-                        (AIPACKET_s *)&object->ai_packet,
-                        (AISCRIPTPROCESS_s *)&object->ai_packet, FRAMETIME);
+                        (AIPACKET_s *)&object->process290,
+                        (AISCRIPTPROCESS_s *)&object->process290, FRAMETIME);
       }
     } else {
       if (object->character_context == 0x5d) {
         SetBallooningHeight((GameObject_s *)((struct Unk4c0dc0View *)object),
-                            object->ai_packet.movement_destination_y);
+                            object->movement_destination.y);
       }
-      if (object->player_index != -1 && object->jump_variant_state != 0 &&
-          (object->ai_packet.capabilities & g_unk00ab0814) == 0) {
+      if (object->b24c != -1 && object->jump_variant_state != 0 &&
+          (object->capabilities & g_unk00ab0814) == 0) {
         object->jump_variant_state = 0;
       }
       if (object->character_context == 0x4b &&
           Unk_0065c4c0((char *)object) != 0) {
-        object->pad->buttons_held |= g_unk0095f730;
+        object->p112c->buttons_held |= g_unk0095f730;
       }
-      connection = object->ai_packet.connection;
-      traversal =
-          connection != NULL
-              ? connection->traversal_flags[object->ai_packet.direction] &
-                    object->ai_packet.capabilities
-              : 0;
+      connection = object->path_connection;
+      traversal = connection != NULL
+                      ? connection->traversal_flags[object->path_direction] &
+                            object->capabilities
+                      : 0;
       if ((traversal & LEGO_AIPATHCNX_WALLSHUFFLE) != 0) {
         GameAIWallShuffle((GameObject_s *)object);
       } else if ((traversal & LEGO_AIPATHCNX_UNK1000000) != 0 &&
@@ -5774,60 +5640,59 @@ void FUN_00449ff0(void) {
         FUN_00445f00((Ai445Obj *)object);
       } else if ((traversal & LEGO_AIPATHCNX_VARIANT_FLAG1) != 0 &&
                  object->character_context == g_unk00960494 &&
-                 object->context_variant == 5) {
+                 object->b9dd == 5) {
         FUN_00446470((Ai446470Obj *)object);
       } else if ((traversal & g_unk00ab0808) == 0 &&
-                 object->ai_packet.path_update_flag == 0 &&
-                 (object->ai_packet.path_flags & 1) != 0 &&
+                 object->path_update_flag == 0 &&
+                 (object->path_info.flags & 1) != 0 &&
                  object->respawn_timer > jump_stuck_time) {
         if (object->supporting_platform_id != -1 && connection != NULL &&
             (connection->original_traversal_flags[0] &
              LEGO_AIPATHCNX_BLOCKAGE) != 0) {
-          if ((object->character_data->model_flags & 0x88) != 0) {
-            object->pad->buttons_pressed |= g_unk0095f72c;
+          if ((object->p54->model_flags & 0x88) != 0) {
+            object->p112c->buttons_pressed |= g_unk0095f72c;
             object->respawn_timer = 0.0f;
             GameObjectSetCanUse((GameObject_s *)object, NULL, 5, 0, 1.0f);
           } else if (FreePlay != 0) {
-            hold_time = object->input_toggle_hold_time - FRAMETIME;
-            object->input_toggle_hold_time = hold_time;
+            hold_time = object->f1234 - FRAMETIME;
+            object->f1234 = hold_time;
             if (hold_time <= 0.0f) {
               Player_ToggleCharacter((GameObject_s *)object, 1, 0);
               if (FUN_00443cb0((char *)object) != 0) {
                 Player_ToggleCharacter((GameObject_s *)object, 1, 0);
               }
-              if (object->model_draw_result != 0) {
-                object->input_toggle_hold_time = 0.25f;
+              if (object->b254 != 0) {
+                object->f1234 = 0.25f;
               } else {
-                object->input_toggle_hold_time = 0.0f;
+                object->f1234 = 0.0f;
               }
             }
           }
-        } else if ((object->ai_packet.capabilities &
+        } else if ((object->capabilities &
                     (LEGO_AIPATHCNX_JUMP | g_unk00ab0814)) != 0 &&
                    object->jump_variant_state == 0) {
-          object->pad->buttons_pressed |= g_unk0095f728;
+          object->p112c->buttons_pressed |= g_unk0095f728;
           object->respawn_timer = 0.0f;
         } else {
-          object->ai_packet.flags |= 0x400000;
+          object->flags480 |= 0x400000;
         }
       }
     }
-    if (FreePlay != 0 && (object->flags_1f8 & 0x400) == 0) {
-      if ((object->flags_1fc & 0x80) == 0 && object->character_context != 0xb) {
+    if (FreePlay != 0 && (object->flags1f8 & 0x400) == 0) {
+      if ((object->flags1fc & 0x80) == 0 && object->character_context != 0xb) {
         if (g_unk00936b74 == 1 && VehicleArea == 0 &&
-            (Arcade != 0 || g_unk00936b78 != 0) &&
-            object->model_draw_result == 0 && (object->tag_flags & 2) == 0 &&
-            drop_back_in_timer > 0.0f) {
-          position = ((GameAIObj *)player)->last_safe_position;
-          if (position.x == ((GameAIObj *)player)->position.x &&
-              position.y == ((GameAIObj *)player)->position.y &&
-              position.z == ((GameAIObj *)player)->position.z) {
+            (Arcade != 0 || g_unk00936b78 != 0) && object->b254 == 0 &&
+            (object->tag_flags & 2) == 0 && drop_back_in_timer > 0.0f) {
+          position = ((GameObject_s *)player)->last_safe_position;
+          if (position.x == ((GameObject_s *)player)->position.x &&
+              position.y == ((GameObject_s *)player)->position.y &&
+              position.z == ((GameObject_s *)player)->position.z) {
             position.z += 0.01f;
           }
           object->start_position = position;
           object->position = object->start_position;
           object->velocity = v000;
-          object->movement_angle = ((GameAIObj *)player)->movement_angle;
+          object->movement_angle = ((GameObject_s *)player)->movement_angle;
           ResetPlayerMoves((GameObject_s *)object);
           object->respawn_timer = 0.0f;
           InitSurfaceInfo((GameObject_s *)object);
@@ -5835,61 +5700,63 @@ void FUN_00449ff0(void) {
           GameObjectOrigin((GameObject_s *)object);
           AddGameDebris(GAME_AI_WORLD->game_debris_sys, g_unk00966620,
                         &object->collision_position);
-        } else if ((object->ai_packet.flags & 0x100000) != 0) {
-          object->ai_packet.current_route = 0xff;
+        } else if ((object->flags480 & 0x100000) != 0) {
+          object->b3cc = 0xff;
           object->route_character_id = -1;
-          object->route_frame_state = 0;
-        } else if ((object->ai_packet.flags & 0x400000) != 0 &&
-                   ((object->ai_packet.flags & 0x200000) != 0 ||
-                    (object->ai_packet.connection != NULL &&
-                     object->ai_packet.connection->route_mask != 0))) {
-          if ((object->flags_1410 & 0x400) != 0) {
-            if (object->route_frame_state != object->ai_packet.frame_state) {
+          object->u1428 = 0;
+        } else if ((object->flags480 & 0x400000) != 0 &&
+                   ((object->flags480 & 0x200000) != 0 ||
+                    (object->path_connection != NULL &&
+                     object->path_connection->route_mask != 0))) {
+          if ((object->flags1410 & 0x400) != 0) {
+            if (object->u1428 != object->u490) {
               object->route_character_id = -1;
               object->route_item_index = -1;
-              object->flags_1410 &= ~0x400;
-              object->route_frame_state = 0;
+              object->flags1410 &= ~0x400;
+              object->u1428 = 0;
             }
-          } else if ((object->ai_packet.frame_state &
-                      LEGO_AIPATHCNX_UNK2000000) == 0) {
+          } else if ((object->u490 & LEGO_AIPATHCNX_UNK2000000) == 0) {
             if (object->route_character_id == -1 ||
-                object->route_frame_state != object->ai_packet.frame_state) {
-              object->route_character_id = object->id;
-              if (object->item != NULL) {
-                object->route_item_index = Unk_FindItemIndex(object->item);
+                object->u1428 != object->u490) {
+              object->route_character_id = object->character_id;
+              if (object->p1144 != NULL) {
+                object->route_item_index =
+                    Unk_FindItemIndex((char *)object->p1144);
               } else {
                 object->route_item_index = -1;
               }
-              object->route_start_index = object->ai_packet.next_route;
-              object->input_toggle_hold_time = 0.0f;
-              object->route_frame_state = object->ai_packet.frame_state;
-              object->route_search_index = object->ai_packet.next_route;
+              object->route_start_index = object->b3cd;
+              object->f1234 = 0.0f;
+              object->u1428 = object->u490;
+              object->route_search_index = object->b3cd;
             }
-            hold_time = object->input_toggle_hold_time - FRAMETIME;
-            object->input_toggle_hold_time = hold_time;
+            hold_time = object->f1234 - FRAMETIME;
+            object->f1234 = hold_time;
             if (hold_time <= 0.0f) {
               Player_ToggleCharacter((GameObject_s *)object, 1, 0);
               if (FUN_00443cb0((char *)object) != 0) {
                 Player_ToggleCharacter((GameObject_s *)object, 1, 0);
               }
-              if (object->model_draw_result != 0) {
-                object->input_toggle_hold_time = 0.25f;
+              if (object->b254 != 0) {
+                object->f1234 = 0.25f;
               } else {
-                object->input_toggle_hold_time = 0.0f;
+                object->f1234 = 0.0f;
               }
-              if (object->route_character_id == object->id &&
-                  object->route_item_index == Unk_FindItemIndex(object->item)) {
+              if (object->route_character_id == object->character_id &&
+                  object->route_item_index ==
+                      Unk_FindItemIndex((char *)object->p1144)) {
                 Player_ToggleCharacter((GameObject_s *)object, -1, 0);
                 if (FUN_00443cb0((char *)object) != 0) {
                   Player_ToggleCharacter((GameObject_s *)object, -1, 0);
                 }
-                object->route_character_id = object->id;
-                object->route_item_index = Unk_FindItemIndex(object->item);
-                object->ai_packet.next_route = object->route_search_index;
-                AISysFindRoute((struct AIRoutePacketView *)&object->ai_packet);
-                object->route_search_index = object->ai_packet.next_route;
+                object->route_character_id = object->character_id;
+                object->route_item_index =
+                    Unk_FindItemIndex((char *)object->p1144);
+                object->b3cd = object->route_search_index;
+                AISysFindRoute((struct AIRoutePacketView *)&object->process290);
+                object->route_search_index = object->b3cd;
                 if (object->route_start_index == object->route_search_index) {
-                  object->flags_1410 |= 0x400;
+                  object->flags1410 |= 0x400;
                 }
               }
             }
@@ -5897,35 +5764,33 @@ void FUN_00449ff0(void) {
         } else {
           object->route_character_id = -1;
           object->route_item_index = -1;
-          object->flags_1410 &= ~0x400;
-          object->route_frame_state = 0;
+          object->flags1410 &= ~0x400;
+          object->u1428 = 0;
           object->route_search_index = 0;
         }
       }
-    } else if ((object->ai_packet.flags & 0x400000) != 0) {
-      AISysFindRoute((struct AIRoutePacketView *)&object->ai_packet);
+    } else if ((object->flags480 & 0x400000) != 0) {
+      AISysFindRoute((struct AIRoutePacketView *)&object->process290);
     }
-    if ((object->flags_1fc & 0x80) != 0 && (object->flags_1fc & 0x100) == 0) {
-      if ((object->character_data->model_flags & 0x10000000) != 0) {
-        object->flags_1fc |= 0x200;
+    if ((object->flags1fc & 0x80) != 0 && (object->flags1fc & 0x100) == 0) {
+      if ((object->p54->model_flags & 0x10000000) != 0) {
+        object->flags1fc |= 0x200;
       } else {
-        object->flags_1fc &= ~0x200;
+        object->flags1fc &= ~0x200;
       }
-      object->flags_1410 &= ~0x40;
+      object->flags1410 &= ~0x40;
     } else {
       defend = 0;
-      if (FreePlay != 0 && (object->flags_1f8 & 0x400) == 0 &&
-          object->timer_127c > 0.0f && Unk_0065c4c0((char *)object) != 0) {
-        object->pad->buttons_pressed |= g_unk0095f73c;
+      if (FreePlay != 0 && (object->flags1f8 & 0x400) == 0 &&
+          object->f127c > 0.0f && Unk_0065c4c0((char *)object) != 0) {
+        object->p112c->buttons_pressed |= g_unk0095f73c;
       }
-      object->flags_1fc &= ~0x200;
+      object->flags1fc &= ~0x200;
       if (g_unk00962144 == 0) {
-        if ((object->flags_140c & 0x800) != 0 &&
-            object->ai_packet.opponent != NULL &&
-            (object->character_data->game_character->flags_14c & 0x10000000) ==
-                0) {
+        if ((object->flags140c & 0x800) != 0 && object->ai_opponent != NULL &&
+            (object->p54->p24->flags14c & 0x10000000) == 0) {
           i32 bolt_id;
-          if ((object->character_data->model_flags & 0x4000000) != 0) {
+          if ((object->p54->model_flags & 0x4000000) != 0) {
             bolt_id = PlayerItems_GetSlotValue(
                 (GameObject_s *)((struct Unk415bc0Obj *)object),
                 FireBoltCreatureMinikit);
@@ -5936,164 +5801,156 @@ void FUN_00449ff0(void) {
           }
           bolt = BoltType_FindByID(bolt_id, (struct BTWorld_s *)WORLD);
           defend = 1;
-          if (object->ai_packet.opponent_metric <
-              bolt->speed * bolt->duration) {
-            NuVecSub(&direction,
-                     &object->ai_packet.opponent->collision_position,
+          if (object->ai_opponent_metric < bolt->speed * bolt->duration) {
+            NuVecSub(&direction, &object->ai_opponent->collision_position,
                      &object->collision_position);
-            scale = object->ai_packet.opponent_metric != 0.0f
-                        ? 1.0f / object->ai_packet.opponent_metric
+            scale = object->ai_opponent_metric != 0.0f
+                        ? 1.0f / object->ai_opponent_metric
                         : 0.0f;
             NuVecScale(&direction, &direction, scale);
-            if ((object->character_data->game_character->flags_148 &
-                 0x400000) != 0) {
+            if ((object->p54->p24->flags148 & 0x400000) != 0) {
               NuVecRotateY(&forward, &v001,
                            object->movement_facing_angle + 0x8000);
             } else {
               NuVecRotateY(&forward, &v001, object->movement_facing_angle);
             }
             dot = NuVecDot(&direction, &forward);
-            angle = object->ai_packet.opponent_metric < 0.5f   ? 0x3555
-                    : object->ai_packet.opponent_metric < 1.0f ? 0x2000
-                                                               : 0xaaa;
+            angle = object->ai_opponent_metric < 0.5f   ? 0x3555
+                    : object->ai_opponent_metric < 1.0f ? 0x2000
+                                                        : 0xaaa;
             if (dot > NuCosApprox(angle)) {
-              object->pad->buttons_pressed |= g_unk0095f72c;
-              object->script_fire_target = object->ai_packet.opponent->owner;
+              object->p112c->buttons_pressed |= g_unk0095f72c;
+              object->fire_target13b8 = object->ai_opponent->objptr;
             }
           }
         }
-        if ((object->flags_1410 & 2) != 0 &&
-            (object->character_data->game_character->flags_14c & 0x10000000) ==
-                0) {
+        if ((object->flags1410 & 2) != 0 &&
+            (object->p54->p24->flags14c & 0x10000000) == 0) {
           defend = 1;
-          if ((object->flags_130c & 0x80000) != 0) {
-            object->pad->buttons_pressed |= g_unk0095f72c;
-            object->flags_1410 &= ~2;
+          if ((object->flags130c & 0x80000) != 0) {
+            object->p112c->buttons_pressed |= g_unk0095f72c;
+            object->flags1410 &= ~2;
           }
         }
-        if ((object->flags_140c & 0x80) != 0 &&
-            (defend || (object->flags_140c & 0x300) != 0)) {
-          if ((object->flags_130c & 0x80000) == 0 &&
+        if ((object->flags140c & 0x80) != 0 &&
+            (defend || (object->flags140c & 0x300) != 0)) {
+          if ((object->flags130c & 0x80000) == 0 &&
               object->character_context != 7 &&
-              object->weapon_draw_state == 0) {
-            object->pad->buttons_pressed |= g_unk0095f72c;
+              object->weapon_scale_state == 0) {
+            object->p112c->buttons_pressed |= g_unk0095f72c;
           }
-        } else if ((object->pad->buttons_pressed & g_unk0095f72c) == 0 &&
-                   object->id != id_MRFREEZE &&
-                   object->id != (i16)id_POISONIVY &&
-                   (object->flags_130c & 0x80000) != 0 &&
+        } else if ((object->p112c->buttons_pressed & g_unk0095f72c) == 0 &&
+                   object->character_id != id_MRFREEZE &&
+                   object->character_id != (i16)id_POISONIVY &&
+                   (object->flags130c & 0x80000) != 0 &&
                    object->character_context != 6 &&
-                   object->weapon_draw_state == 0) {
-          object->pad->buttons_pressed |= g_unk0095f730;
+                   object->weapon_scale_state == 0) {
+          object->p112c->buttons_pressed |= g_unk0095f730;
         }
       }
     }
-    if ((object->character_data->game_character->flags_148 & 0x100) != 0 &&
-        (object->flags_1fc & 0x80) == 0) {
-      threshold = object->character_data->game_character->walk_speed - 0.01f;
+    if ((object->p54->p24->flags148 & 0x100) != 0 &&
+        (object->flags1fc & 0x80) == 0) {
+      threshold = object->p54->p24->walk_speed - 0.01f;
       if (object->jump_variant_state == 1) {
-        if (object->pad->input_magnitude <= threshold) {
-          object->ai_hop_timer += FRAMETIME;
-          if (object->ai_hop_timer > 0.1f) {
-            object->pad->buttons_pressed |= g_unk0095f728;
-            object->ai_hop_timer = 0.0f;
+        if (object->p112c->input_magnitude <= threshold) {
+          object->f1274 += FRAMETIME;
+          if (object->f1274 > 0.1f) {
+            object->p112c->buttons_pressed |= g_unk0095f728;
+            object->f1274 = 0.0f;
           }
         } else {
-          object->ai_hop_timer = 0.0f;
+          object->f1274 = 0.0f;
         }
-      } else if (object->pad->input_magnitude > threshold) {
-        object->ai_hop_timer += FRAMETIME;
-        if (object->ai_hop_timer > 1.0f) {
-          object->pad->buttons_pressed |= g_unk0095f728;
-          object->ai_hop_timer = 0.0f;
+      } else if (object->p112c->input_magnitude > threshold) {
+        object->f1274 += FRAMETIME;
+        if (object->f1274 > 1.0f) {
+          object->p112c->buttons_pressed |= g_unk0095f728;
+          object->f1274 = 0.0f;
         }
       } else {
-        object->ai_hop_timer = 0.0f;
+        object->f1274 = 0.0f;
       }
     }
-    if (object->ai_packet.opponent != NULL) {
+    if (object->ai_opponent != NULL) {
       SetObjAsHeadTarget((GameObject_s *)object,
-                         (GameObject_s *)object->ai_packet.opponent->owner, 3,
-                         1.0f, 0.0f, 0.0f);
+                         (GameObject_s *)object->ai_opponent->objptr, 3, 1.0f,
+                         0.0f, 0.0f);
     }
   interaction:
-    if ((object->flags_1fc & 0x1000) != 0 && object->dead == 0 &&
+    if ((object->flags1fc & 0x1000) != 0 && object->b257 == 0 &&
         object->context_target_position == NULL &&
-        (object->character_data->game_character->flags_13c & 0x8000) == 0) {
+        (object->p54->p24->flags13c & 0x8000) == 0) {
       ++interactive_count;
       *interactive_cursor++ = object;
       object->collision_priority = HIGHGAMEOBJECT - object->object_id;
       object->resolved_collision_priority = 0;
-      if ((object->flags_1fc & 2) != 0 || (object->flags_1414 & 4) != 0 ||
+      if ((object->flags1fc & 2) != 0 || (object->flags1414 & 4) != 0 ||
           (CInfo[object->character_context].flags & 0x10000000000) != 0) {
         object->collision_priority = 0x8000;
-      } else if ((object->flags_1fc & 0x80) == 0) {
-        if ((object->ai_packet.flags & 0x80000000) != 0) {
+      } else if ((object->flags1fc & 0x80) == 0) {
+        if ((object->flags480 & 0x80000000) != 0) {
           object->collision_priority |= 0x4000;
         }
-        if ((object->ai_packet.flags & 0x40000000) != 0) {
+        if ((object->flags480 & 0x40000000) != 0) {
           object->collision_priority |= 0x2000;
         }
-        if ((object->ai_packet.navigation_flags & 1) != 0) {
+        if ((object->navigation_flags & 1) != 0) {
           object->collision_priority |= 0x1000;
         }
-        if ((object->pad->runtime_flags & 2) != 0) {
+        if ((object->p112c->b5a & 2) != 0) {
           object->collision_priority |= 0x800;
         }
-        if ((object->ai_packet.path_flags & 1) == 0 ||
-            object->ai_packet.connection == NULL) {
+        if ((object->path_info.flags & 1) == 0 ||
+            object->path_connection == NULL) {
           object->collision_priority |= 0x400;
         }
-        if (object->ai_packet.movement_parameter == 0.0f) {
-          direction.x =
-              object->ai_packet.fallback_destination.x - object->position.x;
-          direction.z =
-              object->ai_packet.fallback_destination.z - object->position.z;
+        if (object->movement_parameter == 0.0f) {
+          direction.x = object->fallback_destination.x - object->position.x;
+          direction.z = object->fallback_destination.z - object->position.z;
           if (direction.x * direction.x + direction.z * direction.z <
-              (object->ai_packet.mover_height + 1.0) *
-                  (object->ai_packet.mover_height + 1.0)) {
+              (object->mover_height + 1.0) * (object->mover_height + 1.0)) {
             object->collision_priority |= 0x200;
           }
         }
       }
-      object->ai_packet.flags |= 0x2000;
-      if (object->opponent != NULL && (object->opponent->flags_1fc & 1) == 0) {
+      object->flags480 |= 0x2000;
+      if (object->opponent != NULL && (object->opponent->flags1fc & 1) == 0) {
         object->opponent = NULL;
       }
-      if (object->ai_packet.opponent != NULL &&
-          ((object->ai_packet.opponent->flags_1fc & 1) == 0 ||
-           (object->ai_packet.opponent->ai->flags & 0x2000) == 0)) {
-        object->ai_packet.opponent = NULL;
-        object->ai_packet.opponent_metric = 1.0e9f;
+      if (object->ai_opponent != NULL &&
+          ((object->ai_opponent->flags1fc & 1) == 0 ||
+           (((GameAIPacket *)object->ai_opponent->p4)->flags & 0x2000) == 0)) {
+        object->ai_opponent = NULL;
+        object->ai_opponent_metric = 1.0e9f;
       }
-      if ((object->flags_1410 & 0x80000000) != 0 || debug_ignore_players != 0 ||
+      if ((object->flags1410 & 0x80000000) != 0 || debug_ignore_players != 0 ||
           Unk_00499190() != 0) {
         object->excluded_opponents |= (u64)1
-                                      << ((GameAIObj *)player)->object_id;
+                                      << ((GameObject_s *)player)->object_id;
         if (player2 != NULL) {
           object->excluded_opponents |= (u64)1
-                                        << ((GameAIObj *)player2)->object_id;
+                                        << ((GameObject_s *)player2)->object_id;
         }
       }
-      if ((object->flags_1fc & 0x80) != 0) {
+      if ((object->flags1fc & 0x80) != 0) {
         if (WALKSTEALTH != 0) {
           if (object->ground_flags != 0 &&
-              object->pad->input_magnitude >
-                  object->character_data->game_character->walk_speed) {
-            object->flags_140c |= 0x8000;
+              object->p112c->input_magnitude > object->p54->p24->walk_speed) {
+            object->flags140c |= 0x8000;
           }
         } else if (object->ground_flags != 0 &&
-                   object->pad->input_magnitude >
-                       object->character_data->game_character->tiptoe_speed) {
-          object->flags_140c |= 0x8000;
+                   object->p112c->input_magnitude >
+                       object->p54->p24->tiptoe_speed) {
+          object->flags140c |= 0x8000;
         }
       }
-    } else if (object->invulnerable_timer > 0.0f) {
-      object->ai_packet.flags |= 0x2000;
+    } else if (object->f1544 > 0.0f) {
+      object->flags480 |= 0x2000;
     } else {
-      object->ai_packet.flags &= ~0x2000;
-      object->ai_packet.nearest_opponent = NULL;
-      object->ai_packet.opponent = NULL;
+      object->flags480 &= ~0x2000;
+      object->nearest_opponent = NULL;
+      object->ai_opponent = NULL;
     }
   }
   active_goody_count = goody_count;
@@ -6122,13 +5979,13 @@ void FUN_00449ff0(void) {
   if (party_under_cover != 0) {
     for (index = 0; index < 8; ++index) {
       if (GAME_AI_PLAYER(index) != NULL) {
-        GAME_AI_PLAYER(index)->ai_packet.flags &= ~0x4000u;
+        GAME_AI_PLAYER(index)->flags480 &= ~0x4000u;
       }
     }
   }
   FUN_00443f20((AiSelectSys *)GAME_AI_WORLD->ai_sys, interactive_count,
-               (AiAlertObj **)interactive_objects, goody_count,
-               (AiAlertObj **)goodies, baddy_count, (AiAlertObj **)baddies,
+               (GameObject_s **)interactive_objects, goody_count,
+               (GameObject_s **)goodies, baddy_count, (GameObject_s **)baddies,
                awareness, FRAMETIME);
   GizTurrets_OpponentSelection(GAME_AI_WORLD->giz_turret_sys, goody_count,
                                (struct TurretApiObject **)goodies, baddy_count,

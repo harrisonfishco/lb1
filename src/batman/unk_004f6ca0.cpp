@@ -1882,9 +1882,9 @@ void Torpedo_InitRicochet(TorpBolt *bolt, NUVEC *position);
 f32 Torpedo_Scale(TorpBolt *bolt);
 void FUN_00502c60(Unk004fdce0Bolt *bolt);
 void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *pos, int flag);
-struct MoveObj;
+struct GameObject_s;
 struct MoveBolt;
-u16 FUN_004cb3a0(MoveObj *object, nuvec_s *direction, MoveBolt *bolt);
+u16 FUN_004cb3a0(GameObject_s *object, nuvec_s *direction, MoveBolt *bolt);
 extern GizForceBoltSys g_unk00935c04;
 
 // FUNCTION: LEGOBATMAN 0x004f61f0

@@ -413,7 +413,7 @@ void EngineNoiseCode(GameObject_s *obj, i32 flag, i32 amount) {
         volume = volume * k;
       }
       f32 base = cur * (f64)0.4f + k;
-      f32 fv = ((f64)obj->b259 / 63.0 * (f64)0.05f - (f64)0.025f) + base;
+      f32 fv = ((f64)obj->object_id / 63.0 * (f64)0.05f - (f64)0.025f) + base;
       f32 pitch =
           ((f32)qrand() * 1.5259021893143654e-05 * (f64)0.03f + (f64)0.985f) *
           fv;

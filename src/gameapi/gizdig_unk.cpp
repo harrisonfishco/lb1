@@ -1454,7 +1454,7 @@ void FUN_0063ca10(GameObject_s *o_) {
       }
     }
     GIZDIG_s *tg = NULL;
-    if (o->queued_glow != 0 && o->queued_type == 0x1e) {
+    if (o->glow_object != 0 && o->glow_kind == 0x1e) {
       tg = (GIZDIG_s *)FUN_0062c3c0((Unk0062c3c0Obj *)o);
     }
     if (NetCharMatches((struct NetCharView *)o, g_unk009604cc)) {

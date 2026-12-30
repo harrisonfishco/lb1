@@ -225,7 +225,7 @@ extern u16 id_BIGMOWER;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
-struct JObj;
+struct GameObject_s;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 

@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
 #include "gameobject_unk.h"
+#include "gamepads_unk.h"
 #include "gizmo_unk.h"
 // The rest of this TU is the Mac's Teleport file (saga
 // legoapi/gizmos/transport/teleport.cpp, Teleports_Load ..
@@ -421,27 +422,19 @@ struct Obj0066ce30Inner {
   char pad0[0xae];
   u8 fae;
 };
-struct Obj0066ce30 {
-  char pad0[0x9bc];
-  Obj0066ce30Inner *p9bc;
-  char pad1[0x9da - 0x9c0];
-  u8 f9da;
-  char pad2[0x9e4 - 0x9db];
-  u32 f9e4;
-};
 
 // FUNCTION: LEGOBATMAN 0x0066ce30
-static void FUN_0066ce30(Obj0066ce30 *o, i32 *a, i32 *b) {
-  if (o->p9bc->fae & 4) {
-    if (o->f9e4 & 0x400) {
+static void FUN_0066ce30(GameObject_s *o, i32 *a, i32 *b) {
+  if (((Obj0066ce30Inner *)o->context_object)->fae & 4) {
+    if (o->context_variant_flags & 0x400) {
       *a = 0;
       *b = 3;
     } else {
       *a = 3;
       *b = 0;
     }
-  } else if (o->f9e4 & 0x400) {
-    if (o->f9da > 0) {
+  } else if (o->context_variant_flags & 0x400) {
+    if (o->big_jump_animation > 0) {
       *a = 2;
       *b = 3;
     } else {
@@ -449,7 +442,7 @@ static void FUN_0066ce30(Obj0066ce30 *o, i32 *a, i32 *b) {
       *b = 1;
     }
   } else {
-    if (o->f9da > 0) {
+    if (o->big_jump_animation > 0) {
       *a = 1;
       *b = 0;
     } else {
@@ -632,7 +625,7 @@ void FUN_0066d190(GameObject_s *o_, i32 arg2) {
         char *pb;
         blend = 1.0f;
         O66D(u8, 0x9d9) = 0;
-        FUN_0066ce30((Obj0066ce30 *)o, &start, &end);
+        FUN_0066ce30((GameObject_s *)o, &start, &end);
         FUN_0066cec0(o, start, end);
         O66D(f32, 0x98c) = O66D(f32, 0x998);
         t = O66D(char *, 0x9bc);
@@ -683,7 +676,7 @@ void FUN_0066d190(GameObject_s *o_, i32 arg2) {
         }
       }
       blend = 1.0f - O66D(f32, 0x98c) / O66D(f32, 0x998);
-      FUN_0066ce30((Obj0066ce30 *)o, &start, &end);
+      FUN_0066ce30((GameObject_s *)o, &start, &end);
       t = O66D(char *, 0x9bc);
       pa = t + start * 12 + 0x40;
       pb = t + end * 12 + 0x40;
@@ -783,7 +776,7 @@ void FUN_0066d190(GameObject_s *o_, i32 arg2) {
       O66D(i16, 0x9d0) = g_unk00961a48;
       O66D(u8, 0x9d9) = 0;
       O66D(u8, 0x9da) = 0;
-      FUN_0066ce30((Obj0066ce30 *)o, &start, &end);
+      FUN_0066ce30((GameObject_s *)o, &start, &end);
       FUN_0066cec0(o, start, end);
       O66D(f32, 0x98c) = O66D(f32, 0x998);
       t = O66D(char *, 0x9bc);

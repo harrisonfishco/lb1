@@ -279,7 +279,7 @@ void FUN_005cfc30(GameObject_s *obj, nuvec_s *start, nuvec_s *end) {
     start->x = obj->collision_position.x;
     start->z = obj->collision_position.z;
   } else {
-    joint = obj->p54->p24->locators1f8[0];
+    joint = obj->p54->p24->streak_joints[0][0];
     if (joint == -1 || obj->b258 == 0 || obj->p50 == 0 ||
         obj->p50->locator_present[joint] == 0) {
       start->x = obj->position.x;
@@ -291,7 +291,7 @@ void FUN_005cfc30(GameObject_s *obj, nuvec_s *start, nuvec_s *end) {
   }
   start->y = obj->f21c;
   if (end != 0) {
-    joint = obj->p54->p24->locators1f8[1];
+    joint = obj->p54->p24->streak_joints[0][1];
     if (joint == -1 || obj->b258 == 0 || obj->p50 == 0 ||
         obj->p50->locator_present[joint] == 0) {
       *end = *start;
@@ -401,7 +401,7 @@ struct Vehicle005cfe60 {
 
 // from saga-pc legoapi/jumping.cpp StartFallLand
 // FUNCTION: LEGOBATMAN 0x005cfe60
-i32 FUN_005cfe60(struct MoveObj *obj_, i32 action) {
+i32 FUN_005cfe60(struct GameObject_s *obj_, i32 action) {
   char *obj = (char *)obj_;
   PlayLandSfx((GameObject_s *)obj, 0, 0);
   if (g_unk00960504 != -1) {
@@ -725,7 +725,7 @@ struct CHARACTERMODEL_s;
 extern f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 
 // FUNCTION: LEGOBATMAN 0x005d0910
-i32 FUN_005d0910(struct JObj *object) {
+i32 FUN_005d0910(struct GameObject_s *object) {
   char *obj = (char *)object;
   i32 anim = *(i16 *)(obj + 0x9d0);
   f32 speed;
@@ -1387,7 +1387,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
         if (object->p112c->input_magnitude == 0.0f) {
           if (object->fall_animation_timer >= (f64)0.2f &&
               (object->context_variant_flags & 0x80000) == 0) {
-            FUN_005cfe60((struct MoveObj *)object, -1);
+            FUN_005cfe60((GameObject_s *)object, -1);
             no_judder = 1;
           } else {
             object->character_context = (i8)g_unk00960508;
@@ -1420,7 +1420,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
                  object->p112c->input_magnitude == 0.0f) {
         if (object->fall_animation_timer >= (f64)0.2f &&
             (object->context_variant_flags & 0x80000) == 0) {
-          FUN_005cfe60((struct MoveObj *)object, -1);
+          FUN_005cfe60((GameObject_s *)object, -1);
           no_judder = 1;
         } else {
           object->character_context = (i8)g_unk00960504;

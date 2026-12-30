@@ -1271,28 +1271,28 @@ void TorpedoCode(GameObject_s *obj, i32 fire, f32 fire_cooldown) {
   }
   if (target != NULL) {
     if (target == obj->torpedo->target) {
-      f32 timer = obj->target_timer + FRAMETIME;
-      obj->target_timer = timer;
-      if (obj->target_timer > 0.25f) {
-        obj->target_timer = 0.25f;
+      f32 timer = obj->glow_alpha + FRAMETIME;
+      obj->glow_alpha = timer;
+      if (obj->glow_alpha > 0.25f) {
+        obj->glow_alpha = 0.25f;
       }
-    } else if (!(obj->target_timer > 0.0f) || obj->torpedo->target == NULL) {
+    } else if (!(obj->glow_alpha > 0.0f) || obj->torpedo->target == NULL) {
       obj->torpedo->target = target;
       obj->torpedo->target_type = target_type;
-      obj->target_timer = 0.0f;
+      obj->glow_alpha = 0.0f;
     } else {
-      f32 timer = obj->target_timer - 2.0f * FRAMETIME;
-      obj->target_timer = timer;
+      f32 timer = obj->glow_alpha - 2.0f * FRAMETIME;
+      obj->glow_alpha = timer;
       if (timer < 0.0f) {
-        obj->target_timer = 0.0f;
+        obj->glow_alpha = 0.0f;
       }
     }
   } else if ((obj->torpedo->flags & 6) == 0) {
-    if (obj->target_timer > 0.0f) {
-      f32 timer = obj->target_timer - 2.0f * FRAMETIME;
-      obj->target_timer = timer;
+    if (obj->glow_alpha > 0.0f) {
+      f32 timer = obj->glow_alpha - 2.0f * FRAMETIME;
+      obj->glow_alpha = timer;
       if (timer < 0.0f) {
-        obj->target_timer = 0.0f;
+        obj->glow_alpha = 0.0f;
       }
     } else {
       obj->torpedo->target = NULL;
@@ -1300,7 +1300,7 @@ void TorpedoCode(GameObject_s *obj, i32 fire, f32 fire_cooldown) {
     }
   }
   if ((obj->flags1fc & 0x80) != 0 && obj->torpedo->target != NULL &&
-      obj->target_timer > 0.0f) {
+      obj->glow_alpha > 0.0f) {
     nuvec_s *position = NULL;
     switch (obj->torpedo->target_type) {
     case 1:

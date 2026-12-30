@@ -94,7 +94,7 @@ GameObject_s *AddGameObject() {
     object->sock_position.sock_index = -1;
     object->f1548 = 2000000.0f;
     object->b15c2 = 2;
-    object->collide_mask = (unsigned __int64)1 << object->b259;
+    object->collide_mask = (unsigned __int64)1 << object->object_id;
     object->u1584 = 1;
     object->f21c = object->water_height = object->f224 = 2000000.0f;
     object->b250 = -1;
@@ -120,9 +120,9 @@ void RemoveGameObject(GameObject_s *object, i32 unused) {
   GameObject_s *other = Obj;
   for (i32 i = 0; i < HIGHGAMEOBJECT; i++, other++) {
     other->collide_with &= ~object->collide_mask;
-    other->mask270 &= ~((unsigned __int64)1 << object->b259);
-    other->mask13c8 &= ~((unsigned __int64)1 << object->b259);
-    other->mask13d0 &= ~((unsigned __int64)1 << object->b259);
+    other->awareness &= ~((unsigned __int64)1 << object->object_id);
+    other->seen_opponents &= ~((unsigned __int64)1 << object->object_id);
+    other->excluded_opponents &= ~((unsigned __int64)1 << object->object_id);
     if (other->last_takeover == object)
       other->last_takeover = NULL;
   }
@@ -1149,8 +1149,8 @@ GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position,
     if (any_side == 0 && (object->b1fc & 0x80) &&
         !(target->flags1414 & 0x2000000) &&
         !(((Unk_WorldApiObjSys *)WORLD->api_object_sys)
-              ->line_of_sight[object->b259] &
-          ((unsigned __int64)1 << target->b259)))
+              ->line_of_sight[object->object_id] &
+          ((unsigned __int64)1 << target->object_id)))
       continue;
     if (SpecialMove_VictimIgnoreAttacks(target))
       continue;

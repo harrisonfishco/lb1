@@ -13866,7 +13866,7 @@ struct Unk6af2e0Ent {
   char pad0[4];
   Unk6af2e0Inner *inner;
   char pad8[0x251];
-  unsigned char b259;
+  unsigned char object_id;
 };
 struct Unk6af2e0Obj {
   char pad0[0x234];
@@ -13920,7 +13920,7 @@ void AILocatorSet_AssignNearestLocator(AISYS_s *obj_, AILOCATORSET_s *arg_,
     }
     if (bi != -1) {
       ent->inner->a8 = obj->arr + arg->a14[bi] * 0x44;
-      arg->a18[bi] = ent->b259;
+      arg->a18[bi] = ent->object_id;
     }
   }
 }
@@ -13970,7 +13970,7 @@ void AILocatorSet_AssignFurthestLocator(AISYS_s *obj_, AILOCATORSET_s *arg_,
     }
     if (bi != -1) {
       ent->inner->a8 = obj->arr + arg->a14[bi] * 0x44;
-      arg->a18[bi] = ent->b259;
+      arg->a18[bi] = ent->object_id;
     }
   }
 }
@@ -14024,7 +14024,7 @@ void AILocatorSet_AssignRandomLocator(AISYS_s *obj_, AILOCATORSET_s *arg_,
         if (NuVecDistSqr(pos, (nuvec_s *)(item + 0x10), &tmp) <= best) {
           if (pick == n) {
             ent->inner->a8 = item;
-            arg->a18[i] = ent->b259;
+            arg->a18[i] = ent->object_id;
             return;
           }
           n++;

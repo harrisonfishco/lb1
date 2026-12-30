@@ -2077,7 +2077,7 @@ static void FUN_005f2190(GameObject_s *self, PLAYERITEM_s *item, numtx_s *out) {
         NuMtxTranslate((numtx_s *)out, (nuvec_s *)&item->place->off0);
       }
     } else {
-      *out = *(numtx_s *)((char *)_t + 0xb8);
+      *out = _t->world;
     }
   }
 }
@@ -3249,7 +3249,7 @@ PLAYERITEM_s *PlayerItems_AddItem(GameObject_s *obj, PLAYERITEMTYPE_s *type,
 }
 
 // FUNCTION: LEGOBATMAN 0x005f44e0
-void PlayerItems_Consume(struct JObj *object, u8 amount) {
+void PlayerItems_Consume(struct GameObject_s *object, u8 amount) {
   GameObject_s *obj = (GameObject_s *)object;
   if (obj == NULL) {
     return;
@@ -4379,11 +4379,11 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
         if (attack) {
           need |= 0x8000000;
         }
-        if ((use || attack) && obj->queued_glow != NULL) {
+        if ((use || attack) && obj->glow_object != NULL) {
           PLAYERITEM_s *item;
           GIZMOBLOWUP_s *blowup;
-          if (obj->queued_type == 9 && (blowup = (GIZMOBLOWUP_s *)FUN_0062bff0(
-                                            (Unk0062bff0Obj *)obj)) != NULL) {
+          if (obj->glow_kind == 9 && (blowup = (GIZMOBLOWUP_s *)FUN_0062bff0(
+                                          (Unk0062bff0Obj *)obj)) != NULL) {
             if (blowup->type->b106 == -1) {
               item = (PLAYERITEM_s *)Unk_005f40d0((u8 *)obj, need, 0x100, 1, 1);
             } else if (blowup->draw_flags & 0x42) {
@@ -4393,9 +4393,9 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
               item = (PLAYERITEM_s *)Unk_005f40d0((u8 *)obj, need | 0x100, 0, 1,
                                                   1);
             }
-          } else if (obj->queued_type == 8 || obj->queued_type == 10) {
+          } else if (obj->glow_kind == 8 || obj->glow_kind == 10) {
             item = (PLAYERITEM_s *)Unk_005f40d0((u8 *)obj, need, 0, 1, 1);
-          } else if (obj->queued_type == 11 &&
+          } else if (obj->glow_kind == 11 &&
                      (!(obj->p54->p24->flags148 & 0x200) ||
                       (obj->flags1418 & 0x400000) || attack ||
                       (PlayerItems_GetField64((char *)obj) & 2))) {
@@ -4422,15 +4422,15 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
               obj->context_timer = 0.5f;
             }
             memset(&obj->force_target, 0, sizeof(PITargets));
-            if (obj->queued_glow != NULL) {
-              if (obj->queued_type == 8 &&
+            if (obj->glow_object != NULL) {
+              if (obj->glow_kind == 8 &&
                   (g_unk00aca00c == NULL ||
-                   !g_unk00aca00c(obj, obj->queued_glow))) {
-                obj->force_target = (GameObject_s *)obj->queued_glow;
-              } else if (obj->queued_type == 9) {
-                obj->blowup_target = (GIZMOBLOWUP_s *)obj->queued_glow;
-              } else if (obj->queued_type == 10) {
-                obj->p9b4 = obj->queued_glow;
+                   !g_unk00aca00c(obj, obj->glow_object))) {
+                obj->force_target = (GameObject_s *)obj->glow_object;
+              } else if (obj->glow_kind == 9) {
+                obj->blowup_target = (GIZMOBLOWUP_s *)obj->glow_object;
+              } else if (obj->glow_kind == 10) {
+                obj->p9b4 = obj->glow_object;
               }
             }
           }
@@ -4519,7 +4519,7 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 struct nuvec_s;
 
 struct FlagView;
-struct AiAlertObj;
+struct GameObject_s;
 
 i32 ObjOpponentStillThere(GameObject_s *object, GameObject_s *opponent,
                           f32 gap);
