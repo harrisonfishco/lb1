@@ -1350,7 +1350,7 @@ void FUN_00630320(char *obj) {
     *(u16 *)(obj + 0x5a) = *(u16 *)(other + 0x5a) + 0x8000;
 }
 
-struct BlowupTarget_s;
+struct GIZMOBLOWUP_s;
 void SelectOpponent(GameObject_s *obj, f32 range, f32 extra_radius, i32 mode,
                     i32 gizmo_first, CONTEXTOPPONENT *ctx, u32 flags);
 void FastWeaponOut(GameObject_s *obj, i32 force_sound);

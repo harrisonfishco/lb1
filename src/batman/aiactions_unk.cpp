@@ -22,6 +22,7 @@
 #include "../gameapi/gizmopickup_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/grapple_unk.h"
+#include "../gameapi/playeritem_unk.h"
 #include "../gameapi/splinepos_unk.h"
 #include "../gameapi/supercarry00ad1080_unk.h"
 #include "../gameapi/techno_unk.h"
@@ -14482,7 +14483,7 @@ done:
 static i32 Action_ThrowDetonator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                  AIPACKET_s *packet, char **params,
                                  i32 param_count, i32 first_time, f32 dt) {
-  BlowupTarget_s *blowup = NULL;
+  GIZMOBLOWUP_s *blowup = NULL;
   i32 explode = 0;
   i32 targettable = 1;
   GameObject_s *opponent = NULL;
@@ -14504,7 +14505,7 @@ static i32 Action_ThrowDetonator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         GIZMO_s *gizmo =
             GizmoFindByName(WORLD->gizmo_sys, blowup_gizmotype_id, value + 7);
         if (gizmo != NULL)
-          blowup = (BlowupTarget_s *)gizmo->object;
+          blowup = (GIZMOBLOWUP_s *)gizmo->object;
       } else if (NuStrICmp(params[i], "explode_on_impact") == 0) {
         explode = 1;
       } else if (NuStrICmp(params[i], "targettable=FALSE") == 0) {
@@ -15489,10 +15490,6 @@ i32 Action_SetDeflectBolts(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-struct PLAYERITEMTYPE_s {
-  u8 pad0[0x40];
-  f32 f40; // 0x40
-};
 PLAYERITEM_s *PlayerItems_AddItem(GameObject_s *obj, PLAYERITEMTYPE_s *type,
                                   GIZMOBLOWUP_s *blowup, i32 held, i32 current,
                                   i32 def, f32 f);
@@ -15532,14 +15529,14 @@ static i32 Action_AddItem(AISYS_s *sys, AISCRIPTPROCESS_s *process,
            item = (PLAYERITEM_s *)NuListGetNext(items, &item->link)) {
         if (item->type == type) {
           if (set_default != 0)
-            item->flags25 |= 1;
+            item->b25 |= 1;
           return 1;
         }
       }
       item = PlayerItems_AddItem(obj, type, 0, set_held, set_current,
-                                 set_default, type->f40);
+                                 set_default, type->lifetime);
       if (item != 0)
-        item->flags25 |= 2;
+        item->b25 |= 2;
     }
   }
   return 1;
