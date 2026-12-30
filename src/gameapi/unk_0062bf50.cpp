@@ -747,18 +747,6 @@ struct Unk62c8e0Obj {
   u8 fb83;
 };
 
-struct Unk62c8e0Msg {
-  char pad0[0xf4];
-  u8 fF4;
-  u8 fF5;
-  u8 fF6;
-  u8 fF7;
-  char padf8[0x100 - 0xf8];
-  u8 f100;
-  char pad101[0x110 - 0x101];
-  void (*fn110)(void *);
-};
-
 struct Unk62c8e0Cam {
   char pad0[0xb8];
   f32 fb8;
@@ -775,12 +763,13 @@ struct Unk62c8e0Rgb {
   u8 b;
 };
 
-void *AddGameMessage(char *text, nuvec_s *position, f32 scale,
-                     nuvec_s *target_position, f32 target_scale, u8 red,
-                     u8 green, u8 blue, u32 flags, f32 duration);
+struct GAMEMESSAGE_s *AddGameMessage(char *text, nuvec_s *position, f32 scale,
+                                     nuvec_s *target_position, f32 target_scale,
+                                     u8 red, u8 green, u8 blue, u32 flags,
+                                     f32 duration);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *msg);
-void FUN_005f25e0(struct Unk005f25e0Msg *message, nuvec_s *position, f32 scale);
-void FUN_005d4220(struct FancyView_005d4480 *v, nuvec_s *pos, f32 scale);
+void FUN_005f25e0(struct GAMEMESSAGE_s *message, nuvec_s *position, f32 scale);
+void FUN_005d4220(struct GAMEMESSAGE_s *v, nuvec_s *pos, f32 scale);
 extern i32 MiniCutCam;
 
 extern ADDGAMEMSG AddGameMsg_Default;
@@ -862,22 +851,22 @@ void FUN_0062c8e0(char *arg) {
       (pos = FUN_0062c5e0(arg)) != 0) {
     i32 f = ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->fb82].v[1];
     if (f & 1) {
-      Unk62c8e0Msg *m = (Unk62c8e0Msg *)AddGameMessage(
-          "X", (nuvec_s *)pos, 2.0f, 0, 0.0f, 0xff, 0xff, 0xff, 0x10c7, 0.0f);
+      GAMEMESSAGE_s *m = AddGameMessage("X", (nuvec_s *)pos, 2.0f, 0, 0.0f,
+                                        0xff, 0xff, 0xff, 0x10c7, 0.0f);
       if (m != 0) {
-        m->fn110 = ((void (*)(void *))FUN_005f25e0);
+        m->draw_fn = FUN_005f25e0;
         if (o->f24c == 0 || o->f24c == 1) {
-          m->fF4 = g_unk00960694[o->f24c].r;
-          m->fF5 = g_unk00960694[o->f24c].g;
-          m->fF6 = g_unk00960694[o->f24c].b;
+          m->red = g_unk00960694[o->f24c].r;
+          m->green = g_unk00960694[o->f24c].g;
+          m->blue = g_unk00960694[o->f24c].b;
           if (((char **)Player)[0] != 0 &&
               (((char **)Player)[0][0x1fc] & 0x80) &&
               ((char **)Player)[1] != 0 &&
               (((char **)Player)[1][0x1fc] & 0x80)) {
-            m->f100 |= o->f24c ? 1 : 4;
+            m->alignment |= o->f24c ? 1 : 4;
           }
         }
-        m->fF7 =
+        m->alpha =
             (u8)((f32)(u8)(NuSinApprox(
                                (u16)(NuFmod(GameTimer.time_elapsed_mod_seconds,
                                             0.5f) *
@@ -918,25 +907,25 @@ void FUN_0062c8e0(char *arg) {
     } else if (f & 0x10) {
       if (o->f1fc & 0x80) {
         if (o->f24c == 0 || o->f24c == 1) {
-          Unk62c8e0Msg *m = (Unk62c8e0Msg *)AddGameMessage(
-              "X", (nuvec_s *)pos,
-              (((Unk62c8e0World *)WORLD)->cam != 0
-                   ? ((Unk62c8e0World *)WORLD)->cam->fb8
-                   : AreaPickupScale) *
-                  g_unk00960c94,
-              0, 0.0f, 0xff, 0xbf, 0, 0x10c7, 0.0f);
+          GAMEMESSAGE_s *m =
+              AddGameMessage("X", (nuvec_s *)pos,
+                             (((Unk62c8e0World *)WORLD)->cam != 0
+                                  ? ((Unk62c8e0World *)WORLD)->cam->fb8
+                                  : AreaPickupScale) *
+                                 g_unk00960c94,
+                             0, 0.0f, 0xff, 0xbf, 0, 0x10c7, 0.0f);
           if (m != 0) {
-            m->fn110 = ((void (*)(void *))FUN_005d4220);
+            m->draw_fn = FUN_005d4220;
             if (((char **)Player)[0] != 0 &&
                 (((char **)Player)[0][0x1fc] & 0x80) &&
                 ((char **)Player)[1] != 0 &&
                 (((char **)Player)[1][0x1fc] & 0x80)) {
-              m->f100 |= o->f24c ? 1 : 4;
+              m->alignment |= o->f24c ? 1 : 4;
             }
-            m->fF4 = g_unk00960694[o->f24c].r;
-            m->fF5 = g_unk00960694[o->f24c].g;
-            m->fF6 = g_unk00960694[o->f24c].b;
-            m->fF7 = (u8)(o->fb6c / ForceGlowTime * 128.0);
+            m->red = g_unk00960694[o->f24c].r;
+            m->green = g_unk00960694[o->f24c].g;
+            m->blue = g_unk00960694[o->f24c].b;
+            m->alpha = (u8)(o->fb6c / ForceGlowTime * 128.0);
           }
         }
       }

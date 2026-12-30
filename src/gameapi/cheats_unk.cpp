@@ -160,10 +160,11 @@ extern char **TTab;
 void NewRumble(nupad_s *pad, float strength, i32 frames);
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 flags);
 void GameCam_HitRoll(void);
-void *AddGameMessage(char *text, nuvec_s *position, float scale,
-                     nuvec_s *target_position, float target_scale,
-                     unsigned char red, unsigned char green, unsigned char blue,
-                     u32 flags, float duration);
+struct GAMEMESSAGE_s *AddGameMessage(char *text, nuvec_s *position, float scale,
+                                     nuvec_s *target_position,
+                                     float target_scale, unsigned char red,
+                                     unsigned char green, unsigned char blue,
+                                     u32 flags, float duration);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 void Cheat_StartPowerUp(nuvec_s *position, GameObject_s *object) {

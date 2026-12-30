@@ -1,7 +1,9 @@
 // batman/shop_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../gameapi/characterdata_unk.h"
+#include "../gameapi/collection_unk.h"
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
@@ -107,11 +109,6 @@ static i32 g_unk009ccda8 = 0;
 static f32 g_unk009ccdac = 0.0f;
 static i32 g_unk009ccdb0 = 0, g_unk009ccdb4 = 0;
 
-struct NUANGVEC {
-  i32 x;
-  i32 y;
-  i32 z;
-};
 void NuMtxSetRotateXYZVU0(numtx_s *matrix, NUANGVEC *angles);
 static void FUN_004e5600(i32 matrix, i32 x, i32 y, i32 z);
 
@@ -229,12 +226,6 @@ static void Shop_BuyCheatFx() {
   GameCam_HitJudder();
   NewRumbleAllPlayers(0.0f, 0.0f, 2, 1);
 }
-struct ShopSrc {
-  u16 a;
-  char pad2[2];
-  u32 b;
-  char pad8[0x1c - 8];
-};
 struct ShopDst {
   char pad0[0x60];
   u16 a;
@@ -246,12 +237,7 @@ struct ShopObj {
   char pad0[0xc7c];
   ShopDst *dst;
 };
-struct UnkCollection4f7920 {
-  ShopSrc *list;
-  u16 columns, count;
-  u8 pad08[0x18 - 8];
-};
-extern UnkCollection4f7920 g_unk009c58ec;
+extern COLLECTION_s g_unk009c58ec;
 
 i32 NuAtan2D(f32 dx, f32 dy);
 struct nugspline_s *NuSplineFind(struct nugscn_s *scene, char *name);
@@ -304,9 +290,9 @@ static __declspec(noinline) void FUN_004e5b70(char *name) {
 static void FUN_004e5d80(ShopObj *o) {
   i32 i = 0;
   for (; i < g_unk009c58ec.count; i++) {
-    ShopSrc *s = g_unk009c58ec.list;
-    u32 b = s[i].b;
-    u16 a = s[i].a;
+    COLLECTID *s = g_unk009c58ec.list;
+    u32 b = s[i].price;
+    u16 a = s[i].id;
     o->dst[i].a = a;
     o->dst[i].b = b;
   }
@@ -688,14 +674,6 @@ void FUN_004e6e80(char *s, i32 unused) {
 struct Unk5d51e0Hint;
 void FUN_005d50f0(i32 id, f32 duration, f32 repeat);
 void Hint_SetHint(struct HINT *h_, i32 force, i32 arg3);
-// Local view; the full struct is in gameapi_types.h.
-struct HINTSYS {
-  u8 pad00[4];
-  struct HINT *active_hint; // 0x04
-  u8 pad08[0x14 - 8];
-  f32 display_elapsed; // 0x14
-  f32 alpha;           // 0x18
-};
 extern HINTSYS hintsys;
 
 struct Unk4e70a0V3 {

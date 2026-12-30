@@ -1469,14 +1469,14 @@ i32 Tag_UpdateHint(HINT_s *hint) {
 }
 
 struct Unk663e30Obj;
-struct CollectEntry_s;
+struct COLLECTID;
 struct Unk006380a0Src;
 struct Unk006380a0Player;
 struct CamResetView;
 struct TIMER_s;
 int FUN_00664920(void *unused, Unk663e30Obj *o);
 i32 Customiser_GetSlotState_00610300(i32 i);
-i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count);
+i32 InCollectList_Index(i32 id, COLLECTID *list, i32 count);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 int NuStrICmp(const char *a, const char *b);
 char *Tag_FindGameObject_TRANSFER(char *me);

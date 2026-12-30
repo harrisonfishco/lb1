@@ -14,6 +14,7 @@
 #include "../gameapi/gizaimessage_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
+#include "../gameapi/grabbersys_unk.h"
 #include "../gameapi/sfx_unk.h"
 #include "../gameapi/supercounter_unk.h"
 #include "../gameapi/timer_unk.h"
@@ -190,8 +191,8 @@ struct World00481fa0 {
   List00481fa0 *list;
 };
 struct WORLDINFO_s;
-struct Unk_WorldInfo5220Entry;
-Unk_WorldInfo5220Entry *GizmoPickup_FindByName(WORLDINFO_s *world, char *name);
+struct GIZMOPICKUP_s;
+GIZMOPICKUP_s *GizmoPickup_FindByName(WORLDINFO_s *world, char *name);
 i32 NuAToI(const char *s);
 
 static void GizAction_SetPickupVisibility(void *flow, void *box, char **params,
@@ -1035,9 +1036,8 @@ static void GizActions_GetNextSignalSuit(void *flow, void *box, char **params,
 }
 
 struct HUBEPISODEINFO_s;
-struct Hub4988f0Obj;
 HUBEPISODEINFO_s *HubEpisodeInfo_FindFromEpisodeIndex(i32 index);
-void Unk_004988f0(Hub4988f0Obj *obj);
+void Unk_004988f0(HUBEPISODEINFO_s *obj);
 
 static void GizActions_ActivateEpisodeLevelSelect(GIZFLOW_s *flow, FLOWBOX *box,
                                                   char **params, i32 count) {
@@ -1049,7 +1049,7 @@ static void GizActions_ActivateEpisodeLevelSelect(GIZFLOW_s *flow, FLOWBOX *box,
       episode = NuAToI(value);
     }
   }
-  Unk_004988f0((Hub4988f0Obj *)HubEpisodeInfo_FindFromEpisodeIndex(episode));
+  Unk_004988f0(HubEpisodeInfo_FindFromEpisodeIndex(episode));
 }
 
 enum HubSwitchMode {};
@@ -1264,11 +1264,6 @@ static void GizActions_EnableSock(GIZFLOW_s *unused0, FLOWBOX *unused1,
     SockOff(WORLD->sock_sys, index);
   }
 }
-struct GRABBERSYS_s {
-  u8 pad0[0x692];
-  u8 active;  // 0x692
-  u8 visible; // 0x693
-};
 
 static void GizActions_ActivateGrabber(GIZFLOW_s *flow, FLOWBOX *box,
                                        char **params, int count) {
@@ -1279,9 +1274,9 @@ static void GizActions_ActivateGrabber(GIZFLOW_s *flow, FLOWBOX *box,
       if (NuStrICmp(params[index], "FALSE") == 0)
         WORLD->grabber_sys->active = 0;
       if (NuStrICmp(params[index], "GrabberVisible") == 0)
-        WORLD->grabber_sys->visible = 1;
+        WORLD->grabber_sys->show_grabber = 1;
       if (NuStrICmp(params[index], "GrabberInvisible") == 0)
-        WORLD->grabber_sys->visible = 1;
+        WORLD->grabber_sys->show_grabber = 1;
     }
   }
 }

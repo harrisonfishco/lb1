@@ -8,6 +8,7 @@
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
+#include "area_unk.h"
 #include "edata_unk.h"
 #include "emptystring_unk.h"
 #include "fadesys_unk.h"
@@ -22,11 +23,6 @@
 #include <stddef.h>
 #include <stdio.h>
 
-struct Unk0064cdd0Entry {
-  char pad0[0xc];
-  i32 id;
-  char pad1[0x2c - 0x10];
-};
 struct StatusMtx64 {
   f32 m[4][4];
 };
@@ -85,10 +81,10 @@ i32 g_unk00ad12bc = 0;
 StatusLighting64 g_unk00ad12c0 = {0};
 i32 g_unk00ad15ac = 0;
 StatusMiniKitCache64 g_unk00ad15b0[10] = {0};
-Unk0064cdd0Entry *g_unk00ad1880 = 0;
+STATUS_STAGE_s *g_unk00ad1880 = 0;
 i32 g_unk00ad1884 = 0;
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-StatusPacket64d2c0 g_unk00ad18a8 = {0};
+STATUSPACKET_s g_unk00ad18a8 = {0};
 i32 g_unk00ad1a08 = 0;
 i16 *g_unk00ad1a0c = 0;
 i32 g_unk00ad1a10 = 0;
@@ -274,15 +270,15 @@ void FUN_0064c930(i32 current, i32 total, f32 x, f32 y, u16 angle, f32 scale,
   NuQFntSetCoordinateSystem(3);
 }
 
-Unk0064cdd0Entry *Unk_0064cdd0(i32 id) {
+STATUS_STAGE_s *Unk_0064cdd0(i32 id) {
   i32 i = 0;
-  if (g_unk00ad1880->id != -1) {
+  if (g_unk00ad1880->type != -1) {
     do {
-      if (g_unk00ad1880[i].id == id) {
+      if (g_unk00ad1880[i].type == id) {
         return g_unk00ad1880 + i;
       }
       i++;
-    } while (g_unk00ad1880[i].id != -1);
+    } while (g_unk00ad1880[i].type != -1);
   }
   return 0;
 }
@@ -334,68 +330,18 @@ void NewStatusRumbleBuzz(i32 pad, f32 duration, f32 buzz, i32 priority) {
 }
 
 // Status stage and packet, at the offsets this file's functions use.
-struct StatusPacket64;
-struct StatusStage64 {
-  void (*draw_callback)(StatusStage64 *stage, StatusPacket64 *packet,
-                        i32 current);
-  char pad4[0xc - 4];
-  i32 type;
-  char pad10[0x1c - 0x10];
-  u8 shown;
-  char pad1d[0x20 - 0x1d];
-  i32 step;
-  f32 step_time;
-  f32 f28;
-};
 struct RUMBLE_PACKET_RESOURCE;
-struct StatusPacket64 {
-  char pad0[0x10];
-  void (*draw_background_callback)(StatusPacket64 *packet);
-  char pad14[0x20 - 0x14];
-  void *area;
-  char pad24[0x30 - 0x24];
-  char rumble0[0x14];
-  char rumble1[0x14];
-  char pad58[0x68 - 0x58];
-  f32 previous_best;
-  f32 new_best;
-  f32 elapsed;
-  f32 stage_delay;
-  char pad78[0xb2 - 0x78];
-  u8 challenge;
-  u8 mission;
-  char padb4[0xbc - 0xb4];
-  u32 flags;
-  u8 status_flags; // 0xc0
-  char padc1[0xc2 - 0xc1];
-  u8 minikit_current; // 0xc2
-  u8 minikit_max;
-  u8 minikit_count; // 0xc4
-  u8 stage_count;
-  i8 current;
-  char padc7[0xc9 - 0xc7];
-  u8 newly_completed;
-  char padca[0xd6 - 0xca];
-  i8 stage_types[0x128 - 0xd6];
-  i16 area_id;
-  i16 next_area;
-  char pad12c[0x130 - 0x12c];
-  StatusStage64 *previous2;
-  StatusStage64 *previous;
-  StatusStage64 *stage;
-  StatusStage64 *next;
-};
 void ResetRumble(RUMBLE_PACKET_RESOURCE *packet);
 void ReCalculateCompletionPoints(void);
 
 #define STATUSSTAGERESET0064D030(stage)                                        \
   {                                                                            \
-    StatusStage64 *reset = (stage);                                            \
+    STATUS_STAGE_s *reset = (stage);                                           \
     if (reset != 0) {                                                          \
-      reset->step = -1;                                                        \
-      reset->step_time = 0.0f;                                                 \
+      reset->state = -1;                                                       \
+      reset->timer = 0.0f;                                                     \
       reset->shown = 0;                                                        \
-      reset->f28 = 1.0f;                                                       \
+      reset->duration = 1.0f;                                                  \
     }                                                                          \
   }
 
@@ -429,10 +375,10 @@ void Unk_UpdateAllRumble() {
   }
 }
 
-void NextStatusStage(StatusPacket64 *packet) {
-  if (packet->stage != 0 && packet->stage->step == -1 &&
-      packet->stage->step_time < packet->stage_delay) {
-    packet->flags |= 2;
+void NextStatusStage(STATUSPACKET_s *packet) {
+  if (packet->stage != 0 && packet->stage->state == -1 &&
+      packet->stage->timer < packet->f74) {
+    packet->flag_bits |= 2;
     return;
   }
   if (packet->stage != 0) {
@@ -441,24 +387,24 @@ void NextStatusStage(StatusPacket64 *packet) {
   packet->previous2 = packet->previous;
   packet->current++;
   packet->previous = packet->stage;
-  packet->stage = packet->next;
-  packet->next =
-      (StatusStage64 *)Unk_0064cdd0(packet->stage_types[packet->current + 1]);
-  while (packet->stage == 0 || packet->next == 0) {
-    if (packet->stage == 0 && packet->next != 0) {
-      packet->stage = packet->next;
-      packet->next = 0;
+  packet->stage = packet->next_stage;
+  packet->next_stage =
+      (STATUS_STAGE_s *)Unk_0064cdd0(packet->stage_types[packet->current + 1]);
+  while (packet->stage == 0 || packet->next_stage == 0) {
+    if (packet->stage == 0 && packet->next_stage != 0) {
+      packet->stage = packet->next_stage;
+      packet->next_stage = 0;
     }
     if (packet->current + 1 >= packet->stage_count) {
-      packet->next = (StatusStage64 *)Unk_0064cdd0(10);
+      packet->next_stage = (STATUS_STAGE_s *)Unk_0064cdd0(10);
     } else {
       packet->current++;
-      packet->next = (StatusStage64 *)Unk_0064cdd0(
+      packet->next_stage = (STATUS_STAGE_s *)Unk_0064cdd0(
           packet->stage_types[packet->current + 1]);
     }
   }
   STATUSSTAGERESET0064D030(packet->stage);
-  packet->flags &= ~2;
+  packet->flag_bits &= ~2;
   g_unk00ad1884 = 0;
   if ((packet->stage != 0 && packet->stage->type == 11) ||
       packet->stage->type == 10) {
@@ -521,20 +467,6 @@ void Unk_ResetObj(Unk0064d220Obj *o) {
   o->f1c = s.f1c;
 }
 
-// The status screen packet, as InitStatusScreen (saga name) fills it.
-struct StatusAreaData64d2c0 {
-  char pad0[0x7c];
-  u32 flags;
-  char pad80[0x86 - 0x80];
-  i8 cheat;
-  char pad87[0x8c - 0x87];
-  u16 trial_time;
-  i8 episode_index;
-  i8 area_index;
-  char pad90[0x98 - 0x90];
-  u32 true_hero_targets[2];
-  char pada0[0xbc - 0xa0];
-};
 struct StatusEpisodeSave64d2c0 {
   f32 time;
   u32 score;
@@ -556,7 +488,7 @@ struct StatusWorld64d2c0 {
   i32 loaded;
   char pad118[0x12c - 0x118];
   i32 current_level;
-  StatusAreaData64d2c0 *area;
+  AREADATA_s *area;
 };
 struct StatusMissionSave64d2c0 {
   f32 best_times[20];
@@ -585,7 +517,6 @@ void RememberPlayerIDs(i32 a, i32 b, i32 c);
 struct StatusWorld64;
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
-struct StatusArea64;
 struct AREADATA_s;
 extern AREADATA_s *ADataList;
 struct AREASAVE_s;
@@ -641,7 +572,7 @@ extern u8 *g_unk00ad1164;
 extern u8 *g_unk00ad1160;
 extern u8 *g_unk00ad115c;
 
-#define STATUS_AREA(i) (((StatusAreaData64d2c0 *)ADataList)[i])
+#define STATUS_AREA(i) (((AREADATA_s *)ADataList)[i])
 #define STATUS_EPISODE(i) (EDataList[i])
 #define STATUS_SAVE ((StatusAreaSave64d2c0 *)Game_AreaSave)
 #define STATUS_WORLD ((StatusWorld64d2c0 *)WORLD)
@@ -658,11 +589,11 @@ extern u8 *g_unk00ad115c;
     (p)->stage_types[(p)->stage_count] = -1;                                   \
     (p)->current = -1;                                                         \
     (p)->next_stage = Unk_0064cdd0((p)->stage_types[0]);                       \
-    NextStatusStage((StatusPacket64 *)(p));                                    \
+    NextStatusStage((STATUSPACKET_s *)(p));                                    \
   }
 
 void FUN_0064d2c0(void *world) {
-  StatusPacket64d2c0 *p = &g_unk00ad18a8;
+  STATUSPACKET_s *p = &g_unk00ad18a8;
   i32 i;
   i32 area;
   i32 episode;
@@ -671,8 +602,8 @@ void FUN_0064d2c0(void *world) {
   if (p->lsw_packet == 0) {
     return;
   }
-  for (i = 0; g_unk00ad1880[i].id != -1; ++i) {
-    STATUSSTAGERESET0064D030((StatusStage64 *)&g_unk00ad1880[i]);
+  for (i = 0; g_unk00ad1880[i].type != -1; ++i) {
+    STATUSSTAGERESET0064D030((STATUS_STAGE_s *)&g_unk00ad1880[i]);
   }
   Unk_ResetObj((Unk0064d220Obj *)p);
   g_unk00ad1258 = STATSPOSY;
@@ -843,8 +774,9 @@ void FUN_0064d2c0(void *world) {
       gold = 0;
       if ((STATUS_SAVE != 0 && STATUS_SAVE[area].best_time <= 0.0f) ||
           STATUS_SAVE[area].best_time > p->elapsed_time) {
-        if (STATUS_WORLD->area->trial_time > 0 &&
-            STATUS_SAVE[area].best_time >= STATUS_WORLD->area->trial_time) {
+        if (STATUS_WORLD->area->challenge_trial_time > 0 &&
+            STATUS_SAVE[area].best_time >=
+                STATUS_WORLD->area->challenge_trial_time) {
           AddToCompletionPoints(g_unk00ab08dc);
           if (g_unk00ab0928 != 0 && g_unk00a95848 != 0) {
             gold = Unk_AddBrickEntry((char *)p, *g_unk00a95848);
@@ -947,8 +879,9 @@ void FUN_0064d2c0(void *world) {
           STATUS_SAVE[p->area_id].flags |= 2;
         }
         {
-          u64 reward =
-              (i32)(STATUS_AREA(p->area_id).trial_time - p->elapsed_time) * 500;
+          u64 reward = (i32)(STATUS_AREA(p->area_id).challenge_trial_time -
+                             p->elapsed_time) *
+                       500;
           if (reward < 500) {
             reward = 500;
           }
@@ -985,10 +918,10 @@ void FUN_0064d2c0(void *world) {
       }
       if ((STATUS_WORLD->area->flags & 0x4000) != 0) {
         g_unk00ad12b4 = 0;
-        p->fc2 = g_unk00ad1164[0];
+        p->minikit_current = g_unk00ad1164[0];
       } else if ((STATUS_WORLD->area->flags & 0x8000) != 0) {
         g_unk00ad12b4 = 1;
-        p->fc2 = g_unk00ad1164[1];
+        p->minikit_current = g_unk00ad1164[1];
       }
       p->true_hero_target = (f32)p->area->true_hero_targets[p->flags.free_play];
       if (g_unk00ab0854 != 0) {
@@ -1065,7 +998,7 @@ void FUN_0064d2c0(void *world) {
         hub_startoutsidebonusdoor_area = bonus2;
       }
     }
-    g_unk00ad15ac = p->fc2 + p->fa4;
+    g_unk00ad15ac = p->minikit_current + p->fa4;
     if (p->newly_completed != 0) {
       Unk_PushPair((char *)p, 0xd, gold);
     }
@@ -1258,7 +1191,7 @@ extern i32 g_unk00967730;
 i32 DrawPanel3DObjectMtxNoAlpha(nuhspecial_s *special, numtx_s *matrix);
 
 void FUN_0064e8a0(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale,
-                  i32 max_pieces, StatusPacket64 *packet, f32 phase) {
+                  i32 max_pieces, STATUSPACKET_s *packet, f32 phase) {
   if (((StatusWorldMiniKit64 *)WORLD)->scene == 0 ||
       ((StatusWorldMiniKit64 *)WORLD)->pieces == 0) {
     return;
@@ -1371,8 +1304,8 @@ struct Collection00434630;
 extern Collection00434630 g_unk00ad0bd8;
 extern i32 g_unk00ab08d0;
 i32 EpisodeObjMatchesFirst(struct EpisodeCheckObj *obj);
-struct CollectEntry_s;
-i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count);
+struct COLLECTID;
+i32 InCollectList_Index(i32 id, COLLECTID *list, i32 count);
 void AddToCompletionPoints(u32 points);
 struct StatusPart64 {
   void *matrix;    // 0x00
@@ -1425,8 +1358,8 @@ struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 void FUN_0063e140(f32 intensity);
 void FUN_0064eea0(void *message);
-void GameMsg_DrawAdjustNewPos_CoinToTotal(struct Unk00636060Msg *msg);
-void EndScoreMessage(struct Unk48bf70Msg *message);
+void GameMsg_DrawAdjustNewPos_CoinToTotal(struct GAMEMESSAGE_s *msg);
+void EndScoreMessage(struct GAMEMESSAGE_s *message);
 
 void FUN_0064eea0(void *message) {
   NewStatusRumbleBuzz(-1, 0.0f, 0.0f, 1);
@@ -1496,9 +1429,8 @@ void FUN_0064ef10(i32 count, i32 id) {
       if (!(delay > 0.0f)) {
         message.delay_fn = 0;
       }
-      message.end_fn = (void (*)(GAMEMESSAGE_s *))EndScoreMessage;
-      message.update_fn =
-          (void (*)(GAMEMESSAGE_s *))GameMsg_DrawAdjustNewPos_CoinToTotal;
+      message.end_fn = EndScoreMessage;
+      message.update_fn = GameMsg_DrawAdjustNewPos_CoinToTotal;
       AddGameMsg(&message);
       if (delay == 0.0f) {
         NewStatusRumbleBuzz(-1, 0.0f, 0.0f, 1);
@@ -1531,7 +1463,7 @@ int FUN_0064f380(u8 *p) {
         if (Game_CharacterSave == 0 || (Game_CharacterSave[id] & 1) == 0 ||
             EpisodeObjMatchesFirst((struct EpisodeCheckObj *)p) != 0) {
           i32 idx = InCollectList_Index(
-              id, (CollectEntry_s *)(*(Unk0064f380Entry **)&g_unk00ad0bd8),
+              id, (COLLECTID *)(*(Unk0064f380Entry **)&g_unk00ad0bd8),
               ((u16 *)&g_unk00ad0bd8)[3]);
           if (idx != -1) {
             u8 *fl =
@@ -1555,18 +1487,6 @@ int FUN_0064f380(u8 *p) {
   return n;
 }
 
-struct StatusArea64 {
-  char pad0[0x60];
-  i16 level;
-  char pad62[0x7c - 0x62];
-  u8 flags;
-  char pad7d[0x84 - 0x7d];
-  u8 index;
-  char pad85[0x8e - 0x85];
-  u8 episode;
-  u8 area_index;
-  char pad90[0xbc - 0x90];
-};
 struct TextFontView;
 struct TextResetView;
 extern i16 *g_unk00a95854;
@@ -1601,43 +1521,28 @@ void TextResetState_0059ef00(TextResetView *view);
 struct StatusWorld64;
 extern WORLDINFO_s *WORLD;
 
-struct Unk0064f480Info {
-  u8 pad0[0x7c];
-  u32 flags; // 0x7c
-};
-
 struct WORLDINFO;
 struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 extern u32 g_itemMask;
 extern u32 *g_unk00ad0c10;
 
-struct Unk0064f480Obj {
-  u8 pad0[0xa8];
-  u32 fa8; // 0xa8
-  u8 pada[0xc5 - 0xac];
-  u8 count; // 0xc5
-  u8 padc6[0xd6 - 0xc6];
-  u8 state[0x28]; // 0xd6
-  u8 timer[0x28]; // 0xfe
-};
-
-i32 FUN_0064f480(Unk0064f480Obj *o) {
-  Unk0064f480Info *info =
-      *(Unk0064f480Info **)((u8 *)WorldInfo_CurrentlyActive() + 0x130);
+i32 FUN_0064f480(STATUSPACKET_s *o) {
+  AREADATA_s *info =
+      *(AREADATA_s **)((u8 *)WorldInfo_CurrentlyActive() + 0x130);
   if ((info == 0 || (info->flags & 0x4000)) && g_unk00ad0c10 != 0 &&
       *g_unk00ad0c10 != g_itemMask) {
     o->fa8 = *g_unk00ad0c10;
     *g_unk00ad0c10 = g_itemMask;
-    o->state[o->count] = 5;
-    o->timer[o->count] = 0;
-    o->count++;
+    o->stage_types[o->stage_count] = 5;
+    o->stage_enabled[o->stage_count] = 0;
+    o->stage_count++;
     return 1;
   }
   return 0;
 }
 
-void FUN_0064f500(StatusPacket64 *packet, i32 selected, f32 alpha) {
+void FUN_0064f500(STATUSPACKET_s *packet, i32 selected, f32 alpha) {
   i32 locked = 0;
   i32 prompt;
   FUN_00499f20((i32)packet->area, &prompt, 0);
@@ -1646,20 +1551,21 @@ void FUN_0064f500(StatusPacket64 *packet, i32 selected, f32 alpha) {
   i32 label_c = g_unk00a95824 ? *g_unk00a95824 : -1;
   i32 labels[2];
   labels[1] = -1;
-  u32 flags = packet->flags;
-  StatusArea64 *areas = (StatusArea64 *)ADataList;
+  u32 flags = packet->flag_bits;
+  AREADATA_s *areas = (AREADATA_s *)ADataList;
   if ((flags & 0x100) != 0) {
     labels[0] = label_a;
     labels[1] = prompt;
-  } else if (packet->challenge != 0) {
+  } else if (packet->challenge_state != 0) {
     labels[0] = label_a;
     labels[1] = prompt;
-  } else if (packet->mission != 0) {
+  } else if (packet->mission_state != 0) {
     labels[0] = label_a;
     labels[1] = prompt;
   } else if ((flags & 0x40) != 0) {
     labels[0] = prompt;
-  } else if (packet->area_id != -1 && areas[packet->area_id].episode == 0xff) {
+  } else if (packet->area_id != -1 &&
+             areas[packet->area_id].episode_index == -1) {
     labels[0] = prompt;
   } else {
     u32 chapter = (flags >> 3) & 1;
@@ -1703,7 +1609,7 @@ void FUN_0064f500(StatusPacket64 *packet, i32 selected, f32 alpha) {
     count = 2;
     y = (f64)y - (f64)step * 0.5;
   }
-  if ((packet->flags & 0x100) != 0) {
+  if ((packet->flag_bits & 0x100) != 0) {
     y = (f64)y + (f64)0.075f;
   }
   if (Text_SelectFont((TextFontView *)WORLD)) {
@@ -1764,14 +1670,14 @@ void Text_MakeTime(f32 time, i32 show_hours, i32 show_minutes, i32 show_seconds,
 void NuStrCat(char *dst, const char *src);
 int NuStrCpy(char *dst, const char *src);
 
-void FUN_0064fa60(StatusPacket64 *packet, f32 position, i32 alpha) {
+void FUN_0064fa60(STATUSPACKET_s *packet, f32 position, i32 alpha) {
   f32 y = g_unk00966b84 * position;
   char time[256];
   char previous[256];
   char *title;
   i32 red;
   i32 green;
-  if (packet->new_best != 0.0f) {
+  if (packet->new_best_time != 0.0f) {
     title = g_unk00a95848 ? TTab[*g_unk00a95848] : TTab[-1];
     red = 0;
     green = 255;
@@ -1786,7 +1692,8 @@ void FUN_0064fa60(StatusPacket64 *packet, f32 position, i32 alpha) {
                 1.7f, 1, 0, 0, (u8)alpha);
   }
   {
-    f32 value = packet->new_best != 0.0f ? packet->new_best : packet->elapsed;
+    f32 value = packet->new_best_time != 0.0f ? packet->new_best_time
+                                              : packet->elapsed_time;
     Text_MakeTime(value, 1, 1, 1, time);
   }
   {
@@ -1794,7 +1701,7 @@ void FUN_0064fa60(StatusPacket64 *packet, f32 position, i32 alpha) {
     Text3DEx(time, 0.0f, time_y, 1.0f, 0.7f, 0.7f, 0.7f, 0, 255, 255, 255,
              alpha);
   }
-  Text_MakeTime(packet->previous_best, 1, 1, 1, time);
+  Text_MakeTime(packet->previous_best_time, 1, 1, 1, time);
   NuStrCpy(previous, "(");
   NuStrCat(previous, time);
   NuStrCat(previous, ")");
@@ -1887,7 +1794,7 @@ void DrawStatusScreen(void) {
   if (FadeSys.fade > 0.0f) {
     return;
   }
-  StatusPacket64 &packet = *(StatusPacket64 *)&g_unk00ad18a8;
+  STATUSPACKET_s &packet = *(STATUSPACKET_s *)&g_unk00ad18a8;
   if (packet.status_flags != 0) {
     NuRndrEndScene();
     NuRndrBeginScene(1);
@@ -1897,16 +1804,16 @@ void DrawStatusScreen(void) {
     NuRndrEndScene();
     NuRndrBeginScene(1);
     if (g_unk00ad12bc != -1 && g_unk00ad12b8 != -1 &&
-        packet.stage->step == g_unk00ad12bc &&
+        packet.stage->state == g_unk00ad12bc &&
         packet.current == g_unk00ad12b8) {
       f32 duration;
       if (g_unk00ad12bc == 4) {
-        if (packet.stage->step_time >= 5.5f) {
+        if (packet.stage->timer >= 5.5f) {
           goto draw_stages;
         }
         duration = 5.5f;
       } else {
-        duration = packet.stage->f28;
+        duration = packet.stage->duration;
       }
       u16 rotation =
           (u16)(NuFmod(g_unk00a95ff0.time_elapsed, 4.0f) * 0.25f * 65536.0f);
@@ -1914,16 +1821,15 @@ void DrawStatusScreen(void) {
       f32 quarter = duration * 0.25f;
       f32 three_quarters = duration * 0.75f;
       f32 alpha;
-      if (packet.stage->step_time < quarter) {
-        alpha =
-            NuSinApprox((i32)(packet.stage->step_time / quarter * 16384.0f));
-      } else if (packet.stage->step_time < three_quarters) {
+      if (packet.stage->timer < quarter) {
+        alpha = NuSinApprox((i32)(packet.stage->timer / quarter * 16384.0f));
+      } else if (packet.stage->timer < three_quarters) {
         alpha = 1.0f;
       } else {
-        alpha = NuSinApprox(
-            (i32)((1.0f - (packet.stage->step_time - three_quarters) /
-                              (duration - three_quarters)) *
-                  16384.0f));
+        alpha =
+            NuSinApprox((i32)((1.0f - (packet.stage->timer - three_quarters) /
+                                          (duration - three_quarters)) *
+                              16384.0f));
       }
       f32 scale = g_unk00966b68 * alpha;
       DrawPanel3DObjectNoAlpha(g_unk00966b60, g_unk00966b64, 1.0f, scale, scale,
@@ -1935,8 +1841,8 @@ void DrawStatusScreen(void) {
                0.5f, 0.5f, 0, 255, 0, 255, (u8)(alpha * 128.0f));
     }
   draw_stages:
-    for (i32 i = 0; ((StatusStage64 *)g_unk00ad1880)[i].type != -1; i++) {
-      StatusStage64 *stage = &((StatusStage64 *)g_unk00ad1880)[i];
+    for (i32 i = 0; ((STATUS_STAGE_s *)g_unk00ad1880)[i].type != -1; i++) {
+      STATUS_STAGE_s *stage = &((STATUS_STAGE_s *)g_unk00ad1880)[i];
       if (stage->draw_callback != NULL) {
         if (stage == packet.stage) {
           packet.stage->draw_callback(packet.stage, &packet, 1);
@@ -1952,21 +1858,21 @@ void DrawStatusScreen(void) {
     if (packet.stage->type == 0xc) {
       alpha = 0.0f;
     } else if (packet.stage->type == 0xa) {
-      if (packet.stage->step_time < 1.0f) {
-        alpha = 1.0f - packet.stage->step_time;
+      if (packet.stage->timer < 1.0f) {
+        alpha = 1.0f - packet.stage->timer;
       } else {
         alpha = 0.0f;
       }
     } else if (packet.stage->type == 0x13) {
-      if (packet.stage->step == 0) {
+      if (packet.stage->state == 0) {
         alpha = 1.0f;
-      } else if (packet.stage->step_time < 1.0f) {
-        alpha = 1.0f - packet.stage->step_time;
+      } else if (packet.stage->timer < 1.0f) {
+        alpha = 1.0f - packet.stage->timer;
       } else {
-        f32 fade_start = packet.stage->f28 - 1.0;
-        if (packet.stage->step_time >= fade_start) {
-          alpha = (packet.stage->step_time - fade_start) /
-                  (packet.stage->f28 - fade_start);
+        f32 fade_start = packet.stage->duration - 1.0;
+        if (packet.stage->timer >= fade_start) {
+          alpha = (packet.stage->timer - fade_start) /
+                  (packet.stage->duration - fade_start);
         } else {
           alpha = 0.0f;
         }
@@ -2052,8 +1958,8 @@ void FUN_00650410(i32 choice) {
                       g_unk00ad18a8.challenge_state != 0 ||
                       g_unk00ad18a8.mission_state != 0)) {
     (*(StatusLevel64 **)&NewLData) = (StatusLevel64 *)Area_FindNextPlayLevel(
-        ((StatusArea64 *)ADataList)[((StatusArea64 *)g_unk00ad18a8.area)->index]
-            .level);
+        ((AREADATA_s *)ADataList)[((AREADATA_s *)g_unk00ad18a8.area)->index]
+            .levels[0]);
     ResetBits = 0xffffffbf;
     g_unk00aca570 = 1;
     FADETYPE fade;
@@ -2062,7 +1968,7 @@ void FUN_00650410(i32 choice) {
     NeedScreenGrab(1);
     FUN_005a57d0();
     if (g_unk00ad18a8.challenge_state != 0) {
-      InitChallenge(((StatusArea64 *)g_unk00ad18a8.area)->index);
+      InitChallenge(((AREADATA_s *)g_unk00ad18a8.area)->index);
     }
     if (g_unk00ad18a8.mission_state != 0) {
       InitMission(MissionSys, MissionSys->active_mission->index);
@@ -2073,9 +1979,9 @@ void FUN_00650410(i32 choice) {
     if ((g_unk00ad18a8.flag_bits & 0x40) == 0) {
       g_unk00acb6e0 = (LEVELDATA_s *)((*(StatusLevel64 **)&NewLData));
     }
-    (*(StatusLevel64 **)&NewLData) =
-        &((StatusLevel64 *)LDataList)[((StatusArea64 *)ADataList)[next].level];
-    if ((((StatusArea64 *)ADataList)[next].flags & 2) != 0) {
+    (*(StatusLevel64 **)&NewLData) = &(
+        (StatusLevel64 *)LDataList)[((AREADATA_s *)ADataList)[next].levels[0]];
+    if ((((AREADATA_s *)ADataList)[next].flags & 2) != 0) {
       g_unk00a97d5c = 1;
     } else {
       g_unk009ca990 = 1;
@@ -2084,7 +1990,7 @@ void FUN_00650410(i32 choice) {
       }
     }
   } else if ((g_unk00ad18a8.flag_bits & 0x400) != 0 ||
-             (((((StatusArea64 *)g_unk00ad18a8.area)->flags & 4) != 0 ||
+             (((((AREADATA_s *)g_unk00ad18a8.area)->flags & 4) != 0 ||
                next == -1) &&
               (g_unk00ad18a8.flag_bits & 0x40) == 0)) {
     g_unk00acb6e0 = (LEVELDATA_s *)((*(StatusLevel64 **)&NewLData));
@@ -2096,7 +2002,7 @@ void FUN_00650410(i32 choice) {
          g_unk009638ac)(((StatusWorld64 *)WORLD)->f12c);
   }
   if ((*(StatusLevel64 **)&NewLData)->area != -1 &&
-      (((StatusArea64 *)ADataList)[(*(StatusLevel64 **)&NewLData)->area].flags &
+      (((AREADATA_s *)ADataList)[(*(StatusLevel64 **)&NewLData)->area].flags &
        0x40) != 0 &&
       g_unk00ad18a8.mission_state != 0 && MissionSys->active_mission != 0) {
     g_unk009638a0 = MissionSys->active_mission->index;
@@ -2112,16 +2018,16 @@ void FUN_00650410(i32 choice) {
 
 void Unk_006506b0(void) {}
 
-void FUN_006506c0(Unk0064cdd0Entry *entry, u32 *src) {
+void FUN_006506c0(STATUS_STAGE_s *entry, u32 *src) {
   g_unk00ad1880 = entry;
   g_unk00ad18a8.lsw_packet = (void *)src[0];
-  g_unk00ad18a8.init_callback = (i32 (*)(void *, StatusPacket64d2c0 *))src[1];
+  g_unk00ad18a8.init_callback = (i32 (*)(void *, STATUSPACKET_s *))src[1];
   g_unk00ad18a8.callback_08 = (void *)src[2];
   g_unk00ad18a8.callback_0c = (void *)src[3];
-  g_unk00ad18a8.callback_10 = (void *)src[4];
-  g_unk00ad18a8.area_callback = (void (*)(StatusAreaData64d2c0 *))src[5];
-  g_unk00ad18a8.completed_callback = (void (*)(StatusPacket64d2c0 *))src[6];
-  g_unk00ad18a8.final_callback = (void (*)(StatusPacket64d2c0 *))src[7];
+  g_unk00ad18a8.draw_background_callback = (void (*)(STATUSPACKET_s *))src[4];
+  g_unk00ad18a8.area_callback = (void (*)(AREADATA_s *))src[5];
+  g_unk00ad18a8.completed_callback = (void (*)(STATUSPACKET_s *))src[6];
+  g_unk00ad18a8.final_callback = (void (*)(STATUSPACKET_s *))src[7];
   g_unk00ad18a8.f74 = ((f32 *)src)[8];
 }
 
@@ -2137,16 +2043,10 @@ struct StatusWorldMiniKitSets64 {
   StatusMiniKitSet64 minikit[1];
 };
 float NuFmod(float a, float b);
-struct Unk47e300Player;
 
-struct Unk00650720Obj {
-  u8 pad0[0x84];
-  u8 type; // 0x84
-};
-
-void FUN_00650720(Unk00650720Obj *o) {
+void FUN_00650720(AREADATA_s *o) {
   if (((u8 *)Game_AreaSave) != 0 && o != 0 && EPISODECOUNT > 0 &&
-      EDataList[0].area_ids[0] == o->type) {
+      EDataList[0].area_ids[0] == o->index) {
     for (i32 i = 1; i < EPISODECOUNT; i++) {
       ((u8 *)Game_AreaSave)[EDataList[i].area_ids[0] * 12 + 2] = 1;
     }
@@ -2154,9 +2054,7 @@ void FUN_00650720(Unk00650720Obj *o) {
 }
 
 void FUN_00650790(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale,
-                  i32 max_pieces, Unk47e300Player *player, f32 phase,
-                  i32 area) {
-  StatusPacket64 *packet = (StatusPacket64 *)player;
+                  i32 max_pieces, STATUSPACKET_s *packet, f32 phase, i32 area) {
   if (((StatusWorldMiniKitSets64 *)WORLD)->minikit[area].scene == 0 ||
       ((StatusWorldMiniKitSets64 *)WORLD)->minikit[area].pieces == 0) {
     return;
@@ -2189,7 +2087,7 @@ void FUN_00650790(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale,
     offset.z += NuSinApprox((i32)(phase * 32768.0)) * g_unk00966b74;
     break;
   }
-  for (i32 index = 0; index < packet->minikit_count; index++) {
+  for (i32 index = 0; index < packet->fc4; index++) {
     if (index >=
             ((StatusWorldMiniKitSets64 *)WORLD)->minikit[area].piece_count ||
         index >= max_pieces) {
@@ -2308,7 +2206,7 @@ extern u32 g_unk0095f740;
 extern u32 g_unk0095f744;
 extern u32 g_unk0095f778;
 extern u32 g_unk0095f728;
-struct Unk432ff0Stage;
+struct STATUS_STAGE_s;
 extern f32 STATSPOSY;
 extern f32 g_unk0094380c;
 extern i32 Text_Language;
@@ -2316,19 +2214,13 @@ f32 SeekLinearF(f32 current, f32 target, f32 step);
 void FUN_00650410(i32 a);
 void Unk_UpdateAllRumble();
 
-struct StatusStage650df0 {
-  u8 pad0[4];
-  void (*update)(StatusStage650df0 *stage, void *packet, f32 elapsed);
-  void (*skip)(StatusStage650df0 *stage, void *packet);
-};
-
 void UpdateStatusScreen(void) {
   f32 elapsed = FRAMETIME;
   i32 select = 0;
   i32 up = 0;
   i32 down = 0;
   i32 player;
-  StatusStage650df0 *stage;
+  STATUS_STAGE_s *stage;
   if (g_unk0085ad44 != 0) {
     (*(i32 *)&NewLData) = (i32)TITLES_LDATA;
   }
@@ -2414,20 +2306,20 @@ void UpdateStatusScreen(void) {
          (GamePad[1].buttons_pressed & button) != 0) ||
         (g_unk00ad18a8.flag_bits & 2) != 0) {
       if ((g_unk00ad18a8.flag_bits & 0x2000) == 0) {
-        stage = (StatusStage650df0 *)g_unk00ad18a8.stage;
-        if (stage != NULL && stage->skip != NULL) {
-          stage->skip(stage, &g_unk00ad18a8);
+        stage = (STATUS_STAGE_s *)g_unk00ad18a8.stage;
+        if (stage != NULL && stage->skip_callback != NULL) {
+          stage->skip_callback(stage, &g_unk00ad18a8);
         }
       }
     }
   }
   g_unk00ad1270 = 0;
-  stage = (StatusStage650df0 *)g_unk00ad18a8.stage;
-  if (stage != NULL && stage->update != NULL) {
+  stage = (STATUS_STAGE_s *)g_unk00ad18a8.stage;
+  if (stage != NULL && stage->update_callback != NULL) {
     if ((g_unk00ad18a8.flag_bits & 0x2000) != 0) {
-      stage->update(stage, &g_unk00ad18a8, 0.0f);
+      stage->update_callback(stage, &g_unk00ad18a8, 0.0f);
     } else {
-      stage->update(stage, &g_unk00ad18a8, elapsed);
+      stage->update_callback(stage, &g_unk00ad18a8, elapsed);
     }
   }
   if (g_unk00ad1270 != 0) {

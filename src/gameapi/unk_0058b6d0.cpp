@@ -35,6 +35,7 @@ void FUN_006eb080(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3,
 #include "../nu2api/numath/nuvec_api.h"
 #include "../nu2api/numath/nuvecclass_unk.h"
 #include "basething_unk.h"
+#include "rtl_unk.h"
 #include <float.h>
 #include <new>
 #include <stddef.h>
@@ -73,52 +74,6 @@ typedef struct BURN_SET {          // size 0x564
   f32 default_falloff;             // 0x55c
   i32 loaded;                      // 0x560
 } BURN_SET;
-// TCS layout, from saga-pc legoapi/render/core/rtl.h
-typedef struct RTL_LIGHT { // size 0x8c
-  NUVEC position;          // 0x00
-  NUVEC direction;         // 0x0c
-  NUVEC ambient;           // 0x18
-  NUVEC colour;            // 0x24
-  NUVEC secondary_colour;  // 0x30
-  f32 inner_radius;        // 0x3c
-  f32 outer_radius;        // 0x40
-  f32 parameters[4];       // 0x44
-  f32 phase_timer;         // 0x54
-  u8 type;                 // 0x58
-
-  union { // size 0x1
-    u8 flags;
-
-    struct {                 // size 0x1
-      u8 disabled : 1;       // 0x59:0
-      u8 cast_shadow : 1;    // 0x59:1
-      u8 has_specular : 1;   // 0x59:2
-      u8 reserved_flags : 5; // 0x59:3
-    };
-  }; // 0x59
-
-  i16 pitch;                      // 0x5a
-  i16 yaw;                        // 0x5c
-  i16 association_mask;           // 0x5e
-  i16 exclusion_mask;             // 0x60
-  u8 unknown_62[2];               // 0x62
-  f32 blend_period;               // 0x64
-  u16 user_id;                    // 0x68
-  i16 uid;                        // 0x6a
-  f32 intensity;                  // 0x6c
-  f32 blend_rate;                 // 0x70
-  f32 blend;                      // 0x74
-  u8 group_id;                    // 0x78
-  i8 next_index;                  // 0x79
-  i8 previous_index;              // 0x7a
-  i8 modifier;                    // 0x7b
-  struct RTL_LIGHT *chain_lights; // 0x7c
-  i16 led_file;
-  /* Placeable::CurrentLedFile when the editor creates it */ // 0x80
-  u8 unknown_82[2];                                          // 0x82
-  f32 cone_cosine;                                           // 0x84
-  u8 unknown_88[4];                                          // 0x88
-} RTL_LIGHT;
 // TCS layout, from saga-pc legoapi/render/core/rtl.h
 typedef struct rtl_fog_migration_s { // size 0x4c
   f32 start;                         // 0x00
@@ -1410,43 +1365,6 @@ RTL_FOG_MIGRATION *fogAlloc(void) {
   return NULL;
 }
 
-typedef struct RTL_DATA {                  // size 0x2ec
-  struct RTL_LIGHT *directional_lights[3]; // 0x000
-  f32 directional_strengths[3];            // 0x00c
-  struct RTL_LIGHT *ambient_lights[3];     // 0x018
-  f32 ambient_strengths[3];                // 0x024
-  struct RTL_LIGHT *anti_lights[3];        // 0x030
-  f32 anti_strengths[3];                   // 0x03c
-  i32 anti_light_count;                    // 0x048
-  struct RTL_LIGHT *point_lights[5];       // 0x04c
-  f32 point_strengths[5];                  // 0x060
-  i32 point_light_count;                   // 0x074
-  struct RTL_LIGHT *spot_lights[1];        // 0x078
-  f32 spot_strengths[1];                   // 0x07c
-  i32 spot_light_count;                    // 0x080
-  struct RTL_LIGHT *cached_light;          // 0x084
-  NUVEC shadow_direction;                  // 0x088
-  f32 cached_value;                        // 0x094
-  NUVEC previous_shadow_direction;         // 0x098
-  f32 previous_shadow_value;               // 0x0a4
-  f32 shadow_blend;                        // 0x0a8
-  u16 cached_light_uid;                    // 0x0ac
-  u16 unknown_ae;                          // 0x0ae
-  NUVEC intensity_vectors[3];              // 0x0b0
-  NUVEC direction[3];                      // 0x0d4
-  NUVEC ambient;                           // 0x0f8
-  NUVEC point_colours[5];                  // 0x104
-  NUVEC4 point_positions[5];               // 0x140
-  NUVEC spot_colours[1];                   // 0x190
-  NUVEC4 spot_positions[1];                // 0x19c
-  NUVEC4 spot_directions[1];               // 0x1ac
-  u32 unknown_1bc[0x44];                   // 0x1bc
-  NUVEC blended_shadow_direction;          // 0x2cc
-  f32 blended_shadow_value;                // 0x2d8
-  NUVEC specular_direction;                // 0x2dc
-  f32 specular_value;                      // 0x2e8
-} RTL_DATA;
-
 struct Unk0058b970Elem {
   char d[0x4c];
 };
@@ -2116,24 +2034,6 @@ void Unk_0058cbe0(i32 v) { g_unk00a3748c = v; }
 
 void Unk_0058cbf0(void) {}
 
-struct RtlSrchView {
-  u32 pad0[0x68 / 4];
-  u16 pad0b;
-  u16 f6a;
-  u32 pad1[(0x84 - 0x6c) / 4];
-  void *f84;
-  NUVEC f88;
-  f32 f94;
-  NUVEC f98;
-  f32 fa4;
-  f32 fa8;
-  u16 fac;
-  u16 pad4b;
-  u32 pad4[(0x2cc - 0xb0) / 4];
-  NUVEC f2cc;
-  f32 f2d8;
-  u32 pad5[(0x2ec - 0x2dc) / 4];
-};
 void rtlResetEx(char *o, i32 flag);
 static void FUN_0058cc00(RTL_SET *set, RTL_DATA *data, NUVEC *position,
                          NUMTX *view, NUMTX *projection, i32 identity,
@@ -2446,91 +2346,98 @@ static void FUN_0058cc00(RTL_SET *set, RTL_DATA *data, NUVEC *position,
 f32 NuRandFloat(void);
 
 // from saga-pc gameapi/rtl.cpp (rtlCalcShadow)
-static void FUN_0058dad0(RtlSrchView *data) {
-  if (data->f84 != 0 && g_unk00a37484 != 0.0f &&
-      (*((u8 *)data->f84 + 0x58) == 3 || *((u8 *)data->f84 + 0x58) == 8)) {
-    data->f88.x += (NuRandFloat() - 0.5) * g_unk0095e23c.x;
-    data->f88.y += (NuRandFloat() - 0.5) * g_unk0095e23c.y;
-    data->f88.z += (NuRandFloat() - 0.5) * g_unk0095e23c.z;
+static void FUN_0058dad0(RTL_DATA *data) {
+  if (data->cached_light != 0 && g_unk00a37484 != 0.0f &&
+      (data->cached_light->type == 3 || data->cached_light->type == 8)) {
+    data->shadow_direction.x += (NuRandFloat() - 0.5) * g_unk0095e23c.x;
+    data->shadow_direction.y += (NuRandFloat() - 0.5) * g_unk0095e23c.y;
+    data->shadow_direction.z += (NuRandFloat() - 0.5) * g_unk0095e23c.z;
   }
 
-  if (data->f94 != 0.0f) {
-    NuVecNorm((nuvec_s *)&data->f88, (nuvec_s *)&data->f88);
+  if (data->cached_value != 0.0f) {
+    NuVecNorm((nuvec_s *)&data->shadow_direction,
+              (nuvec_s *)&data->shadow_direction);
   }
 
-  if (data->fa8 != 0.0f) {
-    if (data->fa8 == 1.0f) {
-      data->f98 = data->f2cc;
-      data->fa4 = data->f2d8;
-      data->fa8 = 0.999f;
+  if (data->shadow_blend != 0.0f) {
+    if (data->shadow_blend == 1.0f) {
+      data->previous_shadow_direction = data->blended_shadow_direction;
+      data->previous_shadow_value = data->blended_shadow_value;
+      data->shadow_blend = 0.999f;
     }
 
-    if (data->f98.x == 0.0f && data->f98.y == 0.0f && data->f98.z == 0.0f) {
-      data->f2cc = data->f88;
+    if (data->previous_shadow_direction.x == 0.0f &&
+        data->previous_shadow_direction.y == 0.0f &&
+        data->previous_shadow_direction.z == 0.0f) {
+      data->blended_shadow_direction = data->shadow_direction;
     } else {
-      NuVecLerp((nuvec_s *)&data->f2cc, (nuvec_s *)&data->f98,
-                (nuvec_s *)&data->f88, data->fa8);
+      NuVecLerp((nuvec_s *)&data->blended_shadow_direction,
+                (nuvec_s *)&data->previous_shadow_direction,
+                (nuvec_s *)&data->shadow_direction, data->shadow_blend);
     }
-    NuVecNorm((nuvec_s *)&data->f2cc, (nuvec_s *)&data->f2cc);
-    data->f2d8 = data->fa4 * data->fa8 + (1.0f - data->fa8) * data->f94;
-    data->fa8 = 0.0f > data->fa8 - g_unk00a37484 * g_unk0095e238
-                    ? 0.0f
-                    : data->fa8 - g_unk00a37484 * g_unk0095e238;
+    NuVecNorm((nuvec_s *)&data->blended_shadow_direction,
+              (nuvec_s *)&data->blended_shadow_direction);
+    data->blended_shadow_value =
+        data->previous_shadow_value * data->shadow_blend +
+        (1.0f - data->shadow_blend) * data->cached_value;
+    data->shadow_blend =
+        0.0f > data->shadow_blend - g_unk00a37484 * g_unk0095e238
+            ? 0.0f
+            : data->shadow_blend - g_unk00a37484 * g_unk0095e238;
   } else {
-    data->f2cc = data->f88;
-    data->f2d8 = data->f94;
+    data->blended_shadow_direction = data->shadow_direction;
+    data->blended_shadow_value = data->cached_value;
   }
 }
 
-void rtlApplySetScale(void *a, RtlSrchView *p, void *c, i32 d, void *e, f32 f,
+void rtlApplySetScale(void *a, RTL_DATA *p, void *c, i32 d, void *e, f32 f,
                       i32 g) {
-  RtlSrchView buf;
+  RTL_DATA buf;
   NuTimeBarSlotBegin(0, 6, (i32) "RTL srch");
   if (p == 0) {
     p = &buf;
     rtlResetEx((char *)p, 1);
   } else {
     rtlResetEx((char *)p, 0);
-    if (p->f84 != 0 && ((RtlSrchView *)p->f84)->f6a != p->fac) {
-      p->f84 = 0;
-      p->f94 = 0.0f;
-      p->fac = 0;
+    if (p->cached_light != 0 && p->cached_light->uid != p->cached_light_uid) {
+      p->cached_light = 0;
+      p->cached_value = 0.0f;
+      p->cached_light_uid = 0;
     }
   }
   if (rtl_dynamic_pool != 0 && g_unk_0095e230 != 0) {
-    FUN_0058cc00(0, (RTL_DATA *)p, (NUVEC *)c, 0, 0, (i32)e, 0, g);
+    FUN_0058cc00(0, p, (NUVEC *)c, 0, 0, (i32)e, 0, g);
   }
   if (a != 0) {
-    FUN_0058cc00((RTL_SET *)a, (RTL_DATA *)p, (NUVEC *)c, 0, 0, (i32)e, 0, g);
+    FUN_0058cc00((RTL_SET *)a, p, (NUVEC *)c, 0, 0, (i32)e, 0, g);
   }
-  rtlCalcLights((NUVEC *)c, (NUMTX *)d, f, (RTL_DATA *)p);
+  rtlCalcLights((NUVEC *)c, (NUMTX *)d, f, p);
   FUN_0058dad0(p);
   NuTimeBarSlotEnd(0, 6);
 }
 
-void FUN_0058dde0(void *a, RtlSrchView *p, NUMTX *d, NUMTX *e, void *mtx,
+void FUN_0058dde0(void *a, RTL_DATA *p, NUMTX *d, NUMTX *e, void *mtx,
                   void *identity, f32 scale, i32 h) {
-  RtlSrchView buf;
+  RTL_DATA buf;
   NuTimeBarSlotBegin(0, 6, (i32) "RTL srch");
   if (p == 0) {
     p = &buf;
     rtlResetEx((char *)p, 1);
   } else {
     rtlResetEx((char *)p, 0);
-    if (p->f84 != 0 && ((RtlSrchView *)p->f84)->f6a != p->fac) {
-      p->f84 = 0;
-      p->f94 = 0.0f;
-      p->fac = 0;
+    if (p->cached_light != 0 && p->cached_light->uid != p->cached_light_uid) {
+      p->cached_light = 0;
+      p->cached_value = 0.0f;
+      p->cached_light_uid = 0;
     }
   }
   if (rtl_dynamic_pool != 0 && g_unk_0095e230 != 0) {
-    FUN_0058cc00(0, (RTL_DATA *)p, 0, d, e, (i32)identity, 1, h);
+    FUN_0058cc00(0, p, 0, d, e, (i32)identity, 1, h);
   }
   if (a != 0) {
-    FUN_0058cc00((RTL_SET *)a, (RTL_DATA *)p, 0, d, e, (i32)identity,
-                 g_unk00a3748c, h);
+    FUN_0058cc00((RTL_SET *)a, p, 0, d, e, (i32)identity, g_unk00a3748c, h);
   }
-  rtlCalcLights(NULL, (NUMTX *)mtx, scale, (RTL_DATA *)p);
+  rtlCalcLights(NULL, (NUMTX *)mtx, scale, p);
   FUN_0058dad0(p);
   NuTimeBarSlotEnd(0, 6);
 }
@@ -2558,7 +2465,7 @@ i32 FUN_0058df00(void *a, Unk58df00View *p, void *obj, void *v) {
   i32 hit = 0;
   rtlResetEx((char *)p, 1);
   if (a != 0) {
-    rtlApplySetScale(a, (RtlSrchView *)p, v, 0, (void *)-1, 1.0f, 0);
+    rtlApplySetScale(a, (RTL_DATA *)p, v, 0, (void *)-1, 1.0f, 0);
     if (p->o0 != 0 && p->o0->kind != 3 && p->o0->kind != 8) {
       p->dirs[0].x = 0.0f;
       p->dirs[0].y = 0.0f;

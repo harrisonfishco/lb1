@@ -59,7 +59,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern struct apicharactermodellist_s *CurrentStoryCList;
+extern struct APICHARACTERMODELLIST_s *CurrentStoryCList;
 
 extern "C++" i32 Unk_0065c4c0(char *obj);
 
@@ -2224,8 +2224,8 @@ i32 NuSpecialExistsFn(nuhspecial_s *special);
 i32 GizmoGetOutput(GIZMOSYS_s *sys, GIZMO_s *gizmo, i32 output, i32 a);
 i32 GizmoGetVisibility(GIZMOSYS_s *sys, GIZMO_s *gizmo);
 
-Unk_WorldInfo5220Entry *GizmoPickup_FindByName(WORLDINFO_s *world, char *name);
-i32 GizmoPickup_BeenTurnedOn(Unk_WorldInfo5220Entry *pickup);
+GIZMOPICKUP_s *GizmoPickup_FindByName(WORLDINFO_s *world, char *name);
+i32 GizmoPickup_BeenTurnedOn(GIZMOPICKUP_s *pickup);
 
 extern i32 radios_playing;
 
@@ -2348,8 +2348,7 @@ static void *Condition_BeenToLevelInit(AISYS_s *system, char *arg,
   return (void *)-1;
 }
 
-struct GRVLevelEnt;
-extern GRVLevelEnt *LevelProgressData;
+extern struct LEVELPROGRESS_s *LevelProgressData;
 
 static f32 Condition_BeenToLevel(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                  AIPACKET_s *packet, char *str,
@@ -3653,7 +3652,7 @@ static f32 Condition_PickupBeenTurnedOn(AISYS_s *sys,
                                         AIPACKET_s *packet, char *str,
                                         void *argument) {
   if (argument != NULL)
-    return (f32)GizmoPickup_BeenTurnedOn((Unk_WorldInfo5220Entry *)argument);
+    return (f32)GizmoPickup_BeenTurnedOn((GIZMOPICKUP_s *)argument);
   return 0.0f;
 }
 
@@ -14431,13 +14430,13 @@ static i32 Action_GizmoSetVisibility(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-struct Unk_WorldInfo5220Entry;
-void GizmoPickup_TurnOnPickup(Unk_WorldInfo5220Entry *pickup, i32 on);
+struct GIZMOPICKUP_s;
+void GizmoPickup_TurnOnPickup(GIZMOPICKUP_s *pickup, i32 on);
 
 static i32 Action_TurnOnPickup(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                AIPACKET_s *packet, char **args, int argc,
                                int flags, f32 time) {
-  Unk_WorldInfo5220Entry *pickup = 0;
+  GIZMOPICKUP_s *pickup = 0;
   i32 on = 1;
   if (flags != 0) {
     for (i32 i = 0; i < argc; i++) {

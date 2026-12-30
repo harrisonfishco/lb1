@@ -4,8 +4,8 @@
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gameobject_unk.h"
+#include "../gameapi/menu_unk.h"
 #include "../gameapi/menuinfo_unk.h"
-#include "../gameapi/menuview_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "worldinfo_unk.h"
@@ -22,7 +22,7 @@ extern i32 MenuA;
 void _DrawMenuEntryEx(struct menu_s *, char *, u8);
 
 __declspec(noinline) void GameDrawMenuEntry(struct menu_s *menu_, char *text) {
-  MENU_s *menu = (MENU_s *)menu_;
+  menu_s *menu = (menu_s *)menu_;
   if (Paused != 0) {
     dme_align = PauseMenus_Align;
     menu->draw_x = PauseMenus_X;

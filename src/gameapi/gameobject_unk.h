@@ -1040,8 +1040,9 @@ struct PART_s {
   u8 surface219; // 0x219, terrain surface hit (0x1c = kill)
   u8 b21a;       // 0x21a, PartDraw_Flickerer: bits 0 and 1
   u8 pad21b;
-  f32 item_lifetime; // 0x21c
-  u8 pad220[0x228 - 0x220];
+  f32 item_lifetime;                    // 0x21c
+  struct GIZMOBLOWUP_s *carried_blowup; // 0x220, dropped by a grabber
+  u8 pad224[0x228 - 0x224];
   i32 force_flags; // 0x228
   union {
     f32 reflection_height; // 0x22c

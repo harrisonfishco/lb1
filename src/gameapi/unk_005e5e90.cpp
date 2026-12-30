@@ -47,10 +47,6 @@ static f32 HairMovementRestAngle = 0.0f;
 
 struct GameObject_s;
 
-struct HeadCharInfo {
-  u32 pad0[2];
-  u64 flags; // 0x08
-};
 extern struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
 
@@ -579,8 +575,7 @@ static void HeadMovementOrdinary(GameObject_s *object) {
 
 void HeadMovement(GameObject_s *object_) {
   GameObject_s *object = (GameObject_s *)object_;
-  if ((((HeadCharInfo *)CInfo)[object->character_context].flags & 0x200000) !=
-      0) {
+  if ((CInfo[object->character_context].flags & 0x200000) != 0) {
     return;
   }
   if ((object->p54->game_character->flags148 & 0x400) != 0) {

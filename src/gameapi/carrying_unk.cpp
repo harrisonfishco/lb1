@@ -314,12 +314,12 @@ void CollectAllMiniKits(AREASAVE_s *save, u8 *count) {
     for (i32 i = 0; i < AREACOUNT; i++) {
       if (((AreaData006477f0 *)ADataList)[i].flags & 0x10) {
         save[i].minikit_complete = 1;
-        save[i].pad_0x4[1] = 10;
+        save[i].minikit_count = 10;
         if (count != NULL) {
-          save[i].pad_0x4[0] = *count;
+          save[i].minikit_order = *count;
           *count += 1;
         } else {
-          save[i].pad_0x4[0] = 0;
+          save[i].minikit_order = 0;
         }
       }
     }
@@ -410,12 +410,6 @@ void DrawMiniKitCount(f32 time, f32 scale, i32 amount, i32 total) {
          127);
 }
 
-struct Unk00647eb0Msg {
-  char pad0[0xe2];
-  u16 fe2;
-  char pade4[0xfa - 0xe4];
-  u16 ffa;
-};
 int FindGameMsgs(int type, int unused, int clear, int player,
                  GAMEMESSAGE_s *exclude, GAMEMESSAGE_s **out);
 
@@ -445,18 +439,10 @@ extern i32 g_unk00aca42c;
 extern i32 g_unk00aca434;
 extern i32 g_unk00aca438;
 
-struct Unk00647c10Msg {
-  char pad0[0xe0];
-  u16 pitch;            // 0xe0
-  u16 angle;            // 0xe2
-  u16 roll;             // 0xe4
-  char pade6[2];        // 0xe6
-  nuhspecial_s special; // 0xe8
-};
-
-void FUN_00647c10(Unk00647c10Msg *msg, NUVEC *pos, f32 scale) {
+void FUN_00647c10(GAMEMESSAGE_s *msg, NUVEC *pos, f32 scale) {
   DrawPanel3DObjectNoAlpha(pos->x, pos->y, pos->z, scale, scale, scale,
-                           msg->pitch, msg->angle, msg->roll, &msg->special, 2);
+                           msg->rotation_x, msg->rotation_y, msg->rotation_z,
+                           &msg->special, 2);
   i32 id = g_unk009631c4;
   if (id != -1 && WORLD->lev_objs[id].active != 0) {
     DrawPanel3DObjectNoAlpha(
@@ -473,13 +459,8 @@ void FUN_00647c10(Unk00647c10Msg *msg, NUVEC *pos, f32 scale) {
   }
 }
 
-struct Unk00647dd0Msg {
-  char pad0[0xe6];
-  u16 icon;
-};
-
 // from saga-pc legoapi/minikits.cpp (MiniKit_GameMsg_End)
-void MiniKit_End(Unk00647dd0Msg *message) {
+void MiniKit_End(GAMEMESSAGE_s *message) {
   MiniKitScale = 2.0f;
   if (WorldInfo_CurrentlyActive()->area != NULL && (i16)message->icon != -1) {
     if ((i16)message->icon == g_unk009631c0) {
@@ -501,12 +482,12 @@ void MiniKit_End(Unk00647dd0Msg *message) {
 }
 
 void FUN_00647eb0(void) {
-  Unk00647eb0Msg *msgs[0x80];
+  GAMEMESSAGE_s *msgs[0x80];
   i32 n = FindGameMsgs(5, 0, 0, -1, 0, (GAMEMESSAGE_s **)msgs);
   for (i32 i = 0; i < n; i++) {
-    msgs[i]->fe2 =
+    msgs[i]->rotation_y =
         (u16)(i32)(NuFmod(g_unk00a95ff0.time_elapsed, 4.0f) * 0.25 * 65536.0);
-    msgs[i]->ffa = 0;
+    msgs[i]->rotation_speed = 0;
   }
 }
 

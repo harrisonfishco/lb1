@@ -10,6 +10,7 @@
 #include "emptystring_unk.h"
 #include "gameobject_unk.h"
 #include "gizmo_unk.h"
+#include "securitydoortype_unk.h"
 #include "timer_unk.h"
 // The rest of this TU is the Mac's SecurityDoor file (SecurityDoors_Load ..
 // SecurityDoors_RegisterGizmo 0x62bd30); callbacks named by their
@@ -21,11 +22,6 @@
 #include "gamecharacterdata_unk.h"
 #include <stddef.h>
 #include <string.h>
-
-typedef struct SECURITYDOORTYPE_s {
-  char *name;
-  u8 pad4[0x8c - 4];
-} SECURITYDOORTYPE;
 
 i32 g_unk00964b04 = -1;
 char *SecurityDoor_OutputName = "Opened";
@@ -85,7 +81,7 @@ void SecurityDoorType_SetTable(SECURITYDOORTYPE *types) {
     i32 i = 0;
     if (types->name != 0) {
       do {
-        if (types[i].pad4[0x44 - 4] & 2) {
+        if (types[i].type_flags & 2) {
           g_unk00964b04 = i;
           return;
         }
@@ -1273,7 +1269,7 @@ static i32 FUN_0062b540(SecDoorView_0062b540 *door, SecObj_0062b540 *a,
 
 static i32 FUN_0062b680(SecPlayer_0062b680 *pl, SecDoorView_0062b680 *door) {
   signed char t = door->type;
-  if (SecurityDoorTypes[t].pad4[0] != 0) {
+  if ((u8)SecurityDoorTypes[t].unk04 != 0) {
     SecChar_0062b680 *c = pl->l54->ch;
     if ((c->flags & 0x2000000) == 0 && c->c235 != t) {
       SecLink_0062b680 *l = pl->l1574;

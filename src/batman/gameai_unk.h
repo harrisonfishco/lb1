@@ -8,15 +8,10 @@
 #include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/numath/nuvec.h"
+#include "levelscriptprocess_unk.h"
 
 struct nugscn_s;
 struct GameObject_s;
-
-// TCS layout, from saga-pc legoapi/characters/core/characters.h
-typedef struct apicharactermodellist_s { // size 0x4
-  i16 model_id;                          // 0x0
-  i16 count;                             // 0x2
-} APICHARACTERMODELLIST;
 
 struct UnkAIArea {
   u8 pad[0x10];
@@ -114,10 +109,3 @@ struct Ai447fb0Controller {
 };
 
 // WORLDINFO_s+0x2c00 entry.
-struct LEVELSCRIPTPROCESS_s {
-  char name[0x10]; // 0x00
-  union {
-    AISCRIPTPROCESS_s processor; // 0x10
-    u8 pad10[0xcc];
-  };
-};

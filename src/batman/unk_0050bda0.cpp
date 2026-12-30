@@ -1044,10 +1044,11 @@ f32 SeekLinearF(f32 current, f32 target, f32 step);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix,
               i32 include_instance_translation);
-void *AddGameMessage(char *text, nuvec_s *position, f32 scale,
-                     nuvec_s *target_position, f32 target_scale,
-                     unsigned char red, unsigned char green, unsigned char blue,
-                     u32 flags, f32 duration);
+struct GAMEMESSAGE_s *AddGameMessage(char *text, nuvec_s *position, f32 scale,
+                                     nuvec_s *target_position, f32 target_scale,
+                                     unsigned char red, unsigned char green,
+                                     unsigned char blue, u32 flags,
+                                     f32 duration);
 struct GAMEANIMSET_s;
 i32 GameAnimSet_PlayToFrame(GAMEANIMSET_s *set, f32 target, f32 a, f32 b);
 struct GAMEANIMSET_s;

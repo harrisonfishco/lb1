@@ -94,8 +94,7 @@ struct GameObject_s;
 extern GameObject_s *Player[8];
 extern i32 PlayerID[2];
 extern i32 g_unk009c5870;
-struct Hub4988f0Obj;
-extern Hub4988f0Obj *g_unk00acb6c8;
+extern struct HUBEPISODEINFO_s *g_unk00acb6c8;
 
 i32 GetMenuID();
 i32 MenuHasParentWithId(i32 id);

@@ -14,6 +14,7 @@ void Unk_006bec20(void) {}
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
+#include "menuoptions_unk.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -171,13 +172,6 @@ struct MenuFlagsView2 {
 };
 
 int MenuFlagsView2::Check() { return b && a; }
-
-struct Unk6befa0 {
-  i32 f0, f4, f8, fc, f10, f14, f18, f1c, f20, f24;
-  void Fill();
-  void Apply();
-  bool Differs();
-};
 
 struct Unk_005329c0 {
   i32 FUN_005329c0();

@@ -19,11 +19,11 @@ struct GAMECAMERA_s;
 struct GIZTORPMACHINESYS_s;
 
 // 0x2c-byte entries of the list at WORLDINFO_s+0x5220.
-struct Unk_WorldInfo5220Entry { // GIZMOPICKUP_s
-  char name[8];                 // 0x00
-  nuvec_s position;             // 0x08
-  char type_code;               // 0x14
-  u8 b15;                       // 0x15, bit 1: add as a gizmo
+struct GIZMOPICKUP_s { // GIZMOPICKUP_s
+  char name[8];        // 0x00
+  nuvec_s position;    // 0x08
+  char type_code;      // 0x14
+  u8 b15;              // 0x15, bit 1: add as a gizmo
   u8 b16;
   u8 b17; // 0x17
   union {
@@ -49,9 +49,9 @@ struct Unk_WorldInfo5220Entry { // GIZMOPICKUP_s
 };
 
 struct Unk_WorldInfo5220 {
-  Unk_WorldInfo5220Entry *list;      // 0x00
-  Unk_WorldInfo5220Entry *temp_list; // 0x04
-  i32 count;                         // 0x08
+  GIZMOPICKUP_s *list;      // 0x00
+  GIZMOPICKUP_s *temp_list; // 0x04
+  i32 count;                // 0x08
   u8 padc[0x10 - 0xc];
   i32 f10;           // 0x10
   f32 draw_distance; // 0x14
@@ -97,8 +97,9 @@ struct WORLDINFO_s {
   u8 pad296c[0x2974 - 0x296c];
   i32 i2974;         // 0x2974
   void *icons_scene; // 0x2978
-  u8 pad5[0x29cc - 0x297c];
-  struct SOCKSYS_s *sock_sys;                // 0x29cc
+  u8 pad5[0x29c8 - 0x297c];
+  struct MINIKIT **minikits;  // 0x29c8, one per area, for the hub
+  struct SOCKSYS_s *sock_sys; // 0x29cc
   struct Unk_WorldApiObjSys *api_object_sys; // 0x29d0, APIOBJECTSYS_s
   u8 room_visibility_flag;                   // 0x29d4
   u8 rooms_visible[0x100];                   // 0x29d5
@@ -120,7 +121,8 @@ struct WORLDINFO_s {
   u16 sfx_bits[100]; // 0x2b20
   u8 pad2be8[0x2bec - 0x2be8];
   struct CHARPLATFORMSYS_s *char_platform_sys; // 0x2bec
-  u8 pad7b[0x2bf8 - 0x2bf0];
+  struct HubMiniKit *hub_minikits;             // 0x2bf0, one per area
+  u8 pad7b[0x2bf8 - 0x2bf4];
   AISYS_s *aisys;                 // 0x2bf8
   i32 processor_count;            // 0x2bfc
   u8 processors[0x4780 - 0x2c00]; // 0x2c00, 0xdc-byte LEVELSCRIPTPROCESS
@@ -164,9 +166,10 @@ struct WORLDINFO_s {
   struct FADER_s *faders; // 0x51a8
   i32 fader_count;        // 0x51ac
   u8 pad8b2[0x51bc - 0x51b0];
-  struct PORTALDOOR_s *portal_doors; // 0x51bc
-  i32 portal_door_count;             // 0x51c0
-  u8 pad51c4[0x51cc - 0x51c4];
+  struct PORTALDOOR_s *portal_doors;           // 0x51bc
+  i32 portal_door_count;                       // 0x51c0
+  struct level_sfx_pulse_prefix_s *pulses_sys; // 0x51c4
+  u8 pad51c8[0x51cc - 0x51c8];
   struct TIGHTROPE_s *tightropes;     // 0x51cc
   i32 tightrope_count;                // 0x51d0
   struct SIGNAL_s *signals;           // 0x51d4
@@ -209,13 +212,17 @@ struct WORLDINFO_s {
   struct GAMEANTINODESYS_s *game_antinode_sys;      // 0x5280
   struct EDGIZSHADOW_s *shadow_editor;              // 0x5284
   struct GIZBOMBGENSYS_s *giz_bombgen_sys;          // 0x5288
-  u8 pad528c[0x52f8 - 0x528c];
-  struct PLUGSYS_s *plug_sys;     // 0x52f8
-  struct PUZZLESYS_s *puzzle_sys; // 0x52fc
-  u8 pad5300[0x5304 - 0x5300];
-  i32 belt_active; // 0x5304
-  u32 ripple_mtls; // 0x5308
-  u8 pad530c[0x53ac - 0x530c];
+  u8 pad528c[0x52f0 - 0x528c];
+  struct TRAFFICANIMSYS_s *trafficanim_sys; // 0x52f0
+  struct BDSYS_s *bd_sys;                   // 0x52f4
+  struct PLUGSYS_s *plug_sys;               // 0x52f8
+  struct PUZZLESYS_s *puzzle_sys;           // 0x52fc
+  struct List00430f60 *f5300;               // 0x5300
+  i32 belt_active;                          // 0x5304
+  u32 ripple_mtls;                          // 0x5308
+  u8 pad530c[0x53a0 - 0x530c];
+  struct Unk5f3630Set *f53a0; // 0x53a0
+  u8 pad53a4[0x53ac - 0x53a4];
   struct vufnt_s *font;        // 0x53ac
   void *shop;                  // 0x53b0, shop_unk.cpp
   void *lightning;             // 0x53b4

@@ -349,15 +349,15 @@ void NuGScnRemove(nugscn_s *scene);
 
 i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index);
 
-void CharScenes_AreaLoad(u8 *list, VARIPTR *buf, VARIPTR buf_end) {
+void CharScenes_AreaLoad(struct APICHARACTERMODELLIST_s *list, VARIPTR *buf,
+                         VARIPTR buf_end) {
   if (CharScene_Area == NULL) {
     return;
   }
   for (i32 i = 0; i < apicharsys->loaded_model_count; i++) {
     i32 id = apicharsys->models[i].model_id;
     if (CharScene_Area[id].scene == NULL && (GCDataList[id].flags144 & 0x400)) {
-      if (InModelList((APICHARACTERMODELLIST_s *)list, id, &i) != 0 &&
-          list[i * 4 + 2] != 0) {
+      if (InModelList(list, id, &i) != 0 && list[i].load != 0) {
         CharScene_Load(id, &CharScene_Area[id], buf, buf_end);
       }
     }
@@ -914,14 +914,13 @@ char *FUN_00620440(u32 mask) {
 
 void Move_DEFAULT(struct GameObject_s *object);
 
-i32 FUN_006204d0(u32 mask, u8 *list, i32 flag) {
+i32 FUN_006204d0(u32 mask, struct APICHARACTERMODELLIST_s *list, i32 flag) {
   i16 ids[500];
   i32 n = 0;
   CHARACTERDATA *c = CDataList;
   GCDATA *g = GCDataList;
   for (i32 i = 0; i < CHARCOUNT; i++, c++, g++) {
-    if (list != NULL &&
-        InModelList((APICHARACTERMODELLIST_s *)list, i, NULL) != 0)
+    if (list != NULL && InModelList(list, i, NULL) != 0)
       continue;
     if (flag != 0 && FUN_00620440(mask) != NULL)
       continue;

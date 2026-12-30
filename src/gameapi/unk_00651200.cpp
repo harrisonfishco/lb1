@@ -9,6 +9,7 @@
 #include "emptystring_unk.h"
 #include "fadesys_unk.h"
 #include "gameapi_types.h"
+#include "menu_unk.h"
 #include "sfx_unk.h"
 #include <stddef.h>
 #include <stdio.h>
@@ -373,10 +374,6 @@ static void FUN_00651cd0(CreditsEntry *credit, f32 time) {
   }
 }
 
-struct MENU_s {
-  u8 pad0[0x44];
-  u32 buttons_pressed; // 0x44
-};
 struct LEVELDATA_s;
 struct OPTIONSSAVE_s;
 
@@ -395,7 +392,7 @@ void FUN_0055acd0(void);
 
 void Credits_DrawPanel(void) { FUN_00651cd0(g_unk00ad1a58, CreditsTime); }
 
-void Credits_UpdateMenu(MENU_s *menu) {
+void Credits_UpdateMenu(menu_s *menu) {
   f32 volume = Game_OptionsSave != NULL
                    ? SetMusicVolumeFromOptions0059f3c0(Game_OptionsSave)
                    : 1.0f;

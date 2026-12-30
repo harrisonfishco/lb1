@@ -284,7 +284,7 @@ struct Unk672310View {
 
 extern i32 GAMEDEMO;
 i32 Game_100PercentComplete();
-i32 InCollectList_Index(i32 id, struct CollectEntry_s *list, i32 count);
+i32 InCollectList_Index(i32 id, struct COLLECTID *list, i32 count);
 i32 Collection_Got(i32 id);
 i32 FUN_00640950(i32 a, u32 mask);
 
@@ -609,10 +609,11 @@ void CustomiserInternal::FUN_00672870(Unk672870Vec *pos, Unk672870Vec *fwd,
 }
 
 struct nuvec_s;
-void *AddGameMessage(char *text, nuvec_s *position, float scale,
-                     nuvec_s *target_position, float target_scale,
-                     unsigned char red, unsigned char green, unsigned char blue,
-                     u32 flags, float duration);
+struct GAMEMESSAGE_s *AddGameMessage(char *text, nuvec_s *position, float scale,
+                                     nuvec_s *target_position,
+                                     float target_scale, unsigned char red,
+                                     unsigned char green, unsigned char blue,
+                                     u32 flags, float duration);
 extern char *g_unk00936e6c[5];
 
 void CustomiserInternal::FUN_00672980(Unk672870Vec *pos, f32 value, i32 count) {

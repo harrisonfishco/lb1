@@ -6,6 +6,7 @@
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "shopmenu_unk.h"
 
 static f32 NuFabs(f32 f);
 static f32 NuSinApprox(i32 angle);
@@ -19,19 +20,6 @@ static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 static __declspec(noinline) void NuMtxCopyInline(f32 *dst, f32 *src);
 static void NuMtxSetTransInline(f32 *m, f32 *v);
-
-struct FloatAt8 {
-  char pad0[4];
-  i32 count;
-  f32 value;
-  char pad1[0x14 - 0xc];
-  f32 ratio_a;
-  f32 ratio_b;
-  char pad2[4];
-  i32 index;
-  f32 GetValue();
-  void SetIndex(i32 idx, i32 update_ratio);
-};
 
 struct __declspec(align(16)) Vec3At514820 {
   f32 x, y, z;
@@ -51,13 +39,6 @@ Vec3At514820 Vec3At514820::Add(const Vec3At514820 &o) {
 }
 
 extern f32 SeekValF(f32 current, f32 target, f32 rate);
-
-struct SeekSixAt514880 {
-  f32 cur[6];
-  f32 tgt[6];
-  i32 best;
-  void Update(f32 dt);
-};
 
 struct Unk_00514860_s {
   u8 unk_00[0x230];
@@ -142,43 +123,31 @@ void Unk_00514980_s::Set(i32 on) {
 
 i32 Unk_005149e0_s::Get(i32 idx) { return values[idx]; }
 
-void FloatAt8::SetIndex(i32 idx, i32 update_ratio) {
+void SHOPMENU_s::SetIndex(i32 idx, i32 update_ratio) {
   i32 n, c;
-  f32 ratio;
+  f32 r;
   if (idx >= 0) {
     n = count;
-    index = idx;
+    selected = idx;
     if (n - 1 < idx) {
       c = n - 1;
     } else {
       c = idx;
     }
-    index = c;
+    selected = c;
     if (update_ratio != 0) {
-      ratio = (f32)c / n;
-      ratio_b = ratio;
-      ratio_a = ratio;
+      r = (f32)c / n;
+      ratio = r;
+      ratio_target = r;
     }
   }
 }
 
-struct Unk_00514a50_s {
-  u8 unk_00[0x20];
-  i32 value; // 0x20
-  i32 Get();
-};
+i32 SHOPMENU_s::GetSelected() { return selected; }
 
-i32 Unk_00514a50_s::Get() { return value; }
+f32 SHOPMENU_s::GetRatio() { return ratio; }
 
-struct Unk_00514a60_s {
-  u8 unk_00[0x18];
-  f32 value; // 0x18
-  f32 Get();
-};
-
-f32 Unk_00514a60_s::Get() { return value; }
-
-f32 FloatAt8::GetValue() { return value; }
+f32 SHOPMENU_s::GetFade() { return fade; }
 
 struct Unk00514ab0 {
   char pad0[0x24];

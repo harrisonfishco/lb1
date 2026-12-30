@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "climb_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
@@ -656,10 +657,6 @@ void FUN_005d0400(char *obj) {
 
 struct TERRSURFACE_s;
 extern TERRSURFACE_s LayerTypes[17];
-struct ClimbTypeEnt {
-  u32 flags;
-  char pad4[0x18];
-};
 struct ClimbType_s;
 extern struct TERRSURFACE_s SurfaceTypes[32];
 extern i16 g_unk00961a40;
@@ -734,7 +731,7 @@ i32 FUN_005d0ab0(char *obj) {
   }
   if ((*(u8 *)(obj + 0x24d) & 2) && *(i8 *)(obj + 0x251) >= 0 &&
       *(i8 *)(obj + 0x251) < 0x20 &&
-      (((ClimbTypeEnt *)ClimbTypes)[*(i8 *)(obj + 0x251)].flags & 0x40000)) {
+      (ClimbTypes[*(i8 *)(obj + 0x251)].flags & 0x40000)) {
     i32 r;
     if (*(i8 *)(obj + 0x9db) == g && *(f32 *)(obj + 0x978) > 0.0f) {
       r = 1;

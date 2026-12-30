@@ -3,7 +3,7 @@
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamefog_unk.h"
-#include "../gameapi/menuview_unk.h"
+#include "../gameapi/menu_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/nucore/nustring.h"

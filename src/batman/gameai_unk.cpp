@@ -186,7 +186,7 @@ PlayerItems_AddItem(GameObject_s *obj, struct PLAYERITEMTYPE_s *type,
                     struct GIZMOBLOWUP_s *blowup, i32 held, i32 current,
                     i32 def, f32 f);
 
-extern struct apicharactermodellist_s *CurrentStoryCList;
+extern struct APICHARACTERMODELLIST_s *CurrentStoryCList;
 
 extern "C++" i32 Unk_0065c4c0(char *obj);
 static f32 NuSinApprox(i32 angle);

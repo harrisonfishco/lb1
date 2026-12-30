@@ -2,14 +2,19 @@
 // A blow-up gizmo (gameapi/gizmoblowups_unk.cpp).
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/nuvec.h"
 
 struct GIZMOBLOWUPTYPE_s;
 
 struct GIZMOBLOWUP_s {
-  u8 pad0[0x30];
-  nuvec_s position; // 0x30
-  u8 pad3c[0x40 - 0x3c];
+  union {
+    numtx_s matrix; // 0x00
+    struct {
+      u8 pad0[0x30];
+      nuvec_s position; // 0x30
+    };
+  };
   nuvec_s initial_position; // 0x40
   nuvec_s screen_pos;       // 0x4c
   nuvec_s mid_position;     // 0x58

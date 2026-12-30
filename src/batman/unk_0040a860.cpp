@@ -880,9 +880,10 @@ i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 void Shard_Collect(SHARD_s *shard, GameObject_s *obj);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 void KeepPointOnScreen(nuvec_s *position, nuvec_s *velocity);
-void *AddGameMessage(char *text, nuvec_s *position, f32 scale,
-                     nuvec_s *target_position, f32 target_scale, u8 red,
-                     u8 green, u8 blue, u32 flags, f32 duration);
+struct GAMEMESSAGE_s *AddGameMessage(char *text, nuvec_s *position, f32 scale,
+                                     nuvec_s *target_position, f32 target_scale,
+                                     u8 red, u8 green, u8 blue, u32 flags,
+                                     f32 duration);
 void Unk0040f3a0(i32 mode, i32 *a, i32 *b, i32 *c, char *name);
 
 void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {

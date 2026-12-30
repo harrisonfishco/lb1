@@ -1352,7 +1352,7 @@ extern "C" i32 NewShadowOnPlatform(void);
 extern void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position,
                                         i32 count, i16 z_rotation,
                                         i16 y_rotation);
-void FUN_005d4220(struct FancyView_005d4480 *v, nuvec_s *pos, f32 scale);
+void FUN_005d4220(struct GAMEMESSAGE_s *v, nuvec_s *pos, f32 scale);
 
 #define CABLE_P4(p) (*(u8 **)((u8 *)(p)->cable157c + 4))
 #define CABLE_FLAGS(c) ((*(u8 **)(*(u8 **)((c) + 0x54) + 0x24))[0x144])

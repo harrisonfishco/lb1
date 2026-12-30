@@ -2026,12 +2026,6 @@ extern f32 g_unk009cadec;
 extern LEVELDATA_s *CREDITS_LDATA;
 extern i32 CreditsFlag;
 extern f32 CreditsAlpha;
-struct Unk432ff0Stage {
-  char pad0[0xc];
-  i32 type;
-  char pad10[0x24 - 0x10];
-  f32 step_time;
-};
 
 extern i32 g_unk009c90ac;
 extern f32 g_unk009c9184;
@@ -2054,8 +2048,8 @@ static void FUN_00432ff0(f32 *alpha) {
     if ((*(u32 *)(((Unk432480World *)WORLD)->level + 0x64) & 0x400) != 0 &&
         g_unk00ad18a8.status_flags != 0 && g_unk00ad18a8.stage->type == 0xc &&
         (g_unk00ad18a8.flag_bits & 0x1000) == 0) {
-      if (g_unk00ad18a8.stage->step_time < 0.5f) {
-        *alpha = 1.0f - g_unk00ad18a8.stage->step_time * 2.0f;
+      if (g_unk00ad18a8.stage->timer < 0.5f) {
+        *alpha = 1.0f - g_unk00ad18a8.stage->timer * 2.0f;
       } else {
         *alpha = 0.0f;
       }
@@ -3129,7 +3123,6 @@ struct List00656910 {
   void Reset();
 };
 struct RippleResetView;
-struct GRVWorld;
 struct Unk00655990Obj;
 struct level_sfx_pulse_prefix_s;
 struct GAMEANIMSYS_s;
@@ -3308,7 +3301,7 @@ void ResetRepeatSfx(void);
 void SurfaceMaskOn(u32 *surface_mask);
 void FUN_005f8b20(int *p);
 void RippleReset(RippleResetView *v);
-void Grabber_Reset(GRVWorld *world);
+void Grabber_Reset(struct WORLDINFO_s *world);
 void HideAllFaderSpecials(Unk00655990Obj *obj);
 void GizmoSysClearLevelProgress(void *world, i32 progress_index);
 void GameAnimSys_ReStoreProgress(GAMEANIMSYS_s *system, i32 index);
@@ -3427,7 +3420,7 @@ void CheckResetBits() {
   FUN_005f8b20((int *)&g_unk00aca1f4);
   FUN_005f8b20((int *)&g_unk00aca1f8);
   RippleReset((RippleResetView *)g_unk009c5b24);
-  Grabber_Reset((GRVWorld *)WORLD);
+  Grabber_Reset(WORLD);
   HideAllFaderSpecials((Unk00655990Obj *)WORLD);
   chattersfxwait = 3.0f;
   g_unk009c5b30 = 1.0f;
@@ -4968,7 +4961,7 @@ void InitGameAfterConfig(void) {
 
   AREADATA *area = ADataList;
   for (i = 0; i < AREACOUNT; i++, area++) {
-    area->episode_index = (u8)FindEpisodeOfLevel(i, &area_index);
+    area->episode_index = (i8)FindEpisodeOfLevel(i, &area_index);
     area->area_index = (u8)area_index;
     if ((area->flags & 0x62) != 0 || (area->flags & 0x2000) != 0) {
       continue;

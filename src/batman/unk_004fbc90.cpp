@@ -906,14 +906,15 @@ i32 qrand(void);
 void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count,
                                  i16 z_rotation, i16 y_rotation);
 extern i32 g_unk00961c0c;
-void *AddGameMessage(char *text, nuvec_s *position, float scale,
-                     nuvec_s *target_position, float target_scale,
-                     unsigned char red, unsigned char green, unsigned char blue,
-                     u32 flags, float duration);
+struct GAMEMESSAGE_s *AddGameMessage(char *text, nuvec_s *position, float scale,
+                                     nuvec_s *target_position,
+                                     float target_scale, unsigned char red,
+                                     unsigned char green, unsigned char blue,
+                                     u32 flags, float duration);
 struct Owner004919b0;
 Entry004919b0 *GizTorpMachine_FindNearest(Owner004919b0 *owner, nuvec_s *pos,
                                           f32 *out_dist);
-void FUN_005d4220(struct FancyView_005d4480 *v, nuvec_s *pos, f32 scale);
+void FUN_005d4220(struct GAMEMESSAGE_s *v, nuvec_s *pos, f32 scale);
 extern CHEAT_s g_unk00936f10[71];
 extern f32 g_unk0093e824;
 extern f32 g_unk009c8fe8;

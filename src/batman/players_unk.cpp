@@ -1918,9 +1918,9 @@ struct Obj005dfad0;
 void RegenerateHearts(Obj005dfad0 *obj);
 f32 SeekLinearF(f32 current, f32 target, f32 rate);
 void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound);
-struct Unk_WorldInfo5220Entry;
-Unk_WorldInfo5220Entry *GizmoPickups_Collide(WORLDINFO_s *world,
-                                             GameObject_s *object, i32 unused);
+struct GIZMOPICKUP_s;
+GIZMOPICKUP_s *GizmoPickups_Collide(WORLDINFO_s *world, GameObject_s *object,
+                                    i32 unused);
 struct nugscn_s;
 i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *position);
 struct Unk4b7950Arg;

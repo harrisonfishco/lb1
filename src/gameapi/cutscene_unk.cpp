@@ -3154,10 +3154,6 @@ struct CutLCEntry { // size 0x6c
   u32 size;      // 0x64
   u32 z68;
 };
-struct CutLCListEntry {
-  i16 id;
-  i16 pad;
-};
 i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index);
 
 struct NUHGOBJ_POI;
@@ -3167,7 +3163,7 @@ NUHGOBJ_EVAL *NuGHGRead(char *path, variptr_u *buf_, variptr_u end);
 
 void CutScenes_LoadLevelCharacters(WORLDINFO_s *w, char *buffer, i32 *abort) {
   CutLCWorld *world = (CutLCWorld *)w;
-  CutLCListEntry list[17];
+  APICHARACTERMODELLIST_s list[17];
   CutLCEntry entries[16];
   char path[0x80];
   i32 id = 0;
@@ -3181,7 +3177,7 @@ void CutScenes_LoadLevelCharacters(WORLDINFO_s *w, char *buffer, i32 *abort) {
     return;
   }
   count = 0;
-  list[0].id = -1;
+  list[0].model_id = -1;
   entry = entries;
   while (NuFParGetLine(fp) != 0) {
     if (abort != NULL && *abort != 0) {
@@ -3192,7 +3188,7 @@ void CutScenes_LoadLevelCharacters(WORLDINFO_s *w, char *buffer, i32 *abort) {
         NuFParGetWord(fp) != 0) {
       id = CharIDFromName(fp->word_buf);
       if (id != -1 && APICharacterLoaded(id) == 0 &&
-          InModelList((APICHARACTERMODELLIST_s *)list, id, NULL) == 0 &&
+          InModelList(list, id, NULL) == 0 &&
           (InStory() != 0 || (NuFParGetWord(fp) != 0 &&
                               NuStrICmp(fp->word_buf, "always_load") == 0))) {
         u32 start;
@@ -3216,10 +3212,10 @@ void CutScenes_LoadLevelCharacters(WORLDINFO_s *w, char *buffer, i32 *abort) {
           for (i32 i = 0; i < 20; i++) {
             entry->poi[i] = NuHGobjGetPOI((NUHGOBJ_EVAL *)entry->obj, (u8)i);
           }
-          list[count].id = (i16)id;
+          list[count].model_id = (i16)id;
           count++;
           entry++;
-          list[count].id = -1;
+          list[count].model_id = -1;
         }
       }
     }

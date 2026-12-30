@@ -13,28 +13,19 @@
 #include "../gameapi/gamecharacterdata_unk.h"
 #include "../nu2api/nucore/common.h"
 
+#include "../gameapi/grabbersys_unk.h"
+#include "worldinfo_unk.h"
 #include <stddef.h>
 
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // The structs below name only the fields this file uses.
-struct GIZMOSYS_s;
 struct MISSIONDATA;
 typedef struct MISSIONSYS_s MISSIONSYS;
 typedef struct level_sfx_pulse_prefix_s LEVEL_SFX_PULSE;
 
 #include "../gameapi/anim_unk.h"
 #include "leveldata_unk.h"
-
-struct LevelSfx {
-  i16 id;
-  u8 pad02[0x10 - 2];
-};
-
-struct LevelGrabber {
-  u8 pad000[0x698];
-  i16 sfx[7]; // 0x698
-};
 
 struct LevelCutSfx {
   i16 id; // 0x00
@@ -64,43 +55,6 @@ struct LevelTerrainObj {
 struct LevelSplines {
   u8 pad00[0x4c];
   void *double_score[5]; // 0x4c
-};
-
-struct WORLDINFO_s {
-  u8 pad0000[0x12c];
-  LEVELDATA_s *current_level; // 0x012c
-  AREADATA_s *area;           // 0x0130
-  u8 pad0134[0x2af0 - 0x134];
-  LevelCutSys *cutscene_sys; // 0x2af0
-  u8 pad2af4[0x2b08 - 0x2af4];
-  void **camera_splines; // 0x2b08
-  GIZMOSYS_s *gizmo_sys; // 0x2b0c
-  u8 pad2b10[0x2b20 - 0x2b10];
-  u16 sfx_bits[100]; // 0x2b20
-  u8 pad2be8[0x4794 - 0x2be8];
-  i32 teleport_count; // 0x4794
-  u8 pad4798[0x47d4 - 0x4798];
-  i32 push_block_count; // 0x47d4
-  u8 pad47d8[0x47f8 - 0x47d8];
-  i32 spinner_count; // 0x47f8
-  u8 pad47fc[4];
-  LevelGrabber *grabber; // 0x4800
-  u8 pad4804[0x4830 - 0x4804];
-  LevelSfx level_sfx[63]; // 0x4830
-  u8 pad4c20[4];
-  i32 level_sfx_count; // 0x4c24
-  u8 pad4c28[0x51c4 - 0x4c28];
-  LEVEL_SFX_PULSE *pulses_sys; // 0x51c4
-  u8 pad51c8[0x51d0 - 0x51c8];
-  i32 unk51d0;              // 0x51d0
-  LevelTerrainObj *unk51d4; // 0x51d4
-  i32 unk51d8;              // 0x51d8
-  u8 pad51dc[0x5210 - 0x51dc];
-  i32 unk5210; // 0x5210
-  u8 pad5214[0x521c - 0x5214];
-  LevelCountedSys *unk521c; // 0x521c
-  u8 pad5220[0x52fc - 0x5220];
-  LevelCountedSys *unk52fc; // 0x52fc
 };
 
 struct CHARACTEREFFECT {
@@ -169,24 +123,25 @@ void SetLevelSfxBits(WORLDINFO_s *world) {
   AddSfxIdUnique0059f2d0(0x74, sfx_ids, &sfx_count, 0x400);
   AddSfxIdUnique0059f2d0(0x75, sfx_ids, &sfx_count, 0x400);
   AddLevelSfxFromName("Grv_GuardWeaponLp", sfx_ids, &sfx_count, 0x400);
-  if (world->grabber != NULL) {
-    AddLevelSfxFromId(world->grabber->sfx[0], sfx_ids, &sfx_count, 0x400);
-    AddLevelSfxFromId(world->grabber->sfx[1], sfx_ids, &sfx_count, 0x400);
-    AddLevelSfxFromId(world->grabber->sfx[2], sfx_ids, &sfx_count, 0x400);
-    AddLevelSfxFromId(world->grabber->sfx[3], sfx_ids, &sfx_count, 0x400);
-    AddLevelSfxFromId(world->grabber->sfx[4], sfx_ids, &sfx_count, 0x400);
-    AddLevelSfxFromId(world->grabber->sfx[5], sfx_ids, &sfx_count, 0x400);
-    AddLevelSfxFromId(world->grabber->sfx[6], sfx_ids, &sfx_count, 0x400);
+  if (world->grabber_sys != NULL) {
+    AddLevelSfxFromId(world->grabber_sys->sfx[0], sfx_ids, &sfx_count, 0x400);
+    AddLevelSfxFromId(world->grabber_sys->sfx[1], sfx_ids, &sfx_count, 0x400);
+    AddLevelSfxFromId(world->grabber_sys->sfx[2], sfx_ids, &sfx_count, 0x400);
+    AddLevelSfxFromId(world->grabber_sys->sfx[3], sfx_ids, &sfx_count, 0x400);
+    AddLevelSfxFromId(world->grabber_sys->sfx[4], sfx_ids, &sfx_count, 0x400);
+    AddLevelSfxFromId(world->grabber_sys->sfx[5], sfx_ids, &sfx_count, 0x400);
+    AddLevelSfxFromId(world->grabber_sys->sfx[6], sfx_ids, &sfx_count, 0x400);
   }
-  if (world->unk5210 > 0) {
+  if (world->attracto_count > 0) {
     AddSfxIdUnique0059f2d0(0xb0, sfx_ids, &sfx_count, 0x400);
     AddSfxIdUnique0059f2d0(0xb1, sfx_ids, &sfx_count, 0x400);
   }
   if (world->cutscene_sys != NULL) {
-    for (i = 0; i < world->cutscene_sys->count; i++) {
+    for (i = 0; i < ((LevelCutSys *)world->cutscene_sys)->count; i++) {
       for (j = 0; j < 6; j++) {
-        AddLevelSfxFromId(world->cutscene_sys->records[i]->sfx[j].id, sfx_ids,
-                          &sfx_count, 0x400);
+        AddLevelSfxFromId(
+            ((LevelCutSys *)world->cutscene_sys)->records[i]->sfx[j].id,
+            sfx_ids, &sfx_count, 0x400);
       }
     }
   }
@@ -199,7 +154,7 @@ void SetLevelSfxBits(WORLDINFO_s *world) {
       AddSfxIdUnique0059f2d0(0x61, sfx_ids, &sfx_count, 0x400);
     }
   } else {
-    if (world->push_block_count > 0) {
+    if (world->pushblock_count > 0) {
       AddLevelSfxFromName("Block_Shove", sfx_ids, &sfx_count, 0x400);
       AddLevelSfxFromName("Block_Push_Lp", sfx_ids, &sfx_count, 0x400);
     }
@@ -249,21 +204,22 @@ void SetLevelSfxBits(WORLDINFO_s *world) {
     AddSfxIdUnique0059f2d0(0x99, sfx_ids, &sfx_count, 0x400);
     AddSfxIdUnique0059f2d0(0x9a, sfx_ids, &sfx_count, 0x400);
   }
-  if (world->unk51d0 > 0) {
+  if (world->tightrope_count > 0) {
     AddSfxIdUnique0059f2d0(0x1d, sfx_ids, &sfx_count, 0x400);
     AddSfxIdUnique0059f2d0(0x1e, sfx_ids, &sfx_count, 0x400);
   }
-  if (world->unk521c != NULL && world->unk521c->count > 0) {
+  if (world->securitydoor_sys != NULL &&
+      ((LevelCountedSys *)world->securitydoor_sys)->count > 0) {
     AddSfxIdUnique0059f2d0(0xa7, sfx_ids, &sfx_count, 0x400);
   }
   AddSfxIdUnique0059f2d0(0x83, sfx_ids, &sfx_count, 0x400);
   AddSfxIdUnique0059f2d0(0x51, sfx_ids, &sfx_count, 0x400);
-  if (world->unk51d8 > 0) {
+  if (world->signal_count > 0) {
     AddLevelSfxFromName("SuitChange", sfx_ids, &sfx_count, 0x400);
-    for (i = 0; i < world->unk51d8; i++) {
-      switch (world->unk51d4[i].name[0]) {
+    for (i = 0; i < world->signal_count; i++) {
+      switch (((LevelTerrainObj *)world->signals)[i].name[0]) {
       case 'r':
-        if (world->unk51d4[i].name[1] == 'm' &&
+        if (((LevelTerrainObj *)world->signals)[i].name[1] == 'm' &&
             GetSfxId("FS_Magnetic_Normal") < 0) {
           AddLevelSfxFromName("FS_Magnetic_Normal", sfx_ids, &sfx_count, 0x400);
           AddLevelSfxFromName("FS_Magnetic_Surface", sfx_ids, &sfx_count,
@@ -271,7 +227,8 @@ void SetLevelSfxBits(WORLDINFO_s *world) {
         }
         break;
       case 'b':
-        if (world->unk51d4[i].name[1] == 'c' && GetSfxId("Demo_BombBeep") < 0) {
+        if (((LevelTerrainObj *)world->signals)[i].name[1] == 'c' &&
+            GetSfxId("Demo_BombBeep") < 0) {
           AddLevelSfxFromName("Demo_BombBeep", sfx_ids, &sfx_count, 0x400);
         }
         break;
@@ -470,7 +427,8 @@ void SetLevelSfxBits(WORLDINFO_s *world) {
       }
     }
   }
-  if (world->unk52fc != NULL && world->unk52fc->count > 0) {
+  if (world->puzzle_sys != NULL &&
+      ((LevelCountedSys *)world->puzzle_sys)->count > 0) {
     AddLevelSfxFromName("Puzzle_Simon_Light", sfx_ids, &sfx_count, 0x400);
     AddLevelSfxFromName("Puzzle_Select_Good", sfx_ids, &sfx_count, 0x400);
     AddLevelSfxFromName("Puzzle_Select_Bad", sfx_ids, &sfx_count, 0x400);

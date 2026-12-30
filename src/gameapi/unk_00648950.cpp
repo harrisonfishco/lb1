@@ -7,6 +7,7 @@
 #include "edata_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "menu_unk.h"
 #include <string.h>
 
 i32 EpBuildUpTotal = 0;
@@ -421,20 +422,7 @@ i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
   return open;
 }
 
-struct MENU_s;
 void GameDrawMenuEntry(struct menu_s *menu_, char *text);
-
-struct MENU_s {
-  char pad0[0xa];
-  i16 selected_row; // 0x0a
-  char pad0c[2];
-  i16 first_row; // 0x0e
-  char pad10[2];
-  i16 last_row; // 0x12
-  char pad14[0x64 - 0x14];
-  i32 confirm; // 0x64
-  i32 cancel;  // 0x68
-};
 
 struct Unk00649250World {
   char pad0[0x120];
@@ -455,7 +443,6 @@ extern i32 ChallengeMode;
 extern i32 g_unk009630ac;
 extern i32 g_unk009630b0;
 
-struct MENU;
 struct menu_s;
 menu_s *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
 void BackupMenu(void);
@@ -475,8 +462,8 @@ void FUN_0060f100(LEVELDATA *cur, i32 b, i32 c, i32 d);
 extern char **TTab;
 extern i16 *g_unk00a9581c;
 
-void Unk_00649250(MENU_s *menu) {
-  if (menu->confirm != 0) {
+void Unk_00649250(menu_s *menu) {
+  if (menu->confirm_pressed != 0) {
     if (Mission_Active((MISSIONSYS *)MissionSys) != 0) {
       g_unk009629c4 = -1;
       Mission_Clear((MISSIONSYS *)MissionSys);
@@ -488,12 +475,12 @@ void Unk_00649250(MENU_s *menu) {
       level_index = -1;
     }
     NewMenuBatte(g_unk009630ac, level_index, -1);
-  } else if (menu->cancel != 0) {
+  } else if (menu->cancel_pressed != 0) {
     BackupMenu();
   }
 }
 
-void MenuDrawGotoEpisode(MENU_s *menu) {
+void MenuDrawGotoEpisode(menu_s *menu) {
   char text[0x100];
   for (i32 i = 0; i < EPISODECOUNT; i++) {
     if (EDataList[i].text_id != -1 &&
@@ -517,8 +504,8 @@ void MenuDrawGotoEpisode(MENU_s *menu) {
   }
 }
 
-void MenuUpdateGotoEpisodeArea(MENU_s *menu) {
-  if (menu->confirm != 0) {
+void MenuUpdateGotoEpisodeArea(menu_s *menu) {
+  if (menu->confirm_pressed != 0) {
     i32 count = EDataList[g_unk00ad11cc].area_count;
     i32 row = menu->selected_row - menu->first_row;
     menu->last_row = (i16)(menu->first_row + count - 1);
@@ -540,12 +527,12 @@ void MenuUpdateGotoEpisodeArea(MENU_s *menu) {
       y = -1;
     }
     NewMenuBatte(g_unk009630b0, y, -1);
-  } else if (menu->cancel != 0) {
+  } else if (menu->cancel_pressed != 0) {
     BackupMenu();
   }
 }
 
-void MenuDrawGotoEpisodeArea(MENU_s *menu) {
+void MenuDrawGotoEpisodeArea(menu_s *menu) {
   char text[0x80];
   for (i32 i = 0; i < EDataList[g_unk00ad11cc].area_count; i++) {
     Unk00648d80Area *area =
@@ -560,8 +547,8 @@ void MenuDrawGotoEpisodeArea(MENU_s *menu) {
   }
 }
 
-void Unk_006495f0(MENU_s *menu) {
-  if (menu->confirm != 0) {
+void Unk_006495f0(menu_s *menu) {
+  if (menu->confirm_pressed != 0) {
     i32 count = ((Unk00648d80Area *)ADataList)[g_unk00ad11d0].level_count;
     i32 row = menu->selected_row - menu->first_row;
     menu->last_row = (i16)(menu->first_row + count - 1);
@@ -579,12 +566,12 @@ void Unk_006495f0(MENU_s *menu) {
         (LEVELDATA *)&((Unk006496c0Level *)LDataList)
             [((Unk00648d80Area *)ADataList)[g_unk00ad11d0].levels[row]],
         -1, -1, 1);
-  } else if (menu->cancel != 0) {
+  } else if (menu->cancel_pressed != 0) {
     BackupMenu();
   }
 }
 
-void Unk_006496c0(MENU_s *menu) {
+void Unk_006496c0(menu_s *menu) {
   char text[0x80];
   for (i32 i = 0; i < ((Unk00648d80Area *)ADataList)[g_unk00ad11d0].level_count;
        i++) {

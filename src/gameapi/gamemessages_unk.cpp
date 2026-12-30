@@ -17,17 +17,6 @@
 #include <stdio.h>
 #include <string.h>
 
-// 0x118 bytes per message; only the fields FindGameMsgs reads are declared.
-typedef struct GAMEMESSAGE_s {
-  u8 pad000[0x94];
-  u8 f94;
-  u8 pad95[0xfc - 0x95];
-  u8 active; // 0xfc
-  u8 padfd[0x101 - 0xfd];
-  i8 player; // 0x101
-  i8 type;   // 0x102
-  u8 pad103[0x118 - 0x103];
-} GAMEMESSAGE_s;
 struct GameObject_s;
 // as in gameapi/gamemessages_unk.cpp, with the -1 fields signed
 extern nuvec_s v000;
@@ -72,49 +61,12 @@ void ResetGameMessages(void) {
   }
 }
 
-struct AGMSpecial {
-  void *scene;
-  void *special;
-  void *display_special;
-};
-
-typedef struct AGMSlot {
-  char *text;
-  char text_buffer[0x78];
-  nuvec_s position_a;
-  nuvec_s target_position;
-  nuvec_s position;
-  nuvec_s start_position;
-  f32 scale_initial;
-  f32 target_scale;
-  f32 scale_start;
-  f32 scale_current;
-  f32 elapsed;
-  f32 duration;
-  f32 c4;
-  f32 c8;
-  f32 scale_multiplier;
-  f32 f_d0;
-  f32 parameter_d4;
-  u32 flags;
-  u32 score;
-  u16 e0, e2, e4;
-  u16 icon;
-  AGMSpecial special;
-  u8 red, green, blue, alpha, f8, pad_f9;
-  u16 pfa;
-  u8 active, has_start, expired, pff, b100, player_index, b102, b103;
-  u32 w104, w108, w10c, w110;
-  void (*end_fn)(void *);
-} AGMSlot;
-
-struct GAMEMESSAGE_s;
 struct nuhspecial_s;
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message) {
-  AGMSlot *slot;
-  AGMSlot fallback;
+  GAMEMESSAGE_s *slot;
+  GAMEMESSAGE_s fallback;
   i32 temporary = 0;
   f32 best = 1000000.0f;
   f32 value;
@@ -124,7 +76,7 @@ struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message) {
   i32 text_index;
   i32 length;
   for (count = 0; count < 128; ++count) {
-    slot = &((AGMSlot *)GameMsgs)[index];
+    slot = &GameMsgs[index];
     if (slot->active == 0) {
       GameMessageIndex = index;
       goto found;
@@ -147,13 +99,13 @@ struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message) {
   }
   if (slot_index == -1 && message->allow_temp != 0) {
     slot = &fallback;
-    memset(slot, 0, sizeof(AGMSlot));
+    memset(slot, 0, sizeof(GAMEMESSAGE_s));
     temporary = 1;
   } else {
     if (slot_index != -1) {
       GameMessageIndex = slot_index;
     }
-    slot = &((AGMSlot *)GameMsgs)[GameMessageIndex];
+    slot = &GameMsgs[GameMessageIndex];
   }
 found:
   if (slot->active != 0 && slot->score > 0 &&
@@ -186,7 +138,7 @@ found:
     return NULL;
   }
   slot->text_buffer[text_index] = 0;
-  slot->parameter_d4 = 0.0f;
+  slot->clamp = 0.0f;
   slot->position = *message->position;
   slot->position_a = slot->position;
   slot->scale_initial = slot->scale_start = message->scale;
@@ -199,7 +151,7 @@ found:
   slot->red = message->red;
   slot->green = message->green;
   slot->blue = message->blue;
-  slot->alpha = slot->f8 = message->alpha;
+  slot->alpha = slot->start_alpha = message->alpha;
   slot->flags = message->flags;
   if (message->target_position != NULL) {
     slot->target_position = *message->target_position;
@@ -213,14 +165,14 @@ found:
     slot->scale_current = slot->scale_start;
     slot->start_position = slot->position;
     slot->has_start = 1;
-    slot->pff = 0;
+    slot->behind_camera = 0;
   }
   slot->expired = 0;
   slot->active = 1;
-  slot->b100 = message->b4f;
+  slot->alignment = message->b4f;
   slot->icon = message->icon;
   if (message->special != NULL) {
-    slot->special = *(AGMSpecial *)message->special;
+    slot->special = *message->special;
   } else {
     memset(&slot->special, 0, sizeof(slot->special));
   }
@@ -228,18 +180,18 @@ found:
   slot->score = message->score;
   slot->c4 = message->c4;
   slot->c8 = message->c8;
-  slot->e0 = 0;
-  slot->e2 = 0;
-  slot->e4 = 0;
-  slot->pfa = 0;
-  slot->w104 = (u32)message->delay_fn;
-  slot->w108 = (u32)message->tick_fn;
-  slot->w10c = (u32)message->update_fn;
-  slot->end_fn = (void (*)(void *))message->end_fn;
-  slot->w110 = (u32)message->draw_fn;
-  slot->b103 = message->allow_temp;
-  slot->b102 = message->b4e;
-  slot->f_d0 = message->delay;
+  slot->rotation_x = 0;
+  slot->rotation_y = 0;
+  slot->rotation_z = 0;
+  slot->rotation_speed = 0;
+  slot->delay_fn = message->delay_fn;
+  slot->tick_fn = message->tick_fn;
+  slot->update_fn = message->update_fn;
+  slot->end_fn = message->end_fn;
+  slot->draw_fn = (void (*)(GAMEMESSAGE_s *, nuvec_s *, f32))message->draw_fn;
+  slot->temporary = message->allow_temp;
+  slot->type = message->b4e;
+  slot->delay = message->delay;
   slot->scale_multiplier = 1.0f;
   if (temporary) {
     if (slot->end_fn != NULL) {
@@ -247,13 +199,14 @@ found:
     }
     return NULL;
   }
-  return (GAMEMESSAGE_s *)slot;
+  return slot;
 }
 
-void *AddGameMessage(char *text, nuvec_s *position, float scale,
-                     nuvec_s *target_position, float target_scale,
-                     unsigned char red, unsigned char green, unsigned char blue,
-                     u32 flags, float duration) {
+struct GAMEMESSAGE_s *AddGameMessage(char *text, nuvec_s *position, float scale,
+                                     nuvec_s *target_position,
+                                     float target_scale, unsigned char red,
+                                     unsigned char green, unsigned char blue,
+                                     u32 flags, float duration) {
   ADDGAMEMSG message = AddGameMsg_Default;
   message.text = text;
   message.position = position;
@@ -271,8 +224,8 @@ void *AddGameMessage(char *text, nuvec_s *position, float scale,
 extern f32 FRAMETIME;
 
 void UpdateGameMessages(void) {
-  AGMSlot *message = (AGMSlot *)GameMsgs;
-  void (*callback)(void *);
+  GAMEMESSAGE_s *message = GameMsgs;
+  void (*callback)(GAMEMESSAGE_s *);
   f32 progress;
   u32 flags;
   i32 index;
@@ -283,7 +236,7 @@ void UpdateGameMessages(void) {
     if (message->expired != 0) {
       callback = message->end_fn;
       message->active = 0;
-      if (callback != NULL && message->b103 == 0) {
+      if (callback != NULL && message->temporary == 0) {
         callback(message);
       }
       continue;
@@ -292,10 +245,10 @@ void UpdateGameMessages(void) {
       message->expired = 1;
       message->elapsed = message->duration = 1.0f;
     }
-    if (message->f_d0 > 0.0f) {
-      message->f_d0 -= FRAMETIME;
-      if (message->f_d0 <= 0.0f) {
-        callback = (void (*)(void *))message->w104;
+    if (message->delay > 0.0f) {
+      message->delay -= FRAMETIME;
+      if (message->delay <= 0.0f) {
+        callback = message->delay_fn;
         if (callback != NULL) {
           callback(message);
         }
@@ -310,7 +263,7 @@ void UpdateGameMessages(void) {
       callback = message->end_fn;
       message->elapsed = message->duration;
       message->expired = 1;
-      if (callback != NULL && message->b103 != 0) {
+      if (callback != NULL && message->temporary != 0) {
         callback(message);
       }
     }
@@ -349,12 +302,12 @@ void UpdateGameMessages(void) {
       message->alpha =
           (u8)(NuSinApprox(0x4000 - (i32)(message->elapsed / message->duration *
                                           -16384.0)) *
-               message->f8);
+               message->start_alpha);
     } else if ((flags & 0x4000) != 0) {
-      message->alpha =
-          (u8)((1.0f - message->elapsed / message->duration) * message->f8);
+      message->alpha = (u8)((1.0f - message->elapsed / message->duration) *
+                            message->start_alpha);
     }
-    callback = (void (*)(void *))message->w108;
+    callback = message->tick_fn;
     if (callback != NULL) {
       callback(message);
     }
@@ -368,8 +321,8 @@ void NuCameraTransformScreenClip(NUVEC *screen, NUVEC *world, i32 count,
 
 void FUN_005d39a0(nuvec_s *camera_position, nuvec_s *camera_right,
                   nuvec_s *camera_direction) {
-  AGMSlot *message = (AGMSlot *)GameMsgs;
-  AGMSlot *end = message + 128;
+  GAMEMESSAGE_s *message = GameMsgs;
+  GAMEMESSAGE_s *end = message + 128;
   for (; message != end; ++message) {
     nuvec_s target;
     nuvec_s transformed;
@@ -385,9 +338,9 @@ void FUN_005d39a0(nuvec_s *camera_position, nuvec_s *camera_right,
             (y - camera_position->y) * camera_direction->y +
             (message->position.z - camera_position->z) * camera_direction->z <=
         0.0) {
-      message->pff = 1;
+      message->behind_camera = 1;
     } else {
-      message->pff = 0;
+      message->behind_camera = 0;
       if ((message->flags & 4) != 0) {
         f32 x;
         target.x = message->position.x + camera_right->x * message->scale_start;
@@ -425,7 +378,7 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 
 void DrawGameMessages(void) {
-  AGMSlot *message = (AGMSlot *)GameMsgs;
+  GAMEMESSAGE_s *message = GameMsgs;
   i32 index;
   for (index = 0; index < 128; ++index, ++message) {
     u32 flags;
@@ -435,10 +388,10 @@ void DrawGameMessages(void) {
     if (message->active == 0) {
       continue;
     }
-    if (message->pff != 0 && (message->flags & 0x40000) == 0) {
+    if (message->behind_camera != 0 && (message->flags & 0x40000) == 0) {
       continue;
     }
-    if (message->f_d0 > 0.0f) {
+    if (message->delay > 0.0f) {
       continue;
     }
     if (!(message->elapsed < message->duration) && message->expired == 0) {
@@ -461,22 +414,22 @@ void DrawGameMessages(void) {
 
     scale = (flags & 5) == 5 ? message->scale_current : message->scale_start;
     position = message->start_position;
-    if (message->parameter_d4 != 0.0f && message->pff == 0) {
-      if (position.x < -message->parameter_d4) {
-        position.x = -message->parameter_d4;
-      } else if (position.x > message->parameter_d4) {
-        position.x = message->parameter_d4;
+    if (message->clamp != 0.0f && message->behind_camera == 0) {
+      if (position.x < -message->clamp) {
+        position.x = -message->clamp;
+      } else if (position.x > message->clamp) {
+        position.x = message->clamp;
       }
-      if (position.y < -message->parameter_d4) {
-        position.y = -message->parameter_d4;
-      } else if (position.y > message->parameter_d4) {
-        position.y = message->parameter_d4;
+      if (position.y < -message->clamp) {
+        position.y = -message->clamp;
+      } else if (position.y > message->clamp) {
+        position.y = message->clamp;
       }
     }
 
     if ((flags & 8) != 0) {
-      if (message->w10c != 0) {
-        ((void (*)(void *))message->w10c)(message);
+      if (message->update_fn != 0) {
+        message->update_fn(message);
       }
       position.x =
           position.x + (message->target_position.x - position.x) * progress;
@@ -491,25 +444,24 @@ void DrawGameMessages(void) {
     position.x += message->c4;
     position.z += message->c8;
 
-    if (message->w110 != 0) {
-      ((void (*)(void *, nuvec_s *, f32))message->w110)(message, &position,
-                                                        scale);
+    if (message->draw_fn != 0) {
+      message->draw_fn(message, &position, scale);
       continue;
     }
 
-    if (NuSpecialExistsFn((nuhspecial_s *)&message->special) != 0) {
+    if (NuSpecialExistsFn(&message->special) != 0) {
       u32 draw_flags = message->flags;
       if ((draw_flags & 0x20000) != 0) {
         DrawPanel3DObjectNoAlpha(position.x, position.y, position.z, scale,
-                                 scale, scale, message->e0, message->e2,
-                                 message->e4, (nuhspecial_s *)&message->special,
-                                 2);
+                                 scale, scale, message->rotation_x,
+                                 message->rotation_y, message->rotation_z,
+                                 &message->special, 2);
       } else {
         f32 alpha =
             (draw_flags & 0x10000) != 0 ? message->alpha * 0.0078125 : 1.0f;
         DrawPanel3DObject(position.x, position.y, position.z, scale, scale,
-                          scale, message->e0, message->e2, message->e4,
-                          (nuhspecial_s *)&message->special, 2, alpha);
+                          scale, message->rotation_x, message->rotation_y,
+                          message->rotation_z, &message->special, 2, alpha);
       }
       if (g_unk00ac6efc != NULL) {
         nuhspecial_s *extra = g_unk00ac6efc(message);
@@ -517,15 +469,16 @@ void DrawGameMessages(void) {
           u32 extra_flags = message->flags;
           if ((extra_flags & 0x20000) != 0) {
             DrawPanel3DObjectNoAlpha(position.x, position.y, position.z, scale,
-                                     scale, scale, message->e0, message->e2,
-                                     message->e4, extra, 2);
+                                     scale, scale, message->rotation_x,
+                                     message->rotation_y, message->rotation_z,
+                                     extra, 2);
           } else {
             f32 alpha = (extra_flags & 0x10000) != 0
                             ? message->alpha * 0.0078125
                             : 1.0f;
             DrawPanel3DObject(position.x, position.y, position.z, scale, scale,
-                              scale, message->e0, message->e2, message->e4,
-                              extra, 2, alpha);
+                              scale, message->rotation_x, message->rotation_y,
+                              message->rotation_z, extra, 2, alpha);
           }
         }
       }
@@ -533,8 +486,8 @@ void DrawGameMessages(void) {
       char *text = message->text != NULL ? message->text : message->text_buffer;
       if (text != NULL) {
         Text3DEx(text, position.x, position.y, position.z, scale, scale, scale,
-                 message->b100, message->red, message->green, message->blue,
-                 message->alpha);
+                 message->alignment, message->red, message->green,
+                 message->blue, message->alpha);
       }
     }
   }
@@ -548,7 +501,7 @@ int FindGameMsgs(int type, int unused, int clear, int player,
     GAMEMESSAGE_s *message = &GameMsgs[index];
     if (message->active != 0 && message->type == type &&
         &GameMsgs[index] != exclude &&
-        (player == -1 || message->player == player)) {
+        (player == -1 || message->player_index == player)) {
       if (out != 0) {
         out[count] = message;
       }
@@ -562,19 +515,18 @@ int FindGameMsgs(int type, int unused, int clear, int player,
 }
 
 void AddGameMsgCount(nuvec_s *position, i32 count, i32 total, unsigned char red,
-                     unsigned char green, unsigned char blue,
-                     float field_0xd4) {
+                     unsigned char green, unsigned char blue, float clamp) {
   char text[32];
   sprintf(text, "%i/%i", count, total);
 
-  void *message = position != 0
-                      ? AddGameMessage(text, position, 0.6f, 0, 0.8f, red,
-                                       green, blue, 0x4023, 1.0f)
-                      : AddGameMessage(text, &v001, 0.6f, 0, 0.8f, red, green,
-                                       blue, 0x4020, 1.0f);
+  GAMEMESSAGE_s *message = position != 0
+                               ? AddGameMessage(text, position, 0.6f, 0, 0.8f,
+                                                red, green, blue, 0x4023, 1.0f)
+                               : AddGameMessage(text, &v001, 0.6f, 0, 0.8f, red,
+                                                green, blue, 0x4020, 1.0f);
   if (message != 0) {
-    *(float *)((char *)message + 0xd4) = field_0xd4;
-    *(float *)((char *)message + 0xd0) = 0.1f;
+    message->clamp = clamp;
+    message->delay = 0.1f;
   }
 }
 
@@ -628,15 +580,6 @@ void AddFancyMessage(char *text, float x, float y, float scale, float duration,
   AddFancyMessageRGB(text, x, y, scale, duration, message_id, red, green, blue);
 }
 
-struct FancyView_005d4480 {
-  char pad0[0xf4];
-  u8 f4;
-  u8 f5;
-  u8 f6;
-  u8 f7;
-  char pad1[0x100 - 0xf8];
-  u8 f100;
-};
 int FUN_0073c990(float v);
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
@@ -652,7 +595,7 @@ struct OPTIONSSAVE_s;
 extern OPTIONSSAVE_s *Game_OptionsSave;
 extern char *g_unk00a957fc;
 
-void FUN_005d4220(FancyView_005d4480 *v, nuvec_s *pos, f32 scale) {
+void FUN_005d4220(GAMEMESSAGE_s *v, nuvec_s *pos, f32 scale) {
   f32 size = (Unk005d4220Opts *)Game_OptionsSave != 0 &&
                      ((Unk005d4220Opts *)Game_OptionsSave)->fc != 0
                  ? 0.85f
@@ -665,19 +608,19 @@ void FUN_005d4220(FancyView_005d4480 *v, nuvec_s *pos, f32 scale) {
                                  4.0 * 65536.0)) *
                  (f64)0.2f +
              (f64)0.8f) *
-            (i32)v->f7);
+            (i32)v->alpha);
   f64 rise = scale * (f64)0.3f;
   Text3DEx(g_unk00a95800, pos->x, pos->y + rise, pos->z, scale, scale, scale,
-           v->f100, v->f4, v->f5, v->f6, alpha);
+           v->alignment, v->red, v->green, v->blue, alpha);
   Text3DEx(g_unk00a957fc, pos->x, pos->y - rise, pos->z, scale, scale, scale,
-           v->f100, v->f4, v->f5, v->f6, alpha);
+           v->alignment, v->red, v->green, v->blue, alpha);
   Text3DEx(">", pos->x - scale * width, pos->y, pos->z, scale, scale, scale,
-           v->f100, v->f4, v->f5, v->f6, alpha);
+           v->alignment, v->red, v->green, v->blue, alpha);
   Text3DEx("<", pos->x + scale * width, pos->y, pos->z, scale, scale, scale,
-           v->f100, v->f4, v->f5, v->f6, alpha);
+           v->alignment, v->red, v->green, v->blue, alpha);
 }
 
-void FUN_005d4480(FancyView_005d4480 *v, nuvec_s *pos, f32 scale) {
+void FUN_005d4480(GAMEMESSAGE_s *v, nuvec_s *pos, f32 scale) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
     // original has a copy of each. Which function it is isn't known.
@@ -691,11 +634,11 @@ void FUN_005d4480(FancyView_005d4480 *v, nuvec_s *pos, f32 scale) {
                                  4.0 * 65536.0)) *
                  (f64)0.2f +
              (f64)0.8f) *
-            (i32)v->f7);
-  u8 g = v->f5;
-  u8 r = v->f4;
-  u8 b = v->f6;
-  u8 al = v->f100;
+            (i32)v->alpha);
+  u8 g = v->green;
+  u8 r = v->red;
+  u8 b = v->blue;
+  u8 al = v->alignment;
   Text3DEx(g_unk00a95800, pos->x, pos->y + scale * g_unk00851460, pos->z, scale,
            scale, scale, al, r, g, b, alpha);
 }

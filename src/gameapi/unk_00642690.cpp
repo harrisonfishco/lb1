@@ -28,6 +28,7 @@
 #include "gizmoblowup_unk.h"
 #include "gizmoblowuptype_unk.h"
 #include "lighting_unk.h"
+#include "plug_unk.h"
 #include "supercarry00ad1080_unk.h"
 #include "supercarry_unk.h"
 #include "timer_unk.h"
@@ -231,7 +232,7 @@ extern WORLDINFO_s *WORLD;
 struct numtx_s;
 struct GIZMOBLOWUP_s;
 void GizmoBlowup_SetVisibility(GIZMOBLOWUP_s *blowup, i32 vis);
-i32 Plug_Plug(struct Unk66ebf0 *p, i32 a, i32 b);
+i32 Plug_Plug(PLUG_s *p, i32 a, i32 b);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 a, i16 b, i16 c);
 struct Unk642e40Mtx {
@@ -239,10 +240,9 @@ struct Unk642e40Mtx {
 };
 extern i16 g_unk00960a2c[];
 extern numtx_s numtx_identity;
-struct Unk66e8b0Ent *Plug_FindNearest(struct Unk66e8b0List *list, nuvec_s *pos,
-                                      f32 *out_dist, i32 filter, u32 mask,
-                                      struct Unk66e8b0Ent *only);
-void Plug_MakeDrawMtx(struct carry_plug_s *plug, NUMTX *matrix);
+PLUG_s *Plug_FindNearest(PLUGSYS_s *list, nuvec_s *pos, f32 *out_dist,
+                         i32 filter, u32 mask, PLUG_s *only);
+void Plug_MakeDrawMtx(struct PLUG_s *plug, NUMTX *matrix);
 extern i32 g_unk00960e14;
 void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 count,
                             i32 flags, GameObject_s *object);
@@ -254,8 +254,8 @@ static i32 FUN_00642e40(f32 *from, char *inner, char *pos, u16 rot, char flag) {
   f32 a[3];
   f32 c[3];
   char *hit = (char *)Plug_FindNearest(
-      (struct Unk66e8b0List *)(*(void **)(((char *)WORLD) + 0x52f8)),
-      (nuvec_s *)pos, &dist, 1, *(u16 *)(inner + 0xaa), 0);
+      (PLUGSYS_s *)(*(void **)(((char *)WORLD) + 0x52f8)), (nuvec_s *)pos,
+      &dist, 1, *(u16 *)(inner + 0xaa), 0);
   if (hit != 0 && dist < *(f32 *)(hit + 0x40) * *(f32 *)(hit + 0x40)) {
     if (from != 0) {
       i32 i;
@@ -281,8 +281,8 @@ static i32 FUN_00642e40(f32 *from, char *inner, char *pos, u16 rot, char flag) {
         } while (i < g_unk00960a28);
       }
     }
-    Plug_MakeDrawMtx((struct carry_plug_s *)hit, (numtx_s *)inner);
-    Plug_Plug((struct Unk66ebf0 *)hit, 0, *(u16 *)(inner + 0xaa));
+    Plug_MakeDrawMtx((struct PLUG_s *)hit, (numtx_s *)inner);
+    Plug_Plug((PLUG_s *)hit, 0, *(u16 *)(inner + 0xaa));
     *(i32 *)(hit + 0x28) =
         (i32)(inner - *(char **)(((char *)WORLD) + 0x5230)) / 300;
     Hint_SetComplete(g_unk00960e14);
@@ -1749,10 +1749,10 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
       if (object->ground_flags != 0) {
         if (((i32 (*)(void *, i32))IsUnk0062bf50Clear)(object, 0xf)) {
           f32 dist;
-          char *plug = (char *)Plug_FindNearest(
-              (struct Unk66e8b0List *)OF(WORLD, void *, 0x52f8),
-              &object->collision_position, &dist, 1,
-              OF(object->techno, u16, 0xaa), 0);
+          char *plug =
+              (char *)Plug_FindNearest((PLUGSYS_s *)OF(WORLD, void *, 0x52f8),
+                                       &object->collision_position, &dist, 1,
+                                       OF(object->techno, u16, 0xaa), 0);
           if (plug != 0 && dist < OF(plug, f32, 0x40) * OF(plug, f32, 0x40)) {
             FUN_0062c880((char *)object, (i32)plug, 0xf);
           }

@@ -11,6 +11,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
 #include "menu_unk.h"
+#include "menuoptions_unk.h"
 #include <stddef.h>
 #include <stdio.h>
 
@@ -1605,12 +1606,6 @@ struct CD3DCoreGrab;
 extern CD3DCoreGrab g_d3dCoreGrab;
 
 // The video options being edited by the menu.
-struct Unk6befa0 {
-  i32 f0, f4, f8, fc, f10, f14, f18, f1c, f20, f24;
-  void Fill();
-  bool Differs();
-  void Apply();
-};
 extern Unk6befa0 g_unk00ad7294;
 
 extern i32 MENUSFX_MENUMOVE;

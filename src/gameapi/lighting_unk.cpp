@@ -442,7 +442,7 @@ extern nuvec_s APIObjectZeroMomentumPC;
 extern NUVEC LightingUnitDirection;
 
 void rtlResetEx(char *o, i32 flag);
-void rtlApplySetScale(void *a, struct RtlSrchView *p, void *c, i32 d, void *e,
+void rtlApplySetScale(void *a, struct RTL_DATA *p, void *c, i32 d, void *e,
                       f32 f, i32 g);
 f32 rtlSpecularValue(char *p);
 void Unk_0058cbc0(char *p, f32 v);

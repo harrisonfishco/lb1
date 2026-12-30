@@ -2,6 +2,7 @@
 // HubAreaInfo_Set, _Get, _Init, _FindFromAreaIndex, _IsAreaOpen,
 // HubEpisodeInfo_Set, _Get, _Init, _FindFromEpisodeIndex).
 
+#include "hubareainfo_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/nustring.h"
@@ -15,48 +16,9 @@
 #include <stddef.h>
 #include <string.h>
 
-// Raw view: only the area index is evidenced.
-struct HIAREADATA_s {
-  u8 pad00[0x84];
-  u8 index; // 0x84
-};
-// Raw view of LEVELDATA_s: only the episode is evidenced.
 // 0x40 bytes, terminated by a NULL area name.
-typedef struct HUBAREAINFO_s {
-  char *area;    // 0x00
-  char *gizmo;   // 0x04
-  char *special; // 0x08
-  char *gizmo2;  // 0x0c
-  char *camera;  // 0x10
-  u8 pad14[4];
-  f32 f18; // 0x18
-  u8 b1c;  // 0x1c
-  u8 b1d;  // 0x1d
-  u8 pad1e[0x20 - 0x1e];
-  HIAREADATA_s *areadata;     // 0x20
-  GIZMO_s *gizmo_ptr;         // 0x24
-  nuhspecial_s *sp_dummy[3];  // 0x28, an nuhspecial_s
-  GIZMO_s *gizmo2_ptr;        // 0x34
-  GIZMO_s *camera_gizmo;      // 0x38
-  nugspline_s *camera_spline; // 0x3c
-} HUBAREAINFO;
 // 0x3c bytes, terminated by episode -1.
-typedef struct HUBEPISODEINFO_s {
-  i16 episode;             // 0x00
-  i16 h02;                 // 0x02
-  char *gizmo;             // 0x04
-  char *special;           // 0x08
-  char *special2;          // 0x0c
-  char *spline;            // 0x10
-  i32 b14;                 // 0x14
-  EDATA_s *level;          // 0x18
-  GIZMO_s *gizmo_ptr;      // 0x1c
-  u32 sp[3];               // 0x20, an nuhspecial_s
-  u32 sp2[3];              // 0x2c, an nuhspecial_s
-  nugspline_s *spline_ptr; // 0x38
-} HUBEPISODEINFO;
 struct LEVELDATA_s;
-struct Hub4988f0Obj;
 i32 GetUnk00aca8b4();
 
 i32 hub_new_level = -1;
@@ -75,7 +37,7 @@ f32 g_unk00acb6b4[2] = {0};
 i32 RenderHubFromCutscenePlayer = 0;
 i32 g_unk00acb6c0 = 0;
 i32 (*g_unk00acb6c4)(void) = 0;
-Hub4988f0Obj *g_unk00acb6c8 = 0;
+HUBEPISODEINFO_s *g_unk00acb6c8 = 0;
 i16 **g_unk00acb6d0 = 0;
 i16 **g_unk00acb6d4 = 0;
 i32 g_unk00acb6d8 = 0;
@@ -125,12 +87,11 @@ void HubAreaInfo_Init(WORLDINFO_s *world) {
         if (e->camera_spline != NULL && e->camera_spline->length < 2)
           e->camera_spline = NULL;
       }
-      e->areadata = (HIAREADATA_s *)Area_FindByName(e->area, NULL);
+      e->areadata = Area_FindByName(e->area, NULL);
       if (e->special != NULL)
-        NuSpecialFind(world->current_gscn, (nuhspecial_s *)e->sp_dummy,
-                      e->special, 1);
+        NuSpecialFind(world->current_gscn, &e->sp, e->special, 1);
       else
-        memset(e->sp_dummy, 0, sizeof(e->sp_dummy));
+        memset(&e->sp, 0, sizeof(e->sp));
       e++;
     } while (e->area != NULL);
   }
@@ -174,15 +135,13 @@ void HubEpisodeInfo_Init(WORLDINFO_s *world) {
                          ? GizmoFindByName(world->gizmo_sys, -1, e->gizmo)
                          : NULL;
       if (e->special != NULL)
-        NuSpecialFind(world->current_gscn, (nuhspecial_s *)e->sp, e->special,
-                      1);
+        NuSpecialFind(world->current_gscn, &e->sp, e->special, 1);
       else
-        memset(e->sp, 0, sizeof(e->sp));
+        memset(&e->sp, 0, sizeof(e->sp));
       if (e->special2 != NULL)
-        NuSpecialFind(world->current_gscn, (nuhspecial_s *)e->sp2, e->special2,
-                      1);
+        NuSpecialFind(world->current_gscn, &e->sp2, e->special2, 1);
       else
-        memset(e->sp2, 0, sizeof(e->sp2));
+        memset(&e->sp2, 0, sizeof(e->sp2));
       e->spline_ptr = e->spline != NULL
                           ? NuSplineFind(world->current_gscn, e->spline)
                           : NULL;
@@ -223,15 +182,14 @@ HUBEPISODEINFO *HubEpisodeInfo_FindNearestMapToPlayers(u32 players) {
     if (g_unk00acb6e8->episode != -1) {
       do {
 
-        if (NuSpecialExistsFn((nuhspecial_s *)info->sp2)) {
+        if (NuSpecialExistsFn(&info->sp2)) {
           HUBEPISODEINFO *temp9 = 1 + info;
 
           {
             for (i32 i = 0; i < 2; i++) {
               if (players & (1 << i)) {
-                f32 d =
-                    NuVecDistSqr(NuSpecialGetDrawPos((nuhspecial_s *)info->sp2),
-                                 &Player[i]->position, NULL);
+                f32 d = NuVecDistSqr(NuSpecialGetDrawPos(&info->sp2),
+                                     &Player[i]->position, NULL);
                 if (d < best_dist) {
                   best_dist = d;
                   best = info;
@@ -342,12 +300,11 @@ u32 Hub_CanStartMenu(u32 mask, u32 *out) {
 }
 
 i32 Hub_GetSelectAreaCamPos(nuvec_s *start, nuvec_s *next) {
-  if ((HUBEPISODEINFO *)g_unk00acb6c8 != NULL &&
-      ((HUBEPISODEINFO *)g_unk00acb6c8)->spline_ptr != NULL) {
+  if (g_unk00acb6c8 != NULL && (g_unk00acb6c8)->spline_ptr != NULL) {
     if (start != NULL)
-      *start = ((HUBEPISODEINFO *)g_unk00acb6c8)->spline_ptr->pts[0];
+      *start = (g_unk00acb6c8)->spline_ptr->pts[0];
     if (next != NULL)
-      *next = ((HUBEPISODEINFO *)g_unk00acb6c8)->spline_ptr->pts[1];
+      *next = (g_unk00acb6c8)->spline_ptr->pts[1];
   }
   return 1;
 }
@@ -357,38 +314,38 @@ void Unk_006186f0(void) {}
 void Unk_00618700(char *name, char *unused2, char *unused3) {}
 
 HUBAREAINFO g_unk0093ea80[33] = {
-    {"gothamstreets", "h1_1", 0, 0, "mini_01", {0}, 1.0f, 1},
-    {"factory", "h1_2", 0, 0, "mini_02", {0}, 1.0f, 1},
-    {"streetschase", "h1_3", 0, 0, "mini_03", {0}, 1.0f, 1},
-    {"botanicgardens", "h1_4", 0, 0, "mini_04", {0}, 1.0f, 1},
-    {"fortblox", "h1_5", 0, 0, "mini_05", {0}, 1.0f, 1},
-    {"rooftops", "h2_1", 0, 0, "mini_06", {0}, 1.0f, 1},
-    {"theharbour", "h2_2", 0, 0, "mini_07", {0}, 1.0f, 1},
-    {"sewers", "h2_3", 0, 0, "mini_08", {0}, 1.0f, 1},
-    {"zoo", "h2_4", 0, 0, "mini_09", {0}, 1.0f, 1},
-    {"arctic", "h2_5", 0, 0, "mini_10", {0}, 1.0f, 1},
-    {"chemicalworks", "h3_1", 0, 0, "mini_11", {0}, 1.0f, 1},
-    {"fairground", "h3_2", 0, 0, "mini_12", {0}, 1.0f, 1},
-    {"rooftopflight", "h3_3", 0, 0, "mini_13", {0}, 1.0f, 1},
-    {"slums", "h3_4", 0, 0, "mini_14", {0}, 1.0f, 1},
-    {"cathedral", "h3_5", 0, 0, "mini_15", {0}, 1.0f, 1},
-    {"evilstreets", "v1_1", 0, 0, "mini_16", {0}, 1.0f, 1},
-    {"evilicecream", "v1_2", 0, 0, "mini_17", {0}, 1.0f, 1},
-    {"botanicvillain", "v1_3", 0, 0, "mini_18", {0}, 1.0f, 1},
-    {"waynevillain", "v1_4", 0, 0, "mini_19", {0}, 1.0f, 1},
-    {"fortbloxvillain", "v1_5", 0, 0, "mini_20", {0}, 1.0f, 1},
-    {"evil_docks", "v2_1", 0, 0, "mini_21", {0}, 1.0f, 1},
-    {"roofbottoms", "v2_2", 0, 0, "mini_22", {0}, 1.0f, 1},
-    {"evilharbour", "v2_3", 0, 0, "mini_23", {0}, 1.0f, 1},
-    {"nastysewers", "v2_4", 0, 0, "mini_24", {0}, 1.0f, 1},
-    {"evilarctic", "v2_5", 0, 0, "mini_25", {0}, 1.0f, 1},
-    {"fairgroundbad", "v3_1", 0, 0, "mini_26", {0}, 1.0f, 1},
-    {"flight", "v3_2", 0, 0, "mini_27", {0}, 1.0f, 1},
-    {"gallery", "v3_3", 0, 0, "mini_28", {0}, 1.0f, 1},
-    {"evilslums", "v3_4", 0, 0, "mini_29", {0}, 1.0f, 1},
-    {"evilcathedral", "v3_5", 0, 0, "mini_30", {0}, 1.0f, 1},
-    {"WayneManor", "herobonus", 0, 0, "super_01", {0}, 1.0f, 1},
-    {"ArkhamAsylum", "villainbonus", 0, 0, "super_02", {0}, 1.0f, 1},
+    {"gothamstreets", "h1_1", 0, 0, "mini_01", 0.0f, 1.0f, 1},
+    {"factory", "h1_2", 0, 0, "mini_02", 0.0f, 1.0f, 1},
+    {"streetschase", "h1_3", 0, 0, "mini_03", 0.0f, 1.0f, 1},
+    {"botanicgardens", "h1_4", 0, 0, "mini_04", 0.0f, 1.0f, 1},
+    {"fortblox", "h1_5", 0, 0, "mini_05", 0.0f, 1.0f, 1},
+    {"rooftops", "h2_1", 0, 0, "mini_06", 0.0f, 1.0f, 1},
+    {"theharbour", "h2_2", 0, 0, "mini_07", 0.0f, 1.0f, 1},
+    {"sewers", "h2_3", 0, 0, "mini_08", 0.0f, 1.0f, 1},
+    {"zoo", "h2_4", 0, 0, "mini_09", 0.0f, 1.0f, 1},
+    {"arctic", "h2_5", 0, 0, "mini_10", 0.0f, 1.0f, 1},
+    {"chemicalworks", "h3_1", 0, 0, "mini_11", 0.0f, 1.0f, 1},
+    {"fairground", "h3_2", 0, 0, "mini_12", 0.0f, 1.0f, 1},
+    {"rooftopflight", "h3_3", 0, 0, "mini_13", 0.0f, 1.0f, 1},
+    {"slums", "h3_4", 0, 0, "mini_14", 0.0f, 1.0f, 1},
+    {"cathedral", "h3_5", 0, 0, "mini_15", 0.0f, 1.0f, 1},
+    {"evilstreets", "v1_1", 0, 0, "mini_16", 0.0f, 1.0f, 1},
+    {"evilicecream", "v1_2", 0, 0, "mini_17", 0.0f, 1.0f, 1},
+    {"botanicvillain", "v1_3", 0, 0, "mini_18", 0.0f, 1.0f, 1},
+    {"waynevillain", "v1_4", 0, 0, "mini_19", 0.0f, 1.0f, 1},
+    {"fortbloxvillain", "v1_5", 0, 0, "mini_20", 0.0f, 1.0f, 1},
+    {"evil_docks", "v2_1", 0, 0, "mini_21", 0.0f, 1.0f, 1},
+    {"roofbottoms", "v2_2", 0, 0, "mini_22", 0.0f, 1.0f, 1},
+    {"evilharbour", "v2_3", 0, 0, "mini_23", 0.0f, 1.0f, 1},
+    {"nastysewers", "v2_4", 0, 0, "mini_24", 0.0f, 1.0f, 1},
+    {"evilarctic", "v2_5", 0, 0, "mini_25", 0.0f, 1.0f, 1},
+    {"fairgroundbad", "v3_1", 0, 0, "mini_26", 0.0f, 1.0f, 1},
+    {"flight", "v3_2", 0, 0, "mini_27", 0.0f, 1.0f, 1},
+    {"gallery", "v3_3", 0, 0, "mini_28", 0.0f, 1.0f, 1},
+    {"evilslums", "v3_4", 0, 0, "mini_29", 0.0f, 1.0f, 1},
+    {"evilcathedral", "v3_5", 0, 0, "mini_30", 0.0f, 1.0f, 1},
+    {"WayneManor", "herobonus", 0, 0, "super_01", 0.0f, 1.0f, 1},
+    {"ArkhamAsylum", "villainbonus", 0, 0, "super_02", 0.0f, 1.0f, 1},
     {0}};
 HUBEPISODEINFO g_unk0093f2c0[9] = {
     {0, 1, "DE_1", "lock_1_on", "herolevselect1_on", "level_cam1"},
