@@ -959,7 +959,7 @@ extern "C" void FUN_0063e9b0(Unk63e9b0Owner *object) {
   if (g_unk00965868 == 1.0f && g_unk0096586c == 1.0f && g_unk00965870 == 1.0f) {
     if (owner->flicker_time > 0.0f) {
       f32 flash = (f32)(owner->flicker_time / (f64)0.4f);
-      if (owner->p54->p24->flags144 & 0x10000000) {
+      if (owner->p54->game_character->flags144 & 0x10000000) {
         flash = (f32)(flash + 1.0);
         red = flash;
         green = flash;
@@ -982,13 +982,14 @@ extern "C" void FUN_0063e9b0(Unk63e9b0Owner *object) {
         green = 1.85f;
         blue = 2.0f;
       }
-    } else if ((owner->p54->p24->flags13c & 0x8000) && !(owner->b1fc & 0x80)) {
+    } else if ((owner->p54->game_character->flags13c & 0x8000) &&
+               !(owner->b1fc & 0x80)) {
       red = 1.4f;
       green = 1.85f;
       blue = 2.0f;
     } else if (g_unk00ad0bc0 != NULL && g_unk00ad0bc0(owner) != 0) {
       f32 flicker = qrand() < 0x8000 ? 1.0f : 0.25f;
-      if (owner->p54->p24->flags144 & 0x10000000) {
+      if (owner->p54->game_character->flags144 & 0x10000000) {
         blue = flicker + flicker;
         red = green = blue;
       } else {
@@ -1023,7 +1024,7 @@ extern "C" void FUN_0063e9b0(Unk63e9b0Owner *object) {
     blue = g_unk00965870;
     g_unk00965868 = g_unk0096586c = g_unk00965870 = 1.0f;
   }
-  if (owner->p54->p24->flags13c & 0x8000) {
+  if (owner->p54->game_character->flags13c & 0x8000) {
     red *= g_unk009657e0;
     if (red > 2.0f) {
       red = 2.0f;

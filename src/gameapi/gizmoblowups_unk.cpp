@@ -2861,8 +2861,8 @@ i32 FUN_005de070(WORLDINFO_s *world, GameObject_s *obj) {
                                  !(obj->coupled_trailer->b1fc & 0x80))))
       return 0;
   }
-  i32 flag2c = (obj->p54->p24->flags14c >> 1) & 1;
-  if (obj->p54->p24->flags13c & 0x1000) {
+  i32 flag2c = (obj->p54->game_character->flags14c >> 1) & 1;
+  if (obj->p54->game_character->flags13c & 0x1000) {
     a = 1;
     b = 1;
   } else if (g_unk00ac73b4 == 0 && (obj->p54->model_flags & 0x2000)) {
@@ -2874,7 +2874,7 @@ i32 FUN_005de070(WORLDINFO_s *world, GameObject_s *obj) {
     d = 1;
   else
     a = 1;
-  if (obj->p54->p24->flags14c & 0x20000000) {
+  if (obj->p54->game_character->flags14c & 0x20000000) {
     a = 1;
     d = 0;
   }
@@ -2882,7 +2882,7 @@ i32 FUN_005de070(WORLDINFO_s *world, GameObject_s *obj) {
     radii[0] = obj->radius;
     ptrs[0] = &obj->collision_position;
     nspots = 1;
-    if (*((u8 *)obj->p54->p24 + 0x30) != 0xff) {
+    if (*((u8 *)obj->p54->game_character + 0x30) != 0xff) {
       nspots = FUN_00675ab0((Unk675ab0Obj *)obj, &ptrs[1], 0, &radii[1], 4) + 1;
     }
   }

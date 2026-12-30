@@ -117,9 +117,6 @@ void SpecialMove_AdjustLayerBits(GameObject_s *object, u32 &bits) {
     bits |= SpecialMoves[object->special_move].layer_bits;
 }
 
-struct GAMECHARACTERDATA_s;
-// GLOBAL: LEGOBATMAN 0x00acb82c
-extern GAMECHARACTERDATA_s *GCDataList;
 i32 NuFParGetWord(NUFPAR *parser);
 i32 CharIDFromName(char *name);
 i32 CharVariant_Find(char *name);
@@ -163,7 +160,7 @@ static void SpecialMove_ConfigParticipant(NUFPAR *parser, u32 *bits,
       bits[i] = (u32)-1;
   }
   if (girls) {
-    GCDATA *g = (GCDATA *)GCDataList;
+    GCDATA *g = GCDataList;
     for (i = 0; i < CHARCOUNT; i++, g++) {
       if (g->flags13c & 0x20000) {
         if (except)
@@ -174,7 +171,7 @@ static void SpecialMove_ConfigParticipant(NUFPAR *parser, u32 *bits,
     }
   }
   if (boys) {
-    GCDATA *g = (GCDATA *)GCDataList;
+    GCDATA *g = GCDataList;
     for (i = 0; i < CHARCOUNT; i++, g++) {
       if (!(g->flags13c & 0x20000)) {
         if (except)
@@ -191,7 +188,7 @@ static void SpecialMove_ConfigParticipant(NUFPAR *parser, u32 *bits,
       bits[character / 32] |= (1 << (character % 32));
   }
   if (variant != -1) {
-    GCDATA *g = (GCDATA *)GCDataList;
+    GCDATA *g = GCDataList;
     for (i = 0; i < CHARCOUNT; i++, g++) {
       if (g->movement_type == variant) {
         if (except)

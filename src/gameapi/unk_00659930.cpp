@@ -189,7 +189,7 @@ void FUN_00659c10(Unk659c10Obj *obj) {
 
 // FUNCTION: LEGOBATMAN 0x00659c90
 static void FUN_00659c90(GameObject_s *obj) {
-  if ((obj->p54->p24->b14c & 4) == 0) {
+  if ((obj->p54->game_character->b14c & 4) == 0) {
     obj->movement_facing_angle = obj->facing_angle = obj->movement_angle =
         obj->movement_facing_angle + 0x8000;
   }
@@ -400,7 +400,7 @@ i32 FUN_0065a100(GameObject_s *obj, Unk65a100Input *input) {
       obj->character_context = (i8)0xff;
     }
   } else if ((obj->flags1fc & 0x80) == 0 ||
-             (obj->p54->p24->flags13c & 0x800000) == 0 ||
+             (obj->p54->game_character->flags13c & 0x800000) == 0 ||
              ObjLandReady((GameObject_s *)obj) == 0 ||
              (((Unk659fb0Info *)CInfo)[obj->character_context].flags &
               0x2000)) {
@@ -624,11 +624,11 @@ void PushCode(GameObject_s *object, i32 allow_push) {
     return;
   }
   i32 always_push;
-  if (object->p54->p24->b13c_31) {
+  if (object->p54->game_character->b13c_31) {
     always_push = 1;
-  } else if (object->p54->p24->b13c_12) {
+  } else if (object->p54->game_character->b13c_12) {
     always_push = 1;
-  } else if (object->p54->p24->b14c_21) {
+  } else if (object->p54->game_character->b14c_21) {
     always_push = 1;
   } else {
     always_push = allow_push;
@@ -823,15 +823,17 @@ void PushCode(GameObject_s *object, i32 allow_push) {
     i32 jump_nine = g_unk0096049c != -1 &&
                     object->character_context == g_unk0096049c &&
                     object->action_movement_state == 9;
-    if ((object->p54->p24->flags13c & 0x8000000) && g_unk009604dc != -1 &&
-        object->supporting_platform_id == -1 &&
+    if ((object->p54->game_character->flags13c & 0x8000000) &&
+        g_unk009604dc != -1 && object->supporting_platform_id == -1 &&
         !((u32)surface <= 31 &&
           (((Unk659a20Climb *)ClimbTypes)[surface].flags & 0x810581)) &&
-        (object->p112c->input_magnitude == object->p54->p24->run_speed ||
+        (object->p112c->input_magnitude ==
+             object->p54->game_character->run_speed ||
          jump_nine) &&
         pushing && abs(angle_difference) > 0x6aaa &&
         object->horizontal_velocity_magnitude >
-            (object->p54->p24->run_speed + object->p54->p24->walk_speed) *
+            (object->p54->game_character->run_speed +
+             object->p54->game_character->walk_speed) *
                 0.5 &&
         (u8)object->ground_flags == 0 &&
         object->collision_min.y - object->f21c > (f64)0.15f &&
@@ -1044,7 +1046,7 @@ void PushCode(GameObject_s *object, i32 allow_push) {
           object->context_animation = g_unk00961924;
         }
         if (object->character_context == g_unk009604a4 &&
-            (object->p54->p24->flags14c & 4) == 0) {
+            (object->p54->game_character->flags14c & 4) == 0) {
           object->saved_roll =
               RotDiff(object->movement_facing_angle, object->movement_angle);
         }

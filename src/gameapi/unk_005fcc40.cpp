@@ -593,7 +593,7 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
       f32 *playing;
 
       playing = NULL;
-      if (((void **)object->p50->p0c)[object->context_animation] == NULL ||
+      if (object->p50->animations[object->context_animation] == NULL ||
           (playing = AnimPlaying((ANIMPACKET_s *)object->anim_packet,
                                  object->context_animation, 1, 0)) != NULL) {
         object->context_timer += FRAMETIME;
@@ -707,7 +707,7 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
                          destination->z - object->position.z);
         object->airborne_action_timer =
             NuVecXZDist(&object->position, destination, NULL) /
-            object->p54->p24->jump_duration;
+            object->p54->game_character->jump_duration;
         object->velocity.x = NuSinApprox(object->movement_facing_angle) *
                              object->airborne_action_timer;
         object->velocity.z = NuCosApprox(object->movement_facing_angle) *
@@ -812,7 +812,7 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
     }
     if (!SuperWeirdo(object_)) {
       if ((object->p54->model_flags & 8) == 0 ||
-          (object->p54->p24->flags144 & 0x8000000) != 0 ||
+          (object->p54->game_character->flags144 & 0x8000000) != 0 ||
           !Cheats_CheckFlags(0x800000)) {
         return;
       }
@@ -854,7 +854,8 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
     zipup->occupant = object_;
     object->on_zipup = 1;
     object->zipup->in_use = 1;
-    if ((object->p54->p24->flags148 & 0x200) != 0 && !object->whip_disabled) {
+    if ((object->p54->game_character->flags148 & 0x200) != 0 &&
+        !object->whip_disabled) {
       object->action_movement_state = 1;
       SetWeaponIn(object_);
       GameAudio_PlaySfx(0x6f, &object->collision_position,
@@ -1020,7 +1021,7 @@ i32 ZipUps_UpdateHint(HINT_s *hint) {
     if (zipup->config5) {
       for (i32 j = 0; j < 8; j++) {
         if (Player[j] != NULL && (Player[j]->flags1fc & 0x80) &&
-            (Player[j]->p54->p24->flags148 & 0x200) &&
+            (Player[j]->p54->game_character->flags148 & 0x200) &&
             !(Player[j]->flags1418 & 0x400000)) {
           if (NuVecDistSqr(&Player[j]->lower_position, &zipup->lower_position,
                            0) < 0.25f)

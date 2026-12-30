@@ -339,7 +339,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
           (CInfo[target->character_context].flags & 0x20000000) != 0) {
         continue;
       }
-      if ((object->p54->p24->flags13c & 0x8000) != 0) {
+      if ((object->p54->game_character->flags13c & 0x8000) != 0) {
         continue;
       }
       if ((explosion->flags & 0x80) != 0 &&
@@ -349,8 +349,10 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
       if ((explosion->flags & 0x4000) != 0 && object->b24c != -1) {
         continue;
       }
-      if ((explosion->flags & 0x20000) != 0 && object->p54->p24->b236 >= 0 &&
-          object->p54->p24->b236 == (i8)explosion->field_0x34 &&
+      if ((explosion->flags & 0x20000) != 0 &&
+          object->p54->game_character->detonator_type >= 0 &&
+          object->p54->game_character->detonator_type ==
+              (i8)explosion->field_0x34 &&
           (object->p1144 == 0 || (object->p1144->flags14 & 4) != 0)) {
         continue;
       }

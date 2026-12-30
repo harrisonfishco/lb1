@@ -309,7 +309,7 @@ void FUN_004b6540(GameObject_s *obj_, i32 flag) {
       }
       GameAudio_PlaySfx(0xba, &obj->collision_position, 0, 0);
       if (obj->dynamic_light_id != -1) {
-        i8 slot = obj->p54->p24->weapon_shoot_joints[0];
+        i8 slot = obj->p54->game_character->weapon_shoot_locator[0];
         if (slot != -1) {
           nuvec_s *s = (nuvec_s *)&obj->locator_matrices[slot].m30;
           ((i32 *)&own)[0] = ((i32 *)&obj->locator_matrices[slot].m30)[0];
@@ -328,7 +328,7 @@ void FUN_004b6540(GameObject_s *obj_, i32 flag) {
     obj->character_context = 0xff;
     return;
   }
-  if ((obj->p54->p24->flags148 & 0x4000000) == 0)
+  if ((obj->p54->game_character->flags148 & 0x4000000) == 0)
     return;
   if ((obj->flags1fc & 0x80) == 0)
     return;

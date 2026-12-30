@@ -318,7 +318,7 @@ static void FUN_00485540(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress) {
     }
     if (index != 0 && shared_bomb != 0 && Player[0]->cable157c != NULL &&
         Player[0]->cable157c->target != NULL &&
-        (Player[0]->cable157c->target->p54->p24->flags144 & 8)) {
+        (Player[0]->cable157c->target->p54->game_character->flags144 & 8)) {
       bomb = Player[0]->cable157c->target;
     } else {
       nuvec_s position;
@@ -433,7 +433,7 @@ static void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
     GameObject_s *player = Player[i];
     if (player != NULL && player->cable157c != NULL &&
         player->cable157c->target != NULL &&
-        (player->cable157c->target->p54->p24->flags144 & 8))
+        (player->cable157c->target->p54->game_character->flags144 & 8))
       BombGenerator_PlayerBomb[i] = player->cable157c->target;
   }
 }

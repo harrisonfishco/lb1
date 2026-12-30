@@ -12,6 +12,7 @@
 #include "area_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gamecharacterdata_unk.h"
 #include "gameobject_unk.h"
 #include "gamepads_unk.h"
 #include <stddef.h>
@@ -36,19 +37,6 @@ u32 g_unk00acd814 = 0;
 // FUNCTION: LEGOBATMAN 0x00631020
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-struct GCData00631be0 {
-  char pad0[0x13c];
-  u32 flags13c;
-  char pad1[0x14c - 0x140];
-  u32 flags14c;
-  char pad2[0x1b6 - 0x150];
-  u16 sfx;
-  char pad3[0x240 - 0x1b8];
-};
-
-struct GAMECHARACTERDATA_s;
-// GLOBAL: LEGOBATMAN 0x00acb82c
-extern GAMECHARACTERDATA_s *GCDataList;
 i32 GameAudio_GetSfxId(i32 id);
 
 struct Unk631040Inner {
@@ -155,7 +143,7 @@ extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
 void FUN_00631120(GameObject_s *obj) {
   if (g_unk00960588 == -1)
     return;
-  u32 cls = obj->p54->p24->flags14c;
+  u32 cls = obj->p54->game_character->flags14c;
   i32 sel = (cls & 0x2000) && g_unk00960574 != -1 &&
             obj->character_context == g_unk00960574;
   i32 held = (cls & 0x4000) && ObjLandReady((GameObject_s *)obj);
@@ -171,7 +159,7 @@ void FUN_00631120(GameObject_s *obj) {
     }
     if ((obj->context_variant_flags & 0x200) &&
         !(obj->context_variant_flags & 0x40) && !UNK631120_CLIMB_200(obj)) {
-      if (obj->p54->p24->flags14c & 8) {
+      if (obj->p54->game_character->flags14c & 8) {
         if ((u8)obj->b24c != 0xff && g_unk00aca588 != 0) {
           obj->velocity.y = g_unk00965078;
           GameAudio_PlaySfx(0xa1, &obj->collision_position, 0, 0);
@@ -207,7 +195,7 @@ void FUN_00631120(GameObject_s *obj) {
       NewBuzzFrames(obj->p112c->pad, 1, 0);
     return;
   }
-  if (!(obj->p54->p24->flags14c & 8)) {
+  if (!(obj->p54->game_character->flags14c & 8)) {
     if (sel == 0)
       return;
   } else if (sel == 0 && held == 0) {
@@ -302,8 +290,8 @@ i32 qrand(void);
 
 // FUNCTION: LEGOBATMAN 0x00631670
 i32 FUN_00631670(GameObject_s *a, GameObject_s *b) {
-  Unk_GameObject54_24 *rec;
-  Unk_GameObject54 *mid;
+  GAMECHARACTERDATA_s *rec;
+  CHARACTERDATA *mid;
   u32 fl = a->flags1fc;
   if ((fl & 0x80) && (b->flags1fc & 0x80) == 0 &&
       (g_unk009604ac == -1 || a->character_context != g_unk009604ac ||
@@ -312,12 +300,12 @@ i32 FUN_00631670(GameObject_s *a, GameObject_s *b) {
       (g_unk00960488 == -1 || b->character_context != g_unk00960488) &&
       (g_unk00960590 == -1 || b->character_context != g_unk00960590) &&
       (g_unk009604f8 == -1 || b->character_context != g_unk009604f8)) {
-    Unk_GameObject54 *mid = b->p54;
-    rec = mid->p24;
+    CHARACTERDATA *mid = b->p54;
+    rec = mid->game_character;
     if ((rec->flags13c & 0x40) == 0 &&
-        (rec->fbc == 0.0f || b->jump_variant_state != 1) && (fl & 4) == 0 &&
-        b->ground_flags != 0) {
-      if (b->p54->p24->flags14c & 0x10) {
+        (rec->hover_height == 0.0f || b->jump_variant_state != 1) &&
+        (fl & 4) == 0 && b->ground_flags != 0) {
+      if (b->p54->game_character->flags14c & 0x10) {
         NewBuzzFrames(a->p112c->pad, 1, 0);
         if (b->b254 != 0) {
           FUN_0043eab0((struct Unk43eab0Obj *)b, 1, 0.0f);
@@ -397,7 +385,8 @@ void FUN_00631960(GameObject_s *object_) {
   GameObject_s *candidate = (GameObject_s *)Obj;
   for (i32 i = 0; i < HIGHGAMEOBJECT; i++, candidate++) {
     if ((candidate->flags1fc & 1) == 0 || (candidate->flags1fc & 0x1000) == 0 ||
-        candidate->b257 != 0 || (candidate->p54->p24->flags13c & 0x1000) == 0 ||
+        candidate->b257 != 0 ||
+        (candidate->p54->game_character->flags13c & 0x1000) == 0 ||
         (CInfo[candidate->character_context].flags & 0x8000) != 0) {
       continue;
     }
@@ -441,11 +430,11 @@ void FUN_00631960(GameObject_s *object_) {
 
 // FUNCTION: LEGOBATMAN 0x00631be0
 i32 GCData_GetSfxId(i32 index) {
-  if ((i16)((GCData00631be0 *)GCDataList)[index].sfx != -1) {
-    return (i16)((GCData00631be0 *)GCDataList)[index].sfx;
+  if ((i16)GCDataList[index].sfx_beepbeep != -1) {
+    return (i16)GCDataList[index].sfx_beepbeep;
   }
-  if ((((GCData00631be0 *)GCDataList)[index].flags13c & 0x100000) &&
-      !(((GCData00631be0 *)GCDataList)[index].flags14c & 0x100)) {
+  if ((GCDataList[index].flags13c & 0x100000) &&
+      !(GCDataList[index].flags14c & 0x100)) {
     return GameAudio_GetSfxId(0x6e);
   }
   return 0;

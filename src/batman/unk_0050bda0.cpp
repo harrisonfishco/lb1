@@ -803,7 +803,7 @@ void ChemicalWorks_A_Reset(WORLDINFO_s *world_) {
   i32 idx = apicharsys->playermodelids[(i16)id_HOVERGUNKER];
   if (idx != -1) {
     CHARACTERMODEL_s *model = &apicharsys->models[idx];
-    if (model->model_data_b[3] != 0) {
+    if (model->animations[3] != 0) {
       g_unk00945724 = AnimEndFrame(model, 3);
     }
   }
@@ -1209,7 +1209,7 @@ void ChemicalWorks_C_Update(WORLDINFO_s *world) {
         f32 dist = NuVecDist(&hatter->collision_position,
                              &Player[found]->collision_position, 0);
         nuvec_s pos;
-        char joint = *(char *)((char *)hatter->p54->p24 + 0x1f0);
+        char joint = *(char *)((char *)hatter->p54->game_character + 0x1f0);
         if (joint != -1) {
           pos = *(nuvec_s *)((char *)hatter + 0xbc8 + joint * 0x40);
         } else {

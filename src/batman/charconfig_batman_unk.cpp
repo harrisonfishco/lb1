@@ -4,6 +4,7 @@
 
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gamecharacterdata_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nufile/nufpar.h"
@@ -21,18 +22,10 @@ i32 NuFParGetWord(NUFPAR *parser);
 i32 CharVariant_Find(char *name);
 i32 SecurityDoor_FindTypeIX(char *name);
 
-struct CHARCONFIG_RUNTIME_s {
-  u8 pad0[0x22b];
-  i8 variant; // 0x22b
-  u8 pad22c[0x234 - 0x22c];
-  u8 security_guard;  // 0x234
-  u8 security_access; // 0x235
-};
-
 // The parser state (charconfig_unk.cpp).
 struct CCState00628a70 {
   void *character;
-  CHARCONFIG_RUNTIME_s *runtime;
+  GAMECHARACTERDATA_s *runtime;
 };
 
 extern CCState00628a70 CCS;
@@ -41,9 +34,9 @@ extern CCState00628a70 CCS;
 static void CC_variant(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0) {
     if (NuStrICmp(parser->word_buf, "off") == 0)
-      CCS.runtime->variant = -1;
+      CCS.runtime->movement_type = -1;
     else
-      CCS.runtime->variant = CharVariant_Find(parser->word_buf);
+      CCS.runtime->movement_type = CharVariant_Find(parser->word_buf);
   }
 }
 

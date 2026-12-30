@@ -580,20 +580,20 @@ i32 TagCode(GameObject_s *source_in, GameObject_s *destination_in, i32 takeover,
         if (source->p1158 == 0) {
           source->hitpoints = GetMaxHitPoints(source);
         } else {
-          source->hitpoints = source->p54->p24->b226;
+          source->hitpoints = source->p54->game_character->hit_points;
         }
       } else {
-        source->hitpoints = source->p54->p24->b226;
+        source->hitpoints = source->p54->game_character->hit_points;
       }
       if (destination->b24c != -1) {
         Player[destination->b24c] = destination;
         if (destination->p1158 == 0) {
           destination->hitpoints = GetMaxHitPoints(source);
         } else {
-          destination->hitpoints = destination->p54->p24->b226;
+          destination->hitpoints = destination->p54->game_character->hit_points;
         }
       } else {
-        destination->hitpoints = destination->p54->p24->b226;
+        destination->hitpoints = destination->p54->game_character->hit_points;
       }
       destination->current_hp = source_hp;
       if (destination->current_hp > destination->hitpoints) {
@@ -660,8 +660,9 @@ i32 TagCode(GameObject_s *source_in, GameObject_s *destination_in, i32 takeover,
       if (blend_camera != 0) {
         GameCam_Blend((GAMECAMERA_s *)GameCam, 0.5f, 0.0f, 1);
       }
-      if (destination->p54->p24->fbc > 0.0f) {
-        destination->velocity.y -= (f64)source->p54->p24->jump_speed * 0.5;
+      if (destination->p54->game_character->hover_height > 0.0f) {
+        destination->velocity.y -=
+            (f64)source->p54->game_character->jump_speed * 0.5;
       }
     }
     return 1;
@@ -872,7 +873,7 @@ void ReleaseTakeOver(GameObject_s *obj, i32 a) {
       FUN_004b62e0(rider);
       FUN_004b62e0(object);
     }
-    if (object->p54->p24->fbc > 0.0f) {
+    if (object->p54->game_character->hover_height > 0.0f) {
       object->velocity.y -= rider->velocity.y * 0.5;
     }
     object->p1158 = NULL;
@@ -1136,7 +1137,7 @@ void TakeOverCode(GameObject_s *object_, i32 tag_pressed) {
     if (timer >= object->context_duration) {
       object->character_context = -1;
       if (object->flags1fc & 0x80) {
-        if (object->p54->p24->flags148 & 0x8000000) {
+        if (object->p54->game_character->flags148 & 0x8000000) {
           Hint_SetComplete(g_unk00960dd4);
         } else if (target->p54->model_flags & 0x40000000) {
           Hint_SetComplete(g_unk00960dd0);
@@ -1145,7 +1146,7 @@ void TakeOverCode(GameObject_s *object_, i32 tag_pressed) {
         }
       }
       if (((World004a4b70 *)WORLD)->grabber != 0 &&
-          (object->force_target->p54->p24->flags148 & 0x8000000)) {
+          (object->force_target->p54->game_character->flags148 & 0x8000000)) {
         PlaySfx("env_crane_in", &object->collision_position);
       } else {
         PlayLandSfx(object_, 0, 0);
@@ -1166,8 +1167,8 @@ void TakeOverCode(GameObject_s *object_, i32 tag_pressed) {
     if ((((ActInfo004a4b70 *)APIActionInfo)[object->context_animation].flags &
          0x400) ||
         object->context_animation == 0xca) {
-      if (object->p54->p24->jump_height > height) {
-        height = object->p54->p24->jump_height;
+      if (object->p54->game_character->jump_height > height) {
+        height = object->p54->game_character->jump_height;
       }
     }
     object->position.y += NuSinApprox((i32)(fraction * 32768.0f)) * height;
@@ -1221,8 +1222,8 @@ void TakeOverCode(GameObject_s *object_, i32 tag_pressed) {
     return;
   }
   if (object->p50->animations[0x6c] == NULL &&
-      ((object->p54->p24->flags13c & 0x80000000) ||
-       (object->p54->p24->flags14c & 0x200000))) {
+      ((object->p54->game_character->flags13c & 0x80000000) ||
+       (object->p54->game_character->flags14c & 0x200000))) {
     return;
   }
   i32 special;
@@ -1249,7 +1250,8 @@ void TakeOverCode(GameObject_s *object_, i32 tag_pressed) {
     if (!(candidate->flags1fc & 1) || !(candidate->flags1fc & 0x1000) ||
         (u8)candidate->b257 != 0 || candidate->b24c != -1 ||
         (CInfo[candidate->character_context].flags & 0x8000) ||
-        candidate->p1158 != NULL || !(candidate->p54->p24->flags13c & 0x40) ||
+        candidate->p1158 != NULL ||
+        !(candidate->p54->game_character->flags13c & 0x40) ||
         ((candidate->p54->model_flags & 0x40000000) &&
          candidate->character_context == 0x3e) ||
         (candidate->tag_flags & 2) || !Grabber_IsActiveGrabber(candidate)) {
@@ -1484,7 +1486,7 @@ i32 Tag_UpdateHint(HINT_s *hint) {
           obj->b257 != 0 || (obj->b1310 & 2) == 0) {
         continue;
       }
-      if ((obj->p54->p24->flags148 & 0x8000000) != 0) {
+      if ((obj->p54->game_character->flags148 & 0x8000000) != 0) {
         if (id == g_unk00960dd4) {
           return 1;
         }
@@ -1499,10 +1501,12 @@ i32 Tag_UpdateHint(HINT_s *hint) {
   } else if (id == g_unk00960dd8) {
     if ((((GameObject_s *)Player[0]) != NULL &&
          (((GameObject_s *)Player[0])->flags1fc & 0x80) != 0 &&
-         (((GameObject_s *)Player[0])->p54->p24->flags148 & 0x8000000) != 0) ||
+         (((GameObject_s *)Player[0])->p54->game_character->flags148 &
+          0x8000000) != 0) ||
         (((GameObject_s *)Player[1]) != NULL &&
          (((GameObject_s *)Player[1])->flags1fc & 0x80) != 0 &&
-         (((GameObject_s *)Player[1])->p54->p24->flags148 & 0x8000000) != 0)) {
+         (((GameObject_s *)Player[1])->p54->game_character->flags148 &
+          0x8000000) != 0)) {
       return 1;
     }
   }

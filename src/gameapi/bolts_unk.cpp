@@ -25,6 +25,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "bolttype_unk.h"
 #include "gameapi_types.h"
+#include "gamecharacterdata_unk.h"
 #include "gameobject_unk.h"
 
 typedef struct nufpar_s NUFPAR;
@@ -925,18 +926,9 @@ void BT_TargetDeg_Far(NUFPAR *parser) {
 // One BoltTypeFixUp_* entry: callbacks patched into a named bolt type.
 
 // Raw view of the per-character runtime data (0x240 bytes).
-struct BTCharData_s {
-  u8 pad000[0x1c4];
-  i16 bolt_type;        // 0x1c4, resolved id
-  i16 bolt_type_config; // 0x1c6
-  u8 pad1c8[0x240 - 0x1c8];
-};
 
 // GLOBAL: LEGOBATMAN 0x00acb820
 extern i32 CHARCOUNT;
-struct GAMECHARACTERDATA_s;
-// GLOBAL: LEGOBATMAN 0x00acb82c
-extern GAMECHARACTERDATA_s *GCDataList;
 
 struct BTVec_s {
   i32 x, y, z;
@@ -1525,14 +1517,10 @@ void BoltSys_FixUpBoltTypes(BTWorld_s *world) {
     }
   }
   for (i32 i = 0; i < CHARCOUNT; i++) {
-    ((BTCharData_s *)GCDataList)[i].bolt_type =
-        ((BTCharData_s *)GCDataList)[i].bolt_type_config;
-    if (world != 0 && ((BTCharData_s *)GCDataList)[i].bolt_type_config != -1)
-      ((BTCharData_s *)GCDataList)[i].bolt_type = BoltType_FindIDByName(
-          BoltType_FindByID(((BTCharData_s *)GCDataList)[i].bolt_type_config,
-                            world)
-              ->name,
-          world);
+    GCDataList[i].bolt_type = GCDataList[i].bolt_type_2;
+    if (world != 0 && GCDataList[i].bolt_type_2 != -1)
+      GCDataList[i].bolt_type = BoltType_FindIDByName(
+          BoltType_FindByID(GCDataList[i].bolt_type_2, world)->name, world);
   }
 }
 
@@ -1895,8 +1883,8 @@ void Bolt_HitGameObjectRC(NETMESSAGE &message) {
       }
     }
   } else if (object->f11cc == 1.0f ||
-             ((object->p54->p24->b148 & 0x40) != 0 && VehicleArea != 0 &&
-              BonusArea != 0) ||
+             ((object->p54->game_character->b148 & 0x40) != 0 &&
+              VehicleArea != 0 && BonusArea != 0) ||
              (object->current_hp == 0 &&
               (object->p54->model_flags & 0x2000) != 0) ||
              ((object->b1580 & 0x10) != 0 && object->p1158 == NULL)) {
@@ -1972,7 +1960,7 @@ void Bolt_HitGameObjectRC(NETMESSAGE &message) {
     }
   }
   if (object->b257 == 0 && (object->flags1fc & 2) == 0) {
-    f32 amount = object->p54->p24->walk_speed;
+    f32 amount = object->p54->game_character->walk_speed;
     if (object->scaled_radius > 1.0f) {
       amount /= object->scaled_radius;
     }
@@ -2232,7 +2220,7 @@ i32 FUN_005eb160(BOLT *bolt, NUVEC *points, NUVEC *minimum, NUVEC *maximum,
               (o->flags1310 & 0x40000) == 0 &&
               (VehicleArea == 0 || BonusArea != 0 || p == 0 ||
                (u8)p->b24c == 0xff || (u8)o->b24c == 0xff) &&
-              (o->p54->p24->flags13c & 0x8000) == 0 &&
+              (o->p54->game_character->flags13c & 0x8000) == 0 &&
               !(o->collision_max.x < minimum->x) &&
               !(o->collision_min.x > maximum->x) &&
               !(o->collision_max.z < minimum->z) &&
@@ -2354,7 +2342,7 @@ void Bolt_Init(BOLT *bolt, NETMESSAGE &message) {
         shoot_id = item->sfx_shoot;
     }
     if (shoot_id == -1)
-      shoot_id = owner->p54->p24->sfx_shoot;
+      shoot_id = owner->p54->game_character->sfx_shoot;
   }
   if (shoot_id == -1)
     shoot_id = type->sfx_shoot;
@@ -2437,7 +2425,7 @@ void Bolt_Init(BOLT *bolt, NETMESSAGE &message) {
   f32 back_distance;
   if (owner != NULL) {
     if ((owner->p54->model_flags & 0x2000) == 0 &&
-        (owner->p54->p24->flags13c & 0x80) == 0)
+        (owner->p54->game_character->flags13c & 0x80) == 0)
       back_distance = (f32)((f64)owner->collision_radius * 3.0);
     else
       back_distance = owner->collision_radius;
@@ -2691,15 +2679,16 @@ void Bolts_Update(BTWorld_s *world) {
           if (bolt->owner != NULL) {
             NuMtxSetRotationX(&matrix, 0x4000);
             NuMtxRotateY(&matrix, bolt->owner->movement_angle);
-            Unk_GameObject54_24 *game_character = bolt->owner->p54->p24;
-            i32 joint = game_character->weapon_shoot_joints[0];
+            GAMECHARACTERDATA_s *game_character =
+                bolt->owner->p54->game_character;
+            i32 joint = game_character->weapon_shoot_locator[0];
             if (joint == -1 ||
-                bolt->owner->p50->locator_present[joint] == NULL) {
-              joint = game_character->weapon_joints[0];
+                bolt->owner->p50->points_of_interest[joint] == NULL) {
+              joint = game_character->weapon_locator[0];
             }
             if ((bolt->flags & 0x80000000) != 0 && VehicleArea == 0 &&
                 joint != -1 &&
-                bolt->owner->p50->locator_present[joint] != NULL) {
+                bolt->owner->p50->points_of_interest[joint] != NULL) {
               AddVariableShotDebrisEffectTimed5(
                   type->debris_moving[i],
                   (NUVEC *)&bolt->owner->locator_matrices[joint].m30, NULL,
@@ -2749,7 +2738,7 @@ void Bolts_Update(BTWorld_s *world) {
             (u8)owner->b24c != 0xff && (u8)object->b24c != 0xff) {
           continue;
         }
-        if ((object->p54->p24->flags13c & 0x8000) != 0) {
+        if ((object->p54->game_character->flags13c & 0x8000) != 0) {
           continue;
         }
         if (object->collision_max.x < bolt->bounds_min.x ||
@@ -2906,18 +2895,18 @@ void Bolt_Shoot(GameObject_s *object, i32 type_id, i32 fire_flags) {
       if (object->b254 == 0)
         continue;
       if (g_unk00962144 != 0 &&
-          (object->p54->p24->flags148 & 0x80000000) != 0x80000000 &&
+          (object->p54->game_character->flags148 & 0x80000000) != 0x80000000 &&
           (object->p54->model_flags & 0x2000) == 0 &&
-          (object->p54->p24->flags13c & 0x800) == 0) {
+          (object->p54->game_character->flags13c & 0x800) == 0) {
         if (index != 0 && (fire_flags != 2 || used_locator != 0))
           continue;
         shot_position = &object->hand_position;
         used_locator = 1;
       } else {
-        locator = object->p54->p24->weapon_shoot_joints[index];
-        if (locator == -1 || object->p50->locator_present[locator] == NULL)
-          locator = object->p54->p24->weapon_joints[index];
-        if (locator == -1 || object->p50->locator_present[locator] == NULL)
+        locator = object->p54->game_character->weapon_shoot_locator[index];
+        if (locator == -1 || object->p50->points_of_interest[locator] == NULL)
+          locator = object->p54->game_character->weapon_locator[index];
+        if (locator == -1 || object->p50->points_of_interest[locator] == NULL)
           continue;
         if (used_locators & (1 << locator))
           continue;
@@ -2956,8 +2945,8 @@ void Bolt_Shoot(GameObject_s *object, i32 type_id, i32 fire_flags) {
       FindAnglesXY(&delta, NULL, NULL);
       BoltsMtxSetRotationXY(&matrix, temp_xrot, temp_yrot);
     } else if (flags & 0x800000000ULL) {
-      locator = object->p54->p24->weapon_shoot_joints[index];
-      if (locator != -1 && object->p50->locator_present[locator] != NULL) {
+      locator = object->p54->game_character->weapon_shoot_locator[index];
+      if (locator != -1 && object->p50->points_of_interest[locator] != NULL) {
         matrix = object->locator_matrices[locator];
         NuMtxPreRotateY(&matrix, 0x8000);
       } else {

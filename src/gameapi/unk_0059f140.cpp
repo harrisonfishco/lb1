@@ -387,8 +387,8 @@ void LevChatterSfx(char *name, nuvec_s *position) {
 // FUNCTION: LEGOBATMAN 0x0059f6d0
 void EngineNoiseCode(GameObject_s *obj, i32 flag, i32 amount) {
   if ((*(u32 *)((u8 *)WORLD->current_level + 0x64) & 0x4e0) == 0) {
-    Unk_GameObject54_24 *chr = obj->p54->p24;
-    i32 sfx = chr->s1a8;
+    GAMECHARACTERDATA_s *chr = obj->p54->game_character;
+    i32 sfx = chr->sfx_engine;
     if (sfx != -1) {
       f32 target = (f32)amount;
       f32 lo;
@@ -424,7 +424,7 @@ void EngineNoiseCode(GameObject_s *obj, i32 flag, i32 amount) {
       PlaySfxByIdAndSetVolumeAndPitch(sfx, &obj->collision_position, volume,
                                       pitch);
     }
-    sfx = obj->p54->p24->s1c2;
+    sfx = obj->p54->game_character->sfx_siren;
     if (sfx != -1 && flag == 0 && GameTimer.time_elapsed != 0.0f) {
       PlaySfxById(sfx, &obj->collision_position);
     }
@@ -477,25 +477,26 @@ void PlayLandSfx(GameObject_s *object, i32 type, i32 unk) {
   if (type == -1)
     return;
   if (type == 1) {
-    if (object->p54->p24->s1bc != -1) {
-      if ((object->p54->p24->flags13c & 0x800000) &&
-          object->p54->p24->s1be != -1)
-        PlaySfxById(object->p54->p24->s1be, &object->lower_position);
-      sfx = object->p54->p24->s1bc;
+    if (object->p54->game_character->sfx_land_lunge != -1) {
+      if ((object->p54->game_character->flags13c & 0x800000) &&
+          object->p54->game_character->sfx_land_slam != -1)
+        PlaySfxById(object->p54->game_character->sfx_land_slam,
+                    &object->lower_position);
+      sfx = object->p54->game_character->sfx_land_lunge;
     } else {
       if ((object->p54->model_flags & 8) == 0)
         return;
       sfx = GameAudio->sfx_ids[0xb];
     }
   } else if (type == 2) {
-    if (object->p54->p24->s1be == -1)
+    if (object->p54->game_character->sfx_land_slam == -1)
       return;
-    sfx = object->p54->p24->s1be;
+    sfx = object->p54->game_character->sfx_land_slam;
   } else if (type == 3) {
     sfx = GameAudio->sfx_ids[0xd];
   } else if (type == 4) {
-    if (object->p54->p24->s1c0 != -1)
-      sfx = object->p54->p24->s1bc;
+    if (object->p54->game_character->sfx_land_combatroll != -1)
+      sfx = object->p54->game_character->sfx_land_lunge;
     else
       sfx = GameAudio->sfx_ids[0xe];
   } else {
@@ -512,8 +513,8 @@ void PlayLandSfx(GameObject_s *object, i32 type, i32 unk) {
         return;
       if (alternate != 0)
         sfx = GameAudio->sfx_ids[8];
-      else if (object->p54->p24->s1ba != -1)
-        sfx = object->p54->p24->s1ba;
+      else if (object->p54->game_character->sfx_land_normal != -1)
+        sfx = object->p54->game_character->sfx_land_normal;
       else
         sfx = GameAudio->sfx_ids[7];
     }
@@ -534,7 +535,7 @@ void PlayFootStepSfx(GameObject_s *object_) {
   i32 alternate;
   i32 result;
   i32 (*override_footstep)(GameObject_s *, i32);
-  Unk_CharAnimConfig *config;
+  CHARACTERANIM_s *config;
 
   sound = -1;
   if ((g_unk00960494 != -1 && object->character_context == g_unk00960494) ||
@@ -550,7 +551,7 @@ void PlayFootStepSfx(GameObject_s *object_) {
     sound = GameAudio->sfx_ids[28];
   } else if (g_unk009604ec != -1 &&
              object->character_context == g_unk009604ec) {
-    if ((object->p54->p24->flags13c & 0x80000) != 0) {
+    if ((object->p54->game_character->flags13c & 0x80000) != 0) {
       sound = GameAudio->sfx_ids[29];
     } else {
       sound = GameAudio->sfx_ids[30];
@@ -566,8 +567,8 @@ void PlayFootStepSfx(GameObject_s *object_) {
     }
     if ((u8)object->ground_layer == 6 && GameAudio->sfx_ids[26] != -1) {
       sound = GameAudio->sfx_ids[26];
-    } else if (object->p54->p24->sfx1ac != 0xffff) {
-      sound = (i16)object->p54->p24->sfx1ac;
+    } else if (object->p54->game_character->sfx_footstep != 0xffff) {
+      sound = (i16)object->p54->game_character->sfx_footstep;
     } else if ((override_footstep = GameAudio->override_footstep_fn) != 0 &&
                (result = override_footstep(object_, on_platform)) != -1) {
       sound = result;
@@ -609,10 +610,10 @@ void PlayFootStepSfx(GameObject_s *object_) {
   if (object->anim_blending == 0 && (u16)object->animation_index != 0xffff) {
     config = object->p50->animation_configs[(i16)(u16)object->animation_index];
     if (config != 0) {
-      if ((config->flags4 & 0x1000) != 0) {
+      if ((config->flags & 0x1000) != 0) {
         GameCam_Judder(GameCam, -0.25f, 0, &object->collision_position);
         NewRumbleAllPlayers(0.125f, 0.0f, 1, 0);
-      } else if ((config->flags4 & 0x2000) != 0 && VehicleArea == 0) {
+      } else if ((config->flags & 0x2000) != 0 && VehicleArea == 0) {
         GameCam_NewShake(GameCam, 0.5f, 0.5f, 1.0f);
         NewRumbleAllPlayers(0.125f, 0.0f, 2, 0);
       }
@@ -627,8 +628,8 @@ void PlayFootStepSfx(GameObject_s *object_) {
 void PlayGruntSfx(GameObject_s *object) {
   if ((object->b1fc & 0x80) || (object->flags140c & 0x80000000) ||
       object->b254) {
-    Unk_GameObject54 *character = object->p54;
-    Unk_GameObject54_24 *game_character = character->p24;
+    CHARACTERDATA *character = object->p54;
+    GAMECHARACTERDATA_s *game_character = character->game_character;
     i16 configured_sfx = game_character->sfx_grunt;
     i32 sfx;
     if (configured_sfx != -1 &&
@@ -660,8 +661,8 @@ void PlayGruntSfx(GameObject_s *object) {
 void PlayHurtSfx(GameObject_s *object) {
   if ((object->b1fc & 0x80) || (object->flags140c & 0x80000000) ||
       object->b254) {
-    Unk_GameObject54 *character = object->p54;
-    Unk_GameObject54_24 *game_character = character->p24;
+    CHARACTERDATA *character = object->p54;
+    GAMECHARACTERDATA_s *game_character = character->game_character;
     i16 configured_sfx = game_character->sfx_hurt;
     i32 sfx;
     if (configured_sfx != -1 &&
@@ -696,7 +697,7 @@ void PlayHurtSfx(GameObject_s *object) {
 i32 PlayDoomedSfx(GameObject_s *object) {
   if ((object->b1fc & 0x80) || (object->flags140c & 0x80000000) ||
       object->b254) {
-    Unk_GameObject54_24 *game_character = object->p54->p24;
+    GAMECHARACTERDATA_s *game_character = object->p54->game_character;
     i16 configured_sfx = game_character->sfx_doomed;
     if (configured_sfx != -1 &&
         ((game_character->flags13c & 0x20000) ||
@@ -714,8 +715,8 @@ i32 PlayDoomedSfx(GameObject_s *object) {
 void PlayDieSfx(GameObject_s *object) {
   if ((object->b1fc & 0x80) || (object->flags140c & 0x80000000) ||
       object->b254) {
-    Unk_GameObject54 *character = object->p54;
-    Unk_GameObject54_24 *game_character = character->p24;
+    CHARACTERDATA *character = object->p54;
+    GAMECHARACTERDATA_s *game_character = character->game_character;
     i16 configured_sfx = game_character->sfx_die;
     i32 sfx;
     if (configured_sfx != -1 &&

@@ -415,13 +415,15 @@ void UpdateCables(void) {
             !cable->target2) {
           release = 1;
         } else {
-          if (cable->target && (cable->target->p54->p24->flags144 & 8)) {
+          if (cable->target &&
+              (cable->target->p54->game_character->flags144 & 8)) {
             cable->target->character_context = 0x34;
             cable->target->context_timer = 0.0f;
           }
           if (cable->wrap_count != 0) {
             for (i = cable->wrap_count - 1; i >= 0; i--) {
-              if (cable->target->p50->locator_present[cable->wrap_indices[i]]) {
+              if (cable->target->p50
+                      ->points_of_interest[cable->wrap_indices[i]]) {
                 path[count++] = *(nuvec_s *)&cable->target
                                      ->locator_matrices
                                          [g_unk00936004[cable->wrap_indices[i]]]
@@ -437,7 +439,7 @@ void UpdateCables(void) {
           }
         }
         if (release == 0) {
-          if (!(cable->source->p54->p24->flags13c & 0x400)) {
+          if (!(cable->source->p54->game_character->flags13c & 0x400)) {
             release = 1;
           } else {
             distance = NuVecDistSqr(&path[0], &path[1], &delta);
@@ -566,7 +568,7 @@ void UpdateCables(void) {
               }
               if (cable->latched_time > g_unk00936018) {
                 if (cable->target) {
-                  if (cable->target->p54->p24->flags144 & 0x40) {
+                  if (cable->target->p54->game_character->flags144 & 0x40) {
                     if (cable->source->p112c->pad) {
                       NewRumble(cable->source->p112c->pad,
                                 qrand() * 1.5259021893143654e-05f * 0.3f, 0);
@@ -929,7 +931,7 @@ GameObject_s *FUN_00418550(GameObject_s *source, nuvec_s *position,
       }
       if (context == 0x41 || context == 0x3d ||
           (special && context != 0x17 &&
-           (candidate->p54->p24->flags144 & 0x40)) ||
+           (candidate->p54->game_character->flags144 & 0x40)) ||
           (candidate->flags1414 & 0x1000)) {
         continue;
       }
@@ -938,7 +940,7 @@ GameObject_s *FUN_00418550(GameObject_s *source, nuvec_s *position,
         continue;
       }
     }
-    if (!(candidate->p54->p24->flags144 & 1)) {
+    if (!(candidate->p54->game_character->flags144 & 1)) {
       continue;
     }
     if ((u16)candidate->character_id == id_SCARECROWPLANE &&
@@ -954,7 +956,7 @@ GameObject_s *FUN_00418550(GameObject_s *source, nuvec_s *position,
     nuvec_s delta;
     f32 distance =
         NuVecDistSqr(&candidate->collision_position, position, &delta);
-    if (candidate->p54->p24->flags144 & 8) {
+    if (candidate->p54->game_character->flags144 & 8) {
       distance *= 0.8f;
     }
     if (distance < radius_squared && distance < nearest_distance) {

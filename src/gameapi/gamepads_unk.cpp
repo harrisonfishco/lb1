@@ -607,7 +607,7 @@ void DoInput(WORLDINFO_s *world) {
             player->f120c > 0.0f ||
             NuVecDist(&player->position, &player->start_position, 0) /
                     FRAMETIME >
-                player->p54->p24->run_speed * 0.05f) {
+                player->p54->game_character->run_speed * 0.05f) {
           g_unk00ab399c[index] = 0.0f;
         } else if (input[index] != 0 &&
                    (pad->digital_buttons != 0 ||

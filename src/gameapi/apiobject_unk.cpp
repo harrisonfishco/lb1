@@ -23,17 +23,6 @@
 #include <stddef.h>
 #include <string.h>
 
-struct CHARACTERANIM_s {
-  char *name;       // 0x00
-  u32 flags;        // 0x04
-  i16 animation_id; // 0x08
-  u8 pad0a;
-  u8 stop_frame; // 0x0b
-  u32 pad0c[(0x1c - 0x0c) / 4];
-  f32 speed_x;        // 0x1c
-  f32 action_speed;   // 0x20
-  u8 event_frames[4]; // 0x24
-};
 struct ACTIONINFO_s {
   char *name; // 0x00
   u32 flags;  // 0x04
@@ -120,15 +109,15 @@ static f32 NuCosApprox(i32 angle);
 f32 AnimEndFrame(CHARACTERMODEL_s *model, i32 animation) {
   if (model != 0 && animation >= 0 &&
       animation < apicharsys->model_id_capacity &&
-      model->model_data_b[animation] != 0)
-    return NuAnimEndFrame(model->model_data_b[animation]);
+      model->animations[animation] != 0)
+    return NuAnimEndFrame(model->animations[animation]);
   return 0.0f;
 }
 
 // FUNCTION: LEGOBATMAN 0x00595ff0
 u32 AnimFlags(CHARACTERMODEL_s *model, i32 animation) {
-  if (animation != -1 && model->model_data_b[animation] != 0)
-    return ((CHARACTERANIM_s *)model->model_data_a[animation])->flags;
+  if (animation != -1 && model->animations[animation] != 0)
+    return model->animation_configs[animation]->flags;
   return 0;
 }
 
@@ -1184,17 +1173,17 @@ void FUN_00598240(CHARACTERMODEL_s *layers, void *character_data,
 
   if (packet->blending != 0 && packet->blend_animation_b >= 0 &&
       packet->blend_animation_b < apicharsys->model_id_capacity &&
-      layers->model_data_b[packet->blend_animation_b] != 0) {
+      layers->animations[packet->blend_animation_b] != 0) {
     animation_id = packet->blend_animation_b;
     animation_time = packet->blend_target_time;
   } else if (packet->blending != 0 && packet->blend_animation_a >= 0 &&
              packet->blend_animation_a < apicharsys->model_id_capacity &&
-             layers->model_data_b[packet->blend_animation_a] != 0) {
+             layers->animations[packet->blend_animation_a] != 0) {
     animation_id = packet->blend_animation_a;
     animation_time = packet->blend_source_time;
   } else if (packet->blending == 0 && packet->animation_index >= 0 &&
              packet->animation_index < apicharsys->model_id_capacity &&
-             layers->model_data_b[packet->animation_index] != 0) {
+             layers->animations[packet->animation_index] != 0) {
     animation_id = packet->animation_index;
     animation_time = packet->current_time;
   } else {
@@ -1485,9 +1474,9 @@ void APICharacterModelReset(CHARACTERMODEL_s *model) {
   model->load_state = 0;
   model->hierarchy = 0;
   if (apicharsys->model_id_capacity != 0) {
-    memset(model->model_data_a, 0,
+    memset(model->animation_configs, 0,
            apicharsys->model_id_capacity * sizeof(void *));
-    memset(model->model_data_b, 0,
+    memset(model->animations, 0,
            apicharsys->model_id_capacity * sizeof(void *));
     memset(model->model_data_c, 0,
            apicharsys->model_id_capacity * sizeof(void *));
@@ -1771,12 +1760,11 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
          ++model_index, ++model) {
       for (animation_id = 0; animation_id < apicharsys->model_id_capacity;
            ++animation_id) {
-        if ((model->model_data_b[animation_id] != 0 ||
+        if ((model->animations[animation_id] != 0 ||
              model->model_data_c[animation_id] != 0) &&
-            (((CHARACTERANIM_s *)model->model_data_a[animation_id])->flags &
-             1) == 0) {
-          model->model_data_a[animation_id] = 0;
-          model->model_data_b[animation_id] = 0;
+            (model->animation_configs[animation_id]->flags & 1) == 0) {
+          model->animation_configs[animation_id] = 0;
+          model->animations[animation_id] = 0;
           model->model_data_c[animation_id] = 0;
         }
       }
@@ -1852,7 +1840,7 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
               ((append != 0 && (animation->flags & 1) != 0) ||
                (append == 0 && (animation->flags & 1) == 0))) {
             if ((animation->flags & 4) != 0 &&
-                model->model_data_b[animation->animation_id] == 0) {
+                model->animations[animation->animation_id] == 0) {
               if (RedirectAnimFn == 0 ||
                   RedirectAnimFn(RedirectAnimDir, RedirectAnimList, animation,
                                  path) == 0) {
@@ -1862,7 +1850,7 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
               NuStrCat(path, animation_extension);
               found = FUN_00598e00(path, remap, 0);
               if (found != 0) {
-                model->model_data_b[animation->animation_id] = (void *)found;
+                model->animations[animation->animation_id] = (void *)found;
               } else {
                 item = NuFilePakGetItem(pak, path);
                 if (item != 0) {
@@ -1873,8 +1861,7 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
                   NuStrCat(path, animation_extension);
                   found = FUN_00598e00(path, remap, 0);
                   if (found != 0) {
-                    model->model_data_b[animation->animation_id] =
-                        (void *)found;
+                    model->animations[animation->animation_id] = (void *)found;
                   } else {
                     item = NuFilePakGetItem(pak, path);
                     if (item != 0)
@@ -1915,10 +1902,10 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
                 }
               }
             }
-            if (model->model_data_a[animation->animation_id] == 0 &&
-                (model->model_data_b[animation->animation_id] != 0 ||
+            if (model->animation_configs[animation->animation_id] == 0 &&
+                (model->animations[animation->animation_id] != 0 ||
                  model->model_data_c[animation->animation_id] != 0))
-              model->model_data_a[animation->animation_id] = animation;
+              model->animation_configs[animation->animation_id] = animation;
           }
         }
         if (pak_buffer != 0)
@@ -1934,7 +1921,7 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
               ((append != 0 && (animation->flags & 1) != 0) ||
                (append == 0 && (animation->flags & 1) == 0))) {
             if ((animation->flags & 4) != 0 &&
-                model->model_data_b[animation->animation_id] == 0) {
+                model->animations[animation->animation_id] == 0) {
               if (RedirectAnimFn == 0 ||
                   RedirectAnimFn(RedirectAnimDir, RedirectAnimList, animation,
                                  path) == 0) {
@@ -1983,10 +1970,10 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
                       FUN_00598eb0(path, data, append, size, 1);
               }
             }
-            if (model->model_data_a[animation->animation_id] == 0 &&
-                (model->model_data_b[animation->animation_id] != 0 ||
+            if (model->animation_configs[animation->animation_id] == 0 &&
+                (model->animations[animation->animation_id] != 0 ||
                  model->model_data_c[animation->animation_id] != 0))
-              model->model_data_a[animation->animation_id] = animation;
+              model->animation_configs[animation->animation_id] = animation;
           }
         }
       }
@@ -2000,7 +1987,7 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
           ((append != 0 && (animation->flags & 1) != 0) ||
            (append == 0 && (animation->flags & 1) == 0))) {
         if ((animation->flags & 4) != 0 &&
-            model->model_data_b[animation->animation_id] == 0) {
+            model->animations[animation->animation_id] == 0) {
           if (RedirectAnimFn == 0 ||
               RedirectAnimFn(RedirectAnimDir, RedirectAnimList, animation,
                              path) == 0) {
@@ -2008,7 +1995,7 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
             NuStrCat(path, animation->name);
           }
           NuStrCat(path, animation_extension);
-          model->model_data_b[animation->animation_id] =
+          model->animations[animation->animation_id] =
               FUN_00598f60(path, (i32 *)buffer, append, buffer_end.addr, 0);
         }
         if ((animation->flags & 8) != 0 &&
@@ -2023,10 +2010,10 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
           model->model_data_c[animation->animation_id] =
               FUN_00598f60(path, (i32 *)buffer, append, buffer_end.addr, 1);
         }
-        if (model->model_data_a[animation->animation_id] == 0 &&
-            (model->model_data_b[animation->animation_id] != 0 ||
+        if (model->animation_configs[animation->animation_id] == 0 &&
+            (model->animations[animation->animation_id] != 0 ||
              model->model_data_c[animation->animation_id] != 0))
-          model->model_data_a[animation->animation_id] = animation;
+          model->animation_configs[animation->animation_id] = animation;
         FUN_005990d0((i32 *)buffer, animation_extension, (Unk5990d0Tab *)model,
                      (Unk5990d0Entry *)animation, append, buffer_end.addr,
                      deformation_extension);
@@ -2113,10 +2100,10 @@ f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
     return 0.0f;
   }
   model = &apicharsys->models[model_id];
-  if (model->model_data_b[animation] == NULL) {
+  if (model->animations[animation] == NULL) {
     return 0.0f;
   }
-  duration = NuAnimEndFrame(model->model_data_b[animation]);
+  duration = NuAnimEndFrame(model->animations[animation]);
   if (start_frame >= 1.0f && duration > start_frame) {
     if (end_frame >= 1.0f && duration > end_frame && end_frame > start_frame) {
       duration = end_frame - start_frame;
@@ -2129,7 +2116,7 @@ f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
   } else {
     duration -= 1.0f;
   }
-  animation_info = (ANIMLOCATOR_s *)model->model_data_a[animation];
+  animation_info = (ANIMLOCATOR_s *)model->animation_configs[animation];
   duration = (f32)((1.0 / ((f64)animation_info->playback_rate / 30.0)) *
                    (f64)(1.0f / 30.0f) * duration);
   animduration_blendouttime = animation_info->blend_out_time;
@@ -2160,44 +2147,6 @@ i32 MakeLayerList_Index(CHARACTERMODEL_s *model, i16 *layers, u32 mask) {
   }
   return count;
 }
-
-// TCS layout, from saga-pc legoapi/items/base/apiobject.h
-typedef struct CHARACTERANIM_CONFIG {
-  char *name;             // 0x00
-  u32 flags;              // 0x04
-  i16 action_id;          // 0x08
-  u8 load_group;          // 0x0a
-  u8 priority;            // 0x0b
-  u8 minimum_repetitions; // 0x0c
-  u8 maximum_repetitions; // 0x0d
-  i8 playback_rate;       // 0x0e
-  i8 movement_rate_cap;   // 0x0f
-  f32 blend_in_time;      // 0x10
-  f32 blend_out_time;     // 0x14
-  f32 movement_speed;     // 0x18
-  u32 pad1c[2];           // 0x1c
-  u8 event_frames[4];     // 0x24
-} CHARACTERANIM_CONFIG;
-
-// TCS layout, from saga-pc legoapi/items/base/apiobject.h
-typedef struct CHARACTER_MODEL_LAYERS { // size 0x54
-  i16 model_id;                         // 0x00
-  u8 area : 1;                          // 0x02:0
-  u8 state;                             // 0x03
-  struct NUHGOBJ_EVAL *hierarchy;       // 0x04
-
-  union { // size 0x4
-    struct CHARACTER_ANIMATION_LOCATOR **animations;
-    CHARACTERANIM_CONFIG **animation_configs;
-  }; // 0x08
-
-  union { // size 0x4
-    void **action_animations;
-    void **model_data_b;
-  }; // 0x0c
-  struct NUANIMDATA2 **model_data_c; // 0x10
-  void *points_of_interest[16];      // 0x14
-} CHARACTER_MODEL_LAYERS;
 
 struct NUHGOBJ_EVAL;
 void NuHGobjPOIMtx(NUHGOBJ_EVAL *object, u8 index, NUMTX *world_matrix,
@@ -2250,16 +2199,16 @@ void NuHGobjEvalAnim2(NUHGOBJ_EVAL *object, ANI3_HEADER *animation, f32 time,
                       NUMTX *matrices);
 
 #define DWAC(i) ((DwaAnim *)model->model_data_c[i])
-#define ANIB(i) ((ANI3_HEADER *)model->model_data_b[i])
+#define ANIB(i) ((ANI3_HEADER *)model->animations[i])
 #define MODOK(i, arr)                                                          \
   ((i) >= 0 && (i) < apicharsys->model_id_capacity && model->arr[i] != NULL)
 // FUNCTION: LEGOBATMAN 0x0059a370
-void EvalModelAnim(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
+void EvalModelAnim(CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
                    NUMTX *world_matrix, NUMTX *joint_matrices,
                    void ***dwa_output, nuvec_s *locator_positions,
                    NUMTX *locator_matrices, u32 layer_mask) {
   i16 render_indices[32];
-  i32 render_count = (*(i32(*(*))(CHARACTER_MODEL_LAYERS *, i16 *, u32)) &
+  i32 render_count = (*(i32(*(*))(CHARACTERMODEL_s *, i16 *, u32)) &
                       MakeLayerList)(model, render_indices, layer_mask);
   if (render_count < 1) {
     return;
@@ -2292,27 +2241,30 @@ void EvalModelAnim(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
       *dwa_output = NULL;
     }
   }
-  if (packet->blending != 0 && MODOK(packet->blend_animation_a, model_data_b) &&
-      MODOK(packet->blend_animation_b, model_data_b)) {
+  if (packet->blending != 0 && MODOK(packet->blend_animation_a, animations) &&
+      MODOK(packet->blend_animation_b, animations)) {
     f32 fraction = packet->blend_elapsed / packet->blend_duration;
     FUN_00737d60(
         (i32)model->hierarchy, (u32 *)ANIB(packet->blend_animation_a),
         packet->blend_source_time, (i32)ANIB(packet->blend_animation_b),
         packet->blend_target_time, fraction, 0, 0, (i32)joint_matrices);
   } else if (packet->blending != 0 &&
-             MODOK(packet->blend_animation_b, model_data_b)) {
-    NuHGobjEvalAnim2(model->hierarchy, ANIB(packet->blend_animation_b),
-                     packet->blend_target_time, 0, NULL, joint_matrices);
+             MODOK(packet->blend_animation_b, animations)) {
+    NuHGobjEvalAnim2((NUHGOBJ_EVAL *)model->hierarchy,
+                     ANIB(packet->blend_animation_b), packet->blend_target_time,
+                     0, NULL, joint_matrices);
   } else if (packet->blending != 0 &&
-             MODOK(packet->blend_animation_a, model_data_b)) {
-    NuHGobjEvalAnim2(model->hierarchy, ANIB(packet->blend_animation_a),
-                     packet->blend_source_time, 0, NULL, joint_matrices);
+             MODOK(packet->blend_animation_a, animations)) {
+    NuHGobjEvalAnim2((NUHGOBJ_EVAL *)model->hierarchy,
+                     ANIB(packet->blend_animation_a), packet->blend_source_time,
+                     0, NULL, joint_matrices);
   } else if (packet->blending == 0 &&
-             MODOK(packet->animation_index, model_data_b)) {
-    NuHGobjEvalAnim2(model->hierarchy, ANIB(packet->animation_index),
-                     packet->current_time, 0, NULL, joint_matrices);
+             MODOK(packet->animation_index, animations)) {
+    NuHGobjEvalAnim2((NUHGOBJ_EVAL *)model->hierarchy,
+                     ANIB(packet->animation_index), packet->current_time, 0,
+                     NULL, joint_matrices);
   } else {
-    NuHGobjEval(model->hierarchy, 0, NULL, joint_matrices);
+    NuHGobjEval((NUHGOBJ_EVAL *)model->hierarchy, 0, NULL, joint_matrices);
   }
   StoreLocatorCoordinates((struct CutDrawModel *)model, world_matrix,
                           joint_matrices, locator_positions, locator_matrices);
@@ -2321,7 +2273,7 @@ void EvalModelAnim(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/apiobject.c
 // FUNCTION: LEGOBATMAN 0x0059a6d0
-f32 BlendTimeBetweenAnims(CHARACTER_MODEL_LAYERS *model, i32 source_animation,
+f32 BlendTimeBetweenAnims(CHARACTERMODEL_s *model, i32 source_animation,
                           i32 target_animation) {
   f32 time;
   if (model->animation_configs[source_animation] == NULL) {
@@ -2373,11 +2325,10 @@ void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 animation) {
 void SetMiniAnimTimeRandom(CHARACTERMODEL_s *model, MINIANIMPACKET_s *packet) {
   if (model == 0 || packet == 0)
     return;
-  if (model->model_data_b[packet->requested_animation_id] != 0)
+  if (model->animations[packet->requested_animation_id] != 0)
     packet->current_time =
         NuRandFloat() *
-            (NuAnimEndFrame(
-                 model->model_data_b[packet->requested_animation_id]) -
+            (NuAnimEndFrame(model->animations[packet->requested_animation_id]) -
              1.0f) +
         1.0f;
 }
@@ -2386,25 +2337,24 @@ void SetMiniAnimTimeRandom(CHARACTERMODEL_s *model, MINIANIMPACKET_s *packet) {
 void SetAnimTimeRandom(CHARACTERMODEL_s *model, ANIMPACKET_s *packet) {
   if (model == 0 || packet == 0)
     return;
-  if (model->model_data_b[packet->requested_animation] != 0)
+  if (model->animations[packet->requested_animation] != 0)
     packet->current_time =
         NuRandFloat() *
-            (NuAnimEndFrame(model->model_data_b[packet->requested_animation]) -
+            (NuAnimEndFrame(model->animations[packet->requested_animation]) -
              1.0f) +
         1.0f;
 }
 
 // FUNCTION: LEGOBATMAN 0x0059a840
 f32 GetAnimTimeRandom(CHARACTERMODEL_s *model, i32 animation) {
-  if (model == 0 || model->model_data_b[animation] == 0)
+  if (model == 0 || model->animations[animation] == 0)
     return 0.0f;
-  return NuRandFloat() *
-             (NuAnimEndFrame(model->model_data_b[animation]) - 1.0f) +
+  return NuRandFloat() * (NuAnimEndFrame(model->animations[animation]) - 1.0f) +
          1.0f;
 }
 
 // FUNCTION: LEGOBATMAN 0x0059a890
-static f32 UpdateAnimTimer(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
+static f32 UpdateAnimTimer(CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
                            i16 animation, f32 time, f32 frame_step,
                            f32 movement_speed, i32 report_events, u8 *reversed,
                            i32 backwards, f32 backwards_multiplier) {
@@ -2430,7 +2380,7 @@ static f32 UpdateAnimTimer(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
   }
   time += rate;
   {
-    const f32 end_frame = NuAnimEndFrame(model->model_data_b[animation]);
+    const f32 end_frame = NuAnimEndFrame(model->animations[animation]);
 
     if (rate < 0.0f) {
       if (report_events) {
@@ -2492,7 +2442,7 @@ static f32 UpdateAnimTimer(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
 }
 
 // FUNCTION: LEGOBATMAN 0x0059ab00
-void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
+void UpdateAnimPacket(CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
                       f32 frame_step, f32 movement_speed, f32 blend_step,
                       f32 backwards_multiplier) {
   i32 backwards = 0;
@@ -2533,17 +2483,17 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
     if (packet->blending != 0) {
       if (packet->requested_animation != -1 &&
           packet->requested_animation != packet->blend_animation_b &&
-          model->model_data_b[packet->requested_animation] != NULL &&
+          model->animations[packet->requested_animation] != NULL &&
           model->animation_configs[packet->requested_animation]
                   ->blend_in_time == 0.0f) {
         packet->animation_index = packet->requested_animation;
         if (backwards != 0 &&
-            model->model_data_b[packet->animation_index] != NULL &&
+            model->animations[packet->animation_index] != NULL &&
             (model->animation_configs[packet->animation_index]->flags & 0x80) !=
                 0) {
           packet->current_reversed = 1;
           packet->current_time =
-              NuAnimEndFrame(model->model_data_b[packet->animation_index]);
+              NuAnimEndFrame(model->animations[packet->animation_index]);
         } else {
           packet->current_reversed = 0;
           packet->current_time = 1.0f;
@@ -2561,7 +2511,7 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
           packet->flags |= 0x40;
         } else if (AnimBlendMode == 1 &&
                    packet->requested_animation != packet->blend_animation_b &&
-                   model->model_data_b[packet->requested_animation] != NULL) {
+                   model->animations[packet->requested_animation] != NULL) {
           if (packet->blend_elapsed < packet->blend_duration * 0.5f) {
             packet->previous_animation = packet->blend_animation_a;
             interrupted_reversed = (i8)packet->blend_source_reversed;
@@ -2578,7 +2528,7 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
     } else if (packet->requested_animation != packet->previous_animation ||
                (force_restart != 0 &&
                 packet->requested_animation == packet->animation_index &&
-                model->model_data_b[packet->animation_index] != NULL)) {
+                model->animations[packet->animation_index] != NULL)) {
       transition = 1;
     } else {
       transition = 2;
@@ -2586,8 +2536,8 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
     if (transition == 1) {
       if (packet->previous_animation != -1 &&
           packet->requested_animation != -1 &&
-          model->model_data_b[packet->previous_animation] != NULL &&
-          model->model_data_b[packet->requested_animation] != NULL &&
+          model->animations[packet->previous_animation] != NULL &&
+          model->animations[packet->requested_animation] != NULL &&
           model->animation_configs[packet->previous_animation]->blend_out_time >
               blend_step &&
           model->animation_configs[packet->requested_animation]->blend_in_time >
@@ -2608,12 +2558,11 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
                     ->playback_rate ==
                 model->animation_configs[packet->blend_animation_b]
                     ->playback_rate &&
-            NuAnimEndFrame(model->model_data_b[packet->blend_animation_a]) ==
-                NuAnimEndFrame(
-                    model->model_data_b[packet->blend_animation_b])) {
+            NuAnimEndFrame(model->animations[packet->blend_animation_a]) ==
+                NuAnimEndFrame(model->animations[packet->blend_animation_b])) {
           packet->blend_target_time = packet->blend_source_time;
           if (backwards != 0 &&
-              model->model_data_b[packet->blend_animation_b] != NULL &&
+              model->animations[packet->blend_animation_b] != NULL &&
               (model->animation_configs[packet->blend_animation_b]->flags &
                0x80) != 0) {
             packet->blend_target_reversed = 1;
@@ -2621,12 +2570,12 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
             packet->blend_target_reversed = 0;
           }
         } else if (backwards != 0 &&
-                   model->model_data_b[packet->blend_animation_b] != NULL &&
+                   model->animations[packet->blend_animation_b] != NULL &&
                    (model->animation_configs[packet->blend_animation_b]->flags &
                     0x80) != 0) {
           packet->blend_target_reversed = 1;
           packet->blend_target_time =
-              NuAnimEndFrame(model->model_data_b[packet->blend_animation_b]);
+              NuAnimEndFrame(model->animations[packet->blend_animation_b]);
         } else {
           packet->blend_target_reversed = 0;
           packet->blend_target_time = 1.0f;
@@ -2643,12 +2592,12 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
       } else {
         packet->animation_index = packet->requested_animation;
         if (backwards != 0 &&
-            model->model_data_b[packet->animation_index] != NULL &&
+            model->animations[packet->animation_index] != NULL &&
             (model->animation_configs[packet->animation_index]->flags & 0x80) !=
                 0) {
           packet->current_reversed = 1;
           packet->current_time =
-              NuAnimEndFrame(model->model_data_b[packet->animation_index]);
+              NuAnimEndFrame(model->animations[packet->animation_index]);
         } else {
           packet->current_reversed = 0;
           packet->current_time = 1.0f;
@@ -2664,8 +2613,8 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
   }
 
   if (packet->overlay_animation != -1) {
-    if (model->model_data_b[packet->requested_animation] != NULL &&
-        model->model_data_b[packet->overlay_animation] != NULL) {
+    if (model->animations[packet->requested_animation] != NULL &&
+        model->animations[packet->overlay_animation] != NULL) {
       packet->blend_source_time = UpdateAnimTimer(
           model, packet, packet->requested_animation, packet->blend_source_time,
           frame_step, movement_speed, 0, &packet->blend_source_reversed,
@@ -2676,8 +2625,8 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
           backwards, backwards_multiplier);
     }
   } else if (packet->blending != 0) {
-    if (model->model_data_b[packet->blend_animation_a] != NULL &&
-        model->model_data_b[packet->blend_animation_b] != NULL) {
+    if (model->animations[packet->blend_animation_a] != NULL &&
+        model->animations[packet->blend_animation_b] != NULL) {
       packet->blend_source_time = UpdateAnimTimer(
           model, packet, packet->blend_animation_a, packet->blend_source_time,
           frame_step, movement_speed, 0, &packet->blend_source_reversed,
@@ -2688,7 +2637,7 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
           backwards, backwards_multiplier);
     }
   } else if (packet->animation_index != -1 &&
-             model->model_data_b[packet->animation_index] != NULL) {
+             model->animations[packet->animation_index] != NULL) {
     if (paused != 0) {
       frame_step = 0.0f;
     }
@@ -2704,15 +2653,15 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
     packet->requested_animation = requested_animation;
   }
 
-  if (packet->blending != 0 && MODOK(packet->blend_animation_b, model_data_b)) {
+  if (packet->blending != 0 && MODOK(packet->blend_animation_b, animations)) {
     index = packet->blend_animation_b;
     time = packet->blend_target_time;
   } else if (packet->blending != 0 &&
-             MODOK(packet->blend_animation_a, model_data_b)) {
+             MODOK(packet->blend_animation_a, animations)) {
     index = packet->blend_animation_a;
     time = packet->blend_source_time;
   } else if (packet->blending == 0 &&
-             MODOK(packet->animation_index, model_data_b)) {
+             MODOK(packet->animation_index, animations)) {
     index = packet->animation_index;
     time = packet->current_time;
   } else {
@@ -2792,7 +2741,7 @@ void AnimPacket_FullToMini(ANIMPACKET_s *packet,
 void UpdateMiniAnimPacket(CHARACTERMODEL_s *model_,
                           MINIANIMPACKET_s *mini_packet, f32 frame_step,
                           f32 movement_speed, f32 blend_step) {
-  CHARACTER_MODEL_LAYERS *model = (CHARACTER_MODEL_LAYERS *)model_;
+  CHARACTERMODEL_s *model = (CHARACTERMODEL_s *)model_;
   ANIMPACKET_s packet;
   AnimPacket_MiniToFull(mini_packet, &packet);
   UpdateAnimPacket(model, &packet, frame_step, movement_speed, blend_step,
@@ -2807,9 +2756,9 @@ i32 AnimBlendingFromTo(CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
       packet->blend_animation_a == source_animation && target_animation != -1 &&
       packet->blend_animation_b == target_animation) {
     if (model != 0) {
-      if (source_animation == -1 || model->model_data_b[source_animation] == 0)
+      if (source_animation == -1 || model->animations[source_animation] == 0)
         return 0;
-      if (target_animation == -1 || model->model_data_b[target_animation] == 0)
+      if (target_animation == -1 || model->animations[target_animation] == 0)
         return 0;
     }
     return 1;
@@ -2862,8 +2811,8 @@ i32 CurrentAnim(ANIMPACKET_s *packet) {
 
 // FUNCTION: LEGOBATMAN 0x0059b4a0
 i32 AnimSpeedXZ(CHARACTERMODEL_s *model, i32 animation, f32 *x, f32 *z) {
-  if (animation != -1 && model->model_data_b[animation] != 0) {
-    CHARACTERANIM_s *info = (CHARACTERANIM_s *)model->model_data_a[animation];
+  if (animation != -1 && model->animations[animation] != 0) {
+    CHARACTERANIM_s *info = model->animation_configs[animation];
     if (info->speed_x != 0.0f || info->action_speed != 0.0f) {
       if (x != 0)
         *x = info->speed_x;
@@ -2881,38 +2830,38 @@ i32 AnimSpeedXZ(CHARACTERMODEL_s *model, i32 animation, f32 *x, f32 *z) {
 
 // FUNCTION: LEGOBATMAN 0x0059b510
 f32 AnimSpeedX(CHARACTERMODEL_s *model, i32 animation) {
-  if (animation != -1 && model->model_data_b[animation] != 0)
-    return ((CHARACTERANIM_s *)model->model_data_a[animation])->speed_x;
+  if (animation != -1 && model->animations[animation] != 0)
+    return model->animation_configs[animation]->speed_x;
   return 0.0f;
 }
 
 // FUNCTION: LEGOBATMAN 0x0059b540
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation) {
-  if (animation != -1 && model->model_data_b[animation] != 0)
-    return ((CHARACTERANIM_s *)model->model_data_a[animation])->action_speed;
+  if (animation != -1 && model->animations[animation] != 0)
+    return model->animation_configs[animation]->action_speed;
   return 0.0f;
 }
 
 // FUNCTION: LEGOBATMAN 0x0059b570
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame) {
-  if (animation == -1 || model->model_data_b[animation] == 0 || frame < 0 ||
+  if (animation == -1 || model->animations[animation] == 0 || frame < 0 ||
       frame > 3)
     return 0.0f;
-  CHARACTERANIM_s *info = (CHARACTERANIM_s *)model->model_data_a[animation];
+  CHARACTERANIM_s *info = model->animation_configs[animation];
   return info->event_frames[frame];
 }
 
 // FUNCTION: LEGOBATMAN 0x0059b5b0
 f32 AnimStopFrame(CHARACTERMODEL_s *model, i32 animation) {
-  if (animation != -1 && model->model_data_b[animation] != 0)
-    return ((CHARACTERANIM_s *)model->model_data_a[animation])->stop_frame;
+  if (animation != -1 && model->animations[animation] != 0)
+    return model->animation_configs[animation]->stop_frame;
   return 0.0f;
 }
 
 // FUNCTION: LEGOBATMAN 0x0059b5e0
 void AnimListFrameArray(CHARACTERMODEL_s *model, i32 animation, f32 *frames) {
-  if (animation != -1 && model->model_data_b[animation] != 0) {
-    CHARACTERANIM_s *info = (CHARACTERANIM_s *)model->model_data_a[animation];
+  if (animation != -1 && model->animations[animation] != 0) {
+    CHARACTERANIM_s *info = model->animation_configs[animation];
     frames[0] = info->event_frames[0];
     frames[1] = info->event_frames[1];
     frames[2] = info->event_frames[2];
@@ -2945,18 +2894,16 @@ i32 Unk59b640(Unk59b640Info *info, i32 a, i32 b) {
             if ((i16)x != -1) {
               u16 y = info->f34;
               if ((i16)y != -1) {
-                if (ma->model_data_b[(i16)x] != 0 &&
-                    ma->model_data_b[(i16)y] != 0 &&
-                    mb->model_data_b[(i16)x] != 0 &&
-                    mb->model_data_b[(i16)y] != 0)
+                if (ma->animations[(i16)x] != 0 &&
+                    ma->animations[(i16)y] != 0 &&
+                    mb->animations[(i16)x] != 0 && mb->animations[(i16)y] != 0)
                   return 1;
               }
             }
           } else {
             u16 z = info->f36;
             if ((i16)z != -1) {
-              if (ma->model_data_b[(i16)z] != 0 &&
-                  mb->model_data_b[(i16)z] != 0)
+              if (ma->animations[(i16)z] != 0 && mb->animations[(i16)z] != 0)
                 return 1;
             }
           }
@@ -3102,7 +3049,7 @@ struct Unk59b990Obj {
 };
 
 #define DWA(i) ((DwaAnim *)model->model_data_c[i])
-#define ANI(i) ((ANI3_HEADER *)model->model_data_b[i])
+#define ANI(i) ((ANI3_HEADER *)model->animations[i])
 #define CFGF(i) (model->animation_configs[i]->flags & 0x220)
 #define SIZEMAX(a, b) ((a) > (b) ? (a) : (b))
 
@@ -3121,7 +3068,7 @@ i32 FUN_0059b990(void *model_ptr, void *character_data, void *animation_ptr,
   Unk59b990Obj *object = (Unk59b990Obj *)object_ptr;
   NUHGOBJ_JOINT_OVERRIDE *joint_overrides =
       (NUHGOBJ_JOINT_OVERRIDE *)joints_ptr;
-  CHARACTER_MODEL_LAYERS *model = (CHARACTER_MODEL_LAYERS *)model_ptr;
+  CHARACTERMODEL_s *model = (CHARACTERMODEL_s *)model_ptr;
   NUMTX *output_matrices = (NUMTX *)output_ptr;
   void *callback = callback_ptr;
   void *debris = debris_ptr;
@@ -3136,32 +3083,32 @@ i32 FUN_0059b990(void *model_ptr, void *character_data, void *animation_ptr,
   }
   if (animation != NULL) {
     if (animation->overlay_animation != -1) {
-      if (MODOK(animation->requested_animation, model_data_b) &&
-          MODOK(animation->overlay_animation, model_data_b)) {
+      if (MODOK(animation->requested_animation, animations) &&
+          MODOK(animation->overlay_animation, animations)) {
         if (CFGF(animation->requested_animation) != 0 ||
             CFGF(animation->overlay_animation) != 0) {
           evaluate_only = 1;
         }
       }
     } else if (animation->blending != 0 &&
-               MODOK(animation->blend_animation_a, model_data_b) &&
-               MODOK(animation->blend_animation_b, model_data_b)) {
+               MODOK(animation->blend_animation_a, animations) &&
+               MODOK(animation->blend_animation_b, animations)) {
       if (CFGF(animation->blend_animation_a) != 0 ||
           CFGF(animation->blend_animation_b) != 0) {
         evaluate_only = 1;
       }
     } else if (animation->blending != 0 &&
-               MODOK(animation->blend_animation_b, model_data_b)) {
+               MODOK(animation->blend_animation_b, animations)) {
       if (CFGF(animation->blend_animation_b) != 0) {
         evaluate_only = 1;
       }
     } else if (animation->blending != 0 &&
-               MODOK(animation->blend_animation_a, model_data_b)) {
+               MODOK(animation->blend_animation_a, animations)) {
       if (CFGF(animation->blend_animation_a) != 0) {
         evaluate_only = 1;
       }
     } else if (animation->blending == 0 &&
-               MODOK(animation->animation_index, model_data_b)) {
+               MODOK(animation->animation_index, animations)) {
       if (CFGF(animation->animation_index) != 0) {
         evaluate_only = 1;
       }
@@ -3200,7 +3147,7 @@ i32 FUN_0059b990(void *model_ptr, void *character_data, void *animation_ptr,
     }
 
     i16 render_indices[32];
-    i32 render_count = (*(i32(*(*))(CHARACTER_MODEL_LAYERS *, i16 *, u32)) &
+    i32 render_count = (*(i32(*(*))(CHARACTERMODEL_s *, i16 *, u32)) &
                         MakeLayerList)(model, render_indices, flags);
     if (render_count >= 1) {
 
@@ -3243,8 +3190,8 @@ i32 FUN_0059b990(void *model_ptr, void *character_data, void *animation_ptr,
       if (animation != NULL && drawcharactermodel_noani == 0 &&
           drawcharactermodel_restpose == 0) {
         if (animation->overlay_animation != -1) {
-          if (MODOK(animation->requested_animation, model_data_b) &&
-              MODOK(animation->overlay_animation, model_data_b)) {
+          if (MODOK(animation->requested_animation, animations) &&
+              MODOK(animation->overlay_animation, animations)) {
             FUN_00737d60((i32)model->hierarchy,
                          (u32 *)ANI(animation->requested_animation),
                          animation->blend_source_time,
@@ -3255,8 +3202,8 @@ i32 FUN_0059b990(void *model_ptr, void *character_data, void *animation_ptr,
             goto evaluated;
           }
         } else if (animation->blending != 0 &&
-                   MODOK(animation->blend_animation_a, model_data_b) &&
-                   MODOK(animation->blend_animation_b, model_data_b)) {
+                   MODOK(animation->blend_animation_a, animations) &&
+                   MODOK(animation->blend_animation_b, animations)) {
           f32 fraction = animation->blend_elapsed / animation->blend_duration;
           FUN_00737d60((i32)model->hierarchy,
                        (u32 *)ANI(animation->blend_animation_a),
@@ -3266,27 +3213,30 @@ i32 FUN_0059b990(void *model_ptr, void *character_data, void *animation_ptr,
                        (i32)joint_overrides, (i32)output_matrices);
           goto evaluated;
         } else if (animation->blending != 0 &&
-                   MODOK(animation->blend_animation_b, model_data_b)) {
-          NuHGobjEvalAnim2(model->hierarchy, ANI(animation->blend_animation_b),
+                   MODOK(animation->blend_animation_b, animations)) {
+          NuHGobjEvalAnim2((NUHGOBJ_EVAL *)model->hierarchy,
+                           ANI(animation->blend_animation_b),
                            animation->blend_target_time, joint_count,
                            joint_overrides, output_matrices);
           goto evaluated;
         } else if (animation->blending != 0 &&
-                   MODOK(animation->blend_animation_a, model_data_b)) {
-          NuHGobjEvalAnim2(model->hierarchy, ANI(animation->blend_animation_a),
+                   MODOK(animation->blend_animation_a, animations)) {
+          NuHGobjEvalAnim2((NUHGOBJ_EVAL *)model->hierarchy,
+                           ANI(animation->blend_animation_a),
                            animation->blend_source_time, joint_count,
                            joint_overrides, output_matrices);
           goto evaluated;
         } else if (animation->blending == 0 &&
-                   MODOK(animation->animation_index, model_data_b)) {
-          NuHGobjEvalAnim2(model->hierarchy, ANI(animation->animation_index),
+                   MODOK(animation->animation_index, animations)) {
+          NuHGobjEvalAnim2((NUHGOBJ_EVAL *)model->hierarchy,
+                           ANI(animation->animation_index),
                            animation->current_time, joint_count,
                            joint_overrides, output_matrices);
           goto evaluated;
         }
       }
-      NuHGobjEval(model->hierarchy, joint_count, joint_overrides,
-                  output_matrices);
+      NuHGobjEval((NUHGOBJ_EVAL *)model->hierarchy, joint_count,
+                  joint_overrides, output_matrices);
     evaluated:
       StoreLocatorCoordinates((struct CutDrawModel *)model, matrix,
                               output_matrices, locator_positions,
@@ -3332,8 +3282,9 @@ i32 FUN_0059b990(void *model_ptr, void *character_data, void *animation_ptr,
           if (object->surface_effect_count > 16) {
             object->surface_effect_count = 16;
           }
-          FUN_007143f0(model->hierarchy, matrix, output_matrices,
-                       object->surface_effect_count, points, 0);
+          FUN_007143f0((NUHGOBJ_EVAL *)model->hierarchy, matrix,
+                       output_matrices, object->surface_effect_count, points,
+                       0);
           for (i32 i = 0; i < object->surface_effect_count; i++) {
             AddVariableShotDebrisEffect(object->surface_effect_id,
                                         (nuvec_s *)&points[i], 1, 0, 0);
@@ -3563,7 +3514,7 @@ CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
       }
       for (index = 0; index < count; ++index) {
         first[index].game_character =
-            (Unk_GameObject54_24 *)buffer_start->void_ptr;
+            (GAMECHARACTERDATA_s *)buffer_start->void_ptr;
         buffer_start->addr += game_stride;
       }
     }
@@ -3603,10 +3554,11 @@ void APICharacterSysInit(VARIPTR *cursor, VARIPTR end, i32 character_count,
     for (i = 0; i < apicharsys->model_capacity; ++i) {
       model = &apicharsys->models[i];
       if (apicharsys->model_id_capacity != 0) {
-        model->model_data_a = (void **)((cursor->addr + 3) & ~3u);
+        model->animation_configs =
+            (CHARACTERANIM_s **)((cursor->addr + 3) & ~3u);
         cursor->addr = (cursor->addr + 3) & ~3u;
         cursor->addr += apicharsys->model_id_capacity * sizeof(void *);
-        model->model_data_b = (void **)((cursor->addr + 3) & ~3u);
+        model->animations = (void **)((cursor->addr + 3) & ~3u);
         cursor->addr = (cursor->addr + 3) & ~3u;
         cursor->addr += apicharsys->model_id_capacity * sizeof(void *);
         model->model_data_c = (void **)((cursor->addr + 3) & ~3u);

@@ -993,8 +993,8 @@ void FUN_005e1490(void *world, GameObject_s *obj) {
   if (g_unk0096048c == -1) {
     return;
   }
-  if ((obj->p54->p24->flags13c & 0x80000000) ||
-      (obj->p54->p24->flags14c & 0x200000)) {
+  if ((obj->p54->game_character->flags13c & 0x80000000) ||
+      (obj->p54->game_character->flags14c & 0x200000)) {
     if (g_unk009618fc == -1 || obj->p50->animations[g_unk009618fc] == 0) {
       return;
     }
@@ -1020,7 +1020,8 @@ void FUN_005e1490(void *world, GameObject_s *obj) {
         obj->velocity.z = 0.0f;
         f32 height = obj->external_force.y + (f64)0.2f - obj->jump_start_height;
         if (height > 0.0f) {
-          obj->velocity.y = NuFsqrt(obj->p54->p24->gravity * -2.0 * height);
+          obj->velocity.y =
+              NuFsqrt(obj->p54->game_character->air_gravity * -2.0 * height);
         }
         return;
       }

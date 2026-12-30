@@ -440,7 +440,7 @@ i32 Grabber_IsActiveGrabber(GameObject_s *object) {
   GRABBERSYS_s *sys = WorldInfo_CurrentlyActive()->grabber_sys;
   if (sys == 0)
     return -1;
-  if ((object->p54->p24->flags148 & 0x8000000) == 0)
+  if ((object->p54->game_character->flags148 & 0x8000000) == 0)
     return -1;
   return sys->active != 0;
 }
@@ -1514,9 +1514,9 @@ f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
 f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                  f32 end_frame, i32 subtract_blend_out);
-void UpdateAnimPacket(struct CHARACTER_MODEL_LAYERS *model,
-                      ANIMPACKET_s *packet, f32 frame_step, f32 movement_speed,
-                      f32 blend_step, f32 backwards_multiplier);
+void UpdateAnimPacket(struct CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
+                      f32 frame_step, f32 movement_speed, f32 blend_step,
+                      f32 backwards_multiplier);
 struct GIZMOPICKUPSYS_s *GetGizmoPickupSys(void);
 struct GRVPickup *GizmoPickup_InBox(struct Pk635180Area *area, i32 player,
                                     f32 *centre, f32 *half);
@@ -1976,7 +1976,7 @@ void Grabber_Update(GRVWorld *world) {
       grabber->requested_animation = g_unk00961a54;
       break;
     }
-    UpdateAnimPacket((struct CHARACTER_MODEL_LAYERS *)grabber->model,
+    UpdateAnimPacket((struct CHARACTERMODEL_s *)grabber->model,
                      (ANIMPACKET_s *)grabber->anim, FRAMETIME * 30.0f,
                      grabber->speed, FRAMETIME, 0.0f);
   }
@@ -1995,7 +1995,7 @@ void Grabber_Update(GRVWorld *world) {
     if ((object->flags1fc & 1) == 0 || (object->flags1fc & 0x1000) == 0) {
       continue;
     }
-    if ((object->p54->p24->flags13c & 0x8000) == 0) {
+    if ((object->p54->game_character->flags13c & 0x8000) == 0) {
       mask |= (i32)((i64)1 << object->object_id);
     } else {
       found = 1;

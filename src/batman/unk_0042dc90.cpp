@@ -76,7 +76,7 @@ i32 Unk_0042dda0_s::Get() { return value; }
 // FUNCTION: LEGOBATMAN 0x0042ddb0
 // (takes the object in eax, as called by 0x42e500)
 static __declspec(noinline) void FUN_0042ddb0(GameObject_s *o) {
-  Unk_GameObject54 *fl = o->p54;
+  CHARACTERDATA *fl = o->p54;
   o->character_context = 0x23;
   if (fl->model_flags & 0x2000)
     o->context_animation = 1;
@@ -117,7 +117,7 @@ void DropInOutCode(GameObject_s *o) {
 
 struct Unk42def0B {
   char pad0[0x54];
-  Unk_GameObject54 *f54;
+  CHARACTERDATA *f54;
   char pad1[0x9db - 0x58];
   u8 f9db;
 };
@@ -151,7 +151,7 @@ void FUN_0042def0() {
             ((Unk42def0B *)o)->f9db != 0x1f) {
           if (((Unk42def0C *)o)->f24d != 0 ||
               (((Unk42def0C *)o)->f131c == 1 &&
-               (((Unk42def0B *)o)->f54->p24->fbc > 0.0f))) {
+               (((Unk42def0B *)o)->f54->game_character->hover_height > 0.0f))) {
             TagCharacter((char *)(*i), (char *)o, 1);
           }
         }
@@ -491,9 +491,11 @@ i32 PlayersDropInOut() {
         object->character_context != 0x1f &&
         ((object->b254 != 0 && ON_SCREEN(object)) || force_join) &&
         (force_join || object->ground_flags != 0 ||
-         (object->jump_variant_state == 1 && object->p54->p24->fbc > 0.0f) ||
+         (object->jump_variant_state == 1 &&
+          object->p54->game_character->hover_height > 0.0f) ||
          object->character_context == 0x4b ||
-         (((Unk42def0Fl148 *)object->p54->p24)->flags148 & 0x20000000) ||
+         (((Unk42def0Fl148 *)object->p54->game_character)->flags148 &
+          0x20000000) ||
          object->character_context == 0x5b)) {
       join = 1;
     }
@@ -513,9 +515,10 @@ i32 PlayersDropInOut() {
             target->character_context != 0x1f && target->b254 != 0 &&
             (target->ground_flags != 0 ||
              (target->jump_variant_state == 1 &&
-              target->p54->p24->fbc > 0.0f) ||
+              target->p54->game_character->hover_height > 0.0f) ||
              target->character_context == 0x4b ||
-             (((Unk42def0Fl148 *)target->p54->p24)->flags148 & 0x20000000)) &&
+             (((Unk42def0Fl148 *)target->p54->game_character)->flags148 &
+              0x20000000)) &&
             ON_SCREEN(target)) {
           tag = 1;
         }

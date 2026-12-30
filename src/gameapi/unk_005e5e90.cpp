@@ -66,16 +66,6 @@ extern CHARCONTEXTINFO_s *CInfo;
 
 void PlayFootStepSfx(GameObject_s *object);
 
-struct Unk5e6220Inner {
-  char pad0[0x24];
-  char *p24;
-};
-
-struct Unk5e6220B {
-  char pad0[0x54];
-  Unk5e6220Inner *p54;
-};
-
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 f32 NuAtan2(f32 x, f32 y);
@@ -139,7 +129,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // FUNCTION: LEGOBATMAN 0x005e5eb0
 void AddFootSteps(GameObject_s *object) {
-  Unk_CharAnimConfig *config;
+  CHARACTERANIM_s *config;
   i32 valid_interval;
   i32 crossed;
   f32 frame;
@@ -154,7 +144,7 @@ void AddFootSteps(GameObject_s *object) {
     return;
   }
   config = object->p50->animation_configs[index];
-  if ((config->flags4 & 0x100) == 0) {
+  if ((config->flags & 0x100) == 0) {
     return;
   }
   previous = object->anim_time_b;
@@ -171,8 +161,8 @@ void AddFootSteps(GameObject_s *object) {
   } else if (previous < current) {
     valid_interval = 1;
   }
-  if ((config->flags4 & 0x800) != 0) {
-    frame = (f32)config->event[0];
+  if ((config->flags & 0x800) != 0) {
+    frame = (f32)config->event_frames[0];
     if (frame >= 1.0f && valid_interval) {
       if (frame <= current) {
         if (previous > current) {
@@ -187,8 +177,8 @@ void AddFootSteps(GameObject_s *object) {
       }
     }
   }
-  if ((config->flags4 & 0x800) != 0) {
-    frame = (f32)config->event[1];
+  if ((config->flags & 0x800) != 0) {
+    frame = (f32)config->event_frames[1];
     if (frame >= 1.0f && valid_interval) {
       if (frame <= current) {
         if (previous > current) {
@@ -203,7 +193,7 @@ void AddFootSteps(GameObject_s *object) {
       }
     }
   }
-  frame = (f32)config->event[2];
+  frame = (f32)config->event_frames[2];
   if (frame >= 1.0f && valid_interval) {
     if (frame <= current) {
       if (previous > current) {
@@ -217,7 +207,7 @@ void AddFootSteps(GameObject_s *object) {
       }
     }
   }
-  frame = (f32)config->event[3];
+  frame = (f32)config->event_frames[3];
   if (frame >= 1.0f && valid_interval) {
     if (frame <= current) {
       if (previous > current) {
@@ -262,9 +252,9 @@ void SetHeadTarget(GameObject_s *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
 void SetObjAsHeadTarget(GameObject_s *object, GameObject_s *target,
                         i32 priority, f32, f32, f32) {
   GameObject_s *a = (GameObject_s *)object;
-  Unk5e6220B *b = (Unk5e6220B *)target;
+  GameObject_s *b = target;
   if (a != 0 && b != 0 && b->p54 != 0) {
-    i32 idx = (i8)b->p54->p24[0x214];
+    i32 idx = b->p54->game_character->head_locator;
     if (idx != -1)
       SetHeadTarget(a, (nuvec_s *)((char *)b + idx * 64 + 0xbc8), 3, 1.0f, 0.0f,
                     0.0f);
@@ -284,7 +274,7 @@ static void HeadMovementLegacy(GameObject_s *object) {
   nuvec_s direction;
 
   allowed = 1;
-  if (object->b15c5 >= 3 || object->p54->p24->head_joint == -1) {
+  if (object->b15c5 >= 3 || object->p54->game_character->head_joint == -1) {
     return;
   }
   first = 0.0f;
@@ -293,13 +283,13 @@ static void HeadMovementLegacy(GameObject_s *object) {
     animation = object->blend_target_animation;
     if (animation >= 0 && animation < apicharsys->model_id_capacity &&
         object->p50->animations[animation] != NULL &&
-        (object->p50->animation_configs[animation]->flags4 & 0x40) != 0) {
+        (object->p50->animation_configs[animation]->flags & 0x40) != 0) {
       allowed = 0;
     } else {
       animation = object->blend_source_animation;
       if (animation >= 0 && animation < apicharsys->model_id_capacity &&
           object->p50->animations[animation] != NULL &&
-          (object->p50->animation_configs[animation]->flags4 & 0x40) != 0) {
+          (object->p50->animation_configs[animation]->flags & 0x40) != 0) {
         allowed = 0;
       }
     }
@@ -307,35 +297,36 @@ static void HeadMovementLegacy(GameObject_s *object) {
     animation = object->animation_index;
     if (animation >= 0 && animation < apicharsys->model_id_capacity &&
         object->p50->animations[animation] != NULL &&
-        (object->p50->animation_configs[animation]->flags4 & 0x40) != 0) {
+        (object->p50->animation_configs[animation]->flags & 0x40) != 0) {
       allowed = 0;
     }
   }
   if (object->p150c != NULL && object->f151c >= object->f1520 &&
-      object->p54->p24->head_locator != -1 && allowed) {
+      object->p54->game_character->head_locator != -1 && allowed) {
     NuVecInvMtxTransform(
         &direction, &object->v1510,
-        &object->locator_matrices[object->p54->p24->head_locator]);
+        &object->locator_matrices[object->p54->game_character->head_locator]);
     if (direction.z < 0.0f) {
       f32 yaw = NuAtan2(-direction.x, -direction.z);
       first = object->joint_overrides[object->b15c5].rx - yaw;
-      if (first >= object->p54->p24->head_yaw_limit) {
-        first = object->p54->p24->head_yaw_limit;
-      } else if (first <= -object->p54->p24->head_yaw_limit) {
-        first = -object->p54->p24->head_yaw_limit;
+      if (first >= object->p54->game_character->maxheadturn) {
+        first = object->p54->game_character->maxheadturn;
+      } else if (first <= -object->p54->game_character->maxheadturn) {
+        first = -object->p54->game_character->maxheadturn;
       }
       angle = NuAtan2(-direction.y, -direction.z);
       second = object->joint_overrides[object->b15c5].ry - angle;
-      if (second >= object->p54->p24->head_pitch_limit) {
-        second = object->p54->p24->head_pitch_limit;
-      } else if (second <= -object->p54->p24->head_pitch_limit) {
-        second = -object->p54->p24->head_pitch_limit;
+      if (second >= object->p54->game_character->maxheadtilt) {
+        second = object->p54->game_character->maxheadtilt;
+      } else if (second <= -object->p54->game_character->maxheadtilt) {
+        second = -object->p54->game_character->maxheadtilt;
       }
     }
   }
-  object->joint_overrides[object->b15c5].joint = object->p54->p24->head_joint;
+  object->joint_overrides[object->b15c5].joint =
+      object->p54->game_character->head_joint;
   object->joint_overrides[object->b15c5].flags = 0;
-  blend = object->p54->p24->head_turn_rate * FRAMETIME;
+  blend = object->p54->game_character->headrotrate * FRAMETIME;
   if (blend > 1.0f) {
     blend = 1.0f;
   }
@@ -343,16 +334,16 @@ static void HeadMovementLegacy(GameObject_s *object) {
       first * blend +
       object->joint_overrides[object->b15c5].rx * (1.0f - blend);
   object->joint_overrides[object->b15c5].rot_max[0] =
-      (i32)(object->p54->p24->head_yaw_limit * 10430.3779296875);
+      (i32)(object->p54->game_character->maxheadturn * 10430.3779296875);
   object->joint_overrides[object->b15c5].rot_min[0] =
-      (i32)(object->p54->p24->head_yaw_limit * -10430.3779296875);
+      (i32)(object->p54->game_character->maxheadturn * -10430.3779296875);
   object->joint_overrides[object->b15c5].ry =
       second * blend +
       object->joint_overrides[object->b15c5].ry * (1.0f - blend);
   object->joint_overrides[object->b15c5].rot_max[1] =
-      (i32)(object->p54->p24->head_pitch_limit * 10430.3779296875);
+      (i32)(object->p54->game_character->maxheadtilt * 10430.3779296875);
   object->joint_overrides[object->b15c5].rot_min[1] =
-      (i32)(object->p54->p24->head_pitch_limit * -10430.3779296875);
+      (i32)(object->p54->game_character->maxheadtilt * -10430.3779296875);
   object->joint_overrides[object->b15c5].rz = 0.0f;
   if (object->joint_overrides[object->b15c5].rx > HeadMovementThreshold ||
       object->joint_overrides[object->b15c5].rx < -HeadMovementThreshold ||
@@ -391,7 +382,7 @@ static void HeadMovementAlternate(GameObject_s *object) {
   nuvec_s direction;
 
   allowed = 1;
-  if (object->b15c5 < 3 && object->p54->p24->head_joint != -1) {
+  if (object->b15c5 < 3 && object->p54->game_character->head_joint != -1) {
     object->flags1410 &= ~0x100000u;
     first = 0.0f;
     second = 0.0f;
@@ -399,13 +390,13 @@ static void HeadMovementAlternate(GameObject_s *object) {
       animation = object->blend_target_animation;
       if (animation >= 0 && animation < apicharsys->model_id_capacity &&
           object->p50->animations[animation] != NULL &&
-          (object->p50->animation_configs[animation]->flags4 & 0x40) != 0) {
+          (object->p50->animation_configs[animation]->flags & 0x40) != 0) {
         allowed = 0;
       } else {
         animation = object->blend_source_animation;
         if (animation >= 0 && animation < apicharsys->model_id_capacity &&
             object->p50->animations[animation] != NULL &&
-            (object->p50->animation_configs[animation]->flags4 & 0x40) != 0) {
+            (object->p50->animation_configs[animation]->flags & 0x40) != 0) {
           allowed = 0;
         }
       }
@@ -413,39 +404,40 @@ static void HeadMovementAlternate(GameObject_s *object) {
       animation = object->animation_index;
       if (animation >= 0 && animation < apicharsys->model_id_capacity &&
           object->p50->animations[animation] != NULL &&
-          (object->p50->animation_configs[animation]->flags4 & 0x40) != 0) {
+          (object->p50->animation_configs[animation]->flags & 0x40) != 0) {
         allowed = 0;
       }
     }
     if (object->p150c != NULL && object->f151c >= object->f1520 &&
-        object->p54->p24->head_locator != -1 && allowed) {
+        object->p54->game_character->head_locator != -1 && allowed) {
       object->flags1410 |= 0x100000u;
       NuVecInvMtxTransform(
           &direction, &object->v1510,
-          &object->locator_matrices[object->p54->p24->head_locator]);
+          &object->locator_matrices[object->p54->game_character->head_locator]);
       if (direction.z < 0.0f) {
         f32 pitch = NuAtan2(-direction.y, NuFsqrt(direction.x * direction.x +
                                                   direction.z * direction.z));
         first = pitch - object->joint_overrides[object->b15c5].ry;
-        if (first >= object->p54->p24->head_pitch_limit) {
-          first = object->p54->p24->head_pitch_limit;
-        } else if (first <= -object->p54->p24->head_pitch_limit) {
-          first = -object->p54->p24->head_pitch_limit;
+        if (first >= object->p54->game_character->maxheadtilt) {
+          first = object->p54->game_character->maxheadtilt;
+        } else if (first <= -object->p54->game_character->maxheadtilt) {
+          first = -object->p54->game_character->maxheadtilt;
         }
         angle = -NuAtan2(-direction.x, -direction.z);
         second = angle - object->joint_overrides[object->b15c5].rz;
-        if (second >= object->p54->p24->head_yaw_limit) {
-          second = object->p54->p24->head_yaw_limit;
-        } else if (second <= -object->p54->p24->head_yaw_limit) {
-          second = -object->p54->p24->head_yaw_limit;
+        if (second >= object->p54->game_character->maxheadturn) {
+          second = object->p54->game_character->maxheadturn;
+        } else if (second <= -object->p54->game_character->maxheadturn) {
+          second = -object->p54->game_character->maxheadturn;
         } else {
           object->flags1410 &= ~0x100000u;
         }
       }
     }
-    object->joint_overrides[object->b15c5].joint = object->p54->p24->head_joint;
+    object->joint_overrides[object->b15c5].joint =
+        object->p54->game_character->head_joint;
     object->joint_overrides[object->b15c5].flags = 0;
-    blend = object->p54->p24->head_turn_rate * FRAMETIME;
+    blend = object->p54->game_character->headrotrate * FRAMETIME;
     if (blend > 1.0f) {
       blend = 1.0f;
     }
@@ -454,16 +446,16 @@ static void HeadMovementAlternate(GameObject_s *object) {
         first * blend +
         object->joint_overrides[object->b15c5].ry * (1.0f - blend);
     object->joint_overrides[object->b15c5].rot_max[1] =
-        (i32)(object->p54->p24->head_pitch_limit * 10430.3779296875);
+        (i32)(object->p54->game_character->maxheadtilt * 10430.3779296875);
     object->joint_overrides[object->b15c5].rot_min[1] =
-        (i32)(object->p54->p24->head_pitch_limit * -10430.3779296875);
+        (i32)(object->p54->game_character->maxheadtilt * -10430.3779296875);
     object->joint_overrides[object->b15c5].rz =
         second * blend +
         object->joint_overrides[object->b15c5].rz * (1.0f - blend);
     object->joint_overrides[object->b15c5].rot_max[2] =
-        (i32)(object->p54->p24->head_yaw_limit * 10430.3779296875);
+        (i32)(object->p54->game_character->maxheadturn * 10430.3779296875);
     object->joint_overrides[object->b15c5].rot_min[2] =
-        (i32)(object->p54->p24->head_yaw_limit * -10430.3779296875);
+        (i32)(object->p54->game_character->maxheadturn * -10430.3779296875);
     if (object->joint_overrides[object->b15c5].ry > HeadMovementThreshold ||
         object->joint_overrides[object->b15c5].ry < -HeadMovementThreshold ||
         object->joint_overrides[object->b15c5].rz > HeadMovementThreshold ||
@@ -502,7 +494,7 @@ static void HeadMovementOrdinary(GameObject_s *object) {
   nuvec_s direction;
 
   allowed = 1;
-  if (object->b15c5 < 3 && object->p54->p24->head_joint != -1) {
+  if (object->b15c5 < 3 && object->p54->game_character->head_joint != -1) {
     object->flags1410 &= ~0x100000u;
     first = 0.0f;
     second = 0.0f;
@@ -510,13 +502,13 @@ static void HeadMovementOrdinary(GameObject_s *object) {
       animation = object->blend_target_animation;
       if (animation >= 0 && animation < apicharsys->model_id_capacity &&
           object->p50->animations[animation] != NULL &&
-          (object->p50->animation_configs[animation]->flags4 & 0x40) != 0) {
+          (object->p50->animation_configs[animation]->flags & 0x40) != 0) {
         allowed = 0;
       } else {
         animation = object->blend_source_animation;
         if (animation >= 0 && animation < apicharsys->model_id_capacity &&
             object->p50->animations[animation] != NULL &&
-            (object->p50->animation_configs[animation]->flags4 & 0x40) != 0) {
+            (object->p50->animation_configs[animation]->flags & 0x40) != 0) {
           allowed = 0;
         }
       }
@@ -524,39 +516,40 @@ static void HeadMovementOrdinary(GameObject_s *object) {
       animation = object->animation_index;
       if (animation >= 0 && animation < apicharsys->model_id_capacity &&
           object->p50->animations[animation] != NULL &&
-          (object->p50->animation_configs[animation]->flags4 & 0x40) != 0) {
+          (object->p50->animation_configs[animation]->flags & 0x40) != 0) {
         allowed = 0;
       }
     }
     if (object->p150c != NULL && object->f151c >= object->f1520 &&
-        object->p54->p24->head_locator != -1 && allowed) {
+        object->p54->game_character->head_locator != -1 && allowed) {
       object->flags1410 |= 0x100000u;
       NuVecInvMtxTransform(
           &direction, &object->v1510,
-          &object->locator_matrices[object->p54->p24->head_locator]);
+          &object->locator_matrices[object->p54->game_character->head_locator]);
       if (direction.z < 0.0f) {
         f32 pitch = NuAtan2(-direction.y, NuFsqrt(direction.x * direction.x +
                                                   direction.z * direction.z));
         first = object->joint_overrides[object->b15c5].ry - pitch;
-        if (first >= object->p54->p24->head_pitch_limit) {
-          first = object->p54->p24->head_pitch_limit;
-        } else if (first <= -object->p54->p24->head_pitch_limit) {
-          first = -object->p54->p24->head_pitch_limit;
+        if (first >= object->p54->game_character->maxheadtilt) {
+          first = object->p54->game_character->maxheadtilt;
+        } else if (first <= -object->p54->game_character->maxheadtilt) {
+          first = -object->p54->game_character->maxheadtilt;
         }
         angle = -NuAtan2(-direction.x, -direction.z);
         second = object->joint_overrides[object->b15c5].rz - angle;
-        if (second >= object->p54->p24->head_yaw_limit) {
-          second = object->p54->p24->head_yaw_limit;
-        } else if (second <= -object->p54->p24->head_yaw_limit) {
-          second = -object->p54->p24->head_yaw_limit;
+        if (second >= object->p54->game_character->maxheadturn) {
+          second = object->p54->game_character->maxheadturn;
+        } else if (second <= -object->p54->game_character->maxheadturn) {
+          second = -object->p54->game_character->maxheadturn;
         } else {
           object->flags1410 &= ~0x100000u;
         }
       }
     }
-    object->joint_overrides[object->b15c5].joint = object->p54->p24->head_joint;
+    object->joint_overrides[object->b15c5].joint =
+        object->p54->game_character->head_joint;
     object->joint_overrides[object->b15c5].flags = 0;
-    blend = object->p54->p24->head_turn_rate * FRAMETIME;
+    blend = object->p54->game_character->headrotrate * FRAMETIME;
     if (blend > 1.0f) {
       blend = 1.0f;
     }
@@ -565,16 +558,16 @@ static void HeadMovementOrdinary(GameObject_s *object) {
         first * blend +
         object->joint_overrides[object->b15c5].ry * (1.0f - blend);
     object->joint_overrides[object->b15c5].rot_max[1] =
-        (i32)(object->p54->p24->head_pitch_limit * 10430.3779296875);
+        (i32)(object->p54->game_character->maxheadtilt * 10430.3779296875);
     object->joint_overrides[object->b15c5].rot_min[1] =
-        (i32)(object->p54->p24->head_pitch_limit * -10430.3779296875);
+        (i32)(object->p54->game_character->maxheadtilt * -10430.3779296875);
     object->joint_overrides[object->b15c5].rz =
         second * blend +
         object->joint_overrides[object->b15c5].rz * (1.0f - blend);
     object->joint_overrides[object->b15c5].rot_max[2] =
-        (i32)(object->p54->p24->head_yaw_limit * 10430.3779296875);
+        (i32)(object->p54->game_character->maxheadturn * 10430.3779296875);
     object->joint_overrides[object->b15c5].rot_min[2] =
-        (i32)(object->p54->p24->head_yaw_limit * -10430.3779296875);
+        (i32)(object->p54->game_character->maxheadturn * -10430.3779296875);
     if (object->joint_overrides[object->b15c5].ry > HeadMovementThreshold ||
         object->joint_overrides[object->b15c5].ry < -HeadMovementThreshold ||
         object->joint_overrides[object->b15c5].rz > HeadMovementThreshold ||
@@ -609,7 +602,7 @@ void HeadMovement(GameObject_s *object_) {
       0) {
     return;
   }
-  if ((object->p54->p24->flags148 & 0x400) != 0) {
+  if ((object->p54->game_character->flags148 & 0x400) != 0) {
     HeadMovementAlternate(object);
   } else if ((object->p54->model_flags & 0x20000) != 0) {
     HeadMovementLegacy(object);
@@ -623,12 +616,13 @@ void CloakMovement(GameObject_s *object_) {
   GameObject_s *object = (GameObject_s *)object_;
   f32 phase;
 
-  if (object->b15c5 >= 3 || object->p54->p24->cloak_joint == -1) {
+  if (object->b15c5 >= 3 || object->p54->game_character->cloak_joint == -1) {
     return;
   }
-  phase = NuFsqrt(
-      (object->joint_overrides[object->b15c5].rz - object->p54->p24->lean_min) /
-      (object->p54->p24->lean_max - object->p54->p24->lean_min));
+  phase = NuFsqrt((object->joint_overrides[object->b15c5].rz -
+                   object->p54->game_character->cloak_down_angle) /
+                  (object->p54->game_character->cloak_up_angle -
+                   object->p54->game_character->cloak_down_angle));
   if (g_unk009618d0 != -1 &&
       ((object->anim_blending &&
         object->blend_target_animation == g_unk009618d0) ||
@@ -644,22 +638,28 @@ void CloakMovement(GameObject_s *object_) {
     }
   }
   phase *= phase;
-  object->joint_overrides[object->b15c5].joint = object->p54->p24->cloak_joint;
-  phase = (1.0f - phase) * object->p54->p24->lean_min +
-          phase * object->p54->p24->lean_max;
+  object->joint_overrides[object->b15c5].joint =
+      object->p54->game_character->cloak_joint;
+  phase = (1.0f - phase) * object->p54->game_character->cloak_down_angle +
+          phase * object->p54->game_character->cloak_up_angle;
   object->joint_overrides[object->b15c5].rz = phase;
   if (object->joint_overrides[object->b15c5].rz != 0.0f) {
     object->joint_overrides[object->b15c5].flags = 0x21;
-    if (object->p54->p24->lean_min > object->p54->p24->lean_max) {
+    if (object->p54->game_character->cloak_down_angle >
+        object->p54->game_character->cloak_up_angle) {
       object->joint_overrides[object->b15c5].rot_max[2] =
-          (i32)((f64)object->p54->p24->lean_min * 10430.3779296875);
+          (i32)((f64)object->p54->game_character->cloak_down_angle *
+                10430.3779296875);
       object->joint_overrides[object->b15c5].rot_min[2] =
-          (i32)((f64)object->p54->p24->lean_max * 10430.3779296875);
+          (i32)((f64)object->p54->game_character->cloak_up_angle *
+                10430.3779296875);
     } else {
       object->joint_overrides[object->b15c5].rot_max[2] =
-          (i32)((f64)object->p54->p24->lean_max * 10430.3779296875);
+          (i32)((f64)object->p54->game_character->cloak_up_angle *
+                10430.3779296875);
       object->joint_overrides[object->b15c5].rot_min[2] =
-          (i32)((f64)object->p54->p24->lean_min * 10430.3779296875);
+          (i32)((f64)object->p54->game_character->cloak_down_angle *
+                10430.3779296875);
     }
   } else {
     object->joint_overrides[object->b15c5].flags = 0;
@@ -672,7 +672,7 @@ void HairMovement(GameObject_s *object_) {
   GameObject_s *object = (GameObject_s *)object_;
   f32 phase;
 
-  if (object->b15c5 >= 3 || object->p54->p24->cloak_joint_2 == -1) {
+  if (object->b15c5 >= 3 || object->p54->game_character->cloak_joint_2 == -1) {
     return;
   }
   phase = NuFsqrt(
@@ -696,7 +696,7 @@ void HairMovement(GameObject_s *object_) {
   phase =
       (1.0f - phase) * HairMovementRestAngle + phase * HairMovementFallAngle;
   object->joint_overrides[object->b15c5].joint =
-      object->p54->p24->cloak_joint_2;
+      object->p54->game_character->cloak_joint_2;
   object->joint_overrides[object->b15c5].rz = phase;
   if (object->joint_overrides[object->b15c5].rz != 0.0f) {
     object->joint_overrides[object->b15c5].flags = 0x21;

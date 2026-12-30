@@ -20,6 +20,7 @@
 #include "bolt_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gamecharacterdata_unk.h"
 #include "gizaimessage_unk.h"
 #include "supercounter_unk.h"
 #include "timer_unk.h"
@@ -599,16 +600,7 @@ struct AreaExtraModel {
   i16 *extra_id;   // 0x8
 };
 
-struct AreaGCDataView {
-  char pad0[0x22b];
-  i8 movement_type; // 0x22b
-  char pad22c[0x240 - 0x22c];
-};
-
 extern i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index);
-struct GAMECHARACTERDATA_s;
-// GLOBAL: LEGOBATMAN 0x00acb82c
-extern GAMECHARACTERDATA_s *GCDataList;
 
 // FUNCTION: LEGOBATMAN 0x005fb300
 static void AddToModelList(APICHARACTERMODELLIST_s *list, i32 *count, i32 max,
@@ -638,8 +630,7 @@ static void AddToModelList(APICHARACTERMODELLIST_s *list, i32 *count, i32 max,
           if (*m != -1 && id == *m) {
             sel = v;
           }
-        } else if (((AreaGCDataView *)GCDataList)[id].movement_type ==
-                   extra->type) {
+        } else if (GCDataList[id].movement_type == extra->type) {
           sel = v;
         }
         if (sel != -1 && *count < max) {

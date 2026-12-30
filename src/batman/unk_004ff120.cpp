@@ -740,7 +740,7 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
                    &((Tf590Obstacle *)obj->context_object)->v28);
     return;
   }
-  if ((obj->p54->p24->flags13c & 0x1000000) == 0) {
+  if ((obj->p54->game_character->flags13c & 0x1000000) == 0) {
     return;
   }
   if ((obj->b1fc & 0x80) == 0) {
@@ -818,7 +818,8 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
   if (near_obstacle != obstacle) {
     return;
   }
-  Transform_DrawTarget(obj->p54->p24->b237, 1, &near_obstacle->v28, 1.0f, 1.0f);
+  Transform_DrawTarget(obj->p54->game_character->transformatron_type, 1,
+                       &near_obstacle->v28, 1.0f, 1.0f);
   if (flag == 0) {
     return;
   }

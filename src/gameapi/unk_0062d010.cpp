@@ -96,14 +96,15 @@ void FUN_0062d160(void) {
   for (i32 index = 0; index < HIGHGAMEOBJECT; index++, object++) {
     if ((object->flags1fc & 1) == 0 || (object->flags1fc & 0x1000) == 0 ||
         object->b257 != 0 || (object->p54->model_flags & 0x10000) != 0 ||
-        object->b15c1 == 0 || object->p54->p24->shadow_locators == 0 ||
+        object->b15c1 == 0 ||
+        object->p54->game_character->shadow_locators == 0 ||
         object->b254 == 0 ||
         (CInfo[object->character_context].flags & 0x20000) != 0 ||
         object->shadow_opacity <= 0.0f)
       continue;
-    object->shadow_joint_mask = object->p54->p24->shadow_locators;
-    if (object->p54->p24->shadow_radius < 99.0f)
-      object->shadow_radius = object->p54->p24->shadow_radius;
+    object->shadow_joint_mask = object->p54->game_character->shadow_locators;
+    if (object->p54->game_character->blobshadow_size < 99.0f)
+      object->shadow_radius = object->p54->game_character->blobshadow_size;
     else
       object->shadow_radius = object->p54->collision_radius;
     CHARACTER_SHADOW_PACKET *packet = &object->shadows;
@@ -112,7 +113,7 @@ void FUN_0062d160(void) {
       if (count >= 5)
         break;
       if ((object->shadow_joint_mask & (1 << locator)) == 0 ||
-          object->p50->locator_present[locator] == 0)
+          object->p50->points_of_interest[locator] == 0)
         continue;
       CHARACTER_SHADOW_RESET_SLOT *slot = &object->shadows.shadows[count];
       nuvec_s *locator_position =
@@ -178,8 +179,8 @@ void FUN_0062d440(void) {
         (CInfo[object->character_context].flags & 0x20000) != 0)
       continue;
     i32 level_alpha;
-    if (object->p54->p24->blob_shadow_alpha < 255)
-      level_alpha = object->p54->p24->blob_shadow_alpha;
+    if (object->p54->game_character->blobshadow_alpha < 255)
+      level_alpha = object->p54->game_character->blobshadow_alpha;
     else
       level_alpha = *(u8 *)(*(char **)((char *)WORLD + 0x12c) + 0xa9);
     if (level_alpha <= 0)
@@ -194,7 +195,7 @@ void FUN_0062d440(void) {
         (object->character_context == g_unk009604ec ||
          object->character_context == g_unk009604f0 ||
          object->character_context == g_unk009604f4) &&
-        (object->p54->p24->flags13c & 0x80000) == 0 &&
+        (object->p54->game_character->flags13c & 0x80000) == 0 &&
         object->f21c != 2000000.0 && object->surface_normal.y > 0.0f) {
       position.x = object->collision_position.x;
       position.y = object->f21c + 0.005f;
@@ -209,7 +210,7 @@ void FUN_0062d440(void) {
         if (count >= 5)
           break;
         if ((object->shadow_joint_mask & (1 << locator)) == 0 ||
-            object->p50->locator_present[locator] == 0)
+            object->p50->points_of_interest[locator] == 0)
           continue;
         if (slot->position.y != 2000000.0 && slot->opacity > 0.0f) {
           f32 margin = object->height / (f64)0.21f * (f64)0.025f;

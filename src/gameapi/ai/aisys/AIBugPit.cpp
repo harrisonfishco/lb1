@@ -4228,7 +4228,7 @@ f32 Condition_IAm(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
   if (packet != NULL && packet->owner != NULL) {
     if (packet->owner == argument)
       return 1.0f;
-    Unk_GameObject54 *character = packet->owner->character;
+    CHARACTERDATA *character = packet->owner->character;
     if (character != NULL && character->file != NULL &&
         NuStrICmp(character->file, str) == 0)
       return 1.0f;

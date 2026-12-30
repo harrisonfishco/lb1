@@ -1468,7 +1468,7 @@ i32 ObjOpponentStillThere(GameObject_s *object, GameObject_s *opponent,
 void SuperCarry_PickUpBlowUp(GameObject_s *obj);
 void SuperCarry_Start(GameObject_s *obj, void *blowup, i32 immediate);
 
-#define HAS_ANIM(object, action) (((void **)(object)->p50->p0c)[action] != 0)
+#define HAS_ANIM(object, action) (((object)->p50->animations)[action] != 0)
 
 // The bits of GameObject_s 0x1fc and 0x9e4 this file tests one at a time.
 struct CarryFlags1fc {
@@ -1977,7 +1977,7 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
         }
       }
       if (g_unk00ad10b4 != 0 && LEGOACT_SUPERCARRY_JUMP != -1 &&
-          (OF(object->p54->p24, u32, 0x144) & 0x2000) == 0 &&
+          (OF(object->p54->game_character, u32, 0x144) & 0x2000) == 0 &&
           (object->p112c->buttons_pressed & g_unk0095f728) != 0 &&
           object->ground_flags != 0) {
         object->context_phase = 6;
@@ -1991,7 +1991,9 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
               object->character_id, object->context_animation, 0.0f, 0.0f, 0);
         } else {
           object->context_duration =
-              (-object->velocity.y / OF(object->p54->p24, f32, 0xb8)) * 2.0f;
+              (-object->velocity.y /
+               OF(object->p54->game_character, f32, 0xb8)) *
+              2.0f;
         }
         object->context_variant_flags &= ~0x8000;
         object->context_duration += 0.1f;

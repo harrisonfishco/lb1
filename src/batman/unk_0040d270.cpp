@@ -279,7 +279,7 @@ static i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
         candidate->b254 == 0 || candidate == object || candidate->b24c != -1 ||
         context == 0x3b || context == 0x39 || context == 0x3c)
       continue;
-    i32 any_side = ((Ctx40d7a0Inner *)candidate->p54->p24)->any_side;
+    i32 any_side = ((Ctx40d7a0Inner *)candidate->p54->game_character)->any_side;
     if (any_side == 0) {
       i32 bat;
       if (WORLD && ((World40d7a0 *)WORLD)->p130 &&
@@ -1182,7 +1182,7 @@ extern WORLDINFO_s *WORLD;
 // FUNCTION: LEGOBATMAN 0x0040f840
 i32 Unk_0040f840(GameObject_s *obj) {
   char t;
-  if ((obj->p54->p24->flags13c & 0x20000000) == 0) {
+  if ((obj->p54->game_character->flags13c & 0x20000000) == 0) {
     return 0;
   }
   SelectModeValues(obj->character_id, (i16 *)((char *)obj->p1148 + 0x184),

@@ -871,7 +871,7 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
     } else {
       if (obj->context_variant_flags & 0x40)
         return;
-      if (((void **)obj->p50->p0c)[obj->context_animation] != NULL) {
+      if (obj->p50->animations[obj->context_animation] != NULL) {
         f32 end = AnimListFrame((CHARACTERMODEL_s *)obj->p50,
                                 obj->context_animation, 0);
         if (end > 0.0f) {
@@ -905,7 +905,7 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
   }
   if (g_unk00961a44 == -1)
     return;
-  if (((void **)obj->p50->p0c)[g_unk00961a44] == NULL)
+  if (obj->p50->animations[g_unk00961a44] == NULL)
     return;
   if (obj->ground_flags == 0)
     return;
@@ -916,7 +916,7 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
     return;
   if (!(obj->b1fc & 0x80) && obj->use_action != 10)
     return;
-  if (!(obj->p54->p24->flags148 & 0x80000000)) {
+  if (!(obj->p54->game_character->flags148 & 0x80000000)) {
     NULISTLNK *head = NuListGetHead(&obj->items);
     if (head != NULL && ((u8 *)head)[0x26] == 2)
       return;

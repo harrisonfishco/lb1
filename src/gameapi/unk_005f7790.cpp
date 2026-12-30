@@ -567,12 +567,12 @@ extern AddPartParams Default_ADDPART;
 // GLOBAL: LEGOBATMAN 0x00ad05d8
 extern char ZeroRTL[];
 struct Unk4269a0Obj;
-struct CHARACTER_MODEL_LAYERS;
+struct CHARACTERMODEL_s;
 struct ANIMPACKET_s;
 struct numtx_s;
 void SetKillPartMom(nuvec_s *momentum);
 u32 FUN_004269a0(u32 bits, Unk4269a0Obj *obj);
-void EvalModelAnim(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
+void EvalModelAnim(CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
                    numtx_s *world_matrix, numtx_s *joint_matrices,
                    void ***dwa_output, nuvec_s *locator_positions,
                    numtx_s *locator_matrices, u32 layer_mask);
@@ -605,9 +605,8 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
     layers &= ~(1u << excluded);
   }
   (*(void **)&MakeLayerList) = obj->cd->gc->make_layer_list;
-  EvalModelAnim((CHARACTER_MODEL_LAYERS *)obj->model,
-                (ANIMPACKET_s *)obj->packet, (numtx_s *)&obj->world,
-                (numtx_s *)joints, 0, 0, 0, layers);
+  EvalModelAnim((CHARACTERMODEL_s *)obj->model, (ANIMPACKET_s *)obj->packet,
+                (numtx_s *)&obj->world, (numtx_s *)joints, 0, 0, 0, layers);
   count = ((i32 (*)(KpModel *, i16 *, u32))obj->cd->gc->make_layer_list)(
       obj->model, render_indices, layers);
   for (k = 0; k < count; k++) {

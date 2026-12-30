@@ -9,6 +9,7 @@
 #include "../gameapi/edata_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/fade_unk.h"
+#include "../gameapi/gamecharacterdata_unk.h"
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/memorymanager_unk.h"
 #include "../gameapi/timer_unk.h"
@@ -2905,9 +2906,6 @@ extern LEVELSPLINE g_unk009381d8[26];
 extern void (*g_unk00ab06e0)();
 // GLOBAL: LEGOBATMAN 0x00acb820
 extern i32 CHARCOUNT;
-struct GAMECHARACTERDATA_s;
-// GLOBAL: LEGOBATMAN 0x00acb82c
-extern GAMECHARACTERDATA_s *GCDataList;
 typedef struct CHARFIXUP_s CHARFIXUP;
 extern i16 id_WEIRDO1;
 extern i16 id_WEIRDO2;

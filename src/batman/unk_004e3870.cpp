@@ -9,6 +9,7 @@
 
 #include "../gameapi/apichar_unk.h"
 #include "../gameapi/detonator_unk.h"
+#include "../gameapi/gamecharacterdata_unk.h"
 #include "../nu2api/nucore/common.h"
 
 #include <stddef.h>
@@ -114,35 +115,6 @@ struct CHARACTEREFFECT {
   u8 pad02[0x22 - 2];
   i16 sound_id; // 0x22
   u8 pad24[0x2c - 0x24];
-};
-
-struct PLAYERCHARACTERCONFIG {
-  u8 pad000[0x13c];
-  u32 flags_13c; // 0x13c
-  u8 pad140[4];
-  u32 flags_144; // 0x144
-  u32 flags_148; // 0x148
-  u32 flags_14c; // 0x14c
-  u8 pad150[0x194 - 0x150];
-  i16 sfx_misc[6]; // 0x194
-  i16 sfx_1a0;     // 0x1a0
-  i16 sfx_1a2;     // 0x1a2
-  i16 sfx_1a4;     // 0x1a4
-  i16 sfx_1a6;     // 0x1a6
-  i16 sfx_1a8;     // 0x1a8
-  i16 sfx_1aa;     // 0x1aa
-  i16 sfx_1ac;     // 0x1ac
-  i16 sfx_1ae;     // 0x1ae
-  i16 sfx_1b0;     // 0x1b0
-  i16 sfx_1b2;     // 0x1b2
-  i16 sfx_1b4;     // 0x1b4
-  i16 sfx_1b6;     // 0x1b6
-  i16 sfx_1b8;     // 0x1b8
-  i16 sfx_1ba;     // 0x1ba
-  i16 sfx_1bc;     // 0x1bc
-  i16 sfx_1be;     // 0x1be
-  i16 sfx_1c0;     // 0x1c0
-  i16 sfx_1c2;     // 0x1c2
 };
 
 struct GameObject_s;
@@ -391,85 +363,87 @@ void SetLevelSfxBits(WORLDINFO_s *world) {
         (apicharsys->models[apicharsys->playermodelids[character_id]].flags &
          1) != 0) {
       CHARACTERDATA *character = &CDataList[character_id];
-      PLAYERCHARACTERCONFIG *config =
-          (PLAYERCHARACTERCONFIG *)character->game_character;
+      GAMECHARACTERDATA_s *config =
+          (GAMECHARACTERDATA_s *)character->game_character;
       if ((character->model_flags & 0x2000) != 0) {
         AddSfxIdUnique0059f2d0(0xbc, sfx_ids, &sfx_count, 0x400);
       }
-      if (config->sfx_1a0 != -1) {
-        AddLevelSfxFromId(config->sfx_1a0, sfx_ids, &sfx_count, 0x400);
+      if (config->sfx_die != -1) {
+        AddLevelSfxFromId(config->sfx_die, sfx_ids, &sfx_count, 0x400);
       }
-      if (config->sfx_1a2 != -1) {
-        AddLevelSfxFromId(config->sfx_1a2, sfx_ids, &sfx_count, 0x400);
+      if (config->sfx_hurt != -1) {
+        AddLevelSfxFromId(config->sfx_hurt, sfx_ids, &sfx_count, 0x400);
       }
-      if (config->sfx_1a6 != -1) {
-        AddLevelSfxFromId(config->sfx_1a6, sfx_ids, &sfx_count, 0x400);
+      if (config->sfx_grunt != -1) {
+        AddLevelSfxFromId(config->sfx_grunt, sfx_ids, &sfx_count, 0x400);
       }
-      if ((config->flags_13c & 0x800000) != 0) {
+      if ((config->flags13c & 0x800000) != 0) {
         AddSfxIdUnique0059f2d0(0xc4, sfx_ids, &sfx_count, 0x400);
       }
-      if (config->sfx_1a4 != -1) {
-        AddLevelSfxFromId(config->sfx_1a4, sfx_ids, &sfx_count, 0x400);
+      if (config->sfx_doomed != -1) {
+        AddLevelSfxFromId(config->sfx_doomed, sfx_ids, &sfx_count, 0x400);
       }
-      if (config->sfx_1a8 != -1) {
-        AddLevelSfxFromId(config->sfx_1a8, sfx_ids, &sfx_count, 0x400);
+      if (config->sfx_engine != -1) {
+        AddLevelSfxFromId(config->sfx_engine, sfx_ids, &sfx_count, 0x400);
       }
-      if (config->sfx_1c2 != -1) {
-        AddLevelSfxFromId(config->sfx_1c2, sfx_ids, &sfx_count, 0x400);
+      if (config->sfx_siren != -1) {
+        AddLevelSfxFromId(config->sfx_siren, sfx_ids, &sfx_count, 0x400);
       }
-      if (config->sfx_1aa != -1) {
-        AddLevelSfxFromId(config->sfx_1aa, sfx_ids, &sfx_count, 0x400);
+      if (config->sfx_shoot != -1) {
+        AddLevelSfxFromId(config->sfx_shoot, sfx_ids, &sfx_count, 0x400);
       }
-      if (config->sfx_1ac != -1) {
-        AddLevelSfxFromId(config->sfx_1ac, sfx_ids, &sfx_count, 0x400);
+      if ((i16)config->sfx_footstep != -1) {
+        AddLevelSfxFromId((i16)config->sfx_footstep, sfx_ids, &sfx_count,
+                          0x400);
       }
-      if (config->sfx_1ae != -1) {
-        AddLevelSfxFromId(config->sfx_1ae, sfx_ids, &sfx_count, 0x400);
+      if (config->sfx_chatter != -1) {
+        AddLevelSfxFromId(config->sfx_chatter, sfx_ids, &sfx_count, 0x400);
       }
-      if (config->sfx_1b0 != -1) {
-        AddLevelSfxFromId(config->sfx_1b0, sfx_ids, &sfx_count, 0x400);
+      if (config->sfx_sabre != -1) {
+        AddLevelSfxFromId(config->sfx_sabre, sfx_ids, &sfx_count, 0x400);
       }
-      if (config->sfx_1b2 != -1) {
-        AddLevelSfxFromId(config->sfx_1b2, sfx_ids, &sfx_count, 0x400);
+      if (config->sfx_punch != -1) {
+        AddLevelSfxFromId(config->sfx_punch, sfx_ids, &sfx_count, 0x400);
       }
-      if (config->sfx_1b4 != -1) {
-        AddLevelSfxFromId(config->sfx_1b4, sfx_ids, &sfx_count, 0x400);
+      if (config->sfx_punch_hit != -1) {
+        AddLevelSfxFromId(config->sfx_punch_hit, sfx_ids, &sfx_count, 0x400);
       }
-      if (config->sfx_1b6 != -1) {
-        AddLevelSfxFromId(config->sfx_1b6, sfx_ids, &sfx_count, 0x400);
+      if (config->sfx_beepbeep != -1) {
+        AddLevelSfxFromId(config->sfx_beepbeep, sfx_ids, &sfx_count, 0x400);
       }
-      if (config->sfx_1b8 != -1) {
-        AddLevelSfxFromId(config->sfx_1b8, sfx_ids, &sfx_count, 0x400);
+      if (config->sfx_phobia != -1) {
+        AddLevelSfxFromId(config->sfx_phobia, sfx_ids, &sfx_count, 0x400);
       }
-      if (config->sfx_1ba != -1) {
-        AddLevelSfxFromId(config->sfx_1ba, sfx_ids, &sfx_count, 0x400);
+      if (config->sfx_land_normal != -1) {
+        AddLevelSfxFromId(config->sfx_land_normal, sfx_ids, &sfx_count, 0x400);
       }
-      if (config->sfx_1bc != -1) {
-        AddLevelSfxFromId(config->sfx_1bc, sfx_ids, &sfx_count, 0x400);
+      if (config->sfx_land_lunge != -1) {
+        AddLevelSfxFromId(config->sfx_land_lunge, sfx_ids, &sfx_count, 0x400);
       }
-      if (config->sfx_1be != -1) {
-        AddLevelSfxFromId(config->sfx_1be, sfx_ids, &sfx_count, 0x400);
+      if (config->sfx_land_slam != -1) {
+        AddLevelSfxFromId(config->sfx_land_slam, sfx_ids, &sfx_count, 0x400);
       }
-      if (config->sfx_1c0 != -1) {
-        AddLevelSfxFromId(config->sfx_1c0, sfx_ids, &sfx_count, 0x400);
+      if (config->sfx_land_combatroll != -1) {
+        AddLevelSfxFromId(config->sfx_land_combatroll, sfx_ids, &sfx_count,
+                          0x400);
       }
-      if ((config->flags_13c & 0x20000000) != 0) {
+      if ((config->flags13c & 0x20000000) != 0) {
         AddSfxIdUnique0059f2d0(0x7a, sfx_ids, &sfx_count, 0x400);
         AddSfxIdUnique0059f2d0(0x7b, sfx_ids, &sfx_count, 0x400);
         AddSfxIdUnique0059f2d0(0x7c, sfx_ids, &sfx_count, 0x400);
         AddSfxIdUnique0059f2d0(0x7d, sfx_ids, &sfx_count, 0x400);
         AddSfxIdUnique0059f2d0(0x7e, sfx_ids, &sfx_count, 0x400);
       }
-      if ((config->flags_148 & 0x4000000) != 0) {
+      if ((config->flags148 & 0x4000000) != 0) {
         AddSfxIdUnique0059f2d0(0xba, sfx_ids, &sfx_count, 0x400);
       }
-      if ((config->flags_144 & 0x10) != 0) {
+      if ((config->flags144 & 0x10) != 0) {
         AddSfxIdUnique0059f2d0(0xbd, sfx_ids, &sfx_count, 0x400);
       }
       for (i = 0; i < 6 && config->sfx_misc[i] != -1; i++) {
         AddLevelSfxFromId(config->sfx_misc[i], sfx_ids, &sfx_count, 0x400);
       }
-      if ((config->flags_13c & 0x400) != 0) {
+      if ((config->flags13c & 0x400) != 0) {
         AddLevelSfxFromName("TowCable_Fire", sfx_ids, &sfx_count, 0x400);
         AddLevelSfxFromName("TowCable_Latch", sfx_ids, &sfx_count, 0x400);
         AddLevelSfxFromName("TowCable_Detach", sfx_ids, &sfx_count, 0x400);
@@ -484,15 +458,15 @@ void SetLevelSfxBits(WORLDINFO_s *world) {
         AddLevelSfxFromName("Lego_PLOP", sfx_ids, &sfx_count, 0x400);
         AddLevelSfxFromName("FliesLp", sfx_ids, &sfx_count, 0x400);
       }
-      if ((config->flags_148 & 0x200) != 0) {
+      if ((config->flags148 & 0x200) != 0) {
         AddSfxIdUnique0059f2d0(0x6f, sfx_ids, &sfx_count, 0x400);
         AddSfxIdUnique0059f2d0(0x70, sfx_ids, &sfx_count, 0x400);
         AddSfxIdUnique0059f2d0(0x71, sfx_ids, &sfx_count, 0x400);
       }
-      if ((config->flags_148 & 0x800000) != 0) {
+      if ((config->flags148 & 0x800000) != 0) {
         AddSfxIdUnique0059f2d0(0x9d, sfx_ids, &sfx_count, 0x400);
       }
-      if ((config->flags_14c & 8) != 0) {
+      if ((config->flags14c & 8) != 0) {
         AddSfxIdUnique0059f2d0(0xa1, sfx_ids, &sfx_count, 0x400);
       }
       CHARACTEREFFECT *effect = (CHARACTEREFFECT *)character->effects;

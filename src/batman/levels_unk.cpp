@@ -271,9 +271,9 @@ struct Unk00513130 {
   void Update(f32 x);
 };
 extern f32 FRAMETIME;
-void UpdateAnimPacket(struct CHARACTER_MODEL_LAYERS *model,
-                      ANIMPACKET_s *packet, f32 frame_step, f32 movement_speed,
-                      f32 blend_step, f32 backwards_multiplier);
+void UpdateAnimPacket(struct CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
+                      f32 frame_step, f32 movement_speed, f32 blend_step,
+                      f32 backwards_multiplier);
 
 struct Unk_00512e90_s {
   u8 unk_00[0x22c];
@@ -414,7 +414,7 @@ void Unk00513130::Update(f32 x) {
           a[i] = item;
           b[i] = (char *)CDataList + id * 0x48;
           if (a[i] != 0 && b[i] != 0) {
-            UpdateAnimPacket((struct CHARACTER_MODEL_LAYERS *)a[i],
+            UpdateAnimPacket((struct CHARACTERMODEL_s *)a[i],
                              (ANIMPACKET_s *)arr340[i], FRAMETIME * 30.0, 0.0f,
                              x, 0.0f);
           }

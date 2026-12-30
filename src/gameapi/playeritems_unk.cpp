@@ -1666,9 +1666,9 @@ i32 FUN_005f1580(GameObject_s *src, PART_s *dst) {
   if (src == 0 || dst == 0) {
     return 0;
   }
-  i32 idx = src->p54->p24->b208;
+  i32 idx = src->p54->game_character->hand_locators[0];
   nuvec_s *p;
-  if (idx != -1 && src->p50->locator_present[idx] != 0) {
+  if (idx != -1 && src->p50->points_of_interest[idx] != 0) {
     p = (nuvec_s *)&src->locator_matrices[idx].m30;
   } else {
     p = &src->collision_position;
@@ -2060,11 +2060,11 @@ static void FUN_005f2190(GameObject_s *self, PLAYERITEM_s *item, numtx_s *out) {
   if (_t != NULL && item != NULL && out != NULL) {
     i32 idx;
     if (item->place != NULL) {
-      idx = _t->p54->p24->defined_locators[item->place->id];
+      idx = _t->p54->game_character->defined_locators[item->place->id];
     } else {
-      idx = _t->p54->p24->b208;
+      idx = _t->p54->game_character->hand_locators[0];
     }
-    if (idx != -1 && _t->p50->locator_present[idx] != 0) {
+    if (idx != -1 && _t->p50->points_of_interest[idx] != 0) {
       *out = _t->locator_matrices[idx];
       if (item->place->flags & 2) {
         numtx_s tmp;
@@ -2417,7 +2417,7 @@ void FUN_005f2ad0(PART_s *p) {
         o->b257 == 0 &&
         (g_unk00960550 == -1 || *((char *)o + 0x9db) != g_unk00960550 ||
          (*((u8 *)o + 0x9d9) != 1 && *((u8 *)o + 0x9d9) != 0)) &&
-        ((o->p54->p24->flags148 & 0x200) == 0 ||
+        ((o->p54->game_character->flags148 & 0x200) == 0 ||
          (*(u32 *)((u8 *)o + 0x1418) & 0x400000) != 0 ||
          (type->flags & 0x200000) == 0)) {
       nuvec_s d;
@@ -2632,10 +2632,10 @@ void FUN_005f3160(GameObject_s *obj, PLAYERITEM_s *item) {
   f32 *f = &it->lifetime;
   if (obj == 0 || item == 0)
     return;
-  i32 idx = o->p54->p24->b208;
+  i32 idx = o->p54->game_character->hand_locators[0];
   nuvec_s v;
   nuvec_s dir;
-  if (idx != -1 && o->p50->locator_present[idx] != 0) {
+  if (idx != -1 && o->p50->points_of_interest[idx] != 0) {
     *(numtx_s *)&m = o->locator_matrices[idx];
     NuVecNorm((nuvec_s *)&m.r0, (nuvec_s *)&m.r0);
     NuVecNorm((nuvec_s *)&m.r1, (nuvec_s *)&m.r1);
@@ -2740,9 +2740,9 @@ PART_s *FUN_005f3520(GameObject_s *src, GIZMOBLOWUP_s *dst) {
   if (src && dst && dst->type && dst->type->b106 != -1) {
     type = (PLAYERITEMTYPE_s *)PlayerItemType_FindFromIx(dst->type->b106);
     if (type && FUN_005edb90(&id, ((Unk5edc20World *)WORLD), (char *)dst)) {
-      i32 ix = src->p54->p24->b208;
+      i32 ix = src->p54->game_character->hand_locators[0];
       nuvec_s *from;
-      if (ix != -1 && src->p50->locator_present[ix] != 0)
+      if (ix != -1 && src->p50->points_of_interest[ix] != 0)
         from = (nuvec_s *)&src->locator_matrices[ix].m30;
       else
         from = &src->collision_position;
@@ -2829,15 +2829,15 @@ int PlayerItems_DropItem(GameObject_s *obj, PLAYERITEM_s *item, int drop,
   PLAYERITEMTYPE_s *type = it->type;
   i32 idx;
   if (it->place != 0)
-    idx = o->p54->p24->defined_locators[it->place->id];
+    idx = o->p54->game_character->defined_locators[it->place->id];
   else
-    idx = o->p54->p24->b208;
+    idx = o->p54->game_character->hand_locators[0];
   PlayerItems_RemoveItem(obj, item, 0);
   Unk5f3720Mtx m;
   nuvec_s v;
   nuvec_s dir;
   nuvec_s u;
-  if (idx != -1 && o->p50->locator_present[idx] != 0) {
+  if (idx != -1 && o->p50->points_of_interest[idx] != 0) {
     *(numtx_s *)&m = o->locator_matrices[idx];
     NuVecNorm((nuvec_s *)&m.r0, (nuvec_s *)&m.r0);
     NuVecNorm((nuvec_s *)&m.r1, (nuvec_s *)&m.r1);
@@ -3179,7 +3179,7 @@ PLAYERITEM_s *PlayerItems_AddItem(GameObject_s *obj, PLAYERITEMTYPE_s *type,
   PLAYERITEMTYPE_s *t = (PLAYERITEMTYPE_s *)type;
   if (obj == 0 || type == 0)
     return 0;
-  if ((ob->p54->p24->flags148 & 0x80000000) != 0)
+  if ((ob->p54->game_character->flags148 & 0x80000000) != 0)
     return 0;
   if (PlayerItems_DontPickUpItemType((GameObject_s *)obj,
                                      (PLAYERITEMTYPE_s *)type) != 0)
@@ -3230,10 +3230,10 @@ PLAYERITEM_s *PlayerItems_AddItem(GameObject_s *obj, PLAYERITEMTYPE_s *type,
         }
         i32 idx;
         if (it->place != 0)
-          idx = ob->p54->p24->defined_locators[it->place->id];
+          idx = ob->p54->game_character->defined_locators[it->place->id];
         else
-          idx = ob->p54->p24->b208;
-        if (idx != -1 && ob->p50->locator_present[idx] != 0) {
+          idx = ob->p54->game_character->hand_locators[0];
+        if (idx != -1 && ob->p50->points_of_interest[idx] != 0) {
           *(i16 *)(o + 0xb54) =
               NewPlatPickupInst(o + idx * 0x40 + 0xb98, it->type->terrain_id);
           if (*(i16 *)(o + 0xb54) != -1) {
@@ -3297,21 +3297,21 @@ i32 FUN_005f4550(GameObject_s *a, u8 *b, i32 c) {
         GameObject_s *ob = (GameObject_s *)b;
         i32 i1;
         if (an != 0)
-          i1 = ob->p54->p24->defined_locators[an->id];
+          i1 = ob->p54->game_character->defined_locators[an->id];
         else
-          i1 = ob->p54->p24->b208;
+          i1 = ob->p54->game_character->hand_locators[0];
         nuvec_s *p1;
-        if (i1 != -1 && ob->p50->locator_present[i1] != 0)
+        if (i1 != -1 && ob->p50->points_of_interest[i1] != 0)
           p1 = (nuvec_s *)&ob->locator_matrices[i1].m30;
         else
           p1 = &ob->collision_position;
         i32 i2;
         if (an != 0)
-          i2 = a->p54->p24->defined_locators[an->id];
+          i2 = a->p54->game_character->defined_locators[an->id];
         else
-          i2 = a->p54->p24->b208;
+          i2 = a->p54->game_character->hand_locators[0];
         nuvec_s *p2;
-        if (i2 != -1 && a->p50->locator_present[i2] != 0)
+        if (i2 != -1 && a->p50->points_of_interest[i2] != 0)
           p2 = (nuvec_s *)&a->locator_matrices[i2].m30;
         else
           p2 = &a->collision_position;
@@ -3337,7 +3337,7 @@ static void FUN_005f4730(GameObject_s *o) {
   i32 ready = 0;
   if (*(i32 *)&g_unk00960584 != -1 &&
       o->character_context == *(i32 *)&g_unk00960584) {
-    f32 reach = o->p54->p24->stop_speed * o->scale;
+    f32 reach = o->p54->game_character->stop_speed * o->scale;
     f32 dist = o->velocity.x * o->velocity.x + o->velocity.y * o->velocity.y +
                o->velocity.z * o->velocity.z;
     if (dist <= reach * reach) {
@@ -3559,11 +3559,11 @@ void FUN_005f4e00(GameObject_s *obj) {
   PLAYERITEM_s *next;
   numtx_s loc;
   i32 flag = 0;
-  if (!(ob->p54->p24->flags148 & 0x80000000)) {
+  if (!(ob->p54->game_character->flags148 & 0x80000000)) {
     i32 ca = CurrentAnim((ANIMPACKET_s *)(o + 8));
     if (ca != -1) {
-      Unk_CharAnimConfig **slot = &ob->p50->animation_configs[ca];
-      if (ob->p50->animation_configs[ca] != 0 && ((*slot)->flags4 & 0x100000)) {
+      CHARACTERANIM_s **slot = &ob->p50->animation_configs[ca];
+      if (ob->p50->animation_configs[ca] != 0 && ((*slot)->flags & 0x100000)) {
         flag = 1;
         FUN_005f4d80(obj, 0, 1);
       }
@@ -3703,7 +3703,7 @@ PLAYERITEM_s *PlayerItems_AddItem(GameObject_s *obj, PLAYERITEMTYPE_s *type,
 // FUNCTION: LEGOBATMAN 0x005f52c0
 void FUN_005f52c0(GameObject_s *obj, i32 current) {
   PLAYERITEMTYPE_s *type =
-      PlayerItemType_FindFromIx((obj)->p54->p24->default_item);
+      PlayerItemType_FindFromIx((obj)->p54->game_character->default_items[0]);
   if (type != 0) {
     NULISTHDR *list = (NULISTHDR *)((u8 *)obj + 0xb18);
     PLAYERITEM_s *node = (PLAYERITEM_s *)NuListGetHead(list);
@@ -3732,7 +3732,7 @@ extern i16 g_unk00961abc;
 // FUNCTION: LEGOBATMAN 0x005f5350
 i32 FUN_005f5350(GameObject_s *obj, GIZMOBLOWUP_s *a, PART_s *b) {
   GameObject_s *o = obj;
-  u32 fl = o->p54->p24->flags148;
+  u32 fl = o->p54->game_character->flags148;
   if ((fl & 0x80000000) != 0)
     return 0;
   PLAYERITEMTYPE_s *t;
@@ -3907,7 +3907,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
   if (*(i32 *)&g_unk00960550 == -1) {
     return;
   }
-  if (obj->p54->p24->flags148 & 0x80000000) {
+  if (obj->p54->game_character->flags148 & 0x80000000) {
     return;
   }
   if (mode == 0) {
@@ -4396,7 +4396,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
           } else if (obj->glow_kind == 8 || obj->glow_kind == 10) {
             item = (PLAYERITEM_s *)Unk_005f40d0((u8 *)obj, need, 0, 1, 1);
           } else if (obj->glow_kind == 11 &&
-                     (!(obj->p54->p24->flags148 & 0x200) ||
+                     (!(obj->p54->game_character->flags148 & 0x200) ||
                       (obj->flags1418 & 0x400000) || attack ||
                       (PlayerItems_GetField64((char *)obj) & 2))) {
             item = (PLAYERITEM_s *)Unk_005f40d0((u8 *)obj, need, 0, 1, 1);
@@ -4459,7 +4459,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
       }
     }
   } else if (mode == 2 && obj->character_context != *(i32 *)&g_unk00960550 &&
-             (!(obj->p54->p24->flags148 & 0x200) ||
+             (!(obj->p54->game_character->flags148 & 0x200) ||
               (obj->flags1418 & 0x400000))) {
     FUN_0062c880((char *)obj, (i32)1, 0x21);
     if (Unk_0062c5b0((char *)obj) && use && (obj->b1fc & 0x80)) {

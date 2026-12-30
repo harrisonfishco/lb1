@@ -242,7 +242,7 @@ void FUN_0065bb40(void *vp) {
             if (obj->hat != 0) {
               LoseHat(obj);
             } else {
-              i32 locator = ((i8 *)obj->p54->p24)[0x229];
+              i32 locator = ((i8 *)obj->p54->game_character)[0x229];
               if (locator != -1)
                 FUN_005f83e0((KpObj *)obj, locator, -1, 1, 0.0f, 0, 0, 0.0f,
                              0x41);
@@ -376,14 +376,14 @@ void HatTimerUpdate(GameObject_s *o_) {
 void LoseHat(GameObject_s *object) {
   if (object->hat == 0)
     return;
-  i32 locator = object->p54->p24->hat_locator;
-  if (locator != -1 && object->p50->locator_present[locator] != 0) {
+  i32 locator = object->p54->game_character->hat_locator;
+  if (locator != -1 && object->p50->points_of_interest[locator] != 0) {
     Unk0065c0b0(&object->locator_matrices[locator], 0, object, 1);
     object->hat = 0;
     return;
   }
-  locator = object->p54->p24->hat_locator2;
-  if (locator != -1 && object->p50->locator_present[locator] != 0)
+  locator = object->p54->game_character->helmet_locator;
+  if (locator != -1 && object->p50->points_of_interest[locator] != 0)
     Unk0065c0b0(&object->locator_matrices[locator], 0, object, 1);
   object->hat = 0;
 }

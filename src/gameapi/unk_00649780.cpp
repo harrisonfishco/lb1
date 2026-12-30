@@ -455,7 +455,8 @@ void TightRopes_Draw(Unk64a130World *world, void *unused0, f32 unused1) {
             (g_unk00961a88 == -1 || o->context_animation != g_unk00961a88) &&
             (g_unk009618d0 == -1 || o->context_animation != g_unk009618d0) &&
             o->tightrope == rope) {
-          pos[n] = (o->p54->p24->flags13c & 0x80000) || o->tightrope->steep
+          pos[n] = (o->p54->game_character->flags13c & 0x80000) ||
+                           o->tightrope->steep
                        ? &o->lower_position
                        : &o->upper_position;
           dist[n] = NuVecDist(pos[n], &rope->position, NULL);
@@ -981,7 +982,7 @@ i32 FUN_0064b500(GameObject_s *object, nuvec_s *position) {
   if (FUN_0064b1f0((char *)object, WORLD, 0) != 0) {
     object->position.x = object->collision_position.x;
     object->position.z = object->collision_position.z;
-    if ((object->p54->p24->flags13c & 0x80000) != 0 ||
+    if ((object->p54->game_character->flags13c & 0x80000) != 0 ||
         ((TIGHTROPE *)object->techno)->steep) {
       object->position.y =
           object->launch_origin.y - object->bottom1524 * object->scale;

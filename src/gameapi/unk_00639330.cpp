@@ -67,7 +67,7 @@ void SelectOpponent(GameObject_s *obj, f32 range, f32 extra_radius, i32 mode,
     ctx->blowup = GizmoBlowUpOpponent(obj, range, extra_radius, 0.0f,
                                       mode == 2 ? 3 : 4, 0, 0, 0, 0, 1, 0);
   if ((flags & 1) && ctx->blowup == NULL && gizmo_first == 0 &&
-      !(mode == 2 && (obj->p54->p24->flags148 & 0x200)))
+      !(mode == 2 && (obj->p54->game_character->flags148 & 0x200)))
     ctx->object = (GameObject_s *)ObjOpponent((GameObject_s *)obj, range,
                                               extra_radius, 1, mode, 2);
 }
@@ -126,8 +126,8 @@ static __forceinline void FastWeaponOutSfx(GameObject_s *object) {
   i32 current_animation = CurrentAnim((ANIMPACKET_s *)((u8 *)object + 8));
   if (current_animation != -1) {
     if (object->p50->animation_configs[current_animation] != 0 &&
-        (object->p50->animation_configs[current_animation]->flags4 &
-         0x100000) != 0)
+        (object->p50->animation_configs[current_animation]->flags & 0x100000) !=
+            0)
       return;
   }
   u32 model_flags = object->p54->model_flags;
@@ -153,8 +153,8 @@ static __forceinline void FastWeaponInSfx(GameObject_s *object) {
   i32 current_animation = CurrentAnim((ANIMPACKET_s *)((u8 *)object + 8));
   if (current_animation != -1) {
     if (object->p50->animation_configs[current_animation] != 0 &&
-        (object->p50->animation_configs[current_animation]->flags4 &
-         0x200000) != 0)
+        (object->p50->animation_configs[current_animation]->flags & 0x200000) !=
+            0)
       return;
   }
   u32 model_flags = object->p54->model_flags;
@@ -260,20 +260,6 @@ extern i32 (*g_unk00ace090)(char *);
 
 i32 CollectMatching(Unk5e7600Obj *obj, Unk5e7600Ent *ents, i32 n, u32 mask,
                     i16 *out, i32 max);
-
-struct Unk63acd0Inner {
-  char pad0[0x14e];
-  u8 b14e;
-};
-struct Unk63acd0Link {
-  char pad0[0x24];
-  Unk63acd0Inner *p24;
-};
-struct Unk63acd0Obj {
-  char pad0[0x50];
-  Unk5e7600Obj *p50;
-  Unk63acd0Link *p54;
-};
 
 struct Obj005dfb50;
 
@@ -405,8 +391,8 @@ void SlowWeaponOut(GameObject_s *object) {
   if (g_unk00962144 == 0) {
     if (LEGOCONTEXT_WEAPONOUT != -1 && Fighting_WeaponOutActionFn != NULL) {
       action = Fighting_WeaponOutActionFn(object);
-      if (action != -1 && ((void **)object->p50->p0c)[action] != NULL) {
-        end = NuAnimEndFrame(((void **)object->p50->p0c)[action]);
+      if (action != -1 && object->p50->animations[action] != NULL) {
+        end = NuAnimEndFrame(object->p50->animations[action]);
         start = AnimListFrame((CHARACTERMODEL_s *)object->p50, action, 0);
         if (start < 1.0f) {
           start = 1.0f;
@@ -441,7 +427,7 @@ void WeaponOutCode(GameObject_s *object) {
     return;
   }
   if (object->p112c->input_magnitude > 0.0f &&
-      (*((u8 *)object->p54->p24 + 0x147) & 1) == 0) {
+      (*((u8 *)object->p54->game_character + 0x147) & 1) == 0) {
     if (object->weapon_scale == 0.0f && object->weapon_scale_state != 1) {
       FastWeaponOut(object, 0);
     }
@@ -542,8 +528,8 @@ void SlowWeaponIn(GameObject_s *object) {
       if (Fighting_WeaponInActionFn != NULL) {
         action = Fighting_WeaponInActionFn(object);
       }
-      if (((void **)object->p50->p0c)[action] != NULL) {
-        end = NuAnimEndFrame(((void **)object->p50->p0c)[action]);
+      if (object->p50->animations[action] != NULL) {
+        end = NuAnimEndFrame(object->p50->animations[action]);
         start = AnimListFrame((CHARACTERMODEL_s *)object->p50, action, 0);
         if (start < 1.0f) {
           start = 1.0f;
@@ -578,7 +564,7 @@ void WeaponInCode(GameObject_s *object) {
     return;
   }
   if (object->p112c->input_magnitude > 0.0f &&
-      (*((u8 *)object->p54->p24 + 0x147) & 1) == 0) {
+      (*((u8 *)object->p54->game_character + 0x147) & 1) == 0) {
     if (object->weapon_scale == 1.0f && object->weapon_scale_state != 2) {
       FastWeaponIn(object, 0);
     }
@@ -657,7 +643,7 @@ void FUN_0063a020(GameObject_s *object) {
   if (object->p50->animation_configs[anim] == 0) {
     return;
   }
-  u32 f = object->p50->animation_configs[anim]->flags4;
+  u32 f = object->p50->animation_configs[anim]->flags;
   if (f & 0x100000) {
     if (!(object->weapon_scale > 0.0f)) {
       return;
@@ -918,7 +904,8 @@ nuvec_s *FUN_0063a750(GameObject_s *attacker, GameObject_s *target, f32 unused,
         if (damage != -1 && Cheats_CheckFlags(0x800) != 0) {
           damage *= 2;
         }
-        if (target->b24c == -1 && (attacker->p54->p24->flags13c & 0x800000)) {
+        if (target->b24c == -1 &&
+            (attacker->p54->game_character->flags13c & 0x800000)) {
           damage = -1;
         }
         if ((u16)attacker->character_id == id_CROCODILE) {
@@ -928,9 +915,10 @@ nuvec_s *FUN_0063a750(GameObject_s *attacker, GameObject_s *target, f32 unused,
               0x80)) {
           if (!ObjBlocking((GameObject_s *)target) &&
               !CannotKill((Obj005dfb50 *)target)) {
-            if (attacker->p54->p24->sfx1b4 != 0xffff) {
-              GameAudio_PlaySfxById((i16)attacker->p54->p24->sfx1b4,
-                                    &target->collision_position, 0, 0);
+            if ((u16)attacker->p54->game_character->sfx_punch_hit != 0xffff) {
+              GameAudio_PlaySfxById(
+                  (i16)attacker->p54->game_character->sfx_punch_hit,
+                  &target->collision_position, 0, 0);
               g_unk00ac7454 = 1;
             }
             ObjHitObj((GameObject_s *)attacker, (GameObject_s *)target, damage,
@@ -949,7 +937,7 @@ nuvec_s *FUN_0063a750(GameObject_s *attacker, GameObject_s *target, f32 unused,
           hit_position = &target->collision_position;
         }
         if (!(target->flags1fc & 2)) {
-          f32 impulse = target->p54->p24->run_speed;
+          f32 impulse = target->p54->game_character->run_speed;
           if (attacker->scaled_radius > 1.0f) {
             impulse /= attacker->scaled_radius;
           }
@@ -962,8 +950,10 @@ nuvec_s *FUN_0063a750(GameObject_s *attacker, GameObject_s *target, f32 unused,
         }
         if ((attacker->flags1fc & 0x80) && target->b24c == -1 &&
             !(target->f1534 > 0.0f) && !(target->flags1410 & 0x4000000) &&
-            ((g_unk00ace0ac && (attacker->p54->p24->flags148 & 0x100000)) ||
-             (g_unk00ace0b0 && (attacker->p54->p24->flags148 & 0x200000)))) {
+            ((g_unk00ace0ac &&
+              (attacker->p54->game_character->flags148 & 0x100000)) ||
+             (g_unk00ace0b0 &&
+              (attacker->p54->game_character->flags148 & 0x200000)))) {
           if (attacker->big_jump_animation < 0xff) {
             attacker->big_jump_animation++;
           }
@@ -980,8 +970,8 @@ nuvec_s *FUN_0063a750(GameObject_s *attacker, GameObject_s *target, f32 unused,
           ScoreMultiplier_DrawGameMessage((GameObject_s *)attacker,
                                           (GameObject_s *)target);
         }
-      } else if (attacker->p54->p24->sfx1b4 != 0xffff) {
-        GameAudio_PlaySfxById((i16)attacker->p54->p24->sfx1b4,
+      } else if ((u16)attacker->p54->game_character->sfx_punch_hit != 0xffff) {
+        GameAudio_PlaySfxById((i16)attacker->p54->game_character->sfx_punch_hit,
                               &attacker->collision_position, 0, 0);
       }
     }
@@ -1021,21 +1011,22 @@ nuvec_s *FUN_0063a750(GameObject_s *attacker, GameObject_s *target, f32 unused,
 }
 
 // FUNCTION: LEGOBATMAN 0x0063acd0
-i32 FUN_0063acd0(Unk63acd0Obj *obj, i32 idx, Unk5e7600Ent *ents, i32 n,
+i32 FUN_0063acd0(GameObject_s *obj, i32 idx, Unk5e7600Ent *ents, i32 n,
                  i16 *out, i32 max) {
   if (idx != -1 && n > 0 && (ents[idx].mask & 0x10) &&
-      obj->p50->flags[idx] != 0) {
-    i32 *flags = obj->p50->flags;
+      obj->p50->animations[idx] != 0) {
+    void **animations = obj->p50->animations;
     i32 j = (idx + 1) % n;
     for (i32 k = 0; k < n; k++) {
-      if ((ents[j].mask & 0x10) && flags[j] != 0 && (obj->p54->p24->b14e & 1)) {
+      if ((ents[j].mask & 0x10) && animations[j] != 0 &&
+          (obj->p54->game_character->b14c_16)) {
         *out = (i16)j;
         return 1;
       }
       j = (j + 1) % n;
     }
   }
-  return CollectMatching(obj->p50, ents, n, 0x10, out, max);
+  return CollectMatching((Unk5e7600Obj *)obj->p50, ents, n, 0x10, out, max);
 }
 
 // FUNCTION: LEGOBATMAN 0x0063ad70

@@ -2060,7 +2060,7 @@ void FUN_006696e0(void *world, GIZFLOCK *f);
 void FUN_00667c60(void *world, GIZFLOCK *f);
 #define GFO(p, T, o) (*(T *)((char *)(p) + (o)))
 
-struct CHARACTER_MODEL_LAYERS;
+struct CHARACTERMODEL_s;
 struct Blk8 {
   f32 weight; // 0x00
   i32 f1;
@@ -2660,7 +2660,7 @@ static void FUN_0066ad60(FlockDrawView *f) {
           step = NuAnimEndFrame(
                      apicharsys
                          ->models[apicharsys->playermodelids[(i16)f->char_id]]
-                         .model_data_b[g_unk00961adc]) /
+                         .animations[g_unk00961adc]) /
                  6.0;
           acc = 0.0f;
           for (i = 0; i < 5; i++) {
@@ -2675,7 +2675,7 @@ static void FUN_0066ad60(FlockDrawView *f) {
         step =
             NuAnimEndFrame(
                 apicharsys->models[apicharsys->playermodelids[(i16)f->char_id]]
-                    .model_data_b[g_unk00961a54]) /
+                    .animations[g_unk00961a54]) /
             6.0;
         acc = 0.0f;
         for (i = 0; i < 5; i++) {
@@ -2694,7 +2694,7 @@ static void FUN_0066ad60(FlockDrawView *f) {
     b = 0;
     UpdateMiniAnimPacket(
         (CHARACTERMODEL_s
-             *)((CHARACTER_MODEL_LAYERS *)&apicharsys
+             *)((CHARACTERMODEL_s *)&apicharsys
                     ->models[apicharsys->playermodelids[(i16)f->char_id]]),
         pk, FRAMETIME * 30.0, 1.0f, FRAMETIME);
     AnimPacket_MiniToFull(pk, &full);
@@ -2719,7 +2719,7 @@ static void FUN_0066ad60(FlockDrawView *f) {
           if (b < 5) {
             UpdateMiniAnimPacket(
                 (CHARACTERMODEL_s
-                     *)((CHARACTER_MODEL_LAYERS *)&apicharsys->models
+                     *)((CHARACTERMODEL_s *)&apicharsys->models
                             [apicharsys->playermodelids[(i16)f->char_id]]),
                 &f->packets[b], FRAMETIME * 30.0, 1.0f, FRAMETIME);
             AnimPacket_MiniToFull(&f->packets[b], &full);

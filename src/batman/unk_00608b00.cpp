@@ -1504,7 +1504,7 @@ i32 FUN_0060b9f0(void) {
   }
   for (i32 index = 0; index < 8; ++index) {
     if (Player[index] != NULL && (Player[index]->b1fc & 0x80) &&
-        ((void **)Player[index]->p50->p0c)[g_unk00961930] != NULL &&
+        Player[index]->p50->animations[g_unk00961930] != NULL &&
         FUN_0060b890((NearBoxWorld *)WORLD, &Player[index]->collision_position,
                      2.0f) != NULL) {
       return 1;
