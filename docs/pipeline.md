@@ -102,6 +102,13 @@ It needs the exe, so the maintainer runs it on main and commits what changed.
 | `tools/symbols/fuzzy.tsv` | exe, the stubs in `src/` | `tools/progress.py --refresh` |
 | `tools/symbols/link.tsv`, `exe-map.tsv`, `data.tsv` | exe, `src/`, the toolchain's libraries, `sizes.tsv` | `tools/decomp.py linkstat` |
 | `tools/symbols/link-gog.tsv` | GOG's exe (left as it is without it), `src/`, `gog.tsv`, `sizes.tsv` | `LB1_VERSION=gog tools/decomp.py linkstat` |
+| `matching.json`, `docs/badges/`, the numbers in `README.md` | exe, `src/`, the toolchain's libraries, the exe that `make exe` links | `tools/decomp.py results` |
+
+`matching.json` has the same format as in every opensaga decomp: each function and variable, exact, different or unwritten,
+and three percentages. Fuzzy and exact match are over all code and data, the libraries' included, and whole exe match compares
+the linked exe with the original byte by byte. A function that uses a name without an address of its own counts as different,
+although `make check` passes it: a link needs one name for each address. Only a refresh writes these files, so a PR never
+conflicts over them.
 
 The manifest generator never reads `src/`, so a PR can't change what it is
 judged against. A PR that changes only `src/` merges itself when `check` is

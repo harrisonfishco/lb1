@@ -671,6 +671,7 @@ def refresh(sha, verdict):
     """make refresh; what it changed in tracked files becomes Alfred's one
     open PR from BRANCH. He cannot merge it: it touches tools/."""
     sh("make", "-s", "refresh")
+    sh("git", "add", "-N", "matching.json", "docs/badges", check=False)  # new the first time, if they are there
     stat = sh("git", "diff", "--stat", "HEAD").stdout.rstrip()
     prs = api(f"pulls?state=open&head={REPO.split('/')[0]}:{BRANCH}")
     if not stat:

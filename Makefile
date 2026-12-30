@@ -124,7 +124,9 @@ refresh: $(VC8)/bin/cl.exe
 	tools/decomp.py linkstat
 	@if [ -f "$(ORIG)/LEGOBatmanGOG.exe" ]; then LB1_VERSION=gog EXE="$(ORIG)/LEGOBatmanGOG.exe" tools/decomp.py linkstat; \
 	 else echo "refresh: no $(ORIG)/LEGOBatmanGOG.exe, tools/symbols/link-gog.tsv left as it is"; fi
-	@git status --short -- tools/symbols docs/linkmap.md
+	@$(MAKE) -s exe || echo "refresh: src/ does not link, the whole exe match counts the last exe that did"
+	tools/decomp.py results || echo "refresh: matching.json left as it is"
+	@git status --short -- tools/symbols docs/linkmap.md docs/badges matching.json README.md
 
 # once per clone: pre-commit hook (format + match check) and submodules that
 # follow pull/checkout (they stay on their pinned commits)
