@@ -1,6 +1,7 @@
 // batman/unk_004117f0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/ai/aipathcnxhelper_unk.h"
 #include "../gameapi/climb_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -155,16 +156,15 @@ struct TeleportNodeView;
 struct UnkAIResetView;
 struct TechnoView_005adb00;
 struct BugPitCyl;
-struct Unk5e2220Entry;
-struct Unk5e2220Table;
 struct Unk5e22c0;
-typedef i32 (*Unk5e2220Cb)(Unk5e2220Entry *, Unk5e22c0 *, i32, u8, u8);
+typedef i32 (*Unk5e2220Cb)(AIPATHCNXHELPER_s *, Unk5e22c0 *, i32, u8, u8);
 static i32 FUN_00411890(GameObject_s *o);
 i32 FUN_0044c150(GameObject_s *object, TeleportNodeView *node, i32 tightrope,
                  i32 (*callback)(GameObject_s *));
-struct Ai445Entry *
-FUN_005e2220(Unk5e2220Table *t, struct Ai445Obj *p_, i32 id, u8 a, u8 b,
-             i32 (*)(struct Unk5e2220Entry *, struct Unk5e22c0 *, i32, u8, u8));
+struct Ai445Entry *FUN_005e2220(AIPATHCNXHELPERSYS_s *t, struct Ai445Obj *p_,
+                                i32 id, u8 a, u8 b,
+                                i32 (*)(struct AIPATHCNXHELPER_s *,
+                                        struct Unk5e22c0 *, i32, u8, u8));
 i32 FUN_005e22c0(struct Ai445Obj *p_, u8 v);
 i32 BugPitPosInCylinder(nuvec_s *pos, BugPitCyl *cyl);
 i32 StartBigJump(GameObject_s *, nuvec_s *, i32, f32, f32, i32, i32);
@@ -196,8 +196,8 @@ extern nuvec_s v000;
         UAT(o, 0x15d0, i32) = 0;                                               \
     }                                                                          \
     if (UAT(o, 0x15d0, i32) == 0)                                              \
-      UAT(o, 0x15d0, void *) = (Unk5e2220Entry *)FUN_005e2220(                 \
-          UAT(WORLD, 0x4784, Unk5e2220Table *), (struct Ai445Obj *)o,          \
+      UAT(o, 0x15d0, void *) = (AIPATHCNXHELPER_s *)FUN_005e2220(              \
+          UAT(WORLD, 0x4784, AIPATHCNXHELPERSYS_s *), (struct Ai445Obj *)o,    \
           UAT(o, 0x3ec, i32), UAT(o, 0x3f0, u8), 2, 0);                        \
     if (UAT(o, 0x15d0, i32) != 0)                                              \
       GameObjectSetCanUse(go,                                                  \
@@ -273,8 +273,8 @@ static i32 FUN_00411d90(void *system, Packet00411d90 *packet, void **object) {
         UAT(go, 0x15d0, i32) = 0;
     }
     if (UAT(go, 0x15d0, i32) == 0)
-      UAT(go, 0x15d0, void *) = (Unk5e2220Entry *)FUN_005e2220(
-          UAT(WORLD, 0x4784, Unk5e2220Table *), (struct Ai445Obj *)go,
+      UAT(go, 0x15d0, void *) = (AIPATHCNXHELPER_s *)FUN_005e2220(
+          UAT(WORLD, 0x4784, AIPATHCNXHELPERSYS_s *), (struct Ai445Obj *)go,
           UAT(go, 0x3ec, i32), UAT(go, 0x3f0, u8), 2, 0);
     if (UAT(go, 0x15d0, char *) != 0)
       GameObjectSetCanUse((GameObject_s *)go,
@@ -827,8 +827,8 @@ static i32 FUN_00413470(Packet00411d90 *packet, void *p2, void *p3) {
         UAT(go, 0x15d0, i32) = 0;
     }
     if (UAT(go, 0x15d0, i32) == 0)
-      UAT(go, 0x15d0, void *) = (Unk5e2220Entry *)FUN_005e2220(
-          UAT(WORLD, 0x4784, Unk5e2220Table *), (struct Ai445Obj *)go,
+      UAT(go, 0x15d0, void *) = (AIPATHCNXHELPER_s *)FUN_005e2220(
+          UAT(WORLD, 0x4784, AIPATHCNXHELPERSYS_s *), (struct Ai445Obj *)go,
           UAT(go, 0x3ec, i32), UAT(go, 0x3f0, u8), 2, 0);
     if (UAT(go, 0x15d0, i32) != 0) {
       void *other = UAT(UAT(go, 0x15d0, char *),
@@ -1451,8 +1451,9 @@ void BuildObjectStateFlags(void *obj) {
 }
 
 i32 RotDiff(u16 current, u16 target);
-struct AIPATHCNXHELPER_s *
-AIPathCnxHelperSys_AddHelper(Unk5e2220Table *t, i32 id, u8 b, i32 c, u8 d);
+struct AIPATHCNXHELPER_s *AIPathCnxHelperSys_AddHelper(AIPATHCNXHELPERSYS_s *t,
+                                                       i32 id, u8 b, i32 c,
+                                                       u8 d);
 extern const f32 g_unk008515ec;
 extern const f32 g_unk00851344;
 
@@ -1500,8 +1501,8 @@ void FUN_004151c0(void *ent) {
               i32 r2 = Ledge_AttachPoint(0, ent, &pos.x, &mn.x, &mx.x, &out, 0,
                                          0, 0);
               void *n = (void *)AIPathCnxHelperSys_AddHelper(
-                  (Unk5e2220Table *)UAT(ent, 0x4784, void *), (i32)e, 0xff, r1,
-                  2);
+                  (AIPATHCNXHELPERSYS_s *)UAT(ent, 0x4784, void *), (i32)e,
+                  0xff, r1, 2);
               if (n != 0) {
                 UAT(n, 0xe, u8) = flag;
                 UAT(n, 8, i32) = r2;

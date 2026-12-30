@@ -20,9 +20,12 @@
 #include "../gameapi/gameobject1144_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
+#include "../gameapi/gizbuildit_unk.h"
 #include "../gameapi/gizmoblowup_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
+#include "../gameapi/levelprogress_unk.h"
 #include "../gameapi/lighting_unk.h"
+#include "../gameapi/lightningmanager_unk.h"
 #include "../gameapi/statuspacket_unk.h"
 #include "../gameapi/supercounter_unk.h"
 #include "../gameapi/timer_unk.h"
@@ -38,9 +41,11 @@
 #include "adaptivedifficulty_unk.h"
 #include "attracto_unk.h"
 #include "batman_types.h"
+#include "leveldata_unk.h"
 #include "nufpjmp_unk.h"
 #include "tempoptions_unk.h"
 #include "torpedopacket_unk.h"
+#include "worldapiobjsys_unk.h"
 #include "worldinfo_type_unk.h"
 #include <stddef.h>
 
@@ -1760,17 +1765,11 @@ static i32 GizBuildit_AutoBuildPos_Game(void *context, nuvec_s *position,
   return 0;
 }
 
-struct Unk40c550Obj {
-  char pad0[0x72];
-  u8 f72;
-  char pad73[0x76 - 0x73];
-  u8 f76;
-};
-void FUN_0040c550(Unk40c550Obj *obj);
+void FUN_0040c550(GIZBUILDIT_s *obj);
 
-static i32 Unk_00432810(void *context, Unk40c550Obj *obj, i32 a) {
-  if ((obj->f76 & 0x40) != 0 && obj->f72 != 0) {
-    ((void (*)(Unk40c550Obj *, i32))FUN_0040c550)(obj, a);
+static i32 Unk_00432810(void *context, GIZBUILDIT_s *obj, i32 a) {
+  if ((obj->flags76 & 0x40) != 0 && obj->b72 != 0) {
+    ((void (*)(GIZBUILDIT_s *, i32))FUN_0040c550)(obj, a);
     return 1;
   }
   return 0;
@@ -3119,9 +3118,6 @@ struct WORLDINFO_s;
 struct CutWorld;
 struct GAMECAMERA_s;
 struct Unk63fd30Owner;
-struct List00656910 {
-  void Reset();
-};
 struct RippleResetView;
 struct Unk00655990Obj;
 struct level_sfx_pulse_prefix_s;
@@ -3141,83 +3137,7 @@ struct Unk006be0e0Proc;
 struct GIZMOBLOWUPTYPE_s;
 struct RIPPLE_SET;
 
-struct Level00435140 {
-  char pad0[0x64];
-  u32 flags64;
-  char pad68[0x70 - 0x68];
-  void (*reset)(WORLDINFO_s *world);
-  char pad74[0xd8 - 0x74];
-  i8 index;
-};
-struct Area00435140 {
-  char pad0[0x7c];
-  u32 flags;
-};
-struct Progress00435140 {
-  char pad0[0x2800];
-  u32 flags;
-  char pad2804[0x2c28 - 0x2804];
-  char flow[1];
-};
 struct nugspline_s;
-struct ObjectSys00435140 {
-  char pad0[0x210];
-  u32 flags;
-};
-struct World00435140 {
-  char pad0[0x11c];
-  i32 resetFlags;
-  char pad120[0x12c - 0x120];
-  Level00435140 *level;
-  Area00435140 *area;
-  Progress00435140 *progress;
-  char pad138[0x140 - 0x138];
-  RS_SCN *scene;
-  char pad144[0x2968 - 0x144];
-  GAMEANIMSYS_s *gameAnimSys;
-  char pad296c[0x29d0 - 0x296c];
-  ObjectSys00435140 *objectSys;
-  char pad29d4[0x2af0 - 0x29d4];
-  cutsys_s *cutSys;
-  char pad2af4[0x2b08 - 0x2af4];
-  nugspline_s **splines;
-  GIZMOSYS_s *gizmoSys;
-  GIZFLOW *gizFlow;
-  char pad2b14[0x2bec - 0x2b14];
-  Unk639100Sys *platforms;
-  char pad2bf0[0x2bf8 - 0x2bf0];
-  AISYS_s *aiSys;
-  char pad2bfc[0x4788 - 0x2bfc];
-  char *p4788;
-  char pad478c[0x51c4 - 0x478c];
-  level_sfx_pulse_prefix_s *pulses;
-  char pad51c8[0x5234 - 0x51c8];
-  i32 blowupTargets;
-  char pad5238[0x528c - 0x5238];
-  List006323a0 *list528c;
-  char pad5290[0x52f0 - 0x5290];
-  char *traffic;
-  u8 *backdrop;
-  char pad52f8[0x5300 - 0x52f8];
-  List00430f30 *list5300;
-  i32 beltActive;
-  char pad5308[0x53b4 - 0x5308];
-  List00656910 *list53b4;
-};
-struct Object00435140 {
-  char pad0[0x1fc];
-  u32 flags1fc;
-  char pad200[0x1158 - 0x200];
-  void *rider;
-  char pad115c[0x1322 - 0x115c];
-  u8 hitPoints;
-  char pad1323[0x1534 - 0x1323];
-  f32 spawnTimer;
-};
-
-#define WORLD00435140 ((World00435140 *)WORLD)
-#define WORLDINFO00435140 ((WORLDINFO_s *)WORLD)
-#define PLAYERS00435140 ((Object00435140 **)Player)
 
 extern i32 g_unk00aca8f8;
 extern u32 ResetBits;
@@ -3347,16 +3267,16 @@ void CheckResetBits() {
   i32 i;
   g_unk009c5a14 = 0.0f;
   g_unk00aca8f8 = 0;
-  if ((ResetBits & 0x20) != 0 && WORLD00435140->level->index != -1) {
-    FUN_004a77e0(WORLD00435140->level->index, (char *)WORLD);
+  if ((ResetBits & 0x20) != 0 && WORLD->current_level->area_level_index != -1) {
+    FUN_004a77e0(WORLD->current_level->area_level_index, (char *)WORLD);
   }
   Cheats_Reset();
   g_unk00acb07c = 0.0f;
-  if (WORLD00435140->progress != 0) {
-    ResetScene(WORLD00435140->scene, (RS_PROG *)WORLD00435140->progress);
-    WORLD00435140->progress->flags |= 1;
+  if (WORLD->level_progress != 0) {
+    ResetScene((RS_SCN *)WORLD->current_gscn, (RS_PROG *)WORLD->level_progress);
+    WORLD->level_progress->flags |= 1;
   }
-  GizmoBlowupVisibilityOverrides(WORLDINFO00435140);
+  GizmoBlowupVisibilityOverrides(WORLD);
   texanimbits = 0;
   SetTexAnimSignals();
   SetTexAnimSignals();
@@ -3370,7 +3290,7 @@ void CheckResetBits() {
   if (g_unk00a28b4c == 0) {
     NuSound3Update();
   }
-  Rail_Reset(WORLD00435140->list528c);
+  Rail_Reset(WORLD->rail_sys);
   FUN_00612090();
   FUN_005f8b30();
   FUN_005d83f0();
@@ -3389,9 +3309,9 @@ void CheckResetBits() {
   Tag_ResetTransfers();
   Hint_Reset();
   Hint_CancelCurrent();
-  FUN_00659480(WORLD00435140->traffic);
-  Backdrop_initLists(WORLD00435140->backdrop);
-  Pulses_Reset(WORLD00435140->pulses);
+  FUN_00659480((char *)WORLD->trafficanim_sys);
+  Backdrop_initLists((u8 *)WORLD->bd_sys);
+  Pulses_Reset(WORLD->pulses_sys);
   NuSound3StopRumble();
   ResetTimer(&GameTimer, 0.0f);
   ResetTimer(&g_unk00a95fa4, 0.0f);
@@ -3399,8 +3319,8 @@ void CheckResetBits() {
   ResetTimer((TIMER_s *)&JoinInTimer, 0.0f);
   Unk_ClearShort_004e27e0();
   memset(&g_unk009c59e4, 0, sizeof(g_unk009c59e4));
-  if (WORLD00435140->list53b4 != 0) {
-    WORLD00435140->list53b4->Reset();
+  if (WORLD->lightning != 0) {
+    WORLD->lightning->Reset();
   }
   FUN_0063fd30((Unk63fd30Owner *)WORLD);
   g_unk00ad10bc = 0;
@@ -3430,7 +3350,7 @@ void CheckResetBits() {
   g_unk0093a4c4[0] = -1;
   g_unk00aca890 = 0.0f;
   g_unk00aca83c =
-      g_unk00aca908 != 0 && (WORLD00435140->level->flags64 & 0x1000000) != 0
+      g_unk00aca908 != 0 && (WORLD->current_level->flags & 0x1000000) != 0
           ? 3.0f
       : g_unk00aca8c8 != 0 && (g_unk00aca458 & 1) == 0 ? 3.0f
                                                        : 0.0f;
@@ -3443,27 +3363,28 @@ void CheckResetBits() {
     LevTime[1] = 0.0f;
     LevTime[0] = 0.0f;
   }
-  if (WORLD00435140->objectSys != 0) {
-    WORLD00435140->objectSys->flags &= ~1;
+  if (WORLD->api_object_sys != 0) {
+    WORLD->api_object_sys->los_flags &= ~1;
   }
   if ((ResetBits & 0x20) != 0) {
-    GizmoSysClearLevelProgress(WORLD, WORLD00435140->level->index);
+    GizmoSysClearLevelProgress(WORLD, WORLD->current_level->area_level_index);
   }
-  GameAnimSys_ReStoreProgress(WORLD00435140->gameAnimSys,
-                              WORLD00435140->level->index);
-  GizmoSysReset(WORLD00435140->gizmoSys, WORLD, WORLD00435140->level->index);
-  List00430f30ClearFlag(WORLD00435140->list5300);
-  g_unk00ac739c = GizmoBlowup_FindType("red_brick", WORLDINFO00435140);
-  g_unk00ac73a0 = GizmoBlowup_FindType("Mushroom", WORLDINFO00435140);
+  GameAnimSys_ReStoreProgress(WORLD->game_anim_sys,
+                              WORLD->current_level->area_level_index);
+  GizmoSysReset(WORLD->gizmo_sys, WORLD,
+                WORLD->current_level->area_level_index);
+  List00430f30ClearFlag((List00430f30 *)WORLD->f5300);
+  g_unk00ac739c = GizmoBlowup_FindType("red_brick", WORLD);
+  g_unk00ac73a0 = GizmoBlowup_FindType("Mushroom", WORLD);
   if ((ResetBits & 1) != 0) {
     DrawBossHitPoints(0, 0);
     ResetForceBack();
     FUN_0041e3e0();
-    GameAISysReset(WORLD00435140->aiSys);
+    GameAISysReset(WORLD->aisys);
     FUN_00637e50(1);
-    AIScriptInitConditions(WORLD00435140->aiSys);
+    AIScriptInitConditions(WORLD->aisys);
     for (i = 0; i < 8; ++i) {
-      if (PLAYERS00435140[i] == 0) {
+      if (Player[i] == 0) {
         continue;
       }
       InitPlayerAI((GameObject_s *)Player[i]);
@@ -3472,13 +3393,12 @@ void CheckResetBits() {
                                                             0);
       FUN_005f52c0(Player[i], 1);
       InitPartyCharacterScript((GameObject_s *)Player[i], 0);
-      if (FreePlay == 0 && Mission_Active(0) == 0 &&
-          PLAYERS00435140[i]->rider == 0 &&
+      if (FreePlay == 0 && Mission_Active(0) == 0 && Player[i]->p1158 == 0 &&
           AIScriptSetBaseScriptStateByName(
               (AISCRIPTPROCESS_s *)((Unk006be0e0Proc *)((char *)Player[i] +
                                                         0x290)),
               "InActive") != 0) {
-        PLAYERS00435140[i]->flags1fc &= ~0x1000;
+        Player[i]->flags1fc &= ~0x1000;
       } else {
         InitPartyCharacterScript((GameObject_s *)Player[i], 1);
       }
@@ -3492,18 +3412,18 @@ void CheckResetBits() {
   }
   if ((ResetBits & 2) != 0) {
     for (i = 0; i < 8; ++i) {
-      if (PLAYERS00435140[i] != 0) {
-        PLAYERS00435140[i]->hitPoints = 4;
+      if (Player[i] != 0) {
+        Player[i]->shield_state = 4;
       }
     }
   }
   if ((ResetBits & 4) != 0) {
     for (i = 0; i < 8; ++i) {
-      if (PLAYERS00435140[i] != 0) {
-        if ((PLAYERS00435140[i]->flags1fc & 0x80) != 0) {
-          PLAYERS00435140[i]->spawnTimer = 2.5f;
+      if (Player[i] != 0) {
+        if ((Player[i]->flags1fc & 0x80) != 0) {
+          Player[i]->f1534 = 2.5f;
         } else {
-          PLAYERS00435140[i]->spawnTimer = 0.0f;
+          Player[i]->f1534 = 0.0f;
         }
       }
     }
@@ -3511,11 +3431,11 @@ void CheckResetBits() {
   ResetRadios();
   FUN_00636520((PlatWorld *)WORLD);
   SuperCounters_FixUpGizmos((u8 *)WORLD);
-  FUN_00409230(WORLD00435140->p4788);
-  FUN_0040a6b0((char *)WORLD, WORLD00435140->p4788);
+  FUN_00409230((char *)WORLD->ai_trigger_set_sys);
+  FUN_0040a6b0((char *)WORLD, (char *)WORLD->ai_trigger_set_sys);
   if ((ResetBits & 0x10) != 0) {
     for (i = 0; i < 8; ++i) {
-      if (PLAYERS00435140[i] != 0) {
+      if (Player[i] != 0) {
         ResetPlayer((char *)Player[i], 1, 0, 0);
       }
     }
@@ -3527,34 +3447,35 @@ void CheckResetBits() {
       g_unk009ca1b0[(u32)i >> 5] |= (unsigned __int64)1 << (i & 31);
     }
   }
-  WORLD00435140->blowupTargets = 0;
-  if (WORLD00435140->level->reset != 0) {
-    WORLD00435140->level->reset(WORLDINFO00435140);
+  WORLD->blowup_targets = 0;
+  void (*reset_level)(WORLDINFO_s *) =
+      (void (*)(WORLDINFO_s *))WORLD->current_level->fns[2];
+  if (reset_level != 0) {
+    reset_level(WORLD);
   }
   if (g_unk00936e34 != 0) {
     FUN_004f2bc0((char *)WORLD);
   }
-  FUN_00639100(WORLD00435140->platforms);
+  FUN_00639100((Unk639100Sys *)WORLD->char_platform_sys);
   SetDefaultAudioOptions005a0700(
       (i32)WORLD,
       (OPTIONSSAVE_s *)((char *)(*(EpisodeCheckGame **)&Game_) + 4));
   TempOptions.sound_volume = ((u8 *)(*(EpisodeCheckGame **)&Game_))[8];
   TempOptions.music_volume = ((u8 *)(*(EpisodeCheckGame **)&Game_))[9];
   TempOptions.master_volume = ((u8 *)(*(EpisodeCheckGame **)&Game_))[10];
-  if (WORLD00435140->progress != 0 &&
-      (WORLD00435140->progress->flags & 2) == 0 &&
-      WORLD00435140->splines[1] != 0 && g_unk00acb070 == 0 &&
+  if (WORLD->level_progress != 0 && (WORLD->level_progress->flags & 2) == 0 &&
+      WORLD->camera_splines[1] != 0 && g_unk00acb070 == 0 &&
       g_unk00acafd0 == 0 && g_unk009c5a60 == 0) {
     // The spline is passed as a pointer: an (i32) cast lets VC8 keep the
     // tested value instead of loading it again.
     ((void (*)(nugspline_s *, f32, f32, f32, f32, i32, i32))FUN_006170b0)(
-        WORLD00435140->splines[1], 0.0f, 2.0f, 0.0f, 1.0f, 0, 1);
+        WORLD->camera_splines[1], 0.0f, 2.0f, 0.0f, 1.0f, 0, 1);
   }
   g_unk00acb070 = 0;
   g_unk009c5a60 = 0;
   if (g_unk00acb7a8 != 0) {
     ((void (*)(void *, cutsys_s *, char *, i32))NewCutScene)(
-        g_unk00acb7a8, WORLD00435140->cutSys, 0, 0);
+        g_unk00acb7a8, WORLD->cutscene_sys, 0, 0);
     g_unk00acb7a8 = 0;
   }
   if (BonusArea != 0) {
@@ -3569,25 +3490,24 @@ void CheckResetBits() {
     NuSound3Update();
   }
   g_unk00936944 = 0.1f;
-  WORLD00435140->resetFlags = 1;
+  WORLD->reset_flags_all = 1;
   LookAtBoth = 0;
   oneAtOnce_SetNumAttackers(1);
-  if (WORLD00435140->progress != 0 &&
-      (WORLD00435140->progress->flags & 2) != 0) {
-    WORLD00435140->beltActive = (WORLD00435140->progress->flags >> 2) & 1;
+  if (WORLD->level_progress != 0 && (WORLD->level_progress->flags & 2) != 0) {
+    WORLD->belt_active = (WORLD->level_progress->flags >> 2) & 1;
   }
-  if (WORLD00435140->progress != 0) {
-    ResetGizFlow(WORLD00435140->gizFlow,
-                 (FLOWPROGRESS *)WORLD00435140->progress->flow);
+  if (WORLD->level_progress != 0) {
+    ResetGizFlow(WORLD->giz_flow,
+                 (FLOWPROGRESS *)WORLD->level_progress->giz_flow);
   } else {
-    ResetGizFlow(WORLD00435140->gizFlow, 0);
+    ResetGizFlow(WORLD->giz_flow, 0);
   }
-  CreditsClearDebris((char *)WORLD00435140->progress);
-  Credits_FillFlags((char *)WORLD00435140->progress);
+  CreditsClearDebris((char *)WORLD->level_progress);
+  Credits_FillFlags((char *)WORLD->level_progress);
   SuperCounters_TurnOffChars(
       (char *)g_unk00ab096c,
       (u16 *)((char *)(*(EpisodeCheckGame **)&Game_) + 0x7e10), 1);
-  if (WORLD00435140->area != 0 && (WORLD00435140->area->flags & 0x40) != 0) {
+  if (WORLD->area != 0 && (WORLD->area->flags & 0x40) != 0) {
     Tag_SetMode(3, 1.0f, 0x1e);
   } else if (VehicleArea != 0) {
     Tag_SetMode(2, 0.0f, 0xc);
@@ -3596,7 +3516,7 @@ void CheckResetBits() {
   }
   WeaponInOut_NoAIJediSfx = 0;
   g_unk009c90a4 = 0;
-  if (WORLD00435140->area != 0 && (WORLD00435140->area->flags & 0x10) != 0 &&
+  if (WORLD->area != 0 && (WORLD->area->flags & 0x10) != 0 &&
       g_unk00aca42c < g_unk00aca424) {
     g_unk00aca42c = g_unk00aca424;
     if (g_unk00aca424 > 10) {
@@ -4209,7 +4129,7 @@ void SpeedBlur_Update(void) {
   lastCameraMtx = 1 - lastCameraMtx;
   cameraMtxs[lastCameraMtx] = GameCam->render_mtx;
 }
-void Unk004374c0(struct World004afd60 *world) {}
+void Unk004374c0(WORLDINFO_s *world) {}
 
 struct Unk00acad34;
 
@@ -4261,22 +4181,6 @@ static void FUN_004375c0() {
   }
 }
 
-// only the fields this file uses
-struct LEVELDATA {
-  u8 pad00[0x60];
-  i16 title_text_id; // 0x60
-  u8 pad62[2];
-  u32 flags; // 0x64
-  u8 pad68[0xaa - 0x68];
-  i8 episode;    // 0xaa
-  i8 area_index; // 0xab
-  u8 padac[0xd8 - 0xac];
-  u8 area_level_index; // 0xd8
-  u8 padd9[0xdd - 0xd9];
-  u8 reflection_range; // 0xdd
-  u8 raycast_step;     // 0xde
-  u8 paddf[0x150 - 0xdf];
-};
 struct DETONATOR_s;
 // as in gameapi/gamemessages_unk.cpp, with the -1 fields signed
 struct CHEATENTRY {
@@ -4343,7 +4247,7 @@ static i32 Unk_00433880(void *, f32 *);
 static i32 GizBuildit_AutoBuildPos_Game(void *, nuvec_s *, nuvec_s *, u16 *);
 struct GIZBUILDIT_s;
 void Attracto_SetBuildItStepTime(GIZBUILDIT_s *);
-static i32 Unk_00432810(void *context, struct Unk40c550Obj *obj, i32 a);
+static i32 Unk_00432810(void *context, GIZBUILDIT_s *obj, i32 a);
 static i32 Unk_00432840(char *);
 static i32 Unk_00432850(char *);
 static i32 Unk_GetDefaultSfx(struct Unk432380Obj *obj, i32 sfx);
@@ -5011,10 +4915,10 @@ void InitGameAfterConfig(void) {
     }
   }
 
-  LEVELDATA *level = ((LEVELDATA *)LDataList);
+  LEVELDATA *level = LDataList;
   for (i = 0; i < LEVELCOUNT; i++, level++) {
-    if (level->title_text_id == -1) {
-      level->title_text_id = tUNKNOWN;
+    if (level->name_id == -1) {
+      level->name_id = tUNKNOWN;
     }
     level->area_index = -1;
     level->area_level_index = 0xff;
@@ -5030,13 +4934,13 @@ void InitGameAfterConfig(void) {
       }
     }
     if (level->area_index != -1) {
-      level->episode = ADataList[level->area_index].episode_index;
+      level->episode_index = ADataList[level->area_index].episode_index;
       if ((ADataList[level->area_index].flags & 1) != 0) {
-        level->reflection_range = 50;
-        level->raycast_step = 20;
+        level->reflect_range = 50;
+        level->raycaststep = 20;
       }
     }
-    if (level->area_index != -1 && level->episode != -1 &&
+    if (level->area_index != -1 && level->episode_index != -1 &&
         (ADataList[level->area_index].flags & 0x106) == 0 &&
         (level->flags & 0x4e0) == 0) {
       level->flags |= 0x2000;

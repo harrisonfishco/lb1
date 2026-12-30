@@ -32,6 +32,7 @@ static void AIDebugUnk006a10c0(...) {}
 #include "../../emptystring_unk.h"
 #include "../../gameapi_types.h"
 #include "../ai_types.h"
+#include "../aipathcnxtype_unk.h"
 #include "../aisys_alloc.h"
 #include "../aisys_unk.h"
 #include <float.h>
@@ -142,13 +143,6 @@ struct Unk6a42c0Sys {
 struct Unk6a42c0Packet {
   char pad0[0xa8];
   Unk6a42c0Target *target;
-};
-struct AIPATHCNXTYPE_s {
-  u32 connection_flag;   // 0x00
-  void *context;         // 0x04
-  char name[0x40];       // 0x08
-  char short_name[0x20]; // 0x48
-  u32 flags;             // 0x68
 };
 typedef void (*CHECK_ANTINODE_FN)(APIOBJECT_s *, AIANTINODE *, NUVEC *, f32);
 struct Unk6addf0Ent {

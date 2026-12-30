@@ -27,21 +27,17 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 struct WORLDINFO_s;
 
 #include "../batman/leveldata_unk.h"
+#include "../batman/worldapiobjsys_unk.h"
+#include "../batman/worldinfo_unk.h"
 #include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "lightningmanager_unk.h"
 
 struct APIOBJECT_s;
 
-struct APIOBJECTSYS_s {
-  u32 pad0;
-  void *objects; // 0x4
-};
-struct LightningMtlView {
-  void DestroyMtls();
-};
 typedef struct PORTALDOOR_s {
   nuhspecial_s special; // 0x00
   u16 flags;            // 0x0c
@@ -49,78 +45,11 @@ typedef struct PORTALDOOR_s {
   u8 pad_0f;
 } PORTALDOOR;
 // Only the room table is evidenced (WorldInfo_UpdateRoomVisibility).
-struct WorldScene_s {
-  unsigned char pad0[0x74];
-  i32 num_rooms; // 0x74
-  u8 *rooms;     // 0x78, 0x18 bytes per room, byte 0x10 bit 2 = visible
-};
 struct DOORSPLINE_s;
-typedef struct WORLDINFO_s {
-  char name[0x80];
-  char config_file[0x80]; // 0x80
-  u32 buffer_start;       // 0x100
-  u32 giz_buffer;         // 0x104
-  void *giz_buffer_end;   // 0x108
-  u32 pad10c;
-  i32 unk110;
-  i32 loaded;      // 0x114
-  i32 initialized; // 0x118
-  i32 reset_flags; // 0x11c
-  i32 level_idx;   // 0x120
-  i32 area_index;  // 0x124
-  i32 episode_index;
-  LEVELDATA *current_level;      // 0x12c
-  AREADATA *area;                // 0x130
-  LEVELPROGRESS *level_progress; // 0x134
-  unsigned char pad138[0x140 - 0x138];
-  struct WorldScene_s *current_gscn; // 0x140
-  void *unk144;
-  void *unk148;
-  unsigned char pad14c[0x164 - 0x14c];
-  unsigned char scene_progress[0x2800]; // 0x164
-  void *terrain;                        // 0x2964
-  unsigned char pad2968[0x2978 - 0x2968];
-  void *icons_scene; // 0x2978
-  unsigned char pad297c[0x29d0 - 0x297c];
-  APIOBJECTSYS_s *object_sys; // 0x29d0
-  u8 room_visibility_flag;    // 0x29d4
-  u8 rooms_visible[0x100];    // 0x29d5
-  unsigned char pad2ad5[3];
-  u8 *rooms_visible_ptr; // 0x2ad8
-  i32 page_pp;           // 0x2adc
-  i32 page_part;         // 0x2ae0
-  i32 page_anim;         // 0x2ae4
-  i32 page_grass;        // 0x2ae8
-  u32 pad2aec;
-  struct cutsys_s *cutscene_sys; // 0x2af0
-  u32 rtl_set;                   // 0x2af4
-  unsigned char pad2af8[0x47a8 - 0x2af8];
-  struct DOOR_s *doors; // 0x47a8
-  i32 door_count;       // 0x47ac
-  unsigned char pad47b0[0x47c4 - 0x47b0];
-  struct EQUIVALENTOBJECTGROUP_s *equivalent_groups; // 0x47c4
-  i32 equivalent_group_count;                        // 0x47c8
-  unsigned char pad47cc[0x51bc - 0x47cc];
-  PORTALDOOR *portal_doors; // 0x51bc
-  i32 portal_door_count;    // 0x51c0
-  unsigned char pad51c4[0x5304 - 0x51c4];
-  i32 belt_active; // 0x5304
-  u32 ripple_mtls; // 0x5308
-  unsigned char pad530c[0x5380 - 0x530c];
-  f32 unk5380;
-  f32 unk5384;
-  f32 unk5388;
-  f32 unk538c;
-  unsigned char pad5390[0x53ac - 0x5390];
-  struct vufnt_s *font; // 0x53ac
-  u32 pad53b0;
-  LightningMtlView *lightning; // 0x53b4
-  unsigned char pad53b8[0x53c8 - 0x53b8];
-} WORLDINFO;
-extern WORLDINFO WorldInfo[2];
+extern WORLDINFO_s WorldInfo[2];
 
-WORLDINFO *WORLD = &WorldInfo[0];
-WORLDINFO *LWORLD = WorldInfo;
+WORLDINFO_s *WORLD = &WorldInfo[0];
+WORLDINFO_s *LWORLD = WorldInfo;
 i32 g_unk0096089c = -1;
 i32 g_unk009608a0 = -1;
 volatile i32 g_unk009608a8 = -1;
@@ -128,7 +57,7 @@ i32 reset_load = 1;
 StreamState00ab39d0 g_unk00ab39d0 = {0};
 i32 g_unk00ab39e0 = 0;
 i32 g_unk00ab39e4 = 0;
-WORLDINFO WorldInfo[2] = {0};
+WORLDINFO_s WorldInfo[2] = {0};
 void *g_unk00abe178 = 0;
 void *g_unk00abe17c = 0;
 i32 Grass_Available = 0;
@@ -142,12 +71,12 @@ void Unk_005c8120(void) {}
 void WorldInfo_InitOnce(void) { memset(WorldInfo, 0, 0xa790); }
 
 // from saga legoapi/world/world.cpp
-WORLDINFO *WorldInfo_CurrentlyActive(void) { return WORLD; }
+WORLDINFO_s *WorldInfo_CurrentlyActive(void) { return WORLD; }
 
-WORLDINFO *WorldInfo_CurrentlyLoading(void) { return LWORLD; }
+WORLDINFO_s *WorldInfo_CurrentlyLoading(void) { return LWORLD; }
 
-i32 WorldInfo_OtherLevel(WORLDINFO *world) {
-  WORLDINFO *other = &WorldInfo[0];
+i32 WorldInfo_OtherLevel(WORLDINFO_s *world) {
+  WORLDINFO_s *other = &WorldInfo[0];
   if (world == &WorldInfo[0])
     other = &WorldInfo[1];
   if (other->loaded != 0)
@@ -159,22 +88,22 @@ extern "C" void SetUnk00a28d00(void *value);
 void Unk_00560bb0(void);
 extern "C" void SetUnk00a28d08(void *value);
 
-void WorldInfo_Register(WORLDINFO *world) {
+void WorldInfo_Register(WORLDINFO_s *world) {
   SetUnk00a28d00(world->current_gscn);
   ((void (*)(void *))Unk_00560bb0)(world->current_gscn);
   SetUnk00a28d08(world->terrain);
 }
 
-void WorldInfo_UpdateRoomVisibility(WORLDINFO *world, i32 param) {
+void WorldInfo_UpdateRoomVisibility(WORLDINFO_s *world, i32 param) {
   u8 *vis = world->rooms_visible;
   world->room_visibility_flag = 1;
   world->rooms_visible_ptr = vis;
   memset(vis, 0, 0x100);
-  WorldScene_s *gscn;
+  nugscn_s *gscn;
   i32 count;
   if (param == 0 && (gscn = world->current_gscn) != 0 &&
       (count = gscn->num_rooms) > 0) {
-    u8 *room = gscn->rooms;
+    u8 *room = (u8 *)gscn->rooms;
     u8 *out = world->rooms_visible_ptr;
     for (i32 i = 0; i < count; i++) {
       *out = (room[0x10] >> 2) & 1;
@@ -184,7 +113,7 @@ void WorldInfo_UpdateRoomVisibility(WORLDINFO *world, i32 param) {
   }
 }
 
-void WorldInfo_LoadObjectAnimFile(WORLDINFO *world) {
+void WorldInfo_LoadObjectAnimFile(WORLDINFO_s *world) {
   if (world->page_anim == -1) {
     char path[256];
     sprintf(path, "%s.anm", world->config_file);
@@ -215,36 +144,28 @@ struct Obj005c8340 {
 };
 void FUN_00657270(void);
 
-struct WorldScene110 {
-  char pad0[0x110];
-  i32 f110;
-};
-struct WorldView140 {
-  char pad0[0x140];
-  WorldScene110 *scene;
-};
 extern i32 CUTCAM;
 void NuPortalInit(void);
 i32 NuPortalVisibility(struct PortalScene *scene);
 struct nugscn_s;
 void FUN_006f04f0(nugscn_s *);
 
-void FUN_005c82d0(WorldView140 *w) {
-  if (w->scene != 0) {
-    if (CUTCAM == 0 && w->scene->f110 == 0) {
+void FUN_005c82d0(WORLDINFO_s *w) {
+  if (w->current_gscn != 0) {
+    if (CUTCAM == 0 && w->current_gscn->display_list == 0) {
       NuPortalInit();
-      NuPortalVisibility((struct PortalScene *)w->scene);
-      WorldInfo_UpdateRoomVisibility((WORLDINFO *)w, 0);
+      NuPortalVisibility((struct PortalScene *)w->current_gscn);
+      WorldInfo_UpdateRoomVisibility(w, 0);
     }
-    FUN_006f04f0((nugscn_s *)w->scene);
-    if (w->scene->f110 != 0) {
-      WorldInfo_UpdateRoomVisibility((WORLDINFO *)w, 0);
+    FUN_006f04f0((nugscn_s *)w->current_gscn);
+    if (w->current_gscn->display_list != 0) {
+      WorldInfo_UpdateRoomVisibility(w, 0);
     }
   }
 }
 
 Obj005c8340 *Obj005c8340::Fn(int a) {
-  ((LightningMtlView *)this)->DestroyMtls();
+  ((LightningManager *)this)->DestroyMtls();
   return this;
 }
 
@@ -289,7 +210,7 @@ extern AreaLevelLoad LevelLoad[];
 extern LEVELDATA *LDataList;
 
 // from saga-pc legoapi/worldinfo.cpp LevelStreaming_Update
-i32 FUN_005c8410(WORLDINFO *world) {
+i32 FUN_005c8410(WORLDINFO_s *world) {
   i32 other_level = -1;
   CUTINFO_s *cut;
   nuvec_s position;
@@ -381,42 +302,20 @@ void LevelStreaming_DrawDebugText(int idx, float time) {
   }
 }
 
-struct AreaView005c9920 {
-  char pad0[0x7c];
-  u8 flags; // 0x7c
-  char pad7d[7];
-  u8 area; // 0x84
-};
-struct LevelView005c9920 {
-  char pad0[0x64];
-  u32 flags; // 0x64
-};
-struct LDataView005c9920 {
-  char pad0[0xab];
-  char area; // 0xab
-  char pad0ac[0x150 - 0xac];
-};
-struct WorldView005c9920 {
-  char pad0[0x124];
-  i32 unk124; // 0x124
-  char pad128[4];
-  LevelView005c9920 *level; // 0x12c
-  AreaView005c9920 *area;   // 0x130
-};
-
 extern LEVELDATA *NewLData;
 extern i32 g_unk00acb6d8;
 extern TIMER g_unk00a95ff0;
 extern i32 FUN_005fa160(i32 area);
 
-void LevelStreaming_DrawDebugDestination(WorldView005c9920 *world) {
+void LevelStreaming_DrawDebugDestination(WORLDINFO_s *world) {
   char buf[256];
   i32 idx;
   if (g_unk009cac28 != 0 && NewLData == 0 && world->area != NULL &&
       (world->area->flags & 8) == 0) {
-    if (FUN_005fa160(world->area->area) != 0 &&
-        ((world->level->flags & 0x1000000) == 0 || g_unk00acb6d8 == 0)) {
-      idx = FUN_005c8410((WORLDINFO *)world);
+    if (FUN_005fa160(world->area->index) != 0 &&
+        ((world->current_level->flags & 0x1000000) == 0 ||
+         g_unk00acb6d8 == 0)) {
+      idx = FUN_005c8410(world);
       if (idx != -1) {
         NuSPrintf(buf, "''%s''", (char *)LDataList + idx * 0x150 + 0x40);
         Text3D(
@@ -470,8 +369,8 @@ void PortalDoors_Configure(WORLDINFO_s *world, char *config) {
   if (parser == NULL)
     return;
 
-  world->giz_buffer = (world->giz_buffer + 3) & ~3;
-  PORTALDOOR *portal_door = (PORTALDOOR *)world->giz_buffer;
+  world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
+  PORTALDOOR *portal_door = (PORTALDOOR *)world->buffer_ptr.addr;
   world->portal_doors = portal_door;
 
   while (NuFParGetLine(parser) != 0) {
@@ -498,7 +397,7 @@ void PortalDoors_Configure(WORLDINFO_s *world, char *config) {
 
   NuFParDestroy(parser);
   if (world->portal_door_count > 0)
-    world->giz_buffer = ((u32)portal_door + 15) & ~15;
+    world->buffer_ptr.addr = ((u32)portal_door + 15) & ~15;
   else
     world->portal_doors = NULL;
 }
@@ -532,7 +431,7 @@ void PortalDoors_Update(WORLDINFO_s *world) {
   }
 }
 
-void PortalDoors_Reset(WORLDINFO *world_info) {
+void PortalDoors_Reset(WORLDINFO_s *world_info) {
   PORTALDOOR *door = world_info->portal_doors;
   if (door != 0) {
     for (i32 i = 0; i < world_info->portal_door_count; i++, door++) {
@@ -552,8 +451,8 @@ void EquivalentObjects_Configure(WORLDINFO_s *world, char *config) {
   if (parser == NULL)
     return;
 
-  world->giz_buffer = (world->giz_buffer + 3) & ~3;
-  u8 *cursor = (u8 *)world->giz_buffer;
+  world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
+  u8 *cursor = (u8 *)world->buffer_ptr.addr;
   world->equivalent_groups = (EQUIVALENTOBJECTGROUP_s *)cursor;
   while (NuFParGetLine(parser) != 0) {
     NuFParGetWord(parser);
@@ -578,7 +477,7 @@ void EquivalentObjects_Configure(WORLDINFO_s *world, char *config) {
   }
   NuFParDestroy(parser);
   if (world->equivalent_group_count > 0)
-    world->giz_buffer = ((u32)cursor + 15) & ~15;
+    world->buffer_ptr.addr = ((u32)cursor + 15) & ~15;
   else
     world->equivalent_groups = NULL;
 }
@@ -607,14 +506,14 @@ i32 EquivalentObject_Find(WORLDINFO_s *world, nuhspecial_s *special) {
   return 0;
 }
 
-void LoadTerrainFile(WORLDINFO *world) {
+void LoadTerrainFile(WORLDINFO_s *world) {
   world->terrain = 0;
   if ((world->current_level->flags & 8) != 0) {
     LEVELDATA *level = world->current_level;
-    world->giz_buffer = (world->giz_buffer + 3) & ~3;
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
     world->terrain = TerrainInitEx(
-        world->level_idx, &world->giz_buffer, world->giz_buffer_end, 0,
-        world->config_file, world->current_gscn, 0, level->max_ter_groups,
+        world->level_idx, &world->buffer_ptr.addr, world->buffer_end.void_ptr,
+        0, world->config_file, world->current_gscn, 0, level->max_ter_groups,
         level->max_ter_groups, level->max_ter_platforms);
   }
 }
@@ -622,7 +521,7 @@ void LoadTerrainFile(WORLDINFO *world) {
 i32 edgraLoadPage(char *path, nugscn_s *scene, void *terrain, variptr_u *buffer,
                   void **buffer_end);
 
-void LoadGrassFile(WORLDINFO *world) {
+void LoadGrassFile(WORLDINFO_s *world) {
   char path[256];
 
   world->page_grass = -1;
@@ -631,7 +530,7 @@ void LoadGrassFile(WORLDINFO *world) {
     if (NuFileExists(path)) {
       world->page_grass = edgraLoadPage(
           path, (nugscn_s *)world->current_gscn, world->terrain,
-          (variptr_u *)&world->giz_buffer, &world->giz_buffer_end);
+          (variptr_u *)&world->buffer_ptr.addr, &world->buffer_end.void_ptr);
     }
   }
 }
@@ -734,14 +633,14 @@ extern LEVELDATA_s *TITLES_LDATA;
 extern int g_unk009cae34;
 extern int g_unk00940f40;
 
-void WorldInfo_Init(WORLDINFO *);
-void WorldInfo_Dump(WORLDINFO *world);
+void WorldInfo_Init(WORLDINFO_s *);
+void WorldInfo_Dump(WORLDINFO_s *world);
 
 // from saga-pc legoapi/worldinfo.cpp WorldInfo_Init
-void WorldInfo_Init(WORLDINFO *world) {
+void WorldInfo_Init(WORLDINFO_s *world) {
   i32 menu_id = -1;
   i32 menu_y = -1;
-  world->reset_flags = 0;
+  world->reset_flags_all = 0;
   g_unk00a94738 = 0.0f;
   g_unk00a9637c = 0;
   script_spline_selected = 0;
@@ -749,7 +648,7 @@ void WorldInfo_Init(WORLDINFO *world) {
     g_unk00a94738 = world->current_level->char_clip_dist;
   }
   if (g_unk009cced4 == 0) {
-    world->object_sys = g_unk009cced0;
+    world->api_object_sys = g_unk009cced0;
   }
   if ((i32)world->current_level == (int)TITLES_LDATA) {
     world->current_level->shadowtype = 2;
@@ -805,17 +704,17 @@ void WorldInfo_Init(WORLDINFO *world) {
   }
   Doors_Init(world);
   Players_InitPositions(world);
-  Obj = (GameObject_s *)(world->object_sys->objects);
-  ClearGameObjects(world->object_sys);
-  FUN_005e30f0((Unk5e30f0World *)world, &world->giz_buffer,
-               &world->giz_buffer_end);
+  Obj = (GameObject_s *)(world->api_object_sys->objects);
+  ClearGameObjects(world->api_object_sys);
+  FUN_005e30f0((Unk5e30f0World *)world, &world->buffer_ptr.addr,
+               &world->buffer_end.void_ptr);
   FUN_005edf00((BTWorld_s *)world);
   Players_Init();
   if (g_unk00a28b4c == 0) {
     NuSound3Update();
   }
   rtlResetDynamic();
-  SetPartRTLSet(world->rtl_set);
+  SetPartRTLSet((u32)world->rtl_set);
   if (g_unk00a28b4c == 0) {
     NuSound3Update();
   }
@@ -823,8 +722,8 @@ void WorldInfo_Init(WORLDINFO *world) {
   world->rooms_visible_ptr = world->rooms_visible;
   memset(world->rooms_visible, 0, sizeof(world->rooms_visible));
   FUN_005f98d0((char *)world);
-  void (*init_fn)(WORLDINFO *) =
-      (void (*)(WORLDINFO *))world->current_level->fns[1];
+  void (*init_fn)(WORLDINFO_s *) =
+      (void (*)(WORLDINFO_s *))world->current_level->fns[1];
   if (init_fn != NULL) {
     init_fn(world);
   }
@@ -866,10 +765,10 @@ void WorldInfo_Init(WORLDINFO *world) {
   g_unk009c5a58 = 1;
   InitGameObjectLights();
   world->belt_active = 1;
-  world->unk5380 = 0.0f;
-  world->unk5384 = 0.0f;
-  world->unk5388 = 0.0f;
-  world->unk538c = 1.0f;
+  world->light_ambient.x = 0.0f;
+  world->light_ambient.y = 0.0f;
+  world->light_ambient.z = 0.0f;
+  world->light_scale = 1.0f;
   if ((*(void (*(*))(WORLDINFO_s *))&g_unk00abe17c) != NULL) {
     (*(void (*(*))(WORLDINFO_s *))&g_unk00abe17c)(world);
   }
@@ -880,8 +779,8 @@ void WorldInfo_Init(WORLDINFO *world) {
 }
 
 // from saga-pc legoapi/worldinfo.cpp WorldInfo_Dump
-void WorldInfo_Dump(WORLDINFO *world) {
-  if (world->unk110 == 0) {
+void WorldInfo_Dump(WORLDINFO_s *world) {
+  if (world->f110 == 0) {
     return;
   }
   if (CustomiserEntryLoaded((CustomiserOwnerView *)world)) {
@@ -889,8 +788,8 @@ void WorldInfo_Dump(WORLDINFO *world) {
   }
   InteractiveDisplayManager::DumpLevel(world);
   if (world->current_level != NULL) {
-    void (*dump_fn)(WORLDINFO *) =
-        (void (*)(WORLDINFO *))world->current_level->fns[9];
+    void (*dump_fn)(WORLDINFO_s *) =
+        (void (*)(WORLDINFO_s *))world->current_level->fns[9];
     if (dump_fn != NULL) {
       dump_fn(world);
     }
@@ -953,15 +852,15 @@ void WorldInfo_Dump(WORLDINFO *world) {
     NuGScnRemove((nugscn_s *)world->current_gscn);
     world->current_gscn = NULL;
   }
-  if (world->unk148 != NULL) {
-    NuGScnRemove((nugscn_s *)world->unk148);
-    world->unk148 = NULL;
+  if (world->scn148 != NULL) {
+    NuGScnRemove((nugscn_s *)world->scn148);
+    world->scn148 = NULL;
   }
-  if (world->unk144 != NULL) {
-    NuGScnRemove((nugscn_s *)world->unk144);
-    world->unk144 = NULL;
+  if (world->scn144 != NULL) {
+    NuGScnRemove((nugscn_s *)world->scn144);
+    world->scn144 = NULL;
   }
-  world->unk110 = 0;
+  world->f110 = 0;
 }
 
 // from saga-pc legoapi/worldinfo.cpp
@@ -973,24 +872,24 @@ void WorldInfo_Activate(void) {
 }
 
 // from saga-pc legoapi/worldinfo.cpp WorldInfo_Reset
-i32 FUN_005c9620(WORLDINFO *world, i32 level_index) {
+i32 FUN_005c9620(WORLDINFO_s *world, i32 level_index) {
   if (world->loaded != 0 && world->level_idx == level_index &&
       LDataList[level_index].area_index != -1 && g_unk009cae34 == 0) {
     return 0;
   }
   WorldInfo_Dump(world);
   if (g_unk009cae34 != 0) {
-    WORLDINFO *other = world == &WorldInfo[0] ? &WorldInfo[1] : &WorldInfo[0];
+    WORLDINFO_s *other = world == &WorldInfo[0] ? &WorldInfo[1] : &WorldInfo[0];
     if (other->loaded != 0 && other->level_idx == level_index) {
       WorldInfo_Dump(other);
     }
   }
-  u32 start = world->buffer_start;
-  void *end = world->giz_buffer_end;
+  u32 start = world->buffer_start.addr;
+  void *end = world->buffer_end.void_ptr;
   memset(world, 0, sizeof(*world));
-  world->giz_buffer_end = end;
-  world->buffer_start = start;
-  world->giz_buffer = start;
+  world->buffer_end.void_ptr = end;
+  world->buffer_start.addr = start;
+  world->buffer_ptr.addr = start;
   i32 buffer_size = (i32)end - (i32)start;
   if (buffer_size > 0) {
     memset((void *)start, 0, buffer_size);
@@ -1016,9 +915,9 @@ i32 FUN_005c9620(WORLDINFO *world, i32 level_index) {
     } else {
       world->level_progress = NULL;
     }
-    NuStrCpy(world->name, "levels\\");
-    NuStrCat(world->name, world->current_level->dir);
-    NuStrCpy(world->config_file, world->name);
+    NuStrCpy(world->dir, "levels\\");
+    NuStrCat(world->dir, world->current_level->dir);
+    NuStrCpy(world->config_file, world->dir);
     NuStrCat(world->config_file, "\\");
     NuStrCat(world->config_file, world->current_level->name);
     ResetLevSfx(world);
@@ -1073,18 +972,18 @@ MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 struct BGPROCREQ *bgPostRequest(void *fn, void *param, void *data, int size);
 void Unk_00719d90Set(i32 v);
 
-void FUN_005c9920(WorldView005c9920 *w) {
+void FUN_005c9920(WORLDINFO_s *w) {
   if (g_unk009cac38 != 0 || g_unk00940f40 == 0) {
     return;
   }
-  AreaView005c9920 *area = w->area;
+  AREADATA_s *area = w->area;
   if (area == NULL) {
     return;
   }
   if ((area->flags & 8) != 0) {
     return;
   }
-  if (FUN_005fa160(area->area) == 0) {
+  if (FUN_005fa160(area->index) == 0) {
     return;
   }
   if (NewLData != 0) {
@@ -1093,17 +992,16 @@ void FUN_005c9920(WorldView005c9920 *w) {
   if (Mission_Active(NULL) != NULL) {
     return;
   }
-  if ((w->level->flags & 0x1000000) != 0 && g_unk00acb6d8 != 0) {
+  if ((w->current_level->flags & 0x1000000) != 0 && g_unk00acb6d8 != 0) {
     return;
   }
   g_unk0096089c = -1;
   if (g_unk00ab39e4 == 0) {
-    g_unk0096089c = FUN_005c8410((WORLDINFO *)w);
+    g_unk0096089c = FUN_005c8410(w);
   }
   if (g_unk00ab39d0.current == -1 && bgGetProcActive() == 0 &&
-      g_unk0096089c != -1 &&
-      g_unk0096089c != WorldInfo_OtherLevel((WORLDINFO *)w) &&
-      ((LDataView005c9920 *)LDataList)[g_unk0096089c].area == w->unk124) {
+      g_unk0096089c != -1 && g_unk0096089c != WorldInfo_OtherLevel(w) &&
+      LDataList[g_unk0096089c].area_index == w->area_index) {
     g_unk00ab39d0.timer = 0.0f;
     g_unk00ab39d0.current = g_unk0096089c;
     g_unk00ab39d0.target = g_unk0096089c;
@@ -1113,7 +1011,7 @@ void FUN_005c9920(WorldView005c9920 *w) {
   }
   if (g_unk00ab39d0.current != -1 && bgGetProcActive() != 0 &&
       g_unk0096089c != -1 && g_unk0096089c != g_unk00ab39d0.current &&
-      ((LDataView005c9920 *)LDataList)[g_unk0096089c].area == w->unk124) {
+      LDataList[g_unk0096089c].area_index == w->area_index) {
     Unk_00719d90Set(1);
     g_unk00ab39d0.abort = 1;
   }

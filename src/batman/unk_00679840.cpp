@@ -2,6 +2,7 @@
 // parse_worldmap_end .. parse_mapimageaspectratio, LoadSettings),
 // 0x679840..0x679c6c.
 
+#include "../gameapi/area_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
@@ -40,15 +41,6 @@ void NuFParDestroy(NUFPAR *parser);
 void Unk_00678b90(char *name); // empty in the release build
 
 // Raw view of AREADATA_s.
-struct WMAREA_s {
-  u8 pad00[0x40];
-  char name[0x3c]; // 0x40
-  u32 flags;       // 0x7c
-  u8 pad80[0x84 - 0x80];
-  u8 id; // 0x84
-  u8 pad85[0x8e - 0x85];
-  i8 b8e; // 0x8e
-};
 
 // Mac: class VuVec. UpdatePointer 0x679e40 needs Length and operator* spelled
 // this way, which the shared VuVec cannot have, so it has its own name here.
@@ -95,18 +87,18 @@ struct __declspec(align(16)) VuVec {
 struct WorldMapLocation {
   WorldMapLocation &operator=(const WorldMapLocation &o);
 
-  VuVec pos;      // 0x00
-  VuVec v10;      // 0x10
-  WMAREA_s *area; // 0x20
-  f32 f24;        // 0x24
-  i32 type;       // 0x28, 2 = not on the path
-  i32 i2c;        // 0x2c
-  i32 open;       // 0x30
-  i32 complete;   // 0x34
-  i32 id;         // 0x38
-  f32 scale;      // 0x3c
-  i32 scaling;    // 0x40
-  i32 i44;        // 0x44
+  VuVec pos;        // 0x00
+  VuVec v10;        // 0x10
+  AREADATA_s *area; // 0x20
+  f32 f24;          // 0x24
+  i32 type;         // 0x28, 2 = not on the path
+  i32 i2c;          // 0x2c
+  i32 open;         // 0x30
+  i32 complete;     // 0x34
+  i32 id;           // 0x38
+  f32 scale;        // 0x3c
+  i32 scaling;      // 0x40
+  i32 i44;          // 0x44
 };
 
 struct WMCOLOUR_s {
@@ -133,7 +125,7 @@ public:
   static void parse_worldmap_start(NUFPAR *fp);
   i32 GetLocationId(int id) const;
   i32 GetLocationId(char *name) const;
-  WorldMapLocation *GetLocation(WMAREA_s const *area);
+  WorldMapLocation *GetLocation(AREADATA_s const *area);
   i32 GetLastCompletedLocationId() const;
   void GetBounds(VuVec *mn, VuVec *mx);
   void SetAreaOpenComplete(i32 area_id, i32 open, i32 complete);
@@ -201,14 +193,14 @@ public:
   i32 i924;         // 0x924
   i32 location_idx; // 0x928
   u8 pad92c[0x930 - 0x92c];
-  VuVec v930;            // 0x930
-  VuVec v940;            // 0x940
-  i32 i950;              // 0x950, hovered location index
-  WMAREA_s *hover_area;  // 0x954
-  nugscn_s *scene;       // 0x958
-  void *pointer_mtls[3]; // 0x95c
-  void *p968[3];         // 0x968
-  void *material;        // 0x974
+  VuVec v930;             // 0x930
+  VuVec v940;             // 0x940
+  i32 i950;               // 0x950, hovered location index
+  AREADATA_s *hover_area; // 0x954
+  nugscn_s *scene;        // 0x958
+  void *pointer_mtls[3];  // 0x95c
+  void *p968[3];          // 0x968
+  void *material;         // 0x974
 };
 
 static WorldMapBase *pCurrentLoadDataMap; // Mac: local bss
@@ -316,7 +308,7 @@ f32 Unk_00678df0_s::Get() { return value; }
 
 void WorldMapBase::SetAreaOpenComplete(i32 area_id, i32 open, i32 complete) {
   for (i32 i = 0; i < location_count; i++) {
-    if (locations[i].area != 0 && locations[i].area->id == area_id) {
+    if (locations[i].area != 0 && locations[i].area->index == area_id) {
       locations[i].complete = complete;
       locations[i].open = open;
     }
@@ -487,7 +479,7 @@ void WorldMapBase::UpdateLocationNodesScale(f32 dt, i32 reset) {
   }
 }
 
-WorldMapLocation *WorldMapBase::GetLocation(WMAREA_s const *area) {
+WorldMapLocation *WorldMapBase::GetLocation(AREADATA_s const *area) {
   if (area == 0)
     return 0;
   for (u32 i = 0; i < (u32)location_count; i++) {
@@ -497,12 +489,12 @@ WorldMapLocation *WorldMapBase::GetLocation(WMAREA_s const *area) {
   return 0;
 }
 
-i32 IsBonusArea(WMAREA_s *area) {
+i32 IsBonusArea(AREADATA_s *area) {
   if (area->flags & 4)
     return 1;
   if (area->flags & 0x40)
     return 0;
-  return area->b8e < 0;
+  return area->episode_index < 0;
 }
 
 i32 WorldMapBase::GetLocationId(int id) const {
@@ -515,7 +507,7 @@ i32 WorldMapBase::GetLocationId(int id) const {
 
 i32 WorldMapBase::GetLocationId(char *name) const {
   for (i32 i = 0; i < location_count; i++) {
-    if (locations[i].area != 0 && NuStrICmp(name, locations[i].area->name) == 0)
+    if (locations[i].area != 0 && NuStrICmp(name, locations[i].area->file) == 0)
       return i;
   }
   return -1;
@@ -906,7 +898,7 @@ void WorldMapBase::parse_location(NUFPAR *fp) {
       loc->v10.y = NuFParGetFloat(fp);
     } else if (NuStrICmp(fp->word_buf, "levelfilename") == 0 &&
                NuFParGetWord(fp) != 0) {
-      loc->area = (WMAREA_s *)Area_FindByName(fp->word_buf, 0);
+      loc->area = Area_FindByName(fp->word_buf, 0);
       if (loc->area != 0 && (loc->area->flags & 0x40) != 0)
         info->cur = info->count - 1;
     } else if (NuStrICmp(fp->word_buf, "levelloadtime") == 0) {

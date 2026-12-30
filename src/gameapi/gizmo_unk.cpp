@@ -872,7 +872,7 @@ void LoadGizmoSys(GIZMOSYS_s *gizmo_sys, void *world, char *config_file) {
 void ResetGizFlowPointers(struct GIZFLOW *system);
 
 // from saga legoapi/gizmo/base/gizmo_sys.cpp
-void GizmoSysAddGizmos(GIZMOSYS_s *gizmo_sys, GIZFLOW_s *giz_flow,
+void GizmoSysAddGizmos(GIZMOSYS_s *gizmo_sys, GIZFLOW *giz_flow,
                        WORLDINFO_s *world) {
   if (gizmotypes != NULL && gizmo_sys != NULL) {
     GIZMOTYPE *type = gizmotypes->types;

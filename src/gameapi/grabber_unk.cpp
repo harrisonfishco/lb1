@@ -26,7 +26,6 @@
 #include "climb_unk.h"
 #include "gameanim_unk.h"
 #include "gameapi_types.h"
-#include "gamecamera_unk.h"
 #include "gamecharacterdata_unk.h"
 #include "gameobject_unk.h"
 #include "gamepads_unk.h"

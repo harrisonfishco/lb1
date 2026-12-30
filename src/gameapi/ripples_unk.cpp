@@ -56,8 +56,7 @@ struct RIPPLE_NODE {
   RIPPLE_NODE *previous; // 0x7c
 };
 void Unk_00657110(void);
-struct ParserView;
-void ParseHiddenSpecial(ParserView *parser);
+void ParseHiddenSpecial(struct nufpar_s *parser);
 void LMC_AddCutSceneStrike(NUFPAR *parser);
 
 char *RippleEffectNames[2] = {"watereffect", "forcefield"};

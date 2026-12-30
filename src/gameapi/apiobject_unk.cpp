@@ -2,6 +2,7 @@
 // legoapi/items/base/apiobject.cpp; Batman file name unproven.
 
 #include "../batman/move_unk.h"
+#include "../batman/worldapiobjsys_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
@@ -87,16 +88,6 @@ u32 AnimFlags(CHARACTERMODEL_s *model, i32 animation) {
 void SetAnimBlendMode(i32 mode) { AnimBlendMode = mode; }
 
 i32 GetAnimBlendMode(void) { return AnimBlendMode; }
-
-struct APIOBJECTSYS_s {
-  u32 object_size;                    // 0x00
-  APIOBJECT_s *objects;               // 0x04
-  unsigned __int64 line_of_sight[64]; // 0x08
-  i32 los_cursor_source;              // 0x208
-  i32 los_cursor_target;              // 0x20c
-  u32 los_flags;                      // 0x210
-  u32 pad214;
-};
 
 APIOBJECTSYS_s *APIObjectSysInit(i32 size, variptr_u *buf, variptr_u *buf_end) {
   APIOBJECTSYS_s *system =

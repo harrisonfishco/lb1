@@ -71,8 +71,7 @@ void APIObjectDestroy(APIOBJECTSYS_s *system, APIOBJECT_s *object);
 // Same body as the Mac AddGameObject() (APIObjectCreate, the 0x1001 flags,
 // the 2000000 heights, the HIGHGAMEOBJECT recount).
 GameObject_s *AddGameObject() {
-  GameObject_s *object =
-      (GameObject_s *)APIObjectCreate((APIOBJECTSYS_s *)WORLD->api_object_sys);
+  GameObject_s *object = (GameObject_s *)APIObjectCreate(WORLD->api_object_sys);
   if (object != NULL) {
     object->scale = 1.0f;
     object->f152c = 1.0f;
@@ -124,8 +123,7 @@ void RemoveGameObject(GameObject_s *object, i32 unused) {
     object->dynamic_light_id = -1;
   }
   DestroySnakeBody(object);
-  APIObjectDestroy((APIOBJECTSYS_s *)WORLD->api_object_sys,
-                   (APIOBJECT_s *)object);
+  APIObjectDestroy(WORLD->api_object_sys, (APIOBJECT_s *)object);
   GameObjectsUnk005be6d0();
 }
 
@@ -1083,8 +1081,7 @@ GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position,
       continue;
     if (any_side == 0 && (object->b1fc & 0x80) &&
         !(target->flags1414 & 0x2000000) &&
-        !(((Unk_WorldApiObjSys *)WORLD->api_object_sys)
-              ->line_of_sight[object->object_id] &
+        !(WORLD->api_object_sys->line_of_sight[object->object_id] &
           ((unsigned __int64)1 << target->object_id)))
       continue;
     if (SpecialMove_VictimIgnoreAttacks(target))

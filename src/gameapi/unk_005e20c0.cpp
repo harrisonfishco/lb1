@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "ai/aipathcnxhelper_unk.h"
 #include "ai/aisys_alloc.h"
 #include "emptystring_unk.h"
 #include <string.h>
@@ -27,22 +28,7 @@ struct Unk5e22c0 {
   Unk5e22c0Inner *inner;
 };
 
-struct Unk5e2220Entry {
-  i32 id;
-  union {
-    char pad[8];
-    i32 target;
-  };
-  u8 b0c;
-  u8 b0d;
-  char pad0e[6];
-};
-struct Unk5e2220Table {
-  i16 f0;
-  i16 count;
-  Unk5e2220Entry *entries;
-};
-typedef i32 (*Unk5e2220Cb)(Unk5e2220Entry *, Unk5e22c0 *, i32, u8, u8);
+typedef i32 (*Unk5e2220Cb)(AIPATHCNXHELPER_s *, Unk5e22c0 *, i32, u8, u8);
 
 struct Unk5e20e0Buf {
   u16 count;
@@ -81,43 +67,45 @@ void AIPathCnxHelperSysReset(WORLDINFO_s *ctx, Unk5e2130Buf *b) {
   }
 }
 
-struct AIPATHCNXHELPER_s *
-AIPathCnxHelperSys_AddHelper(Unk5e2220Table *t, i32 id, u8 b, i32 c, u8 d) {
-  Unk5e2220Entry *helper = NULL;
+struct AIPATHCNXHELPER_s *AIPathCnxHelperSys_AddHelper(AIPATHCNXHELPERSYS_s *t,
+                                                       i32 id, u8 b, i32 c,
+                                                       u8 d) {
+  AIPATHCNXHELPER_s *helper = NULL;
   if (t != NULL) {
-    if (t->count < t->f0 && id != 0) {
-      Unk5e2220Entry *existing = t->entries;
+    if (t->count < t->max && id != 0) {
+      AIPATHCNXHELPER_s *existing = t->helpers;
       i32 index;
       for (index = 0; index < t->count; ++index, ++existing) {
-        if (existing->id == id && d == existing->b0d && c == existing->target) {
+        if (existing->id == id && d == existing->type &&
+            c == existing->target) {
           if (existing->b0c != b) {
             existing->b0c = 0xff;
           }
-          return (struct AIPATHCNXHELPER_s *)existing;
+          return existing;
         }
       }
-      helper = &t->entries[t->count];
+      helper = &t->helpers[t->count];
       t->count++;
       helper->id = id;
       helper->b0c = b;
       helper->target = c;
-      helper->b0d = d;
+      helper->type = d;
     }
   }
-  return (struct AIPATHCNXHELPER_s *)helper;
+  return helper;
 }
 
-struct Ai445Entry *FUN_005e2220(Unk5e2220Table *t, struct Ai445Obj *p_, i32 id,
-                                u8 a, u8 b, Unk5e2220Cb cb) {
+struct Ai445Entry *FUN_005e2220(AIPATHCNXHELPERSYS_s *t, struct Ai445Obj *p_,
+                                i32 id, u8 a, u8 b, Unk5e2220Cb cb) {
   Unk5e22c0 *p = (Unk5e22c0 *)p_;
   if (id == 0 && p != 0) {
     id = p->f3ec;
     a = p->f3f0;
   }
   if (t != 0 && id != 0) {
-    Unk5e2220Entry *e = t->entries;
+    AIPATHCNXHELPER_s *e = t->helpers;
     for (i32 i = 0; i < t->count; i++, e++) {
-      if (e->id == id && (e->b0c == 0xff || e->b0c == a) && b == e->b0d) {
+      if (e->id == id && (e->b0c == 0xff || e->b0c == a) && b == e->type) {
         if (cb == 0 || !cb(e, p, id, a, b))
           return (struct Ai445Entry *)e;
       }

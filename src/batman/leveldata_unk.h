@@ -24,7 +24,7 @@ typedef struct LEVELDATA_s {
   i16 music_other_index;     // 0xa6
   u8 mipmapmode;             // 0xa8
   u8 blobshadow_alpha;       // 0xa9
-  char dfs_mode;             // 0xaa
+  i8 episode_index;          // 0xaa
   i8 area_index;             // 0xab
   f32 cam_tilt;              // 0xac
   f32 hover_height;          // 0xb0

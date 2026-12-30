@@ -19,6 +19,7 @@
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_api.h"
+#include "ai/aipathcnxhelper_unk.h"
 #include "gamecamera_unk.h"
 #include <math.h>
 #include <stddef.h>
@@ -1208,7 +1209,7 @@ struct Unk5e1f10World {
   u8 pad0[0x2bf8];
   Unk5e1f10Ai *ai;
   u8 pad2bfc[0x4784 - 0x2bfc];
-  struct Unk5e2220Table *tbl4784;
+  struct AIPATHCNXHELPERSYS_s *tbl4784;
 };
 struct Unk5e1f10Link {
   u8 pad0[0x10];
@@ -1216,23 +1217,15 @@ struct Unk5e1f10Link {
   u8 a11;
   u16 angle12;
 };
-struct Unk5e2220Entry {
-  i32 id;
-  i32 f4;
-  i32 f8;
-  u8 b0c;
-  u8 b0d;
-  u8 b0e;
-  u8 pad0f;
-};
-struct Unk5e2220Table;
 struct Unk5e22c0;
-typedef i32 (*Unk5e2220Cb)(Unk5e2220Entry *, Unk5e22c0 *, i32, u8, u8);
-struct Ai445Entry *
-FUN_005e2220(Unk5e2220Table *t, struct Ai445Obj *p_, i32 id, u8 a, u8 b,
-             i32 (*)(struct Unk5e2220Entry *, struct Unk5e22c0 *, i32, u8, u8));
-struct AIPATHCNXHELPER_s *
-AIPathCnxHelperSys_AddHelper(Unk5e2220Table *t, i32 id, u8 b, i32 c, u8 d);
+typedef i32 (*Unk5e2220Cb)(AIPATHCNXHELPER_s *, Unk5e22c0 *, i32, u8, u8);
+struct Ai445Entry *FUN_005e2220(AIPATHCNXHELPERSYS_s *t, struct Ai445Obj *p_,
+                                i32 id, u8 a, u8 b,
+                                i32 (*)(struct AIPATHCNXHELPER_s *,
+                                        struct Unk5e22c0 *, i32, u8, u8));
+struct AIPATHCNXHELPER_s *AIPathCnxHelperSys_AddHelper(AIPATHCNXHELPERSYS_s *t,
+                                                       i32 id, u8 b, i32 c,
+                                                       u8 d);
 i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out,
                       i32 *d, i32 *e, i32 f);
 
@@ -1242,7 +1235,7 @@ void AddLedgeHelper(WORLDINFO_s *world_, Unk5e1f10Link *link, i32 id, i32 a,
   f32 pos[3], dir[3], c[3];
   i32 angle;
   Unk5e1f10Node *nodes, *n1, *n0;
-  Unk5e2220Entry *e;
+  AIPATHCNXHELPER_s *e;
   if (link != 0) {
     nodes = world->ai->mid->tbl->nodes;
     n0 = &nodes[link->a10];
@@ -1268,12 +1261,12 @@ void AddLedgeHelper(WORLDINFO_s *world_, Unk5e1f10Link *link, i32 id, i32 a,
       if (hit != 0 && RotDiff(link->angle12, (u16)angle) < 0)
         mode = 1;
     }
-    e = (Unk5e2220Entry *)FUN_005e2220(world->tbl4784, 0, (i32)link, id,
-                                       g_unk00961664, 0);
-    if (e != 0 || (e = (Unk5e2220Entry *)AIPathCnxHelperSys_AddHelper(
+    e = (AIPATHCNXHELPER_s *)FUN_005e2220(world->tbl4784, 0, (i32)link, id,
+                                          g_unk00961664, 0);
+    if (e != 0 || (e = (AIPATHCNXHELPER_s *)AIPathCnxHelperSys_AddHelper(
                        world->tbl4784, (i32)link, id, a, g_unk00961664)) != 0) {
-      e->b0e = (u8)mode;
-      e->f4 = a;
+      e->mode = (u8)mode;
+      e->target = a;
       e->f8 = b;
     }
   }

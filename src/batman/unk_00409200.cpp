@@ -620,7 +620,7 @@ void FUN_0040a6b0(char *a, char *objs) {
   WORLDINFO_s *world = (WORLDINFO_s *)a;
   AITRIGGERSET_s *system = (AITRIGGERSET_s *)objs;
   AITRIGGERSET_s *groups[32] = {0};
-  GIZFLOW_s *flow;
+  GIZFLOW *flow;
   FLOWBOX *box;
   FlowBoxData0040a6b0 *data;
   AITRIGGERSET_s *set;
