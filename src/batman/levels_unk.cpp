@@ -12,8 +12,8 @@ struct AIPATH_s;
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gizmoblowup_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
+#include "../gameapi/menu_unk.h"
 #include "../gameapi/menuinfo_unk.h"
-#include "../gameapi/menuview_unk.h"
 #include "../gameapi/splinepos_unk.h"
 #include "../gameapi/streamstate_unk.h"
 #include "../gameapi/timer_unk.h"
@@ -35,6 +35,7 @@ struct AIPATH_s;
 #include "interactivedisplaymanager_unk.h"
 #include "leveldata_unk.h"
 #include "levels_types_unk.h"
+#include "shopmenu_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
@@ -366,26 +367,6 @@ void Unk00513130::Update(f32 x) {
   }
 }
 
-struct SHOPMENU_s {
-  void Init(WORLDINFO_s *world, i32 n, i32 value);
-  void SetIcon(i32 index, void *icon) { icons[index] = icon; }
-  void ResetScroll() {
-    f1c = 1.0f;
-    f8 = 0.0f;
-  }
-
-  void **icons; // 0x00
-  i32 count;    // 0x04
-  f32 f8;       // 0x08
-  u32 padc;
-  f32 *sizes; // 0x10, per icon
-  u32 pad14;
-  f32 f18;      // 0x18
-  f32 f1c;      // 0x1c
-  i32 selected; // 0x20
-  u32 pad24;
-};
-
 void NuGScnRemove(nugscn_s *scene);
 
 class ShopComputer : public InteractiveDisplay {
@@ -416,17 +397,20 @@ public:
   void FUN_00515860();
   void FUN_005160a0();
   void FUN_00515dd0();
+  void FUN_00517cd0(void *arg);
+  void FUN_00517d40();
+  void FUN_00517d90();
 
-  i32 villain_mode; // 0x340
-  i32 i344;         // 0x344
-  u8 pad348[0x37c - 0x348];
-  f32 f37c;                // 0x37c
-  f32 f380;                // 0x380
-  void *mtl384;            // 0x384
-  nugscn_s *icons_scene;   // 0x388
-  SHOPMENU_s menu_data[7]; // 0x38c
-  SHOPMENU_s *menu;        // 0x4a4
-  f32 f4a8;                // 0x4a8
+  i32 villain_mode;          // 0x340
+  i32 i344;                  // 0x344
+  SeekSixAt514880 icon_seek; // 0x348
+  f32 f37c;                  // 0x37c
+  f32 f380;                  // 0x380
+  void *mtl384;              // 0x384
+  nugscn_s *icons_scene;     // 0x388
+  SHOPMENU_s menu_data[7];   // 0x38c
+  SHOPMENU_s *menu;          // 0x4a4
+  f32 f4a8;                  // 0x4a8
   u8 pad4ac[0x4b0 - 0x4ac];
   f32 f4b0; // 0x4b0
   f32 f4b4; // 0x4b4
@@ -771,7 +755,7 @@ i32 ShopComputer::IsMenuChanging() {
     return 0;
   } else if (menu == NULL) {
     return 0;
-  } else if (menu->f1c < 0.001f && menu->f8 > (f64)0.999f) {
+  } else if (menu->f1c < 0.001f && menu->fade > (f64)0.999f) {
     return 0;
   }
   return 1;
@@ -786,7 +770,8 @@ i32 ShopComputer::IsAnyMenuChanging() {
             "ShopComputer", i);
     if (shop != NULL && shop->IsInteractiveMode()) {
       SHOPMENU_s *menu = shop->menu;
-      if (menu != NULL && (!(menu->f1c < 0.001f) || !(menu->f8 > (f64)0.999f)))
+      if (menu != NULL &&
+          (!(menu->f1c < 0.001f) || !(menu->fade > (f64)0.999f)))
         return 1;
     }
   }
@@ -800,7 +785,7 @@ extern f32 g_unk00945d60[4];
 extern f32 g_unk00945df0[4];
 
 i32 ShopComputer::FUN_00515200(i32 a, char *s, i32 f) {
-  f32 depth_f = menu ? menu->f8 : 0.0f;
+  f32 depth_f = menu ? menu->fade : 0.0f;
   f32 alpha_f = depth_f;
   depth_f = depth;
   VuVec off;
@@ -1105,24 +1090,6 @@ i32 GetUnk009ccce8();
 i32 GetUnk009ccbd4();
 void NuStrCat(char *dst, const char *src);
 
-struct Unk516830Menu {
-  void *icons;
-  i32 count; // 0x04
-  f32 f8;    // 0x08
-  u8 padc[0x20 - 0xc];
-  i32 i20;  // 0x20
-  i32 mode; // 0x24
-};
-struct Unk00511b40 {
-  void Update(f32 dt);
-};
-struct FloatAt8 {
-  void SetIndex(i32 idx, i32 update_ratio);
-};
-struct SeekSixAt514880 {
-  void Update(f32 dt);
-};
-
 void ShopComputer::RenderWhiteNoise() const {
   if (white_noise > 0.001f)
     InteractiveDisplay::RenderWhiteNoise(white_noise);
@@ -1210,7 +1177,6 @@ void ShopComputer::InitializePerm(char *name, variptr_u *buf, variptr_u *end) {
 
 void ShopComputer::Update(f32 dt) {
   char *base = (char *)this;
-#define menus ((Unk516830Menu *)(base + 0x38c))
   FUN_005160a0();
   InteractiveDisplay::Update(dt);
   if (*(f32 *)(base + 0x338) == 0.0f)
@@ -1218,62 +1184,62 @@ void ShopComputer::Update(f32 dt) {
   if (IsInteractiveMode() && i344 == 0) {
     i32 hov = GetUnk009ccce8();
     if (hov >= 0) {
-      i32 cnt = menus[0].count;
-      *(i32 *)(base + 0x3ac) = hov;
-      *(i32 *)(base + 0x3ac) = cnt - 1 < hov ? cnt - 1 : hov;
-      f32 r = (f32) * (i32 *)(base + 0x3ac) / cnt;
-      *(f32 *)(base + 0x3a4) = r;
-      *(f32 *)(base + 0x3a0) = r;
+      i32 cnt = menu_data[0].count;
+      menu_data[0].selected = hov;
+      menu_data[0].selected = cnt - 1 < hov ? cnt - 1 : hov;
+      f32 r = (f32)menu_data[0].selected / cnt;
+      menu_data[0].ratio = r;
+      menu_data[0].ratio_target = r;
     }
   }
-  ((SeekSixAt514880 *)(base + 0x348))->Update(dt);
-  i32 i378 = *(i32 *)(base + 0x378);
-  f37c = SeekValF(f37c, (f32)i378, 5.0f);
+  icon_seek.Update(dt);
+  i32 icon = icon_seek.best;
+  f37c = SeekValF(f37c, (f32)icon, 5.0f);
   f32 t = IsInteractiveMode() ? 0.0f : 1.0f;
   f380 = SeekValF(f380, t, 5.0f);
-  Unk516830Menu *m = (Unk516830Menu *)menu;
+  SHOPMENU_s *m = menu;
   if (IsInteractiveMode()) {
     if (((i32 (*)())FUN_004e5960)()) {
       i32 ix = GetUnk009ccce8();
-      if ((Unk516830Menu *)menu != &menus[1] + ix) {
-        ((Unk516830Menu *)menu)->mode = 2;
-        if (!(((Unk516830Menu *)menu)->f8 > 0.001f)) {
-          menu = (SHOPMENU_s *)(&menus[1] + GetUnk009ccce8());
-          ((Unk516830Menu *)menu)->mode = 1;
+      if (menu != &menu_data[1] + ix) {
+        menu->state = 2;
+        if (!(menu->fade > 0.001f)) {
+          menu = &menu_data[1] + GetUnk009ccce8();
+          menu->state = 1;
         }
       }
     } else {
-      if ((Unk516830Menu *)menu != menus) {
-        ((Unk516830Menu *)menu)->mode = 2;
-        if (!(((Unk516830Menu *)menu)->f8 > 0.001f)) {
-          menu = (SHOPMENU_s *)menus;
-          ((Unk516830Menu *)menu)->mode = 1;
+      if (menu != menu_data) {
+        menu->state = 2;
+        if (!(menu->fade > 0.001f)) {
+          menu = menu_data;
+          menu->state = 1;
         }
-      } else if (!(((Unk516830Menu *)menu)->f8 > 0.001f)) {
-        ((Unk516830Menu *)menu)->mode = 3;
+      } else if (!(menu->fade > 0.001f)) {
+        menu->state = 3;
         i32 v;
-        if ((Unk516830Menu *)menu == menus)
+        if (menu == menu_data)
           v = GetUnk009ccce8();
         else
           v = GetUnk009ccbd4();
-        ((FloatAt8 *)menu)->SetIndex(v, 1);
+        menu->SetIndex(v, 1);
       }
     }
-    m = (Unk516830Menu *)menu;
-    if (!(m->f8 > 0.001f)) {
-      if (m->mode != 1 && m->mode != 3)
-        m->mode = 1;
+    m = menu;
+    if (!(m->fade > 0.001f)) {
+      if (m->state != 1 && m->state != 3)
+        m->state = 1;
     }
   } else {
-    ((Unk516830Menu *)menu)->mode = 4;
+    menu->state = 4;
   }
-  m = (Unk516830Menu *)menu;
-  i32 sel = (m == menus) ? g_unk009ccce8 : g_unk009ccbd4;
+  m = menu;
+  i32 sel = (m == menu_data) ? g_unk009ccce8 : g_unk009ccbd4;
   if (sel >= 0) {
-    m->i20 = sel;
-    m->i20 = m->count - 1 < sel ? m->count - 1 : sel;
+    m->selected = sel;
+    m->selected = m->count - 1 < sel ? m->count - 1 : sel;
   }
-  ((Unk00511b40 *)menu)->Update(dt);
+  menu->Update(dt);
   f32 a = ((i32 (*)())FUN_004e5960)() ? 0.3f : 0.5f;
 #ifdef LB1_GOG // GOG's steps a frame, not by dt
   f64 rate = 8.0;
@@ -1319,7 +1285,6 @@ void ShopComputer::Update(f32 dt) {
     f4dc[i] = SeekValF(f4dc[i], tgt, rate);
   }
   i344 = IsInteractiveMode() != 0;
-#undef menus
 }
 
 extern f32 g_unk0085f678;
@@ -1431,14 +1396,14 @@ void ShopComputer::FUN_00517290() {
   u32 menuIdx = GetUnk009ccce8();
   i32 flag40;
   if (IsInteractiveMode() != 0 &&
-      !(menu_data[0].f1c < 0.001f && menu_data[0].f8 > 0.999f) &&
+      !(menu_data[0].f1c < 0.001f && menu_data[0].fade > 0.999f) &&
       menuIdx <= 5) {
     flag40 = 1;
   } else {
     flag40 = 0;
   }
   i32 count = menu->count;
-  if (menu->f8 > 0.001f && count != 0) {
+  if (menu->fade > 0.001f && count != 0) {
     i32 sel = menu->selected;
     if (IsInteractiveMode() != 0 && menu == &menu_data[0]) {
       char *name = FUN_004e8a50(sel);
@@ -1446,7 +1411,7 @@ void ShopComputer::FUN_00517290() {
     }
     i32 isMenu2 = (menu == &menu_data[2]);
     i32 isMenu0 = (menu == &menu_data[0]);
-    f32 off0 = sel * (0.13f / 1.8f) - (0.13f / 1.8f) * count * menu->f18;
+    f32 off0 = sel * (0.13f / 1.8f) - (0.13f / 1.8f) * count * menu->ratio;
     for (i32 i = -4; i <= 4; i++) {
       i32 j = sel + i;
       if (j >= count) {
@@ -1497,7 +1462,7 @@ void ShopComputer::FUN_00517290() {
         }
         f32 sn = NuSinApprox(0x4000 - (i32)(e * -32768.0));
         f32 fade = 1.0f - ShopFabs(sn);
-        u8 a = (u8)(i32)(fade * 128.0 * menu->f8);
+        u8 a = (u8)(i32)(fade * 128.0 * menu->fade);
         f32 savedDepth = depth;
         u32 col = InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff, a,
                                                    (numtl_s *)mtl518, 1);
@@ -1579,67 +1544,45 @@ void ShopComputer::FUN_00517c00() {
   }
 }
 
-struct Unk517cd0Menu {
-  char pad0[8];
-  f32 f8;
-};
-struct Unk517cd0 {
-  char pad0[0x4a4];
-  Unk517cd0Menu *menu;
-  void FUN_00517cd0(void *arg);
-};
-
-void Unk517cd0::FUN_00517cd0(void *arg) {
-  f32 v = menu ? menu->f8 : 0.0f;
+void ShopComputer::FUN_00517cd0(void *arg) {
+  f32 v = menu ? menu->fade : 0.0f;
   if (arg)
-    ((ShopComputer *)this)
-        ->FUN_00516e90((i32)arg, 0.5f, 0.85f, 0.06000000238418579f, 0.008f, v);
+    FUN_00516e90((i32)arg, 0.5f, 0.85f, 0.06000000238418579f, 0.008f, v);
 }
 
-struct Unk517d90 {
-  char pad0[0x22c];
-  f32 f22c;
-  char pad230[0x4a4 - 0x230];
-  Unk517cd0Menu *menu;
-  void FUN_00517d90();
-  void FUN_00517d40();
-};
 extern char **TTab;
 i32 *GetUnk009ccca8Ptr(void);
 i32 *GetUnk009ccc48Ptr(void);
 i32 GetUnk009ccd48(void);
 
-void Unk517d90::FUN_00517d40() {
+void ShopComputer::FUN_00517d40() {
   i32 a = (i32)GetUnk009ccca8Ptr();
   char *b = (char *)GetUnk009ccc48Ptr();
-  if (GetUnk009ccd48() < 0 ||
-      ((ShopComputer *)this)->FUN_00515200(a, b, 1) != 0)
-    ((Unk517cd0 *)this)->FUN_00517cd0((void *)GetUnk009ccd48());
+  if (GetUnk009ccd48() < 0 || FUN_00515200(a, b, 1) != 0)
+    FUN_00517cd0((void *)GetUnk009ccd48());
 }
 
-void Unk517d90::FUN_00517d90() {
+void ShopComputer::FUN_00517d90() {
   if (hintsys.active_hint != 0 && hintsys.active_hint->id >= 0) {
     VuVec v;
     v.x = 0.5f;
     v.y = 0.75f;
     v.z = 0.0f;
     v.w = 1.0f;
-    f22c = (f32)(f22c + (f64)0.05f);
+    depth = (f32)(depth + (f64)0.05f);
     i32 alpha;
-    *(u8 *)&alpha = menu ? (u8)(i32)(menu->f8 * 128.0) : 0;
-    i32 r = ((InteractiveDisplay *)this)
-                ->RenderText(TTab[hintsys.active_hint->id], &v.x, 0.036000002f,
-                             0, 0x80, 0x80, 0x80, alpha, 0x38, 1);
+    *(u8 *)&alpha = menu ? (u8)(i32)(menu->fade * 128.0) : 0;
+    i32 r = RenderText(TTab[hintsys.active_hint->id], &v.x, 0.036000002f, 0,
+                       0x80, 0x80, 0x80, alpha, 0x38, 1);
     v.y = v.y - (f32)r * 0.018000001087784767;
-    ((InteractiveDisplay *)this)
-        ->RenderText(TTab[hintsys.active_hint->id], &v.x, 0.036000002f, 0, 0x80,
-                     0x80, 0x80, alpha, 0x38, 0);
+    RenderText(TTab[hintsys.active_hint->id], &v.x, 0.036000002f, 0, 0x80, 0x80,
+               0x80, alpha, 0x38, 0);
   } else {
     i32 a = (i32)GetUnk009ccca8Ptr();
     char *b = (char *)GetUnk009ccc48Ptr();
     i32 c = GetUnk009ccd48();
-    if (c < 0 || ((ShopComputer *)this)->FUN_00515200(a, b, 1) != 0)
-      ((Unk517cd0 *)this)->FUN_00517cd0((void *)GetUnk009ccd48());
+    if (c < 0 || FUN_00515200(a, b, 1) != 0)
+      FUN_00517cd0((void *)GetUnk009ccd48());
   }
 }
 
@@ -1671,7 +1614,7 @@ void ShopComputer::Render() {
       *(void **)(base + 0x4a4) != base + 0x38c) {
     switch (GetUnk009ccce8()) {
     case 0:
-      ((Unk517d90 *)this)->FUN_00517d90();
+      FUN_00517d90();
       break;
     case 3:
       FUN_00517c00();
@@ -1682,7 +1625,7 @@ void ShopComputer::Render() {
     case 1:
     case 2:
     case 5:
-      ((Unk517d90 *)this)->FUN_00517d40();
+      FUN_00517d40();
     }
   }
   if (villain_mode == 0) {

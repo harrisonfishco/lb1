@@ -725,11 +725,7 @@ i32 Unk009cb0e0 = 0;
 i32 g_unk009cb0e4 = 0;
 i32 Unk009cb0ec = 0;
 u16 g_9cb118 = 0;
-struct APICHARACTERMODELLIST { // size 0x4
-  i16 model_id;                // 0x0
-  i16 unknown_02;              // 0x2
-};
-APICHARACTERMODELLIST NetFreePlayModelList[49] = {0};
+APICHARACTERMODELLIST_s NetFreePlayModelList[49] = {0};
 
 struct PART_s;
 struct ANIMPACKET_s;
@@ -9203,10 +9199,11 @@ void PartStop_Poo(PART_s *part) {
 }
 
 i32 Cheat_IsOn(CHEAT_s *cheat);
-void *AddGameMessage(char *text, nuvec_s *position, float scale,
-                     nuvec_s *target_position, float target_scale,
-                     unsigned char red, unsigned char green, unsigned char blue,
-                     u32 flags, float duration);
+struct GAMEMESSAGE_s *AddGameMessage(char *text, nuvec_s *position, float scale,
+                                     nuvec_s *target_position,
+                                     float target_scale, unsigned char red,
+                                     unsigned char green, unsigned char blue,
+                                     u32 flags, float duration);
 
 struct Unk4cd9a0Ent {
   char pad0[0x12c];
@@ -9452,10 +9449,10 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void HitRumble(GameObject_s *object);
 
 struct GAMECAMERA_s;
-struct CollectEntry_s;
+struct COLLECTID;
 struct EXPLOSION;
 extern f32 AreaPickupScale;
-i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count);
+i32 InCollectList_Index(i32 id, COLLECTID *list, i32 count);
 EXPLOSION *AddExplosion(nuvec_s *position, f32 radius, f32 strength,
                         GameObject_s *object, i32 a, i32 flags, i32 b);
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 a);
@@ -10874,7 +10871,7 @@ void SeekRotToFacing(struct RotSeekView *o);
 void SeekRotToBack(struct RotSeekView *o);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 i32 NuAtan2D(f32 dx, f32 dy);
-void *FUN_00601460(struct Unk00601460 *p, struct Unk00601460Mtx *out);
+nuvec_s *FUN_00601460(struct GRABBERSYS_s *p, struct numtx_s *out);
 i32 FaceOpponent(GameObject_s *object, nuvec_s *position);
 i32 FUN_004f4280(char *obj);
 void GizGetBuildItPlayerPos(GameObject_s *player, nuvec_s *position,
@@ -11165,8 +11162,8 @@ void FUN_004d1100(GameObject_s *object) {
           }
         }
       } else {
-        focus = (nuvec_s *)FUN_00601460(
-            (struct Unk00601460 *)WORLD_4D1100->grabber, NULL);
+        focus =
+            FUN_00601460((struct GRABBERSYS_s *)WORLD_4D1100->grabber, NULL);
         object->movement_facing_angle =
             NuAtan2D(focus->x - object->collision_position.x,
                      focus->z - object->collision_position.z);
@@ -13613,8 +13610,8 @@ u16 TurnRot(u16 current, u16 target, i32 rate, i32 *difference);
 
 i32 FUN_00631c30(GameObject_s *o);
 
-struct CollectEntry_s;
-i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count);
+struct COLLECTID;
+i32 InCollectList_Index(i32 id, COLLECTID *list, i32 count);
 struct EXPLOSION;
 EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
                         GameObject_s *object, i32 effect, i32 flags, i32 b);
@@ -14279,7 +14276,7 @@ void FUN_00423780(char *obj, i32 flag);
 i32 GetUnk5f10c0(struct Unk5f10c0View *p);
 __int64 GetUnk5f10f0(GameObject_s *p_);
 struct PLAYERITEM_s *FUN_005f1260(GameObject_s *obj, u64 mask);
-void FUN_005f25e0(struct Unk005f25e0Msg *message, nuvec_s *position, f32 scale);
+void FUN_005f25e0(struct GAMEMESSAGE_s *message, nuvec_s *position, f32 scale);
 
 #define SHOOT_CONFIG (*(char **)(OF(char *, 0x54) + 0x24))
 #define SHOOT_HAS_ANIM(anim)                                                   \
@@ -14731,7 +14728,7 @@ weapon_in:
             (u8 *)AddGameMessage("X", (nuvec_s *)(blowup + 0x58), 2.0f, NULL,
                                  0.0f, 0xff, 0xff, 0xff, 0x10c7, 0.0f);
         if (message != NULL) {
-          *(void (**)(Unk005f25e0Msg *, nuvec_s *, f32))(message + 0x110) =
+          *(void (**)(GAMEMESSAGE_s *, nuvec_s *, f32))(message + 0x110) =
               FUN_005f25e0;
           if (OF(i8, 0x24c) == 0 || OF(i8, 0x24c) == 1) {
             message[0xf4] = ((u8(*)[3])g_unk00960694)[OF(i8, 0x24c)][0];

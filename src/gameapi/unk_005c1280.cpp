@@ -181,7 +181,7 @@ void Players_InitPositions(WORLDINFO_s *world) {
       i32 area;
       i32 episode;
       if ((ADataList[g_unk00aca34c].flags & 4) != 0 &&
-          (episode = (i8)ADataList[g_unk00aca34c].episode_index) != -1) {
+          (episode = ADataList[g_unk00aca34c].episode_index) != -1) {
         area = FUN_00648d80(&EDataList[episode], 5, 5);
         if (area == -1) {
           area = g_unk00aca34c;
@@ -699,8 +699,8 @@ struct Unk631c30Obj;
 i32 FUN_00631c30(Unk631c30Obj *o);
 i32 GetUnk0093618c(void);
 void Hint_SetComplete(i32 id);
-struct CollectEntry_s;
-i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count);
+struct COLLECTID;
+i32 InCollectList_Index(i32 id, COLLECTID *list, i32 count);
 i32 AreaFromMiniKitID(i32 minikitId);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused);
@@ -714,8 +714,7 @@ extern u32 g_unk0095f73c;
 extern u32 GAMEPAD_LIFT;
 extern i32 LEGOHINT_FREEPLAYTOGGLE;
 extern i32 FreePlayModelCount;
-struct APICHARACTERMODELLIST;
-extern APICHARACTERMODELLIST FreePlayModelList[];
+extern APICHARACTERMODELLIST_s FreePlayModelList[];
 extern i32 BonusArea;
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
@@ -1196,16 +1195,11 @@ void Players_UpdateHitPoints(void) {
   }
 }
 
-struct GAMEMESSAGE_s {
-  u8 pad000[0x101];
-  i8 player; // 0x101, 0/1 = that player's pad, else all players
-};
-
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 flags);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 flags);
 
 void LoseHP_EndDelay(GAMEMESSAGE_s *message) {
-  i8 player = message->player;
+  i8 player = message->player_index;
   if (player != 0 && player != 1)
     NewRumbleAllPlayers(0.0f, 0.0f, 1, 0);
   else

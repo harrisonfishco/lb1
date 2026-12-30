@@ -410,9 +410,10 @@ void AddVariableShotDebrisEffectTimed3(i32 effect, NUVEC *position,
                                        NUVEC *momentum, i32 count, f32 time,
                                        NUMTX *emitter_orientation,
                                        NUMTX *particle_orientation);
-extern void *AddGameMessage(char *text, nuvec_s *position, f32 scale,
-                            nuvec_s *target_position, f32 target_scale, u8 red,
-                            u8 green, u8 blue, u32 flags, f32 duration);
+extern struct GAMEMESSAGE_s *AddGameMessage(char *text, nuvec_s *position,
+                                            f32 scale, nuvec_s *target_position,
+                                            f32 target_scale, u8 red, u8 green,
+                                            u8 blue, u32 flags, f32 duration);
 struct nucamera_s;
 extern nucamera_s *pNuCam;
 struct NURAND_s;

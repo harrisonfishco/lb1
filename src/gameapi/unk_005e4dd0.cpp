@@ -282,11 +282,6 @@ struct GameObject_s;
 void Player_ClearContext(struct GameObject_s *obj, i32 mode);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-struct HeadCharInfo {
-  u32 pad0[2];
-  u64 flags; // 0x08
-};
-struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
 extern i32 g_unk00960474;
 extern i32 g_unk0096058c;
@@ -610,7 +605,7 @@ void FUN_005e5850(GameObject_s *obj_, WORLDINFO_s *world) {
     }
     return;
   }
-  if ((((HeadCharInfo *)CInfo)[obj->character_context].flags & 0x400000) != 0) {
+  if ((CInfo[obj->character_context].flags & 0x400000) != 0) {
     return;
   }
   TUBE *t = world->tubes;

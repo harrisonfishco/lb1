@@ -15,6 +15,7 @@
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
 #include "gizmo_unk.h"
+#include "menu_unk.h"
 #include <stddef.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -36,25 +37,6 @@ typedef struct DOORSPLINE_s {
 #define DOOR_FLAG_USE_AS_START 0x8
 
 void NuPlnEqn(NUPLANE *out, NUVEC *pnt0, NUVEC *pnt1, NUVEC *pnt2);
-
-// Partial view of a menu; only the fields this file touches.
-struct MENU_s {
-  u8 pad0[0xa];
-  i16 selected_row; // 0x0a
-  u8 pad0c[2];
-  i16 first_row; // 0x0e
-  u8 pad10[2];
-  i16 last_row; // 0x12
-  u8 pad14[0x64 - 0x14];
-  i32 confirm; // 0x64
-  i32 cancel;  // 0x68
-  u8 pad6c[0x90 - 0x6c];
-  f32 scale; // 0x90
-  u8 pad94[4];
-  f32 y; // 0x98
-  u8 pad9c[0xa4 - 0x9c];
-  f32 row_step; // 0xa4
-};
 
 struct GameObject_s;
 extern GameObject_s *Player[8];
@@ -175,8 +157,7 @@ struct Unk009ca958 {
   u8 pad2801[0x2e90 - 0x2801];
 };
 
-struct GRVLevelEnt;
-extern GRVLevelEnt *LevelProgressData;
+extern struct LEVELPROGRESS_s *LevelProgressData;
 
 i32 InStory(void);
 i32 Door_DestinationLevel(DOOR_s *door);
@@ -690,15 +671,15 @@ ADDGIZMOTYPE *Door_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-void MenuDrawGotoDoor(MENU_s *menu) {
+void MenuDrawGotoDoor(menu_s *menu) {
   char text[0x80];
   i32 i;
-  menu->scale = g_unk009630d0;
-  menu->row_step =
-      (menu->last_row - menu->first_row) * MENUDY * menu->scale * 0.5;
-  menu->y = -menu->selected_row * MENUDY * menu->scale;
+  menu->item_scale = g_unk009630d0;
+  menu->centre_offset =
+      (menu->last_row - menu->first_row) * MENUDY * menu->item_scale * 0.5;
+  menu->draw_y = -menu->selected_row * MENUDY * menu->item_scale;
   for (i = 0; i < WORLD->door_count; i++) {
-    dme_sy = menu->scale;
+    dme_sy = menu->item_scale;
     NuStrCpy(text, WORLD->doors[i].name);
     if ((u16)WORLD->doors[i].level != 0xffff &&
         WORLD->doors[i].level != WORLD->level_idx) {
@@ -917,8 +898,8 @@ void Doors_Check(WORLDINFO_s *world, GameObject_s *object) {
   }
 }
 
-void FUN_006161c0(MENU_s *menu) {
-  if (menu->confirm != 0) {
+void FUN_006161c0(menu_s *menu) {
+  if (menu->confirm_pressed != 0) {
     DOOR_s *door = &WORLD->doors[menu->selected_row - menu->first_row];
     if (door->flags & 0x20) {
       if (Paused != 0 && pause_i_pad != -1 && Player[pause_i_pad] != NULL) {
@@ -931,7 +912,7 @@ void FUN_006161c0(MENU_s *menu) {
     } else {
       FUN_006158f0(WORLD, door, NULL, 1);
     }
-  } else if (menu->cancel != 0) {
+  } else if (menu->cancel_pressed != 0) {
     BackupMenu();
   }
 }

@@ -30,9 +30,11 @@ typedef struct AREASAVE_s {
   u8 done[2];
   u8 pad2;
   u8 area_complete;
-  u8 pad_0x4[0x2];
+  u8 minikit_order; // the how manieth complete one
+  u8 minikit_count;
   u8 minikit_complete;
-  u8 pad_0x7[0x5];
+  u8 flags7;                // bit 2: the hub's minikit was bought
+  f32 challenge_trial_time; // 0x08
 } AREASAVE_s;
 
 typedef struct COINPACKET_s {
@@ -43,26 +45,6 @@ typedef struct COINPACKET_s {
   u8 field_0xb;           // 0x0b
   f32 double_score_timer; // 0x0c
 } COINPACKET;
-
-struct COLLECTID {              // size 0x1c
-  i16 id;                       // 0x00
-  u8 type;                      // 0x02
-  u8 area_index;                // 0x03
-  u32 price;                    // 0x04
-  u8 can_buy;                   // 0x08
-  u8 counts_towards_completion; // 0x09
-  u16 gold_bricks;              // 0x0a
-
-  union { // size 0x10
-    char cheat_code[16];
-
-    struct {               // size 0x10
-      u8 grid_reserved[8]; // 0x0c
-      f32 grid_x;          // 0x14
-      f32 grid_y;          // 0x18
-    };
-  }; // 0x0c
-};
 
 struct FADETYPE {
   i32 type;
@@ -86,7 +68,9 @@ struct GIZMOPICKUPTYPE_s {
   f32 f14;
   f32 f18;
   f32 f1c;
-  u8 pad_0x20[0xc];
+  u8 pad_0x20[0x8];
+  void (*collect)(struct WORLDINFO_s *world, struct GIZMOPICKUP_s *pickup,
+                  i32 a, struct GameObject_s *object, i32 b); // 0x28
   i16 debris;
   u8 pad_0x2e[0x6];
   f32 f34;
@@ -164,6 +148,7 @@ struct Unk5e7600Obj {
   i32 *flags;
 };
 
+#include "collection_unk.h"
 #include "edpart_unk.h"
 
 typedef struct partdebrisentry_s { // size 0x14

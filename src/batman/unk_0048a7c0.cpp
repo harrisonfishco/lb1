@@ -251,12 +251,13 @@ extern i32 (*g_unk00ab06d8)(struct GIZOBSTACLE_s *, char *, i32);
 extern void (*g_unk00ab06e4)(void *world, void *obstacle);
 
 void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b);
-void *AddGameMessage(char *text, nuvec_s *position, float scale,
-                     nuvec_s *target_position, float target_scale,
-                     unsigned char red, unsigned char green, unsigned char blue,
-                     u32 flags, float duration);
+struct GAMEMESSAGE_s *AddGameMessage(char *text, nuvec_s *position, float scale,
+                                     nuvec_s *target_position,
+                                     float target_scale, unsigned char red,
+                                     unsigned char green, unsigned char blue,
+                                     u32 flags, float duration);
 f32 NuPowCached(f32 base, f32 exponent);
-void FUN_005d4480(struct FancyView_005d4480 *v, struct nuvec_s *pos, f32 scale);
+void FUN_005d4480(struct GAMEMESSAGE_s *v, struct nuvec_s *pos, f32 scale);
 extern WORLDINFO_s *WORLD;
 extern f32 AreaPickupScale;
 extern f32 g_unk00960c94;

@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/menu_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
@@ -12,7 +13,6 @@
 #include "../gameapi/edata_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamefog_unk.h"
-#include "../gameapi/menuview_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/numath/nufloat.h"
@@ -745,7 +745,7 @@ extern GameObject_s *Player[8];
 void BackupMenu(void);
 
 // from saga-pc legoapi/text.cpp
-void MenuUpdateViewTextStrings(MENU_s *menu) {
+void MenuUpdateViewTextStrings(menu_s *menu) {
   if (menu->cancel_pressed != 0) {
     BackupMenu();
     return;
@@ -801,7 +801,7 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             void *message_box, i32 suppress_draw, i32 alpha);
 
 // from saga-pc legoapi/text.cpp
-void MenuDrawViewTextStrings(MENU_s *menu) {
+void MenuDrawViewTextStrings(menu_s *menu) {
   char text[2048];
   i32 i;
   menu->item_scale = 2.0f;

@@ -218,9 +218,9 @@ extern WORLDINFO_s *WORLD;
 extern ADDGAMEMSG AddGameMsg_Default;
 // The game message callbacks (gameapi/carrying_unk.cpp).
 struct Unk00647b60Obj;
-struct Unk00647c10Msg;
-void FUN_00647c10(Unk00647c10Msg *msg, NUVEC *pos, f32 scale);
-struct Unk00647dd0Msg;
+struct GAMEMESSAGE_s;
+void FUN_00647c10(GAMEMESSAGE_s *msg, NUVEC *pos, f32 scale);
+struct GAMEMESSAGE_s;
 extern f32 ICONX;
 extern f32 g_unk00851108;
 extern const f32 g_unk00851124;
@@ -367,7 +367,7 @@ extern f32 g_unk0096681c, g_unk00966820, g_unk00966830, g_unk0096682c;
 extern f32 DrawMiniKitTime;
 extern i32 g_unk00aca434;
 void MiniKit_Tick(Unk00647b60Obj *o);
-void MiniKit_End(Unk00647dd0Msg *message);
+void MiniKit_End(GAMEMESSAGE_s *message);
 
 // from saga-pc legogame/gizmopickup.cpp (_Pup_CollectCharKit)
 static void FUN_0048bd00(void *world, char *pickup, i32 type, char *object,
@@ -391,7 +391,7 @@ static void FUN_0048bd00(void *world, char *pickup, i32 type, char *object,
     msg.icon = 0xb1;
     msg.special = (nuhspecial_s *)&WORLD->lev_objs[0xb1].special;
     msg.tick_fn = (void (*)(GAMEMESSAGE_s *))MiniKit_Tick;
-    msg.end_fn = (void (*)(GAMEMESSAGE_s *))MiniKit_End;
+    msg.end_fn = MiniKit_End;
     msg.allow_temp = 1;
     queued = (char *)AddGameMsg(&msg);
     if (queued != 0) {
@@ -446,14 +446,6 @@ struct GAMECAMERA_s;
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, NUVEC *source);
 void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32);
 
-struct Unk48bf70Msg {
-  char pad0[0xdc];
-  u32 score;
-  char pade0[0xe6 - 0xe0];
-  u16 icon;
-  char pade8[0x101 - 0xe8];
-  i8 player_index;
-};
 struct Unk48bf70Packet {
   u32 coins;
   f32 scale;
@@ -490,7 +482,7 @@ extern i32 Arcade;
 extern f32 DoubleScoreTime;
 
 // from saga-pc legogame/gizmopickup.cpp
-void EndScoreMessage(Unk48bf70Msg *message) {
+void EndScoreMessage(GAMEMESSAGE_s *message) {
   g_unk00aca430++;
   if (CoinsGoToMainTotal()) {
     if (message->icon != 0xffff) {
@@ -597,7 +589,7 @@ void PlaySfx(char *name, nuvec_s *position);
 i32 CoinsGoToMainTotal(void);
 void ScoreMultiplier_IncrementMultiplier(GameObject_s *object, i32 amount,
                                          i32 max, f32 time);
-void GameMsg_DrawAdjustNewPos_CoinToTotal(struct Unk00636060Msg *msg);
+void GameMsg_DrawAdjustNewPos_CoinToTotal(struct GAMEMESSAGE_s *msg);
 
 void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
                              i32 type_index, i32 model_variant,
@@ -700,8 +692,7 @@ void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
     }
   }
   if (main_total) {
-    message.update_fn =
-        (void (*)(GAMEMESSAGE_s *))GameMsg_DrawAdjustNewPos_CoinToTotal;
+    message.update_fn = GameMsg_DrawAdjustNewPos_CoinToTotal;
   }
   message.scale = g_unk009437fc * AreaPickupScale;
   message.position = position;
@@ -709,7 +700,7 @@ void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
   message.target_scale = target_scale;
   message.flags = 0x2012d;
   message.duration = g_unk009652c8;
-  message.end_fn = (void (*)(GAMEMESSAGE_s *))EndScoreMessage;
+  message.end_fn = EndScoreMessage;
   AddGameMsg(&message);
   if (multiplier > 0) {
     char text[8];

@@ -24,11 +24,13 @@
 #include "fadesys_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
+#include "gamemsg_unk.h"
 #include "gameobject_unk.h"
 #include "gamepads_unk.h"
 #include "gizmoblowup_unk.h"
 #include "gizmoblowuptype_unk.h"
 #include "playeritem_unk.h"
+#include "plug_unk.h"
 #include "timer_unk.h"
 #include "unk5f1330mid_unk.h"
 #include <stddef.h>
@@ -1217,7 +1219,7 @@ void FUN_005f0720(PART_s *o, f32 dt) {
 
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 a, i32 b, i32 damage,
                       GameObject_s *obj, i32 c);
-i32 Plug_Plug(struct Unk66ebf0 *p, i32 a, i32 b);
+i32 Plug_Plug(PLUG_s *p, i32 a, i32 b);
 
 static f32 NuSinApprox(i32 angle);
 
@@ -1233,8 +1235,7 @@ void FUN_005f08a0(PART_s *o) {
         if (o->recipient != 0) {
           u32 c = PlayerItems_CombineFlags((PLAYERITEMTYPE_s *)o->item_type,
                                            &o->blowup);
-          if (Plug_Plug((struct Unk66ebf0 *)o->recipient, (i32)o->owner, c) !=
-              0) {
+          if (Plug_Plug((PLUG_s *)o->recipient, (i32)o->owner, c) != 0) {
             FUN_005edec0(&o->blowup);
             PlayerItem_ReleaseBlowup((nuvec_s *)&o->blowup, 0);
             o->flags148 &= ~1;
@@ -1662,9 +1663,8 @@ struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
 i32 RotDiff(u16 current, u16 target);
 extern "C" i32 TerrainPlatId(void);
-struct Unk66e8b0Ent *Plug_FindNearest(struct Unk66e8b0List *list, nuvec_s *pos,
-                                      f32 *out_dist, i32 filter, u32 mask,
-                                      struct Unk66e8b0Ent *only);
+PLUG_s *Plug_FindNearest(PLUGSYS_s *list, nuvec_s *pos, f32 *out_dist,
+                         i32 filter, u32 mask, PLUG_s *only);
 extern "C" i32 NewRayCastScaleYMask(nuvec_s *origin, nuvec_s *dir, f32 a, f32 b,
                                     i32 c, u32 mask);
 extern nuvec_s v001;
@@ -1710,9 +1710,8 @@ i32 FUN_005f1850(u8 *obj, i32 mask) {
   best = 16.0f;
   u32 plug = *(u16 *)(obj + 0xb52);
   if ((u16)plug != 0) {
-    p = (u8 *)Plug_FindNearest(
-        (struct Unk66e8b0List *)(*(void **)((u8 *)WORLD + 0x52f8)),
-        (nuvec_s *)(obj + 0x80), &dist, 1, plug, 0);
+    p = (u8 *)Plug_FindNearest((PLUGSYS_s *)(*(void **)((u8 *)WORLD + 0x52f8)),
+                               (nuvec_s *)(obj + 0x80), &dist, 1, plug, 0);
     if (p != 0 && !(p[0x24] & 2) && dist < 16.0f && dist > 0.74f * 0.74f) {
       dist =
           NuVecDistSqr((nuvec_s *)(p + 0x10), (nuvec_s *)(obj + 0x80), &diff);
@@ -2088,10 +2087,6 @@ struct Unk005f25e0Opts {
   char pad0[0xc];
   u8 flag; // 0xc
 };
-struct Unk005f25e0Msg {
-  char pad0[0xf4];
-  u8 r, g, b, a; // 0xf4
-};
 struct OPTIONSSAVE_s;
 extern OPTIONSSAVE_s *Game_OptionsSave;
 extern char *g_unk00a957fc;
@@ -2099,7 +2094,7 @@ extern char *g_unk00a95800;
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 
-void FUN_005f25e0(Unk005f25e0Msg *message, nuvec_s *position, f32 scale) {
+void FUN_005f25e0(GAMEMESSAGE_s *message, nuvec_s *position, f32 scale) {
   f32 size = (Unk005f25e0Opts *)Game_OptionsSave != 0 &&
                      ((Unk005f25e0Opts *)Game_OptionsSave)->flag != 0
                  ? 0.85f
@@ -2107,16 +2102,18 @@ void FUN_005f25e0(Unk005f25e0Msg *message, nuvec_s *position, f32 scale) {
   size *= 0.15f;
   if (g_unk00962178 != 0) {
     Text3DEx((char *)g_unk00a95800, position->x, position->y + scale * 0.18f,
-             position->z, scale, scale, scale, 0, message->r, message->g,
-             message->b, message->a);
+             position->z, scale, scale, scale, 0, message->red, message->green,
+             message->blue, message->alpha);
     Text3DEx((char *)g_unk00a957fc, position->x, position->y - scale * 0.18f,
-             position->z, scale, scale, scale, 0, message->r, message->g,
-             message->b, message->a);
+             position->z, scale, scale, scale, 0, message->red, message->green,
+             message->blue, message->alpha);
   }
   Text3DEx(">", position->x - size * scale, position->y, position->z, scale,
-           scale, scale, 0, message->r, message->g, message->b, message->a);
+           scale, scale, 0, message->red, message->green, message->blue,
+           message->alpha);
   Text3DEx("<", position->x + size * scale, position->y, position->z, scale,
-           scale, scale, 0, message->r, message->g, message->b, message->a);
+           scale, scale, 0, message->red, message->green, message->blue,
+           message->alpha);
 }
 
 char *FUN_005f27d0(variptr_u *buf, variptr_u *buf_end, i32 count) {
@@ -3937,7 +3934,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
                                                  (BLOWUPREF_s *)&id);
             PlayerItems_RemoveItem(obj, (PLAYERITEM_s *)item, 0);
             obj->item = NULL;
-            Plug_Plug((struct Unk66ebf0 *)plug, (i32)obj, flags);
+            Plug_Plug((PLUG_s *)plug, (i32)obj, flags);
             FUN_005edec0((BLOWUPREF_s *)&id);
             PlayerItem_ReleaseBlowup((nuvec_s *)&id.flags, 0);
           }
@@ -4078,7 +4075,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
           plug_flags = GetUnk5f1810((GameObject_s *)obj);
           if ((u16)plug_flags) {
             PIPlug *plug = (PIPlug *)Plug_FindNearest(
-                (struct Unk66e8b0List *)(*(void **)((char *)WORLD + 0x52f8)),
+                (PLUGSYS_s *)(*(void **)((char *)WORLD + 0x52f8)),
                 &obj->collision_position, &dist, 1, plug_flags, 0);
             if (plug != NULL && dist < plug->radius * plug->radius) {
               FUN_0062c880((char *)obj, (i32)plug, 0xe);
@@ -4089,9 +4086,9 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
           Unk0062c160Target *target = FUN_0062c160((Unk0062c160Obj *)obj);
           if (target != NULL) {
             PIPlug *plug = (PIPlug *)Plug_FindNearest(
-                (struct Unk66e8b0List *)(*(void **)((char *)WORLD + 0x52f8)),
+                (PLUGSYS_s *)(*(void **)((char *)WORLD + 0x52f8)),
                 &obj->collision_position, &dist, 1, plug_flags,
-                (struct Unk66e8b0Ent *)((i32)target));
+                (PLUG_s *)((i32)target));
             if (plug != NULL && dist < plug->radius * plug->radius) {
               for (PLAYERITEM_s *item =
                        (PLAYERITEM_s *)NuListGetHead(&obj->items);

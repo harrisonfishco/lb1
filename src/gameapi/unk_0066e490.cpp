@@ -6,6 +6,8 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
 #include "gizmo_unk.h"
+#include "gizmoblowup_unk.h"
+#include "plug_unk.h"
 // The rest of this TU is the Mac's Plugs file (saga
 // legoapi/gizmos/door/plugs.cpp, Plugs_Load .. Plugs_RegisterGizmo
 // 0x66f020); Batman's plugs have seven outputs and a bigger progress block.
@@ -18,45 +20,13 @@
 #include <stddef.h>
 #include <string.h>
 
-struct Unk66ebf0 {
-  char pad0[0x22];
-  u16 f22;
-  char pad1[8];
-  u16 f2c;
-};
-
 i32 plug_gizmotype_id = -1;
 static char *Plug_OutputNames[7] = {"Plugged", "ID1", "ID2",       "ID3",
                                     "ID4",     "ID5", "NotPlugged"};
 static char *Plug_Name = "Plug";
-void (*lbl_00ad2698)(Unk66ebf0 *, i32, i32) = 0;
+void (*lbl_00ad2698)(PLUG_s *, i32, i32) = 0;
 
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-typedef struct PLUG_s {
-  char name[0x10];  // 0x00
-  nuvec_s position; // 0x10
-  u16 s1c;          // 0x1c
-  u16 s1e;          // 0x1e
-  u16 s20;          // 0x20
-  u16 s22;          // 0x22
-  u16 s24;          // 0x24
-  u8 active : 1;    // 0x26
-  u8 visible : 1;   // 0x26 bit 1
-  u8 plugged : 1;   // 0x26 bit 2
-  u8 b3 : 1;        // 0x26 bit 3
-  u8 pad27;
-  i32 i28; // 0x28
-  u16 w2c; // 0x2c
-  u8 pad2e[0x3c - 0x2e];
-  f32 f3c; // 0x3c
-  f32 f40; // 0x40
-} PLUG;
-
-typedef struct PLUGSYS_s {
-  PLUG *plugs; // 0x00
-  i32 count;   // 0x04
-} PLUGSYS;
 
 typedef struct PLUGPROGRESS_s {
   u32 visible_mask; // 0x00
@@ -89,75 +59,75 @@ i32 Plugs_Load(void *world_ptr, void *unused) {
     return 1;
   do {
     plug->b3 = 0;
-    plug->s20 = 0;
+    plug->rotation_z = 0;
     plug->s24 = 0;
     u8 c;
     switch (version) {
     case 1:
       EdFileRead(plug->name, 0x10);
       EdFileReadNuVec(&plug->position);
-      plug->s1c = EdFileReadUnsignedShort();
-      plug->s1e = EdFileReadUnsignedShort();
+      plug->rotation_x = EdFileReadUnsignedShort();
+      plug->rotation_y = EdFileReadUnsignedShort();
       c = EdFileReadUnsignedChar();
       if ((i8)c <= 0)
-        plug->s22 = 0;
+        plug->mask = 0;
       else
-        plug->s22 = 1 << (c - 1);
-      plug->f40 = 0.5f;
+        plug->mask = 1 << (c - 1);
+      plug->radius = 0.5f;
       break;
     case 2:
       EdFileRead(plug->name, 0x10);
       EdFileReadNuVec(&plug->position);
-      plug->s1c = EdFileReadUnsignedShort();
-      plug->s1e = EdFileReadUnsignedShort();
+      plug->rotation_x = EdFileReadUnsignedShort();
+      plug->rotation_y = EdFileReadUnsignedShort();
       c = EdFileReadUnsignedChar();
       if ((i8)c <= 0)
-        plug->s22 = 0;
+        plug->mask = 0;
       else
-        plug->s22 = 1 << (c - 1);
-      plug->s20 = EdFileReadUnsignedShort();
-      plug->f40 = 0.5f;
+        plug->mask = 1 << (c - 1);
+      plug->rotation_z = EdFileReadUnsignedShort();
+      plug->radius = 0.5f;
       break;
     case 3:
       EdFileRead(plug->name, 0x10);
       EdFileReadNuVec(&plug->position);
-      plug->s1c = EdFileReadUnsignedShort();
-      plug->s1e = EdFileReadUnsignedShort();
-      plug->s22 = EdFileReadUnsignedShort();
-      plug->s20 = EdFileReadUnsignedShort();
-      plug->f40 = 0.5f;
+      plug->rotation_x = EdFileReadUnsignedShort();
+      plug->rotation_y = EdFileReadUnsignedShort();
+      plug->mask = EdFileReadUnsignedShort();
+      plug->rotation_z = EdFileReadUnsignedShort();
+      plug->radius = 0.5f;
       break;
     case 4:
       EdFileRead(plug->name, 0x10);
       EdFileReadNuVec(&plug->position);
-      plug->s1c = EdFileReadUnsignedShort();
-      plug->s1e = EdFileReadUnsignedShort();
-      plug->s22 = EdFileReadUnsignedShort();
-      plug->s20 = EdFileReadUnsignedShort();
+      plug->rotation_x = EdFileReadUnsignedShort();
+      plug->rotation_y = EdFileReadUnsignedShort();
+      plug->mask = EdFileReadUnsignedShort();
+      plug->rotation_z = EdFileReadUnsignedShort();
       plug->b3 = EdFileReadChar();
-      plug->f40 = 0.5f;
+      plug->radius = 0.5f;
       break;
     case 5:
       EdFileRead(plug->name, 0x10);
       EdFileReadNuVec(&plug->position);
-      plug->s1c = EdFileReadUnsignedShort();
-      plug->s1e = EdFileReadUnsignedShort();
-      plug->s22 = EdFileReadUnsignedShort();
+      plug->rotation_x = EdFileReadUnsignedShort();
+      plug->rotation_y = EdFileReadUnsignedShort();
+      plug->mask = EdFileReadUnsignedShort();
       plug->s24 = EdFileReadUnsignedShort();
-      plug->s20 = EdFileReadUnsignedShort();
+      plug->rotation_z = EdFileReadUnsignedShort();
       plug->b3 = EdFileReadChar();
-      plug->f40 = 0.5f;
+      plug->radius = 0.5f;
       break;
     case 6:
       EdFileRead(plug->name, 0x10);
       EdFileReadNuVec(&plug->position);
-      plug->s1c = EdFileReadUnsignedShort();
-      plug->s1e = EdFileReadUnsignedShort();
-      plug->s22 = EdFileReadUnsignedShort();
+      plug->rotation_x = EdFileReadUnsignedShort();
+      plug->rotation_y = EdFileReadUnsignedShort();
+      plug->mask = EdFileReadUnsignedShort();
       plug->s24 = EdFileReadUnsignedShort();
-      plug->s20 = EdFileReadUnsignedShort();
+      plug->rotation_z = EdFileReadUnsignedShort();
       plug->b3 = EdFileReadChar();
-      plug->f40 = EdFileReadFloat();
+      plug->radius = EdFileReadFloat();
       break;
     }
     i++;
@@ -188,7 +158,7 @@ void Plug_Activate(GIZMO *gizmo, i32 active) {
     return;
   PLUG *plug = (PLUG *)gizmo->object;
   if (!plug->active && active != 0)
-    plug->w2c = 0;
+    plug->plugged_mask = 0;
   plug->active = active != 0;
 }
 
@@ -214,57 +184,24 @@ i32 Plug_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
   return 1;
 }
 
-// TCS layout, from saga-pc legoapi/gizmos/door/plugs.h
-typedef struct carry_plug_s { // size 0x34
-  char name[16];              // 0x00
-  NUVEC position;             // 0x10
-  u16 rotation_x;             // 0x1c
-  u16 rotation_y;             // 0x1e
-  u16 rotation_z;             // 0x20
-  u8 enabled;                 // 0x22
-  u8 active : 1;              // 0x23:0
-  u8 visible : 1;             // 0x23:1
-  u8 plugged : 1;             // 0x23:2
-  u8 unknown_23 : 5;          // 0x23:3
-  u8 unknown_24[0x10];        // 0x24
-} CARRY_PLUG;
-
-struct Unk66e8b0Ent {
-  char pad0[0x10];
-  nuvec_s pos;
-  char pad1c[0x22 - 0x1c];
-  u16 mask;
-  char pad24[2];
-  u8 flags;
-  char pad27[1];
-  i32 f28;
-  u16 f2c;
-  char pad2e[0x3c - 0x2e];
-  f32 f3c;
-  char pad40[4];
-};
-struct Unk66e8b0List {
-  Unk66e8b0Ent *items;
-  i32 count;
-};
-static void Unk_0066e890(Unk66e8b0Ent *e) {
-  e->f3c = 0.0f;
-  e->f2c = 0;
+static void Unk_0066e890(PLUG_s *e) {
+  e->pulse = 0.0f;
+  e->plugged_mask = 0;
   e->flags = (e->flags & ~4) | 3;
-  e->f28 = -1;
+  e->blowup_index = -1;
 }
 
-Unk66e8b0Ent *Plug_FindNearest(Unk66e8b0List *list, nuvec_s *pos, f32 *out_dist,
-                               i32 filter, u32 mask, Unk66e8b0Ent *only) {
+PLUG_s *Plug_FindNearest(PLUGSYS_s *list, nuvec_s *pos, f32 *out_dist,
+                         i32 filter, u32 mask, PLUG_s *only) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
     // original has a copy of each. Which function it is isn't known.
     Unk_0066e890(0);
   }
   f32 best = 1e9f;
-  Unk66e8b0Ent *result = 0;
+  PLUG_s *result = 0;
   if (list != 0) {
-    Unk66e8b0Ent *p = list->items;
+    PLUG_s *p = list->plugs;
     i32 i = 0;
     if (list->count > 0) {
       do {
@@ -273,7 +210,7 @@ Unk66e8b0Ent *Plug_FindNearest(Unk66e8b0List *list, nuvec_s *pos, f32 *out_dist,
           i = list->count;
         }
         if (filter) {
-          if (p->f2c != 0)
+          if (p->plugged_mask != 0)
             goto next;
           if (!(p->flags & 1))
             goto next;
@@ -283,7 +220,7 @@ Unk66e8b0Ent *Plug_FindNearest(Unk66e8b0List *list, nuvec_s *pos, f32 *out_dist,
             goto next;
         }
         {
-          f32 d = NuVecDistSqr(pos, &p->pos, 0);
+          f32 d = NuVecDistSqr(pos, &p->position, 0);
           if (d < best) {
             best = d;
             result = p;
@@ -301,7 +238,7 @@ Unk66e8b0Ent *Plug_FindNearest(Unk66e8b0List *list, nuvec_s *pos, f32 *out_dist,
 }
 
 // from saga-pc legoapi/plugs.cpp
-void Plug_MakeDrawMtx(CARRY_PLUG *plug, NUMTX *matrix) {
+void Plug_MakeDrawMtx(PLUG_s *plug, NUMTX *matrix) {
   NuMtxSetRotationY(matrix, plug->rotation_y);
   NuMtxRotateZ(matrix, plug->rotation_z);
   NuMtxRotateX(matrix, plug->rotation_x);
@@ -319,41 +256,9 @@ extern i32 LEGOCONTEXT_SUPERCARRY;
 extern GameObject_s *Player[8];
 extern f32 FRAMETIME;
 
-struct Unk66e9c0Plug {
-  u8 pad0[0x10];
-  nuvec_s position; // 0x10
-  u8 pad1c[0x22 - 0x1c];
-  u16 s22;
-  u8 pad24[2];
-  u8 active : 1;  // 0x26
-  u8 visible : 1; // 0x26 bit 1
-  u8 plugged : 1; // 0x26 bit 2
-  u8 pad27;
-  u8 pad28[4];
-  u16 w2c;
-  u8 pad2e[0x3c - 0x2e];
-  f32 f3c;
-  u8 pad40[0x44 - 0x40];
-};
-
-struct Unk66e9c0Sys {
-  Unk66e9c0Plug *plugs;
-  i32 count;
-};
-
-struct Unk66e9c0World {
-  u8 pad0[0x52f8];
-  Unk66e9c0Sys *plugs;
-};
-
-struct Unk66e9c0Techno {
-  u8 pad0[0xaa];
-  u16 mask;
-};
-
-void Plugs_Update(Unk66e9c0World *world, void *unused0, f32 unused1) {
-  Unk66e9c0Plug *plug;
-  Unk66e9c0Sys *sys;
+void Plugs_Update(WORLDINFO_s *world, void *unused0, f32 unused1) {
+  PLUG_s *plug;
+  PLUGSYS_s *sys;
   GameObject_s **pp;
   GameObject_s *p;
   i32 i;
@@ -363,7 +268,7 @@ void Plugs_Update(Unk66e9c0World *world, void *unused0, f32 unused1) {
   f32 hi[3];
   f32 mtx[16];
 
-  if (world != 0 && (sys = world->plugs) != 0) {
+  if (world != 0 && (sys = world->plug_sys) != 0) {
     i = 0;
     plug = sys->plugs;
     if (0 < sys->count) {
@@ -379,7 +284,8 @@ void Plugs_Update(Unk66e9c0World *world, void *unused0, f32 unused1) {
         plug->plugged = NuCameraClipTestExtents((nuvec_s *)lo, (nuvec_s *)hi,
                                                 (numtx_s *)mtx, 0.0f, 0);
         target = 0.0f;
-        if (plug->active && plug->w2c == 0 && LEGOCONTEXT_SUPERCARRY != -1) {
+        if (plug->active && plug->plugged_mask == 0 &&
+            LEGOCONTEXT_SUPERCARRY != -1) {
           pp = Player;
           do {
             if ((i32)pp >= (i32)&Player[8]) {
@@ -388,19 +294,17 @@ void Plugs_Update(Unk66e9c0World *world, void *unused0, f32 unused1) {
             p = *pp;
             if (p != 0 && (p->flags1fc & 0x80) != 0) {
               if (p->character_context == LEGOCONTEXT_SUPERCARRY &&
-                  (plug->s22 & ((Unk66e9c0Techno *)p->techno)->mask) != 0 &&
+                  (plug->mask & ((GIZMOBLOWUP_s *)p->techno)->saa) != 0 &&
                   (p->context_phase == 2 || p->context_phase == 3 ||
                    p->context_phase == 6 || p->context_phase == 7)) {
-                if (*(void **)((u8 *)p + 0xb64) == plug &&
-                    *((u8 *)p + 0xb82) == 0xf) {
+                if (p->glow_object == plug && p->glow_kind == 0xf) {
                   target = 0.0f;
                 } else {
                   target = 1.0f;
                 }
-              } else if ((plug->s22 & GetUnk5f1810((Unk5f1810View *)p)) != 0) {
-                if (*(void **)((u8 *)*pp + 0xb64) != plug ||
-                    (*((u8 *)*pp + 0xb82) != 0xe &&
-                     *((u8 *)*pp + 0xb82) != 0xa)) {
+              } else if ((plug->mask & GetUnk5f1810((Unk5f1810View *)p)) != 0) {
+                if ((*pp)->glow_object != plug ||
+                    ((*pp)->glow_kind != 0xe && (*pp)->glow_kind != 0xa)) {
                   target = 1.0f;
                 } else {
                   target = 0.0f;
@@ -410,22 +314,22 @@ void Plugs_Update(Unk66e9c0World *world, void *unused0, f32 unused1) {
             pp++;
           } while (target == 0.0f);
         }
-        if (plug->f3c != target) {
-          plug->f3c = SeekLinearF(plug->f3c, target, FRAMETIME * 3.0);
+        if (plug->pulse != target) {
+          plug->pulse = SeekLinearF(plug->pulse, target, FRAMETIME * 3.0);
         }
-        if (plug->f3c > 0.0f) {
-          AddPulseGameMsg(&plug->position, plug->f3c);
+        if (plug->pulse > 0.0f) {
+          AddPulseGameMsg(&plug->position, plug->pulse);
         }
         i++;
         plug++;
-      } while (i < world->plugs->count);
+      } while (i < world->plug_sys->count);
     }
   }
 }
 
-i32 Plug_Plug(Unk66ebf0 *p, i32 a, i32 b) {
+i32 Plug_Plug(PLUG_s *p, i32 a, i32 b) {
   if (p != 0) {
-    p->f2c |= p->f22 & b;
+    p->plugged_mask |= p->mask & b;
     if (lbl_00ad2698 != 0) {
       lbl_00ad2698(p, a, b);
     }
@@ -468,31 +372,31 @@ i32 Plug_GetOutput(GIZMO *gizmo, i32 output_index, i32 b) {
   PLUG *plug = (PLUG *)gizmo->object;
   switch (output_index) {
   case 0:
-    if (plug->w2c != 0)
+    if (plug->plugged_mask != 0)
       return 1;
     break;
   case 1:
-    if (plug->w2c & 1)
+    if (plug->plugged_mask & 1)
       return 1;
     break;
   case 2:
-    if (plug->w2c & 2)
+    if (plug->plugged_mask & 2)
       return 1;
     break;
   case 3:
-    if (plug->w2c & 4)
+    if (plug->plugged_mask & 4)
       return 1;
     break;
   case 4:
-    if (plug->w2c & 8)
+    if (plug->plugged_mask & 8)
       return 1;
     break;
   case 5:
-    if (plug->w2c & 0x10)
+    if (plug->plugged_mask & 0x10)
       return 1;
     break;
   case 6:
-    if (plug->w2c == 0)
+    if (plug->plugged_mask == 0)
       return 1;
     break;
   }
@@ -532,13 +436,13 @@ void Plugs_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
       break;
     i32 word = i / 32;
     u32 bit = 1 << (i & 31);
-    if (plug->i28 != -1)
-      progress->b48[i] = plug->i28;
+    if (plug->blowup_index != -1)
+      progress->b48[i] = plug->blowup_index;
     if (!plug->visible)
       (&progress->visible_mask)[word] &= ~bit;
     if (!plug->active)
       (&progress->active_mask)[word] &= ~bit;
-    progress->b08[i] = plug->w2c;
+    progress->b08[i] = plug->plugged_mask;
   }
 }
 
@@ -549,7 +453,7 @@ nuvec_s *Plug_GetPos(GIZMO *gizmo) {
 }
 
 i32 Plugs_Load(void *world, void *unused);
-void Plugs_Update(Unk66e9c0World *world, void *unused0, f32 unused1);
+void Plugs_Update(WORLDINFO_s *world, void *unused0, f32 unused1);
 i32 Plug_GetOutput(GIZMO *gizmo, i32 output_index, i32 b);
 void Plugs_StoreProgress(void *world, void *unused, void *progress);
 void Plugs_Reset(void *world, void *unused, void *progress);
@@ -564,23 +468,23 @@ void Plugs_Reset(void *world_ptr, void *unused, void *progress_ptr) {
     return;
   for (i32 i = 0; i < world->plug_sys->count; i++, plug++) {
     plug->plugged = 0;
-    plug->f3c = 0.0f;
-    plug->w2c = 0;
+    plug->pulse = 0.0f;
+    plug->plugged_mask = 0;
     plug->active = 1;
     plug->visible = 1;
-    plug->i28 = -1;
+    plug->blowup_index = -1;
     if (progress != NULL && i < 32) {
       i32 word = i / 32;
       u32 bit = 1 << (i & 31);
       plug->visible = ((&progress->visible_mask)[word] & bit) != 0;
       plug->active = ((&progress->active_mask)[word] & bit) != 0;
-      plug->w2c = progress->b08[i];
-      plug->i28 = progress->b48[i];
-      if (plug->i28 != -1) {
+      plug->plugged_mask = progress->b08[i];
+      plug->blowup_index = progress->b48[i];
+      if (plug->blowup_index != -1) {
         plug->b3 = 1;
-        Plug_MakeDrawMtx(
-            (CARRY_PLUG *)plug,
-            (NUMTX *)((char *)world->gizmo_blowups + plug->i28 * 0x12c));
+        Plug_MakeDrawMtx((PLUG_s *)plug,
+                         (NUMTX *)((char *)world->gizmo_blowups +
+                                   plug->blowup_index * 0x12c));
       }
     }
   }

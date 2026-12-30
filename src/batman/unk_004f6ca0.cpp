@@ -2130,9 +2130,7 @@ static void LoadPerm2(void) {
 typedef union variptr_u VARIPTR;
 struct nufpcomjmp_s;
 struct SPECIALMOVEFIXUP_s;
-struct Unk640420View;
-
-struct ShopSrc;
+struct COLLECTION_s;
 
 struct UnkLevelMusic4f7920 {
   u8 pad00[0x130];
@@ -2148,11 +2146,10 @@ void AnimInclude_Init(char *filename, VARIPTR *mem, VARIPTR *mem2);
 void Unk_LoadActionIndex(char *filename, char **arena);
 void CharConfig_ConfigureAll(i32 count, nufpcomjmp_s *commands);
 void SetPlayerIDs(i32 id0, i32 id1);
-void Collection_Init(void *a, void *b, Unk640420View *c, u16 count, f32 f);
-void FUN_006404a0(char *name, void *list, UnkCollection4f7920 *collection,
-                  i32 flags0, i32 flags1, i32 a, i32 b, i32 count,
-                  variptr_u *buffer, variptr_u *buffer_end, i32 c, f32 scale,
-                  i32 (*check)(i32));
+void Collection_Init(void *a, void *b, COLLECTION_s *c, u16 count, f32 f);
+void FUN_006404a0(char *name, void *list, COLLECTION_s *collection, i32 flags0,
+                  i32 flags1, i32 a, i32 b, i32 count, variptr_u *buffer,
+                  variptr_u *buffer_end, i32 c, f32 scale, i32 (*check)(i32));
 i32 Collection_CheckDrivingVehicleFn(i32 id);
 i32 Collection_CheckFloatingVehicleFn(i32 id);
 i32 Collection_CheckFlyingVehicleFn(i32 id);
@@ -2168,12 +2165,12 @@ struct COLLECTION_s;
 extern COLLECTION_s g_unk009c58a0;
 struct COLLECTION_s;
 extern COLLECTION_s g_unk009c58b8;
-extern UnkCollection4f7920 g_unk009c58d4;
-extern UnkCollection4f7920 g_unk009c58ec;
+extern COLLECTION_s g_unk009c58d4;
+extern COLLECTION_s g_unk009c58ec;
 struct COLLECTION_s;
 extern COLLECTION_s g_unk009c5904;
-struct HubCollectionView;
-extern HubCollectionView MiniKitCollection;
+struct COLLECTION_s;
+extern COLLECTION_s MiniKitCollection;
 struct COLLECTION_s;
 extern COLLECTION_s g_unk009c5934;
 struct Collection00434630;
@@ -2200,32 +2197,30 @@ static void Unk_004f7920() {
   APILoadCharacterModels((APICHARACTERMODELLIST_s *)g_unk00936570, 1,
                          &permbuffer_ptr, permbuffer_end, 1, 0, 0, 1);
   g_unk0096595c = 0.8f;
-  Collection_Init("All", NULL, (Unk640420View *)((i32 *)&g_unk00ad0bd8), 0xf,
+  Collection_Init("All", NULL, (COLLECTION_s *)((i32 *)&g_unk00ad0bd8), 0xf,
                   g_unk0096595c);
-  FUN_006404a0("Characters", g_unk009cd804,
-               (UnkCollection4f7920 *)&g_unk009c58b8, 0, 0x4002000, 0, 0, 0xc,
-               &permbuffer_ptr, &permbuffer_end, 0, g_unk0096595c, NULL);
+  FUN_006404a0("Characters", g_unk009cd804, &g_unk009c58b8, 0, 0x4002000, 0, 0,
+               0xc, &permbuffer_ptr, &permbuffer_end, 0, g_unk0096595c, NULL);
   FUN_006404a0("Vehicles", NULL, &g_unk009c58d4, 0x2000, 0x4000000, 0, 0, 7,
                &permbuffer_ptr, &permbuffer_end, 0, g_unk0096595c, NULL);
-  FUN_006404a0("Minikits", NULL, (UnkCollection4f7920 *)&MiniKitCollection,
-               0x4000000, 0, 0, 0, 0xc, &permbuffer_ptr, &permbuffer_end, 0,
-               g_unk0096595c, NULL);
+  FUN_006404a0("Minikits", NULL, &MiniKitCollection, 0x4000000, 0, 0, 0, 0xc,
+               &permbuffer_ptr, &permbuffer_end, 0, g_unk0096595c, NULL);
   FUN_006404a0("Shop", NULL, &g_unk009c58ec, 0, 0, 0, 1, 0xa, &permbuffer_ptr,
                &permbuffer_end, 0, g_unk0096595c, NULL);
-  FUN_006404a0("DrivingVehicles", NULL, (UnkCollection4f7920 *)&g_unk009c58a0,
-               0x2000, 0x4000000, 0, 0, 4, &permbuffer_ptr, &permbuffer_end, 0,
-               g_unk0096595c, Collection_CheckDrivingVehicleFn);
-  FUN_006404a0("FloatingVehicles", NULL, (UnkCollection4f7920 *)&g_unk009c5934,
-               0x2000, 0x4000000, 0, 0, 5, &permbuffer_ptr, &permbuffer_end, 0,
-               g_unk0096595c, Collection_CheckFloatingVehicleFn);
-  FUN_006404a0("FlyingVehicles", NULL, (UnkCollection4f7920 *)&g_unk009c5904,
-               0x2000, 0x4000000, 0, 0, 5, &permbuffer_ptr, &permbuffer_end, 0,
-               g_unk0096595c, Collection_CheckFlyingVehicleFn);
+  FUN_006404a0("DrivingVehicles", NULL, &g_unk009c58a0, 0x2000, 0x4000000, 0, 0,
+               4, &permbuffer_ptr, &permbuffer_end, 0, g_unk0096595c,
+               Collection_CheckDrivingVehicleFn);
+  FUN_006404a0("FloatingVehicles", NULL, &g_unk009c5934, 0x2000, 0x4000000, 0,
+               0, 5, &permbuffer_ptr, &permbuffer_end, 0, g_unk0096595c,
+               Collection_CheckFloatingVehicleFn);
+  FUN_006404a0("FlyingVehicles", NULL, &g_unk009c5904, 0x2000, 0x4000000, 0, 0,
+               5, &permbuffer_ptr, &permbuffer_end, 0, g_unk0096595c,
+               Collection_CheckFlyingVehicleFn);
   g_unk009c58d4.flags |= 1;
-  (*(UnkCollection4f7920 *)&MiniKitCollection).flags |= 1;
-  (*(UnkCollection4f7920 *)&g_unk009c58a0).flags |= 1;
-  (*(UnkCollection4f7920 *)&g_unk009c5934).flags |= 1;
-  (*(UnkCollection4f7920 *)&g_unk009c5904).flags |= 1;
+  MiniKitCollection.flags |= 1;
+  g_unk009c58a0.flags |= 1;
+  g_unk009c5934.flags |= 1;
+  g_unk009c5904.flags |= 1;
   ((void (*)(variptr_u *, variptr_u *))Areas_ConfigurePlayersAndResidents)(
       &permbuffer_ptr, &permbuffer_end);
   SpecialMoves_Configure("chars\\specialmoves.txt", &permbuffer_ptr,

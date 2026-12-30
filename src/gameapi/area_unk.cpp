@@ -57,11 +57,6 @@ extern i32 i_explosion;
 i32 ObjHitObj_Flags(GameObject_s *object);
 
 #include <string.h>
-// TCS layout, from saga-pc legoapi/characters/core/characters.h
-typedef struct apicharactermodellist_s { // size 0x4
-  i16 model_id;                          // 0x0
-  i16 count;                             // 0x2
-} APICHARACTERMODELLIST;
 
 static f32 g_unk00962244 = 2.0f;
 i32 g_unk009622f4 = -1;

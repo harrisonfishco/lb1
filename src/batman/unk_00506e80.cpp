@@ -39,12 +39,13 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 void FreeTorpedoPacket(struct TORPEDOPACKET_s **packet);
 
 struct nuvec_s;
-void *AddGameMessage(char *text, nuvec_s *position, float scale,
-                     nuvec_s *target_position, float target_scale,
-                     unsigned char red, unsigned char green, unsigned char blue,
-                     u32 flags, float duration);
+struct GAMEMESSAGE_s *AddGameMessage(char *text, nuvec_s *position, float scale,
+                                     nuvec_s *target_position,
+                                     float target_scale, unsigned char red,
+                                     unsigned char green, unsigned char blue,
+                                     u32 flags, float duration);
 extern f32 AreaPickupScale;
-void FUN_005d4220(struct FancyView_005d4480 *v, nuvec_s *pos, f32 scale);
+void FUN_005d4220(struct GAMEMESSAGE_s *v, nuvec_s *pos, f32 scale);
 
 struct Obj00507460A {
   char pad0[0x130];

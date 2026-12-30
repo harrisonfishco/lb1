@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "apichar_unk.h"
+#include "collection_unk.h"
 #include "emptystring_unk.h"
 #include "fadesys_unk.h"
 #include "gameapi_types.h"
@@ -15,16 +16,11 @@
 #include "timer_unk.h"
 #include <string.h>
 
-struct CollectEntry_s {
-  i16 id;
-  char pad2[0x1c - 2];
-};
-
 extern f32 g_unk00965954;
 extern f32 g_unk00965958;
 extern f32 g_unk00965960;
 i32 g_unk00ad0bf0 = 0;
-static CollectEntry_s *g_unk00ad0bf4 = 0;
+static COLLECTID *g_unk00ad0bf4 = 0;
 i32 g_unk00ad0bf8 = 0;
 i32 g_unk00ad0bfc = 0;
 void *g_unk00ad0c00 = 0;
@@ -36,18 +32,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // TCS layout, from saga-pc legoapi/menus/screens/store.h
 
-// TCS layout, from saga-pc legoapi/items/base/collection.h
-struct COLLECTION_s {     // size 0x18
-  struct COLLECTID *list; // 0x00
-  u16 count_x;            // 0x04
-  u16 count_y;            // 0x06
-  void *unknown_8;        // 0x08
-  void *field_c;          // 0x0c
-  f32 unknown_10;         // 0x10
-  f32 unknown_14;         // 0x14
-};
-
-i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count) {
+i32 InCollectList_Index(i32 id, COLLECTID *list, i32 count) {
   if (id == -1)
     return -1;
   if (list && list != g_unk00ad0bf4) {
@@ -62,17 +47,6 @@ i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count) {
   return GCDataList[id].s1c8;
 }
 
-struct CollectCfg_s {
-  i16 id;        // 0x00
-  u8 type;       // 0x02
-  u8 area_index; // 0x03
-  i32 price;     // 0x04
-  u8 flags;      // 0x08, bit0 debug, bit1 buy, bit2 counts
-  u8 pad9;
-  u16 gold_bricks;     // 0x0a
-  char cheat_code[16]; // 0x0c
-};
-
 extern "C" int abs(int);
 NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);
@@ -86,16 +60,16 @@ void CollectionConfigDiagnostic(void);
 
 void Collection_Configure(char *file, VARIPTR *buffer, VARIPTR *end) {
   NUFPAR *parser = NuFParCreate(file);
-  CollectCfg_s *entry;
+  COLLECTID *entry;
   i32 area;
   if (parser == 0) {
     ((void (*)(char *, ...))CollectionConfigDiagnostic)(file);
     return;
   }
 
-  entry = (CollectCfg_s *)((buffer->addr + 3) & ~3u);
+  entry = (COLLECTID *)((buffer->addr + 3) & ~3u);
   buffer->void_ptr = entry;
-  g_unk00ad0bf4 = (CollectEntry_s *)entry;
+  g_unk00ad0bf4 = (COLLECTID *)entry;
   g_unk00ad0bf0 = 0;
   g_unk00ad0bf8 = 0;
 
@@ -188,47 +162,25 @@ void Collection_Configure(char *file, VARIPTR *buffer, VARIPTR *end) {
   }
 }
 
-struct Unk640420View {
-  CollectEntry_s *list; // 0x00
-  u16 count_x;          // 0x04
-  u16 count_y;          // 0x06
-  void *p8;             // 0x08
-  void *pc;             // 0x0c
-  f32 f10;              // 0x10
-  u16 w14;              // 0x14
-  u8 b16;               // 0x16
-};
-
-void Collection_Init(void *a, void *b, Unk640420View *c, u16 count, f32 f) {
+void Collection_Init(void *a, void *b, COLLECTION_s *c, u16 count, f32 f) {
   i32 i;
   i32 n;
-  c->f10 = f;
+  c->scale = f;
   c->list = g_unk00ad0bf4;
-  c->b16 &= ~1;
-  c->count_x = count;
-  c->pc = a;
+  c->flags &= ~1;
+  c->columns = count;
+  c->name = (char *)a;
   n = g_unk00ad0bf0;
-  c->p8 = b;
-  c->count_y = n;
-  c->w14 = n;
-  for (i = 0; i < c->count_y; i++) {
+  c->title = b;
+  c->count = n;
+  c->unlisted = n;
+  for (i = 0; i < c->count; i++) {
     GCDataList[c->list[i].id].s1c8 = (u16)i;
   }
 }
 extern i32 CHARCOUNT;
 
-struct UnkCollection4f7920 {
-  COLLECTID *list; // 0x00
-  u16 columns;     // 0x04
-  u16 count;       // 0x06
-  void *title;     // 0x08
-  char *name;      // 0x0c
-  f32 scale;       // 0x10
-  u16 unlisted;    // 0x14
-  u8 flags;        // 0x16
-};
-
-void FUN_006404a0(char *name, void *title, UnkCollection4f7920 *collection,
+void FUN_006404a0(char *name, void *title, COLLECTION_s *collection,
                   i32 model_mask, i32 excluded_mask, i32 game_mask,
                   i32 require_buyable, i32 columns, VARIPTR *buffer,
                   VARIPTR *buffer_end, i32 use_all, f32 scale,
@@ -252,7 +204,7 @@ void FUN_006404a0(char *name, void *title, UnkCollection4f7920 *collection,
         continue;
       }
       if (require_buyable != 0 &&
-          (((COLLECTID *)g_unk00ad0bf4)[i].can_buy & 2) == 0) {
+          (((COLLECTID *)g_unk00ad0bf4)[i].flags & 2) == 0) {
         continue;
       }
       if (game_mask != 0 &&
@@ -267,7 +219,7 @@ void FUN_006404a0(char *name, void *title, UnkCollection4f7920 *collection,
         continue;
       }
       collection->list[collection->count] = ((COLLECTID *)g_unk00ad0bf4)[i];
-      if ((collection->list[collection->count].can_buy & 1) == 0) {
+      if ((collection->list[collection->count].flags & 1) == 0) {
         collection->unlisted++;
       }
       collection->count++;
@@ -287,7 +239,7 @@ void FUN_006404a0(char *name, void *title, UnkCollection4f7920 *collection,
       }
       memset(&collection->list[collection->count], 0, sizeof(COLLECTID));
       collection->list[collection->count].id = (i16)i;
-      if ((collection->list[collection->count].can_buy & 1) == 0) {
+      if ((collection->list[collection->count].flags & 1) == 0) {
         collection->unlisted++;
       }
       collection->count++;
@@ -300,7 +252,7 @@ void FUN_006404a0(char *name, void *title, UnkCollection4f7920 *collection,
 void Collection_GetPos(COLLECTION_s *collection, i32 id, float *x, float *y) {
   i32 i;
 
-  for (i = 0; i < collection->count_y; i++) {
+  for (i = 0; i < collection->count; i++) {
     if (collection->list[i].id == id) {
       *x = ((float *)&collection->list[i].cheat_code[8])[0];
       *y = ((float *)&collection->list[i].cheat_code[8])[1];
@@ -327,6 +279,7 @@ extern STATUSCOLLECT_s *Game_CompletionSave;
 extern Rec6 *g_unk00ab09b0;
 extern i32 g_unk00ab09b4;
 
+struct CollectEntry_s; // a COLLECTID
 static __forceinline i32 Collection_IsUnlocked(CollectEntry_s *list, i32 idx,
                                                i32 id) {
   i32 total;
@@ -399,11 +352,11 @@ static __forceinline i32 Collection_IsUnlocked(CollectEntry_s *list, i32 idx,
 COLLECTID *CollectIDUnlocked(i32 id) {
   i32 idx;
   i32 n;
-  CollectEntry_s *list;
+  COLLECTID *list;
   n = g_unk00ad0bf0;
   list = g_unk00ad0bf4;
   idx = InCollectList_Index(id, list, n);
-  if (idx != -1 && Collection_IsUnlocked(list, idx, id)) {
+  if (idx != -1 && Collection_IsUnlocked((CollectEntry_s *)list, idx, id)) {
     return (COLLECTID *)g_unk00ad0bf4 + idx;
   }
   return 0;
@@ -674,7 +627,7 @@ void Collection_Draw(Unk00640b80Collection *collection, f32 x, f32 y, f32 scale,
             } else if ((neighbours & 4) != 0) {
               opacity = (f32)(opacity * .6660000085830688);
             }
-            if ((item->can_buy & 1) == 0 ||
+            if ((item->flags & 1) == 0 ||
                 !(NuFmod(g_unk00a95ff0.time_elapsed_mod_seconds, .25f) <
                   0.125f)) {
               FUN_0061f8f0(id, 0, px, py, .002f, size, frame, opacity, opacity,

@@ -29,6 +29,7 @@
 #include "batman_types.h"
 #include "cdata4a6580_unk.h"
 #include "leveldata_unk.h"
+#include "levelscriptprocess_unk.h"
 #include "nufpjmp_unk.h"
 #include "unk_00431950.h"
 #include "worldinfo_unk.h"
@@ -44,11 +45,6 @@ struct V3 {
 #include "../nu2api/nu3d/nulightstate_unk.h"
 #include <string.h>
 
-struct Unk4a64e0Entry {
-  i16 id;
-  u8 b2;
-  u8 b3;
-};
 struct Unk4a6580Area {
   char dir[0x40];
   char file[0x78 - 0x40];
@@ -67,7 +63,7 @@ struct Unk4a6580Area {
   i16 first_line; // 0xa0
   u8 line_count;  // 0xa2
   u8 pada3[0xac - 0xa3];
-  Unk4a64e0Entry *hub_ids;
+  APICHARACTERMODELLIST_s *hub_ids;
   void *player_item_types; // 0xb0
   u8 padb4[0xbc - 0xb4];
 };
@@ -355,10 +351,8 @@ struct AREADATA_s;
 struct TitleFade {
   f32 x, y, z, t0, t1;
 };
-struct GRVLevelEnt;
 struct GIZOBSTACLE_s;
 struct Unk0050d450Area;
-struct Unk601a40Obj;
 struct Unk4a84c0Mp4 {
   u8 pad0[0x1a0];
   u8 f1a0;
@@ -774,7 +768,7 @@ f32 g_unk009ca1b8 = 0.0f; // seconds this loading screen has run
 i32 g_unk009ca1bc[8] = {0};
 i32 g_unk009ca1dc = 0;
 i32 g_unk009ca1e0[16] = {0};
-Unk601a40Obj *g_unk009ca220 = 0;
+struct GameObject_s *g_unk009ca220 = 0;
 volatile i32 g_unk009ca224 = 0;
 i32 g_unk009ca22c[4] = {0};
 GIZMOBLOWUP_s *g_unk009ca23c[9] = {0};
@@ -892,7 +886,7 @@ AREADATA_s *AREA_9ca948 = 0;
 AREADATA_s *AREA_9ca94c = 0;
 i32 FreePlayModelCount = 0;
 i32 Credits_SpecialCount = 0;
-GRVLevelEnt *LevelProgressData = 0;
+struct LEVELPROGRESS_s *LevelProgressData = 0;
 i32 g_unk009ca95c = 0;
 i32 LevelChangesInArea = 0;
 char *g_unk009ca964 = 0;
@@ -955,8 +949,7 @@ extern Unk_LastAData *LastAData;
 extern f32 LevTime[16];
 
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *special, i32 visible);
-struct APICHARACTERMODELLIST;
-extern APICHARACTERMODELLIST FreePlayModelList[];
+extern APICHARACTERMODELLIST_s FreePlayModelList[];
 extern i16 PlayerList[8];
 
 union variptr_u;
@@ -1008,16 +1001,16 @@ static i32 Unk_AddCreditEntry(i32 id, u8 flag) {
     PlayerList[count] = (i16)id;
   }
   for (i = 0; i < count; i++) {
-    if (((Unk4a64e0Entry *)FreePlayModelList)[i].id == id) {
+    if (FreePlayModelList[i].model_id == id) {
       return 0;
     }
   }
-  ((Unk4a64e0Entry *)FreePlayModelList)[count].id = (i16)id;
-  ((Unk4a64e0Entry *)FreePlayModelList)[count].b2 = 1;
-  ((Unk4a64e0Entry *)FreePlayModelList)[count].b3 = flag;
+  FreePlayModelList[count].model_id = (i16)id;
+  FreePlayModelList[count].load = 1;
+  FreePlayModelList[count].pad03 = flag;
   count++;
   FreePlayModelCount = count;
-  ((Unk4a64e0Entry *)FreePlayModelList)[count].id = -1;
+  FreePlayModelList[count].model_id = -1;
   return 1;
 }
 struct Unk4a6580Coll {
@@ -1035,8 +1028,8 @@ extern HubArcadeMode HubArcadeModes[];
 extern AREADATA_s *ADataList;
 extern u32 g_unk00acb834;
 extern EXTRAMODEL_s *g_unk009363ac;
-struct HubCollectionView;
-extern HubCollectionView MiniKitCollection;
+struct COLLECTION_s;
+extern COLLECTION_s MiniKitCollection;
 struct GameObject_s;
 extern GameObject_s *Player[8];
 extern i32 Collection_Got(i32 id);
@@ -1045,7 +1038,7 @@ i32 FUN_00640aa0(struct Unk640aa0List *list, u32 mask, u32 value, i16 *out,
 i32 Ability_InModelList(APICHARACTERMODELLIST_s *list, u32 ability, i32 *index);
 void ExtraModels_MakeList(APICHARACTERMODELLIST_s *models, i32 count,
                           EXTRAMODEL_s *extra, i16 *out, i32 max);
-i32 FUN_006204d0(u32 mask, u8 *list, i32 flag);
+i32 FUN_006204d0(u32 mask, struct APICHARACTERMODELLIST_s *list, i32 flag);
 COLLECTION_s *VehicleArea_GetCollection(AREADATA_s *area);
 void Unk_004a6260(i32 a, i32 b);
 void Unk_004a6260(i32 a, i32 b);
@@ -1063,7 +1056,7 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level,
   u32 flags;
   i32 i;
   i32 models[2];
-  Unk4a64e0Entry tmp[0x30];
+  APICHARACTERMODELLIST_s tmp[0x30];
   i16 extra[16];
   i16 ids[328];
   if (WORLD != 0 && WORLD->area != 0 &&
@@ -1114,10 +1107,10 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level,
     }
   }
   if (area != -1 && (flags & 8) == 0) {
-    Unk4a64e0Entry *e = ((Unk4a6580Area *)ADataList)[area].hub_ids;
+    APICHARACTERMODELLIST_s *e = ((Unk4a6580Area *)ADataList)[area].hub_ids;
     if (e != 0) {
-      while (e->id != -1) {
-        Unk_AddCreditEntry(e->id, e->b3);
+      while (e->model_id != -1) {
+        Unk_AddCreditEntry(e->model_id, e->pad03);
         FreePlayResidentCount++;
         e++;
       }
@@ -1163,25 +1156,21 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level,
     for (i32 i = 0; i < 32; i++, bit <<= 1) {
       if ((g_unk00acb834 & bit) == 0)
         continue;
-      if (Ability_InModelList(
-              (APICHARACTERMODELLIST_s *)((Unk4a64e0Entry *)FreePlayModelList),
-              bit, &idx) != 0) {
+      if (Ability_InModelList(FreePlayModelList, bit, &idx) != 0) {
         ((void (*)(i32, i32))Unk_004a6260)(
-            i, ((Unk4a6580Cdata *)
-                    CDataList)[((Unk4a64e0Entry *)FreePlayModelList)[idx].id]
-                   .fc);
+            i,
+            ((Unk4a6580Cdata *)CDataList)[FreePlayModelList[idx].model_id].fc);
       } else {
         i32 r;
         ((void (*)(i32))Unk_004a6260)(i);
-        r = FUN_006204d0(bit, (u8 *)((Unk4a64e0Entry *)FreePlayModelList), 0);
+        r = FUN_006204d0(bit, FreePlayModelList, 0);
         if (r != -1 && Unk_AddCreditEntry(r, 8) != 0)
           FreePlayBonusCount += 1;
       }
     }
   }
-  ExtraModels_MakeList(
-      (APICHARACTERMODELLIST_s *)((Unk4a64e0Entry *)FreePlayModelList),
-      FreePlayModelCount, g_unk009363ac, extra, 16);
+  ExtraModels_MakeList(FreePlayModelList, FreePlayModelCount, g_unk009363ac,
+                       extra, 16);
   for (i = 0; extra[i] != -1; i++) {
     if (Unk_AddCreditEntry(extra[i], 2) != 0)
       FreePlayBonusCount++;
@@ -1189,38 +1178,37 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level,
   {
     i32 n;
     i32 k = 0;
-    NuMemCpy(tmp, ((Unk4a64e0Entry *)FreePlayModelList),
-             FreePlayModelCount * 4);
+    NuMemCpy(tmp, FreePlayModelList, FreePlayModelCount * 4);
     n = FreePlayModelCount;
     for (i = 0; i < n; i++) {
-      if (tmp[i].b3 & 0x10)
-        ((Unk4a64e0Entry *)FreePlayModelList)[k++] = tmp[i];
+      if (tmp[i].pad03 & 0x10)
+        FreePlayModelList[k++] = tmp[i];
     }
     for (i = 0; i < n; i++) {
-      u8 c = tmp[i].b3;
+      u8 c = tmp[i].pad03;
       if ((c & 0x10) == 0 && (c == 4 || c == 2))
-        ((Unk4a64e0Entry *)FreePlayModelList)[k++] = tmp[i];
+        FreePlayModelList[k++] = tmp[i];
     }
     for (i = 0; i < n; i++) {
-      u8 c = tmp[i].b3;
+      u8 c = tmp[i].pad03;
       if ((c & 0x10) == 0) {
         if (c == 8) {
-          ((Unk4a64e0Entry *)FreePlayModelList)[k++] = tmp[i];
-        } else if (c == 0 && GCDataList[tmp[i].id].abilities != 0) {
-          tmp[i].b3 = 8;
-          ((Unk4a64e0Entry *)FreePlayModelList)[k++] = tmp[i];
+          FreePlayModelList[k++] = tmp[i];
+        } else if (c == 0 && GCDataList[tmp[i].model_id].abilities != 0) {
+          tmp[i].pad03 = 8;
+          FreePlayModelList[k++] = tmp[i];
         }
       }
     }
     for (i = 0; i < n; i++) {
-      u8 c = tmp[i].b3;
+      u8 c = tmp[i].pad03;
       if ((c & 0x10) == 0 && c == 0)
-        ((Unk4a64e0Entry *)FreePlayModelList)[k++] = tmp[i];
+        FreePlayModelList[k++] = tmp[i];
     }
     for (i = 0; i < n; i++) {
-      u8 c = tmp[i].b3;
+      u8 c = tmp[i].pad03;
       if ((c & 0x10) == 0 && c == 1)
-        ((Unk4a64e0Entry *)FreePlayModelList)[k++] = tmp[i];
+        FreePlayModelList[k++] = tmp[i];
     }
   }
 }
@@ -1534,15 +1522,6 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
 extern f32 g_unk00963450;
 extern f32 g_unk0096345c;
 
-// 0xdc-byte entries of WORLDINFO_s::processors.
-struct LEVELSCRIPTPROCESS_s {
-  char name[0x10]; // 0x00
-  struct {
-    u8 pad0[0x14];
-    f32 params[4]; // 0x24
-    u8 pad24[0xcc - 0x24];
-  } processor; // 0x10, AISCRIPTPROCESS
-};
 struct LEVEL_PROGRESS_SCRIPT {
   char name[0x10];
   f32 params[4];
@@ -2184,23 +2163,23 @@ struct MISSIONDATA_s;
 struct MISSIONSYS_s;
 MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 
-static void FUN_004a9250(i32 area, Unk4a64e0Entry **list,
-                         Unk4a64e0Entry **story) {
+static void FUN_004a9250(i32 area, APICHARACTERMODELLIST_s **list,
+                         APICHARACTERMODELLIST_s **story) {
   if (area != -1 && (((Unk4a6580Area *)ADataList)[area].flags & 0x40)) {
-    *list = ((Unk4a64e0Entry *)Hub_ModelList);
+    *list = ((APICHARACTERMODELLIST_s *)Hub_ModelList);
   } else if (FreePlay != 0) {
-    *list = ((Unk4a64e0Entry *)FreePlayModelList);
+    *list = FreePlayModelList;
   } else if (Mission_Active(NULL) != NULL) {
-    *list = ((Unk4a64e0Entry *)Area_MissionModelList);
+    *list = ((APICHARACTERMODELLIST_s *)Area_MissionModelList);
   } else {
-    *list = ((Unk4a64e0Entry *)Area_StoryModelList);
+    *list = ((APICHARACTERMODELLIST_s *)Area_StoryModelList);
   }
   if (area != -1 && (((Unk4a6580Area *)ADataList)[area].flags & 0x40)) {
-    *story = ((Unk4a64e0Entry *)Hub_ModelList);
+    *story = ((APICHARACTERMODELLIST_s *)Hub_ModelList);
   } else if (Mission_Active(NULL) != NULL) {
-    *story = ((Unk4a64e0Entry *)Area_MissionModelList);
+    *story = ((APICHARACTERMODELLIST_s *)Area_MissionModelList);
   } else {
-    *story = ((Unk4a64e0Entry *)Area_StoryModelList);
+    *story = ((APICHARACTERMODELLIST_s *)Area_StoryModelList);
   }
 }
 
@@ -2218,8 +2197,8 @@ extern char g_unk00963c98[];
 extern APICHARACTERMODELLIST_s Area_PlayerModelList[9];
 extern i32 Area_PlayerModelCount;
 
-extern struct apicharactermodellist_s *CurrentCList;
-extern struct apicharactermodellist_s *CurrentStoryCList;
+extern struct APICHARACTERMODELLIST_s *CurrentCList;
+extern struct APICHARACTERMODELLIST_s *CurrentStoryCList;
 extern i32 g_unk00a94750;
 extern i32 g_unk00963fc4;
 extern i32 g_unk00acb83c;
@@ -2241,15 +2220,16 @@ void GameLoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
                              VARIPTR *buf, VARIPTR *buf_end, i32 area_models,
                              i32 area, void *a, void *b);
 void NuHGobjDestroy(void *p);
-void CharScenes_AreaLoad(u8 *list, VARIPTR *buf, VARIPTR buf_end);
+void CharScenes_AreaLoad(struct APICHARACTERMODELLIST_s *list, VARIPTR *buf,
+                         VARIPTR buf_end);
 void FUN_006125f0(i32 list, void *buf, u32 buf_end, i32 mode);
 void SetupWorldBuffers(i32 size, i32 mode);
 void FUN_005c9860(i32 a);
 
 static void LoadAreaData(bgprocinfo_s *) {
   char path[0x100];
-  Unk4a64e0Entry *list;
-  Unk4a64e0Entry *story;
+  APICHARACTERMODELLIST_s *list;
+  APICHARACTERMODELLIST_s *story;
   i32 level = g_unk00aca8c4;
   i32 area = g_unk009629c4;
   i32 reload = 0;
@@ -2331,8 +2311,8 @@ static void LoadAreaData(bgprocinfo_s *) {
     else
       MakeFreePlayModelList(id_DEFAULTCHARACTER[0], id_DEFAULTCHARACTER[1],
                             area, level, 0);
-    list = ((Unk4a64e0Entry *)FreePlayModelList);
-    story = ((Unk4a64e0Entry *)Area_StoryModelList);
+    list = FreePlayModelList;
+    story = ((APICHARACTERMODELLIST_s *)Area_StoryModelList);
     g_unk009ca1dc = 0;
   } else {
     if (area != -1) {
@@ -2348,7 +2328,7 @@ static void LoadAreaData(bgprocinfo_s *) {
   }
 
   if (list != 0) {
-    (*(Unk4a64e0Entry **)&CurrentCList) = list;
+    (*(APICHARACTERMODELLIST_s **)&CurrentCList) = list;
     IconScenes_Load((ICONLISTENT_s *)list, 1, &characterbuffer_ptr,
                     &characterbuffer_end);
     g_unk009ca224 = 1;
@@ -2361,10 +2341,9 @@ static void LoadAreaData(bgprocinfo_s *) {
       g_unk00a94750 = g_unk00963fc4 == 0;
     APIResetCharacterRemap();
     g_unk009ca224 = 2;
-    GameLoadCharacterModels((APICHARACTERMODELLIST_s *)list, 0,
-                            &characterbuffer_ptr, &WorldInfo[0].buffer_end, 1,
-                            area, WorldInfo[1].buffer_start.void_ptr,
-                            WorldInfo[1].buffer_end.void_ptr);
+    GameLoadCharacterModels(
+        list, 0, &characterbuffer_ptr, &WorldInfo[0].buffer_end, 1, area,
+        WorldInfo[1].buffer_start.void_ptr, WorldInfo[1].buffer_end.void_ptr);
     g_unk009ca224 = 3;
     g_unk00acb83c = characterbuffer_ptr.addr - characterbuffer_base.addr;
     if (reload == 0) {
@@ -2380,7 +2359,7 @@ static void LoadAreaData(bgprocinfo_s *) {
         apicharsys->loaded_model_count--;
       }
     }
-    CharScenes_AreaLoad((u8 *)list, &characterbuffer_ptr,
+    CharScenes_AreaLoad(list, &characterbuffer_ptr,
                         reload ? WorldInfo[1].buffer_start
                                : characterbuffer_end);
     if (area != -1) {
@@ -2415,7 +2394,7 @@ static void LoadAreaData(bgprocinfo_s *) {
   }
 
   if (story != 0)
-    (*(Unk4a64e0Entry **)&CurrentStoryCList) = story;
+    (*(APICHARACTERMODELLIST_s **)&CurrentStoryCList) = story;
   if (g_unk009ca998 != 0) {
     g_unk00ab39d0.target = g_unk00aca8c4;
     g_unk00ab39d0.abort = 0;
@@ -4198,7 +4177,7 @@ void FUN_004abc30(CreditsObj_s *edi_, char *esi, i32 flag);
 void FUN_005edce0(CreditsObj_s *obj);
 
 void FUN_0041e450(char *out);
-void Unk00601f70(char *a, char *b);
+void Unk00601f70(WORLDINFO_s *world, struct LEVELPROGRESS_s *progress);
 void GizmoSysStoreProgress(GIZMOSYS_s *gizmo_sys, void *world,
                            i32 progress_index);
 void GameAnimSys_StoreProgress(GAMEANIMSYS_s *system, i32 index);
@@ -4252,7 +4231,7 @@ void FUN_004abc30(CreditsObj_s *edi_, char *esi, i32 flag) {
     idx = *(signed char *)(*(char **)(edi + 0x12c) + 0xd8);
   }
   FUN_0041e450(esi);
-  Unk00601f70(edi, esi);
+  Unk00601f70((WORLDINFO_s *)edi, (LEVELPROGRESS_s *)esi);
   GizmoSysStoreProgress(*(GIZMOSYS_s **)(edi + 0x2b0c), edi, idx);
   if (esi) {
     FUN_00655110(*(char **)(edi + 0x2b10), (unsigned int *)(esi + 0x2c28));
@@ -5090,7 +5069,6 @@ struct CUTSYS;
 struct FUN_00632110_ctx;
 struct GIZFLOW;
 struct GIZFLOW_s;
-struct HubMkWorld;
 struct IdListInit;
 struct MiniKitCollection00647430;
 struct MiniKitWorld;
@@ -5148,7 +5126,7 @@ void GizFlock_ConfigureExtras(WORLDINFO_s *world, char const *config,
                               u32 flags);
 void GizmoBlowupResetNameTable();
 void LoadGizmoSys(GIZMOSYS_s *gizmo_sys, void *world, char *config_file);
-void Unk_00495d30(HubMkWorld *w, variptr_u *buf, variptr_u *end);
+void Unk_00495d30(WORLDINFO_s *w, variptr_u *buf, variptr_u *end);
 void MiniKit_Load(MINIKIT *minikit, i32 id, variptr_u *buf, variptr_u *buf_end,
                   i32 unused);
 void MiniKit_InitPieces(MINIKIT *minikit, i32 count, variptr_u *buf,
@@ -5327,7 +5305,7 @@ void WorldInfo_Load(WORLDINFO_s *world) {
   if (g_unk00ab39d0.abort != 0)
     goto abort;
   if ((world->current_level->flags & 0x3000000) == 0x3000000 && GAMEDEMO == 0) {
-    Unk_00495d30((HubMkWorld *)world, &world->buffer_ptr, &world->buffer_end);
+    Unk_00495d30(world, &world->buffer_ptr, &world->buffer_end);
     if (g_unk00ab39d0.abort != 0)
       goto abort;
   } else if ((world->current_level->flags & 0x400) != 0 && world->area != 0) {

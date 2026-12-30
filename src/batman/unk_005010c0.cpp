@@ -221,7 +221,7 @@ GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 
 void ArkhamAsylum_B_Reset(WORLDINFO_s *world) {
   char name[12];
-  Unk_WorldInfo5220Entry *item = world->p5220->list;
+  GIZMOPICKUP_s *item = world->p5220->list;
   g_unk009ce74f = 0;
   g_unk009ce74c = 0;
   g_unk009ce74e = 0;

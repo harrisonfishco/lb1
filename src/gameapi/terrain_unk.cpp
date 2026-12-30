@@ -14,6 +14,7 @@
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamelib/terrain_init.h"
+#include "levelprogress_unk.h"
 #include "streamstate_unk.h"
 #include "timer_unk.h"
 #include <stdio.h>
@@ -32,11 +33,6 @@ struct WORLDINFO_s;
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
 
-typedef struct LEVELPROGRESS_s {
-  unsigned char scene_progress[0x2800];
-  u32 flags; // 0x2800
-  unsigned char pad2804[0x2e90 - 0x2804];
-} LEVELPROGRESS;
 struct APIOBJECT_s;
 
 struct APIOBJECTSYS_s {
@@ -732,8 +728,7 @@ extern TIMER g_unk00a96060;
 extern i32 g_unk009c5a58;
 extern i32 g_unk00a0fa1c[];
 extern i32 edpart_page_stop[];
-struct GRVLevelEnt;
-extern GRVLevelEnt *LevelProgressData;
+extern struct LEVELPROGRESS_s *LevelProgressData;
 extern AREADATA_s *ADataList;
 extern LEVELDATA_s *TITLES_LDATA;
 extern int g_unk009cae34;
@@ -1009,7 +1004,7 @@ i32 FUN_005c9620(WORLDINFO *world, i32 level_index) {
     if (world->area_index != -1) {
       world->area = &((AREADATA *)ADataList)[world->area_index];
       world->episode_index =
-          (i8)((AREADATA *)ADataList)[world->area_index].episode_index;
+          ((AREADATA *)ADataList)[world->area_index].episode_index;
     }
     world->page_pp = -1;
     world->page_anim = -1;
@@ -1017,8 +1012,7 @@ i32 FUN_005c9620(WORLDINFO *world, i32 level_index) {
     world->page_part = -1;
     i32 progress_index = LDataList[level_index].area_level_index;
     if (progress_index != -1 && progress_index < 12) {
-      world->level_progress =
-          &((LEVELPROGRESS *)LevelProgressData)[progress_index];
+      world->level_progress = &LevelProgressData[progress_index];
     } else {
       world->level_progress = NULL;
     }

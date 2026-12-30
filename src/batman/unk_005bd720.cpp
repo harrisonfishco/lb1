@@ -5,6 +5,7 @@
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
+#include "../gameapi/menu_unk.h"
 #include "../gameapi/supercounter_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nuapi_unk.h"
@@ -395,15 +396,11 @@ void EndChallenge(i32 mode, i32 b) {
   }
 }
 
-typedef struct MENU_s {
-  f32 menu_time; // 0x00
-} MENU_s;
-
 void CompleteLevel(WORLDINFO_s *world);
 void PlaySfx(char *name, nuvec_s *position);
 
 // from saga legoapi/menus/screens/gamemenuall.cpp
-void MenuUpdateEndChallenge(MENU_s *menu) {
+void MenuUpdateEndChallenge(menu_s *menu) {
   if (menu->menu_time >= 5.0f) {
     CompleteLevel(WORLD);
   } else if (menu->menu_time >= 1.5f && BonusWinFlag == 0) {
@@ -433,7 +430,7 @@ extern f32 MiniKitScale;
 extern f32 minikittime;
 
 // from saga legoapi/menus/screens/gamemenuall.cpp
-void MenuDrawEndChallenge(MENU_s *menu) {
+void MenuDrawEndChallenge(menu_s *menu) {
   if (MenuStopDraw != 0)
     return;
   if (ChallengeMode == 2) {

@@ -310,17 +310,17 @@ static i32 FindPickupTypeIndex(u8 type_code) {
   }
   return 0;
 }
-struct Unk_WorldInfo5220Entry;
+struct GIZMOPICKUP_s;
 
-Unk_WorldInfo5220Entry *FUN_00633e70(WORLDINFO_s *world, nuvec_s *position,
-                                     f32 *distance_squared) {
+GIZMOPICKUP_s *FUN_00633e70(WORLDINFO_s *world, nuvec_s *position,
+                            f32 *distance_squared) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
     // original has a copy of each. Which function it is isn't known.
     FindPickupTypeIndex(0);
   }
-  Unk_WorldInfo5220Entry *pickup = world->p5220->list;
-  Unk_WorldInfo5220Entry *nearest = NULL;
+  GIZMOPICKUP_s *pickup = world->p5220->list;
+  GIZMOPICKUP_s *nearest = NULL;
   f32 best_distance = 1000000000.0f;
   f32 distance;
   i32 index;
@@ -367,8 +367,7 @@ extern MISSIONSYS *MissionSys;
 i32 Missions_PickupsOff(MISSIONSYS_s *ms);
 
 // from saga-pc legoapi/gizmopickups.cpp (GizmoPickups_DrawList)
-static void FUN_00633ef0(Unk_WorldInfo5220Entry *pickup, WORLDINFO_s *world,
-                         i32 count) {
+static void FUN_00633ef0(GIZMOPICKUP_s *pickup, WORLDINFO_s *world, i32 count) {
   i32 index;
   i32 model_index;
   Unk633ef0Type *type;
@@ -491,8 +490,8 @@ void GizmoPickups_Draw(char *obj) {
         (*(unsigned char *)(*(char **)(obj + 0x12c) + 0x64) & 0xe0) == 0) {
       EnableShadowMapRendering(0);
       int *p = *(int **)(obj + 0x5220);
-      FUN_00633ef0((Unk_WorldInfo5220Entry *)p[0], (WORLDINFO_s *)obj, p[2]);
-      FUN_00633ef0((Unk_WorldInfo5220Entry *)(*(int **)(obj + 0x5220))[1],
+      FUN_00633ef0((GIZMOPICKUP_s *)p[0], (WORLDINFO_s *)obj, p[2]);
+      FUN_00633ef0((GIZMOPICKUP_s *)(*(int **)(obj + 0x5220))[1],
                    (WORLDINFO_s *)obj, 0x40);
       ResetShadowMapRendering();
     }
@@ -510,18 +509,18 @@ void GizmoPickups_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
                             void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   for (i32 i = 0; i < world->p5220->count; i++) {
-    Unk_WorldInfo5220Entry *pickup = &world->p5220->list[i];
+    GIZMOPICKUP_s *pickup = &world->p5220->list[i];
     if (pickup->b15 & 2)
       AddGizmo(gizmo_sys, type_id, NULL, pickup);
   }
 }
 
 char *GizmoPickup_GetGizmoName(GIZMO *gizmo) {
-  return gizmo != NULL ? ((Unk_WorldInfo5220Entry *)gizmo->object)->name : NULL;
+  return gizmo != NULL ? ((GIZMOPICKUP_s *)gizmo->object)->name : NULL;
 }
 
 i32 GizmoPickup_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
-  return ((Unk_WorldInfo5220Entry *)gizmo->object)->collected;
+  return ((GIZMOPICKUP_s *)gizmo->object)->collected;
 }
 
 char *GizmoPickup_GetOutputName(GIZMO *gizmo, i32 output) {
@@ -530,15 +529,15 @@ char *GizmoPickup_GetOutputName(GIZMO *gizmo, i32 output) {
 
 i32 GizmoPickup_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
-extern "C" void
-SuperCounter_ActivateGizmoPickup(GIZMO *gizmo, Unk_WorldInfo5220Entry *pickup);
+extern "C" void SuperCounter_ActivateGizmoPickup(GIZMO *gizmo,
+                                                 GIZMOPICKUP_s *pickup);
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
 void GizmoPickup_Activate(GIZMO *gizmo, i32 active) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   if (gizmo == NULL)
     return;
-  Unk_WorldInfo5220Entry *pickup = (Unk_WorldInfo5220Entry *)gizmo->object;
+  GIZMOPICKUP_s *pickup = (GIZMOPICKUP_s *)gizmo->object;
   pickup->enabled = active != 0;
   if (active) {
     SuperCounter_ActivateGizmoPickup(gizmo, pickup);
@@ -569,7 +568,7 @@ void GizmoPickup_Activate(GIZMO *gizmo, i32 active) {
     }
   }
   if (pickup->b17 != 0) {
-    Unk_WorldInfo5220Entry *other = world->p5220->list;
+    GIZMOPICKUP_s *other = world->p5220->list;
     for (i32 i = 0; i < world->p5220->count; i++, other++) {
       if (other->b17 == pickup->b17) {
         u32 on = active & 1;
@@ -606,7 +605,7 @@ void GizmoPickups_StoreProgress(void *world_ptr, void *unused,
   memset(progress->activated, 0, sizeof(progress->activated));
   if (world == NULL)
     return;
-  Unk_WorldInfo5220Entry *pickup = world->p5220->list;
+  GIZMOPICKUP_s *pickup = world->p5220->list;
   if (pickup != NULL) {
     for (i32 i = 0; i < world->p5220->count; i++, pickup++) {
       if (i >= 512)
@@ -726,19 +725,19 @@ void *GizmoPickups_ReserveBufferSpace(void *world_ptr) {
   world->p5220->gravity = gravity;
   if ((u16)world->current_level->max_pickups > 0) {
     world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
-    world->p5220->list = (Unk_WorldInfo5220Entry *)world->buffer_ptr.addr;
+    world->p5220->list = (GIZMOPICKUP_s *)world->buffer_ptr.addr;
     world->buffer_ptr.addr +=
-        (u16)world->current_level->max_pickups * sizeof(Unk_WorldInfo5220Entry);
+        (u16)world->current_level->max_pickups * sizeof(GIZMOPICKUP_s);
   }
   world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
-  world->p5220->temp_list = (Unk_WorldInfo5220Entry *)world->buffer_ptr.addr;
-  world->buffer_ptr.addr += 0x40 * sizeof(Unk_WorldInfo5220Entry);
+  world->p5220->temp_list = (GIZMOPICKUP_s *)world->buffer_ptr.addr;
+  world->buffer_ptr.addr += 0x40 * sizeof(GIZMOPICKUP_s);
   return world->p5220;
 }
 
 void GizmoPickup_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo != NULL)
-    ((Unk_WorldInfo5220Entry *)gizmo->object)->visible = visible != 0;
+    ((GIZMOPICKUP_s *)gizmo->object)->visible = visible != 0;
 }
 
 struct PICKUPLEVELLIST_s {
@@ -777,8 +776,7 @@ struct SUPERCOUNTER;
 i32 SuperCounter_AnyCollected(struct SUPERCOUNTER *counter_,
                               WORLDINFO_s *world_);
 
-static void GizmoPickup_Init(WORLDINFO_s *world,
-                             Unk_WorldInfo5220Entry *pickup) {
+static void GizmoPickup_Init(WORLDINFO_s *world, GIZMOPICKUP_s *pickup) {
   pickup->type_index = FindPickupTypeIndex(pickup->type_code);
   NewTerrPlatformsOff();
   f32 y = GameShadow(NULL, &pickup->position, g_unk009ca98c, -1);
@@ -817,7 +815,7 @@ void GizmoPickups_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world == NULL)
     return;
-  Unk_WorldInfo5220Entry *pickup = world->p5220->list;
+  GIZMOPICKUP_s *pickup = world->p5220->list;
   if (pickup != NULL) {
     GIZMOPICKUPPROGRESS *progress = (GIZMOPICKUPPROGRESS *)progress_ptr;
     for (i32 i = 0; i < world->p5220->count; i++, pickup++) {
@@ -875,7 +873,7 @@ void GizmoPickups_Reset(void *world_ptr, void *unused, void *progress_ptr) {
 nuvec_s *GizmoPickup_GetPos(GIZMO *gizmo) {
   if (gizmo == NULL)
     return NULL;
-  return &((Unk_WorldInfo5220Entry *)gizmo->object)->position;
+  return &((GIZMOPICKUP_s *)gizmo->object)->position;
 }
 
 void GizmoPickups_PostLoad(void *a, void *b);
@@ -906,7 +904,7 @@ i32 GizmoPickups_Load(void *world_ptr, void *unused) {
                                            &world->p5220->draw_distance);
     world->p5220->gravity =
         GizmoPickupsAreaGravityUnk00634830(world->area_index, world->level_idx);
-    Unk_WorldInfo5220Entry *pickup = world->p5220->list;
+    GIZMOPICKUP_s *pickup = world->p5220->list;
     for (i32 i = 0; i < world->p5220->count; i++, pickup++) {
       EdFileRead(pickup->name, 8);
       EdFileReadNuVec(&pickup->position);
@@ -932,8 +930,8 @@ i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
 
-typedef void (*Pk635620Fn)(WORLDINFO_s *, Unk_WorldInfo5220Entry *, i32,
-                           GameObject_s *, i32);
+typedef void (*Pk635620Fn)(WORLDINFO_s *, GIZMOPICKUP_s *, i32, GameObject_s *,
+                           i32);
 extern i32 g_unk00aca430;
 void PlaySfx(char *name, nuvec_s *pos);
 struct GAMEPAD_s;
@@ -946,26 +944,6 @@ extern char *g_unk00a95800;
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 
-struct Pk635180Ent {
-  char pad0[8];
-  f32 x;
-  f32 y;
-  f32 z;
-  char pad14[4];
-  u16 flags;
-  char pad1a[0xb];
-  u8 player;
-  char pad26[6];
-};
-struct Pk635180Set {
-  Pk635180Ent *ents;
-  i32 pad4;
-  i32 count;
-};
-struct Pk635180Area {
-  char pad0[0x5220];
-  Pk635180Set *set;
-};
 struct Pk635180Type {
   char pad0[0xf];
   u8 off;
@@ -1008,19 +986,6 @@ i32 SphereSphereOverlapScaleY(nuvec_s *position_a, float radius_a,
                               float scale_a, nuvec_s *position_b,
                               float radius_b, float scale_b);
 
-struct MiniKitMsg {
-  char *text;
-  char text_buffer[0x90];
-  nuvec_s position;
-  char pad_a0[0x54];
-  u8 red;
-  u8 green;
-  u8 blue;
-  u8 alpha;
-  char pad_f8[7];
-  u8 parameter_fb;
-  u8 parameter_fc;
-};
 struct MkdLevel {
   char pad[0xdd];
   u8 reflection_range;
@@ -1052,13 +1017,6 @@ struct Unk00636080Obj {
   nuvec_s pos;
   char pad3c[0x13e - 0x3c];
   u16 s13e;
-};
-
-struct Unk00636060Msg {
-  u8 unk_00[0x88];
-  f32 x; // 0x88
-  u8 unk_8c[0x101 - 0x8c];
-  i8 index; // 0x101
 };
 
 extern u32 g_unkab0880;
@@ -1185,7 +1143,7 @@ extern "C" f32 NuFsqrt(f32 f);
 
 u32 GizmoPickups_TotalScore(void *world) {
   Unk_WorldInfo5220 *system = ((WORLDINFO_s *)world)->p5220;
-  Unk_WorldInfo5220Entry *pickup = system->list;
+  GIZMOPICKUP_s *pickup = system->list;
   u32 score = 0;
   if (pickup != 0) {
     for (i32 i = 0; i < system->count; ++i, ++pickup)
@@ -1197,7 +1155,7 @@ u32 GizmoPickups_TotalScore(void *world) {
 i32 GizmoPickup_NumberOfType(WORLDINFO_s *world, i32 type_index,
                              char type_code) {
   Unk_WorldInfo5220 *runtime = world->p5220;
-  Unk_WorldInfo5220Entry *pickup = runtime->list;
+  GIZMOPICKUP_s *pickup = runtime->list;
   i32 count = 0;
   if (type_code == 0 && type_index == -1)
     return 0;
@@ -1212,9 +1170,9 @@ i32 GizmoPickup_NumberOfType(WORLDINFO_s *world, i32 type_index,
   return count;
 }
 
-Unk_WorldInfo5220Entry *GizmoPickup_FindByName(WORLDINFO_s *world, char *name) {
+GIZMOPICKUP_s *GizmoPickup_FindByName(WORLDINFO_s *world, char *name) {
   if (world != 0 && name != 0) {
-    Unk_WorldInfo5220Entry *pickup = world->p5220->list;
+    GIZMOPICKUP_s *pickup = world->p5220->list;
     if (pickup != 0) {
       for (i32 index = 0; index < world->p5220->count; ++index, ++pickup) {
         if (NuStrICmp(pickup->name, name) == 0)
@@ -1225,7 +1183,7 @@ Unk_WorldInfo5220Entry *GizmoPickup_FindByName(WORLDINFO_s *world, char *name) {
   return 0;
 }
 
-void GizmoPickup_TurnOnPickup(Unk_WorldInfo5220Entry *pickup, i32 on) {
+void GizmoPickup_TurnOnPickup(GIZMOPICKUP_s *pickup, i32 on) {
   if (pickup != 0) {
     if (on != 0) {
       pickup->enabled = 1;
@@ -1238,16 +1196,16 @@ void GizmoPickup_TurnOnPickup(Unk_WorldInfo5220Entry *pickup, i32 on) {
   }
 }
 
-i32 GizmoPickup_BeenTurnedOn(Unk_WorldInfo5220Entry *pickup) {
+i32 GizmoPickup_BeenTurnedOn(GIZMOPICKUP_s *pickup) {
   return pickup != 0 ? pickup->activated : 0;
 }
 
 void GizmoPickups_PostLoad(void *a, void *b) {}
 
-struct GRVPickup *GizmoPickup_InBox(Pk635180Area *area, i32 player, f32 *centre,
-                                    f32 *half) {
-  Pk635180Set *set = area->set;
-  Pk635180Ent *e = set->ents;
+struct GIZMOPICKUP_s *GizmoPickup_InBox(WORLDINFO_s *world, i32 player,
+                                        f32 *centre, f32 *half) {
+  Unk_WorldInfo5220 *set = world->p5220;
+  GIZMOPICKUP_s *e = set->list;
   if (e == 0) {
     return 0;
   }
@@ -1263,20 +1221,20 @@ struct GRVPickup *GizmoPickup_InBox(Pk635180Area *area, i32 player, f32 *centre,
     min.z = centre[2] - r;
     max.z = half[2] + r;
     for (i32 i = 0; i < set->count; i++, e++) {
-      if (e->player == player && (e->flags & 2) && (e->flags & 4) &&
-          !(e->flags & 8) &&
-          !(e->x < min.x || e->x > max.x || e->z < min.z || e->z > max.z ||
-            e->y < min.y || e->y > max.y)) {
-        return (struct GRVPickup *)e;
+      if (e->type_index == player && (e->state & 2) && (e->state & 4) &&
+          !(e->state & 8) &&
+          !(e->position.x < min.x || e->position.x > max.x ||
+            e->position.z < min.z || e->position.z > max.z ||
+            e->position.y < min.y || e->position.y > max.y)) {
+        return e;
       }
     }
   }
   return 0;
 }
 
-static Unk_WorldInfo5220Entry *
-GizmoPickups_CollideList(Pk6352d0Obj *obj, Unk_WorldInfo5220Entry *pickups,
-                         i32 count) {
+static GIZMOPICKUP_s *
+GizmoPickups_CollideList(Pk6352d0Obj *obj, GIZMOPICKUP_s *pickups, i32 count) {
   if (pickups == 0)
     return 0;
   i32 collide_2d = (obj->cd->flags & 0x2000) != 0 && VehicleArea != 0;
@@ -1291,7 +1249,7 @@ GizmoPickups_CollideList(Pk6352d0Obj *obj, Unk_WorldInfo5220Entry *pickups,
   scaled *= collide_scale;
   if (collide_2d != 0 && VehicleArea != 0)
     scaled += scaled;
-  Unk_WorldInfo5220Entry *p = pickups;
+  GIZMOPICKUP_s *p = pickups;
   for (i32 i = 0; i < count; i++, p++) {
     GIZMOPICKUPTYPE_s *type = &GizmoPickupSys->types[p->type_index];
     if ((type->flags & 0x10) || !(p->state & 1) || (p->state & 8) ||
@@ -1347,13 +1305,13 @@ GizmoPickups_CollideList(Pk6352d0Obj *obj, Unk_WorldInfo5220Entry *pickups,
   return 0;
 }
 
-Unk_WorldInfo5220Entry *GizmoPickups_Collide(WORLDINFO_s *world,
-                                             GameObject_s *object, i32 unused) {
+GIZMOPICKUP_s *GizmoPickups_Collide(WORLDINFO_s *world, GameObject_s *object,
+                                    i32 unused) {
   if (world == 0 || (*(u32 *)((u8 *)object + 0x1f8) & 0x40000) != 0)
     return 0;
   i32 temporary;
-  Unk_WorldInfo5220Entry *pickup = GizmoPickups_CollideList(
-      (Pk6352d0Obj *)object, world->p5220->temp_list, 64);
+  GIZMOPICKUP_s *pickup = GizmoPickups_CollideList((Pk6352d0Obj *)object,
+                                                   world->p5220->temp_list, 64);
   if (pickup != 0) {
     temporary = 1;
   } else {
@@ -1387,7 +1345,7 @@ Unk_WorldInfo5220Entry *GizmoPickups_Collide(WORLDINFO_s *world,
   return 0;
 }
 
-void GameMsg_Draw_MiniKitDetector(MiniKitMsg *message, nuvec_s *position,
+void GameMsg_Draw_MiniKitDetector(GAMEMESSAGE_s *message, nuvec_s *position,
                                   f32 scale) {
   f32 excess = 1e9f;
   nuvec_s screen = *position;
@@ -1395,7 +1353,7 @@ void GameMsg_Draw_MiniKitDetector(MiniKitMsg *message, nuvec_s *position,
   f32 y;
   f32 distance;
   i32 alpha;
-  if (message->parameter_fb != 0) {
+  if (message->behind_camera != 0) {
     NuVecNeg(&screen, &screen);
     clipped = 1;
     screen.x = screen.x < 0.0f ? -0.825f : 0.825f;
@@ -1444,88 +1402,32 @@ void GameMsg_Draw_MiniKitDetector(MiniKitMsg *message, nuvec_s *position,
   }
   if (clipped != 0) {
     message->red = 0xff;
-    if (message->parameter_fb != 0) {
+    if (message->behind_camera != 0) {
       message->blue = 0;
       message->green = 0;
     } else {
       message->blue = 0xff;
       message->green = 0xff;
     }
-    message->parameter_fc = 0;
+    message->alignment = 0;
   } else {
     message->red = 0;
     message->green = 0xff;
     message->blue = 0;
-    message->parameter_fc = 4;
+    message->alignment = 4;
   }
   message->alpha = (u8)alpha;
   Text3DEx(message->text != NULL ? message->text : message->text_buffer,
            screen.x, screen.y, screen.z, scale, scale, scale,
-           message->parameter_fc, message->red, message->green, message->blue,
+           message->alignment, message->red, message->green, message->blue,
            alpha);
 }
-
-struct GAMEMESSAGE_s {
-  char *text;
-  char text_buffer[0x78];
-  NUVEC position_a; // 0x7c
-  NUVEC target_position;
-  NUVEC position;
-  NUVEC start_position;
-  f32 field_0xac;
-  f32 target_scale;
-  f32 field_0xb4;
-  f32 field_0xb8;
-  f32 elapsed;
-  f32 duration;
-  f32 field_0xc4;
-  f32 field_0xc8;
-  f32 field_0xcc;
-  f32 field_0xd0;
-  f32 field_0xd4;
-  u32 flags;
-  u32 score;
-  u16 field_0xe0;
-  u16 rotation_y;
-  u16 field_0xe4;
-  u16 icon;
-  union {
-    NUVEC color;
-    nuhspecial_s
-        special; // model messages store a handle, not three float coordinates
-    struct {
-      u32 color1;
-      u32 color2;
-      u32 color3;
-    };
-  };
-  u8 red;
-  u8 green;
-  u8 blue;
-  u8 alpha;
-  u8 active;
-  u8 field_0xf9;
-  u8 field_0xfa;
-  u8 field_0xfb;
-  u8 field_0xfc;
-  i8 player_index;
-  union {
-    u8 field_0xfe;
-    u8 target_type;
-  };
-  u8 field_0xff;
-  void (*delay_fn)(GAMEMESSAGE_s *);
-  void (*tick_fn)(GAMEMESSAGE_s *);
-  void (*update_fn)(GAMEMESSAGE_s *);
-  void (*draw_callback)(GAMEMESSAGE_s *, NUVEC *, f32);
-  void (*end_fn)(GAMEMESSAGE_s *);
-};
 
 extern char *LEGOASCII_BIGARROW;
 
 extern char *txt_UNKNOWN;
 
-void GameMsg_Draw_MiniKitDetector(struct MiniKitMsg *message,
+void GameMsg_Draw_MiniKitDetector(struct GAMEMESSAGE_s *message,
                                   struct nuvec_s *position, f32 scale);
 
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
@@ -1680,8 +1582,8 @@ void CoinTotal_Draw(i32 total, f32 y, f32 scale, i32 remember_positions,
 }
 
 // name is a pairing hint (Mac order): verify
-void GameMsg_DrawAdjustNewPos_CoinToTotal(Unk00636060Msg *msg) {
-  msg->x = g_unk00acd9c4[msg->index];
+void GameMsg_DrawAdjustNewPos_CoinToTotal(GAMEMESSAGE_s *msg) {
+  msg->target_position.x = g_unk00acd9c4[msg->player_index];
 }
 
 void PartUpdate_Heart(Unk00636080Obj *o) {

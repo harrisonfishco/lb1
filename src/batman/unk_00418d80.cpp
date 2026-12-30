@@ -93,7 +93,7 @@ void *FUN_005a7dd0(char *obj);
 struct DETONATOR_s *Detonator_FindOldest(GameObject_s *owner, f32 range);
 void GameCam_Blend(struct GAMECAMERA_s *camera, f32 duration, f32 curve,
                    i32 mode);
-struct Unk601a40Obj *Grabber_FindControllerObj(void);
+struct GameObject_s *Grabber_FindControllerObj(void);
 void FUN_005a2500(NUVEC *center, NUVEC *player_a, NUVEC *player_b,
                   NUVEC *reference);
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);

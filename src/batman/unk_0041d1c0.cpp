@@ -311,11 +311,11 @@ u32 g_unk009c5880[8] = {0};
 COLLECTION_s g_unk009c58a0 = {0};
 COLLECTION_s g_unk009c58b8 = {0};
 f32 g_unk009c58d0 = 0.0f;
-UnkCollection4f7920 g_unk009c58d4 = {0};
-UnkCollection4f7920 g_unk009c58ec = {0};
+COLLECTION_s g_unk009c58d4 = {0};
+COLLECTION_s g_unk009c58ec = {0};
 COLLECTION_s g_unk009c5904 = {0};
-struct HubCollectionView;
-HubCollectionView MiniKitCollection = {0};
+struct COLLECTION_s;
+COLLECTION_s MiniKitCollection = {0};
 COLLECTION_s g_unk009c5934 = {0};
 COINPACKET_s g_unk009c594c[2] = {0};
 f32 DEFAULT_MOVE_RANGE = 0.0f;
@@ -664,8 +664,7 @@ static __declspec(noinline) void InitCreatureModelFlags(GameObject_s *obj) {
     obj->flags1f8 &= ~0x20000u;
   }
 }
-struct APICHARACTERMODELLIST;
-extern APICHARACTERMODELLIST FreePlayModelList[];
+extern APICHARACTERMODELLIST_s FreePlayModelList[];
 extern GameObject_s *Player[8];
 extern i16 PlayerList[8];
 extern u8 g_unk009cdd08[8];
@@ -6020,10 +6019,11 @@ float SeekLinearF(float current, float target, float step);
 struct NURAND_s;
 float NuFloatRand(struct NURAND *rand);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-void *AddGameMessage(char *text, nuvec_s *position, float scale,
-                     nuvec_s *target_position, float target_scale,
-                     unsigned char red, unsigned char green, unsigned char blue,
-                     u32 flags, float duration);
+struct GAMEMESSAGE_s *AddGameMessage(char *text, nuvec_s *position, float scale,
+                                     nuvec_s *target_position,
+                                     float target_scale, unsigned char red,
+                                     unsigned char green, unsigned char blue,
+                                     u32 flags, float duration);
 void FUN_00430970(struct Unk430970Obj *obj);
 u32 GetUnk4b5eb0Flag(GAMECHARACTERDATA_s *p_);
 i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,

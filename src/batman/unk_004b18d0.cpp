@@ -41,7 +41,7 @@ struct Unk009cac90Area {
   char pad62[0x84 - 0x62];
   u8 index; // 0x84
 };
-struct MENU_s;
+struct menu_s;
 struct CHEATMENU_s;
 void MenuDrawExtras(MENU *menu);
 void Unk_005ceeb0(CHEATMENU_s *menu);
@@ -50,8 +50,8 @@ void MenuDrawMissions(MENU *menu);
 void MenuUpdateMissions(MENU *menu);
 void MenuDrawEndMission(MENU *menu);
 void MenuUpdateEndMission(MENU *menu);
-void MenuDrawEndChallenge(MENU_s *menu);
-void MenuUpdateEndChallenge(MENU_s *menu);
+void MenuDrawEndChallenge(menu_s *menu);
+void MenuUpdateEndChallenge(menu_s *menu);
 extern "C" void Arcade_DrawEndMenu(MENU *menu);
 void Unk_00494350(MENU *menu);
 void FUN_00610110();
@@ -69,7 +69,7 @@ void Unk_004a33e0(void);
 void Unk_004998c0(void);
 void FUN_004a2190(void);
 void Unk_004998d0(void);
-void Credits_UpdateMenu(MENU_s *menu);
+void Credits_UpdateMenu(menu_s *menu);
 void FUN_004b22b0(void);
 void FUN_004b2300(MENU *menu);
 void FUN_004b2f10(MENU *menu);

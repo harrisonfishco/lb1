@@ -22,6 +22,7 @@
 #include "gameapi_types.h"
 #include "gamecharacterdata_unk.h"
 #include "gizaimessage_unk.h"
+#include "menu_unk.h"
 #include "supercounter_unk.h"
 #include "timer_unk.h"
 #include <stdio.h>
@@ -46,8 +47,8 @@ extern i32 AREACOUNT;
 AREASAVE_s *Game_AreaSave = 0;
 i32 g_unk00aca598 = 0;
 i32 g_unk00aca59c = 0;
-struct apicharactermodellist_s *CurrentCList = 0;
-struct apicharactermodellist_s *CurrentStoryCList = 0;
+struct APICHARACTERMODELLIST_s *CurrentCList = 0;
+struct APICHARACTERMODELLIST_s *CurrentStoryCList = 0;
 i16 *g_AreaIdList_aca5a8 = 0;
 i32 g_AreaIdCount_aca5ac = 0;
 
@@ -1266,21 +1267,6 @@ void Unk005fc6f0(AreaMenuView5fc600 *v) { FUN_005fc600(v, 0); }
 
 void Unk005fc710(AreaMenuView5fc600 *v) { FUN_005fc600(v, 1); }
 
-struct MENU_s {
-  char pad0[8];
-  i16 selected_column; // 0x08
-  i16 selected_row;    // 0x0a
-  i16 first_column;    // 0x0c
-  i16 first_row;       // 0x0e
-  i16 last_column;     // 0x10
-  char pad12[0x90 - 0x12];
-  f32 f90;
-  f32 x; // 0x94
-  f32 y; // 0x98
-  f32 f9c;
-  f32 col_step; // 0xa0
-  f32 row_step; // 0xa4
-};
 struct AreaDraw5fc730 {
   char pad0[0x40];
   char file[0x20]; // 0x40
@@ -1313,19 +1299,19 @@ extern u8 MENUFLASH1R;
 extern u8 MENUFLASH1B;
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
-static void DrawGoToArea(MENU_s *menu, i32 filtered) {
+static void DrawGoToArea(menu_s *menu, i32 filtered) {
   char name[0x20];
   char file[0x40];
   char text[0x100];
   i32 col;
   f32 scale;
   f32 temp13;
-  menu->f90 = g_unk009630d0;
-  scale = MenuTextScale * menu->f90;
-  menu->col_step = 0.85f;
-  menu->x = (f32)((f64)(-(i32)menu->selected_column) * (f64)0.85f);
-  temp13 = menu->f90;
-  menu->row_step = MENUDY * temp13;
+  menu->item_scale = g_unk009630d0;
+  scale = MenuTextScale * menu->item_scale;
+  menu->draw_offset = 0.85f;
+  menu->draw_x = (f32)((f64)(-(i32)menu->selected_column) * (f64)0.85f);
+  temp13 = menu->item_scale;
+  menu->centre_offset = MENUDY * temp13;
   for (col = menu->first_column; col <= menu->last_column; col++) {
     i32 id;
     i32 n;
@@ -1337,7 +1323,7 @@ static void DrawGoToArea(MENU_s *menu, i32 filtered) {
       id = col - menu->first_column;
     }
     area = (AreaDraw5fc730 *)((u8 *)ADataList + id * 0xbc);
-    menu->y = (f32)(menu->row_step * 13.0 * -0.5);
+    menu->draw_y = (f32)(menu->centre_offset * 13.0 * -0.5);
     n = area->area_no;
     NuStrCpy(name, "?");
     if (n >= 0) {
@@ -1359,10 +1345,10 @@ static void DrawGoToArea(MENU_s *menu, i32 filtered) {
       NuSPrintf(text, "%s[%c%c]", text, mark->b2 != 0 ? 'o' : '-',
                 mark->b3 != 0 ? 's' : '-');
     }
-    Text3DEx(text, menu->x, menu->y, 1.0f, scale, scale, scale, 0, 255, 255, 0,
-             128);
-    menu->y = (f32)(menu->row_step + menu->y);
-    menu->y = menu->y + menu->row_step;
+    Text3DEx(text, menu->draw_x, menu->draw_y, 1.0f, scale, scale, scale, 0,
+             255, 255, 0, 128);
+    menu->draw_y = (f32)(menu->centre_offset + menu->draw_y);
+    menu->draw_y = menu->draw_y + menu->centre_offset;
     for (row = 0; row < area->level_count; row++) {
       i32 red;
       i32 green;
@@ -1392,17 +1378,17 @@ static void DrawGoToArea(MENU_s *menu, i32 filtered) {
         blue = MENUENTRYB;
       }
       NuStrCpy(text, (char *)LDataList + area->levels[row] * 0x150 + 0x40);
-      Text3DEx(text, menu->x, menu->y, 1.0f, scale, scale, scale, 0, red, green,
-               blue, 128);
-      menu->y = menu->row_step + menu->y;
+      Text3DEx(text, menu->draw_x, menu->draw_y, 1.0f, scale, scale, scale, 0,
+               red, green, blue, 128);
+      menu->draw_y = menu->centre_offset + menu->draw_y;
     }
-    menu->x = menu->col_step + menu->x;
+    menu->draw_x = menu->draw_offset + menu->draw_x;
   }
 }
 
-void Unk005fcb90(MENU_s *menu) { DrawGoToArea(menu, 0); }
+void Unk005fcb90(menu_s *menu) { DrawGoToArea(menu, 0); }
 
-void Unk005fcbb0(MENU_s *menu) { DrawGoToArea(menu, 1); }
+void Unk005fcbb0(menu_s *menu) { DrawGoToArea(menu, 1); }
 
 void FUN_005fcbd0(i32 v) {
   AreaSaveView5fcbd0 *save = (AreaSaveView5fcbd0 *)Game_AreaSave;
