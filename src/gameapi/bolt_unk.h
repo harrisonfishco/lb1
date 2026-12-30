@@ -7,7 +7,7 @@
 
 typedef struct bolt_s {        // size 0x138
   struct BoltTypeKw_s *type;   // 0x000
-  struct BoltObj_s *owner;     // 0x004
+  struct GameObject_s *owner;  // 0x004
   NUMTX orientation;           // 0x008
   NUMTX effect_orientation;    // 0x048
   NUVEC position;              // 0x088

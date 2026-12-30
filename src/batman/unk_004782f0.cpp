@@ -1497,16 +1497,16 @@ void FUN_0047b660(Unk47e300State *stage, void *packet, f32 elapsed) {
   }
 }
 
-struct IconDrawName;
+struct Unk_GameObject1144;
 #include "../nu2api/nu3d/nuhspecial.h"
 struct CHARACTERDATA;
 // GLOBAL: LEGOBATMAN 0x00acb81c
 extern CHARACTERDATA *CDataList;
 // GLOBAL: LEGOBATMAN 0x009cd764
 extern i16 g_unk009cd764;
-void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
-                  i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
-                  NUHSPECIAL *special);
+void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
+                  f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
+                  i32 draw_icon, NUHSPECIAL *special);
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
@@ -2615,11 +2615,11 @@ void FUN_0047e790(i32 unused, i32 a) {
   NextStatusStage((struct StatusPacket64 *)a);
 }
 
-struct IconDrawName;
+struct Unk_GameObject1144;
 struct nuhspecial_s;
-void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
-                  i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
-                  nuhspecial_s *special);
+void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
+                  f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
+                  i32 draw_icon, nuhspecial_s *special);
 #define FUN_0073c990(e) ((i32)(e))
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
@@ -2629,7 +2629,7 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
 struct Unk47ea60Name {
   i16 text;
 };
-struct IconDrawName {
+struct Unk_GameObject1144 {
   char pad0[0x10];
   Unk47ea60Name *name; // 0x10
   char pad14[0x18 - 0x14];
@@ -2637,7 +2637,7 @@ struct IconDrawName {
   char pad19[0x50 - 0x19];
 };
 struct Unk47ea60Table {
-  IconDrawName *items;
+  Unk_GameObject1144 *items;
 };
 
 struct SuitRouteList;
@@ -2798,7 +2798,8 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       }
     }
     i32 id;
-    IconDrawName *item = &((Unk47ea60Table *)g_itemTable)->items[g_unk009c6210];
+    Unk_GameObject1144 *item =
+        &((Unk47ea60Table *)g_itemTable)->items[g_unk009c6210];
     if (((Unk47ea60Table *)g_itemTable)->items[g_unk009c6210].type == 0x62) {
       id = id_BATMAN;
     } else {

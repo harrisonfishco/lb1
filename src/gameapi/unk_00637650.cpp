@@ -34,7 +34,6 @@ struct TagEntry00637c00 {
   char pad29[3];
 };
 
-struct Unk63a750Obj;
 // GLOBAL: LEGOBATMAN 0x00965484
 i32 g_unk00965484 = 2;
 // GLOBAL: LEGOBATMAN 0x00965488
@@ -96,11 +95,11 @@ i32 g_unk00ace098 = 0;
 // GLOBAL: LEGOBATMAN 0x00ace09c
 i32 g_unk00ace09c = 0;
 // GLOBAL: LEGOBATMAN 0x00ace0a0
-i32 (*g_unk00ace0a0)(Unk63a750Obj *, Unk63a750Obj *) = 0;
+i32 (*g_unk00ace0a0)(GameObject_s *, GameObject_s *) = 0;
 // GLOBAL: LEGOBATMAN 0x00ace0a4
 void *g_unk00ace0a4 = 0;
 // GLOBAL: LEGOBATMAN 0x00ace0a8
-void (*g_unk00ace0a8)(Unk63a750Obj *, Unk63a750Obj *) = 0;
+void (*g_unk00ace0a8)(GameObject_s *, GameObject_s *) = 0;
 // GLOBAL: LEGOBATMAN 0x00ace0ac
 i32 g_unk00ace0ac = 0;
 // GLOBAL: LEGOBATMAN 0x00ace0b0
@@ -404,7 +403,6 @@ struct nugspline_s;
 struct DynPathInfo;
 struct DynGroup;
 struct PLAYERITEMTYPE_s;
-struct AIPATHINFO;
 GameObject_s *
 AddDynamicCreature(i32 model, NUVEC *position, i32 angle, char *script_name,
                    struct AIPATHINFO_s *path_info_, DynGroup *group,
@@ -473,10 +471,11 @@ void FUN_00637e50(i32 restore_progress) {
         takeover[i].object->flags1fc |= 0x1000;
         takeover[i].object->flags1fc |= 1;
         takeover[i].object->b3ce = 2;
-        SnapCreaturePos(
-            takeover[i].object, &controller->position,
-            controller->movement_angle,
-            (AIPATHINFO_s *)((AIPATHINFO *)((char *)controller + 0x3e8)), 1);
+        SnapCreaturePos(takeover[i].object, &controller->position,
+                        controller->movement_angle,
+                        (AIPATHINFO_s *)((
+                            struct AIPATHINFO_s *)((char *)controller + 0x3e8)),
+                        1);
         InitPlayerAI((GameObject_s *)controller);
         TakeOverGameObject(controller, takeover[i].object, 0, 1);
       }

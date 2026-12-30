@@ -6,6 +6,9 @@
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/nuvec.h"
+#include "ai/aipathinfo_unk.h"
+#include "charshadows_unk.h"
+#include "splinepos_unk.h"
 
 struct CABLE_s;
 struct GAMEPAD_s;
@@ -201,11 +204,14 @@ struct Unk_GameObject54_24 {
   i8 b228;             // 0x228
   i8 b229;             // 0x229
   i8 b22a;             // 0x22a
-  u8 hover_fall_mode;  // 0x22b
-  i8 b22c;             // 0x22c
-  i8 b22d;             // 0x22d
-  i8 b22e;             // 0x22e
-  i8 b22f;             // 0x22f
+  union {
+    u8 hover_fall_mode; // 0x22b
+    i8 b22b;
+  };
+  i8 b22c; // 0x22c
+  i8 b22d; // 0x22d
+  i8 b22e; // 0x22e
+  i8 b22f; // 0x22f
   u8 pad230[0x236 - 0x230];
   i8 b236; // 0x236
   u8 b237; // 0x237
@@ -255,6 +261,12 @@ struct NuDynamicLight;
 struct GameObjectLight_s {
   NuDynamicLight *light;
   u8 pad4[0x2c - 4];
+};
+
+// The spring of one corner of a vehicle.
+struct PLAYERSUSPENSION {
+  f32 height;   // 0x0
+  f32 velocity; // 0x4
 };
 
 struct GameObject_s {
@@ -409,33 +421,52 @@ struct GameObject_s {
   union {
     u8 process290[0x3c8 - 0x290]; // 0x290  AISCRIPTPROCESS_s
     struct {
-      u32 u290;      // 0x290
-      u8 *script294; // 0x294
-      u8 pad298[0x2a4 - 0x298];
-      f32 f2a4; // 0x2a4
-      u8 pad2a8[0x2f4 - 0x2a8];
-      u32 u2f4; // 0x2f4
-      u8 pad2f8[0x334 - 0x2f8];
-      i32 ai_area;      // 0x334
-      void *ai_locator; // 0x338
-      u8 pad33c[0x344 - 0x33c];
+      u32 u290;          // 0x290
+      u8 *script294;     // 0x294
+      void *ai_state;    // 0x298
+      void *action_node; // 0x29c
+      void *next_state;  // 0x2a0
+      f32 f2a4;          // 0x2a4
+      u8 pad2a8[0x2b4 - 0x2a8];
+      f32 script_timer; // 0x2b4
+      u8 pad2b8[0x2e4 - 0x2b8];
+      u32 active_refs[4];                      // 0x2e4
+      u32 u2f4;                                // 0x2f4
+      u8 action_data_1;                        // 0x2f8
+      u8 action_data_2;                        // 0x2f9
+      u16 action_data_6;                       // 0x2fa
+      void *action_data_3;                     // 0x2fc
+      f32 action_data_4;                       // 0x300
+      f32 action_data_5;                       // 0x304
+      nuvec_s script_action_position;          // 0x308
+      AIPATHINFO script_destination_path_info; // 0x314
+      f32 action_timer;                        // 0x330
+      i32 ai_area;                             // 0x334
+      void *ai_locator;                        // 0x338
+      void *locator_set;                       // 0x33c
+      u8 pad340[0x344 - 0x340];
       u8 creature_set; // 0x344
-      u8 pad345[0x360 - 0x345];
+      u8 pad345[0x358 - 0x345];
+      void *takeover_script_link;  // 0x358
+      void *alternate_processor;   // 0x35c
       GameObject_s *ai_owner;      // 0x360 (process290 + 0xd0), AddGameObject
       void *nearest_opponent;      // 0x364
       f32 nearest_opponent_metric; // 0x368
-      void *pending_nearest_opponent; // 0x36c
-      f32 pending_nearest_metric;     // 0x370
-      void *ai_opponent;              // 0x374
-      f32 ai_opponent_metric;         // 0x378
-      void *pending_opponent;         // 0x37c
-      f32 pending_opponent_metric;    // 0x380
-      u8 pad384[0x3a4 - 0x384];
-      nuvec_s movement_position; // 0x3a4
-      u8 pad3b0[0x3b4 - 0x3b0];
-      i16 s3b4; // 0x3b4, ResetPlayerAI: -1
-      i16 s3b6; // 0x3b6, ResetPlayerAI: -1
-      i16 s3b8; // 0x3b8, ResetPlayerAI: -1
+      void *pending_nearest_opponent;     // 0x36c
+      f32 pending_nearest_metric;         // 0x370
+      void *ai_opponent;                  // 0x374
+      f32 ai_opponent_metric;             // 0x378
+      void *pending_opponent;             // 0x37c
+      f32 pending_opponent_metric;        // 0x380
+      GameObject_s *dont_avoid_character; // 0x384
+      nuvec_s creature_origin;            // 0x388
+      nuvec_s movement_destination;       // 0x394
+      f32 movement_stopping_distance;     // 0x3a0
+      nuvec_s movement_position;          // 0x3a4
+      f32 mover_height;                   // 0x3b0
+      i16 s3b4;                           // 0x3b4, ResetPlayerAI: -1
+      i16 s3b6;                           // 0x3b6, ResetPlayerAI: -1
+      i16 s3b8;                           // 0x3b8, ResetPlayerAI: -1
       u8 pad3ba[0x3c0 - 0x3ba];
       unsigned __int64 route_mask; // 0x3c0
     };
@@ -448,27 +479,39 @@ struct GameObject_s {
   u8 goal_speed_mode;    // 0x3cf, its packet's goal_speed_mode
   u8 control_rotational; // 0x3d0, Action_SetControlSystem
   u8 pad3d1[0x3d4 - 0x3d1];
-  void *group;           // 0x3d4
-  u8 group_member_index; // 0x3d8
-  u8 group_column;       // 0x3d9
-  u8 group_row;          // 0x3da
+  struct AIGROUP_s *group; // 0x3d4
+  u8 group_member_index;   // 0x3d8
+  u8 group_column;         // 0x3d9
+  u8 group_row;            // 0x3da
   u8 pad3db[0x3dc - 0x3db];
-  nuvec_s v3dc;          // 0x3dc
-  void *path;            // 0x3e8
-  void *path_connection; // 0x3ec
-  u8 path_direction;     // 0x3f0
-  u8 pad3f1[0x3f6 - 0x3f1];
-  u16 path_flags3f6; // 0x3f6, bit 0: on path (SnapToOrigin clears)
-  u8 pad3f8[0x418 - 0x3f8];
-  u32 path_target; // 0x418, ResetPlayerAI: 0
-  u8 pad41c[0x420 - 0x41c];
-  f32 antinode_timer; // 0x420
-  void *p424;         // 0x424, ResetPlayerAI: NULL
-  void *p428;         // 0x428, ResetPlayerAI: NULL
-  u8 pad42c[0x444 - 0x42c];
-  void *respawn_locator; // 0x444
-  u8 pad448[0x47c - 0x448];
-  nuvec_s *look_target; // 0x47c, AI look target (process290 + 0x1ec)
+  nuvec_s v3dc; // 0x3dc
+  union {
+    struct {
+      struct AIPATH_s *path;               // 0x3e8
+      struct AIPATHCNX_s *path_connection; // 0x3ec
+      u8 path_direction;                   // 0x3f0
+      u8 pad3f1[0x3f6 - 0x3f1];
+      u16 path_flags3f6; // 0x3f6, bit 0: on path (SnapToOrigin clears)
+    };
+    AIPATHINFO path_info; // 0x3e8
+  };
+  nuvec_s last_path_position;         // 0x404
+  void *current_path_node;            // 0x410
+  f32 movement_instruction_parameter; // 0x414
+  u32 path_target;                    // 0x418, ResetPlayerAI: 0
+  void *movement_target;              // 0x41c
+  f32 antinode_timer;                 // 0x420
+  void *p424;                         // 0x424, ResetPlayerAI: NULL
+  void *p428;                         // 0x428, ResetPlayerAI: NULL
+  nuvec_s right_diversion;            // 0x42c
+  nuvec_s left_diversion;             // 0x438
+  void *respawn_locator;              // 0x444
+  nuvec_s fallback_destination;       // 0x448
+  f32 fallback_stopping_distance;     // 0x454
+  f32 movement_parameter;             // 0x458
+  u8 pad45c[0x460 - 0x45c];
+  AIPATHINFO fallback_path_info; // 0x460
+  nuvec_s *look_target;          // 0x47c, AI look target (process290 + 0x1ec)
   union {
     u32 flags480; // 0x480
     struct {
@@ -496,27 +539,38 @@ struct GameObject_s {
   u32 u490;          // 0x490, ResetPlayerAI: 0
   i32 respawn_count; // 0x494
   f32 spawn_delay;   // 0x498
-  u8 pad49c[0x530 - 0x49c];
+  u8 pad49c[0x4a0 - 0x49c];
+  f32 time_off_path; // 0x4a0
+  f32 turn_x;        // 0x4a4
+  f32 turn_z;        // 0x4a8
+  i32 route_count;   // 0x4ac
+  u8 pad4b0[0x530 - 0x4b0];
   u8 lighting_packet; // 0x530
   u8 pad531[0x5e0 - 0x531];
   nuvec_s light_intensity[3]; // 0x5e0
   nuvec_s light_direction[3]; // 0x604
   nuvec_s light_ambient;      // 0x628
   u8 pad634[0x81c - 0x634];
-  nuvec_s old_light_ambient;      // 0x81c
-  nuvec_s old_light_intensity[3]; // 0x828
-  nuvec_s old_light_direction[3]; // 0x84c
-  SOCKPOSITION_s sock_position;   // 0x870, ComplexSockPosition out
-  nuvec_s contact_position;       // 0x8a8
-  nuvec_s contact_normal;         // 0x8b4
-  i8 contact_material[4];         // 0x8c0
-  i32 contact_platform;           // 0x8c4, TerrainPlatId
-  u8 pad8c8[0x94c - 0x8c8];
-  // 0x94c; y is the terrain origin's in GameObjectOrigin, for one context
-  nuvec_s external_force;
-  // 0x958; the terrain origin in GameObjectOrigin, for one context
-  nuvec_s launch_origin;
-  nuvec_s v964; // 0x964
+  nuvec_s old_light_ambient;       // 0x81c
+  nuvec_s old_light_intensity[3];  // 0x828
+  nuvec_s old_light_direction[3];  // 0x84c
+  SOCKPOSITION_s sock_position;    // 0x870, ComplexSockPosition out
+  nuvec_s contact_position;        // 0x8a8
+  nuvec_s contact_normal;          // 0x8b4
+  i8 contact_material[4];          // 0x8c0
+  i32 contact_platform;            // 0x8c4, TerrainPlatId
+  CHARACTER_SHADOW_PACKET shadows; // 0x8c8
+  PLAYERSUSPENSION suspension[4];  // 0x92c
+  union {
+    struct {
+      // 0x94c; y is the terrain origin's in GameObjectOrigin, for one context
+      nuvec_s external_force;
+      // 0x958; the terrain origin in GameObjectOrigin, for one context
+      nuvec_s launch_origin;
+      nuvec_s v964; // 0x964
+    };
+    nuvec_s carry_basis[3]; // 0x94c, the held character's axes
+  };
   union {
     nuvec_s attach_offset; // 0x970, on a ledge or a zip line
     struct {
@@ -672,9 +726,9 @@ struct GameObject_s {
   GAMEPAD_s *p112c;                  // 0x112c
   void *p1130;                       // 0x1130
   u8 pad1134[0x1138 - 0x1134];
-  void *incoming_part; // 0x1138
-  void *blocked_part;  // 0x113c
-  void *p1140;         // 0x1140
+  void *incoming_part;             // 0x1138
+  void *blocked_part;              // 0x113c
+  struct PART_s *force_throw_part; // 0x1140
   struct Unk_GameObject1144
       *p1144;  // 0x1144, byte 0x14 bit 2: Player_HasDeflectBolts
   void *p1148; // 0x1148
@@ -823,10 +877,14 @@ struct GameObject_s {
   u8 pad1360[0x1364 - 0x1360];
   nuvec_s aim_target;                      // 0x1364, EngageBlowup
   nuvec_s previous_script_target_position; // 0x1370
-  void *movement_spline;                   // 0x137c
-  u8 pad1380[0x1383 - 0x1380];
-  u8 movement_spline_finished; // 0x1383
-  u8 pad1384[0x139c - 0x1384];
+  union {
+    struct {
+      void *movement_spline; // 0x137c
+      u8 pad1380[0x1383 - 0x1380];
+      u8 movement_spline_finished; // 0x1383
+    };
+    SPLINEPOS_s movement_spline_position; // 0x137c
+  };
   nuvec_s movement_spline_offset;    // 0x139c
   f32 movement_spline_lateral_speed; // 0x13a8
   u8 pad13ac[0x13b8 - 0x13ac];
@@ -1034,9 +1092,12 @@ struct GameObject_s {
   u8 b1591;              // 0x1591
   u8 route_start_index;  // 0x1592
   u8 b1593;              // 0x1593, counts up to g_unk0093ae6c
-  u32 shadow_joint_mask; // 0x1594
+  i32 shadow_joint_mask; // 0x1594
   u8 pad1598[0x159c - 0x1598];
-  i16 terrain_contact_mask;    // 0x159c
+  union {
+    i16 terrain_contact_mask; // 0x159c
+    u8 terrain_contact[2];    // 0x159c, NewTerrainScaleYMask's hit flags
+  };
   u16 shadow_pitch;            // 0x159e
   u16 shadow_roll;             // 0x15a0
   u16 surface_pitch;           // 0x15a2

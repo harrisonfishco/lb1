@@ -12,6 +12,7 @@
 #include "customiser_settings_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gameobject1144_unk.h"
 #include "gcdata_unk.h"
 #include <stddef.h>
 #include <string.h>
@@ -464,10 +465,6 @@ struct IconDrawWorld {
   u8 pad0[0x2b04];
   u8 *specials; // 0x2b04, 0x10 per special
 };
-struct IconDrawName {
-  u8 pad0[0xc];
-  char *text; // 0x0c
-};
 struct IconObjTab {
   u32 pad0;
   char *name; // 0x04, 8 per entry
@@ -488,9 +485,9 @@ extern i32 g_unk009631b4;
 extern i32 g_unk009631b8;
 
 // FUNCTION: LEGOBATMAN 0x0061f8f0
-void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
-                  i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
-                  NUHSPECIAL *special) {
+void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
+                  f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
+                  i32 draw_icon, NUHSPECIAL *special) {
   NUHSPECIAL local;
   char path[96];
   f32 draw_z;

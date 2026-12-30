@@ -1846,7 +1846,6 @@ extern i32 g_unk009622f8;
 // GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
 struct bolt_s;
-struct BoltObj_s;
 // GLOBAL: LEGOBATMAN 0x00961c04
 extern i32 g_unk00961c04;
 // GLOBAL: LEGOBATMAN 0x00961c08

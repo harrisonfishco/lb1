@@ -14,6 +14,7 @@
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/gameobject_unk.h"
+#include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/gizmoblowup_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
@@ -166,120 +167,6 @@ struct DynWorld {
   void *rtl_set; // 0x2af4
   u8 pad2af8[0x2bf8 - 0x2af8];
   void *ai_sys; // 0x2bf8
-};
-struct DynP54Game {
-  u8 pad0[0x226];
-  u8 hitpoints;        // 0x226
-  u8 shield_hitpoints; // 0x227
-};
-struct DynP54 {
-  u8 pad0[0x24];
-  DynP54Game *game_character; // 0x24
-};
-struct DynCreature {
-  u8 pad0[0x54];
-  DynP54 *p54;               // 0x54
-  u16 facing_angle;          // 0x58
-  u16 movement_facing_angle; // 0x5a
-  NUVEC position;            // 0x5c
-  NUVEC velocity;            // 0x68
-  u8 pad74[0xc];
-  NUVEC collision_position; // 0x80
-  NUVEC start_position;     // 0x8c
-  NUVEC initial_position;   // 0x98
-  u8 pada4[0x110];
-  NUVEC ai_update_position; // 0x1b4
-  u8 pad1c0[0x38];
-  u32 flags_1f8; // 0x1f8
-  u32 flags_1fc; // 0x1fc
-  u8 pad200[0x18];
-  f32 previous_floor_height; // 0x218
-  u8 pad21c[0x14];
-  f32 view_distance;   // 0x230
-  f32 hear_distance;   // 0x234
-  f32 max_view_height; // 0x238
-  f32 min_view_height; // 0x23c
-  u8 pad240[0x4];
-  u16 pitch_angle;    // 0x244
-  u16 movement_angle; // 0x246
-  u8 pad248[0x5];
-  i8 ground_flags; // 0x24d
-  u8 pad24e[0x6];
-  u8 model_draw_result; // 0x254
-  u8 effect_flags;      // 0x255
-  u8 pad256[0x1];
-  u8 dead;               // 0x257
-  u8 origin_joint_ready; // 0x258
-  u8 pad259[0x17];
-  u64 awareness; // 0x270
-  u8 pad278[0x18];
-  u8 ai_packet; // 0x290
-  u8 pad291[0xb3];
-  u8 creature_set; // 0x344
-  u8 pad345[0x1f];
-  void *nearest_opponent; // 0x364
-  u8 pad368[0x4];
-  void *pending_nearest_opponent; // 0x36c
-  f32 pending_nearest_metric;     // 0x370
-  void *opponent;                 // 0x374
-  u8 pad378[0x4];
-  void *pending_opponent;      // 0x37c
-  f32 pending_opponent_metric; // 0x380
-  u8 pad384[0x30];
-  i16 inside_path_node; // 0x3b4
-  u8 pad3b6[0x16];
-  u8 current_route; // 0x3cc
-  u8 next_route;    // 0x3cd
-  u8 pad3ce[0x6];
-  DynGroup *group;       // 0x3d4
-  u8 group_member_index; // 0x3d8
-  u8 group_column;       // 0x3d9
-  u8 group_row;          // 0x3da
-  u8 pad3db[0xd];
-  DynPathInfo path_info; // 0x3e8
-  u8 pad404[0x1c];
-  f32 antinode_timer; // 0x420
-  u8 pad424[0x5c];
-  u32 ai_flags; // 0x480
-  u8 pad484[0xac];
-  u8 lighting_packet; // 0x530
-  u8 pad531[0x33f];
-  SOCKPOSITION_s sock_position; // 0x870
-  u8 pad8a8[0x133];
-  u8 character_context; // 0x9db
-  u8 pad9dc[0x18];
-  SOCKROT_s sock_angles; // 0x9f4
-  u8 pad9f8[0x734];
-  u8 *pad112c; // 0x112c
-  u8 pad1130[0x168];
-  i32 dynamic_light_id; // 0x1298
-  u8 pad129c[0x85];
-  u8 shield_hitpoints;     // 0x1321
-  u8 vehicle_secondary_hp; // 0x1322
-  u8 pad1323[0x59];
-  DynSplinePos spline_pos; // 0x137c
-  u64 seen_opponents;      // 0x13c8
-  u8 pad13d0[0x8];
-  void *alert_target; // 0x13d8
-  f32 alert_timer;    // 0x13dc
-  u8 pad13e0[0x4];
-  f32 timer_ecc; // 0x13e4
-  u8 pad13e8[0x24];
-  u32 portal_flags; // 0x140c
-  u32 flags_ef0;    // 0x1410
-  u8 pad1414[0x50];
-  NUVEC facing_direction; // 0x1464
-  u8 pad1470[0xbc];
-  f32 collision_scale; // 0x152c
-  u8 pad1530[0x50];
-  u32 flags_1044; // 0x1580
-  u8 pad1584[0x3d];
-  u8 use_model_origin; // 0x15c1
-  u8 pad15c2[0x4];
-  u8 max_hitpoints; // 0x15c6
-  u8 current_hp;    // 0x15c7
-  u8 pad15c8[0x40];
-  NUVEC last_safe_position; // 0x1608
 };
 
 // GLOBAL: LEGOBATMAN 0x009364a4
@@ -1369,22 +1256,6 @@ struct WallShufflePath {
   u8 pad0[0x7c];
   u8 *nodes; // 0x7c, stride 0x5c, position at +4
 };
-struct WallShuffleObj {
-  u8 pad0[0x5c];
-  nuvec_s position; // 0x5c
-  u8 pad68[0x3a4 - 0x68];
-  nuvec_s movement_position; // 0x3a4
-  u8 pad3b0[0x3e8 - 0x3b0];
-  WallShufflePath *path; // 0x3e8
-  WallShuffleConn *conn; // 0x3ec
-  u8 direction;          // 0x3f0
-  u8 pad3f1[0x9ca - 0x3f1];
-  u16 takeover_angle; // 0x9ca
-  u8 pad9cc[0x9db - 0x9cc];
-  u8 character_context; // 0x9db, 0x45 = wall shuffle
-  u8 pad9dc[0x1414 - 0x9dc];
-  u32 flags_1414; // 0x1414
-};
 extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement,
                                     f32 radius, f32 scale_y, i32 scan_flags,
                                     u32 terrain_mask);
@@ -1394,20 +1265,21 @@ extern u32 g_unk00aca1f0;
 extern u32 g_unk009623b4;
 
 // FUNCTION: LEGOBATMAN 0x00446080
-static i32 GameAIWallShuffle(WallShuffleObj *object) {
+static i32 GameAIWallShuffle(GameObject_s *object) {
   nuvec_s wall_direction = {0.0f, 0.0f, 0.0f};
   nuvec_s lateral, ray, opposite, movement;
   f32 first_distance, second_distance, distance, scale;
   u16 angle;
   u8 *other_node, *node;
 
-  object->flags_1414 |= 0x40000;
-  other_node = object->path->nodes +
-               object->conn->node_indices[object->direction == 0] * 0x5c;
-  node = object->path->nodes +
-         object->conn->node_indices[object->direction] * 0x5c;
+  object->flags1414 |= 0x40000;
+  other_node =
+      (u8 *)object->path->nodes +
+      object->path_connection->node_indices[object->path_direction == 0] * 0x5c;
+  node = (u8 *)object->path->nodes +
+         object->path_connection->node_indices[object->path_direction] * 0x5c;
   if (object->character_context == 0x45) {
-    angle = object->takeover_angle;
+    angle = object->start_angle;
     wall_direction.x = 0.0f;
     wall_direction.y = 0.0f;
     wall_direction.z = 1.0f;
@@ -4734,12 +4606,12 @@ GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle,
                                  struct PLAYERITEMTYPE_s *item) {
   DynPathInfo *path_info = (DynPathInfo *)path_info_;
   GameObject_s *obj;
-  DynCreature *object;
+  GameObject_s *object;
   NUVEC point;
   NUVEC offset;
   u16 yaw;
   i32 pitch;
-  DynRow *row;
+  AIROW_s *row;
   u32 column;
   if (position == NULL && spline == NULL) {
     return NULL;
@@ -4755,31 +4627,31 @@ GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle,
     return NULL;
   }
   obj = FUN_0042d1c0(model, NULL);
-  object = (DynCreature *)obj;
+  object = (GameObject_s *)obj;
   if (object != NULL) {
-    object->flags_1f8 |= 0x400;
+    object->flags1f8 |= 0x400;
     if (((DynWorld *)WORLD)->p130 != NULL &&
         (((DynWorld *)WORLD)->p130->flags7c & 0x8000) != 0) {
       if ((((DynCharSys *)apicharsys)->char_data[model].model_flags & 0x200) !=
           0) {
-        object->flags_1f8 |= 4;
+        object->flags1f8 |= 4;
       } else if ((((DynCharSys *)apicharsys)->char_data[model].model_flags &
                   4) == 0) {
-        object->flags_1f8 |= 1;
+        object->flags1f8 |= 1;
       }
     } else {
       if ((((DynCharSys *)apicharsys)->char_data[model].model_flags & 0x200) !=
           0) {
-        object->flags_1f8 |= 4;
+        object->flags1f8 |= 4;
       } else if ((((DynCharSys *)apicharsys)->char_data[model].model_flags &
                   4) != 0) {
-        object->flags_1f8 |= 1;
+        object->flags1f8 |= 1;
       }
     }
-    object->flags_1044 |= 1;
+    object->flags1580 |= 1;
     if ((((DynCharSys *)apicharsys)->char_data[model].model_flags & 0x1000) !=
         0) {
-      object->flags_1044 |= 4;
+      object->flags1580 |= 4;
     }
     object->view_distance = ((DynCharSys *)apicharsys)
                                 ->char_data[model]
@@ -4793,19 +4665,19 @@ GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle,
     object->min_view_height = ((DynCharSys *)apicharsys)
                                   ->char_data[model]
                                   .game_character->min_view_height;
-    object->ai_flags &= ~0x5000;
-    object->portal_flags &= ~0x801f;
+    object->flags480 &= ~0x5000;
+    object->flags140c &= ~0x801f;
     object->nearest_opponent = NULL;
     object->antinode_timer = 0.0f;
     object->pending_nearest_opponent = NULL;
     object->pending_nearest_metric = 1000000000.0f;
-    object->opponent = NULL;
+    object->ai_opponent = NULL;
     object->pending_opponent = NULL;
     object->pending_opponent_metric = 1000000000.0f;
-    object->awareness = 0;
-    object->seen_opponents = 0;
-    object->alert_timer = 0.0f;
-    object->timer_ecc = 0.0f;
+    object->mask270 = 0;
+    object->mask13c8 = 0;
+    object->alert_target_timer = 0.0f;
+    object->f13e4 = 0.0f;
     object->alert_target = NULL;
     InitPlayerAI((GameObject_s *)obj);
     if (item != NULL) {
@@ -4817,20 +4689,21 @@ GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle,
       FUN_005f52c0(obj, 1);
     }
     if (spline != NULL) {
-      InitSplinePosition((struct SPLINEPOS_s *)&object->spline_pos, spline,
-                         0.0f, spline_mode);
-      PointAlongSpline((struct nugspline_s *)object->spline_pos.spline,
-                       object->spline_pos.along, &point, &yaw, (u16 *)&pitch,
-                       object->spline_pos.looping);
+      InitSplinePosition(&object->movement_spline_position, spline, 0.0f,
+                         spline_mode);
+      PointAlongSpline(
+          (struct nugspline_s *)object->movement_spline_position.spline,
+          object->movement_spline_position.along, &point, &yaw, (u16 *)&pitch,
+          object->movement_spline_position.looping);
       object->movement_angle = object->facing_angle =
           object->movement_facing_angle = yaw;
       object->pitch_angle = (u16)-pitch;
       if (spline_offset != NULL) {
-        object->spline_pos.offset = *spline_offset;
-        if (object->spline_pos.offset.x != 0.0f ||
-            object->spline_pos.offset.y != 0.0f ||
-            object->spline_pos.offset.z != 0.0f) {
-          NuVecRotateX(&offset, &object->spline_pos.offset,
+        object->movement_spline_offset = *spline_offset;
+        if (object->movement_spline_offset.x != 0.0f ||
+            object->movement_spline_offset.y != 0.0f ||
+            object->movement_spline_offset.z != 0.0f) {
+          NuVecRotateX(&offset, &object->movement_spline_offset,
                        object->pitch_angle);
           NuVecRotateY(&offset, &offset, object->movement_angle);
           NuVecAdd(&point, &point, &offset);
@@ -4856,13 +4729,13 @@ GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle,
     }
     ResetPlayerMoves((GameObject_s *)object);
     object->collision_position = object->position;
-    object->initial_position = object->collision_position;
+    object->v98 = object->collision_position;
     plr_lastpos = object->collision_position;
     object->start_position = object->collision_position;
     object->velocity = v000;
     GetTopBot(obj);
     GameObjectDimensions(obj);
-    ResetRumble((struct RUMBLE_PACKET_RESOURCE *)(object->pad112c + 0x40));
+    ResetRumble((struct RUMBLE_PACKET_RESOURCE *)((u8 *)object->p112c + 0x40));
     FUN_0063e260(&object->position, &object->lighting_packet,
                  ((DynWorld *)WORLD)->rtl_set);
     object->sock_position.sock_index = -1;
@@ -4879,10 +4752,10 @@ GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle,
       ComplexSockAngles(&object->sock_angles);
     }
     NuVecSinCosScale(&object->facing_direction.x, 1.0f, object->movement_angle);
-    object->flags_ef0 &= ~0x400000;
-    object->model_draw_result = 1;
-    object->use_model_origin = 0;
-    object->origin_joint_ready = 0;
+    object->flags1410 &= ~0x400000;
+    object->b254 = 1;
+    object->b15c1 = 0;
+    object->b258 = 0;
     if (spline == NULL) {
       InitSurfaceInfo(obj);
       if (set_on_surface != 0) {
@@ -4891,39 +4764,38 @@ GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle,
     }
     PortalGameObject(obj, 1, 1, -1, ((DynWorld *)WORLD)->current_gscn);
     if (g_unk009c5a58 != 0) {
-      object->current_hp = object->max_hitpoints =
-          object->p54->game_character->hitpoints;
-      object->shield_hitpoints = object->p54->game_character->shield_hitpoints;
-      object->vehicle_secondary_hp = 4;
+      object->current_hp = object->hitpoints = object->p54->p24->b226;
+      object->shield_hitpoints = object->p54->p24->shield_hitpoints;
+      object->shield_state = 4;
     }
-    object->flags_1fc &= ~4;
-    object->collision_scale = 1.0f;
-    object->dead = 0;
+    object->flags1fc &= ~4;
+    object->f152c = 1.0f;
+    object->b257 = 0;
     object->character_context = 0xff;
     object->effect_flags = 0;
-    object->flags_1f8 |= 0x100;
-    object->flags_1f8 ^= 0x100;
+    object->flags1f8 |= 0x100;
+    object->flags1f8 ^= 0x100;
     memset(&object->path_info, 0, sizeof(object->path_info));
-    object->inside_path_node = -1;
-    object->current_route = 0xff;
-    object->next_route = 0;
+    object->s3b4 = -1;
+    object->b3cc = 0xff;
+    object->b3cd = 0;
     if (spline == NULL) {
       if (path_info != NULL) {
-        AISysCharacterSetPath((AIPACKET_s *)&object->ai_packet,
+        AISysCharacterSetPath((AIPACKET_s *)object->process290,
                               (AIPATH_s *)path_info->path);
         AISysCharacterSetPathCnx(
-            (AIPACKET_s *)&object->ai_packet, &object->position,
+            (AIPACKET_s *)object->process290, &object->position,
             (AIPATHCNX_s *)path_info->connection, path_info->direction);
       }
       if (object->path_info.connection == NULL) {
         AISysGetCharacterPathPos(
             (AISYS_s *)((DynWorld *)WORLD)->ai_sys, (GameObject_s *)object,
-            (AIPACKET_s *)&object->ai_packet, 0xff, object->ground_flags);
+            (AIPACKET_s *)object->process290, 0xff, object->ground_flags);
       }
     }
     AIScriptProcessorInit((AISYS_s *)(((DynWorld *)WORLD)->ai_sys),
-                          (AIPACKET_s *)&object->ai_packet,
-                          (AISCRIPTPROCESS_s *)&object->ai_packet, 0,
+                          (AIPACKET_s *)object->process290,
+                          (AISCRIPTPROCESS_s *)object->process290, 0,
                           (char *)((int)script_name), 0, 1, NULL, NULL);
     object->previous_floor_height = 2000000.0f;
     if (object->group != NULL) {
@@ -4944,7 +4816,7 @@ GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle,
     FUN_004b8eb0(obj);
     FUN_004d9290((GameObject_s *)obj);
     GameObjectOrigin(obj);
-    object->last_safe_position = object->ai_update_position = object->position;
+    object->saved_position = object->last_safe_position = object->position;
     if ((u32)(creature_set - 1) <= 15) {
       object->creature_set = (u8)creature_set;
       ++aicreature_sets_alive[creature_set - 1];
@@ -5935,7 +5807,7 @@ void FUN_00449ff0(void) {
                     object->ai_packet.capabilities
               : 0;
       if ((traversal & LEGO_AIPATHCNX_WALLSHUFFLE) != 0) {
-        GameAIWallShuffle((WallShuffleObj *)object);
+        GameAIWallShuffle((GameObject_s *)object);
       } else if ((traversal & LEGO_AIPATHCNX_UNK1000000) != 0 &&
                  object->character_context == g_unk0096048c) {
         FUN_00445f00((Ai445Obj *)object);

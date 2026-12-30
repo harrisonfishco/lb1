@@ -662,7 +662,6 @@ void GizTurret_CalculateInterceptVector(nuvec_s *origin, numtx_s *matrix,
 
 struct BTWorld_s;
 struct BoltTypeKw_s;
-struct BoltObj_s;
 struct BOLT_s;
 struct TurretUpdateBoltType {
   u8 pad0[0x10];
@@ -678,7 +677,7 @@ struct TurretBolt {
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 struct bolt_s;
 struct nuvec_s;
-bolt_s *Bolt_Add(BoltObj_s *owner, nuvec_s *position, numtx_s *matrix,
+bolt_s *Bolt_Add(struct BoltObj_s *owner, nuvec_s *position, numtx_s *matrix,
                  i32 type_id, u32 hit_flags);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 i32 NuSpecialGetOnScreenFn(nuhspecial_s *special);
@@ -1636,22 +1635,9 @@ BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 
-struct BoltHitPad {
-  nupad_s *bound_pad;
-};
-struct BoltHitOwner {
-  u8 pad0[0x1fc];
-  u8 flags1fc; // 0x1fc
-  u8 pad1fd[0x24c - 0x1fd];
-  i8 player_index; // 0x24c
-  u8 pad24d[0x112c - 0x24d];
-  BoltHitPad *pad; // 0x112c
-  u8 pad1130[0x1158 - 0x1130];
-  i32 f1158; // 0x1158
-};
 struct BoltHitBolt {
   u8 pad0[4];
-  BoltHitOwner *owner; // 0x04
+  GameObject_s *owner; // 0x04
   u8 pad8[0x88 - 8];
   nuvec_s position; // 0x88
   u8 pad94[0xac - 0x94];
@@ -1700,19 +1686,19 @@ i32 GizTurrets_BoltHitPlat(void *world, void *system_ptr, BOLT_s *bolt_in,
                      !(bolt->flags & 0x400000000ui64)) {
             damage = 0;
           } else if (bolt->owner != 0 && (turret->flags108 & 0x10000) &&
-                     bolt->owner->f1158 == 0) {
+                     bolt->owner->p1158 == 0) {
             damage = 0;
           } else if (bolt->owner != 0 && (turret->flags108 & 0x20000) &&
-                     !(bolt->owner->flags1fc & 0x80)) {
+                     !(bolt->owner->b1fc & 0x80)) {
             damage = 0;
           } else {
             damage = type->damage;
           }
           if (GizTurrets_Hit(world, turret, &bolt->position,
-                             bolt->owner != 0 ? bolt->owner->player_index : -1,
+                             bolt->owner != 0 ? bolt->owner->b24c : -1,
                              damage) != 0) {
-            if (bolt->owner != 0 && (bolt->owner->flags1fc & 0x80)) {
-              NewRumble(bolt->owner->pad->bound_pad, 0.4f, 0);
+            if (bolt->owner != 0 && (bolt->owner->b1fc & 0x80)) {
+              NewRumble(bolt->owner->p112c->pad, 0.4f, 0);
               GameCam_HitJudder();
               return 1;
             }
@@ -1843,7 +1829,7 @@ struct BoltHitObject {
   u8 pad0[0x80];
   nuvec_s collision_position; // 0x80
   u8 pad8c[0x112c - 0x8c];
-  BoltHitPad *pad; // 0x112c
+  GAMEPAD_s *pad; // 0x112c
 };
 struct GizTurretBoltSys {
   u8 pad0[0xc];
@@ -1942,10 +1928,10 @@ i32 GizTurrets_BoltHit(void *world, GIZTURRETSYS_s *system,
     }
     BoltType_FindByID(bolt->type_id, (BTWorld_s *)world);
     if (GizTurrets_Hit(world, best, &bolt->position,
-                       bolt->owner != 0 ? bolt->owner->player_index : -1,
+                       bolt->owner != 0 ? bolt->owner->b24c : -1,
                        damage) != 0) {
       if (object != 0) {
-        NewRumble(object->pad->bound_pad, 0.4f, 0);
+        NewRumble(object->pad->pad, 0.4f, 0);
         GameCam_HitJudder();
       }
     } else {

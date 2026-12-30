@@ -94,7 +94,6 @@ struct WORLDINFO_s;
 
 extern WORLDINFO_s *WORLD;
 extern f32 FRAMETIME;
-struct Unk5a7210Obj;
 
 struct AISYS_s;
 struct GIZMOSYS_s;
@@ -141,7 +140,7 @@ TECHNO *Technos_FindControllingTechno(GameObject_s *object) {
   if (object != 0) {
     for (i32 index = 0; index < WORLD->techno_count; ++index) {
       TECHNO *techno = &WORLD->technos[index];
-      if (techno->b83 == 1 && techno->pb8 == (Unk5a7210Obj *)object)
+      if (techno->b83 == 1 && techno->pb8 == (GameObject_s *)object)
         return techno;
     }
   }
@@ -566,19 +565,6 @@ f32 NuFmod(f32 a, f32 b);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *sp, numtx_s *mtx, f32 alpha);
 
-struct Unk5a7210Obj {
-  char pad0[0x1fc];
-  u32 flags1fc; // 0x1fc
-  char pad200[0x257 - 0x200];
-  u8 b257; // 0x257
-  char pad258[0x9bc - 0x258];
-  TECHNO *techno; // 0x9bc
-  char pad9c0[0x9db - 0x9c0];
-  i8 context; // 0x9db
-  char pad9dc[0x1418 - 0x9dc];
-  u32 flags1418; // 0x1418
-  char pad141c[0x1648 - 0x141c];
-};
 // GLOBAL: LEGOBATMAN 0x00ab364c
 extern GameObject_s *Obj;
 void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,
@@ -1095,14 +1081,14 @@ void Technos_EarlyUpdate(Unk5a7010World *world) {
       t->f74 = 0.0f;
       t->p70 = 0;
     }
-    Unk5a7210Obj *o = (Unk5a7210Obj *)Obj;
+    GameObject_s *o = (GameObject_s *)Obj;
     for (i = 0; i < HIGHGAMEOBJECT; i++, o++)
       o->flags1418 &= ~0x2000000;
-    o = (Unk5a7210Obj *)Obj;
+    o = (GameObject_s *)Obj;
     for (i = 0; i < HIGHGAMEOBJECT; i++, o++) {
       if ((o->flags1fc & 1) && (o->flags1fc & 0x1000) && !o->b257 &&
-          o->context == LEGOCONTEXT_TECHNO) {
-        TECHNO *tech = o->techno;
+          o->character_context == LEGOCONTEXT_TECHNO) {
+        TECHNO *tech = (TECHNO *)o->context_object;
         if (tech) {
           tech->p70 = o;
           if (tech->b83 == 1 && tech->pb8)

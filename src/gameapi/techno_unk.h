@@ -30,7 +30,7 @@ typedef struct TECHNO_s {
   u8 b5 : 1;
   char name8c[0x10];        // 0x8c
   char name9c[0x1c];        // 0x9c
-  struct Unk5a7210Obj *pb8; // 0xb8
+  struct GameObject_s *pb8; // 0xb8
   f32 fbc;
   f32 fc0;
   f32 fc4;  // 0xc4

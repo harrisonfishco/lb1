@@ -9,6 +9,7 @@
 #include "charplatform_unk.h"
 #include "emptystring_unk.h"
 #include "gamecamera_unk.h"
+#include "gameobject_unk.h"
 #include "timer_unk.h"
 #include <string.h>
 
@@ -145,23 +146,6 @@ void FUN_00639100(Unk639100Sys *sys) {
   }
 }
 
-struct Unk6391b0Obj {
-  char pad0[0x50];
-  char *p50;
-  char *p54;
-  char pad58[0xb8 - 0x58];
-  f32 mtx[16];
-  char padf8[0x1fc - 0xf8];
-  u32 flags;
-  char pad200[0x257 - 0x200];
-  char b257;
-  char pad258[0x1310 - 0x258];
-  u32 f1310;
-  char pad1314[0x15bc - 0x1314];
-  i16 plat;
-  char pad15be[0x1648 - 0x15be];
-};
-
 extern numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 extern void NuSpecialUpdate(nuhspecial_s *sp);
 
@@ -176,22 +160,19 @@ void FUN_006391b0(Unk639100Sys *sys) {
       continue;
     }
     i32 vis = 0;
-    Unk6391b0Obj *o = (Unk6391b0Obj *)Obj;
+    GameObject_s *o = (GameObject_s *)Obj;
     for (i32 j = 0; j < HIGHGAMEOBJECT; j++, o++) {
-      if ((o->flags & 1) && (o->flags & 0x1000) && o->b257 == 0 &&
-          o->plat == e->plat) {
+      if ((o->flags1fc & 1) && (o->flags1fc & 0x1000) && o->b257 == 0 &&
+          o->platform_id == e->plat) {
         numtx_s *m = NuSpecialGetDrawMtx((nuhspecial_s *)e);
         if (m != 0) {
           f32 *src;
-          if ((o->f1310 & 0x20) &&
-              *(char *)(*(char **)(o->p54 + 0x24) + 0x222) != -1 &&
-              *(i32 *)(o->p50 +
-                       *(char *)(*(char **)(o->p54 + 0x24) + 0x222) * 4 +
-                       0x14) != 0) {
-            src = (f32 *)((char *)o + 0xb98 +
-                          *(char *)(*(char **)(o->p54 + 0x24) + 0x222) * 64);
+          if ((o->flags1310 & 0x20) && o->p54->p24->platform_locator != -1 &&
+              o->p50->locator_present[o->p54->p24->platform_locator] != 0) {
+            src =
+                (f32 *)((char *)o + 0xb98 + o->p54->p24->platform_locator * 64);
           } else {
-            src = o->mtx;
+            src = (f32 *)o->pad2;
           }
           *m = *(numtx_s *)src;
           f32 t = GameTimer.time_elapsed + GameTimer.time_elapsed;

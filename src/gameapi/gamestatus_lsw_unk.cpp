@@ -12,6 +12,7 @@
 #include "fadesys_unk.h"
 #include "gameapi_types.h"
 #include "gamemsg_unk.h"
+#include "gameobject_unk.h"
 #include "gamepads_unk.h"
 #include "mission_unk.h"
 #include "sfx_unk.h"
@@ -627,14 +628,6 @@ struct StatusWorld64d2c0 {
   i32 current_level;
   StatusAreaData64d2c0 *area;
 };
-struct StatusInitObject64d2c0 {
-  char pad0[0x1fc];
-  u32 flags;
-  char pad200[0xb88 - 0x200];
-  u32 *coin_packet;
-  char padb8c[0x15b0 - 0xb8c];
-  i16 id;
-};
 struct StatusMissionSave64d2c0 {
   f32 best_times[20];
   u8 completed[20];
@@ -744,7 +737,7 @@ extern u8 *g_unk00ad115c;
 #define STATUS_EPISODE(i) (((StatusEpisode64d2c0 *)(u8 *)EDataList)[i])
 #define STATUS_SAVE ((StatusAreaSave64d2c0 *)Game_AreaSave)
 #define STATUS_WORLD ((StatusWorld64d2c0 *)WORLD)
-#define STATUS_PLAYER(i) ((StatusInitObject64d2c0 *)Player[i])
+#define STATUS_PLAYER(i) ((GameObject_s *)Player[i])
 
 #define STATUSADDSTAGE0064D2C0(p, type, gold)                                  \
   {                                                                            \
@@ -787,10 +780,10 @@ void FUN_0064d2c0(void *world) {
   if (netclient == 0) {
     for (i = 0; i < 2; ++i) {
       if (Player[i] != 0) {
-        p->player_models[i] = STATUS_PLAYER(i)->id;
-        p->player_active[i] = (u8)((STATUS_PLAYER(i)->flags >> 7) & 1);
+        p->player_models[i] = STATUS_PLAYER(i)->character_id;
+        p->player_active[i] = (u8)((STATUS_PLAYER(i)->flags1fc >> 7) & 1);
         if (STATUS_PLAYER(i)->coin_packet != 0) {
-          p->coins_remaining[i] = *STATUS_PLAYER(i)->coin_packet;
+          p->coins_remaining[i] = STATUS_PLAYER(i)->coin_packet->coins;
           ++p->status_flags;
         } else {
           p->coins_remaining[i] = 0;
@@ -1290,7 +1283,7 @@ extern f32 ICONX;
 extern i32 g_unk00967724;
 // GLOBAL: LEGOBATMAN 0x00967728
 extern i32 g_unk00967728;
-void FUN_0061f8f0(i32 id, struct IconDrawName *name, f32 x, f32 y, f32 z,
+void FUN_0061f8f0(i32 id, struct Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
                   f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
                   i32 draw_icon, NUHSPECIAL *special);
 

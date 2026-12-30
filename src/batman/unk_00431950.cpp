@@ -1960,26 +1960,6 @@ struct Unk434120List {
   i32 count;
 };
 
-struct Unk432c60Obj {
-  char pad0[0x3cc];
-  u8 b3cc;
-  char b3cd;
-  char pad3ce[0x3e8 - 0x3ce];
-  Unk432c60Blk blk;
-  char pad404[0x490 - 0x404];
-  u32 c490;
-  char pad494[0x1144 - 0x494];
-  char *item;
-  char pad1148[0x1410 - 0x1148];
-  u32 fpad : 25;
-  u32 fbit : 1;
-  char pad1414[0x1428 - 0x1414];
-  u32 c1428;
-  char pad142c[0x143c - 0x142c];
-  u32 c143c;
-  char pad1440[0x15b0 - 0x1440];
-  i16 id;
-};
 char *Unk_FindItemByIds(i32 id);
 char *Unk_FindItemByIdReverse(i32 id, i32 useMask);
 void InitPlayerAI(GameObject_s *object_);
@@ -1996,11 +1976,11 @@ extern SuitRouteList *g_itemTable;
 extern u32 g_itemMask;
 
 // FUNCTION: LEGOBATMAN 0x004329d0
-static i32 FUN_004329d0(Unk432c60Obj *obj, i32 reverse, i32 playSfx) {
-  char *old = obj->item;
+static i32 FUN_004329d0(GameObject_s *obj, i32 reverse, i32 playSfx) {
+  Unk_GameObject1144 *old = obj->p1144;
   if (old != 0) {
     Unk4329d0Big big;
-    i32 i = Unk_FindItemIndex(old);
+    i32 i = Unk_FindItemIndex((char *)old);
     i32 index = i;
     i32 flag = *((u8 *)obj + 0x9db) == 0x46;
     if (flag) {
@@ -2016,7 +1996,7 @@ static i32 FUN_004329d0(Unk432c60Obj *obj, i32 reverse, i32 playSfx) {
         return 0;
       }
       Unk434120Item *item = &((Unk434120List *)g_itemTable)->items[i];
-      if (item->w48 != obj->id && item->w4a != obj->id) {
+      if (item->w48 != obj->character_id && item->w4a != obj->character_id) {
         return 0;
       }
       if (i == index) {
@@ -2024,7 +2004,7 @@ static i32 FUN_004329d0(Unk432c60Obj *obj, i32 reverse, i32 playSfx) {
       }
     } while (!(g_itemMask & (1 << i)));
     if (i != -1) {
-      NewPlayerCharacter((char *)obj, obj->id, -1, 1);
+      NewPlayerCharacter((char *)obj, obj->character_id, -1, 1);
       if (playSfx) {
         if (reverse) {
           GameAudio_PlaySfx(0x34, (nuvec_s *)((char *)obj + 0x80), 0, 0);
@@ -2032,22 +2012,23 @@ static i32 FUN_004329d0(Unk432c60Obj *obj, i32 reverse, i32 playSfx) {
           GameAudio_PlaySfx(0x35, (nuvec_s *)((char *)obj + 0x80), 0, 0);
         }
       }
-      obj->item = (char *)&((Unk434120List *)g_itemTable)->items[i];
-      u32 c = obj->c143c;
+      obj->p1144 =
+          (Unk_GameObject1144 *)&((Unk434120List *)g_itemTable)->items[i];
+      struct AILOCATOR_s *c = obj->doomed_escape_locator;
       u8 a = obj->b3cc;
-      u32 bit = obj->fbit;
+      u32 bit = obj->b1410_25;
       char b = obj->b3cd;
-      Unk432c60Blk blk = obj->blk;
-      u32 d = obj->c1428;
-      u32 e = obj->c490;
+      AIPATHINFO blk = obj->path_info;
+      u32 d = obj->u1428;
+      u32 e = obj->u490;
       InitPlayerAI((GameObject_s *)obj);
-      obj->c143c = c;
-      obj->fbit = bit;
+      obj->doomed_escape_locator = c;
+      obj->b1410_25 = bit;
       obj->b3cc = a;
       obj->b3cd = b;
-      obj->blk = blk;
-      obj->c1428 = d;
-      obj->c490 = e;
+      obj->path_info = blk;
+      obj->u1428 = d;
+      obj->u490 = e;
       if (flag) {
         *(Unk4329d0Big *)((char *)obj + 0x94c) = big;
       }
@@ -2058,36 +2039,37 @@ static i32 FUN_004329d0(Unk432c60Obj *obj, i32 reverse, i32 playSfx) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00432c60
-static void FUN_00432c60(Unk432c60Obj *obj, i32 flag) {
-  char *old = obj->item;
+static void FUN_00432c60(GameObject_s *obj, i32 flag) {
+  Unk_GameObject1144 *old = obj->p1144;
   if (old) {
     if (flag) {
-      obj->item = Unk_FindItemByIdReverse(obj->id, 1);
-      if (obj->item == 0) {
-        obj->item = Unk_FindItemByIds(obj->id);
+      obj->p1144 =
+          (Unk_GameObject1144 *)Unk_FindItemByIdReverse(obj->character_id, 1);
+      if (obj->p1144 == 0) {
+        obj->p1144 = (Unk_GameObject1144 *)Unk_FindItemByIds(obj->character_id);
       }
     } else {
-      obj->item = Unk_FindItemByIds(obj->id);
+      obj->p1144 = (Unk_GameObject1144 *)Unk_FindItemByIds(obj->character_id);
     }
   } else {
-    obj->item = 0;
+    obj->p1144 = (Unk_GameObject1144 *)0;
   }
-  if (old != obj->item) {
-    u32 c = obj->c143c;
+  if (old != obj->p1144) {
+    struct AILOCATOR_s *c = obj->doomed_escape_locator;
     u8 a = obj->b3cc;
-    u32 bit = obj->fbit;
+    u32 bit = obj->b1410_25;
     char b = obj->b3cd;
-    Unk432c60Blk blk = obj->blk;
-    u32 d = obj->c1428;
-    u32 e = obj->c490;
+    AIPATHINFO blk = obj->path_info;
+    u32 d = obj->u1428;
+    u32 e = obj->u490;
     InitPlayerAI((GameObject_s *)obj);
-    obj->c143c = c;
-    obj->fbit = bit;
+    obj->doomed_escape_locator = c;
+    obj->b1410_25 = bit;
     obj->b3cc = a;
     obj->b3cd = b;
-    obj->blk = blk;
-    obj->c1428 = d;
-    obj->c490 = e;
+    obj->path_info = blk;
+    obj->u1428 = d;
+    obj->u490 = e;
   }
 }
 
@@ -4038,20 +4020,6 @@ struct JObj;
 struct nupad_s;
 void NewBuzz(nupad_s *pad, f32 duration, i32 a);
 
-struct GameCharacter00436170 {
-  char pad0[0xb0];
-  f32 runSpeed; // 0xb0
-  char padb4[0x13c - 0xb4];
-  u32 flags; // 0x13c
-};
-
-struct CharData00436170 {
-  u32 pad0;
-  u32 modelFlags; // 0x04
-  char pad8[0x24 - 0x08];
-  GameCharacter00436170 *game; // 0x24
-};
-
 struct Torpedo00436170 {
   u8 count;
   char pad1[2];
@@ -4062,55 +4030,6 @@ struct Torpedo00436170 {
   i32 data[5];          // 0x14
   i32 flags[5];         // 0x28
   nuvec_s positions[5]; // 0x3c
-};
-
-struct Object00436170 {
-  char pad0[0x54];
-  CharData00436170 *data; // 0x54
-  char pad58[0x5c - 0x58];
-  nuvec_s position; // 0x5c
-  nuvec_s velocity; // 0x68
-  char pad74[0x80 - 0x74];
-  nuvec_s origin; // 0x80
-  char pad8c[0xa4 - 0x8c];
-  f32 scaledRadius; // 0xa4
-  char pada8[0xac - 0xa8];
-  f32 collisionRadius; // 0xac
-  char padb0[0x178 - 0xb0];
-  nuvec_s collisionMin; // 0x178
-  nuvec_s collisionMax; // 0x184
-  char pad190[0x1e0 - 0x190];
-  f32 height; // 0x1e0
-  char pad1e4[0x1f8 - 0x1e4];
-  u32 flags1f8;
-  u32 flags1fc;
-  f32 moveX; // 0x200
-  char pad204[0x208 - 0x204];
-  f32 moveZ; // 0x208
-  char pad20c[0x24c - 0x20c];
-  i8 playerIndex; // 0x24c
-  char pad24d[0x257 - 0x24d];
-  u8 dead; // 0x257
-  u8 pad258;
-  u8 objectId; // 0x259
-  char pad25a[0x9db - 0x25a];
-  i8 context; // 0x9db
-  char pad9dc[0x112c - 0x9dc];
-  void **pad; // 0x112c
-  char pad1130[0x114c - 0x1130];
-  Torpedo00436170 *torpedo; // 0x114c
-  char pad1150[0x11cc - 0x1150];
-  f32 shieldScale; // 0x11cc
-  char pad11d0[0x130c - 0x11d0];
-  u8 flags130c; // 0x130c
-  char pad130d[0x1321 - 0x130d];
-  u8 shieldHitpoints; // 0x1321
-  char pad1322[0x1334 - 0x1322];
-  i8 blade; // 0x1334
-  char pad1335[0x15c6 - 0x1335];
-  u8 maxHitpoints; // 0x15c6
-  i8 hitpoints;    // 0x15c7
-  char pad15c8[0x1648 - 0x15c8];
 };
 
 struct Pickup00436170 {
@@ -4165,9 +4084,9 @@ void PartCollide(PART_s *part, i32 threeDimensional) {
   nuvec_s maximum;
   nuvec_s direction;
   Pickup00436170 pickup;
-  Object00436170 *object;
-  Object00436170 *api;
-  Torpedo00436170 *torpedo;
+  GameObject_s *object;
+  GameObject_s *api;
+  struct TORPEDOPACKET_s *torpedo;
   i8 context;
   i32 effect;
   f32 speed;
@@ -4179,49 +4098,48 @@ void PartCollide(PART_s *part, i32 threeDimensional) {
   maximum.y = part->collision_radius + part->position.y;
   minimum.z = part->position.z - part->collision_radius;
   maximum.z = part->collision_radius + part->position.z;
-  object = (Object00436170 *)Obj;
-  api = (Object00436170 *)Obj;
+  object = (GameObject_s *)Obj;
+  api = (GameObject_s *)Obj;
   slot = (i32)(((u8 *)part - (u8 *)Part) / sizeof(PART_s));
   for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object, ++api) {
     if ((api->flags1fc & 1) == 0 || (api->flags1fc & 0x1000) == 0 ||
-        api->dead != 0) {
+        api->b257 != 0) {
       continue;
     }
-    context = object->context;
-    if ((CInfo[context].flags & 0x8000) != 0 ||
-        (object->flags130c & 0x20) != 0) {
+    context = object->character_context;
+    if ((CInfo[context].flags & 0x8000) != 0 || (object->b130c & 0x20) != 0) {
       continue;
     }
     if (part->force_player_mask == 0 || (part->b21a & 4) != 0) {
-      if (object == (Object00436170 *)part->owner) {
+      if (object == (GameObject_s *)part->owner) {
         if (part->scale_time < 0.5f) {
           continue;
         }
-      } else if (api->playerIndex != -1 && part->scale_time < 0.25f) {
+      } else if (api->b24c != -1 && part->scale_time < 0.25f) {
         continue;
       }
     } else if ((part->flags10c & 0x8000) == 0 &&
-               (Object00436170 *)part->owner == object) {
+               (GameObject_s *)part->owner == object) {
       continue;
     }
     if (context == 0x3b || context == 0x39 || context == 0x3c) {
       continue;
     }
-    if ((part->flags10c & 0x4000) != 0 && part->hostility == api->objectId) {
+    if ((part->flags10c & 0x4000) != 0 && part->hostility == api->b259) {
       continue;
     }
     if ((part->flags10c & 4) != 0 && (api->flags1fc & 0x80) == 0) {
       continue;
     }
-    if (minimum.x > api->collisionMax.x || maximum.x < api->collisionMin.x ||
-        minimum.z > api->collisionMax.z || maximum.z < api->collisionMin.z) {
+    if (minimum.x > api->collision_max.x || maximum.x < api->collision_min.x ||
+        minimum.z > api->collision_max.z || maximum.z < api->collision_min.z) {
       continue;
     }
     if (threeDimensional != 0) {
-      if ((api->data->modelFlags & 0x2000) == 0 ||
+      if ((api->p54->model_flags & 0x2000) == 0 ||
           (part->flags10c & 0x40) == 0) {
-        if (minimum.y > api->collisionMax.y ||
-            maximum.y < api->collisionMin.y) {
+        if (minimum.y > api->collision_max.y ||
+            maximum.y < api->collision_min.y) {
           continue;
         }
       }
@@ -4231,16 +4149,16 @@ void PartCollide(PART_s *part, i32 threeDimensional) {
       continue;
     }
     if ((part->b21a & 0x20) != 0) {
-      ((void (*)(PART_s *, Object00436170 *))FUN_0065bac0)(part, object);
+      ((void (*)(PART_s *, GameObject_s *))FUN_0065bac0)(part, object);
       continue;
     }
     if ((part->flags10c & 0x40) == 0) {
-      if ((api->data->game->flags & 0x8000) != 0) {
+      if ((api->p54->p24->flags13c & 0x8000) != 0) {
         continue;
       }
-      if (!SphereSphereOverlapScaleY(&part->position, part->collision_radius,
-                                     part->collision_radius, &api->origin,
-                                     api->collisionRadius, api->height)) {
+      if (!SphereSphereOverlapScaleY(
+              &part->position, part->collision_radius, part->collision_radius,
+              &api->collision_position, api->collision_radius, api->height)) {
         continue;
       }
       if (!((part->b148 & 2) != 0 &&
@@ -4260,13 +4178,13 @@ void PartCollide(PART_s *part, i32 threeDimensional) {
           GameCam_Judder((GAMECAMERA_s *)GameCam, 0.2f, 0, 0);
           ReleaseBuildIt((GameObject_s *)object, 0);
           FUN_00659fb0((GameObject_s *)object);
-          if (object->shieldScale >= 1.0f) {
+          if (object->f11cc >= 1.0f) {
             ObjHitShield(part->owner, (GameObject_s *)object,
-                         object->shieldHitpoints, 0);
+                         object->shield_hitpoints, 0);
           } else if (CannotKill((Obj005dfb50 *)object)) {
-            NewRumble((nupad_s *)(*((Object00436170 *)part->owner)->pad), 0.5f,
-                      0);
-            NewRumble((nupad_s *)(*object->pad), 0.5f, 0);
+            NewRumble((nupad_s *)(((GameObject_s *)part->owner)->p112c->pad),
+                      0.5f, 0);
+            NewRumble((nupad_s *)(object->p112c->pad), 0.5f, 0);
           } else {
             ((i32 (*)(GameObject_s *, GameObject_s *, i32, i32, i32,
                       i32))ObjHitObj)(
@@ -4275,13 +4193,13 @@ void PartCollide(PART_s *part, i32 threeDimensional) {
           }
         }
       }
-      if (api->dead != 0 || (api->flags1fc & 2) != 0) {
+      if (api->b257 != 0 || (api->flags1fc & 2) != 0) {
         continue;
       }
       if ((part->b148 & 1) == 0) {
-        speed = api->data->game->runSpeed;
-        if (api->scaledRadius > 1.0f) {
-          speed /= api->scaledRadius;
+        speed = api->p54->p24->run_speed;
+        if (api->scaled_radius > 1.0f) {
+          speed /= api->scaled_radius;
         }
         NuVecNorm(&direction, &part->velocity);
         api->velocity.x += direction.x * speed;
@@ -4291,14 +4209,14 @@ void PartCollide(PART_s *part, i32 threeDimensional) {
           ((part->flags10c & 0x4000000) == 0 || (part->b148 & 2) != 0)) {
         angle = NuAtan2D(api->position.x - part->position.x,
                          api->position.z - part->position.z);
-        api->moveX = NuSinApprox(angle) * api->data->game->runSpeed;
-        api->moveZ = NuCosApprox(angle) * api->data->game->runSpeed;
+        api->v200.x = NuSinApprox(angle) * api->p54->p24->run_speed;
+        api->v200.z = NuCosApprox(angle) * api->p54->p24->run_speed;
       }
     } else {
       if ((part->b148 & 2) == 0) {
         if (part->type != 0xaa || !(part->scale_time >= 0.5f) ||
-            (VehicleArea == 0 && (object->hitpoints <= 0 ||
-                                  object->hitpoints >= object->maxHitpoints))) {
+            (VehicleArea == 0 && (object->current_hp <= 0 ||
+                                  object->current_hp >= object->hitpoints))) {
           if (part->type == 0xaa) {
             continue;
           }
@@ -4312,15 +4230,15 @@ void PartCollide(PART_s *part, i32 threeDimensional) {
         continue;
       }
       if (part->type == 0xaa) {
-        ((void (*)(Object00436170 *, nuvec_s *, i32))FUN_0048db00)(
+        ((void (*)(GameObject_s *, nuvec_s *, i32))FUN_0048db00)(
             object, &part->position, 1);
         KillPart(part, 2);
       } else if (part->type == 0xb2) {
-        ((void (*)(Object00436170 *, nuvec_s *, u16, i32))FUN_0048ba20)(
+        ((void (*)(GameObject_s *, nuvec_s *, u16, i32))FUN_0048ba20)(
             object, &part->position, part->rotation_y, 1);
         KillPart(part, 2);
       } else if (part->force_player_mask == 3) {
-        if ((api->data->modelFlags & 0x2000) == 0) {
+        if ((api->p54->model_flags & 0x2000) == 0) {
           continue;
         }
         if (object->torpedo == 0) {
@@ -4329,12 +4247,14 @@ void PartCollide(PART_s *part, i32 threeDimensional) {
         count = object->torpedo->count;
         torpedo = object->torpedo;
         if (count < getMaxTorpedos((Unk004fc450Obj *)object)) {
-          torpedo->positions[count] = part->position;
-          object->torpedo->data[object->torpedo->count] = part->pickup_data;
-          object->torpedo->flags[object->torpedo->count] = part->pickup_flags;
+          torpedo->pickup_positions[count] = part->position;
+          object->torpedo->pickup_data[object->torpedo->count] =
+              part->pickup_data;
+          object->torpedo->pickup_flags[object->torpedo->count] =
+              part->pickup_flags;
           ++object->torpedo->count;
-          object->torpedo->timer = 0.0f;
-          object->torpedo->state = 0;
+          object->torpedo->pickup_timer = 0.0f;
+          object->torpedo->pickup_state = 0;
           KillPart(part, 2);
         }
       } else {
@@ -4471,7 +4391,6 @@ struct BLOWUPOBJ_s {
   char pad1530[0x1560 - 0x1530];
   f32 collision_scale_override;
 };
-struct AIPATHINFO;
 struct Unk009cac90Area;
 // GLOBAL: LEGOBATMAN 0x009ca8e4
 extern Unk009cac90Area *g_unk009ca8e4;
@@ -4792,8 +4711,8 @@ static void Unk_004335d0(void);
 static void Unk_004335e0(void);
 static i32 Unk_00433850(void);
 static void FUN_00433c40(char *);
-static i32 FUN_004329d0(struct Unk432c60Obj *obj, i32 reverse, i32 playSfx);
-static void FUN_00432c60(struct Unk432c60Obj *obj, i32 flag);
+static i32 FUN_004329d0(struct GameObject_s *obj, i32 reverse, i32 playSfx);
+static void FUN_00432c60(struct GameObject_s *obj, i32 flag);
 struct AnimSfxObj;
 static void AnimSfxPlay_00432df0(AnimSfxObj *, void *);
 static i32 Unk_004334c0(void);

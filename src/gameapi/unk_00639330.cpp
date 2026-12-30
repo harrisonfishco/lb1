@@ -279,90 +279,6 @@ struct Unk63acd0Obj {
   Unk63acd0Link *p54;
 };
 
-struct Unk63a750Anim {
-  u8 pad0[0xa];
-  u8 locator;
-};
-struct Unk63a750Model {
-  u8 pad0[8];
-  Unk63a750Anim **anims;
-};
-struct Unk63a750CharData {
-  u8 pad0[0xb0];
-  f32 movement_speed; // 0xb0
-  u8 padb4[0x13c - 0xb4];
-  u32 flags13c;
-  u8 pad140[0x148 - 0x140];
-  u32 flags148;
-  u8 pad14c[0x1b4 - 0x14c];
-  u16 sfx;
-};
-struct Unk63a750Def {
-  u8 pad0[4];
-  u32 flags4;
-  u8 pad8[0x24 - 8];
-  Unk63a750CharData *data;
-};
-struct Unk63a750Blowup {
-  u8 pad0[0x58];
-  nuvec_s mid_position; // 0x58
-  u8 pad64[0x68 - 0x64];
-  f32 min_y; // 0x68
-  u8 pad6c[0x74 - 0x6c];
-  f32 max_y; // 0x74
-  u8 pad78[0xa0 - 0x78];
-  u32 status; // 0xa0
-};
-struct Unk63a750Obj {
-  u8 pad0[0x50];
-  Unk63a750Model *model; // 0x50
-  Unk63a750Def *def;     // 0x54
-  u8 pad58[0x5a - 0x58];
-  u16 facing; // 0x5a
-  u8 pad5c[0x68 - 0x5c];
-  f32 velocity_x; // 0x68
-  u8 pad6c[0x70 - 0x6c];
-  f32 velocity_z; // 0x70
-  u8 pad74[0x80 - 0x74];
-  nuvec_s position; // 0x80
-  u8 pad8c[0xa4 - 0x8c];
-  f32 scale; // 0xa4
-  u8 pada8[0x17c - 0xa8];
-  f32 min_y; // 0x17c
-  u8 pad180[0x188 - 0x180];
-  f32 max_y; // 0x188
-  u8 pad18c[0x1fc - 0x18c];
-  u32 flags; // 0x1fc
-  u8 pad200[0x24c - 0x200];
-  i8 player_index; // 0x24c
-  u8 pad24d[0x257 - 0x24d];
-  u8 b257;
-  u8 pad258[0x9ac - 0x258];
-  Unk63a750Blowup *blowup; // 0x9ac
-  u8 pad9b0[0x9d0 - 0x9b0];
-  i16 context_animation; // 0x9d0
-  u8 pad9d2[0x9da - 0x9d2];
-  u8 multiplier_count; // 0x9da
-  i8 context;          // 0x9db
-  u8 pad9dc[0x9df - 0x9dc];
-  u8 movement_state; // 0x9df
-  u8 pad9e0[0x9e4 - 0x9e0];
-  u32 context_flags; // 0x9e4
-  u8 pad9e8[0xb88 - 0x9e8];
-  Unk63a750Anim *pb88;
-  u8 padb8c[0x112c - 0xb8c];
-  nupad_s **pad; // 0x112c
-  u8 pad1130[0x1310 - 0x1130];
-  u32 runtime_flags; // 0x1310
-  u8 pad1314[0x1327 - 0x1314];
-  u8 attack_locator; // 0x1327
-  u8 pad1328[0x1410 - 0x1328];
-  u32 f1410;
-  u8 pad1414[0x1534 - 0x1414];
-  f32 f1534;
-  u8 pad1538[0x15b0 - 0x1538];
-  u16 w15b0;
-};
 struct Obj005dfb50;
 
 i32 CannotKill(Obj005dfb50 *obj);
@@ -378,10 +294,10 @@ void ScoreMultiplier_IncrementMultiplier(GameObject_s *object, i32 amount,
 void ScoreMultiplier_DrawGameMessage(GameObject_s *object, GameObject_s *other);
 // GLOBAL: LEGOBATMAN 0x009604ac
 extern i32 g_unk009604ac;
-extern i32 (*g_unk00ace0a0)(Unk63a750Obj *, Unk63a750Obj *);
+extern i32 (*g_unk00ace0a0)(GameObject_s *, GameObject_s *);
 // GLOBAL: LEGOBATMAN 0x00ace0a4
 extern void *g_unk00ace0a4;
-extern void (*g_unk00ace0a8)(Unk63a750Obj *, Unk63a750Obj *);
+extern void (*g_unk00ace0a8)(GameObject_s *, GameObject_s *);
 // GLOBAL: LEGOBATMAN 0x00ace0ac
 extern i32 g_unk00ace0ac;
 // GLOBAL: LEGOBATMAN 0x00ace0b0
@@ -967,33 +883,36 @@ void FUN_0063a6f0(char *obj) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0063a750
-nuvec_s *FUN_0063a750(Unk63a750Obj *attacker, Unk63a750Obj *target, f32 unused,
+nuvec_s *FUN_0063a750(GameObject_s *attacker, GameObject_s *target, f32 unused,
                       f32 gap) {
   nuvec_s *hit_position = NULL;
   i32 hit_flag = 0;
-  attacker->context_flags |= 0x40;
-  if ((attacker->flags & 0x80) && g_unk009604ac != -1 &&
-      attacker->context == g_unk009604ac &&
-      attacker->model->anims[attacker->context_animation] != NULL) {
+  attacker->context_variant_flags |= 0x40;
+  if ((attacker->flags1fc & 0x80) && g_unk009604ac != -1 &&
+      attacker->character_context == g_unk009604ac &&
+      attacker->p50->animation_configs[attacker->context_animation] != NULL) {
     attacker->attack_locator =
-        attacker->model->anims[attacker->context_animation]->locator;
+        attacker->p50->animation_configs[attacker->context_animation]->locator;
   }
 
   if (target != NULL) {
-    if ((target->flags & 1) && (target->flags & 0x1000) && target->b257 == 0 &&
-        !(attacker->max_y < target->min_y) &&
-        !(attacker->min_y > target->max_y)) {
-      if (g_unk00960480 != -1 && target->context == g_unk00960480) {
+    if ((target->flags1fc & 1) && (target->flags1fc & 0x1000) &&
+        (u8)target->b257 == 0 &&
+        !(attacker->collision_max.y < target->collision_min.y) &&
+        !(attacker->collision_min.y > target->collision_max.y)) {
+      if (g_unk00960480 != -1 && target->character_context == g_unk00960480) {
         NewBlockAction((Unk63a200Obj *)target);
-        hit_position = &target->position;
+        hit_position = &target->collision_position;
         if (g_unk00ace0a8 != NULL) {
           g_unk00ace0a8(attacker, target);
         }
-      } else if ((target->flags & 0x80) &&
-                 ((g_unk009604ac != -1 && target->context == g_unk009604ac &&
-                   !(attacker->def->flags4 & 0x40000000)) ||
-                  (g_unk0096049c != -1 && target->context == g_unk0096049c &&
-                   attacker->movement_state == 3))) {
+      } else if ((target->flags1fc & 0x80) &&
+                 ((g_unk009604ac != -1 &&
+                   target->character_context == g_unk009604ac &&
+                   !(attacker->p54->model_flags & 0x40000000)) ||
+                  (g_unk0096049c != -1 &&
+                   target->character_context == g_unk0096049c &&
+                   attacker->action_movement_state == 3))) {
       } else if (ObjOpponentStillThere((GameObject_s *)attacker,
                                        (GameObject_s *)target, gap)) {
         i32 damage = 1;
@@ -1003,19 +922,19 @@ nuvec_s *FUN_0063a750(Unk63a750Obj *attacker, Unk63a750Obj *target, f32 unused,
         if (damage != -1 && Cheats_CheckFlags(0x800) != 0) {
           damage *= 2;
         }
-        if (target->player_index == -1 &&
-            (attacker->def->data->flags13c & 0x800000)) {
+        if (target->b24c == -1 && (attacker->p54->p24->flags13c & 0x800000)) {
           damage = -1;
         }
-        if (attacker->w15b0 == id_CROCODILE) {
+        if ((u16)attacker->character_id == id_CROCODILE) {
           damage = 2;
         }
-        if (!(((Unk0063a2f0Slot *)CInfo)[target->context].flags & 0x80)) {
+        if (!(((Unk0063a2f0Slot *)CInfo)[target->character_context].flags &
+              0x80)) {
           if (!ObjBlocking((GameObject_s *)target) &&
               !CannotKill((Obj005dfb50 *)target)) {
-            if (attacker->def->data->sfx != 0xffff) {
-              GameAudio_PlaySfxById((i16)attacker->def->data->sfx,
-                                    &target->position, 0, 0);
+            if (attacker->p54->p24->sfx1b4 != 0xffff) {
+              GameAudio_PlaySfxById((i16)attacker->p54->p24->sfx1b4,
+                                    &target->collision_position, 0, 0);
               g_unk00ac7454 = 1;
             }
             ObjHitObj((GameObject_s *)attacker, (GameObject_s *)target, damage,
@@ -1023,80 +942,83 @@ nuvec_s *FUN_0063a750(Unk63a750Obj *attacker, Unk63a750Obj *target, f32 unused,
           } else {
             HitRumble((GameObject_s *)attacker);
             HitRumble((GameObject_s *)target);
-            if (!(((Unk0063a2f0Slot *)CInfo)[target->context].flags &
+            if (!(((Unk0063a2f0Slot *)CInfo)[target->character_context].flags &
                   0x80000000)) {
-              target->facing =
-                  NuAtan2D(attacker->position.x - target->position.x,
-                           attacker->position.z - target->position.z);
+              target->movement_facing_angle = NuAtan2D(
+                  attacker->collision_position.x - target->collision_position.x,
+                  attacker->collision_position.z -
+                      target->collision_position.z);
             }
           }
-          hit_position = &target->position;
+          hit_position = &target->collision_position;
         }
-        if (!(target->flags & 2)) {
-          f32 impulse = target->def->data->movement_speed;
-          if (attacker->scale > 1.0f) {
-            impulse /= attacker->scale;
+        if (!(target->flags1fc & 2)) {
+          f32 impulse = target->p54->p24->run_speed;
+          if (attacker->scaled_radius > 1.0f) {
+            impulse /= attacker->scaled_radius;
           }
-          u16 angle = attacker->facing;
-          if (attacker->context_flags & 0x80) {
+          u16 angle = attacker->movement_facing_angle;
+          if (attacker->context_variant_flags & 0x80) {
             angle += 0x8000;
           }
-          target->velocity_x += NuSinApprox(angle) * impulse;
-          target->velocity_z += NuCosApprox(angle) * impulse;
+          target->velocity.x += NuSinApprox(angle) * impulse;
+          target->velocity.z += NuCosApprox(angle) * impulse;
         }
-        if ((attacker->flags & 0x80) && target->player_index == -1 &&
-            !(target->f1534 > 0.0f) && !(target->f1410 & 0x4000000) &&
-            ((g_unk00ace0ac && (attacker->def->data->flags148 & 0x100000)) ||
-             (g_unk00ace0b0 && (attacker->def->data->flags148 & 0x200000)))) {
-          if (attacker->multiplier_count < 0xff) {
-            attacker->multiplier_count++;
+        if ((attacker->flags1fc & 0x80) && target->b24c == -1 &&
+            !(target->f1534 > 0.0f) && !(target->flags1410 & 0x4000000) &&
+            ((g_unk00ace0ac && (attacker->p54->p24->flags148 & 0x100000)) ||
+             (g_unk00ace0b0 && (attacker->p54->p24->flags148 & 0x200000)))) {
+          if (attacker->big_jump_animation < 0xff) {
+            attacker->big_jump_animation++;
           }
-          if (attacker->multiplier_count > 1 || attacker->pb88->locator > 1) {
+          if (attacker->big_jump_animation > 1 ||
+              attacker->coin_packet->active > 1) {
             ScoreMultiplier_IncrementMultiplier((GameObject_s *)attacker, 1,
                                                 g_unk0096561c, g_unk00965620);
           }
           hit_flag = 1;
           if (g_unk00ab3994 != NULL &&
-              attacker->multiplier_count > *g_unk00ab3994) {
-            *g_unk00ab3994 = attacker->multiplier_count;
+              attacker->big_jump_animation > *g_unk00ab3994) {
+            *g_unk00ab3994 = attacker->big_jump_animation;
           }
           ScoreMultiplier_DrawGameMessage((GameObject_s *)attacker,
                                           (GameObject_s *)target);
         }
-      } else if (attacker->def->data->sfx != 0xffff) {
-        GameAudio_PlaySfxById((i16)attacker->def->data->sfx,
-                              &attacker->position, 0, 0);
+      } else if (attacker->p54->p24->sfx1b4 != 0xffff) {
+        GameAudio_PlaySfxById((i16)attacker->p54->p24->sfx1b4,
+                              &attacker->collision_position, 0, 0);
       }
     }
   } else {
-    Unk63a750Blowup *blowup = attacker->blowup;
+    BlowupTarget_s *blowup = attacker->blowup_target;
     if (blowup != NULL && !(blowup->status & 1) && (blowup->status & 0x4000) &&
-        (blowup->status & 0x800000) && !(attacker->max_y < blowup->min_y) &&
-        !(attacker->min_y > blowup->max_y)) {
-      AlertSurroundingCreatures((GameObject_s *)attacker, &attacker->position,
-                                1);
-      hit_position = &attacker->blowup->mid_position;
-      if (GizmoBlowupBlowup((GIZMOBLOWUP_s *)attacker->blowup, 1, 1, 1, NULL,
-                            1)) {
-        NewBuzzFrames((nupad_s *)(*attacker->pad), 2, 0);
+        (blowup->status & 0x800000) &&
+        !(attacker->collision_max.y < blowup->min_y) &&
+        !(attacker->collision_min.y > blowup->max_y)) {
+      AlertSurroundingCreatures((GameObject_s *)attacker,
+                                &attacker->collision_position, 1);
+      hit_position = &attacker->blowup_target->mid_position;
+      if (GizmoBlowupBlowup((GIZMOBLOWUP_s *)attacker->blowup_target, 1, 1, 1,
+                            NULL, 1)) {
+        NewBuzzFrames((nupad_s *)(attacker->p112c->pad), 2, 0);
       }
-      NewRumble(*attacker->pad, 0.25f, 0);
+      NewRumble(attacker->p112c->pad, 0.25f, 0);
     }
   }
 
-  if (attacker->movement_state == 1 && hit_flag == 0) {
-    attacker->multiplier_count = 0;
+  if (attacker->action_movement_state == 1 && hit_flag == 0) {
+    attacker->big_jump_animation = 0;
   }
   if (hit_position != NULL) {
-    attacker->runtime_flags |= 0x800;
-    if (attacker->flags & 0x80) {
+    attacker->flags1310 |= 0x800;
+    if (attacker->flags1fc & 0x80) {
       GameCam_HitJudder();
     }
   } else {
-    attacker->runtime_flags &= ~0x800;
+    attacker->flags1310 &= ~0x800;
   }
-  if ((*(void (*(*))(Unk63a750Obj *, nuvec_s *))&g_unk00ace0a4) != NULL) {
-    (*(void (*(*))(Unk63a750Obj *, nuvec_s *))&g_unk00ace0a4)(attacker,
+  if ((*(void (*(*))(GameObject_s *, nuvec_s *))&g_unk00ace0a4) != NULL) {
+    (*(void (*(*))(GameObject_s *, nuvec_s *))&g_unk00ace0a4)(attacker,
                                                               hit_position);
   }
   return hit_position;

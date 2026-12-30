@@ -6,6 +6,8 @@
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/customiser_settings_unk.h"
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gameobject_unk.h"
+#include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/unk_0060f560.h"
 #include "../gameapi/zipup_unk.h"
@@ -534,42 +536,6 @@ struct World0043a110 {
     i32 ripple_effect_of_type[2];
   };
 };
-struct Obj0043a110 {
-  char pad0[0x54];
-  struct {
-    char pad0[0x24];
-    struct {
-      char pad0[0xb0];
-      f32 run_speed;
-    } *game_character;
-  } *character_data;
-  char pad58[0x68 - 0x58];
-  nuvec_s velocity;
-  char pad74[0x80 - 0x74];
-  nuvec_s collision_position;
-  char pad8c[0x1dc - 0x8c];
-  f32 bounds_radius;
-  char pad1e0[0x220 - 0x1e0];
-  f32 water_height;
-  char pad224[0x246 - 0x224];
-  u16 angle;
-  char pad248[0x253 - 0x248];
-  u8 water_intersects;
-  u8 model_draw_result;
-  char pad255[0x257 - 0x255];
-  u8 dead;
-  char pad258[0x8a8 - 0x258];
-  nuvec_s contact_position;
-  nuvec_s contact_normal;
-  u8 contact_material;
-  char pad8c1[0x112c - 0x8c1];
-  struct {
-    char pad0[0x28];
-    f32 input_magnitude;
-  } *pad;
-  char pad1130[0x15c0 - 0x1130];
-  u8 contact_count;
-};
 // GLOBAL: LEGOBATMAN 0x00aca588
 extern i32 g_unk00aca588;
 extern "C" f32 NuFsqrt(f32 f);
@@ -588,19 +554,19 @@ void AddSurfaceRipples(GameObject_s *obj) {
     // Called somewhere in this object and optimised out; where isn't known.
     Unk_0043a810();
   }
-  Obj0043a110 *object = (Obj0043a110 *)obj;
+  GameObject_s *object = (GameObject_s *)obj;
 #define RIPPLE_WORLD ((World0043a110 *)WORLD)
   NUVEC position;
   NUVEC normal;
   NUVEC seed;
   NUVEC velocity;
   NUMTX matrix;
-  if (RIPPLE_WORLD->ripple_effects == NULL || object->dead != 0) {
+  if (RIPPLE_WORLD->ripple_effects == NULL || object->b257 != 0) {
     return;
   }
-  if (object->contact_count == 1 && object->contact_material == 12) {
-    f32 rate = object->pad->input_magnitude /
-               object->character_data->game_character->run_speed * 100.0;
+  if (object->contact_count == 1 && object->contact_material[0] == 12) {
+    f32 rate =
+        object->p112c->input_magnitude / object->p54->p24->run_speed * 100.0;
     if (rate < 0.5f) {
       rate = 0.5f;
     }
@@ -647,12 +613,12 @@ void AddSurfaceRipples(GameObject_s *obj) {
       PlaySfx("SabFField", &position);
     }
   } else {
-    if (object->water_intersects == 0 || object->model_draw_result == 0) {
+    if (object->intersects_water == 0 || object->b254 == 0) {
       return;
     }
     f32 speed = NuFsqrt(object->velocity.x * object->velocity.x +
                         object->velocity.z * object->velocity.z) /
-                object->character_data->game_character->run_speed;
+                object->p54->p24->run_speed;
     if (speed > 1.0f) {
       speed = 1.0f;
     }
@@ -669,7 +635,7 @@ void AddSurfaceRipples(GameObject_s *obj) {
     position.z = 0.0f;
     BuildRippleMtx(&matrix, &v010, &position, 0, 0);
     for (i32 i = 0; i < count; ++i) {
-      f32 radius = object->bounds_radius;
+      f32 radius = object->radius;
       f32 size;
       f32 growth;
       matrix.m30 = (qrand() * (f64)(1.0f / 65535.0f) - 0.5) * radius +
@@ -677,22 +643,20 @@ void AddSurfaceRipples(GameObject_s *obj) {
       matrix.m31 = object->water_height + (f64)0.001f;
       matrix.m32 = (qrand() * (f64)(1.0f / 65535.0f) - 0.5) * radius +
                    object->collision_position.z;
-      f32 offset = object->bounds_radius * 0.75 * speed;
-      matrix.m30 += NuSinApprox(object->angle) * offset;
-      matrix.m32 += NuCosApprox(object->angle) * offset;
+      f32 offset = object->radius * 0.75 * speed;
+      matrix.m30 += NuSinApprox(object->movement_angle) * offset;
+      matrix.m32 += NuCosApprox(object->movement_angle) * offset;
       if (g_unk00aca588 != 0) {
-        size = (1.0 - qrand() * (f64)(1.0f / 65535.0f) * 0.5) *
-               object->bounds_radius;
-        growth = (qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 1.5) *
-                 object->bounds_radius;
+        size = (1.0 - qrand() * (f64)(1.0f / 65535.0f) * 0.5) * object->radius;
+        growth =
+            (qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 1.5) * object->radius;
       } else {
-        size = (qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 0.0) *
-               object->bounds_radius;
+        size = (qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 0.0) * object->radius;
         if (size < (f64)0.2f) {
           size = qrand() * (f64)(1.0f / 65535.0f) * (f64)0.1f + (f64)0.15f;
         }
-        growth = (qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 1.25) *
-                 object->bounds_radius;
+        growth =
+            (qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 1.25) * object->radius;
         if (growth < 0.3f) {
           growth = qrand() * (f64)(1.0f / 65535.0f) * (f64)0.1f + 0.25;
         }

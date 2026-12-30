@@ -1507,7 +1507,6 @@ typedef struct BlowupOpponentObj_s {
 struct BlowupTarget_s;
 // GLOBAL: LEGOBATMAN 0x009618e0
 extern i16 g_unk009618e0;
-struct BoltObj_s;
 
 typedef struct BlowupBoltType_s {
   u8 pad0[0x3a];
@@ -2573,7 +2572,7 @@ BlowupTarget_s *GizmoBlowUpOpponent(GameObject_s *game_object, f32 range,
 i32 GizmoBlowUp_Hit(GameObject_s *obj, nuvec_s *points, i32 count, f32 radius,
                     nuvec_s *minimum, nuvec_s *maximum, bolt_s *bolt_ptr,
                     i32 as_bolt, u8 *hit_flags) {
-  BoltObj_s *owner = (BoltObj_s *)obj;
+  struct GameObject_s *owner = (struct GameObject_s *)obj;
   GIZMOBLOWUP_s *blowup = WORLD->gizmo_blowups;
   BlowupBolt *bolt = (BlowupBolt *)bolt_ptr;
   GIZMOBLOWUP_s *nearest;

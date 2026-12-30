@@ -247,18 +247,6 @@ void FUN_0065dc50(Unk65dc50Box *b) {
   }
 }
 
-struct AntObject { // size 0x1648
-  char pad0[0x80];
-  NUVEC collision_position; // 0x80
-  char pad8c[0x1fc - 0x8c];
-  u32 flags; // 0x1fc
-  char pad200[0x257 - 0x200];
-  u8 dead; // 0x257
-  char pad258[0x1530 - 0x258];
-  f32 collision_radius; // 0x1530
-  char pad1534[0x1648 - 0x1534];
-};
-
 struct AntActiveNode {
   char pad0[0x10];
   f32 min_y; // 0x10
@@ -305,7 +293,7 @@ void GameAntinode_Update(void *opaque_system) {
   i32 z;
   i32 found;
   i32 object_count;
-  AntObject *object;
+  GameObject_s *object;
   AntActiveNode *active;
   f32 remaining;
   if (!system) {
@@ -313,14 +301,14 @@ void GameAntinode_Update(void *opaque_system) {
   }
   memset(GameAntinodeGrid, 0, 64 * sizeof(u64));
   object_count = HIGHGAMEOBJECT;
-  object = (AntObject *)Obj;
+  object = (GameObject_s *)Obj;
   for (i = 0; i < object_count; ++i, ++object) {
-    if (!(object->flags & 0x1000) || object->dead) {
+    if (!(object->flags1fc & 0x1000) || object->b257) {
       continue;
     }
-    GameAntinode_FindGridPosition(
-        system->world, &object->collision_position, object->collision_radius,
-        object->collision_radius, &min_x, &min_z, &max_x, &max_z);
+    GameAntinode_FindGridPosition(system->world, &object->collision_position,
+                                  object->f1530, object->f1530, &min_x, &min_z,
+                                  &max_x, &max_z);
     for (x = 0; x < max_x - min_x + 1; ++x) {
       for (z = 0; z < max_z - min_z + 1; ++z) {
         GameAntinodeGrid[min_x + x] |= (u64)1 << (min_z + z);

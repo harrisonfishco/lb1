@@ -62,25 +62,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 extern f32 FRAMETIME;
 struct JObj;
 
-struct Unk42ddb0Fl {
-  u32 f0;
-  u32 f4;
-};
-struct Unk42ddb0 {
-  u32 f0;
-  u32 f4;
-  u32 f8;
-  char pad0[0x54 - 0xc];
-  Unk42ddb0Fl *f54;
-  char pad1[0x98c - 0x58];
-  f32 f98c;
-  char pad2[0x998 - 0x990];
-  f32 f998;
-  char pad3[0x9d0 - 0x99c];
-  u16 f9d0;
-  char pad4[0x9db - 0x9d2];
-  u8 f9db;
-};
 i32 CurrentAnim(ANIMPACKET_s *packet);
 
 struct Unk_0042dda0_s {
@@ -94,24 +75,24 @@ i32 Unk_0042dda0_s::Get() { return value; }
 
 // FUNCTION: LEGOBATMAN 0x0042ddb0
 // (takes the object in eax, as called by 0x42e500)
-static __declspec(noinline) void FUN_0042ddb0(Unk42ddb0 *o) {
-  Unk42ddb0Fl *fl = o->f54;
-  o->f9db = 0x23;
-  if (fl->f4 & 0x2000)
-    o->f9d0 = 1;
+static __declspec(noinline) void FUN_0042ddb0(GameObject_s *o) {
+  Unk_GameObject54 *fl = o->p54;
+  o->character_context = 0x23;
+  if (fl->model_flags & 0x2000)
+    o->context_animation = 1;
   else
-    o->f9d0 = 5;
-  o->f98c = 0.0f;
-  o->f998 = 0.5f;
+    o->context_animation = 5;
+  o->context_timer = 0.0f;
+  o->context_duration = 0.5f;
 }
 
 // FUNCTION: LEGOBATMAN 0x0042de00
-static void FUN_0042de00(Unk42ddb0 *o) {
-  o->f9db = 0x24;
-  i32 anim = CurrentAnim((ANIMPACKET_s *)&o->f8);
-  o->f98c = 0.0f;
-  o->f998 = 0.5f;
-  o->f9d0 = (u16)anim;
+static void FUN_0042de00(GameObject_s *o) {
+  o->character_context = 0x24;
+  i32 anim = CurrentAnim((ANIMPACKET_s *)o->anim_packet);
+  o->context_timer = 0.0f;
+  o->context_duration = 0.5f;
+  o->context_animation = (u16)anim;
 }
 
 // FUNCTION: LEGOBATMAN 0x0042de40
@@ -287,7 +268,7 @@ void FUN_0042e280(i32 player, i32 resume, i32 quiet, i32 unused) {
     SetPlayerControl((GameObject_s *)o, 0);
     FUN_0041e4f0((char *)o);
     if (VehicleArea != 0 && g_unk00ab0938 != 0) {
-      FUN_0042de00((Unk42ddb0 *)o);
+      FUN_0042de00((GameObject_s *)o);
     }
     if ((u8)o->b257 == 0 && (u8)o->character_context != 0x2b) {
       PlayerProgress[player].hitpoints = (u8)o->current_hp;
@@ -563,7 +544,7 @@ i32 PlayersDropInOut() {
       }
       if (VehicleArea != 0 && g_unk00ab0938 != 0 &&
           object->character_context != 0x24) {
-        FUN_0042ddb0((Unk42ddb0 *)object);
+        FUN_0042ddb0((GameObject_s *)object);
       }
       object->flags1410 |= 0x800;
       GameAudio_PlaySfx(0x2f, &object->collision_position, 0, 0);

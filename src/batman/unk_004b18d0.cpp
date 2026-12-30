@@ -1880,11 +1880,11 @@ void FUN_004b49e0(void) {
   Hint_Reset();
 }
 
-struct IconDrawName;
+struct Unk_GameObject1144;
 void FUN_004efca0(void);
-void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
-                  i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
-                  NUHSPECIAL *special);
+void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
+                  f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
+                  i32 draw_icon, NUHSPECIAL *special);
 void DrawPlayerIconPrompts(i32 a, i32 b, f32 c, i32 d, i32 e, i32 f, i32 g,
                            i32 h, i32 i, f32 j, i32 k, i32 l, i32 m, i32 n);
 i32 Hub_GetUnk009c96cc();
@@ -1986,21 +1986,19 @@ static void FUN_004b4a70(MENU *menu) {
 static void FUN_004b4c50(MENU *menu) {
   if (MenuStopDraw == 0 && g_unk009cae74 == 0) {
     const f32 first_alpha = MissionPacket[0] != 0 ? 1.0f : MissionDropInAlpha;
-    FUN_0061f8f0(
-        HubFreePlayModel[0],
-        ((GameObject_s *)Player[0]) != 0
-            ? *(IconDrawName **)((u8 *)((GameObject_s *)Player[0]) + 0x1144)
-            : 0,
-        -ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x85, first_alpha,
-        first_alpha, 1, 0);
+    FUN_0061f8f0(HubFreePlayModel[0],
+                 ((GameObject_s *)Player[0]) != 0
+                     ? ((GameObject_s *)Player[0])->p1144
+                     : 0,
+                 -ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x85,
+                 first_alpha, first_alpha, 1, 0);
     const f32 second_alpha = MissionPacket[1] != 0 ? 1.0f : MissionDropInAlpha;
-    FUN_0061f8f0(
-        HubFreePlayModel[1],
-        ((GameObject_s *)Player[1]) != 0
-            ? *(IconDrawName **)((u8 *)((GameObject_s *)Player[1]) + 0x1144)
-            : 0,
-        ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x84, second_alpha,
-        second_alpha, 1, 0);
+    FUN_0061f8f0(HubFreePlayModel[1],
+                 ((GameObject_s *)Player[1]) != 0
+                     ? ((GameObject_s *)Player[1])->p1144
+                     : 0,
+                 ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x84,
+                 second_alpha, second_alpha, 1, 0);
     FUN_004efca0();
   }
 }
@@ -2029,16 +2027,12 @@ static void MenuDrawMiniKit(MENU *menu) {
   alpha = MissionPacket[0] != 0 ? 1.0f : MissionDropInAlpha;
   FUN_0061f8f0(
       HubFreePlayModel[0],
-      ((GameObject_s *)Player[0]) != 0
-          ? *(IconDrawName **)((char *)((GameObject_s *)Player[0]) + 0x1144)
-          : 0,
+      ((GameObject_s *)Player[0]) != 0 ? ((GameObject_s *)Player[0])->p1144 : 0,
       -ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x85, alpha, alpha, 1, 0);
   alpha = MissionPacket[1] != 0 ? 1.0f : MissionDropInAlpha;
   FUN_0061f8f0(
       HubFreePlayModel[1],
-      ((GameObject_s *)Player[1]) != 0
-          ? *(IconDrawName **)((char *)((GameObject_s *)Player[1]) + 0x1144)
-          : 0,
+      ((GameObject_s *)Player[1]) != 0 ? ((GameObject_s *)Player[1])->p1144 : 0,
       ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x84, alpha, alpha, 1, 0);
   if (g_unk00acb6dc != 0) {
     prompt_scale = FUN_00499d70() != 0 ? 1.0f : 0.25f;
@@ -2122,21 +2116,19 @@ static void FUN_004b54b0(MENU *menu) {
     }
     DrawCoinTotalTime = 1.0f;
     const f32 first_alpha = MissionPacket[0] != 0 ? 1.0f : MissionDropInAlpha;
-    FUN_0061f8f0(
-        HubFreePlayModel[0],
-        ((GameObject_s *)Player[0]) != 0
-            ? *(IconDrawName **)((u8 *)((GameObject_s *)Player[0]) + 0x1144)
-            : 0,
-        -ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x85, first_alpha,
-        first_alpha, 1, 0);
+    FUN_0061f8f0(HubFreePlayModel[0],
+                 ((GameObject_s *)Player[0]) != 0
+                     ? ((GameObject_s *)Player[0])->p1144
+                     : 0,
+                 -ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x85,
+                 first_alpha, first_alpha, 1, 0);
     const f32 second_alpha = MissionPacket[1] != 0 ? 1.0f : MissionDropInAlpha;
-    FUN_0061f8f0(
-        HubFreePlayModel[1],
-        ((GameObject_s *)Player[1]) != 0
-            ? *(IconDrawName **)((u8 *)((GameObject_s *)Player[1]) + 0x1144)
-            : 0,
-        ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x84, second_alpha,
-        second_alpha, 1, 0);
+    FUN_0061f8f0(HubFreePlayModel[1],
+                 ((GameObject_s *)Player[1]) != 0
+                     ? ((GameObject_s *)Player[1])->p1144
+                     : 0,
+                 ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x84,
+                 second_alpha, second_alpha, 1, 0);
     DrawPlayerIconPrompts(MissionPacket[0], g_unk009cd8bc, 1.0f, -1, tBACK, -1,
                           g_unk009cda70, MissionPacket[1], g_unk009cd8bc, 1.0f,
                           -1, tBACK, -1, g_unk009cda70);

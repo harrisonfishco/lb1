@@ -1,12 +1,14 @@
 // gameapi/unk_00631020.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/cable_unk.h"
 #include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "ai/aisys_unk.h"
 #include "area_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
@@ -95,23 +97,6 @@ void Unk631040(Unk631040Obj *obj, f32 *m, nuvec_s *out) {
 struct nupad_s;
 struct ANIMPACKET_s;
 
-struct Unk631120Cls {
-  char pad0[0x14c];
-  u32 flags14c; // 8 = rides, 0x2000/0x4000 = vehicle kinds
-};
-struct Unk631120Mid {
-  char pad0[0x24];
-  Unk631120Cls *cls;
-};
-struct Unk631120Anim {
-  char pad0[4];
-  u8 flags4; // 2 = looping/none
-};
-struct Unk631120Anims {
-  char pad0[8];
-  Unk631120Anim **anims; // 0x08
-  i32 *loaded;           // 0x0c
-};
 struct Unk631120C {
   char pad0[0xe4];
   i32 fe4;
@@ -125,51 +110,6 @@ struct Unk631120B {
 struct Unk631120A {
   char pad0[4];
   Unk631120B *b; // 0x04
-};
-struct Unk631120Ctl {
-  nupad_s *pad; // 0x00
-  char pad4[4];
-  u32 f8;
-};
-struct Unk631120Obj {
-  char pad0[8];
-  u8 packet[1]; // 0x08
-  char pad9[0x50 - 9];
-  Unk631120Anims *anims; // 0x50
-  Unk631120Mid *mid;     // 0x54
-  char pad58[0x6c - 0x58];
-  f32 f6c; // 0x6c
-  char pad70[0x80 - 0x70];
-  nuvec_s pos; // 0x80
-  char pad8c[0x1fc - 0x8c];
-  u32 f1fc; // 0x1fc, 0x80 = player controlled
-  char pad200[0x24c - 0x200];
-  u8 b24c; // 0x24c
-  u8 b24d; // 0x24d
-  char pad24e[0x251 - 0x24e];
-  i8 b251; // 0x251, climb type index
-  char pad252[0x988 - 0x252];
-  f32 f988; // 0x988
-  f32 f98c; // 0x98c
-  char pad990[4];
-  f32 f994; // 0x994
-  f32 f998; // 0x998
-  char pad99c[0x9d0 - 0x99c];
-  i16 anim; // 0x9d0
-  char pad9d2[0x9db - 0x9d2];
-  i8 kind; // 0x9db
-  char pad9dc[0x9e4 - 0x9dc];
-  u32 f9e4; // 0x9e4, 0x40 = entered, 0x200 = rumble hold
-  char pad9e8[0x112c - 0x9e8];
-  Unk631120Ctl *ctl; // 0x112c
-  char pad1130[0x1228 - 0x1130];
-  f32 f1228; // 0x1228
-  char pad122c[0x1310 - 0x122c];
-  u32 f1310;
-  char pad1314[0x157c - 0x1314];
-  Unk631120A *a; // 0x157c
-  char pad1580[0x15b0 - 0x1580];
-  i16 f15b0; // 0x15b0
 };
 
 struct Unk631120ClimbType {
@@ -208,109 +148,113 @@ extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                         f32 end_frame, i32 subtract_blend_out);
 
 #define UNK631120_CLIMB_200(o)                                                 \
-  ((o)->b251 >= 0 && (o)->b251 < 0x20 &&                                       \
-   (((Unk631120ClimbType *)ClimbTypes)[(o)->b251].flags & 0x200))
+  ((o)->surface >= 0 && (o)->surface < 0x20 &&                                 \
+   (((Unk631120ClimbType *)ClimbTypes)[(o)->surface].flags & 0x200))
 
 // FUNCTION: LEGOBATMAN 0x00631120
-void FUN_00631120(Unk631120Obj *obj) {
+void FUN_00631120(GameObject_s *obj) {
   if (g_unk00960588 == -1)
     return;
-  u32 cls = obj->mid->cls->flags14c;
-  i32 sel = (cls & 0x2000) && g_unk00960574 != -1 && obj->kind == g_unk00960574;
+  u32 cls = obj->p54->p24->flags14c;
+  i32 sel = (cls & 0x2000) && g_unk00960574 != -1 &&
+            obj->character_context == g_unk00960574;
   i32 held = (cls & 0x4000) && ObjLandReady((GameObject_s *)obj);
-  if (obj->kind == g_unk00960588) {
-    if (obj->anims->loaded[obj->anim] != 0 &&
-        AnimPlaying((ANIMPACKET_s *)obj->packet, obj->anim, 1, 0) == 0)
+  if (obj->character_context == g_unk00960588) {
+    if (obj->p50->animations[obj->context_animation] != 0 &&
+        AnimPlaying((ANIMPACKET_s *)obj->anim_packet, obj->context_animation, 1,
+                    0) == 0)
       return;
-    if (!(obj->f9e4 & 0x200) && UNK631120_CLIMB_200(obj)) {
-      NewRumble(obj->ctl->pad, 0.3f, 0);
+    if (!(obj->context_variant_flags & 0x200) && UNK631120_CLIMB_200(obj)) {
+      NewRumble(obj->p112c->pad, 0.3f, 0);
       obj->f988 = g_unk0096506c;
-      obj->f9e4 |= 0x200;
+      obj->context_variant_flags |= 0x200;
     }
-    if ((obj->f9e4 & 0x200) && !(obj->f9e4 & 0x40) &&
-        !UNK631120_CLIMB_200(obj)) {
-      if (obj->mid->cls->flags14c & 8) {
-        if (obj->b24c != 0xff && g_unk00aca588 != 0) {
-          obj->f6c = g_unk00965078;
-          GameAudio_PlaySfx(0xa1, &obj->pos, 0, 0);
+    if ((obj->context_variant_flags & 0x200) &&
+        !(obj->context_variant_flags & 0x40) && !UNK631120_CLIMB_200(obj)) {
+      if (obj->p54->p24->flags14c & 8) {
+        if ((u8)obj->b24c != 0xff && g_unk00aca588 != 0) {
+          obj->velocity.y = g_unk00965078;
+          GameAudio_PlaySfx(0xa1, &obj->collision_position, 0, 0);
         } else {
-          obj->f6c = g_unk00965074;
+          obj->velocity.y = g_unk00965074;
         }
-        if (obj->a != 0 && obj->a->b != 0) {
-          if (obj->f15b0 == (i16)id_BATBIKE)
-            obj->a->b->c->fe4 = 0;
-          obj->a->b->f6c = g_unk0096507c;
+        if (obj->cable157c != 0 && obj->cable157c->target != 0) {
+          if (obj->character_id == (i16)id_BATBIKE)
+            ((AIPACKET_s *)obj->cable157c->target->p4)->opponent = 0;
+          obj->cable157c->target->velocity.y = g_unk0096507c;
         }
-        NewRumble(obj->ctl->pad, 0.4f, 0);
+        NewRumble(obj->p112c->pad, 0.4f, 0);
       }
-      obj->f9e4 |= 0x40;
+      obj->context_variant_flags |= 0x40;
     }
     f32 t = obj->f994 + FRAMETIME;
     obj->f994 = t;
-    if (obj->f9e4 & 0x40) {
-      obj->f98c += FRAMETIME;
-      if (obj->b24d & 2) {
+    if (obj->context_variant_flags & 0x40) {
+      obj->context_timer += FRAMETIME;
+      if ((u8)obj->ground_flags & 2) {
         if (!UNK631120_CLIMB_200(obj))
-          obj->kind = -1;
+          obj->character_context = -1;
       }
       return;
     }
-    if (!(obj->f9e4 & 0x200) && obj->f998 <= t) {
-      obj->kind = -1;
-      NewBuzzFrames(obj->ctl->pad, 2, 0);
+    if (!(obj->context_variant_flags & 0x200) && obj->context_duration <= t) {
+      obj->character_context = -1;
+      NewBuzzFrames(obj->p112c->pad, 2, 0);
       return;
     }
     f32 rate = obj->f988 == g_unk0096506c ? 6.0f : 4.0f;
     if (ParticlesPerSecond(rate, FRAMETIME) > 0)
-      NewBuzzFrames(obj->ctl->pad, 1, 0);
+      NewBuzzFrames(obj->p112c->pad, 1, 0);
     return;
   }
-  if (!(obj->mid->cls->flags14c & 8)) {
+  if (!(obj->p54->p24->flags14c & 8)) {
     if (sel == 0)
       return;
   } else if (sel == 0 && held == 0) {
-    if (obj->b24d == held)
+    if ((u8)obj->ground_flags == held)
       return;
     if (ObjLandReady((GameObject_s *)obj) == 0)
       return;
   }
-  if (obj->f1fc & 0x80)
-    obj->f1310 |= 0x4000000;
+  if (obj->flags1fc & 0x80)
+    obj->flags1310 |= 0x4000000;
   if (UNK631120_CLIMB_200(obj)) {
     sel = 2;
   } else {
-    if (!(obj->ctl->f8 & g_unk00acd814) || sel != 0 || g_unk00aca588 != sel)
+    if (!(obj->p112c->buttons_pressed & g_unk00acd814) || sel != 0 ||
+        g_unk00aca588 != sel)
       return;
     sel = 1;
   }
-  obj->kind = (i8)g_unk00960588;
-  if (g_unk00961ac0 != -1 && obj->anims->loaded[g_unk00961ac0] != 0)
-    obj->anim = g_unk00961ac0;
+  obj->character_context = (i8)g_unk00960588;
+  if (g_unk00961ac0 != -1 && obj->p50->animations[g_unk00961ac0] != 0)
+    obj->context_animation = g_unk00961ac0;
   else
-    obj->anim = g_unk009618ac;
-  if (obj->anims->loaded[obj->anim] != 0 &&
-      !(obj->anims->anims[obj->anim]->flags4 & 2))
-    obj->f998 = AnimDuration(obj->f15b0, obj->anim, 0.0f, 0.0f, 1);
+    obj->context_animation = g_unk009618ac;
+  if (obj->p50->animations[obj->context_animation] != 0 &&
+      !(obj->p50->animation_configs[obj->context_animation]->b4 & 2))
+    obj->context_duration =
+        AnimDuration(obj->character_id, obj->context_animation, 0.0f, 0.0f, 1);
   else
-    obj->f998 = g_unk00965064;
-  obj->f9e4 &= ~0x40u;
-  obj->f994 = obj->f98c = 0.0f;
+    obj->context_duration = g_unk00965064;
+  obj->context_variant_flags &= ~0x40u;
+  obj->f994 = obj->context_timer = 0.0f;
   obj->f1228 = 1.0f;
-  GameAudio_PlaySfx(0xa1, &obj->pos, 0, 0);
-  NewRumble(obj->ctl->pad, 0.4f, 0);
+  GameAudio_PlaySfx(0xa1, &obj->collision_position, 0, 0);
+  NewRumble(obj->p112c->pad, 0.4f, 0);
   if (sel == 2) {
     if (g_unk00aca588 != 0) {
       obj->f988 = g_unk00965070;
-      obj->f9e4 |= 0x200;
+      obj->context_variant_flags |= 0x200;
     } else {
       obj->f988 = g_unk0096506c;
-      obj->f9e4 |= 0x200;
+      obj->context_variant_flags |= 0x200;
     }
   } else {
     obj->f988 = g_unk00965068;
-    obj->f9e4 &= ~0x200u;
+    obj->context_variant_flags &= ~0x200u;
   }
-  if ((obj->f1fc & 0x80) && g_unk00960de0 != -1)
+  if ((obj->flags1fc & 0x80) && g_unk00960de0 != -1)
     Hint_SetComplete(g_unk00960de0);
 }
 
@@ -331,8 +275,8 @@ i32 FUN_00631610(Unk00631610Obj *obj) {
   if (obj->b16 != 0)
     return 0;
   for (i32 i = 0; i < 8; i++) {
-    if (((Unk631120Obj *)Player[i]) != 0 &&
-        (((Unk631120Obj *)Player[i])->f1310 & 0x4000000))
+    if (((GameObject_s *)Player[i]) != 0 &&
+        (((GameObject_s *)Player[i])->flags1310 & 0x4000000))
       return 1;
   }
   return 0;
