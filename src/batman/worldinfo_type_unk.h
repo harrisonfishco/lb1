@@ -115,7 +115,7 @@ struct WORLDINFO_s {
   LEVEL_OBJECT_RUNTIME_s *lev_objs;    // 0x2b04, saga name
   struct nugspline_s **camera_splines; // 0x2b08
   GIZMOSYS_s *gizmo_sys;               // 0x2b0c
-  void *p2b10;                         // 0x2b10
+  struct GIZFLOW_s *giz_flow;          // 0x2b10
   u8 pad7[0x2b20 - 0x2b14];
   u16 sfx_bits[100]; // 0x2b20
   u8 pad2be8[0x2bec - 0x2be8];

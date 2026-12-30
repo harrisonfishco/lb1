@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
+#include "gameobject_unk.h"
 #include "gizmo_unk.h"
 // The rest of this TU is the Mac's TightRope file (TightRopes_Load ..
 // TightRopes_RegisterGizmo 0x64ac10); callbacks named by their
@@ -345,32 +346,6 @@ void TightRopes_LateUpdate(struct Unk64a070World *w, void *unused0,
                            f32 unused1);
 void TightRopes_Draw(struct Unk64a130World *world, void *unused0, f32 unused1);
 
-struct Unk64a130Char {
-  char pad0[0x13c];
-  u32 flags13c; // 0x13c
-};
-struct Unk64a130CharData {
-  char pad0[0x24];
-  Unk64a130Char *character; // 0x24
-};
-struct Unk64a070Obj {
-  char pad0[0x54];
-  Unk64a130CharData *cdata; // 0x54
-  char pad58[0x190 - 0x58];
-  nuvec_s upper_position; // 0x190
-  nuvec_s lower_position; // 0x19c
-  char pad1a8[0x1fc - 0x1a8];
-  u32 f1fc;
-  char pad1[0x257 - 0x200];
-  u8 b257;
-  char pad2[0x9bc - 0x258];
-  TIGHTROPE *rope; // 0x9bc
-  char pad3[0x9d0 - 0x9c0];
-  i16 s9d0; // 0x9d0
-  char pad9d2[0x9db - 0x9d2];
-  char b9db;
-  char pad4[0x1648 - 0x9dc];
-};
 struct Unk64a070World {
   char pad0[0x51cc];
   TIGHTROPE *ropes;
@@ -387,13 +362,14 @@ void TightRopes_LateUpdate(Unk64a070World *w, void *unused0, f32 unused1) {
   for (i32 i = 0; i < w->count; i++, rope++) {
     rope->users = 0;
     if (rope->active) {
-      Unk64a070Obj *o = (Unk64a070Obj *)Obj;
+      GameObject_s *o = (GameObject_s *)Obj;
       for (i32 j = 0; j < HIGHGAMEOBJECT; j++, o++) {
-        if ((o->f1fc & 1) && (o->f1fc & 0x1000) && o->b257 == 0 &&
-            o->b9db != -1 &&
-            (o->b9db == g_unk009604ec || o->b9db == g_unk009604f0 ||
-             o->b9db == g_unk009604f4) &&
-            o->rope == rope) {
+        if ((o->flags1fc & 1) && (o->flags1fc & 0x1000) && o->b257 == 0 &&
+            o->character_context != -1 &&
+            (o->character_context == g_unk009604ec ||
+             o->character_context == g_unk009604f0 ||
+             o->character_context == g_unk009604f4) &&
+            o->tightrope == rope) {
           rope->users += 1;
         }
       }
@@ -470,16 +446,16 @@ void TightRopes_Draw(Unk64a130World *world, void *unused0, f32 unused1) {
       continue;
     i32 n = 0;
     if (g_unk009604ec != -1) {
-      Unk64a070Obj *o = (Unk64a070Obj *)Obj;
+      GameObject_s *o = (GameObject_s *)Obj;
       for (idx = 0; idx < HIGHGAMEOBJECT; idx++, o++) {
-        if ((o->f1fc & 1) && (o->f1fc & 0x1000) &&
-            (o->b9db == g_unk009604ec ||
-             (g_unk009604f0 != -1 && o->b9db == g_unk009604f0) ||
-             (g_unk009604f4 != -1 && o->b9db == g_unk009604f4)) &&
-            (g_unk00961a88 == -1 || o->s9d0 != g_unk00961a88) &&
-            (g_unk009618d0 == -1 || o->s9d0 != g_unk009618d0) &&
-            o->rope == rope) {
-          pos[n] = (o->cdata->character->flags13c & 0x80000) || o->rope->steep
+        if ((o->flags1fc & 1) && (o->flags1fc & 0x1000) &&
+            (o->character_context == g_unk009604ec ||
+             (g_unk009604f0 != -1 && o->character_context == g_unk009604f0) ||
+             (g_unk009604f4 != -1 && o->character_context == g_unk009604f4)) &&
+            (g_unk00961a88 == -1 || o->context_animation != g_unk00961a88) &&
+            (g_unk009618d0 == -1 || o->context_animation != g_unk009618d0) &&
+            o->tightrope == rope) {
+          pos[n] = (o->p54->p24->flags13c & 0x80000) || o->tightrope->steep
                        ? &o->lower_position
                        : &o->upper_position;
           dist[n] = NuVecDist(pos[n], &rope->position, NULL);

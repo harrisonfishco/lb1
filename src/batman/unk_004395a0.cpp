@@ -247,32 +247,6 @@ void NewRumble(nupad_s *pad, f32 strength, i32);
 struct nupad_s;
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 
-struct Fun4396c0Inner {
-  char pad0[0x24];
-  struct {
-    char pad[0x13c];
-    u32 f13c;
-  } *c;
-};
-struct Fun4396c0Obj {
-  char pad0[0x54];
-  Fun4396c0Inner *a;
-  char pad1[0x80 - 0x58];
-  nuvec_s pos;
-  char pad2[0xac - 0x8c];
-  f32 f0ac;
-  char pad3[0x1fc - 0xb0];
-  u32 f1fc;
-  char pad4[0x257 - 0x200];
-  u8 f257;
-  char pad5[0x1410 - 0x258];
-  u32 f1410;
-  char pad6[0x1534 - 0x1414];
-  f32 f1534;
-  f32 f1538;
-  char pad7[0x154c - 0x153c];
-  f32 f154c;
-};
 extern GameObject_s *Player[8];
 extern f32 g_f50;
 i32 DebrisPreCheckCollisions(void *position, f32 radius);
@@ -296,18 +270,21 @@ u8 Unk_004396b0_s::Get() { return value; }
 void FUN_004396c0(void) {
   DebrisPreCheckCollisions((char *)GameCam + 0x11c, 50.0f);
   f32 z = 0.0f;
-  for (Fun4396c0Obj **pp = (Fun4396c0Obj **)Player;
-       (i32)pp < (i32)(((Fun4396c0Obj **)Player) + 8); pp++) {
-    Fun4396c0Obj *p = *pp;
-    if (p && (p->f1fc & 0x1000) && p->f257 == 0 && p->f154c <= z &&
-        !(p->f1534 > z) && !(p->f1410 & 0x4000000) &&
+  for (GameObject_s **pp = Player; (i32)pp < (i32)(Player + 8); pp++) {
+    GameObject_s *p = *pp;
+    if (p && (p->flags1fc & 0x1000) && p->b257 == 0 && p->flicker_time <= z &&
+        !(p->f1534 > z) && !(p->flags1410 & 0x4000000) &&
         CannotKill((struct Obj005dfb50 *)p) == 0 &&
-        Player_HasInvincibility(p) == 0 && !(p->a->c->f13c & 0x4008000)) {
-      if (DebrisCollisionCheck3(&p->pos, p->f0ac, p->f1538) != -1) {
-        ObjHitObj(0, (GameObject_s *)p, 1, 0, 0, 1);
+        Player_HasInvincibility(p) == 0 &&
+        !(p->p54->p24->flags13c & 0x4008000)) {
+      if (DebrisCollisionCheck3(&p->collision_position, p->collision_radius,
+                                p->collision_y_scale) != -1) {
+        ObjHitObj(0, p, 1, 0, 0, 1);
       }
-      if (DebrisTorusCollisionCheck3(&p->pos, p->f0ac, p->f1538) != -1) {
-        ObjHitObj(0, (GameObject_s *)p, 1, 0, 0, 1);
+      if (DebrisTorusCollisionCheck3(&p->collision_position,
+                                     p->collision_radius,
+                                     p->collision_y_scale) != -1) {
+        ObjHitObj(0, p, 1, 0, 0, 1);
       }
     }
   }

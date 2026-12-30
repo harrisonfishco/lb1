@@ -2,6 +2,8 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gameobject_unk.h"
+#include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
@@ -953,58 +955,6 @@ i32 NetCharMatches(NetCharView *p, i32 v);
 struct Unk42fe30;
 char *FUN_0042fe30(Unk42fe30 *o);
 
-struct GizPanelMoveModel {
-  u8 pad0[0xc];
-  void **animations; // 0x0c
-};
-struct GizPanelMoveFlags {
-  u8 pad0[4];
-  u8 flags; // 0x04
-};
-struct GizPanelMovePad {
-  nupad_s *nupad;
-};
-struct GizPanelMoveObject {
-  u8 pad0[0x50];
-  GizPanelMoveModel *model; // 0x50
-  GizPanelMoveFlags *f54;   // 0x54
-  u8 pad58[0x5a - 0x58];
-  u16 h5a; // 0x5a
-  nuvec_s position;
-  u8 pad68[0x80 - 0x68];
-  nuvec_s coll_pos; // 0x80
-  u8 pad8c[0x1dc - 0x8c];
-  f32 radius; // 0x1dc
-  u8 pad1e0[0x1fc - 0x1e0];
-  u32 flags1fc; // 0x1fc
-  u8 pad200[0x24c - 0x200];
-  u8 player_index; // 0x24c
-  u8 pad24d[0x988 - 0x24d];
-  f32 use_time;  // 0x988
-  f32 anim_time; // 0x98c
-  u8 pad990[0x9bc - 0x990];
-  GIZPANEL *panel; // 0x9bc
-  i32 f9c0;        // 0x9c0
-  i32 f9c4;        // 0x9c4
-  u8 pad9c8[0x9d0 - 0x9c8];
-  i16 context_animation; // 0x9d0
-  u8 pad9d2[0x9d9 - 0x9d2];
-  u8 f9d9; // 0x9d9
-  u8 pad9da;
-  signed char context; // 0x9db
-  u8 pad9dc[0x112c - 0x9dc];
-  GizPanelMovePad *pad; // 0x112c
-  u8 pad1130[0x11e4 - 0x1130];
-  f32 f11e4; // 0x11e4
-  u8 pad11e8[0x1240 - 0x11e8];
-  f32 panel_delay; // 0x1240
-  u8 pad1244[0x130c - 0x1244];
-  u32 flags130c; // 0x130c
-  u32 flags1310; // 0x1310
-  u8 pad1314[0x15b0 - 0x1314];
-  i16 character_id; // 0x15b0
-};
-
 // GLOBAL: LEGOBATMAN 0x00936c64
 extern f32 g_unk00936c64;
 // GLOBAL: LEGOBATMAN 0x00936c68
@@ -1020,68 +970,69 @@ extern nuvec_s v000;
 
 // FUNCTION: LEGOBATMAN 0x00490b20
 void GizPanel_MoveCode(WORLDINFO_s *world, GameObject_s *game_object, i32 use) {
-  GizPanelMoveObject *object = (GizPanelMoveObject *)game_object;
+  GameObject_s *object = (GameObject_s *)game_object;
   f32 delay = object->panel_delay;
   if (delay > 0.0f) {
     object->panel_delay -= FRAMETIME;
   }
-  if (object->context == 0xb && object->panel != 0) {
-    if (object->model->animations[object->context_animation] != 0 &&
+  if (object->character_context == 0xb && object->gizpanel != 0) {
+    if (object->p50->animations[object->context_animation] != 0 &&
         AnimPlaying((ANIMPACKET_s *)((char *)object + 8),
                     object->context_animation, 1, 0) == 0) {
-      f32 time = object->anim_time - FRAMETIME;
-      object->anim_time = time;
+      f32 time = object->context_timer - FRAMETIME;
+      object->context_timer = time;
       if (!(time <= 0.0f)) {
         return;
       }
-      if (object->panel != 0) {
-        NewBuzz(object->pad->nupad, 0.1f, 0);
-        if (g_unk0093e714[object->panel->model_variant].use_sfx != 0) {
-          PlaySfx(g_unk0093e714[object->panel->model_variant].use_sfx,
-                  &object->panel->position);
+      if (object->gizpanel != 0) {
+        NewBuzz(object->p112c->pad, 0.1f, 0);
+        if (g_unk0093e714[object->gizpanel->model_variant].use_sfx != 0) {
+          PlaySfx(g_unk0093e714[object->gizpanel->model_variant].use_sfx,
+                  &object->gizpanel->position);
         }
       } else {
-        NewRumble(object->pad->nupad, 0.5f, 0);
+        NewRumble(object->p112c->pad, 0.5f, 0);
       }
     } else {
       i32 first = 0;
       if ((object->flags130c & 0x2000) == 0) {
         first = 1;
       }
-      f32 use_time = object->use_time + FRAMETIME;
-      object->use_time = use_time;
+      f32 use_time = object->f988 + FRAMETIME;
+      object->f988 = use_time;
       if (use_time > 1.0f) {
-        object->use_time = 1.0f;
+        object->f988 = 1.0f;
       }
       if (first) {
         object->flags130c |= 0x2000;
-        if (g_unk0093e714[object->panel->model_variant].use_sfx != 0) {
-          PlaySfx(g_unk0093e714[object->panel->model_variant].use_sfx,
-                  &object->panel->position);
+        if (g_unk0093e714[object->gizpanel->model_variant].use_sfx != 0) {
+          PlaySfx(g_unk0093e714[object->gizpanel->model_variant].use_sfx,
+                  &object->gizpanel->position);
         }
       }
-      if (object->panel->model_variant == 0) {
+      if (object->gizpanel->model_variant == 0) {
         qrand();
         static nuvec_s offset = v000;
-        nuvec_s target = object->panel->position;
+        nuvec_s target = object->gizpanel->position;
         nuvec_s origin = *(nuvec_s *)FUN_0042fe30((Unk42fe30 *)object);
         nuvec_s delta;
         f32 length = NuVecDist(&target, &origin, &delta);
         NuLgtLaser(g_unk009c59c8, g_unk00936c64, g_unk00936c68, g_unk00936c6c,
                    &origin, &delta, 0xfff0f0f0, g_unk00936c70, length);
       }
-      object->anim_time -= FRAMETIME;
-      if (!(object->anim_time <= 0.0f)) {
+      object->context_timer -= FRAMETIME;
+      if (!(object->context_timer <= 0.0f)) {
         return;
       }
     }
-    object->context = -1;
-    object->panel->b62_0 = 0;
-    object->panel->output = 1;
-    object->panel = 0;
+    object->character_context = -1;
+    object->gizpanel->b62_0 = 0;
+    object->gizpanel->output = 1;
+    object->gizpanel = 0;
     return;
   }
-  if (object->context != -1 && object->context != 1 && object->context != 2 &&
+  if (object->character_context != -1 && object->character_context != 1 &&
+      object->character_context != 2 &&
       !NetCharMatches((NetCharView *)object, 0xb)) {
     return;
   }
@@ -1093,40 +1044,41 @@ void GizPanel_MoveCode(WORLDINFO_s *world, GameObject_s *game_object, i32 use) {
     f32 range_sqr = range * range;
     if (distance < range_sqr) {
       if (use == 0) {
-        if (object->f9c0 != 1) {
+        if (object->i9c0 != 1) {
           return;
         }
-        if (object->f9c4 == 0) {
+        if (object->p9c4 == 0) {
           return;
         }
       }
       panel->b62_0 = 1;
-      object->h5a = panel->y_rotation;
-      object->use_time = 0.0f;
+      object->movement_facing_angle = panel->y_rotation;
+      object->f988 = 0.0f;
       object->flags130c &= ~0x2000;
-      object->f11e4 = 0.0f;
-      object->context = 0xb;
-      object->panel = panel;
-      object->f9d9 = 0;
+      object->delayed_turn_timer = 0.0f;
+      object->character_context = 0xb;
+      object->gizpanel = panel;
+      object->context_phase = 0;
       FastWeaponIn(game_object, 0);
       object->flags1310 |= 0x1000;
-      if (object->panel->model_variant == 0) {
-        if (object->model->animations[0x11a] != 0) {
+      if (object->gizpanel->model_variant == 0) {
+        if (object->p50->animations[0x11a] != 0) {
           object->context_animation = 0x11a;
         }
       } else {
         object->context_animation = 0x18;
       }
-      object->anim_time = AnimDuration(
+      object->context_timer = AnimDuration(
           object->character_id, object->context_animation, 0.0f, 0.0f, 1);
-      if (object->anim_time <= 0.0f) {
-        object->anim_time = 2.0f;
+      if (object->context_timer <= 0.0f) {
+        object->context_timer = 2.0f;
       }
       object->panel_delay = 0.0f;
     }
   } else if (use != 0 && (object->flags1fc & 0x80) != 0 &&
-             (object->f54->flags & 0x20) != 0 && object->panel_delay <= 0.0f) {
-    GizPanel_PlaySfx("TC14_VLN", &object->coll_pos, 1 << object->player_index);
+             (object->p54->b4 & 0x20) != 0 && object->panel_delay <= 0.0f) {
+    GizPanel_PlaySfx("TC14_VLN", &object->collision_position,
+                     1 << object->b24c);
     object->panel_delay = 0.5f;
   }
 }

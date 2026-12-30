@@ -5,6 +5,7 @@
 #include "../gameapi/ai/ai_types.h"
 #include "../gameapi/ai/aisys_alloc.h"
 #include "../gameapi/ai/aisys_unk.h"
+#include "../gameapi/ai/aitriggerset_unk.h"
 #include "../gameapi/apichar_unk.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/door_unk.h"
@@ -20,6 +21,7 @@
 #include "../gameapi/gizmoblowuptype_unk.h"
 #include "../gameapi/gizmopickup_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
+#include "../gameapi/grapple_unk.h"
 #include "../gameapi/splinepos_unk.h"
 #include "../gameapi/supercarry00ad1080_unk.h"
 #include "../gameapi/techno_unk.h"
@@ -3039,33 +3041,6 @@ static f32 Condition_InMiniCut(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-struct AITRIGGERTARGET_s {
-  u8 pad0[0x10];
-  nuvec_s position; // 0x10
-  u8 pad1c[4];
-  AIPATHINFO path; // 0x20
-  u8 padpath[0x44 - 0x20 - sizeof(AIPATHINFO)];
-};
-
-// 0x254-byte trigger sets at WORLDINFO_s::ai_trigger_set_sys.
-struct AITRIGGERSET_s {
-  u8 pad0[4];
-  GIZMO_s *triggers[8];         // 0x04
-  AITRIGGERTARGET_s targets[8]; // 0x24
-  u8 pad244[0x24c - 0x244];
-  u8 trigger_count; // 0x24c
-  u8 pad24d[0x24e - 0x24d];
-  i16 active; // 0x24e
-  u16 flags;  // 0x250
-  u8 pad252[0x254 - 0x252];
-};
-
-struct AITRIGGERSETSYS_s {
-  AITRIGGERSET_s sets[32];
-  i8 assigned_set[64];     // 0x4a80, by object index
-  i8 assigned_trigger[64]; // 0x4ac0
-};
-
 // FUNCTION: LEGOBATMAN 0x00450850
 static f32 Condition_MaulShouldRunAway(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                        AIPACKET_s *packet, char *str,
@@ -3134,7 +3109,7 @@ static f32 Condition_HelpWithTriggers(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     if (WORLD->ai_trigger_set_sys->assigned_trigger[index] != -1 &&
         WORLD->ai_trigger_set_sys
                 ->sets[WORLD->ai_trigger_set_sys->assigned_set[index]]
-                .active != 0)
+                .occupied != 0)
       return 1.0f;
   }
   return 0.0f;
@@ -3952,8 +3927,9 @@ static f32 Condition_GizmoVisibility(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 // FUNCTION: LEGOBATMAN 0x004520c0
 static void *Condition_FlowBoxCompleteInit(AISYS_s *sys, char *name,
                                            AISCRIPT_s *script) {
-  return name != NULL ? (void *)FlowBoxFindByName((GIZFLOW *)WORLD->p2b10, name)
-                      : NULL;
+  return name != NULL
+             ? (void *)FlowBoxFindByName((GIZFLOW *)WORLD->giz_flow, name)
+             : NULL;
 }
 
 // FUNCTION: LEGOBATMAN 0x004520f0
@@ -12670,7 +12646,7 @@ i32 Action_HelpWithTriggers(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   AITRIGGERSET_s *set;
   i32 trigger_index;
   GameObject_s *object;
-  AITRIGGERTARGET_s *target;
+  AILOCATOR_s *target;
   GIZMO_s *gizmo;
   nuvec_s *spinner_origin;
   nuvec_s offset;
@@ -12702,14 +12678,14 @@ i32 Action_HelpWithTriggers(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         NuVecAddScale(&spinner_position, &spinner_position, &spinner_direction,
                       0.5f);
         AIMoveInstruction(packet, &spinner_position, 0.0f,
-                          &set->targets[trigger_index].path, 1, 0.0f);
+                          &set->targets[trigger_index].path_info, 1, 0.0f);
       } else if (GizSpinner_GetNearestTargetPoint(
                      spinner, spinner_origin, &spinner_position,
                      &spinner_direction, 0) != -1.0f) {
         NuVecAddScale(&spinner_position, &spinner_position, &spinner_direction,
                       0.5f);
         AIMoveInstruction(packet, &spinner_position, 0.0f,
-                          &set->targets[trigger_index].path, 1, 0.0f);
+                          &set->targets[trigger_index].path_info, 1, 0.0f);
       }
     } else if (gizmo->type_id == grapple_gizmotype_id) {
       void *grapple = gizmo->object;
@@ -12752,10 +12728,10 @@ i32 Action_HelpWithTriggers(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       }
       GameObjectSetCanUse(object, grapple, 1, 50, 0.0f);
       AIMoveInstruction(packet, &target->position, 0.0f,
-                        &set->targets[trigger_index].path, 1, 0.0f);
+                        &set->targets[trigger_index].path_info, 1, 0.0f);
     } else {
       AIMoveInstruction(packet, &target->position, 0.0f,
-                        &set->targets[trigger_index].path, 1, 0.0f);
+                        &set->targets[trigger_index].path_info, 1, 0.0f);
     }
     gizmo = set->triggers[trigger_index];
     if (gizmo == NULL)
@@ -12784,7 +12760,7 @@ i32 Action_HelpWithTriggers(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         NuVecAddScale(&spinner_position, &spinner_position, &spinner_direction,
                       -0.5f);
         AIMoveInstruction(packet, &spinner_position, 0.0f,
-                          &set->targets[trigger_index].path, 1, 0.0f);
+                          &set->targets[trigger_index].path_info, 1, 0.0f);
         object->flags1414 |= 0x80000;
         *(f32 *)((u8 *)object + 0x1d8) = 0.0f;
       }
@@ -12803,7 +12779,7 @@ i32 Action_HelpWithTriggers(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         if (object->character_context == 0) {
           GameObjectSetCanUse(object, grapple, 1, 50, 0.0f);
           AIMoveInstruction(packet, (nuvec_s *)((u8 *)grapple + 0x24), 0.0f,
-                            &set->targets[trigger_index].path, 7,
+                            &set->targets[trigger_index].path_info, 7,
                             packet->movement_instruction_parameter);
         } else {
           process->action_data_1 = 1;
@@ -14718,7 +14694,7 @@ static i32 Action_AddScriptProcessor(AISYS_s *system,
         }
       }
       ++WORLD->processor_count;
-      GizmoSysAddGizmos(WORLD->gizmo_sys, (GIZFLOW_s *)WORLD->p2b10, WORLD);
+      GizmoSysAddGizmos(WORLD->gizmo_sys, WORLD->giz_flow, WORLD);
     }
   }
   return 1;
@@ -15438,15 +15414,6 @@ void GameAIScriptAddLevelSfx(i32 a, NULISTHDR *list) {
   }
 }
 
-struct GRAPPLE_s {
-  u8 pad0[0x10];
-  nuvec_s pos; // 0x10
-  u8 pad1c[0x1d - 0x1c];
-  u8 b1d; // 0x1d
-  u8 pad1e[0x54 - 0x1e];
-  void *p54; // 0x54
-};
-
 struct GRAPPLE_s *DynamicGrapple_FindNearest(i32 unused, nuvec_s *pos);
 struct GRAPPLE_s *DynamicGrapple_FindByName(char *name);
 
@@ -15480,13 +15447,15 @@ i32 Action_AttachToDynamicGrapple(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   GRAPPLE_s *grapple =
       DynamicGrapple_FindNearest((i32)world, &obj->collision_position);
   process->action_data_3 = grapple;
-  if (grapple != NULL && grapple->p54 != NULL && grapple->b1d == 0 &&
+  if (grapple != NULL && grapple->attached_object != NULL &&
+      grapple->b1d == 0 &&
       ((obj->character_context != 0x46 && obj->character_context != 0x6b &&
         obj->character_context != 0x6c) ||
        process->action_data_6 != 0)) {
-    FollowAPIObject(packet->owner, grapple->p54, process->action_data_1, 0.1f);
-    if (NuVecXZDistSqr((nuvec_s *)((u8 *)packet->owner + 0x80), &grapple->pos,
-                       NULL) < 1.0f) {
+    FollowAPIObject(packet->owner, grapple->attached_object,
+                    process->action_data_1, 0.1f);
+    if (NuVecXZDistSqr((nuvec_s *)((u8 *)packet->owner + 0x80),
+                       &grapple->position, NULL) < 1.0f) {
       GameObjectSetCanUse(obj, grapple, 1, 0, 1.0f);
       obj->p112c->buttons_pressed |= g_unk0095f730;
       *(u32 *)((u8 *)obj->p112c + 4) |= g_unk0095f730;

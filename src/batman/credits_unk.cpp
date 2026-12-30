@@ -6019,13 +6019,13 @@ void WorldInfo_Load(WORLDINFO_s *world) {
     if (g_unk00ab39d0.abort != 0)
       goto abort;
   }
-  GizmoSysAddGizmos(world->gizmo_sys, (GIZFLOW_s *)world->p2b10, world);
+  GizmoSysAddGizmos(world->gizmo_sys, world->giz_flow, world);
   if (g_unk00ab39d0.abort != 0)
     goto abort;
   NuStrCpy(path, world->config_file);
   NuStrCat(path, ".git");
-  world->p2b10 = LoadGizFlow(world, world->gizmo_sys, path, &world->buffer_ptr,
-                             &world->buffer_end);
+  world->giz_flow = (GIZFLOW_s *)LoadGizFlow(
+      world, world->gizmo_sys, path, &world->buffer_ptr, &world->buffer_end);
   if (g_unk00ab39d0.abort != 0)
     goto abort;
   Unk_InitIdList((IdListInit *)world);

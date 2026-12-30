@@ -26,6 +26,7 @@
 #include "gameobject_unk.h"
 #include "gamepads_unk.h"
 #include "gizmoblowup_unk.h"
+#include "gizmoblowuptype_unk.h"
 #include "lighting_unk.h"
 #include "supercarry00ad1080_unk.h"
 #include "supercarry_unk.h"
@@ -897,18 +898,6 @@ void PlayGruntSfx(GameObject_s *object);
 
 #define SUPERCARRY_OBJ(o) ((SUPERCARRYOBJ_s *)(o)->techno)
 
-struct Unk644650Gizmo {
-  char pad0[0xa0];
-  u32 f_a0;
-};
-struct Unk644650Player {
-  char pad0[0x1fc];
-  u32 flags;
-  char pad200[0x9bc - 0x200];
-  Unk644650Gizmo *gizmo;
-  char pad9c0[0x9db - 0x9c0];
-  i8 b9db;
-};
 extern void GizmoBlowup_SetVisibility(GIZMOBLOWUP_s *blowup, i32 visible);
 extern i16 g_unk0096197c;
 extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
@@ -958,16 +947,16 @@ extern GameObject_s *Player[8];
 void FUN_00644650(struct CreditsObj_s *obj) {
   if (LEGOCONTEXT_SUPERCARRY != -1) {
     for (i32 i = 0; i < g_unk00ab3988; i++) {
-      Unk644650Player *p = (Unk644650Player *)Player[i];
-      if (p != 0 && (p->flags & 1) != 0 && (p->flags & 0x1000) != 0 &&
-          p->b9db == LEGOCONTEXT_SUPERCARRY) {
-        if (p->gizmo != 0) {
-          p->gizmo->f_a0 &= ~0x20000000;
-          p->gizmo->f_a0 &= ~0x40000000;
-          p->gizmo->f_a0 |= 0x800000;
-          GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)p->gizmo, 1);
+      GameObject_s *p = (GameObject_s *)Player[i];
+      if (p != 0 && (p->flags1fc & 1) != 0 && (p->flags1fc & 0x1000) != 0 &&
+          p->character_context == LEGOCONTEXT_SUPERCARRY) {
+        if (p->blowup != 0) {
+          p->blowup->flags &= ~0x20000000;
+          p->blowup->flags &= ~0x40000000;
+          p->blowup->flags |= 0x800000;
+          GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)p->blowup, 1);
         }
-        p->b9db = -1;
+        p->character_context = -1;
       }
     }
   }
@@ -1383,24 +1372,6 @@ extern ADDGAMEMSG AddGameMsg_Default;
 extern char *g_unk00a95800;
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
-struct Unk645660Item {
-  char pad0[0xb0];
-  char *type; // special lives at +0x30
-};
-struct Unk645660Obj {
-  char pad0[0x80];
-  nuvec_s pos; // 0x80
-  char pad8c[0x1fc - 0x8c];
-  u32 flags1fc;
-  char pad200[0x9bc - 0x200];
-  Unk645660Item *item; // 0x9bc
-  char pad9c0[0x9ca - 0x9c0];
-  u16 angle; // 0x9ca
-  char pad9cc[0x9d9 - 0x9cc];
-  u8 b9d9;
-  char pad9da;
-  char b9db;
-};
 // GLOBAL: LEGOBATMAN 0x009623b4
 extern u32 g_unk009623b4;
 
@@ -1588,22 +1559,22 @@ void *AddPulseGameMsg(void *position, f32 intensity) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00645660
-void FUN_00645660(Unk645660Obj *obj, i32 unused) {
-  Unk645660Item *item = obj->item;
+void FUN_00645660(GameObject_s *obj, i32 unused) {
+  GIZMOBLOWUP_s *item = obj->blowup;
   nuvec_s out, add, diff, mx, mn, pt;
   if (LEGOCONTEXT_SUPERCARRY == -1)
     return;
-  if (obj->b9db != LEGOCONTEXT_SUPERCARRY)
+  if (obj->character_context != LEGOCONTEXT_SUPERCARRY)
     return;
   if (item == 0)
     return;
-  if (obj->b9d9 == 0)
+  if (obj->context_phase == 0)
     return;
-  nuvec_s *pos = &obj->pos;
+  nuvec_s *pos = &obj->collision_position;
   FUN_00643e20((char *)obj, &out.x, &add.x);
-  NuSpecialGetBounds(item->type + 0x30, &mn, &mx);
+  NuSpecialGetBounds(&item->type->animated_special, &mn, &mx);
   pt.y = mn.y;
-  if (obj->angle != 0 && obj->angle != 0x8000) {
+  if (obj->start_angle != 0 && obj->start_angle != 0x8000) {
     f32 t;
     NuVecRotateY(&mn, &mn, 0x4000);
     NuVecRotateY(&mx, &mx, 0x4000);
@@ -1626,14 +1597,14 @@ void FUN_00645660(Unk645660Obj *obj, i32 unused) {
     pt.z = mx.z * (f64)1.2f;
     break;
   }
-  NuVecRotateY(&pt, &pt, -obj->angle);
+  NuVecRotateY(&pt, &pt, -obj->start_angle);
   NuVecMtxTransform(&pt, &pt, (numtx_s *)item);
   NuVecAdd(&pt, &pt, &add);
   PushAway(&add, 0.1f, 0, 0, 0, (i32)&obj, 1, 10.0f, 5);
   if (obj->flags1fc & 0x80) {
     NuVecSub(&diff, &pt, pos);
     NuVecMag(&diff);
-    if (NewRayCastScaleYMask(&obj->pos, &diff, 0.0f, 1.0f, 0,
+    if (NewRayCastScaleYMask(&obj->collision_position, &diff, 0.0f, 1.0f, 0,
                              g_unk009623b4 | 0x1f) != 0) {
       NuVecAdd(&diff, pos, &diff);
       PushAway(&diff, 10.0f, 0, 0, (i32)obj, 0, 0, 10.0f, 1);

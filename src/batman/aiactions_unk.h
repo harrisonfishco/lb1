@@ -2,10 +2,10 @@
 
 #include "../nu2api/nucore/common.h"
 
-struct Unk448a10Obj;
+struct GameObject_s;
 
 struct Unk448a10Ent {
-  Unk448a10Obj *obj;
+  GameObject_s *obj;
   f32 distance;
 };
 
