@@ -17,11 +17,8 @@
 #include <stddef.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00614760
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x00614780
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00614820
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #include "../nu2api/nufile/nufpar.h"
@@ -59,13 +56,9 @@ struct MENU_s {
 };
 
 struct GameObject_s;
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x00ab093c
 extern i32 Paused;
-// GLOBAL: LEGOBATMAN 0x00960308
 extern i32 pause_i_pad;
 void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, struct GameObject_s *object,
                   i32 mode);
@@ -81,7 +74,6 @@ i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 
-// GLOBAL: LEGOBATMAN 0x00963658
 void D_spline(NUFPAR *parser);
 void D_level(NUFPAR *parser);
 void D_level_again(NUFPAR *parser);
@@ -102,15 +94,11 @@ typedef struct nufpcomjmp_s {
   char *fn_name;
   void (*fn)(NUFPAR *parser);
 } NUFPCOMJMP;
-// GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
-// GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
-// GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 void Door_SetCutCam(DOOR_s *door);
 
-// GLOBAL: LEGOBATMAN 0x00ab3710
 extern PLAYERSTARTENTRY PlayerStart[8];
 
 #include "../batman/leveldata_unk.h"
@@ -132,9 +120,7 @@ typedef struct nugspline_s { // size 0xc
   NUVEC *pts;                // 0x8
 } NUGSPLINE;
 
-// GLOBAL: LEGOBATMAN 0x00963654
 i32 Door_NextSock = -1;
-// GLOBAL: LEGOBATMAN 0x00963658
 NUFPCOMJMP Door_ConfigKeywords[] = {
     {"spline", D_spline},
     {"level", D_level},
@@ -159,54 +145,30 @@ NUFPCOMJMP Door_ConfigKeywords[] = {
     {"teleport_player", D_teleport_player},
     {0, 0},
 };
-// GLOBAL: LEGOBATMAN 0x00963708
 i32 door_gizmotype_id = -1;
-// GLOBAL: LEGOBATMAN 0x00acafc8
 f32 Door_CutCamWaitTime = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00acafcc
 i32 g_unk00acafcc = 0;
-// GLOBAL: LEGOBATMAN 0x00acafd0
 i32 g_unk00acafd0 = 0;
-// GLOBAL: LEGOBATMAN 0x00acafd4
 nuvec_s Door_CutCamPos0 = {0};
-// GLOBAL: LEGOBATMAN 0x00acafe0
 static DOOR_s *D_door = 0;
-// GLOBAL: LEGOBATMAN 0x00acafe4
 f32 Door_CutCamWait = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00acafe8
 nuvec_s Door_CutCamPos1 = {0};
-// GLOBAL: LEGOBATMAN 0x00acaff4
 f32 Door_CutCamBlendTime = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00acaff8
 DOOR_s *g_unk00acaff8 = 0;
-// GLOBAL: LEGOBATMAN 0x00acaffc
 static WORLDINFO_s *D_worldinfo = 0;
-// GLOBAL: LEGOBATMAN 0x00acb000
 char Door_ExitName[64] = {0};
-// GLOBAL: LEGOBATMAN 0x00acb040
 char Door_ExitCameraSplineName[32] = {0};
-// GLOBAL: LEGOBATMAN 0x00acb060
 i32 Door_Start = 0;
-// GLOBAL: LEGOBATMAN 0x00acb064
 nugspline_s *Door_CutSpline = 0;
-// GLOBAL: LEGOBATMAN 0x00acb068
 i32 Door_UseCutCam = 0;
-// GLOBAL: LEGOBATMAN 0x00acb06c
 i32 Door_CutLookAtPlayers = 0;
-// GLOBAL: LEGOBATMAN 0x00acb070
 i32 g_unk00acb070 = 0;
-// GLOBAL: LEGOBATMAN 0x00acb074
 DoorCheckCallback g_unk00acb074 = {0};
-// GLOBAL: LEGOBATMAN 0x00acb078
 f32 g_unk00acb078 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00acb07c
 f32 g_unk00acb07c = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00acb080
 DOOR_s *setlastdoor_last = 0;
-// GLOBAL: LEGOBATMAN 0x00acb084
 DoorCallback g_unk00acb084 = {0};
 
-// GLOBAL: LEGOBATMAN 0x00aca894
 extern LEVELDATA *LDataList;
 
 i32 FUN_0061b460(i32 *key);
@@ -220,7 +182,6 @@ struct Unk009ca958 {
 };
 
 struct GRVLevelEnt;
-// GLOBAL: LEGOBATMAN 0x009ca958
 extern GRVLevelEnt *LevelProgressData;
 
 i32 InStory(void);
@@ -228,15 +189,10 @@ i32 Door_DestinationLevel(DOOR_s *door);
 struct GAMECAMERA_s;
 struct Unk5f8e80View;
 
-// GLOBAL: LEGOBATMAN 0x00aca89c
 extern LEVELDATA *NewLData;
-// GLOBAL: LEGOBATMAN 0x00ab0894
 extern i32 FreePlay;
-// GLOBAL: LEGOBATMAN 0x00ab084c
 extern i32 ChallengeMode;
-// GLOBAL: LEGOBATMAN 0x00ab089c
 extern u32 ResetBits;
-// GLOBAL: LEGOBATMAN 0x00acb7a8
 extern void *g_unk00acb7a8;
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void Player_ResetContexts(GameObject_s *object);
@@ -252,11 +208,8 @@ void Hub_ActivateDoorMenu(WORLDINFO_s *world, DOOR_s *door,
                           HIDOORLEVEL_s **level);
 void NewGameMode(void);
 
-// GLOBAL: LEGOBATMAN 0x009630d0
 extern f32 g_unk009630d0;
-// GLOBAL: LEGOBATMAN 0x0099e3cc
 extern f32 MENUDY;
-// GLOBAL: LEGOBATMAN 0x0099e3e0
 extern f32 dme_sy;
 void GameDrawMenuEntry(struct menu_s *menu_, char *text);
 
@@ -264,11 +217,8 @@ typedef struct MISSIONSYS_s MISSIONSYS;
 typedef struct MISSIONDATA_s MISSIONDATA;
 MISSIONDATA *Mission_Active(MISSIONSYS *ms);
 i32 NuPtInPoly(NUVEC *pnt, NUVEC *t0, NUVEC *t1, NUVEC *t2, NUPLANE *plane);
-// GLOBAL: LEGOBATMAN 0x00960488
 extern i32 g_unk00960488;
-// GLOBAL: LEGOBATMAN 0x00960544
 extern i32 g_unk00960544;
-// GLOBAL: LEGOBATMAN 0x00960548
 extern i32 g_unk00960548;
 
 i32 NuFParGetInt(NUFPAR *parser);
@@ -279,7 +229,6 @@ LEVELDATA *Level_FindByName(char *name, i32 *idx_out);
 struct nugspline_s;
 nugspline_s *NuSplineFind(nugscn_s *scene, char *name);
 
-// FUNCTION: LEGOBATMAN 0x00614840
 void D_spline(NUFPAR *parser) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
@@ -306,7 +255,6 @@ void D_spline(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00614900
 void D_level(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0) {
     i32 index;
@@ -316,7 +264,6 @@ void D_level(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00614940
 void D_level_again(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0) {
     i32 index;
@@ -326,7 +273,6 @@ void D_level_again(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00614980
 void D_level_freeplay(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0) {
     i32 index;
@@ -339,10 +285,8 @@ void D_level_freeplay(NUFPAR *parser) {
 WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
 struct CUTINFO_s *CutScene_Find(struct cutsys_s *system, char *name);
 
-// GLOBAL: LEGOBATMAN 0x0095fd48
 extern u64 CharacterMaskAll;
 
-// FUNCTION: LEGOBATMAN 0x006149e0
 void D_cam_spline(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 32) {
     NuStrCpy(D_door->camera_spline_name, parser->word_buf);
@@ -355,36 +299,28 @@ void D_cam_spline(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00614a70
 void D_cam_wait(NUFPAR *parser) {
   D_door->camera_wait = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00614a90
 void D_cam_blend_time(NUFPAR *parser) {
   D_door->camera_blend_time = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00614ab0
 void D_cam_lookatplayers(NUFPAR *parser) { D_door->flags |= 2; }
 
-// FUNCTION: LEGOBATMAN 0x00614ac0
 void D_one_way(NUFPAR *parser) { D_door->flags |= 1; }
 
-// FUNCTION: LEGOBATMAN 0x00614ad0
 void D_two_player_only(NUFPAR *parser) { D_door->flags |= 0x10; }
 
-// FUNCTION: LEGOBATMAN 0x00614ae0
 void D_do_not_use(NUFPAR *parser) { D_door->flags |= 4; }
 
-// FUNCTION: LEGOBATMAN 0x00614af0
 void D_next_sock(NUFPAR *parser) {
   i32 next_sock = NuFParGetInt(parser);
   if ((u32)next_sock <= 31)
     D_door->next_sock = next_sock;
 }
 
-// FUNCTION: LEGOBATMAN 0x00614b10
 void D_vehicle(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0) {
     if (NuStrICmp(parser->word_buf, "all") == 0) {
@@ -397,10 +333,8 @@ void D_vehicle(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00614ba0
 void D_use_as_start(NUFPAR *parser) { D_door->flags |= 8; }
 
-// FUNCTION: LEGOBATMAN 0x00614bb0
 void D_cut_scene(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0) {
     D_door->cutscene = (void *)CutScene_Find(
@@ -409,14 +343,12 @@ void D_cut_scene(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00614bf0
 static i32 D_ParseGround(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "air") == 0)
     return 0;
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00614c20
 void D_teleport_player(NUFPAR *parser) {
   D_door->flags |= 0x20;
   D_door->teleport_in = 1;
@@ -430,7 +362,6 @@ void D_teleport_player(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00614d10
 void Doors_Configure(WORLDINFO_s *world, char *config) {
   NUFPAR *parser;
   DOOR_s *door;
@@ -497,7 +428,6 @@ void Doors_Configure(WORLDINFO_s *world, char *config) {
 
 // name is a Mac pairing hint (order): verify
 // from saga legoapi/props/doors/doors.cpp
-// FUNCTION: LEGOBATMAN 0x00614f20
 void Door_Reset() {
   Door_ExitName[0] = '\0';
   Door_Start = 0;
@@ -505,7 +435,6 @@ void Door_Reset() {
 }
 
 // from saga-pc legoapi/doors.cpp
-// FUNCTION: LEGOBATMAN 0x00614f40
 void Doors_Init(WORLDINFO_s *world) {
   DOOR_s *door;
   i32 index;
@@ -556,7 +485,6 @@ void Doors_Init(WORLDINFO_s *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00615190
 DOOR_s *Door_FindByName(WORLDINFO_s *world, char *name) {
   DOOR_s *door = world->doors;
   if (door != 0) {
@@ -569,7 +497,6 @@ DOOR_s *Door_FindByName(WORLDINFO_s *world, char *name) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006151e0
 void Door_SetCutCam(DOOR_s *door) {
   Door_UseCutCam = 0;
   if (door->camera_spline != 0) {
@@ -589,7 +516,6 @@ void Door_SetCutCam(DOOR_s *door) {
   Door_CutLookAtPlayers = door->flags & 2;
 }
 
-// FUNCTION: LEGOBATMAN 0x006152c0
 static void *Door_UnplayedCutScene(DOOR_s *door) {
   if (door->cutscene != NULL && FUN_0061b460((i32 *)door->cutscene) == 0) {
     return door->cutscene;
@@ -598,7 +524,6 @@ static void *Door_UnplayedCutScene(DOOR_s *door) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006152f0
 i32 Door_DestinationLevel(DOOR_s *door) {
   if (InStory() == 0 && door->freeplay_level != -1)
     return door->freeplay_level;
@@ -616,7 +541,6 @@ i32 Door_DestinationLevel(DOOR_s *door) {
   return door->level;
 }
 
-// FUNCTION: LEGOBATMAN 0x00615390
 i32 StartDoorPositions(void) {
   Door_Start = 0;
   if (Door_ExitName[0] != '\0') {
@@ -646,7 +570,6 @@ i32 StartDoorPositions(void) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00615490
 u8 *FindDoorEntry_00615490(WORLDINFO_s *ctx_, i32 level, i32 id, nuvec_s *pos) {
   u8 *ctx = (u8 *)ctx_;
   u8 *e = *(u8 **)(ctx + 0x47a8);
@@ -692,13 +615,11 @@ GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 i32 GizmoGetUniqueName(GIZMOSYS_s *gizmo_sys, char *prefix, char *name,
                        char *result, i32 result_size);
 
-// FUNCTION: LEGOBATMAN 0x00615580
 i32 Door_GetMaxGizmos(void *door) {
   WORLDINFO_s *world = (WORLDINFO_s *)door;
   return world != NULL ? world->current_level->max_doors : 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006155a0
 void Door_AddGizmos(struct GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
                     void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -711,7 +632,6 @@ void Door_AddGizmos(struct GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00615620
 char *Door_GetGizmoName(GIZMO *gizmo) {
   if (gizmo == NULL || gizmo->object == NULL)
     return NULL;
@@ -719,7 +639,6 @@ char *Door_GetGizmoName(GIZMO *gizmo) {
   return &door->name[0x40];
 }
 
-// FUNCTION: LEGOBATMAN 0x00615640
 i32 Door_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
   if (gizmo == NULL || gizmo->object == NULL)
     return 0;
@@ -727,13 +646,10 @@ i32 Door_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
   return door->locked == 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00615660
 i32 Door_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
-// FUNCTION: LEGOBATMAN 0x00615670
 char *Door_GetOutputName(GIZMO *gizmo, i32 output) { return "Active"; }
 
-// FUNCTION: LEGOBATMAN 0x00615680
 void Door_Activate(GIZMO *gizmo, i32 value) {
   if (gizmo == NULL || gizmo->object == NULL)
     return;
@@ -741,9 +657,7 @@ void Door_Activate(GIZMO *gizmo, i32 value) {
   door->locked = value == 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006156a0
 ADDGIZMOTYPE *Door_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x00acb088
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;
@@ -782,7 +696,6 @@ ADDGIZMOTYPE *Door_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-// FUNCTION: LEGOBATMAN 0x00615790
 void MenuDrawGotoDoor(MENU_s *menu) {
   char text[0x80];
   i32 i;
@@ -802,7 +715,6 @@ void MenuDrawGotoDoor(MENU_s *menu) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006158f0
 void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
                   i32 mode) {
   HIDOORLEVEL_s *level;
@@ -909,7 +821,6 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00615d00
 void Doors_SetLastDoor(DOOR_s *door) {
   if (door != NULL && door != setlastdoor_last) {
     NuStrCpy(Door_ExitName, door->name);
@@ -920,7 +831,6 @@ void Doors_SetLastDoor(DOOR_s *door) {
 }
 
 // from saga-pc legoapi/doors.cpp
-// FUNCTION: LEGOBATMAN 0x00615d40
 void Doors_Check(WORLDINFO_s *world, GameObject_s *object) {
   DOOR_s *door;
   NUVEC previous;
@@ -1013,7 +923,6 @@ void Doors_Check(WORLDINFO_s *world, GameObject_s *object) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006161c0
 void FUN_006161c0(MENU_s *menu) {
   if (menu->confirm != 0) {
     DOOR_s *door = &WORLD->doors[menu->selected_row - menu->first_row];
@@ -1033,8 +942,6 @@ void FUN_006161c0(MENU_s *menu) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00616260
 void Unk_00616260(void) {}
 
-// FUNCTION: LEGOBATMAN 0x00616270
 void Unk_00616270(void) {}

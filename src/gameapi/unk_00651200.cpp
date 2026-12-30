@@ -30,11 +30,8 @@ struct CreditsEntry {
   u16 flags;
 };
 
-// GLOBAL: LEGOBATMAN 0x00966c34
 static f32 Credits_Duration = 120.0f;
-// GLOBAL: LEGOBATMAN 0x00966c38
 static i32 CreditsThreeColumns = 1;
-// GLOBAL: LEGOBATMAN 0x00966c40
 static CreditsType CreditsTypes[6] = {
     {"heading", 0.4f, 1.65f, {255, 255, 255, 128}},
     {"company", 0.6f, 1.65f, {255, 255, 255, 128}},
@@ -43,29 +40,18 @@ static CreditsType CreditsTypes[6] = {
     {"credit", 0.45f, 1.65f, {255, 255, 255, 128}},
     {"thanks", 0.3f, 0.5f, {255, 255, 255, 128}},
 };
-// GLOBAL: LEGOBATMAN 0x00ad1a58
 CreditsEntry *g_unk00ad1a58 = 0; // CreditList
-// GLOBAL: LEGOBATMAN 0x00ad1a5c
-i32 g_unk00ad1a5c = 0; // CreditCount
-// GLOBAL: LEGOBATMAN 0x00ad1a60
+i32 g_unk00ad1a5c = 0;           // CreditCount
 f32 CreditsTime = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad1a64
 f32 CreditsSize = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad1a68
 f32 CreditsFinishedTime = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad1a6c
 i32 CreditsFlag = 0;
-// GLOBAL: LEGOBATMAN 0x00ad1a70
 f32 CreditsAlpha = 0.0f;
 
-// FUNCTION: LEGOBATMAN 0x00651200
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x00651220
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x006512c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// FUNCTION: LEGOBATMAN 0x006512e0
 CreditsType *CreditsFindType(const char *name) {
   for (i32 i = 0; i < 6; i++) {
     if (NuStrICmp(CreditsTypes[i].name, name) == 0) {
@@ -86,7 +72,6 @@ i32 NuFParGetWord(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 
-// FUNCTION: LEGOBATMAN 0x00651330
 static void FUN_00651330(NUFPAR *parser, u8 *out, i32 value) {
   if (NuFParGetWord(parser) != 0) {
     f32 scale = NuAToF(parser->word_buf);
@@ -104,7 +89,6 @@ static void FUN_00651330(NUFPAR *parser, u8 *out, i32 value) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006513e0
 static char *CreditsCopyString(char *text, variptr_u *buf, variptr_u *buf_end) {
   char *copy = NULL;
   i32 length = NuStrLen(text);
@@ -115,7 +99,6 @@ static char *CreditsCopyString(char *text, variptr_u *buf, variptr_u *buf_end) {
   return copy;
 }
 
-// FUNCTION: LEGOBATMAN 0x00651420
 static void FUN_00651420(CreditsEntry *e, const char *name, f32 x, f32 y, f32 z,
                          u8 b0, u8 b1, u8 b2, u8 b3, u8 b4, variptr_u *buf,
                          variptr_u *buf_end) {
@@ -145,10 +128,8 @@ static void FUN_00651420(CreditsEntry *e, const char *name, f32 x, f32 y, f32 z,
 struct WORLDINFO_s;
 char *Text_GetLanguagePath(i32 language);
 void Unk_006511f0(char *line);
-// GLOBAL: LEGOBATMAN 0x0095eb8c
 extern i32 Text_Language; // language
 
-// FUNCTION: LEGOBATMAN 0x006514a0
 void Credits_Load(WORLDINFO_s *world, variptr_u *buffer, variptr_u *end) {
   char filename[256];
   CreditsEntry *credit;
@@ -324,7 +305,6 @@ void Credits_Load(WORLDINFO_s *world, variptr_u *buffer, variptr_u *end) {
   NuFParDestroy(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00651c90
 void Credits_Init(void) {
   CreditsAlpha = 1.0f;
   CreditsTime = 0.0f;
@@ -343,14 +323,11 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
                             void *message_box, i32 suppress_draw, i32 alpha);
-// GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 struct STATUSCOLLECT_s;
-// GLOBAL: LEGOBATMAN 0x00ab08ac
 extern STATUSCOLLECT_s *Game_CompletionSave;
 extern i32 COMPLETIONPOINTS;
 
-// FUNCTION: LEGOBATMAN 0x00651cd0
 static void FUN_00651cd0(CreditsEntry *credit, f32 time) {
   char percentage[32];
   f32 x;
@@ -403,18 +380,12 @@ struct MENU_s {
 struct LEVELDATA_s;
 struct OPTIONSSAVE_s;
 
-// GLOBAL: LEGOBATMAN 0x00ab0578
 extern OPTIONSSAVE_s *Game_OptionsSave;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 struct LEVELDATA_s;
-// GLOBAL: LEGOBATMAN 0x00aca89c
 extern LEVELDATA_s *NewLData; // NewLData
-// GLOBAL: LEGOBATMAN 0x00aca8b4
 extern LEVELDATA_s *BatcaveLevelE;
-// GLOBAL: LEGOBATMAN 0x00acb6e0
 extern LEVELDATA_s *g_unk00acb6e0;
-// GLOBAL: LEGOBATMAN 0x0095f750
 extern i32 g_unk0095f750; // skip buttons
 
 f32 SetMusicVolumeFromOptions0059f3c0(OPTIONSSAVE_s *options);
@@ -422,10 +393,8 @@ void legoSetMusicVolume(float v);
 void MusicClearAll(void);
 void FUN_0055acd0(void);
 
-// FUNCTION: LEGOBATMAN 0x00651f30
 void Credits_DrawPanel(void) { FUN_00651cd0(g_unk00ad1a58, CreditsTime); }
 
-// FUNCTION: LEGOBATMAN 0x00651f50
 void Credits_UpdateMenu(MENU_s *menu) {
   f32 volume = Game_OptionsSave != NULL
                    ? SetMusicVolumeFromOptions0059f3c0(Game_OptionsSave)
@@ -502,7 +471,6 @@ void Credits_UpdateMenu(MENU_s *menu) {
 }
 
 // from saga-pc legoapi/credits.cpp
-// FUNCTION: LEGOBATMAN 0x00652200
 void Credits_GetInfo(f32 *duration, i32 *flag, f32 *alpha) {
   if (duration != NULL) {
     *duration = Credits_Duration;

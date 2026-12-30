@@ -30,34 +30,21 @@ struct Slot005010c0 {
   i32 v48[3];
 };
 
-// GLOBAL: LEGOBATMAN 0x0085e098
 static const f32 g_unk0085e098 = 2.0f;
-// GLOBAL: LEGOBATMAN 0x0085e09c
 static const nuvec_s g_unk0085e09c = {2.0f, 2.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x0085e0ac
 static const f32 g_unk0085e0ac = 0.82f;
-// GLOBAL: LEGOBATMAN 0x009ce74c
 u8 g_unk009ce74c = 0;
-// GLOBAL: LEGOBATMAN 0x009ce74d
 u8 g_unk009ce74d = 0;
-// GLOBAL: LEGOBATMAN 0x009ce74e
 u8 g_unk009ce74e = 0;
-// GLOBAL: LEGOBATMAN 0x009ce74f
 u8 g_unk009ce74f = 0;
 // The init clears 0x10 bytes from here: this pointer and g_unk009ce754, which
 // only match as two variables.
-// GLOBAL: LEGOBATMAN 0x009ce750
 Slot005010c0 *g_unk009ce750[4] = {0};
-// GLOBAL: LEGOBATMAN 0x009ce754
 i32 g_unk009ce754[3] = {0}; // a nuhspecial_s
-// GLOBAL: LEGOBATMAN 0x009ce760
 i32 g_aabGhostCount = 0;
-// GLOBAL: LEGOBATMAN 0x009ce764
 GameObject_s *g_aabGhosts[7] = {0};
-// GLOBAL: LEGOBATMAN 0x009ce780
 u8 g_unk009ce780 = 0;
 
-// GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 extern f32 g_unk0095fd30;
 extern f32 g_unk0095fd34;
@@ -76,20 +63,13 @@ struct nugscn_s;
 struct nuhspecial_s;
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 struct Cam00705500 *NuDynamicLightAlloc(void);
-// FUNCTION: LEGOBATMAN 0x00500e50
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x00500e80
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x00500ea0
 static f32 NuFsign(f32 f);
-// FUNCTION: LEGOBATMAN 0x00500ee0
 static i16 NuASin(f32 sin);
-// FUNCTION: LEGOBATMAN 0x00501070
 static i16 NuACos(f32 cos);
 
-// FUNCTION: LEGOBATMAN 0x005010a0
 static void NuVec4Copy(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x005010c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #define Vec4Set_005010c0(dst, x, y, z, w)                                      \
@@ -105,10 +85,8 @@ struct Unk_005010f0_s {
   void Set(u8 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x005010f0
 void Unk_005010f0_s::Set(u8 v) { value = v; }
 
-// FUNCTION: LEGOBATMAN 0x00501100
 void FUN_00501100(World00501100 *world) {
   memset(g_unk009ce750, 0, sizeof(g_unk009ce750));
   NuSpecialFind((nugscn_s *)world->current_gscn, (nuhspecial_s *)g_unk009ce754,
@@ -146,7 +124,6 @@ void FUN_00501100(World00501100 *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00501270
 void FUN_00501270(void) {
   nuvec_s v = *(nuvec_s *)&v001;
   if (NuSpecialExistsFn((nuhspecial_s *)g_unk009ce754)) {
@@ -162,7 +139,6 @@ void FUN_00501270(void) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00501370
 void FUN_00501370(void) {
   if (g_unk009ce750[0] != 0) {
     NuDynamicLight::destroy((NuDynamicLight *)g_unk009ce750[0]);
@@ -206,68 +182,43 @@ struct Unk005014a0Wld {
   Unk005014a0Fx *p138;
 };
 
-// GLOBAL: LEGOBATMAN 0x00960894
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 struct GameObject_s;
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOBATMAN 0x0093655c
 extern u16 id_POLICEBIKE;
-// GLOBAL: LEGOBATMAN 0x00936560
 extern u16 id_ICECREAMVAN;
-// GLOBAL: LEGOBATMAN 0x00936540
 extern u16 id_WALKERSUIT;
-// GLOBAL: LEGOBATMAN 0x009363fc
 extern i16 id_POISONBATTRAP;
-// GLOBAL: LEGOBATMAN 0x00936564
 extern u16 id_BIGMOWER;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
 struct GameObject_s;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 
-// GLOBAL: LEGOBATMAN 0x009ca23c
 extern GIZMOBLOWUP_s *g_unk009ca23c[9];
-// GLOBAL: LEGOBATMAN 0x009ca264
 extern GIZAIMESSAGE_s *g_unk009ca264[8];
-// GLOBAL: LEGOBATMAN 0x00ad210c
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
-// GLOBAL: LEGOBATMAN 0x009ce960
 extern nuhspecial_s g_unk009ce960;
-// GLOBAL: LEGOBATMAN 0x009ce994
 extern nuhspecial_s g_unk009ce994;
-// GLOBAL: LEGOBATMAN 0x009ce7a4
 extern nuhspecial_s g_unk009ce7a4;
-// GLOBAL: LEGOBATMAN 0x009ce8c4
 extern nuhspecial_s g_unk009ce8c4;
-// GLOBAL: LEGOBATMAN 0x009ca180
 extern GIZMO_s *g_unk009ca180[12];
-// GLOBAL: LEGOBATMAN 0x0095fb5c
 extern i32 techno_gizmotype_id;
 
 extern u32 g_unk00aca1f8;
 
-// GLOBAL: LEGOBATMAN 0x009ce74c
 extern u8 g_unk009ce74c;
-// GLOBAL: LEGOBATMAN 0x009ce74d
 extern u8 g_unk009ce74d;
-// GLOBAL: LEGOBATMAN 0x009ce74e
 extern u8 g_unk009ce74e;
-// GLOBAL: LEGOBATMAN 0x009ce74f
 extern u8 g_unk009ce74f;
-// GLOBAL: LEGOBATMAN 0x009ce780
 extern u8 g_unk009ce780;
-// GLOBAL: LEGOBATMAN 0x009ce760
 extern i32 g_aabGhostCount;
-// GLOBAL: LEGOBATMAN 0x009ce764
 extern GameObject_s *g_aabGhosts[7];
 
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 
-// FUNCTION: LEGOBATMAN 0x005013a0
 void ArkhamAsylum_B_Reset(WORLDINFO_s *world) {
   char name[12];
   Unk_WorldInfo5220Entry *item = world->p5220->list;
@@ -296,7 +247,6 @@ void ArkhamAsylum_B_Reset(WORLDINFO_s *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005014a0
 void Unk_005014a0(Unk005014a0World *world) {
   u8 a, b, c, d, e;
   u8 fa, fb, fc, fd, fe;

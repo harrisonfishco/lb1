@@ -13,30 +13,18 @@
 #include "gameapi_types.h"
 #include "timer_unk.h"
 
-// GLOBAL: LEGOBATMAN 0x009651e4
 f32 g_unk009651e4 = 25.0f;
-// GLOBAL: LEGOBATMAN 0x009651e8
 f32 g_unk009651e8 = 3.0f;
-// GLOBAL: LEGOBATMAN 0x009651ec
 f32 g_unk009651ec = 0.4f;
-// GLOBAL: LEGOBATMAN 0x009651f0
 f32 g_unk009651f0 = 1.5f;
-// GLOBAL: LEGOBATMAN 0x009651f8
 i32 g_unk009651f8 = 1;
-// GLOBAL: LEGOBATMAN 0x009651fc
 f32 g_unk009651fc = 1.3f;
-// GLOBAL: LEGOBATMAN 0x00965200
 f32 g_unk00965200 = 0.7f;
-// GLOBAL: LEGOBATMAN 0x009652b0
 f32 g_unk009652b0 = 40.0f;
-// GLOBAL: LEGOBATMAN 0x00acd99c
 f32 g_unk00acd99c = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00acd9a0
 f32 g_unk00acd9a0[2] = {0};
 
-// FUNCTION: LEGOBATMAN 0x006320d0
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x006320f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct ListEntry006326a0 {
@@ -89,7 +77,6 @@ struct FUN_00632110_ctx {
   FUN_00632110_sys *sys;
 };
 
-// FUNCTION: LEGOBATMAN 0x00632110
 void FUN_00632110(FUN_00632110_ctx *w) {
   w->sys = 0;
   if ((u8)w->info[0x11b] > 0) {
@@ -141,7 +128,6 @@ i32 NewPlayerCharacter(char *obj, i32 a, i32 b, i32 c);
 struct WORLDINFO_s;
 void *edSpline_SplineFind(WORLDINFO_s *owner, char *name);
 
-// FUNCTION: LEGOBATMAN 0x00632230
 i32 RailSys_CreateRailCreature(RailSys00632230 *sys, char *obj, i32 arg) {
   char name[32];
   Rail00632230World *world = (Rail00632230World *)WorldInfo_CurrentlyActive();
@@ -178,7 +164,6 @@ i32 RailSys_CreateRailCreature(RailSys00632230 *sys, char *obj, i32 arg) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006323a0
 void Rail_Reset(List006323a0 *list) {
   i32 i;
   if (list == 0) {
@@ -232,7 +217,6 @@ extern f32 FRAMETIME;
 extern i32 HIGHGAMEOBJECT;
 struct GameObject_s;
 
-// FUNCTION: LEGOBATMAN 0x00632480
 void RailSys_Update(List00632480 *list, f32 blend) {
   i32 i;
   if (list == 0) {
@@ -273,7 +257,6 @@ void RailSys_Update(List00632480 *list, f32 blend) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006325e0
 void Rail_ClearRailSpecials(EntryList00632630 *list, i32 index) {
   if (list && index > 0 && index < list->count) {
     memset(&list->entries[index].prev, 0, sizeof(V3_00632630));
@@ -281,7 +264,6 @@ void Rail_ClearRailSpecials(EntryList00632630 *list, i32 index) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00632630
 void Rail_SetRailSpecial(EntryList00632630 *list, i32 index, u32 *pos) {
   if (list && index >= 0 && index <= list->count) {
     if (NuSpecialExistsFn((nuhspecial_s *)pos)) {
@@ -291,7 +273,6 @@ void Rail_SetRailSpecial(EntryList00632630 *list, i32 index, u32 *pos) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006326a0
 void Rail_SetJump(List006326a0 *list, i32 index, i32 on) {
   if (list && index >= 0 && index <= list->count) {
     ((ListEntry006326a0 *)(list->entries + index * 0xa84))->bit1 = (on != 0);
@@ -307,7 +288,6 @@ struct Big006326e0 {
   char pad0[0x1648];
 };
 
-// FUNCTION: LEGOBATMAN 0x006326e0
 i32 Rail_GetRailId(List006326a0 *list, Big006326e0 *e) {
   if (list != 0 && e != 0) {
     i32 key = e - ((Big006326e0 *)Obj);
@@ -340,7 +320,6 @@ struct List00632740 {
   i16 count;
 };
 
-// FUNCTION: LEGOBATMAN 0x00632740
 i32 Rail_GetObjectId(List00632740 *list, i32 index, i32 side) {
   if (list && index >= 0 && index < list->count) {
     return list->entries[index].object[side != 0];
@@ -348,7 +327,6 @@ i32 Rail_GetObjectId(List00632740 *list, i32 index, i32 side) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00632780
 char *Rail_GetMiniAnim(List00632740 *list, i32 index, i32 side) {
   if (list && index >= 0 && index < list->count) {
     return list->entries[index].anim[side != 0];
@@ -356,7 +334,6 @@ char *Rail_GetMiniAnim(List00632740 *list, i32 index, i32 side) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006327c0
 char *Rail_GetPoiMtx(List00632740 *list, i32 index, i32 side) {
   if (list && index >= 0 && index < list->count) {
     return list->entries[index].poi[side != 0];
@@ -364,7 +341,6 @@ char *Rail_GetPoiMtx(List00632740 *list, i32 index, i32 side) {
   return 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x00966644
 extern i32 g_unk00966644;
 struct Rail00632800Ent {
   char pad[0xa7c];
@@ -381,7 +357,6 @@ struct GameObject_s;
 void ConstantRumble(GameObject_s *obj, f32 a, f32 b);
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 
-// FUNCTION: LEGOBATMAN 0x00632800
 void DrawRailSparks(List006326a0 *list, i32 index, char *obj) {
   u32 mask = 0;
   DrawRailSparksWorld *world =
@@ -428,11 +403,8 @@ void DrawRailSparks(List006326a0 *list, i32 index, char *obj) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 struct GameObject_s;
 struct nuinstanim_s;
@@ -463,7 +435,6 @@ f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special);
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix, i32 flag);
 i32 FUN_005de070(WORLDINFO_s *a, GameObject_s *b);
 
-// FUNCTION: LEGOBATMAN 0x00632a00
 i32 MovePlayer_Rails(GameObject_s *object) {
   i32 idx = -1;
   nuhspecial_s *sp = 0;
@@ -638,12 +609,10 @@ i32 MovePlayer_Rails(GameObject_s *object) {
   }
   return 0;
 }
-// GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 
-// FUNCTION: LEGOBATMAN 0x00633360
 void FUN_00633360(List006326a0 *list, nuvec_s *a, nuvec_s *pos, char **objs,
                   i32 count) {
   WorldInfo_CurrentlyActive();
@@ -683,5 +652,4 @@ void FUN_00633360(List006326a0 *list, nuvec_s *a, nuvec_s *pos, char **objs,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006334e0
 void Unk_006334e0(void) {}

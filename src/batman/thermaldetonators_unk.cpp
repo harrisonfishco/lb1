@@ -17,23 +17,16 @@
 #include <stddef.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x004f9c20
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x004f9ce0
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x004f9d00
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // Both tables are 0x1c-byte entries tested at +0x9623cc / +0x96274c, 0x380
 // (32 entries) apart; the +4 flags offset (and so both bases) is assumed.
 
-// GLOBAL: LEGOBATMAN 0x009623b8
 extern TERRSURFACE_s SurfaceTypes[32];
-// GLOBAL: LEGOBATMAN 0x00962738
 extern TERRSURFACE_s LayerTypes[17];
-// GLOBAL: LEGOBATMAN 0x009e81c4
 extern "C" f32 EShadY; // C data in terrain.c (Mac: _EShadY)
-// GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 
 extern "C" void NewTerrPlatformsOff(void);
@@ -46,10 +39,8 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void PartImpact_Brick(PART_s *part);
 i32 AddGameDebris(APIDEBRISSYS_s *page, i32 id, nuvec_s *pos);
 
-// GLOBAL: LEGOBATMAN 0x00aca1e4
 extern f32 brickimpactwait;
 
-// FUNCTION: LEGOBATMAN 0x004f9d30
 void PartImpact_ThermalDetonator(PART_s *part) {
   i32 stuck = 0;
   u32 shadow;
@@ -112,7 +103,6 @@ void PartImpact_ThermalDetonator(PART_s *part) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x004f9f70
 void PartUpdate_ThermalDetonator(PART_s *part) {
   if (!(part->flags148 & 0x4000) && (part->flags148 & 2)) {
     if (part->time_remaining > 0.0f && part->time_remaining < 1.0f) {
@@ -155,7 +145,6 @@ extern "C" void NuRndrStartReflectionRender(i32 value);
 extern "C" void NuRndrEndReflectionRender(void);
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
-// FUNCTION: LEGOBATMAN 0x004fa120
 i32 PartDraw_ThermalDetonator(PART_s *part) {
   numtx_s matrix;
   i32 draw = PartDraw_Flickerer(part);
@@ -203,7 +192,6 @@ u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 i32 RotDiff(u16 current, u16 target);
 
 i32 Cheat_IsOn(CHEAT_s *cheat);
-// GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[71];
 void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *pos, int flag);
 struct EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius);
@@ -214,7 +202,6 @@ struct WorldInfoView {
 };
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
-// FUNCTION: LEGOBATMAN 0x004fa2b0
 void PartKill_ThermalDetonator(PART_s *obj_, i32 arg) {
   u8 *obj = (u8 *)obj_;
   if (obj != NULL) {
@@ -275,9 +262,7 @@ struct TdAddPart {
   u16 padd6;
 };
 struct AddPartParams;
-// GLOBAL: LEGOBATMAN 0x0095e070
 extern AddPartParams Default_ADDPART;
-// GLOBAL: LEGOBATMAN 0x009623b4
 extern u32 g_unk009623b4;
 extern f32 FRAMETIME;
 void PartStop_Flickerer(PART_s *part);
@@ -301,7 +286,6 @@ void MakeThrowVector(nuvec_s *out_, nuvec_s *from, nuvec_s *q_, nuvec_s *vel,
 
 // Throws a thermal detonator from the object's locator: aimed at a target
 // (+0x9a8 / +0x9ac) with a launch velocity when it has one.
-// FUNCTION: LEGOBATMAN 0x004fa390
 void FUN_004fa390(GameObject_s *object) {
   nuvec_s movement;
   nuvec_s origin;
@@ -413,7 +397,6 @@ done:
 
 // Throws a spread of thermal detonators (mode 3: -spread..2*spread, mode 1:
 // 0..spread, in steps of `spread`) from level object `idx`.
-// FUNCTION: LEGOBATMAN 0x004fa900
 void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
   nuvec_s movement;
   nuvec_s origin;
@@ -537,7 +520,6 @@ void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
   NewBuzzFrames((nupad_s *)(*TAT(object, 0x112c, void **)), 2, 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x004fafb0
 void ThermalDetonator_ThrowMom(GameObject_s *object, nuvec_s *velocity) {
   nuvec_s movement;
   nuvec_s origin;
@@ -605,13 +587,10 @@ extern void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                         f32 end_frame, i32 subtract_blend_out);
 PART_s *FindPart(nuvec_s *position, i32 player, void *owner);
-// GLOBAL: LEGOBATMAN 0x009364fc
 extern u16 id_POLICECHOPPERBOSS;
-// GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
 i32 SuperWeirdo(GameObject_s *object);
 
-// FUNCTION: LEGOBATMAN 0x004fb2d0
 i32 FUN_004fb2d0(GameObject_s *object) {
   i32 result = 0;
   if (TAT(object, 0x9db, i8) == 0x2e) {
@@ -691,7 +670,6 @@ i32 FUN_004fb2d0(GameObject_s *object) {
   return result;
 }
 
-// FUNCTION: LEGOBATMAN 0x004fb660
 i32 FUN_004fb660(GameObject_s *object, i32 alt) {
   i32 result = 0;
   if (TAT(object, 0x9db, i8) == 0x2e) {
@@ -772,7 +750,6 @@ i32 FUN_004fb660(GameObject_s *object, i32 alt) {
 
 static void Unk_004fbc80(void);
 
-// FUNCTION: LEGOBATMAN 0x004fb9c0
 GameObject_s *FindNearestTarget(GameObject_s *object, f32 range, i32 arc) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
@@ -839,5 +816,4 @@ GameObject_s *FindNearestTarget(GameObject_s *object, f32 range, i32 arc) {
   return best;
 }
 
-// FUNCTION: LEGOBATMAN 0x004fbc80
 static void Unk_004fbc80(void) {}

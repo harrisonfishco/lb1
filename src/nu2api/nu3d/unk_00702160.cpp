@@ -12,45 +12,28 @@
 #include "nulightstate_unk.h"
 #include "nupostfilter_gen_unk.h"
 
-// GLOBAL: LEGOBATMAN 0x009a22f0
 u32 g_unk009a22f0[8] = {0x361b000, 0x1b0d8, 0x6c36000, 0x361b0,
                         0x6c3600,  13851,   0xd86c00,  27702};
-// GLOBAL: LEGOBATMAN 0x009a2310
 i32 g_unk009a2310[8] = {13, 4, 14, 5, 10, 1, 11, 2};
-// GLOBAL: LEGOBATMAN 0x009a2330
 u8 g_unk009a2330[4] = {104, 11, 208, 22};
-// GLOBAL: LEGOBATMAN 0x009a2334
 i32 g_unk009a2334 = 1;
-// GLOBAL: LEGOBATMAN 0x009a2338
 f32 g_unk009a2338 = 0.02f;
-// GLOBAL: LEGOBATMAN 0x009a233c
 f32 g_unk009a233c = 0.005f;
-// GLOBAL: LEGOBATMAN 0x009a2340
 f32 g_unk009a2340 = 110.0f;
-// GLOBAL: LEGOBATMAN 0x009a2344
 f32 g_unk009a2344 = 1.0f;
 
-// FUNCTION: LEGOBATMAN 0x00702160
 NuEdgeAAFilterGen::NuEdgeAAFilterGen() {}
 
-// SYNTHETIC: LEGOBATMAN 0x00702170 NuEdgeAAFilterGen::`scalar deleting destructor'
-
-// FUNCTION: LEGOBATMAN 0x00702190
 void NuEdgeAAFilterGen::initResources() {}
 
-// FUNCTION: LEGOBATMAN 0x007021a0
 void NuEdgeAAFilterGen::destroyResources() {}
 
-// FUNCTION: LEGOBATMAN 0x007021b0
 void NuEdgeAAFilterGen::initTextureResources(i32 width, i32 height) {}
 
-// FUNCTION: LEGOBATMAN 0x007021c0
 void NuEdgeAAFilterGen::destroyTextureResources() {}
 
-// FUNCTION: LEGOBATMAN 0x007021d0
 void NuEdgeAAFilterGen::render() {}
 
-// FUNCTION: LEGOBATMAN 0x007021e0
 static i32 FUN_007021e0(i32 n, const i16 *p) {
   i32 hash = n;
   if (n <= 0 || p == 0)
@@ -90,7 +73,6 @@ static i32 FUN_007021e0(i32 n, const i16 *p) {
   return hash;
 }
 
-// FUNCTION: LEGOBATMAN 0x007022b0
 i32 NuDataPortManager::registerPort(const char *name, void *value) {
   i32 h = FUN_007021e0(NuStrLen(name), (const i16 *)name);
   NuDataPortEntry *end = ports + 256;
@@ -112,7 +94,6 @@ i32 NuDataPortManager::registerPort(const char *name, void *value) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00702340
 i32 NuDataPortManager::FUN_00702340(const char *name) {
   i32 h = FUN_007021e0(NuStrLen(name), (const i16 *)name);
   NuDataPortEntry *end = ports + 256;
@@ -135,7 +116,6 @@ static __forceinline i32 Unk007023a0Gather(i32 m, i32 s) {
   return r;
 }
 
-// FUNCTION: LEGOBATMAN 0x007023a0
 u8 FUN_007023a0(i32 *idx, u32 *mask) {
   i32 i = *idx * 4;
   i32 m = *(u32 *)((char *)g_unk009a22f0 + i) & *mask;
@@ -149,7 +129,6 @@ u8 FUN_007023a0(i32 *idx, u32 *mask) {
 // Blends two 3x4-byte colour sets by *t (each set: three RGB triples at byte
 // offsets 0, 4, 8, stored b,g,r) into three float vec3s, scaled to 0..1.
 // A set is only used when its flag byte is non-zero.
-// FUNCTION: LEGOBATMAN 0x00702480
 void FUN_00702480(u8 *c1, u8 *c2, f32 *t, u8 *f1, u8 *f2, f32 *o0, f32 *o1,
                   f32 *o2) {
   f32 w0 = (f32)((1.0f - *t) / 255.0);
@@ -200,7 +179,6 @@ void FUN_00702480(u8 *c1, u8 *c2, f32 *t, u8 *f1, u8 *f2, f32 *o0, f32 *o1,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x007027a0
 u8 FUN_007027a0(u32 *face, u8 *mask) {
   u32 f = *face;
   u8 m = g_unk009a2330[f] & *mask;
@@ -241,7 +219,6 @@ struct Unk702b80View {
 };
 
 // Byte-for-byte twin of FUN_00702480 (same code, different address).
-// FUNCTION: LEGOBATMAN 0x00702860
 void FUN_00702860(u8 *c1, u8 *c2, f32 *t, u8 *f1, u8 *f2, f32 *o0, f32 *o1,
                   f32 *o2) {
   f32 w0 = (f32)((1.0f - *t) / 255.0);
@@ -292,7 +269,6 @@ void FUN_00702860(u8 *c1, u8 *c2, f32 *t, u8 *f1, u8 *f2, f32 *o0, f32 *o1,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00702b80
 bool FUN_00702b80(Unk702b80View *a, f32 *v) {
   f32 t[3];
   NuVecMtxTransform((nuvec_s *)t, (nuvec_s *)v, (numtx_s *)a->mtx);
@@ -306,7 +282,6 @@ bool FUN_00702b80(Unk702b80View *a, f32 *v) {
 
 // Grid-space transform of v, then clamp each axis to [0.5, extent - 0.51] and
 // shift by -0.5.
-// FUNCTION: LEGOBATMAN 0x00702c60
 void FUN_00702c60(Unk702b80View *a, f32 *v, f32 *out) {
   const f32 lo = 0.5f;
   const f64 half = 0.5;
@@ -341,7 +316,6 @@ void FUN_00702c60(Unk702b80View *a, f32 *v, f32 *out) {
   out[2] = (f32)(out[2] - half);
 }
 
-// FUNCTION: LEGOBATMAN 0x00702d90
 i32 FUN_00702d90(f32 *p, u32) {
   f32 h = 0.5f;
   if (p[0] < h) {
@@ -386,7 +360,6 @@ static __forceinline void Unk702e00Lerp9(f32 *d, f32 *a, f32 *b, f32 wa,
 // Trilinear sample of a lighting grid: transforms the point into grid space,
 // picks the 8 surrounding 16-byte cells (three colour triples + a mask each),
 // blends the cell pairs along x, then along z, then along y, into out[9].
-// FUNCTION: LEGOBATMAN 0x00702e00
 void FUN_00702e00(char *view, f32 *v, f32 *out) {
   Unk702b80View *a = (Unk702b80View *)view;
   f32 p[3];
@@ -475,7 +448,6 @@ static f32 Fabs703350(f32 f) {
   return *(f32 *)&bits;
 }
 
-// FUNCTION: LEGOBATMAN 0x00703350
 bool FUN_00703350(Unk703350View *a, f32 *v, f32 *out) {
   f32 t[3];
   NuVecMtxTransform((nuvec_s *)t, (nuvec_s *)v, (numtx_s *)a->mtx);
@@ -492,7 +464,6 @@ bool FUN_00703350(Unk703350View *a, f32 *v, f32 *out) {
 
 extern const double g_unk00851018;
 
-// FUNCTION: LEGOBATMAN 0x00703430
 void FUN_00703430(Unk703350View *a, f32 *v, f32 *out) {
   const f32 lo = 0.5f;
   const f64 half = 0.5;
@@ -544,14 +515,12 @@ static __forceinline u32 Unk703550Face(f32 *fr) {
   return 3;
 }
 
-// FUNCTION: LEGOBATMAN 0x00703510
 i32 FUN_00703510(f32 *v) { return Unk703550Face(v); }
 
 static __forceinline u8 Unk703550Mask(u32 face, u8 **cells) {
   return FUN_007027a0(&face, cells[face] + 0xc);
 }
 
-// FUNCTION: LEGOBATMAN 0x00703550
 void FUN_00703550(Unk703550View *a, f32 *v, f32 *out) {
   f32 p[3];
   f32 fr[3];
@@ -591,7 +560,6 @@ void FUN_00703550(Unk703550View *a, f32 *v, f32 *out) {
   out[8] = o1[8] * w + o2[8] * fr[2];
 }
 
-// FUNCTION: LEGOBATMAN 0x007037d0
 bool FUN_007037d0(Unk703350View *a, f32 *v, f32 *out) {
   f32 t[3];
   NuVecMtxTransform((nuvec_s *)t, (nuvec_s *)v, (numtx_s *)a->mtx);
@@ -627,7 +595,6 @@ struct Unk7038b0View {
   f32 *f98;
 };
 
-// FUNCTION: LEGOBATMAN 0x007038b0
 void FUN_007038b0(Unk7038b0View *a, f32 *v, f32 *out) {
   const f32 lo = 0.5f;
   const f64 half = 0.5;
@@ -671,7 +638,6 @@ struct Unk703a70View {
   char *f9c;
 };
 
-// FUNCTION: LEGOBATMAN 0x00703a70
 void FUN_00703a70(Unk703a70View *a, f32 *v, f32 *out) {
   f32 p[3];
   f32 fr[3];
@@ -719,7 +685,6 @@ struct Unk703d20Set {
 
 void FUN_00702e00(char *a, f32 *v, f32 *out);
 
-// FUNCTION: LEGOBATMAN 0x00703d20
 i32 FUN_00703d20(void *obj, nuvec_s *pv, nuvec_s *pout, nuvec_s *paxes) {
   f32 *v = (f32 *)pv;
   u32 i;
@@ -789,7 +754,6 @@ i32 FUN_00703d20(void *obj, nuvec_s *pv, nuvec_s *pout, nuvec_s *paxes) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00703f10
 void FUN_00703f10(char *a) {
   if (((Unk703f10Obj *)nuapi.current_gscene) != 0 &&
       ((Unk703f10Obj *)nuapi.current_gscene)->f20c != 0) {
@@ -805,7 +769,6 @@ void FUN_00703f10(char *a) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00703fc0
 void FUN_00703fc0(char *a, nuvec_s *out) {
   out->x = 0.0f;
   out->y = 0.0f;

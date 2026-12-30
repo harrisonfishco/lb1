@@ -114,8 +114,7 @@ Use the Microsoft `msvcr80.dll.ms` there; wine implements activation contexts.
 view helps, `objdiff` is in the devshell and the ghidra-delinker-extension
 exports a function range as COFF: select it, Relocation table synthesizer,
 then Export Program. `llvm-objdump -d --x86-asm-syntax=intel` reads a `.obj`;
-GNU objdump cannot. reccmp is not used (there is no linked exe to give it),
-only its annotation grammar.
+GNU objdump cannot. reccmp is not used.
 
 ## trying the game
 

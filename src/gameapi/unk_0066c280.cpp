@@ -19,24 +19,16 @@
 #include "gamecamera_unk.h"
 #include <stddef.h>
 
-// GLOBAL: LEGOBATMAN 0x00967e74
 static char *Teleport_Prefix = "TLT_";
-// GLOBAL: LEGOBATMAN 0x00967e78
 static i32 g_unk00967e78 = 2;
-// GLOBAL: LEGOBATMAN 0x00967e7c
 static char *Teleport_OutputNames[2] = {"Occupied", "Not Occupied"};
-// GLOBAL: LEGOBATMAN 0x00967e84
 i32 teleport_gizmotype_id = -1;
-// GLOBAL: LEGOBATMAN 0x00967f30
 nuvec_s g_unk00967f30 = {0.0f, 0.2515f};
-// GLOBAL: LEGOBATMAN 0x00ad2614
 i32 g_unk00ad2614 = 0;
 
 struct nuhspecial_s;
 
-// FUNCTION: LEGOBATMAN 0x0066c280
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x0066c2a0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct TELEPORT_s {
@@ -83,7 +75,6 @@ typedef struct TELEPORTPROGRESS_s {
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
-// GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
 
 extern "C" i32 EdFileReadInt(void);
@@ -101,7 +92,6 @@ static inline f32 TeleMin(f32 a, f32 b) {
   return b;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066c2c0
 TELEPORT *Teleport_FindNearest(char *world, nuvec_s *pos, f32 *out_dist,
                                nuvec_s *out_pos) {
   f32 best = 1e9f;
@@ -141,7 +131,6 @@ TELEPORT *Teleport_FindNearest(char *world, nuvec_s *pos, f32 *out_dist,
     EdFileRead(s, len);                                                        \
   }
 
-// FUNCTION: LEGOBATMAN 0x0066c3e0
 i32 Teleports_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   char name[0x40];
@@ -196,7 +185,6 @@ i32 Teleports_Load(void *world_ptr, void *unused) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066c640
 void *Teleports_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   world->teleports = NULL;
@@ -210,12 +198,10 @@ void *Teleports_ReserveBufferSpace(void *world_ptr) {
   return world->teleports;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066c690
 void *Teleports_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(TELEPORTPROGRESS));
 }
 
-// FUNCTION: LEGOBATMAN 0x0066c6b0
 void Teleports_ClearProgress(void *world, void *progress_ptr) {
   TELEPORTPROGRESS *progress = (TELEPORTPROGRESS *)progress_ptr;
   if (progress != NULL) {
@@ -224,7 +210,6 @@ void Teleports_ClearProgress(void *world, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0066c6d0
 void Teleports_StoreProgress(void *world_ptr, void *unused,
                              void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -252,7 +237,6 @@ struct GameObject_s;
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
-// GLOBAL: LEGOBATMAN 0x009f7a44
 extern "C" nuvec_s ShadNorm;
 
 #define TELEPORT_RESET_END(pos, mid, side, angle, x_rot, z_rot)                \
@@ -273,7 +257,6 @@ extern "C" nuvec_s ShadNorm;
     }                                                                          \
   }
 
-// FUNCTION: LEGOBATMAN 0x0066c770
 void Teleports_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   TELEPORTPROGRESS *progress = (TELEPORTPROGRESS *)progress_ptr;
@@ -305,10 +288,8 @@ void ResetShadowMapRendering(void);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *pos, u16 rx, u16 rz,
                       f32 scale, f32 alpha, i32 a, i32 b);
-// GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 
-// FUNCTION: LEGOBATMAN 0x0066ca00
 void Teleports_Draw(WORLDINFO_s *world) {
   TELEPORT *t = world->teleports;
   numtx_s m;
@@ -361,7 +342,6 @@ struct TpFindObj {
   nuvec_s pos; // 0x19c
 };
 
-// FUNCTION: LEGOBATMAN 0x0066cc20
 TELEPORT *FUN_0066cc20(TpFindObj *object, f32 range, TELEPORT *only) {
   TELEPORT *t = WORLD->teleports;
   if (t == NULL) {
@@ -423,7 +403,6 @@ struct Obj0066ce30Inner {
   u8 fae;
 };
 
-// FUNCTION: LEGOBATMAN 0x0066ce30
 static void FUN_0066ce30(GameObject_s *o, i32 *a, i32 *b) {
   if (((Obj0066ce30Inner *)o->context_object)->fae & 4) {
     if (o->context_variant_flags & 0x400) {
@@ -455,7 +434,6 @@ static void FUN_0066ce30(GameObject_s *o, i32 *a, i32 *b) {
 struct CHARACTERMODEL_s;
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 
-// FUNCTION: LEGOBATMAN 0x0066cec0
 static void FUN_0066cec0(char *o, i32 to, i32 from) {
   if ((*(i32 ***)(o + 0x50))[3][*(i16 *)(o + 0x9d0)] != 0) {
     f32 speed =
@@ -475,7 +453,6 @@ static void FUN_0066cec0(char *o, i32 to, i32 from) {
     *(f32 *)(o + 0x998) = 1.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066cf70
 void Teleports_ClearE8(WORLDINFO_s *world) {
   TeleportE8 *t = (TeleportE8 *)world->teleports;
   if (t != NULL) {
@@ -495,7 +472,6 @@ extern f32 SeekLinearF(f32 cur, f32 tgt, f32 step);
 extern i32 NuSpecialExistsFn(nuhspecial_s *sp);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
-// FUNCTION: LEGOBATMAN 0x0066cfc0
 void FUN_0066cfc0(WORLDINFO_s *world) {
   TELEPORT *t = world->teleports;
   if (t != NULL) {
@@ -533,7 +509,6 @@ void FUN_0066cfc0(WORLDINFO_s *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0066d180
 void Unk_0066d180(GameObject_s *unused) {}
 
 struct GameObject_s;
@@ -542,15 +517,10 @@ struct nupad_s;
 struct Unk0062bf50;
 struct Unk0062c540Obj;
 struct Unk0062c540Target;
-// GLOBAL: LEGOBATMAN 0x009604a4
 extern i32 g_unk009604a4;
-// GLOBAL: LEGOBATMAN 0x00960dc0
 extern i32 g_unk00960dc0;
-// GLOBAL: LEGOBATMAN 0x00960dc4
 extern i32 g_unk00960dc4;
-// GLOBAL: LEGOBATMAN 0x00961a48
 extern i16 g_unk00961a48;
-// GLOBAL: LEGOBATMAN 0x00960544
 extern i32 g_unk00960544;
 i32 SuperWeirdo(GameObject_s *object);
 i32 NuAtan2D(f32 dx, f32 dy);
@@ -571,7 +541,6 @@ TELEPORT *FUN_0066cc20(TpFindObj *object, f32 range, TELEPORT *only);
 
 #define O66D(T, off) (*(T *)(o + (off)))
 
-// FUNCTION: LEGOBATMAN 0x0066d190
 void FUN_0066d190(GameObject_s *o_, i32 arg2) {
   char *o = (char *)o_;
   char *p;
@@ -807,7 +776,6 @@ struct ClearFlagObj {
   char id;
 };
 
-// FUNCTION: LEGOBATMAN 0x0066d9c0
 void ClearInnerFlag4(GameObject_s *object) {
   ClearFlagObj *o = (ClearFlagObj *)object;
   if (g_unk00960544 != -1 && o->id == g_unk00960544) {
@@ -819,12 +787,9 @@ void ClearInnerFlag4(GameObject_s *object) {
 
 // Partial view of a player object; only the fields FUN_0066da00 touches.
 
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOBATMAN 0x00ab3988
 extern i32 g_unk00ab3988;
 
-// FUNCTION: LEGOBATMAN 0x0066da00
 i32 FUN_0066da00(i16 *id) {
   if (WORLD->area != NULL && (WORLD->area->flags & 0x40) != 0) {
     return 0;
@@ -852,7 +817,6 @@ i32 FUN_0066da00(i16 *id) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066dad0
 i32 Teleport_ActivateRev(GIZMO *gizmo, i32 activate, i32 flags) {
   if (gizmo == NULL)
     return 0;
@@ -868,7 +832,6 @@ i32 Teleport_ActivateRev(GIZMO *gizmo, i32 activate, i32 flags) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066db30
 void Teleport_Activate(GIZMO *gizmo, i32 activate) {
   TELEPORT *teleport = (TELEPORT *)gizmo->object;
   if (activate != 0) {
@@ -879,13 +842,11 @@ void Teleport_Activate(GIZMO *gizmo, i32 activate) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0066db60
 i32 Teleport_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   return world != NULL ? world->current_level->max_teleports : 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066db80
 void Teleport_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
                         void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -895,14 +856,12 @@ void Teleport_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0066dbe0
 char *Teleport_GetGizmoName(GIZMO *gizmo) {
   if (gizmo != NULL && gizmo->object != NULL)
     return (char *)gizmo->object;
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066dc00
 i32 Teleport_GetOutput(GIZMO *gizmo, i32 output_index, i32 b) {
   if (gizmo != NULL && gizmo->object != NULL) {
     TELEPORT *teleport = (TELEPORT *)gizmo->object;
@@ -920,22 +879,18 @@ i32 Teleport_GetOutput(GIZMO *gizmo, i32 output_index, i32 b) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066dc40
 char *Teleport_GetOutputName(GIZMO *gizmo, i32 output_index) {
   if ((u32)output_index <= 1)
     return Teleport_OutputNames[output_index];
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066dc60
 i32 Teleport_GetNumOutputs(GIZMO *gizmo) { return 2; }
 
-// FUNCTION: LEGOBATMAN 0x0066dc70
 void Teleport_SetVisibility(GIZMO *gizmo, i32 visible) {
   ((TELEPORT *)gizmo->object)->visible = visible;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066dc90
 i32 Teleport_GetVisibility(GIZMO *gizmo) {
   if (gizmo != NULL && ((TELEPORT *)gizmo->object)->visible)
     return 1;
@@ -946,9 +901,7 @@ void Teleports_Draw(WORLDINFO_s *world);
 void Teleports_Reset(void *world, void *unused, void *progress);
 i32 Teleports_Load(void *world, void *unused);
 
-// FUNCTION: LEGOBATMAN 0x0066dcb0
 ADDGIZMOTYPE *Teleport_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x00ad2618
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;

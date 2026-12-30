@@ -35,18 +35,14 @@ void NuLightSpeedBlurOldCameraPos(struct numtx_s *camera);
 #include <stddef.h>
 
 extern i16 id_PENGUIN_BOMB;
-// GLOBAL: LEGOBATMAN 0x009ca904
 extern i32 g_unk009ca904;
-// GLOBAL: LEGOBATMAN 0x00aca894
 struct LEVELDATA_s;
-// GLOBAL: LEGOBATMAN 0x009363d4
 extern i16 id_GLIDEPACK;
 extern i16 id_BATMAN;
 extern i16 id_BATGIRL;
 extern i16 id_WHIP;
 extern i16 id_PENGUIN;
 extern i16 id_UMBRELLA;
-// GLOBAL: LEGOBATMAN 0x009363ec
 extern i16 id_CATWOMAN2;
 extern LEVELDATA_s *BatcaveLevels[6];
 extern AREADATA_s *AREA_9ca8f8;
@@ -54,25 +50,15 @@ extern AREADATA_s *AREA_9ca8fc;
 struct CableWorldInner;
 extern CableWorldInner *AREA_9ca900;
 extern AREADATA_s *AREA_9ca908;
-// GLOBAL: LEGOBATMAN 0x009cd9ac
 extern i16 g_unk009cd9ac;
-// GLOBAL: LEGOBATMAN 0x009cd9b0
 extern i16 g_unk009cd9b0;
-// GLOBAL: LEGOBATMAN 0x009cd9b4
 extern i16 g_unk009cd9b4;
-// GLOBAL: LEGOBATMAN 0x009cd9b8
 extern i16 g_unk009cd9b8;
-// GLOBAL: LEGOBATMAN 0x009cd9bc
 extern i16 g_unk009cd9bc;
-// GLOBAL: LEGOBATMAN 0x009cd9c0
 extern i16 g_unk009cd9c0;
-// GLOBAL: LEGOBATMAN 0x009cd9c4
 extern i16 g_unk009cd9c4;
-// GLOBAL: LEGOBATMAN 0x009cd9c8
 extern i16 g_unk009cd9c8;
-// GLOBAL: LEGOBATMAN 0x009cd9cc
 extern i16 g_unk009cd9cc;
-// GLOBAL: LEGOBATMAN 0x009cd9d0
 extern i16 g_unk009cd9d0;
 struct Unk5a64b0Entry {
   char *f0;
@@ -103,7 +89,6 @@ extern i16 id_WEIRDO1;
 extern i16 id_WEIRDO2;
 extern i16 id_PENGUIN_GOON_GUN;
 extern i16 id_RIDDLER_GOON_GUN;
-// GLOBAL: LEGOBATMAN 0x009363c8
 extern i16 id_ALFRED;
 extern i16 g_unk009cd9d8;
 extern i16 g_unk009cd9dc;
@@ -188,7 +173,6 @@ extern Unk00937608Item g_unk00937608[10];
 extern Unk004e59a0Ent g_unk00937928[55];
 extern i16 *g_unk00937bbc[8];
 extern Unk60f560Entry g_unk00937d84[5];
-// GLOBAL: LEGOBATMAN 0x009c5b24
 extern RIPPLE_SET *g_unk009c5b24;
 
 void ReCalculateCompletionPoints(void);
@@ -198,16 +182,11 @@ struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 extern nuvec_s v010;
 struct WORLDINFO_s;
-// GLOBAL: LEGOBATMAN 0x00ac73b0
 struct WORLDINFO_s;
-// GLOBAL: LEGOBATMAN 0x00acb084
 struct WORLDINFO_s;
 
-// FUNCTION: LEGOBATMAN 0x004395a0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00439660
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00439680
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // from saga-pc legogame/game_deb.cpp (exact there, same size)
@@ -263,10 +242,8 @@ struct Unk_004396b0_s {
   u8 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x004396b0
 u8 Unk_004396b0_s::Get() { return value; }
 
-// FUNCTION: LEGOBATMAN 0x004396c0
 void FUN_004396c0(void) {
   DebrisPreCheckCollisions((char *)GameCam + 0x11c, 50.0f);
   f32 z = 0.0f;
@@ -291,7 +268,6 @@ void FUN_004396c0(void) {
 }
 
 struct TERRSURFACE_s;
-// GLOBAL: LEGOBATMAN 0x00962738
 extern TERRSURFACE_s LayerTypes[17];
 extern f32 FRAMETIME;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
@@ -303,7 +279,6 @@ void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
                                        NUMTX *particle_orientation);
 void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 a, i16 b, i16 c);
 
-// FUNCTION: LEGOBATMAN 0x00439850
 void FUN_00439850(char *obj) {
   char *world = (char *)WorldInfo_CurrentlyActive();
   if (*(i8 *)(obj + 0x257) != 0 || *(i8 *)(obj + 0x9db) == 0x2b) {
@@ -378,7 +353,6 @@ void FUN_00439850(char *obj) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00439bf0
 void FUN_00439bf0(SplashObjView *obj, nuvec_s *pos, i32 flag) {
   f32 diff = obj->f220 - obj->f21c;
   i32 c = diff >= 0.0f && diff < obj->f1e0 * 0.6666666865348816;
@@ -398,7 +372,6 @@ void FUN_005cfc30(struct Unk5cfc30Obj *obj, nuvec_s *start, nuvec_s *end);
 EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
                         GameObject_s *object, i32 effect, i32 flags, i32 b);
 
-// FUNCTION: LEGOBATMAN 0x00439d10
 void FUN_00439d10(char *obj) {
   f32 pos[3];
   f32 radius;
@@ -427,7 +400,6 @@ void FUN_00439d10(char *obj) {
 
 void PlayFootStepSfx(GameObject_s *object_);
 
-// FUNCTION: LEGOBATMAN 0x00439de0
 void FUN_00439de0(i32 unused, GameObject_s **object) {
   PlayFootStepSfx(*object);
 }
@@ -445,7 +417,6 @@ void NuMtlUpdate(numtl_s *mtl);
 void NuMtlDestroy(struct MtlFlags *material);
 int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
 
-// FUNCTION: LEGOBATMAN 0x00439e00
 void InitRippleMtl(char *name, MtlView439e00 **out, variptr_u *buf,
                    void **tex) {
   i32 *cursor = (i32 *)buf;
@@ -473,7 +444,6 @@ void InitRippleMtl(char *name, MtlView439e00 **out, variptr_u *buf,
   *out = NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x00439f80
 void BuildRippleMtx(numtx_s *matrix, nuvec_s *normal, nuvec_s *position, u16,
                     u16) {
   FindAnglesXY(normal, NULL, NULL);
@@ -513,7 +483,6 @@ struct World0043a110 {
     i32 ripple_effect_of_type[2];
   };
 };
-// GLOBAL: LEGOBATMAN 0x00aca588
 extern i32 g_unk00aca588;
 extern "C" f32 NuFsqrt(f32 f);
 void PlaySfx(char *name, struct nuvec_s *position);
@@ -525,7 +494,6 @@ void AddRipple(struct RIPPLE_SET *set, NUMTX *matrix, f32 size, f32 growth,
 
 static void Unk_0043a810(void);
 
-// FUNCTION: LEGOBATMAN 0x0043a110
 void AddSurfaceRipples(GameObject_s *obj) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
@@ -657,7 +625,5 @@ void AddSurfaceRipples(GameObject_s *obj) {
 #undef RIPPLE_WORLD
 }
 
-// FUNCTION: LEGOBATMAN 0x0043a810
 static void Unk_0043a810(void) {}
-// GLOBAL: LEGOBATMAN 0x00966a78
 extern u16 *g_unk00966a78;

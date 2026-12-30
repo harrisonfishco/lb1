@@ -29,37 +29,24 @@
 #include "worldinfo_unk.h"
 #include <string.h>
 
-// GLOBAL: LEGOBATMAN 0x00ab3648
 i32 HIGHGAMEOBJECT = 0;
-// GLOBAL: LEGOBATMAN 0x00ab364c
 GameObject_s *Obj = 0;
-// GLOBAL: LEGOBATMAN 0x00ab3650
 void (*g_unk00ab3650)(GameObject_s *object) = 0;
-// GLOBAL: LEGOBATMAN 0x00ab3654
 i32 (*LastSafePosExtraFn)(GameObject_s *object) = 0;
-// GLOBAL: LEGOBATMAN 0x00ab3658
 PLAYERPROGRESS PlayerProgress[8] = {0};
-// GLOBAL: LEGOBATMAN 0x00ab36f8
 i16 PlayerList[8] = {0};
-// GLOBAL: LEGOBATMAN 0x00ab3708
 f32 g_unk00ab3708 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ab370c
 f32 g_unk00ab370c = 0.0f;
 
-// FUNCTION: LEGOBATMAN 0x005be5b0
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x005be5d0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005be670
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005be680
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct APIOBJECTSYS_s;
 void APIObjectDestroyAll(APIOBJECTSYS_s *system);
 
 // from saga legoapi/items/base/game_object.cpp
-// FUNCTION: LEGOBATMAN 0x005be6a0
 void ClearGameObjects(APIOBJECTSYS_s *api_object_sys) {
   memset(Obj, 0, sizeof(GameObject_s) * 64);
   APIObjectDestroyAll(api_object_sys);
@@ -68,7 +55,6 @@ void ClearGameObjects(APIOBJECTSYS_s *api_object_sys) {
 
 // Recounts HIGHGAMEOBJECT (saga writes this loop inline in AddGameObject and
 // RemoveGameObject; both call it here).
-// FUNCTION: LEGOBATMAN 0x005be6d0
 void GameObjectsUnk005be6d0() {
   HIGHGAMEOBJECT = 0;
   for (i32 i = 0; i < 64; i++) {
@@ -84,7 +70,6 @@ void APIObjectDestroy(APIOBJECTSYS_s *system, APIOBJECT_s *object);
 
 // Same body as the Mac AddGameObject() (APIObjectCreate, the 0x1001 flags,
 // the 2000000 heights, the HIGHGAMEOBJECT recount).
-// FUNCTION: LEGOBATMAN 0x005be740
 GameObject_s *AddGameObject() {
   GameObject_s *object =
       (GameObject_s *)APIObjectCreate((APIOBJECTSYS_s *)WORLD->api_object_sys);
@@ -114,7 +99,6 @@ GameObject_s *AddGameObject() {
 extern "C" void rtlDynamicFree(int id);
 void DestroySnakeBody(GameObject_s *object);
 
-// FUNCTION: LEGOBATMAN 0x005be820
 void RemoveGameObject(GameObject_s *object, i32 unused) {
   if (object == NULL)
     return;
@@ -145,7 +129,6 @@ void RemoveGameObject(GameObject_s *object, i32 unused) {
   GameObjectsUnk005be6d0();
 }
 
-// FUNCTION: LEGOBATMAN 0x005be980
 void GameObjectDimensions(GameObject_s *object) {
   if (object->b15c1 > 0 && object->f11cc == 1.0f &&
       object->p54->game_character->shield_locator != -1 &&
@@ -163,7 +146,6 @@ void GameObjectDimensions(GameObject_s *object) {
     g_unk00ab3650(object);
 }
 
-// FUNCTION: LEGOBATMAN 0x005bea10
 void ScaleGameObject(GameObject_s *object) {
   if (object->b24c != -1 && WORLD->area != NULL)
     object->scaled_radius =
@@ -178,7 +160,6 @@ void ScaleGameObject(GameObject_s *object) {
 }
 
 // from saga legoapi/characters/motion/camera.cpp
-// FUNCTION: LEGOBATMAN 0x005beaa0
 void GetTopBot(GameObject_s *object) {
   CHARACTERDATA *character = object->p54;
   object->bottom1524 = character->bottom;
@@ -196,10 +177,8 @@ extern "C" void TerrainPlatGetMtx(i32 index, numtx_s **previous,
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 
-// GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 
-// FUNCTION: LEGOBATMAN 0x005beb00
 void SetToLastSafePos(GameObject_s *object) {
   nuvec_s position;
   if (object->safe_platform_id != -1) {
@@ -219,7 +198,6 @@ void SetToLastSafePos(GameObject_s *object) {
 }
 
 // from saga legoapi/characters/core/players.cpp
-// FUNCTION: LEGOBATMAN 0x005bebf0
 i32 UnderPlayerControl(GameObject_s *object) {
   if (object->b1fc & 0x80)
     return 1;
@@ -228,10 +206,8 @@ i32 UnderPlayerControl(GameObject_s *object) {
   return 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x0094176c
 extern CHARCONTEXTINFO *CInfo;
 
-// FUNCTION: LEGOBATMAN 0x005bec20
 GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
                              i32 alive_only, i32 vehicle_only,
                              i32 non_level_only) {
@@ -258,7 +234,6 @@ GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
 
 // saga legoapi/items/objects/gameobjects.cpp, without first_match (Mac
 // signature has 11 parameters)
-// FUNCTION: LEGOBATMAN 0x005bece0
 GameObject_s *FindNearestGameObject(nuvec_s *position, GameObject_s *exclude,
                                     u32 required_flags, f32 radius,
                                     f32 extra_radius, i32 animation,
@@ -326,7 +301,6 @@ GameObject_s *FindNearestGameObject(nuvec_s *position, GameObject_s *exclude,
   return nearest;
 }
 
-// FUNCTION: LEGOBATMAN 0x005bef30
 GameObject_s *FindNearestBoss(nuvec_s *position, f32 range,
                               GameObject_s *exclude) {
   range *= range;
@@ -347,7 +321,6 @@ GameObject_s *FindNearestBoss(nuvec_s *position, f32 range,
   return nearest;
 }
 
-// FUNCTION: LEGOBATMAN 0x005bf000
 i32 GameObjectNearFloor(GameObject_s *object, f32 height, f32 *distance) {
   if (!(height > 0.0f))
     height = 0.0f;
@@ -372,7 +345,6 @@ i32 GameObjectNearFloor(GameObject_s *object, f32 height, f32 *distance) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005bf0f0
 void GameObjectToCameraDistances() {
   nuvec_s camera = GameCam->position;
   GameObject_s *object = Obj;
@@ -389,16 +361,13 @@ void GameObjectToCameraDistances() {
 // volatile: every product reads FRAMETIME as the fmul/fadd memory operand
 // (GameObjectOrigin, UpdateLastSafePosition); a plain extern is CSE'd and
 // loaded first.
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 #define VOLATILE_FRAMETIME (*(volatile f32 *)&FRAMETIME)
 // A character-context id (saga LEGOCONTEXT_*; which one is not proven).
-// GLOBAL: LEGOBATMAN 0x00960494
 extern i32 g_unk00960494;
 
 // Mac order between GameObjectToCameraDistances and PortalGameObject; saga
 // body, but Batman's origin is always position + previous_velocity * dt.
-// FUNCTION: LEGOBATMAN 0x005bf1c0
 // All but two lines: `top` loads v80.y then fadds height; the original loads
 // height first (as it does for radius in collision_max.x/z). Swaps, locals,
 // chained stores, declaration order and later statements don't move it.
@@ -521,46 +490,27 @@ void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 i32 RotDiff(u16 current, u16 target);
 u16 SeekRot(u16 current, u16 target, f32 rate);
 
-// GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
-// GLOBAL: LEGOBATMAN 0x00aca580
 extern i32 g_unk00aca580;
-// GLOBAL: LEGOBATMAN 0x00aca588
 extern i32 g_unk00aca588;
-// GLOBAL: LEGOBATMAN 0x00960574
 extern i32 g_unk00960574;
-// GLOBAL: LEGOBATMAN 0x00960588
 extern i32 g_unk00960588;
-// GLOBAL: LEGOBATMAN 0x009604e0
 extern i32 g_unk009604e0;
-// GLOBAL: LEGOBATMAN 0x009604e4
 extern i32 g_unk009604e4;
-// GLOBAL: LEGOBATMAN 0x009604e8
 extern i32 g_unk009604e8;
-// GLOBAL: LEGOBATMAN 0x009604ec
 extern i32 g_unk009604ec;
-// GLOBAL: LEGOBATMAN 0x009604f0
 extern i32 g_unk009604f0;
-// GLOBAL: LEGOBATMAN 0x009604f4
 extern i32 g_unk009604f4;
-// GLOBAL: LEGOBATMAN 0x009604f8
 extern i32 g_unk009604f8;
-// GLOBAL: LEGOBATMAN 0x009618d0
 extern i16 g_unk009618d0;
-// GLOBAL: LEGOBATMAN 0x00961a88
 extern i16 g_unk00961a88;
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623b8
 extern struct TERRSURFACE_s SurfaceTypes[32];
-// GLOBAL: LEGOBATMAN 0x00aa0560
 extern u16 temp_xrot;
-// GLOBAL: LEGOBATMAN 0x00aa055c
 extern i16 temp_zrot;
-// GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 
 // from saga legoapi/items/base/game_object.cpp
-// FUNCTION: LEGOBATMAN 0x005bf600
 void GameObjectRotation(GameObject_s *object, i32 mode) {
   GAMECHARACTERDATA_s *game;
   u16 x;
@@ -856,7 +806,6 @@ struct nugscn_s;
 struct nuvec_s;
 i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *pos);
 
-// FUNCTION: LEGOBATMAN 0x005c02c0
 void PortalGameObject(GameObject_s *object, i32 enabled, i32 update_room,
                       i16 room, nugscn_s *scene) {
   if (enabled != 0) {
@@ -874,9 +823,7 @@ void PortalGameObject(GameObject_s *object, i32 enabled, i32 update_room,
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00ab3790
 extern nuvec_s plr_lastpos;
-// GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 
 void InitSurfaceInfo(GameObject_s *object);
@@ -885,7 +832,6 @@ void AISysGetCharacterPathPos(AISYS_s *system, GameObject_s *obj,
                               AIPACKET_s *packet, i32 checks, i32 ground);
 
 // Mac order between PortalGameObject and UpdateLastSafePosition; saga body.
-// FUNCTION: LEGOBATMAN 0x005c0340
 void SnapCreaturePos(GameObject_s *object, nuvec_s *position, i32 angle,
                      AIPATHINFO *path_info, i32 set_on_surface) {
   object->position = *position;
@@ -913,26 +859,16 @@ void SnapCreaturePos(GameObject_s *object, nuvec_s *position, i32 angle,
 
 // Batman's character-context ids (saga LEGOCONTEXT_*; which is which is not
 // proven).
-// GLOBAL: LEGOBATMAN 0x00960488
 extern i32 g_unk00960488;
-// GLOBAL: LEGOBATMAN 0x009604c0
 extern i32 g_unk009604c0;
-// GLOBAL: LEGOBATMAN 0x009604c4
 extern i32 g_unk009604c4;
-// GLOBAL: LEGOBATMAN 0x00960524
 extern i32 g_unk00960524;
-// GLOBAL: LEGOBATMAN 0x00960574
 extern i32 g_unk00960574;
 
-// GLOBAL: LEGOBATMAN 0x009623b8
 extern TERRSURFACE_s SurfaceTypes[32];
-// GLOBAL: LEGOBATMAN 0x00962738
 extern TERRSURFACE_s LayerTypes[17];
-// GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
-// GLOBAL: LEGOBATMAN 0x00aca578
 extern i32 BonusArea;
-// GLOBAL: LEGOBATMAN 0x00963244
 extern i32 LevSafePlatID[2];
 i32 NoLayerKill(GameObject_s *object);
 
@@ -949,7 +885,6 @@ i32 NoLayerKill(GameObject_s *object);
 
 // Mac order between SnapCreaturePos and GameObjectSetCanUse; saga body (saga
 // keeps it in move.cpp) with ClearLastSafeTakeoverSource inlined.
-// FUNCTION: LEGOBATMAN 0x005c04c0
 void UpdateLastSafePosition(GameObject_s *object) {
   object->flags1414 &= ~0x1000000;
   if (object->b257 == 0 &&
@@ -1051,7 +986,6 @@ done:
   object->flags1414 &= ~0x20;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c09c0
 void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action,
                          u8 action2, f32 parameter) {
   object->can_use_object = target;
@@ -1060,9 +994,7 @@ void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action,
   object->use_action2 = action2;
 }
 
-// GLOBAL: LEGOBATMAN 0x00aca8f8
 extern i32 g_unk00aca8f8;
-// GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 
 struct BTWorld_s;
@@ -1074,7 +1006,6 @@ i32 SpecialMove_VictimIgnoreAttacks(GameObject_s *object);
 // Mac order (GameObjectSetCanUse, GameObj_GetName, TargetGameObject,
 // GameObjectGetRealPos) and Mac signature (12 parameters); saga body with
 // Batman's bolt-type cones, a minimum range and a single-target mode.
-// FUNCTION: LEGOBATMAN 0x005c09f0
 GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position,
                                nuvec_s *direction, f32 radius,
                                f32 range_squared, u32 model_mask,
@@ -1196,7 +1127,6 @@ GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position,
   return best;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c0f30
 void GameObjectGetRealPos(GameObject_s *object, nuvec_s *position) {
   position->x = object->position.x;
   position->y = object->bottom1524 * object->scale + object->position.y +
@@ -1204,17 +1134,13 @@ void GameObjectGetRealPos(GameObject_s *object, nuvec_s *position) {
   position->z = object->position.z;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c0f70
 void SetFlicker(GameObject_s *object, float duration) {
   object->flicker_time = duration;
   object->flags1310 &= ~0x380000;
 }
 
-// GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **TTab;
-// GLOBAL: LEGOBATMAN 0x0095eb6c
 extern char *txt_UNKNOWN;
-// GLOBAL: LEGOBATMAN 0x00a9581c
 extern i16 *g_unk00a9581c;
 
 // The two weirdo character ids (saga's id_WEIRDO1/id_WEIRDO2).
@@ -1231,7 +1157,6 @@ i32 Text_GetMaxOverallStrings(void);
 
 // Both CDataList blocks are check-then-reload: name_id is re-read after
 // each test.
-// FUNCTION: LEGOBATMAN 0x005c0f90
 char *GameObj_GetName(i32 model, GameObject_s *object, char *buffer,
                       i32 use_file_name) {
   if (object != NULL) {

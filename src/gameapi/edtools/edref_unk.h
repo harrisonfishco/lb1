@@ -11,7 +11,6 @@
 struct EdControl;
 class EdStream;
 
-// GLOBAL: LEGOBATMAN 0x02a125cc
 extern MemoryManager *g_unk02a125cc;
 
 struct EdRef : public CSListLink<EdRef> { // links at 0x04

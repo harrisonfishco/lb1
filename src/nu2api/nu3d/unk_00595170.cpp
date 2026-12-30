@@ -7,17 +7,12 @@
 #include "nucamera.h"
 #include "nufmv_unk.h"
 
-// GLOBAL: LEGOBATMAN 0x00a946b8
 NUCAMERA g_unk00a946b8 = {0};
-// GLOBAL: LEGOBATMAN 0x00a94724
 u8 g_unk00a94724 = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00595080
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x005950a0
 static void NuPrim2DAddCLR(u32 c);
-// FUNCTION: LEGOBATMAN 0x00595110
 static void NuPrim2DAddUVInline(f32 u, f32 v);
 
 extern "C" void NuHeapDestroy(void *heap);
@@ -30,7 +25,6 @@ struct Unk595130Varip {
 union variptr_u;
 extern "C" void *NuHeapCreate(variptr_u *buffer, void *buffer_end, u32 size);
 
-// FUNCTION: LEGOBATMAN 0x00595130
 bool NuFmvBuffer::Init(Unk595130Varip *buf, char *end, i32 unused) {
   count = 0;
   start = buf->ptr;
@@ -43,23 +37,19 @@ bool NuFmvBuffer::Init(Unk595130Varip *buf, char *end, i32 unused) {
   return true;
 }
 
-// FUNCTION: LEGOBATMAN 0x00595170
 void NuFmvBuffer::Unlock() { NuHeapDestroy(heap); }
 
-// FUNCTION: LEGOBATMAN 0x00595180
 void *NuFmvBuffer::Alloc(i32 size, i32 align) {
   void *ptr = NuHeapAllocAligned(heap, size, align);
   count++;
   return ptr;
 }
 
-// FUNCTION: LEGOBATMAN 0x005951b0
 void NuFmvBuffer::Free(void *ptr) {
   count--;
   NuHeapFree(heap, ptr);
 }
 
-// FUNCTION: LEGOBATMAN 0x005951d0
 bool NuFmvStream::ReOpen(char const *name) { return false; }
 
 extern nucamera_s *NuCameraCreate(void);
@@ -75,7 +65,6 @@ void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
 void NuRndrEndScene(void);
 
-// FUNCTION: LEGOBATMAN 0x005951e0
 i32 NuFmvStream::DrawWipe(void *material, f32 x_scale, f32 y_scale, f32 alpha) {
   if (!g_unk00a94724) {
     NUCAMERA *cam = NuCameraCreate();

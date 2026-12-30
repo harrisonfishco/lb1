@@ -11,11 +11,9 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "nufpjmp_unk.h"
 
-// GLOBAL: LEGOBATMAN 0x00936284
 i32 g_unk00936284 = -1;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x0041cff0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 i32 NuFParGetWord(NUFPAR *parser);
@@ -30,7 +28,6 @@ struct CCState00628a70 {
 
 extern CCState00628a70 CCS;
 
-// FUNCTION: LEGOBATMAN 0x0041d020
 static void CC_variant(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0) {
     if (NuStrICmp(parser->word_buf, "off") == 0)
@@ -41,7 +38,6 @@ static void CC_variant(NUFPAR *parser) {
 }
 
 // keywords "security_guard" and "security_type"
-// FUNCTION: LEGOBATMAN 0x0041d090
 static void CC_security_guard(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0) {
     CCS.runtime->security_guard = SecurityDoor_FindTypeIX(parser->word_buf);
@@ -50,7 +46,6 @@ static void CC_security_guard(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0041d110
 static void CC_security_access(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0) {
     CCS.runtime->security_access = SecurityDoor_FindTypeIX(parser->word_buf);
@@ -59,7 +54,6 @@ static void CC_security_access(NUFPAR *parser) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00936288
 nufpcomjmp_s g_unk00936288[5] = {
     {"variant", (void (*)(NUFPAR *))CC_variant},
     {"security_type", (void (*)(NUFPAR *))CC_security_guard},
@@ -67,15 +61,11 @@ nufpcomjmp_s g_unk00936288[5] = {
     {"security_access", (void (*)(NUFPAR *))CC_security_access},
     {0, 0},
 };
-// GLOBAL: LEGOBATMAN 0x00936e38
 extern i32 g_unk00936e38;
-// GLOBAL: LEGOBATMAN 0x00936e34
 extern i32 g_unk00936e34;
-// GLOBAL: LEGOBATMAN 0x009c5a04
 extern i32 g_unk009c5a04;
 
 // Name from the Mac order (after CC_security_access); same shape there.
-// FUNCTION: LEGOBATMAN 0x0041d190
 i32 InitDefaultGame(void) {
   i32 ok = 0;
   if (g_unk00936e38 == 0) {

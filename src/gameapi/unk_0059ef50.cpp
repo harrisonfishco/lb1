@@ -33,23 +33,18 @@ extern VARIPTR permbuffer_end;
 extern VARIPTR permbuffer_base;
 
 extern VARIPTR permbuffer_ptr;
-// GLOBAL: LEGOBATMAN 0x00a958b8
 extern VARIPTR characterbuffer_base;
-// GLOBAL: LEGOBATMAN 0x00a958c0
 extern variptr_u characterbuffer_end;
 extern i32 CHARACTERBUFFERSIZE;
 
 extern VARIPTR permbuffer_ptr;
-// GLOBAL: LEGOBATMAN 0x00a95898
 extern i32 permbuffer_size;
-// GLOBAL: LEGOBATMAN 0x00a958bc
 extern variptr_u characterbuffer_ptr;
 
 extern VARIPTR superbuffer_ptr;
 extern VARIPTR superbuffer_base;
 
 typedef struct WORLDINFO_s WORLDINFO;
-// GLOBAL: LEGOBATMAN 0x00ab39e8
 extern WORLDINFO_s WorldInfo[2];
 extern VARIPTR editbuffer_end;
 extern i32 EDITBUFFERENDSIZE;
@@ -57,73 +52,46 @@ extern i32 EDITBUFFERENDSIZE;
 extern i32 g_unk009629c4;
 extern i32 g_unk00aca34c;
 
-// GLOBAL: LEGOBATMAN 0x00a958a4
 extern variptr_u permbuffer_ptr;
-// GLOBAL: LEGOBATMAN 0x00a958a8
 extern variptr_u permbuffer_end;
-// GLOBAL: LEGOBATMAN 0x00a958b8
 extern VARIPTR characterbuffer_base;
-// GLOBAL: LEGOBATMAN 0x00a958bc
 extern variptr_u characterbuffer_ptr;
-// GLOBAL: LEGOBATMAN 0x00a958c0
 extern variptr_u characterbuffer_end;
-// GLOBAL: LEGOBATMAN 0x00a958d0
 extern VARIPTR superbuffer_base;
-// GLOBAL: LEGOBATMAN 0x00a958d4
 extern VARIPTR superbuffer_ptr;
-// GLOBAL: LEGOBATMAN 0x00a958d8
 extern VARIPTR superbuffer_end;
-// GLOBAL: LEGOBATMAN 0x00a958dc
 extern VARIPTR editbuffer_end;
-// GLOBAL: LEGOBATMAN 0x00a958e0
 extern i32 EDITBUFFERENDSIZE;
-// GLOBAL: LEGOBATMAN 0x00a958a4
 variptr_u permbuffer_ptr = {0};
-// GLOBAL: LEGOBATMAN 0x00a958a8
 variptr_u permbuffer_end = {0};
 struct nugscn_s;
-// GLOBAL: LEGOBATMAN 0x00a958ac
 nugscn_s *things_scene = 0;
 struct nugscn_s;
-// GLOBAL: LEGOBATMAN 0x00a958b4
 nugscn_s *g_unk00a958b4 = 0;
-// GLOBAL: LEGOBATMAN 0x00a958b8
 VARIPTR characterbuffer_base = {0};
-// GLOBAL: LEGOBATMAN 0x00a958bc
 variptr_u characterbuffer_ptr = {0};
-// GLOBAL: LEGOBATMAN 0x00a958c0
 variptr_u characterbuffer_end = {0};
-// GLOBAL: LEGOBATMAN 0x00a958d0
 VARIPTR superbuffer_base = {0};
-// GLOBAL: LEGOBATMAN 0x00a958d4
 VARIPTR superbuffer_ptr = {0};
-// GLOBAL: LEGOBATMAN 0x00a958d8
 VARIPTR superbuffer_end = {0};
-// GLOBAL: LEGOBATMAN 0x00a958dc
 VARIPTR editbuffer_end = {0};
-// GLOBAL: LEGOBATMAN 0x00a958e0
 i32 EDITBUFFERENDSIZE = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x0059ef50
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// FUNCTION: LEGOBATMAN 0x0059ef70
 u32 FUN_0059ef70(void) {
   return (*(u32 *)&characterbuffer_end) - (*(u32 *)&characterbuffer_base);
 }
 
-// FUNCTION: LEGOBATMAN 0x0059ef80
 i32 FUN_0059ef80(void) { return CHARACTERBUFFERSIZE; }
 
 // from saga-pc legoapi/buffers.cpp
-// FUNCTION: LEGOBATMAN 0x0059ef90
 void StartPerm(void) {
   permbuffer_ptr.addr = permbuffer_base.addr;
   permbuffer_end.addr = superbuffer_end.addr;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059efb0
 void EndPerm(void) {
   u32 aligned = (permbuffer_ptr.addr + 3U) & ~3U;
   u32 world_start;
@@ -149,7 +117,6 @@ void EndPerm(void) {
   editbuffer_end.addr = superbuffer_end.addr - (u32)EDITBUFFERENDSIZE;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059f030
 void SetupWorldBuffers(i32 size, i32 mode) {
   if (size <= 0x100000) {
     size = 0x100000;
@@ -168,7 +135,6 @@ void SetupWorldBuffers(i32 size, i32 mode) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0059f0a0
 i32 FUN_0059f0a0(i32 force) {
   if (force == 0 && g_unk009629c4 != -1 && g_unk009629c4 == g_unk00aca34c) {
     return 0;

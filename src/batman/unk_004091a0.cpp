@@ -5,14 +5,10 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
-// FUNCTION: LEGOBATMAN 0x004091a0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// FUNCTION: LEGOBATMAN 0x004091d0
 int ReturnZero_004091d0(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x004091e0
 int ReturnZero_004091e0(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x004091f0
 void Unk004091f0(void) {}

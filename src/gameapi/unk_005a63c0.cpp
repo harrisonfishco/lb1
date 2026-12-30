@@ -38,16 +38,11 @@
 
 extern TECHNOTYPE *g_unk0095fa04;
 
-// GLOBAL: LEGOBATMAN 0x0095fb48
 TECHNOTYPE **g_unk0095fb48 = &g_unk0095fa04;
 
-// FUNCTION: LEGOBATMAN 0x005a63c0
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x005a63e0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005a6480
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005a6490
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct Unk5a6520Inner {
@@ -68,7 +63,6 @@ struct Unk5a64b0Entry {
   i16 sfx2;
 };
 
-// FUNCTION: LEGOBATMAN 0x005a64b0
 void FUN_005a64b0(Unk5a64b0Block *b) {
   if (b != 0 && b->entries != 0 && b->entries->f0 != 0) {
     (*(i32 *)&g_unk0095fb48) = (i32)b;
@@ -81,7 +75,6 @@ void FUN_005a64b0(Unk5a64b0Block *b) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a6520
 u8 Unk5a6520_TestBits(Unk5a6520Obj *obj, u8 mask) {
   if ((*(i32 *)&g_unk0095fb48) != 0 && obj != 0)
     return obj->inner->f12 & mask;
@@ -123,18 +116,12 @@ i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 void Unk_005a63b0(char *name);
 
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 current, i32 a);
-// GLOBAL: LEGOBATMAN 0x0095f72c
 extern u32 g_unk0095f72c;
-// GLOBAL: LEGOBATMAN 0x00960e00
 extern i32 g_unk00960e00;
-// GLOBAL: LEGOBATMAN 0x00a97dbc
 extern f32 g_unk00a97dbc[];
-// GLOBAL: LEGOBATMAN 0x0095f72c
 extern u32 g_unk0095f72c;
-// GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
 
-// FUNCTION: LEGOBATMAN 0x005a6550
 TECHNO *Technos_FindControllingTechno(GameObject_s *object) {
   if (object != 0) {
     for (i32 index = 0; index < WORLD->techno_count; ++index) {
@@ -146,7 +133,6 @@ TECHNO *Technos_FindControllingTechno(GameObject_s *object) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a65a0
 void *Technos_FindTgt(TechnoTarget_s *techno) {
   void *target;
   if (techno == 0)
@@ -215,14 +201,12 @@ void *Technos_FindTgt(TechnoTarget_s *techno) {
   }
   return 0;
 }
-// GLOBAL: LEGOBATMAN 0x0095ff24
 extern i32 obstacle_gizmotype_id;
 struct GIZOBSTACLE_s;
 void GizObstacle_SetTechnoControlled(GIZOBSTACLE_s *obstacle, f32 control);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 void Hint_SetComplete(i32 id);
 
-// FUNCTION: LEGOBATMAN 0x005a6750
 // Per-frame update of a techno's analogue control value (t+0x74) from the
 // controlling object's pad.
 void FUN_005a6750(char *t, char *o) {
@@ -336,9 +320,7 @@ void FUN_005a6750(char *t, char *o) {
 
 extern TECHNOTYPE g_unk0095fa08[2];
 
-// GLOBAL: LEGOBATMAN 0x0095fa04
 TECHNOTYPE *g_unk0095fa04 = g_unk0095fa08;
-// GLOBAL: LEGOBATMAN 0x0095fa08
 TECHNOTYPE g_unk0095fa08[2] = {{"Default",
                                 0,
                                 0,
@@ -355,12 +337,9 @@ TECHNOTYPE g_unk0095fa08[2] = {{"Default",
                                 0,
                                 -1,
                                 -1}};
-// GLOBAL: LEGOBATMAN 0x0095fb50
 static char *Techno_OutputNames[3] = {"Active", "Special Button Down",
                                       "Got Handle"};
-// GLOBAL: LEGOBATMAN 0x0095fb5c
 i32 techno_gizmotype_id = -1;
-// GLOBAL: LEGOBATMAN 0x00a97dbc
 f32 g_unk00a97dbc[2] = {0};
 
 typedef struct TECHNOPROGRESS_s {
@@ -372,7 +351,6 @@ typedef struct TECHNOPROGRESS_s {
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
-// GLOBAL: LEGOBATMAN 0x0095fb48
 extern TECHNOTYPE **g_unk0095fb48;
 
 extern "C" i32 EdFileReadInt(void);
@@ -408,9 +386,7 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 int qrand(void);
-// GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
-// GLOBAL: LEGOBATMAN 0x009f7a44
 extern "C" nuvec_s ShadNorm;
 extern "C" i32 DeletePlatinst(i32 index);
 
@@ -537,14 +513,12 @@ struct Unk5a73d0World {
   i32 count;
 };
 
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 
 f32 NuFmod(f32 a, f32 b);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *sp, numtx_s *mtx, f32 alpha);
 
-// GLOBAL: LEGOBATMAN 0x00ab364c
 extern GameObject_s *Obj;
 void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,
                       u16 z_rotation, f32 alpha, f32 scale, i32 object0,
@@ -683,15 +657,10 @@ struct Unk5a7970Ent {
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 struct nupad_s;
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
-// GLOBAL: LEGOBATMAN 0x0095f734
 extern u32 g_unk0095f734;
-// GLOBAL: LEGOBATMAN 0x00960550
 extern i32 g_unk00960550;
-// GLOBAL: LEGOBATMAN 0x00960dfc
 extern i32 g_unk00960dfc;
-// GLOBAL: LEGOBATMAN 0x00961acc
 extern i16 g_unk00961acc;
-// GLOBAL: LEGOBATMAN 0x00966624
 extern i32 g_unk00966624;
 
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
@@ -708,7 +677,6 @@ struct Unk0062c4c0Target *FUN_0062c4c0(struct Unk0062c4c0Obj *o);
 i32 ObjLandReady(GameObject_s *obj);
 bool IsUnk0062bf50Clear(struct Unk0062bf50 *p, i32 item);
 
-// GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
 struct TechnoHoldEffect {
   i32 id;
@@ -722,10 +690,8 @@ struct TechnoHoldWorld {
   u8 pad0[0x138];
   TechnoHoldEffects *effects; // 0x138
 };
-// GLOBAL: LEGOBATMAN 0x0095fb48
 extern TECHNOTYPE **g_unk0095fb48;
 
-// FUNCTION: LEGOBATMAN 0x005a6ae0
 static TECHNOTYPE *Techno_FindTypeUnk005a6ae0(char *name) {
   if (name != NULL && *g_unk0095fb48 != NULL) {
     for (TECHNOTYPE *type = *g_unk0095fb48; type != NULL && type->name != NULL;
@@ -737,7 +703,6 @@ static TECHNOTYPE *Techno_FindTypeUnk005a6ae0(char *name) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a6b20
 i32 Technos_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   char name[0x40];
@@ -793,7 +758,6 @@ i32 Technos_Load(void *world_ptr, void *unused) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a6d70
 void Techno_InitPickups(PickupWorld *world) {
   if (world->technos != NULL) {
     for (i32 i = 0; i < world->count; i++) {
@@ -806,7 +770,6 @@ void Techno_InitPickups(PickupWorld *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a6df0
 void *Technos_ReserveBufferSpace(WORLDINFO_s *world) {
   world->technos = NULL;
   world->techno_count = 0;
@@ -819,7 +782,6 @@ void *Technos_ReserveBufferSpace(WORLDINFO_s *world) {
   return world->technos;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a6e40
 static void FUN_005a6e40(TECHNO *t) {
   t->ground_position = *(nuvec_s *)((char *)t->type + 4);
   NuVecRotateY(&t->ground_position, &t->ground_position, (u16)t->s7c);
@@ -844,7 +806,6 @@ static void FUN_005a6e40(TECHNO *t) {
   NuMtxTranslate((numtx_s *)t, &t->position);
 }
 
-// FUNCTION: LEGOBATMAN 0x005a6f40
 void Techno_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo == NULL || gizmo->object == NULL) {
     return;
@@ -863,13 +824,11 @@ void Techno_SetVisibility(GIZMO *gizmo, i32 visible) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a6fe0
 void Techno_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo != NULL)
     ((TECHNO *)gizmo->object)->active = active != 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a7010
 void Technos_Reset(Unk5a7010World *world, i32 unused, u32 *mask) {
   if (world) {
     TECHNO *t = world->ents;
@@ -889,7 +848,6 @@ void Technos_Reset(Unk5a7010World *world, i32 unused, u32 *mask) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a70e0
 i32 GizTechno_CanUseTechno(GameObject_s *obj, TECHNO_s *techno_) {
   TechnoViewWorld *world = (TechnoViewWorld *)obj;
   TechnoViewTech *techno = (TechnoViewTech *)techno_;
@@ -907,7 +865,6 @@ i32 GizTechno_CanUseTechno(GameObject_s *obj, TECHNO_s *techno_) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a7140
 Unk5a7140Ent *FindNearestTechno(Unk5a7140World *world, f32 *pos,
                                 TechnoViewWorld *tw, f32 *out) {
   Unk5a7140Ent *res = 0;
@@ -936,7 +893,6 @@ Unk5a7140Ent *FindNearestTechno(Unk5a7140World *world, f32 *pos,
 }
 extern i32 LEGOCONTEXT_TECHNO;
 
-// FUNCTION: LEGOBATMAN 0x005a7210
 void Technos_EarlyUpdate(Unk5a7010World *world) {
   if (world && world->ents) {
     i32 i;
@@ -965,7 +921,6 @@ void Technos_EarlyUpdate(Unk5a7010World *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a7310
 // ent in ecx and index in eax: custom convention, reproduces only as a static
 // function with a caller in this file.
 static void FUN_005a7310(Unk5a73d0Ent *ent, i32 index, void *mtx) {
@@ -995,7 +950,6 @@ static void FUN_005a7310(Unk5a73d0Ent *ent, i32 index, void *mtx) {
   NuMtxTranslate((numtx_s *)mtx, &ent->p50);
 }
 
-// FUNCTION: LEGOBATMAN 0x005a73d0
 void Technos_Draw(Unk5a73d0World *world) {
   Unk5a73d0Ent *ent = world->ents;
   f32 mtx[16];
@@ -1053,7 +1007,6 @@ void Technos_Draw(Unk5a73d0World *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a7710
 i32 Technos_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world != NULL)
@@ -1061,7 +1014,6 @@ i32 Technos_GetMaxGizmos(void *world_ptr) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a7730
 void Technos_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_info,
                        void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_info;
@@ -1071,27 +1023,22 @@ void Technos_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_info,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a77a0
 char *Techno_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((TECHNO *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a77c0
 i32 Techno_GetNumOutputs(GIZMO *gizmo) { return 3; }
 
-// FUNCTION: LEGOBATMAN 0x005a77d0
 char *Techno_GetOutputName(GIZMO *gizmo, i32 output_index) {
   if ((u32)output_index <= 2)
     return Techno_OutputNames[output_index];
   return "Unknown";
 }
 
-// FUNCTION: LEGOBATMAN 0x005a77f0
 void *Technos_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(TECHNOPROGRESS));
 }
 
-// FUNCTION: LEGOBATMAN 0x005a7810
 void Technos_ClearProgress(void *world, void *progress_ptr) {
   TECHNOPROGRESS *progress = (TECHNOPROGRESS *)progress_ptr;
   if (progress != NULL) {
@@ -1101,7 +1048,6 @@ void Technos_ClearProgress(void *world, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a7830
 void Technos_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   TECHNOPROGRESS *progress = (TECHNOPROGRESS *)progress_ptr;
@@ -1125,14 +1071,12 @@ void Technos_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a78d0
 nuvec_s *Techno_GetPos(GIZMO *gizmo) {
   if (gizmo != NULL && gizmo->object != NULL)
     return &((TECHNO *)gizmo->object)->position;
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a78f0
 static void Unk5a78f0(Unk5a78f0Obj *obj) {
   if (obj && obj->b9db == LEGOCONTEXT_TECHNO) {
     Unk5a78f0Target *t = obj->target;
@@ -1153,7 +1097,6 @@ struct ANIMPACKET_s;
 f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 
-// FUNCTION: LEGOBATMAN 0x005a7970
 i32 FUN_005a7970(GameObject_s *obj, i32 anim, f32 *out) {
   if (LEGOCONTEXT_TECHNO != -1 &&
       obj->character_context == LEGOCONTEXT_TECHNO && obj->techno != 0 &&
@@ -1191,7 +1134,6 @@ i32 FUN_005a7970(GameObject_s *obj, i32 anim, f32 *out) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a7b30
 i32 Unk5a7b30(Unk5a7b30Obj *obj) {
   if (obj) {
     if (obj->target == 0) {
@@ -1220,15 +1162,12 @@ i32 Unk5a7b30(Unk5a7b30Obj *obj) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a7bb0
 u32 Techno_GetFlag25(TechnoFlagView *t) { return (t->flags >> 25) & 1; }
 
 i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 
-// GLOBAL: LEGOBATMAN 0x00960558
 extern i32 LEGOCONTEXT_TECHNO;
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 flags);
-// GLOBAL: LEGOBATMAN 0x00960df8
 extern i32 g_unk00960df8;
 
 struct ViewA_005a7d20 {
@@ -1289,16 +1228,12 @@ f32 AnimEndFrame(CHARACTERMODEL_s *model, i32 animation);
 u16 TurnRot(u16 current, u16 target, i32 rate, i32 *difference);
 unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *object);
 void *AddPulseGameMsg(void *position, f32 intensity);
-// GLOBAL: LEGOBATMAN 0x00ab3984
 extern GameObject_s *player2;
 
-// GLOBAL: LEGOBATMAN 0x00ab07f4
 extern GIZMOTYPES_s *gizmotypes;
-// GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
 struct GAMEPAD_s;
 
-// FUNCTION: LEGOBATMAN 0x005a7bd0
 i32 Techno_FindOperator(void *target, struct GAMEPAD_s **pad_,
                         GameObject_s **operator_object) {
   GAMEPAD_s **pad = (GAMEPAD_s **)pad_;
@@ -1327,7 +1262,6 @@ i32 Techno_FindOperator(void *target, struct GAMEPAD_s **pad_,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a7c80
 char *Unk_005a7c80(char *obj) {
   if (LEGOCONTEXT_TECHNO != -1 && obj) {
     char *o = *(char **)(obj + 0x70);
@@ -1338,7 +1272,6 @@ char *Unk_005a7c80(char *obj) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a7cc0
 i32 FUN_005a7cc0(TechnoSteerView *obj) {
   TechnoSteerView *t = obj->target;
   if (t != 0 && (*(u8 *)(*(char **)((char *)t + 0x78) + 0x12) & 0x80)) {
@@ -1355,7 +1288,6 @@ i32 FUN_005a7cc0(TechnoSteerView *obj) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a7d20
 void FUN_005a7d20(ViewA_005a7d20 *a, GameObject_s *b) {
   a->f8b |= 0x10;
   NewBuzzFrames(b->p112c->pad, 2, 0);
@@ -1365,7 +1297,6 @@ void FUN_005a7d20(ViewA_005a7d20 *a, GameObject_s *b) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a7d80
 i32 FUN_005a7d80(Unk5a7d80Obj *object) {
   if (object->f16 != 0) {
     return 0;
@@ -1384,7 +1315,6 @@ i32 FUN_005a7d80(Unk5a7d80Obj *object) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a7dd0
 void *FUN_005a7dd0(char *obj) {
   if (obj == 0) {
     return 0;
@@ -1404,7 +1334,6 @@ void *FUN_005a7dd0(char *obj) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a7e40
 void Technos_LateUpdate(TechnoArrayWorld_005a7e40 *world, void *unused,
                         f32 dt) {
   if (world == 0) {
@@ -1490,7 +1419,6 @@ void Technos_LateUpdate(TechnoArrayWorld_005a7e40 *world, void *unused,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a81a0
 i32 Techno_GetOutput(GIZMO_s *gizmo, i32 output, i32 unused) {
   if (gizmo && gizmo->object) {
     TechnoView_005a7bd0 *techno = (TechnoView_005a7bd0 *)gizmo->object;
@@ -1548,11 +1476,8 @@ i32 Techno_GetOutput(GIZMO_s *gizmo, i32 output, i32 unused) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a82d0
 ADDGIZMOTYPE *Technos_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x0095fc00
   static char *name = "Techno";
-  // GLOBAL: LEGOBATMAN 0x00a97dc8
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;
@@ -1594,7 +1519,6 @@ ADDGIZMOTYPE *Technos_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a8400
 void FUN_005a8400(TechnoHoldWorld *world, GameObject_s *player) {
   TECHNO_s *techno;
   nuvec_s delta;
@@ -1796,5 +1720,4 @@ void FUN_005a8400(TechnoHoldWorld *world, GameObject_s *player) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a8c80
 void Unk_005a8c80(void) {}

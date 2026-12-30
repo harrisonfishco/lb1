@@ -29,26 +29,16 @@
 
 extern SuitRouteList g_unk00965a68;
 
-// GLOBAL: LEGOBATMAN 0x00965a14
 SuitRouteList *g_itemTable = &g_unk00965a68;
-// GLOBAL: LEGOBATMAN 0x00965a18
 extern SuitRouteItemData g_unk00965a18[1];
-// GLOBAL: LEGOBATMAN 0x00965a68
 extern SuitRouteList g_unk00965a68;
-// GLOBAL: LEGOBATMAN 0x00966474
 extern i32 g_unk00966474;
-// GLOBAL: LEGOBATMAN 0x00966478
 extern i32 g_unk00966478;
-// GLOBAL: LEGOBATMAN 0x00ad0c0c
 i32 g_unk00ad0c0c = 0;
-// GLOBAL: LEGOBATMAN 0x00ad0c10
 u32 *g_unk00ad0c10 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad0c18
 nuhspecial_s snake_hspecials[3] = {0};
-// GLOBAL: LEGOBATMAN 0x00ad0c40
 SnakeBody_s snakebodies[4] = {0};
 
-// FUNCTION: LEGOBATMAN 0x006410f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct ItemTable {
@@ -64,12 +54,10 @@ struct Item {
   i16 id1;
   char pad4c[4];
 };
-// GLOBAL: LEGOBATMAN 0x00aca450
 extern u32 g_itemMask;
 
 extern i32 CharIDFromName(char *name);
 
-// FUNCTION: LEGOBATMAN 0x00641110
 void Unk_InitItemTable(char *items, i32 count) {
   if (items != 0 && count >= 1) {
     ((ItemTable *)g_itemTable)->items = items;
@@ -90,7 +78,6 @@ void Unk_InitItemTable(char *items, i32 count) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006411c0
 i32 Unk_FindItemIndex(char *item) {
   ItemTable *t = (ItemTable *)g_itemTable;
   i32 count = t->count;
@@ -108,7 +95,6 @@ i32 Unk_FindItemIndex(char *item) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006411f0
 char *Unk_FindItemByByte19(char key) {
   ItemTable *t = (ItemTable *)g_itemTable;
   i32 count = t->count;
@@ -127,7 +113,6 @@ char *Unk_FindItemByByte19(char key) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00641230
 char *Unk_FindItemByIdsMask(i32 id, u32 mask) {
   ItemTable *t = (ItemTable *)g_itemTable;
   for (i32 i = 0; i < t->count; i++) {
@@ -142,7 +127,6 @@ char *Unk_FindItemByIdsMask(i32 id, u32 mask) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006412a0
 char *Unk_FindItemByIds(i32 id) {
   ItemTable *t = (ItemTable *)g_itemTable;
   i32 i;
@@ -164,14 +148,12 @@ char *Unk_FindItemByIds(i32 id) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006412f0
 void Unk_006412f0(void) {
   g_itemMask = 0xffffffff;
   if (g_unk00ad0c10)
     *g_unk00ad0c10 = 0xffffffff;
 }
 
-// FUNCTION: LEGOBATMAN 0x00641310
 i32 Unk_ItemMaskTest(char *item) {
   i32 i = Unk_FindItemIndex(item);
   if (i < 0)
@@ -179,7 +161,6 @@ i32 Unk_ItemMaskTest(char *item) {
   return (g_itemMask & (1u << i)) != 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00641360
 char *Suits_CollectedFlags(u32 mask) {
   i32 i = 0;
   i32 count = ((ItemTable *)g_itemTable)->count;
@@ -198,13 +179,11 @@ char *Suits_CollectedFlags(u32 mask) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006413c0
 char *Unk_NextItem(char *obj) {
   return ((ItemTable *)g_itemTable)->items +
          ((*(u8 *)(obj + 0x4c) + 1) % ((ItemTable *)g_itemTable)->count) * 0x50;
 }
 
-// FUNCTION: LEGOBATMAN 0x006413e0
 char *Unk_FindItemByIdReverse(i32 id, i32 useMask) {
   ItemTable *t = (ItemTable *)g_itemTable;
   i32 i = t->count - 1;
@@ -227,7 +206,6 @@ void Hint_SetComplete(i32 id);
 extern i32 g_unk00960db0;
 extern i32 g_unk00960db4;
 
-// FUNCTION: LEGOBATMAN 0x00641450
 void FUN_00641450(GameObject_s *o) {
   if (o->flags1fc & 0x80) {
     if (g_unk00ad0c0c == 0) {
@@ -249,7 +227,6 @@ void FUN_00641450(GameObject_s *o) {
 struct GameObject_s;
 extern GameObject_s *Player[8];
 
-// FUNCTION: LEGOBATMAN 0x00641500
 static i32 FindPlayerWithMask(u32 mask) {
   for (i32 i = 0; i < 8; i++) {
     GameObject_s *p = (GameObject_s *)Player[i];
@@ -283,30 +260,18 @@ struct Unk641560Gizmo {
   char pada8[0x12c - 0xa8];
 };
 
-// GLOBAL: LEGOBATMAN 0x00960e6c
 extern i32 g_unk00960e6c;
-// GLOBAL: LEGOBATMAN 0x00960e70
 extern i32 g_unk00960e70;
-// GLOBAL: LEGOBATMAN 0x00960e74
 extern i32 g_unk00960e74;
-// GLOBAL: LEGOBATMAN 0x00960e78
 extern i32 g_unk00960e78;
-// GLOBAL: LEGOBATMAN 0x00960e7c
 extern i32 g_unk00960e7c;
-// GLOBAL: LEGOBATMAN 0x00960e80
 extern i32 g_unk00960e80;
-// GLOBAL: LEGOBATMAN 0x00960e84
 extern i32 g_unk00960e84;
-// GLOBAL: LEGOBATMAN 0x00960ecc
 extern i32 g_unk00960ecc;
-// GLOBAL: LEGOBATMAN 0x00960e68
 extern i32 g_unk00960e68;
-// GLOBAL: LEGOBATMAN 0x00960dbc
 extern i32 g_unk00960dbc;
-// GLOBAL: LEGOBATMAN 0x00936438
 extern i16 id_PENGUIN;
 
-// FUNCTION: LEGOBATMAN 0x00641560
 i32 FUN_00641560(i16 *id) {
   i32 count;
   char *world = (char *)WorldInfo_CurrentlyActive();

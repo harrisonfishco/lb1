@@ -22,7 +22,6 @@ typedef struct numtx_s {
   f32 m33;
 } NUMTX;
 
-// GLOBAL: LEGOBATMAN 0x009696f0
 extern NUMTX numtx_identity;
 
 // 0x692930: forwards its three stack args to the D3DXMatrixMultiply import

@@ -63,15 +63,10 @@
 */
 #define CHUNKSIZE 65536
 
-// SYNTHETIC: LEGOBATMAN 0x0053b310 _ov_header_fseek_wrap
 
-// SYNTHETIC: LEGOBATMAN 0x0053b330 vorbis_ftoi
 
-// SYNTHETIC: LEGOBATMAN 0x0053b340 vorbis_fpu_setround
 
-// SYNTHETIC: LEGOBATMAN 0x0053b350 vorbis_fpu_restore
 
-// FUNCTION: LEGOBATMAN 0x0053b360
 static long _get_data(OggVorbis_File *vf){
   errno=0;
   if(!(vf->callbacks.read_func))return(-1);
@@ -86,7 +81,6 @@ static long _get_data(OggVorbis_File *vf){
 }
 
 /* save a tiny smidge of verbosity to make the code more readable */
-// FUNCTION: LEGOBATMAN 0x0053b3d0
 static int _seek_helper(OggVorbis_File *vf,ogg_int64_t offset){
   if(vf->datasource){ 
     if(!(vf->callbacks.seek_func)||
@@ -114,7 +108,6 @@ static int _seek_helper(OggVorbis_File *vf,ogg_int64_t offset){
    return:   <0) did not find a page (OV_FALSE, OV_EOF, OV_EREAD)
               n) found a page at absolute offset n */
 
-// FUNCTION: LEGOBATMAN 0x0053b430
 static ogg_int64_t _get_next_page(OggVorbis_File *vf,ogg_page *og,
 				  ogg_int64_t boundary){
   if(boundary>0)boundary+=vf->offset;
@@ -153,7 +146,6 @@ static ogg_int64_t _get_next_page(OggVorbis_File *vf,ogg_page *og,
    backward search linkage.  no 'readp' as it will certainly have to
    read. */
 /* returns offset or OV_EREAD, OV_FAULT */
-// FUNCTION: LEGOBATMAN 0x0053b4e0
 static ogg_int64_t _get_prev_page(OggVorbis_File *vf,ogg_page *og){
   ogg_int64_t begin=vf->offset;
   ogg_int64_t end=begin;
@@ -191,7 +183,6 @@ static ogg_int64_t _get_prev_page(OggVorbis_File *vf,ogg_page *og){
   return(offset);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053b640
 static void _add_serialno(ogg_page *og,long **serialno_list, int *n){
   long s = ogg_page_serialno(og);
   (*n)++;
@@ -206,7 +197,6 @@ static void _add_serialno(ogg_page *og,long **serialno_list, int *n){
 }
 
 /* returns nonzero if found */
-// FUNCTION: LEGOBATMAN 0x0053b690
 static int _lookup_serialno(ogg_page *og, long *serialno_list, int n){
   long s = ogg_page_serialno(og);
 
@@ -221,7 +211,6 @@ static int _lookup_serialno(ogg_page *og, long *serialno_list, int n){
 
 /* start parsing pages at current offset, remembering all serial
    numbers.  Stop logging at first non-bos page */
-// FUNCTION: LEGOBATMAN 0x0053b6d0
 static int _get_serialnos(OggVorbis_File *vf, long **s, int *n){
   ogg_page og;
 
@@ -250,7 +239,6 @@ static int _get_serialnos(OggVorbis_File *vf, long **s, int *n){
    (has to begin by knowing the offset of the lb's initial page).
    Recurses for each link so it can alloc the link storage after
    finding them all, then unroll and fill the cache at the same time */
-// FUNCTION: LEGOBATMAN 0x0053b7f0
 static int _bisect_forward_serialno(OggVorbis_File *vf,
 				    ogg_int64_t begin,
 				    ogg_int64_t searched,
@@ -314,7 +302,6 @@ static int _bisect_forward_serialno(OggVorbis_File *vf,
 
 /* uses the local ogg_stream storage in vf; this is important for
    non-streaming input sources */
-// FUNCTION: LEGOBATMAN 0x0053bab0
 static int _fetch_headers(OggVorbis_File *vf,vorbis_info *vi,vorbis_comment *vc,
 			  long *serialno,ogg_page *og_ptr){
   ogg_page og;
@@ -430,7 +417,6 @@ static int _fetch_headers(OggVorbis_File *vf,vorbis_info *vi,vorbis_comment *vc,
    able to open and use damaged bitstreams as well as we can.  Just
    watch out for missing information for links in the OggVorbis_File
    struct */
-// FUNCTION: LEGOBATMAN 0x0053bce0
 static void _prefetch_all_headers(OggVorbis_File *vf, ogg_int64_t dataoffset){
   ogg_page og;
   int i;
@@ -547,7 +533,6 @@ static void _prefetch_all_headers(OggVorbis_File *vf, ogg_int64_t dataoffset){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0053c0e0
 static int _make_decode_ready(OggVorbis_File *vf){
   if(vf->ready_state>STREAMSET)return 0;
   if(vf->ready_state<STREAMSET)return OV_EFAULT;
@@ -565,7 +550,6 @@ static int _make_decode_ready(OggVorbis_File *vf){
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0053e7f0
 static int _open_seekable2(OggVorbis_File *vf){
   ogg_int64_t dataoffset=vf->offset,end;
   long *serialno_list=NULL;
@@ -607,7 +591,6 @@ static int _open_seekable2(OggVorbis_File *vf){
 }
 
 /* clear out the current logical bitstream decoder */ 
-// FUNCTION: LEGOBATMAN 0x0053c150
 static void _decode_clear(OggVorbis_File *vf){
   vorbis_dsp_clear(&vf->vd);
   vorbis_block_clear(&vf->vb);
@@ -625,7 +608,6 @@ static void _decode_clear(OggVorbis_File *vf){
 	    1) got a packet 
 */
 
-// FUNCTION: LEGOBATMAN 0x0053c180
 static int _fetch_and_process_packet(OggVorbis_File *vf,
 				     ogg_packet *op_in,
 				     int readp,
@@ -820,13 +802,11 @@ static int _fetch_and_process_packet(OggVorbis_File *vf,
 
 /* if, eg, 64 bit stdio is configured by default, this will build with
    fseek64 */
-// FUNCTION: LEGOBATMAN 0x0053c490
 static int _fseek64_wrap(FILE *f,ogg_int64_t off,int whence){
   if(f==NULL)return(-1);
   return fseek(f,off,whence);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053e920
 static int _ov_open1(void *f,OggVorbis_File *vf,char *initial,
 		     long ibytes, ov_callbacks callbacks){
   int offsettest=((f && callbacks.seek_func)?callbacks.seek_func(f,0,SEEK_CUR):-1);
@@ -868,7 +848,6 @@ static int _ov_open1(void *f,OggVorbis_File *vf,char *initial,
   return(ret);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053ea30
 static int _ov_open2(OggVorbis_File *vf){
   if(vf->ready_state != PARTOPEN) return OV_EINVAL;
   vf->ready_state=OPENED;
@@ -887,7 +866,6 @@ static int _ov_open2(OggVorbis_File *vf){
 
 
 /* clear out the OggVorbis_File struct */
-// FUNCTION: LEGOBATMAN 0x0053c4b0
 int ov_clear(OggVorbis_File *vf){
   if(vf){
     vorbis_block_clear(&vf->vb);
@@ -926,7 +904,6 @@ int ov_clear(OggVorbis_File *vf){
             0) OK
 */
 
-// FUNCTION: LEGOBATMAN 0x0053ea80
 int ov_open_callbacks(void *f,OggVorbis_File *vf,char *initial,long ibytes,
     ov_callbacks callbacks){
   int ret=_ov_open1(f,vf,initial,ibytes,callbacks);
@@ -934,7 +911,6 @@ int ov_open_callbacks(void *f,OggVorbis_File *vf,char *initial,long ibytes,
   return _ov_open2(vf);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053ead0
 int ov_open(FILE *f,OggVorbis_File *vf,char *initial,long ibytes){
   ov_callbacks callbacks = {
     (size_t (*)(void *, size_t, size_t, void *))  fread,
@@ -946,7 +922,6 @@ int ov_open(FILE *f,OggVorbis_File *vf,char *initial,long ibytes){
   return ov_open_callbacks((void *)f, vf, initial, ibytes, callbacks);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053eb20
 int ov_fopen(char *path,OggVorbis_File *vf){
   int ret;
   FILE *f = fopen(path,"rb");
@@ -961,7 +936,6 @@ int ov_fopen(char *path,OggVorbis_File *vf){
 /* cheap hack for game usage where downsampling is desirable; there's
    no need for SRC as we can just do it cheaply in libvorbis. */
  
-// FUNCTION: LEGOBATMAN 0x0053c5c0
 int ov_halfrate(OggVorbis_File *vf,int flag){
   int i;
   if(vf->vi==NULL)return OV_EINVAL;
@@ -982,7 +956,6 @@ int ov_halfrate(OggVorbis_File *vf,int flag){
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0053c650
 int ov_halfrate_p(OggVorbis_File *vf){
   if(vf->vi==NULL)return OV_EINVAL;
   return vorbis_synthesis_halfrate_p(vf->vi);
@@ -993,14 +966,12 @@ int ov_halfrate_p(OggVorbis_File *vf){
    seekability).  Use ov_test_open to finish opening the file, else
    ov_clear to close/free it. Same return codes as open. */
 
-// FUNCTION: LEGOBATMAN 0x0053eb70
 int ov_test_callbacks(void *f,OggVorbis_File *vf,char *initial,long ibytes,
     ov_callbacks callbacks)
 {
   return _ov_open1(f,vf,initial,ibytes,callbacks);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053ebb0
 int ov_test(FILE *f,OggVorbis_File *vf,char *initial,long ibytes){
   ov_callbacks callbacks = {
     (size_t (*)(void *, size_t, size_t, void *))  fread,
@@ -1012,20 +983,17 @@ int ov_test(FILE *f,OggVorbis_File *vf,char *initial,long ibytes){
   return ov_test_callbacks((void *)f, vf, initial, ibytes, callbacks);
 }
   
-// FUNCTION: LEGOBATMAN 0x0053ec00
 int ov_test_open(OggVorbis_File *vf){
   if(vf->ready_state!=PARTOPEN)return(OV_EINVAL);
   return _ov_open2(vf);
 }
 
 /* How many logical bitstreams in this physical bitstream? */
-// FUNCTION: LEGOBATMAN 0x0053c670
 long ov_streams(OggVorbis_File *vf){
   return vf->links;
 }
 
 /* Is the FILE * associated with vf seekable? */
-// FUNCTION: LEGOBATMAN 0x0053c680
 long ov_seekable(OggVorbis_File *vf){
   return vf->seekable;
 }
@@ -1039,7 +1007,6 @@ long ov_seekable(OggVorbis_File *vf){
    If you want the actual bitrate field settings, get them from the
    vorbis_info structs */
 
-// FUNCTION: LEGOBATMAN 0x0053ec20
 long ov_bitrate(OggVorbis_File *vf,int i){
   if(vf->ready_state<OPENED)return(OV_EINVAL);
   if(i>=vf->links)return(OV_EINVAL);
@@ -1082,7 +1049,6 @@ long ov_bitrate(OggVorbis_File *vf,int i){
    additional data to offer since last call (or at beginning of stream),
    EINVAL if stream is only partially open 
 */
-// FUNCTION: LEGOBATMAN 0x0053c690
 long ov_bitrate_instant(OggVorbis_File *vf){
   int link=(vf->seekable?vf->current_link:0);
   long ret;
@@ -1095,7 +1061,6 @@ long ov_bitrate_instant(OggVorbis_File *vf){
 }
 
 /* Guess */
-// FUNCTION: LEGOBATMAN 0x0053c6f0
 long ov_serialnumber(OggVorbis_File *vf,int i){
   if(i>=vf->links)return(ov_serialnumber(vf,vf->links-1));
   if(!vf->seekable && i>=0)return(ov_serialnumber(vf,-1));
@@ -1111,7 +1076,6 @@ long ov_serialnumber(OggVorbis_File *vf,int i){
 	    OV_EINVAL if the stream is not seekable (we can't know the length)
 	    or if stream is only partially open
 */
-// FUNCTION: LEGOBATMAN 0x0053c730
 ogg_int64_t ov_raw_total(OggVorbis_File *vf,int i){
   if(vf->ready_state<OPENED)return(OV_EINVAL);
   if(!vf->seekable || i>=vf->links)return(OV_EINVAL);
@@ -1131,7 +1095,6 @@ ogg_int64_t ov_raw_total(OggVorbis_File *vf,int i){
 	    OV_EINVAL if the stream is not seekable (we can't know the
 	    length) or only partially open 
 */
-// FUNCTION: LEGOBATMAN 0x0053c7a0
 ogg_int64_t ov_pcm_total(OggVorbis_File *vf,int i){
   if(vf->ready_state<OPENED)return(OV_EINVAL);
   if(!vf->seekable || i>=vf->links)return(OV_EINVAL);
@@ -1151,7 +1114,6 @@ ogg_int64_t ov_pcm_total(OggVorbis_File *vf,int i){
 	    OV_EINVAL if the stream is not seekable (we can't know the
 	    length) or only partially open 
 */
-// FUNCTION: LEGOBATMAN 0x0053c810
 double ov_time_total(OggVorbis_File *vf,int i){
   if(vf->ready_state<OPENED)return(OV_EINVAL);
   if(!vf->seekable || i>=vf->links)return(OV_EINVAL);
@@ -1173,7 +1135,6 @@ double ov_time_total(OggVorbis_File *vf,int i){
 
    returns zero on success, nonzero on failure */
 
-// FUNCTION: LEGOBATMAN 0x0053c890
 int ov_raw_seek(OggVorbis_File *vf,ogg_int64_t pos){
   ogg_stream_state work_os;
   int ret;
@@ -1331,7 +1292,6 @@ int ov_raw_seek(OggVorbis_File *vf,ogg_int64_t pos){
    Seek to the last [granule marked] page preceeding the specified pos
    location, such that decoding past the returned point will quickly
    arrive at the requested position. */
-// FUNCTION: LEGOBATMAN 0x0053cc00
 int ov_pcm_seek_page(OggVorbis_File *vf,ogg_int64_t pos){
   int link=-1;
   ogg_int64_t result=0;
@@ -1515,7 +1475,6 @@ int ov_pcm_seek_page(OggVorbis_File *vf,ogg_int64_t pos){
 /* seek to a sample offset relative to the decompressed pcm stream 
    returns zero on success, nonzero on failure */
 
-// FUNCTION: LEGOBATMAN 0x0053d360
 int ov_pcm_seek(OggVorbis_File *vf,ogg_int64_t pos){
   int thisblock,lastblock=0;
   int ret=ov_pcm_seek_page(vf,pos);
@@ -1611,7 +1570,6 @@ int ov_pcm_seek(OggVorbis_File *vf,ogg_int64_t pos){
 
 /* seek to a playback time relative to the decompressed pcm stream 
    returns zero on success, nonzero on failure */
-// FUNCTION: LEGOBATMAN 0x0053d650
 int ov_time_seek(OggVorbis_File *vf,double seconds){
   /* translate time to PCM position and call ov_pcm_seek */
 
@@ -1642,7 +1600,6 @@ int ov_time_seek(OggVorbis_File *vf,double seconds){
 
 /* page-granularity version of ov_time_seek 
    returns zero on success, nonzero on failure */
-// FUNCTION: LEGOBATMAN 0x0053d740
 int ov_time_seek_page(OggVorbis_File *vf,double seconds){
   /* translate time to PCM position and call ov_pcm_seek */
 
@@ -1673,21 +1630,18 @@ int ov_time_seek_page(OggVorbis_File *vf,double seconds){
 
 /* tell the current stream offset cursor.  Note that seek followed by
    tell will likely not give the set offset due to caching */
-// FUNCTION: LEGOBATMAN 0x0053d830
 ogg_int64_t ov_raw_tell(OggVorbis_File *vf){
   if(vf->ready_state<OPENED)return(OV_EINVAL);
   return(vf->offset);
 }
 
 /* return PCM offset (sample) of next PCM sample to be read */
-// FUNCTION: LEGOBATMAN 0x0053d850
 ogg_int64_t ov_pcm_tell(OggVorbis_File *vf){
   if(vf->ready_state<OPENED)return(OV_EINVAL);
   return(vf->pcm_offset);
 }
 
 /* return time offset (seconds) of next PCM sample to be read */
-// FUNCTION: LEGOBATMAN 0x0053d870
 double ov_time_tell(OggVorbis_File *vf){
   int link=0;
   ogg_int64_t pcm_total=0;
@@ -1717,7 +1671,6 @@ double ov_time_tell(OggVorbis_File *vf){
     current bitstream.  NULL in the case that the machine is not
     initialized */
 
-// FUNCTION: LEGOBATMAN 0x0053d950
 vorbis_info *ov_info(OggVorbis_File *vf,int link){
   if(vf->seekable){
     if(link<0)
@@ -1736,7 +1689,6 @@ vorbis_info *ov_info(OggVorbis_File *vf,int link){
 }
 
 /* grr, strong typing, grr, no templates/inheritence, grr */
-// FUNCTION: LEGOBATMAN 0x0053d980
 vorbis_comment *ov_comment(OggVorbis_File *vf,int link){
   if(vf->seekable){
     if(link<0)
@@ -1754,7 +1706,6 @@ vorbis_comment *ov_comment(OggVorbis_File *vf,int link){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0053d9b0
 static int host_is_big_endian() {
   ogg_int32_t pattern = 0xfeedface; /* deadbeef */
   unsigned char *bytewise = (unsigned char *)&pattern;
@@ -1793,7 +1744,6 @@ static int host_is_big_endian() {
 
 	    *section) set to the logical bitstream number */
 
-// FUNCTION: LEGOBATMAN 0x0053d9c0
 long ov_read(OggVorbis_File *vf,char *buffer,int length,
 		    int bigendianp,int word,int sgned,int *bitstream){
   int i,j;
@@ -1939,7 +1889,6 @@ long ov_read(OggVorbis_File *vf,char *buffer,int length,
 
 
 
-// FUNCTION: LEGOBATMAN 0x0053dd20
 long ov_read_float(OggVorbis_File *vf,float ***pcm_channels,int length,
 		   int *bitstream){
 
@@ -1974,7 +1923,6 @@ extern float *vorbis_window(vorbis_dsp_state *v,int W);
 extern void _analysis_output_always(char *base,int i,float *v,int n,int bark,int dB,
 			     ogg_int64_t off);
 
-// FUNCTION: LEGOBATMAN 0x0053ddc0
 static void _ov_splice(float **pcm,float **lappcm,
 		       int n1, int n2,
 		       int ch1, int ch2,
@@ -2011,7 +1959,6 @@ static void _ov_splice(float **pcm,float **lappcm,
 }
 		
 /* make sure vf is INITSET */
-// FUNCTION: LEGOBATMAN 0x0053e060
 static int _ov_initset(OggVorbis_File *vf){
   while(1){
     if(vf->ready_state==INITSET)break;
@@ -2027,7 +1974,6 @@ static int _ov_initset(OggVorbis_File *vf){
 /* make sure vf is INITSET and that we have a primed buffer; if
    we're crosslapping at a stream section boundary, this also makes
    sure we're sanity checking against the right stream information */
-// FUNCTION: LEGOBATMAN 0x0053e090
 static int _ov_initprime(OggVorbis_File *vf){
   vorbis_dsp_state *vd=&vf->vd;
   while(1){
@@ -2046,7 +1992,6 @@ static int _ov_initprime(OggVorbis_File *vf){
 /* grab enough data for lapping from vf; this may be in the form of
    unreturned, already-decoded pcm, remaining PCM we will need to
    decode, or synthetic postextrapolation from last packets. */
-// FUNCTION: LEGOBATMAN 0x0053e0d0
 static void _ov_getlap(OggVorbis_File *vf,vorbis_info *vi,vorbis_dsp_state *vd,
 		       float **lappcm,int lapsize){
   int lapcount=0,i;
@@ -2087,7 +2032,6 @@ static void _ov_getlap(OggVorbis_File *vf,vorbis_info *vi,vorbis_dsp_state *vd,
 
 /* this sets up crosslapping of a sample by using trailing data from
    sample 1 and lapping it into the windowing buffer of sample 2 */
-// FUNCTION: LEGOBATMAN 0x0053e240
 int ov_crosslap(OggVorbis_File *vf1, OggVorbis_File *vf2){
   vorbis_info *vi1,*vi2;
   float **lappcm;
@@ -2138,7 +2082,6 @@ int ov_crosslap(OggVorbis_File *vf1, OggVorbis_File *vf2){
   return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053e430
 static int _ov_64_seek_lap(OggVorbis_File *vf,ogg_int64_t pos,
 			   int (*localseek)(OggVorbis_File *,ogg_int64_t)){
   vorbis_info *vi;
@@ -2188,22 +2131,18 @@ static int _ov_64_seek_lap(OggVorbis_File *vf,ogg_int64_t pos,
   return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053e5c0
 int ov_raw_seek_lap(OggVorbis_File *vf,ogg_int64_t pos){
   return _ov_64_seek_lap(vf,pos,ov_raw_seek);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053e5e0
 int ov_pcm_seek_lap(OggVorbis_File *vf,ogg_int64_t pos){
   return _ov_64_seek_lap(vf,pos,ov_pcm_seek);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053e600
 int ov_pcm_seek_page_lap(OggVorbis_File *vf,ogg_int64_t pos){
   return _ov_64_seek_lap(vf,pos,ov_pcm_seek_page);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053e620
 static int _ov_d_seek_lap(OggVorbis_File *vf,double pos,
 			   int (*localseek)(OggVorbis_File *,double)){
   vorbis_info *vi;
@@ -2253,12 +2192,10 @@ static int _ov_d_seek_lap(OggVorbis_File *vf,double pos,
   return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053e7b0
 int ov_time_seek_lap(OggVorbis_File *vf,double pos){
   return _ov_d_seek_lap(vf,pos,ov_time_seek);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053e7d0
 int ov_time_seek_page_lap(OggVorbis_File *vf,double pos){
   return _ov_d_seek_lap(vf,pos,ov_time_seek_page);
 }

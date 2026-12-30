@@ -100,7 +100,6 @@ struct CD3DCoreGrab { // size 0x754
   __declspec(noinline) ~CD3DCoreGrab();
 };
 
-// GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
 
 typedef float f32;

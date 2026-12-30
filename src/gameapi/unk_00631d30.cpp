@@ -21,18 +21,12 @@ typedef struct shove_system_s { // size 0x184
   i32 count;                    // 0x180
 } SHOVE_SYSTEM;
 
-// GLOBAL: LEGOBATMAN 0x00965124
 f32 ShoveMaximumSpeed = 2.0f;
-// GLOBAL: LEGOBATMAN 0x00965128
 f32 ShoveMaximumPenetration = 0.1f;
-// GLOBAL: LEGOBATMAN 0x0096512c
 f32 ShoveCollisionExpansion = 0.1f;
-// GLOBAL: LEGOBATMAN 0x00acd818
 static SHOVE_SYSTEM ShoveSystem = {0};
 
-// FUNCTION: LEGOBATMAN 0x00631d30
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x00631d50
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
@@ -41,11 +35,9 @@ void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, float *radius);
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
-// FUNCTION: LEGOBATMAN 0x00631d70
 void ResetShoveSystem(void) { ShoveSystem.count = 0; }
 
 // from saga-pc legoapi/shovesys.cpp
-// FUNCTION: LEGOBATMAN 0x00631d80
 void AddShoveObject(nuhspecial_s *special, i16 platform_id) {
   NUMTX *matrix;
   if (NuSpecialExistsFn(special) && ShoveSystem.count < 16) {
@@ -70,7 +62,6 @@ i32 BoundingBoxToLine(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix,
 // GameObject_s fields that gameobject_unk.h does not name yet.
 
 // from saga-pc legoapi/shovesys.cpp
-// FUNCTION: LEGOBATMAN 0x00631e10
 void ShoveSystemCheckGameObject(GameObject_s *game_object) {
   GameObject_s *object = (GameObject_s *)game_object;
   f32 best_penetration = 0.0f;

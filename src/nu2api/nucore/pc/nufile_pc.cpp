@@ -25,9 +25,7 @@ struct NUFILEDEVICE {
 };
 extern NUFILEDEVICE g_unk0099f4a0;
 
-// GLOBAL: LEGOBATMAN 0x0099f6d4
 NUFILEDEVICE *nudir_default_device = &g_unk0099f4a0;
-// GLOBAL: LEGOBATMAN 0x0099f6f0
 HANDLE g_nuPSFileHandles[33] = {
     INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
     INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
@@ -42,9 +40,7 @@ HANDLE g_nuPSFileHandles[33] = {
     INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
 };
 // LockCount of a freshly initialised section.
-// GLOBAL: LEGOBATMAN 0x0099f774
 LONG g_nuCritSecUnlocked = -1;
-// GLOBAL: LEGOBATMAN 0x0099f820
 volatile i32 g_nuPSFileCritSec = -1; // -1 until the first open
 // --- NuThread ---------------------------------------------------------------
 
@@ -78,32 +74,20 @@ struct NUSYSDIRENTRY_s {
   u8 pad28[0x40 - 0x28];
   char name[MAX_PATH]; // 0x40
 };
-// GLOBAL: LEGOBATMAN 0x00b03970
 HANDLE nusysdir_handles[16] = {0};
-// GLOBAL: LEGOBATMAN 0x00b039b0
 LARGE_INTEGER g_nuTimeFrequency = {0};
-// GLOBAL: LEGOBATMAN 0x00b039b8
 volatile CRITICAL_SECTION g_nuCritSecs[12] = {0};
-// GLOBAL: LEGOBATMAN 0x00b03c70
 extern WIN32_FIND_DATAA nusysdir_finddata[16];
 
-// GLOBAL: LEGOBATMAN 0x00b058d4
 static int g_nuFileEarlyInit = 0;
-// GLOBAL: LEGOBATMAN 0x00b058d8
 i32 nusysdir_count = 0;
-// GLOBAL: LEGOBATMAN 0x00b058dc
 volatile i32 g_nuCritSecCount = 0;
-// GLOBAL: LEGOBATMAN 0x00b058e0
 char *nusysdir_names[16] = {0};
-// GLOBAL: LEGOBATMAN 0x00b05920
 u8 g_nuThreadUsed[16] = {0};
-// GLOBAL: LEGOBATMAN 0x00b05930
 int bgProcInitialised = 0;
 
-// GLOBAL: LEGOBATMAN 0x00b05478
 extern CRITICAL_SECTION g_nuFileCritSec;
 
-// FUNCTION: LEGOBATMAN 0x006e3050
 void NuFileInitEarly(void) {
   if (!g_nuFileEarlyInit) {
     InitializeCriticalSection(&g_nuFileCritSec);
@@ -113,7 +97,6 @@ void NuFileInitEarly(void) {
 
 int NuFileExistQuiet(char *name);
 
-// FUNCTION: LEGOBATMAN 0x006e3070
 int NuFileExists(char *name) { return NuFileExistQuiet(name); }
 
 // saga NUFILE_DEVICE
@@ -133,7 +116,6 @@ int NuStrNICmp(const char *a, const char *b, int n);
 void NuFileUpCase(struct NUFILEDEVICE *device, char *filepath);
 void NuFileReldirFix(struct NUFILEDEVICE *device, char *path);
 
-// FUNCTION: LEGOBATMAN 0x006e3080
 i32 DEV_FormatName(nudev_s *device, char *formatted_name, char *path,
                    i32 buf_size) {
   char buf[512];
@@ -166,31 +148,25 @@ i32 DEV_FormatName(nudev_s *device, char *formatted_name, char *path,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e31d0
 i32 DEVCDDVDROM_Interrogate(nudev_s *dev) {
   dev->present = 1;
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e31e0
 i32 DEVHOST_Interrogate(nudev_s *dev) {
   dev->present = 1;
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e31f0
 i32 DEVMEMORYCARD_Interrogate(nudev_s *dev) {
   dev->present = 1;
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e3200
 void NuFileSetBadGameDisc(void) {}
 
-// FUNCTION: LEGOBATMAN 0x006e3210
 i32 NuFileCheckBadGameDiscStatus(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x006e3220
 i32 getpointer(void) {
   i32 i;
   for (i = 0; i < 64; i++) {
@@ -200,21 +176,18 @@ i32 getpointer(void) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e3240
 i32 NuPSFileClose(i32 fh) {
   BOOL ok = CloseHandle(g_nuPSFileHandles[fh]);
   g_nuPSFileHandles[fh] = INVALID_HANDLE_VALUE;
   return ok == FALSE;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e3270
 i32 NuPSFileRead(i32 fh, void *buf, i32 size) {
   DWORD read = 0;
   ReadFile(g_nuPSFileHandles[fh], buf, size, &read, NULL);
   return read;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e32b0
 i32 NuPSFileWrite(i32 fh, void *buf, i32 size) {
   DWORD written = 0;
   if (WriteFile(g_nuPSFileHandles[fh], buf, size, &written, NULL))
@@ -222,7 +195,6 @@ i32 NuPSFileWrite(i32 fh, void *buf, i32 size) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e32f0
 __int64 NuPSFileLSeek(i32 fh, __int64 offset, i32 whence) {
   LARGE_INTEGER dist;
   LARGE_INTEGER pos;
@@ -249,25 +221,20 @@ __int64 NuPSFileLSeek(i32 fh, __int64 offset, i32 whence) {
 // Mac order after NuPSFileLSeek: NuPSFileInitDevices, NuFileSetAppDirectory,
 // NuFileGetAppDirectory, NuFileRename.
 
-// FUNCTION: LEGOBATMAN 0x006e3360
 void NuPSFileInitDevices(i32 unused0, i32 unused1, i32 unused2) {}
 
-// GLOBAL: LEGOBATMAN 0x00b03ad8
 extern "C" char g_nuFileAppDirectory[256];
 
 extern "C" char *strcpy(char *dst, const char *src);
 #pragma intrinsic(strcpy)
 
-// FUNCTION: LEGOBATMAN 0x006e3370
 void NuFileSetAppDirectory(char *dir) { strcpy(g_nuFileAppDirectory, dir); }
 
-// FUNCTION: LEGOBATMAN 0x006e3390
 void NuFileGetAppDirectory(char *dir) { strcpy(dir, g_nuFileAppDirectory); }
 
 // Expands a file name through the device layer (dst, src, size).
 i32 NuFileFormatName(char *dst, char *src, i32 size);
 
-// FUNCTION: LEGOBATMAN 0x006e33b0
 void NuFileRename(char *to, char *from) {
   char new_name[256];
   char old_name[256];
@@ -278,7 +245,6 @@ void NuFileRename(char *to, char *from) {
   MoveFileA(old_name, new_name);
 }
 
-// FUNCTION: LEGOBATMAN 0x006e3430
 i32 NuSysDirOpen(char *path) {
   char buf[200];
   i32 i;
@@ -310,7 +276,6 @@ i32 NuSysDirOpen(char *path) {
   return i;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e3610
 i32 NuSysDirClose(i32 dir) {
   NuMemFreeFn(nusysdir_names[dir],
               SOURCE_DIR "\\nu2api\\nucore\\pc\\nufile_pc.cpp", 0x23e);
@@ -320,7 +285,6 @@ i32 NuSysDirClose(i32 dir) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e3660
 i32 NuSysDirRead(i32 dir, NUSYSDIRENTRY_s *entry) {
   FILETIME local;
   SYSTEMTIME st;
@@ -390,7 +354,6 @@ struct NUFILEDIRENTRY_s {
   char name[MAX_PATH];     // 0x18
 };
 
-// FUNCTION: LEGOBATMAN 0x006e3820
 i32 NuFileCreateDir(char *path) {
   SECURITY_ATTRIBUTES sa;
 
@@ -400,7 +363,6 @@ i32 NuFileCreateDir(char *path) {
   return CreateDirectoryA(path, &sa);
 }
 
-// FUNCTION: LEGOBATMAN 0x006e3850
 i32 NuFileCreatePath(char *path) { return 0; }
 
 struct NuFileInfo {
@@ -421,7 +383,6 @@ struct NuFileInfo {
   char name[1];
 };
 
-// FUNCTION: LEGOBATMAN 0x006e3860
 i32 NuFileGetInfo(char *path, NuFileInfo *info) {
   WIN32_FILE_ATTRIBUTE_DATA attributes;
   SYSTEMTIME time;
@@ -453,14 +414,12 @@ i32 NuFileGetInfo(char *path, NuFileInfo *info) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e3940
 i32 NuFileDelete(char *path) { return DeleteFileA(path); }
 // volatile like the count: other threads change LockCount between two reads.
 // Section ids start at 1: the code's base, 0x00b039a0, is one element before
 // the array and inside nusysdir_handles. NuThreadCreateCriticalSection allows a
 // 13th section, which lands on g_nuFileAppDirectory.
 
-// FUNCTION: LEGOBATMAN 0x006e3950
 i32 NuThreadCreateCriticalSection(void) {
   if (g_nuCritSecCount <= 12) {
     g_nuCritSecCount++;
@@ -472,22 +431,18 @@ i32 NuThreadCreateCriticalSection(void) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e39a0
 void NuThreadDestroyCriticalSection(i32 cs) {}
 
-// FUNCTION: LEGOBATMAN 0x006e39b0
 void NuThreadCriticalSectionBegin(i32 cs) {
   if (cs >= 1 && cs <= 12)
     EnterCriticalSection((CRITICAL_SECTION *)&g_nuCritSecs[cs - 1]);
 }
 
-// FUNCTION: LEGOBATMAN 0x006e39d0
 void NuThreadCriticalSectionEnd(i32 cs) {
   if (cs >= 1 && cs <= 12)
     LeaveCriticalSection((CRITICAL_SECTION *)&g_nuCritSecs[cs - 1]);
 }
 
-// FUNCTION: LEGOBATMAN 0x006e39f0
 bool NuIsCriticalSectionLocked(i32 cs) {
   if (cs >= 1 && cs <= 12) {
     return g_nuCritSecs[cs - 1].LockCount != g_nuCritSecUnlocked;
@@ -500,16 +455,11 @@ struct nuthread_s {
   HANDLE signal;
 };
 
-// GLOBAL: LEGOBATMAN 0x00b03be0
 nuthread_s g_nuThreads[16] = {0};
-// GLOBAL: LEGOBATMAN 0x00b03c70
 WIN32_FIND_DATAA nusysdir_finddata[16] = {0};
-// GLOBAL: LEGOBATMAN 0x00b05478
 CRITICAL_SECTION g_nuFileCritSec = {0};
-// GLOBAL: LEGOBATMAN 0x00b05498
 LARGE_INTEGER g_nuTimeStart = {0};
 
-// FUNCTION: LEGOBATMAN 0x006e3a20
 i32 NuThreadCreate(LPTHREAD_START_ROUTINE func, void *param, i32 priority) {
   i32 i = -1;
   for (i32 j = 0; j < 16; j++) {
@@ -545,17 +495,14 @@ i32 NuThreadCreate(LPTHREAD_START_ROUTINE func, void *param, i32 priority) {
   return i;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e3ad0
 void NuThreadSignalSend(i32 thread) {
   ReleaseSemaphore(g_nuThreads[thread].signal, 1, NULL);
 }
 
-// FUNCTION: LEGOBATMAN 0x006e3af0
 void NuThreadSignalRecieve(i32 thread) {
   WaitForSingleObject(g_nuThreads[thread].signal, INFINITE);
 }
 
-// FUNCTION: LEGOBATMAN 0x006e3b10
 void NuThreadSignalRecieveTimeout(i32 thread, i32 timeout) {
   WaitForSingleObject(g_nuThreads[thread].signal, timeout);
 }
@@ -563,7 +510,6 @@ void NuThreadSignalRecieveTimeout(i32 thread, i32 timeout) {
 void NuTimeGet(NUTIME *t);
 float NuTimeSeconds(NUTIME *t);
 
-// FUNCTION: LEGOBATMAN 0x006e3b30
 extern "C" unsigned int NuTimeGetTime(void) {
   NUTIME t;
   NuTimeGet(&t);
@@ -571,7 +517,6 @@ extern "C" unsigned int NuTimeGetTime(void) {
 }
 
 // Ticks since NuTimeInitPS, wrapping past the 63-bit limit.
-// FUNCTION: LEGOBATMAN 0x006e3b80
 void NuTimeGetTicksPS(u32 *low, u32 *high) {
   LARGE_INTEGER counter;
   QueryPerformanceCounter(&counter);
@@ -584,14 +529,12 @@ void NuTimeGetTicksPS(u32 *low, u32 *high) {
   *high = (u32)(counter.QuadPart >> 32);
 }
 
-// FUNCTION: LEGOBATMAN 0x006e3bf0
 void NuTimeGetTicksPerSecondPS(u32 *low, u32 *high) {
   *low = (u32)g_nuTimeFrequency.QuadPart;
   *high = (u32)(g_nuTimeFrequency.QuadPart >> 32);
 }
 
 // Samples the counter pinned to CPU 0, then restores the affinity.
-// FUNCTION: LEGOBATMAN 0x006e3c10
 void NuTimeInitPS(void) {
   DWORD_PTR process_mask = 1;
   DWORD_PTR system_mask = 1;
@@ -608,19 +551,14 @@ void NuTimeInitPS(void) {
 
 i32 NuPCDetermineLanguage(i32 language);
 
-// FUNCTION: LEGOBATMAN 0x006e3c80
 void NuLanguageInitPS(void) { NuPCDetermineLanguage((i32)g_PCSettings.p404); }
 
-// FUNCTION: LEGOBATMAN 0x006e3c90
 void NuLanguageSetPS(void) {}
 
-// FUNCTION: LEGOBATMAN 0x006e3ca0
 void NuRegionSetPS(void) {}
 
-// FUNCTION: LEGOBATMAN 0x006e3cb0
 i32 NuLanguageConsoleSelectable(i32 *unused) { return 1; }
 
-// FUNCTION: LEGOBATMAN 0x006e3cc0
 i32 NuFileOpenDir(char *path) {
   char buf[256];
   NUFILEDEVICE *device = NuFileGetDeviceFromPath(path);
@@ -637,13 +575,11 @@ i32 NuFileOpenDir(char *path) {
   return dir + 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e3da0
 void NuFileCloseDir(i32 file) {
   if (file < 0x1000)
     NuSysDirClose(file - 1);
 }
 
-// FUNCTION: LEGOBATMAN 0x006e3df0
 i32 NuFileReadDir(i32 file, NUFILEDIRENTRY_s *out) {
   NUSYSDIRENTRY_s entry;
   i32 len = 0;
@@ -677,7 +613,6 @@ i32 NuFileReadDir(i32 file, NUFILEDIRENTRY_s *out) {
   return len;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e3f60
 extern "C" i32 NuPSFileOpen(char *path, i32 mode) {
   DWORD access = 0;
   DWORD disposition = 0;
@@ -708,13 +643,10 @@ extern "C" i32 NuPSFileOpen(char *path, i32 mode) {
   return fh;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e4040
 f32 Unk_006e4040(f32 x) { return (f32)tan((f64)x); }
 
-// FUNCTION: LEGOBATMAN 0x006e4060
 f32 Unk_006e4060(f32 x) { return (f32)cos((f64)x); }
 
-// FUNCTION: LEGOBATMAN 0x006e4080
 f32 Unk_006e4080(f32 x) { return (f32)sin((f64)x); }
 
 // TCS layout, from saga-pc gamelib/util/gamelib_util_types.h
@@ -731,12 +663,10 @@ struct Unk_006e40a0_s {
   Unk_006e40a0_s *Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x006e40a0
 Unk_006e40a0_s *Unk_006e40a0_s::Get() { return this; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gamelib/net/NetStats.cpp
-// FUNCTION: LEGOBATMAN 0x006e40b0
 void NetStatCounters::Clear() {
   values[0] = 0;
   values[1] = 0;
@@ -744,5 +674,4 @@ void NetStatCounters::Clear() {
   values[3] = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e40c0
 void Unk_006e40c0(void *unused) {}

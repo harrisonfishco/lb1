@@ -34,29 +34,18 @@ struct NuWGrp {
   u8 pad38[0x14];
 };
 
-// GLOBAL: LEGOBATMAN 0x00ad397c
 i32 g_nuWindState0 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad3980
 i32 g_nuWindState1 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad3984
 i32 g_nuWindState2 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad3988
 i32 g_nuWindArg = 0;
-// GLOBAL: LEGOBATMAN 0x00ad398c
 i32 g_nuWindCount = 0;
-// GLOBAL: LEGOBATMAN 0x00ad3990
 u8 *g_nuWindBuf = 0;
-// GLOBAL: LEGOBATMAN 0x00ad3994
 NuWGrp *g_nuWindCur = 0;
 
-// FUNCTION: LEGOBATMAN 0x0067c070
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0067c110
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0067c120
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// FUNCTION: LEGOBATMAN 0x0067c140
 void NuWindInit(void) {
   i32 n = g_nuWindCount;
   i32 i;
@@ -74,7 +63,6 @@ struct NUWINDGROUP_s {
 };
 
 // from saga-pc nu2api/nuwind.c
-// FUNCTION: LEGOBATMAN 0x0067c180
 u8 *NuWindAllocateGrp(void) {
   i32 index;
   for (index = 0; index < g_nuWindCount; ++index) {
@@ -127,14 +115,12 @@ struct NuWNewGrp {
 };
 
 // from saga-pc nu2api/nuwind.c
-// FUNCTION: LEGOBATMAN 0x0067c1c0
 void NuWindFreeGrp(NUWINDGROUP_s *group) {
   if (group != 0) {
     group->in_use = 0;
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0067c1d0
 NuWNewGrp *NuWindCreateMtx(NuWSrc *source, NuWMtx *matrices, i16 count,
                            f32 value20, f32 value24, i32 flags,
                            f32 near_distance, f32 far_distance) {
@@ -206,7 +192,6 @@ struct NuWVec {
 };
 
 // from saga-pc nu2api/nuwind.c
-// FUNCTION: LEGOBATMAN 0x0067c6b0
 void NuWindUpdateArray(NuWVec **positions) {
   i32 instance;
   i32 index;
@@ -438,14 +423,12 @@ struct Unk67d130Args {
   int v[8];
 };
 
-// FUNCTION: LEGOBATMAN 0x0067d130
 void FUN_0067d130(int a) {
   Unk67d130Args s = {0};
   s.v[0] = a;
   NuWindUpdateArray((NuWVec **)s.v);
 }
 
-// FUNCTION: LEGOBATMAN 0x0067d170
 void NuWindDraw(void) {
   i32 instance;
   i32 index;
@@ -497,7 +480,6 @@ void NuWindDraw(void) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0067d2a0
 void NuWindSetup(u8 **mem, i32 unused, i32 arg, i32 count) {
   g_nuWindCount = count;
   g_nuWindArg = arg;

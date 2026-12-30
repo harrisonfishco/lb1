@@ -25,7 +25,6 @@ typedef struct nucamera_s { // size 0x6c
 #ifdef __cplusplus
 extern "C" {
 #endif
-// GLOBAL: LEGOBATMAN 0x029f3d20
 extern NUCAMERA global_camera;
 #ifdef __cplusplus
 }

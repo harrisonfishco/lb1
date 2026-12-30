@@ -65,7 +65,6 @@ typedef struct {
 
 } vorbis_look_residue0;
 
-// FUNCTION: LEGOBATMAN 0x005530d0
 void res0_free_info(vorbis_info_residue *i){
   vorbis_info_residue0 *info=(vorbis_info_residue0 *)i;
   if(info){
@@ -74,7 +73,6 @@ void res0_free_info(vorbis_info_residue *i){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00553100
 void res0_free_look(vorbis_look_residue *i){
   int j;
   if(i){
@@ -153,7 +151,6 @@ void res0_free_look(vorbis_look_residue *i){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00553180
 static int ilog(unsigned int v){
   int ret=0;
   while(v){
@@ -163,7 +160,6 @@ static int ilog(unsigned int v){
   return(ret);
 }
 
-// FUNCTION: LEGOBATMAN 0x00553190
 static int icount(unsigned int v){
   int ret=0;
   while(v){
@@ -174,7 +170,6 @@ static int icount(unsigned int v){
 }
 
 
-// FUNCTION: LEGOBATMAN 0x005531b0
 void res0_pack(vorbis_info_residue *vr,oggpack_buffer *opb){
   vorbis_info_residue0 *info=(vorbis_info_residue0 *)vr;
   int j,acc=0;
@@ -205,7 +200,6 @@ void res0_pack(vorbis_info_residue *vr,oggpack_buffer *opb){
 }
 
 /* vorbis_info is for range checking */
-// FUNCTION: LEGOBATMAN 0x005532b0
 vorbis_info_residue *res0_unpack(vorbis_info *vi,oggpack_buffer *opb){
   int j,acc=0;
   vorbis_info_residue0 *info=_ogg_calloc(1,sizeof(*info));
@@ -238,7 +232,6 @@ vorbis_info_residue *res0_unpack(vorbis_info *vi,oggpack_buffer *opb){
   return(NULL);
 }
 
-// FUNCTION: LEGOBATMAN 0x00553400
 vorbis_look_residue *res0_look(vorbis_dsp_state *vd,
 			       vorbis_info_residue *vr){
   vorbis_info_residue0 *info=(vorbis_info_residue0 *)vr;
@@ -297,7 +290,6 @@ vorbis_look_residue *res0_look(vorbis_dsp_state *vd,
 }
 
 /* break an abstraction and copy some code for performance purposes */
-// FUNCTION: LEGOBATMAN 0x005535f0
 static int local_book_besterror(codebook *book,float *a){
   int dim=book->dim,i,k,o;
   int best=0;
@@ -356,7 +348,6 @@ static int local_book_besterror(codebook *book,float *a){
   return(best);
 }
 
-// FUNCTION: LEGOBATMAN 0x005539b0
 static int _encodepart(oggpack_buffer *opb,float *vec, int n,
 		       codebook *book,long *acc){
   int i,bits=0;
@@ -378,7 +369,6 @@ static int _encodepart(oggpack_buffer *opb,float *vec, int n,
   return(bits);
 }
 
-// FUNCTION: LEGOBATMAN 0x00553a20
 static long **_01class(vorbis_block *vb,vorbis_look_residue *vl,
 		       float **in,int ch){
   long i,j,k;
@@ -448,7 +438,6 @@ static long **_01class(vorbis_block *vb,vorbis_look_residue *vl,
 /* designed for stereo or other modes where the partition size is an
    integer multiple of the number of channels encoded in the current
    submap */
-// FUNCTION: LEGOBATMAN 0x00553c10
 static long **_2class(vorbis_block *vb,vorbis_look_residue *vl,float **in,
 		      int ch){
   long i,j,k,l;
@@ -504,7 +493,6 @@ static long **_2class(vorbis_block *vb,vorbis_look_residue *vl,float **in,
   return(partword);
 }
 
-// FUNCTION: LEGOBATMAN 0x00553ef0
 static int _01forward(oggpack_buffer *opb,
 		      vorbis_block *vb,vorbis_look_residue *vl,
 		      float **in,int ch,
@@ -623,7 +611,6 @@ static int _01forward(oggpack_buffer *opb,
 }
 
 /* a truncated packet here just means 'stop working'; it's not an error */
-// FUNCTION: LEGOBATMAN 0x00554140
 static int _01inverse(vorbis_block *vb,vorbis_look_residue *vl,
 		      float **in,int ch,
 		      long (*decodepart)(codebook *, float *, 
@@ -732,7 +719,6 @@ int res0_forward(vorbis_block *vb,vorbis_look_residue *vl,
 }
 #endif
 
-// FUNCTION: LEGOBATMAN 0x00554330
 int res0_inverse(vorbis_block *vb,vorbis_look_residue *vl,
 		 float **in,int *nonzero,int ch){
   int i,used=0;
@@ -745,7 +731,6 @@ int res0_inverse(vorbis_block *vb,vorbis_look_residue *vl,
     return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x00554390
 int res1_forward(oggpack_buffer *opb,vorbis_block *vb,vorbis_look_residue *vl,
 		 float **in,float **out,int *nonzero,int ch,
 		 long **partword){
@@ -775,7 +760,6 @@ int res1_forward(oggpack_buffer *opb,vorbis_block *vb,vorbis_look_residue *vl,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005545b0
 long **res1_class(vorbis_block *vb,vorbis_look_residue *vl,
 		  float **in,int *nonzero,int ch){
   int i,used=0;
@@ -788,7 +772,6 @@ long **res1_class(vorbis_block *vb,vorbis_look_residue *vl,
     return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x00554610
 int res1_inverse(vorbis_block *vb,vorbis_look_residue *vl,
 		 float **in,int *nonzero,int ch){
   int i,used=0;
@@ -801,7 +784,6 @@ int res1_inverse(vorbis_block *vb,vorbis_look_residue *vl,
     return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x00554670
 long **res2_class(vorbis_block *vb,vorbis_look_residue *vl,
 		  float **in,int *nonzero,int ch){
   int i,used=0;
@@ -816,7 +798,6 @@ long **res2_class(vorbis_block *vb,vorbis_look_residue *vl,
 /* res2 is slightly more different; all the channels are interleaved
    into a single vector and encoded. */
 
-// FUNCTION: LEGOBATMAN 0x005546c0
 int res2_forward(oggpack_buffer *opb,
 		 vorbis_block *vb,vorbis_look_residue *vl,
 		 float **in,float **out,int *nonzero,int ch,
@@ -853,7 +834,6 @@ int res2_forward(oggpack_buffer *opb,
 }
 
 /* duplicate code here as speed is somewhat more important */
-// FUNCTION: LEGOBATMAN 0x00554930
 int res2_inverse(vorbis_block *vb,vorbis_look_residue *vl,
 		 float **in,int *nonzero,int ch){
   long i,k,l,s;

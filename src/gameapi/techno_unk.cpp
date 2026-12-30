@@ -43,41 +43,24 @@ struct GRAPPLEMTL_s {
   u16 tid; // 0x74
 };
 
-// GLOBAL: LEGOBATMAN 0x0095fc14
 nuvec_s GrapplePointOffset = {0.0f, -0.023f, 0.169f};
-// GLOBAL: LEGOBATMAN 0x0095fc20
 i32 g_unk0095fc20 = 1;
-// GLOBAL: LEGOBATMAN 0x0095fc24
 i32 g_unk0095fc24 = 1;
-// GLOBAL: LEGOBATMAN 0x0095fc28
 u16 g_unk0095fc28 = 21845;
-// GLOBAL: LEGOBATMAN 0x0095fc2c
 u32 g_unk0095fc2c = 0xffffffff;
-// GLOBAL: LEGOBATMAN 0x0095fc30
 i32 grapple_gizmotype_id = -1;
-// GLOBAL: LEGOBATMAN 0x0095fc34
 i32 g_95fc34 = 1;
-// GLOBAL: LEGOBATMAN 0x0095fc38
 f32 g_unk0095fc38[6] = {24.0f, 12.0f, 8.0f, 6.0f, 4.5f, 3.0f};
-// GLOBAL: LEGOBATMAN 0x0095fc50
 i32 g_unk0095fc50 = 45;
-// GLOBAL: LEGOBATMAN 0x0095fd00
 f32 g_unk0095fd00 = 0.20000002f;
-// GLOBAL: LEGOBATMAN 0x00a97e48
 GRAPPLE DynamicGrapple[4] = {0};
-// GLOBAL: LEGOBATMAN 0x00a984b8
 u8 g_unk00a984b8[4] = {0};
-// GLOBAL: LEGOBATMAN 0x00a984bc
 static GRAPPLEMTL_s *g_unk00a984bc = 0;
-// GLOBAL: LEGOBATMAN 0x00a984c0
 GRAPPLEMTL_s *GrappleMtls[4] = {0};
-// GLOBAL: LEGOBATMAN 0x00a984d0
 i32 g_unk00a984d0 = 0;
-// GLOBAL: LEGOBATMAN 0x00a98558
 char MiniBuffer[32768] = {0};
 
 struct nuhspecial_s;
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 struct GameObject_s;
 struct nuvec_s;
@@ -94,25 +77,16 @@ extern f32 FRAMETIME;
 extern u32 g_unk0095f730;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x005a8c90
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x005a8cb0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005a8d50
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005a8d60
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x005a8d80
 static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x005a8da0
 static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x005a8dc0
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
-// FUNCTION: LEGOBATMAN 0x005a8de0
 static void NuVec4NormInline(f32 *out, f32 *v);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x005a8e00
 static f32 NuVecMagInline(f32 *v);
 
 extern "C" i32 EdFileReadInt(void);
@@ -124,7 +98,6 @@ extern "C" u8 EdFileReadUnsignedChar(void);
 extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 
-// FUNCTION: LEGOBATMAN 0x005a8e30
 i32 Grapples_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   char special_name[256];
@@ -194,7 +167,6 @@ i32 Grapples_Load(void *world_ptr, void *unused) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a9160
 void *Grapples_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   world->grapples = NULL;
@@ -208,7 +180,6 @@ void *Grapples_ReserveBufferSpace(void *world_ptr) {
   return world->grapples;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a91b0
 static void Grapple_ResetRopePoints(GRAPPLE *grapple) {
   f32 segment_length = grapple->rope_length / 6.0f;
   for (i32 i = 0; i < 6; i++) {
@@ -224,10 +195,8 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 flags);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
-// GLOBAL: LEGOBATMAN 0x009f7a44
 extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
 
-// FUNCTION: LEGOBATMAN 0x005a92b0
 static void Grapple_ResetShadow(GRAPPLE *grapple, nuvec_s *offset,
                                 nuvec_s *position, i32 has_terrain_platform) {
   if (offset != NULL) {
@@ -255,10 +224,8 @@ static void Grapple_ResetShadow(GRAPPLE *grapple, nuvec_s *offset,
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00961104
 extern i32 blowup_gizmotype_id;
 
-// FUNCTION: LEGOBATMAN 0x005a9390
 static void Grapple_Reset(GRAPPLE *grapple, nuvec_s *offset) {
   Grapple_ResetShadow(grapple, offset, &grapple->position,
                       grapple->has_terrain_platform);
@@ -296,7 +263,6 @@ typedef struct GRAPPLEPROGRESS_s {
   u32 visible[1]; // 0x04
 } GRAPPLEPROGRESS;
 
-// FUNCTION: LEGOBATMAN 0x005a9520
 void Grapples_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   GRAPPLEPROGRESS *progress = (GRAPPLEPROGRESS *)progress_ptr;
@@ -349,7 +315,6 @@ extern i32 g_unk009604e8;
 extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *Obj;
 
-// FUNCTION: LEGOBATMAN 0x005a9640
 char *FindGameObjectByOwner(i32 a, char *skip, i32 c) {
   if (g_unk009604e0 == -1 || g_unk009604e4 == -1 || g_unk009604e8 == -1)
     return 0;
@@ -370,7 +335,6 @@ char *FindGameObjectByOwner(i32 a, char *skip, i32 c) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a9700
 static i32 FindTwoGameObjects(char **out, i32 a, char *skip, i32 c) {
   if (g_unk009604e0 == -1 || g_unk009604e4 == -1 || g_unk009604e8 == -1)
     return 0;
@@ -415,7 +379,6 @@ static i32 FindTwoGameObjects(char **out, i32 a, char *skip, i32 c) {
   return n;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a9830
 static __declspec(noinline) Unk5a9830Inner *Unk5a9830(Unk5a9830Obj *o) {
   if (o->pp != 0) {
     Unk5a9830Inner *i = *o->pp;
@@ -467,7 +430,6 @@ struct Unk5a9860Ent {
   Unk5a9830Inner **pp198;
 };
 
-// FUNCTION: LEGOBATMAN 0x005a9860
 __declspec(noinline) static void FUN_005a9860(Unk5a9860Ent *e, i32 count,
                                               nuvec_s *pos, GameObject_s *t,
                                               void **out, f32 *dist, i32 one) {
@@ -529,7 +491,6 @@ __declspec(noinline) static void FUN_005a9860(Unk5a9860Ent *e, i32 count,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a9ab0
 void *FUN_005a9ab0(Unk5a9b80Obj *obj, void *pos, Unk5a9ab0Tech *t,
                    f32 *out_dist, i32 one) {
   void *found;
@@ -560,7 +521,6 @@ void *FUN_005a9ab0(Unk5a9b80Obj *obj, void *pos, Unk5a9ab0Tech *t,
   return found;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a9b80
 Unk5a9b80Ent *FUN_005a9b80(Unk5a9b80Obj *obj, nuvec_s *pos) {
   nuvec_s center;
   Unk5a9b80Ent *found = 0;
@@ -592,7 +552,6 @@ char *FindGameObjectByOwner(i32 a, char *skip, i32 c);
 void Grapples_Update(char *world);
 void Grapples_Draw(void *world, void *unused, f32 dt);
 
-// FUNCTION: LEGOBATMAN 0x005a9c40
 GRAPPLE *DynamicGrapple_FindNearest(i32 unused, nuvec_s *pos) {
   f32 best = 1e9f;
   GRAPPLE *result = 0;
@@ -613,7 +572,6 @@ GRAPPLE *DynamicGrapple_FindNearest(i32 unused, nuvec_s *pos) {
   return result;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a9cb0
 GRAPPLE *DynamicGrapple_FindByName(char *name) {
   if (name == NULL)
     return NULL;
@@ -625,12 +583,9 @@ GRAPPLE *DynamicGrapple_FindByName(char *name) {
   return NULL;
 }
 
-// GLOBAL: LEGOBATMAN 0x009631ec
 extern i32 g_unk009631ec;
-// GLOBAL: LEGOBATMAN 0x009cabf4
 extern i32 editor_active;
 struct TERRSURFACE_s;
-// GLOBAL: LEGOBATMAN 0x00962738
 extern TERRSURFACE_s LayerTypes[17];
 extern "C" f32 EShadY;
 extern "C" i32 EShadowInfo(void);
@@ -645,7 +600,6 @@ i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 // Draws every dynamic grapple (register convention: world in edi, count in
 // eax, first grapple in ecx).
-// FUNCTION: LEGOBATMAN 0x005a9d00
 static void Grapples_DrawList(char *world, GRAPPLE *g, i32 count) {
   if (world != 0 && g != 0) {
     numtx_s m;
@@ -709,7 +663,6 @@ static void Grapples_DrawList(char *world, GRAPPLE *g, i32 count) {
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering();
 
-// FUNCTION: LEGOBATMAN 0x005a9f90
 void Grapples_Draw(void *world, void *unused, f32 dt) {
   NuFmod(GameTimer.time_elapsed, 5.0f);
   NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f);
@@ -723,7 +676,6 @@ void Grapples_Draw(void *world, void *unused, f32 dt) {
 // Picks the two grapple anchor points for an object into out[0..5] (two
 // nuvec_s) and returns how many are distinct: 1 or 2. Original takes obj in
 // ecx, out in esi and target in a stack slot.
-// FUNCTION: LEGOBATMAN 0x005aa000
 static __declspec(noinline) i32 Grapple_GetAttachPoints(char *obj, nuvec_s *out,
                                                         char *target) {
   i32 n = 1;
@@ -761,7 +713,6 @@ static __declspec(noinline) i32 Grapple_GetAttachPoints(char *obj, nuvec_s *out,
   return n;
 }
 
-// FUNCTION: LEGOBATMAN 0x005aa170
 void InitGrappleMtl(char *name, variptr_u *buffer, variptr_u *buffer_end) {
   g_unk00a984bc = 0;
   if (name != 0) {
@@ -787,7 +738,6 @@ void InitGrappleMtl(char *name, variptr_u *buffer, variptr_u *buffer_end) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005aa1f0
 void InitGrappleMtls(variptr_u *buffer, variptr_u *buffer_end) {
   char name[0x20];
   if (GrappleMtls[0] != 0)
@@ -818,7 +768,6 @@ void InitGrappleMtls(variptr_u *buffer, variptr_u *buffer_end) {
   }
 }
 numtx_s *NuCameraGetViewportMtx(void);
-// FUNCTION: LEGOBATMAN 0x005aa2b0
 void MtxCalcCheapFaceY(f32 *m, f32 *pos) {
   f32 *vp = (f32 *)NuCameraGetViewportMtx();
   nuvec_s v;
@@ -859,12 +808,9 @@ struct Unk5aa370Vtx {
   u32 color;
   f32 u, v;
 };
-// GLOBAL: LEGOBATMAN 0x009631c0
 extern i32 g_unk009631c0;
-// GLOBAL: LEGOBATMAN 0x00ab05a8
 struct USEFULMTL_s;
 extern USEFULMTL_s *SolidMtl3D;
-// GLOBAL: LEGOBATMAN 0x00961974
 extern i16 g_unk00961974;
 i32 FUN_0073c990(f32 v);
 i32 NuRndrLine3d(struct RndrVtx3d_s *vertices, void *material, void *matrix);
@@ -872,7 +818,6 @@ i32 NuRndrLine3d(struct RndrVtx3d_s *vertices, void *material, void *matrix);
 #define UNK5AA370_GRAPPLE(object) (*(GRAPPLE **)((object) + 0x9bc))
 
 // Draws one grapple rope (and, with an attached object, the rope to it).
-// FUNCTION: LEGOBATMAN 0x005aa370
 void FUN_005aa370(i32 a, i32 b) {
   char *obj = (char *)a;
   char *tgt = (char *)b;
@@ -1000,7 +945,6 @@ void FUN_005aa370(i32 a, i32 b) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005aabd0
 void FUN_005aabd0(char *world) {
   char *e = *(char **)(world + 0x51f4);
   if (e != 0) {
@@ -1017,7 +961,6 @@ void FUN_005aabd0(char *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005aac40
 void Grapple_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo != NULL) {
     GRAPPLE *grapple = (GRAPPLE *)gizmo->object;
@@ -1027,13 +970,11 @@ void Grapple_Activate(GIZMO *gizmo, i32 active) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005aac70
 void Grapple_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo != NULL)
     ((GRAPPLE *)gizmo->object)->visible = visible != 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005aac90
 i32 Grapples_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world != NULL)
@@ -1041,7 +982,6 @@ i32 Grapples_GetMaxGizmos(void *world_ptr) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005aacb0
 void Grapples_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
                         void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -1051,12 +991,10 @@ void Grapples_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005aad20
 char *Grapple_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((GRAPPLE *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005aad30
 i32 Grapple_GetOutput(GIZMO *gizmo, i32 output, i32 mode) {
   GRAPPLE *grapple = (GRAPPLE *)gizmo->object;
   if (!grapple->visible || !grapple->active) {
@@ -1079,7 +1017,6 @@ i32 Grapple_GetOutput(GIZMO *gizmo, i32 output, i32 mode) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005aad80
 char *Grapple_GetOutputName(GIZMO *gizmo, i32 output) {
   switch (output) {
   case 1:
@@ -1090,15 +1027,12 @@ char *Grapple_GetOutputName(GIZMO *gizmo, i32 output) {
   return "Active";
 }
 
-// FUNCTION: LEGOBATMAN 0x005aada0
 i32 Grapple_GetNumOutputs(GIZMO *gizmo) { return 3; }
 
-// FUNCTION: LEGOBATMAN 0x005aadb0
 void *Grapples_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(GRAPPLEPROGRESS));
 }
 
-// FUNCTION: LEGOBATMAN 0x005aadd0
 void Grapples_ClearProgress(void *world, void *progress_ptr) {
   GRAPPLEPROGRESS *progress = (GRAPPLEPROGRESS *)progress_ptr;
   if (progress != NULL) {
@@ -1107,7 +1041,6 @@ void Grapples_ClearProgress(void *world, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005aadf0
 void Grapples_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   GRAPPLEPROGRESS *progress = (GRAPPLEPROGRESS *)progress_ptr;
@@ -1136,7 +1069,6 @@ struct Unk5aae80Plr {
   u8 pad200[0x257 - 0x200];
   u8 b257;
 };
-// FUNCTION: LEGOBATMAN 0x005aae80
 i32 FUN_005aae80(void) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   if (world->grapple_count == 0) {
@@ -1166,7 +1098,6 @@ f32 NuFmod(f32 a, f32 b);
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 speed);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 
-// FUNCTION: LEGOBATMAN 0x005aaf40
 void Grapples_Update(char *world) {
   GRAPPLE *g = *(GRAPPLE **)(world + 0x51f4);
   char *occupant;
@@ -1352,11 +1283,8 @@ void Grapples_Update(char *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005ab830
 ADDGIZMOTYPE *Grapples_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x0095fd04
   static char *name = "Grapple";
-  // GLOBAL: LEGOBATMAN 0x00a984d8
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;
@@ -1402,7 +1330,6 @@ struct GrappleAngleObj {
 
 i32 RotDiff(u16 current, u16 target);
 
-// FUNCTION: LEGOBATMAN 0x005ab950
 GRAPPLE *DynamicGrapple_Attach(void *object, u8 value) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
@@ -1425,7 +1352,6 @@ GRAPPLE *DynamicGrapple_Attach(void *object, u8 value) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ab9d0
 GRAPPLE *DynamicGrapple_Detach(void *object) {
   for (i32 i = 0; i < 4; i++) {
     if (DynamicGrapple[i].attached_object == object) {
@@ -1461,7 +1387,6 @@ struct Unk5aba20 {
   f32 Calc();
 };
 
-// FUNCTION: LEGOBATMAN 0x005aba20
 f32 Unk5aba20::Calc() {
   f32 t = f188 - f17c + p9bc->f28 + 0.10000000149011612;
   f32 r;
@@ -1482,7 +1407,6 @@ f32 Unk5aba20::Calc() {
   return r;
 }
 
-// FUNCTION: LEGOBATMAN 0x005abae0
 static u16 Grapple_QuantizeAngle(GrappleAngleObj *obj, u16 angle) {
   if (abs(RotDiff(angle, (u16)(obj->angle + 0x4000))) <= 0x4000) {
     return obj->angle + 0x4000;
@@ -1526,7 +1450,6 @@ struct Unk5abb10 {
   Unk5abb10Inner *p112c;
 };
 
-// FUNCTION: LEGOBATMAN 0x005abb10
 static void Unk_005abb10(Unk5abb10 *obj) {
   if (obj->p112c->f28 > 0.0f || (obj->f68 == 0.0f && obj->f70 == 0.0f)) {
     obj->s9ca = obj->s5a;
@@ -1547,7 +1470,6 @@ struct GAMEPAD_s;
 u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-// FUNCTION: LEGOBATMAN 0x005abbd0
 // Register-convention function (object in esi); callers are not matched yet.
 static void Unk5abbd0(GameObject_s *o) {
   GRAPPLE_s *a;
@@ -1603,7 +1525,6 @@ extern i16 g_unk00961960, g_unk00961964;
 extern f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 extern u64 Cheats_CheckFlags(u64 flags);
 
-// FUNCTION: LEGOBATMAN 0x005abdf0
 static void Unk5abdf0(Unk5abdf0Obj *o, f32 *out1, f32 *out2) {
   f32 s;
   if (out1 != 0) {
@@ -1640,7 +1561,6 @@ static void Unk5abdf0(Unk5abdf0Obj *o, f32 *out1, f32 *out2) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005abf20
 static u16 Grapple_SelectAngle(GrappleSelView *obj, u16 angle) {
   u32 base = obj->b->base;
   GrappleSelA *a = obj->a;
@@ -1698,7 +1618,6 @@ struct TechnoView_005abf70 {
   u8 f15be;
 };
 
-// FUNCTION: LEGOBATMAN 0x005abf70
 static void FUN_005abf70(TechnoView_005abf70 *t, u16 target, u16 angle, i32 *o1,
                          i32 *o2, i32 *o3, i32 *o4) {
   i32 r1 = 0;
@@ -1756,7 +1675,6 @@ static void FUN_005abf70(TechnoView_005abf70 *t, u16 target, u16 angle, i32 *o1,
   *o4 = b;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ac110
 static void FUN_005ac110(TechnoView_005ac110 *t, u16 angle, i32 flag) {
   if (flag) {
     t->flags |= 0x800000;
@@ -1776,27 +1694,16 @@ struct ANIMPACKET_s;
 struct CHARACTERMODEL_s;
 struct HeadObj;
 
-// GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728;
-// GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
-// GLOBAL: LEGOBATMAN 0x00960478
 extern i32 g_unk00960478;
-// GLOBAL: LEGOBATMAN 0x009618fc
 extern i16 g_unk009618fc;
-// GLOBAL: LEGOBATMAN 0x0096195c
 extern u16 g_unk0096195c;
-// GLOBAL: LEGOBATMAN 0x00961968
 extern i16 g_unk00961968;
-// GLOBAL: LEGOBATMAN 0x0096196c
 extern i16 g_unk0096196c;
-// GLOBAL: LEGOBATMAN 0x00961970
 extern i16 g_unk00961970;
-// GLOBAL: LEGOBATMAN 0x00961978
 extern i16 g_unk00961978;
-// GLOBAL: LEGOBATMAN 0x00ab08a4
 extern i32 (*g_unk00ab08a4)(char *);
-// GLOBAL: LEGOBATMAN 0x00ab08a8
 extern i32 (*g_unk00ab08a8)(char *);
 
 void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action,
@@ -1819,7 +1726,6 @@ void SetHeadTarget(HeadObj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
 #define GRAPPLE_PACKET(obj) ((ANIMPACKET_s *)((char *)(obj) + 8))
 #define GRAPPLE_CAMERA GameCam
 
-// FUNCTION: LEGOBATMAN 0x005ac180
 void Grapple_MoveObject(GameObject_s *obj) {
   i32 difference;
   i32 left, right, down, up;
@@ -2442,7 +2348,6 @@ void Grapple_MoveObject(GameObject_s *obj) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005adb00
 i32 FUN_005adb00(GameObject_s *t) {
   signed char id = t->character_context;
   if (id != -1 &&
@@ -2460,7 +2365,6 @@ void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 
-// FUNCTION: LEGOBATMAN 0x005adb60
 void FUN_005adb60(char *self, nuvec_s *out) {
   char *tgt = *(char **)(self + 0x9bc);
   Pair_005aabd0 p;
@@ -2496,7 +2400,6 @@ static __forceinline i32 SteerToPoint_005adc70(char *self) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005adc70
 i32 FUN_005adc70(char *self) {
   if (g_unk00961974 != -1 && *(i16 *)(self + 0x9d0) == g_unk00961974) {
     char *t = *(char **)(self + 0x9bc);
@@ -2535,7 +2438,6 @@ i32 FUN_005adc70(char *self) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ade50
 void Techno_SetUnk15c2(GameObject_s *t) {
   if (t->context_phase != 1) {
     t->b15c2 = 2;
@@ -2555,7 +2457,6 @@ struct Unk005ade70 {
   Unk005ade70Inner *inner;
 };
 
-// FUNCTION: LEGOBATMAN 0x005ade70
 i32 Unk_005ade70(Unk005ade70 *o, f32 *out) {
   out[0] = o->inner->x;
   out[1] = o->inner->y - o->yoff;
@@ -2563,7 +2464,6 @@ i32 Unk_005ade70(Unk005ade70 *o, f32 *out) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005adeb0
 void FUN_005adeb0(char *o, nuvec_s *out_) {
   f32 *out = (f32 *)out_;
   if (*(u8 *)(o + 0x9d9) == 1 && *(i8 *)(o + 0x9db) == g_unk009604e0) {
@@ -2577,7 +2477,6 @@ void FUN_005adeb0(char *o, nuvec_s *out_) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005adf10
 void FUN_005adf10(char *obj, f32 *out) {
   char *t = *(char **)(obj + 0x9bc);
   char *pair[2];
@@ -2588,5 +2487,4 @@ void FUN_005adf10(char *obj, f32 *out) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005adf90
 void Unk_005adf90(void) {}

@@ -27,85 +27,45 @@
 #include "hint_unk.h"
 #include <stddef.h>
 #include <stdio.h>
-// GLOBAL: LEGOBATMAN 0x00960674
 i32 g_unk00960674 = 4;
-// GLOBAL: LEGOBATMAN 0x00960678
 i32 g_unk00960678 = 6;
-// GLOBAL: LEGOBATMAN 0x0096067c
 i32 PlayerID[2] = {-1, -1};
-// GLOBAL: LEGOBATMAN 0x00960684
 i32 g_unk00960684[2] = {-1, -1};
-// GLOBAL: LEGOBATMAN 0x0096068c
 i32 g_unk0096068c[2] = {-1, -1};
-// GLOBAL: LEGOBATMAN 0x0096069c
 f32 TOGGLEHOLDTIME = 1.0f;
-// GLOBAL: LEGOBATMAN 0x009606a0
 f32 TOGGLEREPEATTIME = 0.25f;
-// GLOBAL: LEGOBATMAN 0x009606a4
 f32 PANEL_HITPOINTSX = 0.65f;
-// GLOBAL: LEGOBATMAN 0x009606a8
 f32 PANEL_HEARTY = -0.045f;
-// GLOBAL: LEGOBATMAN 0x009606ac
 f32 HEARTSIZE = 0.195f;
-// GLOBAL: LEGOBATMAN 0x009606b0
 f32 g_unk009606b0 = 0.3f;
-// GLOBAL: LEGOBATMAN 0x009606b4
 f32 g_unk009606b4 = 0.14f;
-// GLOBAL: LEGOBATMAN 0x009606b8
 f32 BOSSHEARTY = 0.47f;
-// GLOBAL: LEGOBATMAN 0x009606bc
 f32 BOSSHEARTSIZE = 0.2f;
-// GLOBAL: LEGOBATMAN 0x009606c0
 f32 g_unk009606c0 = 0.6125f;
-// GLOBAL: LEGOBATMAN 0x009606c4
 f32 g_unk009606c4 = 0.16f;
-// GLOBAL: LEGOBATMAN 0x00960710
 f32 LOSEHEARTMSGTIME = 0.4f;
-// GLOBAL: LEGOBATMAN 0x00960714
 f32 LOSEHEARTMSGSCALE2 = 4.0f;
-// GLOBAL: LEGOBATMAN 0x00ab3710
 PLAYERSTARTENTRY PlayerStart[8] = {0};
-// GLOBAL: LEGOBATMAN 0x00ab3790
 nuvec_s plr_lastpos = {0};
-// GLOBAL: LEGOBATMAN 0x00ab37a0
 char g_unk00ab37a0[8][0x38] = {0};
-// GLOBAL: LEGOBATMAN 0x00ab3960
 GameObject_s *Player[8] = {0};
-// GLOBAL: LEGOBATMAN 0x00ab3980
 GameObject_s *player = 0;
-// GLOBAL: LEGOBATMAN 0x00ab3984
 GameObject_s *player2 = 0;
-// GLOBAL: LEGOBATMAN 0x00ab3988
 i32 g_unk00ab3988 = 0;
-// GLOBAL: LEGOBATMAN 0x00ab398c
 i32 UsePlayerList = 0;
-// GLOBAL: LEGOBATMAN 0x00ab3990
 i32 g_unk00ab3990 = 0;
-// GLOBAL: LEGOBATMAN 0x00ab3994
 u8 *g_unk00ab3994 = 0;
-// GLOBAL: LEGOBATMAN 0x00ab3998
 i32 (*g_unk00ab3998)(void *obj) = 0;
-// GLOBAL: LEGOBATMAN 0x00ab399c
 f32 g_unk00ab399c[2] = {0};
-// GLOBAL: LEGOBATMAN 0x00ab39a4
 i32 (*g_unk00ab39a4)(char *) = 0;
-// GLOBAL: LEGOBATMAN 0x00ab39a8
 void (*Player_ClearContextFn)(GameObject_s *object, i32 mode) = 0;
-// GLOBAL: LEGOBATMAN 0x00ab39ac
 void (*SetPlayerControlFn)(GameObject_s *object) = 0;
-// GLOBAL: LEGOBATMAN 0x00ab39b0
 i32 FULLDEBUGTOGGLE = 0;
-// GLOBAL: LEGOBATMAN 0x00ab39b4
 i32 LIFTPLAYER = 0;
-// GLOBAL: LEGOBATMAN 0x00ab39b8
 i32 (*Player_ToggleSubCharacterFn)(GameObject_s *, i32, i32) = 0;
-// GLOBAL: LEGOBATMAN 0x00ab39bc
 void (*Player_ToggledCharacterFn)(GameObject_s *, i32) = 0;
-// GLOBAL: LEGOBATMAN 0x00ab39c0
 i32 g_unk00ab39c0 = 0;
-// GLOBAL: LEGOBATMAN 0x00ab39c4
 GameObject_s *drawbosshitpoints = 0;
-// GLOBAL: LEGOBATMAN 0x00ab39c8
 i32 g_unk_00ab39c8 = 0;
 
 struct DOOR_s {
@@ -121,41 +81,24 @@ union PLAYER_POSITION_SOCK {
   i32 sock[14];
   PLAYER_SOCK_START start;
 };
-// GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
-// GLOBAL: LEGOBATMAN 0x00963194
 extern i32 PlayerStartSplineIndex;
-// GLOBAL: LEGOBATMAN 0x0096389c
 extern i32 hub_from_superstory;
-// GLOBAL: LEGOBATMAN 0x009638a0
 extern i32 g_unk009638a0;
-// GLOBAL: LEGOBATMAN 0x009638a4
 extern i32 hub_startoutsidebonusdoor_area;
-// GLOBAL: LEGOBATMAN 0x009638a8
 extern i32 hub_from_arcade;
-// GLOBAL: LEGOBATMAN 0x00aca34c
 extern i32 g_unk00aca34c;
-// GLOBAL: LEGOBATMAN 0x00acb6bc
 extern i32 RenderHubFromCutscenePlayer;
-// GLOBAL: LEGOBATMAN 0x00acb6c0
 extern i32 g_unk00acb6c0;
-// GLOBAL: LEGOBATMAN 0x00aca554
 extern AREADATA_s *ADataList;
-// GLOBAL: LEGOBATMAN 0x00acb000
 extern char Door_ExitName[];
-// GLOBAL: LEGOBATMAN 0x00acb040
 extern char Door_ExitCameraSplineName[];
-// GLOBAL: LEGOBATMAN 0x00acb064
 extern nugspline_s *Door_CutSpline;
-// GLOBAL: LEGOBATMAN 0x00acb068
 extern i32 Door_UseCutCam;
-// GLOBAL: LEGOBATMAN 0x00acafd4
 extern nuvec_s Door_CutCamPos0;
-// GLOBAL: LEGOBATMAN 0x00acafe8
 extern nuvec_s Door_CutCamPos1;
 extern NUVEC4 g_unk00963900;
 // The two players' start positions.
-// GLOBAL: LEGOBATMAN 0x00acb6f0
 extern __declspec(align(16)) NUVEC4 g_unk00acb6f0[2];
 
 i32 qrand(void);
@@ -165,17 +108,12 @@ DOOR_s *Door_FindByName(WORLDINFO_s *world, char *name);
 int NuStrCpy(char *dst, const char *src);
 i32 StartDoorPositions(void);
 nugspline_s *NuSplineFind(nugscn_s *scene, char *name);
-// FUNCTION: LEGOBATMAN 0x005c11b0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x005c11d0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005c1270
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005c1280
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // from saga-pc legoapi/players.cpp
-// FUNCTION: LEGOBATMAN 0x005c12a0
 void Players_InitPositions(WORLDINFO_s *world) {
   i32 bonus = world->area != NULL && (world->area->flags & 4) != 0;
   nugspline_s *spline;
@@ -295,7 +233,6 @@ void Players_InitPositions(WORLDINFO_s *world) {
 static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 
-// GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 
 struct RememberLevelData_s {
@@ -303,14 +240,11 @@ struct RememberLevelData_s {
   u32 flags; // 0x64
 };
 
-// GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
-// GLOBAL: LEGOBATMAN 0x00ab0950
 extern i32 GAMEDEMO;
 
 i32 Collection_Got(i32 id);
 
-// FUNCTION: LEGOBATMAN 0x005c16b0
 void SetPlayerIDs(i32 id0, i32 id1) {
   PlayerID[0] = id0;
   PlayerID[1] = id1;
@@ -330,7 +264,6 @@ void SetPlayerIDs(i32 id0, i32 id1) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005c1730
 void RememberPlayerIDs(i32 a, i32 b, i32 c) {
   if (g_unk00acb6c0 != 0 || VehicleArea != 0 || GAMEDEMO != 0) {
     return;
@@ -374,10 +307,8 @@ struct Unk00ad2110 {
 };
 
 struct GIZAIMESSAGE_s;
-// GLOBAL: LEGOBATMAN 0x00ad2110
 extern GIZAIMESSAGE_s *g_unk00ad2110;
 
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 extern f32 FRAMETIME;
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -388,12 +319,10 @@ extern i32 FreePlay;
 extern f32 FRAMETIME;
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-// GLOBAL: LEGOBATMAN 0x00ab0894
 extern i32 FreePlay;
 // The players TU's sin/cos copies (callers 0x5c1d80 and LoseHitPoints; the
 // copies sit before SetPlayerIDs, which is in gameapi/gameobjects_unk.cpp).
 
-// FUNCTION: LEGOBATMAN 0x005c1860
 GameObject_s *Player_FindByID(i32 id) {
   for (i32 i = 0; i < 8; i++) {
     GameObject_s *object = Player[i];
@@ -404,7 +333,6 @@ GameObject_s *Player_FindByID(i32 id) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c18b0
 nuvec_s *Player_StartPos(GameObject_s *obj) {
   i32 index;
   if (obj->b24c >= 0 && obj->b24c < 8) {
@@ -417,7 +345,6 @@ nuvec_s *Player_StartPos(GameObject_s *obj) {
                                      : PlayerStart[0].pos;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c18f0
 i32 Players_AveragePos(nuvec_s *position, SOCKPOSITION_s *socket_position) {
   nuvec_s total = {0.0f, 0.0f, 0.0f};
   f32 player_count = 0.0f;
@@ -443,7 +370,6 @@ i32 Players_AveragePos(nuvec_s *position, SOCKPOSITION_s *socket_position) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c19c0
 void SetPlayer() {
   if (Player[0] != 0 && (Player[0]->flags1fc & 0x80)) {
     player = Player[0];
@@ -470,10 +396,8 @@ void SetPlayer() {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00961a44
 extern i16 g_unk00961a44;
 
-// FUNCTION: LEGOBATMAN 0x005c1aa0
 i32 CanPullLevers(i32 character_id) {
   u32 flags = CDataList[character_id].model_flags;
   if ((flags & 0x01000010) == 0x01000010)
@@ -498,7 +422,6 @@ void Unk005f1f50(GameObject_s *object);
 void Lever_Release(GameObject_s *object);
 void ZipUp_Release(GameObject_s *object);
 
-// FUNCTION: LEGOBATMAN 0x005c1b10
 void Player_ClearContext(GameObject_s *object, i32 mode) {
   ReleaseBuildIt(object, 0);
   FUN_00659fb0(object);
@@ -514,12 +437,10 @@ void Player_ClearContext(GameObject_s *object, i32 mode) {
   ZipUp_Release(object);
 }
 
-// GLOBAL: LEGOBATMAN 0x009604c0
 extern i32 g_unk009604c0;
 
 void ReleaseTakeOver(GameObject_s *object, i32 unk);
 
-// FUNCTION: LEGOBATMAN 0x005c1b80
 void Player_ResetContexts(GameObject_s *object) {
   object->f9e8 = 0.0f;
   object->b9ec = -1;
@@ -568,7 +489,6 @@ struct Flags1fc {
   u32 high : 24;
 };
 
-// FUNCTION: LEGOBATMAN 0x005c1cc0
 void SetPlayerControl(GameObject_s *object, i32 on) {
   ((Flags1fc *)&object->flags1fc)->active = on;
   if (SetPlayerControlFn != 0)
@@ -579,7 +499,6 @@ void SetPlayerControl(GameObject_s *object, i32 on) {
 
 i32 RotDiff(u16 current, u16 target);
 
-// FUNCTION: LEGOBATMAN 0x005c1d20
 i32 MovingBackwards(GameObject_s *object) {
   GAMEPAD_s *pad = object->p112c;
   i32 difference;
@@ -598,7 +517,6 @@ extern i32 HIGHGAMEOBJECT;
 f32 SeekValF(f32 current, f32 target, f32 rate);
 
 // from saga-pc legoapi/players.cpp (PushAway)
-// FUNCTION: LEGOBATMAN 0x005c1d80
 void PushAway(nuvec_s *position, f32 radius, i32 minimum, i32 maximum,
               i32 object_, i32 excluded, i32 excluded_count,
               f32 speed_multiplier, i32 flags) {
@@ -706,7 +624,6 @@ void PushAway(nuvec_s *position, f32 radius, i32 minimum, i32 maximum,
 }
 
 // from saga-pc legoapi/players.cpp (FindNearestPlayerToVec)
-// FUNCTION: LEGOBATMAN 0x005c2110
 bool FindNearestPlayerToVec(nuvec_s *position, GameObject_s **found,
                             f32 &distance, bool check_ability, u32 ability) {
   *found = NULL;
@@ -727,7 +644,6 @@ bool FindNearestPlayerToVec(nuvec_s *position, GameObject_s **found,
 }
 
 // Mac body compared: furthest active player, optionally with an ability bit.
-// FUNCTION: LEGOBATMAN 0x005c21b0
 bool FindFurthestPlayerFromVec(nuvec_s *position, GameObject_s **found,
                                f32 &distance, bool check_ability, u32 ability) {
   *found = NULL;
@@ -790,35 +706,22 @@ void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused);
 void RememberPlayerIDs(i32 a, i32 b, i32 c);
 void Move_DEFAULT(GameObject_s *object);
-// GLOBAL: LEGOBATMAN 0x009604fc
 extern i32 LEGOCONTEXT_SUPERCARRY;
-// GLOBAL: LEGOBATMAN 0x0096049c
 extern i32 g_unk0096049c;
-// GLOBAL: LEGOBATMAN 0x009604e0
 extern i32 g_unk009604e0;
-// GLOBAL: LEGOBATMAN 0x0095f738
 extern u32 GAMEPAD_TOGGLELEFT;
-// GLOBAL: LEGOBATMAN 0x0095f73c
 extern u32 g_unk0095f73c;
-// GLOBAL: LEGOBATMAN 0x0095f770
 extern u32 GAMEPAD_LIFT;
-// GLOBAL: LEGOBATMAN 0x00960db8
 extern i32 LEGOHINT_FREEPLAYTOGGLE;
-// GLOBAL: LEGOBATMAN 0x009ca950
 extern i32 FreePlayModelCount;
 struct APICHARACTERMODELLIST;
-// GLOBAL: LEGOBATMAN 0x009ca018
 extern APICHARACTERMODELLIST FreePlayModelList[];
-// GLOBAL: LEGOBATMAN 0x00aca578
 extern i32 BonusArea;
-// GLOBAL: LEGOBATMAN 0x00aca594
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
-// GLOBAL: LEGOBATMAN 0x00962738
 extern TERRSURFACE_s LayerTypes[17];
 
 // from saga-pc legoapi/players.cpp
-// FUNCTION: LEGOBATMAN 0x005c2250
 void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
   f32 hold_time = object->f1234;
   Unk005c2250World *world = (Unk005c2250World *)WorldInfo_CurrentlyActive();
@@ -1054,7 +957,6 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005c2b40
 i32 PlayerToggle_UpdateHint(HINT_s *hint) {
   if ((WORLD->area != NULL && (WORLD->area->flags & 0x40)) || hint->b16 != 0 ||
       FreePlay == 0 ||
@@ -1064,7 +966,6 @@ i32 PlayerToggle_UpdateHint(HINT_s *hint) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c2bb0
 i32 Players_BothActive() {
   if (Player[0] != 0 && (Player[0]->flags1fc & 0x80) && Player[1] != 0 &&
       (Player[1]->flags1fc & 0x80)) {
@@ -1073,17 +974,14 @@ i32 Players_BothActive() {
   return 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x00960b08
 extern i32 g_unk00960b08;
 
 i32 Cheat_IsOn(CHEAT_s *cheat);
 
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 
-// GLOBAL: LEGOBATMAN 0x00960b10
 extern i32 g_unk00960b10;
 
-// FUNCTION: LEGOBATMAN 0x005c2be0
 i32 Player_HasInvincibility(GameObject_s *object) {
   if (Cheats_CheckFlags(0x80) != 0)
     return 1;
@@ -1092,7 +990,6 @@ i32 Player_HasInvincibility(GameObject_s *object) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c2c20
 i32 Player_HasFastBuild(GameObject_s *player) {
   if (Cheats_CheckFlags(0x4000) != 0)
     return 1;
@@ -1101,7 +998,6 @@ i32 Player_HasFastBuild(GameObject_s *player) {
   return (player->p54->game_character->b150 >> 1) & 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c2c70
 i32 Player_HasDeflectBolts(GameObject_s *object) {
   if (Cheats_CheckFlags(0x80000) != 0)
     return 1;
@@ -1113,7 +1009,6 @@ i32 Player_HasDeflectBolts(GameObject_s *object) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c2ce0
 i32 Player_HasDoubleBoltDamage(GameObject_s *object) {
   if (Cheats_CheckFlags(2) != 0)
     return 1;
@@ -1122,7 +1017,6 @@ i32 Player_HasDoubleBoltDamage(GameObject_s *object) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c2d10
 i32 Player_HasDoubleBoltDamage_FromBolt(bolt_s *bolt) {
   i32 player;
   if (bolt->flags & 1)
@@ -1134,7 +1028,6 @@ i32 Player_HasDoubleBoltDamage_FromBolt(bolt_s *bolt) {
   return Player_HasDoubleBoltDamage(Player[player]);
 }
 
-// FUNCTION: LEGOBATMAN 0x005c2d90
 i32 Player_HasDoubleWeaponDamage(GameObject_s *object) {
   if (Cheats_CheckFlags(0x400) != 0)
     return 1;
@@ -1143,7 +1036,6 @@ i32 Player_HasDoubleWeaponDamage(GameObject_s *object) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c2dd0
 i32 Player_HasFastDig(GameObject_s *object) {
   if (Cheats_CheckFlags(0x8000000) != 0)
     return 1;
@@ -1152,7 +1044,6 @@ i32 Player_HasFastDig(GameObject_s *object) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c2e10
 i32 Player_HasFastMech(GameObject_s *object) {
   if (Cheats_CheckFlags(0x10000000) != 0)
     return 1;
@@ -1161,7 +1052,6 @@ i32 Player_HasFastMech(GameObject_s *object) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c2e50
 i32 ActivePlayerInRange(nuvec_s *position, float range_squared,
                         float *distance_squared) {
   f32 distance;
@@ -1184,7 +1074,6 @@ i32 ActivePlayerInRange(nuvec_s *position, float range_squared,
 i32 InStory(void);
 char *Suits_CollectedFlags(u32 flags);
 
-// FUNCTION: LEGOBATMAN 0x005c2ed0
 i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,
                       i32 weapon, i32 (*fn)(GAMECHARACTERDATA_s *),
                       i32 require_all) {
@@ -1274,7 +1163,6 @@ i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c30e0
 i32 GetMaxHitPoints(GameObject_s *obj) {
   if (obj->b24c != -1 && g_unk00960b08 != -1 &&
       Cheat_IsOn(&g_unk00936f10[g_unk00960b08]))
@@ -1282,7 +1170,6 @@ i32 GetMaxHitPoints(GameObject_s *obj) {
   return g_unk00960674;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c3120
 void SetHitPoints(GameObject_s *obj, i32 hp) {
   obj->current_hp = (u8)hp;
   if ((i8)hp > (i32)(u32)obj->hitpoints) {
@@ -1290,7 +1177,6 @@ void SetHitPoints(GameObject_s *obj, i32 hp) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005c3150
 void Players_UpdateHitPoints(void) {
   i32 maxhp;
   i32 i;
@@ -1318,7 +1204,6 @@ struct GAMEMESSAGE_s {
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 flags);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 flags);
 
-// FUNCTION: LEGOBATMAN 0x005c32c0
 void LoseHP_EndDelay(GAMEMESSAGE_s *message) {
   i8 player = message->player;
   if (player != 0 && player != 1)
@@ -1335,17 +1220,11 @@ typedef struct HEARTPOS_s {
   i32 index; // 0x14, into WORLD->lev_objs
 } HEARTPOS;
 
-// GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
-// GLOBAL: LEGOBATMAN 0x009cca6c
 extern f32 statstime;
-// GLOBAL: LEGOBATMAN 0x00943808
 extern f32 STATSPOSY;
-// GLOBAL: LEGOBATMAN 0x0094380c
 extern f32 g_unk0094380c;
-// GLOBAL: LEGOBATMAN 0x00ab093c
 extern i32 Paused;
-// GLOBAL: LEGOBATMAN 0x00960308
 extern i32 pause_i_pad;
 
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
@@ -1353,7 +1232,6 @@ i32 CanDrawCoins(u32 arg);
 i32 DrawHitPoints(GameObject_s *obj, f32 x, f32 y, f32 size, f32 a, i32 type,
                   f32 scale, i32 b, HEARTPOS *pos);
 
-// FUNCTION: LEGOBATMAN 0x005c3310
 void LoseHitPoints(GameObject_s *obj, i32 count) {
   ADDGAMEMSG msg;
   HEARTPOS heart;
@@ -1426,21 +1304,18 @@ void LoseHitPoints(GameObject_s *obj, i32 count) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005c35b0
 i32 CanPullLeversUnk005c35b0(i32 character_id) {
   if (GCDataList[character_id].flags13c & 0x10)
     return 0;
   return CanPullLevers(character_id) != 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x00ab08ac
 extern STATUSCOLLECT_s *Game_CompletionSave;
 
 // The two customisable character ids (saga CharacterCustomiser).
 
 // saga misc/supportall.cpp body (player, 100% flag, customiser ids) behind
 // one more Batman global; Mac file order puts SuperWeirdo here.
-// FUNCTION: LEGOBATMAN 0x005c35e0
 i32 SuperWeirdo(GameObject_s *object) {
   if (g_unk00ab39c0 != 0 && (object->b1fc & 0x80) &&
       Game_CompletionSave != NULL && (Game_CompletionSave->flags & 1) &&

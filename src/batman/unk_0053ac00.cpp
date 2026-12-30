@@ -12,13 +12,10 @@
 #include <string.h>
 #include <windows.h>
 
-// GLOBAL: LEGOBATMAN 0x009e7c28
 u8 g_unk009e7c28[0x550] = {0};
-// GLOBAL: LEGOBATMAN 0x009e8178
 i32 g_unk009e8178 = 0; // OggReader critical section
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x0053ab10
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct nudathdr_s;
@@ -82,14 +79,12 @@ public:
   u16 block_align;              // 0x32c
 };
 
-// FUNCTION: LEGOBATMAN 0x0053ab30
 i32 Unk_0053ab30(void *f, __int64 offset, i32 whence) {
   if (f == 0)
     return -1;
   return fseek((FILE *)f, (long)offset, whence);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053ab50
 OggReader::OggReader() {
   flag = 0;
   mem = 0;
@@ -99,10 +94,8 @@ OggReader::OggReader() {
   memset(g_unk009e7c28, 0, sizeof(g_unk009e7c28));
 }
 
-// FUNCTION: LEGOBATMAN 0x0053abb0
 HRESULT OggReader::Open(char *name, WAVEFORMATEX *wfx) { return E_FAIL; }
 
-// FUNCTION: LEGOBATMAN 0x0053abc0
 u32 OggReader::GetSize() {
   if (!flag)
     return WavReader::GetSize();
@@ -113,7 +106,6 @@ u32 OggReader::GetSize() {
 
 // "default, then override" keeps the original's branch order; an early
 // return swaps the two leas and does not match.
-// FUNCTION: LEGOBATMAN 0x0053ac00
 void *OggReader::GetFormat() {
   void *result = primary;
   if (flag)
@@ -121,7 +113,6 @@ void *OggReader::GetFormat() {
   return result;
 }
 
-// FUNCTION: LEGOBATMAN 0x0053ac10
 HRESULT OggReader::ResetFile() {
   if (!flag)
     return WavReader::ResetFile();
@@ -130,7 +121,6 @@ HRESULT OggReader::ResetFile() {
   return E_FAIL;
 }
 
-// FUNCTION: LEGOBATMAN 0x0053ac50
 HRESULT OggReader::Read(u8 *buf, u32 size, u32 *read) {
   if (!flag)
     return WavReader::Read(buf, size, read);
@@ -166,7 +156,6 @@ HRESULT OggReader::Read(u8 *buf, u32 size, u32 *read) {
   return S_OK;
 }
 
-// FUNCTION: LEGOBATMAN 0x0053ad60
 HRESULT OggReader::Close() {
   if (!flag)
     return WavReader::Close();
@@ -177,7 +166,6 @@ HRESULT OggReader::Close() {
   return S_OK;
 }
 
-// FUNCTION: LEGOBATMAN 0x0053ada0
 i32 OggReader::SetOffset(f32 offset) {
   if (!flag)
     return WavReader::SetOffset(offset);
@@ -187,7 +175,6 @@ i32 OggReader::SetOffset(f32 offset) {
   return (i32)ov_pcm_tell((OggVorbis_File *)vf) * block_align;
 }
 
-// FUNCTION: LEGOBATMAN 0x0053ae00
 u32 ovcb_read(void *ptr, u32 size, u32 nmemb, void *datasource) {
   OggReader *reader = (OggReader *)datasource;
   u8 *data;
@@ -202,7 +189,6 @@ u32 ovcb_read(void *ptr, u32 size, u32 nmemb, void *datasource) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0053ae70
 i32 ovcb_seek(void *datasource, __int64 offset, i32 whence) {
   long long offset_local = offset;
   OggReader *reader = (OggReader *)datasource;
@@ -223,13 +209,11 @@ i32 ovcb_seek(void *datasource, __int64 offset, i32 whence) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0053aed0
 i32 ovcb_close(void *datasource) {
   ((OggReader *)datasource)->mem = 0;
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0053aef0
 i32 ovcb_tell(void *datasource) {
   OggReader *reader = (OggReader *)datasource;
   if (reader->mem == 0)
@@ -237,7 +221,6 @@ i32 ovcb_tell(void *datasource) {
   return reader->mem_pos;
 }
 
-// FUNCTION: LEGOBATMAN 0x0053af10
 OggReader::~OggReader() {
   if (flag && g_unk009e8178 != 0) {
     NuThreadDestroyCriticalSection(g_unk009e8178);
@@ -267,7 +250,6 @@ i32 ovcb_seek(void *datasource, __int64 offset, i32 whence);
 i32 ovcb_close(void *datasource);
 i32 ovcb_tell(void *datasource);
 
-// FUNCTION: LEGOBATMAN 0x0053afc0
 HRESULT OggReader::Open(nudathdr_s *hdr, char *name, WAVEFORMATEX *wfx) {
   NuTimeGetTime();
   if (NuStrIStr(name, ".ogg") == 0) {
@@ -362,5 +344,3 @@ HRESULT OggReader::Open(nudathdr_s *hdr, char *name, WAVEFORMATEX *wfx) {
   NuThreadCriticalSectionEnd(g_unk009e8178);
   return S_OK;
 }
-
-// SYNTHETIC: LEGOBATMAN 0x0053b2f0 OggReader::`scalar deleting destructor'

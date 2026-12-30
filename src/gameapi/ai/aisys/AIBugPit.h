@@ -40,7 +40,6 @@ struct AIMtx {
   AIVec pos;
 };
 
-// GLOBAL: LEGOBATMAN 0x00ad4388
 extern MemoryManager *bugMemoryManager;
 
 // Runtime form of a spline: bounds, centre, then the point, segment, normal and

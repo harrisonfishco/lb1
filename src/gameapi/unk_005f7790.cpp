@@ -30,27 +30,18 @@
 #include "timer_unk.h"
 #include <stdio.h>
 #include <string.h>
-// GLOBAL: LEGOBATMAN 0x009622fc
 f32 g_unk009622fc = 10.0f;
 
-// GLOBAL: LEGOBATMAN 0x00aca1dc
 extern i32 part_debris_count;
-// GLOBAL: LEGOBATMAN 0x00aca1e0
 extern char **PDebNameList;
-// GLOBAL: LEGOBATMAN 0x00aca1e4
 extern f32 brickimpactwait;
-// GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 
-// FUNCTION: LEGOBATMAN 0x005f7790
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005f7830
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005f7840
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // from saga-pc legoapi/parts.c
-// FUNCTION: LEGOBATMAN 0x005f7860
 void InitPartTable(char **names) {
   i32 count = 0;
   part_debris_count = count;
@@ -70,11 +61,9 @@ struct Unk005f78a0PartType_s {
   u8 pad[0x198 - 0xb1];
 };
 struct PARTTYPE_s;
-// GLOBAL: LEGOBATMAN 0x00a295b0
 extern PARTTYPE_s part_types[128];
 i32 PARTLookupTypePageOnly(char *name, i32 page);
 
-// FUNCTION: LEGOBATMAN 0x005f78a0
 PARTDEBRISSYS *InitPartDebris(variptr_u *buf, variptr_u *end, i32 capacity,
                               i32 named_count, char **names, i32 page) {
   PARTDEBRISSYS *system;
@@ -120,7 +109,6 @@ PARTDEBRISSYS *InitPartDebris(variptr_u *buf, variptr_u *end, i32 capacity,
 }
 
 // from saga-pc legoapi/parts.c
-// FUNCTION: LEGOBATMAN 0x005f7a00
 i32 FindPartDebris(PARTDEBRISSYS *system, char *name) {
   i32 index;
   if (system != NULL) {
@@ -144,10 +132,8 @@ extern f32 FRAMETIME;
 struct BTWorld_s;
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x009623a0
 static i32 g_unk009623a0 = 30;
 
-// FUNCTION: LEGOBATMAN 0x005f7a60
 void LoadPartFile(WORLDINFO_s *world) {
   char path[256];
   world->page_part = -1;
@@ -178,7 +164,6 @@ struct Unk005f7b30View {
   i32 page;
 };
 
-// FUNCTION: LEGOBATMAN 0x005f7b30
 void FUN_005f7b30(Unk005f7b30View *a) {
   if (a->page != -1) {
     edpartStartPage((char)a->page);
@@ -187,7 +172,6 @@ void FUN_005f7b30(Unk005f7b30View *a) {
 
 void edpartStopPage(char page);
 
-// FUNCTION: LEGOBATMAN 0x005f7b50
 void FUN_005f7b50(Unk005f7b30View *a) {
   if (a->page != -1) {
     edpartStopPage((char)a->page);
@@ -195,7 +179,6 @@ void FUN_005f7b50(Unk005f7b30View *a) {
 }
 
 // from saga-pc legoapi/parts.c
-// FUNCTION: LEGOBATMAN 0x005f7b70
 void AddPartDebris(PARTDEBRISSYS *sys, i32 index, NUVEC *position) {
   i32 effect;
 
@@ -210,13 +193,11 @@ void AddPartDebris(PARTDEBRISSYS *sys, i32 index, NUVEC *position) {
 }
 
 extern nuvec_s g_unk009c59e4;
-// GLOBAL: LEGOBATMAN 0x00aca1e4
 extern f32 brickimpactwait;
 void KillPart(PART_s *part, i32 reason);
 void GameAudio_PlaySfxAndSetVolume(i32 sfx, nuvec_s *position, f32 volume);
 i32 FUN_0073c990(f32 v);
 
-// FUNCTION: LEGOBATMAN 0x005f7bb0
 void PartImpact_Brick(PART_s *part) {
   f32 t = NuVecMagSqr(&g_unk009c59e4);
   nuvec_s *v80;
@@ -241,7 +222,6 @@ void PartImpact_Brick(PART_s *part) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005f7cc0
 void PartStop_Flickerer(PART_s *part) {
   part->time_remaining = 5.0f;
   if ((part->b21a & 1) != 0)
@@ -270,7 +250,6 @@ struct Part8380 {
 };
 extern PART_s *Part;
 
-// FUNCTION: LEGOBATMAN 0x005f7d00
 i32 PartDraw_Flickerer(PART_s *part) {
   i32 result = 1;
   if (part->time_remaining > 0.0f && GameTimer.update_count % 6 >= 3) {
@@ -297,7 +276,6 @@ i32 PartDraw_Flickerer(PART_s *part) {
 i32 LineIntersectSphere(nuvec_s *origin, nuvec_s *direction, nuvec_s *center,
                         f32 radius_squared, f32 *distance_squared);
 
-// FUNCTION: LEGOBATMAN 0x005f7d90
 Part8380 *FUN_005f7d90(void *owner, nuvec_s *position, f32 radius, u32 flags,
                        f32 range) {
   f32 radius_squared = radius * radius;
@@ -347,7 +325,6 @@ extern f32 AreaPickupScale;
 extern f32 AreaPickupGravity;
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
-// FUNCTION: LEGOBATMAN 0x005f7f40
 void MakePartVector(nuvec_s *out, nuvec_s *normal, f32 scale) {
   if (normal != 0) {
     i32 spread;
@@ -384,7 +361,6 @@ struct TargeterView {
   Part8380 *collision_target; // 0x1150
 };
 
-// FUNCTION: LEGOBATMAN 0x005f80c0
 Part8380 *FUN_005f80c0(GameObject_s *object_, nuvec_s *position,
                        nuvec_s *direction, f32 radius, f32 range_squared,
                        i32 directional, i32 bolt_id) {
@@ -460,7 +436,6 @@ Part8380 *FUN_005f80c0(GameObject_s *object_, nuvec_s *position,
   return best;
 }
 
-// FUNCTION: LEGOBATMAN 0x005f8380
 Part8380 *FindPartBySpecial(nuhspecial_s *special) {
   if (special == 0) {
     return 0;
@@ -557,14 +532,10 @@ struct KpObj {
   u32 pad1298[(0x1584 - 0x1298) / 4];
   u32 layers1584; // 0x1584
 };
-// GLOBAL: LEGOBATMAN 0x00960574
 extern i32 g_unk00960574;
-// GLOBAL: LEGOBATMAN 0x0095ea64
 extern i32 MakeLayerList;
 struct AddPartParams;
-// GLOBAL: LEGOBATMAN 0x0095e070
 extern AddPartParams Default_ADDPART;
-// GLOBAL: LEGOBATMAN 0x00ad05d8
 extern char ZeroRTL[];
 struct Unk4269a0Obj;
 struct CHARACTERMODEL_s;
@@ -580,7 +551,6 @@ void NuMtxMul(numtx_s *out, numtx_s *a, numtx_s *b);
 PART_s *AddPart(AddPartParams *params);
 u64 Cheats_CheckFlags(u64 flags);
 
-// FUNCTION: LEGOBATMAN 0x005f83e0
 void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
                   f32 vertical_scale, i32 use_reset_velocity, u16 *angle,
                   f32 amp, u8 arg28) {
@@ -732,8 +702,6 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
 }
 void PartCollide(PART_s *part, i32 threeDimensional);
 
-// FUNCTION: LEGOBATMAN 0x005f8a00
 void PartCollide_2D(PART_s *part) { PartCollide(part, 0); }
 
-// FUNCTION: LEGOBATMAN 0x005f8a10
 void PartCollide_3D(PART_s *part) { PartCollide(part, 1); }

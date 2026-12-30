@@ -32,7 +32,6 @@
 #include "mdct.h"
 #include "misc.h"
 
-// FUNCTION: LEGOBATMAN 0x00550ad0
 void _ve_envelope_init(envelope_lookup *e,vorbis_info *vi){
   codec_setup_info *ci=vi->codec_setup;
   vorbis_info_psy_global *gi=&ci->psy_g_param;
@@ -77,7 +76,6 @@ void _ve_envelope_init(envelope_lookup *e,vorbis_info *vi){
 
 }
 
-// FUNCTION: LEGOBATMAN 0x00550c90
 void _ve_envelope_clear(envelope_lookup *e){
   int i;
   mdct_clear(&e->mdct);
@@ -92,7 +90,6 @@ void _ve_envelope_clear(envelope_lookup *e){
 /* fairly straight threshhold-by-band based until we find something
    that works better and isn't patented. */
 
-// FUNCTION: LEGOBATMAN 0x00550d00
 static int _ve_amp(envelope_lookup *ve,
 		   vorbis_info_psy_global *gi,
 		   float *data,
@@ -220,7 +217,6 @@ static int seq=0;
 static ogg_int64_t totalshift=-1024;
 #endif
 
-// FUNCTION: LEGOBATMAN 0x00551320
 long _ve_envelope_search(vorbis_dsp_state *v){
   vorbis_info *vi=v->vi;
   codec_setup_info *ci=vi->codec_setup;
@@ -335,7 +331,6 @@ long _ve_envelope_search(vorbis_dsp_state *v){
   return(-1);
 }
 
-// FUNCTION: LEGOBATMAN 0x00551540
 int _ve_envelope_mark(vorbis_dsp_state *v){
   envelope_lookup *ve=((private_state *)(v->backend_state))->ve;
   vorbis_info *vi=v->vi;
@@ -362,7 +357,6 @@ int _ve_envelope_mark(vorbis_dsp_state *v){
   return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x00551600
 void _ve_envelope_shift(envelope_lookup *e,long shift){
   int smallsize=e->current/e->searchstep+VE_POST; /* adjust for placing marks
 						     ahead of ve->current */

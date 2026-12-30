@@ -16,26 +16,19 @@
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 
-// GLOBAL: LEGOBATMAN 0x00ad7640
 int file_criticalsection = 0;
 
-// GLOBAL: LEGOBATMAN 0x00ad7648
 extern "C" char read_buffer[0x8000] = {0};
 
-// GLOBAL: LEGOBATMAN 0x00ae434c
 extern "C" int decode_buffer_pos = 0;
 
 // Both buffers end where the next global starts.
-// GLOBAL: LEGOBATMAN 0x00ae4558
 extern "C" char decode_buffer[0x8000] = {0};
 
-// GLOBAL: LEGOBATMAN 0x00af3188
 static int n = 0;
 
-// GLOBAL: LEGOBATMAN 0x00af318c
 int numdevices = 0;
 
-// GLOBAL: LEGOBATMAN 0x00af41b8
 static unsigned char *len = 0;
 
 struct nudathdr_s;
@@ -94,10 +87,8 @@ struct NuFileUnk0b00878 {
   int ic;
 };
 
-// GLOBAL: LEGOBATMAN 0x00ae3740
 FILEINFO file_info[0x21] = {0};
 
-// GLOBAL: LEGOBATMAN 0x00afa0a8
 struct numemfile_s {
   char *buffer;
   char *end;
@@ -108,13 +99,10 @@ struct numemfile_s {
 
 extern numemfile_s memfiles[20];
 
-// GLOBAL: LEGOBATMAN 0x00ae3f80
 NuFileUnk0ae3f80 g_nuFileUnk0ae3f80[20] = {0};
 
-// GLOBAL: LEGOBATMAN 0x00b00878
 NuFileUnk0b00878 g_nuFileUnk0b00878[256] = {0};
 
-// GLOBAL: LEGOBATMAN 0x00b038a4
 int g_nuFileUnk0b038a4 = 0;
 
 struct NUFILEDEVICE {
@@ -144,21 +132,16 @@ struct NUFILEDEVICE {
 
 struct NuFileDevice_s;
 
-// GLOBAL: LEGOBATMAN 0x0099f288
 extern NuFileDevice_s *g_unk0099f288;
 
-// GLOBAL: LEGOBATMAN 0x00af6528
 NUFILEDEVICE devices[16] = {0};
 
-// GLOBAL: LEGOBATMAN 0x00af41c0
 NUFILEDEVICE enum_devices[16] = {0};
 
-// GLOBAL: LEGOBATMAN 0x00b00850
 int enum_numdevices = 0;
 
 extern int nufile_lasterror;
 
-// GLOBAL: LEGOBATMAN 0x0099f280
 extern char *iop_image_name;
 
 u8 NuToLower(u8 c);
@@ -172,10 +155,8 @@ typedef struct fileextinfo_s {
   char len;
 } FILEEXTINFO;
 
-// GLOBAL: LEGOBATMAN 0x00ad7630
 extern "C" int num_extensions;
 
-// GLOBAL: LEGOBATMAN 0x0099f270
 int g_unk0099f270 = -1;
 
 bool IsUnk0094c0bbSet(void);
@@ -188,7 +169,6 @@ struct NUDATOPENFILEINFO {
 
 void NuPSFileInitDevices(int device_id, int reboot_iop, int eject);
 
-// GLOBAL: LEGOBATMAN 0x00ad7638
 static volatile __int64 unpack_file_pos = {0};
 
 // NuFileInitAddress's address tables (saga nufile_plain.cpp); 0x006d37a0
@@ -211,13 +191,10 @@ struct nufile_info_s {
   short year; // 0x16
 };
 
-// GLOBAL: LEGOBATMAN 0x00b0389c
 int NuFile_SwapEndianOnWrite = 0;
 
-// GLOBAL: LEGOBATMAN 0x00aecb84
 static int decode_buffer_left = 0;
 
-// GLOBAL: LEGOBATMAN 0x00aecb88
 static FILEEXTINFO extensions[0x60] = {0};
 
 struct NUDATHDR;
@@ -255,16 +232,12 @@ struct NUDATHDR {
   char *name;                      // 0xbc
 };
 
-// GLOBAL: LEGOBATMAN 0x00b0388c
 int nufile_buffering_enabled = 0;
 
-// GLOBAL: LEGOBATMAN 0x00b03880
 int DontDoFileUpperCaseHack = 0;
 
-// GLOBAL: LEGOBATMAN 0x00b03898
 int datsys_offset = 0;
 
-// GLOBAL: LEGOBATMAN 0x0099f284
 int nufile_lsn_allowed = 1;
 
 struct NuFileReadBlock {
@@ -273,13 +246,10 @@ struct NuFileReadBlock {
   __int64 position;
 };
 
-// GLOBAL: LEGOBATMAN 0x00aed188
 static NuFileReadBlock nufile_blkinfo[1024] = {0};
 
-// GLOBAL: LEGOBATMAN 0x00af3190
 static FILEBUFINFO file_buff[4] = {0};
 
-// GLOBAL: LEGOBATMAN 0x0099f274
 static int blkcnt = 1;
 
 struct NuFileWriteBlock {
@@ -288,10 +258,8 @@ struct NuFileWriteBlock {
   __int64 position;
 };
 
-// GLOBAL: LEGOBATMAN 0x0099f278
 static int wblkcnt = 1;
 
-// GLOBAL: LEGOBATMAN 0x0099f27c
 static int iff_padsize = 16;
 
 int NuFileExists(char *name);
@@ -320,7 +288,6 @@ typedef struct nufilepakitem_s {
   void *post_move_fn;
 } NUFILEPAKITEM;
 
-// GLOBAL: LEGOBATMAN 0x00b03890
 int nufile_try_packed = 0;
 
 struct nudev_s;
@@ -330,16 +297,12 @@ int DEV_FormatName(nudev_s *device, char *formatted_name, char *path,
 
 int DEVHOST_Interrogate(nudev_s *dev);
 
-// GLOBAL: LEGOBATMAN 0x0099f4a0
 extern NUFILEDEVICE g_unk0099f4a0;
 
-// GLOBAL: LEGOBATMAN 0x0099f280
 char *iop_image_name = "ioprp300.img";
 
-// GLOBAL: LEGOBATMAN 0x0099f288
 NuFileDevice_s *g_unk0099f288 = (NuFileDevice_s *)&g_unk0099f4a0;
 
-// GLOBAL: LEGOBATMAN 0x0099f4a0
 NUFILEDEVICE g_unk0099f4a0 = {
     0,
     0,
@@ -363,49 +326,34 @@ NUFILEDEVICE g_unk0099f4a0 = {
     (int (*)(NUFILEDEVICE *, char *, char *, int))DEV_FormatName,
     (int (*)(NUFILEDEVICE *))DEVHOST_Interrogate};
 
-// GLOBAL: LEGOBATMAN 0x00af886c
 static volatile int read_buffer_size = 0;
 
-// GLOBAL: LEGOBATMAN 0x00af90b4
 static volatile NUDATOPENFILEINFO *unpack_file_odi = 0;
 
-// GLOBAL: LEGOBATMAN 0x00afa0a8
 numemfile_s memfiles[20] = {0};
 
-// GLOBAL: LEGOBATMAN 0x00afa23c
 static volatile int read_buffer_decoded_size = 0;
 
-// GLOBAL: LEGOBATMAN 0x00afc850
 static NuFileWriteBlock nufile_wblkinfo[1024] = {0};
 
-// GLOBAL: LEGOBATMAN 0x00b00854
 static volatile NuFileUnk0ae3f80 *unpack_file_info = 0;
 
-// GLOBAL: LEGOBATMAN 0x00b0085c
 static int pos_count = 0;
 
-// GLOBAL: LEGOBATMAN 0x00b03878
 static int ref_count = 0;
 
-// GLOBAL: LEGOBATMAN 0x00b03884
 static NUDATHDR *curr_dat = 0;
 
-// GLOBAL: LEGOBATMAN 0x00b03888
 static int file_time_count = 0;
 
-// GLOBAL: LEGOBATMAN 0x00b038a0
 int nufile_lasterror = 0;
 
-// GLOBAL: LEGOBATMAN 0x00b038a8
 static int MAX_FILE_ADDRESS = 0;
 
-// GLOBAL: LEGOBATMAN 0x00b038ac
 static NuFileAddress *addr_ref = 0;
 
-// GLOBAL: LEGOBATMAN 0x00b038b0
 static NuFileAddress *addr_pos = 0;
 
-// GLOBAL: LEGOBATMAN 0x00b038b4
 static i32 fpk_err = 0;
 
 void NuFileUnk006d9400(int id);
@@ -448,17 +396,14 @@ int NuStrLen(const char *s);
 char *NuStrStr(char *haystack, const char *needle);
 int NuStrCmp(const char *a, const char *b);
 
-// FUNCTION: LEGOBATMAN 0x006d2ab0
 static void NuDatFileDecodeInit(void) {
   unpack_file_info = 0;
   unpack_file_odi = 0;
   unpack_file_pos = -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d2ad0
 void Unk_006d2ad0(void) {}
 
-// FUNCTION: LEGOBATMAN 0x006d2ae0
 static void NuDatFileDecodeNewFile(NuFileUnk0ae3f80 *file,
                                    NUDATOPENFILEINFO *open_file) {
   unpack_file_info = file;
@@ -467,7 +412,6 @@ static void NuDatFileDecodeNewFile(NuFileUnk0ae3f80 *file,
   decode_buffer_left = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d2b10
 static void NuFileEndianSwap16(void *value) {
   unsigned char *value_ptr;
   unsigned short swapped;
@@ -480,7 +424,6 @@ static void NuFileEndianSwap16(void *value) {
   *((unsigned short *)value) = swapped;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d2b30
 static void NuFileEndianSwap32(void *value) {
   unsigned char *value_ptr;
   unsigned int swapped;
@@ -495,17 +438,14 @@ static void NuFileEndianSwap32(void *value) {
   *((unsigned int *)value) = swapped;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d2b60
 int NuFileSwapEndianOnWrite(int enabled) {
   int previous = NuFile_SwapEndianOnWrite;
   NuFile_SwapEndianOnWrite = enabled;
   return previous;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d2b70
 int NuFileGetEndianSwap(void) { return NuFile_SwapEndianOnWrite; }
 
-// FUNCTION: LEGOBATMAN 0x006d2b80
 void NuFileUpCase(NUFILEDEVICE *device, char *filepath) {
   char separator;
 
@@ -559,7 +499,6 @@ void NuFileUpCase(NUFILEDEVICE *device, char *filepath) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006d2c50
 void NuFileReldirFix(NUFILEDEVICE *device, char *path) {
   char *cursor;
   char *inner;
@@ -589,10 +528,8 @@ void NuFileReldirFix(NUFILEDEVICE *device, char *path) {
   *inner = '\0';
 }
 
-// FUNCTION: LEGOBATMAN 0x006d2cc0
 extern "C" int NuFileGetLastError(void) { return nufile_lasterror; }
 
-// FUNCTION: LEGOBATMAN 0x006d2cd0
 NUFILEDEVICE *NuFileFindDevice(int id, int unit) {
   if (id == -3)
     return (*(NUFILEDEVICE **)&g_unk0099f288);
@@ -605,7 +542,6 @@ NUFILEDEVICE *NuFileFindDevice(int id, int unit) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d2d40
 int NuFileEnumerateDevices(NUFILEDEVICE **result) {
   int count = 0;
   for (int index = 0; index < numdevices; ++index) {
@@ -619,14 +555,12 @@ int NuFileEnumerateDevices(NUFILEDEVICE **result) {
   return count;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d2dc0
 int NuFileGetDevices(NUFILEDEVICE **result) {
   if (result != NULL)
     *result = enum_devices;
   return enum_numdevices;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d2de0
 int NuFileRefreshDevices(NUFILEDEVICE **result) {
   for (int index = 0; index < numdevices; ++index) {
     if (devices[index].id == 1)
@@ -637,54 +571,44 @@ int NuFileRefreshDevices(NUFILEDEVICE **result) {
   return numdevices;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d2e20
 void DebugHandler(void) { printf("Waiting for restart...\n"); }
 
-// FUNCTION: LEGOBATMAN 0x006d2e30
 int NuFileGetMediaMode(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x006d2e40
 NUFILEDEVICE *NuFileGetCurrentDevice(void) {
   return (*(NUFILEDEVICE **)&g_unk0099f288);
 }
 
-// FUNCTION: LEGOBATMAN 0x006d2e50
 void NuFileSetCurrentDevice(NUFILEDEVICE *device) {
   (*(NUFILEDEVICE **)&g_unk0099f288) = device;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d2e60
 int NuFileGetCurrentPath(char *dest) {
   return (*(NUFILEDEVICE **)&g_unk0099f288)
       ->format_name_fn((*(NUFILEDEVICE **)&g_unk0099f288), dest, "", 0x7fff);
 }
 
-// FUNCTION: LEGOBATMAN 0x006d2e90
 int NuFileGetCurrentSysPath(char *dest) {
   return (*(NUFILEDEVICE **)&g_unk0099f288)
       ->format_name_fn((*(NUFILEDEVICE **)&g_unk0099f288), dest, "", 0x7fff);
 }
 
-// FUNCTION: LEGOBATMAN 0x006d2ec0
 int NuFileFormatName(char *dest, char *name, int capacity) {
   return (*(NUFILEDEVICE **)&g_unk0099f288)
       ->format_name_fn((*(NUFILEDEVICE **)&g_unk0099f288), dest, name,
                        capacity);
 }
 
-// FUNCTION: LEGOBATMAN 0x006d2ef0
 int NuMemFileOpenSize(int file) {
   file -= 0x400;
   return ((NuFileUnk0afa0a8 *)memfiles)[file].end -
          ((NuFileUnk0afa0a8 *)memfiles)[file].start;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d2f10
 int NuMcFileOpenSize(int file) { return 0; }
 
 // Small-file (pak item, ids 0x2000..) slot, close, read, seek and size;
 // Mac NuFileSmallFileManager::GetNextSlot/Close/Read/Seek/Size.
-// FUNCTION: LEGOBATMAN 0x006d2f20
 int Unk006d2f20(void) {
   while (g_nuFileUnk0b00878[0].i0 != -1) {
   }
@@ -692,7 +616,6 @@ int Unk006d2f20(void) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d2f40
 void Unk006d2f40(int file) {
   int idx;
 
@@ -705,7 +628,6 @@ void Unk006d2f40(int file) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006d2f80
 int Unk006d2f80(int file, void *buf, int size) {
   int idx;
   int n;
@@ -724,7 +646,6 @@ int Unk006d2f80(int file, void *buf, int size) {
   return n;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d8ed0
 static void NuDatFileDecodeNext(void) {
   char char_buf[12];
 
@@ -736,7 +657,6 @@ static void NuDatFileDecodeNext(void) {
   unpack_file_odi->pos = unpack_file_info->i10;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d8f90
 void FixFilenamePath(char *path) {
   char *p;
   char *q;
@@ -760,7 +680,6 @@ void FixFilenamePath(char *path) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006d9060
 NUFILEDEVICE *AddDevice(NUFILEDEVICE *device) {
   devices[numdevices] = *device;
   NuStrCpy(devices[numdevices].app_dir,
@@ -773,12 +692,10 @@ NUFILEDEVICE *AddDevice(NUFILEDEVICE *device) {
   return &devices[numdevices - 1];
 }
 
-// FUNCTION: LEGOBATMAN 0x006d9130
 extern "C" void NuFileGetAppDirectory(char *dest) {
   NuStrCpy(dest, (*(NUFILEDEVICE **)&g_unk0099f288)->app_dir);
 }
 
-// FUNCTION: LEGOBATMAN 0x006d9160
 extern "C" void NuFileSetAppDirectory(char *path) {
   int length;
   char separator[2] = "\\";
@@ -793,7 +710,6 @@ extern "C" void NuFileSetAppDirectory(char *path) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006d91d0
 void NuFileSetCurrentSysDirectory(char *path) {
   char *source;
   char *dest;
@@ -818,7 +734,6 @@ void NuFileSetCurrentSysDirectory(char *path) {
                (*(NUFILEDEVICE **)&g_unk0099f288)->sys_dir);
 }
 
-// FUNCTION: LEGOBATMAN 0x006d9290
 void NuFileGetCurrentDllPath(char *dest) {
   NuStrCpy(dest, (*(NUFILEDEVICE **)&g_unk0099f288)->root);
   NuStrCat(dest, (*(NUFILEDEVICE **)&g_unk0099f288)->dll_dir);
@@ -826,7 +741,6 @@ void NuFileGetCurrentDllPath(char *dest) {
                dest + NuStrLen((*(NUFILEDEVICE **)&g_unk0099f288)->root));
 }
 
-// FUNCTION: LEGOBATMAN 0x006d9320
 void NuFileSetCurrentDllDirectory(char *path) {
   char *separator = "\\";
   if (*path != '\0') {
@@ -837,7 +751,6 @@ void NuFileSetCurrentDllDirectory(char *path) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006d9370
 __int64 NuFileOpenSize(int id) {
   if (id >= 0x2000)
     return Unk006d3060(id);
@@ -855,14 +768,12 @@ __int64 NuFileOpenSize(int id) {
   return file_info[id - 1].file_len;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dc990
 bool NuFileIsTxt(char *path) {
   if (NuStrICmp(NuStrRChr(path, '.'), ".txt") == 0)
     return true;
   return false;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dc9e0
 NUFILEDEVICE *NuFileGetDeviceFromPath(char *path) {
   NUFILEDEVICE *device;
   int i;
@@ -885,7 +796,6 @@ NUFILEDEVICE *NuFileGetDeviceFromPath(char *path) {
   return device;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dca60
 int NuFileInitEx(int device_id, int reboot_iop, int eject) {
   NuPSFileInitDevices(device_id, reboot_iop, eject);
   memset(((NuFileUnk0afa0a8 *)memfiles), 0, 0x190);
@@ -896,10 +806,8 @@ int NuFileInitEx(int device_id, int reboot_iop, int eject) {
   return device_id;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dcae0
 void NuFileInit(int device_id) { NuFileInitEx(device_id, 1, 0); }
 
-// FUNCTION: LEGOBATMAN 0x006dcb00
 void NuFileClose(int file) {
   FILEINFO *info;
 
@@ -927,7 +835,6 @@ void NuFileClose(int file) {
   memset(info, 0, sizeof(FILEINFO));
 }
 
-// FUNCTION: LEGOBATMAN 0x006d9400
 void NuFileUnk006d9400(int id) {
   if (id >= 0x800) {
     NuDatFileClose(id);
@@ -936,7 +843,6 @@ void NuFileUnk006d9400(int id) {
   ((NuFileUnk0afa0a8 *)memfiles)[id - 0x400].i10 = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d9450
 __int64 NuMemFilePos(int id) {
   if (id >= 0x800)
     return NuDatFilePos(id);
@@ -945,7 +851,6 @@ __int64 NuMemFilePos(int id) {
          ((NuFileUnk0afa0a8 *)memfiles)[id].start;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d94a0
 __int64 NuMemFileSeek(int file, __int64 offset, int whence) {
   if (file >= 0x800)
     return NuDatFileSeek(file, offset, whence);
@@ -968,7 +873,6 @@ __int64 NuMemFileSeek(int file, __int64 offset, int whence) {
          ((NuFileUnk0afa0a8 *)memfiles)[file].start;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d9540
 __int64 NuFilePos(int file) {
   __int64 pos;
 
@@ -988,14 +892,12 @@ __int64 NuFilePos(int file) {
   return pos;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d95e0
 int NuFileEOF(int file) {
   __int64 position = NuFilePos(file);
   __int64 size = NuFileOpenSize(file);
   return position >= size;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dcbb0
 i32 Unk_006dcbb0(void) {
   if (0) {
     // Its place says it calls a later function; which one isn't known.
@@ -1005,7 +907,6 @@ i32 Unk_006dcbb0(void) {
 }
 
 // Opens a file held in the small-file pak (g_nuFileUnk0b038a4) as id 0x2000.
-// FUNCTION: LEGOBATMAN 0x006dd740
 int NuFileSmallFileOpen(char *path) {
   int item;
 
@@ -1025,7 +926,6 @@ int NuFileSmallFileOpen(char *path) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dd7a0
 int NuFileOpenDF(char *filepath, int mode, NUDATHDR *header, int quiet) {
   char buf[256];
   __int64 len;
@@ -1096,12 +996,10 @@ int NuFileOpenDF(char *filepath, int mode, NUDATHDR *header, int quiet) {
 
 // Opens through the current data file system (the global swapped by
 // NuWin32SetDFS).
-// FUNCTION: LEGOBATMAN 0x006dd970
 int NuFileOpen(char *path, int mode) {
   return NuFileOpenDF(path, mode, curr_dat, 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x006dd990
 int NuFileExistQuiet(char *filepath) {
   int file;
   int buffering;
@@ -1126,7 +1024,6 @@ int NuFileExistQuiet(char *filepath) {
   return file != 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dda10
 // The base/index order of the file_info load comes from curr_dat being a
 // file static (Mac: local bss), as in saga; an extern swaps it.
 __int64 NuFileSize(char *filepath) {
@@ -1158,7 +1055,6 @@ __int64 NuFileSize(char *filepath) {
   return pos;
 }
 
-// FUNCTION: LEGOBATMAN 0x006ddac0
 int NuDatGetFileInfo(NUDATHDR *header, char *name, union _LARGE_INTEGER *offset,
                      int *length) {
   __int64 *position = (__int64 *)offset;
@@ -1185,7 +1081,6 @@ int NuDatGetFileInfo(NUDATHDR *header, char *name, union _LARGE_INTEGER *offset,
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dcbc0
 int NuDatFileFindTree(NUDATHDR *header, char *name) {
   char buf[256];
   char *backslash;
@@ -1221,7 +1116,6 @@ int NuDatFileFindTree(NUDATHDR *header, char *name) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dccf0
 int NuDatFileOpen(NUDATHDR *hdr, char *filepath, int mode) {
   int node_idx;
   int info_idx;
@@ -1280,7 +1174,6 @@ int NuDatFileOpen(NUDATHDR *hdr, char *filepath, int mode) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d9620
 __int64 NuFileSeek(int file, __int64 offset, int whence) {
   FILEINFO *info;
 
@@ -1310,7 +1203,6 @@ __int64 NuFileSeek(int file, __int64 offset, int whence) {
   return info->pos;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d2fe0
 int Unk006d2fe0(int file, int offset, int whence) {
   int idx;
 
@@ -1333,14 +1225,12 @@ int Unk006d2fe0(int file, int offset, int whence) {
   return g_nuFileUnk0b00878[idx].i4;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3060
 int Unk006d3060(int file) {
   if (g_nuFileUnk0b038a4 == 0)
     return 0;
   return g_nuFileUnk0b00878[file - 0x2000].ic;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3080
 int NuFileStatus(int file) {
   int _unused = 0;
 
@@ -1357,7 +1247,6 @@ int NuFileStatus(int file) {
   return _unused;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d30c0
 static void AquireFileBuffer(FILEINFO *info) {
   int i;
   int buf_idx;
@@ -1384,7 +1273,6 @@ static void AquireFileBuffer(FILEINFO *info) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3160
 int NuMemFileOpen(void *buf, int buf_size, int mode) {
   int i;
 
@@ -1404,15 +1292,12 @@ int NuMemFileOpen(void *buf, int buf_size, int mode) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d31e0
 void Unk_006d31e0(void) {}
 
-// FUNCTION: LEGOBATMAN 0x006d31f0
 void *NuMemFileAddr(int file) {
   return (void *)((NuFileUnk0afa0a8 *)memfiles)[file - 0x400].i8;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3210
 int NuMemFileWrite(int file, void *data, int size) {
   file -= 0x400;
   size = ((NuFileUnk0afa0a8 *)memfiles)[file].end -
@@ -1428,7 +1313,6 @@ int NuMemFileWrite(int file, void *data, int size) {
   return size;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d96f0
 void NuFileEndBlkRead(int file) {
   int index = --blkcnt;
   __int64 position = NuFilePos(file);
@@ -1437,7 +1321,6 @@ void NuFileEndBlkRead(int file) {
                nufile_blkinfo[index].position + nufile_blkinfo[index].size, 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x006d9750
 void NuFileBeginBlkWrite(int file, int tag, int negative_size) {
   int index = wblkcnt++;
   nufile_wblkinfo[index].position = NuFilePos(file);
@@ -1447,7 +1330,6 @@ void NuFileBeginBlkWrite(int file, int tag, int negative_size) {
   NuFileWriteInt(file, tag);
 }
 
-// FUNCTION: LEGOBATMAN 0x006d97b0
 void NuFileEndBlkWrite(int file) {
   __int64 position;
   int index;
@@ -1471,7 +1353,6 @@ void NuFileEndBlkWrite(int file) {
   NuFileSeek(file, position, 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x006d98d0
 int NuFileAppendPath(char *dest, char *path, char *name) {
   NuStrCpy(dest, path);
   int length = strlen(dest);
@@ -1483,7 +1364,6 @@ int NuFileAppendPath(char *dest, char *path, char *name) {
   return NuStrLen(dest);
 }
 
-// FUNCTION: LEGOBATMAN 0x006d9970
 int NuFileExtractFilename(char *dest, char *path) {
   char *start = (char *)strrchr((const char *)path, '\\');
   char *slash = (char *)strrchr((const char *)path, '/');
@@ -1497,7 +1377,6 @@ int NuFileExtractFilename(char *dest, char *path) {
   return NuStrLen(dest);
 }
 
-// FUNCTION: LEGOBATMAN 0x006d99e0
 int NuFileExtractExt(char *dest, char *path) {
   char *start = (char *)strrchr((const char *)path, '.');
   if (start != NULL)
@@ -1508,9 +1387,7 @@ int NuFileExtractExt(char *dest, char *path) {
   return NuStrLen(dest);
 }
 
-// FUNCTION: LEGOBATMAN 0x006d9a40
 void NuFileWriteAddress(int file, void *address) {
-  // GLOBAL: LEGOBATMAN 0x00b03934
   static int pad;
   if (address != NULL) {
     addr_ref[ref_count].address = address;
@@ -1520,7 +1397,6 @@ void NuFileWriteAddress(int file, void *address) {
   NuFileWrite(file, &pad, 4);
 }
 
-// FUNCTION: LEGOBATMAN 0x006d9ac0
 void NuFileSetAddress(int file, void *address) {
   int index;
   if (address != NULL) {
@@ -1535,7 +1411,6 @@ void NuFileSetAddress(int file, void *address) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006d9b30
 void NuFilePatchAddress(int file) {
   int ref;
   int pos;
@@ -1552,7 +1427,6 @@ void NuFilePatchAddress(int file) {
   NuFileSeek(file, 0, 2);
 }
 
-// FUNCTION: LEGOBATMAN 0x006d9e20
 int NuFileAlign(int file, int mask) {
   char pad = (char)0xfe;
   int count = 0;
@@ -1566,7 +1440,6 @@ int NuFileAlign(int file, int mask) {
   return count;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3260
 int NuFileWrite(int file, void *data, int size) {
   if (file >= 0x1000)
     return 0;
@@ -1576,7 +1449,6 @@ int NuFileWrite(int file, void *data, int size) {
   return NuPSFileWrite(file, data, size);
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3290
 int NuFileWriteFloat(int file, float value) {
   float tmp = value;
   if (NuFile_SwapEndianOnWrite != 0)
@@ -1584,7 +1456,6 @@ int NuFileWriteFloat(int file, float value) {
   return NuFileWrite(file, &tmp, sizeof(tmp));
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3300
 int NuFileWriteInt(int file, int value) {
   int tmp;
 
@@ -1594,7 +1465,6 @@ int NuFileWriteInt(int file, int value) {
   return NuFileWrite(file, &tmp, sizeof(int));
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3370
 unsigned int NuFileWriteUnsignedInt(int file, unsigned int value) {
   unsigned int tmp;
 
@@ -1604,7 +1474,6 @@ unsigned int NuFileWriteUnsignedInt(int file, unsigned int value) {
   return NuFileWrite(file, &tmp, sizeof(unsigned int));
 }
 
-// FUNCTION: LEGOBATMAN 0x006d33e0
 int NuFileWriteShort(int file, short value) {
   short tmp = value;
   if (NuFile_SwapEndianOnWrite != 0)
@@ -1612,7 +1481,6 @@ int NuFileWriteShort(int file, short value) {
   return NuFileWrite(file, &tmp, sizeof(tmp));
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3440
 int NuFileWriteUnsignedShort(int file, unsigned short value) {
   unsigned short tmp = value;
   if (NuFile_SwapEndianOnWrite != 0)
@@ -1620,22 +1488,18 @@ int NuFileWriteUnsignedShort(int file, unsigned short value) {
   return NuFileWrite(file, &tmp, sizeof(tmp));
 }
 
-// FUNCTION: LEGOBATMAN 0x006d34a0
 int NuFileWriteChar(int file, char value) {
   return NuFileWrite(file, &value, sizeof(value));
 }
 
-// FUNCTION: LEGOBATMAN 0x006d34e0
 int NuFileWriteUnsignedChar(int file, unsigned char value) {
   return NuFileWrite(file, &value, sizeof(value));
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3520
 int NuFileWriteString(int file, char *str) {
   return NuFileWrite(file, str, strlen(str));
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3570
 int NuFileWriteStringV(int file, const char *format, ...) {
   int length;
   va_list args;
@@ -1648,12 +1512,10 @@ int NuFileWriteStringV(int file, const char *format, ...) {
   return NuFileWrite(file, text, length);
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3630
 int NuFileGetBlkSize(void) { return nufile_blkinfo[blkcnt - 1].size; }
 
 // Copies the directory part of path (up to the last '\\' or '/', inclusive)
 // into dest; returns its length.
-// FUNCTION: LEGOBATMAN 0x006d3640
 int NuFileExtractPath(char *dest, char *path) {
   char *p;
   char *q;
@@ -1675,7 +1537,6 @@ int NuFileExtractPath(char *dest, char *path) {
 
 // Copies the file name of path without its extension into dest; returns its
 // length.
-// FUNCTION: LEGOBATMAN 0x006d3690
 int NuFileExtractFile(char *dest, char *path) {
   char *start;
   char *q;
@@ -1699,7 +1560,6 @@ int NuFileExtractFile(char *dest, char *path) {
   return len;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3700
 void NuFileInitAddress(int count) {
   if (count != MAX_FILE_ADDRESS) {
     if (addr_ref != NULL)
@@ -1719,7 +1579,6 @@ void NuFileInitAddress(int count) {
   pos_count = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d37a0
 void NuFileTidyAddress(void) {
   if (addr_ref != NULL) {
     NuMemFreeFn(addr_ref, SOURCE_DIR "\\nu2api\\nucore\\nufile_gen.cpp", 0xc6e);
@@ -1732,7 +1591,6 @@ void NuFileTidyAddress(void) {
   MAX_FILE_ADDRESS = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d37f0
 int NuFileIsNewer(nufile_info_s *first, nufile_info_s *second) {
   if (second->year > first->year)
     return 1;
@@ -1761,7 +1619,6 @@ int NuFileIsNewer(nufile_info_s *first, nufile_info_s *second) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3850
 __int64 NuDatCalcPos(NUDATHDR *header, int index) {
   __int64 pos = index;
 
@@ -1771,7 +1628,6 @@ __int64 NuDatCalcPos(NUDATHDR *header, int index) {
   return pos;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3880
 __int64 NuDatFilePos(int file) {
   NuFileUnk0ae3f80 *info;
 
@@ -1780,7 +1636,6 @@ __int64 NuDatFilePos(int file) {
   return info->i10 - info->i8;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d38b0
 __int64 NuDatFileSeek(int file, __int64 offset, int whence) {
   NuFileUnk0ae3f80 *info;
   NUDATOPENFILEINFO *open_info;
@@ -1805,7 +1660,6 @@ __int64 NuDatFileSeek(int file, __int64 offset, int whence) {
   return info->i10;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3940
 static unsigned int NameToHash(char *name) {
   unsigned int hash = 0x811c9dc5;
   while (*name != '\0') {
@@ -1815,7 +1669,6 @@ static unsigned int NameToHash(char *name) {
   return hash;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3970
 void NuDatFileClose(int file) {
   NuFileUnk0ae3f80 *info;
 
@@ -1826,7 +1679,6 @@ void NuDatFileClose(int file) {
   info->i24 = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d39a0
 int NuDatFileGetFreeInfo(void) {
   int found;
   int i;
@@ -1844,7 +1696,6 @@ int NuDatFileGetFreeInfo(void) {
   return found;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3a10
 int NuDatFileGetFreeHandleIX(NUDATHDR *hdr, int info_idx) {
   int file_idx;
   int i;
@@ -1862,7 +1713,6 @@ int NuDatFileGetFreeHandleIX(NUDATHDR *hdr, int info_idx) {
   return file_idx;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3a80
 static int OpenDatFileBase(NUDATHDR *hdr, int file_idx) {
   NUDATOPENFILEINFO *open_file;
 
@@ -1874,7 +1724,6 @@ static int OpenDatFileBase(NUDATHDR *hdr, int file_idx) {
   return open_file->dat_file;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3ad0
 int NuDatFileOpenSize(int file) {
   NuFileUnk0ae3f80 *info;
 
@@ -1885,20 +1734,16 @@ int NuDatFileOpenSize(int file) {
   return info->i18;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3b00
 void Unk_006d3b00(void) {}
 
-// FUNCTION: LEGOBATMAN 0x006d3b10
 extern "C" NUDATHDR *NuDatSet(NUDATHDR *header) {
   NUDATHDR *dat = curr_dat;
   curr_dat = header;
   return dat;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3b20
 extern "C" NUDATHDR *NuDatGet(void) { return curr_dat; }
 
-// FUNCTION: LEGOBATMAN 0x006d3b30
 int NuFileExtGetExt(char *dst, int dst_size, int type) {
   FILEEXTINFO *info;
   char *src;
@@ -1918,7 +1763,6 @@ int NuFileExtGetExt(char *dst, int dst_size, int type) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3b90
 static NUFILEPAKITEM *GetItems(NUFILEPAKHDR *hdr) {
   switch (hdr->type) {
   case 0x12345678:
@@ -1930,7 +1774,6 @@ static NUFILEPAKITEM *GetItems(NUFILEPAKHDR *hdr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3bb0
 static u32 CalcChecksum(void *data, i32 len) {
   unsigned char *bytes;
   u32 sum;
@@ -1944,7 +1787,6 @@ static u32 CalcChecksum(void *data, i32 len) {
   return sum;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3be0
 static void DecryptData(NUFILEPAKHDR *hdr, u32 data_len, unsigned char *key,
                         i32 key_len) {
   unsigned char *bytes;
@@ -1963,10 +1805,8 @@ static void DecryptData(NUFILEPAKHDR *hdr, u32 data_len, unsigned char *key,
   hdr->flags &= ~1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3c20
 i32 NuFilePakGetLastError(void) { return fpk_err; }
 
-// FUNCTION: LEGOBATMAN 0x006d9f00
 int NuDatFileFindHash(NUDATHDR *header, char *name) {
   unsigned int hash = NameToHash(name);
   int i;
@@ -1993,7 +1833,6 @@ int NuDatFileFindHash(NUDATHDR *header, char *name) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d9fe0
 static int MatchExtension(char *extension, char *path_end, int path_len) {
   while (*extension != '\0') {
     --path_end;
@@ -2007,7 +1846,6 @@ static int MatchExtension(char *extension, char *path_end, int path_len) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006da040
 static void AddExtension(char *extension, int type, int platform) {
   FILEEXTINFO *next = &extensions[num_extensions];
   int len = NuStrLen(extension);
@@ -2024,7 +1862,6 @@ static void AddExtension(char *extension, int type, int platform) {
   num_extensions++;
 }
 
-// FUNCTION: LEGOBATMAN 0x006da090
 extern "C" void NuFileExtInitEx(int flags) {
   memset(extensions, 0, sizeof(extensions));
   num_extensions = 0;
@@ -2115,12 +1952,10 @@ extern "C" void NuFileExtInitEx(int flags) {
   AddExtension(".ran", 0, -1);
 }
 
-// FUNCTION: LEGOBATMAN 0x006da500
 extern "C" void NuFileExtInit(void) {
   NuFileExtInitEx(((int (*)())IsUnk0094c0bbSet)() == 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x006da520
 static FILEEXTINFO *NuFileExtGetInfo(char *path, int path_len) {
   if (path_len == 0)
     path_len = NuStrLen(path);
@@ -2134,7 +1969,6 @@ static FILEEXTINFO *NuFileExtGetInfo(char *path, int path_len) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006da580
 extern "C" int NuFileExtGetType(char *path, int path_len) {
   FILEEXTINFO *info = NuFileExtGetInfo(path, path_len);
   if (info != 0)
@@ -2142,7 +1976,6 @@ extern "C" int NuFileExtGetType(char *path, int path_len) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006da5a0
 extern "C" int NuFileExtConvert(char *dest, char *path) {
   int path_len = NuStrCpy(dest, path);
   FILEEXTINFO *source = NuFileExtGetInfo(path, path_len);
@@ -2166,7 +1999,6 @@ extern "C" int NuFileExtConvert(char *dest, char *path) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006da650
 extern "C" int NuFileExtRemove(char *dest, char *path) {
   int length = NuStrCpy(dest, path);
   FILEEXTINFO *info = NuFileExtGetInfo(path, length);
@@ -2177,7 +2009,6 @@ extern "C" int NuFileExtRemove(char *dest, char *path) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006da6b0
 i32 NuFilePakCondense(void *hdr_ptr) {
   NUFILEPAKHDR *hdr = (NUFILEPAKHDR *)hdr_ptr;
   VARIPTR buf;
@@ -2194,7 +2025,6 @@ i32 NuFilePakCondense(void *hdr_ptr) {
   return removed;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3c30
 i32 NuFilePakCondenseTo(void *hdr_ptr, VARIPTR *buf) {
   NUFILEPAKHDR *hdr = (NUFILEPAKHDR *)hdr_ptr;
   NUFILEPAKITEM *items;
@@ -2224,14 +2054,12 @@ i32 NuFilePakCondenseTo(void *hdr_ptr, VARIPTR *buf) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3ce0
 void NuFilePakRelocate(void *hdr_ptr, void *dest) {
   fpk_err = 0;
   NUFILEPAKHDR *hdr = (NUFILEPAKHDR *)hdr_ptr;
   NuMemCpy((unsigned char *)dest, (unsigned char *)hdr_ptr, hdr->file_size);
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3d10
 i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr,
                          i32 *size) {
   NUFILEPAKHDR *hdr;
@@ -2254,7 +2082,6 @@ i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3d90
 i32 NuFilePakSetItemRequired(void *hdr_ptr, i32 item_handle, i32 required) {
   fpk_err = 0;
   NUFILEPAKHDR *hdr = (NUFILEPAKHDR *)hdr_ptr;
@@ -2269,14 +2096,12 @@ i32 NuFilePakSetItemRequired(void *hdr_ptr, i32 item_handle, i32 required) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3e00
 u32 NuFilePakGetSize(void *hdr_ptr) {
   fpk_err = 0;
   NUFILEPAKHDR *hdr = (NUFILEPAKHDR *)hdr_ptr;
   return hdr->file_size;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dceb0
 void NuDatClose(NUDATHDR *header) {
   for (int index = 0; index < 8; ++index) {
     if (header->open_files[index].dat_file != 0)
@@ -2288,7 +2113,6 @@ void NuDatClose(NUDATHDR *header) {
     NuMemFreeFn(header, SOURCE_DIR "\\nu2api\\nucore\\nufile_gen.cpp", 0xf4c);
 }
 
-// FUNCTION: LEGOBATMAN 0x006dcf10
 i32 NuFilePakGetItem(void *hdr_ptr, char *item_name) {
   char buf[256];
   NUFILEPAKITEM *items;
@@ -2321,7 +2145,6 @@ i32 NuFilePakGetItem(void *hdr_ptr, char *item_name) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006de800
 int NuMemFileRead(int file, void *buf, int size) {
   if (file >= 0x800)
     return NuDatFileRead(file, buf, size);
@@ -2340,7 +2163,6 @@ int NuMemFileRead(int file, void *buf, int size) {
   return size;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e0830
 void *NuFileLoad(char *filepath) {
   int buffering;
   int file;
@@ -2365,7 +2187,6 @@ void *NuFileLoad(char *filepath) {
   return buf;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e08b0
 extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size) {
   int file;
   int loaded;
@@ -2407,7 +2228,6 @@ extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size) {
   return loaded;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e0a10
 int NuFileLoadBufferVP(char *filepath, VARIPTR *buf, VARIPTR *buf_end) {
   int len;
 
@@ -2416,7 +2236,6 @@ int NuFileLoadBufferVP(char *filepath, VARIPTR *buf, VARIPTR *buf_end) {
   return len;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e0a40
 int NuFileCopyEx(char *dst, char *src, void *buf, int buf_size) {
   int in;
   int out;
@@ -2446,7 +2265,6 @@ int NuFileCopyEx(char *dst, char *src, void *buf, int buf_size) {
   return total;
 }
 
-// FUNCTION: LEGOBATMAN 0x006de860
 int NuFileRead(int file, void *buf, int size) {
   FILEINFO *info;
   int bytes_read;
@@ -2499,7 +2317,6 @@ int NuFileRead(int file, void *buf, int size) {
 
 // Reads size bytes at offset; returns 0 without reading for an LSN-mode file
 // when both are sector (0x800) aligned.
-// FUNCTION: LEGOBATMAN 0x006de9e0
 int Unk006de9e0(int file, void *buf, int size, int offset) {
   int read = 0;
   if (nufile_lsn_allowed && file_info[file - 1].unused && !(size & 0x7ff) &&
@@ -2512,63 +2329,54 @@ int Unk006de9e0(int file, void *buf, int size, int offset) {
   return read;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dea40
 f32 NuFileReadFloat(int file) {
   f32 value;
   NuFileRead(file, &value, sizeof(f32));
   return value;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dea60
 i32 NuFileReadInt(int file) {
   i32 value;
   NuFileRead(file, &value, sizeof(i32));
   return value;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dea80
 u32 NuFileReadUnsignedInt(int file) {
   u32 value;
   NuFileRead(file, &value, sizeof(u32));
   return value;
 }
 
-// FUNCTION: LEGOBATMAN 0x006deaa0
 i16 NuFileReadShort(int file) {
   i16 value;
   NuFileRead(file, &value, sizeof(i16));
   return value;
 }
 
-// FUNCTION: LEGOBATMAN 0x006deac0
 u16 NuFileReadUnsignedShort(int file) {
   u16 value;
   NuFileRead(file, &value, sizeof(u16));
   return value;
 }
 
-// FUNCTION: LEGOBATMAN 0x006deae0
 i8 NuFileReadChar(int file) {
   i8 value = 0;
   NuFileRead(file, &value, sizeof(i8));
   return value;
 }
 
-// FUNCTION: LEGOBATMAN 0x006deb00
 u8 NuFileReadUnsignedChar(int file) {
   u8 value = 0;
   NuFileRead(file, &value, sizeof(u8));
   return value;
 }
 
-// FUNCTION: LEGOBATMAN 0x006deb20
 u16 NuFileReadWChar(int file) {
   i16 value = 0;
   NuFileRead(file, &value, sizeof(u16));
   return value;
 }
 
-// FUNCTION: LEGOBATMAN 0x006deb50
 char NuFilePeekCharUnk006deb50(int file) {
   char c = 0;
 
@@ -2578,7 +2386,6 @@ char NuFilePeekCharUnk006deb50(int file) {
   return c;
 }
 
-// FUNCTION: LEGOBATMAN 0x006deb90
 int NuFileBeginBlkRead(int file, int expected_tag) {
   int index = blkcnt++;
   __int64 position = NuFilePos(file);
@@ -2596,7 +2403,6 @@ int NuFileBeginBlkRead(int file, int expected_tag) {
   return nufile_blkinfo[index].tag;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dec40
 int NuFileAlignRead(int file, int mask) {
   int count = 0;
   __int64 position = NuFilePos(file);
@@ -2609,7 +2415,6 @@ int NuFileAlignRead(int file, int mask) {
   return count;
 }
 
-// FUNCTION: LEGOBATMAN 0x006decb0
 int NuDatFileLoadBuffer(NUDATHDR *dat, char *name, void *dest, int buf_size) {
   int file;
   int size;
@@ -2645,7 +2450,6 @@ int NuDatFileLoadBuffer(NUDATHDR *dat, char *name, void *dest, int buf_size) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006de270
 int NuDatFileRead(int file, void *buf, int size) {
   NuFileUnk0ae3f80 *info;
   NUDATOPENFILEINFO *open_file;
@@ -2703,7 +2507,6 @@ int NuDatFileRead(int file, void *buf, int size) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006deec0
 NUDATHDR *NuDatOpenEx(char *filepath, VARIPTR *buf, int *size_out, short mode) {
   char name[256];
   int file;
@@ -2843,12 +2646,10 @@ NUDATHDR *NuDatOpenEx(char *filepath, VARIPTR *buf, int *size_out, short mode) {
   return hdr;
 }
 
-// FUNCTION: LEGOBATMAN 0x006df610
 nudathdr_s *NuDatOpen(char *filepath, variptr_u *buf, i32 *unused) {
   return (nudathdr_s *)NuDatOpenEx(filepath, buf, unused, 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x006e0b10
 int NuFileCopy(char *dst, char *src) {
   char buf[0x400];
 
@@ -2856,7 +2657,6 @@ int NuFileCopy(char *dst, char *src) {
 }
 
 // Mac NuFileSmallFileManager::Init(char const *, variptr_u *, variptr_u).
-// FUNCTION: LEGOBATMAN 0x006e1b40
 void NuFileSmallFileManagerInit(char *filepath, VARIPTR *buf, VARIPTR buf_end) {
   int i;
 
@@ -2871,7 +2671,6 @@ void NuFileSmallFileManagerInit(char *filepath, VARIPTR *buf, VARIPTR buf_end) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006e0b60
 void *NuFilePakLoadKeyPrePad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
                              i32 alignment, unsigned char *key, u32 key_len,
                              i32 pre_pad) {
@@ -2974,20 +2773,17 @@ void *NuFilePakLoadKeyPrePad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
   return hdr;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e0d90
 void *NuFilePakLoadKey(char *filepath, VARIPTR *buf, VARIPTR buf_end,
                        i32 alignment, unsigned char *key, u32 key_len) {
   return NuFilePakLoadKeyPrePad(filepath, buf, buf_end, alignment, key, key_len,
                                 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x006e0dc0
 void *NuFilePakLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
                     i32 alignment) {
   return NuFilePakLoadKeyPrePad(filepath, buf, buf_end, alignment, 0, 0, 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x006e0df0
 void *NuFilePakLoadPrePad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
                           i32 alignment, i32 pre_pad) {
   return NuFilePakLoadKeyPrePad(filepath, buf, buf_end, alignment, 0, 0,

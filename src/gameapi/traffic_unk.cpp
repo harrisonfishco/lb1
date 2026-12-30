@@ -13,7 +13,6 @@
 #include "../nu2api/numath/nuinline_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00658e40
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #include "../nu2api/nu3d/nuhspecial.h"
@@ -68,25 +67,18 @@ void Traffic_rand_interval(NUFPAR *parser);
 void Traffic_tfactor(NUFPAR *parser);
 void Traffic_vehicle(NUFPAR *parser);
 
-// GLOBAL: LEGOBATMAN 0x009674d4
 i32 g_unk009674d4 = 1;
-// GLOBAL: LEGOBATMAN 0x009674d8
 NUFPCOMJMP TrafficAnim_ConfigKeywords[2] = {{"yoffset", TrafficAnim_yoffset},
                                             {0, 0}};
-// GLOBAL: LEGOBATMAN 0x009674e8
 NUFPCOMJMP g_unk009674e8[6] = {{"animobj", Traffic_animobj},
                                {"frame_interval", Traffic_frame_interval},
                                {"rand_interval", Traffic_rand_interval},
                                {"tfactor", Traffic_tfactor},
                                {"vehicle", Traffic_vehicle},
                                {0, 0}};
-// GLOBAL: LEGOBATMAN 0x00ad1c08
 static TRAFFICANIMSYS_s *parse_trafficanimsys = 0;
-// GLOBAL: LEGOBATMAN 0x00ad1c0c
 static TRAFFICANIM_s *parse_trafficanim = 0;
-// GLOBAL: LEGOBATMAN 0x00ad1c10
 static TRAFFICANIM_s reference_trafficanim = {0};
-// GLOBAL: LEGOBATMAN 0x00ad1d50
 TRAFFICWORLD_s *parse_worldinfo = 0;
 
 i32 NuFParGetWord(NUFPAR *parser);
@@ -94,7 +86,6 @@ f32 NuFParGetFloat(NUFPAR *parser);
 char *NuSpecialGetName(nuhspecial_s *sp);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 
-// FUNCTION: LEGOBATMAN 0x00658e60
 void TrafficAnim_yoffset(NUFPAR *parser) {
   if (parse_trafficanim != 0)
     parse_trafficanim->y_offset = NuFParGetFloat(parser);
@@ -119,7 +110,6 @@ i32 NuFParPushCom(NUFPAR *parser, void *commands);
 i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParPopCom(NUFPAR *parser);
 
-// FUNCTION: LEGOBATMAN 0x00658e80
 // The parse globals are file statics (Mac: local bss); as externs the count
 // byte was compared in memory and reloaded.
 void Traffic_animobj(NUFPAR *parser) {
@@ -150,22 +140,18 @@ void Traffic_animobj(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00658f90
 void Traffic_frame_interval(NUFPAR *parser) {
   reference_trafficanim.frame_interval = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00658fb0
 void Traffic_rand_interval(NUFPAR *parser) {
   reference_trafficanim.rand_interval = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00658fd0
 void Traffic_tfactor(NUFPAR *parser) {
   reference_trafficanim.tfactor = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00658ff0
 i32 TrafficFindVehicleUnk00658ff0(char *name) {
   i32 i;
   if (name != 0 && parse_worldinfo != 0 && parse_trafficanimsys != 0) {
@@ -188,7 +174,6 @@ i32 TrafficFindVehicleUnk00658ff0(char *name) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006590c0
 void Traffic_vehicle(NUFPAR *parser) {
   if (NuFParGetWord(parser) && parse_trafficanimsys != 0 &&
       reference_trafficanim.vehicle_count < 0x10) {
@@ -221,7 +206,6 @@ struct nuvec_s;
 i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *pos);
 extern "C" float NuAnimEndFrameOld(void *animation_data);
 
-// FUNCTION: LEGOBATMAN 0x00659110
 void TrafficAnimSys_Configure(TWorldView *world, char *config) {
   NUFPAR *parser;
   VARIPTR old_buffer;
@@ -317,7 +301,6 @@ extern "C" void NuListRemove(NULISTHDR *list, TrafficLink *node);
 extern "C" void NuListAppend(NULISTHDR *list, TrafficLink *node);
 extern f32 FRAMETIME;
 
-// FUNCTION: LEGOBATMAN 0x006593a0
 static TrafficLink *TrafficAnimSys_Spawn(TRAFFICANIMSYS_s *system,
                                          TRAFFICANIM_s *animation,
                                          i32 vehicle_index, f32 frame) {
@@ -338,7 +321,6 @@ static TrafficLink *TrafficAnimSys_Spawn(TRAFFICANIMSYS_s *system,
   return instance;
 }
 
-// FUNCTION: LEGOBATMAN 0x00659440
 static TrafficLink *TrafficAnimSys_Free(TRAFFICANIMSYS_s *system,
                                         TrafficLink *instance) {
   if (system != NULL && instance != NULL) {
@@ -349,7 +331,6 @@ static TrafficLink *TrafficAnimSys_Free(TRAFFICANIMSYS_s *system,
   return instance;
 }
 
-// FUNCTION: LEGOBATMAN 0x00659480
 void FUN_00659480(char *sys) {
   i32 i;
   TRAFFICANIM_s *animation;
@@ -388,7 +369,6 @@ void FUN_00659480(char *sys) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006595f0
 void FUN_006595f0(TRAFFICANIMSYS_s *system) {
   TrafficLink *instance;
   TRAFFICANIM_s *animation;
@@ -453,7 +433,6 @@ int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 
-// FUNCTION: LEGOBATMAN 0x00659770
 void FUN_00659770(TRAFFICANIMSYS_s *sys) {
   i32 room;
   TMtx matrix;

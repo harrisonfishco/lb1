@@ -5,7 +5,6 @@
 #include "../numath/nutrig_unk.h"
 #include "nu3d_types.h"
 
-// FUNCTION: LEGOBATMAN 0x00698530
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #include "shader_builder_unk.h"
@@ -31,7 +30,6 @@ extern "C" void ShaderLexicalClassesInit(void) throw(...);
 extern const char g_str0086fb08[10] = "_centroid";
 extern const char g_str0086fb88[6] = ": c%d";
 
-// FUNCTION: LEGOBATMAN 0x00698550
 PreInterpretor::PreInterpretor(VirtualStackAllocator &alloc, i32 lang)
     : pool_a(alloc, 0x4000), pool_b(alloc, 0x4800), marker(alloc, 0x100) {
   active_output = 0;
@@ -65,7 +63,6 @@ PreInterpretor::PreInterpretor(VirtualStackAllocator &alloc, i32 lang)
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00698700
 bool ShaderCompilerDictionary::EvaluateCondition(ShaderConditionNode *node,
                                                  i32 *result) {
   for (;;) {
@@ -283,7 +280,6 @@ static __forceinline void AddSymbol698b10(Table698350 *t, const char *name,
   t->count++;
 }
 
-// FUNCTION: LEGOBATMAN 0x00698b10
 void PreInterpretor::addSymbol(const char *name, const char *value,
                                bool constant) {
   AddSymbol698b10((Table698350 *)this, name, value, constant);
@@ -291,7 +287,6 @@ void PreInterpretor::addSymbol(const char *name, const char *value,
 
 #include <stdio.h>
 
-// FUNCTION: LEGOBATMAN 0x00698c30
 void PreInterpretor::printUniforms(ShaderCompilerBufferAllocator *out) {
   for (i32 i = 0; i < count; i++) {
     PreInterpretor::Variable *v = vars[i];
@@ -366,7 +361,6 @@ void PreInterpretor::printUniforms(ShaderCompilerBufferAllocator *out) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00698f50
 void PreInterpretor::printAttributes(ShaderCompilerBufferAllocator *out) {
   out->Append("struct VertexInput { \r\n");
   for (i32 i = 0; i < count; i++) {
@@ -397,7 +391,6 @@ void PreInterpretor::printAttributes(ShaderCompilerBufferAllocator *out) {
   out->Append("};\r\n");
 }
 
-// FUNCTION: LEGOBATMAN 0x006990b0
 void PreInterpretor::printVaryings(ShaderCompilerBufferAllocator *out) {
   i32 i;
   i32 colors;
@@ -563,7 +556,6 @@ void PreInterpretor::printVaryings(ShaderCompilerBufferAllocator *out) {
   out->Append("};\r\n");
 }
 
-// FUNCTION: LEGOBATMAN 0x00699740
 void PreInterpretor::Emit(ShaderCompilerBufferAllocator *out) {
   for (i32 i = 0; i < count; i++) {
     PreInterpretor::Variable *v = vars[i];
@@ -581,7 +573,6 @@ void PreInterpretor::Emit(ShaderCompilerBufferAllocator *out) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00699820
 void PreInterpretor::EmitDefines(ShaderCompilerBufferAllocator *out) {
   char buf[0x40];
   for (i32 i = 0; i < count; i++) {
@@ -617,7 +608,6 @@ struct ShaderCompilerDictionaryValue : ShaderCompilerDictionary {
   i32 EvaluateValue(ShaderConditionNode *node);
 };
 
-// FUNCTION: LEGOBATMAN 0x00699990
 i32 ShaderCompilerDictionaryValue::EvaluateValue(ShaderConditionNode *node) {
   i32 value;
   return EvaluateCondition(node, &value) ? value : 0;
@@ -625,7 +615,6 @@ i32 ShaderCompilerDictionaryValue::EvaluateValue(ShaderConditionNode *node) {
 
 #include <new>
 
-// FUNCTION: LEGOBATMAN 0x006999b0
 void PreInterpretor::Expand(ShaderParserNode *node,
                             ShaderCompilerBufferAllocator *out) {
   ShaderCompilerBufferAllocator *saved_output = active_output;

@@ -61,7 +61,6 @@ Carsten Bormann
 /* Input : n elements of time doamin data
    Output: m lpc coefficients, excitation energy */
 
-// FUNCTION: LEGOBATMAN 0x00551660
 float vorbis_lpc_from_data(float *data,float *lpci,int n,int m){
   double *aut=alloca(sizeof(*aut)*(m+1));
   double *lpc=alloca(sizeof(*lpc)*(m));
@@ -118,7 +117,6 @@ float vorbis_lpc_from_data(float *data,float *lpci,int n,int m){
   return error;
 }
 
-// FUNCTION: LEGOBATMAN 0x00551970
 void vorbis_lpc_predict(float *coeff,float *prime,int m,
                      float *data,long n){
 

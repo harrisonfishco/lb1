@@ -15,34 +15,24 @@
 #include "../nu2api/numath/nuvec.h"
 #include "unk_0041d1c0.h"
 
-// GLOBAL: LEGOBATMAN 0x00936b74
 i32 g_unk00936b74 = 3;
-// GLOBAL: LEGOBATMAN 0x00936b78
 i32 g_unk00936b78 = 1;
-// GLOBAL: LEGOBATMAN 0x00936b7c
 i8 DropInPendingPlayer = -1;
-// GLOBAL: LEGOBATMAN 0x00936b7d
 i8 DropInConfigurationPlayer = -1;
-// GLOBAL: LEGOBATMAN 0x00936c58
 u8 g_unk00936c58[2] = {5, 5};
-// GLOBAL: LEGOBATMAN 0x00936c5c
 i16 g_unk00936c5c[2] = {-1, -1};
 
 extern "C" NUCAMERA global_camera;
-// GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 void NuCameraSet(i32 a);
 extern "C" void DrawGameObjectsDraw(i32 a);
 
 struct GameObject_s;
 struct AISYS_s;
-// GLOBAL: LEGOBATMAN 0x00960894
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 #define WORLD ((Unk0042World *)WORLD)
-// GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
-// GLOBAL: LEGOBATMAN 0x00ab0894
 extern i32 FreePlay;
 struct ANIMPACKET_s;
 void InitSurfaceInfo(GameObject_s *obj);
@@ -52,11 +42,8 @@ extern GameObject_s *Player[8];
 void SetHitPoints(GameObject_s *obj, i32 hp);
 void SetPlayerControl(GameObject_s *object, i32 on);
 
-// FUNCTION: LEGOBATMAN 0x0042dc90
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0042dd50
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0042dd70
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 extern f32 FRAMETIME;
@@ -70,10 +57,8 @@ struct Unk_0042dda0_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0042dda0
 i32 Unk_0042dda0_s::Get() { return value; }
 
-// FUNCTION: LEGOBATMAN 0x0042ddb0
 // (takes the object in eax, as called by 0x42e500)
 static __declspec(noinline) void FUN_0042ddb0(GameObject_s *o) {
   CHARACTERDATA *fl = o->p54;
@@ -86,7 +71,6 @@ static __declspec(noinline) void FUN_0042ddb0(GameObject_s *o) {
   o->context_duration = 0.5f;
 }
 
-// FUNCTION: LEGOBATMAN 0x0042de00
 static void FUN_0042de00(GameObject_s *o) {
   o->character_context = 0x24;
   i32 anim = CurrentAnim((ANIMPACKET_s *)o->anim_packet);
@@ -95,7 +79,6 @@ static void FUN_0042de00(GameObject_s *o) {
   o->context_animation = (u16)anim;
 }
 
-// FUNCTION: LEGOBATMAN 0x0042de40
 void DropInOutCode(GameObject_s *o) {
   if (o->character_context == 0x23 || o->character_context == 0x24) {
     o->context_timer = o->context_timer + FRAMETIME;
@@ -137,7 +120,6 @@ struct Unk42def0C {
 };
 i32 TagCharacter(char *a, char *b, i32 c);
 
-// FUNCTION: LEGOBATMAN 0x0042def0
 void FUN_0042def0() {
   GameObject_s **a = (GameObject_s **)Player;
   for (i32 ii = 0; ii < 2; ii++) {
@@ -161,7 +143,6 @@ void FUN_0042def0() {
 }
 
 // from saga-pc legogame/dropinout.cpp
-// FUNCTION: LEGOBATMAN 0x0042dfc0
 i32 GetNumLocalPlayers(void) {
   i32 count = 0;
   if (Player[0] != 0 && (((Unk42def0A *)Player[0])->f1fc & 0x80)) {
@@ -177,14 +158,10 @@ struct CHARCONTEXTINFO {
   char pad0[8];
   u64 flags; // 0x08
 };
-// GLOBAL: LEGOBATMAN 0x0094176c
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
-// GLOBAL: LEGOBATMAN 0x00ad1178
 extern i32 Arcade;
-// GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
-// GLOBAL: LEGOBATMAN 0x00966620
 extern i32 g_unk00966620;
 extern numtx_s numtx_identity;
 extern i32 g_unk00ab0938;
@@ -195,7 +172,6 @@ void Player_ResetContexts(GameObject_s *object);
 void GameObjectOrigin(GameObject_s *object);
 i32 AddGameDebris(struct APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
-// FUNCTION: LEGOBATMAN 0x0042e010
 i32 FUN_0042e010(GameObject_s *object) {
   if (FreePlay != 0 && g_unk00936b74 >= 2 &&
       (VehicleArea == 0 || g_unk00ab0938 == 0) &&
@@ -231,7 +207,6 @@ i32 FUN_0042e010(GameObject_s *object) {
   return 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x00aca818
 extern u8 MissionPacket[];
 extern i32 g_unk00ab0938;
 void NuPadSetStatus(int slot, int state);
@@ -246,7 +221,6 @@ void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 void ResumeGame(i32 play_sound);
 extern i32 Unk_00499190(void);
 
-// FUNCTION: LEGOBATMAN 0x0042e280
 void FUN_0042e280(i32 player, i32 resume, i32 quiet, i32 unused) {
   GameObject_s *o = (GameObject_s *)Player[player];
   if (o != 0) {
@@ -290,7 +264,6 @@ void FUN_0042e280(i32 player, i32 resume, i32 quiet, i32 unused) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0042e480
 f32 FUN_0042e480(GameObject_s *o) {
   if (o->character_context == 0x23) {
     return NuSinApprox((i32)(o->context_timer / o->context_duration * 16384.0));
@@ -314,26 +287,16 @@ public:
   static i32 AllowPlayerDropOut();
 };
 
-// GLOBAL: LEGOBATMAN 0x009cae58
 extern i32 g_unk009cae58;
-// GLOBAL: LEGOBATMAN 0x00ab093c
 extern i32 Paused;
-// GLOBAL: LEGOBATMAN 0x009c600c
 extern f32 drop_back_in_timer;
-// GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
 
-// GLOBAL: LEGOBATMAN 0x00acb714
 extern i32 CUTSTOPGAME;
-// GLOBAL: LEGOBATMAN 0x00acb7b4
 extern i32 g_unk00acb7b4;
-// GLOBAL: LEGOBATMAN 0x00960314
 extern i32 BonusWinner;
-// GLOBAL: LEGOBATMAN 0x0093af98
 extern f32 g_unk0093af98;
-// GLOBAL: LEGOBATMAN 0x0096069c
 extern f32 TOGGLEHOLDTIME;
-// GLOBAL: LEGOBATMAN 0x00a9600c
 struct TIMER_s;
 extern TIMER_s JoinInTimer;
 
@@ -368,7 +331,6 @@ void FUN_0040f450(GameObject_s *o);
    (o)->camera_screen_position.y > 1.0f)
 
 // Drops players in and out (saga PlayersDropInOut).
-// FUNCTION: LEGOBATMAN 0x0042e500
 i32 PlayersDropInOut() {
   GameObject_s *object;
   i32 force_join = 0;

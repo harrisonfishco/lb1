@@ -71,5 +71,4 @@ typedef struct nuglobalrndrstate_s { // size 0x29c
   void *unknown_298;                 // 0x298
 } NUGLOBALRNDRSTATE;
 
-// GLOBAL: LEGOBATMAN 0x00b102c8
 extern NUGLOBALRNDRSTATE render_state;

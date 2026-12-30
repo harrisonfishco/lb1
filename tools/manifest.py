@@ -6,7 +6,7 @@
                                             compile src/ for Steam and for GOG (or the
                                             one named) and check it against that data
                                             (needs VC8, not an exe); -s also reports
-                                            // STUB:s. Exit code = number of problems.
+                                            stubs. Exit code = number of problems.
     tools/manifest.py allow                 rewrite tools/unchecked.tsv: a maintainer's
                                             word for what src/ compiles unchecked
 
@@ -38,7 +38,7 @@ A full verify also resolves each relocation's target without the exe and
 compares it with the recorded operand (reloccheck.Checker, fed by Recorded;
 floats and strings by the hashes in tools/symbols/consts.tsv; variables,
 vtable slots, imports and class names by tools/symbols/recorded.tsv), that the
-matched functions leave no game code out, that no address is annotated twice
+matched functions leave no game code out, that no address has two functions
 (duplicate_addresses), that no two files' matched address ranges interleave
 (verify_layout), and that src/ compiles nothing that escapes all of this
 (tools/decomp-tools/annotated/surface.py). manifest-gog.tsv, consts-gog.tsv and recorded-gog.tsv are the
@@ -75,14 +75,14 @@ ALLOWED = {
         "1b83550e5e4f2f5ebe0cf5e2c2fa8a163b4b56710a59194bbb4f70e29422fafd",
 }
 # The game's own functions that were asm in its source. Each entry pins one
-# function, from its // FUNCTION: line to the closing brace, so asm can neither
+# function, from its first line to the closing brace, so asm can neither
 # grow nor sit in a stub, and adding one needs a maintainer (tools/ never merges
 # itself). What an entry needs: docs/manifest.md, "Asm".
 ASM = {
     0x005318c0:  # CpuDetectFeatures: pushfd/popfd, `shr edi, 0`, a flag stored twice
-        "de9a2fe24b1292bbd52c21612a581521072da736dd7e7ad5037ed5df768b48f3",
+        "e0d5b193ab1daf4bfbe144d542033d33a26a19caaf7e48e56f7c60c6707ec2be",
     0x006f22c0:  # PCVecMtxTransformClipBlocks: SSE, saves esi/edi/ebx/ecx/edx inside the body
-        "aa828eaac471142391ce8503691d1e95165a69db52af608231cbdaa39e11b39c",
+        "1f5dd4b88423001f83975b84c714c0e5d395f06219e079821770f54e4ece75c0",
 }
 
 # Files whose matched functions are not one contiguous run of the exe, though

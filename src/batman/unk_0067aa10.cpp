@@ -11,21 +11,14 @@
 
 struct HWND__;
 
-// GLOBAL: LEGOBATMAN 0x00ad2db8
 char PcExecutableFilename[1024] = {0};
-// GLOBAL: LEGOBATMAN 0x00ad31b8
 i32 g_unk00ad31b8 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad31bc
 i32 g_unk00ad31bc = 0;
-// GLOBAL: LEGOBATMAN 0x00ad31c0
 HINSTANCE g_hinstance = {0};
-// GLOBAL: LEGOBATMAN 0x00ad31c4
 HWND__ *g_hwnd = 0;
-// GLOBAL: LEGOBATMAN 0x00ad31c8
 i32 g_ncmdshow_00ad31c8 = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x0067aa10
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct WORLDINFO_s;
@@ -50,10 +43,8 @@ struct HiresTexture {
   char *name;         // 0x8
 };
 
-// FUNCTION: LEGOBATMAN 0x0067aa30
 HiresTexture::HiresTexture() : tid(0), name(0) {}
 
-// FUNCTION: LEGOBATMAN 0x0067aa40
 i32 HiresTextureManager::IsLoaded(char *name, WORLDINFO_s *world) {
   for (i32 i = 0; i < 0x10; i++) {
     HiresTexture *tex = textures[i];
@@ -64,7 +55,6 @@ i32 HiresTextureManager::IsLoaded(char *name, WORLDINFO_s *world) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067aaa0
 void HiresTextureManager::DumpLevel(WORLDINFO_s *world) {
   for (i32 i = 0; i < 0x10; i++) {
     HiresTexture *tex = m_oSingleton.textures[i];
@@ -76,7 +66,6 @@ void HiresTextureManager::DumpLevel(WORLDINFO_s *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0067aae0
 i32 HiresTextureManager::GetTexture_Internal(char *name, WORLDINFO_s *world) {
   if (name == 0 || NuStrLen(name) == 0)
     return 0;

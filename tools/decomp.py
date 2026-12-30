@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """The shared decomp tools for this repository: tools/decomp.py TOOL ARGUMENTS...
 
-    tools/decomp.py whyline 0x0041de50       # address or name of a // FUNCTION: or // STUB:
-    tools/decomp.py symbols                  # the comments' names and addresses as build/symbols.csv; --check, --problems
-    SYMBOLS=build/symbols.csv make check     # the same check, from that file instead of the comments (make match too)
+    tools/decomp.py whyline 0x0041de50       # address or name of a function of config/symbols.csv
+    tools/decomp.py symbols                  # bring config/symbols.csv up to date from src/; --check, --problems, --set
     tools/decomp.py results                  # matching.json and the README's numbers (needs the exe; make refresh runs it)
     tools/decomp.py TOOL --help
 

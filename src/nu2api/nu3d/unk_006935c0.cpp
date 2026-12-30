@@ -7,10 +7,8 @@
 #include "shader_filter_vertex_unk.h"
 #include <string.h>
 
-// GLOBAL: LEGOBATMAN 0x00ad3c20
 extern "C" extern "C" u8 NuShaderKeyHash[16] = {0};
 
-// FUNCTION: LEGOBATMAN 0x006935c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // TCS layout, from saga-pc nu2api/nu3d/ShaderObjectKey.h
@@ -19,7 +17,6 @@ struct PC_SHADER_KEY_VERTEX {
   PC_SHADER_KEY_VERTEX(i32 vertex_flags);
 };
 
-// FUNCTION: LEGOBATMAN 0x006935e0
 bool PC_SHADER_MATERIAL_FILTER::HasLayerVertexFlag8(i32 layer) {
   if ((variant10 && (desc->lighting_flags & 0xf) == 0) || layer != 0)
     return false;
@@ -27,7 +24,6 @@ bool PC_SHADER_MATERIAL_FILTER::HasLayerVertexFlag8(i32 layer) {
   return flag8;
 }
 
-// FUNCTION: LEGOBATMAN 0x00693610
 bool PC_SHADER_MATERIAL_FILTER::HasLayer(i32 layer) {
   if (layer != 0 && profile <= 1)
     return false;
@@ -37,7 +33,6 @@ bool PC_SHADER_MATERIAL_FILTER::HasLayer(i32 layer) {
   return r;
 }
 
-// FUNCTION: LEGOBATMAN 0x00693660
 i32 PC_SHADER_MATERIAL_FILTER::HasEnoughLayers(i32 layer) {
   if (variant10 && (desc->lighting_flags & 0xf) == 0) {
     return 0;
@@ -48,7 +43,6 @@ i32 PC_SHADER_MATERIAL_FILTER::HasEnoughLayers(i32 layer) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006936b0
 u32 PC_SHADER_MATERIAL_FILTER::GetVertexFlags() {
   u32 result = 0;
   if (HasVertexRaw())
@@ -81,66 +75,52 @@ struct Unk_00693830_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00693830
 i32 Unk_00693830_s::Get() { return value; }
 
-// FUNCTION: LEGOBATMAN 0x00693840
 i32 PC_SHADER_MATERIAL_FILTER::Unk_00693840() { return variant10 != 0; }
 
-// FUNCTION: LEGOBATMAN 0x00693850
 u8 Unk_00693850(void) { return 1; }
 
-// FUNCTION: LEGOBATMAN 0x00693860
 i32 PC_SHADER_MATERIAL_FILTER::Unk_00693860() {
   if (variant10)
     return 0;
   return desc->specular_tid > parameter;
 }
 
-// FUNCTION: LEGOBATMAN 0x00693880
 u8 Unk_00693880(void) { return 1; }
 
-// FUNCTION: LEGOBATMAN 0x00693890
 i32 PC_SHADER_MATERIAL_FILTER::Unk_00693890() { return normal_path != 0; }
 
-// FUNCTION: LEGOBATMAN 0x006938a0
 i32 PC_SHADER_MATERIAL_FILTER::Unk_006938a0() { return depth_path != 0; }
 
-// FUNCTION: LEGOBATMAN 0x006938b0
 i32 PC_SHADER_MATERIAL_FILTER::Unk_006938b0() { return motion_path != 0; }
 
-// FUNCTION: LEGOBATMAN 0x006938c0
 i32 PC_SHADER_MATERIAL_FILTER::Unk_006938c0() { return blended_path != 0; }
 
-// FUNCTION: LEGOBATMAN 0x006938d0
 inline u32 PC_SHADER_MATERIAL_FILTER::GetPointLightCount() const {
   if (variant10)
     return 0;
   return (desc->lighting_flags >> 4) & 7;
 }
 
-// FUNCTION: LEGOBATMAN 0x006938f0
 inline u32 PC_SHADER_MATERIAL_FILTER::GetSpotLightCount() const {
   if (variant10)
     return 0;
   return desc->lighting_flags >> 7;
 }
 
-// FUNCTION: LEGOBATMAN 0x00693910
 i32 PC_SHADER_MATERIAL_FILTER::Unk_00693910() {
   if (variant10)
     return 0;
   return (desc->layer_flags >> 20) & 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00693930
 i32 PC_SHADER_MATERIAL_FILTER::Unk_00693930() {
   if (variant10)
     return 0;
   return (desc->layer_flags >> 1) & 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00693950
 i32 PC_SHADER_MATERIAL_FILTER::Unk_00693950() {
   if (!variant10 && (desc->layer_flags & 2) &&
       desc->lightmap_tids[1] > parameter)
@@ -148,14 +128,12 @@ i32 PC_SHADER_MATERIAL_FILTER::Unk_00693950() {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00693980
 i32 PC_SHADER_MATERIAL_FILTER::Unk_00693980() {
   if (variant10)
     return 0;
   return desc->layer_flags & 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006939a0
 i32 PC_SHADER_MATERIAL_FILTER::Unk_006939a0() {
   if (!variant10 && (desc->layer_flags & 1) &&
       desc->lightmap_tids[1] > parameter)
@@ -163,37 +141,30 @@ i32 PC_SHADER_MATERIAL_FILTER::Unk_006939a0() {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006939d0
 inline u8 PC_SHADER_MATERIAL_FILTER::HasVtfNormal() const {
   return variant10 != 0 || variant16 != 0 ? 0 : desc->layer.vtf_normal;
 }
 
-// FUNCTION: LEGOBATMAN 0x006939f0
 inline u8 PC_SHADER_MATERIAL_FILTER::HasVertexFetch() const {
   return variant10 != 0 ? 0 : desc->layer.vertex_fetch;
 }
 
-// FUNCTION: LEGOBATMAN 0x00693a10
 inline u8 PC_SHADER_MATERIAL_FILTER::HasDapple() const {
   return variant10 != 0 ? 0 : desc->layer.dapple;
 }
 
-// FUNCTION: LEGOBATMAN 0x00693a30
 bool PC_SHADER_MATERIAL_FILTER::HasExtraTexture() {
   return desc->extra_texture > 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00693a40
 bool PC_SHADER_MATERIAL_FILTER::HasEnvironmentTexture() {
   return desc->environment_texture > 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00693a50
 inline u8 PC_SHADER_MATERIAL_FILTER::SwizzlesNormalMaps() const {
   return (desc->selector_flags >> 11) & 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00693a60
 PC_SHADER_MATERIAL_FILTER::LayerWord PC_SHADER_MATERIAL_FILTER::GetLayerWord() {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
@@ -225,7 +196,6 @@ struct Unk00693aa0Key {
   Unk00693aa0Key *Set(Unk00693aa0Pair value);
 };
 
-// FUNCTION: LEGOBATMAN 0x00693aa0
 Unk00693aa0Key *Unk00693aa0Key::Set(Unk00693aa0Pair value) {
   NuMemCpy(this, &value, sizeof(value));
   return this;
@@ -233,7 +203,6 @@ Unk00693aa0Key *Unk00693aa0Key::Set(Unk00693aa0Pair value) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/ShaderObjectKey.cpp
-// FUNCTION: LEGOBATMAN 0x00693ac0
 PC_SHADER_KEY_VERTEX::PC_SHADER_KEY_VERTEX(i32 vertex_flags) {
   bytes[0] = vertex_flags;
   bytes[1] = vertex_flags >> 8;
@@ -250,10 +219,8 @@ public:
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/ShaderObjectKey.cpp
-// FUNCTION: LEGOBATMAN 0x00693af0
 PC_SHADER_KEY_BYTES::PC_SHADER_KEY_BYTES() { memset(this, 0, sizeof(*this)); }
 
-// GLOBAL: LEGOBATMAN 0x0099a98c
 extern u32 ShaderProgramHashPC[4];
 
 extern "C" {}
@@ -273,7 +240,6 @@ struct Unk693b10Key {
   u8 pad15[0x68 - 0x15];
 };
 
-// FUNCTION: LEGOBATMAN 0x00693b10
 void FUN_00693b10(u32 *out, u32 a, u32 b) {
   u32 tmp[2];
   Unk693b10Key key;
@@ -290,7 +256,6 @@ void FUN_00693b10(u32 *out, u32 a, u32 b) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/ShaderObjectKey.cpp
-// FUNCTION: LEGOBATMAN 0x00693bb0
 extern "C" void NuShaderObjectKeySetUberShaderHash(const u8 *hash) {
   if (hash == NULL) {
     hash = NuShaderKeyHash;

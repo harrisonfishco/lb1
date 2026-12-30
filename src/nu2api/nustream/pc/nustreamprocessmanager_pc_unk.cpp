@@ -23,7 +23,6 @@ NuStreamProcessManager theStreamProcessManager;
 
 static u32 IsManagerRunning();
 
-// FUNCTION: LEGOBATMAN 0x0058fd30
 void NuStreamProcessClientFn(void *arg) {
   i32 thread = *(i32 *)arg;
   NuStreamProcessJob *job = 0;
@@ -40,10 +39,8 @@ void NuStreamProcessClientFn(void *arg) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0058fda0
 static u32 IsManagerRunning() { return theStreamProcessManagerRunning; }
 
-// FUNCTION: LEGOBATMAN 0x0058fdb0
 i32 NuStreamProcessRegisterBinary(const char *name, NuStreamProcessFn run) {
   do {
   } while (0);
@@ -54,7 +51,6 @@ i32 NuStreamProcessRegisterBinary(const char *name, NuStreamProcessFn run) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0058fe00
 i32 NuStreamProcessManager::Initialize(u32 count) {
   do {
   } while (0);
@@ -77,7 +73,6 @@ i32 NuStreamProcessManager::Initialize(u32 count) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0058feb0
 i32 NuStreamProcessManager::InitializeCommandList() {
   critical_section = NuThreadCreateCriticalSection();
   write_index = 0;
@@ -92,13 +87,11 @@ i32 NuStreamProcessManager::InitializeCommandList() {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0058ff60
 i32 NuStreamProcessManager::Shutdown() {
   theStreamProcessManagerRunning = 0;
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0058ff70
 void NuStreamProcessManager::CommandListSync() {
   for (u32 i = write_index; i != read_index; i = (i + 1) % 0x100) {
     NuStreamProcessCommandInfo *e = &Get().commands[i];
@@ -107,7 +100,6 @@ void NuStreamProcessManager::CommandListSync() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0058ffe0
 i32 NuStreamProcessManager::ProcessNextPendingCommand() {
   NuStreamProcessCommandInfo *e = &commands[read_index];
   switch (e->GetType()) {
@@ -127,9 +119,6 @@ i32 NuStreamProcessManager::ProcessNextPendingCommand() {
   return 0;
 }
 
-// SYNTHETIC: LEGOBATMAN 0x00590090 NuStreamProcessCommandInfo::GetType
-
-// FUNCTION: LEGOBATMAN 0x005900a0
 i32 NuStreamProcessManager::GetNextPendingJob(NuStreamProcessJob *&job) {
   i32 claimed = 0;
   job = 0;
@@ -147,7 +136,6 @@ i32 NuStreamProcessManager::GetNextPendingJob(NuStreamProcessJob *&job) {
   return claimed;
 }
 
-// FUNCTION: LEGOBATMAN 0x00590140
 i32 NuStreamProcessManager::SubmitCommand(
     NuStreamProcessCommandInfo::CommandType type, NuStreamProcessJob *job) {
   u32 idx;
@@ -171,7 +159,6 @@ i32 NuStreamProcessManager::SubmitCommand(
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00590260
 u32 NuStreamProcessManager::Submit(NuStreamProcessJob *job) {
   job->id = Get().submitted_count;
   job->SetStatus(NUSTREAMPROCESSJOB_WAITING);
@@ -180,17 +167,14 @@ u32 NuStreamProcessManager::Submit(NuStreamProcessJob *job) {
   return job->id;
 }
 
-// FUNCTION: LEGOBATMAN 0x005902c0
 i32 NuStreamProcessManager::SubmitSyncCommand() {
   return Get().SubmitCommand(NuStreamProcessCommandInfo::COMMAND_SYNC, 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x005902e0
 void NuStreamProcessManager::NotifyJobFinished() {
   ReleaseSemaphore(theStreamProcessManager.finished_event, 1, 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x00590300
 void NuStreamProcessManager::WaitForJobFinishedEvent(u32 milliseconds) {
   WaitForSingleObject(theStreamProcessManager.finished_event, milliseconds);
 }
@@ -201,7 +185,6 @@ struct DebugLine {
   char text[0x200];
 };
 
-// FUNCTION: LEGOBATMAN 0x00590320
 void NuStreamProcessManager::DebugPrintCommandList() {
   // /Od assigns stack slots by name: keep these names.
   u32 headId;
@@ -245,9 +228,4 @@ void NuStreamProcessManager::DebugPrintCommandList() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00590550
 static void NuDebugMsg(char *) {}
-
-// SYNTHETIC: LEGOBATMAN 0x00590560 NuVec4Set
-// SYNTHETIC: LEGOBATMAN 0x00590590 NuStreamProcessManager::NuStreamProcessManager
-// SYNTHETIC: LEGOBATMAN 0x005905e0 NuStreamProcessCommandInfo::NuStreamProcessCommandInfo

@@ -59,32 +59,21 @@ struct Unk5d8480Mtl {
   u32 flags270;
 };
 
-// GLOBAL: LEGOBATMAN 0x00961054
 f32 g_unk00961054 = 2.0f;
-// GLOBAL: LEGOBATMAN 0x00ac6f50
 static Unk5d83f0B *g_unk00ac6f50 = 0;
-// GLOBAL: LEGOBATMAN 0x00ac6f54
 Unk5d8480Mtl *g_unk00ac6f54 = 0;
-// GLOBAL: LEGOBATMAN 0x00ac6f58
 static int g_unk00ac6f58 = 0;
-// GLOBAL: LEGOBATMAN 0x00ac6f5c
 static Unk5d83f0B *g_unk00ac6f5c = 0;
-// GLOBAL: LEGOBATMAN 0x00ac6f60
 Unk5d83f0A *g_unk00ac6f60 = 0;
-// GLOBAL: LEGOBATMAN 0x00ac6f64
 static Unk5d7ee0Node *g_unk00ac6f64 = 0;
-// GLOBAL: LEGOBATMAN 0x00ac6f68
 Unk5d83f0A *g_unk00ac6f68 = 0;
-// GLOBAL: LEGOBATMAN 0x00ac6f6c
 Unk5d8480Mtl *g_unk00ac6f6c = 0;
 
-// FUNCTION: LEGOBATMAN 0x005d77c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct Unk5d7ee0Node;
 
 // from saga-pc legoapi/streaks.cpp StreakNodeFree
-// FUNCTION: LEGOBATMAN 0x005d77e0
 static void StreakNodeFree(Unk5d7ee0Child *node, Unk5d7ee0Node *header) {
   if (node->prev != 0)
     node->prev->next = node->next;
@@ -97,7 +86,6 @@ static void StreakNodeFree(Unk5d7ee0Child *node, Unk5d7ee0Node *header) {
 }
 
 // from saga-pc legoapi/streaks.cpp StreakNodeAlloc
-// FUNCTION: LEGOBATMAN 0x005d7820
 static Unk5d7ee0Child *StreakNodeAlloc(Unk5d7ee0Node *header) {
   Unk5d7ee0Child *node = (Unk5d7ee0Child *)g_unk00ac6f5c;
   if (node != 0) {
@@ -114,7 +102,6 @@ static Unk5d7ee0Child *StreakNodeAlloc(Unk5d7ee0Node *header) {
 }
 
 // from saga-pc legoapi/streaks.cpp StreakHeaderFree
-// FUNCTION: LEGOBATMAN 0x005d7850
 static void StreakHeaderFree(Unk5d7ee0Node *header) {
   if (header->prev != 0)
     header->prev->next = header->next;
@@ -127,7 +114,6 @@ static void StreakHeaderFree(Unk5d7ee0Node *header) {
 }
 
 // from saga-pc legoapi/streaks.cpp StreakHeaderAlloc
-// FUNCTION: LEGOBATMAN 0x005d7890
 static Unk5d7ee0Node *StreakHeaderAlloc(void) {
   Unk5d7ee0Node *header = (Unk5d7ee0Node *)g_unk00ac6f60;
   if (header != 0) {
@@ -148,7 +134,6 @@ static Unk5d7ee0Node *StreakHeaderAlloc(void) {
 }
 
 // from saga-pc legoapi/streaks.cpp
-// FUNCTION: LEGOBATMAN 0x005d78d0
 static void StreakBezierPointPrivate(NUVEC *result, NUVEC *start, NUVEC *end,
                                      NUVEC *start_tangent, NUVEC *end_tangent,
                                      i32 negate_start, i32 negate_end,
@@ -190,7 +175,6 @@ static void StreakBezierPointPrivate(NUVEC *result, NUVEC *start, NUVEC *end,
 extern f32 FRAMETIME;
 
 // from saga-pc legoapi/streaks.cpp AddStreakPoints
-// FUNCTION: LEGOBATMAN 0x005d7a10
 void FUN_005d7a10(NUVEC *points, f32 duration, u32 colour,
                   Unk5d7ee0Node **handle, i32 mode, void *owner) {
   NUVEC incoming;
@@ -300,7 +284,6 @@ void FUN_005d7a10(NUVEC *points, f32 duration, u32 colour,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005d7ee0
 void FUN_005d7ee0(f32 dt) {
   if (dt != 0.0f) {
     Unk5d7ee0Node *n = g_unk00ac6f64;
@@ -377,7 +360,6 @@ i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix,
        : ((f64)(i32)((c) >> 24) * STREAK_MAX(0.0f, t) * g_unk00961054))
 
 // from saga-pc legoapi/streaks.cpp DrawStreaks
-// FUNCTION: LEGOBATMAN 0x005d7fe0
 void DrawStreaks(void) {
   Unk5d7fe0Vtx vertices[256];
   for (Unk5d7ee0Node *header = g_unk00ac6f64; header; header = header->next) {
@@ -420,7 +402,6 @@ void DrawStreaks(void) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005d83f0
 void FUN_005d83f0(void) {
   Unk5d83f0B *b;
   Unk5d83f0A *a = g_unk00ac6f68;
@@ -450,7 +431,6 @@ struct numtl_s;
 void NuMtlUpdate(numtl_s *mtl);
 int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
 
-// FUNCTION: LEGOBATMAN 0x005d8480
 void FUN_005d8480(u32 *cursor, void *tex, char *path) {
   g_unk00ac6f50 = (Unk5d83f0B *)((*cursor + 3) & 0xfffffffc);
   (*(u32 *)&g_unk00ac6f68) = ((u32)g_unk00ac6f50 + 0x7403) & 0xfffffffc;
@@ -488,5 +468,4 @@ void FUN_005d8480(u32 *cursor, void *tex, char *path) {
   NuMtlUpdate((numtl_s *)g_unk00ac6f54);
 }
 
-// FUNCTION: LEGOBATMAN 0x005d8670
 void Unk_005d8670(void) {}

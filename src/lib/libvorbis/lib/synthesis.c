@@ -26,7 +26,6 @@
 #include "misc.h"
 #include "os.h"
 
-// FUNCTION: LEGOBATMAN 0x005412c0
 int vorbis_synthesis(vorbis_block *vb,ogg_packet *op){
   vorbis_dsp_state     *vd=vb->vd;
   private_state        *b=vd->backend_state;
@@ -83,7 +82,6 @@ int vorbis_synthesis(vorbis_block *vb,ogg_packet *op){
 
 /* used to track pcm position without actually performing decode.
    Useful for sequential 'fast forward' */
-// FUNCTION: LEGOBATMAN 0x00541410
 int vorbis_synthesis_trackonly(vorbis_block *vb,ogg_packet *op){
   vorbis_dsp_state     *vd=vb->vd;
   private_state        *b=vd->backend_state;
@@ -129,7 +127,6 @@ int vorbis_synthesis_trackonly(vorbis_block *vb,ogg_packet *op){
   return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x005414e0
 long vorbis_packet_blocksize(vorbis_info *vi,ogg_packet *op){
   codec_setup_info     *ci=vi->codec_setup;
   oggpack_buffer       opb;
@@ -158,7 +155,6 @@ long vorbis_packet_blocksize(vorbis_info *vi,ogg_packet *op){
   return(ci->blocksizes[ci->mode_param[mode]->blockflag]);
 }
 
-// FUNCTION: LEGOBATMAN 0x00541560
 int vorbis_synthesis_halfrate(vorbis_info *vi,int flag){
   /* set / clear half-sample-rate mode */
   codec_setup_info     *ci=vi->codec_setup;
@@ -169,7 +165,6 @@ int vorbis_synthesis_halfrate(vorbis_info *vi,int flag){
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00541590
 int vorbis_synthesis_halfrate_p(vorbis_info *vi){
   codec_setup_info     *ci=vi->codec_setup;
   return ci->halfrate_flag;

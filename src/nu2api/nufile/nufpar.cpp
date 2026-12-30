@@ -20,16 +20,12 @@ typedef struct nufparpos_s {
   i32 buf_end;   // 0x10
 } NUFPARPOS;
 
-// GLOBAL: LEGOBATMAN 0x00afa240
 NUFPAR _fpars[4] = {0};
 
-// GLOBAL: LEGOBATMAN 0x00adf740
 char _fparbuffers[4 * 0x1000] = {0};
 
-// GLOBAL: LEGOBATMAN 0x00b038b8
 NUFPAR *fpars = 0;
 
-// GLOBAL: LEGOBATMAN 0x00b038bc
 char *fparbuffers = 0;
 
 // annotated in nufpar_unk.cpp (0x00b038c0)
@@ -41,7 +37,6 @@ struct NuPadUnk006dd5b0 {
 };
 
 // Static: NuFParGetWordW keeps line_pos in a register across the store. So
-// GLOBAL: LEGOBATMAN 0x00ae4344
 static int old_line_pos = 0;
 
 #define CLAMP_WIDE_LINE(pos) pos &((parser->line_buf_size >> 1) - 1)
@@ -62,7 +57,6 @@ typedef struct nufpcomjmp_noctx_s {
   nufpcomfn *fn;
 } NUFPCOMJMP;
 
-// GLOBAL: LEGOBATMAN 0x00b038c0
 extern nufpcomfn *fnInterpreterError;
 
 __int64 NuFileOpenSize(int id);
@@ -78,10 +72,8 @@ f32 NuAToF(char *string);
 int NuAToI(const char *s);
 void NuUnicodeToAscii(char *dst, const unsigned short *src);
 
-// FUNCTION: LEGOBATMAN 0x006d3e20
 void NuFParUnGetWord(NUFPAR *parser) { parser->line_pos = old_line_pos; }
 
-// FUNCTION: LEGOBATMAN 0x006d3e40
 void NuFParGetPos(NUFPAR *parser, NUFPARPOS *position) {
   position->line_num = parser->line_num;
   position->line_pos = parser->line_pos;
@@ -90,7 +82,6 @@ void NuFParGetPos(NUFPAR *parser, NUFPARPOS *position) {
   position->buf_end = parser->buf_end;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3e80
 void NuFParSetPos(NUFPAR *parser, NUFPARPOS *position) {
   parser->char_pos = position->char_pos;
   parser->line_pos = position->line_pos;
@@ -99,7 +90,6 @@ void NuFParSetPos(NUFPAR *parser, NUFPARPOS *position) {
     parser->buf_end = parser->char_pos - 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3ec0
 i32 NuFParPushCom(NUFPAR *parser, void *commands) {
   if (parser->command_pos >= 7)
     return -1;
@@ -109,7 +99,6 @@ i32 NuFParPushCom(NUFPAR *parser, void *commands) {
   return parser->command_pos;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3f00
 i32 NuFParPushComCTX(NUFPAR *parser, void *commands) {
   if (parser->command_pos >= 7)
     return -1;
@@ -119,7 +108,6 @@ i32 NuFParPushComCTX(NUFPAR *parser, void *commands) {
   return parser->command_pos;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3f40
 i32 NuFParPushCom2(NUFPAR *parser, void *commands, void *commands2) {
   if (parser->command_pos >= 7)
     return -1;
@@ -129,7 +117,6 @@ i32 NuFParPushCom2(NUFPAR *parser, void *commands, void *commands2) {
   return parser->command_pos;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3f80
 i32 NuFParPushComCTX2(NUFPAR *parser, void *commands, void *commands2) {
   if (parser->command_pos >= 7)
     return -1;
@@ -139,20 +126,17 @@ i32 NuFParPushComCTX2(NUFPAR *parser, void *commands, void *commands2) {
   return parser->command_pos;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3fc0
 void NuFParPopCom(NUFPAR *parser) {
   if (parser->command_pos >= 0)
     parser->command_pos--;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3fe0
 nufpcomfn *NuFParSetInterpreterErrorHandler(nufpcomfn *fn) {
   nufpcomfn *old = fnInterpreterError;
   fnInterpreterError = fn;
   return old;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d3ff0
 void NuFParInit(i32 max_count, i32 buffer_size) {
   fpars = _fpars;
   memset(fpars, 0, sizeof(_fpars));
@@ -161,7 +145,6 @@ void NuFParInit(i32 max_count, i32 buffer_size) {
 
 // saga nu2api/nufile/nufpar.cpp with NuFParInit written in; not static here
 // (NuFParCreate in the next TU calls it).
-// FUNCTION: LEGOBATMAN 0x006d4020
 NUFPAR *NuAllocFPar() {
   NUFPAR *list = fpars;
   if (list == NULL) {
@@ -183,14 +166,11 @@ NUFPAR *NuAllocFPar() {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d40b0
 static void NuFreeFPar(NUFPAR *parser) { parser->file_buf = NULL; }
 
 // from saga nu2api/nufile/nufpar.cpp
-// FUNCTION: LEGOBATMAN 0x006d40c0
 void NuFParClose(NUFPAR *parser) { NuFreeFPar(parser); }
 
-// FUNCTION: LEGOBATMAN 0x006da710
 int NuFParGetWordW(NUFPAR *parser) {
   unsigned short *line = (unsigned short *)parser->line_buf;
   unsigned short *word = (unsigned short *)parser->word_buf;
@@ -248,7 +228,6 @@ int NuFParGetWordW(NUFPAR *parser) {
   return len;
 }
 
-// FUNCTION: LEGOBATMAN 0x006da8d0
 int NuFParGetWord(NUFPAR *parser) {
   int len;
   int in_quoted_text;
@@ -310,7 +289,6 @@ int NuFParGetWord(NUFPAR *parser) {
   return len;
 }
 
-// FUNCTION: LEGOBATMAN 0x006daa40
 f32 NuFParGetFloat(NUFPAR *parser) {
   char buf[64];
 
@@ -335,7 +313,6 @@ f32 NuFParGetFloat(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006daae0
 void NuFParGetOptionalFloat(NUFPAR *parser, f32 *value) {
   char buf[64];
 
@@ -359,7 +336,6 @@ void NuFParGetOptionalFloat(NUFPAR *parser, f32 *value) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006daba0
 void NuFParGetOptionalFloat2(NUFPAR *parser, f32 *value) {
   NuFParGetWord(parser);
   if (value != 0 && parser->word_buf[0] >= '0' && parser->word_buf[0] <= '9')
@@ -368,7 +344,6 @@ void NuFParGetOptionalFloat2(NUFPAR *parser, f32 *value) {
     parser->line_pos = old_line_pos;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dabf0
 void NuFParGetOptionalInt(NUFPAR *parser, i32 *value) {
   char buf[64];
 
@@ -392,7 +367,6 @@ void NuFParGetOptionalInt(NUFPAR *parser, i32 *value) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006dd060
 i32 NuFParGetInt(NUFPAR *parser) {
   char buf[64];
 
@@ -423,7 +397,6 @@ i32 NuFParGetInt(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006dd150
 int NuFParGetIntRDP(NUFPAR *parser) {
   char buf[64];
 
@@ -437,7 +410,6 @@ int NuFParGetIntRDP(NUFPAR *parser) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dd210
 float NuFParGetFloatRDP(NUFPAR *parser) {
   char buf[64];
 
@@ -451,7 +423,6 @@ float NuFParGetFloatRDP(NUFPAR *parser) {
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dd2d0
 i32 NuFParInterpretWord(NUFPAR *parser) {
   char buffer[64];
   i32 index;
@@ -494,7 +465,6 @@ i32 NuFParInterpretWord(NUFPAR *parser) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dd430
 i32 NuFParInterpretWordCTX(NUFPAR *parser, void *ctx) {
   char buffer[64];
   i32 index;
@@ -537,7 +507,6 @@ i32 NuFParInterpretWordCTX(NUFPAR *parser, void *ctx) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dd570
 void NuFParSuspend(NUFPAR *parser) {
   if (parser->file_handle >= 0x400 && parser->file_handle < 0x800)
     return;
@@ -547,14 +516,12 @@ void NuFParSuspend(NUFPAR *parser) {
   parser->file_handle = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dd5b0
 void NuFParDestroy(nufpar_s *p_) {
   NuPadUnk006dd5b0 *p = (NuPadUnk006dd5b0 *)p_;
   p->a = 0;
   NuFileClose(p->b);
 }
 
-// FUNCTION: LEGOBATMAN 0x006ddb90
 void NuFParResume(NUFPAR *parser) {
   if (parser->file_handle >= 0x400 && parser->file_handle < 0x800)
     return;
@@ -567,7 +534,6 @@ void NuFParResume(NUFPAR *parser) {
   parser->buf_end = parser->char_pos - 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006df630
 char NuGetChar(NUFPAR *parser) {
   char c;
   int len;
@@ -591,7 +557,6 @@ char NuGetChar(NUFPAR *parser) {
   return c;
 }
 
-// FUNCTION: LEGOBATMAN 0x006df6c0
 unsigned short NuGetWChar(NUFPAR *parser) {
   unsigned char lo;
   unsigned char hi;
@@ -603,7 +568,6 @@ unsigned short NuGetWChar(NUFPAR *parser) {
   return c;
 }
 
-// FUNCTION: LEGOBATMAN 0x006df6f0
 int NuFParGetLineW(NUFPAR *parser) {
   unsigned short c;
   int len;
@@ -689,7 +653,6 @@ int NuFParGetLineW(NUFPAR *parser) {
   } while (1);
 }
 
-// FUNCTION: LEGOBATMAN 0x006df910
 int NuFParGetLine(NUFPAR *parser) {
   char c;
   int len;
@@ -775,7 +738,6 @@ int NuFParGetLine(NUFPAR *parser) {
   } while (1);
 }
 
-// FUNCTION: LEGOBATMAN 0x006dfab0
 NUFPAR *NuFParOpen(int file_handle) {
   NUFPAR *parser = NuAllocFPar();
   if (parser != 0) {
@@ -816,7 +778,6 @@ NUFPAR *NuFParOpen(int file_handle) {
   return parser;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dfbc0
 NUFPAR *NuFParCreate(char *filename) {
   int file_handle;
 
@@ -834,7 +795,6 @@ NUFPAR *NuFParCreate(char *filename) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dfc20
 NUFPAR *NuFParCreateGivenFH(char *filename, int file_handle) {
   if (file_handle != 0) {
     NUFPAR *parser = NuFParOpen(file_handle);
@@ -847,7 +807,6 @@ NUFPAR *NuFParCreateGivenFH(char *filename, int file_handle) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dfc60
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize) {
   if (bufferSize != 0 && buffer != 0) {
     i32 file_handle = NuMemFileOpen(buffer, bufferSize, 0);

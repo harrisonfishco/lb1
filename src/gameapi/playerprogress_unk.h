@@ -17,5 +17,4 @@ typedef struct PLAYERPROGRESS_s { // size 0x14
   i32 attract_count; // 0x10
 } PLAYERPROGRESS;
 
-// GLOBAL: LEGOBATMAN 0x00ab3658
 extern PLAYERPROGRESS PlayerProgress[8];

@@ -32,7 +32,6 @@
 int analysis_noisy=1;
 
 /* decides between modes, dispatches to the appropriate mapping. */
-// FUNCTION: LEGOBATMAN 0x00543300
 int vorbis_analysis(vorbis_block *vb, ogg_packet *op){
   int ret,i;
   vorbis_block_internal *vbi=vb->internal;
@@ -70,7 +69,6 @@ int vorbis_analysis(vorbis_block *vb, ogg_packet *op){
 }
 
 /* there was no great place to put this.... */
-// FUNCTION: LEGOBATMAN 0x005433b0
 void _analysis_output_always(char *base,int i,float *v,int n,int bark,int dB,ogg_int64_t off){
   int j;
   FILE *of;
@@ -107,7 +105,6 @@ void _analysis_output_always(char *base,int i,float *v,int n,int bark,int dB,ogg
     /*  } */
 }
 
-// FUNCTION: LEGOBATMAN 0x00543540
 void _analysis_output(char *base,int i,float *v,int n,int bark,int dB,
 		      ogg_int64_t off){
   if(analysis_noisy)_analysis_output_always(base,i,v,n,bark,dB,off);

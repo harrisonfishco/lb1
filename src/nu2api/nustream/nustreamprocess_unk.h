@@ -173,7 +173,6 @@ public:
   static NuStreamProcessManager &Get();
 };
 
-// GLOBAL: LEGOBATMAN 0x00a375d8
 extern NuStreamProcessManager theStreamProcessManager;
 
 inline u32 NuStreamProcessManager::GetSubmittedCount() {
@@ -183,11 +182,8 @@ inline NuStreamProcessManager &NuStreamProcessManager::Get() {
   return theStreamProcessManager;
 }
 
-// GLOBAL: LEGOBATMAN 0x00a37550
 extern NuStreamProcessBinary theStreamProcessBinaries[16];
-// GLOBAL: LEGOBATMAN 0x00a375d0
 extern u8 theStreamProcessManagerRunning;
-// GLOBAL: LEGOBATMAN 0x00a375d4
 extern u32 theStreamProcessBinaryCount;
 
 u32 NuUtilNameToHash(const char *name);

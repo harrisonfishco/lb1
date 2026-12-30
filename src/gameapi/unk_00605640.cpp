@@ -37,51 +37,31 @@ typedef struct WHIPPERSTATE_s {
   i16 s2c;
   i16 s2e;
 } WHIPPERSTATE;
-// GLOBAL: LEGOBATMAN 0x009619f4
 extern i16 g_unk009619f4;
-// GLOBAL: LEGOBATMAN 0x009619f0
 extern i16 g_unk009619f0;
-// GLOBAL: LEGOBATMAN 0x009619f8
 extern i16 g_unk009619f8;
-// GLOBAL: LEGOBATMAN 0x00961a00
 extern i16 g_unk00961a00;
 extern i16 g_unk009619fc;
 extern i16 g_unk00961a04;
 
-// GLOBAL: LEGOBATMAN 0x008514d0
 extern const f32 g_unk008514d0 = -1.0f;
-// GLOBAL: LEGOBATMAN 0x00962e74
 WHIPPERSTATE g_unk00962e74 = {-1,     -1,   0.0f, 0.0f,  0.0f,
                               -0.21f, 1.0f, 0.0f, -1.0f, 0.0f,
                               0.25f,  -1,   -1,   -1,    0};
-// GLOBAL: LEGOBATMAN 0x00962ea4
 WHIPPERSTATE *Whipper_State = &g_unk00962e74;
-// GLOBAL: LEGOBATMAN 0x00962ea8
 char *Whipper_OutputNames[1] = {"Done"};
-// GLOBAL: LEGOBATMAN 0x00962eac
 f32 g_unk00962eac = 5.0f;
-// GLOBAL: LEGOBATMAN 0x00962eb0
 i16 *g_unk00962eb0[3] = {&g_unk009619f0, &g_unk009619f8, &g_unk00961a00};
-// GLOBAL: LEGOBATMAN 0x00962ebc
 i16 *g_unk00962ebc[3] = {&g_unk009619f4, &g_unk009619fc, &g_unk00961a04};
-// GLOBAL: LEGOBATMAN 0x00962ec8
 i32 g_unk00962ec8 = 1;
-// GLOBAL: LEGOBATMAN 0x00962ecc
 i32 g_unk00962ecc = 1;
-// GLOBAL: LEGOBATMAN 0x00aca6b0
 i32 whipper_gizmotype_id = 0;
-// GLOBAL: LEGOBATMAN 0x00aca6b4
 i32 g_unk00aca6b4 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca6b8
 i32 g_unk00aca6b8 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca6bc
 i32 (*g_unk00aca6bc)(i32, i32) = 0;
 
-// FUNCTION: LEGOBATMAN 0x00605640
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x006056e0
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x006056f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct WHIPPER_s {
@@ -111,9 +91,7 @@ typedef struct WHIPPERPROGRESS_s {
   u32 active[1];  // 0x04
   u32 whipped[1]; // 0x08
 } WHIPPERPROGRESS;
-// GLOBAL: LEGOBATMAN 0x00960534
 extern i32 g_unk00960534; // the whip special move
-// GLOBAL: LEGOBATMAN 0x00ab3960
 struct GameObject_s;
 extern GameObject_s *Player[8];
 
@@ -122,7 +100,6 @@ void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 extern "C" i32 DeletePlatinst(i32 index);
 extern "C" i32 NewPlatPickupInst(void *object, i32 type);
 
-// FUNCTION: LEGOBATMAN 0x00605710
 static void Whipper_RestartSfx(WHIPPER *whipper) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
@@ -144,7 +121,6 @@ extern "C" f32 EdFileReadFloat(void);
 extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 
-// FUNCTION: LEGOBATMAN 0x00605760
 i32 Whippers_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world->whipper_count == 0) {
@@ -179,13 +155,11 @@ i32 Whippers_Load(void *world_ptr, void *unused) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006058c0
 void Whippers_RestartSfxUnk006058c0(WORLDINFO_s *world) {
   for (i32 i = 0; i < world->whipper_count; i++)
     Whipper_RestartSfx(&world->whippers[i]);
 }
 
-// FUNCTION: LEGOBATMAN 0x00605950
 void *Whippers_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   world->whippers = NULL;
@@ -205,7 +179,6 @@ struct GIZOBSTACLE_s;
 GIZOBSTACLE_s *GizObstacle_FindByName(GIZOBSTACLESYS_s *sys, char *name);
 extern WORLDINFO_s *WORLD;
 
-// FUNCTION: LEGOBATMAN 0x006059a0
 static void Whipper_Place(WHIPPER *w) {
   w->f78 = 0.0f;
   w->active = 1;
@@ -228,7 +201,6 @@ static void Whipper_Place(WHIPPER *w) {
     w->p8c = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00605a50
 void Whippers_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   WHIPPERPROGRESS *progress = (WHIPPERPROGRESS *)progress_ptr;
@@ -247,13 +219,11 @@ void Whippers_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00605b20
 void Whipper_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo != NULL)
     ((WHIPPER *)gizmo->object)->active = active != 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00605b40
 i32 Whipper_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
   if (gizmo != NULL && gizmo->object != NULL) {
     WHIPPER *whipper = (WHIPPER *)gizmo->object;
@@ -267,7 +237,6 @@ i32 Whipper_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00605b80
 static void Whipper_SetVisible(WHIPPER *whipper, i32 visible) {
   whipper->visible = visible != 0;
   if (whipper->visible) {
@@ -279,7 +248,6 @@ static void Whipper_SetVisible(WHIPPER *whipper, i32 visible) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00605bf0
 void Whipper_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo != NULL) {
     WHIPPER *whipper = (WHIPPER *)gizmo->object;
@@ -288,7 +256,6 @@ void Whipper_SetVisibility(GIZMO *gizmo, i32 visible) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00605c10
 void Whippers_EarlyUpdate(void *world_ptr, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   WHIPPER *whipper = world->whippers;
@@ -323,7 +290,6 @@ extern "C++" void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags,
                                     i32 volume);
 extern WORLDINFO_s *WORLD;
 
-// FUNCTION: LEGOBATMAN 0x00605cb0
 static void Whipper_Smash(char *w) {
   w[0x6f] &= 0xfc;
   if (w[0x6f] & 2) {
@@ -357,7 +323,6 @@ struct WhipperAttached {
 
 extern f32 FRAMETIME;
 
-// FUNCTION: LEGOBATMAN 0x00605d80
 void Whippers_LateUpdate(void *world_ptr, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   WHIPPER *w = world->whippers;
@@ -386,7 +351,6 @@ void Whippers_LateUpdate(void *world_ptr, void *unused, f32 dt) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00605e30
 u8 *FindNearestEntry_00605e30(u8 *ctx, nuvec_s *pos, u8 *obj, f32 *out) {
   u8 *e = *(u8 **)(ctx + 0x5204);
   u8 *best = 0;
@@ -431,7 +395,6 @@ void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,
                       u16 z_rotation, f32 alpha, f32 scale, i32 object0,
                       i32 object1);
 
-// FUNCTION: LEGOBATMAN 0x00605f20
 void Whippers_Draw(WORLDINFO_s *world, void *unused0, f32 unused1) {
   WHIPPER *w = world->whippers;
   if (w != NULL) {
@@ -465,7 +428,6 @@ void Whippers_Draw(WORLDINFO_s *world, void *unused0, f32 unused1) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00606060
 i32 Whippers_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world != NULL)
@@ -473,7 +435,6 @@ i32 Whippers_GetMaxGizmos(void *world_ptr) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00606080
 void Whippers_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
                         void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -483,30 +444,24 @@ void Whippers_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006060f0
 char *Whipper_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((WHIPPER *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x00606100
 i32 Whipper_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
   return ((WHIPPER *)gizmo->object)->whipped;
 }
 
-// FUNCTION: LEGOBATMAN 0x00606120
 char *Whipper_GetOutputName(GIZMO *gizmo, i32 output) {
   return Whipper_OutputNames[output];
 }
 
-// FUNCTION: LEGOBATMAN 0x00606130
 i32 Whipper_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
-// FUNCTION: LEGOBATMAN 0x00606140
 void *Whippers_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(WHIPPERPROGRESS));
 }
 
-// FUNCTION: LEGOBATMAN 0x00606160
 void Whippers_ClearProgress(void *world, void *progress_ptr) {
   WHIPPERPROGRESS *progress = (WHIPPERPROGRESS *)progress_ptr;
   if (progress != NULL) {
@@ -516,7 +471,6 @@ void Whippers_ClearProgress(void *world, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00606180
 void Whippers_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   WHIPPERPROGRESS *progress = (WHIPPERPROGRESS *)progress_ptr;
@@ -540,11 +494,8 @@ void Whippers_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00606240
 ADDGIZMOTYPE *Whippers_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x00962f70
   static char *name = "Whipper";
-  // GLOBAL: LEGOBATMAN 0x00aca6c0
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;
@@ -612,7 +563,6 @@ struct SmashTarget {
   char pad78[0x14];
   i32 f8c;
 };
-// FUNCTION: LEGOBATMAN 0x00606370
 static void Whipper_CheckSmash(char *s) {
   SmashTarget *d = *(SmashTarget **)(s + 0x9bc);
   if (d->f8c == 0 && *(void **)(s + 0x9bc) != 0 && d->f74 <= 0.0f) {
@@ -622,7 +572,6 @@ static void Whipper_CheckSmash(char *s) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006063b0
 static void Whipper_PlayObstacle(WhipperView *w) {
   if (w->data->obstacle) {
     GizObstacle_PlayForwards((GIZOBSTACLE_s *)w->data->obstacle);
@@ -631,7 +580,6 @@ static void Whipper_PlayObstacle(WhipperView *w) {
   w->data->flags |= 4;
   w->data->f78 = w->data->f74;
 }
-// GLOBAL: LEGOBATMAN 0x00960dec
 extern i32 g_unk00960dec;
 void Hint_SetComplete(i32 id);
 struct PickSub00606430 {
@@ -650,7 +598,6 @@ struct HitObjView {
 i32 FUN_005f4550(struct Unk5f4550Obj *a, u8 *b, i32 c);
 i32 ObjHitObj_Flags(GameObject_s *obj);
 i32 ObjHitObj(GameObject_s *a, GameObject_s *b, i32 c, i32 flags, i32 e, i32 f);
-// FUNCTION: LEGOBATMAN 0x006063f0
 static void FUN_006063f0(HitObjView *a, HitObjView *b) {
   if (a == 0 || b == 0) {
     return;
@@ -661,7 +608,6 @@ static void FUN_006063f0(HitObjView *a, HitObjView *b) {
   b->flags140c |= 4;
 }
 
-// FUNCTION: LEGOBATMAN 0x00606430
 static i32 FUN_00606430(PickView00606430 *v, i32 dflt) {
   i32 cand[3];
   i32 n = 0;
@@ -694,7 +640,6 @@ struct PickView00606520 {
   i16 f9d0;
 };
 
-// FUNCTION: LEGOBATMAN 0x00606520
 static i32 FUN_00606520(PickView00606520 *v) {
   i32 cand[3];
   i32 n;
@@ -734,21 +679,13 @@ static i32 FUN_00606520(PickView00606520 *v) {
   }
   return 0;
 }
-// GLOBAL: LEGOBATMAN 0x00961a08
 extern i16 g_unk00961a08;
-// GLOBAL: LEGOBATMAN 0x00961a10
 extern i16 g_unk00961a10;
-// GLOBAL: LEGOBATMAN 0x00961a14
 extern i16 g_unk00961a14;
-// GLOBAL: LEGOBATMAN 0x00961a18
 extern i16 g_unk00961a18;
-// GLOBAL: LEGOBATMAN 0x00961a2c
 extern i16 g_unk00961a2c;
-// GLOBAL: LEGOBATMAN 0x00961a30
 extern i16 g_unk00961a30;
-// GLOBAL: LEGOBATMAN 0x00961a38
 extern i16 g_unk00961a38;
-// GLOBAL: LEGOBATMAN 0x00961a3c
 extern i16 g_unk00961a3c;
 
 struct Unk606640Target {
@@ -767,7 +704,6 @@ i32 GameAudio_GetPlrSfxBits(void *object_ptr);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 unused);
 
-// FUNCTION: LEGOBATMAN 0x00606640
 static void FUN_00606640(GameObject_s *o, GameObject_s *a, GIZMOBLOWUP_s *b) {
   i8 m = (i8)o->b9e1;
   switch (m) {
@@ -948,7 +884,6 @@ static void FUN_00606640(GameObject_s *o, GameObject_s *a, GIZMOBLOWUP_s *b) {
   o->context_variant_flags &= ~0x40;
 }
 
-// FUNCTION: LEGOBATMAN 0x00606cf0
 void __fastcall FUN_00606cf0(i32 a, i32 b) {
   if (g_unk00aca6bc == NULL || g_unk00aca6bc(b, a) != 0) {
     Hint_SetComplete(g_unk00960dec);
@@ -966,7 +901,6 @@ struct WhipObjView0 {
 };
 void FUN_00643ec0(char *obj, i32 mode);
 
-// FUNCTION: LEGOBATMAN 0x00606d20
 void FUN_00606d20(GameObject_s *o_) {
   WhipObjView0 *o = (WhipObjView0 *)o_;
   if (g_unk00960534 != -1) {
@@ -977,7 +911,6 @@ void FUN_00606d20(GameObject_s *o_) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00606d60
 void FUN_00606d60(GameObject_s *p, nuvec_s *out_) {
   f32 *out = (f32 *)out_;
   if (p->context_phase == 7 && !(p->b9e4 & 8)) {
@@ -1013,7 +946,6 @@ void FUN_00606d60(GameObject_s *p, nuvec_s *out_) {
   ((u32 *)out)[2] = ((u32 *)&p->position.x)[2];
 }
 
-// FUNCTION: LEGOBATMAN 0x00606e40
 bool IsByte9e1NotEight(Byte9e1View *p) { return p->v != 8; }
 
 struct WhipObjView {
@@ -1027,7 +959,6 @@ struct WhipObjView {
   u8 f9e1;
 };
 
-// FUNCTION: LEGOBATMAN 0x00606e60
 i32 WhipObjCheck(WhipObjView *o) {
   if (g_unk00960534 != -1 && o->f9db == g_unk00960534 && o->f9e1 == 2 &&
       o->f9a8 == 0 && o->f9bc == 0) {
@@ -1052,7 +983,6 @@ struct Unk00606ea0Obj {
   u8 b9e4;
 };
 
-// FUNCTION: LEGOBATMAN 0x00606ea0
 Unk00606ea0Inner *Unk_00606ea0(Unk00606ea0Obj *obj, i32 *out) {
   Unk00606ea0Inner *in;
   if (g_unk00960534 != -1 && obj->b9db == g_unk00960534 &&
@@ -1074,11 +1004,8 @@ struct WhipTargetObj {
   u8 b16; // 0x16
 };
 
-// GLOBAL: LEGOBATMAN 0x00960de4
 extern i32 g_unk00960de4;
-// GLOBAL: LEGOBATMAN 0x00960de8
 extern i32 g_unk00960de8;
-// FUNCTION: LEGOBATMAN 0x00606f10
 i32 FUN_00606f10(WhipTargetObj *obj) {
   if (obj->b16 != 0) {
     return 0;
@@ -1136,14 +1063,12 @@ i32 FUN_00606f10(WhipTargetObj *obj) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00607110
 i32 FUN_00607110(void) {
   return g_unk00aca6b4 != 0 &&
          (g_unk00aca6bc == NULL ||
           g_unk00aca6bc(g_unk00aca6b4, g_unk00aca6b8) != 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x00607140
 i32 Unk_00607140(GameObject_s *obj, i32 flag) {
   if (flag) {
     if (g_unk00962ec8 == 0) {
@@ -1180,7 +1105,6 @@ void FUN_00643d10(char *obj, f32 *out, f32 offset);
 void QuatInterpolateRotationMatrix(NUMTX *result, NUMTX *first, NUMTX *second,
                                    f32 fraction);
 
-// FUNCTION: LEGOBATMAN 0x006071b0
 void FUN_006071b0(GameObject_s *o) {
   numtx_s scratch, rotY, res, A;
   nuvec_s add, start, off;
@@ -1265,13 +1189,9 @@ struct WhipBlowup {
 
 #define WHIP(object) ((GameObject_s *)(object))
 
-// GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730; // special button
-// GLOBAL: LEGOBATMAN 0x00960488
 extern i32 g_unk00960488;
-// GLOBAL: LEGOBATMAN 0x00961a28
 extern i16 g_unk00961a28;
-// GLOBAL: LEGOBATMAN 0x00961a34
 extern i16 g_unk00961a34;
 extern nuvec_s v001;
 
@@ -1321,7 +1241,6 @@ void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *pos, int flag);
 // looks for something to whip and starts the move: mode 0 looks for a whip
 // point first, mode 1 for an opponent or a blowup, mode 2 whips without a
 // target.
-// FUNCTION: LEGOBATMAN 0x006073a0
 void FUN_006073a0(GameObject_s *object, i32 mode) {
   if (g_unk00960534 == -1) {
     return;
@@ -2014,7 +1933,6 @@ struct Unk00608980Obj {
   f32 vz;
 };
 
-// FUNCTION: LEGOBATMAN 0x00608980
 i32 FUN_00608980(Unk00608980Obj *o) {
   nuvec_s v;
   f32 out[3];
@@ -2052,5 +1970,4 @@ i32 FUN_00608980(Unk00608980Obj *o) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00608af0
 void Unk_00608af0(void) {}

@@ -9,17 +9,12 @@
 #include "gamecamera_unk.h"
 #include "supercarry_unk.h"
 #include <stdio.h>
-// GLOBAL: LEGOBATMAN 0x009665e4
 extern i32 g_unk009665e4;
-// GLOBAL: LEGOBATMAN 0x009665e8
 extern i32 g_unk009665e8;
-// GLOBAL: LEGOBATMAN 0x009665ec
 extern i32 DEBPAGE_AREA;
 
-// FUNCTION: LEGOBATMAN 0x00642380
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 extern f32 FRAMETIME;
 
@@ -30,7 +25,6 @@ i32 edppLoadPage(char *path, i8 a, nugscn_s *scene);
 APIDEBRISSYS_s *InitGameDebris(variptr_u *cursor, variptr_u end, i32 count,
                                i32 flags, char **names, i32 page);
 
-// FUNCTION: LEGOBATMAN 0x006423a0
 void Particles_Load(WORLDINFO_s *world, char **debris_name, i32 count,
                     i32 flags) {
   char path[0x100];
@@ -59,7 +53,6 @@ void edppClearPage(i8);
 void edppStopPage(i8);
 
 // from saga-pc legoapi/particles.cpp
-// FUNCTION: LEGOBATMAN 0x00642460
 void Particles_LoadAreaPage(char *path) {
   DEBPAGE_AREA = -1;
   if (NuFileExists(path) != 0) {
@@ -68,7 +61,6 @@ void Particles_LoadAreaPage(char *path) {
 }
 
 // from saga-pc legoapi/particles.cpp
-// FUNCTION: LEGOBATMAN 0x00642490
 void Particles_DumpAreaPage() {
   if (DEBPAGE_AREA != -1) {
     edppStopPage((i8)(DEBPAGE_AREA));
@@ -96,7 +88,6 @@ void FUN_005818d0(i32 v);
 void SetUnk00a28cd0(i32 v);
 extern "C" void edanimStartPage(i32 page);
 
-// FUNCTION: LEGOBATMAN 0x006424c0
 void FUN_006424c0(UnkWorldPage2 *w) {
   if (DEBPAGE_AREA != -1) {
     FUN_005818d0(DEBPAGE_AREA);
@@ -114,7 +105,6 @@ extern "C" void edanimStopPage(i32 page);
 void edppStopPage(i8 page);
 void DebFreeAllCreatedEffects(void);
 
-// FUNCTION: LEGOBATMAN 0x00642510
 void FUN_00642510(UnkWorldPage2 *w) {
   if (w->startPage != -1) {
     edanimStopPage(w->startPage);
@@ -134,7 +124,6 @@ void FUN_00642510(UnkWorldPage2 *w) {
   DebFreeAllCreatedEffects();
 }
 
-// FUNCTION: LEGOBATMAN 0x00642590
 void Particles_SetDebrisAlwaysOn(char *name, i32 on) {
   i32 handle = LookupDebrisEffectPageOnly(
       name, ((UnkWorldPage *)WorldInfo_CurrentlyActive())->page);
@@ -167,7 +156,6 @@ void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
                                        f32 time, i16 z_rotation, i16 y_rotation,
                                        NUMTX *particle_orientation);
 
-// FUNCTION: LEGOBATMAN 0x006425e0
 void FUN_006425e0(Unk6425e0Obj *o, i32 i) {
   if (o->p12c->flags & 0x4000) {
     f32 t[3];

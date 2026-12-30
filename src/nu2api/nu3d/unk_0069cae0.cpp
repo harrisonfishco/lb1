@@ -17,21 +17,14 @@ struct Unk0069cb00Material {
   f32 amplitude; // 0x6c
 };
 
-// GLOBAL: LEGOBATMAN 0x0099dad0
 f32 g_unk0099dad0 = 4.0f;
-// GLOBAL: LEGOBATMAN 0x0099dad4
 f32 g_unk0099dad4 = 0.7f;
-// GLOBAL: LEGOBATMAN 0x0099dad8
 i32 g_unk0099dad8 = -1;
-// GLOBAL: LEGOBATMAN 0x00ad4240
 Unk0069cb00Material *g_unk00ad4240 = 0;
 
-// GLOBAL: LEGOBATMAN 0x00ad4248
 char ShaderLexicalClasses[256] = {0};
 
-// FUNCTION: LEGOBATMAN 0x0069ca30
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0069cad0
 static f32 NuCosApprox(i32 angle);
 float NuRandFloatSeeded(unsigned int *seed);
 
@@ -50,22 +43,18 @@ struct Unk0069cb00Water {
   f32 w;
   Unk0069cb00Water() {}
 };
-// GLOBAL: LEGOBATMAN 0x0099da20
 extern f32 PCShaderWaterThetaStep;
 
 #include "../numath/nuinline_unk.h"
 
-// FUNCTION: LEGOBATMAN 0x0069cae0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nushaderobjectbase.cpp
-// FUNCTION: LEGOBATMAN 0x0069cb00
 void FUN_0069cb00(ShaderParamTableView *shader, Unk0069cb00Material *material) {
   if (shader->water_register < 0)
     return;
   NUVEC scale = {0.5f, 0.5f, 0.5f};
-  // GLOBAL: LEGOBATMAN 0x00ad4040
   static Unk0069cb00Water table[32];
   if (g_unk0099dad8 != nuapi.frame_count)
     g_unk0099dad4 =
@@ -103,12 +92,10 @@ void FUN_0069cb00(ShaderParamTableView *shader, Unk0069cb00Material *material) {
   g_unk0099dad8 = nuapi.frame_count;
 }
 
-// FUNCTION: LEGOBATMAN 0x0069cd50
 i32 ShaderLexicalReader::IsWordChar(u8 c) {
   return ShaderLexicalClasses[c] & 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0069cd70
 i32 ShaderLexicalReader::IsTokenChar(u8 c) {
   return (ShaderLexicalClasses[c] & 3) != 0;
 }
@@ -118,15 +105,12 @@ struct Unk_0069cd90_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0069cd90
 i32 Unk_0069cd90_s::Get() { return value; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_lexical.cpp
-// FUNCTION: LEGOBATMAN 0x0069cda0
 const char *ShaderLexicalSlice::At(i32 offset) { return begin + offset; }
 
-// FUNCTION: LEGOBATMAN 0x0069cdb0
 bool ShaderLexicalSlice::Equals(const char *text) {
   const char *source = begin;
   i32 i;
@@ -142,7 +126,6 @@ bool ShaderLexicalSlice::Equals(const char *text) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_lexical.cpp
-// FUNCTION: LEGOBATMAN 0x0069cdf0
 bool ShaderLexicalSlice::StartsWith(const char *text) {
   const char *source = begin;
   while (*text != 0) {
@@ -153,7 +136,6 @@ bool ShaderLexicalSlice::StartsWith(const char *text) {
   return true;
 }
 
-// FUNCTION: LEGOBATMAN 0x0069ce20
 char *ShaderLexicalSlice::HeapCopy() {
   char *copy = new char[length + 1];
   memcpy(copy, begin, length);
@@ -161,7 +143,6 @@ char *ShaderLexicalSlice::HeapCopy() {
   return copy;
 }
 
-// FUNCTION: LEGOBATMAN 0x0069ce50
 char *ShaderLexicalSlice::ArenaCopy(VirtualStackAllocator *arena) {
   i32 size = length + 1;
   i32 align = size;
@@ -177,7 +158,6 @@ char *ShaderLexicalSlice::ArenaCopy(VirtualStackAllocator *arena) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_lexical.cpp
-// FUNCTION: LEGOBATMAN 0x0069cea0
 i32 ShaderLexicalSlice::AsInteger(i32 skipped_prefix) {
   i32 result = 0;
   const char *p = begin + length - 1;
@@ -199,7 +179,6 @@ i32 ShaderLexicalSlice::AsInteger(i32 skipped_prefix) {
 
 #define SHADER_CHAR_IDENTIFIER 0x1 /* letters and '_' */
 
-// FUNCTION: LEGOBATMAN 0x0069cee0
 bool ShaderLexicalReader::Next(ShaderCompilerBufferAllocator *input,
                                i32 *cursor, ShaderLexicalSlice *slice) {
   const char *p = input->data + *cursor;
@@ -320,7 +299,6 @@ bool ShaderLexicalReader::Next(ShaderCompilerBufferAllocator *input,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_lexical.cpp
-// FUNCTION: LEGOBATMAN 0x0069d150
 extern "C" void ShaderLexicalClassesInit(void) {
   if (ShaderLexicalClasses['A'] != 0) {
     return;

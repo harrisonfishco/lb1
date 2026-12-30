@@ -6,24 +6,17 @@
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
 
-// GLOBAL: LEGOBATMAN 0x00a946a0
 static i32 g_unk00a946a0 = 0;
-// GLOBAL: LEGOBATMAN 0x00a946a4
 f32 g_unk00a946a4 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a946a8
 static f32 *g_unk00a946a8 = 0;
-// GLOBAL: LEGOBATMAN 0x00a946ac
 f32 *g_unk00a946ac = 0;
-// GLOBAL: LEGOBATMAN 0x00a946b0
 i32 g_unk00a946b0 = 0;
 
 int NuStrCpy(char *dst, const char *src);
 int NuStrLen(const char *s);
 
-// FUNCTION: LEGOBATMAN 0x00594d70
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// FUNCTION: LEGOBATMAN 0x00594d90
 static char *Unk_00594d90(char **pos, const char *s) {
   int len = NuStrLen(s);
   char *dst = *pos;
@@ -59,7 +52,6 @@ int NuStrLen(const char *s);
 int NuStrCpy(char *dst, const char *src);
 u16 *NuStringTableGetByName(char *name);
 
-// FUNCTION: LEGOBATMAN 0x00594dc0
 void _NuFmvInitSubtitles(char *filename, VARIPTR *mem, VARIPTR mem_end,
                          u32 arg) {
   SubPos00594dc0 pos;
@@ -112,7 +104,6 @@ void _NuFmvInitSubtitles(char *filename, VARIPTR *mem, VARIPTR mem_end,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00594f50
 void FUN_00594f50(f32 dt) {
   if (g_unk00a946a0 == 0) {
     return;
@@ -153,5 +144,4 @@ void FUN_00594f50(f32 dt) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00595070
 void Unk_00595070(void) {}

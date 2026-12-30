@@ -95,18 +95,19 @@ RED = "I am sorry to say `check` did not pass on {sha}:"
 RED_LINES = "What it had to say:\n\n```\n{lines}\n```"
 RED_MORE = "\n\nAnd {n} more of the kind, which `make check` will list for you."
 RED_KIND = {
-    "DIFF": ("A `DIFF` is a function marked `// FUNCTION:` whose compiled bytes, or the things it refers to, "
+    "DIFF": ("A `DIFF` is a function of `config/symbols.csv` whose compiled bytes, or the things it refers to, "
              "disagree with the manifest. `make match FUNC=0x<address>` shows the difference at home; should it "
              "resist, put that function back as `main` has it rather than leave it claiming a match."),
     "LINT": ("Each `LINT` line names a file and says what it wants done to it; do as it asks and it is satisfied. "
              "One that points to `tools/unchecked.tsv` has found something nothing compares with the original: "
-             "take it out or annotate it, or say in the PR why it must stay, for only the maintainer can allow it."),
+             "take it out or give it a row in `config/symbols.csv`, or say in the PR why it must stay, for only the maintainer can allow it."),
     "DUP": ("A `DUP` is something defined already, and each line names both places. If the two are one and "
             "the same, pray keep just one; if yours is another function, it wants another name."),
     "LAYOUT": ("A `LAYOUT` line is a matched function sitting in a file whose address range it falls outside. "
                "`make brief FUNC=0x<address>` names the file it belongs in; pray move it there."),
     "GAP": ("A `GAP` is a stretch of the game that no matched function has any longer: the function that did is "
-            "changed or gone. Mend it, or put it back as `main` has it."),
+            "changed or gone. Mend it, or put it back as `main` has it; if it has merely a new name or file, "
+            "`make symbols` tells `config/symbols.csv`."),
     "VTABLE": ("A `VTABLE` line names a slot holding another function than the original's. Look to the order of the "
                "class's virtual functions, and to which of them it overrides."),
 }
@@ -114,8 +115,8 @@ RED_ONE = ("A line marked `[{build}]` comes from the {name} build alone; "
            "`make check VERSION={build}` shows it at home.")
 RED_FORMAT = ("The formatting is not as the house keeps it{files}. `make fmt` inside `nix develop` puts it "
               "right; commit what it changes.")
-RED_LEFT = ("Every game function is matched on `main` and has to stay so. Pray put back the `// FUNCTION:` "
-            "of those named, with the code `main` has for them.")
+RED_LEFT = ("Every game function is matched on `main` and has to stay so. Pray put back the rows "
+            "of those named in `config/symbols.csv`, with the code `main` has for them.")
 RED_OTHER = ("Of {jobs} I cannot tell you more, I regret; the log linked above will. If nothing in it is of your "
              "making, it wants the maintainer.")
 RED_BEHIND = ("Mind, too, that your branch is {n} commit{s} behind `main`, and `check` judges it as merged with "
@@ -153,10 +154,10 @@ REFRESH_BODY = ("The nightly audit found `main` at {sha} in order against the or
 REFRESH_STALE = "`main` has caught up with this, so it is no longer wanted. I have closed it."
 
 
-# what merges without review: src/ is judged by `check`, whoever wrote it.
+# what merges without review: src/ and the addresses of what is in it are judged by `check`, whoever wrote them.
 # Nothing judges brain/, which agents take instructions from
-ROOTS = ("src/",)
-TRUSTED_ROOTS = ("src/", "brain/")
+ROOTS = ("src/", "config/symbols.csv")
+TRUSTED_ROOTS = (*ROOTS, "brain/")
 # the permissions that make someone trusted: the right to push here (GitHub says maintain as write)
 TRUSTED = ("admin", "write")
 # what makes GitHub start no workflow for a commit
@@ -302,8 +303,8 @@ def judged(pr, run, against):
     return "\n\n".join(said), bad
 
 
-# an annotation line a patch adds or takes away
-WROTE = re.compile(r"^([+-])[ \t]*//[ \t]*(FUNCTION|STUB):[ \t]*LEGOBATMAN[ \t]+0x([0-9a-fA-F]+)", re.M)
+# a function's row in config/symbols.csv that a patch adds or takes away: a variable's has no size
+WROTE = re.compile(r"^([+-])0x([0-9a-fA-F]{8}),[^,\n]*,[1-9]", re.M)
 
 
 def pages(path):
@@ -325,17 +326,15 @@ def changed(n):
 
 @lru_cache
 def written(n):
-    """{addr: file} of the functions PR n writes, or turns from a stub into a
-    match. One it only moves is not its work. GitHub leaves out the patch of a
-    very large file, and what is in there goes unseen."""
-    added, gone = {}, set()
+    """The addresses of the functions PR n writes. One it only moves or
+    renames is not its work. GitHub leaves out the patch of a very large file,
+    and what is in there goes unseen."""
+    added, gone = set(), set()
     for f in changed(n):
-        for sign, kind, a in WROTE.findall(f.get("patch") or ""):
-            if sign == "+":
-                added[kind, int(a, 16)] = f["filename"]
-            else:
-                gone.add((kind, int(a, 16)))
-    return {k[1]: f for k, f in added.items() if k not in gone}
+        if f["filename"] == "config/symbols.csv":
+            for sign, a in WROTE.findall(f.get("patch") or ""):
+                (added if sign == "+" else gone).add(int(a, 16))
+    return added - gone
 
 
 @lru_cache
@@ -358,7 +357,7 @@ def overlaps(pr):
         if p["number"] == n:
             continue
         try:
-            both = mine.keys() & written(p["number"]).keys()
+            both = mine & written(p["number"])
         except Refused:  # GitHub can't list its files: no reason to say nothing of this one
             continue
         if both:

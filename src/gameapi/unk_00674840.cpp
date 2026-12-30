@@ -10,27 +10,19 @@
 
 class SfxThingManager;
 
-// GLOBAL: LEGOBATMAN 0x009686d4
 i32 g_unk009686d4 = -1;
 // The movie player's state (set here, read by the per-frame callback).
-// GLOBAL: LEGOBATMAN 0x00ad2a40
 f32 g_unk00ad2a40 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad2a44
 i32 g_unk00ad2a44 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad2a48
 i32 (*g_unk00ad2a48)(void) = 0;
-// GLOBAL: LEGOBATMAN 0x00ad2a4c
 f32 g_unk00ad2a4c = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad2a50
 SfxThingManager *g_sfxThingManager = 0;
 
-// FUNCTION: LEGOBATMAN 0x00674840
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct Trailer004b01d0;
 extern Trailer004b01d0 g_unk00936e80[];
 
-// FUNCTION: LEGOBATMAN 0x00674860
 i32 FUN_00674860(const char *name) {
   if (name == 0)
     return -1;
@@ -42,7 +34,6 @@ i32 FUN_00674860(const char *name) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006748a0
 void FUN_006748a0(const char *name, char *bik, char *sub) {
   char buf[0x40];
   NuStrCpy(buf, name);
@@ -80,7 +71,6 @@ struct GameThings004afd60 {
   virtual void ProcessThings(void *p);
 };
 
-// FUNCTION: LEGOBATMAN 0x00674960
 i32 FUN_00674960(void) {
   char *pads[2];
   i32 skipped = 0;
@@ -107,7 +97,6 @@ void NuSoundMgrUnk00536140();
 void NuSound3Update();
 i32 NuFmvPlayV(i32 option, ...);
 
-// FUNCTION: LEGOBATMAN 0x00674a00
 i32 FUN_00674a00(const char *name, void *buffer, void **end, f32 frameTime,
                  i32 (*callback)(void), f32 volume, i32 flag) {
   char bik[0x80];

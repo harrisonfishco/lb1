@@ -6,19 +6,15 @@
 // The header hooks. 40d0 is empty; the calls stay because nutex_pc.cpp passes
 // it arguments. 40e0 keeps its calls through the store to its own local.
 struct NuTexAnmProg;
-// GLOBAL: LEGOBATMAN 0x029f1888
 extern NuTexAnmProg *g_texAnmProg;
-// FUNCTION: LEGOBATMAN 0x006e40d0
 void Unk_006e40d0(...) {}
 
-// FUNCTION: LEGOBATMAN 0x006e40e0
 void Unk_006e40e0(...) {
   int length;
   int *out = &length;
   *out = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e40f0
 void Unk_006e40f0(void) {}
 
 // clang-format off: the order is the original's.
@@ -29,7 +25,6 @@ void Unk_006e40f0(void) {}
 #include "unk_006ef210.cpp"
 // clang-format on
 
-// FUNCTION: LEGOBATMAN 0x006f22c0
 void PCVecMtxTransformClipBlocks(NUVEC4BLOCK *destination, NUVEC4BLOCK *source,
                                  NUMTX *matrix, i32 count, u32 *outcodes) {
   count = (count + 3) >> 2;

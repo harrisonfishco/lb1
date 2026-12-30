@@ -11,7 +11,6 @@
 #include <math.h>
 #include <stddef.h>
 
-// FUNCTION: LEGOBATMAN 0x00415b90
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct Unk415bc0Info {
@@ -37,7 +36,6 @@ struct Unk415bc0Obj {
 struct Unk5f1330Mid *PlayerItems_CurrentItem(struct Unk5f1330Obj *p);
 
 struct GameObject_s;
-// FUNCTION: LEGOBATMAN 0x00415bc0
 i32 PlayerItems_GetSlotValue(GameObject_s *obj_, i32 fallback) {
   Unk415bc0Obj *obj = (Unk415bc0Obj *)obj_;
   if (obj != 0) {
@@ -103,7 +101,6 @@ extern i32 FireBoltCreatureMinikit;
 extern i32 FireBoltCreatureDefault;
 extern i32 FireBoltCreatureLarge;
 extern i32 FireBoltCreatureSmall;
-// GLOBAL: LEGOBATMAN 0x00935c04
 GizForceBoltSys g_unk00935c04 = {
     0,
     g_unk00935c28,
@@ -114,7 +111,6 @@ GizForceBoltSys g_unk00935c04 = {
     (i32 (*)(GameObject_s *, nuvec_s *, BoltTypeKw_s *))FUN_004cb3a0,
     0,
     (i32 (*)(GameObject_s *, i32))FUN_00415c60};
-// GLOBAL: LEGOBATMAN 0x00935c28
 BTFixUp_s g_unk00935c28[23] = {
     {"red", &g_unk00961c04, {0, 0, 0, 0, 0}},
     {"bazooka",
@@ -180,7 +176,6 @@ BTFixUp_s g_unk00935c28[23] = {
     {"FBLaserbolt", &g_unk00961c50, {0, 0, FUN_00502c60, 0, 0}},
     {0, 0, {0, 0, 0, 0, 0}},
 };
-// GLOBAL: LEGOBATMAN 0x00960894
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 
@@ -202,7 +197,6 @@ EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
 void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
                                  i16 z_rotation, i16 y_rotation);
 i32 Cheat_IsOn(CHEAT_s *cheat);
-// GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[71];
 struct Unk415c20Set {
   char pad0[0x17c];
@@ -213,21 +207,16 @@ struct Unk415c20Debris {
   Unk415c20Set *set; // 0x8
 };
 
-// FUNCTION: LEGOBATMAN 0x00415c20
 static void FUN_00415c20(char *part) {
   AddVariableShotDebrisEffect(
       ((Unk415c20Debris *)((Unk415d00World *)WORLD)->debris)->set->effect,
       (nuvec_s *)((NUVEC *)(part + 0x88)), 2, 0, 0);
 }
 
-// GLOBAL: LEGOBATMAN 0x009364c4
 extern u16 id_SCARECROWPLANE;
-// GLOBAL: LEGOBATMAN 0x009364c8
 extern u16 id_BATTANK;
-// GLOBAL: LEGOBATMAN 0x009364fc
 extern u16 id_POLICECHOPPERBOSS;
 
-// FUNCTION: LEGOBATMAN 0x00415c60
 static i32 FUN_00415c60(char *object, i32 kind) {
   u16 id = *(u16 *)(object + 0x15b0);
   if (id == id_SCARECROWPLANE) {
@@ -249,7 +238,6 @@ static i32 FUN_00415c60(char *object, i32 kind) {
 // Keeps FUN_00415c60 alive and static until its address-taking user is in this
 // file.
 
-// FUNCTION: LEGOBATMAN 0x00415d00
 EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius) {
   AddGameDebris((APIDEBRISSYS_s *)((Unk415d00World *)WORLD)->debris, 0x26,
                 position);
@@ -281,7 +269,6 @@ EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius) {
 static f32 Unk_00415f80(f32 x);
 static f32 Unk_00415fb0(f32 x);
 
-// FUNCTION: LEGOBATMAN 0x00415ef0
 static void FUN_00415ef0(u8 *part) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
@@ -306,8 +293,6 @@ static void FUN_00415ef0(u8 *part) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00415f80
 static f32 Unk_00415f80(f32 x) { return (f32)ceil((f64)x); }
 
-// FUNCTION: LEGOBATMAN 0x00415fb0
 static f32 Unk_00415fb0(f32 x) { return (f32)ceil((f64)x); }

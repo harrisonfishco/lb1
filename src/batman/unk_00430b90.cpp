@@ -8,11 +8,8 @@
 #include "../nu2api/numusic/sfx_id.h"
 #include "batman_types.h"
 
-// FUNCTION: LEGOBATMAN 0x00430b90
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00430c50
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00430c70
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #include "../gameapi/gameobject_unk.h"
@@ -28,16 +25,11 @@ void PlaySfxById(i32 sfx_id, nuvec_s *position);
 void AddMiscPickups(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e);
 void Hint_SetComplete(i32 id);
 
-// GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[71];
-// GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
-// GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
-// GLOBAL: LEGOBATMAN 0x00960ea0
 extern i32 g_unk00960ea0;
 
-// FUNCTION: LEGOBATMAN 0x00430ca0
 i32 FreezePlayer(GameObject_s *obj, f32 amount, GameObject_s *attacker) {
   i32 delay;
 
@@ -97,7 +89,6 @@ struct List00430f30 {
   Item00430f30 *items;
 };
 
-// FUNCTION: LEGOBATMAN 0x00430f30
 void List00430f30ClearFlag(List00430f30 *l) {
   if (l) {
     Item00430f30 *p = l->items;
@@ -112,11 +103,8 @@ void List00430f30ClearFlag(List00430f30 *l) {
 #include "worldinfo_unk.h"
 #include <stddef.h>
 
-// GLOBAL: LEGOBATMAN 0x00960578
 extern i32 g_unk00960578;
-// GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
-// GLOBAL: LEGOBATMAN 0x00ab3984
 extern GameObject_s *player2;
 
 union variptr_u;
@@ -150,7 +138,6 @@ struct Src00430f60 {
 };
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-// FUNCTION: LEGOBATMAN 0x00430f60
 i32 List00430f60Add(List00430f60 *l, Src00430f60 *src) {
   if (l && src) {
     Slot00430f60 *p = l->items;
@@ -181,7 +168,6 @@ void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 void NuMtxPreRotateZ(numtx_s *m, i32 angle);
 void AddPartDebris(partdebrissys_s *sys, i32 index, nuvec_s *position);
 
-// FUNCTION: LEGOBATMAN 0x00430ff0
 void FUN_00430ff0(List00430f60 *l, f32 dt) {
   nuvec_s v;
   numtx_s m;
@@ -237,7 +223,6 @@ void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 extern f32 FRAMETIME;
 
-// FUNCTION: LEGOBATMAN 0x00431190
 void FUN_00431190(List00430f60 *l) {
   if (l) {
     Slot00430f60 *p = l->items;
@@ -323,7 +308,6 @@ void FUN_00431190(List00430f60 *l) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x004316f0
 Sys004316f0 *Unk004316f0(Owner004316f0 *o, variptr_u *buf, variptr_u *buf_end,
                          u32 count) {
   if (o && buf && buf_end && count > 0) {
@@ -334,7 +318,6 @@ Sys004316f0 *Unk004316f0(Owner004316f0 *o, variptr_u *buf, variptr_u *buf_end,
   return o->sys;
 }
 
-// FUNCTION: LEGOBATMAN 0x00431770
 i32 Unk_PlayerHasPickupType(void) {
   WorldInfo_CurrentlyActive();
   i32 type = g_unk00960578;
@@ -353,7 +336,6 @@ extern f32 FRAMETIME;
 void Hint_SetComplete(i32 id);
 i32 List00430f60Add(List00430f60 *l, Src00430f60 *src);
 
-// FUNCTION: LEGOBATMAN 0x004317e0
 void FUN_004317e0(GameObject_s *obj_, f32 dt) {
   char *obj = (char *)obj_;
   if (obj == 0)

@@ -1,13 +1,13 @@
 # rng.py LO HI: every function start in [LO,HI) (functions.tsv + int3 scan)
-# with size, annotation state (F/S/-) and the pc-names.csv name and method.
-import sys,re,glob,csv,pefile
+# with size, whether src/ has it (F/-) and the pc-names.csv name and method.
+import sys,csv,pefile
 lo,hi=int(sys.argv[1],16),int(sys.argv[2],16)
 pe=pefile.PE('orig/LEGOBatman.exe');img=pe.get_memory_mapped_image()
 ann={}
-for f in glob.glob('src/**/*.c*',recursive=True):
-    t=open(f,errors='ignore').read()
-    for m in re.finditer(r'//\s*(FUNCTION|STUB|SYNTHETIC):\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)[^\n]*\n(?:[^\n]*\n){0,2}?[^\n]*?([A-Za-z_][\w:~]*)\s*\(',t):
-        ann[int(m.group(2),16)]=(m.group(1)[0],m.group(3),f.split('/')[-1])
+for r in csv.DictReader(open('config/symbols.csv')):
+    if r['size'] and r['address']:
+        unit,_,name=r['symbol'].rpartition(':')
+        ann[int(r['address'],16)]=('F',name.lstrip('?_').split('@@')[0],(r['unit'] or unit).split('/')[-1])
 nm={}
 for r in csv.DictReader(open('tools/symbols/pc-names.csv')):
     nm[int(r['pc_addr'],16)]=(r['demangled'],r['method'],r['mac_addr'])

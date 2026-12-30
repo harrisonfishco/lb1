@@ -97,7 +97,6 @@ public:
   i32 Unk004f6d40() const;
 
   // Defined in credits_unk.cpp.
-  // GLOBAL: LEGOBATMAN 0x009cf56c
   static i32 m_bForceAllVisible;
 
   // The 16-aligned members make VC8 start the fields at 0x10.

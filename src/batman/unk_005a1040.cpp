@@ -7,13 +7,10 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
 #include "framecounters_unk.h"
-// FUNCTION: LEGOBATMAN 0x005a0fa0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005a1040
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // from saga legoapi/core/input/timer.cpp
-// FUNCTION: LEGOBATMAN 0x005a1060
 void ResetTimer(TIMER *timer, f32 reset_time) {
   timer->last_time_elapsed = reset_time;
   timer->time_elapsed = reset_time;
@@ -24,7 +21,6 @@ void ResetTimer(TIMER *timer, f32 reset_time) {
 extern f32 FRAMETIME;
 
 // from saga-pc legoapi/timing.cpp
-// FUNCTION: LEGOBATMAN 0x005a1090
 void UpdateTimer(TIMER *timer) {
   timer->last_time_elapsed = timer->time_elapsed;
   timer->time_elapsed += FRAMETIME;
@@ -84,25 +80,15 @@ void FUN_004b7890(Unk4b7890Obj *obj, i32 mode, i32 b);
 void UpdateGameMessages(void);
 i32 qrand(void);
 
-// GLOBAL: LEGOBATMAN 0x00aca83c
 extern f32 g_unk00aca83c;
-// GLOBAL: LEGOBATMAN 0x009630cc
 extern i32 g_unk009630cc;
-// GLOBAL: LEGOBATMAN 0x00aca890
 extern f32 g_unk00aca890;
-// GLOBAL: LEGOBATMAN 0x00aca458
 extern i32 g_unk00aca458;
-// GLOBAL: LEGOBATMAN 0x00acb078
 extern f32 g_unk00acb078;
-// GLOBAL: LEGOBATMAN 0x00acb07c
 extern f32 g_unk00acb07c;
-// GLOBAL: LEGOBATMAN 0x00a96040
 extern TIMER g_unk00a96040;
-// GLOBAL: LEGOBATMAN 0x00a95fd0
 extern TIMER g_unk00a95fd0;
-// GLOBAL: LEGOBATMAN 0x009cca68
 extern i32 g_unk009cca68;
-// GLOBAL: LEGOBATMAN 0x00a9607c
 extern f32 g_unk00a9607c;
 
 extern i32 Paused;
@@ -116,7 +102,6 @@ extern i32 g_unk00a97d34;
 extern GameObject_s *Player[8];
 TIMER g_unk00a95fa4 = {0};
 TIMER PauseTimer = {0};
-// GLOBAL: LEGOBATMAN 0x00a95fd0
 TIMER g_unk00a95fd0 = {0};
 extern TIMER g_unk00a96050;
 extern i32 BonusWinner;
@@ -125,19 +110,15 @@ extern i32 ChallengeMode;
 extern TIMER ChallengeTimer;
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
-// GLOBAL: LEGOBATMAN 0x00acd7f8
 extern MISSIONSYS *MissionSys;
 extern i32 netclient;
-// GLOBAL: LEGOBATMAN 0x00a96008
 extern f32 DoubleScoreTime;
 TIMER g_unk00a95ff0 = {0};
 extern i32 menu_flash;
-// GLOBAL: LEGOBATMAN 0x00a97c58
 extern f32 MainRenderTargetTime;
 extern f32 MainRenderTime;
 
 // from saga-pc legoapi/timing.cpp (GameTiming)
-// FUNCTION: LEGOBATMAN 0x005a1100
 void FUN_005a1100(GameTimingWorld *world, f32 *game_time) {
   i32 menu = GetMenuID();
   if (g_unk00aca83c > 0.0f)
@@ -231,16 +212,13 @@ void FUN_005a1100(GameTimingWorld *world, f32 *game_time) {
   qrand();
 }
 
-// GLOBAL: LEGOBATMAN 0x00a96000
 MAINFRAMECOUNTERS MainFrameCounters = {0};
 TIMER_s JoinInTimer = {0};
-// GLOBAL: LEGOBATMAN 0x00a96040
 TIMER g_unk00a96040 = {0};
 TIMER g_unk00a96050 = {0};
 TIMER g_unk00a96060 = {0};
 
 // from saga-pc legoapi/timing.cpp
-// FUNCTION: LEGOBATMAN 0x005a15b0
 void ResetFrameCounters(void) {
   MainFrameCounters.warmup_frame = 0;
   MainFrameCounters.every_frame = -1;
@@ -249,11 +227,9 @@ void ResetFrameCounters(void) {
   MainFrameCounters.fourth_frame = -1;
 }
 
-// GLOBAL: LEGOBATMAN 0x00a96088
 extern i32 do_multiframe_update;
 
 // from saga-pc legoapi/timing.cpp
-// FUNCTION: LEGOBATMAN 0x005a15d0
 void UpdateFrameCounters(void) {
   if (do_multiframe_update != 0) {
     if (MainFrameCounters.warmup_frame > 0) {

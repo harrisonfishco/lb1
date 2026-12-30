@@ -10,41 +10,30 @@
 #include "pc/pc_types.h"
 #include "pc/pcdevice_unk.h"
 
-// GLOBAL: LEGOBATMAN 0x009a22e4
 static f32 motionFactorPan = 0.01f;
-// GLOBAL: LEGOBATMAN 0x009a22e8
 static f32 motionFactorPanClamp = 0.02f;
-// GLOBAL: LEGOBATMAN 0x009a22ec
 static f32 motionFactorPull = -0.024f;
 
 void NuVec4Scale(NUVEC4 *out, NUVEC4 *input, f32 scale);
 
-// FUNCTION: LEGOBATMAN 0x00701bf0
 inline NuSpeedBlurFilterGen::NuSpeedBlurFilterGen() {}
 
-// SYNTHETIC: LEGOBATMAN 0x00701c00 NuSpeedBlurFilterGen::`scalar deleting destructor'
-
-// FUNCTION: LEGOBATMAN 0x00701c20
 void NuSpeedBlurFilterGen::initResources() {}
 
-// FUNCTION: LEGOBATMAN 0x00701c30
 void NuSpeedBlurFilterGen::destroyResources() {}
 
-// FUNCTION: LEGOBATMAN 0x00701c40
 void NuSpeedBlurFilterGen::initTextureResources(i32 width, i32 height) {
   texture = NuEffectTexCreate2D(width / 2, height / 2, 1, 0x21, 2);
   PCGraphicsEffectTextureSetFilterFields(texture, 2, 2, 0);
   PCGraphicsEffectTextureSetWrapFields(texture, 2, 2);
 }
 
-// FUNCTION: LEGOBATMAN 0x00701c90
 void NuSpeedBlurFilterGen::destroyTextureResources() {
   NuEffectTexDestroy(texture);
 }
 
 void NuVec4MtxTransformH(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
 
-// GLOBAL: LEGOBATMAN 0x009a22e0
 extern f32 g_unk009a22e0;
 
 struct __declspec(align(16)) NuSpeedBlurConstants {
@@ -58,7 +47,6 @@ struct __declspec(align(16)) NuSpeedBlurConstants {
 };
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuSpeedBlurFilterGen::render)
-// FUNCTION: LEGOBATMAN 0x007298d0
 inline void NuSpeedBlurFilterGen::render() {
   i32 mode = g_unk029dcc24;
   UnkGraphicsRenderTexture *color =
@@ -96,7 +84,6 @@ inline void NuSpeedBlurFilterGen::render() {
   PCGraphicsBindEffectTexture(0, 9);
 }
 
-// FUNCTION: LEGOBATMAN 0x00701ca0
 NUVEC4 NuSpeedBlurFilterGen::computeBlurVec() {
   NUMTX previous_inverse;
   NUMTX current_inverse;
@@ -130,13 +117,11 @@ NUVEC4 NuSpeedBlurFilterGen::computeBlurVec() {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00701e20
 void NuSpeedBlurSetMotionFactors(f32 pan, f32 pull, f32 clamp) {
   motionFactorPan = pan;
   motionFactorPull = pull;
   motionFactorPanClamp = clamp;
 }
-// GLOBAL: LEGOBATMAN 0x029dcc24
 extern i32 g_unk029dcc24;
 
 // Keeps the header-inline copies above alive until their real callers are

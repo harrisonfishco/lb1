@@ -25,255 +25,19 @@ template <class T> inline void SafeDeleteArray(T *&p) {
   }
 }
 
-// SYNTHETIC: LEGOBATMAN 0x0069d310 std::char_traits<char>::assign(char &, char const &)
-
-// SYNTHETIC: LEGOBATMAN 0x0069d320 std::char_traits<char>::length(char const *)
-
-// SYNTHETIC: LEGOBATMAN 0x0069d340 std::char_traits<char>::_Copy_s(char *, unsigned int, char const *, unsigned int)
-
-// SYNTHETIC: LEGOBATMAN 0x0069d370 std::char_traits<char>::_Move_s(char *, unsigned int, char const *, unsigned int)
-
-// SYNTHETIC: LEGOBATMAN 0x0069d3a0 std::_Iterator_base::_Iterator_base(void)
-
-// SYNTHETIC: LEGOBATMAN 0x0069d3b0 std::bad_alloc::bad_alloc(char const *)
-
-// SYNTHETIC: LEGOBATMAN 0x0069d3d0 std::bad_alloc::~bad_alloc(void)
-
-// SYNTHETIC: LEGOBATMAN 0x0069d3e0 std::bad_alloc::`scalar deleting dtor'(unsigned int)
-
-// SYNTHETIC: LEGOBATMAN 0x0069dbc0 std::_Vector_const_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::operator<(class std::_Vector_const_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>> const &) const
-
-// SYNTHETIC: LEGOBATMAN 0x0069dbf0 protected: char const * __thiscall std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>::_Myptr(void) const
-
-// SYNTHETIC: LEGOBATMAN 0x0069dc00 std::vector<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::capacity(void) const
-
-// SYNTHETIC: LEGOBATMAN 0x0069dc20 std::vector<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::size(void) const
-
-// SYNTHETIC: LEGOBATMAN 0x0069dc40 std::allocator<struct ShaderParserInclude *>::allocator<struct ShaderParserInclude *>(void)
-
-// SYNTHETIC: LEGOBATMAN 0x0069dc50 std::_Vector_const_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::operator*(void) const
-
-// SYNTHETIC: LEGOBATMAN 0x0069dc80 std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>::size(void) const
-
-// SYNTHETIC: LEGOBATMAN 0x0069dc90 protected: char * __thiscall std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>::_Myptr(void)
-
-// SYNTHETIC: LEGOBATMAN 0x0069dca0 std::allocator<char>::allocator<char>(class std::allocator<char> const &)
-
-// SYNTHETIC: LEGOBATMAN 0x0069dcb0 std::allocator<char>::deallocate(char *, unsigned int)
-
-// SYNTHETIC: LEGOBATMAN 0x0069dcc0 std::allocator<struct ShaderParserInclude *>::allocator<struct ShaderParserInclude *>(class std::allocator<struct ShaderParserInclude *> const &)
-
-// SYNTHETIC: LEGOBATMAN 0x0069dcd0 std::allocator<struct ShaderParserInclude *>::deallocate(struct ShaderParserInclude **, unsigned int)
-
-// SYNTHETIC: LEGOBATMAN 0x0069dce0 std::_Vector_const_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::operator++(void)
-
-// SYNTHETIC: LEGOBATMAN 0x0069dd10 std::_Ranit<struct ShaderParserInclude *, int, struct ShaderParserInclude *const *, struct ShaderParserInclude *const &>::_Ranit<struct ShaderParserInclude *, int, struct ShaderParserInclude *const *, struct ShaderParserInclude *const &>(void)
-
-// SYNTHETIC: LEGOBATMAN 0x0069dd20 std::allocator<struct ShaderParserInclude *>::max_size(void) const
-
-// SYNTHETIC: LEGOBATMAN 0x0069dd30 std::_Vector_const_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::operator-(class std::_Vector_const_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>> const &) const
-
-// SYNTHETIC: LEGOBATMAN 0x0069dd60 std::_Vector_const_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::operator==(class std::_Vector_const_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>> const &) const
-
-// SYNTHETIC: LEGOBATMAN 0x0069dd90 std::_String_val<char, class std::allocator<char>>::_String_val<char, class std::allocator<char>>(class std::allocator<char>)
-
-// SYNTHETIC: LEGOBATMAN 0x0069dda0 std::allocator<char>::allocator<char>(void)
-
-// SYNTHETIC: LEGOBATMAN 0x0069ddb0 std::allocator<char>::max_size(void) const
-
-// SYNTHETIC: LEGOBATMAN 0x0069ddc0 std::_Vector_const_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::operator+=(int)
-
-// SYNTHETIC: LEGOBATMAN 0x0069de00 std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>::_Inside(char const *)
-
-// SYNTHETIC: LEGOBATMAN 0x0069de40 SafeDeleteArray<char const>(char const *&)
-
-// SYNTHETIC: LEGOBATMAN 0x0069de60 std::_Allocate<struct ShaderParserInclude *>(unsigned int, struct ShaderParserInclude **)
-
-// SYNTHETIC: LEGOBATMAN 0x0069dec0 std::_Allocate<char>(unsigned int, char *)
-
-// SYNTHETIC: LEGOBATMAN 0x0069df20 std::bad_alloc::bad_alloc(class std::bad_alloc const &)
-
-// SYNTHETIC: LEGOBATMAN 0x0069df40 std::_Char_traits_cat<struct std::char_traits<char>>(void)
-
-// SYNTHETIC: LEGOBATMAN 0x0069df50 std::_Traits_helper::copy_s<struct std::char_traits<char>>(char *, unsigned int, char const *, unsigned int, struct std::_Secure_char_traits_tag)
-
-// SYNTHETIC: LEGOBATMAN 0x0069df80 std::_Iter_random<struct ShaderParserInclude **, struct ShaderParserInclude **>(struct ShaderParserInclude **const &, struct ShaderParserInclude **const &)
-
-// SYNTHETIC: LEGOBATMAN 0x0069df90 std::_Ptr_cat<struct ShaderParserInclude **, struct ShaderParserInclude **>(struct ShaderParserInclude **&, struct ShaderParserInclude **&)
-
-// SYNTHETIC: LEGOBATMAN 0x0069dfa0 std::_Copy_opt<struct ShaderParserInclude **, struct ShaderParserInclude **, struct std::random_access_iterator_tag>(struct ShaderParserInclude **, struct ShaderParserInclude **, struct ShaderParserInclude **, struct std::random_access_iterator_tag, struct std::_Scalar_ptr_iterator_tag, struct std::_Range_checked_iterator_tag)
-
-// SYNTHETIC: LEGOBATMAN 0x0069dfe0 std::_Traits_helper::move_s<struct std::char_traits<char>>(char *, unsigned int, char const *, unsigned int, struct std::_Secure_char_traits_tag)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e010 std::_Destroy_range<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>(struct ShaderParserInclude **, struct ShaderParserInclude **, class std::allocator<struct ShaderParserInclude *> &, struct std::_Scalar_ptr_iterator_tag)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e020 std::_Fill<struct ShaderParserInclude **, struct ShaderParserInclude *>(struct ShaderParserInclude **, struct ShaderParserInclude **, struct ShaderParserInclude *const &)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e040 std::_Move_cat<struct ShaderParserInclude **>(struct ShaderParserInclude **const &)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e050 std::_Checked_base<struct ShaderParserInclude **>(struct ShaderParserInclude **&, struct std::_Unchanged_checked_iterator_base_type_tag)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e060 std::_Copy_backward_opt<struct ShaderParserInclude **, struct ShaderParserInclude **, struct std::random_access_iterator_tag>(struct ShaderParserInclude **, struct ShaderParserInclude **, struct ShaderParserInclude **, struct std::random_access_iterator_tag, struct std::_Scalar_ptr_iterator_tag, struct std::_Range_checked_iterator_tag)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e090 std::_Iter_cat<struct ShaderParserInclude **>(struct ShaderParserInclude **const &)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e0a0 std::_Fill_n<struct ShaderParserInclude **, unsigned int, struct ShaderParserInclude *>(struct ShaderParserInclude **, unsigned int, struct ShaderParserInclude *const &, struct std::_Range_checked_iterator_tag)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e0d0 std::_Uninit_copy<struct ShaderParserInclude **, struct ShaderParserInclude **, class std::allocator<struct ShaderParserInclude *>>(struct ShaderParserInclude **, struct ShaderParserInclude **, struct ShaderParserInclude **, class std::allocator<struct ShaderParserInclude *> &, struct std::_Scalar_ptr_iterator_tag, struct std::_Range_checked_iterator_tag)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e100 operator delete(void *, void *)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e3a0 ShaderParserInclude::`scalar deleting dtor'(unsigned int)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e3e0 std::_Vector_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::operator*(void) const
-
-// SYNTHETIC: LEGOBATMAN 0x0069e410 std::_String_val<char, class std::allocator<char>>::_String_val<char, class std::allocator<char>>(class std::_String_val<char, class std::allocator<char>> const &)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e420 std::_Vector_val<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::_Vector_val<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>(class std::allocator<struct ShaderParserInclude *>)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e430 std::_Vector_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::operator++(void)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e460 std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>::_Eos(unsigned int)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e480 std::vector<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::max_size(void) const
-
-// SYNTHETIC: LEGOBATMAN 0x0069e490 std::allocator<struct ShaderParserInclude *>::allocate(unsigned int)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e4b0 std::_Vector_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::operator-(class std::_Vector_const_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>> const &) const
-
-// SYNTHETIC: LEGOBATMAN 0x0069e4e0 std::_Vector_const_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::_Vector_const_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>(struct ShaderParserInclude **, struct std::_Container_base const *)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e520 std::_Vector_const_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::operator!=(class std::_Vector_const_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>> const &) const
-
-// SYNTHETIC: LEGOBATMAN 0x0069e550 std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>::max_size(void) const
-
-// SYNTHETIC: LEGOBATMAN 0x0069e560 std::_Vector_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::operator+=(int)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e5a0 std::allocator<char>::allocate(unsigned int)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e5c0 std::_Traits_helper::copy_s<struct std::char_traits<char>>(char *, unsigned int, char const *, unsigned int)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e5f0 std::_Traits_helper::move_s<struct std::char_traits<char>>(char *, unsigned int, char const *, unsigned int)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e620 std::_Destroy_range<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>(struct ShaderParserInclude **, struct ShaderParserInclude **, class std::allocator<struct ShaderParserInclude *> &)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e630 std::_Checked_base<struct ShaderParserInclude **>(struct ShaderParserInclude **&)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e640 std::_Move_backward_opt<struct ShaderParserInclude **, struct ShaderParserInclude **, struct std::random_access_iterator_tag, struct std::_Undefined_move_tag>(struct ShaderParserInclude **, struct ShaderParserInclude **, struct ShaderParserInclude **, struct std::random_access_iterator_tag, struct std::_Undefined_move_tag, struct std::_Range_checked_iterator_tag)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e670 std::_Fill_n<struct ShaderParserInclude **, unsigned int, struct ShaderParserInclude *>(struct ShaderParserInclude **, unsigned int, struct ShaderParserInclude *const &, struct std::random_access_iterator_tag, struct std::_Range_checked_iterator_tag)
-
-// SYNTHETIC: LEGOBATMAN 0x0069e6a0 stdext::unchecked_uninitialized_copy<struct ShaderParserInclude **, struct ShaderParserInclude **, class std::allocator<struct ShaderParserInclude *>>(struct ShaderParserInclude **, struct ShaderParserInclude **, struct ShaderParserInclude **, class std::allocator<struct ShaderParserInclude *> &)
-
-// SYNTHETIC: LEGOBATMAN 0x0069ef60 std::_Vector_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::operator++(int)
-
-// SYNTHETIC: LEGOBATMAN 0x0069efa0 std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>::_Tidy(bool, unsigned int)
-
-// SYNTHETIC: LEGOBATMAN 0x0069eff0 std::_Vector_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::_Vector_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>(struct ShaderParserInclude **, struct std::_Container_base const *)
-
-// SYNTHETIC: LEGOBATMAN 0x0069f030 std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>::erase(unsigned int, unsigned int)
-
-// SYNTHETIC: LEGOBATMAN 0x0069f0c0 std::vector<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::_Destroy(struct ShaderParserInclude **, struct ShaderParserInclude **)
-
-// SYNTHETIC: LEGOBATMAN 0x0069f0d0 std::_Vector_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::operator+(int) const
-
-// SYNTHETIC: LEGOBATMAN 0x0069f110 std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>::_Copy(unsigned int, unsigned int)
-
-// SYNTHETIC: LEGOBATMAN 0x0069f260 stdext::unchecked_copy<struct ShaderParserInclude **, struct ShaderParserInclude **>(struct ShaderParserInclude **, struct ShaderParserInclude **, struct ShaderParserInclude **)
-
-// SYNTHETIC: LEGOBATMAN 0x0069f2a0 std::fill<struct ShaderParserInclude **, struct ShaderParserInclude *>(struct ShaderParserInclude **, struct ShaderParserInclude **, struct ShaderParserInclude *const &)
-
-// SYNTHETIC: LEGOBATMAN 0x0069f2c0 stdext::_Unchecked_move_backward<struct ShaderParserInclude **, struct ShaderParserInclude **>(struct ShaderParserInclude **, struct ShaderParserInclude **, struct ShaderParserInclude **)
-
-// SYNTHETIC: LEGOBATMAN 0x0069f2f0 stdext::unchecked_fill_n<struct ShaderParserInclude **, unsigned int, struct ShaderParserInclude *>(struct ShaderParserInclude **, unsigned int, struct ShaderParserInclude *const &)
-
-// SYNTHETIC: LEGOBATMAN 0x0069f320 std::_Uninit_move<struct ShaderParserInclude **, struct ShaderParserInclude **, class std::allocator<struct ShaderParserInclude *>, struct std::_Undefined_move_tag>(struct ShaderParserInclude **, struct ShaderParserInclude **, struct ShaderParserInclude **, class std::allocator<struct ShaderParserInclude *> &, struct std::_Undefined_move_tag, struct std::_Range_checked_iterator_tag)
-
-// SYNTHETIC: LEGOBATMAN 0x0069fe30 std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>::~basic_string<char, struct std::char_traits<char>, class std::allocator<char>>(void)
-
-// SYNTHETIC: LEGOBATMAN 0x0069fe60 std::vector<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::begin(void)
-
-// SYNTHETIC: LEGOBATMAN 0x0069fe90 std::vector<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::end(void)
-
-// SYNTHETIC: LEGOBATMAN 0x0069fec0 std::vector<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::erase(class std::_Vector_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>, class std::_Vector_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>)
-
-// SYNTHETIC: LEGOBATMAN 0x0069ff20 std::vector<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::_Tidy(void)
-
-// SYNTHETIC: LEGOBATMAN 0x0069ff50 std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>::_Grow(unsigned int, bool)
-
-// SYNTHETIC: LEGOBATMAN 0x006a0010 std::_Uninit_fill_n<struct ShaderParserInclude **, unsigned int, struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>(struct ShaderParserInclude **, unsigned int, struct ShaderParserInclude *const &, class std::allocator<struct ShaderParserInclude *> &, struct std::_Scalar_ptr_iterator_tag, struct std::_Range_checked_iterator_tag)
-
-// SYNTHETIC: LEGOBATMAN 0x006a0040 stdext::_Unchecked_uninitialized_move<struct ShaderParserInclude **, struct ShaderParserInclude **, class std::allocator<struct ShaderParserInclude *>>(struct ShaderParserInclude **, struct ShaderParserInclude **, struct ShaderParserInclude **, class std::allocator<struct ShaderParserInclude *> &)
-
-// SYNTHETIC: LEGOBATMAN 0x006a0070 std::logic_error::~logic_error(void)
-
-// SYNTHETIC: LEGOBATMAN 0x006a00b0 std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>::c_str(void) const
-
-// SYNTHETIC: LEGOBATMAN 0x006a00c0 std::logic_error::what(void) const
-
-// SYNTHETIC: LEGOBATMAN 0x006a00d0 std::logic_error::`scalar deleting dtor'(unsigned int)
-
-// SYNTHETIC: LEGOBATMAN 0x006a0120 std::vector<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::~vector<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>(void)
-
-// SYNTHETIC: LEGOBATMAN 0x006a0150 std::vector<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::clear(void)
-
-// SYNTHETIC: LEGOBATMAN 0x006a0190 std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>::assign(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &, unsigned int, unsigned int)
-
-// SYNTHETIC: LEGOBATMAN 0x006a0270 std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>::assign(char const *, unsigned int)
-
-// SYNTHETIC: LEGOBATMAN 0x006a0340 stdext::unchecked_uninitialized_fill_n<struct ShaderParserInclude **, unsigned int, struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>(struct ShaderParserInclude **, unsigned int, struct ShaderParserInclude *const &, class std::allocator<struct ShaderParserInclude *> &)
-
-// SYNTHETIC: LEGOBATMAN 0x006a0370 std::vector<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::_Umove<struct ShaderParserInclude **>(struct ShaderParserInclude **, struct ShaderParserInclude **, struct ShaderParserInclude **)
-
-// SYNTHETIC: LEGOBATMAN 0x006a0470 std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &)
-
-// SYNTHETIC: LEGOBATMAN 0x006a04a0 std::vector<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::_Ufill(struct ShaderParserInclude **, unsigned int, struct ShaderParserInclude *const &)
-
-// SYNTHETIC: LEGOBATMAN 0x006a04d0 std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>::assign(char const *)
-
-// SYNTHETIC: LEGOBATMAN 0x006a0500 std::logic_error::logic_error(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &)
-
-// SYNTHETIC: LEGOBATMAN 0x006a0570 std::length_error::length_error(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &)
-
-// SYNTHETIC: LEGOBATMAN 0x006a0590 std::length_error::~length_error(void)
-
-// SYNTHETIC: LEGOBATMAN 0x006a05d0 std::length_error::`scalar deleting dtor'(unsigned int)
-
-// SYNTHETIC: LEGOBATMAN 0x006a06a0 std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>(char const *)
-
-// SYNTHETIC: LEGOBATMAN 0x006a06e0 std::vector<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::_Xlen(void)
-
-// SYNTHETIC: LEGOBATMAN 0x006a0760 std::logic_error::logic_error(class std::logic_error const &)
-
-// SYNTHETIC: LEGOBATMAN 0x006a07e0 std::length_error::length_error(class std::length_error const &)
-
-// SYNTHETIC: LEGOBATMAN 0x006a0800 std::vector<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::_Buy(unsigned int)
-
-// SYNTHETIC: LEGOBATMAN 0x006a0850 std::vector<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::_Insert_n(class std::_Vector_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>, unsigned int, struct ShaderParserInclude *const &)
-
-// SYNTHETIC: LEGOBATMAN 0x006a0a10 std::vector<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::vector<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>(void)
-
-// SYNTHETIC: LEGOBATMAN 0x006a0a20 std::vector<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::insert(class std::_Vector_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>, struct ShaderParserInclude *const &)
-
-// SYNTHETIC: LEGOBATMAN 0x006a0b70 std::vector<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::push_back(struct ShaderParserInclude *const &)
-
-// FUNCTION: LEGOBATMAN 0x0069e110
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// FUNCTION: LEGOBATMAN 0x0069d410
 void ShaderCompilerBufferAllocator::AppendSlice(
     const ShaderLexicalSlice &slice) {
   AppendBytes(slice.begin, slice.length);
 }
 
-// FUNCTION: LEGOBATMAN 0x0069d430
 ShaderCompilerBufferAllocator &
 ShaderCompilerBufferAllocator::operator<<(const ShaderLexicalSlice &slice) {
   AppendBytes(slice.begin, slice.length);
   return *this;
 }
 
-// FUNCTION: LEGOBATMAN 0x0069d450
 u32 ShaderDeclarationFlags(u8 shared, u8 vertex, u8 pixel) {
   return (shared ? 0x4000u : 0u) | (vertex ? 0x2000u : 0u) |
          (pixel ? 0x1000u : 0u) | 0x20u;
@@ -281,17 +45,14 @@ u32 ShaderDeclarationFlags(u8 shared, u8 vertex, u8 pixel) {
 
 #define SHADER_CHAR_OPERATOR 0x4 /* | & ( > < = ! - + and 0x80 */
 
-// FUNCTION: LEGOBATMAN 0x0069d490
 i32 ShaderLexicalReader::IsSpecialToken(const char *token) {
   return (ShaderLexicalClasses[(u8)token[0]] & SHADER_CHAR_OPERATOR) != 0 ||
          strcmp(token, "defined") == 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0069d4d0
 ShaderLexicalSlice::ShaderLexicalSlice(const char *text, i32 size)
     : begin(text), length(size) {}
 
-// FUNCTION: LEGOBATMAN 0x0069d4f0
 bool ShaderLexicalSlice::NotEquals(const char *text) { return !Equals(text); }
 
 i32 ShaderConditionPrecedence(const char *token);
@@ -309,12 +70,10 @@ struct ShaderConditionNode {  // size 0xc
   ShaderConditionNode *AppendOperand(ShaderConditionNode *operand);
 };
 
-// FUNCTION: LEGOBATMAN 0x0069d510
 ShaderConditionNode::ShaderConditionNode(char *token, ShaderConditionNode *left,
                                          ShaderConditionNode *right)
     : left(left), right(right), token(token) {}
 
-// FUNCTION: LEGOBATMAN 0x0069d530
 ShaderConditionNode *
 ShaderConditionNode::AppendOperand(ShaderConditionNode *operand) {
   if (left != NULL) {
@@ -365,7 +124,6 @@ struct ShaderParserInclude {            // size 0x14
   const char *name;                     // 0x0
   ShaderCompilerBufferAllocator buffer; // 0x4
   ShaderParserInclude(const char *name, i32 size);
-  // FUNCTION: LEGOBATMAN 0x0069e130
   ~ShaderParserInclude() { SafeDeleteArray(name); }
 };
 
@@ -398,24 +156,19 @@ struct ShaderParserDeclaration : ShaderParserNode { // size 0x28
                           i32 vertex_register, i32 pixel_register);
 };
 
-// FUNCTION: LEGOBATMAN 0x0069d560
 ShaderParserNode::ShaderParserNode(i32 node_kind)
     : kind(node_kind), next(NULL) {}
 
-// FUNCTION: LEGOBATMAN 0x0069d580
 ShaderParserBranchNode::ShaderParserBranchNode(ShaderConditionNode *condition)
     : ShaderParserNode(0), if_true(NULL), if_false(NULL), condition(condition) {
 }
 
-// FUNCTION: LEGOBATMAN 0x0069d5a0
 ShaderParserMacroNode::ShaderParserMacroNode(char *name, char *value)
     : ShaderParserNode(1), name(name), value(value) {}
 
-// FUNCTION: LEGOBATMAN 0x0069d5c0
 ShaderParserUndefNode::ShaderParserUndefNode(char *name)
     : ShaderParserNode(2), name(name) {}
 
-// FUNCTION: LEGOBATMAN 0x0069d5e0
 ShaderParserDeclaration::ShaderParserDeclaration(
     u32 flags, i32 type, i32 array_count, char *name, i32 semantic,
     char *custom_semantic, i32 vertex_register, i32 pixel_register)
@@ -423,24 +176,19 @@ ShaderParserDeclaration::ShaderParserDeclaration(
       name(name), semantic(semantic), custom_semantic(custom_semantic),
       vertex_register(vertex_register), pixel_register(pixel_register) {}
 
-// FUNCTION: LEGOBATMAN 0x0069d630
 ShaderParserReference::ShaderParserReference(u32 flags, i32 alias_depth,
                                              char *name)
     : ShaderParserNode(4), flags(flags), alias_depth(alias_depth), name(name) {}
 
-// FUNCTION: LEGOBATMAN 0x0069d660
 ShaderParserEmit::ShaderParserEmit(u32 flags)
     : ShaderParserNode(6), flags(flags) {}
 
-// FUNCTION: LEGOBATMAN 0x0069d680
 ShaderParserToggle::ShaderParserToggle(u8 enabled)
     : ShaderParserNode(5), enabled(enabled) {}
 
-// FUNCTION: LEGOBATMAN 0x0069d6a0
 ShaderParserTextNode::ShaderParserTextNode(char *bytes, i32 count)
     : ShaderParserNode(7), bytes(bytes), count(count) {}
 
-// FUNCTION: LEGOBATMAN 0x0069d6c0
 ShaderParserInclude::ShaderParserInclude(const char *name, i32 size)
     : name(name), buffer(size, true) {}
 
@@ -502,7 +250,6 @@ struct GraphBuilder {
   static i32 convertToSemantic(Tokenizer::Token const &token);
 };
 
-// FUNCTION: LEGOBATMAN 0x0069e6d0
 ShaderParserNode *
 ShaderCompilerParser::Parse(ShaderCompilerBufferAllocator *input, i32 offset,
                             u8 emit, VirtualStackAllocator *memory) {
@@ -520,7 +267,6 @@ ShaderCompilerParser::Parse(ShaderCompilerBufferAllocator *input, i32 offset,
   return result;
 }
 
-// FUNCTION: LEGOBATMAN 0x0069e160
 void ShaderCompilerParser::LoadSourceLines(ShaderCompilerBufferAllocator *input,
                                            i32 offset) {
   char line_memory[0x220];
@@ -538,7 +284,6 @@ void ShaderCompilerParser::LoadSourceLines(ShaderCompilerBufferAllocator *input,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006a0de0
 void ShaderCompilerParser::ProcessDirective(
     ShaderCompilerBufferAllocator *input, i32 *cursor) {
   __declspec(align(8)) char temporary[200];
@@ -607,7 +352,6 @@ void ShaderCompilerParser::ProcessDirective(
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006a0be0
 ShaderCompilerBufferAllocator *
 ShaderCompilerParser::LoadInclude(const char *name) {
   for (std::vector<ShaderParserInclude *>::iterator i = includes.begin();
@@ -642,7 +386,6 @@ ShaderCompilerParser::LoadInclude(const char *name) {
   return buffer;
 }
 
-// FUNCTION: LEGOBATMAN 0x0069f350
 void ShaderCompilerParser::ParseDeclaration(
     ShaderCompilerBufferAllocator *input, i32 *cursor) {
   char temporary[200];
@@ -940,7 +683,6 @@ void ShaderCompilerParser::ParseDeclaration(
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0069e740
 void ShaderCompilerParser::DefineMacro(const char *name, const char *value) {
   FlushText();
   char *name_copy = ShaderCloneArenaString(name, arena);
@@ -957,7 +699,6 @@ void ShaderCompilerParser::DefineMacro(const char *name, const char *value) {
   AppendNode(node);
 }
 
-// FUNCTION: LEGOBATMAN 0x0069e7e0
 void ShaderCompilerParser::UndefineMacro(const char *name) {
   FlushText();
   char *copy = ShaderCloneArenaString(name, arena);
@@ -967,7 +708,6 @@ void ShaderCompilerParser::UndefineMacro(const char *name) {
   AppendNode(node);
 }
 
-// FUNCTION: LEGOBATMAN 0x0069e860
 void ShaderCompilerParser::BeginIf(ShaderConditionNode *condition) {
   FlushText();
   void *memory = (void *)(((u32)arena->cursor + 3) & ~3);
@@ -979,13 +719,11 @@ void ShaderCompilerParser::BeginIf(ShaderConditionNode *condition) {
   tail = &node->if_true;
 }
 
-// FUNCTION: LEGOBATMAN 0x0069e900
 void ShaderCompilerParser::BeginElse() {
   FlushText();
   tail = &branches[branch_count - 1]->if_false;
 }
 
-// FUNCTION: LEGOBATMAN 0x0069e920
 void ShaderCompilerParser::BeginElseIf(ShaderConditionNode *condition) {
   FlushText();
   tail = &branches[branch_count - 1]->if_false;
@@ -997,7 +735,6 @@ void ShaderCompilerParser::BeginElseIf(ShaderConditionNode *condition) {
   tail = &node->if_true;
 }
 
-// FUNCTION: LEGOBATMAN 0x0069e9c0
 void ShaderCompilerParser::EndIf() {
   FlushText();
   while (branches[branch_count - 1] != scopes[scope_count - 1]) {
@@ -1008,7 +745,6 @@ void ShaderCompilerParser::EndIf() {
   --scope_count;
 }
 
-// FUNCTION: LEGOBATMAN 0x0069ea40
 void ShaderCompilerParser::SetShowDefinitions(u8 enabled) {
   FlushText();
   void *memory = (void *)(((u32)arena->cursor + 3) & ~3);
@@ -1017,7 +753,6 @@ void ShaderCompilerParser::SetShowDefinitions(u8 enabled) {
   AppendNode(node);
 }
 
-// FUNCTION: LEGOBATMAN 0x0069eab0
 void ShaderCompilerParser::UseDeclaration(u32 flags, i32 depth,
                                           const char *name) {
   FlushText();
@@ -1029,7 +764,6 @@ void ShaderCompilerParser::UseDeclaration(u32 flags, i32 depth,
   AppendNode(node);
 }
 
-// FUNCTION: LEGOBATMAN 0x0069eb40
 void ShaderCompilerParser::AddDeclaration(u32 flags, i32 type, i32 count,
                                           const char *name, i32 semantic,
                                           const char *custom_semantic,
@@ -1049,7 +783,6 @@ void ShaderCompilerParser::AddDeclaration(u32 flags, i32 type, i32 count,
   AppendNode(node);
 }
 
-// FUNCTION: LEGOBATMAN 0x0069ec10
 void ShaderCompilerParser::EmitDeclarations(u32 flags) {
   FlushText();
   void *memory = (void *)(((u32)arena->cursor + 3) & ~3);
@@ -1058,7 +791,6 @@ void ShaderCompilerParser::EmitDeclarations(u32 flags) {
   AppendNode(node);
 }
 
-// FUNCTION: LEGOBATMAN 0x0069ec80
 ShaderConditionNode *
 ShaderCompilerParser::ParseExpression(ShaderCompilerBufferAllocator *input,
                                       i32 *cursor) {
@@ -1130,7 +862,6 @@ ShaderCompilerParser::ParseExpression(ShaderCompilerBufferAllocator *input,
   return stack[0];
 }
 
-// FUNCTION: LEGOBATMAN 0x0069e2e0
 void ShaderCompilerParser::FlushText() {
   i32 count = text.length;
   if (count > 0) {
@@ -1144,12 +875,10 @@ void ShaderCompilerParser::FlushText() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0069e370
 bool ShaderConditionHigherPrecedence(const char *left, const char *right) {
   return ShaderConditionPrecedence(left) > ShaderConditionPrecedence(right);
 }
 
-// FUNCTION: LEGOBATMAN 0x006a0ab0
 ShaderCompilerParser::ShaderCompilerParser()
     : text((ShaderLexicalClassesInit(), 0x1000), true) {
   include_directories[0] = 0;
@@ -1163,10 +892,8 @@ ShaderCompilerParser::ShaderCompilerParser()
   scope_count = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a0620
 ShaderCompilerParser::~ShaderCompilerParser() { ClearIncludes(); }
 
-// FUNCTION: LEGOBATMAN 0x006a03a0
 void ShaderCompilerParser::ClearIncludes() {
   for (std::vector<ShaderParserInclude *>::iterator i = includes.begin();
        i < includes.end(); i++) {
@@ -1175,7 +902,6 @@ void ShaderCompilerParser::ClearIncludes() {
   includes.clear();
 }
 
-// FUNCTION: LEGOBATMAN 0x0069d6e0
 void ShaderCompilerParser::SetIncludeDirectories(const char *src) {
   char *dst = include_directories;
   const char *s = src;
@@ -1187,7 +913,6 @@ void ShaderCompilerParser::SetIncludeDirectories(const char *src) {
   } while (c != 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x0069d700
 bool ShaderCompilerParser::ReadLine(const ShaderCompilerBufferAllocator *text,
                                     i32 *position,
                                     ShaderCompilerBufferAllocator *line) {
@@ -1210,7 +935,6 @@ bool ShaderCompilerParser::ReadLine(const ShaderCompilerBufferAllocator *text,
   return true;
 }
 
-// FUNCTION: LEGOBATMAN 0x0069d760
 bool ShaderLineIsDirective(ShaderCompilerBufferAllocator *line, i32 *position) {
   for (i32 i = 0; i < line->length; ++i) {
     u8 c = line->data[i];
@@ -1225,13 +949,11 @@ bool ShaderLineIsDirective(ShaderCompilerBufferAllocator *line, i32 *position) {
   return false;
 }
 
-// FUNCTION: LEGOBATMAN 0x0069d7a0
 void ShaderCompilerParser::AppendTextLine(
     const ShaderCompilerBufferAllocator &line) {
   text.AppendBytes(line.data, line.length);
 }
 
-// FUNCTION: LEGOBATMAN 0x0069d7c0
 i32 ShaderConditionPrecedence(const char *token) {
   if (strcmp(token, "&&") == 0) {
     return 1;
@@ -1269,7 +991,6 @@ i32 ShaderConditionPrecedence(const char *token) {
   return 1000;
 }
 
-// FUNCTION: LEGOBATMAN 0x0069d8c0
 i32 GraphBuilder::convertToSemantic(Tokenizer::Token const &token) {
   ShaderLexicalSlice &slice = const_cast<ShaderLexicalSlice &>(token);
   if (slice.Equals("default"))
@@ -1327,7 +1048,6 @@ i32 GraphBuilder::convertToSemantic(Tokenizer::Token const &token) {
   return slice.Equals("semantic_index") ? 0x18 : 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0069db20
 void ShaderCompilerParser::AppendNode(ShaderParserNode *node) {
   if (tail == NULL) {
     head = node;
@@ -1338,7 +1058,6 @@ void ShaderCompilerParser::AppendNode(ShaderParserNode *node) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0069db60
 bool ShaderCompilerParser::NextIncludeDirectory(const char *paths, i32 *cursor,
                                                 char *directory) {
   if (*cursor >= (i32)strlen(paths)) {

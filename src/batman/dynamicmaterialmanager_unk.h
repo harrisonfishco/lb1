@@ -13,7 +13,6 @@ public:
   static i32 IsDynamicMaterial(numtl_s *mtl);
   numtl_s *GetMaterial(char const *a, char const *b, i32 plane);
 
-  // GLOBAL: LEGOBATMAN 0x00ad2af8
   static DynamicMaterialManager m_oSingleton;
 
   numtl_s *mtls[0x20]; // 0x000

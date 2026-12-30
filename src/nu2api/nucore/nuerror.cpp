@@ -7,51 +7,36 @@
 
 struct nulst_s;
 
-// GLOBAL: LEGOBATMAN 0x00b03c60
 void (*nudebug_handler)(char *) = 0;
-// GLOBAL: LEGOBATMAN 0x00b03c64
 void (*nusevere_warning_handler)(char *) = 0;
-// GLOBAL: LEGOBATMAN 0x00b03c68
 nulst_s *bgProcList = 0;
-// GLOBAL: LEGOBATMAN 0x00b03c6c
 void (*nuwarning_handler)(char *) = 0;
-// GLOBAL: LEGOBATMAN 0x00b05070
 static char txt[1024] = {0};
-// GLOBAL: LEGOBATMAN 0x00b05470
 static char *nufile = 0;
-// GLOBAL: LEGOBATMAN 0x00b05474
 static i32 nuline = 0;
-// GLOBAL: LEGOBATMAN 0x00b05490
 void (*nuerror_handler)(char *) = 0;
-// GLOBAL: LEGOBATMAN 0x00b054a0
 static char captxt[1024] = {0};
-// GLOBAL: LEGOBATMAN 0x00b058b8
 i32 DisableDebugMsg = 0;
 
 typedef void (*NuErrorFunctionPtr)(char *, ...);
 typedef void (*NuDebugTTYFunctionPtr)(i32, char *, ...);
 
-// FUNCTION: LEGOBATMAN 0x006e2700
 void NuSetErrorMsgHandler(void (*handler)(char *)) {
   nuerror_handler = handler;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e2710
 void NuSetWarningMsgHandler(void (*handler)(char *)) {
   nuwarning_handler = handler;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e2720
 void NuSetSevereWarningMsgHandler(void (*handler)(char *)) {
   nusevere_warning_handler = handler;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e2730
 void NuSetDebugMsgHandler(void (*handler)(char *)) {
   nudebug_handler = handler;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e2740
 static void NuErrorFunction(char *format, ...) {
   va_list args;
 
@@ -67,14 +52,12 @@ static void NuErrorFunction(char *format, ...) {
   NuErrorPrint(captxt);
 }
 
-// FUNCTION: LEGOBATMAN 0x006e27c0
 NuErrorFunctionPtr NuErrorProlog(char *file, i32 line) {
   nufile = file;
   nuline = line;
   return NuErrorFunction;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e27e0
 static void NuSevereWarningFunction(char *format, ...) {
   va_list args;
 
@@ -90,14 +73,12 @@ static void NuSevereWarningFunction(char *format, ...) {
   NuSevereWarningPrint(captxt);
 }
 
-// FUNCTION: LEGOBATMAN 0x006e2860
 NuErrorFunctionPtr NuSevereWarningProlog(char *file, i32 line) {
   nufile = file;
   nuline = line;
   return NuSevereWarningFunction;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e2880
 static void NuWarningFunction(char *format, ...) {
   va_list args;
 
@@ -115,14 +96,12 @@ static void NuWarningFunction(char *format, ...) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006e2910
 NuErrorFunctionPtr NuWarningProlog(char *file, i32 line) {
   nufile = file;
   nuline = line;
   return NuWarningFunction;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e2930
 static void NuDebugMsgFunction(char *format, ...) {
   char buf[1024];
   va_list args;
@@ -141,7 +120,6 @@ static void NuDebugMsgFunction(char *format, ...) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006e29f0
 static void NuDebugMsgFunctionTTY(i32 channel, char *format, ...) {
   va_list args;
 
@@ -156,14 +134,12 @@ static void NuDebugMsgFunctionTTY(i32 channel, char *format, ...) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006e2a70
 NuErrorFunctionPtr NuDebugMsgProlog(char *file, i32 line) {
   nufile = file;
   nuline = line;
   return NuDebugMsgFunction;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e2a90
 NuDebugTTYFunctionPtr NuDebugMsgPrologTTY(char *file, i32 line) {
   nufile = file;
   nuline = line;

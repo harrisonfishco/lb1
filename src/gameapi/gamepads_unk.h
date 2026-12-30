@@ -73,5 +73,4 @@ struct GAMEPAD_s { // size 0x60
 };
 
 // Mac _GamePad.
-// GLOBAL: LEGOBATMAN 0x00a96388
 extern GAMEPAD_s GamePad[64];

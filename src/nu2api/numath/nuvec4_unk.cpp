@@ -13,16 +13,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-// GLOBAL: LEGOBATMAN 0x00ad3c00
 static NUVEC tempvec = {0};
-// GLOBAL: LEGOBATMAN 0x00ad3c0c
 static NUVEC4 tempvec4 = {0};
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00691c20
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00691cc0
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00691cd0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // TCS layout, from saga-pc externals.h
@@ -37,28 +32,23 @@ struct NuAngVecUnk;
 
 i32 NuPlnLine(NUPLANE *plane, NUVEC *s, NUVEC *e, NUVEC *out);
 
-// FUNCTION: LEGOBATMAN 0x00691cf0
 i32 Unk_00691cf0(NUPLANE *plane, NUVEC *s, NUVEC *e, NUVEC *out) {
   return NuPlnLine(plane, s, e, out);
 }
 
-// FUNCTION: LEGOBATMAN 0x00691d00
 i32 Unk_00691d00(void) { return 0; }
 
 void NuMtxSetRotateXYZUnk(numtx_s *m, struct CutAngVec3 *angles);
 void NuMtxScale(NUMTX *m, NUVEC *s);
 
-// FUNCTION: LEGOBATMAN 0x00691d10
 void NuMtxSetRotateXYZVU0(NUMTX *m, NUANGVEC *a) {
   NuMtxSetRotateXYZUnk((numtx_s *)m, (struct CutAngVec3 *)a);
 }
 
-// FUNCTION: LEGOBATMAN 0x00691d20
 void NuMtxScaleVU0(NUMTX *m, NUVEC *s) { NuMtxScale(m, s); }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numaths.c
-// FUNCTION: LEGOBATMAN 0x00691d30
 void NuMtxMulArrayVU0(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
   while (count-- != 0) {
     D3DXMatrixMultiply(((D3DXMATRIX *)(out)), ((D3DXMATRIX *)(left)),
@@ -71,22 +61,18 @@ void NuMtxMulArrayVU0(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
 
 void NuMtxMulR(NUMTX *m, NUMTX *m0, NUMTX *m1);
 
-// FUNCTION: LEGOBATMAN 0x00691d70
 void NuMtxMulRVU0(NUMTX *m, NUMTX *m0, NUMTX *m1) { NuMtxMulR(m, m0, m1); }
 
 void NuVec4Scale(NUVEC4 *out, NUVEC4 *input, f32 scale);
 
-// FUNCTION: LEGOBATMAN 0x00691d80
 void Unk_00691d80(NUVEC4 *out, NUVEC4 *input, f32 scale) {
   NuVec4Scale(out, input, scale);
 }
 
 void NuMtxPreScale(NUMTX *m, NUVEC *s);
 
-// FUNCTION: LEGOBATMAN 0x00691da0
 void NuMtxPreScaleVU0(NUMTX *m, NUVEC *s) { NuMtxPreScale(m, s); }
 
-// FUNCTION: LEGOBATMAN 0x00691db0
 extern "C" void NuVec4MtxTransformVU0(nuvec4_s *out, nuvec4_s *in, numtx_s *m) {
   f32 y = in->x * m->m01 + in->y * m->m11 + in->z * m->m21 + in->w * m->m31;
   f32 z = in->x * m->m02 + in->y * m->m12 + in->z * m->m22 + in->w * m->m32;
@@ -99,7 +85,6 @@ extern "C" void NuVec4MtxTransformVU0(nuvec4_s *out, nuvec4_s *in, numtx_s *m) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numaths.c
-// FUNCTION: LEGOBATMAN 0x00691e60
 void NuVec4MtxRotateVU0(NUVEC4 *out, NUVEC4 *input, NUMTX *matrix) {
   f32 y =
       matrix->m01 * input->x + matrix->m11 * input->y + matrix->m21 * input->z;
@@ -113,7 +98,6 @@ void NuVec4MtxRotateVU0(NUVEC4 *out, NUVEC4 *input, NUMTX *matrix) {
 }
 
 // from saga-pc nu2api/numaths.c
-// FUNCTION: LEGOBATMAN 0x00691ed0
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right) {
   D3DXMatrixMultiply((D3DXMATRIX *)result, (D3DXMATRIX *)left,
                      (D3DXMATRIX *)right);
@@ -121,7 +105,6 @@ void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right) {
 
 void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
 
-// FUNCTION: LEGOBATMAN 0x00691ef0
 void FUN_00691ef0(numtx_s *m, numtx_s *m0, ...) {
   va_list args;
   va_start(args, m0);
@@ -131,7 +114,6 @@ void FUN_00691ef0(numtx_s *m, numtx_s *m0, ...) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numaths.c
-// FUNCTION: LEGOBATMAN 0x00691f10
 void NuVec4MtxTransformVU0x2(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
   i32 i;
   for (i = 0; i < 2; ++i) {
@@ -154,7 +136,6 @@ void NuVec4MtxTransformVU0x2(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numaths.c
-// FUNCTION: LEGOBATMAN 0x00691fe0
 extern "C" void NuVec4MtxTransformVU0x3(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
   i32 i;
   for (i = 0; i < 3; ++i) {
@@ -177,7 +158,6 @@ extern "C" void NuVec4MtxTransformVU0x3(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numaths.c
-// FUNCTION: LEGOBATMAN 0x006920b0
 void NuVec4MtxTransformVU0x4(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
   i32 i;
   for (i = 0; i < 4; ++i) {
@@ -200,7 +180,6 @@ void NuVec4MtxTransformVU0x4(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numaths.c
-// FUNCTION: LEGOBATMAN 0x00692180
 void NuMtxPreScaleUVU0(NUMTX *matrix, f32 scale) {
   matrix->m00 *= scale;
   matrix->m01 *= scale;
@@ -213,7 +192,6 @@ void NuMtxPreScaleUVU0(NUMTX *matrix, f32 scale) {
   matrix->m22 *= scale;
 }
 
-// FUNCTION: LEGOBATMAN 0x006921e0
 void FUN_006921e0(NUMTX *m, i32 *a) {
   f32 cosx = NuCosApprox(a[0]);
   f32 sinx = NuSinApprox(a[0]);
@@ -240,7 +218,6 @@ void FUN_006921e0(NUMTX *m, i32 *a) {
   m->m33 = 1.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006922f0
 void FUN_006922f0(NUMTX *m, NUMTX *m0) {
   f32 t;
 
@@ -270,13 +247,10 @@ void FUN_006922f0(NUMTX *m, NUMTX *m0) {
 }
 
 // from saga-pc nu2api/numaths.c
-// FUNCTION: LEGOBATMAN 0x006923d0
 f32 randyfloat(void) { return rand() / 32767.0; }
 
-// FUNCTION: LEGOBATMAN 0x006923f0
 i32 Unk_006923f0(void) { return 1; }
 
-// FUNCTION: LEGOBATMAN 0x00692400
 void NuVecInvMtxRotateTranslate_00692400(NUVEC *out, NUVEC *v, NUMTX *m) {
   f32 x = v->x - m->m30;
   f32 y = v->y - m->m31;
@@ -287,7 +261,6 @@ void NuVecInvMtxRotateTranslate_00692400(NUVEC *out, NUVEC *v, NUMTX *m) {
 }
 
 // from saga-pc nu2api/numaths.c
-// FUNCTION: LEGOBATMAN 0x00692480
 NUVEC *makenuvec(f32 x, f32 y, f32 z) {
   tempvec.x = x;
   tempvec.y = y;
@@ -296,7 +269,6 @@ NUVEC *makenuvec(f32 x, f32 y, f32 z) {
 }
 
 // from saga-pc nu2api/numaths.c
-// FUNCTION: LEGOBATMAN 0x006924b0
 NUVEC4 *makenuvec4(f32 x, f32 y, f32 z, f32 w) {
   tempvec4.x = x;
   tempvec4.y = y;
@@ -306,7 +278,6 @@ NUVEC4 *makenuvec4(f32 x, f32 y, f32 z, f32 w) {
 }
 
 // from saga-pc nu2api/numaths.c
-// FUNCTION: LEGOBATMAN 0x006924e0
 u32 NuVecToRGBA(NUVEC *v, f32 alpha) {
   u32 red = (v->x + 1.0f) * 127.5f;
   u32 green = (v->y + 1.0f) * 127.5f;
@@ -319,7 +290,6 @@ u32 NuVecToRGBA(NUVEC *v, f32 alpha) {
 
 void NuMtxInv(numtx_s *m, numtx_s *m0);
 
-// FUNCTION: LEGOBATMAN 0x006925b0
 f32 NuVecNormVU0(NUVEC *out, NUVEC *v) {
   f32 magnitude = sqrtf(v->x * v->x + v->y * v->y + v->z * v->z);
   NUVEC normalized;
@@ -340,7 +310,6 @@ f32 NuVecNormVU0(NUVEC *out, NUVEC *v) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numaths.c
-// FUNCTION: LEGOBATMAN 0x00692650
 void NuVec4MtxInvTransformVU0(NUVEC4 *out, NUVEC4 *v, NUMTX *matrix) {
   NUMTX inverse;
   NuMtxInv(&inverse, matrix);
@@ -349,7 +318,6 @@ void NuVec4MtxInvTransformVU0(NUVEC4 *out, NUVEC4 *v, NUMTX *matrix) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numaths.c
-// FUNCTION: LEGOBATMAN 0x00692680
 void NuVec4MtxInvRotVU0(NUVEC4 *out, NUVEC4 *v, NUMTX *m) {
   f32 y = v->x * m->m10 + v->y * m->m11 + v->z * m->m12;
   f32 z = v->x * m->m20 + v->y * m->m21 + v->z * m->m22;
@@ -362,7 +330,6 @@ void NuVec4MtxInvRotVU0(NUVEC4 *out, NUVEC4 *v, NUMTX *m) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numaths.c
-// FUNCTION: LEGOBATMAN 0x00692710
 f32 NuVecDiffVU0(NUVEC *a, NUVEC *b) {
   f32 x = a->x - b->x;
   f32 y = a->y - b->y;
@@ -371,7 +338,6 @@ f32 NuVecDiffVU0(NUVEC *a, NUVEC *b) {
   return NuFsqrt(squared);
 }
 
-// FUNCTION: LEGOBATMAN 0x00692770
 f32 NuVecMagVU0(NUVEC *v) {
   f32 squared = v->x * v->x + v->y * v->y + v->z * v->z;
   f32 root = (f32)sqrt((double)squared);
@@ -381,7 +347,6 @@ f32 NuVecMagVU0(NUVEC *v) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numaths.c
-// FUNCTION: LEGOBATMAN 0x006927b0
 f32 NuVecDiffSqrVU0(NUVEC *a, NUVEC *b) {
   f32 x = a->x - b->x;
   f32 y = a->y - b->y;
@@ -391,7 +356,6 @@ f32 NuVecDiffSqrVU0(NUVEC *a, NUVEC *b) {
 }
 
 // from saga-pc nu2api/numaths.c
-// FUNCTION: LEGOBATMAN 0x00692800
 void NuQuatLerp2(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
   f32 dot =
       to->x * from->x + to->y * from->y + to->z * from->z + to->w * from->w;
@@ -408,7 +372,6 @@ void NuQuatLerp2(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006928c0
 void FUN_006928c0(NUVEC *out, NUVEC *v, NUMTX *m) {
   f32 y = m->m01 * v->x + m->m11 * v->y + m->m21 * v->z + m->m31;
   f32 z = m->m02 * v->x + m->m12 * v->y + m->m22 * v->z + m->m32;
@@ -417,13 +380,11 @@ void FUN_006928c0(NUVEC *out, NUVEC *v, NUMTX *m) {
   out->z = z;
 }
 
-// FUNCTION: LEGOBATMAN 0x00692930
 NUMTX *NuMtxMulH(NUMTX *dst, const NUMTX *a, const NUMTX *b) {
   return (NUMTX *)D3DXMatrixMultiply((D3DXMATRIX *)dst, (D3DXMATRIX *)a,
                                      (D3DXMATRIX *)b);
 }
 
-// FUNCTION: LEGOBATMAN 0x00692950
 void FUN_00692950(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
   NuVec4MtxTransformVU0(out, in, m);
 }

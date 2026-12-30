@@ -39,9 +39,7 @@ typedef struct LEDGETYPE_s {
   nuhspecial_s hot_special; // 0x34
 } LEDGETYPE;
 
-// GLOBAL: LEGOBATMAN 0x00961394
 i32 ledge_gizmotype_id = -1;
-// GLOBAL: LEGOBATMAN 0x00961398
 LEDGETYPE LedgeTypes[8] = {
     {"ledge_5", "8", -1, 56, 1, {-0.3048f, 0.0f, 0.0f}, {0.3048f, 0.0f, 0.0f}},
     {"ledge_1", "4", -1, 52, 1, {-0.1524f, 0.0f, 0.0f}, {0.1524f, 0.0f, 0.0f}},
@@ -73,25 +71,16 @@ LEDGETYPE LedgeTypes[8] = {
      {0.03048f, 0.0f, 0.0f}},
     {"ledge_7", "3", -1, 51, 1, {-0.1143f, 0.0f, 0.0f}, {0.1143f, 0.0f, 0.0f}},
     {"ledge_8", "1", -1, 49, 1, {-0.0381f, 0.0f, 0.0f}, {0.0381f, 0.0f, 0.0f}}};
-// GLOBAL: LEGOBATMAN 0x00961598
 static char *Ledge_OutputNames[2] = {"CanUse", "Occupied"};
-// GLOBAL: LEGOBATMAN 0x009615a0
 f32 g_unk009615a0 = 2.0f;
-// GLOBAL: LEGOBATMAN 0x009615a4
 i32 g_unk009615a4 = 1;
-// GLOBAL: LEGOBATMAN 0x00ac7468
 i32 g_unk00ac7468 = 0;
 
-// GLOBAL: LEGOBATMAN 0x00961664
 extern i32 g_unk00961664;
 
-// FUNCTION: LEGOBATMAN 0x005dfc20
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x005dfc40
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005dfce0
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005dfcf0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct LEDGE_s {
@@ -125,9 +114,7 @@ typedef struct LEDGEPROGRESS_s {
   u32 active[8];  // 0x00
   u32 visible[8]; // 0x20
 } LEDGEPROGRESS;
-// GLOBAL: LEGOBATMAN 0x0096048c
 extern i32 g_unk0096048c;
-// GLOBAL: LEGOBATMAN 0x00ab3960
 struct GameObject_s;
 extern GameObject_s *Player[8];
 
@@ -139,12 +126,9 @@ int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 i32 RotDiff(u16 current, u16 target);
 
-// GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 
-// GLOBAL: LEGOBATMAN 0x00a958c8
 extern nugscn_s *area_scene;
-// GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
 
 extern "C" i32 EdFileReadInt(void);
@@ -156,7 +140,6 @@ extern "C" u8 EdFileReadUnsignedChar(void);
 i32 GizmoFileReadName(char *name);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
 
-// FUNCTION: LEGOBATMAN 0x005dfd10
 i32 Ledges_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   char name[0x40];
@@ -195,7 +178,6 @@ i32 Ledges_Load(void *world_ptr, void *unused) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005dfec0
 void *Ledges_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   world->ledges = NULL;
@@ -208,7 +190,6 @@ void *Ledges_ReserveBufferSpace(void *world_ptr) {
   return world->ledges;
 }
 
-// FUNCTION: LEGOBATMAN 0x005dff10
 static void Ledge_Reset(LEDGE *ledge) {
   nuvec_s v;
   i32 i;
@@ -255,19 +236,16 @@ static void Ledge_Reset(LEDGE *ledge) {
   ledge->turn = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e0080
 void Ledge_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo != NULL)
     ((LEDGE *)gizmo->object)->visible = visible != 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e00a0
 void Ledge_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo != NULL)
     ((LEDGE *)gizmo->object)->active = active != 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e00c0
 void Ledges_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   LEDGEPROGRESS *progress = (LEDGEPROGRESS *)progress_ptr;
@@ -307,7 +285,6 @@ void Ledges_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005e0260
 LEDGE *Ledge_FindNearest(WORLDINFO_s *world, nuvec_s *pos, GameObject_s *obj,
                          f32 *dist) {
   LEDGE *nearest = NULL;
@@ -335,7 +312,6 @@ LEDGE *Ledge_FindNearest(WORLDINFO_s *world, nuvec_s *pos, GameObject_s *obj,
   return nearest;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e0320
 void Ledges_Update(void *world_ptr, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   numtx_s mtx;
@@ -362,7 +338,6 @@ void Ledges_Update(void *world_ptr, void *unused, f32 dt) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005e0450
 void Ledges_Draw(void *world_ptr, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   numtx_s mtx;
@@ -388,7 +363,6 @@ void Ledges_Draw(void *world_ptr, void *unused, f32 dt) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005e0500
 i32 Ledges_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world != NULL)
@@ -396,7 +370,6 @@ i32 Ledges_GetMaxGizmos(void *world_ptr) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e0520
 void Ledges_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
                       void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -406,22 +379,18 @@ void Ledges_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005e0590
 char *Ledge_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((LEDGE *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e05a0
 i32 Ledge_GetNumOutputs(GIZMO *gizmo) { return 2; }
 
-// FUNCTION: LEGOBATMAN 0x005e05b0
 char *Ledge_GetOutputName(GIZMO *gizmo, i32 output) {
   if ((u32)output <= 1)
     return Ledge_OutputNames[output];
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e05d0
 i32 Ledge_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
   LEDGE *ledge = (LEDGE *)gizmo->object;
   switch (output) {
@@ -443,12 +412,10 @@ i32 Ledge_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e0640
 void *Ledges_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(LEDGEPROGRESS));
 }
 
-// FUNCTION: LEGOBATMAN 0x005e0660
 void Ledges_ClearProgress(void *world, void *progress_ptr) {
   LEDGEPROGRESS *progress = (LEDGEPROGRESS *)progress_ptr;
   if (progress != NULL) {
@@ -457,7 +424,6 @@ void Ledges_ClearProgress(void *world, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005e06a0
 void Ledges_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   LEDGEPROGRESS *progress = (LEDGEPROGRESS *)progress_ptr;
@@ -479,11 +445,8 @@ void Ledges_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005e0750
 ADDGIZMOTYPE *Ledges_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x00961650
   static char *name = "Ledge";
-  // GLOBAL: LEGOBATMAN 0x00ac7470
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;
@@ -571,7 +534,6 @@ struct Unk5e0870Obj {
   Unk5e0870Cam *cam;
 };
 
-// FUNCTION: LEGOBATMAN 0x005e0870
 void Ledge_SetPlayerAttach(Unk5e0870Obj *o, nuvec_s *pos, u16 angle) {
   o->angle = angle;
   o->p94c = *pos;
@@ -589,7 +551,6 @@ void Ledge_SetPlayerAttach(Unk5e0870Obj *o, nuvec_s *pos, u16 angle) {
   NuVecRotateY(&o->p970, &o->p970, -o->cam->angle);
 }
 
-// FUNCTION: LEGOBATMAN 0x005e0970
 static i32 Ledge_LateralMiss(nuvec_s *pos, Unk5e0970Obj *obj) {
   nuvec_s v;
   v.x = pos->x - obj->f5c;
@@ -621,7 +582,6 @@ static f32 LedgeFabs(f32 value) {
   return result;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e09e0
 i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out,
                       i32 *d, i32 *e, i32 f) {
   Unk5e09e0Obj *obj = (Unk5e09e0Obj *)a;
@@ -860,22 +820,14 @@ void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 unused);
 void PlayGruntSfx(GameObject_s *obj);
 
-// GLOBAL: LEGOBATMAN 0x009618f4
 extern i16 g_unk009618f4;
-// GLOBAL: LEGOBATMAN 0x009618f8
 extern i16 g_unk009618f8;
-// GLOBAL: LEGOBATMAN 0x009618fc
 extern i16 g_unk009618fc;
-// GLOBAL: LEGOBATMAN 0x009619c4
 extern i16 g_unk009619c4;
-// GLOBAL: LEGOBATMAN 0x0096049c
 extern i32 g_unk0096049c;
-// GLOBAL: LEGOBATMAN 0x0096048c
 extern i32 g_unk0096048c;
-// GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 
-// FUNCTION: LEGOBATMAN 0x005e1230
 i32 Ledge_AttachTo(GameObject_s *obj, u32 a, nuvec_s *pos, u16 angle) {
   i32 has8 = g_unk009618f8 != -1 && obj->p50->animations[g_unk009618f8] != 0;
   obj->context_object = (void *)a;
@@ -931,23 +883,14 @@ done:
   return 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x00961900
 extern i16 g_unk00961900;
-// GLOBAL: LEGOBATMAN 0x00961904
 extern i16 g_unk00961904;
-// GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728;
-// GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
-// GLOBAL: LEGOBATMAN 0x00960494
 extern i32 g_unk00960494;
-// GLOBAL: LEGOBATMAN 0x00960478
 extern i32 g_unk00960478;
-// GLOBAL: LEGOBATMAN 0x00aca1f0
 extern u32 g_unk00aca1f0;
-// GLOBAL: LEGOBATMAN 0x009623b4
 extern u32 g_unk009623b4;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 void GameObjectSetCanUse(GameObject_s *obj, void *user, u8 a, u8 b, f32 time);
 void FUN_005cf760(char *obj, i32 type, i32 sfx);
@@ -976,7 +919,6 @@ i32 ObjHitObj(GameObject_s *a, GameObject_s *obj, i32 b, i32 c, i32 d, i32 e);
     (obj)->velocity.z = 0.0f;                                                  \
   } while (0)
 
-// FUNCTION: LEGOBATMAN 0x005e1490
 void FUN_005e1490(void *world, GameObject_s *obj) {
   nuvec_s minimum;
   nuvec_s maximum;
@@ -1226,7 +1168,6 @@ void FUN_005e1490(void *world, GameObject_s *obj) {
 }
 #undef OB
 
-// FUNCTION: LEGOBATMAN 0x005e1e80
 i32 Unk5e1e80_Calc(Unk5e1e80 *p) {
   p->o1440 = (f32)((p->f958 - p->f190) * 20.0);
   p->o1444 = (f32)((p->f95c - p->f194) * 20.0);
@@ -1234,7 +1175,6 @@ i32 Unk5e1e80_Calc(Unk5e1e80 *p) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e1ed0
 void FUN_005e1ed0(Unk5e1ed0 *p, nuvec_s *out_) {
   f32 *out = (f32 *)out_;
   out[0] = p->f958;
@@ -1296,7 +1236,6 @@ AIPathCnxHelperSys_AddHelper(Unk5e2220Table *t, i32 id, u8 b, i32 c, u8 d);
 i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out,
                       i32 *d, i32 *e, i32 f);
 
-// FUNCTION: LEGOBATMAN 0x005e1f10
 void AddLedgeHelper(WORLDINFO_s *world_, Unk5e1f10Link *link, i32 id, i32 a,
                     i32 b, i32 mode) {
   Unk5e1f10World *world = (Unk5e1f10World *)world_;
@@ -1340,5 +1279,4 @@ void AddLedgeHelper(WORLDINFO_s *world_, Unk5e1f10Link *link, i32 id, i32 a,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005e20b0
 void Unk_005e20b0(void) {}

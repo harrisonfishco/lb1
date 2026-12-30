@@ -14,54 +14,33 @@
 #include "hirestexturemanager_unk.h"
 #include "worldinfo_unk.h"
 
-// GLOBAL: LEGOBATMAN 0x00945e54
 char *g_unk00945e54[7] = {
     "batmobile",  "batboat",    "batwing",
     "twofacevan", "penguinsub", "jokercopter"}; // per-episode cutscene names
-// GLOBAL: LEGOBATMAN 0x00945e70
 __declspec(align(16)) f32 g_unk00945e70[4] = {1.0f, 0.0f, 0.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x00945e80
 __declspec(align(16)) f32 g_unk00945e80[4] = {0.0f, 1.0f, 0.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x00945ec0
 __declspec(align(16)) f32 g_unk00945ec0[4] = {0.0f, 0.0f, 0.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x00945f10
 __declspec(align(16)) f32 g_unk00945f10[4] = {1.0f, 1.0f, 0.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x00945f28
 f32 g_unk00945f28 = 0.08f;
-// GLOBAL: LEGOBATMAN 0x00945f2c
 f32 g_unk00945f2c = 0.001f;
-// GLOBAL: LEGOBATMAN 0x00945f30
 f32 g_unk00945f30 = 0.035f;
-// GLOBAL: LEGOBATMAN 0x00945f61
 u8 g_unk00945f61 = 128;
-// GLOBAL: LEGOBATMAN 0x00945f62
 u8 g_unk00945f62 = 32;
-// GLOBAL: LEGOBATMAN 0x00945f64
 char *g_unk00945f64[7] = {"dummychar_1", "dummychar_3", "dummychar_5",
                           "dummychar_1", "dummychar_2", "dummychar_3"};
-// GLOBAL: LEGOBATMAN 0x009cf69c
 char g_unk009cf69c[40] = {0}; // shared name buffer
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00518250
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x00518270
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00518330
 static void NuVec4Copy(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x00518350
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x00518380
 static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x005183b0
 static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x005183e0
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
-// FUNCTION: LEGOBATMAN 0x00518410
 static void NuVec4NormInline(f32 *out, f32 *v);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00518430
 static f32 NuVecMagInline(f32 *v);
 
 struct WORLDINFO_s;
@@ -111,15 +90,11 @@ struct WMPLAYER_s {
   WMCHARMODEL_s *p54; // 0x54
 };
 
-// GLOBAL: LEGOBATMAN 0x00ab3960
 struct GameObject_s;
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOBATMAN 0x0096067c
 extern i32 PlayerID[2];
-// GLOBAL: LEGOBATMAN 0x009c5870
 extern i32 g_unk009c5870;
 struct Hub4988f0Obj;
-// GLOBAL: LEGOBATMAN 0x00acb6c8
 extern Hub4988f0Obj *g_unk00acb6c8;
 
 i32 GetMenuID();
@@ -218,10 +193,6 @@ public:
   void *icons[8];           // 0x9c4
 };
 
-// SYNTHETIC: LEGOBATMAN 0x00518470 VuVec::operator/
-
-// SYNTHETIC: LEGOBATMAN 0x005184c0 VuVec::operator-=
-
 struct ThisRet_00518560 {
   ThisRet_00518560 *Self();
 };
@@ -244,10 +215,8 @@ struct Unk_005184f0_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x005184f0
 i32 Unk_005184f0_s::Get() { return value; }
 
-// FUNCTION: LEGOBATMAN 0x00518500
 void Depth_00518500::StepDepth() { depth = (f32)(depth - (f64)0.05f); }
 
 struct Unk_00518520_s {
@@ -256,10 +225,8 @@ struct Unk_00518520_s {
   void Clear();
 };
 
-// FUNCTION: LEGOBATMAN 0x00518520
 void Unk_00518520_s::Clear() { value = 0.0f; }
 
-// FUNCTION: LEGOBATMAN 0x00518530
 bool Field20_00518530::Has20() { return field20 != 0; }
 
 struct Unk_00518540_s {
@@ -268,7 +235,6 @@ struct Unk_00518540_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00518540
 i32 Unk_00518540_s::Get() { return value; }
 
 struct Unk_00518550_s {
@@ -277,10 +243,8 @@ struct Unk_00518550_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00518550
 i32 Unk_00518550_s::Get() { return value; }
 
-// FUNCTION: LEGOBATMAN 0x00518560
 ThisRet_00518560 *ThisRet_00518560::Self() { return this; }
 
 struct Field870_005185b0 {
@@ -295,7 +259,6 @@ struct Unk_00518570_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00518570
 i32 Unk_00518570_s::Get() { return value; }
 
 struct Unk_00518580_s {
@@ -304,7 +267,6 @@ struct Unk_00518580_s {
   i32 *Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00518580
 i32 *Unk_00518580_s::Get() { return &value; }
 
 struct Unk_00518590_s {
@@ -316,10 +278,8 @@ struct Unk_00518590_s {
   Item *Get(i32 index);
 };
 
-// FUNCTION: LEGOBATMAN 0x00518590
 Unk_00518590_s::Item *Unk_00518590_s::Get(i32 index) { return &items[index]; }
 
-// FUNCTION: LEGOBATMAN 0x005185b0
 int Field870_005185b0::Get870() { return field870; }
 
 struct Color_00518630 {
@@ -336,10 +296,8 @@ struct Unk_005185c0_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x005185c0
 i32 Unk_005185c0_s::Get() { return value; }
 
-// FUNCTION: LEGOBATMAN 0x005185d0
 u32 __stdcall Unk_005185d0(f32 r, f32 g, f32 b, u8 a) {
   return ((((a & 0xff) << 8 | (((i32)(b * 255.0)) & 0xff)) << 8 |
            (((i32)(g * 255.0)) & 0xff))
@@ -347,7 +305,6 @@ u32 __stdcall Unk_005185d0(f32 r, f32 g, f32 b, u8 a) {
          (((i32)(r * 255.0)) & 0xff);
 }
 
-// FUNCTION: LEGOBATMAN 0x00518630
 u32 Color_00518630::Pack(u8 a) {
   struct C3 {
     f32 r, g, b;
@@ -366,7 +323,6 @@ struct Color_005186c0 {
   u32 Pack(u8 a);
 };
 
-// FUNCTION: LEGOBATMAN 0x005186c0
 u32 Color_005186c0::Pack(u8 a) {
   struct C3 {
     f32 r, g, b;
@@ -388,7 +344,6 @@ struct Unk_00518750_s {
   void FUN_00518750(i32 unused);
 };
 
-// FUNCTION: LEGOBATMAN 0x00518750
 void Unk_00518750_s::FUN_00518750(i32 unused) {
   f32 rest = (f32)(1.0 - f4 * (1.0 - (f64)0.15f));
   f4 += rest * FRAMETIME;
@@ -417,7 +372,6 @@ struct Unk_005187e0_s {
   void Init(i32 v, f32 s);
 };
 
-// FUNCTION: LEGOBATMAN 0x005187e0
 void Unk_005187e0_s::Init(i32 v, f32 s) {
   f8 = fc = 0.0f;
   f10 = 0;
@@ -430,7 +384,6 @@ struct Unk_00518810_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00518810
 i32 Unk_00518810_s::Get() { return value; }
 
 struct Unk_00518820_s {
@@ -439,7 +392,6 @@ struct Unk_00518820_s {
   f32 Scale(f32 scale);
 };
 
-// FUNCTION: LEGOBATMAN 0x00518820
 f32 Unk_00518820_s::Scale(f32 scale) {
   scale *= value;
   return scale;
@@ -451,7 +403,6 @@ struct Unk_00518840_s {
   f32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00518840
 f32 Unk_00518840_s::Get() { return value; }
 
 struct Unk_00518850_s {
@@ -461,7 +412,6 @@ struct Unk_00518850_s {
   f32 Ratio();
 };
 
-// FUNCTION: LEGOBATMAN 0x00518850
 f32 Unk_00518850_s::Ratio() {
   f32 r = fc > 0.0f ? f8 / fc : 0.0f;
   return r;
@@ -496,20 +446,16 @@ struct WMGrid {
   void FUN_0051a1e0(const VuVec &pos, i32 count, f32 alpha);
 };
 
-// GLOBAL: LEGOBATMAN 0x0085f90c
 extern const f32 g_unk0085f90c = 0.12f;
-// GLOBAL: LEGOBATMAN 0x0085fb04
 extern const i32 g_unk0085fb04[3] = {0, 10000, -10000};
 
 typedef f32(__thiscall *WMGridVFn)(void *self);
 
-// FUNCTION: LEGOBATMAN 0x00518880
 void WorldMap::ActivateLevel(WORLDINFO_s *world) {
   if (NuStrICmp((char *)world, level_name) == 0)
     obj9bc = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005188b0
 void WorldMap::DumpLevel(WORLDINFO_s *world) {
   WorldMapBase::DumpLevel(world);
   if (NuStrICmp((char *)world, level_name) == 0) {
@@ -540,7 +486,6 @@ void WorldMap::DumpLevel(WORLDINFO_s *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005189c0
 void WorldMap::UpdateOverallMode() {
   if (g_unk009c5870 == 0 && GetMenuID() == 0x10 &&
       *(i16 *)g_unk00acb6c8 == episode_id) {
@@ -561,7 +506,6 @@ void WorldMap::UpdateOverallMode() {
   i990 = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00518aa0
 void UpdatePlayerCharacterIcons() {
   for (i32 i = 0; i < 2; i++) {
     if (((WMPLAYER_s *)Player[i]) && ((WMPLAYER_s *)Player[i])->p54 &&
@@ -571,7 +515,6 @@ void UpdatePlayerCharacterIcons() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00518b20
 i32 WorldMap::IsBeaconVisible(int index) const {
   WorldMapLocation *const &loc = beacons[index].location;
   if (loc->area == 0)
@@ -586,7 +529,6 @@ char *NuIToA(i32 value, char *buffer, i32 radix);
 
 #define BeaconProgress(b) ((f32)((b)->fc > 0.0f ? (b)->f8 / (b)->fc : 0.0f))
 
-// FUNCTION: LEGOBATMAN 0x00518b70
 void WorldMap::RenderLocations() {
   i32 count = location_count;
   for (i32 i = 0; i < count; i++) {
@@ -650,7 +592,6 @@ void WorldMap::RenderLocations() {
   depth = (f32)(depth + 0.05f);
 }
 
-// FUNCTION: LEGOBATMAN 0x00519370
 char *WorldMap::GetPointerSpecialName(WORLDINFO_s *world, int pointer) const {
   char *suffix = "A";
   if (pointer == 1)
@@ -670,7 +611,6 @@ struct WMVec2 {
   f32 x, y;
 };
 
-// FUNCTION: LEGOBATMAN 0x005193e0
 void WorldMap::RenderPointer() {
   {
     f32 size = GetPointerRadius() +
@@ -752,7 +692,6 @@ void WorldMap::RenderPointer() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00519f60
 void WorldMap::RenderTrueHeroInfo(f32 dt) {
   VuVec pos;
   f32 target;
@@ -783,7 +722,6 @@ void WorldMap::RenderTrueHeroInfo(f32 dt) {
   f9b8 = SeekValF(f9b8, target, (f32)(dt * 250.0));
 }
 
-// FUNCTION: LEGOBATMAN 0x0051a0e0
 VuVec FUN_0051a0e0(const VuVec &v, f32 s) {
   VuVec r = VuVec_Zero;
   f32 q = v.y / v.x;
@@ -800,7 +738,6 @@ VuVec FUN_0051a0e0(const VuVec &v, f32 s) {
 
 // 2x5 grid of small squares along the pointer frame; count lit squares use the
 // bright material.
-// FUNCTION: LEGOBATMAN 0x0051a1e0
 void WMGrid::FUN_0051a1e0(const VuVec &pos, i32 count, f32 alpha) {
   static f32 width = g_unk0085f90c;
   const VuVec &right = VuVec_X;
@@ -844,7 +781,6 @@ void WMGrid::FUN_0051a1e0(const VuVec &pos, i32 count, f32 alpha) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0051ab80
 void WMSquare::FUN_0051ab80(const VuVec &pos, i32 a, i32 b, f32 alpha) {
   u8 al = (u8)(alpha * 128.0);
   i32 sel = (a != 0 || b != 0);
@@ -858,7 +794,6 @@ void WMSquare::FUN_0051ab80(const VuVec &pos, i32 a, i32 b, f32 alpha) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0051ad50
 void WMSquare::FUN_0051ad50(const VuVec &pos, i32 alt, f32 alpha) {
   u8 a = (u8)(alpha * 128.0);
   VuVec p = pos;
@@ -871,7 +806,6 @@ void WMSquare::FUN_0051ad50(const VuVec &pos, i32 alt, f32 alpha) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0051af00
 void WorldMap::RenderFadeLayer() {
   VuVec pos;
   if (!(f9a8 < 0.001f)) {
@@ -889,7 +823,6 @@ void WorldMap::RenderFadeLayer() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0051b0e0
 void WorldMap::InitializePerm(char *name, variptr_u *buf, variptr_u *end) {
   WorldMapBase::InitializePerm(name, buf, end);
   i32 count = location_count;
@@ -928,7 +861,6 @@ void WorldMap::InitializePerm(char *name, variptr_u *buf, variptr_u *end) {
   obj9bc = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0051b2b0
 void WorldMap::InitializeLevel(WORLDINFO_s *world) {
   WorldMapBase::InitializeLevel(world);
   if (NuStrICmp((char *)world, level_name) == 0) {
@@ -980,9 +912,7 @@ void WorldMap::InitializeLevel(WORLDINFO_s *world) {
 }
 
 struct GAMESAVE_s;
-// GLOBAL: LEGOBATMAN 0x009c59cc
 extern GAMESAVE_s *Game_;
-// GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **TTab;
 i32 SuperCounter_AreaStatus(i32 id, struct SUPERCOUNTER *obj, u16 *mask);
 
@@ -1008,20 +938,15 @@ struct WMAREASAVE_s {
 // its image and runs on first use.
 static inline f32 AtRunTime(f32 v) { return v; }
 
-// GLOBAL: LEGOBATMAN 0x00aca560
 extern i32 AREACOUNT;
-// GLOBAL: LEGOBATMAN 0x00aca594
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
 
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 GameObject_s *GetNamedGameObject(AISYS_s *aisys, char *name);
 i32 Episode_CountOpenAreas(i32 episode, i32 filter);
 
-// FUNCTION: LEGOBATMAN 0x0051b540
 void WorldMap::Update(f32 dt) {
   for (i32 i = 0; i < AREACOUNT; i++) {
     SetAreaOpenComplete(i, ((u8 *)Game_AreaSave)[i * 12 + 2],
@@ -1091,7 +1016,6 @@ void WorldMap::Update(f32 dt) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0051b900
 void WorldMap::RenderSelectedLocationInfo() {
   static f32 width = AtRunTime(0.7f);
   static f32 height = AtRunTime(0.15f);
@@ -1191,7 +1115,6 @@ void WorldMap::RenderSelectedLocationInfo() {
           c, ((WMAREASAVE_s *)((u8 *)Game_ + 0x77d8))[area->id].b7 & 1, alpha);
 }
 
-// FUNCTION: LEGOBATMAN 0x0051c580
 void WorldMap::Render() {
   depth = 0.0f;
   depth += 0.05f;

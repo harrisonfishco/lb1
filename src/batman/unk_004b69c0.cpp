@@ -14,56 +14,36 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
-// GLOBAL: LEGOBATMAN 0x00941624
 f32 MissionIconBaseSize = 0.125f;
-// GLOBAL: LEGOBATMAN 0x00941628
 f32 MissionIconSelectedSize = 0.2f;
-// GLOBAL: LEGOBATMAN 0x0094162c
 f32 MissionIconGap = 0.035f; // 0x0094162c
-// GLOBAL: LEGOBATMAN 0x00941630
 f32 MissionIconStep = 0.12f; // 0x00941630
-// GLOBAL: LEGOBATMAN 0x00941634
 f32 MissionIconY = -0.725f;
-// GLOBAL: LEGOBATMAN 0x00941638
 f32 MissionNameY = -0.525f;
-// GLOBAL: LEGOBATMAN 0x0094163c
 f32 MissionNameScale = 0.625f;
-// GLOBAL: LEGOBATMAN 0x00941640
 f32 MissionBestBrickX = -0.15f;
-// GLOBAL: LEGOBATMAN 0x00941644
 f32 MissionBestTimeX = 0.15f;
-// GLOBAL: LEGOBATMAN 0x00941648
 f32 MissionBestTimeY = -0.365f;
-// GLOBAL: LEGOBATMAN 0x0094164c
 f32 MissionBestTimeScale = 0.5f;
-// GLOBAL: LEGOBATMAN 0x009caf30
-static f32 MissionIconScale[20] = {0}; // 0x009caf30
-// GLOBAL: LEGOBATMAN 0x009caf80
-static f32 MissionIconX[20] = {0}; // 0x009caf80
-// GLOBAL: LEGOBATMAN 0x009cafd0
+static f32 MissionIconScale[20] = {0};   // 0x009caf30
+static f32 MissionIconX[20] = {0};       // 0x009caf80
 static f32 MissionIconTargetX[20] = {0}; // 0x009cafd0
-// GLOBAL: LEGOBATMAN 0x009cb020
-static f32 MissionsAlpha = 0.0f; // 0x009cb020
-// GLOBAL: LEGOBATMAN 0x009cb024
-static i32 MissionMenuSelection = 0; // 0x009cb024
+static f32 MissionsAlpha = 0.0f;         // 0x009cb020
+static i32 MissionMenuSelection = 0;     // 0x009cb024
 
-// FUNCTION: LEGOBATMAN 0x004b69c0
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x004b69e0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct MISSIONSYS_s MISSIONSYS;
 
 f32 SeekValF(f32 current, f32 target, f32 rate);
 
-// GLOBAL: LEGOBATMAN 0x00aca82c
 extern u8 LevLock[16];
 extern f32 LevTime[16];
 struct GAMEMENU_e0 {
   char pad[0xe0];
 };
 struct GAMEMENU_s;
-// GLOBAL: LEGOBATMAN 0x00ad69d0
 extern GAMEMENU_s GameMenu[10];
 struct TIMER_s;
 extern TIMER_s JoinInTimer;
@@ -72,7 +52,6 @@ void MenuReset(void);
 struct TIMER_s;
 void ResetTimer(TIMER_s *timer, f32 reset_time);
 
-// FUNCTION: LEGOBATMAN 0x004b6a10
 __declspec(noinline) void EndMissionsMenu() {
   LevLock[3] = 1;
   LevTime[3] = 0.6f;
@@ -82,7 +61,6 @@ __declspec(noinline) void EndMissionsMenu() {
 }
 
 // from saga-pc legogame/missions.cpp
-// FUNCTION: LEGOBATMAN 0x004b6a70
 static void UpdateMissionIconX(MISSIONSYS *system, i32 initialize) {
   i32 index;
   f32 x;
@@ -126,7 +104,6 @@ struct MS_SYS {
   u8 count; // 0x1c
   u8 state;
 };
-// GLOBAL: LEGOBATMAN 0x00acd7f8
 extern MISSIONSYS *MissionSys;
 extern i32 menu_flash;
 extern TIMER g_unk00a95fd0;
@@ -143,33 +120,22 @@ extern "C" void SmartText(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy,
 struct MS_LDATA {
   u8 pad[0x150];
 };
-// GLOBAL: LEGOBATMAN 0x00aca818
 extern u8 MissionPacket[]; // [0..1] active_player, [2..3] selected
 #define MissionActivePlayer MissionPacket
 #define MissionSelected(i) MissionPacket[(i) + 2]
-// GLOBAL: LEGOBATMAN 0x0095f778
 extern u32 g_unk0095f778;
-// GLOBAL: LEGOBATMAN 0x0095f77c
 extern u32 g_unk0095f77c;
-// GLOBAL: LEGOBATMAN 0x0095f748
 extern u32 g_unk0095f748;
-// GLOBAL: LEGOBATMAN 0x0095f74c
 extern u32 g_unk0095f74c;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00ab0884
 extern i32 NextArea_FreePlay;
-// GLOBAL: LEGOBATMAN 0x00ab0894
 extern i32 FreePlay;
-// GLOBAL: LEGOBATMAN 0x00aca894
 struct LEVELDATA_s;
 extern LEVELDATA_s *LDataList;
 struct LEVELDATA_s;
-// GLOBAL: LEGOBATMAN 0x00aca89c
 extern LEVELDATA_s *NewLData;
 
 // from saga-pc legogame/missions.cpp
-// FUNCTION: LEGOBATMAN 0x004b6b80
 void MenuInitMissions(MENU *menu) {
   MISSIONSYS *system = (MISSIONSYS *)(MS_SYS *)MissionSys;
   i32 index;
@@ -186,7 +152,6 @@ void MenuInitMissions(MENU *menu) {
 void InitMission(MISSIONSYS *system, i32 index);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-// FUNCTION: LEGOBATMAN 0x004b6c00
 void MenuUpdateMissions(MENU *menu) {
   i32 previous = MissionMenuSelection;
   i32 right = 0;
@@ -286,31 +251,18 @@ struct MS_SAVE {
   u8 completed[20];   // 0x7cb0
 };
 struct GAMESAVE_s;
-// GLOBAL: LEGOBATMAN 0x009c59cc
 extern GAMESAVE_s *Game_;
-// GLOBAL: LEGOBATMAN 0x00ab092c
 extern i32 g_unk00ab092c; // gold brick for mission
-// GLOBAL: LEGOBATMAN 0x0093e9e4
 extern f32 HubEpisodeTitleY;
-// GLOBAL: LEGOBATMAN 0x009437e8
-extern f32 MissionDropInAlpha; // drop-in alpha
-// GLOBAL: LEGOBATMAN 0x00943810
+extern f32 MissionDropInAlpha;    // drop-in alpha
 extern f32 MissionPlayerIconSize; // player icon size
-// GLOBAL: LEGOBATMAN 0x00943814
-extern f32 ICONX; // player icon x
-// GLOBAL: LEGOBATMAN 0x009cda80
+extern f32 ICONX;                 // player icon x
 extern i16 MissionMenuInstructionText;
-// GLOBAL: LEGOBATMAN 0x009cd8bc
 extern i16 g_unk009cd8bc;
-// GLOBAL: LEGOBATMAN 0x009cd878
 extern "C" i16 g_unk009cd878;
-// GLOBAL: LEGOBATMAN 0x009cda70
 extern i16 g_unk009cda70;
-// GLOBAL: LEGOBATMAN 0x009cda6c
 extern i16 g_unk009cda6c;
-// GLOBAL: LEGOBATMAN 0x009cd8c4
 extern i16 g_unk009cd8c4;
-// GLOBAL: LEGOBATMAN 0x00aca814
 extern i16 HubFreePlayModel[2];
 
 void Hub_DrawImportantBrick(i32 object, f32 x, f32 y, f32 alpha, i32 count,
@@ -330,7 +282,6 @@ void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 other0,
                            i32 back1, i32 alternate1, i32 selecting1);
 
 // from saga-pc legogame/missions.cpp
-// FUNCTION: LEGOBATMAN 0x004b6f50
 void MenuDrawMissions(MENU *menu) {
   f32 alpha;
   f32 opacity;
@@ -438,12 +389,9 @@ void MenuDrawMissions(MENU *menu) {
 struct WORLDINFO_s;
 void CompleteLevel(WORLDINFO_s *world);
 void PlaySfx(char *name, nuvec_s *position);
-// GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x00ab088c
 extern i32 BonusWinFlag;
 
-// FUNCTION: LEGOBATMAN 0x004b7640
 void MenuUpdateEndMission(MENU *menu) {
   if (menu->menu_time >= 5.0f) {
     CompleteLevel(WORLD);
@@ -453,7 +401,6 @@ void MenuUpdateEndMission(MENU *menu) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x004b76b0
 void MenuDrawEndMission(MENU *menu) {
   char text[32];
   i32 index;
@@ -493,7 +440,6 @@ extern menu_s *NewMenuBatte(i32 a, i32 b, i32 c);
 void ResetGameMessages(void);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-// FUNCTION: LEGOBATMAN 0x004b7890
 void FUN_004b7890(Unk4b7890Obj *obj, i32 mode, i32 b) {
   if (netclient == 0 || b == 0) {
     obj->mode = mode;
@@ -526,7 +472,6 @@ GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
 
 static void Unk_004b7af0(void);
 
-// FUNCTION: LEGOBATMAN 0x004b7950
 void FUN_004b7950(Unk4b7950Arg *system) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
@@ -577,5 +522,4 @@ void FUN_004b7950(Unk4b7950Arg *system) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x004b7af0
 static void Unk_004b7af0(void) {}

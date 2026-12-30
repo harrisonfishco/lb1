@@ -47,13 +47,9 @@ struct CustSlotHolder611070 {
   CustSlotMtlList611070 *list;
 };
 
-// GLOBAL: LEGOBATMAN 0x00963504
 i32 g_unk00963504 = -1;
-// GLOBAL: LEGOBATMAN 0x00963508
 i32 g_unk00963508 = -1;
-// GLOBAL: LEGOBATMAN 0x0096350c
 i32 g_unk0096350c = -1;
-// GLOBAL: LEGOBATMAN 0x00963510
 CustomSet00963510 g_unk00963510[11] = {
     {"hat", 0x0001ff01, "chars\\weirdo\\all\\hat_all.gsc"},
     {"hair", 0x0001ff01, "chars\\weirdo\\all\\hair_all.gsc"},
@@ -66,61 +62,36 @@ CustomSet00963510 g_unk00963510[11] = {
     {"body", 0x00030100},
     {"under_pants", 0x00010600},
     {"leg", 0x00020500}};
-// GLOBAL: LEGOBATMAN 0x00963594
 i32 g_unk00963594 = 1;
-// GLOBAL: LEGOBATMAN 0x009635a0
 f32 g_unk009635a0[4] = {1.0f, 0.0f, 0.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x009635b0
 f32 g_unk009635b0[4] = {0.0f, 1.0f, 0.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x009635c0
 f32 g_unk009635c0[4] = {0.0f, 0.0f, 1.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x00963640
 i32 g_unk00963640 = -5000;
-// GLOBAL: LEGOBATMAN 0x00963644
 i32 g_unk00963644 = -9000;
-// GLOBAL: LEGOBATMAN 0x00aca960
 i32 g_arr00aca960[2][5] = {0};
-// GLOBAL: LEGOBATMAN 0x00aca988
 CustSlot611070 g_unkaca988[2][11] = {0};
-// GLOBAL: LEGOBATMAN 0x00acaca0
 i32 g_arr00acaca0[2][5] = {0};
-// GLOBAL: LEGOBATMAN 0x00acacc8
 i32 g_arr00acacc8[2][5] = {0};
-// GLOBAL: LEGOBATMAN 0x00acacf0
 i32 g_unk00acacf0 = 0;
-// GLOBAL: LEGOBATMAN 0x00acacf4
 i32 g_unk00acacf4 = 0;
-// GLOBAL: LEGOBATMAN 0x00acad00
 f32 g_unk00acad00[12] = {0};
-// GLOBAL: LEGOBATMAN 0x00acafa0
 f32 g_unk00acafa0 = 0.0f;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x0060f8e0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0060f980
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0060f990
 static void NuVec4Copy(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x0060f9b0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x0060f9d0
 static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x0060f9f0
 static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x0060fa10
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
-// FUNCTION: LEGOBATMAN 0x0060fa30
 static void NuVec4NormInline(f32 *out, f32 *v);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x0060fa50
 static f32 NuVecMagInline(f32 *v);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x0060fa80
 static void NuMtxCopyInline(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x0060fae0
 static void NuMtxSetTransInline(f32 *m, f32 *v);
 
 struct nuvec_s;
@@ -137,21 +108,14 @@ void MenuRememberCursor(menu_s *menu);
 void MenuReset(void);
 void ResetTimer(TIMER_s *timer, float time);
 
-// GLOBAL: LEGOBATMAN 0x00ad69d0
 extern GAMEMENU_s GameMenu[10];
-// GLOBAL: LEGOBATMAN 0x0099e384
 extern i32 g_unk0099e384;
-// GLOBAL: LEGOBATMAN 0x00a9600c
 extern TIMER_s JoinInTimer; // customiser timer
-// GLOBAL: LEGOBATMAN 0x00aca82c
 extern u8 LevLock[16];
-// GLOBAL: LEGOBATMAN 0x00aca840
 extern f32 LevTime[16];
 
-// GLOBAL: LEGOBATMAN 0x009c59d0
 extern u8 *g_unk009c59d0; // the current character settings (0x78 bytes)
 struct Cust006130b0Obj;
-// GLOBAL: LEGOBATMAN 0x00acad30
 extern "C" Cust006130b0Obj g_obj00acad30; // the settings as last saved
 struct Unk00acad34;
 struct CustomiserChars;
@@ -208,7 +172,6 @@ struct CustomiserSettingsView {
 };
 #define CUSTOMISER_SETTINGS ((CustomiserSettingsView *)&g_obj00acad30)
 
-// GLOBAL: LEGOBATMAN 0x00ab0950
 extern i32 GAMEDEMO;
 
 struct WORLDINFO_s;
@@ -225,7 +188,6 @@ public:
   static void Draw3D();
 };
 
-// FUNCTION: LEGOBATMAN 0x0060fb00
 static void CustomiserEulerToMtxUnk(f32 *m, i32 *angles) {
   f32 c0 = NuCosApprox(angles[0]);
   f32 s0 = NuSinApprox(angles[0]);
@@ -249,7 +211,6 @@ static void CustomiserEulerToMtxUnk(f32 *m, i32 *angles) {
   m[11] = t11;
 }
 
-// FUNCTION: LEGOBATMAN 0x0060fc10
 static void CustomiserMtxMulUnk(f32 *dst, f32 *a, f32 *b) {
   __declspec(align(16)) f32 t[16];
   t[0] = (a[0] * b[0]) + a[1] * b[4] + a[2] * b[8] + a[3] * b[12];
@@ -281,7 +242,6 @@ struct Unk_0060fdd0_s {
   i32 value; // 0x30
 };
 
-// FUNCTION: LEGOBATMAN 0x0060fdd0
 static __declspec(noinline) i32 *Unk_0060fdd0(Unk_0060fdd0_s *p) {
   return &p->value;
 }
@@ -289,7 +249,6 @@ static __declspec(noinline) i32 *Unk_0060fdd0(Unk_0060fdd0_s *p) {
 // Like the header's VuVec (16 bytes, 16-aligned).
 struct __declspec(align(16)) CustomiserVec {
   f32 x, y, z, w;
-  // SYNTHETIC: LEGOBATMAN 0x0060fe80 CustomiserVec::CustomiserVec(void)
   CustomiserVec() {}
   CustomiserVec(f32 ax, f32 ay, f32 az) {
     x = ax;
@@ -308,7 +267,6 @@ struct __declspec(align(16)) CustomiserVec {
     z = p[2];
     w = 1.0f;
   }
-  // SYNTHETIC: LEGOBATMAN 0x0060fde0 CustomiserVec::operator=
   CustomiserVec &operator=(const CustomiserVec &v) {
     x = v.x;
     y = v.y;
@@ -333,7 +291,6 @@ struct __declspec(align(16)) CustomiserVec {
   }
 };
 
-// FUNCTION: LEGOBATMAN 0x0060fe00
 PC_GEOMETRY_BASIS_VECTOR::PC_GEOMETRY_BASIS_VECTOR(const NUVEC4 &vector) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
@@ -349,7 +306,6 @@ struct Unk_0060fe40_s {
   i32 *Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0060fe40
 i32 *Unk_0060fe40_s::Get() { return &value; }
 
 struct Unk_0060fe50_s {
@@ -358,7 +314,6 @@ struct Unk_0060fe50_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0060fe50
 i32 Unk_0060fe50_s::Get() { return value; }
 
 struct Unk_0060fe60_s {
@@ -367,7 +322,6 @@ struct Unk_0060fe60_s {
   void Set(i32 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x0060fe60
 void Unk_0060fe60_s::Set(i32 v) { value = v; }
 
 struct Unk_0060fe70_s {
@@ -376,14 +330,11 @@ struct Unk_0060fe70_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0060fe70
 i32 Unk_0060fe70_s::Get() { return value; }
 
 struct GameObject_s;
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 
-// FUNCTION: LEGOBATMAN 0x0060fe90
 i32 Customiser_BothPlayersActive(void) {
 #define ACTIVE(i)                                                              \
   (((GameObject_s **)Player)[i] != NULL &&                                     \
@@ -392,31 +343,23 @@ i32 Customiser_BothPlayersActive(void) {
 #undef ACTIVE
 }
 
-// FUNCTION: LEGOBATMAN 0x0060fec0
 i32 Unk_0060fec0(void) { return g_unk00963504; }
 
-// FUNCTION: LEGOBATMAN 0x0060fed0
 void Unk_0060fed0(i32 flags) { g_unk00acacf4 |= flags; }
 
-// FUNCTION: LEGOBATMAN 0x0060fee0
 void Unk_0060fee0(i32 flags) { g_unk00acacf4 &= ~flags; }
 
-// FUNCTION: LEGOBATMAN 0x0060fef0
 i32 Customiser_GetUnk00acacf4(void) { return g_unk00acacf4; }
 
-// FUNCTION: LEGOBATMAN 0x0060ff00
 void Unk_0060ff00(i32 v) { g_unk00963594 = v; }
 
-// FUNCTION: LEGOBATMAN 0x0060ff10
 i32 Unk_0060ff10(void) { return g_unk00963594; }
 
-// FUNCTION: LEGOBATMAN 0x0060ff20
 void Unk_0060ff20(i32 i, i32 v) {
   CUSTOMISER_SETTINGS->f2c[i] = 0;
   CUSTOMISER_SETTINGS->unknown_08[i] = v;
 }
 
-// FUNCTION: LEGOBATMAN 0x0060ff40
 void Unk0060ff40(u32 *buf, u32 buf_end) {
   CUSTOMISER_SETTINGS->load_state = 0;
   CUSTOMISER_SETTINGS->buffer_end = 0;
@@ -431,7 +374,6 @@ void Unk0060ff40(u32 *buf, u32 buf_end) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0060ff90
 u8 *Unk_0060ff90(i32 idx, i32 saved) {
   if (saved)
     return (u8 *)((i32(*)[15])(*(u8 **)&g_obj00acad30) + idx);
@@ -443,7 +385,6 @@ static __forceinline i32 Unk_BytesDiffer0060ffc0(const void *a, const void *b,
   return memcmp(a, b, size) != 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0060ffc0
 i32 Customiser::HasChangedSinceSave() {
   u8 *saved = (*(u8 **)&g_obj00acad30);
   u8 *cur = g_unk009c59d0;
@@ -466,7 +407,6 @@ struct Unk672490View {
 };
 struct Cust006130b0Obj;
 
-// FUNCTION: LEGOBATMAN 0x00610110
 void FUN_00610110() {
   ((Cls00673370 *)&g_obj00acad30)->Fn();
   ((Unk672490View *)&g_obj00acad30)->Fn(0, 0xb);
@@ -474,10 +414,8 @@ void FUN_00610110() {
   CUSTOMISER_SETTINGS->f48 = 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00610150
 void Unk_00610150(void) {}
 
-// FUNCTION: LEGOBATMAN 0x00610160
 void Customiser::MenuEnd() {
   LevLock[4] = 1;
   LevTime[4] = 0.6f;
@@ -487,7 +425,6 @@ void Customiser::MenuEnd() {
   CUSTOMISER_SETTINGS->f48 = 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x00969630
 extern "C" struct numtx_s vumtx_identity;
 
 struct Mtx006101b0 {
@@ -495,7 +432,6 @@ struct Mtx006101b0 {
   void Unk_006101b0();
 };
 
-// FUNCTION: LEGOBATMAN 0x006101b0
 void Mtx006101b0::Unk_006101b0() {
   NuMtxCopyInline(m, ((f32 *)&vumtx_identity));
 }
@@ -513,7 +449,6 @@ struct CustomiserModel {
 
 struct CHARACTERMODEL_s *APICharacterLoaded(i32 character_id);
 
-// GLOBAL: LEGOBATMAN 0x009c5874
 extern i32 g_unk009c5874;
 struct CustomiserOwnerView {
   char pad0[0x2b08];
@@ -555,7 +490,6 @@ struct Customiser006101c0 {
   Customiser006101c0 *Init();
 };
 
-// FUNCTION: LEGOBATMAN 0x006101c0
 Customiser006101c0 *Customiser006101c0::Init() {
   Customiser006101c0 *p = this;
   i32 z = 0;
@@ -577,18 +511,14 @@ Customiser006101c0 *Customiser006101c0::Init() {
   return p;
 }
 
-// FUNCTION: LEGOBATMAN 0x00610220
 f32 *Unk_00610220(i32 i) {
   return ((f32(*)[16]) & CUSTOMISER_SETTINGS->mtx[12])[i];
 }
 
-// FUNCTION: LEGOBATMAN 0x00610230
 i32 Unk_00610230(i32 i) { return CUSTOMISER_SETTINGS->rot[i * 3]; }
 
-// FUNCTION: LEGOBATMAN 0x00610240
 i32 Unk_00610240(i32 i) { return CUSTOMISER_SETTINGS->rot[i * 3 + 2]; }
 
-// FUNCTION: LEGOBATMAN 0x00610250
 f32 *Unk_00610250(i32 i) { return &CUSTOMISER_SETTINGS->mtx[i * 16]; }
 
 struct Unk610260Item {
@@ -603,7 +533,6 @@ struct Unk610260Chars {
 i16 PlayerItemType_FindIXFromName(char *name);
 PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 
-// FUNCTION: LEGOBATMAN 0x00610260
 void *Unk_FindItemType_00610260(i32 i) {
   Unk610260Item *it =
       ((Unk610260Chars *)CustomiserMenu::g_obj00acad30.chars)->items +
@@ -615,7 +544,6 @@ void *Unk_FindItemType_00610260(i32 i) {
   return PlayerItemType_FindFromIx((i16)t);
 }
 
-// FUNCTION: LEGOBATMAN 0x006102a0
 void *Unk_006102a0(i32 i) {
   Unk610260Item *it =
       ((Unk610260Chars *)CustomiserMenu::g_obj00acad30.chars)->items +
@@ -626,7 +554,6 @@ void *Unk_006102a0(i32 i) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006102d0
 char *Unk_006102d0(i32 i) {
   Unk610260Item *it =
       ((Unk610260Chars *)CustomiserMenu::g_obj00acad30.chars)->items +
@@ -637,7 +564,6 @@ char *Unk_006102d0(i32 i) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x00610300
 i32 Customiser_GetSlotState_00610300(i32 i) {
   if (CUSTOMISER_SLOTS->state[i] == 2) {
     GameObject_s *p = ((GameObject_s **)Player)[0];
@@ -711,7 +637,6 @@ int NuStrCpy(char *dst, const char *src);
 int NuStrLen(const char *s);
 int NuAToI(const char *s);
 
-// FUNCTION: LEGOBATMAN 0x00610360
 void Customiser::Configure(char *filename, variptr_u *buffer,
                            variptr_u *buffer_end, i32 first_character,
                            i32 second_character, i32 menu_id, i32 special_index,
@@ -925,7 +850,6 @@ void Customiser::Configure(char *filename, variptr_u *buffer,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00610c80
 void Customiser_ClearFlags_00610c80(i32 keep) {
   if (CustomiserMenu::g_obj00acad30.chars != NULL) {
     for (i32 k = 0; k < 2; k++) {
@@ -956,14 +880,12 @@ struct World00610ce0 {
   char pad0[0x5294];
   Ent00610ce0 *tbl[1];
 };
-// GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 
 #define ENT00610CE0(b, i)                                                      \
   (((World00610ce0 *)WORLD)->tbl[b] ? &((World00610ce0 *)WORLD)->tbl[b][i]     \
                                     : NULL)
 
-// FUNCTION: LEGOBATMAN 0x00610ce0
 i32 Customiser_Lookup_00610ce0(i32 a, i32 b) {
   if (((World00610ce0 *)WORLD)->tbl[b] == NULL)
     return 0;
@@ -980,7 +902,6 @@ i32 Customiser_Lookup_00610ce0(i32 a, i32 b) {
   return e->v;
 }
 
-// FUNCTION: LEGOBATMAN 0x00610d60
 i32 Customiser_Lookup_00610d60(i32 a, i32 b) {
   if (((World00610ce0 *)WORLD)->tbl[b] == NULL)
     return 0;
@@ -1047,7 +968,6 @@ i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
 extern "C" void NuRndrStartReflectionRender(i32 value);
 extern "C" void NuRndrEndReflectionRender(void);
 
-// FUNCTION: LEGOBATMAN 0x00610df0
 void FUN_00610df0(GameObject_s *obj, f32 *matrices) {
   GAMECHARACTERDATA_s *cd = obj->p54->game_character;
   Cust00610df0 *c = (Cust00610df0 *)CUSTOMISER_SLOTS->chars;
@@ -1125,7 +1045,6 @@ void FUN_00610df0(GameObject_s *obj, f32 *matrices) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00611070
 void CustomiserFlushMaterials(i32 a) {
   i32 side;
   i32 category;
@@ -1163,7 +1082,6 @@ void CustomiserFlushMaterials(i32 a) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00611160
 i32 CustomiserEntryLoaded(CustomiserOwnerView *o) {
   if (CustomiserMenu::g_obj00acad30.chars != NULL && g_unk009c5874 == 0 &&
       g_unk00963508 > -1 && o != NULL && o->table != NULL &&
@@ -1231,7 +1149,6 @@ i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr,
 void *NuPtrBlockFix(void *block);
 i32 NuTexCreateNative(void *tex);
 
-// FUNCTION: LEGOBATMAN 0x006111a0
 void Customiser::LoadAll(WORLDINFO_s *world_in) {
 #define world ((World006111a0 *)world_in)
 #define customiser ((Cust006111a0 *)CustomiserMenu::g_obj00acad30.chars)
@@ -1352,7 +1269,6 @@ struct Chars006115a0 {
 
 // Returns the -1 it stores (that keeps it in eax); nothing without a
 // customiser.
-// FUNCTION: LEGOBATMAN 0x006115a0
 i32 FUN_006115a0() {
   if (CustomiserMenu::g_obj00acad30.chars != 0) {
     Chars006115a0 *c = (Chars006115a0 *)CustomiserMenu::g_obj00acad30.chars;
@@ -1377,7 +1293,6 @@ struct Unk672460View {
   i32 Check(i32 i);
 };
 extern char **TTab;
-// GLOBAL: LEGOBATMAN 0x009cdaac
 extern i16 g_unk009cdaac;
 
 struct Unk611640Mtl {
@@ -1409,7 +1324,6 @@ struct Unk611640Chars {
   i32 vals[2][11];
 };
 
-// FUNCTION: LEGOBATMAN 0x00611640
 void FUN_00611640() {
   Unk611640Chars *obj = (Unk611640Chars *)CustomiserMenu::g_obj00acad30.chars;
   if (obj) {
@@ -1452,7 +1366,6 @@ struct Unk006117b0Cust {
   i32 counts[11];
 };
 
-// FUNCTION: LEGOBATMAN 0x00611730
 void FUN_00611730() {
   Unk00611730Cust *c = (Unk00611730Cust *)CustomiserMenu::g_obj00acad30.chars;
   if (c != NULL) {
@@ -1472,7 +1385,6 @@ void FUN_00611730() {
 }
 
 // from saga-pc legoapi/customiser.cpp (Customiser_FindPieceByName)
-// FUNCTION: LEGOBATMAN 0x006117b0
 Unk006117b0Piece *FUN_006117b0(char *name, i32 *category, i32 *index) {
   if (CustomiserMenu::g_obj00acad30.chars == NULL) {
     return NULL;
@@ -1500,7 +1412,6 @@ Unk006117b0Piece *FUN_006117b0(char *name, i32 *category, i32 *index) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x00611850
 void FUN_00611850(i32 a, i32 b) {
   for (i32 i = 0; i < 2; i++) {
     if (a == -1 || i == a) {
@@ -1566,14 +1477,12 @@ struct World006118e0 {
   char pad0[0x2b08];
   i32 **table;
 };
-// GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
 
 void ResetAnimPacket(struct ANIMPACKET_s *packet, i32 animation);
 i32 NuSpecialFind(struct nugscn_s *scene, struct nuhspecial_s *out, char *name);
 u8 *Unk_0060ff90(i32 idx, i32 saved);
 
-// FUNCTION: LEGOBATMAN 0x006118e0
 void FUN_006118e0(World006118e0 *world) {
   i32 i;
   if (CustomiserMenu::g_obj00acad30.chars == 0 || g_unk009c5874 != 0 ||
@@ -1683,11 +1592,9 @@ struct Obj00672ad0 {
   void GetModes(i32 *a, i32 *b);
 };
 
-// GLOBAL: LEGOBATMAN 0x00aca818
 extern u8 MissionPacket[];
 f32 NuFmod(f32 a, f32 b);
 
-// FUNCTION: LEGOBATMAN 0x00611d20
 void FUN_00611d20(nuvec_s *position, nuvec_s *target) {
   __declspec(align(16)) nuvec_s look;
   __declspec(align(16)) nuvec_s cur;
@@ -1761,7 +1668,6 @@ struct Cust00612090 {
 };
 i32 LevelObject_FindIndexFromName(char *name);
 
-// FUNCTION: LEGOBATMAN 0x00612090
 void FUN_00612090() {
   Cust00612090 *c = (Cust00612090 *)CustomiserMenu::g_obj00acad30.chars;
   u16 *sel = (u16 *)g_unk009c59d0;
@@ -1830,7 +1736,6 @@ void FUN_00612090() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00612290
 i32 CustomiserCharactersLoaded() {
   CustomiserModel *a;
   CustomiserModel *b;
@@ -1847,7 +1752,6 @@ i32 CustomiserCharactersLoaded() {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006122e0
 void Customiser::MenuSaveAndExit() {
   PlaySfx("menuBack", 0);
   CUSTOMISER_SETTINGS->f34 = 1;
@@ -1865,27 +1769,16 @@ void Customiser::MenuSaveAndExit() {
   MenuEnd();
 }
 
-// GLOBAL: LEGOBATMAN 0x00ad72c8
 extern i32 MenuStopDraw;
-// GLOBAL: LEGOBATMAN 0x00aca814
 extern i16 HubFreePlayModel[2];
-// GLOBAL: LEGOBATMAN 0x009437e8
 extern f32 MissionDropInAlpha;
-// GLOBAL: LEGOBATMAN 0x00943808
 extern f32 STATSPOSY;
-// GLOBAL: LEGOBATMAN 0x00943810
 extern f32 MissionPlayerIconSize;
-// GLOBAL: LEGOBATMAN 0x00943814
 extern f32 ICONX;
-// GLOBAL: LEGOBATMAN 0x009631b0
 extern i32 g_unk009631b0;
-// GLOBAL: LEGOBATMAN 0x009cd8bc
 extern i16 g_unk009cd8bc;
-// GLOBAL: LEGOBATMAN 0x009cd8c0
 extern i16 tBACK;
-// GLOBAL: LEGOBATMAN 0x009cdb54
 extern i16 g_unk009cdb54;
-// GLOBAL: LEGOBATMAN 0x009cda70
 extern i16 g_unk009cda70;
 
 struct Unk672520View {
@@ -1897,7 +1790,6 @@ void FUN_0061f8f0(i32 id, struct Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
 void DrawPlayerIconPrompts(i32, i32, f32, i32, i32, i32, i32, i32, i32, f32,
                            i32, i32, i32, i32);
 
-// FUNCTION: LEGOBATMAN 0x00612340
 void FUN_00612340() {
   i32 select[2] = {1, 1};
   i32 cancel[2] = {1, 1};
@@ -1988,10 +1880,8 @@ struct Cv00612960 {
   u16 f84;
 };
 struct AddPartParams;
-// GLOBAL: LEGOBATMAN 0x0095e070
 extern AddPartParams Default_ADDPART;
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00ad05d8
 extern char ZeroRTL[];
 void SetKillPartMom(nuvec_s *v);
 struct PART_s;
@@ -2032,7 +1922,6 @@ struct Res006125f0 {
 };
 
 // from saga-pc legoapi/customiser.cpp (Customiser_LoadAccessories)
-// FUNCTION: LEGOBATMAN 0x006125f0
 void FUN_006125f0(i32 list, void *buf, u32 buf_end, i32 mode) {
 
   Model006125f0 *model;
@@ -2149,7 +2038,6 @@ void FUN_006125f0(i32 list, void *buf, u32 buf_end, i32 mode) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00612960
 void FUN_00612960(struct GameObject_s *obj, i32 a, i32 b, f32 off) {
   Obj00612960 *o = (Obj00612960 *)obj;
   i32 cat = *(i8 *)(*(i32 *)(o->pad54 + 0x24) + 0x217);
@@ -2246,7 +2134,6 @@ struct CustCounts00612c20 {
 void FUN_00611640();
 void NuMtlDestroy(struct MtlFlags *material);
 
-// FUNCTION: LEGOBATMAN 0x00612c20
 void FUN_00612c20(CustOwner00612c20 *owner) {
   if (CustomiserMenu::g_obj00acad30.chars != NULL && (g_unk00acacf4 & 2)) {
     g_unk00acacf4 &= ~2;
@@ -2293,7 +2180,6 @@ void FUN_00612c20(CustOwner00612c20 *owner) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00612d50
 void Customiser_UpperNames_00612d50(void) {
   i32 i;
   i32 len;
@@ -2316,7 +2202,6 @@ struct WorldHdr00612dd0 {
 extern "C" f32 NuFsqrt(f32 f);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
-// FUNCTION: LEGOBATMAN 0x00612dd0
 i32 FUN_00612dd0(void) {
   i32 res[2];
   res[0] = 0;
@@ -2394,9 +2279,7 @@ struct Cls00672f80 {
 };
 struct Cust006130b0Obj {};
 
-// GLOBAL: LEGOBATMAN 0x009618a4
 extern i16 ClimbDefault;
-// GLOBAL: LEGOBATMAN 0x0096195c
 extern u16 g_unk0096195c;
 i32 Unk_JumpSlotFromId(i32 id, i32 *next_out);
 void UpdateAnimPacket(struct CHARACTERMODEL_s *model,
@@ -2450,7 +2333,6 @@ struct Obj6130b0 {
     chars->animation_packets[side].requested_animation = anim;                 \
   }
 
-// FUNCTION: LEGOBATMAN 0x006130b0
 void FUN_006130b0(CustomiserOwnerView *world) {
 #define SAVE006130B0 ((Save006130b0 *)g_unk009c59d0)
   Cust6130b0 *customiser = CUST006130B0;
@@ -2638,7 +2520,6 @@ i32 NuStrICmp(const char *a, const char *b);
 i32 GetMenuID();
 void SetLevelLights(void *set, f32 scale);
 
-// GLOBAL: LEGOBATMAN 0x00a95ff0
 extern TIMER g_unk00a95ff0;
 
 #define CUSTITEM006137E0(i)                                                    \
@@ -2656,7 +2537,6 @@ static __forceinline i32 CustomiserInMenu006137e0() {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006137e0
 void Customiser::Draw3D() {
   __declspec(align(16)) f32 m[16];
   __declspec(align(16)) f32 rot[16];
@@ -2900,7 +2780,6 @@ struct Obj00614400 {
 };
 void FUN_006125f0(i32 list, void *buf, u32 buf_end, i32 mode);
 
-// FUNCTION: LEGOBATMAN 0x00614400
 void FUN_00614400(f32 *timer) {
   Obj00614400 *obj = (Obj00614400 *)(u8 **)&g_obj00acad30;
   if (*timer > 0.5f) {
@@ -2933,7 +2812,6 @@ void FUN_00614400(f32 *timer) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00614590
 void FUN_00614590() {
   void FUN_006125f0(i32 a, void *b, u32 c, i32 d);
   if (CUSTOMISER_SETTINGS->load_state == 1) {
@@ -2944,7 +2822,6 @@ void FUN_00614590() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006145d0
 void Customiser_CopyNames_006145d0(void) {
   if (CustomiserMenu::g_obj00acad30.chars != NULL) {
     for (i32 i = 0; i < 2; i++) {
@@ -2973,7 +2850,6 @@ struct Chars00614650 {
   f32 f_b8c[2];
 };
 
-// FUNCTION: LEGOBATMAN 0x00614650
 void FUN_00614650(CustomiserOwnerView *o) {
   if (CUSTOMISER_SETTINGS->load_state == 1) {
     CUSTOMISER_SETTINGS->load_state = 2;
@@ -3002,5 +2878,4 @@ void FUN_00614650(CustomiserOwnerView *o) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00614750
 void Unk_00614750(void) {}

@@ -8,7 +8,6 @@
 #include "../nu2api/numath/nuinline_unk.h"
 
 typedef struct nufpar_s NUFPAR;
-// GLOBAL: LEGOBATMAN 0x00935b14
 typedef struct nufpcomjmp_s {
   char *fn_name;
   void (*fn)(NUFPAR *parser);
@@ -16,7 +15,6 @@ typedef struct nufpcomjmp_s {
 static void SockParBATMAN_one_player_only(NUFPAR *parser, void *ctx);
 static void SockParBATMAN_two_player_only(NUFPAR *parser, void *ctx);
 
-// GLOBAL: LEGOBATMAN 0x00935b14
 NUFPCOMJMP g_unk00935b14[] = {
     {"one_player_only", (void (*)(NUFPAR *))SockParBATMAN_one_player_only},
     {"two_player_only", (void (*)(NUFPAR *))SockParBATMAN_two_player_only},
@@ -24,16 +22,13 @@ NUFPCOMJMP g_unk00935b14[] = {
 };
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00415940
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// FUNCTION: LEGOBATMAN 0x00415970
 static void SockParBATMAN_one_player_only(NUFPAR *parser, void *ctx) {
   if (ctx != 0)
     ((SOCK_s *)ctx)->player_flags |= 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00415990
 static void SockParBATMAN_two_player_only(NUFPAR *parser, void *ctx) {
   if (ctx != 0)
     ((SOCK_s *)ctx)->player_flags |= 2;
@@ -44,7 +39,6 @@ i32 NuFParPushComCTX(NUFPAR *parser, void *commands);
 i32 NuFParInterpretWordCTX(NUFPAR *parser, void *ctx);
 void NuFParPopCom(NUFPAR *parser);
 
-// FUNCTION: LEGOBATMAN 0x004159b0
 void FUN_004159b0(NUFPAR *parser, void *ctx) {
   if (ctx != 0) {
     if (NuFParGetWord(parser)) {
@@ -65,7 +59,6 @@ struct SockOwnerView {
   SockSlotView **slots;
 };
 struct GameObject_s;
-// GLOBAL: LEGOBATMAN 0x00ab3984
 extern GameObject_s *player2;
 
 #define SOCKSLOTAPPLY00415A00(e)                                               \
@@ -84,7 +77,6 @@ extern GameObject_s *player2;
     }                                                                          \
   }
 
-// FUNCTION: LEGOBATMAN 0x00415a00
 void SockSlotsFixup(SockOwnerView *owner) {
   if (owner == 0 || owner->slots == 0)
     return;

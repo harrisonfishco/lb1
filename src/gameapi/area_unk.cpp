@@ -26,11 +26,8 @@
 #include <stdio.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x005f6d00
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005f6da0
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005f6db0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct nugscn_s NUGSCN;
@@ -49,16 +46,12 @@ void Particles_DumpAreaPage(void);
 
 struct Unk_LastAData;
 struct Unk4a6580Area;
-// GLOBAL: LEGOBATMAN 0x00aca558
 extern Unk_LastAData *LastAData;
-// GLOBAL: LEGOBATMAN 0x00aca564
 extern Unk4a6580Area *g_unk00aca564;
-// GLOBAL: LEGOBATMAN 0x00aca894
 extern LEVELDATA *LDataList;
 
 struct nupad_s;
 
-// GLOBAL: LEGOBATMAN 0x00aca1d8
 extern i32 i_explosion;
 
 i32 ObjHitObj_Flags(GameObject_s *object);
@@ -70,98 +63,55 @@ typedef struct apicharactermodellist_s { // size 0x4
   i16 count;                             // 0x2
 } APICHARACTERMODELLIST;
 
-// GLOBAL: LEGOBATMAN 0x00962244
 static f32 g_unk00962244 = 2.0f;
-// GLOBAL: LEGOBATMAN 0x009622f4
 i32 g_unk009622f4 = -1;
-// GLOBAL: LEGOBATMAN 0x009622f8
 i32 g_unk009622f8 = -1;
-// GLOBAL: LEGOBATMAN 0x00aca34c
 i32 g_unk00aca34c = 0;
-// GLOBAL: LEGOBATMAN 0x00aca350
 APICHARACTERMODELLIST_s Area_FreePlayModelList[49] = {0};
-// GLOBAL: LEGOBATMAN 0x00aca414
 i32 Area_FreePlayModelCount = 0;
-// GLOBAL: LEGOBATMAN 0x00aca418
 i32 g_unk00aca418 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca41c
 i32 g_unk00aca41c = 0;
-// GLOBAL: LEGOBATMAN 0x00aca420
 i32 g_unk00aca420 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca424
 i32 g_unk00aca424 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca428
 i32 g_unk00aca428 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca42c
 i32 g_unk00aca42c = 0;
-// GLOBAL: LEGOBATMAN 0x00aca430
 i32 g_unk00aca430 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca434
 i32 g_unk00aca434 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca438
 i32 g_unk00aca438 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca43c
 i32 g_unk00aca43c = 0;
-// GLOBAL: LEGOBATMAN 0x00aca440
 i32 Arcade_PlayerKills[2] = {0};
-// GLOBAL: LEGOBATMAN 0x00aca448
 i32 g_unk00aca448[2] = {0};
-// GLOBAL: LEGOBATMAN 0x00aca450
 u32 g_itemMask = 0;
-// GLOBAL: LEGOBATMAN 0x00aca454
 i32 g_unk00aca454 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca458
 i32 g_unk00aca458 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca45c
 APICHARACTERMODELLIST_s Area_PlayerModelList[9] = {0};
-// GLOBAL: LEGOBATMAN 0x00aca480
 i32 LevelLoadCount = 0;
-// GLOBAL: LEGOBATMAN 0x00aca484
 i32 Area_MissionModelCount = 0;
-// GLOBAL: LEGOBATMAN 0x00aca488
 i32 Area_StoryModelCount = 0;
-// GLOBAL: LEGOBATMAN 0x00aca490
 APICHARACTERMODELLIST_s Area_MissionModelList[49] = {0};
 struct AREADATA_s;
-// GLOBAL: LEGOBATMAN 0x00aca554
 AREADATA_s *ADataList = 0;
-// GLOBAL: LEGOBATMAN 0x00aca558
 Unk_LastAData *LastAData = 0;
-// GLOBAL: LEGOBATMAN 0x00aca560
 i32 AREACOUNT = 0;
-// GLOBAL: LEGOBATMAN 0x00aca564
 Unk4a6580Area *g_unk00aca564 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca568
 AREADATA *g_unk00aca568 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca56c
 char *g_unkaca56c = 0;
-// GLOBAL: LEGOBATMAN 0x00aca570
 i32 g_unk00aca570 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca574
 i32 VehicleArea = 0;
-// GLOBAL: LEGOBATMAN 0x00aca578
 i32 BonusArea = 0;
-// GLOBAL: LEGOBATMAN 0x00aca57c
 i32 g_unk00aca57c = 0;
-// GLOBAL: LEGOBATMAN 0x00aca580
 i32 g_unk00aca580 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca584
 i32 g_unk00aca584 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca588
 i32 g_unk00aca588 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca58c
 i32 g_unk00aca58c = 0;
-// GLOBAL: LEGOBATMAN 0x00aca590
 i32 g_unk00aca590 = 0;
 
 // from saga-pc legoapi/explosions.cpp
-// FUNCTION: LEGOBATMAN 0x005f6dd0
 void ResetExplosions(void) {
   memset(Explosion, 0, sizeof(Explosion));
   i_explosion = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005f6df0
 EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
                         GameObject_s *object, i32 effect, i32 flags, i32 b) {
   EXPLOSION *explosion = &Explosion[i_explosion];
@@ -186,9 +136,7 @@ EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
   return explosion;
 }
 
-// GLOBAL: LEGOBATMAN 0x00aca1dc
 i32 part_debris_count = 0;
-// GLOBAL: LEGOBATMAN 0x00aca1e0
 char **PDebNameList = 0;
 
 void edpartSetParticlePage(i32 page);
@@ -198,7 +146,6 @@ i32 edpartLoadPage(char *path, i8 a, nugscn_s *scene);
 PARTDEBRISSYS *InitPartDebris(variptr_u *buf, variptr_u *end, i32 capacity,
                               i32 named_count, char **names, i32 page);
 
-// FUNCTION: LEGOBATMAN 0x005f6ea0
 void Unk_005f6ea0(void) {}
 
 struct Unk5f6eb0Player {
@@ -218,7 +165,6 @@ void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
 void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
 void GameCam_HitJudder(void);
 
-// FUNCTION: LEGOBATMAN 0x005f6eb0
 static void FUN_005f6eb0(Unk5f6eb0Obj *o) {
   if (o->flags & 0x40) {
     NewRumbleAllPlayers(0.5f, 0.1f, 0, 0);
@@ -230,15 +176,10 @@ static void FUN_005f6eb0(Unk5f6eb0Obj *o) {
 
 extern f32 FRAMETIME;
 
-// GLOBAL: LEGOBATMAN 0x0094176c
 extern CHARCONTEXTINFO_s *CInfo;
-// GLOBAL: LEGOBATMAN 0x00ab3648
 extern i32 HIGHGAMEOBJECT;
-// GLOBAL: LEGOBATMAN 0x00ab364c
 extern GameObject_s *Obj;
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOBATMAN 0x00ad1178
 extern i32 Arcade;
 
 struct APIDEBRISSYS_s;
@@ -274,7 +215,6 @@ i32 GizmoBlowUp_Hit(GameObject_s *obj, nuvec_s *points, i32 count, f32 radius,
 BoltPart_s *Bolt_HitParts(BOLT *bolt, nuvec_s *points, nuvec_s *minimum,
                           nuvec_s *maximum, f32 radius, i32 reason);
 
-// FUNCTION: LEGOBATMAN 0x005f6f10
 void UpdateExplosion_Generic(EXPLOSION *explosion) {
   f32 progress;
   f32 radius;
@@ -501,7 +441,6 @@ struct ExplOwner5f7710 {
   u32 flags_1fc;
 };
 
-// FUNCTION: LEGOBATMAN 0x005f7710
 void UpdateExplosions(void) {
   i32 i;
   EXPLOSION *explosion = Explosion;

@@ -1,12 +1,10 @@
 # sdd.py: every RTTI class's vtable slot 0 (its scalar/vector deleting dtor),
-# the dtor it calls and the annotation state of both (F/S/Y=SYNTHETIC/-).
-import re,glob,struct,pefile
+# the dtor it calls and whether src/ has both (F/-).
+import csv,re,struct,pefile
 pe=pefile.PE('orig/LEGOBatman.exe');img=pe.get_memory_mapped_image();B=0x400000
 ann={}
-for f in glob.glob('src/**/*.c*',recursive=True):
-    t=open(f,errors='ignore').read()
-    for m in re.finditer(r'//\s*(FUNCTION|STUB|SYNTHETIC):\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)',t):
-        ann[int(m.group(2),16)]=(m.group(1)[0].replace('S','S') if m.group(1)!='SYNTHETIC' else 'Y',f.split('src/')[-1])
+for r in csv.DictReader(open('config/symbols.csv')):
+    if r['size'] and r['address']: ann[int(r['address'],16)]=('F',r['unit'] or r['symbol'].rpartition(':')[0])
 def res(v):
     o=v-B
     if 0<=o<len(img)-5 and img[o]==0xe9: return v+5+struct.unpack_from('<i',img,o+1)[0]

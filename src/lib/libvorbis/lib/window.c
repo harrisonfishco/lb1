@@ -2098,12 +2098,10 @@ static float *vwin[8] = {
   vwin8192,
 };
 
-// FUNCTION: LEGOBATMAN 0x00551aa0
 float *_vorbis_window_get(int n){
   return vwin[n];
 }
 
-// FUNCTION: LEGOBATMAN 0x00551ab0
 void _vorbis_apply_window(float *d,int *winno,long *blocksizes,
 			  int lW,int W,int nW){
   lW=(W?lW:0);

@@ -23,43 +23,29 @@ struct InstSurfEntry44 {
   char pad28[0x2c - 0x28];
 };
 
-// GLOBAL: LEGOBATMAN 0x029f3ebc
 i32 g_nuInstSurfGeomUnk029f3ebc = 0;
-// GLOBAL: LEGOBATMAN 0x029f3ec0
 i32 g_unk029f3ec0 = 0;
-// GLOBAL: LEGOBATMAN 0x029f3ec4
 InstSurfEntry44 *g_unk029f3ec4 = 0;
-// GLOBAL: LEGOBATMAN 0x029f3ec8
 i32 g_unk029f3ec8 = 0;
-// GLOBAL: LEGOBATMAN 0x029f3ecc
 Unk006f3fe0Out *g_nuInstSurfGeomUnk029f3ecc = 0;
-// GLOBAL: LEGOBATMAN 0x029f3ed0
 void *g_nuInstSurfGeomUnk029f3ed0 = 0;
-// GLOBAL: LEGOBATMAN 0x029f3ed4
 i32 g_unk029f3ed4 = 0;
-// GLOBAL: LEGOBATMAN 0x029f3ed8
 PC_GEOMETRY_OUTPUT *g_nuInstSurfGeomUnk029f3ed8 = 0;
-// GLOBAL: LEGOBATMAN 0x029f3edc
 void *g_nuInstSurfGeomUnk029f3edc = 0;
-// GLOBAL: LEGOBATMAN 0x029f3ee0
 i32 NuAnimDataBitCountInitialized = 0;
 // from saga nu2api/nu3d/nu3d_includes.cpp
-// GLOBAL: LEGOBATMAN 0x029f3ee4
 f32 nu2api_paused = 0.0f;
 
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 
 extern i32 g_nuInstSurfGeomUnk009a2464;
 
-// FUNCTION: LEGOBATMAN 0x00709dc0
 i32 NuInstSurfGeom_GetUnk009a2464(void) { return g_nuInstSurfGeomUnk009a2464; }
 
 i32 FUN_006f3f00(void);
 
-// FUNCTION: LEGOBATMAN 0x00709dd0
 void Unk_00709dd0(void) { g_nuInstSurfGeomUnk029f3ebc = FUN_006f3f00(); }
 
-// FUNCTION: LEGOBATMAN 0x00709de0
 i32 NuInstSurfGeom::Destroy() {
   if (g_nuInstSurfGeomUnk029f3ed0 != NULL)
     NuMemFreeFn(g_nuInstSurfGeomUnk029f3ed0,
@@ -319,7 +305,6 @@ i32 FUN_00716930(nuvec_s *pts, i32 count, numtx_s *m);
 
 // Finds or makes the shadow frustum of a point light that covers the box a-b;
 // returns the bit of the frustum used, 0 when there is none.
-// FUNCTION: LEGOBATMAN 0x00735180
 int ClipLight738e60::FUN_00735180(ClipV4 *a, ClipV4 *b) {
   ClipSpotLight *light = (ClipSpotLight *)this;
   ClipV4 corner[8];
@@ -629,7 +614,6 @@ extern "C" void NuMtxSetOrthoD3D(void *m, f32 a, f32 b, f32 c, f32 d, f32 e,
                                  f32 f);
 
 extern i32 NuQFntCSModeStack[16];
-// GLOBAL: LEGOBATMAN 0x029f3f3c
 i32 NuQFntCSModeStackIndex = 0;
 
 typedef struct QFntFile_s {
@@ -657,24 +641,15 @@ struct VuFntHead00738b90 {
   f32 space_width; // 0x1c
   i32 mode;        // 0x20
 };
-// GLOBAL: LEGOBATMAN 0x029f3f34
 i32 nuqfnt_cs_mode = 0;
-// GLOBAL: LEGOBATMAN 0x029f3f2c
 extern f32 nuqfnt_space_width;
-// GLOBAL: LEGOBATMAN 0x009a6dcc
 f32 qfnt_height_scale = 1.0f;
-// GLOBAL: LEGOBATMAN 0x009a6dc8
 f32 qfnt_len_scale = 1.0f;
-// GLOBAL: LEGOBATMAN 0x029f3f24
 f32 qfnt_offscale_x = 0.0f;
-// GLOBAL: LEGOBATMAN 0x029f3f28
 f32 qfnt_offscale_y = 0.0f;
-// GLOBAL: LEGOBATMAN 0x009a6dc4
 f32 qfnt_rezscale_h = 1.0f;
-// GLOBAL: LEGOBATMAN 0x009a6dc0
 f32 qfnt_rezscale_w = 1.0f;
 
-// FUNCTION: LEGOBATMAN 0x00738b90
 void OcclusionManager::RenderStats() const {
   if (!initialized || !enabled || NuRndrDoingScreenGrab != 0) {
     return;
@@ -723,7 +698,6 @@ void OcclusionManager::RenderStats() const {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00738dc0
 void FUN_00738dc0() { g_OcclusionManager.RenderStats(); }
 
 // Same object as Frustum00736e20, seen as saga PC_SPECIAL_SHADOW_LIGHT.
@@ -743,7 +717,6 @@ struct Unk736ba0 {
   void FUN_00736ba0(void *camera, f32 *splits, i32 count);
 };
 
-// FUNCTION: LEGOBATMAN 0x00738dd0
 void FUN_00738dd0(Unk736ba0 *self, void *camera_ptr, f32 *splits, i32 count) {
   self->FUN_00736ba0(camera_ptr, splits, count);
 }
@@ -791,7 +764,6 @@ struct Frustum00736e20 {
   void FUN_00737020();
 };
 
-// FUNCTION: LEGOBATMAN 0x00738df0
 void FUN_00738df0() {
   for (int i = 0; i != 20; i++) {
     DynLight738df0 *l = &((DynLight738df0 *)g_dynamicLights)[i];
@@ -808,7 +780,6 @@ void FUN_00738df0() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00738e60
 int ClipLight738e60::FUN_00738e60(ClipV4 *a, ClipV4 *b) {
   i32 i = 0;
   if (g_PCSettings.shadows_enabled == 0 || g_PCSettings.f45c != 2) {
@@ -853,7 +824,6 @@ int ClipLight738e60::FUN_00738e60(ClipV4 *a, ClipV4 *b) {
   return mask;
 }
 
-// FUNCTION: LEGOBATMAN 0x00736250
 int ClipLight738e60::FUN_00736250(ClipV4 *a, ClipV4 *b) {
   ClipV4 corner[8];
   NUMTX view;
@@ -1017,7 +987,6 @@ int ClipLight738e60::FUN_00736250(ClipV4 *a, ClipV4 *b) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp (SetupCustomCameraFrustum)
-// FUNCTION: LEGOBATMAN 0x00736ba0
 void Unk736ba0::FUN_00736ba0(void *camera_ptr, f32 *splits, i32 count) {
   if (nuapi.unkd0 != 0 && nuapi.unkd4 != 0) {
     return;
@@ -1062,7 +1031,6 @@ void Unk736ba0::FUN_00736ba0(void *camera_ptr, f32 *splits, i32 count) {
   camera->far_clip = far_clip;
 }
 
-// FUNCTION: LEGOBATMAN 0x00736e20
 void Frustum00736e20::FUN_00736e20() {
   NUMTX t;
   i1260 = 1;
@@ -1116,7 +1084,6 @@ void Frustum00736e20::FUN_00736e20() {
 }
 extern f32 g_unk009a7878[3];
 
-// FUNCTION: LEGOBATMAN 0x00737020
 void Frustum00736e20::FUN_00737020() {
   if (mode == 2) {
     __declspec(align(16)) nuvec_s t;
@@ -1193,7 +1160,6 @@ void Frustum00736e20::FUN_00737020() {
   i1260 = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0072b080
 void Unk72b080::Init(u32 *mem, u32 end) {
   f2cc = 0;
   u8 *hdr = (u8 *)((*mem + 0xf) & 0xfffffff0);
@@ -1265,7 +1231,6 @@ NuStaticPool<nurndrstate_s, 240> g_pool029f5580;
 // Nothing reads it; its constructor's copy is all the exe has of it.
 static NuStaticPool<Unk00728790Item, 240> Unk00728790Pool;
 
-// FUNCTION: LEGOBATMAN 0x00738fb0
 Unk738fb0 *Unk738fb0::FUN_00738fb0() {
   f0c0 = 0.01f;
   f2cc = 0;
@@ -1362,7 +1327,6 @@ struct Unk739020Out {
   char padx[0x23c - 0x12c];
 };
 
-// FUNCTION: LEGOBATMAN 0x00739020
 void FUN_00739020(Unk739020Light *l, char **cursor, i32 arg, void **arr,
                   i32 *out) {
   *out = 0;
@@ -1510,7 +1474,6 @@ struct Src007395c0 {
   int count;
 };
 
-// FUNCTION: LEGOBATMAN 0x007395c0
 static void FUN_007395c0(Src007395c0 *src, char **cursor, int arg, void **arr,
                          int *out) {
   *out = 0;
@@ -1568,7 +1531,6 @@ struct Obj007396d0 {
   ShadowSet00737410 **sets; // 0x128
 };
 
-// FUNCTION: LEGOBATMAN 0x007396d0
 void FUN_007396d0(Obj007396d0 *obj, i32 index) {
   FUN_00737410(obj->sets[index]);
 }
@@ -1586,7 +1548,6 @@ struct Src007396f0 {
   int count;
 };
 
-// FUNCTION: LEGOBATMAN 0x007396f0
 static void FUN_007396f0(Dst007396f0 *self, Src007396f0 *src, char **cursor,
                          int arg) {
   self->count = src->count;
@@ -1599,7 +1560,6 @@ static void FUN_007396f0(Dst007396f0 *self, Src007396f0 *src, char **cursor,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00737320
 Out00737320 *FUN_00737320(Src00737320 *src, Item00737320 *item, char **cursor,
                           i32 arg) {
   Out00737320 *out = new (cursor) Out00737320;
@@ -1626,7 +1586,6 @@ Out00737320 *FUN_00737320(Src00737320 *src, Item00737320 *item, char **cursor,
 // Fits the shadow projection of one item to the light: a basis along the light
 // that faces the camera, the bounds of the item's corners in it, and with
 // nuapi.unkd0 set the bounds of the scene box as well.
-// FUNCTION: LEGOBATMAN 0x0072b170
 void FUN_0072b170(Out00737320 *out_, Src00737320 *light_, Item00737320 *set_) {
   ShadowOutView *out = (ShadowOutView *)out_;
   ShadowLightView *light = (ShadowLightView *)light_;
@@ -1777,12 +1736,9 @@ struct Unk0072bd40Obj {
 };
 
 NUMTX *Unk_00716410(void);
-// GLOBAL: LEGOBATMAN 0x00897c08
 extern const i32 g_unk00897c08 = 1;
-// GLOBAL: LEGOBATMAN 0x029f82b0
 extern f32 g_unk029f82b0[16];
 
-// FUNCTION: LEGOBATMAN 0x0072bd40
 void FUN_0072bd40(Unk0072bd40Obj *obj) {
   __declspec(align(16)) f32 m[16];
   i32 n;
@@ -1838,11 +1794,9 @@ void FUN_0072bd40(Unk0072bd40Obj *obj) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0072bf30
 i32 Unk_0072bf30(IsgKey *format) { return NuInstSurfGeom_Add(format); }
 
 // NuInstSurfGeom::Add(NUINSTSURFGEOM_s*)
-// FUNCTION: LEGOBATMAN 0x00709e50
 i32 NuInstSurfGeom_Add(IsgKey *format) {
   if (!PcGeometryBackendAvailable()) {
     return 0;
@@ -1936,10 +1890,8 @@ i32 NuInstSurfGeom_Add(IsgKey *format) {
 }
 i32 Unk_0070a0a0(void *key);
 
-// FUNCTION: LEGOBATMAN 0x0072bf40
 i32 Unk_0072bf40(void *key) { return Unk_0070a0a0(key); }
 
-// FUNCTION: LEGOBATMAN 0x0070a0a0
 i32 Unk_0070a0a0(void *key) {
   for (i32 i = 0; i < g_unk029f3ec0; i++) {
     if (key == g_unk029f3ec4[i].key) {
@@ -1981,10 +1933,8 @@ i32 Unk_0070a0a0(void *key) {
   return 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x029f1c00
 extern u8 NuAnimDataBitCount[256];
 
-// FUNCTION: LEGOBATMAN 0x0070a1e0
 InstSurfEntry44 *FUN_0070a1e0(void *key) {
   for (i32 i = 0; i < g_unk029f3ec0; i++) {
     if (key == g_unk029f3ec4[i].key)
@@ -2016,12 +1966,10 @@ i32 NuMovieGrabCopyEntries(struct MovieGrabSrc *src, PC_GEOMETRY_OUTPUT *dest,
 i32 FUN_006e9280(char *p);
 i32 FUN_0070a220(IsgKey *format, void *palette, void *morph);
 
-// FUNCTION: LEGOBATMAN 0x0072bf50
 i32 Unk_0072bf50(IsgKey *format, void *palette, void *morph) {
   return FUN_0070a220(format, palette, morph);
 }
 
-// FUNCTION: LEGOBATMAN 0x0070a220
 i32 FUN_0070a220(IsgKey *format, void *palette, void *morph) {
   IsgEntry *geometry = (IsgEntry *)FUN_0070a1e0(format);
   if (geometry == NULL) {
@@ -2091,10 +2039,8 @@ i32 FUN_0070a220(IsgKey *format, void *palette, void *morph) {
 }
 InstSurfEntry44 *FUN_0070a3e0(void *key);
 
-// FUNCTION: LEGOBATMAN 0x0072bf60
 InstSurfEntry44 *Unk_0072bf60(void *key) { return FUN_0070a3e0(key); }
 
-// FUNCTION: LEGOBATMAN 0x0070a3e0
 InstSurfEntry44 *FUN_0070a3e0(void *key) {
   for (i32 i = 0; i < g_unk029f3ec0; i++) {
     if (key == g_unk029f3ec4[i].key)
@@ -2103,7 +2049,6 @@ InstSurfEntry44 *FUN_0070a3e0(void *key) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0070a420
 bool InstSurfSlots::Add(InstSurfSlot *slot) {
   if (slot != NULL && slot->owner == 0 && slot->b4 != 0) {
     bool ok = true;
@@ -2118,7 +2063,6 @@ bool InstSurfSlots::Add(InstSurfSlot *slot) {
   return false;
 }
 
-// FUNCTION: LEGOBATMAN 0x0070a470
 void InstSurfSlots::ReleaseAll() {
   i32 i;
   if (first != NULL) {
@@ -2132,7 +2076,6 @@ void InstSurfSlots::ReleaseAll() {
   count = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0070a4c0
 void NuPause(i32 paused) { nu2api_paused = (f32)paused; }
 typedef struct ani3_playheader_s { // size 0x3c
   i32 magic;                       // 0x00
@@ -2162,7 +2105,6 @@ void ANI_Ani3ExtractAllNodeCurves(ANI3_PLAYHEADER *anim, f32 frame, f32 *values,
                                   i32 node, char *curve_mask);
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuInstSurfGeom::EvalAnim)
-// FUNCTION: LEGOBATMAN 0x0072bf70
 i32 FUN_0072bf70(void *format, ANI3_PLAYHEADER *animation, f32 frame) {
   if (format == NULL) {
     return 0;
@@ -2231,16 +2173,13 @@ typedef struct ANI3_JOINT { // size 0x30
   NUVEC4 scale;             // 0x20
 } ANI3_JOINT;
 
-// GLOBAL: LEGOBATMAN 0x029f3ee8
 extern i32 MaxAnimJoints;
 
 void buildBitCountTable(void);
-// GLOBAL: LEGOBATMAN 0x029f3ef8
 extern ANI3_BUFFER *globalbuffer;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0072c1c0
 void NuAnimInit(i32 max_joints, VARIPTR *buffer, VARIPTR end) {
   ANI3_BUFFER *header;
   buildBitCountTable();
@@ -2282,7 +2221,6 @@ void PostShadowSelectHandlers(i32 mode);
 struct ShadowMtx00737410 {
   f32 m[16];
 };
-// GLOBAL: LEGOBATMAN 0x009696a0
 extern u32 g_unk009696a0[4];
 
 struct M16_00739780 {
@@ -2301,7 +2239,6 @@ struct Pass00739780 {
   void FUN_00739780(Set00739780 *set);
 };
 
-// FUNCTION: LEGOBATMAN 0x00739780
 void Pass00739780::FUN_00739780(Set00739780 *set) {
   M16_00739780 saved_a = (*(M16_00739780 *)&g_unk00b109d0);
   M16_00739780 saved_b = (*(M16_00739780 *)&g_unk029965b0);
@@ -2330,7 +2267,6 @@ void Pass00739780::FUN_00739780(Set00739780 *set) {
   FUN_006e7280((numtx_s *)&saved_a, (numtx_s *)&saved_b);
 }
 
-// FUNCTION: LEGOBATMAN 0x00737410
 void FUN_00737410(ShadowSet00737410 *set) {
   ShadowMtx00737410 axis;
   axis.m[0] = 1.0f;
@@ -2395,7 +2331,6 @@ struct AnimHeader007375e0 {
 extern Fix0072c220A *FUN_0072c220(Fix0072c220A *a, u32 base);
 extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
 
-// FUNCTION: LEGOBATMAN 0x007375e0
 extern "C" void *NuAnimData2Load(char *path, VARIPTR *buffer,
                                  VARIPTR *buffer_end) {
   buffer->addr = (buffer->addr + 15) & ~15u;
@@ -2415,7 +2350,6 @@ extern "C" void *NuAnimData2Load(char *path, VARIPTR *buffer,
   return header->animation;
 }
 
-// FUNCTION: LEGOBATMAN 0x0072c220
 Fix0072c220A *FUN_0072c220(Fix0072c220A *a, u32 base) {
   if (NuAnimDataBitCountInitialized == 0) {
     buildBitCountTable();
@@ -2463,7 +2397,6 @@ Fix0072c220A *FUN_0072c220(Fix0072c220A *a, u32 base) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0070a4d0
 void buildBitCountTable(void) {
   i32 value;
   for (value = 0; value < 256; ++value) {
@@ -2490,7 +2423,6 @@ void GameObjectOrigin(GameObject_s *object);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0070a550
 f32 NuAnimCurveCalcVal2(NUANIM_LEGACY_CURVE *curve, NUANIM_TIME2 *time) {
   i32 key = 0;
   NUANIM_LEGACY_KEY *first;
@@ -2559,7 +2491,6 @@ void NuMtxSetRotateXYZVU0(NUMTX *matrix, struct NUANGVEC *angles);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0070a6c0
 void NuAnimCurveSetApplyToMatrix(NUANIM_LEGACY_SET *set, NUANIM_TIME2 *time,
                                  NUMTX *matrix) {
   NUVEC rotation;
@@ -2698,7 +2629,6 @@ typedef struct PCCurveBlock {
 } PCCurveBlock;
 
 // name from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0070a8b0
 f32 NuAnimCurve2CalcValEx(DWA_CURVE_CELL *curve, NUANIM_TIME2 *time,
                           u32 format) {
   u32 *key_mask;
@@ -2844,7 +2774,6 @@ struct SubView {
   char *base;
 };
 
-// FUNCTION: LEGOBATMAN 0x0070ae40
 i32 FUN_0070ae40(HdrView *h) {
   u32 r;
   char *start = (char *)h;
@@ -2874,7 +2803,6 @@ struct RelocSub {
   u32 *items;
 };
 
-// FUNCTION: LEGOBATMAN 0x0070ae80
 void FUN_0070ae80(RelocHdr *h, i32 d) {
   if (h->magic < 0x414e4938) {
     while (1) {
@@ -2929,7 +2857,6 @@ void FUN_0070ae80(RelocHdr *h, i32 d) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0070af80
 void NuAnimDataCalcTime(NUANIM_LEGACY_HEADER *animation, f32 frame,
                         NUANIM_TIME2 *time) {
   i32 chunk_frame;
@@ -2967,7 +2894,6 @@ struct AnimHdrView {
   u16 frames;
 };
 
-// FUNCTION: LEGOBATMAN 0x0070b060
 void NuAnimData2CalcTime(struct NUANIMDATA2 *anim, f32 frame,
                          NUANIM_TIME2 *time) {
   AnimHdrView *animation = (AnimHdrView *)anim;

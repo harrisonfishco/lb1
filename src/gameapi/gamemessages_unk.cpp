@@ -32,61 +32,38 @@ struct GameObject_s;
 // as in gameapi/gamemessages_unk.cpp, with the -1 fields signed
 extern nuvec_s v000;
 
-// GLOBAL: LEGOBATMAN 0x00960c94
 f32 g_unk00960c94 = 3.0f;
-// GLOBAL: LEGOBATMAN 0x00960c98
 ADDGAMEMSG AddGameMsg_Default = {NULL, &v000, &v000, 1.0f, 1.0f, 0xff, 0xff,
                                  0xff, 0x80,  0,     1.0f, 0.0f, 0,    -1,
                                  NULL, 0,     0.0f,  0.0f, NULL, NULL, NULL,
                                  NULL, NULL,  -1,    0,    0xff};
-// GLOBAL: LEGOBATMAN 0x00960ce8
 f32 g_unk00960ce8 = 4.0f;
-// GLOBAL: LEGOBATMAN 0x00abe2f8
 GAMEMESSAGE_s GameMsgs[128] = {0};
-// GLOBAL: LEGOBATMAN 0x00ac6ef8
 i32 GameMessageIndex = 0;
-// GLOBAL: LEGOBATMAN 0x00ac6efc
 nuhspecial_s *(*g_unk00ac6efc)(void *message) = 0;
 // from saga-pc legoapi/hint.cpp
-// GLOBAL: LEGOBATMAN 0x00ac6f00
 void *g_unk00ac6f00 = 0;
-// GLOBAL: LEGOBATMAN 0x00ac6f04
 HINT g_unk00ac6f04 = {0};
-// GLOBAL: LEGOBATMAN 0x00ac6f20
 HINTSYS hintsys = {0};
-// GLOBAL: LEGOBATMAN 0x00ac6f3c
 const u8 *g_unk00ac6f3c = 0;
-// GLOBAL: LEGOBATMAN 0x00ac6f40
 void (*g_unk00ac6f40)(void) = 0;
-// GLOBAL: LEGOBATMAN 0x00ac6f44
 f32 (*g_unk00ac6f44)(void) = 0;
 
-// GLOBAL: LEGOBATMAN 0x00960dbc
 extern i32 g_unk00960dbc;
-// GLOBAL: LEGOBATMAN 0x00960e2c
 extern i32 g_unk00960e2c;
-// GLOBAL: LEGOBATMAN 0x00960e30
 extern i32 g_unk00960e30;
-// GLOBAL: LEGOBATMAN 0x00960e68
 extern i32 g_unk00960e68;
-// GLOBAL: LEGOBATMAN 0x00960ecc
 extern i32 g_unk00960ecc;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x005d30c0
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x005d30e0
 static f32 NuFdiv(f32 a, f32 b);
-// FUNCTION: LEGOBATMAN 0x005d3120
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005d31c0
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005d31d0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 
-// FUNCTION: LEGOBATMAN 0x005d31f0
 void ResetGameMessages(void) {
   u8 *p;
   for (p = &GameMsgs[0].active; (i32)p < (i32)&GameMsgs[128].active;
@@ -135,7 +112,6 @@ struct GAMEMESSAGE_s;
 struct nuhspecial_s;
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
-// FUNCTION: LEGOBATMAN 0x005d3210
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message) {
   AGMSlot *slot;
   AGMSlot fallback;
@@ -274,7 +250,6 @@ found:
   return (GAMEMESSAGE_s *)slot;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d3640
 void *AddGameMessage(char *text, nuvec_s *position, float scale,
                      nuvec_s *target_position, float target_scale,
                      unsigned char red, unsigned char green, unsigned char blue,
@@ -295,7 +270,6 @@ void *AddGameMessage(char *text, nuvec_s *position, float scale,
 
 extern f32 FRAMETIME;
 
-// FUNCTION: LEGOBATMAN 0x005d36c0
 void UpdateGameMessages(void) {
   AGMSlot *message = (AGMSlot *)GameMsgs;
   void (*callback)(void *);
@@ -387,13 +361,11 @@ void UpdateGameMessages(void) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 
 void NuCameraTransformScreenClip(NUVEC *screen, NUVEC *world, i32 count,
                                  NUMTX *matrix);
 
-// FUNCTION: LEGOBATMAN 0x005d39a0
 void FUN_005d39a0(nuvec_s *camera_position, nuvec_s *camera_right,
                   nuvec_s *camera_direction) {
   AGMSlot *message = (AGMSlot *)GameMsgs;
@@ -452,7 +424,6 @@ i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 
-// FUNCTION: LEGOBATMAN 0x005d3ab0
 void DrawGameMessages(void) {
   AGMSlot *message = (AGMSlot *)GameMsgs;
   i32 index;
@@ -569,7 +540,6 @@ void DrawGameMessages(void) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005d3f60
 int FindGameMsgs(int type, int unused, int clear, int player,
                  GAMEMESSAGE_s *exclude, GAMEMESSAGE_s **out) {
   i32 count = 0;
@@ -591,7 +561,6 @@ int FindGameMsgs(int type, int unused, int clear, int player,
   return count;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d3fd0
 void AddGameMsgCount(nuvec_s *position, i32 count, i32 total, unsigned char red,
                      unsigned char green, unsigned char blue,
                      float field_0xd4) {
@@ -618,7 +587,6 @@ void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration,
                       f32 speed);
 
-// FUNCTION: LEGOBATMAN 0x005d40a0
 void AddFancyMessageRGB(char *text, f32 x, f32 y, f32 scale, f32 duration,
                         i32 message_id, u8 red, u8 green, u8 blue) {
   nuvec_s position;
@@ -644,7 +612,6 @@ void AddFancyMessageRGB(char *text, f32 x, f32 y, f32 scale, f32 duration,
 }
 
 // from saga-pc legoapi/gamemessages.cpp
-// FUNCTION: LEGOBATMAN 0x005d41c0
 void AddFancyMessage(char *text, float x, float y, float scale, float duration,
                      i32 message_id, i32 colour_type) {
   u8 red;
@@ -682,12 +649,9 @@ struct Unk005d4220Opts {
   u8 fc;
 };
 struct OPTIONSSAVE_s;
-// GLOBAL: LEGOBATMAN 0x00ab0578
 extern OPTIONSSAVE_s *Game_OptionsSave;
-// GLOBAL: LEGOBATMAN 0x00a957fc
 extern char *g_unk00a957fc;
 
-// FUNCTION: LEGOBATMAN 0x005d4220
 void FUN_005d4220(FancyView_005d4480 *v, nuvec_s *pos, f32 scale) {
   f32 size = (Unk005d4220Opts *)Game_OptionsSave != 0 &&
                      ((Unk005d4220Opts *)Game_OptionsSave)->fc != 0
@@ -713,7 +677,6 @@ void FUN_005d4220(FancyView_005d4480 *v, nuvec_s *pos, f32 scale) {
            v->f100, v->f4, v->f5, v->f6, alpha);
 }
 
-// FUNCTION: LEGOBATMAN 0x005d4480
 void FUN_005d4480(FancyView_005d4480 *v, nuvec_s *pos, f32 scale) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the

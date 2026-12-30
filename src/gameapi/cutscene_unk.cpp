@@ -147,7 +147,6 @@ struct CutWorld {
   u8 pad138[0x2af0 - 0x138];
   CUTSYS *cutscene_sys; // 0x2af0
 };
-// GLOBAL: LEGOBATMAN 0x009639a0
 typedef struct nufpcomjmp_s {
   char *fn_name;
   void (*fn)(NUFPAR *parser);
@@ -265,47 +264,26 @@ void LocatorFunction_Blaster(void *owner, void *system, void *instance,
                              CUT_LOAD_LOCATOR *locator, f32 frame,
                              NUMTX *parent, i32 unused);
 
-// GLOBAL: LEGOBATMAN 0x00851124
 extern const f32 g_unk00851124 = 0.3f;
-// GLOBAL: LEGOBATMAN 0x00963954
 i32 g_unk00963954 = 1;
-// GLOBAL: LEGOBATMAN 0x00963958
 DcoCutScene g_unk00963958 = {{0}, -1, -1, -1, 0};
-// GLOBAL: LEGOBATMAN 0x00963964
 DcoCutScene *CutSceneSys = &g_unk00963958;
-// GLOBAL: LEGOBATMAN 0x00963968
 u8 CUTSUBTITLEDEFAULT_R = 255;
-// GLOBAL: LEGOBATMAN 0x00963969
 u8 CUTSUBTITLEDEFAULT_G = 255;
-// GLOBAL: LEGOBATMAN 0x0096396a
 u8 CUTSUBTITLEDEFAULT_B = 255;
-// GLOBAL: LEGOBATMAN 0x0096396b
 u8 CUTSUBTITLEDEFAULT_A = 128;
-// GLOBAL: LEGOBATMAN 0x0096396c
 f32 CUTSUBTITLEDEFAULT_Y = -0.5f;
-// GLOBAL: LEGOBATMAN 0x00963970
 f32 CUTSUBTITLEDEFAULT_SCALEX = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00963974
 f32 CUTSUBTITLEDEFAULT_SCALEY = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00963978
 f32 CUTSUBTITLEDEFAULT_FITWIDTH = 1.7f;
-// GLOBAL: LEGOBATMAN 0x0096397c
 f32 g_unk0096397c = 0.6f;
-// GLOBAL: LEGOBATMAN 0x00963984
 i32 g_unk00963984 = 1;
-// GLOBAL: LEGOBATMAN 0x00963988
 f32 g_unk00963988 = 2.6f;
-// GLOBAL: LEGOBATMAN 0x0096398c
 f32 g_unk0096398c = 0.775f;
-// GLOBAL: LEGOBATMAN 0x00963990
 f32 g_unk00963990 = -0.745f;
-// GLOBAL: LEGOBATMAN 0x00963994
 u32 g_unk00963994 = 8;
-// GLOBAL: LEGOBATMAN 0x00963998
 f32 g_unk00963998 = 0.75f;
-// GLOBAL: LEGOBATMAN 0x0096399c
 i32 g_unk0096399c = -1;
-// GLOBAL: LEGOBATMAN 0x009639a0
 NUFPCOMJMP CutScene_ConfigKeywords[] = {
     {"fpsec", CS_fpsec},
     {"no_fog", CS_no_fog},
@@ -369,118 +347,63 @@ NUFPCOMJMP CutScene_ConfigKeywords[] = {
     {"replace_suits", CS_replace_suits},
     {0, 0},
 };
-// GLOBAL: LEGOBATMAN 0x00963b88
 CUT_LOCATOR_FUNCTION_ENTRY g_unk00963b88[2] = {
     {"blaster", 0, 0, 0, (void *)LocatorFunction_Blaster}, {0}};
-// GLOBAL: LEGOBATMAN 0x00acb714
 i32 CUTSTOPGAME = 0;
-// GLOBAL: LEGOBATMAN 0x00acb718
 static VARIPTR *CS_buffend = 0;
-// GLOBAL: LEGOBATMAN 0x00acb71c
 CutStopInfo_unk *g_unk00acb71c = 0;
-// GLOBAL: LEGOBATMAN 0x00acb720
 static i32 CS_area = 0;
-// GLOBAL: LEGOBATMAN 0x00acb724
 static u8 g_unk00acb724 = 0;
-// GLOBAL: LEGOBATMAN 0x00acb728
 i32 g_unk00acb728 = 0;
-// GLOBAL: LEGOBATMAN 0x00acb72c
 i32 g_unk00acb72c = 0;
-// GLOBAL: LEGOBATMAN 0x00acb730
 static f32 g_unk00acb730 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00acb734
 static f32 g_unk00acb734 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00acb738
 static i32 CS_texanimcount = 0;
-// GLOBAL: LEGOBATMAN 0x00acb73c
 void *g_unk00acb73c[8] = {0};
-// GLOBAL: LEGOBATMAN 0x00acb75c
 static i32 g_unk00acb75c = 0;
-// GLOBAL: LEGOBATMAN 0x00acb760
 i32 CUTCAMONLY = 0;
-// GLOBAL: LEGOBATMAN 0x00acb764
 i32 CUTCAM = 0;
-// GLOBAL: LEGOBATMAN 0x00acb768
 VARIPTR *CS_buffptr = 0;
-// GLOBAL: LEGOBATMAN 0x00acb76c
 void *g_unk00acb76c[4] = {0};
-// GLOBAL: LEGOBATMAN 0x00acb77c
 static CUTINFO_s *CS_CutInfo = 0;
-// GLOBAL: LEGOBATMAN 0x00acb780
 static f32 g_unk00acb780 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00acb784
 static i32 g_unk00acb784 = 0;
-// GLOBAL: LEGOBATMAN 0x00acb788
 i32 g_unk00acb788 = 0;
-// GLOBAL: LEGOBATMAN 0x00acb78c
 i32 g_unk00acb78c = 0;
-// GLOBAL: LEGOBATMAN 0x00acb790
 static CS_WORLDINFO_s *CS_worldinfo = 0;
-// GLOBAL: LEGOBATMAN 0x00acb794
 static CUTSYS *CS_cutsys = 0;
-// GLOBAL: LEGOBATMAN 0x00acb798
 i32 g_unk00acb798 = 0;
-// GLOBAL: LEGOBATMAN 0x00acb79c
 static i32 g_unk00acb79c = 0;
-// GLOBAL: LEGOBATMAN 0x00acb7a0
 static f32 g_unk00acb7a0 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00acb7a4
 i32 g_unk00acb7a4 = 0;
-// GLOBAL: LEGOBATMAN 0x00acb7a8
 void *g_unk00acb7a8 = 0;
-// GLOBAL: LEGOBATMAN 0x00acb7ac
 i32 g_unk00acb7ac = 0;
-// GLOBAL: LEGOBATMAN 0x00acb7b0
 i32 g_unk00acb7b0 = 0;
-// GLOBAL: LEGOBATMAN 0x00acb7b4
 i32 g_unk00acb7b4 = 0;
-// GLOBAL: LEGOBATMAN 0x00acb7b8
 i32 CutInstEndCount = 0;
-// GLOBAL: LEGOBATMAN 0x00acb7bc
 u8 CUTSUBTITLEDEFAULT_ALIGN = 0;
-// GLOBAL: LEGOBATMAN 0x00acb7c0
 f32 CUTSUBTITLEDEFAULT_X = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00acb7c4
 void (*g_unk00acb7c4)(CUTINFO *) = 0;
-// GLOBAL: LEGOBATMAN 0x00acb7c8
 void (*g_unk00acb7c8)(CUTINFO *) = 0;
-// GLOBAL: LEGOBATMAN 0x00acb7cc
 void (*g_unk00acb7cc)(void) = 0;
-// GLOBAL: LEGOBATMAN 0x00acb7d0
 void (*g_unk00acb7d0)(CUTINFO *) = 0;
-// GLOBAL: LEGOBATMAN 0x00acb7d4
 CUTINFO *(*g_unk00acb7d4)(CutWorld *) = 0;
-// GLOBAL: LEGOBATMAN 0x00acb7d8
 i32 (*g_unk00acb7d8)(CUTINFO_s *cut, CutDrawCharacter *character) = 0;
-// GLOBAL: LEGOBATMAN 0x00acb7dc
 void (*g_unk00acb7dc)(char *, i32, i32) = 0;
-// GLOBAL: LEGOBATMAN 0x00acb7e0
 i32 g_unk00acb7e0 = 0;
-// GLOBAL: LEGOBATMAN 0x00acb7e4
 i32 g_unk00acb7e4 = 0;
-// GLOBAL: LEGOBATMAN 0x00acb7e8
 i32 g_unk00acb7e8 = 0;
-// GLOBAL: LEGOBATMAN 0x00acb7ec
 i32 (*g_unk00acb7ec)(CutDrawWorld *world, CUTINFO_s *cut, i32 character_id) = 0;
-// GLOBAL: LEGOBATMAN 0x00acb7f0
 i32 g_unk00acb7f0 = 0;
-// GLOBAL: LEGOBATMAN 0x00acb7f4
 CutNameEntry_unk *g_unk00acb7f4 = 0;
-// GLOBAL: LEGOBATMAN 0x00acb7f8
 i32 g_unk00acb7f8 = 0;
-// GLOBAL: LEGOBATMAN 0x00acb7fc
 volatile int g_streamCutIssued_acb7fc = 0;
-// GLOBAL: LEGOBATMAN 0x00acb800
 i32 (*g_unk00acb800)() = 0;
-// GLOBAL: LEGOBATMAN 0x00acb804
 struct CUT_PLAYER_ACTIVE *CutScenePlayer = 0;
-// GLOBAL: LEGOBATMAN 0x00acb808
 int (*g_cutAccept_acb808)(CfgClip_unk *) = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00618710
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x00618730
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 i32 NuFParGetInt(NUFPAR *parser);
@@ -495,10 +418,8 @@ struct Unk_00618750_s {
   void Set(i32 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x00618750
 void Unk_00618750_s::Set(i32 v) { value = v; }
 
-// FUNCTION: LEGOBATMAN 0x00618760
 f32 CS_fade_factor(f32 a) {
   if (a <= 0.0f) {
     return 0.0f;
@@ -520,7 +441,6 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
 void FUN_00434090(char *buf);
 i32 FUN_0073c990(f32 v);
 
-// FUNCTION: LEGOBATMAN 0x006187e0
 void CS_DrawSubtitle(void) {
   char buf[0x40];
   if ((*(void **)&g_unk00acb71c) != 0 &&
@@ -542,7 +462,6 @@ i32 NuFParGetLine(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 void Unk_00618700(char *, char *, char *);
 
-// FUNCTION: LEGOBATMAN 0x006188c0
 void CutScenes_ConfigureList(char *filename, VARIPTR *buffer, VARIPTR end) {
   CutNameEntry_unk entries[1000];
   char file[128];
@@ -633,15 +552,12 @@ void CutScenes_ConfigureList(char *filename, VARIPTR *buffer, VARIPTR end) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00618d00
 void CS_fpsec(NUFPAR *parser) {
   CS_CutInfo->frames_per_second = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00618d20
 void CS_no_fog(NUFPAR *parser) { CS_CutInfo->flags |= 4; }
 
-// FUNCTION: LEGOBATMAN 0x00618d30
 void CS_draw_world(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0) {
     if (NuStrICmp(parser->word_buf, "on") == 0)
@@ -651,7 +567,6 @@ void CS_draw_world(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00618d90
 void CS_draw_gizmo_sys(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0) {
     if (NuStrICmp(parser->word_buf, "on") == 0)
@@ -661,7 +576,6 @@ void CS_draw_gizmo_sys(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00618df0
 void CS_update_gizmo_flow(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0) {
     if (NuStrICmp(parser->word_buf, "on") == 0)
@@ -671,15 +585,12 @@ void CS_update_gizmo_flow(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00618e50
 void CS_always_load(NUFPAR *parser) { CS_CutInfo->flags |= 0x10000; }
 
-// FUNCTION: LEGOBATMAN 0x00618e60
 void CS_unskippable(NUFPAR *parser) { CS_CutInfo->flags |= 0x40000; }
 
 i32 CharIDFromName(char *name);
 
-// FUNCTION: LEGOBATMAN 0x00618e70
 void CS_replace_suits(NUFPAR *parser) {
   CS_CutInfo->flags |= 0x80000;
   while (NuFParGetWord(parser) != 0) {
@@ -692,12 +603,10 @@ void CS_replace_suits(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00618f10
 void CS_in_game(NUFPAR *parser) {
   CS_CutInfo->flags = (CS_CutInfo->flags & ~3) | 0x800;
 }
 
-// FUNCTION: LEGOBATMAN 0x00618f30
 void CS_blobshadow_alpha(NUFPAR *parser) {
   i32 alpha = NuFParGetInt(parser);
   if (alpha > 0xfe)
@@ -707,27 +616,22 @@ void CS_blobshadow_alpha(NUFPAR *parser) {
   CS_CutInfo->blob_shadow_alpha = alpha;
 }
 
-// FUNCTION: LEGOBATMAN 0x00618f70
 void CS_blobshadow_fadenear(NUFPAR *parser) {
   CS_CutInfo->blob_shadow_fadenear = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00618f90
 void CS_blobshadow_fadefar(NUFPAR *parser) {
   CS_CutInfo->blob_shadow_fadefar = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00618fb0
 void CS_reflect_range(NUFPAR *parser) {
   CS_CutInfo->reflect_range = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00618fd0
 void CS_render_group(NUFPAR *parser) {
   CS_CutInfo->render_group = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00618ff0
 void CS_deb_page(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0) {
     if (NuStrICmp(parser->word_buf, "level") == 0)
@@ -737,80 +641,63 @@ void CS_deb_page(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00619030
 void CS_stop_debris(NUFPAR *parser) {
   CS_CutInfo->stop_debris = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00619050
 void CS_snap_out(NUFPAR *parser) { CS_CutInfo->flags |= 0x10; }
 
-// FUNCTION: LEGOBATMAN 0x00619060
 void CS_fade_up_at_start(NUFPAR *parser) {
   CS_CutInfo->fade_up_time = g_unk0096397c;
   if (NuFParGetWord(parser) != 0)
     CS_CutInfo->fade_up_time = NuAToF(parser->word_buf);
 }
 
-// FUNCTION: LEGOBATMAN 0x006190a0
 void CS_fade_down_at_end(NUFPAR *parser) {
   CS_CutInfo->fade_down_time = g_unk0096397c;
   if (NuFParGetWord(parser) != 0)
     CS_CutInfo->fade_down_time = NuAToF(parser->word_buf);
 }
 
-// FUNCTION: LEGOBATMAN 0x006190e0
 void CS_cam_only(NUFPAR *parser) { CS_CutInfo->flags |= 0x20; }
 
-// FUNCTION: LEGOBATMAN 0x006190f0
 void CS_wipe_out(NUFPAR *parser) { CS_CutInfo->flags |= 0x100; }
 
-// FUNCTION: LEGOBATMAN 0x00619100
 void CS_new_mode(NUFPAR *parser) { CS_CutInfo->flags |= 0x400; }
 
-// FUNCTION: LEGOBATMAN 0x00619110
 void CS_replace_players(NUFPAR *parser) { CS_CutInfo->flags |= 0x40; }
 
-// FUNCTION: LEGOBATMAN 0x00619120
 void CS_looping(NUFPAR *parser) { CS_CutInfo->flags |= 0x200; }
 
-// FUNCTION: LEGOBATMAN 0x00619130
 void CS_start_cam(NUFPAR *parser) { CS_CutInfo->flags |= 0x2000; }
 
-// FUNCTION: LEGOBATMAN 0x00619140
 void CS_super_widescreen(NUFPAR *parser) { CS_CutInfo->flags |= 0x4000; }
 
-// FUNCTION: LEGOBATMAN 0x00619150
 void CS_burnout_threshold(NUFPAR *parser) {
   CS_CutInfo->burnout_threshold = NuFParGetFloat(parser);
   CS_CutInfo->flags |= 0x80;
 }
 
-// FUNCTION: LEGOBATMAN 0x00619170
 void CS_burnout_intensity(NUFPAR *parser) {
   CS_CutInfo->burnout_intensity = NuFParGetFloat(parser);
   CS_CutInfo->flags |= 0x80;
 }
 
-// FUNCTION: LEGOBATMAN 0x00619190
 void CS_burnout_flare(NUFPAR *parser) {
   CS_CutInfo->burnout_flare = NuFParGetFloat(parser);
   CS_CutInfo->flags |= 0x80;
 }
 
-// FUNCTION: LEGOBATMAN 0x006191b0
 void CS_go_through_door(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 0x10)
     NuStrCpy(CS_CutInfo->door_name, parser->word_buf);
 }
 
-// FUNCTION: LEGOBATMAN 0x00619200
 void CS_sfx(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0)
     CS_CutInfo->music_handle = music_man.GetTrackHandle(0x10, parser->word_buf);
 }
 
-// FUNCTION: LEGOBATMAN 0x00619240
 void CS_play_sfx(NUFPAR *fp) {
   if (NuFParGetWord(fp) == 0)
     return;
@@ -845,11 +732,9 @@ void CS_play_sfx(NUFPAR *fp) {
 }
 LEVELDATA *Area_FindStatusLevel(AREADATA *area, i32 *indexDest);
 
-// GLOBAL: LEGOBATMAN 0x00aca8b4
 extern LEVELDATA_s *BatcaveLevelE;
 extern AREADATA *ADataList;
 
-// FUNCTION: LEGOBATMAN 0x006193f0
 static void CS_level(NUFPAR *parser, i16 *dest) {
   i32 level_index;
   i32 status_index;
@@ -868,17 +753,14 @@ static void CS_level(NUFPAR *parser, i16 *dest) {
   *dest = (i16)level_index;
 }
 
-// FUNCTION: LEGOBATMAN 0x006194b0
 void CS_goto_level(NUFPAR *parser) {
   CS_level(parser, &CS_CutInfo->goto_level);
 }
 
-// FUNCTION: LEGOBATMAN 0x006194d0
 void CS_skipto_level(NUFPAR *parser) {
   CS_level(parser, &CS_CutInfo->skip_level);
 }
 
-// FUNCTION: LEGOBATMAN 0x006194f0
 void CS_next_cut_scene(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 0x40 &&
       NuStrICmp(parser->word_buf, CS_CutInfo->next_cutscene) != 0) {
@@ -887,26 +769,21 @@ void CS_next_cut_scene(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00619570
 void CS_level_intro(NUFPAR *parser) { CS_CutInfo->flags |= 0x1000; }
 
-// FUNCTION: LEGOBATMAN 0x00619580
 void CS_nearclip(NUFPAR *parser) {
   CS_CutInfo->near_clip = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x006195a0
 void CS_farclip(NUFPAR *parser) {
   CS_CutInfo->far_clip = (u16)NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x006195c0
 void CS_hold_audio(NUFPAR *parser) { CS_CutInfo->linked_audio = 1; }
 
 LEVELDATA *Level_FindByName(char *name, i32 *idx_out);
 extern LEVELDATA *LDataList;
 
-// FUNCTION: LEGOBATMAN 0x006195d0
 void CS_tex_anim(NUFPAR *fp) {
   if (CS_texanimcount >= 4) {
     return;
@@ -921,7 +798,6 @@ void CS_tex_anim(NUFPAR *fp) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00619630
 static void CS_fade(NUFPAR *parser, i32 type) {
   f32 f;
   if (g_unk00acb79c < 2) {
@@ -948,10 +824,8 @@ static void CS_fade(NUFPAR *parser, i32 type) {
 
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 a);
 
-// FUNCTION: LEGOBATMAN 0x00619720
 void CS_fadescreen(NUFPAR *parser) { CS_fade(parser, 0); }
 
-// FUNCTION: LEGOBATMAN 0x00619740
 void CS_fadefog(NUFPAR *parser) { CS_fade(parser, 1); }
 
 struct CUT_LOAD_SUBTITLE {
@@ -971,11 +845,9 @@ struct CUT_LOAD_SUBTITLE {
   f32 max_width;   // 0x20
   f32 fade_time;   // 0x24
 };
-// GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **TTab;
 
 // The default subtitle, copied by Action_DynamicCameraCut_AddSubtitle.
-// GLOBAL: LEGOBATMAN 0x00963860
 CUT_LOAD_SUBTITLE g_unk00963860 = {-1,
                                    CUTSUBTITLEDEFAULT_R,
                                    CUTSUBTITLEDEFAULT_G,
@@ -994,7 +866,6 @@ CUT_LOAD_SUBTITLE g_unk00963860 = {-1,
 
 i32 Text_GetMaxOverallStrings(void);
 
-// FUNCTION: LEGOBATMAN 0x00619760
 void CS_subtitle(NUFPAR *fp) {
   if (CS_CutInfo->subtitle_data == NULL)
     CS_CutInfo->subtitle_data = (void *)CS_buffptr->addr;
@@ -1087,7 +958,6 @@ void CS_subtitle(NUFPAR *fp) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00619e20
 void CS_map_overlay(NUFPAR *fp) {
   if (CS_CutInfo->map_overlays == 0)
     CS_CutInfo->map_overlays =
@@ -1125,15 +995,12 @@ void CS_map_overlay(NUFPAR *fp) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0061a020
 void CS_playonce(NUFPAR *parser) { CS_CutInfo->end_flags |= 1; }
 
-// FUNCTION: LEGOBATMAN 0x0061a030
 void CS_nextcutscene_inplayablelevel(NUFPAR *parser) {
   CS_CutInfo->end_flags |= 2;
 }
 
-// FUNCTION: LEGOBATMAN 0x0061a040
 void CS_cutsceneplayerobj(NUFPAR *fp) {
   if (CS_CutInfo->state_count >= 0x20 || NuFParGetWord(fp) == 0)
     return;
@@ -1191,7 +1058,6 @@ void NuFParDestroy(NUFPAR *parser);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);
 
-// FUNCTION: LEGOBATMAN 0x0061a230
 static void CutScene_Configure(CUTINFO_s *cut, char *name, VARIPTR *buf,
                                VARIPTR *buf_end) {
   struct StateSlot {
@@ -1298,10 +1164,8 @@ struct CutWorld2 {
   i32 char_count;      // 0x539c
 };
 struct GameObject_s;
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 
-// FUNCTION: LEGOBATMAN 0x0061a460
 static void *CutSceneFindModel(char *name, i32 flag, i32 *out) {
   CutWorld2 *world = (CutWorld2 *)CS_worldinfo;
   i32 i;
@@ -1357,7 +1221,6 @@ static void *CutSceneFindModel(char *name, i32 flag, i32 *out) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x0061a680
 static void FUN_0061a680(CUTSYS *sys, CutLoadEnt *e, CutLoadSys *ls) {
   i32 idx;
   e->flags5c |= 2;
@@ -1376,7 +1239,6 @@ static void FUN_0061a680(CUTSYS *sys, CutLoadEnt *e, CutLoadSys *ls) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0061a710
 void CutScene_Cb_0061a710(CutLoadSys *scene) {
   CutLoadChars *system = scene->chars;
   for (i32 i = 0; i < system->count; ++i) {
@@ -1396,7 +1258,6 @@ void NuGCutSceneFixUpExtra(void *asset, nugscn_s *gscene);
 struct instnugcutscene_s *FUN_006ceef0(void *scene, i32 a, i32 b, char *name,
                                        VARIPTR *buf, i32 c, i32 d);
 
-// FUNCTION: LEGOBATMAN 0x0061a760
 static CUTSYS *CutScenesLoadListed(struct nugscn_s *gscn1,
                                    struct nugscn_s *gscn2, i32 fixup_mode,
                                    VARIPTR *buf, VARIPTR *buf_end, i32 area,
@@ -1468,7 +1329,6 @@ static CUTSYS *CutScenesLoadListed(struct nugscn_s *gscn1,
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x0061aa60
 CUTSYS *CutScenes_Load(char *config, struct nugscn_s *gscn1,
                        struct nugscn_s *gscn2, i32 param1, VARIPTR *buf,
                        VARIPTR *buf_end, i32 param2, i32 param3,
@@ -1589,7 +1449,6 @@ CUTSYS *CutScenes_Load(char *config, struct nugscn_s *gscn1,
 }
 
 // from saga-pc legoapi/cutscenes.cpp
-// FUNCTION: LEGOBATMAN 0x0061afb0
 void *CutScene_FindInst(CUTSYS *system, char *name) {
   if (system == NULL) {
     return NULL;
@@ -1603,7 +1462,6 @@ void *CutScene_FindInst(CUTSYS *system, char *name) {
 }
 
 // from saga-pc legoapi/cutscenes.cpp
-// FUNCTION: LEGOBATMAN 0x0061b000
 CUTINFO *CutScene_Find(CUTSYS *system, char *name) {
   i32 index;
 
@@ -1621,7 +1479,6 @@ void NuGCutSceneDestroy(struct GCutscene *cs);
 
 void instNuGCutSceneDestroy(struct CutDtorInst_s *inst);
 
-// GLOBAL: LEGOBATMAN 0x00ab0584
 extern i32 texanimbits;
 
 struct CutRbDef {
@@ -1661,7 +1518,6 @@ struct CutRbSys {
   i32 count;
 };
 void *CutSceneFindModel(char *name, u32 flags, void *unused);
-// FUNCTION: LEGOBATMAN 0x0061b050
 void CutSceneRebindPlayerCharactersPrivate(CutRbSys *system) {
   if (system == 0) {
     return;
@@ -1690,7 +1546,6 @@ void CutSceneRebindPlayerCharactersPrivate(CutRbSys *system) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0061b130
 static void CutSceneResetTextureAnimationsPrivate(CUTINFO *cut) {
   for (i32 i = 0; i < 4; ++i) {
     i32 index = cut->texture_animations[i].index;
@@ -1700,7 +1555,6 @@ static void CutSceneResetTextureAnimationsPrivate(CUTINFO *cut) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0061b1a0
 static void CutSceneUpdateTextureAnimationsPrivate(CUTINFO *cut) {
   for (i32 i = 0; i < 4; ++i) {
     i32 index = cut->texture_animations[i].index;
@@ -1736,7 +1590,6 @@ void NuGCutCharAnimProcess(CUT_LOAD_CHARACTER *character, f32 frame,
                            f32 *start_frame, i32 *layer_mask);
 void NuMtxMul(NUMTX *m, NUMTX *m0, NUMTX *m1);
 
-// FUNCTION: LEGOBATMAN 0x0061b290
 void CutScene_EvalCharacter(instnugcutscene_s *owner, void *load,
                             CutEvalCharacterInstance *instance,
                             CUT_LOAD_CHARACTER *character, f32 frame) {
@@ -1758,7 +1611,6 @@ void CutScene_EvalCharacter(instnugcutscene_s *owner, void *load,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0061b320
 void CutScene_CreateCharacterInstance(CUT_LOAD_CHARACTER *character,
                                       CutEvalCharacterInstance *instance) {
   if ((character->flags & 2) != 0) {
@@ -1766,7 +1618,6 @@ void CutScene_CreateCharacterInstance(CUT_LOAD_CHARACTER *character,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0061b340
 static i32 CutScenePlayOncePrivate(CutWorld *world, CUTINFO *cut) {
   CUTSYS *system = world->cutscene_sys;
   i16 index = -1;
@@ -1788,7 +1639,6 @@ static i32 CutScenePlayOncePrivate(CutWorld *world, CUTINFO *cut) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0061b3b0
 void *NewCutScene(void *info, CUTSYS *system, char *name) {
   if (info == NULL) {
     if (system == NULL || name == NULL) {
@@ -1808,7 +1658,6 @@ void *NewCutScene(void *info, CUTSYS *system, char *name) {
 }
 
 // from saga-pc legoapi/cutscenes.cpp
-// FUNCTION: LEGOBATMAN 0x0061b410
 i32 CutScene_PlayingOrRequested(void *cutscene) {
   i32 i;
   if (cutscene != NULL) {
@@ -1832,7 +1681,6 @@ struct CutsceneHolder_unk {
   int pad0;
   struct instnugcutscene_s *inst;
 };
-// GLOBAL: LEGOBATMAN 0x00aca83c
 extern f32 g_unk00aca83c;
 extern f32 g_unk00aca890;
 void SetUnk00a28cd0(i32 v);
@@ -1854,7 +1702,6 @@ struct Unk0061b460World {
 };
 struct WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
-// FUNCTION: LEGOBATMAN 0x0061b460
 i32 FUN_0061b460(i32 *key) {
   Unk0061b460List *list =
       ((Unk0061b460World * (*)()) WorldInfo_CurrentlyActive)()->list;
@@ -1880,7 +1727,6 @@ i32 FUN_0061b460(i32 *key) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0061b4d0
 static void SetStopCutFlags(CUTINFO *cut) {
   CUTSTOPGAME = 1;
   (*(void **)&g_unk00acb71c) = cut;
@@ -1894,24 +1740,20 @@ static void SetStopCutFlags(CUTINFO *cut) {
 
 void FUN_006d1200(struct CutEndInst_s *inst);
 
-// FUNCTION: LEGOBATMAN 0x0061b520
 void FUN_0061b520(CutsceneHolder_unk *h) {
   if (h != NULL) {
     FUN_006d1200((struct CutEndInst_s *)h->inst);
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0061b540
 void FUN_0061b540(CutsceneHolder_unk *h) {
   if (h != NULL) {
     instNuGCutSceneStop(h->inst);
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0061b560
 void Unk_0061b560(void) {}
 
-// FUNCTION: LEGOBATMAN 0x0061b570
 // from saga-pc legoapi/cutscenes.cpp
 void CutScenes_Stop(CUTSYS *system) {
   if (system == NULL) {
@@ -1926,7 +1768,6 @@ void CutScenes_Stop(CUTSYS *system) {
 }
 
 // from saga-pc legoapi/cutscenes.cpp
-// FUNCTION: LEGOBATMAN 0x0061b5b0
 void CutScenes_Destroy(CUTSYS *system) {
   i32 i;
   if (system == NULL) {
@@ -1951,16 +1792,13 @@ struct GIZMOSYS_s;
 void GizmoSysDraw(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time);
 extern f32 FRAMETIME;
 
-// GLOBAL: LEGOBATMAN 0x00aca56c
 extern char *g_unkaca56c;
 extern LEVELDATA_s *CREDITS_LDATA;
 i32 FUN_00648e40(u8 mask, i32 *total);
 
 extern LEVELDATA_s *TITLES_LDATA;
-// GLOBAL: LEGOBATMAN 0x00aca89c
 extern LEVELDATA *NewLData;
 
-// FUNCTION: LEGOBATMAN 0x0061b620
 i32 FUN_0061b620(char *a, char *b) {
   char *p = *(char **)(a + 0x12c);
   if (p != ((char *)TITLES_LDATA) && !(*(u32 *)(p + 0x64) & 0x1000400) &&
@@ -1983,7 +1821,6 @@ f32 *NuGCutLocatorCalcMtx(CUT_LOAD_LOCATOR *locator, f32 frame, NUMTX *matrix,
                           NUANIM_TIME2 *time);
 i32 Draw3DObjectMtx(struct WORLDINFO_s *world, i32 object_index, numtx_s *mtx);
 
-// FUNCTION: LEGOBATMAN 0x0061b690
 void LocatorFunction_Blaster(void *owner, void *system, void *instance,
                              CUT_LOAD_LOCATOR *locator, f32 frame,
                              NUMTX *parent, i32 unused) {
@@ -2030,7 +1867,6 @@ struct CutResetInstance {
   CutResetStates *character_instance; // 0xa4
 };
 
-// FUNCTION: LEGOBATMAN 0x0061b750
 void CutScene_ResetCharacters(CutResetInstance *instance) {
   CutResetSystem *system = instance->scene->character_system;
   CutResetStates *states = instance->character_instance;
@@ -2042,7 +1878,6 @@ void CutScene_ResetCharacters(CutResetInstance *instance) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0061b7a0
 static char *FUN_0061b7a0(char *obj) {
   char *p = *(char **)(obj + 0x130);
   i32 total;
@@ -2056,7 +1891,6 @@ void SetLevelLights(void *set, f32 scale);
 void NuGCutSceneSysRender(i32 paused);
 void FUN_006f04f0(nugscn_s *scene);
 
-// FUNCTION: LEGOBATMAN 0x0061b7f0
 void FUN_0061b7f0(char *w) {
   CutDrawWorld *world = (CutDrawWorld *)w;
   if (world->cutscene_sys == NULL || g_unk00acb7ac <= 0) {
@@ -2092,7 +1926,6 @@ void FUN_0061b7f0(char *w) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0061b920
 void CutScene_DrawGizmos(char *world) {
   GIZMOSYS_s *gizmo_sys;
   if (world != NULL && (gizmo_sys = *(GIZMOSYS_s **)(world + 0x2b0c)) != NULL &&
@@ -2121,21 +1954,17 @@ void CutScene_EvalCharacter(instnugcutscene_s *owner, void *load,
 void CutScene_Cb_0061b9d0(void *rigid, nuhspecial_s *instance, NUMTX *matrix);
 
 struct instnugcutscene_s;
-// GLOBAL: LEGOBATMAN 0x00ad7578
 extern volatile instnugcutscene_s *g_cutSceneLoadingInstance;
 void bgLoadStreamCutScene_0061b970(void *);
 void bgAckStreamCutScene_0061b960(void *);
 struct BGPROCREQ *bgPostRequest(void *fn, void *param, void *data, int size);
 void ListMoveAllToFront();
 
-// FUNCTION: LEGOBATMAN 0x0061b960
 void bgAckStreamCutScene_0061b960(void *param) { g_streamCutIssued_acb7fc = 0; }
 
-// GLOBAL: LEGOBATMAN 0x009d5844
 extern volatile i32 nuapi_forced_frame_time;
 void instNuGCutSceneServiceLoad(void);
 
-// FUNCTION: LEGOBATMAN 0x0061b970
 void bgLoadStreamCutScene_0061b970(void *param) {
   if (g_cutSceneLoadingInstance) {
     ((void (*)(char *))Unk_00618700)((char *)nuapi_forced_frame_time);
@@ -2143,7 +1972,6 @@ void bgLoadStreamCutScene_0061b970(void *param) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0061b990
 void CutScenes_BGLoadManager() {
   if (g_cutSceneLoadingInstance != 0 && g_streamCutIssued_acb7fc == 0) {
     g_streamCutIssued_acb7fc = 1;
@@ -2160,7 +1988,6 @@ struct Unk0061b9d0Surf {
   u32 pad8[5];
 };
 struct TERRSURFACE_s;
-// GLOBAL: LEGOBATMAN 0x009623b8
 extern TERRSURFACE_s SurfaceTypes[32];
 extern f32 g_unk009ca98c;
 struct CutLevelObject {
@@ -2183,7 +2010,6 @@ extern "C" void NuRndrStartReflectionRender(i32 value);
 extern "C" void NuRndrEndReflectionRender(void);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
-// FUNCTION: LEGOBATMAN 0x0061b9d0
 void CutScene_Cb_0061b9d0(void *rigid, nuhspecial_s *instance, NUMTX *matrix) {
   CutReflectWorld *world = (CutReflectWorld *)((Unk0061b460World * (*)())
                                                    WorldInfo_CurrentlyActive)();
@@ -2309,10 +2135,8 @@ struct CutDrawItem { // size 0x50
 struct CutDrawItemList {
   CutDrawItem *items;
 };
-// GLOBAL: LEGOBATMAN 0x00966470
 extern i32 g_unk00966470;
 struct SuitRouteList;
-// GLOBAL: LEGOBATMAN 0x00965a14
 extern SuitRouteList *g_itemTable;
 extern f32 g_unk00ad0c04;
 extern f32 g_unk00ad0c08;
@@ -2322,7 +2146,6 @@ extern i32 dco_id;
 extern f32 dco_reflectcoord;
 extern void *dco_gcdata;
 struct DcoModel;
-// GLOBAL: LEGOBATMAN 0x00ab058c
 extern DcoModel *dco_cmodel;
 extern i32 dco_reflectaxis;
 
@@ -2381,7 +2204,6 @@ i32 NuHGobjRndr(NUHGOBJ_EVAL *hierarchy, numtx_s *matrix, i32 count,
 void FUN_006d0ba0(instnugcutscene_s *, CutDrawLocatorSys *,
                   CutDrawLocatorInst *, CutDrawLocator *, f32, numtx_s *, i32);
 
-// FUNCTION: LEGOBATMAN 0x0061bb10
 void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
   f32 animation_start_frame = 1.0f;
   f32 reflection_height = 2000000.0f;
@@ -2891,7 +2713,6 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0061cc40
 void CutScenes_InitSystem(i32 system) {
   (*(i32 *)&CutSceneSys) = system;
   Unk_006c9050((i32)g_unk00963b88);
@@ -2924,7 +2745,6 @@ struct CSSubEntry {
   f32 fade;
 };
 
-// FUNCTION: LEGOBATMAN 0x0061cca0
 void CS_DrawSubtitles(void) {
   if ((CUTINFO_s *)(*(void **)&g_unk00acb71c) == NULL) {
     return;
@@ -2987,12 +2807,10 @@ struct CutFadeCut {
   f32 down;
 };
 
-// GLOBAL: LEGOBATMAN 0x00a97cf0
 struct numtl_s;
 extern numtl_s *g_unk00a97cf0;
 void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
 
-// FUNCTION: LEGOBATMAN 0x0061ce10
 void FUN_0061ce10(void *p) {
   struct {
     f32 value;
@@ -3065,7 +2883,6 @@ void FUN_0061ce10(void *p) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0061d160
 i32 CutScene_FindNameId(const char *name) {
   i32 i;
   for (i = 0; i < g_unk00acb7f8; i++) {
@@ -3089,7 +2906,6 @@ void NuFParDestroy(NUFPAR *parser);
 i32 FUN_00674860(const char *name);
 AREADATA *Area_FindByName(char *name, i32 *indexDest);
 
-// FUNCTION: LEGOBATMAN 0x0061d1b0
 void CutScenePlayer_Configure(char *file, VARIPTR *buffer, VARIPTR *end,
                               i16 *a4, i16 *a5, i16 *a6, i16 *a7, i16 *a8,
                               i16 *a9, i16 *a10) {
@@ -3214,19 +3030,16 @@ void CutScenePlayer_Configure(char *file, VARIPTR *buffer, VARIPTR *end,
 }
 
 // from saga-pc legoapi/cutscenes.cpp
-// FUNCTION: LEGOBATMAN 0x0061d710
 void CutScenePlayer_Reset(void) {
   if (CutScenePlayer != NULL) {
     CutScenePlayer->active = NULL;
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0061d730
 void *CutScenePlayer_Active_0061d730(void) {
   return (*(void **)&CutScenePlayer);
 }
 
-// FUNCTION: LEGOBATMAN 0x0061d740
 i32 CutScenePlayer_GetId_0061d740(void) {
   char *p = (char *)(*(void **)&CutScenePlayer);
   if (p) {
@@ -3236,7 +3049,6 @@ i32 CutScenePlayer_GetId_0061d740(void) {
 }
 
 // from saga-pc legoapi/cutscenes.cpp
-// FUNCTION: LEGOBATMAN 0x0061d760
 void *CutScenePlayer_Active(void) {
   return CutScenePlayer != NULL ? CutScenePlayer->active : NULL;
 }
@@ -3291,7 +3103,6 @@ extern AREASAVE_s *Game_AreaSave;
 extern i32 Game_100PercentComplete(void);
 int Episode_CountOpenAreas(struct EDATA_s *list, int *num_done);
 
-// FUNCTION: LEGOBATMAN 0x0061d770
 i32 FUN_0061d770(i32 index) {
   Unk61d8d0Table *t = (*(Unk61d8d0Table **)&CutScenePlayer);
   if (t != NULL && index >= 0 && index < t->count) {
@@ -3342,7 +3153,6 @@ i32 FUN_0061d770(i32 index) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0061d8d0
 i32 FUN_0061d8d0(i32 index) {
   Unk61d8d0Table *t = (*(Unk61d8d0Table **)&CutScenePlayer);
   if (t != NULL && index >= 0 && index < t->count) {
@@ -3373,7 +3183,6 @@ i32 FUN_0061d8d0(i32 index) {
 extern char **TTab;
 extern i16 *g_unk00a9581c;
 
-// FUNCTION: LEGOBATMAN 0x0061d990
 void CutScenePlayer_GetText(i32 id, char *title, char *subtitle, i32 mode) {
   char buf[0x40];
   if (CutScenePlayer == NULL) {
@@ -3481,7 +3290,6 @@ void CutScenePlayer_GetText(i32 id, char *title, char *subtitle, i32 mode) {
 }
 
 // from saga-pc legoapi/cutscenes.cpp
-// FUNCTION: LEGOBATMAN 0x0061dca0
 void CutScenePlayer_SetObjects(CUTINFO *owner) {
   // MATCH-EXCEPTION: owner->state_entries at each use; a local copy lets VC8
   // pack the end frame into the dead parameter slot.
@@ -3541,7 +3349,6 @@ struct NUHGOBJ_EVAL;
 NUHGOBJ_POI *NuHGobjGetPOI(NUHGOBJ_EVAL *object, u8 index);
 NUHGOBJ_EVAL *NuGHGRead(char *path, variptr_u *buf_, variptr_u end);
 
-// FUNCTION: LEGOBATMAN 0x0061dd40
 void CutScenes_LoadLevelCharacters(WORLDINFO_s *w, char *buffer, i32 *abort) {
   CutLCWorld *world = (CutLCWorld *)w;
   CutLCListEntry list[17];
@@ -3624,7 +3431,6 @@ struct CutsceneOwner_s {
 };
 void NuHGobjDestroy(void *p);
 
-// FUNCTION: LEGOBATMAN 0x0061e000
 i32 FUN_0061e000(CutsceneOwner_s *o, i32 id) {
   for (i32 i = 0; i < o->count; i++) {
     if (o->entries[i].id == id) {
@@ -3634,7 +3440,6 @@ i32 FUN_0061e000(CutsceneOwner_s *o, i32 id) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0061e040
 void FUN_0061e040(CutsceneOwner_s *o) {
   for (i32 i = 0; i < o->count; i++) {
     NuHGobjDestroy(o->entries[i].ptr);
@@ -3648,7 +3453,6 @@ void Unk_006cf0c0(struct instnugcutscene_s *p);
 void instNuGCutSceneStart(struct instnugcutscene_s *instance);
 void instNuGCutScenePause(struct instnugcutscene_s *cutscene, i32 paused);
 
-// FUNCTION: LEGOBATMAN 0x0061e080
 static i32 CutScene_Start(CutWorld *world, CUTINFO *cut) {
   if (cut == NULL || cut->instance == NULL ||
       CutScenePlayOncePrivate(world, cut) != 0) {
@@ -3728,7 +3532,6 @@ static i32 CutScene_Start(CutWorld *world, CUTINFO *cut) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0061e300
 void CutScenes_Start(CutWorld *world) {
   for (i32 i = 0; i < g_unk00acb7b4; ++i) {
     CutScene_Start(world, (CUTINFO *)g_unk00acb73c[i]);
@@ -3741,7 +3544,6 @@ void GameCam_Reset(GAMECAMERA_s *cam);
 
 extern i32 g_unk009c5a58;
 
-// FUNCTION: LEGOBATMAN 0x0061e350
 void CutScenes_Reset(CutWorld *world) {
   CutSceneRebindPlayerCharactersPrivate((CutRbSys *)world->cutscene_sys);
   g_unk00a97d4c = 0.0f;
@@ -3791,7 +3593,6 @@ void CutScenes_Reset(CutWorld *world) {
   g_unk00acb7b0 = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0061e4a0
 void FUN_0061e4a0() {
   if ((*(Unk61d8d0Table **)&CutScenePlayer) != NULL &&
       (*(Unk61d8d0Table **)&CutScenePlayer)->cur != NULL && NewLData != 0 &&
@@ -3819,13 +3620,11 @@ extern i32 g_unk0095f750;
 extern i32 g_unk00a28b4c;
 extern i32 NOMUSIC;
 extern i32 (*g_unk009441a0)(void);
-// GLOBAL: LEGOBATMAN 0x00aca8a0
 extern LEVELDATA *PrevLevelData;
 extern LEVELDATA_s *BatcaveLevelA;
 extern LEVELDATA_s *STATUS_LDATA;
 extern LEVELDATA_s *Chapter1IntroALevel;
 extern LEVELDATA_s *GothamStreetsIntroLevel;
-// GLOBAL: LEGOBATMAN 0x00aca568
 extern AREADATA *g_unk00aca568;
 extern i32 RenderHubFromCutscenePlayer;
 extern i32 SuperStory;
@@ -3850,7 +3649,6 @@ __inline i32 instNuGCutSceneIsPlaying(struct instnugcutscene_s *cutscene) {
   return (cutscene->flags88 & 2) != 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0061e550
 void CutScenes_Update(CutWorld *world, i32 arg) {
   i32 active[32];
   i32 i;

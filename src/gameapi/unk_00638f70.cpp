@@ -13,7 +13,6 @@
 #include "timer_unk.h"
 #include <string.h>
 
-// FUNCTION: LEGOBATMAN 0x00638f70
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 i32 NuFParGetLine(NUFPAR *parser);
@@ -26,7 +25,6 @@ i32 CharIDFromName(char *name);
 void NuFParDestroy(NUFPAR *parser);
 
 // from saga legoapi/characters/core/charplatforms.cpp
-// FUNCTION: LEGOBATMAN 0x00638f90
 void CharPlatforms_Configure(WORLDINFO_s *world, char *config) {
   world->char_platform_sys = NULL;
   if (world->current_gscn == NULL)
@@ -116,7 +114,6 @@ GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
                              i32 alive_only, i32 vehicle_only,
                              i32 non_level_only);
 
-// FUNCTION: LEGOBATMAN 0x00639100
 void FUN_00639100(Unk639100Sys *sys) {
   if (sys != 0) {
     Unk639100Obj *o = (Unk639100Obj *)Obj;
@@ -149,7 +146,6 @@ void FUN_00639100(Unk639100Sys *sys) {
 extern numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 extern void NuSpecialUpdate(nuhspecial_s *sp);
 
-// FUNCTION: LEGOBATMAN 0x006391b0
 void FUN_006391b0(Unk639100Sys *sys) {
   if (sys == 0) {
     return;
@@ -191,7 +187,6 @@ void FUN_006391b0(Unk639100Sys *sys) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006392e0
 GameObject_s *CharPlatform_FindObjFromPlatID(CharPlatformSys *sys,
                                              i32 plat_id) {
   if (sys == 0) {

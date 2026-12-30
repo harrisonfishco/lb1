@@ -18,34 +18,20 @@
 #include <stddef.h>
 #include <stdlib.h>
 
-// FUNCTION: LEGOBATMAN 0x005e2300
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x005e2320
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005e23c0
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005e23d0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// GLOBAL: LEGOBATMAN 0x00961714
 f32 g_unk00961714 = 2.0f;
-// GLOBAL: LEGOBATMAN 0x00961718
 i32 g_unk00961718 = 1;
-// GLOBAL: LEGOBATMAN 0x0096171c
 f32 g_unk0096171c = 0.02f;
-// GLOBAL: LEGOBATMAN 0x00961720
 f32 g_unk00961720 = 0.1f;
-// GLOBAL: LEGOBATMAN 0x00961724
 f32 g_unk00961724 = 2.0f;
-// GLOBAL: LEGOBATMAN 0x00961728
 f32 g_unk00961728 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x0096172c
 f32 g_unk0096172c = 0.4f;
-// GLOBAL: LEGOBATMAN 0x00961730
 i32 g_unk00961730 = 8;
-// GLOBAL: LEGOBATMAN 0x00ac74f4
 i32 (*ClimbCheckFn)(char *) = 0;
-// GLOBAL: LEGOBATMAN 0x00ac74f8
 f32 g_unk00ac74f8 = 0.0f;
 
 struct AIPATH_s;
@@ -61,11 +47,8 @@ struct ClimbObj_s {
   GAMEPAD_s *info; // 0x112c
 };
 
-// GLOBAL: LEGOBATMAN 0x009618a4
 extern i16 ClimbDefault;
-// GLOBAL: LEGOBATMAN 0x009618a8
 extern i16 ClimbAlt;
-// GLOBAL: LEGOBATMAN 0x009619a4
 extern i16 ClimbOverride;
 
 struct LedgeObj_s {
@@ -91,14 +74,10 @@ i32 RotDiff(u16 current, u16 target);
 f32 GameShadow(struct GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 flags);
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623b8
 extern struct TERRSURFACE_s SurfaceTypes[32];
-// GLOBAL: LEGOBATMAN 0x009f7a44
 extern "C" NUVEC ShadNorm;
-// GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 
-// FUNCTION: LEGOBATMAN 0x005e23f0
 static i32 LedgeTerrain_Attach(LedgeObj_s *object, u16 facing,
                                nuvec_s *position, u16 *wall_angle) {
   if (object->contact_count == 0)
@@ -132,25 +111,15 @@ static i32 LedgeTerrain_Attach(LedgeObj_s *object, u16 facing,
 
 struct ANIMPACKET_s;
 
-// GLOBAL: LEGOBATMAN 0x00960490
 extern i32 g_unk00960490;
-// GLOBAL: LEGOBATMAN 0x00960494
 extern i32 g_unk00960494;
-// GLOBAL: LEGOBATMAN 0x0096049c
 extern i32 g_unk0096049c;
-// GLOBAL: LEGOBATMAN 0x009618f4
 extern i16 g_unk009618f4;
-// GLOBAL: LEGOBATMAN 0x009618fc
 extern i16 g_unk009618fc;
-// GLOBAL: LEGOBATMAN 0x00961900
 extern i16 g_unk00961900;
-// GLOBAL: LEGOBATMAN 0x00961904
 extern i16 g_unk00961904;
-// GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 
 void GameObjectSetCanUse(GameObject_s *obj, void *user, u8 a, u8 b, f32 time);
@@ -164,7 +133,6 @@ u16 GamePad_InputAngle(GameObject_s *object, struct GAMEPAD_s *pad);
 f32 PushingTowardsAngle(u16 input_angle, u16 direction);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
-// FUNCTION: LEGOBATMAN 0x005e25e0
 void FUN_005e25e0(GameObject_s *object) {
   nuvec_s position;
   u16 wall_angle;
@@ -325,7 +293,6 @@ struct Unk005e2c60Obj {
   f32 f1440, f1444, f1448;
 };
 
-// FUNCTION: LEGOBATMAN 0x005e2c60
 i32 FUN_005e2c60(Unk005e2c60Obj *o) {
   o->f1440 = (NuSinApprox(o->angle) * g_unk0096171c + o->f94c - o->f190) * 10.0;
   o->f1448 = (NuCosApprox(o->angle) * g_unk0096171c + o->f954 - o->f198) * 10.0;
@@ -333,7 +300,6 @@ i32 FUN_005e2c60(Unk005e2c60Obj *o) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e2ce0
 i32 ClimbType_Allowed(void *obj, u32 type) {
   if (type <= 0x1f && (ClimbTypes[type].flags & 0x10000)) {
     if (type == 5) {
@@ -347,7 +313,6 @@ i32 ClimbType_Allowed(void *obj, u32 type) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e2d30
 void ClimbObj_SelectAnim(ClimbObj_s *obj) {
   i16 v;
   obj->s9d0 = ClimbDefault;
@@ -379,7 +344,6 @@ struct RotSeekView {
   u8 b15c2;
 };
 
-// FUNCTION: LEGOBATMAN 0x005e2d80
 void SeekRotToFacing(RotSeekView *o) {
   o->b15c2 = 0;
   o->r244 = SeekRot(o->r244, 0xc000 - o->f9c8, 6.0f);
@@ -416,7 +380,6 @@ struct Unk5e2de0B {
   f32 pos[20][16];
 };
 
-// FUNCTION: LEGOBATMAN 0x005e2de0
 void FUN_005e2de0(Unk5e2de0A *a, Unk5e2de0B *b, f32 rate) {
   f32 t = FRAMETIME / (f64)(1.0f / 60.0f);
   if (NuRandFloat() < t * rate) {
@@ -459,12 +422,9 @@ void InitSplinePosition(SPLINEPOS_s *pos, struct nugspline_s *spline, f32 d,
 void MoveSplinePosition(SPLINEPOS_s *pos, f32 d);
 f32 NuVecMag(nuvec_s *v);
 extern i32 g_unk0096664c;
-// GLOBAL: LEGOBATMAN 0x00ad1fdc
 extern i32 g_unk00ad1fdc;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
-// FUNCTION: LEGOBATMAN 0x005e2e90
 void FUN_005e2e90(Unk5e2e90World *w) {
   f32 rate = FRAMETIME / (f64)(1.0f / 60.0f);
   i32 i;
@@ -526,7 +486,6 @@ struct Unk5e30f0World {
   i32 tblcount;      // 0x53a8
 };
 
-// FUNCTION: LEGOBATMAN 0x005e30f0
 void FUN_005e30f0(Unk5e30f0World *w, u32 *mem, void **unused) {
   f32 buf[384];
   SPLINEPOS_s pos;
@@ -608,12 +567,9 @@ f32 NuFmax(f32 a, f32 b);
 f32 NuFmin(f32 a, f32 b);
 void ConstantRumble(GameObject_s *obj, f32 a, f32 b);
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOBATMAN 0x00acb714
 extern i32 CUTSTOPGAME;
-// GLOBAL: LEGOBATMAN 0x00960494
 extern i32 g_unk00960494;
 
-// FUNCTION: LEGOBATMAN 0x005e3410
 void FUN_005e3410(Unk5e30f0World *w) {
   f32 rate = FRAMETIME / (1.0f / 60.0f);
   nuvec_s tmp;
@@ -662,24 +618,20 @@ void FUN_005e3410(Unk5e30f0World *w) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005e36d0
 void SeekRotToBack(RotSeekView *o) {
   o->b15c2 = 0;
   o->r244 = SeekRot(o->r244, 0x8000 - o->f9c8, 6.0f);
   o->r248 = SeekRot(o->r248, 0, 10.0f);
 }
 
-// FUNCTION: LEGOBATMAN 0x005e3730
 void Unk_AdjustVec_005e3730(char *obj, nuvec_s *vec) {
   NuVecScale(vec, (nuvec_s *)(obj + 0x94c), g_unk00ac74f8);
   NuVecAdd(vec, vec, (nuvec_s *)(obj + 0x958));
   NuVecSub(vec, vec, (nuvec_s *)(obj + 0x5c));
 }
 
-// GLOBAL: LEGOBATMAN 0x00ad0c08
 extern f32 g_unk00ad0c08;
 
-// FUNCTION: LEGOBATMAN 0x005e3770
 void Unk_AdjustVec_005e3770(char *obj, nuvec_s *vec) {
   NuVecScale(vec, (nuvec_s *)(obj + 0x94c), g_unk00ad0c08);
   NuVecAdd(vec, vec, (nuvec_s *)(obj + 0x958));
@@ -688,7 +640,6 @@ void Unk_AdjustVec_005e3770(char *obj, nuvec_s *vec) {
 
 extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
-// FUNCTION: LEGOBATMAN 0x005e37b0
 static i32 Climb_RayCheck_005e37b0(char *obj, i32 type) {
   nuvec_s a;
   nuvec_s b;
@@ -705,28 +656,17 @@ static i32 Climb_RayCheck_005e37b0(char *obj, i32 type) {
   return 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x00960574
 extern i32 g_unk00960574;
-// GLOBAL: LEGOBATMAN 0x0096049c
 extern i32 g_unk0096049c;
-// GLOBAL: LEGOBATMAN 0x009604a4
 extern i32 g_unk009604a4;
-// GLOBAL: LEGOBATMAN 0x00960478
 extern i32 g_unk00960478;
-// GLOBAL: LEGOBATMAN 0x00961910
 extern i16 g_unk00961910;
-// GLOBAL: LEGOBATMAN 0x00961914
 extern i16 g_unk00961914;
-// GLOBAL: LEGOBATMAN 0x00961918
 extern i16 g_unk00961918;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00960894
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
-// GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728;
 struct GameObject_s;
 struct WORLDINFO_s;
@@ -742,7 +682,6 @@ void *FUN_0065f4b0(char *ctx, nuvec_s *pos, f32 *outDist, nuvec_s *outPt,
                    i32 mode, void **outEntry);
 i32 ClimbType_Allowed(void *obj, u32 type);
 
-// FUNCTION: LEGOBATMAN 0x005e3850
 void FUN_005e3850(GameObject_s *o) {
   i32 ok;
   i32 type;
@@ -993,15 +932,10 @@ struct Unk5e4790Anims {
 f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out, i32 *a, i32 *b, f32 *c,
                  f32 *d, f32 *e);
 i32 Cheat_IsOn(CHEAT_s *cheat);
-// GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[71];
-// GLOBAL: LEGOBATMAN 0x00960b04
 extern i32 g_unk00960b04;
-// GLOBAL: LEGOBATMAN 0x0096190c
 extern i16 g_unk0096190c;
-// GLOBAL: LEGOBATMAN 0x0096191c
 extern i16 g_unk0096191c;
-// GLOBAL: LEGOBATMAN 0x00961920
 extern i16 g_unk00961920;
 
 f32 PushingTowardsAngle(u16 input_angle, u16 direction);
@@ -1014,7 +948,6 @@ float NuFmod(float a, float b);
 #define UNK005E4080_PULL 3.0f
 #endif
 
-// FUNCTION: LEGOBATMAN 0x005e4080
 i32 FUN_005e4080(GameObject_s *o, u16 input) {
   f32 speed;
   f32 pa;
@@ -1099,12 +1032,9 @@ i32 FUN_005e4080(GameObject_s *o, u16 input) {
   return 1;
 }
 
-// GLOBAL: LEGOBATMAN 0x00960498
 extern i32 g_unk00960498;
-// GLOBAL: LEGOBATMAN 0x00961908
 extern i16 g_unk00961908;
 
-// FUNCTION: LEGOBATMAN 0x005e4500
 void FUN_005e4500(GameObject_s *o) {
   if (g_unk00960498 == -1)
     return;
@@ -1165,7 +1095,6 @@ void FUN_005e4500(GameObject_s *o) {
     o->p1578 = entry;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e4790
 i32 Unk_ClimbVelocity_005e4790(Unk5e4790Obj *o) {
   f32 speed;
   nuvec_s hit, d, e;
@@ -1205,7 +1134,6 @@ i32 Unk_ClimbVelocity_005e4790(Unk5e4790Obj *o) {
 }
 
 // from saga-pc legoapi/climbing.cpp
-// FUNCTION: LEGOBATMAN 0x005e4980
 void *CreateClimbObjectSys(VARIPTR *buffer, VARIPTR *end, i32 count) {
   CLIMB_SYSTEM *system = NULL;
   if (count != 0) {
@@ -1240,7 +1168,6 @@ struct World005e4c60 {
 };
 extern "C" NUVEC ShadNorm;
 
-// FUNCTION: LEGOBATMAN 0x005e49d0
 void ClimbObject_FindNormal(climb_slot_s *object) {
   char *p = (char *)object;
   u8 *info = *(u8 **)(p + 0x14);
@@ -1302,12 +1229,9 @@ struct Unk5e4b30World {
   char pad2bfc[0x478c - 0x2bfc];
   Unk5e4b30Buf *buf;
 };
-// GLOBAL: LEGOBATMAN 0x00ab07f8
 extern u32 LEGO_AIPATHCNX_VARIANT_FLAG0;
-// GLOBAL: LEGOBATMAN 0x00ab07fc
 extern u32 LEGO_AIPATHCNX_VARIANT_FLAG1;
 
-// FUNCTION: LEGOBATMAN 0x005e4b30
 void FUN_005e4b30(Unk5e4b30World *w) {
   if (w && w->sys && w->sys->list && w->buf) {
     w->buf->count = 0;
@@ -1332,7 +1256,6 @@ void FUN_005e4b30(Unk5e4b30World *w) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005e4c60
 void AddClimbHelper(WORLDINFO_s *world_, AIPATHCNX_s *connection,
                     struct AILOCATOR_s *locator) {
   World005e4c60 *world = (World005e4c60 *)world_;
@@ -1365,7 +1288,6 @@ void AddClimbHelper(WORLDINFO_s *world_, AIPATHCNX_s *connection,
 }
 
 // from saga-pc legoapi/climbing.cpp
-// FUNCTION: LEGOBATMAN 0x005e4d50
 CLIMB_SLOT *FindClimbObject(CLIMB_SYSTEM *system, AIPATHCNX_s *connection) {
   i32 index;
   CLIMB_SLOT *object;
@@ -1391,29 +1313,16 @@ CLIMB_SLOT *FindClimbObject(CLIMB_SYSTEM *system, AIPATHCNX_s *connection) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e4dc0
 void Unk_005e4dc0(void) {}
-// GLOBAL: LEGOBATMAN 0x009618a4
 extern i16 ClimbDefault;
-// GLOBAL: LEGOBATMAN 0x009618f4
 extern i16 g_unk009618f4;
-// GLOBAL: LEGOBATMAN 0x009618fc
 extern i16 g_unk009618fc;
-// GLOBAL: LEGOBATMAN 0x00961900
 extern i16 g_unk00961900;
-// GLOBAL: LEGOBATMAN 0x00961904
 extern i16 g_unk00961904;
-// GLOBAL: LEGOBATMAN 0x00961908
 extern i16 g_unk00961908;
-// GLOBAL: LEGOBATMAN 0x0096190c
 extern i16 g_unk0096190c;
-// GLOBAL: LEGOBATMAN 0x00961910
 extern i16 g_unk00961910;
-// GLOBAL: LEGOBATMAN 0x00961914
 extern i16 g_unk00961914;
-// GLOBAL: LEGOBATMAN 0x00961918
 extern i16 g_unk00961918;
-// GLOBAL: LEGOBATMAN 0x0096191c
 extern i16 g_unk0096191c;
-// GLOBAL: LEGOBATMAN 0x00961920
 extern i16 g_unk00961920;

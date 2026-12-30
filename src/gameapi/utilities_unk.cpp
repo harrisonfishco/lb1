@@ -65,88 +65,50 @@ struct NURAND_s {
 };
 struct OPTIONSSAVE_s;
 
-// GLOBAL: LEGOBATMAN 0x0095fd14
 nuvec_s v100 = {1.0f};
-// GLOBAL: LEGOBATMAN 0x0095fd20
 nuvec_s v010 = {0.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x0095fd2c
 nuvec_s v001 = {0.0f, 0.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x0095fd38
 nuvec_s g_unk0095fd38 = {1.0f, 1.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x0095fd44
 u32 LAYER_HOVERIGNORE = 0xffffffff;
 // annotated in batman/aiactions_unk.cpp (0x00ad68ec)
-// GLOBAL: LEGOBATMAN 0x0095fd48
 u64 CharacterMaskAll = 18446744073709551615ll;
-// GLOBAL: LEGOBATMAN 0x0095fd58
 NURAND_s GAMERAND = {0x1f3ad27f};
-// GLOBAL: LEGOBATMAN 0x0095fd5c
 i32 qseed = 0x3039;
-// GLOBAL: LEGOBATMAN 0x0095fd60
 i32 dco_id = -1;
-// GLOBAL: LEGOBATMAN 0x0095fd64
 f32 dco_reflectcoord = 2000000.0f;
-// GLOBAL: LEGOBATMAN 0x0095fd6c
 static FLOORTARGET FloorTarget = {{}, 0.5f};
-// GLOBAL: LEGOBATMAN 0x0095fe40
 i32 g_unk0095fe40 = 3;
-// GLOBAL: LEGOBATMAN 0x0095fe44
 f32 g_unk0095fe44 = 0.5f;
-// GLOBAL: LEGOBATMAN 0x00aa0558
 i32 i_temp_xrot = 0;
-// GLOBAL: LEGOBATMAN 0x00aa055c
 i16 temp_zrot = 0;
 // Batman keeps these as i_temp_xrot, temp_zrot, temp_xrot; saga-pc's TCS order
 // is x then z, so pairing its names by address is off by a slot.
-// GLOBAL: LEGOBATMAN 0x00aa0560
 u16 temp_xrot = 0;
-// GLOBAL: LEGOBATMAN 0x00aa0568
 char ConfigBuffer[65536] = {0};
-// GLOBAL: LEGOBATMAN 0x00ab0568
 u16 temp_yrot = 0;
-// GLOBAL: LEGOBATMAN 0x00ab056c
 nuvec_s v000 = {0};
-// GLOBAL: LEGOBATMAN 0x00ab0578
 OPTIONSSAVE_s *Game_OptionsSave = 0;
-// GLOBAL: LEGOBATMAN 0x00ab057c
 APIDEBRISSYS_s *perm_debrissys = 0;
 // Saga's name; the Mac target is the static MatrixReflection_CanOverride(),
 // which takes no arguments.
-// GLOBAL: LEGOBATMAN 0x00ab0580
 i32 (*MatrixReflection_CanOverrideFn)(void) = 0;
-// GLOBAL: LEGOBATMAN 0x00ab0584
 i32 texanimbits = 0;
-// GLOBAL: LEGOBATMAN 0x00ab0588
 void *dco_gcdata = 0;
-// GLOBAL: LEGOBATMAN 0x00ab058c
 DcoModel *dco_cmodel = 0;
-// GLOBAL: LEGOBATMAN 0x00ab0590
 i32 dco_reflectaxis = 0;
-// GLOBAL: LEGOBATMAN 0x00ab0594
 u16 dco_prerotatez = 0;
-// GLOBAL: LEGOBATMAN 0x00ab0598
 i32 dco_locatorposonly = 0;
-// GLOBAL: LEGOBATMAN 0x00ab059c
 i32 dco_normalize = 0;
-// GLOBAL: LEGOBATMAN 0x00ab05a0
 i32 DisguiseAdjustFn = 0;
-// GLOBAL: LEGOBATMAN 0x00ab05a4
 USEFULMTL_s *SolidMtl = 0;
-// GLOBAL: LEGOBATMAN 0x00ab05a8
 USEFULMTL_s *SolidMtl3D = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x005adfa0
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x005adfc0
 static f32 NuFdiv(f32 a, f32 b);
-// FUNCTION: LEGOBATMAN 0x005ae000
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005ae0a0
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005ae0b0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x005ae0d0
 static void NuMtxCopyInline(f32 *dst, f32 *src);
 
 struct Unk005ae130Vec4 {
@@ -154,7 +116,6 @@ struct Unk005ae130Vec4 {
   Unk005ae130Vec4 &SetPoint(const NUVEC *v);
 };
 
-// FUNCTION: LEGOBATMAN 0x005ae130
 Unk005ae130Vec4 &Unk005ae130Vec4::SetPoint(const NUVEC *v) {
   f32 new_y = v->y;
   f32 new_z = v->z;
@@ -166,14 +127,12 @@ Unk005ae130Vec4 &Unk005ae130Vec4::SetPoint(const NUVEC *v) {
 }
 
 // from saga legoapi/core/input/qrand.cpp
-// FUNCTION: LEGOBATMAN 0x005ae160
 i32 qrand(void) {
   qseed = qseed * 0x24cd + 1 & 0xffff;
 
   return qseed;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ae180
 i32 getqseed(void) { return qseed; }
 
 struct NURAND;
@@ -187,7 +146,6 @@ void NuRandSetSeed(NURAND *rand, int seed);
 void NuPartSetSeed(u32 seed);
 
 // from saga legoapi/misc/utilities.cpp (srand48 on PC is srand)
-// FUNCTION: LEGOBATMAN 0x005ae190
 void ResetSeeds(void) {
   srand(0);
   qseed = 0x3039;
@@ -199,7 +157,6 @@ void ResetSeeds(void) {
 }
 
 // from saga legoapi/characters/motion/move.cpp
-// FUNCTION: LEGOBATMAN 0x005ae1d0
 float SeekLinearF(float current, float target, float step) {
   if (current > target) {
     current -= step;
@@ -215,10 +172,8 @@ float SeekLinearF(float current, float target, float step) {
   return current;
 }
 
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
-// FUNCTION: LEGOBATMAN 0x005ae240
 f32 SeekValF(f32 current, f32 target, f32 rate) {
   rate = FRAMETIME * rate;
   if (rate > 1.0f)
@@ -227,7 +182,6 @@ f32 SeekValF(f32 current, f32 target, f32 rate) {
   return rate;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ae280
 void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, f32 rate) {
   rate = FRAMETIME * rate;
   if (rate > 1.0f)
@@ -237,7 +191,6 @@ void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, f32 rate) {
   result->z = current->z + (target->z - current->z) * rate;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ae2e0
 void CapVec(nuvec_s *input, float maximum, nuvec_s *output) {
   f32 length_squared =
       input->x * input->x + input->y * input->y + input->z * input->z;
@@ -249,7 +202,6 @@ void CapVec(nuvec_s *input, float maximum, nuvec_s *output) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005ae370
 i32 SphereSphereOverlap(NUVEC *a, f32 radius_a, NUVEC *b, f32 radius_b) {
   f32 x = b->x - a->x;
   f32 y = b->y - a->y;
@@ -258,7 +210,6 @@ i32 SphereSphereOverlap(NUVEC *a, f32 radius_a, NUVEC *b, f32 radius_b) {
   return x * x + y * y + z * z <= radius * radius;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ae3e0
 i32 SphereSphereOverlapScaleY(nuvec_s *position_a, float radius_a,
                               float y_radius_a, nuvec_s *position_b,
                               float radius_b, float y_radius_b) {
@@ -272,7 +223,6 @@ i32 SphereSphereOverlapScaleY(nuvec_s *position_a, float radius_a,
   return dx * dx + dy * dy + dz * dz <= radius * radius;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ae490
 i32 OnOrInsidePlane(nuvec_s *point, nuvec_s *plane_point, nuvec_s *plane_normal,
                     nuvec_s *corrected_point, float normal_offset,
                     float *distance_out) {
@@ -300,7 +250,6 @@ i32 OnOrInsidePlane(nuvec_s *point, nuvec_s *plane_point, nuvec_s *plane_normal,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ae580
 i32 OnOrOutsidePlane(nuvec_s *point, nuvec_s *plane_point, nuvec_s *normal) {
   return (point->x - plane_point->x) * normal->x +
              (point->y - plane_point->y) * normal->y +
@@ -308,7 +257,6 @@ i32 OnOrOutsidePlane(nuvec_s *point, nuvec_s *plane_point, nuvec_s *normal) {
          0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ae5c0
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation) {
   u16 x_angle = NuAtan2D(normal->z, normal->y);
   if (x_rotation != 0) {
@@ -327,7 +275,6 @@ void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation) {
 
 // name is a Mac pairing hint (order): verify
 // from saga legoapi/misc/utilities.cpp
-// FUNCTION: LEGOBATMAN 0x005ae640
 void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation) {
   temp_yrot = NuAtan2D(direction->x, direction->z);
   if (y_rotation != NULL)
@@ -339,7 +286,6 @@ void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation) {
     *x_rotation = temp_xrot;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ae6c0
 void GetRotationAngles(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation) {
   NUVEC rotated;
   NUVEC copy = *direction;
@@ -350,7 +296,6 @@ void GetRotationAngles(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation) {
 }
 
 // from saga legoapi/misc/utilities.cpp
-// FUNCTION: LEGOBATMAN 0x005ae740
 i32 RotDiff(u16 current, u16 target) {
   i32 difference = static_cast<u32>(target) - static_cast<u32>(current);
   if (difference > 0x8000) {
@@ -361,7 +306,6 @@ i32 RotDiff(u16 current, u16 target) {
   return difference;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ae770
 u16 SeekRot(u16 current, u16 target, f32 rate) {
   rate = FRAMETIME * rate;
   if (rate > 1.0f)
@@ -369,7 +313,6 @@ u16 SeekRot(u16 current, u16 target, f32 rate) {
   return (u16)(current + RotDiff(current, target) * rate);
 }
 
-// FUNCTION: LEGOBATMAN 0x005ae800
 u16 TurnRot(u16 current, u16 target, i32 rate, i32 *difference) {
   if (target == current)
     return target;
@@ -389,7 +332,6 @@ u16 TurnRot(u16 current, u16 target, i32 rate, i32 *difference) {
   return current - step;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ae880
 u16 TurnRotClockwise(u16 current, u16 target, i32 rate) {
   if (target == current)
     return target;
@@ -406,7 +348,6 @@ u16 TurnRotClockwise(u16 current, u16 target, i32 rate) {
   return to;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ae8e0
 u16 TurnRotAntiClockwise(u16 current, u16 target, i32 rate) {
   if (target == current)
     return target;
@@ -423,7 +364,6 @@ u16 TurnRotAntiClockwise(u16 current, u16 target, i32 rate) {
   return from - step;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ae950
 f32 PushingTowardsAngle(u16 input_angle, u16 direction) {
   NUVEC input, target;
   NuVecRotateY(&input, &v001, input_angle);
@@ -431,7 +371,6 @@ f32 PushingTowardsAngle(u16 input_angle, u16 direction) {
   return input.x * target.x + input.z * target.z;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ae9a0
 void AnglesBetweenPoints(nuvec_s *from, nuvec_s *to, u16 *vertical,
                          u16 *horizontal) {
   f32 x = to->x - from->x;
@@ -441,7 +380,6 @@ void AnglesBetweenPoints(nuvec_s *from, nuvec_s *to, u16 *vertical,
   *horizontal = NuAtan2D(x, z);
 }
 
-// FUNCTION: LEGOBATMAN 0x005aea20
 i32 RotatingSameDirection(u16 a, u16 b, u16 c) {
   NUVEC va = v100;
   NuVecRotateY(&va, &va, a);
@@ -457,7 +395,6 @@ i32 RotatingSameDirection(u16 a, u16 b, u16 c) {
          (cross_b.y >= 0.0f && cross_c.y >= 0.0f);
 }
 
-// FUNCTION: LEGOBATMAN 0x005aeb30
 void CalculateInterceptVector(NUVEC *origin, NUVEC *target, NUVEC *velocity,
                               f32 speed, NUVEC *direction, NUVEC *intercept) {
   NUVEC prediction = *target;
@@ -471,7 +408,6 @@ void CalculateInterceptVector(NUVEC *origin, NUVEC *target, NUVEC *velocity,
     *intercept = prediction;
 }
 
-// FUNCTION: LEGOBATMAN 0x005aec10
 void RotateGameMatrix(numtx_s *matrix, i32 order, u16 x, u16 y, u16 z) {
   switch (order) {
   case 0:
@@ -509,7 +445,6 @@ void RotateGameMatrix(numtx_s *matrix, i32 order, u16 x, u16 y, u16 z) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005aed70
 i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
                      numtx_s *result) {
   switch (axis) {
@@ -544,7 +479,6 @@ i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005aee80
 i32 MatrixReflectionVU0_AXISY(numtx_s *matrix, f32 plane, f32 override_plane,
                               numtx_s *result) {
   if (override_plane != 2000000.0f && (MatrixReflection_CanOverrideFn == NULL ||
@@ -561,7 +495,6 @@ i32 MatrixReflectionVU0_AXISY(numtx_s *matrix, f32 plane, f32 override_plane,
 
 // No caller found and no Mac counterpart: seeks the three rotation rows of
 // `result` from `current` towards `target`, then renormalises them.
-// FUNCTION: LEGOBATMAN 0x005aeef0
 void SeekMtxUnk005aeef0(numtx_s *result, numtx_s *current, numtx_s *target,
                         f32 rate) {
   SeekVec((NUVEC *)&result->m00, (NUVEC *)&current->m00, (NUVEC *)&target->m00,
@@ -578,7 +511,6 @@ void SeekMtxUnk005aeef0(numtx_s *result, numtx_s *current, numtx_s *target,
 void NuMtxToQuat(numtx_s *m, nuquat_s *q);
 void NuQuatSlerp(nuquat_s *out, nuquat_s *from, nuquat_s *to, f32 t);
 void NuQuatToMtx(nuquat_s *quat, numtx_s *out);
-// FUNCTION: LEGOBATMAN 0x005aef70
 void QuatInterpolateRotationMatrix(NUMTX *result, NUMTX *first, NUMTX *second,
                                    f32 fraction) {
   NUQUAT a, b, interpolated;
@@ -588,14 +520,12 @@ void QuatInterpolateRotationMatrix(NUMTX *result, NUMTX *first, NUMTX *second,
   NuQuatToMtx(&interpolated, result);
 }
 
-// GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 
 extern "C" void PlatOnOff(i32 index, i32 enabled);
 extern "C" f32 NewShadowEx(nuvec_s *position, f32 unk, f32 height_above,
                            f32 height_below, i32 terrain_mask);
 
-// FUNCTION: LEGOBATMAN 0x005aefd0
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask) {
   i32 disabled_platforms[16];
@@ -634,10 +564,8 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
   return shadow_height;
 }
 
-// GLOBAL: LEGOBATMAN 0x00a96128
 extern NUCAMERA *pNuCam;
 
-// FUNCTION: LEGOBATMAN 0x005af110
 f32 BlobShadowFade(NUVEC *position, f32 fade_start, f32 fade_end, f32 alpha) {
   if (alpha <= 0.0f) {
     return 0.0f;
@@ -660,7 +588,6 @@ f32 BlobShadowFade(NUVEC *position, f32 fade_start, f32 fade_end, f32 alpha) {
 }
 
 // from saga-pc legoapi/utilities.cpp
-// FUNCTION: LEGOBATMAN 0x005af1d0
 static void SplinePointAngles(nugspline_s *spline, i32 index, i32 looping,
                               u16 *pitch, u16 *angle) {
   NUVEC *current;
@@ -710,7 +637,6 @@ static void SplinePointAngles(nugspline_s *spline, i32 index, i32 looping,
 }
 
 // from saga-pc legoapi/utilities.cpp
-// FUNCTION: LEGOBATMAN 0x005af300
 void PointAlongSpline(nugspline_s *spline, f32 along, NUVEC *position,
                       u16 *angle, u16 *pitch, i32 looping) {
   u32 extent;
@@ -778,7 +704,6 @@ void PointAlongSpline(nugspline_s *spline, f32 along, NUVEC *position,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005af530
 f32 SplineLength(nugspline_s *spline, i32 closed) {
   if (spline == NULL)
     return 0.0f;
@@ -798,13 +723,11 @@ f32 SplineLength(nugspline_s *spline, i32 closed) {
   return length;
 }
 
-// FUNCTION: LEGOBATMAN 0x005af5d0
 i32 InsideLineXZ(f32 x, f32 z, f32 x0, f32 z0, f32 x1, f32 z1) {
   return (x - x0) * (z1 - z0) + (z - z0) * (x0 - x1) >= 0.0f;
 }
 
 // from saga-pc legoapi/utilities.cpp
-// FUNCTION: LEGOBATMAN 0x005af620
 i32 LineCrossedXZ(f32 ax, f32 az, f32 bx, f32 bz, f32 cx, f32 cz, f32 dx,
                   f32 dz) {
   i32 result;
@@ -821,7 +744,6 @@ i32 LineCrossedXZ(f32 ax, f32 az, f32 bx, f32 bz, f32 cx, f32 cz, f32 dx,
   return result;
 }
 
-// FUNCTION: LEGOBATMAN 0x005af700
 f32 RatioAlongLineXZ(nuvec_s *point, nuvec_s *start, nuvec_s *end) {
   f32 dx = end->x - start->x;
   f32 dz = end->z - start->z;
@@ -837,14 +759,12 @@ f32 RatioAlongLineXZ(nuvec_s *point, nuvec_s *start, nuvec_s *end) {
   return along / length;
 }
 
-// FUNCTION: LEGOBATMAN 0x005af7e0
 f32 DistanceToLineXZ(NUVEC *position, NUVEC *first, NUVEC *second) {
   u16 angle = -NuAtan2D(second->x - first->x, second->z - first->z);
   return NuFabs((position->x - first->x) * NuCosApprox(angle) +
                 (position->z - first->z) * NuSinApprox(angle));
 }
 
-// FUNCTION: LEGOBATMAN 0x005af870
 f32 RatioBetweenEdgesXZ(nuvec_s *point, nuvec_s *edge_a0, nuvec_s *edge_a1,
                         nuvec_s *edge_b0, nuvec_s *edge_b1) {
   f32 distance_a = DistanceToLineXZ(point, edge_a0, edge_a1);
@@ -853,7 +773,6 @@ f32 RatioBetweenEdgesXZ(nuvec_s *point, nuvec_s *edge_a0, nuvec_s *edge_a1,
 }
 
 // from saga-pc legoapi/utilities.cpp
-// FUNCTION: LEGOBATMAN 0x005af8c0
 i32 LineIntersectXY(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, NUVEC *first,
                     NUVEC *second) {
   f32 t_numerator =
@@ -890,7 +809,6 @@ i32 LineIntersectXY(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, NUVEC *first,
 extern "C" f32 NuFsign(f32 value);
 
 // from saga-pc legoapi/utilities.cpp
-// FUNCTION: LEGOBATMAN 0x005afa40
 i32 XZLinesIntersect(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, float *first,
                      float *second) {
   i32 angle;
@@ -925,7 +843,6 @@ i32 XZLinesIntersect(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, float *first,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005afc40
 static f32 XZPointToSegment(NUVEC *point, f32 *fraction, NUVEC *start,
                             NUVEC *end, f32 length) {
   if (point->z < 0.0f) {
@@ -941,7 +858,6 @@ static f32 XZPointToSegment(NUVEC *point, f32 *fraction, NUVEC *start,
 }
 
 // from saga-pc legoapi/utilities.cpp
-// FUNCTION: LEGOBATMAN 0x005afcb0
 f32 XZLinesClosest(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, f32 *first,
                    f32 *second) {
   i32 angle;
@@ -1006,7 +922,6 @@ f32 XZLinesClosest(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, f32 *first,
 }
 
 // from saga legoapi/misc/utilities.cpp
-// FUNCTION: LEGOBATMAN 0x005b0000
 i32 LineIntersectSphere(NUVEC *origin, NUVEC *direction, NUVEC *center,
                         f32 radius_squared, f32 *distance_squared) {
   NUVEC v;
@@ -1030,7 +945,6 @@ i32 LineIntersectSphere(NUVEC *origin, NUVEC *direction, NUVEC *center,
 // name is a Mac pairing hint (order): verify
 // from saga legoapi/misc/utilities.cpp
 // from saga-pc legoapi/utilities.cpp
-// FUNCTION: LEGOBATMAN 0x005b00d0
 i32 LineIntersectCircle(NUVEC *origin, NUVEC *direction, NUVEC *center,
                         f32 radius_squared) {
   NUVEC delta;
@@ -1056,7 +970,6 @@ i32 LineIntersectCircle(NUVEC *origin, NUVEC *direction, NUVEC *center,
 f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 
 // from saga-pc legoapi/utilities.cpp
-// FUNCTION: LEGOBATMAN 0x005b0170
 void MoveSplinePosition(SPLINEPOS_s *position, f32 distance) {
   i32 points;
   NUVEC offset;
@@ -1174,7 +1087,6 @@ f32 XZLinesClosest(NUVEC *a0, NUVEC *a1, NUVEC *b0, NUVEC *b1, f32 *ta,
                    f32 *tb);
 
 // Nearest control point of a spline to a position.
-// FUNCTION: LEGOBATMAN 0x005b0510
 void Unk005b0510(nuvec_s *origin, SPLINEPOS_s *result, nugspline_s *spline,
                  i32 looping, i16 first_point, i16 last_point) {
   f32 nearest = 1e9f;
@@ -1233,7 +1145,6 @@ void Unk005b0510(nuvec_s *origin, SPLINEPOS_s *result, nugspline_s *spline,
       (logical_count - 1);
 }
 
-// FUNCTION: LEGOBATMAN 0x005b0690
 void GetNearestSplinePos(nugspline_s *sa, i32 loop_a, SPLINEPOS_s *pa,
                          nugspline_s *sb, i32 loop_b, SPLINEPOS_s *pb) {
   f32 closest = 1e9f;
@@ -1303,7 +1214,6 @@ void GetNearestSplinePos(nugspline_s *sa, i32 loop_a, SPLINEPOS_s *pa,
   MoveSplinePosition(pb, 1e-5f);
 }
 
-// FUNCTION: LEGOBATMAN 0x005b0900
 i32 OutSideSplineArea(NUVEC *position, nugspline_s *spline, NUVEC *edge_end,
                       NUVEC *edge_start, i32 inside) {
   f32 best = 1000000000.0f;
@@ -1415,7 +1325,6 @@ i32 OutSideSplineArea(NUVEC *position, nugspline_s *spline, NUVEC *edge_end,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b0e00
 void VecRotateAxis(nuvec_s *vector, u16 angle, nuvec_s *axis) {
   f32 cosine;
   f32 sine;
@@ -1461,7 +1370,6 @@ void VecRotateAxis(nuvec_s *vector, u16 angle, nuvec_s *axis) {
   vector->z = result.z;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b0f40
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size) {
   void *ptr = 0;
   if (buf != 0 && buf_end != 0 && buf->addr + size < buf_end->addr) {
@@ -1480,7 +1388,6 @@ nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 void NuAnimData2CalcMatrix(i32 a, i32 b, f32 c, i32 d);
 void NuSpecialUpdate(nuhspecial_s *special);
 
-// FUNCTION: LEGOBATMAN 0x005b0f90
 void EvalAnim(nuhspecial_s *special, float frame, numtx_s *matrix,
               i32 include_instance_translation) {
   if (special == NULL)
@@ -1513,7 +1420,6 @@ void EvalAnim(nuhspecial_s *special, float frame, numtx_s *matrix,
   NuMtxSetIdentity(matrix);
 }
 
-// FUNCTION: LEGOBATMAN 0x005b1040
 void EvalAnim2(nuhspecial_s *special, float frame) {
   nuinstanim_s *instance_animation = NuSpecialGetInstAnim(special);
   if (instance_animation == NULL)
@@ -1536,7 +1442,6 @@ void EvalAnim2(nuhspecial_s *special, float frame) {
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
-// FUNCTION: LEGOBATMAN 0x005b1100
 void SetAnimFrame(nuhspecial_s *special, f32 frame) {
   numtx_s matrix;
   nuinstanim_s *instance_animation;
@@ -1579,7 +1484,6 @@ void SetAnimFrame(nuhspecial_s *special, f32 frame) {
 // Name after saga (0x72c7f0).
 f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special);
 
-// FUNCTION: LEGOBATMAN 0x005b11f0
 f32 NuSpecialGetAnimPos(nuhspecial_s *special) {
   f32 position = 0.0f;
   nuinstanim_s *animation = NuSpecialGetInstAnim(special);
@@ -1595,7 +1499,6 @@ f32 NuSpecialGetAnimPos(nuhspecial_s *special) {
   return position;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b1280
 void SaveSceneObjectAnimTFactors(nugscn_s *scene) {
   if (scene == NULL)
     return;
@@ -1619,7 +1522,6 @@ struct numtl_s;
 void NuRndrRect2di(i32 x, i32 y, i32 width, i32 height, u32 colour,
                    void *material);
 
-// FUNCTION: LEGOBATMAN 0x005b12c0
 void DrawRectRGBA(float x, float y, float width, float height, u32 colour,
                   numtl_s *material, i32 alignment, float scale) {
   width = width * scale;
@@ -1655,13 +1557,10 @@ void NuFParDestroy(NUFPAR *parser);
 NuTexAnmProg *NuTexAnimProgReadScript(char *path, variptr_u *buffer,
                                       variptr_u end, i32 fps);
 
-// GLOBAL: LEGOBATMAN 0x00a958a4
 extern variptr_u permbuffer_ptr;
 
-// GLOBAL: LEGOBATMAN 0x00a95fec
 extern f32 DEFAULTFPS;
 
-// FUNCTION: LEGOBATMAN 0x005b13c0
 void InitTexAnimScripts(char *dir, char *file, variptr_u *buffer,
                         variptr_u end) {
   u32 count = 0;
@@ -1691,10 +1590,8 @@ void InitTexAnimScripts(char *dir, char *file, variptr_u *buffer,
 // Name after saga (0x712c70).
 void NuTexAnimSetSignals(u32 signals);
 
-// FUNCTION: LEGOBATMAN 0x005b1500
 void SetTexAnimSignals(void) { NuTexAnimSetSignals(texanimbits); }
 
-// FUNCTION: LEGOBATMAN 0x005b1510
 i32 Draw3DObject(WORLDINFO_s *world, i32 object_index, nuvec_s *position,
                  u16 x_rotation, u16 y_rotation, u16 z_rotation, f32 scale_x,
                  f32 scale_y, f32 scale_z, i32 rotate_order) {
@@ -1717,7 +1614,6 @@ i32 Draw3DObject(WORLDINFO_s *world, i32 object_index, nuvec_s *position,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b1600
 i32 Draw3DObjectMtx(WORLDINFO_s *world, i32 object_index, numtx_s *mtx) {
   numtx_s aligned;
   if (object_index == -1)
@@ -1737,13 +1633,10 @@ i32 Draw3DObjectMtx(WORLDINFO_s *world, i32 object_index, numtx_s *mtx) {
   return 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x009cca74
 extern f32 PANEL3DMULX;
 
-// GLOBAL: LEGOBATMAN 0x009ccac4
 extern f32 PANEL3DMULY;
 
-// FUNCTION: LEGOBATMAN 0x005b1680
 i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                       f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
                       nuhspecial_s *special, i32 rotate_order, f32 alpha) {
@@ -1762,7 +1655,6 @@ i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b1780
 i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                              f32 scale_z, u16 rotate_x, u16 rotate_y,
                              u16 rotate_z, nuhspecial_s *special,
@@ -1782,7 +1674,6 @@ i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b1870
 i32 DrawPanel3DObjectMtx(nuhspecial_s *special, numtx_s *matrix, float alpha) {
   if (alpha <= 0.0f)
     return 0;
@@ -1798,7 +1689,6 @@ i32 DrawPanel3DObjectMtx(nuhspecial_s *special, numtx_s *matrix, float alpha) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b18e0
 i32 DrawPanel3DObjectMtxNoAlpha(nuhspecial_s *special, numtx_s *matrix) {
   numtx_s aligned;
   if ((u32)matrix & 0xf) {
@@ -1833,15 +1723,12 @@ struct DcoObjTab {
   u8 pad2[6];
 };
 struct LEVELOBJECT;
-// GLOBAL: LEGOBATMAN 0x00aca8dc
 extern LEVELOBJECT *ObjTabList;
-// GLOBAL: LEGOBATMAN 0x00963964
 extern DcoCutScene *CutSceneSys;
 void NuMtxPreRotateZ(numtx_s *m, i32 a);
 extern "C" void NuRndrStartReflectionRender(i32 value);
 extern "C" void NuRndrEndReflectionRender(void);
 
-// FUNCTION: LEGOBATMAN 0x005b1940
 void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
                            i32 object_id, nuhspecial_s *special, i32 locator,
                            i32 second_locator, numtx_s *joints, i32 reflect,
@@ -1971,7 +1858,6 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005b1e50
 void CreateUsefulMaterials(void) {
   SolidMtl = (USEFULMTL_s *)NuMtlCreate(1);
   SolidMtl->z_mode = 0;
@@ -1995,13 +1881,10 @@ struct Unk5b1ec0Area {
   f32 fb8;
 };
 
-// GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
-// GLOBAL: LEGOBATMAN 0x009604c0
 extern i32 g_unk009604c0;
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
-// FUNCTION: LEGOBATMAN 0x005b1ec0
 void DrawText_WOBBLE(GameObject_s *obj, char *text, i32 colour, u8 flag,
                      f32 scale, f32 dz) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
@@ -2059,12 +1942,10 @@ void DrawText_WOBBLE(GameObject_s *obj, char *text, i32 colour, u8 flag,
   AddGameMsg(&msg);
 }
 
-// GLOBAL: LEGOBATMAN 0x00aca578
 extern i32 BonusArea;
 
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 
-// FUNCTION: LEGOBATMAN 0x005b21d0
 void IncreaseScore(u32 *total, unsigned __int64 amount, i32 apply_multiplier) {
   if (apply_multiplier != 0 && BonusArea == 0) {
     if (Cheats_CheckFlags(4) != 0)
@@ -2084,12 +1965,10 @@ void IncreaseScore(u32 *total, unsigned __int64 amount, i32 apply_multiplier) {
   *total = (u32)sum;
 }
 
-// GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
 
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
 
-// FUNCTION: LEGOBATMAN 0x005b22d0
 void FloorTarget_Init(char *name, f32 period, char *name2, f32 period2,
                       f32 cycle) {
   if (name != NULL) {
@@ -2111,7 +1990,6 @@ void FloorTarget_Init(char *name, f32 period, char *name2, f32 period2,
   FloorTarget.timer = 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b23c0
 void FloorTarget_Update(void) {
   for (i32 i = 0; i < 2; i++) {
     if (FloorTarget.obj[i].period != 0.0f)
@@ -2125,7 +2003,6 @@ void FloorTarget_Update(void) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005b2480
 void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,
                       u16 z_rotation, f32 alpha, f32 scale, i32 object0,
                       i32 object1) {
@@ -2165,7 +2042,6 @@ void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,
 
 i32 NuRndrLine3d(struct RndrVtx3d_s *vertices, void *material, void *matrix);
 
-// FUNCTION: LEGOBATMAN 0x005b2600
 void DrawRopeCurved(nuvec_s *start, nuvtx_tc1_s *verts, i32 count, i32 unused,
                     numtl_s *material) {
   nuvtx_tc1_s line[2];
@@ -2221,7 +2097,6 @@ void DrawRopeCurved(nuvec_s *start, nuvtx_tc1_s *verts, i32 count, i32 unused,
 extern "C" void NuRndrCurve(f32 *points, i32 count, i32 a, f32 b, f32 c,
                             numtl_s *material, u32 colour, f32 d);
 
-// FUNCTION: LEGOBATMAN 0x005b2890
 void DrawRopeCurvedDC(nuvtx_tc1_s *start, nuvtx_tc1_s *verts, i32 count,
                       i32 unused, numtl_s *material, f32 a, f32 b, u8 shade) {
   __declspec(align(16)) f32 points[32][4];
@@ -2238,16 +2113,13 @@ void DrawRopeCurvedDC(nuvtx_tc1_s *start, nuvtx_tc1_s *verts, i32 count,
               0x80000000 | (shade << 16) | (shade << 8) | shade, b);
 }
 
-// GLOBAL: LEGOBATMAN 0x00a958a8
 extern variptr_u permbuffer_end;
-// GLOBAL: LEGOBATMAN 0x00a958b0
 extern void *things_terrain;
 
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 extern "C" void edbitsRegisterThingsScene(struct nugscn_s *scene);
 extern "C" void terrainpickupinit(char *path, void **terrain);
 
-// FUNCTION: LEGOBATMAN 0x005b2a40
 void LoadThingsScene() {
   char path[0x40];
   permbuffer_ptr.addr = (permbuffer_ptr.addr + 3) & ~3;
@@ -2267,7 +2139,6 @@ void LoadThingsScene() {
   terrainpickupinit(path, &things_terrain);
 }
 
-// FUNCTION: LEGOBATMAN 0x005b2b30
 u8 StreakTimeCharFromFloat(f32 time) {
   if (time < 0.0f)
     time = 0.0f;
@@ -2276,19 +2147,15 @@ u8 StreakTimeCharFromFloat(f32 time) {
   return (u8)(time * 128.0f);
 }
 
-// FUNCTION: LEGOBATMAN 0x005b2b90
 f32 StreakTimeFloatFromChar(u8 time) { return time * 0.0078125f; }
 
-// GLOBAL: LEGOBATMAN 0x009623b8
 extern TERRSURFACE_s SurfaceTypes[32];
 
-// GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 
 extern "C" void NewTerrPlatformsOff(void);
 extern "C" i32 ShadowInfo(void);
 
-// FUNCTION: LEGOBATMAN 0x005b2bb0
 f32 FindReflectionNoPlatforms(nuvec_s *position) {
   NewTerrPlatformsOff();
   f32 height = NewShadowEx(position, 0.0f, g_unk009ca98c, g_unk009ca98c, -1);
@@ -2302,7 +2169,6 @@ f32 FindReflectionNoPlatforms(nuvec_s *position) {
 
 void MoveSplinePosition(SPLINEPOS_s *position, f32 distance);
 
-// FUNCTION: LEGOBATMAN 0x005b2c20
 void InitSplinePosition(SPLINEPOS_s *position, nugspline_s *spline,
                         f32 distance, i32 looping) {
   nuvec_s delta;
@@ -2324,8 +2190,6 @@ void InitSplinePosition(SPLINEPOS_s *position, nugspline_s *spline,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005b2cc0
 void Unk_005b2cc0(void) {}
 
-// FUNCTION: LEGOBATMAN 0x005b2cd0
 void Unk_005b2cd0(char *unused0, char *unused1) {}

@@ -45,7 +45,6 @@ extern i32 Text_Language;
 extern LANGUAGEDATA *Text_LanguageList;
 extern i32 LANGUAGECOUNT;
 // The default language list (Text_LanguageList points here).
-// GLOBAL: LEGOBATMAN 0x0095ec80
 LANGUAGEDATA g_unk0095ec80[] = {{2, g_unk0099e3e8},
                                 {5, g_unk0099e3ec},
                                 {4, g_unk0099e3f0},
@@ -54,11 +53,9 @@ LANGUAGEDATA g_unk0095ec80[] = {{2, g_unk0099e3e8},
                                 {10, g_unk0099e3fc},
                                 {-1, 0}};
 
-// FUNCTION: LEGOBATMAN 0x0059d680
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // from saga legoapi/menus/core/text.cpp
-// FUNCTION: LEGOBATMAN 0x0059d6a0
 void Text_InitLanguageList(LANGUAGEDATA *language_list) {
   if (language_list != NULL)
     Text_LanguageList = language_list;
@@ -68,12 +65,10 @@ void Text_InitLanguageList(LANGUAGEDATA *language_list) {
     ++LANGUAGECOUNT;
 }
 
-// GLOBAL: LEGOBATMAN 0x00a95884
 extern void (*Text_GameSetLanguageFn)(i32 language);
 i32 NuLanguageGet(void);
 
 // Batman's form: the language comes from NuLanguageGet.
-// FUNCTION: LEGOBATMAN 0x0059d6e0
 void Text_SetLanguage(i32 language, i32 unused) {
   Text_Language = NuLanguageGet();
   if (Text_GameSetLanguageFn != NULL)
@@ -81,7 +76,6 @@ void Text_SetLanguage(i32 language, i32 unused) {
 }
 
 // saga legoapi/menus/core/text.cpp; case order from the jump targets
-// FUNCTION: LEGOBATMAN 0x0059d700
 char *Text_GetLanguagePath(i32 language) {
   switch (language) {
   case 5:
@@ -119,7 +113,6 @@ void NuFParDestroy(NUFPAR *parser);
 int NuStrLenW(const unsigned short *s);
 unsigned char *NuUTF8CharFromUnicode(unsigned char *dst, unsigned short c);
 
-// FUNCTION: LEGOBATMAN 0x0059d850
 static i32 Text_PlatformSpecificIgnore(NUFPAR *parser) {
   if (NuStrICmp(parser->word_buf, "360") == 0)
     return 1;
@@ -137,7 +130,6 @@ static i32 Text_PlatformSpecificIgnore(NUFPAR *parser) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059d900
 void Text_LoadAndFixUpStrings(unsigned char *filename, unsigned char **buffer,
                               char **table, i32 count) {
   unsigned char *out = *buffer;
@@ -220,63 +212,35 @@ typedef struct textcrawl_s { // size 0x10
   i8 area;                   // 0xd
   u8 unknown_0e[2];          // 0xe
 } TEXTCRAWL;
-// GLOBAL: LEGOBATMAN 0x0095eb64
 extern char *Text_ErrString;
-// GLOBAL: LEGOBATMAN 0x0095eb98
 extern i32 INTROTEXT_ID;
-// GLOBAL: LEGOBATMAN 0x0095eb9c
 extern f32 INTROTEXT_SCALE;
-// GLOBAL: LEGOBATMAN 0x0095eba0
 extern f32 INTROTEXT_Y;
-// GLOBAL: LEGOBATMAN 0x0095eba4
 extern f32 TextCrawlScaleX;
-// GLOBAL: LEGOBATMAN 0x0095eba8
 extern f32 TextCrawlScaleY;
-// GLOBAL: LEGOBATMAN 0x0095ebac
 extern f32 TextCrawlLineWidth;
-// GLOBAL: LEGOBATMAN 0x0095ebb0
 extern f32 TextCrawlLineSpacing;
-// GLOBAL: LEGOBATMAN 0x0095ebc0
 extern u32 TextCrawlBlue;
-// GLOBAL: LEGOBATMAN 0x0095ebc4
 extern u32 TextCrawlGreen;
-// GLOBAL: LEGOBATMAN 0x0095ebc8
 extern u16 TextCrawlRotateX;
-// GLOBAL: LEGOBATMAN 0x0095ebcc
 extern f32 g_unk0095ebcc;
-// GLOBAL: LEGOBATMAN 0x0095ebd0
 extern f32 g_unk0095ebd0;
-// GLOBAL: LEGOBATMAN 0x0095ebd4
 extern f32 g_unk0095ebd4;
-// GLOBAL: LEGOBATMAN 0x0095ebd8
 extern f32 g_unk0095ebd8;
-// GLOBAL: LEGOBATMAN 0x00a957f0
 extern VUFNT *app_fnt;
-// GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **TTab;
-// GLOBAL: LEGOBATMAN 0x00a95814
 extern u32 *Text_StringBits;
-// GLOBAL: LEGOBATMAN 0x00a9588c
 extern u16 TextCrawlRotateY;
-// GLOBAL: LEGOBATMAN 0x00a95890
 extern u16 TextCrawlRotateZ;
-// GLOBAL: LEGOBATMAN 0x00a95894
 extern u32 TextCrawlRed;
 i32 Text_ExpandButtonString(char *input, char *output);
-// GLOBAL: LEGOBATMAN 0x0095f778
 extern u32 g_unk0095f778;
-// GLOBAL: LEGOBATMAN 0x0095ebb4
 static NUVEC TextCrawlOffset = {0.0f, -1.0f, 10.0f};
-// GLOBAL: LEGOBATMAN 0x00a957b0
 static NUMTX TextCrawlMatrix = {0};
-// GLOBAL: LEGOBATMAN 0x00a957f4
 static char **TTab_Original = NULL;
-// GLOBAL: LEGOBATMAN 0x00a95810
 static i32 Text_MaxStrings_Overall = 0;
-// GLOBAL: LEGOBATMAN 0x00a95888
 static TEXTCRAWL *TextCrawlCurrent = 0;
 
-// GLOBAL: LEGOBATMAN 0x00ad745c
 extern i32 create_qfont3dz;
 
 VUFNT *LoadGameFont(char *path, char *name, variptr_u *buf, variptr_u *buf_end,
@@ -284,17 +248,14 @@ VUFNT *LoadGameFont(char *path, char *name, variptr_u *buf, variptr_u *buf_end,
 VUFNT *LoadButtonFont(char *path, char *name, variptr_u *buf,
                       variptr_u *buf_end, i32 render_plane);
 
-// FUNCTION: LEGOBATMAN 0x0059d770
 void Text_LoadFont(char *path, variptr_u *buf, variptr_u *buf_end) {
   create_qfont3dz = 1;
   app_fnt = LoadGameFont(path, path, buf, buf_end, 1);
   LoadButtonFont("stuff\\text\\buttons_PC", 0, buf, buf_end, 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x0059d7b0
 VUFNT *Text_IsFontLoaded(void) { return app_fnt; }
 
-// FUNCTION: LEGOBATMAN 0x0059d7c0
 void Text_InitStringTable(i32 count, variptr_u *buf, variptr_u *) {
   buf->addr = (buf->addr + 3) & ~3U;
   u32 table_size = (count + 1) * sizeof(char *);
@@ -310,12 +271,10 @@ void Text_InitStringTable(i32 count, variptr_u *buf, variptr_u *) {
   buf->addr += ((count + 31) / 32) * sizeof(u32);
 }
 
-// FUNCTION: LEGOBATMAN 0x0059d840
 i32 Text_GetMaxOverallStrings(void) { return Text_MaxStrings_Overall; }
 
 void Text_InsertCommasIntoNumber(char *number, char *text, i32 length);
 
-// FUNCTION: LEGOBATMAN 0x0059db20
 void Text_InitTable(TEXTENTRY *entry, i32 first, i32 last) {
   i32 index = 0;
   if (entry == 0)
@@ -347,7 +306,6 @@ void Text_InitTable(TEXTENTRY *entry, i32 first, i32 last) {
   } while (entry->text_id != 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x0059dbd0
 void Text_InsertCommasIntoNumber(char *number, char *text, i32 length) {
   char separator = ',';
   if (Text_Language == 5 || (Text_Language != 2 && Text_Language != 3)) {
@@ -368,7 +326,6 @@ void Text_InsertCommasIntoNumber(char *number, char *text, i32 length) {
 }
 
 // from saga legoapi/menus/core/text.cpp
-// FUNCTION: LEGOBATMAN 0x0059dc80
 void Text_MakeScore(u32 score, char *text) {
   char digits[64];
   char *end = &digits[63];
@@ -384,7 +341,6 @@ void Text_MakeScore(u32 score, char *text) {
   Text_InsertCommasIntoNumber(first, text, static_cast<i32>(end - first));
 }
 
-// FUNCTION: LEGOBATMAN 0x0059dd10
 void Text_MakeTime(float time, i32 show_hours, i32 show_minutes,
                    i32 show_centiseconds, char *text) {
   if (time < 0.0f)
@@ -433,7 +389,6 @@ void Text_MakeTime(float time, i32 show_hours, i32 show_minutes,
 
 // The library's copy, which reads its own tables, is in
 // gameapi/unk_005d4570.cpp.
-// FUNCTION: LEGOBATMAN 0x0059dea0
 void Batman_Text_ExpandAllButtonStrings(char *src, char *dst) {
   char button[0x40];
   char name[0x100];
@@ -478,7 +433,6 @@ void Batman_Text_ExpandAllButtonStrings(char *src, char *dst) {
 }
 
 // from saga-pc legoapi/text.cpp
-// FUNCTION: LEGOBATMAN 0x0059dfc0
 i32 Text_StripComments(char *text, char *dest, i32 separators) {
   i32 count = 0;
   char *end = text + NuStrLen(text);
@@ -516,7 +470,6 @@ void NuQFntSetSpaceWidth(VUFNT *, f32);
 void SetQFont2D(void);
 
 // from saga-pc legoapi/text.cpp
-// FUNCTION: LEGOBATMAN 0x0059e050
 void IntroText_SetTextID(i32 id) {
   if (id > 0 && TTab[id] != NULL) {
     INTROTEXT_ID = id;
@@ -524,7 +477,6 @@ void IntroText_SetTextID(i32 id) {
 }
 
 // from saga-pc legoapi/text.cpp
-// FUNCTION: LEGOBATMAN 0x0059e070
 void IntroText_Draw(f32 alpha) {
   u16 encoded[128];
   u32 colour;
@@ -541,13 +493,11 @@ void IntroText_Draw(f32 alpha) {
                         NULL);
 }
 
-// GLOBAL: LEGOBATMAN 0x00ad7460
 extern f32 TextCrawlTime;
 
 extern i32 AREACOUNT;
 
 // from saga-pc legoapi/text.cpp
-// FUNCTION: LEGOBATMAN 0x0059e180
 void TextCrawl_Init(TEXTCRAWL *crawl, i32 id, i32 reset) {
   if (crawl == NULL || QFont3DZ == NULL) {
     return;
@@ -597,18 +547,13 @@ void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z);
 void NuQFntPrintW(VUFNT *font, u16 *text);
 f32 NuQFntHeight(VUFNT *font);
 
-// GLOBAL: LEGOBATMAN 0x00aca554
 struct AREADATA_s;
 extern AREADATA_s *ADataList;
-// GLOBAL: LEGOBATMAN 0x00ad1178
 extern i32 Arcade;
-// GLOBAL: LEGOBATMAN 0x0093f57c
 extern i32 Arcade_TextCrawlID;
-// GLOBAL: LEGOBATMAN 0x0093f580
 extern i32 Arcade_TextCrawlParagraphs;
 
 // from saga-pc legoapi/text.cpp
-// FUNCTION: LEGOBATMAN 0x0059e210
 void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
   TextCrawlArea *area;
   TextCrawlMission *mission;
@@ -808,7 +753,6 @@ extern GameObject_s *Player[8];
 void BackupMenu(void);
 
 // from saga-pc legoapi/text.cpp
-// FUNCTION: LEGOBATMAN 0x0059ea40
 void MenuUpdateViewTextStrings(MENU_s *menu) {
   if (menu->cancel_pressed != 0) {
     BackupMenu();
@@ -835,49 +779,27 @@ void MenuUpdateViewTextStrings(MENU_s *menu) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x0099e3cc
 extern f32 MENUDY;
-// GLOBAL: LEGOBATMAN 0x0099e3dc
 extern f32 dme_sx;
-// GLOBAL: LEGOBATMAN 0x0099e3e0
 extern f32 dme_sy;
-// GLOBAL: LEGOBATMAN 0x00ad735c
 extern i32 dme_align;
-// GLOBAL: LEGOBATMAN 0x00ad72c8
 extern i32 MenuStopDraw;
-// GLOBAL: LEGOBATMAN 0x00ad6974
 extern i32 menu_flash;
-// GLOBAL: LEGOBATMAN 0x00ad7314
 extern f32 menu_pulsate;
-// GLOBAL: LEGOBATMAN 0x00ad7355
 extern u8 MENUFLASH0R;
-// GLOBAL: LEGOBATMAN 0x0099e3d7
 extern u8 MENUFLASH0G;
-// GLOBAL: LEGOBATMAN 0x0099e3d8
 extern u8 MENUFLASH0B;
-// GLOBAL: LEGOBATMAN 0x0099e3d9
 extern u8 MENUFLASH1R;
-// GLOBAL: LEGOBATMAN 0x00ad7356
 extern u8 MENUFLASH1G;
-// GLOBAL: LEGOBATMAN 0x0099e3da
 extern u8 MENUFLASH1B;
-// GLOBAL: LEGOBATMAN 0x00ad7351
 extern u8 MENUENTRYR;
-// GLOBAL: LEGOBATMAN 0x0099e3d2
 extern u8 MENUENTRYG;
-// GLOBAL: LEGOBATMAN 0x0099e3d3
 extern u8 MENUENTRYB;
-// GLOBAL: LEGOBATMAN 0x00ad6971
 extern u8 dme_r;
-// GLOBAL: LEGOBATMAN 0x00ad6972
 extern u8 dme_g;
-// GLOBAL: LEGOBATMAN 0x00ad6970
 extern u8 dme_b;
-// GLOBAL: LEGOBATMAN 0x00ad7358
 extern i32 dme_rgb;
-// GLOBAL: LEGOBATMAN 0x0099e3c4
 extern f32 MenuTextScale;
-// GLOBAL: LEGOBATMAN 0x00ad7304
 extern i32 MenuA;
 
 void GameDrawMenuEntry(struct menu_s *menu_, char *text);
@@ -887,7 +809,6 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             void *message_box, i32 suppress_draw, i32 alpha);
 
 // from saga-pc legoapi/text.cpp
-// FUNCTION: LEGOBATMAN 0x0059eae0
 void MenuDrawViewTextStrings(MENU_s *menu) {
   char text[2048];
   i32 i;
@@ -970,11 +891,8 @@ struct TextResetView {
   char pad0[0x53ac];
   i32 enabled;
 };
-// GLOBAL: LEGOBATMAN 0x00ad7434
 extern struct vufnt_s *QFont2D;
-// GLOBAL: LEGOBATMAN 0x0099efe4
 extern f32 TextScaleX;
-// GLOBAL: LEGOBATMAN 0x0099efe8
 extern f32 TextScaleY;
 extern i32 Unk0099f070;
 extern i32 g_unk0099f074;
@@ -987,7 +905,6 @@ struct TextFontView {
 };
 void NuQFntSet(VUFNT *font);
 
-// FUNCTION: LEGOBATMAN 0x0059ee70
 i32 Text_SelectFont(TextFontView *t) {
   if (t->font) {
     NuQFntSet(t->font);
@@ -1005,7 +922,6 @@ i32 Text_SelectFont(TextFontView *t) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059ef00
 void TextResetState_0059ef00(TextResetView *view) {
   if (view->enabled != 0) {
     SetUnk00ad7448((i32)QFont2D);

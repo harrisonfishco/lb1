@@ -29,54 +29,37 @@ struct Unk52c230Vec4 {
   f32 w;
 };
 
-// GLOBAL: LEGOBATMAN 0x00866a80
 extern const u16 g_unk00866a80[36] = {0, 1, 2, 2, 3, 0, 3, 2, 6, 6, 7, 3,
                                       7, 6, 5, 5, 4, 7, 4, 5, 1, 1, 0, 4,
                                       1, 5, 6, 6, 2, 1, 4, 0, 3, 3, 7, 4};
-// GLOBAL: LEGOBATMAN 0x0094dff0
 D3DVERTEXELEMENT9 g_unk0094dff0[6] = {{0, 0, 3},       {0, 16, 1, 0, 5},
                                       {255, 0, 17},    {0, 0, 1, 0, 9},
                                       {0, 8, 1, 0, 5}, {255, 0, 17}};
-// GLOBAL: LEGOBATMAN 0x0094e020
 D3DVERTEXELEMENT9 g_unk0094e020[4] = {
     {0, 0, 3, 0, 9}, {0, 16, 4, 0, 10}, {0, 20, 1, 0, 5}, {255, 0, 17}};
-// GLOBAL: LEGOBATMAN 0x0094e040
 u32 PCGraphicsMultisampleTypes[5] = {0, 2, 4, 8, 16};
-// GLOBAL: LEGOBATMAN 0x0094e200
 __declspec(align(16)) Unk52c230Vec4 g_unk0094e200[8] = {
     {{-0.5f, -0.5f, -0.5f}, 1.0f}, {{-0.5f, 0.5f, -0.5f}, 1.0f},
     {{0.5f, 0.5f, -0.5f}, 1.0f},   {{0.5f, -0.5f, -0.5f}, 1.0f},
     {{-0.5f, -0.5f, 0.5f}, 1.0f},  {{-0.5f, 0.5f, 0.5f}, 1.0f},
     {{0.5f, 0.5f, 0.5f}, 1.0f},    {{0.5f, -0.5f, 0.5f}, 1.0f}};
-// GLOBAL: LEGOBATMAN 0x009d596c
 void (*g_unk009d596c)(D3DPRESENT_PARAMETERS *parameters) = 0;
 
-// FUNCTION: LEGOBATMAN 0x00529d90
 f32 FUN_00529d90(f32 x) { return cosf(x); }
 
-// FUNCTION: LEGOBATMAN 0x00529db0
 f32 FUN_00529db0(f32 x) { return sinf(x); }
 
-// FUNCTION: LEGOBATMAN 0x00529dd0
 static void Unk_00529dd0(...) {}
-// FUNCTION: LEGOBATMAN 0x00529de0
 static void Unk_00529de0(...) {}
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00529df0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00529e90
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00529ea0
 static void NuVec4Copy(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x00529ec0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x00529ee0
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00529f00
 static void NuMtxCopyInline(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x00529f60
 static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m);
 
 class CD3DCore {
@@ -202,7 +185,6 @@ public:
   IDirect3DSurface9 *depth_surface_740; // 0x740
 };
 
-// GLOBAL: LEGOBATMAN 0x009d0380
 extern CNuConsole g_nuConsole;
 
 struct NUVEC4 {
@@ -218,7 +200,6 @@ static inline NUVEC4 operator*(f32 scale, const NUVEC4 &v) {
   return result;
 }
 
-// FUNCTION: LEGOBATMAN 0x00529f70
 inline void NUVEC4::SetXYZW(f32 nx, f32 ny, f32 nz, f32 nw) {
   x = nx;
   y = ny;
@@ -230,7 +211,6 @@ struct Unk_00529f90_s {
   Unk_00529f90_s *Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00529f90
 Unk_00529f90_s *Unk_00529f90_s::Get() { return this; }
 
 struct Unk_00529fa0_s {
@@ -238,7 +218,6 @@ struct Unk_00529fa0_s {
   Unk_00529fa0_s *Set(f32 *src);
 };
 
-// FUNCTION: LEGOBATMAN 0x00529fa0
 Unk_00529fa0_s *Unk_00529fa0_s::Set(f32 *src) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
@@ -256,19 +235,16 @@ struct Unk_00529fb0_s {
   void Transform(nuvec_s *out, numtx_s *m);
 };
 
-// FUNCTION: LEGOBATMAN 0x00529fb0
 void Unk_00529fb0_s::Transform(nuvec_s *out, numtx_s *m) {
   NuVecMtxTransform(out, (nuvec_s *)this, m);
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/hardware_dispatch.cpp
-// FUNCTION: LEGOBATMAN 0x00529fd0
 i32 PC_WINDOW_OPTIONS::GetClientWidth() { return client_width; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/hardware_dispatch.cpp
-// FUNCTION: LEGOBATMAN 0x00529fe0
 i32 PC_WINDOW_OPTIONS::GetClientHeight() { return client_height; }
 
 struct Unk_00529ff0_s {
@@ -277,7 +253,6 @@ struct Unk_00529ff0_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00529ff0
 i32 Unk_00529ff0_s::Get() { return value; }
 
 struct Unk_0052a000_s {
@@ -286,7 +261,6 @@ struct Unk_0052a000_s {
   u8 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a000
 u8 Unk_0052a000_s::Get() { return value; }
 
 struct Unk_0052a010_s {
@@ -295,7 +269,6 @@ struct Unk_0052a010_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a010
 i32 Unk_0052a010_s::Get() { return value; }
 
 struct Unk_0052a020_s {
@@ -304,20 +277,16 @@ struct Unk_0052a020_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a020
 i32 Unk_0052a020_s::Get() { return value; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOBATMAN 0x0052a030
 u8 PC_WINDOW_OPTIONS::IsSpeedBlurEnabled() { return speedblurenabled; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOBATMAN 0x0052a040
 u8 PC_WINDOW_OPTIONS::fun_00509080() { return option459; }
 
-// FUNCTION: LEGOBATMAN 0x0052a050
 i32 PC_WINDOW_OPTIONS::FUN_0052a050() {
   if (unknown_45a[0] && option459)
     return 1;
@@ -330,7 +299,6 @@ struct Unk_0052a070_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a070
 i32 Unk_0052a070_s::Get() { return value; }
 
 struct Unk_0052a080_s {
@@ -339,7 +307,6 @@ struct Unk_0052a080_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a080
 i32 Unk_0052a080_s::Get() { return value; }
 
 struct Unk_0052a090_s {
@@ -348,7 +315,6 @@ struct Unk_0052a090_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a090
 i32 Unk_0052a090_s::Get() { return value; }
 
 struct Unk_0052a0a0_s {
@@ -357,7 +323,6 @@ struct Unk_0052a0a0_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a0a0
 i32 Unk_0052a0a0_s::Get() { return value; }
 
 struct Unk_0052a0b0_s {
@@ -366,7 +331,6 @@ struct Unk_0052a0b0_s {
   u8 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a0b0
 u8 Unk_0052a0b0_s::Get() { return value; }
 
 struct Unk_0052a0c0_s {
@@ -375,7 +339,6 @@ struct Unk_0052a0c0_s {
   u8 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a0c0
 u8 Unk_0052a0c0_s::Get() { return value; }
 
 struct Unk_0052a0d0_s {
@@ -384,7 +347,6 @@ struct Unk_0052a0d0_s {
   u8 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a0d0
 u8 Unk_0052a0d0_s::Get() { return value; }
 
 struct Unk_0052a0e0_s {
@@ -393,7 +355,6 @@ struct Unk_0052a0e0_s {
   u8 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a0e0
 u8 Unk_0052a0e0_s::Get() { return value; }
 
 struct Unk_0052a0f0_s {
@@ -402,7 +363,6 @@ struct Unk_0052a0f0_s {
   u8 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a0f0
 u8 Unk_0052a0f0_s::Get() { return value; }
 
 struct Unk_0052a100_s {
@@ -411,7 +371,6 @@ struct Unk_0052a100_s {
   u8 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a100
 u8 Unk_0052a100_s::Get() { return value; }
 
 struct Unk_0052a110_s {
@@ -420,7 +379,6 @@ struct Unk_0052a110_s {
   u8 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a110
 u8 Unk_0052a110_s::Get() { return value; }
 
 struct Unk_0052a120_s {
@@ -429,22 +387,18 @@ struct Unk_0052a120_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a120
 i32 Unk_0052a120_s::Get() { return value; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/pc_options.cpp
-// FUNCTION: LEGOBATMAN 0x0052a130
 void PC_WINDOW_OPTIONS::SetWidth(i32 value) { client_width = value; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/pc_options.cpp
-// FUNCTION: LEGOBATMAN 0x0052a140
 void PC_WINDOW_OPTIONS::SetHeight(i32 value) { client_height = value; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/pc_options.cpp
-// FUNCTION: LEGOBATMAN 0x0052a150
 void PC_WINDOW_OPTIONS::SetAspectMode(i32 value) { aspect_mode = value; }
 
 struct Unk_0052a160_s {
@@ -453,12 +407,10 @@ struct Unk_0052a160_s {
   void Set(u8 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a160
 void Unk_0052a160_s::Set(u8 v) { value = v; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/pc_options.cpp
-// FUNCTION: LEGOBATMAN 0x0052a170
 void PC_WINDOW_OPTIONS::SetMusicVolume(i32 value) { musicvolume = value; }
 
 struct Unk_0052a180_s {
@@ -467,24 +419,20 @@ struct Unk_0052a180_s {
   void Set(i32 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a180
 void Unk_0052a180_s::Set(i32 v) { value = v; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/pc_options.cpp
-// FUNCTION: LEGOBATMAN 0x0052a190
 void PC_WINDOW_OPTIONS::SetUseHiresPending(u8 value) {
   usehirespending = value;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/pc_options.cpp
-// FUNCTION: LEGOBATMAN 0x0052a1a0
 void PC_WINDOW_OPTIONS::SetOption459(u8 value) { option459 = value; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/pc_options.cpp
-// FUNCTION: LEGOBATMAN 0x0052a1b0
 void PC_WINDOW_OPTIONS::SetForceShaderModel(i32 value) {
   forceshadermodel = value;
 }
@@ -522,7 +470,6 @@ struct Unk_0052a1c0_s {
   void Set(i32 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a1c0
 void Unk_0052a1c0_s::Set(i32 v) { value = v; }
 
 struct Unk_0052a1d0_s {
@@ -531,7 +478,6 @@ struct Unk_0052a1d0_s {
   void Set(u8 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a1d0
 void Unk_0052a1d0_s::Set(u8 v) { value = v; }
 
 struct Unk_0052a1e0_s {
@@ -540,7 +486,6 @@ struct Unk_0052a1e0_s {
   void Set(u8 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a1e0
 void Unk_0052a1e0_s::Set(u8 v) { value = v; }
 
 struct Unk_0052a1f0_s {
@@ -549,7 +494,6 @@ struct Unk_0052a1f0_s {
   void Set(u8 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a1f0
 void Unk_0052a1f0_s::Set(u8 v) { value = v; }
 
 struct Unk_0052a200_s {
@@ -558,7 +502,6 @@ struct Unk_0052a200_s {
   void Set(u8 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a200
 void Unk_0052a200_s::Set(u8 v) { value = v; }
 
 struct Unk_0052a210_s {
@@ -567,7 +510,6 @@ struct Unk_0052a210_s {
   void Set(u8 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a210
 void Unk_0052a210_s::Set(u8 v) { value = v; }
 
 struct Unk_0052a220_s {
@@ -576,7 +518,6 @@ struct Unk_0052a220_s {
   void Set(u8 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a220
 void Unk_0052a220_s::Set(u8 v) { value = v; }
 
 struct Unk_0052a230_s {
@@ -585,7 +526,6 @@ struct Unk_0052a230_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a230
 i32 Unk_0052a230_s::Get() { return value == 0; }
 
 // TCS layout, from saga-pc nu2api/nuwin32/d3dCore.h; only the field the
@@ -601,7 +541,6 @@ typedef struct PC_DEVICE_BACKEND { // size 0x700
   bool SupportsMultisample(i32 type);
 } PC_DEVICE_BACKEND;
 
-// FUNCTION: LEGOBATMAN 0x0052a240
 inline bool PC_DEVICE_BACKEND::SupportsMultisample(i32 type) {
   return multisample_enabled && multisample_quality[type] != -1;
 }
@@ -612,10 +551,8 @@ struct Unk_0052a270_s {
   void Set(u8 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a270
 void Unk_0052a270_s::Set(u8 v) { value = v; }
 
-// FUNCTION: LEGOBATMAN 0x0052a280
 void CD3DCore::ApplyAspectMode(i32 mode) {
   g_PCSettings.SetV(mode);
   g_PCSettings.FUN_00524330();
@@ -632,7 +569,6 @@ struct Unk_0052a2c0_s {
   void Set(u16 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a2c0
 void Unk_0052a2c0_s::Set(u16 v) { value = v; }
 
 struct Unk_0052a2d0_s {
@@ -641,7 +577,6 @@ struct Unk_0052a2d0_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a2d0
 i32 Unk_0052a2d0_s::Get() { return value; }
 
 struct Unk_0052a2e0_s {
@@ -649,7 +584,6 @@ struct Unk_0052a2e0_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a2e0
 i32 Unk_0052a2e0_s::Get() { return value; }
 
 struct Unk_0052a2f0_s {
@@ -658,28 +592,22 @@ struct Unk_0052a2f0_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0052a2f0
 i32 Unk_0052a2f0_s::Get() { return value; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0052a300
 u16 PC_EFFECT_SURFACE::GetWidth() { return width; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0052a310
 u16 PC_EFFECT_SURFACE::GetHeight() { return height; }
 
-// GLOBAL: LEGOBATMAN 0x009d10c4
 extern i32 PCDeviceHardwareVertexProcessingPC;
 
-// FUNCTION: LEGOBATMAN 0x0052a320
 i32 FUN_0052a320() { return PCDeviceHardwareVertexProcessingPC; }
 
 u32 FUN_00532460(void);
 
-// FUNCTION: LEGOBATMAN 0x0052a330
 i32 FUN_0052a330() {
   i32 r = FUN_00532460();
   if (r < 1) {
@@ -688,13 +616,10 @@ i32 FUN_0052a330() {
   return r;
 }
 
-// FUNCTION: LEGOBATMAN 0x0052a340
 void FUN_0052a340() {}
 
-// GLOBAL: LEGOBATMAN 0x009d08d0
 CD3DCoreGrab g_d3dCoreGrab;
 
-// FUNCTION: LEGOBATMAN 0x0052a350
 CD3DCoreGrab::CD3DCoreGrab() {
   aspect = 1.3333334f;
   aspect2 = 1.3333334f;
@@ -784,13 +709,11 @@ typedef struct GRAPHICS_DISPLAY_MODE { // size 0x10
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nuwin32/d3dCore.cpp
-// FUNCTION: LEGOBATMAN 0x0052a590
 i32 FUN_0052a590(i32 a, i32 b) {
   Unk_00529de0(a, b);
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0052a5b0
 i32 PCGraphicsModeCompare(const void *left_ptr, const void *right_ptr) {
   const GRAPHICS_DISPLAY_MODE *left =
       static_cast<const GRAPHICS_DISPLAY_MODE *>(left_ptr);
@@ -820,7 +743,6 @@ i32 PCGraphicsModeCompare(const void *left_ptr, const void *right_ptr) {
   return left->refresh_rate > right->refresh_rate;
 }
 
-// FUNCTION: LEGOBATMAN 0x0052a610
 i32 CD3DCore::FindNearestMode(unsigned int width, unsigned int height,
                               unsigned int depth) const {
   u32 closest_width = 10000;
@@ -866,7 +788,6 @@ i32 CD3DCore::FindNearestMode(unsigned int width, unsigned int height,
 
 // 0: 4:3, 1: 16:9, 2: 16:10, whichever the desktop is closest to.
 // from saga-pc nu2api/nuwin32/d3dCore.cpp
-// FUNCTION: LEGOBATMAN 0x0052a7a0
 i32 CD3DCore::DetermineNominalAspectRatio(unsigned int width,
                                           unsigned int height) const {
   i32 result = 0;
@@ -894,14 +815,12 @@ i32 CD3DCore::DetermineNominalAspectRatio(unsigned int width,
   return result;
 }
 
-// FUNCTION: LEGOBATMAN 0x0052a870
 void CD3DCore::FUN_0052a870(i32 mode) {
   if (mode >= mode_count)
     mode = current_mode;
   next_mode = mode;
 }
 
-// FUNCTION: LEGOBATMAN 0x0052a890
 void CD3DCore::FUN_0052a890() {
   u32 original = next_mode;
   i32 index = (i32)original;
@@ -936,7 +855,6 @@ void CD3DCore::FUN_0052a890() {
   next_mode = selected;
 }
 
-// FUNCTION: LEGOBATMAN 0x0052a9a0
 void CD3DCore::FUN_0052a9a0() {
   u32 original = next_mode;
   i32 index = (i32)original;
@@ -971,7 +889,6 @@ void CD3DCore::FUN_0052a9a0() {
   next_mode = (u32)selected;
 }
 
-// FUNCTION: LEGOBATMAN 0x0052aab0
 void CD3DCore::FUN_0052aab0() {
   u32 original = next_mode;
   i32 index = (i32)original;
@@ -989,7 +906,6 @@ void CD3DCore::FUN_0052aab0() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0052ab20
 void CD3DCore::FUN_0052ab20() {
   u32 original = next_mode;
   i32 index = (i32)original;
@@ -1007,7 +923,6 @@ void CD3DCore::FUN_0052ab20() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0052ab90
 void CD3DCore::FUN_0052ab90() {
   char *p = (char *)this;
   *(u8 *)(p + 0x664) = *(i32 *)(p + 0x160) == 1;
@@ -1017,7 +932,6 @@ void CD3DCore::FUN_0052ab90() {
 }
 
 // from saga-pc nu2api/nuwin32/d3dCore.cpp
-// FUNCTION: LEGOBATMAN 0x0052abd0
 u32 PC_DEVICE_BACKEND::GetMultisampleType() {
   return PCGraphicsMultisampleTypes[multisample_index];
 }
@@ -1030,7 +944,6 @@ struct Unk_0052abe0_s {
   u16 Unk_0052abe0();
 };
 
-// FUNCTION: LEGOBATMAN 0x0052abe0
 u16 Unk_0052abe0_s::Unk_0052abe0() {
   if (f638 == 0 && PCDeviceHardwareVertexProcessingPC >= 2) {
     return f100;
@@ -1039,15 +952,12 @@ u16 Unk_0052abe0_s::Unk_0052abe0() {
 }
 
 struct RndrTexState006ec890;
-// GLOBAL: LEGOBATMAN 0x02996110
 extern RndrTexState006ec890 *g_rndr_tex_state_cur;
 struct RndrTexState006ec890;
-// GLOBAL: LEGOBATMAN 0x00b10a10
 extern RndrTexState006ec890 *g_rndr_tex_state_last;
 extern i32 g_unk009a1960;
 void FUN_006f6e20();
 
-// FUNCTION: LEGOBATMAN 0x0052ac00
 void CD3DCore::FUN_0052ac00() {
   struct V {
     u8 p0[4];
@@ -1126,7 +1036,6 @@ void NuEffectTexDestroy(struct nueffecttex_s *t_);
     *(IUnknown **)((char *)this + o) = 0;                                      \
   }
 
-// FUNCTION: LEGOBATMAN 0x0052ada0
 void CD3DCore::FUN_0052ada0() {
   D3DC_REL(0x6e8);
   D3DC_REL(0x724);
@@ -1155,7 +1064,6 @@ void CD3DCore::FUN_0052ada0() {
   *(void **)((char *)this + 0x728) = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0052af60
 void CD3DCore::FUN_0052af60() {
   g_rndr_tex_state_cur = 0;
   (*(i32 *)&g_rndr_tex_state_last) = -1;
@@ -1167,7 +1075,6 @@ void CD3DCore::FUN_0052af60() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0052afb0
 i32 CD3DCore::FUN_0052afb0() { return device->EndScene(); }
 
 extern "C" void PCDeviceSetVertexDeclaration(IDirect3DVertexDeclaration9 *decl);
@@ -1184,7 +1091,6 @@ struct D3DSurfaceHolder {
   IDirect3DSurface9 *surface;
 };
 
-// FUNCTION: LEGOBATMAN 0x0052afc0
 void CD3DCore::SetDepthSurfaceFrom(D3DSurfaceHolder *holder) {
   if (holder != 0 && holder->surface != 0) {
     if (depth_surface_740 != holder->surface) {
@@ -1197,7 +1103,6 @@ void CD3DCore::SetDepthSurfaceFrom(D3DSurfaceHolder *holder) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0052b020
 i32 CD3DCore::FUN_0052b020() {
   if (depth_surface_72c != 0) {
     return device->SetDepthStencilSurface(depth_surface_72c);
@@ -1205,7 +1110,6 @@ i32 CD3DCore::FUN_0052b020() {
   return device->SetDepthStencilSurface(depth_surface_724);
 }
 
-// FUNCTION: LEGOBATMAN 0x0052b050
 i32 CD3DCore::FUN_0052b050() {
   return device->SetDepthStencilSurface(depth_surface_724);
 }
@@ -1213,7 +1117,6 @@ i32 CD3DCore::FUN_0052b050() {
 struct Unk6e5270View;
 void SetUnk6e5270Value(Unk6e5270View *p);
 
-// FUNCTION: LEGOBATMAN 0x0052b070
 void CD3DCore::FUN_0052b070(char flag) {
   char *p = (char *)this;
   if (*(i32 *)(p + 0x6fc) != 0)
@@ -1230,7 +1133,6 @@ void CD3DCore::FUN_0052b070(char flag) {
 
 void SetUnk6e5290Value(Unk6e5270View *p);
 
-// FUNCTION: LEGOBATMAN 0x0052b0e0
 void CD3DCore::FUN_0052b0e0(char flag) {
   char *p = (char *)this;
   if (*(i32 *)(p + 0x6fc) != 0)
@@ -1245,7 +1147,6 @@ void CD3DCore::FUN_0052b0e0(char flag) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0052b150
 void CD3DCore::FUN_0052b150(char *target, D3DTEXTUREFILTERTYPE filter) {
   char *p = (char *)this;
   IDirect3DSurface9 *src = *(IDirect3DSurface9 **)(p + 0x6fc);
@@ -1254,13 +1155,11 @@ void CD3DCore::FUN_0052b150(char *target, D3DTEXTUREFILTERTYPE filter) {
   device->StretchRect(src, 0, *(IDirect3DSurface9 **)(target + 8), 0, filter);
 }
 
-// FUNCTION: LEGOBATMAN 0x0052b190
 void CD3DCore::CopySurfaceTarget(char *target, D3DTEXTUREFILTERTYPE filter) {
   device->StretchRect(*(IDirect3DSurface9 **)((char *)this + 0x6e8), 0,
                       *(IDirect3DSurface9 **)(target + 8), 0, filter);
 }
 
-// FUNCTION: LEGOBATMAN 0x0052b1c0
 void CD3DCore::FUN_0052b1c0() {
   u32 t = f6ec;
   f6ec = f6f4;
@@ -1274,7 +1173,6 @@ extern "C" void PCDeviceDrawPrimitive(D3DPRIMITIVETYPE type, u32 start,
                                       u32 count);
 void Unk_006ea580(i32 *width, i32 *height);
 
-// FUNCTION: LEGOBATMAN 0x0052b200
 void CD3DCore::FUN_0052b200() {
   i32 width;
   i32 height;
@@ -1297,7 +1195,6 @@ void CD3DCore::FUN_0052b200() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0052b2a0
 void CD3DCore::DrawGrid() {
   PCDeviceSetVertexDeclaration(position_uv_declaration);
   PCDeviceSetStreamSource(0, grid_vertex_buffer, 0, 0x18);
@@ -1309,7 +1206,6 @@ void CD3DCore::DrawGrid() {
 extern "C" void PCDeviceSetFVFPc(DWORD fvf);
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 
-// FUNCTION: LEGOBATMAN 0x0052b2f0
 void CD3DCore::FUN_0052b2f0(char flag) {
   PCDeviceSetFVFPc(2);
   if (flag) {
@@ -1323,7 +1219,6 @@ void CD3DCore::FUN_0052b2f0(char flag) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0052b370
 void CD3DCore::FUN_0052b370(char flag) {
   PCDeviceSetFVFPc(2);
   if (flag) {
@@ -1337,7 +1232,6 @@ void CD3DCore::FUN_0052b370(char flag) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0052b3f0
 void CD3DCore::FUN_0052b3f0(char flag) {
   PCDeviceSetFVFPc(2);
   if (flag) {
@@ -1356,7 +1250,6 @@ void FUN_005314f0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
 struct Unk_VtObj;
 i32 FUN_00531520(Unk_VtObj *o);
 
-// FUNCTION: LEGOBATMAN 0x0052b470
 void CD3DCore::FUN_0052b470(f32 *mtx, f32 fov, f32 width, f32 depth,
                             f32 farDepth, char flag) {
   f32 *lock;
@@ -1424,15 +1317,12 @@ void CD3DCore::FUN_0052b470(f32 *mtx, f32 fov, f32 width, f32 depth,
   PCDeviceDrawIndexedPrimitive(4, 0, 0, 8, 0, 0xc);
 }
 
-// FUNCTION: LEGOBATMAN 0x0052b750
 void CD3DCore::SetViewport(const D3DVIEWPORT9 *vp) {
   device->SetViewport(vp);
   viewport = *vp;
 }
 
-// GLOBAL: LEGOBATMAN 0x029f3f74
 extern i32 PS2_REZ_W;
-// GLOBAL: LEGOBATMAN 0x029f3f78
 extern i32 PS2_REZ_H;
 void Unk_0071a200(f32 a, f32 b);
 void NuVpSetPosition(f32 x, f32 y);
@@ -1440,7 +1330,6 @@ void NuVpSetSize2(f32 width, f32 height);
 void NuVpUpdate(void);
 extern "C" void NuVpSubmit(const void *viewport);
 
-// FUNCTION: LEGOBATMAN 0x0052b7b0
 void CD3DCore::FUN_0052b7b0() {
   viewport.X = 0;
   viewport.Y = 0;
@@ -1475,7 +1364,6 @@ struct Unk52b8b0View {
   u32 f744;
 };
 
-// FUNCTION: LEGOBATMAN 0x0052b8b0
 void CD3DCore::FUN_0052b8b0() {
   Unk52b8b0View *v = (Unk52b8b0View *)this;
   u32 n;
@@ -1572,7 +1460,6 @@ void CD3DCore::FUN_0052b8b0() {
   g_PCSettings.FUN_00524330();
 }
 
-// FUNCTION: LEGOBATMAN 0x0052bac0
 i32 CD3DCore::FUN_0052bac0() {
   i32 r = 0;
   if (flags65c & 0x20)
@@ -1580,7 +1467,6 @@ i32 CD3DCore::FUN_0052bac0() {
   return r;
 }
 
-// FUNCTION: LEGOBATMAN 0x0052bae0
 i32 CD3DCore::FUN_0052bae0() {
   i32 r = 0;
   if (flags65c & 0x20)
@@ -1588,7 +1474,6 @@ i32 CD3DCore::FUN_0052bae0() {
   return r;
 }
 
-// FUNCTION: LEGOBATMAN 0x0052bb00
 void CD3DCore::FUN_0052bb00(char a, char b, i32 mode) {
   if (mode == 0 || *(u16 *)((u8 *)this + 0x71c) != 1) {
     u32 v = 0;
@@ -1615,7 +1500,6 @@ void CD3DCore::FUN_0052bb00(char a, char b, i32 mode) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0052bb90
 void CD3DCore::FUN_0052bb90(i32 index, IDirect3DSurface9 *surface) {
   u16 count;
   if (*(i32 *)((u8 *)this + 0x638) == 0 &&
@@ -1679,7 +1563,6 @@ struct CD3DCoreRes {
 };
 
 // Screenshot as an in-memory BMP, returning its size.
-// FUNCTION: LEGOBATMAN 0x0052bbf0
 int CD3DCoreGrabView::SaveBackBufferAsBMPInMemory(int width, int height,
                                                   void **bitmap) {
   CD3DCore *core = (CD3DCore *)this;
@@ -1745,7 +1628,6 @@ int CD3DCoreGrabView::SaveBackBufferAsBMPInMemory(int width, int height,
   return size;
 }
 
-// FUNCTION: LEGOBATMAN 0x0052be00
 void CD3DCoreRes::SaveSettings() {
   f676 = f160 == 1;
   f678 = f620;
@@ -1755,7 +1637,6 @@ void CD3DCoreRes::SaveSettings() {
   f688 = g_PCSettings.widescreen;
 }
 
-// FUNCTION: LEGOBATMAN 0x0052be50
 i32 CD3DCore::HaveVideoChangesPending() {
   u8 *p = (u8 *)this;
   if (p[0x664] == (*(i32 *)(p + 0x160) == 1) &&
@@ -1786,10 +1667,8 @@ struct Unk52bec0Info {
   char szAdapterString[64];
 };
 
-// FUNCTION: LEGOBATMAN 0x0052beb0
 u8 Unk_0052beb0(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x0052bec0
 u32 CD3DCore::FUN_0052bec0() {
   u32 buf2[64];
   u32 buf1[64];
@@ -1854,7 +1733,6 @@ u32 CD3DCore::FUN_0052bec0() {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0052c090
 i32 FUN_0052c090() {
   i32 r = FUN_00532460();
   if (r < 1) {
@@ -1863,7 +1741,6 @@ i32 FUN_0052c090() {
   return r;
 }
 
-// FUNCTION: LEGOBATMAN 0x0052c0a0
 void CD3DCore::PreInitialize() {
   d3d = Direct3DCreate9(D3D_SDK_VERSION);
   if (d3d == NULL)
@@ -1882,7 +1759,6 @@ void CD3DCore::PreInitialize() {
 
 extern void FUN_005328b6();
 
-// FUNCTION: LEGOBATMAN 0x0052c160
 void CD3DCore::FUN_0052c160() {
   char *p = (char *)this;
   if (*(i32 *)(p + 0x5d4) == 0x10de)
@@ -1910,7 +1786,6 @@ void CD3DCore::FUN_0052c160() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0052c1f0
 void CD3DCore::SetNextDisplayMode(unsigned int width, unsigned int height,
                                   unsigned int depth) {
   i32 mode = FindNearestMode(width, height, depth);
@@ -1933,9 +1808,7 @@ struct CD3DCoreStretch2 {
 i32 PCGraphicsEffectTextureWidth(struct GRAPHICS_RENDER_TEXTURE *texture);
 i32 PCGraphicsEffectTextureHeight(struct GRAPHICS_RENDER_TEXTURE *texture);
 
-// GLOBAL: LEGOBATMAN 0x00968f60
 extern i32 PS2_VCNTR_X;
-// GLOBAL: LEGOBATMAN 0x00968f64
 extern i32 PS2_VCNTR_Y;
 
 struct Unk_VtObj;
@@ -1963,7 +1836,6 @@ nueffecttex_s *Unk006f3990(u32 div, i32 levels, i32 usage);
 // Rebuilds the device-dependent resources: back buffer, depth surface, the
 // effect textures, and the fullscreen-triangle, grid, ring, box and sphere
 // vertex/index buffers.
-// FUNCTION: LEGOBATMAN 0x0052c230
 void CD3DCore::FUN_0052c230() {
   u8 *p = (u8 *)this;
   IUnknown **r;
@@ -2284,10 +2156,8 @@ void CD3DCore::FUN_0052c230() {
   PCDeviceCreateVertexBuffer(0x80, 0x208, 0, 0, (void **)r6b8);
 }
 
-// FUNCTION: LEGOBATMAN 0x0052d030
 void CD3DCore::FUN_0052d030() { FUN_0052c230(); }
 
-// FUNCTION: LEGOBATMAN 0x0052d040
 void CD3DCore::FUN_0052d040() {
   u8 *p = (u8 *)this;
   FUN_0052bb90(0, *(IDirect3DSurface9 **)(p + 0x6e8));
@@ -2328,7 +2198,6 @@ struct RtView {
   u16 h;
 };
 
-// FUNCTION: LEGOBATMAN 0x0052d130
 void CD3DCore::FUN_0052d130(RtView *rt, i32 index) {
   char *p = (char *)this;
   if (rt != NULL && rt->surface != NULL) {
@@ -2364,7 +2233,6 @@ void CD3DCore::FUN_0052d130(RtView *rt, i32 index) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0052d240
 void CD3DCoreStretch2::FUN_0052d240(struct GRAPHICS_RENDER_TEXTURE *texture) {
   PC_EFFECT_SURFACE surf;
   surf.Set((PC_EFFECT_TEXTURE *)texture, 0, 0);
@@ -2394,7 +2262,6 @@ struct CD3DCoreStretch {
   void FUN_0052d320(struct GRAPHICS_RENDER_TEXTURE *texture);
 };
 
-// FUNCTION: LEGOBATMAN 0x0052d320
 void CD3DCoreStretch::FUN_0052d320(struct GRAPHICS_RENDER_TEXTURE *texture) {
   PC_EFFECT_SURFACE surf;
   surf.Set((PC_EFFECT_TEXTURE *)texture, 0, 0);
@@ -2409,9 +2276,7 @@ void CD3DCoreStretch::FUN_0052d320(struct GRAPHICS_RENDER_TEXTURE *texture) {
                    (D3DTEXTUREFILTERTYPE)((diff != 0) + 1));
 }
 
-// GLOBAL: LEGOBATMAN 0x0094c0c8
 extern u8 g_unk0094c0c8;
-// GLOBAL: LEGOBATMAN 0x0094c0cc
 extern i32 g_unk0094c0cc;
 extern HWND g_hwnd;
 void FUN_00533400();
@@ -2427,9 +2292,7 @@ struct CD3DCorePresent {
   void FUN_0052e170(const RECT *a, const RECT *b, HWND c, const RGNDATA *d);
 };
 
-// GLOBAL: LEGOBATMAN 0x0094d3a0
 extern i32 g_unk0094d3a0;
-// GLOBAL: LEGOBATMAN 0x009d6970
 extern i32 PCDeviceLastResult;
 
 void FUN_00528eb0(i32 unused);
@@ -2505,7 +2368,6 @@ struct CD3DCoreBuildView {
   i32 f744;            // 0x744
 };
 
-// FUNCTION: LEGOBATMAN 0x0052d3f0
 bool CD3DCore::FUN_0052d3f0() {
   u32 vendor = *(u32 *)((u8 *)this + 0x5d4);
   i32 count;
@@ -2518,10 +2380,8 @@ bool CD3DCore::FUN_0052d3f0() {
   return count > 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0052d440
 CD3DCoreGrab::~CD3DCoreGrab() { ((CD3DCore *)this)->FUN_0052c160(); }
 
-// FUNCTION: LEGOBATMAN 0x0052d450
 void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
   CD3DCoreBuildView *s = (CD3DCoreBuildView *)this;
   NudxFw_D3DBeginCriticalSection();
@@ -2813,7 +2673,6 @@ void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
   NudxFw_D3DEndCriticalSection();
 }
 
-// FUNCTION: LEGOBATMAN 0x0052ddc0
 void CD3DCore::FUN_0052ddc0(char skip) {
   char *p = (char *)this;
   if (*(i32 *)(p + 0x638) != 0) {
@@ -2865,7 +2724,6 @@ void CD3DCore::FUN_0052ddc0(char skip) {
   FUN_0052b7b0();
 }
 
-// FUNCTION: LEGOBATMAN 0x0052df40
 void CD3DCore::FUN_0052df40(u32 color) {
   u8 *p = (u8 *)this;
   IDirect3DSurface9 *surf;
@@ -2917,10 +2775,8 @@ void CD3DCore::FUN_0052df40(u32 color) {
   FUN_0052ddc0(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x0052e160
 void CD3DCore::FUN_0052e160() { FUN_0052ddc0(1); }
 
-// FUNCTION: LEGOBATMAN 0x0052e170
 void CD3DCorePresent::FUN_0052e170(const RECT *a, const RECT *b, HWND c,
                                    const RGNDATA *d) {
   if (g_unk0094c0c8 != 0 && g_unk0094c0cc != 0) {
@@ -2949,7 +2805,6 @@ void CD3DCorePresent::FUN_0052e170(const RECT *a, const RECT *b, HWND c,
   f740 = -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0052e230
 void CD3DCoreRes::FUN_0052e230() {
   f664 = f676;
   if (f678 < f618) {
@@ -2974,7 +2829,6 @@ extern "C" void
 PCDeviceCreateVertexDeclaration(const D3DVERTEXELEMENT9 *elements,
                                 IDirect3DVertexDeclaration9 **decl);
 
-// FUNCTION: LEGOBATMAN 0x0052e2d0
 void CD3DCore::FUN_0052e2d0() {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
@@ -3035,7 +2889,6 @@ struct Unk_0052e4c0_s {
   Unk_0052e4c0_s *Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x0052e4c0
 Unk_0052e4c0_s *Unk_0052e4c0_s::Get() { return this; }
 
 struct Unk_0052e4d0_s {
@@ -3043,14 +2896,11 @@ struct Unk_0052e4d0_s {
   Unk_0052e4d0_s(f32 x_, f32 y_, f32 z_, f32 w_);
 };
 
-// FUNCTION: LEGOBATMAN 0x0052e4d0
 Unk_0052e4d0_s::Unk_0052e4d0_s(f32 x_, f32 y_, f32 z_, f32 w_)
     : x(x_), y(y_), z(z_), w(w_) {}
 
-// FUNCTION: LEGOBATMAN 0x0052e4f0
 void Unk_0052e4f0(void) {}
 
-// FUNCTION: LEGOBATMAN 0x0052e500
 void Unk_0052e500(char *unused) {}
 
 // Keeps the header-inline copies above alive until their real callers are

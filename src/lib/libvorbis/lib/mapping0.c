@@ -40,7 +40,6 @@
    blocksize is set by the mode, and low backend lookups may require
    parameters from other areas of the mode/mapping */
 
-// FUNCTION: LEGOBATMAN 0x00551cc0
 static void mapping0_free_info(vorbis_info_mapping *i){
   vorbis_info_mapping0 *info=(vorbis_info_mapping0 *)i;
   if(info){
@@ -49,7 +48,6 @@ static void mapping0_free_info(vorbis_info_mapping *i){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00551cf0
 static int ilog(unsigned int v){
   int ret=0;
   if(v)--v;
@@ -60,7 +58,6 @@ static int ilog(unsigned int v){
   return(ret);
 }
 
-// FUNCTION: LEGOBATMAN 0x00551d10
 static void mapping0_pack(vorbis_info *vi,vorbis_info_mapping *vm,
 			  oggpack_buffer *opb){
   int i;
@@ -105,7 +102,6 @@ static void mapping0_pack(vorbis_info *vi,vorbis_info_mapping *vm,
 }
 
 /* also responsible for range checking */
-// FUNCTION: LEGOBATMAN 0x00551e90
 static vorbis_info_mapping *mapping0_unpack(vorbis_info *vi,oggpack_buffer *opb){
   int i;
   vorbis_info_mapping0 *info=_ogg_calloc(1,sizeof(*info));
@@ -243,7 +239,6 @@ int *floor1_interpolate_fit(struct vorbis_block *vb,struct vorbis_look_floor1 *l
 int floor1_encode(struct oggpack_buffer *opb,struct vorbis_block *vb, struct vorbis_look_floor1 *look, int *post,int *ilogmask);
 
 /* The out-of-line copy of scales.h's todB (x in eax). */
-// FUNCTION: LEGOBATMAN 0x005520a0
 static __declspec(noinline) float Unk_005520a0(const float *x){
   union {
     ogg_uint32_t i;
@@ -254,7 +249,6 @@ static __declspec(noinline) float Unk_005520a0(const float *x){
   return (float)(ix.i * 7.17711438e-7f -764.6161886f);
 }
 
-// FUNCTION: LEGOBATMAN 0x005520e0
 static int mapping0_forward(vorbis_block *vb){
   vorbis_dsp_state      *vd=vb->vd;
   vorbis_info           *vi=vd->vi;
@@ -748,7 +742,6 @@ static int mapping0_forward(vorbis_block *vb){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00552c10
 static int mapping0_inverse(vorbis_block *vb,vorbis_info_mapping *l){
   vorbis_dsp_state     *vd=vb->vd;
   vorbis_info          *vi=vd->vi;

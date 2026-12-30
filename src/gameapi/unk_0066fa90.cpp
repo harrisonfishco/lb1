@@ -15,10 +15,8 @@
 #include "../batman/worldinfo_unk.h"
 #include <stddef.h>
 
-// GLOBAL: LEGOBATMAN 0x00968284
 i32 gizrandom_gizmotype_id = -1;
 
-// FUNCTION: LEGOBATMAN 0x0066fa90
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct GIZRANDOM_s {
@@ -38,7 +36,6 @@ typedef struct GIZRANDOMSYS_s {
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
 
-// FUNCTION: LEGOBATMAN 0x0066fab0
 i32 GizRandom_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world == NULL || world->current_level == NULL)
@@ -46,7 +43,6 @@ i32 GizRandom_GetMaxGizmos(void *world_ptr) {
   return world->current_level->max_gizrandoms;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066fad0
 void GizRandom_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
                          void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -56,12 +52,10 @@ void GizRandom_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0066fb40
 char *GizRandom_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((GIZRANDOM *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066fb50
 i32 GizRandom_GetOutput(GIZMO *gizmo, i32 output_index, i32 b) {
   GIZRANDOM *random = (GIZRANDOM *)gizmo->object;
   if (!random->active)
@@ -69,17 +63,14 @@ i32 GizRandom_GetOutput(GIZMO *gizmo, i32 output_index, i32 b) {
   return output_index == random->selected_output;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066fb70
 char *GizRandom_GetOutputName(GIZMO *gizmo, i32 output_index) {
   return "Random Output";
 }
 
-// FUNCTION: LEGOBATMAN 0x0066fb80
 i32 GizRandom_GetNumOutputs(GIZMO *gizmo) {
   return ((GIZRANDOM *)gizmo->object)->output_count;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066fb90
 void GizRandom_Activate(GIZMO *gizmo, i32 active) {
   GIZRANDOM *random = (GIZRANDOM *)gizmo->object;
   i32 cumulative = 0;
@@ -100,7 +91,6 @@ void GizRandom_Activate(GIZMO *gizmo, i32 active) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0066fc10
 void *GizRandom_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   world->giz_randoms = NULL;
@@ -117,7 +107,6 @@ void *GizRandom_ReserveBufferSpace(void *world_ptr) {
   return world->giz_randoms;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066fc90
 GIZMO *createGizRandom(void *unused, i32 output_count, i32 *output_weights,
                        char *name) {
   WORLDINFO_s *world = WorldInfo_CurrentlyLoading();
@@ -134,9 +123,7 @@ GIZMO *createGizRandom(void *unused, i32 output_count, i32 *output_weights,
   return AddGizmo(world->gizmo_sys, gizrandom_gizmotype_id, NULL, random);
 }
 
-// FUNCTION: LEGOBATMAN 0x0066fd30
 ADDGIZMOTYPE *GizRandom_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x00ad2870
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;
@@ -172,5 +159,4 @@ ADDGIZMOTYPE *GizRandom_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066fe20
 void Unk_0066fe20(void) {}

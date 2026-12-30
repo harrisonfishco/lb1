@@ -34,150 +34,78 @@ typedef struct textcrawl_s { // size 0x10
   u8 unknown_0e[2];          // 0xe
 } TEXTCRAWL;
 
-// GLOBAL: LEGOBATMAN 0x0093546c
 extern i32 g_unk0093546c;
-// GLOBAL: LEGOBATMAN 0x0093547c
 extern i32 g_unk0093547c;
-// GLOBAL: LEGOBATMAN 0x0093555c
 extern char *g_unk0093555c[7];
-// GLOBAL: LEGOBATMAN 0x0095eb64
 char *Text_ErrString = "";
-// GLOBAL: LEGOBATMAN 0x0095eb68
 char *txt_NULL = "?";
-// GLOBAL: LEGOBATMAN 0x0095eb6c
 char *txt_UNKNOWN = "?";
-// GLOBAL: LEGOBATMAN 0x0095eb70
 char *txtpath_ENGLISH = "english";
-// GLOBAL: LEGOBATMAN 0x0095eb74
 char *txtpath_eb74 = "french";
-// GLOBAL: LEGOBATMAN 0x0095eb78
 char *txtpath_eb78 = "german";
-// GLOBAL: LEGOBATMAN 0x0095eb7c
 char *txtpath_eb7c = "italian";
-// GLOBAL: LEGOBATMAN 0x0095eb80
 char *txtpath_eb80 = "spanish";
-// GLOBAL: LEGOBATMAN 0x0095eb84
 char *txtpath_eb84 = "danish";
-// GLOBAL: LEGOBATMAN 0x0095eb88
 char *txtpath_eb88 = "japanese";
-// GLOBAL: LEGOBATMAN 0x0095eb8c
 i32 Text_Language = 2;
 extern LANGUAGEDATA g_unk0095ec80[];
-// GLOBAL: LEGOBATMAN 0x0095eb90
 LANGUAGEDATA *Text_LanguageList = g_unk0095ec80;
-// GLOBAL: LEGOBATMAN 0x0095eb94
 i32 LANGUAGECOUNT = 6;
-// GLOBAL: LEGOBATMAN 0x0095eb98
 i32 INTROTEXT_ID = -1;
-// GLOBAL: LEGOBATMAN 0x0095eb9c
 f32 INTROTEXT_SCALE = 0.79f;
-// GLOBAL: LEGOBATMAN 0x0095eba0
 f32 INTROTEXT_Y = 0.175f;
-// GLOBAL: LEGOBATMAN 0x0095eba4
 f32 TextCrawlScaleX = 0.01f;
-// GLOBAL: LEGOBATMAN 0x0095eba8
 f32 TextCrawlScaleY = 0.01f;
-// GLOBAL: LEGOBATMAN 0x0095ebac
 f32 TextCrawlLineWidth = 7.0f;
-// GLOBAL: LEGOBATMAN 0x0095ebb0
 f32 TextCrawlLineSpacing = 1.3f;
-// GLOBAL: LEGOBATMAN 0x0095ebc0
 u32 TextCrawlBlue = 255;
-// GLOBAL: LEGOBATMAN 0x0095ebc4
 u32 TextCrawlGreen = 111;
-// GLOBAL: LEGOBATMAN 0x0095ebc8
 u16 TextCrawlRotateX = 13107;
-// GLOBAL: LEGOBATMAN 0x0095ebcc
 f32 g_unk0095ebcc = 1.0f;
-// GLOBAL: LEGOBATMAN 0x0095ebd0
 f32 g_unk0095ebd0 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x0095ebd4
 f32 g_unk0095ebd4 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x0095ebd8
 f32 g_unk0095ebd8 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00a957f0
 VUFNT *app_fnt = 0;
-// GLOBAL: LEGOBATMAN 0x00a957f8
 char **TTab = 0;
-// GLOBAL: LEGOBATMAN 0x00a957fc
 char *g_unk00a957fc = 0;
-// GLOBAL: LEGOBATMAN 0x00a95800
 char *g_unk00a95800 = 0;
-// GLOBAL: LEGOBATMAN 0x00a95804
 char *g_unk00a95804 = 0;
-// GLOBAL: LEGOBATMAN 0x00a95808
 char *g_unk00a95808 = 0;
-// GLOBAL: LEGOBATMAN 0x00a9580c
 char *LEGOASCII_BIGARROW = NULL;
-// GLOBAL: LEGOBATMAN 0x00a95814
 u32 *Text_StringBits = 0;
-// GLOBAL: LEGOBATMAN 0x00a95818
 void *g_unk00a95818 = 0;
-// GLOBAL: LEGOBATMAN 0x00a9581c
 i16 *g_unk00a9581c = 0;
-// GLOBAL: LEGOBATMAN 0x00a95820
 void *g_unk00a95820 = 0;
-// GLOBAL: LEGOBATMAN 0x00a95824
 i16 *g_unk00a95824 = 0;
-// GLOBAL: LEGOBATMAN 0x00a95828
 void *g_unk00a95828 = 0;
-// GLOBAL: LEGOBATMAN 0x00a9582c
 i16 *g_unk00a9582c = 0;
-// GLOBAL: LEGOBATMAN 0x00a95830
 i16 *g_unk00a95830 = 0;
-// GLOBAL: LEGOBATMAN 0x00a95834
 i16 *g_unk00a95834 = 0;
-// GLOBAL: LEGOBATMAN 0x00a95838
 i16 *g_unk00a95838 = 0;
-// GLOBAL: LEGOBATMAN 0x00a9583c
 void *g_unk00a9583c = 0;
-// GLOBAL: LEGOBATMAN 0x00a95840
 i16 *g_unk00a95840 = 0;
-// GLOBAL: LEGOBATMAN 0x00a95844
 i16 *g_unk00a95844 = 0;
-// GLOBAL: LEGOBATMAN 0x00a95848
 i16 *g_unk00a95848 = 0;
-// GLOBAL: LEGOBATMAN 0x00a9584c
 i16 *g_unk00a9584c = 0;
-// GLOBAL: LEGOBATMAN 0x00a95850
 i16 *g_unk00a95850 = 0;
-// GLOBAL: LEGOBATMAN 0x00a95854
 i16 *g_unk00a95854 = 0;
-// GLOBAL: LEGOBATMAN 0x00a95858
 i16 *g_unk00a95858 = 0;
-// GLOBAL: LEGOBATMAN 0x00a9585c
 i16 *g_unk00a9585c = 0;
-// GLOBAL: LEGOBATMAN 0x00a95860
 i16 *g_unk00a95860 = 0;
-// GLOBAL: LEGOBATMAN 0x00a95868
 i16 *g_unk00a95868 = 0;
-// GLOBAL: LEGOBATMAN 0x00a9586c
 i16 *g_unk00a9586c = 0;
-// GLOBAL: LEGOBATMAN 0x00a95870
 i16 *g_unk00a95870 = 0;
-// GLOBAL: LEGOBATMAN 0x00a95874
 i16 *g_unk00a95874 = 0;
-// GLOBAL: LEGOBATMAN 0x00a95878
 i16 *g_unk00a95878 = 0;
-// GLOBAL: LEGOBATMAN 0x00a9587c
 i16 *g_unk00a9587c = 0;
-// GLOBAL: LEGOBATMAN 0x00a95880
 i16 *g_unk00a95880 = 0;
-// GLOBAL: LEGOBATMAN 0x00a95884
 void (*Text_GameSetLanguageFn)(i32 language) = 0;
-// GLOBAL: LEGOBATMAN 0x00a9588c
 u16 TextCrawlRotateY = 0;
-// GLOBAL: LEGOBATMAN 0x00a95890
 u16 TextCrawlRotateZ = 0;
-// GLOBAL: LEGOBATMAN 0x00a95894
 u32 TextCrawlRed = 0;
-// GLOBAL: LEGOBATMAN 0x00a95898
 i32 permbuffer_size = 0;
-// GLOBAL: LEGOBATMAN 0x00a9589c
 VARIPTR g_unk00a9589c = {0};
-// GLOBAL: LEGOBATMAN 0x00a958a0
 union variptr_u;
-// GLOBAL: LEGOBATMAN 0x00a958a0
 variptr_u permbuffer_base = {0};
 
 extern "C" char *getbutton(i32 button, char *a, char *b);
@@ -189,20 +117,16 @@ struct Unk_00408730_s {
 };
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00408700
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// FUNCTION: LEGOBATMAN 0x00408730
 i32 Unk_00408730_s::Get() { return value; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nuwin32/d3dCore.cpp
-// FUNCTION: LEGOBATMAN 0x00408740
 i32 PC_WINDOW_OPTIONS::GetBloomMethod() { return bloommethod; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nuwin32/d3dCore.cpp
-// FUNCTION: LEGOBATMAN 0x00408750
 i32 PC_WINDOW_OPTIONS::GetDesiredBloomMethod() { return desiredbloommethod; }
 
 extern "C" i32 PcInput_PortIsKeyboard(i32 port);
@@ -213,7 +137,6 @@ struct Unk_00408760_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00408760
 i32 Unk_00408760_s::Get() { return value; }
 
 struct Unk_00408770_s {
@@ -222,7 +145,6 @@ struct Unk_00408770_s {
   u8 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00408770
 u8 Unk_00408770_s::Get() { return value; }
 
 struct PC_DEVICE_BACKEND {
@@ -231,19 +153,16 @@ struct PC_DEVICE_BACKEND {
   u32 GetAspectMode();
 };
 
-// FUNCTION: LEGOBATMAN 0x00408780
 u32 PC_DEVICE_BACKEND::GetAspectMode() {
   u32 mode = g_PCSettings.widescreen;
   if (mode == 3)
     mode = aspect_mode;
   return mode;
 }
-// GLOBAL: LEGOBATMAN 0x00a958d8
 extern variptr_u superbuffer_end;
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 
 // from saga-pc legogame/pcbatman.cpp
-// FUNCTION: LEGOBATMAN 0x004087e0
 void FUN_004087e0(void) {
   permbuffer_base.void_ptr =
       NuMemAllocFn(g_unk0093547c, ".\\pcbatman.cpp", 0x66);
@@ -251,13 +170,11 @@ void FUN_004087e0(void) {
   g_unk00a9589c = permbuffer_base;
 }
 
-// FUNCTION: LEGOBATMAN 0x00408820
 void Unk_00408820(void) {}
 
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 // from saga-pc legogame/pcbatman.cpp
-// FUNCTION: LEGOBATMAN 0x00408830
 void FUN_00408830(i32 sound) {
   switch (sound) {
   case 6:
@@ -280,7 +197,6 @@ void FUN_00408830(i32 sound) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legogame/pcbatman.cpp
-// FUNCTION: LEGOBATMAN 0x004088c0
 i32 PcInputCommandAllowed(i32 port, i32 command) {
   if (PcInput_PortIsKeyboard(port) &&
       ((command >= 4 && command <= 7) || (u32)(command - 8) <= 3)) {
@@ -327,38 +243,24 @@ void saveloadInit(VARIPTR *buffer, VARIPTR end, i32 size, const char *product,
                   const char *icon, const char *title, i32 flags);
 
 extern variptr_u permbuffer_end;
-// GLOBAL: LEGOBATMAN 0x009be490
 extern char g_unk009be490[260];
 struct FRAME_PAD;
-// GLOBAL: LEGOBATMAN 0x00a97b88
 extern i32 g_unk00a97b88[2];
-// GLOBAL: LEGOBATMAN 0x009be48c
 extern i32 g_unk009be48c;
-// GLOBAL: LEGOBATMAN 0x009be594
 extern i32 g_unk009be594;
-// GLOBAL: LEGOBATMAN 0x009be5a0
 extern i32 g_unk009be5a0;
-// GLOBAL: LEGOBATMAN 0x009be59c
 extern i32 g_unk009be59c;
 struct GAMESAVE_s;
-// GLOBAL: LEGOBATMAN 0x009c59cc
 extern GAMESAVE_s *Game_;
-// GLOBAL: LEGOBATMAN 0x00940ef4
 extern char *g_unk00940ef4;
-// GLOBAL: LEGOBATMAN 0x00940ef8
 extern char g_unk00940ef8[12];
 struct nucamera_s;
 extern nucamera_s *pNuCam;
-// GLOBAL: LEGOBATMAN 0x00a95fe8
 extern i32 g_unk00a95fe8;
-// GLOBAL: LEGOBATMAN 0x00a95fb4
 extern i32 g_unk00a95fb4;
-// GLOBAL: LEGOBATMAN 0x00a95fb8
 extern i32 g_unk00a95fb8;
-// GLOBAL: LEGOBATMAN 0x00a95fbc
 extern i32 g_unk00a95fbc;
 
-// FUNCTION: LEGOBATMAN 0x00408900
 extern "C" void InitOnce(i32 argc, char **argv) {
   permbuffer_base.void_ptr =
       NuMemAllocFn(g_unk0093547c, ".\\pcbatman.cpp", 0x66);
@@ -421,7 +323,6 @@ extern "C" void InitOnce(i32 argc, char **argv) {
                g_unk00940ef4, g_unk00940ef8, 4);
 }
 
-// FUNCTION: LEGOBATMAN 0x00408e60
 i32 Text_ExpandButtonString(char *input, char *output) {
   if (NuStrICmp(input, "[TAG]") == 0 || NuStrICmp(input, "[TRIANGLE]") == 0 ||
       NuStrICmp(input, "[T]") == 0) {
@@ -454,19 +355,15 @@ i32 Text_ExpandButtonString(char *input, char *output) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x004090b0
 void TextNoOp(void) {}
 
 extern u32 g_unk0095f728;
 extern u32 g_unk0095f72c;
 extern u32 g_unk0095f730;
 extern u32 g_unk0095f734;
-// GLOBAL: LEGOBATMAN 0x0095f778
 extern u32 g_unk0095f778;
-// GLOBAL: LEGOBATMAN 0x0095f77c
 extern u32 g_unk0095f77c;
 
-// FUNCTION: LEGOBATMAN 0x004090c0
 void FUN_004090c0(void) {
   g_unk0095f728 = 0x40;
   g_unk0095f72c = 0x80;
@@ -483,10 +380,8 @@ void FUN_004090c0(void) {
 void FUN_006f0220(f32 a, f32 b, i32 c, i32 d, i32 e, i32 f, f32 g, f32 h,
                   f32 i);
 
-// FUNCTION: LEGOBATMAN 0x00409130
 void Unk_00409130(void) {}
 
-// FUNCTION: LEGOBATMAN 0x00409140
 void FUN_00409140(void) {
   FUN_006f0220(GameFog.start, GameFog.end, (i32)GameFog.colour, 0, 0, 1,
                GameFog.density, GameFog.f38, GameFog.f3c);

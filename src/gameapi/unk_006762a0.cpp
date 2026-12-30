@@ -5,17 +5,14 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
 
-// FUNCTION: LEGOBATMAN 0x006762a0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #include "gameobject_unk.h"
 #include <stddef.h>
 
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 
 // Mac: last function of the WorldMap TU, same body.
-// FUNCTION: LEGOBATMAN 0x006762c0
 GameObject_s *PlayerIdToGameObj(i32 id) {
   GameObject_s *obj;
 
@@ -26,5 +23,4 @@ GameObject_s *PlayerIdToGameObj(i32 id) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006762f0
 void Unk_006762f0(void) {}

@@ -29,7 +29,6 @@
 #include "bitrate.h"
 
 /* compute bitrate tracking setup  */
-// FUNCTION: LEGOBATMAN 0x00550430
 void vorbis_bitrate_init(vorbis_info *vi,bitrate_manager_state *bm){
   codec_setup_info *ci=vi->codec_setup;
   bitrate_manager_info *bi=&ci->bi;
@@ -60,13 +59,11 @@ void vorbis_bitrate_init(vorbis_info *vi,bitrate_manager_state *bm){
   }    
 }
 
-// FUNCTION: LEGOBATMAN 0x00550530
 void vorbis_bitrate_clear(bitrate_manager_state *bm){
   memset(bm,0,sizeof(*bm));
   return;
 }
 
-// FUNCTION: LEGOBATMAN 0x00550550
 int vorbis_bitrate_managed(vorbis_block *vb){
   vorbis_dsp_state      *vd=vb->vd;
   private_state         *b=vd->backend_state; 
@@ -77,7 +74,6 @@ int vorbis_bitrate_managed(vorbis_block *vb){
 }
 
 /* finish taking in the block we just processed */
-// FUNCTION: LEGOBATMAN 0x00550570
 int vorbis_bitrate_addblock(vorbis_block *vb){
   vorbis_block_internal *vbi=vb->internal;
   vorbis_dsp_state      *vd=vb->vd;
@@ -236,7 +232,6 @@ int vorbis_bitrate_addblock(vorbis_block *vb){
 
 static __declspec(noinline) float todB(const float *x);
 
-// FUNCTION: LEGOBATMAN 0x005509f0
 int vorbis_bitrate_flushpacket(vorbis_dsp_state *vd,ogg_packet *op){
   private_state         *b=vd->backend_state;
   bitrate_manager_state *bm=&b->bms;
@@ -267,7 +262,6 @@ int vorbis_bitrate_flushpacket(vorbis_dsp_state *vd,ogg_packet *op){
 }
 
 // The out-of-line copy of scales.h's todB (x in eax).
-// FUNCTION: LEGOBATMAN 0x00550a90
 static __declspec(noinline) float todB(const float *x){
   union {
     ogg_uint32_t i;

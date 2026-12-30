@@ -3,7 +3,7 @@
 # docs/manifest.md; `make check` at home is both), and that every game function
 # is matched. The jobs run side by side; the last one, `check`, is the required
 # status and passes only if they all did. There is no game exe here, ever.
-# A PR that keeps to src/ (or brain/, from a maintainer) is merged by
+# A PR that keeps to src/ and config/symbols.csv (or brain/, from a maintainer) is merged by
 # tools/alfred.py on the strength of this alone, with nobody reading it. Any
 # other can change its own judge (tools/, .github/, the manifest), so it needs
 # the maintainer's review (CODEOWNERS). tools/alfred.py reads the jobs and steps

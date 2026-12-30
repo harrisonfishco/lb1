@@ -24,7 +24,6 @@ struct NameFlag00672220 {
   u32 b;
 };
 
-// GLOBAL: LEGOBATMAN 0x00968568
 char *g_unk00968568[16] = {
     "MenuIcon_Hat",        "MenuIcon_Hair",    "MenuIcon_Head",
     "MenuIcon_Weapons",    "MenuIcon_Special", "MenuIcon_Arms",
@@ -32,7 +31,6 @@ char *g_unk00968568[16] = {
     "MenuIcon_Underpants", "MenuIcon_Legs",    "MenuIcon_Random",
     "MenuIcon_ChangeName", "MenuIcon_Swap",    "MenuIcon_TestDrive",
     "MenuIcon_Exit"};
-// GLOBAL: LEGOBATMAN 0x009685a8
 NameFlag00672220 g_nameFlags00672220[10] = {
     {"bountyhunter", 0x1000000, 0x0},
     {"combat_roll", 0x0, 0x40000000},
@@ -43,48 +41,31 @@ NameFlag00672220 g_nameFlags00672220[10] = {
     {"alreadygothat", 0x0, 0x10},
     {"stormtrooperhelmet", 0x0, 0x40000},
     {"batarang", 0x0, 0x20000000}};
-// GLOBAL: LEGOBATMAN 0x00968670
 f32 g_unk00968670[4] = {0.0f, 0.0f, 0.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x009686c0
 static f32 g_unk009686c0 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00ad29f4
 f32 HubBlipL[8] = {0};
-// GLOBAL: LEGOBATMAN 0x00ad2a20
 f32 g_unk00ad2a20[2] = {0};
 
-// FUNCTION: LEGOBATMAN 0x00671b30
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x00671b50
 static i32 NuAngSubInline(i32 a, i32 b);
 
 // A second copy of NuAngSubInline's body; the header it came from is unknown.
-// FUNCTION: LEGOBATMAN 0x00671b70
 static i32 NuRotDiffInline(i32 a, i32 b) {
   i32 d = (a - b) & 0xffff;
   if (d >= 0x8000)
     d -= 0x10000;
   return d;
 }
-// FUNCTION: LEGOBATMAN 0x00671b90
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00671c30
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00671c40
 static void NuVec4Copy(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x00671c60
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x00671c80
 static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x00671ca0
 static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x00671cc0
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
-// FUNCTION: LEGOBATMAN 0x00671ce0
 static void NuVec4NormInline(f32 *out, f32 *v);
-// FUNCTION: LEGOBATMAN 0x00671d00
 static void NuVecCrossInline(f32 *out, f32 *a, f32 *b);
 
-// FUNCTION: LEGOBATMAN 0x00671d10
 static void MtxCopy_00671d10(f32 *dst, f32 *src) {
   dst[0] = src[0];
   dst[1] = src[1];
@@ -105,13 +86,10 @@ static void MtxCopy_00671d10(f32 *dst, f32 *src) {
 }
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00671d70
 static void NuMtxCopyInline(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x00671dd0
 static void NuMtxSetTransInline(f32 *m, f32 *v);
 
 // 23 bytes, m in ecx, v in eax.
-// FUNCTION: LEGOBATMAN 0x00671df0
 static void NuMtxSetDiagInline(f32 *m, f32 *v) {
   m[0] = v[0];
   m[5] = v[1];
@@ -124,7 +102,6 @@ struct NuVecAng_s {
   i16 ax, ay, az;
 };
 
-// FUNCTION: LEGOBATMAN 0x00671e10
 static void MtxMul_00671e10(f32 *dst, f32 *a, f32 *b) {
   __declspec(align(16)) f32 t[16];
   t[0] = (a[0] * b[0]) + a[1] * b[4] + a[2] * b[8] + a[3] * b[12];
@@ -146,7 +123,6 @@ static void MtxMul_00671e10(f32 *dst, f32 *a, f32 *b) {
   MtxCopy_00671d10(dst, t);
 }
 
-// FUNCTION: LEGOBATMAN 0x00671fd0
 static __declspec(noinline) u8 *FUN_00671fd0(u8 *p) { return p + 0x30; }
 
 struct Mtx00671fe0 {
@@ -154,13 +130,11 @@ struct Mtx00671fe0 {
   Mtx00671fe0 *FUN_00671fe0(f32 *src);
 };
 
-// FUNCTION: LEGOBATMAN 0x00671fe0
 Mtx00671fe0 *Mtx00671fe0::FUN_00671fe0(f32 *src) {
   NuMtxCopyInline(m, src);
   return this;
 }
 
-// FUNCTION: LEGOBATMAN 0x00671ff0
 static i32 Customise_FindLetter(char character) {
   i32 letter;
   for (letter = 0; letter < 38; ++letter) {
@@ -208,7 +182,6 @@ struct CustomiserInternal {
   void Obj_ApplyNameFlags(Out00672220 *out, Obj00672220 *obj);
 };
 
-// FUNCTION: LEGOBATMAN 0x00672020
 void CustomiserInternal::Vec_SetRandomZ(NuVecAng_s *v) {
   v->az = 0;
   v->z = qrand() * 1.5259021893143654e-05 * 0.5 * 0.5;
@@ -230,7 +203,6 @@ struct CustomPieceAnim {
   u16 current_angle; // 0x10
 };
 
-// FUNCTION: LEGOBATMAN 0x00672070
 void CustomiserInternal::UpdateCustomPieceAnim(CustomPieceAnim *anim,
                                                u16 minimum, u16 maximum) {
   if (anim->elapsed < anim->duration) {
@@ -268,7 +240,6 @@ struct Out00672220 {
   u32 b;
 };
 
-// FUNCTION: LEGOBATMAN 0x00672220
 void CustomiserInternal::Obj_ApplyNameFlags(Out00672220 *out,
                                             Obj00672220 *obj) {
   NameFlag00672220 *e = g_nameFlags00672220;
@@ -345,7 +316,6 @@ struct Cls00672d90 {
   i32 Available(Entry672270 *e);
 };
 
-// FUNCTION: LEGOBATMAN 0x00672270
 i32 Cls00672d90::Available(Entry672270 *e) {
   if (GAMEDEMO) {
     if (!(e->f12 & 0x10))
@@ -371,7 +341,6 @@ ok:
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00672310
 u32 Unk672310View::Mask(u16 *idx, i32 sel, i32 unused, i32 mode) {
   u32 r = 0;
   for (i32 i = 0; i < 11; i++) {
@@ -385,7 +354,6 @@ u32 Unk672310View::Mask(u16 *idx, i32 sel, i32 unused, i32 mode) {
   return r;
 }
 
-// FUNCTION: LEGOBATMAN 0x00672380
 i32 Unk6723b0View::FindNth(i32 n) {
   i32 count = 0;
   for (i32 i = 0; i < 16; i++) {
@@ -399,7 +367,6 @@ i32 Unk6723b0View::FindNth(i32 n) {
   return 16;
 }
 
-// FUNCTION: LEGOBATMAN 0x006723b0
 i32 Unk6723b0View::Sum() {
   i32 s = 0;
   for (i32 i = 0; i < 16; i++)
@@ -427,7 +394,6 @@ struct Unk6723e0View {
   i32 Select(i32 arg);
 };
 
-// FUNCTION: LEGOBATMAN 0x006723e0
 i32 Unk6723e0View::Select(i32 arg) {
   u32 p1 = ((Unk6723e0Player *)Player[0])->Bit7();
   Unk6723e0Player *q = (Unk6723e0Player *)Player[1];
@@ -454,7 +420,6 @@ i32 Unk6723e0View::Select(i32 arg) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00672460
 i32 Unk672460View::Check(i32 i) {
   return *(f32 *)((char *)this + i * 0x60 + 0x1bc) < 2.0f;
 }
@@ -468,7 +433,6 @@ struct Unk672490View {
   void Fn(i32 a, i32 b);
 };
 
-// FUNCTION: LEGOBATMAN 0x00672490
 void Unk672490View::Fn(i32 a, i32 b) {
   Unk6723b0View *set = (Unk6723b0View *)this;
   i32 total = set->Sum();
@@ -480,7 +444,6 @@ void Unk672490View::Fn(i32 a, i32 b) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00672520
 i32 Unk672520View::Get(i32 i) {
   if (weights[i] == 0.0f)
     return vals[i];
@@ -515,7 +478,6 @@ struct Cls00672540 {
   void Fn(i32 i);
 };
 
-// FUNCTION: LEGOBATMAN 0x00672540
 void Cls00672540::Fn(i32 i) {
   i32 slot = i;
   f32 prev = f64[slot];
@@ -565,7 +527,6 @@ void Cls00672540::Fn(i32 i) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00672790
 char *CustomiserInternal::MenuGetItemName(MenuItemType type) {
   switch (type) {
   case MENUITEM_HAT:
@@ -604,7 +565,6 @@ char *CustomiserInternal::MenuGetItemName(MenuItemType type) {
   return "!UNKNOWN!";
 }
 
-// GLOBAL: LEGOBATMAN 0x00aca818
 extern u8 MissionPacket[];
 
 struct Unk672870Vec {
@@ -614,7 +574,6 @@ struct __declspec(align(16)) Unk672870Al {
   f32 x, y, z, w;
 };
 
-// FUNCTION: LEGOBATMAN 0x00672870
 void CustomiserInternal::FUN_00672870(Unk672870Vec *pos, Unk672870Vec *fwd,
                                       Unk672870Vec *right, Unk672870Vec *up) {
   Unk672870Al v[2];
@@ -656,7 +615,6 @@ void *AddGameMessage(char *text, nuvec_s *position, float scale,
                      u32 flags, float duration);
 extern char *g_unk00936e6c[5];
 
-// FUNCTION: LEGOBATMAN 0x00672980
 void CustomiserInternal::FUN_00672980(Unk672870Vec *pos, f32 value, i32 count) {
   if (count <= 10) {
     Unk672870Al fwd, right, up;
@@ -692,7 +650,6 @@ struct Obj00672ad0 {
   void GetModes(i32 *a, i32 *b);
 };
 
-// FUNCTION: LEGOBATMAN 0x00672ad0
 void Obj00672ad0::GetModes(i32 *a, i32 *b) {
   if (MissionPacket[0]) {
     if (!MissionPacket[1]) {
@@ -711,15 +668,12 @@ void Obj00672ad0::GetModes(i32 *a, i32 *b) {
 
 i32 Customiser_GetSlotState_00610300(i32 i);
 
-// FUNCTION: LEGOBATMAN 0x00672b30
 i32 __stdcall Unk_NextSlotState_00672b30(i32 i) {
   return (Customiser_GetSlotState_00610300(i) + 1) % 3;
 }
 
-// GLOBAL: LEGOBATMAN 0x0086ede8
 extern const f32 g_unk0086ede8[2] = {0.25f, 0.25f};
 
-// FUNCTION: LEGOBATMAN 0x00672b50
 static __declspec(noinline) i32 FUN_00672b50(i32 index) {
   if (g_unk00a95ff0.time_elapsed - g_unk00ad2a20[index] < g_unk0086ede8[index])
     return 0;
@@ -762,7 +716,6 @@ struct Unk672b80View {
   i32 Exists(i32 a, i32 b);
 };
 
-// FUNCTION: LEGOBATMAN 0x00672b80
 i32 Unk672b80View::Exists(i32 a, i32 b) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
@@ -799,7 +752,6 @@ i32 Unk672b80View::Exists(i32 a, i32 b) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00672c00
 i32 Cls00672d90::Check(Unk672c00View *p) {
   if (p->mode28 == 1 && !AllMiniKitsDone((char *)Game_AreaSave, 0x4000)) {
     return 0;
@@ -844,7 +796,6 @@ u8 *Unk_0060ff90(i32 idx, i32 saved);
 i16 PlayerItemType_FindIXFromName(char *name);
 PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 
-// FUNCTION: LEGOBATMAN 0x00672c60
 i32 CustomiserInternal::FindSetFromName(char *name) {
   if (NuStrICmp(name, "hat") == 0)
     return 0;
@@ -871,7 +822,6 @@ i32 CustomiserInternal::FindSetFromName(char *name) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00672d90
 i32 Cls00672d90::Fn(i32 a, i32 b) {
   // The two checks below are members (the call sites load ecx) that ignore
   // this.
@@ -908,7 +858,6 @@ struct Cls00672e50 {
   i32 Fn(i32 start, i32 cat, i32 step);
 };
 
-// FUNCTION: LEGOBATMAN 0x00672e50
 i32 Cls00672e50::Fn(i32 start, i32 cat, i32 step) {
   i32 n = p4->cnt[cat];
   if (p4 != 0) {
@@ -934,7 +883,6 @@ i32 Cls00672e50::Fn(i32 start, i32 cat, i32 step) {
   return start;
 }
 
-// FUNCTION: LEGOBATMAN 0x00672ed0
 i32 Cls00672ed0::Fn(i32 x) {
   Ent00672ed0 *e = (Ent00672ed0 *)Unk_0060ff90(x, 0);
   i32 v = -1;
@@ -957,7 +905,6 @@ i32 Cls00672ed0::Fn(i32 x) {
   return g_unk009631b8;
 }
 
-// GLOBAL: LEGOBATMAN 0x00969630
 extern "C" struct numtx_s vumtx_identity;
 
 struct Mtx00672f60 {
@@ -965,12 +912,10 @@ struct Mtx00672f60 {
   void FUN_00672f60();
 };
 
-// FUNCTION: LEGOBATMAN 0x00672f60
 void Mtx00672f60::FUN_00672f60() {
   MtxCopy_00671d10(m, ((f32 *)&vumtx_identity));
 }
 
-// FUNCTION: LEGOBATMAN 0x00672f70
 i32 FUN_00672f70(i32 i) { return g_obj00acad30.rot[i * 3 + 1]; }
 struct Vec00674140 {
   char pad[0x40];
@@ -997,7 +942,6 @@ struct Cls00672f80 {
   void Fn(f32 dt, i32 i);
 };
 
-// FUNCTION: LEGOBATMAN 0x00672f80
 void Cls00672f80::Fn(f32 dt, i32 i) {
   __declspec(align(16)) f32 a[4];
   __declspec(align(16)) f32 b[4];
@@ -1111,7 +1055,6 @@ struct Pl00673130 {
 i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused);
 
 void Unk_0060ff20(i32 i, i32 v);
-// FUNCTION: LEGOBATMAN 0x00673130
 void Cls00673370::FUN_00673130(i32 a, i32 b) {
   i32 idx = ((Unk6723e0View *)this)->Select(a);
   if (idx < 0) {
@@ -1152,7 +1095,6 @@ void Cls00673370::FUN_00673130(i32 a, i32 b) {
   Unk_0060ff20(a, 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x00673370
 void Cls00673370::Fn() {
   for (i32 i = 0; i < 2; i++) {
     if (Customiser_GetSlotState_00610300(i) == 2) {
@@ -1212,7 +1154,6 @@ struct Cls00673420 {
   void MenuDrawItem(nuvec_s *pos, f32 scale, i32 type, i32 pl);
 };
 
-// FUNCTION: LEGOBATMAN 0x00673420
 void Cls00673420::MenuDrawItem(nuvec_s *pos, f32 scale, i32 type, i32 pl) {
   __declspec(align(16)) f32 cam[16];
   __declspec(align(16)) f32 m1[16];
@@ -1267,7 +1208,6 @@ extern f32 ICONX;
 extern f32 STATSPOSY;
 extern f32 MissionPlayerIconSize;
 extern i32 g_unk009631a8;
-// GLOBAL: LEGOBATMAN 0x00ad6974
 extern i32 menu_flash;
 
 struct Cls00673610 {
@@ -1286,7 +1226,6 @@ struct Cls00673610 {
   void MenuDrawNames();
 };
 
-// FUNCTION: LEGOBATMAN 0x00673610
 void Cls00673610::MenuDrawNames() {
   static f32 sx = ICONX - 0.1f;
   static f32 sy = -STATSPOSY;
@@ -1398,7 +1337,6 @@ struct Cls00673be0 {
   void Fn(i32 a);
 };
 
-// FUNCTION: LEGOBATMAN 0x00673be0
 void Cls00673be0::Fn(i32 a) {
   if (f48 == 0) {
     return;
@@ -1447,7 +1385,6 @@ void Cls00673be0::Fn(i32 a) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00673ef0
 void Cls00673ef0::RandomizeCharacter(i32 i) {
   PlaySfx("ToggleChar", (nuvec_s *)&((Vec00674140 *)&g_obj00acad30.mtx[12])[i]);
   i32 j;
@@ -1509,7 +1446,6 @@ struct Cls00674010 {
 void GameCam_Blend(struct GAMECAMERA_s *camera, f32 duration, f32 curve,
                    i32 mode);
 
-// FUNCTION: LEGOBATMAN 0x00674010
 void Cls00674010::Fn(i32 i) {
   if (Customiser_GetSlotState_00610300(i) != 0) {
     return;
@@ -1547,7 +1483,6 @@ void Cls00674010::Fn(i32 i) {
       0x43, (nuvec_s *)&((Vec00674140 *)&g_obj00acad30.mtx[12])[i], 0, 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x00674140
 void Cls00674140::Fn(i32 i, i32 d) {
   if (Customiser_GetSlotState_00610300(i) == 0) {
     f74[i] = 0.0f;
@@ -1598,7 +1533,6 @@ struct Cls00674230 {
   void Fn(i32 i, i32 d);
 };
 
-// FUNCTION: LEGOBATMAN 0x00674230
 void Cls00674230::Fn(i32 i, i32 d) {
   if (d == 0) {
     return;
@@ -1691,7 +1625,6 @@ static __inline i32 Unk_Slot00674420(i32 k, i32 solo) {
   return k;
 }
 
-// FUNCTION: LEGOBATMAN 0x00674420
 void Cls00674420::Fn() {
   u32 held = g_unk0095f72c;
   HubBlipL[7] = 0.0f;
@@ -1765,7 +1698,6 @@ void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                         f32 end_frame, i32 subtract_blend_out);
 
-// FUNCTION: LEGOBATMAN 0x00674610
 void Cls00674610::Fn(i32 a) {
   i32 idx = ((Unk6723e0View *)this)->Select(a);
   if (idx < 0) {

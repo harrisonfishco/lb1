@@ -15,46 +15,27 @@
 #include "menu_unk.h"
 extern CHEATSYSTEM_s g_unk00abe2a0;
 
-// GLOBAL: LEGOBATMAN 0x00960af4
 CHEATSYSTEM_s *CheatSystem = &g_unk00abe2a0;
-// GLOBAL: LEGOBATMAN 0x00960af8
 f32 CHEAT_POWERUPTIME = 20.0f;
-// GLOBAL: LEGOBATMAN 0x00960afc
 f32 g_unk00960afc = 0.05f;
-// GLOBAL: LEGOBATMAN 0x00960b00
 i32 g_unk00960b00 = -1; // the detonator cheat
-// GLOBAL: LEGOBATMAN 0x00960b04
 i32 g_unk00960b04 = -1;
-// GLOBAL: LEGOBATMAN 0x00960b08
 i32 g_unk00960b08 = -1;
-// GLOBAL: LEGOBATMAN 0x00960b0c
 i32 g_unk00960b0c = -1;
-// GLOBAL: LEGOBATMAN 0x00960b10
 i32 g_unk00960b10 = -1;
-// GLOBAL: LEGOBATMAN 0x00960b14
 i32 ONEPLAYERPOWERUPS = 1;
-// GLOBAL: LEGOBATMAN 0x00960b18
 f32 g_unk00960b18 = 0.15f;
-// GLOBAL: LEGOBATMAN 0x00960b1c
 f32 g_unk00960b1c = 0.6f;
-// GLOBAL: LEGOBATMAN 0x00abe2a0
 CHEATSYSTEM_s g_unk00abe2a0 = {0};
-// GLOBAL: LEGOBATMAN 0x00abe2b8
 static f32 Cheat_PowerUpTime = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00abe2bc
 i16 POWERUP_TEXTID = 0;
-// GLOBAL: LEGOBATMAN 0x00abe2c0
 u32 *g_unk00abe2c0 = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x005ce6f0
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x005ce710
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 
-// FUNCTION: LEGOBATMAN 0x005ce730
 void CheatSys_Init(CHEATENTRY_s *list) {
   CheatSystem->cheats = list;
   CheatSystem->cheats_count = 0;
@@ -70,7 +51,6 @@ void CheatSys_Init(CHEATENTRY_s *list) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005ce780
 i32 Cheats_CountUpgrades(i32 *list) {
   i32 count = 0;
   for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
@@ -83,7 +63,6 @@ i32 Cheats_CountUpgrades(i32 *list) {
   return count;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ce7e0
 i32 Cheat_FindByName(char *name) {
   for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
     if (NuStrICmp(CheatSystem->cheats[i].cheat->name, name) == 0)
@@ -92,7 +71,6 @@ i32 Cheat_FindByName(char *name) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ce830
 void Cheats_SetFlags(void) {
   CheatSystem->flags = 0;
   for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
@@ -105,12 +83,10 @@ void Cheats_SetFlags(void) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005ce8d0
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags) {
   return CheatSystem->flags & flags;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ce8f0
 unsigned __int64 Cheat_CheckFlags(i32 index, unsigned __int64 flags) {
   if (index < 0 || index >= CheatSystem->cheats_count) {
     return 0;
@@ -118,7 +94,6 @@ unsigned __int64 Cheat_CheckFlags(i32 index, unsigned __int64 flags) {
   return CheatSystem->cheats[index].cheat->flags & flags;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ce930
 i32 Cheat_SetOn(CHEAT_s *cheat, i32 on, i32 unused) {
   for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
     if (CheatSystem->cheats[i].cheat == cheat) {
@@ -130,7 +105,6 @@ i32 Cheat_SetOn(CHEAT_s *cheat, i32 on, i32 unused) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ce980
 i32 Cheat_IsOn(CHEAT_s *cheat) {
   for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
     if (CheatSystem->cheats[i].cheat == cheat) {
@@ -148,7 +122,6 @@ i32 Cheat_IsOn(CHEAT_s *cheat) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005cea00
 void Cheat_GetOnOffBitfield(i32 *onoffs, i32 count) {
   memset(onoffs, 0, ((count + 31) / 32) * 4);
   for (i32 i = 0; i < count; i++) {
@@ -157,7 +130,6 @@ void Cheat_GetOnOffBitfield(i32 *onoffs, i32 count) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005cea70
 void Cheat_SetOnOffBitfield(i32 *onoffs, i32 count) {
   for (i32 i = 0; i < count; i++) {
     if (onoffs[(u32)i >> 5] & (1 << (i & 31)))
@@ -167,7 +139,6 @@ void Cheat_SetOnOffBitfield(i32 *onoffs, i32 count) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005ceac0
 u32 Cheat_MultiplyScore(u32 score) {
   score = Cheats_CheckFlags(0x4) ? score * 2 : score;
   score = Cheats_CheckFlags(0x8) ? score * 4 : score;
@@ -177,7 +148,6 @@ u32 Cheat_MultiplyScore(u32 score) {
   return score;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ceb30
 void Cheats_TurnOff(i32 cheat) {
   for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
     if (cheat == 0 || (CheatSystem->cheats[i].cheat->flags & 0x2200000) != 0)
@@ -185,7 +155,6 @@ void Cheats_TurnOff(i32 cheat) {
   }
   Cheats_SetFlags();
 }
-// GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **TTab;
 
 void NewRumble(nupad_s *pad, float strength, i32 frames);
@@ -197,7 +166,6 @@ void *AddGameMessage(char *text, nuvec_s *position, float scale,
                      u32 flags, float duration);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-// FUNCTION: LEGOBATMAN 0x005ceb80
 void Cheat_StartPowerUp(nuvec_s *position, GameObject_s *object) {
   void *display;
   if (ONEPLAYERPOWERUPS != 0) {
@@ -221,10 +189,8 @@ void Cheat_StartPowerUp(nuvec_s *position, GameObject_s *object) {
   GameAudio_PlaySfx(0x73, 0, 0, 0);
 }
 
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 
-// FUNCTION: LEGOBATMAN 0x005cecc0
 i32 Cheat_PowerUpActive(i32 index) {
   if (ONEPLAYERPOWERUPS != 0) {
     if (index == 0 || index == 1) {
@@ -240,13 +206,11 @@ i32 Cheat_PowerUpActive(i32 index) {
   return 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void ConstantRumble(GameObject_s *object, f32 a, f32 b);
 
-// FUNCTION: LEGOBATMAN 0x005ced30
 void Cheats_UpdatePowerUp005ced30(void) {
   if (ONEPLAYERPOWERUPS == 0 && Cheat_PowerUpTime > 0.0f) {
     Cheat_PowerUpTime -= FRAMETIME;
@@ -259,22 +223,18 @@ void Cheats_UpdatePowerUp005ced30(void) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005cedc0
 void Cheats_Reset(void) {
   Cheat_PowerUpTime = 0.0f;
   Cheats_SetFlags();
 }
 
-// FUNCTION: LEGOBATMAN 0x005cedd0
 void Cheats_Update(void) {
   Cheats_UpdatePowerUp005ced30();
   Cheats_SetFlags();
 }
 
-// GLOBAL: LEGOBATMAN 0x00aca560
 extern i32 AREACOUNT;
 
-// FUNCTION: LEGOBATMAN 0x005cede0
 void Cheat_SetArea(i32 cheat, i32 area_id) {
   if (cheat >= 0 && cheat < CheatSystem->cheats_count && area_id >= 0 &&
       area_id < AREACOUNT) {
@@ -284,13 +244,11 @@ void Cheat_SetArea(i32 cheat, i32 area_id) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005cee40
 void UnlockCheat(i32 cheat) {
   if (g_unk00abe2c0 != 0)
     g_unk00abe2c0[cheat / 32] |= 1 << (cheat & 31);
 }
 
-// FUNCTION: LEGOBATMAN 0x005cee70
 i32 CheatUnlocked(i32 cheat) {
   if (g_unk00abe2c0 != 0)
     return g_unk00abe2c0[cheat / 32] & (1 << (cheat & 31));
@@ -314,12 +272,9 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 i32 GameAudio_GetSfxId(i32 sfx);
 void Players_UpdateHitPoints(void);
 void BackupMenu(void);
-// GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[71];
-// GLOBAL: LEGOBATMAN 0x0099e380
 extern i32 MenuSFX;
 
-// FUNCTION: LEGOBATMAN 0x005ceeb0
 void Unk_005ceeb0(CHEATMENU_s *menu) {
   if (menu->confirm != 0) {
     // The index of the selected cheat among those the menu lists.
@@ -352,7 +307,6 @@ void Unk_005ceeb0(CHEATMENU_s *menu) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005cf000
 i32 Cheat_GetRealRedBrickIndex(i32 slot, i32 flag) {
   i32 count = 0;
   for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
@@ -375,45 +329,26 @@ i32 Cheat_GetRealRedBrickIndex(i32 slot, i32 flag) {
 }
 
 void _DrawMenuEntryEx(MENU *menu, char *text, u8 alpha);
-// GLOBAL: LEGOBATMAN 0x0099e3cc
 extern f32 MENUDY;
-// GLOBAL: LEGOBATMAN 0x0099e3e0
 extern f32 dme_sy;
-// GLOBAL: LEGOBATMAN 0x00a9586c
 extern i16 *g_unk00a9586c;
-// GLOBAL: LEGOBATMAN 0x00a95870
 extern i16 *g_unk00a95870;
-// GLOBAL: LEGOBATMAN 0x00a95874
 extern i16 *g_unk00a95874;
-// GLOBAL: LEGOBATMAN 0x00a95878
 extern i16 *g_unk00a95878;
-// GLOBAL: LEGOBATMAN 0x00a9587c
 extern i16 *g_unk00a9587c;
-// GLOBAL: LEGOBATMAN 0x00ab093c
 extern i32 Paused;
-// GLOBAL: LEGOBATMAN 0x00aca578
 extern i32 BonusArea;
-// GLOBAL: LEGOBATMAN 0x00aca594
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
-// GLOBAL: LEGOBATMAN 0x00aca81c
 extern i32 PauseMenus_Align;
-// GLOBAL: LEGOBATMAN 0x00aca820
 extern f32 PauseMenus_X;
-// GLOBAL: LEGOBATMAN 0x00ad6970
 extern u8 dme_b;
-// GLOBAL: LEGOBATMAN 0x00ad6971
 extern u8 dme_r;
-// GLOBAL: LEGOBATMAN 0x00ad6972
 extern u8 dme_g;
-// GLOBAL: LEGOBATMAN 0x00ad7304
 extern i32 MenuA;
-// GLOBAL: LEGOBATMAN 0x00ad7358
 extern i32 dme_rgb;
-// GLOBAL: LEGOBATMAN 0x00ad735c
 extern i32 dme_align;
 
-// FUNCTION: LEGOBATMAN 0x005cf0a0
 void MenuDrawExtras(MENU *menu) {
   char text[256];
   char number[64];

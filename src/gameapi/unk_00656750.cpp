@@ -16,25 +16,17 @@
 #include "timer_unk.h"
 #include <stddef.h>
 
-// GLOBAL: LEGOBATMAN 0x00967214
 extern i32 g_unk00967214;
-// GLOBAL: LEGOBATMAN 0x009672e0
 u8 g_unk009672e0 = 40;
-// GLOBAL: LEGOBATMAN 0x009672e4
 u8 g_unk009672e4 = 40;
-// GLOBAL: LEGOBATMAN 0x009672e8
 u8 g_unk009672e8 = 35;
 
-// FUNCTION: LEGOBATMAN 0x006566a0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00656740
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00656750
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
-// FUNCTION: LEGOBATMAN 0x00656770
 void *Unk_00656770(i32 size, variptr_u *buf, variptr_u *buf_end) {
   return GameBufferAlloc(buf, buf_end, size);
 }
@@ -91,10 +83,8 @@ struct MtlPair006567a0 {
   void Destroy();
 };
 
-// FUNCTION: LEGOBATMAN 0x00656790
 void __stdcall Unk_00656790(i32 a) {}
 
-// FUNCTION: LEGOBATMAN 0x006567a0
 void MtlPair006567a0::Destroy() {
   if (b) {
     NuMtlDestroy(b);
@@ -112,7 +102,6 @@ struct NUMTL_P;
 struct numtl_s *NuMtlCreate(i32 count);
 void NuMtlUpdate(struct numtl_s *mtl);
 struct InitMtl;
-// GLOBAL: LEGOBATMAN 0x029edb64
 extern InitMtl *g_defaultMtl29edb64;
 
 struct NUMTL_P {
@@ -153,7 +142,6 @@ struct LightningManager {
   int AddId(void *id);
 };
 
-// FUNCTION: LEGOBATMAN 0x006567d0
 void LightningManager::Init() {
   Colour006567d0 white;
   f3d0 = 0.0f;
@@ -182,7 +170,6 @@ void LightningManager::Init() {
   NuMtlUpdate((struct numtl_s *)m3e0);
 }
 
-// FUNCTION: LEGOBATMAN 0x00656910
 void List00656910::Reset() {
   i32 i;
   flags0 = 0;
@@ -199,7 +186,6 @@ void List00656910::Reset() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00656990
 void SpecialList00656990::AddHidden(World00656990 *world, char *name) {
   if (count < 16) {
     NuSpecialFind((struct nugscn_s *)world->current_gscn,
@@ -235,7 +221,6 @@ struct Obj00656ba0 {
   void Set(i32 unused, i32 randomise, i32 flag);
 };
 
-// FUNCTION: LEGOBATMAN 0x006569e0
 int LightningManager::AddId(void *id) {
   if (count >= 32) {
     return 0;
@@ -245,7 +230,6 @@ int LightningManager::AddId(void *id) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00656a10
 int LightningManager::Add(void *id, Special00656990 *sp) {
   if (count >= 32) {
     return 0;
@@ -279,7 +263,6 @@ struct Pick00656a70 {
   char *Pick();
 };
 
-// FUNCTION: LEGOBATMAN 0x00656a70
 char *Pick00656a70::Pick() {
   if (n == 0)
     return 0;
@@ -302,7 +285,6 @@ struct Obj00656ab0 {
   void Start(Obj00656ab0Arg *arg);
 };
 
-// FUNCTION: LEGOBATMAN 0x00656ab0
 void Obj00656ab0::Start(Obj00656ab0Arg *arg) {
   if (NuSpecialExistsFn((struct nuhspecial_s *)&arg->sp)) {
     special = &arg->sp;
@@ -314,7 +296,6 @@ void Obj00656ab0::Start(Obj00656ab0Arg *arg) {
   f3cc = f3c8 - (f64)0.0001f;
 }
 
-// FUNCTION: LEGOBATMAN 0x00656b10
 void ParticleView::Init(i32 flag, i32 bit) {
   g_unk00967214 = 1;
   u8 r = (u8)(NuRandFloat() * -3.0);
@@ -329,7 +310,6 @@ void ParticleView::Init(i32 flag, i32 bit) {
   flags = (flags & 0xdb) | ((bit & 1) << 5);
 }
 
-// FUNCTION: LEGOBATMAN 0x00656ba0
 void Obj00656ba0::Set(i32 unused, i32 randomise, i32 flag) {
   f0 = 1;
   g_unk00967214 = 1;
@@ -371,14 +351,12 @@ struct Obj00656ce0 {
   void Unk_00656f60();
 };
 
-// FUNCTION: LEGOBATMAN 0x00656c00
 i32 Obj00656ce0::Unk_00656c00() {
   if (!b0 && f3c8 <= 0.0f && f3d0 <= 0.0f)
     return 1;
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00656c30
 void ParticleView::SetFlag10(i32 on) {
   if (on) {
     flags |= 0x10;
@@ -389,7 +367,6 @@ void ParticleView::SetFlag10(i32 on) {
 
 extern f32 FRAMETIME;
 
-// FUNCTION: LEGOBATMAN 0x00656c50
 void ParticleView::Update() {
   if ((flags & 0x10) && b0 == 0) {
     if (f3c8 <= 0.0f && f3d0 <= 0.0f) {
@@ -422,7 +399,6 @@ struct WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 void NuRndrRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1,
                      u32 colour, void *material);
 
-// FUNCTION: LEGOBATMAN 0x00656ce0
 void Obj00656ce0::Trigger() {
   World00656ce0List *list =
       ((World00656ce0 * (*)()) WorldInfo_CurrentlyActive)()->list;
@@ -456,7 +432,6 @@ void Obj00656ce0::Trigger() {
 
 // Per-frame update of the overlay: runs the particle/trigger updates, then
 // steps the fade timers (f3c8 fade-in, f3d0 hold) and the pick visibility.
-// FUNCTION: LEGOBATMAN 0x00656db0
 void Obj00656ce0::Unk_00656db0() {
   ((ParticleView *)this)->Update();
   Trigger();
@@ -511,7 +486,6 @@ void Obj00656ce0::Unk_00656db0() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00656f60
 void Obj00656ce0::Unk_00656f60() {
   if (f3c8 > 0.0f && f3d0 <= 0.0f) {
     f32 s = NuSinApprox((i32)(f3c8 / f3cc * 32768.0));
@@ -536,12 +510,10 @@ void Obj00656ce0::Unk_00656f60() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00657110
 void Unk_00657110(void) {
   ((ParticleView *)LIGHTNING_OF(WorldInfo_CurrentlyLoading()))->flags |= 0x10;
 }
 
-// FUNCTION: LEGOBATMAN 0x00657120
 void ParseHiddenSpecial(ParserView *parser) {
   if (NuFParGetWord((struct nufpar_s *)parser)) {
     LIGHTNING_OF(WorldInfo_CurrentlyLoading())
@@ -554,7 +526,6 @@ typedef struct nufpcomjmp_s {
   char *fn_name;
   void (*fn)(NUFPAR *parser);
 } NUFPCOMJMP;
-// GLOBAL: LEGOBATMAN 0x00967218
 extern NUFPCOMJMP Lightning_ConfigKeywords[];
 
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
@@ -568,7 +539,6 @@ int NuAToI(const char *s);
 
 #define LM_OF(w) (*(LightningManager **)((u8 *)(w) + 0x53b4))
 
-// FUNCTION: LEGOBATMAN 0x00657160
 void LMC_AddCutSceneStrike(NUFPAR *parser) {
   nuhspecial_s special;
   WORLDINFO_s *world = WorldInfo_CurrentlyLoading();
@@ -601,10 +571,8 @@ struct LightningMtlView {
   void DestroyMtls();
 };
 
-// FUNCTION: LEGOBATMAN 0x00657260
 LightningManager::LightningManager() { Init(); }
 
-// FUNCTION: LEGOBATMAN 0x00657270
 void LightningMtlView::DestroyMtls() {
   if (mtl_b != NULL) {
     NuMtlDestroy((MtlFlags *)mtl_b);
@@ -614,7 +582,6 @@ void LightningMtlView::DestroyMtls() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006572a0
 void LightningManager::Lightning_Configure(WORLDINFO_s *world, char *buffer) {
   if (LM_OF(world) == NULL) {
     NUFPAR *parser = NuFParCreateMem("lightning", buffer, 0xffff);

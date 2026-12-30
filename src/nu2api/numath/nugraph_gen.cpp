@@ -8,11 +8,8 @@
 
 // TCS layout, from saga-pc legoapi/legoapi_types.h
 
-// GLOBAL: LEGOBATMAN 0x00ad3bd0
 static i32 curve_points = 0;
-// GLOBAL: LEGOBATMAN 0x00ad3bd4
 static nuvec_s *curve = 0;
-// GLOBAL: LEGOBATMAN 0x00ad3bd8
 static nuvec_s *control = 0;
 
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
@@ -20,7 +17,6 @@ extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 struct nuvec_s;
 
 // from saga legoapi/render/core/nugraph.cpp
-// FUNCTION: LEGOBATMAN 0x0068e660
 extern "C" void nugraphFreeTempCurveData(void) {
   if (curve != NULL)
     NuMemFreeFn(curve, SOURCE_DIR "\\nu2api\\numath\\nugraph_gen.cpp", 0x1f7);
@@ -43,7 +39,6 @@ extern "C" void nugraph_bspline(i32 segment_count, i32 degree,
                                 i32 output_count);
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0068e6b0
 i32 nugraphCalcCurve(nugraph_s *graph, i32 point_count) {
   i32 i;
   if (graph == NULL) {
@@ -88,7 +83,6 @@ i32 nugraphCalcCurve(nugraph_s *graph, i32 point_count) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0068e7e0
 extern "C" f32 nugraphGetXatT(nugraph_s *graph, f32 t) {
   i32 index;
   t *= (f32)curve_points;
@@ -108,7 +102,6 @@ extern "C" f32 nugraphGetXatT(nugraph_s *graph, f32 t) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0068e820
 extern "C" f32 nugraphGetYatT(nugraph_s *graph, f32 t) {
   i32 index;
   t *= (f32)curve_points;
@@ -128,7 +121,6 @@ extern "C" f32 nugraphGetYatT(nugraph_s *graph, f32 t) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0068e860
 f32 nugraphGetYatX(nugraph_s *graph, f32 x, i32 iterations) {
   f32 current_x = 0.0f;
   f32 upper_parameter = 1.0f;
@@ -245,7 +237,6 @@ f32 nugraphGetYatX(nugraph_s *graph, f32 x, i32 iterations) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0068eed0
 extern "C" f32 nugraphGetYatXScaled(nugraph_s *graph, f32 x, i32 iterations) {
   return graph->y_extent * graph->y_scale *
          nugraphGetYatX(graph, x, iterations);
@@ -260,7 +251,6 @@ void NuFileClose(int file);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0068ef00
 extern "C" i32 nugraphGenerateLookupTable(nugraph_s *graph, f32 *table,
                                           i32 table_count) {
   i32 i;
@@ -301,7 +291,6 @@ extern "C" i32 nugraphGenerateLookupTable(nugraph_s *graph, f32 *table,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0068f180
 extern "C" i32 nugraphFileSave(nugraph_s *graph, char *filename) {
   i32 version = 1;
   f32 table[100];
@@ -321,7 +310,6 @@ extern "C" i32 nugraphFileSave(nugraph_s *graph, char *filename) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0068f210
 extern "C" i32 nugraphFileSaveGraphOnlyToFile(nugraph_s *graph, NUFILE file) {
   i32 version = 2;
   if (file != 0) {
@@ -349,7 +337,6 @@ struct legacy_nugraph_s {
   f32 x_offset;
   f32 y_offset;
 };
-// FUNCTION: LEGOBATMAN 0x0068f250
 extern "C" i32 nugraphFileLoadGraphOnlyToFile(nugraph_s *graph, NUFILE file) {
   i32 version = 0;
   i32 i;
@@ -381,7 +368,6 @@ extern "C" i32 nugraphFileLoadGraphOnlyToFile(nugraph_s *graph, NUFILE file) {
 
 extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
 
-// FUNCTION: LEGOBATMAN 0x0068f3e0
 int FUN_0068f3e0(char *path, char **buf, char **buf_end) {
   i32 version = 0;
   char *dst = *buf;
@@ -395,7 +381,6 @@ int FUN_0068f3e0(char *path, char **buf, char **buf_end) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0068f440
 int FUN_0068f440(char *path, char **buf, char **buf_end) {
   i32 version = 0;
   char *dst = *buf;
@@ -409,5 +394,4 @@ int FUN_0068f440(char *path, char **buf, char **buf_end) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0068f4b0
 void Unk_0068f4b0(void) {}

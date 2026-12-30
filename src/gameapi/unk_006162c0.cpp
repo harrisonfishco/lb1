@@ -98,37 +98,21 @@ struct DoorCamState {
   nuvec_s *pts;
   i32 v;
 };
-// GLOBAL: LEGOBATMAN 0x00acb108
 f32 g_unk00acb108 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00acb10c
 u16 ObstacleCamRotZ = 0;
-// GLOBAL: LEGOBATMAN 0x00acb10e
 u8 g_unk00acb10e = 0;
-// GLOBAL: LEGOBATMAN 0x00acb110
 i32 g_unk00acb110 = 0;
-// GLOBAL: LEGOBATMAN 0x00acb114
 Unk41a080Spline *ObstacleCamSpl = 0;
-// GLOBAL: LEGOBATMAN 0x00acb118
 f32 ObstacleCamEnd = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00acb11c
 f32 ObstacleCamBlendOutTime = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00acb120
 DoorCamState g_unk00acb120 = {0};
-// GLOBAL: LEGOBATMAN 0x00acb130
 MINICAM MiniCam = {0};
-// GLOBAL: LEGOBATMAN 0x00acb670
 nuvec_s g_unk00acb670[2] = {0};
-// GLOBAL: LEGOBATMAN 0x00acb688
 f32 g_unk00acb688 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00acb68c
 i32 g_unk00acb68c = 0;
-// GLOBAL: LEGOBATMAN 0x00acb690
 f32 ObstacleCamTime = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00acb694
 nuvec_s *g_unk00acb694p = 0;
-// GLOBAL: LEGOBATMAN 0x00acb698
 nuvec_s *g_unk00acb698p = 0;
-// GLOBAL: LEGOBATMAN 0x00acb6a0
 u16 g_unk00acb6a0[2] = {0};
 
 struct nugspline_s;
@@ -190,7 +174,6 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
                             void *message_box, i32 suppress_draw, i32 alpha);
-// GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **TTab;
 
 float SeekLinearF(float current, float target, float step);
@@ -207,21 +190,14 @@ extern i32 MiniCutCam;
 
 #include <string.h>
 union MINICAM;
-// GLOBAL: LEGOBATMAN 0x00acb130
 extern MINICAM MiniCam;
-// FUNCTION: LEGOBATMAN 0x00616280
 static f32 NuFdiv(f32 a, f32 b);
-// FUNCTION: LEGOBATMAN 0x006162c0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00616360
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00616370
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// FUNCTION: LEGOBATMAN 0x00616390
 void FUN_00616390(void) { memset(((char *)&MiniCam), 0, 0x540); }
 
-// FUNCTION: LEGOBATMAN 0x006163b0
 void Minicam_AddSubtitle(const MINICAM_ADDSUBTITLE_s *add) {
   if (add != 0 && add->id != -1 && MiniCam.subtitle_count < 8) {
     MINICAM_SUBTITLE_s *sub = &MiniCam.subtitles[MiniCam.subtitle_count];
@@ -251,7 +227,6 @@ void Minicam_AddSubtitle(const MINICAM_ADDSUBTITLE_s *add) {
 }
 
 // from saga-pc legoapi/minicamcut.cpp
-// FUNCTION: LEGOBATMAN 0x00616470
 void Minicam_AddCommand(i32 type, f32 duration, i32 argument, void *target,
                         NUVEC position) {
   if (type == MINICAM_COMMAND_MODE || type == MINICAM_COMMAND_EASING) {
@@ -386,7 +361,6 @@ void Minicam_AddCommand(i32 type, f32 duration, i32 argument, void *target,
 }
 
 // Draws the active minicam subtitles (saga-pc CutScene_DrawSubtitles shape).
-// FUNCTION: LEGOBATMAN 0x00616870
 void FUN_00616870(void) {
   for (i32 i = 0; i < MiniCam.subtitle_count; ++i) {
     MINICAM_SUBTITLE_s *sub = &MiniCam.subtitles[i];
@@ -412,7 +386,6 @@ void FUN_00616870(void) {
 }
 
 // from saga-pc legoapi/minicamcut.cpp
-// FUNCTION: LEGOBATMAN 0x006169d0
 void MiniCam_ChangeMode(i32 mode) {
   if (mode == MINICAM_MODE_FOLLOW) {
     NUVEC delta;
@@ -429,7 +402,6 @@ void MiniCam_ChangeMode(i32 mode) {
 }
 
 // from saga-pc legoapi/minicamcut.cpp
-// FUNCTION: LEGOBATMAN 0x00616a50
 void Minicam_AddDeltas(float duration) {
   f32 fraction = NuFdiv(MiniCam.delta_time, duration);
   if (fraction < 0.0f) {
@@ -500,7 +472,6 @@ void Minicam_AddDeltas(float duration) {
 }
 
 // from saga-pc legoapi/minicamcut.cpp
-// FUNCTION: LEGOBATMAN 0x00616ed0
 void Minicam_ClearDeltas(void) {
   MiniCam.start_distance = MiniCam.target_distance = MiniCam.distance;
   MiniCam.start_pitch = MiniCam.target_pitch = MiniCam.pitch;
@@ -510,7 +481,6 @@ void Minicam_ClearDeltas(void) {
 }
 
 // from saga-pc legoapi/minicamcut.cpp
-// FUNCTION: LEGOBATMAN 0x00616f50
 void Minicam_ResetForNextCommand(void) {
   i32 i;
   Minicam_ClearDeltas();
@@ -524,11 +494,9 @@ void Minicam_ResetForNextCommand(void) {
   MiniCam.delta_time = 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x00617010
 void FUN_00617010(void) { memset(&MiniCam, 0, sizeof(MiniCam)); }
 
 // from saga-pc legoapi/minicamcut.cpp
-// FUNCTION: LEGOBATMAN 0x00617030
 void Minicam_CalcCamPos(void) {
   if (MiniCam.mode == MINICAM_MODE_FOLLOW) {
     MiniCam.position.y = MiniCam.position.x = 0.0f;
@@ -540,7 +508,6 @@ void Minicam_CalcCamPos(void) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006170b0
 void FUN_006170b0(i32 a0, f32 a1, f32 a2, f32 a3, f32 a4, i32 a5, i32 a6) {
   if (a0 != 0) {
     g_unk00acb688 = a1;
@@ -567,7 +534,6 @@ void FUN_006170b0(i32 a0, f32 a1, f32 a2, f32 a3, f32 a4, i32 a5, i32 a6) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006171a0
 void Door_SetCamState(nuvec_s *camera, nuvec_s *target, i32 target_guid,
                       f32 start, f32 end, f32 blend_in, f32 blend_out,
                       i32 follow_target, i32 follow_camera, i32 borders) {
@@ -593,7 +559,6 @@ void Door_SetCamState(nuvec_s *camera, nuvec_s *target, i32 target_guid,
 }
 
 // TCS Minicam_Update.
-// FUNCTION: LEGOBATMAN 0x00617280
 void Minicam_Update(void) {
   f32 distance = MiniCam.distance;
   i32 pitch = MiniCam.pitch;
@@ -813,7 +778,6 @@ void Minicam_Update(void) {
 }
 
 // TCS GameCameraMakeMiniCut3.
-// FUNCTION: LEGOBATMAN 0x00617a60
 void GameCameraMakeMiniCut3(i32 flags, f32 distance, i32 pitch, i32 yaw,
                             i32 roll, nuvec_s *focus, i32 target_guid,
                             nuvec_s *position, f32 start_time,
@@ -918,5 +882,4 @@ void GameCameraMakeMiniCut3(i32 flags, f32 distance, i32 pitch, i32 yaw,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00618060
 void Unk_00618060(void) {}

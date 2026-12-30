@@ -15,10 +15,8 @@
 #include "../batman/worldinfo_unk.h"
 #include <stddef.h>
 
-// GLOBAL: LEGOBATMAN 0x00968338
 i32 giztimer_gizmotype_id = -1;
 
-// FUNCTION: LEGOBATMAN 0x0066fe30
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct GIZTIMER_s {
@@ -39,7 +37,6 @@ extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
 
-// FUNCTION: LEGOBATMAN 0x0066fe50
 i32 GizTimer_GetMaxGizmos(void *world_info) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_info;
   if (world == NULL || world->current_level == NULL)
@@ -47,7 +44,6 @@ i32 GizTimer_GetMaxGizmos(void *world_info) {
   return world->current_level->max_timers;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066fe70
 void GizTimer_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_info,
                         void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_info;
@@ -58,7 +54,6 @@ void GizTimer_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_info,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0066fee0
 void GizTimer_Update(void *world_info, void *unused, f32 delta_time) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_info;
   for (i32 i = 0; i < world->giz_timer_count; i++) {
@@ -68,12 +63,10 @@ void GizTimer_Update(void *world_info, void *unused, f32 delta_time) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0066ff30
 char *GizTimer_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((GIZTIMER *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066ff50
 i32 GizTimer_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
   GIZTIMER *timer = (GIZTIMER *)gizmo->object;
   if (timer->active)
@@ -81,13 +74,10 @@ i32 GizTimer_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066ff70
 char *GizTimer_GetOutputName(GIZMO *gizmo, i32 output_index) { return "Ping"; }
 
-// FUNCTION: LEGOBATMAN 0x0066ff80
 i32 GizTimer_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
-// FUNCTION: LEGOBATMAN 0x0066ff90
 void GizTimer_Activate(GIZMO *gizmo, i32 active) {
   GIZTIMER *timer = (GIZTIMER *)gizmo->object;
   if (timer->random_time)
@@ -100,7 +90,6 @@ void GizTimer_Activate(GIZMO *gizmo, i32 active) {
     timer->active = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066ffd0
 void *GizTimer_ReserveBufferSpace(void *world_info) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_info;
   world->giz_timers = NULL;
@@ -114,7 +103,6 @@ void *GizTimer_ReserveBufferSpace(void *world_info) {
   return world->giz_timers;
 }
 
-// FUNCTION: LEGOBATMAN 0x00670030
 GIZMO *createGizTimer(void *unused, f32 time, i32 random_time, char *name) {
   WORLDINFO_s *world = WorldInfo_CurrentlyLoading();
   if (world == NULL || world->giz_timers == NULL ||
@@ -128,7 +116,6 @@ GIZMO *createGizTimer(void *unused, f32 time, i32 random_time, char *name) {
   return AddGizmo(world->gizmo_sys, giztimer_gizmotype_id, NULL, timer);
 }
 
-// FUNCTION: LEGOBATMAN 0x006700c0
 i32 GizTimer_Load(void *world_info, void *unused) {
   nuvec_s vec;
   char buffer[16];
@@ -148,9 +135,7 @@ i32 GizTimer_Load(void *world_info, void *unused) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00670150
 ADDGIZMOTYPE *GizTimer_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x00ad28f0
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;
@@ -189,5 +174,4 @@ ADDGIZMOTYPE *GizTimer_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-// FUNCTION: LEGOBATMAN 0x00670250
 void Unk_00670250(void) {}

@@ -12,26 +12,16 @@
 #include "emptystring_unk.h"
 #include <math.h>
 
-// GLOBAL: LEGOBATMAN 0x00967cf4
 f32 g_unk00967cf4 = 5.5f;
-// GLOBAL: LEGOBATMAN 0x00967cf8
 f32 g_unk00967cf8 = 4.0f;
-// GLOBAL: LEGOBATMAN 0x00967cfc
 f32 g_unk00967cfc = -9.5f;
-// GLOBAL: LEGOBATMAN 0x00967d00
 f32 g_unk00967d00 = 6.0f;
-// GLOBAL: LEGOBATMAN 0x00967d04
 f32 g_unk00967d04 = 3.0f;
-// GLOBAL: LEGOBATMAN 0x00967d08
 f32 g_unk00967d08 = -5.0f;
 
-// FUNCTION: LEGOBATMAN 0x006649c0
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x006649e0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00664a80
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00664a90
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 extern i32 g_unk009605a4;
@@ -43,15 +33,12 @@ struct GameObject_s;
 void SuperCarry_PickUpBlowUp(GameObject_s *obj);
 void Hint_SetComplete(i32 id);
 
-// GLOBAL: LEGOBATMAN 0x00ab0648
 extern u8 g_unk00ab0648;
-// GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 
 // Nearest valid target in the world's 0x12c-byte entry array, in front of the
 // player (a pickup/grab candidate).
 
-// FUNCTION: LEGOBATMAN 0x00664ab0
 void *FUN_00664ab0(void *world, char *player) {
   i32 i;
   f32 best = 100000.0f;
@@ -90,7 +77,6 @@ void *FUN_00664ab0(void *world, char *player) {
   return result;
 }
 
-// FUNCTION: LEGOBATMAN 0x00664c20
 void Unk_00664c20(char *o, i32 a, i32 *p) {
   f32 dur;
   f32 zero = 0.0f;
@@ -124,7 +110,6 @@ struct nuhspecial_s;
 struct numtx_s;
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
-// FUNCTION: LEGOBATMAN 0x00664d00
 i32 FUN_00664d00(char *o) {
   char *p = *(char **)(o + 0x228);
   char *sp = *(char **)(p + 0xb0) + 0x30;
@@ -157,7 +142,6 @@ void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
 void GizmoBlowupAddDefaultExplosionDebris(nuvec_s *position);
 
-// FUNCTION: LEGOBATMAN 0x00664e00
 void FUN_00664e00(char *o) {
   char *blowup = *(char **)(o + 0x228);
   char *pl = *(char **)(o + 0xd4);
@@ -193,11 +177,9 @@ void FUN_00664e00(char *o) {
   GizmoBlowupAddDefaultExplosionDebris((nuvec_s *)pos);
 }
 
-// GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 void FUN_00643d10(char *obj, f32 *out, f32 offset);
 
-// FUNCTION: LEGOBATMAN 0x00664f90
 void FUN_00664f90(char *o, f32 *m) {
   f32 off[3];
   u32 posb[3];
@@ -245,11 +227,8 @@ struct Unk00665120Part {
   u32 w[0x36];
 };
 struct AddPartParams;
-// GLOBAL: LEGOBATMAN 0x0095e070
 extern AddPartParams Default_ADDPART;
-// GLOBAL: LEGOBATMAN 0x00ad10a4
 extern i32 g_unk00ad10a4;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 f32 NuRandFloat(void);
 void MakeThrowVector(nuvec_s *out_, nuvec_s *from, nuvec_s *q_, nuvec_s *vel,
@@ -261,7 +240,6 @@ i32 ObjHitObj_Flags(GameObject_s *o);
 void PlayGruntSfx(GameObject_s *o);
 void PlayJumpSfx(GameObject_s *o, i32 type);
 
-// FUNCTION: LEGOBATMAN 0x00665120
 void FUN_00665120(char *o) {
   f32 m[16];
   f32 vel[3];
@@ -314,7 +292,6 @@ void FUN_00665120(char *o) {
   PlayJumpSfx((GameObject_s *)o, 0);
 }
 
-// GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
 struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
@@ -329,7 +306,6 @@ struct Unk665380V3 {
   u32 c;
 };
 
-// FUNCTION: LEGOBATMAN 0x00665380
 void FUN_00665380(GameObject_s *o_) {
   char *o = (char *)o_;
   f32 v[3];
@@ -399,7 +375,6 @@ extern GameObject_s *Obj;
 extern i32 dco_locatorposonly;
 void FUN_00664f90(char *o, f32 *m);
 
-// FUNCTION: LEGOBATMAN 0x00665610
 void FUN_00665610(void) {
   i32 i;
   f32 m[16];
@@ -431,11 +406,9 @@ void FUN_00665610(void) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00665750
 f32 FUN_00665750(f32 v) {
   v = sqrtf(v);
   return v;
 }
 
-// FUNCTION: LEGOBATMAN 0x00665770
 void Unk_00665770(void) {}

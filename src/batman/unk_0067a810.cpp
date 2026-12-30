@@ -8,13 +8,11 @@
 #include "dynamicmaterialmanager_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x0067a7f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct WORLDINFO_s;
 #include "../nu2api/nu3d/numtl.h"
 
-// FUNCTION: LEGOBATMAN 0x0067a810
 u32 DynamicMaterialManager::StringToHash(char const *str) {
   u32 hash = 0x811c9dc5;
   while (*str != 0) {
@@ -24,7 +22,6 @@ u32 DynamicMaterialManager::StringToHash(char const *str) {
   return hash;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067a840
 i32 DynamicMaterialManager::IsDynamicMaterial(numtl_s *mtl) {
   if (mtl != 0) {
     for (i32 i = 0; i < 0x20; i++) {
@@ -38,7 +35,6 @@ i32 DynamicMaterialManager::IsDynamicMaterial(numtl_s *mtl) {
 numtl_s *NuMtlCreateEx3D(i32 count, u32 plane);
 void NuMtlUpdate(numtl_s *mtl);
 
-// FUNCTION: LEGOBATMAN 0x0067a870
 numtl_s *DynamicMaterialManager::GetMaterial(char const *a, char const *b,
                                              i32 plane) {
   u32 hash_b = 1;
@@ -85,5 +81,4 @@ numtl_s *DynamicMaterialManager::GetMaterial(char const *a, char const *b,
   return mtls[free_slot];
 }
 
-// FUNCTION: LEGOBATMAN 0x0067aa00
 void NuSevereWarning(const char *fmt, ...) {}

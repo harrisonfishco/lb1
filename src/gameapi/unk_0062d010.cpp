@@ -21,15 +21,11 @@ int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
 void NuMtlUpdate(numtl_s *mtl);
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x00964e54
 i32 g_unk00964e54 = 1;
-// GLOBAL: LEGOBATMAN 0x00acd7f4
 SHADOWMTL_s *CharShadowMtl = 0;
 
-// FUNCTION: LEGOBATMAN 0x0062d010
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// FUNCTION: LEGOBATMAN 0x0062d030
 void CharShadows_InitMaterial(variptr_u *buffer, variptr_u buffer_end) {
   buffer->addr = (buffer->addr + 3) & ~3;
   CharShadowMtl = (SHADOWMTL_s *)NuMtlCreate3D(1);
@@ -52,7 +48,6 @@ void CharShadows_InitMaterial(variptr_u *buffer, variptr_u buffer_end) {
 
 // TCS layout, from saga-pc legoapi/render/core/gameliball.h
 // from saga-pc legoapi/charshadows.cpp
-// FUNCTION: LEGOBATMAN 0x0062d140
 void CharShadows_Reset(CHARACTER_SHADOW_PACKET *packet) {
   packet->shadows[0].position.y = 2000000.0f;
   packet->shadows[1].position.y = 2000000.0f;
@@ -68,19 +63,12 @@ struct Unk0062d160Matrix {
 };
 // view of GameObject_s (0x1648 bytes)
 
-// GLOBAL: LEGOBATMAN 0x00ab3648
 extern i32 HIGHGAMEOBJECT;
-// GLOBAL: LEGOBATMAN 0x00ab364c
 extern struct GameObject_s *Obj;
-// GLOBAL: LEGOBATMAN 0x0094176c
 extern CHARCONTEXTINFO_s *CInfo;
-// GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
-// GLOBAL: LEGOBATMAN 0x009e81c4
 extern "C" f32 EShadY;
-// GLOBAL: LEGOBATMAN 0x009f7a44
 extern "C" nuvec_s ShadNorm;
-// GLOBAL: LEGOBATMAN 0x00962738
 extern TERRSURFACE_s LayerTypes[17];
 
 struct GameObject_s;
@@ -89,7 +77,6 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
-// FUNCTION: LEGOBATMAN 0x0062d160
 void FUN_0062d160(void) {
   GameObject_s *object = (GameObject_s *)Obj;
   nuvec_s position;
@@ -159,7 +146,6 @@ struct Unk42e480;
 f32 FUN_0042e480(Unk42e480 *o);
 void FUN_007328a0(nuvec_s *p, f32 r, i32 a, u16 b, u16 c, u16 d);
 
-// FUNCTION: LEGOBATMAN 0x0062d440
 void FUN_0062d440(void) {
   if (g_unk00964e54 == 0 || g_PCSettings.f45c == 2)
     return;
@@ -231,5 +217,4 @@ void FUN_0062d440(void) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0062d7b0
 void Unk_0062d7b0(char *unused) {}

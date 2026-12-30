@@ -6,16 +6,15 @@
 A byte compare masks the 4 bytes at each relocation, so a function that loads
 the wrong global, calls the wrong function, writes a struct field at the wrong
 offset (the offset is in the masked addend) or uses the wrong float constant
-still "matches". This resolves each relocation of every // FUNCTION and checks
+still "matches". This resolves each relocation of every function and checks
 the original's operand against it (tools/match.py runs the same check):
 
-  - a function: by exact mangled name, from the TU that defines its
-    // FUNCTION or // SYNTHETIC (overloads can't be confused); a STUB, which
-    isn't compiled, by name when that name is unique
-  - a global: by its // GLOBAL; the same file's annotation wins, and a symbol
-    this object defines as a static (header statics: one copy per TU) or a
-    function-local static is only looked up in its own file. With no // GLOBAL,
-    a name that carries its address (g_unk029f18a0) says where it is
+  - a function: by its mangled name's row in config/symbols.csv (overloads
+    can't be confused)
+  - a global: by its row; the same file's own (file.cpp:symbol) wins, and a
+    symbol this object defines as a static (header statics: one copy per TU) or
+    a function-local static is only looked up in its own file. With no row, a
+    name that carries its address (g_unk029f18a0) says where it is
   - a label in the function's own section (jump tables, case labels)
   - __real@<hex> float/double constants: the original's operand must point
     at those bytes
@@ -24,7 +23,7 @@ the original's operand against it (tools/match.py runs the same check):
 
 With the exe, the initial value of every variable a matched function refers to
 is compared too, at the address its operand has, so a file static or a global
-without // GLOBAL is covered (Checker.initial): the bytes the debug info says
+without a row is covered (Checker.initial): the bytes the debug info says
 the variable has, .bss being zeros, and for each pointer in it the string,
 function or variable it points at. A variable a dynamic initializer fills is
 only compared where ours is not zero.

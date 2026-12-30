@@ -2,7 +2,6 @@
 
 #include "common.h"
 
-// FUNCTION: LEGOBATMAN 0x006d6480
 void *NuPtrBlockFix(void *block) {
   unsigned int buf;
   unsigned int ptr;
@@ -25,7 +24,6 @@ void *NuPtrBlockFix(void *block) {
   return start;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d64c0
 void NuPtrBlockRelocate(void *block, unsigned int base) {
   unsigned int buf;
   unsigned int ptr;

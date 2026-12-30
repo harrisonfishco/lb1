@@ -10,7 +10,6 @@
 // Mac order reversed (vumtx_identity, vuvec_oneB, vuvec_m1m1m11,
 // vuvec_m1m1m1m1, nuvec4_one, nuvec4_x..w, numtx_identity 0x9696f0; the zero
 // objects went to .bss).
-// GLOBAL: LEGOBATMAN 0x00969630
 #ifdef __cplusplus
 extern "C" {
 #endif

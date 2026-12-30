@@ -16,36 +16,24 @@
 
 extern i8 g_unk009ce749;
 extern i8 g_unk009ce74a;
-// GLOBAL: LEGOBATMAN 0x009450e4
 TRANSFORM_TYPE_s g_unk009450e4[3] = {
     {"Transform_Freeze", (u8 *)&g_unk009ce749},
     {"Transform_Plant", (u8 *)&g_unk009ce74a},
     {0, 0},
 };
-// GLOBAL: LEGOBATMAN 0x009451c8
 i16 g_unk009451c8 = 4096;
-// GLOBAL: LEGOBATMAN 0x009451cc
 f32 g_unk009451cc = 0.3f;
-// GLOBAL: LEGOBATMAN 0x009ce749
 i8 g_unk009ce749 = 0;
-// GLOBAL: LEGOBATMAN 0x009ce74a
 i8 g_unk009ce74a = 0;
 
-// FUNCTION: LEGOBATMAN 0x004ff120
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x004ff140
 static f32 NuFsign(f32 f);
-// FUNCTION: LEGOBATMAN 0x004ff180
 static i16 NuASin(f32 sin);
 
-// FUNCTION: LEGOBATMAN 0x004ff310
 static i16 NuACos(f32 cos);
 
-// FUNCTION: LEGOBATMAN 0x004ff340
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x004ff400
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x004ff420
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct TfGameCharData {
@@ -82,7 +70,6 @@ struct Unk4fff00Obj {
   u8 b83;
 };
 
-// GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 
 struct FzItem {
@@ -122,7 +109,6 @@ struct FzObj {
   char pad5c[0x80 - 0x5c];
   nuvec_s v80;
 };
-// GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 
 struct Tf450Item {
@@ -143,7 +129,6 @@ struct Tf450World {
   Tf450Item *items;
 };
 
-// FUNCTION: LEGOBATMAN 0x004ff450
 static Tf450Item *FUN_004ff450(FzObj *obj, Tf450World *world, f32 *range,
                                f32 radius) {
   if (0) {
@@ -195,7 +180,6 @@ static Tf450Item *FUN_004ff450(FzObj *obj, Tf450World *world, f32 *range,
   return found;
 }
 
-// FUNCTION: LEGOBATMAN 0x004ff6d0
 static FzItem *Transform_FindFreezeObstacleTarget(FzObj *obj, FzWorld *world,
                                                   f32 *out, f32 radius) {
   FzItem *found;
@@ -296,17 +280,12 @@ void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 i32 GetSfxId(const char *name);
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
-// GLOBAL: LEGOBATMAN 0x00960894
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
-// GLOBAL: LEGOBATMAN 0x00936440
 extern u16 id_POISONIVY;
-// GLOBAL: LEGOBATMAN 0x00936454
 extern i16 id_MRFREEZE;
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 
 struct TdWorld;
@@ -322,7 +301,6 @@ static __forceinline GameObject_s *PlayerOfType_004ffa50(u16 type) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x004ffa50
 i32 Unk_004ffa50(u16 *action) {
   TdWorld *world = (TdWorld *)WorldInfo_CurrentlyActive();
   f32 range = 4.0f;
@@ -353,7 +331,6 @@ i32 Unk_004ffa50(u16 *action) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x004ffbf0
 void Transform_DrawBeam(DrawBeamObj *obj, nuvec_s *target) {
   nuvec_s v;
   nuvec_s w;
@@ -402,7 +379,6 @@ void Transform_DrawBeam(DrawBeamObj *obj, nuvec_s *target) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x004fff00
 void Unk_ResetGlowState(GameObject_s *o_) {
   Unk4fff00Obj *o = (Unk4fff00Obj *)o_;
   if (o->b83 == 0x25 || o->b83 == 0x24) {
@@ -440,13 +416,11 @@ extern void *AddGameMessage(char *text, nuvec_s *position, f32 scale,
 struct nucamera_s;
 extern nucamera_s *pNuCam;
 struct NURAND_s;
-// GLOBAL: LEGOBATMAN 0x0095fd58
 extern NURAND_s GAMERAND;
 extern f32 FRAMETIME;
 extern f32 g_unk00ab3708;
 extern f32 g_unk00ab370c;
 
-// FUNCTION: LEGOBATMAN 0x004fff70
 void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b) {
   TdWorld *world = (TdWorld *)WorldInfo_CurrentlyActive();
   f32 d2;
@@ -529,7 +503,6 @@ void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b) {
 
 void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b);
 
-// FUNCTION: LEGOBATMAN 0x00500480
 void GizmoBlowup_TransformDraw_Game(GIZMOBLOWUP_s *blowup) {
   if (!(blowup->flags & 0x80000000) && (blowup->b122 & 6)) {
     Transform_DrawTarget((blowup->b122 >> 1) & 3, 0, &blowup->mid_position,
@@ -537,7 +510,6 @@ void GizmoBlowup_TransformDraw_Game(GIZMOBLOWUP_s *blowup) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005004f0
 GameObject_s *Transform_TargettedByObj(void *target) {
   TfObject *object = (TfObject *)Obj;
   i32 count = HIGHGAMEOBJECT;
@@ -613,11 +585,8 @@ struct Tf590Item {
   char pad123[0x128 - 0x123];
   f32 f128;
 };
-// GLOBAL: LEGOBATMAN 0x00960e9c
 extern i32 g_unk00960e9c;
-// GLOBAL: LEGOBATMAN 0x00960ed4
 extern i32 g_unk00960ed4;
-// FUNCTION: LEGOBATMAN 0x00500590
 void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
   GameObject_s *obj = (GameObject_s *)obj_;
   f32 range;

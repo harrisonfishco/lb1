@@ -7,7 +7,6 @@
 #include <float.h>
 #include <math.h>
 
-// GLOBAL: LEGOBATMAN 0x00969738
 u16 ang[513] = {
     0,    20,   41,   61,   81,   102,  122,  143,  163,  183,  204,  224,
     244,  265,  285,  305,  326,  346,  367,  387,  407,  428,  448,  468,
@@ -52,22 +51,15 @@ u16 ang[513] = {
     7856, 7866, 7877, 7888, 7899, 7910, 7920, 7931, 7942, 7952, 7963, 7974,
     7984, 7995, 8005, 8016, 8026, 8037, 8047, 8058, 8068, 8079, 8089, 8100,
     8110, 8120, 8131, 8141, 8151, 8161, 8172, 8182, 8192};
-// GLOBAL: LEGOBATMAN 0x00969be0
 int NuPowFirstTime = 1;
-// GLOBAL: LEGOBATMAN 0x00969be4
 static int NuLog10FirstTime = 1;
-// GLOBAL: LEGOBATMAN 0x00969be8
 static int NuExp10FirstTime = 1;
-// GLOBAL: LEGOBATMAN 0x00ad3bdc
 int NuPowHead = 0;
-// GLOBAL: LEGOBATMAN 0x00ad3be0
 static f32 *NuLog10Table = 0;
-// GLOBAL: LEGOBATMAN 0x00ad3be4
 static f32 *NuExp10Table = 0;
 
 // The same code as the header's NuSinApprox (0x00684190), here twice in the
 // original object. Name unproven.
-// FUNCTION: LEGOBATMAN 0x0068f4c0
 static f32 NuTrigSinApprox(i32 angle) {
   f32 x;
   f64 x2;
@@ -99,16 +91,13 @@ static f32 NuTrigSinApprox(i32 angle) {
 u16 NuAngAtanQuadrant(f32 dx, f32 dy);
 u16 fxyda(f32 dx, f32 dy);
 
-// FUNCTION: LEGOBATMAN 0x0068f560
 f32 Unk_0068f560(i32 angle) { return NuTrigSinApprox(angle); }
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0068f570
 extern "C" f32 NuCosApprox2(i32 angle) {
   return NuTrigSinApprox(angle + 0x4000);
 }
 
-// FUNCTION: LEGOBATMAN 0x0068f590
 static u16 NuAngAtanQuadrantI(u32 dx, u32 dy) {
   if (dx > dy) {
     return 0x4000 - ang[(dy << 9) / dx];
@@ -117,7 +106,6 @@ static u16 NuAngAtanQuadrantI(u32 dx, u32 dy) {
 }
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0068f5c0
 i32 NuAtani(i32 dx, i32 dy) {
   if (dx == 0) {
     return dy < 0 ? 0x8000 : 0;
@@ -137,7 +125,6 @@ i32 NuAtani(i32 dx, i32 dy) {
   return NuAngAtanQuadrantI((u32)dx, (u32)dy);
 }
 
-// FUNCTION: LEGOBATMAN 0x0068f650
 static f32 NuAngAtanQuadrantRadI(u32 dx, u32 dy) {
   if (dx > dy) {
     return (f32)((0x4000 - ang[(dy << 9) / dx]) * 9.58738019107841e-5);
@@ -146,7 +133,6 @@ static f32 NuAngAtanQuadrantRadI(u32 dx, u32 dy) {
 }
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0068f6b0
 f32 NuAtanf(i32 dx, i32 dy) {
   if (dx == 0) {
     return dy < 0 ? 3.1415927f : 0.0f;
@@ -170,7 +156,6 @@ f32 NuAtanf(i32 dx, i32 dy) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0068f760
 u16 NuAngAtanQuadrant(f32 dx, f32 dy) {
   i32 index;
   if (dx > dy) {
@@ -183,7 +168,6 @@ u16 NuAngAtanQuadrant(f32 dx, f32 dy) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0068f7b0
 u16 fxyda(f32 dx, f32 dy) {
   f32 fraction;
   i32 index;
@@ -209,7 +193,6 @@ u16 fxyda(f32 dx, f32 dy) {
 }
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0068f8f0
 static f32 NuAngAtanQuadrantInterpF(f32 dx, f32 dy) {
   f32 fraction;
   i32 index;
@@ -234,7 +217,6 @@ static f32 NuAngAtanQuadrantInterpF(f32 dx, f32 dy) {
   return result;
 }
 
-// FUNCTION: LEGOBATMAN 0x0068fa00
 i32 NuAtan2D(f32 dx, f32 dy) {
   if (dx == 0.0f)
     return dy < 0.0f ? 0x8000 : 0;
@@ -250,7 +232,6 @@ i32 NuAtan2D(f32 dx, f32 dy) {
   return NuAngAtanQuadrant(dx, dy);
 }
 
-// FUNCTION: LEGOBATMAN 0x0068fae0
 extern "C" i32 NuAtan2DA(f32 dx, f32 dy) {
   if (dx == 0.0f)
     return dy < 0.0f ? 0x8000 : 0;
@@ -267,7 +248,6 @@ extern "C" i32 NuAtan2DA(f32 dx, f32 dy) {
 }
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0068fbc0
 f32 NuAtan2DAF(f32 dx, f32 dy) {
   if (dx == 0.0f) {
     return dy < 0.0f ? 32768.0f : 0.0f;
@@ -290,7 +270,6 @@ f32 NuAtan2DAF(f32 dx, f32 dy) {
 typedef i32 NUANG;
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0068fcc0
 NUANG NuAngAdd(NUANG a, NUANG b) {
   NUANG sum = (a + b) & 0xffff;
   // VC8 uses cmp 0x8000; jl for this normalization.
@@ -301,7 +280,6 @@ NUANG NuAngAdd(NUANG a, NUANG b) {
 }
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0068fce0
 NUANG NuAngSub(NUANG a, NUANG b) {
   NUANG difference = (a - b) & 0xffff;
   if (difference >= 0x8000) {
@@ -311,7 +289,6 @@ NUANG NuAngSub(NUANG a, NUANG b) {
 }
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0068fd00
 i32 NuPower2(i32 value) {
   i32 power;
 
@@ -327,7 +304,6 @@ i32 NuPower2(i32 value) {
 }
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0068fd30
 void NuAng2AltSol(NUANG *out_x, NUANG *out_y, NUANG *out_z, NUANG x, NUANG y,
                   NUANG z) {
   *out_x = x + 0x8000;
@@ -336,14 +312,10 @@ void NuAng2AltSol(NUANG *out_x, NUANG *out_y, NUANG *out_z, NUANG x, NUANG y,
 }
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
-// GLOBAL: LEGOBATMAN 0x00ad3ae0
 extern f32 NuPowKeyX[32];
-// GLOBAL: LEGOBATMAN 0x00ad39e0
 extern f32 NuPowKeyY[32];
-// GLOBAL: LEGOBATMAN 0x00ad3a60
 extern f32 NuPowVal[32];
 
-// FUNCTION: LEGOBATMAN 0x0068fd60
 f32 NuPowCached(f32 base, f32 exponent) {
   i32 i;
   f32 result;
@@ -369,7 +341,6 @@ f32 NuPowCached(f32 base, f32 exponent) {
   return result;
 }
 
-// FUNCTION: LEGOBATMAN 0x0068fed0
 // from saga-pc nu2api/numath_includes.cpp
 f32 NuLog10(f32 value) {
   f32 exponent;
@@ -414,7 +385,6 @@ f32 NuLog10(f32 value) {
   return NuLog10Table[index] + exponent;
 }
 
-// FUNCTION: LEGOBATMAN 0x006900c0
 // from saga-pc nu2api/numath_includes.cpp
 f32 NuExp10(f32 value) {
   f32 result;
@@ -469,7 +439,6 @@ f32 NuExp10(f32 value) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00690350
 i32 NuMiscNextPow2(i32 value) {
   i32 shift;
   for (shift = 0; (1 << shift) < value; shift++) {
@@ -479,7 +448,6 @@ i32 NuMiscNextPow2(i32 value) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00690380
 extern "C" i32 NuMiscPow2Exp(i32 value) {
   i32 shift = 0;
   while (value > 1) {
@@ -491,7 +459,6 @@ extern "C" i32 NuMiscPow2Exp(i32 value) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x006903a0
 extern "C" i32 NuMiscNextPow2Exp(i32 value) {
   i32 shift = 0;
   while ((1 << shift) < value) {

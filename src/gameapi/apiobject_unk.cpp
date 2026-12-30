@@ -29,83 +29,47 @@ struct ACTIONINFO_s {
 };
 i32 MakeLayerList_Index(CHARACTERMODEL_s *model, i16 *layers, u32 mask);
 
-// GLOBAL: LEGOBATMAN 0x0095ea40
 f32 MINFORCEAPART = 0.333f;
-// GLOBAL: LEGOBATMAN 0x0095ea44
 f32 MAXFORCEAPART = 0.666f;
-// GLOBAL: LEGOBATMAN 0x0095ea48
 f32 g_unk0095ea48 = 0.2f;
-// GLOBAL: LEGOBATMAN 0x0095ea4c
 f32 g_unk0095ea4c = 2.0f;
-// GLOBAL: LEGOBATMAN 0x0095ea50
 f32 g_unk0095ea50 = 0.3f;
-// GLOBAL: LEGOBATMAN 0x0095ea54
 f32 g_unk0095ea54 = 0.75f;
-// GLOBAL: LEGOBATMAN 0x0095ea58
 f32 g_unk0095ea58 = 3.0f;
-// GLOBAL: LEGOBATMAN 0x0095ea5c
 static i32 AnimBlendMode = 1;
-// GLOBAL: LEGOBATMAN 0x0095ea60
 i32 g_unk0095ea60 = 1;
-// GLOBAL: LEGOBATMAN 0x0095ea64
 i32 MakeLayerList = (i32)MakeLayerList_Index;
-// GLOBAL: LEGOBATMAN 0x0095ea68
 char RedirectAnimDir[19] = "chars\\commonanims\\";
-// GLOBAL: LEGOBATMAN 0x00a94738
 f32 g_unk00a94738 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a9473c
 f32 (*g_unk00a9473c)(f32, f32, f32) = 0;
-// GLOBAL: LEGOBATMAN 0x00a94740
 APICHARSYS_s *apicharsys = 0;
-// GLOBAL: LEGOBATMAN 0x00a94744
 i32 g_unk00a94744 = 0;
-// GLOBAL: LEGOBATMAN 0x00a94748
 i32 g_unk00a94748 = 0;
-// GLOBAL: LEGOBATMAN 0x00a9474c
 i32 g_unk00a9474c = 0;
-// GLOBAL: LEGOBATMAN 0x00a94750
 i32 g_unk00a94750 = 0;
-// GLOBAL: LEGOBATMAN 0x00a94754
 i32 (*RedirectAnimFn)(char *dir, void *list, CHARACTERANIM_s *animation,
                       char *path) = 0;
-// GLOBAL: LEGOBATMAN 0x00a94758
 void *RedirectAnimList = 0;
-// GLOBAL: LEGOBATMAN 0x00a9475c
 i32 g_unk00a9475c = 0;
-// GLOBAL: LEGOBATMAN 0x00a94760
 i32 drawcharactermodel_nobsa = 0;
-// GLOBAL: LEGOBATMAN 0x00a94764
 i32 drawcharactermodel_noani = 0;
-// GLOBAL: LEGOBATMAN 0x00a94768
 i32 drawcharactermodel_restpose = 0;
-// GLOBAL: LEGOBATMAN 0x00a9476c
 i32 drawcharactermodel_keepmergeaction = 0;
-// GLOBAL: LEGOBATMAN 0x00a94770
 i32 drawcharactermodel_locatorsupdated = 0;
-// GLOBAL: LEGOBATMAN 0x00a94774
 int g_unk00a94774 = 0;
-// GLOBAL: LEGOBATMAN 0x00a94778
 void (*APIObjResetShadowMapRenderingFn)(void) = 0;
-// GLOBAL: LEGOBATMAN 0x00a9477c
 void (*APIObjEnableShadowMapRenderingFn)(void) = 0;
-// GLOBAL: LEGOBATMAN 0x00a94780
 ACTIONINFO_s *APIActionInfo = 0;
-// GLOBAL: LEGOBATMAN 0x00a94784
 static EXTRAACTIONDATA_s *APIExtraActionData = 0;
 
 extern "C" f32 NuAnimEndFrame(void *animation_data);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00595ea0
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x00595ec0
 static f32 NuFdiv(f32 a, f32 b);
-// FUNCTION: LEGOBATMAN 0x00595f00
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00595fa0
 static f32 NuCosApprox(i32 angle);
 
-// FUNCTION: LEGOBATMAN 0x00595fb0
 f32 AnimEndFrame(CHARACTERMODEL_s *model, i32 animation) {
   if (model != 0 && animation >= 0 &&
       animation < apicharsys->model_id_capacity &&
@@ -114,17 +78,14 @@ f32 AnimEndFrame(CHARACTERMODEL_s *model, i32 animation) {
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x00595ff0
 u32 AnimFlags(CHARACTERMODEL_s *model, i32 animation) {
   if (animation != -1 && model->animations[animation] != 0)
     return model->animation_configs[animation]->flags;
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00596020
 void SetAnimBlendMode(i32 mode) { AnimBlendMode = mode; }
 
-// FUNCTION: LEGOBATMAN 0x00596030
 i32 GetAnimBlendMode(void) { return AnimBlendMode; }
 
 struct APIOBJECTSYS_s {
@@ -137,7 +98,6 @@ struct APIOBJECTSYS_s {
   u32 pad214;
 };
 
-// FUNCTION: LEGOBATMAN 0x00596040
 APIOBJECTSYS_s *APIObjectSysInit(i32 size, variptr_u *buf, variptr_u *buf_end) {
   APIOBJECTSYS_s *system =
       (APIOBJECTSYS_s *)AISysBufferAlloc(buf, buf_end, sizeof(APIOBJECTSYS_s));
@@ -155,7 +115,6 @@ APIOBJECTSYS_s *APIObjectSysInit(i32 size, variptr_u *buf, variptr_u *buf_end) {
   return system;
 }
 
-// FUNCTION: LEGOBATMAN 0x005960b0
 void FUN_005960b0(APIOBJECT_s *object, u8 index, i32 enable) {
   if (enable != 0) {
     object->flags |= 1;
@@ -165,7 +124,6 @@ void FUN_005960b0(APIOBJECT_s *object, u8 index, i32 enable) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005960e0
 APIOBJECT_s *APIObjectCreate(APIOBJECTSYS_s *system) {
   i32 index;
   APIOBJECT_s *object;
@@ -184,7 +142,6 @@ APIOBJECT_s *APIObjectCreate(APIOBJECTSYS_s *system) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00596130
 void APIObjectRemoveFromLOSTable(APIOBJECTSYS_s *system, APIOBJECT_s *source,
                                  APIOBJECT_s *target) {
   if (source != 0) {
@@ -195,7 +152,6 @@ void APIObjectRemoveFromLOSTable(APIOBJECTSYS_s *system, APIOBJECT_s *source,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00596180
 void APIObjectDestroy(APIOBJECTSYS_s *system, APIOBJECT_s *object) {
   if (system == 0 || object == 0 || system->object_size == 0)
     return;
@@ -211,7 +167,6 @@ void APIObjectDestroy(APIOBJECTSYS_s *system, APIOBJECT_s *object) {
   memset(object, 0, system->object_size);
 }
 
-// FUNCTION: LEGOBATMAN 0x005961f0
 void APIObjectDestroyAll(APIOBJECTSYS_s *system) {
   if (system != 0)
     memset(system->objects, 0, system->object_size * 64);
@@ -225,7 +180,6 @@ extern "C" i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/apiobject.c
-// FUNCTION: LEGOBATMAN 0x00596210
 i32 QuickNewRayCast(NUVEC *position, NUVEC *movement, f32 radius,
                     i32 scan_flags, f32 max_distance, f32 step) {
   f32 distance;
@@ -270,7 +224,6 @@ i32 QuickNewRayCast(NUVEC *position, NUVEC *movement, f32 radius,
 }
 
 // from saga-pc gameapi/apiobject.c
-// FUNCTION: LEGOBATMAN 0x00596400
 void APIObjectLOSChecks(APIOBJECTSYS_s *system, i32 checks, i32 source_count,
                         APIOBJECT_s **sources, i32 target_count,
                         APIOBJECT_s **targets, f32 ray_step) {
@@ -422,7 +375,6 @@ done:;
 }
 
 // from saga-pc gameapi/apiobject.c
-// FUNCTION: LEGOBATMAN 0x005968b0
 void APIObjectVelocities(GameObject_s *object) {
   f32 horizontal_squared;
   f32 absolute_velocity;
@@ -448,7 +400,6 @@ void APIObjectVelocities(GameObject_s *object) {
 }
 #define U64_PAIR(x) (x)
 
-// FUNCTION: LEGOBATMAN 0x00596960
 i32 APIObjectCollision(GameObject_s *first, GameObject_s *second) {
   f32 force;
   NUVEC normal;
@@ -611,7 +562,6 @@ struct Unk596f10Obj {
   f32 f208;
 };
 
-// FUNCTION: LEGOBATMAN 0x00596f10
 static void FUN_00596f10(Unk596f10Obj *a, Unk596f10Obj *b) {
   // The equal-speed case uses the pair the other way round (stack slots).
   f32 u, v;
@@ -651,7 +601,6 @@ static void FUN_00596f10(Unk596f10Obj *a, Unk596f10Obj *b) {
 struct Unk_AIPacketObj;
 typedef Unk_AIPacketObj APIOBJECT_s;
 
-// FUNCTION: LEGOBATMAN 0x00597080
 i32 FUN_00597080(APIOBJECT_s *first_api, APIOBJECT_s *second_api) {
   GameObject_s *second = (GameObject_s *)second_api;
   f32 value;
@@ -847,7 +796,6 @@ i32 FUN_00597080(APIOBJECT_s *first_api, APIOBJECT_s *second_api) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00597a90
 void APIObjectCollisions(i32 count, APIOBJECT_s **objects, NUVEC *minimums,
                          NUVEC *maximums,
                          i32 (*collide)(APIOBJECT_s *, APIOBJECT_s *)) {
@@ -916,7 +864,6 @@ void APIObjectCollisions(i32 count, APIOBJECT_s **objects, NUVEC *minimums,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00597d60
 i32 ParticlesPerFrame(f32 particles_per_frame, f32 frame_time) {
   i32 scaled_count =
       (i32)(frame_time * 60.0f * (particles_per_frame * 65536.0f));
@@ -930,12 +877,10 @@ i32 ParticlesPerFrame(f32 particles_per_frame, f32 frame_time) {
   return count;
 }
 
-// FUNCTION: LEGOBATMAN 0x00597db0
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time) {
   return ParticlesPerFrame(particles_per_second / 60.0f, frame_time);
 }
 
-// FUNCTION: LEGOBATMAN 0x00597e10
 i32 FindGameDebris(APIDEBRISSYS_s *debris_sys, char *name) {
   for (i32 index = debris_sys->named_count; index < debris_sys->capacity;
        ++index) {
@@ -949,17 +894,14 @@ struct DEBRISTYPE_s {
   char name[16]; // 0x00
 };
 
-// GLOBAL: LEGOBATMAN 0x00a28cb4
 extern i32 debinf_count;
 
 typedef struct debris_info_s DEBRIS_INFO;
-// GLOBAL: LEGOBATMAN 0x00a28cb8
 extern debris_info_s **debtab;
 
 i32 LookupDebrisEffectPage(char *name, i32 page);
 extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page);
 
-// FUNCTION: LEGOBATMAN 0x00597e60
 APIDEBRISSYS_s *InitGameDebris(variptr_u *cursor, variptr_u end, i32 count,
                                i32 flags, char **names, i32 page) {
   APIDEBRISSYS_s *sys = (APIDEBRISSYS_s *)((cursor->addr + 0xf) & ~0xf);
@@ -1002,7 +944,6 @@ APIDEBRISSYS_s *InitGameDebris(variptr_u *cursor, variptr_u end, i32 count,
 void AddFiniteShotDebrisEffect(i32 *handle, i32 effect, nuvec_s *position,
                                i32 count);
 
-// FUNCTION: LEGOBATMAN 0x00597fc0
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position) {
   if (type >= 0 && type < system->capacity &&
       system->entries[type].effect != -1) {
@@ -1018,7 +959,6 @@ void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, nuvec_s *position,
                                 nuvec_s *emitter_momentum,
                                 nuvec_s *particle_momentum, i32 count);
 
-// FUNCTION: LEGOBATMAN 0x00598010
 i32 AddGameDebrisMomentum(APIDEBRISSYS_s *system, i32 type, nuvec_s *position,
                           nuvec_s *emitter_momentum,
                           nuvec_s *particle_momentum) {
@@ -1032,7 +972,6 @@ i32 AddGameDebrisMomentum(APIDEBRISSYS_s *system, i32 type, nuvec_s *position,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00598070
 i32 AddGameDebrisXYZ(APIDEBRISSYS_s *system, i32 type, f32 x, f32 y, f32 z) {
   if (type >= 0 && type < system->capacity &&
       system->entries[type].effect != -1) {
@@ -1048,7 +987,6 @@ i32 AddGameDebrisXYZ(APIDEBRISSYS_s *system, i32 type, f32 x, f32 y, f32 z) {
 void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
                                  i16 z_rotation, i16 y_rotation);
 
-// FUNCTION: LEGOBATMAN 0x005980e0
 i32 AddGameDebrisRot(APIDEBRISSYS_s *system, i32 type, nuvec_s *position,
                      i32 count, u16 z_rotation, u16 y_rotation) {
   if (type >= 0 && type < system->capacity &&
@@ -1064,10 +1002,8 @@ void AddVariableShotDebrisEffectMtx3(i32 effect, nuvec_s *position,
                                      nuvec_s *momentum, i32 count,
                                      numtx_s *orientation, numtx_s *matrix);
 
-// GLOBAL: LEGOBATMAN 0x00ad3b60
 extern nuvec_s APIObjectZeroMomentumPC;
 
-// FUNCTION: LEGOBATMAN 0x00598130
 i32 AddGameDebrisMtx(APIDEBRISSYS_s *system, i32 type, nuvec_s *position,
                      i32 count, numtx_s *matrix) {
   if (type >= 0 && type < system->capacity &&
@@ -1083,7 +1019,6 @@ i32 AddGameDebrisMtx(APIDEBRISSYS_s *system, i32 type, nuvec_s *position,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005981c0
 i32 AddGameDebrisMom(APIDEBRISSYS_s *system, i32 type, nuvec_s *position,
                      i32 count, nuvec_s *momentum) {
   if (type >= 0 && type < system->capacity &&
@@ -1098,10 +1033,8 @@ i32 AddGameDebrisMom(APIDEBRISSYS_s *system, i32 type, nuvec_s *position,
   return 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x02a14dc8
 extern void (*APIObjPlaySfxByIdFn)(i32, nuvec_s *);
 
-// FUNCTION: LEGOBATMAN 0x00598230
 void SetAPIObjPlaySfxByIdFn(void (*play_sfx)(i32, nuvec_s *)) {
   APIObjPlaySfxByIdFn = play_sfx;
 }
@@ -1158,7 +1091,6 @@ struct Unk598240Object {
 void Unk_00528a10(void);
 
 // from saga-pc gameapi/apiobject.c (AddAnimEffects)
-// FUNCTION: LEGOBATMAN 0x00598240
 void FUN_00598240(CHARACTERMODEL_s *layers, void *character_data,
                   ANIMPACKET_s *packet, NUMTX *locator_matrices,
                   Unk598240Object *obj, Unk598240Effect *effect, i32 paused,
@@ -1467,7 +1399,6 @@ void FUN_00598240(CHARACTERMODEL_s *layers, void *character_data,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00598d80
 void APICharacterModelReset(CHARACTERMODEL_s *model) {
   model->flags &= 0xfe;
   model->model_id = 0;
@@ -1495,7 +1426,6 @@ struct Unk598e00Sys {
   i32 count;
 };
 
-// FUNCTION: LEGOBATMAN 0x00598e00
 static i32 FUN_00598e00(char *name, char *buf, i32 flag) {
   if (name[0] == 'c' && name[1] == 'h' && name[2] == 'a' && name[3] == 'r' &&
       name[4] == 's' && name[5] == '\\') {
@@ -1541,7 +1471,6 @@ struct Unk598eb0Sys {
 void *FUN_007398c0(struct Hdr00737650 *block, int tag);
 #define SYS598EB0 ((Unk598eb0Sys *)((Unk598e00Sys *)apicharsys))
 
-// FUNCTION: LEGOBATMAN 0x00598eb0
 static void *FUN_00598eb0(char *name, void *block, i32 flag, i32 tag,
                           i32 which) {
   char buf[0x40];
@@ -1569,7 +1498,6 @@ static void *FUN_00598eb0(char *name, void *block, i32 flag, i32 tag,
 void FUN_00737880(i32 a, i32 b, i32 c);
 i32 NuFileExists(char *name);
 
-// FUNCTION: LEGOBATMAN 0x00598f60
 static void *FUN_00598f60(char *name, i32 *block, i32 flag, i32 tag,
                           i32 which) {
   char buf[0x40];
@@ -1597,7 +1525,6 @@ static void *FUN_00598f60(char *name, i32 *block, i32 flag, i32 tag,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00599030
 void APIObjectRegisterAnimRedirect(i32 (*callback)(char *dir, void *list,
                                                    CHARACTERANIM_s *animation,
                                                    char *path),
@@ -1613,7 +1540,6 @@ void APIObjectRegisterAnimRedirect(i32 (*callback)(char *dir, void *list,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00599090
 void APIResetCharacterRemap(void) {
   for (i32 i = 0; i < apicharsys->character_count; ++i) {
     if ((apicharsys->char_data[i].model_flags & 2) == 0)
@@ -1639,7 +1565,6 @@ struct Unk5990d0Tab {
   void **c;
 };
 
-// FUNCTION: LEGOBATMAN 0x005990d0
 static void FUN_005990d0(i32 *block, char *str, Unk5990d0Tab *tab,
                          Unk5990d0Entry *e, i32 flag, i32 tag, char *str2) {
   char buf[0x60];
@@ -1675,7 +1600,6 @@ go:
     tab->a[e->idx] = e;
 }
 
-// FUNCTION: LEGOBATMAN 0x00599260
 static void FUN_00599260(char *sys, char *name, char *h, u16 tag,
                          Unk599260Idx *idx, i32 flag) {
   char buf[0x40];
@@ -1717,7 +1641,6 @@ struct NUHGOBJ_EVAL;
 NUHGOBJ_POI *NuHGobjGetPOI(NUHGOBJ_EVAL *object, u8 index);
 void Unk_00595e80(void);
 void Unk_00595e90(void);
-// FUNCTION: LEGOBATMAN 0x00599350
 void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
                             VARIPTR *buffer, VARIPTR buffer_end,
                             i32 area_models, void *pak_buffer,
@@ -2036,7 +1959,6 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0059a050
 CHARACTERMODEL_s *APICharacterLoaded(i32 character_id) {
   if (character_id != -1) {
     i16 model_index = apicharsys->playermodelids[character_id];
@@ -2048,7 +1970,6 @@ CHARACTERMODEL_s *APICharacterLoaded(i32 character_id) {
 
 void NuHGobjDestroy(void *hierarchy);
 
-// FUNCTION: LEGOBATMAN 0x0059a080
 void APIDumpCharacterModels(i32 mode) {
   for (i32 i = mode != 0 ? 0 : apicharsys->permanent_model_count;
        i < apicharsys->loaded_model_count; i++) {
@@ -2057,7 +1978,6 @@ void APIDumpCharacterModels(i32 mode) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0059a0d0
 i16 FindAnimIX(CHARACTERDATA *character, char *name) {
   if (character != 0) {
     CHARACTERANIM_s *animation = character->animations;
@@ -2079,10 +1999,8 @@ struct ANIMLOCATOR_s {
   f32 blend_out_time; // 0x14
 };
 
-// GLOBAL: LEGOBATMAN 0x02a14db0
 extern f32 animduration_blendouttime;
 
-// FUNCTION: LEGOBATMAN 0x0059a110
 f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                  f32 end_frame, i32 subtract_blend_out) {
   i16 model_id;
@@ -2131,7 +2049,6 @@ struct NUHGOBJ {
   i32 render_count; // 0x190
 };
 
-// FUNCTION: LEGOBATMAN 0x0059a270
 i32 MakeLayerList_Index(CHARACTERMODEL_s *model, i16 *layers, u32 mask) {
   if (model == 0)
     return 0;
@@ -2159,7 +2076,6 @@ struct PoiLayersAt59a2c0 {
   void *poi[20];
 };
 
-// FUNCTION: LEGOBATMAN 0x0059a2c0
 void StoreLocatorCoordinates(struct CutDrawModel *model, NUMTX *world,
                              NUMTX *joints, nuvec_s *vecs, NUMTX *mtxs) {
   PoiLayersAt59a2c0 *layers = (PoiLayersAt59a2c0 *)model;
@@ -2202,7 +2118,6 @@ void NuHGobjEvalAnim2(NUHGOBJ_EVAL *object, ANI3_HEADER *animation, f32 time,
 #define ANIB(i) ((ANI3_HEADER *)model->animations[i])
 #define MODOK(i, arr)                                                          \
   ((i) >= 0 && (i) < apicharsys->model_id_capacity && model->arr[i] != NULL)
-// FUNCTION: LEGOBATMAN 0x0059a370
 void EvalModelAnim(CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
                    NUMTX *world_matrix, NUMTX *joint_matrices,
                    void ***dwa_output, nuvec_s *locator_positions,
@@ -2272,7 +2187,6 @@ void EvalModelAnim(CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/apiobject.c
-// FUNCTION: LEGOBATMAN 0x0059a6d0
 f32 BlendTimeBetweenAnims(CHARACTERMODEL_s *model, i32 source_animation,
                           i32 target_animation) {
   f32 time;
@@ -2289,7 +2203,6 @@ f32 BlendTimeBetweenAnims(CHARACTERMODEL_s *model, i32 source_animation,
   return time;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059a730
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation) {
   if (packet == 0)
     return;
@@ -2307,7 +2220,6 @@ void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation) {
   packet->blend_target_reversed = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059a770
 void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 animation) {
   if (packet != 0) {
     packet->requested_animation_id = animation;
@@ -2321,7 +2233,6 @@ void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 animation) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0059a7a0
 void SetMiniAnimTimeRandom(CHARACTERMODEL_s *model, MINIANIMPACKET_s *packet) {
   if (model == 0 || packet == 0)
     return;
@@ -2333,7 +2244,6 @@ void SetMiniAnimTimeRandom(CHARACTERMODEL_s *model, MINIANIMPACKET_s *packet) {
         1.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059a7f0
 void SetAnimTimeRandom(CHARACTERMODEL_s *model, ANIMPACKET_s *packet) {
   if (model == 0 || packet == 0)
     return;
@@ -2345,7 +2255,6 @@ void SetAnimTimeRandom(CHARACTERMODEL_s *model, ANIMPACKET_s *packet) {
         1.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059a840
 f32 GetAnimTimeRandom(CHARACTERMODEL_s *model, i32 animation) {
   if (model == 0 || model->animations[animation] == 0)
     return 0.0f;
@@ -2353,7 +2262,6 @@ f32 GetAnimTimeRandom(CHARACTERMODEL_s *model, i32 animation) {
          1.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059a890
 static f32 UpdateAnimTimer(CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
                            i16 animation, f32 time, f32 frame_step,
                            f32 movement_speed, i32 report_events, u8 *reversed,
@@ -2441,7 +2349,6 @@ static f32 UpdateAnimTimer(CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
   return time;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059ab00
 void UpdateAnimPacket(CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
                       f32 frame_step, f32 movement_speed, f32 blend_step,
                       f32 backwards_multiplier) {
@@ -2697,7 +2604,6 @@ void UpdateAnimPacket(CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0059b220
 void AnimPacket_MiniToFull(MINIANIMPACKET_s *mini_packet,
                            ANIMPACKET_s *packet) {
   packet->current_time = mini_packet->current_time;
@@ -2719,7 +2625,6 @@ void AnimPacket_MiniToFull(MINIANIMPACKET_s *mini_packet,
   packet->overlay_animation = -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059b2a0
 void AnimPacket_FullToMini(ANIMPACKET_s *packet,
                            MINIANIMPACKET_s *mini_packet) {
   mini_packet->current_time = packet->current_time;
@@ -2737,7 +2642,6 @@ void AnimPacket_FullToMini(ANIMPACKET_s *packet,
   mini_packet->requested_animation_id = packet->requested_animation;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059b310
 void UpdateMiniAnimPacket(CHARACTERMODEL_s *model_,
                           MINIANIMPACKET_s *mini_packet, f32 frame_step,
                           f32 movement_speed, f32 blend_step) {
@@ -2749,7 +2653,6 @@ void UpdateMiniAnimPacket(CHARACTERMODEL_s *model_,
   AnimPacket_FullToMini(&packet, mini_packet);
 }
 
-// FUNCTION: LEGOBATMAN 0x0059b370
 i32 AnimBlendingFromTo(CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
                        i32 source_animation, i32 target_animation) {
   if (packet->blending != 0 && source_animation != -1 &&
@@ -2766,7 +2669,6 @@ i32 AnimBlendingFromTo(CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059b3c0
 f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source) {
   if (animation == -1)
     return 0;
@@ -2782,7 +2684,6 @@ f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059b410
 f32 *AnimPlayingHasFlags(ANIMPACKET_s *packet, u32 flags, i32 target,
                          i32 source) {
   if (APIActionInfo == 0)
@@ -2802,14 +2703,12 @@ f32 *AnimPlayingHasFlags(ANIMPACKET_s *packet, u32 flags, i32 target,
 }
 
 // from saga legoapi/items/base/apiobject.cpp
-// FUNCTION: LEGOBATMAN 0x0059b480
 i32 CurrentAnim(ANIMPACKET_s *packet) {
   if (packet->blending != 0)
     return packet->blend_animation_b;
   return packet->animation_index;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059b4a0
 i32 AnimSpeedXZ(CHARACTERMODEL_s *model, i32 animation, f32 *x, f32 *z) {
   if (animation != -1 && model->animations[animation] != 0) {
     CHARACTERANIM_s *info = model->animation_configs[animation];
@@ -2828,21 +2727,18 @@ i32 AnimSpeedXZ(CHARACTERMODEL_s *model, i32 animation, f32 *x, f32 *z) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059b510
 f32 AnimSpeedX(CHARACTERMODEL_s *model, i32 animation) {
   if (animation != -1 && model->animations[animation] != 0)
     return model->animation_configs[animation]->speed_x;
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059b540
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation) {
   if (animation != -1 && model->animations[animation] != 0)
     return model->animation_configs[animation]->action_speed;
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059b570
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame) {
   if (animation == -1 || model->animations[animation] == 0 || frame < 0 ||
       frame > 3)
@@ -2851,14 +2747,12 @@ f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame) {
   return info->event_frames[frame];
 }
 
-// FUNCTION: LEGOBATMAN 0x0059b5b0
 f32 AnimStopFrame(CHARACTERMODEL_s *model, i32 animation) {
   if (animation != -1 && model->animations[animation] != 0)
     return model->animation_configs[animation]->stop_frame;
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059b5e0
 void AnimListFrameArray(CHARACTERMODEL_s *model, i32 animation, f32 *frames) {
   if (animation != -1 && model->animations[animation] != 0) {
     CHARACTERANIM_s *info = model->animation_configs[animation];
@@ -2877,7 +2771,6 @@ struct Unk59b640Info {
   u16 f36;
 };
 
-// FUNCTION: LEGOBATMAN 0x0059b640
 i32 Unk59b640(Unk59b640Info *info, i32 a, i32 b) {
   if (a != -1) {
     i16 *ids = apicharsys->playermodelids;
@@ -2937,7 +2830,6 @@ TransMtlView *g_unk02a14dc4 = 0;
 numtl_s *NuMtlCreate3D(i32 count);
 void NuMtlUpdate(numtl_s *mtl);
 
-// FUNCTION: LEGOBATMAN 0x0059b710
 void APITransparentInit(void) {
   g_unk02a14dc0 = (TransMtlView *)NuMtlCreate3D(1);
   g_unk02a14dc0->u_addr = 1;
@@ -2972,7 +2864,6 @@ i32 NuHGobjRndrMtxDwa(NUHGOBJ_EVAL *model, NUMTX *world, i32 render_count,
                       i16 *render_indices, NUMTX *joints,
                       struct DWA_WEIGHT_BLOCK **weights_, i32 flags);
 
-// FUNCTION: LEGOBATMAN 0x0059b860
 void FUN_0059b860(struct CutDrawHier *hierarchy_, int world, int render_count,
                   short *indices, int joints, int weights, int render_flags) {
   char *hierarchy = (char *)hierarchy_;
@@ -3021,7 +2912,6 @@ void FUN_0059b860(struct CutDrawHier *hierarchy_, int world, int render_count,
     indices[zero] = 0;
   }
 }
-// GLOBAL: LEGOBATMAN 0x029f3f60
 extern i32 g_unk029f3f60;
 
 i32 NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *world, f32 far_clip,
@@ -3053,7 +2943,6 @@ struct Unk59b990Obj {
 #define CFGF(i) (model->animation_configs[i]->flags & 0x220)
 #define SIZEMAX(a, b) ((a) > (b) ? (a) : (b))
 
-// FUNCTION: LEGOBATMAN 0x0059b990
 // from saga-pc gameapi/apiobject.c (APIDrawCharacterModel)
 i32 FUN_0059b990(void *model_ptr, void *character_data, void *animation_ptr,
                  void *matrix_ptr, void *secondary, void *reflection_ptr,
@@ -3325,7 +3214,6 @@ cleanup:
 #undef CFGF
 #undef SIZEMAX
 
-// FUNCTION: LEGOBATMAN 0x0059c3d0
 i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index) {
   if (list != 0) {
     i32 i = 0;
@@ -3342,14 +3230,12 @@ i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059c430
 void SetActionInfo(ACTIONINFO_s *action_info,
                    EXTRAACTIONDATA_s *extra_action_data) {
   APIActionInfo = action_info;
   APIExtraActionData = extra_action_data;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059c450
 u32 ActionInfoFlags(i32 action) {
   if (APIActionInfo != 0 && action >= 0 &&
       action < apicharsys->model_id_capacity)
@@ -3357,7 +3243,6 @@ u32 ActionInfoFlags(i32 action) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059c480
 const char *ActionInfoName(i32 action) {
   if (APIActionInfo != 0 && action >= 0 &&
       action < apicharsys->model_id_capacity)
@@ -3365,7 +3250,6 @@ const char *ActionInfoName(i32 action) {
   return "?";
 }
 
-// FUNCTION: LEGOBATMAN 0x0059c4b0
 i32 ActionFromName(const char *name) {
   i32 action;
   EXTRAACTIONDATA_s *extra;
@@ -3390,7 +3274,6 @@ i32 ActionFromName(const char *name) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059c530
 u32 ParseAnimStance(char *name, i32 alternate) {
   if (NuStrICmp(name, "left") == 0)
     return alternate != 0 ? 0x8000 : 0x40000;
@@ -3410,7 +3293,6 @@ i32 NuFParGetLine(nufpar_s *parser);
 i32 NuFParGetWord(nufpar_s *parser);
 void NuFParDestroy(nufpar_s *parser);
 
-// FUNCTION: LEGOBATMAN 0x0059c5a0
 CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
                                       VARIPTR *buffer_end, i32 maximum,
                                       i32 *count_out, i32 game_stride,
@@ -3528,7 +3410,6 @@ CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059c910
 void APICharacterSysInit(VARIPTR *cursor, VARIPTR end, i32 character_count,
                          i32 model_capacity, i32 model_id_capacity,
                          i32 animation_capacity, CHARACTERDATA *characters,

@@ -38,7 +38,6 @@ struct Unk00acad34 {
 
 typedef float f32;
 
-// GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[71];
 extern const char g_unk00851578[];
 extern char g_unk009cabdc[];

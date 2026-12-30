@@ -21,18 +21,12 @@
 #include <stddef.h>
 #include <string.h>
 
-// GLOBAL: LEGOBATMAN 0x00960954
 i16 g_unk00960954[2] = {0, -1};
-// GLOBAL: LEGOBATMAN 0x00960958
 SHARDSYS g_unk00960958 = {g_unk00960954, {0}, 1};
-// GLOBAL: LEGOBATMAN 0x00960964
 SHARDSYS *ShardSys = &g_unk00960958;
-// GLOBAL: LEGOBATMAN 0x0096096c
 char *Shard_OutputName = "Got";
-// GLOBAL: LEGOBATMAN 0x00960a10
 static char *Shard_Name = "Shard";
 
-// FUNCTION: LEGOBATMAN 0x005c9ac0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct SHARD_s {
@@ -74,10 +68,8 @@ void NuVecRotateZ(nuvec_s *v, nuvec_s *v0, i32 a);
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 
-// GLOBAL: LEGOBATMAN 0x0095fd20
 extern nuvec_s v010;
 
-// FUNCTION: LEGOBATMAN 0x005c9ae0
 void ShardSys_Init(SHARDSYS *sys) {
   if (sys->list != NULL && sys->list[0] != -1) {
     ShardSys = sys;
@@ -87,7 +79,6 @@ void ShardSys_Init(SHARDSYS *sys) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005c9b30
 i32 Shards_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world->shard_count == 0) {
@@ -109,7 +100,6 @@ i32 Shards_Load(void *world_ptr, void *unused) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c9be0
 void *Shards_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   world->shards = NULL;
@@ -122,7 +112,6 @@ void *Shards_ReserveBufferSpace(void *world_ptr) {
   return world->shards;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c9c30
 static void Shard_Reset(SHARD *shard, WORLDINFO_s *world) {
   shard->active = 1;
   shard->visible = 1;
@@ -144,7 +133,6 @@ static void Shard_Reset(SHARD *shard, WORLDINFO_s *world) {
   shard->collector = NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c9ce0
 void Shards_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   SHARDPROGRESS *progress = (SHARDPROGRESS *)progress_ptr;
@@ -165,19 +153,16 @@ void Shards_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005c9dc0
 void Shard_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo != NULL)
     ((SHARD *)gizmo->object)->active = active != 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c9de0
 void Shard_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo != NULL)
     ((SHARD *)gizmo->object)->visible = visible != 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c9e00
 void Shards_UpdateBeforeCharacters(void *world_ptr, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   for (i32 i = 0; i < world->shard_count; i++)
@@ -202,19 +187,12 @@ typedef struct SHARDEFFECTS_s {
 
 typedef void (*SHARDSUCKPOSFN)(GameObject_s *obj, nuvec_s *out);
 
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
-// GLOBAL: LEGOBATMAN 0x00ab3984
 extern GameObject_s *player2;
-// GLOBAL: LEGOBATMAN 0x009605b4
 extern i32 g_unk009605b4;
-// GLOBAL: LEGOBATMAN 0x00966654
 extern i32 g_unk00966654[];
-// GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
-// GLOBAL: LEGOBATMAN 0x00a95800
 extern char *g_unk00a95800;
 
 void NuCameraTransformScreenClip(nuvec_s *screen, nuvec_s *world, i32 count,
@@ -228,7 +206,6 @@ void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, nuvec_s *position,
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 
-// FUNCTION: LEGOBATMAN 0x005c9e30
 void Shards_UpdateAfterCharacters(void *world_ptr, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   SHARD *shard = world->shards;
@@ -349,7 +326,6 @@ void Shards_UpdateAfterCharacters(void *world_ptr, void *unused, f32 dt) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005ca3d0
 SHARD *FUN_005ca3d0(WORLDINFO_s *world, nuvec_s *position, GameObject_s *object,
                     f32 *distance_squared) {
   SHARD *shard = world->shards;
@@ -376,7 +352,6 @@ SHARD *FUN_005ca3d0(WORLDINFO_s *world, nuvec_s *position, GameObject_s *object,
   return nearest;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ca470
 void Shards_Draw(void *world_ptr, void *unused, f32 delta_time) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   SHARD *shard = world->shards;
@@ -428,7 +403,6 @@ void Shards_Draw(void *world_ptr, void *unused, f32 delta_time) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005ca610
 i32 Shards_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world != NULL)
@@ -436,7 +410,6 @@ i32 Shards_GetMaxGizmos(void *world_ptr) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ca630
 void Shards_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
                       void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -446,28 +419,22 @@ void Shards_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005ca6a0
 char *Shard_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((SHARD *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ca6b0
 i32 Shard_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
   return ((SHARD *)gizmo->object)->collected;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ca6d0
 char *Shard_GetOutputName(GIZMO *gizmo, i32 output) { return Shard_OutputName; }
 
-// FUNCTION: LEGOBATMAN 0x005ca6e0
 i32 Shard_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
-// FUNCTION: LEGOBATMAN 0x005ca6f0
 void *Shards_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(SHARDPROGRESS));
 }
 
-// FUNCTION: LEGOBATMAN 0x005ca710
 void Shards_ClearProgress(void *world, void *progress_ptr) {
   SHARDPROGRESS *progress = (SHARDPROGRESS *)progress_ptr;
   if (progress != NULL) {
@@ -477,7 +444,6 @@ void Shards_ClearProgress(void *world, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005ca750
 void Shards_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   SHARDPROGRESS *progress = (SHARDPROGRESS *)progress_ptr;
@@ -501,9 +467,7 @@ void Shards_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005ca810
 ADDGIZMOTYPE *Shards_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x00abe188
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;
@@ -541,7 +505,6 @@ ADDGIZMOTYPE *Shards_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ca930
 void Shard_Collect(SHARD *shard, GameObject_s *obj) {
   shard->f40 = 0.0f;
   shard->spinning = 1;
@@ -554,7 +517,6 @@ void Shard_Collect(SHARD *shard, GameObject_s *obj) {
   shard->tilt_x = qrand() < 0x8000;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ca9d0
 void Shards_HandleLostObj(WORLDINFO_s *world, GameObject_s *obj) {
   SHARD *shard = world->shards;
   for (i32 i = 0; i < world->shard_count; i++, shard++) {
@@ -566,5 +528,4 @@ void Shards_HandleLostObj(WORLDINFO_s *world, GameObject_s *obj) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005caa30
 void Unk_005caa30(void) {}

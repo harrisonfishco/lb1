@@ -15,14 +15,10 @@
 #include <stddef.h>
 #include <string.h>
 
-// GLOBAL: LEGOBATMAN 0x00ad1dc8
 u64 GameAntinodeGrid[64] = {0};
 
-// FUNCTION: LEGOBATMAN 0x0065d8a0
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x0065d8c0
 static f32 NuFdiv(f32 a, f32 b);
-// FUNCTION: LEGOBATMAN 0x0065d900
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // TCS layout, from saga-pc nu2api/numath/nuvec.h
@@ -63,7 +59,6 @@ union AntVari_s {
   void *void_ptr;
 };
 
-// FUNCTION: LEGOBATMAN 0x0065d920
 void *GameAntnode_CreateSys(void *world, AntVari_s *buffer, AntVari_s *end,
                             i32 count) {
   u32 node_bytes = (u32)count * sizeof(AntNode_s);
@@ -122,7 +117,6 @@ typedef struct antinode_s { // size 0x40
 } ANTINODE;
 
 // from saga-pc legoapi/gameantinode.cpp
-// FUNCTION: LEGOBATMAN 0x0065d9b0
 void GameAntinode_UnregisterAntiNode(void *opaque_system, void *opaque_node) {
   ANTINODESYS *system = (ANTINODESYS *)opaque_system;
   ANTINODE *node = (ANTINODE *)opaque_node;
@@ -162,7 +156,6 @@ struct Unk65dc50Box {
   char pad15c[4];
   f32 z1;
 };
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 
 void GameAntinode_UnregisterAntiNode(void *opaque_system, void *opaque_node);
@@ -174,7 +167,6 @@ struct AntWorld {
 };
 
 // from saga-pc legoapi/gameantinode.cpp
-// FUNCTION: LEGOBATMAN 0x0065da20
 void GameAntinode_FindGridPosition(void *opaque_world, NUVEC *position,
                                    f32 radius_x, f32 radius_z, u8 *min_x,
                                    u8 *min_z, u8 *max_x, u8 *max_z) {
@@ -216,7 +208,6 @@ void GameAntinode_FindGridPosition(void *opaque_world, NUVEC *position,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0065dc50
 void FUN_0065dc50(Unk65dc50Box *b) {
   f32 cell_x = (b->x1 - b->x0) * (1.0 / 64.0);
   f32 cell_z = (b->z1 - b->z0) * (1.0 / 64.0);
@@ -270,16 +261,12 @@ struct Unk00419830Vec;
 void *GetUnk00936168();
 nuvec_s *GetUnk0093616cPtr(void);
 
-// GLOBAL: LEGOBATMAN 0x00ab3648
 extern i32 HIGHGAMEOBJECT;
-// GLOBAL: LEGOBATMAN 0x00ab364c
 struct GameObject_s;
 extern GameObject_s *Obj;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
 // from saga-pc legoapi/gameantinode.cpp
-// FUNCTION: LEGOBATMAN 0x0065de00
 void GameAntinode_Update(void *opaque_system) {
   ANTINODESYS *system = (ANTINODESYS *)opaque_system;
   ANTINODE *node;
@@ -365,7 +352,6 @@ void GameAntinode_Update(void *opaque_system) {
 }
 
 // from saga-pc legoapi/gameantinode.cpp
-// FUNCTION: LEGOBATMAN 0x0065e120
 void GameAntiNodeData_Init(void *opaque_data, nuhspecial_s *special) {
   GAME_ANTI_NODE_DATA *data = (GAME_ANTI_NODE_DATA *)opaque_data;
   NUVEC minimum;
@@ -418,7 +404,6 @@ extern "C" void EdFileReadNuVec(nuvec_s *out);
 extern "C" char EdFileReadChar(void);
 
 // from saga-pc legoapi/gameantinode.cpp
-// FUNCTION: LEGOBATMAN 0x0065e270
 void GameAntiNodeData_Read(void *opaque_data) {
   GAME_ANTI_NODE_DATA *data = (GAME_ANTI_NODE_DATA *)opaque_data;
   if ((u8)EdFileReadChar() <= 0) {
@@ -455,7 +440,6 @@ extern NUVEC v000;
 void GameAntinode_FindGridPosition(void *world, NUVEC *pos, f32 w, f32 h,
                                    u8 *min_x, u8 *min_z, u8 *max_x, u8 *max_z);
 
-// FUNCTION: LEGOBATMAN 0x0065e2d0
 // from saga-pc legoapi/gameantinode.cpp
 void *GameAntinode_RegisterAntiNode(void *opaque_system, NUVEC *position,
                                     f32 radius, f32 extent_x, f32 extent_z,
@@ -504,7 +488,6 @@ void *GameAntinode_RegisterAntiNode(void *opaque_system, NUVEC *position,
 }
 
 // from saga-pc legoapi/gameantinode.cpp
-// FUNCTION: LEGOBATMAN 0x0065e3f0
 void *GameAntinode_RegisterAntiNodeUsingData(void *system, NUVEC *position,
                                              u16 angle, void *opaque_data,
                                              f32 duration, i32 disabled) {
@@ -529,7 +512,6 @@ void *GameAntinode_RegisterAntiNodeUsingData(void *system, NUVEC *position,
   return node;
 }
 
-// FUNCTION: LEGOBATMAN 0x0065e4d0
 void *GameAntinode_UpdateAntiNodeUsingData(void *opaque_system, ANTINODE *node,
                                            NUVEC *position, u16 angle,
                                            void *opaque_data, f32 duration,
@@ -579,11 +561,8 @@ void *GameAntinode_UpdateAntiNodeUsingData(void *opaque_system, ANTINODE *node,
   return node;
 }
 
-// FUNCTION: LEGOBATMAN 0x0065e640
 void Unk_0065e640(void) {}
 
-// FUNCTION: LEGOBATMAN 0x0065e650
 void Unk_0065e650(void) {}
 
-// FUNCTION: LEGOBATMAN 0x0065e660
 void Unk_0065e660(void) {}

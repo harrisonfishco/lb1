@@ -7,11 +7,11 @@ Writes play/game/LB1.exe and build/hybrid.map (new address, original address,
 size, kind, name); orig/ is only read. All of src/ is compiled and appended to
 the original as a section .lb1, then:
 
-  matched  // FUNCTION: code, relocated with the original's own operands. The
+  matched  code that matches, relocated with the original's own operands. The
            original body becomes a jmp to it and int3. One under 5 bytes (no
            room) or holding a catch block is left as it was, as is any that
            --skip or tools/hybrid-skip.txt names
-  stub     // STUB: code whose symbols all resolve: a jmp to it. Not a static
+  stub     code that does not, whose symbols all resolve: a jmp to it. Not a static
            one, nor one that calls another file's static function: VC8 picks a
            static function's registers itself, so only matched bytes agree with
            the original's. Nor one under half the original's size: that body is

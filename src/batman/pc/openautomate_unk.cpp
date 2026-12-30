@@ -54,28 +54,19 @@ struct oaVersion {
   int build;
 };
 
-// GLOBAL: LEGOBATMAN 0x009d6d14
 static oaiFunctionTable FuncTable = {0};
-// GLOBAL: LEGOBATMAN 0x009d6d44
 static oaVersion PluginVersion = {0};
-// GLOBAL: LEGOBATMAN 0x009d6d54
 static oaVersion HarnessVersion = {0};
-// GLOBAL: LEGOBATMAN 0x009d6d64
 static oaiFunctionTable *(*PluginInitFunc)(const oaChar *init_str,
                                            oaVersion *plugin_version,
                                            oaVersion version) = 0;
-// GLOBAL: LEGOBATMAN 0x009d6d68
 static int InitFlag = 0;
-// GLOBAL: LEGOBATMAN 0x009d6d6c
 static char *PluginPath = 0;
-// GLOBAL: LEGOBATMAN 0x009d6d70
 static char *Opt = 0;
-// GLOBAL: LEGOBATMAN 0x009d6d74
 static HMODULE PluginHandle = {0};
 
 #define OaError(msg) (fprintf(stderr, "ERROR: %s\n", (msg)))
 
-// FUNCTION: LEGOBATMAN 0x00533490
 extern "C" const struct oaNamedOption *oaGetNextOption() {
   if (!InitFlag) {
     OaError("OA not initialized.");
@@ -86,13 +77,11 @@ extern "C" const struct oaNamedOption *oaGetNextOption() {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005334d0
 extern "C" void oaInitOption(struct oaNamedOption *option) {
   memset(option, 0, sizeof(*option));
   option->comparison_op = -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005334f0
 extern "C" void oaAddOption(const struct oaNamedOption *option) {
   if (!InitFlag) {
     OaError("OA not initialized.");
@@ -102,7 +91,6 @@ extern "C" void oaAddOption(const struct oaNamedOption *option) {
     FuncTable.AddOption(option);
 }
 
-// FUNCTION: LEGOBATMAN 0x00533520
 extern "C" void oaAddOptionValue(const oaChar *name, oaOptionDataType type,
                                  const union oaValue *value) {
   if (!InitFlag) {
@@ -113,7 +101,6 @@ extern "C" void oaAddOptionValue(const oaChar *name, oaOptionDataType type,
     FuncTable.AddOptionValue(name, type, value);
 }
 
-// FUNCTION: LEGOBATMAN 0x00533550
 extern "C" void oaAddBenchmark(const oaChar *name) {
   if (!InitFlag) {
     OaError("OA not initialized.");
@@ -123,7 +110,6 @@ extern "C" void oaAddBenchmark(const oaChar *name) {
     FuncTable.AddBenchmark(name);
 }
 
-// FUNCTION: LEGOBATMAN 0x00533580
 extern "C" void oaAddResultValue(const oaChar *name, oaOptionDataType type,
                                  const union oaValue *value) {
   if (!InitFlag) {
@@ -134,7 +120,6 @@ extern "C" void oaAddResultValue(const oaChar *name, oaOptionDataType type,
     FuncTable.AddResultValue(name, type, value);
 }
 
-// FUNCTION: LEGOBATMAN 0x005335b0
 extern "C" oaBool oaSendSignal(oaSignalType signal, struct oaMessage *message,
                                void *params) {
   if (!InitFlag) {
@@ -146,12 +131,10 @@ extern "C" oaBool oaSendSignal(oaSignalType signal, struct oaMessage *message,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005335f0
 extern "C" void oaInitMessage(struct oaMessage *message) {
   memset(message, 0, sizeof(*message));
 }
 
-// FUNCTION: LEGOBATMAN 0x00533600
 extern "C" void oaStartBenchmark() {
   if (!InitFlag) {
     OaError("OA not initialized.");
@@ -161,7 +144,6 @@ extern "C" void oaStartBenchmark() {
     FuncTable.StartBenchmark();
 }
 
-// FUNCTION: LEGOBATMAN 0x00533630
 extern "C" void oaDisplayFrame(oaFloat t) {
   if (!InitFlag) {
     OaError("OA not initialized.");
@@ -171,7 +153,6 @@ extern "C" void oaDisplayFrame(oaFloat t) {
     FuncTable.DisplayFrame(t);
 }
 
-// FUNCTION: LEGOBATMAN 0x00533670
 extern "C" void oaEndBenchmark() {
   if (!InitFlag) {
     OaError("OA not initialized.");
@@ -181,7 +162,6 @@ extern "C" void oaEndBenchmark() {
     FuncTable.EndBenchmark();
 }
 
-// FUNCTION: LEGOBATMAN 0x005336a0
 static void Cleanup() {
   if (PluginPath) {
     free(PluginPath);
@@ -203,7 +183,6 @@ static void Cleanup() {
 // Replaces every find in str with repl, into a new malloc'd string. The
 // search restarts repl's length past each hit, and strcpy_s gets the whole
 // buffer size: both as shipped.
-// FUNCTION: LEGOBATMAN 0x00533710
 static char *ReplaceAllUnk00533710(const char *find, const char *repl,
                                    const char *str) {
   size_t str_len = strlen(str);
@@ -229,7 +208,6 @@ static char *ReplaceAllUnk00533710(const char *find, const char *repl,
   return buf;
 }
 
-// FUNCTION: LEGOBATMAN 0x00533810
 static int LoadPluginUnk00533810() {
   wchar_t path[0x800];
   if (!MultiByteToWideChar(CP_UTF8, 0, PluginPath, strlen(PluginPath) + 1, path,
@@ -266,7 +244,6 @@ static int LoadPluginUnk00533810() {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00533980
 extern "C" void oaAddFrameValue(const oaChar *name, oaOptionDataType type,
                                 const union oaValue *value) {
   if (!InitFlag) {
@@ -277,7 +254,6 @@ extern "C" void oaAddFrameValue(const oaChar *name, oaOptionDataType type,
     FuncTable.AddFrameValue(name, type, value);
 }
 
-// FUNCTION: LEGOBATMAN 0x005339b0
 extern "C" int oaGetNextCommand(struct oaCommand *command) {
   if (!InitFlag) {
     OaError("OA not initialized.");
@@ -292,7 +268,6 @@ extern "C" int oaGetNextCommand(struct oaCommand *command) {
 
 // Splits "path;init" (with %20 decoded) into the two buffers. The decoded
 // copy leaks.
-// FUNCTION: LEGOBATMAN 0x00533a00
 static int ParseInitStringUnk00533a00(const char *init_str, char *path,
                                       char *rest) {
   char *s = ReplaceAllUnk00533710("%20", " ", init_str);
@@ -309,7 +284,6 @@ static int ParseInitStringUnk00533a00(const char *init_str, char *path,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00533a80
 // InitFlag is stored before the copy-out: the other order shares one
 // `mov eax, 1` between the store and the return.
 extern "C" oaBool oaInit(const oaChar *init_str, oaVersion *version) {
@@ -356,20 +330,14 @@ extern "C" oaBool oaInit(const oaChar *init_str, oaVersion *version) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00533bf0
 float Unk_00533bf0(float value) { return log10f(value); }
 
-// FUNCTION: LEGOBATMAN 0x00533c10
 int NuSoundAbs(int value) { return abs(value); }
 
-// FUNCTION: LEGOBATMAN 0x00533c20
 float Unk_00533c20(float value) { return log10f(value); }
 
-// FUNCTION: LEGOBATMAN 0x00533c40
 void Unk_00533c40(void) {}
 
-// FUNCTION: LEGOBATMAN 0x00533c50
 void Unk_00533c50(void) {}
 
-// FUNCTION: LEGOBATMAN 0x00533c60
 void Unk_00533c60(void) {}

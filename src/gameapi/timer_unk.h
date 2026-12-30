@@ -16,5 +16,4 @@ struct TIMER_s { // size 0x10
 };
 typedef struct TIMER_s TIMER;
 
-// GLOBAL: LEGOBATMAN 0x00a96020
 extern TIMER_s GameTimer;

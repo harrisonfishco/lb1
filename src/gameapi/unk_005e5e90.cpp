@@ -34,25 +34,15 @@ struct Unk005e7ab0Entry {
   short a;
   unsigned short b;
 };
-// GLOBAL: LEGOBATMAN 0x009618d0
 extern i16 g_unk009618d0;
-// GLOBAL: LEGOBATMAN 0x00961b34
 static f32 HeadMovementThreshold = 0.0017453294f;
-// GLOBAL: LEGOBATMAN 0x00961be0
 static f32 CloakMovementRecoverRate = 2.0f;
-// GLOBAL: LEGOBATMAN 0x00961be4
 static f32 CloakMovementFallRate = 2.0f;
-// GLOBAL: LEGOBATMAN 0x00961be8
 static f32 HairMovementRecoverRate = 2.0f;
-// GLOBAL: LEGOBATMAN 0x00961bec
 static f32 HairMovementFallRate = 2.0f;
-// GLOBAL: LEGOBATMAN 0x00961bf0
 static f32 HairMovementFallAngle = -1.8325958f;
-// GLOBAL: LEGOBATMAN 0x00ac7580
 Unk005e7ab0Entry *g_unk00ac7580 = 0;
-// GLOBAL: LEGOBATMAN 0x00ac7584
 int g_unk00ac7584 = 0;
-// GLOBAL: LEGOBATMAN 0x00ac7588
 static f32 HairMovementRestAngle = 0.0f;
 
 struct GameObject_s;
@@ -66,7 +56,6 @@ extern CHARCONTEXTINFO_s *CInfo;
 
 void PlayFootStepSfx(GameObject_s *object);
 
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 f32 NuAtan2(f32 x, f32 y);
 
@@ -124,10 +113,8 @@ int NuFParGetWord(struct nufpar_s *parser);
 void NuFParDestroy(struct nufpar_s *p_);
 extern i32 ActionFromName(const char *name);
 
-// FUNCTION: LEGOBATMAN 0x005e5e90
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// FUNCTION: LEGOBATMAN 0x005e5eb0
 void AddFootSteps(GameObject_s *object) {
   CHARACTERANIM_s *config;
   i32 valid_interval;
@@ -226,7 +213,6 @@ void AddFootSteps(GameObject_s *object) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005e6150
 void SetHeadTarget(GameObject_s *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
                    f32 a6) {
   if (target != 0) {
@@ -248,7 +234,6 @@ void SetHeadTarget(GameObject_s *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005e6220
 void SetObjAsHeadTarget(GameObject_s *object, GameObject_s *target,
                         i32 priority, f32, f32, f32) {
   GameObject_s *a = (GameObject_s *)object;
@@ -263,7 +248,6 @@ void SetObjAsHeadTarget(GameObject_s *object, GameObject_s *target,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005e6280
 static void HeadMovementLegacy(GameObject_s *object) {
   f32 first;
   f32 second;
@@ -371,7 +355,6 @@ static void HeadMovementLegacy(GameObject_s *object) {
   object->b15c5 = object->b15c5 + 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e6750
 static void HeadMovementAlternate(GameObject_s *object) {
   f32 first;
   f32 second;
@@ -483,7 +466,6 @@ static void HeadMovementAlternate(GameObject_s *object) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005e6c80
 static void HeadMovementOrdinary(GameObject_s *object) {
   f32 first;
   f32 second;
@@ -595,7 +577,6 @@ static void HeadMovementOrdinary(GameObject_s *object) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005e71b0
 void HeadMovement(GameObject_s *object_) {
   GameObject_s *object = (GameObject_s *)object_;
   if ((((HeadCharInfo *)CInfo)[object->character_context].flags & 0x200000) !=
@@ -611,7 +592,6 @@ void HeadMovement(GameObject_s *object_) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005e7210
 void CloakMovement(GameObject_s *object_) {
   GameObject_s *object = (GameObject_s *)object_;
   f32 phase;
@@ -667,7 +647,6 @@ void CloakMovement(GameObject_s *object_) {
   object->b15c5++;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e7430
 void HairMovement(GameObject_s *object_) {
   GameObject_s *object = (GameObject_s *)object_;
   f32 phase;
@@ -715,7 +694,6 @@ void HairMovement(GameObject_s *object_) {
   object->b15c5++;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e7600
 i32 CollectMatching(Unk5e7600Obj *obj, Unk5e7600Ent *ents, i32 n, u32 mask,
                     i16 *out, i32 max) {
   i32 found = 0;
@@ -730,7 +708,6 @@ i32 CollectMatching(Unk5e7600Obj *obj, Unk5e7600Ent *ents, i32 n, u32 mask,
   return found;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e7660
 i32 PickRandomExcluding_005e7660(i16 *list, i32 count, i32 exclude) {
   i32 v;
   if (list == 0 || count < 1) {
@@ -745,7 +722,6 @@ i32 PickRandomExcluding_005e7660(i16 *list, i32 count, i32 exclude) {
   return v;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e76b0
 i32 FUN_005e76b0(Unk5e76b0Obj *o) {
   if (o->sub->list == 0)
     return 0;
@@ -774,7 +750,6 @@ i32 FUN_005e76b0(Unk5e76b0Obj *o) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e7810
 i32 FUN_005e7810(Unk5e76b0Obj *o) {
   if (o->sub->list == 0)
     return 0;
@@ -800,7 +775,6 @@ i32 FUN_005e7810(Unk5e76b0Obj *o) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e7900
 i32 Unk_AnimState(Unk5e7900Obj *c, f32 *out) {
   f32 frame = AnimListFrame((CHARACTERMODEL_s *)c->model, c->anim, 2);
   f32 *p;
@@ -817,7 +791,6 @@ i32 Unk_AnimState(Unk5e7900Obj *c, f32 *out) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e7980
 void Unk_LoadActionIndex(char *filename, char **arena) {
   *arena = (char *)(((u32)*arena + 3) & ~3);
   g_unk00ac7580 = (Unk005e7ab0Entry *)*arena;
@@ -852,7 +825,6 @@ void Unk_LoadActionIndex(char *filename, char **arena) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005e7ab0
 int FUN_005e7ab0(int key) {
   int i;
   if (g_unk00ac7580) {
@@ -864,8 +836,6 @@ int FUN_005e7ab0(int key) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e7af0
 void Unk_005e7af0(void) {}
 
-// FUNCTION: LEGOBATMAN 0x005e7b00
 void Unk_005e7b00(void) {}

@@ -65,7 +65,6 @@ typedef struct lsfit_acc{
 
 /***********************************************/
  
-// FUNCTION: LEGOBATMAN 0x00554af0
 static void floor1_free_info(vorbis_info_floor *i){
   vorbis_info_floor1 *info=(vorbis_info_floor1 *)i;
   if(info){
@@ -74,7 +73,6 @@ static void floor1_free_info(vorbis_info_floor *i){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00554b20
 static void floor1_free_look(vorbis_look_floor *i){
   vorbis_look_floor1 *look=(vorbis_look_floor1 *)i;
   if(look){
@@ -88,7 +86,6 @@ static void floor1_free_look(vorbis_look_floor *i){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00554b50
 static int ilog(unsigned int v){
   int ret=0;
   while(v){
@@ -98,7 +95,6 @@ static int ilog(unsigned int v){
   return(ret);
 }
 
-// FUNCTION: LEGOBATMAN 0x00554b60
 static int ilog2(unsigned int v){
   int ret=0;
   if(v)--v;
@@ -109,7 +105,6 @@ static int ilog2(unsigned int v){
   return(ret);
 }
 
-// FUNCTION: LEGOBATMAN 0x00554b80
 static void floor1_pack (vorbis_info_floor *i,oggpack_buffer *opb){
   vorbis_info_floor1 *info=(vorbis_info_floor1 *)i;
   int j,k;
@@ -147,7 +142,6 @@ static void floor1_pack (vorbis_info_floor *i,oggpack_buffer *opb){
 }
 
 
-// FUNCTION: LEGOBATMAN 0x00554d70
 static vorbis_info_floor *floor1_unpack (vorbis_info *vi,oggpack_buffer *opb){
   codec_setup_info     *ci=vi->codec_setup;
   int j,k,count=0,maxclass=-1,rangebits;
@@ -198,12 +192,10 @@ static vorbis_info_floor *floor1_unpack (vorbis_info *vi,oggpack_buffer *opb){
   return(NULL);
 }
 
-// FUNCTION: LEGOBATMAN 0x00554fb0
 static int icomp(const void *a,const void *b){
   return(**(int **)a-**(int **)b);
 }
 
-// FUNCTION: LEGOBATMAN 0x00554fd0
 static vorbis_look_floor *floor1_look(vorbis_dsp_state *vd,
 				      vorbis_info_floor *in){
 
@@ -279,7 +271,6 @@ static vorbis_look_floor *floor1_look(vorbis_dsp_state *vd,
   return(look);
 }
 
-// FUNCTION: LEGOBATMAN 0x00555200
 static int render_point(int x0,int x1,int y0,int y1,int x){
   y0&=0x7fff; /* mask off flag */
   y1&=0x7fff;
@@ -296,7 +287,6 @@ static int render_point(int x0,int x1,int y0,int y1,int x){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00555250
 static int vorbis_dBquant(const float *x){
   int i= *x*7.3142857f+1023.5f;
   if(i>1023)return(1023);
@@ -371,7 +361,6 @@ static float FLOOR1_fromdB_LOOKUP[256]={
   0.82788260F, 0.88168307F, 0.9389798F, 1.F, 
 };
 
-// FUNCTION: LEGOBATMAN 0x00555280
 static void render_line(int n, int x0,int x1,int y0,int y1,float *d){
   int dy=y1-y0;
   int adx=x1-x0;
@@ -401,7 +390,6 @@ static void render_line(int n, int x0,int x1,int y0,int y1,float *d){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00555410
 static void render_line0(int x0,int x1,int y0,int y1,int *d){
   int dy=y1-y0;
   int adx=x1-x0;
@@ -428,7 +416,6 @@ static void render_line0(int x0,int x1,int y0,int y1,int *d){
 }
 
 /* the floor has already been filtered to only include relevant sections */
-// FUNCTION: LEGOBATMAN 0x005554a0
 static int accumulate_fit(const float *flr,const float *mdct,
 			  int x0, int x1,lsfit_acc *a,
 			  int n,vorbis_info_floor1 *info){
@@ -485,7 +472,6 @@ static int accumulate_fit(const float *flr,const float *mdct,
   return(na);
 }
 
-// FUNCTION: LEGOBATMAN 0x00555640
 static void fit_line(lsfit_acc *a,int fits,int *y0,int *y1){
   long x=0,y=0,x2=0,y2=0,xy=0,an=0,i;
   long x0=a[0].x0;
@@ -552,7 +538,6 @@ static void fit_line(lsfit_acc *a,int fits,int *y0,int *y1){
   *y0=*y1=y;
   }*/
 
-// FUNCTION: LEGOBATMAN 0x00555820
 static int inspect_error(int x0,int x1,int y0,int y1,const float *mask,
 			 const float *mdct,
 			 vorbis_info_floor1 *info){
@@ -604,7 +589,6 @@ static int inspect_error(int x0,int x1,int y0,int y1,const float *mask,
   return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x00555ab0
 static int post_Y(int *A,int *B,int pos){
   if(A[pos]<0)
     return B[pos];
@@ -616,7 +600,6 @@ static int post_Y(int *A,int *B,int pos){
 
 static int seq=0;
 
-// FUNCTION: LEGOBATMAN 0x00555ad0
 int *floor1_fit(vorbis_block *vb,vorbis_look_floor1 *look,
 			  const float *logmdct,   /* in */
 			  const float *logmask){
@@ -760,7 +743,6 @@ int *floor1_fit(vorbis_block *vb,vorbis_look_floor1 *look,
   
 }
 		
-// FUNCTION: LEGOBATMAN 0x00555f90
 int *floor1_interpolate_fit(vorbis_block *vb,vorbis_look_floor1 *look,
 			  int *A,int *B,
 			  int del){
@@ -782,7 +764,6 @@ int *floor1_interpolate_fit(vorbis_block *vb,vorbis_look_floor1 *look,
 }
 
 
-// FUNCTION: LEGOBATMAN 0x00556040
 int floor1_encode(oggpack_buffer *opb,vorbis_block *vb,
 		  vorbis_look_floor1 *look,
 		  int *post,int *ilogmask){
@@ -985,7 +966,6 @@ int floor1_encode(oggpack_buffer *opb,vorbis_block *vb,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005565f0
 static void *floor1_inverse1(vorbis_block *vb,vorbis_look_floor *in){
   vorbis_look_floor1 *look=(vorbis_look_floor1 *)in;
   vorbis_info_floor1 *info=look->vi;
@@ -1072,7 +1052,6 @@ static void *floor1_inverse1(vorbis_block *vb,vorbis_look_floor *in){
   return(NULL);
 }
 
-// FUNCTION: LEGOBATMAN 0x005568f0
 static int floor1_inverse2(vorbis_block *vb,vorbis_look_floor *in,void *memo,
 			  float *out){
   vorbis_look_floor1 *look=(vorbis_look_floor1 *)in;

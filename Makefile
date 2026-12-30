@@ -46,7 +46,7 @@ vendor:
 exe: $(VC8)/bin/cl.exe vendor
 	python3 tools/exe.py
 
-# compile every annotated function in src/ and diff it against orig/ (FUNC=0x... for one)
+# compile every function of config/symbols.csv and diff it against orig/ (FUNC=0x... for one)
 match:
 	tools/match.py $(FUNC)
 
@@ -55,6 +55,11 @@ match:
 # VERSION names (CI runs them as two jobs)
 check:
 	tools/manifest.py verify -s $(VERSION:%=--%)
+
+# after a rename, a move or a new function: bring config/symbols.csv up to date from
+# src/. SET="0x... name" gives a new function or variable its address
+symbols:
+	tools/decomp.py symbols $(if $(SET),--set $(SET))
 
 # same, verbose: side-by-side disassembly even for matches
 match-v:
@@ -144,4 +149,4 @@ GAME_EXE    := LEGOBatman.exe
 GAME_VERIFY := verify-steam
 -include tools/decomp-tools/annotated/ghidra/ghidra.mk
 
-.PHONY: all verify verify-steam refresh-gog check progress refresh hooks new next brief play steam-crt vendor exe match match-v fmt fmt-check vc8 setup
+.PHONY: all symbols verify verify-steam refresh-gog check progress refresh hooks new next brief play steam-crt vendor exe match match-v fmt fmt-check vc8 setup

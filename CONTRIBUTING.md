@@ -43,11 +43,11 @@ make match-v FUNC=0x5b2ce0     # side by side even when it matches
 tools/lb.py row 0x5b2ce0       # everything known about one
 ```
 
-- **matched** = a `// FUNCTION: LEGOBATMAN 0x...` annotation that
+- **matched** = a function with a row in `config/symbols.csv` that
   `make check` accepts (CI runs the same; `make match` shows the diff on the
   way there). Every function of the game code has one.
-- **a change stops a function matching?** Fix it or drop it. Don't turn a
-  `// FUNCTION:` into a `// STUB:` for the sake of a cleanup.
+- **a change stops a function matching?** Fix it or drop it. Don't take
+  its row out of `config/symbols.csv` for the sake of a cleanup.
 - **exact, but only with an odd line?** It needs a `// Exact, but this spelling
   is a guess: ...` comment saying why, and must not change behaviour.
 
@@ -58,15 +58,20 @@ The tree under `src/` mirrors TT's (`nu2api/`, `gameapi/`, `batman/`, see
 chose it for most of them. By hand: a source file is one contiguous run of the exe, and
 `docs/linkmap.md` brackets every address between files the exe names. If
 nothing pins the file, use the directory the bracket implies and a
-placeholder, `unk_<addr>.cpp`. Move it when evidence arrives: the annotation
-is the function's identity, not the file.
+placeholder, `unk_<addr>.cpp`. Move it when evidence arrives, and run
+`make symbols`: the address is the function's identity, not the file.
 
 ### writing it
 
-reccmp-style annotations, one per function, directly above the definition:
+The source has no addresses above functions and variables. `config/symbols.csv`
+says which address each has, one row per function or variable:
+
+```
+address,symbol,size,ctype,unit
+0x0058b6d0,?SetUnk0095e230@@YAHH@Z,16,,gameapi/unk_0058b6d0.cpp
+```
 
 ```cpp
-// FUNCTION: LEGOBATMAN 0x0058b6d0
 int SetUnk0095e230(int value)
 {
     int old = g_unk_0095e230;
@@ -75,7 +80,11 @@ int SetUnk0095e230(int value)
 }
 ```
 
-- `// GLOBAL: LEGOBATMAN 0x...` goes above globals.
+- Renamed, moved or removed something? `make symbols` brings the rows up to
+  date and says what it changed; commit the file with the source.
+- A new function or variable: `make symbols SET="0x0058b6d0 SetUnk0095e230"`
+  gives it its address. A variable's row has no size.
+- A name that only its file has (`static`) is written `file.cpp:symbol`.
 - Unknown name: describe what it does and keep the address in the name
   (`SetUnk0095e230`, `struct Unk0051e910`). Never invent a plausible one;
   that is how wrong names become permanent.
@@ -155,7 +164,7 @@ What his comment can say, and what to do:
 
 The lines he quotes from a red `check` are `make check`'s own:
 
-- `DIFF  <addr> <name>: ...` a function marked `// FUNCTION:` whose bytes or
+- `DIFF  <addr> <name>: ...` a function of `config/symbols.csv` whose bytes or
   relocation targets disagree with the manifest. `make match FUNC=0x<addr>`
   shows the difference; if it will not match, put the function back.
 - `LINT  <file>: ...` a rule about a file (a `brain/fn/` note for a function
@@ -165,13 +174,14 @@ The lines he quotes from a red `check` are `make check`'s own:
   outside. `make brief FUNC=0x<addr>` names the file it belongs in.
 - `DUP  ...` the function or address is already defined at the place named.
   Edit that one. If yours is a different function, give it a different name
-  (names need not be exact); never add a second annotation for one address.
+  (names need not be exact); never add a second row for one address.
 - `VTABLE  ...` a class has another virtual function in that slot than the
   original: check their order and which ones it overrides.
 - `GAP  ...` a stretch of the game no matched function has any longer: a
-  function was changed or removed.
+  function was changed or removed. If you renamed or moved it, run
+  `make symbols` and commit `config/symbols.csv`.
 - job `format`: run `make fmt` and commit the result.
-- job `completeness`: a `// FUNCTION:` is gone; put the function back.
+- job `completeness`: the row of a function is gone; put the function back.
 
 `[steam]` or `[gog]` before a line means only that build says so:
 `make check VERSION=gog` shows GOG's.

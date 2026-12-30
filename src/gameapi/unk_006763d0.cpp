@@ -25,27 +25,16 @@
 #include <stdio.h>
 #include <string.h>
 
-// GLOBAL: LEGOBATMAN 0x00968a64
 static char *Puzzle_Prefix = "PZL_";
-// GLOBAL: LEGOBATMAN 0x00968a6c
 static f32 g_unk00968a6c = 0.2f;
-// GLOBAL: LEGOBATMAN 0x00968a70
 static f32 g_unk00968a70 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00968a74
 static f32 g_unk00968a74 = 0.2f;
-// GLOBAL: LEGOBATMAN 0x00968a78
 static f32 g_unk00968a78 = 0.9f;
-// GLOBAL: LEGOBATMAN 0x00968a7c
 static i32 g_unk00968a7c = 1;
-// GLOBAL: LEGOBATMAN 0x00968a80
 static char *Puzzle_OutputName[1] = {"Solved"};
-// GLOBAL: LEGOBATMAN 0x00968a84
 i32 puzzle_gizmotype_id = -1;
-// GLOBAL: LEGOBATMAN 0x00ad2a58
 nuhspecial_s g_puzzleTarget = {0};
-// GLOBAL: LEGOBATMAN 0x00ad2a64
 nuhspecial_s g_puzzleGlow = {0};
-// GLOBAL: LEGOBATMAN 0x00ad2a70
 static u8 g_unk00ad2a70 = 0;
 
 #pragma intrinsic(memcpy)
@@ -53,13 +42,9 @@ static u8 g_unk00ad2a70 = 0;
 extern f32 FRAMETIME;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00676300
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x00676320
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x006763c0
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x006763d0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct PUZZLE_s {
@@ -90,12 +75,10 @@ typedef struct PUZZLESYS_s {
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
-// GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
 
 extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
 
-// FUNCTION: LEGOBATMAN 0x006763f0
 void Puzzle_PreLoad(void *world_ptr, void *unused) {
   char name[0x20];
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -122,7 +105,6 @@ struct Unk6764f0Obj {
   u8 b62[9];
 };
 
-// FUNCTION: LEGOBATMAN 0x006764d0
 void Unk_006764d0(void *unused, Unk6764f0Obj *o) {
   if (o != NULL) {
     for (i32 i = 0; i < 9; i++)
@@ -130,7 +112,6 @@ void Unk_006764d0(void *unused, Unk6764f0Obj *o) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006764f0
 void Unk_006764f0(void *unused, Unk6764f0Obj *o) {
   if (o != NULL) {
     for (i32 i = 0; i < 9; i++) {
@@ -163,7 +144,6 @@ struct Unk676520Obj {
   u8 b91;
 };
 
-// FUNCTION: LEGOBATMAN 0x00676520
 static void Unk_FindGridEight(Unk676520Obj *o) {
   if (o != NULL) {
     int row, col, idx = 0;
@@ -214,7 +194,6 @@ extern WORLDINFO_s *WORLD;
 float NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
-// FUNCTION: LEGOBATMAN 0x00676580
 PuzzleItemView0094 *FUN_00676580(PuzzleWorldInfoView *info, nuvec_s *pos,
                                  f32 *dist_out, nuvec_s *pos_out) {
   f32 best = 1e9f;
@@ -240,7 +219,6 @@ PuzzleItemView0094 *FUN_00676580(PuzzleWorldInfoView *info, nuvec_s *pos,
   return found;
 }
 
-// FUNCTION: LEGOBATMAN 0x00676650
 static PuzzleItemView0094 *FUN_00676650(char *obj) {
   PuzzleWorldInfoView *info =
       (PuzzleWorldInfoView *)WorldInfo_CurrentlyActive();
@@ -271,10 +249,8 @@ static PuzzleItemView0094 *FUN_00676650(char *obj) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00676740
 static void Unk_00676740(PuzzleItemView0094 *item) { item->flags54 |= 4; }
 
-// FUNCTION: LEGOBATMAN 0x00676750
 i32 Unk676750Obj::Check() {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
@@ -312,7 +288,6 @@ struct Unk676780Obj {
 // Moves the cursor of the sliding puzzle one step (dir 0..3) and swaps the
 // piece under it with the picked one. The original takes obj in eax, dir in
 // esi (/GL register convention); the same-file caller is Unk_PuzzleShuffle.
-// FUNCTION: LEGOBATMAN 0x00676780
 static void Unk_PuzzleStep(Unk676780Obj *o, i32 dir) {
   if (o == NULL) {
     return;
@@ -391,7 +366,6 @@ struct Unk6768e0Obj {
   u8 src[4][9];
 };
 
-// FUNCTION: LEGOBATMAN 0x006768e0
 static void Unk_CopySlot(Unk6768e0Obj *o, u32 slot) {
   if (o != NULL && slot <= 3) {
     o->dst[0] = o->src[slot][0];
@@ -407,7 +381,6 @@ static void Unk_CopySlot(Unk6768e0Obj *o, u32 slot) {
 }
 
 // The reverse of Unk_CopySlot: stores the 9 bytes at +0x62 into slot `slot`.
-// FUNCTION: LEGOBATMAN 0x00676940
 static void Unk_StoreSlot(Unk6768e0Obj *o, u32 slot) {
   if (o != NULL && slot <= 3) {
     o->src[slot][0] = o->dst[0];
@@ -426,7 +399,6 @@ int qrand(void);
 
 // Random walk of the puzzle cursor: `count` steps, saving the first three
 // layouts after the cursor has moved.
-// FUNCTION: LEGOBATMAN 0x006769a0
 static void Unk_PuzzleShuffle(Unk676780Obj *o, i32 count) {
   Unk676780Obj *p = o;
   i32 saved = 0;
@@ -460,36 +432,23 @@ void Hint_SetComplete(i32 id);
 i32 ObjLandReady(GameObject_s *obj);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
-// GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 struct AIANTINODE;
 AIANTINODE *AIAntinodeCreateSingleFrame(NUVEC *position, f32 radius);
 f32 NuVecMagXZ(nuvec_s *v0);
 
-// GLOBAL: LEGOBATMAN 0x00960564
 extern i32 g_unk00960564;
-// GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728;
-// GLOBAL: LEGOBATMAN 0x0095f72c
 extern u32 g_unk0095f72c;
-// GLOBAL: LEGOBATMAN 0x0095f734
 extern u32 g_unk0095f734;
-// GLOBAL: LEGOBATMAN 0x00960e20
 extern i32 g_unk00960e20;
-// GLOBAL: LEGOBATMAN 0x00960e24
 extern i32 g_unk00960e24;
-// GLOBAL: LEGOBATMAN 0x00960e28
 extern i32 g_unk00960e28;
-// GLOBAL: LEGOBATMAN 0x00961ac8
 extern i16 g_unk00961ac8;
 
-// GLOBAL: LEGOBATMAN 0x0095f740
 extern u32 g_unk0095f740;
-// GLOBAL: LEGOBATMAN 0x0095f744
 extern u32 g_unk0095f744;
-// GLOBAL: LEGOBATMAN 0x0095f748
 extern u32 g_unk0095f748;
-// GLOBAL: LEGOBATMAN 0x0095f74c
 extern u32 g_unk0095f74c;
 
 struct Unk676fc0Part {
@@ -536,7 +495,6 @@ struct Unk676fc0Part {
 
 // Steps the puzzle `obj` is using (its part at +0x9bc): moves the cursor with
 // the pad, then slides the picked piece / plays the solve animation.
-// FUNCTION: LEGOBATMAN 0x00676a00
 static void FUN_00676a00(char *obj, Unk676fc0Part *part) {
   nuvec_s delta = v000;
   i32 left, right, up, down;
@@ -736,7 +694,6 @@ static void FUN_00676a00(char *obj, Unk676fc0Part *part) {
 // Sliding-puzzle player state machine: grabs the puzzle (the character that
 // matches g_unk00960564 is the one currently at it), steps its pieces and
 // lets go again.
-// FUNCTION: LEGOBATMAN 0x00676fc0
 void FUN_00676fc0(GameObject_s *obj_, i32 hold) {
   char *obj = (char *)obj_;
   nuvec_s vec = v000;
@@ -934,7 +891,6 @@ void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,
 
 // Draws the puzzles: type 1 is the "repeat the sequence" board (cells glow),
 // the others are the sliding puzzle (the empty cell is outlined).
-// FUNCTION: LEGOBATMAN 0x006774c0
 void Puzzles_Draw(void *world_ptr, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   nuvec_s min = v000;
@@ -1198,7 +1154,6 @@ void Puzzles_Draw(void *world_ptr, void *unused, f32 dt) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00678170
 i32 FUN_00678170(Unk678170Obj *o) {
   Unk678170Target *t = o->target;
   o->f1440 = (t->f34 - o->f5c) * 5.0;
@@ -1214,12 +1169,10 @@ typedef struct PUZZLEPROGRESS_s {
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
-// FUNCTION: LEGOBATMAN 0x006781b0
 void *Puzzle_AllocateProgress(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(PUZZLEPROGRESS));
 }
 
-// FUNCTION: LEGOBATMAN 0x006781d0
 void Puzzle_ClearProgress(void *world, void *progress_ptr) {
   PUZZLEPROGRESS *progress = (PUZZLEPROGRESS *)progress_ptr;
   if (progress != NULL) {
@@ -1228,7 +1181,6 @@ void Puzzle_ClearProgress(void *world, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006781f0
 void Puzzle_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   PUZZLEPROGRESS *progress = (PUZZLEPROGRESS *)progress_ptr;
@@ -1287,7 +1239,6 @@ struct PuzzleView {
   u8 b90;
 };
 
-// FUNCTION: LEGOBATMAN 0x00678280
 void Puzzle_InitShadow(PUZZLE *puzzle) {
   PuzzleView *v = (PuzzleView *)puzzle;
   char order[10] = {0, 1, 2, 3, 4, 5, 6, 7, 8, -1};
@@ -1327,7 +1278,6 @@ void Puzzle_InitShadow(PUZZLE *puzzle) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00678420
 void Puzzles_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   PUZZLEPROGRESS *progress = (PUZZLEPROGRESS *)progress_ptr;
@@ -1347,7 +1297,6 @@ void Puzzles_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006784c0
 i32 Puzzles_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   nuvec_s offset = v000;
@@ -1393,7 +1342,6 @@ i32 Puzzles_Load(void *world_ptr, void *unused) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00678680
 void *Puzzles_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   VARIPTR start = world->buffer_ptr;
@@ -1417,13 +1365,11 @@ void *Puzzles_ReserveBufferSpace(void *world_ptr) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x00678740
 i32 Puzzle_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   return world != NULL ? world->current_level->max_puzzles : 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00678760
 void Puzzle_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
                       void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -1434,14 +1380,12 @@ void Puzzle_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006787c0
 char *Puzzle_GetGizmoName(GIZMO *gizmo) {
   if (gizmo != NULL && gizmo->object != NULL)
     return (char *)gizmo->object;
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006787e0
 i32 Puzzle_GetOutput(GIZMO *gizmo, i32 output_index, i32 b) {
   if (gizmo != NULL && gizmo->object != NULL && output_index == 0 &&
       ((PUZZLE *)gizmo->object)->solved)
@@ -1449,17 +1393,14 @@ i32 Puzzle_GetOutput(GIZMO *gizmo, i32 output_index, i32 b) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00678810
 char *Puzzle_GetOutputName(GIZMO *gizmo, i32 output_index) {
   if ((u32)output_index <= 0)
     return Puzzle_OutputName[output_index];
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x00678830
 i32 Puzzle_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
-// FUNCTION: LEGOBATMAN 0x00678840
 void Puzzle_Activate(GIZMO *gizmo, i32 active) {
   PUZZLE *puzzle = (PUZZLE *)gizmo->object;
   if (active)
@@ -1468,12 +1409,10 @@ void Puzzle_Activate(GIZMO *gizmo, i32 active) {
     puzzle->active = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00678860
 void Puzzle_SetVisibility(GIZMO *gizmo, i32 visible) {
   ((PUZZLE *)gizmo->object)->visible = visible;
 }
 
-// FUNCTION: LEGOBATMAN 0x00678880
 i32 Puzzle_GetVisibility(GIZMO *gizmo) {
   if (gizmo != NULL && ((PUZZLE *)gizmo->object)->visible)
     return 1;
@@ -1488,7 +1427,6 @@ struct Unk006788a0Item {
 
 extern GameObject_s *Player[8];
 
-// FUNCTION: LEGOBATMAN 0x006788a0
 i32 Unk_006788a0(Unk006788a0Item *item) {
   if (item->b16 != 0 || item->type == -1)
     return 0;
@@ -1511,7 +1449,6 @@ i32 Unk_006788a0(Unk006788a0Item *item) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00678950
 void Unk_00678950(void *unused, Unk676780Obj *o) {
   if (o != NULL) {
     for (i32 i = 0; i < 9; i++)
@@ -1522,7 +1459,6 @@ void Unk_00678950(void *unused, Unk676780Obj *o) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006789c0
 void Puzzles_PostLoadUnk006789c0(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world == NULL)
@@ -1552,9 +1488,7 @@ void Puzzles_PostLoadUnk006789c0(void *world_ptr, void *unused) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00678a70
 ADDGIZMOTYPE *Puzzle_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x00ad2a78
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;
@@ -1590,5 +1524,4 @@ ADDGIZMOTYPE *Puzzle_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-// FUNCTION: LEGOBATMAN 0x00678b90
 void Unk_00678b90(char *unused) {}

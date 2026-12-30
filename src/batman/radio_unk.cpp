@@ -28,21 +28,14 @@ typedef struct RADIO_s {
   f32 time;            // 0x10
 } RADIO;
 
-// GLOBAL: LEGOBATMAN 0x00943b04
 f32 g_unk00943b04 = 20.0f; // radio play time
-// GLOBAL: LEGOBATMAN 0x00943b08
-f32 g_unk00943b08 = 0.5f; // radio pulse period
-// GLOBAL: LEGOBATMAN 0x00943b0c
-f32 g_unk00943b0c = 0.1f; // radio pulse scale
-// GLOBAL: LEGOBATMAN 0x009ccb00
+f32 g_unk00943b08 = 0.5f;  // radio pulse period
+f32 g_unk00943b0c = 0.1f;  // radio pulse scale
 i32 radios_playing = 0;
-// GLOBAL: LEGOBATMAN 0x009ccb08
 RADIO radios[8] = {0};
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x004e3390
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x004e3450
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct GIZMOSYS_s GIZMOSYS;
@@ -54,10 +47,8 @@ typedef struct RADIOWORLD_s {
   u8 pad144[0x2b0c - 0x144];
   GIZMOSYS *gizmo_sys; // 0x2b0c
 } RADIOWORLD;
-// GLOBAL: LEGOBATMAN 0x00960894
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x00961104
 extern i32 blowup_gizmotype_id;
 
 GIZMO *GizmoFindByName(GIZMOSYS *gizmo_sys, i32 type_id, char *name);
@@ -69,7 +60,6 @@ void NuSpecialUpdate(NUHSPECIAL *sp);
 struct GIZMOBLOWUP_s;
 void GizmoBlowupUpdateMatrix(GIZMOBLOWUP_s *blowup);
 
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
 numtx_s *NuSpecialGetDrawMtx(NUHSPECIAL *sp);
@@ -83,14 +73,12 @@ typedef struct RADIO_ENTRY {  // size 0x14
 } RADIO_ENTRY;
 
 // from saga-pc legogame/radio.cpp
-// FUNCTION: LEGOBATMAN 0x004e3480
 void ResetRadios(void) {
   memset(radios, 0, sizeof(radios));
   radios_playing = 0;
 }
 
 // Batman's form of saga legoapi/audio/radio.cpp (NuSinApprox for the pulse)
-// FUNCTION: LEGOBATMAN 0x004e34b0
 void UpdateRadios() {
   if (radios_playing == 0) {
     return;
@@ -139,7 +127,6 @@ void UpdateRadios() {
 }
 
 // Batman's form of saga legoapi/audio/radio.cpp (one search loop for stop)
-// FUNCTION: LEGOBATMAN 0x004e36b0
 void PlayRadio(char *special_name, char *blowup_name, i32 play) {
   RADIO *radio;
   i32 i;

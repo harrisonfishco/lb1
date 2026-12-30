@@ -1057,7 +1057,5 @@ struct PART_s {
   u8 pad24c[0x250 - 0x24c];
 };
 
-// GLOBAL: LEGOBATMAN 0x00ab364c
 extern GameObject_s *Obj;
-// GLOBAL: LEGOBATMAN 0x00ab3648
 extern i32 HIGHGAMEOBJECT;

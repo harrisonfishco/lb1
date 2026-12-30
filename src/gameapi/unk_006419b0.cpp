@@ -9,29 +9,19 @@
 #include "gameapi_types.h"
 #include "unk_006410f0.h"
 #include <string.h>
-// GLOBAL: LEGOBATMAN 0x00966524
 extern f32 g_unk00966524;
-// GLOBAL: LEGOBATMAN 0x00966528
 extern f32 g_unk00966528;
-// GLOBAL: LEGOBATMAN 0x0096652c
 extern f32 g_unk0096652c;
-// GLOBAL: LEGOBATMAN 0x00966530
 extern f32 g_unk00966530;
-// GLOBAL: LEGOBATMAN 0x00966534
 extern f32 g_unk00966534;
 
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 extern f32 FRAMETIME;
 f32 SeekValF(f32 current, f32 target, f32 rate);
-// GLOBAL: LEGOBATMAN 0x00966538
 static f32 SnakeBodyDefaultScale = 1.0f;
 
-// FUNCTION: LEGOBATMAN 0x00641800
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x00641820
 static f32 NuFsign(f32 f);
-// FUNCTION: LEGOBATMAN 0x00641850
 static i16 NuASin(f32 sin);
 
 extern nuhspecial_s snake_hspecials[3];
@@ -52,7 +42,6 @@ extern SnakeBody_s snakebodies[4];
 
 void FUN_006921e0(NUMTX *m, i32 *a);
 
-// FUNCTION: LEGOBATMAN 0x00641990
 static void Unk_00641990(NUMTX *m, i32 x, i32 y) {
   i32 angles[3];
   angles[0] = x;
@@ -60,10 +49,8 @@ static void Unk_00641990(NUMTX *m, i32 x, i32 y) {
   FUN_006921e0(m, angles);
 }
 
-// FUNCTION: LEGOBATMAN 0x006419b0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// FUNCTION: LEGOBATMAN 0x006419d0
 void InitSnakes(WORLDINFO_s *world) {
   memset(snakebodies, 0, sizeof(snakebodies));
   NuSpecialFind(world->current_gscn, &snake_hspecials[0], "Snake_bit_1", 1);
@@ -72,7 +59,6 @@ void InitSnakes(WORLDINFO_s *world) {
 }
 
 // from saga-pc legoapi/snake.cpp CreateSnakeBody
-// FUNCTION: LEGOBATMAN 0x00641a40
 SnakeBody_s *FUN_00641a40(SnakeObject_s *object, i32 segment_count) {
   for (i32 slot = 0; slot < 4; slot++) {
     SnakeBody_s *body = &snakebodies[slot];
@@ -104,7 +90,6 @@ struct LightingWorld_s {
   void *p15f0;
 };
 
-// FUNCTION: LEGOBATMAN 0x00641ad0
 void DestroySnakeBody(GameObject_s *object) {
   LightingWorld_s *w = (LightingWorld_s *)object;
   if (w != 0 && w->p15f0 != 0) {
@@ -121,11 +106,9 @@ struct GameObject_s;
 u16 SeekRot(u16 current, u16 target, f32 rate);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
-// GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 
 // from saga-pc legoapi/snake.cpp UpdateSnakeBody
-// FUNCTION: LEGOBATMAN 0x00641b00
 void UpdateSnakeBody(SnakeObject_s *object) {
   NUVEC position;
   NUVEC offset;
@@ -176,7 +159,6 @@ void UpdateSnakeBody(SnakeObject_s *object) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00641da0
 void FUN_00641da0(SnakeObject_s *object) {
   i32 segment_index;
   i32 special_index;
@@ -246,11 +228,9 @@ void PartImpact_Brick(PART_s *part);
 void SetKillPartMom(NUVEC *momentum);
 struct AddPartParams;
 PART_s *AddPart(AddPartParams *params);
-// GLOBAL: LEGOBATMAN 0x0095e070
 extern AddPartParams Default_ADDPART;
 
 // from saga-pc legoapi/snake.cpp BlowUpSnakeBody
-// FUNCTION: LEGOBATMAN 0x00641f00
 void BlowUpSnakeBody(SnakeObject_s *object) {
   i32 index;
   NUMTX matrix;
@@ -300,7 +280,6 @@ void BlowUpSnakeBody(SnakeObject_s *object) {
 }
 
 // from saga-pc legoapi/snake.cpp SnakeBeenHit
-// FUNCTION: LEGOBATMAN 0x00642150
 void SnakeBeenHit(SnakeObject_s *object) {
   i32 i;
   NUMTX matrix;

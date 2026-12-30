@@ -31,13 +31,9 @@ struct bolt_s;
 struct GameObject_s;
 void GizmoBlowUp_PlaySfx(GIZMOBLOWUP_s *blowup, nuvec_s *position);
 
-// GLOBAL: LEGOBATMAN 0x00961104
 i32 blowup_gizmotype_id = -1;
-// GLOBAL: LEGOBATMAN 0x00961108
 i32 g_unk00961108 = 60;
-// GLOBAL: LEGOBATMAN 0x0096110c
 i32 g_unk0096110c = 1;
-// GLOBAL: LEGOBATMAN 0x00961110
 u32 flagremaptab[32][2] = {{1, 2},
                            {2, 64},
                            {4, 1},
@@ -70,84 +66,47 @@ u32 flagremaptab[32][2] = {{1, 2},
                            {0x20000000, 0x8000000},
                            {0x40000000, 8192},
                            {0x80000000, 0x80000000}};
-// GLOBAL: LEGOBATMAN 0x00961210
 char *Blowup_OutputName[4] = {"Blownup", "Punched", "Plugging", "BeenPickedUp"};
-// GLOBAL: LEGOBATMAN 0x00961220
 void (*g_unk00961220)(GIZMOBLOWUP_s *blowup,
                       nuvec_s *position) = GizmoBlowUp_PlaySfx;
-// GLOBAL: LEGOBATMAN 0x00961224
 f32 g_unk00961224 = 10.0f;
-// GLOBAL: LEGOBATMAN 0x00961228
 i32 g_unk00961228 = 1;
-// GLOBAL: LEGOBATMAN 0x009612e4
 f32 Unk009612e4 = 8.0f;
-// GLOBAL: LEGOBATMAN 0x00ac6f70
 static i32 gizmoblowupnametable_numids = 0;
-// GLOBAL: LEGOBATMAN 0x00ac6f80
 static char gizmoblowupnametable[32][32] = {0};
-// GLOBAL: LEGOBATMAN 0x00ac7380
 i32 g_unk00ac7380 = 0;
-// GLOBAL: LEGOBATMAN 0x00ac7384
 f32 g_unk00ac7384 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ac738c
 void *g_unk00ac738c = 0;
-// GLOBAL: LEGOBATMAN 0x00ac7390
 i32 g_unk00ac7390 = 0;
-// GLOBAL: LEGOBATMAN 0x00ac7394
 i32 g_unk00ac7394 = 0;
-// GLOBAL: LEGOBATMAN 0x00ac7398
 static u8 *g_unk00ac7398 = 0;
-// GLOBAL: LEGOBATMAN 0x00ac739c
 GIZMOBLOWUPTYPE_s *g_unk00ac739c = 0;
-// GLOBAL: LEGOBATMAN 0x00ac73a0
 GIZMOBLOWUPTYPE_s *g_unk00ac73a0 = 0;
-// GLOBAL: LEGOBATMAN 0x00ac73a4
 i32 g_unk00ac73a4 = 0;
-// GLOBAL: LEGOBATMAN 0x00ac73a8
 i32 g_unk00ac73a8 = 0;
-// GLOBAL: LEGOBATMAN 0x00ac73ac
 void *g_unk00ac73ac = 0;
-// GLOBAL: LEGOBATMAN 0x00ac73b0
 i32 (*g_unk00ac73b0)(WORLDINFO_s *world, GameObject_s *object) = 0;
-// GLOBAL: LEGOBATMAN 0x00ac73b4
 i32 g_unk00ac73b4 = 0;
-// GLOBAL: LEGOBATMAN 0x00ac73b8
 TRANSFORM_TYPE_s *TransformTypes = 0;
-// GLOBAL: LEGOBATMAN 0x00ac73bc
 i32 NumTransformTypes = 0;
-// GLOBAL: LEGOBATMAN 0x00ac73c0
 TORPEDO_TYPE_s *TorpedoTypes = 0;
-// GLOBAL: LEGOBATMAN 0x00ac73c4
 i32 NumTorpedoTypes = 0;
 // One-shot arguments of the next ObjHitObj call.
-// GLOBAL: LEGOBATMAN 0x00ac7444
 f32 g_unk00ac7444 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ac7448
 f32 g_unk00ac7448 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ac744c
 bolt_s *g_unk00ac744c = 0;
-// GLOBAL: LEGOBATMAN 0x00ac7450
 i32 g_unk00ac7450 = 0;
-// GLOBAL: LEGOBATMAN 0x00ac7454
 i32 g_unk00ac7454 = 0;
-// GLOBAL: LEGOBATMAN 0x00ac7458
 i32 g_unk00ac7458 = 0;
-// GLOBAL: LEGOBATMAN 0x00ac745c
 i32 g_unk00ac745c = 0;
-// GLOBAL: LEGOBATMAN 0x00ac7460
 i32 g_unk00ac7460 = 0;
-// GLOBAL: LEGOBATMAN 0x00ac7464
 i16 *g_unk00ac7464 = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x005d8680
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005d8720
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005d8730
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// GLOBAL: LEGOBATMAN 0x009696f0
 extern numtx_s numtx_identity;
 
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
@@ -155,7 +114,6 @@ void *GizmoBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 extern "C" void PlatOnOff(i32 id, i32 on);
 
-// FUNCTION: LEGOBATMAN 0x005d8750
 u32 RemapTypeFlagToBlowupFlag(u32 flag) {
   i32 i;
   for (i = 0; i < 32; ++i) {
@@ -166,7 +124,6 @@ u32 RemapTypeFlagToBlowupFlag(u32 flag) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d8780
 u32 RemapAllTypeFlagsToBlowupFlags(u32 flags) {
   u32 result = 0;
   i32 bit;
@@ -193,7 +150,6 @@ struct Unk5d87d0Type {
   char pad107[0x10c - 0x107];
 };
 
-// FUNCTION: LEGOBATMAN 0x005d87d0
 void InitPredefinedBlowupTypes(WORLDINFO_s *world) {
   if (world != 0 && world->gizmo_blowup_types != 0) {
     Unk5d87d0Type *types = (Unk5d87d0Type *)world->gizmo_blowup_types +
@@ -239,7 +195,6 @@ void InitPredefinedBlowupTypes(WORLDINFO_s *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005d8990
 i32 InitGizmoBlowupTypes(WORLDINFO_s *world) {
   world->gizmo_blowup_types = NULL;
   world->gizmo_blowup_type_count = 0;
@@ -251,7 +206,6 @@ i32 InitGizmoBlowupTypes(WORLDINFO_s *world) {
   return world->gizmo_blowup_types != NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d8a00
 i32 InitGizmoBlowups(WORLDINFO_s *world) {
   world->gizmo_blowups = NULL;
   world->gizmo_blowup_count = 0;
@@ -264,7 +218,6 @@ i32 InitGizmoBlowups(WORLDINFO_s *world) {
   return world->gizmo_blowups != NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d8a70
 i32 InitGizmoBlowupsMtxBuffer(WORLDINFO_s *world) {
   world->gizmo_blowup_mtx_buffer = NULL;
   world->buffer_ptr.addr = (world->buffer_ptr.addr + 0x7f) & ~0x7f;
@@ -276,7 +229,6 @@ i32 InitGizmoBlowupsMtxBuffer(WORLDINFO_s *world) {
   return world->gizmo_blowup_mtx_buffer != NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d8af0
 void *gizmoblowup_reservebuffers(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   InitGizmoBlowupTypes(world);
@@ -285,13 +237,11 @@ void *gizmoblowup_reservebuffers(void *world_ptr) {
   return world->gizmo_blowups;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d8b20
 i32 Blowup_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   return world != NULL ? world->current_level->max_gizmoblowups : 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d8b40
 void Blowup_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
                       void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -301,12 +251,10 @@ void Blowup_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005d8bb0
 char *Blowup_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((GIZMOBLOWUP_s *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d8bd0
 i32 Blowup_GetOutput(GIZMO *gizmo, i32 output_index, i32 unused) {
   GIZMOBLOWUP_s *blowup = (GIZMOBLOWUP_s *)gizmo->object;
   switch (output_index) {
@@ -330,48 +278,40 @@ i32 Blowup_GetOutput(GIZMO *gizmo, i32 output_index, i32 unused) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d8c40
 char *Blowup_GetOutputName(GIZMO *gizmo, i32 output_index) {
   return output_index >= 0 && output_index < 4 ? Blowup_OutputName[output_index]
                                                : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d8c60
 i32 Blowup_GetNumOutputs(GIZMO *gizmo) { return 4; }
 
-// FUNCTION: LEGOBATMAN 0x005d8c70
 void GizmoBlowup_SetScale(GIZMOBLOWUP_s *blowup, f32 scale) {
   blowup->scale = scale;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d8c80
 void GizmoBlowup_SetVisibility(GIZMOBLOWUP_s *blowup, i32 visible) {
   blowup->visible = visible != 0;
   if (blowup->platform_id != -1)
     PlatOnOff(blowup->platform_id, visible);
 }
 
-// FUNCTION: LEGOBATMAN 0x005d8cd0
 void Blowup_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo != NULL)
     GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)gizmo->object, visible);
 }
 
-// FUNCTION: LEGOBATMAN 0x005d8d20
 i32 Blowup_GetVisibility(GIZMO *gizmo) {
   if (gizmo != NULL && ((GIZMOBLOWUP_s *)gizmo->object)->visible)
     return 1;
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d8d40
 nuvec_s *GizmoBlowup_GetPos(GIZMO *gizmo) {
   if (gizmo == NULL)
     return NULL;
   return &((GIZMOBLOWUP_s *)gizmo->object)->position;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d8d50
 void *Blowup_AllocateProgressData(variptr_u *buffer, variptr_u *buffer_end) {
   return GizmoBufferAlloc(buffer, buffer_end, 0x180);
 }
@@ -385,7 +325,6 @@ typedef struct BLOWUPPROGRESS_s {
   u32 f140[16];      // 0x140
 } BLOWUPPROGRESS;
 
-// FUNCTION: LEGOBATMAN 0x005d8d70
 void Blowup_ClearProgress(void *world, void *progress_ptr) {
   BLOWUPPROGRESS *progress = (BLOWUPPROGRESS *)progress_ptr;
   if (progress != NULL) {
@@ -398,7 +337,6 @@ void Blowup_ClearProgress(void *world, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005d8de0
 void Blowup_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   BLOWUPPROGRESS *progress = (BLOWUPPROGRESS *)progress_ptr;
@@ -454,7 +392,6 @@ PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 a, i32 b);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-// FUNCTION: LEGOBATMAN 0x005d8ed0
 void Blowup_Reset(GIZMOBLOWUP_s *blowup) {
   blowup->scale = 1.0f;
   blowup->b122_5 = 1;
@@ -494,9 +431,7 @@ void Blowup_Reset(GIZMOBLOWUP_s *blowup) {
 
 void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
 
-// GLOBAL: LEGOBATMAN 0x00aca578
 extern i32 BonusArea;
-// GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
@@ -504,7 +439,6 @@ int NuSpecialExistsFn(nuhspecial_s *sp);
 void AddFiniteShotDebrisEffect(i32 *handle, i32 effect, nuvec_s *position,
                                i32 count);
 
-// FUNCTION: LEGOBATMAN 0x005d8fd0
 void GizBlowup_Respawn(GIZMOBLOWUP_s *blowup) {
   if (blowup == NULL)
     return;
@@ -543,7 +477,6 @@ void GizBlowup_Respawn(GIZMOBLOWUP_s *blowup) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005d9150
 u32 GizmoBlowups_TotalScore(void *context) {
   WORLDINFO_s *world = (WORLDINFO_s *)context;
   GIZMOBLOWUP_s *blowup = world->gizmo_blowups;
@@ -555,7 +488,6 @@ u32 GizmoBlowups_TotalScore(void *context) {
   return total;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d9190
 void GizmoBlowups_AddLevelSfx(void *world_ptr, void *unused, i32 *sfx_ids,
                               i32 *sfx_count, i32 max_sfx) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -568,7 +500,6 @@ void GizmoBlowups_AddLevelSfx(void *world_ptr, void *unused, i32 *sfx_ids,
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00966624
 extern i32 g_unk00966624; // default explosion debris type, -1 = none
 
 struct APIDEBRISSYS_s;
@@ -580,7 +511,6 @@ char *NuSpecialGetName(nuhspecial_s *sp);
 extern "C" f32 NuAnimEndFrameOld(void *anim);
 void GameAntiNodeData_Init(void *data, nuhspecial_s *special);
 
-// FUNCTION: LEGOBATMAN 0x005d9210
 GIZMOBLOWUPTYPE_s *GizmoBlowupTypeAdd(WORLDINFO_s *world, nuhspecial_s *special,
                                       i32 flags, i32 *result) {
   i32 i;
@@ -632,7 +562,6 @@ GIZMOBLOWUPTYPE_s *GizmoBlowupTypeAdd(WORLDINFO_s *world, nuhspecial_s *special,
   return type;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d93c0
 void GizmoBlowupTypeRemove(GIZMOBLOWUPTYPE_s *type, WORLDINFO_s *world) {
   GIZMOBLOWUPTYPE_s *types;
   GIZMOBLOWUPTYPE_s *last_allocated_type;
@@ -672,13 +601,11 @@ void GizmoBlowupTypeRemove(GIZMOBLOWUPTYPE_s *type, WORLDINFO_s *world) {
   --world->gizmo_blowup_type_count;
 }
 
-// GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 flags);
 
-// FUNCTION: LEGOBATMAN 0x005d94f0
 f32 GizmoBlowup_SetAutoSetReflectY(GIZMOBLOWUP_s *blowup, nuvec_s *position) {
   if (blowup == NULL)
     return 0.0f;
@@ -696,7 +623,6 @@ struct Unk5d9580Buf {
   char d[0x12c];
 };
 
-// FUNCTION: LEGOBATMAN 0x005d9580
 void SwapUnk5d9580(Unk5d9580Buf *a, Unk5d9580Buf *b) {
   Unk5d9580Buf tmp = *a;
   *a = *b;
@@ -724,7 +650,6 @@ struct Unk5d95e0Elem {
   char pad2[0x12c - 0xb4];
 };
 
-// FUNCTION: LEGOBATMAN 0x005d95e0
 void Unk5d95e0_SortByKey(Unk5d95e0Obj *obj) {
   i32 i;
   i32 k = 0;
@@ -753,10 +678,8 @@ void Unk5d95e0_SortByKey(Unk5d95e0Obj *obj) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005d9750
 void BlowupObjEmit_Stop(void *part) {}
 
-// FUNCTION: LEGOBATMAN 0x005d9760
 void GizmoBlowUp_PlaySfx(GIZMOBLOWUP_s *blowup, nuvec_s *position) {
   if (blowup == NULL || blowup->type == NULL || position == NULL)
     return;
@@ -776,7 +699,6 @@ void GizmoBlowUp_PlaySfx(GIZMOBLOWUP_s *blowup, nuvec_s *position) {
     GameAudio_PlaySfx(0x46, position, 0, 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x005d9810
 void GizmoBlowupAddDefaultExplosionDebris(nuvec_s *position) {
   if (g_unk00966624 != -1)
     AddGameDebris(WORLD->debris_sys, g_unk00966624, position);
@@ -800,16 +722,12 @@ struct GAMECAMERA_s;
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration,
                       f32 extra);
 void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32);
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
-// GLOBAL: LEGOBATMAN 0x0095fd20
 extern nuvec_s v010;
-// GLOBAL: LEGOBATMAN 0x0095e070
 extern AddPartParams Default_ADDPART;
 
 // from saga-pc legoapi/gizmoblowups.cpp (GizmoBlowUp_AddEffects)
-// FUNCTION: LEGOBATMAN 0x005d9840
 void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 count,
                             i32 flags, GameObject_s *object) {
   GIZMOBLOWUPTYPE_s *type = blowup->type;
@@ -917,7 +835,6 @@ void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 count,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005d9df0
 void Blowup_ResetAtMtx(GIZMOBLOWUP_s *blowup, numtx_s *mtx) {
   if (blowup != NULL && mtx != NULL) {
     Blowup_Reset(blowup);
@@ -925,9 +842,7 @@ void Blowup_ResetAtMtx(GIZMOBLOWUP_s *blowup, numtx_s *mtx) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00ad10a4
 extern i32 g_unk00ad10a4;
-// GLOBAL: LEGOBATMAN 0x00aca000
 extern void *g_unk00aca000;
 
 typedef struct BLOWUPPLUG_s {
@@ -965,14 +880,11 @@ void *GameAntinode_UpdateAntiNodeUsingData(void *opaque_system,
                                            i32 disabled);
 void GameAntinode_UnregisterAntiNode(void *sys, void *node);
 
-// GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *m, i32 flag);
 
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOBATMAN 0x00ab08a0
 extern void (*g_unk00ab08a0)(GameObject_s *object);
 
 i32 ObjHitObj(GameObject_s *a, GameObject_s *target, i32 damage, i32 b, i32 c,
@@ -981,7 +893,6 @@ void GizmoBlowupCreateStuff(GIZMOBLOWUP_s *blowup);
 void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 count,
                             i32 flags, GameObject_s *object);
 
-// FUNCTION: LEGOBATMAN 0x005d9e20
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
                       i32 damage, GameObject_s *object, i32 hit_context) {
   i32 destroyed = 0;
@@ -1158,7 +1069,6 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min,
                                    nuvec_s *max);
 
-// FUNCTION: LEGOBATMAN 0x005da440
 void UpdateMidPos(GIZMOBLOWUP_s *blowup) {
   nuvec_s min = v000;
   nuvec_s max = v000;
@@ -1218,7 +1128,6 @@ void UpdateMidPos(GIZMOBLOWUP_s *blowup) {
   blowup->b16 = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005da760
 void EvaluateBlowupAnimToMtx(GIZMOBLOWUP_s *blowup, GIZMOBLOWUPTYPE_s *type,
                              f32 base_frame, numtx_s *m, NUINSTANIM_UNK *anim,
                              f32 end_frame) {
@@ -1245,7 +1154,6 @@ void EvaluateBlowupAnimToMtx(GIZMOBLOWUP_s *blowup, GIZMOBLOWUPTYPE_s *type,
   NuMtxTranslate(m, &blowup->position);
 }
 
-// FUNCTION: LEGOBATMAN 0x005da880
 void GizmoBlowupEarlyUpdate(void *world_ptr, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world == NULL)
@@ -1419,27 +1327,17 @@ void GizmoBlowupEarlyUpdate(void *world_ptr, void *unused, f32 dt) {
 }
 
 extern const f32 BlowupDetectRange;
-// GLOBAL: LEGOBATMAN 0x00960e1c
 extern i32 g_unk00960e1c;
-// GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
-// GLOBAL: LEGOBATMAN 0x00ab3984
 extern GameObject_s *player2;
-// GLOBAL: LEGOBATMAN 0x00aca594
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
-// GLOBAL: LEGOBATMAN 0x00966628
 extern i32 g_unk00966628;
-// GLOBAL: LEGOBATMAN 0x0096662c
 extern i32 g_unk0096662c;
-// GLOBAL: LEGOBATMAN 0x009652cc
 extern f32 AreaPickupScale;
-// GLOBAL: LEGOBATMAN 0x00960c94
 extern f32 g_unk00960c94;
-// GLOBAL: LEGOBATMAN 0x00a95800
 extern char *g_unk00a95800;
 
-// GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
 
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
@@ -1466,7 +1364,6 @@ void GizBlowup_DeleteTerrain();
 void GizBlowup_InitTerrain();
 
 struct GIZMOBLOWUP_s;
-// GLOBAL: LEGOBATMAN 0x009618e0
 extern i16 g_unk009618e0;
 
 i32 SphereSphereOverlap(nuvec_s *a, f32 radius_a, nuvec_s *b, f32 radius_b);
@@ -1476,10 +1373,8 @@ void GameCam_HitJudder(void);
 void Bolt_AddDeflectedBolt(bolt_s *bolt, nuvec_s *incoming, nuvec_s *normal,
                            u8 *processed);
 
-// GLOBAL: LEGOBATMAN 0x00960e2c
 extern i32 g_unk00960e2c;
 
-// FUNCTION: LEGOBATMAN 0x005dafe0
 void PlayAnim(NUINSTANIM_UNK *animation, f32 *playback, f32 speed,
               i32 backwards) {
   animation->playing = 1;
@@ -1488,7 +1383,6 @@ void PlayAnim(NUINSTANIM_UNK *animation, f32 *playback, f32 speed,
   animation->tfactor = *playback * animation->fparam1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005db050
 void GizmoBlowupLateUpdate(void *world_ptr, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   i32 ncand;
@@ -1628,7 +1522,6 @@ void GizmoBlowupLateUpdate(void *world_ptr, void *unused, f32 dt) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005db7a0
 i32 GizmoBlowupTypeNameBlank(char *name) {
   for (i32 i = 0; i < 8; i++) {
     if (((i32 *)name)[i] != 0)
@@ -1651,7 +1544,6 @@ typedef struct UNK005EE030_s {
 
 u8 *PlayerItemType_FindFromSpecial(nuhspecial_s *special);
 
-// FUNCTION: LEGOBATMAN 0x005db7c0
 i32 GizBlowup_InitSingleTerrain(GIZMOBLOWUP_s *blowup) {
   if (blowup != NULL && (!blowup->blown_up || blowup->sa8 != 0) &&
       (blowup->draw_flags & 4)) {
@@ -1689,7 +1581,6 @@ i32 GizBlowup_InitSingleTerrain(GIZMOBLOWUP_s *blowup) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005db930
 void GizBlowup_InitTerrain() {
   if (WORLD->gizmo_blowups != NULL && WORLD->gizmo_blowup_count > 0) {
     GIZMOBLOWUP_s *blowup = WORLD->gizmo_blowups;
@@ -1702,7 +1593,6 @@ void GizBlowup_InitTerrain() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005db9a0
 void GizBlowup_DeleteSingleTerrain(GIZMOBLOWUP_s *blowup) {
   if (blowup == NULL)
     return;
@@ -1716,7 +1606,6 @@ void GizBlowup_DeleteSingleTerrain(GIZMOBLOWUP_s *blowup) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005db9f0
 void GizBlowup_DeleteTerrain() {
   if (WORLD->gizmo_blowups != NULL && WORLD->gizmo_blowup_count > 0) {
     GIZMOBLOWUP_s *blowup = WORLD->gizmo_blowups;
@@ -1727,12 +1616,10 @@ void GizBlowup_DeleteTerrain() {
 
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
-// GLOBAL: LEGOBATMAN 0x0095fd38
 extern nuvec_s g_unk0095fd38;
 
 // the third angle goes through NuMtxPreRotateY here and in the decal/shadow
 // matrices (0x686180 in all three)
-// FUNCTION: LEGOBATMAN 0x005dba80
 void GizmoBlowupUpdateMatrix(GIZMOBLOWUP_s *blowup) {
   if (blowup == NULL || blowup->type == NULL ||
       !NuSpecialExistsFn(&blowup->type->animated_special))
@@ -1746,7 +1633,6 @@ void GizmoBlowupUpdateMatrix(GIZMOBLOWUP_s *blowup) {
   NuMtxTranslate((numtx_s *)blowup, &position);
 }
 
-// FUNCTION: LEGOBATMAN 0x005dbb40
 void GizmoBlowupGenDecalMatrix(GIZMOBLOWUP_s *blowup, numtx_s *m,
                                i32 alternate) {
   if (blowup == NULL)
@@ -1767,7 +1653,6 @@ void GizmoBlowupGenDecalMatrix(GIZMOBLOWUP_s *blowup, numtx_s *m,
   NuMtxTranslate(m, &v);
 }
 
-// FUNCTION: LEGOBATMAN 0x005dbc10
 void GizmoBlowupGenShadowMatrix(GIZMOBLOWUP_s *blowup, numtx_s *m) {
   if (blowup == NULL)
     return;
@@ -1784,7 +1669,6 @@ void GizmoBlowupGenShadowMatrix(GIZMOBLOWUP_s *blowup, numtx_s *m) {
   NuMtxTranslate(m, &v);
 }
 
-// FUNCTION: LEGOBATMAN 0x005dbcb0
 GIZMOBLOWUPTYPE_s *GizmoBlowup_FindType(char *name, WORLDINFO_s *world) {
   if (world == NULL)
     return NULL;
@@ -1804,15 +1688,12 @@ GIZMOBLOWUPTYPE_s *GizmoBlowup_FindType(char *name, WORLDINFO_s *world) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005dbd60
 void gizmoblowup_PreLoad(void *world_ptr) {
   ((WORLDINFO_s *)world_ptr)->f525c = 100.0f;
 }
 
-// GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
 
-// GLOBAL: LEGOBATMAN 0x00968eb4
 extern i32 g_unk00968eb4;
 
 struct GAMEANTINODEDATA_s;
@@ -1833,7 +1714,6 @@ void GameAntiNodeData_Read(void *data);
 i32 GizmoFileReadName(char *name);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 
-// FUNCTION: LEGOBATMAN 0x005dbd80
 i32 gizmoblowup_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   GIZMOBLOWUP_s *dst_blowup = NULL;
@@ -2336,7 +2216,6 @@ i32 gizmoblowup_Load(void *world_ptr, void *unused) {
 }
 
 // from saga-pc legoapi/gizmoblowups.cpp (GizmoBlowupsFinalSetup)
-// FUNCTION: LEGOBATMAN 0x005dcfe0
 void FUN_005dcfe0(WORLDINFO_s *world) {
   nuvec_s centre;
   i32 index;
@@ -2398,7 +2277,6 @@ void FUN_005dcfe0(WORLDINFO_s *world) {
   GizBlowup_InitTerrain();
 }
 
-// FUNCTION: LEGOBATMAN 0x005dd240
 GIZMOBLOWUP_s *GizmoBlowUpOpponent(GameObject_s *game_object, f32 range,
                                    f32 extra_radius, f32 minimum_radius,
                                    i32 mode, i32 mask, i32 value, i32 require,
@@ -2508,7 +2386,6 @@ GIZMOBLOWUP_s *GizmoBlowUpOpponent(GameObject_s *game_object, f32 range,
 }
 
 // from saga-pc legoapi/gizmoblowups.cpp (GizmoBlowUp_Hit)
-// FUNCTION: LEGOBATMAN 0x005dd5a0
 i32 GizmoBlowUp_Hit(GameObject_s *obj, nuvec_s *points, i32 count, f32 radius,
                     nuvec_s *minimum, nuvec_s *maximum, bolt_s *bolt_ptr,
                     i32 as_bolt, u8 *hit_flags) {
@@ -2627,7 +2504,6 @@ i32 GizmoBlowUp_Hit(GameObject_s *obj, nuvec_s *points, i32 count, f32 radius,
   return (i32)nearest;
 }
 
-// FUNCTION: LEGOBATMAN 0x005dd9f0
 GIZMOBLOWUP_s *GizmoBlowUp_FindFromPlatID(WORLDINFO_s *world, i32 platform_id) {
   GIZMOBLOWUP_s *blowup = world->gizmo_blowups;
   if (blowup != NULL) {
@@ -2639,7 +2515,6 @@ GIZMOBLOWUP_s *GizmoBlowUp_FindFromPlatID(WORLDINFO_s *world, i32 platform_id) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005dda30
 GIZMOBLOWUP_s *GizmoBlowUp_FindByName(WORLDINFO_s *world, char *name) {
   GIZMOBLOWUP_s *blowup = world->gizmo_blowups;
   if (blowup != 0) {
@@ -2657,7 +2532,6 @@ struct Unk5dda90View {
   GIZMOBLOWUP_s **list;
 };
 
-// FUNCTION: LEGOBATMAN 0x005dda90
 GIZMOBLOWUP_s *FUN_005dda90(f32 *pos, f32 *dir, f32 radius, i32 angle, i32 xz,
                             u32 require, u32 exclude) {
   nuvec_s dirv;
@@ -2725,11 +2599,9 @@ struct BTWorld_s;
 
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
-// GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 
 // from saga-pc legoapi/gizmoblowups.cpp (GizmoBlowUp_Target)
-// FUNCTION: LEGOBATMAN 0x005ddcd0
 void *FUN_005ddcd0(GameObject_s *object_, nuvec_s *position, nuvec_s *direction,
                    f32 radius, f32 range_squared, i32 directional, i32 planar,
                    i32 bolt_id, i32 require) {
@@ -2835,10 +2707,8 @@ void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration,
 void GameCam_HitJudder(void);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 unused);
 void NewRumble(nupad_s *pad, f32 strength, i32 unused);
-// GLOBAL: LEGOBATMAN 0x00960e30
 extern i32 g_unk00960e30;
 
-// FUNCTION: LEGOBATMAN 0x005de070
 i32 FUN_005de070(WORLDINFO_s *world, GameObject_s *obj) {
   i32 a = 0;
   i32 d = 0;
@@ -2980,7 +2850,6 @@ i32 FUN_005de070(WORLDINFO_s *world, GameObject_s *obj) {
   return hits;
 }
 
-// FUNCTION: LEGOBATMAN 0x005de530
 void GizmoBlowupVisibilityOverrides(WORLDINFO_s *world) {
   GIZMOBLOWUP_s *blowup = world->gizmo_blowups;
   for (i32 i = 0; i < world->gizmo_blowup_count; i++, blowup++) {
@@ -2995,14 +2864,12 @@ void GizmoBlowupVisibilityOverrides(WORLDINFO_s *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005de5d0
 i32 GizmoBlowupTypeGetCount(WORLDINFO_s *world) {
   if (world == NULL)
     return -1;
   return world->gizmo_blowup_type_count;
 }
 
-// FUNCTION: LEGOBATMAN 0x005de5f0
 char *GizmoBlowupTypeGetNameFromIndex(WORLDINFO_s *world, i32 index) {
   if (world == NULL || index == -1 || index > world->gizmo_blowup_type_count)
     return NULL;
@@ -3010,7 +2877,6 @@ char *GizmoBlowupTypeGetNameFromIndex(WORLDINFO_s *world, i32 index) {
   return NuStrLen(type->name) != 0 ? type->name : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005de630
 i32 GizmoBlowupTypeGetIndexFromName(WORLDINFO_s *world, char *name) {
   if (name == NULL || world == NULL)
     return -1;
@@ -3025,7 +2891,6 @@ i32 GizmoBlowupTypeGetIndexFromName(WORLDINFO_s *world, char *name) {
 void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 count,
                             i32 flags, GameObject_s *object);
 
-// FUNCTION: LEGOBATMAN 0x005de6a0
 void GizmoBlowUpTypeBlowUp(WORLDINFO_s *world, i32 type_index,
                            nuvec_s *position) {
   char *name = GizmoBlowupTypeGetNameFromIndex(world, type_index);
@@ -3044,13 +2909,11 @@ void GizmoBlowUpTypeBlowUp(WORLDINFO_s *world, i32 type_index,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005de790
 void GizmoBlowupResetNameTable() {
   memset(gizmoblowupnametable, 0, sizeof(gizmoblowupnametable));
   gizmoblowupnametable_numids = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005de7b0
 i32 GizmoBlowupGetNameTableId(char *name) {
   for (i32 id = 0; id < gizmoblowupnametable_numids; id++) {
     if (NuStrICmp(gizmoblowupnametable[id], name) == 0)
@@ -3065,7 +2928,6 @@ i32 GizmoBlowupGetNameTableId(char *name) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005de820
 i32 GizmoBlowupGetTypeFromNameTableId(WORLDINFO_s *world, i32 name_id) {
   if (name_id >= 0 && name_id < gizmoblowupnametable_numids) {
     char *name = gizmoblowupnametable[name_id];
@@ -3099,7 +2961,6 @@ struct Unk5dec50World {
 };
 
 // from saga-pc legoapi/gizmoblowups.cpp (FindNearestGizmoBlowUp)
-// FUNCTION: LEGOBATMAN 0x005de890
 char *FUN_005de890(WORLDINFO_s *world, nuvec_s *position, f32 range,
                    i32 require) {
   GIZMOBLOWUP_s *nearest;
@@ -3133,7 +2994,6 @@ char *FUN_005de890(WORLDINFO_s *world, nuvec_s *position, f32 range,
   return (char *)nearest;
 }
 
-// FUNCTION: LEGOBATMAN 0x005dec50
 Unk5dec50Obj *FindNearestGizmoBlowUpRadius(Unk5dec50World *world, f32 *pos,
                                            f32 radius) {
   if (world != NULL && pos != NULL && world->count > 0) {
@@ -3161,7 +3021,6 @@ Unk5dec50Obj *FindNearestGizmoBlowUpRadius(Unk5dec50World *world, f32 *pos,
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ded50
 void RegisterTransformTypes(TRANSFORM_TYPE_s *types, i32 count) {
   NumTransformTypes = 0;
   if (types != NULL && count >= 1 && count <= 3) {
@@ -3173,7 +3032,6 @@ void RegisterTransformTypes(TRANSFORM_TYPE_s *types, i32 count) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005deda0
 void RegisterTorpedoTypes(TORPEDO_TYPE_s *types, i32 count) {
   NumTorpedoTypes = 0;
   if (types != NULL && count >= 1 && count <= 7) {
@@ -3185,7 +3043,6 @@ void RegisterTorpedoTypes(TORPEDO_TYPE_s *types, i32 count) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005dedf0
 void Blowup_Activate(GIZMO *gizmo, i32 enabled) {
   if (gizmo == NULL)
     return;
@@ -3213,7 +3070,6 @@ void Blowup_Activate(GIZMO *gizmo, i32 enabled) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005deed0
 i32 Blowup_ActivateRev(GIZMO *gizmo, i32 active, i32 flags) {
   if (gizmo == NULL || gizmo->object == NULL)
     return 1;
@@ -3227,7 +3083,6 @@ i32 Blowup_ActivateRev(GIZMO *gizmo, i32 active, i32 flags) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005def20
 void Blowups_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   BLOWUPPROGRESS *progress = (BLOWUPPROGRESS *)progress_ptr;
@@ -3266,11 +3121,8 @@ void GizmoBlowupEarlyUpdate(void *world_ptr, void *unused, f32 dt);
 void GizmoBlowupLateUpdate(void *world_ptr, void *unused, f32 dt);
 void GizmoBlowupBurstDraw(void *world_ptr, void *unused, f32 dt);
 i32 gizmoblowup_Load(void *world_ptr, void *unused);
-// GLOBAL: LEGOBATMAN 0x00ac9ffc
 extern void (*g_unkac9ffc)(char *, numtx_s *, char *, f32);
-// GLOBAL: LEGOBATMAN 0x009631cc
 extern i32 g_unk009631cc;
-// GLOBAL: LEGOBATMAN 0x00966734
 extern f32 g_unk00966734[];
 
 i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,
@@ -3288,7 +3140,6 @@ extern "C" void NuRndrEndReflectionRender(void);
 
 #define CAM_F(o) (*(f32 *)((u8 *)GameCam + (o)))
 
-// FUNCTION: LEGOBATMAN 0x005df0d0
 // x87 operand order only: orig `fld draw_m.m31; fadd reflect_y` for the
 // MatrixReflection height, ours loads reflect_y first (15+ spellings tried).
 void GizmoBlowupBurstDraw(void *world_ptr, void *unused, f32 dt) {
@@ -3456,11 +3307,8 @@ void GizmoBlowupBurstDraw(void *world_ptr, void *unused, f32 dt) {
   ResetShadowMapRendering();
 }
 
-// FUNCTION: LEGOBATMAN 0x005df900
 ADDGIZMOTYPE *NewBlowup_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x009612d0
   static char *name = "blowup";
-  // GLOBAL: LEGOBATMAN 0x00ac73c8
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;

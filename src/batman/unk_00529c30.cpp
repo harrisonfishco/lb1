@@ -9,7 +9,6 @@
 
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 
-// FUNCTION: LEGOBATMAN 0x00529c30
 void NudxFw_ReleaseThumbnailScreenshotData() {
   if (g_unk009d58fc != 0) {
     NuMemFreeFn(g_unk009d58fc, ".\\d3dApiCalls.cpp", 0x339);
@@ -26,16 +25,12 @@ public:
   void FUN_0052c160();
   void FUN_0052d030();
 };
-// GLOBAL: LEGOBATMAN 0x009d0380
 extern CNuConsole g_nuConsole;
-// GLOBAL: LEGOBATMAN 0x009d0888
 extern NuKeyboardOwner nu_keyboard_owner;
 struct CD3DCoreGrab;
-// GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
 void FUN_00528eb0(int);
 
-// FUNCTION: LEGOBATMAN 0x00529c60
 void PcDestroyPlatform(void) {
   g_nuConsole.CloseOutputUnk0052e540();
   nu_keyboard_owner.Shutdown();
@@ -70,7 +65,6 @@ void NuGScnRestoreDynamicBuffers(void);
 void PCDeviceSetDefaultRenderStates(void);
 void FUN_006f6d20();
 
-// FUNCTION: LEGOBATMAN 0x00529c90
 void FUN_00529c90(int mode) {
   (*(CD3DCore *)&g_d3dCoreGrab).FUN_0052d030();
   if (mode != 0) {
@@ -96,10 +90,8 @@ void FUN_00529c90(int mode) {
 
 extern "C" void NudxFw_DrawFrameStats(f32 x, f32 y);
 
-// FUNCTION: LEGOBATMAN 0x00529d20
 void FUN_00529d20() { NudxFw_DrawFrameStats(0.0f, 160.0f); }
 
-// FUNCTION: LEGOBATMAN 0x00529d40
 void NudxFw_GrabThumbnailScreenshotAsBMP(int width, int height) {
   if (g_unk009d58fc != 0) {
     NuMemFreeFn(g_unk009d58fc, ".\\d3dApiCalls.cpp", 0x339);

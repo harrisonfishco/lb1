@@ -18,28 +18,19 @@
 #include "gamecharacterdata_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00648080
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00648120
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #include "gamecamera_unk.h"
 #include "timer_unk.h"
 
-// GLOBAL: LEGOBATMAN 0x00966914
 static f32 Arcade_NeedTwoPlayers_Scale = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00966918
 f32 g_unk00966918 = -0.55f;
-// GLOBAL: LEGOBATMAN 0x00ad1168
 i32 g_unk00ad1168[2] = {0};
-// GLOBAL: LEGOBATMAN 0x00ad1170
 i32 HubArcadeScore[2] = {0};
-// GLOBAL: LEGOBATMAN 0x00ad1178
 i32 Arcade = 0;
-// GLOBAL: LEGOBATMAN 0x00ad117c
 i16 *g_unk00ad117c = 0;
 
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
 float SeekLinearF(float current, float target, float step);
@@ -51,12 +42,10 @@ void GameAudio_PlaySfx(i32, nuvec_s *, i32, i32);
 extern HubArcadeMode HubArcadeModes[];
 extern i16 g_unk009cd8f4;
 
-// GLOBAL: LEGOBATMAN 0x0093f544
 extern HubArcadeEntry HubArcadeEntries[5];
 
 i32 Players_BothActive();
 
-// FUNCTION: LEGOBATMAN 0x00648140
 bool Arcade_BothPlayersActive(void) { return Players_BothActive() != 0; }
 
 struct ArcLevel {
@@ -70,14 +59,12 @@ struct ArcSave {
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
 
-// FUNCTION: LEGOBATMAN 0x00648150
 i32 FUN_00648150(void) {
   if (Arcade == 0)
     return HubArcadeEntries[0].index;
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00648170
 ArcLevel *FUN_00648170(i32 *out, ArcLevel **tbl[]) {
   ArcLevel *l = *tbl[HubArcadeEntries[0].index];
   if (l && ((ArcSave *)Game_AreaSave) &&
@@ -89,7 +76,6 @@ ArcLevel *FUN_00648170(i32 *out, ArcLevel **tbl[]) {
 }
 
 // from saga legoapi/menus/screens/arcade.cpp
-// FUNCTION: LEGOBATMAN 0x006481b0
 i32 Arcade_GetMode(u32 *flags) {
   if (Arcade == 0) {
     if (flags != NULL) {
@@ -105,11 +91,9 @@ i32 Arcade_GetMode(u32 *flags) {
 
 // name is a Mac pairing hint (order): verify
 // from saga legoapi/menus/screens/arcade.cpp
-// FUNCTION: LEGOBATMAN 0x006481f0
 void Arcade_ResetPanel() { Arcade_NeedTwoPlayers_Scale = 1.0f; }
 
 // from saga legoapi/menus/screens/arcade.cpp
-// FUNCTION: LEGOBATMAN 0x00648200
 void Arcade_UpdatePanel(i32 paused) {
   if (Arcade == 0 || paused != 0 || Players_BothActive()) {
     Arcade_NeedTwoPlayers_Scale = 1.0f;
@@ -126,7 +110,6 @@ void Arcade_UpdatePanel(i32 paused) {
 i32 Players_BothActive();
 void Arcade_AwardPoint(i32 player_index, i32 a, i32 extra);
 
-// GLOBAL: LEGOBATMAN 0x00aca440
 extern i32 Arcade_PlayerKills[2];
 
 extern char **TTab;
@@ -138,7 +121,6 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             void *message_box, i32 suppress_draw, i32 alpha);
 
 // from saga legoapi/menus/screens/arcade.cpp
-// FUNCTION: LEGOBATMAN 0x00648290
 void Arcade_DrawPanel(i32 paused) {
   if (Arcade != 0 && paused == 0 && Players_BothActive() == 0 &&
       g_unk00ad117c != 0) {
@@ -161,7 +143,6 @@ struct GameObject_s;
 extern GameObject_s *Player[8];
 extern ADDGAMEMSG AddGameMsg_Default;
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x0093f4dc
 extern i32 HubArcadePointGoals[5];
 
 extern i32 g_unk009630a4;
@@ -176,7 +157,6 @@ void GameCam_NewShake(struct GAMECAMERA_s *camera, f32 amount, f32 duration,
                       f32 extra);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
-// FUNCTION: LEGOBATMAN 0x00648390
 void Arcade_AwardPoint(i32 player_index, i32 reset_score, i32 unused) {
   ADDGAMEMSG message = AddGameMsg_Default;
   NUVEC position;
@@ -271,7 +251,6 @@ void Arcade_AwardPoint(i32 player_index, i32 reset_score, i32 unused) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006486e0
 void Arcade_PlayerKilled(i32 player_index, i32 extra) {
   if ((player_index == 0 || player_index == 1) &&
       (HubArcadeModes[HubArcadeEntries[1].index].flags & 1) != 0) {
@@ -292,14 +271,11 @@ struct ArcPlayer {
   char pad0[0xb88];
   ArcPlayerB88 *b88;
 };
-// GLOBAL: LEGOBATMAN 0x0093f4f0
 extern HubArcadeMode HubArcadeModes[7];
 
-// GLOBAL: LEGOBATMAN 0x00aca448
 extern i32 g_unk00aca448[2];
 void PlaySfx(char *name, nuvec_s *position);
 
-// FUNCTION: LEGOBATMAN 0x00648740
 void Arcade_AIKilled(i32 p) {
   if ((p == 0 || p == 1) &&
       (HubArcadeModes[HubArcadeEntries[1].index].flags & 2)) {
@@ -329,7 +305,6 @@ void Arcade_AIKilled(i32 p) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00648850
 void FUN_00648850(i32 player_index, u32 *score, u32 previous_score) {
   ArcPlayer *object;
   ArcPlayerB88 *packet;

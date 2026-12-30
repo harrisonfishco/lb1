@@ -13,15 +13,10 @@ struct Unk029dcd34 {
   f32 u, v;    // 0x10
 };
 
-// GLOBAL: LEGOBATMAN 0x029dcc13
 extern u8 g_unk029dcc13;
-// GLOBAL: LEGOBATMAN 0x029dcd34
 extern struct Unk029dcd34 **g_unk029dcd34;
-// GLOBAL: LEGOBATMAN 0x029dcd38
 extern i32 g_unk029dcd38; // 2D prim vertex count
-// GLOBAL: LEGOBATMAN 0x029dcd40
 extern i32 g_unk029dcd40; // coordinate-system stack depth
-// GLOBAL: LEGOBATMAN 0x00b0bab8
 extern i32 g_unk00b0bab8[];
 
 void FUN_006ef3d0(i32 cs); // Mac: NuPrimSetCoordinateSystem at this spot

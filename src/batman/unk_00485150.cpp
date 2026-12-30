@@ -23,14 +23,10 @@
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
 
-// GLOBAL: LEGOBATMAN 0x0093e064
 i32 bombgen_gizmotype_id = -1;
-// GLOBAL: LEGOBATMAN 0x009c6234
 void *BombGenerator_PlayerBomb[2] = {0};
-// GLOBAL: LEGOBATMAN 0x009c62d8
 char g_unk009c62d8[2][0x630] = {0};
 
-// FUNCTION: LEGOBATMAN 0x00485150
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct GIZBOMBGEN_s {
@@ -63,7 +59,6 @@ typedef struct GIZBOMBGENPROGRESS_s {
 
 typedef struct GIZMOSYS_s GIZMOSYS;
 
-// GLOBAL: LEGOBATMAN 0x009c5a60
 extern i32 g_unk009c5a60; // saga: come_from_an_editor
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
@@ -90,7 +85,6 @@ i32 GizmoFileReadGameAnimSet(GAMEANIMSET *set, char *world,
                              void (*read_data)(GAMEANIMOBJ *, u8), u8 version,
                              char *prefix, char *suffix);
 
-// FUNCTION: LEGOBATMAN 0x00485180
 static void Gizbombgen_ReadAnimSetData(void *obj_ptr, u8 version) {
   GAMEANIMOBJ *obj = (GAMEANIMOBJ *)obj_ptr;
   if (obj != NULL) {
@@ -103,7 +97,6 @@ static void Gizbombgen_ReadAnimSetData(void *obj_ptr, u8 version) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x004851b0
 static i32 GizBombGens_Load(void *world_ptr, void *system_ptr) {
   u8 version = EdFileReadChar();
   GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)system_ptr;
@@ -127,7 +120,6 @@ static i32 GizBombGens_Load(void *world_ptr, void *system_ptr) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00485290
 static void *GizBombGens_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)GameBufferAlloc(
@@ -148,7 +140,6 @@ static void *GizBombGens_ReserveBufferSpace(void *world_ptr) {
   return system;
 }
 
-// FUNCTION: LEGOBATMAN 0x00485390
 static void GizmoBombGen_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo != NULL) {
     GIZBOMBGEN *bomb_generator = (GIZBOMBGEN *)gizmo->object;
@@ -156,7 +147,6 @@ static void GizmoBombGen_Activate(GIZMO *gizmo, i32 active) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x004853c0
 static void Unk_004853c0(GIZBOMBGEN *bomb_generator, i32 visible) {
   if (bomb_generator != NULL) {
     GameAnimSet_SetVisibility((GAMEANIMSET_s *)bomb_generator->anim_set,
@@ -165,7 +155,6 @@ static void Unk_004853c0(GIZBOMBGEN *bomb_generator, i32 visible) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x004853f0
 static void GizmoBombGen_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo != NULL && gizmo->object != NULL) {
     GIZBOMBGEN *bomb_generator = (GIZBOMBGEN *)gizmo->object;
@@ -175,7 +164,6 @@ static void GizmoBombGen_SetVisibility(GIZMO *gizmo, i32 visible) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00485440
 static nuvec_s *GizmoBombGen_GetPos(GIZMO *gizmo) {
   if (gizmo == NULL || gizmo->object == NULL)
     return NULL;
@@ -204,7 +192,6 @@ i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
     (generator)->bomb = NULL;                                                  \
   }
 
-// FUNCTION: LEGOBATMAN 0x00485460
 static __declspec(noinline) void FUN_00485460(GIZBOMBGEN *generator,
                                               GIZBOMBGENSYS *system) {
   BOMBGENRESET00485460(generator, system);
@@ -216,7 +203,6 @@ struct Unk4854e0World {
   u32 reset_words[2]; // 0x118
 };
 
-// FUNCTION: LEGOBATMAN 0x004854e0
 static void GizBombGens_SetResetFlag(void *world_ptr, void *system_ptr,
                                      void *progress_ptr) {
   Unk4854e0World *world = (Unk4854e0World *)world_ptr;
@@ -232,17 +218,11 @@ static void GizBombGens_SetResetFlag(void *world_ptr, void *system_ptr,
 
 // View of APICHARACTERSYS_s.
 
-// GLOBAL: LEGOBATMAN 0x009364a4
 extern i16 id_DRAGBOMBGROUND;
-// GLOBAL: LEGOBATMAN 0x009364a8
 extern i16 id_DRAGBOMBAIR;
-// GLOBAL: LEGOBATMAN 0x009364ac
 extern i16 id_DRAGBOMBWATER;
-// GLOBAL: LEGOBATMAN 0x009364b0
 extern i16 id_DRAGBOMBBONUS;
-// GLOBAL: LEGOBATMAN 0x009364b4
 extern i16 id_DRAGBOMBBONUS2;
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 
 struct DynPathInfo;
@@ -264,11 +244,8 @@ AddDynamicCreature(i32 model, NUVEC *position, i32 angle, char *script_name,
 CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx,
                      u8 flags);
 
-// GLOBAL: LEGOBATMAN 0x009cb33c
 extern i32 netclient;
-// GLOBAL: LEGOBATMAN 0x00ab3988
 extern i32 g_unk00ab3988;
-// GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[71];
 struct APIDEBRISSYS_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
@@ -291,7 +268,6 @@ extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
   else                                                                         \
     model = id_DRAGBOMBGROUND
 
-// FUNCTION: LEGOBATMAN 0x00485540
 static void FUN_00485540(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress) {
   GIZBOMBGEN *generator = system->bomb_generators;
   i32 index;
@@ -356,13 +332,11 @@ static void FUN_00485540(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress) {
     }                                                                          \
   }
 
-// FUNCTION: LEGOBATMAN 0x00485890
 static __declspec(noinline) void FUN_00485890(GAMEANIMSET_s *set, i32 visible) {
   if (set != NULL)
     SETANIMSETVISIBILITY00485890(set, visible);
 }
 
-// FUNCTION: LEGOBATMAN 0x004858d0
 static void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)system_ptr;
@@ -438,7 +412,6 @@ static void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00485c50
 static i32 GizBombGens_GetMaxGizmos(void *world_ptr) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
@@ -451,7 +424,6 @@ static i32 GizBombGens_GetMaxGizmos(void *world_ptr) {
   return world != NULL ? world->current_level->max_bombgens : 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00485c70
 static void GizBombGens_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *world,
                                   void *system_ptr) {
   GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)system_ptr;
@@ -463,30 +435,24 @@ static void GizBombGens_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *world,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00485ce0
 static char *GizmoBombGen_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((GIZBOMBGEN *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x00485d00
 static i32 GizmoBombGen_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
   return ((GIZBOMBGEN *)gizmo->object)->active;
 }
 
-// FUNCTION: LEGOBATMAN 0x00485d20
 static char *GizmoBombGen_GetOutputName(GIZMO *gizmo, i32 output) {
   return "Active";
 }
 
-// FUNCTION: LEGOBATMAN 0x00485d30
 static i32 GizmoBombGen_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
-// FUNCTION: LEGOBATMAN 0x00485d40
 static void *GizBombGens_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(GIZBOMBGENPROGRESS));
 }
 
-// FUNCTION: LEGOBATMAN 0x00485d60
 static void GizBombGens_ClearProgress(void *world, void *progress_ptr) {
   GIZBOMBGENPROGRESS *progress = (GIZBOMBGENPROGRESS *)progress_ptr;
   if (progress != NULL) {
@@ -495,7 +461,6 @@ static void GizBombGens_ClearProgress(void *world, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00485d90
 GIZBOMBGEN *GizBombGen_FindByName(GIZBOMBGENSYS *system, char *name) {
   GIZBOMBGEN *generator = NULL;
   i32 index;
@@ -511,7 +476,6 @@ GIZBOMBGEN *GizBombGen_FindByName(GIZBOMBGENSYS *system, char *name) {
   return generator;
 }
 
-// FUNCTION: LEGOBATMAN 0x00485df0
 static void GizBombGens_StoreProgress(void *world, void *system_ptr,
                                       void *progress_ptr) {
   GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)system_ptr;
@@ -533,15 +497,12 @@ static void GizBombGens_StoreProgress(void *world, void *system_ptr,
 
 static void Unk_00486000(void);
 
-// FUNCTION: LEGOBATMAN 0x00485e90
 ADDGIZMOTYPE *GizBombGen_RegisterGizmo(i32 type_id) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
     Unk_00486000();
   }
-  // GLOBAL: LEGOBATMAN 0x0093e134
   static char *name = "BombGenerator";
-  // GLOBAL: LEGOBATMAN 0x009c6240
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;
@@ -580,5 +541,4 @@ ADDGIZMOTYPE *GizBombGen_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-// FUNCTION: LEGOBATMAN 0x00486000
 static void Unk_00486000(void) {}

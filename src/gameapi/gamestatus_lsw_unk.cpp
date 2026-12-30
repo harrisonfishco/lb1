@@ -50,116 +50,64 @@ struct StatusLighting64 {
   NUVEC ambient;
 };
 
-// GLOBAL: LEGOBATMAN 0x00966b44
 f32 g_unk00966b44 = 6.0f;
-// GLOBAL: LEGOBATMAN 0x00966b48
 f32 g_unk00966b48 = 0.1f;
-// GLOBAL: LEGOBATMAN 0x00966b4c
 f32 g_unk00966b4c = 0.25f;
-// GLOBAL: LEGOBATMAN 0x00966b50
 f32 g_unk00966b50 = 0.5f;
-// GLOBAL: LEGOBATMAN 0x00966b58
 i32 g_unk00966b58 = 255;
-// GLOBAL: LEGOBATMAN 0x00966b5c
 i32 g_unk00966b5c = 191;
-// GLOBAL: LEGOBATMAN 0x00966b60
 f32 g_unk00966b60 = 0.715f;
-// GLOBAL: LEGOBATMAN 0x00966b64
 f32 g_unk00966b64 = -0.666f;
-// GLOBAL: LEGOBATMAN 0x00966b68
 f32 g_unk00966b68 = 0.6f;
-// GLOBAL: LEGOBATMAN 0x00966b6c
 f32 g_unk00966b6c = 350.0f;
-// GLOBAL: LEGOBATMAN 0x00966b70
 f32 g_unk00966b70 = 300.0f;
-// GLOBAL: LEGOBATMAN 0x00966b74
 f32 g_unk00966b74 = 0.035f;
-// GLOBAL: LEGOBATMAN 0x00966b78
 f32 g_unk00966b78 = 0.125f;
-// GLOBAL: LEGOBATMAN 0x00966b7c
 f32 g_unk00966b7c = 0.39f;
-// GLOBAL: LEGOBATMAN 0x00966b80
 f32 g_unk00966b80 = -0.2f;
-// GLOBAL: LEGOBATMAN 0x00966b84
 f32 g_unk00966b84 = -0.5f;
-// GLOBAL: LEGOBATMAN 0x00966b88
 f32 g_unk00966b88 = 0.5f;
-// GLOBAL: LEGOBATMAN 0x00966b8c
 f32 g_unk00966b8c = -0.425f;
-// GLOBAL: LEGOBATMAN 0x00ad1258
 f32 g_unk00ad1258 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad125c
 i32 g_unk00ad125c = 0;
-// GLOBAL: LEGOBATMAN 0x00ad1260
 i16 g_unk00ad1260[8] = {0};
-// GLOBAL: LEGOBATMAN 0x00ad1270
 i32 g_unk00ad1270 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad1274
 int g_unk00ad1274 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad1278
 f32 g_unk00ad1278 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad127c
 f32 g_unk00ad127c = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad1280
 f32 g_unk00ad1280 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad12a4
 f32 g_unk00ad12a4 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad12a8
 i32 g_unk00ad12a8 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad12ac
 u8 g_unk00ad12ac[8] = {0};
-// GLOBAL: LEGOBATMAN 0x00ad12b4
 i32 g_unk00ad12b4 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad12b8
 i32 g_unk00ad12b8 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad12bc
 i32 g_unk00ad12bc = 0;
-// GLOBAL: LEGOBATMAN 0x00ad12c0
 StatusLighting64 g_unk00ad12c0 = {0};
-// GLOBAL: LEGOBATMAN 0x00ad15ac
 i32 g_unk00ad15ac = 0;
-// GLOBAL: LEGOBATMAN 0x00ad15b0
 StatusMiniKitCache64 g_unk00ad15b0[10] = {0};
-// GLOBAL: LEGOBATMAN 0x00ad1880
 Unk0064cdd0Entry *g_unk00ad1880 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad1884
 i32 g_unk00ad1884 = 0;
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// GLOBAL: LEGOBATMAN 0x00ad18a8
 StatusPacket64d2c0 g_unk00ad18a8 = {0};
-// GLOBAL: LEGOBATMAN 0x00ad1a08
 i32 g_unk00ad1a08 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad1a0c
 i16 *g_unk00ad1a0c = 0;
-// GLOBAL: LEGOBATMAN 0x00ad1a10
 i32 g_unk00ad1a10 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad1a18
 u8 g_unk00ad1a18[64] = {0};
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x0064c200
 static f32 NuFdiv(f32 a, f32 b);
-// FUNCTION: LEGOBATMAN 0x0064c240
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0064c2e0
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0064c2f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x0064c310
 static void NuMtxRotateXInline(f32 *m, i32 a);
 
-// FUNCTION: LEGOBATMAN 0x0064c3e0
 static void NuMtxRotateYInline(f32 *m, i32 a);
-// FUNCTION: LEGOBATMAN 0x0064c4b0
 static void NuMtxRotateZInline(f32 *m, i32 a);
 
-// GLOBAL: LEGOBATMAN 0x009d5850
 extern const char *g_pcStringTable[40];
-// GLOBAL: LEGOBATMAN 0x009d58f0
 extern i32 g_pcStringsInit;
 void PCInitStrings(void);
 
-// FUNCTION: LEGOBATMAN 0x0064c580
 static __declspec(noinline) const char *Unk_0064c580(i32 id) {
   if (g_pcStringsInit == 0) {
     PCInitStrings();
@@ -167,7 +115,6 @@ static __declspec(noinline) const char *Unk_0064c580(i32 id) {
   return g_pcStringTable[id];
 }
 
-// FUNCTION: LEGOBATMAN 0x0064c5a0
 char *SetDrawGoldBrick(struct STATUSPACKET_s *packet, i32 unused) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
@@ -204,10 +151,8 @@ void NuQFntPrintW(VUFNT *font, u16 *text);
 void Text3DStringEncode(char *source, u16 *destination);
 extern vufnt_s *QFont3DZ;
 struct OPTIONSSAVE_s;
-// GLOBAL: LEGOBATMAN 0x00ab0578
 extern OPTIONSSAVE_s *Game_OptionsSave;
 
-// FUNCTION: LEGOBATMAN 0x0064c5d0
 void FUN_0064c5d0(void *text, u16 angle, f32 x, f32 y, f32 scale, u32 colour,
                   i32 mode) {
   u16 encoded[512];
@@ -256,7 +201,6 @@ void FUN_0064c5d0(void *text, u16 angle, f32 x, f32 y, f32 scale, u32 colour,
   NuQFntSetCoordinateSystem(3);
 }
 
-// FUNCTION: LEGOBATMAN 0x0064c930
 void FUN_0064c930(i32 current, i32 total, f32 x, f32 y, u16 angle, f32 scale,
                   u32 colour, f32 animation, f32 animation_duration) {
   char text[16];
@@ -330,7 +274,6 @@ void FUN_0064c930(i32 current, i32 total, f32 x, f32 y, u16 angle, f32 scale,
   NuQFntSetCoordinateSystem(3);
 }
 
-// FUNCTION: LEGOBATMAN 0x0064cdd0
 Unk0064cdd0Entry *Unk_0064cdd0(i32 id) {
   i32 i = 0;
   if (g_unk00ad1880->id != -1) {
@@ -353,7 +296,6 @@ struct Unk0064ce10Obj {
   f32 f28;
 };
 
-// FUNCTION: LEGOBATMAN 0x0064ce10
 void Unk_0064ce10(Unk0064ce10Obj *obj) {
   if (obj) {
     obj->f20 = -1;
@@ -372,7 +314,6 @@ struct RumbleSlot64cf80 {
   u8 pad[3];
 };
 
-// FUNCTION: LEGOBATMAN 0x0064ce30
 void NewStatusRumbleBuzz(i32 pad, f32 duration, f32 buzz, i32 priority) {
   RumbleSlot64cf80 *r = (RumbleSlot64cf80 *)g_unk00ad18a8.rumble0;
   for (i32 i = 0; i < 2; i++, r++) {
@@ -465,7 +406,6 @@ void UpdateRumble(RUMBLE_PACKET_RESOURCE *packet);
 i32 FUN_0073c990(f32 v);
 void NuPadSetMotors(int *slot);
 
-// FUNCTION: LEGOBATMAN 0x0064cf80
 void Unk_UpdateAllRumble() {
   RumbleSlot64cf80 *packet = (RumbleSlot64cf80 *)g_unk00ad18a8.rumble0;
   i32 player;
@@ -489,7 +429,6 @@ void Unk_UpdateAllRumble() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0064d030
 void NextStatusStage(StatusPacket64 *packet) {
   if (packet->stage != 0 && packet->stage->step == -1 &&
       packet->stage->step_time < packet->stage_delay) {
@@ -531,7 +470,6 @@ void NextStatusStage(StatusPacket64 *packet) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0064d1c0
 i32 Unk_AddBrickEntry(char *obj, i16 val) {
   i32 n = g_unk00ad12a8;
   if (n < 16) {
@@ -542,7 +480,6 @@ i32 Unk_AddBrickEntry(char *obj, i16 val) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0064d1f0
 __declspec(noinline) void Unk_PushPair(char *obj, i32 a, i32 b) {
   *(u8 *)(obj + *(u8 *)(obj + 0xc5) + 0xd6) = a;
   *(u8 *)(obj + *(u8 *)(obj + 0xc5) + 0xfe) = b;
@@ -558,7 +495,6 @@ struct Unk0064d220Obj {
   char pad78[0x160 - 0x78];
 };
 
-// FUNCTION: LEGOBATMAN 0x0064d220
 void Unk_ResetObj(Unk0064d220Obj *o) {
   int f0 = o->f0, f4 = o->f4, f8 = o->f8;
   struct {
@@ -662,28 +598,21 @@ extern i32 g_unk009cae38;
 extern i32 ChallengeMode;
 extern u8 *g_unk00ab08b0;
 struct STATUSCOLLECT_s;
-// GLOBAL: LEGOBATMAN 0x00ab08ac
 extern STATUSCOLLECT_s *Game_CompletionSave;
 struct LEVELDATA_s;
-// GLOBAL: LEGOBATMAN 0x00aca89c
 extern LEVELDATA_s *NewLData;
 struct LEVELDATA_s;
-// GLOBAL: LEGOBATMAN 0x00aca8bc
 extern LEVELDATA_s *STATUS_LDATA;
 struct GameObject_s;
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOBATMAN 0x00ad11c8
 extern struct EPISODESAVE_s *EpisodeSave;
 extern TIMER SuperStoryTimer;
 extern TIMER ChallengeTimer;
-// GLOBAL: LEGOBATMAN 0x00ab0858
 extern i32 SuperStoryScore;
 extern TIMER g_unk00a96040;
 extern TIMER g_unk00a95fd0;
 extern i32 g_unk00ab0854;
-// GLOBAL: LEGOBATMAN 0x00acd7f8
 extern MISSIONSYS *MissionSys;
-// GLOBAL: LEGOBATMAN 0x00acd7fc
 extern u8 *g_unk00acd7fc;
 extern i32 g_unk00ab08d4;
 extern i32 g_unk00ab08d8;
@@ -697,29 +626,19 @@ extern i32 g_unk00ab08f4;
 extern i32 EpisodeGoldBrickForSuperStory, EpisodeGoldBrickForSuperBonus;
 extern i32 g_unk00ab090c, g_unk00ab0910, g_unk00ab0914, g_unk00ab0918;
 extern i32 g_unk00ab0924, g_unk00ab0928, g_unk00ab092c;
-// GLOBAL: LEGOBATMAN 0x00a95858
 extern i16 *g_unk00a95858;
 extern i16 *g_unk00a95848;
-// GLOBAL: LEGOBATMAN 0x00a95838
 extern i16 *g_unk00a95838;
-// GLOBAL: LEGOBATMAN 0x00a95844
 extern i16 *g_unk00a95844;
-// GLOBAL: LEGOBATMAN 0x00a95868
 extern i16 *g_unk00a95868;
-// GLOBAL: LEGOBATMAN 0x00a95840
 extern i16 *g_unk00a95840;
-// GLOBAL: LEGOBATMAN 0x00a95860
 extern i16 *g_unk00a95860;
-// GLOBAL: LEGOBATMAN 0x00a9585c
 extern i16 *g_unk00a9585c;
 extern i32 g_unk00aca420;
 extern i32 hub_from_superstory;
 extern i32 hub_startoutsidebonusdoor_area;
-// GLOBAL: LEGOBATMAN 0x00ad1164
 extern u8 *g_unk00ad1164;
-// GLOBAL: LEGOBATMAN 0x00ad1160
 extern u8 *g_unk00ad1160;
-// GLOBAL: LEGOBATMAN 0x00ad115c
 extern u8 *g_unk00ad115c;
 
 #define STATUS_AREA(i) (((StatusAreaData64d2c0 *)ADataList)[i])
@@ -742,7 +661,6 @@ extern u8 *g_unk00ad115c;
     NextStatusStage((StatusPacket64 *)(p));                                    \
   }
 
-// FUNCTION: LEGOBATMAN 0x0064d2c0
 void FUN_0064d2c0(void *world) {
   StatusPacket64d2c0 *p = &g_unk00ad18a8;
   i32 i;
@@ -1250,15 +1168,12 @@ void FUN_0064d2c0(void *world) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00ad31c4
 struct HWND__;
-// GLOBAL: LEGOBATMAN 0x00ad31c4
 extern HWND__ *g_hwnd;
 extern "C" __declspec(dllimport) i32 __stdcall
 SendMessageA(void *hwnd, u32 msg, u32 wparam, i32 lparam);
 
 // name is a pairing hint (saga-pc-guess): verify
-// FUNCTION: LEGOBATMAN 0x0064e700
 void fun_00485010(void) { SendMessageA(g_hwnd, 0x10, 0, 0); }
 
 struct Obj64e720 {
@@ -1268,15 +1183,12 @@ struct Obj64e720 {
 };
 extern f32 MissionPlayerIconSize;
 extern f32 ICONX;
-// GLOBAL: LEGOBATMAN 0x00967724
 extern i32 g_unk00967724;
-// GLOBAL: LEGOBATMAN 0x00967728
 extern i32 g_unk00967728;
 void FUN_0061f8f0(i32 id, struct Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
                   f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
                   i32 draw_icon, NUHSPECIAL *special);
 
-// FUNCTION: LEGOBATMAN 0x0064e720
 void FUN_0064e720(Obj64e720 *o, f32 a, f32 b) {
   for (i32 i = 0; i < 2; i++) {
     f32 x;
@@ -1301,7 +1213,6 @@ void FUN_0064e720(Obj64e720 *o, f32 a, f32 b) {
 
 extern f32 g_unk0094380c;
 
-// FUNCTION: LEGOBATMAN 0x0064e7d0
 f32 FUN_0064e7d0(f32 blend) {
   i32 angle = (i32)((f64)blend * 16384.0);
   f32 position =
@@ -1309,7 +1220,6 @@ f32 FUN_0064e7d0(f32 blend) {
   return position;
 }
 
-// FUNCTION: LEGOBATMAN 0x0064e810
 int FUN_0064e810(int unused, f32 *p) {
   if (p[9] > p[10]) {
     p[9] = 0.0f;
@@ -1340,19 +1250,13 @@ struct StatusWorldMiniKit64 {
   StatusObject64 *objects;
 };
 struct StatusWorld64;
-// GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x00ab056c
 extern NUVEC v000;
-// GLOBAL: LEGOBATMAN 0x009cca74
 extern f32 PANEL3DMULX;
-// GLOBAL: LEGOBATMAN 0x009ccac4
 extern f32 PANEL3DMULY;
-// GLOBAL: LEGOBATMAN 0x00967730
 extern i32 g_unk00967730;
 i32 DrawPanel3DObjectMtxNoAlpha(nuhspecial_s *special, numtx_s *matrix);
 
-// FUNCTION: LEGOBATMAN 0x0064e8a0
 void FUN_0064e8a0(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale,
                   i32 max_pieces, StatusPacket64 *packet, f32 phase) {
   if (((StatusWorldMiniKit64 *)WORLD)->scene == 0 ||
@@ -1497,29 +1401,18 @@ struct StatusMiniKitRow64 {
   u16 score;
   char pad4[0x3c - 4];
 };
-// GLOBAL: LEGOBATMAN 0x009657e8
 extern nuvec_s PanelLightingColours[3];
-// GLOBAL: LEGOBATMAN 0x0096580c
 extern NUVEC g_unk0096580c[3];
-// GLOBAL: LEGOBATMAN 0x00965830
 extern nuvec_s PanelLightingAmbient;
-// GLOBAL: LEGOBATMAN 0x00943808
 extern f32 STATSPOSY;
 struct AddPartParams;
-// GLOBAL: LEGOBATMAN 0x0095e070
 extern AddPartParams Default_ADDPART;
-// GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
 struct Unk0093e348;
-// GLOBAL: LEGOBATMAN 0x0093e348
 extern Unk0093e348 g_unk0093e348[];
-// GLOBAL: LEGOBATMAN 0x00acd9c4
 extern f32 g_unk00acd9c4[];
-// GLOBAL: LEGOBATMAN 0x0096530c
 extern f32 g_unk0096530c;
-// GLOBAL: LEGOBATMAN 0x009652c8
 extern f32 g_unk009652c8;
-// GLOBAL: LEGOBATMAN 0x00966618
 extern i32 g_unk00966618;
 extern f32 FRAMETIME;
 struct StatusWorld64;
@@ -1535,14 +1428,12 @@ void FUN_0064eea0(void *message);
 void GameMsg_DrawAdjustNewPos_CoinToTotal(struct Unk00636060Msg *msg);
 void EndScoreMessage(struct Unk48bf70Msg *message);
 
-// FUNCTION: LEGOBATMAN 0x0064eea0
 void FUN_0064eea0(void *message) {
   NewStatusRumbleBuzz(-1, 0.0f, 0.0f, 1);
   AddGameDebris((APIDEBRISSYS_s *)(*(void **)((char *)WORLD + 0x138)),
                 g_unk00966618, (nuvec_s *)((char *)message + 0x7c));
 }
 
-// FUNCTION: LEGOBATMAN 0x0064ef10
 void FUN_0064ef10(i32 count, i32 id) {
   i32 icon;
   f32 delay = 0.0f;
@@ -1621,7 +1512,6 @@ void FUN_0064ef10(i32 count, i32 id) {
   FUN_0063e140(1.0f);
 }
 
-// FUNCTION: LEGOBATMAN 0x0064f380
 int FUN_0064f380(u8 *p) {
   int n = 0;
   if (Area_PlayerIDList[0] != -1) {
@@ -1679,24 +1569,15 @@ struct StatusArea64 {
 };
 struct TextFontView;
 struct TextResetView;
-// GLOBAL: LEGOBATMAN 0x00a95854
 extern i16 *g_unk00a95854;
-// GLOBAL: LEGOBATMAN 0x00a95830
 extern i16 *g_unk00a95830;
-// GLOBAL: LEGOBATMAN 0x00a95824
 extern i16 *g_unk00a95824;
-// GLOBAL: LEGOBATMAN 0x00a9582c
 extern i16 *g_unk00a9582c;
-// GLOBAL: LEGOBATMAN 0x00a9584c
 extern i16 *g_unk00a9584c;
-// GLOBAL: LEGOBATMAN 0x00960e58
 extern i32 g_unk00960e58;
-// GLOBAL: LEGOBATMAN 0x00ad11c4
 extern i32 EPISODECOUNT;
 
-// GLOBAL: LEGOBATMAN 0x00ad6974
 extern i32 menu_flash;
-// GLOBAL: LEGOBATMAN 0x00ad7314
 extern f32 menu_pulsate;
 extern u8 MENUENTRYR;
 extern u8 MENUFLASH0R;
@@ -1741,7 +1622,6 @@ struct Unk0064f480Obj {
   u8 timer[0x28]; // 0xfe
 };
 
-// FUNCTION: LEGOBATMAN 0x0064f480
 i32 FUN_0064f480(Unk0064f480Obj *o) {
   Unk0064f480Info *info =
       *(Unk0064f480Info **)((u8 *)WorldInfo_CurrentlyActive() + 0x130);
@@ -1757,7 +1637,6 @@ i32 FUN_0064f480(Unk0064f480Obj *o) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0064f500
 void FUN_0064f500(StatusPacket64 *packet, i32 selected, f32 alpha) {
   i32 locked = 0;
   i32 prompt;
@@ -1876,9 +1755,7 @@ void FUN_0064f500(StatusPacket64 *packet, i32 selected, f32 alpha) {
     }
   }
 }
-// GLOBAL: LEGOBATMAN 0x00a95848
 extern i16 *g_unk00a95848;
-// GLOBAL: LEGOBATMAN 0x00a95850
 extern i16 *g_unk00a95850;
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
@@ -1887,7 +1764,6 @@ void Text_MakeTime(f32 time, i32 show_hours, i32 show_minutes, i32 show_seconds,
 void NuStrCat(char *dst, const char *src);
 int NuStrCpy(char *dst, const char *src);
 
-// FUNCTION: LEGOBATMAN 0x0064fa60
 void FUN_0064fa60(StatusPacket64 *packet, f32 position, i32 alpha) {
   f32 y = g_unk00966b84 * position;
   char time[256];
@@ -1929,38 +1805,23 @@ void FUN_0064fa60(StatusPacket64 *packet, f32 position, i32 alpha) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00a95834
 extern i16 *g_unk00a95834;
-// GLOBAL: LEGOBATMAN 0x0099e3cc
 extern f32 MENUDY;
-// GLOBAL: LEGOBATMAN 0x0099e3c4
 extern f32 MenuTextScale;
 
-// GLOBAL: LEGOBATMAN 0x00ad7355
 extern u8 MENUFLASH0R;
-// GLOBAL: LEGOBATMAN 0x0099e3d7
 extern u8 MENUFLASH0G;
-// GLOBAL: LEGOBATMAN 0x0099e3d8
 extern u8 MENUFLASH0B;
-// GLOBAL: LEGOBATMAN 0x0099e3d9
 extern u8 MENUFLASH1R;
-// GLOBAL: LEGOBATMAN 0x00ad7356
 extern u8 MENUFLASH1G;
-// GLOBAL: LEGOBATMAN 0x0099e3da
 extern u8 MENUFLASH1B;
-// GLOBAL: LEGOBATMAN 0x00ad7351
 extern u8 MENUENTRYR;
-// GLOBAL: LEGOBATMAN 0x0099e3d2
 extern u8 MENUENTRYG;
-// GLOBAL: LEGOBATMAN 0x0099e3d3
 extern u8 MENUENTRYB;
-// GLOBAL: LEGOBATMAN 0x0096772c
 extern i32 g_unk0096772c;
-// GLOBAL: LEGOBATMAN 0x00a95ff0
 extern TIMER g_unk00a95ff0;
 extern const i32 g_unk0085ad44;
 extern i32 GAMEDEMO;
-// GLOBAL: LEGOBATMAN 0x0096030c
 extern i32 g_unk0096030c;
 float NuFmod(float a, float b);
 void NuRndrEndScene(void);
@@ -1973,7 +1834,6 @@ i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                              u16 rotate_z, nuhspecial_s *special,
                              i32 rotate_order);
 
-// FUNCTION: LEGOBATMAN 0x0064fca0
 void DrawStatusScreen(void) {
   if (g_unk0085ad44 != 0) {
     return;
@@ -2149,39 +2009,24 @@ struct StatusWorld64 {
 };
 typedef struct MISSIONSYS_s MISSIONSYS;
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x00aca894
 struct LEVELDATA_s;
 extern LEVELDATA_s *LDataList;
 
-// GLOBAL: LEGOBATMAN 0x009638a0
 extern i32 g_unk009638a0;
 i32 GetUnk00aca8b4();
-// GLOBAL: LEGOBATMAN 0x009638ac
 extern LEVELDATA_s *(*g_unk009638ac)(i32);
-// GLOBAL: LEGOBATMAN 0x009441a0
 extern i32 (*g_unk009441a0)(void);
-// GLOBAL: LEGOBATMAN 0x009ca990
 extern i32 g_unk009ca990;
-// GLOBAL: LEGOBATMAN 0x00a97d3c
 extern i32 g_unk00a97d3c;
-// GLOBAL: LEGOBATMAN 0x00a97d5c
 extern i32 g_unk00a97d5c;
-// GLOBAL: LEGOBATMAN 0x00ab0840
 extern i32 g_unk00ab0840;
-// GLOBAL: LEGOBATMAN 0x00ab0844
 extern i32 g_unk00ab0844;
-// GLOBAL: LEGOBATMAN 0x00ab0878
 extern i32 g_unk00ab0878[];
-// GLOBAL: LEGOBATMAN 0x00ab087c
 extern i32 g_unk00ab087c;
-// GLOBAL: LEGOBATMAN 0x00ab089c
 extern u32 ResetBits;
-// GLOBAL: LEGOBATMAN 0x00aca570
 extern i32 g_unk00aca570;
 
-// GLOBAL: LEGOBATMAN 0x00aca8c0
 extern LEVELDATA_s *CREDITS_LDATA;
-// GLOBAL: LEGOBATMAN 0x00acb6e0
 extern LEVELDATA_s *g_unk00acb6e0;
 void RememberPlayerIDs(i32 a, i32 b, i32 c);
 LEVELDATA_s *Area_FindNextPlayLevel(i32 level);
@@ -2191,7 +2036,6 @@ void InitChallenge(i32 area);
 void InitMission(MISSIONSYS *system, i32 index);
 void NuSound3StopRumble(void);
 
-// FUNCTION: LEGOBATMAN 0x00650410
 void FUN_00650410(i32 choice) {
   RememberPlayerIDs(1, g_unk00ad18a8.player_models[0],
                     g_unk00ad18a8.player_models[1]);
@@ -2266,10 +2110,8 @@ void FUN_00650410(i32 choice) {
   NuSound3StopRumble();
 }
 
-// FUNCTION: LEGOBATMAN 0x006506b0
 void Unk_006506b0(void) {}
 
-// FUNCTION: LEGOBATMAN 0x006506c0
 void FUN_006506c0(Unk0064cdd0Entry *entry, u32 *src) {
   g_unk00ad1880 = entry;
   g_unk00ad18a8.lsw_packet = (void *)src[0];
@@ -2302,7 +2144,6 @@ struct Unk00650720Obj {
   u8 type; // 0x84
 };
 
-// FUNCTION: LEGOBATMAN 0x00650720
 void FUN_00650720(Unk00650720Obj *o) {
   if (((u8 *)Game_AreaSave) != 0 && o != 0 && EPISODECOUNT > 0 &&
       EDataList[0].area_ids[0] == o->type) {
@@ -2312,7 +2153,6 @@ void FUN_00650720(Unk00650720Obj *o) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00650790
 void FUN_00650790(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale,
                   i32 max_pieces, Unk47e300Player *player, f32 phase,
                   i32 area) {
@@ -2459,27 +2299,17 @@ void FUN_00650790(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale,
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x0085ad44
 extern const i32 g_unk0085ad44;
 
-// GLOBAL: LEGOBATMAN 0x00aca8a8
 extern LEVELDATA_s *TITLES_LDATA;
-// GLOBAL: LEGOBATMAN 0x0096030c
 extern i32 g_unk0096030c;
-// GLOBAL: LEGOBATMAN 0x0095f740
 extern u32 g_unk0095f740;
-// GLOBAL: LEGOBATMAN 0x0095f744
 extern u32 g_unk0095f744;
-// GLOBAL: LEGOBATMAN 0x0095f778
 extern u32 g_unk0095f778;
-// GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728;
 struct Unk432ff0Stage;
-// GLOBAL: LEGOBATMAN 0x00943808
 extern f32 STATSPOSY;
-// GLOBAL: LEGOBATMAN 0x0094380c
 extern f32 g_unk0094380c;
 extern i32 Text_Language;
 f32 SeekLinearF(f32 current, f32 target, f32 step);
@@ -2492,7 +2322,6 @@ struct StatusStage650df0 {
   void (*skip)(StatusStage650df0 *stage, void *packet);
 };
 
-// FUNCTION: LEGOBATMAN 0x00650df0
 void UpdateStatusScreen(void) {
   f32 elapsed = FRAMETIME;
   i32 select = 0;
@@ -2616,5 +2445,4 @@ void UpdateStatusScreen(void) {
   Unk_UpdateAllRumble();
 }
 
-// FUNCTION: LEGOBATMAN 0x006511f0
 void Unk_006511f0(char *unused) {}

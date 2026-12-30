@@ -25,7 +25,6 @@
 #include <stdio.h>
 #include <string.h>
 
-// FUNCTION: LEGOBATMAN 0x00674d10
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct IdEntry16 {
@@ -49,7 +48,6 @@ struct IdListInit {
   char *buf47ec;
 };
 
-// FUNCTION: LEGOBATMAN 0x00674d30
 int Unk_InitIdList(IdListInit *o) {
   if (o == 0)
     return 0;
@@ -112,7 +110,6 @@ extern "C" char EdFileReadChar(void);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 i32 IsSfxLooping(i32 id);
 
-// FUNCTION: LEGOBATMAN 0x00674dc0
 void Unk_00674dc0(void) {}
 
 struct PortalRefOut;
@@ -121,7 +118,6 @@ struct WORLDINFO_s;
 void NuGScnGetSpecial(nuhspecial_s *out_, struct nugscn_s *scene_, i32 idx);
 extern WORLDINFO_s *WORLD;
 
-// FUNCTION: LEGOBATMAN 0x00674dd0
 i32 SpecialSfxLoad(char *path, WORLDINFO_s *world_) {
   SpecialSfxWorld *world = (SpecialSfxWorld *)world_;
   i32 version;
@@ -221,7 +217,6 @@ void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32);
 
 #define SPECIALSFX_WORLD ((SpecialSfxWorld *)WORLD)
 
-// FUNCTION: LEGOBATMAN 0x00675030
 i32 FUN_00675030(i32 special_index) {
   nuhspecial_s special;
   SpecialSfxEntry *entry;
@@ -242,7 +237,6 @@ i32 FUN_00675030(i32 special_index) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006750d0
 void UpdateSpecialSfx(SpecialSfxWorld *world) {
   i32 i;
   i32 j;
@@ -341,7 +335,6 @@ void UpdateSpecialSfx(SpecialSfxWorld *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006753d0
 void Unk_CollectEntryIds(int *out, int *out_count, IdListOwner *owner) {
   if (owner != 0 && owner->count > 0) {
     for (int i = 0; i < owner->count; i++) {
@@ -358,7 +351,6 @@ typedef struct WORLDINFO_s WORLDINFO;
 
 i32 NuFileExists(char *name);
 
-// FUNCTION: LEGOBATMAN 0x00675430
 void LoadSpecialSfxFile(WORLDINFO *world) {
   char path[256];
   sprintf(path, "%s.sfx", world->config_file);

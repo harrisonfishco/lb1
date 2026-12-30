@@ -39,17 +39,12 @@ struct HOSEMTL_s {
   u16 tid;   // 0x74
 };
 
-// GLOBAL: LEGOBATMAN 0x00963c54
 i32 g_unk00963c54 = -1;
-// GLOBAL: LEGOBATMAN 0x00963c58
 char IconPath[64] = "stuff\\icons\\";
-// GLOBAL: LEGOBATMAN 0x00963c98
 char g_unk00963c98[26] = "stuff\\icons\\icons_all.gsc";
-// GLOBAL: LEGOBATMAN 0x00963cc8
 i32 drawcharicon_i_panel = -1;
 struct CHARACTERMODEL_s;
 i32 MakeLayerList_Index(struct CHARACTERMODEL_s *model, i16 *layers, u32 mask);
-// GLOBAL: LEGOBATMAN 0x00963cd0
 GCDATA g_unk00963cd0 = {
     MakeLayerList_Index,
     0,
@@ -205,60 +200,38 @@ GCDATA g_unk00963cd0 = {
     {0},
     0,
     {0}};
-// GLOBAL: LEGOBATMAN 0x00963fb0
 f32 g_unk00963fb0 = 0.03f;
-// GLOBAL: LEGOBATMAN 0x00963fb4
 i32 g_hoseUseCharTexture = 1;
-// GLOBAL: LEGOBATMAN 0x00acb810
 static NUGSCN **IconScene = 0;
-// GLOBAL: LEGOBATMAN 0x00acb814
 HOSEMTL_s *g_hoseMtl = 0;
-// GLOBAL: LEGOBATMAN 0x00acb818
 HOSEMTL_s *g_hoseMtlTextured = 0;
-// GLOBAL: LEGOBATMAN 0x00acb81c
 CHARACTERDATA *CDataList = 0;
-// GLOBAL: LEGOBATMAN 0x00acb820
 i32 CHARCOUNT = 0;
-// GLOBAL: LEGOBATMAN 0x00acb824
 static CHARSCENE *CharScene_Area = 0;
-// GLOBAL: LEGOBATMAN 0x00acb82c
 GAMECHARACTERDATA_s *GCDataList = 0;
-// GLOBAL: LEGOBATMAN 0x00acb830
 u8 *Game_CharacterSave = 0;
-// GLOBAL: LEGOBATMAN 0x00acb834
 u32 g_unk00acb834 = 0;
-// GLOBAL: LEGOBATMAN 0x00acb838
 i32 g_unk00acb838 = 0;
-// GLOBAL: LEGOBATMAN 0x00acb83c
 i32 g_unk00acb83c = 0;
-// GLOBAL: LEGOBATMAN 0x00acb840
 u32 *g_unk00acb840 = 0;
-// GLOBAL: LEGOBATMAN 0x00acb844
 i32 g_unk00acb844 = 0;
-// GLOBAL: LEGOBATMAN 0x00acb848
 CHARVARIANT *CharVariants = 0;
-// GLOBAL: LEGOBATMAN 0x00acb84c
 i32 CharVariantCount = 0;
-// GLOBAL: LEGOBATMAN 0x00acb850
 i32 g_unk00acb850 = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x0061f0e0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef CHARLAYER_s CHARLAYER;
 
-// FUNCTION: LEGOBATMAN 0x0061f100
 void CharacterBitsClear() { memset(g_unk00acb840, 0, 0x2c); }
 
-// FUNCTION: LEGOBATMAN 0x0061f120
 void Unk_0061f120(i32 idx) {
   if (idx >= 0 && idx < CHARCOUNT) {
     g_unk00acb840[idx / 32] |= idx & 0x1f;
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0061f150
 i32 Unk_0061f150(i32 idx) {
   if (idx >= 0 && idx < CHARCOUNT) {
     if ((g_unk00acb840[idx / 32] & idx) & 0x1f)
@@ -267,7 +240,6 @@ i32 Unk_0061f150(i32 idx) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0061f190
 i32 CharIDFromName(char *name) {
   for (i32 i = 0; i < CHARCOUNT; i++) {
     if (NuStrICmp(CDataList[i].file, name) == 0) {
@@ -279,7 +251,6 @@ i32 CharIDFromName(char *name) {
 }
 
 // from saga legoapi/characters/core/characters.cpp
-// FUNCTION: LEGOBATMAN 0x0061f1e0
 CHARACTERDATA *CDataFromName(char *name) {
   for (i32 i = 0; i < CHARCOUNT; i++) {
     if (NuStrICmp(CDataList[i].file, name) == 0)
@@ -301,7 +272,6 @@ typedef struct ANIMLIST_s {
 
 // saga legoapi/characters/core/characters.cpp, plus a NULL check; the path
 // is built in the last argument here.
-// FUNCTION: LEGOBATMAN 0x0061f230
 i32 RedirectAnim(char *directory, ANIMREDIRECT *redirects, ANIMLIST *animation,
                  char *path) {
   char *name;
@@ -322,7 +292,6 @@ i32 RedirectAnim(char *directory, ANIMREDIRECT *redirects, ANIMLIST *animation,
 }
 
 // from saga legoapi/characters/core/characters.cpp
-// FUNCTION: LEGOBATMAN 0x0061f2a0
 void CharScenes_Init(VARIPTR *buf, VARIPTR *buf_end) {
   i32 size = CHARCOUNT * sizeof(CHARSCENE);
   CHARSCENE *area = (CHARSCENE *)((buf->addr + 3) & ~3);
@@ -335,7 +304,6 @@ extern "C" nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
 i32 NuSpecialFind(NUGSCN *scene, NUHSPECIAL *out, char *name, i32 flags);
 
 // Static here (scene in ecx); the Mac name.
-// FUNCTION: LEGOBATMAN 0x0061f2d0
 static void CharScene_Load(i32 id, CHARSCENE *scene, VARIPTR *buf,
                            VARIPTR buf_end) {
   char path[128];
@@ -364,7 +332,6 @@ typedef struct CSWORLD_s {
 } CSWORLD;
 
 // Batman's form of saga legoapi/characters/core/characters.cpp
-// FUNCTION: LEGOBATMAN 0x0061f370
 void CharScenes_LevelLoad(CSWORLD *world) {
   for (i32 i = 0; i < CHARCOUNT; i++) {
     world->character_scenes[i].scene = NULL;
@@ -382,7 +349,6 @@ void NuGScnRemove(nugscn_s *scene);
 
 i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index);
 
-// FUNCTION: LEGOBATMAN 0x0061f430
 void CharScenes_AreaLoad(u8 *list, VARIPTR *buf, VARIPTR buf_end) {
   if (CharScene_Area == NULL) {
     return;
@@ -399,7 +365,6 @@ void CharScenes_AreaLoad(u8 *list, VARIPTR *buf, VARIPTR buf_end) {
 }
 
 // from saga legoapi/characters/core/characters.cpp
-// FUNCTION: LEGOBATMAN 0x0061f4f0
 NUHSPECIAL *CharScene_FindHSpecial(struct WORLDINFO_s *world_, i32 id) {
   CSWORLD *world = (CSWORLD *)world_;
   NUHSPECIAL *special;
@@ -417,7 +382,6 @@ NUHSPECIAL *CharScene_FindHSpecial(struct WORLDINFO_s *world_, i32 id) {
 }
 
 // from saga legoapi/characters/core/characters.cpp
-// FUNCTION: LEGOBATMAN 0x0061f540
 void CharScene_Draw(CSWORLD *world, i32 id, struct numtx_s *mtx,
                     struct numtx_s *reflection_mtx) {
   NUHSPECIAL *special = CharScene_FindHSpecial((struct WORLDINFO_s *)world, id);
@@ -429,7 +393,6 @@ void CharScene_Draw(CSWORLD *world, i32 id, struct numtx_s *mtx,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0061f580
 void CharScenes_LevelDump(CSWORLD *world) {
   if (world->character_scenes != NULL) {
     for (i32 i = 0; i < CHARCOUNT; i++) {
@@ -441,7 +404,6 @@ void CharScenes_LevelDump(CSWORLD *world) {
 }
 
 // from saga legoapi/characters/core/characters.cpp
-// FUNCTION: LEGOBATMAN 0x0061f5e0
 void CharScenes_AreaDump() {
   CHARSCENE *area = CharScene_Area;
   if (area == NULL)
@@ -456,7 +418,6 @@ void CharScenes_AreaDump() {
 }
 
 // from saga legoapi/menus/screens/gamemenuall.cpp
-// FUNCTION: LEGOBATMAN 0x0061f630
 void IconScenes_Init(char *path, VARIPTR *buf, VARIPTR *buf_end) {
   i32 size = CHARCOUNT * sizeof(NUGSCN *);
   NUGSCN **table = (NUGSCN **)((buf->addr + 3) & ~3);
@@ -469,7 +430,6 @@ void IconScenes_Init(char *path, VARIPTR *buf, VARIPTR *buf_end) {
 }
 
 // from saga legoapi/menus/screens/gamemenuall.cpp
-// FUNCTION: LEGOBATMAN 0x0061f690
 NUGSCN *IconScene_FindById(i32 id) {
   if (id < 0 || id >= CHARCOUNT)
     return NULL;
@@ -490,7 +450,6 @@ typedef struct GSCNIconView_s {
   u8 *extra; // 0x110, flags dword at +0x74
 } GSCNIconView;
 
-// FUNCTION: LEGOBATMAN 0x0061f6b0
 void IconScenes_Load(ICONLISTENT *list, i32 unused, VARIPTR *buf_a,
                      VARIPTR *buf_end) {
   char name[96];
@@ -535,7 +494,6 @@ void IconScenes_Load(ICONLISTENT *list, i32 unused, VARIPTR *buf_a,
 }
 
 // saga legoapi/menus/screens/gamemenuall.cpp, plus the icon special reset
-// FUNCTION: LEGOBATMAN 0x0061f890
 void IconScenes_Dump() {
   if (IconScene == NULL)
     return;
@@ -562,16 +520,11 @@ i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                       f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
                       nuhspecial_s *special, i32 rotate_order, f32 alpha);
 struct LEVELOBJECT;
-// GLOBAL: LEGOBATMAN 0x00aca8dc
 extern LEVELOBJECT *ObjTabList;
-// GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
-// GLOBAL: LEGOBATMAN 0x009631b4
 extern i32 g_unk009631b4;
-// GLOBAL: LEGOBATMAN 0x009631b8
 extern i32 g_unk009631b8;
 
-// FUNCTION: LEGOBATMAN 0x0061f8f0
 void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
                   f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
                   i32 draw_icon, NUHSPECIAL *special) {
@@ -653,7 +606,6 @@ void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
 }
 
 // from saga legoapi/characters/core/charconfig.cpp
-// FUNCTION: LEGOBATMAN 0x0061fc20
 i32 LayerFromName(GCDATA *character, char *name) {
   for (i32 i = 0; i < character->layer_count; i++) {
     if (NuStrICmp(name, character->layers[i].name) == 0)
@@ -663,7 +615,6 @@ i32 LayerFromName(GCDATA *character, char *name) {
 }
 
 // from saga legoapi/characters/core/charconfig.cpp
-// FUNCTION: LEGOBATMAN 0x0061fc90
 i32 MakeLayerList_Name(CHARACTERMODEL_s *model, i16 *output, u32 mask) {
   if (model == NULL || output == NULL)
     return 0;
@@ -697,7 +648,6 @@ i32 MakeLayerList_Name(CHARACTERMODEL_s *model, i16 *output, u32 mask) {
 
 // Batman's form of saga legoapi/characters/motion/move.cpp: one loop, every
 // test optional.
-// FUNCTION: LEGOBATMAN 0x0061fd50
 void SetMoveAndAnimateFunctions(u32 model_flag_mask, u32 model_flag_value,
                                 u32 game_flag_mask, u32 game_flag_value,
                                 i32 movement_type, void *move_function,
@@ -718,7 +668,6 @@ void SetMoveAndAnimateFunctions(u32 model_flag_mask, u32 model_flag_value,
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00aca554
 extern AREADATA *ADataList;
 
 void *CutScenePlayer_Active(void);
@@ -726,7 +675,6 @@ void *CutScenePlayer_Active(void);
 // Batman's form of saga legoapi/items/objects/gameobjects.cpp (two more
 // pass-through arguments, an area flag instead of HUB_ADATA); same as the
 // Mac's.
-// FUNCTION: LEGOBATMAN 0x0061fe10
 void GameLoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
                              VARIPTR *buf, VARIPTR *buf_end, i32 area_models,
                              i32 area, void *a, void *b) {
@@ -749,7 +697,6 @@ void GameLoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
 
 i32 Collection_Got(i32 id);
 
-// FUNCTION: LEGOBATMAN 0x0061fea0
 i32 Ability_InModelList(APICHARACTERMODELLIST_s *list, u32 ability,
                         i32 *index) {
   if (list != NULL) {
@@ -766,7 +713,6 @@ i32 Ability_InModelList(APICHARACTERMODELLIST_s *list, u32 ability,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0061ff20
 void CharVariants_Init(CHARVARIANT *variants, i32 count) {
   if (variants != NULL && count > 0) {
     CharVariants = variants;
@@ -774,7 +720,6 @@ void CharVariants_Init(CHARVARIANT *variants, i32 count) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0061ff40
 i32 CharVariant_Find(char *name) {
   if (CharVariants != NULL) {
     for (i32 i = 0; i < CharVariantCount; i++) {
@@ -786,7 +731,6 @@ i32 CharVariant_Find(char *name) {
 }
 
 // Inlined into ExtraModels_MakeList, emitted all the same.
-// FUNCTION: LEGOBATMAN 0x0061ff90
 static i32 IdInList(i32 id, i16 *list, i32 count) {
   for (i32 i = 0; i < count; i++) {
     if (list[i] == id)
@@ -796,7 +740,6 @@ static i32 IdInList(i32 id, i16 *list, i32 count) {
 }
 
 // Batman's form of the Mac's ExtraModels_MakeList.
-// FUNCTION: LEGOBATMAN 0x0061ffc0
 void ExtraModels_MakeList(APICHARACTERMODELLIST_s *models, i32 count,
                           EXTRAMODEL *extra, i16 *out, i32 max) {
   i32 n;
@@ -875,7 +818,6 @@ void NuMtlUpdate(numtl_s *mtl);
 numtl_s *NuMtlCreate(i32 count);
 
 // same as the Mac's initHose
-// FUNCTION: LEGOBATMAN 0x006200e0
 void initHose() {
   g_hoseMtl = (HOSEMTL_s *)NuMtlCreate(1);
   g_hoseMtl->r = 1.0f;
@@ -891,7 +833,6 @@ void initHose() {
 extern "C" void NuRndrCurve(f32 *points, i32 count, i32 a, f32 b, f32 c,
                             HOSEMTL_s *material, u32 colour, f32 d);
 
-// FUNCTION: LEGOBATMAN 0x00620160
 void DrawHoseEx(HOSECHARDATA_s *data, numtx_s *mtx, HOSEMTL_s *mtl, f32 width) {
   nuvec_s in[4];
   __declspec(align(16)) f32 out[4][4];
@@ -926,7 +867,6 @@ void DrawHoseEx(HOSECHARDATA_s *data, numtx_s *mtx, HOSEMTL_s *mtl, f32 width) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00620370
 void DrawHose(GameObject_s *object) {
   HOSEOBJ_s *obj = (HOSEOBJ_s *)object;
   HOSEMTL_s *mtl = g_hoseMtl;
@@ -952,7 +892,6 @@ struct CharPlayerView {
 };
 struct Unk00acad34;
 
-// FUNCTION: LEGOBATMAN 0x00620410
 void CharacterBitsAlloc(u32 *cursor) {
   *cursor = (*cursor + 3) & ~3;
   g_unk00acb840 = (u32 *)*cursor;
@@ -960,7 +899,6 @@ void CharacterBitsAlloc(u32 *cursor) {
   memset(g_unk00acb840, 0, 0x2c);
 }
 
-// FUNCTION: LEGOBATMAN 0x00620440
 char *FUN_00620440(u32 mask) {
   i32 i;
   for (i = 0; i < apicharsys->loaded_model_count; i++) {
@@ -976,7 +914,6 @@ char *FUN_00620440(u32 mask) {
 
 void Move_DEFAULT(struct GameObject_s *object);
 
-// FUNCTION: LEGOBATMAN 0x006204d0
 i32 FUN_006204d0(u32 mask, u8 *list, i32 flag) {
   i16 ids[500];
   i32 n = 0;
@@ -1009,7 +946,6 @@ i32 FUN_006204d0(u32 mask, u8 *list, i32 flag) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00620640
 i32 FUN_00620640(u32 mask, i32 want) {
   i16 ids[500];
   i32 n = 0;
@@ -1037,8 +973,6 @@ i32 FUN_00620640(u32 mask, i32 want) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00620780
 void Unk_00620780(void) {}
 
-// FUNCTION: LEGOBATMAN 0x00620790
 void Unk_00620790(void) {}

@@ -9,7 +9,6 @@
 #include "emptystring_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00657e40
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct nufpar_s NUFPAR;
@@ -80,7 +79,6 @@ void Backdrop_piece2(NUFPAR *parser);
 void Backdrop_followed_by(NUFPAR *parser);
 void Backdrop_preceeded_by(NUFPAR *parser);
 
-// GLOBAL: LEGOBATMAN 0x009673a8
 nufpcomjmp_s g_unk009673a8[13] = {
     {"obj", (void (*)(NUFPAR *))Backdrop_piece},
     {"velx", (void (*)(NUFPAR *))Backdrop_velx},
@@ -96,7 +94,6 @@ nufpcomjmp_s g_unk009673a8[13] = {
     {"deletedist", (void (*)(NUFPAR *))Backdrop_deletedist},
     {0, 0},
 };
-// GLOBAL: LEGOBATMAN 0x00967410
 nufpcomjmp_s g_unk00967410[4] = {
     {"obj", (void (*)(NUFPAR *))Backdrop_piece2},
     {"followed_by", (void (*)(NUFPAR *))Backdrop_followed_by},
@@ -104,12 +101,9 @@ nufpcomjmp_s g_unk00967410[4] = {
     {0, 0},
 };
 // The backdrop piece being configured.
-// GLOBAL: LEGOBATMAN 0x00ad1bfc
 BACKDROP_s *g_unk00ad1bfc = 0;
 // The piece being configured.
-// GLOBAL: LEGOBATMAN 0x00ad1c00
 static BDPIECE_s *g_unk00ad1c00 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad1c04
 BDWORLD_s *g_unk00ad1c04 = 0;
 
 i32 NuFParGetWord(NUFPAR *parser);
@@ -120,7 +114,6 @@ i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 
 union variptr_u;
 
-// FUNCTION: LEGOBATMAN 0x00657e60
 // only the g_unk00ad1c00 store is scheduled earlier than the original
 void Backdrop_piece(NUFPAR *parser) {
   if (NuFParGetWord(parser) && g_unk00ad1bfc != 0) {
@@ -132,7 +125,6 @@ void Backdrop_piece(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00657ed0
 void Backdrop_piece2(NUFPAR *parser) {
   if (NuFParGetWord(parser) && g_unk00ad1bfc != 0) {
     g_unk00ad1c00 = 0;
@@ -146,7 +138,6 @@ void Backdrop_piece2(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00657f60
 void Backdrop_followed_by(NUFPAR *parser) {
   if (NuFParGetWord(parser) && g_unk00ad1bfc != 0 && g_unk00ad1c00 != 0 &&
       g_unk00ad1c00->followed_count < 10) {
@@ -162,7 +153,6 @@ void Backdrop_followed_by(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00658000
 void Backdrop_preceeded_by(NUFPAR *parser) {
   if (NuFParGetWord(parser) && g_unk00ad1bfc != 0 && g_unk00ad1c00 != 0 &&
       g_unk00ad1c00->preceeded_count < 10) {
@@ -178,62 +168,50 @@ void Backdrop_preceeded_by(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006580a0
 void Backdrop_velx(NUFPAR *parser) {
   g_unk00ad1bfc->velx = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x006580c0
 void Backdrop_vely(NUFPAR *parser) {
   g_unk00ad1bfc->vely = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x006580e0
 void Backdrop_velz(NUFPAR *parser) {
   g_unk00ad1bfc->velz = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00658100
 void Backdrop_posx(NUFPAR *parser) {
   g_unk00ad1bfc->posx = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00658120
 void Backdrop_posy(NUFPAR *parser) {
   g_unk00ad1bfc->posy = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00658140
 void Backdrop_posz(NUFPAR *parser) {
   g_unk00ad1bfc->posz = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00658160
 void Backdrop_sizex(NUFPAR *parser) {
   g_unk00ad1bfc->sizex = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00658180
 void Backdrop_sizey(NUFPAR *parser) {
   g_unk00ad1bfc->sizey = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x006581a0
 void Backdrop_sizez(NUFPAR *parser) {
   g_unk00ad1bfc->sizez = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x006581c0
 void Backdrop_useBB(NUFPAR *parser) {
   g_unk00ad1bfc->use_bb = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x006581e0
 void Backdrop_deletedist(NUFPAR *parser) {
   g_unk00ad1bfc->delete_dist = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00658200
 i32 BackdropIsCurrentPlatform(NUFPAR *parser) {
   i32 n = 0;
   while (NuFParGetWord(parser) != 0) {
@@ -253,7 +231,6 @@ void NuFParPopCom(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
-// FUNCTION: LEGOBATMAN 0x00658260
 void BackdropSys_Configure(BDWORLD_s *world, char *config) {
   world->backdrop_sys = 0;
   if (world->current_gscn == 0) {
@@ -326,7 +303,6 @@ extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 extern "C" void *memset(void *dest, int c, unsigned int n);
 #pragma intrinsic(memset)
 
-// FUNCTION: LEGOBATMAN 0x00658490
 void Backdrop_initLists(u8 *obj) {
   if (obj != 0) {
     NULISTHDR *list = (NULISTHDR *)(obj + 0x3160);
@@ -366,11 +342,9 @@ struct BDNODE_s {
   f32 m[16];            // 0x10, translation at m[12..14] = 0x40..0x48
 };
 
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
 // Scroll axis/direction of the system: 0/1 = +-x, 2/3 = +-y, 4/5 = +-z.
-// FUNCTION: LEGOBATMAN 0x006584f0
 static BDNODE_s *FUN_006584f0(BACKDROP_s *bd, BDSYS_s *sys) {
   BDPIECE_s *next = 0;
   if (bd->piece_count == 0) {
@@ -487,7 +461,6 @@ static BDNODE_s *FUN_006584f0(BACKDROP_s *bd, BDSYS_s *sys) {
   return node;
 }
 
-// FUNCTION: LEGOBATMAN 0x00658950
 static void FUN_00658950(BDSYS_s *sys, BDNODE_s *node) {
   if (sys != 0 && node != 0) {
     NuListRemove((NULISTHDR *)((u8 *)node->backdrop + 0x4b0),
@@ -504,7 +477,6 @@ struct BDSCROLL_s {
   f32 posx, posy, posz;
 };
 
-// FUNCTION: LEGOBATMAN 0x00658990
 void FUN_00658990(BDSYS_s *sys) {
   if (sys == 0) {
     return;
@@ -610,7 +582,6 @@ void FUN_00658990(BDSYS_s *sys) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00658dc0
 void Unk00658dc0(u8 *obj) {
   if (obj) {
     for (i32 i = 0; i < *(i32 *)(obj + 0x3168); i++) {
@@ -623,5 +594,4 @@ void Unk00658dc0(u8 *obj) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00658e30
 void FUN_00658e30(void) {}

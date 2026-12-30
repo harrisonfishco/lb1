@@ -19,17 +19,11 @@
 struct nuhspecial_s;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x005a3aa0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005a3b40
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005a3b50
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x005a3b70
 static void NuPrim2DAddCLR(u32 c);
-// FUNCTION: LEGOBATMAN 0x005a3be0
 static void NuPrimPushCoordSystemInline(i32 cs);
-// FUNCTION: LEGOBATMAN 0x005a3bf0
 static void NuPrimPopCoordSystemInline(void);
 
 #include "../nu2api/nu3d/nucamera.h"
@@ -60,139 +54,73 @@ struct FADEMTL_s {
   u16 sort_priority;
 };
 
-// GLOBAL: LEGOBATMAN 0x0095f834
 i32 g_unk0095f834 = 1;
-// GLOBAL: LEGOBATMAN 0x0095f838
 f32 g_backdropColourBlend = 24.0f;
-// GLOBAL: LEGOBATMAN 0x0095f83c
 f32 g_unk0095f83c = 24.0f;
-// GLOBAL: LEGOBATMAN 0x0095f840
 static f32 GameFogDefaultFStop = 22.0f;
-// GLOBAL: LEGOBATMAN 0x0095f844
 extern "C" extern "C" f32 ScreenPauseFadeSpeed = 2.0f;
-// GLOBAL: LEGOBATMAN 0x0095f84c
 i32 g_unk0095f84c = 1; // clear_screen_onstill
-// GLOBAL: LEGOBATMAN 0x0095f8f0
 Fade g_unk0095f8f0;
-// GLOBAL: LEGOBATMAN 0x0095f8f8
 BlackWipe g_unk0095f8f8;
-// GLOBAL: LEGOBATMAN 0x0095f900
 StillScreenWipe g_unk0095f900;
-// GLOBAL: LEGOBATMAN 0x0095f908
 StillScreen g_unk0095f908;
-// GLOBAL: LEGOBATMAN 0x0095f910
 SpinWipe g_unk0095f910;
-// GLOBAL: LEGOBATMAN 0x0095f918
 CrossFade g_unk0095f918;
-// GLOBAL: LEGOBATMAN 0x0095f920
 BlackCrossFade g_unk0095f920;
-// GLOBAL: LEGOBATMAN 0x0095f9f8
 i32 g_unk0095f9f8 = 10240; // screen rect width
-// GLOBAL: LEGOBATMAN 0x0095f9fc
-i32 g_unk0095f9fc = 3584; // screen rect height
-// GLOBAL: LEGOBATMAN 0x00a97bc0
+i32 g_unk0095f9fc = 3584;  // screen rect height
 nuhspecial_s RenderBackdropSpecials[4] = {0};
-// GLOBAL: LEGOBATMAN 0x00a97bf0
 f32 GameFogTime = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a97bf4
 void *GameFogSet = 0;
-// GLOBAL: LEGOBATMAN 0x00a97bf8
 f32 GameFogDuration = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a97bfc
 static numtl_s *pause_rndr_mtl = 0;
-// GLOBAL: LEGOBATMAN 0x00a97c00
 GameFog_unk GameFogOld = {0};
-// GLOBAL: LEGOBATMAN 0x00a97c40
 f32 dof_fstop = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a97c44
 i32 GameFogSnap = 0;
-// GLOBAL: LEGOBATMAN 0x00a97c48
 nuhspecial_s FadeLoop_ObjHSpecial = {0};
-// GLOBAL: LEGOBATMAN 0x00a97c54
 f32 MainRenderTime = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a97c58
 f32 MainRenderTargetTime = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a97c60
 static GameFog_unk GameFogNew = {0};
-// GLOBAL: LEGOBATMAN 0x00a97ca0
 GameFog_unk GameFog = {0};
-// GLOBAL: LEGOBATMAN 0x00a97ce0
 i32 back_rgba[2] = {0};
-// GLOBAL: LEGOBATMAN 0x00a97ce8
 FADEMTL_s *g_unk00a97ce8 = 0;
-// GLOBAL: LEGOBATMAN 0x00a97cec
 FADEMTL_s *g_unk00a97cec = 0;
-// GLOBAL: LEGOBATMAN 0x00a97cf0
 numtl_s *g_unk00a97cf0 = 0;
-// GLOBAL: LEGOBATMAN 0x00a97cf4
 struct nugscn_s *FadeLoop_ObjScene = 0;
-// GLOBAL: LEGOBATMAN 0x00a97cf8
 nugscn_s *backdrop_scene = 0;
-// GLOBAL: LEGOBATMAN 0x00a97cfc
 f32 g_backdropColourTarget0 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a97d00
 f32 g_backdropColourTarget1 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a97d04
 f32 g_backdropColourTarget2 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a97d08
 f32 g_backdropColourTarget3 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a97d0c
 f32 g_backdropColourTarget4 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a97d10
 f32 g_unk00a97d10 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a97d14
 f32 g_unk00a97d14 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a97d18
 f32 g_unk00a97d18 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a97d1c
 f32 g_unk00a97d1c = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a97d20
 f32 g_unk00a97d20 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a97d24
 f32 g_unk00a97d24 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a97d28
 i32 g_unk00a97d28 = 0;
-// GLOBAL: LEGOBATMAN 0x00a97d2c
 u8 ScreenGrabNeeded = 0;
-// GLOBAL: LEGOBATMAN 0x00a97d30
 i32 screendump = 0;
-// GLOBAL: LEGOBATMAN 0x00a97d34
 i32 g_unk00a97d34 = 0;
-// GLOBAL: LEGOBATMAN 0x00a97d3c
 i32 g_unk00a97d3c = 0;
-// GLOBAL: LEGOBATMAN 0x00a97d48
 void *g_unk00a97d48 = 0;
-// GLOBAL: LEGOBATMAN 0x00a97d4c
 f32 g_unk00a97d4c = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a97d54
 i32 g_unk00a97d54 = 0; // old_pause_state
-// GLOBAL: LEGOBATMAN 0x00a97d58
 i32 g_unk00a97d58 = 0;
-// GLOBAL: LEGOBATMAN 0x00a97d5c
 i32 g_unk00a97d5c = 0; // LevelCompletionFallbackFlagPC
-// GLOBAL: LEGOBATMAN 0x00a97d60
 f32 pause_fade = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a97d64
 i32 g_unk00a97d64 = 0;
 // screendump
-// GLOBAL: LEGOBATMAN 0x00a97d68
 i32 (*g_unk00a97d68)(void) = 0; // PauseRenderOffFn
-// GLOBAL: LEGOBATMAN 0x00a97d6c
 FadeSystem FadeSys;
-// GLOBAL: LEGOBATMAN 0x00a97da4
 static i32 g_unk00a97da4 = 0;
-// GLOBAL: LEGOBATMAN 0x00a97da8
 static i32 g_unk00a97da8 = 0;
-// GLOBAL: LEGOBATMAN 0x00a97dac
 i32 g_unk00a97dac = 0;
-// GLOBAL: LEGOBATMAN 0x00a97db0
 i32 g_unk00a97db0 = 0; // screen rect x
-// GLOBAL: LEGOBATMAN 0x00a97db4
 i32 g_unk00a97db4 = 0; // screen rect y
 
-// GLOBAL: LEGOBATMAN 0x0095f628
 extern i32 g_unk0095f628;
-// GLOBAL: LEGOBATMAN 0x0095f62c
 extern i32 g_unk0095f62c;
 
 struct numtl_s;
@@ -200,92 +128,52 @@ struct numtl_s;
 // Fade class inline members (fade_unk.h), emitted here in class order: ctor,
 // dtor, GetFadeType, scalar deleting dtor.
 
-// FUNCTION: LEGOBATMAN 0x005a3c10
 FadeBase::FadeBase() : info(NULL) {}
 
-// FUNCTION: LEGOBATMAN 0x005a3c20
 FadeBase::~FadeBase() {}
 
-// SYNTHETIC: LEGOBATMAN 0x005a3c30 FadeBase::`scalar deleting destructor'
-
-// FUNCTION: LEGOBATMAN 0x005a3c50
 Fade::Fade() {}
 
-// FUNCTION: LEGOBATMAN 0x005a3c60
 Fade::~Fade() {}
 
-// FUNCTION: LEGOBATMAN 0x005a3c70
 i32 Fade::GetFadeType() const { return 0; }
 
-// SYNTHETIC: LEGOBATMAN 0x005a3c80 Fade::`scalar deleting destructor'
-
-// FUNCTION: LEGOBATMAN 0x005a3ca0
 BlackWipe::BlackWipe() {}
 
-// FUNCTION: LEGOBATMAN 0x005a3cb0
 BlackWipe::~BlackWipe() {}
 
-// FUNCTION: LEGOBATMAN 0x005a3cc0
 i32 BlackWipe::GetFadeType() const { return 1; }
 
-// SYNTHETIC: LEGOBATMAN 0x005a3cd0 BlackWipe::`scalar deleting destructor'
-
-// FUNCTION: LEGOBATMAN 0x005a3cf0
 StillScreenWipe::StillScreenWipe() {}
 
-// FUNCTION: LEGOBATMAN 0x005a3d00
 StillScreenWipe::~StillScreenWipe() {}
 
-// FUNCTION: LEGOBATMAN 0x005a3d10
 i32 StillScreenWipe::GetFadeType() const { return 2; }
 
-// SYNTHETIC: LEGOBATMAN 0x005a3d20 StillScreenWipe::`scalar deleting destructor'
-
-// FUNCTION: LEGOBATMAN 0x005a3d40
 CrossFade::CrossFade() {}
 
-// FUNCTION: LEGOBATMAN 0x005a3d50
 CrossFade::~CrossFade() {}
 
-// FUNCTION: LEGOBATMAN 0x005a3d60
 i32 CrossFade::GetFadeType() const { return 5; }
 
-// SYNTHETIC: LEGOBATMAN 0x005a3d70 CrossFade::`scalar deleting destructor'
-
-// FUNCTION: LEGOBATMAN 0x005a3d90
 BlackCrossFade::BlackCrossFade() {}
 
-// FUNCTION: LEGOBATMAN 0x005a3da0
 BlackCrossFade::~BlackCrossFade() {}
 
-// FUNCTION: LEGOBATMAN 0x005a3db0
 i32 BlackCrossFade::GetFadeType() const { return 6; }
 
-// SYNTHETIC: LEGOBATMAN 0x005a3dc0 BlackCrossFade::`scalar deleting destructor'
-
-// FUNCTION: LEGOBATMAN 0x005a3de0
 SpinWipe::SpinWipe() {}
 
-// FUNCTION: LEGOBATMAN 0x005a3df0
 SpinWipe::~SpinWipe() {}
 
-// FUNCTION: LEGOBATMAN 0x005a3e00
 i32 SpinWipe::GetFadeType() const { return 4; }
 
-// SYNTHETIC: LEGOBATMAN 0x005a3e10 SpinWipe::`scalar deleting destructor'
-
-// FUNCTION: LEGOBATMAN 0x005a3e30
 StillScreen::StillScreen() {}
 
-// FUNCTION: LEGOBATMAN 0x005a3e40
 StillScreen::~StillScreen() {}
 
-// FUNCTION: LEGOBATMAN 0x005a3e50
 i32 StillScreen::GetFadeType() const { return 3; }
 
-// SYNTHETIC: LEGOBATMAN 0x005a3e60 StillScreen::`scalar deleting destructor'
-
-// GLOBAL: LEGOBATMAN 0x00a95dc0
 NuMusic music_man;
 
 i32 NuRndrBeginScene(i32 flags);
@@ -305,19 +193,15 @@ struct Unk_005a3e80_s {
   Unk_005a3e80_s *Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x005a3e80
 Unk_005a3e80_s *Unk_005a3e80_s::Get() { return this; }
 
-// FUNCTION: LEGOBATMAN 0x005a3e90
 void Unk_005a3e90(void) {}
 
-// FUNCTION: LEGOBATMAN 0x005a3ea0
 void Unk_005a3ea0(void) {}
 
 int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 unused);
 
 // from saga-pc legoapi/screen.cpp
-// FUNCTION: LEGOBATMAN 0x005a3eb0
 void FadeLoop_SetObj(struct nugscn_s *scene, char *name) {
   FadeLoop_ObjScene = scene;
   if (scene != NULL &&
@@ -326,11 +210,9 @@ void FadeLoop_SetObj(struct nugscn_s *scene, char *name) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a3ee0
 i32 Unk_005a3ee0(void) { return FadeLoop_ObjScene != 0; }
 
 // from saga-pc legoapi/screen.cpp
-// FUNCTION: LEGOBATMAN 0x005a3ef0
 void FadeLoop_DrawObj(float alpha) {
   if (FadeLoop_ObjScene != NULL && NuSpecialExistsFn(&FadeLoop_ObjHSpecial)) {
     NUVEC scale = {0.125f, 0.125f, 0.125f};
@@ -345,7 +227,6 @@ void NuGScnUpdate(void *scene, f32 delta);
 numtl_s *NuMtlCreate(i32 count);
 void NuMtlUpdate(numtl_s *);
 
-// FUNCTION: LEGOBATMAN 0x005a3f60
 extern "C" void CreateFadeMaterials(void) {
   g_unk00a97ce8 = (FADEMTL_s *)NuMtlCreate(1);
   g_unk00a97ce8->b14 = 3;
@@ -381,7 +262,6 @@ extern "C" void CreateFadeMaterials(void) {
   NuMtlUpdate((numtl_s *)g_unk00a97cf0);
 }
 
-// FUNCTION: LEGOBATMAN 0x005a4140
 void BackDrop_ClearColourTargets(void) {
   g_backdropColourTarget0 = 0.0f;
   g_backdropColourTarget1 = 0.0f;
@@ -391,7 +271,6 @@ void BackDrop_ClearColourTargets(void) {
   g_backdropColourBlend = 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a4170
 void BackDrop_ResetColours(void) {
   g_unk00a97d10 = 0.0f;
   g_unk00a97d14 = 0.0f;
@@ -423,7 +302,6 @@ f32 SeekLinearF(f32 current, f32 target, f32 step);
 #define RenderBackdropTargetBottomR g_backdropColourTarget3
 #define RenderBackdropTargetBottomG g_backdropColourTarget4
 #define RenderBackdropTargetBottomB g_backdropColourBlend
-// FUNCTION: LEGOBATMAN 0x005a41d0
 // from saga-pc legoapi/screen.cpp
 void BackDrop_UpdateColours(i32 instant) {
   if (RenderBackdropBlack) {
@@ -480,7 +358,6 @@ void BackDrop_UpdateColours(i32 instant) {
 }
 extern "C" NUGSCN *NuGScnRead(VARIPTR *buf, VARIPTR buf_end, char *path);
 
-// FUNCTION: LEGOBATMAN 0x005a4410
 void BackDrop_Init(char *path, VARIPTR *buffer, VARIPTR *end) {
   NUGSCN *scene = (NUGSCN *)backdrop_scene;
   if (scene == NULL) {
@@ -502,7 +379,6 @@ void BackDrop_Init(char *path, VARIPTR *buffer, VARIPTR *end) {
 }
 
 // from saga-pc legoapi/screen.cpp
-// FUNCTION: LEGOBATMAN 0x005a44b0
 void BackDrop_Update(f32 dt) {
   if (backdrop_scene != NULL) {
     NuGScnUpdate(backdrop_scene, (f32)(dt * 60.0));
@@ -512,7 +388,6 @@ void BackDrop_Update(f32 dt) {
 void NuGScnRemove(nugscn_s *);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
-// FUNCTION: LEGOBATMAN 0x005a44e0
 void BackDrop_Draw(f32 alpha, i32 flag) {
   if (backdrop_scene != 0) {
     if (flag == 0 && (*(void (*(*))(f32 *))&g_unk00a97d48) != NULL) {
@@ -541,7 +416,6 @@ void BackDrop_Draw(f32 alpha, i32 flag) {
 }
 
 // from saga-pc legoapi/screen.cpp
-// FUNCTION: LEGOBATMAN 0x005a4600
 void BackDrop_Dump(void) {
   if (backdrop_scene != NULL) {
     NuGScnRemove((nugscn_s *)backdrop_scene);
@@ -568,7 +442,6 @@ struct Unk005a4620Obj {
 int NuSpecialFindSubstr(nugscn_s *scene, nuhspecial_s *dest, char *pattern,
                         int capacity, int flags);
 
-// FUNCTION: LEGOBATMAN 0x005a4620
 void Unk_LoadSpecials(Unk005a4620Obj *obj, i32 arg) {
   i32 buf[0xc0];
   if (obj->specials == 0) {
@@ -586,7 +459,6 @@ void Unk_LoadSpecials(Unk005a4620Obj *obj, i32 arg) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a46b0
 void HideAllSpecials(Unk005a46b0Obj *obj) {
   if (obj->specials != 0) {
     for (i32 i = 0; i < obj->count; i++) {
@@ -599,7 +471,6 @@ void FUN_00409140(void);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
-// FUNCTION: LEGOBATMAN 0x005a4700
 void FUN_005a4700(char *obj) {
   if (*(char **)(obj + 0x53bc) != 0) {
     f32 saved = GameFog.density;
@@ -624,7 +495,6 @@ void FUN_005a4700(char *obj) {
 
 extern struct nucamera_s *pNuCam;
 
-// FUNCTION: LEGOBATMAN 0x005a4780
 void FUN_005a4780(nuhspecial_s *sp) {
   numtx_s mtx;
   nuvec_s scale;
@@ -646,7 +516,6 @@ void FUN_005a4780(nuhspecial_s *sp) {
 }
 
 // from saga-pc legoapi/screen.cpp
-// FUNCTION: LEGOBATMAN 0x005a4820
 void GameFog_Reset(void) {
   GameFogSnap = 1;
   GameFogDuration = 0.0f;
@@ -680,14 +549,11 @@ struct RtlLightView;
 RtlLightView *rtlFindNearestLight(char *base, NUVEC *pos);
 struct Unk5a5330Flags;
 struct CutStopInfo_unk;
-// GLOBAL: LEGOBATMAN 0x00acb71c
 extern CutStopInfo_unk *g_unk00acb71c; // CutStopInfo
-// GLOBAL: LEGOBATMAN 0x00acb714
 extern i32 CUTSTOPGAME;
 extern struct nucamera_s *pNuCam;
 
 // from saga-pc legoapi/screen.cpp
-// FUNCTION: LEGOBATMAN 0x005a4850
 void GameFog_Update(FogWorld_unk *world) {
   FogSet_unk *previous = (FogSet_unk *)GameFogSet;
   FogSet_unk *fog;
@@ -861,18 +727,13 @@ struct WorldLevel_unk {
   LEVELDATA_s *current_level; // 0x12c
   WorldArea_unk *area;        // 0x130
 };
-// GLOBAL: LEGOBATMAN 0x00960894
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x00aca8a8
 extern LEVELDATA_s *TITLES_LDATA; // TITLES_LDATA
-// GLOBAL: LEGOBATMAN 0x00aca8bc
 extern LEVELDATA_s *STATUS_LDATA;
-// GLOBAL: LEGOBATMAN 0x00aca8c0
 extern LEVELDATA_s *CREDITS_LDATA;
 
 // from saga-pc legoapi/screen.cpp
-// FUNCTION: LEGOBATMAN 0x005a4de0
 void GameDisplaySettings(LEVEL_DISPLAY_unk *display, i32 *colours) {
   CutStopInfo_unk *cut = (CutStopInfo_unk *)(Unk5a5330Flags *)g_unk00acb71c;
   if (cut != NULL && cut->camera_near_clip != 0.0f)
@@ -926,16 +787,13 @@ void GameDisplaySettings(LEVEL_DISPLAY_unk *display, i32 *colours) {
                (r[1] & 0xff);
 }
 
-// GLOBAL: LEGOBATMAN 0x00ad7555
 extern u8 CutSceneCameraCTRL;
-// GLOBAL: LEGOBATMAN 0x00ad755c
 extern f32 cutscenecam_focalLength;
 f32 NuCameraFocalLenToFOV(f32 focal_length);
 void SetUnk0099efec(f32 a, f32 b);
 
 #define CAMF(o) (((f32 *)pNuCam)[(o) / 4])
 // from saga-pc legoapi/screen.cpp (WidescreenCode)
-// FUNCTION: LEGOBATMAN 0x005a5020
 void FUN_005a5020(i32 widescreen) {
   if (widescreen != 0) {
     f32 ratio = 1.3333334f;
@@ -1002,7 +860,6 @@ void FUN_005a5020(i32 widescreen) {
 #undef CAMF
 
 // from saga-pc legoapi/screen.cpp
-// FUNCTION: LEGOBATMAN 0x005a51e0
 void KeepPointOnScreen(NUVEC *position, NUVEC *velocity) {
   if ((f64)position->x < (f64)-0.85f) {
     position->x = -0.85f;
@@ -1030,7 +887,6 @@ void KeepPointOnScreen(NUVEC *position, NUVEC *velocity) {
 
 extern i32 g_unk00acb7e8;
 
-// FUNCTION: LEGOBATMAN 0x005a5280
 void FUN_005a5280(void) {
   f32 target;
   if (g_unk00acb7e8 != 0) {
@@ -1077,7 +933,6 @@ extern WORLDINFO_s *WORLD;
 void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
 void FUN_0061ce10(void *p);
 
-// FUNCTION: LEGOBATMAN 0x005a5330
 void FUN_005a5330(i32 widescreen) {
   f32 border_scale;
   i32 height;
@@ -1112,7 +967,6 @@ void FUN_005a5330(i32 widescreen) {
   NuRndrEndScene();
 }
 
-// FUNCTION: LEGOBATMAN 0x005a5470
 void FUN_005a5470(i32 a, i32 b) {
   g_unk00a97d58 = ((i32 (*)(i32, i32))FUN_007284b0)(a, b);
   i32 plane = NuMtlSetCurrentRenderPlane(0x14);
@@ -1139,7 +993,6 @@ struct PauseFadeView {
   f32 fade;
 };
 extern "C" i32 FUN_0073c990(f32 v);
-// FUNCTION: LEGOBATMAN 0x005a5510
 // from saga-pc legoapi/screen.cpp
 extern "C" void DrawPauseScreenWipe(void) {
   i32 x;
@@ -1214,13 +1067,9 @@ extern "C" void DrawPauseScreenWipe(void) {
                   pause_rndr_mtl);
   NuRndrEndScene();
 }
-// GLOBAL: LEGOBATMAN 0x009a1e40
 extern i32 PS2_VREZ_W;
-// GLOBAL: LEGOBATMAN 0x009a1e44
 extern i32 PS2_VREZ_H;
-// GLOBAL: LEGOBATMAN 0x029f3f74
 extern i32 PS2_REZ_W;
-// GLOBAL: LEGOBATMAN 0x029f3f78
 extern i32 PS2_REZ_H;
 struct PrimMtl;
 void FUN_006f5b20(u32 a, u32 b, PrimMtl *c);
@@ -1228,10 +1077,8 @@ void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
 void SetUnk029f2d88(i32 v);
 
-// FUNCTION: LEGOBATMAN 0x005a57c0
 void Unk_005a57c0(void) {}
 
-// FUNCTION: LEGOBATMAN 0x005a57d0
 void FUN_005a57d0(void) {
   if (g_unk00a97d64 != 0) {
     NuRndrBeginScene(1);
@@ -1267,13 +1114,10 @@ void FUN_005a57d0(void) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a5990
 void NeedScreenGrab(i32 needed) { ScreenGrabNeeded = needed != 0; }
 
-// FUNCTION: LEGOBATMAN 0x005a59a0
 u8 IsScreenGrabNeeded(void) { return ScreenGrabNeeded; }
 
-// FUNCTION: LEGOBATMAN 0x005a59b0
 void DrawStillScreen(i32 clear) {
   NuRndrBeginScene(1);
   NuVpGetCurrentViewport();
@@ -1304,11 +1148,9 @@ extern i32 NetPaused;
 
 extern i32 editor_active;
 
-// FUNCTION: LEGOBATMAN 0x005a5ab0
 numtl_s *GetPauseRndrMtl(void) { return pause_rndr_mtl; }
 
 // from saga-pc legoapi/screen.cpp
-// FUNCTION: LEGOBATMAN 0x005a5ac0
 extern "C" void DrawPauseFade(void) {
   if (editor_active != 0 || screendump != 0) {
     return;
@@ -1332,32 +1174,22 @@ extern struct nucamera_s *pNuCam;
 struct FadeMtlOpaque;
 void NuRndrGradRect2di(i32 x, i32 y, i32 w, i32 h, u32 *colours, void *mtl);
 
-// GLOBAL: LEGOBATMAN 0x00ab05a4
 struct USEFULMTL_s;
 extern USEFULMTL_s *SolidMtl;
-// GLOBAL: LEGOBATMAN 0x00ab093c
-extern i32 Paused; // Paused
-// GLOBAL: LEGOBATMAN 0x00ab0950
+extern i32 Paused;   // Paused
 extern i32 GAMEDEMO; // GAMEDEMO
-// GLOBAL: LEGOBATMAN 0x00ab39e0
 extern i32 g_unk00ab39e0;
-// GLOBAL: LEGOBATMAN 0x00acafd0
 extern i32 g_unk00acafd0;
-// GLOBAL: LEGOBATMAN 0x00acb7a4
 extern i32 g_unk00acb7a4;
-// GLOBAL: LEGOBATMAN 0x00aca89c
-extern LEVELDATA *NewLData; // NewLData
-// GLOBAL: LEGOBATMAN 0x00aca898
+extern LEVELDATA *NewLData;    // NewLData
 extern LEVELDATA_s *LastLData; // LastLData
 
-// FUNCTION: LEGOBATMAN 0x005a5b40
 void Unk_005a5b40(void) {
   Paused = 0;
   g_unk00a97d54 = 0;
 }
 
 // from saga-pc legoapi/screen.cpp
-// FUNCTION: LEGOBATMAN 0x005a5b50
 extern "C" void HandleStillRender(void) {
   if (g_unk00a97d34 != 0 && FadeSys.current == -1) {
     NuRndrBeginScene(1);
@@ -1428,7 +1260,6 @@ extern "C" void HandleStillRender(void) {
   g_unk0095f84c = 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a5dc0
 extern "C" void DrawFadeScreenWipe(void) {
   i32 x = 0;
   i32 y = 0;
@@ -1543,7 +1374,6 @@ extern "C" void DrawFadeScreenWipe(void) {
 }
 
 // from saga-pc legoapi/screen.cpp
-// FUNCTION: LEGOBATMAN 0x005a5fb0
 extern "C" void NoRender(void) {
   pNuCam->mtx = numtx_identity;
   NuCameraSet((i32)pNuCam);
@@ -1562,7 +1392,6 @@ extern NUMTX numtx_identity;
 void NuFrameBegin(void);
 f32 NuFrameEnd(void);
 
-// FUNCTION: LEGOBATMAN 0x005a6050
 void FinishLoop(i32 frames) {
   if (g_unk0095f834 == 0) {
     return;
@@ -1598,7 +1427,6 @@ void FinishLoop(i32 frames) {
   } while (--frames > 0);
 }
 
-// GLOBAL: LEGOBATMAN 0x00a95fe4
 extern f32 g_unk00a95fe4; // DEFAULTFRAMETIME
 void SetQFont2D();
 extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
@@ -1607,7 +1435,6 @@ extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
 float SeekLinearF(float current, float target, float step);
 
 // from saga-pc legoapi/screen.cpp (FadeLoop)
-// FUNCTION: LEGOBATMAN 0x005a6150
 void FadeLoop(char *text, i32 direction, f32 duration, void (*draw)(f32)) {
   f32 alpha;
   f32 target;
@@ -1645,8 +1472,6 @@ void FadeLoop(char *text, i32 direction, f32 duration, void (*draw)(f32)) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a63a0
 void Unk_005a63a0(void) {}
 
-// FUNCTION: LEGOBATMAN 0x005a63b0
 void Unk_005a63b0(char *unused) {}

@@ -64,7 +64,6 @@
                        modules */
 
 /* side effect: changes *lsp to cosines of lsp */
-// FUNCTION: LEGOBATMAN 0x005570a0
 void vorbis_lsp_to_curve(float *curve,int *map,int n,int ln,float *lsp,int m,
 			    float amp,float ampoffset){
   int i;
@@ -285,7 +284,6 @@ void vorbis_lsp_to_curve(float *curve,int *map,int n,int ln,float *lsp,int m,
 #endif
 #endif
 
-// FUNCTION: LEGOBATMAN 0x00557320
 static void cheby(float *g, int ord) {
   int i, j;
 
@@ -298,7 +296,6 @@ static void cheby(float *g, int ord) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005573f0
 static int comp(const void *a,const void *b){
   return (*(float *)a<*(float *)b)-(*(float *)a>*(float *)b);
 }
@@ -311,7 +308,6 @@ static int comp(const void *a,const void *b){
    afford to fail) */
 
 #define EPSILON 10e-7
-// FUNCTION: LEGOBATMAN 0x00557430
 static int Laguerre_With_Deflation(float *a,int ord,float *r){
   int i,m;
   double lastdelta=0.f;
@@ -367,7 +363,6 @@ static int Laguerre_With_Deflation(float *a,int ord,float *r){
 }
 
 /* for spit-and-polish only */
-// FUNCTION: LEGOBATMAN 0x00557710
 static int Newton_Raphson(float *a,int ord,float *r){
   int i, k, count=0;
   double error=1.f;
@@ -406,7 +401,6 @@ static int Newton_Raphson(float *a,int ord,float *r){
 }
 
 /* Convert lpc coefficients to lsp coefficients */
-// FUNCTION: LEGOBATMAN 0x005578d0
 int vorbis_lpc_to_lsp(float *lpc,float *lsp,int m){
   int order2=(m+1)>>1;
   int g1_order,g2_order;
@@ -460,8 +454,6 @@ int vorbis_lpc_to_lsp(float *lpc,float *lsp,int m){
   return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x00557cf0
 void Unk_00557cf0(void) {}
 
-// FUNCTION: LEGOBATMAN 0x00557d00
 void Unk_00557d00(const char *fmt, ...) {}

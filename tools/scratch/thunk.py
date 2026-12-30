@@ -1,10 +1,10 @@
 import os
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import pefile,struct,re,glob,sys
+import csv,pefile,struct,re,sys
 pe=pefile.PE(ROOT+'/orig/LEGOBatman.exe');img=pe.get_memory_mapped_image()
 done={}
-for f in glob.glob(ROOT+'/src/**/*.c*',recursive=True):
-    for m in re.finditer(r'//\s*(?:FUNCTION|STUB):\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)\n(?:\s*//.*\n)*\s*[^\n(]*?(\w+)\(',open(f).read()): done[int(m.group(1),16)]=m.group(2)
+for r in csv.DictReader(open(ROOT+'/config/symbols.csv')):
+    if r['size'] and r['address']: done[int(r['address'],16)]=r['symbol'].rpartition(':')[2].lstrip('?_').split('@')[0]
 macnames=set()
 for l in open(ROOT+'/tools/symbols/mac-1.0.1.nm'):
     p=l.split()

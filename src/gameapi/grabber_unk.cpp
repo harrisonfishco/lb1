@@ -9,7 +9,6 @@
 #include "gameapi_types.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00600790
 static f32 NuSinApprox(i32 angle);
 
 struct GRABBERSYS_s {
@@ -135,9 +134,7 @@ void Grab_swapblowup(NUFPAR *parser);
 void Grab_sfx(NUFPAR *parser);
 void Grab_drop_when_disabled(NUFPAR *parser);
 
-// GLOBAL: LEGOBATMAN 0x00962c44
 f32 g_unk00962c44 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00962c48
 nufpcomjmp_s g_unk00962c48[25] = {
     {"radius", (void (*)(NUFPAR *))Grab_radius},
     {"speed", (void (*)(NUFPAR *))Grab_speed},
@@ -165,25 +162,17 @@ nufpcomjmp_s g_unk00962c48[25] = {
     {"drop_when_disabled", (void (*)(NUFPAR *))Grab_drop_when_disabled},
     {0, 0},
 };
-// GLOBAL: LEGOBATMAN 0x00962db0
 static f32 g_unk00962db0 = 0.5f;
-// GLOBAL: LEGOBATMAN 0x00962db4
 i32 g_unk00962db4 = 200;
-// GLOBAL: LEGOBATMAN 0x00962db8
 i32 g_unk00962db8 = 200;
-// GLOBAL: LEGOBATMAN 0x00aca69c
 GRABBER_s *Grab_grabber = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00600830
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00600840
 static void NuVec4Copy(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x00600860
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 extern "C" struct numtx_s vumtx_identity;
 
-// FUNCTION: LEGOBATMAN 0x00600880
 static void NuMtxSetRotationZInline(f32 *m, i32 a) {
   f32 cosz = NuCosApprox(a);
   f32 sinz = NuSinApprox(a);
@@ -207,43 +196,34 @@ static void NuMtxSetRotationZInline(f32 *m, i32 a) {
   m[15] = vumtx_identity.m33;
 }
 
-// FUNCTION: LEGOBATMAN 0x00600910
 static void NuMtxRotateXInline(f32 *m, i32 a);
 
 i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParGetInt(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);
 
-// FUNCTION: LEGOBATMAN 0x006009e0
 void Grab_radius(NUFPAR *parser) {
   Grab_grabber->radius = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00600a00
 void Grab_speed(NUFPAR *parser) {
   Grab_grabber->speed = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00600a20
 void Grab_rotate(NUFPAR *parser) {
   Grab_grabber->bits.rotate = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00600a50
 void Grab_scale(NUFPAR *parser) {
   Grab_grabber->scale = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00600a70
 void Grab_move_zy(NUFPAR *parser) { Grab_grabber->move = 1; }
 
-// FUNCTION: LEGOBATMAN 0x00600a80
 void Grab_move_x(NUFPAR *parser) { Grab_grabber->move = 2; }
 
-// FUNCTION: LEGOBATMAN 0x00600a90
 void Grab_invert_x(NUFPAR *parser) { Grab_grabber->invert_x = 1; }
 
-// GLOBAL: LEGOBATMAN 0x00ad6900
 extern i32 (*g_unk00ad6900)(char *name);
 
 WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
@@ -251,20 +231,17 @@ struct APIDEBRISSYS_s;
 i32 FindGameDebris(APIDEBRISSYS_s *debris_sys, char *name);
 int NuAToI(const char *s);
 
-// FUNCTION: LEGOBATMAN 0x00600aa0
 void Grab_character(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0)
     Grab_grabber->character = g_unk00ad6900(parser->word_buf);
 }
 
-// FUNCTION: LEGOBATMAN 0x00600ae0
 void Grab_shadow(NUFPAR *parser) {
   Grab_grabber->flags |= 0x20;
   if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0)
     Grab_grabber->flags &= ~0x20;
 }
 
-// FUNCTION: LEGOBATMAN 0x00600b30
 void Grab_minrot(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0) {
     Grab_grabber->min_rot = (NuAToI(parser->word_buf) << 16) / 360;
@@ -272,7 +249,6 @@ void Grab_minrot(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00600b90
 void Grab_maxrot(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0) {
     Grab_grabber->max_rot = (NuAToI(parser->word_buf) << 16) / 360;
@@ -280,50 +256,38 @@ void Grab_maxrot(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00600bf0
 void Grab_start_ang(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0)
     Grab_grabber->start_ang = (NuAToI(parser->word_buf) << 16) / 360;
 }
 
-// FUNCTION: LEGOBATMAN 0x00600c40
 void Grab_hide_grabber(NUFPAR *parser) { Grab_grabber->show_grabber = 0; }
 
-// FUNCTION: LEGOBATMAN 0x00600c50
 void Grab_can_bounce(NUFPAR *parser) { Grab_grabber->flags |= 0x40; }
 
-// FUNCTION: LEGOBATMAN 0x00600c60
 void Grab_can_bounce_heavy(NUFPAR *parser) { Grab_grabber->flags |= 0x100; }
 
-// FUNCTION: LEGOBATMAN 0x00600c70
 void Grab_seek_to_plug(NUFPAR *parser) { Grab_grabber->flags |= 0x80; }
 
-// FUNCTION: LEGOBATMAN 0x00600c80
 void Grab_magnet(NUFPAR *parser) { Grab_grabber->flags |= 0x800; }
 
-// FUNCTION: LEGOBATMAN 0x00600c90
 void Grab_crane(NUFPAR *parser) { Grab_grabber->flags |= 0x200; }
 
-// FUNCTION: LEGOBATMAN 0x00600ca0
 void Grab_not_active(NUFPAR *parser) { Grab_grabber->active = 0; }
 
-// FUNCTION: LEGOBATMAN 0x00600cb0
 void Grab_swapblowup(NUFPAR *parser) { Grab_grabber->flags |= 0x400; }
 
-// FUNCTION: LEGOBATMAN 0x00600cc0
 void Grab_grabeffect(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0)
     Grab_grabber->grab_effect = FindGameDebris(
         WorldInfo_CurrentlyLoading()->debris_sys, parser->word_buf);
 }
 
-// FUNCTION: LEGOBATMAN 0x00600d00
 void Grab_grabsoundeffect(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0)
     NuStrCpy(Grab_grabber->grab_sound_effect, parser->word_buf);
 }
 
-// FUNCTION: LEGOBATMAN 0x00600d30
 void Grab_sfx(NUFPAR *parser) {
   i16 *sfx = 0;
   if (NuFParGetWord(parser) != 0) {
@@ -346,9 +310,7 @@ void Grab_sfx(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00600e80
 void Grab_drop_when_disabled(NUFPAR *parser) { Grab_grabber->flags |= 0x1000; }
-// GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
@@ -361,7 +323,6 @@ extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 i32 GameAudio_GetSfxId(i32 sfx);
 
-// FUNCTION: LEGOBATMAN 0x00600e90
 void Grabber_Configure(WORLDINFO_s *world, char *config) {
   nuhspecial_s special;
   NUFPAR *parser;
@@ -435,7 +396,6 @@ void Grabber_Configure(WORLDINFO_s *world, char *config) {
   ((GRABBER_s *)world->grabber_sys)->platform_id = -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00601280
 i32 Grabber_IsActiveGrabber(GameObject_s *object) {
   GRABBERSYS_s *sys = WorldInfo_CurrentlyActive()->grabber_sys;
   if (sys == 0)
@@ -450,17 +410,12 @@ void Player_ClearContext(GameObject_s *object, i32 mode);
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 a);
 void Hint_SetComplete(i32 id);
 extern i16 g_unk009618d0;
-// GLOBAL: LEGOBATMAN 0x0096054c
 extern i32 g_unk0096054c;
-// GLOBAL: LEGOBATMAN 0x00961a4c
 extern i16 g_unk00961a4c;
-// GLOBAL: LEGOBATMAN 0x00960dd8
 extern i32 g_unk00960dd8;
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623b8
 extern struct TERRSURFACE_s SurfaceTypes[32];
 extern f32 g_unk009ca98c;
-// GLOBAL: LEGOBATMAN 0x009f7a44
 extern "C" nuvec_s ShadNorm;
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
@@ -468,7 +423,6 @@ extern "C" i32 ShadowInfo(void);
 extern "C" void NewTerrPlatformsOff(void);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
-// FUNCTION: LEGOBATMAN 0x006012c0
 static i32 Grabber_Terrain(GrabberTerrainView *g, nuvec_s *pos, i32 off) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
@@ -501,7 +455,6 @@ static i32 Grabber_Terrain(GrabberTerrainView *g, nuvec_s *pos, i32 off) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006013b0
 static void Grabber_GrabVictim(GameObject_s *victim) {
   Player_ClearContext((GameObject_s *)victim, 0);
   victim->character_context = g_unk0096054c;
@@ -516,7 +469,6 @@ static void Grabber_GrabVictim(GameObject_s *victim) {
   Hint_SetComplete(g_unk00960dd8);
 }
 
-// FUNCTION: LEGOBATMAN 0x00601460
 void *FUN_00601460(Unk00601460 *p, Unk00601460Mtx *out) {
   if (p->sub5b0 != 0 && (p->flags694 & 1) && p->sub5b0->f14 != 0) {
     if (out != 0) {
@@ -583,7 +535,6 @@ struct Unk6014c0World {
   Unk6014c0Grab *grabber;
 };
 
-// FUNCTION: LEGOBATMAN 0x006014c0
 void PartStop_Grabber(Unk6014c0Part *part) {
   Unk6014c0World *world = (Unk6014c0World *)WorldInfo_CurrentlyActive();
   Unk6014c0Blow *blowup = part->blowup;
@@ -649,7 +600,6 @@ void GameCam_NewShake(GAMECAMERA_s *camera, float amount, float duration,
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 a);
 extern WORLDINFO_s *WORLD;
 
-// FUNCTION: LEGOBATMAN 0x00601630
 void PartKill_Grabber(PART_s *part_in, i32 unused) {
   GrabberPart *part = (GrabberPart *)part_in;
   GrabberCarriedBlowup *blowup = part->carried_blowup;
@@ -698,7 +648,6 @@ struct Unk66e8b0Ent *Plug_FindNearest(struct Unk66e8b0List *list, nuvec_s *pos,
                                       struct Unk66e8b0Ent *only);
 extern "C++" void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
-// FUNCTION: LEGOBATMAN 0x00601750
 void PartMove_Grabber(Unk601750Obj *obj, f32 dt) {
   char *info = obj->p220;
   nuvec_s *pos = &obj->pos;
@@ -750,7 +699,6 @@ void GizmoBlowupAddDefaultExplosionDebris(nuvec_s *position);
 void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 count,
                             i32 flags, GameObject_s *object);
 
-// FUNCTION: LEGOBATMAN 0x006018d0
 void PartImpact_Grabber(PART_s *part) {
   GrabberImpactBlowup *blowup =
       (GrabberImpactBlowup *)((GrabberPart *)part)->carried_blowup;
@@ -786,7 +734,6 @@ void PartImpact_Grabber(PART_s *part) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00601a40
 Unk601a40Obj *Grabber_FindControllerObj(void) {
   Unk601a40Obj *o;
   i32 i;
@@ -821,7 +768,6 @@ struct Unk601ac0Obj {
   Unk601ac0CharData *character_data;
 };
 
-// FUNCTION: LEGOBATMAN 0x00601ac0
 i32 IsGrabbable(GameObject_s *object) {
   return !((Unk601ac0Obj *)object)->character_data->game_character->ghost;
 }
@@ -1032,23 +978,16 @@ numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 void FUN_007328a0(nuvec_s *p, f32 r, i32 a, u16 b, u16 c, u16 d);
-// GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x0095ea64
 extern i32 MakeLayerList;
 struct CHARACTERDATA;
-// GLOBAL: LEGOBATMAN 0x00acb81c
 extern CHARACTERDATA *CDataList;
 struct GAMECHARACTERDATA_s;
-// GLOBAL: LEGOBATMAN 0x00acb82c
 extern GAMECHARACTERDATA_s *GCDataList;
-// GLOBAL: LEGOBATMAN 0x00ab093c
 extern i32 Paused;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
 // from saga-pc legogame/grabber.cpp
-// FUNCTION: LEGOBATMAN 0x00601ae0
 void Grabber_Draw(WORLDINFO_s *world) {
   GRV *g = (GRV *)world->grabber_sys;
   nuvec_s *grab_position = 0;
@@ -1142,7 +1081,6 @@ void Grabber_Draw(WORLDINFO_s *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00601f70
 void Unk00601f70(char *a, char *b) {
   if (a && b) {
     char *p = *(char **)(a + 0x4800);
@@ -1158,7 +1096,6 @@ void Unk00601f70(char *a, char *b) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00601fe0
 static void Grabber_SetVictimPos(GRV *g) {
   GameObject_s *victim;
   nuvec_s position;
@@ -1212,7 +1149,6 @@ static void Grabber_SetVictimPos(GRV *g) {
     grabber->slot = NULL;                                                      \
   }
 
-// FUNCTION: LEGOBATMAN 0x00602270
 void Grabber_Reset(GRVWorld *world) {
   GRV *grabber;
   GIZMO_s *gizmo;
@@ -1375,7 +1311,6 @@ struct GRDAddPart {
   u8 padd7;
 };
 struct AddPartParams;
-// GLOBAL: LEGOBATMAN 0x0095e070
 extern AddPartParams Default_ADDPART;
 extern f32 FRAMETIME;
 void PartStop_Grabber(Unk6014c0Part *part);
@@ -1385,7 +1320,6 @@ struct AddPartParams;
 PART_s *AddPart(AddPartParams *params);
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
 
-// FUNCTION: LEGOBATMAN 0x00602540
 void Grabber_Drop(GRD *grabber, nuvec_s *previous) {
   nuvec_s centre;
   GRDAddPart params;
@@ -1537,21 +1471,13 @@ void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *position, i32 count,
 struct AIANTINODE;
 struct nuvec_s;
 AIANTINODE *AIAntinodeCreateSingleFrame(nuvec_s *position, f32 radius);
-// GLOBAL: LEGOBATMAN 0x00960558
 extern i32 LEGOCONTEXT_TECHNO;
-// GLOBAL: LEGOBATMAN 0x00961a50
 extern i16 g_unk00961a50; // the drop animation
-// GLOBAL: LEGOBATMAN 0x00961a54
 extern i16 g_unk00961a54; // the idle animation
-// GLOBAL: LEGOBATMAN 0x00961a58
 extern i16 g_unk00961a58; // the carrying idle animation
-// GLOBAL: LEGOBATMAN 0x00961a5c
 extern i16 g_unk00961a5c; // the pickup animation
-// GLOBAL: LEGOBATMAN 0x0095f72c
 extern u32 g_unk0095f72c;
-// GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
-// GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 
 #define GRABBERSWITCHON00602830(obstacle)                                      \
@@ -1560,7 +1486,6 @@ extern nuvec_s v000;
        : 0)
 
 // from saga-pc legogame/grabber.cpp Grabber_Update
-// FUNCTION: LEGOBATMAN 0x00602830
 void Grabber_Update(GRVWorld *world) {
   GRV *grabber;
   GameObject_s *control;
@@ -2011,8 +1936,6 @@ void Grabber_Update(GRVWorld *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00603a10
 void Unk_00603a10(void) {}
 
-// FUNCTION: LEGOBATMAN 0x00603a20
 void Unk_00603a20(char *unused) {}

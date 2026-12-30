@@ -1,6 +1,6 @@
 import os
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import pefile,struct,re,glob
+import csv,pefile,struct,re
 pe=pefile.PE(ROOT+'/orig/LEGOBatman.exe');img=pe.get_memory_mapped_image()
 secs={s.Name.rstrip(b'\0').decode():s for s in pe.sections}
 d=secs['.data']; lo=d.VirtualAddress; hi=lo+d.Misc_VirtualSize
@@ -18,8 +18,8 @@ for l in open(ROOT+'/tools/symbols/mac-1.0.1.nm'):
         m=re.match(r'__Z\d+(\w+)P8nufpar_s$',p[2])
         if m: mac.setdefault(m.group(1).lower(),[]).append(m.group(1))
 done=set()
-for f in glob.glob(ROOT+'/src/**/*.c*',recursive=True):
-    for m in re.finditer(r'//\s*(?:FUNCTION|STUB):\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)',open(f).read()): done.add(int(m.group(1),16))
+for r in csv.DictReader(open(ROOT+'/config/symbols.csv')):
+    if r['size'] and r['address']: done.add(int(r['address'],16))
 out=[]
 for off in range(lo,hi-8,4):
     a,b=struct.unpack('<II',img[off:off+8])

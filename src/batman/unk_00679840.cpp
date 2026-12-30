@@ -16,27 +16,17 @@
 #include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00678ba0
 static void NuVec4Copy(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x00678bc0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x00678be0
 static void NuVec4ZeroW1Inline(f32 *v);
-// FUNCTION: LEGOBATMAN 0x00678bf0
 static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x00678c10
 static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x00678c30
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
-// FUNCTION: LEGOBATMAN 0x00678c50
 static f32 NuVecMagSqrInline(f32 *v);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00678c80
 static f32 NuVecMagInline(f32 *v);
-// FUNCTION: LEGOBATMAN 0x00678cb0
 static void NuVecMinInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x00678cc0
 static void NuVecMaxInline(f32 *out, f32 *a, f32 *b);
 
 i32 NuFParGetWord(NUFPAR *parser);
@@ -221,22 +211,17 @@ public:
   void *material;        // 0x974
 };
 
-// GLOBAL: LEGOBATMAN 0x00ad2af4
 static WorldMapBase *pCurrentLoadDataMap; // Mac: local bss
 typedef struct nufpcomjmp_s {
   char *name;
   void (*fn)(NUFPAR *parser);
 } nufpcomjmp_s;
-// GLOBAL: LEGOBATMAN 0x00968b38
 extern nufpcomjmp_s g_unk00968b38[17];
-// GLOBAL: LEGOBATMAN 0x009c5870
 extern i32 g_unk009c5870;
-// GLOBAL: LEGOBATMAN 0x00ab093c
 extern i32 Paused;
 
 void NuGScnRemove(nugscn_s *scene);
 
-// FUNCTION: LEGOBATMAN 0x00678cd0
 void WmVuVec::SetOrigin() {
   x = 0.0f;
   y = 0.0f;
@@ -250,12 +235,10 @@ struct VecMinView {
   void Max(VecMinView *o);
 };
 
-// FUNCTION: LEGOBATMAN 0x00678ce0
 void VecMinView::Min(VecMinView *o) {
   NuVecMin((struct nuvec_s *)this, (struct nuvec_s *)this, (struct nuvec_s *)o);
 }
 
-// FUNCTION: LEGOBATMAN 0x00678d00
 void VecMinView::Max(VecMinView *o) {
   NuVecMax((struct nuvec_s *)this, (struct nuvec_s *)this, (struct nuvec_s *)o);
 }
@@ -266,7 +249,6 @@ struct Unk_00678d20_s {
   void Set(f32 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x00678d20
 void Unk_00678d20_s::Set(f32 v) { value = v; }
 
 struct Unk_00678d30_s {
@@ -275,7 +257,6 @@ struct Unk_00678d30_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00678d30
 i32 Unk_00678d30_s::Get() { return value; }
 
 struct Unk_00678d40_s {
@@ -284,7 +265,6 @@ struct Unk_00678d40_s {
   i32 *Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00678d40
 i32 *Unk_00678d40_s::Get() { return &value; }
 
 struct Unk_00678df0_s {
@@ -314,36 +294,26 @@ struct Unk_00678de0_s {
   Unk_00678de0_Entry *Get(i32 i);
 };
 
-// FUNCTION: LEGOBATMAN 0x00678d50
 i32 Unk_00678d50_s::IsState1() { return state == 1; }
 
-// FUNCTION: LEGOBATMAN 0x00678d60
 i32 Unk_00678d50_s::IsState2() { return state == 2; }
 
-// FUNCTION: LEGOBATMAN 0x00678d70
 i32 Unk_00678d50_s::IsState1Or2() { return state == 1 || state == 2; }
 
-// FUNCTION: LEGOBATMAN 0x00678d90
 i32 Unk_00678d50_s::IsState3() { return state == 3; }
 
-// FUNCTION: LEGOBATMAN 0x00678da0
 i32 Unk_00678d50_s::IsState4() { return state == 4; }
 
-// FUNCTION: LEGOBATMAN 0x00678db0
 i32 Unk_00678d50_s::IsState3Or4() { return state == 3 || state == 4; }
 
-// FUNCTION: LEGOBATMAN 0x00678dd0
 const char *FUN_00678dd0() {
   return "stuff/interactivedisplay/worldmap/map_pointers/map_pointers.gsc";
 }
 
-// FUNCTION: LEGOBATMAN 0x00678de0
 Unk_00678de0_Entry *Unk_00678de0_s::Get(i32 i) { return &entries[i]; }
 
-// FUNCTION: LEGOBATMAN 0x00678df0
 f32 Unk_00678df0_s::Get() { return value; }
 
-// FUNCTION: LEGOBATMAN 0x00678e00
 void WorldMapBase::SetAreaOpenComplete(i32 area_id, i32 open, i32 complete) {
   for (i32 i = 0; i < location_count; i++) {
     if (locations[i].area != 0 && locations[i].area->id == area_id) {
@@ -353,7 +323,6 @@ void WorldMapBase::SetAreaOpenComplete(i32 area_id, i32 open, i32 complete) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00678e50
 f32 WorldMapBase::GetTotalDistance(int from, int to) {
   f32 total = 0.0f;
   int hi = to;
@@ -374,12 +343,9 @@ extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 extern "C" void *NuSpecialGetMtl(nuhspecial_s *special, int index);
 
-// GLOBAL: LEGOBATMAN 0x009c5a00
 extern i32 g_unk009c5a00;
-// GLOBAL: LEGOBATMAN 0x00968c74
 extern f32 g_unk00968c74;
 
-// FUNCTION: LEGOBATMAN 0x00678ef0
 void WorldMapBase::InitializeLevel(WORLDINFO_s *world) {
   nuhspecial_s special;
   InteractiveDisplay::InitializeLevel(world);
@@ -399,7 +365,6 @@ void WorldMapBase::InitializeLevel(WORLDINFO_s *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00678fc0
 void WorldMapBase::DumpLevel(WORLDINFO_s *world) {
   InteractiveDisplay::DumpLevel(world);
   if (NuStrICmp((char *)world, level_name) == 0) {
@@ -411,7 +376,6 @@ void WorldMapBase::DumpLevel(WORLDINFO_s *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00679020
 void WorldMapBase::Unk00679020(i32 id, f32 duration, f32 scale) {
   fade_mode = 3;
   zoom_rate = 1.0f / f920;
@@ -422,7 +386,6 @@ void WorldMapBase::Unk00679020(i32 id, f32 duration, f32 scale) {
   zoom_to = locations[id].pos;
 }
 
-// FUNCTION: LEGOBATMAN 0x006790c0
 void WorldMapBase::FadeIn(f32 duration, f32 target) {
   if (duration == 0.0f) {
     alpha = 1.0f;
@@ -434,7 +397,6 @@ void WorldMapBase::FadeIn(f32 duration, f32 target) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00679110
 void WorldMapBase::FadeOut(f32 duration) {
   if (duration == 0.0f) {
     alpha = 0.0f;
@@ -451,7 +413,6 @@ void WorldMapBase::FadeOut(f32 duration) {
 struct nuhspecial_s;
 nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 
-// FUNCTION: LEGOBATMAN 0x00679170
 void WorldMapBase::Unk00679170(f32 dt) {
   VuVec v;
   VuVec out;
@@ -481,7 +442,6 @@ void WorldMapBase::Unk00679170(f32 dt) {
   f220 = 0.8f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006792c0
 void WorldMapBase::UpdateFade(f32 dt) {
   i32 s = fade_mode;
   if (s == 1 || s == 2) {
@@ -513,7 +473,6 @@ void WorldMapBase::UpdateFade(f32 dt) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006793f0
 void WorldMapBase::UpdateLocationNodesScale(f32 dt, i32 reset) {
   for (i32 i = 0; i < location_count; i++) {
     f32 *s = &locations[i].scale;
@@ -528,7 +487,6 @@ void WorldMapBase::UpdateLocationNodesScale(f32 dt, i32 reset) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006794c0
 WorldMapLocation *WorldMapBase::GetLocation(WMAREA_s const *area) {
   if (area == 0)
     return 0;
@@ -539,7 +497,6 @@ WorldMapLocation *WorldMapBase::GetLocation(WMAREA_s const *area) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00679510
 i32 IsBonusArea(WMAREA_s *area) {
   if (area->flags & 4)
     return 1;
@@ -548,7 +505,6 @@ i32 IsBonusArea(WMAREA_s *area) {
   return area->b8e < 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00679540
 i32 WorldMapBase::GetLocationId(int id) const {
   for (i32 i = 0; i < location_count; i++) {
     if (locations[i].id == id)
@@ -557,7 +513,6 @@ i32 WorldMapBase::GetLocationId(int id) const {
   return i360;
 }
 
-// FUNCTION: LEGOBATMAN 0x00679580
 i32 WorldMapBase::GetLocationId(char *name) const {
   for (i32 i = 0; i < location_count; i++) {
     if (locations[i].area != 0 && NuStrICmp(name, locations[i].area->name) == 0)
@@ -566,7 +521,6 @@ i32 WorldMapBase::GetLocationId(char *name) const {
   return -1;
 }
 
-// GLOBAL: LEGOBATMAN 0x00968c60
 extern f32 g_unk00968c60[4];
 
 static inline f32 WMBlend(f32 x, f32 t) {
@@ -574,7 +528,6 @@ static inline f32 WMBlend(f32 x, f32 t) {
   return p + t;
 }
 
-// FUNCTION: LEGOBATMAN 0x006795e0
 VuVec WorldMapBase::GetDefaultCameraPosition() const {
   f32 zmax = zoom_interactive_max;
   VuVec half;
@@ -593,7 +546,6 @@ VuVec WorldMapBase::GetDefaultCameraPosition() const {
   return r;
 }
 
-// FUNCTION: LEGOBATMAN 0x006796e0
 void WorldMapBase::GetBounds(VuVec *mn, VuVec *mx) {
   i32 n = 0;
   for (i32 i = 0; i < location_count; i++) {
@@ -612,7 +564,6 @@ void WorldMapBase::GetBounds(VuVec *mn, VuVec *mx) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006797c0
 i32 WorldMapBase::GetLastCompletedLocationId() const {
   i32 current = i360;
   i32 count = location_count;
@@ -627,7 +578,6 @@ i32 WorldMapBase::GetLastCompletedLocationId() const {
   return last;
 }
 
-// FUNCTION: LEGOBATMAN 0x00679810
 void WorldMapBase::parse_worldmap_start(NUFPAR *fp) {
   WorldMapBase *map = pCurrentLoadDataMap;
   map->i360 = 0;
@@ -635,43 +585,35 @@ void WorldMapBase::parse_worldmap_start(NUFPAR *fp) {
   NuStrCpy(map->background_name, "");
 }
 
-// FUNCTION: LEGOBATMAN 0x00679840
 void WorldMapBase::parse_worldmap_end(NUFPAR *fp) {}
 
-// FUNCTION: LEGOBATMAN 0x00679850
 void WorldMapBase::parse_levelpath(NUFPAR *fp) {
   if (NuFParGetWord(fp) && NuStrLen(fp->word_buf) < 0x40)
     NuStrCpy(pCurrentLoadDataMap->level_name, fp->word_buf);
 }
 
-// FUNCTION: LEGOBATMAN 0x006798a0
 void WorldMapBase::parse_reversedirection(NUFPAR *fp) {
   pCurrentLoadDataMap->reverse_direction = 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006798b0
 void WorldMapBase::parse_zoomplaybackminmax(NUFPAR *fp) {
   pCurrentLoadDataMap->zoom_playback_min = NuFParGetFloat(fp);
   pCurrentLoadDataMap->zoom_playback_max = NuFParGetFloat(fp);
 }
 
-// FUNCTION: LEGOBATMAN 0x006798e0
 void WorldMapBase::parse_zoominteractiveminmax(NUFPAR *fp) {
   pCurrentLoadDataMap->zoom_interactive_min = NuFParGetFloat(fp);
   pCurrentLoadDataMap->zoom_interactive_max = NuFParGetFloat(fp);
 }
 
-// FUNCTION: LEGOBATMAN 0x00679910
 void WorldMapBase::parse_pointerradius(NUFPAR *fp) {
   pCurrentLoadDataMap->pointer_radius = NuFParGetFloat(fp);
 }
 
-// FUNCTION: LEGOBATMAN 0x00679930
 void WorldMapBase::parse_magnificationfactor(NUFPAR *fp) {
   pCurrentLoadDataMap->magnification = NuFParGetFloat(fp);
 }
 
-// FUNCTION: LEGOBATMAN 0x00679950
 void WorldMapBase::parse_colour_mainline(NUFPAR *fp) {
   WMCOLOUR_s colour;
   colour.r = NuFParGetFloat(fp) / 255.0f;
@@ -680,7 +622,6 @@ void WorldMapBase::parse_colour_mainline(NUFPAR *fp) {
   pCurrentLoadDataMap->colour_mainline = colour;
 }
 
-// FUNCTION: LEGOBATMAN 0x006799c0
 void WorldMapBase::parse_colour_nextlocationnode(NUFPAR *fp) {
   WMCOLOUR_s colour;
   colour.r = NuFParGetFloat(fp) / 255.0f;
@@ -689,36 +630,30 @@ void WorldMapBase::parse_colour_nextlocationnode(NUFPAR *fp) {
   pCurrentLoadDataMap->colour_nextlocation = colour;
 }
 
-// FUNCTION: LEGOBATMAN 0x00679a30
 void WorldMapBase::parse_mapimagefilename(NUFPAR *fp) {
   if (NuFParGetWord(fp) && NuStrLen(fp->word_buf) < 0x40)
     NuStrCpy(pCurrentLoadDataMap->background_name, fp->word_buf);
 }
 
-// FUNCTION: LEGOBATMAN 0x00679a80
 void WorldMapBase::parse_overlayimagefilename(NUFPAR *fp) {
   if (NuFParGetWord(fp) && NuStrLen(fp->word_buf) < 0x40)
     NuStrCpy(pCurrentLoadDataMap->overlay_name, fp->word_buf);
 }
 
-// FUNCTION: LEGOBATMAN 0x00679ad0
 void WorldMapBase::parse_episodeid(NUFPAR *fp) {
   pCurrentLoadDataMap->episode_id = NuFParGetInt(fp);
 }
 
-// FUNCTION: LEGOBATMAN 0x00679af0
 void WorldMapBase::parse_specialobjectname(NUFPAR *fp) {
   if (NuFParGetWord(fp) && NuStrLen(fp->word_buf) < 0x40 &&
       pCurrentLoadDataMap->transition_name[0] == 0)
     NuStrCpy(pCurrentLoadDataMap->transition_name, fp->word_buf);
 }
 
-// FUNCTION: LEGOBATMAN 0x00679b40
 void WorldMapBase::parse_mapimageaspectratio(NUFPAR *fp) {
   pCurrentLoadDataMap->map_aspect_ratio = NuFParGetFloat(fp);
 }
 
-// FUNCTION: LEGOBATMAN 0x00679b60
 WorldMapLocation &WorldMapLocation::operator=(const WorldMapLocation &o) {
   pos = o.pos;
   v10 = o.v10;
@@ -735,7 +670,6 @@ WorldMapLocation &WorldMapLocation::operator=(const WorldMapLocation &o) {
   return *this;
 }
 
-// FUNCTION: LEGOBATMAN 0x00679be0
 void WorldMapBase::LoadSettings(char *name) {
   NUFPAR *fp = NuFParCreate(name);
   if (fp == 0) {
@@ -755,16 +689,13 @@ void WorldMapBase::LoadSettings(char *name) {
 
 // The pointer state inside it (defined in credits_unk.cpp).
 
-// FUNCTION: LEGOBATMAN 0x00679c70
 f32 FUN_00679c70() {
   return InteractiveDisplayManager::m_oSingleton.time -
          InteractiveDisplayManager::m_oSingleton.f48;
 }
 
-// FUNCTION: LEGOBATMAN 0x00679c90
 void WorldMapBase::FUN_00679c90() { UpdateLocationNodesScale(0.0f, 1); }
 
-// FUNCTION: LEGOBATMAN 0x00679ca0
 void WorldMapBase::InitializePerm(char *name, variptr_u *buffer,
                                   variptr_u *buffer_end) {
   fade_end = 1.0f;
@@ -788,7 +719,6 @@ void WorldMapBase::InitializePerm(char *name, variptr_u *buffer,
   active = 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00679d90
 void WorldMapBase::ZoomFull(f32 duration) {
   fade_duration = duration;
   fade_mode = 4;
@@ -799,12 +729,9 @@ void WorldMapBase::ZoomFull(f32 duration) {
   zoom_to = GetDefaultCameraPosition();
 }
 
-// GLOBAL: LEGOBATMAN 0x00968c10
 extern f32 g_unk00968c10[4];
-// GLOBAL: LEGOBATMAN 0x00968c60
 extern f32 g_unk00968c60[4];
 
-// FUNCTION: LEGOBATMAN 0x00679e40
 void WorldMapBase::UpdatePointer(f32 dt) {
   i950 = -1;
   hover_area = 0;
@@ -868,7 +795,6 @@ void WorldMapBase::UpdatePointer(f32 dt) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0067a360
 void WorldMapBase::Update(f32 dt) {
   if (active == 0)
     return;
@@ -881,7 +807,6 @@ void WorldMapBase::Update(f32 dt) {
   UpdateFade(dt);
 }
 
-// FUNCTION: LEGOBATMAN 0x0067a3e0
 void WorldMapBase::ToggleInteractive(int a, int b) {
   i950 = -1;
   if (IsInteractiveMode() != 0) {
@@ -934,7 +859,6 @@ struct WorldMapInfoView {
   i32 count; // 0x870
 };
 
-// FUNCTION: LEGOBATMAN 0x0067a590
 void WorldMapBase::parse_location(NUFPAR *fp) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
@@ -1001,17 +925,12 @@ void WorldMapBase::parse_location(NUFPAR *fp) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0067a7e0
 void Unk_0067a7e0(void) {}
 
-// GLOBAL: LEGOBATMAN 0x00968b38
 extern nufpcomjmp_s g_unk00968b38[17];
-// GLOBAL: LEGOBATMAN 0x00968c10
 extern f32 g_unk00968c10[4];
-// GLOBAL: LEGOBATMAN 0x00968c60
 extern f32 g_unk00968c60[4];
 
-// GLOBAL: LEGOBATMAN 0x00968b38
 nufpcomjmp_s g_unk00968b38[17] = {
     {"worldmap_start", WorldMapBase::parse_worldmap_start},
     {"worldmap_end", WorldMapBase::parse_worldmap_end},
@@ -1031,9 +950,6 @@ nufpcomjmp_s g_unk00968b38[17] = {
     {"location", WorldMapBase::parse_location},
     {0, 0},
 };
-// GLOBAL: LEGOBATMAN 0x00968c10
 __declspec(align(16)) f32 g_unk00968c10[4] = {0.0f, 0.0f, 0.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x00968c60
 f32 g_unk00968c60[4] = {1.0f, 1.0f, 0.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x00968c74
 f32 g_unk00968c74 = 4.0f;

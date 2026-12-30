@@ -18,9 +18,7 @@
 #include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x005c8060
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005c8100
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct WORLDINFO_s;
@@ -138,51 +136,33 @@ typedef struct WORLDINFO_s {
 } WORLDINFO;
 extern WORLDINFO WorldInfo[2];
 
-// GLOBAL: LEGOBATMAN 0x00960894
 WORLDINFO *WORLD = &WorldInfo[0];
-// GLOBAL: LEGOBATMAN 0x00960898
 WORLDINFO *LWORLD = WorldInfo;
-// GLOBAL: LEGOBATMAN 0x0096089c
 i32 g_unk0096089c = -1;
-// GLOBAL: LEGOBATMAN 0x009608a0
 i32 g_unk009608a0 = -1;
-// GLOBAL: LEGOBATMAN 0x009608a8
 volatile i32 g_unk009608a8 = -1;
-// GLOBAL: LEGOBATMAN 0x009608ac
 i32 reset_load = 1;
-// GLOBAL: LEGOBATMAN 0x00ab39d0
 StreamState00ab39d0 g_unk00ab39d0 = {0};
-// GLOBAL: LEGOBATMAN 0x00ab39e0
 i32 g_unk00ab39e0 = 0;
-// GLOBAL: LEGOBATMAN 0x00ab39e4
 i32 g_unk00ab39e4 = 0;
-// GLOBAL: LEGOBATMAN 0x00ab39e8
 WORLDINFO WorldInfo[2] = {0};
-// GLOBAL: LEGOBATMAN 0x00abe178
 void *g_unk00abe178 = 0;
-// GLOBAL: LEGOBATMAN 0x00abe17c
 void *g_unk00abe17c = 0;
-// GLOBAL: LEGOBATMAN 0x00abe184
 i32 Grass_Available = 0;
 
 i32 NuFileExists(char *name);
 struct nugscn_s;
 i32 edanimLoadPage(char *path, struct nugscn_s *scene, void *terrain);
 
-// FUNCTION: LEGOBATMAN 0x005c8120
 void Unk_005c8120(void) {}
 
-// FUNCTION: LEGOBATMAN 0x005c8130
 void WorldInfo_InitOnce(void) { memset(WorldInfo, 0, 0xa790); }
 
 // from saga legoapi/world/world.cpp
-// FUNCTION: LEGOBATMAN 0x005c8150
 WORLDINFO *WorldInfo_CurrentlyActive(void) { return WORLD; }
 
-// FUNCTION: LEGOBATMAN 0x005c8160
 WORLDINFO *WorldInfo_CurrentlyLoading(void) { return LWORLD; }
 
-// FUNCTION: LEGOBATMAN 0x005c8170
 i32 WorldInfo_OtherLevel(WORLDINFO *world) {
   WORLDINFO *other = &WorldInfo[0];
   if (world == &WorldInfo[0])
@@ -196,14 +176,12 @@ extern "C" void SetUnk00a28d00(void *value);
 void Unk_00560bb0(void);
 extern "C" void SetUnk00a28d08(void *value);
 
-// FUNCTION: LEGOBATMAN 0x005c81a0
 void WorldInfo_Register(WORLDINFO *world) {
   SetUnk00a28d00(world->current_gscn);
   ((void (*)(void *))Unk_00560bb0)(world->current_gscn);
   SetUnk00a28d08(world->terrain);
 }
 
-// FUNCTION: LEGOBATMAN 0x005c81d0
 void WorldInfo_UpdateRoomVisibility(WORLDINFO *world, i32 param) {
   u8 *vis = world->rooms_visible;
   world->room_visibility_flag = 1;
@@ -223,7 +201,6 @@ void WorldInfo_UpdateRoomVisibility(WORLDINFO *world, i32 param) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005c8240
 void WorldInfo_LoadObjectAnimFile(WORLDINFO *world) {
   if (world->page_anim == -1) {
     char path[256];
@@ -269,7 +246,6 @@ i32 NuPortalVisibility(struct PortalScene *scene);
 struct nugscn_s;
 void FUN_006f04f0(nugscn_s *);
 
-// FUNCTION: LEGOBATMAN 0x005c82d0
 void FUN_005c82d0(WorldView140 *w) {
   if (w->scene != 0) {
     if (CUTCAM == 0 && w->scene->f110 == 0) {
@@ -284,13 +260,11 @@ void FUN_005c82d0(WorldView140 *w) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005c8340
 Obj005c8340 *Obj005c8340::Fn(int a) {
   ((LightningMtlView *)this)->DestroyMtls();
   return this;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c8350
 static i32 FUN_005c8350(World005c8350 *world, i32 *out, nuvec_s *in_pos, i32 a,
                         i32 b) {
   Wall005c8350 *wall;
@@ -329,17 +303,13 @@ i32 InStory(void);
 LEVELDATA_s *Area_FindStatusLevel(AREADATA_s *area, i32 *index);
 void *CutScenePlayer_Active(void);
 extern i32 CUTSTOPGAME;
-// GLOBAL: LEGOBATMAN 0x00acb71c
 extern CutStopInfo_unk *g_unk00acb71c;
-// GLOBAL: LEGOBATMAN 0x00aca480
 extern i32 LevelLoadCount;
 struct AreaLevelLoad;
-// GLOBAL: LEGOBATMAN 0x00aca210
 extern AreaLevelLoad LevelLoad[];
 extern LEVELDATA *LDataList;
 
 // from saga-pc legoapi/worldinfo.cpp LevelStreaming_Update
-// FUNCTION: LEGOBATMAN 0x005c8410
 i32 FUN_005c8410(WORLDINFO *world) {
   i32 other_level = -1;
   CutStopInfo_unk *cut;
@@ -406,10 +376,8 @@ struct nulstnode_s *bgGetProcActive(void);
 extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                        f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                        u8 green, u8 blue);
-// GLOBAL: LEGOBATMAN 0x009cac28
 extern i32 g_unk009cac28;
 
-// FUNCTION: LEGOBATMAN 0x005c8670
 void LevelStreaming_DrawDebugText(int idx, float time) {
   char buf[128];
   u32 r, g;
@@ -457,15 +425,11 @@ struct WorldView005c9920 {
   AreaView005c9920 *area;   // 0x130
 };
 
-// GLOBAL: LEGOBATMAN 0x00aca89c
 extern LEVELDATA *NewLData;
-// GLOBAL: LEGOBATMAN 0x00acb6d8
 extern i32 g_unk00acb6d8;
-// GLOBAL: LEGOBATMAN 0x00a95ff0
 extern TIMER g_unk00a95ff0;
 extern i32 FUN_005fa160(i32 area);
 
-// FUNCTION: LEGOBATMAN 0x005c8820
 void LevelStreaming_DrawDebugDestination(WorldView005c9920 *world) {
   char buf[256];
   i32 idx;
@@ -517,7 +481,6 @@ void NuPortalSetActive(nugscn_s *scene, i32 portal_id, i32 active);
 // from saga legoapi/gizmos/transport/gizportal.cpp
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 
-// FUNCTION: LEGOBATMAN 0x005c8a00
 void PortalDoors_Configure(WORLDINFO_s *world, char *config) {
   world->portal_doors = NULL;
   world->portal_door_count = 0;
@@ -561,7 +524,6 @@ void PortalDoors_Configure(WORLDINFO_s *world, char *config) {
     world->portal_doors = NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c8b60
 void PortalDoors_Update(WORLDINFO_s *world) {
   PORTALDOOR *door = world->portal_doors;
   if (door == NULL)
@@ -591,7 +553,6 @@ void PortalDoors_Update(WORLDINFO_s *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005c8c50
 void PortalDoors_Reset(WORLDINFO *world_info) {
   PORTALDOOR *door = world_info->portal_doors;
   if (door != 0) {
@@ -602,7 +563,6 @@ void PortalDoors_Reset(WORLDINFO *world_info) {
 }
 
 // from saga legoapi/items/objects/objectsall.cpp
-// FUNCTION: LEGOBATMAN 0x005c8c90
 void EquivalentObjects_Configure(WORLDINFO_s *world, char *config) {
   world->equivalent_groups = NULL;
   world->equivalent_group_count = 0;
@@ -644,7 +604,6 @@ void EquivalentObjects_Configure(WORLDINFO_s *world, char *config) {
     world->equivalent_groups = NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c8de0
 i32 EquivalentObject_Find(WORLDINFO_s *world, nuhspecial_s *special) {
   if (special != 0 && NuSpecialExistsFn(special)) {
     EQUIVALENTOBJECTGROUP_s *group = world->equivalent_groups;
@@ -669,7 +628,6 @@ i32 EquivalentObject_Find(WORLDINFO_s *world, nuhspecial_s *special) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005c8eb0
 void LoadTerrainFile(WORLDINFO *world) {
   world->terrain = 0;
   if ((world->current_level->flags & 8) != 0) {
@@ -685,7 +643,6 @@ void LoadTerrainFile(WORLDINFO *world) {
 i32 edgraLoadPage(char *path, nugscn_s *scene, void *terrain, variptr_u *buffer,
                   void **buffer_end);
 
-// FUNCTION: LEGOBATMAN 0x005c8f30
 void LoadGrassFile(WORLDINFO *world) {
   char path[256];
 
@@ -773,47 +730,28 @@ void ResetTimer(TIMER_s *timer, f32 reset_time);
 void InitGameObjectLights(void);
 void ResetLevSfx(WORLDINFO_s *world);
 
-// GLOBAL: LEGOBATMAN 0x00a94738
 extern f32 g_unk00a94738;
-// GLOBAL: LEGOBATMAN 0x00a9637c
 extern i32 g_unk00a9637c;
-// GLOBAL: LEGOBATMAN 0x009c61c8
 struct nugspline_s;
 extern nugspline_s *script_spline_selected;
-// GLOBAL: LEGOBATMAN 0x009cced4
 extern i32 g_unk009cced4;
-// GLOBAL: LEGOBATMAN 0x009cced0
 extern APIOBJECTSYS_s *g_unk009cced0;
-// GLOBAL: LEGOBATMAN 0x00ab089c
 extern u32 ResetBits;
-// GLOBAL: LEGOBATMAN 0x00a28b4c
 extern i32 g_unk00a28b4c;
-// GLOBAL: LEGOBATMAN 0x00ab364c
 struct GameObject_s;
 extern GameObject_s *Obj;
-// GLOBAL: LEGOBATMAN 0x00963274
 extern i32 g_unk00963274;
-// GLOBAL: LEGOBATMAN 0x00aca900
 extern i32 g_unk00aca900;
-// GLOBAL: LEGOBATMAN 0x00ab0884
 extern i32 NextArea_FreePlay;
-// GLOBAL: LEGOBATMAN 0x00ab0894
 extern i32 FreePlay;
-// GLOBAL: LEGOBATMAN 0x00aca8a0
 extern LEVELDATA *PrevLevelData;
-// GLOBAL: LEGOBATMAN 0x00a96060
 extern TIMER g_unk00a96060;
-// GLOBAL: LEGOBATMAN 0x009c5a58
 extern i32 g_unk009c5a58;
-// GLOBAL: LEGOBATMAN 0x00a0fa1c
 extern i32 g_unk00a0fa1c[];
-// GLOBAL: LEGOBATMAN 0x00a29590
 extern i32 edpart_page_stop[];
 struct GRVLevelEnt;
-// GLOBAL: LEGOBATMAN 0x009ca958
 extern GRVLevelEnt *LevelProgressData;
 extern AREADATA_s *ADataList;
-// GLOBAL: LEGOBATMAN 0x00aca8a8
 extern LEVELDATA_s *TITLES_LDATA;
 extern int g_unk009cae34;
 extern int g_unk00940f40;
@@ -822,7 +760,6 @@ void WorldInfo_Init(WORLDINFO *);
 void WorldInfo_Dump(WORLDINFO *world);
 
 // from saga-pc legoapi/worldinfo.cpp WorldInfo_Init
-// FUNCTION: LEGOBATMAN 0x005c8fd0
 void WorldInfo_Init(WORLDINFO *world) {
   i32 menu_id = -1;
   i32 menu_y = -1;
@@ -965,7 +902,6 @@ void WorldInfo_Init(WORLDINFO *world) {
 }
 
 // from saga-pc legoapi/worldinfo.cpp WorldInfo_Dump
-// FUNCTION: LEGOBATMAN 0x005c93b0
 void WorldInfo_Dump(WORLDINFO *world) {
   if (world->unk110 == 0) {
     return;
@@ -1051,7 +987,6 @@ void WorldInfo_Dump(WORLDINFO *world) {
 }
 
 // from saga-pc legoapi/worldinfo.cpp
-// FUNCTION: LEGOBATMAN 0x005c9600
 void WorldInfo_Activate(void) {
   LOG_INFO("World activate begin: previous=%p next=%p", WORLD, LWORLD);
   WORLD = LWORLD;
@@ -1060,7 +995,6 @@ void WorldInfo_Activate(void) {
 }
 
 // from saga-pc legoapi/worldinfo.cpp WorldInfo_Reset
-// FUNCTION: LEGOBATMAN 0x005c9620
 i32 FUN_005c9620(WORLDINFO *world, i32 level_index) {
   if (world->loaded != 0 && world->level_idx == level_index &&
       LDataList[level_index].area_index != -1 && g_unk009cae34 == 0) {
@@ -1115,12 +1049,10 @@ i32 FUN_005c9620(WORLDINFO *world, i32 level_index) {
   return 1;
 }
 
-// GLOBAL: LEGOBATMAN 0x00aca898
 extern LEVELDATA_s *LastLData;
 extern int g_unk009629c4;
 extern int g_unk00aca34c;
 
-// FUNCTION: LEGOBATMAN 0x005c9800
 void WorldInfo_ClearAllIfScreenFaded(void) {
   if ((int)LastLData == (int)TITLES_LDATA || g_unk009cae34 != 0 ||
       g_unk009629c4 != g_unk00aca34c || g_unk00940f40 == 0) {
@@ -1134,7 +1066,6 @@ extern void NudxFw_D3DBeginCriticalSection(void);
 extern void NudxFw_D3DEndCriticalSection(void);
 extern void PCDeviceSetDefaultRenderStates(void);
 void WorldInfo_Load(WORLDINFO_s *w);
-// FUNCTION: LEGOBATMAN 0x005c9860
 void FUN_005c9860(i32 unused) {
   NudxFw_D3DBeginCriticalSection();
   PCDeviceSetDefaultRenderStates();
@@ -1158,7 +1089,6 @@ void FUN_005c9860(i32 unused) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x009cac38
 extern i32 g_unk009cac38;
 struct MISSIONDATA_s;
 struct MISSIONSYS_s;
@@ -1166,7 +1096,6 @@ MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 struct BGPROCREQ *bgPostRequest(void *fn, void *param, void *data, int size);
 void Unk_00719d90Set(i32 v);
 
-// FUNCTION: LEGOBATMAN 0x005c9920
 void FUN_005c9920(WorldView005c9920 *w) {
   if (g_unk009cac38 != 0 || g_unk00940f40 == 0) {
     return;
@@ -1213,5 +1142,4 @@ void FUN_005c9920(WorldView005c9920 *w) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005c9ab0
 void Unk_005c9ab0(void) {}

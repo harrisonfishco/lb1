@@ -14,12 +14,10 @@
 #include "batman_types.h"
 #include <stddef.h>
 
-// FUNCTION: LEGOBATMAN 0x0048a7c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef ADDGIZMOTYPE *(*REGISTERGIZMOTYPEFN)(i32 type_id);
 
-// GLOBAL: LEGOBATMAN 0x00ab07f4
 extern GIZMOTYPES *gizmotypes;
 
 void RegisterGizmoTypes(variptr_u *buffer, variptr_u *buffer_end,
@@ -59,7 +57,6 @@ ADDGIZMOTYPE *GizPanel_RegisterGizmo(i32 type_id);
 ADDGIZMOTYPE *GizBombGen_RegisterGizmo(i32 type_id);
 ADDGIZMOTYPE *GizTorpMachine_RegisterGizmo(i32 type_id);
 
-// FUNCTION: LEGOBATMAN 0x0048a7f0
 void RegisterLswGizmoTypes(variptr_u *buffer, variptr_u *buffer_end) {
   REGISTERGIZMOTYPEFN functions[33];
   functions[0] = GizObstacles_RegisterGizmo;
@@ -103,7 +100,6 @@ struct nupad_s;
 
 // The fields of a bolt that the gizmo hit test reads.
 
-// GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 
 i32 ObjHitObj_Flags(GameObject_s *object);
@@ -125,7 +121,6 @@ typedef i32 (*UnkGizmoBoltHitFn)(void *world, void *data, void *owner,
                                  bolt_s *bolt, i32 a, u8 *hit_flags);
 
 struct WORLDINFO_s;
-// FUNCTION: LEGOBATMAN 0x0048a980
 i32 GizmoSys_SetBestBoltTarget(GIZMOSYS_s *system, WORLDINFO_s *world,
                                char *object, nuvec_s *position,
                                nuvec_s *direction, f32 radius,
@@ -188,7 +183,6 @@ i32 GizmoSys_SetBestBoltTarget(GIZMOSYS_s *system, WORLDINFO_s *world,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0048aca0
 i32 GizmoSys_BoltHit(GIZMOSYS_s *system, void *world, bolt_s *bolt,
                      nuvec_s *points, nuvec_s *minimum, nuvec_s *maximum,
                      f32 radius, u8 *hit_flags) {
@@ -227,7 +221,6 @@ i32 GizmoSys_BoltHit(GIZMOSYS_s *system, void *world, bolt_s *bolt,
 
 void Move_BEAST(GameObject_s *go);
 
-// FUNCTION: LEGOBATMAN 0x0048ae10
 i32 FUN_0048ae10(char *obstacle, char *object) {
   i32 flags = *(i32 *)(obstacle + 0x94);
   if ((flags & 1) &&
@@ -241,7 +234,6 @@ i32 FUN_0048ae10(char *obstacle, char *object) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0048ae60
 void Unk_0048ae60(char *obstacle, i32 on) {
   if (on == 1) {
     if (*(u8 *)(obstacle + 0x94) & 1) {
@@ -270,24 +262,16 @@ extern f32 AreaPickupScale;
 extern f32 g_unk00960c94;
 extern i8 g_unk009ce749;
 
-// GLOBAL: LEGOBATMAN 0x0093648c
 extern u16 id_PENGUIN_UBOAT;
-// GLOBAL: LEGOBATMAN 0x009364c0
 extern u16 id_BATWING;
-// GLOBAL: LEGOBATMAN 0x009364c4
 extern u16 id_SCARECROWPLANE;
-// GLOBAL: LEGOBATMAN 0x00936548
 extern u16 id_RIDDLERJET;
 struct GIZOBSTACLE_s;
-// GLOBAL: LEGOBATMAN 0x009ca128
 extern GIZOBSTACLE_s *g_fa0[8];
-// GLOBAL: LEGOBATMAN 0x009ca854
 extern i32 g_unk009ca854;
 struct GameObject_s;
-// GLOBAL: LEGOBATMAN 0x009cf40c
 extern GameObject_s *g_unk009cf40c;
 
-// FUNCTION: LEGOBATMAN 0x0048aea0
 static i32 Unk_0048aea0(char *obstacle, char *object, u8 *state) {
   u32 flags = *(u32 *)(obstacle + 0x94);
   if (flags & 0x20) {
@@ -311,7 +295,6 @@ static i32 Unk_0048aea0(char *obstacle, char *object, u8 *state) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0048af80
 void Unk0048af80(void *unused, char *obj) {
   if ((*(u8 *)(obj + 0x94) & 2) && (*(u8 *)(obj + 0xc8) & 1) &&
       *(i32 *)(*(char **)(obj + 0x34) + 0x18) != 2 &&
@@ -344,7 +327,6 @@ void Unk0048af80(void *unused, char *obj) {
   *(u32 *)(obj + 0x98) = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0048b190
 void InitObstacleCallbacks(void) {
   (*(void **)&g_unk00ab06d8) = (void *)Unk_0048aea0;
   g_unk00ab06e4 = ((void (*)(void *, void *))Unk0048af80);
@@ -357,7 +339,6 @@ extern "C" i32 EdFileOpen(char *filepath, i32 mode);
 extern "C" void EdFileWrite(void *data, i32 len);
 extern "C" i32 EdFileClose(void);
 
-// FUNCTION: LEGOBATMAN 0x0048b1b0
 i32 GizmoSysWriteWastage(GIZMOSYS_s *sys, char *path) {
   char line[0x40];
   char text[0x200];

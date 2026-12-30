@@ -38,7 +38,6 @@
 #include "os.h"
 #include "misc.h"
 
-// FUNCTION: LEGOBATMAN 0x00549f80
 static void drfti1(int n, float *wa, int *ifac){
   static int ntryh[4] = { 4,2,3,5 };
   static float tpi = 6.28318530717958648f;
@@ -109,14 +108,12 @@ static void drfti1(int n, float *wa, int *ifac){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0054a130
 static void fdrffti(int n, float *wsave, int *ifac){
 
   if (n == 1) return;
   drfti1(n, wsave+n, ifac);
 }
 
-// FUNCTION: LEGOBATMAN 0x0054a150
 static void dradf2(int ido,int l1,float *cc,float *ch,float *wa1){
   int i,k;
   float ti2,tr2;
@@ -172,7 +169,6 @@ static void dradf2(int ido,int l1,float *cc,float *ch,float *wa1){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0054a480
 static void dradf4(int ido,int l1,float *cc,float *ch,float *wa1,
 	    float *wa2,float *wa3){
   static float hsqt2 = .70710678118654752f;
@@ -275,7 +271,6 @@ static void dradf4(int ido,int l1,float *cc,float *ch,float *wa1,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0054adb0
 static void dradfg(int ido,int ip,int l1,int idl1,float *cc,float *c1,
                           float *c2,float *ch,float *ch2,float *wa){
 
@@ -578,7 +573,6 @@ L119:
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0054c3b0
 static void drftf1(int n,float *c,float *ch,float *wa,int *ifac){
   int i,k1,l1,l2;
   int na,kh,nf;
@@ -640,7 +634,6 @@ static void drftf1(int n,float *c,float *ch,float *wa,int *ifac){
   for(i=0;i<n;i++)c[i]=ch[i];
 }
 
-// FUNCTION: LEGOBATMAN 0x0054c590
 static void dradb2(int ido,int l1,float *cc,float *ch,float *wa1){
   int i,k,t0,t1,t2,t3,t4,t5,t6;
   float ti2,tr2;
@@ -693,7 +686,6 @@ L105:
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0054c9c0
 static void dradb3(int ido,int l1,float *cc,float *ch,float *wa1,
                           float *wa2){
   static float taur = -.5f;
@@ -757,7 +749,6 @@ static void dradb3(int ido,int l1,float *cc,float *ch,float *wa1,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0054cec0
 static void dradb4(int ido,int l1,float *cc,float *ch,float *wa1,
 			  float *wa2,float *wa3){
   static float sqrt2=1.414213562373095f;
@@ -849,7 +840,6 @@ static void dradb4(int ido,int l1,float *cc,float *ch,float *wa1,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0054da70
 static void dradbg(int ido,int ip,int l1,int idl1,float *cc,float *c1,
             float *c2,float *ch,float *ch2,float *wa){
   static float tpi=6.283185307179586f;
@@ -1164,7 +1154,6 @@ L132:
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0054f060
 static void drftb1(int n, float *c, float *ch, float *wa, int *ifac){
   int i,k1,l1,l2;
   int na;
@@ -1243,19 +1232,16 @@ static void drftb1(int n, float *c, float *ch, float *wa, int *ifac){
   for(i=0;i<n;i++)c[i]=ch[i];
 }
 
-// FUNCTION: LEGOBATMAN 0x0054f290
 void drft_forward(drft_lookup *l,float *data){
   if(l->n==1)return;
   drftf1(l->n,data,l->trigcache,l->trigcache+l->n,l->splitcache);
 }
 
-// FUNCTION: LEGOBATMAN 0x0054f2c0
 void drft_backward(drft_lookup *l,float *data){
   if (l->n==1)return;
   drftb1(l->n,data,l->trigcache,l->trigcache+l->n,l->splitcache);
 }
 
-// FUNCTION: LEGOBATMAN 0x0054f2f0
 void drft_init(drft_lookup *l,int n){
   l->n=n;
   l->trigcache=_ogg_calloc(3*n,sizeof(*l->trigcache));
@@ -1263,7 +1249,6 @@ void drft_init(drft_lookup *l,int n){
   fdrffti(n, l->trigcache, l->splitcache);
 }
 
-// FUNCTION: LEGOBATMAN 0x0054f340
 void drft_clear(drft_lookup *l){
   if(l){
     if(l->trigcache)_ogg_free(l->trigcache);

@@ -19,44 +19,28 @@
 #include "timer_unk.h"
 #include <stdio.h>
 #include <string.h>
-// GLOBAL: LEGOBATMAN 0x00961040
 f32 g_unk00961040 = 0.75f;
-// GLOBAL: LEGOBATMAN 0x00961044
 f32 g_unk00961044 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00961048
 f32 g_unk00961048 = 0.010000001f;
 
-// FUNCTION: LEGOBATMAN 0x005d5590
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005d5630
 static f32 NuCosApprox(i32 angle);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x005d5640
 static void NuVecZeroInline(f32 *v);
-// FUNCTION: LEGOBATMAN 0x005d5650
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct GameObject_s;
-// GLOBAL: LEGOBATMAN 0x00960f94
 f32 g_unk00960f94 = 0.3f;
-// GLOBAL: LEGOBATMAN 0x00ac6f48
 DETONATORSYS_s *Detonator = 0;
-// GLOBAL: LEGOBATMAN 0x00ac6f4c
 f32 g_unk00ac6f4c = g_unk00960f94 + 0.7f;
 
-// GLOBAL: LEGOBATMAN 0x00960dbc
 extern i32 g_unk00960dbc;
-// GLOBAL: LEGOBATMAN 0x00960e2c
 extern i32 g_unk00960e2c;
-// GLOBAL: LEGOBATMAN 0x00960e30
 extern i32 g_unk00960e30;
-// GLOBAL: LEGOBATMAN 0x00960e68
 extern i32 g_unk00960e68;
-// GLOBAL: LEGOBATMAN 0x00960ecc
 extern i32 g_unk00960ecc;
 
-// GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 
 void NuCameraTransformScreenClip(NUVEC *screen, NUVEC *world, i32 count,
@@ -66,7 +50,6 @@ void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration,
                       f32 speed);
 
-// FUNCTION: LEGOBATMAN 0x005d5670
 void DetonatorSys_RegisterCallbacks(void (*callback)(DETONATOR_s *, float &)) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
@@ -77,7 +60,6 @@ void DetonatorSys_RegisterCallbacks(void (*callback)(DETONATOR_s *, float &)) {
     Detonator->callback = callback;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d5690
 u16 DetonatorSys_RegisterType(DETONATORTYPE *type) {
   if (Detonator != 0 && Detonator->bomb_count < 3) {
     Detonator->bombs[Detonator->bomb_count].u08 = type->u08;
@@ -105,7 +87,6 @@ u16 DetonatorSys_RegisterType(DETONATORTYPE *type) {
   return 0xffff;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d5890
 void DetonatorSys_Init(int count, int a, int b, int c, int d, variptr_u *buf,
                        variptr_u end) {
   if (count < 1)
@@ -122,7 +103,6 @@ void DetonatorSys_Init(int count, int a, int b, int c, int d, variptr_u *buf,
   buf->addr += count * sizeof(DETONATOR_s);
 }
 
-// FUNCTION: LEGOBATMAN 0x005d5930
 DETONATOR_s *DetonatorSys_GetList(int *count) {
   if (Detonator != 0) {
     if (count != 0)
@@ -134,28 +114,23 @@ DETONATOR_s *DetonatorSys_GetList(int *count) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d5970
 i16 Detonators_GetBombLight(i16 bomb) {
   if (Detonator != 0 && bomb >= 0 && bomb < Detonator->bomb_count)
     return Detonator->bombs[bomb].light;
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d59a0
 void Detonators_Reset() {
   if (Detonator != 0) {
     memset(Detonator->detonators, 0, Detonator->count * sizeof(DETONATOR_s));
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[71];
-// GLOBAL: LEGOBATMAN 0x00960b00
 extern i32 g_unk00960b00;
 
 i32 Cheat_IsOn(CHEAT_s *cheat);
 
-// FUNCTION: LEGOBATMAN 0x005d59d0
 // close: orig loads obj into ebx before the Detonator test; ours after it.
 static DETONATOR_s *Detonator_FindFreeSlot(GameObject_s *obj) {
   if (Detonator != 0) {
@@ -183,7 +158,6 @@ static DETONATOR_s *Detonator_FindFreeSlot(GameObject_s *obj) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d5aa0
 DETONATOR_s *Detonator_FindNearest(nuvec_s *pos, float range,
                                    GameObject_s *owner) {
   DETONATOR_s *best = 0;
@@ -203,7 +177,6 @@ DETONATOR_s *Detonator_FindNearest(nuvec_s *pos, float range,
   return best;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d5b60
 DETONATOR_s *Detonator_FindOldest(GameObject_s *owner, f32 range) {
   DETONATOR_s *oldest = 0;
   if (Detonator != 0) {
@@ -223,7 +196,6 @@ DETONATOR_s *Detonator_FindOldest(GameObject_s *owner, f32 range) {
   return oldest;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d5c20
 DETONATOR_s *Detonator_FindCharacterDetonator(GameObject_s *character) {
   if (Detonator != 0) {
     DETONATOR_s *list = Detonator->detonators;
@@ -253,7 +225,6 @@ i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 void GameAntinode_UnregisterAntiNode(void *system, void *node);
 extern void (*g_unk00ab08a0)(GameObject_s *object);
 
-// FUNCTION: LEGOBATMAN 0x005d5c70
 void Detonator_Explode(DETWORLD_s *world, DETONATOR_s *det, i32 clear_char) {
   if (world != 0 && det != 0) {
     nuvec_s *pos;
@@ -367,7 +338,6 @@ void InitSplinePosition(SPLINEPOS_s *position, nugspline_s *spline,
 f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out, i32 *a, i32 *b, f32 *c,
                  f32 *d, f32 *e);
 struct GravityLevel;
-// GLOBAL: LEGOBATMAN 0x009ca80c
 extern GravityLevel *g_unk009ca80c;
 
 struct DetDrawWorld {
@@ -386,11 +356,9 @@ struct DetDrawFlags {
   u8 b0 : 1;
   u8 drawn : 1;
 };
-// GLOBAL: LEGOBATMAN 0x00960894
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 
-// FUNCTION: LEGOBATMAN 0x005d5e80
 static void Unk_005d5e80(Unk5d6000Det *d, void *hit) {
   if (d->character != 0) {
     f32 dist = 0.0f;
@@ -430,7 +398,6 @@ extern "C" i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement,
                                     f32 radius, f32 scale_y, i32 scan_flags,
                                     u32 terrain_mask);
 
-// FUNCTION: LEGOBATMAN 0x005d5f70
 i32 Unk5d5f70Obj::FUN_005d5f70() {
   NUVEC b;
   NUVEC a;
@@ -460,13 +427,9 @@ void PushAway(NUVEC *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
 struct Unk5dec50Obj *FindNearestGizmoBlowUpRadius(struct Unk5dec50World *world,
                                                   f32 *pos, f32 radius);
 void Hint_SetComplete(i32 id);
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x0099e280
 extern f32 default_path_heighttol;
-// GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
-// GLOBAL: LEGOBATMAN 0x00ad1fd4
 extern i32 g_unk00ad1fd4;
 void *FUN_0065f4b0(char *ctx, nuvec_s *pos, f32 *outDist, nuvec_s *outPt,
                    i32 mode, void **outEntry);
@@ -475,7 +438,6 @@ struct Unk5dec50Hit {
   u8 fa4;
 };
 
-// FUNCTION: LEGOBATMAN 0x005d6000
 void FUN_005d6000(void *world) {
   if (Detonator != 0) {
     NUVEC v;
@@ -684,7 +646,6 @@ struct DetDrawOwner {
 };
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *m);
 
-// FUNCTION: LEGOBATMAN 0x005d6870
 void FUN_005d6870() {
   if (Detonator != 0) {
     DETONATOR_s *d = Detonator->detonators;
@@ -752,10 +713,8 @@ struct Unk5d6ac0Obj {
 struct GIZMOBLOWUP_s;
 GIZMOBLOWUP_s *FUN_005dda90(f32 *pos, f32 *dir, f32 radius, i32 angle, i32 xz,
                             u32 require, u32 exclude);
-// GLOBAL: LEGOBATMAN 0x00ad1fd4
 extern i32 g_unk00ad1fd4;
 
-// FUNCTION: LEGOBATMAN 0x005d6ac0
 void Unk_005d6ac0(void *world, Unk5d6ac0Obj *obj) {
   NUVEC dir;
   NUVEC pt;
@@ -795,9 +754,7 @@ struct Unk5d6c40Obj {
 };
 i32 RotDiff(u16 current, u16 target);
 void FastWeaponIn(GameObject_s *object, i32 force_sound);
-// GLOBAL: LEGOBATMAN 0x0096056c
 extern i32 g_unk0096056c;
-// GLOBAL: LEGOBATMAN 0x00961a90
 extern u16 g_unk00961a90;
 
 struct Unk005d6c10Data {
@@ -809,14 +766,12 @@ struct Unk005d6c10Obj {
   Unk005d6c10Data *data;
 };
 
-// FUNCTION: LEGOBATMAN 0x005d6c10
 static i32 FUN_005d6c10(Unk005d6c10Obj *obj) {
   if (g_unk00961a90 != 0xffff && obj->data->values[(i16)g_unk00961a90])
     return 1;
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d6c40
 static void Unk_005d6c40(Unk5d6c40Target *t, char *obj) {
   *(u8 *)(obj + 0x9d9) = 0;
   *(u8 *)(obj + 0x9db) = g_unk0096056c;
@@ -855,13 +810,9 @@ AddDynamicCreature(i32 model, NUVEC *position, i32 angle, char *script_name,
                    NUVEC *spline_offset, i32 spline_mode, i32 creature_set,
                    struct PLAYERITEMTYPE_s *item);
 
-// GLOBAL: LEGOBATMAN 0x00960568
 extern i32 g_unk00960568;
-// GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
-// GLOBAL: LEGOBATMAN 0x0094176c
 extern CHARCONTEXTINFO *CInfo;
-// GLOBAL: LEGOBATMAN 0x00961a8c
 extern u16 g_unk00961a8c;
 
 typedef struct Unk5d75d0Obj_s {
@@ -908,7 +859,6 @@ static __forceinline i32 Unk_005d75d0_Has(Unk5d75d0Char *p) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d6d10
 void FUN_005d6d10(DETWORLD_s *world, GameObject_s *o) {
   f32 t;
   DETONATOR_s *oldest;
@@ -1122,7 +1072,6 @@ void FUN_005d6d10(DETWORLD_s *world, GameObject_s *o) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005d75d0
 i32 FUN_005d75d0(Unk5d75d0Obj *o) {
   Unk5d75d0World *world = (Unk5d75d0World *)WorldInfo_CurrentlyActive();
   if (o->off != 0 || o->id == -1) {
@@ -1175,7 +1124,6 @@ i32 FUN_005d75d0(Unk5d75d0Obj *o) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d7750
 i32 Unk_005d7750(GameObject_s *owner) {
   if (Detonator != 0) {
     DETONATOR_s *d = Detonator->detonators;

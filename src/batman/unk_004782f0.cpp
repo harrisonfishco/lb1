@@ -23,15 +23,10 @@
 #include "unk_0041d1c0.h"
 #include <string.h>
 
-// FUNCTION: LEGOBATMAN 0x004781a0
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x004781c0
 static f32 NuFdiv(f32 a, f32 b);
-// FUNCTION: LEGOBATMAN 0x00478210
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x004782d0
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x004782f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct Unk_00478320 {
@@ -39,7 +34,6 @@ struct Unk_00478320 {
   f32 b;
   void SetB(f32 v);
 };
-// FUNCTION: LEGOBATMAN 0x00478320
 void Unk_00478320::SetB(f32 v) { b = v; }
 
 struct Unk478810Obj {
@@ -47,12 +41,10 @@ struct Unk478810Obj {
   u8 b84;
 };
 struct GAMESAVE_s;
-// GLOBAL: LEGOBATMAN 0x009c59cc
 extern GAMESAVE_s *Game_;
 
 struct WORLDINFO_s;
 
-// FUNCTION: LEGOBATMAN 0x00478330
 void Status_SceneName(WORLDINFO_s *world, char *out) {
   char hero[] = "stuff\\status\\hero_";
   char villain[] = "stuff\\status\\villain_";
@@ -168,9 +160,7 @@ void FUN_0047e030(Unk47e300State *ctx, Unk47e030Packet *packet, f32 elapsed);
 void FUN_00481860(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed);
 void FUN_004818e0(Unk4818e0State *s, Unk4818e0Player *p, f32 dt);
 void FUN_00481a70(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed);
-// GLOBAL: LEGOBATMAN 0x00965318
 extern i32 g_unk00965318[];
-// GLOBAL: LEGOBATMAN 0x0096531c
 extern i32 g_unk0096531c;
 struct nugscn_s;
 struct nuhspecial_s;
@@ -180,57 +170,31 @@ i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 extern "C" void NuSpecialGetBounds(Unk4785a0Special *special, f32 *min,
                                    f32 *max);
 
-// GLOBAL: LEGOBATMAN 0x009c61ec
 f32 g_unk009c61ec = 0.0f;
-// GLOBAL: LEGOBATMAN 0x009c61f0
 f32 g_unk009c61f0 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x009c61f4
 f32 g_unk009c61f4 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x009c61f8
 static u32 g_unk009c61f8 = 0;
-// GLOBAL: LEGOBATMAN 0x009c61fc
 static u16 g_unk009c61fc = 0;
-// GLOBAL: LEGOBATMAN 0x009c6204
 f32 g_unk009c6204 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x009c620c
 static f32 g_unk009c620c = 0;
-// GLOBAL: LEGOBATMAN 0x009c6210
 static i32 g_unk009c6210 = 0;
-// GLOBAL: LEGOBATMAN 0x009c6214
 i32 g_unk009c6214 = 0;
-// GLOBAL: LEGOBATMAN 0x009c6218
 i32 g_unk009c6218 = 0;
-// GLOBAL: LEGOBATMAN 0x009c621c
 char dat_009c621c[16] = {0};
-// GLOBAL: LEGOBATMAN 0x009c622c
 static f32 g_unk009c622c = 0;
-// GLOBAL: LEGOBATMAN 0x009c6230
 i32 g_unk009c6230 = 0;
-// GLOBAL: LEGOBATMAN 0x0093d774
 f32 g_unk0093d774 = 2.3f;
-// GLOBAL: LEGOBATMAN 0x0093d778
 f32 g_unk0093d778 = 2.3f;
-// GLOBAL: LEGOBATMAN 0x0093d780
 f32 g_unk0093d780 = 1.5f;
-// GLOBAL: LEGOBATMAN 0x0093d784
 i32 g_unk0093d784 = 3;
-// GLOBAL: LEGOBATMAN 0x0093d788
 f32 g_unk0093d788 = 0.333f;
-// GLOBAL: LEGOBATMAN 0x0093d78c
 f32 g_unk0093d78c = 0.7f;
-// GLOBAL: LEGOBATMAN 0x0093d790
 static f32 g_unk0093d790 = 5.0f;
-// GLOBAL: LEGOBATMAN 0x0093d79c
 f32 g_unk0093d79c = 1.0f;
-// GLOBAL: LEGOBATMAN 0x0093d7a0
 static f32 g_unk0093d7a0 = 10.0f;
-// GLOBAL: LEGOBATMAN 0x0093d7a4
 static f32 g_unk0093d7a4 = 0.7f;
-// GLOBAL: LEGOBATMAN 0x0093d7a8
 static f32 g_unk0093d7a8 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x0093d7ac
 f32 g_unk0093d7ac = 0.7f;
-// GLOBAL: LEGOBATMAN 0x0093d7b0
 Unk4785a0Ent g_unk0093d7b0[23] = {
     {(void *)FUN_00480420, (void *)FUN_0047ffe0, (void *)FUN_0047ff80, 13, 3,
      "status_01"},
@@ -273,13 +237,9 @@ Unk4785a0Ent g_unk0093d7b0[23] = {
     {0, (void *)FUN_00481a70, 0, 12, 65535, 0},
     {0, 0, 0, -1, 65535, 0},
 };
-// GLOBAL: LEGOBATMAN 0x0093dc50
 f32 g_unk0093dc50 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x0093dd50
 nuvec_s g_unk0093dd50 = {0.0f, -0.017f, 0.1f};
-// GLOBAL: LEGOBATMAN 0x0093dd60
 f32 g_unk0093dd60 = 0.65f;
-// FUNCTION: LEGOBATMAN 0x004785a0
 void FUN_004785a0(char *obj) {
   i32 count = 0;
   if (obj != 0) {
@@ -334,7 +294,6 @@ struct Unk478770Obj {
   Unk478770Info *info; // 0x138
 };
 
-// FUNCTION: LEGOBATMAN 0x00478770
 f32 FUN_00478770(Unk478770Obj *obj) {
   Unk478770Info *p = obj->info;
   if (p->kind != 0xc && p->kind != 0xb && p->kind != 0xa && obj->info != 0)
@@ -342,10 +301,8 @@ f32 FUN_00478770(Unk478770Obj *obj) {
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x004787a0
 void FUN_004787a0(i32 **obj) { **obj = 0; }
 
-// FUNCTION: LEGOBATMAN 0x004787b0
 i32 FUN_004787b0(void) {
   g_unk009c61ec = -g_unk0093d774;
   g_unk00965318[0] = g_unk0096531c = 0xa2;
@@ -354,10 +311,8 @@ i32 FUN_004787b0(void) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00478800
 i32 Unk_00478800(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x00478810
 void FUN_00478810(Unk478810Obj *obj) {
   i32 k;
   i32 i;
@@ -405,7 +360,6 @@ struct Unk478900Obj {
   Unk478900Sel *p138;
 };
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
@@ -435,11 +389,9 @@ struct StatusPacket64 {
 void NextStatusStage(StatusPacket64 *packet);
 void IncreaseScore(u32 *total, unsigned __int64 amount, i32 apply_multiplier);
 int AllMiniKitsDone(char *p, u32 mask);
-// GLOBAL: LEGOBATMAN 0x00aca594
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
 
-// FUNCTION: LEGOBATMAN 0x00478900
 void FUN_00478900(Unk478900Obj *obj) {
   i32 i = 0;
   i32 slot = -1;
@@ -556,33 +508,19 @@ struct Unk47e300State {
   f32 duration; // 0x28
 };
 
-// GLOBAL: LEGOBATMAN 0x009cd8bc
 extern i16 g_unk009cd8bc;
-// GLOBAL: LEGOBATMAN 0x00ad1280
 extern f32 g_unk00ad1280;
-// GLOBAL: LEGOBATMAN 0x00ad1274
 extern i32 g_unk00ad1274;
-// GLOBAL: LEGOBATMAN 0x00ad12b4
 extern i32 g_unk00ad12b4;
-// GLOBAL: LEGOBATMAN 0x00ad1a08
 extern i32 g_unk00ad1a08;
-// GLOBAL: LEGOBATMAN 0x00966b58
 extern i32 g_unk00966b58;
-// GLOBAL: LEGOBATMAN 0x00966b5c
 extern i32 g_unk00966b5c;
-// GLOBAL: LEGOBATMAN 0x00943808
 extern f32 STATSPOSY;
-// GLOBAL: LEGOBATMAN 0x0094380c
 extern f32 g_unk0094380c;
-// GLOBAL: LEGOBATMAN 0x00966b48
 extern f32 g_unk00966b48;
-// GLOBAL: LEGOBATMAN 0x00966b50
 extern f32 g_unk00966b50;
-// GLOBAL: LEGOBATMAN 0x009cca78
 extern f32 CoinTotalScale;
-// GLOBAL: LEGOBATMAN 0x009cd904
 extern i16 g_unk009cd904;
-// GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **TTab;
 
 void FUN_0064f500(StatusPacket64 *packet, i32 selected, f32 alpha);
@@ -601,11 +539,8 @@ struct Unk478f40Type {
   u32 pad0[3];
   i32 type; // 0xc
 };
-// GLOBAL: LEGOBATMAN 0x00ad1278
 extern f32 g_unk00ad1278;
-// GLOBAL: LEGOBATMAN 0x00ad15ac
 extern i32 g_unk00ad15ac;
-// GLOBAL: LEGOBATMAN 0x00966b4c
 extern f32 g_unk00966b4c;
 
 struct Unk0047c3c0Obj;
@@ -617,14 +552,12 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void AddFancyMessage(char *text, float x, float y, float scale, float duration,
                      i32 message_id, i32 colour_type);
 
-// FUNCTION: LEGOBATMAN 0x00478f30
 void FUN_00478f30(i32 unused, StatusPacket64 *packet) {
   NextStatusStage(packet);
 }
 
 #define KIND(r) ((*(Unk478f40Type **)((r) + 0x138))->type)
 
-// FUNCTION: LEGOBATMAN 0x00478f40
 void TrueHero_Update(Unk47e300State *stage, void *pkt, f32 dt) {
   u8 *raw = (u8 *)pkt;
   f32 now;
@@ -813,17 +746,11 @@ struct Unk479990World {
   Unk479990Flags *p130; // 0x130
 };
 
-// GLOBAL: LEGOBATMAN 0x009cd6ec
 extern i16 g_unk009cd6ec;
-// GLOBAL: LEGOBATMAN 0x009cd6f0
 extern i16 g_unk009cd6f0;
-// GLOBAL: LEGOBATMAN 0x009cd8d8
 extern i16 g_unk009cd8d8;
-// GLOBAL: LEGOBATMAN 0x009cd8dc
 extern i16 g_unk009cd8dc;
-// GLOBAL: LEGOBATMAN 0x009cd908
 extern i16 g_unk009cd908;
-// GLOBAL: LEGOBATMAN 0x009cd90c
 extern i16 g_unk009cd90c;
 
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
@@ -856,7 +783,6 @@ static __inline f32 StatusFadeRatio2(f32 time, f32 duration, f32 length) {
 // literals only, they do not.
 static const f32 kPanelZ = 1.0f;
 
-// FUNCTION: LEGOBATMAN 0x00479990
 void TrueHero_Draw(Unk47e300State *stage, void *pkt, i32 current) {
   u8 *raw = (u8 *)pkt;
   char text[32];
@@ -1114,7 +1040,6 @@ void TrueHero_Draw(Unk47e300State *stage, void *pkt, i32 current) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00ad125c
 extern i32 g_unk00ad125c;
 
 struct GAMEMESSAGE_s;
@@ -1132,7 +1057,6 @@ struct Unk0047a600Stage {
   f32 f28;
 };
 
-// FUNCTION: LEGOBATMAN 0x0047a600
 void FUN_0047a600(Unk0047a600Stage *stage, StatusPacket64 *packet) {
   g_unk00ad1274 = packet->count_c1;
   if (packet->flags & 0x10) {
@@ -1156,7 +1080,6 @@ void FUN_0047a600(Unk0047a600Stage *stage, StatusPacket64 *packet) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0047a6c0
 void MiniKit_Update(Unk47e300State *stage, void *pkt, f32 dt) {
   u8 *raw = (u8 *)pkt;
   f32 now;
@@ -1292,7 +1215,6 @@ void MiniKit_Update(Unk47e300State *stage, void *pkt, f32 dt) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0047ae20
 void FUN_0047ae20(Unk47e300State *ctx, Unk47e300Player *player, f32 x) {
   f32 b = 1.0f;
   f32 a = 1.0f;
@@ -1455,13 +1377,11 @@ void FUN_0047ae20(Unk47e300State *ctx, Unk47e300Player *player, f32 x) {
 
 i32 AddToCollection(i32 id);
 
-// FUNCTION: LEGOBATMAN 0x0047b640
 void FUN_0047b640(i32 unused, StatusPacket64 *packet) {
   AddToCollection(-1);
   NextStatusStage(packet);
 }
 
-// FUNCTION: LEGOBATMAN 0x0047b660
 void FUN_0047b660(Unk47e300State *stage, void *packet, f32 elapsed) {
   switch (stage->state) {
   case 0:
@@ -1487,7 +1407,6 @@ void FUN_0047b660(Unk47e300State *stage, void *packet, f32 elapsed) {
 
 struct Unk_GameObject1144;
 #include "../nu2api/nu3d/nuhspecial.h"
-// GLOBAL: LEGOBATMAN 0x009cd764
 extern i16 g_unk009cd764;
 void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
                   f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
@@ -1497,7 +1416,6 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
                             void *message_box, i32 suppress_draw, i32 alpha);
 
-// FUNCTION: LEGOBATMAN 0x0047b790
 void FUN_0047b790(Unk47e300State *stage, void *packet, i32 current) {
   f32 icon_alpha = 0.0f;
   f32 title_alpha;
@@ -1545,12 +1463,10 @@ void FUN_0047b790(Unk47e300State *stage, void *packet, i32 current) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0047bad0
 void FUN_0047bad0(i32 unused, StatusPacket64 *packet) {
   NextStatusStage(packet);
 }
 
-// FUNCTION: LEGOBATMAN 0x0047bae0
 void FUN_0047bae0(Unk47e300State *stage, void *packet, f32 elapsed) {
   if (stage->state >= 0) {
     stage->time = elapsed + stage->time;
@@ -1649,13 +1565,9 @@ struct Unk47be50Packet {
   u8 pad0[0x20];
   Unk47be50Area *area; // 0x20
 };
-// GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x00960af4
 extern CHEATSYSTEM_s *CheatSystem;
-// GLOBAL: LEGOBATMAN 0x00a95ff0
 extern TIMER g_unk00a95ff0;
-// GLOBAL: LEGOBATMAN 0x009cd76c
 extern i16 g_unk009cd76c;
 float NuFmod(float a, float b);
 i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
@@ -1663,7 +1575,6 @@ i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                              u16 rotate_z, nuhspecial_s *special,
                              i32 rotate_order);
 
-// FUNCTION: LEGOBATMAN 0x0047be50
 void FUN_0047be50(Unk47e300State *stage, Unk47be50Packet *packet, i32 current) {
   if (current == 0 || stage->state <= 0) {
     return;
@@ -1783,7 +1694,6 @@ struct Unk0047c3c0Obj {
 };
 void NextStatusStage(struct StatusPacket64 *packet);
 
-// FUNCTION: LEGOBATMAN 0x0047c3c0
 void FUN_0047c3c0(i32 unused, Unk0047c3c0Obj *obj) {
   IncreaseScore(obj->total, obj->f90 + obj->f94, 0);
   obj->f90 = 0;
@@ -1791,10 +1701,8 @@ void FUN_0047c3c0(i32 unused, Unk0047c3c0Obj *obj) {
   NextStatusStage((StatusPacket64 *)obj);
 }
 
-// GLOBAL: LEGOBATMAN 0x00ad1270
 extern i32 g_unk00ad1270;
 
-// FUNCTION: LEGOBATMAN 0x0047c410
 void FUN_0047c410(Unk0047a600Stage *stage, StatusPacket64 *packet, f32 dt) {
   switch (stage->step) {
   case 0:
@@ -1902,25 +1810,15 @@ struct Unk47c860Player {
   u8 flag[2]; // 0xb0
 };
 
-// GLOBAL: LEGOBATMAN 0x009437f0
 extern f32 PANEL_COINX;
-// GLOBAL: LEGOBATMAN 0x009437f4
 extern f32 PANEL_COINY;
-// GLOBAL: LEGOBATMAN 0x009437f8
 extern f32 HudScoreX;
-// GLOBAL: LEGOBATMAN 0x00943800
 extern f32 PANEL_COINSCALE_END;
-// GLOBAL: LEGOBATMAN 0x00943804
 extern f32 HudScoreScale;
-// GLOBAL: LEGOBATMAN 0x00965308
 extern f32 g_unk00965308;
-// GLOBAL: LEGOBATMAN 0x0096530c
 extern f32 g_unk0096530c;
-// GLOBAL: LEGOBATMAN 0x00965310
 extern f32 g_unk00965310;
-// GLOBAL: LEGOBATMAN 0x00ad7290
 extern f32 text3d_width;
-// GLOBAL: LEGOBATMAN 0x009cd910
 extern i16 g_unk009cd910;
 
 i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
@@ -1930,7 +1828,6 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 void Text_MakeScore(u32 score, char *text);
 
-// FUNCTION: LEGOBATMAN 0x0047c860
 void FUN_0047c860(Unk47e300State *stage, Unk47c860Player *packet, i32 current) {
   f32 players_scale = 0.0f;
   f32 total_scale = 0.0f;
@@ -2101,7 +1998,6 @@ void FUN_0047c860(Unk47e300State *stage, Unk47c860Player *packet, i32 current) {
                0);
 }
 
-// FUNCTION: LEGOBATMAN 0x0047d280
 void FUN_0047d280(i32 unused, StatusPacket64 *packet) {
   if (((u8 *)Game_)[0x7bd6] <= 0x3c) {
     NextStatusStage(packet);
@@ -2124,7 +2020,6 @@ void *AddGameMessage(char *text, nuvec_s *position, float scale,
                      unsigned char red, unsigned char green, unsigned char blue,
                      u32 flags, float duration);
 
-// FUNCTION: LEGOBATMAN 0x0047d2a0
 void FUN_0047d2a0(Unk47e300State *stage, Unk47d2a0Packet *packet, f32 elapsed) {
   f32 previous = stage->time;
   char text[256];
@@ -2245,16 +2140,12 @@ struct Unk47d990Packet {
   u8 pad2c[0xa0];
   u8 displayed; // 0xcc
 };
-// GLOBAL: LEGOBATMAN 0x009cd7a4
 extern i16 g_unk009cd7a4;
-// GLOBAL: LEGOBATMAN 0x009cd7a8
 extern i16 g_unk009cd7a8;
-// GLOBAL: LEGOBATMAN 0x00ab0930
 extern i32 GOLDBRICKPOINTS;
 void FUN_0064c930(i32 current, i32 total, f32 x, f32 y, u16 angle, f32 scale,
                   u32 colour, f32 animation, f32 animation_duration);
 
-// FUNCTION: LEGOBATMAN 0x0047d990
 void FUN_0047d990(Unk47e300State *stage, Unk47d990Packet *packet, i32 current) {
   if (current == 0 || stage->state <= 0) {
     return;
@@ -2409,16 +2300,11 @@ struct Unk47e030Save {
   u8 pad1[11];
 };
 
-// GLOBAL: LEGOBATMAN 0x0095f740
 extern u32 g_unk0095f740;
-// GLOBAL: LEGOBATMAN 0x0095f744
 extern u32 g_unk0095f744;
-// GLOBAL: LEGOBATMAN 0x0095f778
 extern u32 g_unk0095f778;
-// GLOBAL: LEGOBATMAN 0x00ad1884
 extern i32 g_unk00ad1884;
 
-// FUNCTION: LEGOBATMAN 0x0047e030
 void FUN_0047e030(Unk47e300State *ctx, Unk47e030Packet *packet, f32 elapsed) {
   i32 selected = 0;
   i32 moved_up = 0;
@@ -2480,7 +2366,6 @@ void FUN_0047e030(Unk47e300State *ctx, Unk47e030Packet *packet, f32 elapsed) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0047e300
 void FUN_0047e300(Unk47e300State *ctx, Unk47e300Player *player, i32 active) {
   f32 x;
   f32 y;
@@ -2595,7 +2480,6 @@ void NewStatusRumbleBuzz(i32 pad, f32 duration, f32 delay, i32 mode);
 
 void FUN_00650410(i32 choice);
 
-// FUNCTION: LEGOBATMAN 0x0047e790
 void FUN_0047e790(i32 unused, i32 a) {
   NextStatusStage((struct StatusPacket64 *)a);
 }
@@ -2626,17 +2510,12 @@ struct Unk47ea60Table {
 };
 
 struct SuitRouteList;
-// GLOBAL: LEGOBATMAN 0x00965a14
 extern SuitRouteList *g_itemTable;
-// GLOBAL: LEGOBATMAN 0x009363bc
 extern i16 id_BATMAN;
-// GLOBAL: LEGOBATMAN 0x009363c0
 extern i16 id_ROBIN;
 
-// GLOBAL: LEGOBATMAN 0x00aca450
 extern u32 g_itemMask;
 
-// FUNCTION: LEGOBATMAN 0x0047e7a0
 void FUN_0047e7a0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
   f32 previous = stage->timer;
   if (stage->state >= 0) {
@@ -2708,7 +2587,6 @@ void FUN_0047e7a0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0047ea60
 void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
   f32 x;
   f32 y;
@@ -2878,11 +2756,9 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00ad1260
 extern i16 g_unk00ad1260[];
 i32 AddToCollection(i32 id);
 
-// FUNCTION: LEGOBATMAN 0x0047f700
 void FUN_0047f700(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
   if (stage->state <= 0) {
     stage->state = 1;
@@ -2894,7 +2770,6 @@ void FUN_0047f700(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
   NextStatusStage((struct StatusPacket64 *)((i32)packet));
 }
 
-// FUNCTION: LEGOBATMAN 0x0047f770
 void FUN_0047f770(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 dt) {
   switch (stage->state) {
   case -1:
@@ -2957,15 +2832,11 @@ i32 Text_SelectFont(TextFontView *t);
 void TextResetState_0059ef00(TextResetView *view);
 
 extern COLLECTION_s g_unk009c58b8;
-// GLOBAL: LEGOBATMAN 0x00965968
 extern f32 g_unk00965968;
-// GLOBAL: LEGOBATMAN 0x00943810
 extern f32 MissionPlayerIconSize;
 struct OPTIONSSAVE_s;
-// GLOBAL: LEGOBATMAN 0x00ab0578
 extern OPTIONSSAVE_s *Game_OptionsSave;
 
-// FUNCTION: LEGOBATMAN 0x0047f9b0
 void FUN_0047f9b0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw) {
   COLLECTION_s *collection = (packet->fbc & 0x80)
                                  ? VehicleArea_GetCollection(packet->area)
@@ -3057,7 +2928,6 @@ void FUN_0047f9b0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0047ff80
 void FUN_0047ff80(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
   if (stage->type == 0x1a && packet->challenge_state == 2) {
     *packet->score = packet->reward_score;
@@ -3068,7 +2938,6 @@ void FUN_0047ff80(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
   NextStatusStage((struct StatusPacket64 *)((i32)packet));
 }
 
-// FUNCTION: LEGOBATMAN 0x0047ffe0
 void FUN_0047ffe0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
   switch (stage->state) {
   case 0:
@@ -3140,19 +3009,12 @@ void FUN_0047ffe0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x009cd74c
 extern i16 g_unk009cd74c;
-// GLOBAL: LEGOBATMAN 0x009cd750
 extern i16 g_unk009cd750;
-// GLOBAL: LEGOBATMAN 0x009cda78
 extern i16 g_unk009cda78;
-// GLOBAL: LEGOBATMAN 0x009cda7c
 extern i16 g_unk009cda7c;
-// GLOBAL: LEGOBATMAN 0x009cd898
 extern i16 g_unk009cd898;
-// GLOBAL: LEGOBATMAN 0x009cd6f4
 extern i16 g_unk009cd6f4;
-// GLOBAL: LEGOBATMAN 0x009cd70c
 extern i16 g_unk009cd70c;
 
 extern AREADATA *ADataList;
@@ -3170,7 +3032,6 @@ extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
 #define STATUS_RGBA(r, g, b, a)                                                \
   (((((((b) & 0xff) | ((a) << 8)) << 8) | ((g) & 0xff)) << 8) | ((r) & 0xff))
 
-// FUNCTION: LEGOBATMAN 0x00480420
 void FUN_00480420(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
   char text[256];
   if (current == 0) {
@@ -3334,12 +3195,10 @@ void FUN_00480420(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00480db0
 void Unk_00480db0(void *stage, STATUSPACKET_s *packet) {
   NextStatusStage((struct StatusPacket64 *)packet);
 }
 
-// FUNCTION: LEGOBATMAN 0x00480dc0
 void FUN_00480dc0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
   switch (stage->state) {
   case 0:
@@ -3363,7 +3222,6 @@ void FUN_00480dc0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00480f10
 void FUN_00480f10(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
   if (current == 0) {
     return;
@@ -3386,10 +3244,8 @@ void FUN_00480f10(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00481060
 void Unk_00481060(void) {}
 
-// FUNCTION: LEGOBATMAN 0x00481070
 void BonusTime_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 dt) {
   f32 prev;
   f32 now;
@@ -3446,7 +3302,6 @@ extern menu_s *NewMenuBatte(i32 a, i32 b, i32 c);
 struct StatusPacket64;
 void FUN_0064fa60(StatusPacket64 *packet, f32 position, i32 alpha);
 
-// FUNCTION: LEGOBATMAN 0x004811a0
 void FUN_004811a0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
   f32 alpha;
   if (current != 0) {
@@ -3479,7 +3334,6 @@ void FUN_004811a0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x004812f0
 void Unk_004812f0(void) {}
 
 struct GAMEMESSAGE_s;
@@ -3488,16 +3342,11 @@ struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 void FUN_004de370(f32 y, i32 active0, i32 active1, f32 alpha, i32 *scores);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 
-// GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
-// GLOBAL: LEGOBATMAN 0x00ab0878
 extern i32 g_unk00ab0878[];
-// GLOBAL: LEGOBATMAN 0x00ad12a4
 extern f32 g_unk00ad12a4;
-// GLOBAL: LEGOBATMAN 0x009cd788
 extern i16 g_unk009cd788;
 
-// FUNCTION: LEGOBATMAN 0x00481300
 void BonusWin_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet,
                      f32 elapsed) {
   switch (stage->state) {
@@ -3546,7 +3395,6 @@ void BonusWin_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00481630
 void BonusWin_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
   if (current != 0) {
     if (stage->state == 0) {
@@ -3580,7 +3428,6 @@ void BonusWin_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00481860
 void FUN_00481860(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
   if (stage->state >= 0) {
     stage->timer = (f64)elapsed + (f64)stage->timer;
@@ -3595,7 +3442,6 @@ void FUN_00481860(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x004818e0
 void FUN_004818e0(Unk4818e0State *s, Unk4818e0Player *p, f32 dt) {
   f32 x;
   switch (s->state) {
@@ -3643,7 +3489,6 @@ void FUN_004818e0(Unk4818e0State *s, Unk4818e0Player *p, f32 dt) {
 
 #include "../gameapi/fadesys_unk.h"
 
-// FUNCTION: LEGOBATMAN 0x00481a70
 void FUN_00481a70(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
   switch (stage->state) {
   case 0:
@@ -3674,7 +3519,6 @@ int FUN_0064f380(u8 *p);
 struct Unk0064f480Obj;
 i32 FUN_0064f480(Unk0064f480Obj *o);
 
-// FUNCTION: LEGOBATMAN 0x00481af0
 void FUN_00481af0(void) {
   u32 buf[12];
   memset(buf, 0, sizeof(buf));

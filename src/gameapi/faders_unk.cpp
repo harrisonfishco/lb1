@@ -13,7 +13,6 @@
 #include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00655770
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct FADER_s {
@@ -30,7 +29,6 @@ i32 NuFParGetWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 
 // from saga legoapi/render/light/faders.cpp
-// FUNCTION: LEGOBATMAN 0x00655790
 void Faders_Configure(WORLDINFO_s *world, char *config) {
   world->faders = NULL;
   world->fader_count = 0;
@@ -84,7 +82,6 @@ struct Unk00655990Obj {
 };
 extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
 
-// FUNCTION: LEGOBATMAN 0x00655990
 void HideAllFaderSpecials(Unk00655990Obj *obj) {
   if (obj->specials != 0) {
     for (i32 i = 0; i < obj->count; i++) {
@@ -104,7 +101,6 @@ numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 f32 NuSpecialGetAnimPos(nuhspecial_s *sp);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 
-// FUNCTION: LEGOBATMAN 0x006559e0
 void DrawFaders(WORLDINFO_s *world) {
   FADER_s *fader = world->faders;
   i32 i;
@@ -142,5 +138,4 @@ void DrawFaders(WORLDINFO_s *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00655b20
 void Unk_00655b20(void) {}

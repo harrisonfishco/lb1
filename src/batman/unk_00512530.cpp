@@ -20,13 +20,10 @@ public:
   virtual void Update(f32 dt);
   virtual void Render();
 };
-// FUNCTION: LEGOBATMAN 0x00512530
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// FUNCTION: LEGOBATMAN 0x00512560
 void LoadScreenDisplay::Unk00512560() { depth += 0.05f; }
 
-// FUNCTION: LEGOBATMAN 0x00512580
 void LoadScreenDisplay::InitializePerm(char *name, variptr_u *buf,
                                        variptr_u *end) {
   if (0) {
@@ -40,19 +37,14 @@ void LoadScreenDisplay::InitializePerm(char *name, variptr_u *buf,
   InteractiveDisplay::InitializePerm(name, buf, end);
 }
 
-// FUNCTION: LEGOBATMAN 0x005125b0
 void LoadScreenDisplay::Update(f32 dt) { InteractiveDisplay::Update(dt); }
 
-// FUNCTION: LEGOBATMAN 0x005125d0
 void LoadScreenDisplay::Render() {
   depth = 0.0f;
   RenderBackground(0, 0, 0, 0);
   depth += 0.05f;
   m_bForceAllVisible = 0;
 }
-// FUNCTION: LEGOBATMAN 0x00512620
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005126e0
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00512700
 static void NuVec4Copy(f32 *dst, f32 *src);

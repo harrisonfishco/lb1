@@ -8,7 +8,6 @@
 #include "gizaimessage_unk.h"
 #include "gizmo_unk.h"
 
-// FUNCTION: LEGOBATMAN 0x00662a10
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // The rest of this TU is the Mac's GizSpecial file (saga
@@ -22,9 +21,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 #include <stddef.h>
 #include <string.h>
 
-// GLOBAL: LEGOBATMAN 0x00967ae4
 extern "C" extern "C" char gizSpec_prefix[] = "qaz_";
-// GLOBAL: LEGOBATMAN 0x00967aec
 i32 gizspecial_gizmotype_id = -1;
 
 typedef struct GIZSPECIALSYS_s {
@@ -45,13 +42,11 @@ i32 GameAnimSet_Play(GAMEANIMSET_s *anim_set, f32 speed, i32 a);
 i32 GameAnimSet_Stop(GAMEANIMSET_s *anim_set);
 void GameAnimSet_SetVisibility(GAMEANIMSET_s *anim_set, i32 visible);
 
-// FUNCTION: LEGOBATMAN 0x00662a30
 i32 GizSpecial_GetMaxGizmos(void *special) {
   WORLDINFO_s *world = (WORLDINFO_s *)special;
   return world->current_level->max_gizspecials;
 }
 
-// FUNCTION: LEGOBATMAN 0x00662a50
 void GizSpecial_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
                           void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -71,7 +66,6 @@ GAMEANIMOBJ *GameAnimSet_AddObject(GAMEANIMSET *set, nuhspecial_s *sp,
                                    f32 start, f32 end, i32 append,
                                    i32 update_range);
 
-// FUNCTION: LEGOBATMAN 0x00662ac0
 GIZMO_s *createGizSpecial(void *unused, char *name) {
   WORLDINFO_s *world = WorldInfo_CurrentlyLoading();
   nuhspecial_s special;
@@ -102,10 +96,8 @@ GIZMO_s *createGizSpecial(void *unused, char *name) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x00662c20
 char *GizSpecial_GetName(GIZSPECIAL *special) { return special->name; }
 
-// FUNCTION: LEGOBATMAN 0x00662c30
 GIZSPECIAL *GizSpecial_FindByName(char *name, WORLDINFO_s *world) {
   i32 index;
   for (index = 0; index < world->giz_special_sys->count; ++index) {
@@ -117,7 +109,6 @@ GIZSPECIAL *GizSpecial_FindByName(char *name, WORLDINFO_s *world) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x00662c90
 char *GizSpecial_GetGizmoName(GIZMO *gizmo) {
   if (gizmo != NULL)
     return GizSpecial_GetName((GIZSPECIAL *)gizmo->object);
@@ -127,7 +118,6 @@ char *GizSpecial_GetGizmoName(GIZMO *gizmo) {
 int NuSpecialExistsFn(nuhspecial_s *sp);
 void GameAnimSet_EvaluateState(GAMEANIMSET *set);
 
-// FUNCTION: LEGOBATMAN 0x00662ca0
 i32 GizSpecial_GetOutput(GIZMO *gizmo, i32 output, i32 query) {
   if (gizmo != NULL) {
     GIZSPECIAL *special = (GIZSPECIAL *)gizmo->object;
@@ -149,7 +139,6 @@ i32 GizSpecial_GetOutput(GIZMO *gizmo, i32 output, i32 query) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00662d20
 char *GizSpecial_GetOutputName(GIZMO *gizmo, i32 output_index) {
   switch (output_index) {
   case 0:
@@ -160,10 +149,8 @@ char *GizSpecial_GetOutputName(GIZMO *gizmo, i32 output_index) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x00662d40
 i32 GizSpecial_GetNumOutputs(GIZMO *gizmo) { return 2; }
 
-// FUNCTION: LEGOBATMAN 0x00662d50
 void GizSpecial_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo == NULL)
     return;
@@ -180,7 +167,6 @@ void GizSpecial_Activate(GIZMO *gizmo, i32 active) {
   special->is_active = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00662da0
 i32 GizSpecial_ActivateRev(GIZMO *gizmo, i32 reversed, i32 test_only) {
   if (gizmo == NULL)
     return 0;
@@ -199,7 +185,6 @@ i32 GizSpecial_ActivateRev(GIZMO *gizmo, i32 reversed, i32 test_only) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00662e20
 void GizSpecial_SetVisibility(GIZMO *gizmo, i32 visibility) {
   if (gizmo != NULL) {
     GIZSPECIAL *special = (GIZSPECIAL *)gizmo->object;
@@ -211,7 +196,6 @@ void GizSpecial_SetVisibility(GIZMO *gizmo, i32 visibility) {
 nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 GIZMO *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
 
-// FUNCTION: LEGOBATMAN 0x00662e40
 nuvec_s *GizSpecial_GetPos(GIZMO *gizmo) {
   if (gizmo != NULL) {
     GIZSPECIAL *special = (GIZSPECIAL *)gizmo->object;
@@ -225,7 +209,6 @@ nuvec_s *GizSpecial_GetPos(GIZMO *gizmo) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x00662e90
 i32 GizSpecial_UsingSpecial(GIZMO **out, void *world_ptr, i32 max, char *name) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   i32 count = 0;
@@ -244,7 +227,6 @@ i32 GizSpecial_UsingSpecial(GIZMO **out, void *world_ptr, i32 max, char *name) {
   return count;
 }
 
-// FUNCTION: LEGOBATMAN 0x00662f20
 void GizSpecial_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   GIZSPECIALPROGRESS *progress = (GIZSPECIALPROGRESS *)progress_ptr;
@@ -264,12 +246,10 @@ void GizSpecial_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00662fc0
 void *GizSpecial_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(GIZSPECIALPROGRESS));
 }
 
-// FUNCTION: LEGOBATMAN 0x00662fe0
 void GizSpecial_ClearProgress(void *world, void *progress_ptr) {
   GIZSPECIALPROGRESS *progress = (GIZSPECIALPROGRESS *)progress_ptr;
   if (progress != NULL) {
@@ -278,7 +258,6 @@ void GizSpecial_ClearProgress(void *world, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00663020
 void GizSpecial_StoreProgress(void *world_ptr, void *unused,
                               void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -311,7 +290,6 @@ GAMEANIMOBJPOOL_s *GameAnimSet_CreateObjectPool(variptr_u *buf,
 GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end,
                                   GAMEANIMOBJPOOL_s *pool, GAMEANIMSYS_s *sys);
 
-// FUNCTION: LEGOBATMAN 0x006630d0
 void *GizSpecial_ReserveBuffer(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world->current_level->max_gizspecials != 0) {
@@ -333,9 +311,7 @@ void *GizSpecial_ReserveBuffer(void *world_ptr) {
   return world->giz_special_sys;
 }
 
-// FUNCTION: LEGOBATMAN 0x006631c0
 ADDGIZMOTYPE *GizSpecial_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x00ad2090
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;

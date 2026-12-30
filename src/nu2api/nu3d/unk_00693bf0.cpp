@@ -4,7 +4,6 @@
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
 
-// FUNCTION: LEGOBATMAN 0x00693bf0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #include "../nucore/numem.h"
@@ -27,7 +26,6 @@ struct Unk00693c10View : PC_SHADER_MATERIAL_FILTER {
   i32 FUN_00693c10();
 };
 
-// FUNCTION: LEGOBATMAN 0x00693c10
 i32 Unk00693c10View::FUN_00693c10() {
   return LayerBit(this, 20) && desc->lightmap_tids[0] > parameter;
 }
@@ -41,7 +39,6 @@ public:
   static u32 hash(const unsigned char *, i32);
   static u32 hashInverse(const unsigned char *, i32);
 };
-// GLOBAL: LEGOBATMAN 0x0099a98c
 extern u32 ShaderProgramHashPC[4];
 
 union Unk693c70Key { // size 0x68
@@ -57,14 +54,12 @@ union Unk693c70Key { // size 0x68
   } bits;
 };
 
-// SYNTHETIC: LEGOBATMAN 0x00693c40 PC_SHADER_MATERIAL_FILTER::LightLayer
 __forceinline bool PC_SHADER_MATERIAL_FILTER::LightLayer() const {
   return LayerBit(this, 20) && desc->lightmap_tids[0] <= parameter;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/ShaderObjectKey_pc.cpp
-// FUNCTION: LEGOBATMAN 0x00693c70
 void FUN_00693c70(u32 *out, class ShaderMtlDescFilter *filter_,
                   i32 pixel_stage) {
   PC_SHADER_MATERIAL_FILTER *filter = (PC_SHADER_MATERIAL_FILTER *)filter_;
@@ -197,7 +192,6 @@ struct PC_SHADER_PARAMETER_LOCAL { // size 0xc
 #endif
 };
 
-// FUNCTION: LEGOBATMAN 0x00694070
 void FUN_00694070(u32 *key, nushadermtldesc_s const *desc,
                   numtl_s const *material, i32 flags, i32 variant,
                   i32 pixel_stage) {
@@ -209,7 +203,6 @@ void FUN_00694070(u32 *key, nushadermtldesc_s const *desc,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nushaderobjectbase.cpp
-// FUNCTION: LEGOBATMAN 0x006940b0
 i32 PC_SHADER_PARAMETER_LOCAL::IsBound() { return register_index >= 0; }
 
 extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data,
@@ -217,7 +210,6 @@ extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data,
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
                                                  u32 count);
 
-// FUNCTION: LEGOBATMAN 0x006940c0
 void PC_SHADER_PARAMETER_LOCAL::SetValues(i32 first_element, i32 count,
                                           const f32 *values) {
   if ((metadata & 0xf0000000u) == 0x10000000u) {
@@ -229,7 +221,6 @@ void PC_SHADER_PARAMETER_LOCAL::SetValues(i32 first_element, i32 count,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00694100
 void PC_SHADER_PARAMETER_LOCAL::SetClassValues(i32 first_element, i32 count,
                                                const f32 *values) {
   if ((metadata & 0xf0000000u) == 0x10000000u) {
@@ -244,7 +235,6 @@ void PC_SHADER_PARAMETER_LOCAL::SetClassValues(i32 first_element, i32 count,
 #include "../numath/numtx.h"
 #include "../numath/numtx_api.h"
 
-// FUNCTION: LEGOBATMAN 0x00694140
 void PC_SHADER_PARAMETER_LOCAL::SetMatrixValues(i32 first_element, i32 count,
                                                 const f32 *values) {
   numtx_s transposed[32];
@@ -263,7 +253,6 @@ void PC_SHADER_PARAMETER_LOCAL::SetMatrixValues(i32 first_element, i32 count,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00694200
 // from saga-pc nu2api/nushaderobjectbase.cpp
 void PC_SHADER_PARAMETER_LOCAL::SetTransposedMatrixValues(i32 first_element,
                                                           i32 count,
@@ -284,7 +273,6 @@ void PC_SHADER_PARAMETER_LOCAL::SetTransposedMatrixValues(i32 first_element,
 typedef struct nushaderobject_s NUSHADEROBJECT;
 void NuShaderObjectCreate(NUSHADEROBJECT *shader);
 
-// FUNCTION: LEGOBATMAN 0x00694260
 void NuShaderObjectInit(char *shader) {
   NuShaderObjectCreate((NUSHADEROBJECT *)shader);
   *(int *)(shader + 0x5a4) = 0;
@@ -297,16 +285,13 @@ void NuShaderObjectInit(char *shader) {
 struct NuShaderObject;
 void NuShaderObjectDestroy(NuShaderObject *shader);
 
-// FUNCTION: LEGOBATMAN 0x00694290
 void FUN_00694290(void *shader) {
   NuShaderObjectDestroy((NuShaderObject *)shader);
 }
 
-// FUNCTION: LEGOBATMAN 0x006942a0
 extern "C" PC_SHADER_PARAMETER_LOCAL *
 PCShaderAllocateParameter(PC_SHADER_PARAMETER_LOCAL *base, i32 index) {
   return (PC_SHADER_PARAMETER_LOCAL *)((u8 *)base + index * 0xc + 0x1c);
 }
 
-// FUNCTION: LEGOBATMAN 0x006942b0
 i32 Unk_006942b0(void) { return 0; }

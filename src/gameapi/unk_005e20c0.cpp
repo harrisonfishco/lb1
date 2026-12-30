@@ -7,14 +7,10 @@
 #include "emptystring_unk.h"
 #include <string.h>
 
-// GLOBAL: LEGOBATMAN 0x00961664
 i32 g_unk00961664 = -1;
-// GLOBAL: LEGOBATMAN 0x00ac74ec
 i32 g_unkac74ec = 0;
-// GLOBAL: LEGOBATMAN 0x00ac74f0
 i32 g_unk00ac74f0 = 0;
 
-// FUNCTION: LEGOBATMAN 0x005e20c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct Unk5e22c0Inner {
@@ -53,7 +49,6 @@ struct Unk5e20e0Buf {
   void *data;
 };
 
-// FUNCTION: LEGOBATMAN 0x005e20e0
 Unk5e20e0Buf *FUN_005e20e0(void *cursor, void *end, i32 n) {
   Unk5e20e0Buf *b = 0;
   if (n != 0) {
@@ -74,7 +69,6 @@ struct Unk5e2130Buf {
 };
 
 struct WORLDINFO_s;
-// FUNCTION: LEGOBATMAN 0x005e2130
 void AIPathCnxHelperSysReset(WORLDINFO_s *ctx, Unk5e2130Buf *b) {
   if (b != 0) {
     if (b->count != 0) {
@@ -87,7 +81,6 @@ void AIPathCnxHelperSysReset(WORLDINFO_s *ctx, Unk5e2130Buf *b) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005e2180
 struct AIPATHCNXHELPER_s *
 AIPathCnxHelperSys_AddHelper(Unk5e2220Table *t, i32 id, u8 b, i32 c, u8 d) {
   Unk5e2220Entry *helper = NULL;
@@ -114,7 +107,6 @@ AIPathCnxHelperSys_AddHelper(Unk5e2220Table *t, i32 id, u8 b, i32 c, u8 d) {
   return (struct AIPATHCNXHELPER_s *)helper;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e2220
 struct Ai445Entry *FUN_005e2220(Unk5e2220Table *t, struct Ai445Obj *p_, i32 id,
                                 u8 a, u8 b, Unk5e2220Cb cb) {
   Unk5e22c0 *p = (Unk5e22c0 *)p_;
@@ -134,7 +126,6 @@ struct Ai445Entry *FUN_005e2220(Unk5e2220Table *t, struct Ai445Obj *p_, i32 id,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005e22c0
 i32 FUN_005e22c0(struct Ai445Obj *p_, u8 v) {
   Unk5e22c0 *p = (Unk5e22c0 *)p_;
   Unk5e22c0Inner *in = p->inner;

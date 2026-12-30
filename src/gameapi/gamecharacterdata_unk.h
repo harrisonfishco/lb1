@@ -236,5 +236,4 @@ struct GAMECHARACTERDATA_s {
   u8 pad23d[0x240 - 0x23d];
 };
 
-// GLOBAL: LEGOBATMAN 0x00acb82c
 extern GAMECHARACTERDATA_s *GCDataList;

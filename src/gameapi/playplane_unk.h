@@ -9,5 +9,4 @@ typedef struct KEEP_SCREEN_PLANE { // size 0x18
   NUVEC normal;                    // 0x0c
 } KEEP_SCREEN_PLANE;
 
-// GLOBAL: LEGOBATMAN 0x00a96098
 extern KEEP_SCREEN_PLANE PlayPlane[6];

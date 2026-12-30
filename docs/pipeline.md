@@ -8,7 +8,7 @@ is out of date.
 
 One thing decides whether a function is matched: **`make check`**
 (`tools/manifest.py verify -s`). It compiles `src/` with VC8 and compares
-every `// FUNCTION:` with `tools/symbols/manifest.tsv`, hashes of the
+every function of `config/symbols.csv` with `tools/symbols/manifest.tsv`, hashes of the
 original (`docs/manifest.md`). It needs no exe, so CI runs exactly that, one
 job for each build of the game: on every PR and every push to main, from a
 fresh checkout with only the compiler cached. CI's answer is the final one.
@@ -29,7 +29,7 @@ The rest are closer or faster looks at the same question:
   the address of a thunk, function, variable or string. On GOG, a number that
   is only right after `tools/gog.py` translated Steam's address to it;
 - `WRONG`: a symbol that would need two addresses, or an external name or
-  variable annotated twice;
+  variable with two rows in `config/symbols.csv`;
 - `VTABLE`: a slot of one of our vtables naming another function than the exe's;
 - `GAP`: bytes in the game's ranges that are neither padding, the thunk table,
   a matched function nor the nvapi assembly.
@@ -38,18 +38,16 @@ The rest are closer or faster looks at the same question:
 build) fails on, as of the last `make refresh`. What a refresh has not recorded
 (a new or resized variable, a new vtable) fails instead of passing. Neither
 compares the address (as opposed to the value) of a float constant, exception
-tables and funclets, unannotated functions, or whether a symbol nothing
-annotates is the right name for the original's address (a library function
+tables and funclets, functions without a row, or whether a symbol without
+one is the right name for the original's address (a library function
 outside `CRT` in `tools/reloccheck.py`, a vtable slot; the run prints how
 many). Except for the first, `make check` holds these as they were when the
 maintainer last reviewed `tools/unchecked.tsv` (`docs/manifest.md`): it can't
 tell that they are right, only that they haven't changed.
 
-A function in `src/` is in one of two states: `// FUNCTION:` (byte-exact,
-counted) or `// STUB:` (compiles, not exact, not counted; the site shows how
-close it is and what its note says is in the way). There is no third. A stub
-that plays correctly is a stub. `make check` refuses stubs, so only
-`// FUNCTION:` merges.
+Every function that `config/symbols.csv` gives an address has to be byte-exact:
+`make check` fails for any other, however well it plays, so only exact ones
+merge.
 
 ## what is counted
 
@@ -58,11 +56,11 @@ code, not a function count: every function Ghidra found in the game runs of
 `.text` (`GAME` in `tools/progress.py`) that isn't a named library function
 (`tools/symbols/functions.tsv`), corrected where Ghidra has a size wrong or
 missed one (`tools/symbols/sizes.tsv`). A matched function counts the bytes
-it compiles to, which are the exe's. A stub adds nothing. An annotation
+it compiles to, which are the exe's. A row
 outside the game runs is checked like the rest and not counted;
 `make progress` then prints `NOT COUNTED`.
 
-`make match` prints `N/M bytes matched` over the annotated functions it
+`make match` prints `N/M bytes matched` over the functions with a row it
 compiled.
 
 The site's headline and map are the other count: bytes that `src/` produces
@@ -79,7 +77,8 @@ against GOG's exe and its own sections (`tools/symbols/link-gog.tsv`;
 
 | file | what |
 |---|---|
-| `src/**` | the code and its `// FUNCTION:` / `// STUB:` / `// GLOBAL:` annotations. The annotation is a function's identity; the file it sits in can change |
+| `src/**` | the code |
+| `config/symbols.csv` | the address of each function and variable, one row each: `address,symbol,size,ctype,unit`. The address is a function's identity; its name and file can change. `make symbols` brings the names, sizes and files up to date from `src/`; a new address is given with `make symbols SET="0x... name"` |
 | `brain/**` | notes (`brain/README.md`) |
 | `tools/symbols/confirmed.txt`, `rejected.txt` | names checked by hand, and Mac pairings proven wrong |
 | `tools/symbols/starts.txt` | function starts the manifest generator can't find by itself |
@@ -98,7 +97,7 @@ It needs the exe, so the maintainer runs it on main and commits what changed.
 | `tools/symbols/manifest.tsv`, `consts.tsv` (and `-gog`) | the exes, `functions.tsv`, `starts.txt` | `tools/manifest.py generate` |
 | `tools/symbols/recorded.tsv` (and `-gog`) | the exes, `src/` | `tools/manifest.py generate` |
 | `docs/linkmap.md` | exe, Ghidra's stats dump | `tools/decomp.py linkmap` (skipped without the Ghidra project) |
-| `tools/symbols/sizes.tsv` | exe, the annotations in `src/`, the compile | `tools/progress.py --refresh` |
+| `tools/symbols/sizes.tsv` | exe, `config/symbols.csv`, the compile | `tools/progress.py --refresh` |
 | `tools/symbols/fuzzy.tsv` | exe, the stubs in `src/` | `tools/progress.py --refresh` |
 | `tools/symbols/link.tsv`, `exe-map.tsv`, `data.tsv` | exe, `src/`, the toolchain's libraries, `sizes.tsv` | `tools/decomp.py linkstat` |
 | `tools/symbols/link-gog.tsv` | GOG's exe (left as it is without it), `src/`, `gog.tsv`, `sizes.tsv` | `LB1_VERSION=gog tools/decomp.py linkstat` |
@@ -106,12 +105,12 @@ It needs the exe, so the maintainer runs it on main and commits what changed.
 
 `matching.json` has the same format as in every opensaga decomp: each function and variable, exact, different or unwritten,
 and three percentages. Fuzzy and exact match are over all code and data, the libraries' included, and whole exe match compares
-the linked exe with the original byte by byte. A function that uses a name without an address of its own counts as different,
+the linked exe with the original byte by byte. A function that uses a name without a row in `config/symbols.csv` counts as different,
 although `make check` passes it: a link needs one name for each address. Only a refresh writes these files, so a PR never
 conflicts over them.
 
 The manifest generator never reads `src/`, so a PR can't change what it is
-judged against. A PR that changes only `src/` merges itself when `check` is
+judged against. A PR that changes only `src/` and `config/symbols.csv` merges itself when `check` is
 green (`tools/alfred.py`; `brain/` too, if a maintainer wrote it); one that
 touches anything else, `tools/`, `.github/` or the `Makefile` say, needs the
 maintainer (`.github/CODEOWNERS`). `src/` does reach the next refresh:
@@ -131,7 +130,7 @@ What pins the inputs that are not in the repo:
   `functions.tsv` (and `pc-names.csv` through it) and `docs/linkmap.md`, so a different
   analysis shows up as a diff after `make refresh`, to be read before it is
   committed. A dump that lacks a function `functions.tsv` lists and `src/`
-  annotates comes from an older project: `make refresh` refuses it.
+  has comes from an older project: `make refresh` refuses it.
 
 `tools/symbols/gog.tsv` is generated too, but not by `make refresh`: it is made
 from the two exes alone (`make refresh-gog`, maintainer), so `src/` never moves
@@ -216,10 +215,10 @@ already has its `exe` status.
 | what changed | what to do | what catches a miss |
 |---|---|---|
 | a shared header or struct layout | nothing extra: every file that includes it is recompiled | the hook and CI print `DIFF` for each function that no longer matches; fix it or put the function back |
-| a function moves to another file | move it with its annotation | `make check`: `LAYOUT` if the file's functions now interleave with another file's |
-| a real name turns up | rename it in `src/`; for a function nobody has written yet, add it to `confirmed.txt` | the hook warns when `src/` contradicts `confirmed.txt` |
-| a function Ghidra missed | annotate it. If `make check` says `no manifest entry`, add the address to `starts.txt`; the maintainer runs `make refresh` | `make check` fails until the manifest has it |
-| a stub becomes matched | `// STUB:` → `// FUNCTION:`; delete its `brain/fn/` note, or add `[confirmed] matched` to it | `make check`: `LINT` naming the note |
+| a function moves to another file | move it, `make symbols` | `make check`: `LAYOUT` if the file's functions now interleave with another file's |
+| a real name turns up | rename it in `src/`, `make symbols`; for a function nobody has written yet, add it to `confirmed.txt` | the hook warns when `src/` contradicts `confirmed.txt` |
+| a function Ghidra missed | write it, `make symbols SET="0x... name"`. If `make check` says `no manifest entry`, add the address to `starts.txt`; the maintainer runs `make refresh` | `make check` fails until the manifest has it |
+| a function becomes matched | delete its `brain/fn/` note, or add `[confirmed] matched` to it | `make check`: `LINT` naming the note |
 | the Ghidra analysis is redone | `make refresh` | the diffs of `functions.tsv` and `manifest.tsv` show every function whose bounds moved, and `make check` judges all of `src/` against the new manifest |
 | matched code turns up outside the game code that is counted | add its region to `GAME` in `tools/progress.py`, `make refresh` | `make progress` prints `NOT COUNTED` with the number of functions and the first address |
 | a tool changes what it writes | `make refresh` in the same PR | the PR's `check` job runs the new tool on the new files |

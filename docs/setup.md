@@ -43,7 +43,7 @@ definition of "the binary"; if yours is neither, stop and find out why.
 
 ### GOG
 
-Steam's exe is the reference: the annotations in `src/` and the tables in
+Steam's exe is the reference: `config/symbols.csv` and the tables in
 `tools/symbols/` use its addresses. GOG's is the 2008 build (`docs/recon.md`),
 which CI checks as well, and `make match`, `make new` and `tools/lb.py` work
 with it too:
@@ -57,7 +57,7 @@ with it too:
 It is still Steam's address you write and pass: `tools/symbols/gog.tsv` says
 where each one is in GOG's exe (`make refresh-gog` rebuilds it; needs both).
 GOG is compiled with `/DLB1_GOG` into `build/gog/`. A function whose code
-differs between the two has one annotation and an `#ifdef LB1_GOG` inside its
+differs between the two has one row and an `#ifdef LB1_GOG` inside its
 body. `make check` needs no exe; `make refresh`, `make ghidra-import` and
 `make ghidra-sync` need Steam's.
 
@@ -226,7 +226,7 @@ is coloured and the **LB1 Source** panel on the right is about what you clicked.
 | blue | static library or compiler-generated code |
 | purple | written by the linker |
 
-A function is green when `src/` marks it `// FUNCTION:`; `make match` judges
+A function is green when `config/symbols.csv` has it; `make match` judges
 that, not the view. Data is green when the objects built from `src/` hold the
 exe's bytes at that address.
 
@@ -240,8 +240,8 @@ exe's bytes at that address.
 | see the whole exe at once | the ▾ menu in the listing's title bar, "Show LB1 status"; hover for the kind, click to jump |
 | change a colour | in the project window, Edit > Theme > Configure: the `color.decomp.*` entries |
 
-A global that `src/` only declares `extern` is red even with a `// GLOBAL`
-comment: nothing built from `src/` holds its bytes.
+A global that `src/` only declares `extern` is red even with a row in
+`config/symbols.csv`: nothing built from `src/` holds its bytes.
 
 ## one-time ghidra GUI setup
 

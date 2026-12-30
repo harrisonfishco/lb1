@@ -101,22 +101,13 @@ static i32 FUN_00414140(Packet00411d90 *packet, Object00412f80 *object);
 static i32 FUN_004143a0(Packet00411d90 *packet, Object00412f80 *object);
 static i32 FUN_004145c0(Packet00411d90 *packet, Object00412f80 *object);
 
-// GLOBAL: LEGOBATMAN 0x00935974
 f32 BatmanJumpDistance[3] = {0.8f, 1.2f, 10000.0f};
-// GLOBAL: LEGOBATMAN 0x00935980
 f32 g_unk00935980 = 0.25f;
-// GLOBAL: LEGOBATMAN 0x00935984
 f32 g_unk00935984 = 1.25f;
-// GLOBAL: LEGOBATMAN 0x00935988
 f32 g_unk00935988 = 0.5f;
-// GLOBAL: LEGOBATMAN 0x0093598c
 i32 g_unk0093598c = 1;
-// GLOBAL: LEGOBATMAN 0x00935990
 f32 g_unk00935990 = 0.5f;
-// GLOBAL: LEGOBATMAN 0x00935994
 i32 g_unk00935994 = 1;
-// GLOBAL: LEGOBATMAN 0x00935998
-// GLOBAL: LEGOBATMAN 0x00935998
 MidSpecialMoveFn00414850 g_unk00935998[] = {
     (MidSpecialMoveFn00414850)FUN_00411d90,
     (MidSpecialMoveFn00414850)FUN_004140a0,
@@ -129,7 +120,6 @@ MidSpecialMoveFn00414850 g_unk00935998[] = {
     (MidSpecialMoveFn00414850)FUN_00413cf0,
     (MidSpecialMoveFn00414850)FUN_00413330,
 };
-// GLOBAL: LEGOBATMAN 0x009359c0
 PrepareSpecialMove00414670 g_unk009359c0[12] = {
     {0x1000000, (PrepareSpecialMoveFn00414670)FUN_00413830},
     {0x4, (PrepareSpecialMoveFn00414670)FUN_004121f0},
@@ -145,11 +135,8 @@ PrepareSpecialMove00414670 g_unk009359c0[12] = {
 
 struct AIPACKET_s;
 
-// FUNCTION: LEGOBATMAN 0x004117f0
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x00411810
 static f32 NuFdiv(f32 a, f32 b);
-// FUNCTION: LEGOBATMAN 0x00411860
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #define UAT(p, o, T) (*(T *)((char *)(p) + (o)))
@@ -187,18 +174,12 @@ void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action, u8 b,
                          f32 time);
 i32 FUN_005adb00(TechnoView_005adb00 *t);
 i32 NuSpecialExistsFn(nuhspecial_s *special);
-// GLOBAL: LEGOBATMAN 0x00960894
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x0096048c
 extern i32 g_unk0096048c;
-// GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728;
-// GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
-// GLOBAL: LEGOBATMAN 0x00ab3790
 extern nuvec_s plr_lastpos;
-// GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 
 #define TAIL_411890(tpv)                                                       \
@@ -234,7 +215,6 @@ extern nuvec_s v000;
     return 1;                                                                  \
   }
 
-// FUNCTION: LEGOBATMAN 0x00411890
 static i32 FUN_00411890(GameObject_s *go) {
   char *o = (char *)go;
   char *e = UAT(o, 0x418, char *);
@@ -265,7 +245,6 @@ struct AIPATH_s;
 struct AIPATHNODE_s;
 i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
 void AIPathNodeUpdatePos(AISYS_s *context, AIPATH_s *path, AIPATHNODE_s *node);
-// GLOBAL: LEGOBATMAN 0x009f78f4
 extern "C" struct TERRAIN_SET *CurTerr;
 struct Flags00411d90 { // GameObject +0x140c
   u32 low : 16;
@@ -274,7 +253,6 @@ struct Flags00411d90 { // GameObject +0x140c
 };
 
 // from saga-pc legogame/batman_gameai.cpp (Batman_MidSpecialMove_Default)
-// FUNCTION: LEGOBATMAN 0x00411d90
 static i32 FUN_00411d90(void *system, Packet00411d90 *packet, void **object) {
   char *go = (char *)*object;
   u32 capabilities = packet->connection->traversal_flags[packet->direction] &
@@ -371,13 +349,9 @@ struct Unk5e5a20Obj;
 int FUN_005e5a20(Unk5e5a20Obj *o);
 int NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 extern f32 ai_moveradius;
-// GLOBAL: LEGOBATMAN 0x0093afa0
 extern f32 jump_stuck_time;
-// GLOBAL: LEGOBATMAN 0x00ab3648
 extern i32 HIGHGAMEOBJECT;
-// GLOBAL: LEGOBATMAN 0x00ab364c
 extern GameObject_s *Obj;
-// GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
 
 enum {
@@ -390,7 +364,6 @@ enum {
 };
 
 // from saga-pc legogame/batman_gameai.cpp (Batman_PrepareJump)
-// FUNCTION: LEGOBATMAN 0x004121f0
 i32 FUN_004121f0(void *self, void *p2, void *p3) {
   Packet00411d90 *packet = (Packet00411d90 *)self;
   i32 index;
@@ -618,7 +591,6 @@ i32 FUN_004121f0(void *self, void *p2, void *p3) {
 }
 
 // from saga-pc legogame/hub.cpp (Indy_PrepareWhipSwing)
-// FUNCTION: LEGOBATMAN 0x00412be0
 static i32 FUN_00412be0(Packet00411d90 *packet, Object00412f80 *object) {
   char *owner = (char *)object->owner;
   if (UAT(owner, 0x15d4, f32) <= 0.0f) {
@@ -652,7 +624,6 @@ static i32 FUN_00412be0(Packet00411d90 *packet, Object00412f80 *object) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00412da0
 static i32 FUN_00412da0(AISYS_s *system, Packet00411d90 *packet,
                         Object00412f80 *object) {
   char *owner = (char *)object->owner;
@@ -675,7 +646,6 @@ static i32 FUN_00412da0(AISYS_s *system, Packet00411d90 *packet,
 }
 
 // from saga-pc legogame/hub.cpp (Indy_PrepareBigJump)
-// FUNCTION: LEGOBATMAN 0x00412e60
 static i32 FUN_00412e60(Packet00411d90 *packet, Object00412f80 *object) {
   char *owner = (char *)object->owner;
   PathNode00411d90 *destination =
@@ -700,7 +670,6 @@ static i32 FUN_00412e60(Packet00411d90 *packet, Object00412f80 *object) {
 }
 
 // from saga-pc legogame/starwars_gameai.cpp (StarWars_MidSpecialMove_BigJump)
-// FUNCTION: LEGOBATMAN 0x00412f80
 static i32 FUN_00412f80(void *system, void *packet, Object00412f80 *object) {
   Owner00412f80 *owner = object->owner;
   if (owner->context == 0x1f) {
@@ -713,7 +682,6 @@ static i32 FUN_00412f80(void *system, void *packet, Object00412f80 *object) {
 }
 
 // from saga-pc legogame/batman_gameai.cpp (Batman_PrepareGlide)
-// FUNCTION: LEGOBATMAN 0x00412fe0
 static i32 FUN_00412fe0(Packet00411d90 *packet, Object00412f80 *object) {
   PathNode00411d90 *destination =
       &packet->path
@@ -731,7 +699,6 @@ static i32 FUN_00412fe0(Packet00411d90 *packet, Object00412f80 *object) {
 }
 
 // from saga-pc legogame/batman_gameai.cpp (Batman_MidSpecialMove_Glide)
-// FUNCTION: LEGOBATMAN 0x00413080
 static i32 FUN_00413080(void *system, void *packet, Object00412f80 *object) {
   char *owner = (char *)object->owner;
   UAT(owner, 0x394, nuvec_s) = UAT(UAT(owner, 0x418, char *), 4, nuvec_s);
@@ -759,7 +726,6 @@ typedef struct climb_system_s CLIMB_SYSTEM;
 CLIMB_SLOT *FindClimbObject(CLIMB_SYSTEM *system, AIPATHCNX_s *connection);
 
 // from saga-pc legogame/hub.cpp (Indy_PrepareClimb)
-// FUNCTION: LEGOBATMAN 0x00413160
 static i32 FUN_00413160(Packet00411d90 *packet, Object00412f80 *object) {
   char *owner = (char *)object->owner;
   CLIMB_SLOT *slot = UAT(owner, 0x15f8, CLIMB_SLOT *);
@@ -815,7 +781,6 @@ static i32 FUN_00413160(Packet00411d90 *packet, Object00412f80 *object) {
     return 1;                                                                  \
   }
 
-// FUNCTION: LEGOBATMAN 0x00413330
 static i32 FUN_00413330(void *system, Packet00411d90 *packet,
                         Object00412f80 *object) {
   Owner00412f80 *owner = object->owner;
@@ -839,7 +804,6 @@ static i32 FUN_00413330(void *system, Packet00411d90 *packet,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00413470
 static i32 FUN_00413470(Packet00411d90 *packet, void *p2, void *p3) {
   char *go = UAT(p2, 0, char *);
   nuvec_s pos;
@@ -905,7 +869,6 @@ static i32 FUN_00413470(Packet00411d90 *packet, void *p2, void *p3) {
   STOP00413470(packet, p2);
 }
 
-// FUNCTION: LEGOBATMAN 0x00413830
 static i32 FUN_00413830(Packet00411d90 *packet, void *p2, void *p3) {
   char *go = UAT(p2, 0, char *);
   u32 flags = packet->connection->traversal_flags[packet->direction];
@@ -925,7 +888,6 @@ static i32 FUN_00413830(Packet00411d90 *packet, void *p2, void *p3) {
                       FUN_00411890) != 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00413910
 static i32 FUN_00413910(void *system, Packet00411d90 *packet,
                         Object00412f80 *object) {
   char *owner = (char *)object->owner;
@@ -955,7 +917,6 @@ static i32 FUN_00413910(void *system, Packet00411d90 *packet,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00413a30
 static i32 FUN_00413a30(void *system, Packet00411d90 *packet,
                         Object00412f80 *object) {
   char *owner = (char *)object->owner;
@@ -990,11 +951,9 @@ reset:
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00413b70
 static i32 Unk_00413b70(void) { return 0; }
 
 // from saga-pc legogame/batman_gameai.cpp (Batman_PrepareGrapple)
-// FUNCTION: LEGOBATMAN 0x00413b80
 static i32 FUN_00413b80(Packet00411d90 *packet, Object00412f80 *object) {
   char *owner = (char *)object->owner;
   PathNode00411d90 *source =
@@ -1026,7 +985,6 @@ static i32 FUN_00413b80(Packet00411d90 *packet, Object00412f80 *object) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00413cf0
 static i32 FUN_00413cf0(void *self, void *unused, void *p3) {
   char *go = UAT(p3, 0, char *);
   char *n =
@@ -1112,7 +1070,6 @@ static i32 FUN_00413cf0(void *self, void *unused, void *p3) {
 
 // from saga-pc legogame/starwars_gameai.cpp
 // (StarWars_MidSpecialMove_StartJump)
-// FUNCTION: LEGOBATMAN 0x004140a0
 static i32 FUN_004140a0(void *system, void *packet, Object00412f80 *object) {
   char *owner = (char *)object->owner;
   if (UAT(owner, 0x9db, i8) == 0) {
@@ -1127,7 +1084,6 @@ static i32 FUN_004140a0(void *system, void *packet, Object00412f80 *object) {
 }
 
 // from saga-pc legogame/starwars_gameai.cpp (StarWars_PrepareObstacle)
-// FUNCTION: LEGOBATMAN 0x00414140
 static i32 FUN_00414140(Packet00411d90 *packet, Object00412f80 *object) {
   i32 far_index;
   if (packet->path_distance > 0.5f) {
@@ -1199,7 +1155,6 @@ static i32 FUN_00414140(Packet00411d90 *packet, Object00412f80 *object) {
 }
 
 // from saga-pc legogame/starwars_gameai.cpp (StarWars_PrepareHoverTube)
-// FUNCTION: LEGOBATMAN 0x004143a0
 static i32 FUN_004143a0(Packet00411d90 *packet, Object00412f80 *object) {
   char *owner = (char *)object->owner;
   Connection00411d90 *connection = packet->connection;
@@ -1246,7 +1201,6 @@ static i32 FUN_004143a0(Packet00411d90 *packet, Object00412f80 *object) {
 void ReleaseTakeOver(GameObject_s *obj, i32 a);
 
 // from saga-pc legogame/starwars_gameai.cpp (StarWars_PrepareTakeOverJump)
-// FUNCTION: LEGOBATMAN 0x004145c0
 static i32 FUN_004145c0(Packet00411d90 *packet, Object00412f80 *object) {
   char *owner = (char *)object->owner;
   if (UAT(UAT(UAT(owner, 0x54, char *), 0x24, char *), 0x13c, u8) & 0x40) {
@@ -1267,12 +1221,10 @@ static i32 FUN_004145c0(Packet00411d90 *packet, Object00412f80 *object) {
 struct Unk006be0e0Proc;
 struct AISCRIPTPROCESS_s;
 i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *processor, char *name);
-// GLOBAL: LEGOBATMAN 0x009c600c
 extern f32 drop_back_in_timer;
 
 // from saga-pc legogame/starwars_gameai.cpp
 // (StarWars_PreparingForSpecialMove)
-// FUNCTION: LEGOBATMAN 0x00414670
 static i32 Batman_PreparingForSpecialMove(Packet00411d90 *packet,
                                           Object00412f80 *object, i32 checks) {
   char *owner = (char *)object->owner;
@@ -1328,7 +1280,6 @@ static i32 Batman_PreparingForSpecialMove(Packet00411d90 *packet,
 extern f32 FRAMETIME;
 
 // from saga-pc legogame/batman_gameai.cpp (Batman_MidSpecialMove)
-// FUNCTION: LEGOBATMAN 0x00414850
 static i32 Batman_MidSpecialMove(void *system, void *packet,
                                  Object00412f80 *object) {
   char *owner = (char *)object->owner;
@@ -1359,7 +1310,6 @@ struct LineVertex004148f0 {
 };
 
 // from saga-pc gameapi/aisysall.c (pathEditorDrawConnectionInfo, arrow part)
-// FUNCTION: LEGOBATMAN 0x004148f0
 static void Batman_PathCnxCallback(nuvec_s *start, f32 size, nuvec_s *end,
                                    u32 flags, u32 colour) {
   nuvec_s direction;
@@ -1445,7 +1395,6 @@ static void Batman_PathCnxCallback(nuvec_s *start, f32 size, nuvec_s *end,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00414f80
 void BuildObjectStateFlags(void *obj) {
   void *s = UAT(obj, 0x54, void *);
   void *d = UAT(obj, 0x50, void *);
@@ -1504,12 +1453,9 @@ void BuildObjectStateFlags(void *obj) {
 i32 RotDiff(u16 current, u16 target);
 struct AIPATHCNXHELPER_s *
 AIPathCnxHelperSys_AddHelper(Unk5e2220Table *t, i32 id, u8 b, i32 c, u8 d);
-// GLOBAL: LEGOBATMAN 0x008515ec
 extern const f32 g_unk008515ec;
-// GLOBAL: LEGOBATMAN 0x00851344
 extern const f32 g_unk00851344;
 
-// FUNCTION: LEGOBATMAN 0x004151c0
 void FUN_004151c0(void *ent) {
   u8 *grp;
   if (ent != 0 && UAT(ent, 0x2bf8, void *) != 0 &&
@@ -1568,36 +1514,21 @@ void FUN_004151c0(void *ent) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00ab07f8
 extern u32 LEGO_AIPATHCNX_VARIANT_FLAG0;
-// GLOBAL: LEGOBATMAN 0x00ab07fc
 extern u32 LEGO_AIPATHCNX_VARIANT_FLAG1;
 extern u32 LEGO_AIPATHCNX_BLOCKAGE;
-// GLOBAL: LEGOBATMAN 0x00ab080c
 extern u32 LEGO_AIPATHCNX_WALLSHUFFLE;
-// GLOBAL: LEGOBATMAN 0x00ab081c
 extern u32 LEGO_AIPATHCNX_FORBADDIES;
-// GLOBAL: LEGOBATMAN 0x00ab0818
 extern u32 LEGO_AIPATHCNX_FORGOODIES;
-// GLOBAL: LEGOBATMAN 0x00ab0810
 extern u32 LEGO_AIPATHCNX_JUMP;
-// GLOBAL: LEGOBATMAN 0x00ab0820
 extern u32 LEGO_AIPATHCNX_BIGJUMP;
-// GLOBAL: LEGOBATMAN 0x00ab0824
 extern u32 LEGO_AIPATHCNX_REQUIRESPERMISSION;
-// GLOBAL: LEGOBATMAN 0x00ab0828
 extern u32 LEGO_AIPATHCNX_NO_DESTINATION_CHECK;
-// GLOBAL: LEGOBATMAN 0x00ab082c
 extern u32 LEGO_AIPATHCNX_JUMP_NOW;
-// GLOBAL: LEGOBATMAN 0x00ab0830
 extern u32 LEGO_AIPATHCNX_DONT_JUMP_NOW;
-// GLOBAL: LEGOBATMAN 0x00ab0804
 extern u32 LEGO_AIPATHCNX_UNK1000000;
-// GLOBAL: LEGOBATMAN 0x00ab083c
 extern u32 LEGO_AIPATHCNX_UNK8;
-// GLOBAL: LEGOBATMAN 0x00ab0834
 extern u32 LEGO_AIPATHCNX_UNK2000000;
-// GLOBAL: LEGOBATMAN 0x00ac74ec
 extern i32 g_unkac74ec;
 void AISysClearAllPathCnxTypes(void);
 void AISysRegisterDefaultPathCnxTypes(void);
@@ -1606,7 +1537,6 @@ void AISysRegisterPathCnxType(char *name, char *short_name, u32 connection_flag,
 void SetUnk00ad6954(i32 v);
 void SetUnk00ad6958(i32 v);
 
-// FUNCTION: LEGOBATMAN 0x004154e0
 void Batman_GameAISysInit(void) {
   AISysClearAllPathCnxTypes();
   AISysRegisterDefaultPathCnxTypes();

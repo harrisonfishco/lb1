@@ -40,32 +40,19 @@ struct FadeGrpView {
   u8 pad38[8];
 };
 
-// GLOBAL: LEGOBATMAN 0x009690c0
 i32 NuFadeObjEnabled = 1;
-// GLOBAL: LEGOBATMAN 0x00ad3950
 i32 NuFadeObjWave = 0;
-// GLOBAL: LEGOBATMAN 0x00ad3954
 i32 NuFadeObjDataIndex = 0;
-// GLOBAL: LEGOBATMAN 0x00ad3958
 i32 NuFadeObjDir = 0;
-// GLOBAL: LEGOBATMAN 0x00ad395c
 i32 NuFadeObjDir2 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad3960
 i32 g_unk00ad3960 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad3964
 i32 g_unk00ad3964 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad3968
 static i32 NuFadeMaxDataPC = 0;
-// GLOBAL: LEGOBATMAN 0x00ad396c
 static i32 NuFadeMaxGroupsPC = 0;
-// GLOBAL: LEGOBATMAN 0x00ad3970
 i16 *NuFadeData = 0;
-// GLOBAL: LEGOBATMAN 0x00ad3974
 struct PC_NUFADEGROUP_s *NuFadeObjGroup = NULL;
-// GLOBAL: LEGOBATMAN 0x00ad3978
 FadeGrpView *NuFadeObjCurGrp = 0;
 
-// FUNCTION: LEGOBATMAN 0x0067b780
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 extern "C" struct TERRSET *TerrainGetCur(void);
@@ -73,7 +60,6 @@ extern "C" void TerrainSetCur(void *terrain);
 extern "C" i32 DeletePlatinst(i32 index);
 
 // from saga-pc nu2api/nuobject.c
-// FUNCTION: LEGOBATMAN 0x0067b7a0
 void NuFadeObjInit(void) {
   i32 group;
   i32 i;
@@ -99,14 +85,12 @@ void NuFadeObjInit(void) {
   TerrainSetCur(terrain);
 }
 
-// FUNCTION: LEGOBATMAN 0x0067b860
 void FUN_0067b860(i32 a, i32 b) {
   g_unk00ad3960 = a;
   g_unk00ad3964 = b;
 }
 
 // from saga-pc nu2api/nuobject.c (exact there, same size)
-// FUNCTION: LEGOBATMAN 0x0067b880
 struct PC_NUFADEGROUP_s *NuFadeObjAllocateGrp(void) {
   i32 index;
   for (index = 0; index < NuFadeMaxGroupsPC; ++index) {
@@ -119,11 +103,9 @@ struct PC_NUFADEGROUP_s *NuFadeObjAllocateGrp(void) {
 }
 
 // from saga-pc nu2api/nuobject.c
-// FUNCTION: LEGOBATMAN 0x0067b8c0
 void NuFadeObjFreeGrp(struct PC_NUFADEGROUP_s *group) { group->active = 0; }
 
 // from saga-pc nu2api/nuobject.c
-// FUNCTION: LEGOBATMAN 0x0067b8d0
 i16 *NuFadeObjAllocData(i32 count) {
   if (NuFadeObjDataIndex + count < NuFadeMaxDataPC) {
     NuFadeObjDataIndex += count;
@@ -137,7 +119,6 @@ struct FadeGeom {
 };
 
 // from saga-pc nu2api/nuobject.c (exact there, same size)
-// FUNCTION: LEGOBATMAN 0x0067b900
 i32 NuFadeSetFxCodeMtls(FadeGeom *geometry, u8 *codes) {
   i32 count = 1;
   while (geometry != NULL) {
@@ -183,11 +164,9 @@ struct FadeGrpFull {
   f32 fade_range;
 };
 
-// GLOBAL: LEGOBATMAN 0x009f7a44
 extern "C" nuvec_s ShadNorm;
 extern "C" f32 NewShadow(void *position, f32 a, f32 height, i32 terrain_mask);
 
-// FUNCTION: LEGOBATMAN 0x0067b920
 f32 *FUN_0067b920(f32 *out, void *pos) {
   out[1] = NewShadow(pos, 0.0f, 5.0f, 0);
   out[0] = (f32)NuAtan2D(ShadNorm.z, ShadNorm.y);
@@ -196,7 +175,6 @@ f32 *FUN_0067b920(f32 *out, void *pos) {
   return out;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067b9c0
 void FUN_0067b9c0(f32 *m) {
   f32 *pos = m + 12;
   m[13] = NewShadow(pos, 0.0f, 5.0f, 0);
@@ -218,7 +196,6 @@ void FUN_0067b9c0(f32 *m) {
   m[14] = saved[2];
 }
 
-// FUNCTION: LEGOBATMAN 0x0067bac0
 FadeGrpFull *NuFadeObjCreateMtx(FadeSource *source, numtx_s *matrices,
                                 i16 count, f32 near_distance, f32 far_distance,
                                 i32 flags) {
@@ -290,7 +267,6 @@ FadeGrpFull *NuFadeObjCreateMtx(FadeSource *source, numtx_s *matrices,
 }
 extern "C" i32 NewPlatInst(void *object, i32 instance);
 extern "C" void PlatInstRotate(i32 index, i32 rotate);
-// FUNCTION: LEGOBATMAN 0x0067bce0
 // from saga-pc nu2api/nuobject.c
 void NuFadeObjUpdateArray(nuvec_s **positions) {
   i32 i;
@@ -357,17 +333,14 @@ void NuFadeObjUpdateArray(nuvec_s **positions) {
   TerrainSetCur(terrain);
 }
 
-// FUNCTION: LEGOBATMAN 0x0067be90
 void NuFadeObjUpdateOne(nuvec_s *pos) {
   nuvec_s *positions[8] = {0, 0, 0, 0, 0, 0, 0, 0};
   positions[0] = pos;
   NuFadeObjUpdateArray(positions);
 }
 
-// FUNCTION: LEGOBATMAN 0x0067bed0
 void Unk_0067bed0(void) {}
 
-// FUNCTION: LEGOBATMAN 0x0067bee0
 void NuFadeObjDraw(void) {
   i32 i;
   i32 g;
@@ -417,7 +390,6 @@ void NuFadeObjDraw(void) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0067c010
 // from saga-pc nu2api/nuobject.c
 void NuFadeObjSetup(variptr_u *buffer, variptr_u *buffer_end, i32 max_data,
                     i32 max_groups) {
@@ -431,5 +403,4 @@ void NuFadeObjSetup(variptr_u *buffer, variptr_u *buffer_end, i32 max_data,
   buffer->addr += max_data * sizeof(i16);
 }
 
-// FUNCTION: LEGOBATMAN 0x0067c060
 void Unk_0067c060(void) {}

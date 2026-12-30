@@ -19,5 +19,4 @@ inline Cust006130b0Obj::Cust006130b0Obj() {
   f2c[0] = 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x00acad30
 Cust006130b0Obj g_obj00acad30;

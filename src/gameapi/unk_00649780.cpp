@@ -27,28 +27,18 @@ struct Unk649e40Mtl {
   u16 tex_id;
 };
 
-// GLOBAL: LEGOBATMAN 0x00966a74
 u16 g_unk00966a74[2] = {0xffff, 0xffff};
-// GLOBAL: LEGOBATMAN 0x00966a78
 u16 *g_unk00966a78 = g_unk00966a74;
-// GLOBAL: LEGOBATMAN 0x00966a7c
 f32 g_unk00966a7c = 0.004f;
-// GLOBAL: LEGOBATMAN 0x00966a80
 i32 g_unk00966a80 = 60;
-// GLOBAL: LEGOBATMAN 0x00ad11d4
 static Unk649e40Mtl *g_unk00ad11d4 = 0;
 
-// FUNCTION: LEGOBATMAN 0x00649780
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x006497a0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00649840
 static f32 NuCosApprox(i32 angle);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00649850
 static void NuVecZeroInline(f32 *v);
-// FUNCTION: LEGOBATMAN 0x00649860
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct TIGHTROPE_s {
@@ -80,13 +70,9 @@ typedef struct TIGHTROPEPROGRESS_s {
   u32 visible[1]; // 0x04
 } TIGHTROPEPROGRESS;
 
-// GLOBAL: LEGOBATMAN 0x009604ec
 extern i32 g_unk009604ec; // tightrope special moves
-// GLOBAL: LEGOBATMAN 0x009604f0
 extern i32 g_unk009604f0;
-// GLOBAL: LEGOBATMAN 0x009604f4
 extern i32 g_unk009604f4;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
@@ -101,7 +87,6 @@ extern "C" u8 EdFileReadUnsignedChar(void);
 extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 
-// FUNCTION: LEGOBATMAN 0x00649880
 i32 TightRopes_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world->tightrope_count == 0) {
@@ -134,7 +119,6 @@ i32 TightRopes_Load(void *world_ptr, void *unused) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006499d0
 void *TightRopes_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   world->tightropes = NULL;
@@ -148,7 +132,6 @@ void *TightRopes_ReserveBufferSpace(void *world_ptr) {
   return world->tightropes;
 }
 
-// FUNCTION: LEGOBATMAN 0x00649a20
 static void TightRope_Reset(TIGHTROPE *rope) {
   NuVecSub(&rope->dir, &rope->end, &rope->position);
   rope->angle = NuAtan2D(rope->dir.x, rope->dir.z);
@@ -165,7 +148,6 @@ static void TightRope_Reset(TIGHTROPE *rope) {
     rope->steep = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00649ac0
 void TightRope_Release(GameObject_s *obj) {
   if (obj->character_context != -1 &&
       (obj->character_context == g_unk009604ec ||
@@ -176,7 +158,6 @@ void TightRope_Release(GameObject_s *obj) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00649b00
 void TightRopes_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world == NULL)
@@ -202,7 +183,6 @@ struct Unk649b90World {
   i32 rope_count;
 };
 
-// FUNCTION: LEGOBATMAN 0x00649b90
 char *FUN_00649b90(void *pos, Unk649b90World *world, i32 *out_j, f32 *out_d) {
   f32 best_d = 1e9f;
   char *rope = world->ropes;
@@ -227,7 +207,6 @@ char *FUN_00649b90(void *pos, Unk649b90World *world, i32 *out_j, f32 *out_d) {
   return best;
 }
 
-// FUNCTION: LEGOBATMAN 0x00649c50
 TIGHTROPE *FUN_00649c50(char *o, WORLDINFO_s *world, nuvec_s *position) {
   TIGHTROPE *rope = world->tightropes;
   f32 width = (f32)(*(f32 *)(o + 0x1dc) * 3.0);
@@ -275,7 +254,6 @@ struct numtl_s;
 void NuMtlUpdate(numtl_s *mtl);
 int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
 
-// FUNCTION: LEGOBATMAN 0x00649e40
 void FUN_00649e40(void *a, u32 *cursor, i32 *c) {
   g_unk00ad11d4 = 0;
   if (a != 0) {
@@ -293,10 +271,8 @@ void FUN_00649e40(void *a, u32 *cursor, i32 *c) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 
-// FUNCTION: LEGOBATMAN 0x00649ec0
 i32 FUN_00649ec0(void) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   TIGHTROPE *rope = world->tightropes;
@@ -327,7 +303,6 @@ i32 FUN_00649ec0(void) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0064a000
 void TightRopes_EarlyUpdate(void *world_ptr, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   TIGHTROPE *rope = world->tightropes;
@@ -354,7 +329,6 @@ struct Unk64a070World {
 extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *Obj;
 
-// FUNCTION: LEGOBATMAN 0x0064a070
 void TightRopes_LateUpdate(Unk64a070World *w, void *unused0, f32 unused1) {
   TIGHTROPE *rope = w->ropes;
   if (rope == NULL)
@@ -392,15 +366,10 @@ struct Unk64a130World {
   TIGHTROPE *ropes;
   i32 count;
 };
-// GLOBAL: LEGOBATMAN 0x0096661c
 extern i32 g_unk0096661c;
-// GLOBAL: LEGOBATMAN 0x00969604
 extern nuvec_s g_unk00969604;
-// GLOBAL: LEGOBATMAN 0x009696f0
 extern numtx_s numtx_identity;
-// GLOBAL: LEGOBATMAN 0x00961a88
 extern i16 g_unk00961a88;
-// GLOBAL: LEGOBATMAN 0x009618d0
 extern i16 g_unk009618d0;
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 void MtxCalcCheapFaceY(f32 *m, f32 *pos);
@@ -410,7 +379,6 @@ i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix,
 
 i32 NuRndrLine3d(void *vertices, void *material, void *unused);
 
-// FUNCTION: LEGOBATMAN 0x0064a130
 void TightRopes_Draw(Unk64a130World *world, void *unused0, f32 unused1) {
   Unk64a130Vtx strip[132];
   Unk64a130Vtx line[66];
@@ -566,7 +534,6 @@ void TightRopes_Draw(Unk64a130World *world, void *unused0, f32 unused1) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0064a9d0
 void TightRope_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo != NULL && gizmo->object != NULL) {
     TIGHTROPE *rope = (TIGHTROPE *)gizmo->object;
@@ -578,13 +545,11 @@ void TightRope_Activate(GIZMO *gizmo, i32 active) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0064aa10
 void TightRope_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo != NULL)
     ((TIGHTROPE *)gizmo->object)->visible = visible != 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0064aa30
 i32 TightRopes_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world != NULL)
@@ -592,7 +557,6 @@ i32 TightRopes_GetMaxGizmos(void *world_ptr) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0064aa50
 void TightRopes_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
                           void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -602,12 +566,10 @@ void TightRopes_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0064aac0
 char *TightRope_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((TIGHTROPE *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x0064aae0
 i32 TightRope_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
   TIGHTROPE *rope = (TIGHTROPE *)gizmo->object;
   if (rope->visible && rope->active)
@@ -615,18 +577,14 @@ i32 TightRope_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0064ab00
 char *TightRope_GetOutputName(GIZMO *gizmo, i32 output) { return "Active"; }
 
-// FUNCTION: LEGOBATMAN 0x0064ab10
 i32 TightRope_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
-// FUNCTION: LEGOBATMAN 0x0064ab20
 void *TightRopes_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(TIGHTROPEPROGRESS));
 }
 
-// FUNCTION: LEGOBATMAN 0x0064ab40
 void TightRopes_ClearProgress(void *world, void *progress_ptr) {
   TIGHTROPEPROGRESS *progress = (TIGHTROPEPROGRESS *)progress_ptr;
   if (progress != NULL) {
@@ -635,7 +593,6 @@ void TightRopes_ClearProgress(void *world, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0064ab60
 void TightRopes_StoreProgress(void *world_ptr, void *unused,
                               void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -658,7 +615,6 @@ void TightRopes_StoreProgress(void *world_ptr, void *unused,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0064abe0
 void TightRopes_AddLevelSfx(void *world_ptr, void *unused, i32 *sfx_ids,
                             i32 *sfx_count, i32 max_sfx) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -666,11 +622,8 @@ void TightRopes_AddLevelSfx(void *world_ptr, void *unused, i32 *sfx_ids,
     AddLevelSfxFromName("TightRope_App", sfx_ids, sfx_count, max_sfx);
 }
 
-// FUNCTION: LEGOBATMAN 0x0064ac10
 ADDGIZMOTYPE *TightRopes_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x00966b30
   static char *name = "TightRope";
-  // GLOBAL: LEGOBATMAN 0x00ad11d8
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;
@@ -709,7 +662,6 @@ ADDGIZMOTYPE *TightRopes_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-// FUNCTION: LEGOBATMAN 0x0064ad30
 // Keeps the player's position on the rope: moves pos onto the rope line, clamps
 // the distance along it to [lim, length - lim] (a is the walk direction) and
 // reports whether the clamped position is out of range. The original takes pos
@@ -758,7 +710,6 @@ struct SfxObj_s {
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void GameAudio_PlaySfxAndSetVolume(i32 sfx, nuvec_s *position, f32 volume);
 
-// FUNCTION: LEGOBATMAN 0x0064ae80
 static void TightRope_PlaySfx(SfxObj_s *obj) {
   if (obj->flags1fc & 0x80) {
     GameAudio_PlaySfx(0x1d, (nuvec_s *)obj->pos, 0, 0);
@@ -774,16 +725,11 @@ u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 f32 PushingTowardsAngle(u16 input_angle, u16 direction);
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 void Unk005cf920(char *obj);
-// GLOBAL: LEGOBATMAN 0x00961a7c
 extern i16 g_unk00961a7c;
-// GLOBAL: LEGOBATMAN 0x00961a80
 extern i16 g_unk00961a80;
-// GLOBAL: LEGOBATMAN 0x00961a84
 extern i16 g_unk00961a84;
-// GLOBAL: LEGOBATMAN 0x00851120
 extern const f32 g_unk00851120;
 
-// FUNCTION: LEGOBATMAN 0x0064aed0
 // Walks the player along a tightrope for one frame; flag != 0 is the
 // non-input (auto-walk) variant that releases the rope when blocked.
 static i32 FUN_0064aed0(char *o, i32 flag) {
@@ -895,7 +841,6 @@ struct Flags9e4_64b1f0 {
   u32 b11 : 1;
 };
 
-// FUNCTION: LEGOBATMAN 0x0064b1f0
 static i32 FUN_0064b1f0(char *o, void *world, i32 check) {
   nuvec_s pos;
   TIGHTROPE *rope = FUN_00649c50(o, (WORLDINFO_s *)world, &pos);
@@ -972,7 +917,6 @@ struct Flags64b500 {
   u32 low : 5;
   u32 skip : 1;
 };
-// FUNCTION: LEGOBATMAN 0x0064b500
 i32 FUN_0064b500(GameObject_s *object, nuvec_s *position) {
   object->lower_position = *position;
   object->upper_position = *position;
@@ -1016,28 +960,19 @@ void FUN_005cf890(char *obj, f32 y, i32 a);
 struct ANIMPACKET_s;
 f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
-// GLOBAL: LEGOBATMAN 0x0096049c
 extern i32 g_unk0096049c;
-// GLOBAL: LEGOBATMAN 0x00961a80
 extern i16 g_unk00961a80;
-// GLOBAL: LEGOBATMAN 0x00961ad4
 extern i16 g_unk00961ad4;
-// GLOBAL: LEGOBATMAN 0x00961b1c
 extern i16 g_unk00961b1c;
-// GLOBAL: LEGOBATMAN 0x00960dac
 extern i32 g_unk00960dac;
-// GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
-// GLOBAL: LEGOBATMAN 0x00ab08a4
 extern i32 (*g_unk00ab08a4)(char *);
-// GLOBAL: LEGOBATMAN 0x00ab08a8
 extern i32 (*g_unk00ab08a8)(char *);
 
 struct Flags1414_64b630 {
   u32 low : 17;
   u32 attach_ropes : 1; // 0x20000
 };
-// FUNCTION: LEGOBATMAN 0x0064b630
 // TightRope_MoveCode: attach to a rope when airborne over one, walk it,
 // jump off or fall off it.
 void FUN_0064b630(char *o, i32 jump) {
@@ -1191,7 +1126,6 @@ void FUN_0064b630(char *o, i32 jump) {
 }
 
 i32 qrand(void);
-// FUNCTION: LEGOBATMAN 0x0064bfd0
 i32 FUN_0064bfd0(char *o) {
   nuvec_s a;
   if ((*(u32 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x13c) & 0x80000) ==
@@ -1226,5 +1160,4 @@ i32 FUN_0064bfd0(char *o) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0064c1f0
 void Unk_0064c1f0(void) {}

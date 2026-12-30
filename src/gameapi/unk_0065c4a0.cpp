@@ -16,42 +16,26 @@ struct GameObject_s;
 i32 Unk0065ca80(char *obj, f32 *out);
 i32 FUN_0065c880(char *obj);
 
-// GLOBAL: LEGOBATMAN 0x009677f4
 f32 g_unk009677f4 = 0.7f;
-// GLOBAL: LEGOBATMAN 0x009677f8
 f32 g_unk009677f8 = 2.0f;
-// GLOBAL: LEGOBATMAN 0x009677fc
 f32 g_unk009677fc = 0.625f;
-// GLOBAL: LEGOBATMAN 0x00967800
 f32 g_unk00967800 = 0.2f;
-// GLOBAL: LEGOBATMAN 0x00967804
 i32 (*g_unk00967804)(GameObject_s *) = (i32 (*)(GameObject_s *))FUN_0065c880;
-// GLOBAL: LEGOBATMAN 0x00967808
 i32 (*g_unk00967808)(char *obj,
                      nuvec_s *v) = (i32 (*)(char *, nuvec_s *))Unk0065ca80;
-// GLOBAL: LEGOBATMAN 0x00ad1db4
 i32 g_unk00ad1db4 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad1db8
 i32 g_unk00ad1db8 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad1dbc
 f32 g_unk00ad1dbc = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad1dc0
 i32 (*g_unk00ad1dc0)(char *obj) = 0;
-// GLOBAL: LEGOBATMAN 0x00ad1dc4
 i16 (*g_unk00ad1dc4)(void *) = 0;
 
-// FUNCTION: LEGOBATMAN 0x0065c3d0
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x0065c3f0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0065c490
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0065c4a0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 extern i32 g_unk00960574;
 
-// FUNCTION: LEGOBATMAN 0x0065c4c0
 i32 Unk_0065c4c0(char *obj) {
   char *p = *(char **)(obj + 0x1144);
   if (p != 0 && (*(u8 *)(p + 0x14) & 0x10) != 0) {
@@ -64,7 +48,6 @@ i32 Unk_0065c4c0(char *obj) {
   return (*(u8 *)(a + 0x144) >> 4) & 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0065c500
 i32 Unk_0065c500(char *obj) {
   if (g_unk00960574 != -1 && *(signed char *)(obj + 0x9db) == g_unk00960574 &&
       *(char *)(obj + 0x9d9) == 0) {
@@ -84,7 +67,6 @@ struct Obj0065c530 {
   char b9d9;
 };
 
-// FUNCTION: LEGOBATMAN 0x0065c530
 void FUN_0065c530(Obj0065c530 *obj) {
   obj->f988 = 1.0f;
   obj->b9d9 = 2;
@@ -103,7 +85,6 @@ struct Obj0065c570 {
   void Tick();
 };
 
-// FUNCTION: LEGOBATMAN 0x0065c570
 void Obj0065c570::Tick() {
   f32 t = f988 - FRAMETIME;
   f988 = t;
@@ -113,7 +94,6 @@ void Obj0065c570::Tick() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0065c5b0
 f32 Unk_0065c5b0(struct GameObject_s *object) {
   char *obj = (char *)object;
   char *a = *(char **)(obj + 0x54);
@@ -136,7 +116,6 @@ struct Obj0065c5e0 {
   i32 Check();
 };
 
-// FUNCTION: LEGOBATMAN 0x0065c5e0
 i32 Obj0065c5e0::Check() {
   f32 x = f1524 * fa8 + f60;
   f32 y = f1528 * fa8 + f60;
@@ -177,7 +156,6 @@ struct Obj65c720 {
   Obj65c720Aux *p112c;
 };
 
-// FUNCTION: LEGOBATMAN 0x0065c6a0
 static f32 Unk_0065c6a0(char *obj) {
   f32 s;
   f32 t;
@@ -195,7 +173,6 @@ static f32 Unk_0065c6a0(char *obj) {
   return t;
 }
 
-// FUNCTION: LEGOBATMAN 0x0065c720
 void FUN_0065c720(Obj65c720 *p) {
   if (p->f964 > 0.0f) {
     p->f998 = 0.0f;
@@ -231,7 +208,6 @@ void FUN_0065c720(Obj65c720 *p) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0065c880
 i32 FUN_0065c880(char *obj) {
   if ((*(u32 *)(*(char **)(obj + 0x54) + 4) & 0x2000) == 0 &&
       *(u8 *)(obj + 0x24d) != 0 && *(u8 *)(obj + 0x9db) == 0xff &&
@@ -254,7 +230,6 @@ struct nupad_s;
 void NewRumble(nupad_s *pad, f32 strength, i32 b);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 b);
 
-// FUNCTION: LEGOBATMAN 0x0065c900
 void FUN_0065c900(GameObject_s *o) {
   if (o != 0 && (o->flags1fc & 0x80) != 0) {
     f32 v = (f32)(NuFabs(o->velocity.y) / o->p54->game_character->run_speed *
@@ -280,10 +255,8 @@ struct Obj0065c990 {
   i16 anim;                 // 0x9d0
 };
 
-// GLOBAL: LEGOBATMAN 0x00961ac4
 extern i16 g_unk00961ac4;
 
-// FUNCTION: LEGOBATMAN 0x0065c990
 i32 Unk_0065c990(Obj0065c990 *o) {
   if (g_unk00961ac4 != -1 &&
       ((Model0065c990 *)o->model)->anims[g_unk00961ac4] != 0) {
@@ -301,7 +274,6 @@ i32 Unk_0065c990(Obj0065c990 *o) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0065ca80
 i32 Unk0065ca80(char *obj, f32 *out) {
   f32 z;
   out[0] = *(f32 *)(obj + 0x1458);
@@ -332,12 +304,10 @@ struct Obj0065cc10 {
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 
 struct TERRSURFACE_s;
-// GLOBAL: LEGOBATMAN 0x00962738
 extern TERRSURFACE_s LayerTypes[17];
 extern nuvec_s v000;
 struct GameObject_s;
 
-// FUNCTION: LEGOBATMAN 0x0065cad0
 i32 FUN_0065cad0(struct GameObject_s *object) {
   char *obj = (char *)object;
   nuvec_s v;
@@ -364,7 +334,6 @@ i32 FUN_0065cad0(struct GameObject_s *object) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0065cc10
 f32 Obj_GetAnimSpeed(Obj0065cc10 *obj) {
   f32 speed = AnimSpeedZ((CHARACTERMODEL_s *)obj->model, g_anim0065cc10);
   if (!(speed <= 0.0f)) {
@@ -372,38 +341,22 @@ f32 Obj_GetAnimSpeed(Obj0065cc10 *obj) {
   }
   return (f32)(obj->anims->info->speed * 0.6666666865348816);
 }
-// GLOBAL: LEGOBATMAN 0x00aca588
 extern i32 g_unk00aca588;
-// GLOBAL: LEGOBATMAN 0x00960488
 extern i32 g_unk00960488;
-// GLOBAL: LEGOBATMAN 0x0096048c
 extern i32 g_unk0096048c;
-// GLOBAL: LEGOBATMAN 0x00960494
 extern i32 g_unk00960494;
-// GLOBAL: LEGOBATMAN 0x0096049c
 extern i32 g_unk0096049c;
-// GLOBAL: LEGOBATMAN 0x009604a0
 extern i32 g_unk009604a0;
-// GLOBAL: LEGOBATMAN 0x009604c4
 extern i32 g_unk009604c4;
-// GLOBAL: LEGOBATMAN 0x00960578
 extern i32 g_unk00960578;
-// GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728;
-// GLOBAL: LEGOBATMAN 0x0095f72c
 extern u32 g_unk0095f72c;
-// GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
-// GLOBAL: LEGOBATMAN 0x009665f0
 extern i32 g_unk009665f0;
-// GLOBAL: LEGOBATMAN 0x009665f4
 extern i32 g_unk009665f4;
-// GLOBAL: LEGOBATMAN 0x009665f8
 extern i32 g_unk009665f8;
-// GLOBAL: LEGOBATMAN 0x00960894
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x00961a9c
 extern i16 g_unk00961a9c;
 
 struct APIDEBRISSYS_s;
@@ -433,7 +386,6 @@ void SelectOpponent(GameObject_s *obj, f32 range, f32 angle, i32 a, i32 b,
                    *(f32 *)(o + 0x80), *(f32 *)(o + 0x220),                    \
                    *(f32 *)(o + 0x88))
 
-// FUNCTION: LEGOBATMAN 0x0065cc60
 // Per w climb/ledge-grab update for a character (the ledge-hang state is
 // context g_unk00960574).
 void FUN_0065cc60(char *o) {

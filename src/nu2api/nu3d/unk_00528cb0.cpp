@@ -10,7 +10,6 @@ struct PCStringEntry {
   const char *str;
 };
 
-// GLOBAL: LEGOBATMAN 0x0094d5b0
 PCStringEntry g_pcStrings_lang3[41] = {
     {0, "Quit"},
     {1, "Quit to Windows"},
@@ -53,7 +52,6 @@ PCStringEntry g_pcStrings_lang3[41] = {
     {38, "Ambient Occlusion"},
     {39, "Show Game Controls"},
     {40}};
-// GLOBAL: LEGOBATMAN 0x0094d6f8
 PCStringEntry g_pcStrings_default[41] = {
     {0, "Quit"},
     {1, "Quit to Windows"},
@@ -96,7 +94,6 @@ PCStringEntry g_pcStrings_default[41] = {
     {38, "Ambient Occlusion"},
     {39, "Show Game Controls"},
     {40}};
-// GLOBAL: LEGOBATMAN 0x0094d840
 PCStringEntry g_pcStrings_lang5[41] = {
     {0, "Quitter"},
     {1, "Revenir sous Windows"},
@@ -140,7 +137,6 @@ PCStringEntry g_pcStrings_lang5[41] = {
     {38, "Occlusion ambiente"},
     {39, "Show Game Controls"},
     {40}};
-// GLOBAL: LEGOBATMAN 0x0094d988
 PCStringEntry g_pcStrings_lang4[41] = {
     {0, "Ende"},
     {1, "Zur\303\274ck zu Windows"},
@@ -185,7 +181,6 @@ PCStringEntry g_pcStrings_lang4[41] = {
     {39, "Show Game Controls"},
     {40, 0},
 };
-// GLOBAL: LEGOBATMAN 0x0094dad0
 PCStringEntry g_pcStrings_lang7[41] = {
     {0, "Esci"},
     {1, "Torna a Windows"},
@@ -230,7 +225,6 @@ PCStringEntry g_pcStrings_lang7[41] = {
     {39, "Show Game Controls"},
     {40, 0},
 };
-// GLOBAL: LEGOBATMAN 0x0094dc18
 PCStringEntry g_pcStrings_lang6[41] = {
     {0, "Salir"},
     {1, "Salir a Windows"},
@@ -274,7 +268,6 @@ PCStringEntry g_pcStrings_lang6[41] = {
     {39, "Show Game Controls"},
     {40, 0},
 };
-// GLOBAL: LEGOBATMAN 0x0094dd60
 PCStringEntry g_pcStrings_lang10[41] = {
     {0, "Forlad"},
     {1, "Forlad til Windows"},
@@ -319,18 +312,14 @@ PCStringEntry g_pcStrings_lang10[41] = {
     {39, "Show Game Controls"},
     {40, 0},
 };
-// GLOBAL: LEGOBATMAN 0x009d5850
 const char *g_pcStringTable[40] = {0};
-// GLOBAL: LEGOBATMAN 0x009d58f0
 i32 g_pcStringsInit = 0;
 
-// FUNCTION: LEGOBATMAN 0x00528cb0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 extern i32 NuLanguageGet(void);
 extern "C" void *memset(void *, int, unsigned);
 
-// FUNCTION: LEGOBATMAN 0x00528cd0
 void PCInitStrings(void) {
   PCStringEntry *e = g_pcStrings_default;
 
@@ -363,12 +352,9 @@ void PCInitStrings(void) {
 }
 
 // never read: the compiler drops it but keeps the constructor
-// SYNTHETIC: LEGOBATMAN 0x00528d70 D3DXMATRIX::D3DXMATRIX
 static D3DXMATRIX identity(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
                            0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
 
-// FUNCTION: LEGOBATMAN 0x00528df0
 void Unk_00528df0(void) {}
 
-// FUNCTION: LEGOBATMAN 0x00528e00
 void Unk_00528e00(void) {}

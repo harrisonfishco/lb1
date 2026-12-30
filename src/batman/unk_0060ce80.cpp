@@ -11,22 +11,16 @@
 #include "worldinfo_unk.h"
 #include <string.h>
 
-// FUNCTION: LEGOBATMAN 0x0060ce80
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOBATMAN 0x00aca81c
 extern i32 PauseMenus_Align;
-// GLOBAL: LEGOBATMAN 0x00aca820
 extern f32 PauseMenus_X;
-// GLOBAL: LEGOBATMAN 0x00ad735c
 extern i32 dme_align;
-// GLOBAL: LEGOBATMAN 0x00ad7304
 extern i32 MenuA;
 
 void _DrawMenuEntryEx(struct menu_s *, char *, u8);
 
-// FUNCTION: LEGOBATMAN 0x0060cea0
 __declspec(noinline) void GameDrawMenuEntry(struct menu_s *menu_, char *text) {
   MENU_s *menu = (MENU_s *)menu_;
   if (Paused != 0) {
@@ -36,15 +30,11 @@ __declspec(noinline) void GameDrawMenuEntry(struct menu_s *menu_, char *text) {
   _DrawMenuEntryEx((menu_s *)menu, text, (u8)MenuA);
 }
 
-// GLOBAL: LEGOBATMAN 0x0099e384
 extern i32 g_unk0099e384;
-// GLOBAL: LEGOBATMAN 0x00ad69d0
 extern GAMEMENU_s GameMenu[10];
 struct MENUFNINFO;
-// GLOBAL: LEGOBATMAN 0x0099e4e0
 extern MENUFNINFO MenuInfo[0x64];
 
-// FUNCTION: LEGOBATMAN 0x0060cee0
 i32 GetMenuID() {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
@@ -58,7 +48,6 @@ i32 GetMenuID() {
   return MenuInfo[menu].id;
 }
 
-// FUNCTION: LEGOBATMAN 0x0060cf10
 i32 GetParentMenuID() {
   i32 i = g_unk0099e384;
   if (i <= 1) {
@@ -72,12 +61,9 @@ i32 GetParentMenuID() {
   return MenuInfo[GameMenu[i].menu].id;
 }
 
-// GLOBAL: LEGOBATMAN 0x00aca814
 extern i16 HubFreePlayModel[2];
-// GLOBAL: LEGOBATMAN 0x00aca818
 extern u8 MissionPacket[];
 
-// FUNCTION: LEGOBATMAN 0x0060cf50
 i32 MenuHasParentWithId(i32 id) {
   i32 i = g_unk0099e384 - 1;
   if (i > 0) {
@@ -92,7 +78,6 @@ i32 MenuHasParentWithId(i32 id) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0060cfb0
 void MakeMenuPacket() {
   i32 i = 0;
   do {
@@ -109,11 +94,8 @@ void MakeMenuPacket() {
   } while (i < 2);
 }
 
-// FUNCTION: LEGOBATMAN 0x0060d010
 void Unk_0060d010(...) {}
 
-// FUNCTION: LEGOBATMAN 0x0060d020
 void Unk_0060d020(void) {}
 
-// FUNCTION: LEGOBATMAN 0x0060d030
 static f32 NuSinApprox(i32 angle);

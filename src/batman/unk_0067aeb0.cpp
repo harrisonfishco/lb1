@@ -12,52 +12,31 @@
 #include <string.h>
 #include <windows.h>
 
-// GLOBAL: LEGOBATMAN 0x0096901c
 i32 saveload_autosave = -1;
-// GLOBAL: LEGOBATMAN 0x00ad31d0
 i32 saveload_slotcode[6] = {0};
-// GLOBAL: LEGOBATMAN 0x00ad31ec
 static u32 savetimer = 0;
 // Defined here: PCSaveSlot only matches when the array is not extern.
-// GLOBAL: LEGOBATMAN 0x00ad33f0
 i32 saveload_slotused[6] = {0};
-// GLOBAL: LEGOBATMAN 0x00ad3408
 i32 saveload_slotid = 0;
-// GLOBAL: LEGOBATMAN 0x00ad341c
 i32 saveload_status = 0;
-// GLOBAL: LEGOBATMAN 0x00ad3420
 i32 saveload_error = 0;
-// GLOBAL: LEGOBATMAN 0x00ad3424
 i32 saveload_cardchanged = 0;
-// GLOBAL: LEGOBATMAN 0x00ad342c
 i32 saveload_savepresent = 0;
-// GLOBAL: LEGOBATMAN 0x00ad3434
 i32 saveload_autosavedisabled = 0;
-// GLOBAL: LEGOBATMAN 0x00ad343c
 i32 g_unk00ad343c = 0;
-// GLOBAL: LEGOBATMAN 0x00ad3440
 i32 saveload_filecorrupt = 0;
-// GLOBAL: LEGOBATMAN 0x00ad3444
 i32 memcard_autosave_blocked = 0;
-// GLOBAL: LEGOBATMAN 0x00ad3448
 i32 SaveloadPending = 0;
-// GLOBAL: LEGOBATMAN 0x00ad3450
 char g_saveGameName[256] = {0};
-// GLOBAL: LEGOBATMAN 0x00ad3550
 char g_savePath1[256] = {0};
-// GLOBAL: LEGOBATMAN 0x00ad3650
 char g_savePath2[256] = {0};
-// GLOBAL: LEGOBATMAN 0x00ad3750
 char g_savePath3[256] = {0};
-// GLOBAL: LEGOBATMAN 0x00ad3850
 char g_savePath4[256] = {0};
 
-// FUNCTION: LEGOBATMAN 0x0067aeb0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 extern char *fullslotname(i32);
 
-// FUNCTION: LEGOBATMAN 0x0067aed0
 char *slotname(i32 slot) {
   sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, g_unk0094d3ac);
   return g_saveGameName;
@@ -65,14 +44,12 @@ char *slotname(i32 slot) {
 extern void PcCreateUserFolder(char *path);
 i32 NuFileCreateDir(char *path);
 
-// FUNCTION: LEGOBATMAN 0x0067af00
 char *FUN_0067af00(void) {
   PcCreateUserFolder(g_savePath1);
   strcat(g_savePath1, "Saved Games");
   return g_savePath1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067af40
 void FUN_0067af40(i32 slot) {
   i32 i;
   PcCreateUserFolder(g_savePath1);
@@ -84,7 +61,6 @@ void FUN_0067af40(i32 slot) {
   NuFileCreateDir(g_savePath2);
 }
 
-// FUNCTION: LEGOBATMAN 0x0067afa0
 char *fullslotname(i32 slot) {
   i32 i;
   PcCreateUserFolder(g_savePath1);
@@ -99,7 +75,6 @@ char *fullslotname(i32 slot) {
   return g_savePath3;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067b070
 char *FUN_0067b070(void) {
   i32 i;
   PcCreateUserFolder(g_savePath1);
@@ -114,7 +89,6 @@ char *FUN_0067b070(void) {
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOBATMAN 0x0067b120
 i32 saveload_getinfo(void) {
   i32 count;
   i32 slot;
@@ -139,33 +113,24 @@ i32 saveload_getinfo(void) {
   return count;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067b1b0
 i32 Unk_0067b1b0(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x0067b1c0
 i32 Unk_0067b1c0(void) { return 1; }
 
-// FUNCTION: LEGOBATMAN 0x0067b1d0
 i32 Unk_0067b1d0(void) { return 1; }
 
-// FUNCTION: LEGOBATMAN 0x0067b1e0
 i32 Unk_0067b1e0(void) { return 1; }
 
-// FUNCTION: LEGOBATMAN 0x0067b1f0
 i32 Unk_0067b1f0(void) { return 1; }
 
-// FUNCTION: LEGOBATMAN 0x0067b200
 i32 Unk_0067b200(void) { return 1; }
 
-// FUNCTION: LEGOBATMAN 0x0067b210
 i32 Unk_0067b210(void) { return 1; }
 
-// FUNCTION: LEGOBATMAN 0x0067b220
 i32 Unk_0067b220(void) { return 0; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOBATMAN 0x0067b230
 i32 saveloadCheckSlotsUsed(void) {
   i32 used = 0;
   i32 slot;
@@ -203,7 +168,6 @@ struct PC_SAVE_HEADER {
 extern "C++" i32 PcGetValue009d5900(void);
 extern "C++" i32 PcGetValue009d58fc(void);
 
-// FUNCTION: LEGOBATMAN 0x0067b270
 i32 PCSaveSlot(i32 slot, void *buffer, i32 size, u32 hash) {
   PC_SAVE_HEADER header;
   char date_time[1024];
@@ -242,12 +206,10 @@ i32 PCSaveSlot(i32 slot, void *buffer, i32 size, u32 hash) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067b4b0
 i32 saveloadSaveSlot(i32 slot, void *buffer, i32 size) {
   return PCSaveSlot(slot, buffer, size, (u32)-1);
 }
 
-// FUNCTION: LEGOBATMAN 0x0067b4d0
 i32 saveloadLoadSlot(i32 slot, void *buffer, i32 size) {
   PC_SAVE_HEADER header;
   char *name = fullslotname(slot);
@@ -266,21 +228,17 @@ i32 saveloadLoadSlot(i32 slot, void *buffer, i32 size) {
 
 extern char *g_unk0094d3ac;
 
-// FUNCTION: LEGOBATMAN 0x0067b590
 i32 FUN_0067b590(i32 slot) {
   sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, g_unk0094d3ac);
   remove(g_saveGameName);
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067b5c0
 i32 Unk_0067b5c0(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x0067b5d0
 i32 Unk_0067b5d0(void) { return 0; }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOBATMAN 0x0067b5e0
 void saveloadASSave(i32 slot, void *buffer, i32 size, u32 hash) {
   SaveloadPending = 1;
   savetimer = GetTickCount();
@@ -291,7 +249,6 @@ void saveloadASSave(i32 slot, void *buffer, i32 size, u32 hash) {
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOBATMAN 0x0067b630
 void saveloadASLoad(i32 slot, void *buffer, i32 size) {
   u32 tick;
   saveload_status = 7;
@@ -304,7 +261,6 @@ void saveloadASLoad(i32 slot, void *buffer, i32 size) {
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOBATMAN 0x0067b680
 void saveloadASCallEachFrame(void) {
   if (SaveloadPending != 0 && (i32)(GetTickCount() - savetimer) > 1000) {
     SaveloadPending = 0;
@@ -313,14 +269,11 @@ void saveloadASCallEachFrame(void) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0067b6c0
 void Unk_0067b6c0(void) {}
 
 int sprintf(char *buf, const char *fmt, ...);
-// GLOBAL: LEGOBATMAN 0x0094d3ac
 extern char *g_unk0094d3ac;
 
-// FUNCTION: LEGOBATMAN 0x0067b6d0
 void SaveGame_SetSlotName(i32 slot) {
   sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, g_unk0094d3ac);
   remove(g_saveGameName);
@@ -331,7 +284,6 @@ void SaveGame_SetSlotName(i32 slot) {
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOBATMAN 0x0067b720
 void saveloadInit(VARIPTR *buffer, VARIPTR end, i32 size, const char *product,
                   const char *icon, const char *title, i32 flags) {
   saveload_getinfo();
@@ -343,7 +295,6 @@ void saveloadASSave(i32 slot, void *buffer, i32 size, u32 hash);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOBATMAN 0x0067b740
 i32 saveloadAutoSave(void *buffer, i32 size, u32 hash) {
   if (saveload_autosave == -1 || saveload_autosave >= 6) {
     return 0;
@@ -352,5 +303,4 @@ i32 saveloadAutoSave(void *buffer, i32 size, u32 hash) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067b770
 void Unk_0067b770(void) {}

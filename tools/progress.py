@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Progress: map and todo list, all derived from src/ annotations.
+"""Progress: map and todo list, from config/symbols.csv and src/.
 
     tools/progress.py            print the summary. Reads tracked files only, so
                                  it prints the same with or without the exe
@@ -27,7 +27,7 @@
 
 Inputs (all tracked, so this works on a fresh clone, without the exe):
   tools/symbols/functions.tsv   every function ghidra found in game code (GAME)
-  tools/symbols/sizes.tsv       sizes of annotated functions where ghidra has
+  tools/symbols/sizes.tsv       sizes of functions in src/ where ghidra has
                                 none or not the real one
   tools/symbols/manifest.tsv    the least length each function can have
   tools/symbols/fuzzy.tsv       stub fuzzy %, keyed by source sha1
@@ -38,9 +38,10 @@ Inputs (all tracked, so this works on a fresh clone, without the exe):
   tools/symbols/link-gog.tsv    the same areas of GOG's exe
   tools/symbols/exe-map.tsv     what every byte of the exe is, and which of
                                 them src/ produces (linkstat; the site's map)
-  src/**                        // FUNCTION: / // STUB: annotations
+  config/symbols.csv            the functions src/ has, each with its file
+  src/**                        how each is declared (the site's names)
   brain/fn/*.md                 what each stub waits on (the site's stub board)
-  git history of src/           the site's progress chart, recent matches, and who matched what
+  git history of both           the site's progress chart, recent matches, and who matched what
                                 (author of each squash-merged PR; models from the Co-Authored-By
                                 and Generated-by lines that match .github/agent-trailers.txt)
   ref/saga/src (optional)       marks todo items that already have a saga body
@@ -62,7 +63,7 @@ REPO = "opensagadev/lb1"  # where the issues and the site live, also for forks
 MODULE = "LEGOBATMAN"
 # Game code in .text (docs/recon.md). The CRT and the other static libraries
 # lie between the two: the linker put the editor library (gameapi/edtools,
-# gameapi/edlevel) behind them. An annotation outside both is not counted,
+# gameapi/edlevel) behind them. A function outside both is not counted,
 # and main() says so.
 GAME = ((0x00401000, 0x0073C8FB), (0x007958E0, 0x007A4DE8))
 FUNCS = ROOT / "tools/symbols/functions.tsv"
@@ -82,6 +83,7 @@ WEAK = ("order", "gapfill")
 # nvapi_QueryInterface for 0x0150e828 (NvAPI_Initialize) and fills the table at
 # 0x94e490 whose `jmp [table]` thunks start at 0x53251a.
 LIBRARY = {0x0053249a, 0x00532846}
+SYMBOL_FILE = ROOT / "config/symbols.csv"  # the address of every function and variable of src/
 
 # Only tools/decomp-tools reads these: its annotated/__init__.py says what they are.
 THUNKS = (0x401005, 0x402996)  # the exe's 1309 incremental-link jmp thunks
@@ -108,7 +110,7 @@ def read_names():
 
 sys.modules.setdefault("progress", sys.modules[__name__])  # one copy for both, also as a command
 from annotated.counting import *  # noqa: E402,F403
-from annotated.counting import (ANNOT, MATCHED, NAMED, STUB, UNKNOWN, fuzzy_scores, saga_bodies, sources, start, unmatched,
+from annotated.counting import (MATCHED, NAMED, STUB, UNKNOWN, fuzzy_scores, saga_bodies, sources, start, unmatched,
                                 write_todo)  # noqa: E402
 
 
@@ -148,7 +150,7 @@ def stub_notes(state):
 
 
 def homes(funcs, where):
-    """{addr: path} for functions nobody has annotated: the file both annotated
+    """{addr: path} for functions src/ lacks: the file both present
     neighbours are in (a .cpp is one contiguous run of the exe), else the
     directory the two share; nothing when they share none."""
     placed, out = sorted(where), {}
@@ -165,12 +167,21 @@ def homes(funcs, where):
 
 
 # --- history: main's past, from git ---------------------------------------------
+# a function's row in config/symbols.csv: a variable's has no size
+ROW = re.compile(r"^(0x[0-9a-fA-F]{8}),[^,\n]*,[1-9]", re.M)
+
+
+def rows_of(text):
+    return [int(a, 16) for a in ROW.findall(text)]
+
+
 def history(funcs, lib, samples=90):
     """[[unix time, sha, functions matched, bytes matched, stubs, bytes of the
-    exe besides them]], oldest first: the annotations main had at the last
+    exe besides them]], oldest first: the functions main had at the last
     commit of each day and at `samples` commits spread over its history, sized
     as known today, and what its link.tsv said of the rest of the file (None
-    before it was measured). Empty without git, one entry in a shallow clone."""
+    before it was measured). Empty without git, one entry in a shallow clone.
+    A commit without config/symbols.csv has them in comments in src/."""
     def git(*a):
         return subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True, check=True).stdout
     try:
@@ -185,12 +196,18 @@ def history(funcs, lib, samples=90):
     out = []
     for i in sorted(keep, reverse=True):
         sha, t, _ = commits[i]
+        kind = {}
         try:
-            hits = git("grep", "-hoE", r"(FUNCTION|SYNTHETIC|STUB):[[:space:]]*LEGOBATMAN[[:space:]]+0x[0-9a-fA-F]+",
+            for a in rows_of(git("show", f"{sha}:{SYMBOL_FILE.relative_to(ROOT)}")):
+                if a in funcs and a not in lib:
+                    kind[a] = MATCHED
+        except subprocess.SubprocessError:  # before the symbol file
+            pass
+        try:
+            hits = kind and "" or git("grep", "-hoE", r"(FUNCTION|SYNTHETIC|STUB):[[:space:]]*LEGOBATMAN[[:space:]]+0x[0-9a-fA-F]+",
                        sha, "--", "src")
         except subprocess.SubprocessError:  # nothing annotated yet
             hits = ""
-        kind = {}
         for line in hits.splitlines():
             a = int(line.rsplit("0x", 1)[1], 16)
             if a in funcs and a not in lib and kind.get(a) != MATCHED:
@@ -454,11 +471,11 @@ def changes(people, who, most=14):
 
 
 def credits(funcs, lib, people, who=({}, {})):
-    """(table, sources): who got each function to FUNCTION, from main's
-    history. A function counts for the commit (a squash-merged PR) that first
-    gave it a non-STUB annotation, or did so again after it went back to STUB
-    (moving it later changes nothing), and is credited to that commit's
-    opener(). models_of adds the models. Only functions matched at HEAD count.
+    """(table, sources): who matched each function, from main's history. A
+    function counts for the commit (a squash-merged PR) that first gave it a
+    row in config/symbols.csv or, before that file, a non-STUB annotation in
+    src/, or did so again after it went back to STUB (moving or renaming it
+    later changes nothing), and is credited to that commit's opener(). models_of adds the models. Only functions matched at HEAD count.
     table: [[name, login or None, functions, bytes, [models]]], most bytes
     first. sources: [[name, url, functions,
     bytes]], whose code it was before we matched it: functions whose matching PR
@@ -468,7 +485,7 @@ def credits(funcs, lib, people, who=({}, {})):
         out = subprocess.run(
             ["git", "-C", str(ROOT), "log", "--first-parent", "-p", "-U0", "--no-renames", "--reverse",
              "--format=%x01%H%x1f%at%x1f%an%x1f%ae%x1f%s%x1f%B%x1f",
-             "HEAD", "--", "src"], capture_output=True, text=True, check=True).stdout
+             "HEAD", "--", "src", str(SYMBOL_FILE.relative_to(ROOT))], capture_output=True, text=True, check=True).stdout
     except (OSError, subprocess.SubprocessError):
         return [], []
     agent, opened = agent_patterns(), opener(people, who)
@@ -481,6 +498,8 @@ def credits(funcs, lib, people, who=({}, {})):
             m = line.match(l)
             if m and (a := int(m.group(2), 16)) in funcs and a not in lib:
                 (stub if m.group(1) == "STUB" else add).add(a)
+            elif l.startswith("+0x"):
+                add.update(a for a in rows_of(l[1:]) if a in funcs and a not in lib)
         for a in stub - add:  # regressed
             owner.pop(a, None)
         won = [a for a in add if a not in owner]
@@ -670,19 +689,88 @@ def split_files():
                        if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) == "LAYOUT_EXEMPT"))
 
 
+# a definition or a declaration: from the start of its line to its { or ;, with what a constructor initialises
+DEFINITION = re.compile(r"^[ \t]*(?!(?:return|else|if|for|while|switch|do|case|typedef|extern(?! \"C\"))\b)"
+                        r"((?:__declspec\(\w+\)|[\w:~<>*&, \t\n]|extern \"C\")*?((?:\w+(?:<[^<>;{}()]*>)?::)*(?!__declspec)(?:~?\w+|operator[^\w(;]+|operator \w+))"
+                        r"[ \t]*\((?![^()]*\)[ \t]*\()[^;{}#]*?\)[^;{}#()=]*?(?::[^:;{}#][^;{}#]*?)?)\s*([{;])", re.M)
+NOT_CODE = re.compile(r"//.*|^[ \t]*#(?:.*\\\n)*.*", re.M)
+INCLUDED = re.compile(r'^[ \t]*#[ \t]*include[ \t]+"([^"]+\.(?:c|cpp))"', re.M)
+SPECIAL = {"?_G": "`scalar deleting destructor'", "?_E": "`vector deleting destructor'"} | {"?" + code: "operator" + sign for code, sign in {
+    "2": " new", "3": " delete", "4": "=", "8": "==", "9": "!=", "A": "[]", "D": "*", "E": "++", "F": "--", "G": "-", "H": "+", "I": "&", "T": "^", "U": "|",
+    "K": "/", "M": "<", "R": "()", "X": "*=", "Y": "+=", "Z": "-=", "_U": " new[]", "_V": " delete[]"}.items()}
+
+
+def plain(symbol):
+    """The name in a symbol, without its parameters, or None."""
+    from annotated.counting import msvc_short
+    if m := re.match(r"\?(\?(?:_[GEUV]|[2-489ADEFGHIKMRTUXYZ]))((?:\w+@)*)@", symbol):
+        return "::".join([*m.group(2).split("@")[-2::-1], SPECIAL[m.group(1)]])
+    if m := re.match(r"\?\?\$(\w+)@", symbol):  # a function template's
+        return m.group(1) + "<>"
+    if m := re.match(r"\?(\?(?:_[GEUV]|\w)|\w+@)\?\$(\w+)@([^@]*)@", symbol):  # a class template's member, with its first argument
+        method, template, first = m.groups()
+        own = {"?0": template, "?1": "~" + template}.get(method) or SPECIAL.get(method) or method.removesuffix("@")
+        first = re.sub(r"^(?:P[AB])?[UV]", "", first)
+        return f"{template}<{first}>::{own}" if len(first) > 1 else f"{template}::{own}"
+    return None if "?$" in symbol else re.sub(r"@\d+$", "", msvc_short(symbol) or "") or None
+
+
+def written_in(path, texts):
+    """The files a compiled file is made of: itself and the .c and .cpp files it includes."""
+    out = [path]
+    for name in INCLUDED.findall(texts.get(path, "")):
+        for base in (os.path.dirname(path), "src"):
+            if (there := os.path.normpath(os.path.join(base, name))) in texts and there not in out:
+                out += [p for p in written_in(there, texts) if p not in out]
+                break
+    return out
+
+
+def shown(names):
+    """({address: file}, {address: name}): where each function of config/symbols.csv is written, and as what: as it is
+    defined there, or what its symbol says where the compiler wrote it. Functions of one name in a file
+    (overloads) stand in the order of their addresses; if there are more of them than functions, none is picked. One that a
+    header defines is only declared in the file."""
+    from annotated.symbols import placed
+    texts = dict(sources())
+    defined = {}  # file -> {(name, "{" or ";"): [definition or declaration]}
+    for path, text in texts.items():
+        of = defined[path] = defaultdict(list)
+        for whole, name, end in DEFINITION.findall(NOT_CODE.sub("", text)):
+            whole = " ".join(whole.split())
+            if end == ";" and not re.search(r"[ *&]", whole.split("(")[0]):  # a call
+                continue
+            for key in {re.sub(r"\s+", " ", name).lstrip("_"), name.split("::")[-1].lstrip("_")}:
+                if whole not in of[key, end]:
+                    of[key, end].append(whole)
+    where, src_name, wanted, pieces = {}, {}, defaultdict(list), {}
+    for a, (path, symbol) in sorted(placed().items()):
+        where[a] = path
+        name = plain(symbol)
+        wanted[path, name].append(a)
+        if name := name if name and "<" not in name else names.get(a) or name:
+            src_name[a] = name
+    for (path, name), addrs in wanted.items():
+        if name is None or "<" in name or "`" in name:
+            continue
+        if path not in pieces:
+            pieces[path] = written_in(path, texts)
+        for key in ((n, end) for end in "{;" for n in dict.fromkeys((name, name.split("::")[-1]))):
+            found = [(piece, whole) for piece in pieces[path] for whole in defined[piece].get(key, [])]
+            if found:
+                break
+        if len(found) in (1, len(addrs)):
+            for a, (piece, whole) in zip(addrs, found * (len(addrs) if len(found) == 1 else 1)):
+                where[a] = piece
+                if ("::" in name) == ("::" in whole.split("(")[0]):  # else it stands in its class, whose name it lacks
+                    src_name[a] = whole
+        elif len({piece for piece, _ in found}) == 1:
+            where.update(dict.fromkeys(addrs, found[0][0]))
+    return where, src_name
+
+
 def write_site(out, funcs, lib, names, state, saga, total, by, pct, hist, who, paid, log):
-    where, src_name = {}, {}
-    # the declarator after the annotation: past comments, #if 0 and statements
-    # without a "(" (externs, data), up to its { or ;. A SYNTHETIC has no source
-    # line: its name is on the annotation
-    decl = re.compile(r"//\s*(?:FUNCTION|STUB):\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)\n"
-                      r"(?:\s*(?://|#).*\n|[^(\n]*[;{}].*\n)*\s*([^{;#()]*\([^{;#]*?)\s*[{;]")
-    synth = re.compile(r"//\s*SYNTHETIC:\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)[ \t]+(\S.*)")
-    for f, text in sources():
-        for _, a in ANNOT.findall(text):
-            where.setdefault(int(a, 16), f)
-        for a, name in decl.findall(text) + synth.findall(text):
-            src_name.setdefault(int(a, 16), " ".join(name.split()))
+    where, src_name = shown(names)
     code = {MATCHED: "m", STUB: "s", NAMED: "n", UNKNOWN: "u"}
     fuzzy = fuzzy_scores(stale=True)
     notes = stub_notes(state)
@@ -736,7 +824,7 @@ def write_site(out, funcs, lib, names, state, saga, total, by, pct, hist, who, p
         "counts": {k: by[k][0] for k in (MATCHED, STUB, NAMED, UNKNOWN)},
         "bytes": {k: by[k][1] for k in (MATCHED, STUB, NAMED, UNKNOWN)},
         # a function row: addr, size, state (m s n u l), name, unit it is
-        # annotated in, saga body, how its name was paired, stub's fuzzy %,
+        # in, saga body, how its name was paired, stub's fuzzy %,
         # stub's blocker, unit it probably belongs to, 1 when the
         # fuzzy % is from before its file last changed; trailing nulls dropped
         "units": units,
@@ -836,8 +924,8 @@ def write_todo_list(path, funcs, state, names, by):
             "# todo",
             "",
             "Generated by `tools/progress.py` from `src/` on every push to main. A",
-            "function disappears from here once a `// FUNCTION:` annotation for it",
-            "lands; `make new` picks from this list. Functions whose name is known",
+            "function disappears from here once it has a row in `config/symbols.csv`;",
+            "`make new` picks from this list. Functions whose name is known",
             "(paired from the Mac build, or through saga-pc) and every stub are listed;",
             f"the other {by[UNKNOWN][0]:,} are in `tools/symbols/functions.tsv`.",
             "",

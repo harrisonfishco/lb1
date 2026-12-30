@@ -90,5 +90,4 @@ struct StatusPacket64d2c0 {
   struct Unk0064cdd0Entry *next_stage; // 0x13c
 };
 
-// GLOBAL: LEGOBATMAN 0x00ad18a8
 extern StatusPacket64d2c0 g_unk00ad18a8;

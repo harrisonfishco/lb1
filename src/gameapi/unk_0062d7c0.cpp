@@ -15,7 +15,6 @@
 #include "gameobject_unk.h"
 #include "mission_unk.h"
 
-// FUNCTION: LEGOBATMAN 0x0062d7c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #include "../nu2api/numath/nuvec.h"
@@ -39,7 +38,6 @@ i32 CharIDFromName(char *name);
 struct LEVELDATA_s;
 LEVELDATA_s *Level_FindByName(char *name, i32 *idx_out);
 void Unk_0062d7b0(char *file);
-// FUNCTION: LEGOBATMAN 0x0062d7e0
 MISSIONSYS *Missions_Configure(char *file, VARIPTR *buffer_start,
                                VARIPTR *buffer_end, MISSIONSAVE *save) {
   NUFPAR *parser;
@@ -126,11 +124,8 @@ MISSIONSYS *Missions_Configure(char *file, VARIPTR *buffer_start,
   buffer_start->addr = (buffer_start->addr + sizeof(temporary) + 3) & ~3u;
   return destination;
 }
-// GLOBAL: LEGOBATMAN 0x00acd7f8
 MISSIONSYS *MissionSys = 0;
-// GLOBAL: LEGOBATMAN 0x00acd7fc
 u8 *g_unk00acd7fc = 0;
-// FUNCTION: LEGOBATMAN 0x0062db70
 void Mission_Clear(MISSIONSYS *ms) {
   if (ms == 0) {
     ms = MissionSys;
@@ -143,7 +138,6 @@ void Mission_Clear(MISSIONSYS *ms) {
   ResetTimer(&ms->timer, 0.0f);
 }
 
-// FUNCTION: LEGOBATMAN 0x0062dba0
 MISSIONDATA *Mission_Active(MISSIONSYS *ms) {
   if (ms == 0) {
     ms = MissionSys;
@@ -158,7 +152,6 @@ MISSIONDATA *Mission_Active(MISSIONSYS *ms) {
 }
 
 // from saga legoapi/world/missions.cpp
-// FUNCTION: LEGOBATMAN 0x0062dbd0
 i32 Mission_CurrentState(MISSIONSYS *ms) {
   if (ms == 0) {
     ms = MissionSys;
@@ -174,7 +167,6 @@ i32 Mission_CurrentState(MISSIONSYS *ms) {
 
 i32 Collection_Got(i32 id);
 
-// FUNCTION: LEGOBATMAN 0x0062dc00
 i32 Missions_PartyAvailable(MISSIONSYS *ms) {
   i32 i;
   if (ms == 0) {
@@ -209,7 +201,6 @@ struct UnkMissionSave {
   u8 completed[1];
 };
 
-// FUNCTION: LEGOBATMAN 0x0062dc50
 i32 Missions_NumCompleted(UnkMissionSysView *system, UnkMissionSave *save,
                           i32 complete) {
   i32 total = 0;
@@ -233,7 +224,6 @@ i32 Missions_NumCompleted(UnkMissionSysView *system, UnkMissionSave *save,
   return total;
 }
 
-// FUNCTION: LEGOBATMAN 0x0062dce0
 GameObject_s *Mission_FindTarget(MISSIONSYS *ms, u64 *mask) {
   if (ms == 0) {
     ms = MissionSys;
@@ -259,7 +249,6 @@ GameObject_s *Mission_FindTarget(MISSIONSYS *ms, u64 *mask) {
 }
 
 // from saga-pc legoapi/missions.cpp
-// FUNCTION: LEGOBATMAN 0x0062dd50
 i32 Missions_PickupsOff(MISSIONSYS *ms) {
   if (ms == 0) {
     ms = MissionSys;
@@ -273,7 +262,6 @@ i32 Missions_PickupsOff(MISSIONSYS *ms) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0062dd80
 void InitMission(MISSIONSYS *system, i32 index) {
   system->active_mission = &system->missions[index];
   system->state = 1; /* MISSION_STATE_ACTIVE */
@@ -281,5 +269,4 @@ void InitMission(MISSIONSYS *system, i32 index) {
   Cheats_TurnOff(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x0062ddc0
 void Unk_0062ddc0(void) {}

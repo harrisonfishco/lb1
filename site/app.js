@@ -974,15 +974,19 @@
     if (!text) texts.set(f.file, text = raw(REF, f.file).catch(() => raw("main", f.file)));
     let lines;
     try { lines = (await text).split("\n"); } catch (e) { texts.delete(f.file); return; } // the link to the file is above
-    // a SYNTHETIC mark has no body of its own: the compiler wrote that function
-    const mark = new RegExp(`^// (FUNCTION|STUB|GLOBAL): LEGOBATMAN 0x0*${f.a.toString(16)}\\b`, "i");
-    const from = lines.findIndex(l => mark.test(l));
-    if (from < 0 || S.pin !== f) return;
-    // past the comments and marks under it, then to the brace that closes it (or the ; of a bare
-    // declaration), at most up to the next annotated thing
-    let to = from + 1, depth = 0, opened = false;
-    while (lines[to]?.startsWith("//")) to++;
-    while (to < lines.length && !/^\/\/ (FUNCTION|STUB|SYNTHETIC|GLOBAL):/.test(lines[to])) {
+    // a function's name is its definition (tools/progress.py), a global's stands in its own. What the compiler wrote has none
+    const plain = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (!f.name || !f.data && !/[ *&]/.test(f.name.split("(")[0])) return;
+    const here = f.data ? new RegExp(`^(?!extern|typedef|#|//)\\w[^(;={]*\\b${plain(f.name.split("::").pop())}\\b[^();]*[;={]`, "m")
+      : new RegExp("^[ \\t]*" + f.name.split(" ").map(plain).join("\\s+") + "\\s*[;{]", "gm");
+    const text0 = lines.join("\n"), all = f.data ? [here.exec(text0)].filter(Boolean) : [...text0.matchAll(here)];
+    const at = all.find(m => m[0].endsWith("{")) || all[0];
+    if (!at || S.pin !== f) return;
+    let from = text0.slice(0, at.index).split("\n").length - 1;
+    // to the brace that closes it (or the ; of a bare declaration), with the comment above it
+    let to = from, depth = 0, opened = false;
+    while (from > 0 && lines[from - 1].startsWith("//")) from--;
+    while (to < lines.length) {
       const code = lines[to++].replace(/"(\\.|[^"\\])*"|'(\\.|[^'\\])*'|\/\/.*/g, "");
       for (const c of code) if (c === "{") { depth++; opened = true; } else if (c === "}") depth--;
       if (opened ? depth <= 0 : (f.data ? /;\s*$/ : /\)\s*(const)?\s*;\s*$/).test(code)) break;

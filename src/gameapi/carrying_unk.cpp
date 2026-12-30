@@ -24,46 +24,26 @@
 #include <string.h>
 
 struct KnMiniKit;
-// GLOBAL: LEGOBATMAN 0x00966804
 char *minikit_direction_names[6] = {"NegX", "PosX", "NegY",
                                     "PosY", "NegZ", "PosZ"};
-// GLOBAL: LEGOBATMAN 0x0096681c
 f32 g_unk0096681c = -0.725f;
-// GLOBAL: LEGOBATMAN 0x00966820
 f32 g_unk00966820 = -0.7f;
-// GLOBAL: LEGOBATMAN 0x00966824
 f32 g_unk00966824 = -1.275f;
-// GLOBAL: LEGOBATMAN 0x00966828
 f32 g_unk00966828 = -1.3f;
-// GLOBAL: LEGOBATMAN 0x0096682c
 f32 g_unk0096682c = 0.25f;
-// GLOBAL: LEGOBATMAN 0x00966830
 f32 g_unk00966830 = 0.03f;
-// GLOBAL: LEGOBATMAN 0x00966834
 f32 g_unk00966834 = 0.5f;
-// GLOBAL: LEGOBATMAN 0x00966838
 f32 g_unk00966838 = -0.1f;
-// GLOBAL: LEGOBATMAN 0x0096683c
 char g_unk0096683c[16] = "chars\\minikits\\";
-// GLOBAL: LEGOBATMAN 0x0096685c
 f32 g_unk0096685c = 0.333f;
-// GLOBAL: LEGOBATMAN 0x00966860
 f32 g_unk00966860 = 0.025f;
-// GLOBAL: LEGOBATMAN 0x00ad10c8
 f32 MiniKitScale = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad10cc
 i32 g_unk00ad10cc = 0;
-// GLOBAL: LEGOBATMAN 0x00ad10d8
 f32 DrawMiniKitTime = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad10dc
 f32 minikittime = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad1158
 KnMiniKit **Char_MiniKit = 0;
-// GLOBAL: LEGOBATMAN 0x00ad115c
 u8 *g_unk00ad115c = 0;
-// GLOBAL: LEGOBATMAN 0x00ad1160
 u8 *g_unk00ad1160 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad1164
 u8 *g_unk00ad1164 = 0;
 
 struct HUBMINIKITPIECE_s {
@@ -81,28 +61,22 @@ numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 extern "C" nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
 struct WORLDINFO_s;
-// GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00646f60
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00647000
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // from saga-pc legoapi/minikits.cpp
-// FUNCTION: LEGOBATMAN 0x00647020
 void MiniKits_Init(VARIPTR *buffer, VARIPTR *end) {
   buffer->addr = (buffer->addr + 3) & ~3u;
   (*(MINIKIT ***)&Char_MiniKit) = (MINIKIT **)buffer->void_ptr;
   buffer->addr += (u32)CHARCOUNT * 4u;
 }
 
-// FUNCTION: LEGOBATMAN 0x00647050
 void MiniKit_Load(MINIKIT *minikit, i32 id, variptr_u *buf, variptr_u *buf_end,
                   i32 unused) {
   char path[256];
@@ -125,7 +99,6 @@ void MiniKit_Load(MINIKIT *minikit, i32 id, variptr_u *buf, variptr_u *buf_end,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00647150
 void MiniKit_InitPieces(MINIKIT *minikit, i32 count, variptr_u *buf,
                         variptr_u *buf_end) {
   i32 direction_counts[6];
@@ -180,7 +153,6 @@ int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
 // from saga-pc legoapi/minikits.cpp
-// FUNCTION: LEGOBATMAN 0x00647310
 void CharMiniKit_Draw(i32 id, NUMTX *matrix, i32 reflection_axis,
                       f32 reflection_plane, f32 reflection_height) {
   MINIKIT *kit;
@@ -220,15 +192,12 @@ struct MiniKitCollection00647430 {
   u8 pad4[2];
   u16 count; // 0x06
 };
-// GLOBAL: LEGOBATMAN 0x00a958bc
 extern variptr_u characterbuffer_ptr;
-// GLOBAL: LEGOBATMAN 0x00a958c0
 extern variptr_u characterbuffer_end;
 
 struct CHARACTERMODEL_s *APICharacterLoaded(i32 character_id);
 
 // from saga-pc legoapi/minikits.cpp (CharacterMiniKits_Load)
-// FUNCTION: LEGOBATMAN 0x00647430
 void CharacterMiniKits_Load(MiniKitCollection00647430 *collection, char *world,
                             variptr_u *buf, variptr_u *buf_end) {
   i32 i;
@@ -305,7 +274,6 @@ struct Unk647660Obj {
 };
 void NuGScnRemove(nugscn_s *obj_);
 
-// FUNCTION: LEGOBATMAN 0x00647660
 void CharacterMiniKits_Dump(Unk647660Obj *o) {
   i32 i;
   if (o->p297c) {
@@ -339,7 +307,6 @@ void CharacterMiniKits_Dump(Unk647660Obj *o) {
 
 void FUN_005fcbd0(i32 v);
 
-// FUNCTION: LEGOBATMAN 0x00647770
 void CollectAllMiniKits(AREASAVE_s *save, u8 *count) {
   if (save != NULL) {
     if (count != NULL)
@@ -361,7 +328,6 @@ void CollectAllMiniKits(AREASAVE_s *save, u8 *count) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006477f0
 int AllMiniKitsDone(char *p, u32 mask) {
   if (!p) {
     return 1;
@@ -386,16 +352,12 @@ extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
 WORLDINFO_s *WorldInfo_CurrentlyActive();
 float NuFmod(float a, float b);
 extern i32 ChallengeMode;
-// GLOBAL: LEGOBATMAN 0x009631bc
 extern i32 g_unk009631bc;
 extern i32 g_unk009631c0;
-// GLOBAL: LEGOBATMAN 0x009631c4
 extern i32 g_unk009631c4;
-// GLOBAL: LEGOBATMAN 0x009631c8
 extern i32 g_unk009631c8;
 
 // from saga-pc legoapi/minikits.cpp (_DrawMiniKitCount)
-// FUNCTION: LEGOBATMAN 0x00647850
 void DrawMiniKitCount(f32 time, f32 scale, i32 amount, i32 total) {
   i32 ids[3];
   ids[1] = -1;
@@ -468,7 +430,6 @@ struct Unk00647b60Obj {
 };
 extern f32 FRAMETIME;
 
-// FUNCTION: LEGOBATMAN 0x00647b60
 void MiniKit_Tick(Unk00647b60Obj *o) {
   o->fe2 = (u16)(i32)((f32)o->ffa / o->fc0 * FRAMETIME +
                       (FRAMETIME * 16384.0 + (f64)o->fe2));
@@ -479,13 +440,9 @@ void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32);
 struct GAMECAMERA_s;
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, NUVEC *source);
 void EndChallenge(i32 mode, i32 b);
-// GLOBAL: LEGOBATMAN 0x00aca424
 extern i32 g_unk00aca424;
-// GLOBAL: LEGOBATMAN 0x00aca42c
 extern i32 g_unk00aca42c;
-// GLOBAL: LEGOBATMAN 0x00aca434
 extern i32 g_unk00aca434;
-// GLOBAL: LEGOBATMAN 0x00aca438
 extern i32 g_unk00aca438;
 
 struct Unk00647c10Msg {
@@ -497,7 +454,6 @@ struct Unk00647c10Msg {
   nuhspecial_s special; // 0xe8
 };
 
-// FUNCTION: LEGOBATMAN 0x00647c10
 void FUN_00647c10(Unk00647c10Msg *msg, NUVEC *pos, f32 scale) {
   DrawPanel3DObjectNoAlpha(pos->x, pos->y, pos->z, scale, scale, scale,
                            msg->pitch, msg->angle, msg->roll, &msg->special, 2);
@@ -523,7 +479,6 @@ struct Unk00647dd0Msg {
 };
 
 // from saga-pc legoapi/minikits.cpp (MiniKit_GameMsg_End)
-// FUNCTION: LEGOBATMAN 0x00647dd0
 void MiniKit_End(Unk00647dd0Msg *message) {
   MiniKitScale = 2.0f;
   if (WorldInfo_CurrentlyActive()->area != NULL && (i16)message->icon != -1) {
@@ -545,7 +500,6 @@ void MiniKit_End(Unk00647dd0Msg *message) {
   GameCam_Judder(GameCam, -0.2f, 0, NULL);
 }
 
-// FUNCTION: LEGOBATMAN 0x00647eb0
 void FUN_00647eb0(void) {
   Unk00647eb0Msg *msgs[0x80];
   i32 n = FindGameMsgs(5, 0, 0, -1, 0, (GAMEMESSAGE_s **)msgs);
@@ -556,7 +510,6 @@ void FUN_00647eb0(void) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00647f60
 i32 FUN_00647f60(void) { return (WORLD->current_level->flags >> 25) & 1; }
 
 struct Unk00647f80Save {
@@ -580,7 +533,6 @@ extern SC_LEVELSAVE *g_unk00aca8fc;
 struct SC_MINI;
 extern SC_MINI g_unk00ad10e0[];
 
-// FUNCTION: LEGOBATMAN 0x00647f80
 void FUN_00647f80(i32 idx) {
   if (idx != -1 && ((Unk00647f80Save *)Game_AreaSave) != 0 &&
       (Unk00647f80Entry *)g_unk00aca8fc != 0) {
@@ -609,7 +561,6 @@ struct Unk00648040Obj {
   Unk00648040Ent ents[2];
 };
 
-// FUNCTION: LEGOBATMAN 0x00648040
 void FUN_00648040(Unk00648040Obj *o) {
   for (i32 i = 0; i < 2; i++) {
     if (o->ents[i].ptr != 0) {

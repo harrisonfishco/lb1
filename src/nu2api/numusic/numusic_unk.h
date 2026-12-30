@@ -181,5 +181,4 @@ struct NuMusic {
   void NoMusic(i32 no_music);
 };
 
-// GLOBAL: LEGOBATMAN 0x00a95dc0
 extern NuMusic music_man;

@@ -7,27 +7,17 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
-// FUNCTION: LEGOBATMAN 0x00514340
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x00514360
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00514420
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00514440
 static void NuVec4Copy(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x00514460
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x00514490
 static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x005144c0
 static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x005144f0
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00514520
 static __declspec(noinline) void NuMtxCopyInline(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x005145a0
 static void NuMtxSetTransInline(f32 *m, f32 *v);
 
 struct FloatAt8 {
@@ -48,13 +38,10 @@ struct __declspec(align(16)) Vec3At514820 {
   Vec3At514820 Add(const Vec3At514820 &o);
 };
 
-// FUNCTION: LEGOBATMAN 0x005145d0
 static void NuMtxSetDiagonalInline(f32 *dst, f32 *src);
 
-// FUNCTION: LEGOBATMAN 0x005145f0
 static void NuMtxMulAffineInline(f32 *dst, f32 *a, f32 *b);
 
-// FUNCTION: LEGOBATMAN 0x00514820
 Vec3At514820 Vec3At514820::Add(const Vec3At514820 &o) {
   Vec3At514820 r;
   r.x = o.x + x;
@@ -78,7 +65,6 @@ struct Unk_00514860_s {
   void Set(i32 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x00514860
 void Unk_00514860_s::Set(i32 v) { value = v; }
 
 struct Unk_00514870_s {
@@ -87,10 +73,8 @@ struct Unk_00514870_s {
   f32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00514870
 f32 Unk_00514870_s::Get() { return value; }
 
-// FUNCTION: LEGOBATMAN 0x00514880
 void SeekSixAt514880::Update(f32 dt) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
@@ -128,17 +112,14 @@ struct Unk_00514950_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00514950
 i32 Unk_00514950_s::Get() { return value; }
 
-// FUNCTION: LEGOBATMAN 0x00514960
 i32 Unk_00514960(void) { return 6; }
 
 struct Unk_00514970_s {
   f32 Get(i32 idx);
 };
 
-// FUNCTION: LEGOBATMAN 0x00514970
 f32 Unk_00514970_s::Get(i32 idx) { return ((f32 *)this)[idx]; }
 
 struct Unk_005149e0_s {
@@ -154,16 +135,13 @@ struct Unk_00514980_s {
   void Set(i32 on);
 };
 
-// FUNCTION: LEGOBATMAN 0x00514980
 void Unk_00514980_s::Set(i32 on) {
   f1c = on ? 1.0f : 0.0f;
   f8 = on ? 0.0f : 1.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x005149e0
 i32 Unk_005149e0_s::Get(i32 idx) { return values[idx]; }
 
-// FUNCTION: LEGOBATMAN 0x005149f0
 void FloatAt8::SetIndex(i32 idx, i32 update_ratio) {
   i32 n, c;
   f32 ratio;
@@ -190,7 +168,6 @@ struct Unk_00514a50_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00514a50
 i32 Unk_00514a50_s::Get() { return value; }
 
 struct Unk_00514a60_s {
@@ -199,10 +176,8 @@ struct Unk_00514a60_s {
   f32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00514a60
 f32 Unk_00514a60_s::Get() { return value; }
 
-// FUNCTION: LEGOBATMAN 0x00514a70
 f32 FloatAt8::GetValue() { return value; }
 
 struct Unk00514ab0 {
@@ -217,7 +192,6 @@ struct Unk_00514a80_s {
   f32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00514a80
 f32 Unk_00514a80_s::Get() { return value; }
 
 struct Unk_00514a90_s {
@@ -226,7 +200,6 @@ struct Unk_00514a90_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00514a90
 i32 Unk_00514a90_s::Get() { return value; }
 
 struct Unk_00514aa0_s {
@@ -235,10 +208,8 @@ struct Unk_00514aa0_s {
   f32 Get(i32 idx);
 };
 
-// FUNCTION: LEGOBATMAN 0x00514aa0
 f32 Unk_00514aa0_s::Get(i32 idx) { return values[idx]; }
 
-// FUNCTION: LEGOBATMAN 0x00514ab0
 bool Unk00514ab0::IsMode1Or3() { return mode == 1 || mode == 3; }
 
 struct Unk00514b80 {
@@ -253,7 +224,6 @@ struct Unk_00514ad0_s {
   void Set(i32 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x00514ad0
 void Unk_00514ad0_s::Set(i32 v) { value = v; }
 
 struct Unk_00514ae0_s {
@@ -264,7 +234,6 @@ struct Unk_00514ae0_s {
   i32 Check();
 };
 
-// FUNCTION: LEGOBATMAN 0x00514ae0
 i32 Unk_00514ae0_s::Check() { return v1c < 0.001f && v8 > (f64)0.999f; }
 
 struct Unk00514b20 {
@@ -273,7 +242,6 @@ struct Unk00514b20 {
   i32 IsAboveEpsilon();
 };
 
-// FUNCTION: LEGOBATMAN 0x00514b20
 i32 Unk00514b20::IsAboveEpsilon() { return v > 0.001f; }
 
 i32 GetUnk009ccce8();
@@ -286,7 +254,6 @@ struct Unk00514b40 {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00514b40
 i32 Unk00514b40::Get() {
   if (current == unk_38c) {
     return GetUnk009ccce8();
@@ -294,15 +261,12 @@ i32 Unk00514b40::Get() {
   return GetUnk009ccbd4();
 }
 
-// FUNCTION: LEGOBATMAN 0x00514b60
 i32 Unk_00514b60(void) { return GetUnk009ccce8(); }
 
 bool FUN_004e5960();
 
-// FUNCTION: LEGOBATMAN 0x00514b70
 bool Unk_00514b70(void) { return FUN_004e5960(); }
 
-// FUNCTION: LEGOBATMAN 0x00514b80
 u8 Unk00514b80::ScaledByte() {
   f32 dummy = 0.0f;
   return (u8)(v * 128.0f);

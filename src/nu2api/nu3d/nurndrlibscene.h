@@ -79,5 +79,4 @@ typedef struct NURNDRLIBSCENE {        // size 0x25c
   i32 backbuffer_copy_texture;         // 0x258
 } NURNDRLIBSCENE;
 
-// GLOBAL: LEGOBATMAN 0x029f2b30
 extern NURNDRLIBSCENE currentScene;

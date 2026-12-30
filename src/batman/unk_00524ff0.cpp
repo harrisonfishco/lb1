@@ -15,28 +15,17 @@
 #include <windows.h>
 
 typedef struct nudathdr_s NUDATHDR;
-// GLOBAL: LEGOBATMAN 0x0094c270
 char *g_unk0094c270 = "";
-// GLOBAL: LEGOBATMAN 0x0094c274
 char *g_unk0094c274 = "";
-// GLOBAL: LEGOBATMAN 0x009d1024
 i32 g_unk009d1024[10] = {0};
-// GLOBAL: LEGOBATMAN 0x009d104c
 i32 g_unk009d104c = 0;
-// GLOBAL: LEGOBATMAN 0x009d1054
 PC_FRAME_STATS PcFrameStats = {0};
-// GLOBAL: LEGOBATMAN 0x009d109c
 NUDATHDR *StartupDatList[7] = {0};
-// GLOBAL: LEGOBATMAN 0x009d10c4
 i32 PCDeviceHardwareVertexProcessingPC = 0;
-// GLOBAL: LEGOBATMAN 0x009d10c8
 u8 g_unk009d10c8 = 0;
-// GLOBAL: LEGOBATMAN 0x009d10cc
 i32 StartupDatCount = 0;
-// GLOBAL: LEGOBATMAN 0x009d10d0
 u8 g_unk009d10d0 = 0;
 
-// FUNCTION: LEGOBATMAN 0x00524ff0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 class CD3DCore {
@@ -46,23 +35,14 @@ public:
 struct NUPAD;
 
 struct CD3DCoreGrab;
-// GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
-// GLOBAL: LEGOBATMAN 0x0094d3a4
 extern char *g_unk0094d3a4;
-// GLOBAL: LEGOBATMAN 0x009d1374
 extern u32 g_unk009d1374;
-// GLOBAL: LEGOBATMAN 0x009d1378
 extern u32 g_unk009d1378;
-// GLOBAL: LEGOBATMAN 0x009a1a78
 extern u32 g_unk009a1a78;
-// GLOBAL: LEGOBATMAN 0x0099f270
 extern int g_unk0099f270;
-// GLOBAL: LEGOBATMAN 0x009d1338
 extern i32 g_unk009d1338;
-// GLOBAL: LEGOBATMAN 0x009d133c
 extern i32 g_unk009d133c;
-// GLOBAL: LEGOBATMAN 0x00ad31c8
 extern i32 g_ncmdshow_00ad31c8;
 extern HINSTANCE g_hinstance;
 
@@ -141,7 +121,6 @@ struct Unk_00525010_s {
   u8 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00525010
 u8 Unk_00525010_s::Get() { return value; }
 
 struct Unk_00525020_s {
@@ -150,7 +129,6 @@ struct Unk_00525020_s {
   void Set(u8 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x00525020
 void Unk_00525020_s::Set(u8 v) { value = v; }
 
 struct Unk_00525030_s {
@@ -159,7 +137,6 @@ struct Unk_00525030_s {
   void Set(u8 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x00525030
 void Unk_00525030_s::Set(u8 v) { value = v; }
 
 struct Unk_00525040_s {
@@ -168,7 +145,6 @@ struct Unk_00525040_s {
   void Set(u8 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x00525040
 void Unk_00525040_s::Set(u8 v) { value = v; }
 
 struct Unk_00525050_s {
@@ -177,7 +153,6 @@ struct Unk_00525050_s {
   void Set(u8 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x00525050
 void Unk_00525050_s::Set(u8 v) { value = v; }
 
 struct Unk_00525060_s {
@@ -187,7 +162,6 @@ struct Unk_00525060_s {
   void Set(u8 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x00525060
 void Unk_00525060_s::Set(u8 v) {
   value47b = v;
   value47c = v;
@@ -199,7 +173,6 @@ struct Unk_00525080_s {
   void Set(u8 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x00525080
 void Unk_00525080_s::Set(u8 v) { value = v; }
 
 struct Unk_00525090_s {
@@ -208,7 +181,6 @@ struct Unk_00525090_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00525090
 i32 Unk_00525090_s::Get() { return value; }
 
 struct Unk_005250a0_s {
@@ -217,7 +189,6 @@ struct Unk_005250a0_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x005250a0
 i32 Unk_005250a0_s::Get() { return value; }
 
 struct Unk_005250b0_s {
@@ -226,7 +197,6 @@ struct Unk_005250b0_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x005250b0
 i32 Unk_005250b0_s::Get() { return value; }
 
 struct Unk_005250c0_s {
@@ -235,7 +205,6 @@ struct Unk_005250c0_s {
   void Set(u8 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x005250c0
 void Unk_005250c0_s::Set(u8 v) { value = v; }
 
 struct Unk_005250d0_s {
@@ -244,16 +213,12 @@ struct Unk_005250d0_s {
   void Set(i32 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x005250d0
 void Unk_005250d0_s::Set(i32 v) { value = v; }
 
-// FUNCTION: LEGOBATMAN 0x005250e0
 i32 Unk_005250e0(void) { return PCDeviceHardwareVertexProcessingPC; }
 
-// FUNCTION: LEGOBATMAN 0x005250f0
 i32 Unk_005250f0(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x00525100
 extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
   i32 flags = 0;
   i32 animation_count = 160;
@@ -749,19 +714,14 @@ struct NuKeyboardOwner {
   u8 pad0[0x10];
   u8 device_present[0x10]; // 0x10
 };
-// GLOBAL: LEGOBATMAN 0x009d0888
 extern NuKeyboardOwner nu_keyboard_owner;
 
-// FUNCTION: LEGOBATMAN 0x00525df0
 extern "C" i32 NuKeyboardDevicePresent(i32 index) {
   return nu_keyboard_owner.device_present[index];
 }
 
-// FUNCTION: LEGOBATMAN 0x00525e00
 void Unk_00525e00(void) {}
 
-// FUNCTION: LEGOBATMAN 0x00525e10
 void Unk_00525e10(void) {}
 
-// FUNCTION: LEGOBATMAN 0x00525e20
 void Unk_00525e20(void) {}

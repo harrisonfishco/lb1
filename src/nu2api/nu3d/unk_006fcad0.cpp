@@ -12,7 +12,6 @@
 
 i32 Unk006fc180(i32 count, va_list shaders); // creates a program
 
-// GLOBAL: LEGOBATMAN 0x009d10c4
 extern i32 PCDeviceHardwareVertexProcessingPC; // pixel shader model
 
 struct Unk6f3d80Tex;
@@ -26,14 +25,10 @@ struct nushaderprogram_s;
 extern nushaderprogram_s *g_unk029f3e48;
 struct Unk006fe540Shaders;
 struct Unk006fe540Shaders;
-// GLOBAL: LEGOBATMAN 0x029f3e54
 extern i32 g_unk029f3e54;
 struct nushaderprogram_s;
-// GLOBAL: LEGOBATMAN 0x029dcbfc
 extern i32 g_unk029dcbfc;
-// GLOBAL: LEGOBATMAN 0x029dcc00
 extern i32 g_unk029dcc00;
-// GLOBAL: LEGOBATMAN 0x029dcc04
 extern i32 g_unk029dcc04;
 
 extern i32 g_unk029dcc14;

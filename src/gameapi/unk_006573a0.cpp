@@ -8,9 +8,7 @@
 #include "emptystring_unk.h"
 #include "gameobject_unk.h"
 
-// FUNCTION: LEGOBATMAN 0x006573a0
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x006573c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #include "../nu2api/nu3d/nuspecial.h"
@@ -102,7 +100,6 @@ i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flag);
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
 // from saga-pc legoapi/pulses.cpp
-// FUNCTION: LEGOBATMAN 0x006573e0
 void Pulses_Configure(WORLDINFO_s *info, char *config) {
   PulseWorld *world = (PulseWorld *)info;
   NUFPAR *parser;
@@ -226,7 +223,6 @@ void Pulses_Configure(WORLDINFO_s *info, char *config) {
       (world->giz_buffer_addr + sizeof(LEVEL_SFX_PULSE) + 3U) & ~3U;
 }
 
-// FUNCTION: LEGOBATMAN 0x00657910
 void Pulses_Reset(LEVEL_SFX_PULSE *system) {
   i32 i;
   if (system == NULL) {
@@ -256,17 +252,12 @@ void TakeHitRumble(GameObject_s *object);
 void AddFiniteShotDebrisEffect(i32 *handle, i32 effect, nuvec_s *position,
                                i32 count);
 
-// GLOBAL: LEGOBATMAN 0x009cb33c
 extern i32 netclient;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOBATMAN 0x00960488
 extern i32 g_unk00960488;
 
 // from saga-pc legoapi/pulses.cpp
-// FUNCTION: LEGOBATMAN 0x00657990
 void Pulses_Update(LEVEL_SFX_PULSE *system) {
   PulseWorld *world;
   nuvec_s hit_direction;
@@ -384,7 +375,6 @@ void Pulses_Update(LEVEL_SFX_PULSE *system) {
 }
 
 // from saga-pc legoapi/pulses.cpp
-// FUNCTION: LEGOBATMAN 0x00657d90
 void Pulses_AddSfx(LEVEL_SFX_PULSE *system, i32 *ids, i32 *count,
                    i32 capacity) {
   if (system == NULL) {
@@ -407,5 +397,4 @@ void Pulses_AddSfx(LEVEL_SFX_PULSE *system, i32 *ids, i32 *count,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00657e30
 void Unk_00657e30(void) {}

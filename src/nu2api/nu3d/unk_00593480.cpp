@@ -42,14 +42,10 @@ struct Unk593ff0 {
   Unk5936Stream *stream; // 0xc
 };
 
-// GLOBAL: LEGOBATMAN 0x0095e610
 static i32 g_unk0095e610[3] = {-1};
-// GLOBAL: LEGOBATMAN 0x00a94000
 Unk5934Mtl *g_unk00a94000 = 0;
-// GLOBAL: LEGOBATMAN 0x00a94004
 Unk593ff0 g_unk00a94004[2] = {0};
 
-// FUNCTION: LEGOBATMAN 0x00593480
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct Unk_005934a0_s {
@@ -57,12 +53,10 @@ struct Unk_005934a0_s {
   void Clear();
 };
 
-// FUNCTION: LEGOBATMAN 0x005934a0
 void Unk_005934a0_s::Clear() { flag = 0; }
 
 extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
 
-// FUNCTION: LEGOBATMAN 0x005934b0
 static void Unk_005934b0(u32 ms) { Sleep(ms); }
 
 struct numtl_s;
@@ -71,7 +65,6 @@ numtl_s *NuMtlCreateEx3D(i32 count, u32 plane);
 struct numtl_s;
 void NuMtlUpdate(numtl_s *mtl);
 
-// FUNCTION: LEGOBATMAN 0x005934c0
 void FUN_005934c0(void) {
   g_unk00a94004[0].open = 0;
   g_unk00a94004[1].open = 0;
@@ -99,12 +92,10 @@ void FUN_005934c0(void) {
 
 i32 NuFileExists(char *name);
 
-// FUNCTION: LEGOBATMAN 0x00593560
 static bool Unk_00593560(char *name) {
   return NuFileExists(name) ? true : false;
 }
 
-// FUNCTION: LEGOBATMAN 0x00593570
 void NuFmvCriticalSection(i32 index, i32 lock) {
   if (g_unk0095e610[0] == -1) {
     for (i32 i = 0; i < 3; i++)
@@ -151,7 +142,6 @@ void FUN_00594f50(f32 dt);
 void _NuFmvInitSubtitles(char *filename, VARIPTR *mem, VARIPTR mem_end,
                          u32 arg);
 
-// GLOBAL: LEGOBATMAN 0x00a94000
 extern void *g_unk00a94000_mtl;
 
 static __forceinline void Unk_FmvLockAll(void) {
@@ -186,7 +176,6 @@ static __forceinline void Unk_FmvUnlockAll(void) {
     NuVideoSetSwapMode(old);                                                   \
   } while (0)
 
-// FUNCTION: LEGOBATMAN 0x00593600
 i32 NuFmvPlayV(i32 option, ...) {
   va_list ap;
   char path[0x200];
@@ -401,7 +390,6 @@ i32 NuFmvPlayV(i32 option, ...) {
 
 extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
 
-// FUNCTION: LEGOBATMAN 0x00593da0
 Unk593ff0 *Unk_00593da0(char *name, void *start, i32 end) {
   char path[0x200];
   if (name == 0)
@@ -435,7 +423,6 @@ Unk593ff0 *Unk_00593da0(char *name, void *start, i32 end) {
   return movie;
 }
 
-// FUNCTION: LEGOBATMAN 0x00593ef0
 void Unk_00593ef0(Unk593ff0 *movie, char *name) {
   char path[0x200];
   if (NuStrIStr(name, ".bik") != 0 && Unk_00593560(name))
@@ -455,7 +442,6 @@ void Unk_00593ef0(Unk593ff0 *movie, char *name) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00593ff0
 void Unk_00593ff0(Unk593ff0 *movie) {
   movie->stream->Stop();
   while (movie->stream->GetState() != 3)
@@ -467,10 +453,8 @@ void Unk_00593ff0(Unk593ff0 *movie) {
   movie->open = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00594060
 void Unk_00594060(void) {}
 
-// FUNCTION: LEGOBATMAN 0x00594070
 i32 Unk_00594070(Unk593ff0 *movie) {
   i32 state = movie->stream->GetState();
   if (state == 3)
@@ -478,5 +462,4 @@ i32 Unk_00594070(Unk593ff0 *movie) {
   return state == 2 ? 3 : 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005940a0
 void Unk_005940a0(void) {}

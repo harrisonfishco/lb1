@@ -13,14 +13,14 @@ inside `nix develop` from the repo root, where `orig/` has the exe.
   with the Mac binary's inline emission order to name inline virtuals.
 - `rtti.py NAME...`: a class's vtable(s) from its RTTI `.?AV` name, slots
   resolved through thunks.
-- `rng.py LO HI`: every function start in a range with size, annotation state,
+- `rng.py LO HI`: every function start in a range with size, whether src/ has it,
   our name/file and the pc-names.csv Mac pairing.
 - `gizreg.py`: every gizmo `*_RegisterGizmo` (a copy of Default_ADDGIZMOTYPE
   0x960118 plus callback stores) with each callback slot, its address and
-  annotation state. The callbacks are statics, referenced directly, so the
+  whether src/ has it. The callbacks are statics, referenced directly, so the
   slot names them (GizTorp in `batman/unk_004916c0.cpp` is the worked
   example).
-- `sdd.py`: every RTTI class's vtable slot 0 (scalar/vector deleting dtor), the dtor it calls and the annotation state of both (Y = SYNTHETIC); finds SYNTHETIC targets.
+- `sdd.py`: every RTTI class's vtable slot 0 (scalar/vector deleting dtor), the dtor it calls and whether src/ has both; finds compiler-written targets.
 - `variants.py FILE ADDR START END VARIANTS`: replace the text of FILE between
   the markers START and END with each `\n====\n`-separated block of VARIANTS in
   turn (END may be `EOF`), run match.py on ADDR and report bytes/diff lines; stops at the first
@@ -28,5 +28,5 @@ inside `nix develop` from the repo root, where `orig/` has the exe.
 - `bytesearch.py HEX...`: every hit of a byte pattern (`??` wildcards) in .text with its containing function; finds inlined copies of a helper by its globals (e.g. `8408b000`).
 - `families.py [-a] [-n N] [LO HI]`: groups of byte-identical functions
   (call targets masked; `-a` also masks base-relocated dwords), ranked by
-  unannotated bytes, with the already-matched copy's name and file. Finds
+  bytes src/ lacks, with the already-matched copy's name and file. Finds
   header-static / inline-copy families.

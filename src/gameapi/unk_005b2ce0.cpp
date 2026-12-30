@@ -28,47 +28,30 @@
 #include <stddef.h>
 #include <string.h>
 
-// GLOBAL: LEGOBATMAN 0x0095fe54
 i32 LEGOTHINGSSCENE_TER_SPINBASE = -1;
-// GLOBAL: LEGOBATMAN 0x0095fe58
 i32 LEGOTHINGSSCENE_TER_SPINARM = -1;
-// GLOBAL: LEGOBATMAN 0x0095fe5c
 i16 GizSpinnerGDeb_Fail[3] = {-1, -1, -1};
-// GLOBAL: LEGOBATMAN 0x0095fe64
 char Spinner_OutputNameBuf[14] = "100% Complete";
-// GLOBAL: LEGOBATMAN 0x0095fe74
 i32 spinner_gizmotype_id = -1;
-// GLOBAL: LEGOBATMAN 0x00ab05ac
 nuhspecial_s g_unk00ab05ac = {0};
-// GLOBAL: LEGOBATMAN 0x00ab05b8
 nuhspecial_s thingsSceneBase = {0};
 
-// FUNCTION: LEGOBATMAN 0x005b2ce0
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x005b2d00
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005b2da0
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005b2db0
 static void NuVec4Copy(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x005b2dd0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x005b2df0
 static void NuMtxSetRotationYInline(f32 *m, i32 a);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x005b2e90
 static void NuMtxRotateYInline(f32 *m, i32 a);
 
-// GLOBAL: LEGOBATMAN 0x009604b4
 extern i32 g_unk009604b4;
 
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 
-// FUNCTION: LEGOBATMAN 0x005b2f60
 static GameObject_s *FUN_005b2f60(void *key) {
   if (g_unk009604b4 == -1)
     return 0;
@@ -80,12 +63,10 @@ static GameObject_s *FUN_005b2f60(void *key) {
   return 0;
 }
 int NuSpecialExistsFn(nuhspecial_s *sp);
-// GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
 int NuSpecialExistsFn(nuhspecial_s *sp);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
-// FUNCTION: LEGOBATMAN 0x005b2fa0
 static i32 SpinnerFindSpecial(WORLDINFO_s *world, nuhspecial_s *special,
                               char *name) {
   NuSpecialFind(world->current_gscn, special, name, 0);
@@ -139,7 +120,6 @@ struct Unk5b2ff0Obj {
   f32 f2d8;
 };
 
-// FUNCTION: LEGOBATMAN 0x005b2ff0
 static void FUN_005b2ff0(Unk5b2ff0Obj *o) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
@@ -201,7 +181,6 @@ i32 GizmoFileReadGameAnimSet(GAMEANIMSET *set, char *world,
 static i32 SpinnerFindSpecial(WORLDINFO_s *world, nuhspecial_s *special,
                               char *name);
 
-// FUNCTION: LEGOBATMAN 0x005b30f0
 i32 GizSpinner_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   f32 longest = 0.0f;
@@ -374,7 +353,6 @@ i32 GizSpinner_Load(void *world_ptr, void *unused) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b39b0
 void *GizSpinner_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   world->spinners = NULL;
@@ -403,7 +381,6 @@ extern "C" void PlatInstRotate(i32 id, i32 rotate);
 extern "C" i32 NewPlatInst(numtx_s *m, i32 instance);
 
 // from saga legoapi/gizmos/door/gizspinner.cpp
-// FUNCTION: LEGOBATMAN 0x005b3a90
 void GizSpinners_InitTerrain(WORLDINFO_s *world) {
   i32 use_default_terrain = 0;
   if (world->spinners == NULL)
@@ -458,10 +435,8 @@ i32 MatrixReflectionVU0_AXISY(numtx_s *matrix, f32 plane, f32 override_plane,
 extern "C" void NuRndrStartReflectionRender(i32 value);
 extern "C" void NuRndrEndReflectionRender(void);
 
-// GLOBAL: LEGOBATMAN 0x009cabf4
 extern i32 editor_active;
 
-// FUNCTION: LEGOBATMAN 0x005b3ce0
 SPINNER *GizSpinner_FindBySpecialName(void *world_ptr, char *name) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world == NULL || name == NULL)
@@ -475,7 +450,6 @@ SPINNER *GizSpinner_FindBySpecialName(void *world_ptr, char *name) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b3d70
 void GizSpinner_Draw(void *world_ptr, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   numtx_s reflection;
@@ -520,15 +494,12 @@ void GizSpinner_Draw(void *world_ptr, void *unused, f32 dt) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005b3fb0
 void GizSpinner_PanelDraw(void *world, void *unused, f32 dt) {}
 
-// FUNCTION: LEGOBATMAN 0x005b3fc0
 i32 GizSpinner_GetMaxGizmos(void *world_ptr) {
   return ((WORLDINFO_s *)world_ptr)->current_level->max_spinners;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b3fe0
 void GizSpinner_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
                           void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -540,12 +511,10 @@ void GizSpinner_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005b4070
 char *GizSpinner_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((SPINNER *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b4090
 char *GizSpinner_GetOutputName(GIZMO *gizmo, i32 output) {
   SPINNER *spinner = (SPINNER *)gizmo->object;
   if (output < 0 || output > spinner->num_outputs)
@@ -565,12 +534,10 @@ char *GizSpinner_GetOutputName(GIZMO *gizmo, i32 output) {
   return Spinner_OutputNameBuf;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b4140
 i32 GizSpinner_GetNumOutputs(GIZMO *gizmo) {
   return ((SPINNER *)gizmo->object)->num_outputs;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b4150
 static i32 GizSpinner_WithinOutput(SPINNER *spinner) {
   GAMEANIMOBJ *obj;
   SPINNERANIM *anim;
@@ -602,7 +569,6 @@ void GameAnimSet_JumpToAnimPos(GAMEANIMSET_s *set, f32 pos);
 i32 GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 evaluate_state);
 i32 GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 evaluate_state);
 
-// FUNCTION: LEGOBATMAN 0x005b4270
 static void SpinnerSeekOutput(SPINNER *spinner, i32 output) {
   GAMEANIMOBJ *obj;
   SPINNERANIM *anim;
@@ -656,19 +622,16 @@ i32 GameAnimSet_GetAveragePos(struct GAMEANIMSET_s *set, nuvec_s *position,
                               i32 frame_selection, i32 include_animated,
                               i32 include_static);
 
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
 i32 RotDiff(u16 current, u16 target);
 
-// FUNCTION: LEGOBATMAN 0x005b4560
 i32 GizSpinner_GetState(SPINNER *spinner) {
   if (GameAnimSet_IsAnimationReset((struct GAMEANIMSET_s *)spinner->parts))
     return 0;
   return (((struct GAMEANIMSET_s *)spinner->parts)->state == 2) + 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b4590
 i32 GizSpinner_LookAtPos(GameObject_s *object, nuvec_s *position) {
   if (object == NULL || position == NULL)
     return 0;
@@ -685,7 +648,6 @@ void NewBuzzFrames(nupad_s *pad, i32 frames, i32 flags);
 i32 AddGameDebris(APIDEBRISSYS_s *page, i32 id, nuvec_s *pos);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-// FUNCTION: LEGOBATMAN 0x005b45e0
 void GizSpinner_PushFail(GameObject_s *object, SPINNER *unused) {
   nuvec_s position;
   NewBuzzFrames(object->p112c->pad, 1, 0);
@@ -711,7 +673,6 @@ typedef struct SPINNERSAVE_s {
 f32 GameAnimSet_GetAnimPos(GAMEANIMOBJ *object);
 static i32 GizSpinner_WithinOutput(SPINNER *spinner);
 
-// FUNCTION: LEGOBATMAN 0x005b46a0
 i32 FUN_005b46a0(SPINNER *spinner, i32 context) {
   f32 frame_time = FRAMETIME;
   i32 rotation_step = (i32)((f64)frame_time * 5461.0);
@@ -837,7 +798,6 @@ struct SpinnerAnimObj5b4870 {
 
 i32 GameAnimSet_GetVisibility(GAMEANIMSET_s *set);
 
-// FUNCTION: LEGOBATMAN 0x005b4870
 i32 FUN_005b4870(SpinnerAnimObj5b4870 *p, i32 dir) {
   if ((p->flags & 0x4000) != 0 && dir != 0x1e) {
     return 2;
@@ -904,7 +864,6 @@ i32 FUN_005b4870(SpinnerAnimObj5b4870 *p, i32 dir) {
   return 3;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b49d0
 i32 GizSpinner_FillRingPoints(SPINNER_s *obj_, nuvec_s *out_, nuvec_s *out2_) {
   char *obj = (char *)obj_;
   f32 *out = (f32 *)out_;
@@ -943,7 +902,6 @@ i32 GizSpinner_FillRingPoints(SPINNER_s *obj_, nuvec_s *out_, nuvec_s *out2_) {
   return i;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b4b20
 // differs: the 0x7e copy loads with `mov ax`, orig `movzx eax`; the two later
 // argument loads pick another register.
 void GizSpinner_StoreProgressData(void *world_ptr, void *unused,
@@ -978,12 +936,10 @@ void GizSpinner_StoreProgressData(void *world_ptr, void *unused,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005b4c10
 void *GizSpinner_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(SPINNERPROGRESS));
 }
 
-// FUNCTION: LEGOBATMAN 0x005b4c30
 void GizSpinner_ClearProgress(void *world, void *progress_ptr) {
   SPINNERPROGRESS *progress = (SPINNERPROGRESS *)progress_ptr;
   if (progress != NULL)
@@ -998,10 +954,8 @@ extern "C" i32 ShadowInfo(void);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 
-// GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 
-// FUNCTION: LEGOBATMAN 0x005b4c50
 static void GizSpinner_ResetUnk005b4c50(SPINNER *spinner, SPINNERSAVE *save) {
   if (save != NULL && save->stored) {
     spinner->s7c = save->s7e;
@@ -1039,7 +993,6 @@ static void GizSpinner_ResetUnk005b4c50(SPINNER *spinner, SPINNERSAVE *save) {
     spinner->flags84 |= 0x800;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b4dc0
 void GizSpinner_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo == NULL)
     return;
@@ -1057,7 +1010,6 @@ void GizSpinner_Activate(GIZMO *gizmo, i32 active) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005b4e20
 nuvec_s *GizSpinner_GetPos(GIZMO *gizmo) {
   if (gizmo == NULL || gizmo->object == NULL)
     return NULL;
@@ -1070,7 +1022,6 @@ void *GameAntinode_RegisterAntiNode(void *opaque_system, NUVEC *position,
                                     u16 angle, i32 shape, f32 duration);
 void GameAntinode_UnregisterAntiNode(void *system, void *node);
 
-// FUNCTION: LEGOBATMAN 0x005b4e40
 static void SpinnerSetVisibilityUnk005b4e40(SPINNER *spinner, i32 visible) {
   numtx_s matrix;
   if (visible != 0) {
@@ -1130,19 +1081,16 @@ static void SpinnerSetVisibilityUnk005b4e40(SPINNER *spinner, i32 visible) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005b5090
 void GizSpinner_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo != NULL)
     SpinnerSetVisibilityUnk005b4e40((SPINNER *)gizmo->object, visible);
 }
 
-// FUNCTION: LEGOBATMAN 0x005b50b0
 void GizSpinner_GetSpinnerPos(SPINNER *spinner, nuvec_s *position) {
   if (position != NULL && spinner != NULL)
     *position = spinner->position;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b50e0
 i32 GizSpinner_UsingSpecial(GIZMO **out, void *world_ptr, i32 max, char *name) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   i32 type_id = -1;
@@ -1182,7 +1130,6 @@ void Bolt_AddDeflectedBolt(bolt_s *bolt, nuvec_s *incoming, nuvec_s *normal,
                            u8 *flags);
 void Bolt_PlayHitSfx(bolt_s *bolt);
 
-// FUNCTION: LEGOBATMAN 0x005b5230
 static void FUN_005b5230(SPINNER *spinner, bolt_s *bolt, u8 *hit_flags) {
   GameObject_s *owner = bolt->owner;
   if (spinner == NULL || (spinner->flags84 & 8))
@@ -1197,7 +1144,6 @@ static void FUN_005b5230(SPINNER *spinner, bolt_s *bolt, u8 *hit_flags) {
   Bolt_PlayHitSfx(bolt);
 }
 
-// FUNCTION: LEGOBATMAN 0x005b52c0
 i32 GizSpinner_BoltHitPlat(WORLDINFO_s *world, void *unused, bolt_s *bolt,
                            u8 *hit_flags) {
   SPINNER *spinner = world->spinners;
@@ -1231,7 +1177,6 @@ WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 extern nuvec_s v000;
 extern nuvec_s v001;
 
-// FUNCTION: LEGOBATMAN 0x005b53b0
 i32 *GizSpinner_GetBestBoltTarget(void *unused_set, f32 *unused_point,
                                   nuvec_s *result_position,
                                   nuvec_s *result_velocity, void *unused,
@@ -1333,7 +1278,6 @@ i32 *GizSpinner_GetBestBoltTarget(void *unused_set, f32 *unused_point,
   return (i32 *)result;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b5900
 SPINNER *GizSpinner_Find(WORLDINFO_s *world, nuvec_s *position,
                          i32 include_pushed) {
   f32 best = 1.5625f;
@@ -1354,7 +1298,6 @@ SPINNER *GizSpinner_Find(WORLDINFO_s *world, nuvec_s *position,
   return found;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b59e0
 SPINNER *GizSpinner_FindNearest(nuvec_s *position, WORLDINFO_s *world,
                                 f32 *distance_out) {
   f32 best = 1000000000.0f;
@@ -1378,7 +1321,6 @@ SPINNER *GizSpinner_FindNearest(nuvec_s *position, WORLDINFO_s *world,
   return found;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b5ac0
 i32 GizSpinner_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
   SPINNER *spinner = (SPINNER *)gizmo->object;
   if (spinner != NULL)
@@ -1392,12 +1334,9 @@ f32 GameAnimSet_GetCompletionRatio(GAMEANIMSET_s *set);
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 a);
 void GameCam_Judder(struct GAMECAMERA_s *camera, f32 amount, i32 axis,
                     nuvec_s *source);
-// GLOBAL: LEGOBATMAN 0x0094176c
 extern CHARCONTEXTINFO *CInfo;
-// GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
 
-// FUNCTION: LEGOBATMAN 0x005b5ae0
 void GizSpinner_Update(SPINNER *spinner) {
   u32 flags = spinner->flags84;
   i32 no_judder = flags & 0x10;
@@ -1594,7 +1533,6 @@ SPINNER *GizSpinner_FindNearest(nuvec_s *position, WORLDINFO_s *world,
                                 f32 *distance);
 struct HINT_s;
 
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
 i32 GizSpinner_FillRingPoints(SPINNER_s *s, nuvec_s *p, nuvec_s *d);
@@ -1613,10 +1551,8 @@ void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
                                  i16 z_rotation, i16 y_rotation);
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 i32 ObjHitObj(GameObject_s *a, GameObject_s *b, i32 c, i32 d, i32 e, i32 f);
-// GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
 
-// FUNCTION: LEGOBATMAN 0x005b63c0
 void GizSpinners_Update(void *world_ptr, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world == NULL || world->spinners == NULL)
@@ -1708,7 +1644,6 @@ void GizSpinners_Update(void *world_ptr, void *unused, f32 dt) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005b6800
 f32 GizSpinner_GetNearestTargetPoint(SPINNER *spinner, nuvec_s *origin,
                                      nuvec_s *position, nuvec_s *direction,
                                      i32 check_direction) {
@@ -1757,7 +1692,6 @@ f32 GizSpinner_GetNearestTargetPoint(SPINNER *spinner, nuvec_s *origin,
   return nearest_distance;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b69d0
 void GizSpinner_ResetAll(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   SPINNERSAVE *save = (SPINNERSAVE *)progress_ptr;
@@ -1770,7 +1704,6 @@ void GizSpinner_ResetAll(void *world_ptr, void *unused, void *progress_ptr) {
   GizSpinners_Update(world, NULL, FRAMETIME);
 }
 
-// FUNCTION: LEGOBATMAN 0x005b6a70
 i32 Spinners_UpdateHint(HINT_s *hint) {
   f32 distance;
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
@@ -1787,16 +1720,13 @@ i32 Spinners_UpdateHint(HINT_s *hint) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b6af0
 i32 GizSpinner_HasBoltHit(void *world, void *a, void *b, nuvec_s *position,
                           i32 c, f32 d, nuvec_s *e, nuvec_s *f, bolt_s *bolt,
                           u32 g, u8 *h) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b6b00
 ADDGIZMOTYPE *Spinner_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x00ab05c8
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;
@@ -1835,5 +1765,4 @@ ADDGIZMOTYPE *Spinner_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-// FUNCTION: LEGOBATMAN 0x005b6c40
 void Unk_005b6c40(void) {}

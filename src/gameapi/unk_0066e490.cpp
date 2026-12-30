@@ -25,17 +25,12 @@ struct Unk66ebf0 {
   u16 f2c;
 };
 
-// GLOBAL: LEGOBATMAN 0x00967ff4
 i32 plug_gizmotype_id = -1;
-// GLOBAL: LEGOBATMAN 0x00967ff8
 static char *Plug_OutputNames[7] = {"Plugged", "ID1", "ID2",       "ID3",
                                     "ID4",     "ID5", "NotPlugged"};
-// GLOBAL: LEGOBATMAN 0x009680c0
 static char *Plug_Name = "Plug";
-// GLOBAL: LEGOBATMAN 0x00ad2698
 void (*lbl_00ad2698)(Unk66ebf0 *, i32, i32) = 0;
 
-// FUNCTION: LEGOBATMAN 0x0066e490
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct PLUG_s {
@@ -81,7 +76,6 @@ extern "C" void EdFileReadNuVec(nuvec_s *out);
 extern "C" u16 EdFileReadUnsignedShort(void);
 extern "C" u8 EdFileReadUnsignedChar(void);
 
-// FUNCTION: LEGOBATMAN 0x0066e4b0
 i32 Plugs_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world == NULL || world->plug_sys == NULL || world->plug_sys->count != 0)
@@ -172,7 +166,6 @@ i32 Plugs_Load(void *world_ptr, void *unused) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066e780
 static void *Plugs_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   world->plug_sys = NULL;
@@ -190,7 +183,6 @@ static void *Plugs_ReserveBufferSpace(void *world_ptr) {
   return world->plug_sys;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066e800
 void Plug_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo == NULL)
     return;
@@ -200,7 +192,6 @@ void Plug_Activate(GIZMO *gizmo, i32 active) {
   plug->active = active != 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066e830
 void Plug_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo == NULL)
     return;
@@ -208,7 +199,6 @@ void Plug_SetVisibility(GIZMO *gizmo, i32 visible) {
   plug->visible = visible != 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066e850
 i32 Plug_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
   if (gizmo != NULL) {
     PLUG *plug = (PLUG *)gizmo->object;
@@ -257,7 +247,6 @@ struct Unk66e8b0List {
   Unk66e8b0Ent *items;
   i32 count;
 };
-// FUNCTION: LEGOBATMAN 0x0066e890
 static void Unk_0066e890(Unk66e8b0Ent *e) {
   e->f3c = 0.0f;
   e->f2c = 0;
@@ -265,7 +254,6 @@ static void Unk_0066e890(Unk66e8b0Ent *e) {
   e->f28 = -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066e8b0
 Unk66e8b0Ent *Plug_FindNearest(Unk66e8b0List *list, nuvec_s *pos, f32 *out_dist,
                                i32 filter, u32 mask, Unk66e8b0Ent *only) {
   if (0) {
@@ -313,7 +301,6 @@ Unk66e8b0Ent *Plug_FindNearest(Unk66e8b0List *list, nuvec_s *pos, f32 *out_dist,
 }
 
 // from saga-pc legoapi/plugs.cpp
-// FUNCTION: LEGOBATMAN 0x0066e980
 void Plug_MakeDrawMtx(CARRY_PLUG *plug, NUMTX *matrix) {
   NuMtxSetRotationY(matrix, plug->rotation_y);
   NuMtxRotateZ(matrix, plug->rotation_z);
@@ -328,11 +315,8 @@ void *AddPulseGameMsg(void *position, f32 intensity);
 i32 NuCameraClipTestExtents(nuvec_s *min, nuvec_s *max, numtx_s *mtx, f32 r,
                             i32 z);
 
-// GLOBAL: LEGOBATMAN 0x009604fc
 extern i32 LEGOCONTEXT_SUPERCARRY;
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
 struct Unk66e9c0Plug {
@@ -367,7 +351,6 @@ struct Unk66e9c0Techno {
   u16 mask;
 };
 
-// FUNCTION: LEGOBATMAN 0x0066e9c0
 void Plugs_Update(Unk66e9c0World *world, void *unused0, f32 unused1) {
   Unk66e9c0Plug *plug;
   Unk66e9c0Sys *sys;
@@ -440,7 +423,6 @@ void Plugs_Update(Unk66e9c0World *world, void *unused0, f32 unused1) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0066ebf0
 i32 Plug_Plug(Unk66ebf0 *p, i32 a, i32 b) {
   if (p != 0) {
     p->f2c |= p->f22 & b;
@@ -452,16 +434,13 @@ i32 Plug_Plug(Unk66ebf0 *p, i32 a, i32 b) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066ec30
 void Plugs_Draw(void *world, void *unused, f32 dt) {}
 
-// FUNCTION: LEGOBATMAN 0x0066ec40
 i32 Plugs_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   return world != NULL ? world->current_level->max_plugs : 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066ec60
 void Plugs_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
                      void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -473,22 +452,18 @@ void Plugs_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0066ecd0
 char *Plug_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((PLUG *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066ece0
 i32 Plug_GetNumOutputs(GIZMO *gizmo) { return 7; }
 
-// FUNCTION: LEGOBATMAN 0x0066ecf0
 char *Plug_GetOutputName(GIZMO *gizmo, i32 output_index) {
   if ((u32)output_index <= 6)
     return Plug_OutputNames[output_index];
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066ed10
 i32 Plug_GetOutput(GIZMO *gizmo, i32 output_index, i32 b) {
   PLUG *plug = (PLUG *)gizmo->object;
   switch (output_index) {
@@ -524,12 +499,10 @@ i32 Plug_GetOutput(GIZMO *gizmo, i32 output_index, i32 b) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066eda0
 void *Plugs_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(PLUGPROGRESS));
 }
 
-// FUNCTION: LEGOBATMAN 0x0066edc0
 void Plugs_ClearProgress(void *world, void *progress_ptr) {
   PLUGPROGRESS *progress = (PLUGPROGRESS *)progress_ptr;
   if (progress == NULL)
@@ -540,7 +513,6 @@ void Plugs_ClearProgress(void *world, void *progress_ptr) {
   memset(progress->b08, 0, sizeof(progress->b08));
 }
 
-// FUNCTION: LEGOBATMAN 0x0066ee00
 void Plugs_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   PLUGPROGRESS *progress = (PLUGPROGRESS *)progress_ptr;
@@ -570,7 +542,6 @@ void Plugs_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0066eef0
 nuvec_s *Plug_GetPos(GIZMO *gizmo) {
   if (gizmo == NULL)
     return NULL;
@@ -583,7 +554,6 @@ i32 Plug_GetOutput(GIZMO *gizmo, i32 output_index, i32 b);
 void Plugs_StoreProgress(void *world, void *unused, void *progress);
 void Plugs_Reset(void *world, void *unused, void *progress);
 
-// FUNCTION: LEGOBATMAN 0x0066ef00
 void Plugs_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   PLUGPROGRESS *progress = (PLUGPROGRESS *)progress_ptr;
@@ -616,9 +586,7 @@ void Plugs_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0066f020
 ADDGIZMOTYPE *Plugs_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x00ad26a0
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;
@@ -657,5 +625,4 @@ ADDGIZMOTYPE *Plugs_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066f150
 void Unk_0066f150(void) {}

@@ -43,42 +43,24 @@ struct Group40d5f0 { // size 0x190
   char pad18a[0x190 - 0x18a];
 };
 
-// GLOBAL: LEGOBATMAN 0x00851574
 extern const char g_unk00851574[4] = {-62, -79};
-// GLOBAL: LEGOBATMAN 0x00935884
 i32 g_unk00935884 = 1;
-// GLOBAL: LEGOBATMAN 0x00935888
 f32 g_unk00935888 = 3.25f;
-// GLOBAL: LEGOBATMAN 0x0093588c
 f32 g_unk0093588c = 3.5f;
-// GLOBAL: LEGOBATMAN 0x00935890
 f32 g_unk00935890 = 2.0f;
-// GLOBAL: LEGOBATMAN 0x009be678
 Group40d5f0 DAT_009be678[8] = {0};
-// GLOBAL: LEGOBATMAN 0x009bf2f8
 u32 g_unk009bf2f8[8][0x210] = {0};
-// GLOBAL: LEGOBATMAN 0x009c34f8
 i32 g_unk009c34f8 = 0;
-// GLOBAL: LEGOBATMAN 0x009c34fc
 i32 g_unk009c34fc = 0;
-// GLOBAL: LEGOBATMAN 0x009c3500
 f32 g_unk009c3500 = 0.0f;
 
-// FUNCTION: LEGOBATMAN 0x0040d270
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x0040d290
 static f32 NuFdiv(f32 a, f32 b);
-// FUNCTION: LEGOBATMAN 0x0040d2e0
 static f32 NuFsign(f32 f);
-// FUNCTION: LEGOBATMAN 0x0040d320
 static i16 NuASin(f32 sin);
-// FUNCTION: LEGOBATMAN 0x0040d4b0
 static i16 NuACos(f32 cos);
-// FUNCTION: LEGOBATMAN 0x0040d4e0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0040d5a0
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0040d5c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 extern i16 id_ROBIN;
@@ -106,7 +88,6 @@ struct Unk0040e190Obj {
   u8 type;
 };
 
-// FUNCTION: LEGOBATMAN 0x0040d5f0
 static i32 FUN_0040d5f0(Group40d5f0 *g, i32 id) {
   i32 n;
   if (g != 0) {
@@ -126,7 +107,6 @@ static i32 FUN_0040d5f0(Group40d5f0 *g, i32 id) {
 }
 
 i32 Cheat_IsOn(CHEAT_s *cheat);
-// GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[71];
 
 struct Slot40d670 {
@@ -144,7 +124,6 @@ struct Batarang40d670 {
   u8 count;
 };
 
-// FUNCTION: LEGOBATMAN 0x0040d670
 static i32 FUN_0040d670(Batarang40d670 *b, void *selected, i32 type) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
@@ -213,27 +192,17 @@ struct World40d7a0 {
 };
 
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
-// GLOBAL: LEGOBATMAN 0x0094176c
 extern CHARCONTEXTINFO *CInfo;
-// GLOBAL: LEGOBATMAN 0x009363b4
 extern i16 id_WEIRDO1;
-// GLOBAL: LEGOBATMAN 0x009363b8
 extern i16 id_WEIRDO2;
-// GLOBAL: LEGOBATMAN 0x00936410
 extern i16 id_PENGUIN_GOON_GUN;
-// GLOBAL: LEGOBATMAN 0x00936418
 extern i16 id_JOKER_GOON_GUN;
-// GLOBAL: LEGOBATMAN 0x00936420
 extern i16 id_RIDDLER_GOON_GUN;
-// GLOBAL: LEGOBATMAN 0x009ca814
 extern i32 g_unk009ca814;
 struct Unk4208f0Level;
-// GLOBAL: LEGOBATMAN 0x009ca870
 extern Unk4208f0Level *g_unk009ca870;
 struct GravityLevel;
-// GLOBAL: LEGOBATMAN 0x009ca878
 extern GravityLevel *g_unk009ca878;
 
 // NuFabs through an f32 result, as in saga-pc's batarang.cpp: 12 B more frame.
@@ -243,7 +212,6 @@ static __forceinline f32 Unk_Fabs_0040d7a0(f32 f) {
   return rv;
 }
 
-// FUNCTION: LEGOBATMAN 0x0040d7a0
 static i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
   World40d7a0 *world = (World40d7a0 *)w;
   GameObject_s *object = (GameObject_s *)obj;
@@ -451,7 +419,6 @@ static i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0040e190
 i32 Unk_SelectIndex_0040e190(Unk0040e190Obj *obj) {
   Unk0040e190Inner *inner = obj->ref->inner;
   i32 i = inner->v208;
@@ -494,7 +461,6 @@ void HitRumble(GameObject_s *object);
 void Hint_SetComplete(i32 id);
 static i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 a);
 
-// FUNCTION: LEGOBATMAN 0x0040e1e0
 void FUN_0040e1e0(char *object, i32 mode) {
   (*(BatarangView40e1e0 **)(object + 0x1148))->owner = object;
   (*(BatarangView40e1e0 **)(object + 0x1148))->inFlight = 1;
@@ -582,7 +548,6 @@ struct Unk40e510 {
 };
 i32 Unk_SelectIndex_0040e190(Unk0040e190Obj *obj);
 
-// FUNCTION: LEGOBATMAN 0x0040e510
 static i32 FUN_0040e510(Unk40e510 *o, i32 idx, nuvec_s *out) {
   if (o->f189 != 0 && o->f188 > 0 && idx == o->f188) {
     *out = o->f164->pos80;
@@ -621,7 +586,6 @@ static i32 FUN_0040e510(Unk40e510 *o, i32 idx, nuvec_s *out) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0040e630
 static void FUN_0040e630(char *p) {
   p[0x189] = 0;
   p[0x188] = 0;
@@ -631,7 +595,6 @@ static void FUN_0040e630(char *p) {
   *(i32 *)(p + 0x174) = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0040e670
 static void FUN_0040e670(char *obj) {
   char *p = *(char **)(obj + 0x1148);
   *(f32 *)(p + 0xe0) = *(f32 *)(obj + 0x10f0);
@@ -659,7 +622,6 @@ static void FUN_0040e670(char *obj) {
   d[2] = *(u32 *)&v000.z;
 }
 
-// FUNCTION: LEGOBATMAN 0x0040e790
 i32 FUN_0040e790(char *obj) {
   char *p = *(char **)(obj + 0x1148);
   if (p != 0 && p[0x189] == 0) {
@@ -674,7 +636,6 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 struct ANIMPACKET_s;
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 
-// FUNCTION: LEGOBATMAN 0x0040e7c0
 void FUN_0040e7c0(char *o) {
   ResetAnimPacket((ANIMPACKET_s *)(o + 8), -1);
   *(u8 *)(o + 0x9db) = 0x5e;
@@ -682,7 +643,6 @@ void FUN_0040e7c0(char *o) {
   *(f32 *)(o + 0x98c) = AnimDuration(*(i16 *)(o + 0x15b0), 0xb3, 0.0f, 0.0f, 1);
 }
 
-// FUNCTION: LEGOBATMAN 0x0040e830
 void FUN_0040e830(char *o) {
   *(u32 *)(o + 0x9e4) &= 0xfffdffff;
   *(u8 *)(o + 0x9d9) = 1;
@@ -715,7 +675,6 @@ void FUN_0040e830(char *o) {
   GameAudio_PlaySfx(0x7c, (nuvec_s *)(o + 0x80), 0, 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x0040e990
 void Unk_0040e990(void) {
   DAT_009be678[0].active = 0;
   DAT_009be678[0].count = 0;
@@ -787,7 +746,6 @@ extern i16 id_BATGIRL;
 void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count,
                                  i16 z_rotation, i16 y_rotation);
 
-// FUNCTION: LEGOBATMAN 0x0040eb00
 static void FUN_0040eb00(Unk40eb00Plr *plr, i32 arg) {
   u16 c = plr->chr;
   if (c == (u16)id_BATMAN || c == (u16)id_BATGIRL) {
@@ -816,7 +774,6 @@ struct BatarangRicochet40eb80 {
   u8 flags;
 };
 
-// FUNCTION: LEGOBATMAN 0x0040eb80
 i32 FUN_0040eb80(BatarangRicochet40eb80 *batarang, nuvec_s *normal) {
   if (batarang == 0 || normal == 0) {
     return 0;
@@ -861,7 +818,6 @@ i32 FUN_0040eb80(BatarangRicochet40eb80 *batarang, nuvec_s *normal) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0040eee0
 void Unk_0040eee0(Unk0040eee0Obj *o) {
   if (o && (o->flags & 1)) {
     if (o->timer < (f64)0.2f) {
@@ -883,7 +839,6 @@ struct Unk40ef70Ent {
   char pad5[0x14 - 5];
 };
 
-// FUNCTION: LEGOBATMAN 0x0040ef70
 static i32 Unk_0040ef70(char *o) {
   nuvec_s tmp2;
   nuvec_s tmp1;
@@ -923,7 +878,6 @@ struct Unk40f070Rec {
   char pad18a[0x190 - 0x18a];
 };
 
-// FUNCTION: LEGOBATMAN 0x0040f070
 void FUN_0040f070(void) {
   f32 mtx[16];
   f32 alpha =
@@ -979,7 +933,6 @@ struct Unk40f1e0Rec { // size 0x190, the DAT_009be678 entries
 };
 
 // from saga-pc legogame/batarang.cpp Batarangs_CheckLostData
-// FUNCTION: LEGOBATMAN 0x0040f1e0
 void FUN_0040f1e0(void *data) {
   Unk40f1e0Rec *r = (Unk40f1e0Rec *)DAT_009be678;
   for (i32 i = 0; i < 8; ++i, ++r) {
@@ -1007,7 +960,6 @@ void FUN_0040f1e0(void *data) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0040f330
 void SelectModeValues(i32 mode, i16 *a, i16 *b) {
   if (mode == id_ROBIN || mode == (i16)id_NIGHTWING) {
     if (a) {
@@ -1026,7 +978,6 @@ void SelectModeValues(i32 mode, i16 *a, i16 *b) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0040f3a0
 void Unk0040f3a0(i32 mode, i32 *a, i32 *b, i32 *c, char *name) {
   if (mode == id_ROBIN || mode == (i16)id_NIGHTWING) {
     *a = 0xff;
@@ -1052,7 +1003,6 @@ struct Obj0040f450 {
   void *fb94;
 };
 
-// FUNCTION: LEGOBATMAN 0x0040f450
 void FUN_0040f450(GameObject_s *o_) {
   Obj0040f450 *o = (Obj0040f450 *)o_;
   if (o->fb8c != 0) {
@@ -1065,13 +1015,9 @@ struct Unk40f6a0Sys {
   char *f244;
 };
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
-// GLOBAL: LEGOBATMAN 0x00ab3984
 extern GameObject_s *player2;
-// GLOBAL: LEGOBATMAN 0x009ca7bc
 extern i32 g_unk009ca7bc;
-// GLOBAL: LEGOBATMAN 0x009ca7c0
 extern i32 g_unk009ca7c0;
 AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
 
@@ -1087,10 +1033,8 @@ struct Unk40f480Obj {
   char pad8c[0xb94 - 0x8c];
   u32 *mask;
 };
-// GLOBAL: LEGOBATMAN 0x00a96060
 extern struct TIMER_s g_unk00a96060;
 
-// FUNCTION: LEGOBATMAN 0x0040f480
 void Unk_0040f480(WORLDINFO_s *sys_, Unk40f480Obj *obj) {
   Unk40f480Sys *sys = (Unk40f480Sys *)sys_;
   f32 best = 1e9f;
@@ -1138,7 +1082,6 @@ void Unk_0040f480(WORLDINFO_s *sys_, Unk40f480Obj *obj) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0040f6a0
 i32 Batarang_UpdateHint(void *hint) {
   WorldInfo_CurrentlyActive();
   for (i32 i = 0; i < 8; i++) {
@@ -1176,10 +1119,8 @@ i32 Batarang_UpdateHint(void *hint) {
 }
 void KeepPointOnScreen(NUVEC *position, NUVEC *velocity);
 
-// GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 
-// FUNCTION: LEGOBATMAN 0x0040f840
 i32 Unk_0040f840(GameObject_s *obj) {
   char t;
   if ((obj->p54->game_character->flags13c & 0x20000000) == 0) {
@@ -1238,7 +1179,6 @@ extern ADDGAMEMSG AddGameMsg_Default;
 f32 NuPowCached(f32 base, f32 exponent);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *m);
 
-// FUNCTION: LEGOBATMAN 0x0040fa30
 void Unk0040fa30(char *obj, ADDGAMEMSG *msg, u8 alpha, f32 scale) {
   i32 b, c, a;
   char name[32];
@@ -1271,13 +1211,9 @@ void Unk0040fa30(char *obj, ADDGAMEMSG *msg, u8 alpha, f32 scale) {
   AddGameMsg(msg);
 }
 extern char *g_unk00936e6c[5];
-// GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728;
-// GLOBAL: LEGOBATMAN 0x0095f72c
 extern u32 g_unk0095f72c;
-// GLOBAL: LEGOBATMAN 0x009604e4
 extern i32 g_unk009604e4;
-// GLOBAL: LEGOBATMAN 0x009604f0
 extern i32 g_unk009604f0;
 i32 Unk_0040f840(GameObject_s *obj);
 void Unk_0040f480(WORLDINFO_s *sys_, Unk40f480Obj *obj);
@@ -1292,7 +1228,6 @@ i32 Cheat_IsOn(CHEAT_s *cheat);
 
 #define OB(T, off) (*(T *)(o + (off)))
 
-// FUNCTION: LEGOBATMAN 0x0040fc20
 void FUN_0040fc20(GameObject_s *o_) {
   char *o = (char *)o_;
   i32 i;
@@ -1524,7 +1459,6 @@ void AddVariableShotDebrisEffectTimed5(i32 effect_index, NUVEC *position,
 // Moves a hovering craft toward the point FUN_0040e510 picks for it: steers
 // its velocity, banks and spins it, draws the trail and debris sprays.
 // Returns 1 once it is within 0.25 of the point.
-// FUNCTION: LEGOBATMAN 0x004108c0
 i32 FUN_004108c0(char *obj, nuvec_s *out) {
   f32 amount[2] = {0.0f, 0.0f};
   i32 arrived = 0;
@@ -1682,27 +1616,17 @@ struct Unk410fe0Ent {
   u8 pad18b;
   u32 pad18c;
 };
-// GLOBAL: LEGOBATMAN 0x009363e8
 extern u16 id_CATWOMAN;
-// GLOBAL: LEGOBATMAN 0x00936438
 extern i16 id_PENGUIN;
-// GLOBAL: LEGOBATMAN 0x009363fc
 extern i16 id_POISONBATTRAP;
 struct LEVELDATA_s;
-// GLOBAL: LEGOBATMAN 0x009ca7cc
 extern LEVELDATA_s *g_unk009ca7cc;
 struct GravityLevel;
-// GLOBAL: LEGOBATMAN 0x009ca80c
 extern GravityLevel *g_unk009ca80c;
-// GLOBAL: LEGOBATMAN 0x00ac7460
 extern i32 g_unk00ac7460;
-// GLOBAL: LEGOBATMAN 0x009612e4
 extern f32 Unk009612e4;
-// GLOBAL: LEGOBATMAN 0x0095f72c
 extern u32 g_unk0095f72c;
-// GLOBAL: LEGOBATMAN 0x00ac73a8
 extern i32 g_unk00ac73a8;
-// GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
@@ -1726,7 +1650,6 @@ struct GAMEMESSAGE_s;
 i32 FindGameMsgs(i32 a, i32 b, i32 c, i32 d, GAMEMESSAGE_s *e,
                  GAMEMESSAGE_s **f);
 
-// FUNCTION: LEGOBATMAN 0x00410fe0
 void FUN_00410fe0(char *pl) {
   f32 target;
   f32 step;

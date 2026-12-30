@@ -35,48 +35,28 @@ struct Unk41a080ViewCam {
   GAMEPAD_s *pad; // 0x24
 };
 
-// GLOBAL: LEGOBATMAN 0x00936144
 f32 g_unk00936144 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00936148
 f32 g_unk00936148 = 0.95f;
-// GLOBAL: LEGOBATMAN 0x0093614c
 NUVEC g_unk0093614c = {12.0f, 22.5f, -12.0f};
-// GLOBAL: LEGOBATMAN 0x00936158
 f32 g_unk00936158 = 51.0f;
-// GLOBAL: LEGOBATMAN 0x0093615c
 f32 g_unk0093615c = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00936160
 i32 movegamecamera_forcesock = -1;
-// GLOBAL: LEGOBATMAN 0x00936164
 f32 g_unk00936164 = 0.005f;
-// GLOBAL: LEGOBATMAN 0x00936168
 Unk41a080ViewCam g_unk00936168v = {
     0,     {1000000000.0f, 0.0f, 0.0f}, -0x2000, -29500, 2.66f, 0.0f, 120.0f,
     200.0f};
-// GLOBAL: LEGOBATMAN 0x009c57e8
 numtx_s CutCamMtx = {0};
-// GLOBAL: LEGOBATMAN 0x009c5828
 i32 MiniCutCam = 0;
-// GLOBAL: LEGOBATMAN 0x009c582c
 i32 g_unk009c582c = 0;
-// GLOBAL: LEGOBATMAN 0x009c5830
 i32 g_unk009c5830 = 0;
-// GLOBAL: LEGOBATMAN 0x009c5834
 void *g_unk009c5834[15] = {0};
-// GLOBAL: LEGOBATMAN 0x009c5870
 i32 g_unk009c5870 = 0;
-// GLOBAL: LEGOBATMAN 0x009c5874
 i32 g_unk009c5874 = 0;
 
-// FUNCTION: LEGOBATMAN 0x00418d80
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x00418da0
 static i32 NuAngSubInline(i32 a, i32 b);
-// FUNCTION: LEGOBATMAN 0x00418dc0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00418e80
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00418ea0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct Unk00419830Player {
@@ -85,16 +65,12 @@ struct Unk00419830Player {
 };
 
 struct GameObject_s;
-// GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
 struct GAMEPAD_s;
 
-// GLOBAL: LEGOBATMAN 0x00960894
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
-// GLOBAL: LEGOBATMAN 0x00960f94
 extern f32 g_unk00960f94;
 
 struct nuvec_s;
@@ -130,18 +106,15 @@ struct Unk_00418ed0_s {
   f32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00418ed0
 f32 Unk_00418ed0_s::Get() { return value; }
 
 struct nuvec_s;
 // The object is defined in credits_unk.cpp.
 
-// FUNCTION: LEGOBATMAN 0x00418ee0
 u8 *Unk_00418ee0(void) {
   return (u8 *)&InteractiveDisplayManager::m_oSingleton;
 }
 
-// FUNCTION: LEGOBATMAN 0x00418ef0
 // Camera look-at point for one player object (custom convention: obj in eax).
 static void Unk418ef0(u8 *obj, Unk418efVec *out, i32 arg) {
   Unk418efVec mid;
@@ -341,7 +314,6 @@ static void Unk418ef0(u8 *obj, Unk418efVec *out, i32 arg) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00419830
 void ViewCamSetActive(void *cam, i32 flag) {
   if ((Unk00419830Player *)player == 0)
     return;
@@ -354,16 +326,12 @@ void ViewCamSetActive(void *cam, i32 flag) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x004198a0
 void *GetUnk00936168() { return g_unk00936168v.mode; }
 
-// FUNCTION: LEGOBATMAN 0x004198b0
 i32 GetUnk0093618c() { return (i32)g_unk00936168v.pad; }
 
-// FUNCTION: LEGOBATMAN 0x004198c0
 nuvec_s *GetUnk0093616cPtr() { return (nuvec_s *)&g_unk00936168v.target; }
 
-// FUNCTION: LEGOBATMAN 0x004198d0
 void Unk004198d0(void) {}
 i32 RotDiff(u16 current, u16 target);
 
@@ -377,7 +345,6 @@ struct Unk4198e0Player {
 extern GameObject_s *Player[8];
 extern i32 LookAtBoth;
 
-// FUNCTION: LEGOBATMAN 0x004198e0
 static void FUN_004198e0(i32 arg, Unk4198e0Vec *out) {
   Unk4198e0Vec tmp;
   i32 count;
@@ -416,13 +383,9 @@ struct Unk4199a0World {
 struct WORLDINFO_s;
 struct Unk608fc0Obj;
 
-// GLOBAL: LEGOBATMAN 0x00ab0938
 extern i32 g_unk00ab0938;
-// GLOBAL: LEGOBATMAN 0x00ab3998
 extern i32 (*g_unk00ab3998)(void *obj);
-// GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 i32 GetMenuID();
 i32 qrand(void);
@@ -440,7 +403,6 @@ extern "C" i32 FindPlatInst(i32 instance);
 struct Unk609660Obj *FUN_00608fc0(WORLDINFO_s *world, Unk608fc0Obj *object,
                                   f32 range);
 
-// FUNCTION: LEGOBATMAN 0x004199a0
 static void FUN_004199a0(void) {
   if (VehicleArea != 0 && g_unk00ab0938 != 0) {
     return;
@@ -538,17 +500,13 @@ static void FUN_004199a0(void) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00419f60
 void Unk_00419f60(void) {}
 
-// FUNCTION: LEGOBATMAN 0x00419f70
 void Unk_00419f70(void) {}
 
-// FUNCTION: LEGOBATMAN 0x00419f80
 void Unk_00419f80(void) {}
 
 struct GameObject_s;
-// FUNCTION: LEGOBATMAN 0x00419f90
 i32 FUN_00419f90(GameObject_s *o_) {
   GameObject_s *o = (GameObject_s *)o_;
   if (o->in_narrow_socket != 0) {
@@ -568,7 +526,6 @@ i32 FUN_00419f90(GameObject_s *o_) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0041a060
 void FUN_0041a060(nuvec_s *pos, nuvec_s *target) {
   InteractiveDisplayManager::m_oSingleton.UpdateCamera_Internal(*pos, *target);
 }
@@ -617,125 +574,68 @@ struct Unk41a080Save {
   u8 b10; // 0x10
 };
 
-// GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[71];
-// GLOBAL: LEGOBATMAN 0x0095f724
 extern u32 g_unk0095f724;
-// GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728;
-// GLOBAL: LEGOBATMAN 0x0095f72c
 extern u32 g_unk0095f72c;
-// GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
-// GLOBAL: LEGOBATMAN 0x0095f734
 extern u32 g_unk0095f734;
-// GLOBAL: LEGOBATMAN 0x0095f738
 extern u32 GAMEPAD_TOGGLELEFT;
-// GLOBAL: LEGOBATMAN 0x0095f73c
 extern u32 g_unk0095f73c;
-// GLOBAL: LEGOBATMAN 0x0095f754
 extern u32 g_unk0095f754;
-// GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
-// GLOBAL: LEGOBATMAN 0x00960314
 extern i32 BonusWinner;
-// GLOBAL: LEGOBATMAN 0x009693f0
 extern i32 complexsockposition_forcesock;
-// GLOBAL: LEGOBATMAN 0x009696f0
 extern numtx_s numtx_identity;
-// GLOBAL: LEGOBATMAN 0x009a6ecc
 extern f32 g_unk009a6ecc;
 struct GAMESAVE_s;
-// GLOBAL: LEGOBATMAN 0x009c59cc
 extern GAMESAVE_s *Game_;
-// GLOBAL: LEGOBATMAN 0x009c5a00
 extern i32 g_unk009c5a00;
-// GLOBAL: LEGOBATMAN 0x009c5a10
 extern i32 NewMode;
-// GLOBAL: LEGOBATMAN 0x009c9718
 extern f32 *g_unk009c9718;
-// GLOBAL: LEGOBATMAN 0x009cb344
 extern i32 g_unk009cb344;
-// GLOBAL: LEGOBATMAN 0x00a95fa4
 extern TIMER g_unk00a95fa4;
-// GLOBAL: LEGOBATMAN 0x00a96128
 struct nucamera_s;
 extern nucamera_s *pNuCam;
-// GLOBAL: LEGOBATMAN 0x00a97c54
 extern f32 MainRenderTime;
-// GLOBAL: LEGOBATMAN 0x00a97d4c
 extern f32 g_unk00a97d4c;
-// GLOBAL: LEGOBATMAN 0x00ab056c
 extern NUVEC v000;
-// GLOBAL: LEGOBATMAN 0x00ab0950
 extern i32 GAMEDEMO;
 struct PLAYERSTARTENTRY_s;
-// GLOBAL: LEGOBATMAN 0x00ab3710
 extern PLAYERSTARTENTRY_s PlayerStart[8];
 
-// GLOBAL: LEGOBATMAN 0x00ab3984
 extern GameObject_s *player2;
-// GLOBAL: LEGOBATMAN 0x00ab3988
 extern i32 g_unk00ab3988;
-// GLOBAL: LEGOBATMAN 0x00aca880
 extern i32 g_unk00aca880[4];
 struct LEVELDATA_s;
-// GLOBAL: LEGOBATMAN 0x00aca89c
 extern LEVELDATA_s *NewLData;
-// GLOBAL: LEGOBATMAN 0x00aca8a8
 struct LEVELDATA_s;
 extern LEVELDATA_s *TITLES_LDATA;
-// GLOBAL: LEGOBATMAN 0x00acafd4
 extern NUVEC Door_CutCamPos0;
-// GLOBAL: LEGOBATMAN 0x00acafe4
 extern f32 Door_CutCamWait;
-// GLOBAL: LEGOBATMAN 0x00acafe8
 extern NUVEC Door_CutCamPos1;
-// GLOBAL: LEGOBATMAN 0x00acaff4
 extern f32 Door_CutCamBlendTime;
-// GLOBAL: LEGOBATMAN 0x00acb068
 extern i32 Door_UseCutCam;
-// GLOBAL: LEGOBATMAN 0x00acb06c
 extern i32 Door_CutLookAtPlayers;
-// GLOBAL: LEGOBATMAN 0x00acb108
 extern f32 g_unk00acb108;
-// GLOBAL: LEGOBATMAN 0x00acb10c
 extern u16 ObstacleCamRotZ;
-// GLOBAL: LEGOBATMAN 0x00acb10e
 extern u8 g_unk00acb10e;
-// GLOBAL: LEGOBATMAN 0x00acb114
 extern Unk41a080Spline *ObstacleCamSpl;
-// GLOBAL: LEGOBATMAN 0x00acb118
 extern f32 ObstacleCamEnd;
-// GLOBAL: LEGOBATMAN 0x00acb11c
 extern f32 ObstacleCamBlendOutTime;
-// GLOBAL: LEGOBATMAN 0x00acb670
 extern NUVEC g_unk00acb670[2];
-// GLOBAL: LEGOBATMAN 0x00acb688
 extern f32 g_unk00acb688;
-// GLOBAL: LEGOBATMAN 0x00acb68c
 extern i32 g_unk00acb68c;
-// GLOBAL: LEGOBATMAN 0x00acb690
 extern f32 ObstacleCamTime;
-// GLOBAL: LEGOBATMAN 0x00acb694
 extern NUVEC *g_unk00acb694p;
-// GLOBAL: LEGOBATMAN 0x00acb698
 extern NUVEC *g_unk00acb698p;
-// GLOBAL: LEGOBATMAN 0x00acb6c0
 extern i32 g_unk00acb6c0;
-// GLOBAL: LEGOBATMAN 0x00acb714
 extern i32 CUTSTOPGAME;
-// GLOBAL: LEGOBATMAN 0x00acb760
 extern i32 CUTCAMONLY;
-// GLOBAL: LEGOBATMAN 0x00acb764
 extern i32 CUTCAM;
-// GLOBAL: LEGOBATMAN 0x00ad7490
 extern numtx_s cutscenecammtx;
-// GLOBAL: LEGOBATMAN 0x00ad7554
 extern u8 set_cutscenecammtx;
-// GLOBAL: LEGOBATMAN 0x00ad7555
 extern u8 CutSceneCameraCTRL;
-// GLOBAL: LEGOBATMAN 0x00ad755c
 extern f32 cutscenecam_focalLength;
 
 #define WORLD41A080 ((Unk41a080World *)WORLD)
@@ -762,7 +662,6 @@ f32 NuCameraFocalLenToFOV(f32 focal_length);
 
 static void Unk_0041cfe0(void);
 
-// FUNCTION: LEGOBATMAN 0x0041a080
 void MoveGameCamera(GAMECAMERA_s *cam) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
@@ -1555,5 +1454,4 @@ void MoveGameCamera(GAMECAMERA_s *cam) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0041cfe0
 static void Unk_0041cfe0(void) {}

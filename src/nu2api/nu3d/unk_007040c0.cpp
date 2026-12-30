@@ -24,35 +24,25 @@
 #include "pc/devicestatecache_unk.h"
 #include "pc/pcdevice_unk.h"
 
-// GLOBAL: LEGOBATMAN 0x00897ae8
 extern const u16 PostShadowCubeFaceIndices[6][4] = {{0, 1, 2, 3}, {3, 2, 6, 7},
                                                     {7, 6, 5, 4}, {4, 5, 1},
                                                     {1, 5, 6, 2}, {4, 0, 3, 7}};
-// GLOBAL: LEGOBATMAN 0x00897b60
 extern const u16 cubeEdgeIndices[12][2] = {{0, 1}, {1, 2}, {2, 3}, {3},
                                            {4, 5}, {5, 6}, {6, 7}, {7, 4},
                                            {0, 4}, {1, 5}, {2, 6}, {3, 7}};
-// GLOBAL: LEGOBATMAN 0x00897b90
 extern const i32 cubeEdgeTopologies[12][2] = {{3},    {4},    {1},    {5},
                                               {2, 3}, {2, 4}, {2, 1}, {2, 5},
                                               {5, 3}, {3, 4}, {4, 1}, {1, 5}};
-// GLOBAL: LEGOBATMAN 0x00898390
 extern const NUMTX g_unk00898390 = {1.0f,  0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
                                     -1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
                                     0.0f,  0.0f, 0.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x009a2348
 i32 g_unk009a2348 = 10;
-// GLOBAL: LEGOBATMAN 0x029f3e60
 struct numtl_s *g_unk029f3e60 = 0;
-// GLOBAL: LEGOBATMAN 0x029f3e64
 struct numtl_s *g_unk029f3e64 = 0;
-// GLOBAL: LEGOBATMAN 0x029f3e68
 struct numtl_s *g_unk029f3e68 = 0;
-// GLOBAL: LEGOBATMAN 0x029f3e6c
 struct numtl_s *g_unk029f3e6c = 0;
 
 extern "C" f32 NuFsqrt(f32 f);
-// GLOBAL: LEGOBATMAN 0x009a76c8
 extern f32 PostShadowPlaneExtrusion;
 
 // saga-pc's VuVec
@@ -112,7 +102,6 @@ struct numtx_s;
 void NuVec4MtxTransform(nuvec4_s *out, const nuvec_s *v, const numtx_s *m);
 
 // Draws a wireframe sphere of radius 0.1 around center.
-// FUNCTION: LEGOBATMAN 0x00729af0
 void Unk_00729af0(NUVEC *center, u32 colour) {
   const f32 radius = 0.1f;
   NUVEC first;
@@ -170,7 +159,6 @@ void Unk_00729af0(NUVEC *center, u32 colour) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x007040c0
 NuSSAOFilterGen::NuSSAOFilterGen() {}
 
 struct Obj_007040d0 {
@@ -179,7 +167,6 @@ struct Obj_007040d0 {
 };
 extern NuPostFilterGen *g_unk029f3e1c;
 
-// FUNCTION: LEGOBATMAN 0x007040d0
 void SetUnk029f3e1c_v(i32 v) {
   if ((Obj_007040d0 *)g_unk029f3e1c) {
     ((Obj_007040d0 *)g_unk029f3e1c)->v = v;
@@ -192,21 +179,14 @@ struct Unk_007041d0_s {
   i32 Get();
 };
 
-// SYNTHETIC: LEGOBATMAN 0x00729d30 NuSSAOFilterGen::`scalar deleting destructor'
-
-// FUNCTION: LEGOBATMAN 0x007040f0
 void NuSSAOFilterGen::initResources() {}
 
-// FUNCTION: LEGOBATMAN 0x00704100
 void NuSSAOFilterGen::destroyResources() {}
 
-// FUNCTION: LEGOBATMAN 0x00704110
 void NuSSAOFilterGen::initTextureResources(i32 width, i32 height) {}
 
-// FUNCTION: LEGOBATMAN 0x00704120
 void NuSSAOFilterGen::destroyTextureResources() {}
 
-// FUNCTION: LEGOBATMAN 0x00704130
 void NuSSAOFilterGen::render() {}
 
 struct Unk_00704140_item {
@@ -240,7 +220,6 @@ struct Unk_00704140_params {
   f32 *stiffness; // 0x4
 };
 
-// FUNCTION: LEGOBATMAN 0x00704140
 Unk_00704140_buf *FUN_00704140(Unk_00704140_src *src, VARIPTR *buf) {
   if (!src)
     return 0;
@@ -260,7 +239,6 @@ Unk_00704140_buf *FUN_00704140(Unk_00704140_src *src, VARIPTR *buf) {
   return p;
 }
 
-// FUNCTION: LEGOBATMAN 0x007041d0
 i32 Unk_007041d0_s::Get() { return value; }
 
 struct Unk_007041e0_s {
@@ -269,7 +247,6 @@ struct Unk_007041e0_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x007041e0
 i32 Unk_007041e0_s::Get() { return value; }
 
 struct Unk_007041f0_s {
@@ -278,7 +255,6 @@ struct Unk_007041f0_s {
   u8 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x007041f0
 u8 Unk_007041f0_s::Get() { return value; }
 
 struct Unk_00704200_s {
@@ -318,7 +294,6 @@ struct Unk_00729d50_wind {
   f32 weight;  // 0x74
 };
 
-// FUNCTION: LEGOBATMAN 0x00729d50
 void FUN_00729d50(Unk_00704140_buf *buf, NUMTX *out, f32 dt) {
   Unk_00729d50_wind *wind = (Unk_00729d50_wind *)((NUWIND *)nuapi.wind);
   f32 speed = !wind ? 0.0f : wind->speed;
@@ -401,7 +376,6 @@ void FUN_00729d50(Unk_00704140_buf *buf, NUMTX *out, f32 dt) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00704200
 u8 Unk_00704200_s::Get() { return value; }
 
 // TCS layout, from saga-pc legoapi/legoapi_types.h
@@ -436,7 +410,6 @@ struct OccluderSet { // size 0xa0
 };
 // TCS layout, from saga-pc legoapi/legoapi_types.h
 struct OcclusionManager { // size 0x170
-  // FUNCTION: LEGOBATMAN 0x0072a160
   OcclusionManager() : initialized(false), enabled(true) {
     occluder_dot_threshold = 0.3f;
     building_set = 0;
@@ -444,7 +417,6 @@ struct OcclusionManager { // size 0x170
     occluder_screen_threshold = -1.0f;
   }
 
-  // FUNCTION: LEGOBATMAN 0x0072a1c0
   ~OcclusionManager() {}
   void Init(u32, VARIPTR *, VARIPTR);
   bool initialized;              // 0x000
@@ -478,26 +450,22 @@ struct OcclusionManager { // size 0x170
 };
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00704210
 bool OcclusionManager::IsActive() { return initialized && enabled; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00704230
 void OcclusionManager::SetOccluderDotThreshold(f32 threshold) {
   occluder_dot_threshold = threshold;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00704240
 void OcclusionManager::SetOccluderScreenThreshold(f32 threshold) {
   occluder_screen_threshold = threshold;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00704250
 OccluderSet *OcclusionManager::GetCurrentSet() { return current_set; }
 
 struct Unk_00704260_s {
@@ -506,18 +474,12 @@ struct Unk_00704260_s {
   void Set(u8 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x00704260
 void Unk_00704260_s::Set(u8 v) { value = v; }
 
-// FUNCTION: LEGOBATMAN 0x00704270
 void Unk_00704270(void) {}
 
-// SYNTHETIC: LEGOBATMAN 0x00734e20 NuMotionFilterGen::~NuMotionFilterGen
-// SYNTHETIC: LEGOBATMAN 0x007386c0 NuMotionFilterGen::`scalar deleting destructor'
 #include "nuhgobj_unk.h"
 
-// SYNTHETIC: LEGOBATMAN 0x00734f80 NuMotionFilter::~NuMotionFilter
-// SYNTHETIC: LEGOBATMAN 0x00738b70 NuMotionFilter::`scalar deleting destructor'
 #include "nuspecial.h"
 void NuGScnRemove(nugscn_s *obj_);
 
@@ -537,7 +499,6 @@ struct Unk007325c0Obj {
   i32 f110;
 };
 
-// FUNCTION: LEGOBATMAN 0x00734f90
 void FUN_00734f90(Unk007325c0Obj **obj) {
   NuDebugUnk006fced0();
   NuGScnRemove((nugscn_s *)(*obj));
@@ -545,11 +506,9 @@ void FUN_00734f90(Unk007325c0Obj **obj) {
 #include "nuhgobj_unk.h"
 #include "nuwind.h"
 
-// FUNCTION: LEGOBATMAN 0x00704280
 OccluderSet::OccluderSet()
     : occluders(0), indices(0), capacity(0), count(0), valid_count(0) {}
 
-// FUNCTION: LEGOBATMAN 0x007042a0
 OccluderSet::~OccluderSet() {}
 
 struct PC_OCCLUDER_RECORD { // size 0xa0
@@ -572,7 +531,6 @@ static inline void OccluderVertexSet(PostVuVec *v, f32 x, f32 y, f32 z, f32 w) {
 }
 #include "shader_alloc_unk.h"
 
-// FUNCTION: LEGOBATMAN 0x0072a1e0
 void OcclusionManager::BeginFrame() {
   if (initialized && enabled) {
     OccluderSet *previous = building_set;
@@ -584,7 +542,6 @@ void OcclusionManager::BeginFrame() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x007042b0
 void OccluderSet::Clear() {
   count = 0;
   valid_count = 0;
@@ -596,14 +553,12 @@ static inline void OccluderCross(NUVEC *dst, const PostVuVec &a,
   NuVecCross(dst, (const NUVEC *)&a, (const NUVEC *)&b);
 }
 
-// FUNCTION: LEGOBATMAN 0x0072a220
 void OcclusionManager::FUN_0072a220() {
   if (initialized && enabled) {
     current_set->ResetQueries();
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0072a240
 void OcclusionManager::AddOccluder(const NUVEC *a, const NUVEC *b,
                                    const NUVEC *c, const NUVEC *d) {
   if (!initialized || !enabled ||
@@ -664,7 +619,6 @@ void OcclusionManager::AddOccluder(const NUVEC *a, const NUVEC *b,
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x007042c0
 void OccluderSet::AddOccluder(const NUVEC *a, const NUVEC *b, const NUVEC *c,
                               const NUVEC *d) {
   if (count < capacity) {
@@ -705,7 +659,6 @@ struct OccCorner {
   f32 x, y, z, w;
 };
 
-// FUNCTION: LEGOBATMAN 0x0072a4d0
 void OcclusionManager::AddOccluder(const NUVEC *center, f32 radius) {
   if (initialized && enabled) {
     __declspec(align(16)) OccCorner v[4];
@@ -772,7 +725,6 @@ void OcclusionManager::AddOccluder(const NUVEC *center, f32 radius) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0072a790
 void OcclusionManager::AddOccluder(const NUVEC *min, const NUVEC *max,
                                    const NUMTX *mtx) {
   OccCorner la, lb;
@@ -833,7 +785,6 @@ void OcclusionManager::AddOccluder(const NUVEC *min, const NUVEC *max,
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0072a920
 void OcclusionManager::RenderZPass() const {
   if (initialized && enabled) {
     current_set->RenderOccluders(true);
@@ -876,7 +827,6 @@ struct OccluderShaderDesc {
 };
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00734fb0
 void OcclusionManager::Init(u32 capacity, VARIPTR *buffer, VARIPTR buffer_end) {
   if (capacity != 0) {
     sets[0].Init(capacity, buffer, buffer_end);
@@ -892,7 +842,6 @@ void OcclusionManager::Init(u32 capacity, VARIPTR *buffer, VARIPTR buffer_end) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0072a940
 void OccluderSet::Init(u32 max_occluders, VARIPTR *buffer, VARIPTR buffer_end) {
   capacity = max_occluders;
   count = 0;
@@ -943,7 +892,6 @@ void OccluderSet::Init(u32 max_occluders, VARIPTR *buffer, VARIPTR buffer_end) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00735020
 bool OcclusionManager::IsOccludedSphere(const NUVEC *center, f32 radius) {
   if (!initialized || !enabled) {
     return false;
@@ -959,7 +907,6 @@ bool OcclusionManager::IsOccludedSphere(const NUVEC *center, f32 radius) {
   return r;
 }
 
-// FUNCTION: LEGOBATMAN 0x00735080
 bool OcclusionManager::IsOccludedOBB(const NUVEC *a, const NUVEC *b,
                                      const NUMTX *m) {
   if (!initialized || !enabled) {
@@ -976,7 +923,6 @@ bool OcclusionManager::IsOccludedOBB(const NUVEC *a, const NUVEC *b,
   return r;
 }
 
-// FUNCTION: LEGOBATMAN 0x0072abf0
 void OccluderSet::PrepareForQueries(const NUMTX *query,
                                     const NUMTX *projection) {
   projection_matrix = *projection;
@@ -1041,7 +987,6 @@ void OccluderSet::PrepareForQueries(const NUMTX *query,
   queries_prepared = true;
 }
 
-// FUNCTION: LEGOBATMAN 0x007043b0
 i32 OccluderSet::SortByDepth(const void *left, const void *right) {
   i32 a = *static_cast<const i32 *>(left);
   i32 b = *static_cast<const i32 *>(right);
@@ -1067,7 +1012,6 @@ inline void PostVuVec::Cross(const PostVuVec &a, const PostVuVec &b) {
   OccluderCross(&xyz, a, b);
 }
 
-// FUNCTION: LEGOBATMAN 0x00704400
 bool OccluderSet::IsOccludedSphere(const NUVEC *center, f32 radius) {
   if (!queries_prepared || valid_count == 0) {
     return false;
@@ -1128,7 +1072,6 @@ bool OccluderSet::IsOccludedSphere(const NUVEC *center, f32 radius) {
   return false;
 }
 
-// FUNCTION: LEGOBATMAN 0x007046f0
 bool OccluderSet::IsOccludedOBB(const NUVEC *minimum, const NUVEC *maximum,
                                 const NUMTX *matrix) {
   f32 min_x = 1000000.0f;
@@ -1239,15 +1182,10 @@ struct Unk029dcd34V {
   u32 colour;
   f32 u, v;
 };
-// GLOBAL: LEGOBATMAN 0x029dcc13
 extern u8 g_unk029dcc13;
-// GLOBAL: LEGOBATMAN 0x029dcd34
 extern struct Unk029dcd34 **g_unk029dcd34;
-// GLOBAL: LEGOBATMAN 0x029dcd38
 extern i32 g_unk029dcd38;
-// GLOBAL: LEGOBATMAN 0x029dcd40
 extern i32 g_unk029dcd40;
-// GLOBAL: LEGOBATMAN 0x00b0bab8
 extern i32 g_unk00b0bab8[];
 
 void FUN_006ef3d0(i32 cs);
@@ -1272,13 +1210,10 @@ u32 NuRandInt(void);
     g_unk029dcd38++;                                                           \
   }
 
-// FUNCTION: LEGOBATMAN 0x0072aec0
 void NuOcclusionManagerBeginFrame(void) { g_OcclusionManager.BeginFrame(); }
 
-// FUNCTION: LEGOBATMAN 0x0072af00
 void Unk_0072af00(void) { g_OcclusionManager.FUN_0072a220(); }
 
-// FUNCTION: LEGOBATMAN 0x0072af20
 void Unk_0072af20(const NUVEC *a, const NUVEC *b, const NUVEC *c,
                   const NUVEC *d) {
   g_OcclusionManager.AddOccluder(a, b, c, d);
@@ -1286,24 +1221,20 @@ void Unk_0072af20(const NUVEC *a, const NUVEC *b, const NUVEC *c,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0072af40
 void NuOcclusionManagerAddOccluderSphere(const NUVEC *center, f32 radius) {
   g_OcclusionManager.AddOccluder(center, radius);
 }
 
-// FUNCTION: LEGOBATMAN 0x0072af60
 void FUN_0072af60(const NUVEC *min, const NUVEC *max, const NUMTX *mtx) {
   ((OcclusionManager *)&g_OcclusionManager)->AddOccluder(min, max, mtx);
 }
 
-// FUNCTION: LEGOBATMAN 0x0072af80
 void NuOcclusionManagerRenderZPass(void) {
   if (g_OcclusionManager.initialized && g_OcclusionManager.enabled) {
     g_OcclusionManager.current_set->RenderOccluders(true);
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00704be0
 void OccluderSet::RenderOccluders(bool depth_only) const {
   struct numtl_s *material;
   if (depth_only) {
@@ -1375,15 +1306,12 @@ void OccluderSet::RenderOccluders(bool depth_only) const {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00704f90
 void OccluderSet::ResetQueries() { queries_prepared = false; }
 
-// FUNCTION: LEGOBATMAN 0x00704fa0
 extern "C" i32 NuOcclusionManagerIsInitialized(void) {
   return g_OcclusionManager.initialized != 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00704fb0
 extern "C" i32 NuOcclusionManagerIsEnabled(void) {
   // The int ternary narrowed to bool gives `mov eax, 1` / `test al, al`.
   return (bool)(g_OcclusionManager.initialized && g_OcclusionManager.enabled
@@ -1391,22 +1319,18 @@ extern "C" i32 NuOcclusionManagerIsEnabled(void) {
                     : 0) != 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00704fe0
 extern "C" void NuOcclusionManagerSetEnabled(i32 value) {
   g_OcclusionManager.enabled = value != 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00704ff0
 void Unk_00704ff0(f32 value) {
   g_OcclusionManager.occluder_dot_threshold = value;
 }
 
-// FUNCTION: LEGOBATMAN 0x00705000
 void Unk_00705000(f32 value) {
   g_OcclusionManager.occluder_screen_threshold = value;
 }
 
-// FUNCTION: LEGOBATMAN 0x00705010
 extern "C" void NuOcclusionManagerEndFrame() {}
 
 struct Cam00705500 {
@@ -1428,27 +1352,21 @@ struct Cam00705500 {
 struct Unk63dc90Obj {
   void SetParam(i32 parameter, f32 value);
 };
-// GLOBAL: LEGOBATMAN 0x029f4018
 extern UnkAnimSceneList PCDisplaySceneList;
 
-// FUNCTION: LEGOBATMAN 0x00705020
 u8 *Unk_00705020(void) { return ((u8 *)&PCDisplaySceneList.particles); }
 
-// GLOBAL: LEGOBATMAN 0x029ee87c
 extern i32 g_unk029ee87c;
 
 struct DLVertexGroupCursor;
-// GLOBAL: LEGOBATMAN 0x029f3d18
 extern DLVertexGroupCursor *NuDisplayListStreamCursor;
 
-// FUNCTION: LEGOBATMAN 0x00705030
 u32 *Unk_00705030(void) {
   *(u32 *)NuDisplayListStreamCursor =
       (*(u32 *)NuDisplayListStreamCursor + 15) & ~15u;
   return (u32 *)NuDisplayListStreamCursor;
 }
 
-// FUNCTION: LEGOBATMAN 0x00705050
 i32 Unk_00705050(void) { return g_unk029ee87c; }
 
 // Display list item helpers (saga-pc nu2api/nu3d_includes.cpp).
@@ -1459,29 +1377,22 @@ struct DlItem {
   void *next;   // 0x4
 };
 
-// FUNCTION: LEGOBATMAN 0x00705060
 static void Nu3dIncludesItemSetNext(DlItem *item, void *next) {
   item->next = next;
 }
 
-// FUNCTION: LEGOBATMAN 0x00705070
 static __declspec(noinline) void *Unk_00705070(DlItem *item) {
   return item->next;
 }
 
-// FUNCTION: LEGOBATMAN 0x00705080
 static __declspec(noinline) void Unk_00705080(DlItem *item) { item->id = 3; }
 
-// FUNCTION: LEGOBATMAN 0x00705090
 static __declspec(noinline) void Unk_00705090(DlItem *item) { item->id = 0; }
 
-// FUNCTION: LEGOBATMAN 0x007050a0
 static __declspec(noinline) void Unk_007050a0(DlItem *item) { item->id = 1; }
 
-// FUNCTION: LEGOBATMAN 0x007050b0
 static __declspec(noinline) void Unk_007050b0(DlItem *item) { item->id = 4; }
 
-// FUNCTION: LEGOBATMAN 0x007050c0
 static __declspec(noinline) void Unk_007050c0(DlItem *item, u8 mode) {
   switch (mode) {
   case 3:
@@ -1504,7 +1415,6 @@ struct DlCursor_00705100 {
   char *current; // 0x24
 };
 
-// FUNCTION: LEGOBATMAN 0x00705100
 static __declspec(noinline) DlItem *Unk_00705100(DlCursor_00705100 *list,
                                                  u8 type, void *next) {
   ((DlItem *)list->current)->type = type;
@@ -1514,7 +1424,6 @@ static __declspec(noinline) DlItem *Unk_00705100(DlCursor_00705100 *list,
   return (DlItem *)(list->current - 0x10);
 }
 
-// FUNCTION: LEGOBATMAN 0x00705130
 static __declspec(noinline) void Unk_00705130(DlItem *item, u8 type, u8 mode,
                                               void *next) {
   item->type = type;
@@ -1538,45 +1447,38 @@ static __declspec(noinline) void Unk_00705130(DlItem *item, u8 type, u8 mode,
 __declspec(noinline) static void Nu3dIncludesAddMaterialState(DlItem *item,
                                                               void *material);
 
-// FUNCTION: LEGOBATMAN 0x00705180
 static __declspec(noinline) void Unk_00705180(DlItem *item) {
   item->type = 0x87;
   item->next = 0;
   item->id = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00705190
 static __declspec(noinline) void Unk_00705190(DlItem *item) {
   item->type = 0x87;
   item->next = 0;
   item->id = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x007051a0
 static void Nu3dIncludesAddMaterialState(DlItem *item, void *material) {
   item->type = 0x80;
   item->next = material;
   item->id = 3;
 }
 
-// FUNCTION: LEGOBATMAN 0x007051b0
 static __declspec(noinline) void Unk_007051b0(DlItem *item) {
   item->type = 0x87;
   item->next = 0;
   item->id = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x007051c0
 static __declspec(noinline) void Unk_007051c0(DlItem *item) {
   item->type = 0x87;
   item->next = 0;
   item->id = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x007051d0
 void Unk_007051d0(void) {}
 
-// FUNCTION: LEGOBATMAN 0x007051e0
 f32 Unk_007051e0(NUPLANE *plane, NUVEC *point) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
@@ -1606,7 +1508,6 @@ struct Unk_00705380_s {
   u8 value; // 0x4
 };
 
-// FUNCTION: LEGOBATMAN 0x00705210
 static PostVuVec *NuVec4Min(PostVuVec *out, const PostVuVec *a,
                             const PostVuVec *b) {
   struct {
@@ -1623,7 +1524,6 @@ static PostVuVec *NuVec4Min(PostVuVec *out, const PostVuVec *a,
   return out;
 }
 
-// FUNCTION: LEGOBATMAN 0x007052a0
 static PostVuVec *NuVec4Max(PostVuVec *out, const PostVuVec *a,
                             const PostVuVec *b) {
   struct {
@@ -1646,7 +1546,6 @@ struct PcShadowLight00705330 {
   NUMTX projection; // 0x120
 };
 
-// FUNCTION: LEGOBATMAN 0x00705330
 extern "C" void NuDynamicLightSetDirectional(PcShadowLight00705330 *light,
                                              f32 left, f32 right, f32 bottom,
                                              f32 top, f32 near_plane,
@@ -1656,10 +1555,8 @@ extern "C" void NuDynamicLightSetDirectional(PcShadowLight00705330 *light,
                      far_plane);
 }
 
-// FUNCTION: LEGOBATMAN 0x00705380
 i32 Unk_00705380(Unk_00705380_s *p) { return p->value; }
 
-// FUNCTION: LEGOBATMAN 0x00705390
 void Unk_00705390(Unk_00705380_s *p, i32 value) { p->value = value == 1; }
 
 typedef struct Unk_007053a0_s {
@@ -1667,10 +1564,8 @@ typedef struct Unk_007053a0_s {
   i32 value; // 0x1260
 } Unk_007053a0_t;
 
-// FUNCTION: LEGOBATMAN 0x007053a0
 i32 Unk_007053a0(Unk_007053a0_t *p) { return p->value; }
 
-// FUNCTION: LEGOBATMAN 0x007053b0
 void Unk_007053b0(void) {}
 
 // Lives in gameapi/lighting_unk.cpp.
@@ -1678,7 +1573,6 @@ struct Light63dba0 {
   void SetLookAt(NUVEC *eye, NUVEC *target, NUVEC *up);
 };
 
-// FUNCTION: LEGOBATMAN 0x007053c0
 void Unk_007053c0(Light63dba0 *light, NUVEC *eye, NUVEC *target, NUVEC *up) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
@@ -1704,7 +1598,6 @@ struct Unk_007053e0_owner {
   Unk_007053e0_entry entries[1]; // 0x404
 };
 
-// FUNCTION: LEGOBATMAN 0x007053e0
 i32 FUN_007053e0(Unk_007053e0_owner *owner, i32 index, Unk_007053e0_s *p) {
   if (p->flags > 0) {
     return owner->entries[index].value_408;
@@ -1712,21 +1605,17 @@ i32 FUN_007053e0(Unk_007053e0_owner *owner, i32 index, Unk_007053e0_s *p) {
   return owner->entries[index].value_404;
 }
 
-// FUNCTION: LEGOBATMAN 0x00705420
 u8 *Unk_00705420(u8 *p) { return p + 0xe0; }
 
-// FUNCTION: LEGOBATMAN 0x00705430
 extern "C" void NuDynamicLightSetParameterf(Unk63dc90Obj *light, i32 parameter,
                                             f32 value) {
   light->SetParam(parameter, value);
 }
 
-// FUNCTION: LEGOBATMAN 0x00705450
 f32 Unk_00705450(NuPostFilterParams_fee10 *p, i32 which) {
   return p->Get(which);
 }
 
-// FUNCTION: LEGOBATMAN 0x00705460
 void Unk_00705460(i32 *out, i32 which, i32 value) {
   switch (which) {
   case 4:
@@ -1737,7 +1626,6 @@ void Unk_00705460(i32 *out, i32 which, i32 value) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00705480
 i32 Unk_00705480(i32 *p, i32 which) {
   switch (which) {
   case 4:
@@ -1748,7 +1636,6 @@ i32 Unk_00705480(i32 *p, i32 which) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x007054a0
 void Unk_007054a0(void) {}
 
 typedef struct Unk_007054b0_s {
@@ -1756,10 +1643,8 @@ typedef struct Unk_007054b0_s {
   i32 value; // 0x12e0
 } Unk_007054b0_t;
 
-// FUNCTION: LEGOBATMAN 0x007054b0
 i32 Unk_007054b0(Unk_007054b0_t *p) { return p->value; }
 
-// FUNCTION: LEGOBATMAN 0x007054c0
 void Unk_007054c0(Unk_007054b0_t *p, i32 value) { p->value = value; }
 
 struct InstSurfSlot {
@@ -1774,10 +1659,8 @@ struct ShadowSlotView {
   char pad1[0x12e8 - 7];
   int value;
 };
-// GLOBAL: LEGOBATMAN 0x029e6380
 extern NuShadowLightManagerUnk nuspecial_shadow_manager;
 
-// FUNCTION: LEGOBATMAN 0x0072afa0
 void NuShadowSlotAdd(ShadowSlotView *slot, int value) {
   if (slot->flag) {
     (*(InstSurfSlots *)&nuspecial_shadow_manager).Add((InstSurfSlot *)slot);
@@ -1790,13 +1673,10 @@ struct DynLight : Cam00705500 {
   char padx[0x12f0 - sizeof(Cam00705500)];
 };
 extern unsigned char g_dynamicLightUsed[20];
-// GLOBAL: LEGOBATMAN 0x029f8ef0
 extern NuDynamicLight g_dynamicLights[20];
 
-// GLOBAL: LEGOBATMAN 0x02a10c64
 extern unsigned char g_dynamicLightsInit;
 
-// FUNCTION: LEGOBATMAN 0x007350e0
 extern "C" void NuOcclusionManagerInit(u32 capacity, VARIPTR *buffer,
                                        VARIPTR buffer_end) {
   g_OcclusionManager.Init(capacity, buffer, buffer_end);
@@ -1804,7 +1684,6 @@ extern "C" void NuOcclusionManagerInit(u32 capacity, VARIPTR *buffer,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00735100
 extern "C" i32 NuOcclusionManagerIsOccludedSphere(const NUVEC *center,
                                                   f32 radius) {
   return g_OcclusionManager.IsOccludedSphere(center, radius) ? 1 : 0;
@@ -1812,7 +1691,6 @@ extern "C" i32 NuOcclusionManagerIsOccludedSphere(const NUVEC *center,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00735120
 extern "C" i32 NuOcclusionManagerIsOccludedOBB(const NUVEC *minimum,
                                                const NUVEC *maximum,
                                                const NUMTX *matrix) {
@@ -1820,7 +1698,6 @@ extern "C" i32 NuOcclusionManagerIsOccludedOBB(const NUVEC *minimum,
 }
 Cam00705500 *NuDynamicLightAlloc(void);
 
-// FUNCTION: LEGOBATMAN 0x00735140
 extern "C" Cam00705500 *FUN_00735140(void) { return NuDynamicLightAlloc(); }
 
 struct DynLight738df0 {
@@ -1831,12 +1708,10 @@ struct DynLight738df0 {
   char pad2[0x12f0 - 0x12e8];
 };
 
-// FUNCTION: LEGOBATMAN 0x00735150
 void FUN_00735150(DynLight738df0 *light) {
   NuDynamicLight::destroy((NuDynamicLight *)light);
 }
 
-// FUNCTION: LEGOBATMAN 0x0072afd0
 Cam00705500 *NuDynamicLightAlloc(void) {
   if (!g_dynamicLightsInit) {
     memset(g_dynamicLightUsed, 0, 20);
@@ -1859,9 +1734,6 @@ struct Unk007054d0 {
   ~Unk007054d0() {}
 };
 
-// SYNTHETIC: LEGOBATMAN 0x007054d0 Unk007054d0::`scalar deleting destructor'
-
-// FUNCTION: LEGOBATMAN 0x0072b040
 void NuDynamicLight::destroy(NuDynamicLight *light) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
@@ -1878,10 +1750,8 @@ struct Unk_007054f0_s {
   Unk_007054f0_s *Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x007054f0
 Unk_007054f0_s *Unk_007054f0_s::Get() { return this; }
 
-// FUNCTION: LEGOBATMAN 0x00705500
 void Cam00705500::Init() {
   f30 = 1.0f;
   f0 = 0;
@@ -1913,7 +1783,6 @@ struct PlaneDotPoint {
 };
 struct NuDynamicLight;
 
-// FUNCTION: LEGOBATMAN 0x00705590
 DynLight *Unk_00705590(i32 index) {
   if (g_dynamicLightUsed[index]) {
     return &((DynLight *)g_dynamicLights)[index];
@@ -1921,10 +1790,8 @@ DynLight *Unk_00705590(i32 index) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x007055b0
 i32 Unk_007055b0(void) { return 20; }
 
-// FUNCTION: LEGOBATMAN 0x007055c0
 bool PCFrustumClipSet::TestBox(const NUVEC *minimum, const NUVEC *maximum,
                                i32 group_index) {
   PcFrustumGroup07055c0 *group = &first_group + group_index;
@@ -1972,7 +1839,6 @@ bool PCFrustumClipSet::TestBox(const NUVEC *minimum, const NUVEC *maximum,
   return true;
 }
 
-// FUNCTION: LEGOBATMAN 0x00705850
 i32 rawClip(const PostVuVec *input, PostVuVec *output, i32,
             const PostVuVec *plane) {
   i32 count = 0;
@@ -2058,12 +1924,9 @@ static inline void NuVec4Transform(PostVuVec *out, const PostVuVec *in,
            matrix->m33;
 }
 
-// GLOBAL: LEGOBATMAN 0x009a74a0
 extern f32 PostShadowSymmetricCorners[8][4];
-// GLOBAL: LEGOBATMAN 0x009a7520
 extern f32 PostShadowPositiveCorners[8][4];
 
-// FUNCTION: LEGOBATMAN 0x00705ab0
 void PostShadowComputeBoundingSpace(const PostVuVec *points, NUMTX *matrix) {
   f32 min_x = 3.402823466e38f;
   f32 max_x = -3.402823466e38f;
@@ -2091,7 +1954,6 @@ void PostShadowComputeBoundingSpace(const PostVuVec *points, NUMTX *matrix) {
   NuMtxSetOrthoBlend(matrix, min_x, max_x, min_y, max_y, min_z, max_z);
 }
 
-// FUNCTION: LEGOBATMAN 0x00705d70
 void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_near,
                                      PostVuVec *left, PostVuVec *right,
                                      PostVuVec *bottom, PostVuVec *top,
@@ -2176,7 +2038,6 @@ void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_near,
   near_plane->w = -dot;
 }
 
-// FUNCTION: LEGOBATMAN 0x00706150
 static void PostShadowMakePlanePrivate(const PostVuVec *origin,
                                        const PostVuVec *point_a,
                                        const PostVuVec *point_b,
@@ -2202,7 +2063,6 @@ static inline PostVuVec operator*(f32 scale, const PostVuVec &v) {
 }
 
 // The parentheses around the fov product order the operands of a later one.
-// FUNCTION: LEGOBATMAN 0x007061e0
 void PostShadowComputeFrustumCube(const NUCAMERA *camera, nuvec4_s *corners,
                                   nuvec4_s *plane) {
   f32 half_fov = (camera->fov * 0.5f);
@@ -2242,7 +2102,6 @@ static inline f32 NuGeometryVecDot(const NUVEC *a, const NUVEC *b) {
   return a->y * b->y + a->x * b->x + a->z * b->z;
 }
 
-// FUNCTION: LEGOBATMAN 0x00706410
 static void PostShadowMakePlaneFromNormal(const PostVuVec *origin,
                                           const NUVEC *normal,
                                           PostVuVec *plane) {
@@ -2252,7 +2111,6 @@ static void PostShadowMakePlaneFromNormal(const PostVuVec *origin,
   plane->w = -NuGeometryVecDot((const NUVEC *)origin, (const NUVEC *)plane);
 }
 
-// FUNCTION: LEGOBATMAN 0x00706470
 i32 PostShadowComputePlanes(const nuvec4_s *direction, const nuvec4_s *corners,
                             nuvec4_s *planes) {
   f32 extrusion = -PostShadowPlaneExtrusion;
@@ -2320,7 +2178,6 @@ static inline void SscSub(nuvec_s &o, const nuvec_s &a, const nuvec_s &b) {
   o.z = a.z - b.z;
 }
 
-// FUNCTION: LEGOBATMAN 0x00706700
 void PostShadowComputeCapsule(const nuvec4_s *direction_,
                               const nuvec4_s *corners_, nuvec4_s *center_,
                               nuvec4_s *endpoint_, f32 *radius) {
@@ -2364,7 +2221,6 @@ void PostShadowComputeCapsule(const nuvec4_s *direction_,
   OccluderVertexSet(endpoint, delta.x, delta.y, delta.z, delta.w);
 }
 
-// FUNCTION: LEGOBATMAN 0x007069d0
 static i32 ShadowSegmentClip(const nuvec_s *start, const nuvec_s *end,
                              const nuvec_s *point, f32 radius0, f32 radius1) {
   __declspec(align(16)) nuvec_s segment;
@@ -2405,7 +2261,6 @@ public:
   i32 TestSphere(const nuvec_s *center, f32 radius, i32 set);
 };
 
-// FUNCTION: LEGOBATMAN 0x00706b80
 i32 Unk00706b80Light::TestSphere(const nuvec_s *center, f32 radius, i32 set) {
   return ShadowSegmentClip(&sets[set].endpoint0, &sets[set].endpoint1, center,
                            sets[set].shadow_radius, radius);
@@ -2425,24 +2280,20 @@ struct Unk706c90 {
   Unk706c90Light lights[8];
 };
 
-// FUNCTION: LEGOBATMAN 0x00706bc0
 i32 Unk_00706bc0(i32 size, i32 *offset, i32 unused, i32 align) {
   i32 start = (*offset + align - 1) & ~(align - 1);
   *offset = start + size;
   return start;
 }
 
-// FUNCTION: LEGOBATMAN 0x00706be0
 i32 Unk_00706be0(i32 size, i32 *offset, i32 unused, i32 align) {
   i32 start = (*offset + align - 1) & ~(align - 1);
   *offset = start + size;
   return start;
 }
 
-// FUNCTION: LEGOBATMAN 0x00706c00
 i32 Unk_00706c00(i32 a) { return a; }
 
-// FUNCTION: LEGOBATMAN 0x00706c10
 void FUN_00706c10(f32 *m, f32 m00, f32 m01, f32 m02, f32 m03, f32 m10, f32 m11,
                   f32 m12, f32 m13, f32 m20, f32 m21, f32 m22, f32 m23, f32 m30,
                   f32 m31, f32 m32, f32 m33) {
@@ -2464,7 +2315,6 @@ void FUN_00706c10(f32 *m, f32 m00, f32 m01, f32 m02, f32 m03, f32 m10, f32 m11,
   m[15] = m33;
 }
 
-// FUNCTION: LEGOBATMAN 0x00706c90
 void FUN_00706c90(char *p, struct Unk006fe540Shaders *shaders) {
   PCDeviceSetPixelShaderConstantsF(0x85, (f32 *)(p + 0x12c), 1);
   PCDeviceSetPixelShaderConstantsF(0x86, (f32 *)(p + 0x13c), 1);
@@ -2490,17 +2340,11 @@ void FUN_006ea560(char flag);
 void FUN_006e84c0(char flag);
 void FUN_006e84e0(i32 a, f32 x, f32 y, f32 z, f32 w, bool b);
 
-// GLOBAL: LEGOBATMAN 0x0094e324
 extern u8 PCDeviceStateCacheEnabled;
-// GLOBAL: LEGOBATMAN 0x00b09808
 extern i32 PCDeviceSamplerInvalidation[][2];
-// GLOBAL: LEGOBATMAN 0x029dcc0c
 extern PCEffectTexView *g_unk029dcc0c;
-// GLOBAL: LEGOBATMAN 0x029f3e50
 extern Unk006fe540Shaders *g_unk029f3e50;
-// GLOBAL: LEGOBATMAN 0x029f3e90
 extern Unk006fe540Shaders *g_unk029f3e90;
-// GLOBAL: LEGOBATMAN 0x029f3e94
 extern Unk006fe540Shaders *g_unk029f3e94;
 
 struct Unk706d40Light {
@@ -2515,7 +2359,6 @@ struct Unk706d40Light {
   f32 fb4;
 };
 
-// FUNCTION: LEGOBATMAN 0x00706d40
 void FUN_00706d40(struct DeferredItem *item, PCEffectTexView *tex6,
                   PCEffectTexView *tex2, PCEffectTexView *tex0) {
   Unk706d40Light *light = (Unk706d40Light *)item;
@@ -2688,12 +2531,9 @@ public:
   void FUN_0052bb00(char a, char b, i32 mode);
 };
 struct CD3DCoreGrab;
-// GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
-// GLOBAL: LEGOBATMAN 0x009d10c4
 extern i32 PCDeviceHardwareVertexProcessingPC;
 struct NuTexMat16;
-// GLOBAL: LEGOBATMAN 0x00b08080
 extern NuTexMat16 g_unk00b08080;
 struct Unk7150Ctl {
   i32 mode; // 0x0: 1 or 2
@@ -2709,7 +2549,6 @@ struct Unk7150Ctl {
 
 // Draws the stacked shadow/light slices; the original takes the context and a
 // level (stack args).
-// FUNCTION: LEGOBATMAN 0x00707150
 void FUN_00707150(Unk7150Ctl *p, i32 level) {
   i32 count = (i32)((p->f44 - p->f40) / 0.10000000149011612);
   i32 n = count < g_unk009a2348 ? count : g_unk009a2348;
@@ -2883,7 +2722,6 @@ void FUN_00707150(Unk7150Ctl *p, i32 level) {
   PCDeviceSetRenderState(0x34, 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x00707840
 static void FUN_00707840(Unk707840Dest *dest, Unk707840Light *light, i32 face) {
   Unk707da0Mtx inv;
   Unk707da0Mtx tmp;
@@ -2973,69 +2811,58 @@ struct VuVec00707bc0 {
   }
 };
 
-// FUNCTION: LEGOBATMAN 0x00707b20
 static __declspec(noinline) NUMTX *Unk_00707b20(NUMTX *dst, const NUMTX *a,
                                                 const NUMTX *b) {
   NuMtxMulH(dst, a, b);
   return dst;
 }
 
-// FUNCTION: LEGOBATMAN 0x00707b30
 static __declspec(noinline) NUVEC *Unk_00707b30(NUVEC *out, NUVEC *v,
                                                 NUMTX *m) {
   NuVecMtxTransformH(out, v, m);
   return out;
 }
 
-// FUNCTION: LEGOBATMAN 0x00707b40
 static __declspec(noinline) Unk707da0Mtx *Unk_00707b40(Unk707da0Mtx *mi,
                                                        Unk707da0Mtx *m0) {
   NuMtxInvH((numtx_s *)mi, (const numtx_s *)m0);
   return mi;
 }
 
-// FUNCTION: LEGOBATMAN 0x00707b50
 static __declspec(noinline) Unk707da0Mtx *Unk_00707b50(Unk707da0Mtx *m,
                                                        Unk707da0Mtx *m0) {
   NuMtxInv((numtx_s *)m, (numtx_s *)m0);
   return m;
 }
 
-// FUNCTION: LEGOBATMAN 0x00707b60
 void Unk_00707b60(void) {}
 
-// FUNCTION: LEGOBATMAN 0x00707b70
 static __declspec(noinline) NUVEC *Unk_00707b70(NUVEC *out, NUVEC *v) {
   NuVecNeg(out, v);
   return out;
 }
 
-// FUNCTION: LEGOBATMAN 0x00707b80
 static __declspec(noinline) NUVEC *Unk_00707b80(NUVEC *out, NUVEC *v) {
   NuVecNorm(out, v);
   return out;
 }
 
-// FUNCTION: LEGOBATMAN 0x00707b90
 static __declspec(noinline) NUVEC *Unk_00707b90(NUVEC *out, const NUVEC *l,
                                                 const NUVEC *r) {
   NuVecCross(out, l, r);
   return out;
 }
 
-// FUNCTION: LEGOBATMAN 0x00707ba0
 static __declspec(noinline) float Unk_00707ba0(nuvec_s *a, nuvec_s *b) {
   return NuVecDot(a, b);
 }
 
-// FUNCTION: LEGOBATMAN 0x00707bb0
 static __declspec(noinline) NUVEC *Unk_00707bb0(NUVEC *out, NUVEC *a,
                                                 NUVEC *b) {
   NuVecAdd(out, a, b);
   return out;
 }
 
-// FUNCTION: LEGOBATMAN 0x00707bc0
 static VuVec00707bc0 FUN_00707bc0(const VuVec00707bc0 &a,
                                   const VuVec00707bc0 &b) {
   if (0) {
@@ -3054,7 +2881,6 @@ static VuVec00707bc0 FUN_00707bc0(const VuVec00707bc0 &a,
                        a.z < b.z ? a.z : b.z, 1.0f);
 }
 
-// FUNCTION: LEGOBATMAN 0x00707c30
 static VuVec00707bc0 FUN_00707c30(const VuVec00707bc0 &a,
                                   const VuVec00707bc0 &b) {
   return VuVec00707bc0(a.x > b.x ? a.x : b.x, a.y > b.y ? a.y : b.y,
@@ -3063,14 +2889,11 @@ static VuVec00707bc0 FUN_00707c30(const VuVec00707bc0 &a,
 
 void Unk_00707ca0(void);
 
-// FUNCTION: LEGOBATMAN 0x0072b070
 // It calls an empty function that comes later; that it is this one is a guess.
 void Unk_0072b070(void) { Unk_00707ca0(); }
 
-// FUNCTION: LEGOBATMAN 0x00707ca0
 void Unk_00707ca0(void) {}
 
-// FUNCTION: LEGOBATMAN 0x00707cb0
 static void BuildLookMtx_00707cb0(Unk707da0Mtx *m, NUVEC *a, NUVEC *b,
                                   Unk707da0Mtx *out) {
   if (0) {
@@ -3107,7 +2930,6 @@ static void BuildLookMtx_00707cb0(Unk707da0Mtx *m, NUVEC *a, NUVEC *b,
   *out = inv;
 }
 
-// FUNCTION: LEGOBATMAN 0x00707da0
 static void FUN_00707da0(Unk707da0Mtx *in, char *out) {
   Unk707da0Mtx m;
   Unk707da0Mtx a;
@@ -3135,7 +2957,6 @@ static void FUN_00707da0(Unk707da0Mtx *in, char *out) {
   *(Unk707da0Mtx *)(out + 0x10) = c;
 }
 
-// FUNCTION: LEGOBATMAN 0x00707e60
 static void FUN_00707e60(Unk707da0Mtx *in, char *out) {
   Unk707da0Mtx m;
   Unk707da0Mtx a;
@@ -3163,10 +2984,8 @@ static void FUN_00707e60(Unk707da0Mtx *in, char *out) {
   *(Unk707da0Mtx *)(out + 0x10) = c;
 }
 
-// GLOBAL: LEGOBATMAN 0x00897df0
 extern const NUMTX g_unk00897df0;
 
-// FUNCTION: LEGOBATMAN 0x00707f20
 static void FUN_00707f20(char *light, char *out) {
   NUMTX inv;
   NUMTX copy1;
@@ -3181,7 +3000,6 @@ static void FUN_00707f20(char *light, char *out) {
   *(NUMTX *)(out + 0x50) = result;
 }
 
-// FUNCTION: LEGOBATMAN 0x00707fb0
 static void PostShadowProjectBounds(const PostVuVec *vertices, i32 count,
                                     NUVEC *offset, f32 scale, f32 *xmin_out,
                                     f32 *xmax_out, f32 *ymin_out,
@@ -3223,7 +3041,6 @@ struct Unk_007080b0_s {
   i32 count; // 0x8
 };
 
-// FUNCTION: LEGOBATMAN 0x007080b0
 static bool FUN_007080b0(Unk_007080b0_s *p) {
   if (p->count > 0) {
     return false;
@@ -3245,7 +3062,6 @@ typedef struct nuwind_s NUWIND;
 struct Unk71f3f0View;
 
 // Below the constructor so that it is inlined into the dynamic initialiser.
-// GLOBAL: LEGOBATMAN 0x009a7330
 OcclusionManager g_OcclusionManager;
 extern i32 numtl_renderplane;
 typedef struct numtl_s NUMTL;
@@ -3256,9 +3072,7 @@ struct Unk0072ffc0Occlusion;
 struct InstSurfSlot;
 struct NuShadowLightManagerUnk;
 
-// GLOBAL: LEGOBATMAN 0x009a782c
 extern f32 g_unk009a782c;
-// GLOBAL: LEGOBATMAN 0x009a7828
 extern f32 g_unk009a7828;
 
 // Copied float by float (fld/fstp), not as dwords.

@@ -14,11 +14,8 @@
 #include "timer_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x0065b9e0
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x0065ba00
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0065baa0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // Hat drop at a locator matrix; name unknown.
@@ -54,7 +51,6 @@ void KillPart(PART_s *part, i32 reason);
 i32 NuAngSub(i32 a, i32 b);
 void PartRandomizeSeedsUnk(char *p);
 
-// FUNCTION: LEGOBATMAN 0x0065bac0
 void FUN_0065bac0(char *p) {
   *(u32 *)(p + 0x10c) |= 0x80;
   PartRandomizeSeedsUnk(p);
@@ -128,7 +124,6 @@ struct HatAddPart {
   u8 padd5c;
 };
 struct AddPartParams;
-// GLOBAL: LEGOBATMAN 0x0095e070
 extern AddPartParams Default_ADDPART;
 struct PART_s;
 struct AddPartParams;
@@ -150,12 +145,9 @@ struct HatPartDraw {
   u8 f21a;
 };
 
-// GLOBAL: LEGOBATMAN 0x00a361b0
 extern PART_s *Part;
 
-// GLOBAL: LEGOBATMAN 0x009631cc
 extern i32 g_unk009631cc;
-// GLOBAL: LEGOBATMAN 0x00966734
 extern f32 g_unk00966734[];
 
 i32 PartDraw_Flickerer(PART_s *part);
@@ -172,26 +164,16 @@ struct HatPartHit {
   u32 flags; // 0x148
 };
 
-// GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOBATMAN 0x009f78f4
 extern "C" struct TERRAIN_SET *CurTerr;
-// GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
-// GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
-// GLOBAL: LEGOBATMAN 0x00961a60
 extern i16 g_unk00961a60;
-// GLOBAL: LEGOBATMAN 0x009618a4
 extern i16 ClimbDefault;
-// GLOBAL: LEGOBATMAN 0x00a95800
 extern char *g_unk00a95800;
-// GLOBAL: LEGOBATMAN 0x0095eb6c
 extern char *txt_UNKNOWN;
 struct Unk62c8e0Rgb;
-// GLOBAL: LEGOBATMAN 0x00960694
 extern Unk62c8e0Rgb g_unk00960694[];
 
 struct KpObj;
@@ -204,7 +186,6 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
                   f32 amp, u8 arg28);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 
-// FUNCTION: LEGOBATMAN 0x0065bb40
 // Loose hat update: a player standing under it and facing it picks it up.
 void FUN_0065bb40(void *vp) {
   HatPartHit *p = (HatPartHit *)vp;
@@ -278,7 +259,6 @@ void FUN_0065bb40(void *vp) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0065bed0
 // Part draw callback: lights the part, draws its special, and draws the
 // level object marker rotating beside it.
 i32 FUN_0065bed0(HatPartDraw *p) {
@@ -311,7 +291,6 @@ i32 FUN_0065bed0(HatPartDraw *p) {
   return r;
 }
 
-// FUNCTION: LEGOBATMAN 0x0065c0b0
 void Unk0065c0b0(void *mtx, nuvec_s *vel, GameObject_s *object, i32 b) {
   HatObjView *o = (HatObjView *)object;
   nuvec_s dir;
@@ -346,7 +325,6 @@ void Unk0065c0b0(void *mtx, nuvec_s *vel, GameObject_s *object, i32 b) {
     *(u32 *)(r + 0x240) = o->f1574;
 }
 
-// FUNCTION: LEGOBATMAN 0x0065c1e0
 void HatTimerUpdate(GameObject_s *o_) {
   HatObjView *o = (HatObjView *)o_;
   if (o->slot != g_unk009605a0)
@@ -372,7 +350,6 @@ void HatTimerUpdate(GameObject_s *o_) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0065c320
 void LoseHat(GameObject_s *object) {
   if (object->hat == 0)
     return;

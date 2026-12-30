@@ -13,12 +13,9 @@
 #include "../batman/worldinfo_unk.h"
 #include <stddef.h>
 
-// GLOBAL: LEGOBATMAN 0x009680d4
 char *g_unk009680d4 = "portal_"; // "portal_"
-// GLOBAL: LEGOBATMAN 0x00ad271c
 i32 portal_gizmotype_id = 0;
 
-// FUNCTION: LEGOBATMAN 0x0066f160
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct NUPORTAL {
@@ -39,7 +36,6 @@ void NuPortalSetActiveDirect(NUPORTAL *portal, i32 active);
 void PortalDoors_Reset(WORLDINFO_s *world);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 
-// FUNCTION: LEGOBATMAN 0x0066f180
 i32 Portal_GetMaxGizmos(void *world_info) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_info;
   if (world == NULL || world->current_gscn == NULL)
@@ -47,7 +43,6 @@ i32 Portal_GetMaxGizmos(void *world_info) {
   return world->current_gscn->max_portals;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066f1a0
 void Portal_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_info,
                       void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_info;
@@ -60,9 +55,7 @@ void Portal_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_info,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0066f200
 char *Portal_GetGizmoName(GIZMO *gizmo) {
-  // GLOBAL: LEGOBATMAN 0x00ad2720
   static char name[16];
   if (gizmo == NULL || gizmo->object == NULL)
     return NULL;
@@ -71,7 +64,6 @@ char *Portal_GetGizmoName(GIZMO *gizmo) {
   return name;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066f240
 i32 Portal_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
   if (gizmo != NULL && gizmo->object != NULL &&
       (((NUPORTAL *)gizmo->object)->is_active & 1))
@@ -79,24 +71,19 @@ i32 Portal_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066f260
 i32 Portal_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
-// FUNCTION: LEGOBATMAN 0x0066f270
 char *Portal_GetOutputName(GIZMO *gizmo, i32 output_index) {
-  // GLOBAL: LEGOBATMAN 0x00968180
   static char name[64] = "Active";
   return name;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066f280
 void Portal_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo == NULL || gizmo->object == NULL)
     return;
   NuPortalSetActiveDirect((NUPORTAL *)gizmo->object, active);
 }
 
-// FUNCTION: LEGOBATMAN 0x0066f2a0
 i32 Portal_ActivateRev(GIZMO *gizmo, i32 is_inactive, i32 query) {
   if (gizmo == NULL || gizmo->object == NULL)
     return 0;
@@ -110,7 +97,6 @@ i32 Portal_ActivateRev(GIZMO *gizmo, i32 is_inactive, i32 query) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066f2f0
 void Portals_Reset(void *world_info, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_info;
   GIZPORTALPROGRESS *progress = (GIZPORTALPROGRESS *)progress_ptr;
@@ -132,12 +118,10 @@ void Portals_Reset(void *world_info, void *unused, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0066f3a0
 void *Portals_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(GIZPORTALPROGRESS));
 }
 
-// FUNCTION: LEGOBATMAN 0x0066f3c0
 void Portals_ClearProgress(void *world, void *progress_ptr) {
   GIZPORTALPROGRESS *progress = (GIZPORTALPROGRESS *)progress_ptr;
   if (progress == NULL)
@@ -145,7 +129,6 @@ void Portals_ClearProgress(void *world, void *progress_ptr) {
   progress->progress_mask[0] = ~0u;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066f3d0
 void Portals_StoreProgress(void *world_info, void *unused, void *progress_ptr) {
   GIZPORTALPROGRESS *progress = (GIZPORTALPROGRESS *)progress_ptr;
   if (progress != NULL)
@@ -165,9 +148,7 @@ void Portals_StoreProgress(void *world_info, void *unused, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0066f460
 ADDGIZMOTYPE *Portal_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x00ad2730
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;

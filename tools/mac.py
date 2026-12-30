@@ -4,8 +4,6 @@ disassembly, from orig/donors/mac/LEGO Batman (beside $EXE).
 
   tools/mac.py ADDR          twin's disassembly, targets and constants named
   tools/mac.py mac:0x2196ca  same, by Mac address
-  tools/mac.py --stubs       table of the open stubs on origin/main
-  tools/mac.py --all         (re)write build/mac/ADDR.s for every paired stub
 
 GCC inlines differently from VC8, and the pairing of a PC address can be wrong:
 the header line says how the pair was found. Where the two differ, the PC exe
@@ -452,100 +450,6 @@ def show(mac, twin, note):
         print(f"{address - twin:5x}  {text:40}{'; ' + comment if comment else ''}".rstrip())
 
 
-def git(*args):
-    p = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
-    if p.returncode and not (args[0] == "grep" and p.returncode == 1):  # 1: no line matches
-        p.check_returncode()
-    return p.stdout
-
-
-SOURCES = {}
-
-
-def origin(path):
-    """Text of `path` on origin/main."""
-    if path not in SOURCES:
-        SOURCES[path] = git("show", f"origin/main:{path}")
-    return SOURCES[path]
-
-
-def stubs():
-    """[(pc address, our name, file, definition line)] on origin/main."""
-    out = []
-    for line in git("grep", "-nE", "^// STUB: LEGOBATMAN 0x", "origin/main", "--", "src").splitlines():
-        _, path, number, text = line.split(":", 3)
-        source = origin(path).splitlines()
-        k = int(number)
-        while source[k].startswith(("//", "#", "template", "__declspec(noinline)\n")):
-            k += 1
-        definition = source[k]
-        while "(" not in definition:
-            k += 1
-            definition += " " + source[k].strip()
-        name = re.findall(r"([A-Za-z_~][\w:~]*)\s*\(", definition)
-        name = next((n for n in name if n not in ("__declspec", "align")), "?")
-        out.append((int(text.split()[-1], 16), name, path, definition))
-    return sorted(out)
-
-
-def declared(source, name):
-    """How our file declares `name`."""
-    found = []
-    for line in source.splitlines():
-        if not line[:1].isalpha() or not re.search(rf"\b{re.escape(name)}\b", line):
-            continue
-        if re.match(r"(return|typedef)\b", line):
-            continue
-        head = line[: re.search(rf"\b{re.escape(name)}\b", line).start()]
-        if "=" in head or "(" in head or not head.strip():
-            continue
-        found.append("static" if re.match(r"(extern \"C\" )?static\b", line) else "extern" if line.startswith("extern") else "defined/declared")
-    return "/".join(dict.fromkeys(found))
-
-
-def table(pairing):
-    mac = pairing.mac
-    found = stubs()
-    if not found:
-        print("no // STUB: on origin/main: nothing to pair")
-        return
-    print("| PC | ours | file | Mac twin | Mac file | pair | statics the twin uses: ours |")
-    print("|---|---|---|---|---|---|---|")
-    for va, ours, path, definition in found:
-        twin, how = pairing.pair(va, ours)
-        cell = lambda s: str(s).replace("|", "\\|")
-        if twin is None:
-            print(f"| {va:08x} | {cell(ours)} | {path[4:]} | ? | ? | {cell(how)} | |")
-            continue
-        _, _, used, calls = mac.disasm(twin)
-        source = origin(path)
-        notes, absent = [], []
-        if twin in mac.local and not definition.startswith("static") and "::" not in mac.name(twin):
-            notes.append("**itself static on Mac, ours not**")
-        for address in dict.fromkeys(calls):
-            name = mac.short(address)
-            if address not in mac.local or "::" in name or name.startswith("NuSinApprox"):
-                continue
-            if re.search(rf"(?m)^static[^\n]*\b{re.escape(name)}\s*\(", source):
-                continue
-            if re.search(rf"(?m)^\w[^\n]*\b{re.escape(name)}\s*\(", source):
-                notes.append(f"**{name}() static, ours not**")
-            else:
-                absent.append(name + "()")
-        for address in used:
-            if address in mac.statics:
-                name = mac.symbols[address].split("::")[-1]
-                how_ours = declared(source, name)
-                if not how_ours:
-                    absent.append(name)
-                elif how_ours != "static":
-                    notes.append(f"**{name} file static, ours {how_ours}**")
-        if absent:
-            notes.append("not in our file by name: " + ", ".join(dict.fromkeys(absent)))
-        print(f"| {va:08x} | {cell(ours)} | {path[4:]} | {cell(mac.short(twin))} {twin:#x}{' static' if twin in mac.local else ''} "
-              f"| {(mac.unit.get(twin) or '-').split('/')[-1]} | {cell(how)} | {cell('; '.join(dict.fromkeys(notes)))} |")
-
-
 def keep(path, mac, twin, how):
     """Write one answer to its cache file."""
     with contextlib.redirect_stdout(io.StringIO()) as out:
@@ -565,16 +469,11 @@ def answer(pairing, va, ours):
     return pairing.pair(va, ours)
 
 
-def keep_all(pairing, found):
-    count = 0
-    for va, ours, _, _ in found:
-        twin, how = answer(pairing, va, ours)
-        if twin is not None:
-            keep(target(f"{va:x}"), pairing.mac, twin, how)
-            count += 1
-    with open(os.path.join(CACHE, ".all"), "w") as f:
-        f.write(TEXT_KEY)
-    return count
+def our_name(va):
+    """What src/ calls a function, or None."""
+    with open(ROOT / "config/symbols.csv") as f:
+        row = next((r for r in csv.DictReader(f) if r["address"] == f"{va:#010x}"), None)
+    return row and row["symbol"].rpartition(":")[2].lstrip("?_").split("@")[0]
 
 
 def main():
@@ -582,30 +481,15 @@ def main():
         sys.exit(__doc__)
     arg = sys.argv[1]
     path = target(arg)
-    if arg not in ("--stubs", "--all") and path is None:
+    if path is None:
         sys.exit(__doc__)
     os.makedirs(CACHE, exist_ok=True)
     with open(os.path.join(CACHE, ".lock"), "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)  # one rebuild for all who wait
-        if path and replay(path):
+        if replay(path):
             return
         mac, pc = load()
         pairing = Pairing(mac, pc)
-        found = None
-        try:
-            with open(os.path.join(CACHE, ".all")) as f:
-                fresh = f.read() == TEXT_KEY
-        except FileNotFoundError:
-            fresh = False
-        if arg == "--all" or not fresh:
-            found = stubs()
-            count = keep_all(pairing, found)
-            if arg == "--all":
-                print(f"{count} of {len(found)} stubs paired: {CACHE}/ADDR.s")
-                return
-    if arg == "--stubs":
-        table(pairing)
-        return
     if replay(path):
         return
     value = int(arg.removeprefix("mac:"), 16)
@@ -614,7 +498,7 @@ def main():
     else:
         ours = None
         if value not in pairing.rows and value not in MANUAL:
-            ours = {s[0]: s[1] for s in found or stubs()}.get(value)
+            ours = our_name(value)
         twin, how = answer(pairing, value, ours)
         if twin is None:
             sys.exit(f"{value:#x}: {how}\nuse mac:0x... for one of them")

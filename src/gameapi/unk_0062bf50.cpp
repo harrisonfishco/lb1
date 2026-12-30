@@ -20,11 +20,8 @@ struct Unk0062c340Entry {
   char *name;
 };
 
-// GLOBAL: LEGOBATMAN 0x00964bc4
 f32 ForceGlowTime = 0.1f;
-// GLOBAL: LEGOBATMAN 0x00964bc8
 f32 ForceGlowHoldDuration = 0.1f;
-// GLOBAL: LEGOBATMAN 0x00964bd4
 Unk0062c340Entry g_unk0062c340Table[39] = {
     {5, 0x0, "GLOW_FORCE_FORCEOBJECT"},
     {5, 0x0, "GLOW_FORCE_GAMEOBJECT"},
@@ -67,9 +64,7 @@ Unk0062c340Entry g_unk0062c340Table[39] = {
     {2, 0x2, 0}};
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x0062be60
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0062bf00
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct Unk0062bf50 {
@@ -88,7 +83,6 @@ struct Unk0062bf20 {
   f32 f24;
 };
 
-// FUNCTION: LEGOBATMAN 0x0062bf20
 void Unk0062bf20_Init(Unk0062bf20 *p) {
   p->f14 = 0.0f;
   p->f18 = 0.0f;
@@ -98,7 +92,6 @@ void Unk0062bf20_Init(Unk0062bf20 *p) {
   p->f1c = 0.2f;
 }
 
-// FUNCTION: LEGOBATMAN 0x0062bf50
 bool IsUnk0062bf50Clear(Unk0062bf50 *p, i32 item) { return p->field_b68 == 0; }
 
 struct TIMER_s;
@@ -183,7 +176,6 @@ struct Unk0062bf60Obj {
   u8 index;
 };
 
-// FUNCTION: LEGOBATMAN 0x0062bf60
 struct MoveGlowTarget *FUN_0062bf60(struct GameObject_s *object) {
   Unk0062bf60Obj *o = (Unk0062bf60Obj *)object;
   GameObject_s *t = o->target;
@@ -202,7 +194,6 @@ struct MoveGlowTarget *FUN_0062bf60(struct GameObject_s *object) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0062bff0
 Unk0062bff0Target *FUN_0062bff0(Unk0062bff0Obj *o) {
   Unk0062bff0Target *t = o->target;
   if (t != 0 && ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 2) {
@@ -222,7 +213,6 @@ Unk0062bff0Target *FUN_0062bff0(Unk0062bff0Obj *o) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0062c070
 Unk0062c070Target *FUN_0062c070(Unk0062c070Obj *o) {
   Unk0062c070Target *t = o->target;
   if (t != 0 && ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 6) {
@@ -241,7 +231,6 @@ Unk0062c070Target *FUN_0062c070(Unk0062c070Obj *o) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0062c0f0
 Unk0062c0f0Target *FUN_0062c0f0(Unk0062c0f0Obj *o) {
   Unk0062c0f0Target *t = o->target;
   if (t != 0 && ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 4) {
@@ -279,7 +268,6 @@ struct Unk0062c160Obj {
   u8 index;
 };
 
-// FUNCTION: LEGOBATMAN 0x0062c160
 Unk0062c160Target *FUN_0062c160(Unk0062c160Obj *o) {
   Unk0062c160Target *t = o->target;
   if (t != 0 && ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 3) {
@@ -332,7 +320,6 @@ struct Unk0062c1d0Obj {
   u8 index;
 };
 
-// FUNCTION: LEGOBATMAN 0x0062c1d0
 Unk0062c1d0Target *FUN_0062c1d0(Unk0062c1d0Obj *o) {
   Unk0062c1d0Target *t = o->target;
   if (t != 0 && ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 7) {
@@ -420,10 +407,8 @@ struct Unk0062c240Player {
 };
 extern i32 g_unk009604c8;
 struct GameObject_s;
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 
-// FUNCTION: LEGOBATMAN 0x0062c240
 struct GIZBUILDIT_s *FUN_0062c240(Unk0062c240Obj *o) {
   if (o->target &&
       ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 8) {
@@ -453,7 +438,6 @@ struct GIZBUILDIT_s *FUN_0062c240(Unk0062c240Obj *o) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0062c340
 struct LEVER_s *Unk0062c340_Func(Unk0062c340 *p) {
   Unk0062c340Target *t = p->target;
   f32 zero = 0.0f;
@@ -497,7 +481,6 @@ struct Unk0062c3c0Obj {
 
 i32 GizDig_ObjAnimComplete(struct DigUserView_s *obj);
 
-// FUNCTION: LEGOBATMAN 0x0062c3c0
 Unk0062c3c0Target *FUN_0062c3c0(Unk0062c3c0Obj *o) {
   Unk0062c3c0Target *t = o->target;
   if (t != 0 &&
@@ -517,7 +500,6 @@ Unk0062c3c0Target *FUN_0062c3c0(Unk0062c3c0Obj *o) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0062c450
 Unk0062c450Target *FUN_0062c450(Unk0062c450Obj *o) {
   Unk0062c450Target *t = o->target;
   if (t != 0 &&
@@ -555,7 +537,6 @@ struct Unk0062c4c0Obj {
 };
 i32 Unk5a7b30(struct Unk5a7b30Obj *obj);
 
-// FUNCTION: LEGOBATMAN 0x0062c4c0
 Unk0062c4c0Target *FUN_0062c4c0(Unk0062c4c0Obj *o) {
   Unk0062c4c0Target *t = o->target;
   if (t != 0 &&
@@ -576,7 +557,6 @@ Unk0062c4c0Target *FUN_0062c4c0(Unk0062c4c0Obj *o) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0062c540
 Unk0062c540Target *FUN_0062c540(Unk0062c540Obj *o) {
   Unk0062c540Target *t = o->target;
   if (t != 0 &&
@@ -596,7 +576,6 @@ Unk0062c540Target *FUN_0062c540(Unk0062c540Obj *o) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0062c5b0
 i32 Unk_0062c5b0(char *obj) {
   if (*(i32 *)(obj + 0xb64) != 0 &&
       ((Unk_0062c5b0Entry *)g_unk0062c340Table)[*(u8 *)(obj + 0xb82)].v[0] ==
@@ -606,7 +585,6 @@ i32 Unk_0062c5b0(char *obj) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0062c5e0
 static char *FUN_0062c5e0(char *obj) {
   if (*(i32 *)(obj + 0xb64) != 0) {
     switch (
@@ -653,7 +631,6 @@ extern "C" i32 NewRayCastScaleYMask(nuvec_s *a, nuvec_s *b, f32 x, f32 y, i32 z,
                                     u32 mask);
 extern "C" i32 TerrainPlatId(void);
 
-// FUNCTION: LEGOBATMAN 0x0062c690
 static int FUN_0062c690(int target, int idx, char *obj) {
   f32 scale = 1.0f;
   i32 plat = -1;
@@ -714,7 +691,6 @@ static int FUN_0062c690(int target, int idx, char *obj) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0062c810
 int FUN_0062c810(Unk0062bf60Obj *o) {
   if (o->target != 0) {
     switch (((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0]) {
@@ -739,7 +715,6 @@ int FUN_0062c810(Unk0062bf60Obj *o) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0062c880
 void FUN_0062c880(char *obj, int a, int b) {
   if (a != 0 && *(int *)(obj + 0xb68) == 0) {
     if ((((Unk_0062c5b0Entry *)g_unk0062c340Table)[b].v[1] & 8) &&
@@ -815,12 +790,9 @@ extern f32 AreaPickupScale;
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 extern char *g_unk00a95800;
-// GLOBAL: LEGOBATMAN 0x0095eb6c
 extern char *txt_UNKNOWN;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
-// FUNCTION: LEGOBATMAN 0x0062c8e0
 void FUN_0062c8e0(char *arg) {
   Unk62c8e0Obj *o = (Unk62c8e0Obj *)arg;
   f32 t;

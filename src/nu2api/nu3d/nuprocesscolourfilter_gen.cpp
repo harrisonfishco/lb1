@@ -12,26 +12,20 @@
 #include "nupostfilter_gen_unk.h"
 #include "pc/pcdevice_unk.h"
 
-// GLOBAL: LEGOBATMAN 0x029dcc24
 extern i32 g_unk029dcc24;
-// GLOBAL: LEGOBATMAN 0x00b09808
 extern i32 PCDeviceSamplerInvalidation[][2];
 
-// FUNCTION: LEGOBATMAN 0x00701e40
 NuProcessColourFilterGen::NuProcessColourFilterGen() {
   b14 = false;
   texture = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00701e60
 void NuProcessColourFilterGen::initResources() {}
 
-// FUNCTION: LEGOBATMAN 0x00701e70
 void NuProcessColourFilterGen::destroyResources() {}
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 f32 NuFloorF(f32 f);
-// FUNCTION: LEGOBATMAN 0x00701e80
 u8 *__stdcall NuProcessColourBuildGradient(i32 width, i32 height) {
   u8 *buf = (u8 *)NuMemAllocFn(
       width * height * 4,
@@ -55,15 +49,10 @@ u8 *__stdcall NuProcessColourBuildGradient(i32 width, i32 height) {
   return buf;
 }
 
-// SYNTHETIC: LEGOBATMAN 0x00729ad0 NuProcessColourFilterGen::`scalar deleting destructor'
-
-// FUNCTION: LEGOBATMAN 0x00701fe0
 void NuProcessColourFilterGen::initTextureResources(i32 width, i32 height) {}
 
-// FUNCTION: LEGOBATMAN 0x00701ff0
 void NuProcessColourFilterGen::destroyTextureResources() {}
 
-// FUNCTION: LEGOBATMAN 0x00702000
 void NuProcessColourFilterGen::render() {
   UnkGraphicsRenderTexture *scene =
       (UnkGraphicsRenderTexture *)((PCEffectTexView *)

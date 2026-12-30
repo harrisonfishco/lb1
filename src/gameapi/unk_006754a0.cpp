@@ -23,7 +23,6 @@
 #include <stdio.h>
 #include <string.h>
 
-// FUNCTION: LEGOBATMAN 0x006754a0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 NUFPAR *NuFParCreate(char *file);
@@ -44,10 +43,8 @@ typedef struct CHARPIVOT_s {
   u16 pad;
 } CHARPIVOT;
 
-// GLOBAL: LEGOBATMAN 0x00ad2a54
 static CHARPIVOT *CharPivot;
 
-// FUNCTION: LEGOBATMAN 0x006754c0
 void CharPivot_Init(char *file, VARIPTR *buf) {
   i32 count = 0;
   CharPivot = 0;
@@ -100,7 +97,6 @@ extern "C" void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 extern f32 FRAMETIME;
 
-// FUNCTION: LEGOBATMAN 0x006756d0
 static void Unk_006756d0(char *obj, NUVEC *in, NUVEC *out) {
   NUVEC a;
   NUVEC b;
@@ -135,7 +131,6 @@ struct Unk6757a0Data {
   char pad0[0x24];
   Unk6757a0Ctx *ctx;
 };
-// FUNCTION: LEGOBATMAN 0x006757a0
 void FUN_006757a0(struct GameObject_s *object, NUVEC *out) {
   char *obj = (char *)object;
   NUVEC a;
@@ -234,7 +229,6 @@ void FUN_006757a0(struct GameObject_s *object, NUVEC *out) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00675ab0
 int FUN_00675ab0(GameObject_s *obj, void **out, int *flags, f32 *vals,
                  int count) {
   int n = 0;
@@ -261,19 +255,12 @@ int FUN_00675ab0(GameObject_s *obj, void **out, int *flags, f32 *vals,
 }
 
 struct Obj0065cc10;
-// GLOBAL: LEGOBATMAN 0x009605a8
 extern i32 g_unk009605a8;
-// GLOBAL: LEGOBATMAN 0x009605ac
 extern i32 g_unk009605ac;
-// GLOBAL: LEGOBATMAN 0x00960574
 extern i32 g_unk00960574;
-// GLOBAL: LEGOBATMAN 0x00960528
 extern i32 LEGOCONTEXT_SPECIALMOVE;
-// GLOBAL: LEGOBATMAN 0x0093648c
 extern u16 id_PENGUIN_UBOAT;
-// GLOBAL: LEGOBATMAN 0x00aca588
 extern i32 g_unk00aca588;
-// GLOBAL: LEGOBATMAN 0x009623b4
 extern u32 g_unk009623b4;
 extern "C" f32 NuVecNorm(NUVEC *out, NUVEC *v);
 i32 ClimbType_Allowed(void *obj, u32 type);
@@ -291,7 +278,6 @@ void PushAway(NUVEC *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
 // object, the grabbed item, the linked object's hit points) and pushes the
 // object away from each one with a ray cast.
 struct GameObject_s;
-// FUNCTION: LEGOBATMAN 0x00675b60
 void FUN_00675b60(GameObject_s *obj_, i32 a2, i32 a3, i32 a4) {
   char *obj = (char *)obj_;
   f32 vals[8] = {0, 0, 0, 0, 0, 0, 0, 0};

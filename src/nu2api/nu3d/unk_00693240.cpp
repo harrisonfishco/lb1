@@ -20,39 +20,32 @@ struct Unk693340Filter {
   i32 b; // 0x1c
 };
 
-// FUNCTION: LEGOBATMAN 0x00693240
 inline bool PC_SHADER_MATERIAL_FILTER::HasVertexRaw() const {
   return (desc->vertex_flags >> 18) & 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00693250
 inline bool PC_SHADER_MATERIAL_FILTER::HasVertexSkin() const {
   u32 f = desc->vertex_flags;
   return (f & 0x30000) != 0 && (f & 0x400000) == 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00693270
 inline bool PC_SHADER_MATERIAL_FILTER::HasVertexSkinAlt() const {
   u32 f = desc->vertex_flags;
   return (f & 0x30000) != 0 && (f & 0x400000) != 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00693290
 inline bool PC_SHADER_MATERIAL_FILTER::HasVertexGroup() const {
   return (desc->vertex_flags >> 19) & 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006932a0
 inline bool PC_SHADER_MATERIAL_FILTER::HasWaterCoefAmplitude() const {
   return (desc->vertex_flags >> 24) & 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006932b0
 i32 PC_SHADER_MATERIAL_FILTER::Unk_006932b0() {
   return (desc->lighting_flags & 0xf) != 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006932d0
 i32 PC_SHADER_MATERIAL_FILTER::HasShadowSetLayer(i32 layer) {
   if (layer == 0)
     return desc->lighting_flags & 1;
@@ -65,22 +58,18 @@ struct Unk006932f0Obj {
   i32 Unk006932f0() const;
 };
 
-// FUNCTION: LEGOBATMAN 0x006932f0
 i32 Unk006932f0Obj::Unk006932f0() const { return byte10 == 0; }
 
-// FUNCTION: LEGOBATMAN 0x00693300
 inline bool PC_SHADER_MATERIAL_FILTER::HasVertexPlant() const {
   return (desc->vertex_flags >> 25) & 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00693310
 inline u8 PC_SHADER_MATERIAL_FILTER::HasPrelightFx() const {
   return variant10 != 0 || variant16 != 0 ? 0 : desc->layer.prelight_fx;
 }
 
 extern i32 PCDeviceHardwareVertexProcessingPC;
 
-// FUNCTION: LEGOBATMAN 0x00693330
 i32 FUN_00693330(void) { return PCDeviceHardwareVertexProcessingPC; }
 
 struct Unk693340Desc {
@@ -95,7 +84,6 @@ struct Unk693340Mtl {
   u8 f26e;
 };
 
-// FUNCTION: LEGOBATMAN 0x00693340
 void ShaderMtlDescFilter::Init(nushadermtldesc_s const *desc_,
                                numtl_s const *mtl_, i32 a, i32 b) {
   if (0) {
@@ -179,7 +167,6 @@ void ShaderMtlDescFilter::Init(nushadermtldesc_s const *desc_,
 }
 
 // from saga-pc nu2api/nushadermanager_gen.cpp
-// FUNCTION: LEGOBATMAN 0x006934a0
 bool PC_SHADER_MATERIAL_FILTER::UnfilteredHasLayer(i32 layer) {
   switch (layer) {
   case 0:
@@ -216,7 +203,6 @@ struct LayerCheck {
   bool Check(i32 idx);
 };
 
-// FUNCTION: LEGOBATMAN 0x00693520
 bool LayerCheck::Check(i32 idx) {
   if (idx == 0 || f8 > 1) {
     if (b10 == 0 || (owner->flags1b4 & 0xf) != 0) {

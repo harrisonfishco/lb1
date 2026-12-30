@@ -29,27 +29,22 @@
 
 /* A complete description of Ogg framing exists in docs/framing.html */
 
-// FUNCTION: LEGOBATMAN 0x0053ed90
 int ogg_page_version(ogg_page *og){
   return((int)(og->header[4]));
 }
 
-// FUNCTION: LEGOBATMAN 0x0053eda0
 int ogg_page_continued(ogg_page *og){
   return((int)(og->header[5]&0x01));
 }
 
-// FUNCTION: LEGOBATMAN 0x0053edb0
 int ogg_page_bos(ogg_page *og){
   return((int)(og->header[5]&0x02));
 }
 
-// FUNCTION: LEGOBATMAN 0x0053edc0
 int ogg_page_eos(ogg_page *og){
   return((int)(og->header[5]&0x04));
 }
 
-// FUNCTION: LEGOBATMAN 0x0053edd0
 ogg_int64_t ogg_page_granulepos(ogg_page *og){
   unsigned char *page=og->header;
   ogg_int64_t granulepos=page[13]&(0xff);
@@ -63,7 +58,6 @@ ogg_int64_t ogg_page_granulepos(ogg_page *og){
   return(granulepos);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053ee60
 int ogg_page_serialno(ogg_page *og){
   return(og->header[14] |
 	 (og->header[15]<<8) |
@@ -71,7 +65,6 @@ int ogg_page_serialno(ogg_page *og){
 	 (og->header[17]<<24));
 }
  
-// FUNCTION: LEGOBATMAN 0x0053ee90
 long ogg_page_pageno(ogg_page *og){
   return(og->header[18] |
 	 (og->header[19]<<8) |
@@ -98,7 +91,6 @@ more page packet), the return will be:
   ogg_page_continued(page) !=0
 */
 
-// FUNCTION: LEGOBATMAN 0x0053eec0
 int ogg_page_packets(ogg_page *og){
   int i,n=og->header[26],count=0;
   for(i=0;i<n;i++)
@@ -196,7 +188,6 @@ static const ogg_uint32_t crc_lookup[256]={
 
 /* init the encode/decode logical stream state */
 
-// FUNCTION: LEGOBATMAN 0x0053eef0
 int ogg_stream_init(ogg_stream_state *os,int serialno){
   if(os){
     memset(os,0,sizeof(*os));
@@ -215,7 +206,6 @@ int ogg_stream_init(ogg_stream_state *os,int serialno){
 } 
 
 /* _clear does not free os, only the non-flat storage within */
-// FUNCTION: LEGOBATMAN 0x0053ef60
 int ogg_stream_clear(ogg_stream_state *os){
   if(os){
     if(os->body_data)_ogg_free(os->body_data);
@@ -227,7 +217,6 @@ int ogg_stream_clear(ogg_stream_state *os){
   return(0);
 } 
 
-// FUNCTION: LEGOBATMAN 0x0053efb0
 int ogg_stream_destroy(ogg_stream_state *os){
   if(os){
     ogg_stream_clear(os);
@@ -239,7 +228,6 @@ int ogg_stream_destroy(ogg_stream_state *os){
 /* Helpers for ogg_stream_encode; this keeps the structure and
    what's happening fairly clear */
 
-// FUNCTION: LEGOBATMAN 0x0053efd0
 static void _os_body_expand(ogg_stream_state *os,int needed){
   if(os->body_storage<=os->body_fill+needed){
     os->body_storage+=(needed+1024);
@@ -247,7 +235,6 @@ static void _os_body_expand(ogg_stream_state *os,int needed){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0053f000
 static void _os_lacing_expand(ogg_stream_state *os,int needed){
   if(os->lacing_storage<=os->lacing_fill+needed){
     os->lacing_storage+=(needed+32);
@@ -260,7 +247,6 @@ static void _os_lacing_expand(ogg_stream_state *os,int needed){
 /* Direct table CRC; note that this will be faster in the future if we
    perform the checksum silmultaneously with other copies */
 
-// FUNCTION: LEGOBATMAN 0x0053f040
 void ogg_page_checksum_set(ogg_page *og){
   if(og){
     ogg_uint32_t crc_reg=0;
@@ -285,7 +271,6 @@ void ogg_page_checksum_set(ogg_page *og){
 }
 
 /* submit data to the internal buffer of the framing engine */
-// FUNCTION: LEGOBATMAN 0x0053f0f0
 int ogg_stream_packetin(ogg_stream_state *os,ogg_packet *op){
   int lacing_vals=op->bytes/255+1,i;
 
@@ -348,7 +333,6 @@ int ogg_stream_packetin(ogg_stream_state *os,ogg_packet *op){
    (and *not* ogg_stream_flush) unless you specifically need to flush 
    an page regardless of size in the middle of a stream. */
 
-// FUNCTION: LEGOBATMAN 0x0053f280
 int ogg_stream_flush(ogg_stream_state *os,ogg_page *og){
   int i;
   int vals=0;
@@ -463,7 +447,6 @@ int ogg_stream_flush(ogg_stream_state *os,ogg_page *og){
 returned are to static buffers; do not free. The returned buffers are
 good only until the next call (using the same ogg_stream_state) */
 
-// FUNCTION: LEGOBATMAN 0x0053f490
 int ogg_stream_pageout(ogg_stream_state *os, ogg_page *og){
 
   if((os->e_o_s&&os->lacing_fill) ||          /* 'were done, now flush' case */
@@ -478,7 +461,6 @@ int ogg_stream_pageout(ogg_stream_state *os, ogg_page *og){
   return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053f4e0
 int ogg_stream_eos(ogg_stream_state *os){
   return os->e_o_s;
 }
@@ -499,7 +481,6 @@ int ogg_stream_eos(ogg_stream_state *os){
    ogg_stream_state. */
 
 /* initialize the struct to a known state */
-// FUNCTION: LEGOBATMAN 0x0053f4f0
 int ogg_sync_init(ogg_sync_state *oy){
   if(oy){
     memset(oy,0,sizeof(*oy));
@@ -508,7 +489,6 @@ int ogg_sync_init(ogg_sync_state *oy){
 }
 
 /* clear non-flat storage within */
-// FUNCTION: LEGOBATMAN 0x0053f510
 int ogg_sync_clear(ogg_sync_state *oy){
   if(oy){
     if(oy->data)_ogg_free(oy->data);
@@ -517,7 +497,6 @@ int ogg_sync_clear(ogg_sync_state *oy){
   return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053f550
 int ogg_sync_destroy(ogg_sync_state *oy){
   if(oy){
     ogg_sync_clear(oy);
@@ -526,7 +505,6 @@ int ogg_sync_destroy(ogg_sync_state *oy){
   return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053f590
 char *ogg_sync_buffer(ogg_sync_state *oy, long size){
 
   /* first, clear out any space that has been previously returned */
@@ -552,7 +530,6 @@ char *ogg_sync_buffer(ogg_sync_state *oy, long size){
   return((char *)oy->data+oy->fill);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053f610
 int ogg_sync_wrote(ogg_sync_state *oy, long bytes){
   if(oy->fill+bytes>oy->storage)return(-1);
   oy->fill+=bytes;
@@ -569,7 +546,6 @@ int ogg_sync_wrote(ogg_sync_state *oy, long bytes){
    
 */
 
-// FUNCTION: LEGOBATMAN 0x0053f630
 long ogg_sync_pageseek(ogg_sync_state *oy,ogg_page *og){
   unsigned char *page=oy->data+oy->returned;
   unsigned char *next;
@@ -666,7 +642,6 @@ long ogg_sync_pageseek(ogg_sync_state *oy,ogg_page *og){
    Returns pointers into buffered data; invalidated by next call to
    _stream, _clear, _init, or _buffer */
 
-// FUNCTION: LEGOBATMAN 0x0053f890
 int ogg_sync_pageout(ogg_sync_state *oy, ogg_page *og){
 
   /* all we need to do is verify a page at the head of the stream
@@ -698,7 +673,6 @@ int ogg_sync_pageout(ogg_sync_state *oy, ogg_page *og){
 /* add the incoming page to the stream state; we decompose the page
    into packet segments here as well. */
 
-// FUNCTION: LEGOBATMAN 0x0053f8e0
 int ogg_stream_pagein(ogg_stream_state *os, ogg_page *og){
   unsigned char *header=og->header;
   unsigned char *body=og->body;
@@ -826,7 +800,6 @@ int ogg_stream_pagein(ogg_stream_state *os, ogg_page *og){
 }
 
 /* clear things to an initial state.  Good to call, eg, before seeking */
-// FUNCTION: LEGOBATMAN 0x0053fbd0
 int ogg_sync_reset(ogg_sync_state *oy){
   oy->fill=0;
   oy->returned=0;
@@ -836,7 +809,6 @@ int ogg_sync_reset(ogg_sync_state *oy){
   return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053fbf0
 int ogg_stream_reset(ogg_stream_state *os){
   os->body_fill=0;
   os->body_returned=0;
@@ -856,14 +828,12 @@ int ogg_stream_reset(ogg_stream_state *os){
   return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053fc40
 int ogg_stream_reset_serialno(ogg_stream_state *os,int serialno){
   ogg_stream_reset(os);
   os->serialno=serialno;
   return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053fca0
 static int _packetout(ogg_stream_state *os,ogg_packet *op,int adv){
 
   /* The last part of decode. We have the stream broken into packet
@@ -918,17 +888,14 @@ static int _packetout(ogg_stream_state *os,ogg_packet *op,int adv){
   return(1);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053fdb0
 int ogg_stream_packetout(ogg_stream_state *os,ogg_packet *op){
   return _packetout(os,op,1);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053fdd0
 int ogg_stream_packetpeek(ogg_stream_state *os,ogg_packet *op){
   return _packetout(os,op,0);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053fdf0
 void ogg_packet_clear(ogg_packet *op) {
   _ogg_free(op->packet);
   memset(op, 0, sizeof(*op));

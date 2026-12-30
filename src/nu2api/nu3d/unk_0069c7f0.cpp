@@ -15,7 +15,6 @@
 #include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x0069ae20
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #define SHADER_FILTER_LAYER_BIT(filter, bit)                                   \
@@ -25,7 +24,6 @@ struct LayerCheck {
   bool Check(i32 idx);
 };
 
-// FUNCTION: LEGOBATMAN 0x0069ae40
 bool PC_SHADER_MATERIAL_FILTER::LacksVariantAndLayerFlag12() const {
   i32 flagged =
       variant10 != 0 || variant16 != 0 || (desc->layer_flags & 0x1000) != 0;
@@ -65,7 +63,6 @@ public:
                            PreInterpretor &interp);
 };
 
-// FUNCTION: LEGOBATMAN 0x0069ae80
 bool ShaderBuilderGen::compileInto(const char *src, i32 len) {
   parsed_source = loadShaderGraphFromString(src, len, &source_buffer, 0x10400,
                                             &parser_memory);
@@ -74,7 +71,6 @@ bool ShaderBuilderGen::compileInto(const char *src, i32 len) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_compiler.cpp
-// FUNCTION: LEGOBATMAN 0x0069aec0
 ShaderParserNode *
 ShaderBuilderGen::ParseFile(const char *filename,
                             ShaderCompilerBufferAllocator *input, i32 offset,
@@ -122,7 +118,6 @@ ShaderBuilderGen::ParseFile(const char *filename,
 
 // The filter overload, called non-virtually from HLSLShaderBuilder's
 // (0x69c830): describes the material to the shader preprocessor.
-// FUNCTION: LEGOBATMAN 0x0069b0a0
 void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter_,
                                    PreInterpretor &interp) {
   PC_SHADER_MATERIAL_FILTER *filter = (PC_SHADER_MATERIAL_FILTER *)filter_;
@@ -562,7 +557,6 @@ void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter_,
   interp.addSymbol("SKIN_WORLD", NULL, false);
 }
 
-// FUNCTION: LEGOBATMAN 0x0069c710
 bool ShaderBuilderGen::LoadFile(const char *name) {
   parsed_source = ParseFile(name, &source_buffer, 0x10400, &parser_memory);
   return parsed_source != NULL;
@@ -601,7 +595,6 @@ extern "C" i32 __stdcall D3DXCreateEffectCompiler(const char *src, u32 len,
                                                   ShaderCompiler **compiler,
                                                   ShaderBlob **errors);
 
-// FUNCTION: LEGOBATMAN 0x0069c750
 i32 __stdcall ShaderBlob_Compile(const char *src, i32 len, void *dest,
                                  i32 unused) {
   ShaderBlob *blob;
@@ -617,14 +610,12 @@ i32 __stdcall ShaderBlob_Compile(const char *src, i32 len, void *dest,
   return size;
 }
 
-// FUNCTION: LEGOBATMAN 0x0069c7f0
 void HLSLShaderBuilder::buildHeader(nushadermtldesc_s const *desc,
                                     PreInterpretor &interp) {
   ShaderMtlDescFilter filter(desc, 0, 0, 0);
   buildHeader(&filter, interp);
 }
 
-// FUNCTION: LEGOBATMAN 0x0069c830
 void HLSLShaderBuilder::buildHeader(ShaderMtlDescFilter const *filter,
                                     PreInterpretor &interp) {
   ShaderBuilderGen::buildHeader(filter, interp);

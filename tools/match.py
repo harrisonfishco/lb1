@@ -1,26 +1,25 @@
 #!/usr/bin/env python3
-"""Compile annotated source and compare each function's bytes with the original.
+"""Compile src/ and compare each function's bytes with the original.
 
     tools/match.py [-v] [ADDR|NAME ...] [src/path/file.cpp ...]
     (a diff's listing cuts long runs of identical instructions; -v prints all)
     (ADDR with or without 0x; NAME = function name. Colour unless piped or NO_COLOR.)
 
-Scans src/**/*.c, *.cpp for reccmp-style annotations:
+config/symbols.csv says which address each function has:
 
-    // FUNCTION: LEGOBATMAN 0x0058b6d0
-    int SetValue(int v) { ... }
+    0x0058b6d0,?SetUnk0095e230@@YAHH@Z,16,,gameapi/unk_0058b6d0.cpp
 
 Each TU is compiled with the VC8 flag set (cflags() below) under wibo into
 build/, on all cores, and reused until something it was built from changes
-(compile_tu). The function is located in the .obj by demangled name, its bytes
-are compared against orig/LEGOBatman.exe at the annotated address, with the 4
+(compile_tu). The function is located in the .obj by its symbol, its bytes
+are compared against orig/LEGOBatman.exe at that address, with the 4
 bytes at every relocation masked (the .obj does not know final addresses). What the
 mask hides is then checked for each function whose bytes match
 (tools/reloccheck.py): a wrong global or callee is a DIFF too. That needs the
 object of every file, so it is left out, and said so, until a full run built them.
 Exit code is the number of mismatching functions.
 
-Two exes are matched: Steam's, whose addresses the annotations use, and GOG's,
+Two exes are matched: Steam's, whose addresses config/symbols.csv has, and GOG's,
 read through tools/gog.py and compiled for with /DLB1_GOG into build/gog/.
 tools/builds.py says which one is meant.
 """

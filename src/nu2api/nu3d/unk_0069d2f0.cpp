@@ -3,5 +3,4 @@
 
 #include "../numath/nuinline_unk.h"
 
-// FUNCTION: LEGOBATMAN 0x0069d2f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);

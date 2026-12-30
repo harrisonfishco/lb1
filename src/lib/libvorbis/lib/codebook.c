@@ -30,7 +30,6 @@
 
 /* packs the given codebook into the bitstream **************************/
 
-// FUNCTION: LEGOBATMAN 0x00549340
 int vorbis_staticbook_pack(const static_codebook *c,oggpack_buffer *opb){
   long i,j;
   int ordered=0;
@@ -150,7 +149,6 @@ int vorbis_staticbook_pack(const static_codebook *c,oggpack_buffer *opb){
 
 /* unpacks a codebook from the packet buffer into the codebook struct,
    readies the codebook auxiliary structures for decode *************/
-// FUNCTION: LEGOBATMAN 0x005495a0
 int vorbis_staticbook_unpack(oggpack_buffer *opb,static_codebook *s){
   long i,j;
   memset(s,0,sizeof(*s));
@@ -259,7 +257,6 @@ int vorbis_staticbook_unpack(oggpack_buffer *opb,static_codebook *s){
 }
 
 /* returns the number of bits ************************************************/
-// FUNCTION: LEGOBATMAN 0x005497f0
 int vorbis_book_encode(codebook *book, int a, oggpack_buffer *b){
   if(a<0 || a>=book->c->entries)return(0);
   oggpack_write(b,book->codelist[a],book->c->lengthlist[a]);
@@ -281,7 +278,6 @@ infrastructure on the encode side (decode side is specced and simpler) */
 
 /* floor0 LSP (single stage, non interleaved, nearest match) */
 /* returns entry number and *modifies a* to the quantization value *****/
-// FUNCTION: LEGOBATMAN 0x00549840
 int vorbis_book_errorv(codebook *book,float *a){
   int dim=book->dim,k;
   int best=_best(book,a,1);
@@ -291,7 +287,6 @@ int vorbis_book_errorv(codebook *book,float *a){
 }
 
 /* returns the number of bits and *modifies a* to the quantization value *****/
-// FUNCTION: LEGOBATMAN 0x005498f0
 int vorbis_book_encodev(codebook *book,int best,float *a,oggpack_buffer *b){
   int k,dim=book->dim;
   for(k=0;k<dim;k++)
@@ -307,7 +302,6 @@ int vorbis_book_encodev(codebook *book,int best,float *a,oggpack_buffer *b){
    be.  The first-stage decode table catches most words so that
    bitreverse is not in the main execution path. */
 
-// FUNCTION: LEGOBATMAN 0x005499c0
 static ogg_uint32_t bitreverse(ogg_uint32_t x){
   x=    ((x>>16)&0x0000ffff) | ((x<<16)&0xffff0000);
   x=    ((x>> 8)&0x00ff00ff) | ((x<< 8)&0xff00ff00);
@@ -316,7 +310,6 @@ static ogg_uint32_t bitreverse(ogg_uint32_t x){
   return((x>> 1)&0x55555555) | ((x<< 1)&0xaaaaaaaa);
 }
 
-// FUNCTION: LEGOBATMAN 0x00549a20
 STIN long decode_packed_entry_number(codebook *book, oggpack_buffer *b){
   int  read=book->dec_maxlength;
   long lo,hi;
@@ -379,7 +372,6 @@ STIN long decode_packed_entry_number(codebook *book, oggpack_buffer *b){
    addmul==2 -> multiplicitive */
 
 /* returns the [original, not compacted] entry number or -1 on eof *********/
-// FUNCTION: LEGOBATMAN 0x00549b30
 long vorbis_book_decode(codebook *book, oggpack_buffer *b){
   if(book->used_entries>0){
     long packed_entry=decode_packed_entry_number(book,b);
@@ -392,7 +384,6 @@ long vorbis_book_decode(codebook *book, oggpack_buffer *b){
 }
 
 /* returns 0 on OK or -1 on eof *************************************/
-// FUNCTION: LEGOBATMAN 0x00549b60
 long vorbis_book_decodevs_add(codebook *book,float *a,oggpack_buffer *b,int n){
   if(book->used_entries>0){
     int step=n/book->dim;
@@ -412,7 +403,6 @@ long vorbis_book_decodevs_add(codebook *book,float *a,oggpack_buffer *b,int n){
   return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x00549cd0
 long vorbis_book_decodev_add(codebook *book,float *a,oggpack_buffer *b,int n){
   if(book->used_entries>0){
     int i,j,entry;
@@ -458,7 +448,6 @@ long vorbis_book_decodev_add(codebook *book,float *a,oggpack_buffer *b,int n){
   return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x00549e40
 long vorbis_book_decodev_set(codebook *book,float *a,oggpack_buffer *b,int n){
   if(book->used_entries>0){
     int i,j,entry;
@@ -482,7 +471,6 @@ long vorbis_book_decodev_set(codebook *book,float *a,oggpack_buffer *b,int n){
   return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x00549ee0
 long vorbis_book_decodevv_add(codebook *book,float **a,long offset,int ch,
 			      oggpack_buffer *b,int n){
 

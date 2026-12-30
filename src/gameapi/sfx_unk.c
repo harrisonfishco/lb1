@@ -114,57 +114,42 @@ typedef struct DebCollEntry {
   i32 flags;
 } DebCollEntry;
 
-// GLOBAL: LEGOBATMAN 0x00a28c98
 extern i32 DebrisArenaInitialized;
-// GLOBAL: LEGOBATMAN 0x00a28cb0
 extern i32 maxdebkeys;
-// GLOBAL: LEGOBATMAN 0x00a28cb8
 extern DEBRIS_INFO **debtab;
 typedef struct DebScale DebScale;
-// GLOBAL: LEGOBATMAN 0x00a28cc8
 extern DebScale *debscale;
-// GLOBAL: LEGOBATMAN 0x0095ded4
 extern i32 EDPP_SCALE_TYPES;
-// GLOBAL: LEGOBATMAN 0x0095da90
 extern DEBRIS_INFO DebrisNullEffect;
-// GLOBAL: LEGOBATMAN 0x00a29558
 extern i32 edpp_types_used;
 typedef struct DdMaterial DdMaterial;
-// GLOBAL: LEGOBATMAN 0x009f79c0
 extern DdMaterial *DebMat[];
-// GLOBAL: LEGOBATMAN 0x00a28c6c
 extern i32 debris_suspended;
-// GLOBAL: LEGOBATMAN 0x00a0f880
 extern NUMTX xzfacingmtx;
 
 void NuRegisterEndFrameCallBackFn(void (*callback)(void));
 
 // from saga legoapi/audio/sfx.cpp
-// FUNCTION: LEGOBATMAN 0x005797f0
 void PlaySfxById(i32 sfx_id, struct nuvec_s *position) {
   PlaySfxByIdEx(sfx_id, position, 1.0f, 1.0f);
 }
 
 // PlaySfxByIdEx with pitch 1 (Mac PlaySfxByIdAndSetVolume)
-// FUNCTION: LEGOBATMAN 0x00579810
 void PlaySfxByIdAndSetVolume(i32 sfx_id, struct nuvec_s *position, f32 volume) {
   PlaySfxByIdEx(sfx_id, position, volume, 1.0f);
 }
 
 // PlaySfxByIdEx with volume 1 (Mac PlaySfxByIdAndSetPitch)
-// FUNCTION: LEGOBATMAN 0x00579840
 void PlaySfxByIdAndSetPitch(i32 sfx_id, struct nuvec_s *position, f32 pitch) {
   PlaySfxByIdEx(sfx_id, position, 1.0f, pitch);
 }
 
-// FUNCTION: LEGOBATMAN 0x00579870
 void PlaySfxByIdAndSetVolumeAndPitch(i32 sfx_id, struct nuvec_s *position,
                                      f32 volume, f32 pitch) {
   PlaySfxByIdEx(sfx_id, position, volume, pitch);
 }
 
 // from saga legoapi/audio/sfx.cpp
-// FUNCTION: LEGOBATMAN 0x005798a0
 void PlaySfx(char *name, struct nuvec_s *position) {
   i32 sfx_id = GetSfxId(name);
   if (sfx_id != -1) {
@@ -172,7 +157,6 @@ void PlaySfx(char *name, struct nuvec_s *position) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005798d0
 // from saga-pc gameapi/gameliball.cpp
 SpPart *GenDebIndexSpheroid(SpKey *key, SpEff *effect, float time) {
   i32 trail;
@@ -255,7 +239,6 @@ SpPart *GenDebIndexSpheroid(SpKey *key, SpEff *effect, float time) {
   return particle;
 }
 
-// FUNCTION: LEGOBATMAN 0x00579bf0
 DEBRISPARTICLE *GenDebIndexBounceY(DEBRISKEY *key, DEBRIS_INFO *effect,
                                    float time) {
   struct debris_particle_chunk_s *chunk;
@@ -350,7 +333,6 @@ DEBRISPARTICLE *GenDebIndexBounceY(DEBRISKEY *key, DEBRIS_INFO *effect,
   return particle;
 }
 
-// FUNCTION: LEGOBATMAN 0x0057a000
 DEBRISPARTICLE *GenDebIndexBounceXZ(DEBRISKEY *key, DEBRIS_INFO *effect,
                                     float time) {
   NUVEC normal = {1.0f, 0.0f, 0.0f};
@@ -468,7 +450,6 @@ DEBRISPARTICLE *GenDebIndexBounceXZ(DEBRISKEY *key, DEBRIS_INFO *effect,
 void NuMtxSetIdentity(NUMTX *m);
 void NuMtxRotateX(NUMTX *m, i32 a);
 
-// FUNCTION: LEGOBATMAN 0x0057a450
 void DebrisSetup2(VARIPTR *buffer, VARIPTR buffer_end, VARIPTR *trash_buffer,
                   VARIPTR trash_end, char *texture_name, i32 chunk_count,
                   i32 glass_chunk_count, i32 key_count, i32 effect_count) {
@@ -633,20 +614,16 @@ void DebrisSetup2(VARIPTR *buffer, VARIPTR buffer_end, VARIPTR *trash_buffer,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOBATMAN 0x0057af30
 void DebrisSetup(VARIPTR *buffer, VARIPTR buffer_end, char *texture_name,
                  i32 chunk_count, i32 key_count, i32 effect_count) {
   DebrisSetup2(buffer, buffer_end, buffer, buffer_end, texture_name,
                chunk_count, 0x20, key_count, effect_count);
 }
 
-// GLOBAL: LEGOBATMAN 0x00a28c78
 extern f32 globaltime;
-// GLOBAL: LEGOBATMAN 0x00a28c7c
 extern f32 panelglobaltime;
 void LinkDmaParticalSets(struct debris_particle_chunk_s **chunks, i32 count);
 
-// FUNCTION: LEGOBATMAN 0x0057af60
 void DebReAlloc2(DEBRISKEY *key) {
   DEBRIS_INFO *effect = debtab[key->effect_index];
   i32 extra = key->previous_allocated_chunk_count - key->allocated_chunk_count;
@@ -823,7 +800,6 @@ void DebReAlloc2(DEBRISKEY *key) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0057b880
 void DebReAlloc(DEBRISKEY *key, i32 particle_count) {
   DEBRIS_INFO *effect = debtab[key->effect_index];
   key->previous_particle_count = (i16)particle_count;
@@ -846,10 +822,8 @@ void DebReAlloc(DEBRISKEY *key, i32 particle_count) {
 
 __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
 void RemoveAnyChunkControls(struct debris_particle_chunk_s *chunk);
-// GLOBAL: LEGOBATMAN 0x00a28cc4
 extern DEBRISKEY *debris_keystack;
 
-// FUNCTION: LEGOBATMAN 0x0057b940
 void DebFree(i32 *handle) {
   DEBRIS_INFO *effect;
   i32 i;
@@ -967,7 +941,6 @@ void DebFree(i32 *handle) {
   *handle = -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0057be20
 void DebFreeInstantly(i32 *handle) {
   DEBRIS_INFO *effect;
   i32 i;
@@ -1006,13 +979,11 @@ void DebFreeInstantly(i32 *handle) {
   *handle = -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0057bf70
 void DebrisKeyFree(DEBRISKEY *key) {
   i32 handle = key->allocation_index;
   DebFree(&handle);
 }
 
-// FUNCTION: LEGOBATMAN 0x0057bf90
 void DebFreeAllCreatedEffects(void) {
   i32 i;
   for (i = 0; i < maxdebkeys; ++i) {
@@ -1025,7 +996,6 @@ void DebFreeAllCreatedEffects(void) {
 }
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOBATMAN 0x0057bff0
 void DebFreeAllPanelEffects(void) {
   i32 j;
   for (j = 0; j < maxdebkeys; ++j) {
@@ -1037,7 +1007,6 @@ void DebFreeAllPanelEffects(void) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0057c050
 void DebrisOrientation(i32 index, i16 rot_z, i16 rot_y) {
   if (index != -1) {
     NuMtxCopyInline(((SfxMtxEntry *)debkeydata)[index].mtx,
@@ -1048,7 +1017,6 @@ void DebrisOrientation(i32 index, i16 rot_z, i16 rot_y) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0057c0b0
 void DebrisEmitterOrientation(i32 index, i16 rot_z, i16 rot_y, i16 rot_x) {
   if (index != -1) {
     NuMtxCopyInline((f32 *)((u8 *)&((SfxMtxEntry *)debkeydata)[index] + 0x80),
@@ -1063,7 +1031,6 @@ void DebrisEmitterOrientation(i32 index, i16 rot_z, i16 rot_y, i16 rot_x) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0057c130
 void DebrisSetFacing(i32 index, u8 val, i16 rot_x, i16 rot_y) {
   if (index != -1) {
     *((u8 *)&((SfxMtxEntry *)debkeydata)[index] + 0x2fa) = val;
@@ -1082,7 +1049,6 @@ typedef struct DebScale {
 
 extern void Unk_00557d00(const char *fmt, ...);
 
-// FUNCTION: LEGOBATMAN 0x0057c1a0
 i32 CreateScaledEffect(i32 effect_index, f32 requested_scale) {
   i32 i;
   i32 result;
@@ -1201,7 +1167,6 @@ i32 CreateScaledEffect(i32 effect_index, f32 requested_scale) {
   return result;
 }
 
-// FUNCTION: LEGOBATMAN 0x0057c640
 i32 FUN_0057c640(i32 effect_index, i32 r, i32 g, i32 b) {
   i32 result;
   i32 i;
@@ -1264,9 +1229,7 @@ i32 FUN_0057c640(i32 effect_index, i32 r, i32 g, i32 b) {
   return result;
 }
 
-// GLOBAL: LEGOBATMAN 0x0095deb8
 extern i32 update_debris_enabled;
-// GLOBAL: LEGOBATMAN 0x009696f0
 typedef struct numtx_s numtx_s;
 extern struct numtx_s numtx_identity;
 f32 CameraEmitterDistance(NUVEC *position);
@@ -1280,7 +1243,6 @@ DEBRISPARTICLE *GenDebIndexBounceY(DEBRISKEY *key, DEBRIS_INFO *effect,
                                    float time);
 DEBRISPARTICLE *GenDebIndexBounceXZ(DEBRISKEY *key, DEBRIS_INFO *effect,
                                     float time);
-// GLOBAL: LEGOBATMAN 0x0095deec
 extern DEBRISGENERATOR g_gensorttab_95deec[13];
 extern DEBRISMOMENTUMADJUSTER g_gencodetab_95df20[7];
 
@@ -1290,7 +1252,6 @@ extern DEBRISMOMENTUMADJUSTER g_gencodetab_95df20[7];
     return;                                                                    \
   }
 
-// FUNCTION: LEGOBATMAN 0x0057c890
 void AddVariableShotDebrisEffectTimed5(i32 effect_index, NUVEC *position,
                                        NUVEC *momentum, NUVEC *position_delta,
                                        i32 count, f32 duration,
@@ -1590,7 +1551,6 @@ void AddVariableShotDebrisEffectTimed5(i32 effect_index, NUVEC *position,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOBATMAN 0x0057d450
 void AddVariableShotDebrisEffectMtx4(i32 effect, NUVEC *position,
                                      NUVEC *momentum, i32 count,
                                      NUMTX *emitter_orientation,
@@ -1611,7 +1571,6 @@ typedef struct DebrisTabEntry {
   i8 particle_type;
 } DebrisTabEntry;
 
-// FUNCTION: LEGOBATMAN 0x0057d4a0
 void AddVariableShotDebrisEffectTimed3(i32 effect, NUVEC *position,
                                        NUVEC *momentum, i32 count, f32 time,
                                        NUMTX *emitter_orientation,
@@ -1639,7 +1598,6 @@ void AddVariableShotDebrisEffectTimed3(i32 effect, NUVEC *position,
                                     particle_orientation, priority, 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x0057d520
 void AddVariableShotDebrisEffectMtx3(i32 effect, NUVEC *position,
                                      NUVEC *momentum, i32 count,
                                      NUMTX *emitter_orientation,
@@ -1668,11 +1626,9 @@ void AddVariableShotDebrisEffectMtx3(i32 effect, NUVEC *position,
 }
 
 typedef struct nuvec_s nuvec_s;
-// GLOBAL: LEGOBATMAN 0x00ad3b60
 extern struct nuvec_s APIObjectZeroMomentumPC;
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOBATMAN 0x0057d5a0
 void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
                                        f32 time, i16 z_rotation, i16 y_rotation,
                                        NUMTX *particle_orientation) {
@@ -1685,7 +1641,6 @@ void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
                                     time, (NUMTX *)m, particle_orientation);
 }
 
-// FUNCTION: LEGOBATMAN 0x0057d600
 void AddVariableShotDebrisEffectRot(i32 effect, NUVEC *position, i32 count,
                                     i16 rot_z, i16 rot_y,
                                     NUMTX *particle_orientation) {
@@ -1699,7 +1654,6 @@ void AddVariableShotDebrisEffectRot(i32 effect, NUVEC *position, i32 count,
 }
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOBATMAN 0x0057d660
 void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count,
                                  i16 z_rotation, i16 y_rotation) {
   f32 m[16];
@@ -1713,7 +1667,6 @@ void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOBATMAN 0x0057d6b0
 i32 AddScaledVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count,
                                       f32 time, i16 z_rotation, i16 y_rotation,
                                       f32 scale) {
@@ -1730,7 +1683,6 @@ void AddVariableShotDebrisEffectTimed3(i32, NUVEC *, NUVEC *, i32, f32, NUMTX *,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOBATMAN 0x0057d700
 i32 AddScaledVariableShotDebrisEffect1(i32 effect, NUVEC *position, i32 count,
                                        f32 time, i16 z_rotation, i16 y_rotation,
                                        NUMTX *orientation, f32 scale) {
@@ -1742,7 +1694,6 @@ i32 AddScaledVariableShotDebrisEffect1(i32 effect, NUVEC *position, i32 count,
   return scaled;
 }
 
-// FUNCTION: LEGOBATMAN 0x0057d750
 i32 AddScaledVariableShotDebrisEffect2(i32 effect, NUVEC *position, i32 count,
                                        f32 time, NUMTX *emitter,
                                        NUMTX *particle, f32 scale) {
@@ -1757,7 +1708,6 @@ i32 AddScaledVariableShotDebrisEffect2(i32 effect, NUVEC *position, i32 count,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOBATMAN 0x0057d7a0
 i32 AddScaledVariableShotDebrisEffect3(i32 effect, NUVEC *position,
                                        NUVEC *momentum, i32 count, f32 time,
                                        NUMTX *emitter_orientation,
@@ -1771,7 +1721,6 @@ i32 AddScaledVariableShotDebrisEffect3(i32 effect, NUVEC *position,
   return scaled;
 }
 
-// FUNCTION: LEGOBATMAN 0x0057d7f0
 i32 AddScaledVariableShotDebrisEffect4(i32 effect, NUVEC *position,
                                        NUVEC *momentum, i32 count, f32 time,
                                        NUMTX *emitter_orientation,
@@ -1788,7 +1737,6 @@ i32 AddScaledVariableShotDebrisEffect4(i32 effect, NUVEC *position,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOBATMAN 0x0057d850
 i32 AddScaledVariableShotDebrisEffect5(i32 effect, NUVEC *position,
                                        NUVEC *momentum, NUVEC *position_delta,
                                        i32 count, f32 time,
@@ -1804,7 +1752,6 @@ i32 AddScaledVariableShotDebrisEffect5(i32 effect, NUVEC *position,
   return scaled;
 }
 
-// FUNCTION: LEGOBATMAN 0x0057d8b0
 void AddDebrisEffect(i32 *handle, i32 effect_index, f32 x, f32 y, f32 z) {
   i32 i;
   DEBRIS_INFO *effect;
@@ -1927,12 +1874,9 @@ void AddDebrisEffect(i32 *handle, i32 effect_index, f32 x, f32 y, f32 z) {
   effecttypes[effect_index].disabled = 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x0095debc
 extern i32 g_unk0095debc;
-// GLOBAL: LEGOBATMAN 0x0095dee0
 extern i32 DebrisSuspendDrawObjectSwitch;
 
-// GLOBAL: LEGOBATMAN 0x0095da90
 DEBRIS_INFO DebrisNullEffect = {"null",
                                 0,
                                 0,
@@ -2014,29 +1958,17 @@ DEBRIS_INFO DebrisNullEffect = {"null",
                                 0.0f,
                                 0.5f,
                                 1.0f};
-// GLOBAL: LEGOBATMAN 0x0095deb8
 i32 update_debris_enabled = 1;
-// GLOBAL: LEGOBATMAN 0x0095debc
 i32 g_unk0095debc = 1;
-// GLOBAL: LEGOBATMAN 0x0095dec0
 f32 g_debrisSetterF32 = 0.016666668f;
-// GLOBAL: LEGOBATMAN 0x0095dec4
 i32 debrischunks = 256;
-// GLOBAL: LEGOBATMAN 0x0095dec8
 i32 debrischunksglass = 32;
-// GLOBAL: LEGOBATMAN 0x0095ded4
 i32 EDPP_SCALE_TYPES = 20;
-// GLOBAL: LEGOBATMAN 0x0095ded8
 i32 EDPP_MAX_DMADEBTYPES = 64;
-// GLOBAL: LEGOBATMAN 0x0095dedc
 i32 debrisseed = 6031769;
-// GLOBAL: LEGOBATMAN 0x0095dee0
 i32 DebrisSuspendDrawObjectSwitch = -1;
-// GLOBAL: LEGOBATMAN 0x0095dee4
 f32 debris_thinning_level = 1.0f;
-// GLOBAL: LEGOBATMAN 0x0095dee8
 i32 debris_detail_level = 4;
-// GLOBAL: LEGOBATMAN 0x0095deec
 DEBRISGENERATOR g_gensorttab_95deec[13] = {
     (DEBRISGENERATOR)GenDebIndex,
     (DEBRISGENERATOR)FUN_0055cbf0,
@@ -2052,7 +1984,6 @@ DEBRISGENERATOR g_gensorttab_95deec[13] = {
     (DEBRISGENERATOR)GenDebIndexImprovedRadial,
     (DEBRISGENERATOR)GenDebIndexRadialStar,
 };
-// GLOBAL: LEGOBATMAN 0x0095df20
 DEBRISMOMENTUMADJUSTER g_gencodetab_95df20[7] = {0,
                                                  FUN_0055cc10,
                                                  GenDebMomAdjFromPosRev,
@@ -2060,49 +1991,26 @@ DEBRISMOMENTUMADJUSTER g_gencodetab_95df20[7] = {0,
                                                  FUN_0055cca0,
                                                  GenDebMomAdjFromPosRevTree,
                                                  GenDebMomAdjFromPosAll};
-// GLOBAL: LEGOBATMAN 0x0095df3c
 i32 g_unk0095df3c = 6;
-// GLOBAL: LEGOBATMAN 0x0095df40
 i32 debris_update_delay = 3;
-// GLOBAL: LEGOBATMAN 0x00968c74
 extern f32 g_unk00968c74;
-// GLOBAL: LEGOBATMAN 0x00a28c6c
 i32 debris_suspended = 0;
-// GLOBAL: LEGOBATMAN 0x00a28c78
 f32 globaltime = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a28c7c
 f32 panelglobaltime = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a28c80
 f32 debris_render_global_time = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a28c84
 f32 debris_render_panel_time = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a28c88
 i32 globalframes = 0;
-// GLOBAL: LEGOBATMAN 0x00a28c8c
 u32 debris_trash_space = 0;
-// GLOBAL: LEGOBATMAN 0x00a28c90
 u32 debris_trash_size = 0;
-// GLOBAL: LEGOBATMAN 0x00a28c94
 i32 debris_setup_called = 0;
-// GLOBAL: LEGOBATMAN 0x00a28c98
 i32 DebrisArenaInitialized = 0;
-// GLOBAL: LEGOBATMAN 0x00a28c9c
 struct nuvec_s *g_cameraEmitterPos = 0;
-// GLOBAL: LEGOBATMAN 0x00a28ca0
 i16 *freedebkeys = 0;
-// GLOBAL: LEGOBATMAN 0x00a28cac
 struct debris_part_header_s **DmaDebTypes = 0;
-// GLOBAL: LEGOBATMAN 0x00a28cb0
 i32 maxdebkeys = 0;
-// GLOBAL: LEGOBATMAN 0x00a28cb4
 i32 debinf_count = 0;
-// GLOBAL: LEGOBATMAN 0x00a28cb8
 DEBRIS_INFO **debtab = 0;
-// GLOBAL: LEGOBATMAN 0x00a28cbc
 DEBRIS_INFO *effecttypes = 0;
-// GLOBAL: LEGOBATMAN 0x00a28cc0
 struct debris_key_s *debkeydata = 0;
-// GLOBAL: LEGOBATMAN 0x00a28cc4
 DEBRISKEY *debris_keystack = 0;
-// GLOBAL: LEGOBATMAN 0x00a28cc8
 DebScale *debscale = 0;

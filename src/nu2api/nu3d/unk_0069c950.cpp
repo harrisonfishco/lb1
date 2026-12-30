@@ -4,10 +4,8 @@
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
 
-// GLOBAL: LEGOBATMAN 0x0099da20
 f32 PCShaderWaterThetaStep = 0.26666668f;
 
-// FUNCTION: LEGOBATMAN 0x0069c950
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct nushaderobjectbase_s {
@@ -18,10 +16,8 @@ struct nushaderobjectbase_s {
 };
 typedef struct nushaderobjectbase_s NUSHADEROBJECTBASE;
 
-// FUNCTION: LEGOBATMAN 0x0069c970
 static void Unk_0069c970(i32 *p) { *p = 0; }
 
-// FUNCTION: LEGOBATMAN 0x0069c980
 void Unk_0069c980(void) {}
 
 struct Unk0069c990Entry {
@@ -33,13 +29,11 @@ struct Unk0069c990Table {
   Unk0069c990Entry entries[1];
 };
 
-// FUNCTION: LEGOBATMAN 0x0069c990
 static i32 Unk_0069c990(Unk0069c990Table *table, i32 i) {
   return table->entries[i].index >= 0;
 }
 
 // from saga nu2api/nu3d/nushaderobjectbase.cpp
-// FUNCTION: LEGOBATMAN 0x0069c9a0
 void NuShaderObjectBaseCreate(NUSHADEROBJECTBASE *shader) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
@@ -53,13 +47,11 @@ void NuShaderObjectBaseCreate(NUSHADEROBJECTBASE *shader) {
 }
 
 // from saga nu2api/nu3d/nushaderobjectbase.cpp
-// FUNCTION: LEGOBATMAN 0x0069c9c0
 void NuShaderObjectBaseDestroy(NUSHADEROBJECTBASE *shader) {
   shader->field1 = 0;
 }
 
 // from saga-pc nu2api/nushaderobjectbase.cpp
-// FUNCTION: LEGOBATMAN 0x0069c9d0
 void NuShaderObjectBaseInit(NUSHADEROBJECTBASE *shader, const u32 *key,
                             i32 index) {
   shader->key = *key;
@@ -78,7 +70,6 @@ struct ShaderObjView0069c9f0 {
   } c;
 };
 
-// FUNCTION: LEGOBATMAN 0x0069c9f0
 void NuShaderObjectBaseUnInit(struct NuShaderObject *s_) {
   ShaderObjView0069c9f0 *s = (ShaderObjView0069c9f0 *)s_;
   s->c.d = 0;
@@ -89,7 +80,6 @@ void NuShaderObjectBaseUnInit(struct NuShaderObject *s_) {
 }
 
 // from saga-pc nu2api/nushaderobjectbase.cpp
-// FUNCTION: LEGOBATMAN 0x0069ca10
 extern "C" void NuShaderObjectBaseSetWaterSpeed(f32 speed) {
   PCShaderWaterThetaStep = (f32)((f64)speed * (f64)0.1f);
 }

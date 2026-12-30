@@ -15,167 +15,86 @@
 #include "timer_unk.h"
 #include <stddef.h>
 
-// GLOBAL: LEGOBATMAN 0x00960d94
 i32 g_unk00960d94 = 1;
-// GLOBAL: LEGOBATMAN 0x00960d98
 i32 g_unk00960d98 = -1;
-// GLOBAL: LEGOBATMAN 0x00960d9c
 i32 PushBlockHintId = -1;
-// GLOBAL: LEGOBATMAN 0x00960da0
 i32 g_unk00960da0 = -1;
-// GLOBAL: LEGOBATMAN 0x00960da4
 i32 g_unk00960da4 = -1;
-// GLOBAL: LEGOBATMAN 0x00960da8
 i32 g_unk00960da8 = -1;
-// GLOBAL: LEGOBATMAN 0x00960dac
 i32 g_unk00960dac = -1;
-// GLOBAL: LEGOBATMAN 0x00960db0
 i32 g_unk00960db0 = -1;
-// GLOBAL: LEGOBATMAN 0x00960db4
 i32 g_unk00960db4 = -1;
-// GLOBAL: LEGOBATMAN 0x00960db8
 i32 LEGOHINT_FREEPLAYTOGGLE = -1;
-// GLOBAL: LEGOBATMAN 0x00960dbc
 i32 g_unk00960dbc = -1;
-// GLOBAL: LEGOBATMAN 0x00960dc0
 i32 g_unk00960dc0 = -1;
-// GLOBAL: LEGOBATMAN 0x00960dc4
 i32 g_unk00960dc4 = -1;
-// GLOBAL: LEGOBATMAN 0x00960dc8
 i32 g_unk00960dc8 = -1;
-// GLOBAL: LEGOBATMAN 0x00960dcc
 i32 g_unk00960dcc = -1;
-// GLOBAL: LEGOBATMAN 0x00960dd0
 i32 g_unk00960dd0 = -1;
-// GLOBAL: LEGOBATMAN 0x00960dd4
 i32 g_unk00960dd4 = -1;
-// GLOBAL: LEGOBATMAN 0x00960dd8
 i32 g_unk00960dd8 = -1;
-// GLOBAL: LEGOBATMAN 0x00960ddc
 i32 g_unk00960ddc = -1; // the zipup hint
-// GLOBAL: LEGOBATMAN 0x00960de0
 i32 g_unk00960de0 = -1;
-// GLOBAL: LEGOBATMAN 0x00960de4
 i32 g_unk00960de4 = -1;
-// GLOBAL: LEGOBATMAN 0x00960de8
 i32 g_unk00960de8 = -1;
-// GLOBAL: LEGOBATMAN 0x00960dec
 i32 g_unk00960dec = -1;
-// GLOBAL: LEGOBATMAN 0x00960df0
 i32 g_unk00960df0 = -1;
-// GLOBAL: LEGOBATMAN 0x00960df4
 i32 g_unk00960df4 = -1;
-// GLOBAL: LEGOBATMAN 0x00960df8
 i32 g_unk00960df8 = -1;
-// GLOBAL: LEGOBATMAN 0x00960dfc
 i32 g_unk00960dfc = -1;
-// GLOBAL: LEGOBATMAN 0x00960e00
 i32 g_unk00960e00 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e04
 i32 g_unk00960e04 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e08
 i32 g_unk00960e08 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e0c
 i32 g_unk00960e0c = -1;
-// GLOBAL: LEGOBATMAN 0x00960e10
 i32 g_unk00960e10 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e14
 i32 g_unk00960e14 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e18
 i32 g_unk00960e18 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e1c
 i32 g_unk00960e1c = -1;
-// GLOBAL: LEGOBATMAN 0x00960e20
 i32 g_unk00960e20 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e24
 i32 g_unk00960e24 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e28
 i32 g_unk00960e28 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e2c
 i32 g_unk00960e2c = -1;
-// GLOBAL: LEGOBATMAN 0x00960e30
 i32 g_unk00960e30 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e34
 i32 g_unk00960e34 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e38
 i32 g_unk00960e38 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e3c
 i32 g_unk00960e3c = -1;
-// GLOBAL: LEGOBATMAN 0x00960e40
 i32 g_unk00960e40 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e44
 i32 g_unk00960e44 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e48
 i32 g_unk00960e48 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e4c
 i32 g_unk00960e4c = -1;
-// GLOBAL: LEGOBATMAN 0x00960e50
 i32 g_unk00960e50 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e54
 i32 g_unk00960e54 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e58
 i32 g_unk00960e58 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e5c
 i32 Unk00960e5c = -1;
-// GLOBAL: LEGOBATMAN 0x00960e60
 i32 g_unk00960e60 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e68
 i32 g_unk00960e68 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e6c
 i32 g_unk00960e6c = -1;
-// GLOBAL: LEGOBATMAN 0x00960e70
 i32 g_unk00960e70 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e74
 i32 g_unk00960e74 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e78
 i32 g_unk00960e78 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e7c
 i32 g_unk00960e7c = -1;
-// GLOBAL: LEGOBATMAN 0x00960e80
 i32 g_unk00960e80 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e84
 i32 g_unk00960e84 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e88
 i32 g_unk00960e88 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e8c
 i32 g_unk00960e8c = -1;
-// GLOBAL: LEGOBATMAN 0x00960e90
 i32 g_unk00960e90 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e94
 i32 g_unk00960e94 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e98
 i32 g_unk00960e98 = -1;
-// GLOBAL: LEGOBATMAN 0x00960e9c
 i32 g_unk00960e9c = -1;
-// GLOBAL: LEGOBATMAN 0x00960ea0
 i32 g_unk00960ea0 = -1;
-// GLOBAL: LEGOBATMAN 0x00960ea4
 i32 g_unk00960ea4 = -1;
-// GLOBAL: LEGOBATMAN 0x00960ea8
 i32 g_unk00960ea8 = -1;
-// GLOBAL: LEGOBATMAN 0x00960eac
 i32 g_unk00960eac = -1;
-// GLOBAL: LEGOBATMAN 0x00960eb0
 i32 g_unk00960eb0 = -1;
-// GLOBAL: LEGOBATMAN 0x00960eb4
 i32 g_unk00960eb4 = -1;
-// GLOBAL: LEGOBATMAN 0x00960eb8
 i32 g_unk00960eb8 = -1;
-// GLOBAL: LEGOBATMAN 0x00960ebc
 i32 g_unk00960ebc = -1;
-// GLOBAL: LEGOBATMAN 0x00960ec0
 i32 g_unk00960ec0 = -1;
-// GLOBAL: LEGOBATMAN 0x00960ec4
 i32 g_unk00960ec4 = -1;
-// GLOBAL: LEGOBATMAN 0x00960ec8
 i32 g_unk00960ec8 = -1;
-// GLOBAL: LEGOBATMAN 0x00960ecc
 i32 g_unk00960ecc = -1;
-// GLOBAL: LEGOBATMAN 0x00960ed0
 i32 g_unk00960ed0 = -1;
-// GLOBAL: LEGOBATMAN 0x00960ed4
 i32 g_unk00960ed4 = -1;
-// GLOBAL: LEGOBATMAN 0x00960ed8
 u8 g_unk00960ed8[62][3] = {
     {255},        {0, 255},      {0, 127, 255}, {127, 0, 255}, {255, 255},
     {0},          {0},           {0},           {0, 0, 128},   {63},
@@ -191,15 +110,12 @@ u8 g_unk00960ed8[62][3] = {
     {0},          {0},           {0},           {0},           {0},
     {0, 0, 128},  {63, 116, 17}}; // HintRGB
 
-// FUNCTION: LEGOBATMAN 0x005d4570
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005d4610
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 i32 Text_ExpandButtonString(char *input, char *output);
 
 // from saga-pc legoapi/text.cpp
-// FUNCTION: LEGOBATMAN 0x005d4630
 void Text_ExpandAllButtonStrings(char *input, char *output) {
   char token[256];
   char expanded[64];
@@ -250,12 +166,10 @@ void Text_ExpandAllButtonStrings(char *input, char *output) {
 // TCS layout, from saga-pc legoapi/menus/core/hint.h
 
 // from saga-pc legoapi/hint.cpp
-// FUNCTION: LEGOBATMAN 0x005d4750
 i32 Hint_CurrentId(void) {
   return hintsys.active_hint != NULL ? hintsys.active_hint->id : -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d4770
 HINT *Hint_FindHint(i32 id) {
   HINT *h;
   if (id != -1) {
@@ -272,11 +186,9 @@ HINT *Hint_FindHint(i32 id) {
   return NULL;
 }
 
-// GLOBAL: LEGOBATMAN 0x00ac6f04
 extern HINT g_unk00ac6f04;
 extern char **TTab;
 
-// FUNCTION: LEGOBATMAN 0x005d47b0
 i32 Hint_isAvailable(i32 id) {
   HINT *h;
   if (hintsys.active_hint == NULL || hintsys.active_hint->id != id) {
@@ -290,7 +202,6 @@ i32 Hint_isAvailable(i32 id) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d4800
 u32 Hint_isComplete(i32 id) {
   if (hintsys.hints != NULL) {
     HINT *h = Hint_FindHint(id);
@@ -301,7 +212,6 @@ u32 Hint_isComplete(i32 id) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005d4830
 unsigned int Unk_GetByte16_005d4830(const unsigned char *p) { return p[0x16]; }
 
 f32 CurrentHintAlpha(void);
@@ -315,21 +225,14 @@ i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                              f32 scale_z, u16 rotate_x, u16 rotate_y,
                              u16 rotate_z, nuhspecial_s *special,
                              i32 rotate_order);
-// GLOBAL: LEGOBATMAN 0x00943814
 extern f32 ICONX; // ICONX
-// GLOBAL: LEGOBATMAN 0x00a95ff0
 extern TIMER g_unk00a95ff0;
-// GLOBAL: LEGOBATMAN 0x00ad697c
 extern f32 SmartTextLongestWidth;
-// GLOBAL: LEGOBATMAN 0x009631e0
 extern i32 g_unk009631e0;
-// GLOBAL: LEGOBATMAN 0x009631e4
 extern i32 g_unk009631e4;
-// GLOBAL: LEGOBATMAN 0x009631e8
 extern i32 g_unk009631e8;
 
 // from saga-pc legogame/gamehint.cpp (DrawHint_LSW)
-// FUNCTION: LEGOBATMAN 0x005d4840
 void DrawHint_005d4840(HINT *hint, i32 max_lines) {
   f32 alpha;
   nuvec_s position;
@@ -430,16 +333,13 @@ void DrawHint_005d4840(HINT *hint, i32 max_lines) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/hint.cpp
-// FUNCTION: LEGOBATMAN 0x005d4d70
 extern "C" void HintSys_Dismiss(void) {
   hintsys.state = 2;
   hintsys.display_elapsed = 0.0f;
   hintsys.active_hint = NULL;
 }
 
-// GLOBAL: LEGOBATMAN 0x00ac6f00
 extern void *g_unk00ac6f00;
-// FUNCTION: LEGOBATMAN 0x005d4d90
 void HintSys_Setup_005d4d90(void *fn, i32 a, i32 b, i32 c) {
   g_unk00ac6f00 = fn;
   if (fn == 0) {
@@ -454,7 +354,6 @@ void HintSys_Setup_005d4d90(void *fn, i32 a, i32 b, i32 c) {
 }
 
 // from saga-pc legoapi/hint.cpp
-// FUNCTION: LEGOBATMAN 0x005d4de0
 void Hint_CancelCurrent(void) {
   HINT *hint = hintsys.active_hint;
   if (hint != NULL) {
@@ -467,7 +366,6 @@ void Hint_CancelCurrent(void) {
 }
 
 // from saga-pc legoapi/hint.cpp
-// FUNCTION: LEGOBATMAN 0x005d4e20
 void Hint_Reset(void) {
   HINT *hint = hintsys.hints;
   if (hint == NULL) {
@@ -491,7 +389,6 @@ struct HintEnt005d4ee0 {
   char pad17[5];
 };
 
-// FUNCTION: LEGOBATMAN 0x005d4e60
 void Hint_ResetHint(i32 hint_id, i32 reset_completed) {
   HintEnt005d4ee0 *hint = (HintEnt005d4ee0 *)hintsys.hints;
   if (hint == 0) {
@@ -509,7 +406,6 @@ void Hint_ResetHint(i32 hint_id, i32 reset_completed) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005d4ea0
 void Hint_ClearHintsAndDoneFlags(void) {
   HintEnt005d4ee0 *e = (HintEnt005d4ee0 *)hintsys.hints;
   g_unk009c9f54 = 0;
@@ -523,7 +419,6 @@ void Hint_ClearHintsAndDoneFlags(void) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005d4ee0
 void Unk_005d4ee0() {
   HintEnt005d4ee0 *e = (HintEnt005d4ee0 *)hintsys.hints;
   g_unk009c9f54 = 0;
@@ -538,7 +433,6 @@ void Unk_005d4ee0() {
 }
 
 // from saga-pc legoapi/hint.cpp
-// FUNCTION: LEGOBATMAN 0x005d4f20
 extern "C" void Hint_SaveBits(i32 index, i32 set) {
   i32 word = index / 32;
   if (word < hintsys.save_word_count) {
@@ -551,7 +445,6 @@ extern "C" void Hint_SaveBits(i32 index, i32 set) {
 }
 
 // from saga-pc legoapi/hint.cpp
-// FUNCTION: LEGOBATMAN 0x005d4f60
 void Hint_SaveGameState(HINT *hint) {
   HINT *candidate;
   i32 index;
@@ -570,7 +463,6 @@ void Hint_SaveGameState(HINT *hint) {
 }
 
 // from saga-pc legoapi/hint.cpp
-// FUNCTION: LEGOBATMAN 0x005d4fd0
 void Hint_SaveAllGameState(void) {
   HINT *hint = hintsys.hints;
   i32 index;
@@ -586,7 +478,6 @@ void Hint_SaveAllGameState(void) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005d5050
 void Unk_005d5050() {
   HintEnt005d4ee0 *e = (HintEnt005d4ee0 *)hintsys.hints;
   if (e != 0 && hintsys.save_bits != 0) {
@@ -604,7 +495,6 @@ void Unk_005d5050() {
 }
 
 // from saga-pc legoapi/hint.cpp
-// FUNCTION: LEGOBATMAN 0x005d50c0
 void Hint_Draw(i32 viewport) {
   if (hintsys.active_hint != NULL && g_unk00ac6f00 != NULL) {
     ((void (*)(HINT *, i32))g_unk00ac6f00)(hintsys.active_hint, viewport);
@@ -617,12 +507,10 @@ HINT *Hint_FindHint(i32);
 
 extern char **TTab;
 
-// FUNCTION: LEGOBATMAN 0x005d50e0
 void Unk_ClearHintFloat_005d50e0(void) { hintsys.alpha = 0.0f; }
 
 extern HINT g_unk00ac6f04;
 
-// FUNCTION: LEGOBATMAN 0x005d50f0
 void FUN_005d50f0(i32 id, f32 duration, f32 repeat) {
   g_unk00ac6f04.id = id;
   g_unk00ac6f04.display_duration = duration;
@@ -661,7 +549,6 @@ i32 Game_100PercentComplete();
 COLLECTID *CollectIDUnlocked(i32);
 int FUN_004e5a30();
 
-// FUNCTION: LEGOBATMAN 0x005d5150
 int FUN_005d5150(Sel005d5150 *s) {
   char k = s->kind;
   if (k == 1) {
@@ -698,7 +585,6 @@ int FUN_005d5150(Sel005d5150 *s) {
 }
 // write it here
 
-// FUNCTION: LEGOBATMAN 0x005d51e0
 void Hint_SetHint(HINT *h_, i32 force, i32 arg3) {
   Unk5d51e0Hint *h = (Unk5d51e0Hint *)h_;
   if (hintsys.active_hint != NULL &&
@@ -737,7 +623,6 @@ void Hint_SetHint(HINT *h_, i32 force, i32 arg3) {
 }
 
 // from saga-pc legoapi/hint.cpp
-// FUNCTION: LEGOBATMAN 0x005d52a0
 void Hint_SetHintFromId(i32 hint_id, i32 force, i32 allow_completed) {
   HINT *hint;
   if (hintsys.active_hint != NULL && hintsys.active_hint->id == hint_id) {
@@ -759,7 +644,6 @@ struct Unk005d5330View {
   u8 f16;
 };
 
-// FUNCTION: LEGOBATMAN 0x005d52f0
 void Hint_SetComplete(i32 id) {
   if (id != -1) {
     Unk005d5330View *h = (Unk005d5330View *)Hint_FindHint(id);
@@ -770,7 +654,6 @@ void Hint_SetComplete(i32 id) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005d5330
 void Unk_005d5330(Unk005d5330View *h) {
   if (h != NULL && h->f16 == 0 && h->f14 != 0) {
     h->f16 = 1;
@@ -791,13 +674,10 @@ extern i32 BonusArea;
 extern i32 ChallengeMode;
 extern f32 g_unk00aca890;
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00acb6c4
 extern i32 (*g_unk00acb6c4)(void);
-// GLOBAL: LEGOBATMAN 0x00ac6f44
 extern f32 (*g_unk00ac6f44)(void);
 
 // from saga-pc legoapi/hint.cpp (Hint_Process)
-// FUNCTION: LEGOBATMAN 0x005d5360
 void FUN_005d5360(f32 elapsed) {
   i32 available = 1;
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();

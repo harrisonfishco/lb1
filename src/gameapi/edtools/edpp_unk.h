@@ -32,5 +32,4 @@ typedef struct edpp_particle_s { // size 0x58
   i16 facing_rotation_y;         // 0x56
 } EDPP_PARTICLE;
 
-// GLOBAL: LEGOBATMAN 0x009eaef8
 extern EDPP_PARTICLE edpp_ptls[512];

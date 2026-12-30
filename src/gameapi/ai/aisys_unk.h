@@ -558,7 +558,6 @@ struct AIPACKET_s {                // size 0x29c
 
 typedef APIOBJECT_s *AIGETNAMEDAPIOBJECT(AISYS_s *sys, char *name);
 
-// GLOBAL: LEGOBATMAN 0x00ad695c
 extern AIGETNAMEDAPIOBJECT *GetNamedAPIObjectFn;
 
 f32 AIParamToFloat(AISCRIPTPROCESS_s *process, char *str);

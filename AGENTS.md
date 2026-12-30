@@ -45,7 +45,8 @@ thousand functions matched by agents: read it before your first change.
 
 ## when you stop
 
-- Every function stays `// FUNCTION:`. A change that cannot keep one matching
+- Every function keeps its row in `config/symbols.csv` (`make symbols` after a
+  rename or a move) and stays exact. A change that cannot keep one matching
   does not go in: drop it, and write down why.
 - Learned something: a habit of the compiler goes into those shared notes with
   its address, by a PR to [decomp-tools](https://github.com/opensagadev/decomp-tools).

@@ -9,7 +9,6 @@
 #include "pc/pcdevice_unk.h"
 #include <string.h>
 
-// FUNCTION: LEGOBATMAN 0x00701300
 inline NuMotionAccumFilterGen::NuMotionAccumFilterGen() {
   f10 = 0;
   blend = 1.0f;
@@ -21,24 +20,17 @@ inline NuMotionAccumFilterGen::NuMotionAccumFilterGen() {
   b29 = false;
 }
 
-// SYNTHETIC: LEGOBATMAN 0x00701330 NuMotionAccumFilterGen::`scalar deleting destructor'
-
-// FUNCTION: LEGOBATMAN 0x00701350
 void NuMotionAccumFilterGen::initResources() {}
 
-// FUNCTION: LEGOBATMAN 0x00701360
 void NuMotionAccumFilterGen::destroyResources() {}
 
-// FUNCTION: LEGOBATMAN 0x00701370
 void NuMotionAccumFilterGen::initTextureResources(i32 width, i32 height) {
   accumulation_texture = NuEffectTexCreate2D(width, height, 1, 0x21, 2);
 }
 
-// FUNCTION: LEGOBATMAN 0x007013a0
 void NuMotionAccumFilterGen::destroyTextureResources() {
   NuEffectTexDestroy(accumulation_texture);
 }
-// GLOBAL: LEGOBATMAN 0x00b09808
 extern i32 PCDeviceSamplerInvalidation[][2];
 
 #define MotionAccumSetShaders(shaders)                                         \
@@ -86,7 +78,6 @@ extern i32 PCDeviceSamplerInvalidation[][2];
   } while (0)
 
 // name is a pairing hint (saga-pc-guess): verify
-// FUNCTION: LEGOBATMAN 0x007013b0
 void NuMotionAccumFilterGen::render() {
   i32 saved = g_unk029dcc24;
   PCEffectTexView *color = ((PCEffectTexView *)g_d3dCoreGrab.textures[0]);
@@ -148,7 +139,6 @@ void NuMotionAccumFilterGen::render() {
   FUN_006e84a0();
 }
 
-// FUNCTION: LEGOBATMAN 0x007017a0
 f32 NuMotionAccumFilterGen::FUN_007017a0(i32 *out) {
   i32 n = f10;
   if (n == 0 || nuapi.forced_frame_time == 0.0f) {
@@ -167,12 +157,9 @@ f32 NuMotionAccumFilterGen::FUN_007017a0(i32 *out) {
 }
 
 void Unk_006ea580(i32 *width, i32 *height);
-// GLOBAL: LEGOBATMAN 0x009a7680
 static f32 g_unk009a7680 = 0.5f;
-// GLOBAL: LEGOBATMAN 0x02a109e0
 extern f32 g_unk02a109e0[16];
 
-// FUNCTION: LEGOBATMAN 0x00701810
 f32 *NuMotionAccumFilterGen::FUN_00701810() {
   if (frames <= 1)
     return 0;

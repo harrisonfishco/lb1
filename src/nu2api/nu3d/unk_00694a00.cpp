@@ -18,7 +18,6 @@ struct ID3DXConstantTable : public D3dxUnknown {};
 struct IDirect3DVertexShader9 : public D3dxUnknown {};
 struct IDirect3DPixelShader9 : public D3dxUnknown {};
 
-// FUNCTION: LEGOBATMAN 0x006942c0
 static void ReleaseCom(D3dxBuffer **p) {
   if (*p) {
     (*p)->Release();
@@ -26,7 +25,6 @@ static void ReleaseCom(D3dxBuffer **p) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006942e0
 static void ReleaseCom(ID3DXConstantTable **p) {
   if (*p) {
     (*p)->Release();
@@ -34,7 +32,6 @@ static void ReleaseCom(ID3DXConstantTable **p) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00694300
 static void ReleaseCom(IDirect3DVertexShader9 **p) {
   if (*p) {
     (*p)->Release();
@@ -42,7 +39,6 @@ static void ReleaseCom(IDirect3DVertexShader9 **p) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00694320
 static void ReleaseCom(IDirect3DPixelShader9 **p) {
   if (*p) {
     (*p)->Release();
@@ -50,13 +46,11 @@ static void ReleaseCom(IDirect3DPixelShader9 **p) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00694340
 void Unk_00694340(void) {}
 
 #include "../numath/nuinline_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00694350
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct numtl_s;
@@ -80,7 +74,6 @@ struct ShaderParamTableView {
   PC_SHADER_PARAMETER_LOCAL params[1];
 };
 
-// FUNCTION: LEGOBATMAN 0x00694370
 void PC_SHADER_PARAMETER_LOCAL::SetValuesByType(i32 first_element, i32 count,
                                                 const f32 *values) {
   PC_SHADER_PARAMETER_LOCAL *p = this;
@@ -99,7 +92,6 @@ void PC_SHADER_PARAMETER_LOCAL::SetValuesByType(i32 first_element, i32 count,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006943b0
 void PC_SHADER_PARAMETER_LOCAL::FUN_006943b0(i32 first_element, i32 count,
                                              const f32 *values) {
   switch ((i32)(metadata << 4) >> 28) {
@@ -154,7 +146,6 @@ void PCShaderProbeHLSLConstants(NUSHADEROBJECT *shader,
 int bgProcIsBgThread(void);
 u8 PcGetFlag009d58f8(void);
 
-// FUNCTION: LEGOBATMAN 0x006943f0
 void PCShaderObjectInitHLSLPc(NUSHADEROBJECT *shader, const u32 *key, i32 index,
                               const char *vertex_source, i32 vertex_length,
                               const char *pixel_source, i32 pixel_length,
@@ -234,7 +225,6 @@ void PCShaderObjectInitHLSLPc(NUSHADEROBJECT *shader, const u32 *key, i32 index,
   ReleaseCom(&pixel_constants);
 }
 
-// FUNCTION: LEGOBATMAN 0x00694660
 void FUN_00694660(Obj00694660 *o) {
   NudxFw_D3DBeginCriticalSection();
   ReleaseCom(&o->a);
@@ -243,7 +233,6 @@ void FUN_00694660(Obj00694660 *o) {
   FUN_00696130(o);
 }
 
-// FUNCTION: LEGOBATMAN 0x006946c0
 void ShaderParamSetValuesByIndex(ShaderParamTableView *table, i32 index,
                                  i32 first_element, i32 count,
                                  const f32 *values) {
@@ -265,7 +254,6 @@ void ShaderParamSetValuesByIndex(ShaderParamTableView *table, i32 index,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00694740
 void FUN_00694740(ShaderParamTableView *t, i32 index, i32 first_element,
                   i32 count, const f32 *values) {
   PC_SHADER_PARAMETER_LOCAL *p = &t->params[index];

@@ -27,20 +27,13 @@ struct Unk65a100Entry {
   char pad26[0x28 - 0x26];
 };
 
-// GLOBAL: LEGOBATMAN 0x009675c4
 i32 g_unk009675c4 = 4;
-// GLOBAL: LEGOBATMAN 0x00ad1d58
 Unk00659cc0Fn g_unk00ad1d58 = {0};
-// GLOBAL: LEGOBATMAN 0x00ad1d60
 Unk65a100Entry g_unk65a100_entries[2] = {0};
 
-// FUNCTION: LEGOBATMAN 0x00659930
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x00659950
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x006599f0
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00659a00
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct Unk0065a0a0Entry {
@@ -109,7 +102,6 @@ extern i32 g_unk009604b8;
 extern i16 g_unk00961928;
 extern i16 g_unk0096192c;
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623b8
 extern struct TERRSURFACE_s SurfaceTypes[32];
 i32 ClimbType_Allowed(void *obj, u32 type);
 struct GameObject_s;
@@ -117,7 +109,6 @@ struct GAMEPAD_s;
 u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 i32 RotDiff(u16 current, u16 target);
 
-// FUNCTION: LEGOBATMAN 0x00659a20
 i32 FUN_00659a20(Unk659c10Obj *o, i32 *out_angle, i32 *out_type, i32 *out_diff,
                  i32 force) {
   GameObject_s *obj = (GameObject_s *)o;
@@ -169,7 +160,6 @@ i32 FUN_00659a20(Unk659c10Obj *o, i32 *out_angle, i32 *out_type, i32 *out_diff,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00659c10
 void FUN_00659c10(Unk659c10Obj *obj) {
   i32 base;
   if (FUN_00659a20(obj, &base, 0, 0, 0)) {
@@ -187,7 +177,6 @@ void FUN_00659c10(Unk659c10Obj *obj) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00659c90
 static void FUN_00659c90(GameObject_s *obj) {
   if ((obj->p54->game_character->b14c & 4) == 0) {
     obj->movement_facing_angle = obj->facing_angle = obj->movement_angle =
@@ -196,7 +185,6 @@ static void FUN_00659c90(GameObject_s *obj) {
   obj->character_context = (i8)0xff;
 }
 
-// FUNCTION: LEGOBATMAN 0x00659cc0
 i32 FUN_00659cc0(void *a, Unk00659cc0Data *data, void **out) {
   void **dst = out;
   if (dst == 0) {
@@ -215,15 +203,12 @@ i32 FUN_00659cc0(void *a, Unk00659cc0Data *data, void **out) {
   return 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x00961924
 extern i16 g_unk00961924;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 f32 PushingTowardsAngle(u16 input_angle, u16 direction);
 struct CHARACTERMODEL_s;
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 
-// FUNCTION: LEGOBATMAN 0x00659d40
 i32 FUN_00659d40(GameObject_s *obj, u16 input) {
   u16 ang = obj->movement_facing_angle;
   obj->target_velocity.x = NuSinApprox(ang);
@@ -303,7 +288,6 @@ extern i32 g_unk009604bc;
 void GameCam_Blend(struct GAMECAMERA_s *camera, f32 duration, f32 curve,
                    i32 mode);
 
-// FUNCTION: LEGOBATMAN 0x00659fb0
 void FUN_00659fb0(GameObject_s *object) {
   Unk659fb0Obj *obj = (Unk659fb0Obj *)object;
   i32 id = obj->b9db;
@@ -322,7 +306,6 @@ void FUN_00659fb0(GameObject_s *object) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0065a0a0
 int FUN_0065a0a0(Unk0065a0a0Obj *obj) {
   char k = obj->kind;
   if (k == 0 || k == 1) {
@@ -347,25 +330,16 @@ struct Unk65a100World {
   void *obstacles;
 };
 
-// GLOBAL: LEGOBATMAN 0x009604b8
 extern i32 g_unk009604b8;
-// GLOBAL: LEGOBATMAN 0x009604bc
 extern i32 g_unk009604bc;
 
-// GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
-// GLOBAL: LEGOBATMAN 0x009618ac
 extern i16 g_unk009618ac;
-// GLOBAL: LEGOBATMAN 0x00a95800
 extern char *g_unk00a95800;
-// GLOBAL: LEGOBATMAN 0x0095eb6c
 extern char *txt_UNKNOWN;
-// GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
 struct Unk62c8e0Rgb;
-// GLOBAL: LEGOBATMAN 0x00960694
 extern Unk62c8e0Rgb g_unk00960694[];
-// GLOBAL: LEGOBATMAN 0x00ab06d4
 extern u32 g_unk00ab06d4;
 
 extern "C" i32 NewRayCastScaleYMask(nuvec_s *a, nuvec_s *b, f32 c, f32 d, i32 e,
@@ -383,7 +357,6 @@ struct GIZOBSTACLE_s *GizObstacle_FindNearest(struct GIZOBSTACLESYS_s *sys,
 i32 ObjLandReady(GameObject_s *obj);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
-// FUNCTION: LEGOBATMAN 0x0065a100
 i32 FUN_0065a100(GameObject_s *obj, Unk65a100Input *input) {
   if (g_unk009604b8 == -1) {
     return 0;
@@ -539,39 +512,22 @@ struct GAMECAMERA_s;
 struct GameObject_s;
 struct Unk609660Src;
 
-// GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
-// GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728;
-// GLOBAL: LEGOBATMAN 0x0095f72c
 extern u32 g_unk0095f72c;
-// GLOBAL: LEGOBATMAN 0x009604b0
 extern i32 g_unk009604b0;
-// GLOBAL: LEGOBATMAN 0x009604dc
 extern i32 g_unk009604dc;
-// GLOBAL: LEGOBATMAN 0x009619b4
 extern i16 g_unk009619b4;
-// GLOBAL: LEGOBATMAN 0x00961930
 extern i16 g_unk00961930;
-// GLOBAL: LEGOBATMAN 0x00961934
 extern i16 g_unk00961934;
-// GLOBAL: LEGOBATMAN 0x00961938
 extern i16 g_unk00961938;
-// GLOBAL: LEGOBATMAN 0x0096193c
 extern i16 g_unk0096193c;
-// GLOBAL: LEGOBATMAN 0x00961940
 extern i16 g_unk00961940;
-// GLOBAL: LEGOBATMAN 0x00961958
 extern i16 g_unk00961958;
-// GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOBATMAN 0x00960e40
 extern i32 g_unk00960e40;
-// GLOBAL: LEGOBATMAN 0x00960da0
 extern i32 g_unk00960da0;
-// GLOBAL: LEGOBATMAN 0x00ad1fd8
 extern i32 g_unk00ad1fd8;
 
 void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action, u8 b,
@@ -608,7 +564,6 @@ void *FUN_0065f4b0(char *ctx, nuvec_s *pos, f32 *outDist, nuvec_s *outPt,
 
 // from saga-pc legoapi/pushing.cpp PushCode; Batman adds the wall shuffle
 // context, slopes that force a push and the obstacle animation while pushing
-// FUNCTION: LEGOBATMAN 0x0065a600
 void PushCode(GameObject_s *object, i32 allow_push) {
   void *path = NULL;
   i32 terrain_flags;

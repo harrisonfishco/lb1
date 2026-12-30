@@ -16,5 +16,4 @@ struct GameFog_unk {      // size 0x40
   f32 f3c;
 };
 
-// GLOBAL: LEGOBATMAN 0x00a97ca0
 extern GameFog_unk GameFog;

@@ -15,18 +15,13 @@ struct NUTIME_ {
   i32 high;
 };
 
-// GLOBAL: LEGOBATMAN 0x0094e494
 i32 g_unk0094e494 = -4;
-// GLOBAL: LEGOBATMAN 0x009d6d0c
 NUTIME_ g_unk009d6d0c = {0};
 
-// FUNCTION: LEGOBATMAN 0x00532494
 i32 GetUnk0094e494() { return g_unk0094e494; }
 
-// FUNCTION: LEGOBATMAN 0x00532840
 int Unk00532840(void) { return -3; }
 
-// FUNCTION: LEGOBATMAN 0x00532960
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct Unk_005329c0 {
@@ -42,7 +37,6 @@ struct Unk_00532980_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00532980
 i32 Unk_00532980_s::Get() { return value; }
 
 struct Unk_005329b0_s {
@@ -58,17 +52,14 @@ struct Unk_00532990_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00532990
 i32 Unk_00532990_s::Get() {
   if (b && a)
     return 1;
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005329b0
 u8 Unk_005329b0_s::Get() { return value; }
 
-// FUNCTION: LEGOBATMAN 0x005329c0
 i32 Unk_005329c0::FUN_005329c0() {
   if (b && a)
     return 1;
@@ -94,7 +85,6 @@ struct Unk_005329e0_s {
   u8 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x005329e0
 u8 Unk_005329e0_s::Get() { return value; }
 
 struct Unk_005329f0_s {
@@ -103,7 +93,6 @@ struct Unk_005329f0_s {
   void Set(i32 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x005329f0
 void Unk_005329f0_s::Set(i32 v) { value = v; }
 
 struct Unk_00532a00_s {
@@ -112,7 +101,6 @@ struct Unk_00532a00_s {
   void Set(u8 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x00532a00
 void Unk_00532a00_s::Set(u8 v) { value = v; }
 
 struct Unk_00532a10_s {
@@ -121,7 +109,6 @@ struct Unk_00532a10_s {
   void Set(u8 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x00532a10
 void Unk_00532a10_s::Set(u8 v) { value = v; }
 
 struct Unk_00532a20_s {
@@ -130,30 +117,25 @@ struct Unk_00532a20_s {
   void Set(i32 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x00532a20
 void Unk_00532a20_s::Set(i32 v) { value = v; }
 struct nutime_s;
 void NuTimeGet(nutime_s *t);
 void NuTimeSub(nutime_s *t, nutime_s *a, nutime_s *b);
 f32 NuTimeSeconds(nutime_s *t);
-// GLOBAL: LEGOBATMAN 0x0094c0cc
 extern i32 g_unk0094c0cc;
 extern "C" void oaStartBenchmark();
 extern "C" void oaEndBenchmark();
 
-// FUNCTION: LEGOBATMAN 0x00532a30
 void FUN_00532a30() {
   NuTimeGet((nutime_s *)&g_unk009d6d0c);
   oaStartBenchmark();
 }
 
-// FUNCTION: LEGOBATMAN 0x00532a50
 void FUN_00532a50() {
   oaEndBenchmark();
   g_unk0094c0cc = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00532a60
 f32 FUN_00532a60() {
   NUTIME_ now;
   NUTIME_ diff;
@@ -162,7 +144,6 @@ f32 FUN_00532a60() {
   return NuTimeSeconds((nutime_s *)&diff);
 }
 
-// FUNCTION: LEGOBATMAN 0x00532a90
 void FUN_00532a90(void) {
   Unk532a90Option opt;
   oaInitOption(&opt);
@@ -231,7 +212,6 @@ void FUN_00532a90(void) {
 
 extern "C" void oaAddOptionValue(const char *name, i32 type, const void *value);
 
-// FUNCTION: LEGOBATMAN 0x00532cb0
 void FUN_00532cb0(void) {
   union {
     const char *s;
@@ -317,10 +297,8 @@ extern "C" void oaInitMessage(Unk532ee0Message *message);
 extern "C" i32 oaSendSignal(i32 signal, Unk532ee0Message *message);
 extern "C" void PcQuitToWindows(void);
 struct CD3DCoreGrab;
-// GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
 
-// FUNCTION: LEGOBATMAN 0x00532ee0
 namespace OpenAutomate {
 void SetOptions() {
   const Unk532ee0Option *opt;
@@ -406,27 +384,22 @@ void SetOptions() {
 extern "C" void oaDisplayFrame(double t);
 extern "C" void oaAddBenchmark(const char *name);
 
-// FUNCTION: LEGOBATMAN 0x005332b0
 void FUN_005332b0() { oaAddBenchmark("Test1"); }
 
-// FUNCTION: LEGOBATMAN 0x005332c0
 void FUN_005332c0(const char *name) {
   g_unk0094c0cc = NuStrICmp(name, "Test1") == 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005332e0
 void FUN_005332e0() {
   NuTimeGet((nutime_s *)&g_unk009d6d0c);
   oaStartBenchmark();
 }
 
-// FUNCTION: LEGOBATMAN 0x00533300
 void FUN_00533300() {
   oaEndBenchmark();
   g_unk0094c0cc = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00533310
 f32 FUN_00533310() {
   NUTIME_ now;
   NUTIME_ diff;
@@ -441,10 +414,8 @@ struct oaCommand {
   const char *name;
 };
 extern "C" int oaGetNextCommand(struct oaCommand *command);
-// GLOBAL: LEGOBATMAN 0x0094c0c8
 extern u8 g_unk0094c0c8;
 
-// FUNCTION: LEGOBATMAN 0x00533340
 namespace OpenAutomate {
 void RunCommandLoop() {
   if (g_unk0094c0c8) {
@@ -489,7 +460,6 @@ void RunCommandLoop() {
 }
 } // namespace OpenAutomate
 
-// FUNCTION: LEGOBATMAN 0x00533400
 void FUN_00533400() {
   NUTIME_ now;
   NUTIME_ diff;
@@ -498,10 +468,8 @@ void FUN_00533400() {
   oaDisplayFrame(NuTimeSeconds((nutime_s *)&diff));
 }
 
-// FUNCTION: LEGOBATMAN 0x00533440
 void Unk_00533440(void) { OpenAutomate::RunCommandLoop(); }
 
-// FUNCTION: LEGOBATMAN 0x00533450
 void FUN_00533450() {
   NUTIME_ now;
   NUTIME_ diff;

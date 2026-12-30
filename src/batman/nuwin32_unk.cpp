@@ -19,13 +19,11 @@
 #pragma data_seg()
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00525e30
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // Swaps the current dat (0x00b03884), returning the old one.
 extern "C" void *NuDatSet(void *value);
 
-// GLOBAL: LEGOBATMAN 0x009d10cc
 extern i32 StartupDatCount;
 typedef struct nudathdr_s NUDATHDR; // saga-pc nu2api/nufile/nufile.h
 extern NUDATHDR *StartupDatList[7];
@@ -36,7 +34,6 @@ struct Unk_00525e50_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00525e50
 i32 Unk_00525e50_s::Get() { return value; }
 
 struct Unk_00525e60_s {
@@ -45,7 +42,6 @@ struct Unk_00525e60_s {
   i32 *Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00525e60
 i32 *Unk_00525e60_s::Get() { return &value; }
 
 struct Unk_00525e70_s {
@@ -54,7 +50,6 @@ struct Unk_00525e70_s {
   i32 *Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00525e70
 i32 *Unk_00525e70_s::Get() { return &value; }
 
 struct Unk_00525e80_s {
@@ -63,12 +58,10 @@ struct Unk_00525e80_s {
   void Set(u8 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x00525e80
 void Unk_00525e80_s::Set(u8 v) { value = v; }
 
 extern PC_FRAME_STATS PcFrameStats;
 
-// FUNCTION: LEGOBATMAN 0x00525e90
 extern "C" void PcFrameStatsReset(void) {
   memset(&PcFrameStats, 0, sizeof(PcFrameStats));
 }
@@ -92,13 +85,9 @@ struct Unk525eb0Device {
   void SetForceSoftware(u8 value) { force_software = value; }
 };
 struct CD3DCoreGrab;
-// GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
-// GLOBAL: LEGOBATMAN 0x009d10d0
 extern u8 g_unk009d10d0;
-// GLOBAL: LEGOBATMAN 0x009d10c4
 extern i32 PCDeviceHardwareVertexProcessingPC;
-// GLOBAL: LEGOBATMAN 0x009d10c8
 extern u8 g_unk009d10c8;
 
 // g_PCSettings.force_shader_model.
@@ -110,7 +99,6 @@ public:
 extern CNuConsole g_nuConsole;
 
 // from saga-pc nu2api/input_runtime.cpp (PcConfigureInputGraphicsCaps)
-// FUNCTION: LEGOBATMAN 0x00525eb0
 extern "C" i32 FUN_00525eb0(void) {
   if (g_unk009d10d0) {
     return 1;
@@ -235,11 +223,8 @@ extern "C" i32 FUN_00525eb0(void) {
 void FUN_00528e60(i32 a, i32 b);
 extern "C" i32 PCDeviceShowCursor(i32 show);
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
-// GLOBAL: LEGOBATMAN 0x00ad31c0
 extern HINSTANCE g_hinstance;
-// GLOBAL: LEGOBATMAN 0x00ad31c4
 extern HWND g_hwnd;
-// FUNCTION: LEGOBATMAN 0x00526160
 i32 NuKeyboardPlatformStartup(void) {
   FUN_00525eb0();
   FUN_00528e60((i32)g_hwnd, (i32)g_hinstance);
@@ -249,13 +234,11 @@ i32 NuKeyboardPlatformStartup(void) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005261a0
 extern "C" void NuIsRenderingPossible() {}
 
 struct nudathdr_s *NuDatOpen(char *filepath, variptr_u *buf, i32 *unused);
 extern void NuSoundSetUnk009e6e18(int value);
 
-// FUNCTION: LEGOBATMAN 0x005261b0
 void NuWin32InitDATFiles(const char **names, i32 count, void *arena) {
   i32 index;
 
@@ -270,18 +253,15 @@ void NuWin32InitDATFiles(const char **names, i32 count, void *arena) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00526230
 extern "C" void NuWin32SetDFS(i32 index) {
   if (StartupDatCount > 0 && StartupDatList[0] != NULL)
     NuDatSet(StartupDatList[index]);
 }
 
-// GLOBAL: LEGOBATMAN 0x009d1354
 extern i32 g_nuWin32Unk009d1354; // launched from Media Center
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/startup_dats.c
-// FUNCTION: LEGOBATMAN 0x00526260
 void StartupDats_SelectFirst(void) {
   if (g_PCSettings.use_hires != 0 && StartupDatCount > 0 &&
       StartupDatList[0] != NULL) {
@@ -291,7 +271,6 @@ void StartupDats_SelectFirst(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/startup_dats.c
-// FUNCTION: LEGOBATMAN 0x00526290
 void StartupDats_SelectSecond(void) {
   if (g_PCSettings.use_hires != 0 && StartupDatCount > 0 &&
       StartupDatList[0] != NULL) {

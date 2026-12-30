@@ -34,7 +34,6 @@
 #include "registry.h"
 #include "misc.h"
 
-// FUNCTION: LEGOBATMAN 0x005415a0
 static int ilog2(unsigned int v){
   int ret=0;
   if(v)--v;
@@ -89,7 +88,6 @@ static int ilog2(unsigned int v){
 #define WORD_ALIGN 8
 #endif
 
-// FUNCTION: LEGOBATMAN 0x005415c0
 int vorbis_block_init(vorbis_dsp_state *v, vorbis_block *vb){
   int i;
   memset(vb,0,sizeof(*vb));
@@ -115,7 +113,6 @@ int vorbis_block_init(vorbis_dsp_state *v, vorbis_block *vb){
   return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x00541640
 void *_vorbis_block_alloc(vorbis_block *vb,long bytes){
   bytes=(bytes+(WORD_ALIGN-1)) & ~(WORD_ALIGN-1);
   if(bytes+vb->localtop>vb->localalloc){
@@ -140,7 +137,6 @@ void *_vorbis_block_alloc(vorbis_block *vb,long bytes){
 }
 
 /* reap the chain, pull the ripcord */
-// FUNCTION: LEGOBATMAN 0x005416b0
 void _vorbis_block_ripcord(vorbis_block *vb){
   /* reap the chain */
   struct alloc_chain *reap=vb->reap;
@@ -163,7 +159,6 @@ void _vorbis_block_ripcord(vorbis_block *vb){
   vb->reap=NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x00541720
 int vorbis_block_clear(vorbis_block *vb){
   int i;
   vorbis_block_internal *vbi=vb->internal;
@@ -186,7 +181,6 @@ int vorbis_block_clear(vorbis_block *vb){
    here and not in analysis.c (which is for analysis transforms only).
    The init is here because some of it is shared */
 
-// FUNCTION: LEGOBATMAN 0x005417a0
 static int _vds_shared_init(vorbis_dsp_state *v,vorbis_info *vi,int encp){
   int i;
   codec_setup_info *ci=vi->codec_setup;
@@ -289,7 +283,6 @@ static int _vds_shared_init(vorbis_dsp_state *v,vorbis_info *vi,int encp){
 }
 
 /* arbitrary settings and spec-mandated numbers get filled in here */
-// FUNCTION: LEGOBATMAN 0x00541b60
 int vorbis_analysis_init(vorbis_dsp_state *v,vorbis_info *vi){
   private_state *b=NULL;
 
@@ -310,7 +303,6 @@ int vorbis_analysis_init(vorbis_dsp_state *v,vorbis_info *vi){
   return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x00541bd0
 void vorbis_dsp_clear(vorbis_dsp_state *v){
   int i;
   if(v){
@@ -385,7 +377,6 @@ void vorbis_dsp_clear(vorbis_dsp_state *v){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00541e20
 float **vorbis_analysis_buffer(vorbis_dsp_state *v, int vals){
   int i;
   vorbis_info *vi=v->vi;
@@ -413,7 +404,6 @@ float **vorbis_analysis_buffer(vorbis_dsp_state *v, int vals){
   return(v->pcmret);
 }
 
-// FUNCTION: LEGOBATMAN 0x00541ef0
 static void _preextrapolate_helper(vorbis_dsp_state *v){
   int i;
   int order=32;
@@ -447,7 +437,6 @@ static void _preextrapolate_helper(vorbis_dsp_state *v){
 
 /* call with val<=0 to set eof */
 
-// FUNCTION: LEGOBATMAN 0x00541fe0
 int vorbis_analysis_wrote(vorbis_dsp_state *v, int vals){
   vorbis_info *vi=v->vi;
   codec_setup_info *ci=vi->codec_setup;
@@ -512,7 +501,6 @@ int vorbis_analysis_wrote(vorbis_dsp_state *v, int vals){
 
 /* do the deltas, envelope shaping, pre-echo and determine the size of
    the next block on which to continue analysis */
-// FUNCTION: LEGOBATMAN 0x00542110
 int vorbis_analysis_blockout(vorbis_dsp_state *v,vorbis_block *vb){
   int i;
   vorbis_info *vi=v->vi;
@@ -674,7 +662,6 @@ int vorbis_analysis_blockout(vorbis_dsp_state *v,vorbis_block *vb){
   return(1);
 }
 
-// FUNCTION: LEGOBATMAN 0x00542400
 int vorbis_synthesis_restart(vorbis_dsp_state *v){
   vorbis_info *vi=v->vi;
   codec_setup_info *ci;
@@ -698,7 +685,6 @@ int vorbis_synthesis_restart(vorbis_dsp_state *v){
   return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x00542470
 int vorbis_synthesis_init(vorbis_dsp_state *v,vorbis_info *vi){
   if(_vds_shared_init(v,vi,0)) return 1;
   vorbis_synthesis_restart(v);
@@ -710,7 +696,6 @@ int vorbis_synthesis_init(vorbis_dsp_state *v,vorbis_info *vi){
    block.  The time domain envelope is not yet handled at the point of
    calling (as it relies on the previous block). */
 
-// FUNCTION: LEGOBATMAN 0x005424a0
 int vorbis_synthesis_blockin(vorbis_dsp_state *v,vorbis_block *vb){
   vorbis_info *vi=v->vi;
   codec_setup_info *ci=vi->codec_setup;
@@ -898,7 +883,6 @@ int vorbis_synthesis_blockin(vorbis_dsp_state *v,vorbis_block *vb){
 }
 
 /* pcm==NULL indicates we just want the pending samples, no more */
-// FUNCTION: LEGOBATMAN 0x00542ea0
 int vorbis_synthesis_pcmout(vorbis_dsp_state *v,float ***pcm){
   vorbis_info *vi=v->vi;
 
@@ -914,7 +898,6 @@ int vorbis_synthesis_pcmout(vorbis_dsp_state *v,float ***pcm){
   return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x00542f00
 int vorbis_synthesis_read(vorbis_dsp_state *v,int n){
   if(n && v->pcm_returned+n>v->pcm_current)return(OV_EINVAL);
   v->pcm_returned+=n;
@@ -926,7 +909,6 @@ int vorbis_synthesis_read(vorbis_dsp_state *v,int n){
    the end of a decode cycle, specifically, a half-short-block worth.
    This funtion works like pcmout above, except it will also expose
    this implicit buffer data not normally decoded. */
-// FUNCTION: LEGOBATMAN 0x00542f30
 int vorbis_synthesis_lapout(vorbis_dsp_state *v,float ***pcm){
   vorbis_info *vi=v->vi;
   codec_setup_info *ci=vi->codec_setup;
@@ -1004,7 +986,6 @@ int vorbis_synthesis_lapout(vorbis_dsp_state *v,float ***pcm){
 
 static __declspec(noinline) float todB(const float *x);
 
-// FUNCTION: LEGOBATMAN 0x00543280
 float *vorbis_window(vorbis_dsp_state *v,int W){
   vorbis_info *vi=v->vi;
   codec_setup_info *ci=vi->codec_setup;
@@ -1020,7 +1001,6 @@ float *vorbis_window(vorbis_dsp_state *v,int W){
 }
 
 /* The out-of-line copy of scales.h's todB (x in eax). */
-// FUNCTION: LEGOBATMAN 0x005432c0
 static __declspec(noinline) float todB(const float *x){
   union {
     ogg_uint32_t i;

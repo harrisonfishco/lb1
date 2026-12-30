@@ -39,53 +39,31 @@
 
 #define OF(o, T, off) (*(T *)((char *)(o) + (off)))
 
-// GLOBAL: LEGOBATMAN 0x00966704
 f32 g_unk00966704 = 3.0f;
-// GLOBAL: LEGOBATMAN 0x00966708
 f32 g_unk00966708 = 3.0f;
-// GLOBAL: LEGOBATMAN 0x0096670c
 f32 g_unk0096670c = 2.0f;
-// GLOBAL: LEGOBATMAN 0x00966710
 f32 g_unk00966710 = 0.1f;
-// GLOBAL: LEGOBATMAN 0x00966714
 f32 g_unk00966714 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00966718
 f32 g_unk00966718 = -6.0f;
-// GLOBAL: LEGOBATMAN 0x0096671c
 i32 g_unk0096671c = 1;
-// GLOBAL: LEGOBATMAN 0x00966720
 i32 g_unk00966720 = 1;
-// GLOBAL: LEGOBATMAN 0x00966734
 extern f32 g_unk00966734[4];
-// GLOBAL: LEGOBATMAN 0x00966744
 extern f32 g_unk00966744;
-// GLOBAL: LEGOBATMAN 0x00966748
 extern f32 g_unk00966748;
-// GLOBAL: LEGOBATMAN 0x00966754
 extern u16 g_unk00966754;
-// GLOBAL: LEGOBATMAN 0x00966758
 extern u16 g_unk00966758;
 struct GameObject_s;
-// GLOBAL: LEGOBATMAN 0x00ad10a0
 i32 (*CanSuperCarryFn)(GameObject_s *object) = 0;
-// GLOBAL: LEGOBATMAN 0x00ad10a4
 i32 g_unk00ad10a4 = 0;
 
 float NuFmod(float a, float b);
-// FUNCTION: LEGOBATMAN 0x00642690
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x006426b0
 static f32 NuFsign(f32 f);
-// FUNCTION: LEGOBATMAN 0x006426e0
 static i16 NuASin(f32 sin);
-// FUNCTION: LEGOBATMAN 0x00642820
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x006428c0
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x006428d0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// FUNCTION: LEGOBATMAN 0x006428f0
 void FUN_006428f0(i32 flag, f32 s) {
   f32 t;
   f32 *p;
@@ -125,7 +103,6 @@ void FUN_006428f0(i32 flag, f32 s) {
 
 // A carry in progress.
 Unk00ad1080 g_unk00ad1080[1];
-// FUNCTION: LEGOBATMAN 0x00642ac0
 Unk00ad1080 *Unk_00642ac0(void *p) {
   if (!p)
     return 0;
@@ -136,7 +113,6 @@ Unk00ad1080 *Unk_00642ac0(void *p) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00642b00
 Unk00ad1080 *SuperCarry_FindCoopCarryByObj(struct GameObject_s *obj) {
   void *key = (void *)obj;
   if (!key)
@@ -149,7 +125,6 @@ Unk00ad1080 *SuperCarry_FindCoopCarryByObj(struct GameObject_s *obj) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00642b40
 Unk00ad1080 *Unk_00642b40() {
   for (i32 i = 0; i < 1; i++) {
     if (!g_unk00ad1080[i].active)
@@ -158,7 +133,6 @@ Unk00ad1080 *Unk_00642b40() {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00642b70
 static i32 FUN_00642b70(void *key) {
   i32 i;
   i32 which;
@@ -189,7 +163,6 @@ i32 RotDiff(u16 current, u16 target);
 struct nuvec_s;
 extern "C" void NuSpecialGetBounds(void *special, nuvec_s *min, nuvec_s *max);
 
-// FUNCTION: LEGOBATMAN 0x00642c00
 u32 FUN_00642c00(char *obj, void *special, u16 target, f32 *out, f32 *out2,
                  i16 *rot, f32 *size) {
   nuvec_s mn;
@@ -247,14 +220,12 @@ u32 FUN_00642c00(char *obj, void *special, u16 target, f32 *out, f32 *out2,
 }
 struct ClimbType_s;
 struct TERRSURFACE_s;
-// GLOBAL: LEGOBATMAN 0x009623b8
 extern struct TERRSURFACE_s SurfaceTypes[32];
 extern "C" void NewTerrPlatformsOff(void);
 extern "C" i32 ShadowInfo(void);
 extern "C" i32 EShadowInfo(void);
 f32 GameShadow(struct GameObject_s *object, struct nuvec_s *position,
                f32 probe_height, i32 terrain_mask);
-// GLOBAL: LEGOBATMAN 0x00960894
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 struct numtx_s;
@@ -266,23 +237,18 @@ void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 a, i16 b, i16 c);
 struct Unk642e40Mtx {
   u32 w[16];
 };
-// GLOBAL: LEGOBATMAN 0x00960a2c
 extern i16 g_unk00960a2c[];
-// GLOBAL: LEGOBATMAN 0x009696f0
 extern numtx_s numtx_identity;
 struct Unk66e8b0Ent *Plug_FindNearest(struct Unk66e8b0List *list, nuvec_s *pos,
                                       f32 *out_dist, i32 filter, u32 mask,
                                       struct Unk66e8b0Ent *only);
 void Plug_MakeDrawMtx(struct carry_plug_s *plug, NUMTX *matrix);
-// GLOBAL: LEGOBATMAN 0x00960e14
 extern i32 g_unk00960e14;
 void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 count,
                             i32 flags, GameObject_s *object);
 void Hint_SetComplete(i32 id);
-// GLOBAL: LEGOBATMAN 0x00960a28
 extern i32 g_unk00960a28;
 
-// FUNCTION: LEGOBATMAN 0x00642e40
 static i32 FUN_00642e40(f32 *from, char *inner, char *pos, u16 rot, char flag) {
   f32 dist;
   f32 a[3];
@@ -360,7 +326,6 @@ extern f32 g_unk009ca98c;
 
 // Per-frame hit handling of a thrown part: bounces it, or breaks it (and its
 // blowup), then shakes the camera by the impact speed.
-// FUNCTION: LEGOBATMAN 0x006430b0
 void FUN_006430b0(char *obj) {
   f32 speed = NuVecMag((nuvec_s *)(obj + 0x80));
   char *inner = *(char **)(obj + 0x228);
@@ -429,7 +394,6 @@ int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 // Draws the object's special on the object's matrix, its bottom lifted to the
 // matrix origin.
-// FUNCTION: LEGOBATMAN 0x006433f0
 i32 FUN_006433f0(char *obj) {
   f32 m[16];
   nuvec_s mn;
@@ -443,7 +407,6 @@ i32 FUN_006433f0(char *obj) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00643460
 void FUN_00643460(char *obj) {
   char *inner = *(char **)(obj + 0x228);
   i32 layer = -1;
@@ -478,12 +441,10 @@ void FUN_00643460(char *obj) {
 }
 
 extern "C" f32 EShadY;
-// GLOBAL: LEGOBATMAN 0x00962738
 extern TERRSURFACE_s LayerTypes[17];
 void PushAway(nuvec_s *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
               i32 h);
 
-// FUNCTION: LEGOBATMAN 0x006435c0
 void FUN_006435c0(char *obj) {
   f32 shady = 2000000.0f;
   NewTerrPlatformsOff();
@@ -515,18 +476,14 @@ void FUN_006435c0(char *obj) {
     }
   }
 }
-// GLOBAL: LEGOBATMAN 0x00ab3648
 extern i32 HIGHGAMEOBJECT;
-// GLOBAL: LEGOBATMAN 0x00ab364c
 extern GameObject_s *Obj;
 void QuatInterpolateRotationMatrix(numtx_s *result, numtx_s *first,
                                    numtx_s *second, f32 t);
 struct nupad_s;
 void NewRumble(nupad_s *pad, f32 strength, i32 a);
-// GLOBAL: LEGOBATMAN 0x009604fc
 extern i32 LEGOCONTEXT_SUPERCARRY;
 
-// FUNCTION: LEGOBATMAN 0x00643720
 i32 SuperCarry_BlowUp(i32 key, i32 arg) {
   u32 sv[3];
   Unk642e40Mtx A;
@@ -616,7 +573,6 @@ i32 SuperCarry_BlowUp(i32 key, i32 arg) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00643aa0
 void FUN_00643aa0(char *obj, void *m, nuvec_s *out) {
   nuvec_s v;
   nuvec_s mn;
@@ -670,7 +626,6 @@ void FUN_00643aa0(char *obj, void *m, nuvec_s *out) {
   NuMtxRotateY((numtx_s *)m, s9ca);
 }
 
-// FUNCTION: LEGOBATMAN 0x00643d10
 void FUN_00643d10(char *obj, f32 *out, f32 offset) {
   char *p = *(char **)(*(char **)(obj + 0x54) + 0x24);
   i32 a = *(signed char *)(p + 0x208);
@@ -697,7 +652,6 @@ void FUN_00643d10(char *obj, f32 *out, f32 offset) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00643e20
 void FUN_00643e20(char *obj, f32 *out, f32 *add) {
   f32 v[3];
   ((u32 *)out)[0] = *(u32 *)(obj + 0x80);
@@ -718,19 +672,15 @@ struct ADDPART_s {
   u32 w[0x36];
 };
 struct AddPartParams;
-// GLOBAL: LEGOBATMAN 0x0095e070
 extern AddPartParams Default_ADDPART;
-// GLOBAL: LEGOBATMAN 0x00960e10
 extern i32 g_unk00960e10;
 PART_s *AddPart(AddPartParams *part);
 i32 ObjHitObj_Flags(GameObject_s *object);
 i32 FUN_006433f0(char *obj);
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
 // Throws a part (hat/shield style) from the object, placing it on the matrix
 // of the object's first or second attach node and aiming it by mode.
-// FUNCTION: LEGOBATMAN 0x00643ec0
 void FUN_00643ec0(char *obj, i32 mode) {
   Unk642e40Mtx A;
   Unk642e40Mtx B;
@@ -878,7 +828,6 @@ void FUN_00643ec0(char *obj, i32 mode) {
 }
 i32 ObjLandReady(GameObject_s *obj);
 
-// FUNCTION: LEGOBATMAN 0x00644560
 i32 FUN_00644560(char *obj, i32 flag) {
   if ((*(i32(*(*))(char *)) & CanSuperCarryFn) != 0 &&
       (*(i32(*(*))(char *)) & CanSuperCarryFn)(obj) != 0 &&
@@ -929,7 +878,6 @@ static __forceinline i32 SuperCarry_Walk(GameObject_s *obj, u16 angle,
 }
 static char *FUN_00644ab0(GameObject_s *obj, char *w, char *p2);
 
-// FUNCTION: LEGOBATMAN 0x006445b0
 void SuperCarry_PickUpBlowUp(GameObject_s *obj) {
   SUPERCARRY_OBJ(obj)->flags122 |= 1;
   SUPERCARRY_OBJ(obj)->flags |= 0x20000000;
@@ -943,7 +891,6 @@ void SuperCarry_PickUpBlowUp(GameObject_s *obj) {
 }
 extern GameObject_s *Player[8];
 
-// FUNCTION: LEGOBATMAN 0x00644650
 void FUN_00644650(struct CreditsObj_s *obj) {
   if (LEGOCONTEXT_SUPERCARRY != -1) {
     for (i32 i = 0; i < g_unk00ab3988; i++) {
@@ -961,10 +908,8 @@ void FUN_00644650(struct CreditsObj_s *obj) {
     }
   }
 }
-// GLOBAL: LEGOBATMAN 0x00961980
 extern i16 LEGOACT_SUPERCARRY_IDLE;
 
-// FUNCTION: LEGOBATMAN 0x00644700
 void SuperCarry_Start(GameObject_s *obj, void *blowup, i32 immediate) {
   f32 f = 0.0f;
   Unk00ad1080 *s = 0;
@@ -1064,15 +1009,12 @@ have_angle:
   else
     OF(obj, f32, 0x988) = 0.5f;
 }
-// GLOBAL: LEGOBATMAN 0x00961984
 extern i16 LEGOACT_SUPERCARRY_WALK;
 
-// GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 i32 PlayerItems_DontPickUpItemType(GameObject_s *obj, PLAYERITEMTYPE_s *type);
 
-// FUNCTION: LEGOBATMAN 0x00644ab0
 static char *FUN_00644ab0(GameObject_s *obj, char *w, char *p2) {
   struct {
     f32 best;
@@ -1159,7 +1101,6 @@ done:
   return res.found;
 }
 
-// FUNCTION: LEGOBATMAN 0x00644dc0
 i32 FUN_00644dc0(GameObject_s *obj, f32 speed, u16 target) {
   Unk00ad1080 *s = SuperCarry_FindCoopCarryByObj((GameObject_s *)obj);
   OF(obj, nuvec_s, 0x1440).x = 0.0f;
@@ -1257,7 +1198,6 @@ i32 FUN_00644dc0(GameObject_s *obj, f32 speed, u16 target) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006451c0
 i32 FUN_006451c0(GameObject_s *obj, i32 target) {
   u8 mode = OF(obj, u8, 0x9d9);
   if (mode == 0) {
@@ -1316,39 +1256,22 @@ i32 FUN_006451c0(GameObject_s *obj, i32 target) {
   return 1;
 }
 
-// GLOBAL: LEGOBATMAN 0x00966724
 i32 SuperCarry_PutDownDrop = 1;
-// GLOBAL: LEGOBATMAN 0x00966728
 f32 SUPERCARRY_JUMPSPEED = 1.4f;
-// GLOBAL: LEGOBATMAN 0x0096672c
 f32 g_unk0096672c = 2.0f; // boss lock-on range
-// GLOBAL: LEGOBATMAN 0x00966730
 f32 g_unk00966730 = 2.5f; // boss lock-off range
-// GLOBAL: LEGOBATMAN 0x00966734
 f32 g_unk00966734[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x00966744
 f32 g_unk00966744 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00966748
 f32 g_unk00966748 = 0.5f;
-// GLOBAL: LEGOBATMAN 0x00966750
 i32 g_unk00966750 = 5599;
-// GLOBAL: LEGOBATMAN 0x00966754
 u16 g_unk00966754 = 70;
-// GLOBAL: LEGOBATMAN 0x00966758
 u16 g_unk00966758 = 10;
-// GLOBAL: LEGOBATMAN 0x00ad10a8
 i32 g_unk00ad10a8 = 0; // SuperCarry_UseActionButton
-// GLOBAL: LEGOBATMAN 0x00ad10ac
 i32 g_unk00ad10ac = 0; // throwing allowed
-// GLOBAL: LEGOBATMAN 0x00ad10b0
 i32 g_unk00ad10b0 = 0; // bashing allowed
-// GLOBAL: LEGOBATMAN 0x00ad10b4
 i32 g_unk00ad10b4 = 0; // jumping allowed
-// GLOBAL: LEGOBATMAN 0x00ad10b8
 i32 g_unk00ad10b8 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad10bc
 i32 g_unk00ad10bc = 0;
-// GLOBAL: LEGOBATMAN 0x00ad10c0
 u32 g_unk00ad10c0 = 0;
 
 struct Unk645490Tech {
@@ -1372,7 +1295,6 @@ extern ADDGAMEMSG AddGameMsg_Default;
 extern char *g_unk00a95800;
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
-// GLOBAL: LEGOBATMAN 0x009623b4
 extern u32 g_unk009623b4;
 
 void FUN_00643e20(char *obj, f32 *out, f32 *add);
@@ -1388,9 +1310,7 @@ struct Unk006458d0Techno {
   char *type; // 0xb0, special lives at +0x30
 };
 
-// GLOBAL: LEGOBATMAN 0x0096671c
 extern i32 g_unk0096671c;
-// GLOBAL: LEGOBATMAN 0x00ab0598
 extern i32 dco_locatorposonly;
 
 void FUN_00643aa0(char *obj, void *m, nuvec_s *out);
@@ -1408,37 +1328,21 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
 struct ANIMPACKET_s;
 struct GameObject_s;
 
-// GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728; // jump button
-// GLOBAL: LEGOBATMAN 0x0095f72c
 extern u32 g_unk0095f72c; // action button
-// GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730; // special button
-// GLOBAL: LEGOBATMAN 0x00960e0c
 extern i32 g_unk00960e0c;
-// GLOBAL: LEGOBATMAN 0x00960e44
 extern i32 g_unk00960e44;
-// GLOBAL: LEGOBATMAN 0x00961988
 extern i16 LEGOACT_SUPERCARRY_THROW;
-// GLOBAL: LEGOBATMAN 0x0096198c
 extern i16 LEGOACT_SUPERCARRY_PUTDOWN;
-// GLOBAL: LEGOBATMAN 0x00961990
 extern i16 LEGOACT_SUPERCARRY_BASH;
-// GLOBAL: LEGOBATMAN 0x00961994
 extern i16 LEGOACT_SUPERCARRY_JUMP;
-// GLOBAL: LEGOBATMAN 0x00961998
 extern i16 LEGOACT_SUPERCARRY_LAND;
-// GLOBAL: LEGOBATMAN 0x0096199c
 extern i16 g_unk0096199c; // falling
-// GLOBAL: LEGOBATMAN 0x009619a0
 extern i16 LEGOACT_SUPERCARRY_FALLLAND;
-// GLOBAL: LEGOBATMAN 0x00965604
 extern f32 PUNCHGAP;
-// GLOBAL: LEGOBATMAN 0x009cb0d4
 extern i32 g_unk009cb0d4; // objopponent_ignoreaiopponent
-// GLOBAL: LEGOBATMAN 0x00ad10a0
 extern i32 (*CanSuperCarryFn)(GameObject_s *object);
-// GLOBAL: LEGOBATMAN 0x00ad10a4
 extern i32 g_unk00ad10a4;
 void GizmoBlowup_SetVisibility(GIZMOBLOWUP_s *blowup, i32 visible);
 
@@ -1492,7 +1396,6 @@ struct Unk646ee0Obj {
 };
 extern GIZMOBLOWUPTYPE_s *g_unk00ac739c;
 
-// FUNCTION: LEGOBATMAN 0x00645450
 i32 SuperCarry_Carrying(GameObject_s *object) {
   if (LEGOCONTEXT_SUPERCARRY != -1 &&
       object->character_context == LEGOCONTEXT_SUPERCARRY) {
@@ -1503,7 +1406,6 @@ i32 SuperCarry_Carrying(GameObject_s *object) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00645490
 void SuperCarry_Release(GameObject_s *object) {
   Unk645490Obj *o = (Unk645490Obj *)object;
   if (LEGOCONTEXT_SUPERCARRY != -1) {
@@ -1519,10 +1421,8 @@ void SuperCarry_Release(GameObject_s *object) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006454f0
 i32 FUN_006454f0(void) { return g_unk00ad10b8 != 0; }
 
-// FUNCTION: LEGOBATMAN 0x00645500
 GIZMOBLOWUP_s *SuperCarry_CarryingType(GameObject_s *object,
                                        GIZMOBLOWUPTYPE_s *type) {
   if (LEGOCONTEXT_SUPERCARRY != -1 &&
@@ -1536,7 +1436,6 @@ GIZMOBLOWUP_s *SuperCarry_CarryingType(GameObject_s *object,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00645550
 void *AddPulseGameMsg(void *position, f32 intensity) {
   ADDGAMEMSG msg;
   msg = AddGameMsg_Default;
@@ -1558,7 +1457,6 @@ void *AddPulseGameMsg(void *position, f32 intensity) {
   return AddGameMsg(&msg);
 }
 
-// FUNCTION: LEGOBATMAN 0x00645660
 void FUN_00645660(GameObject_s *obj, i32 unused) {
   GIZMOBLOWUP_s *item = obj->blowup;
   nuvec_s out, add, diff, mx, mn, pt;
@@ -1612,7 +1510,6 @@ void FUN_00645660(GameObject_s *obj, i32 unused) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006458d0
 void FUN_006458d0(GameObject_s *obj) {
   if (!(obj->flags130c & 0x2000000)) {
     if (LEGOCONTEXT_SUPERCARRY == -1 ||
@@ -1736,7 +1633,6 @@ void FUN_006458d0(GameObject_s *obj) {
 }
 
 // from saga-pc legoapi/carrying.cpp (SuperCarry_MoveCode)
-// FUNCTION: LEGOBATMAN 0x00645f20
 void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
   nuvec_s offset;
   nuvec_s position;
@@ -2205,7 +2101,6 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00646ee0
 i32 FUN_00646ee0(Unk646ee0Obj *obj) {
   if (obj->b16 == 0) {
     i32 context = LEGOCONTEXT_SUPERCARRY;
@@ -2224,5 +2119,4 @@ i32 FUN_00646ee0(Unk646ee0Obj *obj) {
 }
 
 // from saga legoapi/gizmo/base/gizmo_sys.cpp
-// FUNCTION: LEGOBATMAN 0x00646f50
 void Unk_00646f50(void) {}

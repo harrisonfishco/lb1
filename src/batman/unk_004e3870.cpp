@@ -14,7 +14,6 @@
 
 #include <stddef.h>
 
-// FUNCTION: LEGOBATMAN 0x004e3870
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // The structs below name only the fields this file uses.
@@ -138,37 +137,22 @@ extern "C" void SetSfxBitOnByIndex(i32 index);
 extern "C" void SfxBitsCopyFromGlobal(u16 *bits);
 extern "C" void TerrainForEachSoundId(i32 *list, void (*cb)(i32));
 
-// GLOBAL: LEGOBATMAN 0x00ac6f48
 extern DETONATORSYS_s *Detonator;
-// GLOBAL: LEGOBATMAN 0x00aca8bc
 extern LEVELDATA_s *STATUS_LDATA; // the status level
-// GLOBAL: LEGOBATMAN 0x00aca8c0
 extern LEVELDATA_s *CREDITS_LDATA;
-// GLOBAL: LEGOBATMAN 0x009ca8d8
 extern AREADATA_s *g_unk009ca8d8;
-// GLOBAL: LEGOBATMAN 0x009ca7c4
 extern LEVELDATA_s *g_unk009ca7c4;
-// GLOBAL: LEGOBATMAN 0x009ca7cc
 extern LEVELDATA_s *g_unk009ca7cc;
-// GLOBAL: LEGOBATMAN 0x009ca838
 extern LEVELDATA_s *g_unk009ca838;
-// GLOBAL: LEGOBATMAN 0x00ad1178
 extern i32 Arcade;
-// GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
-// GLOBAL: LEGOBATMAN 0x009363f4
 extern i16 id_RIDDLER;
-// GLOBAL: LEGOBATMAN 0x00936408
 extern i16 id_PENGUIN_BOMB;
-// GLOBAL: LEGOBATMAN 0x00936438
 extern i16 id_PENGUIN;
-// GLOBAL: LEGOBATMAN 0x00936454
 extern i16 id_MRFREEZE;
-// GLOBAL: LEGOBATMAN 0x00a95cb8
 extern u16 CurrentSFXTAB[];
 
 // from saga-pc legogame/sfx.cpp
-// FUNCTION: LEGOBATMAN 0x004e38a0
 void SetLevelSfxBits(WORLDINFO_s *world) {
   i32 i;
   i32 j;

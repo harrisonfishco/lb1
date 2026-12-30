@@ -50,5 +50,4 @@ struct Cust006130b0Obj { // size 0x278
   Cust006130b0Obj();
 };
 
-// GLOBAL: LEGOBATMAN 0x00acad30
 extern "C" Cust006130b0Obj g_obj00acad30;

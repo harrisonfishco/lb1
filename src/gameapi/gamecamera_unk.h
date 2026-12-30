@@ -74,5 +74,4 @@ typedef struct GAMECAMERA_s {       // size 0x240
   f32 adjusted_yaw_offset;   // 0x23c
 } GAMECAMERA;
 
-// GLOBAL: LEGOBATMAN 0x0095f624
 extern GAMECAMERA_s *GameCam;

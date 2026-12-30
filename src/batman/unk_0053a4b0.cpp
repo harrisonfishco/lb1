@@ -12,22 +12,17 @@
 #include "soundqueue_unk.h"
 #include <windows.h>
 
-// GLOBAL: LEGOBATMAN 0x009e7c18
 static i32 g_unk009e7c18 = 0;
-// GLOBAL: LEGOBATMAN 0x009e7c1c
 i32 g_unk009e7c1c = 0;
-// GLOBAL: LEGOBATMAN 0x009e7c20
 i32 g_unk009e7c20 = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00539220
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
 // The Ogg Vorbis seek callback (vorbisfile.h _ov_header_fseek_wrap).
-// FUNCTION: LEGOBATMAN 0x00539240
 i32 Unk_00539240(FILE *f, __int64 offset, i32 whence) {
   if (f == NULL) {
     return -1;
@@ -48,7 +43,6 @@ struct Unk539260 {
   i32 Differs(const Unk539260Format *format);
 };
 
-// FUNCTION: LEGOBATMAN 0x00539260
 i32 Unk539260::Differs(const Unk539260Format *format) {
   if (v20 != format->v04) {
     return 1;
@@ -56,10 +50,8 @@ i32 Unk539260::Differs(const Unk539260Format *format) {
   return v1e != format->v02;
 }
 
-// GLOBAL: LEGOBATMAN 0x008a6ad4
 extern "C" const GUID IID_IDirectSoundBuffer8;
 
-// FUNCTION: LEGOBATMAN 0x00539290
 i32 SoundQueue::CreateBuffer(const SqFormat *format) {
   if (volume_sink != NULL) {
     EnterCriticalSection((CRITICAL_SECTION *)volume_lock);
@@ -154,7 +146,6 @@ public:
 };
 #pragma pack(pop)
 
-// FUNCTION: LEGOBATMAN 0x005393a0
 i32 SoundQueue::Push(i32 a, i32 b) {
   i32 r = 0;
   EnterCriticalSection((CRITICAL_SECTION *)lock);
@@ -172,7 +163,6 @@ i32 SoundQueue::Push(i32 a, i32 b) {
   return r;
 }
 
-// FUNCTION: LEGOBATMAN 0x00539420
 i32 SoundQueue::Pop(i32 *out) {
   i32 r = 0;
   EnterCriticalSection((CRITICAL_SECTION *)lock);
@@ -188,7 +178,6 @@ i32 SoundQueue::Pop(i32 *out) {
   return r;
 }
 
-// FUNCTION: LEGOBATMAN 0x00539480
 bool SoundQueue::Contains(i32 v) {
   bool found = false;
   EnterCriticalSection((CRITICAL_SECTION *)lock);
@@ -204,7 +193,6 @@ bool SoundQueue::Contains(i32 v) {
 
 // The compiled-out sprintf leaves only its buffer's security cookie (that there
 // was a message is a guess: only the cookie is evidenced).
-// FUNCTION: LEGOBATMAN 0x005394e0
 i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
   u32 read_count;
   if (stream_state != 1 && stream_state != 2) {
@@ -328,7 +316,6 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
   return filled;
 }
 
-// FUNCTION: LEGOBATMAN 0x00539860
 i32 SoundQueue::Load(const char *path, f32 offset) {
   if (this == 0)
     return 0;
@@ -339,7 +326,6 @@ i32 SoundQueue::Load(const char *path, f32 offset) {
   return Push(1, 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x005398b0
 i32 SoundQueue::Play(i32 flags) {
   if (this == 0)
     return 0;
@@ -348,7 +334,6 @@ i32 SoundQueue::Play(i32 flags) {
   return Push(2, flags);
 }
 
-// FUNCTION: LEGOBATMAN 0x005398d0
 i32 SoundQueue::Stop() {
   if (this == 0)
     return 0;
@@ -357,7 +342,6 @@ i32 SoundQueue::Stop() {
   return Push(3, 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x005398f0
 i32 SoundQueue::Pause() {
   if (this == 0)
     return 0;
@@ -366,7 +350,6 @@ i32 SoundQueue::Pause() {
   return Push(4, 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x00539910
 i32 SoundQueue::Unpause() {
   if (this == 0)
     return 0;
@@ -385,7 +368,6 @@ struct SqBufferC {
   SqBufferCVtbl *vtbl;
 };
 
-// FUNCTION: LEGOBATMAN 0x00539930
 int SoundQueue::SetVolume(i32 v) {
   if (this == NULL) {
     return 0;
@@ -402,7 +384,6 @@ int SoundQueue::SetVolume(i32 v) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00539990
 int SoundQueue::Check() {
   if (this == NULL)
     return 1;
@@ -415,7 +396,6 @@ int SoundQueue::Check() {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005399c0
 int SoundQueue::GetStatus() {
   if (this == NULL)
     return 0;
@@ -426,7 +406,6 @@ int SoundQueue::GetStatus() {
   return Check() ? 0 : 2;
 }
 
-// FUNCTION: LEGOBATMAN 0x00539a10
 void SoundQueue::Suspend() {
   if (this != NULL) {
     EnterCriticalSection((CRITICAL_SECTION *)operation_lock);
@@ -439,7 +418,6 @@ void SoundQueue::Suspend() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00539a60
 void SoundQueue::Resume() {
   if (this != NULL && stream_running != 0) {
     EnterCriticalSection((CRITICAL_SECTION *)volume_lock);
@@ -452,7 +430,6 @@ void SoundQueue::Resume() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00539ac0
 void SoundQueue::StartTimer() {
   if (timer_id) {
     timeKillEvent(timer_id);
@@ -460,14 +437,12 @@ void SoundQueue::StartTimer() {
   timer_id = timeSetEvent(0x1f4, 0x64, (LPTIMECALLBACK)wait_events[0], 0, 0x21);
 }
 
-// FUNCTION: LEGOBATMAN 0x00539af0
 void SoundQueue::StopTimer() {
   if (timer_id)
     timeKillEvent(timer_id);
   timer_id = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00539b10
 void SoundQueue::Shutdown() {
   if (this != NULL) {
     if (active != 0) {
@@ -515,7 +490,6 @@ void SoundQueue::Shutdown() {
 
 // Debug log, compiled out except for its arguments.
 
-// FUNCTION: LEGOBATMAN 0x00539c00
 u32 SoundQueue::Run() {
   i32 quitting = 0;
   i32 command_arg;
@@ -710,7 +684,6 @@ u32 SoundQueue::Run() {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0053a160
 static u32 __stdcall SoundQueueThread(void *context) {
   return ((SoundQueue *)context)->Run();
 }
@@ -722,7 +695,6 @@ public:
   u32 pad040[(0x338 - 0x40) / 4];
 };
 
-// FUNCTION: LEGOBATMAN 0x0053a170
 SoundQueue::SoundQueue(SqSound *factory_value, i32 mode) {
   i32 counter = g_unk009e7c18;
   serial = counter;
@@ -839,32 +811,25 @@ SoundQueue::SoundQueue(SqSound *factory_value, i32 mode) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0053a480
 // Debug report, compiled out.
 static void WavDebugUnk0053a480(...) {}
 
-// FUNCTION: LEGOBATMAN 0x0053a4b0
 WavReader::WavReader() { file = 0; }
 
-// FUNCTION: LEGOBATMAN 0x0053a4c0
 HRESULT WavReader::Open(char *name, WAVEFORMATEX *wfx) { return E_FAIL; }
 
-// FUNCTION: LEGOBATMAN 0x0053a4d0
 WRFORMAT_s *WavReader::GetFormat() { return &format; }
 
-// FUNCTION: LEGOBATMAN 0x0053a4e0
 u32 WavReader::MakeFourCC(char *s) {
   return ((((s[3] << 8) | s[2]) << 8 | s[1]) << 8) | s[0];
 }
 
-// FUNCTION: LEGOBATMAN 0x0053a510
 u32 WavReader::GetSize() {
   if (file != 0)
     return (data_end - data_start) * format.block_align;
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0053a530
 HRESULT WavReader::ResetFile() {
   if (file != 0) {
     position = data_start;
@@ -873,7 +838,6 @@ HRESULT WavReader::ResetFile() {
   return E_FAIL;
 }
 
-// FUNCTION: LEGOBATMAN 0x0053a550
 HRESULT WavReader::Close() {
   if (file != 0) {
     CloseHandle(file);
@@ -883,7 +847,6 @@ HRESULT WavReader::Close() {
   return E_FAIL;
 }
 
-// FUNCTION: LEGOBATMAN 0x0053a580
 i32 WavReader::SetOffset(f32 offset) {
   u32 align = format.block_align;
   position = (i32)((f32)(format.avg_bytes_per_sec / align) * offset);
@@ -891,7 +854,6 @@ i32 WavReader::SetOffset(f32 offset) {
   return format.block_align * position;
 }
 
-// FUNCTION: LEGOBATMAN 0x0053a5f0
 BOOL WavReader::SetFilePointer64(HANDLE file, LONGLONG distance,
                                  LONGLONG *new_pos, DWORD method) {
   LARGE_INTEGER dist;
@@ -903,7 +865,6 @@ BOOL WavReader::SetFilePointer64(HANDLE file, LONGLONG distance,
   return ok;
 }
 
-// FUNCTION: LEGOBATMAN 0x0053a630
 WavReader::~WavReader() {
   if (file != 0) {
     CloseHandle(file);
@@ -911,7 +872,6 @@ WavReader::~WavReader() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0053a650
 BOOL WavReader::FindChunk(HANDLE file, char *id, CHUNKINFO *ck) {
   u32 fourcc = MakeFourCC(id);
   DWORD read;
@@ -931,7 +891,6 @@ BOOL WavReader::FindChunk(HANDLE file, char *id, CHUNKINFO *ck) {
   return FALSE;
 }
 
-// FUNCTION: LEGOBATMAN 0x0053a710
 BOOL WavReader::LeaveChunk(HANDLE file, CHUNKINFO *ck) {
   LARGE_INTEGER pos;
   LARGE_INTEGER dist;
@@ -939,7 +898,6 @@ BOOL WavReader::LeaveChunk(HANDLE file, CHUNKINFO *ck) {
   return SetFilePointerEx(file, dist, &pos, FILE_BEGIN) != -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0053a760
 HRESULT WavReader::Open(nudathdr_s *hdr, char *name, WAVEFORMATEX *wfx) {
   struct {
     u32 riff;
@@ -1001,7 +959,6 @@ HRESULT WavReader::Open(nudathdr_s *hdr, char *name, WAVEFORMATEX *wfx) {
   return E_FAIL;
 }
 
-// FUNCTION: LEGOBATMAN 0x0053a990
 HRESULT WavReader::Read(u8 *buf, u32 size, u32 *read) {
   if (file != 0) {
     i32 blocks = size / format.block_align;
@@ -1038,7 +995,4 @@ HRESULT WavReader::Read(u8 *buf, u32 size, u32 *read) {
   return E_FAIL;
 }
 
-// SYNTHETIC: LEGOBATMAN 0x0053aac0 WavReader::`scalar deleting destructor'
-
-// FUNCTION: LEGOBATMAN 0x0053ab00
 void Unk_0053ab00(void) {}

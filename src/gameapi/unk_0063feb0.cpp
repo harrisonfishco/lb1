@@ -20,30 +20,18 @@ struct CollectEntry_s {
   char pad2[0x1c - 2];
 };
 
-// GLOBAL: LEGOBATMAN 0x00965954
 extern f32 g_unk00965954;
-// GLOBAL: LEGOBATMAN 0x00965958
 extern f32 g_unk00965958;
-// GLOBAL: LEGOBATMAN 0x00965960
 extern f32 g_unk00965960;
-// GLOBAL: LEGOBATMAN 0x00ad0bf0
 i32 g_unk00ad0bf0 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad0bf4
 static CollectEntry_s *g_unk00ad0bf4 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad0bf8
 i32 g_unk00ad0bf8 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad0bfc
 i32 g_unk00ad0bfc = 0;
-// GLOBAL: LEGOBATMAN 0x00ad0c00
 void *g_unk00ad0c00 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad0c04
 f32 g_unk00ad0c04 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad0c08
 f32 g_unk00ad0c08 = 0.0f;
 
-// FUNCTION: LEGOBATMAN 0x0063feb0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0063ff50
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // TCS layout, from saga-pc legoapi/menus/screens/store.h
@@ -59,7 +47,6 @@ struct COLLECTION_s {     // size 0x18
   f32 unknown_14;         // 0x14
 };
 
-// FUNCTION: LEGOBATMAN 0x0063ff70
 i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count) {
   if (id == -1)
     return -1;
@@ -97,7 +84,6 @@ struct AREADATA_s;
 AREADATA_s *Area_FindByName(char *name, i32 *indexDest);
 void CollectionConfigDiagnostic(void);
 
-// FUNCTION: LEGOBATMAN 0x0063ffe0
 void Collection_Configure(char *file, VARIPTR *buffer, VARIPTR *end) {
   NUFPAR *parser = NuFParCreate(file);
   CollectCfg_s *entry;
@@ -213,7 +199,6 @@ struct Unk640420View {
   u8 b16;               // 0x16
 };
 
-// FUNCTION: LEGOBATMAN 0x00640420
 void Collection_Init(void *a, void *b, Unk640420View *c, u16 count, f32 f) {
   i32 i;
   i32 n;
@@ -243,7 +228,6 @@ struct UnkCollection4f7920 {
   u8 flags;        // 0x16
 };
 
-// FUNCTION: LEGOBATMAN 0x006404a0
 void FUN_006404a0(char *name, void *title, UnkCollection4f7920 *collection,
                   i32 model_mask, i32 excluded_mask, i32 game_mask,
                   i32 require_buyable, i32 columns, VARIPTR *buffer,
@@ -313,7 +297,6 @@ void FUN_006404a0(char *name, void *title, UnkCollection4f7920 *collection,
 }
 
 // from saga-pc legoapi/collection.cpp
-// FUNCTION: LEGOBATMAN 0x00640700
 void Collection_GetPos(COLLECTION_s *collection, i32 id, float *x, float *y) {
   i32 i;
 
@@ -338,10 +321,8 @@ struct CompletionView {
 extern i32 FUN_00648e40(u8 mask, i32 *total);
 extern i32 AllMiniKitsDone(char *p, u32 mask);
 extern i32 Game_100PercentComplete(void);
-// GLOBAL: LEGOBATMAN 0x00aca594
 extern AREASAVE_s *Game_AreaSave;
 struct STATUSCOLLECT_s;
-// GLOBAL: LEGOBATMAN 0x00ab08ac
 extern STATUSCOLLECT_s *Game_CompletionSave;
 extern Rec6 *g_unk00ab09b0;
 extern i32 g_unk00ab09b4;
@@ -415,7 +396,6 @@ static __forceinline i32 Collection_IsUnlocked(CollectEntry_s *list, i32 idx,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00640760
 COLLECTID *CollectIDUnlocked(i32 id) {
   i32 idx;
   i32 n;
@@ -434,7 +414,6 @@ i32 AreaFromMiniKitID(i32 minikitId);
 #define INLIST006408D0(id)                                                     \
   ((id) == -1 || g_unk00ad0bf4 == 0 ? -1 : GCDataList[id].s1c8)
 
-// FUNCTION: LEGOBATMAN 0x006408d0
 i32 Collection_Got(i32 id) {
   i32 result;
   i32 area;
@@ -453,7 +432,6 @@ i32 Collection_Got(i32 id) {
   return result;
 }
 
-// FUNCTION: LEGOBATMAN 0x00640950
 i32 FUN_00640950(i32 a, u32 mask) {
   if (g_unk00ad0bf4 == 0) {
     return 0;
@@ -471,7 +449,6 @@ i32 FUN_00640950(i32 a, u32 mask) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006409e0
 i32 AddToCollection(i32 id) {
   if (id > 0 && id < CHARCOUNT && INLIST006408D0(id) != -1 &&
       Collection_Got(id) == 0) {
@@ -487,7 +464,6 @@ i32 AddToCollection(i32 id) {
 i32 AddToCollection(i32);
 
 // from saga-pc legoapi/collection.cpp
-// FUNCTION: LEGOBATMAN 0x00640a50
 extern "C" void CollectAllCharacters(i32 only_story) {
   i32 i;
 
@@ -504,7 +480,6 @@ struct Unk640aa0List {
   u16 count;
 };
 
-// FUNCTION: LEGOBATMAN 0x00640aa0
 i32 FUN_00640aa0(Unk640aa0List *list, u32 mask, u32 value, i16 *out, i32 *first,
                  i32 *second, i32 unused) {
   i32 n = 0;
@@ -537,30 +512,23 @@ i32 FUN_00640aa0(Unk640aa0List *list, u32 mask, u32 value, i16 *out, i32 *first,
   return n;
 }
 
-// FUNCTION: LEGOBATMAN 0x00640b60
 int DivCeil(int a, int b) {
   int q = a / b;
   if (a % b != 0)
     q++;
   return q;
 }
-// GLOBAL: LEGOBATMAN 0x009631a8
 extern i32 g_unk009631a8; // neutral frame
-// GLOBAL: LEGOBATMAN 0x009631ac
 extern i32 g_unk009631ac; // green frame
-// GLOBAL: LEGOBATMAN 0x009631b0
 extern i32 g_unk009631b0; // blue frame
-// GLOBAL: LEGOBATMAN 0x00a95ff0
 extern TIMER g_unk00a95ff0;
 struct OPTIONSSAVE_s;
-// GLOBAL: LEGOBATMAN 0x00ab0578
 extern OPTIONSSAVE_s *Game_OptionsSave;
 
 struct PC_DEVICE_BACKEND {
   f32 GetActiveAspect();
 };
 struct CD3DCoreGrab;
-// GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
 
 struct Unk00640b80Collection {
@@ -580,7 +548,6 @@ void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
                   i32 draw_icon, nuhspecial_s *special);
 
 // from saga-pc legoapi/collection.cpp Collection_Draw
-// FUNCTION: LEGOBATMAN 0x00640b80
 void Collection_Draw(Unk00640b80Collection *collection, f32 x, f32 y, f32 scale,
                      APICHARACTERMODELLIST_s *models, f32 alpha,
                      i32 hide_selected) {

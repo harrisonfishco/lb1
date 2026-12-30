@@ -15,14 +15,10 @@
 #include <stddef.h>
 #include <string.h>
 
-// GLOBAL: LEGOBATMAN 0x00968270
 static char *edGizShadow_Name = "ShadowDirection";
-// GLOBAL: LEGOBATMAN 0x00968274
 static char *edGizShadow_OutputName = "Dont Use Me!";
-// GLOBAL: LEGOBATMAN 0x00ad27e8
 i32 edGizShadow_gizmotype_id = 0;
 
-// FUNCTION: LEGOBATMAN 0x0066f570
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct EDGIZSHADOW_s {
@@ -47,31 +43,24 @@ extern "C" i32 EdFileReadInt(void);
 extern "C" f32 EdFileReadFloat(void);
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 
-// FUNCTION: LEGOBATMAN 0x0066f590
 i32 edGizShadow_GetMaxGizmos(void *world) { return 1; }
 
-// FUNCTION: LEGOBATMAN 0x0066f5a0
 void edGizShadow_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
                            void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   AddGizmo(gizmo_sys, type_id, NULL, &world->shadow_editor);
 }
 
-// FUNCTION: LEGOBATMAN 0x0066f5c0
 char *edGizShadow_GetGizmoName(GIZMO *gizmo) { return edGizShadow_Name; }
 
-// FUNCTION: LEGOBATMAN 0x0066f5d0
 i32 edGizShadow_GetOutput(GIZMO *gizmo, i32 a, i32 b) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x0066f5e0
 char *edGizShadow_GetOutputName(GIZMO *gizmo, i32 output_index) {
   return edGizShadow_OutputName;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066f5f0
 i32 edGizShadow_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
-// FUNCTION: LEGOBATMAN 0x0066f600
 static __declspec(noinline) void edGizShadow_SetPreset(EDGIZSHADOW *shadow,
                                                        i32 preset) {
   switch (preset) {
@@ -109,7 +98,6 @@ static __declspec(noinline) void edGizShadow_SetPreset(EDGIZSHADOW *shadow,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0066f6f0
 i32 edGizShadow_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world == NULL || world->shadow_editor == NULL)
@@ -180,7 +168,6 @@ i32 edGizShadow_Load(void *world_ptr, void *unused) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066f8b0
 void *edGizShadow_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
@@ -208,9 +195,7 @@ void *edGizShadow_ReserveBufferSpace(void *world_ptr) {
   return world->shadow_editor;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066f990
 ADDGIZMOTYPE *EdGizShadowMachine_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x00ad27f0
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;
@@ -246,5 +231,4 @@ ADDGIZMOTYPE *EdGizShadowMachine_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066fa80
 void Unk_0066fa80(void) {}

@@ -60,34 +60,22 @@ struct SPECIALMOVEFIXUP_s {
   u16 *id;    // 0x04
 };
 
-// GLOBAL: LEGOBATMAN 0x00964fb4
 f32 g_unk00964fb4 = 8.0f;
-// GLOBAL: LEGOBATMAN 0x00acd800
 static SPECIALMOVE_s *SpecialMoves = 0;
-// GLOBAL: LEGOBATMAN 0x00acd804
 i32 SpecialMoveCount = 0;
-// GLOBAL: LEGOBATMAN 0x00acd808
 SPECIALMOVEFIXUP_s *g_unk00acd808 = 0;
-// GLOBAL: LEGOBATMAN 0x00acd80c
 i32 g_unk00acd80c = 0;
-// GLOBAL: LEGOBATMAN 0x00acd810
 i32 g_unk00acd810 = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x0062ddd0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0062de70
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0062de80
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// GLOBAL: LEGOBATMAN 0x00960528
 extern i32 LEGOCONTEXT_SPECIALMOVE;
 
-// GLOBAL: LEGOBATMAN 0x0096052c
 extern i32 g_unk0096052c;
 
-// FUNCTION: LEGOBATMAN 0x0062dea0
 i32 SpecialMove_HasNextPhase(GameObject_s *object) {
   if (LEGOCONTEXT_SPECIALMOVE != -1 &&
       object->character_context == LEGOCONTEXT_SPECIALMOVE &&
@@ -96,7 +84,6 @@ i32 SpecialMove_HasNextPhase(GameObject_s *object) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0062dee0
 i32 SpecialMove_IsInMultiPhase(GameObject_s *object) {
   if (object != 0 &&
       (object->character_context == LEGOCONTEXT_SPECIALMOVE ||
@@ -107,7 +94,6 @@ i32 SpecialMove_IsInMultiPhase(GameObject_s *object) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0062df30
 void SpecialMove_AdjustLayerBits(GameObject_s *object, u32 &bits) {
   if (object == 0)
     return;
@@ -122,7 +108,6 @@ i32 CharIDFromName(char *name);
 i32 CharVariant_Find(char *name);
 i32 ActionFromName(const char *name);
 
-// FUNCTION: LEGOBATMAN 0x0062df90
 static void SpecialMove_ConfigParticipant(NUFPAR *parser, u32 *bits,
                                           i16 *action, i16 *move_action) {
   i32 character = -1;
@@ -207,7 +192,6 @@ f32 NuFParGetFloat(NUFPAR *parser);
 i32 NuFParGetInt(NUFPAR *parser);
 void Unk_0062ddc0(void);
 
-// FUNCTION: LEGOBATMAN 0x0062e360
 void SpecialMoves_Configure(char *filename, variptr_u *buffer,
                             variptr_u *buffer_end, SPECIALMOVEFIXUP_s *fixup) {
   SPECIALMOVE_s *move;
@@ -487,7 +471,6 @@ struct SMMove2_s {
   u8 pad6[0x9c - 6];
 };
 
-// FUNCTION: LEGOBATMAN 0x0062eed0
 u32 FUN_0062eed0(SMObjView2_s *obj) {
   if (obj != 0 && obj->b9db == LEGOCONTEXT_SPECIALMOVE) {
     i32 a = ((SMMove2_s *)SpecialMoves)[obj->move9de].anim;
@@ -500,7 +483,6 @@ u32 FUN_0062eed0(SMObjView2_s *obj) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0062ef40
 static i32 SpecialMove_AnimFlag2(SMObjView_s *obj) {
   if (LEGOCONTEXT_SPECIALMOVE != -1 && obj != 0 &&
       obj->b9db == LEGOCONTEXT_SPECIALMOVE) {
@@ -549,7 +531,6 @@ struct SMObj0062ef90 {
   u32 f9e4;
 };
 
-// FUNCTION: LEGOBATMAN 0x0062ef90
 f32 *__fastcall FUN_0062ef90(SMObj0062ef90 *obj) {
   if (obj != 0 && LEGOCONTEXT_SPECIALMOVE != -1) {
     if (g_unk0096052c != -1) {
@@ -574,7 +555,6 @@ f32 *__fastcall FUN_0062ef90(SMObj0062ef90 *obj) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0062f070
 void SpecialMove_PickAnim_0062f070(SMObj0062f070 *obj) {
   if (obj != 0 && LEGOCONTEXT_SPECIALMOVE != -1) {
     if (g_unk0096052c != -1) {
@@ -600,7 +580,6 @@ void SpecialMove_PickAnim_0062f070(SMObj0062f070 *obj) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0062f130
 i32 FUN_0062f130(i32 idx) {
   if (idx != -1) {
     return ((SMShortView_s *)SpecialMoves)[idx].value;
@@ -614,7 +593,6 @@ struct SMFloatView_s {
   char pad74[0x9c - 0x74];
 };
 
-// FUNCTION: LEGOBATMAN 0x0062f150
 i32 FUN_0062f150(i32 idx) {
   if (idx != -1) {
     return SpecialMoves[idx].victim_action;
@@ -622,7 +600,6 @@ i32 FUN_0062f150(i32 idx) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0062f170
 f32 FUN_0062f170(i32 idx) {
   if (idx != -1) {
     return ((SMFloatView_s *)SpecialMoves)[idx].value;
@@ -630,7 +607,6 @@ f32 FUN_0062f170(i32 idx) {
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x0062f190
 void FUN_0062f190(i32 idx, f32 *x, f32 *z) {
   if (idx >= 0 && idx < SpecialMoveCount) {
     if (x != 0) {
@@ -642,7 +618,6 @@ void FUN_0062f190(i32 idx, f32 *x, f32 *z) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0062f1e0
 void FUN_0062f1e0(i32 idx, f32 *x, f32 *z) {
   if (idx >= 0 && idx < SpecialMoveCount) {
     if (x != 0) {
@@ -654,7 +629,6 @@ void FUN_0062f1e0(i32 idx, f32 *x, f32 *z) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0062f230
 f32 FUN_0062f230(char *obj) {
   if (obj != 0 && (u8)obj[0x9de] != 0xff) {
     char *move = (char *)SpecialMoves + (i8)obj[0x9de] * 0x9c;
@@ -676,7 +650,6 @@ f32 FUN_0062f230(char *obj) {
   return 1.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x0062f2b0
 u32 FUN_0062f2b0(char *obj) {
   if (obj != 0 && *(char *)(obj + 0x9db) == LEGOCONTEXT_SPECIALMOVE &&
       *(u8 *)(obj + 0x9de) != 0xff) {
@@ -685,7 +658,6 @@ u32 FUN_0062f2b0(char *obj) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0062f2e0
 u32 FUN_0062f2e0(i32 idx, u32 mask) {
   if (idx != -1) {
     if (mask != 0) {
@@ -697,7 +669,6 @@ u32 FUN_0062f2e0(i32 idx, u32 mask) {
 }
 
 extern i32 nbaddies_can_see_players;
-// GLOBAL: LEGOBATMAN 0x00936530
 extern u16 id_COMMIGORDON;
 extern i32 g_unk009ca8a8;
 struct WorldInfo0062f320 {
@@ -705,7 +676,6 @@ struct WorldInfo0062f320 {
   i32 f12c;
 };
 
-// FUNCTION: LEGOBATMAN 0x0062f320
 i32 SpecialMove_CanUse_0062f320(i32 idx, char *obj, char *player, u32 flags) {
   if (idx != -1) {
     u32 mf = *(u16 *)((char *)SpecialMoves + idx * 0x9c + 0x74);
@@ -735,7 +705,6 @@ i32 SpecialMove_CanUse_0062f320(i32 idx, char *obj, char *player, u32 flags) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0062f3e0
 i32 SpecialMove_VictimIgnoreAttacks(GameObject_s *obj_) {
   char *obj = (char *)obj_;
   if (obj != 0 && *(char *)(obj + 0x9db) == g_unk0096052c &&
@@ -746,8 +715,6 @@ i32 SpecialMove_VictimIgnoreAttacks(GameObject_s *obj_) {
   }
   return 0;
 }
-
-// FUNCTION: LEGOBATMAN 0x0062f420
 
 void FUN_0062f420(i32 idx, char *obj, f32 *out) {
   if (obj != 0 && out != 0 && idx >= 0 && idx < SpecialMoveCount) {
@@ -762,7 +729,6 @@ void FUN_0062f420(i32 idx, char *obj, f32 *out) {
 extern u32 g_unk009623b4;
 extern "C" i32 NewRayCastScaleYMask(nuvec_s *, nuvec_s *, f32, f32, i32, u32);
 
-// FUNCTION: LEGOBATMAN 0x0062f480
 static i32 FUN_0062f480(char *obj, char *other) {
   f32 a[3];
   f32 d[3];
@@ -782,7 +748,6 @@ static i32 FUN_0062f480(char *obj, char *other) {
 extern i32 g_unk00960594;
 int qrand(void);
 
-// FUNCTION: LEGOBATMAN 0x0062f510
 i32 SpecialMove_Check(char *player, char *target, u32 flags, i32 type) {
   i32 i = 0;
   u64 mask = 0;
@@ -854,17 +819,11 @@ i32 ObjHitObj(GameObject_s *a, GameObject_s *target, i32 damage, i32 b, i32 c,
               i32 context);
 void AddMiscPickups(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e);
 
-// GLOBAL: LEGOBATMAN 0x00ab3648
 extern i32 HIGHGAMEOBJECT;
-// GLOBAL: LEGOBATMAN 0x00ab364c
 extern GameObject_s *Obj;
-// GLOBAL: LEGOBATMAN 0x009363bc
 extern i16 id_BATMAN;
-// GLOBAL: LEGOBATMAN 0x009363c0
 extern i16 id_ROBIN;
-// GLOBAL: LEGOBATMAN 0x00960ea4
 extern i32 g_unk00960ea4;
-// GLOBAL: LEGOBATMAN 0x00960ea8
 extern i32 g_unk00960ea8;
 extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                         f32 end_frame, i32 subtract_blend_out);
@@ -877,7 +836,6 @@ struct SMBit0View {
   u32 bit0 : 1;
 };
 
-// FUNCTION: LEGOBATMAN 0x0062f750
 void SpecialMove_Start(char *a, char *b, i32 idx, i32 flag) {
   i32 i;
   char *o;
@@ -989,7 +947,6 @@ void SpecialMove_Start(char *a, char *b, i32 idx, i32 flag) {
       r = 0;                                                                   \
   }
 
-// FUNCTION: LEGOBATMAN 0x0062fb60
 static void FUN_0062fb60(char *obj) {
   u32 flag;
   SPECIALMOVEFLAG0062FB60(flag, obj, 0x10);
@@ -1018,7 +975,6 @@ static void FUN_0062fb60(char *obj) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0062fc50
 i32 FUN_0062fc50(GameObject_s *object) {
   char *obj = (char *)object;
   if (LEGOCONTEXT_SPECIALMOVE != -1 &&
@@ -1040,7 +996,6 @@ i32 FUN_0062fc50(GameObject_s *object) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0062fce0
 void FUN_0062fce0(char *obj) {
   char *other;
   if ((LEGOCONTEXT_SPECIALMOVE != -1 &&
@@ -1069,7 +1024,6 @@ i32 GizmoBlowUp_Hit(GameObject_s *obj, nuvec_s *points, i32 count, f32 radius,
                     i32 as_bolt, u8 *hit_flags);
 i32 StunGameObject(GameObject_s *target, GameObject_s *by, f32 time, i32 flags);
 
-// FUNCTION: LEGOBATMAN 0x0062fd70
 void FUN_0062fd70(char *obj) {
   if (g_unk0096052c != -1 && *(char *)(obj + 0x9db) == g_unk0096052c) {
     if (*(char **)(obj + 0x9a8) == 0) {
@@ -1134,7 +1088,6 @@ void FUN_0062fd70(char *obj) {
 
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 
-// FUNCTION: LEGOBATMAN 0x0062ffc0
 void FUN_0062ffc0(char *obj) {
   nuvec_s v = *(nuvec_s *)(obj + 0x80);
   SPECIALMOVE_s *move = &SpecialMoves[*(i8 *)(obj + 0x9de)];
@@ -1200,7 +1153,6 @@ void FUN_0062ffc0(char *obj) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006302c0
 void FUN_006302c0(char *obj, f32 *out) {
   char *other = *(char **)(obj + 0x9a8);
   if (other != 0) {
@@ -1217,10 +1169,8 @@ void FUN_006302c0(char *obj, f32 *out) {
 
 f32 NuFmin(f32 a, f32 b);
 void PlayHurtSfx(GameObject_s *object);
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
-// FUNCTION: LEGOBATMAN 0x00630320
 void FUN_00630320(char *obj) {
   f32 P, Q;
   f32 Za = 0.0f, Zb = 0.0f;
@@ -1353,27 +1303,17 @@ void SelectOpponent(GameObject_s *obj, f32 range, f32 extra_radius, i32 mode,
 void FastWeaponOut(GameObject_s *obj, i32 force_sound);
 void HitRumble(GameObject_s *object);
 void TakeHitRumble(GameObject_s *object);
-// GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728;
-// GLOBAL: LEGOBATMAN 0x0095f72c
 extern u32 g_unk0095f72c;
-// GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
-// GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
-// GLOBAL: LEGOBATMAN 0x00960578
 extern i32 g_unk00960578;
-// GLOBAL: LEGOBATMAN 0x00965608
 extern f32 g_unk00965608;
-// GLOBAL: LEGOBATMAN 0x00965614
 extern f32 g_unk00965614;
-// GLOBAL: LEGOBATMAN 0x00850fb4
 extern f32 g_unk00850fb4;
 
-// GLOBAL: LEGOBATMAN 0x00965604
 extern f32 PUNCHGAP;
 
-// FUNCTION: LEGOBATMAN 0x006308f0
 // Exact, but this spelling is a guess: `flag` and the two equal arms make `a`
 // and `b` count twice when registers are given out; the branch folds away.
 static __declspec(noinline) void FUN_006308f0(f32 *gap, f32 *a, f32 *b,
@@ -1388,7 +1328,6 @@ static __declspec(noinline) void FUN_006308f0(f32 *gap, f32 *a, f32 *b,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00630910
 void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the

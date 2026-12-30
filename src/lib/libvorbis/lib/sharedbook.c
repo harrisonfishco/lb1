@@ -29,7 +29,6 @@
 #include "scales.h"
 
 /**** pack/unpack helpers ******************************************/
-// FUNCTION: LEGOBATMAN 0x00548020
 int _ilog(unsigned int v){
   int ret=0;
   while(v){
@@ -48,7 +47,6 @@ int _ilog(unsigned int v){
 #define VQ_FEXP_BIAS 768 /* bias toward values smaller than 1. */
 
 /* doesn't currently guard under/overflow */
-// FUNCTION: LEGOBATMAN 0x00548040
 long _float32_pack(float val){
   int sign=0;
   long exp;
@@ -64,7 +62,6 @@ long _float32_pack(float val){
   return(sign|exp|mant);
 }
 
-// FUNCTION: LEGOBATMAN 0x005480e0
 float _float32_unpack(long val){
   double mant=val&0x1fffff;
   int    sign=val&0x80000000;
@@ -76,7 +73,6 @@ float _float32_unpack(long val){
 /* given a list of word lengths, generate a list of codewords.  Works
    for length ordered or unordered, always assigns the lowest valued
    codewords first.  Extended to handle unused entries (length 0) */
-// FUNCTION: LEGOBATMAN 0x00548120
 ogg_uint32_t *_make_words(long *l,long n,long sparsecount){
   long i,j,count=0;
   ogg_uint32_t marker[33];
@@ -154,7 +150,6 @@ ogg_uint32_t *_make_words(long *l,long n,long sparsecount){
 /* there might be a straightforward one-line way to do the below
    that's portable and totally safe against roundoff, but I haven't
    thought of it.  Therefore, we opt on the side of caution */
-// FUNCTION: LEGOBATMAN 0x005482a0
 long _book_maptype1_quantvals(const static_codebook *b){
   long vals=floor(pow((float)b->entries,1.f/b->dim));
 
@@ -188,7 +183,6 @@ long _book_maptype1_quantvals(const static_codebook *b){
    generated algorithmically (each column of the vector counts through
    the values in the quant vector). in map type 2, all the values came
    in in an explicit list.  Both value lists must be unpacked */
-// FUNCTION: LEGOBATMAN 0x00548320
 float *_book_unquantize(const static_codebook *b,int n,int *sparsemap){
   long j,k,count=0;
   if(b->maptype==1 || b->maptype==2){
@@ -254,7 +248,6 @@ float *_book_unquantize(const static_codebook *b,int n,int *sparsemap){
   return(NULL);
 }
 
-// FUNCTION: LEGOBATMAN 0x00548820
 void vorbis_staticbook_clear(static_codebook *b){
   if(b->allocedp){
     if(b->quantlist)_ogg_free(b->quantlist);
@@ -278,7 +271,6 @@ void vorbis_staticbook_clear(static_codebook *b){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005488f0
 void vorbis_staticbook_destroy(static_codebook *b){
   if(b->allocedp){
     vorbis_staticbook_clear(b);
@@ -286,7 +278,6 @@ void vorbis_staticbook_destroy(static_codebook *b){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00548910
 void vorbis_book_clear(codebook *b){
   /* static book is not cleared; we're likely called on the lookup and
      the static codebook belongs to the info struct */
@@ -300,7 +291,6 @@ void vorbis_book_clear(codebook *b){
   memset(b,0,sizeof(*b));
 }
 
-// FUNCTION: LEGOBATMAN 0x00548980
 int vorbis_book_init_encode(codebook *c,const static_codebook *s){
 
   memset(c,0,sizeof(*c));
@@ -314,7 +304,6 @@ int vorbis_book_init_encode(codebook *c,const static_codebook *s){
   return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x005489d0
 static ogg_uint32_t bitreverse(ogg_uint32_t x){
   x=    ((x>>16)&0x0000ffffUL) | ((x<<16)&0xffff0000UL);
   x=    ((x>> 8)&0x00ff00ffUL) | ((x<< 8)&0xff00ff00UL);
@@ -323,14 +312,12 @@ static ogg_uint32_t bitreverse(ogg_uint32_t x){
   return((x>> 1)&0x55555555UL) | ((x<< 1)&0xaaaaaaaaUL);
 }
 
-// FUNCTION: LEGOBATMAN 0x00548a30
 static int sort32a(const void *a,const void *b){
   return ( **(ogg_uint32_t **)a>**(ogg_uint32_t **)b)- 
     ( **(ogg_uint32_t **)a<**(ogg_uint32_t **)b);
 }
 
 /* decode codebook arrangement is more heavily optimized than encode */
-// FUNCTION: LEGOBATMAN 0x00548a50
 int vorbis_book_init_decode(codebook *c,const static_codebook *s){
   int i,j,n=0,tabn;
   int *sortindex;
@@ -448,7 +435,6 @@ int vorbis_book_init_decode(codebook *c,const static_codebook *s){
   return(-1);
 }
 
-// FUNCTION: LEGOBATMAN 0x00548f60
 static float _dist(int el,float *ref, float *b,int step){
   int i;
   float acc=0.f;
@@ -459,7 +445,6 @@ static float _dist(int el,float *ref, float *b,int step){
   return(acc);
 }
 
-// FUNCTION: LEGOBATMAN 0x00549090
 int _best(codebook *book, float *a, int step){
   encode_aux_threshmatch *tt=book->c->thresh_tree;
 
@@ -601,7 +586,6 @@ int _best(codebook *book, float *a, int step){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00549300
 long vorbis_book_codeword(codebook *book,int entry){
   if(book->c) /* only use with encode; decode optimizations are
                  allowed to break this */
@@ -609,7 +593,6 @@ long vorbis_book_codeword(codebook *book,int entry){
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00549320
 long vorbis_book_codelen(codebook *book,int entry){
   if(book->c) /* only use with encode; decode optimizations are
                  allowed to break this */

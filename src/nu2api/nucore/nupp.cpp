@@ -44,7 +44,6 @@ struct NUPPHEADER {
 
 // RNC method 2 decoder; the header is skipped since NuPPLoadBuffer already
 // knows the sizes.
-// FUNCTION: LEGOBATMAN 0x006d4c20
 extern "C" void NuPPUnpack(void *source, void *destination) {
   REG temp;
   REG bit;
@@ -256,7 +255,6 @@ f32 NuTimeGetFrameTime(void);
 
 // Relocates a memory file's self-relative pointer table in place and returns
 // its data (Mac name unknown).
-// FUNCTION: LEGOBATMAN 0x006db2d0
 void *NuMemFileUnk006db2d0(int file) {
   char *p;
   void *data;
@@ -282,7 +280,6 @@ void *NuMemFileUnk006db2d0(int file) {
   return data;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dfd20
 extern "C" int NuPPGetSize(int file) {
   int size;
   int original_position;
@@ -301,7 +298,6 @@ extern "C" int NuPPGetSize(int file) {
   return size;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dfde0
 int NuPPLoadBuffer(int file, void *buf, int buf_size) {
   int size;
   int loaded;

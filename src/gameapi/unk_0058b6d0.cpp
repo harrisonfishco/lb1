@@ -13,15 +13,11 @@
 #include <stdio.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00588c90
 static f32 NuFdiv(f32 a, f32 b);
-// FUNCTION: LEGOBATMAN 0x00588cd0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00588d70
 static f32 NuCosApprox(i32 angle);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00588d80
 static void NuVecZeroInline(f32 *v);
 #include "../nu2api/numath/nuvec.h"
 struct nuvec_s;
@@ -206,85 +202,49 @@ struct RtlModifierValue {
   char *name;
 };
 
-// GLOBAL: LEGOBATMAN 0x0095e224
 f32 g_unk0095e224 = 0.25f;
 // gameapi/, file unknown (between terrain.c and rtleditor.cpp by link order).
 
-// GLOBAL: LEGOBATMAN 0x0095e230
 int g_unk_0095e230 = 1;
-// GLOBAL: LEGOBATMAN 0x0095e234
 i32 g_unk0095e234 = 7;
-// GLOBAL: LEGOBATMAN 0x0095e238
 f32 g_unk0095e238 = 2.0f;
-// GLOBAL: LEGOBATMAN 0x0095e23c
 static NUVEC g_unk0095e23c = {0.1f, 0.1f, 0.1f};
-// GLOBAL: LEGOBATMAN 0x0095e248
 static u16 rtl_uid_unk = 1;
-// GLOBAL: LEGOBATMAN 0x0095e250
 RtlModifierValue g_unk0095e250 = {1.0f, "default"};
-// GLOBAL: LEGOBATMAN 0x0095e258
 f32 *modifiers = &g_unk0095e250.value;
-// GLOBAL: LEGOBATMAN 0x0095e25c
 char **modifier_names = (char **)((char *)&g_unk0095e250 + 4);
-// GLOBAL: LEGOBATMAN 0x0095e260
 i32 modifier_cnt = 1;
-// GLOBAL: LEGOBATMAN 0x0095e268
 char *g_unk0095e268[16] = {"ID 0",  "ID 1",  "ID 2",  "ID 3", "ID 4",  "ID 5",
                            "ID 6",  "ID 7",  "ID 8",  "ID 9", "ID 10", "ID 11",
                            "ID 12", "ID 13", "ID 14", "ID 15"};
-// GLOBAL: LEGOBATMAN 0x0095e2a8
 char *g_unk0095e2a8[16] = {"NO ID", "ID 1",  "ID 2",  "ID 3", "ID 4",  "ID 5",
                            "ID 6",  "ID 7",  "ID 8",  "ID 9", "ID 10", "ID 11",
                            "ID 12", "ID 13", "ID 14", "ID 15"};
-// GLOBAL: LEGOBATMAN 0x0095e2e8
 f32 rtlwob = 0.05f;
-// GLOBAL: LEGOBATMAN 0x0095e2ec
 f32 rtltimer1adv = 2500.0f;
-// GLOBAL: LEGOBATMAN 0x0095e390
 RTLHelper theRTLHelper;
-// GLOBAL: LEGOBATMAN 0x0095e41c
 FogHelper theFogHelper;
-// GLOBAL: LEGOBATMAN 0x00a37420
 RTL_SET *curr_set = 0;
-// GLOBAL: LEGOBATMAN 0x00a37460
 BURN_SET *edrtl_edit_burnset = 0;
-// GLOBAL: LEGOBATMAN 0x00a37464
 i32 g_unk00a37464 = 0;
-// GLOBAL: LEGOBATMAN 0x00a37468
 struct nulsthdr_s *rtl_dynamic_pool = 0;
-// GLOBAL: LEGOBATMAN 0x00a3746c
 int rtl_dynamic_max = 0;
-// GLOBAL: LEGOBATMAN 0x00a37470
 static int rtl_dynamic_cnt = 0;
-// GLOBAL: LEGOBATMAN 0x00a3747c
 i32 g_unk00a3747c = 0;
-// GLOBAL: LEGOBATMAN 0x00a37484
 f32 g_unk00a37484 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a37488
 i32 rtl_light_mask = 0;
-// GLOBAL: LEGOBATMAN 0x00a3748c
 i32 g_unk00a3748c = 0; // point and spot tables in use
-// GLOBAL: LEGOBATMAN 0x00a37490
 i32 rtltimer1 = 0;
-// GLOBAL: LEGOBATMAN 0x00a37494
 static RtlGridView *dbg_rtlindex = 0;
 
-// GLOBAL: LEGOBATMAN 0x029f1b40
 extern PcGlobalLightingState PCGlobalLightingState;
-// GLOBAL: LEGOBATMAN 0x029f1b94
 extern nuvec_s g_unk029f1b94;
-// GLOBAL: LEGOBATMAN 0x029f1ba0
 extern nuvec_s g_unk029f1ba0;
-// GLOBAL: LEGOBATMAN 0x029f1bac
 extern nuvec_s g_unk029f1bac;
-// GLOBAL: LEGOBATMAN 0x029f1bb8
 extern nuvec_s g_unk029f1bb8;
-// GLOBAL: LEGOBATMAN 0x029f1bc4
 extern nuvec_s g_unk029f1bc4;
-// GLOBAL: LEGOBATMAN 0x029f1bd0
 extern nuvec_s g_unk029f1bd0;
 
-// FUNCTION: LEGOBATMAN 0x00588d90
 static void FUN_00588d90(nuvec_s *q0, nuvec_s *q1, nuvec_s *q2, nuvec_s *q3,
                          nuvec_s *q4, nuvec_s *q5) {
   PCGlobalLightingState.direction[0] = *q0;
@@ -296,7 +256,6 @@ static void FUN_00588d90(nuvec_s *q0, nuvec_s *q1, nuvec_s *q2, nuvec_s *q3,
   NuRndrSetDirectionalLightsPS(q0, q1, q2, q3, q4, q5);
 }
 
-// FUNCTION: LEGOBATMAN 0x00588e50
 static void FUN_00588e50(nuvec_s *q0, nuvec_s *q1, nuvec_s *q2, nuvec_s *q3,
                          nuvec_s *q4, nuvec_s *q5) {
   g_unk029f1b94 = *q0;
@@ -312,22 +271,16 @@ extern i32 NuRndrSetSpecularLightPS(const NUVEC *direction,
                                     const NUVEC4 *intensity);
 void NuRndrSetAmbientLightPS(NUVEC *colour);
 
-// FUNCTION: LEGOBATMAN 0x00588f10
 static __declspec(noinline) i32 FUN_00588f10(nuvec_s *colour) {
   PCGlobalLightingState.ambient = *colour;
   return ((i32 (*)(NUVEC *))NuRndrSetAmbientLightPS)((NUVEC *)colour);
 }
 
-// GLOBAL: LEGOBATMAN 0x029f1bdc
 extern NUVEC g_unk029f1bdc;
-// GLOBAL: LEGOBATMAN 0x029f1be8
 extern i32 g_unk029f1be8;
-// GLOBAL: LEGOBATMAN 0x029f1bec
 extern NUVEC4 g_unk029f1bec;
-// GLOBAL: LEGOBATMAN 0x029f1bfc
 extern i32 g_unk029f1bfc;
 
-// FUNCTION: LEGOBATMAN 0x00588f40
 static void FUN_00588f40(const NUVEC *direction, const NUVEC4 *intensity) {
   if (direction != NULL) {
     g_unk029f1bdc = *direction;
@@ -343,19 +296,13 @@ static void FUN_00588f40(const NUVEC *direction, const NUVEC4 *intensity) {
   }
   NuRndrSetSpecularLightPS(direction, intensity);
 }
-// FUNCTION: LEGOBATMAN 0x00588fd0
 static void NuVec4Copy(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x00588ff0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x00589010
 static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x00589030
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00589050
 static void NuMtxCopyInline(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x005890b0
 static void NuMtxSetTransInline(f32 *m, f32 *v);
 
 struct Unk005890d0 {
@@ -364,15 +311,12 @@ struct Unk005890d0 {
   i32 Unk_00589100(i32 count);
 };
 
-// FUNCTION: LEGOBATMAN 0x005890d0
 char *Unk005890d0::Get(i32 index) { return (char *)this + index * 16; }
 
-// FUNCTION: LEGOBATMAN 0x005890e0
 i32 Unk005890d0::Unk_005890e0(i32 count) {
   return (count - 1 > 0 ? count - 1 : 0) / 32;
 }
 
-// FUNCTION: LEGOBATMAN 0x00589100
 i32 Unk005890d0::Unk_00589100(i32 count) {
   return ((count - 1 > 0 ? count - 1 : 0) / 32 + 1) * 32;
 }
@@ -440,7 +384,6 @@ struct EdRefRTL : EdRef {
                              i16 *changed);
 };
 
-// FUNCTION: LEGOBATMAN 0x00589130
 char *MemoryManager::AllocMem(u32 size, i32 align, i32 clear) {
   char *memory = NULL;
   if (size < buffer_end->addr - buffer->addr) {
@@ -457,7 +400,6 @@ char *MemoryManager::AllocMem(u32 size, i32 align, i32 clear) {
   return memory;
 }
 
-// FUNCTION: LEGOBATMAN 0x005891b0
 char *MemoryManager::_AllocMem(u32 size, i32 align, i32 clear) {
   i32 last = (i32)size - 1 > 0 ? (i32)size - 1 : 0;
   i32 total = (TrashSize() + (last / 32 + 1) * 16) * 2 + HeaderSize();
@@ -467,7 +409,6 @@ char *MemoryManager::_AllocMem(u32 size, i32 align, i32 clear) {
   return memory + TrashSize() + HeaderSize();
 }
 
-// FUNCTION: LEGOBATMAN 0x00589260
 char *MemoryManager::_AllocPool(u32 size, i32 clear, const char *name,
                                 i32 line) {
   i32 last = size - 1;
@@ -497,144 +438,97 @@ char *MemoryManager::_AllocPool(u32 size, i32 clear, const char *name,
   return memory;
 }
 
-// SYNTHETIC: LEGOBATMAN 0x00589330 MemoryManager::FreePool
 struct Unk005896b0 : EdClassInterface {
   virtual ~Unk005896b0();
 };
 
 // Both are inline in edclass_unk.h.
-// SYNTHETIC: LEGOBATMAN 0x005893d0 EdClassInterface::EdClassInterface
-// SYNTHETIC: LEGOBATMAN 0x005893e0 EdClassInterface::~EdClassInterface
 
-// FUNCTION: LEGOBATMAN 0x005893f0
 void EdClassInterface::DefunctObject(void *object) {}
 
-// FUNCTION: LEGOBATMAN 0x00589400
 void EdClassInterface::ReviveObject(void *object) {}
 
-// FUNCTION: LEGOBATMAN 0x00589410
 void EdClassInterface::SetObjectGuid(void *object, i32 guid) {}
 
-// FUNCTION: LEGOBATMAN 0x00589420
 i32 EdClassInterface::v10(i32 a) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x00589430
 i32 EdClassInterface::v11(i32 a, i32 b, i32 c) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x00589440
 void EdClassInterface::v12(i32 a, i32 b) {}
 
-// FUNCTION: LEGOBATMAN 0x00589450
 void EdClassInterface::v13(i32 a, i32 b) {}
 
-// FUNCTION: LEGOBATMAN 0x00589460
 void EdClassInterface::v14(i32 a, i32 b) {}
 
-// FUNCTION: LEGOBATMAN 0x00589470
 void EdClassInterface::v15() {}
 
-// FUNCTION: LEGOBATMAN 0x00589480
 void EdClassInterface::v16() {}
 
-// FUNCTION: LEGOBATMAN 0x00589490
 void EdClassInterface::v17() {}
 
-// FUNCTION: LEGOBATMAN 0x005894a0
 void EdClassInterface::v18() {}
 
-// FUNCTION: LEGOBATMAN 0x005894b0
 void EdClassInterface::LoadLevel(u32 slot) {}
 
-// FUNCTION: LEGOBATMAN 0x005894c0
 void EdClassInterface::ClearLevel(i32 level) {}
 
-// FUNCTION: LEGOBATMAN 0x005894d0
 void EdClassInterface::Unk54(i32 a, i32 b) {}
 
-// FUNCTION: LEGOBATMAN 0x005894e0
 void EdClassInterface::Unk58(i32 a, i32 b) {}
 
-// FUNCTION: LEGOBATMAN 0x005894f0
 void EdClassInterface::GeneratePoints(i32 a, i32 b) {}
 
-// FUNCTION: LEGOBATMAN 0x00589500
 void EdClassInterface::v24() {}
 
-// FUNCTION: LEGOBATMAN 0x00589510
 void EdClassInterface::v25() {}
 
-// FUNCTION: LEGOBATMAN 0x00589520
 void EdClassInterface::SerialiseObject(EdStream &stream, void *object) {}
 
-// FUNCTION: LEGOBATMAN 0x00589530
 i32 EdClassInterface::v29(i32 a) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x00589540
 void EdClassInterface::v30() {}
 
-// SYNTHETIC: LEGOBATMAN 0x00589550 EdClassInterface::`scalar deleting destructor'
-
-// SYNTHETIC: LEGOBATMAN 0x00589570 EdRef::operator new
-
-// FUNCTION: LEGOBATMAN 0x00589590
 void ChainPush(void *p) { g_unk02a125cc->FreePool(p, 0x40, false); }
 
-// FUNCTION: LEGOBATMAN 0x005895d0
 i32 Unk_005895d0(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x005895e0
 i32 Unk_005895e0(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x005895f0
 i32 Unk_005895f0(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x00589600
 i32 Unk_00589600(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x00589610
 i32 Unk_00589610(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x00589620
 i32 Unk_00589620(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x00589630
 i32 Unk_00589630(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x00589640
 i32 Unk_00589640(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x00589650
 i32 Unk_00589650(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x00589660
 i32 Unk_00589660(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x00589670
 RTLHelper::RTLHelper() { memset(tables, 0, sizeof(tables)); }
 
-// FUNCTION: LEGOBATMAN 0x005896a0
 void RTLHelper::v15() {}
 
-// FUNCTION: LEGOBATMAN 0x005896b0
 Unk005896b0::~Unk005896b0() {}
 
-// FUNCTION: LEGOBATMAN 0x005896c0
 FogHelper::FogHelper() {}
 
 struct Unk005896d0 : EdClassInterface {
   virtual ~Unk005896d0();
 };
 
-// FUNCTION: LEGOBATMAN 0x005896d0
 Unk005896d0::~Unk005896d0() {}
 
-// FUNCTION: LEGOBATMAN 0x005896e0
 EdRefRTL::EdRefRTL(char *type_name, char *member_name, i32 offset,
                    i32 member_size, i32 member_attributes, EdControl *control)
     : EdRef(type_name, member_name, offset, member_size, member_attributes,
             control, 0) {}
 
-// FUNCTION: LEGOBATMAN 0x00589720
 void EdRefRTL::SetMemberData(void *object, i32 requested_type, void *data, i32,
                              i16 *) {
   RTL_LIGHT_VIEW *light = static_cast<RTL_LIGHT_VIEW *>(object);
@@ -707,7 +601,6 @@ void EdRefRTL::SetMemberData(void *object, i32 requested_type, void *data, i32,
 
 struct Unk0079dac0Obj;
 struct EdRegistry;
-// GLOBAL: LEGOBATMAN 0x009a92f0
 extern EdRegistry theRegistry;
 struct EdClassInterface;
 struct EdRegistry {
@@ -719,7 +612,6 @@ struct EdClass {
   void AddType(EdRef *member);
 };
 
-// FUNCTION: LEGOBATMAN 0x00589920
 void __fastcall FUN_00589920(u32 *prev) {
   EdClass *table =
       (EdClass *)((EdRegistry *)(Unk0079dac0Obj *)&theRegistry)
@@ -750,7 +642,6 @@ void __fastcall FUN_00589920(u32 *prev) {
   table->AddType(new EdRef("Float", "Spot Cosine", 0x84, 0, 0, 0, 0));
 }
 
-// FUNCTION: LEGOBATMAN 0x0058a160
 char *RTLHelper::Get(i32 i) {
   if (tables[i] == 0) {
     tables[i] = g_unk02a125cc->_AllocPool(
@@ -760,7 +651,6 @@ char *RTLHelper::Get(i32 i) {
   return tables[i];
 }
 
-// FUNCTION: LEGOBATMAN 0x0058a1b0
 void RTLHelper::Free(i32 i) {
   if (tables[i] != 0) {
     g_unk02a125cc->FreePool(tables[i], 0x6fac, false);
@@ -768,7 +658,6 @@ void RTLHelper::Free(i32 i) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0058a1e0
 void RTLHelper::ClearScene() {
   for (i32 i = 0; i < 0x20; i++) {
     if (tables[i] != 0) {
@@ -778,7 +667,6 @@ void RTLHelper::ClearScene() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0058a240
 i32 RTLHelper::GetObjectCount() {
   i32 n = 0;
   for (i32 i = 0; i < 0x20; i++) {
@@ -795,7 +683,6 @@ i32 RTLHelper::GetObjectCount() {
   return n;
 }
 
-// FUNCTION: LEGOBATMAN 0x0058a2b0
 void *RTLHelper::GetNextObject(void *current) {
   char *prev = (char *)current;
   if (!prev) {
@@ -830,7 +717,6 @@ void *RTLHelper::GetNextObject(void *current) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0058a390
 void RTLHelper::ClearLevel(i32 level) {
   char *p = tables[level];
   if (p != 0) {
@@ -848,26 +734,20 @@ void RTLHelper::ClearLevel(i32 level) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0058a3f0
 void RTLHelper::Unk58(i32 a, i32 b) {}
 
-// FUNCTION: LEGOBATMAN 0x0058a400
 void RTLHelper::GeneratePoints(i32 a, i32 b) {}
 
-// FUNCTION: LEGOBATMAN 0x0058a410
 void RTLHelper::v24() {}
 
-// FUNCTION: LEGOBATMAN 0x0058a420
 void RTLHelper::v25() {}
 
-// FUNCTION: LEGOBATMAN 0x0058a430
 EdRefFog::EdRefFog(char *type_name, char *member_name, i32 offset,
                    i32 member_size, i32 member_attributes, EdControl *control)
     : EdRef(type_name, member_name, offset, member_size, member_attributes,
             control, 0) {}
 extern "C" int sprintf(char *dst, const char *fmt, ...);
 
-// FUNCTION: LEGOBATMAN 0x0058a470
 void EdRefFog::GetMemberData(void *object, i32 requested_type, void *data,
                              i32) {
   RTL_FOG_VIEW *fog = static_cast<RTL_FOG_VIEW *>(object);
@@ -920,7 +800,6 @@ void EdRefFog::GetMemberData(void *object, i32 requested_type, void *data,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0058a5f0
 void EdRefFog::SetMemberData(void *object, i32 requested_type, void *data, i32,
                              i16 *) {
   RTL_FOG_VIEW *fog = static_cast<RTL_FOG_VIEW *>(object);
@@ -968,7 +847,6 @@ void EdRefFog::SetMemberData(void *object, i32 requested_type, void *data, i32,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0058a880
 void __fastcall FUN_0058a880(u32 *prev) {
   EdClass *table = (EdClass *)((EdRegistry *)(Unk0079dac0Obj *)&theRegistry)
                        ->AddTable1cEntry((u32) "Fog", prev, 0x8400000, "_rtl");
@@ -991,10 +869,8 @@ void __fastcall FUN_0058a880(u32 *prev) {
   table->AddType(new EdRefFog("VuVec", "Position", 0x80000009, 0, 8, 0));
 }
 
-// FUNCTION: LEGOBATMAN 0x0058adb0
 void FogHelper::ClearScene() {}
 
-// FUNCTION: LEGOBATMAN 0x0058adc0
 i32 FogHelper::GetObjectCount() {
   i32 n = 0;
   i32 i;
@@ -1013,7 +889,6 @@ i32 FogHelper::GetObjectCount() {
   return n;
 }
 
-// FUNCTION: LEGOBATMAN 0x0058ae20
 void *FogHelper::GetNextObject(void *current) {
   char *item = (char *)current;
   i32 i;
@@ -1052,7 +927,6 @@ void *FogHelper::GetNextObject(void *current) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0058af00
 void FogHelper::ClearLevel(i32 level) {
   char *p = theRTLHelper.tables[level];
   if (p != 0) {
@@ -1071,7 +945,6 @@ void FogHelper::ClearLevel(i32 level) {
 }
 
 // from saga-pc gameapi/rtl.cpp
-// FUNCTION: LEGOBATMAN 0x0058af60
 void edrtlInitBurnset(BURN_SET *set) {
   i32 i;
   set->parameters.enabled = 1;
@@ -1117,14 +990,12 @@ void edrtlInitBurnset(BURN_SET *set) {
 }
 
 // from saga-pc gameapi/rtl.cpp
-// FUNCTION: LEGOBATMAN 0x0058b070
 void rtlSetAssocName(i32 index, char *name) {
   if (index < 16) {
     g_unk0095e268[index] = name;
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0058b090
 void rtlSetUserIdName(i32 index, char *name) {
   if (index < 16 && index > 0) {
     g_unk0095e2a8[index] = name;
@@ -1139,7 +1010,6 @@ struct RtlDirectionEntry { // size 0x8c
   u8 pad6e[0x1e];
 };
 
-// FUNCTION: LEGOBATMAN 0x0058b0b0
 extern "C" i32 rtlFindByUserId(RtlDirectionEntry *entries, u32 user_id) {
   if (entries != NULL) {
     for (i32 i = 0; i < 0x80; i++) {
@@ -1151,7 +1021,6 @@ extern "C" i32 rtlFindByUserId(RtlDirectionEntry *entries, u32 user_id) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0058b0f0
 extern "C" i32 rtlGetDirection(RtlDirectionEntry *entries, u32 index,
                                void **out) {
   if (entries != NULL && out != NULL && index <= 0x80) {
@@ -1192,7 +1061,6 @@ struct RtlDynLightUnk {
 };
 nulstnode_s *NuLstAllocTail(struct nulst_s *list);
 
-// FUNCTION: LEGOBATMAN 0x0058b120
 int rtlDynamicAlloc(void) {
   RtlDynLightUnk *light;
   if (rtl_dynamic_pool == 0) {
@@ -1245,7 +1113,6 @@ int rtlDynamicAlloc(void) {
 }
 
 // from saga legoapi/render/core/rtl.c
-// FUNCTION: LEGOBATMAN 0x0058b230
 extern "C" void rtlDynamicFree(int id) {
   if (rtl_dynamic_pool != 0 && id >= 0 && id < rtl_dynamic_max) {
     struct nulnkhdr_s *light = (struct nulnkhdr_s *)NuLstGetByIdx(
@@ -1259,7 +1126,6 @@ extern "C" void rtlDynamicFree(int id) {
 
 struct RtlDirectionEntry;
 extern "C" i32 rtlFindByUserId(RtlDirectionEntry *entries, u32 user_id);
-// FUNCTION: LEGOBATMAN 0x0058b270
 i32 rtlDynamicAllocTemplate(char *set, i32 user_id) {
   i32 template_id;
   i32 id;
@@ -1277,7 +1143,6 @@ i32 rtlDynamicAllocTemplate(char *set, i32 user_id) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0058b2d0
 i32 rtlDynamicSetType(i32 id, i32 type) {
   RTL_LIGHT *light;
   if (rtl_dynamic_pool == NULL || id < 0 || id >= rtl_dynamic_max) {
@@ -1293,7 +1158,6 @@ i32 rtlDynamicSetType(i32 id, i32 type) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0058b320
 i32 rtlDynamicSetPos(i32 id, NUVEC *position) {
   RTL_LIGHT *light;
   if (rtl_dynamic_pool == NULL || id < 0 || id >= rtl_dynamic_max) {
@@ -1307,7 +1171,6 @@ i32 rtlDynamicSetPos(i32 id, NUVEC *position) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0058b370
 i32 FUN_0058b370(i32 id, NUVEC *position) {
   RTL_LIGHT *light;
   if (rtl_dynamic_pool == NULL || id < 0 || id >= rtl_dynamic_max) {
@@ -1323,7 +1186,6 @@ i32 FUN_0058b370(i32 id, NUVEC *position) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
-// FUNCTION: LEGOBATMAN 0x0058b3c0
 i32 rtlDynamicSetRadii(i32 id, f32 inner, f32 outer) {
   RTL_LIGHT *light;
   if (rtl_dynamic_pool == NULL || id < 0 || id >= rtl_dynamic_max) {
@@ -1340,7 +1202,6 @@ i32 rtlDynamicSetRadii(i32 id, f32 inner, f32 outer) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
-// FUNCTION: LEGOBATMAN 0x0058b430
 i32 rtlDynamicSetColours(i32 id, NUVEC *colour, NUVEC *secondary) {
   RTL_LIGHT *light;
   if (rtl_dynamic_pool == NULL || id < 0 || id >= rtl_dynamic_max) {
@@ -1361,7 +1222,6 @@ i32 rtlDynamicSetColours(i32 id, NUVEC *colour, NUVEC *secondary) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
-// FUNCTION: LEGOBATMAN 0x0058b4a0
 i32 rtlDynamicEnable(i32 id, i32 enabled) {
   RTL_LIGHT *light;
   i32 previous;
@@ -1379,7 +1239,6 @@ i32 rtlDynamicEnable(i32 id, i32 enabled) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
-// FUNCTION: LEGOBATMAN 0x0058b4f0
 i32 rtlDynamicSetDirection(i32 id, NUVEC *direction) {
   RTL_LIGHT *light;
   if (rtl_dynamic_pool == NULL || id < 0 || id >= rtl_dynamic_max) {
@@ -1393,7 +1252,6 @@ i32 rtlDynamicSetDirection(i32 id, NUVEC *direction) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0058b540
 i32 Unk_0058b540(i32 id, f32 value) {
   if (rtl_dynamic_pool == NULL || id < 0 || id >= rtl_dynamic_max) {
     return 0;
@@ -1407,7 +1265,6 @@ i32 Unk_0058b540(i32 id, f32 value) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0058b5b0
 i32 Unk_0058b5b0(i32 id, f32 value) {
   if (rtl_dynamic_pool == NULL || id < 0 || id >= rtl_dynamic_max) {
     return 0;
@@ -1424,7 +1281,6 @@ i32 Unk_0058b5b0(i32 id, f32 value) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0058b690
 i32 Unk_0058b690(i32 id, f32 value) {
   if (rtl_dynamic_pool == NULL || id < 0 || id >= rtl_dynamic_max) {
     return 0;
@@ -1439,7 +1295,6 @@ i32 Unk_0058b690(i32 id, f32 value) {
 }
 
 // Called with 0/1 around level loading; returns the previous value.
-// FUNCTION: LEGOBATMAN 0x0058b6d0
 int SetUnk0095e230(int value) {
   int old = g_unk_0095e230;
   g_unk_0095e230 = value;
@@ -1454,7 +1309,6 @@ nulstnode_s *NuLstGetNext(nulst_s *list, nulstnode_s *node);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
-// FUNCTION: LEGOBATMAN 0x0058b6e0
 i32 rtlResetDynamic(void) {
   if (rtl_dynamic_pool != NULL) {
     NULNKHDR *entry =
@@ -1470,7 +1324,6 @@ i32 rtlResetDynamic(void) {
   return rtl_dynamic_max;
 }
 
-// FUNCTION: LEGOBATMAN 0x0058b730
 // from saga-pc gameapi/rtl.cpp
 i32 rtlInitDynamic(VARIPTR *buffer, VARIPTR end, i32 max_lights) {
   rtl_dynamic_pool = (struct nulsthdr_s *)NuLstCreateBuff(
@@ -1482,7 +1335,6 @@ i32 rtlInitDynamic(VARIPTR *buffer, VARIPTR end, i32 max_lights) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
-// FUNCTION: LEGOBATMAN 0x0058b770
 RTL_LIGHT *rtlAlloc(void) {
   i32 i;
   if (curr_set != NULL) {
@@ -1497,7 +1349,6 @@ RTL_LIGHT *rtlAlloc(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
-// FUNCTION: LEGOBATMAN 0x0058b7b0
 void rtlFree(RTL_LIGHT *light) {
   i32 index;
   RTL_LIGHT *entry;
@@ -1533,7 +1384,6 @@ void rtlFree(RTL_LIGHT *light) {
   light->type = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0058b8f0
 void Unk_0058b8f0(i32 type) {
   i32 i = 0;
   while (i < 128) {
@@ -1548,7 +1398,6 @@ void Unk_0058b8f0(i32 type) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
-// FUNCTION: LEGOBATMAN 0x0058b940
 RTL_FOG_MIGRATION *fogAlloc(void) {
   i32 i;
   if (curr_set != NULL) {
@@ -1605,7 +1454,6 @@ struct Unk0058b970Owner {
   char pad[0x4f84];
 };
 
-// FUNCTION: LEGOBATMAN 0x0058b970
 void FUN_0058b970(Unk0058b970Elem *e) {
   *(i32 *)(e->d + 0x14) = 0;
   Unk0058b970Elem *n = e + 1;
@@ -1620,12 +1468,10 @@ void FUN_0058b970(Unk0058b970Elem *e) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
-// FUNCTION: LEGOBATMAN 0x0058b9d0
 void rtlSetShadowFlickerScale(NUVEC *scale) { g_unk0095e23c = *scale; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
-// FUNCTION: LEGOBATMAN 0x0058b9f0
 void rtlSetShadowFlickerBlendTime(f32 time) {
   if (time != 0.0f) {
     g_unk0095e238 = 1.0f / time;
@@ -1651,11 +1497,9 @@ struct RtlIndexGrid { // size 0x28
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #endif
 
-// FUNCTION: LEGOBATMAN 0x0058ba20
 void Unk_0058ba20(void) {}
 
 // from saga-pc gameapi/rtl.cpp (IndexLights)
-// FUNCTION: LEGOBATMAN 0x0058ba30
 void FUN_0058ba30(RTL_SET *set, VARIPTR *buffer, void *buffer_end) {
   RTL_LIGHT *light;
   f32 minimum_x;
@@ -1760,7 +1604,6 @@ void Unk_00588c70(char *path);
 extern "C" i32 NuFileLoadBuffer(char *filepath, void *buf, i32 buf_size);
 
 // from saga-pc gameapi/rtl.cpp (rtlLoadSet)
-// FUNCTION: LEGOBATMAN 0x0058bd60
 void *rtlLoadSet(const char *path, variptr_u *buffer_, void *buffer_end) {
   u32 *buffer = (u32 *)buffer_;
   RTL_SET *set;
@@ -1830,7 +1673,6 @@ void NuFileClose(int file);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
-// FUNCTION: LEGOBATMAN 0x0058bf20
 void rtlSaveSet(char *path, RTL_SET *set) {
   int file = NuFileOpen(path, 1);
   if (file != 0) {
@@ -1839,10 +1681,8 @@ void rtlSaveSet(char *path, RTL_SET *set) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0058bf60
 Unk0058b970Owner *Unk_0058bf60(void) { return (Unk0058b970Owner *)curr_set; }
 
-// FUNCTION: LEGOBATMAN 0x0058bf70
 void rtlResetEx(char *o, i32 flag) {
   nuvec_s zero;
   zero.x = 0.0f;
@@ -1889,10 +1729,8 @@ void rtlResetEx(char *o, i32 flag) {
 #undef I
 }
 
-// FUNCTION: LEGOBATMAN 0x0058c0f0
 void Unk_0058c0f0(char *o) { rtlResetEx((char *)o, 0); }
 
-// FUNCTION: LEGOBATMAN 0x0058c100
 // Original: edx = lighting data, edi = light, strength and flag on the stack
 // (register convention; callers are in 0x58cc00).
 // Top-N insertion sort of a light into the per-kind slot tables of the data.
@@ -1967,7 +1805,6 @@ static void FUN_0058c100(char *d, RTL_LIGHT *light, f32 v, i32 flag) {
 }
 
 // from saga-pc gameapi/rtl.cpp
-// FUNCTION: LEGOBATMAN 0x0058c2b0
 static __declspec(noinline) void InsertAntiLight(RTL_LIGHT *light,
                                                  RTL_DATA *data, f32 strength) {
   if (data->anti_light_count < 3) {
@@ -1979,7 +1816,6 @@ static __declspec(noinline) void InsertAntiLight(RTL_LIGHT *light,
 
 // from saga-pc gameapi/rtl.cpp
 // from saga-pc gameapi/rtl.cpp
-// FUNCTION: LEGOBATMAN 0x0058c2d0
 static f32 ApplyAntilights(RTL_LIGHT *light, RTL_DATA *lighting_data,
                            f32 strength) {
   i32 index;
@@ -1999,7 +1835,6 @@ static f32 ApplyAntilights(RTL_LIGHT *light, RTL_DATA *lighting_data,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
-// FUNCTION: LEGOBATMAN 0x0058c410
 void rtlSetModifiers(f32 *values, char **names, i32 count) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
@@ -2013,7 +1848,6 @@ void rtlSetModifiers(f32 *values, char **names, i32 count) {
 }
 void NuTimeBarSlotReset(i32 a, i32 b);
 
-// FUNCTION: LEGOBATMAN 0x0058c440
 void FUN_0058c440(char *obj) {
   FUN_00588d90((nuvec_s *)(obj + 0xd4), (nuvec_s *)(obj + 0xb0),
                (nuvec_s *)(obj + 0xe0), (nuvec_s *)(obj + 0xbc),
@@ -2025,27 +1859,21 @@ void FUN_0058c440(char *obj) {
   ((i32 (*)(NUVEC *))NuRndrSetAmbientLightPS)((NUVEC *)amb);
 }
 
-// FUNCTION: LEGOBATMAN 0x0058c4b0
 void FUN_0058c4b0(char *obj) {
   FUN_00588e50((nuvec_s *)(obj + 0xd4), (nuvec_s *)(obj + 0xb0),
                (nuvec_s *)(obj + 0xe0), (nuvec_s *)(obj + 0xbc),
                (nuvec_s *)(obj + 0xec), (nuvec_s *)(obj + 0xc8));
 }
 
-// FUNCTION: LEGOBATMAN 0x0058c4f0
 void FUN_0058c4f0(char *obj) {
   if (*(f32 *)(obj + 0x2e8) > 0.0f) {
     FUN_00588f40((NUVEC *)(obj + 0x2dc), NULL);
   }
 }
-// GLOBAL: LEGOBATMAN 0x029f3d20
 extern "C" NUCAMERA global_camera;
-// GLOBAL: LEGOBATMAN 0x00969604
 extern NUVEC g_unk00969604;
-// GLOBAL: LEGOBATMAN 0x00ad3b80
 extern NUVEC4 g_unk00ad3b80;
 
-// FUNCTION: LEGOBATMAN 0x0058c560
 static void rtlCalcLights(NUVEC *position, NUMTX *rotation, f32 scale,
                           RTL_DATA *lighting_data) {
   f32 strength;
@@ -2251,7 +2079,6 @@ static void rtlCalcLights(NUVEC *position, NUMTX *rotation, f32 scale,
             &lighting_data->specular_direction);
 }
 
-// FUNCTION: LEGOBATMAN 0x0058cb50
 static RTL_LIGHT *GetNextRTL(RTL_SET *set, RTL_LIGHT *light, i8 *indices,
                              i32 *index) {
   if (set != NULL) {
@@ -2274,23 +2101,19 @@ static RTL_LIGHT *GetNextRTL(RTL_SET *set, RTL_LIGHT *light, i8 *indices,
   return light;
 }
 
-// FUNCTION: LEGOBATMAN 0x0058cba0
 f32 rtlSpecularValue(char *p) {
   if (p != 0)
     return *(f32 *)(p + 0x2e8);
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x0058cbc0
 void Unk_0058cbc0(char *p, f32 v) {
   if (p != 0)
     *(f32 *)(p + 0x2e8) = v;
 }
 
-// FUNCTION: LEGOBATMAN 0x0058cbe0
 void Unk_0058cbe0(i32 v) { g_unk00a3748c = v; }
 
-// FUNCTION: LEGOBATMAN 0x0058cbf0
 void Unk_0058cbf0(void) {}
 
 struct RtlSrchView {
@@ -2321,7 +2144,6 @@ extern "C" f32 NuFsqrt(f32 f);
 void NuVec4MtxTransform(NUVEC4 *out, const NUVEC *v, const NUMTX *m);
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
-// FUNCTION: LEGOBATMAN 0x0058cc00
 // Per-object light gather (saga-pc rtlApplySetScaleLoop) with LB1's extra
 // arguments. The object is either a point (position) or a box given by its
 // world to local matrix and that box's projection (view, projection).
@@ -2624,7 +2446,6 @@ static void FUN_0058cc00(RTL_SET *set, RTL_DATA *data, NUVEC *position,
 f32 NuRandFloat(void);
 
 // from saga-pc gameapi/rtl.cpp (rtlCalcShadow)
-// FUNCTION: LEGOBATMAN 0x0058dad0
 static void FUN_0058dad0(RtlSrchView *data) {
   if (data->f84 != 0 && g_unk00a37484 != 0.0f &&
       (*((u8 *)data->f84 + 0x58) == 3 || *((u8 *)data->f84 + 0x58) == 8)) {
@@ -2661,7 +2482,6 @@ static void FUN_0058dad0(RtlSrchView *data) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0058dce0
 void rtlApplySetScale(void *a, RtlSrchView *p, void *c, i32 d, void *e, f32 f,
                       i32 g) {
   RtlSrchView buf;
@@ -2688,7 +2508,6 @@ void rtlApplySetScale(void *a, RtlSrchView *p, void *c, i32 d, void *e, f32 f,
   NuTimeBarSlotEnd(0, 6);
 }
 
-// FUNCTION: LEGOBATMAN 0x0058dde0
 void FUN_0058dde0(void *a, RtlSrchView *p, NUMTX *d, NUMTX *e, void *mtx,
                   void *identity, f32 scale, i32 h) {
   RtlSrchView buf;
@@ -2731,7 +2550,6 @@ struct Unk58df00View {
 };
 i32 FUN_00703d20(void *obj, nuvec_s *v, nuvec_s *out, nuvec_s *axes);
 
-// FUNCTION: LEGOBATMAN 0x0058df00
 i32 FUN_0058df00(void *a, Unk58df00View *p, void *obj, void *v) {
   nuvec_s out[3];
   nuvec_s axes[3];
@@ -2798,7 +2616,6 @@ i32 FUN_0058df00(void *a, Unk58df00View *p, void *obj, void *v) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
-// FUNCTION: LEGOBATMAN 0x0058e140
 static void RtlApplyModifiersToChainPrivate(RTL_LIGHT *light) {
   const NUVEC zero = {0.0f, 0.0f, 0.0f};
   RTL_LIGHT *source;
@@ -2829,7 +2646,6 @@ static void RtlApplyModifiersToChainPrivate(RTL_LIGHT *light) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
-// FUNCTION: LEGOBATMAN 0x0058e2e0
 static void RtlApplyModifiersToSinglePrivate(RTL_LIGHT *light) {
   f32 scale;
   if (light->next_index == -1 && light->previous_index == -1) {
@@ -2857,7 +2673,6 @@ struct RtlUpdItem {
 };
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
-// FUNCTION: LEGOBATMAN 0x0058e330
 static __declspec(noinline) void RtlProcessLightPrivate(RTL_LIGHT *light,
                                                         f32 elapsed) {
   f32 blend;
@@ -2957,7 +2772,6 @@ struct RtlUpdView {
   RtlUpdItem items[0x80];
 };
 
-// FUNCTION: LEGOBATMAN 0x0058e6f0
 void FUN_0058e6f0(RtlUpdView *view, f32 v) {
   g_unk00a37484 = v;
   if (rtl_dynamic_pool != 0 && g_unk_0095e230 != 0) {
@@ -2984,7 +2798,6 @@ void FUN_0058e6f0(RtlUpdView *view, f32 v) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0058e7b0
 void rtlFrameUpdate(f32 frame_time) {
   *(u16 *)&rtltimer1 += (u16)(i32)(rtltimer1adv * frame_time);
   NuTimeBarSlotReset(0, 6);
@@ -3000,7 +2813,6 @@ struct RtlLightView {
   char pad3[0x4c - 0x3a];
 };
 
-// FUNCTION: LEGOBATMAN 0x0058e800
 RtlLightView *rtlFindNearestLight(char *base, NUVEC *pos) {
   i32 best = -1;
   if (base == NULL)
@@ -3034,7 +2846,6 @@ RtlLightView *rtlFindNearestLight(char *base, NUVEC *pos) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0058e8d0
 // from saga-pc gameapi/rtl.cpp
 void edrtlCalculateBurnout(BURN_SET *set, f32 *threshold, f32 *intensity,
                            f32 *dispersion, NUVEC *camera_position,
@@ -3180,7 +2991,6 @@ void edrtlCalculateBurnout(BURN_SET *set, f32 *threshold, f32 *intensity,
   *intensity = set->parameters_copy.intensity;
   *dispersion = set->parameters_copy.dispersion;
 }
-// FUNCTION: LEGOBATMAN 0x0058ed40
 // from saga-pc gameapi/rtl.cpp
 void edrtlCalculateBurnoutEx(BURN_SET *set, BURN_PARAMETERS *parameters,
                              NUVEC *camera_position, f32 frame_time) {
@@ -3198,7 +3008,6 @@ extern "C" i32 EdFileClose(void);
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 
 // from saga-pc gameapi/rtl.cpp (edrtlBurnoutLoadSet)
-// FUNCTION: LEGOBATMAN 0x0058ed80
 i32 edrtlBurnoutLoadSet(char *filename, BURN_SET *set) {
   i32 i;
   i32 max_version;
@@ -3286,7 +3095,6 @@ i32 edrtlBurnoutLoadSet(char *filename, BURN_SET *set) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
-// FUNCTION: LEGOBATMAN 0x0058f000
 BURN_SET *edrtlBurnoutLoad(char *filename, VARIPTR *buffer, i32 unused_end) {
   BURN_SET *set;
   buffer->addr = (buffer->addr + 3) & ~3u;
@@ -3298,10 +3106,8 @@ BURN_SET *edrtlBurnoutLoad(char *filename, VARIPTR *buffer, i32 unused_end) {
   return set;
 }
 
-// FUNCTION: LEGOBATMAN 0x0058f040
 i32 Unk_0058f040(void) { return 0; }
 
-// GLOBAL: LEGOBATMAN 0x00969630
 extern "C" struct numtx_s vumtx_identity;
 
 struct Unk0058f050 {
@@ -3310,21 +3116,13 @@ struct Unk0058f050 {
   void CopyFromGlobal2();
 };
 
-// FUNCTION: LEGOBATMAN 0x0058f050
 void Unk0058f050::CopyFromGlobal() {
   NuMtxCopyInline(m, ((f32 *)&vumtx_identity));
 }
 
-// FUNCTION: LEGOBATMAN 0x0058f060
 void Unk0058f050::CopyFromGlobal2() {
   NuMtxCopyInline(m, ((f32 *)&vumtx_identity));
 }
-
-// SYNTHETIC: LEGOBATMAN 0x0058f070 RTLHelper::`scalar deleting destructor'
-
-// SYNTHETIC: LEGOBATMAN 0x0058f090 FogHelper::`scalar deleting destructor'
-
-// FUNCTION: LEGOBATMAN 0x0058f0b0
 
 void EdRefRTL::GetMemberData(void *object, i32 requested_type, void *data,
                              i32) {
@@ -3380,7 +3178,6 @@ void EdRefRTL::GetMemberData(void *object, i32 requested_type, void *data,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0058f250
 void __stdcall FUN_0058f250(f32 *m, f32 *p) {
   VuVec pos;
   VuVec dir;
@@ -3401,10 +3198,8 @@ struct Unk58f350IV3 {
   i32 a, b, c;
 };
 Unk58f350IV3 g_unk00969610 = {0, 0, 1065353216};
-// GLOBAL: LEGOBATMAN 0x00a37464
 extern i32 g_unk00a37464;
 
-// GLOBAL: LEGOBATMAN 0x0095e228
 f32 g_unk0095e228 = 2.0f;
 
 struct Unk58f350Light {
@@ -3433,12 +3228,9 @@ struct Unk58f350Light {
 };
 
 extern char Placeable_CurrentLedFile;
-// GLOBAL: LEGOBATMAN 0x0095e22c
 f32 g_unk0095e22c = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00ad3b60
 extern nuvec_s APIObjectZeroMomentumPC;
 
-// FUNCTION: LEGOBATMAN 0x0058f350
 void *RTLHelper::CreateObject(void *data, i32 index, i32 flags) {
   i32 slot = Placeable_CurrentLedFile;
   if (tables[slot] == 0) {
@@ -3483,7 +3275,6 @@ void *RTLHelper::CreateObject(void *data, i32 index, i32 flags) {
   return light;
 }
 
-// FUNCTION: LEGOBATMAN 0x0058f4b0
 void RTLHelper::DestroyObject(void *object, i32 flags) {
   char c = ((char *)object)[0x80];
   (*(RTL_LIGHT **)&curr_set) = (RTL_LIGHT *)tables[c];
@@ -3492,7 +3283,6 @@ void RTLHelper::DestroyObject(void *object, i32 flags) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0058f4e0
 RTL_SET *RTLHelper::GetIndexedSet(u32 i) {
   if (i <= 31 && tables[i] != 0) {
     (*(RTL_LIGHT **)&curr_set) = (RTL_LIGHT *)tables[i];
@@ -3513,7 +3303,6 @@ RTL_SET *RTLHelper::GetIndexedSet(u32 i) {
 
 struct RTL_SET;
 
-// GLOBAL: LEGOBATMAN 0x00a37420
 extern RTL_SET *curr_set;
 void FUN_0058b970(struct Unk0058b970Elem *e);
 
@@ -3562,7 +3351,6 @@ static __forceinline RtlFog0058f540 *fogAlloc0058f540() {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0058f540
 void *FogHelper::CreateObject(void *data, i32 index, i32 flags) {
   RtlFog0058f540 *fog = fogAlloc0058f540();
   if (fog != 0) {
@@ -3588,7 +3376,6 @@ void *FogHelper::CreateObject(void *data, i32 index, i32 flags) {
   return fog;
 }
 
-// FUNCTION: LEGOBATMAN 0x0058f640
 void FogHelper::DestroyObject(void *object, i32 flags) {
   char *p = theRTLHelper.tables[((char *)object)[0x38]];
   (*(char **)&curr_set) = p;

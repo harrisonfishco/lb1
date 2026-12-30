@@ -120,7 +120,6 @@ struct EdString { // size 0x4
   char *GetText();
 };
 
-// GLOBAL: LEGOBATMAN 0x02a125bf
 extern char Placeable_CurrentLedFile;
 
 class Placeable { // size 0x18

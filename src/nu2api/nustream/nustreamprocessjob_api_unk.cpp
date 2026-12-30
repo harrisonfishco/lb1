@@ -8,20 +8,16 @@ template <class T> inline T AlignUp(T n, u32 align) {
   return (T)((n + (align - 1)) & ~(T)(align - 1));
 }
 
-// FUNCTION: LEGOBATMAN 0x00590950
 NuStreamProcessJob::NuStreamProcessJob() { InitializeFirst(); }
 
-// FUNCTION: LEGOBATMAN 0x00590970
 NuStreamProcessJob *NuStreamProcessJob::Create(u32 binary_id) {
   return NuStreamProcessManager::CreateJob(binary_id);
 }
 
-// FUNCTION: LEGOBATMAN 0x00590990
 void NuStreamProcessJob::Destroy() {
   NuStreamProcessManager::RegisterAvailableJob(this);
 }
 
-// FUNCTION: LEGOBATMAN 0x005909b0
 void NuStreamProcessJob::Run() {
   if (sync) {
     NuStreamProcessManager::SubmitSyncCommand();
@@ -29,7 +25,6 @@ void NuStreamProcessJob::Run() {
   NuStreamProcessManager::Submit(this);
 }
 
-// FUNCTION: LEGOBATMAN 0x005909e0
 void NuStreamProcessJob::AddArgument(const void *pointer, u32 size, u32 unk30,
                                      const void *data, u32 data_size,
                                      bool unk34, bool unk38) {
@@ -68,6 +63,3 @@ void NuStreamProcessJob::AddArgument(const void *pointer, u32 size, u32 unk30,
   }
   argument_count++;
 }
-
-// SYNTHETIC: LEGOBATMAN 0x00590b70 AlignUp<int>
-// SYNTHETIC: LEGOBATMAN 0x00590b90 NuVec4Set

@@ -39,7 +39,6 @@ static const unsigned long mask[]=
 static const unsigned int mask8B[]=
 {0x00,0x80,0xc0,0xe0,0xf0,0xf8,0xfc,0xfe,0xff};
 
-// FUNCTION: LEGOBATMAN 0x00543580
 void oggpack_writeinit(oggpack_buffer *b){
   memset(b,0,sizeof(*b));
   b->ptr=b->buffer=_ogg_malloc(BUFFER_INCREMENT);
@@ -47,12 +46,10 @@ void oggpack_writeinit(oggpack_buffer *b){
   b->storage=BUFFER_INCREMENT;
 }
 
-// FUNCTION: LEGOBATMAN 0x005435c0
 void oggpackB_writeinit(oggpack_buffer *b){
   oggpack_writeinit(b);
 }
 
-// FUNCTION: LEGOBATMAN 0x00543600
 void oggpack_writetrunc(oggpack_buffer *b,long bits){
   long bytes=bits>>3;
   bits-=bytes*8;
@@ -62,7 +59,6 @@ void oggpack_writetrunc(oggpack_buffer *b,long bits){
   *b->ptr&=mask[bits];
 }
 
-// FUNCTION: LEGOBATMAN 0x00543630
 void oggpackB_writetrunc(oggpack_buffer *b,long bits){
   long bytes=bits>>3;
   bits-=bytes*8;
@@ -73,7 +69,6 @@ void oggpackB_writetrunc(oggpack_buffer *b,long bits){
 }
 
 /* Takes only up to 32 bits. */
-// FUNCTION: LEGOBATMAN 0x00543660
 void oggpack_write(oggpack_buffer *b,unsigned long value,int bits){
   if(b->endbyte+4>=b->storage){
     b->buffer=_ogg_realloc(b->buffer,b->storage+BUFFER_INCREMENT);
@@ -108,7 +103,6 @@ void oggpack_write(oggpack_buffer *b,unsigned long value,int bits){
 }
 
 /* Takes only up to 32 bits. */
-// FUNCTION: LEGOBATMAN 0x00543740
 void oggpackB_write(oggpack_buffer *b,unsigned long value,int bits){
   if(b->endbyte+4>=b->storage){
     b->buffer=_ogg_realloc(b->buffer,b->storage+BUFFER_INCREMENT);
@@ -142,21 +136,18 @@ void oggpackB_write(oggpack_buffer *b,unsigned long value,int bits){
   b->endbit=bits&7;
 }
 
-// FUNCTION: LEGOBATMAN 0x00543820
 void oggpack_writealign(oggpack_buffer *b){
   int bits=8-b->endbit;
   if(bits<8)
     oggpack_write(b,0,bits);
 }
 
-// FUNCTION: LEGOBATMAN 0x00543840
 void oggpackB_writealign(oggpack_buffer *b){
   int bits=8-b->endbit;
   if(bits<8)
     oggpackB_write(b,0,bits);
 }
 
-// FUNCTION: LEGOBATMAN 0x00543860
 static void oggpack_writecopy_helper(oggpack_buffer *b,
 				     void *source,
 				     long bits,
@@ -196,53 +187,44 @@ static void oggpack_writecopy_helper(oggpack_buffer *b,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00543930
 void oggpack_writecopy(oggpack_buffer *b,void *source,long bits){
   oggpack_writecopy_helper(b,source,bits,oggpack_write,0);
 }
 
-// FUNCTION: LEGOBATMAN 0x00543960
 void oggpackB_writecopy(oggpack_buffer *b,void *source,long bits){
   oggpack_writecopy_helper(b,source,bits,oggpackB_write,1);
 }
 
-// FUNCTION: LEGOBATMAN 0x00543990
 void oggpack_reset(oggpack_buffer *b){
   b->ptr=b->buffer;
   b->buffer[0]=0;
   b->endbit=b->endbyte=0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005439b0
 void oggpackB_reset(oggpack_buffer *b){
   oggpack_reset(b);
 }
 
-// FUNCTION: LEGOBATMAN 0x005439d0
 void oggpack_writeclear(oggpack_buffer *b){
   _ogg_free(b->buffer);
   memset(b,0,sizeof(*b));
 }
 
-// FUNCTION: LEGOBATMAN 0x00543a00
 void oggpackB_writeclear(oggpack_buffer *b){
   oggpack_writeclear(b);
 }
 
-// FUNCTION: LEGOBATMAN 0x00543a30
 void oggpack_readinit(oggpack_buffer *b,unsigned char *buf,int bytes){
   memset(b,0,sizeof(*b));
   b->buffer=b->ptr=buf;
   b->storage=bytes;
 }
 
-// FUNCTION: LEGOBATMAN 0x00543a50
 void oggpackB_readinit(oggpack_buffer *b,unsigned char *buf,int bytes){
   oggpack_readinit(b,buf,bytes);
 }
 
 /* Read in bits without advancing the bitptr; bits <= 32 */
-// FUNCTION: LEGOBATMAN 0x00543a70
 long oggpack_look(oggpack_buffer *b,int bits){
   unsigned long ret;
   unsigned long m=mask[bits];
@@ -270,7 +252,6 @@ long oggpack_look(oggpack_buffer *b,int bits){
 }
 
 /* Read in bits without advancing the bitptr; bits <= 32 */
-// FUNCTION: LEGOBATMAN 0x00543b10
 long oggpackB_look(oggpack_buffer *b,int bits){
   unsigned long ret;
   int m=32-bits;
@@ -297,19 +278,16 @@ long oggpackB_look(oggpack_buffer *b,int bits){
   return ((ret&0xffffffff)>>(m>>1))>>((m+1)>>1);
 }
 
-// FUNCTION: LEGOBATMAN 0x00543bb0
 long oggpack_look1(oggpack_buffer *b){
   if(b->endbyte>=b->storage)return(-1);
   return((b->ptr[0]>>b->endbit)&1);
 }
 
-// FUNCTION: LEGOBATMAN 0x00543bd0
 long oggpackB_look1(oggpack_buffer *b){
   if(b->endbyte>=b->storage)return(-1);
   return((b->ptr[0]>>(7-b->endbit))&1);
 }
 
-// FUNCTION: LEGOBATMAN 0x00543c00
 void oggpack_adv(oggpack_buffer *b,int bits){
   bits+=b->endbit;
   b->ptr+=bits/8;
@@ -317,12 +295,10 @@ void oggpack_adv(oggpack_buffer *b,int bits){
   b->endbit=bits&7;
 }
 
-// FUNCTION: LEGOBATMAN 0x00543c30
 void oggpackB_adv(oggpack_buffer *b,int bits){
   oggpack_adv(b,bits);
 }
 
-// FUNCTION: LEGOBATMAN 0x00543c60
 void oggpack_adv1(oggpack_buffer *b){
   if(++(b->endbit)>7){
     b->endbit=0;
@@ -331,13 +307,11 @@ void oggpack_adv1(oggpack_buffer *b){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00543c80
 void oggpackB_adv1(oggpack_buffer *b){
   oggpack_adv1(b);
 }
 
 /* bits <= 32 */
-// FUNCTION: LEGOBATMAN 0x00543ca0
 long oggpack_read(oggpack_buffer *b,int bits){
   long ret;
   unsigned long m=mask[bits];
@@ -374,7 +348,6 @@ long oggpack_read(oggpack_buffer *b,int bits){
 }
 
 /* bits <= 32 */
-// FUNCTION: LEGOBATMAN 0x00543d60
 long oggpackB_read(oggpack_buffer *b,int bits){
   long ret;
   long m=32-bits;
@@ -409,7 +382,6 @@ long oggpackB_read(oggpack_buffer *b,int bits){
   return(ret);
 }
 
-// FUNCTION: LEGOBATMAN 0x00543e20
 long oggpack_read1(oggpack_buffer *b){
   long ret;
   
@@ -432,7 +404,6 @@ long oggpack_read1(oggpack_buffer *b){
   return(ret);
 }
 
-// FUNCTION: LEGOBATMAN 0x00543e60
 long oggpackB_read1(oggpack_buffer *b){
   long ret;
   
@@ -455,37 +426,30 @@ long oggpackB_read1(oggpack_buffer *b){
   return(ret);
 }
 
-// FUNCTION: LEGOBATMAN 0x00543ea0
 long oggpack_bytes(oggpack_buffer *b){
   return(b->endbyte+(b->endbit+7)/8);
 }
 
-// FUNCTION: LEGOBATMAN 0x00543ec0
 long oggpack_bits(oggpack_buffer *b){
   return(b->endbyte*8+b->endbit);
 }
 
-// FUNCTION: LEGOBATMAN 0x00543ed0
 long oggpackB_bytes(oggpack_buffer *b){
   return oggpack_bytes(b);
 }
 
-// FUNCTION: LEGOBATMAN 0x00543ef0
 long oggpackB_bits(oggpack_buffer *b){
   return oggpack_bits(b);
 }
   
-// FUNCTION: LEGOBATMAN 0x00543f00
 unsigned char *oggpack_get_buffer(oggpack_buffer *b){
   return(b->buffer);
 }
 
-// FUNCTION: LEGOBATMAN 0x00543f10
 unsigned char *oggpackB_get_buffer(oggpack_buffer *b){
   return oggpack_get_buffer(b);
 }
 
-// FUNCTION: LEGOBATMAN 0x00543f20
 float Unk_00543f20(float x){
   union {
     ogg_uint32_t i;

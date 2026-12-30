@@ -15,5 +15,4 @@ struct Save4_00434120 { // size 0x10
   u8 padd[3];
 };
 
-// GLOBAL: LEGOBATMAN 0x009c59f0
 extern Save4_00434120 TempOptions;

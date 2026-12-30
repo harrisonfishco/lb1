@@ -27,47 +27,31 @@ struct MEMBLK_HEAD {
   char mark[12];     // 0x14
 };
 
-// GLOBAL: LEGOBATMAN 0x0099f3e0
 static char blk_hdr[13] = "MEMBLKHEADER";
-// GLOBAL: LEGOBATMAN 0x0099f3f0
 static char blk_end[13] = "MEMBLKTAIL01";
-// GLOBAL: LEGOBATMAN 0x00b03944
 static NUMEMEXTERNAL memext = {0};
-// GLOBAL: LEGOBATMAN 0x00b0394c
 static MEMBLK_HEAD *alloc_list = 0;
-// GLOBAL: LEGOBATMAN 0x00b03950
 static i32 totalloc = 0;
-// GLOBAL: LEGOBATMAN 0x00b03954
 static NUMEMDISCARDABLE *discardbuff = 0;
-// GLOBAL: LEGOBATMAN 0x00b03958
 static i32 alloccnt = 0;
-// GLOBAL: LEGOBATMAN 0x00b0395c
 static NUMEMEXTERNAL *memexternal = 0;
-// GLOBAL: LEGOBATMAN 0x00b03960
 void *NuMem_Heap = 0;
-// GLOBAL: LEGOBATMAN 0x00b03964
 i32 highallocaddr = 0;
-// GLOBAL: LEGOBATMAN 0x00b03968
 static i32 g_nuMemUnk00b03968 = 0;
-// GLOBAL: LEGOBATMAN 0x00b03ad8
 extern "C" char g_nuFileAppDirectory[256] = {0};
 
 // Empty debug hooks (allocation failure / bad size reports).
-// FUNCTION: LEGOBATMAN 0x006e1b90
 static void NuMemDebugUnk006e1b90(...) {}
 
 static void NuMemDebugUnk006e1ba0(...) {}
 
-// FUNCTION: LEGOBATMAN 0x006e1ba0
 void Unk_006e1ba0(void) {}
 
-// FUNCTION: LEGOBATMAN 0x006e1bb0
 static void NuMemDebugUnk006e1bb0(...) {}
 
 #include "../numath/nuinline_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x006e1bc0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 extern "C" void NuHeapFree(void *heap, void *ptr);
@@ -90,21 +74,18 @@ static __forceinline int NuMemMarkDiffers(const char *mark, const char *want) {
 }
 
 // Batman's version returns the previous heap.
-// FUNCTION: LEGOBATMAN 0x006e1be0
 void *NuMemSetHeap(void *heap) {
   void *previous = NuMem_Heap;
   NuMem_Heap = heap;
   return previous;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e1bf0
 NUMEMDISCARDABLE *NuMemSetDiscardable(NUMEMDISCARDABLE *buffer) {
   NUMEMDISCARDABLE *previous = discardbuff;
   discardbuff = buffer;
   return previous;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e1c00
 void NuMemFlushDiscardable(NUMEMDISCARDABLE *buffer) {
   if (buffer != 0) {
     NUMEMDISCARDABLE *pool = buffer;
@@ -113,7 +94,6 @@ void NuMemFlushDiscardable(NUMEMDISCARDABLE *buffer) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006e1c20
 void NuMemSetExternal(variptr_u *cursor, variptr_u *end) {
   if (cursor != 0) {
     memexternal = &memext;
@@ -125,10 +105,8 @@ void NuMemSetExternal(variptr_u *cursor, variptr_u *end) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006e1c60
 i32 NuMemGetUnk00b03968(void) { return g_nuMemUnk00b03968; }
 
-// FUNCTION: LEGOBATMAN 0x006e1c70
 extern "C" void *NuMemAlloc(int size) {
   void *ptr;
   int endaddr;
@@ -168,7 +146,6 @@ extern "C" void *NuMemAlloc(int size) {
   return ptr;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e1d30
 void NuMemFree(void *ptr) {
   if (NuMem_Heap != 0)
     NuHeapFree(NuMem_Heap, ptr);
@@ -182,7 +159,6 @@ void NuMemFree(void *ptr) {
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 
-// FUNCTION: LEGOBATMAN 0x006e1d50
 extern "C" void *NuMemAllocFn(int size, const char *file, int line) {
   char *rv;
   int endaddr;
@@ -251,7 +227,6 @@ extern "C" void *NuMemAllocFn(int size, const char *file, int line) {
   return rv;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e1f30
 extern "C" void *NuMemReAllocFn(void *addr, int size, const char *file,
                                 int line) {
   char *rv;
@@ -320,7 +295,6 @@ extern "C" void *NuMemReAllocFn(void *addr, int size, const char *file,
   return rv;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e2090
 extern "C" void NuMemFreeFn(void *addr, const char *file, int line) {
   MEMBLK_HEAD *head;
   MEMBLK_TAIL *tail;
@@ -354,7 +328,6 @@ extern "C" void NuMemFreeFn(void *addr, const char *file, int line) {
     free(head);
 }
 
-// FUNCTION: LEGOBATMAN 0x006e2260
 extern "C" void *NuMemCheckUnk006e2260(void) {
   MEMBLK_HEAD *record;
   MEMBLK_TAIL *tail;
@@ -382,7 +355,6 @@ extern "C" void *NuMemCheckUnk006e2260(void) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e23d0
 extern "C" void NuMemDumpFn(int min_size) {
   MEMBLK_HEAD *record = alloc_list;
   MEMBLK_HEAD *next;
@@ -404,7 +376,6 @@ extern "C" void NuMemDumpFn(int min_size) {
   NuMemDebugUnk006e1bb0(totalloc);
 }
 
-// FUNCTION: LEGOBATMAN 0x006e2440
 extern "C" void NuMemFlushFn(void) {
   MEMBLK_HEAD *p = alloc_list;
   MEMBLK_HEAD *next;
@@ -417,7 +388,6 @@ extern "C" void NuMemFlushFn(void) {
 }
 
 // from saga-pc nu2api/nucore_includes.c (PCByteCopy there)
-// FUNCTION: LEGOBATMAN 0x006e2470
 void NuMemCpy(void *destination, const void *source, u32 count) {
   u8 *dst = (u8 *)destination;
   const u8 *src = (const u8 *)source;
@@ -441,26 +411,20 @@ void NuMemCpy(void *destination, const void *source, u32 count) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006e24d0
 int numeminit(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x006e24e0
 NUMEMEXTERNAL *NuMemGetExternal(void) { return memexternal; }
 
-// FUNCTION: LEGOBATMAN 0x006e24f0
 void NuMemSet128(void *dst, u8 value, i32 count) {
   memset(dst, value, count << 4);
 }
 
-// FUNCTION: LEGOBATMAN 0x006e2510
 void NuMemCopy128(void *dst, void *src, i32 count) {
   NuMemCpy((unsigned char *)dst, (unsigned char *)src, count << 4);
 }
 
-// FUNCTION: LEGOBATMAN 0x006e2520
 void NuMemCheck(void) {}
 
-// FUNCTION: LEGOBATMAN 0x006e2530
 NUMEMDISCARDABLE *NuMemCreateDiscardable(i32 size) {
   NUMEMDISCARDABLE *previous = NuMemSetDiscardable(0);
   NUMEMDISCARDABLE *pool = (NUMEMDISCARDABLE *)NuMemAllocFn(
@@ -476,22 +440,16 @@ NUMEMDISCARDABLE *NuMemCreateDiscardable(i32 size) {
   return pool;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e2580
 void NuMemDestroyDiscardable(NUMEMDISCARDABLE *buffer) {
   NuMemFreeFn(buffer, ".\\numem_gen.cpp", 0x8a);
 }
 
-// FUNCTION: LEGOBATMAN 0x006e25a0
 void Unk_006e25a0(void) {}
 
-// FUNCTION: LEGOBATMAN 0x006e25b0
 void Unk_006e25b0(i32 unused) {}
 
-// FUNCTION: LEGOBATMAN 0x006e25c0
 i32 Unk_006e25c0(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x006e25d0
 void Unk_006e25d0(void) {}
 
-// FUNCTION: LEGOBATMAN 0x006e25e0
 i32 Unk_006e25e0(void) { return 0; }

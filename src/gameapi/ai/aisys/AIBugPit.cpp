@@ -4,11 +4,8 @@
 
 // Debug reports, compiled out: lone `ret`s in the shipped build. Calls with no
 // side effects to keep vanish.
-// FUNCTION: LEGOBATMAN 0x006a10a0
 static void AIDebugUnk006a10a0(...) {}
-// FUNCTION: LEGOBATMAN 0x006a10b0
 static void AIDebugUnk006a10b0(...) {}
-// FUNCTION: LEGOBATMAN 0x006a10c0
 static void AIDebugUnk006a10c0(...) {}
 
 #define AI_INLINES // for nuinline_fn_unk.h
@@ -510,9 +507,7 @@ void FUN_006a7c50(APIOBJECT_s *object, AIANTINODE *antinode, NUVEC *difference,
 void FUN_006a8080(APIOBJECT_s *object, AIANTINODE *antinode, NUVEC *difference,
                   f32 radius);
 
-// GLOBAL: LEGOBATMAN 0x0099dcb4
 i32 g_unk00ad99dcb4 = 1;
-// GLOBAL: LEGOBATMAN 0x0099dcb8
 NUFPCOMJMP g_unk0099dcb8[5] = {
     {"CONDITIONS", xConditions},
     {"ACTIONS", xActions},
@@ -520,7 +515,6 @@ NUFPCOMJMP g_unk0099dcb8[5] = {
     {"}", xEndState},
     {0, 0},
 };
-// GLOBAL: LEGOBATMAN 0x0099dce0
 NUFPCOMJMP g_unk0099dce0[9] = {
     {"STATE", (void (*)(NUFPAR *))xState},
     {"PARAM", (void (*)(NUFPAR *))xParam},
@@ -532,7 +526,6 @@ NUFPCOMJMP g_unk0099dce0[9] = {
     {"INCLUDE", (void (*)(NUFPAR *))xInclude},
     {0, 0},
 };
-// GLOBAL: LEGOBATMAN 0x0099dd28
 AICONDITIONENTRY ai_builtin_conditions[52] = {
     {"PreviousResult", 0, 0},
     {"AlwaysTrue", (void *)Condition_AlwaysTrue,
@@ -608,7 +601,6 @@ AICONDITIONENTRY ai_builtin_conditions[52] = {
     {"Param", (void *)Condition_Param, 0},
     {0, 0, 0},
 };
-// GLOBAL: LEGOBATMAN 0x0099df98
 AIACTIONENTRY ai_builtin_actions[61] = {
     {"Idle", (void *)Action_Idle},
     {"SetState", (void *)Action_SetState},
@@ -672,232 +664,121 @@ AIACTIONENTRY ai_builtin_actions[61] = {
     {"EndIf", (void *)Action_EndIf},
     {0, 0},
 };
-// GLOBAL: LEGOBATMAN 0x0099e278
 i32 Unk_99e278 = 1;
-// GLOBAL: LEGOBATMAN 0x0099e280
 f32 default_path_heighttol = 0.2f;
-// GLOBAL: LEGOBATMAN 0x0099e284
 u8 AiLoadActivationDifficulty = 1;
-// GLOBAL: LEGOBATMAN 0x0099e290
 i32 ai_usepackfile = 1;
-// GLOBAL: LEGOBATMAN 0x0099e294
 f32 ai_moveradius = 0.1f;
-// GLOBAL: LEGOBATMAN 0x0099e298
 char *AiLevelPathName = "";
-// GLOBAL: LEGOBATMAN 0x0099e29c
 f32 g_unk0099e29c = 1.0f;
-// GLOBAL: LEGOBATMAN 0x0099e2a0
 f32 Unk_99e2a0 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x0099e2a4
 CHECK_ANTINODE_FN checkantinodefns[3] = {AISysCheckAntinode_Circle,
                                          FUN_006a7c50, FUN_006a8080};
-// GLOBAL: LEGOBATMAN 0x0099e2b0
 f32 AIPathConnectionMargin = 0.05f;
-// GLOBAL: LEGOBATMAN 0x0099e2b4
 f32 AIMovementInstructionPositiveThreshold = 0.5f;
-// GLOBAL: LEGOBATMAN 0x0099e2b8
 f32 AIMovementInstructionNegativeThreshold = -0.5f;
-// GLOBAL: LEGOBATMAN 0x0099e2bc
 i32 new_retreat = 1;
-// GLOBAL: LEGOBATMAN 0x0099e2c0
 i32 g_aiSysNextGen = 1;
-// GLOBAL: LEGOBATMAN 0x0099e2c4
 i32 g_unk0099e2c4 = 5;
-// GLOBAL: LEGOBATMAN 0x0099e370
 f32 g_bugPitFarDist = 225.0f;
-// GLOBAL: LEGOBATMAN 0x0099e374
 i32 AIPathDefaultChecks = 1;
-// GLOBAL: LEGOBATMAN 0x00ad4348
 f32 g_ad4348 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad434c
 f32 g_ad434c = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad4350
 f32 g_ad4350 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad4354
 f32 g_ad4354 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad4358
 f32 g_ad4358 = 0.0f;
 // Per-creature defaults (0xa8 bytes), indexed by AIPACKET_s::origin_index.
 
-// GLOBAL: LEGOBATMAN 0x00ad435c
 NULISTHDR global_aiscripts = {0};
-// GLOBAL: LEGOBATMAN 0x00ad4364
 i32 g_ad4364 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad4368
 f32 g_ad4368 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad436c
 NULISTHDR global_aiscripts2 = {0};
-// GLOBAL: LEGOBATMAN 0x00ad4374
 f32 g_ad4374 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad4378
 f32 g_ad4378 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad437c
 i32 g_ad437c = 0;
-// GLOBAL: LEGOBATMAN 0x00ad4380
 i32 g_ad4380 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad4384
 f32 g_ad4384 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad4388
 MemoryManager *bugMemoryManager = 0;
-// GLOBAL: LEGOBATMAN 0x00ad438c
 f32 g_ad438c = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad4390
 f32 g_ad4390 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad4394
 Unk6addf0Obj *g_ad4394[8] = {0};
-// GLOBAL: LEGOBATMAN 0x00ad43b4
 f32 g_ad43b4 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad43b8
 f32 g_ad43b8 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad43bc
 f32 g_ad43bc = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad43c0
 AISCRIPTCONST_s aiscript_const[8] = {0};
-// GLOBAL: LEGOBATMAN 0x00ad44e0
 f32 g_ad44e0 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad44e4
 f32 g_ad44e4 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad44e8
 f32 g_ad44e8 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad44ec
 f32 g_ad44ec = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad44f0
 static VARIPTR *load_buff = 0;
-// GLOBAL: LEGOBATMAN 0x00ad44f4
 static VARIPTR *load_endbuff = 0;
-// GLOBAL: LEGOBATMAN 0x00ad44f8
 AISCRIPT *load_aiscript = 0;
-// GLOBAL: LEGOBATMAN 0x00ad44fc
 AISTATE *g_unk00ad44fc = 0;
-// GLOBAL: LEGOBATMAN 0x00ad4500
 AICONDITIONENTRY *ai_script_conditions = 0;
-// GLOBAL: LEGOBATMAN 0x00ad4504
 AIACTIONENTRY *g_unk00ad4504 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad4508
 NULISTHDR *g_unk00ad4508 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad450c
 NULISTHDR *load_conditionshdr = 0;
-// GLOBAL: LEGOBATMAN 0x00ad4510
 NULISTHDR *load_actionshdr = 0;
-// GLOBAL: LEGOBATMAN 0x00ad4514
 i32 condition_has_no_goto = 0;
-// GLOBAL: LEGOBATMAN 0x00ad4518
 char *load_path = 0;
-// GLOBAL: LEGOBATMAN 0x00ad451c
 void *load_pakfile = 0;
-// GLOBAL: LEGOBATMAN 0x00ad4520
 i32 aiscript_const_curr = 0;
-// GLOBAL: LEGOBATMAN 0x00ad4524
 i32 g_unk00ad4524 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad4528
 i32 g_unk00ad4528 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad452c
 i32 g_unk00ad452c = 0;
-// GLOBAL: LEGOBATMAN 0x00ad4530
 i32 g_unk00ad4530 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad4538
 f32 g_unk00ad4538 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad453c
 AIPACKET_s *AiEvalExpressionPacket = 0;
-// GLOBAL: LEGOBATMAN 0x00ad4540
 AISCRIPTPROCESS *AiEvalExpressionProcessor = 0;
-// GLOBAL: LEGOBATMAN 0x00ad4544
 i32 g_ad4544 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad4548
 AIPATHCNXTYPE_s aipathcnxtypes[32] = {0};
-// GLOBAL: LEGOBATMAN 0x00ad52c8
 i32 naipathcnxtypes = 0;
-// GLOBAL: LEGOBATMAN 0x00ad52cc
 u8 AiLoadMinimumRespawnCount = 0;
-// GLOBAL: LEGOBATMAN 0x00ad52cd
 u8 AiLoadMaximumRespawnCount = 0;
-// GLOBAL: LEGOBATMAN 0x00ad52ce
 u8 g_bugPitParseSkip = 0;
-// GLOBAL: LEGOBATMAN 0x00ad52d0
 AIANTINODE dynamic_antinodes[64] = {0};
-// GLOBAL: LEGOBATMAN 0x00ad68d0
 f32 AiLoadMinimumRespawnTime = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad68d4
 f32 AiLoadMaximumRespawnTime = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad68d8
 f32 AiLoadStartStagger = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ad68dc
 i32 ai_onlyusepackfile = 0;
-// GLOBAL: LEGOBATMAN 0x00ad68e0
 struct AISCRIPTPROCESS_s *g_unk00ad68e0 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad68e4
 i32 active_goody_count = 0;
-// GLOBAL: LEGOBATMAN 0x00ad68e8
 i32 active_baddy_count = 0;
-// GLOBAL: LEGOBATMAN 0x00ad68ec
 u8 (*g_unk00ad68ec)(char *name) = 0;
-// GLOBAL: LEGOBATMAN 0x00ad68f0
 u8 (*SpecialRouteCharacterTypeIDFn)(char *name) = 0;
-// GLOBAL: LEGOBATMAN 0x00ad68f4
 static void *g_ad68f4 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad68f8
 static void *g_ad68f8 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad68fc
 i32 (*g_unk00ad68fc)(i32 id) = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6900
 i32 (*g_unk00ad6900)(char *name) = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6904
 char *(*g_unk00ad6904)(i32 id) = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6908
 i32 g_unk00ad6908 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad690c
 static void *g_ad690c = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6910
 static void *g_ad6910 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6914
 void (*ScriptProcessFirstTimeActionFn)(AISYS_s *, AIPACKET_s *,
                                        AISCRIPTPROCESS_s *) = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6918
 i32 (*AIActionParseSpeedFn)(char *str, u8 *out) = 0;
-// GLOBAL: LEGOBATMAN 0x00ad691c
 i32 (*AIRespawnOnPathFn)(APIOBJECT_s *) = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6920
 i32 (*AIBigJumpToDestinationFn)(APIOBJECT_s *, nuvec_s *) = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6924
 void (*GameAILoadFn)(AISYS_s *system, i32 version, nugscn_s *scene,
                      VARIPTR *buffer, VARIPTR *buffer_end) = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6928
 i32 g_unk00ad6928 = 0; // game param lookup callback (set by Unk_006a6210)
-// GLOBAL: LEGOBATMAN 0x00ad692c
 f32 (*g_ad692c)(APIOBJECT_s *) = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6930
 f32 (*GetViewRangeFn)(i32 model_id) = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6934
 f32 (*GetHearDistanceFn)(i32 model_id) = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6938
 f32 (*GetMaxViewHeightFn)(i32 model_id) = 0;
-// GLOBAL: LEGOBATMAN 0x00ad693c
 f32 (*GetMinViewHeightFn)(i32 model_id) = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6940
 static i32 (*g_ad6940)(struct AISYS_s *, nuhspecial_s *) = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6944
 Unk6af250Ret *(*g_unk00ad6944)(int) = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6948
 void *g_unk00ad6948 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad694c
 i32 (*g_unk00ad694c)(i32 type, char *name) = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6954
 i32 g_unk00ad6954 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6958
 i32 g_unk00ad6958 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad695c
 AIGETNAMEDAPIOBJECT *GetNamedAPIObjectFn = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6960
 nuvec_s *(*GetAICreatureOriginFn)(AISYS_s *sys, AIPACKET_s *packet) = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6964
 i32 geom = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6970
 u8 dme_b = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6971
 u8 dme_r = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6972
 u8 dme_g = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6974
 i32 menu_flash = 0;
 
 struct AIPATH_s;
@@ -905,61 +786,37 @@ struct AIPATHNODE_s;
 struct nuhspecial_s;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x006a10d0
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x006a10f0
 static f32 NuFdiv(f32 a, f32 b);
-// FUNCTION: LEGOBATMAN 0x006a1130
 static i32 NuAngSubInline(i32 a, i32 b);
-// FUNCTION: LEGOBATMAN 0x006a1150
 static f32 NuFsign(f32 f);
-// FUNCTION: LEGOBATMAN 0x006a1180
 static i16 NuASin(f32 sin);
-// FUNCTION: LEGOBATMAN 0x006a12c0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x006a1360
 static f32 NuCosApprox(i32 angle);
 
-// FUNCTION: LEGOBATMAN 0x006a1370
 static void NuVecZeroInline(f32 *v);
-// FUNCTION: LEGOBATMAN 0x006a1380
 static void NuVec4Copy(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x006a13a0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x006a13c0
 static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x006a13e0
 static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x006a1400
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
-// FUNCTION: LEGOBATMAN 0x006a1420
 static void NuVec4NormInline(f32 *out, f32 *v);
-// FUNCTION: LEGOBATMAN 0x006a1440
 static void NuVecCrossInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x006a1450
 static f32 NuVecDotInline(f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x006a1470
 static f32 NuVecMagSqrInline(f32 *v);
 
-// FUNCTION: LEGOBATMAN 0x006a14a0
 static f32 NuVecMagInline(f32 *v);
-// FUNCTION: LEGOBATMAN 0x006a14d0
 static void NuVecMinInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x006a14e0
 static void NuVecMaxInline(f32 *out, f32 *a, f32 *b);
 
-// FUNCTION: LEGOBATMAN 0x006a14f0
 static i32 NuVecInBoxInline(f32 *p, f32 *min, f32 *max);
 
-// FUNCTION: LEGOBATMAN 0x006a1550
 static void NuMtxCopyInline(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x006a15b0
 static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m);
 struct __declspec(align(16)) AiVecXZ {
   f32 x, y, z;
 };
 
-// FUNCTION: LEGOBATMAN 0x006a15c0
 f32 Unk_VecDist_006a15c0(f32 *a, f32 *b) {
   AiVecXZ d;
   NuVecSubInline(&d.x, a, b);
@@ -967,7 +824,6 @@ f32 Unk_VecDist_006a15c0(f32 *a, f32 *b) {
   return NuFsqrt(squared);
 }
 
-// FUNCTION: LEGOBATMAN 0x006a1620
 f32 AiDistSqXZ(f32 *a, f32 *b) {
   AiVecXZ d;
   d.x = a[0] - b[0];
@@ -976,7 +832,6 @@ f32 AiDistSqXZ(f32 *a, f32 *b) {
   return d.x * d.x + d.y * d.y + d.z * d.z;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a1670
 f32 Unk_Floorf_006a1670(f32 value) {
   f32 result = (i32)value;
   if (result > value) {
@@ -1011,16 +866,13 @@ public:
 
   class CreepyCrawly { // size 0x20
   public:
-    // SYNTHETIC: LEGOBATMAN 0x006a16b0 bugThing::CreepyCrawly::operator new
     static void *operator new(size_t size) {
       return bugMemoryManager->_AllocPool(size, 1, "CreepyCrawly", 0);
     }
-    // SYNTHETIC: LEGOBATMAN 0x006a16d0 bugThing::CreepyCrawly::operator delete
     static void operator delete(void *memory) {
       bugMemoryManager->FreePool(memory, sizeof(CreepyCrawly), false);
     }
     CreepyCrawly(BugPitData *pit, AIVec &at);
-    // FUNCTION: LEGOBATMAN 0x006a1710
     ~CreepyCrawly() {}
 
     void ChooseNewTargetPoint(BugPitData *pit);
@@ -1040,11 +892,9 @@ public:
 
   class BugPitSplatterGrid : public BattleGrid<BUGSPLATTERZONE> {
   public:
-    // SYNTHETIC: LEGOBATMAN 0x006a1720 bugThing::BugPitSplatterGrid::operator new
     static void *operator new(size_t size) {
       return bugMemoryManager->_AllocPool(size, 1, "BugPitSplatterGrid", 0);
     }
-    // SYNTHETIC: LEGOBATMAN 0x006a1740 bugThing::BugPitSplatterGrid::operator delete
     static void operator delete(void *memory) {
       bugMemoryManager->FreePool(memory, sizeof(BugPitSplatterGrid), false);
     }
@@ -1061,11 +911,9 @@ public:
 
   class BugPitDensityGrid : public BattleGrid<BUGDENSITYZONE> {
   public:
-    // SYNTHETIC: LEGOBATMAN 0x006a1780 bugThing::BugPitDensityGrid::operator new
     static void *operator new(size_t size) {
       return bugMemoryManager->_AllocPool(size, 1, "BugPitDensityGrid", 0);
     }
-    // SYNTHETIC: LEGOBATMAN 0x006a17a0 bugThing::BugPitDensityGrid::operator delete
     static void operator delete(void *memory) {
       bugMemoryManager->FreePool(memory, sizeof(BugPitDensityGrid), false);
     }
@@ -1160,14 +1008,12 @@ public:
   cClipPlaneInfo clip; // 0x4b0
 };
 
-// FUNCTION: LEGOBATMAN 0x006a17e0
 extern "C" void SetScriptErrorLevel(u32 level) {
   if (level <= 2u) {
     g_unk00ad4524 = level;
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006a17f0
 static void *FUN_006a17f0(VARIPTR *buf, VARIPTR *buf_end, u32 size) {
   void *ret = NULL;
   if (buf != NULL && buf_end != NULL) {
@@ -1184,7 +1030,6 @@ static void *FUN_006a17f0(VARIPTR *buf, VARIPTR *buf_end, u32 size) {
   return ret;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a1830
 static AICONDITIONENTRY *AIConditionFind(char *name) {
   AICONDITIONENTRY *c;
 
@@ -1203,7 +1048,6 @@ static AICONDITIONENTRY *AIConditionFind(char *name) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a1890
 static AIACTIONENTRY *AIActionFind(char *name) {
   AIACTIONENTRY *a;
 
@@ -1223,7 +1067,6 @@ static AIACTIONENTRY *AIActionFind(char *name) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a18f0
 void RegisterAIScriptActions(AIACTIONENTRY *actions) {
   i32 i;
   AIACTIONENTRY *a;
@@ -1241,7 +1084,6 @@ void RegisterAIScriptActions(AIACTIONENTRY *actions) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006a1940
 void FUN_006a1940(AICONDITIONENTRY *conditions) {
   ai_script_conditions = conditions;
 }
@@ -1269,7 +1111,6 @@ struct AICONDITIONDEF {
   f32 (*eval_fn)(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *, i32,
                  i32); // 0x04
 };
-// FUNCTION: LEGOBATMAN 0x006b2650
 i32 FUN_006b2650(AISYS_s *system, AISCRIPTPROCESS_s *processor,
                  AIPACKET_s *packet, AICONDITION *condition, i32 stack_index) {
   f32 comparison_value;
@@ -1361,7 +1202,6 @@ struct Unk6b2800Src {
   char *tail;
 };
 
-// FUNCTION: LEGOBATMAN 0x006b2800
 static i32 ConditionsParseLineRunTime(AISYS_s *sys, AIPACKET_s *packet,
                                       AISCRIPTPROCESS_s *process, char **args,
                                       i32 index) {
@@ -1487,7 +1327,6 @@ struct XCondScript {
   char macros[1];
 };
 
-// FUNCTION: LEGOBATMAN 0x006b2aa0
 void xConditions(struct nufpar_s *parser) {
   i32 complex_idx = 0;
 
@@ -1564,7 +1403,6 @@ struct XActMacro {
   char actions[1];
 };
 
-// FUNCTION: LEGOBATMAN 0x006b2d00
 void xActions(struct nufpar_s *parser) {
   while (NuFParGetLine(parser) != 0) {
     NuFParGetWord(parser);
@@ -1658,7 +1496,6 @@ static NUFPAR *AIScriptOpenParser(void *pak, char *filename, char *path,
                                   VARIPTR *buffer, VARIPTR *end);
 void NuFParDestroy(struct nufpar_s *parser);
 
-// FUNCTION: LEGOBATMAN 0x006b3020
 void AIScriptOpenPakFileParse(AISCRIPT_s **script_ref, void *pak,
                               char *filename, char *path, VARIPTR *buffer,
                               VARIPTR *end) {
@@ -1697,7 +1534,6 @@ struct XMacro {
 };
 
 // keyword "CONDITIONMACRO" in table 0x0099dce0
-// FUNCTION: LEGOBATMAN 0x006b3160
 void xConditionMacro(struct nufpar_s *parser) {
   XMacro *macro;
 
@@ -1719,7 +1555,6 @@ void xConditionMacro(struct nufpar_s *parser) {
 }
 
 // keyword "ACTIONMACRO" in table 0x0099dce0
-// FUNCTION: LEGOBATMAN 0x006b3230
 void xActionMacro(struct nufpar_s *parser) {
   XMacro *macro;
 
@@ -1741,7 +1576,6 @@ void NuFParResume(struct nufpar_s *parser);
 void NuFParSuspend(struct nufpar_s *parser);
 
 // keyword "INCLUDE" in table 0x0099dce0
-// FUNCTION: LEGOBATMAN 0x006b32f0
 void xInclude(struct nufpar_s *parser) {
   VARIPTR *tmp_buf = load_buff;
   VARIPTR *tmp_buf_end = load_endbuff;
@@ -1766,7 +1600,6 @@ struct XRefScript {
   char conditions[8];
 };
 
-// FUNCTION: LEGOBATMAN 0x006b3370
 void xRefScript(struct nufpar_s *parser) {
   XRefScript *reference;
   VARIPTR saved_buffer;
@@ -1826,7 +1659,6 @@ struct BPInner {
   void *state;
 };
 
-// FUNCTION: LEGOBATMAN 0x006b3690
 static char *AIScriptLoadPakFile(void *pak, char *path, void *a1, void *a2,
                                  void *a3) {
   char *script = 0;
@@ -1872,7 +1704,6 @@ static char *AIScriptLoadPakFile(void *pak, char *path, void *a1, void *a2,
   return script;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a1950
 AISTATE *AIStateFind(char *name, AISCRIPT *script) {
   AISTATE *state;
 
@@ -1897,7 +1728,6 @@ struct AICHARMODEL_s {
   i16 model_id;
 };
 
-// FUNCTION: LEGOBATMAN 0x006a19a0
 AISCRIPT *AIScriptFind(AISYS_s *sys, char *name, i32 can_use_default,
                        i32 check_level_scripts, i32 check_global_scripts) {
   AISCRIPT *script;
@@ -1944,7 +1774,6 @@ AISCRIPT *AIScriptFind(AISYS_s *sys, char *name, i32 can_use_default,
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a1a90
 static char *AIScriptCopyString(char *str, VARIPTR *buf, VARIPTR *buf_end) {
   char *dst = 0;
   if (str != 0) {
@@ -1963,7 +1792,6 @@ i32 NuFParGetInt(NUFPAR *parser);
 typedef i32 nurdpgetvarfn(char *expr, f32 *float_out, i32 *int_out);
 f32 NuRDPFVar(char *input, nurdpgetvarfn *get_var_fn);
 
-// FUNCTION: LEGOBATMAN 0x006a1af0
 char *AIScriptNameFromIx(AISYS_s *sys, i32 index) {
   i32 current = 0;
   AISCRIPT *script;
@@ -2000,7 +1828,6 @@ char *AIScriptNameFromIx(AISYS_s *sys, i32 index) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a1bd0
 static i32 AiParseExpressionNameLoopup(char *name, f32 *float_out,
                                        i32 *int_out) {
   f32 value;
@@ -2019,7 +1846,6 @@ static i32 AiParseExpressionNameLoopup(char *name, f32 *float_out,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a1c40
 f32 AiParseExpression(char *expr) {
   f32 result;
   g_unk00ad4528 = 0;
@@ -2036,7 +1862,6 @@ struct Unk6a1c90Script {
   i32 f8;
 };
 
-// FUNCTION: LEGOBATMAN 0x006a1c90
 static void FUN_006a1c90(Unk6a1c90Cond *cond, Unk6a1c90Parser *parser) {
   NuFParGetWord((NUFPAR *)parser);
   if (NuStrICmp(parser->word_buf, "goto") == 0) {
@@ -2076,7 +1901,6 @@ struct AIParseCondition {
   void *parameter_condition; // 0x28
 };
 
-// FUNCTION: LEGOBATMAN 0x006a1d90
 static void FUN_006a1d90(NUFPAR *parser_, i32 *complex_idx) {
   Unk6a1c90Parser *parser = (Unk6a1c90Parser *)parser_;
   AICONDITIONENTRY *definition;
@@ -2204,10 +2028,8 @@ NUFPAR *NuFParCreate(char *filename);
 void NuFParPopCom(NUFPAR *parser);
 
 // from saga-pc gameapi/aisysall.cpp; keyword "}" in table 0x0099dcb8
-// FUNCTION: LEGOBATMAN 0x006a2190
 void xEndState(NUFPAR *parser) { NuFParPopCom(parser); }
 
-// FUNCTION: LEGOBATMAN 0x006a21a0
 static NUFPAR *AIScriptOpenParser(void *pak, char *filename, char *path,
                                   VARIPTR *buffer, VARIPTR *end) {
   char script_name[64];
@@ -2258,7 +2080,6 @@ i32 NuFParInterpretWord(NUFPAR *parser);
 extern "C" void NuListInsert(NULISTHDR *list, NULISTLNK *node);
 
 // keyword "STATE" in table 0x0099dce0
-// FUNCTION: LEGOBATMAN 0x006a22e0
 void xState(NUFPAR *parser) {
   VARIPTR *buf;
   VARIPTR *buf_end;
@@ -2301,7 +2122,6 @@ void xState(NUFPAR *parser) {
 }
 
 // keyword "PARAM" in table 0x0099dce0
-// FUNCTION: LEGOBATMAN 0x006a2460
 void xParam(NUFPAR *parser) {
   if (load_aiscript == NULL)
     return;
@@ -2316,7 +2136,6 @@ void xParam(NUFPAR *parser) {
 }
 
 // keyword "CONST" in table 0x0099dce0
-// FUNCTION: LEGOBATMAN 0x006a24d0
 void xConst(NUFPAR *parser) {
   if (NuStrLen(parser->word_buf) >= 31)
     AIDebugUnk006a10a0(parser->word_buf);
@@ -2326,7 +2145,6 @@ void xConst(NUFPAR *parser) {
   aiscript_const_curr++;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a2540
 static void AIScriptLoadBody(VARIPTR *buff, NUFPAR *parser, VARIPTR *endbuff,
                              AISCRIPT *script) {
   char *cur;
@@ -2353,7 +2171,6 @@ static void AIScriptLoadBody(VARIPTR *buff, NUFPAR *parser, VARIPTR *endbuff,
 }
 
 // keyword "DERIVEFROMSCRIPT" in table 0x0099dce0
-// FUNCTION: LEGOBATMAN 0x006a25c0
 void xDeriveFromScript(NUFPAR *parser) {
   i32 is_done;
   if (load_aiscript == NULL || *(char **)((u8 *)load_aiscript + 0x10) != NULL)
@@ -2383,7 +2200,6 @@ void xDeriveFromScript(NUFPAR *parser) {
     load_aiscript->is_derived = 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a2730
 static void AIScriptCopyConditions(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf,
                                    VARIPTR *buf_end) {
   AICONDITION *src_cond;
@@ -2437,7 +2253,6 @@ struct AIActionCopyView {
   void *definition; // 0x10
 };
 
-// FUNCTION: LEGOBATMAN 0x006a28d0
 static void FUN_006a28d0(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf,
                          VARIPTR *buf_end) {
   AIActionCopyView *src_action;
@@ -2468,7 +2283,6 @@ static void FUN_006a28d0(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006a2a60
 static AISTATE *FUN_006a2a60(VARIPTR *buffer_in, AISTATE *source_state,
                              VARIPTR *end_buffer) {
   VARIPTR *buffer = buffer_in;
@@ -2520,7 +2334,6 @@ struct LAPSys {
 };
 void NuFParClose(NUFPAR *parser);
 
-// FUNCTION: LEGOBATMAN 0x006b37e0
 void AIScriptLoadAllPakFile(void *pak, char *path, VARIPTR *buffer,
                             VARIPTR *end_buffer, AISYS_s *sys_) {
   LAPSys *sys = (LAPSys *)sys_;
@@ -2613,7 +2426,6 @@ void AIScriptLoadAllPakFile(void *pak, char *path, VARIPTR *buffer,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006a2cc0
 i32 AIScriptBuildDerivedScript(AISCRIPT *script_, VARIPTR *buffer,
                                VARIPTR *end_buffer, AISYS_s *sys) {
   AIScriptBDView *script = (AIScriptBDView *)script_;
@@ -2717,7 +2529,6 @@ struct AIInitCondition {
   AIInitCondition *parameter_condition; // 0x28
 };
 
-// FUNCTION: LEGOBATMAN 0x006a2ee0
 static void AIScriptFindRefScripts(AISYS_s *sys, AISCRIPT *script) {
   AIREFSCRIPT *ref;
   AIREFSCRIPT *next;
@@ -2804,7 +2615,6 @@ static void AIScriptFindRefScripts(AISYS_s *sys, AISCRIPT *script) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3140
 void AIScriptInitConditions(AISYS_s *sys) {
   AISCRIPT *script;
   AISTATE *state;
@@ -2884,7 +2694,6 @@ void AIScriptInitConditions(AISYS_s *sys) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3300
 void AIScriptForceParamReEval(AISCRIPTPROCESS *processor) {
   i32 index;
   if (processor != NULL) {
@@ -2894,7 +2703,6 @@ void AIScriptForceParamReEval(AISCRIPTPROCESS *processor) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3320
 void AIScriptRelinkGlobal(AISCRIPT **ref) {
   AISCRIPT *script = (AISCRIPT *)NuListGetHead(&global_aiscripts);
   while (script != NULL) {
@@ -2905,7 +2713,6 @@ void AIScriptRelinkGlobal(AISCRIPT **ref) {
     script = (AISCRIPT *)NuListGetNext(&global_aiscripts, &script->list_node);
   }
 }
-// FUNCTION: LEGOBATMAN 0x006a3380
 f32 AIParamToFloat(AISCRIPTPROCESS *processor, char *param) {
   char *cursor;
   u32 i;
@@ -2939,7 +2746,6 @@ f32 AIParamToFloat(AISCRIPTPROCESS *processor, char *param) {
 
 i32 AiEvalExpressionNameLoopup(char *expr, f32 *float_out, i32 *int_out);
 
-// FUNCTION: LEGOBATMAN 0x006a3400
 i32 AiEvalExpressionNameLoopup(char *expr, f32 *float_out, i32 *int_out) {
   f32 value;
   i32 got_value;
@@ -2981,7 +2787,6 @@ void *NuFilePakLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
 
 i64 NuFileSize(char *filepath);
 
-// FUNCTION: LEGOBATMAN 0x006b3a60
 void AIScriptLoadAll(char *path, VARIPTR *buf, VARIPTR *buf_end, AISYS_s *sys) {
   void *pak;
   VARIPTR pak_start;
@@ -3004,7 +2809,6 @@ void AIScriptLoadAll(char *path, VARIPTR *buf, VARIPTR *buf_end, AISYS_s *sys) {
   AIScriptLoadAllPakFile(pak, path, buf, &pak_start, sys);
 }
 
-// FUNCTION: LEGOBATMAN 0x006b3b20
 static void FUN_006b3b20(NULISTHDR *conditions, AIPACKET_s *packet,
                          AISCRIPTPROCESS_s *processor, AICONDITION *condition,
                          i32 stack_index) {
@@ -3067,7 +2871,6 @@ static __forceinline NULISTLNK *BugPitSkipToElse(BugPitScriptOwner *self,
   return node;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b9670
 static i32 FUN_006b9670(BugPitScriptOwner *self) {
   NULISTLNK *node;
   if (self != 0) {
@@ -3090,7 +2893,6 @@ static i32 FUN_006b9670(BugPitScriptOwner *self) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b9720
 void FUN_006b9720(BugPitScriptOwner *self, char *owner) {
   if (self != 0 && owner != 0) {
     if ((self->flags50 & 4) == 0) {
@@ -3106,7 +2908,6 @@ void FUN_006b9720(BugPitScriptOwner *self, char *owner) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006b9770
 i32 AIScriptSetStateByName(AISCRIPTPROCESS_s *processor, char *name) {
   AISTATE *state;
 
@@ -3122,14 +2923,10 @@ i32 AIScriptSetStateByName(AISCRIPTPROCESS_s *processor, char *name) {
 
 #define BP_PROC_B5(p) (((u8 *)(p))[0xb5])
 
-// GLOBAL: LEGOBATMAN 0x00854398
-// GLOBAL: LEGOBATMAN 0x008543a4
-// FUNCTION: LEGOBATMAN 0x006be080
 bugThing::BugPitSplatterGrid::BugPitSplatterGrid(f32 cell, const AIVec &lo,
                                                  const AIVec &hi, bool clamped)
     : BattleGrid<BUGSPLATTERZONE>(cell, lo, hi, clamped) {}
 
-// FUNCTION: LEGOBATMAN 0x006be0b0
 bugThing::BugPitDensityGrid::BugPitDensityGrid(f32 cell, const AIVec &lo,
                                                const AIVec &hi, bool clamped)
     : BattleGrid<BUGDENSITYZONE>(cell, lo, hi, clamped) {}
@@ -3146,7 +2943,6 @@ struct Unk006be0e0Proc {
   i32 active_ref_count;
 };
 
-// FUNCTION: LEGOBATMAN 0x006be0e0
 i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *processor_,
                                      char *name) {
   Unk006be0e0Proc *processor = (Unk006be0e0Proc *)processor_;
@@ -3169,7 +2965,6 @@ i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *processor_,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b97b0
 void AIScriptProcessorInit(AISYS_s *system, AIPACKET_s *packet,
                            AISCRIPTPROCESS_s *processor, AICREATURE_s *creature,
                            char *script_name, char *start_state_name,
@@ -3227,7 +3022,6 @@ static AICONDITION *FUN_006b3ba0(i32 stack_index, AISYS_s *system,
                                  NULISTHDR *conditions, AIPACKET_s *packet,
                                  AISCRIPTPROCESS_s *processor);
 
-// FUNCTION: LEGOBATMAN 0x006b9940
 static i32 FUN_006b9940(AISCRIPTPROCESS_s *processor, AISYS_s *system,
                         AIPACKET_s *packet) {
   AIREFSCRIPT *reference;
@@ -3311,7 +3105,6 @@ struct AIACTION {
   AIACTIONDEF *definition; // 0x10
 };
 
-// FUNCTION: LEGOBATMAN 0x006b9ae0
 void AIScriptProcess(AISYS_s *system_, GameObject_s *object,
                      AIPACKET_s *packet_, AISCRIPTPROCESS_s *processor,
                      f32 elapsed) {
@@ -3460,7 +3253,6 @@ void AIScriptProcess(AISYS_s *system_, GameObject_s *object,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006b3ba0
 static AICONDITION *FUN_006b3ba0(i32 stack_index, AISYS_s *system,
                                  NULISTHDR *conditions, AIPACKET_s *packet,
                                  AISCRIPTPROCESS_s *processor) {
@@ -3507,7 +3299,6 @@ static AICONDITION *FUN_006b3ba0(i32 stack_index, AISYS_s *system,
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a34d0
 f32 AIParamToFloatEx(AIPACKET_s *packet, AISCRIPTPROCESS *processor,
                      char *param) {
   char *cursor;
@@ -3568,19 +3359,16 @@ void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 // Generic AI script conditions (saga aisys.cpp), reached through the
 // condition keyword table.
 
-// FUNCTION: LEGOBATMAN 0x006a3540
 f32 Condition_Timer(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                     AIPACKET_s *packet, char *str, void *argument) {
   return process->script_timer;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3550
 f32 Condition_Random(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                      AIPACKET_s *packet, char *str, void *argument) {
   return NuRandFloat();
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3560
 void *Condition_AlwaysTrueInit(AISYS_s *sys, char *arg, AISCRIPT_s *script) {
   f32 value = 1.0f;
   if (arg != NULL && NuStrLen(arg) != 0)
@@ -3588,7 +3376,6 @@ void *Condition_AlwaysTrueInit(AISYS_s *sys, char *arg, AISCRIPT_s *script) {
   return *(void **)&value;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a35a0
 f32 Condition_AlwaysTrue(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                          AIPACKET_s *packet, char *str, void *argument) {
   f32 value;
@@ -3596,7 +3383,6 @@ f32 Condition_AlwaysTrue(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return value;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a35b0
 f32 Condition_LocatorRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                            AIPACKET_s *packet, char *str, void *argument) {
   if (packet != NULL && packet->owner != NULL) {
@@ -3613,7 +3399,6 @@ f32 Condition_LocatorRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return FLT_MAX;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3600
 f32 Condition_LocatorRangeXZ(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                              AIPACKET_s *packet, char *str, void *argument) {
   if (packet != NULL && packet->owner != NULL) {
@@ -3629,7 +3414,6 @@ f32 Condition_LocatorRangeXZ(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return FLT_MAX;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3650
 f32 Condition_LocatorRangeY(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                             AIPACKET_s *packet, char *str, void *argument) {
   if (packet != NULL && packet->owner != NULL) {
@@ -3643,7 +3427,6 @@ f32 Condition_LocatorRangeY(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3690
 f32 Condition_GotLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                          AIPACKET_s *packet, char *str, void *argument) {
   // 0xa8: the process's current locator.
@@ -3652,7 +3435,6 @@ f32 Condition_GotLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a36b0
 f32 Condition_GotLocatorSet(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                             AIPACKET_s *packet, char *str, void *argument) {
   // 0xac: the process's current locator set.
@@ -3661,7 +3443,6 @@ f32 Condition_GotLocatorSet(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a36d0
 f32 Condition_OnPath(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                      AIPACKET_s *packet, char *str, void *argument) {
   // 0x166 bit 0: on path.
@@ -3670,7 +3451,6 @@ f32 Condition_OnPath(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a36f0
 f32 Condition_PlayerOnPath(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                            AIPACKET_s *packet, char *str, void *argument) {
   // 0x1698: player 1; its +4 is its AI packet.
@@ -3680,7 +3460,6 @@ f32 Condition_PlayerOnPath(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3710
 f32 Condition_OpponentOnPath(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                              AIPACKET_s *packet, char *str, void *argument) {
   if (packet != NULL && packet->opponent != NULL) {
@@ -3691,7 +3470,6 @@ f32 Condition_OpponentOnPath(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3740
 f32 Condition_TimeOffPath(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                           AIPACKET_s *packet, char *str, void *argument) {
   if (packet != NULL)
@@ -3699,7 +3477,6 @@ f32 Condition_TimeOffPath(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3760
 f32 Condition_CurrentLocatorIs(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                AIPACKET_s *packet, char *str, void *argument) {
   if (argument != NULL && process->locator == argument)
@@ -3707,7 +3484,6 @@ f32 Condition_CurrentLocatorIs(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3780
 f32 Condition_InTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                             AIPACKET_s *packet, char *str, void *argument) {
   if (packet != NULL) {
@@ -3727,7 +3503,6 @@ f32 Condition_InTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a37e0
 f32 Condition_PlayerRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                           AIPACKET_s *packet, char *str, void *argument) {
   if (packet != NULL && packet->owner != NULL && sys != NULL) {
@@ -3741,7 +3516,6 @@ f32 Condition_PlayerRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return FLT_MAX;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3830
 f32 Condition_Player2Range(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                            AIPACKET_s *packet, char *str, void *argument) {
   if (packet != NULL && packet->owner != NULL && sys != NULL) {
@@ -3755,7 +3529,6 @@ f32 Condition_Player2Range(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return FLT_MAX;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3880
 f32 AIUnk_DistToObjPos(Unk6a3880Sys *sys, void *unused, Unk6a3880Obj *obj) {
   f32 best = FLT_MAX;
   nuvec_s diff;
@@ -3775,7 +3548,6 @@ f32 AIUnk_DistToObjPos(Unk6a3880Sys *sys, void *unused, Unk6a3880Obj *obj) {
   return best;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3950
 f32 AIUnk_DistXZToObjPos(Unk6a3880Sys *sys, void *unused, Unk6a3880Obj *obj) {
   f32 best = FLT_MAX;
   nuvec_s diff;
@@ -3794,7 +3566,6 @@ f32 AIUnk_DistXZToObjPos(Unk6a3880Sys *sys, void *unused, Unk6a3880Obj *obj) {
   return best;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3a20
 f32 AIUnk_IsIndexCurrent(AIUnk6a3a20Sys *sys, void *unused, AIUnk6a3a20Obj *obj,
                          void *unused2, i32 value) {
   if (obj && value && sys) {
@@ -3804,7 +3575,6 @@ f32 AIUnk_IsIndexCurrent(AIUnk6a3a20Sys *sys, void *unused, AIUnk6a3a20Obj *obj,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3a70
 f32 AIUnk_IsIndexCurrentPlayer(AIUnk6a3ad0Sys *sys, void *unused, void *unused1,
                                void *unused2, i32 value) {
   if (sys && sys->player0 && value) {
@@ -3814,7 +3584,6 @@ f32 AIUnk_IsIndexCurrentPlayer(AIUnk6a3ad0Sys *sys, void *unused, void *unused1,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3ad0
 f32 AIUnk_IsIndexCurrentEither(AIUnk6a3ad0Sys *sys, void *unused, void *unused1,
                                void *unused2, i32 value) {
   if (sys && value) {
@@ -3832,7 +3601,6 @@ f32 AIUnk_IsIndexCurrentEither(AIUnk6a3ad0Sys *sys, void *unused, void *unused1,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3b60
 f32 Condition_NodeRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                         AIPACKET_s *packet, char *str, void *argument) {
   if (packet != NULL && packet->owner != NULL && argument != NULL) {
@@ -3844,7 +3612,6 @@ f32 Condition_NodeRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return FLT_MAX;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3ba0
 f32 Condition_GotTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                              AIPACKET_s *packet, char *str, void *argument) {
   // 0xa4: the process's current trigger area.
@@ -3853,7 +3620,6 @@ f32 Condition_GotTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3bc0
 f32 Condition_Player1InTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                    AIPACKET_s *packet, char *str,
                                    void *argument) {
@@ -3874,7 +3640,6 @@ f32 Condition_Player1InTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3c30
 f32 Condition_Player2InTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                    AIPACKET_s *packet, char *str,
                                    void *argument) {
@@ -3896,7 +3661,6 @@ f32 Condition_Player2InTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3c90
 f32 Condition_EitherPlayerInTriggerArea(AiMaskCtx *ctx, AiSlotSrc *src, int a2,
                                         int a3, AiSlot *slot) {
   if (ctx != 0) {
@@ -3920,7 +3684,6 @@ f32 Condition_EitherPlayerInTriggerArea(AiMaskCtx *ctx, AiSlotSrc *src, int a2,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3d30
 f32 Condition_BaddyInTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                  AIPACKET_s *packet, char *str,
                                  void *argument) {
@@ -3933,7 +3696,6 @@ f32 Condition_BaddyInTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3d60
 f32 Condition_GoodyInTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                  AIPACKET_s *packet, char *str,
                                  void *argument) {
@@ -3945,7 +3707,6 @@ f32 Condition_GoodyInTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3d90
 f32 Condition_OpponentInTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                     AIPACKET_s *packet, char *str,
                                     void *argument) {
@@ -3964,7 +3725,6 @@ f32 Condition_OpponentInTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3e00
 f32 Condition_GotOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                           AIPACKET_s *packet, char *str, void *argument) {
   if (packet != NULL && packet->opponent != NULL)
@@ -3972,7 +3732,6 @@ f32 Condition_GotOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3e20
 f32 FUN_006a3e20(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
                  char *str, void *argument) {
   if (packet != NULL && packet->opponent != NULL &&
@@ -3981,7 +3740,6 @@ f32 FUN_006a3e20(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3e50
 f32 Condition_OpponentOnSamePath(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                  AIPACKET_s *packet, char *str,
                                  void *argument) {
@@ -3995,7 +3753,6 @@ f32 Condition_OpponentOnSamePath(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3e90
 f32 Condition_OpponentRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                             AIPACKET_s *packet, char *str, void *argument) {
   if (packet != NULL && packet->opponent != NULL)
@@ -4003,7 +3760,6 @@ f32 Condition_OpponentRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return FLT_MAX;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3eb0
 f32 Condition_NearestOpponentRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                    AIPACKET_s *packet, char *str,
                                    void *argument) {
@@ -4014,7 +3770,6 @@ f32 Condition_NearestOpponentRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 
 extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
-// FUNCTION: LEGOBATMAN 0x006a3ed0
 f32 Condition_YawToOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                             AIPACKET_s *packet, char *str, void *argument) {
   if (packet != NULL && packet->opponent != NULL) {
@@ -4029,7 +3784,6 @@ f32 Condition_YawToOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return -180.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3f60
 f32 Condition_OpponentBelow(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                             AIPACKET_s *packet, char *str, void *argument) {
   if (packet != NULL && packet->opponent != NULL &&
@@ -4039,7 +3793,6 @@ f32 Condition_OpponentBelow(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a3fa0
 f32 Condition_OriginRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                           AIPACKET_s *packet, char *str, void *argument) {
   if (packet != NULL) {
@@ -4056,7 +3809,6 @@ f32 Condition_OriginRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a4000
 f32 Condition_OriginRangeXZ(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                             AIPACKET_s *packet, char *str, void *argument) {
   if (packet != NULL) {
@@ -4073,7 +3825,6 @@ f32 Condition_OriginRangeXZ(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a4060
 f32 Condition_OpponentToOrigin(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                AIPACKET_s *packet, char *str, void *argument) {
   if (packet != NULL && packet->opponent != NULL) {
@@ -4090,7 +3841,6 @@ f32 Condition_OpponentToOrigin(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return FLT_MAX;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a40f0
 f32 Condition_PlayerToOrigin(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                              AIPACKET_s *packet, char *str, void *argument) {
   if (packet != NULL && sys != NULL && ((Unk6a42c0Sys *)sys)->p1698 != NULL) {
@@ -4107,7 +3857,6 @@ f32 Condition_PlayerToOrigin(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return FLT_MAX;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a4180
 f32 Condition_OpponentToLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                 AIPACKET_s *packet, char *str, void *argument) {
   if (packet != NULL && packet->opponent != NULL) {
@@ -4124,7 +3873,6 @@ f32 Condition_OpponentToLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return FLT_MAX;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a41d0
 f32 Condition_OpponentToLocatorXZ(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                   AIPACKET_s *packet, char *str,
                                   void *argument) {
@@ -4141,7 +3889,6 @@ f32 Condition_OpponentToLocatorXZ(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return FLT_MAX;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a4220
 f32 Condition_OpponentToLocatorY(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                  AIPACKET_s *packet, char *str,
                                  void *argument) {
@@ -4155,7 +3902,6 @@ f32 Condition_OpponentToLocatorY(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return FLT_MAX;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a4260
 f32 AIUnk_DistToTarget(AIUnk6a4260Sys *sys, AIUnk6a4260Packet *packet,
                        i32 enabled, void *unused, AIUnk6a4260Obj *target) {
   if (enabled && sys && sys->creature) {
@@ -4170,7 +3916,6 @@ f32 AIUnk_DistToTarget(AIUnk6a4260Sys *sys, AIUnk6a4260Packet *packet,
   return FLT_MAX;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a42c0
 f32 AIUnk_DistToTargets(Unk6a42c0Sys *sys, Unk6a42c0Packet *packet, i32 enabled,
                         void *unused, Unk6a42c0Target *target) {
   f32 best = FLT_MAX;
@@ -4197,7 +3942,6 @@ f32 AIUnk_DistToTargets(Unk6a42c0Sys *sys, Unk6a42c0Packet *packet, i32 enabled,
   return best;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a4390
 f32 Condition_PathBlocked(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                           AIPACKET_s *packet, char *str, void *argument) {
   // 0x1f0 bit 22: path blocked.
@@ -4206,7 +3950,6 @@ f32 Condition_PathBlocked(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a43b0
 f32 Condition_InterruptID(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                           AIPACKET_s *packet, char *str, void *argument) {
   // 0xb9: interrupt id.
@@ -4215,14 +3958,12 @@ f32 Condition_InterruptID(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return -1.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a43d0
 void *Condition_IAmInit(AISYS_s *sys, char *arg, AISCRIPT_s *script) {
   return arg != NULL && GetNamedAPIObjectFn != NULL
              ? GetNamedAPIObjectFn(sys, arg)
              : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a43f0
 f32 Condition_IAm(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
                   char *str, void *argument) {
   if (packet != NULL && packet->owner != NULL) {
@@ -4236,7 +3977,6 @@ f32 Condition_IAm(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a4430
 f32 Condition_StuckTime(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                         AIPACKET_s *packet, char *str, void *argument) {
   if (packet != NULL && packet->owner != NULL)
@@ -4244,13 +3984,11 @@ f32 Condition_StuckTime(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a4450
 f32 Condition_Param(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                     AIPACKET_s *packet, char *str, void *argument) {
   return AIParamToFloatEx(packet, process, str);
 }
 
-// FUNCTION: LEGOBATMAN 0x006a4470
 i32 Action_SetState(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                     AIPACKET_s *packet, char **args, int argc, int flags,
                     f32 time) {
@@ -4275,7 +4013,6 @@ i32 Action_SetState(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 // from saga-pc gameapi/aisysall.c
-// FUNCTION: LEGOBATMAN 0x006a4530
 i32 Action_ResetTimer(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                       AIPACKET_s *packet, char **params, i32 param_count,
                       i32 is_first_time, f32 time) {
@@ -4309,7 +4046,6 @@ i32 Action_ResetTimer(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a4640
 i32 Action_Idle(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet,
                 char **params, i32 param_count, i32 is_first_time,
                 f32 elapsed) {
@@ -4358,7 +4094,6 @@ i32 Action_Idle(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a4840
 i32 Action_SetCircleDirection(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                               AIPACKET_s *packet, char **params,
                               i32 param_count, i32 first_time, f32 time) {
@@ -4383,7 +4118,6 @@ i32 Action_SetCircleDirection(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a4940
 i32 Action_FacePlayer(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                       AIPACKET_s *packet, char **params, i32 param_count,
                       i32 first_time, f32 elapsed) {
@@ -4422,7 +4156,6 @@ i32 Action_FacePlayer(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/aisysall.c
-// FUNCTION: LEGOBATMAN 0x006a4a90
 i32 IsFacingTarget(NUVEC *target, NUVEC *origin, i32 facing, i32 degrees) {
   NUVEC direction;
   i32 half_angle = (degrees << 15) / 360;
@@ -4434,7 +4167,6 @@ i32 IsFacingTarget(NUVEC *target, NUVEC *origin, i32 facing, i32 degrees) {
 
 extern "C" f32 NuVecNorm(nuvec_s *dst, nuvec_s *src);
 
-// FUNCTION: LEGOBATMAN 0x006a4b10
 i32 Action_FaceOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                         AIPACKET_s *packet, char **params, i32 param_count,
                         i32 first_time, f32 elapsed) {
@@ -4496,7 +4228,6 @@ i32 Action_FaceOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a4d50
 i32 Action_IgnoreWallSplines(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                              AIPACKET_s *packet, char **args, int argc,
                              int flags, f32 time) {
@@ -4510,7 +4241,6 @@ i32 Action_IgnoreWallSplines(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a4dc0
 i32 Action_CheckWallSplines(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                             AIPACKET_s *packet, char **args, int argc,
                             int flags, f32 time) {
@@ -4526,7 +4256,6 @@ i32 Action_CheckWallSplines(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a4e40
 i32 Action_NoTerrain(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                      AIPACKET_s *packet, char **args, int argc, int flags,
                      f32 time) {
@@ -4540,7 +4269,6 @@ i32 Action_NoTerrain(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a4ec0
 i32 Action_NoLosCheck(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                       AIPACKET_s *packet, char **args, int argc, int flags,
                       f32 time) {
@@ -4554,7 +4282,6 @@ i32 Action_NoLosCheck(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a4f40
 i32 Action_FlatTerrain(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                        AIPACKET_s *packet, char **args, int argc, int flags,
                        f32 time) {
@@ -4568,7 +4295,6 @@ i32 Action_FlatTerrain(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a4fc0
 i32 Action_ShadowTerrain(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                          AIPACKET_s *packet, char **args, int argc, int flags,
                          f32 time) {
@@ -4582,7 +4308,6 @@ i32 Action_ShadowTerrain(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a5040
 i32 Action_DontUseShadowTerrain(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                 AIPACKET_s *packet, char **args, int argc,
                                 int flags, f32 time) {
@@ -4596,7 +4321,6 @@ i32 Action_DontUseShadowTerrain(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a50c0
 i32 Action_DontPush(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                     AIPACKET_s *packet, char **args, int argc, int flags,
                     f32 time) {
@@ -4610,7 +4334,6 @@ i32 Action_DontPush(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a5140
 i32 Action_CanSeeBehind(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                         AIPACKET_s *packet, char **args, int argc, int flags,
                         f32 time) {
@@ -4624,7 +4347,6 @@ i32 Action_CanSeeBehind(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a51c0
 i32 Action_RequiresLOS(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                        AIPACKET_s *packet, char **args, int argc, int flags,
                        f32 time) {
@@ -4638,7 +4360,6 @@ i32 Action_RequiresLOS(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a5230
 i32 Action_SetFullPathSearch(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                              AIPACKET_s *packet, char **args, int argc,
                              int flags, f32 time) {
@@ -4652,7 +4373,6 @@ i32 Action_SetFullPathSearch(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a52b0
 i32 Action_SetViewDistance(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                            AIPACKET_s *packet, char **args, int argc, int flags,
                            f32 time) {
@@ -4672,7 +4392,6 @@ i32 Action_SetViewDistance(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a5380
 i32 Action_SetMinViewHeight(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                             AIPACKET_s *packet, char **args, int argc,
                             int flags, f32 time) {
@@ -4692,7 +4411,6 @@ i32 Action_SetMinViewHeight(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a5450
 i32 Action_SetMaxViewHeight(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                             AIPACKET_s *packet, char **args, int argc,
                             int flags, f32 time) {
@@ -4712,7 +4430,6 @@ i32 Action_SetMaxViewHeight(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a5520
 i32 Action_SetHearDistance(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                            AIPACKET_s *packet, char **args, int argc, int flags,
                            f32 time) {
@@ -4732,7 +4449,6 @@ i32 Action_SetHearDistance(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a55f0
 i32 Action_SetMoveRadius(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                          AIPACKET_s *packet, char **args, int argc, int flags,
                          f32 time) {
@@ -4745,7 +4461,6 @@ i32 Action_SetMoveRadius(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a5660
 i32 Action_OverrideAnimation(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                              AIPACKET_s *packet, char **args, int argc,
                              int flags, f32 time) {
@@ -4787,7 +4502,6 @@ i32 Action_OverrideAnimation(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a57a0
 i32 Action_ResetToOrigin(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                          AIPACKET_s *packet, char **args, int argc, int flags,
                          f32 time) {
@@ -4811,7 +4525,6 @@ struct AIObjFlags1fc_s {
 };
 
 // from saga-pc gameapi/aisysall.c
-// FUNCTION: LEGOBATMAN 0x006a5820
 i32 Action_SetIgnoreAntinodes(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                               AIPACKET_s *packet, char **args, int argc,
                               int flags, f32 time) {
@@ -4842,7 +4555,6 @@ i32 Action_SetIgnoreAntinodes(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a58d0
 i32 Action_NoShadows(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                      AIPACKET_s *packet, char **args, int argc, int flags,
                      f32 time) {
@@ -4856,7 +4568,6 @@ i32 Action_NoShadows(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a5950
 i32 Action_SetParam(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                     AIPACKET_s *packet, char **params, i32 param_count,
                     i32 first_time, f32 elapsed) {
@@ -4901,7 +4612,6 @@ i32 Action_SetParam(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a5b00
 i32 Action_SetReturnToState(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                             AIPACKET_s *packet, char **args, int argc,
                             int flags, f32 time) {
@@ -4928,7 +4638,6 @@ i32 Action_SetReturnToState(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a5bb0
 i32 Action_ReturnToState(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                          AIPACKET_s *packet, char **args, int argc, int flags,
                          f32 time) {
@@ -4947,7 +4656,6 @@ struct AIIfState_s {
   u8 state : 2;
 };
 
-// FUNCTION: LEGOBATMAN 0x006a5be0
 i32 Action_Else(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
                 char **args, int argc, int flags, f32 time) {
   AIIfState_s *if_state = (AIIfState_s *)((u8 *)process + 0xb5);
@@ -4959,7 +4667,6 @@ i32 Action_Else(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a5c20
 i32 Action_EndIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
                  char **args, int argc, int flags, f32 time) {
   ((AIIfState_s *)((u8 *)process + 0xb5))->state = 0;
@@ -4968,12 +4675,10 @@ i32 Action_EndIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
 
 struct AILOCATOR_s *AIPathFindLocator(AISYS_s *aisys, char *name);
 
-// FUNCTION: LEGOBATMAN 0x006b3ca0
 void *Condition_LocatorRangeInit(AISYS_s *sys, char *arg, AISCRIPT_s *script) {
   return arg != NULL ? AIPathFindLocator(sys, arg) : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b3cc0
 void *Condition_CurrentLocatorIsInit(AISYS_s *sys, char *arg,
                                      AISCRIPT_s *script) {
   return arg != NULL ? AIPathFindLocator(sys, arg) : NULL;
@@ -4981,7 +4686,6 @@ void *Condition_CurrentLocatorIsInit(AISYS_s *sys, char *arg,
 
 AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
 
-// FUNCTION: LEGOBATMAN 0x006b3ce0
 void *Condition_InTriggerAreaInit(AISYS_s *sys, char *arg, AISCRIPT_s *script) {
   return arg != NULL ? AISysFindArea(sys, arg) : NULL;
 }
@@ -4993,7 +4697,6 @@ struct AIPathSysInit_s {
   void *active_path; // 0x08
 };
 
-// FUNCTION: LEGOBATMAN 0x006b3d00
 void *Condition_InLevelNodeInit(AISYS_s *sys, char *arg, AISCRIPT_s *script) {
   // 0x21c: the path system.
   AIPathSysInit_s *path_sys;
@@ -5004,7 +4707,6 @@ void *Condition_InLevelNodeInit(AISYS_s *sys, char *arg, AISCRIPT_s *script) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b3d40
 void *Condition_PlayerInLevelNodeInit(AISYS_s *sys, char *arg,
                                       AISCRIPT_s *script) {
   // 0x21c: the path system.
@@ -5016,7 +4718,6 @@ void *Condition_PlayerInLevelNodeInit(AISYS_s *sys, char *arg,
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b3d80
 void *Condition_LevelNodeRangeInit(AISYS_s *sys, char *arg,
                                    AISCRIPT_s *script) {
   // 0x21c: the path system.
@@ -5028,43 +4729,36 @@ void *Condition_LevelNodeRangeInit(AISYS_s *sys, char *arg,
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b3dc0
 void *Condition_PlayerInTriggerAreaInit(AISYS_s *sys, char *arg,
                                         AISCRIPT_s *script) {
   return arg != NULL ? AISysFindArea(sys, arg) : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b3de0
 void *Condition_BaddyInTriggerAreaInit(AISYS_s *sys, char *arg,
                                        AISCRIPT_s *script) {
   return arg != NULL ? AISysFindArea(sys, arg) : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b3e00
 void *Condition_GoodyInTriggerAreaInit(AISYS_s *sys, char *arg,
                                        AISCRIPT_s *script) {
   return arg != NULL ? AISysFindArea(sys, arg) : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b3e20
 void *Condition_OpponentInTriggerAreaInit(AISYS_s *sys, char *arg,
                                           AISCRIPT_s *script) {
   return arg != NULL ? AISysFindArea(sys, arg) : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b3e40
 void *Condition_OpponentToLocatorInit(AISYS_s *sys, char *arg,
                                       AISCRIPT_s *script) {
   return arg != NULL ? AIPathFindLocator(sys, arg) : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b3e60
 void *Condition_PlayerToLocatorInit(AISYS_s *sys, char *arg,
                                     AISCRIPT_s *script) {
   return arg != NULL ? AIPathFindLocator(sys, arg) : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b3e80
 i32 Action_FaceLocator(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                        AIPACKET_s *packet, char **params, i32 param_count,
                        i32 first_time, f32 elapsed) {
@@ -5119,7 +4813,6 @@ struct GTLOwner_s {
 #define GTL_OWNER(p) ((GTLOwner_s *)(p)->owner)
 i32 NuRand(struct NURAND *rand);
 
-// FUNCTION: LEGOBATMAN 0x006b3f70
 i32 Action_SetLocator(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                       AIPACKET_s *packet, char **params, i32 param_count,
                       i32 first_time, f32 elapsed) {
@@ -5172,7 +4865,6 @@ i32 Action_SetLocator(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
 
 #define RESPAWN_LOCATOR(packet) (*(void **)((u8 *)(packet) + 0x1b4))
 
-// FUNCTION: LEGOBATMAN 0x006b4170
 i32 Action_SetRespawnLocator(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                              AIPACKET_s *packet, char **params, i32 param_count,
                              i32 first_time, f32 elapsed) {
@@ -5218,7 +4910,6 @@ struct UnkPathView {
   UnkNodeView *nodes;
 };
 
-// FUNCTION: LEGOBATMAN 0x006b4290
 void AIPathCnxSetTemporaryBlock(void *p, char *from_name, char *to_name,
                                 i32 blocked) {
   UnkPathView *path = (UnkPathView *)p;
@@ -5266,7 +4957,6 @@ struct AIBLOCKPATHSYS_s {
 
 #define BP_PATHSYS(sys) (*(AIBLOCKPATHSYS_s **)((u8 *)(sys) + 0x21c))
 
-// FUNCTION: LEGOBATMAN 0x006b4350
 i32 Action_BlockPath(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                      AIPACKET_s *packet, char **params, i32 param_count,
                      i32 first_time, f32 elapsed) {
@@ -5323,7 +5013,6 @@ struct AIPATHCNXOBS_s *AIPAthFindPathCnx(AISYS_s *system, AIPATH_s *path,
 #define BPPATH_RADIUS0(sys)                                                    \
   (*(f32 *)(*(u8 **)((u8 *)BP_PATHSYS(sys)->active_path + 0x7c) + 0x10))
 
-// FUNCTION: LEGOBATMAN 0x006b4470
 i32 Action_PathConnectionMaxLength(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                                    AIPACKET_s *packet, char **params,
                                    i32 param_count, i32 first_time,
@@ -5365,7 +5054,6 @@ i32 Action_PathConnectionMaxLength(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b45a0
 i32 Action_PathConnectionObstacle(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                                   AIPACKET_s *packet, char **params,
                                   i32 param_count, i32 first_time,
@@ -5397,7 +5085,6 @@ i32 Action_PathConnectionObstacle(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
 i32 AIScriptSetInterrupt(AISCRIPTPROCESS_s *processor, u8 priority, u8 id,
                          char *state_name, f32 time);
 
-// FUNCTION: LEGOBATMAN 0x006b4670
 i32 Action_SetInterrupt(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                         AIPACKET_s *packet, char **params, i32 param_count,
                         i32 is_first_time, f32 dt) {
@@ -5426,7 +5113,6 @@ i32 Action_SetInterrupt(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
 
 void AIScriptClearInterrupt(AISCRIPTPROCESS_s *processor, char *state_name);
 
-// FUNCTION: LEGOBATMAN 0x006b47e0
 i32 Action_ClearInterrupt(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                           AIPACKET_s *packet, char **params, i32 param_count,
                           i32 is_first_time, f32 dt) {
@@ -5452,7 +5138,6 @@ i32 Action_ClearInterrupt(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
 
 void AiSysSetStateDebugee(AISCRIPTPROCESS_s *process);
 
-// FUNCTION: LEGOBATMAN 0x006b48a0
 i32 Action_NotifyStateChange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                              AIPACKET_s *packet, char **args, int argc,
                              int flags, f32 time) {
@@ -5475,7 +5160,6 @@ struct AIIfStateB_s {
 
 #define IF_STATE(process) (((AIIfStateB_s *)((u8 *)(process) + 0xb5))->state)
 
-// FUNCTION: LEGOBATMAN 0x006b4910
 i32 Action_If(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
               char **args, int argc, int flags, f32 time) {
   if (ConditionsParseLineRunTime(sys, packet, process, args, 0) != 0)
@@ -5485,7 +5169,6 @@ i32 Action_If(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b4960
 i32 Action_OrIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
                 char **args, int argc, int flags, f32 time) {
   if (IF_STATE(process) == 1) {
@@ -5498,7 +5181,6 @@ i32 Action_OrIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b49c0
 i32 Action_AndIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
                  char **args, int argc, int flags, f32 time) {
   if (IF_STATE(process) == 0) {
@@ -5510,7 +5192,6 @@ i32 Action_AndIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b4a20
 i32 Action_ElseIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
                   char **args, int argc, int flags, f32 time) {
   if (IF_STATE(process) != 0 && IF_STATE(process) != 2)
@@ -5530,7 +5211,6 @@ struct Unk6b4d00Sys {
   NULISTHDR scripts;
 };
 
-// FUNCTION: LEGOBATMAN 0x006b4a80
 void Unk_006b4a80(Unk6b4d00Sys *sys, i32 index, char *path) {
   char names[128][24];
   char filepath[0x80];
@@ -5603,7 +5283,6 @@ void Unk_006b4a80(Unk6b4d00Sys *sys, i32 index, char *path) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006b4d00
 void Unk_006b4d00(Unk6b4d00Sys *sys, char *path) {
   char names[128][24];
   char filepath[0x80];
@@ -5671,7 +5350,6 @@ void Unk_006b4d00(Unk6b4d00Sys *sys, char *path) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006a5c40
 i32 FUN_006a5c40(AISYS_s *sys, char *name) {
   char buf[0x40];
   AISCRIPT *script;
@@ -5716,7 +5394,6 @@ i32 FUN_006a5c40(AISYS_s *sys, char *name) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a5d90
 void FUN_006a5d90(void) {
   AISCRIPT *other = (AISCRIPT *)NuListGetHead(&global_aiscripts2);
   while (other != NULL) {
@@ -5743,7 +5420,6 @@ struct Unk006a5e30Sys {
   char *names[1]; // 0x1c, NULL-terminated
 };
 
-// FUNCTION: LEGOBATMAN 0x006a5e30
 i32 FUN_006a5e30(Unk006a5e30Sys *sys, char *dir, char **names, i32 *count) {
   char buffers[128][24];
   char path[0x80];
@@ -5787,7 +5463,6 @@ i32 FUN_006a5e30(Unk006a5e30Sys *sys, char *dir, char **names, i32 *count) {
   return total;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a5fe0
 void AISysClearAllPathCnxTypes(void) {
   naipathcnxtypes = 0;
   memset(aipathcnxtypes, 0, sizeof(aipathcnxtypes));
@@ -5796,14 +5471,12 @@ void AISysClearAllPathCnxTypes(void) {
 void AISysRegisterPathCnxType(char *name, char *short_name, u32 connection_flag,
                               void *context, u32 flags);
 
-// FUNCTION: LEGOBATMAN 0x006b4f70
 void AISysRegisterDefaultPathCnxTypes(void) {
   AISysRegisterPathCnxType("Permanent Block", "PermBlock", 0x40000000, 0, 0);
   AISysRegisterPathCnxType("Temporary Block", "Block", 0x80000000, 0, 0);
   AISysRegisterPathCnxType("Link Obstacle", "Obstacle", 0x20000000, 0, 1);
 }
 
-// FUNCTION: LEGOBATMAN 0x006a6000
 // VC8 drops calls to an empty static unless some call in the TU passes it a
 // pointer argument (see NuMtlSetCurrentRenderPlane); needs that caller first.
 void AISysRegisterPathCnxType(char *name, char *short_name, u32 connection_flag,
@@ -5826,13 +5499,10 @@ void AISysRegisterPathCnxType(char *name, char *short_name, u32 connection_flag,
 }
 struct Unk6addf0Obj;
 
-// FUNCTION: LEGOBATMAN 0x006a60b0
 void Unk_006a60b0(i32 value) { Unk_99e278 = value; }
 
-// FUNCTION: LEGOBATMAN 0x006a60c0
 i32 Unk_006a60c0(void) { return Unk_99e278; }
 
-// FUNCTION: LEGOBATMAN 0x006a60d0
 void Unk_006a60d0(void) {
   g_ad4380 = 0;
   g_ad4394[0] = 0;
@@ -5845,116 +5515,86 @@ void Unk_006a60d0(void) {
   g_ad4394[7] = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a6100
 void Unk_006a6100(i32 value) { ai_usepackfile = value; }
 
-// FUNCTION: LEGOBATMAN 0x006a6110
 void Unk_006a6110(i32 value) { ai_onlyusepackfile = value; }
 
-// FUNCTION: LEGOBATMAN 0x006a6120
 void AiSysSetStateDebugee(AISCRIPTPROCESS_s *process) {
   g_unk00ad68e0 = process;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a6130
 void FUN_006a6130(u8 (*v)(char *name)) {
   g_unk00ad68ec = v;
   SpecialRouteCharacterTypeIDFn = v;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a6140
 void FUN_006a6140(void *v) {
   SpecialRouteCharacterTypeIDFn = (u8 (*)(char *))v;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a6150
 void FUN_006a6150(void *v) {
   g_ad68f4 = v;
   g_ad68f8 = v;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a6160
-
 void FUN_006a6160(void *v) { g_ad68f8 = v; }
 
-// FUNCTION: LEGOBATMAN 0x006a6170
 void FUN_006a6170(void *v) { g_unk00ad68fc = (i32 (*)(i32))v; }
 
-// FUNCTION: LEGOBATMAN 0x006a6180
 void FUN_006a6180(void *v) { g_unk00ad6900 = (i32 (*)(char *))v; }
 
-// FUNCTION: LEGOBATMAN 0x006a6190
 void FUN_006a6190(void *v) { g_unk00ad6904 = (char *(*)(i32))v; }
 
-// FUNCTION: LEGOBATMAN 0x006a61a0
 void Unk_006a61a0(i32 value) { g_unk00ad6908 = value; }
 
-// FUNCTION: LEGOBATMAN 0x006a61b0
 void FUN_006a61b0(void *v) { g_ad690c = v; }
 
-// FUNCTION: LEGOBATMAN 0x006a61c0
 void FUN_006a61c0(void *v) { g_ad6910 = v; }
 
-// FUNCTION: LEGOBATMAN 0x006a61d0
 void FUN_006a61d0(void *v) { g_ad692c = (f32 (*)(APIOBJECT_s *))v; }
 
-// FUNCTION: LEGOBATMAN 0x006a61e0
 void FUN_006a61e0(void *v) {
   g_ad6940 = (i32 (*)(struct AISYS_s *, nuhspecial_s *))v;
 }
 
 struct Unk6af250Ret;
 
-// FUNCTION: LEGOBATMAN 0x006a61f0
 void FUN_006a61f0(void *v) { g_unk00ad6944 = (Unk6af250Ret * (*)(int)) v; }
 
-// FUNCTION: LEGOBATMAN 0x006a6200
 void FUN_006a6200(void *v) {
   GameAILoadFn = (void (*)(AISYS_s *, i32, nugscn_s *, VARIPTR *, VARIPTR *))v;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a6210
 void Unk_006a6210(i32 value) { g_unk00ad6928 = value; }
 
-// GLOBAL: LEGOBATMAN 0x00ad6914
 struct AISYS_s;
 struct AIPACKET_s;
 struct AISCRIPTPROCESS_s;
-// FUNCTION: LEGOBATMAN 0x006a6220
 void FUN_006a6220(void *v) {
   ScriptProcessFirstTimeActionFn =
       (void (*)(AISYS_s *, AIPACKET_s *, AISCRIPTPROCESS_s *))v;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a6230
 void FUN_006a6230(void *v) { AIActionParseSpeedFn = (i32 (*)(char *, u8 *))v; }
 
-// FUNCTION: LEGOBATMAN 0x006a6240
 void FUN_006a6240(void *v) { AIRespawnOnPathFn = (i32 (*)(APIOBJECT_s *))v; }
 
 struct nuvec_s;
 
-// FUNCTION: LEGOBATMAN 0x006a6250
 void FUN_006a6250(void *v) {
   AIBigJumpToDestinationFn = (i32 (*)(APIOBJECT_s *, nuvec_s *))v;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a6260
 void FUN_006a6260(void *v) { GetViewRangeFn = (f32 (*)(i32))v; }
 
-// FUNCTION: LEGOBATMAN 0x006a6270
 void FUN_006a6270(void *v) { GetHearDistanceFn = (f32 (*)(i32))v; }
 
-// FUNCTION: LEGOBATMAN 0x006a6280
 void FUN_006a6280(void *v) { GetMaxViewHeightFn = (f32 (*)(i32))v; }
 
-// FUNCTION: LEGOBATMAN 0x006a6290
 void FUN_006a6290(void *v) { GetMinViewHeightFn = (f32 (*)(i32))v; }
 
-// FUNCTION: LEGOBATMAN 0x006a62a0
 void Unk_006a62a0(f32 value) { default_path_heighttol = value; }
 
-// FUNCTION: LEGOBATMAN 0x006a62b0
 i32 AIScriptSetInterrupt(AISCRIPTPROCESS *processor, u8 priority, u8 id,
                          char *state_name, f32 time) {
   AISTATE *state;
@@ -5996,7 +5636,6 @@ struct Unk6a63a0Obj {
   Unk6a63a0List *list;
 };
 
-// FUNCTION: LEGOBATMAN 0x006a6310
 void AIScriptClearInterrupt(AISCRIPTPROCESS *processor, char *state_name) {
   if (processor->interrupt_state != NULL) {
     if (NuStrCmp(state_name, processor->interrupt_state->name) == 0) {
@@ -6008,7 +5647,6 @@ void AIScriptClearInterrupt(AISCRIPTPROCESS *processor, char *state_name) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006a6350
 void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, i32 size) {
   void *result = NULL;
 
@@ -6026,7 +5664,6 @@ void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, i32 size) {
   return result;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a63a0
 i32 AISysSetLevelPath(AISYS_s *sys, const char *name) {
   Unk6a63a0Obj *obj = (Unk6a63a0Obj *)sys;
   char *found;
@@ -6052,7 +5689,6 @@ i32 AISysSetLevelPath(AISYS_s *sys, const char *name) {
 }
 
 // from saga-pc gameapi/aisysall.c
-// FUNCTION: LEGOBATMAN 0x006a6410
 void AIPathCalcExtents(AIPATH_s *path) {
   NUVEC delta;
   NUVEC corner;
@@ -6097,7 +5733,6 @@ void AIPathCalcExtents(AIPATH_s *path) {
 }
 
 // from saga-pc gameapi/aisysall.c
-// FUNCTION: LEGOBATMAN 0x006a65a0
 i32 AIPathCheckExtents(AIPATH_s *path, NUVEC *position) {
   if (position->x < path->bounds_min.x || position->y < path->bounds_min.y ||
       position->z < path->bounds_min.z || position->x > path->bounds_max.x ||
@@ -6123,7 +5758,6 @@ unsigned long __stdcall FUN_006adda0(void *param);
 i32 NuThreadCreate(unsigned long(__stdcall *func)(void *), void *param,
                    i32 priority);
 
-// FUNCTION: LEGOBATMAN 0x006b4fc0
 void Unk_006b4fc0(void) {
   Unk_99e278 = 2;
   g_ad437c = NuThreadCreate(FUN_006adda0, 0, -1);
@@ -6139,7 +5773,6 @@ extern "C" i32 EdFileOpen(char *filepath, i32 mode);
 extern "C" void EdFileSetMedia(i32 media);
 extern "C" void EdFileSetPakFile(void *pak);
 
-// FUNCTION: LEGOBATMAN 0x006b5000
 static AISYS_s *AISysLoadPrivate(void *pak, nugscn_s *scene, char *directory,
                                  VARIPTR *buffer, VARIPTR *buffer_end,
                                  i32 storage_size, char *name, char *parameter,
@@ -6494,7 +6127,6 @@ static AISYS_s *AISysLoadPrivate(void *pak, nugscn_s *scene, char *directory,
   return system;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a6620
 static AIPATHSYS_s *AISysLoadPaths(VARIPTR *cursor, i32 version,
                                    nugscn_s *scene, VARIPTR *end) {
   AIPATHSYS_s *system = NULL;
@@ -6747,7 +6379,6 @@ struct Slot006a7200 {
   f32 c;
 };
 
-// FUNCTION: LEGOBATMAN 0x006a7200
 Slot006a7200 *FUN_006a7200(char *obj, i32 type, f32 a, f32 b, f32 c) {
   if (obj != 0 && type != 0) {
     Slot006a7200 *s = (Slot006a7200 *)(obj + 0x248);
@@ -6767,7 +6398,6 @@ Slot006a7200 *FUN_006a7200(char *obj, i32 type, f32 a, f32 b, f32 c) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a7270
 void AddToAIGroup(AIGROUP_s *group, APIOBJECT_s *object) {
   i32 row_count;
   if (group == NULL || object == NULL || group->member_count >= 16) {
@@ -6803,7 +6433,6 @@ void AddToAIGroup(AIGROUP_s *group, APIOBJECT_s *object) {
   ++group->member_count;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a7410
 void AiClear144(void *p) {
   if (p) {
     memset(p, 0, 0x144);
@@ -6822,10 +6451,8 @@ f32 NuAtan2(f32 x, f32 y);
 extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 i32 NuAngAdd(i32 a, i32 b);
 
-// FUNCTION: LEGOBATMAN 0x006a7430
 void Unk_006a7430(i32 value) { AiLevelPathName = (char *)value; }
 
-// FUNCTION: LEGOBATMAN 0x006a7440
 void FUN_006a7440(AISYS_s *system, APIOBJECT_s *player_1,
                   APIOBJECT_s *player_2) {
   AIGROUP_s *group;
@@ -6943,14 +6570,12 @@ struct Unk_006a77e0Obj {
   Unk_006a77e0List *list; // 0x21c
 };
 
-// FUNCTION: LEGOBATMAN 0x006a77b0
 void Unk_006a77b0(Unk_006a77b0Set *set) {
   for (i32 i = 0; i < set->count; ++i) {
     set->items[i].value = 0.0f;
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006a77e0
 void Unk_006a77e0(Unk_006a77e0Obj *obj) {
   for (i32 i = 0; i < obj->list->count; ++i) {
     for (i32 k = 0; k < obj->list->sets[i]->count; ++k) {
@@ -6968,7 +6593,6 @@ struct Unk006a7850Obj {
   i32 weight; // 0x29c
 };
 
-// FUNCTION: LEGOBATMAN 0x006a7850
 void Unk_006a7850(Unk006a7850Obj *obj) {
   if (obj->last != obj->cur) {
     obj->cur->value += obj->weight;
@@ -6979,7 +6603,6 @@ void Unk_006a7850(Unk006a7850Obj *obj) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006a78a0
 AIANTINODE *AIAntinodeCreate(NUVEC *position, f32 radius) {
   i32 index;
   for (index = 0; index < 64; ++index) {
@@ -7000,7 +6623,6 @@ AIANTINODE *AIAntinodeCreate(NUVEC *position, f32 radius) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/aisysall.c
-// FUNCTION: LEGOBATMAN 0x006a7910
 AIANTINODE *AIAntinodeCreateSingleFrame(NUVEC *position, f32 radius) {
   i32 index;
   for (index = 0; index < 64; ++index) {
@@ -7021,7 +6643,6 @@ AIANTINODE *AIAntinodeCreateSingleFrame(NUVEC *position, f32 radius) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/aisysall.c
-// FUNCTION: LEGOBATMAN 0x006a7980
 void AIAntinodeDestroy(AIANTINODE *antinode) {
   if ((antinode->game_flags & 1) != 0) {
     memset(antinode, 0, sizeof(*antinode));
@@ -7030,7 +6651,6 @@ void AIAntinodeDestroy(AIANTINODE *antinode) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/aisysall.c
-// FUNCTION: LEGOBATMAN 0x006a79a0
 void AIAntinodeCullSingleFrame(void) {
   i32 index;
   for (index = 0; index < 64; ++index) {
@@ -7043,7 +6663,6 @@ void AIAntinodeCullSingleFrame(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/aisysall.c
-// FUNCTION: LEGOBATMAN 0x006a79d0
 void AIAntinodeMove(AIANTINODE *antinode, NUVEC *position, f32 radius,
                     f32 below, f32 above) {
   if (antinode != NULL) {
@@ -7057,7 +6676,6 @@ void AIAntinodeMove(AIANTINODE *antinode, NUVEC *position, f32 radius,
 i32 NuAngSub(i32 a, i32 b);
 
 // from saga-pc gameapi/aisysall.c
-// FUNCTION: LEGOBATMAN 0x006a7a10
 void AISysCheckAntinode_Circle(APIOBJECT_s *object, AIANTINODE *antinode,
                                NUVEC *difference, f32 radius) {
   i32 angle;
@@ -7124,7 +6742,6 @@ void AISysCheckAntinode_Circle(APIOBJECT_s *object, AIANTINODE *antinode,
 extern "C" int __cdecl abs(int n);
 #pragma intrinsic(abs)
 
-// FUNCTION: LEGOBATMAN 0x006a7c50
 void FUN_006a7c50(APIOBJECT_s *object, AIANTINODE *antinode, NUVEC *difference,
                   f32 radius) {
   f32 distance_squared;
@@ -7225,7 +6842,6 @@ void FUN_006a7c50(APIOBJECT_s *object, AIANTINODE *antinode, NUVEC *difference,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006a8080
 void FUN_006a8080(APIOBJECT_s *object, AIANTINODE *antinode, NUVEC *difference,
                   f32 radius) {
   i32 corner_angle;
@@ -7372,10 +6988,8 @@ struct UnkPosRot6a8570 {
 void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
 void NuMtxPreRotateY(numtx_s *m, i32 a);
 
-// FUNCTION: LEGOBATMAN 0x006a8560
 void Unk_006a8560(void) {}
 
-// FUNCTION: LEGOBATMAN 0x006a8570
 void UnkBuildPosRotMtx(UnkPosRot6a8570 *o) {
   UnkMtx6a8570 mtx;
   NuMtxSetTranslation((numtx_s *)&mtx, (nuvec_s *)o);
@@ -7385,7 +6999,6 @@ void UnkBuildPosRotMtx(UnkPosRot6a8570 *o) {
 int NuSpecialExistsFn(nuhspecial_s *sp);
 int NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 
-// FUNCTION: LEGOBATMAN 0x006a85a0
 void FUN_006a85a0(AISYS_s *system, i32 object_count, APIOBJECT_s **objects,
                   i32 *unused) {
   AIANTINODE *active[192];
@@ -7458,7 +7071,6 @@ void FUN_006a85a0(AISYS_s *system, i32 object_count, APIOBJECT_s **objects,
   AIAntinodeCullSingleFrame();
 }
 
-// FUNCTION: LEGOBATMAN 0x006a8800
 void FUN_006a8800(AISYS_s *system, i32 object_count, APIOBJECT_s **objects,
                   i32 *immovable, f32 delta_time) {
   i32 index;
@@ -7560,7 +7172,6 @@ void FUN_006a8800(AISYS_s *system, i32 object_count, APIOBJECT_s **objects,
   FUN_006a85a0(system, object_count, objects, immovable);
 }
 
-// FUNCTION: LEGOBATMAN 0x006a8cb0
 void FUN_006a8cb0(AISYS_s *system, i32 object_count, APIOBJECT_s **objects,
                   i32 *immovable, f32 delta_time) {
   i32 index;
@@ -7686,7 +7297,6 @@ void FUN_006a8cb0(AISYS_s *system, i32 object_count, APIOBJECT_s **objects,
   FUN_006a85a0(system, object_count, objects, immovable);
 }
 
-// FUNCTION: LEGOBATMAN 0x006a9230
 void FUN_006a9230(AISYS_s *system, i32 object_count, APIOBJECT_s **objects,
                   i32 *immovable, f32 delta_time) {
   i32 index;
@@ -7773,7 +7383,6 @@ void FUN_006a9230(AISYS_s *system, i32 object_count, APIOBJECT_s **objects,
   FUN_006a85a0(system, object_count, objects, immovable);
 }
 
-// FUNCTION: LEGOBATMAN 0x006a9610
 static void AISysResetPathSearchConnectionChecks(AIPATH_s *path) {
   if (path == NULL || path->nodes == NULL || path->node_count == 0)
     return;
@@ -7788,7 +7397,6 @@ static void AISysResetPathSearchConnectionChecks(AIPATH_s *path) {
     node->connections[i]->last_search_checksum = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b5cb0
 void *AISysLoadEx(void *buffer, void *buffer_end, int storage_size, void *scene,
                   char *directory, char *name, char *parameter,
                   char *load_directory) {
@@ -7810,7 +7418,6 @@ void *AISysLoadEx(void *buffer, void *buffer_end, int storage_size, void *scene,
                           load_directory);
 }
 
-// FUNCTION: LEGOBATMAN 0x006b5db0
 void *AISysLoad(void *buffer, void *buffer_end, int storage_size, void *scene,
                 char *directory, char *name, char *parameter) {
   return AISysLoadEx(buffer, buffer_end, storage_size, scene, directory, name,
@@ -7820,16 +7427,13 @@ void *AISysLoad(void *buffer, void *buffer_end, int storage_size, void *scene,
 // The drawing itself is an empty function in this build.
 void LocaledbitsDrawCircleXY(void);
 
-// FUNCTION: LEGOBATMAN 0x006b5de0
 void AISysDrawAntinode_Circle(void) { LocaledbitsDrawCircleXY(); }
 
-// FUNCTION: LEGOBATMAN 0x006b5df0
 void AISysDrawAntinode_Ellipse(void) { LocaledbitsDrawCircleXY(); }
 void AIPathNodeUpdatePos(AISYS_s *system, AIPATH_s *path, AIPATHNODE_s *node);
 void AISysCharacterSetPathCnx(AIPACKET_s *packet, nuvec_s *position,
                               AIPATHCNX_s *connection, i32 direction);
 
-// FUNCTION: LEGOBATMAN 0x006b5e00
 static u32 CharacterTestPathCnx(AIPACKET_s *packet, AISYS_s *system,
                                 APIOBJECT_s *object, AIPATHCNX_s *connection,
                                 i32 direction, f32 *nearest_distance) {
@@ -8196,7 +7800,6 @@ struct FaiPathInfo {
   u8 flags;
 };
 
-// FUNCTION: LEGOBATMAN 0x006b9eb0
 void FollowAPIObject(APIOBJECT_s *api, void *target_, u8 flags,
                      f32 movement_parameter) {
   FaiObj *object = (FaiObj *)api;
@@ -8239,7 +7842,6 @@ void FollowAPIObject(APIOBJECT_s *api, void *target_, u8 flags,
                     movement_parameter);
 }
 
-// FUNCTION: LEGOBATMAN 0x006b9fd0
 i32 Action_FollowOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                           AIPACKET_s *packet, char **params, i32 param_count,
                           i32 first_time, f32 elapsed) {
@@ -8266,7 +7868,6 @@ i32 Action_FollowOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006ba0b0
 i32 Action_FollowPlayer(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                         AIPACKET_s *packet, char **params, i32 param_count,
                         i32 first_time, f32 elapsed) {
@@ -8297,7 +7898,6 @@ i32 Action_FollowPlayer(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
 // 0x1698/0x169c: sys->player_1/player_2
 #define PLAYER(sys, n) (((APIOBJECT_s **)((u8 *)(sys) + 0x1698))[n])
 
-// FUNCTION: LEGOBATMAN 0x006ba190
 i32 Action_Circle(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                   AIPACKET_s *packet, char **params, i32 param_count,
                   i32 first_time, f32 elapsed) {
@@ -8369,7 +7969,6 @@ i32 Action_Circle(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006ba4b0
 i32 Action_CirclePlayer(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                         AIPACKET_s *packet, char **params, i32 param_count,
                         i32 first_time, f32 elapsed) {
@@ -8416,7 +8015,6 @@ i32 Action_CirclePlayer(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006ba710
 i32 Action_CircleOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                           AIPACKET_s *packet, char **params, i32 param_count,
                           i32 first_time, f32 elapsed) {
@@ -8468,7 +8066,6 @@ i32 Action_CircleOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006ba970
 i32 Action_MoveAwayFromOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                                 AIPACKET_s *packet, char **params,
                                 i32 param_count, i32 first_time, f32 elapsed) {
@@ -8500,7 +8097,6 @@ i32 Action_MoveAwayFromOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
 // A player's `ai` is read as its packet here.
 #define PLAYER_AI(sys, n) ((AIPACKET_s *)PLAYER(sys, n)->ai)
 
-// FUNCTION: LEGOBATMAN 0x006baab0
 i32 Action_MoveAwayFromPlayer(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                               AIPACKET_s *packet, char **params,
                               i32 param_count, i32 first_time, f32 elapsed) {
@@ -8535,7 +8131,6 @@ i32 Action_MoveAwayFromPlayer(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006babf0
 i32 Action_MoveAwayFromPlayer2(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                                AIPACKET_s *packet, char **params,
                                i32 param_count, i32 first_time, f32 elapsed) {
@@ -8570,7 +8165,6 @@ i32 Action_MoveAwayFromPlayer2(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006bad30
 i32 Action_RetreatFromOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                                AIPACKET_s *packet, char **params,
                                i32 param_count, i32 first_time, f32 elapsed) {
@@ -8594,7 +8188,6 @@ i32 Action_RetreatFromOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006bae30
 i32 Action_RetreatFromNearestOpponent(AISYS_s *sys,
                                       AISCRIPTPROCESS_s *processor,
                                       AIPACKET_s *packet, char **params,
@@ -8655,7 +8248,6 @@ struct GTNPATHINFO_s {
 
 #define GTN_PATHINFO(p) ((GTNPATHINFO_s *)((u8 *)(p) + 0x84))
 
-// FUNCTION: LEGOBATMAN 0x006baf30
 i32 Action_GoToNode(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                     AIPACKET_s *packet, char **params, i32 param_count,
                     i32 first_time, f32 elapsed) {
@@ -8723,7 +8315,6 @@ i32 Action_GoToNode(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006bb100
 i32 Action_GoToNodeRandom(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                           AIPACKET_s *packet, char **params, i32 param_count,
                           i32 first_time, f32 elapsed) {
@@ -8797,7 +8388,6 @@ struct GTOCREATURE_s {
 // Batman's path cursor is a dword longer, so the timer sits at +0xa0.
 #define GTO_TIMER(p) (*(f32 *)((u8 *)(p) + 0xa0))
 
-// FUNCTION: LEGOBATMAN 0x006bb2a0
 i32 Action_GoToOrigin(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                       AIPACKET_s *packet, char **params, i32 param_count,
                       i32 first_time, f32 elapsed) {
@@ -8896,7 +8486,6 @@ i32 Action_GoToOrigin(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
 }
 #define GTL_OPPONENT(p) ((GTLOwner_s *)(p)->opponent)
 
-// FUNCTION: LEGOBATMAN 0x006bb680
 i32 Action_GoToLocator(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                        AIPACKET_s *packet, char **params, i32 param_count,
                        i32 is_first_time, f32 elapsed) {
@@ -9107,7 +8696,6 @@ i32 Action_GoToLocator(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006bbe00
 i32 Action_FollowPath(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                       AIPACKET_s *packet, char **params, i32 param_count,
                       i32 first_time, f32 elapsed) {
@@ -9159,7 +8747,6 @@ i32 Action_FollowPath(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006bc000
 i32 Action_MoveAwayFromNode(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                             AIPACKET_s *packet, char **params, i32 param_count,
                             i32 first_time, f32 elapsed) {
@@ -9213,7 +8800,6 @@ i32 Action_MoveAwayFromNode(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
 void AISysGetCharacterPathPos(AISYS_s *system, GameObject_s *obj,
                               AIPACKET_s *packet, i32 checks, i32 ground);
 
-// FUNCTION: LEGOBATMAN 0x006bc240
 void FUN_006bc240(AISYS_s *system, APIOBJECT_s *object, AIPACKET_s *packet,
                   i32 ground, f32 elapsed) {
   i32 should_find_path =
@@ -9268,7 +8854,6 @@ void FUN_006bc240(AISYS_s *system, APIOBJECT_s *object, AIPACKET_s *packet,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006b6c40
 void AISysGetCharacterPathPos(AISYS_s *system, GameObject_s *obj,
                               AIPACKET_s *packet, i32 checks, i32 ground) {
   APIOBJECT_s *object = (APIOBJECT_s *)obj;
@@ -9464,7 +9049,6 @@ void AISysGetCharacterPathPos(AISYS_s *system, GameObject_s *obj,
   packet->path_info.direction = original_direction;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a9670
 void AISysCharacterSetPath(AIPACKET_s *packet, AIPATH_s *path) {
   i32 route;
 
@@ -9489,7 +9073,6 @@ void AISysCharacterSetPath(AIPACKET_s *packet, AIPATH_s *path) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006a9740
 f32 AIPathNodeDistanceToPathNode(AIPATH_s *path, i32 start_node,
                                  i32 destination_node, i32 route_index,
                                  u32 excluded_route_mask) {
@@ -9618,7 +9201,6 @@ f32 AIPathNodeDistanceToPathNode(AIPATH_s *path, i32 start_node,
   return distance;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a9ac0
 AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name) {
   if (sys != NULL) {
     for (i32 i = 0; i < sys->locator_count; ++i) {
@@ -9629,7 +9211,6 @@ AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a9b20
 AILOCATORSET_s *AIPathFindLocatorSet(AISYS_s *system, char *name) {
   if (system != NULL) {
     for (i32 index = 0; index < system->locator_set_count; ++index) {
@@ -9640,7 +9221,6 @@ AILOCATORSET_s *AIPathFindLocatorSet(AISYS_s *system, char *name) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a9b90
 AIAREA_s *AISysFindArea(AISYS_s *sys, char *name) {
   if (sys != NULL) {
     for (i32 i = 0; i < sys->area_count; ++i) {
@@ -9652,7 +9232,6 @@ AIAREA_s *AISysFindArea(AISYS_s *sys, char *name) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a9bf0
 AIPATH_s *AISysFindPath(AISYS_s *sys, char *name) {
   if (sys != NULL && sys->path_sys != NULL) {
     for (i32 i = 0; i < sys->path_sys->path_count; ++i) {
@@ -9663,7 +9242,6 @@ AIPATH_s *AISysFindPath(AISYS_s *sys, char *name) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006a9c50
 AIPATHNODE_s *AIPathFindNode(AISYS_s *system, AIPATH_s *path, char *name) {
   if (path != NULL || (system != NULL && system->path_sys != NULL &&
                        system->path_sys->path_count != 0 &&
@@ -9681,7 +9259,6 @@ i32 NuLineLineIntersect(NUVEC *pnt0, NUVEC *v0, NUVEC *pnt1, NUVEC *v1, f32 *s,
                         f32 *t);
 #define PCPathArcSine(x) ((i16)NuASin(x))
 
-// FUNCTION: LEGOBATMAN 0x006a9cd0
 struct AIPATHCNXOBS_s *AIPAthFindPathCnx(AISYS_s *system, AIPATH_s *path,
                                          char *from_name, char *to_name,
                                          i32 *direction) {
@@ -9721,7 +9298,6 @@ struct AIPATHCNXOBS_s *AIPAthFindPathCnx(AISYS_s *system, AIPATH_s *path,
 }
 
 // from saga-pc gameapi/aisysall.c
-// FUNCTION: LEGOBATMAN 0x006a9da0
 AIPATHCNX_s *AIPathFindPathCnxFromIX(AISYS_s *system, AIPATH_s *path,
                                      u8 from_index, u8 to_index) {
   AIPATHNODE_s *node;
@@ -9770,7 +9346,6 @@ struct AINodeAnimView {
   u8 flags; // 0x50
 };
 
-// FUNCTION: LEGOBATMAN 0x006a9e20
 void AIPathNodeBeenMoved(AISYS_s *context, AIPATH_s *path, AIPATHNODE_s *node) {
   i32 node_index;
   i32 index;
@@ -9810,7 +9385,6 @@ void AIPathNodeBeenMoved(AISYS_s *context, AIPATH_s *path, AIPATHNODE_s *node) {
 
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 
-// FUNCTION: LEGOBATMAN 0x006a9f40
 void AIPathNodeUpdatePos(AISYS_s *context, AIPATH_s *path, AIPATHNODE_s *node) {
   i32 node_index;
   i32 connection_index;
@@ -9880,7 +9454,6 @@ void AIPathNodeUpdatePos(AISYS_s *context, AIPATH_s *path, AIPATHNODE_s *node) {
 }
 f32 NuVecXZDistSqr(NUVEC *a, NUVEC *b, NUVEC *delta);
 
-// FUNCTION: LEGOBATMAN 0x006aa110
 __declspec(noinline) i32 WithinConnection(
     void *context, NUVEC *position, AIPATH_s *path, AIPATHCNX_s *connection,
     i32 reserved_check, AIPATHCNX_s *previous_connection, i32 route_index,
@@ -10094,7 +9667,6 @@ __declspec(noinline) i32 WithinConnection(
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006aa760
 void AISysFindRoute(AIRoutePacketView *packet) {
   u8 route_count = packet->path_info.path->route_count;
   i32 start_route;
@@ -10127,7 +9699,6 @@ void AISysFindRoute(AIRoutePacketView *packet) {
   } while (route != start_route);
 }
 
-// FUNCTION: LEGOBATMAN 0x006aa800
 void AISysCharacterSetPathCnx(AIPACKET_s *packet, NUVEC *position,
                               AIPATHCNX_s *connection, i32 direction) {
   AIPACKET_s *path_packet = packet;
@@ -10210,13 +9781,11 @@ void AISysGetPathPosEx(AISYS_s *system, NUVEC *position, AIPATHINFO *info,
                        AIPATH_s *path, i32 checks, i32 search_all_paths,
                        f32 *nearest_distance_squared);
 
-// FUNCTION: LEGOBATMAN 0x006b70e0
 void FUN_006b70e0(AISYS_s *system, NUVEC *position, AIPATHINFO *info,
                   AIPATH_s *path, i32 checks) {
   AISysGetPathPosEx(system, position, info, path, checks, 0, 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x006aa980
 void AISysGetPathPosEx(AISYS_s *system, NUVEC *position, AIPATHINFO *info,
                        AIPATH_s *path, i32 checks, i32 search_all_paths,
                        f32 *nearest_distance_squared) {
@@ -10364,7 +9933,6 @@ void AISysGetPathPosEx(AISYS_s *system, NUVEC *position, AIPATHINFO *info,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006aae30
 static AIPATHCNX_s *GetNextConnection(const AIPACKET_s *packet,
                                       i32 *direction) {
   i32 node_index;
@@ -10450,7 +10018,6 @@ static AIPATHCNX_s *GetNextConnection(const AIPACKET_s *packet,
   return connection;
 }
 
-// FUNCTION: LEGOBATMAN 0x006ab0f0
 static u32 CalculateRightIntersection(APIOBJECT_s *object,
                                       AIPATHCNX_s *first_connection,
                                       AIPATHCNX_s *second_connection,
@@ -10537,7 +10104,6 @@ static u32 CalculateRightIntersection(APIOBJECT_s *object,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006ab3d0
 u32 CalculateIntersection(void *system, AIPACKET_s *packet, APIOBJECT_s *object,
                           AIPATHCNX_s *current_connection,
                           AIPATHCNX_s *target_connection) {
@@ -10614,7 +10180,6 @@ u32 CalculateIntersection(void *system, AIPACKET_s *packet, APIOBJECT_s *object,
 f32 FUN_00691540(NUVEC *start, NUVEC *end, NUVEC *point);
 u32 NuRandInt(void);
 
-// FUNCTION: LEGOBATMAN 0x006ab640
 i32 RowMoveWander(AIGROUP_s *group, AIROW_s *row, AIROW_s *previous,
                   APIOBJECT_s *leader) {
   i32 i;
@@ -10802,7 +10367,6 @@ i32 RowMoveWander(AIGROUP_s *group, AIROW_s *row, AIROW_s *previous,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006abb60
 i32 RowMoveTowards(AIGROUP_s *group, AIROW_s *row, AIROW_s *previous,
                    APIOBJECT_s *leader) {
   i32 i;
@@ -11029,7 +10593,6 @@ void AISysCharacterMovement(AISYS_s *a_, AIPACKET_s *self_, APIOBJECT_s *tgt_,
 void NuSpecialClear(nuhspecial_s *special);
 f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 
-// FUNCTION: LEGOBATMAN 0x006bc410
 void AISysProcessCharacter(AISYS_s *system, APIOBJECT_s *object,
                            AIPACKET_s *packet, i32 ground, f32 elapsed,
                            i32 use_three_dimensions, i32 process_ai) {
@@ -11188,7 +10751,6 @@ void AISysProcessCharacter(AISYS_s *system, APIOBJECT_s *object,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006b7110
 extern "C" void AIMoveInstruction(AIPACKET_s *packet, nuvec_s *destination,
                                   f32 stopping_distance, AIPATHINFO *path_info,
                                   i32 mode, f32 movement_parameter) {
@@ -11220,7 +10782,6 @@ extern "C" void AIMoveInstruction(AIPACKET_s *packet, nuvec_s *destination,
 }
 
 // Takes the group in esi: a static whose callers all live in this TU.
-// FUNCTION: LEGOBATMAN 0x006ac0d0
 static void FormationMove(AIGROUP_s *group, AIROWMOVEFN move) {
   AIROW_s *previous = NULL;
   i32 turning = 0;
@@ -11290,7 +10851,6 @@ struct AIRoutePath_c1a0 {
   AIRouteLink_c1a0 *special_routes;
 };
 
-// FUNCTION: LEGOBATMAN 0x006ac1a0
 static i32 AIMoveFindNearestSpecialRouteNode(AIRoutePath_c1a0 *path,
                                              nuvec_s *destination,
                                              i32 *nearest_node, f32 *distance) {
@@ -11322,7 +10882,6 @@ struct Unk6ac930 {
   f32 offset;
 };
 
-// FUNCTION: LEGOBATMAN 0x006ac240
 i32 AIBugSearchLinks(AISYS_s *system, AIPATH_s *path, AIPATH_s *target) {
   AIPATHNODELINK_s *links = path->special_routes;
   i32 index;
@@ -11399,7 +10958,6 @@ struct Unk6ac2b0Obj {
   u32 f1f4;
 };
 
-// FUNCTION: LEGOBATMAN 0x006ac2b0
 static void AIBugNearestNode(Unk6ac2b0Obj *o, Unk6ac2b0Node *n, nuvec_s *pos) {
   f32 best = 3.402823466e+38f;
   f32 d;
@@ -11449,7 +11007,6 @@ static void AIBugNearestNode(Unk6ac2b0Obj *o, Unk6ac2b0Node *n, nuvec_s *pos) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006ac4a0
 i32 Unk6ac4a0::Init() {
   Unk6ac4a0Entry *e = &ctx->entries[b143];
   if (e->count != 0) {
@@ -11537,7 +11094,6 @@ struct BugRouteObj6ac580 {
   i32 *i1d0;
 };
 
-// FUNCTION: LEGOBATMAN 0x006ac580
 static i32 AIMoveChooseExitNodePath(BugRouteCtx6ac580 *system,
                                     BugRouteObj6ac580 *packet) {
   BugRouteNode6ac580 *first;
@@ -11599,7 +11155,6 @@ void FUN_006ad960(void *unused, AIPACKET_s *packet, APIOBJECT_s *object,
 void FUN_006addf0(Unk6addf0Obj *unused, Unk6addf0Obj *self, nuvec_s *p,
                   i32 checks);
 
-// FUNCTION: LEGOBATMAN 0x006b71e0
 void AIFormationFollow(AIPACKET_s *packet) {
   AIGROUP_s *group = packet->group;
   if (packet->group_row < group->row_count) {
@@ -11636,7 +11191,6 @@ void AIFormationFollow(AIPACKET_s *packet) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006b7360
 void FUN_006b7360(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *object,
                   i32 checks) {
 #define AI_MOVE_CALLBACK                                                       \
@@ -11792,7 +11346,6 @@ void FUN_006b7360(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *object,
 #undef AI_MOVE_CALLBACK
 }
 
-// FUNCTION: LEGOBATMAN 0x006b7880
 void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet,
                          APIOBJECT_s *object, i32 checks) {
   if (Unk_99e278 > 1) {
@@ -12257,7 +11810,6 @@ void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006ac700
 static i32 FUN_006ac700(Unk6ac700 *o) {
   if (o->ctx == o->i1d0 && o->i1d4 != 0) {
     return 0;
@@ -12301,7 +11853,6 @@ struct Unk6ac760Ent {
 };
 extern "C++" f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 
-// FUNCTION: LEGOBATMAN 0x006ac760
 int FUN_006ac760(void *list, Unk6ac760Ent *ent) {
   Unk6ac760Node *node = (Unk6ac760Node *)NuListGetHead((NULISTHDR *)list);
   Unk6ac760Mgr *mgr = ent->mgr;
@@ -12344,7 +11895,6 @@ int FUN_006ac760(void *list, Unk6ac760Ent *ent) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006ac930
 f32 FUN_006ac930(Unk6ac930 *obj, nuvec_s *a, nuvec_s *b) {
   struct {
     f32 x, y, z;
@@ -12428,7 +11978,6 @@ struct BPSrc {
 };
 f32 NuVecMag(nuvec_s *v);
 
-// FUNCTION: LEGOBATMAN 0x006ac960
 f32 FUN_006ac960(BPSrc *p, BPCtx *ctx) {
   if (p->node && p->node->link) {
     BPNode *a = p->node;
@@ -12450,7 +11999,6 @@ f32 FUN_006ac960(BPSrc *p, BPCtx *ctx) {
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006acb00
 i32 FUN_006acb00(Unk6acb00Hdr *list, int *target, Unk6acb00Ctx *ctx) {
   Unk6acb00Link *head = (Unk6acb00Link *)NuListGetHead((NULISTHDR *)list);
   i32 count = 1;
@@ -12546,7 +12094,6 @@ NULISTLNK *NuListGetNext(NULISTHDR *list, NULISTLNK *node);
 #define BEND (nodes[g->ents[cur->idx].ptrs[k]->b[sel]])
 #define BEEO (g->ents[g->ents[cur->idx].ptrs[k]->b[sel]])
 
-// FUNCTION: LEGOBATMAN 0x006acbe0
 __int64 FUN_006acbe0(Unk6ad660Dst *dst, Unk6ad900Buf *buf) {
   BE0Pair *p0 = (BE0Pair *)dst->p0;
   BE0Req *x = (BE0Req *)dst->i4;
@@ -12711,7 +12258,6 @@ __int64 FUN_006acbe0(Unk6ad660Dst *dst, Unk6ad900Buf *buf) {
 #undef BEND
 #undef BEEO
 
-// FUNCTION: LEGOBATMAN 0x006ad660
 void FUN_006ad660(Unk6ad660Src *src, Unk6ad660Dst *dst) {
   dst->v8 = src->inner->pos;
   dst->i4 = src->i1d4;
@@ -12721,13 +12267,11 @@ void FUN_006ad660(Unk6ad660Src *src, Unk6ad660Dst *dst) {
   dst->i24 = src->i1fc;
 }
 
-// FUNCTION: LEGOBATMAN 0x006ad6d0
 void FUN_006ad6d0(AIPACKET_s *packet, i32 count) {
   packet->turn_z = packet->turn_x = FLT_MAX;
   packet->route_count = count;
 }
 
-// FUNCTION: LEGOBATMAN 0x006ad700
 void FUN_006ad700(AIPACKET_s *packet, APIOBJECT_s *object, i32 node_index,
                   char force) {
   AIPATH_s *path = packet->path_info.path;
@@ -12803,7 +12347,6 @@ struct Unk6ae750Self {
   u32 flags;
 };
 
-// FUNCTION: LEGOBATMAN 0x006ad900
 bool FUN_006ad900(Unk6ad660Src *src) {
   __int64 hdr;
   Unk6ad660Dst dst;
@@ -12824,7 +12367,6 @@ struct Unk6adc10Obj {
   i32 f21c;
 };
 
-// FUNCTION: LEGOBATMAN 0x006ad960
 void FUN_006ad960(void *unused, AIPACKET_s *packet, APIOBJECT_s *object,
                   i32 checks) {
   AIPATH_s *path = packet->path_info.path;
@@ -12887,7 +12429,6 @@ arrived:
   packet->movement_stopping_distance = packet->fallback_stopping_distance;
 }
 
-// FUNCTION: LEGOBATMAN 0x006adc10
 void FUN_006adc10(i32 index) {
   __int64 hdr;
   Unk6ad660Dst dst;
@@ -12923,7 +12464,6 @@ void FUN_006adc10(i32 index) {
 
 void NuThreadSignalRecieve(i32 thread);
 
-// FUNCTION: LEGOBATMAN 0x006adda0
 unsigned long __stdcall FUN_006adda0(void *param) {
   while (1) {
     i32 count = g_ad4380;
@@ -12940,7 +12480,6 @@ unsigned long __stdcall FUN_006adda0(void *param) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006addf0
 void FUN_006addf0(Unk6addf0Obj *unused, Unk6addf0Obj *self, nuvec_s *p,
                   i32 checks) {
   nuvec_s *pos = (nuvec_s *)((char *)p + 0x5c);
@@ -12989,7 +12528,6 @@ void FUN_006addf0(Unk6addf0Obj *unused, Unk6addf0Obj *self, nuvec_s *p,
   self->f110 = self->f1c4;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b8920
 void FUN_006b8920(void *a, char *self, int c, int d) {
   int f1b8 = *(int *)(self + 0x1b8);
   int f1bc = *(int *)(self + 0x1bc);
@@ -13002,7 +12540,6 @@ void FUN_006b8920(void *a, char *self, int c, int d) {
   *(int *)(self + 0x1c0) = f1c0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b8970
 void FUN_006b8970(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *object,
                   i32 checks) {
   nuvec_s difference;
@@ -13041,7 +12578,6 @@ void FUN_006b8970(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *object,
   packet->last_path_position = path_position;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b8b40
 void FUN_006b8b40(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *object,
                   i32 checks) {
   nuvec_s difference;
@@ -13069,7 +12605,6 @@ void FUN_006b8b40(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *object,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006adfc0
 static void AIRetreatFromDestinationPath(AISYS_s *system, AIPACKET_s *packet,
                                          APIOBJECT_s *object, i32 checks) {
   nuvec_s difference;
@@ -13303,7 +12838,6 @@ static void AIRetreatFromDestinationPath(AISYS_s *system, AIPACKET_s *packet,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006ae750
 void FUN_006ae750(void *unused, Unk6ae750Self *self, Unk6aecb0Tgt *target,
                   f32 dist) {
   nuvec_s diff;
@@ -13336,7 +12870,6 @@ void FUN_006ae750(void *unused, Unk6ae750Self *self, Unk6aecb0Tgt *target,
   self->flags |= 0x400;
 }
 
-// FUNCTION: LEGOBATMAN 0x006ae860
 void FUN_006ae860(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *object,
                   i32 checks) {
   NUVEC difference;
@@ -13459,7 +12992,6 @@ void FUN_006ae860(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *object,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006aecb0
 void FUN_006aecb0(void *unused, Unk6aecb0Self *self, Unk6aecb0Tgt *target) {
   nuvec_s diff;
   f32 d;
@@ -13494,7 +13026,6 @@ struct Unk6b8c30Tgt {
   i32 i64;
 };
 
-// FUNCTION: LEGOBATMAN 0x006b8c30
 void AISysCharacterMovement(AISYS_s *a_, AIPACKET_s *self_, APIOBJECT_s *tgt_,
                             f32 d) {
   void *a = (void *)a_;
@@ -13544,7 +13075,6 @@ void AISysCharacterMovement(AISYS_s *a_, AIPACKET_s *self_, APIOBJECT_s *tgt_,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006aed60
 static void Unk6aed60(Unk6aecb0Self *self, Unk6aecb0Tgt *target) {
   nuvec_s tmp;
   self->dest = target->pos;
@@ -13573,7 +13103,6 @@ struct AIReturnRoute {
   i32 ids[1];
 };
 
-// FUNCTION: LEGOBATMAN 0x006aee40
 void AISysReturnRoute(AIReturnRoute *route, char *name) {
   char buffer[0x80];
   i32 i;
@@ -13599,7 +13128,6 @@ struct Unk006aefa0 {
 
 static AIPATHCNX_s *GetNextConnection(const AIPACKET_s *packet, i32 *direction);
 
-// FUNCTION: LEGOBATMAN 0x006aef00
 i32 FUN_006aef00(AIPACKET_s *packet, nuvec_s *position) {
   i32 direction;
   AIPATHCNX_s *connection;
@@ -13617,18 +13145,14 @@ i32 FUN_006aef00(AIPACKET_s *packet, nuvec_s *position) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006aef70
 void LocaledbitsDrawCircleXY(void) {}
 
-// FUNCTION: LEGOBATMAN 0x006aef80
 void Unk_006aef80(void) {}
 
-// FUNCTION: LEGOBATMAN 0x006aef90
 void Unk_006aef90(void) {}
 
 void FUN_006aefa0(Unk006aefa0 *p);
 
-// FUNCTION: LEGOBATMAN 0x006b8d90
 Unk006aefa0 *FUN_006b8d90(VARIPTR *cursor, VARIPTR *end, i32 count) {
   Unk006aefa0 *sys =
       (Unk006aefa0 *)AISysBufferAlloc(cursor, end, sizeof(Unk006aefa0));
@@ -13643,7 +13167,6 @@ Unk006aefa0 *FUN_006b8d90(VARIPTR *cursor, VARIPTR *end, i32 count) {
   return sys;
 }
 
-// FUNCTION: LEGOBATMAN 0x006aefa0
 void FUN_006aefa0(Unk006aefa0 *p) {
   if (p) {
     memset(&p->list[0], 0, 8);
@@ -13665,7 +13188,6 @@ struct AIMessageSys_006af000 {
   NULISTHDR list; // 0x10
 };
 
-// FUNCTION: LEGOBATMAN 0x006af000
 void FUN_006af000(AIMessageSys_006af000 *sys) {
   NULISTLNK *node;
   if (sys == NULL) {
@@ -13677,7 +13199,6 @@ void FUN_006af000(AIMessageSys_006af000 *sys) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006af040
 NULISTLNK *FUN_006af040(AIMessageSys_006af000 *sys, NULISTLNK *message) {
   if (message == NULL) {
     return (NULISTLNK *)NuListGetHead(&sys->list);
@@ -13687,7 +13208,6 @@ NULISTLNK *FUN_006af040(AIMessageSys_006af000 *sys, NULISTLNK *message) {
 
 int NuStrNICmp(const char *a, const char *b, int n);
 
-// FUNCTION: LEGOBATMAN 0x006af070
 void FUN_006af070(AIMessageSys_006af000 *sys, char *name, NULISTLNK *message) {
   if (sys != NULL) {
     if (message == NULL) {
@@ -13709,10 +13229,8 @@ void FUN_006af070(AIMessageSys_006af000 *sys, char *name, NULISTLNK *message) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006af100
 void Unk_006af100(i32 value) { g_aiSysNextGen = value; }
 
-// FUNCTION: LEGOBATMAN 0x006af110
 extern "C" i32 AiSysIsCurrentPlatform(char *name) {
   if (!g_aiSysNextGen &&
       (NuStrICmp(name, "CURRGEN") == 0 || NuStrICmp(name, "CURRENTGEN") == 0))
@@ -13743,7 +13261,6 @@ unsigned int FUN_006af1a0(const char *s);
 
 NULISTLNK *FUN_006b8e20(char *self, const char *name, int unused);
 
-// FUNCTION: LEGOBATMAN 0x006bc9b0
 void FUN_006bc9b0(char *self, const char *name, f32 value, int item) {
   NULISTLNK *n = FUN_006b8e20(self, name, item);
   if (n != 0) {
@@ -13751,7 +13268,6 @@ void FUN_006bc9b0(char *self, const char *name, f32 value, int item) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006bc9e0
 f32 FUN_006bc9e0(char *self, const char *name, int item) {
   NULISTLNK *n = FUN_006b8e20(self, name, item);
   if (n != 0) {
@@ -13760,7 +13276,6 @@ f32 FUN_006bc9e0(char *self, const char *name, int item) {
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b8e20
 NULISTLNK *FUN_006b8e20(char *self, const char *name, int unused) {
   NULISTLNK *result = 0;
   if (self != 0) {
@@ -13789,7 +13304,6 @@ NULISTLNK *FUN_006b8e20(char *self, const char *name, int unused) {
   return result;
 }
 
-// FUNCTION: LEGOBATMAN 0x006af1a0
 unsigned int FUN_006af1a0(const char *s) {
   int len = NuStrLen(s);
   int padded;
@@ -13820,7 +13334,6 @@ unsigned int FUN_006af1a0(const char *s) {
   return h;
 }
 
-// FUNCTION: LEGOBATMAN 0x006af250
 void AILocatorSet_CheckLocatorsStillAssigned(Unk6af250Obj *obj,
                                              Unk6af250Arg *arg) {
   int i;
@@ -13869,7 +13382,6 @@ extern "C++" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 extern "C++" int NuCameraClipTestSphere(nuvec_s *v, f32 r, numtx_s *m);
 extern numtx_s numtx_identity;
 
-// FUNCTION: LEGOBATMAN 0x006af2e0
 void AILocatorSet_AssignNearestLocator(AISYS_s *obj_, AILOCATORSET_s *arg_,
                                        GameObject_s *ent_, f32 r, nuvec_s *pos,
                                        nuvec_s *pos2, f32 radius, int flag) {
@@ -13917,7 +13429,6 @@ void AILocatorSet_AssignNearestLocator(AISYS_s *obj_, AILOCATORSET_s *arg_,
     }
   }
 }
-// FUNCTION: LEGOBATMAN 0x006af480
 void AILocatorSet_AssignFurthestLocator(AISYS_s *obj_, AILOCATORSET_s *arg_,
                                         GameObject_s *ent_, f32 r, nuvec_s *pos,
                                         nuvec_s *pos2, f32 radius, int flag) {
@@ -13970,7 +13481,6 @@ void AILocatorSet_AssignFurthestLocator(AISYS_s *obj_, AILOCATORSET_s *arg_,
 
 extern "C++" unsigned int NuRandInt(void);
 
-// FUNCTION: LEGOBATMAN 0x006af620
 void AILocatorSet_AssignRandomLocator(AISYS_s *obj_, AILOCATORSET_s *arg_,
                                       GameObject_s *ent_, f32 r, nuvec_s *pos,
                                       f32 radius, int flag) {
@@ -14027,26 +13537,19 @@ void AILocatorSet_AssignRandomLocator(AISYS_s *obj_, AILOCATORSET_s *arg_,
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00871b64
 extern const u32 g_unk00871b64[5] = {0xffff0000, 0xff00ff00, 0xff00ffff,
                                      0xffff00ff, 0xffffff00};
 
-// FUNCTION: LEGOBATMAN 0x006af7e0
 i32 FUN_006af7e0(i32 index) { return g_unk00871b64[index]; }
 
-// FUNCTION: LEGOBATMAN 0x006af7f0
 i32 Unk_006af7f0(void) { return 5; }
 
-// FUNCTION: LEGOBATMAN 0x006af800
 void SetUnk00ad6954(i32 v) { g_unk00ad6954 = v; }
 
-// FUNCTION: LEGOBATMAN 0x006af810
 void SetUnk00ad6958(i32 v) { g_unk00ad6958 = v; }
 
-// FUNCTION: LEGOBATMAN 0x006af820
 void SetUnk00ad695c(i32 v) { (*(i32 *)&GetNamedAPIObjectFn) = v; }
 
-// FUNCTION: LEGOBATMAN 0x006af830
 void SetUnk00ad6960(i32 v) { (*(i32 *)&GetAICreatureOriginFn) = v; }
 
 struct BugPitPos {
@@ -14064,7 +13567,6 @@ struct BugPitCyl {
   f32 ymax;
 };
 
-// FUNCTION: LEGOBATMAN 0x006af840
 i32 BugPitPosInCylinder(nuvec_s *pos_, BugPitCyl *cyl) {
   BugPitPos *pos = (BugPitPos *)pos_;
   if (!(pos->y > cyl->ymax) && !(pos->y < cyl->ymin)) {
@@ -14078,12 +13580,10 @@ i32 BugPitPosInCylinder(nuvec_s *pos_, BugPitCyl *cyl) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006af8b0
 void Unk_006af8b0(void) {}
 
 extern "C" f32 NewShadow(NUVEC *position, f32 a, f32 height, i32 terrain_mask);
 
-// FUNCTION: LEGOBATMAN 0x006af8c0
 f32 FUN_006af8c0(NUVEC *position, f32 height_above, f32 height_below,
                  i32 terrain_mask) {
   f32 height;
@@ -14095,7 +13595,6 @@ f32 FUN_006af8c0(NUVEC *position, f32 height_above, f32 height_below,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/aisysall.c
-// FUNCTION: LEGOBATMAN 0x006af900
 i32 AITerrShadowOnPlatform(void) {
   i32 platform = -1;
   if (geom == 0) {
@@ -14120,7 +13619,6 @@ struct BugPitUnused {
   BugPitVec4 tmp;
 };
 
-// FUNCTION: LEGOBATMAN 0x006af920
 f32 FUN_006af920(f32 lo, f32 hi) {
   f32 v = NuRandFloat() * (f32)(hi - lo + (f64)0.1f) + lo;
   v = v < lo ? lo : v;
@@ -14132,7 +13630,6 @@ struct BioVec4 {
   f32 x, y, z, w;
 };
 
-// FUNCTION: LEGOBATMAN 0x006af990
 i32 FUN_006af990(i32 lo, i32 hi) {
   f32 r = NuRandFloat() * (hi - lo + 1);
   i32 v = (i32)r + lo;
@@ -14141,26 +13638,21 @@ i32 FUN_006af990(i32 lo, i32 hi) {
   return v;
 }
 
-// FUNCTION: LEGOBATMAN 0x006af9d0
 void Unk_006af9d0(f32 *m) {
   m[11] = m[7] = m[3] = 0.0f;
   m[15] = 1.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006af9f0
 void Unk_006af9f0(f32 *v, f32 target, f32 rate) {
   target -= *v;
   *v = target * rate + *v;
 }
 
-// GLOBAL: LEGOBATMAN 0x00851070
 extern const f32 g_unk00851070;
-// GLOBAL: LEGOBATMAN 0x008673a8
 extern const f32 g_unk008673a8;
 
 // Closest-segment search on a spline: returns segment index + parameter along
 // the segment, or -10000 when no segment qualifies.
-// FUNCTION: LEGOBATMAN 0x006afa10
 f32 FindBestSplineKVal(const biospline_s *s, const AIVec *p, i32 a) {
   f32 t[100];
   f32 u[100];
@@ -14217,7 +13709,6 @@ f32 FindBestSplineKVal(const biospline_s *s, const AIVec *p, i32 a) {
 }
 
 // Whether p is inside the outline of the spline, seen from above.
-// FUNCTION: LEGOBATMAN 0x006b00e0
 i32 InsideSpline(const AIVec *v, i32 n, const AIVec &p) {
   f32 px = p.x;
   f32 pz = p.z;
@@ -14250,7 +13741,6 @@ i32 InsideSpline(const AIVec *v, i32 n, const AIVec &p) {
   return c & 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b0200
 i32 InsideSpline(const biospline_s &spline, const AIVec &p) {
   if (!NuVecInBoxInline((f32 *)&p.x, (f32 *)&spline.min.x,
                         (f32 *)&spline.max.x)) {
@@ -14259,7 +13749,6 @@ i32 InsideSpline(const biospline_s &spline, const AIVec &p) {
   return InsideSpline(spline.points, spline.count, p);
 }
 
-// FUNCTION: LEGOBATMAN 0x006b0230
 void VuVecTween(AIVec *out, const AIVec *a, const AIVec *b, f32 t) {
   __declspec(align(16)) BioVec4 d;
   d.x = b->x - a->x;
@@ -14286,7 +13775,6 @@ void VuVecSplinePointSafe(AIVec *out, AIVec *points, f32 t, i32 n, i32 linear);
 
 // Catmull-Rom point between p[1] and p[2]; with `linear` set it is a plain
 // lerp.
-// FUNCTION: LEGOBATMAN 0x006b02a0
 void VuVecSplinePoint(AIVec *out, AIVec *p, f32 t, i32 linear) {
   __declspec(align(16)) BioVec4 vv[4];
   BioVec4 &v40 = vv[3];
@@ -14328,7 +13816,6 @@ void VuVecSplinePoint(AIVec *out, AIVec *p, f32 t, i32 linear) {
   out->w = 1.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b0560
 void VuVecSplinePointSafe(AIVec *out, AIVec *points, f32 t, i32 n, i32 linear) {
   i32 i = (i32)t;
   f32 fi = (f32)i;
@@ -14344,14 +13831,12 @@ void VuVecSplinePointSafe(AIVec *out, AIVec *points, f32 t, i32 n, i32 linear) {
   VuVecSplinePoint(out, points + i - 1, t, linear);
 }
 
-// FUNCTION: LEGOBATMAN 0x006b0630
 void deleteBioSpline(biospline_s *&spline) {
   bugMemoryManager->FreePool(spline, spline->size, false);
   spline = 0;
   bugMemoryManager->Defrag(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x006b0660
 i32 FindBestSplinePoint(const biospline_s *spline, f32 t, AIMtx *out,
                         i32 linear) {
   if (t < 0.0f) {
@@ -14379,14 +13864,12 @@ i32 FindBestSplinePoint(const biospline_s *spline, f32 t, AIMtx *out,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b0790
 i32 FindBestSplinePoint(const biospline_s *spline, AIVec *pos, AIMtx *out,
                         i32 linear) {
   return FindBestSplinePoint(spline, FindBestSplineKVal(spline, pos, linear),
                              out, linear);
 }
 
-// FUNCTION: LEGOBATMAN 0x006b07c0
 i32 FindBestSplinePoint(const biospline_s *spline, f32 t, AIVec *out,
                         i32 linear) {
   if (t < 0.0f) {
@@ -14399,14 +13882,12 @@ i32 FindBestSplinePoint(const biospline_s *spline, f32 t, AIVec *out,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b0840
 i32 FindBestSplinePoint(const biospline_s *spline, AIVec *pos, AIVec *out,
                         i32 linear) {
   return FindBestSplinePoint(spline, FindBestSplineKVal(spline, pos, linear),
                              out, linear);
 }
 
-// FUNCTION: LEGOBATMAN 0x006b0870
 void GenSplineGetPoint(BugPitPointList *list, i32 unused, i32 index,
                        BugPitVec4 *out, i32 count) {
   if (index >= 0 && index < count) {
@@ -14432,7 +13913,6 @@ struct Unk6b08c0Set {
   nuvec_s *points;
 };
 
-// FUNCTION: LEGOBATMAN 0x006b08c0
 void Unk_006b08c0(Unk6b08c0Set *set, nuvec_s *min, nuvec_s *max) {
   i32 count = set->count;
   nuvec_s first = set->points[0];
@@ -14445,7 +13925,6 @@ void Unk_006b08c0(Unk6b08c0Set *set, nuvec_s *min, nuvec_s *max) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006b0950
 biospline_s *GenerateBioSpline(nugspline_s *spline, int a2, int loop,
                                int points_only, f32 pad_height, int flags) {
   if (!spline) {
@@ -14526,15 +14005,12 @@ biospline_s *GenerateBioSpline(nugspline_s *spline, int a2, int loop,
   return bio;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b0cc0
 void Unk_006b0cc0(void) {}
 
-// FUNCTION: LEGOBATMAN 0x006b0cd0
 void Unk_006b0cd0(void) {}
 
 f32 NuPowCached(f32 base, f32 exponent);
 
-// FUNCTION: LEGOBATMAN 0x006b0ce0
 f32 FUN_006b0ce0(f32 period, f32 time) {
   time /= period;
   return 1.0f - 1.0f / NuPowCached(2.0f, time);
@@ -14542,7 +14018,6 @@ f32 FUN_006b0ce0(f32 period, f32 time) {
 
 // Frame-rate independent blend factors for a set of half-lives, from the
 // clamped frame time.
-// FUNCTION: LEGOBATMAN 0x006b0d20
 void Unk_006b0d20(f32 timeScale, f32 dt, f32 maxDt, f32 minDt) {
   f32 step = dt;
   if (minDt != 0.0f && minDt > step) {
@@ -14574,7 +14049,6 @@ void Unk_006b0d20(f32 timeScale, f32 dt, f32 maxDt, f32 minDt) {
   g_ad4374 = FUN_006b0ce0(4.0f, step);
 }
 
-// FUNCTION: LEGOBATMAN 0x006b10f0
 i32 cClipPlaneInfo::ClipLine(AIVec *point, AIVec *dir, f32 *tmin, f32 *tmax) {
   for (i32 i = 0; i < 5; i++) {
     f32 dist = NuPlnDist((nuvec4_s *)&planes[i], (nuvec4_s *)point);
@@ -14595,7 +14069,6 @@ i32 cClipPlaneInfo::ClipLine(AIVec *point, AIVec *dir, f32 *tmin, f32 *tmax) {
   return *tmax >= *tmin;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b11a0
 void bugThing::SetMemoryManagerBuff(VARIPTR *buffer, VARIPTR *end, u32 size) {
   memory_start.addr = buffer->addr;
   memory_end.addr = (buffer->addr + 15) & ~15u;
@@ -14604,7 +14077,6 @@ void bugThing::SetMemoryManagerBuff(VARIPTR *buffer, VARIPTR *end, u32 size) {
   unknown_4ac = false;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b11e0
 bugThing::CreepyCrawly::CreepyCrawly(BugPitData *pit, AIVec &at) {
   pos.x = at.x;
   pos.y = at.y;
@@ -14615,7 +14087,6 @@ bugThing::CreepyCrawly::CreepyCrawly(BugPitData *pit, AIVec &at) {
   pos.w = FLT_MAX;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b1220
 void bugThing::BugPitData::InitCreepyCrawlies(biospline_s *spline_, char *name,
                                               nugscn_s **scenes,
                                               i32 scene_count) {
@@ -14689,7 +14160,6 @@ void bugThing::BugPitData::InitCreepyCrawlies(biospline_s *spline_, char *name,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006b15b0
 biospline_s &biospline_s::operator=(const biospline_s &o) {
   min.x = o.min.x;
   min.y = o.min.y;
@@ -14734,7 +14204,6 @@ biospline_s &biospline_s::operator=(const biospline_s &o) {
     nz = (i32)(w_.z + 1.0f - v_.z);                                            \
   }
 
-// FUNCTION: LEGOBATMAN 0x006be150
 void bugThing::BugPitAddLight(AIVec &at, f32 radius, f32 light) {
   pits.AddLight(at, radius, light);
 }
@@ -14745,7 +14214,6 @@ struct BugPitV3 {
 extern "C" int NewRayCast(BugPitV3 *position, BugPitV3 *movement, float radius,
                           int scan_flags);
 
-// FUNCTION: LEGOBATMAN 0x006be180
 void bugThing::BugPitData::Init(biospline_s *spline_, f32 density_cell,
                                 f32 splatter_cell, char *name,
                                 i32 bugs_per_cell_, f32 scale_, f32 spread_,
@@ -14811,7 +14279,6 @@ void bugThing::BugPitData::Init(biospline_s *spline_, f32 density_cell,
   ready = 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006be420
 void bugThing::BugPitData::Render(BugPitData *&current) {
   for (int i = 0; i < count; i++) {
     if (NuSpecialExistsFn(&specials[i])) {
@@ -14822,7 +14289,6 @@ void bugThing::BugPitData::Render(BugPitData *&current) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006be490
 void bugThing::BugPitSpecialParseFunc(biospline_s *spline, void *unused,
                                       i32 argc, char **argv, void *&pit,
                                       AIMtx *mtx, nugscn_s **scenes,
@@ -14876,7 +14342,6 @@ void bugThing::BugPitSpecialParseFunc(biospline_s *spline, void *unused,
              activeDist, zMin, zMax, flat, scenes, scene_count, clip);
 }
 
-// FUNCTION: LEGOBATMAN 0x006b16a0
 i32 bugThing::BugPitGetMemNeeded(const AIVec &lo, const AIVec &hi, i32 argc,
                                  char **argv, i32 points, i32 crawly_divisor,
                                  i32 scene_count) {
@@ -14911,7 +14376,6 @@ i32 bugThing::BugPitGetMemNeeded(const AIVec &lo, const AIVec &hi, i32 argc,
   return ((points + nx * nz * 3) << 4) + total;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b19c0
 void bugThing::BugPitData::UpdateActive(AIMtx *camera) {
   in_range = 1;
   if (camera == NULL)
@@ -14945,7 +14409,6 @@ void bugThing::BugPitData::UpdateActive(AIMtx *camera) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006b1b40
 i32 bugThing::BugPitSpecialFunc(void *spline, void *pit_, AIMtx *camera) {
   BugPitData *pit = (BugPitData *)pit_;
   if (g_bugPitParseSkip) {
@@ -14962,7 +14425,6 @@ i32 bugThing::BugPitSpecialFunc(void *spline, void *pit_, AIMtx *camera) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006be8e0
 void bugThing::BugPitSpecialEndFunc(biospline_s *&spline, void *&pit_) {
   MemoryManager *saved = bugMemoryManager;
   MemoryManager *pool = &memory;
@@ -14999,9 +14461,6 @@ void bugThing::BugPitSpecialEndFunc(biospline_s *&spline, void *&pit_) {
   bugMemoryManager = saved;
 }
 
-// SYNTHETIC: LEGOBATMAN 0x006b1b80 bugThing::CreepyCrawly::`scalar deleting destructor'
-
-// FUNCTION: LEGOBATMAN 0x006b1bc0
 void bugThing::BugPitSplatterGrid::Init() {
   AIVec v = origin;
   v.z = origin.z + cell_size * 0.5;
@@ -15034,7 +14493,6 @@ void bugThing::BugPitSplatterGrid::Init() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006b1d30
 void bugThing::BugPitSplatterGrid::Update(f32 dark) {
   BUGSPLATTERZONE *zone = cells;
   for (i32 z = 0; z < height; z++) {
@@ -15060,7 +14518,6 @@ void bugThing::BugPitSplatterGrid::Update(f32 dark) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006b1e40
 void bugThing::BugPitDensityGrid::Update() {
   BUGDENSITYZONE *zone = cells;
   for (i32 iz = 0; iz < height; iz++) {
@@ -15083,20 +14540,16 @@ struct BugPitCamData {
 
 void NuPlnEqn(nuplane_s *out, nuvec_s *pnt0, nuvec_s *pnt1, nuvec_s *pnt2);
 
-// FUNCTION: LEGOBATMAN 0x006bca10
 bugThing::bugThing() : current(NULL), unknown_010(100000000) {
   unknown_4ac = false;
 }
 
-// FUNCTION: LEGOBATMAN 0x006b8eb0
 bugThing::BugPitList::BugPitList() {}
 
 // An empty constructor nobody calls; that it is this class's is a guess.
-// FUNCTION: LEGOBATMAN 0x006b8ec0
 cClipPlaneInfo::cClipPlaneInfo() {}
 
 // Lights the cells around a point.
-// FUNCTION: LEGOBATMAN 0x006b8ed0
 void bugThing::BugPitSplatterGrid::AddSplatterLight(AIVec &at, f32 radius,
                                                     f32 light) {
   f32 radius_sq = radius * radius;
@@ -15129,7 +14582,6 @@ void bugThing::BugPitSplatterGrid::AddSplatterLight(AIVec &at, f32 radius,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006bca40
 void bugThing::CreepyCrawly::ChooseNewTargetPoint(BugPitData *pit) {
   BugPitDensityGrid *g = pit->density;
   i32 ix;
@@ -15227,7 +14679,6 @@ void bugThing::CreepyCrawly::ChooseNewTargetPoint(BugPitData *pit) {
   pos.w = FLT_MAX;
 }
 
-// FUNCTION: LEGOBATMAN 0x006bd010
 bugThing::BUGSPLATTERZONE *
 bugThing::CreepyCrawly::CheckSplatter(BugPitData *pit) {
   BugPitSplatterGrid *g = pit->splatter;
@@ -15303,7 +14754,6 @@ __declspec(align(16)) struct BugPitDrawMtx {
   float m[16];
 };
 
-// FUNCTION: LEGOBATMAN 0x006bd2c0
 void bugThing::CreepyCrawly::Process(BugPitData *pit, f32 dt,
                                      nuhspecial_s &special) {
   BUGDENSITYZONE *c = pit->density->At(pit->density->PosToIndex(pos));
@@ -15387,7 +14837,6 @@ struct Unk6bd510Blk {
   i32 d;
 };
 
-// FUNCTION: LEGOBATMAN 0x006bd510
 void bugThing::CreepyCrawly::RenderBugs(BugPitData *pit, f32 unused,
                                         nuhspecial_s &special, f32 frame,
                                         f32 blend) {
@@ -15437,7 +14886,6 @@ void bugThing::CreepyCrawly::RenderBugs(BugPitData *pit, f32 unused,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006bd6c0
 void bugThing::BugPitData::FixUpSplatterGrid(f32 terrain_offset) {
   splatter->pit = this;
   splatter->Init();
@@ -15471,7 +14919,6 @@ void bugThing::BugPitData::FixUpSplatterGrid(f32 terrain_offset) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006bd840
 void bugThing::BugPitData::FixUpDensityGrid(i32 distance_clip) {
   density->distance_clip = distance_clip;
   density->pit = this;
@@ -15485,28 +14932,24 @@ void bugThing::BugPitData::FixUpDensityGrid(i32 distance_clip) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006bd8f0
 void bugThing::BugPitList::AddLight(AIVec &at, f32 radius, f32 light) {
   for (BugPitData *pit = First(); pit; pit = pit->Next()) {
     pit->AddLight(at, radius, light);
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006b9080
 void bugThing::BugPitData::AddLight(AIVec &at, f32 radius, f32 light) {
   splatter->AddSplatterLight(at, radius, light);
 }
 
 // Debug drawing: here only the walk over the zones is left, and it does
 // nothing (guess).
-// FUNCTION: LEGOBATMAN 0x006b90b0
 void bugThing::BugPitDensityGrid::Render(bool unused) {
   for (i32 i = 0; i < cell_count; i++) {
     At(i);
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006bd930
 void bugThing::CreepyCrawly::Render(nuhspecial_s &special, BugPitData *pit) {
   BUGDENSITYZONE *cell = pit->density->At(pit->density->PosToIndex(pos));
   if (!cell || !(cell->hidden & (u32)this)) {
@@ -15523,7 +14966,6 @@ void bugThing::CreepyCrawly::Render(nuhspecial_s &special, BugPitData *pit) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006bd9c0
 void bugThing::BugPitData::Process(biospline_s *spline, BugPitData *&current,
                                    cClipPlaneInfo *clip, f32 dark, f32 dt) {
   current = this;
@@ -15550,7 +14992,6 @@ void bugThing::BugPitData::Process(biospline_s *spline, BugPitData *&current,
   current = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006bdac0
 void bugThing::BugPitData::RenderBugPit(biospline_s *spline,
                                         BugPitData *&current, f32 unused,
                                         f32 speed, f32 dt) {
@@ -15577,13 +15018,11 @@ void bugThing::BugPitData::RenderBugPit(biospline_s *spline,
 }
 
 // Both grids' Render are empty in the shipped build.
-// FUNCTION: LEGOBATMAN 0x006bdbf0
 void bugThing::BugPitData::DebugDraw(biospline_s *spline, f32 time) {
   density->Render(true);
   splatter->Render(time);
 }
 
-// FUNCTION: LEGOBATMAN 0x006b90c0
 void bugThing::BugPitSplatterGrid::Render(f32 unused) {
   for (i32 i = 0; i < cell_count; i++) {
     At(i);
@@ -15595,7 +15034,6 @@ nucamera_s *NuCameraGetAxes(void);
 // Hides all cells, then shows those each grid row's ray (clipped against the
 // frustum) crosses; with distance_clip set, cells further than g_bugPitFarDist
 // from the camera hide the bugs with 0x20 in their address.
-// FUNCTION: LEGOBATMAN 0x006b90d0
 void bugThing::BugPitDensityGrid::CalcVisible(cClipPlaneInfo *clip) {
   BUGDENSITYZONE *prev = NULL;
   AIVec lo;
@@ -15670,7 +15108,6 @@ void bugThing::BugPitDensityGrid::CalcVisible(cClipPlaneInfo *clip) {
 
 // Builds the view frustum for a camera: corner points at 1.5 and at the clipped
 // far distance, clamped to the two height limits, then the five planes.
-// FUNCTION: LEGOBATMAN 0x006b1e90
 void bugThing::BugPitDensityGrid::ClipMakePlanesFromCamera(nucamera_s *camera,
                                                            const AIVec &lo,
                                                            const AIVec &hi,
@@ -15719,43 +15156,10 @@ void bugThing::BugPitDensityGrid::ClipMakePlanesFromCamera(nucamera_s *camera,
 
 // clang-format off
 // The members of the templates, which the compiler writes out here.
-// SYNTHETIC: LEGOBATMAN 0x006b21d0 BattleGrid<struct bugThing::BUGSPLATTERZONE>::PosToCoords(struct AIVec const &, int &, int &)
-// SYNTHETIC: LEGOBATMAN 0x006b2230 BattleGrid<struct bugThing::BUGSPLATTERZONE>::At
-// SYNTHETIC: LEGOBATMAN 0x006b2250 BattleGrid<struct bugThing::BUGSPLATTERZONE>::CoordsToIndex
-// SYNTHETIC: LEGOBATMAN 0x006b22d0 BattleGrid<struct bugThing::BUGDENSITYZONE>::PosToCoords
-// SYNTHETIC: LEGOBATMAN 0x006b2330 BattleGrid<struct bugThing::BUGDENSITYZONE>::At
-// SYNTHETIC: LEGOBATMAN 0x006b2350 BattleGrid<struct bugThing::BUGDENSITYZONE>::CoordsToIndex
-// SYNTHETIC: LEGOBATMAN 0x006b23d0 CSListLink<struct bugThing::BugPitData>::Next
-// SYNTHETIC: LEGOBATMAN 0x006b23e0 CSListHeader<struct bugThing::BugPitData>::CSListHeader<struct bugThing::BugPitData>
-// SYNTHETIC: LEGOBATMAN 0x006b23f0 CSListHeader<struct bugThing::BugPitData>::First
-// SYNTHETIC: LEGOBATMAN 0x006b2400 CSListHeader<struct bugThing::BugPitData>::InsertAfter
-// SYNTHETIC: LEGOBATMAN 0x006b2460 CSListHeader<struct bugThing::BugPitData>::Remove
-// SYNTHETIC: LEGOBATMAN 0x006b24a0 BattleGrid<struct bugThing::BUGSPLATTERZONE>::PosToCoords(float, float, int &, int &)
-// SYNTHETIC: LEGOBATMAN 0x006b24d0 BattleGrid<struct bugThing::BUGSPLATTERZONE>::IndexToCoords
-// SYNTHETIC: LEGOBATMAN 0x006b2500 BattleGrid<struct bugThing::BUGSPLATTERZONE>::CoordsToPos
-// SYNTHETIC: LEGOBATMAN 0x006b2540 BattleAllocObj<struct bugThing::BUGSPLATTERZONE>::BattleAllocObj<struct bugThing::BUGSPLATTERZONE>
-// SYNTHETIC: LEGOBATMAN 0x006b2550 BattleGrid<struct bugThing::BUGDENSITYZONE>::IndexToCoords
-// SYNTHETIC: LEGOBATMAN 0x006b2580 BattleGrid<struct bugThing::BUGDENSITYZONE>::CoordsToPos
-// SYNTHETIC: LEGOBATMAN 0x006b25c0 BattleAllocObj<struct bugThing::BUGDENSITYZONE>::BattleAllocObj<struct bugThing::BUGDENSITYZONE>
-// SYNTHETIC: LEGOBATMAN 0x006b25d0 BattleAllocObj<struct bugThing::BUGSPLATTERZONE>::Set
-// SYNTHETIC: LEGOBATMAN 0x006b25f0 BattleAllocObj<struct bugThing::BUGSPLATTERZONE>::Free
-// SYNTHETIC: LEGOBATMAN 0x006b2610 BattleAllocObj<struct bugThing::BUGDENSITYZONE>::Set
-// SYNTHETIC: LEGOBATMAN 0x006b2630 BattleAllocObj<struct bugThing::BUGDENSITYZONE>::Free
-// SYNTHETIC: LEGOBATMAN 0x006b93a0 BattleGrid<struct bugThing::BUGSPLATTERZONE>::PosToIndex(struct AIVec const &)
-// SYNTHETIC: LEGOBATMAN 0x006b9400 BattleGrid<struct bugThing::BUGSPLATTERZONE>::PosToIndex(float, float)
-// SYNTHETIC: LEGOBATMAN 0x006b9430 BattleGrid<struct bugThing::BUGSPLATTERZONE>::CalcCentrePos
-// SYNTHETIC: LEGOBATMAN 0x006b94c0 BattleGrid<struct bugThing::BUGDENSITYZONE>::PosToIndex
-// SYNTHETIC: LEGOBATMAN 0x006b9520 BattleGrid<struct bugThing::BUGDENSITYZONE>::CalcCentrePos
-// SYNTHETIC: LEGOBATMAN 0x006b95a0 BattleAllocObj<struct bugThing::BUGSPLATTERZONE>::Alloc
-// SYNTHETIC: LEGOBATMAN 0x006b95e0 BattleAllocObj<struct bugThing::BUGSPLATTERZONE>::~BattleAllocObj<struct bugThing::BUGSPLATTERZONE>
-// SYNTHETIC: LEGOBATMAN 0x006b9610 BattleAllocObj<struct bugThing::BUGDENSITYZONE>::Alloc
-// SYNTHETIC: LEGOBATMAN 0x006b9640 BattleAllocObj<struct bugThing::BUGDENSITYZONE>::~BattleAllocObj<struct bugThing::BUGDENSITYZONE>
 // clang-format on
 
-// GLOBAL: LEGOBATMAN 0x00867ec8
 extern const f64 g_unk00867ec8;
 
-// FUNCTION: LEGOBATMAN 0x006bdc00
 void bugThing::BugPitSpecialProcessFunc(biospline_s *spline, void *pit_,
                                         f32 dark, f32 dt) {
   BugPitData *pit = (BugPitData *)pit_;
@@ -15765,7 +15169,6 @@ void bugThing::BugPitSpecialProcessFunc(biospline_s *spline, void *pit_,
   pit->active = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006bdc50
 void bugThing::BugPitSpecialRenderFunc(biospline_s *spline, void *pit_,
                                        f32 unused, f32 speed, f32 dt) {
   BugPitData *pit = (BugPitData *)pit_;
@@ -15776,20 +15179,11 @@ void bugThing::BugPitSpecialRenderFunc(biospline_s *spline, void *pit_,
 }
 
 // clang-format off
-// SYNTHETIC: LEGOBATMAN 0x006bdca0 BattleGrid<struct bugThing::BUGSPLATTERZONE>::BattleGrid<struct bugThing::BUGSPLATTERZONE>
-// SYNTHETIC: LEGOBATMAN 0x006bde60 BattleGrid<struct bugThing::BUGSPLATTERZONE>::~BattleGrid<struct bugThing::BUGSPLATTERZONE>
-// SYNTHETIC: LEGOBATMAN 0x006bde90 BattleGrid<struct bugThing::BUGDENSITYZONE>::BattleGrid<struct bugThing::BUGDENSITYZONE>
-// SYNTHETIC: LEGOBATMAN 0x006be050 BattleGrid<struct bugThing::BUGDENSITYZONE>::~BattleGrid<struct bugThing::BUGDENSITYZONE>
 // clang-format on
 
 // clang-format off
-// SYNTHETIC: LEGOBATMAN 0x006be780 bugThing::BugPitSplatterGrid::~BugPitSplatterGrid
-// SYNTHETIC: LEGOBATMAN 0x006be7b0 bugThing::BugPitDensityGrid::~BugPitDensityGrid
-// SYNTHETIC: LEGOBATMAN 0x006be820 bugThing::BugPitSplatterGrid::`scalar deleting destructor'
-// SYNTHETIC: LEGOBATMAN 0x006be880 bugThing::BugPitDensityGrid::`scalar deleting destructor'
 // clang-format on
 
-// FUNCTION: LEGOBATMAN 0x006be7e0
 void bugThing::BugPitSpecialParseFunc(biospline_s *spline, void *unused,
                                       i32 argc, char **argv, void *&pit,
                                       AIMtx *mtx, nugscn_s *scene) {

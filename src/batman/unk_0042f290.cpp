@@ -16,24 +16,15 @@
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
 
-// GLOBAL: LEGOBATMAN 0x00936c64
 f32 g_unk00936c64 = 0.02f;
-// GLOBAL: LEGOBATMAN 0x00936c68
 f32 g_unk00936c68 = 0.1f;
-// GLOBAL: LEGOBATMAN 0x00936c6c
 f32 g_unk00936c6c = 0.01f;
-// GLOBAL: LEGOBATMAN 0x00936c70
 f32 g_unk00936c70 = 0.1f;
-// GLOBAL: LEGOBATMAN 0x00936c74
 i32 g_unk00936c74[3] = {1033476506, 0, 1053609165}; // 0.075, 0, 0.4
-// GLOBAL: LEGOBATMAN 0x00936d48
 f32 g_unk00936d48 = 32768.0f;
 
-// FUNCTION: LEGOBATMAN 0x0042f290
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0042f350
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0042f370
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct Unk42f3a0Cfg {
@@ -59,7 +50,6 @@ struct Unk42f3a0 {
   char enabled;
 };
 
-// FUNCTION: LEGOBATMAN 0x0042f3a0
 char *FUN_0042f3a0(Unk42f3a0 *o) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
@@ -114,7 +104,6 @@ struct Unk0042f410Ext {
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
 
-// FUNCTION: LEGOBATMAN 0x0042f410
 i32 FUN_0042f410(GameObject_s *o) {
   if ((o->flags1fc & 1) && (o->flags1fc & 0x1000) && o->b257 == 0) {
     void **e = o->p50->animations;
@@ -137,19 +126,12 @@ struct Unk4b5ed0Obj;
 struct Unk4b5ed0Vec;
 struct nupad_s;
 struct NURAND_s;
-// GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[71];
-// GLOBAL: LEGOBATMAN 0x00ac7454
 extern i32 g_unk00ac7454;
-// GLOBAL: LEGOBATMAN 0x009612e4
 extern f32 Unk009612e4;
-// GLOBAL: LEGOBATMAN 0x0095fd58
 extern NURAND_s GAMERAND;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
-// GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 f32 *AnimPlaying(struct ANIMPACKET_s *packet, i32 animation, i32 target,
@@ -174,7 +156,6 @@ i32 FaceOpponent(GameObject_s *object, nuvec_s *position);
 void SetWeaponOut(GameObject_s *object);
 float NuFloatRand(struct NURAND *rand);
 
-// FUNCTION: LEGOBATMAN 0x0042f4e0
 void FUN_0042f4e0(GameObject_s *obj_, i32 unused, i32 pressed) {
   GameObject_s *obj = (GameObject_s *)obj_;
   f32 temp;
@@ -398,7 +379,6 @@ void FUN_0042f4e0(GameObject_s *obj_, i32 unused, i32 pressed) {
   SetWeaponOut((GameObject_s *)obj);
 }
 
-// FUNCTION: LEGOBATMAN 0x0042fe30
 char *FUN_0042fe30(Unk42fe30 *o) {
   if (o->enabled != 0) {
     Unk42fe30Cfg *c = o->ref->cfg;
@@ -444,7 +424,6 @@ struct Unk42fec0Obj {
   f32 f1448;
 };
 
-// FUNCTION: LEGOBATMAN 0x0042fec0
 void FUN_0042fec0(Unk42fec0Obj *obj) {
   Unk42fec0Target *t = obj->f9a8;
   if (t != 0) {
@@ -480,7 +459,6 @@ struct Unk430970Obj {
 };
 
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c; // GameShadow probe height
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix, i32 flags);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
@@ -494,7 +472,6 @@ extern "C" void NuRndrStartReflectionRender(i32 value);
 extern "C" void NuRndrEndReflectionRender(void);
 
 struct GAMECAMERA_s;
-// GLOBAL: LEGOBATMAN 0x00936408
 extern i16 id_PENGUIN_BOMB;
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration,
                       f32 speed);
@@ -512,7 +489,6 @@ i32 CannotKill(struct Obj005dfb50 *obj);
 void SlowWeaponIn(GameObject_s *object);
 void FastWeaponIn(GameObject_s *obj, i32 force_sound);
 
-// FUNCTION: LEGOBATMAN 0x0042ffd0
 void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
   GameObject_s *obj = (GameObject_s *)go;
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
@@ -730,7 +706,6 @@ void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00430970
 void FUN_00430970(Unk430970Obj *obj) {
   if (obj != 0 && obj->kind == '{' && WORLD->lev_objs[0xf3].active != 0 &&
       (obj->flags & 1) != 0) {

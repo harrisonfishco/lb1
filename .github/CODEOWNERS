@@ -1,9 +1,10 @@
 # What needs the maintainer's review before it lands on main (main's ruleset).
-# The last line that matches a path counts: everything does, but for the two
-# directories with nobody named. A PR that keeps to src/ is judged by `check`
+# The last line that matches a path counts: everything does, but for the paths
+# with nobody named. A PR that keeps to src/ and config/symbols.csv is judged by `check`
 # alone and merges itself (tools/alfred.py); brain/ too if a maintainer wrote it.
 *              @wasdhjklxyz
 /src/
+/config/symbols.csv
 /brain/
 # anywhere: one in src/ could switch the format check off, or hide a file
 .clang-format  @wasdhjklxyz

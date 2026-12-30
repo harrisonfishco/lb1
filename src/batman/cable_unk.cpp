@@ -14,73 +14,40 @@
 #include <math.h>
 #include <string.h>
 
-// GLOBAL: LEGOBATMAN 0x00936004
 i32 g_unk00936004[4] = {0, 1, 2, 3};
-// GLOBAL: LEGOBATMAN 0x00936014
 f32 g_unk00936014 = 20.0f;
-// GLOBAL: LEGOBATMAN 0x00936018
 f32 g_unk00936018 = 1.75f;
-// GLOBAL: LEGOBATMAN 0x0093601c
 f32 g_unk0093601c = 0.25f;
-// GLOBAL: LEGOBATMAN 0x00936020
 f32 g_unk00936020 = 2.5f;
-// GLOBAL: LEGOBATMAN 0x00936024
 f32 g_unk00936024 = 5.0f;
-// GLOBAL: LEGOBATMAN 0x00936028
 f32 g_unk00936028 = 4.0f;
-// GLOBAL: LEGOBATMAN 0x0093602c
 f32 g_unk0093602c = 5.0f;
-// GLOBAL: LEGOBATMAN 0x00936030
 f32 g_unk00936030 = 10.0f;
-// GLOBAL: LEGOBATMAN 0x00936034
 f32 g_unk00936034 = 6.0f;
-// GLOBAL: LEGOBATMAN 0x00936038
 f32 g_unk00936038 = 4.0f;
-// GLOBAL: LEGOBATMAN 0x0093603c
 f32 g_unk0093603c = 5.0f;
-// GLOBAL: LEGOBATMAN 0x00936040
 f32 g_unk00936040 = 10.0f;
-// GLOBAL: LEGOBATMAN 0x00936044
 f32 g_unk00936044 = 6.0f;
-// GLOBAL: LEGOBATMAN 0x00936048
 f32 g_unk00936048 = 3.0f;
-// GLOBAL: LEGOBATMAN 0x0093604c
 f32 g_unk0093604c = 2.0f;
-// GLOBAL: LEGOBATMAN 0x00936050
 f32 g_unk00936050 = 20.0f;
-// GLOBAL: LEGOBATMAN 0x00936054
 f32 g_unk00936054 = 6.0f;
-// GLOBAL: LEGOBATMAN 0x00936058
 f32 g_unk00936058 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x0093605c
 f32 g_unk0093605c = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00936134
 f32 g_unk00936134 = 0.1f;
-// GLOBAL: LEGOBATMAN 0x00936138
 f32 g_unk00936138 = 0.01f;
-// GLOBAL: LEGOBATMAN 0x0093613c
 f32 g_unk0093613c = 0.1f;
-// GLOBAL: LEGOBATMAN 0x009c44c0
 CABLE_s g_unk009c44c0[8] = {0};
-// GLOBAL: LEGOBATMAN 0x009c54a0
 f32 g_cableUnk009c54a0 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x009c54a4
 f32 g_cableUnk009c54a4 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x009c54a8
 i32 g_unk009c54a8 = 0;
-// GLOBAL: LEGOBATMAN 0x009c54ac
 f32 g_unk009c54ac = 0.0f;
-// GLOBAL: LEGOBATMAN 0x009c54b0
 i32 g_unk009c54b0 = 0;
-// GLOBAL: LEGOBATMAN 0x009c57e4
 i32 g_unk009c57e4 = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00415fe0
 static f32 NuFdiv(f32 a, f32 b);
-// FUNCTION: LEGOBATMAN 0x00416030
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x004160f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct CableWorldView {
@@ -91,10 +58,8 @@ struct CableWorldInner {
   char pad[0x7c];
   u32 flags;
 };
-// GLOBAL: LEGOBATMAN 0x009ca900
 extern CableWorldInner *AREA_9ca900;
 extern WORLDINFO_s *WORLD;
-// FUNCTION: LEGOBATMAN 0x00416120
 void CableInitScale(void) {
   memset(g_unk009c44c0, 0, 0xfe0);
   CableWorldView *w = (CableWorldView *)WORLD;
@@ -112,17 +77,13 @@ void CableInitScale(void) {
   g_unk00936044 = g_unk00936034 * g_unk009c54ac;
 }
 
-// GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
-// GLOBAL: LEGOBATMAN 0x00ab3984
 extern GameObject_s *player2;
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 
 void GameCam_Blend(GAMECAMERA_s *cam, f32 time, f32 delay, i32 flags);
 struct Unk418870World;
 
-// FUNCTION: LEGOBATMAN 0x004161e0
 CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx,
                      u8 flags) {
   if (source && target) {
@@ -147,7 +108,6 @@ CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x004162b0
 CABLE_s *CreateCable2(GameObject_s *source, GameObject_s *target, i32 sfx,
                       u8 flags) {
   if (source && target) {
@@ -185,7 +145,6 @@ struct CableObjView {
   } slots[1];
 };
 
-// FUNCTION: LEGOBATMAN 0x00416380
 void FUN_00416380(CABLE_s *c) {
   if (c == 0) {
     return;
@@ -200,7 +159,6 @@ void FUN_00416380(CABLE_s *c) {
   memset(c, 0, 0x1fc);
 }
 
-// FUNCTION: LEGOBATMAN 0x004163e0
 static void GetCableObjPos(CableObjView *o, nuvec_s *out) {
   if (o) {
     if (o->p54) {
@@ -214,7 +172,6 @@ static void GetCableObjPos(CableObjView *o, nuvec_s *out) {
     *out = o->pos;
   }
 }
-// FUNCTION: LEGOBATMAN 0x00416460
 void ReleaseCable(CABLE_s *cable, int snap) {
   i32 i;
   if (cable->flags1f9 & 4)
@@ -270,30 +227,18 @@ struct CableLink {
 };
 struct Unk006be0e0Proc;
 struct GIZOBSTACLE;
-// GLOBAL: LEGOBATMAN 0x00936444
 extern u16 id_BATBIKE;
-// GLOBAL: LEGOBATMAN 0x00936470
 extern u16 id_BATBOAT;
-// GLOBAL: LEGOBATMAN 0x009364fc
 extern u16 id_POLICECHOPPERBOSS;
-// GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[71];
-// GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623b8
 extern struct TERRSURFACE_s SurfaceTypes[32];
-// GLOBAL: LEGOBATMAN 0x009ca8c0
 extern u32 g_unk009ca8c0;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00ab3648
 extern i32 HIGHGAMEOBJECT;
-// GLOBAL: LEGOBATMAN 0x00ab364c
 extern GameObject_s *Obj;
-// GLOBAL: LEGOBATMAN 0x00aca1f0
 extern u32 g_unk00aca1f0;
-// GLOBAL: LEGOBATMAN 0x00aca580
 extern i32 g_unk00aca580;
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 flags);
@@ -309,7 +254,6 @@ extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement,
                                     f32 radius, f32 scale_y, i32 scan_flags,
                                     u32 terrain_mask);
 
-// FUNCTION: LEGOBATMAN 0x004165a0
 void UpdateCables(void) {
   CableLink *cable = (CableLink *)g_unk009c44c0;
   nuvec_s closest;
@@ -685,9 +629,7 @@ struct CableDebrisC {
   CableDebrisA *a;
 };
 struct Unk5ff920Mtl;
-// GLOBAL: LEGOBATMAN 0x00aca5b0
 extern Unk5ff920Mtl *g_unk00aca5b0;
-// GLOBAL: LEGOBATMAN 0x00ab05a8
 struct USEFULMTL_s;
 extern USEFULMTL_s *SolidMtl3D;
 f32 NuFmin(f32 a, f32 b);
@@ -699,7 +641,6 @@ void FUN_005ffa50(nuvec_s *a, nuvec_s *b, f32 amount, void *material, f32 t,
 void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *pos, i32 count,
                                        f32 time, i16 a, i16 b, numtx_s *c);
 
-// FUNCTION: LEGOBATMAN 0x00417720
 void FUN_00417720(void) {
   f32 fraction;
   f32 length;
@@ -878,23 +819,16 @@ struct CableTargetWorld {
   i32 level;  // 0x12c
   i32 level2; // 0x130
 };
-// GLOBAL: LEGOBATMAN 0x0094176c
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
-// GLOBAL: LEGOBATMAN 0x00936e34
 extern i32 g_unk00936e34;
-// GLOBAL: LEGOBATMAN 0x009c5a04
 extern i32 g_unk009c5a04;
 struct AREADATA_s;
-// GLOBAL: LEGOBATMAN 0x009ca8d8
 extern AREADATA_s *g_unk009ca8d8;
-// GLOBAL: LEGOBATMAN 0x009364c4
 extern u16 id_SCARECROWPLANE;
 struct GravityLevel;
-// GLOBAL: LEGOBATMAN 0x009ca864
 extern GravityLevel *g_unk009ca864;
 
-// FUNCTION: LEGOBATMAN 0x00418550
 GameObject_s *FUN_00418550(GameObject_s *source, nuvec_s *position,
                            f32 radius) {
   f32 radius_squared = radius * radius;
@@ -968,7 +902,6 @@ GameObject_s *FUN_00418550(GameObject_s *source, nuvec_s *position,
   return (GameObject_s *)nearest;
 }
 
-// FUNCTION: LEGOBATMAN 0x00418860
 f32 CableUnkGet009c54a4(void) { return g_cableUnk009c54a4; }
 
 struct Unk418870Slot {
@@ -996,7 +929,6 @@ struct Unk418870World {
 };
 struct WORLDINFO_s;
 
-// FUNCTION: LEGOBATMAN 0x00418870
 Unk418870Slot *Unk_00418870(char *obj, i32 unused, f32 radius) {
   f32 r2 = radius * radius;
   Unk418870Slot *s = ((Unk418870World *)WORLD)->table->slots;
@@ -1016,18 +948,12 @@ Unk418870Slot *Unk_00418870(char *obj, i32 unused, f32 radius) {
   return result;
 }
 
-// FUNCTION: LEGOBATMAN 0x00418970
 f32 Unk_00418970(void) { return g_cableUnk009c54a0; }
 
-// GLOBAL: LEGOBATMAN 0x00936448
 extern u16 id_BATMOBILE;
-// GLOBAL: LEGOBATMAN 0x009364cc
 extern u16 id_JOKERCOPTER;
-// GLOBAL: LEGOBATMAN 0x00936504
 extern u16 id_BATCOPTER;
-// GLOBAL: LEGOBATMAN 0x009c61d4
 extern u32 g_unk009c61d4;
-// GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 
 #define CABLEUSING00418980(go)                                                 \
@@ -1042,7 +968,6 @@ extern i32 VehicleArea;
   (CABLEUSING00418980(go) && (*(u16 *)((char *)(go) + 0x15b0) == (a) ||        \
                               *(u16 *)((char *)(go) + 0x15b0) == (b)))
 
-// FUNCTION: LEGOBATMAN 0x00418980
 i32 FUN_00418980(i16 *ability) {
   switch (*ability) {
   case 0x1e9:

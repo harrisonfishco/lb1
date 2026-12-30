@@ -9,13 +9,11 @@
 #include "nutrig.h"
 #include "nuvec4.h"
 
-// FUNCTION: LEGOBATMAN 0x006903d0
 f32 NuVecMag(nuvec_s *v) {
   f32 sqr = v->x * v->x + v->y * v->y + v->z * v->z;
   return NuFsqrt(sqr);
 }
 
-// FUNCTION: LEGOBATMAN 0x00690410
 f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d) {
   nuvec_s dist;
   if (d) {
@@ -29,7 +27,6 @@ f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d) {
 #include <stddef.h>
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x006904d0
 f32 NuVecXZDist(NUVEC *v0, NUVEC *v1, NUVEC *d) {
   NUVEC dist;
 
@@ -47,7 +44,6 @@ f32 NuVecXZDist(NUVEC *v0, NUVEC *v1, NUVEC *d) {
 }
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00690570
 i32 NuLineLineIntersect(NUVEC *pnt0, NUVEC *v0, NUVEC *pnt1, NUVEC *v1, f32 *s,
                         f32 *t) {
   f32 *t_local = t;
@@ -100,7 +96,6 @@ void NuClipXPlane(NUVEC *out, NUVEC *point, NUVEC *direction, f32 *plane);
 void NuClipYPlane(NUVEC *out, NUVEC *point, NUVEC *direction, f32 *plane);
 void NuClipZPlane(NUVEC *out, NUVEC *point, NUVEC *direction, f32 *plane);
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00690740
 i32 BoundingBoxToLine(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix,
                       NUVEC *start, NUVEC *end, f32 expansion,
                       NUVEC *intersection) {
@@ -199,7 +194,6 @@ void NuClipYPlane(NUVEC *out, NUVEC *point, NUVEC *direction, f32 *plane);
 void NuClipZPlane(NUVEC *out, NUVEC *point, NUVEC *direction, f32 *plane);
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00690bc0
 extern "C" i32 NuVecCompareTolerance(NUVEC *a, NUVEC *b, f32 tolerance) {
   NUVEC diff;
   NuVecSub(&diff, a, b);
@@ -215,7 +209,6 @@ struct NUHALFVEC4 {
 
 i32 FUN_00689130(f32 f);
 
-// FUNCTION: LEGOBATMAN 0x00690c40
 void NuVec4ToNuHalfVec4(NUVEC4 *v, NUHALFVEC4 *out) {
   out->x = FUN_00689130(v->x);
   out->y = FUN_00689130(v->y);
@@ -224,7 +217,6 @@ void NuVec4ToNuHalfVec4(NUVEC4 *v, NUHALFVEC4 *out) {
 }
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00690c90
 void NuHalfVec4ToNuVec4(NUHALFVEC4 *v, NUVEC4 *out) {
   out->x = NuHalfToFloat(v->x);
   out->y = NuHalfToFloat(v->y);
@@ -238,7 +230,6 @@ void NuMtxVecToEulerXYZ(NUVEC *, NUVEC *, NUANG *, NUANG *, NUANG *);
 
 #include "./nutrig_unk.h"
 
-// FUNCTION: LEGOBATMAN 0x00690dc0
 void NuMtxVecToEulerXYZ(NUVEC *XVec, NUVEC *ZVec, NUANG *x, NUANG *y,
                         NUANG *z) {
   NUVEC XVec2;
@@ -254,7 +245,6 @@ void NuMtxVecToEulerXYZ(NUVEC *XVec, NUVEC *ZVec, NUANG *x, NUANG *y,
 }
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00690ee0
 void NuMtxGetEulerXYZ(NUMTX *matrix, NUANG *x, NUANG *y, NUANG *z) {
   NUVEC x_vector;
   NUVEC z_vector;
@@ -271,7 +261,6 @@ i32 NuAtan2D(f32 dx, f32 dy);
 typedef i32 NUANG;
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00690f40
 extern "C" void NuEulerXYZFromQuat(NUANG *x, NUANG *y, NUANG *z,
                                    NUQUAT *input) {
   NUQUAT q = *input;
@@ -305,7 +294,6 @@ i32 NuPtInPolyZY(NUVEC *pnt, NUVEC *t0, NUVEC *t1, NUVEC *t2);
 i32 NuPtInPolyYZ(NUVEC *pnt, NUVEC *t0, NUVEC *t1, NUVEC *t2);
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00691070
 i32 NuPtInPoly(NUVEC *pnt, NUVEC *t0, NUVEC *t1, NUVEC *t2, NUPLANE *plane) {
   union {
     f32 value;
@@ -360,7 +348,6 @@ void NuVecAdd(NUVEC *dst, const NUVEC *a, const NUVEC *b);
 
 f32 NuVecDistSqr(NUVEC *v0, NUVEC *v1, NUVEC *delta);
 
-// FUNCTION: LEGOBATMAN 0x00691210
 f32 NuLineSegToPointDistSqrEx(NUVEC *start, NUVEC *end, NUVEC *point,
                               NUVEC *closest) {
   NUVEC s_to_e;
@@ -395,13 +382,11 @@ f32 NuLineSegToPointDistSqrEx(NUVEC *start, NUVEC *end, NUVEC *point,
   return dist;
 }
 
-// FUNCTION: LEGOBATMAN 0x006913d0
 f32 Unk_006913d0(NUVEC *start, NUVEC *end, NUVEC *point) {
   return NuLineSegToPointDistSqrEx(start, end, point, NULL);
 }
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x006913f0
 f32 NuInfiniteLineToPointDistSqrEx(NUVEC *start, NUVEC *end, NUVEC *point,
                                    NUVEC *closest) {
   f32 length;
@@ -432,12 +417,10 @@ f32 NuInfiniteLineToPointDistSqrEx(NUVEC *start, NUVEC *end, NUVEC *point,
   return distance;
 }
 
-// FUNCTION: LEGOBATMAN 0x00691540
 f32 FUN_00691540(NUVEC *start, NUVEC *end, NUVEC *point) {
   return NuInfiniteLineToPointDistSqrEx(start, end, point, NULL);
 }
 
-// FUNCTION: LEGOBATMAN 0x00691560
 extern "C" f32 NuLineToLineDist(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d) {
   NUVEC offset;
   NUVEC first;
@@ -458,7 +441,6 @@ extern "C" f32 NuLineToLineDist(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d) {
 int NuFileWrite(int file, void *data, int size);
 extern "C" i32 nugraphFileLoadGraphOnlyToFile(nugraph_s *graph, i32 file);
 
-// FUNCTION: LEGOBATMAN 0x00691680
 extern "C" i32 nugraphFileSaveGraphOnly(nugraph_s *graph, char *filename) {
   i32 result = 0;
   i32 file = NuFileOpen(filename, 1);
@@ -472,7 +454,6 @@ extern "C" i32 nugraphFileSaveGraphOnly(nugraph_s *graph, char *filename) {
   return result;
 }
 
-// FUNCTION: LEGOBATMAN 0x006916d0
 extern "C" i32 nugraphFileLoadGraphOnly(nugraph_s *graph, char *filename) {
   i32 result = 0;
   i32 file = NuFileOpen(filename, 0);
@@ -484,7 +465,6 @@ extern "C" i32 nugraphFileLoadGraphOnly(nugraph_s *graph, char *filename) {
 }
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00691710
 f32 NuAtan2(f32 x, f32 y) {
   return (f32)(NuAtan2D(x, y) * 9.58738019107841e-5);
 }
@@ -493,7 +473,6 @@ i32 NuPlnLine(NUPLANE *plane, NUVEC *s, NUVEC *e, NUVEC *out);
 
 f32 NuLog10(f32 x);
 f32 NuExp10(f32 x);
-// FUNCTION: LEGOBATMAN 0x00691750
 f32 NuPow(f32 x, f32 y) {
   if (x == 0.0f) {
     return 0.0f;
@@ -502,7 +481,6 @@ f32 NuPow(f32 x, f32 y) {
 }
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00691790
 void NuMtxGetPerspectiveD3D(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear,
                             f32 *zFar) {
   f32 Q = mtx->m22;
@@ -515,7 +493,6 @@ void NuMtxGetPerspectiveD3D(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear,
 }
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00691820
 extern "C" void NuMtxGetPerspectivePS3(NUMTX *mtx, f32 *fovy, f32 *aspect,
                                        f32 *zNear, f32 *zFar) {
   f32 Q = mtx->m22;
@@ -530,7 +507,6 @@ extern "C" void NuMtxGetPerspectivePS3(NUMTX *mtx, f32 *fovy, f32 *aspect,
 }
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x006918c0
 extern "C" void NuMtxGetPerspectiveOGL(NUMTX *mtx, f32 *fovy, f32 *aspect,
                                        f32 *zNear, f32 *zFar) {
   f32 depth = mtx->m22;
@@ -543,7 +519,6 @@ extern "C" void NuMtxGetPerspectiveOGL(NUMTX *mtx, f32 *fovy, f32 *aspect,
 }
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00691950
 extern "C" void NuMtxGetPerspectiveBlend(NUMTX *mtx, f32 *fovy, f32 *aspect,
                                          f32 *zNear, f32 *zFar) {
   f32 Q = (mtx->m22 + 1.0f) * 0.5f;
@@ -556,7 +531,6 @@ extern "C" void NuMtxGetPerspectiveBlend(NUMTX *mtx, f32 *fovy, f32 *aspect,
 }
 
 // from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x006919f0
 extern "C" i32 NuPlnLine2(NUPLANE *plane, NUVEC *a, NUVEC *b, NUVEC *c,
                           NUVEC *start, NUVEC *end, NUVEC *out, f32 *distance,
                           f32 *fraction) {

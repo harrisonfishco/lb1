@@ -44,14 +44,12 @@ struct nuqthdr_s {
 
 extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
 
-// FUNCTION: LEGOBATMAN 0x006d4510
 static int ElOverlaps(nuqtdim_s *a, nuqtdim_s *b) {
   if (b->x0 < a->x1 && b->x1 > a->x0 && b->y1 < a->y0 && b->y0 > a->y1)
     return 1;
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d4560
 static i32 InsertData(nuqthdr_s *header, i32 index, void *item) {
   u8 *destination = header->entries[index].data;
   if (destination == NULL) {
@@ -82,7 +80,6 @@ static i32 InsertData(nuqthdr_s *header, i32 index, void *item) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d4620
 static void RemoveData(nuqthdr_s *header, char *data, i32 count) {
   char *source;
   char *destination;
@@ -97,7 +94,6 @@ static void RemoveData(nuqthdr_s *header, char *data, i32 count) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006d4650
 static i32 AddNode(nuqthdr_s *header, i32 child) {
   i32 index = 0;
   if (header->entry_count < header->entry_capacity) {
@@ -110,7 +106,6 @@ static i32 AddNode(nuqthdr_s *header, i32 child) {
   return index;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d46a0
 static i32 AddElementR(nuqthdr_s *header, i32 index, nuqtdim_s *bounds,
                        nuqtdim_s *item_bounds, void *item, i32 depth) {
   i32 result = 0;
@@ -192,7 +187,6 @@ static i32 AddElementR(nuqthdr_s *header, i32 index, nuqtdim_s *bounds,
   return result;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d4a70
 extern "C" void NuQTAddElement(nuqthdr_s *header, void *item, f32 x0, f32 x1,
                                f32 y0, f32 y1) {
   u16 root = 0;
@@ -209,7 +203,6 @@ extern "C" void NuQTAddElement(nuqthdr_s *header, void *item, f32 x0, f32 x1,
   AddElementR(header, root, &bounds, &item_bounds, item, header->field_34);
 }
 
-// FUNCTION: LEGOBATMAN 0x006d4ae0
 extern "C" i32 NuQTCreate(i32 entry_capacity, i32 data_capacity,
                           i32 element_size, i32 field_34, i32 field_30,
                           f32 field_04, f32 field_0c, f32 field_08,
@@ -244,7 +237,6 @@ extern "C" i32 NuQTCreate(i32 entry_capacity, i32 data_capacity,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d4b70
 static void NuQTUnfixAddress(nuqthdr_s *header) {
   unsigned int base = -(unsigned int)header;
   for (i32 index = 0; index < header->entry_count; ++index) {
@@ -255,7 +247,6 @@ static void NuQTUnfixAddress(nuqthdr_s *header) {
   header->data = header->data + base;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d4bb0
 static void NuQTFixAddress(nuqthdr_s *header) {
   unsigned int base = (unsigned int)header;
   header->entries = (nuqtentry_s *)((u8 *)header->entries + base);
@@ -266,7 +257,6 @@ static void NuQTFixAddress(nuqthdr_s *header) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006ddc00
 extern "C" i32 NuQTWrite(char *path, nuqthdr_s *header) {
   int file = NuFileOpen(path, 1);
   if (file != 0) {
@@ -282,7 +272,6 @@ extern "C" i32 NuQTWrite(char *path, nuqthdr_s *header) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e0e20
 extern "C" nuqthdr_s *NuQTRead(char *path, u8 **cursor, u8 **end) {
   nuqthdr_s *header = (nuqthdr_s *)(((unsigned int)*cursor + 15) & ~15u);
   *cursor = (u8 *)header;

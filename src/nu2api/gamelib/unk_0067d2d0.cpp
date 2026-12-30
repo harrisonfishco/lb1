@@ -7,40 +7,25 @@
 #include "../numath/nutrig_unk.h"
 #include "../numusic/debris_types.h"
 
-// GLOBAL: LEGOBATMAN 0x00969210
 i32 NuRainKey = -1;
-// GLOBAL: LEGOBATMAN 0x00969214
 i32 testrain = 1;
-// GLOBAL: LEGOBATMAN 0x00969218
 NUMTX NuRainOldCameraMtx = {123456.0f, 123456.0f, 123456.0f, 123456.0f,
                             123456.0f, 123456.0f, 123456.0f, 123456.0f,
                             123456.0f, 123456.0f, 123456.0f, 123456.0f,
                             123456.0f, 123456.0f, 123456.0f, 123456.0f};
-// GLOBAL: LEGOBATMAN 0x00969258
 f32 NuRainUVs[8] = {0.7265625f, 0.171875f, 0.75f,      0.20703125f,
                     0.75f,      0.171875f, 0.7734375f, 0.0087890625f};
-// GLOBAL: LEGOBATMAN 0x00ad3998
 i32 NuRainTwist = 0;
-// GLOBAL: LEGOBATMAN 0x00ad399c
 i32 NuRainYaw = 0;
-// GLOBAL: LEGOBATMAN 0x00ad39a0
 i32 NuRainTilt = 0;
-// GLOBAL: LEGOBATMAN 0x00ad39a4
 i32 NuRainPitch = 0;
-// GLOBAL: LEGOBATMAN 0x00ad39a8
 i32 NuRainInactive = 0;
-// GLOBAL: LEGOBATMAN 0x00ad39ac
 i32 NuRainWob = 0;
-// GLOBAL: LEGOBATMAN 0x00ad39b0
 f32 NuRainFall = 0.0f;
 
-// FUNCTION: LEGOBATMAN 0x0067d2d0
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x0067d2f0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0067d390
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0067d3a0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 i32 DebAlloc(void);
@@ -52,17 +37,12 @@ extern "C" int qrand(void);
 void NuTimeBarSlotBegin(i32 bar, i32 slot, i32 value);
 i32 NuTimeBarSlotEnd(i32 bar, i32 slot);
 
-// GLOBAL: LEGOBATMAN 0x0095dec0
 extern f32 g_debrisSetterF32;
-// GLOBAL: LEGOBATMAN 0x00a28cb8
 extern DEBRIS_INFO **debtab;
-// GLOBAL: LEGOBATMAN 0x00a28cc0
 extern DEBRISKEY *debkeydata;
-// GLOBAL: LEGOBATMAN 0x029f3d20
 extern "C" NUCAMERA global_camera;
 
 // from saga-pc nu2api/nurain.c
-// FUNCTION: LEGOBATMAN 0x0067d3c0
 void NuRainProcess(i32 paused) {
   NuTimeBarSlotBegin(0, 3, (i32) "cre");
   if (NuRainOldCameraMtx.m00 == 123456.0) {
@@ -206,7 +186,6 @@ done:
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nurain.c
-// FUNCTION: LEGOBATMAN 0x0067dbf0
 void NuRainSetTexture(f32 u0, f32 v0, f32 u1, f32 v1) {
   f32 left = u0 * 0.00390625;
   f32 right;
@@ -223,18 +202,14 @@ void NuRainSetTexture(f32 u0, f32 v0, f32 u1, f32 v1) {
   NuRainUVs[7] = (v1 - v0) * 0.00048828125;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067dc80
 void Unk_0067dc80(void) {}
 
-// FUNCTION: LEGOBATMAN 0x0067dc90
 void Unk_0067dc90(void) {}
 
-// FUNCTION: LEGOBATMAN 0x0067dca0
 void Unk_0067dca0(i32 unused) {}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nurain.c
-// FUNCTION: LEGOBATMAN 0x0067dcb0
 void NuRainSetFall(f32 fall) {
   if (fall < 0.0f) {
     NuRainFall = 0.0f;

@@ -35,33 +35,20 @@ __declspec(noinline) void GameCam_NewShake(GAMECAMERA_s *camera, float amount,
 extern i32 NuRndrSetSpecularLightPS(const NUVEC *direction,
                                     const NUVEC4 *intensity);
 
-// GLOBAL: LEGOBATMAN 0x029f1bdc
 extern NUVEC g_unk029f1bdc;
-// GLOBAL: LEGOBATMAN 0x029f1be8
 extern i32 g_unk029f1be8;
-// GLOBAL: LEGOBATMAN 0x029f1bec
 extern NUVEC4 g_unk029f1bec;
-// GLOBAL: LEGOBATMAN 0x029f1bfc
 extern i32 g_unk029f1bfc;
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 rate);
-// GLOBAL: LEGOBATMAN 0x0095f66c
 extern f32 GameCamShakeRadius;
-// GLOBAL: LEGOBATMAN 0x0095f670
 extern f32 GameCamShakeRetarget;
-// GLOBAL: LEGOBATMAN 0x0095f674
 extern f32 GameCamShakeDirSeek;
-// GLOBAL: LEGOBATMAN 0x0095f678
 extern f32 GameCamShakeOffsetSeek;
-// GLOBAL: LEGOBATMAN 0x0095f66c
 extern f32 GameCamShakeRadius;
-// GLOBAL: LEGOBATMAN 0x0095f670
 extern f32 GameCamShakeRetarget;
-// GLOBAL: LEGOBATMAN 0x0095f674
 extern f32 GameCamShakeDirSeek;
-// FUNCTION: LEGOBATMAN 0x005a1650
 static f32 NuFabs(f32 f);
 
-// FUNCTION: LEGOBATMAN 0x005a1670
 static void FUN_005a1670(const NUVEC *direction, const NUVEC4 *intensity) {
   if (direction != NULL) {
     g_unk029f1bdc = *direction;
@@ -78,27 +65,17 @@ static void FUN_005a1670(const NUVEC *direction, const NUVEC4 *intensity) {
   NuRndrSetSpecularLightPS(direction, intensity);
 }
 
-// GLOBAL: LEGOBATMAN 0x0095f630
 static i32 g_unk0095f630 = 10;
-// GLOBAL: LEGOBATMAN 0x0095f634
 static i32 g_unk0095f634 = 15;
-// GLOBAL: LEGOBATMAN 0x0095f638
 extern NUVEC PlayPlaneCorners[4];
-// GLOBAL: LEGOBATMAN 0x0095f668
 extern f32 PP_dist;
-// GLOBAL: LEGOBATMAN 0x0095f66c
 extern f32 GameCamShakeRadius;
-// GLOBAL: LEGOBATMAN 0x0095f670
 extern f32 GameCamShakeRetarget;
-// GLOBAL: LEGOBATMAN 0x0095f674
 extern f32 GameCamShakeDirSeek;
-// GLOBAL: LEGOBATMAN 0x0095f678
 extern f32 GameCamShakeOffsetSeek;
 
 struct GAMECAMERA_s;
-// FUNCTION: LEGOBATMAN 0x005a1700
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x005a1720
 void CamResetFloats_005a1720(GAMECAMERA_s *cam_) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
@@ -136,34 +113,21 @@ struct Unk5a1770World {
 f32 SeekValF(f32 current, f32 target, f32 step);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 i32 qrand(void);
-// GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
-// GLOBAL: LEGOBATMAN 0x00ab3960
 struct GameObject_s;
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOBATMAN 0x00a96094
 i32 (*g_unk00a96094)(GameObject_s *);
-// GLOBAL: LEGOBATMAN 0x0095f740
 extern u32 g_unk0095f740;
-// GLOBAL: LEGOBATMAN 0x0095f744
 extern u32 g_unk0095f744;
-// GLOBAL: LEGOBATMAN 0x0095f748
 extern u32 g_unk0095f748;
-// GLOBAL: LEGOBATMAN 0x0095f74c
 extern u32 g_unk0095f74c;
-// GLOBAL: LEGOBATMAN 0x00960894
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00ab399c
 extern f32 g_unk00ab399c[2];
-// GLOBAL: LEGOBATMAN 0x00869d58
 extern f32 g_unk00869d58;
-// GLOBAL: LEGOBATMAN 0x00851084
 extern f32 g_unk00851084;
 
-// FUNCTION: LEGOBATMAN 0x005a1770
 void CamPadSway_005a1770(GAMECAMERA_s *cam_) {
   GAMECAMERA_s *cam = (GAMECAMERA_s *)cam_;
   if (cam == 0) {
@@ -283,7 +247,6 @@ void CamPadSway_005a1770(GAMECAMERA_s *cam_) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/camera.cpp
-// FUNCTION: LEGOBATMAN 0x005a1db0
 static void MakePlayPlane(KEEP_SCREEN_PLANE *plane, NUVEC *a, NUVEC *b,
                           NUVEC *c, NUVEC *d) {
   NUVEC first_edge;
@@ -303,12 +266,9 @@ struct PlayCorner {
 };
 extern f32 PANEL3DMULX;
 extern f32 PANEL3DMULY;
-// GLOBAL: LEGOBATMAN 0x00a96374
 extern i32 PlayPlanesUseRenderMtx;
-// GLOBAL: LEGOBATMAN 0x00a96098
 KEEP_SCREEN_PLANE PlayPlane[6];
 
-// FUNCTION: LEGOBATMAN 0x005a1e30
 void MakePlayPlanes(GAMECAMERA_s *camera) {
   NUVEC ray;
   PlayCorner corners[4];
@@ -341,7 +301,6 @@ void MakePlayPlanes(GAMECAMERA_s *camera) {
                 &corners[3].far_point, &corners[2].far_point);
 }
 
-// FUNCTION: LEGOBATMAN 0x005a1fb0
 void GameCam_NewShake(GAMECAMERA_s *camera, float amount, float duration,
                       float speed) {
   if (camera == 0) {
@@ -352,7 +311,6 @@ void GameCam_NewShake(GAMECAMERA_s *camera, float amount, float duration,
   camera->shake_freq = speed;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a1fe0
 void GameCam_UpdateShake(GAMECAMERA_s *camera, f32 ambient_amount) {
   nuvec_s offset;
   f32 amount;

@@ -26,17 +26,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-// GLOBAL: LEGOBATMAN 0x00967a14
 i32 turret_gizmotype_id = -1;
-// GLOBAL: LEGOBATMAN 0x00967a18
 u8 g_unk00967a18 = 7; // turret file version
-// GLOBAL: LEGOBATMAN 0x00967a1c
 i32 g_unk00967a1c = 3640;
-// GLOBAL: LEGOBATMAN 0x00967a20
 f32 g_unk00967a20 = 0.2f;
-// GLOBAL: LEGOBATMAN 0x00967ad0
 u16 g_unk00967ad0 = 1024;
-// GLOBAL: LEGOBATMAN 0x00ad1fec
 char GizTurret_OutputNameBuf[36] = {0};
 
 typedef struct GIZTURRETSYS_s {
@@ -101,22 +95,17 @@ i32 BoltType_FindIDByName(char *name, struct BTWorld_s *world);
 void FUN_006921e0(numtx_s *m, i32 *a);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x0065f9d0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0065fa70
 static f32 NuCosApprox(i32 angle);
 
-// FUNCTION: LEGOBATMAN 0x0065fa80
 static void Unk_0065fa80(numtx_s *m, i32 x, i32 y) {
   i32 a[3];
   a[0] = x;
   a[1] = y;
   FUN_006921e0(m, a);
 }
-// FUNCTION: LEGOBATMAN 0x0065faa0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// FUNCTION: LEGOBATMAN 0x0065fac0
 static void GizTurret_ClearUnk0065fac0(GIZTURRET_s *turret) {
   if (turret == NULL)
     return;
@@ -143,7 +132,6 @@ static void GizTurret_ClearUnk0065fac0(GIZTURRET_s *turret) {
     turret->f120 = 1.75f;
 }
 
-// FUNCTION: LEGOBATMAN 0x0065fb80
 static void GizTurret_ReadAnimSetData(TURRETANIMOBJ *object, u8 version) {
   if (object == NULL || version <= 2)
     return;
@@ -159,7 +147,6 @@ static void GizTurret_ReadAnimSetData(TURRETANIMOBJ *object, u8 version) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0065fbc0
 i32 GizTurrets_Load(void *world_ptr, void *sys_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   GIZTURRETSYS_s *sys = (GIZTURRETSYS_s *)sys_ptr;
@@ -243,7 +230,6 @@ i32 GizTurrets_Load(void *world_ptr, void *sys_ptr) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0065ff20
 void GizTurrets_PostLoad(void *world, void *sys_ptr) {
   GIZTURRETSYS_s *sys = (GIZTURRETSYS_s *)sys_ptr;
   if (sys == NULL)
@@ -260,7 +246,6 @@ void GizTurrets_PostLoad(void *world, void *sys_ptr) {
 
 void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
 
-// FUNCTION: LEGOBATMAN 0x0065ff80
 void GizTurrets_AddLevelSfx(void *, void *system_ptr, i32 *sfx_ids,
                             i32 *sfx_count, i32 max_sfx) {
   GIZTURRETSYS_s *system = static_cast<GIZTURRETSYS_s *>(system_ptr);
@@ -280,7 +265,6 @@ void GizTurrets_AddLevelSfx(void *, void *system_ptr, i32 *sfx_ids,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00660030
 void *GizTurrets_ReserveBufferSpace(WORLDINFO_s *world) {
   GIZTURRETSYS_s *system = (GIZTURRETSYS_s *)GameBufferAlloc(
       &world->buffer_ptr, &world->buffer_end, sizeof(GIZTURRETSYS_s));
@@ -299,7 +283,6 @@ void *GizTurrets_ReserveBufferSpace(WORLDINFO_s *world) {
   return system;
 }
 
-// FUNCTION: LEGOBATMAN 0x006600f0
 void GizTurret_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo != NULL) {
     GIZTURRET_s *turret = (GIZTURRET_s *)gizmo->object;
@@ -313,7 +296,6 @@ void GizTurret_Activate(GIZMO *gizmo, i32 active) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00660150
 i32 GizTurret_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
   if (gizmo != NULL && gizmo->object != NULL) {
     GIZTURRET_s *turret = (GIZTURRET_s *)gizmo->object;
@@ -329,7 +311,6 @@ i32 GizTurret_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006601c0
 static void GizTurret_SetVisible(GIZTURRET_s *turret, i32 visible) {
   if (turret != NULL) {
     GameAnimSet_SetVisibility((GAMEANIMSET_s *)turret->parts, visible);
@@ -337,13 +318,11 @@ static void GizTurret_SetVisible(GIZTURRET_s *turret, i32 visible) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006601f0
 void GizTurret_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo != NULL)
     GizTurret_SetVisible((GIZTURRET_s *)gizmo->object, visible);
 }
 
-// FUNCTION: LEGOBATMAN 0x00660230
 nuvec_s *GizTurret_GetPos(GIZMO *gizmo) {
   if (gizmo != NULL && gizmo->object != NULL)
     return &((GIZTURRET_s *)gizmo->object)->position;
@@ -420,7 +399,6 @@ i32 GameAnimSet_GetAveragePos(GAMEANIMSET_s *set, nuvec_s *position, i32 a,
 void GameAnimSet_EvaluateState(GAMEANIMSET_s *set);
 numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
 
-// FUNCTION: LEGOBATMAN 0x00660250
 static void GizTurret_ResetState(TurretResetView *t, TurretResetWorld *world) {
   TurretResetObj *object;
   TurretResetObjData *data;
@@ -476,7 +454,6 @@ static void GizTurret_ResetState(TurretResetView *t, TurretResetWorld *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00660400
 void GizTurrets_Reset(TurretResetWorld *world, GIZTURRETSYS_s *system,
                       void *progress_pointer) {
   GIZTURRETPROGRESS *progress = (GIZTURRETPROGRESS *)progress_pointer;
@@ -508,7 +485,6 @@ void GizTurrets_Reset(TurretResetWorld *world, GIZTURRETSYS_s *system,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00660580
 char *GizTurret_FindTargetObject(void *unused, char *turret) {
   f32 best = 1e9f;
   nuvec_s v;
@@ -549,10 +525,8 @@ char *GizTurret_FindTargetObject(void *unused, char *turret) {
 }
 
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
-// GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 
-// FUNCTION: LEGOBATMAN 0x00660710
 void GizTurret_CalculateInterceptVector(nuvec_s *origin, numtx_s *matrix,
                                         nuvec_s *target, nuvec_s *velocity,
                                         f32 speed, nuvec_s *intercept_out,
@@ -616,24 +590,16 @@ void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
 i32 IsSfxLooping(i32 id);
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 a);
 
-// GLOBAL: LEGOBATMAN 0x0095f72c
 extern u32 g_unk0095f72c;
-// GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
-// GLOBAL: LEGOBATMAN 0x00aa0560
 extern u16 temp_xrot;
-// GLOBAL: LEGOBATMAN 0x00ab0568
 extern u16 temp_yrot;
-// GLOBAL: LEGOBATMAN 0x00ab3980
 struct GameObject_s;
 extern GameObject_s *player;
-// GLOBAL: LEGOBATMAN 0x00ab3984
 extern GameObject_s *player2;
-// GLOBAL: LEGOBATMAN 0x00ac9ccc
 extern i32 g_unk00ac9ccc;
 
 // from saga-pc legoapi/gizturret.cpp
-// FUNCTION: LEGOBATMAN 0x00660890
 void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {
   numtx_s fallback_draw;
   numtx_s fallback_base;
@@ -1038,7 +1004,6 @@ void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00661600
 i32 GizTurrets_UpdateHint(void *hint) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   GIZTURRETSYS_s *system = *(GIZTURRETSYS_s **)((char *)world + 0x47cc);
@@ -1062,7 +1027,6 @@ i32 GizTurrets_UpdateHint(void *hint) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006616b0
 static i32 GizTurretPointWithinBounds(GIZTURRET_s *turret, nuvec_s *position) {
   nuvec_s local;
   if (turret->flags108 & 1) {
@@ -1102,7 +1066,6 @@ struct TurretOpponentView {
   u8 opponent_type; // 0x12c
 };
 
-// FUNCTION: LEGOBATMAN 0x00661750
 void GizTurrets_OpponentSelection(GIZTURRETSYS_s *system, i32 goody_count,
                                   TurretApiObject **goodies, i32 baddy_count,
                                   TurretApiObject **baddies) {
@@ -1176,7 +1139,6 @@ void GizTurrets_OpponentSelection(GIZTURRETSYS_s *system, i32 goody_count,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00661940
 GIZTURRET_s *GizTurret_FindNearest(GIZTURRETSYS_s *system, nuvec_s *position,
                                    GameObject_s *, f32 *distance, i32) {
   if (system != NULL) {
@@ -1231,7 +1193,6 @@ struct Unk006619f0World {
 void GameAnimSet_DrawReflection(GAMEANIMSET_s *set, i32 axis, f32 offset,
                                 numtx_s *flag);
 
-// FUNCTION: LEGOBATMAN 0x006619f0
 void GizTurrets_Draw(Unk006619f0World *world, Unk006619f0Sys *sys) {
   if (sys != NULL) {
     Unk006619f0Turret *t = sys->turrets;
@@ -1247,7 +1208,6 @@ void GizTurrets_Draw(Unk006619f0World *world, Unk006619f0Sys *sys) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00661a70
 i32 GizTurrets_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world != NULL)
@@ -1255,7 +1215,6 @@ i32 GizTurrets_GetMaxGizmos(void *world_ptr) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00661a90
 void GizTurrets_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world,
                           void *sys_ptr) {
   GIZTURRETSYS_s *sys = (GIZTURRETSYS_s *)sys_ptr;
@@ -1267,12 +1226,10 @@ void GizTurrets_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00661af0
 char *GizTurret_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((GIZTURRET_s *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x00661b10
 i32 GizTurret_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
   GIZTURRET_s *turret = (GIZTURRET_s *)gizmo->object;
   switch (output) {
@@ -1292,7 +1249,6 @@ i32 GizTurret_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00661b60
 char *GizTurret_GetOutputName(GIZMO *gizmo, i32 output) {
   switch (output) {
   case 0:
@@ -1310,15 +1266,12 @@ char *GizTurret_GetOutputName(GIZMO *gizmo, i32 output) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x00661bb0
 i32 GizTurret_GetNumOutputs(GIZMO *gizmo) { return 3; }
 
-// FUNCTION: LEGOBATMAN 0x00661bc0
 void *GizTurrets_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(GIZTURRETPROGRESS));
 }
 
-// FUNCTION: LEGOBATMAN 0x00661be0
 void GizTurrets_ClearProgress(void *world, void *progress_ptr) {
   GIZTURRETPROGRESS *progress = (GIZTURRETPROGRESS *)progress_ptr;
   if (progress != NULL) {
@@ -1332,7 +1285,6 @@ void GizTurrets_ClearProgress(void *world, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00661c30
 GIZTURRET_s *GizTurret_FindByName(GIZTURRETSYS_s *system, char *name) {
   GIZTURRET_s *turret = 0;
   if (system != 0 && name != 0) {
@@ -1383,7 +1335,6 @@ struct TurretProgressView {
   u8 timers[64];
 };
 
-// FUNCTION: LEGOBATMAN 0x00661c80
 void GizTurrets_StoreProgress(void *world_ptr, void *data, void *progress_ptr) {
   TurretProgressView *progress = (TurretProgressView *)progress_ptr;
   TurretSysView *system = (TurretSysView *)data;
@@ -1457,11 +1408,9 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
 void Hint_SetComplete(i32 id);
 void NewBuzz(nupad_s *pad, f32 duration, i32 a);
 extern nuvec_s v010;
-// GLOBAL: LEGOBATMAN 0x00960d98
 extern i32 g_unk00960d98;
 extern GameObject_s *Player[8];
 
-// FUNCTION: LEGOBATMAN 0x00661d60
 i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position,
                    i32 player, i32 damage) {
   f32 judder;
@@ -1546,7 +1495,6 @@ struct TurretTargetObject {
 struct BTWorld_s;
 struct BoltTypeKw_s;
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
-// GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 
 struct bolt_s;
@@ -1555,7 +1503,6 @@ void Bolt_AddDeflectedBolt(bolt_s *bolt, nuvec_s *incoming, nuvec_s *normal,
 void GameCam_HitJudder(void);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 
-// FUNCTION: LEGOBATMAN 0x00662020
 i32 GizTurrets_BoltHitPlat(void *world, void *system_ptr, bolt_s *bolt_in,
                            u8 *hit_flags) {
   bolt_s *bolt = bolt_in;
@@ -1607,7 +1554,6 @@ i32 GizTurrets_BoltHitPlat(void *world, void *system_ptr, bolt_s *bolt_in,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006621a0
 GIZMO *GizTurrets_GetBestBoltTarget(TurretTargetSet *set, f32 *output_distance,
                                     nuvec_s *output_position,
                                     nuvec_s *output_velocity,
@@ -1730,7 +1676,6 @@ void Bolt_AddDeflectedBolt(bolt_s *bolt, nuvec_s *incoming, nuvec_s *normal,
 void GameCam_HitJudder(void);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 
-// FUNCTION: LEGOBATMAN 0x00662530
 i32 GizTurrets_BoltHit(void *world, GIZTURRETSYS_s *system,
                        GameObject_s *object, nuvec_s *points, i32 point_count,
                        f32 radius, nuvec_s *minimum, nuvec_s *maximum,
@@ -1827,7 +1772,6 @@ i32 GizTurrets_BoltHit(void *world, GIZTURRETSYS_s *system,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00662870
 i32 GizTurrets_TotalScore(TurretOwnerView *owner) {
   i32 sum = 0;
   TurretListView *l = owner->list;
@@ -1856,11 +1800,8 @@ i32 GizTurrets_Load(void *world, void *sys);
 void GizTurrets_AddLevelSfx(void *world, void *sys, i32 *sfx_ids,
                             i32 *sfx_count, i32 max_sfx);
 
-// FUNCTION: LEGOBATMAN 0x006628b0
 ADDGIZMOTYPE *GizTurrets_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x00967ad4
   static char *name = "GizTurret";
-  // GLOBAL: LEGOBATMAN 0x00ad2010
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;
@@ -1900,5 +1841,4 @@ ADDGIZMOTYPE *GizTurrets_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-// FUNCTION: LEGOBATMAN 0x00662a00
 void Unk_00662a00(void) {}

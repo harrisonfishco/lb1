@@ -135,98 +135,53 @@ struct FRAME_PAD {
   u8 analog_left_y; // 0x93
 };
 // The compiler's helper that constructs arrays (PC_CONTROL_SCREEN::text).
-// SYNTHETIC: LEGOBATMAN 0x004087a0 `vector ctor iterator'
 
 extern i16 tACCEPT;
 extern i16 g_unk009cd8c4;
-// GLOBAL: LEGOBATMAN 0x009cdb58
 extern i16 g_unk009cdb58;
-// GLOBAL: LEGOBATMAN 0x009cdb5c
 extern i16 g_unk009cdb5c;
-// GLOBAL: LEGOBATMAN 0x009cdb60
 extern i16 g_unk009cdb60;
-// GLOBAL: LEGOBATMAN 0x009cdb64
 extern i16 g_unk009cdb64;
-// GLOBAL: LEGOBATMAN 0x009cdb68
 extern i16 g_unk009cdb68;
-// GLOBAL: LEGOBATMAN 0x009cdb6c
 extern i16 g_unk009cdb6c;
-// GLOBAL: LEGOBATMAN 0x009cdb70
 extern i16 g_unk009cdb70;
-// GLOBAL: LEGOBATMAN 0x009cdb74
 extern i16 g_unk009cdb74;
-// GLOBAL: LEGOBATMAN 0x009cdb78
 extern i16 g_unk009cdb78;
-// GLOBAL: LEGOBATMAN 0x009cdb7c
 extern i16 g_unk009cdb7c;
-// GLOBAL: LEGOBATMAN 0x009cdb80
 extern i16 g_unk009cdb80;
-// GLOBAL: LEGOBATMAN 0x009cdb84
 extern i16 g_unk009cdb84;
-// GLOBAL: LEGOBATMAN 0x009cdb88
 extern i16 g_unk009cdb88;
-// GLOBAL: LEGOBATMAN 0x009cdb8c
 extern i16 g_unk009cdb8c;
-// GLOBAL: LEGOBATMAN 0x009cdb90
 extern i16 g_unk009cdb90;
-// GLOBAL: LEGOBATMAN 0x009cdb94
 extern i16 g_unk009cdb94;
-// GLOBAL: LEGOBATMAN 0x009cdb98
 extern i16 g_unk009cdb98;
-// GLOBAL: LEGOBATMAN 0x009cdb9c
 extern i16 g_unk009cdb9c;
-// GLOBAL: LEGOBATMAN 0x009cdba0
 extern i16 g_unk009cdba0;
-// GLOBAL: LEGOBATMAN 0x009cdba4
 extern i16 g_unk009cdba4;
-// GLOBAL: LEGOBATMAN 0x009cdba8
 extern i16 g_unk009cdba8;
-// GLOBAL: LEGOBATMAN 0x009cd8c8
 extern i16 g_unk009cd8c8;
-// GLOBAL: LEGOBATMAN 0x009cd8cc
 extern i16 g_unk009cd8cc;
-// GLOBAL: LEGOBATMAN 0x009cdbac
 extern i16 g_unk009cdbac;
-// GLOBAL: LEGOBATMAN 0x009cdbb0
 extern i16 g_unk009cdbb0;
-// GLOBAL: LEGOBATMAN 0x009cdbb4
 extern i16 g_unk009cdbb4;
-// GLOBAL: LEGOBATMAN 0x009cdbc0
 extern i16 g_unk009cdbc0;
-// GLOBAL: LEGOBATMAN 0x009cdbb8
 extern i16 g_unk009cdbb8;
-// GLOBAL: LEGOBATMAN 0x009cdbc4
 extern i16 g_unk009cdbc4;
-// GLOBAL: LEGOBATMAN 0x009cdbbc
 extern i16 g_unk009cdbbc;
-// GLOBAL: LEGOBATMAN 0x009cdbc8
 extern i16 g_unk009cdbc8;
-// GLOBAL: LEGOBATMAN 0x009cdbcc
 extern i16 g_unk009cdbcc;
-// GLOBAL: LEGOBATMAN 0x009cdbd0
 extern i16 g_unk009cdbd0;
-// GLOBAL: LEGOBATMAN 0x009cdbd4
 extern i16 g_unk009cdbd4;
-// GLOBAL: LEGOBATMAN 0x009cdbd8
 extern i16 g_unk009cdbd8;
-// GLOBAL: LEGOBATMAN 0x009cdbe0
 extern i16 g_unk009cdbe0;
-// GLOBAL: LEGOBATMAN 0x009cdbe4
 extern i16 g_unk009cdbe4;
-// GLOBAL: LEGOBATMAN 0x009cdbdc
 extern i16 g_unk009cdbdc;
-// GLOBAL: LEGOBATMAN 0x009cdbe8
 extern i16 g_unk009cdbe8;
-// GLOBAL: LEGOBATMAN 0x009cdbec
 extern i16 g_unk009cdbec;
-// GLOBAL: LEGOBATMAN 0x009cdbf0
 extern i16 g_unk009cdbf0;
-// GLOBAL: LEGOBATMAN 0x009cdbf4
 extern i16 g_unk009cdbf4;
-// GLOBAL: LEGOBATMAN 0x009cdbf8
 extern i16 g_unk009cdbf8;
 
-// GLOBAL: LEGOBATMAN 0x00934000
 i16 *PcControlTextIds[46] = {
     &tACCEPT,       &g_unk009cd8c4, &g_unk009cdb58, &g_unk009cdb5c,
     &g_unk009cdb60, &g_unk009cdb64, &g_unk009cdb68, &g_unk009cdb6c,
@@ -240,7 +195,6 @@ i16 *PcControlTextIds[46] = {
     &g_unk009cdbd8, &g_unk009cdbe0, &g_unk009cdbe4, &g_unk009cdbdc,
     &g_unk009cdbe8, &g_unk009cdbec, &g_unk009cdbf0, &g_unk009cdbf4,
     &g_unk009cdbf8};
-// GLOBAL: LEGOBATMAN 0x009340b8
 PC_CONTROL_ITEM g_unk009340b8[25] = {
     {0, 0, 7, 1},      {0, 1, 8, 2},   {0, 2, 9, 3},   {0, 3, 10, 4},
     {0, 12, 11, 0},    {0, 13, 12, 0}, {0, 14, 13, 0}, {0, 15, 14, 0},
@@ -249,77 +203,48 @@ PC_CONTROL_ITEM g_unk009340b8[25] = {
     {0, 10, 37, 0},    {0, 11, 38, 0}, {0, 9, 39, 0},  {2, 0, 22, 0},
     {4, 0, 3, 0},      {4, 0, 40, 0},  {4, 0, 0, 0},   {4, 0, 1, 0},
     {255, 255, 255, 0}};
-// GLOBAL: LEGOBATMAN 0x00934180
 PC_CONTROL_ITEM *PcControlRows[2] = {g_unk009340b8};
-// GLOBAL: LEGOBATMAN 0x00934230
 PC_CONTROL_SCREEN PcControlScreen;
-// GLOBAL: LEGOBATMAN 0x0093546c
 i32 g_unk0093546c = 1;
-// GLOBAL: LEGOBATMAN 0x0093547c
 i32 g_unk0093547c = 157286400;
-// GLOBAL: LEGOBATMAN 0x00935480
 i32 CHARACTERBUFFERSIZE = 41943040;
-// GLOBAL: LEGOBATMAN 0x0093555c
 char *g_unk0093555c[7] = {
     "GAME.DAT",     "HERO1.DAT",    "HERO2.DAT",    "HERO3.DAT",
     "VILLAIN1.DAT", "VILLAIN2.DAT", "VILLAIN3.DAT",
 };
-// GLOBAL: LEGOBATMAN 0x0094c0c8
 u8 g_unk0094c0c8 = 0;
-// GLOBAL: LEGOBATMAN 0x0094c0cc
 i32 g_unk0094c0cc = 0;
-// GLOBAL: LEGOBATMAN 0x009bd9e0
 const char *PcControlText[670] = {0};
-// GLOBAL: LEGOBATMAN 0x009be458
 extern "C" u32 PcControlButtons = 0;
-// GLOBAL: LEGOBATMAN 0x009be45c
 extern "C" i32 PcControlPulseAngle = 0;
-// GLOBAL: LEGOBATMAN 0x009be460
 extern "C" f32 PcControlRepeat[2] = {0};
-// GLOBAL: LEGOBATMAN 0x009be46c
 extern "C" u32 PcControlHeld[2] = {0};
-// GLOBAL: LEGOBATMAN 0x009be478
 extern "C" u32 PcControlPressed[2] = {0};
-// GLOBAL: LEGOBATMAN 0x009be48c
 i32 g_unk009be48c = 0;
-// GLOBAL: LEGOBATMAN 0x009be490
 char g_unk009be490[260] = {0};
-// GLOBAL: LEGOBATMAN 0x009be594
 i32 g_unk009be594 = 0;
-// GLOBAL: LEGOBATMAN 0x009be59c
 i32 g_unk009be59c = 0;
-// GLOBAL: LEGOBATMAN 0x009be5a0
 i32 g_unk009be5a0 = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00404330
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x004043f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // pcbatman.cpp: first object linked; 0x00401000..0x00408900 by link order.
 
-// SYNTHETIC: LEGOBATMAN 0x00404420 VuVec::VuVec(float, float, float, float)
-// SYNTHETIC: LEGOBATMAN 0x00404450 VuMtx::VuMtx
-// FUNCTION: LEGOBATMAN 0x004044f0
 static void NuPrim2DAddCLR(u32 c);
-// FUNCTION: LEGOBATMAN 0x00404580
 static void NuPrimPushCoordSystemInline(i32 cs);
-// FUNCTION: LEGOBATMAN 0x004045a0
 static void NuPrimPopCoordSystemInline(void);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOBATMAN 0x004045d0
 i32 PC_CONTROL_SCREEN::IsScreenActive(void) { return active; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOBATMAN 0x004045e0
 i32 PC_CONTROL_SCREEN::GetSavedPort(i32 player) { return saved_ports[player]; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOBATMAN 0x004045f0
 void PC_CONTROL_SCREEN::SetPlaySoundFn(void (*callback)(i32)) {
   play_sound = callback;
 }
@@ -327,7 +252,6 @@ void PC_CONTROL_SCREEN::SetPlaySoundFn(void (*callback)(i32)) {
 #define PC_CONTROL_FADE_OUT 3
 
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOBATMAN 0x00404600
 PC_CONTROL_SCREEN::PC_CONTROL_SCREEN() {
   fade = 0.0f;
   deadzone[3] = 32.0f;
@@ -357,10 +281,8 @@ extern "C" i32 NuMtlSetCurrentRenderPlane(i32 plane);
 numtl_s *NuMtlCreate(i32 count);
 void NuMtlUpdate(numtl_s *mtl);
 
-// FUNCTION: LEGOBATMAN 0x00404690
 void Unk_00404690(void) {}
 
-// FUNCTION: LEGOBATMAN 0x004046a0
 void PC_CONTROL_SCREEN::Register(PC_CONTROL_CONFIG *config, VARIPTR *,
                                  VARIPTR *) {
   PC_CONTROL_ITEM **list = config->rows;
@@ -393,7 +315,6 @@ void PC_CONTROL_SCREEN::Register(PC_CONTROL_CONFIG *config, VARIPTR *,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOBATMAN 0x004047d0
 void PC_CONTROL_SCREEN::BeginFadeOut(i32) { phase = PC_CONTROL_FADE_OUT; }
 
 extern "C" void PcInputResetMouseMotion();
@@ -404,7 +325,6 @@ extern "C" i32 PcInputMixConfigurationHash(i32 previous, i32 value);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOBATMAN 0x004047e0
 i32 PC_CONTROL_SCREEN::HashConfiguration(void) {
   i32 hash = PcInput_HashAuxiliaryBindings();
   hash = PcInputMixConfigurationHash(hash, (u32)keyboard_deadzone);
@@ -419,7 +339,6 @@ i32 PcInput_ScanForAnyInput(u32 excluded, u8 kinds, i32 *kind, i32 *value,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOBATMAN 0x004048a0
 i32 PC_CONTROL_SCREEN::WaitForRelease(void) {
   if (release_frames == 0) {
     return 1;
@@ -435,7 +354,6 @@ i32 PC_CONTROL_SCREEN::WaitForRelease(void) {
   return release_frames == 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00404910
 void PC_CONTROL_SCREEN::PlaySoundCallback(i32 sound_id) {
   if (play_sound != 0)
     play_sound(sound_id);
@@ -443,7 +361,6 @@ void PC_CONTROL_SCREEN::PlaySoundCallback(i32 sound_id) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOBATMAN 0x00404930
 void PC_CONTROL_SCREEN::ResetReleaseFrames(void) {
   release_frames = release_reset = 3;
   PcInputResetMouseMotion();
@@ -463,7 +380,6 @@ void PcInputSaveConfiguration(void);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOBATMAN 0x00404950
 void PC_CONTROL_SCREEN::SaveConfiguration(void) {
   i32 changed = 0;
   for (i32 i = 0; i < player_count; ++i) {
@@ -486,7 +402,6 @@ void PC_CONTROL_SCREEN::SaveConfiguration(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOBATMAN 0x00404a00
 u8 PC_CONTROL_SCREEN::PortAllowed(i32 player, i32 port,
                                   i32 allow_keyboard_sharing) {
   i32 keyboard_used = 0;
@@ -513,7 +428,6 @@ u8 PC_CONTROL_SCREEN::PortAllowed(i32 player, i32 port,
 extern "C" i32 PcInputBindingPresent(i32 port, i32 action, i32 auxiliary,
                                      i32 bank);
 
-// FUNCTION: LEGOBATMAN 0x00404ab0
 // from saga-pc legoapi/control_setup.cpp
 u8 PC_CONTROL_SCREEN::HasMissingBindings(void) {
   for (i32 player = 0; player < player_count; ++player) {
@@ -553,7 +467,6 @@ u8 PC_CONTROL_SCREEN::HasMissingBindings(void) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00404bb0
 i32 PC_CONTROL_SCREEN::ItemAllowsBinding(PC_CONTROL_ROW *row, i32 index,
                                          i32 device) {
   PC_CONTROL_ITEM *item = &row->items[index];
@@ -568,7 +481,6 @@ i32 PC_CONTROL_SCREEN::ItemAllowsBinding(PC_CONTROL_ROW *row, i32 index,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00404c10
 // does not compile yet: C2065: 'PC_CONTROL_ITEM_UNBOUND_PLAYER1' : undeclared
 // identifier from saga-pc legoapi/control_setup.cpp
 void PC_CONTROL_SCREEN::AdvanceSelection(PC_CONTROL_ROW *row) {
@@ -599,7 +511,6 @@ struct PcFontView {
   char pad1[0x1c];
   PcFontGlyph *glyphs;
 };
-// FUNCTION: LEGOBATMAN 0x00404c90
 extern "C" void PcControlFontScale(VUFNT *fontp, f32 width, f32 height, f32 *sx,
                                    f32 *sy) {
   if (!fontp) {
@@ -622,7 +533,6 @@ extern "C" void PcControlFontScale(VUFNT *fontp, f32 width, f32 height, f32 *sx,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOBATMAN 0x00404d30
 u32 PC_CONTROL_SCREEN::ScaleColour(f32 brightness, f32 alpha, u32 colour) {
   f32 a = (colour >> 24) * alpha;
   if (a > 255.0) {
@@ -646,7 +556,6 @@ u32 PC_CONTROL_SCREEN::ScaleColour(f32 brightness, f32 alpha, u32 colour) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOBATMAN 0x00404e90
 u32 PC_CONTROL_SCREEN::ScaleAlpha(f32 alpha, u32 colour) {
   f32 scaled = (colour >> 24) * alpha;
   if (scaled > 255.0) {
@@ -660,7 +569,6 @@ void FUN_006f5b20(u32 primitive_type, u32 vertex_format,
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
 
-// FUNCTION: LEGOBATMAN 0x00404f30
 void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height,
                                      f32 brightness, f32 alpha,
                                      f32 deadzone_value) {
@@ -723,7 +631,6 @@ void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height,
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
 
-// FUNCTION: LEGOBATMAN 0x00405430
 void PC_CONTROL_SCREEN::DrawBarMeter(f32 x, f32 y, f32 z, f32 width, f32 height,
                                      f32 brightness, f32 bars, f32 level) {
   f32 base = height * 0.5f;
@@ -766,7 +673,6 @@ void PC_CONTROL_SCREEN::DrawBarMeter(f32 x, f32 y, f32 z, f32 width, f32 height,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOBATMAN 0x004057c0
 void PC_CONTROL_SCREEN::ClearTextKeys(void) {
   for (i32 i = 0; i < 12; ++i) {
     text[i].key = 0;
@@ -775,7 +681,6 @@ void PC_CONTROL_SCREEN::ClearTextKeys(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOBATMAN 0x004057f0
 u32 PC_CONTROL_SCREEN::HashString(const char *string) {
   i32 count = NuStrLen(string);
   if (!count) {
@@ -811,7 +716,6 @@ void TextDecode(char *source, u8 *destination);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOBATMAN 0x004058c0
 void PC_CONTROL_SCREEN::QueueText(char *string, f32 x, f32 y, f32 z,
                                   i32 alignment, f32 sx, f32 sy, u32 colour,
                                   f32 brightness, f32 wrap, u32 key) {
@@ -855,7 +759,6 @@ void PC_CONTROL_SCREEN::QueueText(char *string, f32 x, f32 y, f32 z,
   text[index].wrap_width = wrap;
 }
 
-// FUNCTION: LEGOBATMAN 0x00405b10
 i32 PC_CONTROL_SCREEN::CountPlayerRows(PC_CONTROL_ROW *row) {
   i32 count = 0;
   PC_CONTROL_ITEM *item = row->items;
@@ -872,7 +775,6 @@ i32 PC_CONTROL_SCREEN::CountPlayerRows(PC_CONTROL_ROW *row) {
 }
 extern char **TTab;
 
-// FUNCTION: LEGOBATMAN 0x00405b60
 void PcControlRegister(PC_CONTROL_CONFIG *config, VARIPTR *buffer,
                        VARIPTR *end) {
   if (!config->rows) {
@@ -887,10 +789,8 @@ void PcControlRegister(PC_CONTROL_CONFIG *config, VARIPTR *buffer,
   PcControlScreen.Register(config, buffer, end);
 }
 
-// FUNCTION: LEGOBATMAN 0x00405c70
 i32 FUN_00405c70(void) { return PcControlScreen.active; }
 
-// FUNCTION: LEGOBATMAN 0x00405c80
 i32 PC_CtrlConfigGetPlayerPort(i32 player) {
   if (player < 0)
     return -1;
@@ -903,7 +803,6 @@ extern "C" i32 PcInput_GetValue_0051ff80();
 extern "C" i32 PcInputIsMouseDevice(i32 port);
 extern "C" i32 PcInputIsJoystickDevice(i32 port);
 
-// FUNCTION: LEGOBATMAN 0x00405ca0
 void PC_CONTROL_SCREEN::RefreshItems(void) {
   void *configuration = 0;
   for (i32 i = 0; i < 2; ++i) {
@@ -1036,7 +935,6 @@ extern "C" i32 PcInputAlternateDeadzone(i32 port);
 void PcInput_Call520220(i32 a, i32 b);
 void NuPadMapPlayerToPort(i32 player, i32 port);
 
-// FUNCTION: LEGOBATMAN 0x00406050
 i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
   i32 player = PcInput_GetCtrlStringPlayer();
   i32 device;
@@ -1512,7 +1410,6 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 extern "C" i32 PcControlWrapText(char *string, f32 max_width);
 
-// FUNCTION: LEGOBATMAN 0x00406f60
 f32 PC_CONTROL_SCREEN::DrawText(char *string, f32 x, f32 y, f32 z,
                                 i32 alignment, f32 sx, f32 sy, u32 colour,
                                 i32 mode, f32 wrap) {
@@ -1538,7 +1435,6 @@ f32 PC_CONTROL_SCREEN::DrawText(char *string, f32 x, f32 y, f32 z,
   return height;
 }
 
-// FUNCTION: LEGOBATMAN 0x00407130
 // from saga-pc legoapi/control_setup.cpp
 void PC_CONTROL_SCREEN::DrawQueuedText(f32 delta) {
   delta += delta;
@@ -1596,9 +1492,7 @@ extern void NuQFntPopPrintMode(void);
 extern void NuQFntPushCoordinateSystem(i32 mode);
 extern void NuQFntPopCoordinateSystem(void);
 void SetUnk00ad7470(i32 v);
-// GLOBAL: LEGOBATMAN 0x0099efe4
 extern f32 TextScaleX;
-// GLOBAL: LEGOBATMAN 0x0099efe8
 extern f32 TextScaleY;
 extern "C" char *PcInputDeviceName(i32 port);
 extern "C" void PcInputSetMouseField(i32 value);
@@ -1606,7 +1500,6 @@ extern "C" i32 PcInputCapturedPort(void);
 i32 PcInputForward5219d0(i32 a, i32 b, char *c, i32 d, i32 e, i32 f, i32 g,
                          char *h);
 
-// FUNCTION: LEGOBATMAN 0x00407430
 // from saga-pc legoapi/control_setup.cpp
 void PC_CONTROL_SCREEN::Draw(void) {
   u32 missing_colour = 0;
@@ -1910,13 +1803,11 @@ void PC_CONTROL_SCREEN::Draw(void) {
   TextScaleX = old_x;
   TextScaleY = old_y;
 }
-// FUNCTION: LEGOBATMAN 0x004084c0
 i32 PcControlUpdate(struct FRAME_PAD *first, struct FRAME_PAD *second,
                     f32 elapsed) {
   return PcControlScreen.Update(first, second, elapsed);
 }
 
-// FUNCTION: LEGOBATMAN 0x004084f0
 void PcControlDraw(void) { PcControlScreen.Draw(); }
 
 i32 NuPadGetPort(i32 i);
@@ -1925,7 +1816,6 @@ extern "C" i32 PcInputAlternateDeadzone(i32 port);
 extern "C" void PcInputSuppressKeyOne(u8 key);
 void PcInput_Call520220(i32 a, i32 b);
 extern "C" void PcInputResetMouseMotion(void);
-// FUNCTION: LEGOBATMAN 0x00408500
 void PC_CONTROL_SCREEN::Initialize(i32 count, i32 player, i32 resolve_bank,
                                    u8 is_drop_in) {
   if (!initialized || active) {
@@ -1980,7 +1870,6 @@ void PC_CONTROL_SCREEN::Initialize(i32 count, i32 player, i32 resolve_bank,
 
 static void Unk_004086f0(void);
 
-// FUNCTION: LEGOBATMAN 0x004086c0
 void PcControlInit(i32 a, i32 b, i32 c, u8 d) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
@@ -1989,5 +1878,4 @@ void PcControlInit(i32 a, i32 b, i32 c, u8 d) {
   PcControlScreen.Initialize(a, b, c, d);
 }
 
-// FUNCTION: LEGOBATMAN 0x004086f0
 static void Unk_004086f0(void) {}

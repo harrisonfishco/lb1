@@ -18,14 +18,10 @@
 #include <stddef.h>
 #include <string.h>
 
-// GLOBAL: LEGOBATMAN 0x0093e824
 f32 g_unk0093e824 = 5.76f;
-// GLOBAL: LEGOBATMAN 0x009c8fe4
 i32 giztorpmachine_gizmotype_id = 0;
-// GLOBAL: LEGOBATMAN 0x009c8fe8
 f32 g_unk009c8fe8 = g_unk0093e824 * 3.0;
 
-// FUNCTION: LEGOBATMAN 0x004916c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct GIZTORPMACHINE_s {
@@ -48,7 +44,6 @@ typedef struct GIZTORPMACHINESYS_s {
   f32 f8;                   // 0x08
 } GIZTORPMACHINESYS;
 
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
 extern "C" i32 EdFileReadInt(void);
@@ -58,7 +53,6 @@ extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" void EdFileReadNuVec(f32 *v);
 extern "C" u8 EdFileReadUnsignedChar(void);
 
-// FUNCTION: LEGOBATMAN 0x004916f0
 static i32 GizTorp_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   GIZTORPMACHINESYS *sys;
@@ -87,7 +81,6 @@ static i32 GizTorp_Load(void *world_ptr, void *unused) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00491810
 static void *GizTorps_ReserveBufferSpace(void *pointer) {
   WORLDINFO_s *world = (WORLDINFO_s *)pointer;
   world->giz_torp_machine_sys = NULL;
@@ -110,7 +103,6 @@ static void *GizTorps_ReserveBufferSpace(void *pointer) {
 }
 
 // from saga giztorpedo.cpp
-// FUNCTION: LEGOBATMAN 0x00491900
 static void GizTorp_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo != NULL) {
     GIZTORPMACHINE *machine = (GIZTORPMACHINE *)gizmo->object;
@@ -119,7 +111,6 @@ static void GizTorp_SetVisibility(GIZMO *gizmo, i32 visible) {
 }
 
 // from saga giztorpedo.cpp
-// FUNCTION: LEGOBATMAN 0x00491930
 static void GizTorp_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo != NULL) {
     GIZTORPMACHINE *machine = (GIZTORPMACHINE *)gizmo->object;
@@ -128,7 +119,6 @@ static void GizTorp_Activate(GIZMO *gizmo, i32 active) {
 }
 
 // from saga-pc legogame/lever.cpp (Lever_ActivateRev)
-// FUNCTION: LEGOBATMAN 0x00491960
 static i32 GizTorp_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
   if (gizmo != NULL && gizmo->object != NULL) {
     GIZTORPMACHINE *machine = (GIZTORPMACHINE *)gizmo->object;
@@ -148,7 +138,6 @@ struct Owner004919b0 {
   List004919b0 *list;
 };
 
-// FUNCTION: LEGOBATMAN 0x004919b0
 Entry004919b0 *GizTorpMachine_FindNearest(Owner004919b0 *owner, nuvec_s *pos,
                                           f32 *out_dist) {
   Entry004919b0 *best = NULL;
@@ -172,7 +161,6 @@ Entry004919b0 *GizTorpMachine_FindNearest(Owner004919b0 *owner, nuvec_s *pos,
 }
 
 // Batman's form of saga giztorpedo.cpp's GizTorp_Update
-// FUNCTION: LEGOBATMAN 0x00491a90
 // `t < 0.5f` / `t > 0.5f` (constant on the right) keep 0.5 as one dword in
 // st(0) for the whole loop; `0.5f > t` loads a qword 0.5 each time.
 static void GizTorp_Update(void *world_ptr, void *unused, f32 dt) {
@@ -189,17 +177,14 @@ static void GizTorp_Update(void *world_ptr, void *unused, f32 dt) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x009cabf4
 extern i32 editor_active;
 extern i32 Draw3DObject(WORLDINFO_s *world, i32 idx, nuvec_s *pos, u16 a, u16 b,
                         u16 c, f32 x, f32 y, f32 z, i32 d);
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering();
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
-// GLOBAL: LEGOBATMAN 0x00aca584
 extern i32 g_unk00aca584;
 
-// FUNCTION: LEGOBATMAN 0x00491b10
 static void GizTorp_Draw(void *world_ptr, void *unused, f32 elapsed) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   GIZTORPMACHINESYS *system;
@@ -242,7 +227,6 @@ static void GizTorp_Draw(void *world_ptr, void *unused, f32 elapsed) {
 }
 
 // from saga giztorpedo.cpp
-// FUNCTION: LEGOBATMAN 0x00491d70
 static i32 GizTorp_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   return world != NULL ? world->current_level->max_torpmachines : 0;
@@ -252,7 +236,6 @@ typedef struct GIZMOSYS_s GIZMOSYS;
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
 // Batman's form of saga giztorpedo.cpp's GizTorp_AddGizmos
-// FUNCTION: LEGOBATMAN 0x00491d90
 static void GizTorp_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *world_ptr,
                               void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -265,7 +248,6 @@ static void GizTorp_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *world_ptr,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00491e10
 static char *GizTorp_GetGizmoName(GIZMO *gizmo) {
   GIZTORPMACHINE *machine;
   if (gizmo != NULL && (machine = (GIZTORPMACHINE *)gizmo->object) != NULL)
@@ -273,26 +255,21 @@ static char *GizTorp_GetGizmoName(GIZMO *gizmo) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x00491e30
 static i32 GizTorp_GetOutput(GIZMO *gizmo, i32 a, i32 b) { return 0; }
 
 // from saga giztorpedo.cpp
-// FUNCTION: LEGOBATMAN 0x00491e40
 static char *GizTorp_GetOutputName(GIZMO *gizmo, i32 output_index) {
   return output_index == 0 ? "Ready" : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x00491e60
 static i32 GizTorp_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
-// FUNCTION: LEGOBATMAN 0x00491e70
 static void *GizTorpedo_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, 0x18);
 }
 
-// FUNCTION: LEGOBATMAN 0x00491e90
 static void GizTorpedo_ClearProgress(void *world, void *progress) {
   if (progress != NULL) {
     memset(progress, 0xff, 0xc);
@@ -305,7 +282,6 @@ typedef struct GIZTORPPROGRESS_s {
   u32 visible[3]; // 0x0c
 } GIZTORPPROGRESS;
 
-// FUNCTION: LEGOBATMAN 0x00491ec0
 static void GizTorpedo_StoreProgress(void *world, void *system_ptr,
                                      void *progress_ptr) {
   GIZTORPMACHINESYS *system = (GIZTORPMACHINESYS *)system_ptr;
@@ -327,7 +303,6 @@ static void GizTorpedo_StoreProgress(void *world, void *system_ptr,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00491f60
 static void GizTorpedoes_SetReset(void *world, void *system_ptr,
                                   void *progress_ptr) {
   GIZTORPMACHINESYS *system = (GIZTORPMACHINESYS *)system_ptr;
@@ -346,7 +321,6 @@ static i32 GizTorp_Load(void *world, void *unused);
 static void *GizTorps_ReserveBufferSpace(void *world);
 
 // saga giztorpedo.cpp's GizTorpMachine_RegisterGizmo with Batman's callbacks
-// FUNCTION: LEGOBATMAN 0x00491fd0
 ADDGIZMOTYPE *GizTorpMachine_RegisterGizmo(i32 type_id) {
   static ADDGIZMOTYPE addtype;
 

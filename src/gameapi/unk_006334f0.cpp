@@ -41,48 +41,27 @@ struct Unk0093e5a4;
 extern Unk0093e5a4 g_unk0093e5a4;
 
 struct Pk6352d0Obj;
-// GLOBAL: LEGOBATMAN 0x009652c4
 i32 pickup_gizmotype_id = -1;
-// GLOBAL: LEGOBATMAN 0x009652c8
 f32 g_unk009652c8 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x009652cc
 f32 AreaPickupScale = 1.0f;
-// GLOBAL: LEGOBATMAN 0x009652d0
 f32 AreaPickupGravity = -10.0f;
-// GLOBAL: LEGOBATMAN 0x009652d4
 i32 g_unk009652d4 = -1;
-// GLOBAL: LEGOBATMAN 0x009652d8
 i32 g_unk009652d8 = -1;
-// GLOBAL: LEGOBATMAN 0x009652dc
 i32 g_unk009652dc = -1;
-// GLOBAL: LEGOBATMAN 0x009652e4
 GIZMOPICKUPSYS_s *GizmoPickupSys = (GIZMOPICKUPSYS_s *)&g_unk0093e5a4;
-// GLOBAL: LEGOBATMAN 0x00965300
 char *GizmoPickup_OutputName = "Collected";
-// GLOBAL: LEGOBATMAN 0x00965314
 f32 g_unk00965314 = -0.005f;
-// GLOBAL: LEGOBATMAN 0x00acd9ac
 i32 (*g_unk00acd9ac)(void) = 0;
-// GLOBAL: LEGOBATMAN 0x00acd9b0
 void *g_unk00acd9b0 = 0;
-// GLOBAL: LEGOBATMAN 0x00acd9b4
 void *g_unk00acd9b4 = 0;
-// GLOBAL: LEGOBATMAN 0x00acd9c0
 i32 (*g_unk00acd9c0)(Pk6352d0Obj *, f32 *) = 0;
-// GLOBAL: LEGOBATMAN 0x00acd9c4
 f32 g_unk00acd9c4[2] = {0};
-// GLOBAL: LEGOBATMAN 0x00acd9cc
 i32 g_unk00acd9cc = 0;
-// FUNCTION: LEGOBATMAN 0x006334f0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00633590
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x006335a0
 static void NuVec4Copy(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x006335c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // from saga-pc legoapi/gizmopickups.cpp (PickupSetRotationX)
-// FUNCTION: LEGOBATMAN 0x006335e0
 static void PickupSetRotationX(f32 *matrix, i32 angle) {
   f32 cosine = NuCosApprox(angle);
   f32 sine = NuSinApprox(angle);
@@ -114,17 +93,12 @@ GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 struct GIZMOPICKUPSYS_s;
-// FUNCTION: LEGOBATMAN 0x00633670
 static void NuMtxSetRotationYInline(f32 *m, i32 a);
-// FUNCTION: LEGOBATMAN 0x00633710
 static void NuMtxRotateYInline(f32 *m, i32 a);
-// FUNCTION: LEGOBATMAN 0x006337e0
 static void NuMtxRotateZInline(f32 *m, i32 a);
 
-// FUNCTION: LEGOBATMAN 0x006338b0
 void Unk_006338b0(GIZMOPICKUPSYS_s *value) { GizmoPickupSys = value; }
 
-// FUNCTION: LEGOBATMAN 0x006338c0
 GIZMOPICKUPSYS_s *GetGizmoPickupSys() { return GizmoPickupSys; }
 
 struct PickV2 {
@@ -140,9 +114,7 @@ struct PickV {
   PickV1 *a;
   PickV2 *b;
 };
-// GLOBAL: LEGOBATMAN 0x00acd810
 extern i32 g_unk00acd810;
-// FUNCTION: LEGOBATMAN 0x006338d0
 i32 FUN_006338d0(PickV *o) {
   if (o->a->flags & 0x80000)
     return 1;
@@ -156,16 +128,11 @@ i32 FUN_006338d0(PickV *o) {
   return 0;
 }
 struct GameObject_s;
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[];
-// GLOBAL: LEGOBATMAN 0x00ab3984
 extern GameObject_s *player2;
-// GLOBAL: LEGOBATMAN 0x00ab0848
 extern f32 DrawBuildUpTime;
-// GLOBAL: LEGOBATMAN 0x009cb33c
 extern i32 netclient;
 struct nuvec_s;
-// GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 
 struct PickupValue00633910 {
@@ -174,7 +141,6 @@ struct PickupValue00633910 {
   char pad4[0x3c - 4];
 };
 struct Unk0093e348;
-// GLOBAL: LEGOBATMAN 0x0093e348
 extern Unk0093e348 g_unk0093e348[];
 void PlaySfx(char *name, nuvec_s *position);
 i32 qrand(void);
@@ -187,18 +153,14 @@ void FUN_0048d2c0(void *a, void *b, f32 c, f32 d, i32 e);
 void FUN_0048d870(void *a, void *b, f32 c, f32 d, i32 e);
 struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
-// GLOBAL: LEGOBATMAN 0x00ab084c
 extern i32 ChallengeMode;
-// GLOBAL: LEGOBATMAN 0x00aca57c
 extern i32 g_unk00aca57c;
-// GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 i32 Arcade_GetMode(u32 *flags);
 struct MISSIONSYS_s;
 struct MISSIONDATA_s;
 MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 
-// FUNCTION: LEGOBATMAN 0x00633910
 void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
                 nuvec_s *position, nuvec_s *direction, f32 unused,
                 i32 player_id, f32 speed, f32 lifetime, GameObject_s *owner,
@@ -339,7 +301,6 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
 
-// FUNCTION: LEGOBATMAN 0x00633e40
 static i32 FindPickupTypeIndex(u8 type_code) {
   i32 index;
   for (index = 0; index < GizmoPickupSys->count; ++index) {
@@ -351,7 +312,6 @@ static i32 FindPickupTypeIndex(u8 type_code) {
 }
 struct Unk_WorldInfo5220Entry;
 
-// FUNCTION: LEGOBATMAN 0x00633e70
 Unk_WorldInfo5220Entry *FUN_00633e70(WORLDINFO_s *world, nuvec_s *position,
                                      f32 *distance_squared) {
   if (0) {
@@ -403,12 +363,10 @@ struct nuhspecial_s;
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 f32 NuFmod(f32 a, f32 b);
 typedef struct MISSIONSYS_s MISSIONSYS;
-// GLOBAL: LEGOBATMAN 0x00acd7f8
 extern MISSIONSYS *MissionSys;
 i32 Missions_PickupsOff(MISSIONSYS_s *ms);
 
 // from saga-pc legoapi/gizmopickups.cpp (GizmoPickups_DrawList)
-// FUNCTION: LEGOBATMAN 0x00633ef0
 static void FUN_00633ef0(Unk_WorldInfo5220Entry *pickup, WORLDINFO_s *world,
                          i32 count) {
   i32 index;
@@ -527,7 +485,6 @@ static void FUN_00633ef0(Unk_WorldInfo5220Entry *pickup, WORLDINFO_s *world,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00634420
 void GizmoPickups_Draw(char *obj) {
   if (obj != 0) {
     if (CUTSTOPGAME == 0 ||
@@ -542,7 +499,6 @@ void GizmoPickups_Draw(char *obj) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00634480
 i32 GizmoPickups_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world != NULL)
@@ -550,7 +506,6 @@ i32 GizmoPickups_GetMaxGizmos(void *world_ptr) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006344a0
 void GizmoPickups_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
                             void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -561,29 +516,24 @@ void GizmoPickups_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00634500
 char *GizmoPickup_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((Unk_WorldInfo5220Entry *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x00634510
 i32 GizmoPickup_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
   return ((Unk_WorldInfo5220Entry *)gizmo->object)->collected;
 }
 
-// FUNCTION: LEGOBATMAN 0x00634530
 char *GizmoPickup_GetOutputName(GIZMO *gizmo, i32 output) {
   return GizmoPickup_OutputName;
 }
 
-// FUNCTION: LEGOBATMAN 0x00634540
 i32 GizmoPickup_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
 extern "C" void
 SuperCounter_ActivateGizmoPickup(GIZMO *gizmo, Unk_WorldInfo5220Entry *pickup);
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
-// FUNCTION: LEGOBATMAN 0x00634550
 void GizmoPickup_Activate(GIZMO *gizmo, i32 active) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   if (gizmo == NULL)
@@ -630,12 +580,10 @@ void GizmoPickup_Activate(GIZMO *gizmo, i32 active) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006346a0
 void *GizmoPickups_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(GIZMOPICKUPPROGRESS));
 }
 
-// FUNCTION: LEGOBATMAN 0x006346c0
 void GizmoPickups_ClearProgress(void *world, void *progress_ptr) {
   GIZMOPICKUPPROGRESS *progress = (GIZMOPICKUPPROGRESS *)progress_ptr;
   if (progress != NULL) {
@@ -646,7 +594,6 @@ void GizmoPickups_ClearProgress(void *world, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00634710
 void GizmoPickups_StoreProgress(void *world_ptr, void *unused,
                                 void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -688,16 +635,11 @@ struct Unk636d00Obj {
 };
 void GizmoPickups_Update(struct Unk636d00Obj *o, void *unused, f32 dt);
 
-// GLOBAL: LEGOBATMAN 0x00aca554
 extern AREADATA *ADataList;
-// GLOBAL: LEGOBATMAN 0x00aca560
 extern i32 AREACOUNT;
-// GLOBAL: LEGOBATMAN 0x00aca894
 extern LEVELDATA_s *LDataList;
-// GLOBAL: LEGOBATMAN 0x00aca578
 extern i32 BonusArea;
 
-// FUNCTION: LEGOBATMAN 0x006347e0
 static f32 GizmoPickupsAreaScaleUnk006347e0(i32 area) {
   if (area >= 0 && area < AREACOUNT) {
     u32 flags = ADataList[area].flags;
@@ -712,7 +654,6 @@ static f32 GizmoPickupsAreaScaleUnk006347e0(i32 area) {
   return 1.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x00634830
 static f32 GizmoPickupsAreaGravityUnk00634830(i32 area, i32 level) {
   if (area >= 0 && area < AREACOUNT) {
     u32 flags = ADataList[area].flags;
@@ -724,7 +665,6 @@ static f32 GizmoPickupsAreaGravityUnk00634830(i32 area, i32 level) {
   return -6.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x00634880
 // version is on the stack, area/dist in ecx/edx: version must be the first
 // parameter (last, it lands in eax). Mac inlines it; order of the other two
 // is unproven.
@@ -739,7 +679,6 @@ static void GizmoPickupsFixDrawDistanceUnk00634880(i32 version, i32 area,
     *dist = 100.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x006348e0
 void GizmoPickups_SetAreaGlobals(WORLDINFO_s *world) {
   if (world->p5220 != NULL) {
     AreaPickupScale = world->p5220->pickup_scale;
@@ -751,7 +690,6 @@ void GizmoPickups_SetAreaGlobals(WORLDINFO_s *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00634940
 void *GizmoPickups_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
@@ -798,7 +736,6 @@ void *GizmoPickups_ReserveBufferSpace(void *world_ptr) {
   return world->p5220;
 }
 
-// FUNCTION: LEGOBATMAN 0x00634af0
 void GizmoPickup_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo != NULL)
     ((Unk_WorldInfo5220Entry *)gizmo->object)->visible = visible != 0;
@@ -810,14 +747,10 @@ struct PICKUPLEVELLIST_s {
   u8 pad51[3];
 };
 
-// GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
-// GLOBAL: LEGOBATMAN 0x009f7a44
 extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
 struct SC_LEVELSAVE;
-// GLOBAL: LEGOBATMAN 0x00aca8fc
 extern SC_LEVELSAVE *g_unk00aca8fc;
-// GLOBAL: LEGOBATMAN 0x00aca594
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
 
@@ -844,7 +777,6 @@ struct SUPERCOUNTER;
 i32 SuperCounter_AnyCollected(struct SUPERCOUNTER *counter_,
                               WORLDINFO_s *world_);
 
-// FUNCTION: LEGOBATMAN 0x00634b20
 static void GizmoPickup_Init(WORLDINFO_s *world,
                              Unk_WorldInfo5220Entry *pickup) {
   pickup->type_index = FindPickupTypeIndex(pickup->type_code);
@@ -872,10 +804,8 @@ static void GizmoPickup_Init(WORLDINFO_s *world,
   pickup->f28 = 0.0f;
   pickup->state = (pickup->state & ~0x40) | 0x20;
 }
-// GLOBAL: LEGOBATMAN 0x00ab0898
 extern i32 SuperStory;
 
-// FUNCTION: LEGOBATMAN 0x00634c70
 // 2 instructions: type_index/type_d compare loads get edx/ecx swapped.
 void GizmoPickups_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   for (i32 i = 0; i < GizmoPickupSys->count; i++) {
@@ -942,7 +872,6 @@ void GizmoPickups_Reset(void *world_ptr, void *unused, void *progress_ptr) {
     memset(world->p5220->temp_list, 0, 0xb00);
 }
 
-// FUNCTION: LEGOBATMAN 0x00634ee0
 nuvec_s *GizmoPickup_GetPos(GIZMO *gizmo) {
   if (gizmo == NULL)
     return NULL;
@@ -957,7 +886,6 @@ extern "C" f32 EdFileReadFloat(void);
 extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 
-// FUNCTION: LEGOBATMAN 0x00634ef0
 i32 GizmoPickups_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world->p5220->count == 0) {
@@ -993,19 +921,12 @@ i32 GizmoPickups_Load(void *world_ptr, void *unused) {
   return 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x009652e0
 f32 g_unk009652e0 = 3.0f;
-// GLOBAL: LEGOBATMAN 0x00965304
 f32 HudCoinAdjustY = -0.006f;
-// GLOBAL: LEGOBATMAN 0x00965308
 f32 g_unk00965308 = 0.5f;
-// GLOBAL: LEGOBATMAN 0x0096530c
 f32 g_unk0096530c = 0.5f;
-// GLOBAL: LEGOBATMAN 0x00965310
 f32 g_unk00965310 = 0.05f;
-// GLOBAL: LEGOBATMAN 0x00965318
 i32 g_unk00965318[1] = {-1};
-// GLOBAL: LEGOBATMAN 0x0096531c
 i32 g_unk0096531c = -1;
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
@@ -1013,14 +934,12 @@ i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
 
 typedef void (*Pk635620Fn)(WORLDINFO_s *, Unk_WorldInfo5220Entry *, i32,
                            GameObject_s *, i32);
-// GLOBAL: LEGOBATMAN 0x00aca430
 extern i32 g_unk00aca430;
 void PlaySfx(char *name, nuvec_s *pos);
 struct GAMEPAD_s;
 i32 Techno_FindOperator(void *target, struct GAMEPAD_s **pad_,
                         GameObject_s **operator_object);
 
-// GLOBAL: LEGOBATMAN 0x00961104
 extern i32 blowup_gizmotype_id;
 extern char *g_unk00a957fc;
 extern char *g_unk00a95800;
@@ -1082,7 +1001,6 @@ struct Pk6352d0Obj {
   char pad115c[0x1278 - 0x115c];
   f32 powerup_time; // 0x1278
 };
-// GLOBAL: LEGOBATMAN 0x009652cc
 extern f32 AreaPickupScale;
 extern i32 (*g_unk00acd9c0)(Pk6352d0Obj *, f32 *);
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
@@ -1122,11 +1040,8 @@ void Text_MakeScore(u32 score, char *text);
 i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                       f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
                       nuhspecial_s *special, i32 rotate_order, f32 alpha);
-// GLOBAL: LEGOBATMAN 0x00ad7290
 extern f32 text3d_width;
-// GLOBAL: LEGOBATMAN 0x009631d4
 extern i32 g_unk009631d4;
-// GLOBAL: LEGOBATMAN 0x00acd9c4
 extern f32 g_unk00acd9c4[2];
 
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
@@ -1147,7 +1062,6 @@ struct Unk00636060Msg {
 };
 
 extern u32 g_unkab0880;
-// GLOBAL: LEGOBATMAN 0x00acd9cc
 extern i32 g_unk00acd9cc;
 i32 FUN_0048da20(char *world, i32 *o1, i32 *o2, i32 *o3, i32 *o4, i32 *o5,
                  i32 *o6, i32 *o7);
@@ -1235,11 +1149,8 @@ struct Unk636930Item {
   f32 timer;     // 0x28
 };
 struct Owner00652b90;
-// GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
-// GLOBAL: LEGOBATMAN 0x00967a14
 extern i32 turret_gizmotype_id;
-// GLOBAL: LEGOBATMAN 0x00960a3c
 extern i32 buildit_gizmotype_id;
 void SuperCounters_ResetProcessed(Owner00652b90 *o);
 SC_COUNTER *SuperCounter_FindFromNameAndLevel(char *name, WORLDINFO_s *world_,
@@ -1272,7 +1183,6 @@ struct Unk636930Type {
 extern numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 extern "C" f32 NuFsqrt(f32 f);
 
-// FUNCTION: LEGOBATMAN 0x00635020
 u32 GizmoPickups_TotalScore(void *world) {
   Unk_WorldInfo5220 *system = ((WORLDINFO_s *)world)->p5220;
   Unk_WorldInfo5220Entry *pickup = system->list;
@@ -1284,7 +1194,6 @@ u32 GizmoPickups_TotalScore(void *world) {
   return score;
 }
 
-// FUNCTION: LEGOBATMAN 0x00635070
 i32 GizmoPickup_NumberOfType(WORLDINFO_s *world, i32 type_index,
                              char type_code) {
   Unk_WorldInfo5220 *runtime = world->p5220;
@@ -1303,7 +1212,6 @@ i32 GizmoPickup_NumberOfType(WORLDINFO_s *world, i32 type_index,
   return count;
 }
 
-// FUNCTION: LEGOBATMAN 0x006350d0
 Unk_WorldInfo5220Entry *GizmoPickup_FindByName(WORLDINFO_s *world, char *name) {
   if (world != 0 && name != 0) {
     Unk_WorldInfo5220Entry *pickup = world->p5220->list;
@@ -1317,7 +1225,6 @@ Unk_WorldInfo5220Entry *GizmoPickup_FindByName(WORLDINFO_s *world, char *name) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00635130
 void GizmoPickup_TurnOnPickup(Unk_WorldInfo5220Entry *pickup, i32 on) {
   if (pickup != 0) {
     if (on != 0) {
@@ -1331,15 +1238,12 @@ void GizmoPickup_TurnOnPickup(Unk_WorldInfo5220Entry *pickup, i32 on) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00635150
 i32 GizmoPickup_BeenTurnedOn(Unk_WorldInfo5220Entry *pickup) {
   return pickup != 0 ? pickup->activated : 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00635170
 void GizmoPickups_PostLoad(void *a, void *b) {}
 
-// FUNCTION: LEGOBATMAN 0x00635180
 struct GRVPickup *GizmoPickup_InBox(Pk635180Area *area, i32 player, f32 *centre,
                                     f32 *half) {
   Pk635180Set *set = area->set;
@@ -1370,7 +1274,6 @@ struct GRVPickup *GizmoPickup_InBox(Pk635180Area *area, i32 player, f32 *centre,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006352d0
 static Unk_WorldInfo5220Entry *
 GizmoPickups_CollideList(Pk6352d0Obj *obj, Unk_WorldInfo5220Entry *pickups,
                          i32 count) {
@@ -1444,7 +1347,6 @@ GizmoPickups_CollideList(Pk6352d0Obj *obj, Unk_WorldInfo5220Entry *pickups,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00635620
 Unk_WorldInfo5220Entry *GizmoPickups_Collide(WORLDINFO_s *world,
                                              GameObject_s *object, i32 unused) {
   if (world == 0 || (*(u32 *)((u8 *)object + 0x1f8) & 0x40000) != 0)
@@ -1485,7 +1387,6 @@ Unk_WorldInfo5220Entry *GizmoPickups_Collide(WORLDINFO_s *world,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00635760
 void GameMsg_Draw_MiniKitDetector(MiniKitMsg *message, nuvec_s *position,
                                   f32 scale) {
   f32 excess = 1e9f;
@@ -1620,20 +1521,16 @@ struct GAMEMESSAGE_s {
   void (*end_fn)(GAMEMESSAGE_s *);
 };
 
-// GLOBAL: LEGOBATMAN 0x00a9580c
 extern char *LEGOASCII_BIGARROW;
 
-// GLOBAL: LEGOBATMAN 0x0095eb6c
 extern char *txt_UNKNOWN;
 
 void GameMsg_Draw_MiniKitDetector(struct MiniKitMsg *message,
                                   struct nuvec_s *position, f32 scale);
 
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
-// GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
 
-// FUNCTION: LEGOBATMAN 0x00635ab0
 void MiniKitDetector(nuvec_s *position) {
   ADDGAMEMSG message = AddGameMsg_Default;
   message.text = LEGOASCII_BIGARROW != NULL ? LEGOASCII_BIGARROW : txt_UNKNOWN;
@@ -1646,7 +1543,6 @@ void MiniKitDetector(nuvec_s *position) {
 }
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 
-// FUNCTION: LEGOBATMAN 0x00635b10
 void ScoreMultiplier_IncrementMultiplier(GameObject_s *object, i32 amount,
                                          i32 max, f32 time) {
   if (object != 0 && object->coin_packet != 0) {
@@ -1661,7 +1557,6 @@ void ScoreMultiplier_IncrementMultiplier(GameObject_s *object, i32 amount,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00635b70
 void ScoreMultiplier_DrawGameMessage(GameObject_s *object,
                                      GameObject_s *other) {
   char text[8];
@@ -1686,7 +1581,6 @@ void ScoreMultiplier_DrawGameMessage(GameObject_s *object,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00635c80
 void ResetCoinPacket(COINPACKET_s *packet) {
   if (packet != 0) {
     packet->scale = 1.0f;
@@ -1696,14 +1590,11 @@ void ResetCoinPacket(COINPACKET_s *packet) {
 }
 
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00960528
 extern i32 LEGOCONTEXT_SPECIALMOVE;
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 
-// FUNCTION: LEGOBATMAN 0x00635ca0
 void UpdateCoinPacket(COINPACKET_s *packet, i32 active, i32 player_index) {
   if (packet == 0)
     return;
@@ -1736,7 +1627,6 @@ void UpdateCoinPacket(COINPACKET_s *packet, i32 active, i32 player_index) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00635de0
 i32 CoinsGoToMainTotal() {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   if (world->area != 0 && (world->area->flags & 0x40) != 0)
@@ -1750,7 +1640,6 @@ i32 CoinsGoToMainTotal() {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00635e30
 void CoinTotal_Draw(i32 total, f32 y, f32 scale, i32 remember_positions,
                     f32 icon_phase, i32 red, i32 green, i32 blue) {
   char text[32];
@@ -1791,12 +1680,10 @@ void CoinTotal_Draw(i32 total, f32 y, f32 scale, i32 remember_positions,
 }
 
 // name is a pairing hint (Mac order): verify
-// FUNCTION: LEGOBATMAN 0x00636060
 void GameMsg_DrawAdjustNewPos_CoinToTotal(Unk00636060Msg *msg) {
   msg->x = g_unk00acd9c4[msg->index];
 }
 
-// FUNCTION: LEGOBATMAN 0x00636080
 void PartUpdate_Heart(Unk00636080Obj *o) {
   nuvec_s pos = o->pos;
   o->s13e = (u16)(i32)((f64)o->s13e + FRAMETIME * 16384.0);
@@ -1804,7 +1691,6 @@ void PartUpdate_Heart(Unk00636080Obj *o) {
   NuMtxTranslate((numtx_s *)o, &pos);
 }
 
-// FUNCTION: LEGOBATMAN 0x00636110
 void SetBonusCoinTarget(Obj00636110 *w) {
   u32 v;
   if ((w->cfg != 0 && (v = w->cfg->fb4) > 0) || (v = g_unk00acd9cc) != 0) {
@@ -1826,7 +1712,6 @@ void SetBonusCoinTarget(Obj00636110 *w) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006361a0
 i32 CanDrawCoins(u32 arg) {
   void *p = *(void **)(arg + 0x130);
   if ((p == 0 || (*(u32 *)((u8 *)p + 0x7c) & 0x140) == 0) && SuperStory == 0 &&
@@ -1837,7 +1722,6 @@ i32 CanDrawCoins(u32 arg) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00636200
 void SpecialMiniKits_Configure(MiniKitWorld *world, char *config) {
   MiniKit *cursor;
   MiniKitSys temporary;
@@ -1918,7 +1802,6 @@ void SpecialMiniKits_Configure(MiniKitWorld *world, char *config) {
   world->buf = (world->buf + sizeof(MiniKitSys) + 3U) & ~3U;
 }
 
-// FUNCTION: LEGOBATMAN 0x00636520
 void FUN_00636520(PlatWorld *world) {
   if (world->sys != NULL && ((u8 *)GizmoPickupSys)[0xb] != 0xff) {
     PlatEnt3c *e = world->sys->items;
@@ -1932,7 +1815,6 @@ void FUN_00636520(PlatWorld *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006365a0
 void SpecialMiniKits_Draw(MiniKitWorld *world) {
   MiniKit *item;
   nuvec_s scale;
@@ -2014,7 +1896,6 @@ void SpecialMiniKits_Draw(MiniKitWorld *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00636890
 void AddMiscPickups(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e) {
   if (b != 0) {
     AddPickups(type, 0, b, 0, pos, &v010, 5.0f, d, 1.0f, 2000000.0f, 0, e, 0);
@@ -2024,7 +1905,6 @@ void AddMiscPickups(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00636930
 static void FUN_00636930(Unk636d00Obj *world, Unk636930Item *pickup, i32 count,
                          i32 play_nearby) {
   i32 detectors;
@@ -2155,7 +2035,6 @@ static void FUN_00636930(Unk636d00Obj *world, Unk636930Item *pickup, i32 count,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00636d00
 void GizmoPickups_Update(Unk636d00Obj *o, void *unused, f32 dt) {
   if (o != 0) {
     FUN_00636930(o, (Unk636930Item *)o->sys->a, o->sys->c, 1);
@@ -2163,11 +2042,8 @@ void GizmoPickups_Update(Unk636d00Obj *o, void *unused, f32 dt) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00636d40
 ADDGIZMOTYPE *GizmoPickups_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x009653c0
   static char *name = "GizmoPickup";
-  // GLOBAL: LEGOBATMAN 0x00acd9d0
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;

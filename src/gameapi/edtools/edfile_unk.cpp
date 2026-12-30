@@ -13,26 +13,16 @@
 #include <stdio.h>
 #include <string.h>
 
-// GLOBAL: LEGOBATMAN 0x0095eab0
 i32 edfile_handle = -1;
-// GLOBAL: LEGOBATMAN 0x00a94788
 i32 edfile_buffer_pointer = 0;
-// GLOBAL: LEGOBATMAN 0x00a94790
 i32 edfile_lock[2] = {0};
-// GLOBAL: LEGOBATMAN 0x00a94798
 char edfile_buffer[0x1000] = {0};
-// GLOBAL: LEGOBATMAN 0x00a95798
 i32 g_unk00a95798 = 0;
-// GLOBAL: LEGOBATMAN 0x00a9579c
 static i32 edfile_media = 0;
-// GLOBAL: LEGOBATMAN 0x00a957a0
 static void *edfile_pakfile = 0;
-// GLOBAL: LEGOBATMAN 0x00a957a4
 i32 edfile_write_flag = 0;
-// GLOBAL: LEGOBATMAN 0x00a957a8
 i32 edfile_readwrongendianess = 0;
 
-// FUNCTION: LEGOBATMAN 0x0059cb30
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef i32 NUFILE;
@@ -45,19 +35,14 @@ i32 NuFilePakGetItem(void *pak, char *name);
 i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr,
                          i32 *size);
 
-// FUNCTION: LEGOBATMAN 0x0059cb50
 i32 Unk0059cb50(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x0059cb60
 void Unk0059cb60(void) {}
 
-// FUNCTION: LEGOBATMAN 0x0059cb70
 void SetUnk00a95798(i32 value) { g_unk00a95798 = value; }
 
-// FUNCTION: LEGOBATMAN 0x0059cb80
 i32 edmainQueryLocVec(void) { return g_unk00a95798; }
 
-// FUNCTION: LEGOBATMAN 0x0059cb90
 extern "C" void EdFileSwapEndianess16(void *data) {
   char *bytes;
   char tmp;
@@ -68,7 +53,6 @@ extern "C" void EdFileSwapEndianess16(void *data) {
   bytes[1] = tmp;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059cba0
 extern "C" void EdFileSwapEndianess32(void *data) {
   char *bytes;
   char tmp;
@@ -82,16 +66,12 @@ extern "C" void EdFileSwapEndianess32(void *data) {
   bytes[2] = tmp;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059cbc0
 extern "C" void EdFileSetReadWrongEndianess(i32 value) {}
 
-// FUNCTION: LEGOBATMAN 0x0059cbd0
 extern "C" void EdFileSetMedia(i32 media) { edfile_media = media; }
 
-// FUNCTION: LEGOBATMAN 0x0059cbe0
 extern "C" void EdFileSetPakFile(void *pak) { edfile_pakfile = pak; }
 
-// FUNCTION: LEGOBATMAN 0x0059cbf0
 extern "C" void EdFileResetBuffers(void) {
   memset(edfile_buffer, 0, sizeof(edfile_buffer));
   edfile_buffer_pointer = 0;
@@ -99,7 +79,6 @@ extern "C" void EdFileResetBuffers(void) {
   edfile_lock[0] = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059cc30
 extern "C" void EdFileFillBuffer(void) {
   if (edfile_handle != -1) {
     memset(edfile_buffer, 0, sizeof(edfile_buffer));
@@ -114,7 +93,6 @@ extern "C" void EdFileFillBuffer(void) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0059cc80
 extern "C" i32 EdFileOpen(char *filepath, i32 mode) {
   i32 item_handle;
   void *item;
@@ -163,7 +141,6 @@ extern "C" i32 EdFileOpen(char *filepath, i32 mode) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059cdb0
 extern "C" void EdFileFlushBuffer(void) {
   if (edfile_handle != -1 && edfile_buffer_pointer != 0) {
     switch (edfile_media) {
@@ -177,7 +154,6 @@ extern "C" void EdFileFlushBuffer(void) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0059cdf0
 extern "C" i32 EdFileClose(void) {
   edfile_pakfile = NULL;
   if (edfile_handle != -1) {
@@ -196,7 +172,6 @@ extern "C" i32 EdFileClose(void) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059ce50
 extern "C" void EdFileWrite(void *data, i32 len) {
   i32 to_write;
 
@@ -213,7 +188,6 @@ extern "C" void EdFileWrite(void *data, i32 len) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0059cee0
 extern "C" void EdFileWriteFloat(f32 value) {
   f32 data = value;
   if (edfile_readwrongendianess)
@@ -221,7 +195,6 @@ extern "C" void EdFileWriteFloat(f32 value) {
   EdFileWrite(&data, 4);
 }
 
-// FUNCTION: LEGOBATMAN 0x0059cf30
 extern "C" void EdFileWriteInt(i32 value) {
   i32 data = value;
   if (edfile_readwrongendianess)
@@ -229,7 +202,6 @@ extern "C" void EdFileWriteInt(i32 value) {
   EdFileWrite(&data, 4);
 }
 
-// FUNCTION: LEGOBATMAN 0x0059cf70
 extern "C" void EdFileWriteUnsignedInt(u32 value) {
   u32 data = value;
   if (edfile_readwrongendianess)
@@ -237,7 +209,6 @@ extern "C" void EdFileWriteUnsignedInt(u32 value) {
   EdFileWrite(&data, 4);
 }
 
-// FUNCTION: LEGOBATMAN 0x0059cfb0
 extern "C" void EdFileWriteShort(i16 value) {
   i16 data = value;
   if (edfile_readwrongendianess)
@@ -245,7 +216,6 @@ extern "C" void EdFileWriteShort(i16 value) {
   EdFileWrite(&data, 2);
 }
 
-// FUNCTION: LEGOBATMAN 0x0059cfe0
 extern "C" void EdFileWriteUnsignedShort(u16 value) {
   u16 data = value;
   if (edfile_readwrongendianess)
@@ -253,23 +223,18 @@ extern "C" void EdFileWriteUnsignedShort(u16 value) {
   EdFileWrite(&data, 2);
 }
 
-// FUNCTION: LEGOBATMAN 0x0059d010
 extern "C" void EdFileWriteChar(char value) { EdFileWrite(&value, 1); }
 
-// FUNCTION: LEGOBATMAN 0x0059d020
 extern "C" void EdFileWriteUnsignedChar(u8 value) { EdFileWrite(&value, 1); }
 
-// FUNCTION: LEGOBATMAN 0x0059d030
 extern "C" void EdFileWriteNuVec(nuvec_s *value) {
   EdFileWriteFloat(value->x);
   EdFileWriteFloat(value->y);
   EdFileWriteFloat(value->z);
 }
 
-// FUNCTION: LEGOBATMAN 0x0059d100
 extern "C" void EdFileWriteString(char *s) { EdFileWrite(s, strlen(s)); }
 
-// FUNCTION: LEGOBATMAN 0x0059d130
 extern "C" void EdFileWriteStringV(char *fmt, ...) {
   char buf[0x400];
   va_list args;
@@ -279,7 +244,6 @@ extern "C" void EdFileWriteStringV(char *fmt, ...) {
   EdFileWrite(buf, strlen(buf));
 }
 
-// FUNCTION: LEGOBATMAN 0x0059d1a0
 extern "C" void EdFileRead(void *buf, i32 len) {
   i32 to_read;
 
@@ -298,7 +262,6 @@ extern "C" void EdFileRead(void *buf, i32 len) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0059d250
 extern "C" void EdFileMovePointer(i32 len) {
   i32 to_move;
 
@@ -313,7 +276,6 @@ extern "C" void EdFileMovePointer(i32 len) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0059d2d0
 extern "C" f32 EdFileReadFloat(void) {
   f32 data;
 
@@ -323,7 +285,6 @@ extern "C" f32 EdFileReadFloat(void) {
   return data;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059d310
 extern "C" i32 EdFileReadInt(void) {
   i32 data;
 
@@ -333,7 +294,6 @@ extern "C" i32 EdFileReadInt(void) {
   return data;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059d350
 extern "C" u32 EdFileReadUnsignedInt(void) {
   u32 data;
 
@@ -343,7 +303,6 @@ extern "C" u32 EdFileReadUnsignedInt(void) {
   return data;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059d390
 extern "C" i16 EdFileReadShort(void) {
   i16 data;
 
@@ -353,7 +312,6 @@ extern "C" i16 EdFileReadShort(void) {
   return data;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059d3c0
 extern "C" u16 EdFileReadUnsignedShort(void) {
   u16 data;
 
@@ -363,7 +321,6 @@ extern "C" u16 EdFileReadUnsignedShort(void) {
   return data;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059d3f0
 extern "C" char EdFileReadChar(void) {
   char data;
 
@@ -371,7 +328,6 @@ extern "C" char EdFileReadChar(void) {
   return data;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059d410
 extern "C" u8 EdFileReadUnsignedChar(void) {
   u8 data;
 
@@ -379,14 +335,12 @@ extern "C" u8 EdFileReadUnsignedChar(void) {
   return data;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059d430
 extern "C" void EdFileReadNuVec(nuvec_s *out) {
   out->x = EdFileReadFloat();
   out->y = EdFileReadFloat();
   out->z = EdFileReadFloat();
 }
 
-// FUNCTION: LEGOBATMAN 0x0059d500
 extern "C" i32 EdFileWriteMemCard(char *filename, i32 size, void *data) {
   EdFileSetMedia(2);
   if (EdFileOpen(filename, 1)) {
@@ -396,7 +350,6 @@ extern "C" i32 EdFileWriteMemCard(char *filename, i32 size, void *data) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059d550
 extern "C" i32 EdFileReadMemCard(char *filename, i32 size, void *data) {
   EdFileSetMedia(2);
   if (!EdFileOpen(filename, 0))
@@ -405,7 +358,6 @@ extern "C" i32 EdFileReadMemCard(char *filename, i32 size, void *data) {
   return EdFileClose();
 }
 
-// FUNCTION: LEGOBATMAN 0x0059d590
 extern "C" i32 EdFileBackup(char *source, char *destination) {
   i64 remaining = NuFileSize(source);
   NUFILE output;
@@ -434,5 +386,4 @@ extern "C" i32 EdFileBackup(char *source, char *destination) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0059d670
 void Unk_0059d670(void) {}

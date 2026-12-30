@@ -36,7 +36,6 @@
 static double stereo_threshholds[]={0.0, .5, 1.0, 1.5, 2.5, 4.5, 8.5, 16.5, 9e10};
 static double stereo_threshholds_limited[]={0.0, .5, 1.0, 1.5, 2.0, 2.5, 4.5, 8.5, 9e10};
 
-// FUNCTION: LEGOBATMAN 0x00543f40
 vorbis_look_psy_global *_vp_global_look(vorbis_info *vi){
   codec_setup_info *ci=vi->codec_setup;
   vorbis_info_psy_global *gi=&ci->psy_g_param;
@@ -49,7 +48,6 @@ vorbis_look_psy_global *_vp_global_look(vorbis_info *vi){
   return(look);
 }
 
-// FUNCTION: LEGOBATMAN 0x00543f70
 void _vp_global_free(vorbis_look_psy_global *look){
   if(look){
     memset(look,0,sizeof(*look));
@@ -57,7 +55,6 @@ void _vp_global_free(vorbis_look_psy_global *look){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00543fa0
 void _vi_gpsy_free(vorbis_info_psy_global *i){
   if(i){
     memset(i,0,sizeof(*i));
@@ -65,7 +62,6 @@ void _vi_gpsy_free(vorbis_info_psy_global *i){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00543fd0
 void _vi_psy_free(vorbis_info_psy *i){
   if(i){
     memset(i,0,sizeof(*i));
@@ -73,27 +69,23 @@ void _vi_psy_free(vorbis_info_psy *i){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00544000
 static void min_curve(float *c,
 		       float *c2){
   int i;  
   for(i=0;i<EHMER_MAX;i++)if(c2[i]<c[i])c[i]=c2[i];
 }
-// FUNCTION: LEGOBATMAN 0x00544080
 static void max_curve(float *c,
 		       float *c2){
   int i;  
   for(i=0;i<EHMER_MAX;i++)if(c2[i]>c[i])c[i]=c2[i];
 }
 
-// FUNCTION: LEGOBATMAN 0x00544100
 static void attenuate_curve(float *c,float att){
   int i;
   for(i=0;i<EHMER_MAX;i++)
     c[i]+=att;
 }
 
-// FUNCTION: LEGOBATMAN 0x00544160
 static float ***setup_tone_curves(float curveatt_dB[P_BANDS],float binHz,int n,
 				  float center_boost, float center_decay_rate){
   int i,j,k,m;
@@ -275,7 +267,6 @@ static float ***setup_tone_curves(float curveatt_dB[P_BANDS],float binHz,int n,
   return(ret);
 }
 
-// FUNCTION: LEGOBATMAN 0x00544d50
 void _vp_psy_init(vorbis_look_psy *p,vorbis_info_psy *vi,
 		  vorbis_info_psy_global *gi,int n,long rate){
   long i,j,lo=-99,hi=1;
@@ -366,7 +357,6 @@ void _vp_psy_init(vorbis_look_psy *p,vorbis_info_psy *vi,
 #endif
 }
 
-// FUNCTION: LEGOBATMAN 0x005454e0
 void _vp_psy_clear(vorbis_look_psy *p){
   int i,j;
   if(p){
@@ -393,7 +383,6 @@ void _vp_psy_clear(vorbis_look_psy *p){
 }
 
 /* octave/(8*eighth_octave_lines) x scale and dB y scale */
-// FUNCTION: LEGOBATMAN 0x005455b0
 static void seed_curve(float *seed,
 		       const float **curves,
 		       float amp,
@@ -421,7 +410,6 @@ static void seed_curve(float *seed,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00545760
 static void seed_loop(vorbis_look_psy *p,
 		      const float ***curves,
 		      const float *f, 
@@ -459,7 +447,6 @@ static void seed_loop(vorbis_look_psy *p,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00545860
 static void seed_chase(float *seeds, int linesper, long n){
   long  *posstack=alloca(n*sizeof(*posstack));
   float *ampstack=alloca(n*sizeof(*ampstack));
@@ -518,7 +505,6 @@ static void seed_chase(float *seeds, int linesper, long n){
 
 /* bleaugh, this is more complicated than it needs to be */
 #include<stdio.h>
-// FUNCTION: LEGOBATMAN 0x00545a00
 static void max_seeds(vorbis_look_psy *p,
 		      float *seed,
 		      float *flr){
@@ -554,7 +540,6 @@ static void max_seeds(vorbis_look_psy *p,
   
 }
 
-// FUNCTION: LEGOBATMAN 0x00545b30
 static void bark_noise_hybridmp(int n,const long *b,
                                 const float *f,
                                 float *noise,
@@ -777,7 +762,6 @@ static float FLOOR1_fromdB_INV_LOOKUP[256]={
   1.20790F, 1.13419F, 1.06499F, 1.F
 };
 
-// FUNCTION: LEGOBATMAN 0x005466a0
 void _vp_remove_floor(vorbis_look_psy *p,
 		      float *mdct,
 		      int *codedflr,
@@ -797,7 +781,6 @@ void _vp_remove_floor(vorbis_look_psy *p,
     residue[i]=0.;
 }
 
-// FUNCTION: LEGOBATMAN 0x005467b0
 void _vp_noisemask(vorbis_look_psy *p,
 		   float *logmdct, 
 		   float *logmask){
@@ -846,7 +829,6 @@ void _vp_noisemask(vorbis_look_psy *p,
 
 }
 
-// FUNCTION: LEGOBATMAN 0x005469a0
 void _vp_tonemask(vorbis_look_psy *p,
 		  float *logfft,
 		  float *logmask,
@@ -872,7 +854,6 @@ void _vp_tonemask(vorbis_look_psy *p,
 
 }
 
-// FUNCTION: LEGOBATMAN 0x00546ae0
 void _vp_offset_and_mix(vorbis_look_psy *p,
 			float *noise,
 			float *tone,
@@ -931,7 +912,6 @@ void _vp_offset_and_mix(vorbis_look_psy *p,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00547060
 float _vp_ampmax_decay(float amp,vorbis_dsp_state *vd){
   vorbis_info *vi=vd->vi;
   codec_setup_info *ci=vi->codec_setup;
@@ -945,7 +925,6 @@ float _vp_ampmax_decay(float amp,vorbis_dsp_state *vd){
   return(amp);
 }
 
-// FUNCTION: LEGOBATMAN 0x005470c0
 static void couple_lossless(float A, float B, 
 			    float *qA, float *qB){
   int test1=fabs(*qA)>fabs(*qB);
@@ -976,7 +955,6 @@ static float hypot_lookup[32]={
   -0.159093, -0.175146, -0.192286, -0.210490, 
   -0.229718, -0.249913, -0.271001, -0.292893};
 
-// FUNCTION: LEGOBATMAN 0x00547180
 static void precomputed_couple_point(float premag,
 				     int floorA,int floorB,
 				     float *mag, float *ang){
@@ -997,7 +975,6 @@ static void precomputed_couple_point(float premag,
 
 /* doing the real circular magnitude calculation is audibly superior
    to (A+B)/sqrt(2) */
-// FUNCTION: LEGOBATMAN 0x005471f0
 static float dipole_hypot(float a, float b){
   if(a>0.){
     if(b>0.)return sqrt(a*a+b*b);
@@ -1008,7 +985,6 @@ static float dipole_hypot(float a, float b){
   if(-a>b)return -sqrt(a*a-b*b);
   return sqrt(b*b-a*a);
 }
-// FUNCTION: LEGOBATMAN 0x005472c0
 static float round_hypot(float a, float b){
   if(a>0.){
     if(b>0.)return sqrt(a*a+b*b);
@@ -1021,7 +997,6 @@ static float round_hypot(float a, float b){
 }
 
 /* revert to round hypot for now */
-// FUNCTION: LEGOBATMAN 0x00547380
 float **_vp_quantize_couple_memo(vorbis_block *vb,
 				 vorbis_info_psy_global *g,
 				 vorbis_look_psy *p,
@@ -1046,14 +1021,12 @@ float **_vp_quantize_couple_memo(vorbis_block *vb,
 }
 
 /* this is for per-channel noise normalization */
-// FUNCTION: LEGOBATMAN 0x00547510
 static int apsort(const void *a, const void *b){
   float f1=fabs(**(float**)a);
   float f2=fabs(**(float**)b);
   return (f1<f2)-(f1>f2);
 }
 
-// FUNCTION: LEGOBATMAN 0x00547560
 int **_vp_quantize_couple_sort(vorbis_block *vb,
 			       vorbis_look_psy *p,
 			       vorbis_info_mapping0 *vi,
@@ -1080,7 +1053,6 @@ int **_vp_quantize_couple_sort(vorbis_block *vb,
   return(NULL);
 }
 
-// FUNCTION: LEGOBATMAN 0x005476a0
 void _vp_noise_normalize_sort(vorbis_look_psy *p,
 			      float *magnitudes,int *sortedindex){
   int i,j,n=p->n;
@@ -1099,7 +1071,6 @@ void _vp_noise_normalize_sort(vorbis_look_psy *p,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00547750
 void _vp_noise_normalize(vorbis_look_psy *p,
 			 float *in,float *out,int *sortedindex){
   int flag=0,i,j=0,n=p->n;
@@ -1146,7 +1117,6 @@ void _vp_noise_normalize(vorbis_look_psy *p,
   
 }
 
-// FUNCTION: LEGOBATMAN 0x00547a40
 void _vp_couple(int blobno,
 		vorbis_info_psy_global *g,
 		vorbis_look_psy *p,
@@ -1243,7 +1213,6 @@ void _vp_couple(int blobno,
    by Aoyumi @ 2004/04/18
 */
 
-// FUNCTION: LEGOBATMAN 0x00547e90
 void hf_reduction(vorbis_info_psy_global *g,
                       vorbis_look_psy *p, 
                       vorbis_info_mapping0 *vi,

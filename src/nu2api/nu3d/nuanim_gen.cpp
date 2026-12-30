@@ -46,7 +46,6 @@ struct nuanimcurveset_s {
 
 int NuFileRead(int file, void *dst, int size);
 
-// FUNCTION: LEGOBATMAN 0x0070b190
 int NuAnimDataFindVersion(char *path) {
   unsigned int header[3] = {0};
   int file = NuFileOpen(path, 0);
@@ -58,7 +57,6 @@ int NuAnimDataFindVersion(char *path) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x0070b1f0
 NUANIMDATACHUNK *NuAnimDataChunkCreate(int curve_set_count) {
   NUANIMDATACHUNK *chunk = (NUANIMDATACHUNK *)NuMemAllocFn(
       sizeof(NUANIMDATACHUNK), SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp",
@@ -79,7 +77,6 @@ typedef struct nuanimdata_s {
   NUANIMDATACHUNK *chunk_data[1]; // 0x10
 } NUANIMDATA;
 
-// FUNCTION: LEGOBATMAN 0x0070b250
 NUANIMDATA *NuAnimDataCreate(int chunk_count) {
   unsigned int size = chunk_count * sizeof(void *) + 0x10;
   NUANIMDATA *animation = (NUANIMDATA *)NuMemAllocFn(
@@ -119,7 +116,6 @@ extern void *NuPtrBlockFix(void *block);
 
 void *FUN_00737650(u16 tag, Hdr00737650 **pp);
 
-// FUNCTION: LEGOBATMAN 0x007398c0
 void *FUN_007398c0(Hdr00737650 *block, int tag) {
   int fixed = 0;
   void *r = block;
@@ -137,7 +133,6 @@ void *FUN_007398c0(Hdr00737650 *block, int tag) {
   return r;
 }
 
-// FUNCTION: LEGOBATMAN 0x00737650
 void *FUN_00737650(u16 tag, Hdr00737650 **pp) {
   Hdr00737650 *p = *pp;
   u32 a = p->a;
@@ -160,7 +155,6 @@ void *FUN_00737650(u16 tag, Hdr00737650 **pp) {
 }
 #include "../nucore/numem.h"
 
-// FUNCTION: LEGOBATMAN 0x007376e0
 void *FUN_007376e0(void **data, VARIPTR *cursor) {
   void *source = *data;
   if (source == 0)
@@ -185,7 +179,6 @@ void *FUN_007376e0(void **data, VARIPTR *cursor) {
   return result;
 }
 
-// FUNCTION: LEGOBATMAN 0x0072c390
 AnimFixHdr0072c390 *FUN_0072c390(AnimFixHdr0072c390 *data, u32 delta,
                                  i32 external_delta, u32 flags) {
   AnimFixHdr0072c390 *anim;
@@ -268,7 +261,6 @@ i32 NuFileReadInt(int file);
 u8 NuFileReadUnsignedChar(int file);
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0072c4a0
 void *_NuAnimDataRead(int file) {
   char *name;
   i32 name_size;
@@ -362,7 +354,6 @@ void *_NuAnimDataRead(int file) {
   return animation;
 }
 
-// FUNCTION: LEGOBATMAN 0x0070b290
 NUANIMCURVESET *NuAnimCurveSetCreate(int curve_count) {
   NUANIMCURVESET *set = 0;
   if (curve_count != 0) {
@@ -383,7 +374,6 @@ NUANIMCURVESET *NuAnimCurveSetCreate(int curve_count) {
   return set;
 }
 
-// FUNCTION: LEGOBATMAN 0x0070b310
 void NuAnimCurveDestroy(NUANIMCURVE *curve) {
   if (curve->data != 0)
     NuMemFreeFn(curve->data, SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp",
@@ -395,7 +385,6 @@ void NuAnimCurveSetDestroy(NUANIMCURVESET *set, int destroy_curves);
 
 extern i64 NuFileOpenSize(i32 id);
 
-// FUNCTION: LEGOBATMAN 0x00737780
 void *FUN_00737780(i32 a, i32 b, i32 c, i32 *out) {
   u32 *cursor = (u32 *)b;
   u32 limit = (u32)c;
@@ -434,7 +423,6 @@ void *FUN_00737780(i32 a, i32 b, i32 c, i32 *out) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00737880
 void FUN_00737880(i32 a, i32 b, i32 c) {
   i32 v = 0;
   FUN_00737780(a, b, c, &v);
@@ -449,7 +437,6 @@ struct NuAnimData7378b0 {
 void NuAnimDataChunkDestroy(nuanimdatachunk_s *chunk);
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x007378b0
 void NuAnimDataDestroy(NuAnimData7378b0 *data) {
   for (i32 i = 0; i < data->chunk_count; ++i) {
     NuAnimDataChunkDestroy(data->chunks[i]);
@@ -459,7 +446,6 @@ void NuAnimDataDestroy(NuAnimData7378b0 *data) {
   }
   NuMemFreeFn(data, SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp", 0x515);
 }
-// FUNCTION: LEGOBATMAN 0x0072c750
 void NuAnimDataChunkDestroy(NUANIMDATACHUNK *chunk) {
   int destroy_curves = chunk->shared_data == 0;
 
@@ -484,7 +470,6 @@ void NuAnimDataChunkDestroy(NUANIMDATACHUNK *chunk) {
   NuMemFreeFn(chunk, SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp", 0x558);
 }
 
-// FUNCTION: LEGOBATMAN 0x0070b350
 void NuAnimCurveSetDestroy(NUANIMCURVESET *set, int destroy_curves) {
   if (set == 0)
     return;
@@ -504,16 +489,13 @@ void NuAnimCurveSetDestroy(NUANIMCURVESET *set, int destroy_curves) {
   NuMemFreeFn(set, SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp", 0x593);
 }
 
-// GLOBAL: LEGOBATMAN 0x029f3efc
 struct Unk0072e970Buf;
 struct Unk0072e970Obj;
 extern void (*JointProcAnimFn)(Unk0072e970Buf *, Unk0072e970Obj *, void *,
                                void *);
 
-// FUNCTION: LEGOBATMAN 0x0070b400
 i32 Unk_0070b400(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x0070b410
 void SetProceduralAnimationFn(void *function) {
   (*(void **)&JointProcAnimFn) = function;
 }
@@ -526,7 +508,6 @@ typedef struct nuanimbuff_s {
   unsigned char *joint_flags; // 0x0c
 } NUANIMBUFF;
 
-// GLOBAL: LEGOBATMAN 0x029f3ef8
 struct ANI3_BUFFER;
 
 extern "C" void *NuScratchAlloc32(int size);
@@ -566,7 +547,6 @@ struct AnimBuffAngles {
   } while (0)
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0070b420
 void NuAnimBuffProceduralAnimation(ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object,
                                    i32 override_count,
                                    NUHGOBJ_JOINT_OVERRIDE *overrides) {
@@ -625,7 +605,6 @@ void NuAnimBuffProceduralAnimation(ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0070b610
 ANI3_BUFFER *NuAnimBuffCreate(i32 max_joints, VARIPTR *buffer, VARIPTR) {
   ANI3_BUFFER *anim_buffer = (ANI3_BUFFER *)((buffer->addr + 15) & ~15u);
   buffer->addr = ((buffer->addr + 15) & ~15u) + sizeof(ANI3_BUFFER);
@@ -639,14 +618,12 @@ ANI3_BUFFER *NuAnimBuffCreate(i32 max_joints, VARIPTR *buffer, VARIPTR) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0070b660
 void NuAnimBuffInit(i32 max_joints, VARIPTR *buffer, VARIPTR end) {
   MaxAnimJoints = max_joints;
   globalbuffer =
       (ANI3_BUFFER *)((NUANIMBUFF *)NuAnimBuffCreate(max_joints, buffer, end));
 }
 
-// FUNCTION: LEGOBATMAN 0x0070b6c0
 void NuAnimBuffCreateScratch(NUANIMBUFF *buffer) {
   if (buffer == 0)
     return;
@@ -657,7 +634,6 @@ void NuAnimBuffCreateScratch(NUANIMBUFF *buffer) {
   buffer->joint_flags = (unsigned char *)NuScratchAlloc32(buffer->max_joints);
 }
 
-// FUNCTION: LEGOBATMAN 0x0070b710
 void NuAnimBuffDestroyScratch(NUANIMBUFF *buffer) {
   if (buffer == 0)
     return;
@@ -668,16 +644,12 @@ void NuAnimBuffDestroyScratch(NUANIMBUFF *buffer) {
   buffer->joint_flags = 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x029f3e02
 extern unsigned char ForceEulerToQuat;
 
-// GLOBAL: LEGOBATMAN 0x029f3f00
 extern int NumQuatPushes;
 
-// GLOBAL: LEGOBATMAN 0x029ee7a0
 extern unsigned char QuatPushes[4];
 
-// FUNCTION: LEGOBATMAN 0x0070b740
 void FUN_0070b740(u32 *a, u32 param, u32 unused) {
   u32 ver = *a;
   if ((ver & 0xffffff00) != 0x414e4900 || (ver & 1) != 0)
@@ -741,7 +713,6 @@ struct Unk029f3eecHook {
   void **data;
   i32 *joints;
 };
-// GLOBAL: LEGOBATMAN 0x029f3eec
 extern Unk029f3eecHook g_unk029f3eec;
 
 struct GScnEndFrameEntry {
@@ -782,7 +753,6 @@ struct SpecialEndView {
   SpecialEndDisplay *display_special;
 };
 
-// FUNCTION: LEGOBATMAN 0x0072c7f0
 f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special_) {
   SpecialEndView *special = (SpecialEndView *)special_;
   SpecialEndLegacy *legacy;
@@ -849,7 +819,6 @@ void *NuScratchAlloc128(i32 size);
 // The two equal arms after the failed allocation are a guess: they leave no
 // code, but without the second read of `scales` the callback loop swaps ebx and
 // esi. They may have been two error messages that this build drops.
-// FUNCTION: LEGOBATMAN 0x0072c870
 void FUN_0072c870(NUMTX *base, ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object,
                   NUMTX *matrices, Unk0072d000RootFn root_fn,
                   NUVEC *root_translation, void *root_data) {
@@ -1031,11 +1000,9 @@ void FUN_0072c870(NUMTX *base, ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object,
 void NuMtxMulRVU0(NUMTX *, NUMTX *, NUMTX *);
 
 void NuMtxScaleVU0(NUMTX *, NUVEC *);
-// GLOBAL: LEGOBATMAN 0x02a10c68
 extern NUVEC g_unk02a10c68[256];
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuAnimBuffEvaluate_3)
-// FUNCTION: LEGOBATMAN 0x0072d000
 void FUN_0072d000(ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object, NUMTX *matrices,
                   Unk0072d000RootFn root_fn, NUVEC *root_translation,
                   void *root_data) {
@@ -1190,7 +1157,6 @@ void FUN_0072d000(ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object, NUMTX *matrices,
   NuAnimBuffEvaluateCallback(NULL, NULL, NULL);
 }
 
-// FUNCTION: LEGOBATMAN 0x0070b840
 void NuAnimBuffEvaluateCallback(Unk0072d000JointFn callback, void **data,
                                 i32 *joints) {
   g_unk029f3eec.callback = callback;
@@ -1198,17 +1164,14 @@ void NuAnimBuffEvaluateCallback(Unk0072d000JointFn callback, void **data,
   g_unk029f3eec.joints = joints;
 }
 
-// FUNCTION: LEGOBATMAN 0x0070b860
 unsigned char NuAnimSetUseQuatsFlag(unsigned char enabled) {
   unsigned char previous = ForceEulerToQuat;
   ForceEulerToQuat = enabled;
   return previous;
 }
 
-// FUNCTION: LEGOBATMAN 0x0070b870
 unsigned char NuAnimGetUseQuatsFlag(void) { return ForceEulerToQuat; }
 
-// FUNCTION: LEGOBATMAN 0x0070b880
 unsigned char NuAnimPushSetUseQuatsFlag(unsigned char enabled) {
   unsigned char previous = ForceEulerToQuat;
   if (NumQuatPushes < 4) {
@@ -1219,7 +1182,6 @@ unsigned char NuAnimPushSetUseQuatsFlag(unsigned char enabled) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0070b8b0
 unsigned char NuAnimPopUseQuatsFlag(void) {
   if (NumQuatPushes != 0) {
     ForceEulerToQuat = QuatPushes[--NumQuatPushes];
@@ -1244,7 +1206,6 @@ struct AnimLODTable {
   void **lods;
 };
 
-// FUNCTION: LEGOBATMAN 0x0070b8d0
 void *_NuAnimGetAnimLOD(void *animation, i32 lod) {
   if (lod > 0 && animation != NULL) {
     u32 magic = *(u32 *)animation;
@@ -1268,7 +1229,6 @@ void *_NuAnimGetAnimLOD(void *animation, i32 lod) {
   return animation;
 }
 
-// FUNCTION: LEGOBATMAN 0x0070b930
 int NuAnimNumNodes(void *animation) {
   ANI3_ANIMHEADER *header = (ANI3_ANIMHEADER *)animation;
   if ((header->magic & 0xffffff00) == 0x414e4900)
@@ -1276,7 +1236,6 @@ int NuAnimNumNodes(void *animation) {
   return *(short *)((unsigned char *)animation + 4);
 }
 
-// FUNCTION: LEGOBATMAN 0x0070b950
 extern "C" float NuAnimEndFrame(void *animation_data) {
   ANI3_ANIMHEADER *animation = (ANI3_ANIMHEADER *)animation_data;
   if ((animation->magic & 0xffffff00) == 0x414e4900)
@@ -1300,7 +1259,6 @@ extern "C" float NuAnimEndFrame(void *animation_data) {
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 
-// FUNCTION: LEGOBATMAN 0x0070b990
 extern "C" float NuAnimEndFrameOld(void *animation_data) {
   ANI3_ANIMHEADER *animation = (ANI3_ANIMHEADER *)animation_data;
   if ((animation->magic & 0xffffff00) == 0x414e4900) {
@@ -1312,7 +1270,6 @@ extern "C" float NuAnimEndFrameOld(void *animation_data) {
   return *(float *)animation_data;
 }
 
-// FUNCTION: LEGOBATMAN 0x0070b9d0
 f32 NuGScnInstanceAnimEndFrame(nugscn_s *scene_,
                                nuinstanim_s *animation_instance_) {
   GScnEndFrameView *scene = (GScnEndFrameView *)scene_;
@@ -1336,7 +1293,6 @@ f32 NuGScnInstanceAnimEndFrame(nugscn_s *scene_,
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0070ba20
 i32 findrange(NUHGOBJ_EVAL *object, i32 first_joint) {
   i32 joint_count = object->joint_count;
   NUHGOBJ_EVAL_JOINT *joints = object->joints;
@@ -1367,7 +1323,6 @@ i32 findrange(NUHGOBJ_EVAL *object, i32 first_joint) {
 // chained stores, declaration order and later statements don't move it.
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0070ba70
 void CalcValue1648Get2Values(char *data, i32 quarter, i32 stride,
                              ANI3_SCALEMIN *scale_min, f32 *first,
                              f32 *second) {
@@ -1472,7 +1427,6 @@ f32 FUN_0070bf70(char *data, i32 quarter, i32 stride, f32 fraction,
    ((keys)[1] >> 12))
 
 // from saga-pc nu2api/nu3d_includes.cpp (CalcValue1648)
-// FUNCTION: LEGOBATMAN 0x0070bd00
 f32 CalcValue1648(char *data, i32 quarter, i32 stride, f32 fraction,
                   ANI3_SCALEMIN *scale_min) {
   u16 *keys;
@@ -1523,7 +1477,6 @@ f32 CalcValue1648(char *data, i32 quarter, i32 stride, f32 fraction,
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0070bf30
 static u32 ANI_GetKeyParts2(u8 *keys, u32 *blend_bits) {
   u32 v = *(u32 *)keys;
   *blend_bits = v >> 8;
@@ -1531,14 +1484,12 @@ static u32 ANI_GetKeyParts2(u8 *keys, u32 *blend_bits) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0070bf40
 static f32 ANI_GetBlend2(u32 bits, i32 sub_key) {
   return (f32)((bits >> (sub_key * 6)) & 0x3f) * 0.01587302f;
 }
 
 // A type 6 key (4 bytes: an 8-bit value plus four 6-bit blend weights) mixed
 // with the next key `stride` bytes on, at `quarter`/4 of the way.
-// FUNCTION: LEGOBATMAN 0x0070bf70
 f32 FUN_0070bf70(char *data, i32 quarter, i32 stride, f32 fraction,
                  ANI3_SCALEMIN *scale_min) {
   if (0) {
@@ -1569,7 +1520,6 @@ f32 FUN_0070bf70(char *data, i32 quarter, i32 stride, f32 fraction,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0070c110
 void FUN_0070c110(unsigned char *data, int quarter, int stride, float *scale,
                   float *out0, float *out1) {
   unsigned int word, bits, w2, ulo, uhi;
@@ -1594,25 +1544,19 @@ void FUN_0070c110(unsigned char *data, int quarter, int stride, float *scale,
     *out1 = (t3 * ((float)data[stride * 2] - hi) + hi) * scale[0] + scale[1];
   }
 }
-// GLOBAL: LEGOBATMAN 0x029f3e01
 extern u8 ForcePlayEndFrame;
-// GLOBAL: LEGOBATMAN 0x029f3e02
 extern u8 ForceEulerToQuat;
-// GLOBAL: LEGOBATMAN 0x00897c0c
 extern const u8 CurveGroupMasks[4];
-// GLOBAL: LEGOBATMAN 0x00897c10
 extern const u8 KeyStructSizes[16] = {3, 4, 4, 3, 4, 3, 4, 8, 4, 8, 4};
 
 void NuEulerToQuatUnk(NUQUAT *q, i32 ax, i32 ay, i32 az);
 void FUN_0070c110(unsigned char *data, int quarter, int stride, float *scale,
                   float *out0, float *out1);
-// GLOBAL: LEGOBATMAN 0x00969630
 extern "C" struct numtx_s vumtx_identity;
 
 // Quaternion joint player (saga-pc ANI_SimpleAni3PlayerV4Joint_EulerQuat with
 // the original's 6th argument, the object whose int at +0x168 is the joint
 // capacity; joints past the clip up to that capacity are reset).
-// FUNCTION: LEGOBATMAN 0x0070c240
 i32 FUN_0070c240(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
                  i32 joint_count, i32 first_joint, void *object) {
   u8 *node_flags = anim->node_flags;
@@ -1816,7 +1760,6 @@ i32 FUN_0070d900(struct ani3_playheader_s *anim, f32 frame, ANI3_BUFFER *buffer,
                  f32 blend, i32 joint_count, i32 first_joint, f32 *root,
                  void *object);
 
-// FUNCTION: LEGOBATMAN 0x0072d530
 void FUN_0072d530(ANI3_BUFFER *buffer, ANI3_PLAYHEADER *anim, f32 frame,
                   i32 blend_anim, f32 blend, i32 first_joint, void *object,
                   ANI3_JOINT *out) {
@@ -1867,7 +1810,6 @@ struct Unk0072d640Vals {
 void FUN_0072d640(struct Unk0072d640Anim *anim, i32 node, f32 frame,
                   numtx_s *matrix);
 
-// FUNCTION: LEGOBATMAN 0x00737910
 void NuAnimData2CalcMatrix(i32 a, i32 b, f32 c, i32 d) {
   FUN_0072d640((struct Unk0072d640Anim *)a, b, c, (numtx_s *)d);
 }
@@ -1951,9 +1893,7 @@ struct PrimMtl {
   u8 pad76[0x2c0 - 0x76];
   u16 version;
 };
-// GLOBAL: LEGOBATMAN 0x029f3f94
 static PrimMtl *g_unk029f3f94 = 0; // z-clear material
-// GLOBAL: LEGOBATMAN 0x029f3f98
 static PrimMtl *g_unk029f3f98 = 0; // alpha mask material
 struct Cam716b20 {
   int d[27];
@@ -2057,11 +1997,8 @@ void NuVisiInstTree(struct Unk7183e0Result *result, void *scene);
 void SetCameraUnk716b20(Cam716b20 *cam);
 extern i32 do_InstTree;
 Cam716b20 g_cam29f3d90 = {0};
-// GLOBAL: LEGOBATMAN 0x029f3fb8
 Cam716b20 *g_cam29f3fb8 = 0;
-// GLOBAL: LEGOBATMAN 0x009a6eb8
 i32 g_unk009a6eb8 = 1;
-// GLOBAL: LEGOBATMAN 0x029f3fac
 void *g_unk029f3fac = 0;
 
 // TCS layout, from saga-pc nu2api/nucore/nuanimdata.h
@@ -2073,7 +2010,6 @@ typedef struct state_anim_s { // size 0xc
 } STATE_ANIM;
 i32 StateAnimEvaluate2(STATE_ANIM *state, u8 *index, u8 *value, f32 frame);
 
-// FUNCTION: LEGOBATMAN 0x0072d640
 void FUN_0072d640(Unk0072d640Anim *anim, i32 node, f32 frame, numtx_s *matrix) {
   Unk0072d640Ang angles;
   u32 flags = anim->node_flags[node];
@@ -2173,19 +2109,15 @@ struct QFntLoadMtl {
 struct DLMtx;
 u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
 // from saga nu2api/nu3d/nu3d_includes.cpp
-// GLOBAL: LEGOBATMAN 0x029f1884
 static NUNATIVETEX **g_unk029f1884 = 0;
 struct ClipV3 {
   f32 x, y, z;
 };
 
-// GLOBAL: LEGOBATMAN 0x029e6514
 extern int nuspecial_nshadowlights;
 
-// GLOBAL: LEGOBATMAN 0x029ee850
 extern int nuspecial_shadowLightClipOverrides[4];
 
-// GLOBAL: LEGOBATMAN 0x029f1964
 extern int nuspecial_shadowLightHaveClipOverrides;
 
 struct nulight_s {
@@ -2197,10 +2129,8 @@ struct nulight_s {
   int shadow_active; // 0x12e0
 };
 
-// GLOBAL: LEGOBATMAN 0x029edc84
 extern nulight_s *nuspecial_shadowlights[4];
 
-// FUNCTION: LEGOBATMAN 0x00739910
 extern "C" i32 _NuSpecialClipTestShadowLights(ClipV3 *minimum, ClipV3 *maximum,
                                               i32 force) {
   i32 any = 0;
@@ -2271,13 +2201,10 @@ f32 NuQFntPrintLenW(vufnt_s *font_, u16 *str);
   } while (0)
 
 #define SetSpaceWidth739a50(font, width) (nuqfnt_space_width = (width))
-// GLOBAL: LEGOBATMAN 0x009a6dd0
 f32 qfnt_justify_squash = 1.0f;
-// GLOBAL: LEGOBATMAN 0x009a6dd4
 f32 qfnt_justify_stretch = 1.0f;
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuQFntPrintJustifiedRSW)
-// FUNCTION: LEGOBATMAN 0x00739a50
 f32 NuQFntPrintJustifiedRSW(void *stream, VUFNT *font, u16 *text, f32 x, f32 y,
                             f32 z, f32 sx, f32 sy, f32 width, f32 line_spacing,
                             u32 colour, NUMTX *matrix) {
@@ -2441,13 +2368,11 @@ f32 NuQFntPrintJustifiedRSW(void *stream, VUFNT *font, u16 *text, f32 x, f32 y,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00737930
 void NuQFntPrintCharWHook(void *, VUFNT *font, u16 *text, u32 flags) {
   NuQFntPrintCharW(font, text, flags);
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00737950
 void NuQFntPrintW(VUFNT *font, u16 *text) {
   if (font == NULL) {
     font = system_qfont;
@@ -2458,7 +2383,6 @@ void NuQFntPrintW(VUFNT *font, u16 *text) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00737980
 void NuQFntPrintU(VUFNT *font, char *text) {
   u16 encoded[1024];
   if (font == NULL) {
@@ -2470,14 +2394,12 @@ void NuQFntPrintU(VUFNT *font, char *text) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x007379f0
 void NuQFntPrintV(VUFNT *font, const char *fmt, va_list args) {
   char buf[0x400];
   vsprintf(buf, fmt, args);
   NuQFntPrintU(font, buf);
 }
 
-// FUNCTION: LEGOBATMAN 0x00737a50
 void NuQFntPrintEx(VUFNT *font, i32 x, i32 y, i32 alignment, const char *format,
                    ...) {
   char text[1024];
@@ -2528,7 +2450,6 @@ void NuQFntPrintEx(VUFNT *font, i32 x, i32 y, i32 alignment, const char *format,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00737b90
 void NuQFntPrint2dW(VUFNT *font, u16 *text) {
   if (g_unk029f3f40 < 16) {
     g_unk029edb20[g_unk029f3f40++] = NuQFntMode;
@@ -2540,7 +2461,6 @@ void NuQFntPrint2dW(VUFNT *font, u16 *text) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00737c00
 void NuQFntPrint2dU(VUFNT *font, char *text) {
   if (g_unk029f3f40 < 16) {
     g_unk029edb20[g_unk029f3f40++] = NuQFntMode;
@@ -2552,7 +2472,6 @@ void NuQFntPrint2dU(VUFNT *font, char *text) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00737c60
 void NuQFntPrint3DW(VUFNT *font, u16 *text) {
   if (g_unk029f3f40 < 16) {
     g_unk029edb20[g_unk029f3f40++] = NuQFntMode;
@@ -2566,7 +2485,6 @@ void NuQFntPrint3DW(VUFNT *font, u16 *text) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00737cd0
 void NuQFntPrint3DU(VUFNT *font, char *text) {
   if (g_unk029f3f40 < 16) {
     g_unk029edb20[g_unk029f3f40++] = NuQFntMode;
@@ -2585,7 +2503,6 @@ struct Unk0072e970Buf {
   u8 *joint_flags;
 };
 
-// FUNCTION: LEGOBATMAN 0x0070c860
 i32 FUN_0070c860(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
                  i32 joint_count, i32 first_joint, void *object) {
   i32 whole;
@@ -2706,7 +2623,6 @@ void VuQuatSlerpFast(NUQUAT *out, NUQUAT *a, NUQUAT *b, f32 blend);
 // Blend variant of the Quat3 player (saga-pc
 // ANI_SimpleAni3PlayerV4Joint_Blend_Quat3): the quaternion w comes from
 // sqrt(1 - x*x - y*y - z*z); sampled rotations are slerped onto the buffer.
-// FUNCTION: LEGOBATMAN 0x0070cbb0
 i32 FUN_0070cbb0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
                  f32 blend, i32 joint_count, i32 first_joint, f32 *root) {
   f32 inverse_blend = 1.0f - blend;
@@ -2900,7 +2816,6 @@ i32 FUN_0070cbb0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
 // ANI_SimpleAni3PlayerV4Joint_Blend_EulerQuat) with the original's extra
 // arguments: `root` is a whole joint (0x30 B) that receives the first joint's
 // sampled pose, and `object` holds the joint capacity at +0x168.
-// FUNCTION: LEGOBATMAN 0x0070d1e0
 i32 FUN_0070d1e0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
                  f32 blend, i32 joint_count, i32 first_joint, f32 *root,
                  void *object) {
@@ -3134,12 +3049,10 @@ void PCBuildLegacySkeletalJoint(DWA_CURVE_CELL *curves, i8 *formats,
                                 NUHGOBJ_JOINT_OVERRIDE *override,
                                 NUVEC *root_translation,
                                 NUVEC *locator_translation);
-// GLOBAL: LEGOBATMAN 0x029f3f58
 i32 ddmaxjoints = 0;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00737d30
 void NuHGobjEvalAnim2(NUHGOBJ_EVAL *object, ANI3_HEADER *animation, f32 time,
                       i32 override_count, NUHGOBJ_JOINT_OVERRIDE *overrides,
                       NUMTX *matrices) {
@@ -3147,7 +3060,6 @@ void NuHGobjEvalAnim2(NUHGOBJ_EVAL *object, ANI3_HEADER *animation, f32 time,
                        matrices, NULL, NULL);
 }
 
-// FUNCTION: LEGOBATMAN 0x00737d60
 void FUN_00737d60(i32 a, u32 *b, f32 c, i32 d, f32 e, f32 f, i32 g, i32 h,
                   i32 i) {
   if ((*b & 0xffffff00) == 0x414e4900) {
@@ -3159,7 +3071,6 @@ void FUN_00737d60(i32 a, u32 *b, f32 c, i32 d, f32 e, f32 f, i32 g, i32 h,
   AnimationDiagnosticNoOp();
 }
 
-// FUNCTION: LEGOBATMAN 0x0070d900
 i32 FUN_0070d900(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
                  f32 blend, i32 joint_count, i32 first_joint, f32 *root,
                  void *object) {
@@ -3298,7 +3209,6 @@ i32 FUN_0070d900(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0070dd40
 void ANI_Ani3ExtractAllNodeCurves(ANI3_PLAYHEADER *anim, f32 frame, f32 *values,
                                   i32 node, char *curve_mask) {
   i32 curve_count;
@@ -3413,7 +3323,6 @@ void ANI_Ani3ExtractAllNodeCurves(ANI3_PLAYHEADER *anim, f32 frame, f32 *values,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0070e060
 f32 *NuAnimCurveExtractAllNodeCurves_3(void *anim, i32 node, f32 frame,
                                        char *curve_mask) {
   f32 *values = ((GlobalBufView *)globalbuffer)->animation_values;
@@ -3423,7 +3332,6 @@ f32 *NuAnimCurveExtractAllNodeCurves_3(void *anim, i32 node, f32 frame,
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0070e0a0
 void NuAnimCurveSetApplyBlendToJoint2(NUANIM_LEGACY_SET *first,
                                       NUANIM_TIME2 *first_time,
                                       NUANIM_LEGACY_SET *second,
@@ -3582,7 +3490,6 @@ void NuAnimCurveSetApplyBlendToJoint2(NUANIM_LEGACY_SET *first,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0070e760
 void PCBuildLegacySkeletalJoint(DWA_CURVE_CELL *curves, i8 *formats,
                                 u8 node_flags, NUANIM_TIME2 *time,
                                 NUHGOBJ_EVAL_JOINT *joint, NUVEC *scale,
@@ -3735,7 +3642,6 @@ void PCBuildLegacySkeletalJoint(DWA_CURVE_CELL *curves, i8 *formats,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x0070ece0
 void NuAnimCurve2SetApplyToJoint(DWA_CURVE_CELL *curves, i8 *formats,
                                  u8 node_flags, NUANIM_TIME2 *time,
                                  NUHGOBJ_EVAL_JOINT *joint, NUVEC *scale,
@@ -3745,7 +3651,6 @@ void NuAnimCurve2SetApplyToJoint(DWA_CURVE_CELL *curves, i8 *formats,
                              parent_scale, matrix, joint_override, NULL, NULL);
 }
 
-// GLOBAL: LEGOBATMAN 0x029f3f04
 extern i32 special_debug;
 
 struct Unk0070ed20Special { // size 0x50
@@ -3772,7 +3677,6 @@ struct Unk0070ed20Scene {
 };
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuSpecialList)
-// FUNCTION: LEGOBATMAN 0x0070ed20
 void FUN_0070ed20(Unk0070ed20Scene *scene) {
   Unk0070ed20Special *special;
   Unk0070ed20Display *display_special;
@@ -3805,7 +3709,6 @@ void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
 void NuMtxSetRotateXYZUnk(numtx_s *m, struct CutAngVec3 *angles);
 void NuMtxPreScale(numtx_s *m, nuvec_s *s);
 extern u32 NuQFntMode;
-// GLOBAL: LEGOBATMAN 0x029f3f30
 extern VUFNT *system_qfont;
 struct nunativetex_s;
 i32 NuTexCreateNative(nunativetex_s *tex);
@@ -3815,7 +3718,6 @@ extern i32 g_unk029f189c;
 extern i32 g_unk029f45f4;
 struct NUMTL_PS;
 #include "nudisplaylist_unk.h"
-// GLOBAL: LEGOBATMAN 0x029f4018
 extern UnkAnimSceneList PCDisplaySceneList;
 void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
 struct MtlColourView;
@@ -3824,7 +3726,6 @@ void NuMtlSetShaderDesc(MtlColourView *mtl, MtlShaderDescBlob *src);
 
 void NuVpGetPosition2(f32 *x, f32 *y);
 
-// GLOBAL: LEGOBATMAN 0x029e3ae0
 extern NUVPCURRENT vpCurrent_29e3ae0;
 extern i32 PS2_REZ_W;
 extern i32 PS2_REZ_H;
@@ -3848,13 +3749,9 @@ void NuPrimFlushCount2(void);
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuQFntPrintCharW)
 
-// GLOBAL: LEGOBATMAN 0x009a6ea8
 extern i32 g_unk009a6ea8;
-// GLOBAL: LEGOBATMAN 0x02a11868
 extern NUMTX g_unk02a11868;
-// GLOBAL: LEGOBATMAN 0x02a118a8
 extern NUMTX g_unk02a118a8;
-// GLOBAL: LEGOBATMAN 0x009a6f10
 extern NUMTX g_unk009a6f10;
 
 extern "C" f32 NuVecNorm(NUVEC *out, NUVEC *input);
@@ -3900,9 +3797,7 @@ struct ScreenGrabBmpInfoHeader {
   u32 biClrImportant;
 };
 
-// GLOBAL: LEGOBATMAN 0x009a6eb0
 extern "C" i32 dump_state;
-// GLOBAL: LEGOBATMAN 0x029f3f9c
 extern i32 NuRndrDoingScreenGrab;
 
 float NuFmod(float a, float b);
@@ -3936,7 +3831,6 @@ struct OCTREE_STACK_ENTRY {
   NUVISIOCTREENODE *node;
   i32 next_child;
 };
-// GLOBAL: LEGOBATMAN 0x009a6eb4
 extern i32 OctreeDrawBounds;
 i32 FUN_00715be0(NUVEC *, NUVEC *, NUMTX *, f32, i32, f32 *);
 
@@ -3955,12 +3849,9 @@ struct Unk0072fd50Result {
   u32 pad24;
   u32 flags; // 0x28
 };
-// GLOBAL: LEGOBATMAN 0x029f3fa8
 extern i32 do_octree;
 
-// GLOBAL: LEGOBATMAN 0x009a6ecc
 extern f32 g_unk009a6ecc;
-// GLOBAL: LEGOBATMAN 0x009a7090
 extern NUMTX g_unk009a7090;
 
 struct Unk0072fd90Cam {
@@ -3976,7 +3867,6 @@ struct Unk0072fd90Cam {
   NUVEC scale;
 };
 
-// GLOBAL: LEGOBATMAN 0x02a11910
 extern f32 g_unk02a11910[16];
 
 struct Unk0072ffc0Occlusion {
@@ -4001,19 +3891,12 @@ void FUN_00715310();
 int Unk_ReturnZero_006edfd0(void);
 i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
 void FUN_006eb340(void);
-// GLOBAL: LEGOBATMAN 0x009a6f90
 extern NUMTX g_unk009a6f90;
-// GLOBAL: LEGOBATMAN 0x009a7010
 extern numtx_s vpc_sci_mtx;
-// GLOBAL: LEGOBATMAN 0x009a7050
 extern numtx_s vpc_vport_mtx;
-// GLOBAL: LEGOBATMAN 0x009a70d0
 extern NUMTX g_unk009a70d0;
-// GLOBAL: LEGOBATMAN 0x009a7110
 extern NUMTX g_unk009a7110;
-// GLOBAL: LEGOBATMAN 0x009a7150
 extern NUMTX g_unk009a7150;
-// GLOBAL: LEGOBATMAN 0x029f19d8
 extern NUMTX NuCameraScalingTemplate;
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 typedef struct nucamerareflect_s { // size 0x84
@@ -4021,30 +3904,18 @@ typedef struct nucamerareflect_s { // size 0x84
   NUMTX mtx;                       // 0x04
   u32 unknown_44[16];              // 0x44
 } NUCAMERAREFLECT;
-// GLOBAL: LEGOBATMAN 0x029f3390
 extern nucamerareflect_s global_reflect;
-// GLOBAL: LEGOBATMAN 0x029f3fb0
 extern i32 g_unk029f3fb0;
-// GLOBAL: LEGOBATMAN 0x029f3fbc
 extern i32 g_unk029f3fbc;
-// GLOBAL: LEGOBATMAN 0x029f3fc0
 extern i32 g_unk029f3fc0;
-// GLOBAL: LEGOBATMAN 0x029e640c
 extern f32 zx;
-// GLOBAL: LEGOBATMAN 0x029e3c6c
 extern f32 g_unk029e3c6c;
-// GLOBAL: LEGOBATMAN 0x029edc9c
 extern f32 g_unk029edc9c;
-// GLOBAL: LEGOBATMAN 0x009a1e48
 extern i32 g_unk009a1e48;
-// GLOBAL: LEGOBATMAN 0x009a1e4c
 extern i32 g_unk009a1e4c;
-// GLOBAL: LEGOBATMAN 0x029f1be8
 extern i32 g_unk029f1be8;
-// GLOBAL: LEGOBATMAN 0x029f1bfc
 extern i32 g_unk029f1bfc;
 struct OcclusionManager;
-// GLOBAL: LEGOBATMAN 0x009a7330
 extern OcclusionManager g_OcclusionManager;
 
 f32 NuVecDot(NUVEC *a, NUVEC *b);
@@ -4059,35 +3930,22 @@ struct TbView {
   i32 visible;
 };
 
-// GLOBAL: LEGOBATMAN 0x009a71a8
 extern i32 g_timeBarEngineColours[10];
-// GLOBAL: LEGOBATMAN 0x009a71d0
 extern i32 g_timeBarDefaultColours[16];
 
 static i32 CreateTimeBar(VARIPTR *buffer, VARIPTR unused, i32 *colours,
                          i32 slot_count);
 
-// GLOBAL: LEGOBATMAN 0x029f3ee8
 extern i32 MaxAnimJoints;
-// GLOBAL: LEGOBATMAN 0x029f3ef8
 extern ANI3_BUFFER *globalbuffer;
-// GLOBAL: LEGOBATMAN 0x029f3efc
 extern void (*JointProcAnimFn)(Unk0072e970Buf *, Unk0072e970Obj *, void *,
                                void *);
-// GLOBAL: LEGOBATMAN 0x029f3f04
 extern int special_debug;
 
-// GLOBAL: LEGOBATMAN 0x00897c0c
 extern const u8 CurveGroupMasks[4] = {2, 1, 8};
-// GLOBAL: LEGOBATMAN 0x029f3ee8
 i32 MaxAnimJoints = 0;
-// GLOBAL: LEGOBATMAN 0x029f3eec
 Unk029f3eecHook g_unk029f3eec = {0};
-// GLOBAL: LEGOBATMAN 0x029f3ef8
 ANI3_BUFFER *globalbuffer = 0;
-// GLOBAL: LEGOBATMAN 0x029f3efc
 void (*JointProcAnimFn)(Unk0072e970Buf *, Unk0072e970Obj *, void *, void *) = 0;
-// GLOBAL: LEGOBATMAN 0x029f3f00
 int NumQuatPushes = 0;
-// GLOBAL: LEGOBATMAN 0x029f3f04
 int special_debug = 0;

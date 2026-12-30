@@ -69,7 +69,6 @@ the few the exe gets wrong.
 Code or data that nothing compares with the original could still be run by
 `make play`, so `make check` refuses it (`tools/decomp-tools/annotated/surface.py`):
 
-- a `// STUB:`: it isn't compared, and `make play` runs it
 - files other than `.c`, `.cpp` and `.h`, dotfiles, symlinks (in `brain/`,
   anything but `.md`)
 - linker directives, `#pragma`s other than a short list, `#import`, `#using`,
@@ -86,7 +85,7 @@ What exists today of the following is pinned by content in
 
 | kind | what is pinned |
 |---|---|
-| `fn` | a compiled function no `// FUNCTION:` or `// SYNTHETIC:` covers: inlines, templates and dynamic initialisers too, unless its code equals an annotated one's |
+| `fn` | a compiled function without a row in `config/symbols.csv`: inlines, templates and dynamic initialisers too, unless its code equals that of one with a row |
 | `data` | a variable or string with a value, or part of one, that no matched function's operand led to |
 | `eh` | exception tables, unwind and catch funclets |
 | `sec` | a section the game's code has no need for (`.CRT$XCU`, TLS, ...) |
@@ -98,8 +97,8 @@ What exists today of the following is pinned by content in
 
 `tools/manifest.py allow` rewrites the file. Nothing runs it automatically, and
 a changed line is the maintainer's to review. So a PR that adds, edits or
-renames an unannotated function, or names an address for the first time without
-an annotation, isn't a `src/`-only PR.
+renames a function without a row in `config/symbols.csv`, or names an address
+for the first time without a row, isn't a PR that merges itself.
 
 ## what a pass proves
 
@@ -115,20 +114,20 @@ only padding up to Ghidra's size). A wrong guess in the manifest can make a corr
 every relocation of our object is resolved to a game address without the exe
 and compared with what the manifest recorded for that operand: target +
 addend must equal it, after following the exe's incremental-link thunks.
-Resolved by `// GLOBAL:` (the same file's annotation wins), the exact mangled
-name of an annotated function (a `// STUB:` by unique name), a label in the
+Resolved by the row that `config/symbols.csv` has for the mangled name (the
+same file's own `file.cpp:symbol` wins), a label in the
 function's own section (jump tables), `__real@` float constants and string
 literals (our bytes hashed and compared with `consts.tsv`; `__FILE__` strings
-are skipped). A global with no `// GLOBAL:` is taken to be at the address in its
+are skipped). A global without a row is taken to be at the address in its
 name (`g_unk029f18a0`, `DAT_00850fac`, `g_9ceff8`, `g_str0086fb14`), and so is
-a function nobody annotated (`FUN_006fda90`). Imports and CRT functions are
+a function without one (`FUN_006fda90`). Imports and CRT functions are
 resolved by the names `recorded.tsv` keeps. So loading the wrong global,
 calling the wrong function or a wrong struct offset in an addend fails with
 `DIFF ... relocation at +0x..`. A target nothing names (a global or a function
-with neither) is counted as "unverified" and not checked: annotate it to get it
-checked. A number with no relocation that is a thunk's or an annotated address
+with neither) is counted as "unverified" and not checked: give it a row to get it
+checked. A number with no relocation that is a thunk's address or one of a row
 fails too, and so does a symbol that would need two addresses or a name
-annotated twice. `tools/match.py` runs the same logic against the exe
+with two rows. `tools/match.py` runs the same logic against the exe
 (pre-commit hook); `docs/pipeline.md` lists what neither sees.
 
 **Layout:** the linker lays one translation unit out contiguously, so the
@@ -141,21 +140,18 @@ file and delete its entry (an entry that no longer interleaves is an error).
 Folded inlines and templates that land elsewhere go in the same table.
 
 **Duplicates:** `make check` fails with `DUP`, naming both `file:line` places,
-when one address is annotated `// FUNCTION:`/`// STUB:` twice, or when VC8
+when one address has two functions, or when VC8
 rejects a redefinition (C2084, C2011, C2374, C2086, C2370). Functions in
-different files that merely share a name, and repeated `// GLOBAL:` lines, are
-fine.
+different files that merely share a name are fine.
 
 CI also refuses, in `src/`: inline asm, `_emit`, `naked`, custom code sections
-(hand-written bytes aren't decompiling), odd file names, and annotations it
-can't check (in headers, or not on a function), `#line`, symlinks, and
+(hand-written bytes aren't decompiling), odd file names, `#line`, symlinks, and
 includes from outside `src/` and the toolchain. And in `brain/fn/`: a note
 for a function that is matched now and doesn't say so (a `[confirmed]` line
 with "matched" in it), because what it says blocks the function is history.
 
 **Asm:** "the compiler won't give me these bytes" is not a reason for asm. That
-function stays a `// STUB:` in C (which `make check` refuses, so it doesn't
-merge until it matches). The exceptions are
+function stays C, and doesn't merge until it matches. The exceptions are
 listed in `ASM` in `tools/manifest.py`, for functions that were asm in the
 game's own source. An entry pins one exact function by hash, so changing a
 single character of it fails CI, and it has to match. Only the maintainer adds

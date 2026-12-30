@@ -116,11 +116,11 @@ A `static` whose callers are all in its file can take arguments in any
 register. When a call site or a function's entry shows that, and the other side
 is in another file:
 
-- **We call it**: put an unannotated `static` copy of the callee above the
-  caller and call that. It must not get inlined; `__declspec(noinline)` if it
+- **We call it**: put a `static` copy without a row in `config/symbols.csv` of
+  the callee above the caller and call that. It must not get inlined; `__declspec(noinline)` if it
   does.
 - **It is ours, its caller is not here**: make it `static` and put an
-  unannotated `Unk_InlineUser_<addr8>` below it that calls it the way the real
+  `Unk_InlineUser_<addr8>`, also without a row, below it that calls it the way the real
   caller does. `grep -rn Unk_InlineUser src` has examples.
 
 [`calling-conventions.md`](https://github.com/opensagadev/decomp-tools/blob/main/notes/spots/calling-conventions.md) has the rest.

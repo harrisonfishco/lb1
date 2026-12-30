@@ -1,12 +1,12 @@
 # gizreg.py: find every XXX_RegisterGizmo (copies Default_ADDGIZMOTYPE
 # 0x960118 with rep movsd, then stores callbacks into the static addtype) and
-# print each callback slot with its annotation state; slot names from saga's
+# print each callback slot with whether src/ has it (F); slot names from saga's
 # ADDGIZMOTYPE.fns order. Callbacks are statics, so referenced directly.
-import re,glob,struct,csv,pefile
+import re,struct,csv,pefile
 pe=pefile.PE('orig/LEGOBatman.exe');img=pe.get_memory_mapped_image()
 ann={}
-for f in glob.glob('src/**/*.c*',recursive=True):
-    for m in re.finditer(r'//\s*(FUNCTION|STUB):\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)',open(f,errors='ignore').read()): ann[int(m.group(2),16)]=m.group(1)[0]
+for r in csv.DictReader(open('config/symbols.csv')):
+    if r['size'] and r['address']: ann[int(r['address'],16)]='F'
 nm={int(r['pc_addr'],16):r['demangled'] for r in csv.DictReader(open('tools/symbols/pc-names.csv'))}
 SLOT=['get_max_gizmos','add_gizmos','early_update','late_update','draw','panel_draw','get_gizmo_name','get_output','get_output_name','get_num_outputs','activate','activate_rev','set_visibility','get_visibility','get_pos','using_special','bolt_hit_plat','get_best_bolt_target','bolt_hit','allocate_progress_data','clear_progress','store_progress','reset','reserve_buffer_space','load','x25','x26','x27']
 pat=bytes.fromhex('be18019600bf')

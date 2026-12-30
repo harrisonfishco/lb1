@@ -16,10 +16,8 @@
 #include <stddef.h>
 #include <string.h>
 
-// GLOBAL: LEGOBATMAN 0x009683e4
 i32 minicut_gizmotype_id = -1;
 
-// FUNCTION: LEGOBATMAN 0x00670260
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct MINICUTPART_s {
@@ -61,7 +59,6 @@ extern "C" i16 EdFileReadShort(void);
 extern "C" f32 EdFileReadFloat(void);
 extern "C" void EdFileRead(void *buf, i32 len);
 
-// FUNCTION: LEGOBATMAN 0x00670280
 i32 GizMiniCut_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   i32 i;
@@ -99,18 +96,15 @@ i32 GizMiniCut_Load(void *world_ptr, void *unused) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006703d0
 char *GizMiniCut_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? (char *)gizmo->object : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006703e0
 i32 GizMiniCut_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   return world->current_level->max_minicuts;
 }
 
-// FUNCTION: LEGOBATMAN 0x00670400
 i32 GizMiniCut_GetOutput(GIZMO *gizmo, i32 output_index, i32 b) {
   if (gizmo == NULL || gizmo->object == NULL)
     return 0;
@@ -124,7 +118,6 @@ i32 GizMiniCut_GetOutput(GIZMO *gizmo, i32 output_index, i32 b) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00670440
 void GizMiniCut_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
                           void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -134,10 +127,8 @@ void GizMiniCut_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
     AddGizmo(gizmo_sys, type_id, NULL, &world->minicuts[i]);
 }
 
-// FUNCTION: LEGOBATMAN 0x00670490
 i32 GizMiniCut_GetNumOutputs(GIZMO *gizmo) { return 2; }
 
-// FUNCTION: LEGOBATMAN 0x006704a0
 nuvec_s *GizMiniCut_GetPos(GIZMO *gizmo) {
   if (gizmo == NULL || gizmo->object == NULL)
     return NULL;
@@ -163,7 +154,6 @@ struct World006704c0 {
 };
 GIZMO *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
 
-// FUNCTION: LEGOBATMAN 0x006704c0
 i32 GizMiniCut_UsingSpecial(GIZMO **out, World006704c0 *world, i32 max,
                             char *name) {
   i32 found = 0;
@@ -185,7 +175,6 @@ i32 GizMiniCut_UsingSpecial(GIZMO **out, World006704c0 *world, i32 max,
   return found;
 }
 
-// FUNCTION: LEGOBATMAN 0x00670580
 char *GizMiniCut_GetOutputName(GIZMO *gizmo, i32 output_index) {
   switch (output_index) {
   case 0:
@@ -196,7 +185,6 @@ char *GizMiniCut_GetOutputName(GIZMO *gizmo, i32 output_index) {
   return "Unknown!";
 }
 
-// FUNCTION: LEGOBATMAN 0x006705a0
 void *GizMiniCut_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   world->minicuts = NULL;
@@ -232,14 +220,12 @@ void *GizMiniCut_ReserveBufferSpace(void *world_ptr) {
 }
 
 extern i32 MiniCutCam;
-// GLOBAL: LEGOBATMAN 0x009cabf4
 extern i32 editor_active;
 void GameCameraMakeMiniCut3(i32 flags, f32 f30, i32 s34, i32 s36, i32 s38,
                             nuvec_s *position, i32 zero, nuvec_s *offset,
                             f32 f1c, f32 f24, f32 f20, f32 f28, f32 f3c,
                             f32 f40, f32 f2c, i32 a, i32 b, i8 c, i8 d);
 
-// FUNCTION: LEGOBATMAN 0x00670760
 static void MiniCut_StartParts(MINICUT *cut) {
   if (editor_active == 0 && MiniCutCam != 0) {
     cut->state = 1;
@@ -278,7 +264,6 @@ static void MiniCut_StartParts(MINICUT *cut) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006708b0
 i32 GizMiniCut_GetGuid(GIZMO *gizmo) {
   if (gizmo == NULL || gizmo->object == NULL)
     return -1;
@@ -293,7 +278,6 @@ i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 
-// FUNCTION: LEGOBATMAN 0x006708d0
 void GizMiniCut_Reset(MINICUT *minicut, WORLDINFO_s *world) {
   Special006708d0 special = {0};
   if (minicut == NULL)
@@ -320,7 +304,6 @@ void GizMiniCut_Reset(MINICUT *minicut, WORLDINFO_s *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006709b0
 void GizMiniCut_ResetAll(void *world_ptr, void *a, void *b) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   for (i32 i = 0; i < world->minicut_count; i++)
@@ -345,7 +328,6 @@ struct MiniCutWorld {
   i32 count;
 };
 
-// FUNCTION: LEGOBATMAN 0x006709f0
 void MiniCut_UpdateStates(MiniCutWorld *world) {
   MiniCutEntry *e = world->entries;
   if (e == 0) {
@@ -382,10 +364,8 @@ void MiniCut_UpdateStates(MiniCutWorld *world) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 
-// FUNCTION: LEGOBATMAN 0x00670a80
 void GizMiniCut_Activate(GIZMO *gizmo, i32 active) {
   if (active != 0) {
     MINICUT *cut = (MINICUT *)gizmo->object;
@@ -394,7 +374,6 @@ void GizMiniCut_Activate(GIZMO *gizmo, i32 active) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00670ab0
 i32 GizMiniCut_ActivateRev(GIZMO *gizmo, i32 reverse, i32 query) {
   MINICUT *cut;
   if (gizmo != NULL && (cut = (MINICUT *)gizmo->object) != NULL) {
@@ -420,9 +399,7 @@ i32 GizMiniCut_ActivateRev(GIZMO *gizmo, i32 reverse, i32 query) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00670b20
 ADDGIZMOTYPE *GizMiniCut_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x00ad2970
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;

@@ -19,25 +19,16 @@ struct Unk006370f0Ent {
   f32 r, r2;
 };
 
-// GLOBAL: LEGOBATMAN 0x00acda50
 Unk006370f0Ent g_unk00acda50[16] = {0};
-// GLOBAL: LEGOBATMAN 0x00acdb90
 Unk00637020Entry g_unk00acdb90[32] = {0};
-// GLOBAL: LEGOBATMAN 0x00acde90
 i32 g_unk00acde90 = 0;
-// GLOBAL: LEGOBATMAN 0x00acde94
 i32 g_unk00acde94 = 0;
 
-// FUNCTION: LEGOBATMAN 0x00636e70
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00636f10
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00636f20
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// GLOBAL: LEGOBATMAN 0x00961a64
 extern i16 g_unk00961a64;
-// GLOBAL: LEGOBATMAN 0x00961a68
 extern i16 g_unk00961a68;
 
 struct Unk006371b0Aux {
@@ -79,7 +70,6 @@ struct Entry006663a0 *
 GizFlock_AddDynamicAntinodeSphere(struct Owner006663a0 *o,
                                   struct Entry006663a0 *src, f32 val);
 
-// FUNCTION: LEGOBATMAN 0x00636f40
 void FUN_00636f40(f32 *pos, f32 r) {
   if (pos != 0) {
     if (g_unk00acde90 < 16) {
@@ -114,7 +104,6 @@ void FUN_00636f40(f32 *pos, f32 r) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00637020
 void FUN_00637020(f32 *pos, f32 r, i32 extra) {
   if (pos != 0 && g_unk00acde94 < 32) {
     *(NUVEC *)&g_unk00acdb90[g_unk00acde94].x = *(NUVEC *)pos;
@@ -145,10 +134,8 @@ struct Unk00637080Obj {
 };
 
 struct TERRSURFACE_s;
-// GLOBAL: LEGOBATMAN 0x00962738
 extern TERRSURFACE_s LayerTypes[17];
 
-// FUNCTION: LEGOBATMAN 0x00637080
 static i32 Unk_00637080(Unk00637080Obj *o) {
   if (!(o->flags1418 & 0x100)) {
     u8 b = o->mid54->info24->b232;
@@ -171,13 +158,10 @@ static i32 Unk_00637080(Unk00637080Obj *o) {
 }
 
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623b8
 extern struct TERRSURFACE_s SurfaceTypes[32];
-// GLOBAL: LEGOBATMAN 0x00960e34
 extern i32 g_unk00960e34;
 void Hint_SetComplete(i32 id);
 
-// FUNCTION: LEGOBATMAN 0x006370f0
 i32 Unk_006370f0(f32 *pos, Unk00637080Obj *o) {
   i32 n = g_unk00acde90;
   if (n != 0) {
@@ -202,7 +186,6 @@ i32 Unk_006370f0(f32 *pos, Unk00637080Obj *o) {
   }
   return 0;
 }
-// FUNCTION: LEGOBATMAN 0x006371b0
 void Unk006371b0::Update() {
   if (flag) {
     if (aux->value > 0.0f) {
@@ -249,24 +232,16 @@ struct Unk637200CInfo {
   u64 flags; // 0x08
 };
 
-// GLOBAL: LEGOBATMAN 0x00960554
 extern i32 g_unk00960554;
-// GLOBAL: LEGOBATMAN 0x00960488
 extern i32 g_unk00960488;
-// GLOBAL: LEGOBATMAN 0x00960544
 extern i32 g_unk00960544;
-// GLOBAL: LEGOBATMAN 0x009604a0
 extern i32 g_unk009604a0;
-// GLOBAL: LEGOBATMAN 0x00960574
 extern i32 g_unk00960574;
-// GLOBAL: LEGOBATMAN 0x0094176c
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
 
-// GLOBAL: LEGOBATMAN 0x00acdb98
 extern u32 g_unk00acdb98[];
 
-// FUNCTION: LEGOBATMAN 0x00637200
 void FUN_00637200(Unk637200Obj *o) {
   i32 near;
   i32 id = g_unk00960554;
@@ -354,7 +329,6 @@ struct Unk00637430Obj {
 struct CHARACTERMODEL_s;
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 
-// FUNCTION: LEGOBATMAN 0x00637430
 i32 FUN_00637430(Unk00637430Obj *o) {
   f32 speed;
   u16 a = o->anim;
@@ -372,12 +346,9 @@ i32 FUN_00637430(Unk00637430Obj *o) {
 }
 
 struct GameObject_s;
-// GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
-// GLOBAL: LEGOBATMAN 0x00ab3984
 extern GameObject_s *player2;
 
-// FUNCTION: LEGOBATMAN 0x006374b0
 i32 FUN_006374b0(void) {
   i32 id = g_unk00960554;
   if (id != -1) {
@@ -394,7 +365,6 @@ i32 FUN_006374b0(void) {
 extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *Obj;
 
-// FUNCTION: LEGOBATMAN 0x006374f0
 void FUN_006374f0(i32 a, i32 b) {
   GameObject_s *o = (GameObject_s *)Obj;
   i32 i = 0;

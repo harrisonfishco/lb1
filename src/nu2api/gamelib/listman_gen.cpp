@@ -3,7 +3,6 @@
 #include <stddef.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x0067dce0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // nu2api/gamelib/listman_gen.cpp: __FILE__ anchor at 0x0067dd00 (NuLstCreate).
 
@@ -26,10 +25,8 @@ struct nulst_s {
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 extern "C" void NuMemFreeFn(void *p, const char *file, int line);
 
-// GLOBAL: LEGOBATMAN 0x009d5824
 extern int nu_current_thread_id;
 
-// FUNCTION: LEGOBATMAN 0x0067dd00
 nulst_s *NuLstCreate(int element_count, int element_size) {
   nulst_s *list;
   int element_size_total;
@@ -72,7 +69,6 @@ nulst_s *NuLstCreate(int element_count, int element_size) {
   return list;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067dd90
 nulst_s *NuLstCreateBuff(int count, int size, VARIPTR *buffer, VARIPTR end,
                          int alignment) {
   nulst_s *list = NULL;
@@ -115,12 +111,10 @@ nulst_s *NuLstCreateBuff(int count, int size, VARIPTR *buffer, VARIPTR end,
   return list;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067de40
 void NuLstDestroy(nulst_s *list) {
   NuMemFreeFn(list, SOURCE_DIR "\\nu2api\\gamelib\\listman_gen.cpp", 0xf5);
 }
 
-// FUNCTION: LEGOBATMAN 0x0067de60
 nulstnode_s *NuLstAllocHead(nulst_s *list) {
   nulstnode_s *node;
 
@@ -145,7 +139,6 @@ nulstnode_s *NuLstAllocHead(nulst_s *list) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067dec0
 nulstnode_s *NuLstAllocTail(nulst_s *list) {
   nulstnode_s *node;
 
@@ -170,7 +163,6 @@ nulstnode_s *NuLstAllocTail(nulst_s *list) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067df20
 nulstnode_s *NuLstAllocFree(nulst_s *list) {
   nulstnode_s *node;
 
@@ -189,7 +181,6 @@ nulstnode_s *NuLstAllocFree(nulst_s *list) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067df60
 void NuLstAtachHead(nulst_s *list, nulstnode_s *node) {
   node->next = list->head;
   node->prev = NULL;
@@ -200,7 +191,6 @@ void NuLstAtachHead(nulst_s *list, nulstnode_s *node) {
   list->head = node;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067df90
 void NuLstAttachTail(nulst_s *list, nulstnode_s *node) {
   node->prev = list->tail;
   node->next = NULL;
@@ -211,7 +201,6 @@ void NuLstAttachTail(nulst_s *list, nulstnode_s *node) {
   list->tail = node;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067dfc0
 nulstnode_s *NuLstAllocBefore(nulstnode_s *anchor) {
   nulst_s *list;
   nulstnode_s *node;
@@ -239,7 +228,6 @@ nulstnode_s *NuLstAllocBefore(nulstnode_s *anchor) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067e020
 nulstnode_s *NuLstAllocAfter(nulstnode_s *anchor) {
   nulst_s *list;
   nulstnode_s *node;
@@ -266,7 +254,6 @@ nulstnode_s *NuLstAllocAfter(nulstnode_s *anchor) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067e080
 void NuLstFree(nulstnode_s *node) {
   nulst_s *list;
 
@@ -291,7 +278,6 @@ void NuLstFree(nulstnode_s *node) {
   node->used = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067e0f0
 nulstnode_s *NuLstGetByIdx(nulst_s *list, int index) {
   nulstnode_s *node = (nulstnode_s *)((unsigned char *)(list + 1) +
                                       (short)list->element_size_total * index);
@@ -299,7 +285,6 @@ nulstnode_s *NuLstGetByIdx(nulst_s *list, int index) {
 }
 
 // Body from ref/saga/src/nu2api/nucore/nulst.cpp (NuLstGetNext).
-// FUNCTION: LEGOBATMAN 0x0067e110
 nulstnode_s *NuLstGetNext(nulst_s *list, nulstnode_s *node) {
   if (node) {
     node--;
@@ -311,7 +296,6 @@ nulstnode_s *NuLstGetNext(nulst_s *list, nulstnode_s *node) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067e140
 nulstnode_s *NuLstGetPrev(nulst_s *list, nulstnode_s *node) {
   if (node) {
     node--;
@@ -323,7 +307,6 @@ nulstnode_s *NuLstGetPrev(nulst_s *list, nulstnode_s *node) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067e170
 int NuLstMoveNext(nulst_s *list, nulstnode_s *node) {
   nulstnode_s *next;
 
@@ -347,7 +330,6 @@ int NuLstMoveNext(nulst_s *list, nulstnode_s *node) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067e1d0
 int NuLstMovePrev(nulst_s *list, nulstnode_s *node) {
   nulstnode_s *prev;
 
@@ -371,14 +353,10 @@ int NuLstMovePrev(nulst_s *list, nulstnode_s *node) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0067e230
 nulstnode_s *NuLstGetFree(nulst_s *list) { return list->free + 1; }
 
-// FUNCTION: LEGOBATMAN 0x0067e240
 nulstnode_s *NuLstAlloc(nulst_s *list) { return NuLstAllocHead(list); }
 
-// FUNCTION: LEGOBATMAN 0x0067e250
 void Unk_0067e250(void) {}
 
-// FUNCTION: LEGOBATMAN 0x0067e260
 void Unk_0067e260(void) {}

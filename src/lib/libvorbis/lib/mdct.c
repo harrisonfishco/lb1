@@ -52,7 +52,6 @@
 /* build lookups for trig functions; also pre-figure scaling and
    some window function algebra. */
 
-// FUNCTION: LEGOBATMAN 0x0054f380
 void mdct_init(mdct_lookup *lookup,int n){
   int   *bitrev=_ogg_malloc(sizeof(*bitrev)*(n/4));
   DATA_TYPE *T=_ogg_malloc(sizeof(*T)*(n+n/4));
@@ -95,7 +94,6 @@ void mdct_init(mdct_lookup *lookup,int n){
 }
 
 /* 8 point butterfly (in place, 4 register) */
-// FUNCTION: LEGOBATMAN 0x0054f5a0
 STIN void mdct_butterfly_8(DATA_TYPE *x){
   REG_TYPE r0   = x[6] + x[2];
   REG_TYPE r1   = x[6] - x[2];
@@ -120,7 +118,6 @@ STIN void mdct_butterfly_8(DATA_TYPE *x){
 }
 
 /* 16 point butterfly (in place, 4 register) */
-// FUNCTION: LEGOBATMAN 0x0054f650
 STIN void mdct_butterfly_16(DATA_TYPE *x){
   REG_TYPE r0     = x[1]  - x[9];
   REG_TYPE r1     = x[0]  - x[8];
@@ -156,7 +153,6 @@ STIN void mdct_butterfly_16(DATA_TYPE *x){
 }
 
 /* 32 point butterfly (in place, 4 register) */
-// FUNCTION: LEGOBATMAN 0x0054f750
 STIN void mdct_butterfly_32(DATA_TYPE *x){
   REG_TYPE r0     = x[30] - x[14];
   REG_TYPE r1     = x[31] - x[15];
@@ -221,7 +217,6 @@ STIN void mdct_butterfly_32(DATA_TYPE *x){
 }
 
 /* N point first stage butterfly (in place, 2 register) */
-// FUNCTION: LEGOBATMAN 0x0054f980
 STIN void mdct_butterfly_first(DATA_TYPE *T,
 					DATA_TYPE *x,
 					int points){
@@ -269,7 +264,6 @@ STIN void mdct_butterfly_first(DATA_TYPE *T,
 }
 
 /* N/stage point generic N stage butterfly (in place, 2 register) */
-// FUNCTION: LEGOBATMAN 0x0054fae0
 STIN void mdct_butterfly_generic(DATA_TYPE *T,
 					  DATA_TYPE *x,
 					  int points,
@@ -323,7 +317,6 @@ STIN void mdct_butterfly_generic(DATA_TYPE *T,
   }while(x2>=x);
 }
 
-// FUNCTION: LEGOBATMAN 0x0054fc50
 STIN void mdct_butterflies(mdct_lookup *init,
 			     DATA_TYPE *x,
 			     int points){
@@ -346,7 +339,6 @@ STIN void mdct_butterflies(mdct_lookup *init,
 
 }
 
-// FUNCTION: LEGOBATMAN 0x0054fd20
 void mdct_clear(mdct_lookup *l){
   if(l){
     if(l->trig)_ogg_free(l->trig);
@@ -355,7 +347,6 @@ void mdct_clear(mdct_lookup *l){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0054fd60
 STIN void mdct_bitreverse(mdct_lookup *init, 
 			    DATA_TYPE *x){
   int        n       = init->n;
@@ -406,7 +397,6 @@ STIN void mdct_bitreverse(mdct_lookup *init,
   }while(w0<w1);
 }
 
-// FUNCTION: LEGOBATMAN 0x0054fed0
 void mdct_backward(mdct_lookup *init, DATA_TYPE *in, DATA_TYPE *out){
   int n=init->n;
   int n2=n>>1;
@@ -503,7 +493,6 @@ void mdct_backward(mdct_lookup *init, DATA_TYPE *in, DATA_TYPE *out){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00550140
 void mdct_forward(mdct_lookup *init, DATA_TYPE *in, DATA_TYPE *out){
   int n=init->n;
   int n2=n>>1;

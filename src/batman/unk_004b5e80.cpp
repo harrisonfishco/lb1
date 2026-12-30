@@ -8,18 +8,12 @@
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
 
-// GLOBAL: LEGOBATMAN 0x00941534
 f32 Unk941534 = 0.03f;
-// GLOBAL: LEGOBATMAN 0x00941538
 f32 Unk941538 = 0.2f;
-// GLOBAL: LEGOBATMAN 0x0094153c
 f32 Unk94153c = 0.01f;
-// GLOBAL: LEGOBATMAN 0x00941540
 f32 Unk941540 = 0.1f;
-// GLOBAL: LEGOBATMAN 0x009caf2c
 i32 g_unk009caf2c = 0; // another lightning_type
 
-// FUNCTION: LEGOBATMAN 0x004b5e80
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct Unk4b5eb0View {
@@ -28,7 +22,6 @@ struct Unk4b5eb0View {
 };
 
 struct GAMECHARACTERDATA_s;
-// FUNCTION: LEGOBATMAN 0x004b5eb0
 u32 GetUnk4b5eb0Flag(GAMECHARACTERDATA_s *p_) {
   Unk4b5eb0View *p = (Unk4b5eb0View *)p_;
   if (p != 0)
@@ -56,7 +49,6 @@ struct Unk4b5ed0Obj {
   Unk4b5ed0Slot slots[1];
 };
 
-// FUNCTION: LEGOBATMAN 0x004b5ed0
 void GetUnk4b5ed0Pos(Unk4b5ed0Obj *obj, nuvec_s *out) {
   i8 s = obj->mid->data->slot214;
   if (s != -1) {
@@ -99,11 +91,9 @@ void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
 extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement,
                                     f32 radius, f32 scale_y, i32 scan_flags,
                                     u32 terrain_mask);
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
 struct WORLDINFO_s;
-// FUNCTION: LEGOBATMAN 0x004b5f50
 // Force-lightning bolt between two points: dynamic light, laser, debris at
 // each end.
 void FUN_004b5f50(WORLDINFO_s *world, struct Zap4e0Obj *obj_, nuvec_s *a,
@@ -170,7 +160,6 @@ struct Unk4b62e0P50 {
   char pad0[0xc];
   Unk4b62e0Mid *mid;
 };
-// FUNCTION: LEGOBATMAN 0x004b62e0
 void FUN_004b62e0(GameObject_s *obj) {
   char *o = (char *)obj;
   u32 flags = *(u32 *)(o + 0x1418);
@@ -189,7 +178,6 @@ void FUN_004b62e0(GameObject_s *obj) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x004b63a0
 void ReleaseTakeOverIfFlagged(GameObject_s *obj) {
   u32 flags = *(u32 *)((char *)obj + 0x1418);
   if ((flags & 0x800) || ((Unk4b63a0View *)obj)->kind == 'j' ||
@@ -198,7 +186,6 @@ void ReleaseTakeOverIfFlagged(GameObject_s *obj) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x004b63e0
 void FUN_004b63e0(Unk4b63e0View *p) {
   char c = p->kind;
   if (c == 'j' || c == 'w') {
@@ -208,7 +195,6 @@ void FUN_004b63e0(Unk4b63e0View *p) {
 
 void TakeOverGameObject(GameObject_s *obj, GameObject_s *target, i32 a, i32 b);
 
-// FUNCTION: LEGOBATMAN 0x004b6410
 i32 FUN_004b6410(GameObject_s *a, GameObject_s *b, i32 unused0, i32 unused1) {
   char *pa = (char *)a;
   char *pb = (char *)b;
@@ -253,18 +239,12 @@ void Hint_SetComplete(i32 id);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
-// GLOBAL: LEGOBATMAN 0x00ab3648
 extern i32 HIGHGAMEOBJECT;
-// GLOBAL: LEGOBATMAN 0x00ab364c
 extern GameObject_s *Obj;
-// GLOBAL: LEGOBATMAN 0x00960578
 extern i32 g_unk00960578;
-// GLOBAL: LEGOBATMAN 0x00960e8c
 extern i32 g_unk00960e8c;
-// GLOBAL: LEGOBATMAN 0x009c61d4
 extern u32 g_unk009c61d4;
 
-// FUNCTION: LEGOBATMAN 0x004b6540
 void FUN_004b6540(GameObject_s *obj_, i32 flag) {
   GameObject_s *obj = (GameObject_s *)obj_;
   WORLDINFO_s *world;

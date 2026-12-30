@@ -11,9 +11,7 @@
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 
-// GLOBAL: LEGOBATMAN 0x009623b4
 u32 g_unk009623b4 = 32;
-// GLOBAL: LEGOBATMAN 0x009623b8
 TERRSURFACE_s SurfaceTypes[32] = {
     {"default", 1.0f, 0x0, -1, 0},
     {"kill", 1.0f, 0x41, -1, 0},
@@ -50,7 +48,6 @@ TERRSURFACE_s SurfaceTypes[32] = {
 };
 // The layer surfaces, indexed by terrain layer. The last entry has no name; the
 // original's unused name bytes there hold the tail of a 1.0f.
-// GLOBAL: LEGOBATMAN 0x00962738
 TERRSURFACE_s LayerTypes[17] = {
     {"default", 1.0f, 0x0, -1, 0},       {"water", 2.0f, 0x8, -1, 0},
     {"ignoreweapons", 2.0f, 0x0, -1, 0}, {"kill", 1.0f, 0x1, -1, 0},
@@ -62,34 +59,22 @@ TERRSURFACE_s LayerTypes[17] = {
     {"phobia2", 1.0f, 0x200000, -1, 0},  {"phobia3", 1.0f, 0x400000, -1, 0},
     {"hover2", 1.0f, 0x0, -1, 0},
 };
-// GLOBAL: LEGOBATMAN 0x00aca1e8
 extern u32 g_unkaca1e8;
-// GLOBAL: LEGOBATMAN 0x00aca1ec
 extern u32 g_unkaca1ec;
-// GLOBAL: LEGOBATMAN 0x00aca1f0
 extern u32 g_unk00aca1f0;
-// GLOBAL: LEGOBATMAN 0x00aca1fc
 void *g_unk00aca1fc = 0;
-// GLOBAL: LEGOBATMAN 0x00aca200
 static u8 *g_unk00aca200 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca204
 static u8 *g_unk00aca204 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca208
 extern i32 g_unk00aca208;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x005f8a20
 static f32 NuFabs(f32 f);
 
-// FUNCTION: LEGOBATMAN 0x005f8a40
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005f8ae0
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005f8af0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // from saga-pc legoapi/surfaces.cpp
-// FUNCTION: LEGOBATMAN 0x005f8b10
 void SurfaceMaskOn(u32 *surface_mask) { *surface_mask = 0x20; }
 
 struct TERRSURFACE_s;
@@ -103,7 +88,6 @@ struct Obj005f8fb0 {
   char surface;
 };
 
-// FUNCTION: LEGOBATMAN 0x005f8b20
 void FUN_005f8b20(int *p) { *p = 0; }
 
 struct WorldOffsetInner {
@@ -127,7 +111,6 @@ struct Ent005f8b30 {
 };
 struct ClimbType_s;
 
-// FUNCTION: LEGOBATMAN 0x005f8b30
 void FUN_005f8b30() {
   u32 i;
   LAYER_HOVERIGNORE = 0x10;
@@ -195,14 +178,12 @@ extern "C" f32 ShadRoofY;
 extern "C" nuvec_s EShadNorm;
 extern nuvec_s v010;
 extern i32 BonusArea;
-// GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 extern i16 temp_zrot;
 extern u16 temp_xrot;
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
 // from saga-pc legoapi/surfaces.cpp (GetSurfaceInfo)
-// FUNCTION: LEGOBATMAN 0x005f8be0
 void GetSurfaceInfo(GameObject_s *game_object, i32 update_fields,
                     f32 floor_height) {
   SurfaceObjView *object = (SurfaceObjView *)game_object;
@@ -305,7 +286,6 @@ struct Unk5f8e80View {
   f32 f1524;
 };
 
-// FUNCTION: LEGOBATMAN 0x005f8e80
 i32 SetObjOnSurface(GameObject_s *o_, i32 mode) {
   Unk5f8e80View *o = (Unk5f8e80View *)o_;
   i32 r = 0;
@@ -332,7 +312,6 @@ i32 SetObjOnSurface(GameObject_s *o_, i32 mode) {
   return r;
 }
 
-// FUNCTION: LEGOBATMAN 0x005f8f70
 i32 WorldApplyOffset(f32 *pos) {
   WorldOffsetView *w = (WorldOffsetView *)WorldInfo_CurrentlyActive();
   if (w != 0 && w->enabled != 0) {
@@ -342,7 +321,6 @@ i32 WorldApplyOffset(f32 *pos) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005f8fb0
 i32 Obj_CheckSurfaceHeight(Obj005f8fb0 *obj) {
   char s = obj->surface;
   if (s != 9) {
@@ -382,7 +360,6 @@ struct Unk5f9000View {
   char f24f;
 };
 
-// FUNCTION: LEGOBATMAN 0x005f9000
 i32 Unk_005f9000(Unk5f9000View *o) {
   // Flag 8 marks a water-like ground layer (saga-pc twin: IntersectWater).
   if (o->f24f == 9 || (o->f24f >= 0 && o->f24f < 0x11 &&
@@ -398,7 +375,6 @@ i32 Unk_005f9000(Unk5f9000View *o) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005f9060
 i32 FUN_005f9060(Unk5f9060View *o) {
   if (o->f24f == 6 && o->f60 < o->f220)
     return 1;
@@ -417,7 +393,6 @@ struct Unk5f9090View {
 
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-// FUNCTION: LEGOBATMAN 0x005f9090
 void FUN_005f9090(Unk5f9090View *o, i32 flag) {
   f32 d = o->f220 - o->f21c;
   i32 r;
@@ -432,7 +407,6 @@ void FUN_005f9090(Unk5f9090View *o, i32 flag) {
 
 extern f32 FRAMETIME;
 
-// FUNCTION: LEGOBATMAN 0x005f9110
 void FUN_005f9110(nuvec_s *normal, nuvec_s *movement, nuvec_s *result,
                   i32 mode) {
   f32 correction;
@@ -450,7 +424,6 @@ void FUN_005f9110(nuvec_s *normal, nuvec_s *movement, nuvec_s *result,
   result->z = movement->z + normal->z * correction;
 }
 
-// FUNCTION: LEGOBATMAN 0x005f91b0
 i32 FindNameInTable(const char *name) {
   for (i32 i = 0; i < 32; i++) {
     if (NuStrICmp(SurfaceTypes[i].name, name) == 0) {
@@ -460,7 +433,6 @@ i32 FindNameInTable(const char *name) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005f91f0
 i32 FindNameInTable2(const char *name) {
   for (i32 i = 0; i < 17; i++) {
     if (NuStrICmp(LayerTypes[i].name, name) == 0) {
@@ -470,7 +442,6 @@ i32 FindNameInTable2(const char *name) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005f9230
 u32 SurfaceBit_FindByName(char *name) {
   if (NuStrICmp(name, "kill") == 0) {
     return 1;
@@ -568,7 +539,6 @@ u32 SurfaceBit_FindByName(char *name) {
   return NuStrICmp(name, "codes") == 0 ? 0x80000000 : 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005f9580
 void CopyTables_005f9580(u8 **cursor) {
   u8 *p = (u8 *)(((u32)*cursor + 3) & ~3);
   *cursor = p;
@@ -600,7 +570,6 @@ extern "C" double fabs(double);
 i32 FindNameInTable(const char *name);
 i32 FindNameInTable2(const char *name);
 
-// FUNCTION: LEGOBATMAN 0x005f95d0
 void Surfaces_ConfigureOverrides(char *world, char *buffer) {
   bool have_tables = g_unk00aca200 != 0;
   *(char **)(world + 0x5390) = 0;
@@ -689,10 +658,8 @@ void Surfaces_ConfigureOverrides(char *world, char *buffer) {
   NuFParDestroy((nufpar_s *)fp);
 }
 
-// GLOBAL: LEGOBATMAN 0x00ac74f4
 extern i32 (*ClimbCheckFn)(char *);
 
-// FUNCTION: LEGOBATMAN 0x005f98d0
 void FUN_005f98d0(char *obj) {
   if (g_unk00aca200 != 0 && g_unk00aca204 != 0) {
     NuMemCpy(SurfaceTypes, g_unk00aca200, 0x380);
@@ -706,7 +673,6 @@ void FUN_005f98d0(char *obj) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005f9950
 static i32 ClimbTypeAllowed(u32 type, void *obj) {
   if (type <= 0x1f && (((u32(*)[7])ClimbTypes)[type][0] & 0x400)) {
     if (type == 5 && (*(i32(*(*))(void *obj)) & ClimbCheckFn) != 0 &&
@@ -722,29 +688,21 @@ struct Unk005f9e70Entry {
   f32 v[7];
 };
 struct TERRSURFACE_s;
-// GLOBAL: LEGOBATMAN 0x00960afc
 extern f32 g_unk00960afc;
 
 extern u64 Cheats_CheckFlags(u64 flags);
 
-// GLOBAL: LEGOBATMAN 0x009604f8
 extern i32 g_unk009604f8;
-// GLOBAL: LEGOBATMAN 0x00aca588
 extern i32 g_unk00aca588;
-// GLOBAL: LEGOBATMAN 0x00960488
 extern i32 g_unk00960488;
-// GLOBAL: LEGOBATMAN 0x009604a0
 extern i32 g_unk009604a0;
-// GLOBAL: LEGOBATMAN 0x00961ad4
 extern i16 g_unk00961ad4;
-// GLOBAL: LEGOBATMAN 0x009618d0
 extern i16 g_unk009618d0;
 struct Unk4b63e0View;
 void FUN_004b63e0(Unk4b63e0View *p);
 struct GameObject_s;
 void Player_ClearContext(GameObject_s *obj, i32 mode);
 
-// FUNCTION: LEGOBATMAN 0x005f9990
 i32 FUN_005f9990(char *obj, i32 flag) {
   u32 vx, vy, vz;
   if (g_unk009604f8 == -1) {
@@ -799,7 +757,6 @@ i32 FUN_005f9990(char *obj, i32 flag) {
 }
 
 // Per-frame climb/ledge grab update for a player object.
-// FUNCTION: LEGOBATMAN 0x005f9b90
 void FUN_005f9b90(char *obj) {
   if (g_unk009604f8 == -1 || *(i8 *)(obj + 0x9db) != g_unk009604f8) {
     FUN_005f9990(obj, 1);
@@ -856,7 +813,6 @@ struct Obj005f9ce0 {
   f32 oz;
 };
 
-// FUNCTION: LEGOBATMAN 0x005f9ce0
 i32 FUN_005f9ce0(Obj005f9ce0 *o, u16 a2, f32 a3, f32 a4, f32 a5) {
   u16 ang = o->ang;
   f32 dist;
@@ -886,7 +842,6 @@ i32 FUN_005f9ce0(Obj005f9ce0 *o, u16 a2, f32 a3, f32 a4, f32 a5) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005f9e70
 void FUN_005f9e70(struct GameObject_s *object, f32 *vec) {
   char *obj = (char *)object;
   if (*(u8 *)(obj + 0x24d) != 0 && *(u8 *)(obj + 0x251) != 0xff &&
@@ -912,11 +867,9 @@ void GetSurfaceInfo(GameObject_s *game_object, i32 update_fields,
                     f32 floor_height);
 extern f32 g_unk009ca98c;
 
-// FUNCTION: LEGOBATMAN 0x005f9f10
 i32 Unk_005f9f10(void) { return g_unk00aca208 != 0; }
 
 // from saga-pc legoapi/surfaces.cpp (InitSurfaceInfo)
-// FUNCTION: LEGOBATMAN 0x005f9f20
 void InitSurfaceInfo(GameObject_s *game_object) {
   SurfaceObjView *object = (SurfaceObjView *)game_object;
 
@@ -962,8 +915,6 @@ void InitSurfaceInfo(GameObject_s *game_object) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005fa120
 void Unk_005fa120(void) {}
 
-// FUNCTION: LEGOBATMAN 0x005fa130
 void Unk_005fa130(char *unused) {}

@@ -3,7 +3,6 @@
 
 #include "../numath/nuinline_unk.h"
 
-// FUNCTION: LEGOBATMAN 0x0069c890
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #include <string.h>
@@ -25,12 +24,10 @@ typedef struct ShaderUniformRecord { // size 0x5c
 #endif
 } ShaderUniformRecord;
 
-// GLOBAL: LEGOBATMAN 0x0099af10
 extern ShaderUniformRecord ShaderUniformRecords[118];
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shaderSemantics.cpp
-// FUNCTION: LEGOBATMAN 0x0069c8b0
 ShaderUniformRecord *NuShaderUniformGetByString(const char *name) {
   i32 i;
   for (i = 0; i < 118; ++i) {

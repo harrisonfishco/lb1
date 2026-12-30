@@ -4,7 +4,6 @@
 
 static int i_expr(RDPICTXT *ctx);
 
-// FUNCTION: LEGOBATMAN 0x006d6710
 static i32 isnum(char c) {
   switch (c) {
   case '0':
@@ -22,7 +21,6 @@ static i32 isnum(char c) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d6730
 static int ishexnum(char c) {
   switch (c) {
   case '0':
@@ -53,7 +51,6 @@ static int ishexnum(char c) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006d67a0
 static int hexcodetoint(char c) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
@@ -90,7 +87,6 @@ static int hexcodetoint(char c) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006db510
 static void get_tok_rdpi(RDPICTXT *ctx) {
   char variable[256];
   int length;
@@ -312,7 +308,6 @@ static void get_tok_rdpi(RDPICTXT *ctx) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006dba10
 static int prim(RDPICTXT *ctx) {
   int expr;
 
@@ -344,7 +339,6 @@ static int prim(RDPICTXT *ctx) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006dbae0
 static int term(RDPICTXT *ctx) {
   int term = prim(ctx);
 
@@ -392,7 +386,6 @@ static int term(RDPICTXT *ctx) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006dbc40
 static int i_expr(RDPICTXT *ctx) {
   int rhs;
   int expr = term(ctx);
@@ -435,7 +428,6 @@ static int i_expr(RDPICTXT *ctx) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006dbd30
 int NuRDPIVar(char *input, nurdpgetvarfn *get_var_fn) {
   RDPICTXT ctx;
 
@@ -446,7 +438,6 @@ int NuRDPIVar(char *input, nurdpgetvarfn *get_var_fn) {
   return i_expr(&ctx);
 }
 
-// FUNCTION: LEGOBATMAN 0x006dbd70
 int NuRDPI(char *input) {
   RDPICTXT ctx;
 

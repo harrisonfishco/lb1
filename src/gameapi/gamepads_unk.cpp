@@ -25,11 +25,8 @@ typedef struct nugscn_s NUGSCN;
 #include "../batman/leveldata_unk.h"
 
 typedef struct WORLDINFO_s WORLDINFO;
-// GLOBAL: LEGOBATMAN 0x00a958c4
 NUGSCN *vehicle_scene = 0;
-// GLOBAL: LEGOBATMAN 0x00a958c8
 NUGSCN *area_scene = 0;
-// GLOBAL: LEGOBATMAN 0x00a958cc
 NUGSCN *big_icon_scene = 0;
 extern WORLDINFO_s *WORLD;
 
@@ -42,27 +39,16 @@ typedef struct nupad_s nupad_s;
 #include <stddef.h>
 #include <stdlib.h>
 
-// GLOBAL: LEGOBATMAN 0x00a96380
 u16 g_unk00a96380[2] = {0}; // PlayerPadCurrentAngle
-// GLOBAL: LEGOBATMAN 0x00a96384
 FRAME_PAD **Game_NuPad = 0;
-// GLOBAL: LEGOBATMAN 0x00a96388
 GAMEPAD_s GamePad[64] = {0};
-// GLOBAL: LEGOBATMAN 0x00a97b88
 i32 g_unk00a97b88[2] = {0};
-// GLOBAL: LEGOBATMAN 0x00a97b90
 f32 g_unk00a97b90[2] = {0}; // PlayerPadPreviousSpeed
-// GLOBAL: LEGOBATMAN 0x00a97b98
 u16 g_unk00a97b98[2] = {0}; // PlayerPadPreviousAngle
-// GLOBAL: LEGOBATMAN 0x00a97b9c
 f32 g_unk00a97b9c[2] = {0}; // PlayerPadCurrentSpeed
-// GLOBAL: LEGOBATMAN 0x00a97ba4
 FRAME_PAD *g_unk00a97ba4 = 0;
-// GLOBAL: LEGOBATMAN 0x00a97ba8
 i32 readpads_always = 0;
-// GLOBAL: LEGOBATMAN 0x00a97bac
 f32 g_unk00a97bac[2] = {0};
-// GLOBAL: LEGOBATMAN 0x00a97bb4
 i32 (*g_unk00a97bb4)(void *) = 0;
 
 i32 RotDiff(u16 current, u16 target);
@@ -73,22 +59,15 @@ struct PlayerObj005a2b30 {
 };
 struct GameObject_s;
 
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
-// FUNCTION: LEGOBATMAN 0x005a2950
 static f32 NuFabs(f32 f);
 
-// GLOBAL: LEGOBATMAN 0x00a95fec
 extern f32 DEFAULTFPS;
 
-// GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x00aca8a8
 extern LEVELDATA_s *TITLES_LDATA;
 
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
@@ -96,24 +75,18 @@ __declspec(noinline) void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 __declspec(noinline) void NewRumbleAllPlayers(float strength, float duration,
                                               i32 frames, i32);
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623b8
 extern struct TERRSURFACE_s SurfaceTypes[32];
-// GLOBAL: LEGOBATMAN 0x00acb714
 extern i32 CUTSTOPGAME;
 
 #include "../nu2api/numath/nuvec4.h"
 
 struct numtx_s;
-// FUNCTION: LEGOBATMAN 0x005a2970
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005a2a10
 static f32 NuCosApprox(i32 angle);
 
-// FUNCTION: LEGOBATMAN 0x005a2a20
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // from saga-pc legoapi/gamepads.cpp
-// FUNCTION: LEGOBATMAN 0x005a2a40
 GAMEPAD_s *GamePad_Allocate(void) {
   i32 index;
   for (index = 0; index < 64; ++index) {
@@ -128,7 +101,6 @@ GAMEPAD_s *GamePad_Allocate(void) {
 // TCS layout, from saga-pc gameapi/edtools/edui.h
 
 // from saga-pc legoapi/gamepads.cpp
-// FUNCTION: LEGOBATMAN 0x005a2a80
 void GamePads_Init(void) {
   i32 i;
 
@@ -148,16 +120,12 @@ void GamePads_Init(void) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a2b00
 void Unk_005a2b00(void) {}
 
-// FUNCTION: LEGOBATMAN 0x005a2b10
 void Unk_005a2b10(void) {}
 
-// FUNCTION: LEGOBATMAN 0x005a2b20
 void Unk_005a2b20(void) {}
 
-// FUNCTION: LEGOBATMAN 0x005a2b30
 f32 FUN_005a2b30(PlayerObj005a2b30 *object) {
   GAMEPAD_s *pad;
   i32 index;
@@ -187,7 +155,6 @@ f32 FUN_005a2b30(PlayerObj005a2b30 *object) {
 }
 
 // from saga-pc legoapi/gamepads.cpp
-// FUNCTION: LEGOBATMAN 0x005a2c30
 i32 GamePad_Waggle(GAMEPAD_s *pad) {
   if (pad->input_magnitude != 0.0f &&
       abs(RotDiff(pad->previous_input_angle, pad->input_angle)) > 0x2000) {
@@ -203,7 +170,6 @@ i32 GamePad_Waggle(GAMEPAD_s *pad) {
 }
 
 // from saga-pc legoapi/gamepads.cpp
-// FUNCTION: LEGOBATMAN 0x005a2cb0
 void ResetRumble(RUMBLE_PACKET_RESOURCE *packet) {
   packet->duration = 0.0f;
   packet->amount = 0.0f;
@@ -211,7 +177,6 @@ void ResetRumble(RUMBLE_PACKET_RESOURCE *packet) {
 }
 
 // from saga-pc legoapi/gamepads.cpp
-// FUNCTION: LEGOBATMAN 0x005a2cd0
 void UpdateRumble(RUMBLE_PACKET_RESOURCE *packet) {
   if (packet->duration > 0.0f) {
     packet->duration -= FRAMETIME;
@@ -224,7 +189,6 @@ void UpdateRumble(RUMBLE_PACKET_RESOURCE *packet) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a2d10
 void NewRumble(nupad_s *pad, float strength, i32) {
   if (pad != 0) {
     i32 amount = (i32)(strength * 255.0f);
@@ -234,19 +198,16 @@ void NewRumble(nupad_s *pad, float strength, i32) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a2d60
 void NewBuzz(nupad_s *pad, float duration, i32) {
   if (pad != 0)
     NuSoundAddRumble(pad, duration, 0, 0.0f, 0.0f);
 }
 
-// FUNCTION: LEGOBATMAN 0x005a2d90
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32) {
   if (pad != 0)
     NuSoundAddRumble(pad, (f32)frames / DEFAULTFPS, 0, 0.0f, 0.0f);
 }
 
-// FUNCTION: LEGOBATMAN 0x005a2dd0
 void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32) {
   if (frames > 0) {
     f32 frame_duration = (f32)frames / DEFAULTFPS;
@@ -267,7 +228,6 @@ void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32) {
 // sine of a 16-bit angle (polynomial)
 f32 NuSinApprox(i32 angle);
 
-// FUNCTION: LEGOBATMAN 0x005a2e70
 void PlayerRumblePulse(GameObject_s *object) {
   if (object != 0 && (object->b1fc & 0x80)) {
     NewRumble(object->p112c->pad, 1.0f, 0);
@@ -278,7 +238,6 @@ void PlayerRumblePulse(GameObject_s *object) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a2ed0
 void KillRumble(GameObject_s *object) {
   if (object != 0 && (object->b1fc & 0x80)) {
     NewRumble(object->p112c->pad, 0.5f, 0);
@@ -289,7 +248,6 @@ void KillRumble(GameObject_s *object) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a2f40
 void HitRumble(GameObject_s *object) {
   if (object != 0 && (object->b1fc & 0x80)) {
     NewRumble(object->p112c->pad, 0.25f, 0);
@@ -300,7 +258,6 @@ void HitRumble(GameObject_s *object) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a2fb0
 void TakeHitRumble(GameObject_s *object) {
   if (object != 0 && (object->b1fc & 0x80)) {
     NewRumble(object->p112c->pad, 0.5f, 0);
@@ -311,7 +268,6 @@ void TakeHitRumble(GameObject_s *object) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a3020
 void ConstantRumble(GameObject_s *object, float strength, float phase) {
   phase = NuFmod(phase + GameTimer.time_elapsed, 1.25f);
   f32 weight;
@@ -329,19 +285,15 @@ void ConstantRumble(GameObject_s *object, float strength, float phase) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00a97ba8
 extern i32 readpads_always;
 
 i32 ReadPad(i32 port);
 
 i32 GetMenuID();
 
-// GLOBAL: LEGOBATMAN 0x00963088
 extern i32 g_unk00963088;
-// GLOBAL: LEGOBATMAN 0x00963094
 extern i32 g_unk00963094;
 
-// FUNCTION: LEGOBATMAN 0x005a3100
 i32 GamePad_InputAllowed(i32 player, i32 check_active) {
   i32 menu = GetMenuID();
   if (!check_active || GamePad[player].input_ready) {
@@ -358,7 +310,6 @@ i32 GamePad_InputAllowed(i32 player, i32 check_active) {
 
 extern i32 g_unk00963088;
 extern i32 g_unk00963094;
-// GLOBAL: LEGOBATMAN 0x00aca89c
 extern LEVELDATA *NewLData;
 #include "fadesys_unk.h"
 extern i32 (*g_unk00a97bb4)(void *);
@@ -380,7 +331,6 @@ struct PlrView {
 i32 GetMenuID();
 void PauseGame(i32 pad_index);
 
-// FUNCTION: LEGOBATMAN 0x005a3160
 void FUN_005a3160(i32 pad, PlrView *plr) {
   if (Paused != 0)
     return;
@@ -416,38 +366,26 @@ struct PadPlayerView {
   u8 flags1fc;
 };
 i32 GamePadReadBackend(struct FRAME_PAD *pad, i32 ignored);
-// GLOBAL: LEGOBATMAN 0x00ab3988
 extern i32 g_unk00ab3988;
-// GLOBAL: LEGOBATMAN 0x00aca8c0
 extern LEVELDATA_s *CREDITS_LDATA;
-// GLOBAL: LEGOBATMAN 0x00a97ba4
 extern FRAME_PAD *g_unk00a97ba4;
-// GLOBAL: LEGOBATMAN 0x0095f724
 extern u32 g_unk0095f724;
-// GLOBAL: LEGOBATMAN 0x0095f740
 extern u32 g_unk0095f740;
-// GLOBAL: LEGOBATMAN 0x0095f744
 extern u32 g_unk0095f744;
-// GLOBAL: LEGOBATMAN 0x0095f748
 extern u32 g_unk0095f748;
-// GLOBAL: LEGOBATMAN 0x0095f74c
 extern u32 g_unk0095f74c;
 
-// FUNCTION: LEGOBATMAN 0x005a3260
 void Unk_005a3260(void) {}
 
-// FUNCTION: LEGOBATMAN 0x005a3270
 void FUN_005a3270(f32 *v) {
   v[0] = 0.0f;
   v[1] = 0.0f;
   v[2] = 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a3280
 i32 Unk_005a3280(void) { return 0; }
 
 // from saga-pc legoapi/gamepads.cpp
-// FUNCTION: LEGOBATMAN 0x005a3290
 i32 ReadPad(i32 port) {
   GAMEPAD_s *gamepad = &GamePad[port];
   FRAME_PAD *pad = gamepad->bound_pad;
@@ -528,7 +466,6 @@ i32 ReadPad(i32 port) {
 }
 
 // from saga-pc legoapi/gamepads.cpp
-// FUNCTION: LEGOBATMAN 0x005a34f0
 void ReadPads(void) {
   i32 port;
   for (port = 0; port < 2; ++port) {
@@ -543,33 +480,20 @@ i32 NuKeyboard_db(i32 key);
 i32 PlayersDropInOut(void);
 void ResumeGame(i32 play_sound);
 void RestoreOptions(void);
-// GLOBAL: LEGOBATMAN 0x00acb7a4
 extern i32 g_unk00acb7a4;
-// GLOBAL: LEGOBATMAN 0x00ab399c
 extern f32 g_unk00ab399c[2];
-// GLOBAL: LEGOBATMAN 0x00960484
 extern i32 g_unk00960484;
-// GLOBAL: LEGOBATMAN 0x009cae30
 extern "C" i32 g_unk009cae30;
-// GLOBAL: LEGOBATMAN 0x009cabf4
 extern i32 editor_active;
-// GLOBAL: LEGOBATMAN 0x0099e384
 extern i32 g_unk0099e384;
-// GLOBAL: LEGOBATMAN 0x00ad69d0
 extern GAMEMENU_s GameMenu[10];
-// GLOBAL: LEGOBATMAN 0x00ad7394
 extern i32 memcard_autosavestarted;
-// GLOBAL: LEGOBATMAN 0x00ad739c
 extern f32 memcard_autosavepostdelay;
-// GLOBAL: LEGOBATMAN 0x00ad7398
 extern f32 memcard_autosavepredelay;
-// GLOBAL: LEGOBATMAN 0x00ab0940
 extern i32 NetPaused;
-// GLOBAL: LEGOBATMAN 0x00960308
 extern i32 pause_i_pad;
 
 // from saga-pc legoapi/gamepads.cpp
-// FUNCTION: LEGOBATMAN 0x005a3510
 void DoInput(WORLDINFO_s *world) {
   i32 input[2];
   i32 keyboard_port;
@@ -679,7 +603,6 @@ void DoInput(WORLDINFO_s *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a3940
 u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad) {
   if ((object->b1fc & 0x80) == 0 || object->sock_position.sock_index == -1) {
     goto camera_relative;
@@ -708,7 +631,6 @@ i32 NuKeyboard_db(i32 key);
 extern i32 GAMEDEMO;
 extern i32 g_unk00a97ba8;
 
-// FUNCTION: LEGOBATMAN 0x005a39b0
 i32 FUN_005a39b0(void) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   i32 skipped = 0;
@@ -745,49 +667,26 @@ i32 FUN_005a39b0(void) {
 }
 struct nugscn_s;
 
-// GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
-// GLOBAL: LEGOBATMAN 0x00a958b0
 extern void *things_terrain;
-// GLOBAL: LEGOBATMAN 0x00a958b4
 extern nugscn_s *g_unk00a958b4;
-// GLOBAL: LEGOBATMAN 0x0095f724
 u32 g_unk0095f724 = 2048;
-// GLOBAL: LEGOBATMAN 0x0095f728
 u32 g_unk0095f728 = 64;
-// GLOBAL: LEGOBATMAN 0x0095f72c
 u32 g_unk0095f72c = 128;
-// GLOBAL: LEGOBATMAN 0x0095f730
 u32 g_unk0095f730 = 32;
-// GLOBAL: LEGOBATMAN 0x0095f734
 u32 g_unk0095f734 = 16;
-// GLOBAL: LEGOBATMAN 0x0095f738
 u32 GAMEPAD_TOGGLELEFT = 5;
-// GLOBAL: LEGOBATMAN 0x0095f73c
 u32 g_unk0095f73c = 10;
-// GLOBAL: LEGOBATMAN 0x0095f740
 u32 g_unk0095f740 = 4096;
-// GLOBAL: LEGOBATMAN 0x0095f744
 u32 g_unk0095f744 = 16384;
-// GLOBAL: LEGOBATMAN 0x0095f748
 u32 g_unk0095f748 = 32768;
-// GLOBAL: LEGOBATMAN 0x0095f74c
 u32 g_unk0095f74c = 8192;
-// GLOBAL: LEGOBATMAN 0x0095f750
 i32 g_unk0095f750 = 2128;
-// GLOBAL: LEGOBATMAN 0x0095f754
 u32 g_unk0095f754 = 256;
-// GLOBAL: LEGOBATMAN 0x0095f770
 u32 GAMEPAD_LIFT = 8;
-// GLOBAL: LEGOBATMAN 0x0095f778
 u32 g_unk0095f778 = 64;
-// GLOBAL: LEGOBATMAN 0x0095f77c
 u32 g_unk0095f77c = 16;
-// GLOBAL: LEGOBATMAN 0x0095f780
 f32 g_unk0095f780 = 0.4f;
-// GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
-// GLOBAL: LEGOBATMAN 0x00a958b0
 void *things_terrain = 0;
-// GLOBAL: LEGOBATMAN 0x00a958b4
 extern nugscn_s *g_unk00a958b4;

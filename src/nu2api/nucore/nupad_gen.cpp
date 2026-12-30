@@ -22,7 +22,6 @@ struct NuPad {
   unsigned char pad3[0x84 - 0x20];
 };
 
-// GLOBAL: LEGOBATMAN 0x00af8870
 NuPad g_nuPads[16] = {0};
 
 // Player -> pad mapping (saga g_nupadMapping): 3 entries of 12 bytes.
@@ -32,7 +31,6 @@ struct NuPadUnk0aecb64 {
   int valid; // is_active
 };
 
-// GLOBAL: LEGOBATMAN 0x00aecb60
 NuPadUnk0aecb64 g_nuPadUnk0aecb64[3] = {0};
 
 // Analogue response curve: (x, y) pairs, descending x.
@@ -41,22 +39,17 @@ struct NuPadCurvePoint {
   float y;
 };
 
-// GLOBAL: LEGOBATMAN 0x0099f2b0
 extern NuPadCurvePoint g_nuPadCurve[5];
 
-// GLOBAL: LEGOBATMAN 0x0099f2dc
 int g_nuPadUnk099f2dc = 2;
 
 extern "C" void NuPadOpenPS(NUPAD *pad);
 extern "C" void NuPadSetMotorsPS(int);
 
-// GLOBAL: LEGOBATMAN 0x0099f2d8
 int g_nuPadUnk099f2d8 = -1;
 
-// GLOBAL: LEGOBATMAN 0x00b038f4
 int g_nuPadUnk0b038f4 = 0;
 
-// GLOBAL: LEGOBATMAN 0x00b038f8
 int g_nuPadUnk0b038f8 = 0;
 
 extern "C" void NuPadClosePS(NUPAD *pad);
@@ -116,13 +109,11 @@ typedef struct _nugenericpad_s {
 #define NUPAD_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define NUPAD_MAX(a, b) ((a) > (b) ? (a) : (b))
 
-// GLOBAL: LEGOBATMAN 0x0099f2ac
 float ramp_rate = 0.1f;
 
 extern "C" void PcInput_DisableAllKeyboards(void);
 void PcInput_EnableKeyboards(const i16 *data, i32 size);
 
-// GLOBAL: LEGOBATMAN 0x0099f2e0
 short PlayerLastPort[4] = {-1, -1, -1, -1};
 
 void NuPadInitPS(NuPad *pad);
@@ -138,12 +129,10 @@ NuPadReadOutputs(int port, unsigned char *lx, unsigned char *ly,
 
 extern "C" int NuPadGetDeadzoneByPortPS(int port);
 
-// GLOBAL: LEGOBATMAN 0x00b03940
 int g_nuPadUnk0b03940 = 0;
 
 #define SCANNED ((NUGENERICPAD *)g_nuPads)
 
-// GLOBAL: LEGOBATMAN 0x0099f2b0
 NuPadCurvePoint g_nuPadCurve[5] = {
     {0.0f, 0.0f}, {0.5f, 0.1f}, {0.75f, 0.25f}, {0.85f, 0.5f}, {1.0f, 1.0f}};
 
@@ -151,7 +140,6 @@ int NuFileOpenDF(char *filepath, int mode, NUDATHDR *header, int quiet);
 unsigned int NuFileWriteUnsignedInt(int file, unsigned int value);
 void Unk006ddca0(char *filepath);
 
-// FUNCTION: LEGOBATMAN 0x006d55b0
 static void DeadZoneValueXYProper(int *x_value, int *y_value, int deadzone) {
   int inverse;
   int cur_value;
@@ -179,7 +167,6 @@ static void DeadZoneValueXYProper(int *x_value, int *y_value, int deadzone) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006d5620
 static void DeadZoneValueXY(int *x_value, int *y_value, int deadzone) {
   float x_normal;
   float y_normal;
@@ -212,7 +199,6 @@ static void DeadZoneValueXY(int *x_value, int *y_value, int deadzone) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006d5700
 NUPAD *NuPadOpen(int port, int slot) {
   NUPAD *pad;
 
@@ -236,13 +222,11 @@ NUPAD *NuPadOpen(int port, int slot) {
   return pad;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d5770
 void NuPadClose(NUPAD *pad) {
   NuPadClosePS(pad);
   NuMemFreeFn(pad, SOURCE_DIR "\\nu2api\\nucore\\nupad_gen.cpp", 0xcc);
 }
 
-// FUNCTION: LEGOBATMAN 0x006d5790
 float NuPadApplyCurve(float x) {
   if (!(x < 1.0f))
     x = 1.0f;
@@ -252,7 +236,6 @@ float NuPadApplyCurve(float x) {
   return g_nuPadCurve[i].y;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d57e0
 void NuPadSetStatus(int slot, int state) {
   int pad = g_nuPadUnk0aecb64[slot].value;
   if (pad >= 0) {
@@ -269,16 +252,13 @@ void NuPadSetStatus(int slot, int state) {
   g_nuPadUnk0aecb64[slot].valid = state;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d5850
 void NuPadSetConnected(int pad, char connected) {
   g_nuPads[pad].connected = connected;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d5870
 int NuPadGetFirstActivePad(void) { return g_nuPadUnk099f2d8; }
 
 // from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOBATMAN 0x006d5880
 void NuPadProcessReadData(NUGENERICPAD *pad) {
   float ramp_rate_normal;
 
@@ -383,13 +363,10 @@ void NuPadProcessReadData(NUGENERICPAD *pad) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006d5c90
 int NuPadGetMaxGamePads(void) { return g_nuPadUnk099f2dc; }
 
-// FUNCTION: LEGOBATMAN 0x006d5ca0
 void NuPadUnk006d5ca0(int value) { g_nuPadUnk099f2dc = value; }
 
-// FUNCTION: LEGOBATMAN 0x006d5cb0
 void NuPadMapPortToPS2Port(int pad, int port) {
   if (g_nuPadUnk0aecb64[pad].value >= 0)
     g_nuPads[g_nuPadUnk0aecb64[pad].value].i4 = -1;
@@ -398,7 +375,6 @@ void NuPadMapPortToPS2Port(int pad, int port) {
   g_nuPads[port].i14 = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d5d00
 void NuPadMapPlayerToPort(int player, int port) {
   if (port >= 0) {
     PcInput_DisableAllKeyboards();
@@ -412,14 +388,12 @@ void NuPadMapPlayerToPort(int player, int port) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006d5df0
 int NuPadGetPort(int i) {
   if (g_nuPadUnk0aecb64[i].valid)
     return g_nuPadUnk0aecb64[i].value;
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d5e10
 int NuPadGetPlayer(int pad) {
   int result = -1;
   if (g_nuPads[pad].connected)
@@ -427,7 +401,6 @@ int NuPadGetPlayer(int pad) {
   return result;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d5e30
 int NuPadPortUsedByPlayer(int port) {
   int i;
   for (i = 0; i < 3; i++) {
@@ -437,7 +410,6 @@ int NuPadPortUsedByPlayer(int port) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d5e60
 void NuPadInit(void) {
   int i;
 
@@ -454,10 +426,8 @@ void NuPadInit(void) {
   g_nuPadUnk0b038f8 = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d5ee0
 void NuPadSetDirectMappingState(int state) { g_nuPadUnk0b038f4 = state; }
 
-// FUNCTION: LEGOBATMAN 0x006d5ef0
 int NuPadRead(NUPAD *pad) {
   int port;
 
@@ -524,7 +494,6 @@ int NuPadRead(NUPAD *pad) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d6100
 void NuPadSetMotors(int *slot) {
   if (g_nuPadUnk0b038f4) {
     int pad = *slot;
@@ -538,7 +507,6 @@ void NuPadSetMotors(int *slot) {
     NuPadSetMotorsPS(pad);
 }
 
-// FUNCTION: LEGOBATMAN 0x006d6150
 void NuPadResetState(int keep) {
   g_nuPadUnk0b038f8 = 0;
   g_nuPadUnk099f2d8 = -1;
@@ -560,10 +528,8 @@ void NuPadResetState(int keep) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006d61b0
 void NuPadRecordStart(void) { nuapi.pad_record.is_recording = 1; }
 
-// FUNCTION: LEGOBATMAN 0x006d61c0
 void NuPadRecordEndFrame(void) {
   if (nuapi.pad_record.is_recording)
     nuapi.pad_record.is_recording = 0;
@@ -586,7 +552,6 @@ void NuPadRecordEndFrame(void) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006d6230
 void NuPadRecordPlay(NUGENERICPAD *pad) {
   VARIPTR *record_ptr;
 
@@ -636,26 +601,20 @@ void NuPadRecordPlay(NUGENERICPAD *pad) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006d6430
 void NuPadRecordSetPlayEndButtons(int buttons) {
   nuapi.pad_record.end_play_buttons = buttons;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d6440
 void NuPadRecordSetRecordEndButtons(int buttons) {
   nuapi.pad_record.end_record_buttons = buttons;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d6450
 void SavePadRecord(void) {}
 
-// FUNCTION: LEGOBATMAN 0x006d6460
 void SetPadRecPtr(void) {}
 
-// FUNCTION: LEGOBATMAN 0x006d6470
 void InitPadPlayRecord(void) {}
 
-// FUNCTION: LEGOBATMAN 0x006de440
 void NuPadUpdatePads(void) {
   int max_interface_devices;
   int max_game_pads;
@@ -788,7 +747,6 @@ void NuPadUpdatePads(void) {
 }
 
 // Saves a finished pad recording (size, data, 0xe0f trailer) to filepath.
-// FUNCTION: LEGOBATMAN 0x006ddca0
 void Unk006ddca0(char *filepath) {
   if (nuapi.pad_record.mode == 1 &&
       nuapi.pad_record.record.u8_ptr != nuapi.pad_record.buf_start) {
@@ -809,7 +767,6 @@ void Unk006ddca0(char *filepath) {
 }
 
 // Ends recording (saving it) or playback.
-// FUNCTION: LEGOBATMAN 0x006ddd30
 void Unk006ddd30(void) {
   switch (nuapi.pad_record.mode) {
   case 1:
@@ -823,7 +780,6 @@ void Unk006ddd30(void) {
   nuapi.pad_record.should_end = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e0530
 void NuPadRecordLoad(char *filepath, VARIPTR *buffer, VARIPTR end) {
   nuapi.pad_record.mode = 0;
   if (filepath != 0) {
@@ -853,7 +809,6 @@ void NuPadRecordLoad(char *filepath, VARIPTR *buffer, VARIPTR end) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006e05d0
 void NuPadRecordInit(int mode, char *filepath, VARIPTR *buffer, VARIPTR end,
                      int size) {
   switch (mode) {

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """families.py [-a] [-n N] [LO HI]: groups of byte-identical functions
 (call/jmp rel32 targets masked; with -a also every base-relocated dword),
-ranked by unannotated bytes. These are header statics / inline copies: one
-source body matches every member, so the annotated copy (if any) is shown
+ranked by the bytes src/ lacks. These are header statics / inline copies: one
+source body matches every member, so the copy src/ has (if any) is shown
 with its name and file. Function starts come from functions.tsv plus
 int3-padded 16-byte boundaries (ghidra misses many small copies).
 
@@ -92,7 +92,7 @@ for score, size, v, un in rows[:top]:
     print("%6d B  %3d B x%-3d %d todo  %s" % (score, size, len(v), len(un), " ".join("%x" % a for a in un[:10]) + (" ..." if len(un) > 10 else "")))
     if done:
         n, f, _ = ann[done[0]]
-        print("        matched as %s (%x, %s; %d copies annotated)" % (n, done[0], f, len(done)))
+        print("        matched as %s (%x, %s; %d copies in src)" % (n, done[0], f, len(done)))
     elif stub:
         n, f, _ = ann[stub[0]]
         print("        stub %s (%x, %s)" % (n, stub[0], f))

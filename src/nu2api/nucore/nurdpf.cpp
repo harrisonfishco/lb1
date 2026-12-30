@@ -19,11 +19,9 @@ typedef struct rdpfctxt_s {
 
 // Multi-character token list (double-NUL terminated), set by
 // NuRDPSetMultiCharTokens.
-// GLOBAL: LEGOBATMAN 0x0099f290
 extern char *rdp_multichar_tokens;
 
 // Default list (0x00b038c8) of the multi-character tokens.
-// GLOBAL: LEGOBATMAN 0x00b038c8
 char rdp_default_multichar_tokens[1] = {0};
 
 typedef struct rdpictxt_s {
@@ -34,7 +32,6 @@ typedef struct rdpictxt_s {
   nurdpgetvarfn *get_var_fn;
 } RDPICTXT;
 
-// GLOBAL: LEGOBATMAN 0x0099f290
 char *rdp_multichar_tokens = rdp_default_multichar_tokens;
 
 static float f_expr(RDPFCTXT *ctx);
@@ -43,14 +40,12 @@ int NuStrNCpy(char *dst, const char *src, int n);
 int NuStrNCmp(const char *a, const char *b, int n);
 int NuIsAlNum(char c);
 
-// FUNCTION: LEGOBATMAN 0x006d4be0
 static int isnumordot(char c) {
   if ((c >= '0' && c <= '9') || c == '.')
     return 1;
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d4c00
 void NuRDPSetMultiCharTokens(char *tokens) {
   rdp_multichar_tokens = rdp_default_multichar_tokens;
   if (tokens != NULL)
@@ -58,7 +53,6 @@ void NuRDPSetMultiCharTokens(char *tokens) {
 }
 
 // Length of the multi-character token that s starts with, or 0.
-// FUNCTION: LEGOBATMAN 0x006dacf0
 static int GetMultiCharToken(char *s) {
   char *tok = rdp_multichar_tokens;
 
@@ -71,7 +65,6 @@ static int GetMultiCharToken(char *s) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dad60
 static void get_tok_rdpf(RDPFCTXT *ctx) {
   char var_name_buf[256];
   float multiplier;
@@ -232,7 +225,6 @@ static void get_tok_rdpf(RDPFCTXT *ctx) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006db120
 static float prim_rdpf(RDPFCTXT *ctx) {
   float expr;
 
@@ -260,7 +252,6 @@ static float prim_rdpf(RDPFCTXT *ctx) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006db1c0
 static float term_rdpf(RDPFCTXT *ctx) {
   float term = prim_rdpf(ctx);
 
@@ -280,7 +271,6 @@ static float term_rdpf(RDPFCTXT *ctx) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006db210
 static float f_expr(RDPFCTXT *ctx) {
   float expr = term_rdpf(ctx);
 
@@ -300,7 +290,6 @@ static float f_expr(RDPFCTXT *ctx) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006db270
 float NuRDPFVar(char *input, nurdpgetvarfn *get_var_fn) {
   RDPFCTXT ctx;
 
@@ -311,5 +300,4 @@ float NuRDPFVar(char *input, nurdpgetvarfn *get_var_fn) {
   return f_expr(&ctx);
 }
 
-// FUNCTION: LEGOBATMAN 0x006db2a0
 float NuRDPF(char *input) { return NuRDPFVar(input, NULL); }

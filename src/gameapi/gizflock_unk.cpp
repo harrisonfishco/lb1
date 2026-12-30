@@ -40,29 +40,19 @@ struct Boid0066b400 {
 };
 void GizFlock_Config_anim_speed(NUFPAR *parser);
 
-// GLOBAL: LEGOBATMAN 0x00967db4
 i32 flock_gizmotype_id = -1;
-// GLOBAL: LEGOBATMAN 0x00967db8
 void *g_unk00967db8[4] = {"anim_speed", (void *)GizFlock_Config_anim_speed, 0,
                           0};
-// GLOBAL: LEGOBATMAN 0x00ad2288
 Boid0066b400 g_unk00ad2288[32] = {0};
-// GLOBAL: LEGOBATMAN 0x00ad2588
 static i32 g_unk00ad2588 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad258c
 GIZFLOCKEXTRA *g_unk00ad258c = 0;
-// GLOBAL: LEGOBATMAN 0x00ad2590
 u8 g_unk00ad2590 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad2591
 u8 g_unk00ad2591 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad2594
 u16 g_unk00ad2594 = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00665780
 static f32 NuFabs(f32 f);
 
-// FUNCTION: LEGOBATMAN 0x006657a0
 f32 FUN_006657a0(f32 x, f32 a, f32 b) {
   if (x > 0.0f)
     x = a;
@@ -71,7 +61,6 @@ f32 FUN_006657a0(f32 x, f32 a, f32 b) {
   return x;
 }
 
-// FUNCTION: LEGOBATMAN 0x006657d0
 f32 NuSinApproxRad_006657d0(f32 angle) {
   f32 t;
   f64 x2;
@@ -107,7 +96,6 @@ f32 NuSinApproxRad_006657d0(f32 angle) {
 extern f32 NuFmin(f32 a, f32 b);
 extern f32 NuFmax(f32 a, f32 b);
 
-// FUNCTION: LEGOBATMAN 0x006658a0
 f32 NuASinRad_006658a0(f32 sin) {
   f32 abs;
   union {
@@ -133,40 +121,29 @@ f32 NuASinRad_006658a0(f32 sin) {
           (-0.0303819f * POW4(b * c * a) * POW5(b * c * a)));
 }
 
-// FUNCTION: LEGOBATMAN 0x006659f0
 f32 FUN_006659f0(f32 angle) {
   angle = (f32)(angle + 1.5707963705062866);
   return NuSinApproxRad_006657d0(angle);
 }
 
-// FUNCTION: LEGOBATMAN 0x00665a10
 f32 FUN_00665a10(f32 sin) {
   f32 r = (f32)(1.5707963705062866 - NuASinRad_006658a0(sin));
   return r;
 }
-// FUNCTION: LEGOBATMAN 0x00665a30
 static void NuVecZeroInline(f32 *v);
 
-// FUNCTION: LEGOBATMAN 0x00665a40
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x00665a60
 static __forceinline f32 FUN_00665a60(f32 x) { return x * x; }
-// FUNCTION: LEGOBATMAN 0x00665a70
 static __inline f32 FUN_00665a70(void) {
   f32 r = (f32)(NuRandFloat() * 2.0f - 1.0);
   return r;
 }
 
-// FUNCTION: LEGOBATMAN 0x00665a90
 static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x00665ab0
 static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x00665ad0
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
-// FUNCTION: LEGOBATMAN 0x00665af0
 static f32 NuVecDotInline(f32 *a, f32 *b);
 
-// FUNCTION: LEGOBATMAN 0x00665b10
 f32 NuSqrtSafe(f32 x) {
   if (x <= 0.000001f) {
     return 0.0f;
@@ -174,10 +151,8 @@ f32 NuSqrtSafe(f32 x) {
   return (f32)sqrt(x);
 }
 
-// FUNCTION: LEGOBATMAN 0x00665b40
 static f32 NuVecMagSqrInline(f32 *v);
 
-// FUNCTION: LEGOBATMAN 0x00665b70
 static f32 NuVecDistSqrUnk(f32 *v0, f32 *v1, f32 *d) {
   f32 dist[3];
   if (d != 0) {
@@ -193,7 +168,6 @@ f32 NuFParGetFloat(NUFPAR *parser);
 
 extern "C" f64 FUN_00742510(f64 x);
 
-// FUNCTION: LEGOBATMAN 0x00665c00
 static f32 NuVec3NormaliseUnk(f32 *dst, const f32 *src) {
   f32 len2 = src[0] * src[0] + src[1] * src[1] + src[2] * src[2];
   f32 len = NuSqrtSafe(len2);
@@ -209,7 +183,6 @@ static f32 NuVec3NormaliseUnk(f32 *dst, const f32 *src) {
   return len;
 }
 
-// FUNCTION: LEGOBATMAN 0x00665c90
 static void FUN_00665c90(f32 *out, f32 *in, f32 angle) {
   f32 c = NuSinApproxRad_006657d0((f32)(angle + (f64)1.5707964f));
   f32 s = NuSinApproxRad_006657d0(angle);
@@ -219,7 +192,6 @@ static void FUN_00665c90(f32 *out, f32 *in, f32 angle) {
   out[1] = in[1];
 }
 
-// FUNCTION: LEGOBATMAN 0x00665d00
 static __declspec(noinline) void FUN_00665d00(f32 *out, f32 *in, f32 s, f32 c) {
   f32 x = in[0] * c + in[2] * s;
   out[2] = in[2] * c - in[0] * s;
@@ -227,57 +199,48 @@ static __declspec(noinline) void FUN_00665d00(f32 *out, f32 *in, f32 s, f32 c) {
   out[1] = in[1];
 }
 
-// FUNCTION: LEGOBATMAN 0x00665d40
 static void FUN_00665d40(f32 *out, f32 *in) {
   out[0] = -in[2];
   out[1] = 0.0f;
   out[2] = in[0];
 }
 
-// FUNCTION: LEGOBATMAN 0x00665d60
 static void FUN_00665d60(f32 *out, f32 *in) {
   out[0] = in[2];
   out[1] = 0.0f;
   out[2] = -in[0];
 }
 
-// FUNCTION: LEGOBATMAN 0x00665d80
 static void FUN_00665d80(f32 *out, f32 *a, f32 *b) {
   out[0] = a[0] + b[0];
   out[2] = a[2] + b[2];
 }
 
-// FUNCTION: LEGOBATMAN 0x00665da0
 static void FUN_00665da0(f32 *out, f32 *a, f32 *b) {
   out[0] = a[0] - b[0];
   out[2] = a[2] - b[2];
 }
 
-// FUNCTION: LEGOBATMAN 0x00665dc0
 static void FUN_00665dc0(f32 *out, f32 *in) {
   out[0] = -in[0];
   out[2] = -in[2];
 }
 
-// FUNCTION: LEGOBATMAN 0x00665dd0
 static void FUN_00665dd0(f32 *out, f32 *in, f32 s) {
   out[0] = in[0] * s;
   out[2] = in[2] * s;
 }
 
-// FUNCTION: LEGOBATMAN 0x00665df0
 static __declspec(noinline) f32 FUN_00665df0(f32 *a, f32 *b) {
   f32 r = a[0] * b[0] + a[2] * b[2];
   return r;
 }
 
-// FUNCTION: LEGOBATMAN 0x00665e10
 static f32 FUN_00665e10(f32 *v) {
   f32 r = v[0] * v[0] + v[2] * v[2];
   return r;
 }
 
-// FUNCTION: LEGOBATMAN 0x00665e30
 static f32 FUN_00665e30(f32 *in, f32 *out) {
   f32 len2 = in[0] * in[0] + in[2] * in[2];
   f32 len = NuSqrtSafe(len2);
@@ -292,20 +255,16 @@ static f32 FUN_00665e30(f32 *in, f32 *out) {
   return len;
 }
 
-// FUNCTION: LEGOBATMAN 0x00665eb0
 static void FUN_00665eb0(f32 *out, f32 *in, f32 s, f32 c) {
   f32 x = in[0] * c + in[2] * s;
   out[2] = in[2] * c - in[0] * s;
   out[0] = x;
 }
 
-// FUNCTION: LEGOBATMAN 0x00665ee0
 void SetUnk00ad2590(u8 v) { g_unk00ad2590 = v; }
 
-// FUNCTION: LEGOBATMAN 0x00665ef0
 void SetUnk00ad2594(u16 v) { g_unk00ad2594 = v; }
 
-// FUNCTION: LEGOBATMAN 0x00665f00
 void FUN_00665f00(u8 v) { g_unk00ad2591 = v; }
 
 struct Unk6665f10Inner {
@@ -324,7 +283,6 @@ struct Unk665f10 {
 struct nugscn_s;
 extern void NuGScnRemove(nugscn_s *p);
 
-// FUNCTION: LEGOBATMAN 0x00665f10
 void FUN_00665f10(Unk665f10 *o) {
   if (o != 0) {
     Unk6665f10Inner *in = o->inner;
@@ -340,7 +298,6 @@ void FUN_00665f10(Unk665f10 *o) {
 }
 
 // keyword "anim_speed" in table 0x00967db8
-// FUNCTION: LEGOBATMAN 0x00665f60
 void GizFlock_Config_anim_speed(NUFPAR *parser) {
   g_unk00ad258c->anim_speed = NuFParGetFloat(parser);
 }
@@ -467,7 +424,6 @@ i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 
-// FUNCTION: LEGOBATMAN 0x00665f80
 void GizFlock_ConfigureExtras(WORLDINFO_s *world, const char *config,
                               u32 load_swarm) {
   sGizFlockSys *sys;
@@ -527,7 +483,6 @@ void GizFlock_ConfigureExtras(WORLDINFO_s *world, const char *config,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006661b0
 i32 Unk006661b0(char *world, nuhspecial_s *special, char *name) {
   char *sys;
   i32 i;
@@ -557,7 +512,6 @@ struct List006662d0 {
 };
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
-// FUNCTION: LEGOBATMAN 0x00666220
 GIZFLOCK *GizFlock_FindByName(const char *name) {
   WORLDINFO_s *wi = WorldInfo_CurrentlyActive();
   sGizFlockSys *sys;
@@ -578,7 +532,6 @@ GIZFLOCK *GizFlock_FindByName(const char *name) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006662d0
 struct sGizFlockAntinode *GizFlock_FindAntinodeByName(char *name) {
   WORLDINFO_s *wi = WorldInfo_CurrentlyActive();
   List006662d0 *l;
@@ -602,7 +555,6 @@ struct sGizFlockAntinode *GizFlock_FindAntinodeByName(char *name) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00666380
 void GizFlock_ActivateAntinode(struct sGizFlockAntinode *antinode, int on) {
   char *p = (char *)antinode;
   if (p) {
@@ -637,7 +589,6 @@ struct Owner006663a0 {
   Pool006663a0 *pool;
 };
 
-// FUNCTION: LEGOBATMAN 0x006663a0
 Entry006663a0 *GizFlock_AddDynamicAntinodeSphere(Owner006663a0 *o,
                                                  Entry006663a0 *src, f32 val) {
   Pool006663a0 *p;
@@ -654,12 +605,10 @@ Entry006663a0 *GizFlock_AddDynamicAntinodeSphere(Owner006663a0 *o,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00666400
 i32 GizFlock_GetMaxGizmos(void *world_ptr) {
   return ((WORLDINFO_s *)world_ptr)->current_level->max_flocks;
 }
 
-// FUNCTION: LEGOBATMAN 0x00666420
 void GizFlock_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
                         void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -671,10 +620,8 @@ void GizFlock_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00666490
 i32 Unk_00666490(i32 a) { return a; }
 
-// FUNCTION: LEGOBATMAN 0x006664a0
 GIZFLOCK *GizFlock_FindByName(const char *name, WORLDINFO_s *world) {
   i32 i;
   for (i = 0; i < world->gizflock_sys->count; i++) {
@@ -688,12 +635,10 @@ GIZFLOCK *GizFlock_FindByName(const char *name, WORLDINFO_s *world) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x00666560
 char *GizFlock_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((GIZFLOCK *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x00666570
 i32 GizFlock_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
   if (gizmo != NULL && gizmo->object != NULL) {
     GIZFLOCK *flock = (GIZFLOCK *)gizmo->object;
@@ -713,7 +658,6 @@ i32 GizFlock_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006665c0
 char *GizFlock_GetOutputName(GIZMO *gizmo, i32 output) {
   switch (output) {
   case 0:
@@ -724,10 +668,8 @@ char *GizFlock_GetOutputName(GIZMO *gizmo, i32 output) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006665e0
 i32 GizFlock_GetNumOutputs(GIZMO *gizmo) { return 2; }
 
-// FUNCTION: LEGOBATMAN 0x006665f0
 nuvec_s *GizFlock_GetPos(GIZMO *gizmo) {
   if (gizmo != NULL && gizmo->object != NULL)
     return &((GIZFLOCK *)gizmo->object)->position;
@@ -739,7 +681,6 @@ i32 edSpline_GetSplineType(WORLDINFO_s *p_, i32 i);
 i32 edSpline_GetSplinePtr(WORLDINFO_s *p_, i32 i);
 extern i32 dat_00ad1fd0;
 
-// FUNCTION: LEGOBATMAN 0x00666610
 void GizFlock_CalcSplineLengths(WORLDINFO_s *p_) {
   char *p = (char *)p_;
   if (p != 0) {
@@ -772,7 +713,6 @@ void GizFlock_CalcSplineLengths(WORLDINFO_s *p_) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00666750
 void GizFlockSpline_SetLengthPtr(WORLDINFO_s *p_, i32 *q) {
   char *p = (char *)p_;
   if (p != 0) {
@@ -794,7 +734,6 @@ void GizFlockSpline_SetLengthPtr(WORLDINFO_s *p_, i32 *q) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006667c0
 i32 FUN_006667c0(i16 **p) { return **p; }
 
 struct Unk006667f0Hdr {
@@ -809,13 +748,11 @@ struct Unk006667f0Spline {
   f32 *lens;
 };
 
-// FUNCTION: LEGOBATMAN 0x006667d0
 char *FUN_006667d0(Unk006667f0Spline *s, i32 i) {
   Unk006667f0Hdr *h = s->hdr;
   return h->data + h->stride * i;
 }
 
-// FUNCTION: LEGOBATMAN 0x006667f0
 // The caller passes a fourth argument that is never read.
 void FUN_006667f0(Unk006667f0Spline *s, f32 *out, i32 i, i32 unused) {
   f32 zero = 0.0f;
@@ -847,7 +784,6 @@ struct FlockRawVec3 {
 
 // Advance along the spline from segment *seg / fraction *frac by dist; writes
 // the position to pos. Returns 1 when the end is reached without wrapping.
-// FUNCTION: LEGOBATMAN 0x00666890
 i32 FUN_00666890(Unk006667f0Spline *s, f32 *pos, i32 *seg, f32 *frac, f32 dist,
                  i32 wrap) {
 
@@ -908,9 +844,7 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 flags);
 void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 animation);
 
-// GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
-// GLOBAL: LEGOBATMAN 0x00961a54
 extern i16 g_unk00961a54;
 
 struct FlockInitCreature {
@@ -977,7 +911,6 @@ struct FlockInitView {
 
 // Resets a flock: places the creatures (on the spline, at the centre or at
 // random), relaxes overlaps, drops them onto the floor and clears state.
-// FUNCTION: LEGOBATMAN 0x00666a30
 void FUN_00666a30(FlockInitView *f) {
   f32 rx, ry, rz;
   nuvec_s v;
@@ -1103,7 +1036,6 @@ void FUN_00666a30(FlockInitView *f) {
   f->hit_count = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00667170
 void GizFlock_Reset(void *world, void *data, void *progress_ptr) {
   if (world == NULL)
     return;
@@ -1134,7 +1066,6 @@ void GizFlock_Reset(void *world, void *data, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006672c0
 void GizFlock_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo && gizmo->object) {
     GIZFLOCK *f = (GIZFLOCK *)gizmo->object;
@@ -1148,12 +1079,10 @@ void GizFlock_Activate(GIZMO *gizmo, i32 active) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00667300
 void *GizFlock_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(GIZFLOCKPROGRESS));
 }
 
-// FUNCTION: LEGOBATMAN 0x00667320
 void GizFlock_ClearProgress(void *world, void *progress_ptr) {
   GIZFLOCKPROGRESS *progress = (GIZFLOCKPROGRESS *)progress_ptr;
   if (progress != NULL) {
@@ -1177,9 +1106,7 @@ void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *edSpline_SplineFind(WORLDINFO_s *world, char *name);
 void GizFlock_CalcSplineLengths(WORLDINFO_s *world);
 void GizFlockSpline_SetLengthPtr(WORLDINFO_s *p_, i32 *q);
-// GLOBAL: LEGOBATMAN 0x00ad68fc
 extern i32 (*g_unk00ad68fc)(i32 id);
-// GLOBAL: LEGOBATMAN 0x00ad6904
 extern char *(*g_unk00ad6904)(i32 id);
 
 struct Rec00667340 {
@@ -1192,7 +1119,6 @@ struct Set00667340 {
   u16 count;
 };
 
-// FUNCTION: LEGOBATMAN 0x00667340
 void GizFlock_StoreProgress(i32 enable, Set00667340 *set, u32 *bits) {
   Rec00667340 *rec;
   i32 i;
@@ -1233,7 +1159,6 @@ void GizFlock_StoreProgress(i32 enable, Set00667340 *set, u32 *bits) {
 // Distance along dir d from o to the entry of a sphere at c (radius t, margin
 // x); 1e9f when the ray points away or misses. original takes d/o in
 // eax/ecx.
-// FUNCTION: LEGOBATMAN 0x006673f0
 static f32 FlockRaySphere_006673f0(f32 *c, f32 *o, f32 *d, f32 a, f32 x,
                                    f32 y) {
   f32 v[3];
@@ -1257,7 +1182,6 @@ static f32 FlockRaySphere_006673f0(f32 *c, f32 *o, f32 *d, f32 a, f32 x,
   }
   return 1e9f;
 }
-// FUNCTION: LEGOBATMAN 0x00667530
 static f32 FlockRayHit(f32 *q, f32 *p, f32 *d, f32 a, f32 x, f32 y) {
   f32 v[3];
   f32 t, w, len2, b, disc;
@@ -1279,7 +1203,6 @@ static f32 FlockRayHit(f32 *q, f32 *p, f32 *d, f32 a, f32 x, f32 y) {
 // Pushes pos back onto the sphere of radius a + b around center when it left
 // it (rescales the offset), and damps vel[1] when the push is mostly vertical.
 // original takes pos/center in esi/edi.
-// FUNCTION: LEGOBATMAN 0x00667680
 static void FlockClampSphere_00667680(f32 *center, f32 *pos, f32 a, f32 *vel,
                                       f32 b) {
   f32 d[3];
@@ -1320,7 +1243,6 @@ static void FlockClampSphere_00667680(f32 *center, f32 *pos, f32 a, f32 *vel,
 
 // 3D form of FlockRayBox_00669280 (y is carried, never clipped).
 // original takes u/a/b in ecx/eax/esi.
-// FUNCTION: LEGOBATMAN 0x006677c0
 static f32 FlockRayBox3_006677c0(f32 *b, f32 *ext, f32 *u, f32 *a, f32 len,
                                  f32 margin) {
   nuvec_s p;
@@ -1368,7 +1290,6 @@ static f32 FlockRayBox3_006677c0(f32 *b, f32 *ext, f32 *u, f32 *a, f32 len,
 
 // 669500 without the near-parallel early out. Original takes u/a/b in
 // ecx/edx/esi.
-// FUNCTION: LEGOBATMAN 0x00667aa0
 static f32 FlockRayBox2_00667aa0(f32 *ext, f32 *b, f32 *a, f32 *u, f32 margin) {
   nuvec_s p;
   nuvec_s h = *(nuvec_s *)ext;
@@ -1394,7 +1315,6 @@ static f32 FlockRayBox2_00667aa0(f32 *ext, f32 *b, f32 *a, f32 *u, f32 margin) {
   return d_a < d_b ? d_a : d_b;
 }
 
-// FUNCTION: LEGOBATMAN 0x00667ba0
 static void FlockBounce_00667ba0(f32 *s, f32 *vec, f32 *vel, f32 *pos, f32 f) {
   nuvec_s b = *(nuvec_s *)vec;
   b.x += f;
@@ -1422,7 +1342,6 @@ static void FlockBounce_00667ba0(f32 *s, f32 *vec, f32 *vel, f32 *pos, f32 f) {
     }
   }
 }
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
 struct FlockCreature_00667c60 {
@@ -1494,7 +1413,6 @@ struct FlockView_00667c60 {
 // Moves the creatures of a flying flock: steers each one away from flock
 // points, scared-of objects and the area border, along the spline or at random
 // with the flock (cohesion and alignment), then turns and moves it.
-// FUNCTION: LEGOBATMAN 0x00667c60
 void FUN_00667c60(void *world, GIZFLOCK *f) {
   FlockView_00667c60 *flock = (FlockView_00667c60 *)f;
   sGizFlockSys *sys = (sGizFlockSys *)world;
@@ -1877,7 +1795,6 @@ void FUN_00667c60(void *world, GIZFLOCK *f) {
 }
 // xz form of FlockRaySphere_006673f0 (circle); a negative result becomes
 // 0.0001. original takes d/o in eax/ecx.
-// FUNCTION: LEGOBATMAN 0x00668f60
 static f32 FlockRayCircle_00668f60(f32 *c, f32 *o, f32 *d, f32 a, f32 x,
                                    f32 y) {
   f32 v[3];
@@ -1908,7 +1825,6 @@ static f32 FlockRayCircle_00668f60(f32 *c, f32 *o, f32 *d, f32 a, f32 x,
 // Far (exit) hit of a ray from o along d with the xz circle at c, for a point
 // o that lies inside radius t - x: 1e9f otherwise. original takes
 // o/d in eax/edx.
-// FUNCTION: LEGOBATMAN 0x006690a0
 static f32 FlockRayCircleExit_006690a0(f32 *c, f32 *o, f32 *d, f32 a, f32 x,
                                        f32 y) {
   f32 v[3];
@@ -1931,7 +1847,6 @@ static f32 FlockRayCircleExit_006690a0(f32 *c, f32 *o, f32 *d, f32 a, f32 x,
 static void GizFlock_UpdateBoids(GIZFLOCK *flocks, u16 count,
                                  sGizFlockSys *sys);
 
-// FUNCTION: LEGOBATMAN 0x006691c0
 static void FUN_006691c0(f32 *q, f32 *p, f32 a, f32 b) {
   f32 d[3];
   a = a + b;
@@ -1951,7 +1866,6 @@ static void FUN_006691c0(f32 *q, f32 *p, f32 a, f32 b) {
 // Squared distance along (u * len) from point a-b to the entry face of an
 // xz box of half extents ext[0..1] + margin; 1e9f on a miss.
 // original takes u/a/b in ecx/edx/esi.
-// FUNCTION: LEGOBATMAN 0x00669280
 static f32 FlockRayBox_00669280(f32 *b, f32 *ext, f32 *u, f32 *a, f32 len,
                                 f32 margin) {
   nuvec_s p;
@@ -1995,7 +1909,6 @@ static f32 FlockRayBox_00669280(f32 *b, f32 *ext, f32 *u, f32 *a, f32 len,
 
 // Like FlockRayBox_00669280 but with a single entry face pick per axis, and a
 // near-parallel early out. Original takes u/a/b in ecx/edx/esi.
-// FUNCTION: LEGOBATMAN 0x00669500
 static f32 FlockRayBox2_00669500(f32 *ext, f32 *b, f32 *a, f32 *u, f32 margin) {
   nuvec_s p;
   nuvec_s h = *(nuvec_s *)ext;
@@ -2024,7 +1937,6 @@ static f32 FlockRayBox2_00669500(f32 *ext, f32 *b, f32 *a, f32 *u, f32 margin) {
 
 // Same body as FlockBounce_00667ba0, a second copy.
 // original takes vel/pos/s in ecx/edx/esi.
-// FUNCTION: LEGOBATMAN 0x00669620
 static void FlockBounce_00669620(f32 *vec, f32 *pos, f32 *vel, f32 *s, f32 f) {
   nuvec_s b = *(nuvec_s *)vec;
   b.x += f;
@@ -2052,9 +1964,7 @@ static void FlockBounce_00669620(f32 *vec, f32 *pos, f32 *vel, f32 *s, f32 f) {
     }
   }
 }
-// GLOBAL: LEGOBATMAN 0x00ab3648
 extern i32 HIGHGAMEOBJECT;
-// GLOBAL: LEGOBATMAN 0x00ab364c
 extern GameObject_s *Obj;
 void FUN_006696e0(void *world, GIZFLOCK *f);
 void FUN_00667c60(void *world, GIZFLOCK *f);
@@ -2072,9 +1982,7 @@ struct Blk8 {
   i32 d;    // 0x1c
 };
 
-// GLOBAL: LEGOBATMAN 0x00961adc
 extern i16 g_unk00961adc;
-// GLOBAL: LEGOBATMAN 0x00961a54
 extern i16 g_unk00961a54;
 extern "C" f32 NuAnimEndFrame(void *animation_data);
 void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 animation);
@@ -2095,7 +2003,6 @@ struct FlockPlayerView {
   u32 pad68[(0x1fc - 0x68) / 4];
   u32 flags; // 0x1fc
 };
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 struct GameObject_s;
 
@@ -2143,7 +2050,6 @@ static __inline f32 FlockAngle_00667c60(f32 *dir) {
 // Moves the creatures of a walking flock: the flat (xz) form of FUN_00667c60.
 // A creature that is about to hit something also looks 20 degrees to both
 // sides and turns to the free one.
-// FUNCTION: LEGOBATMAN 0x006696e0
 void FUN_006696e0(void *world, GIZFLOCK *f) {
   FlockView_00667c60 *flock = (FlockView_00667c60 *)f;
   sGizFlockSys *sys = (sGizFlockSys *)world;
@@ -2578,7 +2484,6 @@ void FUN_006696e0(void *world, GIZFLOCK *f) {
     }
   }
 }
-// FUNCTION: LEGOBATMAN 0x0066acd0
 static __declspec(noinline) void FUN_0066acd0(void *world, GIZFLOCK *f) {
   if (f->w1bc != 0) {
     GameAudio_PlaySfxById(GetSfxId("Bat_Swarm"), &f->v1c4, 0, 0);
@@ -2590,7 +2495,6 @@ static __declspec(noinline) void FUN_0066acd0(void *world, GIZFLOCK *f) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0066ad20
 static __declspec(noinline) void FUN_0066ad20(numtx_s *m, nuvec_s *pos,
                                               f32 angle) {
   NuMtxSetRotationY(m, 0x8000 - (i32)(angle * (f64)-10430.378f));
@@ -2601,7 +2505,6 @@ static __declspec(noinline) void FUN_0066ad20(numtx_s *m, nuvec_s *pos,
 
 // Animates one flock's creature models (char special) or draws its creature
 // specials (extra special); the flock arrives in esi.
-// FUNCTION: LEGOBATMAN 0x0066ad60
 static void FUN_0066ad60(FlockDrawView *f) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
@@ -2785,7 +2688,6 @@ static void FUN_0066ad60(FlockDrawView *f) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0066b400
 static void GizFlock_UpdateBoids(GIZFLOCK *flocks, u16 count,
                                  sGizFlockSys *sys) {
   if (flocks == NULL)
@@ -2875,7 +2777,6 @@ static void GizFlock_UpdateBoids(GIZFLOCK *flocks, u16 count,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0066b740
 void GizFlock_UpdateAllBoids(void *unused, sGizFlockSys *sys) {
   u8 *p = (u8 *)sys;
   if (*(u16 *)(p + 4) != 0) {
@@ -2893,7 +2794,6 @@ struct FlockEntry {
   u8 pad1d1[3];
 };
 
-// FUNCTION: LEGOBATMAN 0x0066b780
 void GizFlock_Draw(void *unused, u8 *sys) {
   i32 i, j;
   for (i = 0; i < *(u16 *)(sys + 4); i++) {
@@ -2906,7 +2806,6 @@ void GizFlock_Draw(void *unused, u8 *sys) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0066b7f0
 static i32 GizFlock_AssignCreatures(WORLDINFO_s *world) {
   sGizFlockSys *sys;
   GIZFLOCKCREATURE *creature;
@@ -2949,7 +2848,6 @@ struct GizFlockAllocOwner {
   GizFlockAlloc *alloc;
 };
 
-// FUNCTION: LEGOBATMAN 0x0066b8b0
 static GIZFLOCKCREATURE *FUN_0066b8b0(GizFlockAllocOwner *owner, u16 *out) {
   GizFlockAlloc *a;
   GIZFLOCKCREATURE *creature;
@@ -2980,7 +2878,6 @@ none:
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066b920
 char *FUN_0066b920(GizFlockAllocOwner *owner, u16 value) {
   GizFlockAlloc *a = owner->alloc;
   GIZFLOCK *item = NULL;
@@ -2998,7 +2895,6 @@ char *FUN_0066b920(GizFlockAllocOwner *owner, u16 value) {
   return (char *)item;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066b970
 sGizFlockSys *GizFlock_ReserveBufferSpace(WORLDINFO_s *world) {
   sGizFlockSys *sys;
   sys = (sGizFlockSys *)GameBufferAlloc(&world->buffer_ptr, &world->buffer_end,
@@ -3041,7 +2937,6 @@ sGizFlockSys *GizFlock_ReserveBufferSpace(WORLDINFO_s *world) {
   return sys;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066baf0
 static void GizFlock_SortPoints(sGizFlockSys *sys) {
   GIZFLOCKPOINT tmp;
   GIZFLOCKPOINT *last;
@@ -3070,7 +2965,6 @@ static void GizFlock_SortPoints(sGizFlockSys *sys) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0066bc00
 static i32 GizFlock_FindExtraSpecial(WORLDINFO_s *world, nuhspecial_s *special,
                                      char *name, f32 *anim_speed) {
   sGizFlockSys *sys;
@@ -3088,7 +2982,6 @@ static i32 GizFlock_FindExtraSpecial(WORLDINFO_s *world, nuhspecial_s *special,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066bc70
 i32 GizFlock_Load(void *world_ptr, void *sys_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   sGizFlockSys *sys = (sGizFlockSys *)sys_ptr;
@@ -3229,9 +3122,7 @@ void GizFlock_StoreProgress(i32 enable, Set00667340 *set, u32 *bits);
 void GizFlock_Reset(void *world, void *unused, void *progress);
 sGizFlockSys *GizFlock_ReserveBufferSpace(WORLDINFO_s *world);
 
-// FUNCTION: LEGOBATMAN 0x0066c150
 ADDGIZMOTYPE *GizFlock_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x00ad2598
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;
@@ -3273,5 +3164,4 @@ ADDGIZMOTYPE *GizFlock_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066c270
 void Unk_0066c270(void) {}

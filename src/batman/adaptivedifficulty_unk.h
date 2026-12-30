@@ -10,5 +10,4 @@ struct ADAPTIVEDIFFICULTY {
   f32 time_elapsed;
 };
 
-// GLOBAL: LEGOBATMAN 0x009c59d4
 extern ADAPTIVEDIFFICULTY adaptivedifficulty;

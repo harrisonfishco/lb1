@@ -17,24 +17,15 @@
 #include "gamepads_unk.h"
 #include <stddef.h>
 
-// GLOBAL: LEGOBATMAN 0x00965064
 f32 g_unk00965064 = 0.75f;
-// GLOBAL: LEGOBATMAN 0x00965068
 f32 g_unk00965068 = 1.2f;
-// GLOBAL: LEGOBATMAN 0x0096506c
 f32 g_unk0096506c = 1.5f;
-// GLOBAL: LEGOBATMAN 0x00965070
 f32 g_unk00965070 = 1.25f;
-// GLOBAL: LEGOBATMAN 0x00965074
 f32 g_unk00965074 = 3.0f;
-// GLOBAL: LEGOBATMAN 0x00965078
 f32 g_unk00965078 = 8.0f;
-// GLOBAL: LEGOBATMAN 0x0096507c
 f32 g_unk0096507c = 6.0f;
-// GLOBAL: LEGOBATMAN 0x00acd814
 u32 g_unk00acd814 = 0;
 
-// FUNCTION: LEGOBATMAN 0x00631020
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 i32 GameAudio_GetSfxId(i32 id);
@@ -56,7 +47,6 @@ struct Unk631040Obj {
   u16 rot;
 };
 
-// FUNCTION: LEGOBATMAN 0x00631040
 void Unk631040(Unk631040Obj *obj, f32 *m, nuvec_s *out) {
   f32 local[12];
   i32 i;
@@ -105,23 +95,14 @@ struct Unk631120ClimbType {
   char pad[24];
 };
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623b8
 extern struct TERRSURFACE_s SurfaceTypes[32];
-// GLOBAL: LEGOBATMAN 0x00960588
 extern i32 g_unk00960588;
-// GLOBAL: LEGOBATMAN 0x00960574
 extern i32 g_unk00960574;
-// GLOBAL: LEGOBATMAN 0x00961ac0
 extern i16 g_unk00961ac0;
-// GLOBAL: LEGOBATMAN 0x009618ac
 extern i16 g_unk009618ac;
-// GLOBAL: LEGOBATMAN 0x00960de0
 extern i32 g_unk00960de0;
-// GLOBAL: LEGOBATMAN 0x00aca588
 extern i32 g_unk00aca588;
-// GLOBAL: LEGOBATMAN 0x00936444
 extern u16 id_BATBIKE;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
 struct GameObject_s;
@@ -139,7 +120,6 @@ extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
   ((o)->surface >= 0 && (o)->surface < 0x20 &&                                 \
    (((Unk631120ClimbType *)ClimbTypes)[(o)->surface].flags & 0x200))
 
-// FUNCTION: LEGOBATMAN 0x00631120
 void FUN_00631120(GameObject_s *obj) {
   if (g_unk00960588 == -1)
     return;
@@ -246,9 +226,7 @@ void FUN_00631120(GameObject_s *obj) {
     Hint_SetComplete(g_unk00960de0);
 }
 
-// GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 
 struct Unk00631610Obj {
@@ -256,7 +234,6 @@ struct Unk00631610Obj {
   u8 b16;
 };
 
-// FUNCTION: LEGOBATMAN 0x00631610
 i32 FUN_00631610(Unk00631610Obj *obj) {
   if (WORLD->area != NULL && (WORLD->area->flags & 0x40))
     return 0;
@@ -288,7 +265,6 @@ struct nuvec_s;
 i32 KillPlayer(GameObject_s *o, i32 a, i32 b, nuvec_s *c);
 i32 qrand(void);
 
-// FUNCTION: LEGOBATMAN 0x00631670
 i32 FUN_00631670(GameObject_s *a, GameObject_s *b) {
   GAMECHARACTERDATA_s *rec;
   CHARACTERDATA *mid;
@@ -360,13 +336,9 @@ i32 FUN_00631670(GameObject_s *a, GameObject_s *b) {
 
 typedef struct CHARCONTEXTINFO_s CHARCONTEXTINFO;
 extern CHARCONTEXTINFO *CInfo;
-// GLOBAL: LEGOBATMAN 0x009ca8cc
 extern void *g_unk009ca8cc;
-// GLOBAL: LEGOBATMAN 0x00ab364c
 extern GameObject_s *Obj;
-// GLOBAL: LEGOBATMAN 0x00ab3648
 extern i32 HIGHGAMEOBJECT;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 struct GameObject_s;
 i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, i32 a,
@@ -374,7 +346,6 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, i32 a,
 void FUN_005cf760(char *obj, i32 type, i32 sfx);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 
-// FUNCTION: LEGOBATMAN 0x00631960
 void FUN_00631960(GameObject_s *object_) {
   GameObject_s *object = (GameObject_s *)object_;
   GameObject_s *nearest = NULL;
@@ -428,7 +399,6 @@ void FUN_00631960(GameObject_s *object_) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00631be0
 i32 GCData_GetSfxId(i32 index) {
   if ((i16)GCDataList[index].sfx_beepbeep != -1) {
     return (i16)GCDataList[index].sfx_beepbeep;
@@ -449,7 +419,6 @@ struct Unk631c30Obj {
   signed char b9db;
 };
 
-// FUNCTION: LEGOBATMAN 0x00631c30
 i32 FUN_00631c30(Unk631c30Obj *o) {
   if (o->b9db != -1) {
     if (o->b9db == g_unk009605ac) {
@@ -485,7 +454,6 @@ struct Obj631c70 {
   char pad130a[6];
   u32 flags;
 };
-// FUNCTION: LEGOBATMAN 0x00631c70
 void FUN_00631c70(Obj631c70 *obj) {
   obj->flags &= ~8u;
   obj->f58 = obj->f5a = obj->f246 = obj->f58 + 0x8000;
@@ -503,5 +471,4 @@ void FUN_00631c70(Obj631c70 *obj) {
   obj->f1308 = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00631d20
 void Unk_00631d20(void) {}

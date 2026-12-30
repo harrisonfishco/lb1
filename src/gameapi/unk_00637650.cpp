@@ -35,89 +35,50 @@ struct TagEntry00637c00 {
   char pad29[3];
 };
 
-// GLOBAL: LEGOBATMAN 0x00965484
 i32 g_unk00965484 = 2;
-// GLOBAL: LEGOBATMAN 0x00965488
 f32 g_unk00965488 = 0.7f;
-// GLOBAL: LEGOBATMAN 0x0096548c
 f32 g_unk0096548c = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00965490
 f32 g_unk00965490 = 0.5f;
-// GLOBAL: LEGOBATMAN 0x00965494
 f32 g_unk00965494 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00965498
 i32 g_unk00965498 = 1;
-// GLOBAL: LEGOBATMAN 0x0096549c
 f32 g_unk0096549c = 1.0f;
-// GLOBAL: LEGOBATMAN 0x009654a0
 f32 g_unk009654a0 = 0.125f;
-// GLOBAL: LEGOBATMAN 0x00965604
 f32 PUNCHGAP = 0.3f;
-// GLOBAL: LEGOBATMAN 0x00965608
 f32 g_unk00965608 = 0.3f;
-// GLOBAL: LEGOBATMAN 0x0096560c
 f32 g_unk0096560c = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00965610
 i32 g_unk00965610 = 1;
-// GLOBAL: LEGOBATMAN 0x00965614
 f32 g_unk00965614 = 1.25f;
-// GLOBAL: LEGOBATMAN 0x00965618
 i32 DAT_00965618 = 1;
-// GLOBAL: LEGOBATMAN 0x00acde98
 TagEntry00637c00 g_unk00acde98[8] = {0};
-// GLOBAL: LEGOBATMAN 0x00acdff8
 TAG_TRANSFER Tag_Transfer[2] = {0};
-// GLOBAL: LEGOBATMAN 0x00ace068
 i32 g_unk00ace068 = 0;
-// GLOBAL: LEGOBATMAN 0x00ace06c
 f32 g_unk00ace06c = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00ace070
 i32 g_unk00ace070 = 0;
-// GLOBAL: LEGOBATMAN 0x00ace074
 void (*g_unk00ace074)(GameObject_s *obj) = 0;
-// GLOBAL: LEGOBATMAN 0x00ace078
 i32 (*g_unk00ace078)(void *obj) = 0;
-// GLOBAL: LEGOBATMAN 0x00ace07c
 char *g_unk00ace07c = 0;
-// GLOBAL: LEGOBATMAN 0x00ace080
 void (*g_unk00ace080)(char *) = 0;
-// GLOBAL: LEGOBATMAN 0x00ace084
 i32 (*Fighting_WeaponInActionFn)(GameObject_s *) = 0;
-// GLOBAL: LEGOBATMAN 0x00ace088
 i32 (*Fighting_WeaponOutActionFn)(GameObject_s *) = 0;
-// GLOBAL: LEGOBATMAN 0x00ace08c
 i32 WeaponInOut_NoAIJediSfx = 0;
-// GLOBAL: LEGOBATMAN 0x00ace090
 i32 (*g_unk00ace090)(char *) = 0;
-// GLOBAL: LEGOBATMAN 0x00ace094
 i32 g_unk00ace094 = 0;
-// GLOBAL: LEGOBATMAN 0x00ace098
 i32 g_unk00ace098 = 0;
-// GLOBAL: LEGOBATMAN 0x00ace09c
 i32 g_unk00ace09c = 0;
-// GLOBAL: LEGOBATMAN 0x00ace0a0
 i32 (*g_unk00ace0a0)(GameObject_s *, GameObject_s *) = 0;
-// GLOBAL: LEGOBATMAN 0x00ace0a4
 void *g_unk00ace0a4 = 0;
-// GLOBAL: LEGOBATMAN 0x00ace0a8
 void (*g_unk00ace0a8)(GameObject_s *, GameObject_s *) = 0;
-// GLOBAL: LEGOBATMAN 0x00ace0ac
 i32 g_unk00ace0ac = 0;
-// GLOBAL: LEGOBATMAN 0x00ace0b0
 i32 g_unk00ace0b0 = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x006375b0
 static f32 NuSinApprox(i32 angle);
 
-// FUNCTION: LEGOBATMAN 0x00637650
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00637660
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #define Tag_TransferResetTimer 0.5f
 
-// FUNCTION: LEGOBATMAN 0x00637680
 void Tag_SetMode(i32 mode, f32 a, i32 b) {
   g_unk00965484 = mode;
   if (mode == 2) {
@@ -128,10 +89,8 @@ void Tag_SetMode(i32 mode, f32 a, i32 b) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006376b0
 i32 GetUnk00ace070() { return g_unk00ace070; }
 
-// FUNCTION: LEGOBATMAN 0x006376c0
 void Tag_SetDone(char *obj) {
   if (*(u32 *)(obj + 0x1fc) & 0x80) {
     if (g_unk009c9f54 == 0) {
@@ -169,10 +128,8 @@ extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *Obj;
 extern GameObject_s *Player[8];
 
-// GLOBAL: LEGOBATMAN 0x00960544
 extern i32 g_unk00960544;
 
-// FUNCTION: LEGOBATMAN 0x00637710
 // Returns the cached target slot in obj+0x9ef (and clears it), otherwise scans
 // the object table round-robin from obj+0x259 for the next valid target and
 // returns its obj+0x24c; -1 when none qualifies.
@@ -218,7 +175,6 @@ i32 Tag_FindGameObject_TOGGLE(char *obj) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00637880
 char *Tag_FindGameObject_TRANSFER(char *me) {
   f32 dist2;
   if (g_unk0096058c != -1 && *(i8 *)(me + 0x9db) == g_unk0096058c) {
@@ -270,7 +226,6 @@ char *Tag_FindGameObject_TRANSFER(char *me) {
   return best2;
 }
 
-// FUNCTION: LEGOBATMAN 0x00637a70
 char *Tag_FindGameObject_HUBTOGGLE(char *src) {
   char *best = 0;
   i32 n = HIGHGAMEOBJECT;
@@ -297,13 +252,11 @@ char *Tag_FindGameObject_HUBTOGGLE(char *src) {
   return best;
 }
 
-// FUNCTION: LEGOBATMAN 0x00637be0
 void ClearTakeOverObjectSys(void) {
   memset(g_unk00acde98, 0, 0x160);
   g_unk00ace068 = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00637c00
 void RegisterTakeOverObject(GameObject_s *obj_) {
   char *obj = (char *)obj_;
   if (!(*(u8 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x13c) & 0x80) &&
@@ -358,7 +311,6 @@ struct TakeOver00637e50 {
 
 #define takeoverobjects ((TakeOver00637e50 *)g_unk00acde98)
 
-// FUNCTION: LEGOBATMAN 0x00637cf0
 void FUN_00637cf0(void) {
   i32 index;
   i32 level;
@@ -420,7 +372,6 @@ void InitPlayerAI(GameObject_s *object);
 void TakeOverGameObject(GameObject_s *rider, GameObject_s *vehicle,
                         i32 blend_camera, i32 immediate);
 
-// FUNCTION: LEGOBATMAN 0x00637e50
 void FUN_00637e50(i32 restore_progress) {
   if (netclient != 0)
     return;
@@ -484,7 +435,6 @@ void FUN_00637e50(i32 restore_progress) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00638040
 static void TagGetPoint(GameObject_s *object, nuvec_s *point, f32 height) {
   f32 lower;
   point->x = object->collision_position.x;
@@ -494,7 +444,6 @@ static void TagGetPoint(GameObject_s *object, nuvec_s *point, f32 height) {
 }
 
 // from saga-pc legoapi/tagging.cpp
-// FUNCTION: LEGOBATMAN 0x00638080
 void Tag_ResetTransfers(void) {
   Tag_Transfer[0].elapsed = Tag_TransferResetTimer;
   Tag_Transfer[1].elapsed = Tag_TransferResetTimer;
@@ -543,7 +492,6 @@ struct Unk006380a0Player {
   i8 b24c;
 };
 
-// FUNCTION: LEGOBATMAN 0x006380a0
 void FUN_006380a0(Unk006380a0Src *s, Unk006380a0Player *p) {
   if (g_unk00ace070 & 2) {
     if (p->b24c == 0 || p->b24c == 1) {
@@ -569,7 +517,6 @@ void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
 extern f32 FRAMETIME;
 
 // from saga-pc legoapi/tagging.cpp Tag_UpdateTransfers
-// FUNCTION: LEGOBATMAN 0x006381c0
 void FUN_006381c0(i32 effect0, i32 effect1, i32 count) {
   f32 phase;
   TAG_TRANSFER *transfer = Tag_Transfer;
@@ -624,7 +571,6 @@ struct Unk00638420Inner {
 void FUN_005cf760(char *obj, i32 type, i32 sfx);
 void PlayGruntSfx(GameObject_s *object);
 
-// FUNCTION: LEGOBATMAN 0x00638420
 void FUN_00638420(char *obj, char *target) {
   u16 a = qrand();
   f32 s = (f32)((f64)qrand() * 1.5259021893143654e-05 * 0.09f + 0.01f);
@@ -652,7 +598,6 @@ void FUN_00638420(char *obj, char *target) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00638560
 void FUN_00638560(char *target) {
   if (target != 0 && (*(u8 *)(target + 0x140f) & 1) == 0) {
     for (i32 i = 0; i < HIGHGAMEOBJECT; i++) {
@@ -668,7 +613,6 @@ void FUN_00638560(char *target) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006385d0
 i32 TagHasEntry(TagObj *obj) {
   if (g_unk00960530 != -1 && (obj->inner->def->flags & 0x20000000) &&
       g_unk009619e8 != -1 && obj->list->entries[g_unk009619e8] != 0) {
@@ -680,7 +624,6 @@ i32 TagHasEntry(TagObj *obj) {
 struct nupad_s;
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 f32 AnimDuration(i32 a, i32 b, f32 c, f32 d, i32 e);
-// FUNCTION: LEGOBATMAN 0x00638620
 i32 FUN_00638620(char *obj, char *player) {
   if (!TagHasEntry((TagObj *)obj)) {
     return 0;
@@ -701,12 +644,10 @@ i32 FUN_00638620(char *obj, char *player) {
 }
 
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00960e4c
 extern i32 g_unk00960e4c;
 void ReleaseTakeOver(GameObject_s *obj, i32 a);
 void Hint_SetComplete(i32 id);
 
-// FUNCTION: LEGOBATMAN 0x006386f0
 void FUN_006386f0(char *obj, i32 flag) {
   if (g_unk00960530 != -1 && *(i8 *)(obj + 0x9db) == g_unk00960530) {
     i32 playing = 0;
@@ -747,13 +688,10 @@ void FUN_006386f0(char *obj, i32 flag) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00960e44
 extern i32 g_unk00960e44;
-// GLOBAL: LEGOBATMAN 0x00960e48
 extern i32 g_unk00960e48;
 
 // Whether a player on a takeover can use the sound effect *sfx.
-// FUNCTION: LEGOBATMAN 0x00638860
 i32 FUN_00638860(i16 *sfx) {
   for (i32 i = 0; i < 8; i++) {
     char *obj = (char *)Player[i];
@@ -793,24 +731,16 @@ struct Unk638900World {
   char *items;
 };
 
-// GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
-// GLOBAL: LEGOBATMAN 0x009631b0
 extern i32 g_unk009631b0;
-// GLOBAL: LEGOBATMAN 0x009631ac
 extern i32 g_unk009631ac;
-// GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
-// GLOBAL: LEGOBATMAN 0x009604c0
 extern i32 g_unk009604c0;
-// GLOBAL: LEGOBATMAN 0x00943810
 extern f32 MissionPlayerIconSize;
-// GLOBAL: LEGOBATMAN 0x00a95800
 extern char *g_unk00a95800;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
-// FUNCTION: LEGOBATMAN 0x00638900
 void FUN_00638900(char *o, i32 alpha) {
   ADDGAMEMSG msg;
   Unk638900World *world = (Unk638900World *)WorldInfo_CurrentlyActive();

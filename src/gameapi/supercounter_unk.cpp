@@ -13,10 +13,8 @@
 #include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00652240
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// FUNCTION: LEGOBATMAN 0x00652260
 void SuperCounterConfig_Reset(SUPERCOUNTER *counter) {
   memset(counter, 0, sizeof(SUPERCOUNTER));
   counter->field_518 = 0xff;
@@ -32,7 +30,6 @@ struct AREADATA_s;
 AREADATA_s *Area_FindByName(char *name, i32 *indexDest);
 i32 CharIDFromName(char *name);
 
-// FUNCTION: LEGOBATMAN 0x00652290
 i32 SuperCounterConfig_ParseLine(SUPERCOUNTER *counter, NUFPAR *parser) {
   i32 index;
   if (NuStrICmp(parser->word_buf, "supercounter_end") == 0) {
@@ -142,7 +139,6 @@ struct SCArea {
 };
 extern AREADATA_s *ADataList;
 
-// FUNCTION: LEGOBATMAN 0x00652620
 void SuperCounters_Reset(i32 area) {
   i32 i;
   if (area != -1 && ((SCArea *)ADataList)[area].elems != 0) {
@@ -188,7 +184,6 @@ struct SCInitWorld {
   void *gizmo_sys;
 };
 
-// FUNCTION: LEGOBATMAN 0x00652680
 void SuperCounters_FixUpGizmos(u8 *wp) {
   SCInitWorld *world = (SCInitWorld *)wp;
   if (world->area == NULL || world->area->counters == NULL) {
@@ -282,7 +277,6 @@ struct SCFWorld {
   SCFArea *area;
 };
 
-// FUNCTION: LEGOBATMAN 0x00652780
 u8 *SuperCounters_FindPickup(u8 *world, void *gizmo, nuvec_s *position,
                              u8 **out) {
   SCFArea *area = *(SCFArea **)(world + 0x130);
@@ -329,7 +323,6 @@ u8 *SuperCounters_FindPickup(u8 *world, void *gizmo, nuvec_s *position,
   return best_counter;
 }
 
-// FUNCTION: LEGOBATMAN 0x006528c0
 extern "C" void SuperCounter_ActivateGizmoPickup(void *gizmo,
                                                  SCGizmoPickup *gizmo_pickup) {
   nuvec_s position;
@@ -366,7 +359,6 @@ extern "C" void SuperCounter_ActivateGizmoPickup(void *gizmo,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006529f0
 SC_COUNTER *SuperCounter_FindFromNameAndLevel(char *name, WORLDINFO_s *world_,
                                               SC_PICKUP **pickup_out) {
   SC_WORLD2 *world = (SC_WORLD2 *)world_;
@@ -395,7 +387,6 @@ SC_COUNTER *SuperCounter_FindFromNameAndLevel(char *name, WORLDINFO_s *world_,
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x00652ab0
 i32 SuperCounter_AnyCollected(SUPERCOUNTER *counter_, WORLDINFO_s *world_) {
   SC_COUNTER *counter = (SC_COUNTER *)counter_;
   SC_WORLD *world = (SC_WORLD *)world_;
@@ -441,7 +432,6 @@ struct Owner00652b90 {
   Counter00652b90 *counter;
 };
 
-// FUNCTION: LEGOBATMAN 0x00652b90
 void SuperCounters_ResetProcessed(Owner00652b90 *o) {
   int i;
   if (o->counter && o->counter->items) {
@@ -462,7 +452,6 @@ struct Unk00653000Obj {
   u16 count;
 };
 
-// FUNCTION: LEGOBATMAN 0x00652bf0
 void SuperCounters_SetFromSave(char *obj, u16 *mask, i32 n) {
   if (obj != NULL && mask != NULL && n >= 1 && n > 0) {
     u16 *p = (u16 *)(obj + 0x516);
@@ -497,7 +486,6 @@ extern i32 HIGHGAMEOBJECT;
 struct GameObject_s;
 extern GameObject_s *Obj;
 
-// FUNCTION: LEGOBATMAN 0x00652d00
 void SuperCounters_TurnOffChars(char *base, u16 *mask, i32 count) {
   if (base == NULL || mask == NULL || count < 1) {
     return;
@@ -521,7 +509,6 @@ void SuperCounters_TurnOffChars(char *base, u16 *mask, i32 count) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00652e50
 i32 SuperCounter_CharCheck(i32 id1, nuvec_s *pos, i32 id3, char *base,
                            char *mask, i32 count) {
   if (pos == NULL || id1 == -1 || id3 == -1 || base == NULL || mask == NULL ||
@@ -554,7 +541,6 @@ i32 SuperCounter_CharCheck(i32 id1, nuvec_s *pos, i32 id3, char *base,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00653000
 i32 SuperCounter_AreaStatus(i32 id, SUPERCOUNTER *obj, u16 *mask) {
   if (id != -1 && obj != NULL) {
     Unk00653000Entry *e = (Unk00653000Entry *)obj;
@@ -570,7 +556,6 @@ i32 SuperCounter_AreaStatus(i32 id, SUPERCOUNTER *obj, u16 *mask) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00653080
 i32 SuperCounter_AreaCheck(nuvec_s *pos, i32 id, char *base, char *mask,
                            i32 count) {
   if (pos == NULL || id == -1 || base == NULL || mask == NULL || count < 1) {
@@ -609,7 +594,6 @@ struct SUPERCOUNTERSAVE {
   u16 data[3];
 };
 
-// FUNCTION: LEGOBATMAN 0x00653200
 void SuperCounters_CompleteAll(SUPERCOUNTER *counters, SUPERCOUNTERSAVE *save,
                                i32 count) {
   if (counters == NULL || save == NULL || count < 1) {
@@ -636,10 +620,8 @@ struct GIZAIMESSAGE_s *CheckGizAIMessage(struct GIZAIMESSAGESYS_s *sys,
                                          char const *name,
                                          struct GIZAIMESSAGE_s *message);
 struct GIZAIMESSAGESYS_s;
-// GLOBAL: LEGOBATMAN 0x00ad210c
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
 
-// FUNCTION: LEGOBATMAN 0x00653250
 void SuperCounter_CreateAIMessages(i32 area, i32 level, u8 *counter, u16 *save,
                                    i32 n) {
   char buf[0x40];
@@ -693,11 +675,8 @@ void SuperCounter_CreateAIMessages(i32 area, i32 level, u8 *counter, u16 *save,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00653430
 void Unk_00653430(void) {}
 
-// FUNCTION: LEGOBATMAN 0x00653440
 void Unk_00653440(char *unused) {}
 
-// FUNCTION: LEGOBATMAN 0x00653450
 void Unk_00653450(void) {}

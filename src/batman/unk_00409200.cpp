@@ -12,13 +12,11 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "worldinfo_type_unk.h"
 
-// FUNCTION: LEGOBATMAN 0x00409200
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 static AITRIGGERSET_s *FUN_004092a0(AITRIGGERSETSYS_s *system, i32 index,
                                     FLOWBOX *owner);
 
-// FUNCTION: LEGOBATMAN 0x00409230
 void FUN_00409230(char *p) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
@@ -41,7 +39,6 @@ void FUN_00409230(char *p) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x004092a0
 static AITRIGGERSET_s *FUN_004092a0(AITRIGGERSETSYS_s *system, i32 index,
                                     FLOWBOX *owner) {
   if (system != 0 && (u32)index <= 31) {
@@ -117,7 +114,6 @@ struct Grapple004092e0 {
     SET_LOCATOR.position.y = height;
 
 // from saga-pc legogame/aitrigger.cpp (AITriggerSetAddTrigger)
-// FUNCTION: LEGOBATMAN 0x004092e0
 i32 FUN_004092e0(AISYS_s *system, AITRIGGERSET_s *set, GIZMO_s *gizmo) {
   AILOCATOR_s *locator = 0;
   if (system == 0 || set == 0 || (set->flags & 1) == 0 ||
@@ -233,7 +229,6 @@ struct ForceFlags004098e0 {
   u8 runtime_flags; // 0xa0
 };
 
-// FUNCTION: LEGOBATMAN 0x004098e0
 static i32 FUN_004098e0(GIZMO_s *gizmo) {
   if (gizmo->type_id == lever_gizmotype_id) {
     LeverFlags004098e0 *lever = (LeverFlags004098e0 *)gizmo->object;
@@ -268,7 +263,6 @@ static i32 FUN_004098e0(GIZMO_s *gizmo) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x004099f0
 i32 Obj004099f0Check(GameObject_s *o, i32 v) {
   if ((u8)o->character_context == 0x4a && (i32)o->context_object == v) {
     return 1;
@@ -284,25 +278,15 @@ i32 GizTechno_CanUseTechno(GameObject_s *obj, struct TECHNO_s *techno_);
 i32 GizForce_GameObjUsingForce(GameObject_s *o_, struct GIZFORCE_s *p_);
 i32 GizForce_Complete(struct GIZFORCE_s *force);
 
-// GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
-// GLOBAL: LEGOBATMAN 0x00ab3984
 extern GameObject_s *player2;
-// GLOBAL: LEGOBATMAN 0x00ab364c
 extern GameObject_s *Obj;
-// GLOBAL: LEGOBATMAN 0x00ab3648
 extern i32 HIGHGAMEOBJECT;
-// GLOBAL: LEGOBATMAN 0x00ab0894
 extern i32 FreePlay;
-// GLOBAL: LEGOBATMAN 0x00ab083c
 extern u32 LEGO_AIPATHCNX_UNK8;
-// GLOBAL: LEGOBATMAN 0x009604e0
 extern i32 g_unk009604e0;
-// GLOBAL: LEGOBATMAN 0x009604e4
 extern i32 g_unk009604e4;
-// GLOBAL: LEGOBATMAN 0x009604e8
 extern i32 g_unk009604e8;
-// GLOBAL: LEGOBATMAN 0x00960558
 extern i32 LEGOCONTEXT_TECHNO;
 
 struct Obstacle00409a20 {
@@ -329,7 +313,6 @@ struct Spinner00409a20 {
 // gizmos): tracks which gizmos the players occupy, drops stale AI
 // assignments, and sends the nearest free AI character to each free gizmo.
 // Twin: saga-pc AITriggerSetSysProcess.
-// FUNCTION: LEGOBATMAN 0x00409a20
 void FUN_00409a20(char *sys) {
   AITRIGGERSETSYS_s *system = (AITRIGGERSETSYS_s *)sys;
   u64 character_mask = 0;
@@ -633,7 +616,6 @@ struct FlowBoxData0040a6b0 {
                     &(system)[i])                                              \
                  : 0)
 
-// FUNCTION: LEGOBATMAN 0x0040a6b0
 void FUN_0040a6b0(char *a, char *objs) {
   WORLDINFO_s *world = (WORLDINFO_s *)a;
   AITRIGGERSET_s *system = (AITRIGGERSET_s *)objs;
@@ -672,7 +654,6 @@ void FUN_0040a6b0(char *a, char *objs) {
 
 static void Unk_0040a850(void);
 
-// FUNCTION: LEGOBATMAN 0x0040a820
 void *FUN_0040a820(void *a, void *b) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
@@ -683,5 +664,4 @@ void *FUN_0040a820(void *a, void *b) {
   return p;
 }
 
-// FUNCTION: LEGOBATMAN 0x0040a850
 static void Unk_0040a850(void) {}

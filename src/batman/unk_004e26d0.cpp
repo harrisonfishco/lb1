@@ -8,30 +8,19 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
-// GLOBAL: LEGOBATMAN 0x009439c4
 i32 g_unk009439c4 = 60;
-// GLOBAL: LEGOBATMAN 0x009439c8
 i32 g_unk009439c8 = 5;
-// GLOBAL: LEGOBATMAN 0x009439cc
 i32 g_unk009439cc = 30;
-// GLOBAL: LEGOBATMAN 0x009439d0
 i32 g_unk009439d0 = 30;
-// GLOBAL: LEGOBATMAN 0x009439d4
 f32 g_unk009439d4 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x009ccafc
 char g_Unk_009ccafc_bytes[2] = {0};
 
-// FUNCTION: LEGOBATMAN 0x004e26d0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x004e2790
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x004e27b0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// FUNCTION: LEGOBATMAN 0x004e27e0
 void Unk_ClearShort_004e27e0(void) { (*(short *)g_Unk_009ccafc_bytes) = 0; }
 
-// FUNCTION: LEGOBATMAN 0x004e27f0
 void Unk_Shift_004e27f0(void) {
   g_Unk_009ccafc_bytes[0] = g_Unk_009ccafc_bytes[1];
   g_Unk_009ccafc_bytes[1] = 0;
@@ -41,7 +30,6 @@ void Unk_Shift_004e27f0(void) {
 #define NULL 0
 #endif
 i32 Cheat_IsOn(CHEAT_s *cheat);
-// GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[71];
 struct nuvec_s;
 struct WORLDINFO_s;
@@ -54,7 +42,6 @@ i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count);
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 b);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-// FUNCTION: LEGOBATMAN 0x004e2810
 void FUN_004e2810(u8 *desc, u8 *target, u8 *owner) {
   if (desc != NULL && target != NULL) {
     i32 i;
@@ -110,15 +97,10 @@ i32 FUN_0073c990(f32 v);
 void Unk_005f2880(Unk5f2880Set *set, f32 *pos, f32 r, u32 color);
 u32 FUN_005f2a60(int idx);
 void FUN_00636f40(f32 *pos, f32 r);
-// GLOBAL: LEGOBATMAN 0x00851120
 extern const f32 g_unk00851120;
-// GLOBAL: LEGOBATMAN 0x00ab364c
 extern GameObject_s *Obj;
-// GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00963230
 extern i32 g_unk00963230;
 __int64 PlayerItems_GetField64(char *p);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
@@ -173,12 +155,9 @@ struct Unk_004e29d0_Blowup {
   Unk_004e29d0_Type *type; // 0xb0
 };
 
-// GLOBAL: LEGOBATMAN 0x009c5a00
 extern i32 g_unk009c5a00;
-// GLOBAL: LEGOBATMAN 0x00aca004
 extern void *g_unk00aca004;
 
-// FUNCTION: LEGOBATMAN 0x004e29d0
 void FUN_004e29d0(Unk_004e29d0_Obj *obj) {
   if (obj == NULL) {
     return;
@@ -215,7 +194,6 @@ void FUN_004e29d0(Unk_004e29d0_Obj *obj) {
   obj->f148 &= ~1;
 }
 
-// FUNCTION: LEGOBATMAN 0x004e2b10
 void FUN_004e2b10(char *owner, numtx_s *src, char *hit, f32 scale) {
   numtx_s m;
   if (hit == NULL || src == NULL) {
@@ -302,7 +280,6 @@ void FUN_004e2b10(char *owner, numtx_s *src, char *hit, f32 scale) {
                               0);
 }
 
-// FUNCTION: LEGOBATMAN 0x004e3060
 void FUN_004e3060(char *actor, char *state, char *src, char *desc, f32 amount,
                   char *limit, u32 index) {
   char *world = (char *)WorldInfo_CurrentlyActive();
@@ -360,8 +337,6 @@ void FUN_004e3060(char *actor, char *state, char *src, char *desc, f32 amount,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x004e3370
 int Unk_ReturnZero_004e3370() { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x004e3380
 i32 Unk_004e3380(void) { return 0; }

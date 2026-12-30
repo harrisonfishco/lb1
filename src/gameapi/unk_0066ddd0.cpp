@@ -7,7 +7,6 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
 
-// FUNCTION: LEGOBATMAN 0x0066ddd0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #include <stddef.h>
@@ -31,7 +30,6 @@ typedef struct nuinstanim_s { // size 0x60
 } NUINSTANIM;
 
 // from saga-pc legoapi/edbobs.cpp
-// FUNCTION: LEGOBATMAN 0x0066ddf0
 i32 GetAnimDirection(NUINSTANIM *animation) {
   f32 tfactor;
   if (animation == NULL) {
@@ -55,7 +53,6 @@ struct numtl_cross_s {
 };
 
 // from saga-pc legoapi/edbobs.cpp
-// FUNCTION: LEGOBATMAN 0x0066de30
 extern "C" void DrawCross(NUVEC *position, f32 size, numtl_cross_s *material,
                           i32 colour) {
   if (material != NULL) {
@@ -73,7 +70,6 @@ extern "C" void DrawCross(NUVEC *position, f32 size, numtl_cross_s *material,
 }
 
 // from saga-pc legoapi/edbobs.cpp
-// FUNCTION: LEGOBATMAN 0x0066dfd0
 extern "C" void edbobsDrawBox(NUVEC *minimum, NUVEC *maximum, i32 colour) {
   NuRndrLine3dDbg(minimum->x, minimum->y, minimum->z, maximum->x, minimum->y,
                   minimum->z, colour);
@@ -108,7 +104,6 @@ void NuQFntPrintEx(VUFNT *font, i32 x, i32 y, i32 alignment, const char *format,
                    ...);
 
 // from saga-pc legoapi/edbobs.cpp
-// FUNCTION: LEGOBATMAN 0x0066e250
 extern "C" void edbobs_DrawCoordinateInfo(NUVEC *position, i32 x, i32 y) {
   const i32 row = 1000 + y * 8;
   NuQFntPrintEx(system_qfont, (x + 10) * 16, row, 0x10, "%.3f", position->x);
@@ -126,7 +121,6 @@ void *FUN_00605570(void *set, void *scene, char *name, f32 a, f32 b, i32 c,
 void GameAnimSet_GetFrameRangeUnk00603ea0(GAMEANIMSET *set);
 
 // from saga-pc legoapi/edbobs.cpp (GizmoFileReadGameAnimSet)
-// FUNCTION: LEGOBATMAN 0x0066e2e0
 i32 GizmoFileReadGameAnimSet(GAMEANIMSET *set, char *world,
                              void (*read_data)(GAMEANIMOBJ *, u8), u8 version,
                              char *prefix, char *suffix) {
@@ -173,5 +167,4 @@ i32 GizmoFileReadGameAnimSet(GAMEANIMSET *set, char *world,
   return success;
 }
 
-// FUNCTION: LEGOBATMAN 0x0066e480
 void Unk_0066e480(void) {}

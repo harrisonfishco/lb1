@@ -11,41 +11,27 @@ void JobOccRun(NuStreamProcessArgument **args, u32 count);
 
 // The job's registration and its name hash (optimised, unlike the rest).
 #pragma optimize("gty", on)
-// GLOBAL: LEGOBATMAN 0x029f82a4
 i32 g_unk029f82a4 = NuStreamProcessRegisterBinary("job_occlusion", JobOccRun);
-// GLOBAL: LEGOBATMAN 0x029f557c
 u32 g_unk029f557c = NuUtilNameToHash("job_occlusion");
 #pragma optimize("", off)
 
 #include "../nu2api/numath/nuinline_unk.h"
 
 // The header's inlines, which this unoptimised file keeps out of line.
-// FUNCTION: LEGOBATMAN 0x0073bd30
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x0073bd60
 static void NuVecMinInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x0073bd80
 static void NuVecMaxInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x0073bda0
 static void NuVec4MulInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x0073bdf0
 static void NuVec4Copy(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x0073be30
 static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x0073be70
 static void NuVec4MtxTransformInline(f32 *out, f32 *v, f32 *m);
-// FUNCTION: LEGOBATMAN 0x0073bf40
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
-// FUNCTION: LEGOBATMAN 0x0073bf70
 static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
 
-// GLOBAL: LEGOBATMAN 0x02a11970
 int g_jobOccCubeInitialised = 0;
 
-// GLOBAL: LEGOBATMAN 0x02a11a10
 VuVec g_jobOccCube[8];
 
-// FUNCTION: LEGOBATMAN 0x0073bfb0
 inline void JobOccInitCube() {
   if (g_jobOccCubeInitialised == 0) {
     g_jobOccCube[0].Set(1.0f, 1.0f, 1.0f, 1.0f);
@@ -60,7 +46,6 @@ inline void JobOccInitCube() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0073c110
 inline bool JobOccGetBit(unsigned int index, const unsigned char *bits) {
   unsigned int byteIndex = index >> 3;
   unsigned int bitIndex = index - (byteIndex << 3);
@@ -70,7 +55,6 @@ inline bool JobOccGetBit(unsigned int index, const unsigned char *bits) {
 
 // `mask` must be block-scoped: /Od places inner-block locals below the
 // function-scope ones.
-// FUNCTION: LEGOBATMAN 0x0073c150
 inline void JobOccSet2Bits(unsigned char *bits, unsigned int index,
                            unsigned char value) {
   unsigned int byteIndex = index >> 2;
@@ -83,7 +67,6 @@ inline void JobOccSet2Bits(unsigned char *bits, unsigned int index,
   bits[byteIndex] |= value << shift;
 }
 
-// FUNCTION: LEGOBATMAN 0x0073c1d0
 inline int JobOccGet2Bits(const unsigned char *bits, unsigned int index) {
   return (bits[index >> 2] >> ((index & 3) << 1)) & 3;
 }
@@ -97,7 +80,6 @@ inline unsigned char JobOccPointInQuad(const float *p, VuVec *quad);
 // Tests the 8 corners of a box (item origin + cube corners * item extent)
 // projected with m against the clip box and the per-entry rectangles in buf
 // (0x60 each).
-// FUNCTION: LEGOBATMAN 0x0073c1f0
 inline unsigned char JobOccUnk0073c1f0(const float *item, const float *m,
                                        void *buf, unsigned int count) {
   const float *a = item;
@@ -138,10 +120,7 @@ inline unsigned char JobOccUnk0073c1f0(const float *item, const float *m,
   return 0;
 }
 
-// SYNTHETIC: LEGOBATMAN 0x0073c4b0 VuVec::Mul
-
 // True when the box [min, max] (xy in clip space, z >= 0) is not fully inside.
-// FUNCTION: LEGOBATMAN 0x0073c510
 inline bool JobOccBoxOutsideClip(const float *max, const float *min) {
   bool result;
   if (!(min[0] < -1.0) && !(min[1] < -1.0) && !(min[2] < 0.0) &&
@@ -152,7 +131,6 @@ inline bool JobOccBoxOutsideClip(const float *max, const float *min) {
   return result;
 }
 
-// FUNCTION: LEGOBATMAN 0x0073c590
 inline bool JobOccUnk0073c590(const float *a, const float *b, const float *c,
                               const float *d) {
   bool result;
@@ -163,7 +141,6 @@ inline bool JobOccUnk0073c590(const float *a, const float *b, const float *c,
   return result;
 }
 
-// FUNCTION: LEGOBATMAN 0x0073c610
 inline void JobOccProject(VuVec *vec, const float *m) {
   VuVec t;
   NuVec4MtxTransformInline(&t.x, &vec->x, (f32 *)m);
@@ -173,7 +150,6 @@ inline void JobOccProject(VuVec *vec, const float *m) {
 
 // Counts edges of a 4-vertex polygon crossed by the horizontal ray from p;
 // 0 as soon as two are hit.
-// FUNCTION: LEGOBATMAN 0x0073c680
 inline unsigned char JobOccPointInQuad(const float *p, VuVec *quad) {
   unsigned int count = 0;
   unsigned int i;
@@ -193,7 +169,6 @@ inline unsigned char JobOccPointInQuad(const float *p, VuVec *quad) {
 
 // Projects each item's 4 points, builds a min/max pair per item and drops
 // the items whose box is outside clip space; returns the number kept.
-// FUNCTION: LEGOBATMAN 0x0073c770
 inline int JobOccUnk0073c770(VuVec **out, NuStreamProcessArgument *src,
                              const float *m) {
   // The local names and their declaration order give the /Od stack slots.
@@ -230,7 +205,6 @@ inline int JobOccUnk0073c770(VuVec **out, NuStreamProcessArgument *src,
   return item - culled;
 }
 
-// FUNCTION: LEGOBATMAN 0x0073bbc0
 // The local names and their declaration order are chosen for their stack
 // slots: /Od orders the slots by name hash, then by declaration.
 void JobOccRun(NuStreamProcessArgument **args, u32 count) {
@@ -284,5 +258,4 @@ void JobOccRun(NuStreamProcessArgument **args, u32 count) {
 
 // Not this file's: the first byte of the library after it.
 #pragma optimize("gty", on)
-// FUNCTION: LEGOBATMAN 0x0073c8fa
 void Unk_0073c8fa() {}

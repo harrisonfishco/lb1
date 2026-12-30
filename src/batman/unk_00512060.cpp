@@ -9,17 +9,11 @@
 #include "../nu2api/numath/nuvecclass_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00511ea0
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x00511ec0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00511f80
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00511fa0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x00511fd0
 static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x00512000
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
 
 struct WORLDINFO_s;
@@ -50,15 +44,10 @@ public:
   NUMTL *mtl; // 0x350
 };
 
-// SYNTHETIC: LEGOBATMAN 0x00512030 VuVec::operator*=
-
-// FUNCTION: LEGOBATMAN 0x00512060
 void LightFlickerOverlay::Unk00512060(f32 value) { depth = value; }
 
-// FUNCTION: LEGOBATMAN 0x00512070
 void LightFlickerOverlay::Unk00512070(f32 value) { f234 = value; }
 
-// FUNCTION: LEGOBATMAN 0x00512080
 void LightFlickerOverlay::InitializePerm(char *name, variptr_u *buf,
                                          variptr_u *end) {
   InteractiveDisplay::InitializePerm(name, buf, end);
@@ -89,10 +78,8 @@ void GameCam_NewShake(struct GAMECAMERA_s *camera, f32 amount, f32 duration,
 void GetUnk716ae0(nuvec_s *out);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 struct GAMESAVE_s;
-// GLOBAL: LEGOBATMAN 0x009c59cc
 extern GAMESAVE_s *Game_;
 
-// FUNCTION: LEGOBATMAN 0x00512150
 void LightFlickerOverlay::Update(f32 dt) {
   InteractiveDisplay::Update(dt);
   f234 = 0.0f;
@@ -142,7 +129,6 @@ void LightFlickerOverlay::Update(f32 dt) {
   f234 = w + v;
 }
 
-// FUNCTION: LEGOBATMAN 0x00512500
 void LightFlickerOverlay::Render() {
   depth = 0.0f;
   RenderBackground(0, 0, 0, mtl);

@@ -34,7 +34,6 @@ struct Unk5ff920Mtl {
   i16 s74;
 };
 
-// GLOBAL: LEGOBATMAN 0x00962a74
 ZIPUPSTATE g_unk00962a74 = {0xffff,
                             0xffff,
                             0xffff,
@@ -50,48 +49,29 @@ ZIPUPSTATE g_unk00962a74 = {0xffff,
                             0.84f,
                             {1},
                             -1};
-// GLOBAL: LEGOBATMAN 0x00962aac
 ZIPUPSTATE *ZipUp_State = &g_unk00962a74;
-// GLOBAL: LEGOBATMAN 0x00962ab0
 i32 zipup_gizmotype_id = -1;
-// GLOBAL: LEGOBATMAN 0x00962ab4
 f32 g_unk00962ab4 = 0.01f;
-// GLOBAL: LEGOBATMAN 0x00962ab8
 static char *ZipUp_OutputNames[2] = {"Active", "InUse"};
-// GLOBAL: LEGOBATMAN 0x00962b60
 static f32 ZipUpRiderOffsetScale = 0.9f;
-// GLOBAL: LEGOBATMAN 0x00962b64
 static f32 ZipUpRiderHeight = 0.5f;
-// GLOBAL: LEGOBATMAN 0x00962b68
 static f32 ZipUpSwingDuration = 1.5f;
-// GLOBAL: LEGOBATMAN 0x00962b70
 u32 g_unk00962b70 = 0xff505050;
-// GLOBAL: LEGOBATMAN 0x00aca5b0
 Unk5ff920Mtl *g_unk00aca5b0 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca634
 f32 g_unk00aca634 = 0.0f;
 
-// FUNCTION: LEGOBATMAN 0x005fcc40
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x005fcc60
 static f32 NuFsign(f32 f);
-// FUNCTION: LEGOBATMAN 0x005fcc90
 static i16 NuASin(f32 sin);
 
-// FUNCTION: LEGOBATMAN 0x005fcdd0
 u16 FUN_005fcdd0(f32 cosine) { return 0x4000 - NuASin(cosine); }
-// FUNCTION: LEGOBATMAN 0x005fcdf0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005fce90
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005fcea0
 static void NuVec4Copy(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x005fcec0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 extern "C" struct numtx_s vumtx_identity;
 
-// FUNCTION: LEGOBATMAN 0x005fcee0
 static void NuMtxSetRotationZInline(f32 *m, i32 a) {
   f32 cosx = NuCosApprox(a);
   f32 sinx = NuSinApprox(a);
@@ -113,7 +93,6 @@ static void NuMtxSetRotationZInline(f32 *m, i32 a) {
   m[15] = ((f32 *)&vumtx_identity)[15];
 }
 
-// FUNCTION: LEGOBATMAN 0x005fcf70
 static void NuMtxRotateXInline(f32 *m, i32 a);
 
 typedef struct ZIPUP_s {
@@ -175,12 +154,9 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
-// GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
-// GLOBAL: LEGOBATMAN 0x009f7a44
 extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
 
-// FUNCTION: LEGOBATMAN 0x005fd040
 static void ZipUp_RestartSfx(ZIPUP *zipup) {
   if (zipup->lower_sfx != -1) {
     DeletePlatinst(zipup->lower_sfx);
@@ -198,7 +174,6 @@ static void ZipUp_RestartSfx(ZIPUP *zipup) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005fd100
 i32 ZipUp_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
   if (gizmo == NULL)
     return 0;
@@ -223,7 +198,6 @@ extern "C" void EdFileReadNuVec(nuvec_s *out);
 extern "C" u16 EdFileReadUnsignedShort(void);
 extern "C" u8 EdFileReadUnsignedChar(void);
 
-// FUNCTION: LEGOBATMAN 0x005fd160
 i32 ZipUps_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   i32 i = 0;
@@ -271,13 +245,11 @@ i32 ZipUps_Load(void *world_ptr, void *unused) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005fd440
 void ZipUps_InitTerrain(WORLDINFO_s *world) {
   for (i32 i = 0; i < world->zipup_count; i++)
     ZipUp_RestartSfx(&world->zipups[i]);
 }
 
-// FUNCTION: LEGOBATMAN 0x005fd490
 void *ZipUps_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   world->zipups = NULL;
@@ -290,7 +262,6 @@ void *ZipUps_ReserveBufferSpace(void *world_ptr) {
   return world->zipups;
 }
 
-// FUNCTION: LEGOBATMAN 0x005fd4e0
 static void ZipUp_ResetUnk005fd4e0(ZIPUP *zipup) {
   NuVecRotateX(&zipup->hook_position, &ZipUp_State->hook_offset,
                zipup->hook_x_rotation);
@@ -335,7 +306,6 @@ static void ZipUp_ResetUnk005fd4e0(ZIPUP *zipup) {
   NuMtxTranslate(&zipup->upper_mtx, &zipup->upper_position);
 }
 
-// FUNCTION: LEGOBATMAN 0x005fd6e0
 void ZipUps_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   ZIPUPPROGRESS *progress = (ZIPUPPROGRESS *)progress_ptr;
@@ -415,7 +385,6 @@ struct Unk5fd7a0World {
   i32 count;
 };
 
-// FUNCTION: LEGOBATMAN 0x005fd7a0
 Unk5fd7a0Ent *FUN_005fd7a0(Unk5fd7a0World *world, void *pos, f32 radius,
                            f32 *out_dist, i32 *out_slot, u8 *obj) {
   Unk5fd7a0Ent *e = world->ents;
@@ -530,7 +499,6 @@ f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
 extern f32 FRAMETIME;
 extern nuvec_s v000;
 extern nuvec_s v001;
-// FUNCTION: LEGOBATMAN 0x005fd970
 static __declspec(noinline) i32 Unk_005fd970(Unk5fd7a0Ent *e) {
   if (e == NULL)
     return 0;
@@ -539,17 +507,11 @@ static __declspec(noinline) i32 Unk_005fd970(Unk5fd7a0Ent *e) {
   return ~(e->flags >> 8) & 1;
 }
 
-// GLOBAL: LEGOBATMAN 0x0096055c
 extern i32 g_unk0096055c; // the zipup special move
-// GLOBAL: LEGOBATMAN 0x00960ddc
 extern i32 g_unk00960ddc;
-// GLOBAL: LEGOBATMAN 0x009619e4
 extern i16 g_unk009619e4;
-// GLOBAL: LEGOBATMAN 0x00961a1c
 extern i16 g_unk00961a1c;
-// GLOBAL: LEGOBATMAN 0x00961a20
 extern i16 g_unk00961a20;
-// GLOBAL: LEGOBATMAN 0x00961a24
 extern i16 g_unk00961a24;
 
 static inline i32 ZipUpFree(ZIPUP *zipup) {
@@ -563,7 +525,6 @@ static inline i32 ZipUpFree(ZIPUP *zipup) {
 }
 
 // saga ZipUp_MoveCode
-// FUNCTION: LEGOBATMAN 0x005fd990
 void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
                   u32 jump_pressed) {
   if (0) {
@@ -961,7 +922,6 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005fead0
 static void FUN_005fead0(Unk5fead0Obj *obj, nuvec_s *out) {
   i32 joint;
 
@@ -982,7 +942,6 @@ static void FUN_005fead0(Unk5fead0Obj *obj, nuvec_s *out) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005feb80
 void ZipUps_Update(void *world_ptr, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world == NULL)
@@ -1002,12 +961,10 @@ void ZipUps_Update(void *world_ptr, void *unused, f32 dt) {
     }
   }
 }
-// GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 i32 ActivePlayerInRange(nuvec_s *position, float range_squared,
                         float *distance_squared);
 
-// FUNCTION: LEGOBATMAN 0x005fec20
 i32 ZipUps_UpdateHint(HINT_s *hint) {
   if (hint->b16)
     return 0;
@@ -1040,7 +997,6 @@ i32 ZipUps_UpdateHint(HINT_s *hint) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005fed80
 void ZipUp_Release(GameObject_s *obj) {
   if (obj->character_context == g_unk0096055c && obj->techno != NULL) {
     ((ZIPUP *)obj->techno)->in_use = 0;
@@ -1060,7 +1016,6 @@ struct ZipDrawView {
 };
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 
-// FUNCTION: LEGOBATMAN 0x005fedc0
 static void ZipUp_DrawFloorTarget(ZipDrawView *z, i32 idx, WORLDINFO_s *world,
                                   u16 angle, f32 alpha, i32 slot) {
   numtx_s mtx;
@@ -1088,7 +1043,6 @@ void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,
                       u16 z_rotation, f32 alpha, f32 scale, i32 object0,
                       i32 object1);
 
-// FUNCTION: LEGOBATMAN 0x005fee90
 void ZipUps_Draw(void *world_ptr, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   ZIPUP *zipup;
@@ -1226,7 +1180,6 @@ void ZipUps_Draw(void *world_ptr, void *unused, f32 dt) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005ff4c0
 void ZipUp_Activate(GIZMO *gizmo, i32 active) {
   ZIPUP *zipup = (ZIPUP *)gizmo->object;
   if (active) {
@@ -1237,7 +1190,6 @@ void ZipUp_Activate(GIZMO *gizmo, i32 active) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005ff4f0
 static void ZipUp_SetVisible(ZIPUP *zipup, i32 visible) {
   zipup->visible = visible != 0;
   if (zipup->visible) {
@@ -1259,7 +1211,6 @@ static void ZipUp_SetVisible(ZIPUP *zipup, i32 visible) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005ff5e0
 void ZipUp_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo != NULL) {
     ZIPUP *zipup = (ZIPUP *)gizmo->object;
@@ -1268,7 +1219,6 @@ void ZipUp_SetVisibility(GIZMO *gizmo, i32 visible) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005ff600
 i32 ZipUps_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world != NULL)
@@ -1276,7 +1226,6 @@ i32 ZipUps_GetMaxGizmos(void *world_ptr) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ff620
 void ZipUps_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
                       void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -1286,17 +1235,14 @@ void ZipUps_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005ff690
 char *ZipUp_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((ZIPUP *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ff6b0
 void *ZipUps_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(ZIPUPPROGRESS));
 }
 
-// FUNCTION: LEGOBATMAN 0x005ff6d0
 void ZipUps_ClearProgress(void *world, void *progress_ptr) {
   ZIPUPPROGRESS *progress = (ZIPUPPROGRESS *)progress_ptr;
   if (progress != NULL) {
@@ -1305,7 +1251,6 @@ void ZipUps_ClearProgress(void *world, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005ff6f0
 void ZipUps_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   ZIPUPPROGRESS *progress = (ZIPUPPROGRESS *)progress_ptr;
@@ -1327,17 +1272,14 @@ void ZipUps_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005ff780
 char *ZipUp_GetOutputName(GIZMO *gizmo, i32 output) {
   if ((u32)output <= 1)
     return ZipUp_OutputNames[output];
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ff7a0
 i32 ZipUp_GetNumOutputs(GIZMO *gizmo) { return 2; }
 
-// FUNCTION: LEGOBATMAN 0x005ff7b0
 i32 ZipUp_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
   if (gizmo != NULL) {
     ZIPUP *zipup = (ZIPUP *)gizmo->object;
@@ -1357,11 +1299,8 @@ i32 ZipUp_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
 
 i32 ZipUps_Load(void *world, void *unused);
 
-// FUNCTION: LEGOBATMAN 0x005ff7f0
 ADDGIZMOTYPE *ZipUps_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x00962b6c
   static char *name = "ZipUp";
-  // GLOBAL: LEGOBATMAN 0x00aca5b8
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;
@@ -1405,7 +1344,6 @@ struct numtl_s;
 void NuMtlUpdate(numtl_s *mtl);
 int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
 
-// FUNCTION: LEGOBATMAN 0x005ff920
 void FUN_005ff920(char *name, VARIPTR *buffer, void **tex) {
   char path[0x40] = "stuff\\";
   g_unk00aca5b0 = 0;
@@ -1440,7 +1378,6 @@ struct Unk5ffa50Vtx {
 i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix,
                          void *material);
 
-// FUNCTION: LEGOBATMAN 0x005ffa50
 void FUN_005ffa50(nuvec_s *start, nuvec_s *end, f32 scale, void *mtl, f32 t,
                   f32 g, f32 spacing, f32 width) {
   f32 m[16];
@@ -1502,10 +1439,8 @@ void FUN_005ffa50(nuvec_s *start, nuvec_s *end, f32 scale, void *mtl, f32 t,
 struct CableTargetView;
 extern GameObject_s *Obj;
 extern i32 HIGHGAMEOBJECT;
-// GLOBAL: LEGOBATMAN 0x00960560
 extern i32 g_unk00960560;
 
-// FUNCTION: LEGOBATMAN 0x005ffe80
 void FUN_005ffe80() {
   Unk5ffa50Vtx vtx[3];
   GameObject_s *obj = (GameObject_s *)Obj;

@@ -277,7 +277,6 @@ extern i16 g_unk009cd6dc;
 extern i16 g_unk009cd6e0;
 extern i16 tNULL;
 extern i16 tUNKNOWN;
-// GLOBAL: LEGOBATMAN 0x009443b8
 TEXTENTRY g_unk009443b8[271] = {
     {&tNULL, 0, 0},
     {&tUNKNOWN, 1, 0},
@@ -551,20 +550,13 @@ TEXTENTRY g_unk009443b8[271] = {
     {&g_unk009cd998, 990, 0},
     {0, -1, 0},
 };
-// GLOBAL: LEGOBATMAN 0x0099e3e8
 extern char *g_unk0099e3e8;
-// GLOBAL: LEGOBATMAN 0x0099e3ec
 extern char *g_unk0099e3ec;
-// GLOBAL: LEGOBATMAN 0x0099e3f0
 extern char *g_unk0099e3f0;
-// GLOBAL: LEGOBATMAN 0x0099e3f4
 extern char *g_unk0099e3f4;
-// GLOBAL: LEGOBATMAN 0x0099e3f8
 extern char *g_unk0099e3f8;
-// GLOBAL: LEGOBATMAN 0x0099e3fc
 extern char *g_unk0099e3fc;
 
-// GLOBAL: LEGOBATMAN 0x00944cd0
 LANGUAGEDATA g_unk00944cd0[] = {{2, g_unk0099e3e8},
                                 {5, g_unk0099e3ec},
                                 {4, g_unk0099e3f0},
@@ -572,25 +564,19 @@ LANGUAGEDATA g_unk00944cd0[] = {{2, g_unk0099e3e8},
                                 {6, g_unk0099e3f8},
                                 {10, g_unk0099e3fc},
                                 {-1, 0}};
-// GLOBAL: LEGOBATMAN 0x0095eb68
 extern char *txt_NULL;
-// GLOBAL: LEGOBATMAN 0x0095eb6c
 extern char *txt_UNKNOWN;
 
-// FUNCTION: LEGOBATMAN 0x004f9850
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // Batman's text.cpp game half (saga legoapi/menus/core/text.cpp):
 // Text_SetLanguage_Game, Text_InitDefaultStrings, then Text_DecodeButtons.
 
-// GLOBAL: LEGOBATMAN 0x0095eba0
 extern f32 INTROTEXT_Y;
-// GLOBAL: LEGOBATMAN 0x0095eb9c
 extern f32 INTROTEXT_SCALE;
 
 // saga's table with Batman's language numbers; case order from the jump
 // targets.
-// FUNCTION: LEGOBATMAN 0x004f9880
 void Text_SetLanguage_Game(i32 language) {
   switch (language) {
   case 4:
@@ -620,28 +606,18 @@ void Text_SetLanguage_Game(i32 language) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **TTab;
-// GLOBAL: LEGOBATMAN 0x009cd6c4
 extern i16 tNULL;
-// GLOBAL: LEGOBATMAN 0x009cd6c8
 extern i16 tUNKNOWN;
-// GLOBAL: LEGOBATMAN 0x009cd6cc
 extern i16 g_unk009cd6cc;
-// GLOBAL: LEGOBATMAN 0x009cd6d0
 extern i16 g_unk009cd6d0;
-// GLOBAL: LEGOBATMAN 0x009cd6d4
 extern i16 g_unk009cd6d4;
-// GLOBAL: LEGOBATMAN 0x009cd6d8
 extern i16 g_unk009cd6d8;
-// GLOBAL: LEGOBATMAN 0x009cd6dc
 extern i16 g_unk009cd6dc;
-// GLOBAL: LEGOBATMAN 0x009cd6e0
 extern i16 g_unk009cd6e0;
 
 // from saga legoapi/menus/core/text.cpp (the language names are the six
 // after tUNKNOWN)
-// FUNCTION: LEGOBATMAN 0x004f9980
 void Text_InitDefaultStrings(void) {
   TTab[tNULL] = txt_NULL;
   TTab[tUNKNOWN] = txt_UNKNOWN;
@@ -654,16 +630,13 @@ void Text_InitDefaultStrings(void) {
 }
 
 typedef struct vufnt_s VUFNT;
-// GLOBAL: LEGOBATMAN 0x00a958a0
 union variptr_u;
 
-// FUNCTION: LEGOBATMAN 0x004f9a60
 void Text_DecodeButtons(char *in, char *out) {
   if (!NuStrICmp(in, "wibble"))
     NuStrCpy(out, "cross");
 }
 
-// GLOBAL: LEGOBATMAN 0x00ad745c
 extern i32 create_qfont3dz;
 
 VUFNT *LoadGameFont(char *path, char *name, variptr_u *buf, variptr_u *buf_end,
@@ -679,11 +652,9 @@ int NuRegionGet(void);
 void MenuLoadTechnicalStrings(char *filepath, char *language, variptr_u *buf,
                               variptr_u buf_end);
 
-// FUNCTION: LEGOBATMAN 0x004f9aa0
 void Text_FillInExtendedSaveInfo() {}
 
 // from saga legoapi/menus/core/text.cpp
-// FUNCTION: LEGOBATMAN 0x004f9ab0
 void Text_LoadStrings(variptr_u *buf, variptr_u *buf_end) {
   unsigned char *string_buffer;
   char language[32];

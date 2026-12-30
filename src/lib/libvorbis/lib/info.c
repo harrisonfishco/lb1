@@ -35,7 +35,6 @@
 #include "os.h"
 
 /* helpers */
-// FUNCTION: LEGOBATMAN 0x0053fe20
 static int ilog2(unsigned int v){
   int ret=0;
   if(v)--v;
@@ -46,7 +45,6 @@ static int ilog2(unsigned int v){
   return(ret);
 }
 
-// FUNCTION: LEGOBATMAN 0x0053fe40
 static void _v_writestring(oggpack_buffer *o,char *s, int bytes){
 
   while(bytes--){
@@ -54,19 +52,16 @@ static void _v_writestring(oggpack_buffer *o,char *s, int bytes){
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0053fe70
 static void _v_readstring(oggpack_buffer *o,char *buf,int bytes){
   while(bytes--){
     *buf++=oggpack_read(o,8);
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0053fea0
 void vorbis_comment_init(vorbis_comment *vc){
   memset(vc,0,sizeof(*vc));
 }
 
-// FUNCTION: LEGOBATMAN 0x0053fec0
 void vorbis_comment_add(vorbis_comment *vc,char *comment){
   vc->user_comments=_ogg_realloc(vc->user_comments,
 			    (vc->comments+2)*sizeof(*vc->user_comments));
@@ -79,7 +74,6 @@ void vorbis_comment_add(vorbis_comment *vc,char *comment){
   vc->user_comments[vc->comments]=NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x0053ff60
 void vorbis_comment_add_tag(vorbis_comment *vc, char *tag, char *contents){
   char *comment=alloca(strlen(tag)+strlen(contents)+2); /* +2 for = and \0 */
   strcpy(comment, tag);
@@ -90,7 +84,6 @@ void vorbis_comment_add_tag(vorbis_comment *vc, char *tag, char *contents){
 
 /* This is more or less the same as strncasecmp - but that doesn't exist
  * everywhere, and this is a fairly trivial function, so we include it */
-// FUNCTION: LEGOBATMAN 0x00540010
 static int tagcompare(const char *s1, const char *s2, int n){
   int c=0;
   while(c < n){
@@ -101,7 +94,6 @@ static int tagcompare(const char *s1, const char *s2, int n){
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00540060
 char *vorbis_comment_query(vorbis_comment *vc, char *tag, int count){
   long i;
   int found = 0;
@@ -123,7 +115,6 @@ char *vorbis_comment_query(vorbis_comment *vc, char *tag, int count){
   return NULL; /* didn't find anything */
 }
 
-// FUNCTION: LEGOBATMAN 0x00540110
 int vorbis_comment_query_count(vorbis_comment *vc, char *tag){
   int i,count=0;
   int taglen = strlen(tag)+1; /* +1 for the = we append */
@@ -139,7 +130,6 @@ int vorbis_comment_query_count(vorbis_comment *vc, char *tag){
   return count;
 }
 
-// FUNCTION: LEGOBATMAN 0x005401a0
 void vorbis_comment_clear(vorbis_comment *vc){
   if(vc){
     long i;
@@ -154,20 +144,17 @@ void vorbis_comment_clear(vorbis_comment *vc){
 
 /* blocksize 0 is guaranteed to be short, 1 is guaranteed to be long.
    They may be equal, but short will never ge greater than long */
-// FUNCTION: LEGOBATMAN 0x00540210
 int vorbis_info_blocksize(vorbis_info *vi,int zo){
   codec_setup_info *ci = vi->codec_setup;
   return ci ? ci->blocksizes[zo] : -1;
 }
 
 /* used by synthesis, which has a full, alloced vi */
-// FUNCTION: LEGOBATMAN 0x00540230
 void vorbis_info_init(vorbis_info *vi){
   memset(vi,0,sizeof(*vi));
   vi->codec_setup=_ogg_calloc(1,sizeof(codec_setup_info));
 }
 
-// FUNCTION: LEGOBATMAN 0x00540270
 void vorbis_info_clear(vorbis_info *vi){
   codec_setup_info     *ci=vi->codec_setup;
   int i;
@@ -217,7 +204,6 @@ void vorbis_info_clear(vorbis_info *vi){
 
 /* Header packing/unpacking ********************************************/
 
-// FUNCTION: LEGOBATMAN 0x00540400
 static int _vorbis_unpack_info(vorbis_info *vi,oggpack_buffer *opb){
   codec_setup_info     *ci=vi->codec_setup;
   if(!ci)return(OV_EFAULT);
@@ -249,7 +235,6 @@ static int _vorbis_unpack_info(vorbis_info *vi,oggpack_buffer *opb){
   return(OV_EBADHEADER);
 }
 
-// FUNCTION: LEGOBATMAN 0x005404d0
 static int _vorbis_unpack_comment(vorbis_comment *vc,oggpack_buffer *opb){
   int i;
   int vendorlen=oggpack_read(opb,32);
@@ -278,7 +263,6 @@ static int _vorbis_unpack_comment(vorbis_comment *vc,oggpack_buffer *opb){
 
 /* all of the real encoding details are here.  The modes, books,
    everything */
-// FUNCTION: LEGOBATMAN 0x005405d0
 static int _vorbis_unpack_books(vorbis_info *vi,oggpack_buffer *opb){
   codec_setup_info     *ci=vi->codec_setup;
   int i;
@@ -358,7 +342,6 @@ static int _vorbis_unpack_books(vorbis_info *vi,oggpack_buffer *opb){
 }
 
 /* Is this packet a vorbis ID header? */
-// FUNCTION: LEGOBATMAN 0x00540850
 int vorbis_synthesis_idheader(ogg_packet *op){
   oggpack_buffer opb;
   char buffer[6];
@@ -388,7 +371,6 @@ int vorbis_synthesis_idheader(ogg_packet *op){
    with bitstream comments and a third packet that holds the
    codebook. */
 
-// FUNCTION: LEGOBATMAN 0x00540980
 int vorbis_synthesis_headerin(vorbis_info *vi,vorbis_comment *vc,ogg_packet *op){
   oggpack_buffer opb;
   
@@ -447,7 +429,6 @@ int vorbis_synthesis_headerin(vorbis_info *vi,vorbis_comment *vc,ogg_packet *op)
 
 /* pack side **********************************************************/
 
-// FUNCTION: LEGOBATMAN 0x00540b20
 static int _vorbis_pack_info(oggpack_buffer *opb,vorbis_info *vi){
   codec_setup_info     *ci=vi->codec_setup;
   if(!ci)return(OV_EFAULT);
@@ -472,7 +453,6 @@ static int _vorbis_pack_info(oggpack_buffer *opb,vorbis_info *vi){
   return(0);
 }
 
-// FUNCTION: LEGOBATMAN 0x00540c10
 static int _vorbis_pack_comment(oggpack_buffer *opb,vorbis_comment *vc){
   char temp[]="Xiph.Org libVorbis I 20070622";
   int bytes = strlen(temp);
@@ -504,7 +484,6 @@ static int _vorbis_pack_comment(oggpack_buffer *opb,vorbis_comment *vc){
   return(0);
 }
  
-// FUNCTION: LEGOBATMAN 0x00540d40
 static int _vorbis_pack_books(oggpack_buffer *opb,vorbis_info *vi){
   codec_setup_info     *ci=vi->codec_setup;
   int i;
@@ -561,7 +540,6 @@ err_out:
   return(-1);
 } 
 
-// FUNCTION: LEGOBATMAN 0x00540f60
 int vorbis_commentheader_out(vorbis_comment *vc,
     				      ogg_packet *op){
 
@@ -582,7 +560,6 @@ int vorbis_commentheader_out(vorbis_comment *vc,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00540ff0
 int vorbis_analysis_headerout(vorbis_dsp_state *v,
 			      vorbis_comment *vc,
 			      ogg_packet *op,
@@ -663,7 +640,6 @@ int vorbis_analysis_headerout(vorbis_dsp_state *v,
   return(ret);
 }
 
-// FUNCTION: LEGOBATMAN 0x00541290
 double vorbis_granule_time(vorbis_dsp_state *v,ogg_int64_t granulepos){
   if(granulepos>=0)
     return((double)granulepos/v->vi->rate);

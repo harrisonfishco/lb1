@@ -15,7 +15,6 @@ public:
   i32 IsLoaded(char *name, WORLDINFO_s *world);
   i32 GetTexture_Internal(char *name, WORLDINFO_s *world);
 
-  // GLOBAL: LEGOBATMAN 0x00ad2d78
   static HiresTextureManager m_oSingleton;
 
   HiresTexture *textures[0x10]; // 0x00

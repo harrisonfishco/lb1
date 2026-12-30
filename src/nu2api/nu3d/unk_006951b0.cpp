@@ -12,10 +12,8 @@
 #include <stddef.h>
 #include <string.h>
 
-// GLOBAL: LEGOBATMAN 0x0099a98c
 u32 ShaderProgramHashPC[4] = {0xd77b321a, 0xcb8728ea, 0x7756387b, 0xa06153ad};
 
-// FUNCTION: LEGOBATMAN 0x006951b0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct nushadermtldesc_s;
@@ -34,7 +32,6 @@ struct Unk_006947c0_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x006947c0
 i32 Unk_006947c0_s::Get() { return value != 0; }
 
 struct Unk_006947d0Info {
@@ -49,17 +46,14 @@ struct Unk_006947d0_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x006947d0
 i32 Unk_006947d0_s::Get() {
   if (disabled != 0)
     return 0;
   return info->flags & 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006947f0
 static void Unk_006947f0(i32 *p) { p[0] = 0; }
 
-// FUNCTION: LEGOBATMAN 0x00694800
 static i32 Unk_00694800(i32 *a, i32 *b) { return *a == *b; }
 
 void FUN_00693b10(u32 *out, u32 a, u32 b);
@@ -69,7 +63,6 @@ struct ShaderObjectKey {
   ShaderObjectKey(u32 a, u32 b);
 };
 
-// FUNCTION: LEGOBATMAN 0x00694810
 ShaderObjectKey::ShaderObjectKey(u32 a, u32 b) {
   Unk_006947f0((i32 *)&value);
   FUN_00693b10(&value, a, b);
@@ -77,17 +70,12 @@ ShaderObjectKey::ShaderObjectKey(u32 a, u32 b) {
 
 #include "shader_builder_unk.h"
 
-// SYNTHETIC: LEGOBATMAN 0x00694840 ShaderCompilerBufferAllocator::GetLength
-// SYNTHETIC: LEGOBATMAN 0x00694850 ShaderCompilerBufferAllocator::GetData
-// SYNTHETIC: LEGOBATMAN 0x00694860 ShaderCompilerBufferAllocator::Clear
-
 struct Unk_00694870_s {
   u8 unk_00[0xa60];
   u8 value; // 0xa60
   u8 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00694870
 u8 Unk_00694870_s::Get() { return value; }
 
 struct Unk_00694880_s {
@@ -96,17 +84,14 @@ struct Unk_00694880_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00694880
 i32 Unk_00694880_s::Get() { return value; }
 
-// FUNCTION: LEGOBATMAN 0x00694890
 ShaderBuilderGen::~ShaderBuilderGen() { parsed_source = 0; }
 
 struct Unk_00694910_s : ShaderMtlDescFilter {
   Unk_00694910_s(nushadermtldesc_s const *desc, i32 a, i32 b);
 };
 
-// FUNCTION: LEGOBATMAN 0x00694910
 Unk_00694910_s::Unk_00694910_s(nushadermtldesc_s const *desc, i32 a, i32 b)
     : ShaderMtlDescFilter(desc, 0, a, b) {}
 
@@ -116,32 +101,24 @@ struct Unk_00694940_s {
   void Set(u8 v);
 };
 
-// FUNCTION: LEGOBATMAN 0x00694940
 void Unk_00694940_s::Set(u8 v) { value = v; }
 
-// SYNTHETIC: LEGOBATMAN 0x00694950 ShaderBuilderGen::`scalar deleting destructor'
-
-// FUNCTION: LEGOBATMAN 0x00694970
 void ShaderBuilderGen::SetIncludeDirectories(char const *dirs) {
   strcpy(include_directories, dirs);
 }
 
-// FUNCTION: LEGOBATMAN 0x00694990
 void ShaderBuilderGen::SetSaveDirectory(char const *dir) {
   strcpy(save_dir, dir);
 }
 
-// FUNCTION: LEGOBATMAN 0x006949b0
 void ShaderBuilderGen::SetProfile(i32 profile, i32 major, i32 minor) {
   interp.SetTypeArgs(profile, major, minor);
 }
 
-// FUNCTION: LEGOBATMAN 0x006949c0
 void ShaderBuilderGen::FUN_006949c0(const char *name, i32 value) {
   interp.FUN_00697f00(name, value);
 }
 
-// FUNCTION: LEGOBATMAN 0x006949d0
 void ShaderBuilderGen::SetForceMode(char force) { interp.force_mode = force; }
 
 struct Unk_006949e0_s {
@@ -150,7 +127,6 @@ struct Unk_006949e0_s {
   u8 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x006949e0
 u8 Unk_006949e0_s::Get() { return value; }
 
 struct Unk_006949f0_s {
@@ -159,10 +135,8 @@ struct Unk_006949f0_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x006949f0
 i32 Unk_006949f0_s::Get() { return value; }
 
-// FUNCTION: LEGOBATMAN 0x00694a00
 void ShaderBuilderGen::buildHeader(nushadermtldesc_s const *desc,
                                    PreInterpretor &interp) {
   ShaderMtlDescFilter filter(desc, 0, 0, 0);
@@ -176,7 +150,6 @@ struct Unk_00694a70_s {
 
 class HLSLShaderBuilder : public ShaderBuilderGen {
 public:
-  // FUNCTION: LEGOBATMAN 0x00694a40
   HLSLShaderBuilder(VirtualStackAllocator &a) : ShaderBuilderGen(a, 0) {}
   virtual void buildHeader(const ShaderMtlDescFilter *filter,
                            PreInterpretor &interp);
@@ -184,9 +157,6 @@ public:
                            PreInterpretor &interp);
 };
 
-// SYNTHETIC: LEGOBATMAN 0x00694a60 HLSLShaderBuilder::~HLSLShaderBuilder
-
-// FUNCTION: LEGOBATMAN 0x00694a70
 i32 Unk_00694a70_s::Get() { return value >= 0; }
 
 // The vector iterators construct and destroy these with 0x694b70/0x694b80.
@@ -205,20 +175,16 @@ struct NuShaderObject { // size 0x5b0
 };
 
 // Accessors in three layers, each calling the one below.
-// FUNCTION: LEGOBATMAN 0x00694a80
 static void NuShaderObjectBaseIncRef(NuShaderObject *shader) { shader->refs++; }
 
-// FUNCTION: LEGOBATMAN 0x00694a90
 static i32 NuShaderObjectBaseGetRefCount(NuShaderObject *shader) {
   return shader->refs;
 }
 
-// FUNCTION: LEGOBATMAN 0x00694aa0
 static i32 NuShaderObjectBaseGetMarker(NuShaderObject *shader) {
   return shader->state;
 }
 
-// FUNCTION: LEGOBATMAN 0x00694ab0
 static u32 *NuShaderObjectBaseGetKeyAddress(NuShaderObject *shader) {
   return &shader->key;
 }
@@ -228,25 +194,20 @@ struct Unk_00694ac0_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00694ac0
 i32 Unk_00694ac0_s::Get() { return value >= 0; }
 
-// FUNCTION: LEGOBATMAN 0x00694ad0
 static i32 PCShaderObjectGetMarkerHLSLPc(NuShaderObject *shader) {
   return NuShaderObjectBaseGetMarker(shader);
 }
 
-// FUNCTION: LEGOBATMAN 0x00694ae0
 static void PCShaderObjectIncRefHLSLPc(NuShaderObject *shader) {
   NuShaderObjectBaseIncRef(shader);
 }
 
-// FUNCTION: LEGOBATMAN 0x00694af0
 static i32 PCShaderObjectGetRefCountHLSLPc(NuShaderObject *shader) {
   return NuShaderObjectBaseGetRefCount(shader);
 }
 
-// FUNCTION: LEGOBATMAN 0x00694b00
 static u32 *PCShaderObjectGetKeyAddressHLSLPc(NuShaderObject *shader) {
   return NuShaderObjectBaseGetKeyAddress(shader);
 }
@@ -256,25 +217,20 @@ struct Unk_00694b10_s {
   i32 Get();
 };
 
-// FUNCTION: LEGOBATMAN 0x00694b10
 i32 Unk_00694b10_s::Get() { return value >= 0; }
 
-// FUNCTION: LEGOBATMAN 0x00694b20
 static i32 NuShaderObjectGetMarker(NuShaderObject *shader) {
   return PCShaderObjectGetMarkerHLSLPc(shader);
 }
 
-// FUNCTION: LEGOBATMAN 0x00694b30
 static void NuShaderObjectIncRef(NuShaderObject *shader) {
   PCShaderObjectIncRefHLSLPc(shader);
 }
 
-// FUNCTION: LEGOBATMAN 0x00694b40
 static u32 *NuShaderObjectGetKeyAddress(NuShaderObject *shader) {
   return PCShaderObjectGetKeyAddressHLSLPc(shader);
 }
 
-// FUNCTION: LEGOBATMAN 0x00694b50
 static i32 NuShaderObjectGetRefCount(NuShaderObject *shader) {
   return PCShaderObjectGetRefCountHLSLPc(shader);
 }
@@ -289,23 +245,19 @@ struct Unk_00694b60_s {
   Unk_00694b60Elem elems[1]; // 0x1c
 };
 
-// FUNCTION: LEGOBATMAN 0x00694b60
 static i32 Unk_00694b60(Unk_00694b60_s *p, i32 index) {
   return p->elems[index].value >= 0;
 }
 
 void NuShaderObjectInit(char *shader);
 
-// FUNCTION: LEGOBATMAN 0x00694b70
 NuShaderObject::NuShaderObject() { NuShaderObjectInit((char *)this); }
 
 // Incremental-link thunk to NuShaderObjectDestroy.
 void FUN_00694290(void *shader);
 
-// FUNCTION: LEGOBATMAN 0x00694b80
 NuShaderObject::~NuShaderObject() { FUN_00694290(this); }
 
-// FUNCTION: LEGOBATMAN 0x00694b90
 void NuShaderObject::InitHLSL(const u32 *key, i32 index,
                               const char *vertex_source, i32 vertex_length,
                               const char *pixel_source, i32 pixel_length,
@@ -382,16 +334,13 @@ struct AdaptMaterial {
   u32 attribs; // 0x40
 };
 
-// FUNCTION: LEGOBATMAN 0x00694bc0
 i32 NuShaderObject::GetMarker() { return NuShaderObjectGetMarker(this); }
 
 extern i32 PCDeviceHardwareVertexProcessingPC;
 
-// FUNCTION: LEGOBATMAN 0x00694bd0
 i32 Unk_00694bd0(void) { return PCDeviceHardwareVertexProcessingPC; }
 
 // after saga-pc nu2api/ShaderObjectKey_pc.cpp
-// FUNCTION: LEGOBATMAN 0x00694be0
 void ShaderManagerHLSL::AdaptDescriptor(nushadermtldesc_s *shader_desc,
                                         numtl_s *mtl) {
   AdaptDesc *desc = (AdaptDesc *)shader_desc;
@@ -523,7 +472,6 @@ void ShaderManagerHLSL::AdaptDescriptor(nushadermtldesc_s *shader_desc,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00694f70
 bool ShaderManagerHLSL::CreateShader(ShaderMtlDescFilter *filter, bool c,
                                      NuShaderObject *slot, u32 key) {
   u32 key2 = 0;
@@ -565,18 +513,8 @@ bool ShaderManagerHLSL::CreateShader(ShaderMtlDescFilter *filter, bool c,
   return true;
 }
 
-// SYNTHETIC: LEGOBATMAN 0x006950d0 ShaderManagerTemplate<struct NuShaderObject>::ShaderManagerTemplate<struct NuShaderObject>
-// SYNTHETIC: LEGOBATMAN 0x00695120 ShaderManagerTemplate<struct NuShaderObject>::~ShaderManagerTemplate<struct NuShaderObject>
-// SYNTHETIC: LEGOBATMAN 0x00695140 ShaderManagerTemplate<struct NuShaderObject>::CreateShader
-// SYNTHETIC: LEGOBATMAN 0x00695150 ShaderManagerTemplate<struct NuShaderObject>::AdaptDescriptor
-// SYNTHETIC: LEGOBATMAN 0x00695160 ShaderManagerTemplate<struct NuShaderObject>::`scalar deleting dtor'
-
-// SYNTHETIC: LEGOBATMAN 0x006951a0 Unk_006951a0<char>
-
 // What is left of a report on uniforms of more than four registers.
 template <class T> void Unk_006951a0(T *shader) {}
-
-// SYNTHETIC: LEGOBATMAN 0x006951d0 HLSLShaderBuilder::`scalar deleting dtor'
 
 static __forceinline void *operator new(size_t size, VirtualStackAllocator &a,
                                         i32 = 0) throw() {
@@ -585,11 +523,9 @@ static __forceinline void *operator new(size_t size, VirtualStackAllocator &a,
 void operator delete(void *, VirtualStackAllocator &, i32);
 
 // The uber shader source and its length.
-// GLOBAL: LEGOBATMAN 0x0096a100
 extern char g_unk0096a100[];
 extern u8 g_unk009d10c8;
 
-// FUNCTION: LEGOBATMAN 0x006951f0
 ShaderManagerHLSL::ShaderManagerHLSL(VirtualStackAllocator &allocator)
     : a(0x10000, true), b(0x10000, true) {
   compiler = new (allocator) HLSLShaderBuilder(allocator);
@@ -603,7 +539,6 @@ ShaderManagerHLSL::ShaderManagerHLSL(VirtualStackAllocator &allocator)
   compiler->SetForceMode(g_unk009d10c8);
 }
 
-// FUNCTION: LEGOBATMAN 0x00695380
 ShaderManagerHLSL::~ShaderManagerHLSL() {
   for (i32 i = 0; i < 1000; i++) {
     if (slots[i].state >= 0) {
@@ -641,7 +576,6 @@ inline Obj00694660 *Unk00692f20Mgr::Alloc(int *out_index) {
   }
   return 0;
 }
-// FUNCTION: LEGOBATMAN 0x00695430
 void ShaderManagerHLSL::BuildPrecompiledShader(PC_SHADER_LAYER_WORD layers,
                                                const char *vertex_text,
                                                i32 vertex_length,
@@ -680,7 +614,6 @@ struct Unk6954e0Ent {
   char data[0x40];
 };
 struct ShaderUniformRecord;
-// GLOBAL: LEGOBATMAN 0x0099af10
 extern ShaderUniformRecord ShaderUniformRecords[118];
 void ShaderParamSetValuesByIndex(struct ShaderParamTableView *table, i32 index,
                                  i32 first_element, i32 count,
@@ -690,7 +623,6 @@ extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data,
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
                                                  u32 count);
 
-// FUNCTION: LEGOBATMAN 0x006954e0
 void ShaderManagerHLSL::FUN_006954e0(u32 idx, f32 *data) {
   Unk6954e0Ent *uniform = &((Unk6954e0Ent *)ShaderUniformRecords)[idx];
   if (*(i32 *)((char *)compiler + 0xc70) != 4) {
@@ -732,7 +664,6 @@ void ShaderManagerHLSL::FUN_006954e0(u32 idx, f32 *data) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00695610
 void ShaderManagerHLSL::FUN_00695610(u32 idx, u32 off, f32 *data) {
   Unk6954e0Ent *e = &((Unk6954e0Ent *)ShaderUniformRecords)[idx];
   f32 tmp[16];
@@ -774,7 +705,6 @@ void ShaderManagerHLSL::FUN_00695610(u32 idx, u32 off, f32 *data) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00695760
 void ShaderManagerHLSL::FUN_00695760(u32 idx, u32 first, i32 count, f32 *data) {
   Unk6954e0Ent *e = &((Unk6954e0Ent *)ShaderUniformRecords)[idx];
   f32 tmp[16][16];
@@ -825,7 +755,6 @@ void ShaderManagerHLSL::FUN_00695760(u32 idx, u32 first, i32 count, f32 *data) {
 void FUN_00694740(struct ShaderParamTableView *t, i32 index, i32 first_element,
                   i32 count, const f32 *values);
 
-// FUNCTION: LEGOBATMAN 0x00695920
 void ShaderManagerHLSL::FUN_00695920(u32 idx, u32 first, i32 count, f32 *data) {
   Unk6954e0Ent *e = &((Unk6954e0Ent *)ShaderUniformRecords)[idx];
   if (*(i32 *)((char *)compiler + 0xc70) != 4) {
@@ -859,12 +788,9 @@ void ShaderManagerHLSL::FUN_00695920(u32 idx, u32 first, i32 count, f32 *data) {
   }
 }
 
-// SYNTHETIC: LEGOBATMAN 0x00695a70 ShaderManagerHLSL::`scalar deleting dtor'
-
 // This one belongs to unk_00696180.cpp's object. It stays here because its
 // caller there (0x006964a0) inlines it when it can see the body.
 
-// FUNCTION: LEGOBATMAN 0x00695db0
 i32 ClampPositiveF32(f32 x) {
   f32 r = (x < 0.0f ? 0.0f : (x > 15.96875 ? 15.96875f : x));
   return *(i32 *)&r;

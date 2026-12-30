@@ -22,18 +22,15 @@
 #include "timer_unk.h"
 #include <string.h>
 
-// FUNCTION: LEGOBATMAN 0x005dfa40
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 
 i32 Techno_FindOperator(void *target, struct GAMEPAD_s **pad_,
                         GameObject_s **operator_object);
 
-// FUNCTION: LEGOBATMAN 0x005dfa60
 i32 ObjHitObj_Flags(GameObject_s *object) {
   i32 flags = 0;
   if (object != 0) {
@@ -66,7 +63,6 @@ struct Obj005dfad0 {
   signed char b15c7;
 };
 
-// FUNCTION: LEGOBATMAN 0x005dfad0
 void RegenerateHearts(Obj005dfad0 *obj) {
   if (obj->b15c7 > 0 && obj->b15c7 < obj->b15c6 && obj->f154c <= 0.0f &&
       obj->f1534 <= 0.0f) {
@@ -84,7 +80,6 @@ struct CInfoView005dfb50 {
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
 
-// FUNCTION: LEGOBATMAN 0x005dfb50
 i32 CannotKill(GameObject_s *obj) {
   if (((CInfoView005dfb50 *)CInfo)[obj->character_context].flags & 0x2000000)
     return 1;
@@ -110,7 +105,6 @@ struct Obj005dfba0 {
   u8 f24f;
 };
 
-// FUNCTION: LEGOBATMAN 0x005dfba0
 i32 NoLayerKill(GameObject_s *o_) {
   Obj005dfba0 *o = (Obj005dfba0 *)o_;
   if ((o->f54->f24->f148 & 8) && o->f24f == 6) {
@@ -123,7 +117,6 @@ struct GameObject_s;
 GameObject_s *FindGameObject(i32 character_id, u32 required_flags, i32 a, i32 b,
                              i32 c);
 
-// FUNCTION: LEGOBATMAN 0x005dfbd0
 GameObject_s *FUN_005dfbd0(i32 id) {
   GameObject_s *obj = (GameObject_s *)FindGameObject(id, 1, 1, 1, 0);
   if (obj != 0 && (obj->flags140c & 0x80000000) != 0 &&
@@ -133,5 +126,4 @@ GameObject_s *FUN_005dfbd0(i32 id) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005dfc10
 void Unk_005dfc10(void) {}

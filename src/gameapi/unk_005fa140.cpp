@@ -27,53 +27,30 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-// GLOBAL: LEGOBATMAN 0x009629c4
 i32 g_unk009629c4 = -1;
 
-// GLOBAL: LEGOBATMAN 0x009629c8
 i16 g_unk009629c8 = 300;
-// GLOBAL: LEGOBATMAN 0x009629cc
 i16 g_unk009629cc = 600;
-// GLOBAL: LEGOBATMAN 0x00aca270
 extern i32 Area_PlayerModelCount;
-// GLOBAL: LEGOBATMAN 0x00aca274
 extern i16 Area_PlayerIDList[10];
-// GLOBAL: LEGOBATMAN 0x00aca288
 extern APICHARACTERMODELLIST_s Area_StoryModelList[49];
-// GLOBAL: LEGOBATMAN 0x00aca350
 extern APICHARACTERMODELLIST_s Area_FreePlayModelList[49];
-// GLOBAL: LEGOBATMAN 0x00aca414
 extern i32 Area_FreePlayModelCount;
-// GLOBAL: LEGOBATMAN 0x00aca45c
 extern APICHARACTERMODELLIST_s Area_PlayerModelList[9];
-// GLOBAL: LEGOBATMAN 0x00aca480
 extern i32 LevelLoadCount;
-// GLOBAL: LEGOBATMAN 0x00aca484
 extern i32 Area_MissionModelCount;
-// GLOBAL: LEGOBATMAN 0x00aca488
 extern i32 Area_StoryModelCount;
-// GLOBAL: LEGOBATMAN 0x00aca490
 extern APICHARACTERMODELLIST_s Area_MissionModelList[49];
-// GLOBAL: LEGOBATMAN 0x00aca554
 extern AREADATA_s *ADataList;
-// GLOBAL: LEGOBATMAN 0x00aca560
 extern i32 AREACOUNT;
-// GLOBAL: LEGOBATMAN 0x00aca594
 AREASAVE_s *Game_AreaSave = 0;
-// GLOBAL: LEGOBATMAN 0x00aca598
 i32 g_unk00aca598 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca59c
 i32 g_unk00aca59c = 0;
-// GLOBAL: LEGOBATMAN 0x00aca5a0
 struct apicharactermodellist_s *CurrentCList = 0;
-// GLOBAL: LEGOBATMAN 0x00aca5a4
 struct apicharactermodellist_s *CurrentStoryCList = 0;
-// GLOBAL: LEGOBATMAN 0x00aca5a8
 i16 *g_AreaIdList_aca5a8 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca5ac
 i32 g_AreaIdCount_aca5ac = 0;
 
-// FUNCTION: LEGOBATMAN 0x005fa140
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct AREAX {
@@ -126,7 +103,6 @@ void Unk_005fa130(char *path);
 struct AREADATA_s;
 i32 InStory(void);
 
-// FUNCTION: LEGOBATMAN 0x005fa160
 i32 FUN_005fa160(i32 area) {
   if (area > -1) {
     if (g_unk00aca598 != 0 && !InStory()) {
@@ -142,7 +118,6 @@ i32 FUN_005fa160(i32 area) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005fa1c0
 AREAX *Areas_ConfigureList(char *path, variptr_u *buffer, variptr_u *buffer_end,
                            i32 max_count, i32 *count_out) {
   NUFPAR *parser;
@@ -372,7 +347,6 @@ typedef struct AreaModelEntry {
   u8 attr;
 } AreaModelEntry;
 
-// FUNCTION: LEGOBATMAN 0x005facd0
 static void Area_ShuffleModelList(AreaModelEntry *list, i32 count) {
   AreaModelEntry tmp[48];
   i32 i;
@@ -400,7 +374,6 @@ static void Area_ShuffleModelList(AreaModelEntry *list, i32 count) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005fad40
 void Areas_ConfigurePlayersAndResidents(variptr_u *buffer) {
   i32 a;
   AREAX *area;
@@ -497,9 +470,7 @@ extern NUGSCN *big_icon_scene;
 extern NUGSCN *area_scene;
 extern NUGSCN *vehicle_scene;
 
-// GLOBAL: LEGOBATMAN 0x00aca894
 extern LEVELDATA *LDataList;
-// GLOBAL: LEGOBATMAN 0x00aca210
 AreaLevelLoad LevelLoad[12] = {0};
 struct LEVEL_OBJECT_RUNTIME_s;
 struct GIZMOSYS_s;
@@ -507,7 +478,6 @@ struct Unk_WorldInfo5220;
 struct GIZMOBLOWUP_s;
 extern WORLDINFO_s *WORLD;
 
-// FUNCTION: LEGOBATMAN 0x005fb060
 AREADATA *Area_FindByName(char *name, i32 *indexDest) {
   if (name != 0) {
     for (i32 i = 0; i < AREACOUNT; i++) {
@@ -532,7 +502,6 @@ typedef struct AREAFIXUP {
   AREADATA **area;
 } AREAFIXUP;
 
-// FUNCTION: LEGOBATMAN 0x005fb0e0
 void Areas_FixUp(AREAFIXUP *fixup) {
   if (fixup != 0) {
     char *name = fixup->name;
@@ -553,7 +522,6 @@ void Areas_FixUp(AREAFIXUP *fixup) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005fb1e0
 LEVELDATA *Area_FindStatusLevel(AREADATA *area, i32 *indexDest) {
   if (indexDest != 0) {
     *indexDest = -1;
@@ -573,7 +541,6 @@ LEVELDATA *Area_FindStatusLevel(AREADATA *area, i32 *indexDest) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005fb260
 // close: orig keeps `level` in ebx (spilled) and the 0xe0 mask in bl;
 // this recomputes level from levelIdx*0x150 and tests with an immediate.
 LEVELDATA *Area_FindNextPlayLevel(i32 levelIdx) {
@@ -602,7 +569,6 @@ struct AreaExtraModel {
 
 extern i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index);
 
-// FUNCTION: LEGOBATMAN 0x005fb300
 static void AddToModelList(APICHARACTERMODELLIST_s *list, i32 *count, i32 max,
                            i32 id, i32 type, AreaExtraModel *extra, u8 flag) {
   i32 index;
@@ -697,7 +663,6 @@ struct GIZAIMESSAGESYS_s;
 
 GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, char const *name,
                                   GIZAIMESSAGE_s *message);
-// GLOBAL: LEGOBATMAN 0x00ad210c
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
 
 struct NuPadUnk006dd5b0;
@@ -706,16 +671,11 @@ LEVELDATA *Level_FindByName(char *name, i32 *idx_out);
 struct MISSIONDATA_s *Mission_Active(struct MISSIONSYS_s *ms);
 
 typedef struct MISSIONSYS_s MISSIONSYS;
-// GLOBAL: LEGOBATMAN 0x00acd7f8
 extern MISSIONSYS *MissionSys;
-// GLOBAL: LEGOBATMAN 0x00acb7e4
 extern i32 g_unk00acb7e4;
-// GLOBAL: LEGOBATMAN 0x00a95900
 extern i32 AreaMusic;
-// GLOBAL: LEGOBATMAN 0x00a958bc
 extern variptr_u characterbuffer_ptr;
 
-// FUNCTION: LEGOBATMAN 0x005fb430
 void Area_Configure(i32 area, i32 param, AreaExtraModel *models, i16 *s) {
   i32 index;
   i32 level_index;
@@ -1071,7 +1031,6 @@ void Area_Configure(i32 area, i32 param, AreaExtraModel *models, i16 *s) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005fc2b0
 void DumpAreaData(i32 mode, i32) {
   if (big_icon_scene != 0) {
     NuGScnRemove(big_icon_scene);
@@ -1097,7 +1056,6 @@ void DumpAreaData(i32 mode, i32) {
   Particles_DumpAreaPage();
 }
 
-// FUNCTION: LEGOBATMAN 0x005fc350
 i32 AreaFromMiniKitID(i32 minikitId) {
   i32 i;
 
@@ -1115,7 +1073,6 @@ struct AreaBuildUpSave {
   u8 pad2[0xc - 2];
 };
 
-// FUNCTION: LEGOBATMAN 0x005fc390
 void Areas_CompleteAllBuildUps(AreaBuildUpSave *save) {
   if (save == NULL) {
     return;
@@ -1127,7 +1084,6 @@ void Areas_CompleteAllBuildUps(AreaBuildUpSave *save) {
 }
 
 // from saga-pc legoapi/areas.cpp
-// FUNCTION: LEGOBATMAN 0x005fc3c0
 extern "C" i8 Area_CharIDInCurrentList(i32 character_id) {
   i32 index;
   if (CurrentCList != NULL) {
@@ -1143,7 +1099,6 @@ extern "C" i8 Area_CharIDInCurrentList(i32 character_id) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005fc400
 void FUN_005fc400(variptr_u *cursor_, variptr_u end) {
   u32 *cursor = (u32 *)cursor_;
   i32 i;
@@ -1163,7 +1118,6 @@ void FUN_005fc400(variptr_u *cursor_, variptr_u end) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005fc490
 i32 Area_FindIdInList(i32 id) {
   if (g_AreaIdList_aca5a8 == NULL) {
     return -1;
@@ -1220,7 +1174,6 @@ struct AreaWorld5fc4d0 {
 };
 extern WORLDINFO_s *WORLD;
 
-// FUNCTION: LEGOBATMAN 0x005fc4d0
 static void FUN_005fc4d0(AreaPosView5fc4d0 *v, i32 flag) {
   i32 id;
   v->fdc = 1;
@@ -1259,10 +1212,8 @@ done:
   v->sa = v->se;
 }
 
-// FUNCTION: LEGOBATMAN 0x005fc5c0
 void Unk005fc5c0(AreaPosView5fc4d0 *v) { FUN_005fc4d0(v, 0); }
 
-// FUNCTION: LEGOBATMAN 0x005fc5e0
 void Unk005fc5e0(AreaPosView5fc4d0 *v) { FUN_005fc4d0(v, 1); }
 
 struct AreaMenuView5fc600 {
@@ -1286,7 +1237,6 @@ void Mission_Clear(struct MISSIONSYS_s *);
 void BackupMenu(void);
 void FUN_0060f100(LEVELDATA *cur, i32 b, i32 c, i32 d);
 
-// FUNCTION: LEGOBATMAN 0x005fc600
 static void FUN_005fc600(AreaMenuView5fc600 *v, i32 flag) {
   i32 x = v->s8 - (i16)v->sc;
   i32 y = v->sa - (i16)v->se;
@@ -1317,10 +1267,8 @@ static void FUN_005fc600(AreaMenuView5fc600 *v, i32 flag) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005fc6f0
 void Unk005fc6f0(AreaMenuView5fc600 *v) { FUN_005fc600(v, 0); }
 
-// FUNCTION: LEGOBATMAN 0x005fc710
 void Unk005fc710(AreaMenuView5fc600 *v) { FUN_005fc600(v, 1); }
 
 struct MENU_s {
@@ -1354,37 +1302,22 @@ struct AreaMark5fc730 {
   u32 pad4[2];
 };
 
-// GLOBAL: LEGOBATMAN 0x009630d0
 extern f32 g_unk009630d0;
-// GLOBAL: LEGOBATMAN 0x00ad6974
 extern i32 menu_flash;
-// GLOBAL: LEGOBATMAN 0x00ad7314
 extern f32 menu_pulsate;
-// GLOBAL: LEGOBATMAN 0x00ad7351
 extern u8 MENUENTRYR;
-// GLOBAL: LEGOBATMAN 0x00ad7355
 extern u8 MENUFLASH0R;
-// GLOBAL: LEGOBATMAN 0x00ad7356
 extern u8 MENUFLASH1G;
-// GLOBAL: LEGOBATMAN 0x0099e3c4
 extern f32 MenuTextScale;
-// GLOBAL: LEGOBATMAN 0x0099e3cc
 extern f32 MENUDY;
-// GLOBAL: LEGOBATMAN 0x0099e3d2
 extern u8 MENUENTRYG;
-// GLOBAL: LEGOBATMAN 0x0099e3d3
 extern u8 MENUENTRYB;
-// GLOBAL: LEGOBATMAN 0x0099e3d7
 extern u8 MENUFLASH0G;
-// GLOBAL: LEGOBATMAN 0x0099e3d8
 extern u8 MENUFLASH0B;
-// GLOBAL: LEGOBATMAN 0x0099e3d9
 extern u8 MENUFLASH1R;
-// GLOBAL: LEGOBATMAN 0x0099e3da
 extern u8 MENUFLASH1B;
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
-// FUNCTION: LEGOBATMAN 0x005fc730
 static void DrawGoToArea(MENU_s *menu, i32 filtered) {
   char name[0x20];
   char file[0x40];
@@ -1472,13 +1405,10 @@ static void DrawGoToArea(MENU_s *menu, i32 filtered) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005fcb90
 void Unk005fcb90(MENU_s *menu) { DrawGoToArea(menu, 0); }
 
-// FUNCTION: LEGOBATMAN 0x005fcbb0
 void Unk005fcbb0(MENU_s *menu) { DrawGoToArea(menu, 1); }
 
-// FUNCTION: LEGOBATMAN 0x005fcbd0
 void FUN_005fcbd0(i32 v) {
   AreaSaveView5fcbd0 *save = (AreaSaveView5fcbd0 *)Game_AreaSave;
   if (save != NULL) {
@@ -1492,5 +1422,4 @@ void FUN_005fcbd0(i32 v) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005fcc30
 void Unk_005fcc30(void) {}

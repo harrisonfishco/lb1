@@ -25,15 +25,11 @@
 #include <string.h>
 
 struct GIZAIMESSAGE_s;
-// GLOBAL: LEGOBATMAN 0x00967b94
 i32 gizaimessage_gizmotype_id = -1;
-// GLOBAL: LEGOBATMAN 0x00ad210c
 GIZAIMESSAGESYS_s *gizaimessagesys = 0;
 
-// GLOBAL: LEGOBATMAN 0x00ad2110
 GIZAIMESSAGE_s *g_unk00ad2110 = 0;
 
-// FUNCTION: LEGOBATMAN 0x006632e0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct Unk663300Item {
@@ -64,7 +60,6 @@ typedef struct gizaimessagesys_s { // size 0x18
 } GIZAIMESSAGESYS;
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 
-// FUNCTION: LEGOBATMAN 0x00663300
 void ResetGizAIMessageSys(struct gizaimessagesys_s *sys) {
   Unk663300Pool *p = (Unk663300Pool *)sys;
   i32 i;
@@ -79,7 +74,6 @@ void ResetGizAIMessageSys(struct gizaimessagesys_s *sys) {
   g_unk00ad2110 = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00663380
 void Unk_ClearListF28(char *obj) {
   if (obj) {
     NULISTHDR *list = (NULISTHDR *)(obj + 0x10);
@@ -105,11 +99,9 @@ extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 i32 NuStrNICmp(const char *a, const char *b, i32 n);
 int sprintf(char *buf, const char *fmt, ...);
-// GLOBAL: LEGOBATMAN 0x00967b98
 static char gizaimessage_prefix[5] = "msg_";
 
 // from saga legoapi/gizmo/base/gizmessage.cpp
-// FUNCTION: LEGOBATMAN 0x006633c0
 GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, char const *name,
                                   GIZAIMESSAGE_s *message) {
   char local[32];
@@ -149,7 +141,6 @@ GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, char const *name,
   return (GIZAIMESSAGE_s *)node;
 }
 
-// FUNCTION: LEGOBATMAN 0x00663510
 NULISTLNK *QueryGizAIMessage(GIZAIMESSAGESYS_s *sys, GIZAIMESSAGE_s *message) {
   if (message == NULL) {
     return NuListGetHead(&sys->active_list);
@@ -159,10 +150,8 @@ NULISTLNK *QueryGizAIMessage(GIZAIMESSAGESYS_s *sys, GIZAIMESSAGE_s *message) {
 
 typedef struct GIZMOSYS_s GIZMOSYS;
 
-// FUNCTION: LEGOBATMAN 0x00663540
 i32 GizAIMessage_GetMaxGizmos(void *world) { return 0x40; }
 
-// FUNCTION: LEGOBATMAN 0x00663550
 void GizAIMessage_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *world,
                             void *unused) {
   if (gizaimessagesys == NULL)
@@ -179,19 +168,16 @@ void GizAIMessage_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *world,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006635b0
 char *GizAIMessage_GetName(GIZAIMESSAGE_s *message) {
   return message != NULL ? message->name : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006635c0
 char *GizAIMessage_GetGizmoName(GIZMO *gizmo) {
   if (gizmo == NULL || gizmo->object == NULL)
     return NULL;
   return ((GIZAIMESSAGE_s *)gizmo->object)->name;
 }
 
-// FUNCTION: LEGOBATMAN 0x006635e0
 i32 GizAIMessage_GetOutput(GIZMO *gizmo, i32 output_index, i32 b) {
   if (gizmo == NULL || gizmo->object == NULL || (u32)output_index > 7)
     return 0;
@@ -199,9 +185,7 @@ i32 GizAIMessage_GetOutput(GIZMO *gizmo, i32 output_index, i32 b) {
   return message->value == (f32)message->output_values[output_index];
 }
 
-// FUNCTION: LEGOBATMAN 0x00663620
 char *GizAIMessage_GetOutputName(GIZMO *gizmo, i32 output_index) {
-  // GLOBAL: LEGOBATMAN 0x00ad2114
   static char returnstr[4];
   if (gizmo == NULL || gizmo->object == NULL || (u32)output_index > 7)
     return NULL;
@@ -210,16 +194,13 @@ char *GizAIMessage_GetOutputName(GIZMO *gizmo, i32 output_index) {
   return returnstr;
 }
 
-// FUNCTION: LEGOBATMAN 0x00663660
 i32 GizAIMessage_GetNumOutputs(GIZMO *gizmo) {
   if (gizmo == NULL || gizmo->object == NULL)
     return 0;
   return ((GIZAIMESSAGE_s *)gizmo->object)->output_count;
 }
 
-// FUNCTION: LEGOBATMAN 0x00663680
 ADDGIZMOTYPE *GizAIMessage_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x00ad2118
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;
@@ -259,7 +240,6 @@ ADDGIZMOTYPE *GizAIMessage_RegisterGizmo(i32 type_id) {
 }
 
 // from saga-pc legoapi/gizmessage.cpp
-// FUNCTION: LEGOBATMAN 0x00663770
 GIZAIMESSAGESYS *CreateGizAIMessageSys(VARIPTR *buffer, VARIPTR *buffer_end,
                                        i32 count) {
   GIZAIMESSAGESYS *sys = (GIZAIMESSAGESYS *)AISysBufferAlloc(
@@ -276,7 +256,6 @@ GIZAIMESSAGESYS *CreateGizAIMessageSys(VARIPTR *buffer, VARIPTR *buffer_end,
   return sys;
 }
 
-// FUNCTION: LEGOBATMAN 0x006637e0
 f32 GetGizAIMessageValue(GIZAIMESSAGESYS_s *sys, char const *name,
                          GIZAIMESSAGE_s *out) {
   GIZAIMESSAGE_s *msg = CheckGizAIMessage(sys, name, out);
@@ -286,7 +265,6 @@ f32 GetGizAIMessageValue(GIZAIMESSAGESYS_s *sys, char const *name,
   return 0.0f;
 }
 
-// FUNCTION: LEGOBATMAN 0x00663810
 void SetGizAIMessageValue(GIZAIMESSAGESYS_s *sys, char const *name, f32 value,
                           GIZAIMESSAGE_s *out) {
   GIZAIMESSAGE_s *msg = CheckGizAIMessage(sys, name, out);

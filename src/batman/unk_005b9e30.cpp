@@ -23,67 +23,37 @@
 #include <stddef.h>
 #include <string.h>
 
-// GLOBAL: LEGOBATMAN 0x00960044
 f32 g_unk00960044 = 0.1441f;
-// GLOBAL: LEGOBATMAN 0x00960048
 i32 lever_gizmotype_id = -1;
-// GLOBAL: LEGOBATMAN 0x0096004c
 i32 g_unk0096004c = -1; // lever platform type
-// GLOBAL: LEGOBATMAN 0x00960050
 char *Lever_OutputName = "Down";
-// GLOBAL: LEGOBATMAN 0x00ab07f4
 GIZMOTYPES *gizmotypes = 0;
-// GLOBAL: LEGOBATMAN 0x00ab07f8
 u32 LEGO_AIPATHCNX_VARIANT_FLAG0 = 0;
-// GLOBAL: LEGOBATMAN 0x00ab07fc
 u32 LEGO_AIPATHCNX_VARIANT_FLAG1 = 0; // climb
-// GLOBAL: LEGOBATMAN 0x00ab0800
 u32 LEGO_AIPATHCNX_BLOCKAGE = 0;
-// GLOBAL: LEGOBATMAN 0x00ab0804
 u32 LEGO_AIPATHCNX_UNK1000000 = 0;
-// GLOBAL: LEGOBATMAN 0x00ab0808
 u32 g_unk00ab0808 = 0;
-// GLOBAL: LEGOBATMAN 0x00ab080c
 u32 LEGO_AIPATHCNX_WALLSHUFFLE = 0; // wall shuffle
 // blockage
-// GLOBAL: LEGOBATMAN 0x00ab0810
 u32 LEGO_AIPATHCNX_JUMP = 0; // jump
-// GLOBAL: LEGOBATMAN 0x00ab0814
-u32 g_unk00ab0814 = 0; // glide
-// GLOBAL: LEGOBATMAN 0x00ab0818
+u32 g_unk00ab0814 = 0;       // glide
 u32 LEGO_AIPATHCNX_FORGOODIES = 0;
-// GLOBAL: LEGOBATMAN 0x00ab081c
 u32 LEGO_AIPATHCNX_FORBADDIES = 0;
-// GLOBAL: LEGOBATMAN 0x00ab0820
 u32 LEGO_AIPATHCNX_BIGJUMP = 0;
-// GLOBAL: LEGOBATMAN 0x00ab0824
 u32 LEGO_AIPATHCNX_REQUIRESPERMISSION = 0;
-// GLOBAL: LEGOBATMAN 0x00ab0828
 u32 LEGO_AIPATHCNX_NO_DESTINATION_CHECK = 0;
-// GLOBAL: LEGOBATMAN 0x00ab082c
 u32 LEGO_AIPATHCNX_JUMP_NOW = 0;
-// GLOBAL: LEGOBATMAN 0x00ab0830
 u32 LEGO_AIPATHCNX_DONT_JUMP_NOW = 0;
-// GLOBAL: LEGOBATMAN 0x00ab0834
 u32 LEGO_AIPATHCNX_UNK2000000 = 0;
-// GLOBAL: LEGOBATMAN 0x00ab0838
 u32 g_unk00ab0838 = 0;
-// GLOBAL: LEGOBATMAN 0x00ab083c
 u32 LEGO_AIPATHCNX_UNK8 = 0;
-// GLOBAL: LEGOBATMAN 0x00ab0840
 i32 g_unk00ab0840 = 0;
-// GLOBAL: LEGOBATMAN 0x00ab0844
 i32 g_unk00ab0844 = 0;
-// GLOBAL: LEGOBATMAN 0x00ab0848
 f32 DrawBuildUpTime = 0.0f;
 
-// FUNCTION: LEGOBATMAN 0x005b9e30
 static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x005b9e50
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005b9ef0
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005b9f00
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct LEVER_s {
@@ -139,10 +109,8 @@ GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 extern "C" void PlatOnOff(i32 index, i32 enabled);
 
-// GLOBAL: LEGOBATMAN 0x00963200
 extern i32 g_unk00963200[9]; // lever colour ids: y o r b g p w u l
 
-// FUNCTION: LEGOBATMAN 0x005b9f20
 static void Lever_SetColour(LEVER *lever) {
   if (lever->colour_code == 'r')
     lever->colour = g_unk00963200[2];
@@ -172,7 +140,6 @@ extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
-// FUNCTION: LEGOBATMAN 0x005b9fd0
 i32 Levers_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   char name[0x100];
@@ -238,7 +205,6 @@ i32 Levers_Load(void *world_ptr, void *unused) {
 extern "C" i32 NewPlatPickupInst(void *object, i32 type);
 extern "C" void PlatInstRotate(i32 id, i32 rotate);
 
-// FUNCTION: LEGOBATMAN 0x005ba330
 void Levers_InitTerrain(WORLDINFO_s *world) {
   if (world->levers == NULL || g_unk0096004c == -1)
     return;
@@ -248,7 +214,6 @@ void Levers_InitTerrain(WORLDINFO_s *world) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005ba3b0
 void *Levers_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   world->levers = NULL;
@@ -261,17 +226,14 @@ void *Levers_ReserveBufferSpace(void *world_ptr) {
   return world->levers;
 }
 
-// GLOBAL: LEGOBATMAN 0x00960540
 extern i32 g_unk00960540;
 
-// FUNCTION: LEGOBATMAN 0x005ba400
 void Lever_Release(GameObject_s *obj) {
   if (obj->character_context == g_unk00960540 && obj->techno != NULL &&
       !((LEVER *)obj->techno)->being_pulled)
     ((LEVER *)obj->techno)->b0 = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ba430
 void Lever_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo != NULL && gizmo->object != NULL) {
     LEVER *lever = (LEVER *)gizmo->object;
@@ -281,7 +243,6 @@ void Lever_SetVisibility(GIZMO *gizmo, i32 visible) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005ba490
 i32 Lever_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
   if (gizmo != NULL && gizmo->object != NULL) {
     LEVER *lever = (LEVER *)gizmo->object;
@@ -295,7 +256,6 @@ i32 Lever_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005ba4f0
 void Lever_GetAbsTargetPos(LEVER *lever, nuvec_s *out) {
   if (lever != NULL && out != NULL) {
     nuvec_s t = lever->v40;
@@ -304,7 +264,6 @@ void Lever_GetAbsTargetPos(LEVER *lever, nuvec_s *out) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005ba530
 LEVER *Lever_FindNearest(WORLDINFO_s *world, nuvec_s *pos, GameObject_s *obj,
                          f32 *out) {
   LEVER *nearest = NULL;
@@ -332,23 +291,14 @@ LEVER *Lever_FindNearest(WORLDINFO_s *world, nuvec_s *pos, GameObject_s *obj,
   return nearest;
 }
 
-// GLOBAL: LEGOBATMAN 0x009631f4
 extern i32 g_unk009631f4; // lever animated special ids
-// GLOBAL: LEGOBATMAN 0x009631f8
 extern i32 g_unk009631f8;
-// GLOBAL: LEGOBATMAN 0x009631fc
 extern i32 g_unk009631fc; // base
-// GLOBAL: LEGOBATMAN 0x00963224
 extern i32 g_unk00963224; // ready
-// GLOBAL: LEGOBATMAN 0x00963228
 extern i32 g_unk00963228; // complete
-// GLOBAL: LEGOBATMAN 0x0096322c
 extern i32 g_unk0096322c; // incomplete
-// GLOBAL: LEGOBATMAN 0x0096661c
 extern i32 g_unk0096661c; // debris type
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x009cabf4
 extern i32 editor_active;
 
 void EnableShadowMapRendering(i32 enable);
@@ -366,7 +316,6 @@ i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *pos, u16 rx, u16 rz,
                       f32 scale, f32 alpha, i32 a, i32 b);
 
-// FUNCTION: LEGOBATMAN 0x005ba620
 void Levers_Draw(void *world_ptr, void *unused, f32 dt) {
   static i32 anim_ids[2] = {g_unk009631f4, g_unk009631f8};
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -505,7 +454,6 @@ void Levers_Draw(void *world_ptr, void *unused, f32 dt) {
   ResetShadowMapRendering();
 }
 
-// FUNCTION: LEGOBATMAN 0x005babb0
 i32 Levers_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world != NULL)
@@ -513,7 +461,6 @@ i32 Levers_GetMaxGizmos(void *world_ptr) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005babd0
 void Levers_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
                       void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -523,22 +470,18 @@ void Levers_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005bac40
 char *Lever_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((LEVER *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005bac60
 i32 Lever_FullyPulledDown(LEVER *lever) {
   if (lever->visible && lever->being_pulled && lever->pull >= 0.6f)
     return 1;
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005bac90
 i32 Lever_BeingPulled(LEVER *lever) { return lever->being_pulled; }
 
-// FUNCTION: LEGOBATMAN 0x005bacb0
 i32 Lever_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
   LEVER *lever = (LEVER *)gizmo->object;
   if ((lever->active && lever->visible) || b != 0) {
@@ -560,7 +503,6 @@ i32 Lever_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x005bad20
 char *Lever_GetOutputName(GIZMO *gizmo, i32 output) {
   switch (output) {
   case 0:
@@ -573,15 +515,12 @@ char *Lever_GetOutputName(GIZMO *gizmo, i32 output) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x005bad50
 i32 Lever_GetNumOutputs(GIZMO *gizmo) { return 3; }
 
-// FUNCTION: LEGOBATMAN 0x005bad60
 void *Levers_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(LEVERPROGRESS));
 }
 
-// FUNCTION: LEGOBATMAN 0x005bad80
 void Levers_ClearProgress(void *world, void *progress_ptr) {
   LEVERPROGRESS *progress = (LEVERPROGRESS *)progress_ptr;
   if (progress != NULL) {
@@ -591,7 +530,6 @@ void Levers_ClearProgress(void *world, void *progress_ptr) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005bada0
 void Levers_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
   LEVERPROGRESS *progress = (LEVERPROGRESS *)progress_ptr;
   if (progress == NULL)
@@ -621,7 +559,6 @@ void Levers_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 i32 ActivePlayerInRange(nuvec_s *position, f32 range_squared, f32 *out);
 
-// FUNCTION: LEGOBATMAN 0x005bae50
 i32 Levers_UpdateHint(void *hint) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   LEVER *lever = (LEVER *)world->levers;
@@ -636,7 +573,6 @@ i32 Levers_UpdateHint(void *hint) {
   return 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x009f7a44
 extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
 
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
@@ -650,7 +586,6 @@ void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
     (out) = t;                                                                 \
   }
 
-// FUNCTION: LEGOBATMAN 0x005baed0
 static void Lever_NewPos(LEVER *lever, nuvec_s *pos) {
   nuvec_s p;
   lever->pos68 = *pos;
@@ -670,7 +605,6 @@ static void Lever_NewPos(LEVER *lever, nuvec_s *pos) {
   NuMtxTranslate((numtx_s *)lever, &lever->pos68);
 }
 
-// FUNCTION: LEGOBATMAN 0x005bafe0
 static void Lever_Reset(LEVER *lever) {
   Lever_SetColour(lever);
   Lever_NewPos(lever, &lever->pos68);
@@ -686,7 +620,6 @@ static void Lever_Reset(LEVER *lever) {
     PlatOnOff(lever->plat, lever->visible);
 }
 
-// FUNCTION: LEGOBATMAN 0x005bb060
 void Lever_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo != NULL && gizmo->object != NULL) {
     LEVER *lever = (LEVER *)gizmo->object;
@@ -696,7 +629,6 @@ void Lever_Activate(GIZMO *gizmo, i32 active) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005bb0a0
 void Levers_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world == NULL)
@@ -727,7 +659,6 @@ nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 
-// FUNCTION: LEGOBATMAN 0x005bb1a0
 void Levers_Update(void *world_ptr, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   nuvec_s p;
@@ -790,11 +721,8 @@ void Levers_Update(void *world_ptr, void *unused, f32 dt) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005bb4f0
 ADDGIZMOTYPE *Levers_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x00960100
   static char *name = "Lever";
-  // GLOBAL: LEGOBATMAN 0x00ab0778
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;
@@ -835,13 +763,9 @@ ADDGIZMOTYPE *Levers_RegisterGizmo(i32 type_id) {
 
 // The GameObject_s fields Lever_MoveCode uses that gameobject_unk.h lacks.
 
-// GLOBAL: LEGOBATMAN 0x00961a44
 extern i16 g_unk00961a44; // lever pull anim
-// GLOBAL: LEGOBATMAN 0x009605c0
 extern i32 g_unk009605c0;
-// GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730; // special button
-// GLOBAL: LEGOBATMAN 0x00960e08
 extern i32 g_unk00960e08;
 
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
@@ -854,7 +778,6 @@ void FUN_0062c880(char *obj, int a, int b);
 struct LEVER_s *Unk0062c340_Func(struct Unk0062c340 *p);
 void Hint_SetComplete(i32 hint);
 
-// FUNCTION: LEGOBATMAN 0x005bb620
 void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
   GameObject_s *obj = object;
   f32 distance = 1000000000.0f;
@@ -966,8 +889,6 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
     Hint_SetComplete(g_unk00960e08);
 }
 
-// FUNCTION: LEGOBATMAN 0x005bba50
 void Unk_005bba50(void) {}
 
-// FUNCTION: LEGOBATMAN 0x005bba60
 void Unk_005bba60(void) {}

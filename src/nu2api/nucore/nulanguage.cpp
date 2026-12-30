@@ -8,32 +8,26 @@ void NuRegionSetPS(void);
 void NuLanguageInitPS(void);
 int NuLanguageConsoleSelectable(int *available);
 
-// FUNCTION: LEGOBATMAN 0x006d6810
 void NuLanguageInit(void) {
   nuapi.language = 2;
   nuapi.unk04 = 0;
   NuLanguageInitPS();
 }
 
-// FUNCTION: LEGOBATMAN 0x006d6830
 int NuLanguageGet(void) { return nuapi.language; }
 
-// FUNCTION: LEGOBATMAN 0x006d6840
 void NuLanguageSet(int value) {
   nuapi.language = value;
   NuLanguageSetPS();
 }
 
-// FUNCTION: LEGOBATMAN 0x006d6850
 int NuRegionGet(void) { return nuapi.unk04; }
 
-// FUNCTION: LEGOBATMAN 0x006d6860
 void NuRegionSet(int value) {
   nuapi.unk04 = value;
   NuRegionSetPS();
 }
 
-// FUNCTION: LEGOBATMAN 0x006d6870
 void NuLanguageInitFromConsole(int *available) {
   int i;
 

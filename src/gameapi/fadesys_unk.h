@@ -29,5 +29,4 @@ struct FadeSystem : FADEINFO_s {
   i32 i34;            // 0x34
 };
 
-// GLOBAL: LEGOBATMAN 0x00a97d6c
 extern FadeSystem FadeSys;

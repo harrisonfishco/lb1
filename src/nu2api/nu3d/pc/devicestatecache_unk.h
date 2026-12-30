@@ -20,7 +20,6 @@ struct PC_DEVICE_STATE_CACHE {
   __declspec(noinline) void Invalidate();
 };
 
-// GLOBAL: LEGOBATMAN 0x009d6978
 extern PC_DEVICE_STATE_CACHE g_unk009d6978;
 
 extern "C" void PCDeviceSetTexture(u32 stage, void *texture);

@@ -19,7 +19,6 @@ struct UnkAnimDisplay {
   char pad2[0x24];
   UnkAnimGScene *gscene;
 };
-// GLOBAL: LEGOBATMAN 0x029f4018
 extern UnkAnimSceneList PCDisplaySceneList;
 
 struct MtlShaderDescBlob {

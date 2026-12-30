@@ -40,22 +40,15 @@ struct GizPanelDrawInfo {
   char *sfx;      // 0x38
 };
 
-// GLOBAL: LEGOBATMAN 0x0093e704
 f32 g_unk0093e704 = -0.123f;
-// GLOBAL: LEGOBATMAN 0x0093e708
 f32 g_unk0093e708 = 0.0775f;
-// GLOBAL: LEGOBATMAN 0x0093e70c
 f32 g_unk0093e70c = 0.001f;
-// GLOBAL: LEGOBATMAN 0x0093e710
 i32 panel_gizmotype_id = -1;
-// GLOBAL: LEGOBATMAN 0x0093e714
 GizPanelDrawInfo g_unk0093e714[1] = {{237, -1, 240, -1, -1, -1, -1, 242, 241,
                                       64, -1, 0.0f, 0.0f, "ElecHand_Mach",
                                       "Joker_Buzzer_Motor_lp"}};
 
-// FUNCTION: LEGOBATMAN 0x0048eee0
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0048efa0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct GIZPANEL_s {
@@ -100,7 +93,6 @@ extern "C" i32 DeletePlatinst(i32 index);
 extern "C" i32 NewPlatPickupInst(void *object, i32 type);
 extern "C" void PlatInstRotate(i32 id, i32 rotate);
 
-// FUNCTION: LEGOBATMAN 0x0048efd0
 static void GizPanel_CreateTerrain(GIZPANEL *panel) {
   if (panel == NULL)
     return;
@@ -123,7 +115,6 @@ struct Unk0048f030World {
   GIZPANELSYS *panels;
 };
 
-// FUNCTION: LEGOBATMAN 0x0048f030
 void FUN_0048f030(Unk0048f030World *w) {
   if (w->panels != 0) {
     for (i32 i = 0; i < w->panels->count; i++) {
@@ -145,13 +136,11 @@ struct Unk0048f100Obj {
   nuvec_s pos; // 0x50
 };
 
-// FUNCTION: LEGOBATMAN 0x0048f100
 static __declspec(noinline) void Unk_0048f100(Unk0048f100Obj *obj,
                                               nuvec_s *out) {
   *out = obj->pos;
 }
 
-// FUNCTION: LEGOBATMAN 0x0048f120
 static i32 GizPanels_Load(void *world_pointer, void *unused) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
@@ -217,7 +206,6 @@ static i32 GizPanels_Load(void *world_pointer, void *unused) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0048f340
 static void *GizPanels_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   world->gizpanel_sys = NULL;
@@ -236,7 +224,6 @@ static void *GizPanels_ReserveBufferSpace(void *world_ptr) {
   return world->gizpanel_sys;
 }
 
-// FUNCTION: LEGOBATMAN 0x0048f410
 static void GizPanel_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo == NULL || gizmo->object == NULL)
     return;
@@ -289,7 +276,6 @@ struct HATMACHINE {       // size 0xa0
 };
 
 // from saga-pc legogame/hatmachine.cpp
-// FUNCTION: LEGOBATMAN 0x0048f490
 extern "C" void Hat_GetAbsTargetPos(HATMACHINE *machine, NUVEC *position) {
   if (machine != NULL && position != NULL) {
     NUVEC offset = machine->target_offset;
@@ -318,7 +304,6 @@ struct SwOther {
 };
 i32 SuperWeirdo(GameObject_s *object);
 
-// FUNCTION: LEGOBATMAN 0x0048f520
 i32 Unk_ObjectWeirdTest(SwObj *obj, SwOther *other) {
   if (other != 0 && obj != 0) {
     if (SuperWeirdo((GameObject_s *)obj) != 0) {
@@ -358,9 +343,7 @@ struct nuhspecial_s;
 struct GameObject_s;
 extern GameObject_s *Player[8];
 struct nugscn_s;
-// GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
-// GLOBAL: LEGOBATMAN 0x00960e90
 extern i32 g_unk00960e90;
 extern f32 FRAMETIME;
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special);
@@ -391,7 +374,6 @@ struct HatFindWorld {
 };
 i32 Unk_ObjectWeirdTest(SwObj *obj, SwOther *other);
 
-// FUNCTION: LEGOBATMAN 0x0048f580
 HatFindPanel *FUN_0048f580(HatFindWorld *world, const char *name) {
   if (world == NULL || world->sys == NULL) {
     return NULL;
@@ -405,7 +387,6 @@ HatFindPanel *FUN_0048f580(HatFindWorld *world, const char *name) {
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x0048f5f0
 HatFindPanel *FUN_0048f5f0(HatFindWorld *world, nuvec_s *pos, void *obj,
                            f32 *out_dist, i32 check) {
   f32 best = 1e9f;
@@ -441,7 +422,6 @@ HatFindPanel *FUN_0048f5f0(HatFindWorld *world, nuvec_s *pos, void *obj,
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x0048f750
 static void GizPanel_Update(void *world_pointer, void *unused, f32 delta_time) {
   nuvec_s position;
   nuvec_s direction;
@@ -547,7 +527,6 @@ static void GizPanel_Update(void *world_pointer, void *unused, f32 delta_time) {
     }
   }
 }
-// GLOBAL: LEGOBATMAN 0x009cabf4
 extern i32 editor_active;
 
 void EnableShadowMapRendering(i32 mode);
@@ -557,7 +536,6 @@ i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 void EvalAnim(nuhspecial_s *special, float frame, numtx_s *matrix,
               i32 include_instance_translation);
 
-// FUNCTION: LEGOBATMAN 0x0048fc30
 static void GizPanels_Draw(void *world_pointer, void *unused, f32 unused_time) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_pointer;
   if (world == NULL) {
@@ -722,7 +700,6 @@ static void GizPanels_Draw(void *world_pointer, void *unused, f32 unused_time) {
   ResetShadowMapRendering();
 }
 
-// FUNCTION: LEGOBATMAN 0x004906d0
 static i32 GizPanels_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world != NULL)
@@ -730,7 +707,6 @@ static i32 GizPanels_GetMaxGizmos(void *world_ptr) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x004906f0
 static void GizPanels_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id,
                                 void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -742,7 +718,6 @@ static void GizPanels_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00490780
 static char *GizPanel_GetGizmoName(GIZMO *gizmo) {
   GIZPANEL *panel;
   if (gizmo != NULL && (panel = (GIZPANEL *)gizmo->object) != NULL)
@@ -800,12 +775,10 @@ typedef struct panel_movement_s { // size 0x90
 } PANEL_MOVEMENT;
 
 // from saga-pc legogame/gizpanel.cpp
-// FUNCTION: LEGOBATMAN 0x004907a0
 extern "C" i32 GizPanel_BeingUsed(PANEL_MOVEMENT *panel) {
   return panel->flags & PANEL_IN_USE;
 }
 
-// FUNCTION: LEGOBATMAN 0x004907b0
 static i32 GizPanel_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
   GIZPANEL *panel = (GIZPANEL *)gizmo->object;
   if (panel->b62_3 && panel->b62_2)
@@ -813,22 +786,18 @@ static i32 GizPanel_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x004907e0
 static char *GizPanel_GetOutputName(GIZMO *gizmo, i32 output_index) {
   return output_index == 0 ? "Finished" : NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x00490800
 static i32 GizPanel_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
-// FUNCTION: LEGOBATMAN 0x00490810
 static void *GizPanels_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, 0xc);
 }
 
-// FUNCTION: LEGOBATMAN 0x00490830
 static void GizPanels_ClearProgress(void *world, void *progress_ptr) {
   i32 *progress = (i32 *)progress_ptr;
   if (progress != NULL) {
@@ -842,7 +811,6 @@ static void GizPanel_Update(void *world, void *unused, f32 dt);
 static void GizPanels_Draw(void *world, void *unused, f32 dt);
 static void *GizPanels_ReserveBufferSpace(void *world);
 
-// FUNCTION: LEGOBATMAN 0x00490850
 static void GizPanels_StoreProgress(void *world_ptr, void *unused, void *data) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   u32 *progress = (u32 *)data;
@@ -871,7 +839,6 @@ static void GizPanels_StoreProgress(void *world_ptr, void *unused, void *data) {
 void AddLevelSfxFromName(char *sfx_name, i32 *sfx_ids, i32 *sfx_count,
                          i32 max_sfx_count);
 
-// FUNCTION: LEGOBATMAN 0x00490940
 static void GizPanels_AddLevelSfx(void *world_ptr, void *unused, i32 *sfx_ids,
                                   i32 *sfx_count, i32 max_sfx) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -890,7 +857,6 @@ void PlaySfxById(i32 sfx_id, nuvec_s *position);
 extern NUVEC nusound_special_positions[5];
 
 // from saga-pc legogame/gizpanel.cpp
-// FUNCTION: LEGOBATMAN 0x004909b0
 extern "C" void GizPanel_PlaySfx(char *name, NUVEC *position, i32 player_bits) {
   i16 sfx_id;
   if (name == NULL || position == NULL) {
@@ -928,7 +894,6 @@ struct Obj00490af0 {
   u8 f9db;
 };
 
-// FUNCTION: LEGOBATMAN 0x00490af0
 void Obj00490af0ClearFlag(GameObject_s *o_) {
   Obj00490af0 *o = (Obj00490af0 *)o_;
   if (o && o->f9db == 0xb && o->f9bc) {
@@ -955,20 +920,13 @@ i32 NetCharMatches(NetCharView *p, i32 v);
 struct Unk42fe30;
 char *FUN_0042fe30(Unk42fe30 *o);
 
-// GLOBAL: LEGOBATMAN 0x00936c64
 extern f32 g_unk00936c64;
-// GLOBAL: LEGOBATMAN 0x00936c68
 extern f32 g_unk00936c68;
-// GLOBAL: LEGOBATMAN 0x00936c6c
 extern f32 g_unk00936c6c;
-// GLOBAL: LEGOBATMAN 0x00936c70
 extern f32 g_unk00936c70;
-// GLOBAL: LEGOBATMAN 0x009c59c8
 extern i32 g_unk009c59c8;
-// GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 
-// FUNCTION: LEGOBATMAN 0x00490b20
 void GizPanel_MoveCode(WORLDINFO_s *world, GameObject_s *game_object, i32 use) {
   GameObject_s *object = (GameObject_s *)game_object;
   f32 delay = object->panel_delay;
@@ -1088,7 +1046,6 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
-// FUNCTION: LEGOBATMAN 0x004910e0
 i32 FUN_004910e0(i16 *arg) {
   if (WORLD->area && (WORLD->area->flags & 0x40)) {
     return 0;
@@ -1112,7 +1069,6 @@ i32 FUN_004910e0(i16 *arg) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00491200
 void GizPanel_Reset(GIZPANEL_s *o_) {
   char *o = (char *)o_;
   nuvec_s *v64 = (nuvec_s *)(o + 0x64);
@@ -1145,7 +1101,6 @@ void GizPanel_Reset(GIZPANEL_s *o_) {
   NuMtxTranslate((numtx_s *)o, (nuvec_s *)(o + 0x50));
 }
 
-// FUNCTION: LEGOBATMAN 0x004913b0
 static void GizPanels_Reset(void *world_ptr, void *unused, void *data) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   u32 *progress = (u32 *)data;
@@ -1168,7 +1123,6 @@ static void GizPanels_Reset(void *world_ptr, void *unused, void *data) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x004914b0
 void FUN_004914b0(PANEL_MOVEMENT *panel, NUVEC *position) {
   if (position != NULL && panel != NULL) {
     if (panel->model_variant == 0) {
@@ -1180,7 +1134,6 @@ void FUN_004914b0(PANEL_MOVEMENT *panel, NUVEC *position) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00491500
 static void GizPanel_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo != NULL && gizmo->object != NULL) {
     GIZPANEL *panel = (GIZPANEL *)gizmo->object;
@@ -1192,13 +1145,11 @@ static void GizPanel_Activate(GIZMO *gizmo, i32 active) {
 
 static void Unk_004916b0(void);
 
-// FUNCTION: LEGOBATMAN 0x00491540
 ADDGIZMOTYPE *GizPanel_RegisterGizmo(i32 type_id) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
     Unk_004916b0();
   }
-  // GLOBAL: LEGOBATMAN 0x009c8f50
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;
@@ -1237,5 +1188,4 @@ ADDGIZMOTYPE *GizPanel_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-// FUNCTION: LEGOBATMAN 0x004916b0
 static void Unk_004916b0(void) {}

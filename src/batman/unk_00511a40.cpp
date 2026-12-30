@@ -7,10 +7,8 @@
 #include "worldinfo_unk.h"
 #include <math.h>
 
-// GLOBAL: LEGOBATMAN 0x00945924
 static f32 g_unk00945924 = 0.8f;
 
-// FUNCTION: LEGOBATMAN 0x00511a40
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // Only the allocation cursor is used here.
@@ -29,13 +27,10 @@ struct SHOPMENU_s {
   void Init(WORLDINFO_s *world, i32 n, i32 value);
 };
 
-// FUNCTION: LEGOBATMAN 0x00511a70
 void SHOPMENU_s::SetValue(i32 i, u32 value) { vals[i] = value; }
 
-// FUNCTION: LEGOBATMAN 0x00511a90
 f32 Unk_00511a90(void) { return 1.6f; }
 
-// FUNCTION: LEGOBATMAN 0x00511aa0
 void SHOPMENU_s::Init(WORLDINFO_s *world, i32 n, i32 value) {
   i32 i;
   world->buffer_ptr.addr = (world->buffer_ptr.addr + 0xf) & 0xfffffff0;
@@ -82,7 +77,6 @@ struct Unk00511b40 {
 #define UNK00511B40_RATE(steam, gog) (steam)
 #endif
 
-// FUNCTION: LEGOBATMAN 0x00511b40
 void Unk00511b40::Update(f32 dt) {
   for (i32 i = 0; i < count; i++) {
     fvals[i] = SeekValF(fvals[i], i == f20 ? 1.6f : g_unk00945924,

@@ -20,7 +20,6 @@ typedef struct numemblk_s {
 
 i32 NuMemBlkSize(i32 element_size, i32 count, i32 alignment_mask);
 
-// FUNCTION: LEGOBATMAN 0x006d4260
 NUMEMBLK *NuMemBlkCreate(i32 element_size, i32 count, u32 alignment_mask) {
   if (element_size < (i32)sizeof(NUMEMBLKLINK))
     element_size = sizeof(NUMEMBLKLINK);
@@ -45,7 +44,6 @@ NUMEMBLK *NuMemBlkCreate(i32 element_size, i32 count, u32 alignment_mask) {
   return pool;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d42e0
 NUMEMBLK *NuMemBlkCreateEx(i32 element_size, i32 count, u32 alignment_mask,
                            void *storage) {
   if (element_size < (i32)sizeof(NUMEMBLKLINK))
@@ -73,7 +71,6 @@ NUMEMBLK *NuMemBlkCreateEx(i32 element_size, i32 count, u32 alignment_mask,
   return pool;
 }
 
-// FUNCTION: LEGOBATMAN 0x006daca0
 NUMEMBLK *NuMemBlkCreateVari(i32 element_size, i32 count, u32 alignment_mask,
                              VARIPTR *buffer) {
   NUMEMBLK *pool;
@@ -85,26 +82,22 @@ NUMEMBLK *NuMemBlkCreateVari(i32 element_size, i32 count, u32 alignment_mask,
   return pool;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d4350
 i32 NuMemBlkSize(i32 element_size, i32 count, i32 alignment_mask) {
   i32 header_size = (sizeof(NUMEMBLK) + alignment_mask) & ~alignment_mask;
   i32 stride = (element_size + alignment_mask) & ~alignment_mask;
   return stride * count + header_size;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d4370
 void NuMemBlkDestroy(NUMEMBLK *pool) {
   if (!(pool->flags & 1))
     NuMemFreeFn(pool, SOURCE_DIR "\\nu2api\\nucore\\numemblk_gen.cpp", 0xda);
 }
 
-// FUNCTION: LEGOBATMAN 0x006d4390
 void NuMemBlkCheckFreeList(NUMEMBLK *pool) {
   for (NUMEMBLKLINK *link = pool->free_list; link != NULL; link = link->next)
     ;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d43b0
 void *NuMemBlkAlloc(NUMEMBLK *pool) {
   NUMEMBLKLINK *block;
   if ((block = pool->free_list) != NULL) {
@@ -115,7 +108,6 @@ void *NuMemBlkAlloc(NUMEMBLK *pool) {
   return block;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d43e0
 void NuMemBlkFree(NUMEMBLK *pool, void *block) {
   NUMEMBLKLINK *link = (NUMEMBLKLINK *)block;
   pool->free_count++;

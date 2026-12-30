@@ -29,7 +29,6 @@ public:
   static InteractiveDisplay *IsDisplayOfClassRegistered(char const *name);
 
   // Defined in credits_unk.cpp.
-  // GLOBAL: LEGOBATMAN 0x00aca638
   static InteractiveDisplayManager m_oSingleton;
 
   InteractiveDisplay *displays[16]; // 0x00

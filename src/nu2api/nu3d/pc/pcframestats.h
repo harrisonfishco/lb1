@@ -18,5 +18,4 @@ struct PC_FRAME_STATS {           // size 0x48
   u32 pad38[4];                   // 0x38
 };
 
-// GLOBAL: LEGOBATMAN 0x009d1054
 extern PC_FRAME_STATS PcFrameStats;

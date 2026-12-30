@@ -20,7 +20,6 @@ struct SfxNamePair005a0e40 {
   char *name;
   u32 idx;
 };
-// GLOBAL: LEGOBATMAN 0x029f3d20
 struct nucamera_s;
 struct NARROWSOCKEXCEPTION {
   const char *level_name; // 0x0
@@ -31,19 +30,12 @@ struct NARROWSOCKEXCEPTION {
 };
 extern GAMECAMERA_s g_unk00a96130;
 
-// GLOBAL: LEGOBATMAN 0x0095ed7c
 extern i32 g_unk0095ed7c[6];
-// GLOBAL: LEGOBATMAN 0x0095edac
 i32 g_unk0095edac = -1;
-// GLOBAL: LEGOBATMAN 0x0095edb0
 i32 g_unk0095edb0 = 1;
-// GLOBAL: LEGOBATMAN 0x0095edb4
 i32 g_unk0095edb4 = -1;
-// GLOBAL: LEGOBATMAN 0x0095edb8
 i32 g_unk0095edb8 = -1;
-// GLOBAL: LEGOBATMAN 0x0095edbc
 i32 TitleSeqTracks[6] = {-1, -1, -1, -1, -1, -1};
-// GLOBAL: LEGOBATMAN 0x0095edd8
 SfxNamePair005a0e40 g_sfxNames005a0e40[222] = {
     {"jump_normal", 0},
     {"jump_astromech", 1},
@@ -268,130 +260,70 @@ SfxNamePair005a0e40 g_sfxNames005a0e40[222] = {
     {"torpedo_fire", 200},
     {0, 0xffffffff},
 };
-// GLOBAL: LEGOBATMAN 0x0095f624
 GAMECAMERA_s *GameCam = &g_unk00a96130;
-// GLOBAL: LEGOBATMAN 0x0095f628
 i32 g_unk0095f628 = -1;
-// GLOBAL: LEGOBATMAN 0x0095f62c
 i32 g_unk0095f62c = -1;
-// GLOBAL: LEGOBATMAN 0x0095f638
 NUVEC PlayPlaneCorners[4] = {{-0.85f, 0.85f, 1.0f},
                              {0.85f, 0.85f, 1.0f},
                              {-0.85f, -0.85f, 1.0f},
                              {0.85f, -0.85f, 1.0f}};
-// GLOBAL: LEGOBATMAN 0x0095f668
 f32 PP_dist = 5.0f;
-// GLOBAL: LEGOBATMAN 0x0095f66c
 f32 GameCamShakeRadius = 0.1f;
-// GLOBAL: LEGOBATMAN 0x0095f670
 f32 GameCamShakeRetarget = 0.025f;
-// GLOBAL: LEGOBATMAN 0x0095f674
 f32 GameCamShakeDirSeek = 10.0f;
-// GLOBAL: LEGOBATMAN 0x0095f678
 f32 GameCamShakeOffsetSeek = 2.0f;
-// GLOBAL: LEGOBATMAN 0x00a958e8
 i32 g_unk00a958e8 = 0;
-// GLOBAL: LEGOBATMAN 0x00a958ec
 i32 g_unk00a958ec = 0;
-// GLOBAL: LEGOBATMAN 0x00a958f0
 i16 *ActionPairTab = 0;
-// GLOBAL: LEGOBATMAN 0x00a958f4
 f32 g_unk00a958f4 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a958f8
 i32 g_unk00a958f8 = 0;
-// GLOBAL: LEGOBATMAN 0x00a958fc
 nusound_filename_info_s *g_unk00a958fc = 0;
-// GLOBAL: LEGOBATMAN 0x00a95900
 i32 AreaMusic = 0;
-// GLOBAL: LEGOBATMAN 0x00a95904
 i32 g_unk00a95904 = 0;
-// GLOBAL: LEGOBATMAN 0x00a95aa4
 i32 repsfxcount = 0;
-// GLOBAL: LEGOBATMAN 0x00a95aa8
 i32 g_unk00a95aa8 = 0;
-// GLOBAL: LEGOBATMAN 0x00a95aac
 i32 g_unk00a95aac = 0;
-// GLOBAL: LEGOBATMAN 0x00a95ab0
 i32 g_unk00a95ab0 = 0;
-// GLOBAL: LEGOBATMAN 0x00a95ab4
 i32 g_unk00a95ab4 = 0;
-// GLOBAL: LEGOBATMAN 0x00a95cb8
 u16 CurrentSFXTAB[102] = {0};
-// GLOBAL: LEGOBATMAN 0x00a95d84
 i16 *AmbientPairTab = 0;
-// GLOBAL: LEGOBATMAN 0x00a95d88
 char *(*g_unk00a95d88)(void) = 0;
-// GLOBAL: LEGOBATMAN 0x00a95d8c
 char *(*g_unk00a95d8c)(void) = 0;
-// GLOBAL: LEGOBATMAN 0x00a95d90
 i32 (*g_unk00a95d90)(i32 a) = 0;
-// GLOBAL: LEGOBATMAN 0x00a95d94
 i32 g_unk00a95d94 = 0;
-// GLOBAL: LEGOBATMAN 0x00a95d98
 f32 g_unk00a95d98 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a95d9c
 i32 (*g_unk00a95d9c)(void) = 0;
-// GLOBAL: LEGOBATMAN 0x00a95da0
 i32 (*g_unk00a95da0)(void) = 0;
-// GLOBAL: LEGOBATMAN 0x00a95da4
 f32 chattersfxwait = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a95da8
 void *g_unk00a95da8 = 0;
-// GLOBAL: LEGOBATMAN 0x00a95dac
 void (*ExtraHurtSfxFn)(GameObject_s *object) = 0;
-// GLOBAL: LEGOBATMAN 0x00a95db0
 void (*ExtraDieSfxFn)(GameObject_s *object) = 0;
-// GLOBAL: LEGOBATMAN 0x00a95db4
 i32 ticktock = 0;
-// GLOBAL: LEGOBATMAN 0x00a95db8
 i32 BeenAttacked = 0;
-// GLOBAL: LEGOBATMAN 0x00a95dbc
 i32 g_unk00a95dbc = 0;
-// GLOBAL: LEGOBATMAN 0x00a95fb4
 i32 g_unk00a95fb4 = 0;
-// GLOBAL: LEGOBATMAN 0x00a95fb8
 i32 g_unk00a95fb8 = 0;
-// GLOBAL: LEGOBATMAN 0x00a95fbc
 i32 g_unk00a95fbc = 0;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
 f32 FRAMETIME = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a95fe4
 f32 g_unk00a95fe4 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a95fe8
 i32 g_unk00a95fe8 = 0;
-// GLOBAL: LEGOBATMAN 0x00a95fec
 f32 DEFAULTFPS = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a96008
 f32 DoubleScoreTime = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a9601c
 f32 g_unk00a9601c = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a96070
 i32 g_unk00a96070 = 0;
-// GLOBAL: LEGOBATMAN 0x00a96074
 i32 FPSDISPLAY = 0;
-// GLOBAL: LEGOBATMAN 0x00a96078
 f32 g_unk00a96078 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a9607c
 f32 g_unk00a9607c = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a96088
 i32 do_multiframe_update = 0;
-// GLOBAL: LEGOBATMAN 0x00a96128
 nucamera_s *pNuCam = 0;
-// GLOBAL: LEGOBATMAN 0x00a96130
 GAMECAMERA_s g_unk00a96130 = {0};
-// GLOBAL: LEGOBATMAN 0x00a96370
 i32 LookAtBoth = 0;
-// GLOBAL: LEGOBATMAN 0x00a96374
 i32 PlayPlanesUseRenderMtx = 0;
-// GLOBAL: LEGOBATMAN 0x00a96378
 static NARROWSOCKEXCEPTION *NarrowSockException = 0;
-// GLOBAL: LEGOBATMAN 0x00a9637c
 i32 g_unk00a9637c = 0;
 
-// GLOBAL: LEGOBATMAN 0x0095d910
 extern "C" char *audio_ps2_music_ext;
 
-// FUNCTION: LEGOBATMAN 0x005a0780
 i32 ActionFromQuiet(i32 idx) {
   if (idx != -1) {
     i16 *tab = ActionPairTab;
@@ -403,7 +335,6 @@ i32 ActionFromQuiet(i32 idx) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a07e0
 i32 AmbientFromQuiet(i32 idx) {
   if (idx != -1) {
     i16 *tab = AmbientPairTab;
@@ -415,7 +346,6 @@ i32 AmbientFromQuiet(i32 idx) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a0830
 nusound_filename_info_s *ConfigureMusic(char *file, VARIPTR *bufferStart,
                                         VARIPTR *bufferEnd) {
   nusound_filename_info_s *finfo;
@@ -439,9 +369,7 @@ nusound_filename_info_s *ConfigureMusic(char *file, VARIPTR *bufferStart,
   return finfo;
 }
 
-// GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
-// GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 
 struct Unk5a08a0Obj {
@@ -458,7 +386,6 @@ struct LEVELDATA_s;
 extern LEVELDATA_s *TITLES_LDATA;
 extern LEVELDATA_s *CREDITS_LDATA;
 
-// FUNCTION: LEGOBATMAN 0x005a08a0
 static void FUN_005a08a0(Unk5a08a0Obj *o, i32 **a, i32 **b, i32 **c, i32 flag) {
   if (o != 0) {
     if (o == ((Unk5a08a0Obj *)TITLES_LDATA) && flag == 0) {
@@ -492,7 +419,6 @@ struct Unk5a0960Flag {
   char on;
 };
 
-// FUNCTION: LEGOBATMAN 0x005a0960
 void FUN_005a0960(Unk5a08a0Obj *o, i32 same, Unk5a0960Flag *f, i32 flag) {
   i32 other = g_unk00a95aac;
   i32 music_other;
@@ -583,10 +509,8 @@ extern LEVELDATA_s *LDataList;
 i32 Cheat_PowerUpActive(i32 index);
 void __fastcall NuMusic_Process_005380f0(NuMusic *music, f32 delta);
 
-// FUNCTION: LEGOBATMAN 0x005a0ae0
 i32 Unk_005a0ae0(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x005a0af0
 // from saga-pc ProcessMusicChanges (legoapi/audio.cpp)
 void ProcessMusicChanges(Unk5a08a0Obj *level, MusicOptions005a0af0 *options) {
   i32 *a;
@@ -659,7 +583,6 @@ void ProcessMusicChanges(Unk5a08a0Obj *level, MusicOptions005a0af0 *options) {
   NuMusic_Process_005380f0(&music_man, FRAMETIME);
 }
 
-// FUNCTION: LEGOBATMAN 0x005a0dc0
 void MusicClearAll(void) {
   g_unk00a95d98 = 0.0f;
   g_unk00a958f4 = 0.0f;
@@ -676,10 +599,8 @@ void MusicClearAll(void) {
   g_unk0095edb4 = -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a0e20
 void Unk_005a0e20(void) {}
 
-// FUNCTION: LEGOBATMAN 0x005a0e30
 void Unk_005a0e30(void) {}
 
 struct NuFParView005a0e40 {
@@ -692,10 +613,8 @@ struct GameAudioView005a0e40 {
   i16 sfx[201];
 };
 struct GAMEAUDIO;
-// GLOBAL: LEGOBATMAN 0x0095ed94
 extern GAMEAUDIO *GameAudio;
 struct GAMEAUDIO;
-// GLOBAL: LEGOBATMAN 0x00a95908
 extern GAMEAUDIO GameAudio_Default;
 nufpar_s *NuFParCreate(char *filename);
 i32 NuFParGetLine(nufpar_s *p);
@@ -703,7 +622,6 @@ i32 NuFParGetWord(nufpar_s *p);
 void NuFParDestroy(nufpar_s *p);
 void MenuRegisterSoundFX(i32 a, i32 b, i32 c, i32 d);
 
-// FUNCTION: LEGOBATMAN 0x005a0e40
 void LoadGameAudioSfx(char *filename, i32 a, i32 b) {
   char buf[64];
   (*(GameAudioView005a0e40 **)&GameAudio) =
@@ -739,7 +657,6 @@ void LoadGameAudioSfx(char *filename, i32 a, i32 b) {
                       (*(GameAudioView005a0e40 **)&GameAudio)->sfx[69]);
 }
 
-// FUNCTION: LEGOBATMAN 0x005a21e0
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, NUVEC *source) {
   if (camera == 0)
     camera = GameCam;
@@ -777,7 +694,6 @@ void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, NUVEC *source) {
   camera->judder_axis = (u8)axis;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a2310
 void GameCam_HitJudder(void) {
   f32 amount = VehicleArea != 0 ? -0.3f : -0.2f;
   if (qrand() < 0x8000) {
@@ -794,13 +710,11 @@ void NuMtxInvR(numtx_s *m, numtx_s *m0);
 void NuMtxScale(numtx_s *m, nuvec_s *s);
 i32 Unk_ReturnOne_006ecb20(SceNumtx *m);
 
-// FUNCTION: LEGOBATMAN 0x005a23d0
 void GameCam_HitRoll(void) {
   f32 amount = qrand() < 0x8000 ? -0.25f : 0.25f;
   GameCam_Judder(GameCam, amount, 2, 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x005a2460
 void SetCameraEffectMatrix(void) {
   SceNumtx effect_matrix;
   nuvec_s scale;
@@ -825,7 +739,6 @@ struct nuvec_s;
 struct nuvec4_s;
 i32 NuRndrSetSpecularLightPS(const nuvec_s *direction,
                              const nuvec4_s *intensity);
-// FUNCTION: LEGOBATMAN 0x005a24d0
 void SetCameraMatrices(void) {
   g_unk029f1be8 = 1;
   g_unk029f1bfc = 0;
@@ -833,7 +746,6 @@ void SetCameraMatrices(void) {
   SetCameraEffectMatrix();
 }
 
-// FUNCTION: LEGOBATMAN 0x005a2500
 void FUN_005a2500(NUVEC *center, NUVEC *player_a, NUVEC *player_b,
                   NUVEC *reference) {
   f32 distances[2];
@@ -847,7 +759,6 @@ void FUN_005a2500(NUVEC *center, NUVEC *player_a, NUVEC *player_b,
 }
 LEVELDATA_s *Level_FindByName(char *name, i32 *idx_out);
 
-// FUNCTION: LEGOBATMAN 0x005a2580
 void NarrowSockExceptions_Init(NARROWSOCKEXCEPTION *exceptions) {
   i32 level_index;
   if (exceptions == 0) {
@@ -860,7 +771,6 @@ void NarrowSockExceptions_Init(NARROWSOCKEXCEPTION *exceptions) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005a25c0
 static i32 NarrowSockPositionAllowed(SOCKSYS_s *system,
                                      SOCKPOSITION_s *position,
                                      i32 level_index) {
@@ -899,7 +809,6 @@ struct NarrowSockObj {
   SOCKPOSITION_s sock_position; // 0x870
 };
 
-// FUNCTION: LEGOBATMAN 0x005a2640
 i32 FUN_005a2640(GameObject_s *obj_, SOCKSYS_s *system, i32 level_index) {
   u8 *obj = (u8 *)obj_;
   NarrowSockObj *object = (NarrowSockObj *)obj;
@@ -942,12 +851,10 @@ struct CamResetWorld {
 };
 extern i32 MiniCutCam;
 struct Unk41a080Spline;
-// GLOBAL: LEGOBATMAN 0x00acb114
 extern Unk41a080Spline *ObstacleCamSpl;
 extern void CamResetFloats_005a1720(GAMECAMERA_s *cam);
 extern void FUN_00616390(void);
 
-// FUNCTION: LEGOBATMAN 0x005a26f0
 void GameCam_Reset(GAMECAMERA_s *cam_) {
   GAMECAMERA_s *cam = cam_;
   if (cam == 0) {
@@ -977,7 +884,6 @@ void GameCam_Reset(GAMECAMERA_s *cam_) {
   FUN_00616390();
 }
 
-// FUNCTION: LEGOBATMAN 0x005a27c0
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode) {
   if (camera == 0)
     camera = GameCam;
@@ -999,7 +905,6 @@ void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode) {
   camera->blend_end_target = camera->target;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a28f0
 u16 FUN_005a28f0(GAMECAMERA_s *camera) {
   if (camera == 0) {
     camera = GameCam;
@@ -1007,8 +912,6 @@ u16 FUN_005a28f0(GAMECAMERA_s *camera) {
   return (u16)(camera->input_yaw + (u16)camera->adjusted_yaw_offset);
 }
 
-// FUNCTION: LEGOBATMAN 0x005a2930
 void Unk_005a2930(void) {}
 
-// FUNCTION: LEGOBATMAN 0x005a2940
 void Unk_005a2940(void) {}

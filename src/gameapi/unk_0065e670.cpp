@@ -15,56 +15,39 @@ struct IndexEntryView {
   i32 *idx;
 };
 
-// GLOBAL: LEGOBATMAN 0x00967964
 char *g_unk00967964 = "EDSPLINE v. ";
-// GLOBAL: LEGOBATMAN 0x00967968
 i32 g_unk00967968 = -2;
-// GLOBAL: LEGOBATMAN 0x0096796c
 i32 g_unk0096796c = -1;
-// GLOBAL: LEGOBATMAN 0x00ad1fc8
 static IndexEntryView *g_unk00ad1fc8 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad1fcc
 i32 g_unk00ad1fcc = 0;
-// GLOBAL: LEGOBATMAN 0x00ad1fd0
 i32 dat_00ad1fd0 = g_unk0096796c;
-// GLOBAL: LEGOBATMAN 0x00ad1fd4
 i32 g_unk00ad1fd4 = g_unk0096796c;
 // Spline type ids, unset until edSpline_RegisterSplineTypes runs.
-// GLOBAL: LEGOBATMAN 0x00ad1fd8
 i32 g_unk00ad1fd8 = g_unk0096796c;
-// GLOBAL: LEGOBATMAN 0x00ad1fdc
 i32 g_unk00ad1fdc = g_unk0096796c;
-// GLOBAL: LEGOBATMAN 0x00ad1fe0
 i32 g_unk00ad1fe0 = g_unk0096796c;
-// GLOBAL: LEGOBATMAN 0x00ad1fe4
 i32 g_unk00ad1fe4 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad1fe8
 i32 g_unk00ad1fe8 = 0;
 
-// FUNCTION: LEGOBATMAN 0x0065e670
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct WORLDINFO_s;
-// FUNCTION: LEGOBATMAN 0x0065e690
 i32 edSpline_GetNumSplines(WORLDINFO_s *p_) {
   char *p = (char *)p_;
   return *(i32 *)(p + 0x4820);
 }
 
-// FUNCTION: LEGOBATMAN 0x0065e6a0
 i32 edSpline_GetSplineType(WORLDINFO_s *p_, i32 i) {
   char *p = (char *)p_;
   return *(i16 *)(*(char **)(p + 0x481c) + i * 24 + 0x14);
 }
 
 struct WORLDINFO_s;
-// FUNCTION: LEGOBATMAN 0x0065e6c0
 i32 edSpline_GetSplinePtr(WORLDINFO_s *p_, i32 i) {
   char *p = (char *)p_;
   return *(i32 *)(*(char **)(p + 0x481c) + i * 24);
 }
 
-// FUNCTION: LEGOBATMAN 0x0065e6e0
 void edSpline_RegisterSplineTypes(IndexEntryView *entries) {
   i32 n = 0;
   g_unk00967968 = -2;
@@ -95,7 +78,6 @@ struct SpecialObj0065e720 {
 int NuSpecialExistsFn(struct nuhspecial_s *sp);
 numtx_s *NuSpecialGetDrawMtx(struct nuhspecial_s *sp);
 
-// FUNCTION: LEGOBATMAN 0x0065e720
 static void edSpline_UpdateFromOffset(SpecialObj0065e720 *o) {
   if (o) {
     if (NuSpecialExistsFn((struct nuhspecial_s *)o->special)) {
@@ -124,7 +106,6 @@ void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 extern "C" void *memset(void *dst, int c, unsigned int n);
 
-// FUNCTION: LEGOBATMAN 0x0065e780
 i32 LoadEditorSplines(WORLDINFO_s *world, char *path, variptr_u *buf,
                       variptr_u *buf_end) {
   world->splines = 0;
@@ -238,7 +219,6 @@ i32 LoadEditorSplines(WORLDINFO_s *world, char *path, variptr_u *buf,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0065ec50
 i32 edSpline_SplineFindType(WORLDINFO_s *world, i32 type, VtxSet0065e720 **out,
                             i32 max) {
   i32 count = 0;
@@ -277,7 +257,6 @@ struct Unk0065ecb0Owner {
   i32 slot_count;
 };
 
-// FUNCTION: LEGOBATMAN 0x0065ecb0
 void *edSpline_SplineFind(WORLDINFO_s *owner_, char *name) {
   Unk0065ecb0Owner *owner = (Unk0065ecb0Owner *)owner_;
   void *scene = owner->scene;
@@ -295,7 +274,6 @@ void *edSpline_SplineFind(WORLDINFO_s *owner_, char *name) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0065ed40
 void FUN_0065ed40(char *obj) {
   char *e = *(char **)(obj + 0x481c);
   if (e != 0) {
@@ -316,7 +294,6 @@ void FUN_0065ed40(char *obj) {
 // gives FUN_0065edb0 its register use.
 static void Unk_0065e660(...) {}
 
-// FUNCTION: LEGOBATMAN 0x0065edb0
 void FUN_0065edb0(WORLDINFO_s *world) {
   nugscn_s *scene = world->current_gscn;
   if (world->splines != 0) {
@@ -334,7 +311,6 @@ void FUN_0065edb0(WORLDINFO_s *world) {
 
 int NuStrNICmp(const char *a, const char *b, int n);
 
-// FUNCTION: LEGOBATMAN 0x0065ee20
 i32 FUN_0065ee20(WORLDINFO_s *world, char *prefix, VtxSet0065e720 **out,
                  i32 max) {
   nugscn_s *scene = world->current_gscn;
@@ -369,7 +345,6 @@ i32 FUN_0065ee20(WORLDINFO_s *world, char *prefix, VtxSet0065e720 **out,
   return count;
 }
 
-// FUNCTION: LEGOBATMAN 0x0065ef00
 i32 FUN_0065ef00(WORLDINFO_s *world, char *substring, VtxSet0065e720 **out,
                  i32 max) {
   nugscn_s *scene = world->current_gscn;
@@ -423,7 +398,6 @@ struct Unk65efe0Obj {
 };
 i32 NuRndrLine3d(struct RndrVtx3d_s *vertices, void *material, void *matrix);
 
-// FUNCTION: LEGOBATMAN 0x0065efe0
 void FUN_0065efe0(Unk65efe0Obj *obj) {
   Unk65efe0Vtx v[2];
   if (obj != 0) {
@@ -451,7 +425,6 @@ void FUN_0065efe0(Unk65efe0Obj *obj) {
     }
   }
 }
-// GLOBAL: LEGOBATMAN 0x009cac60
 extern i32 g_unk009cac60;
 
 struct Unk65f0d0Hdr {
@@ -466,7 +439,6 @@ struct Unk65f0d0Elem {
   u8 pad4[0x14];
 };
 
-// FUNCTION: LEGOBATMAN 0x0065f0d0
 void FUN_0065f0d0(char *obj) {
   Unk65efe0Vtx v[2];
   g_unk00ad1fe8--;
@@ -500,7 +472,6 @@ void FUN_0065f0d0(char *obj) {
 
 struct nuvec_s;
 
-// FUNCTION: LEGOBATMAN 0x0065f200
 // Nearest point on a polyline path: returns the squared distance, writes the
 // closest point, the two bracketing node indices and the path fractions.
 __forceinline f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out,
@@ -604,10 +575,6 @@ struct Unk65f4b0Entry {
   u8 pad16[2];
 };
 
-// GLOBAL: LEGOBATMAN 0x00967968
-// GLOBAL: LEGOBATMAN 0x0096796c
-// GLOBAL: LEGOBATMAN 0x00ad1fcc
-// FUNCTION: LEGOBATMAN 0x0065f4b0
 // Nearest point over every path of an object: the object's own table
 // (ctx+0x481c, 0x18-byte entries, id at +0x14) and the extra 12-byte path
 // list at pos-object+0x34. Returns the winning path, writes distance, point
@@ -668,5 +635,4 @@ void *FUN_0065f4b0(char *ctx, nuvec_s *pos, f32 *outDist, nuvec_s *outPt,
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0065f9c0
 void Unk_0065f9c0(void) {}

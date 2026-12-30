@@ -11,10 +11,8 @@
 #include <stdio.h>
 #include <string.h>
 
-// GLOBAL: LEGOBATMAN 0x0099f308
 int g_nuPadUnk099f308 = 1;
 
-// GLOBAL: LEGOBATMAN 0x00b03924
 extern short g_nuPadUnk0b03924; // CurrentStringBank
 
 // TCS layout, from saga-pc nu2api/nucore/nustring.h
@@ -33,36 +31,26 @@ typedef struct nustringbank_s {
   int max_strings;
 } NUSTRINGBANK;
 
-// GLOBAL: LEGOBATMAN 0x00b03900
 NUSTRINGBANK StringBank[3] = {0};
 
-// GLOBAL: LEGOBATMAN 0x0099f30c
 extern NUWCHAR *NuBlankString;
 
-// GLOBAL: LEGOBATMAN 0x00b038fc
 int g_nuStrUnk0b038fc = 0;
 
-// GLOBAL: LEGOBATMAN 0x0099f330
 extern unsigned short *bad_fluff;
 
-// GLOBAL: LEGOBATMAN 0x0099f30c
 NUWCHAR *NuBlankString = (NUWCHAR *)L" ";
 
-// GLOBAL: LEGOBATMAN 0x0099f310
 static unsigned short bad_equiv[][2] = {{'a', '@'}, {'a', '4'}, {'e', '3'},
                                         {'i', '1'}, {'l', '1'}, {'o', '0'},
                                         {'t', '7'}, {0, 0}};
 
-// GLOBAL: LEGOBATMAN 0x0099f330
 unsigned short *bad_fluff = (unsigned short *)L"!$%^&*()_+-={}[]@~#?<>,. ";
 
-// GLOBAL: LEGOBATMAN 0x00b03924
 short g_nuPadUnk0b03924 = 0; // CurrentStringBank
 
-// GLOBAL: LEGOBATMAN 0x00b03928
 static NUWCHAR **BadWords = 0;
 
-// GLOBAL: LEGOBATMAN 0x00b0392c
 static int NumBadWords = 0;
 
 // NuAsciiToUnicode's body, where the original has it inlined.
@@ -84,7 +72,6 @@ u8 NuToLower(u8 c);
 int NuAsciiToUnicode(unsigned short *dst, const char *src);
 
 // from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOBATMAN 0x006d74a0
 i32 NuStrCpyWC(char *dst, const char *src, const char *replacement) {
   i32 copied = 0;
   if (src == NULL) {
@@ -111,7 +98,6 @@ i32 NuStrCpyWC(char *dst, const char *src, const char *replacement) {
   return copied;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d7500
 void NuStrCat(char *dst, const char *src) {
   while (*dst)
     dst++;
@@ -124,7 +110,6 @@ void NuStrCat(char *dst, const char *src) {
 }
 
 // from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOBATMAN 0x006d7540
 int NuStrNCat(char *dst, const char *src, int n) {
   int count;
 
@@ -147,7 +132,6 @@ int NuStrNCat(char *dst, const char *src, int n) {
   return count;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d7590
 int NuStrCpy(char *dst, const char *src) {
   char *start = dst;
   if (src) {
@@ -159,7 +143,6 @@ int NuStrCpy(char *dst, const char *src) {
 }
 
 // from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOBATMAN 0x006d75c0
 int NuStrNCpy(char *dst, const char *src, int n) {
   int count = 0;
 
@@ -184,7 +167,6 @@ int NuStrNCpy(char *dst, const char *src, int n) {
   return count - 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d7610
 char *NuStrChr(char *s, char c) {
   for (; *s; s++) {
     if (*s == c)
@@ -193,7 +175,6 @@ char *NuStrChr(char *s, char c) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d7640
 char *NuStrRChr(char *s, char c) {
   char *p = s;
   while (*p)
@@ -206,7 +187,6 @@ char *NuStrRChr(char *s, char c) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dc1d0
 int NuStrICmpWC(char *pattern, char *text, char *wildcard) {
   int index;
   char a, b;
@@ -263,7 +243,6 @@ int NuStrICmpWC(char *pattern, char *text, char *wildcard) {
 }
 
 // from saga-pc src/nu2api/nucore_includes.c
-// FUNCTION: LEGOBATMAN 0x006dc300
 char *NuStrIStr(char *text, char *substring) {
   char *start;
   char *candidate;
@@ -296,13 +275,11 @@ char *NuStrIStr(char *text, char *substring) {
 }
 
 // Debug counter of exact string matches (name unknown, no callers).
-// FUNCTION: LEGOBATMAN 0x006dc380
 void NuStrUnk006dc380(const char *a, const char *b) {
   if (NuStrCmp(a, b) == 0)
     g_nuStrUnk0b038fc++;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dc3a0
 int NuStrICmp(const char *a, const char *b) {
   if (!a)
     return -1;
@@ -323,7 +300,6 @@ int NuStrICmp(const char *a, const char *b) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dc410
 int NuStrNICmp(const char *a, const char *b, int n) {
   if (!a)
     return -1;
@@ -351,21 +327,18 @@ int NuStrNICmp(const char *a, const char *b, int n) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dc4b0
 void NuStrUpr(char *dst, const char *src) {
   while (*src != 0)
     *dst++ = NuToUpper(*src++);
   *dst = *src;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dc4f0
 void NuStrLwr(char *dst, const char *src) {
   while (*src != 0)
     *dst++ = NuToLower(*src++);
   *dst = *src;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dc540
 int NuHexStringToI(char *string) {
   int value = 0;
   for (; *string != 0; string++) {
@@ -381,7 +354,6 @@ int NuHexStringToI(char *string) {
   return value;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dc5a0
 int NuSPrintfW(NUWCHAR *dest, NUWCHAR *format, ...) {
   int length = 0;
   va_list args;
@@ -395,7 +367,6 @@ int NuSPrintfW(NUWCHAR *dest, NUWCHAR *format, ...) {
   return NuStrLenW(dest);
 }
 
-// FUNCTION: LEGOBATMAN 0x006dc630
 int NuStringTok(char *str, ...) {
   char *token;
   int value;
@@ -413,7 +384,6 @@ int NuStringTok(char *str, ...) {
   return value;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dc670
 void NuStrToLower(char *str) {
   char *cursor = str;
   while (*cursor != 0) {
@@ -422,7 +392,6 @@ void NuStrToLower(char *str) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006dc6b0
 int NuStringTableGetIdByName(char *name) {
   int j;
   int i;
@@ -441,7 +410,6 @@ int NuStringTableGetIdByName(char *name) {
   return -1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dc720
 NUWCHAR *NuStringTableGetByName(char *name) {
   int j;
   int i;
@@ -460,7 +428,6 @@ NUWCHAR *NuStringTableGetByName(char *name) {
   return NuBlankString;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dc7a0
 int NuStrFixExtPlatform(char *dst, char *src, char *ext, int dst_size,
                         char *platform_string) {
   char platform_ext[64];
@@ -513,7 +480,6 @@ int NuStrFixExtPlatform(char *dst, char *src, char *ext, int dst_size,
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d7670
 int NuStrLen(const char *s) {
   int n = 0;
   while (*s) {
@@ -524,7 +490,6 @@ int NuStrLen(const char *s) {
 }
 
 // from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOBATMAN 0x006d7690
 int NuStrLenU(u8 *str) {
   int offset = 0;
   int characters = 0;
@@ -540,7 +505,6 @@ int NuStrLenU(u8 *str) {
 }
 
 // from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOBATMAN 0x006d76d0
 int NuStrFindPosU(u8 *text, int character_index) {
   int index = 0;
   int count = 0;
@@ -560,7 +524,6 @@ int NuStrFindPosU(u8 *text, int character_index) {
   return index;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d7720
 char *NuStrStr(char *haystack, const char *needle) {
   while (*haystack) {
     char *h = haystack;
@@ -576,7 +539,6 @@ char *NuStrStr(char *haystack, const char *needle) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d7770
 int NuStrCmp(const char *a, const char *b) {
   if (!a)
     return -1;
@@ -597,7 +559,6 @@ int NuStrCmp(const char *a, const char *b) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d77b0
 int NuStrNCmp(const char *a, const char *b, int n) {
   if (!a)
     return -1;
@@ -625,7 +586,6 @@ int NuStrNCmp(const char *a, const char *b, int n) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d7820
 NUWCHAR NuToUpperW(NUWCHAR c) {
   if (c >= 0x61 && c <= 0x7a) {
     c -= 0x20;
@@ -636,7 +596,6 @@ NUWCHAR NuToUpperW(NUWCHAR c) {
   return c;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d7840
 NUWCHAR NuToLowerW(NUWCHAR c) {
   if (c >= 0x41 && c <= 0x5a) {
     c += 0x20;
@@ -647,7 +606,6 @@ NUWCHAR NuToLowerW(NUWCHAR c) {
   return c;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d7860
 void NuStrCatW(NUWCHAR *str, const NUWCHAR *ext) {
   while (*str != 0)
     ++str;
@@ -659,7 +617,6 @@ void NuStrCatW(NUWCHAR *str, const NUWCHAR *ext) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006d78a0
 int NuStrNCatW(NUWCHAR *str, const NUWCHAR *ext, int n) {
   while (*str != 0)
     ++str;
@@ -678,7 +635,6 @@ int NuStrNCatW(NUWCHAR *str, const NUWCHAR *ext, int n) {
 }
 
 // from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOBATMAN 0x006d7900
 int NuStrCpyW(unsigned short *dst, const unsigned short *src) {
   int count = 0;
   if (src == NULL) {
@@ -693,7 +649,6 @@ int NuStrCpyW(unsigned short *dst, const unsigned short *src) {
 }
 
 // from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOBATMAN 0x006d7930
 i32 NuStrNCpyW(NUWCHAR *dst, const NUWCHAR *src, i32 n) {
   i32 count = 0;
 
@@ -718,7 +673,6 @@ i32 NuStrNCpyW(NUWCHAR *dst, const NUWCHAR *src, i32 n) {
   return count - 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d7980
 NUWCHAR *NuStrChrW(NUWCHAR *str, NUWCHAR c) {
   while (*str != 0) {
     if (*str == c)
@@ -728,7 +682,6 @@ NUWCHAR *NuStrChrW(NUWCHAR *str, NUWCHAR c) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d79b0
 NUWCHAR *NuStrRChrW(NUWCHAR *str, NUWCHAR c) {
   NUWCHAR *cursor = str;
   while (*cursor != 0)
@@ -741,7 +694,6 @@ NUWCHAR *NuStrRChrW(NUWCHAR *str, NUWCHAR c) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d79f0
 int NuStrLenW(const unsigned short *s) {
   int n = 0;
   while (*s) {
@@ -751,7 +703,6 @@ int NuStrLenW(const unsigned short *s) {
   return n;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d7a10
 NUWCHAR *NuStrStrW(NUWCHAR *str, const NUWCHAR *sub) {
   while (*str != 0) {
     NUWCHAR *cursor = str;
@@ -771,7 +722,6 @@ NUWCHAR *NuStrStrW(NUWCHAR *str, const NUWCHAR *sub) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d7a70
 NUWCHAR *NuStrIStrW(NUWCHAR *str, const NUWCHAR *sub) {
   while (*str != 0) {
     NUWCHAR *cursor = str;
@@ -791,7 +741,6 @@ NUWCHAR *NuStrIStrW(NUWCHAR *str, const NUWCHAR *sub) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d7b10
 int NuStrCmpW(const NUWCHAR *a, const NUWCHAR *b) {
   NUWCHAR ca;
   NUWCHAR cb;
@@ -812,7 +761,6 @@ int NuStrCmpW(const NUWCHAR *a, const NUWCHAR *b) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d7b60
 i32 NuStrICmpW(NUWCHAR *a, NUWCHAR *b) {
   NUWCHAR a_cursor;
   NUWCHAR b_cursor;
@@ -844,7 +792,6 @@ i32 NuStrICmpW(NUWCHAR *a, NUWCHAR *b) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d7bf0
 i32 NuStrNCmpW(const NUWCHAR *a, const NUWCHAR *b, i32 n) {
   NUWCHAR ca, cb;
   if (a == 0)
@@ -871,7 +818,6 @@ i32 NuStrNCmpW(const NUWCHAR *a, const NUWCHAR *b, i32 n) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d7c60
 i32 NuStrNICmpW(const NUWCHAR *a, const NUWCHAR *b, i32 n) {
   NUWCHAR ca, cb;
   if (a == 0)
@@ -899,7 +845,6 @@ i32 NuStrNICmpW(const NUWCHAR *a, const NUWCHAR *b, i32 n) {
 }
 
 // from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOBATMAN 0x006d7d10
 void NuStrUprW(NUWCHAR *dst, const NUWCHAR *src) {
   while (*src != 0) {
     *dst = NuToUpperW(*src);
@@ -909,7 +854,6 @@ void NuStrUprW(NUWCHAR *dst, const NUWCHAR *src) {
   *dst = *src;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d7d60
 void NuPadWStrCpyLower(unsigned short *dst, const unsigned short *src) {
   while (*src) {
     unsigned short c = *src;
@@ -922,12 +866,10 @@ void NuPadWStrCpyLower(unsigned short *dst, const unsigned short *src) {
   *dst = *src;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d7db0
 int NuVSPrintf(char *buf, const char *fmt, va_list args) {
   return vsprintf(buf, fmt, args);
 }
 
-// FUNCTION: LEGOBATMAN 0x006d7dc0
 extern "C" int NuSPrintf(char *buf, const char *fmt, ...) {
   va_list args;
   va_start(args, fmt);
@@ -935,7 +877,6 @@ extern "C" int NuSPrintf(char *buf, const char *fmt, ...) {
   return NuStrLen(buf);
 }
 
-// FUNCTION: LEGOBATMAN 0x006d7df0
 int NuIsAlNum(char c) {
   switch (c) {
   case '0':
@@ -1007,7 +948,6 @@ int NuIsAlNum(char c) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006d7e70
 int NuIsAl(char c) {
   switch (c) {
   case 'A':
@@ -1069,7 +1009,6 @@ int NuIsAl(char c) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006d7ee0
 char *NuIToA(i32 value, char *buffer, i32 radix) {
   char reversed[33];
   char *digit = reversed;
@@ -1089,7 +1028,6 @@ char *NuIToA(i32 value, char *buffer, i32 radix) {
 }
 
 // from saga nu2api/nucore/nustring_c.cpp
-// FUNCTION: LEGOBATMAN 0x006d7f60
 f32 NuAToF(char *string) {
   f32 dividend = 0.0f;
   f32 divisor = 1.0f;
@@ -1129,7 +1067,6 @@ f32 NuAToF(char *string) {
   return dividend / divisor;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d8020
 int NuAToI(const char *s) {
   int value = 0;
   int sign = 0;
@@ -1148,7 +1085,6 @@ int NuAToI(const char *s) {
   return value;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d8070
 i32 NuStrToL(char *str, char **end, i32 radix) {
   i32 value = 0;
   i32 sign = 0;
@@ -1190,7 +1126,6 @@ i32 NuStrToL(char *str, char **end, i32 radix) {
   return value;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d8130
 int NuIsAlW(NUWCHAR c) {
   switch (c) {
   case 'A':
@@ -1252,7 +1187,6 @@ int NuIsAlW(NUWCHAR c) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006d81a0
 NUWCHAR *NuIToAW(i32 value, NUWCHAR *buffer, i32 radix) {
   NUWCHAR reversed[33];
   NUWCHAR *digit = reversed;
@@ -1271,7 +1205,6 @@ NUWCHAR *NuIToAW(i32 value, NUWCHAR *buffer, i32 radix) {
   return buffer;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d8220
 f32 NuAToFW(const NUWCHAR *str) {
   f32 value = 0.0f;
   f32 divisor = 1.0f;
@@ -1297,7 +1230,6 @@ f32 NuAToFW(const NUWCHAR *str) {
   return value / divisor;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d82f0
 i32 NuAToIW(const NUWCHAR *str) {
   i32 value = 0;
   i32 sign = 0;
@@ -1316,7 +1248,6 @@ i32 NuAToIW(const NUWCHAR *str) {
   return value;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d8340
 i32 NuStrToLW(NUWCHAR *str, NUWCHAR **end, i32 radix) {
   i32 value = 0;
   i32 sign = 0;
@@ -1358,7 +1289,6 @@ i32 NuStrToLW(NUWCHAR *str, NUWCHAR **end, i32 radix) {
   return value;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d8400
 unsigned char NuToUpper(unsigned char c) {
   if (c >= 'a' && c <= 'z') {
     c -= 0x20;
@@ -1369,7 +1299,6 @@ unsigned char NuToUpper(unsigned char c) {
   return c;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d8420
 u8 NuToLower(u8 c) {
   if (c >= 'A' && c <= 'Z') {
     c += 0x20;
@@ -1381,7 +1310,6 @@ u8 NuToLower(u8 c) {
 }
 
 // from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOBATMAN 0x006d8440
 void NuUnicodeToAscii(char *dst, const unsigned short *src) {
   i32 index = 0;
 
@@ -1419,7 +1347,6 @@ void NuUnicodeToAscii(char *dst, const unsigned short *src) {
   dst[index] = '\0';
 }
 
-// FUNCTION: LEGOBATMAN 0x006d84e0
 void NuUnicodeToUTF8(unsigned char *dst, const unsigned short *src) {
   if (!src)
     return;
@@ -1443,7 +1370,6 @@ void NuUnicodeToUTF8(unsigned char *dst, const unsigned short *src) {
 }
 
 #pragma auto_inline(off)
-// FUNCTION: LEGOBATMAN 0x006d8560
 int NuAsciiToUnicode(unsigned short *dst, const char *src) {
   int n = 0;
   *dst = 0;
@@ -1456,7 +1382,6 @@ int NuAsciiToUnicode(unsigned short *dst, const char *src) {
 }
 #pragma auto_inline(on)
 
-// FUNCTION: LEGOBATMAN 0x006d85a0
 void NuUTF8ToUnicode(unsigned short *dst, unsigned char *src) {
   if (src == NULL)
     return;
@@ -1488,7 +1413,6 @@ void NuUTF8ToUnicode(unsigned short *dst, unsigned char *src) {
   *dst = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d8650
 unsigned char *NuUnicodeCharFromUTF8(unsigned short *dst, unsigned char *src) {
   unsigned short c[3];
 
@@ -1506,7 +1430,6 @@ unsigned char *NuUnicodeCharFromUTF8(unsigned short *dst, unsigned char *src) {
   return src;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d86f0
 unsigned char *NuUTF8CharFromUnicode(unsigned char *dst, unsigned short c) {
   if (c < 0x80) {
     *dst++ = (unsigned char)c;
@@ -1521,26 +1444,21 @@ unsigned char *NuUTF8CharFromUnicode(unsigned char *dst, unsigned short c) {
   return dst;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d8750
 void NuStringTableSetFormat(int value) { g_nuPadUnk099f308 = value; }
 
-// FUNCTION: LEGOBATMAN 0x006d8760
 int NuStringTableGetFormat(void) { return g_nuPadUnk099f308; }
 
-// FUNCTION: LEGOBATMAN 0x006d8770
 void NuStringTableSetBank(unsigned int value) {
   if (value <= 2)
     g_nuPadUnk0b03924 = (short)value;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d8780
 void NuStringTableUnload(void) {
   StringBank[g_nuPadUnk0b03924].strings = 0;
   StringBank[g_nuPadUnk0b03924].max_strings = 0;
   StringBank[g_nuPadUnk0b03924].string_count = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d87b0
 NUWCHAR *NuStringTableGetById(int id) {
   unsigned int bank = 0;
 
@@ -1560,7 +1478,6 @@ NUWCHAR *NuStringTableGetById(int id) {
   return StringBank[bank].strings[id].str_utf16;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d8800
 void NuStrGetFilenameNoExt(char *dst, char *src, int size) {
   char *extension;
   char *separator;
@@ -1583,7 +1500,6 @@ void NuStrGetFilenameNoExt(char *dst, char *src, int size) {
     *extension = '.';
 }
 
-// FUNCTION: LEGOBATMAN 0x006d88e0
 void NuStrGetPath(char *dst, char *src) {
   char *separator = NuStrRChr(src, '/');
   char *backslash = NuStrRChr(src, '\\');
@@ -1597,7 +1513,6 @@ void NuStrGetPath(char *dst, char *src) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006d8960
 void NuStrGetExt(char *dst, char *src) {
   char *separator;
   char *extension = NuStrRChr(src, '.');
@@ -1617,7 +1532,6 @@ void NuStrGetExt(char *dst, char *src) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006d8a30
 void NuStrSubstituteString(char *dst, char *src, char *search,
                            char *replacement) {
   int matched = 0;
@@ -1649,7 +1563,6 @@ void NuStrSubstituteString(char *dst, char *src, char *search,
   *dst = 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d8b10
 static int NuStringCharEquiv(unsigned short a, unsigned short b) {
   int i = 0;
   if (a == b) {
@@ -1666,7 +1579,6 @@ static int NuStringCharEquiv(unsigned short a, unsigned short b) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d8b70
 static int NuStringIsFluff(unsigned short character) {
   int i = 0;
   while (bad_fluff[i] != 0) {
@@ -1677,7 +1589,6 @@ static int NuStringIsFluff(unsigned short character) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d8ba0
 static unsigned short *NuStringBadSubString(const unsigned short *text,
                                             const unsigned short *word,
                                             int *length, int whole_word) {
@@ -1717,7 +1628,6 @@ static unsigned short *NuStringBadSubString(const unsigned short *text,
   return NULL;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d8d00
 int NuStringFilterBadWordsW(NUWCHAR *dest, NUWCHAR *source,
                             NUWCHAR *replacement) {
   int i = 0;
@@ -1748,7 +1658,6 @@ int NuStringFilterBadWordsW(NUWCHAR *dest, NUWCHAR *source,
   return changed;
 }
 
-// FUNCTION: LEGOBATMAN 0x006d8de0
 int NuStringFilterBadWords(unsigned char *dest, unsigned char *source,
                            unsigned char *replacement) {
   int changed;
@@ -1761,12 +1670,10 @@ int NuStringFilterBadWords(unsigned char *dest, unsigned char *source,
   return changed;
 }
 
-// FUNCTION: LEGOBATMAN 0x006dc970
 int NuStrFixExt(char *dst, char *src, char *ext, int dst_size) {
   return NuStrFixExtPlatform(dst, src, ext, dst_size, NULL);
 }
 
-// FUNCTION: LEGOBATMAN 0x006dde30
 void NuStringTableSaveCharacterList(char *filepath, char *scratch,
                                     int report_missing) {
   int i;
@@ -1835,7 +1742,6 @@ void NuStringTableSaveCharacterList(char *filepath, char *scratch,
 }
 
 // from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOBATMAN 0x006e0650
 int GetLineW(u16 *line, int file) {
   int length = 0;
   int end_of_line;
@@ -1917,7 +1823,6 @@ int GetLineW(u16 *line, int file) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006e0e90
 int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end,
                          char *label, char *language) {
   int parse_buf_size;
@@ -2088,7 +1993,6 @@ int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end,
   return bank->string_count;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e1490
 int NuStringTableLoadTXT(char *filepath, VARIPTR *buf, VARIPTR buf_end) {
   int i;
   int max_strings;
@@ -2183,7 +2087,6 @@ int NuStringTableLoadTXT(char *filepath, VARIPTR *buf, VARIPTR buf_end) {
   return bank->string_count;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e1820
 int NuStringTableLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end) {
   int is_csv = 0;
   char *extension;
@@ -2199,7 +2102,6 @@ int NuStringTableLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006e18a0
 void NuStringFilterLoad(char *path, VARIPTR *buf, VARIPTR buf_end) {
   int count;
   int i;
