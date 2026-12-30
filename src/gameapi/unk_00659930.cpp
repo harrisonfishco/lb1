@@ -536,7 +536,7 @@ struct ANIMPACKET_s;
 struct CHARACTERMODEL_s;
 struct GAMEPAD_s;
 struct GAMECAMERA_s;
-struct AiAlertObj;
+struct GameObject_s;
 struct Unk609660Src;
 
 // GLOBAL: LEGOBATMAN 0x00aca574

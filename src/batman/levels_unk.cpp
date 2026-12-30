@@ -44,7 +44,7 @@ struct GameObject_s;
 struct GIZMOBLOWUP_s;
 
 struct Unk507d70Anim;
-struct JObj;
+struct GameObject_s;
 // GLOBAL: LEGOBATMAN 0x009ceacc
 extern TRENCHRUN_s trenchrun;
 extern GIZAIMESSAGE_s *g_unk009ca264[8];
@@ -2510,9 +2510,9 @@ i16 g_unk009cf400 = 0;
 i16 g_unk009cf402 = 0;
 // GLOBAL: LEGOBATMAN 0x009cf404
 char g_unk009cf404 = 0;
-struct JObj;
+struct GameObject_s;
 // GLOBAL: LEGOBATMAN 0x009cf40c
-JObj *g_unk009cf40c = 0;
+GameObject_s *g_unk009cf40c = 0;
 // GLOBAL: LEGOBATMAN 0x009cf570
 i32 g_unk009cf570 = 0;
 // GLOBAL: LEGOBATMAN 0x009cf574

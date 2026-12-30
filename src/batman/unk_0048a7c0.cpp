@@ -296,9 +296,9 @@ struct GIZOBSTACLE_s;
 extern GIZOBSTACLE_s *g_fa0[8];
 // GLOBAL: LEGOBATMAN 0x009ca854
 extern i32 g_unk009ca854;
-struct JObj;
+struct GameObject_s;
 // GLOBAL: LEGOBATMAN 0x009cf40c
-extern JObj *g_unk009cf40c;
+extern GameObject_s *g_unk009cf40c;
 
 // FUNCTION: LEGOBATMAN 0x0048aea0
 static i32 Unk_0048aea0(char *obstacle, char *object, u8 *state) {

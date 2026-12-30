@@ -2110,7 +2110,7 @@ struct FlockPlayerView {
 };
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
-struct JObj;
+struct GameObject_s;
 
 struct FlockCreatureView {
   nuvec_s pos; // 0x00

@@ -172,7 +172,7 @@ void FUN_006391b0(Unk639100Sys *sys) {
             src =
                 (f32 *)((char *)o + 0xb98 + o->p54->p24->platform_locator * 64);
           } else {
-            src = (f32 *)o->pad2;
+            src = (f32 *)&o->world;
           }
           *m = *(numtx_s *)src;
           f32 t = GameTimer.time_elapsed + GameTimer.time_elapsed;

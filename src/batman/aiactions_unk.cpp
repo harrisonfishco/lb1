@@ -56,7 +56,7 @@ extern struct apicharactermodellist_s *CurrentStoryCList;
 
 extern "C++" i32 Unk_0065c4c0(char *obj);
 
-struct AiAlertObj;
+struct GameObject_s;
 
 // The name the helpers below are recorded with; elsewhere it is WORLD.
 // GLOBAL: LEGOBATMAN 0x00960894
@@ -66,7 +66,7 @@ extern GameObject_s *player;
 extern GameObject_s *player2;
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x009c5ff0
-extern i32 (*g_unk009c5ff0)(AiAlertObj *object);
+extern i32 (*g_unk009c5ff0)(GameObject_s *object);
 extern GameObject_s *Player[8];
 i32 NuAngSub(i32 a, i32 b);
 i32 NuAngAdd(i32 a, i32 b);
@@ -3106,7 +3106,7 @@ static f32 Condition_HelpWithTriggers(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   if (WORLD->ai_trigger_set_sys == NULL)
     return 0.0f;
   if (packet != NULL && packet->owner != NULL) {
-    u8 index = OWNER(packet)->b259;
+    u8 index = OWNER(packet)->object_id;
     if (WORLD->ai_trigger_set_sys->assigned_trigger[index] != -1 &&
         WORLD->ai_trigger_set_sys
                 ->sets[WORLD->ai_trigger_set_sys->assigned_set[index]]
@@ -3617,15 +3617,15 @@ static f32 Condition_GotOpponentLOS(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     if (object->character_context == 0x1b) {
       opponent = object->force_target;
       if (opponent != NULL &&
-          (WORLD->api_object_sys->line_of_sight[OWNER(packet)->b259] &
-           ((unsigned __int64)1 << opponent->b259)) != 0) {
+          (WORLD->api_object_sys->line_of_sight[OWNER(packet)->object_id] &
+           ((unsigned __int64)1 << opponent->object_id)) != 0) {
         return 1.0f;
       }
     } else {
       opponent = (GameObject_s *)packet->opponent;
       if (opponent != NULL &&
-          (WORLD->api_object_sys->line_of_sight[OWNER(packet)->b259] &
-           ((unsigned __int64)1 << opponent->b259)) != 0) {
+          (WORLD->api_object_sys->line_of_sight[OWNER(packet)->object_id] &
+           ((unsigned __int64)1 << opponent->object_id)) != 0) {
         return 1.0f;
       }
     }
@@ -6696,7 +6696,7 @@ static i32 Action_EngageOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
       }
     } else if (packet->movement_instruction_parameter != 0.0f &&
                (((opponent->flags1fc & 0x80) != 0 && object->b254 == 0) ||
-                (((unsigned __int64)1 << opponent->b259) &
+                (((unsigned __int64)1 << opponent->object_id) &
                  WORLD->api_object_sys
                      ->line_of_sight[packet->owner->object_id]) == 0)) {
       goal_range = 0.1f;
@@ -6813,8 +6813,8 @@ static i32 Action_EngageOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
     } else {
       processor->action_timer -= param_6;
     }
-    if ((((unsigned __int64)1 << opponent->b259) &
-         WORLD->api_object_sys->line_of_sight[object->b259]) == 0 &&
+    if ((((unsigned __int64)1 << opponent->object_id) &
+         WORLD->api_object_sys->line_of_sight[object->object_id]) == 0 &&
         (processor->action_data_1 & 0x80) == 0) {
       return 0;
     }
@@ -6933,8 +6933,8 @@ static i32 Action_ShootAtOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
       outside_arc = 0;
     }
   }
-  if ((((unsigned __int64)1 << opponent->b259) &
-       WORLD->api_object_sys->line_of_sight[object->b259]) == 0 &&
+  if ((((unsigned __int64)1 << opponent->object_id) &
+       WORLD->api_object_sys->line_of_sight[object->object_id]) == 0 &&
       !(processor->action_data_1 & 0x80)) {
     return 0;
   }
@@ -7143,7 +7143,7 @@ static i32 Action_FollowDirection(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     APIOBJECT_s *opp = packet->opponent;
     if (opp != NULL && opp->ai != NULL && opp->obj != NULL) {
       f32 dist = NuVecDistSqr(&packet->owner->position, &opp->position, &diff);
-      if ((WORLD->api_object_sys->line_of_sight[obj->b259] &
+      if ((WORLD->api_object_sys->line_of_sight[obj->object_id] &
            ((unsigned __int64)1 << packet->opponent->object_id)) != 0 &&
           obj->b254 != 0 &&
           dist < process->follow_direction_fire_range *
@@ -11158,8 +11158,8 @@ static i32 Action_TriggerBlowUp(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 
 void SlowWeaponIn(GameObject_s *object);
 
-struct MoveObj;
-void FindForcePushTarget(MoveObj *object, i32 activate, i32 target_filter);
+struct GameObject_s;
+void FindForcePushTarget(GameObject_s *object, i32 activate, i32 target_filter);
 
 struct ForcePushFlags {
   u32 pad0 : 10;
@@ -11226,17 +11226,17 @@ static i32 Action_ForcePush(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     if (obj->character_context == 0x1b && process->action_data_1 == 0 &&
         obj->force_target != NULL && process->action_data_3 == NULL) {
       obj->p112c->runtime_flags |= 0x10;
-      obj->i11bc = (i32)obj->force_target;
+      obj->force_action_target = (GameObject_s *)obj->force_target;
       ((ForcePushFlags *)&obj->flags130c)->highlight_only =
           process->action_data_1;
       obj->character_context = -1;
       obj->flags130c &= ~0x100000;
-      FindForcePushTarget((MoveObj *)obj, 0, 0);
+      FindForcePushTarget((GameObject_s *)obj, 0, 0);
     }
   }
   obj->p112c->runtime_flags |= 0x10;
   obj->p112c->buttons_pressed |= g_unk0095f730;
-  obj->i11bc = (i32)process->action_data_3;
+  obj->force_action_target = (GameObject_s *)process->action_data_3;
   ((ForcePushFlags *)&obj->flags130c)->highlight_only = process->action_data_1;
   if (process->action_object != NULL) {
     if (process->action_object != obj->force_target)
@@ -12657,16 +12657,16 @@ i32 Action_HelpWithTriggers(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   if (WORLD->ai_trigger_set_sys != NULL && packet != NULL &&
       packet->owner != NULL && packet->owner->obj != NULL) {
     if (WORLD->ai_trigger_set_sys
-            ->assigned_trigger[((GameObject_s *)packet->owner)->b259] == -1)
+            ->assigned_trigger[((GameObject_s *)packet->owner)->object_id] ==
+        -1)
       return 0;
     object = packet->owner->obj;
-    set =
-        &WORLD->ai_trigger_set_sys
-             ->sets[WORLD->ai_trigger_set_sys
-                        ->assigned_set[((GameObject_s *)packet->owner)->b259]];
+    set = &WORLD->ai_trigger_set_sys
+               ->sets[WORLD->ai_trigger_set_sys->assigned_set
+                          [((GameObject_s *)packet->owner)->object_id]];
     trigger_index =
         WORLD->ai_trigger_set_sys
-            ->assigned_trigger[((GameObject_s *)packet->owner)->b259];
+            ->assigned_trigger[((GameObject_s *)packet->owner)->object_id];
     target = &set->targets[trigger_index];
     gizmo = set->triggers[trigger_index];
     spinner_origin = NULL;
@@ -13472,7 +13472,7 @@ i32 Action_AssignLocatorInSet(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   if (flags) {
     if (packet && packet->owner) {
       obj = packet->owner->obj;
-      assignment = obj->b259;
+      assignment = obj->object_id;
     }
     for (i = 0; i < argc; i++) {
       if (NuStrICmp(args[i], "locator=mylocator") == 0) {
@@ -13484,7 +13484,7 @@ i32 Action_AssignLocatorInSet(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       } else if ((s = NuStrIStr(args[i], "character"))) {
         s = s + NuStrLen("character") + 1;
         obj = GetNamedGameObjectInl(sys, s);
-        assignment = obj->b259;
+        assignment = obj->object_id;
       } else if ((s = NuStrIStr(args[i], "set"))) {
         s = s + NuStrLen("set") + 1;
         locator_set = AIPathFindLocatorSet(sys, s);
@@ -13665,7 +13665,7 @@ i32 Action_GetLocatorFromSet(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       ((AIPACKET_s *)((APIOBJECT_s *)object)->ai)->process.locator =
           &((AssignLocatorAISys_s *)sys)
                ->locators[locator_set->locator_entries[0]];
-      locator_set->assigned[0] = target->b259;
+      locator_set->assigned[0] = target->object_id;
     }
     return 1;
   }
@@ -15610,7 +15610,7 @@ static i32 Action_TagHint(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       {
         position = obj->upper_position;
         f32 amplitude = (f32)(obj->radius * (f64)0.05f);
-        u8 id = obj->b259 & 7;
+        u8 id = obj->object_id & 7;
         u16 phase_base = (u16)(id << 13);
         position.x =
             NuSinApprox((u16)(i32)(NuFmod(GameTimer.time_elapsed, 1.5f) / 1.5 *
@@ -17782,7 +17782,7 @@ static i32 Action_CreateCreatures(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                 if (locator_set->locator_entries[i] ==
                     object_process->locator -
                         ((AssignLocatorAISys_s *)sys)->locators) {
-                  locator_set->assigned[i] = object->b259;
+                  locator_set->assigned[i] = object->object_id;
                   break;
                 }
               }
@@ -18044,15 +18044,15 @@ extern i32 party_cant_be_under_cover;
 // GLOBAL: LEGOBATMAN 0x009c5fec
 extern i32 ai_fighting;
 // GLOBAL: LEGOBATMAN 0x009c5ff0
-extern i32 (*g_unk009c5ff0)(AiAlertObj *object);
+extern i32 (*g_unk009c5ff0)(GameObject_s *object);
 // GLOBAL: LEGOBATMAN 0x009c5ff4
 extern i32 WALKSTEALTH;
 // GLOBAL: LEGOBATMAN 0x009c5ff8
-extern AiAlertObj *g_alertObjA;
+extern GameObject_s *g_alertObjA;
 // GLOBAL: LEGOBATMAN 0x009c5ffc
 extern f32 g_unk009c5ffc;
 // GLOBAL: LEGOBATMAN 0x009c6000
-extern AiAlertObj *g_alertObjB;
+extern GameObject_s *g_alertObjB;
 // GLOBAL: LEGOBATMAN 0x009c6004
 extern f32 g_alertTimerB;
 // GLOBAL: LEGOBATMAN 0x009c6008
@@ -18755,15 +18755,15 @@ i32 party_cant_be_under_cover = 0;
 // GLOBAL: LEGOBATMAN 0x009c5fec
 i32 ai_fighting = 0;
 // GLOBAL: LEGOBATMAN 0x009c5ff0
-i32 (*g_unk009c5ff0)(AiAlertObj *object) = 0;
+i32 (*g_unk009c5ff0)(GameObject_s *object) = 0;
 // GLOBAL: LEGOBATMAN 0x009c5ff4
 i32 WALKSTEALTH = 0;
 // GLOBAL: LEGOBATMAN 0x009c5ff8
-AiAlertObj *g_alertObjA = 0;
+GameObject_s *g_alertObjA = 0;
 // GLOBAL: LEGOBATMAN 0x009c5ffc
 f32 g_unk009c5ffc = 0.0f;
 // GLOBAL: LEGOBATMAN 0x009c6000
-AiAlertObj *g_alertObjB = 0;
+GameObject_s *g_alertObjB = 0;
 // GLOBAL: LEGOBATMAN 0x009c6004
 f32 g_alertTimerB = 0.0f;
 // GLOBAL: LEGOBATMAN 0x009c6008

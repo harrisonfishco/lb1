@@ -54,16 +54,11 @@ struct AIPATHCNX_s;
 
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
-struct ClimbInfo_s {
-  u8 pad0[0x28];
-  f32 f28;
-};
-
 struct ClimbObj_s {
   u8 pad0[0x9d0];
   i16 s9d0;
   u8 pad9d2[0x112c - 0x9d2];
-  ClimbInfo_s *info; // 0x112c
+  GAMEPAD_s *info; // 0x112c
 };
 
 // GLOBAL: LEGOBATMAN 0x009618a4
@@ -175,7 +170,7 @@ void FUN_005e25e0(GameObject_s *object) {
   u16 wall_angle;
   if (g_unk00960490 == -1)
     return;
-  GameObject_s *o = (GameObject_s *)object;
+  GameObject_s *o = object;
   if (o->character_context == g_unk00960490 && !(o->b1fc & 0x80) &&
       o->use_action != 6)
     o->character_context = -1;
@@ -355,7 +350,7 @@ i32 ClimbType_Allowed(void *obj, u32 type) {
 void ClimbObj_SelectAnim(ClimbObj_s *obj) {
   i16 v;
   obj->s9d0 = ClimbDefault;
-  if (obj->info->f28 > 0.0f) {
+  if (obj->info->input_magnitude > 0.0f) {
     v = ClimbOverride;
     if (v == -1) {
       v = ClimbAlt;
@@ -759,7 +754,7 @@ void FUN_005e3850(GameObject_s *o) {
     ok = 1;
     if ((i8)o->b9dd == 5) {
       if (o->b1fc & 0x80) {
-        GameObjectSetCanUse((GameObject_s *)o, 0, 0xb, 0, 1.0f);
+        GameObjectSetCanUse(o, 0, 0xb, 0, 1.0f);
       } else if (o->use_action != 0xb) {
         o->character_context = -1;
         return;
@@ -789,7 +784,7 @@ void FUN_005e3850(GameObject_s *o) {
       return;
     }
   read_input:
-    ang = GamePad_InputAngle((GameObject_s *)o, (GAMEPAD_s *)o->p112c);
+    ang = GamePad_InputAngle(o, (GAMEPAD_s *)o->p112c);
     if (((u8)o->ground_flags & 2) && o->surface == (i8)o->b9dd) {
       o->character_context = -1;
     } else if (((u8)o->ground_flags & 2) && o->surface != (i8)o->b9dd &&
@@ -840,9 +835,9 @@ void FUN_005e3850(GameObject_s *o) {
     }
     if (o->p112c->input_magnitude > 0.0f) {
       if (o->p1578 != 0) {
-        f32 pa = PushingTowardsAngle(
-            GamePad_InputAngle((GameObject_s *)o, (GAMEPAD_s *)o->p112c),
-            o->movement_facing_angle);
+        f32 pa =
+            PushingTowardsAngle(GamePad_InputAngle(o, (GAMEPAD_s *)o->p112c),
+                                o->movement_facing_angle);
         f32 s = NuSinApprox(0x6aaa);
         if (pa > s) {
           o->context_animation = g_unk00961914;
@@ -852,9 +847,8 @@ void FUN_005e3850(GameObject_s *o) {
           o->context_animation = g_unk00961910;
         }
       } else {
-        i32 d = abs(RotDiff(
-            o->movement_facing_angle,
-            GamePad_InputAngle((GameObject_s *)o, (GAMEPAD_s *)o->p112c)));
+        i32 d = abs(RotDiff(o->movement_facing_angle,
+                            GamePad_InputAngle(o, (GAMEPAD_s *)o->p112c)));
         if (d <= 0x4000) {
           o->context_animation = g_unk00961914;
         } else {
@@ -984,7 +978,7 @@ struct Unk5e4790Obj {
   char pad9d2[0x9dd - 0x9d2];
   u8 b9dd;
   char pad9de[0x112c - 0x9de];
-  ClimbInfo_s *info; // 0x112c
+  GAMEPAD_s *info; // 0x112c
   char pad1130[0x1440 - 0x1130];
   nuvec_s vel; // 0x1440
   char pad144c[0x1578 - 0x144c];
@@ -1009,33 +1003,6 @@ extern i16 g_unk0096191c;
 // GLOBAL: LEGOBATMAN 0x00961920
 extern i16 g_unk00961920;
 
-struct Unk5e4080Obj {
-  char pad0[0x50];
-  void *model; // 0x50
-  char pad54[0x5a - 0x54];
-  u16 angle; // 0x5a
-  char pad5c[0x80 - 0x5c];
-  nuvec_s pos; // 0x80
-  char pad8c[0x1fc - 0x8c];
-  u32 flags; // 0x1fc
-  char pad200[0x3a4 - 0x200];
-  nuvec_s pos3a4; // 0x3a4
-  char pad3b0[0x958 - 0x3b0];
-  nuvec_s pos958; // 0x958
-  char pad964[0x9d0 - 0x964];
-  u16 anim; // 0x9d0
-  char pad9d2[0x9db - 0x9d2];
-  i8 b9db;
-  char pad9dc;
-  u8 b9dd;
-  char pad9de[0x112c - 0x9de];
-  ClimbInfo_s *info; // 0x112c
-  char pad1130[0x1440 - 0x1130];
-  nuvec_s vel; // 0x1440
-  char pad144c[0x1578 - 0x144c];
-  Unk5e4790Hit **surf; // 0x1578
-};
-
 f32 PushingTowardsAngle(u16 input_angle, u16 direction);
 float NuFmod(float a, float b);
 
@@ -1047,7 +1014,7 @@ float NuFmod(float a, float b);
 #endif
 
 // FUNCTION: LEGOBATMAN 0x005e4080
-i32 FUN_005e4080(Unk5e4080Obj *o, u16 input) {
+i32 FUN_005e4080(GameObject_s *o, u16 input) {
   f32 speed;
   f32 pa;
   nuvec_s hit, d, e, f;
@@ -1057,69 +1024,76 @@ i32 FUN_005e4080(Unk5e4080Obj *o, u16 input) {
   nuvec_s *verts;
 
   NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f);
-  if (o->anim != 0xffff &&
-      (o->anim == (u16)g_unk00961914 || o->anim == (u16)g_unk00961918 ||
-       o->anim == (u16)g_unk0096191c || o->anim == (u16)g_unk00961920 ||
-       o->anim == (u16)ClimbOverride) &&
-      ((Unk5e4790Anims *)o->model)->slots[(i16)o->anim] != 0 &&
-      (speed = AnimSpeedZ((struct CHARACTERMODEL_s *)o->model, (i16)o->anim),
+  if (o->context_animation != -1 &&
+      ((u16)o->context_animation == (u16)g_unk00961914 ||
+       (u16)o->context_animation == (u16)g_unk00961918 ||
+       (u16)o->context_animation == (u16)g_unk0096191c ||
+       (u16)o->context_animation == (u16)g_unk00961920 ||
+       (u16)o->context_animation == (u16)ClimbOverride) &&
+      ((Unk5e4790Anims *)o->p50)->slots[o->context_animation] != 0 &&
+      (speed =
+           AnimSpeedZ((struct CHARACTERMODEL_s *)o->p50, o->context_animation),
        speed = NuFabs(speed), speed != 0.0f)) {
     if (Cheat_IsOn(&g_unk00936f10[g_unk00960b04]) && o->b9dd == 5)
       speed = g_unk00961714 * speed;
   } else {
     speed = 0.5f;
   }
-  bit7 = (o->flags >> 7) & 1;
-  if (bit7 == 0 && g_unk00960494 != -1 && o->b9db == g_unk00960494 &&
-      o->b9dd == 5)
-    from = &o->pos958;
+  bit7 = (o->flags1fc >> 7) & 1;
+  if (bit7 == 0 && g_unk00960494 != -1 &&
+      o->character_context == g_unk00960494 && o->b9dd == 5)
+    from = &o->launch_origin;
   else
-    from = &o->pos;
-  o->vel.x = NuSinApprox(o->angle) * speed;
-  o->vel.y = 0.0f;
-  o->vel.z = NuCosApprox(o->angle) * speed;
-  if (!(o->info->f28 > 0.0f))
+    from = &o->collision_position;
+  o->target_velocity.x = NuSinApprox(o->movement_facing_angle) * speed;
+  o->target_velocity.y = 0.0f;
+  o->target_velocity.z = NuCosApprox(o->movement_facing_angle) * speed;
+  if (!(o->p112c->input_magnitude > 0.0f))
     return 1;
-  if (o->surf != 0 && o->b9dd == 5 && bit7 == 0) {
-    FUN_0065f200(*o->surf, from, &hit, &i0, &i1, 0, 0, 0);
-    NuVecSub(&d, &hit, &o->pos);
+  if (o->p1578 != 0 && o->b9dd == 5 && bit7 == 0) {
+    FUN_0065f200(*(Unk5e4790Hit **)o->p1578, from, &hit, &i0, &i1, 0, 0, 0);
+    NuVecSub(&d, &hit, &o->collision_position);
     NuVecScale(&d, &d, UNK005E4080_PULL);
-    NuVecAdd(&o->vel, &o->vel, &d);
-    NuVecSub(&f, &o->pos3a4, &o->pos958);
+    NuVecAdd(&o->target_velocity, &o->target_velocity, &d);
+    NuVecSub(&f, &o->movement_position, &o->launch_origin);
     NuVecNorm(&f, &f);
     NuVecScale(&f, &f, speed);
-    NuVecAdd(&o->vel, &o->vel, &f);
+    NuVecAdd(&o->target_velocity, &o->target_velocity, &f);
     return bit7 + 1;
   }
-  if (o->surf != 0 && (o->b9dd != 5 || bit7 == 0)) {
-    FUN_0065f200(*o->surf, from, &hit, &i0, &i1, 0, 0, 0);
-    NuVecSub(&d, &hit, &o->pos);
+  if (o->p1578 != 0 && (o->b9dd != 5 || bit7 == 0)) {
+    FUN_0065f200(*(Unk5e4790Hit **)o->p1578, from, &hit, &i0, &i1, 0, 0, 0);
+    NuVecSub(&d, &hit, &o->collision_position);
     NuVecScale(&d, &d, UNK005E4080_PULL);
-    NuVecAdd(&o->vel, &o->vel, &d);
-    verts = (*o->surf)->verts;
+    NuVecAdd(&o->target_velocity, &o->target_velocity, &d);
+    verts = (*(Unk5e4790Hit **)o->p1578)->verts;
     NuVecSub(&e, verts + i0, verts + i1);
-    pa = PushingTowardsAngle(input, (u16)(o->angle + 0x4000));
+    pa = PushingTowardsAngle(input, (u16)(o->movement_facing_angle + 0x4000));
     f32 push = NuSinApprox(input) * pa * speed;
-    o->vel.x = push + o->vel.x;
+    o->target_velocity.x = push + o->target_velocity.x;
     push = NuCosApprox(input) * pa * speed;
-    o->vel.z = push + o->vel.z;
-    o->vel.y = PushingTowardsAngle(input, o->angle) * speed + o->vel.y;
+    o->target_velocity.z = push + o->target_velocity.z;
+    o->target_velocity.y =
+        PushingTowardsAngle(input, o->movement_facing_angle) * speed +
+        o->target_velocity.y;
     return 1;
   }
-  if (o->surf != 0) {
-    FUN_0065f200(*o->surf, from, &hit, &i0, &i1, 0, 0, 0);
-    NuVecSub(&d, &hit, &o->pos);
+  if (o->p1578 != 0) {
+    FUN_0065f200(*(Unk5e4790Hit **)o->p1578, from, &hit, &i0, &i1, 0, 0, 0);
+    NuVecSub(&d, &hit, &o->collision_position);
     NuVecScale(&d, &d, UNK005E4080_PULL);
-    NuVecAdd(&o->vel, &o->vel, &d);
-    verts = (*o->surf)->verts;
+    NuVecAdd(&o->target_velocity, &o->target_velocity, &d);
+    verts = (*(Unk5e4790Hit **)o->p1578)->verts;
     NuVecSub(&e, verts + i0, verts + i1);
   }
   {
-    u16 dir = (u16)(o->angle + 0x4000);
+    u16 dir = (u16)(o->movement_facing_angle + 0x4000);
     pa = PushingTowardsAngle(input, dir);
-    o->vel.x = NuSinApprox(dir) * pa * speed + o->vel.x;
-    o->vel.z = NuCosApprox(dir) * pa * speed + o->vel.z;
-    o->vel.y = PushingTowardsAngle(input, o->angle) * speed + o->vel.y;
+    o->target_velocity.x = NuSinApprox(dir) * pa * speed + o->target_velocity.x;
+    o->target_velocity.z = NuCosApprox(dir) * pa * speed + o->target_velocity.z;
+    o->target_velocity.y =
+        PushingTowardsAngle(input, o->movement_facing_angle) * speed +
+        o->target_velocity.y;
   }
   return 1;
 }
@@ -1154,7 +1128,7 @@ void FUN_005e4500(GameObject_s *o) {
       Unk_AdjustVec_005e3730((char *)o, &o->v964);
       return;
     }
-    if (((ClimbInfo_s *)o->p112c)->f28 > 0.0f && g_unk0096190c != -1)
+    if (((GAMEPAD_s *)o->p112c)->input_magnitude > 0.0f && g_unk0096190c != -1)
       o->context_animation = g_unk0096190c;
     else
       o->context_animation = g_unk00961908;
@@ -1195,7 +1169,7 @@ i32 Unk_ClimbVelocity_005e4790(Unk5e4790Obj *o) {
   f32 speed;
   nuvec_s hit, d, e;
   i32 i0, i1;
-  if (o->info->f28 > 0.0f) {
+  if (o->info->input_magnitude > 0.0f) {
     if (g_unk0096190c == -1 ||
         (o->anim != g_unk00961914 && o->anim != g_unk00961918 &&
          o->anim != g_unk0096191c && o->anim != g_unk00961920 &&

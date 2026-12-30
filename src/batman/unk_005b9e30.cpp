@@ -3,6 +3,7 @@
 
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/timer_unk.h"
@@ -833,52 +834,6 @@ ADDGIZMOTYPE *Levers_RegisterGizmo(i32 type_id) {
 }
 
 // The GameObject_s fields Lever_MoveCode uses that gameobject_unk.h lacks.
-typedef struct LEVERUSER_s {
-  u8 pad0[8];
-  u8 anim_packet[1]; // 0x08
-  u8 pad9[0x50 - 9];
-  Unk_GameObject50 *model;      // 0x50
-  Unk_GameObject54 *model_data; // 0x54
-  u8 pad58[0x5a - 0x58];
-  i16 rot_y; // 0x5a
-  u8 pad5c[0x19c - 0x5c];
-  nuvec_s lower_pos; // 0x19c
-  u8 pad1a8[0x1dc - 0x1a8];
-  f32 radius; // 0x1dc
-  u8 pad1e0[0x1fc - 0x1e0];
-  u8 b1fc; // 0x1fc
-  u8 pad1fd[0x24d - 0x1fd];
-  i8 b24d; // 0x24d
-  u8 pad24e[0x988 - 0x24e];
-  f32 f988; // 0x988
-  f32 f98c; // 0x98c
-  u8 pad990[0x998 - 0x990];
-  f32 f998; // 0x998
-  u8 pad99c[0x9bc - 0x99c];
-  LEVER *lever; // 0x9bc
-  u8 pad9c0[0x9c4 - 0x9c0];
-  void *p9c4; // 0x9c4
-  u8 pad9c8[0x9d0 - 0x9c8];
-  i16 anim; // 0x9d0
-  u8 pad9d2[0x9db - 0x9d2];
-  char context; // 0x9db
-  u8 pad9dc[0x9e4 - 0x9dc];
-  u32 flags9e4; // 0x9e4
-  u8 pad9e8[0xb18 - 0x9e8];
-  NULISTHDR items; // 0xb18
-  u8 padb20[0xb64 - 0xb20];
-  void *pb64; // 0xb64
-  u8 padb68[0xb82 - 0xb68];
-  u8 bb82; // 0xb82
-  u8 padb83[0x112c - 0xb83];
-  GAMEPAD_s *pad; // 0x112c
-  u8 pad1130[0x1144 - 0x1130];
-  u8 *p1144; // 0x1144
-  u8 pad1148[0x1420 - 0x1148];
-  u8 b1420; // 0x1420
-  u8 pad1421[0x15b0 - 0x1421];
-  i16 character_id; // 0x15b0
-} LEVERUSER;
 
 // GLOBAL: LEGOBATMAN 0x00961a44
 extern i16 g_unk00961a44; // lever pull anim
@@ -901,73 +856,74 @@ void Hint_SetComplete(i32 hint);
 
 // FUNCTION: LEGOBATMAN 0x005bb620
 void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
-  LEVERUSER *obj = (LEVERUSER *)object;
+  GameObject_s *obj = object;
   f32 distance = 1000000000.0f;
-  if (obj->context == g_unk00960540) {
+  if (obj->character_context == g_unk00960540) {
     obj->f988 += FRAMETIME;
     if (obj->f988 > 1.0f)
       obj->f988 = 1.0f;
     i32 done = 0;
-    obj->f98c += FRAMETIME;
-    if (obj->f98c >= obj->f998) {
-      obj->context = -1;
-      if (obj->flags9e4 & 0x40)
+    obj->context_timer += FRAMETIME;
+    if (obj->context_timer >= obj->context_duration) {
+      obj->character_context = -1;
+      if (obj->context_variant_flags & 0x40)
         return;
     } else {
-      if (obj->flags9e4 & 0x40)
+      if (obj->context_variant_flags & 0x40)
         return;
-      if (((void **)obj->model->p0c)[obj->anim] != NULL) {
-        f32 end = AnimListFrame((CHARACTERMODEL_s *)obj->model, obj->anim, 0);
+      if (((void **)obj->p50->p0c)[obj->context_animation] != NULL) {
+        f32 end = AnimListFrame((CHARACTERMODEL_s *)obj->p50,
+                                obj->context_animation, 0);
         if (end > 0.0f) {
-          f32 *playing =
-              AnimPlaying((ANIMPACKET_s *)obj->anim_packet, obj->anim, 1, 0);
+          f32 *playing = AnimPlaying((ANIMPACKET_s *)obj->anim_packet,
+                                     obj->context_animation, 1, 0);
           if (playing != NULL && *playing >= end)
             done = 1;
         }
       }
       if (obj->lever != NULL) {
         if (obj->lever->s96 & 1) {
-          if (obj->p1144 == NULL || !(obj->p1144[0x14] & 1)) {
+          if (obj->p1144 == NULL || !(((u8 *)obj->p1144)[0x14] & 1)) {
             Lever_Reset(obj->lever);
-            obj->context = -1;
-            ObjHitObj(NULL, (GameObject_s *)obj, 1, 0, 0, 1);
+            obj->character_context = -1;
+            ObjHitObj(NULL, obj, 1, 0, 0, 1);
           }
         }
-      } else if (obj->f98c >= 0.25f) {
+      } else if (obj->context_timer >= 0.25f) {
         done = 1;
       }
       if (!done)
         return;
     }
-    if (obj->model_data->model_flags & 4)
+    if (obj->p54->model_flags & 4)
       obj->lever->baddie = 1;
-    else if (!(obj->model_data->model_flags & 0x200))
+    else if (!(obj->p54->model_flags & 0x200))
       obj->lever->goodie = 1;
     obj->lever->state |= 0x800;
-    obj->flags9e4 |= 0x40;
+    obj->context_variant_flags |= 0x40;
     return;
   }
   if (g_unk00961a44 == -1)
     return;
-  if (((void **)obj->model->p0c)[g_unk00961a44] == NULL)
+  if (((void **)obj->p50->p0c)[g_unk00961a44] == NULL)
     return;
-  if (obj->b24d == 0)
+  if (obj->ground_flags == 0)
     return;
-  if (obj->context == g_unk009605c0)
+  if (obj->character_context == g_unk009605c0)
     return;
-  if (!ObjLandReady((GameObject_s *)obj) &&
+  if (!ObjLandReady(obj) &&
       !NetCharMatches((struct NetCharView *)obj, g_unk00960540))
     return;
-  if (!(obj->b1fc & 0x80) && obj->b1420 != 10)
+  if (!(obj->b1fc & 0x80) && obj->use_action != 10)
     return;
-  if (!(obj->model_data->p24->flags148 & 0x80000000)) {
+  if (!(obj->p54->p24->flags148 & 0x80000000)) {
     NULISTLNK *head = NuListGetHead(&obj->items);
     if (head != NULL && ((u8 *)head)[0x26] == 2)
       return;
   }
   LEVER *lever;
   if (((i32 (*)(void *, i32))IsUnk0062bf50Clear)(obj, 0x1d)) {
-    lever = Lever_FindNearest(world, &obj->lower_pos, object, &distance);
+    lever = Lever_FindNearest(world, &obj->lower_position, object, &distance);
     if (lever != NULL) {
       f32 range = (obj->radius + 0.25f) * lever->f84;
       range = range * range;
@@ -975,33 +931,34 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
         FUN_0062c880((char *)obj, (i32)lever, 0x1d);
     }
   }
-  if (obj->b1420 != 10) {
+  if (obj->use_action != 10) {
     lever = NULL;
-    if (obj->pb64 != NULL && obj->bb82 == 0x1d)
+    if (obj->glow_object != NULL && obj->glow_kind == 0x1d)
       lever = (LEVER *)Unk0062c340_Func((struct Unk0062c340 *)obj);
   }
   if (NetCharMatches((struct NetCharView *)obj, g_unk00960540)) {
-    obj->f98c -= FRAMETIME;
-    if (obj->f98c <= 0.0f) {
-      obj->context = -1;
+    obj->context_timer -= FRAMETIME;
+    if (obj->context_timer <= 0.0f) {
+      obj->character_context = -1;
       obj->p9c4 = NULL;
     }
   }
   if (lever == NULL)
     return;
-  if (!(obj->pad->buttons_pressed & g_unk0095f730) &&
+  if (!(obj->p112c->buttons_pressed & g_unk0095f730) &&
       !NetCharMatches((struct NetCharView *)obj, g_unk00960540))
     return;
-  obj->context = g_unk00960540;
+  obj->character_context = g_unk00960540;
   obj->lever = lever;
-  obj->anim = g_unk00961a44;
-  obj->f98c = 0.0f;
+  obj->context_animation = g_unk00961a44;
+  obj->context_timer = 0.0f;
   obj->f988 = 0.0f;
-  obj->f998 = AnimDuration(obj->character_id, obj->anim, 0.0f, 0.0f, 1);
-  if (obj->f998 <= 0.0f)
-    obj->f998 = 1.0f;
-  obj->flags9e4 &= ~0x40;
-  obj->rot_y = obj->lever->rot_y;
+  obj->context_duration =
+      AnimDuration(obj->character_id, obj->context_animation, 0.0f, 0.0f, 1);
+  if (obj->context_duration <= 0.0f)
+    obj->context_duration = 1.0f;
+  obj->context_variant_flags &= ~0x40;
+  obj->movement_facing_angle = obj->lever->rot_y;
   obj->lever->state |= 1;
   obj->lever->pull = 0.0f;
   obj->lever->f7c = 0.0f;

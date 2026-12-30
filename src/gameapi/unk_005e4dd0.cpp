@@ -931,7 +931,8 @@ void Tubes_Update(void *world_ptr, void *unused, f32 dt) {
         object->v200.x = NuSinApprox(angle);
         object->v200.z = NuCosApprox(angle);
         object->context_target_position = &tube->position;
-        if (BitsObj005e57f0Test((BitsObj005e57f0 *)tube, object->b259) != 0 ||
+        if (BitsObj005e57f0Test((BitsObj005e57f0 *)tube, object->object_id) !=
+                0 ||
             object->contact_count == 0 || !(distance < 0.1224999949336052)) {
           continue;
         }
@@ -944,7 +945,7 @@ void Tubes_Update(void *world_ptr, void *unused, f32 dt) {
               -NuSinApprox(0x471c)) {
             GameAudio_PlaySfx(0x41, object_pos, GameAudio_GetPlrSfxBits(object),
                               0);
-            BitsObj005e57f0Set((BitsObj005e57f0 *)tube, object->b259);
+            BitsObj005e57f0Set((BitsObj005e57f0 *)tube, object->object_id);
           }
         }
       }

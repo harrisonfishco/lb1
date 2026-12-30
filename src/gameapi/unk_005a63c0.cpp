@@ -1726,7 +1726,7 @@ void FUN_005a8400(TechnoHoldWorld *world, GameObject_s *player) {
       }
     }
   }
-  if (player->queued_glow != NULL && player->queued_type == 0x20) {
+  if (player->glow_object != NULL && player->glow_kind == 0x20) {
     techno = (TECHNO_s *)FUN_0062c4c0((struct Unk0062c4c0Obj *)player);
     if (techno != NULL && (u8)player->ground_flags != 0 &&
         ObjLandReady((GameObject_s *)player)) {

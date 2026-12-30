@@ -3529,13 +3529,13 @@ extern i32 g_unk00ad10bc;
 extern f32 DEFAULT_MOVE_RANGE;
 extern f32 g_unk009c5ffc;
 extern u32 g_unk009623b4;
-struct AiAlertObj;
+struct GameObject_s;
 // GLOBAL: LEGOBATMAN 0x009c5ff8
-extern AiAlertObj *g_alertObjA;
+extern GameObject_s *g_alertObjA;
 extern f32 drop_back_in_timer;
-struct AiAlertObj;
+struct GameObject_s;
 // GLOBAL: LEGOBATMAN 0x009c6000
-extern AiAlertObj *g_alertObjB;
+extern GameObject_s *g_alertObjB;
 // GLOBAL: LEGOBATMAN 0x009c6004
 extern f32 g_alertTimerB;
 extern u32 g_unk00aca1f0;
@@ -4015,7 +4015,7 @@ void DeflectPart(PART_s *part, GameObject_s *object, f32 speed, f32 gravity,
   }
 }
 
-struct JObj;
+struct GameObject_s;
 struct nupad_s;
 void NewBuzz(nupad_s *pad, f32 duration, i32 a);
 
@@ -4124,7 +4124,7 @@ void PartCollide(PART_s *part, i32 threeDimensional) {
     if (context == 0x3b || context == 0x39 || context == 0x3c) {
       continue;
     }
-    if ((part->flags10c & 0x4000) != 0 && part->hostility == api->b259) {
+    if ((part->flags10c & 0x4000) != 0 && part->hostility == api->object_id) {
       continue;
     }
     if ((part->flags10c & 4) != 0 && (api->flags1fc & 0x80) == 0) {
@@ -4655,7 +4655,7 @@ i32 GetRandomCoinType(void);
 static i32 Unk_00434040(struct Unk434040Obj *obj);
 static i32 Unk_00432e50(void);
 i32 Unk_005d7750(GameObject_s *);
-i32 FUN_004b8610(JObj *);
+i32 FUN_004b8610(GameObject_s *);
 static void FUN_00432860(struct Unk00432860Obj *obj);
 void CreditsGetUnk004ab9e0(char *, i32 *);
 void FUN_004aba20(WORLDINFO_s *);
@@ -5421,7 +5421,7 @@ extern i32 g_unk009c34f8;
 extern i32 g_unk009c582c;
 // GLOBAL: LEGOBATMAN 0x009c5a18
 extern i16 *g_unk009c5a18[1];
-extern i32 (*g_unk009c5ff0)(struct AiAlertObj *);
+extern i32 (*g_unk009c5ff0)(struct GameObject_s *);
 // GLOBAL: LEGOBATMAN 0x009cb0ac
 extern i32 g_unk009cb0ac;
 // GLOBAL: LEGOBATMAN 0x009cb0b0
@@ -5655,8 +5655,8 @@ extern void *g_unk00ac738c;
 extern i32 g_unk00ac73a8;
 // GLOBAL: LEGOBATMAN 0x00ac73ac
 extern void *g_unk00ac73ac;
-struct MoveObj;
-extern i32 (*g_unk00ac73b0)(struct WORLDINFO_s *, struct MoveObj *);
+struct GameObject_s;
+extern i32 (*g_unk00ac73b0)(struct WORLDINFO_s *, struct GameObject_s *);
 // GLOBAL: LEGOBATMAN 0x00ac73b4
 extern i32 g_unk00ac73b4;
 // GLOBAL: LEGOBATMAN 0x00ac7444

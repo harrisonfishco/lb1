@@ -61,7 +61,8 @@ struct GAMEPAD_s { // size 0x60
       u16 allocated : 1;         // 0x5a:0 (GamePad_Allocate)
       u16 : 2;                   // 0x5a:1
       u16 waggle : 1;            // 0x5a:3 (GAMEPAD_WAGGLE)
-      u16 : 2;                   // 0x5a:4
+      u16 forced : 1;            // 0x5a:4, ForcePushed_MoveCode
+      u16 : 1;                   // 0x5a:5
       u16 magnitude_changed : 1; // 0x5a:6
       u16 : 9;                   // 0x5a:7
     };

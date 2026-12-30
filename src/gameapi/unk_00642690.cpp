@@ -1406,7 +1406,7 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
                            f32 scale, f32 scale_y, i32 flags, numtx_s *out);
 
 struct ANIMPACKET_s;
-struct JObj;
+struct GameObject_s;
 
 // GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728; // jump button
@@ -1444,8 +1444,8 @@ void GizmoBlowup_SetVisibility(GIZMOBLOWUP_s *blowup, i32 visible);
 
 i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
               i32 flags, i32 a, i32 b);
-JObj *ObjOpponent(JObj *object, f32 range, f32 extra_radius,
-                  i32 allow_untargeted, i32 mode, i32 player_filter);
+GameObject_s *ObjOpponent(GameObject_s *object, f32 range, f32 extra_radius,
+                          i32 allow_untargeted, i32 mode, i32 player_filter);
 f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                  f32 end_frame, i32 subtract_blend_out);
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
@@ -1887,12 +1887,12 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
               HAS_ANIM(object, LEGOACT_SUPERCARRY_BASH)) {
             g_unk009cb0d4 = 1;
             GameObject_s *target = (GameObject_s *)ObjOpponent(
-                (JObj *)object, 1.0f, PUNCHGAP, 1, 0, 1);
+                (GameObject_s *)object, 1.0f, PUNCHGAP, 1, 0, 1);
             object->force_target = target;
             if (target == 0) {
               g_unk009cb0d4 = 1;
               object->force_target = (GameObject_s *)ObjOpponent(
-                  (JObj *)object, 1.0f, PUNCHGAP, 1, 0, 2);
+                  (GameObject_s *)object, 1.0f, PUNCHGAP, 1, 0, 2);
             }
             if (object->force_target != 0) {
               object->context_phase = 5;

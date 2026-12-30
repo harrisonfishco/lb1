@@ -1265,7 +1265,7 @@ extern NUVEC4 g_unk00acb6f0[2];
 struct GameObject_s;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
-struct JObj;
+struct GameObject_s;
 
 // FUNCTION: LEGOBATMAN 0x004e8430
 static i32 SelectSubItem(char *shop, ShopListItem *items, i32 idx) {

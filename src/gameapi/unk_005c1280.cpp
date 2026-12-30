@@ -438,7 +438,7 @@ nuvec_s *Player_StartPos(GameObject_s *obj) {
   if (obj->b24c >= 0 && obj->b24c < 8) {
     index = obj->b24c;
   } else {
-    index = obj->b259;
+    index = obj->object_id;
   }
   index %= 8;
   return PlayerStart[index].pos != 0 ? PlayerStart[index].pos
@@ -589,14 +589,14 @@ void Player_ResetContexts(GameObject_s *object) {
   object->p112c->runtime_flags &= ~4;
   object->p112c->runtime_flags &= ~0x10;
   object->flags130c &= ~0x400;
-  object->i11bc = 0;
+  object->force_action_target = 0;
   object->i11b0 = 0;
   i32 r = qrand();
   object->f11f0 = 0.0f;
   object->quick_shoot_timer = 0.0f;
   object->f1208 = 0.0f;
   object->f11d0 = 0.0f;
-  object->b132b = r / 0x8000;
+  object->combo_style = r / 0x8000;
   object->f1228 = 0.0f;
   object->fall_animation_timer = 0.0f;
   object->s12fc = -1;

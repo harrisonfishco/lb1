@@ -1009,7 +1009,7 @@ void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 void Hint_SetComplete(i32 id);
 TIGHTROPE *FUN_00649c50(char *o, void *world, nuvec_s *pos);
 void FUN_005cf760(char *obj, i32 type, i32 sfx);
-i32 FUN_005cfe60(struct MoveObj *obj_, i32 action);
+i32 FUN_005cfe60(struct GameObject_s *obj_, i32 action);
 i32 FUN_005cfdc0(char *obj);
 void FUN_005cf890(char *obj, f32 y, i32 a);
 struct ANIMPACKET_s;
@@ -1104,7 +1104,7 @@ void FUN_0064b630(char *o, i32 jump) {
           TightRope_Release((GameObject_s *)o);
           *(u32 *)(o + 0x1310) |= 0x2000;
           if (!(g_unk009618d0 != -1 && *(i16 *)(o + 0x9d0) == g_unk009618d0) ||
-              FUN_005cfe60((struct MoveObj *)o, -1) == 0)
+              FUN_005cfe60((GameObject_s *)o, -1) == 0)
             FUN_005cfdc0(o);
           *(u32 *)(o + 0x1310) &= 0xffffdfff;
         }

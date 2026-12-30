@@ -887,7 +887,7 @@ i32 FUN_005f9ce0(Obj005f9ce0 *o, u16 a2, f32 a3, f32 a4, f32 a5) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005f9e70
-void FUN_005f9e70(struct JObj *object, f32 *vec) {
+void FUN_005f9e70(struct GameObject_s *object, f32 *vec) {
   char *obj = (char *)object;
   if (*(u8 *)(obj + 0x24d) != 0 && *(u8 *)(obj + 0x251) != 0xff &&
       (*(u32 *)(obj + 0x1414) & 0x2000) == 0) {

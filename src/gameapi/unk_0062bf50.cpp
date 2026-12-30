@@ -184,7 +184,7 @@ struct Unk0062bf60Obj {
 };
 
 // FUNCTION: LEGOBATMAN 0x0062bf60
-struct MoveGlowTarget *FUN_0062bf60(struct MoveObj *object) {
+struct MoveGlowTarget *FUN_0062bf60(struct GameObject_s *object) {
   Unk0062bf60Obj *o = (Unk0062bf60Obj *)object;
   GameObject_s *t = o->target;
   if (t != 0 && ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 1) {
@@ -612,7 +612,7 @@ static char *FUN_0062c5e0(char *obj) {
     switch (
         ((Unk_0062c5b0Entry *)g_unk0062c340Table)[*(u8 *)(obj + 0xb82)].v[0]) {
     case 1: {
-      char *t = (char *)FUN_0062bf60((struct MoveObj *)obj);
+      char *t = (char *)FUN_0062bf60((GameObject_s *)obj);
       if (t != 0)
         return t + 0x80;
       break;
@@ -719,7 +719,7 @@ int FUN_0062c810(Unk0062bf60Obj *o) {
   if (o->target != 0) {
     switch (((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0]) {
     case 1:
-      if (FUN_0062bf60((struct MoveObj *)o))
+      if (FUN_0062bf60((GameObject_s *)o))
         return 1;
       break;
     case 2:

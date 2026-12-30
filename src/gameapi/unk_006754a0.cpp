@@ -145,7 +145,7 @@ struct Unk6757a0Data {
   Unk6757a0Ctx *ctx;
 };
 // FUNCTION: LEGOBATMAN 0x006757a0
-void FUN_006757a0(struct JObj *object, NUVEC *out) {
+void FUN_006757a0(struct GameObject_s *object, NUVEC *out) {
   char *obj = (char *)object;
   NUVEC a;
   NUVEC b;

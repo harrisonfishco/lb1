@@ -359,7 +359,7 @@ void FUN_004b6540(GameObject_s *obj_, i32 flag) {
                 2.0f, 5.0f, 10.0f);
   if (flag == 0)
     return;
-  if (obj->ib68 != (i32)obj->queued_glow)
+  if (obj->glow_pending != obj->glow_object)
     return;
   Hint_SetComplete(g_unk00960e8c);
   if (FUN_004b6410((GameObject_s *)obj, (GameObject_s *)best_target, 1, 1) ==

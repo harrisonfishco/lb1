@@ -68,11 +68,11 @@ struct Unk415d00World {
 
 struct GameObject_s;
 struct MoveBolt;
-struct MoveObj;
+struct GameObject_s;
 struct TorpBolt;
 struct Unk004fdce0Bolt;
 void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *pos, int flag);
-u16 FUN_004cb3a0(MoveObj *object, nuvec_s *direction, MoveBolt *bolt);
+u16 FUN_004cb3a0(GameObject_s *object, nuvec_s *direction, MoveBolt *bolt);
 static i32 FUN_00415c60(char *object, i32 kind);
 static void FUN_00415c20(char *part);
 static void FUN_00415ef0(u8 *part);

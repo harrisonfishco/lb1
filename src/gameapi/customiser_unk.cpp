@@ -2201,7 +2201,7 @@ void FUN_006125f0(i32 list, void *buf, u32 buf_end, i32 mode) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00612960
-void FUN_00612960(struct KnObj *obj, i32 a, i32 b, f32 off) {
+void FUN_00612960(struct GameObject_s *obj, i32 a, i32 b, f32 off) {
   Obj00612960 *o = (Obj00612960 *)obj;
   i32 cat = *(i8 *)(*(i32 *)(o->pad54 + 0x24) + 0x217);
   Cv00612960 *cv = (Cv00612960 *)CustomiserMenu::g_obj00acad30.chars;

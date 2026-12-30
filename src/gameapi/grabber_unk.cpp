@@ -24,7 +24,6 @@ struct GRABBERSYS_s {
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
-#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
@@ -1997,7 +1996,7 @@ void Grabber_Update(GRVWorld *world) {
       continue;
     }
     if ((object->p54->p24->flags13c & 0x8000) == 0) {
-      mask |= (i32)((i64)1 << object->b259);
+      mask |= (i32)((i64)1 << object->object_id);
     } else {
       found = 1;
     }

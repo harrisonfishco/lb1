@@ -889,7 +889,7 @@ void ChemicalWorks_A_Update(WORLDINFO_s *world_) {
           hover->respawn_position = hover->position;
       hover->velocity = v000;
       InitSurfaceInfo(hover);
-      SetObjOnSurface((GameObject_s *)hover, 0);
+      SetObjOnSurface(hover, 0);
     }
   }
 }
@@ -1973,21 +1973,6 @@ typedef struct GIZAIMESSAGE_s GIZAIMESSAGE;
 
 typedef struct GIZAIMESSAGESYS_s GIZAIMESSAGESYS;
 
-typedef struct FLIGHTOBJ_s {
-  u8 pad0[0x80];
-  f32 v80[3]; // 0x80
-  u8 pad8c[0x1fc - 0x8c];
-  u32 flags1fc; // 0x1fc
-  u8 pad200[0x24d - 0x200];
-  i8 b24d; // 0x24d
-  u8 pad24e[0x15b0 - 0x24e];
-  i16 character_id; // 0x15b0
-  u8 pad15b2[0x15c7 - 0x15b2];
-  i8 current_hp; // 0x15c7
-  u8 pad15c8[0x1600 - 0x15c8];
-  i16 s1600; // 0x1600
-} FLIGHTOBJ;
-
 typedef struct FLIGHTEFFECTS_s {
   u8 pad0[0xa78];
   i32 smoke; // 0xa78
@@ -2141,12 +2126,12 @@ void Flight_Update(WORLDINFO *world) {
               FlightData.mad_turret[i]->value = 3.0f;
               e->turret->flags &= ~0x1000;
               if (FlightData.boss_chopper != NULL)
-                FlightData.boss_chopper->s1600 = g_unk00961c58;
+                FlightData.boss_chopper->bolt_type = g_unk00961c58;
             }
           } else {
             e->state = 2;
             if (FlightData.boss_chopper != NULL)
-              FlightData.boss_chopper->s1600 = g_unk00961c54;
+              FlightData.boss_chopper->bolt_type = g_unk00961c54;
             if (FlightData.ent[i ^ 1].blowup != NULL) {
               FlightData.ent[i ^ 1].blowup->flags |= 0x800000;
               if (FlightData.ent[i ^ 1].turret != NULL)
@@ -2216,10 +2201,10 @@ void Flight_C_Reset(WORLDINFO *world) {
       CheckGizAIMessage(gizaimessagesys, "MadTurret1", 0);
   FlightData.mad_turret[1] =
       CheckGizAIMessage(gizaimessagesys, "MadTurret2", 0);
-  FlightData.boss_chopper = (FLIGHTOBJ *)GetNamedGameObject(
+  FlightData.boss_chopper = (GameObject_s *)GetNamedGameObject(
       (AISYS_s *)world->ai_sys, "policeBossChopper");
   if (FlightData.boss_chopper != NULL)
-    FlightData.boss_chopper->s1600 = g_unk00961c54;
+    FlightData.boss_chopper->bolt_type = g_unk00961c54;
 }
 extern WORLDINFO_s *WORLD;
 void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
@@ -2234,11 +2219,12 @@ void Flight_C_Update(WORLDINFO *world) {
       FlightData.boss_chopper->current_hp <= 4) {
     AddVariableShotDebrisEffectTimed1(
         ((FLIGHTWORLD *)WORLD)->p138->effects->smoke,
-        (nuvec_s *)FlightData.boss_chopper->v80, 0x1e, FRAMETIME, 0, 0, 0);
+        &FlightData.boss_chopper->collision_position, 0x1e, FRAMETIME, 0, 0, 0);
     if (FlightData.boss_chopper->current_hp <= 2)
       AddVariableShotDebrisEffectTimed1(
           ((FLIGHTWORLD *)WORLD)->p138->effects->fire,
-          (nuvec_s *)FlightData.boss_chopper->v80, 0x1e, FRAMETIME, 0, 0, 0);
+          &FlightData.boss_chopper->collision_position, 0x1e, FRAMETIME, 0, 0,
+          0);
   }
 }
 
@@ -2254,8 +2240,8 @@ i32 TurnOnCraneDirtyHack() {
 extern i16 id_FAIRCRANE;
 
 // FUNCTION: LEGOBATMAN 0x005117d0
-i32 CraneDirtyHackCheck(FLIGHTOBJ *obj, FLIGHTOBJ *other) {
+i32 CraneDirtyHackCheck(GameObject_s *obj, GameObject_s *other) {
   if (obj != NULL && other != NULL && other->character_id == id_FAIRCRANE)
     return 1;
-  return obj->b24d;
+  return obj->ground_flags;
 }

@@ -661,7 +661,7 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
     } else {
       obj->context_timer -= FRAMETIME;
       obj->character_context = 0xff;
-      obj->queued_glow = 0;
+      obj->glow_object = 0;
       if (obj->context_phase == 5) {
         if (GameAnimSet_GetCompletionRatio(
                 (GAMEANIMSET_s *)((GAMEANIMSET *)((Tf590Obstacle *)
@@ -675,7 +675,7 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
     }
     if (obj->context_phase == 4) {
       Tf590Item *g = (Tf590Item *)obj->context_object;
-      obj->fb78 = g->f128 * g->fb4;
+      obj->glow_radius = g->f128 * g->fb4;
       FUN_0062c880((char *)obj, (i32)g, 0x25);
       if (done != 0) {
         obj->context_variant_flags |= 0x40;
@@ -687,7 +687,7 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
       }
     } else if (obj->context_phase == 5) {
       Tf590Obstacle *o = (Tf590Obstacle *)obj->context_object;
-      obj->fb78 = o->f6c * o->f6c;
+      obj->glow_radius = o->f6c * o->f6c;
       FUN_0062c880((char *)obj, (i32)o, 0x24);
       if ((u8)obj->character_context != 0xff) {
         GizObstacle_PlayForwards((GIZOBSTACLE_s *)obj->context_object);
@@ -715,26 +715,26 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
       obj->context_variant_flags &= ~0x40;
       obj->context_timer = 0.0f;
       obj->context_object = obstacle;
-      obj->queued_glow = obstacle;
-      obj->vb58 = obstacle->v28;
-      obj->fb78 = obstacle->f6c * obstacle->f6c;
+      obj->glow_object = obstacle;
+      obj->glow_position = obstacle->v28;
+      obj->glow_radius = obstacle->f6c * obstacle->f6c;
       return;
     }
     if (item != 0) {
       obj->context_variant_flags &= ~0x40;
       obj->context_timer = 0.0f;
       obj->context_object = item;
-      obj->queued_glow = item;
+      obj->glow_object = item;
       obj->context_phase = 4;
-      obj->queued_type = 4;
-      obj->vb58 = item->v58;
-      obj->fb78 = item->f128 * item->fb4;
+      obj->glow_kind = 4;
+      obj->glow_position = item->v58;
+      obj->glow_radius = item->f128 * item->fb4;
       return;
     }
     obj->context_variant_flags |= 0x40;
     obj->character_context = 0xff;
-    obj->queued_glow = 0;
-    memset(&obj->vb58, 0, 0x2c);
+    obj->glow_object = 0;
+    memset(&obj->glow_position, 0, 0x2c);
     NewRumble(obj->p112c->pad, 0.7f, 0);
     GameCam_Judder(GameCam, 1.25f, 3,
                    &((Tf590Obstacle *)obj->context_object)->v28);
@@ -771,7 +771,7 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
       return;
     }
     FUN_0062c880((char *)obj, (i32)item, 0x25);
-    if (obj->queued_glow != 0 && obj->queued_type == 0x25) {
+    if (obj->glow_object != 0 && obj->glow_kind == 0x25) {
       near_item = (Tf590Item *)FUN_0062bff0((Unk0062bff0Obj *)obj);
     }
     if (near_item != item) {
@@ -811,7 +811,7 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
     return;
   }
   FUN_0062c880((char *)obj, (i32)obstacle, 0x24);
-  if (obj->queued_glow != 0 && obj->queued_type == 0x24) {
+  if (obj->glow_object != 0 && obj->glow_kind == 0x24) {
     near_obstacle = (Tf590Obstacle *)FUN_0062c070((Unk0062c070Obj *)obj);
     obstacle->f98 |= 1;
   }
