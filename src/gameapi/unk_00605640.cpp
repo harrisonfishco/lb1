@@ -1339,10 +1339,10 @@ void FUN_0062c880(char *obj, i32 item, i32 flag);
 Unk0062c1d0Target *FUN_0062c1d0(Unk0062c1d0Obj *o);
 V5f1620 *FUN_005f1620(V5f1620 *ref, f32 range, f32 extra, V5f1620 *only);
 Unk0062c0f0Target *FUN_0062c0f0(Unk0062c0f0Obj *o);
-BlowupTarget_s *GizmoBlowUpOpponent(GameObject_s *game_object, f32 range,
-                                    f32 extra_radius, f32 minimum_radius,
-                                    i32 mode, i32 mask, i32 value, i32 require,
-                                    i32 exclude, i32 no_sa8, i32 only);
+GIZMOBLOWUP_s *GizmoBlowUpOpponent(GameObject_s *game_object, f32 range,
+                                   f32 extra_radius, f32 minimum_radius,
+                                   i32 mode, i32 mask, i32 value, i32 require,
+                                   i32 exclude, i32 no_sa8, i32 only);
 Unk0062bff0Target *FUN_0062bff0(Unk0062bff0Obj *o);
 i32 FUN_00644560(char *obj, i32 flag);
 GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position,
@@ -1691,9 +1691,9 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
           WHIP(object)->p50->animations[g_unk00961a10] != 0) {
         if (((i32 (*)(Unk0062bf50 *, i32))IsUnk0062bf50Clear)(
                 (Unk0062bf50 *)object, 0x10)) {
-          blowup = (WhipBlowup *)GizmoBlowUpOpponent(
-              object, 2.0f, 1.0f, 0.24f, 5, 0, 0, 4, 0x42, 0,
-              (i32)((BlowupTarget_s *)0));
+          blowup = (WhipBlowup *)GizmoBlowUpOpponent(object, 2.0f, 1.0f, 0.24f,
+                                                     5, 0, 0, 4, 0x42, 0,
+                                                     (i32)((GIZMOBLOWUP_s *)0));
           if (blowup != NULL) {
             FUN_0062c880((char *)object, (i32)blowup, 0x10);
             g_unk00aca6b4 = (i32)blowup;
@@ -1705,7 +1705,7 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
           if (blowup != NULL) {
             blowup = (WhipBlowup *)GizmoBlowUpOpponent(
                 object, 2.0f, 1.0f, 0.24f, 5, 0, 0, 4, 0x42, 0,
-                (i32)((BlowupTarget_s *)blowup));
+                (i32)((GIZMOBLOWUP_s *)blowup));
             if (blowup != NULL) {
               kind = 5;
             }
@@ -1717,9 +1717,9 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
           FUN_00644560((char *)object, 0)) {
         if (((i32 (*)(Unk0062bf50 *, i32))IsUnk0062bf50Clear)(
                 (Unk0062bf50 *)object, 0x11)) {
-          blowup = (WhipBlowup *)GizmoBlowUpOpponent(
-              object, 2.0f, 1.0f, 0.24f, 5, 0, 0, 1, 0x42, 0,
-              (i32)((BlowupTarget_s *)0));
+          blowup = (WhipBlowup *)GizmoBlowUpOpponent(object, 2.0f, 1.0f, 0.24f,
+                                                     5, 0, 0, 1, 0x42, 0,
+                                                     (i32)((GIZMOBLOWUP_s *)0));
           if (blowup != NULL) {
             FUN_0062c880((char *)object, (i32)blowup, 0x11);
             g_unk00aca6b4 = (i32)blowup;
@@ -1731,7 +1731,7 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
           if (blowup != NULL) {
             blowup = (WhipBlowup *)GizmoBlowUpOpponent(
                 object, 2.0f, 1.0f, 0.24f, 5, 0, 0, 1, 0x42, 0,
-                (i32)((BlowupTarget_s *)blowup));
+                (i32)((GIZMOBLOWUP_s *)blowup));
             if (blowup != NULL) {
               kind = 6;
             }
@@ -1823,7 +1823,7 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
                   (Unk0062bf50 *)object, 0x17)) {
             WhipBlowup *near_blowup = (WhipBlowup *)GizmoBlowUpOpponent(
                 object, 2.0f, 0.34f, 0.0f, 5, 0x18080, 0, 0, 0x42, 0,
-                (i32)((BlowupTarget_s *)0));
+                (i32)((GIZMOBLOWUP_s *)0));
             if (near_blowup != NULL) {
               FUN_0062c880((char *)object, (i32)near_blowup, 0x17);
             }
@@ -1834,7 +1834,7 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
             if (near_blowup != NULL) {
               blowup = (WhipBlowup *)GizmoBlowUpOpponent(
                   object, 2.0f, 0.34f, 0.0f, 5, 0x18080, 0, 0, 0x42, 0,
-                  (i32)((BlowupTarget_s *)near_blowup));
+                  (i32)((GIZMOBLOWUP_s *)near_blowup));
               if (blowup != NULL) {
                 kind = (blowup->kind_flags & 1)   ? 6
                        : (blowup->kind_flags & 4) ? 5
@@ -1849,7 +1849,7 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
                   (Unk0062bf50 *)object, 0x18)) {
             WhipBlowup *near_blowup = (WhipBlowup *)GizmoBlowUpOpponent(
                 object, 2.0f, 1.0f, 0.24f, 5, 0x18080, 0, 0, 0x42, 0,
-                (i32)((BlowupTarget_s *)0));
+                (i32)((GIZMOBLOWUP_s *)0));
             if (near_blowup != NULL) {
               FUN_0062c880((char *)object, (i32)near_blowup, 0x18);
             }
@@ -1860,7 +1860,7 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
             if (near_blowup != NULL) {
               blowup = (WhipBlowup *)GizmoBlowUpOpponent(
                   object, 2.0f, 1.0f, 0.24f, 5, 0x18080, 0, 0, 0x42, 0,
-                  (i32)((BlowupTarget_s *)near_blowup));
+                  (i32)((GIZMOBLOWUP_s *)near_blowup));
               if (blowup != NULL) {
                 if (blowup->kind_flags & 1) {
                   kind = 6;
@@ -1880,7 +1880,7 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
                   (Unk0062bf50 *)object, 0x19)) {
             WhipBlowup *near_blowup = (WhipBlowup *)GizmoBlowUpOpponent(
                 object, 2.0f, 1.8f, 0.75f, 5, 0x18080, 0, 0, 0x42, 1,
-                (i32)((BlowupTarget_s *)0));
+                (i32)((GIZMOBLOWUP_s *)0));
             if (near_blowup != NULL) {
               FUN_0062c880((char *)object, (i32)near_blowup, 0x19);
             }
@@ -1891,7 +1891,7 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
             if (near_blowup != NULL) {
               blowup = (WhipBlowup *)GizmoBlowUpOpponent(
                   object, 2.0f, 1.8f, 0.75f, 5, 0x18080, 0, 0, 0x42, 1,
-                  (i32)((BlowupTarget_s *)near_blowup));
+                  (i32)((GIZMOBLOWUP_s *)near_blowup));
               if (blowup != NULL && !(blowup->kind_flags & 5)) {
                 kind = 2;
                 WHIP(object)->movement_facing_angle =

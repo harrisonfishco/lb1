@@ -22,6 +22,7 @@
 #include "gizmo_unk.h"
 #include "gizmoblowup_unk.h"
 #include "gizmoblowuptype_unk.h"
+#include "playeritem_unk.h"
 #include "timer_unk.h"
 #include <string.h>
 struct bolt_s;
@@ -176,20 +177,11 @@ u32 RemapAllTypeFlagsToBlowupFlags(u32 flags) {
   return result;
 }
 
-struct Unk5d87d0Vec {
-  i32 x;
-  i32 y;
-  i32 z;
-};
-struct PLAYERITEMTYPE_s {
-  char pad0[0x100];
-  Unk5d87d0Vec v100;
-};
 PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 
 struct Unk5d87d0Type {
   char pad0[0x30];
-  Unk5d87d0Vec v30;
+  nuhspecial_s special; // 0x30
   char pad3c[0xdc - 0x3c];
   char name[0x20];
   char pad_fc[0x102 - 0xfc];
@@ -225,15 +217,15 @@ void InitPredefinedBlowupTypes(WORLDINFO_s *world) {
         if (n >= 0x40)
           break;
         for (j = 0; j < world->gizmo_blowup_extra_types; j++) {
-          if (NuStrICmp(types[j].name, (const char *)item) == 0) {
+          if (NuStrICmp(types[j].name, item->name) == 0) {
             types[j].b106 = n;
-            types[j].v30 = item->v100;
+            types[j].special = item->special;
             goto next;
           }
         }
         t->b106 = n;
-        t->v30 = item->v100;
-        NuStrNCpy(t->name, (const char *)item, 0x20);
+        t->special = item->special;
+        NuStrNCpy(t->name, item->name, 0x20);
         t++;
         world->gizmo_blowup_extra_types++;
       next:
@@ -1504,7 +1496,7 @@ typedef struct BlowupOpponentObj_s {
   i16 platform2; // 0x15b8
 } BlowupOpponentObj;
 
-struct BlowupTarget_s;
+struct GIZMOBLOWUP_s;
 // GLOBAL: LEGOBATMAN 0x009618e0
 extern i16 g_unk009618e0;
 
@@ -2462,10 +2454,10 @@ void FUN_005dcfe0(WORLDINFO_s *world) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005dd240
-BlowupTarget_s *GizmoBlowUpOpponent(GameObject_s *game_object, f32 range,
-                                    f32 extra_radius, f32 minimum_radius,
-                                    i32 mode, i32 mask, i32 value, i32 require,
-                                    i32 exclude, i32 no_sa8, i32 only) {
+GIZMOBLOWUP_s *GizmoBlowUpOpponent(GameObject_s *game_object, f32 range,
+                                   f32 extra_radius, f32 minimum_radius,
+                                   i32 mode, i32 mask, i32 value, i32 require,
+                                   i32 exclude, i32 no_sa8, i32 only) {
   GIZMOBLOWUP_s *blowup = WORLD->gizmo_blowups;
   GIZMOBLOWUP_s *nearest;
   f32 nearest_distance;
@@ -2564,7 +2556,7 @@ BlowupTarget_s *GizmoBlowUpOpponent(GameObject_s *game_object, f32 range,
     }
   }
   g_unk00ac7384 = nearest_distance;
-  return (BlowupTarget_s *)nearest;
+  return (GIZMOBLOWUP_s *)nearest;
 }
 
 // from saga-pc legoapi/gizmoblowups.cpp (GizmoBlowUp_Hit)

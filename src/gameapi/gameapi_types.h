@@ -130,16 +130,6 @@ typedef struct HINTSYS { // size 0x1c
   f32 alpha;             // 0x18
 } HINTSYS;
 
-struct PLAYERITEM_s {
-  NULISTLNK link;
-  PLAYERITEMTYPE_s *type;
-  nuvec_s pos;
-  u8 pad_0x18[0xd];
-  u8 flags25;
-  u8 pad_0x26[0x1];
-  u8 flags;
-};
-
 typedef struct PLAYERSTARTENTRY_s {
   nuvec_s *pos;
   u8 pad_0x4[0x8];

@@ -23,6 +23,7 @@
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
 #include "gamepads_unk.h"
+#include "gizmoblowup_unk.h"
 #include "playeritems_unk.h"
 #include "timer_unk.h"
 #include <stddef.h>
@@ -39,9 +40,9 @@
 struct JObj *ObjOpponent(struct JObj *object, f32 range, f32 extra_radius,
                          i32 allow_untargeted, i32 mode, i32 player_filter);
 struct GameObject_s;
-BlowupTarget_s *GizmoBlowUpOpponent(GameObject_s *obj, f32 range,
-                                    f32 extra_radius, f32 c, i32 type, i32 e,
-                                    i32 f, i32 g, i32 h, i32 i, i32 j);
+GIZMOBLOWUP_s *GizmoBlowUpOpponent(GameObject_s *obj, f32 range,
+                                   f32 extra_radius, f32 c, i32 type, i32 e,
+                                   i32 f, i32 g, i32 h, i32 i, i32 j);
 // FUNCTION: LEGOBATMAN 0x00639330
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x006393d0
@@ -990,11 +991,11 @@ nuvec_s *FUN_0063a750(GameObject_s *attacker, GameObject_s *target, f32 unused,
       }
     }
   } else {
-    BlowupTarget_s *blowup = attacker->blowup_target;
-    if (blowup != NULL && !(blowup->status & 1) && (blowup->status & 0x4000) &&
-        (blowup->status & 0x800000) &&
-        !(attacker->collision_max.y < blowup->min_y) &&
-        !(attacker->collision_min.y > blowup->max_y)) {
+    GIZMOBLOWUP_s *blowup = attacker->blowup_target;
+    if (blowup != NULL && !(blowup->flags & 1) && (blowup->flags & 0x4000) &&
+        (blowup->flags & 0x800000) &&
+        !(attacker->collision_max.y < blowup->bounds_min.y) &&
+        !(attacker->collision_min.y > blowup->bounds_max.y)) {
       AlertSurroundingCreatures((GameObject_s *)attacker,
                                 &attacker->collision_position, 1);
       hit_position = &attacker->blowup_target->mid_position;

@@ -1302,10 +1302,10 @@ void PlayerItems_Consume(struct JObj *object, u8 amount);
 JObj *ObjOpponent(JObj *object, f32 range, f32 extra_radius,
                   i32 allow_untargeted, i32 mode, i32 player_filter);
 JObj *FUN_004c0630(JObj *object, f32 range, i32 arc);
-BlowupTarget_s *GizmoBlowUpOpponent(GameObject_s *game_object, f32 range,
-                                    f32 extra_radius, f32 minimum_radius,
-                                    i32 mode, i32 mask, i32 value, i32 require,
-                                    i32 exclude, i32 no_sa8, i32 only);
+GIZMOBLOWUP_s *GizmoBlowUpOpponent(GameObject_s *game_object, f32 range,
+                                   f32 extra_radius, f32 minimum_radius,
+                                   i32 mode, i32 mask, i32 value, i32 require,
+                                   i32 exclude, i32 no_sa8, i32 only);
 u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 i32 RotDiff(u16 current, u16 target);
 // GLOBAL: LEGOBATMAN 0x00965618
@@ -4758,7 +4758,7 @@ void StartBallooning(GameObject_s *object, i32 movement_state) {
   object->f988 = 1000000000.0f;
   object->big_jump_animation = DefinedLocators_FindIX("right_backpack");
   object->big_jump_animation =
-      object->p54->p24->b1dc[object->big_jump_animation];
+      object->p54->p24->defined_locators[object->big_jump_animation];
   object->context_duration = 1.0f;
   object->context_phase = 1;
   if (WORLD->lev_objs[0xd7].active) {
