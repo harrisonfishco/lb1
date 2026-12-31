@@ -1490,23 +1490,18 @@ extern "C" i32 NewPlatPickupInst(void *object, i32 type);
 extern "C" i16 NewPlatInst(void *object, i32 instance);
 extern "C" void PlatInstRotate(i32 id, i32 rotate);
 
-typedef struct UNK005EE030_s {
-  u8 pad0[0xf8];
-  i16 pickup_type; // 0xf8
-} UNK005EE030;
-
-u8 *PlayerItemType_FindFromSpecial(nuhspecial_s *special);
+PLAYERITEMTYPE_s *PlayerItemType_FindFromSpecial(nuhspecial_s *special);
 
 i32 GizBlowup_InitSingleTerrain(GIZMOBLOWUP_s *blowup) {
   if (blowup != NULL && (!blowup->blown_up || blowup->sa8 != 0) &&
       (blowup->draw_flags & 4)) {
     if (blowup->platform_id == -1) {
       i32 instance = NuSpecialGetInstanceix(&blowup->type->animated_special);
-      UNK005EE030 *info = (UNK005EE030 *)PlayerItemType_FindFromSpecial(
-          &blowup->type->animated_special);
+      PLAYERITEMTYPE_s *info =
+          PlayerItemType_FindFromSpecial(&blowup->type->animated_special);
       if (info != NULL) {
-        if (blowup->type->b106 != -1 && info->pickup_type != -1)
-          blowup->platform_id = NewPlatPickupInst(blowup, info->pickup_type);
+        if (blowup->type->b106 != -1 && info->terrain_id != -1)
+          blowup->platform_id = NewPlatPickupInst(blowup, info->terrain_id);
       } else if ((blowup->draw_flags & 0x20000000) &&
                  !(blowup->draw_flags & 0x800000)) {
         blowup->platform_id = NewPlatInst(blowup, instance);

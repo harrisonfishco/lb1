@@ -881,8 +881,7 @@ void FUN_005aabb0(WORLDINFO_s *world) {
   GRAPPLE_s *e = world->grapples;
   if (e != 0) {
     for (i32 i = 0; i < world->grapple_count; i++) {
-      u16 f = *(u16 *)((char *)e + 0x1e);
-      if ((f & 4) && (f & 1) && (f & 2)) {
+      if (e->disabled && e->active && e->visible) {
         GameObject_s *pair[2];
         if (FindTwoGameObjects(pair, e, 0, 0) > 0) {
           FUN_005aa350(pair[0], pair[1]);

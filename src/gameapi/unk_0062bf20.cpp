@@ -8,11 +8,14 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "area_unk.h"
 #include "emptystring_unk.h"
 #include "fadesys_unk.h"
 #include "gameapi_types.h"
 #include "gamemsg_unk.h"
 #include "gameobject_unk.h"
+#include "gizmoblowup_unk.h"
+#include "gizmoblowuptype_unk.h"
 #include "playeritem_unk.h"
 #include "shadowmtl_unk.h"
 #include "timer_unk.h"
@@ -620,19 +623,19 @@ static int FUN_0062c660(int target, int idx, GameObject_s *obj) {
   case 1:
     if (t == 0)
       return 1;
-    p = (nuvec_s *)(t + 0x80);
+    p = &((GameObject_s *)t)->collision_position;
     break;
   case 2:
     if (t == 0)
       return 1;
-    if (*(u8 *)(t + 0x123) & 1)
+    if (((GIZMOBLOWUP_s *)t)->b122_8)
       return 1;
-    plat = *(i16 *)(t + 0x10e);
-    p = (nuvec_s *)(t + 0x58);
+    plat = ((GIZMOBLOWUP_s *)t)->platform_id;
+    p = &((GIZMOBLOWUP_s *)t)->mid_position;
     {
-      char *item = *(char **)(t + 0xb0);
+      GIZMOBLOWUPTYPE_s *item = ((GIZMOBLOWUP_s *)t)->type;
       if (item != 0) {
-        u8 ix = *(u8 *)(item + 0x106);
+        u8 ix = item->b106;
         if (ix != 0xff) {
           PLAYERITEMTYPE_s *type = PlayerItemType_FindFromIx((i8)ix);
           if (type != 0 && (type->flags & 0x80))
@@ -649,7 +652,7 @@ static int FUN_0062c660(int target, int idx, GameObject_s *obj) {
   case 4:
     if (t == 0)
       return 1;
-    p = (nuvec_s *)(t + 0x30);
+    p = &((PART_s *)t)->position;
     break;
   default:
     return 1;
@@ -877,8 +880,7 @@ void FUN_0062c8b0(GameObject_s *arg) {
         if (o->f24c == 0 || o->f24c == 1) {
           GAMEMESSAGE_s *m = AddGameMessage(
               "X", (nuvec_s *)pos,
-              (WORLD->area != 0 ? *(f32 *)((char *)WORLD->area + 0xb8)
-                                : AreaPickupScale) *
+              (WORLD->area != 0 ? WORLD->area->icon_scale : AreaPickupScale) *
                   g_unk0095fc94,
               0, 0.0f, 0xff, 0xbf, 0, 0x10c7, 0.0f);
           if (m != 0) {

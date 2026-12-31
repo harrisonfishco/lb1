@@ -5,8 +5,10 @@
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/climb_unk.h"
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gameobject1144_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
+#include "../gameapi/grapple_unk.h"
 #include "../gameapi/vtxtc1_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -983,10 +985,9 @@ static i32 FUN_00413cf0(void *self, void *unused, void *p3) {
   f32 d1, d2;
   if (t == 0x46 || t == 0x6b || t == 0x6c) {
     GameObjectSetCanUse(go, go->context_object, 1, 0x32, 0.0f);
-    if (NuSpecialExistsFn(
-            (nuhspecial_s *)(((char *)go->context_object) + 0x17c)) != 0) {
+    if (NuSpecialExistsFn(&go->grapple->display_special) != 0) {
       p = go->previous_path_target;
-      c = (char *)go + 0x80;
+      c = (char *)&go->collision_position;
       if (NuFabs(p->position.y - n->position.y) >
           p->radius_squared + n->radius_squared) {
         d1 = NuVecDistSqr((nuvec_s *)c, &p->position, 0);
@@ -1380,21 +1381,18 @@ void BuildObjectStateFlags(GameObject_s *obj) {
   CHARACTERDATA *s = obj->p54;
   CHARACTERMODEL_s *d = obj->p50;
   obj->capabilities = s->ai_path_capabilities | 0x22000040;
-  if ((*(i32 *)((char *)((void *)d->animations) + (0x220))) != 0 &&
-      (*(i32 *)((char *)((void *)d->animations) + (0x224))) != 0) {
+  if (d->animations[136] != 0 && d->animations[137] != 0) {
     if (s->game_character->flags13c & 0x80000)
       obj->capabilities |= 0x40000;
     else
       obj->capabilities |= 0x80000;
   }
-  void *c = ((void *)d->animations);
-  if ((*(i32 *)((char *)(c) + (0x228))) != 0 &&
-      (*(i32 *)((char *)(c) + (0x22c))) != 0 &&
-      (*(i32 *)((char *)(c) + (0x230))) != 0)
+  void **c = d->animations;
+  if (c[138] != 0 && c[139] != 0 && c[140] != 0)
     obj->capabilities |= 0x400000;
-  if ((*(i32 *)((char *)((void *)d->animations) + (0x338))) != 0)
+  if (d->animations[206] != 0)
     obj->capabilities |= 0x100000;
-  if ((*(i32 *)((char *)((void *)d->animations) + (0x18))) != 0)
+  if (d->animations[6] != 0)
     obj->capabilities |= 1;
   if (s->game_character->flags13c & 0x400000)
     obj->capabilities |= 0x20;
@@ -1402,7 +1400,7 @@ void BuildObjectStateFlags(GameObject_s *obj) {
     obj->capabilities |= 2;
   SUIT_s *p = obj->p1144;
   if (p != 0)
-    obj->capabilities |= (*(u32 *)((char *)((void *)p) + (0x44)));
+    obj->capabilities |= p->character_flags;
   if (s->game_character->flags144 & 0x40000)
     obj->capabilities |= 4;
   u32 f = obj->flags1f8;

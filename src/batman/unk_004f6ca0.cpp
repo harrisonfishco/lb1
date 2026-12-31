@@ -2,6 +2,7 @@
 // emitted between 0x4f6c80 and 0x4f7530 (before LoadPerm2).
 
 #include "../gameapi/apiobject_load.h"
+#include "../gameapi/area_unk.h"
 #include "../gameapi/bolttype_unk.h"
 #include "../gameapi/characterdata_unk.h"
 #include "../gameapi/cheats_unk.h"
@@ -1972,22 +1973,19 @@ const char *LightFlickerOverlay::GetClassNameA() const {
 }
 
 i32 LightFlickerOverlay::Unk004f74d0() const {
-  if (WORLD != 0 && WORLD->area != 0 &&
-      (*(u8 *)((char *)WORLD->area + 0x7c) & 0x40))
+  if (WORLD != 0 && WORLD->area != 0 && (*(u8 *)&WORLD->area->flags & 0x40))
     return 1;
   return 0;
 }
 
 i32 LightFlickerOverlay::ShouldUpdate() const {
-  if (WORLD != 0 && WORLD->area != 0 &&
-      (*(u8 *)((char *)WORLD->area + 0x7c) & 0x40))
+  if (WORLD != 0 && WORLD->area != 0 && (*(u8 *)&WORLD->area->flags & 0x40))
     return 1;
   return 0;
 }
 
 i32 LightFlickerOverlay::IsVisible() const {
-  if (WORLD != 0 && WORLD->area != 0 &&
-      (*(u8 *)((char *)WORLD->area + 0x7c) & 0x40))
+  if (WORLD != 0 && WORLD->area != 0 && (*(u8 *)&WORLD->area->flags & 0x40))
     return 1;
   return 0;
 }

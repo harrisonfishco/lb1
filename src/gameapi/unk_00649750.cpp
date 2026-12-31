@@ -10,6 +10,7 @@
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
+#include "gamepads_unk.h"
 #include "gizmo_unk.h"
 #include "vtxtc1_unk.h"
 // The rest of this TU is the Mac's TightRope file (TightRopes_Load ..
@@ -705,7 +706,7 @@ extern const f32 g_unk00851120;
 // non-input (auto-walk) variant that releases the rope when blocked.
 static i32 FUN_0064aea0(GameObject_s *o, i32 flag) {
   i32 ret = 1;
-  if ((!(*(f32 *)((char *)o->p112c + 0x28) > 0.0f) && !o->tightrope->steep) ||
+  if ((!(o->p112c->input_magnitude > 0.0f) && !o->tightrope->steep) ||
       (g_unk00960a7c != -1 && o->context_animation == g_unk00960a7c)) {
     if (flag == 0 && !o->tightrope->steep) {
       o->context_animation = g_unk00960a80;
@@ -811,7 +812,7 @@ static i32 FUN_0064b1c0(GameObject_s *o, WORLDINFO_s *world, i32 check) {
   nuvec_s pos;
   TIGHTROPE *rope = FUN_00649c20(o, world, &pos);
   if (rope != 0) {
-    if (check && (*(u8 *)((char *)o + 0x1313) & 1))
+    if (check && (((u8 *)&o->flags1310)[3] & 1))
       return 0;
     o->character_context = (u8)g_unk0095f4ec;
     o->tightrope = rope;
@@ -1035,8 +1036,7 @@ void FUN_0064b600(GameObject_s *o, i32 jump) {
         if (pl) {
           f32 frame = AnimListFrame(o->p50, o->context_animation, 0);
           GAMEPAD_s *pad = o->p112c;
-          if (frame >= 1.0f && *pl >= frame &&
-              *(f32 *)((char *)pad + 0x28) > 0.0f &&
+          if (frame >= 1.0f && *pl >= frame && pad->input_magnitude > 0.0f &&
               NuFabs(PushingTowardsAngle(GamePad_InputAngle(o, o->p112c),
                                          o->tightrope->angle)) >
                   NuCosApprox((i32)(g_unk00965a80 << 16) / 360)) {
@@ -1075,7 +1075,7 @@ i32 qrand(void);
 i32 FUN_0064bfa0(GameObject_s *o) {
   nuvec_s a;
   if ((o->p54->game_character->flags13c & 0x80000) == 0 &&
-      (*(u8 *)((char *)o->context_object + 0x5e) & 4) == 0) {
+      !o->tightrope->steep) {
     a = o->upper_position;
   } else {
     a = o->lower_position;

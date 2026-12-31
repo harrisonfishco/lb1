@@ -26,6 +26,7 @@
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
 #include "gamepads_unk.h"
+#include "levelprogress_unk.h"
 #include "streamstate_unk.h"
 #include "unk_006410c0.h"
 
@@ -1442,10 +1443,11 @@ static i32 CutScenePlayOncePrivate(WORLDINFO_s *world, CUTINFO *cut) {
     if (world->level_progress != NULL) {
       u32 bit = 1 << index;
       if (index != -1 && (cut->end_flags & 1) != 0 &&
-          (*(u32 *)((char *)world->level_progress + 0x2824) & bit) != 0) {
+          (((LEVELPROGRESS_s *)world->level_progress)->cutscenes_seen & bit) !=
+              0) {
         return 1;
       }
-      *(u32 *)((char *)world->level_progress + 0x2824) |= bit;
+      ((LEVELPROGRESS_s *)world->level_progress)->cutscenes_seen |= bit;
     }
   }
   return 0;
@@ -1587,7 +1589,7 @@ struct GIZMOSYS_s;
 void GizmoSysDraw(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time);
 extern f32 FRAMETIME;
 
-extern char *g_unkaca56c;
+extern AREADATA_s *g_unkaca56c;
 extern LEVELDATA_s *CREDITS_LDATA;
 i32 FUN_00648e10(u8 mask, i32 *total);
 
@@ -1650,9 +1652,9 @@ void CutScene_ResetCharacters(instnugcutscene_s *instance) {
 static char *FUN_0061b770(WORLDINFO_s *obj) {
   AREADATA_s *p = obj->area;
   i32 total;
-  if ((char *)p != g_unkaca56c && (p->flags & 0x4000) && g_unkaca56c != NULL &&
+  if (p != g_unkaca56c && (p->flags & 0x4000) && g_unkaca56c != NULL &&
       FUN_00648e10(1, &total) == total) {
-    return LDataList[*(i16 *)(g_unkaca56c + 0x60)].dir;
+    return LDataList[g_unkaca56c->levels[0]].dir;
   }
   return (char *)CREDITS_LDATA;
 }
@@ -3141,7 +3143,7 @@ void CutScenes_Reset(WORLDINFO_s *world) {
   if (world->cutscene_sys != NULL && g_unk009c4a58 != 0 &&
       ((world->current_level->flags & 0xe0) != 0 ||
        world->level_progress == NULL ||
-       (*(u8 *)((char *)world->level_progress + 0x2800) & 2) == 0)) {
+       (((LEVELPROGRESS_s *)world->level_progress)->flags & 2) == 0)) {
     CUTINFO *cut = NULL;
     CUTSYS *system = world->cutscene_sys;
     if (CutScenePlayer != NULL) {
@@ -3433,8 +3435,7 @@ held:
         PrevLevelData = BatcaveLevelE;
       }
     } else if (world->area != NULL &&
-               ((world->area->flags & 2) != 0 ||
-                world->area == (AREADATA *)g_unkaca56c)) {
+               ((world->area->flags & 2) != 0 || world->area == g_unkaca56c)) {
       NewLData = (LEVELDATA *)FUN_0061b770(world);
     } else if (PrevLevelData != NULL &&
                (world->area == NULL || (world->area->flags & 0x40) == 0)) {
@@ -3504,9 +3505,8 @@ held:
         FUN_0060f0d0(BatcaveLevelA, -1, -1, 1);
         RenderHubFromCutscenePlayer = 1;
         grab = 1;
-      } else if (world->area != NULL &&
-                 ((world->area->flags & 2) != 0 ||
-                  world->area == (AREADATA *)g_unkaca56c)) {
+      } else if (world->area != NULL && ((world->area->flags & 2) != 0 ||
+                                         world->area == g_unkaca56c)) {
         if (SuperStory != 0) {
           NewLData = STATUS_LDATA;
         } else {

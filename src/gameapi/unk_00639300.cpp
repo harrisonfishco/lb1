@@ -738,12 +738,12 @@ void FUN_0063a660(GameObject_s *obj_) {
   }
 }
 
-void FUN_0063a6c0(char *obj) {
-  if (g_unk0095f480 != -1 && *(i8 *)(obj + 0x9db) == g_unk0095f480) {
-    if (*(f32 *)(obj + 0x98c) > 0.0f) {
-      *(f32 *)(obj + 0x98c) = *(f32 *)(obj + 0x98c) - FRAMETIME;
-    } else if ((*(u32 *)(*(char **)(obj + 0x112c) + 4) & g_unk0095e72c) == 0) {
-      *(i8 *)(obj + 0x9db) = -1;
+void FUN_0063a6c0(GameObject_s *obj) {
+  if (g_unk0095f480 != -1 && obj->character_context == g_unk0095f480) {
+    if (obj->context_timer > 0.0f) {
+      obj->context_timer = obj->context_timer - FRAMETIME;
+    } else if ((obj->p112c->buttons_held & g_unk0095e72c) == 0) {
+      obj->character_context = -1;
     }
   }
 }
@@ -904,7 +904,7 @@ i32 FUN_0063aca0(GameObject_s *obj, i32 idx, Unk5e75d0Ent *ents, i32 n,
   return CollectMatching((Unk5e75d0Obj *)obj->p50, ents, n, 0x10, out, max);
 }
 
-void FUN_0063ad40(GameObject_s *obj, char *target, i32 idx) {
+void FUN_0063ad40(GameObject_s *obj, GIZMOBLOWUP_s *target, i32 idx) {
   f32 local[3];
   f32 zero = 0.0f;
   i32 has = ((i32 *)obj->p50->animations)[idx] != 0;
@@ -919,8 +919,8 @@ void FUN_0063ad40(GameObject_s *obj, char *target, i32 idx) {
         }
       }
       obj->movement_facing_angle =
-          (i16)NuAtan2D(*(f32 *)(target + 0x58) - obj->position.x,
-                        *(f32 *)(target + 0x60) - obj->position.z);
+          (i16)NuAtan2D(target->mid_position.x - obj->position.x,
+                        target->mid_position.z - obj->position.z);
       GizmoBlowUp_Hit(obj, (nuvec_s *)local, 1, obj->radius * 2.0f,
                       &obj->collision_min, &obj->collision_max, 0, 4, 0);
     }
