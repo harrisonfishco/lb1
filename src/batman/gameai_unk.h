@@ -44,40 +44,44 @@ typedef struct AICONDITIONENTRY_s {
   void *init_fn; // 0x8
 } AICONDITIONENTRY;
 
-struct Ai447fb0PathSys {
-  u8 count;
-  u8 pad1[3];
-  void **paths; // 0x4
-};
+struct instnugcutscene_s;
+struct GIZBUILDIT_s;
+struct GIZDIG_s;
+struct GIZMO_s;
+struct GIZMOBLOWUP_s;
+struct FLOWBOX;
+struct GIZFORCE_s;
+struct GIZOBSTACLE_s;
+struct ZIPUP_s;
+struct GRAPPLE_s;
 
-struct Ai447fb0Ai {
-  u8 pad0[0x21c];
-  Ai447fb0PathSys *path_sys; // 0x21c
-  u8 pad220[0x16a0 - 0x220];
-  nugscn_s *scene; // 0x16a0 (only read through the 0x16a0 offset)
-};
-
-struct Ai447fb0System {
-  u8 pad0[8];
-  NULISTHDR available; // 0x8
-  NULISTHDR active;    // 0x10
-};
-
-struct Ai447fb0Controller {
-  NULISTLNK links;  // 0x0
-  void *connection; // 0x8
-  union {
-    void *target; // 0xc
-    f32 xz_range;
-    nuhspecial_s special;
-    i32 fake_animation_id;
+// Opens and closes a path connection by the state of what blocks it. The
+// name is from saga-pc legoapi/ai/core/gameai.h.
+typedef struct ai_control_slot_s { // size 0xa8
+  NULISTLNK links;                 // 0x00
+  struct AIPATHCNX_s *connection;  // 0x08
+  union {                          // 0x0c, by target_type
+    void *target;
+    nuhspecial_s special;               // 0
+    struct instnugcutscene_s *cutscene; // 1
+    struct GIZBUILDIT_s *buildit;       // 2
+    struct GIZMO_s *gizmo;              // 3
+    struct GIZMOBLOWUP_s *blowup;       // 4
+    i32 fake_animation_id;              // 5
+    struct FLOWBOX *flowbox;            // 6
+    struct GIZFORCE_s *force;           // 7
+    struct GIZOBSTACLE_s *obstacle;     // 8
+    struct ZIPUP_s *zipup;              // 9
+    struct GRAPPLE_s *grapple;          // 10
+    struct GIZDIG_s *dig;               // 11
+    f32 xz_range;                       // 12
   };
-  i32 gizmo_output; // 0x18
-  u32 on_flags;     // 0x1c
-  u32 off_flags;    // 0x20
-  u8 pad24[0xa4 - 0x24];
-  u8 target_type; // 0xa4
-  u8 path_index;  // 0xa5
+  i32 gizmo_output;  // 0x18
+  u32 on_flags;      // 0x1c
+  u32 off_flags;     // 0x20
+  i32 on_frames[32]; // 0x24, a bit per frame of the animation
+  u8 target_type;    // 0xa4
+  u8 path_index;     // 0xa5
   union {
     struct {
       u16 direction : 1; // 0xa6
@@ -85,6 +89,13 @@ struct Ai447fb0Controller {
     };
     u16 flags_word; // 0xa6
   };
-};
+} AI_CONTROL_SLOT;
+
+typedef struct ai_control_system_s { // size 0x18
+  i32 capacity;                      // 0x00
+  AI_CONTROL_SLOT *controllers;      // 0x04
+  NULISTHDR available;               // 0x08
+  NULISTHDR active;                  // 0x10
+} AI_CONTROL_SYSTEM;
 
 // WORLDINFO_s+0x2c00 entry.

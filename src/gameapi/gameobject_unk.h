@@ -662,7 +662,8 @@ struct GameObject_s {
   u16 lean_angle_132e;  // 0x132e
   i8 blade_states[4];   // 0x1330
   i8 blade;             // 0x1334
-  u8 pad1335[0x133c - 0x1335];
+  u8 pad1335[0x1338 - 0x1335];
+  f32 f1338;                            // 0x1338
   f32 seek_scale133c;                   // 0x133c
   f32 turn_seek;                        // 0x1340
   struct Unk5d7ee0Node *streaks1344[2]; // 0x1344

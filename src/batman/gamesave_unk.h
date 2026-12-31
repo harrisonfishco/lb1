@@ -7,6 +7,16 @@
 #include "../nu2api/nucore/common.h"
 #include "optionssave_unk.h"
 
+// The parts and the name of a character made in the customiser.
+struct CUSTOMISERSLOT_s { // size 0x3c
+  u16 pieces[12];         // 0x00, by category
+  char name[0x20];        // 0x18
+  u8 use_saved_name;      // 0x38
+  u8 b39;
+  u8 b3a; // 0x3a
+  u8 b3b;
+};
+
 struct SC_LEVELSAVE { // size 0x54, the minikits picked up in a level
   char minikit_names[10][8];
   u8 minikit_count; // 0x50
@@ -64,7 +74,7 @@ struct GAMESAVE_s { // size 0x7e18
   u8 b7be1;                       // 0x7be1
   u8 pad7be2[2];                  // 0x7be2
   f32 game_time;                  // 0x7be4
-  u8 customiser[2][0x3c];         // 0x7be8
+  CUSTOMISERSLOT_s customiser[2]; // 0x7be8
   MISSIONSAVE_s missions;         // 0x7c60
   u8 characters[0x7e0c - 0x7cc4]; // 0x7cc4, per character: 1 seen, 2 bought
   u8 longest_combo;               // 0x7e0c

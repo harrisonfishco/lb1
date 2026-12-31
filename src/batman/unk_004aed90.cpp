@@ -152,7 +152,6 @@ struct menu_s;
 struct GAMECAMERA_s;
 struct NUCAMERA;
 struct Ai446990Sys;
-struct Ai447fb0System;
 struct Unk5a08a0Obj;
 struct MusicOptions005a0af0;
 struct NuWVec;
@@ -239,7 +238,7 @@ f32 FUN_00431b90(ADAPTIVEDIFFICULTY *c);
 void SockSlotsFixup(WORLDINFO_s *owner);
 extern "C" void TerrainPlatformOldUpdate(void);
 void ProcessGizFlow(struct GIZFLOW *system, f32 delta_time);
-void FUN_00448540(Ai447fb0System *system);
+void FUN_00448540(struct ai_control_system_s *system);
 void NuGScnUpdate(void *scene, f32 delta);
 struct GAMEANIMSYS_s;
 void GameAnimSys_Update(GAMEANIMSYS_s *system);
@@ -530,7 +529,7 @@ static __declspec(noinline) void NuMainUpdateFrame(WORLDINFO_s *world,
       ProcessGizFlow(world->giz_flow, FRAMETIME);
     }
     if (world->ai_path_cnx_control_sys != 0) {
-      FUN_00448540((Ai447fb0System *)world->ai_path_cnx_control_sys);
+      FUN_00448540(world->ai_path_cnx_control_sys);
     }
     if (world->current_gscn != 0) {
       NuGScnUpdate(world->current_gscn, FRAMETIME * 60.0f);

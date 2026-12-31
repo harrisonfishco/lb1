@@ -13,17 +13,26 @@
 #include "../gameapi/area_unk.h"
 #include "../gameapi/bolttype_unk.h"
 #include "../gameapi/climb_unk.h"
+#include "../gameapi/cutscene/cutload_unk.h"
+#include "../gameapi/gameanim_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
+#include "../gameapi/gizbuildit_unk.h"
+#include "../gameapi/gizdig_unk.h"
+#include "../gameapi/gizflow_unk.h"
+#include "../gameapi/gizforce_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/gizmoblowup_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
+#include "../gameapi/grapple_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../gameapi/unk_006410f0.h"
+#include "../gameapi/zipup_unk.h"
 #include "../nu2api/gamelib/socksys_unk.h"
+#include "../nu2api/nu3d/nugscn_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/nucore/numem.h"
@@ -3565,15 +3574,7 @@ struct NuListLnkView;
 extern "C" void NuListAppend(NuListHdrView *list, NuListLnkView *node);
 extern "C" void NuListRemove(NuListHdrView *list, NuListLnkView *node);
 
-struct Unk447f30View {
-  i32 capacity;                    // 0x0
-  Ai447fb0Controller *controllers; // 0x4
-  NULISTHDR available;             // 0x8
-  NULISTHDR active;                // 0x10
-};
-
-void AIPathCnxControlSysReset(struct ai_control_system_s *sys) {
-  Unk447f30View *system = (Unk447f30View *)sys;
+void AIPathCnxControlSysReset(struct ai_control_system_s *system) {
   i32 index;
   if (system == NULL) {
     return;
@@ -3581,7 +3582,7 @@ void AIPathCnxControlSysReset(struct ai_control_system_s *sys) {
   memset(&system->available, 0, sizeof(system->available));
   memset(&system->active, 0, sizeof(system->active));
   memset(system->controllers, 0,
-         (u32)system->capacity * sizeof(Ai447fb0Controller));
+         (u32)system->capacity * sizeof(AI_CONTROL_SLOT));
   for (index = 0; index < system->capacity; ++index) {
     NuListAppend((NuListHdrView *)&system->available.head,
                  (NuListLnkView *)&system->controllers[index]);
@@ -3603,12 +3604,12 @@ extern i32 blowup_gizmotype_id;
 extern i32 zipup_gizmotype_id;
 extern i32 grapple_gizmotype_id;
 
-Ai447fb0Controller *FUN_00447fb0(Ai447fb0System *system, Ai447fb0Ai *ai,
-                                 AIPATH_s *path, char *from, char *to,
-                                 i32 target_type, char *target_name,
-                                 i32 fake_animation_id, i32 gizmo_output) {
+AI_CONTROL_SLOT *FUN_00447fb0(AI_CONTROL_SYSTEM *system, AISYS_s *ai,
+                              AIPATH_s *path, char *from, char *to,
+                              i32 target_type, char *target_name,
+                              i32 fake_animation_id, i32 gizmo_output) {
   nuhspecial_s special;
-  Ai447fb0Controller *controller = NULL;
+  AI_CONTROL_SLOT *controller = NULL;
   void *target = NULL;
   AIPATHCNX_s *connection;
   GIZMO_s *gizmo;
@@ -3617,7 +3618,7 @@ Ai447fb0Controller *FUN_00447fb0(Ai447fb0System *system, Ai447fb0Ai *ai,
 
   memset(&special, 0, sizeof(special));
   if (system != NULL && from != NULL && to != NULL) {
-    connection = AIPAthFindPathCnx((AISYS_s *)ai, path, from, to, &direction);
+    connection = AIPAthFindPathCnx(ai, path, from, to, &direction);
     if (connection != NULL) {
       switch (target_type) {
       case 0:
@@ -3686,19 +3687,19 @@ Ai447fb0Controller *FUN_00447fb0(Ai447fb0System *system, Ai447fb0Ai *ai,
     }
     if (target != NULL || NuSpecialExistsFn(&special) != 0 ||
         target_type == 5 || target_type == 12) {
-      controller = (Ai447fb0Controller *)NuListGetHead(&system->available);
+      controller = (AI_CONTROL_SLOT *)NuListGetHead(&system->available);
       if (controller != NULL) {
         NuListRemove((NuListHdrView *)&system->available.head,
                      (NuListLnkView *)controller);
         NuListAppend((NuListHdrView *)&system->active.head,
                      (NuListLnkView *)controller);
-        for (index = 0; index < ai->path_sys->count; ++index) {
-          if (ai->path_sys->paths[index] == (void *)path) {
+        for (index = 0; index < ai->path_sys->path_count; ++index) {
+          if (ai->path_sys->paths[index] == path) {
             controller->path_index = index;
             break;
           }
         }
-        controller->connection = (void *)connection;
+        controller->connection = connection;
         controller->direction = direction;
         controller->gizmo_output = gizmo_output;
         if (target != NULL) {
@@ -3715,26 +3716,21 @@ Ai447fb0Controller *FUN_00447fb0(Ai447fb0System *system, Ai447fb0Ai *ai,
   return controller;
 }
 
-void FUN_00448390(char *owner, Ai447fb0Controller *node) {
-  if (owner != NULL && node != NULL) {
-    NuListRemove((NuListHdrView *)(owner + 0x10), (NuListLnkView *)node);
-    memset(node, 0, 0xa8);
-    NuListAppend((NuListHdrView *)(owner + 8), (NuListLnkView *)node);
+void FUN_00448390(AI_CONTROL_SYSTEM *system, AI_CONTROL_SLOT *node) {
+  if (system != NULL && node != NULL) {
+    NuListRemove((NuListHdrView *)&system->active, (NuListLnkView *)node);
+    memset(node, 0, sizeof(*node));
+    NuListAppend((NuListHdrView *)&system->available, (NuListLnkView *)node);
   }
 }
 
-struct Unk4483e0Special {
-  u8 pad0[0x54];
-  void **anims;
-  void *p58;
-};
 struct nuhspecial_s;
 struct nuinstanim_s;
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special);
 extern "C" float NuAnimEndFrameOld(void *animation_data);
 extern float g_unk009c5b50[1];
 
-void FUN_004483e0(Ai447fb0Controller *o, i32 first, i32 last) {
+void FUN_004483e0(AI_CONTROL_SLOT *o, i32 first, i32 last) {
   if (o == NULL) {
     return;
   }
@@ -3752,10 +3748,10 @@ void FUN_004483e0(Ai447fb0Controller *o, i32 first, i32 last) {
   case 10:
     break;
   case 0: {
-    Unk4483e0Special **sp = (Unk4483e0Special **)&o->fake_animation_id;
-    nuinstanim_s *anim = NuSpecialGetInstAnim((nuhspecial_s *)sp);
+    nuhspecial_s *sp = &o->special;
+    nuinstanim_s *anim = NuSpecialGetInstAnim(sp);
     if (anim != NULL) {
-      void *data = (*sp)->anims[anim->anim_ix];
+      void *data = sp->scene->instance_animation_data[anim->anim_ix];
       if (data != NULL) {
         n = (i32)NuAnimEndFrameOld(data);
         if (n > 0x400) {
@@ -3766,7 +3762,7 @@ void FUN_004483e0(Ai447fb0Controller *o, i32 first, i32 last) {
     break;
   }
   case 1:
-    n = (i32) * (float *)((char *)((Unk4483e0Special *)o->target)->p58 + 8);
+    n = (i32)o->cutscene->scene->duration;
     if (n > 0x400) {
       n = 0x400;
     }
@@ -3796,50 +3792,10 @@ void FUN_004483e0(Ai447fb0Controller *o, i32 first, i32 last) {
   }
   last--;
   for (i32 i = first - 1; i <= last; i++) {
-    ((u32 *)((char *)o + 0x24))[i / 32] |= 1 << (i % 32);
+    ((u32 *)o->on_frames)[i / 32] |= 1 << (i % 32);
   }
 }
 
-struct Ai448540Connection {
-  u32 traversal_flags[2]; // 0x0
-  u8 pad8[0x16 - 8];
-  u8 open; // 0x16
-  u8 pad17[0x1c - 0x17];
-  f32 level; // 0x1c
-};
-struct Ai448540Controller {
-  NULISTLNK links;                // 0x0
-  Ai448540Connection *connection; // 0x8
-  union {
-    void *target; // 0xc
-    u8 *target_bytes;
-    Unk4483e0Special *special;
-    i32 fake_animation_id;
-    f32 level;
-  };
-  u8 pad10[0x18 - 0x10];
-  i32 gizmo_output;  // 0x18
-  u32 on_flags;      // 0x1c
-  u32 off_flags;     // 0x20
-  i32 on_frames[32]; // 0x24
-  u8 target_type;    // 0xa4
-  u8 path_index;     // 0xa5
-  u16 flags_word;    // 0xa6
-};
-struct Ai448540Scene {
-  u8 pad0[8];
-  f32 duration; // 0x8
-};
-struct Ai448540Cutscene {
-  u8 pad0[0x58];
-  Ai448540Scene *scene; // 0x58
-  u8 pad5c[0x90 - 0x5c];
-  f32 current_frame; // 0x90
-};
-struct Ai448540Obstacle {
-  u8 pad0[0x34];
-  i32 *anim_set; // 0x34, state at 0x18
-};
 struct GIZMOSYS_s;
 struct GIZMO_s;
 i32 GizmoGetOutput(GIZMOSYS_s *sys, GIZMO_s *gizmo, i32 output, i32 a);
@@ -3849,32 +3805,33 @@ extern float g_unk009c5fe0[1];
 
 // Updates which path connections the controllers have opened (saga-pc
 // AIPathCnxControlSysUpdate).
-void FUN_00448540(Ai447fb0System *system) {
-  Ai448540Controller *controller;
+void FUN_00448540(AI_CONTROL_SYSTEM *system) {
+  AI_CONTROL_SLOT *controller;
   i32 end;
   i32 frame;
   nuinstanim_s *animation;
-  Ai448540Cutscene *cut;
+  instnugcutscene_s *cut;
   i32 active;
   u16 flags;
   if (system == NULL) {
     return;
   }
-  controller = (Ai448540Controller *)NuListGetHead(&system->active);
+  controller = (AI_CONTROL_SLOT *)NuListGetHead(&system->active);
   while (controller != NULL) {
     controller->flags_word &= (u16)~0x20u;
     active = 1;
     switch (controller->target_type) {
     case 0: {
       if ((controller->flags_word & 4) != 0 &&
-          NuSpecialGetVisibilityFn((nuhspecial_s *)&controller->level) == 0) {
+          NuSpecialGetVisibilityFn(&controller->special) == 0) {
         active = 0;
         break;
       }
-      Unk4483e0Special **sp = &controller->special;
-      animation = NuSpecialGetInstAnim((nuhspecial_s *)sp);
-      if (animation != NULL && (*sp)->anims[animation->anim_ix] != NULL) {
-        void *data = (*sp)->anims[animation->anim_ix];
+      nuhspecial_s *sp = &controller->special;
+      animation = NuSpecialGetInstAnim(sp);
+      if (animation != NULL &&
+          sp->scene->instance_animation_data[animation->anim_ix] != NULL) {
+        void *data = sp->scene->instance_animation_data[animation->anim_ix];
         end = (i32)NuAnimEndFrameOld(data);
         if (end > 1024) {
           end = 1024;
@@ -3893,7 +3850,7 @@ void FUN_00448540(Ai447fb0System *system) {
       break;
     }
     case 1:
-      cut = (Ai448540Cutscene *)controller->target;
+      cut = controller->cutscene;
       end = (i32)cut->scene->duration;
       if (end > 1024) {
         end = 1024;
@@ -3908,36 +3865,36 @@ void FUN_00448540(Ai447fb0System *system) {
       active = controller->on_frames[frame / 32] & (1 << (frame % 32));
       break;
     case 2:
-      if (controller->target_bytes[0x71] != 2) {
+      if (controller->buildit->build_state != 2) {
         active = 0;
       }
       break;
     case 11:
-      if (*(u16 *)(controller->target_bytes + 0x70) != 1) {
+      if (controller->dig->u70 != 1) {
         active = 0;
       }
       break;
     case 3:
-      if (GizmoGetOutput(WORLD->gizmo_sys, (GIZMO_s *)controller->target,
+      if (GizmoGetOutput(WORLD->gizmo_sys, controller->gizmo,
                          controller->gizmo_output, 1) == 0) {
         active = 0;
       }
       break;
     case 4:
-      if ((controller->target_bytes[0xa8] & 8) != 0) {
-        if ((*(u32 *)(controller->target_bytes + 0xa0) & 0x20000000) != 0) {
+      if (((u8)controller->blowup->sa8 & 8) != 0) {
+        if ((controller->blowup->flags & 0x20000000) != 0) {
           active = 0;
         } else {
           active = 1;
         }
-      } else if ((controller->target_bytes[0xa0] & 1) != 0) {
+      } else if ((controller->blowup->output_flags & 1) != 0) {
         active = 0;
       } else {
         active = 1;
       }
       break;
     case 6:
-      if ((controller->target_bytes[0xa] & 2) == 0) {
+      if (controller->flowbox->finished == 0) {
         active = 0;
       }
       break;
@@ -3956,31 +3913,30 @@ void FUN_00448540(Ai447fb0System *system) {
       active = controller->on_frames[frame / 32] & (1 << (frame % 32));
       break;
     case 7:
-      if (GizForce_Complete((GIZFORCE_s *)controller->target) == 0) {
+      if (GizForce_Complete(controller->force) == 0) {
         active = 0;
       }
       break;
     case 8:
-      if (((Ai448540Obstacle *)controller->target)->anim_set[6] != 2) {
+      if (controller->obstacle->parts->state != 2) {
         active = 0;
       }
       break;
     case 9: {
-      u16 zipup_flags = *(u16 *)(controller->target_bytes + 0xe8);
-      if ((zipup_flags & 0x40) == 0 || (zipup_flags & 0x80) == 0) {
+      if (!controller->zipup->active || !controller->zipup->visible) {
         active = 0;
       }
       break;
     }
     case 10: {
-      u16 state = *(u16 *)(controller->target_bytes + 0x1e);
-      if ((state & 1) == 0 || (state & 2) == 0) {
+      if (!controller->grapple->active || !controller->grapple->visible) {
         active = 0;
       }
       break;
     }
     case 12:
-      if (!(controller->connection->level < controller->level)) {
+      if (!(controller->connection->horizontal_distance <
+            controller->xz_range)) {
         active = 0;
       }
       break;
@@ -4015,8 +3971,8 @@ void FUN_00448540(Ai447fb0System *system) {
             controller->off_flags;
       }
     }
-    controller = (Ai448540Controller *)NuListGetNext(&system->active,
-                                                     &controller->links);
+    controller =
+        (AI_CONTROL_SLOT *)NuListGetNext(&system->active, &controller->links);
   }
 }
 
@@ -4395,20 +4351,7 @@ GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle,
 }
 
 // TCS layout, from saga-pc nu2api/nucore/nulist.h
-typedef struct ai_control_slot_s { // size 0xa8
-  NULISTLNK links;                 // 0x00
-  u8 unknown_08[0xa0];             // 0x08
-} AI_CONTROL_SLOT;
-
-// TCS layout, from saga-pc legoapi/ai/core/gameai.h
-typedef struct ai_control_system_s { // size 0x18
-  i32 capacity;                      // 0x00
-  AI_CONTROL_SLOT *controllers;      // 0x04
-  NULISTHDR available;               // 0x08
-  NULISTHDR active;                  // 0x10
-} AI_CONTROL_SYSTEM;
-
-void AIPathCnxControlSysReset(struct ai_control_system_s *sys);
+void AIPathCnxControlSysReset(struct ai_control_system_s *system);
 
 extern GameObject_s *player;
 
@@ -4437,7 +4380,7 @@ void AIScriptProcessorInit(AISYS_s *sys, AIPACKET_s *ai,
 void LevelScriptReStoreProgress(WORLDINFO_s *world,
                                 LEVELSCRIPTPROCESS_s *process);
 static void AiApplyMask(AISYS_s *sys);
-void AIPathCnxControlSysReset(struct ai_control_system_s *sys);
+void AIPathCnxControlSysReset(struct ai_control_system_s *system);
 void AIPathCnxHelperSysReset(WORLDINFO_s *ctx, struct Unk5e2130Buf *b);
 void InitAICreatures(AISYS_s *sys);
 void ResetAICreatures(AISYS_s *sys);
@@ -5491,8 +5434,7 @@ void GameAISysReset(AISYS_s *system) {
   }
 
   AiApplyMask(system);
-  AIPathCnxControlSysReset(
-      (ai_control_system_s *)WORLD->ai_path_cnx_control_sys);
+  AIPathCnxControlSysReset(WORLD->ai_path_cnx_control_sys);
   AIPathCnxHelperSysReset(WORLD,
                           (struct Unk5e2130Buf *)WORLD->ai_path_cnx_helper_sys);
   InitAICreatures(system);
@@ -5595,7 +5537,8 @@ i32 FUN_0044c150(GameObject_s *object, AIPATHNODE_s *node, i32 tightrope,
 static void Unk_0044c550(void);
 
 // from saga-pc legogame/gameai.cpp
-void *AIPathCnxControlSysCreate(VARIPTR *buffer, VARIPTR *end, i32 count) {
+ai_control_system_s *AIPathCnxControlSysCreate(VARIPTR *buffer, VARIPTR *end,
+                                               i32 count) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
     Unk_0044c550();

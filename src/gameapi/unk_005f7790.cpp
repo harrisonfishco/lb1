@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../batman/worldinfo_type_unk.h"
+#include "../nu2api/nu3d/nuhgobj_unk.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -544,8 +545,7 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
     if (rp->specials == 0) {
       continue;
     }
-    for (i32 joint = 0; joint < *(i32 *)((char *)obj->model->hierarchy + 0x168);
-         joint++) {
+    for (i32 joint = 0; joint < obj->model->hierarchy->joint_count; joint++) {
       if (rp->specials[joint] == 0) {
         continue;
       }

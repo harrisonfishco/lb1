@@ -23,6 +23,7 @@
 #include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nu3d/nucamera.h"
 #include "../nu2api/nu3d/nugscn_unk.h"
+#include "../nu2api/nu3d/nuhgobj_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/nucore/numem.h"
@@ -1995,7 +1996,7 @@ static void LoadAreaData_DrawAreaVillain(AREADATA_s *area, i32 fading,
       NuMtxRotateY(&mtx, yrot);
       NuMtxRotateZ(&mtx, 0);
       NuMtxTranslate(&mtx, &pos);
-      *(u8 *)((char *)g_unk009ca968->hierarchy + 0x1a0) = 1;
+      g_unk009ca968->hierarchy->suppress_shadow_points = 1;
       MakeLayerList = (i32)g_unk009ca970->make_layer_list;
       layers = g_unk009ca970->layer_mask;
       NuVecScale((nuvec_s *)&ambient, (nuvec_s *)&ambient, 0.1f);
@@ -5067,7 +5068,8 @@ void LoadTerrainFile(WORLDINFO *world);
 void LoadGrassFile(WORLDINFO *world);
 void *AISysLoad(void *buffer, void *buffer_end, int storage_size,
                 nugscn_s *scene, char *directory, char *name, char *parameter);
-void *AIPathCnxControlSysCreate(VARIPTR *buffer, VARIPTR *end, i32 count);
+struct ai_control_system_s *AIPathCnxControlSysCreate(VARIPTR *buffer,
+                                                      VARIPTR *end, i32 count);
 Unk5e20e0Buf *FUN_005e20e0(void *cursor, void *end, i32 n);
 void *FUN_0040a820(void *a, void *b);
 void GameAIScriptAddLevelSfx(i32 a, NULISTHDR *list);

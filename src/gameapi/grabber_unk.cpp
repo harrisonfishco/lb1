@@ -676,8 +676,7 @@ void Grabber_Draw(WORLDINFO_s *world) {
   matrix = *NuSpecialGetDrawMtx(&g->special);
   if (g->floor_h != 2000000.0f) {
     if ((g->flags & 0x20) &&
-        (g->model == 0 ||
-         ((NUHGOBJ_EVAL *)g->model->hierarchy)->shadow_groups == 0)) {
+        (g->model == 0 || g->model->hierarchy->shadow_groups == 0)) {
       GameObject_s *grabbed;
       if ((g->flags & 0x200) && (grabbed = Grabber_FindControllerObj()) != 0) {
         position.x = grabbed->locator_matrices[1].m30;
@@ -707,10 +706,10 @@ void Grabber_Draw(WORLDINFO_s *world) {
     g->flags &= ~1;
     MakeLayerList = (i32)GCDataList[g->model->model_id].make_layer_list;
     if (g->flags & 0x20) {
-      ((NUHGOBJ_EVAL *)g->model->hierarchy)->suppress_shadow_points = 0;
+      g->model->hierarchy->suppress_shadow_points = 0;
       EnableShadowMapRendering(0);
     } else {
-      ((NUHGOBJ_EVAL *)g->model->hierarchy)->suppress_shadow_points = 1;
+      g->model->hierarchy->suppress_shadow_points = 1;
       ResetShadowMapRendering();
     }
     GameObject_s *grabbed;
@@ -729,7 +728,7 @@ void Grabber_Draw(WORLDINFO_s *world) {
     if (g->flags & 0x20) {
       ResetShadowMapRendering();
     }
-    ((NUHGOBJ_EVAL *)g->model->hierarchy)->suppress_shadow_points = 0;
+    g->model->hierarchy->suppress_shadow_points = 0;
   } else if (g->shadow_h != 2000000.0f) {
     NuSpecialDrawAt(&g->special, &reflection);
   }

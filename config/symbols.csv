@@ -565,10 +565,10 @@ address,symbol,size,ctype,unit
 0x00447ec0,?UnkAISet@@YAXPAUGameObject_s@@PAUAIPATHNODE_s@@1E@Z,50,,batman/gameai_unk.cpp
 0x00447f00,?UnkAIReset@@YAXPAUGameObject_s@@@Z,39,,batman/gameai_unk.cpp
 0x00447f30,?AIPathCnxControlSysReset@@YAXPAUai_control_system_s@@@Z,97,,batman/gameai_unk.cpp
-0x00447fb0,?FUN_00447fb0@@YAPAUAi447fb0Controller@@PAUAi447fb0System@@PAUAi447fb0Ai@@PAUAIPATH_s@@PAD3H3HH@Z,788,,batman/gameai_unk.cpp
-0x00448390,?FUN_00448390@@YAXPADPAUAi447fb0Controller@@@Z,57,,batman/gameai_unk.cpp
-0x004483e0,?FUN_004483e0@@YAXPAUAi447fb0Controller@@HH@Z,280,,batman/gameai_unk.cpp
-0x00448540,?FUN_00448540@@YAXPAUAi447fb0System@@@Z,904,,batman/gameai_unk.cpp
+0x00447fb0,?FUN_00447fb0@@YAPAUai_control_slot_s@@PAUai_control_system_s@@PAUAISYS_s@@PAUAIPATH_s@@PAD3H3HH@Z,788,,batman/gameai_unk.cpp
+0x00448390,?FUN_00448390@@YAXPAUai_control_system_s@@PAUai_control_slot_s@@@Z,57,,batman/gameai_unk.cpp
+0x004483e0,?FUN_004483e0@@YAXPAUai_control_slot_s@@HH@Z,280,,batman/gameai_unk.cpp
+0x00448540,?FUN_00448540@@YAXPAUai_control_system_s@@@Z,904,,batman/gameai_unk.cpp
 0x004489b0,?oneAtOnce_CanAttack@@YAHPAUGameObject_s@@0@Z,71,,batman/gameai_unk.cpp
 0x00448a10,?oneAtOnce_GetHoldRange@@YAMPAUGameObject_s@@@Z,174,,batman/gameai_unk.cpp
 0x00448af0,?oneAtOnce_SetNumAttackers@@YAXH@Z,32,,batman/gameai_unk.cpp
@@ -590,7 +590,7 @@ address,symbol,size,ctype,unit
 0x00449ff0,?FUN_00449ff0@@YAXXZ,6423,,batman/gameai_unk.cpp
 0x0044bf50,?GameAISysReset@@YAXPAUAISYS_s@@@Z,403,,batman/gameai_unk.cpp
 0x0044c150,?FUN_0044c150@@YAHPAUGameObject_s@@PAUAIPATHNODE_s@@HP6AH0@Z@Z,713,,batman/gameai_unk.cpp
-0x0044c4d0,?AIPathCnxControlSysCreate@@YAPAXPATvariptr_u@@0H@Z,97,,batman/gameai_unk.cpp
+0x0044c4d0,?AIPathCnxControlSysCreate@@YAPAUai_control_system_s@@PATvariptr_u@@0H@Z,97,,batman/gameai_unk.cpp
 0x0044c550,batman/gameai_unk.cpp:?Unk_0044c550@@YAXXZ,1,,
 0x0044c560,batman/aiactions_unk.cpp:?NuFabs@@YAMM@Z,18,,
 0x0044c580,batman/aiactions_unk.cpp:?NuFdiv@@YAMMM@Z,54,,
@@ -1548,7 +1548,7 @@ address,symbol,size,ctype,unit
 0x00492fb0,?Hub_HasUnk009c9130@@YA_NXZ,12,,batman/hub_unk.cpp
 0x00492fc0,batman/hub_unk.cpp:?HubSelectLevelFromEvent@@YAXXZ,120,,
 0x00493060,?Hub_SetLevelSelectedCutscene@@YAXPAD@Z,46,,batman/hub_unk.cpp
-0x004930a0,?Hub_StartLevelEntry@@YAXPAD@Z,216,,batman/hub_unk.cpp
+0x004930a0,?Hub_StartLevelEntry@@YAXPAULEVELDATA_s@@@Z,216,,batman/hub_unk.cpp
 0x004931b0,?Hub_SignalSwitchHeroVillain@@YAXW4HubSwitchMode@@@Z,68,,batman/hub_unk.cpp
 0x00493210,?Hub_GetRandomCharType@@YAHXZ,217,,batman/hub_unk.cpp
 0x00493320,?Hub_HasAreaKey@@YAHH@Z,46,,batman/hub_unk.cpp
@@ -6997,7 +6997,6 @@ address,symbol,size,ctype,unit
 0x005f1260,?FUN_005f1260@@YAPAUPLAYERITEM_s@@PAUGameObject_s@@_K@Z,81,,gameapi/playeritems_unk.cpp
 0x005f12c0,?FUN_005f12c0@@YAHPAEH@Z,109,,gameapi/playeritems_unk.cpp
 0x005f1330,?PlayerItems_CurrentItem@@YAPAUPLAYERITEM_s@@PAUGameObject_s@@@Z,27,,gameapi/playeritems_unk.cpp
-0x005f1330,?PlayerItems_CurrentItem@@YAPAUUnk5f1330Mid@@PAUUnk5f1330Obj@@@Z,,,
 0x005f1350,?FUN_005f1350@@YAFPAUGameObject_s@@@Z,38,,gameapi/playeritems_unk.cpp
 0x005f1380,?FUN_005f1380@@YAXPAUnulistlnk_s@@@Z,80,,gameapi/playeritems_unk.cpp
 0x005f13d0,?FUN_005f13d0@@YAXPAUGameObject_s@@@Z,174,,gameapi/playeritems_unk.cpp
@@ -7556,7 +7555,6 @@ address,symbol,size,ctype,unit
 0x00610ce0,?Customiser_Lookup_00610ce0@@YAHHH@Z,128,,gameapi/customiser_unk.cpp
 0x00610d60,?Customiser_Lookup_00610d60@@YAHHH@Z,129,,gameapi/customiser_unk.cpp
 0x00610df0,?FUN_00610df0@@YAXPAUGameObject_s@@PAM@Z,634,,gameapi/customiser_unk.cpp
-0x00610df0,?FUN_00610df0@@YAXPAUObj00610df0@@PAM@Z,,,
 0x00611070,?CustomiserFlushMaterials@@YAXH@Z,234,,gameapi/customiser_unk.cpp
 0x00611160,?CustomiserEntryLoaded@@YAHPAUWORLDINFO_s@@@Z,62,,gameapi/customiser_unk.cpp
 0x006111a0,?LoadAll@Customiser@@SAXPAUWORLDINFO_s@@@Z,1022,,gameapi/customiser_unk.cpp
@@ -8653,7 +8651,7 @@ address,symbol,size,ctype,unit
 0x00648120,gameapi/arcade_unk.cpp:?NuVec4Set@@YAXPAMMMMM@Z,28,,
 0x00648140,?Arcade_BothPlayersActive@@YA_NXZ,12,,gameapi/arcade_unk.cpp
 0x00648150,?FUN_00648150@@YAHXZ,21,,gameapi/arcade_unk.cpp
-0x00648170,?FUN_00648170@@YAPAUArcLevel@@PAHQAPAPAU1@@Z,64,,gameapi/arcade_unk.cpp
+0x00648170,?FUN_00648170@@YAPAUAREADATA_s@@PAHQAPAPAU1@@Z,64,,gameapi/arcade_unk.cpp
 0x006481b0,?Arcade_GetMode@@YAHPAI@Z,62,,gameapi/arcade_unk.cpp
 0x006481f0,?Arcade_ResetPanel@@YAXXZ,9,,gameapi/arcade_unk.cpp
 0x00648200,?Arcade_UpdatePanel@@YAXH@Z,133,,gameapi/arcade_unk.cpp
@@ -18028,7 +18026,7 @@ address,symbol,size,ctype,unit
 0x009c5980,?g_unk009c5980@@3HA,4,,batman/unk_0041d1c0.cpp
 0x009c59c8,?g_unk009c59c8@@3HA,4,,batman/unk_0041d1c0.cpp
 0x009c59cc,?Game_@@3PAUGAMESAVE_s@@A,4,,batman/unk_0041d1c0.cpp
-0x009c59d0,?g_unk009c59d0@@3PAEA,4,,batman/unk_00431950.cpp
+0x009c59d0,?g_unk009c59d0@@3PAUCUSTOMISERSLOT_s@@A,4,,batman/unk_00431950.cpp
 0x009c59d4,?adaptivedifficulty@@3UADAPTIVEDIFFICULTY@@A,12,,batman/unk_00431950.cpp
 0x009c59e0,?g_unk009c59e0@@3PAUGAMESAVE_s@@A,4,,batman/unk_00431950.cpp
 0x009c59e4,?g_unk009c59e4@@3Unuvec_s@@A,12,,batman/unk_00431950.cpp
@@ -18162,11 +18160,11 @@ address,symbol,size,ctype,unit
 0x009c970c,?g_unk009c970c@@3P6AXPAUWORLDINFO_s@@@ZA,4,,batman/hub_unk.cpp
 0x009c9710,?g_unk009c9710@@3P6AXPAUWORLDINFO_s@@@ZA,4,,batman/hub_unk.cpp
 0x009c9718,?g_unk009c9718@@3PAMA,4,,batman/hub_unk.cpp
-0x009c971c,?g_unk009c971c@@3PAXA,4,,batman/hub_unk.cpp
+0x009c971c,?g_unk009c971c@@3PAUCUTINFO_s@@A,4,,batman/hub_unk.cpp
 0x009c9720,?g_unk009c9720@@3HA,4,,batman/hub_unk.cpp
 0x009c9724,?g_unk009c9724@@3MA,4,,batman/hub_unk.cpp
 0x009c9728,?g_unk009c9728@@3PAXA,4,,batman/hub_unk.cpp
-0x009c972c,?HubArcadeLevels@@3PAPAPADA,4,,batman/hub_unk.cpp
+0x009c972c,?HubArcadeLevels@@3PAPAPAUAREADATA_s@@A,4,,batman/hub_unk.cpp
 0x009c9730,?HubArcadeMenuY@@3MA,4,,batman/hub_unk.cpp
 0x009c9734,?HubIconWibbleAngle@@3PAGA,8,,batman/hub_unk.cpp
 0x009c973c,?HubIconWibbleTime@@3PAMA,16,,batman/hub_unk.cpp

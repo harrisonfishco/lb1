@@ -1,6 +1,7 @@
 // gameapi/unk_00671b30.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/gamesave_unk.h"
 #include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/nucore/nustring.h"
@@ -753,13 +754,6 @@ i32 Cls00672d90::Check(Unk672c00View *p) {
   return 1;
 }
 
-struct Ent00672ed0 {
-  u16 w0;
-  u16 w2;
-  u16 w4;
-  char pad6[0x3a - 6];
-  u8 b3a;
-};
 struct Rec00672ed0 {
   char pad0[4];
   i16 s4;
@@ -872,19 +866,19 @@ i32 Cls00672e50::Fn(i32 start, i32 cat, i32 step) {
 }
 
 i32 Cls00672ed0::Fn(i32 x) {
-  Ent00672ed0 *e = (Ent00672ed0 *)Unk_0060ff90(x, 0);
+  CUSTOMISERSLOT_s *e = (CUSTOMISERSLOT_s *)Unk_0060ff90(x, 0);
   i32 v = -1;
-  if (e->b3a != 0 && !(p4->t2c[e->w0].f12 & 0x20) &&
-      !(p4->t34[e->w4].f12 & 1)) {
-    v = p4->t2c[e->w0].s6;
+  if (e->b3a != 0 && !(p4->t2c[e->pieces[0]].f12 & 0x20) &&
+      !(p4->t34[e->pieces[2]].f12 & 1)) {
+    v = p4->t2c[e->pieces[0]].s6;
     if (v == -1) {
-      v = p4->t2c[e->w0].s4;
+      v = p4->t2c[e->pieces[0]].s4;
     }
   }
   if (v == -1) {
-    v = p4->t30[e->w2].s6;
+    v = p4->t30[e->pieces[1]].s6;
     if (v == -1) {
-      v = p4->t30[e->w2].s4;
+      v = p4->t30[e->pieces[1]].s4;
     }
   }
   if (v != -1) {
@@ -974,11 +968,6 @@ void PlaySfx(char *name, nuvec_s *position);
 struct nupad_s;
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 a);
 void FUN_00611850(i32 x, i32 y);
-struct Ent00673ef0 {
-  char pad0[0x3a];
-  u8 b3a;
-};
-struct Ent00673ef0 *FUN_0060ff90_2(i32 x, i32 y);
 struct Cls00673ef0 {
   char pad0[4];
   struct {
@@ -1238,7 +1227,7 @@ void Cls00673610::MenuDrawNames() {
       char c[2] = {0, 0};
       i32 last = 12;
       do {
-        if (((char *)Unk_0060ff90(pl, 0))[0x17 + last] != ' ') {
+        if (((CUSTOMISERSLOT_s *)Unk_0060ff90(pl, 0))->name[last - 1] != ' ') {
           break;
         }
         last--;
@@ -1246,7 +1235,7 @@ void Cls00673610::MenuDrawNames() {
       i32 rev = 12;
       while (rev != 0) {
         i32 ci = pl != 0 ? rev - 1 : 12 - rev;
-        c[0] = ((char *)Unk_0060ff90(pl, 0))[0x18 + ci];
+        c[0] = ((CUSTOMISERSLOT_s *)Unk_0060ff90(pl, 0))->name[ci];
         if (ci == f2c[pl]) {
           u32 sh = menu_flash != 0 ? 0xff - 0x40 : 0xff;
           SmartTextEx(g_unk00936e6c[0], cx, sy + 0.075f, 1.0f, sc, sc, sc,
@@ -1376,7 +1365,7 @@ void Cls00673ef0::RandomizeCharacter(i32 i) {
         cur = ((Cls00672e50 *)this)->Fn(cur, k, 1);
         steps--;
       }
-      ((i16 *)Unk_0060ff90(i, 0))[k] = (i16)cur;
+      ((CUSTOMISERSLOT_s *)Unk_0060ff90(i, 0))->pieces[k] = (i16)cur;
     }
     k++;
   } while (k < 11);
@@ -1386,7 +1375,7 @@ void Cls00673ef0::RandomizeCharacter(i32 i) {
   } else {
     b = 1;
   }
-  ((Ent00673ef0 *)Unk_0060ff90(i, 0))->b3a = (u8)b;
+  ((CUSTOMISERSLOT_s *)Unk_0060ff90(i, 0))->b3a = (u8)b;
   FUN_00611850(i, 1);
   f188[i] = 4.0f;
 }
@@ -1525,24 +1514,24 @@ void Cls00674230::Fn(i32 i, i32 d) {
     if (p4->cnt[c] == 0) {
       return;
     }
-    i32 st = ((u16 *)Unk_0060ff90(i, 0))[c];
+    i32 st = ((CUSTOMISERSLOT_s *)Unk_0060ff90(i, 0))->pieces[c];
     i32 r = ((Cls00672e50 *)this)->Fn(st, c, d);
     if (c == 0) {
-      ((Ent00673ef0 *)Unk_0060ff90(i, 0))->b3a = 1;
+      ((CUSTOMISERSLOT_s *)Unk_0060ff90(i, 0))->b3a = 1;
     } else if (c == 1) {
-      ((Ent00673ef0 *)Unk_0060ff90(i, 0))->b3a = 0;
+      ((CUSTOMISERSLOT_s *)Unk_0060ff90(i, 0))->b3a = 0;
     }
-    i16 *e = (i16 *)Unk_0060ff90(i, 0);
-    e[c] = (i16)r;
+    CUSTOMISERSLOT_s *e = (CUSTOMISERSLOT_s *)Unk_0060ff90(i, 0);
+    e->pieces[c] = (i16)r;
     f188[i] = 4.0f;
   } else {
     i32 n;
     for (n = 0; n < f2c[i]; n++) {
-      if (((char *)Unk_0060ff90(i, 0))[n + 0x18] == 0) {
-        ((char *)Unk_0060ff90(i, 0))[n + 0x18] = ' ';
+      if (((CUSTOMISERSLOT_s *)Unk_0060ff90(i, 0))->name[n] == 0) {
+        ((CUSTOMISERSLOT_s *)Unk_0060ff90(i, 0))->name[n] = ' ';
       }
     }
-    char *p = (char *)Unk_0060ff90(i, 0) + f2c[i] + 0x18;
+    char *p = &((CUSTOMISERSLOT_s *)Unk_0060ff90(i, 0))->name[f2c[i]];
     char ch = *p;
     i32 j;
     for (j = 0; j < 0x26; j++) {

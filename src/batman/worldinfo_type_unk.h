@@ -140,34 +140,34 @@ struct WORLDINFO_s {
   AISYS_s *aisys;                              // 0x2bf8
   i32 processor_count;                         // 0x2bfc
   u8 processors[0x4780 - 0x2c00]; // 0x2c00, 0xdc-byte LEVELSCRIPTPROCESS
-  void *ai_path_cnx_control_sys;  // 0x4780
-  void *ai_path_cnx_helper_sys;   // 0x4784
-  struct AITRIGGERSETSYS_s *ai_trigger_set_sys;      // 0x4788
-  struct climb_system_s *climb_sys;                  // 0x478c
-  struct TELEPORT_s *teleports;                      // 0x4790
-  i32 teleport_count;                                // 0x4794
-  struct ZIPUP_s *zipups;                            // 0x4798
-  i32 zipup_count;                                   // 0x479c
-  struct TUBE_s *tubes;                              // 0x47a0
-  i32 tube_count;                                    // 0x47a4
-  struct DOOR_s *doors;                              // 0x47a8
-  i32 door_count;                                    // 0x47ac
-  struct DOOR_s *start_door;                         // 0x47b0
-  struct GIZOBSTACLESYS_s *giz_obstacle_sys;         // 0x47b4
-  struct GIZBUILDITSYS_s *giz_buildit_sys;           // 0x47b8
-  struct GIZFORCESYS_s *giz_force_sys;               // 0x47bc
-  struct GIZDIGSYS_s *giz_dig_sys;                   // 0x47c0
-  struct EQUIVALENTOBJECTGROUP_s *equivalent_groups; // 0x47c4
-  i32 equivalent_group_count;                        // 0x47c8
-  struct GIZTURRETSYS_s *giz_turret_sys;             // 0x47cc
-  struct PUSHBLOCK_s *pushblocks;                    // 0x47d0
-  i32 pushblock_count;                               // 0x47d4
-  nuvec_s *pushblock_positions;                      // 0x47d8
-  i32 pushblock_position_count;                      // 0x47dc
-  i32 special_sfx_count;                             // 0x47e0
-  struct SpecialSfxEntry *special_sfx;               // 0x47e4
-  i32 special_sfx_event_count;                       // 0x47e8
-  struct SpecialSfxEvent *special_sfx_events;        // 0x47ec
+  struct ai_control_system_s *ai_path_cnx_control_sys; // 0x4780
+  void *ai_path_cnx_helper_sys;                        // 0x4784
+  struct AITRIGGERSETSYS_s *ai_trigger_set_sys;        // 0x4788
+  struct climb_system_s *climb_sys;                    // 0x478c
+  struct TELEPORT_s *teleports;                        // 0x4790
+  i32 teleport_count;                                  // 0x4794
+  struct ZIPUP_s *zipups;                              // 0x4798
+  i32 zipup_count;                                     // 0x479c
+  struct TUBE_s *tubes;                                // 0x47a0
+  i32 tube_count;                                      // 0x47a4
+  struct DOOR_s *doors;                                // 0x47a8
+  i32 door_count;                                      // 0x47ac
+  struct DOOR_s *start_door;                           // 0x47b0
+  struct GIZOBSTACLESYS_s *giz_obstacle_sys;           // 0x47b4
+  struct GIZBUILDITSYS_s *giz_buildit_sys;             // 0x47b8
+  struct GIZFORCESYS_s *giz_force_sys;                 // 0x47bc
+  struct GIZDIGSYS_s *giz_dig_sys;                     // 0x47c0
+  struct EQUIVALENTOBJECTGROUP_s *equivalent_groups;   // 0x47c4
+  i32 equivalent_group_count;                          // 0x47c8
+  struct GIZTURRETSYS_s *giz_turret_sys;               // 0x47cc
+  struct PUSHBLOCK_s *pushblocks;                      // 0x47d0
+  i32 pushblock_count;                                 // 0x47d4
+  nuvec_s *pushblock_positions;                        // 0x47d8
+  i32 pushblock_position_count;                        // 0x47dc
+  i32 special_sfx_count;                               // 0x47e0
+  struct SpecialSfxEntry *special_sfx;                 // 0x47e4
+  i32 special_sfx_event_count;                         // 0x47e8
+  struct SpecialSfxEvent *special_sfx_events;          // 0x47ec
   u8 pad47f0[0x47f4 - 0x47f0];
   struct SPINNER_s *spinners;       // 0x47f4
   i32 spinner_count;                // 0x47f8

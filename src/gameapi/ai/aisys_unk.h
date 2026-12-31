@@ -234,7 +234,9 @@ struct Unk_AIPacketObj { // size 0x270
   f32 max_view_height;         // 0x238
   f32 min_view_height;         // 0x23c
   f32 ai_visibility_extension; // 0x240
-  u8 pad244[0x24a - 0x244];
+  u8 pad244[0x246 - 0x244];
+  u16 movement_angle; // 0x246
+  u8 pad248[0x24a - 0x248];
   i16 supporting_platform_id; // 0x24a
   i8 locator_name_index; // 0x24c, Action_SetLocator "indexed" suffix (-1: none)
   u8 pad24d[0x257 - 0x24d];

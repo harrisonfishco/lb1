@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "cinfoentry_unk.h"
+#include "worldinfo_type_unk.h"
 
 #include "../gameapi/fadesys_unk.h"
 #include "../gameapi/gamecamera_unk.h"
@@ -32,7 +33,6 @@ extern "C" void DrawGameObjectsDraw(i32 a);
 struct GameObject_s;
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
-#define WORLD ((Unk0042World *)WORLD)
 extern nuvec_s v000;
 extern i32 FreePlay;
 struct ANIMPACKET_s;
@@ -174,7 +174,7 @@ i32 FUN_0042e010(GameObject_s *object) {
       InitSurfaceInfo(object);
       SetObjOnSurface(object, 1);
       GameObjectOrigin(object);
-      AddGameDebris((struct APIDEBRISSYS_s *)WORLD->debris, g_unk00966620,
+      AddGameDebris(WORLD->debris_sys, g_unk00966620,
                     &object->collision_position);
       return 1;
     }

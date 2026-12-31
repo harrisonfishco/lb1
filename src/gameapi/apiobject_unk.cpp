@@ -1654,15 +1654,14 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
     NuStrCat(directory_pack, ".fpk");
     buffer->addr = (buffer->addr + 3) & ~3;
     NuStrCat(path, ".ghg");
-    model->hierarchy = (NUHGOBJ *)NuGHGRead(path, buffer, buffer_end);
+    model->hierarchy = (NUHGOBJ_EVAL *)NuGHGRead(path, buffer, buffer_end);
     if (model->hierarchy == 0) {
       ++list;
       continue;
     }
     model->geometry_size = buffer->addr - start;
     for (i = 0; i < 20; ++i)
-      model->points_of_interest[i] =
-          NuHGobjGetPOI((NUHGOBJ_EVAL *)model->hierarchy, (u8)i);
+      model->points_of_interest[i] = NuHGobjGetPOI(model->hierarchy, (u8)i);
     start = buffer->addr;
     if (g_unk00a94750 == 0 && list->load != 0) {
       NuStrCpy(pak_path, directory_pack);
@@ -1958,11 +1957,6 @@ f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
   return duration;
 }
 
-struct NUHGOBJ {
-  u8 pad000[0x190];
-  i32 render_count; // 0x190
-};
-
 i32 MakeLayerList_Index(CHARACTERMODEL_s *model, i16 *layers, u32 mask) {
   if (model == 0)
     return 0;
@@ -1994,8 +1988,7 @@ void StoreLocatorCoordinates(struct CutDrawModel *model, NUMTX *world,
     vec = vecs;
     for (i = 0; i < 20; i++, vec++, mtx++) {
       if (layers->points_of_interest[i] != 0) {
-        NuHGobjPOIMtx((NUHGOBJ_EVAL *)layers->hierarchy, (u8)i, world, joints,
-                      &tmp);
+        NuHGobjPOIMtx(layers->hierarchy, (u8)i, world, joints, &tmp);
         if (vecs != 0) {
           *vec = *(nuvec_s *)&tmp.m30;
         }
@@ -2079,23 +2072,23 @@ void EvalModelAnim(CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
   } else if (packet->blending != 0 &&
              MODOK(packet->blend_animation_b, animations)) {
     NuHGobjEvalAnim2(
-        (NUHGOBJ_EVAL *)model->hierarchy,
+        model->hierarchy,
         ((ANI3_HEADER *)model->animations[packet->blend_animation_b]),
         packet->blend_target_time, 0, NULL, joint_matrices);
   } else if (packet->blending != 0 &&
              MODOK(packet->blend_animation_a, animations)) {
     NuHGobjEvalAnim2(
-        (NUHGOBJ_EVAL *)model->hierarchy,
+        model->hierarchy,
         ((ANI3_HEADER *)model->animations[packet->blend_animation_a]),
         packet->blend_source_time, 0, NULL, joint_matrices);
   } else if (packet->blending == 0 &&
              MODOK(packet->animation_index, animations)) {
     NuHGobjEvalAnim2(
-        (NUHGOBJ_EVAL *)model->hierarchy,
+        model->hierarchy,
         ((ANI3_HEADER *)model->animations[packet->animation_index]),
         packet->current_time, 0, NULL, joint_matrices);
   } else {
-    NuHGobjEval((NUHGOBJ_EVAL *)model->hierarchy, 0, NULL, joint_matrices);
+    NuHGobjEval(model->hierarchy, 0, NULL, joint_matrices);
   }
   StoreLocatorCoordinates((struct CutDrawModel *)model, world_matrix,
                           joint_matrices, locator_positions, locator_matrices);
@@ -3028,7 +3021,7 @@ i32 FUN_0059b990(CHARACTERMODEL_s *model_ptr, void *character_data,
         } else if (animation->blending != 0 &&
                    MODOK(animation->blend_animation_b, animations)) {
           NuHGobjEvalAnim2(
-              (NUHGOBJ_EVAL *)model->hierarchy,
+              model->hierarchy,
               ((ANI3_HEADER *)model->animations[animation->blend_animation_b]),
               animation->blend_target_time, joint_count, joint_overrides,
               output_matrices);
@@ -3036,7 +3029,7 @@ i32 FUN_0059b990(CHARACTERMODEL_s *model_ptr, void *character_data,
         } else if (animation->blending != 0 &&
                    MODOK(animation->blend_animation_a, animations)) {
           NuHGobjEvalAnim2(
-              (NUHGOBJ_EVAL *)model->hierarchy,
+              model->hierarchy,
               ((ANI3_HEADER *)model->animations[animation->blend_animation_a]),
               animation->blend_source_time, joint_count, joint_overrides,
               output_matrices);
@@ -3044,15 +3037,15 @@ i32 FUN_0059b990(CHARACTERMODEL_s *model_ptr, void *character_data,
         } else if (animation->blending == 0 &&
                    MODOK(animation->animation_index, animations)) {
           NuHGobjEvalAnim2(
-              (NUHGOBJ_EVAL *)model->hierarchy,
+              model->hierarchy,
               ((ANI3_HEADER *)model->animations[animation->animation_index]),
               animation->current_time, joint_count, joint_overrides,
               output_matrices);
           goto evaluated;
         }
       }
-      NuHGobjEval((NUHGOBJ_EVAL *)model->hierarchy, joint_count,
-                  joint_overrides, output_matrices);
+      NuHGobjEval(model->hierarchy, joint_count, joint_overrides,
+                  output_matrices);
     evaluated:
       StoreLocatorCoordinates((struct CutDrawModel *)model, matrix,
                               output_matrices, locator_positions,
@@ -3085,19 +3078,18 @@ i32 FUN_0059b990(CHARACTERMODEL_s *model_ptr, void *character_data,
             APIObjEnableShadowMapRenderingFn();
           }
         }
-        result = NuHGobjRndrMtxDwa(
-            (NUHGOBJ_EVAL *)model->hierarchy, matrix, render_count,
-            (i16 *)render_indices, output_matrices,
-            (struct DWA_WEIGHT_BLOCK **)((i32)dwa), render_flags);
+        result = NuHGobjRndrMtxDwa(model->hierarchy, matrix, render_count,
+                                   (i16 *)render_indices, output_matrices,
+                                   (struct DWA_WEIGHT_BLOCK **)((i32)dwa),
+                                   render_flags);
         if (object != NULL && object->surface_effect_count != 0) {
           NUVEC points[16];
 
           if (object->surface_effect_count > 16) {
             object->surface_effect_count = 16;
           }
-          FUN_007143f0((NUHGOBJ_EVAL *)model->hierarchy, matrix,
-                       output_matrices, object->surface_effect_count, points,
-                       0);
+          FUN_007143f0(model->hierarchy, matrix, output_matrices,
+                       object->surface_effect_count, points, 0);
           for (i32 i = 0; i < object->surface_effect_count; i++) {
             AddVariableShotDebrisEffect(object->surface_effect_id, &points[i],
                                         1, 0, 0);
@@ -3110,10 +3102,10 @@ i32 FUN_0059b990(CHARACTERMODEL_s *model_ptr, void *character_data,
             g_unk029f3f60 = 1;
           }
           NuRndrStartReflectionRender(result);
-          NuHGobjRndrMtxDwa(
-              (NUHGOBJ_EVAL *)model->hierarchy, reflection, render_count,
-              (i16 *)render_indices, output_matrices,
-              (struct DWA_WEIGHT_BLOCK **)((i32)dwa), render_flags);
+          NuHGobjRndrMtxDwa(model->hierarchy, reflection, render_count,
+                            (i16 *)render_indices, output_matrices,
+                            (struct DWA_WEIGHT_BLOCK **)((i32)dwa),
+                            render_flags);
           NuRndrEndReflectionRender();
           if (object == NULL || (object->flags_1f8 & 0x1000) == 0) {
             g_unk029f3f60 = 0;

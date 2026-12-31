@@ -1915,7 +1915,7 @@ void CutScene_Cb_0061bb10(int index, instnugcutscene_s *cs, float frame,
     scene_object = (GameObject_s *)instance->model;
     model = scene_object->p50;
   }
-  NUHGOBJ_EVAL *hierarchy = (NUHGOBJ_EVAL *)model->hierarchy;
+  NUHGOBJ_EVAL *hierarchy = model->hierarchy;
   if (hierarchy == NULL) {
     return;
   }
@@ -2343,8 +2343,8 @@ void CutScene_Cb_0061bb10(int index, instnugcutscene_s *cs, float frame,
       i32 count = GCDataList[extra_id].make_layer_list(
           extra_model, render_indices, layer_mask);
       if (count > 0) {
-        NuHGobjRndr((NUHGOBJ_EVAL *)extra_model->hierarchy, &world_matrix,
-                    count, render_indices);
+        NuHGobjRndr(extra_model->hierarchy, &world_matrix, count,
+                    render_indices);
       }
     }
   }
