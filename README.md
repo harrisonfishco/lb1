@@ -1,10 +1,17 @@
 # LB1
 
 <!-- progress -->
-[![exact match](https://lb1.dev/badges/exact.svg)](https://lb1.dev)
-[![functions matched](https://lb1.dev/badges/functions.svg)](https://lb1.dev)
-[![data](https://lb1.dev/badges/data.svg)](https://lb1.dev/#exe)
-[![whole exe](https://lb1.dev/badges/exe.svg)](https://lb1.dev/#exe)
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 84.792%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 82.025%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 15,877 / 15,989" width="294" height="28">
+
+<details>
+<summary>What the numbers mean</summary>
+
+- **Fuzzy match**: the share of the original's code and data, by size, that lines up with ours. A function or variable that differs counts for the part that is the same, one that is not written for nothing.
+- **Exact match**: 4,045,124 of 4,931,583 bytes of code and data are in functions and variables that are the original's byte for byte, addresses included. One differing byte and the whole function or variable does not count. Code alone: 95.37%, data alone: 50.16%.
+- **Functions**: 15,877 of 15,989 are exact, 108 are written but not exact, 4 are not written. 1,189 of them are from the libraries that the original is linked with, such as the C runtime; 1,186 of those are exact.
+- Not counted are the bytes that only align the next function or variable, and the tables that the linker makes.
+
+</details>
 <!-- /progress -->
 
 LB1 is a matching decompilation of **LEGO® Batman™: The Videogame** (Windows,

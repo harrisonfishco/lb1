@@ -4,7 +4,7 @@
     systems.url = "github:nix-systems/default";
     # the submodule tools/decomp-tools, which a flake doesn't see: the same version
     decomp-tools = {
-      url = "github:opensagadev/decomp-tools/v49";
+      url = "github:opensagadev/decomp-tools/v59";
       flake = false;
     };
   };
@@ -109,6 +109,7 @@
               root = ./.;
               fileset = pkgs.lib.fileset.unions [
                 ./src
+                ./config/symbols.csv
                 ./tools
                 ./orig/checksum.sha1
               ];
@@ -233,6 +234,7 @@
               gdb # tools/decomp.py c2trace
               binutils # objdump/strings on PE
               objdiff
+              openssl # tools/alfred.py signs in with it
             ]);
 
             env = {

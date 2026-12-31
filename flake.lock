@@ -3,16 +3,16 @@
     "decomp-tools": {
       "flake": false,
       "locked": {
-        "lastModified": 1798559857,
-        "narHash": "sha256-h672TpcWlR6+w/esM5fPL4r8dIRqXzDLS85z3lscrlY=",
+        "lastModified": 1798741562,
+        "narHash": "sha256-Dr3YI/Fa3oDICXUa5Z7CyvRY54dFpYag+4+H/xvooXQ=",
         "owner": "opensagadev",
         "repo": "decomp-tools",
-        "rev": "2c0eded1820d562f9071d4cce88f7d2a172b46cd",
+        "rev": "0300843f0f29a197fe29f67fb7ac99d51fc65e7c",
         "type": "github"
       },
       "original": {
         "owner": "opensagadev",
-        "ref": "v49",
+        "ref": "v59",
         "repo": "decomp-tools",
         "type": "github"
       }
