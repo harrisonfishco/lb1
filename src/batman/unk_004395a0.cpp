@@ -255,7 +255,7 @@ void FUN_00439850(GameObject_s *obj) {
     speed = obj->p54->game_character->run_speed * 0.5;
   }
   f32 top = obj->water_height;
-  if (*(i32 *)((char *)world->debris_sys->entries + 0x71c) == -1) {
+  if (world->debris_sys->entries[91].effect == -1) {
     return;
   }
   if (!(speed <= zero)) {
@@ -269,9 +269,8 @@ void FUN_00439850(GameObject_s *obj) {
       pos.x = obj->position.x;
       pos.y = obj->water_height;
       pos.z = obj->position.z;
-      AddVariableShotDebrisEffectTimed1(
-          *(i32 *)((char *)WORLD->debris_sys->entries + 0x71c), &pos, (i32)rate,
-          FRAMETIME, 0, 0, 0);
+      AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[91].effect,
+                                        &pos, (i32)rate, FRAMETIME, 0, 0, 0);
       return;
     }
     nuvec_s a;
@@ -299,9 +298,8 @@ void FUN_00439850(GameObject_s *obj) {
           pos.y = top;
         }
         pos.z = dz * r + b.z;
-        AddVariableShotDebrisEffect(
-            *(i32 *)((char *)world->debris_sys->entries + 0x71c), &pos, 1, 0,
-            0);
+        AddVariableShotDebrisEffect(world->debris_sys->entries[91].effect, &pos,
+                                    1, 0, 0);
         n--;
       } while (n > 0);
     }

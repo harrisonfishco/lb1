@@ -1734,8 +1734,9 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
               LEGOACT_SUPERCARRY_BASH != -1 &&
               HAS_ANIM(object, LEGOACT_SUPERCARRY_BASH)) {
             g_unk009cb0d4 = 1;
-            GameObject_s *target = ObjOpponent(object, 1.0f, PUNCHGAP, 1, 0, 1);
-            object->force_target = target;
+            GIZMOBLOWUP_s *target =
+                (GIZMOBLOWUP_s *)ObjOpponent(object, 1.0f, PUNCHGAP, 1, 0, 1);
+            object->force_target = (GameObject_s *)target;
             if (target == 0) {
               g_unk009cb0d4 = 1;
               object->force_target =
@@ -2004,7 +2005,7 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
       return;
     }
   } else {
-    char *target;
+    GIZMOBLOWUP_s *target;
     GIZMOBLOWUP_s *blowup;
     if (CanSuperCarryFn == 0 || CanSuperCarryFn(object) == 0) {
       return;
@@ -2024,12 +2025,11 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
         FUN_0062c880(object, (i32)(char *)blowup, 0xc);
       }
     }
-    target = (char *)FUN_0062bff0((struct Unk0062bff0Obj *)object);
+    target = (GIZMOBLOWUP_s *)FUN_0062bff0((struct Unk0062bff0Obj *)object);
     if (target == 0) {
       return;
     }
-    blowup =
-        (GIZMOBLOWUP_s *)FUN_00644ab0(object, world, (GIZMOBLOWUP_s *)target);
+    blowup = (GIZMOBLOWUP_s *)FUN_00644ab0(object, world, target);
     if (blowup == 0) {
       return;
     }

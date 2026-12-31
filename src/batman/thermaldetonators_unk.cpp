@@ -4,6 +4,7 @@
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gameobject_unk.h"
+#include "../gameapi/gamepads_unk.h"
 #include "../gameapi/sfx_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -375,14 +376,13 @@ done:
   if (part != NULL) {
     part->force_flags = ObjHitObj_Flags(object);
     part->force_player_mask = 0;
-    (*(void **)((char *)(part) + (0x1cc))) =
-        (void *)PartUpdate_ThermalDetonator;
+    part->update_callback = (void (*)(PART_s *))PartUpdate_ThermalDetonator;
     part->reflection_height = 2000000.0f;
     part->flags148 &= ~0x38000;
   }
   GameAudio_PlaySfx(0x91, (nuvec_s *)(((char *)object->context_object) + 0x10),
                     GameAudio_GetPlrSfxBits(object), 0);
-  NewBuzzFrames((nupad_s *)(*((void **)object->p112c)), 2, 0);
+  NewBuzzFrames((nupad_s *)((void *)object->p112c->bound_pad), 2, 0);
 }
 
 // Throws a spread of thermal detonators (mode 3: -spread..2*spread, mode 1:
@@ -496,8 +496,7 @@ void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
     if (part != NULL) {
       part->force_flags = ObjHitObj_Flags(object);
       part->force_player_mask = 0;
-      (*(void **)((char *)(part) + (0x1cc))) =
-          (void *)PartUpdate_ThermalDetonator;
+      part->update_callback = (void (*)(PART_s *))PartUpdate_ThermalDetonator;
       part->reflection_height = 2000000.0f;
       part->flags148 &= ~0x38000;
     }
@@ -507,7 +506,7 @@ void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
                       (nuvec_s *)(((char *)object->context_object) + 0x10),
                       GameAudio_GetPlrSfxBits(object), 0);
   }
-  NewBuzzFrames((nupad_s *)(*((void **)object->p112c)), 2, 0);
+  NewBuzzFrames((nupad_s *)((void *)object->p112c->bound_pad), 2, 0);
 }
 
 void ThermalDetonator_ThrowMom(GameObject_s *object, nuvec_s *velocity) {
@@ -559,13 +558,12 @@ void ThermalDetonator_ThrowMom(GameObject_s *object, nuvec_s *velocity) {
   if (part != NULL) {
     part->force_flags = ObjHitObj_Flags(object);
     part->force_player_mask = 0;
-    (*(void **)((char *)(part) + (0x1cc))) =
-        (void *)PartUpdate_ThermalDetonator;
+    part->update_callback = (void (*)(PART_s *))PartUpdate_ThermalDetonator;
     part->reflection_height = 2000000.0f;
     part->flags148 &= ~0x38000;
   }
   PlaySfx("ThrowDet", &object->collision_position);
-  NewBuzzFrames((nupad_s *)(*((void **)object->p112c)), 2, 0);
+  NewBuzzFrames((nupad_s *)((void *)object->p112c->bound_pad), 2, 0);
 }
 
 struct ANIMPACKET_s;
@@ -610,8 +608,7 @@ i32 FUN_004fb2d0(GameObject_s *object) {
       }
     }
   } else if (WORLD->lev_objs[208].active != 0 && (object->b1fc & 0x80) &&
-             ((*(u32 *)((char *)((char *)object->p112c) + (8))) &
-              g_unk0095f730) &&
+             (object->p112c->buttons_pressed & g_unk0095f730) &&
              ((object->p54->model_flags & 0x1000000) || SuperWeirdo(object)) &&
              (object->ground_flags != 0 || object->jump_variant_state == 1)) {
     i8 context = object->character_context;
@@ -697,8 +694,7 @@ i32 FUN_004fb660(GameObject_s *object, i32 alt) {
         KillPart(part, 0);
         result = 1;
       }
-    } else if ((*(u32 *)((char *)((char *)object->p112c) + (8))) &
-               g_unk0095f730) {
+    } else if (object->p112c->buttons_pressed & g_unk0095f730) {
       {
         object->character_context = 0x2e;
         if (object->jump_variant_state == 1) {
@@ -738,14 +734,13 @@ GameObject_s *FindNearestTarget(GameObject_s *object, f32 range, i32 arc) {
   f32 range_sq = range * range;
   nuvec_s forward;
   nuvec_s delta;
-  if (*(f32 *)((char *)object->p112c + 0x28) > 0.0f) {
+  if (object->p112c->input_magnitude > 0.0f) {
     NuVecRotateY(&forward, &v001, GamePad_InputAngle(object, object->p112c));
   }
   f32 best_dist = 100000000.0f;
   GameObject_s *best = NULL;
   GameObject_s *other = Obj;
-  for (i32 i = 0; i < HIGHGAMEOBJECT;
-       i++, other = (GameObject_s *)((char *)other + 0x1648)) {
+  for (i32 i = 0; i < HIGHGAMEOBJECT; i++, ++other) {
     if (other == object)
       continue;
     u32 f1fc = other->flags1fc;
@@ -771,7 +766,7 @@ GameObject_s *FindNearestTarget(GameObject_s *object, f32 range, i32 arc) {
     f32 dist = NuVecDistSqr(&other->position, &object->position, &delta);
     if (!(dist < range_sq))
       continue;
-    if (*(f32 *)((char *)object->p112c + 0x28) > 0.0f) {
+    if (object->p112c->input_magnitude > 0.0f) {
       f32 fz = forward.z;
       f32 fx;
       fx = forward.x;

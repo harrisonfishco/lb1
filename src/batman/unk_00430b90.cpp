@@ -260,8 +260,8 @@ void FUN_00431190(List00430f60 *l) {
         NuSpecialDrawAt((nuhspecial_s *)((u8 *)WORLD->lev_objs + 0x450), &m);
         if (fin) {
           AddVariableShotDebrisEffectTimed1(
-              *(i32 *)((char *)WORLD->debris_sys->entries + 0x62c),
-              (nuvec_s *)&m.m30, 0x43, FRAMETIME, 0, 0, 0);
+              WORLD->debris_sys->entries[79].effect, (nuvec_s *)&m.m30, 0x43,
+              FRAMETIME, 0, 0, 0);
         }
         v.x = b;
         v.y = a;
@@ -273,8 +273,8 @@ void FUN_00431190(List00430f60 *l) {
         NuSpecialDrawAt((nuhspecial_s *)((u8 *)WORLD->lev_objs + 0x460), &m);
         if (fin) {
           AddVariableShotDebrisEffectTimed1(
-              *(i32 *)((char *)WORLD->debris_sys->entries + 0x62c),
-              (nuvec_s *)&m.m30, 0x43, FRAMETIME, 0, 0, 0);
+              WORLD->debris_sys->entries[79].effect, (nuvec_s *)&m.m30, 0x43,
+              FRAMETIME, 0, 0, 0);
         }
         if (sfx) {
           GameAudio_PlaySfx(0xb9, (nuvec_s *)&m.m30, 0, 0);
@@ -329,16 +329,14 @@ void FUN_004317e0(GameObject_s *obj_, f32 dt) {
     obj->f988 = obj->f988 - dt;
   }
   f32 *pos = &obj->collision_position.x;
-  AddVariableShotDebrisEffectTimed1(
-      *(i32 *)((char *)WORLD->debris_sys->entries + 0x640), (nuvec_s *)pos,
-      0x39, FRAMETIME, 0, 0, 0);
+  AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[80].effect,
+                                    (nuvec_s *)pos, 0x39, FRAMETIME, 0, 0, 0);
   if (obj->f988 < 0.0f) {
     if (obj->character_context == 0x1e)
       obj->character_context = (char)0xff;
     obj->flags1418 &= 0xffffbfff;
     List00430f60Add(WORLD->f5300, (Src00430f60 *)&obj->world.m00);
-    AddVariableShotDebrisEffectTimed1(
-        *(i32 *)((char *)WORLD->debris_sys->entries + 0x62c), (nuvec_s *)pos,
-        0x43, FRAMETIME, 0, 0, 0);
+    AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[79].effect,
+                                      (nuvec_s *)pos, 0x43, FRAMETIME, 0, 0, 0);
   }
 }

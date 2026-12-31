@@ -479,9 +479,11 @@ struct AIPACKET_s {                // size 0x29c
   AIPACKET_s *alternate_processor; // 0xcc
   APIOBJECT_s *owner;              // 0xd0
   APIOBJECT_s *nearest_opponent;   // 0xd4
-  u8 padd8[0xe4 - 0xd8];
+  f32 nearest_opponent_range;      // 0xd8
+  u8 paddc[0xe4 - 0xdc];
   APIOBJECT_s *opponent; // 0xe4
-  u8 pade8[0xf4 - 0xe8];
+  f32 opponent_range;    // 0xe8
+  u8 padec[0xf4 - 0xec];
   APIOBJECT_s *dont_avoid_character; // 0xf4
   u8 padf8[0x104 - 0xf8];
   nuvec_s movement_destination;   // 0x104
@@ -489,7 +491,9 @@ struct AIPACKET_s {                // size 0x29c
   nuvec_s movement_position;      // 0x114
   f32 mover_height;               // 0x120
   i16 inside_path_node;           // 0x124
-  u8 pad126[0x130 - 0x126];
+  i16 animation_override_from;    // 0x126
+  i16 animation_override_to;      // 0x128
+  u8 pad12a[0x130 - 0x12a];
   u32 route_mask_low;   // 0x130
   u32 route_mask_high;  // 0x134
   u8 creature_index;    // 0x138, into AISYS_s::creatures
@@ -497,8 +501,8 @@ struct AIPACKET_s {                // size 0x29c
   u16 available_routes; // 0x13a
   u8 current_route;     // 0x13c
   u8 next_route;        // 0x13d
-  u8 pad13e[0x13f - 0x13e];
-  u8 goal_speed_mode; // 0x13f
+  u8 reset_mode;        // 0x13e, 2: active
+  u8 goal_speed_mode;   // 0x13f
   u8 pad140[0x144 - 0x140];
   AIGROUP_s *group;                   // 0x144
   u8 group_member_index;              // 0x148
@@ -517,10 +521,10 @@ struct AIPACKET_s {                // size 0x29c
   AIPATHCNX_s *intersection_target_connection; // 0x198
   nuvec_s right_diversion;                     // 0x19c
   nuvec_s left_diversion;                      // 0x1a8
-  u8 pad1b4[0x1b8 - 0x1b4];
-  nuvec_s fallback_destination;   // 0x1b8
-  f32 fallback_stopping_distance; // 0x1c4
-  f32 movement_parameter;         // 0x1c8
+  void *respawn_locator;                       // 0x1b4
+  nuvec_s fallback_destination;                // 0x1b8
+  f32 fallback_stopping_distance;              // 0x1c4
+  f32 movement_parameter;                      // 0x1c8
   u8 pad1cc[0x1d0 - 0x1cc];
   AIPATHINFO fallback_path_info; // 0x1d0
   nuvec_s *movement_look_target; // 0x1ec
@@ -540,7 +544,8 @@ struct AIPACKET_s {                // size 0x29c
   f32 movement_target_radius; // 0x1f8
   u32 capabilities;           // 0x1fc
   i32 frame_state;            // 0x200
-  u8 pad204[0x210 - 0x204];
+  u32 spawn_count;            // 0x204
+  u8 pad208[0x210 - 0x208];
   f32 time_off_path; // 0x210
   f32 turn_x;        // 0x214
   f32 turn_z;        // 0x218

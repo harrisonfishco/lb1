@@ -44,47 +44,46 @@ i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count);
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 b);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-void FUN_004e2810(u8 *desc, u8 *target, u8 *owner) {
+void FUN_004e2810(PLAYERITEMTYPE_s *desc, PART_s *target, GameObject_s *owner) {
   if (desc != NULL && target != NULL) {
     i32 i;
     for (i = 0; i < 3; i++) {
-      u16 e = *(u16 *)(desc + 0x10c + i * 2);
+      u16 e = (u16)desc->gdeb_kill[i];
       i32 handle = -1;
       if (e != 0xffff) {
-        AddFiniteShotDebrisEffect(&handle, (i16)e, (nuvec_s *)(target + 0x30),
-                                  1);
+        AddFiniteShotDebrisEffect(&handle, (i16)e, &target->position, 1);
       }
-      e = *(u16 *)(desc + 0x112 + i * 2);
+      e = (u16)desc->pdeb_kill[i];
       if (e != 0xffff) {
-        AddFiniteShotPART((i16)e, (nuvec_s *)(target + 0x30), 1);
+        AddFiniteShotPART((i16)e, &target->position, 1);
       }
     }
-    u16 s = *(u16 *)(desc + 0xec);
+    u16 s = (u16)desc->sfx_smash;
     if (s != 0xffff) {
-      GameAudio_PlaySfxById((i16)s, (nuvec_s *)(target + 0x30), 0, 0);
+      GameAudio_PlaySfxById((i16)s, &target->position, 0, 0);
       return;
     }
-    u64 fl = *(u64 *)(desc + 0x30);
+    u64 fl = desc->flags;
     if ((fl & 0x100) == 0) {
-      GameAudio_PlaySfx(0x51, (nuvec_s *)(target + 0x30), 0, 0);
+      GameAudio_PlaySfx(0x51, &target->position, 0, 0);
       return;
     }
     if ((fl & 0x1000) != 0) {
       i32 flags = 0;
-      if (*(u16 *)(desc + 0xc8) == 0x55) {
+      if ((u16)desc->level_object == 0x55) {
         if (owner != NULL) {
           flags = 0x200;
-          if ((((GameObject_s *)owner)->b1fc & 0x80) &&
+          if ((owner->b1fc & 0x80) &&
               Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERTHERMALDETONATOR]))
             flags = 0x1200;
         } else
           flags = 0x200;
       }
       if (owner != NULL)
-        flags |= ObjHitObj_Flags((GameObject_s *)owner);
-      u8 *r = (u8 *)Detonate((nuvec_s *)(target + 0x30), flags, 0.5f);
+        flags |= ObjHitObj_Flags(owner);
+      u8 *r = (u8 *)Detonate(&target->position, flags, 0.5f);
       if (r != NULL && owner != NULL) {
-        u8 c = (u8)((GameObject_s *)owner)->b24c;
+        u8 c = (u8)owner->b24c;
         if (c == 0 || c == 1)
           r[0x33] = c;
       }
@@ -193,28 +192,29 @@ void FUN_004e29d0(Unk_004e29d0_Obj *obj) {
   obj->f148 &= ~1;
 }
 
-void FUN_004e2b10(char *owner, numtx_s *src, char *hit, f32 scale) {
+void FUN_004e2b10(GameObject_s *owner, numtx_s *src, PLAYERITEMTYPE_s *hit,
+                  f32 scale) {
   numtx_s m;
   if (hit == NULL || src == NULL) {
     return;
   }
-  u64 fl = *(u64 *)(hit + 0x30);
+  u64 fl = hit->flags;
   if ((fl & 0x80) != 0) {
     if (!(scale > 0.0f)) {
       return;
     }
     m = *src;
-    NuMtxPreTranslate(&m, (nuvec_s *)(hit + 0x44));
+    NuMtxPreTranslate(&m, &hit->special_offset);
     if (owner != NULL) {
-      if ((PlayerItems_GetField64((GameObject_s *)owner) & 0x80) != 0) {
+      if ((PlayerItems_GetField64(owner) & 0x80) != 0) {
         AddVariableShotDebrisEffectTimed5(
             (*(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + (0x668))),
-            (nuvec_s *)&m.m30, &((GameObject_s *)owner)->velocity, NULL,
-            g_unk009439c4, FRAMETIME, NULL, NULL, 0, 0);
+            (nuvec_s *)&m.m30, &owner->velocity, NULL, g_unk009439c4, FRAMETIME,
+            NULL, NULL, 0, 0);
         AddVariableShotDebrisEffectTimed5(
             (*(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + (0x67c))),
-            (nuvec_s *)&m.m30, &((GameObject_s *)owner)->velocity, NULL,
-            g_unk009439c8, FRAMETIME, NULL, NULL, 0, 0);
+            (nuvec_s *)&m.m30, &owner->velocity, NULL, g_unk009439c8, FRAMETIME,
+            NULL, NULL, 0, 0);
       }
     } else {
       AddVariableShotDebrisEffectTimed1(
@@ -229,23 +229,23 @@ void FUN_004e2b10(char *owner, numtx_s *src, char *hit, f32 scale) {
         (nuvec_s *)&m.m30, g_unk009439cc, FRAMETIME, 0, 0, 0);
     return;
   }
-  u16 type = *(u16 *)(hit + 0xc8);
+  u16 type = (u16)hit->level_object;
   if (type == 0x57) {
     if (!(scale > 0.0f) || !(scale < 1e9)) {
       return;
     }
     m = *src;
-    NuMtxPreTranslate(&m, (nuvec_s *)(hit + 0x44));
+    NuMtxPreTranslate(&m, &hit->special_offset);
     if (owner != NULL) {
       if (scale > 2.0f) {
         AddVariableShotDebrisEffectTimed5(
             (*(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + (0x668))),
-            (nuvec_s *)&m.m30, &((GameObject_s *)owner)->velocity, NULL,
-            g_unk009439c4, FRAMETIME, NULL, NULL, 0, 0);
+            (nuvec_s *)&m.m30, &owner->velocity, NULL, g_unk009439c4, FRAMETIME,
+            NULL, NULL, 0, 0);
         AddVariableShotDebrisEffectTimed5(
             (*(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + (0x67c))),
-            (nuvec_s *)&m.m30, &((GameObject_s *)owner)->velocity, NULL,
-            g_unk009439c8, FRAMETIME, NULL, NULL, 0, 0);
+            (nuvec_s *)&m.m30, &owner->velocity, NULL, g_unk009439c8, FRAMETIME,
+            NULL, NULL, 0, 0);
       } else {
         AddVariableShotDebrisEffectTimed1(
             (*(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + (0x690))),
@@ -269,7 +269,7 @@ void FUN_004e2b10(char *owner, numtx_s *src, char *hit, f32 scale) {
   }
   if (g_unk00963230 != -1 && (i16)type == g_unk00963230) {
     m = *src;
-    NuMtxPreTranslate(&m, (nuvec_s *)(hit + 0x44));
+    NuMtxPreTranslate(&m, &hit->special_offset);
     if (g_unk009439d0 == 0) {
       return;
     }
@@ -281,27 +281,26 @@ void FUN_004e2b10(char *owner, numtx_s *src, char *hit, f32 scale) {
   if ((fl & 0x4000000000ULL) == 0) {
     return;
   }
-  if (*(i16 *)(hit + 0x10c) == -1) {
+  if (hit->gdeb_kill[0] == -1) {
     return;
   }
   i32 n = ParticlesPerSecond(g_unk009439d4, FRAMETIME);
   m = *src;
-  NuMtxPreTranslate(&m, (nuvec_s *)(hit + 0x44));
-  AddVariableShotDebrisEffect(*(i16 *)(hit + 0x10c), (nuvec_s *)&m.m30, n, 0,
-                              0);
+  NuMtxPreTranslate(&m, &hit->special_offset);
+  AddVariableShotDebrisEffect(hit->gdeb_kill[0], (nuvec_s *)&m.m30, n, 0, 0);
 }
 
-void FUN_004e3060(char *actor, char *state, char *src, char *desc, f32 amount,
-                  char *limit, u32 index) {
+void FUN_004e3060(GameObject_s *actor, PLAYERITEM_s *state, PART_s *src,
+                  PLAYERITEMTYPE_s *desc, f32 amount, char *limit, u32 index) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   if (desc == NULL) {
     return;
   }
-  if (src != NULL && *(i16 *)(desc + 0xee) != -1 &&
-      (amount > 0.0f || *(f32 *)(desc + 0x40) == 0.0f)) {
-    GameAudio_PlaySfxById(*(i16 *)(desc + 0xee), (nuvec_s *)(src + 0x30), 0, 0);
+  if (src != NULL && desc->sfx_update != -1 &&
+      (amount > 0.0f || desc->lifetime == 0.0f)) {
+    GameAudio_PlaySfxById(desc->sfx_update, &src->position, 0, 0);
   }
-  u64 fl = *(u64 *)(desc + 0x30);
+  u64 fl = desc->flags;
   if ((fl & 0x2000000) != 0) {
     g_Unk_009ccafc_bytes[1]++;
     return;
@@ -320,30 +319,31 @@ void FUN_004e3060(char *actor, char *state, char *src, char *desc, f32 amount,
     scale = 1.0f;
   }
   if (actor != NULL && state != NULL) {
-    u8 sf = *(u8 *)(state + 0x27);
-    if ((sf & 4) == 0 && *(char *)(state + 0x26) != 0) {
-      i32 slot = *(char *)(*(char **)(*(char **)(actor + 0x54) + 0x24) + 0x208);
-      if (slot != -1 &&
-          *(i32 *)(*(char **)(actor + 0x50) + 0x14 + slot * 4) != 0) {
-        Unk_005f2880((Unk5f2880Set *)world->f53a0,
-                     (f32 *)(actor + slot * 0x40 + 0xbc8), scale,
-                     FUN_005f2a60(((actor - ((char *)Obj)) / 0x1648) % 4));
+    u8 sf = state->flags;
+    if ((sf & 4) == 0 && state->state != 0) {
+      i32 slot = actor->p54->game_character->hand_locators[0];
+      if (slot != -1 && actor->p50->points_of_interest[slot] != 0) {
+        Unk_005f2880(
+            (Unk5f2880Set *)world->f53a0, &actor->locator_matrices[slot].m30,
+            scale,
+            FUN_005f2a60((((char *)actor - ((char *)Obj)) / 0x1648) % 4));
         return;
       }
-      Unk_005f2880((Unk5f2880Set *)world->f53a0, (f32 *)(actor + 0x80), scale,
-                   FUN_005f2a60(((actor - ((char *)Obj)) / 0x1648) % 4));
+      Unk_005f2880(
+          (Unk5f2880Set *)world->f53a0, &actor->collision_position.x, scale,
+          FUN_005f2a60((((char *)actor - ((char *)Obj)) / 0x1648) % 4));
       return;
     }
-    *(u8 *)(state + 0x27) = sf & 0xfb;
+    state->flags = sf & 0xfb;
     return;
   }
   if (src != NULL) {
-    FUN_00636f40((f32 *)(src + 0x30), 1.0f);
-    if (state != NULL && (*(u8 *)(state + 0x27) & 4) != 0) {
-      *(u8 *)(state + 0x27) = *(u8 *)(state + 0x27) & 0xfb;
+    FUN_00636f40(&src->transform.m30, 1.0f);
+    if (state != NULL && (state->flags & 4) != 0) {
+      state->flags = state->flags & 0xfb;
       return;
     }
-    Unk_005f2880((Unk5f2880Set *)world->f53a0, (f32 *)(src + 0x30), scale,
+    Unk_005f2880((Unk5f2880Set *)world->f53a0, &src->transform.m30, scale,
                  FUN_005f2a60((i32)index % 4));
   }
 }

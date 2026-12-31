@@ -1,6 +1,7 @@
 // gameapi/unk_006334f0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/gamesave_unk.h"
 #include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -716,12 +717,6 @@ void GizmoPickup_SetVisibility(GIZMO *gizmo, i32 visible) {
     ((GIZMOPICKUP_s *)gizmo->object)->visible = visible != 0;
 }
 
-struct PICKUPLEVELLIST_s {
-  char names[10][8]; // 0x00
-  u8 count;          // 0x50
-  u8 pad51[3];
-};
-
 extern f32 g_unk009ca98c;
 extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
 struct SC_LEVELSAVE;
@@ -802,13 +797,12 @@ void GizmoPickups_Reset(void *world_ptr, void *unused, void *progress_ptr) {
       if (value27 != -1 && pickup->type_index == value27) {
         if (SuperStory != 0) {
           pickup->state |= 0x40;
-        } else if ((PICKUPLEVELLIST_s *)g_unk00aca8fc != NULL) {
-          for (i32 j = 0;
-               j < ((PICKUPLEVELLIST_s *)g_unk00aca8fc)[world->level_idx].count;
+        } else if (g_unk00aca8fc != NULL) {
+          for (i32 j = 0; j < g_unk00aca8fc[world->level_idx].minikit_count;
                j++) {
             if (NuStrICmp(pickup->name,
-                          ((PICKUPLEVELLIST_s *)g_unk00aca8fc)[world->level_idx]
-                              .names[j]) == 0) {
+                          g_unk00aca8fc[world->level_idx].minikit_names[j]) ==
+                0) {
               pickup->state |= 0x40;
               break;
             }
@@ -1504,7 +1498,7 @@ void PartUpdate_Heart(Unk00636080Obj *o) {
 
 void SetBonusCoinTarget(WORLDINFO_s *w) {
   u32 v;
-  if ((w->area != 0 && (v = *(u32 *)((char *)w->area + 0xb4)) > 0) ||
+  if ((w->area != 0 && (v = w->area->coin_total) > 0) ||
       (v = g_unk00acd9cc) != 0) {
     g_unkab0880 = v;
     return;

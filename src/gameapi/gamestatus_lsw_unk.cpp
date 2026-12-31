@@ -1,5 +1,6 @@
 // gameapi/gamestatus_lsw_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../batman/gamesave_unk.h"
 #include "../batman/leveldata_unk.h"
 #include "../batman/unk_00431950.h"
 #include "../batman/worldinfo_type_unk.h"
@@ -163,7 +164,7 @@ void FUN_0064c5d0(void *text, u16 angle, f32 x, f32 y, f32 scale, u32 colour,
   u32 g = (u32)(((colour >> 8) & 0xff) * 0.5f);
   u32 b = (u32)((colour & 0xff) * 0.5f);
   u32 c = (((a << 8 | (r & 0xff)) << 8 | (g & 0xff)) << 8) | (b & 0xff);
-  if (((char *)Game_OptionsSave)[0xc] != 0) {
+  if (Game_OptionsSave->widescreen != 0) {
     pos.x *= 1.15f;
     pos.y *= 0.87f;
   }
@@ -469,10 +470,6 @@ struct StatusWorld64d2c0 {
   char pad118[0x12c - 0x118];
   i32 current_level;
   AREADATA_s *area;
-};
-struct StatusMissionSave64d2c0 {
-  f32 best_times[20];
-  u8 completed[20];
 };
 struct StatusCollect64d2c0 {
   u8 completion_points;
@@ -799,10 +796,10 @@ void FUN_0064d2c0(WORLDINFO_s *world) {
       p->elapsed_time = MissionSys->timer.time_elapsed;
       if (p->mission_state == 2) {
         if (g_unk00acd7fc == 0 ||
-            ((StatusMissionSave64d2c0 *)g_unk00acd7fc)
+            ((MISSIONSAVE_s *)g_unk00acd7fc)
                     ->completed[MissionSys->active_mission->index] == 0) {
           if (g_unk00acd7fc != 0) {
-            ((StatusMissionSave64d2c0 *)g_unk00acd7fc)
+            ((MISSIONSAVE_s *)g_unk00acd7fc)
                 ->completed[MissionSys->active_mission->index] = 1;
           }
           AddToCompletionPoints(g_unk00ab08f4);
@@ -818,7 +815,7 @@ void FUN_0064d2c0(WORLDINFO_s *world) {
           IncreaseScore(&p->reward_score, reward, 0);
         }
         if (g_unk00acd7fc != 0) {
-          f32 *best = &((StatusMissionSave64d2c0 *)g_unk00acd7fc)
+          f32 *best = &((MISSIONSAVE_s *)g_unk00acd7fc)
                            ->best_times[MissionSys->active_mission->index];
           if (*best == 0.0f || *best > p->elapsed_time) {
             *best = p->elapsed_time;

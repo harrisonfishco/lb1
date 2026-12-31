@@ -329,7 +329,7 @@ extern nuvec_s plr_lastpos;
 
 void GameFog_Update(WORLDINFO_s *world);
 void FUN_00409140(void);
-void HideAllSpecials(Unk005a46b0Obj *obj);
+void HideAllSpecials(WORLDINFO_s *obj);
 void SetLevelLights(void *set, f32 scale);
 extern "C" void SetSpotLightMode(void);
 void FUN_00738df0();
@@ -707,7 +707,7 @@ static __declspec(noinline) void NuMainUpdateFrame(WORLDINFO_s *world,
 static __declspec(noinline) void NuMainRenderWorld(WORLDINFO_s *world) {
   GameFog_Update(world);
   FUN_00409140();
-  HideAllSpecials((Unk005a46b0Obj *)world);
+  HideAllSpecials(world);
   SetLevelLights(world->rtl_set, 1.0f);
   SetSpotLightMode();
   FUN_00738df0();

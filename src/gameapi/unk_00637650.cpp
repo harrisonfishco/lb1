@@ -1,6 +1,7 @@
 // gameapi/unk_00637650.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
@@ -248,8 +249,8 @@ void ClearTakeOverObjectSys(void) {
 void RegisterTakeOverObject(GameObject_s *obj_) {
   GameObject_s *obj = obj_;
   if (!(obj->p54->game_character->b13c & 0x80) && (obj->flags1f8 & 0x4000) &&
-      !(*(u32 *)((char *)WORLD->current_level + 0x64) & 0x100000)) {
-    i32 v = *(i8 *)((char *)WORLD->current_level + 0xd8);
+      !(WORLD->current_level->flags & 0x100000)) {
+    i32 v = WORLD->current_level->area_level_index;
     if (g_unk00ace068 < 8 && (obj->flags1f8 & 0x400)) {
       i32 i;
       for (i = 0; i < g_unk00ace068; i++) {
@@ -300,7 +301,7 @@ void FUN_00637cf0(void) {
   if (netclient != 0) {
     return;
   }
-  level = *(i8 *)((char *)WORLD->current_level + 0xd8);
+  level = WORLD->current_level->area_level_index;
   for (index = 0; index < g_unk00ace068; ++index) {
     object = (GameObject_s *)g_unk00acde98[index].obj;
     if (object == NULL) {
@@ -356,7 +357,7 @@ void TakeOverGameObject(GameObject_s *rider, GameObject_s *vehicle,
 void FUN_00637e50(i32 restore_progress) {
   if (netclient != 0)
     return;
-  i32 level = *(i8 *)((char *)WORLD->current_level + 0xd8);
+  i32 level = WORLD->current_level->area_level_index;
   TakeOver00637e50 *takeover = (TakeOver00637e50 *)g_unk00acde98;
   for (i32 i = 0; i < g_unk00ace068; ++i) {
     if (restore_progress != 0 || takeover[i].current_level != level)

@@ -611,7 +611,10 @@ SECURITYDOORTYPE_s g_unk00937be0[3] = {
      Unk_00433910,
      FUN_00433970,
      0,
-     {0.0f, 0.0f, 0.0f, 0.0f},
+     0.0f,
+     0.0f,
+     0.0f,
+     0.0f,
      0,
      0,
      0.0f,
@@ -643,7 +646,10 @@ SECURITYDOORTYPE_s g_unk00937be0[3] = {
      0,
      FUN_00433b50,
      0,
-     {0.0f, 0.0f, 0.0f, 0.0f},
+     0.0f,
+     0.0f,
+     0.0f,
+     0.0f,
      0,
      0,
      0.0f,
@@ -2340,9 +2346,8 @@ void FUN_00433b50(Unk433b50Obj *obj, NUVEC *position) {
       v = *position;
       v.y += g_unk0093a4b0;
     }
-    AddVariableShotDebrisEffectTimed1(
-        *(i32 *)((char *)WORLD->debris_sys->entries + 0xa3c), &v, g_unk0093a4ac,
-        FRAMETIME, 0, 0, 0);
+    AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[131].effect,
+                                      &v, g_unk0093a4ac, FRAMETIME, 0, 0, 0);
   }
 }
 
@@ -3987,10 +3992,11 @@ static i32 FUN_00432310(i32, char **);
 static i32 FUN_00432330(struct GameObject_s *obj);
 static void GameObject_Release_00432420(GameObject_s *, i32);
 static void FUN_00432780(struct GameObject_s *obj);
-void FUN_004e2810(u8 *, u8 *, u8 *);
+void FUN_004e2810(PLAYERITEMTYPE_s *, PART_s *, GameObject_s *);
 void FUN_004e29d0(struct Unk_004e29d0_Obj *obj);
-void FUN_004e2b10(char *, numtx_s *, char *, f32);
-void FUN_004e3060(char *, char *, char *, char *, f32, char *, u32);
+void FUN_004e2b10(GameObject_s *, numtx_s *, PLAYERITEMTYPE_s *, f32);
+void FUN_004e3060(GameObject_s *, PLAYERITEM_s *, PART_s *, PLAYERITEMTYPE_s *,
+                  f32, char *, u32);
 i32 Unk_ReturnZero_004e3370(void);
 i32 Unk_004e3380(void);
 static i32 Unk_00433880(void *, f32 *);
@@ -4030,7 +4036,7 @@ static void AnimSfxPlay_00432df0(AnimSfxObj *, void *);
 static i32 Unk_004334c0(void);
 static void FUN_00433e00(char *);
 void FUN_0040f1e0(void *);
-i32 FUN_0040e790(char *);
+i32 FUN_0040e790(GameObject_s *);
 i32 Unk_0040f840(struct GameObject_s *obj);
 static void *FUN_00433f50(struct Unk433f50Obj *obj);
 static i32 Unk_00433870(void);

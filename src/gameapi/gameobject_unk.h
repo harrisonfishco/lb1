@@ -85,7 +85,8 @@ struct GameObject_s {
   f32 collision_height;       // 0xb0, ScaleGameObject
   f32 scaled_height;          // 0xb4, ScaleGameObject
   numtx_s world;              // 0xb8, how it is drawn
-  u8 padf8[0x178 - 0xf8];
+  numtx_s shadow_matrix;      // 0xf8, how its shadow is drawn
+  numtx_s reflected_matrix;   // 0x138
   // GameObjectOrigin: collision_position -/+ radius and height, then the three
   // points below (saga names).
   nuvec_s collision_min;      // 0x178
@@ -176,7 +177,8 @@ struct GameObject_s {
   u8 pad25a[0x25e - 0x25a];
   u16 collision_priority;          // 0x25e
   u16 resolved_collision_priority; // 0x260
-  u8 pad262[0x268 - 0x262];
+  u8 pad262[2];
+  u32 u264;                                  // 0x264
   unsigned __int64 collision_exclusion_bits; // 0x268
   union {
     unsigned __int64 awareness; // 0x270, bit per object (RemoveGameObject)
@@ -186,7 +188,11 @@ struct GameObject_s {
     };
   };
   unsigned __int64 area_mask; // 0x278, bit per AI trigger area
-  u8 pad280[0x290 - 0x280];
+  f32 idle_total_time;        // 0x280, ResetCharacterIdle
+  f32 idle_time;              // 0x284, how long this idle animation has run
+  f32 idle_end_time;          // 0x288
+  i16 idle_animation;         // 0x28c
+  i16 last_idle_animation;    // 0x28e
   union {
     u8 process290[0x3c8 - 0x290]; // 0x290  AISCRIPTPROCESS_s
     struct {
@@ -268,7 +274,7 @@ struct GameObject_s {
   nuvec_s last_path_position;         // 0x404
   void *current_path_node;            // 0x410
   f32 movement_instruction_parameter; // 0x414
-  u32 path_target;                    // 0x418, ResetPlayerAI: 0
+  struct AIPATHNODE_s *path_target;   // 0x418, ResetPlayerAI: 0
   void *movement_target;              // 0x41c
   f32 antinode_timer;                 // 0x420
   void *p424;                         // 0x424, ResetPlayerAI: NULL
@@ -348,20 +354,20 @@ struct GameObject_s {
       f32 jump_press_timer; // 0x978
     };
   };
-  u8 pad97c[0x988 - 0x97c];
-  f32 f988;                     // 0x988
-  f32 context_timer;            // 0x98c
-  f32 f990;                     // 0x990
-  f32 f994;                     // 0x994
-  f32 context_duration;         // 0x998
-  f32 ice_scale;                // 0x99c, of the ice around a frozen character
-  f32 airborne_action_timer;    // 0x9a0
-  f32 jump_start_height;        // 0x9a4
-  GameObject_s *force_target;   // 0x9a8
-  GIZMOBLOWUP_s *blowup_target; // 0x9ac
-  void *p9b0;                   // 0x9b0, Action_ThrowDetonator clears
-  void *p9b4;                   // 0x9b4
-  void *p9b8;                   // 0x9b8
+  nuvec_s special_move_position; // 0x97c, SpecialMove_Start
+  f32 f988;                      // 0x988
+  f32 context_timer;             // 0x98c
+  f32 f990;                      // 0x990
+  f32 f994;                      // 0x994
+  f32 context_duration;          // 0x998
+  f32 ice_scale;                 // 0x99c, of the ice around a frozen character
+  f32 airborne_action_timer;     // 0x9a0
+  f32 jump_start_height;         // 0x9a4
+  GameObject_s *force_target;    // 0x9a8
+  GIZMOBLOWUP_s *blowup_target;  // 0x9ac
+  void *p9b0;                    // 0x9b0, Action_ThrowDetonator clears
+  void *p9b4;                    // 0x9b4
+  void *p9b8;                    // 0x9b8
   union {
     void *context_object;           // 0x9bc, what the context is about
     struct ATTRACTO_s *attracto;    // 0x9bc
@@ -383,12 +389,12 @@ struct GameObject_s {
     struct ZIPUP_s *zipup;          // 0x9bc
     nuvec_s *big_jump_destination;  // 0x9bc, StartBigJump
   };
-  i32 i9c0;        // 0x9c0
-  void *p9c4;      // 0x9c4
-  u16 saved_pitch; // 0x9c8
-  u16 start_angle; // 0x9ca
-  u16 saved_roll;  // 0x9cc
-  u8 pad9ce[0x9d0 - 0x9ce];
+  i32 i9c0;               // 0x9c0
+  void *p9c4;             // 0x9c4
+  u16 saved_pitch;        // 0x9c8
+  u16 start_angle;        // 0x9ca
+  u16 saved_roll;         // 0x9cc
+  u16 special_move_yaw;   // 0x9ce
   i16 context_animation;  // 0x9d0
   i16 s9d2;               // 0x9d2
   u8 b9d4;                // 0x9d4
@@ -465,8 +471,8 @@ struct GameObject_s {
   u8 padb29[0xb2c - 0xb29];
   nuvec_s hand_position; // 0xb2c
   unsigned __int64
-      carried_item_flags; // 0xb38, PlayerItems_GetAllCarriedItemFlags
-  u8 pad12b[0xb48 - 0xb40];
+      carried_item_flags;           // 0xb38, PlayerItems_GetAllCarriedItemFlags
+  unsigned __int64 held_item_flags; // 0xb40, of the items in their hands
   union {
     unsigned __int64 ub48; // 0xb48, Condition_GotGun
     struct {
@@ -494,13 +500,13 @@ struct GameObject_s {
   struct COINPACKET_s *coin_packet; // 0xb88
   void *los_info;                   // 0xb8c
   u8 padb90[0xb94 - 0xb90];
-  void *pb94;                   // 0xb94
-  numtx_s locator_matrices[20]; // 0xb98
-  numtx_s vehicle_orientation;  // 0x1098
-  f32 f10d8;                    // 0x10d8
-  f32 f10dc;                    // 0x10dc
-  f32 f10e0;                    // 0x10e0
-  u8 pad10e4[0x10f0 - 0x10e4];
+  void *pb94;                        // 0xb94
+  numtx_s locator_matrices[20];      // 0xb98
+  numtx_s vehicle_orientation;       // 0x1098
+  f32 f10d8;                         // 0x10d8
+  f32 f10dc;                         // 0x10dc
+  f32 f10e0;                         // 0x10e0
+  nuvec_s weapon_shake;              // 0x10e4, DrawWeapons
   nuvec_s camera_screen_position;    // 0x10f0
   nuvec_s last_safe_camera_position; // 0x10fc, UpdateLastSafePosition
   nuvec_s attack_target_position;    // 0x1108
@@ -513,7 +519,7 @@ struct GameObject_s {
   struct PART_s *blocked_part;     // 0x113c
   struct PART_s *force_throw_part; // 0x1140
   struct SUIT_s *p1144; // 0x1144, byte 0x14 bit 2: Player_HasDeflectBolts
-  void *p1148;          // 0x1148
+  struct BATARANG_s *batarang;     // 0x1148
   struct TORPEDOPACKET_s *torpedo; // 0x114c
   GameObject_s *target1150; // 0x1150, TargetGameObject: kept only as fallback
   u8 pad1154[0x1158 - 0x1154];
@@ -572,7 +578,8 @@ struct GameObject_s {
   f32 fall_animation_timer; // 0x123c
   f32 panel_delay;          // 0x1240
   f32 fall_hover_height;    // 0x1244, UpdateLastSafePosition (saga name)
-  u8 pad1248[0x1250 - 0x1248];
+  u8 pad1248[4];
+  f32 f124c;                   // 0x124c
   f32 f1250;                   // 0x1250
   f32 f1254;                   // 0x1254, Action_SetCurrentSpeed sets 1 for RUN
   f32 thrust_effect_scale;     // 0x1258
@@ -631,7 +638,7 @@ struct GameObject_s {
       u32 b1310_23 : 1; // 0x1310 bit 23
     };
   };
-  u8 pad1314[0x1318 - 0x1314];
+  u8 thrust_noise[4];      // 0x1314, ParaphernaliaThrust
   u8 blocked_attack_stage; // 0x1318
   u8 block_latch;          // 0x1319
   u8 b131a;                // 0x131a
@@ -641,27 +648,27 @@ struct GameObject_s {
   u8 sabre_flags;          // 0x131e
   u8 sabre_damage;         // 0x131f
   u8 pad1320[0x1321 - 0x1320];
-  u8 shield_hitpoints; // 0x1321
-  u8 shield_state;     // 0x1322, ResetAIOverrideCharacter: 4
-  u8 pad1323;
+  u8 shield_hitpoints;  // 0x1321
+  u8 shield_state;      // 0x1322, ResetAIOverrideCharacter: 4
+  u8 gun_side;          // 0x1323, of a vehicle: which of its guns fire next
   u8 action_suppressed; // 0x1324
   u8 in_narrow_socket;  // 0x1325
-  u8 pad1326[0x1327 - 0x1326];
-  u8 attack_locator; // 0x1327
-  u8 b1328;          // 0x1328
-  u8 b1329;          // 0x1329
-  u8 slam_effect;    // 0x132a
-  i8 combo_style;    // 0x132b
+  u8 batarang_mode;     // 0x1326, how to throw it: FUN_0040e1e0
+  u8 attack_locator;    // 0x1327
+  u8 b1328;             // 0x1328
+  u8 b1329;             // 0x1329
+  u8 slam_effect;       // 0x132a
+  i8 combo_style;       // 0x132b
   u8 pad132c[0x132e - 0x132c];
   u16 lean_angle_132e; // 0x132e
   i8 blade_states[4];  // 0x1330
   i8 blade;            // 0x1334
   u8 pad1335[0x133c - 0x1335];
-  f32 seek_scale133c; // 0x133c
-  f32 turn_seek;      // 0x1340
-  u8 pad1344[0x134c - 0x1344];
-  char *p134c; // 0x134c
-  void *p1350; // 0x1350
+  f32 seek_scale133c;                   // 0x133c
+  f32 turn_seek;                        // 0x1340
+  struct Unk5d7ee0Node *streaks1344[2]; // 0x1344
+  char *p134c;                          // 0x134c
+  void *p1350;                          // 0x1350
   u8 pad1354[0x135c - 0x1354];
   f32 f135c; // 0x135c
   u8 pad1360[0x1364 - 0x1360];
@@ -702,9 +709,9 @@ struct GameObject_s {
   f32 alert_target_timer;     // 0x13dc
   f32 current_speed_mul;      // 0x13e0
   f32 f13e4;                  // 0x13e4
-  u8 pad13e8[0x13ec - 0x13e8];
-  f32 run_speed_override;  // 0x13ec, Action_SetRunSpeed (1e9 = none)
-  f32 walk_speed_override; // 0x13f0
+  f32 f13e8;                  // 0x13e8
+  f32 run_speed_override;     // 0x13ec, Action_SetRunSpeed (1e9 = none)
+  f32 walk_speed_override;    // 0x13f0
   u8 pad13f4[0x13fc - 0x13f4];
   f32 f13fc;               // 0x13fc
   f32 f1400;               // 0x1400, PauseGame clears
@@ -917,25 +924,26 @@ struct GameObject_s {
       u8 b15be_1 : 1; // 0x15be bit 1
     };
   };
-  u8 dont_draw_frames;   // 0x15bf
-  u8 contact_count;      // 0x15c0
-  u8 b15c1;              // 0x15c1, GameObjectDimensions
-  u8 b15c2;              // 0x15c2, AddGameObject: 2
-  u8 reflection_enabled; // 0x15c3
-  u8 reflection_active;  // 0x15c4
-  u8 b15c5;              // 0x15c5
-  u8 hitpoints;          // 0x15c6, max
-  i8 current_hp;         // 0x15c7
-  u8 b15c8;              // 0x15c8
-  u8 attack_override;    // 0x15c9, Action_AttackOpponent
-  u8 b15ca;              // 0x15ca, ResetPlayerAI: 0
-  u8 b15cb;              // 0x15cb
-  u8 b15cc;              // 0x15cc
-  u8 route_search_index; // 0x15cd
-  i16 safe_platform_id;  // 0x15ce, SetToLastSafePos: -1 = none
-  u32 u15d0;             // 0x15d0
-  f32 f15d4;             // 0x15d4
-  u8 pad15d8[0x15e8 - 0x15d8];
+  u8 dont_draw_frames;                   // 0x15bf
+  u8 contact_count;                      // 0x15c0
+  u8 b15c1;                              // 0x15c1, GameObjectDimensions
+  u8 b15c2;                              // 0x15c2, AddGameObject: 2
+  u8 reflection_enabled;                 // 0x15c3
+  u8 reflection_active;                  // 0x15c4
+  u8 b15c5;                              // 0x15c5
+  u8 hitpoints;                          // 0x15c6, max
+  i8 current_hp;                         // 0x15c7
+  u8 b15c8;                              // 0x15c8
+  u8 attack_override;                    // 0x15c9, Action_AttackOpponent
+  u8 b15ca;                              // 0x15ca, ResetPlayerAI: 0
+  u8 b15cb;                              // 0x15cb
+  u8 b15cc;                              // 0x15cc
+  u8 route_search_index;                 // 0x15cd
+  i16 safe_platform_id;                  // 0x15ce, SetToLastSafePos: -1 = none
+  struct AIPATHCNXHELPER_s *path_helper; // 0x15d0
+  f32 f15d4;                             // 0x15d4
+  struct AIPATHNODE_s *previous_path_target;   // 0x15d8
+  nuvec_s v15dc;                               // 0x15dc
   GameObject_s *opponent;                      // 0x15e8, Action_SetOpponent
   GameObject_s *last_attacker;                 // 0x15ec, Condition_BeenHitBy
   u32 u15f0;                                   // 0x15f0
@@ -999,11 +1007,13 @@ struct PART_s {
   f32 time_remaining;         // 0x100, ThermalDetonator: beep while in (0, 1)
   f32 initial_time;           // 0x104
   u8 pad108[0x10c - 0x108];
-  u32 flags10c;     // 0x10c, KillPart: 0x20000 = owns debris
-  i32 pickup_data;  // 0x110
-  i32 pickup_flags; // 0x114
-  u8 pad118[0x134 - 0x118];
-  i32 spin_rate; // 0x134
+  u32 flags10c;          // 0x10c, KillPart: 0x20000 = owns debris
+  i32 pickup_data;       // 0x110
+  i32 pickup_flags;      // 0x114
+  i32 i118;              // 0x118
+  i32 rotation_range[3]; // 0x11c, FUN_00584270
+  i32 rotation[3];       // 0x128
+  i32 spin_rate;         // 0x134
   u8 pad138[0x13c - 0x138];
   u16 rotation_x; // 0x13c
   u16 rotation_y; // 0x13e
@@ -1022,8 +1032,9 @@ struct PART_s {
   void *impact_callback;                                  // 0x1bc
   i32 i1c0;                                               // 0x1c0
   void (*kill_callback)(struct PART_s *part, i32 reason); // 0x1c4
-  u8 pad1c8[0x1d0 - 0x1c8];
-  void (*stop_callback)(struct PART_s *part); // 0x1d0
+  void (*callback1c8)(struct PART_s *part);               // 0x1c8
+  void (*update_callback)(struct PART_s *part);           // 0x1cc
+  void (*stop_callback)(struct PART_s *part);             // 0x1d0
   u8 pad1d4[0x1e0 - 0x1d4];
   void *debris_key;       // 0x1e0
   i32 *lighting_template; // 0x1e4
@@ -1041,7 +1052,7 @@ struct PART_s {
   u8 pad21b;
   f32 item_lifetime;                    // 0x21c
   struct GIZMOBLOWUP_s *carried_blowup; // 0x220, dropped by a grabber
-  u8 pad224[0x228 - 0x224];
+  f32 f224;                             // 0x224
   union {
     i32 force_flags; // 0x228
     struct GIZMOBLOWUP_s

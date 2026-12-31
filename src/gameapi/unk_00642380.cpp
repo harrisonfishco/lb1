@@ -1,6 +1,7 @@
 // gameapi/unk_00642380.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_type_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -135,7 +136,7 @@ void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
                                        NUMTX *particle_orientation);
 
 void FUN_006425e0(WORLDINFO_s *o, i32 i) {
-  if (*(u32 *)((char *)o->current_level + 0x64) & 0x4000) {
+  if (o->current_level->flags & 0x4000) {
     f32 t[3];
     ((u32 *)t)[0] = *(u32 *)&GameCam->position.x;
     ((u32 *)t)[1] = *(u32 *)&GameCam->position.y;

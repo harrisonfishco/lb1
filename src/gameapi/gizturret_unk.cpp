@@ -281,7 +281,7 @@ void *GizTurrets_ReserveBufferSpace(WORLDINFO_s *world) {
         &world->buffer_ptr, &world->buffer_end,
         (GAMEANIMOBJPOOL_s *)system->pool, world->game_anim_sys);
   }
-  *(GIZTURRETSYS_s **)((char *)world + 0x47cc) = system;
+  world->giz_turret_sys = system;
   return system;
 }
 
@@ -995,7 +995,7 @@ void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {
 
 i32 GizTurrets_UpdateHint(void *hint) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
-  GIZTURRETSYS_s *system = *(GIZTURRETSYS_s **)((char *)world + 0x47cc);
+  GIZTURRETSYS_s *system = world->giz_turret_sys;
   if (world->area != NULL && (world->area->flags & 0x40) != 0) {
     return 0;
   }
@@ -1291,10 +1291,6 @@ struct TurretListView {
   TurretEntryView *entries;
   char pad0[4];
   u16 num;
-};
-struct TurretOwnerView {
-  char pad0[0x47cc];
-  TurretListView *list;
 };
 
 struct TurretRecView {
@@ -1749,9 +1745,9 @@ i32 GizTurrets_BoltHit(void *world, GIZTURRETSYS_s *system,
   return 0;
 }
 
-i32 GizTurrets_TotalScore(TurretOwnerView *owner) {
+i32 GizTurrets_TotalScore(WORLDINFO_s *owner) {
   i32 sum = 0;
-  TurretListView *l = owner->list;
+  TurretListView *l = (TurretListView *)owner->giz_turret_sys;
   if (l != NULL) {
     TurretEntryView *e = l->entries;
     if (e != NULL) {

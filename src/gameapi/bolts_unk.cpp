@@ -1,5 +1,6 @@
 // gameapi/bolts_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../batman/leveldata_unk.h"
 #include "../batman/nufpjmp_unk.h"
 #include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nucore/common.h"
@@ -1789,9 +1790,9 @@ void Bolts_Draw(WORLDINFO_s *world) {
                    : 0;
     if ((f64)bolt->reflection_height != 2000000.0) {
       NUMTX reflection;
-      if (MatrixReflectionVU0_AXISY(
-              &matrix, bolt->reflection_height,
-              *(f32 *)((char *)world->current_level + 0xd0), &reflection)) {
+      if (MatrixReflectionVU0_AXISY(&matrix, bolt->reflection_height,
+                                    world->current_level->reflect_y,
+                                    &reflection)) {
         if (NuSpecialExistsFn(&type->ref_obj)) {
           NuSpecialDrawAt(&type->ref_obj, &reflection);
         }

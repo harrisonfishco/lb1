@@ -9,6 +9,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
 #include "framecounters_unk.h"
+#include "leveldata_unk.h"
 #include "worldinfo_type_unk.h"
 static f32 NuSinApprox(i32 angle);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -134,14 +135,13 @@ void FUN_005a1100(WORLDINFO_s *world, f32 *game_time) {
     if (CUTSTOPGAME != 0) {
       DoubleScoreTime = 0.0f;
     } else {
-      if (world->current_level != 0 &&
-          (*(i32 *)((char *)world->current_level + 0x64) & 2) != 0 &&
+      if (world->current_level != 0 && (world->current_level->flags & 2) != 0 &&
           g_unk00a97d34 == 0 && (Player[0] != 0 || Player[1] != 0)) {
         UpdateTimer(&g_unk00a95fa4);
         UpdateTimer(&g_unk00a96050);
         if (BonusWinner == -1)
           UpdateTimer(&g_unk00a95fd0);
-        if ((*(i32 *)((char *)world->current_level + 0x64) & 0x2000) != 0) {
+        if ((world->current_level->flags & 0x2000) != 0) {
           UpdateTimer(&SuperStoryTimer);
           if (SuperStoryTimer.time_elapsed > 36000.0f)
             ResetTimer(&SuperStoryTimer, 36000.0f);

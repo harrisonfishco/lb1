@@ -77,7 +77,7 @@ struct AIPATHCNXHELPER_s *AIPathCnxHelperSys_AddHelper(AIPATHCNXHELPERSYS_s *t,
       i32 index;
       for (index = 0; index < t->count; ++index, ++existing) {
         if (existing->id == id && d == existing->type &&
-            c == existing->target) {
+            c == existing->targets[0]) {
           if (existing->b0c != b) {
             existing->b0c = 0xff;
           }
@@ -88,7 +88,7 @@ struct AIPATHCNXHELPER_s *AIPathCnxHelperSys_AddHelper(AIPATHCNXHELPERSYS_s *t,
       t->count++;
       helper->id = id;
       helper->b0c = b;
-      helper->target = c;
+      helper->targets[0] = c;
       helper->type = d;
     }
   }

@@ -318,8 +318,7 @@ extern i32 BoltType_FindIDByName(char *name, BTWorld_s *world);
 
 void FUN_005edf00(BTWorld_s *world) {
   if (g_unk009629c4 != -1) {
-    PLAYERITEMTYPESYS_s *area =
-        *(PLAYERITEMTYPESYS_s **)((u8 *)ADataList[g_unk009629c4].dir + 0xb0);
+    PLAYERITEMTYPESYS_s *area = ADataList[g_unk009629c4].player_item_types;
     if (area != 0) {
       PLAYERITEMTYPE_s *t = (PLAYERITEMTYPE_s *)area->types;
       for (i32 i = 0; i < area->count; i++, t++) {
@@ -343,8 +342,7 @@ extern i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 
 u8 *FUN_005edfb0(i32 level_object) {
   if (g_unk009629c4 != -1) {
-    PLAYERITEMTYPESYS_s *area =
-        *(PLAYERITEMTYPESYS_s **)((u8 *)ADataList[g_unk009629c4].dir + 0xb0);
+    PLAYERITEMTYPESYS_s *area = ADataList[g_unk009629c4].player_item_types;
     if (area != 0) {
       u8 *t = area->types;
       for (i32 i = 0; i < area->count; i++, t += 0x118) {
@@ -370,8 +368,7 @@ u8 *PlayerItemType_FindFromSpecial(nuhspecial_s *special) {
     return 0;
   }
   if (g_unk009629c4 != -1) {
-    PLAYERITEMTYPESYS_s *area =
-        *(PLAYERITEMTYPESYS_s **)((u8 *)ADataList[g_unk009629c4].dir + 0xb0);
+    PLAYERITEMTYPESYS_s *area = ADataList[g_unk009629c4].player_item_types;
     if (area != 0) {
       u8 *t = area->types;
       for (i32 i = 0; i < area->count; i++, t += 0x118) {
@@ -394,8 +391,7 @@ u8 *PlayerItemType_FindFromSpecial(nuhspecial_s *special) {
 
 i16 PlayerItemType_FindIXFromName(char *name) {
   if (g_unk009629c4 != -1) {
-    PLAYERITEMTYPESYS_s *area =
-        *(PLAYERITEMTYPESYS_s **)((u8 *)ADataList[g_unk009629c4].dir + 0xb0);
+    PLAYERITEMTYPESYS_s *area = ADataList[g_unk009629c4].player_item_types;
     if (area != 0) {
       u8 *t = area->types;
       for (i16 i = 0; i < area->count; i++, t += 0x118) {
@@ -422,8 +418,7 @@ __declspec(noinline) PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix) {
   }
   PLAYERITEMTYPESYS_s *global = PlayerItemTypeSys;
   if (g_unk009629c4 != -1) {
-    PLAYERITEMTYPESYS_s *area =
-        *(PLAYERITEMTYPESYS_s **)((u8 *)ADataList[g_unk009629c4].dir + 0xb0);
+    PLAYERITEMTYPESYS_s *area = ADataList[g_unk009629c4].player_item_types;
     if (area != 0) {
       i32 local = ix;
       if (global != 0) {
@@ -1415,18 +1410,18 @@ extern i32 g_unk00960584;
 
 void FUN_005f11e0(GameObject_s *obj) {
   NULISTHDR *list = &obj->items;
-  *(u64 *)((u8 *)obj + 0xb40) = 0;
+  obj->held_item_flags = 0;
   for (nulistlnk_s *node = NuListGetHead(list); node != 0;
        node = NuListGetNext(list, node)) {
     if (*(u8 *)((char *)&node[4].next + 0x6) == 2) {
-      *(u64 *)((u8 *)obj + 0xb40) |= *(u64 *)(*(u8 **)((u8 *)node + 8) + 0x30);
+      obj->held_item_flags |= *(u64 *)(*(u8 **)((u8 *)node + 8) + 0x30);
     }
   }
 }
 
 __int64 PlayerItems_GetField64(GameObject_s *p) {
   if (p)
-    return *(__int64 *)((char *)p + 0xb40);
+    return (long long)p->held_item_flags;
   return 0;
 }
 
@@ -1732,7 +1727,7 @@ i32 FUN_005f1850(GameObject_s *obj, i32 mask) {
     }
   }
   giz = WORLD->gizmo_sys;
-  giz = (GIZMOSYS_s *)((u8 *)giz->sets + blowup_gizmotype_id * 0x14);
+  giz = (GIZMOSYS_s *)&giz->sets[blowup_gizmotype_id];
   if (giz != 0 && hasA == 0) {
     u8 **e = *(u8 ***)((u8 *)giz + 0xc);
     for (i = 0; i < *(i32 *)&giz->error_log; i++, e += 2) {
@@ -1938,7 +1933,7 @@ extern nuvec_s v001;
 extern i32 MAXPARTS;
 i32 PlayerItems_DontPickUpItemType(GameObject_s *obj, PLAYERITEMTYPE_s *type);
 
-static u8 *FUN_005f2270(GameObject_s *obj, u8 *only) {
+static u8 *FUN_005f2270(GameObject_s *obj, PART_s *only) {
   nuvec_s diff;
   nuvec_s rot;
   NuVecRotateY(&rot, &v001, obj->movement_facing_angle);
@@ -1947,7 +1942,7 @@ static u8 *FUN_005f2270(GameObject_s *obj, u8 *only) {
   f32 best = 1e9f;
   for (i32 i = 0; i < MAXPARTS; i++, p++) {
     if (only != NULL) {
-      p = (PART_s *)only;
+      p = only;
       i = MAXPARTS;
     }
     if ((p->flags148 & 1) && (p->flags148 & 2) && (p->b21a & 4) &&
@@ -2746,7 +2741,7 @@ static i32 FUN_005f3b10(GameObject_s *obj, PLAYERITEM_s *item, i32 a) {
         item->state = 0;
         FUN_005f11e0(obj);
       }
-      slot = (PLAYERITEMPLACE_s *)((u8 *)item->type + idx * 0x24 + 0x80);
+      slot = &item->type->putaway[idx];
       item->place = slot;
       item->scale = slot->scale;
     }
@@ -4173,7 +4168,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
       if (use) {
         PART_s *part = (PART_s *)FUN_0062c0f0((Unk0062c0f0Obj *)obj);
         if (part != NULL) {
-          part = (PART_s *)FUN_005f2270(obj, (u8 *)part);
+          part = (PART_s *)FUN_005f2270(obj, part);
           if (part != NULL) {
             FUN_005f5350(obj, NULL, part);
           }

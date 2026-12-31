@@ -54,7 +54,7 @@ struct GameObject_s;
 struct GameObject_s;
 void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *pos, int flag);
 u16 FUN_004cb3a0(GameObject_s *object, nuvec_s *direction, BoltTypeKw_s *bolt);
-static i32 FUN_00415c60(char *object, i32 kind);
+static i32 FUN_00415c60(GameObject_s *object, i32 kind);
 static void FUN_00415c20(char *part);
 static void FUN_00415ef0(u8 *part);
 void FUN_004fdc00(bolt_s *bolt);
@@ -198,19 +198,19 @@ extern u16 id_SCARECROWPLANE;
 extern u16 id_BATTANK;
 extern u16 id_POLICECHOPPERBOSS;
 
-static i32 FUN_00415c60(char *object, i32 kind) {
-  u16 id = *(u16 *)(object + 0x15b0);
+static i32 FUN_00415c60(GameObject_s *object, i32 kind) {
+  u16 id = (u16)object->character_id;
   if (id == id_SCARECROWPLANE) {
-    if ((*(u8 *)(object + 0x1323) == 0 && (kind == 0 || kind == 2)) ||
-        (*(u8 *)(object + 0x1323) == 1 && (kind == 1 || kind == 3)))
+    if ((object->gun_side == 0 && (kind == 0 || kind == 2)) ||
+        (object->gun_side == 1 && (kind == 1 || kind == 3)))
       return 0;
   } else if (id == id_BATTANK) {
-    if ((*(u8 *)(object + 0x1323) == 0 && (kind == 0 || kind == 1)) ||
-        (*(u8 *)(object + 0x1323) == 1 && (kind == 2 || kind == 3)))
+    if ((object->gun_side == 0 && (kind == 0 || kind == 1)) ||
+        (object->gun_side == 1 && (kind == 2 || kind == 3)))
       return 0;
   } else if (id == id_POLICECHOPPERBOSS) {
-    if ((*(u8 *)(object + 0x1323) == 0 && (kind == 0 || kind == 1)) ||
-        (*(u8 *)(object + 0x1323) == 1 && (kind == 2 || kind == 3)))
+    if ((object->gun_side == 0 && (kind == 0 || kind == 1)) ||
+        (object->gun_side == 1 && (kind == 2 || kind == 3)))
       return 0;
   }
   return 1;

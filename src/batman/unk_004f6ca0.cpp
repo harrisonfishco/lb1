@@ -2181,7 +2181,6 @@ struct LEVELOBJECT;
 struct LEVELSPLINE;
 typedef struct CHARFIXUP_s CHARFIXUP;
 struct CHEATENTRY_s;
-struct AREAX;
 struct EXTRAACTIONDATA_s;
 typedef struct gizaimessagesys_s GIZAIMESSAGESYS;
 
@@ -2225,8 +2224,9 @@ LEVELDATA_s *Levels_ConfigureList(char *path, VARIPTR *buffer,
                                   VARIPTR *buffer_end, i32 max_count,
                                   i32 *count_out, void (*fixup)(LEVELDATA_s *));
 void FixUpLevels(void);
-AREAX *Areas_ConfigureList(char *path, variptr_u *buffer, variptr_u *buffer_end,
-                           i32 max_count, i32 *count_out);
+AREADATA_s *Areas_ConfigureList(char *path, variptr_u *buffer,
+                                variptr_u *buffer_end, i32 max_count,
+                                i32 *count_out);
 void FUN_004ab9d0();
 EDATA_s *Episodes_ConfigureList(char *path, VARIPTR *buffer,
                                 VARIPTR *buffer_end, i32 max_count,
@@ -2472,8 +2472,8 @@ static void Unk_004f7d80(i32 show_legal) {
   LDataList = Levels_ConfigureList("levels\\levels.txt", THINGS_BUF, THINGS_END,
                                    0x16d, &LEVELCOUNT, FUN_004ab800);
   FixUpLevels();
-  (*(AREAX **)&ADataList) = Areas_ConfigureList("levels\\areas.txt", THINGS_BUF,
-                                                THINGS_END, 0x48, &AREACOUNT);
+  ADataList = Areas_ConfigureList("levels\\areas.txt", THINGS_BUF, THINGS_END,
+                                  0x48, &AREACOUNT);
   FUN_004ab9d0();
   EDataList = Episodes_ConfigureList("levels\\episodes.txt", THINGS_BUF,
                                      THINGS_END, 6, &EPISODECOUNT);

@@ -310,7 +310,7 @@ void Torpedo_UpdateJobbies(struct GameObject_s *obj) {
     cos_y = NuCosApprox(obj->torpedo->pickup_flags[index]);
     if ((u16)obj->character_id == id_POLICECHOPPERBOSS &&
         *(u32 *)&WORLD->current_level == g_unk009ca8c0) {
-      i32 locator = obj->p54->game_character->weapon_locator[obj->pad1323 + 2];
+      i32 locator = obj->p54->game_character->weapon_locator[obj->gun_side + 2];
       if (locator >= 0 && obj->p50->points_of_interest[locator] != 0) {
         position = *(NUVEC *)&obj->locator_matrices[locator].m30;
       }
@@ -1006,7 +1006,7 @@ void TorpedoCode(GameObject_s *obj, i32 fire, f32 fire_cooldown) {
       obj->torpedo->count > 0 && obj->torpedo->pickup_timer >= (f64)0.4f) {
     if ((u16)obj->character_id == id_POLICECHOPPERBOSS &&
         *(u32 *)&WORLD->current_level == g_unk009ca8c0) {
-      obj->pad1323 ^= 1;
+      obj->gun_side ^= 1;
     }
     GameAudio_PlaySfx(0xc8, &obj->collision_position, 0, 0);
     NewRumble((nupad_s *)obj->p112c->bound_pad, 0.25f, 0);
@@ -1174,8 +1174,7 @@ void TorpedoCode(GameObject_s *obj, i32 fire, f32 fire_cooldown) {
       break;
     }
     if (position != NULL) {
-      f64 scale = WORLD->area != 0 ? *(f32 *)((char *)WORLD->area + 0xb8)
-                                   : AreaPickupScale;
+      f64 scale = WORLD->area != 0 ? WORLD->area->icon_scale : AreaPickupScale;
       GAMEMESSAGE_s *message =
           AddGameMessage("X", position, scale * g_unk00960ce8, 0, 0.0f, 0xff, 0,
                          0xff, 0x10c7, 0.0f);
