@@ -5,6 +5,7 @@
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
+#include "../gameapi/playeritems_unk.h"
 #include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
@@ -518,8 +519,7 @@ i32 TagCode(GameObject_s *source_in, GameObject_s *destination_in, i32 takeover,
       destination->f120c = 2.0f;
       destination->f1234 = TOGGLEHOLDTIME;
       destination->flags1410 |= 0x800;
-      NewBuzzFrames(
-          (nupad_s *)((struct nupad_s *)destination->p112c->bound_pad), 2, 0);
+      NewBuzzFrames((nupad_s *)destination->p112c->bound_pad, 2, 0);
       if (source->b24c != -1) {
         Player[source->b24c] = source;
         if (source->p1158 == 0) {
@@ -978,10 +978,6 @@ void TakeOverGameObject(struct GameObject_s *rider,
 extern CHARCONTEXTINFO *CInfo;
 
 struct nupad_s;
-struct ActInfo004a4b70 {
-  u32 f0;
-  u32 flags; // 0x04
-};
 struct nupad_s;
 struct GameObject_s;
 void Hint_SetComplete(i32 id);
@@ -1054,7 +1050,7 @@ void TakeOverCode(GameObject_s *object_, i32 tag_pressed) {
     object->position.z = (dest.z - object->external_force.z) * fraction +
                          object->external_force.z;
     f32 height = target->height;
-    if ((((ActInfo004a4b70 *)APIActionInfo)[object->context_animation].flags &
+    if ((((Unk63a200Ent *)APIActionInfo)[object->context_animation].flags &
          0x400) ||
         object->context_animation == 0xca) {
       if (object->p54->game_character->jump_height > height) {
@@ -1299,7 +1295,7 @@ i32 Tag_UpdateHint(HINT_s *hint) {
       return 1;
     }
   } else if (id == g_unk00960e3c) {
-    HINT *other = (HINT *)Hint_FindHint(g_unk00960e38);
+    HINT *other = Hint_FindHint(g_unk00960e38);
     if (g_unk009c9f54 == 2) {
       Unk_005d5330((Unk005d5330View *)hint);
       return 0;

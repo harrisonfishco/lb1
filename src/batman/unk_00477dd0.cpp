@@ -5,6 +5,7 @@
 #include "../gameapi/gameapi_types.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gamesave_unk.h"
 #include <stddef.h>
 struct GameObject_s;
 
@@ -369,8 +370,6 @@ f32 CurrentHintAlpha(void) {
   return alpha * hintsys.alpha;
 }
 
-struct GAMESAVE_s;
-extern GAMESAVE_s *Game_;
 extern const u8 *g_unk00ac6f3c;
 extern i32 g_unk00960eac;
 extern i32 g_unk00960eb0;
@@ -460,6 +459,6 @@ void FUN_00477ec0(void) {
   g_unk00960ecc = 0x1bb;
   g_unk00960ed0 = 0x1bc;
   g_unk00960ed4 = 0x1b9;
-  HintSys_Setup_005d4d90(0, (i32)g_unk0093cde8, (i32)((u8 *)Game_ + 0x7bc4), 3);
+  HintSys_Setup_005d4d90(0, (i32)g_unk0093cde8, (i32)Game_->hints_done, 3);
   (*(void **)&g_unk00ac6f3c) = Hint_FindHint(g_unk00960e88);
 }

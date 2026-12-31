@@ -353,8 +353,8 @@ void Whippers_LateUpdate(void *world_ptr, void *unused, f32 dt) {
 
 u8 *FindNearestEntry_00605e30(WORLDINFO_s *ctx, nuvec_s *pos, GameObject_s *obj,
                               f32 *out) {
-  u8 *e = (u8 *)ctx->whippers;
-  u8 *best = 0;
+  WHIPPER_s *e = ctx->whippers;
+  WHIPPER_s *best = 0;
   f32 bestDist;
   if (obj) {
     f32 r = obj->radius + 0.25;
@@ -362,23 +362,23 @@ u8 *FindNearestEntry_00605e30(WORLDINFO_s *ctx, nuvec_s *pos, GameObject_s *obj,
   } else {
     bestDist = 1e9f;
   }
-  for (i32 i = 0; i < ctx->whipper_count; i++, e += 0x90) {
+  for (i32 i = 0; i < ctx->whipper_count; i++, e++) {
     f32 d;
     if (obj) {
-      u8 fl = e[0x6f];
+      u8 fl = *(u8 *)((char *)e + 0x6f);
       if (!(fl & 1) || !(fl & 2) || (fl & 0xc)) {
         continue;
       }
-      u8 *q = *(u8 **)(e + 0x8c);
+      u8 *q = (u8 *)e->p8c;
       if (q) {
         u8 *r = *(u8 **)(q + 0x34);
         if ((r[0xa] & 1) || *(i32 *)(r + 0x18) != 0) {
           continue;
         }
       }
-      d = NuVecDistSqr(pos, (nuvec_s *)(e + 0x1c), 0);
+      d = NuVecDistSqr(pos, &e->v1c, 0);
     } else {
-      d = NuVecDistSqr(pos, (nuvec_s *)(e + 0x10), 0);
+      d = NuVecDistSqr(pos, &e->position, 0);
     }
     if (d < bestDist) {
       bestDist = d;
@@ -388,7 +388,7 @@ u8 *FindNearestEntry_00605e30(WORLDINFO_s *ctx, nuvec_s *pos, GameObject_s *obj,
   if (out) {
     *out = bestDist;
   }
-  return best;
+  return (u8 *)best;
 }
 
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
@@ -704,7 +704,7 @@ static void FUN_00606640(GameObject_s *o, GameObject_s *a, GIZMOBLOWUP_s *b) {
         }
         o->context_variant_flags &= ~0x40;
         GameAudio_PlaySfx(0x70, &((Unk606640Target *)o->context_object)->pos,
-                          GameAudio_GetPlrSfxBits((GameObject_s *)o), 0);
+                          GameAudio_GetPlrSfxBits(o), 0);
         NewBuzzFrames((nupad_s *)o->p112c->bound_pad, 2, 0);
         return;
       } else {
@@ -724,7 +724,7 @@ static void FUN_00606640(GameObject_s *o, GameObject_s *a, GIZMOBLOWUP_s *b) {
         }
         o->context_variant_flags &= ~0x40;
         GameAudio_PlaySfx(0x70, &((Unk606640Target *)o->context_object)->pos,
-                          GameAudio_GetPlrSfxBits((GameObject_s *)o), 0);
+                          GameAudio_GetPlrSfxBits(o), 0);
         NewBuzzFrames((nupad_s *)o->p112c->bound_pad, 2, 0);
         return;
       }
@@ -1381,13 +1381,11 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
         if (object->context_phase != 10) {
           if (hit == 2) {
             GameAudio_PlaySfx(0x70, &object->collision_position,
-                              GameAudio_GetPlrSfxBits((GameObject_s *)object),
-                              0);
+                              GameAudio_GetPlrSfxBits(object), 0);
             NewBuzzFrames((nupad_s *)object->p112c->bound_pad, 2, 0);
           } else if (hit == 1) {
             GameAudio_PlaySfx(0x71, &object->collision_position,
-                              GameAudio_GetPlrSfxBits((GameObject_s *)object),
-                              0);
+                              GameAudio_GetPlrSfxBits(object), 0);
             NewBuzzFrames((nupad_s *)object->p112c->bound_pad, 2, 0);
           }
         }
@@ -1808,7 +1806,7 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
           object->character_id, object->context_animation, 0.0f, 0.0f, 0);
       object->smashed = 0;
       GameAudio_PlaySfx(0x6f, &object->collision_position,
-                        GameAudio_GetPlrSfxBits((GameObject_s *)object), 0);
+                        GameAudio_GetPlrSfxBits(object), 0);
       SetWeaponIn(object);
       object->force_target = NULL;
       object->context_object = NULL;

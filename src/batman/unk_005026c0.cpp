@@ -349,7 +349,7 @@ extern u16 temp_yrot;
 
 void FortBloxHero_C_Update(WORLDINFO_s *world) {
   if (g_unk009ca264[0] != 0 && g_unk009ca264[0]->value == 1.0f) {
-    g_unk009ce7b0 = (bolt_s *)Bolt_Find(-1, 0, (*(char **)g_unk009c9fd0));
+    g_unk009ce7b0 = Bolt_Find(-1, 0, (*(char **)g_unk009c9fd0));
     if (g_unk009ce7b0 != 0 && g_unk009ce7b0->hit_platform != 0 &&
         (g_unk009ce7d0 != 0 || g_unk009ce7d8 != 0) &&
         (g_unk009ce7b0->hit_platform == g_unk009ce7d0 ||
@@ -367,7 +367,7 @@ void FortBloxHero_C_Update(WORLDINFO_s *world) {
   }
   if ((*(Unk00503f10View **)&g_unk009ca264[1]) != 0 &&
       (*(Unk00503f10View **)&g_unk009ca264[1])->value == 1.0f) {
-    g_unk009ce7b0 = (bolt_s *)Bolt_Find(-1, 0, (*(char **)g_unk009c9fd0));
+    g_unk009ce7b0 = Bolt_Find(-1, 0, (*(char **)g_unk009c9fd0));
     if (g_unk009ce7b0 != 0 && g_unk009ce7b0->hit_platform != 0 &&
         g_unk009ce7d4 != 0 && g_unk009ce7b0->hit_platform == g_unk009ce7d4) {
       (*(Unk00503f10View **)&g_unk009ca264[1])->value = 2.0f;

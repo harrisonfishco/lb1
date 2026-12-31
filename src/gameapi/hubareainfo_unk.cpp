@@ -110,7 +110,7 @@ HUBAREAINFO *HubAreaInfo_FindFromAreaIndex(i32 index) {
 }
 
 i32 HubAreaInfo_IsAreaOpen(WORLDINFO_s *world, HUBAREAINFO *info) {
-  if (((u8 *)Game_AreaSave)[info->areadata->index * 12 + 2])
+  if (Game_AreaSave[info->areadata->index].open)
     return 1;
   if (info->gizmo2_ptr != NULL &&
       GizmoGetOutput(world->gizmo_sys, info->gizmo2_ptr, 0, 0))

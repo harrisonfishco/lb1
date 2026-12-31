@@ -227,7 +227,7 @@ void Player_ResetContexts(GameObject_s *o);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 mode);
 void NewBuzz(nupad_s *pad, f32 duration, i32 mode);
 void PlayHurtSfx(GameObject_s *o);
-void FUN_0043eab0(struct Unk43eab0Obj *o, int a, f32 f);
+void FUN_0043eab0(GameObject_s *o, int a, f32 f);
 struct GameObject_s;
 struct nuvec_s;
 i32 KillPlayer(GameObject_s *o, i32 a, i32 b, nuvec_s *c);
@@ -252,7 +252,7 @@ i32 FUN_00631670(GameObject_s *a, GameObject_s *b) {
       if (b->p54->game_character->flags14c & 0x10) {
         NewBuzzFrames((nupad_s *)a->p112c->bound_pad, 1, 0);
         if (b->b254 != 0) {
-          FUN_0043eab0((struct Unk43eab0Obj *)b, 1, 0.0f);
+          FUN_0043eab0(b, 1, 0.0f);
         }
         KillPlayer(b, 2, 1, 0);
       } else {

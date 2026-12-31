@@ -232,7 +232,8 @@ struct WORLDINFO_s {
   struct Unk5f3630Set *f53a0; // 0x53a0
   u8 pad53a4[0x53ac - 0x53a4];
   struct vufnt_s *font;               // 0x53ac
-  void *shop;                         // 0x53b0, shop_unk.cpp
+  struct SHOP_s *shop;                // 0x53b0
   struct LightningManager *lightning; // 0x53b4
-  u8 pad53b8[0x53c8 - 0x53b8];        // WorldInfo[] stride is 0x53c8
+  u8 pad53b8[0x53c4 - 0x53b8];
+  struct GAMESAVE_s *saved_game; // 0x53c4, WorldInfo[] stride is 0x53c8
 };

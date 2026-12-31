@@ -53,9 +53,6 @@ struct ArcLevel {
   char pad0[0x84];
   u8 idx;
 };
-struct ArcSave {
-  char b[12];
-};
 
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
@@ -68,8 +65,7 @@ i32 FUN_00648150(void) {
 
 ArcLevel *FUN_00648170(i32 *out, ArcLevel **tbl[]) {
   ArcLevel *l = *tbl[HubArcadeEntries->index];
-  if (l && ((ArcSave *)Game_AreaSave) &&
-      ((char *)Game_AreaSave[l->idx].done)[2] != 0)
+  if (l && Game_AreaSave && Game_AreaSave[l->idx].open != 0)
     return l;
   if (out)
     *out = 1;

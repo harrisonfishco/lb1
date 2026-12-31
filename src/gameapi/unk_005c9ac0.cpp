@@ -9,6 +9,7 @@
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamemsg_unk.h"
+#include "gameobject1144_unk.h"
 #include "gameobject_unk.h"
 #include "gamepads_unk.h"
 #include "gizmo_unk.h"
@@ -206,9 +207,9 @@ void Shards_UpdateAfterCharacters(void *world_ptr, void *unused, f32 dt) {
   i32 count = 0;
   i32 collect = Cheats_CheckFlags(0x100000000) &&
                 ((player != NULL && player->p1144 != NULL &&
-                  (*((u8 *)player->p1144 + 0x14) & 0x80)) ||
+                  (player->p1144->b14 & 0x80)) ||
                  (player2 != NULL && player2->p1144 != NULL &&
-                  (*((u8 *)player2->p1144 + 0x14) & 0x80)));
+                  (player2->p1144->b14 & 0x80)));
   SHARD *list[128];
   nuvec_s target;
   nuvec_s velocity;

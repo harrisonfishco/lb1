@@ -9,6 +9,7 @@
 #include "charactermodel_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gameobject1144_unk.h"
 #include "gameobject_unk.h"
 #include "gamepads_unk.h"
 #include "timer_unk.h"
@@ -38,8 +39,8 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 extern i32 g_unk00960574;
 
 i32 Unk_0065c4c0(GameObject_s *obj) {
-  char *p = (char *)obj->p1144;
-  if (p != 0 && (*(u8 *)(p + 0x14) & 0x10) != 0) {
+  SUIT_s *p = obj->p1144;
+  if (p != 0 && (p->b14 & 0x10) != 0) {
     return 1;
   }
   GAMECHARACTERDATA_s *a = obj->p54->game_character;
@@ -234,8 +235,8 @@ void FUN_0065c900(GameObject_s *o) {
     if (v > 1.0f) {
       v = 1.0f;
     }
-    NewRumble((nupad_s *)((struct nupad_s *)o->p112c->bound_pad), v, 0);
-    NewBuzzFrames((nupad_s *)((struct nupad_s *)o->p112c->bound_pad), 1, 0);
+    NewRumble((nupad_s *)o->p112c->bound_pad, v, 0);
+    NewBuzzFrames((nupad_s *)o->p112c->bound_pad, 1, 0);
   }
 }
 

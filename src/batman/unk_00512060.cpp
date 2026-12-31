@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvecclass_unk.h"
+#include "gamesave_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 static f32 NuFabs(f32 f);
@@ -64,10 +65,6 @@ void LightFlickerOverlay::InitializePerm(char *name, variptr_u *buf,
   mtl->tex_id = 0;
   NuMtlUpdate(mtl);
 }
-struct Unk512150Save {
-  char pad0[0x7be4];
-  f32 f7be4;
-};
 i32 Hub_CheckPlayerFlag(WORLDINFO_s *w);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 float NuRandFloat(void);
@@ -77,8 +74,6 @@ void GameCam_NewShake(struct GAMECAMERA_s *camera, f32 amount, f32 duration,
                       f32 extra);
 void GetUnk716ae0(nuvec_s *out);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-struct GAMESAVE_s;
-extern GAMESAVE_s *Game_;
 
 void LightFlickerOverlay::Update(f32 dt) {
   InteractiveDisplay::Update(dt);
@@ -121,9 +116,8 @@ void LightFlickerOverlay::Update(f32 dt) {
       GameAudio_PlaySfx(0x83, (nuvec_s *)&pos, 0, 0);
     }
   }
-  f32 w = (NuSinApprox(
-               (i32)(NuFmod(((Unk512150Save *)Game_)->f7be4 * 35.0, 360.0f) *
-                     (f64)(65536.0f / 360.0f))) +
+  f32 w = (NuSinApprox((i32)(NuFmod(Game_->game_time * 35.0, 360.0f) *
+                             (f64)(65536.0f / 360.0f))) +
            1.0) *
           (f64)0.05f;
   f234 = w + v;

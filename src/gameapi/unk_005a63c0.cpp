@@ -26,6 +26,7 @@
 #include "fadesys_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
+#include "gameobject1144_unk.h"
 #include "gameobject_unk.h"
 #include "gamepads_unk.h"
 #include "gizmo_unk.h"
@@ -126,7 +127,7 @@ void *Technos_FindTgt(TECHNO_s *techno) {
     }
     return (void *)techno->pb8;
   case 2:
-    techno->pb8 = (GameObject_s *)((unsigned char *)&techno->name9c[16]);
+    techno->pb8 = (GameObject_s *)&techno->name9c[16];
     if (NuSpecialFind(WORLD->current_gscn, (nuhspecial_s *)&techno->name9c[16],
                       techno->name8c, 0) == 0) {
       techno->pb8 = 0;
@@ -156,7 +157,7 @@ void *Technos_FindTgt(TECHNO_s *techno) {
           techno->pb8 = 0;
           return 0;
         }
-        techno->pb8 = (GameObject_s *)((unsigned char *)&techno->name9c[16]);
+        techno->pb8 = (GameObject_s *)&techno->name9c[16];
         techno->target_mode = 2;
         return ((unsigned char *)&techno->name9c[16]);
       }
@@ -336,18 +337,6 @@ i32 GizmoFileReadName(char *name);
 extern "C" i32 NewPlatPickupInst(void *object, i32 type);
 extern "C" void PlatInstRotate(i32 index, i32 rotate);
 
-struct PickupTypeView {
-  char pad0[0x15];
-  char b15;
-};
-struct PickupTechno {
-  char pad0[0x78];
-  PickupTypeView *type;
-  char pad7c[0xc8 - 0x7c];
-  short inst;
-  char padca[0xcc - 0xca];
-};
-
 extern "C" void NewTerrPlatformsOff(void);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
@@ -519,10 +508,6 @@ struct Unk5a78f0Target {
   Unk5a78f0Inner *inner;
 };
 
-struct Unk5a7b30Target {
-  char pad0[0x1fc];
-  u32 flags;
-};
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
 struct Unk5a7970Vt {
@@ -626,8 +611,7 @@ void Techno_InitPickups(WORLDINFO_s *world) {
     for (i32 i = 0; i < world->techno_count; i++) {
       if (world->technos[i].type->b15 != -1) {
         world->technos[i].inst =
-            NewPlatPickupInst((PickupTechno *)((char *)&world->technos[i]),
-                              world->technos[i].type->b15);
+            NewPlatPickupInst(&world->technos[i], world->technos[i].type->b15);
         PlatInstRotate(world->technos[i].inst, 1);
       }
     }
@@ -718,7 +702,7 @@ i32 GizTechno_CanUseTechno(GameObject_s *obj, TECHNO_s *techno_) {
   if (world && techno) {
     u16 flags = techno->type->flags;
     if (flags & 2) {
-      if (world->p1144 && (*(u8 *)((char *)world->p1144 + 0x14) & 0x20))
+      if (world->p1144 && (((SUIT_s *)world->p1144)->b14 & 0x20))
         return 1;
       return world->p54->game_character->b13c & 1;
     }
@@ -953,8 +937,8 @@ static void Unk5a78f0(GameObject_s *obj) {
     if (t->inner->flags & 1) {
       obj->movement_facing_angle += 0x8000;
     }
-    char *none = 0;
-    FUN_005a6750((char *)t, (GameObject_s *)none);
+    GameObject_s *none = 0;
+    FUN_005a6750((char *)t, none);
   }
 }
 struct ANIMPACKET_s;
@@ -979,8 +963,7 @@ i32 FUN_005a7970(GameObject_s *obj, i32 anim, f32 *out) {
                      : (val > 0.0f && kind == 2)) {
         PlaySfxById(obj->techno->type->sfx, &obj->techno->position);
         if (ParticlesPerSecond(NuFabs(*out) * 2.5, FRAMETIME) > 0) {
-          NewBuzzFrames((nupad_s *)((struct nupad_s *)obj->p112c->bound_pad), 1,
-                        0);
+          NewBuzzFrames((nupad_s *)obj->p112c->bound_pad, 1, 0);
         } else {
           *out = 0.0f;
         }
@@ -1006,8 +989,8 @@ i32 Unk5a7b30(TECHNO_s *obj) {
     }
     switch (obj->target_mode) {
     case 1: {
-      Unk5a7b30Target *t = (Unk5a7b30Target *)obj->pb8;
-      if (t && (t->flags & 1) && (t->flags & 0x1000)) {
+      GameObject_s *t = obj->pb8;
+      if (t && (t->flags1fc & 1) && (t->flags1fc & 0x1000)) {
         return 1;
       }
       break;
@@ -1448,7 +1431,7 @@ void FUN_005a8400(WORLDINFO_s *world, GameObject_s *player) {
         if (!(player->p112c->buttons_pressed & g_unk0095f734)) {
           techno = player->techno;
           if (GizTechno_CanUseTechno(player, techno) && techno->active) {
-            FUN_005a6750((char *)techno, (GameObject_s *)((i32)player));
+            FUN_005a6750((char *)techno, player);
             return;
           }
         }

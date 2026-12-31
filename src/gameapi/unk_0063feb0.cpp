@@ -475,12 +475,12 @@ struct CD3DCoreGrab;
 extern CD3DCoreGrab g_d3dCoreGrab;
 
 struct APICHARACTERMODELLIST_s;
-struct Unk_GameObject1144;
+struct SUIT_s;
 i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index);
 float NuFmod(float a, float b);
-void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
-                  f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
-                  i32 draw_icon, nuhspecial_s *special);
+void FUN_0061f8f0(i32 id, SUIT_s *name, f32 x, f32 y, f32 z, f32 scale,
+                  i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
+                  nuhspecial_s *special);
 
 // from saga-pc legoapi/collection.cpp Collection_Draw
 void Collection_Draw(COLLECTION_s *collection, f32 x, f32 y, f32 scale,

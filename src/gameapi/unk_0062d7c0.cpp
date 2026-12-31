@@ -1,6 +1,7 @@
 // gameapi/unk_0062d7c0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/gamesave_unk.h"
 #include "../batman/pcsettings_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
@@ -186,12 +187,7 @@ GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
                              i32 alive_only, i32 vehicle_only,
                              i32 non_level_only);
 
-struct UnkMissionSave {
-  f32 best_times[20];
-  u8 completed[1];
-};
-
-i32 Missions_NumCompleted(MISSIONSYS_s *system, UnkMissionSave *save,
+i32 Missions_NumCompleted(MISSIONSYS_s *system, MISSIONSAVE_s *save,
                           i32 complete) {
   i32 total = 0;
   i32 index;

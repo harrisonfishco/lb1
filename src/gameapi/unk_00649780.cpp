@@ -898,7 +898,7 @@ i32 FUN_0064b500(GameObject_s *object, nuvec_s *position) {
   object->collision_position = *position;
   object->upper_position.y += object->height;
   object->lower_position.y -= object->height;
-  if (FUN_0064b1f0(object, (WORLDINFO_s *)WORLD, 0) != 0) {
+  if (FUN_0064b1f0(object, WORLD, 0) != 0) {
     object->position.x = object->collision_position.x;
     object->position.z = object->collision_position.z;
     if ((object->p54->game_character->flags13c & 0x80000) != 0 ||
@@ -976,7 +976,7 @@ void FUN_0064b630(GameObject_s *o, i32 jump) {
     }
     if (!(o->b1fc & 0x80) && !((Flags1414_64b630 *)&o->b1414)->attach_ropes)
       return;
-    if (FUN_0064b1f0(o, (WORLDINFO_s *)WORLD, 1) == 0)
+    if (FUN_0064b1f0(o, WORLD, 1) == 0)
       return;
     o->external_force.z = 0.0f;
     o->big_jump_animation = 0;
@@ -1006,7 +1006,7 @@ void FUN_0064b630(GameObject_s *o, i32 jump) {
       TIGHTROPE *rope = o->tightrope;
       o->context_timer = FRAMETIME + o->context_timer;
       if (o->velocity.y <= 0.0f) {
-        if (FUN_0064b1f0(o, (WORLDINFO_s *)WORLD, 0) != 0) {
+        if (FUN_0064b1f0(o, WORLD, 0) != 0) {
           TightRope_PlaySfx(o);
         } else if (o->ground_flags != 0) {
           TightRope_Release(o);

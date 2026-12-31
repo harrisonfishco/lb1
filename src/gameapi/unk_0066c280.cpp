@@ -6,6 +6,7 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
+#include "gameobject1144_unk.h"
 #include "gameobject_unk.h"
 #include "gamepads_unk.h"
 #include "gizmo_unk.h"
@@ -534,12 +535,12 @@ TELEPORT *FUN_0066cc20(GameObject_s *object, f32 range, TELEPORT *only);
 
 void FUN_0066d190(GameObject_s *o_, i32 arg2) {
   GameObject_s *o = o_;
-  char *p;
+  SUIT_s *p;
   i32 start, end;
   f32 blend;
   if (!(o->p54->model_flags & 0x40000)) {
-    p = ((char *)o->p1144);
-    if (p == 0 || !(*(u32 *)(p + 0x14) & 0x400)) {
+    p = o->p1144;
+    if (p == 0 || !((u32)p->flags14 & 0x400)) {
       if (SuperWeirdo(o) == 0)
         return;
     }

@@ -23,6 +23,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "cdata4a6580_unk.h"
+#include "gamesave_unk.h"
 #include "unk_0041d1c0.h"
 #include "worldinfo_type_unk.h"
 #include <string.h>
@@ -39,9 +40,6 @@ struct Unk_00478320 {
   void SetB(f32 v);
 };
 void Unk_00478320::SetB(f32 v) { b = v; }
-
-struct GAMESAVE_s;
-extern GAMESAVE_s *Game_;
 
 struct WORLDINFO_s;
 
@@ -307,7 +305,7 @@ void FUN_00478810(AREADATA_s *obj) {
           if (EDataList[i].flags & 2) {
             j++;
             if (j == k) {
-              ((u8 *)Game_)[EDataList[i].area_ids[0] * 12 + 0x77da] = 1;
+              Game_->areas[EDataList[i].area_ids[0]].open = 1;
               return;
             }
           }
@@ -986,10 +984,10 @@ void MiniKit_Update(STATUS_STAGE_s *stage, void *pkt, f32 dt) {
   case 0:
     g_unk00ad125c = raw->new_minikits;
     if (g_unk00ad125c <= 0) {
-      g_unk00ad1274 = ((u8 *)Game_)[raw->area->index * 12 + 0x77dd];
+      g_unk00ad1274 = Game_->areas[raw->area->index].minikit_count;
     } else {
       g_unk00ad1274 =
-          ((u8 *)Game_)[raw->area->index * 12 + 0x77dd] - g_unk00ad125c;
+          Game_->areas[raw->area->index].minikit_count - g_unk00ad125c;
     }
     stage->timer = 0.0f;
     stage->duration = 1.0f;
@@ -1002,7 +1000,7 @@ void MiniKit_Update(STATUS_STAGE_s *stage, void *pkt, f32 dt) {
     if (stage->duration <= stage->timer) {
       stage->timer = 0.0f;
       if (g_unk00ad125c == 0 &&
-          ((u8 *)Game_)[raw->area->index * 12 + 0x77de] == 0) {
+          Game_->areas[raw->area->index].minikit_complete == 0) {
         PlaySfx("TrueJedi_NOT", 0);
         stage->duration = 1.0f;
         stage->state = 4;
@@ -1064,7 +1062,7 @@ void MiniKit_Update(STATUS_STAGE_s *stage, void *pkt, f32 dt) {
                       0xff, 0xff, 0.8f);
     }
     if (stage->state == 4) {
-      if (*(u8 *)&raw->flag_bits & 0x10) {
+      if (raw->flag_bits & 0x10) {
         stage->duration = 1.0f;
         stage->state = 5;
       } else {
@@ -1137,7 +1135,7 @@ void FUN_0047ae20(STATUS_STAGE_s *ctx, STATUSPACKET_s *player, f32 x) {
           (f32)(1.0 + (1.0 - (1.0 - (s + 1.0) * 0.5)) * g_unk0093d7a0);
     }
     if (player->new_minikits <= 0) {
-      idx = ((u8 *)Game_)[player->area->index * 12 + 0x77dd];
+      idx = Game_->areas[player->area->index].minikit_count;
     } else {
       idx = g_unk00ad1274;
     }
@@ -1162,7 +1160,7 @@ void FUN_0047ae20(STATUS_STAGE_s *ctx, STATUSPACKET_s *player, f32 x) {
       }
     }
     if (player->new_minikits <= 0) {
-      idx = ((u8 *)Game_)[player->area->index * 12 + 0x77dd];
+      idx = Game_->areas[player->area->index].minikit_count;
     } else {
       idx = g_unk00ad1274;
     }
@@ -1183,7 +1181,7 @@ void FUN_0047ae20(STATUS_STAGE_s *ctx, STATUSPACKET_s *player, f32 x) {
       g_unk0093d7a8 = 1.0f;
     }
     if (player->new_minikits <= 0) {
-      idx = ((u8 *)Game_)[player->area->index * 12 + 0x77dd];
+      idx = Game_->areas[player->area->index].minikit_count;
     } else {
       idx = g_unk00ad1274;
     }
@@ -1204,7 +1202,7 @@ void FUN_0047ae20(STATUS_STAGE_s *ctx, STATUSPACKET_s *player, f32 x) {
     a = NuFabs(q);
     c = 1.0f;
     if (player->new_minikits <= 0) {
-      idx = ((u8 *)Game_)[player->area->index * 12 + 0x77dd];
+      idx = Game_->areas[player->area->index].minikit_count;
     } else {
       idx = t;
     }
@@ -1225,7 +1223,7 @@ void FUN_0047ae20(STATUS_STAGE_s *ctx, STATUSPACKET_s *player, f32 x) {
       b = (f32)(1.0f - r);
       g_unk0093d7a8 = 1.0f;
       if (player->new_minikits <= 0) {
-        idx = ((u8 *)Game_)[player->area->index * 12 + 0x77dd];
+        idx = Game_->areas[player->area->index].minikit_count;
       } else {
         idx = g_unk00ad1274;
       }
@@ -1297,12 +1295,12 @@ void FUN_0047b660(STATUS_STAGE_s *stage, void *packet, f32 elapsed) {
   }
 }
 
-struct Unk_GameObject1144;
+struct SUIT_s;
 #include "../nu2api/nu3d/nuhspecial.h"
 extern i16 g_unk009cd764;
-void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
-                  f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
-                  i32 draw_icon, NUHSPECIAL *special);
+void FUN_0061f8f0(i32 id, SUIT_s *name, f32 x, f32 y, f32 z, f32 scale,
+                  i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
+                  NUHSPECIAL *special);
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
@@ -1851,7 +1849,7 @@ void FUN_0047c860(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
 }
 
 void FUN_0047d280(i32 unused, STATUSPACKET_s *packet) {
-  if (((u8 *)Game_)[0x7bd6] <= 0x3c) {
+  if (Game_->gold_bricks <= 0x3c) {
     NextStatusStage(packet);
   }
 }
@@ -1921,7 +1919,7 @@ void FUN_0047d2a0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
   case 6:
     g_unk009c61fc = 0;
     if (stage->duration <= accumulated) {
-      if (packet->displayed_gold_bricks < ((u8 *)Game_)[0x7bd6]) {
+      if (packet->displayed_gold_bricks < Game_->gold_bricks) {
         stage->timer = 0.0f;
         stage->duration = 2.5f;
         stage->state = 6;
@@ -2105,7 +2103,7 @@ void FUN_0047d990(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
                  count_angle, count_scale,
                  ((u32)(count_alpha * 255.0) << 24) | 0xc8ff, 0.0f, 0.0f);
   }
-  if (((u8 *)Game_)[0x7bd6] > 0x3c) {
+  if (Game_->gold_bricks > 0x3c) {
     static const f32 phase = 1.0f;
     CoinTotal_Draw(*packet->score,
                    (STATSPOSY - g_unk0094380c) * title_alpha + g_unk0094380c,
@@ -2114,10 +2112,6 @@ void FUN_0047d990(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
 }
 
 #include "../gameapi/gamepads_unk.h"
-struct Unk47e030Save {
-  u8 complete;
-  u8 pad1[11];
-};
 
 extern u32 g_unk0095f740;
 extern u32 g_unk0095f744;
@@ -2141,9 +2135,7 @@ void FUN_0047e030(STATUS_STAGE_s *ctx, STATUSPACKET_s *packet, f32 elapsed) {
           } else if ((!(packet->flag_bits & 0x40) && (packet->flag_bits & 8) &&
                       (packet->next_area == -1 ||
                        (packet->area->flags & 2) != 0 ||
-                       ((Unk47e030Save *)((u8 *)Game_ +
-                                          0x77da))[packet->next_area]
-                               .complete != 0)) ||
+                       Game_->areas[packet->next_area].open != 0)) ||
                      (packet->flag_bits & 0x100) ||
                      packet->challenge_state != 0 ||
                      packet->mission_state != 0) {
@@ -2165,8 +2157,7 @@ void FUN_0047e030(STATUS_STAGE_s *ctx, STATUSPACKET_s *packet, f32 elapsed) {
       if (selected != 0) {
         if ((packet->flag_bits & 8) && packet->next_area != -1 &&
             !(packet->area->flags & 2) &&
-            ((Unk47e030Save *)((u8 *)Game_ + 0x77da))[packet->next_area]
-                    .complete == 0) {
+            Game_->areas[packet->next_area].open == 0) {
           packet->choice = 1;
         } else {
           packet->choice = (u8)g_unk00ad1884;
@@ -2211,12 +2202,12 @@ void FUN_0047e300(STATUS_STAGE_s *ctx, STATUSPACKET_s *player, i32 active) {
     if (x > 0.0f ? 1 : 0) {
       g_unk00ad1280 = 0.0f;
       y = (f32)(y * (f64)0.2f);
-      g_unk00ad1274 = ((u8 *)(u8 *)Game_)[player->area->index * 12 + 0x77dd];
+      g_unk00ad1274 = Game_->areas[player->area->index].minikit_count;
       FUN_0064e8a0(-0.62f, -0.65f, 1.1f, y, y,
-                   ((u8 *)(u8 *)Game_)[player->area->index * 12 + 0x77dd],
-                   player, 0.0f);
+                   Game_->areas[player->area->index].minikit_count, player,
+                   0.0f);
       FUN_00650790(0.65f, -0.65f, 1.1f, y, y,
-                   ((u8 *)(u8 *)Game_)[g_unk00ad12b4 + 0x7bdc], player, 0.0f,
+                   Game_->true_hero_count[g_unk00ad12b4], player, 0.0f,
                    g_unk00ad12b4);
       CoinTotal_Draw(*player->score,
                      (STATSPOSY - g_unk0094380c) + g_unk0094380c, 1.0f, 1, x,
@@ -2230,12 +2221,12 @@ void FUN_0047e300(STATUS_STAGE_s *ctx, STATUSPACKET_s *player, i32 active) {
     y = NuSinApprox((i32)(x * 16384.0));
     if (x > 0.0f ? 1 : 0) {
       y = (f32)(y * (f64)0.2f);
-      g_unk00ad1274 = ((u8 *)(u8 *)Game_)[player->area->index * 12 + 0x77dd];
+      g_unk00ad1274 = Game_->areas[player->area->index].minikit_count;
       FUN_0064e8a0(-0.62f, -0.65f, 1.1f, y, y,
-                   ((u8 *)(u8 *)Game_)[player->area->index * 12 + 0x77dd],
-                   player, 0.0f);
+                   Game_->areas[player->area->index].minikit_count, player,
+                   0.0f);
       FUN_00650790(0.65f, -0.65f, 1.1f, y, y,
-                   ((u8 *)(u8 *)Game_)[g_unk00ad12b4 + 0x7bdc], player, 0.0f,
+                   Game_->true_hero_count[g_unk00ad12b4], player, 0.0f,
                    g_unk00ad12b4);
       CoinTotal_Draw(*player->score,
                      (STATSPOSY - g_unk0094380c) + g_unk0094380c, 1.0f, 1, x,
@@ -2257,30 +2248,19 @@ void FUN_0047e790(i32 unused, i32 a) {
   NextStatusStage((struct STATUSPACKET_s *)a);
 }
 
-struct Unk_GameObject1144;
+struct SUIT_s;
 struct nuhspecial_s;
-void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
-                  f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
-                  i32 draw_icon, nuhspecial_s *special);
+void FUN_0061f8f0(i32 id, SUIT_s *name, f32 x, f32 y, f32 z, f32 scale,
+                  i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
+                  nuhspecial_s *special);
 #define FUN_0073c990(e) ((i32)(e))
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
                             void *message_box, i32 suppress_draw, i32 alpha);
 
-struct Unk47ea60Name {
-  i16 text;
-};
-struct Unk_GameObject1144 {
-  char pad0[0x10];
-  Unk47ea60Name *name; // 0x10
-  char pad14[0x18 - 0x14];
-  u8 type; // 0x18
-  char pad19[0x50 - 0x19];
-};
-
-struct SuitRouteList;
-extern SuitRouteList *g_itemTable;
+struct SUITTABLE_s;
+extern SUITTABLE_s *g_itemTable;
 extern i16 id_BATMAN;
 extern i16 id_ROBIN;
 
@@ -2377,7 +2357,7 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       i32 found = (1 << i) & g_unk009c61f8;
       i32 id;
       if (found) {
-        if (((Unk_GameObject1144 *)g_itemTable->items)[i].type == 0x62) {
+        if (g_itemTable->items[i].type == 0x62) {
           id = id_BATMAN;
         } else {
           id = id_ROBIN;
@@ -2397,16 +2377,14 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
         turn = i / 10.0;
         x = NuSinApprox((i32)(turn * 65536.0)) * radius;
         y = NuSinApprox(0x4000 - (i32)(turn * -65536.0)) * radius;
-        FUN_0061f8f0(id,
-                     found ? &((Unk_GameObject1144 *)g_itemTable->items)[i] : 0,
-                     x, y, 0.0f, alpha * 0.2f, 0x86, alpha, alpha, 1, 0);
+        FUN_0061f8f0(id, found ? &g_itemTable->items[i] : 0, x, y, 0.0f,
+                     alpha * 0.2f, 0x86, alpha, alpha, 1, 0);
       } else {
         turn = i / 10.0;
         x = NuSinApprox((i32)(turn * 65536.0)) * g_unk0093dd60;
         y = NuSinApprox(0x4000 - (i32)(turn * -65536.0)) * g_unk0093dd60;
-        FUN_0061f8f0(id,
-                     found ? &((Unk_GameObject1144 *)g_itemTable->items)[i] : 0,
-                     x, y, 0.0f, 0.2f, 0x86, 1.0f, 1.0f, 1, 0);
+        FUN_0061f8f0(id, found ? &g_itemTable->items[i] : 0, x, y, 0.0f, 0.2f,
+                     0x86, 1.0f, 1.0f, 1, 0);
       }
     }
     break;
@@ -2416,7 +2394,7 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       i32 found = (1 << i) & g_unk009c61f8;
       i32 id;
       if (found) {
-        if (((Unk_GameObject1144 *)g_itemTable->items)[i].type == 0x62) {
+        if (g_itemTable->items[i].type == 0x62) {
           id = id_BATMAN;
         } else {
           id = id_ROBIN;
@@ -2428,16 +2406,13 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       x = NuSinApprox((i32)(turn * 65536.0)) * radius;
       y = NuSinApprox(0x4000 - (i32)(turn * -65536.0)) * radius;
       if (i != g_unk009c6210 || stage->timer < 2.5f) {
-        FUN_0061f8f0(id,
-                     found ? &((Unk_GameObject1144 *)g_itemTable->items)[i] : 0,
-                     x, y, 0.0f, 0.2f, 0x86, 1.0f, 1.0f, 1, 0);
+        FUN_0061f8f0(id, found ? &g_itemTable->items[i] : 0, x, y, 0.0f, 0.2f,
+                     0x86, 1.0f, 1.0f, 1, 0);
       }
     }
     i32 id;
-    Unk_GameObject1144 *item =
-        &((Unk_GameObject1144 *)g_itemTable->items)[g_unk009c6210];
-    if (((Unk_GameObject1144 *)g_itemTable->items)[g_unk009c6210].type ==
-        0x62) {
+    SUIT_s *item = &g_itemTable->items[g_unk009c6210];
+    if (g_itemTable->items[g_unk009c6210].type == 0x62) {
       id = id_BATMAN;
     } else {
       id = id_ROBIN;
@@ -2448,17 +2423,14 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       alpha = NuCosApprox((i32)(alpha * 16384.0 + 32768.0)) + 1.0;
       FUN_0061f8f0(id, item, 0.0f, 0.0f, 0.0f, scale * 0.2f, 0x86, alpha, alpha,
                    1, 0);
-      SmartTextEx(TTab[((Unk_GameObject1144 *)g_itemTable->items)[g_unk009c6210]
-                           .name->text],
-                  0.0f, -0.25f, kPanelZ, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58,
-                  g_unk00966b5c, g_unk00ad1a08, 1.7f, 1, 0, 0,
-                  (u16)(alpha * 128.0));
+      SmartTextEx(TTab[*g_itemTable->items[g_unk009c6210].p10], 0.0f, -0.25f,
+                  kPanelZ, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58, g_unk00966b5c,
+                  g_unk00ad1a08, 1.7f, 1, 0, 0, (u16)(alpha * 128.0));
     } else if (stage->timer < 2.0f) {
       FUN_0061f8f0(id, item, 0.0f, 0.0f, 0.0f, 0.2f, 0x86, 1.0f, 1.0f, 1, 0);
-      SmartTextEx(TTab[((Unk_GameObject1144 *)g_itemTable->items)[g_unk009c6210]
-                           .name->text],
-                  0.0f, -0.25f, kPanelZ, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58,
-                  g_unk00966b5c, g_unk00ad1a08, 1.7f, 1, 0, 0, 0x80);
+      SmartTextEx(TTab[*g_itemTable->items[g_unk009c6210].p10], 0.0f, -0.25f,
+                  kPanelZ, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58, g_unk00966b5c,
+                  g_unk00ad1a08, 1.7f, 1, 0, 0, 0x80);
     } else if (stage->timer < 2.5f) {
       f32 time = stage->timer - 2.0;
       f32 slide = time * 2.0;
@@ -2477,11 +2449,9 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
         time = 1.0f;
       }
       time = NuCosApprox((i32)((1.0f - time) * 16384.0 + 32768.0)) + 1.0;
-      SmartTextEx(TTab[((Unk_GameObject1144 *)g_itemTable->items)[g_unk009c6210]
-                           .name->text],
-                  0.0f, -0.25f, kPanelZ, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58,
-                  g_unk00966b5c, g_unk00ad1a08, 1.7f, 1, 0, 0,
-                  (u16)(time * 128.0));
+      SmartTextEx(TTab[*g_itemTable->items[g_unk009c6210].p10], 0.0f, -0.25f,
+                  kPanelZ, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58, g_unk00966b5c,
+                  g_unk00ad1a08, 1.7f, 1, 0, 0, (u16)(time * 128.0));
       if (!g_unk009c6218) {
         PlaySfx("Char_Icon_Slide", 0);
         g_unk009c6218 = 1;
@@ -2498,9 +2468,8 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
         PlaySfx("Char_Icon_App", 0);
         g_unk009c6214 = 1;
       }
-      FUN_0061f8f0(id,
-                   &((Unk_GameObject1144 *)g_itemTable->items)[g_unk009c6210],
-                   x, y, 0.0f, scale, 0x86, 1.0f, 1.0f, 1, 0);
+      FUN_0061f8f0(id, &g_itemTable->items[g_unk009c6210], x, y, 0.0f, scale,
+                   0x86, 1.0f, 1.0f, 1, 0);
     }
     break;
   }
@@ -2509,7 +2478,7 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       i32 found = (1 << i) & g_unk009c61f8;
       i32 id;
       if (found) {
-        if (((Unk_GameObject1144 *)g_itemTable->items)[i].type == 0x62) {
+        if (g_itemTable->items[i].type == 0x62) {
           id = id_BATMAN;
         } else {
           id = id_ROBIN;
@@ -2521,9 +2490,8 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       turn = i / 10.0;
       x = NuSinApprox((i32)(turn * 65536.0)) * g_unk0093dd60;
       y = NuSinApprox(0x4000 - (i32)(turn * -65536.0)) * g_unk0093dd60;
-      FUN_0061f8f0(id,
-                   found ? &((Unk_GameObject1144 *)g_itemTable->items)[i] : 0,
-                   x, y, 0.0f, 0.2f, 0x86, alpha, alpha, 1, 0);
+      FUN_0061f8f0(id, found ? &g_itemTable->items[i] : 0, x, y, 0.0f, 0.2f,
+                   0x86, alpha, alpha, 1, 0);
     }
     break;
   }
@@ -2679,7 +2647,7 @@ void FUN_0047f9b0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw) {
       if (InCollectList_Index(id, collection->list, collection->count) != -1) {
         Collection_GetPos(collection, id, &px, &py);
         f32 target = collection->scale * MissionPlayerIconSize;
-        if ((u8 *)Game_OptionsSave != 0 && ((u8 *)Game_OptionsSave)[0xc] != 0)
+        if ((u8 *)Game_OptionsSave != 0 && Game_OptionsSave->widescreen != 0)
           target = (f32)(target * 0.875);
         x = x + (px - x) * t;
         y = y + (py - y) * t;

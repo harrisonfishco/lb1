@@ -73,7 +73,7 @@ static void Unk005cf690(GameObject_s *obj) {
       sfx = 0x71;
     }
     GameAudio_PlaySfx(sfx, &obj->collision_position,
-                      GameAudio_GetPlrSfxBits((GameObject_s *)obj), 0);
+                      GameAudio_GetPlrSfxBits(obj), 0);
     g_unk00ac7454 = 0;
   } else {
     FUN_0063a750((struct Unk63a750Obj *)obj,
@@ -777,7 +777,7 @@ void FUN_005d0bf0(GameObject_s *obj, f32 x, f32 y) {
   if ((obj->p54->game_character->flags148 & 0x200) &&
       !(obj->flags1418 & 0x400000)) {
     GameAudio_PlaySfx(0x6f, &obj->collision_position,
-                      GameAudio_GetPlrSfxBits((GameObject_s *)obj), 0);
+                      GameAudio_GetPlrSfxBits(obj), 0);
   } else {
     PlayJumpSfx(obj, 3);
   }

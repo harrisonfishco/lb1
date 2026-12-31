@@ -478,7 +478,7 @@ void FUN_005a4700(WORLDINFO_s *obj) {
     if (*(i32 *)((char *)obj + 0x53b8) > 0) {
       i32 off = 0;
       do {
-        numtx_s *m = (numtx_s *)NuSpecialGetDrawMtx(
+        numtx_s *m = NuSpecialGetDrawMtx(
             (nuhspecial_s *)(*(char **)((char *)obj + 0x53bc) + off));
         NuSpecialDrawAt(
             (nuhspecial_s *)(*(char **)((char *)obj + 0x53bc) + off), m);

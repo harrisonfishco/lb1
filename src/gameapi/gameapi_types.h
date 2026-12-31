@@ -28,12 +28,19 @@ struct APIDEBRISSYS_s {
 
 typedef struct AREASAVE_s {
   u8 done[2];
-  u8 pad2;
+  u8 open;
   u8 area_complete;
   u8 minikit_order; // the how manieth complete one
   u8 minikit_count;
   u8 minikit_complete;
-  u8 flags7;                // bit 2: the hub's minikit was bought
+  union {
+    u8 flags7; // 0x07
+    struct {
+      u8 red_brick : 1;
+      u8 challenge_complete : 1;
+      u8 minikit_bought : 1; // the hub's
+    };
+  };
   f32 challenge_trial_time; // 0x08
 } AREASAVE_s;
 

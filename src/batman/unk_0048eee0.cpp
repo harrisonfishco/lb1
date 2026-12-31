@@ -347,8 +347,7 @@ HatFindPanel *FUN_0048f5f0(WORLDINFO_s *world, nuvec_s *pos, GameObject_s *obj,
   HatFindPanel *result = NULL;
   if (world != NULL && world->gizpanel_sys != NULL) {
     for (i32 i = 0; i < world->gizpanel_sys->count; i++) {
-      HatFindPanel *p =
-          &*(HatFindPanel *)((char *)&world->gizpanel_sys->panels[i]);
+      HatFindPanel *p = &*(HatFindPanel *)&world->gizpanel_sys->panels[i];
       f32 d;
       if (obj != NULL) {
         if ((p->flags & 8) && (p->flags & 4) && !(p->flags & 3) &&
@@ -942,8 +941,8 @@ void GizPanel_MoveCode(WORLDINFO_s *world, GameObject_s *game_object, i32 use) {
     return;
   }
   f32 distance;
-  GIZPANEL *panel = (GIZPANEL *)FUN_0048f5f0(
-      WORLD, &object->position, (GameObject_s *)object, &distance, 1);
+  GIZPANEL *panel =
+      (GIZPANEL *)FUN_0048f5f0(WORLD, &object->position, object, &distance, 1);
   if (panel != 0) {
     f32 range = (object->radius + 0.25) * panel->target_scale;
     f32 range_sqr = range * range;
@@ -1002,8 +1001,7 @@ i32 FUN_004910e0(i16 *arg) {
     if (p && (p->flags1fc & 0x80) &&
         p->p54->game_character->hover_fall_mode == 0xb) {
       f32 dist;
-      HatFindPanel *panel =
-          FUN_0048f5f0(WORLD, &p->position, (GameObject_s *)p, &dist, 0);
+      HatFindPanel *panel = FUN_0048f5f0(WORLD, &p->position, p, &dist, 0);
       if (panel && (panel->flags & 8) && !(panel->flags & 3)) {
         f32 range = (Player[i]->radius + 1.0) * panel->f8c;
         f32 temp3;

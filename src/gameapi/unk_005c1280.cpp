@@ -841,7 +841,7 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
       if (BonusArea != 0) {
         area = AreaFromMiniKitID(id);
         if (area != -1) {
-          if (((u8 *)Game_AreaSave) == NULL ||
+          if (Game_AreaSave == NULL ||
               Game_AreaSave[area].minikit_complete == 0) {
             continue;
           }
@@ -1038,7 +1038,7 @@ i32 ActivePlayerInRange(nuvec_s *position, float range_squared,
 // bit 4; AvailableToPlayer tests flags13c bit 31 and the weapon byte.
 
 i32 InStory(void);
-char *Suits_CollectedFlags(u32 flags);
+SUIT_s *Suits_CollectedFlags(u32 flags);
 
 i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,
                       i32 weapon, i32 (*fn)(GAMECHARACTERDATA_s *),

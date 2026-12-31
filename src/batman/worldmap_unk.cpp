@@ -2,6 +2,7 @@
 
 #include "../gameapi/characterdata_unk.h"
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gameapi_types.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/supercounter_unk.h"
 #include "../nu2api/nu3d/numtl.h"
@@ -13,6 +14,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "dynamicmaterialmanager_unk.h"
+#include "gamesave_unk.h"
 #include "hirestexturemanager_unk.h"
 #include "worldinfo_unk.h"
 
@@ -881,21 +883,10 @@ void WorldMap::InitializeLevel(WORLDINFO_s *world) {
   }
 }
 
-struct GAMESAVE_s;
-extern GAMESAVE_s *Game_;
 extern char **TTab;
 i32 SuperCounter_AreaStatus(i32 id, struct SUPERCOUNTER *obj, u16 *mask);
 
 // One area's progress in the save block (g_unk009c59cc + 0x77d8).
-struct WMAREASAVE_s {
-  u8 b0;
-  u8 b1;
-  u8 pad2[5 - 2];
-  u8 b5;
-  u8 pad6;
-  u8 b7;
-  u8 pad8[0xc - 8];
-};
 
 // Passes a constant through, so that a static's initialiser is not folded into
 // its image and runs on first use.
@@ -912,8 +903,8 @@ i32 Episode_CountOpenAreas(i32 episode, i32 filter);
 
 void WorldMap::Update(f32 dt) {
   for (i32 i = 0; i < AREACOUNT; i++) {
-    SetAreaOpenComplete(i, ((u8 *)Game_AreaSave)[i * 12 + 2],
-                        ((u8 *)Game_)[i * 12 + 0x77db]);
+    SetAreaOpenComplete(i, Game_AreaSave[i].open,
+                        Game_->areas[i].area_complete);
   }
   UpdateOverallMode();
   UpdatePlayerCharacterIcons();
@@ -1041,7 +1032,7 @@ void WorldMap::RenderSelectedLocationInfo() {
   AREADATA_s *where = (AREADATA_s *)loc->area;
   u8 a = (u8)(f9ac * 0.65f * 128.0);
   i32 status = SuperCounter_AreaStatus(where->index, g_unk00ab096c,
-                                       (u16 *)((u8 *)Game_ + 0x7e10));
+                                       Game_->super_counters);
   if (status & 2) {
     u32 color =
         InteractiveDisplay::MakeColour32(0x80, 0x80, 0x80, a, mtl9a4, 0);
@@ -1063,18 +1054,14 @@ void WorldMap::RenderSelectedLocationInfo() {
   c.y = height * 0.5f + ref.y - text;
   c.x = ref.x - width * 0.2f;
   ((WMGrid *)this)
-      ->FUN_0051a1e0(
-          c, ((WMAREASAVE_s *)((u8 *)Game_ + 0x77d8))[area->index].b5, alpha);
+      ->FUN_0051a1e0(c, Game_->areas[area->index].minikit_count, alpha);
   c.x = ref.x;
   ((WMSquare *)this)
-      ->FUN_0051ab80(
-          c, ((WMAREASAVE_s *)((u8 *)Game_ + 0x77d8))[area->index].b0,
-          ((WMAREASAVE_s *)((u8 *)Game_ + 0x77d8))[area->index].b1, alpha);
+      ->FUN_0051ab80(c, Game_->areas[area->index].done[0],
+                     Game_->areas[area->index].done[1], alpha);
   c.x = width * 0.2f + ref.x;
   ((WMSquare *)this)
-      ->FUN_0051ad50(
-          c, ((WMAREASAVE_s *)((u8 *)Game_ + 0x77d8))[area->index].b7 & 1,
-          alpha);
+      ->FUN_0051ad50(c, Game_->areas[area->index].flags7 & 1, alpha);
 }
 
 void WorldMap::Render() {

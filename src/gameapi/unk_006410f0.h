@@ -3,21 +3,7 @@
 #include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuvec.h"
-
-struct SuitRouteRecord;
-
-struct SuitRouteList {
-  SuitRouteRecord *items;
-  i32 count;
-};
-
-struct SuitRouteItemData {
-  char *names[3];
-  i32 pad0c[3];
-  char icon[0x30];
-  i32 id;
-  i32 pad4c;
-};
+#include "gameobject1144_unk.h"
 
 struct SnakeSegment_s {
   NUVEC position;

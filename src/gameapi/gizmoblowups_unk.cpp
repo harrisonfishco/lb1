@@ -18,6 +18,7 @@
 #include "bolt_unk.h"
 #include "bolttype_unk.h"
 #include "emptystring_unk.h"
+#include "gameapi_types.h"
 #include "gamecamera_unk.h"
 #include "gamemsg_unk.h"
 #include "gameobject_unk.h"
@@ -1462,8 +1463,8 @@ void GizmoBlowupLateUpdate(void *world_ptr, void *unused, f32 dt) {
         blowup->scale = SeekLinearF(blowup->scale, 1.0f, FRAMETIME);
     }
     if (Cheats_CheckFlags(0x40000) &&
-        (world->area_index == -1 || ((u8 *)Game_AreaSave) == NULL ||
-         !(((u8 *)Game_AreaSave)[world->area_index * 12 + 7] & 1))) {
+        (world->area_index == -1 || Game_AreaSave == NULL ||
+         !(Game_AreaSave[world->area_index].flags7 & 1))) {
       if (blowup->type == g_unk00ac739c && !blowup->b29) {
         if (blowup->visible)
           MiniKitDetector(&blowup->position);
@@ -2915,18 +2916,6 @@ i32 GizmoBlowupGetTypeFromNameTableId(WORLDINFO_s *world, i32 name_id) {
   return -1;
 }
 
-struct Unk5dec50Obj {
-  char pad0[0x30];
-  f32 x;
-  f32 y;
-  f32 z;
-  char pad3c[0x64];
-  u32 flags;
-  char padA4[0x10];
-  f32 radius;
-  char padB8[0x74];
-};
-
 // from saga-pc legoapi/gizmoblowups.cpp (FindNearestGizmoBlowUp)
 char *FUN_005de890(WORLDINFO_s *world, nuvec_s *position, f32 range,
                    i32 require) {
@@ -2961,21 +2950,21 @@ char *FUN_005de890(WORLDINFO_s *world, nuvec_s *position, f32 range,
   return (char *)nearest;
 }
 
-Unk5dec50Obj *FindNearestGizmoBlowUpRadius(WORLDINFO_s *world, f32 *pos,
-                                           f32 radius) {
+GIZMOBLOWUP_s *FindNearestGizmoBlowUpRadius(WORLDINFO_s *world, f32 *pos,
+                                            f32 radius) {
   if (world != NULL && pos != NULL && world->gizmo_blowup_count > 0) {
     f32 best = 1e9f;
-    Unk5dec50Obj *obj = (Unk5dec50Obj *)world->gizmo_blowups;
-    Unk5dec50Obj *found = NULL;
+    GIZMOBLOWUP_s *obj = world->gizmo_blowups;
+    GIZMOBLOWUP_s *found = NULL;
     for (i32 n = world->gizmo_blowup_count; n != 0; n--, obj++) {
       u32 flags = obj->flags;
       if ((flags & 0x800000) && !(flags & 1) && (flags & 0x4000)) {
-        f32 dx = obj->x - pos[0];
-        f32 dy = obj->y - pos[1];
-        f32 dz = obj->z - pos[2];
+        f32 dx = obj->matrix.m30 - pos[0];
+        f32 dy = obj->matrix.m31 - pos[1];
+        f32 dz = obj->matrix.m32 - pos[2];
         f32 d = dx * dx + dy * dy + dz * dz;
         if (d < best) {
-          f32 rr = (obj->radius + radius) * (obj->radius + radius);
+          f32 rr = (obj->fb4 + radius) * (obj->fb4 + radius);
           if (d < rr) {
             best = d;
             found = obj;

@@ -13,6 +13,7 @@
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
+#include "gamepads_unk.h"
 #include "timer_unk.h"
 
 f32 g_unk009651e4 = 25.0f;
@@ -408,11 +409,6 @@ struct Unk632a00List {
   char pad4[2];
   i16 count;
 };
-struct Unk632a00Rd {
-  char pad[0x2c];
-  f32 fa;
-  f32 fb;
-};
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 int NuSpecialExistsFn(nuhspecial_s *sp);
@@ -429,12 +425,12 @@ i32 MovePlayer_Rails(GameObject_s *object) {
   f32 fb;
   f32 step;
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
-  Unk632a00Rd *rd = (Unk632a00Rd *)object->p112c;
+  GAMEPAD_s *rd = object->p112c;
   Unk632a00List *sys = (Unk632a00List *)world->rail_sys;
   nuvec_s v1 = v001;
   if (sys != 0) {
-    fa = rd->fa;
-    fb = rd->fb;
+    fa = rd->input_direction_z;
+    fb = rd->input_direction_x;
     if (object->p54->game_character->flags148 & 0x20000000) {
       idx = Rail_GetRailId((List006326a0 *)sys, object);
       if (idx != -1) {

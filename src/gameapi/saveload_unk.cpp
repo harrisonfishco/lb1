@@ -9,6 +9,7 @@
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvecclass_unk.h"
 #include "gameapi_types.h"
 #include "menu_unk.h"
 #include "menuoptions_unk.h"
@@ -152,12 +153,12 @@ void Text3DExLimit(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale,
                    u8 alpha, i32 limit, u8 a14);
 
 // from saga-pc gameapi/gamemenuall.cpp
-i32 ChecksumSaveData(void *buffer, i32 size) {
+i32 ChecksumSaveData(VuVec *buffer, i32 size) {
   u32 sum;
   i32 i;
   sum = 0x5c0999;
   for (i = 0; i < size / 4; i++) {
-    sum += ((u32 *)buffer)[i];
+    sum += ((u32 *)(void *)buffer)[i];
   }
   return (i32)sum;
 }
@@ -276,7 +277,8 @@ void UpdateSaveSlots(void) {
   } else if (memcard_loadstarted != 0 && saveload_status == 1) {
     memcard_loadstarted = 0;
     if (saveload_error == 0) {
-      if (ChecksumSaveData(memcard_savedatabuffer, memcard_savedatasize) !=
+      if (ChecksumSaveData((VuVec *)memcard_savedatabuffer,
+                           memcard_savedatasize) !=
           *(i32 *)((char *)memcard_savedatabuffer + memcard_savedatasize)) {
         memcard_loadcorrupt = 1;
         saveload_autosave = -1;
@@ -320,7 +322,8 @@ void UpdateSaveSlots(void) {
         NuMemCpy(memcard_savedatabuffer, memcard_savedata,
                  memcard_savedatasize);
         *(i32 *)((char *)memcard_savedatabuffer + memcard_savedatasize) =
-            ChecksumSaveData(memcard_savedatabuffer, memcard_savedatasize);
+            ChecksumSaveData((VuVec *)memcard_savedatabuffer,
+                             memcard_savedatasize);
         saveloadASSave(memcard_slot, memcard_savedatabuffer,
                        memcard_savedatasize + 4, (u32)save_hash);
       }
@@ -1155,17 +1158,6 @@ void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
 void NuRndrGradRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1,
                          f32 v1, u32 *colours, numtl_s *material);
 
-#define DRAW_MESSAGE_EDGE(x, y, w, h, u0, v0, u1, v1, c0, c1, c2, c3)          \
-  do {                                                                         \
-    u32 colours[4];                                                            \
-    colours[0] = c0;                                                           \
-    colours[1] = c1;                                                           \
-    colours[2] = c2;                                                           \
-    colours[3] = c3;                                                           \
-    NuRndrGradRectUV2di(x, y, w, h, u0, v0, u1, v1, colours,                   \
-                        (numtl_s *)MessageMtl);                                \
-  } while (0)
-
 void DrawMessageBox(i32 unused, f32 x, f32 y, f32 width, f32 height) {
   i32 box_width;
   i32 box_height;
@@ -1183,15 +1175,42 @@ void DrawMessageBox(i32 unused, f32 x, f32 y, f32 width, f32 height) {
   screen_y = -(box_height / 2) - (i32)((y + 1.0f) * g_unk00851018 * -3584.0);
   NuRndrRect2di(screen_x, screen_y, box_width, box_height, 0x80808080,
                 MessageMtl);
-  DRAW_MESSAGE_EDGE(screen_x - 30, screen_y, 60, box_height, 0.0f, 0.0f, 0.0f,
-                    1.0f, 0x808080, 0x80808080, 0x808080, 0x80808080);
-  DRAW_MESSAGE_EDGE(screen_x + box_width, screen_y, 60, box_height, 1.0f, 0.0f,
-                    1.0f, 1.0f, 0x80808080, 0x808080, 0x80808080, 0x808080);
-  DRAW_MESSAGE_EDGE(screen_x, screen_y - 7, box_width, 30, 0.0f, 0.0f, 1.0f,
-                    0.0f, 0x808080, 0x808080, 0x80808080, 0x80808080);
-  DRAW_MESSAGE_EDGE(screen_x, screen_y + box_height - 15, box_width, 30, 0.0f,
-                    1.0f, 1.0f, 1.0f, 0x80808080, 0x80808080, 0x808080,
-                    0x808080);
+  do {
+    u32 colours[4];
+    colours[0] = 0x808080;
+    colours[1] = 0x80808080;
+    colours[2] = 0x808080;
+    colours[3] = 0x80808080;
+    NuRndrGradRectUV2di(screen_x - 30, screen_y, 60, box_height, 0.0f, 0.0f,
+                        0.0f, 1.0f, colours, (numtl_s *)MessageMtl);
+  } while (0);
+  do {
+    u32 colours[4];
+    colours[0] = 0x80808080;
+    colours[1] = 0x808080;
+    colours[2] = 0x80808080;
+    colours[3] = 0x808080;
+    NuRndrGradRectUV2di(screen_x + box_width, screen_y, 60, box_height, 1.0f,
+                        0.0f, 1.0f, 1.0f, colours, (numtl_s *)MessageMtl);
+  } while (0);
+  do {
+    u32 colours[4];
+    colours[0] = 0x808080;
+    colours[1] = 0x808080;
+    colours[2] = 0x80808080;
+    colours[3] = 0x80808080;
+    NuRndrGradRectUV2di(screen_x, screen_y - 7, box_width, 30, 0.0f, 0.0f, 1.0f,
+                        0.0f, colours, (numtl_s *)MessageMtl);
+  } while (0);
+  do {
+    u32 colours[4];
+    colours[0] = 0x80808080;
+    colours[1] = 0x80808080;
+    colours[2] = 0x808080;
+    colours[3] = 0x808080;
+    NuRndrGradRectUV2di(screen_x, screen_y + box_height - 15, box_width, 30,
+                        0.0f, 1.0f, 1.0f, 1.0f, colours, (numtl_s *)MessageMtl);
+  } while (0);
   NuRndrEndScene();
 }
 
@@ -1495,12 +1514,11 @@ extern "C" void MatrixText(void *font, unsigned char *text, f32 x, f32 y, f32 z,
     }
   }
   if (camera_relative != 0) {
-    NuMtxMul((struct numtx_s *)&draw_matrix, (struct numtx_s *)matrix,
-             (struct numtx_s *)NuCameraGetMtx());
+    NuMtxMul(&draw_matrix, matrix, NuCameraGetMtx());
   } else {
     draw_matrix = *matrix;
   }
-  NuQFntSetMtx((VUFNT *)font, (struct numtx_s *)&draw_matrix);
+  NuQFntSetMtx((VUFNT *)font, &draw_matrix);
   NuQFntSetColour((VUFNT *)font, colour);
   NuQFntSetICGap((VUFNT *)font, 2.0f);
   NuQFntMove((VUFNT *)font, x, y, z);
@@ -1628,17 +1646,18 @@ void FUN_006c4140(bool confirmed) {
     g_PCSettings.force_shader_model = d;
     g_unk00ad7294.Fill();
     g_unk00ad7294.f18 = c;
-    (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab)
+    (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab.f0)
         .SetNextDisplayMode(g_PCSettings.screen_width,
                             g_PCSettings.screen_height,
                             g_PCSettings.screen_refresh_rate);
     g_d3dCoreGrab.next_vsync = g_PCSettings.vertical_sync;
     g_d3dCoreGrab.next_multisample = g_PCSettings.fsaa;
   }
-  if ((char)(*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).HaveVideoChangesPending()) {
+  if ((char)(*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab.f0)
+          .HaveVideoChangesPending()) {
     MenuSFX = g_unk0099e394;
     g_unk00ad7294.Apply();
-    (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).BuildDeviceFromResolution(1);
+    (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab.f0).BuildDeviceFromResolution(1);
     BackupMenu();
     NewMenuBatte(0x403, 0, -1);
   } else if (g_unk00ad7294.Differs()) {
@@ -1655,38 +1674,42 @@ void FUN_006c4140(bool confirmed) {
   }
 }
 
-#define MenuCancelVideo()                                                      \
-  do {                                                                         \
-    (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).FUN_0052ab90();                     \
-    g_unk00ad7294.Fill();                                                      \
-    MenuSFX = MENUSFX_MENUBACK;                                                \
-    BackupMenu();                                                              \
-  } while (0)
-
-void FUN_006c4290(void) { MenuCancelVideo(); }
+void FUN_006c4290(void) {
+  do {
+    (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab.f0).FUN_0052ab90();
+    g_unk00ad7294.Fill();
+    MenuSFX = MENUSFX_MENUBACK;
+    BackupMenu();
+  } while (0);
+}
 
 void Unk_006c42c0(MENU *menu) {
   if (menu->cancel_pressed != 0) {
-    MenuCancelVideo();
+    do {
+      (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab.f0).FUN_0052ab90();
+      g_unk00ad7294.Fill();
+      MenuSFX = MENUSFX_MENUBACK;
+      BackupMenu();
+    } while (0);
     return;
   }
   switch (menu->selected_row) {
   case 0:
     if (menu->right_pressed != 0) {
       MenuSFX = MENUSFX_MENUMOVE;
-      (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).FUN_0052a890();
+      (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab.f0).FUN_0052a890();
     } else if (menu->left_pressed != 0) {
       MenuSFX = MENUSFX_MENUMOVE;
-      (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).FUN_0052a9a0();
+      (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab.f0).FUN_0052a9a0();
     }
     break;
   case 1:
     if (menu->right_pressed != 0) {
       MenuSFX = MENUSFX_MENUMOVE;
-      (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).FUN_0052aab0();
+      (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab.f0).FUN_0052aab0();
     } else if (menu->left_pressed != 0) {
       MenuSFX = MENUSFX_MENUMOVE;
-      (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).FUN_0052ab20();
+      (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab.f0).FUN_0052ab20();
     }
     break;
   case 2:
@@ -1741,7 +1764,12 @@ void Unk_006c42c0(MENU *menu) {
 
 void Unk_006c44b0(MENU *menu) {
   if (menu->cancel_pressed != 0) {
-    MenuCancelVideo();
+    do {
+      (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab.f0).FUN_0052ab90();
+      g_unk00ad7294.Fill();
+      MenuSFX = MENUSFX_MENUBACK;
+      BackupMenu();
+    } while (0);
     return;
   }
   switch (menu->selected_row) {
@@ -1770,7 +1798,7 @@ void Unk_006c44b0(MENU *menu) {
         } else if (index >= 5) {
           index = 0;
         }
-        while (!(*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab)
+        while (!(*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab.f0)
                     .SupportsMultisample(index)) {
           if (++index >= 5) {
             index = 0;
@@ -1853,7 +1881,7 @@ void Unk_006c4710(MENU *menu) {
   }
   if ((menu->selected_row == 1 && menu->confirm_pressed != 0) ||
       menu->menu_time >= MenuVideoConfirmDuration) {
-    (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).FUN_0052e230();
+    (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab.f0).FUN_0052e230();
     g_unk00ad7294.Fill();
     MenuSFX = MENUSFX_MENUBACK;
     BackupMenu();
@@ -2673,9 +2701,8 @@ void _DrawMenuEntryEx(MENU *menu, char *text, u8 alpha) {
               view->draw_z, (f32)((f64)scale * dme_sx), scale, scale, dme_align,
               0, 0, 0, alpha >> 2);
   }
-  if (view->draw_item >= *(i16 *)((u8 *)view + 0xe) &&
-      view->draw_item <= *(i16 *)((u8 *)view + 0x12)) {
-    if (view->draw_item == *(i16 *)((u8 *)menu + 0xa)) {
+  if (view->draw_item >= view->first_row && view->draw_item <= view->last_row) {
+    if (view->draw_item == menu->selected_row) {
       if (menu_flash != 0) {
         red.byte = MENUFLASH0R;
         green.byte = MENUFLASH0G;
@@ -3374,7 +3401,8 @@ extern "C" void MenuPCVideoSettingsDraw(MENU *menu) {
   NuSPrintf(text, "%s: %s", MenuSettingsString(23), value);
   _DrawMenuEntryEx(menu, text,
                    (u8)((g_PCSettings.f47d ? 255 : 64) * MenuAlpha));
-  if (!(char)(*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).HaveVideoChangesPending() &&
+  if (!(char)(*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab.f0)
+           .HaveVideoChangesPending() &&
       !g_unk00ad7294.Differs()) {
     NuSPrintf(text, "%s", MenuSettingsString(10));
     _DrawMenuEntryEx(menu, text, (u8)MenuA);
@@ -3464,7 +3492,8 @@ extern "C" void MenuPCEffectsSettingsDraw(MENU *menu) {
   NuSPrintf(text, "%s: %s", MenuSettingsString(38), value);
   _DrawMenuEntryEx(menu, text,
                    (u8)((g_PCSettings.f477 ? 255 : 64) * MenuAlpha));
-  if (!(char)(*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).HaveVideoChangesPending() &&
+  if (!(char)(*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab.f0)
+           .HaveVideoChangesPending() &&
       !g_unk00ad7294.Differs()) {
     NuSPrintf(text, "%s", MenuSettingsString(10));
     _DrawMenuEntryEx(menu, text, (u8)MenuA);

@@ -22,6 +22,7 @@
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "adaptivedifficulty_unk.h"
+#include "gamesave_unk.h"
 #include "leveldata_unk.h"
 #include "tempoptions_unk.h"
 #include "unk_00431950.h"
@@ -108,14 +109,6 @@ struct Options004aee90 {
   u8 pad8[0xc - 8];
   u8 widescreen; // 0xc
 };
-struct GameSave004aee90 {
-  u8 pad0[4];
-  Options004aee90 options; // 0x4
-  u8 pad11[0x7be4 - 0x11];
-  f32 game_time; // 0x7be4
-  u8 pad7be8[0x7e10 - 0x7be8];
-  u16 super_counter[1]; // 0x7e10
-};
 struct NuCam004aee90 {
   numtx_s mtx;
 };
@@ -190,8 +183,6 @@ extern MENUFNINFO MenuInfo[0x64];
 struct GameObject_s;
 extern GameObject_s *Player[8];
 extern i32 g_unk00a28b4c;
-struct GAMESAVE_s;
-extern GAMESAVE_s *Game_;
 struct nucamera_s;
 extern nucamera_s *pNuCam;
 extern i32 g_unk009cca68;
@@ -280,7 +271,7 @@ void FUN_006428f0(i32 flag, f32 s);
 void FUN_0066cfc0(WORLDINFO_s *world);
 void Pulses_Update(LEVEL_SFX_PULSE *system);
 void FUN_005d6000(WORLDINFO_s *world);
-void FUN_00410fe0(char *pl);
+void FUN_00410fe0(WORLDINFO_s *pl);
 void UpdateCables();
 void FUN_0060ef10(Unk0060ef10Obj *obj);
 void Bolts_Update(struct BTWorld_s *world);
@@ -482,24 +473,23 @@ static __declspec(noinline) void NuMainUpdateFrame(WORLDINFO_s *world,
     if (Paused != 0 && GameMenu[g_unk0099e384].menu == 4) {
       Unk_00535a80((*(Options004aee90 *)&TempOptions.a).dolby_surround, 0);
     } else {
-      Unk_00535a80(((GameSave004aee90 *)Game_)->options.dolby_surround, 0);
+      Unk_00535a80((*(Options004aee90 *)&Game_->options.field_0).dolby_surround,
+                   0);
     }
     NuSound3Update();
     UpdateLevelSfx(world, Paused);
-    Unk_00535b90(
-        ((GameSave004aee90 *)Game_)->options.rumble[0] != 0 && Player[0] != 0 &&
-                ((GameObject_s **)Player)[0]->player_active
-            ? ((GameObject_s **)Player)[0]->p112c->bound_pad
-            : 0,
-        ((GameSave004aee90 *)Game_)->options.rumble[1] != 0 && Player[1] != 0 &&
-                ((GameObject_s **)Player)[1]->player_active
-            ? ((GameObject_s **)Player)[1]->p112c->bound_pad
-            : 0);
+    Unk_00535b90(*(u8 *)&Game_->options.field_0 != 0 && Player[0] != 0 &&
+                         ((GameObject_s **)Player)[0]->player_active
+                     ? ((GameObject_s **)Player)[0]->p112c->bound_pad
+                     : 0,
+                 *(u8 *)((char *)Game_ + 0x5) != 0 && Player[1] != 0 &&
+                         ((GameObject_s **)Player)[1]->player_active
+                     ? ((GameObject_s **)Player)[1]->p112c->bound_pad
+                     : 0);
     Unk_00535b80(FRAMETIME);
     SoundUpdate(FRAMETIME);
-    ProcessMusicChanges(
-        (Unk5a08a0Obj *)world->current_level,
-        (MusicOptions005a0af0 *)&((GameSave004aee90 *)Game_)->options);
+    ProcessMusicChanges((Unk5a08a0Obj *)world->current_level,
+                        (MusicOptions005a0af0 *)&Game_->options.field_0);
   }
   for (i = 0; i < 8; ++i) {
     if (Player[i] != 0) {
@@ -601,8 +591,8 @@ static __declspec(noinline) void NuMainUpdateFrame(WORLDINFO_s *world,
       FUN_006428f0(g_unk00ac73a8, g_unk009c3500);
       FUN_0066cfc0(world);
       Pulses_Update((LEVEL_SFX_PULSE *)world->pulses_sys);
-      FUN_005d6000((WORLDINFO_s *)world);
-      FUN_00410fe0((char *)world);
+      FUN_005d6000(world);
+      FUN_00410fe0(world);
       UpdateCables();
       FUN_0060ef10((Unk0060ef10Obj *)world);
       Bolts_Update((struct BTWorld_s *)world);
@@ -675,7 +665,7 @@ static __declspec(noinline) void NuMainUpdateFrame(WORLDINFO_s *world,
     NuTexUnk006e6fa0(FRAMETIME / (1.0f / 60.0f));
   }
   NuTexUnk006e6ba0();
-  FUN_005a1100(world, &((GameSave004aee90 *)Game_)->game_time);
+  FUN_005a1100(world, &Game_->game_time);
   FUN_004dbe70();
   *frame_flag = 0;
   GameDisplaySettings((LEVEL_DISPLAY_unk *)&world->current_level->farclip_hack,
@@ -998,7 +988,7 @@ void FUN_00642510(UnkWorldPage2 *w);
 void CutScenes_Stop(cutsys_s *system);
 void NuSound3FlushLoops(void);
 struct CreditsObj_s;
-void CreditsObjRelease(CreditsObj_s *obj);
+void CreditsObjRelease(WORLDINFO_s *obj);
 void FUN_00637cf0(void);
 void ReleaseAllTakeOvers(void);
 void FUN_004abac0(i32 area, i32 flag);
@@ -1067,11 +1057,10 @@ i32 Batte_main(i32 argc, char **argv) {
     WORLD = 0;
     g_unk00ab3988 = 0;
     ((i32 (*)(const char *, void *, void **, f32, i32 (*)(void), f32,
-              i32))FUN_00674a00)(
-        g_unk00936e80->name, &characterbuffer_ptr.addr,
-        &characterbuffer_end.void_ptr, g_unk00a95fe4, 0,
-        (f32)(((GameSave004aee90 *)Game_)->options.music_volume / 10.0),
-        ((GameSave004aee90 *)Game_)->options.widescreen);
+              i32))FUN_00674a00)(g_unk00936e80->name, &characterbuffer_ptr.addr,
+                                 &characterbuffer_end.void_ptr, g_unk00a95fe4,
+                                 0, (f32)(Game_->options.master_volume / 10.0),
+                                 Game_->options.widescreen);
     FinishLoop(2);
     Unk004091f0();
     WORLD = saved_world;
@@ -1178,8 +1167,7 @@ i32 Batte_main(i32 argc, char **argv) {
       }
     }
     SuperCounter_CreateAIMessages(g_unk009629c4, g_unk00aca8c4, g_unk00ab096c,
-                                  ((GameSave004aee90 *)Game_)->super_counter,
-                                  1);
+                                  Game_->super_counters, 1);
     if (g_unk009629c4 == -1 || ADataList[g_unk009629c4].episode_index == -1 ||
         !(ADataList[g_unk009629c4].flags & 0x10) ||
         ADataList[g_unk009629c4].flags & 4) {
@@ -1196,8 +1184,7 @@ i32 Batte_main(i32 argc, char **argv) {
                 i32))FUN_00674a00)(
           g_unk00936e80[g_unk009686d4].name, &characterbuffer_ptr.addr,
           &characterbuffer_end.void_ptr, g_unk00a95fe4, 0,
-          (f32)((GameSave004aee90 *)Game_)->options.music_volume / 10.0,
-          ((GameSave004aee90 *)Game_)->options.widescreen);
+          (f32)Game_->options.master_volume / 10.0, Game_->options.widescreen);
     }
     g_unk009686d4 = -1;
     FUN_004ac000();
@@ -1230,9 +1217,9 @@ i32 Batte_main(i32 argc, char **argv) {
       FUN_004abda0();
     }
     FUN_005a0960((Unk5a08a0Obj *)WORLD->current_level, 0,
-                 (Unk5a0960Flag *)&((GameSave004aee90 *)Game_)->options, 0);
+                 (Unk5a0960Flag *)&Game_->options.field_0, 0);
     if (WORLD->current_level == TITLES_LDATA &&
-        ((GameSave004aee90 *)Game_)->options.music_enabled == 0) {
+        Game_->options.music_enabled == 0) {
       legoSetMusicVolume(0.0f);
     }
     g_unk00aca570 = 0;
@@ -1268,9 +1255,9 @@ i32 Batte_main(i32 argc, char **argv) {
       CheckResetBits();
       music_man.SetFader(1.0f, 0.0f);
       FUN_005a0960((Unk5a08a0Obj *)WORLD->current_level, 1,
-                   (Unk5a0960Flag *)&((GameSave004aee90 *)Game_)->options, 0);
+                   (Unk5a0960Flag *)&Game_->options.field_0, 0);
       if (WORLD->current_level == TITLES_LDATA &&
-          ((GameSave004aee90 *)Game_)->options.music_enabled == 0) {
+          Game_->options.music_enabled == 0) {
         legoSetMusicVolume(0.0f);
       }
       if (g_unk00963954 != 0) {
@@ -1307,9 +1294,8 @@ i32 Batte_main(i32 argc, char **argv) {
         NuTimeBarSlotReset(0, 0xf);
         NuTimeBarSlotBegin(0, 0xf, (i32) "frmtmr");
         SetDebrisF32(FRAMETIME);
-        InitPanel(GetMenuID() == 4
-                      ? TempOptions.widescreen
-                      : ((GameSave004aee90 *)Game_)->options.widescreen);
+        InitPanel(GetMenuID() == 4 ? TempOptions.widescreen
+                                   : Game_->options.widescreen);
         saved_frametime = FRAMETIME;
         g_unk00ab0944 = 0;
         if ((g_unk00ab39d0.current == -1 || g_unk00acafd0 == 0) &&
@@ -1329,9 +1315,8 @@ i32 Batte_main(i32 argc, char **argv) {
           g_unk009c58d0 += FRAMETIME;
         }
         FRAMETIME = saved_frametime;
-        FUN_005a5020(GetMenuID() == 4
-                         ? TempOptions.widescreen
-                         : ((GameSave004aee90 *)Game_)->options.widescreen);
+        FUN_005a5020(GetMenuID() == 4 ? TempOptions.widescreen
+                                      : Game_->options.widescreen);
         Unk_005a0e20();
         NuFrameBegin();
         if (g_unk0094d3a0 != 0) {
@@ -1344,7 +1329,7 @@ i32 Batte_main(i32 argc, char **argv) {
           }
         }
         if (g_unk009cac30 == 0) {
-          FUN_005a5330(((GameSave004aee90 *)Game_)->options.widescreen);
+          FUN_005a5330(Game_->options.widescreen);
         }
         if (MainRenderTime != 1.0f) {
           g_unk0095f84c = 0;
@@ -1414,7 +1399,7 @@ i32 Batte_main(i32 argc, char **argv) {
         NuSound3FlushLoops();
         NuSound3Update();
       }
-      CreditsObjRelease((CreditsObj_s *)WORLD);
+      CreditsObjRelease(WORLD);
       if (netclient == 0) {
         FUN_00637cf0();
       }
@@ -1467,7 +1452,7 @@ i32 Batte_main(i32 argc, char **argv) {
       }
     }
     if (NewLData == STATUS_LDATA || (NewLData->flags & 0x400) != 0) {
-      FUN_0064d2c0((WORLDINFO_s *)WORLD);
+      FUN_0064d2c0(WORLD);
       if (NewLData != STATUS_LDATA && g_unk00ad18a8.status_flags != 0) {
         ((void (*)(STATUSPACKET_s *))Unk_006506b0)(&g_unk00ad18a8);
       }

@@ -1105,12 +1105,6 @@ struct AreaView5fcbd0 {
   char pad7b[0xbc - 0x7b];
 };
 
-struct AreaSaveView5fcbd0 {
-  char pad0[2];
-  u8 f2;
-  char pad3[9];
-};
-
 struct AREASAVE_s;
 
 struct AreaPosView5fc4d0 {
@@ -1233,10 +1227,6 @@ struct AreaDraw5fc730 {
   char pad86[9];
   i8 area_no; // 0x8f
 };
-struct AreaMark5fc730 {
-  u8 b0, b1, b2, b3;
-  u32 pad4[2];
-};
 
 extern f32 g_unk009630d0;
 extern i32 menu_flash;
@@ -1296,9 +1286,9 @@ static void DrawGoToArea(menu_s *menu, i32 filtered) {
       NuStrCat(text, " ~1(Vill)");
     }
     {
-      AreaMark5fc730 *mark = ((AreaMark5fc730 *)Game_AreaSave) + area->index;
-      NuSPrintf(text, "%s[%c%c]", text, mark->b2 != 0 ? 'o' : '-',
-                mark->b3 != 0 ? 's' : '-');
+      AREASAVE_s *mark = (Game_AreaSave) + area->index;
+      NuSPrintf(text, "%s[%c%c]", text, mark->open != 0 ? 'o' : '-',
+                mark->area_complete != 0 ? 's' : '-');
     }
     Text3DEx(text, menu->draw_x, menu->draw_y, 1.0f, scale, scale, scale, 0,
              255, 255, 0, 128);
@@ -1346,13 +1336,13 @@ void Unk005fcb90(menu_s *menu) { DrawGoToArea(menu, 0); }
 void Unk005fcbb0(menu_s *menu) { DrawGoToArea(menu, 1); }
 
 void FUN_005fcbd0(i32 v) {
-  AreaSaveView5fcbd0 *save = (AreaSaveView5fcbd0 *)Game_AreaSave;
+  AREASAVE_s *save = Game_AreaSave;
   if (save != NULL) {
     for (i32 i = 0; i < AREACOUNT; i++) {
       u8 r = (*(AreaView5fcbd0 *)ADataList[i].dir).req7a;
-      if (r != 0 && v >= r && save[i].f2 == 0) {
-        save[i].f2 = 1;
-        save = (AreaSaveView5fcbd0 *)Game_AreaSave;
+      if (r != 0 && v >= r && save[i].open == 0) {
+        save[i].open = 1;
+        save = Game_AreaSave;
       }
     }
   }

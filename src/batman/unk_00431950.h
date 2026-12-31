@@ -3,6 +3,7 @@
 #include "../gameapi/cheat_types.h"
 #include "../gameapi/securitydoortype_unk.h"
 #include "../nu2api/nucore/common.h"
+#include "gamesave_unk.h"
 
 struct Trailer004b01d0 {
   char *name;
@@ -53,45 +54,10 @@ struct Unk5a64b0Block {
   Unk5a64b0Entry *entries;
 };
 
-// An entry of the table Unk_InitItemTable works on.
-struct Unk00937608Item {
-  char *name;
-  char *name2;
-  char *model;
-  char *kind;
-  i16 *text_id;
-  i32 i14;
-  i8 c18[2];
-  i16 s1a;
-  u32 colour1[4];
-  u32 u2c;
-  u32 colour2[4];
-  i32 i40;
-  i32 i44;
-  i16 id1;
-  i16 id2;
-  u8 index;
-};
-
 struct Unk004e59a0Ent {
   i16 id;
   u8 b2;
   i8 b3;
   void *area;
   u32 f8;
-};
-
-// TCS layout, from saga-pc legogame/game.h
-struct EPISODESAVE_s {         // size 0xc
-  f32 superstory_time_limit;   // 0x0
-  i32 superstory_score_target; // 0x4
-
-  union { // size 0x4
-    u32 flags;
-
-    struct {                  // size 0x4
-      u8 superstory_complete; // 0x8
-      u8 reserved_0x9[3];     // 0x9
-    };
-  }; // 0x8
 };

@@ -23,6 +23,7 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "gamesave_unk.h"
 #include "interactivedisplaymanager_unk.h"
 #include "leveldata_unk.h"
 #include "optionssave_unk.h"
@@ -216,8 +217,6 @@ struct WorldView04de700 {
 };
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
-struct GAMESAVE_s;
-extern GAMESAVE_s *Game_;
 extern f32 minikittime;
 extern i32 Paused;
 extern i32 NetPaused;
@@ -249,16 +248,6 @@ void AddFancyMessage(char *text, float x, float y, float scale, float duration,
 i32 MenuAutosaveBusyCheck(void);
 void Arcade_UpdatePanel(i32 paused);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
-
-struct Unk4dbe70Save {
-  char pad0[0x77d8];
-  struct {
-    u8 true_hero_complete[2];
-    char pad2[5];
-    u8 red_brick_collected : 1;
-    char pad8[4];
-  } area_save[1];
-};
 
 void FUN_004dbe70(void) {
   f32 target;
@@ -326,9 +315,8 @@ void FUN_004dbe70(void) {
           (Paused != 0 ||
            (NetPaused != 0 &&
             (g_unk00aca420 != 0 ||
-             (WORLD->area_index != -1 && ((Unk4dbe70Save *)(char *)Game_)
-                                                 ->area_save[WORLD->area_index]
-                                                 .red_brick_collected != 0))) ||
+             (WORLD->area_index != -1 &&
+              Game_->areas[WORLD->area_index].red_brick != 0))) ||
            DrawRedBrickTime > 0.0f) &&
           screendump == 0) {
         target = 1.0f;
@@ -354,16 +342,10 @@ void FUN_004dbe70(void) {
       if (((WorldView04de700 *)WORLD)->f130 != 0 &&
           (((WorldView04de700 *)WORLD)->f130->flags & 0x10) != 0) {
         if ((g_unk00ab090c != 0 &&
-             ((Unk4dbe70Save *)(char *)Game_)
-                     ->area_save[WORLD->area_index]
-                     .true_hero_complete[freeplay] == 0) ||
+             Game_->areas[WORLD->area_index].done[freeplay] == 0) ||
             (g_unk00ab090c == 0 &&
-             ((Unk4dbe70Save *)(char *)Game_)
-                     ->area_save[WORLD->area_index]
-                     .true_hero_complete[0] == 0 &&
-             ((Unk4dbe70Save *)(char *)Game_)
-                     ->area_save[WORLD->area_index]
-                     .true_hero_complete[1] == 0)) {
+             Game_->areas[WORLD->area_index].done[0] == 0 &&
+             Game_->areas[WORLD->area_index].done[1] == 0)) {
           maximum =
               ((WorldView04de700 *)WORLD)->f130->true_hero_targets[freeplay];
           if (maximum > 0) {
@@ -668,11 +650,12 @@ static i32 FUN_004dd750(i32 source, i32 hide_target) {
   if (source == 1) {
     f32 neg = -y;
     PanelAddWobble(&neg);
-    char *ep = (char *)Game_ + SuperStoryEpisode * 12;
-    FUN_004dd510(neg, SuperStoryTimer.time_elapsed, *(f32 *)(ep + 0x7b38), 0,
-                 1);
+    EPISODESAVE_s *ep = &Game_->episodes[SuperStoryEpisode];
+    FUN_004dd510(neg, SuperStoryTimer.time_elapsed, ep->superstory_time_limit,
+                 0, 1);
     total = SuperStoryScore;
-    u32 target = *(u32 *)((char *)Game_ + SuperStoryEpisode * 12 + 0x7b3c);
+    u32 target =
+        (u32)Game_->episodes[SuperStoryEpisode].superstory_score_target;
     if (target > 0) {
       if (hide_target == 0) {
         Text_MakeScore(target, auxiliary);
@@ -684,14 +667,14 @@ static i32 FUN_004dd750(i32 source, i32 hide_target) {
                  48);
       }
       if (SuperStoryScore >
-          *(u32 *)((char *)Game_ + SuperStoryEpisode * 12 + 0x7b3c)) {
+          (u32)Game_->episodes[SuperStoryEpisode].superstory_score_target) {
         red = 63;
         green = 255;
         blue = 31;
       }
     }
   } else {
-    total = source == 2 ? g_unk00ab0870 : *(i32 *)((char *)Game_ + 0x7bd0);
+    total = source == 2 ? g_unk00ab0870 : (i32)Game_->coins;
   }
   CoinTotal_Draw(total, y, CoinTotalScale, 1, 1.0f, red, green, blue);
   return 1;
@@ -727,8 +710,7 @@ void FUN_004dda50(f32 x, f32 y, i32 count, i32 total, f32 scale_x, f32 scale_y,
     const f32 size = g_unk0094386c * g_unk00943870 * scale_x * scale_y;
     DrawPanel3DObject(
         cursor, y, (f32)((g_unk00943864 - i - 1) * .0010000000474974513 + 1.0),
-        size, size, size, 0, 0, 0,
-        (nuhspecial_s *)((char *)WORLD->lev_objs + object * 16), 0, alpha);
+        size, size, size, 0, 0, 0, &WORLD->lev_objs[object].special, 0, alpha);
     cursor += spacing;
   }
 }
@@ -780,7 +762,7 @@ i32 DrawHitPoints(GameObject_s *obj_, f32 x, f32 y, f32 scale, f32 scale_factor,
   } else {
     heart = 0xab;
   }
-  if (*(u8 *)((char *)WORLD->lev_objs + heart * 16 + 0xe) == 0) {
+  if (WORLD->lev_objs[heart].active == 0) {
     return 0;
   }
   i32 result = 1;
@@ -895,9 +877,8 @@ i32 DrawHitPoints(GameObject_s *obj_, f32 x, f32 y, f32 scale, f32 scale_factor,
       }
       translation.x = PANEL3DMULX * x;
       NuMtxTranslate(&matrix, &translation);
-      DrawPanel3DObjectMtx(
-          (nuhspecial_s *)((char *)WORLD->lev_objs + heart * 16), &matrix,
-          final_alpha);
+      DrawPanel3DObjectMtx(&WORLD->lev_objs[heart].special, &matrix,
+                           final_alpha);
     }
     x += spacing;
   }
@@ -972,7 +953,7 @@ void FUN_004de800(f32 a) {
               alpha);
 }
 struct GameObject_s;
-struct Unk_GameObject1144;
+struct SUIT_s;
 typedef struct MISSIONSYS_s MISSIONSYS;
 struct WORLDINFO_s;
 i32 Arcade_GetMode(u32 *flags);
@@ -982,9 +963,9 @@ i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                              f32 scale_z, u16 rotate_x, u16 rotate_y,
                              u16 rotate_z, nuhspecial_s *special,
                              i32 rotate_order);
-void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
-                  f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
-                  i32 draw_icon, nuhspecial_s *special);
+void FUN_0061f8f0(i32 id, SUIT_s *name, f32 x, f32 y, f32 z, f32 scale,
+                  i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
+                  nuhspecial_s *special);
 i32 CanDrawCoins(u32 arg);
 char *GameObj_GetName(i32 model, GameObject_s *object, char *buffer,
                       i32 use_file_name);
@@ -1107,7 +1088,8 @@ static void FUN_004de8f0(i32 paused) {
                            NuFmod(object->f120c, 0.4f) < (f64)0.2f))) {
         y = status_y + HudNameOffsetY;
         i32 name_alpha = (i32)(base_alpha * 128.0);
-        width = ((char *)Game_)[0x10] != 0 ? HudNameWideWidth : HudNameWidth;
+        width =
+            Game_->options.widescreen != 0 ? HudNameWideWidth : HudNameWidth;
         SmartTextEx(GameObj_GetName(-1, object, auxiliary, 1), x, y, 1.0f,
                     HudNameScale, HudNameScale, HudNameScale, alignment | 1,
                     (u8)HudNameRed, (u8)HudNameGreen, (u8)HudNameBlue, width, 2,
@@ -1115,7 +1097,7 @@ static void FUN_004de8f0(i32 paused) {
       }
       if (HudPausePromptEnabled != 0 && paused != 0 && player == pause_i_pad) {
         const f32 width =
-            ((char *)Game_)[0x10] != 0 ? HudNameWideWidth : HudNameWidth;
+            Game_->options.widescreen != 0 ? HudNameWideWidth : HudNameWidth;
         SmartTextEx(TTab[g_unk009cd868], x, status_y + HudPausePromptOffsetY,
                     1.0f, HudNameScale, HudNameScale, HudNameScale,
                     alignment | 1, (u8)HudPausePromptRed,
@@ -1173,13 +1155,11 @@ static void FUN_004de8f0(i32 paused) {
           Text3DEx(text, base_alpha, y + HudCoinAdjustY, 1.0f, scale, scale,
                    scale, alignment, 255, 191, 0, (u8)icon_alpha);
           model = 35;
-          if (*(u8 *)((char *)WORLD->lev_objs + model * 16 + 0xe) != 0) {
+          if (WORLD->lev_objs[model].active != 0) {
             packet = object->coin_packet;
             scale = packet->scale * PANEL_COINSCALE_END;
-            DrawPanel3DObject(
-                x, y, 1.0f, scale, scale, scale, 0, 0, 0,
-                (nuhspecial_s *)((char *)WORLD->lev_objs + model * 16), 0,
-                alpha);
+            DrawPanel3DObject(x, y, 1.0f, scale, scale, scale, 0, 0, 0,
+                              &WORLD->lev_objs[model].special, 0, alpha);
           }
         } else {
           if (object->coin_packet == NULL) {
@@ -1203,12 +1183,10 @@ static void FUN_004de8f0(i32 paused) {
           } else if (model >= 184 && model <= 187) {
             model += 4;
           }
-          if (*(u8 *)((char *)WORLD->lev_objs + model * 16 + 0xe) != 0) {
+          if (WORLD->lev_objs[model].active != 0) {
             scale = packet->scale * PANEL_COINSCALE_END;
-            DrawPanel3DObject(
-                x, y, 1.0f, scale, scale, scale, 0, 0, 0,
-                (nuhspecial_s *)((char *)WORLD->lev_objs + model * 16), 0,
-                alpha);
+            DrawPanel3DObject(x, y, 1.0f, scale, scale, scale, 0, 0, 0,
+                              &WORLD->lev_objs[model].special, 0, alpha);
           }
         }
       }
@@ -1238,9 +1216,8 @@ static void FUN_004de8f0(i32 paused) {
       if (SuperStory == 0 && ChallengeMode == 0 &&
           Mission_Active(NULL) == NULL && Arcade == 0 &&
           (((WorldView04de700 *)WORLD)->f130->flags & 0x10) != 0 &&
-          (g_unk00aca420 == 2 || ((Unk4dbe70Save *)(char *)Game_)
-                                         ->area_save[WORLD->area_index]
-                                         .red_brick_collected != 0) &&
+          (g_unk00aca420 == 2 ||
+           Game_->areas[WORLD->area_index].red_brick != 0) &&
           redbrickslidetime > 0.0f) {
         y = NuSinApprox((i32)(redbrickslidetime * 16384.0));
         const f32 brick_x = (REDBRICKPOSX - REDBRICKPOS2X) * y + REDBRICKPOS2X;
@@ -1274,12 +1251,11 @@ static void FUN_004de8f0(i32 paused) {
       y = (-STATSPOSY - -g_unk0094380c) *
               NuSinApprox((i32)(goldbricktime * 16384.0)) -
           g_unk0094380c;
-      Hub_DrawImportantBrick(181, 0.0f, y, 1.0f,
-                             *(u8 *)((char *)Game_ + 0x7bd6), GOLDBRICKPOINTS);
+      Hub_DrawImportantBrick(181, 0.0f, y, 1.0f, Game_->gold_bricks,
+                             GOLDBRICKPOINTS);
     } else {
       NuSPrintf(text, "%.1f%%",
-                (f32)(*(u16 *)((char *)Game_ + 0x7bd4) * 100) /
-                    COMPLETIONPOINTS);
+                (f32)(Game_->completion_points * 100) / COMPLETIONPOINTS);
       const f32 y = dat_00aca904 != 0 ? 0.1f : 0.0f;
       Text3DEx(text, 0.0f, y - STATSPOSY, 1.0f, 0.5f, 0.5f, 0.5f, 0, 255, 255,
                255,
@@ -1310,9 +1286,8 @@ extern f32 BOSSHEARTY;
 extern f32 BOSSHEARTSIZE;
 extern f32 g_unk009606c0;
 extern f32 g_unk009606c4;
-void FUN_0061f8f0(i32 id, Unk_GameObject1144 *zero, f32 x, f32 y, f32 z,
-                  f32 scale, i32 a, f32 alpha0, f32 alpha1, i32 one,
-                  nuhspecial_s *special);
+void FUN_0061f8f0(i32 id, SUIT_s *zero, f32 x, f32 y, f32 z, f32 scale, i32 a,
+                  f32 alpha0, f32 alpha1, i32 one, nuhspecial_s *special);
 
 static i32 FUN_004dfc30(GameObject_s *obj, GameObject_s *other) {
   f32 alpha;
@@ -1350,9 +1325,9 @@ f32 SeekLinearF(f32 current, f32 target, f32 step);
 extern f32 FRAMETIME;
 extern f32 g_unk009606c0;
 extern f32 g_unk009606c4;
-void FUN_0061f8f0(i32 id, struct Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
-                  f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
-                  i32 draw_icon, NUHSPECIAL *special);
+void FUN_0061f8f0(i32 id, struct SUIT_s *name, f32 x, f32 y, f32 z, f32 scale,
+                  i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
+                  NUHSPECIAL *special);
 extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                        f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                        u8 green, u8 blue);
@@ -1882,9 +1857,8 @@ void DrawPanel(void) {
                   g_unk0094380c);
             PanelAddWobble(&y);
             FUN_004dd510(y, (*(f32 *)&g_unk00a95fd0),
-                         *(f32 *)((char *)Game_ +
-                                  ((WorldView04de700 *)WORLD)->area_index * 12 +
-                                  0x77e0),
+                         Game_->areas[((WorldView04de700 *)WORLD)->area_index]
+                             .challenge_trial_time,
                          0, 1);
           }
         }

@@ -30,6 +30,7 @@
 #include "../nu2api/numusic/numusic_unk.h"
 #include "credits_unk.h"
 #include "dynamicmaterialmanager_unk.h"
+#include "gamesave_unk.h"
 #include "hirestexturemanager_unk.h"
 #include "interactivedisplaymanager_unk.h"
 #include "leveldata_unk.h"
@@ -522,8 +523,6 @@ extern i32 g_unk009cf698;
 nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-struct GAMESAVE_s;
-extern GAMESAVE_s *Game_;
 extern i32 g_unk009cf574;
 extern i32 g_unk009cf578[2];
 f32 SeekValF(f32 current, f32 target, f32 rate);
@@ -577,8 +576,7 @@ void SecurityCamera::Update(f32 dt) {
   }
   ((InteractiveDisplay *)this)->InteractiveDisplay::Update(dt);
   ((Unk00513130 *)this)->Update(dt);
-  f32 flick =
-      ((i32)(*(f32 *)((char *)Game_ + 0x7be4) * 2.0f)) % 3 != 0 ? 1.0f : 0.0f;
+  f32 flick = ((i32)(Game_->game_time * 2.0f)) % 3 != 0 ? 1.0f : 0.0f;
   f32 level = (f32)((f64)b3f8 / (f64)51.2f);
   f32 fade = (f32)(dt * 575.0);
   b3f8 = (u8)(SeekValF(level, flick, fade) * (f64)0.4f * 128.0);
@@ -1514,8 +1512,7 @@ void ShopComputer::FUN_00517290() {
 i32 *GetUnk00943d74Ptr();
 
 void ShopComputer::FUN_00517ba0() {
-  FUN_00516e90(*(i32 *)((char *)Game_ + 0x7bd0), 0.5f, 0.14f, 0.6f * 0.1f,
-               0.008f, 1.0f);
+  FUN_00516e90((i32)Game_->coins, 0.5f, 0.14f, 0.6f * 0.1f, 0.008f, 1.0f);
 }
 
 void ShopComputer::FUN_00517c00() {
@@ -1597,8 +1594,7 @@ void ShopComputer::Render() {
   RenderBackground(0x80, 0x80, 0x80, 0);
   depth = 0.1f;
   FUN_00517290();
-  FUN_00516e90(*(i32 *)((char *)Game_ + 0x7bd0), 0.5f, 0.14f, 0.060000002f,
-               0.008f, 1.0f);
+  FUN_00516e90((i32)Game_->coins, 0.5f, 0.14f, 0.060000002f, 0.008f, 1.0f);
   if (((i32 (*)())FUN_004e5960)() != 0 &&
       (void *)base->menu != (char *)base + 0x38c) {
     switch (GetUnk009ccce8()) {

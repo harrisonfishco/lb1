@@ -24,6 +24,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "batman_types.h"
+#include "gamesave_unk.h"
 #include "interactivedisplaymanager_unk.h"
 #include "leveldata_unk.h"
 #include "optionssave_unk.h"
@@ -353,8 +354,6 @@ extern i32 SAVESIZE_ADDITIONAL;
 extern i32 COMPLETIONPOINTS;
 extern i32 saveload_slotused[];
 extern i32 saveload_slotcode[6];
-struct GAMESAVE_s;
-extern GAMESAVE_s *Game_;
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 // The original passes the colours as bytes (no zero extension).
@@ -388,7 +387,7 @@ void FUN_004b1d00(f32 x, f32 y, i32 highlight, i32 slot) {
                                 (u8)MenuA);
   if (slot == -1 || saveload_slotused[slot] != 0) {
     i32 completion =
-        slot == -1 ? *(u16 *)((char *)Game_ + 0x7bd4) : saveload_slotcode[slot];
+        slot == -1 ? Game_->completion_points : saveload_slotcode[slot];
     NuSPrintf(progress, "%.1f%%", (f64)(completion * 100) / COMPLETIONPOINTS);
     scale = (f32)(scale * 1.5);
     Text3DEx(progress, x, (f32)(y + spacing * 0.5), 1.0f, scale, scale, scale,
@@ -469,7 +468,7 @@ void FUN_004b22b0(void) {
   }
   i32 parent = GetParentMenuID();
   if (parent == 2 || parent == 1) {
-    (*(OPTIONSSAVE_s *)&TempOptions.a) = *(OPTIONSSAVE_s *)((char *)Game_ + 4);
+    (*(OPTIONSSAVE_s *)&TempOptions.a) = Game_->options;
   }
 }
 struct CD3DCoreGrab;
@@ -496,14 +495,13 @@ extern i32 g_unk00ad343c;
 
 // from saga-pc legogame/menu.cpp (MenuUpdateOptions)
 void FUN_004b2300(MENU *menu) {
-  OPTIONSSAVE_s *options = (OPTIONSSAVE_s *)((char *)&TempOptions);
+  OPTIONSSAVE_s *options = (OPTIONSSAVE_s *)&TempOptions;
 
   SetSfxVolumeFromOptions0059f430(options);
-  if (*(i32 *)(((char *)WORLD) + 0x12c) == (i32)TITLES_LDATA) {
-    f64 volume =
-        ((options)->music_enabled == 0
-             ? 0.0f
-             : GameGetMusicVolume((OPTIONSSAVE_s *)((char *)&TempOptions)));
+  if (*(i32 *)&WORLD->current_level == (i32)TITLES_LDATA) {
+    f64 volume = (options->music_enabled == 0
+                      ? 0.0f
+                      : GameGetMusicVolume((OPTIONSSAVE_s *)&TempOptions));
     legoSetMusicVolume(volume);
   } else {
     SetMusicVolumeFromOptions0059f3c0(options);
@@ -542,9 +540,9 @@ void FUN_004b2300(MENU *menu) {
   } else if (menu->selected_item == 4 && menu->confirm_pressed != 0) {
     NewMenuBatte(0x402, 0, -1);
   } else if (menu->selected_item == 5 && menu->confirm_pressed != 0) {
-    i32 different = memcmp(options, (char *)Game_ + 4, sizeof(OPTIONSSAVE_s));
+    i32 different = memcmp(options, &Game_->options, sizeof(OPTIONSSAVE_s));
     i32 sound = GameAudio_GetSfxId(different == 0 ? 0x44 : 0x43);
-    *(OPTIONSSAVE_s *)((char *)Game_ + 4) = *options;
+    Game_->options = *options;
     g_unk00ad343c = ((u8 *)options)[pause_i_pad] == 0;
     g_PCSettings.sfxvolume = options->sfx_volume;
     g_PCSettings.music_volume = options->music_volume;
@@ -555,8 +553,8 @@ void FUN_004b2300(MENU *menu) {
     MenuSFX = sound;
   }
 
-  ((char *)Game_)[0x10] = WIDESCREEN004B2300 != 0;
-  ((char *)&TempOptions)[0xc] = WIDESCREEN004B2300 != 0;
+  Game_->options.widescreen = WIDESCREEN004B2300 != 0;
+  TempOptions.widescreen = WIDESCREEN004B2300 != 0;
 }
 
 void MenuDrawOptions(MENU *menu) {
@@ -585,7 +583,7 @@ void MenuDrawOptions(MENU *menu) {
   }
   GameDrawMenuEntry(menu, (char *)g_pcStringTable[29]);
 
-  changed = memcmp(((char *)&TempOptions.a), (char *)Game_ + 4, 16) != 0;
+  changed = memcmp(((char *)&TempOptions.a), &Game_->options, 16) != 0;
   if (menu->selected_row != menu->draw_item && changed && menu_flash != 0) {
     text[0] = '\0';
   } else if (changed) {
@@ -632,7 +630,7 @@ void Unk_004b2a00(void) { RestoreOptions(); }
 
 static i32 FUN_004b2a10(MENU *menu) {
   f32 music_volume;
-  if (((char *)Game_)[0xb] == 0) {
+  if (Game_->options.music_enabled == 0) {
     music_volume = 0.0f;
   } else {
     music_volume = GameGetMusicVolume((OPTIONSSAVE_s *)&TempOptions);
@@ -661,8 +659,8 @@ static i32 FUN_004b2a10(MENU *menu) {
             (const char *)(((Unk004b2a10Trailer *)g_unk00936e80)[g_unk009cae68]
                                .name),
             &characterbuffer_ptr, &characterbuffer_end.void_ptr, g_unk00a95fe4,
-            0, (f32)(u8)((char *)Game_)[0xa] / 10.0f,
-            (u8)((char *)Game_)[0x10]);
+            0, (f32)(u8)(char)Game_->options.master_volume / 10.0f,
+            (u8)(char)Game_->options.widescreen);
         FinishLoop(2);
         g_unk009cae68 = 0;
         ResetTimer(&GameTimer, 0.0f);
@@ -685,7 +683,7 @@ static i32 FUN_004b2a10(MENU *menu) {
         if (g_unk00a28b4c == 0 && NOMUSIC == 0) {
           music_man.StopAll(0);
           FUN_005a0960((Unk5a08a0Obj *)WORLD->current_level, 0,
-                       (Unk5a0960Flag *)((char *)Game_ + 4), 0);
+                       (Unk5a0960Flag *)&Game_->options.field_0, 0);
         }
       }
     } else if (g_unk009cacc4 == 2) {
@@ -764,20 +762,19 @@ void FUN_004b2f10(MENU *menu) {
     MenuLoadOccurred = 0;
     (*(i32 *)&NewLData) = (i32)g_unk00aca8b0;
     UsePlayerList = 2;
-    SetSfxVolumeFromOptions0059f430((OPTIONSSAVE_s *)((char *)Game_ + 4));
-    f32 volume = (((OPTIONSSAVE_s *)((char *)Game_ + 4))->music_enabled == 0
+    SetSfxVolumeFromOptions0059f430(&Game_->options);
+    f32 volume = (Game_->options.music_enabled == 0
                       ? 0.0f
                       : GameGetMusicVolume((OPTIONSSAVE_s *)&TempOptions));
     legoSetMusicVolume(volume);
     Unk_005d5050();
     g_unk009cadec = 0.0f;
-    if ((u8)((char *)Game_)[0x11] > 20) {
-      ((char *)Game_)[0x11] = 10;
+    if ((u8)(char)Game_->options.brightness > 20) {
+      Game_->options.brightness = 10;
     }
-    f32 brightness = (f32)((u8)((char *)Game_)[0x11] / 10.0);
-    NuVideoSetBrightness(((f32)((u8)((char *)Game_)[0x11] / 10.0)));
-    SuperCounters_SetFromSave(g_unk00ab096c, (u16 *)((char *)Game_ + 0x7e10),
-                              1);
+    f32 brightness = (f32)((u8)(char)Game_->options.brightness / 10.0);
+    NuVideoSetBrightness(((f32)((u8)(char)Game_->options.brightness / 10.0)));
+    SuperCounters_SetFromSave(g_unk00ab096c, Game_->super_counters, 1);
     return;
   }
   if (FUN_004b2a10(menu)) {
@@ -1053,17 +1050,17 @@ void FUN_004b3560(GAMEPAD_s *pad, i32 check_buttons) {
     }
   }
   if (editor_active == 0) {
-    widescreen = (u8)((char *)Game_)[0x10];
+    widescreen = (u8)(char)Game_->options.widescreen;
     if (g_unk00936284 >= 0 && saveload_status != 1) {
       loadsaveCallEachFrame();
       if (saveload_status == 1) {
         ((char *)Game_)[5] = g_unk00936284 == 0;
-        ((char *)Game_)[4] = ((char *)Game_)[5];
+        *(char *)&Game_->options.field_0 = ((char *)Game_)[5];
       }
     } else {
       loadsaveCallEachFrame();
     }
-    ((char *)Game_)[0x10] = widescreen;
+    Game_->options.widescreen = widescreen;
   }
   if (!(FadeSys.fade > 0.0f) && NewMode == 0 && (*(i32 *)&NewLData) == 0 &&
       editor_active == 0) {
@@ -1594,11 +1591,11 @@ void FUN_004b49e0(void) {
   Hint_Reset();
 }
 
-struct Unk_GameObject1144;
+struct SUIT_s;
 void FUN_004efca0(void);
-void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
-                  f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
-                  i32 draw_icon, NUHSPECIAL *special);
+void FUN_0061f8f0(i32 id, SUIT_s *name, f32 x, f32 y, f32 z, f32 scale,
+                  i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
+                  NUHSPECIAL *special);
 void DrawPlayerIconPrompts(i32 a, i32 b, f32 c, i32 d, i32 e, i32 f, i32 g,
                            i32 h, i32 i, f32 j, i32 k, i32 l, i32 m, i32 n);
 i32 Hub_GetUnk009c96cc();
@@ -1651,10 +1648,10 @@ static void FUN_004b4a70(MENU *menu) {
   g_unk009cae74 = 1;
   if (g_unk009c96e4 == 0) {
     WORLDINFO_s *world = WorldInfo_CurrentlyActive();
-    if (world != 0 && *(char **)((char *)world + 0x53c4) != 0) {
-      char *saved = *(char **)((char *)world + 0x53c4);
-      *(f32 *)(saved + 0x7be4) = *(f32 *)((char *)Game_ + 0x7be4);
-      if (memcmp(saved, (char *)Game_, 0x7e18) != 0) {
+    if (world != 0 && world->saved_game != 0) {
+      OPTIONSSAVE_s *saved = (OPTIONSSAVE_s *)world->saved_game;
+      *(f32 *)((char *)saved + 0x7be4) = Game_->game_time;
+      if (memcmp(saved, Game_, sizeof(GAMESAVE_s)) != 0) {
         ReCalculateCompletionPoints();
         goto save;
       }
@@ -1928,7 +1925,7 @@ static void FUN_004b5b60(MENU *menu) {
       FreePlay = 0;
       FUN_0060f100(&LDataList[g_unk009cac90->level], -1, -1, 1);
     } else if (menu->selected_item == 1 &&
-               ((char *)Game_)[g_unk009cac90->index * 12 + 0x77db]) {
+               Game_->areas[g_unk009cac90->index].area_complete) {
       CollectAllCharacters(0);
       FreePlay = 1;
       NextArea_FreePlay = 1;
@@ -1943,7 +1940,7 @@ static void FUN_004b5c70(MENU *menu) {
   i32 alpha = (i32)((f32)MenuA * g_unk009cadec);
   menu->draw_y = g_unk00941054 - menu->centre_offset;
   _DrawMenuEntryEx(menu, TTab[g_unk009cd8d8], alpha);
-  if (!((char *)Game_)[g_unk009cac90->index * 12 + 0x77db] && alpha >= 0x40) {
+  if (!Game_->areas[g_unk009cac90->index].area_complete && alpha >= 0x40) {
     alpha = 0x40;
   }
   _DrawMenuEntryEx(menu, TTab[g_unk009cd8dc], alpha);

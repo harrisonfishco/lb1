@@ -221,8 +221,8 @@ static void FUN_004fc520(GameObject_s *obj, void *pos, void *dir, u8 type) {
       GizTurrets_Hit(WORLD, (GIZTURRET_s *)obj, (nuvec_s *)pos, (i32)dir, -1);
       break;
     case 3:
-      GizObstacles_Hit((WORLDINFO_s *)WORLD, (struct GIZOBSTACLE_s *)obj,
-                       (nuvec_s *)pos, (i32)dir, -1);
+      GizObstacles_Hit(WORLD, (struct GIZOBSTACLE_s *)obj, (nuvec_s *)pos,
+                       (i32)dir, -1);
       break;
     }
   }
@@ -1177,8 +1177,8 @@ void TorpedoCode(GameObject_s *obj, i32 fire, f32 fire_cooldown) {
       f64 scale = WORLD->area != 0 ? *(f32 *)((char *)WORLD->area + 0xb8)
                                    : AreaPickupScale;
       GAMEMESSAGE_s *message =
-          (GAMEMESSAGE_s *)AddGameMessage("X", position, scale * g_unk00960ce8,
-                                          0, 0.0f, 0xff, 0, 0xff, 0x10c7, 0.0f);
+          AddGameMessage("X", position, scale * g_unk00960ce8, 0, 0.0f, 0xff, 0,
+                         0xff, 0x10c7, 0.0f);
       if (message != NULL) {
         message->type = 4;
         message->draw_fn =

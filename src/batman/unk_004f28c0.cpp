@@ -4,6 +4,7 @@
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gamecamera_unk.h"
+#include "../gameapi/gameobject1144_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -419,9 +420,9 @@ extern i16 g_unk00961b14;
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
 
-void FUN_004f37e0(void *w, GameObject_s *o2) {
+void FUN_004f37e0(WORLDINFO_s *w, GameObject_s *o2) {
   GameObject_s *obj = o2;
-  WORLDINFO_s *world = (WORLDINFO_s *)w;
+  WORLDINFO_s *world = w;
   char *list2[0x100];
   char *list[0x40];
   nuvec_s dir, tmp, lo, hi;
@@ -599,8 +600,8 @@ i32 FUN_004f41e0(void) {
       if (obj->p54->game_character->flags148 & 0x800000) {
         return 1;
       }
-      char *part = (char *)obj->p1144;
-      if (part != NULL && (*(u8 *)(part + 0x14) & 8)) {
+      SUIT_s *part = obj->p1144;
+      if (part != NULL && (part->b14 & 8)) {
         return 1;
       }
     }
