@@ -142,29 +142,16 @@ PARTDEBRISSYS *InitPartDebris(variptr_u *buf, variptr_u *end, i32 capacity,
 
 void Unk_005f6ea0(void) {}
 
-struct Unk5f6eb0Player {
-  void *pad;
-};
-struct Unk5f6eb0Inner {
-  char pad0[0x112c];
-  Unk5f6eb0Player *player;
-};
-struct Unk5f6eb0Obj {
-  char pad0[8];
-  Unk5f6eb0Inner *inner;
-  char pad0c[0x24 - 0xc];
-  u32 flags;
-};
 void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
 void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
 void GameCam_HitJudder(void);
 
-static void FUN_005f6eb0(Unk5f6eb0Obj *o) {
+static void FUN_005f6eb0(EXPLOSION *o) {
   if (o->flags & 0x40) {
     NewRumbleAllPlayers(0.5f, 0.1f, 0, 0);
     GameCam_HitJudder();
-  } else if (o->inner != 0) {
-    NewBuzz((nupad_s *)o->inner->player->pad, 0.1f, 0);
+  } else if (o->owner != 0) {
+    NewBuzz((nupad_s *)o->owner->p112c->bound_pad, 0.1f, 0);
   }
 }
 
@@ -182,7 +169,7 @@ struct BTWorld_s;
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 extern WORLDINFO_s *WORLD;
 typedef struct bolt_s BOLT;
-struct BoltPart_s;
+struct PART_s;
 
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 i32 AddGameDebrisRot(APIDEBRISSYS_s *system, i32 type, nuvec_s *position,
@@ -206,8 +193,8 @@ i32 Player_HasInvincibility(GameObject_s *object);
 i32 GizmoBlowUp_Hit(GameObject_s *obj, nuvec_s *points, i32 count, f32 radius,
                     nuvec_s *minimum, nuvec_s *maximum, bolt_s *bolt_ptr,
                     i32 as_bolt, u8 *hit_flags);
-BoltPart_s *Bolt_HitParts(BOLT *bolt, nuvec_s *points, nuvec_s *minimum,
-                          nuvec_s *maximum, f32 radius, i32 reason);
+PART_s *Bolt_HitParts(BOLT *bolt, nuvec_s *points, nuvec_s *minimum,
+                      nuvec_s *maximum, f32 radius, i32 reason);
 
 void UpdateExplosion_Generic(EXPLOSION *explosion) {
   f32 progress;
@@ -250,8 +237,8 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
       position.x = rim_x;
       position.y = vertical_offset + centre_y;
       position.z = rim_z;
-      AddGameDebrisRot(*(APIDEBRISSYS_s **)((u8 *)WORLD + 0x138),
-                       (i16)explosion->effect, &position, count, 0, 0);
+      AddGameDebrisRot(WORLD->debris_sys, (i16)explosion->effect, &position,
+                       count, 0, 0);
       angle += 0x3333;
     }
   }
@@ -381,7 +368,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
         }
         if (ObjHitObj(source, target, damage, hit_flags, 0, 1) == 2) {
           if (source != 0) {
-            NewRumble(source->p112c->pad, 0.5f, 0);
+            NewRumble((nupad_s *)source->p112c->bound_pad, 0.5f, 0);
           }
           ++explosion->field_0x30;
           if ((explosion->flags & 0x200) != 0 &&
@@ -394,7 +381,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
             }
           }
         }
-        FUN_005f6eb0((Unk5f6eb0Obj *)explosion);
+        FUN_005f6eb0(explosion);
       }
       hit_character = 1;
     }
@@ -409,16 +396,16 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
     } else {
       hit_type = (explosion->flags & 0x8000) != 0 ? 9 : 2;
     }
-    if (GizmoBlowUp_Hit((GameObject_s *)explosion->owner, &explosion->position,
-                        1, radius, &minimum, &maximum, 0, hit_type, 0)) {
-      FUN_005f6eb0((Unk5f6eb0Obj *)explosion);
+    if (GizmoBlowUp_Hit(explosion->owner, &explosion->position, 1, radius,
+                        &minimum, &maximum, 0, hit_type, 0)) {
+      FUN_005f6eb0(explosion);
       return;
     }
   }
   if (!((explosion->flags & 0x100) == 0 && (explosion->flags & 4) != 0)) {
     return;
   }
-  bolt.owner = (struct GameObject_s *)explosion->owner;
+  bolt.owner = explosion->owner;
   bolt.active = 0;
   bolt.flags = 0x200;
   points[1] = explosion->position;
@@ -426,14 +413,9 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
   bolt.type_id = 1;
   bolt.type = BoltType_FindByID(1, (BTWorld_s *)WORLD);
   if (Bolt_HitParts(&bolt, points, &minimum, &maximum, radius, 0) != 0) {
-    FUN_005f6eb0((Unk5f6eb0Obj *)explosion);
+    FUN_005f6eb0(explosion);
   }
 }
-
-struct ExplOwner5f7710 {
-  char pad0[0x1fc];
-  u32 flags_1fc;
-};
 
 void UpdateExplosions(void) {
   i32 i;
@@ -446,8 +428,7 @@ void UpdateExplosions(void) {
       if (explosion->time >= explosion->duration) {
         explosion->time = explosion->duration;
       } else {
-        if (explosion->owner != 0 &&
-            (((ExplOwner5f7710 *)explosion->owner)->flags_1fc & 1) == 0) {
+        if (explosion->owner != 0 && (explosion->owner->flags1fc & 1) == 0) {
           explosion->owner = 0;
         }
         UpdateExplosion_Generic(explosion);

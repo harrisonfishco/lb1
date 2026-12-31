@@ -95,7 +95,7 @@ struct AIPATHCNXHELPER_s *AIPathCnxHelperSys_AddHelper(AIPATHCNXHELPERSYS_s *t,
   return helper;
 }
 
-struct Ai445Entry *FUN_005e2220(AIPATHCNXHELPERSYS_s *t, struct Ai445Obj *p_,
+AIPATHCNXHELPER_s *FUN_005e2220(AIPATHCNXHELPERSYS_s *t, struct Ai445Obj *p_,
                                 i32 id, u8 a, u8 b, Unk5e2220Cb cb) {
   Unk5e22c0 *p = (Unk5e22c0 *)p_;
   if (id == 0 && p != 0) {
@@ -107,7 +107,7 @@ struct Ai445Entry *FUN_005e2220(AIPATHCNXHELPERSYS_s *t, struct Ai445Obj *p_,
     for (i32 i = 0; i < t->count; i++, e++) {
       if (e->id == id && (e->b0c == 0xff || e->b0c == a) && b == e->type) {
         if (cb == 0 || !cb(e, p, id, a, b))
-          return (struct Ai445Entry *)e;
+          return e;
       }
     }
   }

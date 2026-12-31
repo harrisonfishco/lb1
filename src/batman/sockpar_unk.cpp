@@ -6,12 +6,10 @@
 #include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "nufpjmp_unk.h"
+#include "worldinfo_type_unk.h"
 
 typedef struct nufpar_s NUFPAR;
-typedef struct nufpcomjmp_s {
-  char *fn_name;
-  void (*fn)(NUFPAR *parser);
-} NUFPCOMJMP;
 static void SockParBATMAN_one_player_only(NUFPAR *parser, void *ctx);
 static void SockParBATMAN_two_player_only(NUFPAR *parser, void *ctx);
 
@@ -54,10 +52,6 @@ struct SockSlotView {
   unsigned short bits;
   char pad4[0x184 - 4];
 };
-struct SockOwnerView {
-  char pad0[0x29cc];
-  SockSlotView **slots;
-};
 struct GameObject_s;
 extern GameObject_s *player2;
 
@@ -77,10 +71,10 @@ extern GameObject_s *player2;
     }                                                                          \
   }
 
-void SockSlotsFixup(SockOwnerView *owner) {
-  if (owner == 0 || owner->slots == 0)
+void SockSlotsFixup(WORLDINFO_s *owner) {
+  if (owner == 0 || owner->sock_sys == 0)
     return;
-  SockSlotView *e = (SockSlotView *)((char *)*owner->slots + 0x68);
+  SockSlotView *e = (SockSlotView *)&owner->sock_sys->socks->flags;
   for (i32 i = 8; i != 0; i--) {
     SOCKSLOTAPPLY00415A00(&e[0]);
     SOCKSLOTAPPLY00415A00(&e[1]);

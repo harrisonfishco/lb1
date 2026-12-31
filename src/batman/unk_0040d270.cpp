@@ -200,8 +200,8 @@ extern i16 id_PENGUIN_GOON_GUN;
 extern i16 id_JOKER_GOON_GUN;
 extern i16 id_RIDDLER_GOON_GUN;
 extern i32 g_unk009ca814;
-struct Unk4208f0Level;
-extern Unk4208f0Level *g_unk009ca870;
+struct LEVELDATA_s;
+extern LEVELDATA_s *g_unk009ca870;
 struct GravityLevel;
 extern GravityLevel *g_unk009ca878;
 
@@ -1220,7 +1220,7 @@ void Unk_0040f480(WORLDINFO_s *sys_, Unk40f480Obj *obj);
 void FUN_0040e830(char *obj);
 static i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 a);
 i32 ObjLandReady(GameObject_s *obj);
-void FUN_005cf760(char *obj, i32 type, i32 sfx);
+void FUN_005cf760(GameObject_s *obj, i32 type, i32 sfx);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 unused);
 i32 FUN_0073c990(f32 v);
 f32 SeekValF(f32 current, f32 target, f32 rate);
@@ -1279,7 +1279,7 @@ void FUN_0040fc20(GameObject_s *o_) {
           FUN_0040e630(OB(char *, 0x1148));
           OB(u32, 0x130c) &= 0xfeffffff;
           OB(f32, 0x1270) = 0.0f;
-          FUN_005cf760(o, 0, -1);
+          FUN_005cf760((GameObject_s *)o, 0, -1);
           return;
         }
       }
@@ -1383,7 +1383,7 @@ void FUN_0040fc20(GameObject_s *o_) {
       }
       if (((OB(u32, 0x9e4) >> 6) & 1) && OB(u8, 0x9d7) == 1 &&
           OB(f32, 0x98c) >= 0.2f) {
-        FUN_005cf760(o, 0, -1);
+        FUN_005cf760((GameObject_s *)o, 0, -1);
         OB(u32, 0x1310) |= 0x8000;
       } else if (((OB(u32, 0x9e4) >> 6) & 1) &&
                  *(f32 *)(OB(char *, 0x112c) + 0x28) > 0.0f &&
@@ -1637,8 +1637,7 @@ i32 StunGameObject(GameObject_s *obj, GameObject_s *src, f32 amount, i32 a);
 i32 FreezePlayer(GameObject_s *obj, f32 amount, GameObject_s *src);
 i32 FUN_004c1a90(struct GameObject_s *o);
 i32 ObjHitObj(GameObject_s *a, GameObject_s *b, i32 c, i32 d, i32 e, i32 f);
-void Detonator_Explode(struct DETWORLD_s *world, DETONATOR_s *det,
-                       i32 clear_char);
+void Detonator_Explode(WORLDINFO_s *world, DETONATOR_s *det, i32 clear_char);
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *g, i32 a, i32 b, i32 c, GameObject_s *d,
                       i32 e);
 i32 ParticlesPerSecond(f32 pps, f32 frame_time);
@@ -1774,7 +1773,7 @@ void FUN_00410fe0(char *pl) {
                         1);
             }
           } else if (type == 1) {
-            Detonator_Explode((struct DETWORLD_s *)pl, (DETONATOR_s *)tgt, 0);
+            Detonator_Explode((WORLDINFO_s *)pl, (DETONATOR_s *)tgt, 0);
           } else if (type == 2) {
             GizmoBlowupBlowup((GIZMOBLOWUP_s *)tgt, 1, 2, 2, 0, 1);
           }

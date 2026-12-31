@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/emptystring_unk.h"
+#include "../nu2api/nu3d/numtl.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "dynamicmaterialmanager_unk.h"
@@ -24,11 +25,6 @@ struct __declspec(align(16)) PointerVec_s {
 
 struct PointerPos {
   f32 x, y, z, w;
-};
-
-struct PointerMtl_s {
-  u8 pad0[0x54];
-  f32 r, g, b;
 };
 
 struct numtl_s;
@@ -66,9 +62,9 @@ public:
   u8 pad88c[0x930 - 0x88c];
   PointerPos pos; // 0x930
   u8 pad940[0x958 - 0x940];
-  i32 enabled;           // 0x958
-  PointerMtl_s *mtls[3]; // 0x95c
-  i32 angles[3];         // 0x968
+  i32 enabled;      // 0x958
+  numtl_s *mtls[3]; // 0x95c
+  i32 angles[3];    // 0x968
 };
 
 void PointerDisplay::Unk0067abf0(f32 scale, f32 alpha) {
@@ -90,14 +86,13 @@ void PointerDisplay::Unk0067abf0(f32 scale, f32 alpha) {
     f64 sc = scale * 128.0;
     for (i32 i = 0; i < 3; i++) {
       f32 depth = f22c;
-      PointerMtl_s *mtl = mtls[i];
+      numtl_s *mtl = mtls[i];
       ((InteractiveDisplay *)this)
           ->Unk005c47e0((IDVEC2_s *)&a, (IDVEC2_s *)&b,
                         InteractiveDisplay::MakeColour32(
                             base, base, base,
-                            (i16)(i32)(tbl[i] * sc) / g_unk00968de4,
-                            (numtl_s *)mtl, 0),
-                        (numtl_s *)mtls[i], depth, angles[i]);
+                            (i16)(i32)(tbl[i] * sc) / g_unk00968de4, mtl, 0),
+                        mtls[i], depth, angles[i]);
     }
   }
 }

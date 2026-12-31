@@ -1,6 +1,7 @@
 // gameapi/unk_005c9ac0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
@@ -8,6 +9,7 @@
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamemsg_unk.h"
+#include "gameobject_unk.h"
 #include "gamepads_unk.h"
 #include "gizmo_unk.h"
 // The rest of this TU is the Mac's Shard file (ShardSys_Init ..
@@ -170,20 +172,11 @@ void Shards_UpdateBeforeCharacters(void *world_ptr, void *unused, f32 dt) {
 }
 
 // The part of GameObject_s counted here.
-typedef struct SHARDCOLLECTOR_s {
-  u8 pad0[0x15ac];
-  u16 shards; // 0x15ac
-} SHARDCOLLECTOR;
 
 typedef struct SHARDEFFECT_s {
   i32 effect; // 0x00, -1 none
   u8 pad4[0x14 - 4];
 } SHARDEFFECT;
-
-typedef struct SHARDEFFECTS_s {
-  u8 pad0[8];
-  SHARDEFFECT *list; // 0x08
-} SHARDEFFECTS;
 
 typedef void (*SHARDSUCKPOSFN)(GameObject_s *obj, nuvec_s *out);
 
@@ -234,8 +227,8 @@ void Shards_UpdateAfterCharacters(void *world_ptr, void *unused, f32 dt) {
         continue;
       }
       // Where the collector sucks shards to (the Mac's Attracto_GetSuctionPos).
-      if (((SHARDSUCKPOSFN *)ShardSys)[1] != NULL)
-        ((SHARDSUCKPOSFN *)ShardSys)[1](shard->collector, &target);
+      if (ShardSys->update != NULL)
+        ((SHARDSUCKPOSFN)ShardSys->update)(shard->collector, &target);
       else
         target = shard->collector->collision_position;
       NuVecSub(&velocity, &target, &shard->draw_position);
@@ -259,19 +252,18 @@ void Shards_UpdateAfterCharacters(void *world_ptr, void *unused, f32 dt) {
       if (NuVecDistSqr(&shard->draw_position, &target, NULL) < 0.2f * 0.2f) {
         shard->spinning = 0;
         shard->collected = 1;
-        ((SHARDCOLLECTOR *)shard->collector)->shards++;
+        shard->collector->s15ac++;
         if (g_unk009605b4 != -1 &&
             shard->collector->character_context == g_unk009605b4)
           shard->collector->f988 = 0.2f;
-        NewBuzzFrames(shard->collector->p112c->pad, 1, 0);
+        NewBuzzFrames((nupad_s *)shard->collector->p112c->bound_pad, 1, 0);
         GameAudio_PlaySfx(0xaf, &shard->collector->collision_position, 0, 0);
         i32 effect = g_unk00966654[qrand() / (0xffff / 3 + 1)];
-        if (effect != -1 &&
-            ((SHARDEFFECTS *)world->debris_sys)->list[effect].effect != -1) {
+        if (effect != -1 && world->debris_sys->entries[effect].effect != -1) {
           handle = -1;
           AddFiniteShotDebrisEffect2(
-              &handle, ((SHARDEFFECTS *)world->debris_sys)->list[effect].effect,
-              &target, NULL, &shard->collector->velocity, 1);
+              &handle, world->debris_sys->entries[effect].effect, &target, NULL,
+              &shard->collector->velocity, 1);
         }
       }
     } else if (shard->touched) {
@@ -513,7 +505,7 @@ void Shard_Collect(SHARD *shard, GameObject_s *obj) {
   NuVecRotateZ(&shard->velocity, &shard->velocity, shard->rot36);
   f32 speed = Cheats_CheckFlags(0x80000000) ? 5.0f : 3.0f;
   NuVecScale(&shard->velocity, &shard->velocity, speed);
-  NewBuzzFrames(shard->collector->p112c->pad, 1, 0);
+  NewBuzzFrames((nupad_s *)shard->collector->p112c->bound_pad, 1, 0);
   shard->tilt_x = qrand() < 0x8000;
 }
 

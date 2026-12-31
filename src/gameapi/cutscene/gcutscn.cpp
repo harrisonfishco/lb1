@@ -876,12 +876,10 @@ f32 NuAnimCurve2CalcValEx(DWA_CURVE_CELL *, NUANIM_TIME2 *, u32);
 void NuAnimData2CalcTime(NUANIMDATA2 *, f32, NUANIM_TIME2 *);
 struct NUHGOBJ_EVAL;
 typedef struct NUHGOBJ_EVAL NUHGOBJ_EVAL;
-struct cut_load_character_animation_s;
 struct cut_load_locator_instance_system_s;
 
 struct ANI3_HEADER;
 struct CUT_LOOKAT_STATE;
-struct cut_load_locator_instance_s;
 struct numtl_s;
 
 typedef struct CUT_LOCATOR_ANIMATION { // size 0x54
@@ -1059,12 +1057,6 @@ struct Unk006ca670Row {
   unsigned char pad2[7];
 };
 
-struct Unk006ca670Item {
-  unsigned char pad[0x59];
-  unsigned char rowIndex;
-  unsigned char pad2[0x64 - 0x5a];
-};
-
 struct Unk006ca670 {
   unsigned char (*items2)[0x64];
   Unk006ca670Row *rows;
@@ -1102,14 +1094,9 @@ struct LkState {
 int FindUnk006ca380Item(Unk006ca380 *o, int type);
 int FindUnk006ca3c0Entry(Unk006ca3c0 *o, int id);
 
-struct CutLocAnim;
 struct AnimFixHdr0072c390 *FUN_0072c390(struct AnimFixHdr0072c390 *data,
                                         u32 delta, i32 external_delta,
                                         u32 flags);
-
-struct CutCamFixState;
-
-struct CutCamFixAnim;
 
 STATE_ANIM *StateAnimFixPtrs(STATE_ANIM *state, i32 delta);
 
@@ -1382,29 +1369,6 @@ i32 NuGCutLocatorIsVisble_3(CutLoadLocatorView *locator, f32 frame, f32 *scale,
   }
   return result;
 }
-
-struct CutLocView2 {
-  char pad0[0x4c];
-  f32 f4c;
-  char pad1[0x50 - 0x50 + 0];
-};
-
-struct CutLocAnimHdr {
-  u32 magic;
-  char pad0[2];
-  u16 type;
-  char pad1[4];
-  f32 *values;
-  char *flags;
-};
-
-struct CutLocView3 {
-  char pad0[0x4c];
-  f32 f4c;
-  CutLocAnimHdr *anim;
-  char pad1[4];
-  u8 flags;
-};
 
 f32 NuAnimCurve2CalcValEx(f32 *v, i32 t, i32 mode);
 i32 FUN_0073c990(f32 v);
@@ -3635,7 +3599,7 @@ i32 CutTriggerEntryTestMtx(CUT_TRIGGER_ENTRY *entry, NUMTX *mtx, NUVEC *pos,
     NuVecMtxTransform(&local_pos, pos, &inverse);
     extent.x = extent.y = extent.z = radius;
     NuVecMtxTransform(&extent, &extent, &inverse);
-    NuVecSub(&extent, &extent, &*(NUVEC *)&inverse.m30);
+    NuVecSub(&extent, &extent, (NUVEC *)&inverse.m30);
     extent.x = NuFabs(extent.x);
     extent.y = NuFabs(extent.y);
     extent.z = NuFabs(extent.z);
@@ -3655,7 +3619,7 @@ i32 CutTriggerEntryTestMtx(CUT_TRIGGER_ENTRY *entry, NUMTX *mtx, NUVEC *pos,
       box = (CUT_TRIGGER_BOX *)shape->data;
       NuVecMtxTransform(&box_pos, &local_pos, &box->matrix);
       NuVecMtxTransform(&box_extent, &extent, &box->matrix);
-      NuVecSub(&box_extent, &box_extent, &*(NUVEC *)&box->matrix.m30);
+      NuVecSub(&box_extent, &box_extent, (NUVEC *)&box->matrix.m30);
       box_extent.x = NuFabs(box_extent.x);
       box_extent.y = NuFabs(box_extent.y);
       box_extent.z = NuFabs(box_extent.z);
@@ -5204,7 +5168,6 @@ void FUN_006d0ba0(INSTNUGCUTSCENE *owner, CUT_LOAD_LOCATOR_SYSTEM *system,
                   CUT_LOAD_LOCATOR *locator, f32 frame, NUMTX *parent,
                   i32 paused);
 
-struct CutRigidAnim_s;
 i32 StateAnimEvaluate(struct TfAnim *animation, u8 *idx, u8 *out, f32 t);
 extern "C" void NuSpecialSetVisibility(void *special, int visible);
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp);

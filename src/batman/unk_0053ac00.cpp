@@ -19,7 +19,6 @@ i32 g_unk009e8178 = 0; // OggReader critical section
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct nudathdr_s;
-struct WRFORMAT_s;
 
 // Slots from the WavReader vtable 0x8675cc (src/batman/unk_0053a4b0.cpp).
 class WavReader {
@@ -79,10 +78,10 @@ public:
   u16 block_align;              // 0x32c
 };
 
-i32 Unk_0053ab30(void *f, __int64 offset, i32 whence) {
+i32 Unk_0053ab30(_iobuf *f, __int64 offset, i32 whence) {
   if (f == 0)
     return -1;
-  return fseek((FILE *)f, (long)offset, whence);
+  return fseek(f, (long)offset, whence);
 }
 
 OggReader::OggReader() {

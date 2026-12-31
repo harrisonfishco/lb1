@@ -34,7 +34,7 @@ struct SECURITYDOORTYPE_s {
   void *callback2; // 0x68
   i32 unk6c;
   f32 unk70[4];
-  u16 sfx[2]; // 0x80
+  i16 sfx[2]; // 0x80
   f32 unk84;
   f32 unk88;
 };

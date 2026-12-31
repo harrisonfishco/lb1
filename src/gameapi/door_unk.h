@@ -5,12 +5,12 @@
 #include "../nu2api/nu2api_types.h"
 #include "../nu2api/numath/nuplane.h"
 
-struct DOORSPLINE_s;
+struct nugspline_s;
 
 typedef struct DOOR_s {
   char name[0x80];               // 0x00
   char camera_spline_name[0x20]; // 0x80
-  DOORSPLINE_s *spline;          // 0xa0
+  nugspline_s *spline;           // 0xa0
   nuvec_s point0;                // 0xa4
   nuvec_s point1;                // 0xb0
   nuvec_s opposite_midpoint;     // 0xbc
@@ -27,7 +27,7 @@ typedef struct DOOR_s {
   u8 flags;                      // 0xf9
   i8 vehicle;                    // 0xfa
   u8 locked; // 0xfb, set from "FALSE" by the ActivateDoor action
-  DOORSPLINE_s *camera_spline; // 0xfc
+  nugspline_s *camera_spline;  // 0xfc
   f32 camera_wait;             // 0x100
   f32 camera_blend_time;       // 0x104
   u64 takeover_character_mask; // 0x108

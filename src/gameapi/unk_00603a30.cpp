@@ -1,9 +1,11 @@
 // gameapi/unk_00603a30.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nu3d/nugscn_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
+#include "gizmo_unk.h"
 // The rest of this TU is the Mac's GameAnimSet/GameAnimSys code (saga's
 // legoapi/characters/motion/gameanim.cpp has a later version of it; the
 // Batman layout differs: two system lists, a 0x28-byte set).
@@ -306,9 +308,9 @@ GAMEANIMOBJ *GameAnimSet_AddObject(GAMEANIMSET *set, nuhspecial_s *sp,
       obj->instance_anim = NuSpecialGetInstAnim(&obj->special);
       obj->no_visi_test = NuSpecialGetNoVisiTestFn(&obj->special);
       if (obj->instance_anim != NULL) {
-        obj->animation = ((void **)*(
-            char **)((char *)obj->special.scene +
-                     0x54))[*(u16 *)((char *)obj->instance_anim + 0x5c)];
+        obj->animation =
+            ((void **)(char *)obj->special.scene->instance_animation_data)[*(
+                u16 *)((char *)obj->instance_anim + 0x5c)];
         end_frame = NuSpecialGetAnimEndFrame(&obj->special);
         if (end_frame > 0.0f) {
           if (end > end_frame)
@@ -1060,12 +1062,12 @@ GAMEANIMOBJ *GameAnimSet_AddObject(GAMEANIMSET *set, nuhspecial_s *sp,
                                    f32 start, f32 end, i32 append,
                                    i32 update_range);
 
-void *FUN_00605570(void *set, void *scene, char *name, f32 a, f32 b, i32 c,
-                   void *ptr, char *prefix, char *suffix, i32 d) {
+void *FUN_00605570(GAMEANIMSET_s *set, nugscn_s *scene, char *name, f32 a,
+                   f32 b, i32 c, GIZMOSYS_s *ptr, char *prefix, char *suffix,
+                   i32 d) {
   nuhspecial_s special;
-  if (set && Gizmo_FindNuSpecial((nugscn_s *)scene, &special, name, 1,
-                                 (GIZMOSYS_s *)ptr, prefix, suffix))
-    return GameAnimSet_AddObject((GAMEANIMSET *)set, &special, a, b, c, d);
+  if (set && Gizmo_FindNuSpecial(scene, &special, name, 1, ptr, prefix, suffix))
+    return GameAnimSet_AddObject(set, &special, a, b, c, d);
   return 0;
 }
 

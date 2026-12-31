@@ -75,7 +75,7 @@ void CNuConsole::ResetFontUnk0052e580() {
 void CNuConsole::SendDebugText(char *fmt, ...) {
   if (fmt != NULL) {
     va_list args;
-    va_start(args, fmt);
+    (va_start(args, fmt));
     vsprintf(PCNativeDebugFormatBuffer, fmt, args);
   }
   sprintf(g_error_msg, "NUDEBUG: %s", PCNativeDebugFormatBuffer);
@@ -86,7 +86,7 @@ void CNuConsole::SendDebugText(char *fmt, ...) {
 void CNuConsole::ExitNow(char *fmt, ...) {
   if (fmt != NULL) {
     va_list args;
-    va_start(args, fmt);
+    (va_start(args, fmt));
     vsprintf(PCNativeDebugFormatBuffer, fmt, args);
   }
   sprintf(g_error_msg, "\n%s\n", PCNativeDebugFormatBuffer);
@@ -100,7 +100,7 @@ void CNuConsole::ExitNow(char *fmt, ...) {
 void CNuConsole_WarningBox(CNuConsole *console, char *fmt, ...) {
   if (fmt != NULL) {
     va_list args;
-    va_start(args, fmt);
+    (va_start(args, fmt));
     vsprintf(PCNativeDebugFormatBuffer, fmt, args);
   }
   sprintf(g_error_msg, "\n%s\n", PCNativeDebugFormatBuffer);
@@ -110,7 +110,7 @@ void CNuConsole_WarningBox(CNuConsole *console, char *fmt, ...) {
 void CNuConsole::SendError(char *fmt, ...) {
   if (fmt != NULL) {
     va_list args;
-    va_start(args, fmt);
+    (va_start(args, fmt));
     vsprintf(PCNativeDebugFormatBuffer, fmt, args);
   }
 
@@ -140,7 +140,7 @@ void CNuConsole::SendError(char *fmt, ...) {
 void CNuConsole::SendWarning(char *fmt, ...) {
   if (fmt != NULL) {
     va_list args;
-    va_start(args, fmt);
+    (va_start(args, fmt));
     vsprintf(PCNativeDebugFormatBuffer, fmt, args);
   }
   sprintf(g_error_msg, "NUWARNING: %s\r\n", PCNativeDebugFormatBuffer);
@@ -206,9 +206,9 @@ extern "C" void PCNativeDebugPrintAt(PC_NATIVE_DEBUG_STATE *state, i32 x, i32 y,
                                      u32 colour, const char *format, ...) {
   va_list arguments;
   if (format != NULL) {
-    va_start(arguments, format);
+    (va_start(arguments, format));
     vsprintf(PCNativeDebugFormatBuffer, format, arguments);
-    va_end(arguments);
+    (va_end(arguments));
   }
 }
 
@@ -218,16 +218,16 @@ extern "C" void PCNativeDebugFormat(PC_NATIVE_DEBUG_STATE *state,
                                     const char *format, ...) {
   va_list arguments;
   if (format != NULL) {
-    va_start(arguments, format);
+    (va_start(arguments, format));
     vsprintf(PCNativeDebugFormatBuffer, format, arguments);
-    va_end(arguments);
+    (va_end(arguments));
   }
 }
 
 void CNuConsole::SendD3DWarning(long hr, char *fmt, ...) {
   if (fmt != NULL) {
     va_list args;
-    va_start(args, fmt);
+    (va_start(args, fmt));
     vsprintf(PCNativeDebugFormatBuffer, fmt, args);
   }
   sprintf(g_error_msg, "NUD3DWARNING: %s, DirectDescription: %s, %s\r\n",
@@ -247,28 +247,71 @@ struct PC_NATIVE_DEBUG_POSITION {
   f32 w;
 };
 
-#define DebugPoint(vertex, x_, y_)                                             \
+#define DEBUG_RECT(vertex, left, top, right, bottom)                           \
   do {                                                                         \
-    PC_NATIVE_DEBUG_POSITION *out = (PC_NATIVE_DEBUG_POSITION *)(vertex);      \
+    PC_NATIVE_DEBUG_POSITION *out =                                            \
+        (PC_NATIVE_DEBUG_POSITION *)(&(vertex)[0]);                            \
     PC_NATIVE_DEBUG_POSITION position;                                         \
-    position.x = (x_);                                                         \
-    position.y = (y_);                                                         \
+    position.x = (left);                                                       \
+    position.y = (top);                                                        \
+    position.z = 0.5f;                                                         \
+    position.w = 1.0f;                                                         \
+    *out = position;                                                           \
+  } while (0);                                                                 \
+  do {                                                                         \
+    PC_NATIVE_DEBUG_POSITION *out =                                            \
+        (PC_NATIVE_DEBUG_POSITION *)(&(vertex)[1]);                            \
+    PC_NATIVE_DEBUG_POSITION position;                                         \
+    position.x = (right);                                                      \
+    position.y = (top);                                                        \
+    position.z = 0.5f;                                                         \
+    position.w = 1.0f;                                                         \
+    *out = position;                                                           \
+  } while (0);                                                                 \
+  do {                                                                         \
+    PC_NATIVE_DEBUG_POSITION *out =                                            \
+        (PC_NATIVE_DEBUG_POSITION *)(&(vertex)[2]);                            \
+    PC_NATIVE_DEBUG_POSITION position;                                         \
+    position.x = (right);                                                      \
+    position.y = (bottom);                                                     \
+    position.z = 0.5f;                                                         \
+    position.w = 1.0f;                                                         \
+    *out = position;                                                           \
+  } while (0);                                                                 \
+  do {                                                                         \
+    PC_NATIVE_DEBUG_POSITION *out =                                            \
+        (PC_NATIVE_DEBUG_POSITION *)(&(vertex)[3]);                            \
+    PC_NATIVE_DEBUG_POSITION position;                                         \
+    position.x = (left);                                                       \
+    position.y = (top);                                                        \
+    position.z = 0.5f;                                                         \
+    position.w = 1.0f;                                                         \
+    *out = position;                                                           \
+  } while (0);                                                                 \
+  do {                                                                         \
+    PC_NATIVE_DEBUG_POSITION *out =                                            \
+        (PC_NATIVE_DEBUG_POSITION *)(&(vertex)[4]);                            \
+    PC_NATIVE_DEBUG_POSITION position;                                         \
+    position.x = (right);                                                      \
+    position.y = (bottom);                                                     \
+    position.z = 0.5f;                                                         \
+    position.w = 1.0f;                                                         \
+    *out = position;                                                           \
+  } while (0);                                                                 \
+  do {                                                                         \
+    PC_NATIVE_DEBUG_POSITION *out =                                            \
+        (PC_NATIVE_DEBUG_POSITION *)(&(vertex)[5]);                            \
+    PC_NATIVE_DEBUG_POSITION position;                                         \
+    position.x = (left);                                                       \
+    position.y = (bottom);                                                     \
     position.z = 0.5f;                                                         \
     position.w = 1.0f;                                                         \
     *out = position;                                                           \
   } while (0)
 
-#define DEBUG_RECT(vertex, left, top, right, bottom)                           \
-  DebugPoint(&(vertex)[0], left, top);                                         \
-  DebugPoint(&(vertex)[1], right, top);                                        \
-  DebugPoint(&(vertex)[2], right, bottom);                                     \
-  DebugPoint(&(vertex)[3], left, top);                                         \
-  DebugPoint(&(vertex)[4], right, bottom);                                     \
-  DebugPoint(&(vertex)[5], left, bottom)
-
 void CNuConsole::Unk0052e8e0() {
   PC_NATIVE_DEBUG_STATE *self = (PC_NATIVE_DEBUG_STATE *)this;
-  PC_NATIVE_DEBUG_VERTEX *vertex = self->vertices;
+  PC_NATIVE_DEBUG_VERTEX *vertex = &self->vertices[0];
   DEBUG_RECT(&vertex[0], self->left + 1, self->top + 1, self->right,
              self->bottom);
   DEBUG_RECT(&vertex[6], self->left, self->top, self->right - 1,
@@ -433,7 +476,7 @@ void *Unk_0052fea0(void) { return g_d3dCoreGrab.device; }
 
 i32 Unk_0052feb0(void) { return ((i32)g_d3dCoreGrab.d3d); }
 
-i32 GetUnk009d08d0() { return (*(i32 *)&g_d3dCoreGrab); }
+i32 GetUnk009d08d0() { return ((i32)g_d3dCoreGrab.f0); }
 
 void Unk_0052fed0(void) {}
 

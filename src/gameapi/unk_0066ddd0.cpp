@@ -14,6 +14,8 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #include "../nu2api/numath/numtx.h"
 #include "gameanim_unk.h"
+struct nugscn_s;
+struct GIZMOSYS_s;
 
 // TCS layout, from saga-pc legoapi/legoapi_types.h
 typedef struct nuinstanim_s { // size 0x60
@@ -116,8 +118,9 @@ extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" f32 EdFileReadFloat(void);
 extern "C" i32 EdFileReadInt(void);
 
-void *FUN_00605570(void *set, void *scene, char *name, f32 a, f32 b, i32 c,
-                   void *ptr, char *prefix, char *suffix, i32 d);
+void *FUN_00605570(GAMEANIMSET_s *set, nugscn_s *scene, char *name, f32 a,
+                   f32 b, i32 c, GIZMOSYS_s *ptr, char *prefix, char *suffix,
+                   i32 d);
 void GameAnimSet_GetFrameRangeUnk00603ea0(GAMEANIMSET *set);
 
 // from saga-pc legoapi/edbobs.cpp (GizmoFileReadGameAnimSet)
@@ -149,8 +152,9 @@ i32 GizmoFileReadGameAnimSet(GAMEANIMSET *set, char *world,
       success = 0;
     }
     object = (GAMEANIMOBJ *)FUN_00605570(
-        set, *(void **)(world + 0x140), name, start_frame, end_frame, 0,
-        *(void **)(world + 0x2b0c), prefix, suffix, 0);
+        (GAMEANIMSET_s *)set, (nugscn_s *)(*(void **)(world + 0x140)), name,
+        start_frame, end_frame, 0, (GIZMOSYS_s *)(*(void **)(world + 0x2b0c)),
+        prefix, suffix, 0);
     if (!object) {
       memset(&missing, 0, sizeof(missing));
       object = &missing;

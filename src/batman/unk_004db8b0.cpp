@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gameobject_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include <string.h>
@@ -56,24 +57,18 @@ void *SetLevelHack(i32 size) {
 
 extern i32 g_unk0096053c;
 
-struct NetCharView {
-  char pad0[0x9d0];
-  i16 v9d0;
-  char pad1[0x9db - 0x9d2];
-  char v9db;
-};
-
-i32 NetCharMatches(NetCharView *p, i32 v) {
-  if (g_unk0096053c != -1 && p && p->v9db == g_unk0096053c && p->v9d0 == v) {
+i32 NetCharMatches(GameObject_s *p, i32 v) {
+  if (g_unk0096053c != -1 && p && p->character_context == g_unk0096053c &&
+      p->context_animation == v) {
     return 1;
   }
   return 0;
 }
 
-void Unk_004db990(NetCharView *p, i32 v) {
+void Unk_004db990(GameObject_s *p, i32 v) {
   if (p) {
-    p->v9db = g_unk0096053c;
-    p->v9d0 = v;
+    p->character_context = g_unk0096053c;
+    p->context_animation = v;
   }
 }
 

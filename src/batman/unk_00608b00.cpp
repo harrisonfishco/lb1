@@ -12,6 +12,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "worldinfo_type_unk.h"
 #include <stdlib.h>
 // The rest of this TU is the Mac's PushBlocks file (.. PushBlocks
 // RegisterGizmo 0x60c5d0); callbacks named by their RegisterGizmo slot.
@@ -160,7 +161,7 @@ char *NuIToA(i32 value, char *buffer, i32 radix);
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-void PushBlocks_ResetUnk00608d30(void *world, void *progress);
+void PushBlocks_ResetUnk00608d30(WORLDINFO_s *world, void *progress);
 void PushBlock_ActivateUnk00608c40(WORLDINFO_s *world, PUSHBLOCK *block,
                                    i32 index);
 void PushBlocks_Update(void *world, void *unused, f32 dt);
@@ -187,18 +188,6 @@ void PushBlock_SetDirection(PushBlockDirView *block, nuvec_s *v) {
   }
 }
 
-struct Unk60a2f0Ent {
-  char pad0[0x58];
-  f32 *pos;
-  char pad5c[0xe4 - 0x5c];
-  u32 flags;
-  char padE8[0xf4 - 0xe8];
-};
-struct Unk60a2f0Ctx {
-  char pad0[0x47d0];
-  Unk60a2f0Ent *ents;
-  i32 count;
-};
 struct Unk608c40View {
   char pad0[0x24];
   nuhspecial_s special;
@@ -232,9 +221,9 @@ void PushBlock_ActivateUnk00608c40(WORLDINFO_s *world, PUSHBLOCK *block,
   b->i30 = 0;
   b->complete = 0;
   if (NuSpecialExistsFn(&b->special)) {
-    NuSpecialGetBounds(&b->special, (nuvec_s *)&b->min, (nuvec_s *)&b->max);
+    NuSpecialGetBounds(&b->special, (nuvec_s *)&b->min.x, (nuvec_s *)&b->max.x);
     Unk608c40Vec *m =
-        (Unk608c40Vec *)((f32 *)NuSpecialGetInstanceMtx(&b->special) + 12);
+        (Unk608c40Vec *)&NuSpecialGetInstanceMtx(&b->special)->m30;
     b->p58 = (f32 *)m;
     if ((b->flags & 0x7000) > 0 && g_unk00aca780 == 0) {
       *m = *(Unk608c40Vec *)b->p54;
@@ -242,7 +231,7 @@ void PushBlock_ActivateUnk00608c40(WORLDINFO_s *world, PUSHBLOCK *block,
   } else {
     b->min = g_unk00aca774;
     b->max = g_unk00aca774;
-    b->p58 = (f32 *)&g_unk00aca774;
+    b->p58 = (f32 *)&g_unk00aca774.x;
   }
 }
 
@@ -250,8 +239,8 @@ struct nuinstanim_s *NuSpecialGetInstAnim(struct nuhspecial_s *sp);
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix, i32 flags);
 void NuSpecialUpdate(nuhspecial_s *special);
 
-void PushBlocks_ResetUnk00608d30(void *world_ptr, void *progress_ptr) {
-  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+void PushBlocks_ResetUnk00608d30(WORLDINFO_s *world_ptr, void *progress_ptr) {
+  WORLDINFO_s *world = world_ptr;
   PUSHBLOCK *block = world->pushblocks;
   if (block == NULL) {
     return;
@@ -312,24 +301,6 @@ struct Unk609660Obj {
   char pad1[0xe4 - 0x34];
   u32 flags;
 };
-struct Unk609660Src {
-  char pad0[0x9db];
-  char b9db;
-};
-struct Unk608fc0Obj {
-  char pad0[0x5a];
-  u16 facing; // 0x5a
-  char pad5c[0x80 - 0x5c];
-  nuvec_s collision; // 0x80
-  char pad8c[0x194 - 0x8c];
-  f32 upper_y; // 0x194
-  char pad198[0x1a0 - 0x198];
-  f32 lower_y; // 0x1a0
-  char pad1a4[0x1dc - 0x1a4];
-  f32 radius; // 0x1dc
-  char pad1e0[0x9db - 0x1e0];
-  char context; // 0x9db
-};
 extern i32 g_unk009604b0;
 int NuSpecialGetOnScreenFn(nuhspecial_s *sp);
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
@@ -339,16 +310,16 @@ static __inline f32 PushblocksFabs(f32 value) {
   return result;
 }
 
-Unk609660Obj *FUN_00608fc0(WORLDINFO_s *world, Unk608fc0Obj *object,
+Unk609660Obj *FUN_00608fc0(WORLDINFO_s *world, GameObject_s *object,
                            f32 range) {
   if (world == NULL || world->pushblocks == NULL ||
       world->pushblock_count == 0 || g_unk009604b0 == -1 ||
-      object->context != g_unk009604b0) {
+      object->character_context != g_unk009604b0) {
     return NULL;
   }
-  f32 max_y = object->upper_y;
-  u16 facing = object->facing;
-  f32 min_y = object->lower_y;
+  f32 max_y = object->upper_position.y;
+  u16 facing = object->movement_facing_angle;
+  f32 min_y = object->lower_position.y;
   f32 adjust = max_y - min_y;
   adjust *= 0.25;
   max_y -= adjust;
@@ -397,22 +368,22 @@ Unk609660Obj *FUN_00608fc0(WORLDINFO_s *world, Unk608fc0Obj *object,
       continue;
     }
     nuvec_s pos = *block->position;
-    f32 dx = pos.x - object->collision.x;
+    f32 dx = pos.x - object->collision_position.x;
     nuvec_s delta;
     delta.x = dx;
-    delta.y = pos.y - object->collision.y;
-    f32 dz = pos.z - object->collision.z;
+    delta.y = pos.y - object->collision_position.y;
+    f32 dz = pos.z - object->collision_position.z;
     delta.z = dz;
     switch (mode) {
     case 0: {
       f32 bound;
       gap = delta.x - PushblocksFabs(bmin.x);
       bound = bmin.z + pos.z - g_unk00962f84;
-      if (object->collision.z <= bound) {
+      if (object->collision_position.z <= bound) {
         continue;
       }
       bound = pos.z + bmax.z - g_unk00962f84;
-      if (object->collision.z >= bound) {
+      if (object->collision_position.z >= bound) {
         continue;
       }
       if ((block->flags & 0x200000u) != 0) {
@@ -427,11 +398,11 @@ Unk609660Obj *FUN_00608fc0(WORLDINFO_s *world, Unk608fc0Obj *object,
       f32 bound;
       gap = PushblocksFabs(delta.x) - bmax.x;
       bound = bmax.z + pos.z - g_unk00962f84;
-      if (object->collision.z >= bound) {
+      if (object->collision_position.z >= bound) {
         continue;
       }
       bound = pos.z + bmin.z - g_unk00962f84;
-      if (object->collision.z <= bound) {
+      if (object->collision_position.z <= bound) {
         continue;
       }
       if ((block->flags & 0x200000u) != 0) {
@@ -446,11 +417,11 @@ Unk609660Obj *FUN_00608fc0(WORLDINFO_s *world, Unk608fc0Obj *object,
       f32 bound;
       gap = delta.z - PushblocksFabs(bmin.z);
       bound = bmax.x + pos.x - g_unk00962f84;
-      if (object->collision.x >= bound) {
+      if (object->collision_position.x >= bound) {
         continue;
       }
       bound = pos.x + bmin.x - g_unk00962f84;
-      if (object->collision.x <= bound) {
+      if (object->collision_position.x <= bound) {
         continue;
       }
       if ((block->flags & 0x100000u) != 0) {
@@ -465,11 +436,11 @@ Unk609660Obj *FUN_00608fc0(WORLDINFO_s *world, Unk608fc0Obj *object,
       f32 bound;
       gap = PushblocksFabs(delta.z) - bmax.z;
       bound = bmin.x + pos.x - g_unk00962f84;
-      if (object->collision.x <= bound) {
+      if (object->collision_position.x <= bound) {
         continue;
       }
       bound = pos.x + bmax.x - g_unk00962f84;
-      if (object->collision.x >= bound) {
+      if (object->collision_position.x >= bound) {
         continue;
       }
       if ((block->flags & 0x100000u) != 0) {
@@ -489,7 +460,7 @@ Unk609660Obj *FUN_00608fc0(WORLDINFO_s *world, Unk608fc0Obj *object,
     u16 pitch = NuAtan2D(delta.x, delta.y);
     i32 pitch_diff = 0x4000 - pitch;
     u16 pitch_abs = (u16)abs(pitch_diff);
-    i32 yaw_diff = (i16)(yaw - object->facing);
+    i32 yaw_diff = (i16)(yaw - object->movement_facing_angle);
     u16 yaw_abs = (u16)abs(yaw_diff);
     if (yaw_abs > 0x2000) {
       continue;
@@ -507,27 +478,26 @@ Unk609660Obj *FUN_00608fc0(WORLDINFO_s *world, Unk608fc0Obj *object,
 }
 void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *pos, int flag);
 
-i32 FUN_00609660(Unk609660Src *src) {
-  Unk609660Obj *o = FUN_00608fc0(WORLD, (Unk608fc0Obj *)src, 2.0f);
+i32 FUN_00609660(GameObject_s *src) {
+  Unk609660Obj *o = FUN_00608fc0(WORLD, src, 2.0f);
   if (o != 0) {
     u32 f = o->flags;
     if ((f & 0x1000000) != 0) {
       o->flags = f | 1;
       o->p30 = src;
-      AlertSurroundingCreatures((GameObject_s *)src,
-                                (nuvec_s *)((char *)src + 0x80), 0);
+      AlertSurroundingCreatures(src, &src->collision_position, 0);
       return 1;
     }
   } else {
-    src->b9db = (char)0xff;
+    src->character_context = (char)0xff;
   }
   return 0;
 }
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
-PUSHBLOCK *FUN_006096c0(void *world_ptr, void *block_ptr, i32 excluded,
+PUSHBLOCK *FUN_006096c0(WORLDINFO_s *world_ptr, void *block_ptr, i32 excluded,
                         PUSHBLOCK **support) {
-  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  WORLDINFO_s *world = world_ptr;
   PUSHBLOCK *block = (PUSHBLOCK *)block_ptr;
   nuvec_s *position = block->position;
   i32 i;
@@ -613,9 +583,9 @@ struct PUSHBOUNDSREV {
   nuvec_s min;
 };
 
-void FUN_00609a00(void *world_ptr, void *block_ptr, i32 excluded,
+void FUN_00609a00(WORLDINFO_s *world_ptr, void *block_ptr, i32 excluded,
                   nuvec_s *delta) {
-  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  WORLDINFO_s *world = world_ptr;
   PUSHBLOCK *block = (PUSHBLOCK *)block_ptr;
   nuvec_s *position;
   PUSHBOUNDS box;
@@ -691,7 +661,7 @@ struct Unk609cc0Pl {
 };
 f32 NuFmod(f32 a, f32 b);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
-void FUN_00609a00(void *world_ptr, void *block_ptr, i32 excluded,
+void FUN_00609a00(WORLDINFO_s *world_ptr, void *block_ptr, i32 excluded,
                   nuvec_s *delta);
 
 void FUN_00609cc0(void *world_ptr, void *block_ptr, i32 index,
@@ -716,11 +686,11 @@ void FUN_00609cc0(void *world_ptr, void *block_ptr, i32 index,
     translation->z = block->origins[j].z + position.z;
     NuSpecialUpdate(&block->parts[j]);
   }
-  if (FUN_006096c0(world_ptr, block_ptr, index, &block->supporting_block) !=
-      NULL) {
+  if (FUN_006096c0((WORLDINFO_s *)world_ptr, block_ptr, index,
+                   &block->supporting_block) != NULL) {
     block->flags |= 0x400u;
   } else {
-    FUN_00609a00(world_ptr, block_ptr, index, &delta);
+    FUN_00609a00((WORLDINFO_s *)world_ptr, block_ptr, index, &delta);
     if (block->pushing_object != NULL &&
         (PushblocksFabs(delta.x) > 0.001f ||
          PushblocksFabs(delta.z) > 0.001f) &&
@@ -736,19 +706,20 @@ void FUN_00609cc0(void *world_ptr, void *block_ptr, i32 index,
     delta.z = 0.0f;
     block->position->y -= delta.y;
     block->ground_offset -= delta.y;
-    hit = FUN_006096c0(world_ptr, block_ptr, index, &block->supporting_block);
+    hit = FUN_006096c0((WORLDINFO_s *)world_ptr, block_ptr, index,
+                       &block->supporting_block);
     if (hit != NULL) {
       PUSHBLOCK *other = hit;
       block->settled_height = other->position->y + other->bounds.max.y;
       block->flags |= 0x800u;
     } else {
-      FUN_00609a00(world_ptr, block_ptr, index, &delta);
+      FUN_00609a00((WORLDINFO_s *)world_ptr, block_ptr, index, &delta);
     }
     NuSpecialUpdate(&block->special);
   }
 }
 
-i32 FUN_00609f20(void *world_ptr, void *block_ptr, nuvec_s *points,
+i32 FUN_00609f20(WORLDINFO_s *world_ptr, void *block_ptr, nuvec_s *points,
                  f32 *heights) {
   PUSHBLOCK *block = (PUSHBLOCK *)block_ptr;
   i32 i;
@@ -756,7 +727,7 @@ i32 FUN_00609f20(void *world_ptr, void *block_ptr, nuvec_s *points,
   if (points == NULL || heights == NULL) {
     return 0;
   }
-  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  WORLDINFO_s *world = world_ptr;
   heights[0] = -10000.0f;
   heights[1] = -10000.0f;
   heights[2] = -10000.0f;
@@ -787,9 +758,9 @@ i32 FUN_00609f20(void *world_ptr, void *block_ptr, nuvec_s *points,
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
-i32 FUN_0060a190(void *world_ptr, void *block_ptr, nuvec_s *position,
+i32 FUN_0060a190(WORLDINFO_s *world_ptr, void *block_ptr, nuvec_s *position,
                  i32 excluded) {
-  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  WORLDINFO_s *world = world_ptr;
   PUSHBLOCK *block = (PUSHBLOCK *)block_ptr;
   nuvec_s centre;
   f32 radius;
@@ -828,9 +799,9 @@ i32 FUN_0060a190(void *world_ptr, void *block_ptr, nuvec_s *position,
   return 0;
 }
 
-i32 FUN_0060a2f0(void *world_ptr, void *block, nuvec_s *position,
+i32 FUN_0060a2f0(WORLDINFO_s *world_ptr, void *block, nuvec_s *position,
                  i32 excluded) {
-  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  WORLDINFO_s *world = world_ptr;
   i32 count = world->pushblock_count;
   i32 i;
   for (i = 0; i < count; ++i) {
@@ -1292,8 +1263,9 @@ void PushBlocks_Update(void *world_ptr, void *unused, f32 dt) {
       continue;
     }
     if (!p->b10 && p->b0) {
-      GameAudio_PlaySfx(0x6a, p->position,
-                        GameAudio_GetPlrSfxBits(p->pushing_object), 0);
+      GameAudio_PlaySfx(
+          0x6a, p->position,
+          GameAudio_GetPlrSfxBits((GameObject_s *)p->pushing_object), 0);
     }
     const u32 snapped = p->b10;
     if (snapped != 0 || p->b11) {
@@ -1336,7 +1308,7 @@ void PushBlocks_Update(void *world_ptr, void *unused, f32 dt) {
       if (!p->b1 && p->pushing_object != NULL) {
         GameAudio_PlaySfx(
             0x69, &((GameObject_s *)p->pushing_object)->collision_position,
-            GameAudio_GetPlrSfxBits(p->pushing_object), 0);
+            GameAudio_GetPlrSfxBits((GameObject_s *)p->pushing_object), 0);
       }
       if (PushBlockHintId != -1 && p->pushing_object != NULL &&
           (((GameObject_s *)p->pushing_object)->flags1fc & 1) != 0 &&
@@ -1387,13 +1359,8 @@ struct NearBoxEnt {
   u32 flagse4;
   char pade8[0xc];
 };
-struct NearBoxWorld {
-  char pad0[0x47d0];
-  NearBoxEnt *ents;
-  i32 count;
-};
 
-NearBoxEnt *FUN_0060b890(NearBoxWorld *world, nuvec_s *position, f32 range) {
+NearBoxEnt *FUN_0060b890(WORLDINFO_s *world, nuvec_s *position, f32 range) {
   if (world == NULL || position == NULL) {
     return NULL;
   }
@@ -1407,8 +1374,8 @@ NearBoxEnt *FUN_0060b890(NearBoxWorld *world, nuvec_s *position, f32 range) {
   maximum.z = position->z + range;
   NearBoxEnt *nearest = NULL;
   f32 nearest_distance = 1e9f;
-  NearBoxEnt *block = world->ents;
-  for (i32 index = 0; index < world->count; ++index, ++block) {
+  NearBoxEnt *block = (NearBoxEnt *)world->pushblocks;
+  for (i32 index = 0; index < world->pushblock_count; ++index, ++block) {
     if ((block->flagse4 & 0x40000) == 0 || (block->flagse4 & 0x1000000) == 0 ||
         (block->flagse4 & 0x100) != 0) {
       continue;
@@ -1442,8 +1409,7 @@ i32 FUN_0060b9f0(void) {
   for (i32 index = 0; index < 8; ++index) {
     if (Player[index] != NULL && (Player[index]->b1fc & 0x80) &&
         Player[index]->p50->animations[g_unk00961930] != NULL &&
-        FUN_0060b890((NearBoxWorld *)WORLD, &Player[index]->collision_position,
-                     2.0f) != NULL) {
+        FUN_0060b890(WORLD, &Player[index]->collision_position, 2.0f) != NULL) {
       return 1;
     }
   }
@@ -1464,7 +1430,7 @@ void *PushBlocks_ReserveBufferSpace(void *world_ptr) {
 }
 
 void PushBlocks_Reset(void *world, void *unused, void *progress) {
-  PushBlocks_ResetUnk00608d30(world, progress);
+  PushBlocks_ResetUnk00608d30((WORLDINFO_s *)world, progress);
 }
 
 void PushBlock_Activate(GIZMO *gizmo, i32 active) {
@@ -1885,7 +1851,7 @@ struct Unk60c6f0Obj {
 };
 
 void FUN_0060c6f0(void *a, Unk60c6f0Obj *o, void *c) {
-  FUN_006096c0(a, (PUSHBLOCK *)o, (i32)c, (PUSHBLOCK **)&o->p1c);
+  FUN_006096c0((WORLDINFO_s *)a, (PUSHBLOCK *)o, (i32)c, (PUSHBLOCK **)&o->p1c);
   f64 k = g_unk00962f84;
   if (o->p1c != 0) {
     o->f4 = o->p1c->p58->f4 + o->p1c->fd8 + k;
@@ -1950,7 +1916,7 @@ void FUN_0060c770(Unk60c770World *opaque, void *progress) {
   world->buffer.addr =
       (buffer->addr + world->level->max_endpos * sizeof(nuvec_s) + 3) & ~3u;
   PUSHBLOCK *block = world->blocks;
-  PushBlocks_ResetUnk00608d30(opaque, progress);
+  PushBlocks_ResetUnk00608d30((WORLDINFO_s *)opaque, progress);
   i32 part;
   for (i32 index = 0; index < world->block_count; ++block, ++index) {
     block->anim_count = 0;

@@ -99,10 +99,6 @@ static __forceinline i32 Unk5e76b0InRange(f32 t, const Unk5e76b0Ent *e,
   return 0;
 }
 
-struct Unk5e7980Fpar {
-  char pad0[0x910];
-  char *word;
-};
 struct nufpar_s *NuFParCreate(char *filename);
 int NuFParGetLine(struct nufpar_s *parser);
 int NuFParGetWord(struct nufpar_s *parser);
@@ -205,7 +201,7 @@ void AddFootSteps(GameObject_s *object) {
     }
   }
   if (crossed) {
-    PlayFootStepSfx((GameObject_s *)object);
+    PlayFootStepSfx(object);
   }
 }
 
@@ -232,15 +228,15 @@ void SetHeadTarget(GameObject_s *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
 
 void SetObjAsHeadTarget(GameObject_s *object, GameObject_s *target,
                         i32 priority, f32, f32, f32) {
-  GameObject_s *a = (GameObject_s *)object;
+  GameObject_s *a = object;
   GameObject_s *b = target;
   if (a != 0 && b != 0 && b->p54 != 0) {
     i32 idx = b->p54->game_character->head_locator;
     if (idx != -1)
-      SetHeadTarget(a, (nuvec_s *)((char *)b + idx * 64 + 0xbc8), 3, 1.0f, 0.0f,
+      SetHeadTarget(a, (nuvec_s *)&b->locator_matrices[idx].m30, 3, 1.0f, 0.0f,
                     0.0f);
     else
-      SetHeadTarget(a, (nuvec_s *)((char *)b + 0x80), 3, 1.0f, 0.0f, 0.0f);
+      SetHeadTarget(a, &b->collision_position, 3, 1.0f, 0.0f, 0.0f);
   }
 }
 
@@ -574,7 +570,7 @@ static void HeadMovementOrdinary(GameObject_s *object) {
 }
 
 void HeadMovement(GameObject_s *object_) {
-  GameObject_s *object = (GameObject_s *)object_;
+  GameObject_s *object = object_;
   if ((CInfo[object->character_context].flags & 0x200000) != 0) {
     return;
   }
@@ -588,7 +584,7 @@ void HeadMovement(GameObject_s *object_) {
 }
 
 void CloakMovement(GameObject_s *object_) {
-  GameObject_s *object = (GameObject_s *)object_;
+  GameObject_s *object = object_;
   f32 phase;
 
   if (object->b15c5 >= 3 || object->p54->game_character->cloak_joint == -1) {
@@ -643,7 +639,7 @@ void CloakMovement(GameObject_s *object_) {
 }
 
 void HairMovement(GameObject_s *object_) {
-  GameObject_s *object = (GameObject_s *)object_;
+  GameObject_s *object = object_;
   f32 phase;
 
   if (object->b15c5 >= 3 || object->p54->game_character->cloak_joint_2 == -1) {
@@ -791,17 +787,17 @@ void Unk_LoadActionIndex(char *filename, char **arena) {
   g_unk00ac7580 = (Unk005e7ab0Entry *)*arena;
   g_unk00ac7584 = 0;
   if (filename) {
-    Unk5e7980Fpar *parser = (Unk5e7980Fpar *)NuFParCreate(filename);
+    nufpar_s *parser = NuFParCreate(filename);
     if (parser) {
-      while (NuFParGetLine((struct nufpar_s *)parser)) {
-        if (NuFParGetWord((struct nufpar_s *)parser) &&
-            NuStrICmp(parser->word, "index") == 0 &&
-            NuFParGetWord((struct nufpar_s *)parser)) {
-          int index = NuAToI(parser->word);
+      while (NuFParGetLine(parser)) {
+        if (NuFParGetWord(parser) &&
+            NuStrICmp(parser->word_buf, "index") == 0 &&
+            NuFParGetWord(parser)) {
+          int index = NuAToI(parser->word_buf);
           if (index > 0) {
             g_unk00ac7580[g_unk00ac7584].b = (u16)index;
-            if (NuFParGetWord((struct nufpar_s *)parser)) {
-              int action = ActionFromName(parser->word);
+            if (NuFParGetWord(parser)) {
+              int action = ActionFromName(parser->word_buf);
               g_unk00ac7580[g_unk00ac7584].a = action;
               if ((short)action != -1) {
                 g_unk00ac7584++;
@@ -810,9 +806,9 @@ void Unk_LoadActionIndex(char *filename, char **arena) {
           }
         }
       }
-      NuFParDestroy((struct nufpar_s *)parser);
+      NuFParDestroy(parser);
       if (g_unk00ac7584 > 0) {
-        *arena = (char *)(g_unk00ac7580 + g_unk00ac7584);
+        *arena = (char *)&g_unk00ac7580[g_unk00ac7584].a;
         return;
       }
       g_unk00ac7580 = 0;

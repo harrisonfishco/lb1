@@ -2,7 +2,9 @@
 // copies (the functions after them are not matched yet).
 
 #include "../batman/worldinfo_type_unk.h"
+#include "../nu2api/nu3d/nugscn_unk.h"
 #include "../nu2api/nu3d/nuhspecial.h"
+#include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
@@ -112,8 +114,6 @@ i32 IsSfxLooping(i32 id);
 
 void Unk_00674dc0(void) {}
 
-struct PortalRefOut;
-struct RiaScene;
 struct WORLDINFO_s;
 void NuGScnGetSpecial(nuhspecial_s *out_, struct nugscn_s *scene_, i32 idx);
 extern WORLDINFO_s *WORLD;
@@ -202,10 +202,6 @@ struct SpecialSfxInstAnim {
   char pad51[0x5c - 0x51];
   u16 animation_index; // 0x5c
 };
-struct SpecialSfxScene {
-  char pad0[0x54];
-  void **instance_animation_data; // 0x54
-};
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
@@ -222,9 +218,7 @@ i32 FUN_00675030(i32 special_index) {
   SpecialSfxEntry *entry;
 
   if (SPECIALSFX_WORLD->count < 96) {
-    NuGScnGetSpecial((nuhspecial_s *)&special,
-                     (struct nugscn_s *)SPECIALSFX_WORLD->current_gscn,
-                     special_index);
+    NuGScnGetSpecial(&special, SPECIALSFX_WORLD->current_gscn, special_index);
     if (NuSpecialExistsFn(&special) != 0) {
       entry = &SPECIALSFX_WORLD->entries[SPECIALSFX_WORLD->count];
       entry->type = 0;
@@ -273,13 +267,13 @@ void UpdateSpecialSfx(SpecialSfxWorld *world) {
       }
       continue;
     }
-    if (((SpecialSfxScene *)entry->special.scene)
+    if (entry->special.scene
             ->instance_animation_data[animation->animation_index] == NULL)
       continue;
     if (NuSpecialGetVisibilityFn(&entry->special) == 0)
       continue;
     end_frame = NuAnimEndFrameOld(
-        ((SpecialSfxScene *)entry->special.scene)
+        entry->special.scene
             ->instance_animation_data[animation->animation_index]);
     frame = animation->ltime;
     if (!animation->playing && entry->animation_playing == 0) {

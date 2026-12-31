@@ -3,6 +3,7 @@
 
 #include "../batman/gameai_unk.h"
 #include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_type_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
@@ -15,6 +16,7 @@
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "../nu2api/numusic/numusic_unk.h"
+#include "apiobject_load.h"
 #include "area_unk.h"
 #include "areaviews_unk.h"
 #include "bolt_unk.h"
@@ -23,6 +25,7 @@
 #include "gamecharacterdata_unk.h"
 #include "gizaimessage_unk.h"
 #include "menu_unk.h"
+#include "mission_unk.h"
 #include "supercounter_unk.h"
 #include "timer_unk.h"
 #include <stdio.h>
@@ -109,10 +112,10 @@ i32 FUN_005fa160(i32 area) {
     if (g_unk00aca598 != 0 && !InStory()) {
       return 0;
     }
-    if (g_unk00aca59c != 0 && (((AREAX *)ADataList)[area].flags & 0x40)) {
+    if (g_unk00aca59c != 0 && (ADataList[area].flags & 0x40)) {
       return 0;
     }
-    if (((AREAX *)ADataList)[area].flags & 0x400000) {
+    if (ADataList[area].flags & 0x400000) {
       return 0;
     }
   }
@@ -137,8 +140,8 @@ AREAX *Areas_ConfigureList(char *path, variptr_u *buffer, variptr_u *buffer_end,
     return 0;
   }
 
-  area_base = (AREAX *)((*(u32 *)buffer + 3) & ~3u);
-  *(AREAX **)buffer = area_base;
+  area_base = (AREAX *)((buffer->addr + 3) & ~3u);
+  buffer->void_ptr = (void *)area_base;
   area = area_base;
   area_count = 0;
   in_area = 0;
@@ -315,7 +318,7 @@ AREAX *Areas_ConfigureList(char *path, variptr_u *buffer, variptr_u *buffer_end,
 
   NuFParDestroy(parser);
   if (area_count > 0) {
-    *(AREAX **)buffer = area;
+    buffer->void_ptr = (void *)area;
     if (count_out != 0) {
       *count_out = area_count;
     }
@@ -364,7 +367,7 @@ static void Area_ShuffleModelList(AreaModelEntry *list, i32 count) {
   }
   i = 0;
   if (0 < count) {
-    out = list + n;
+    out = &list[n];
     do {
       if ((tmp[i].attr & 0x10) == 0) {
         *out = tmp[i];
@@ -390,7 +393,7 @@ void Areas_ConfigurePlayersAndResidents(variptr_u *buffer) {
   if (((AREAX *)ADataList) == 0) {
     return;
   }
-  *(u32 *)buffer = (*(u32 *)buffer + 3) & ~3u;
+  buffer->addr = (buffer->addr + 3) & ~3u;
   area = (AREAX *)ADataList;
   for (a = 0; a < AREACOUNT; a++, area++) {
     area->padA8 = 0;
@@ -442,17 +445,17 @@ void Areas_ConfigurePlayersAndResidents(variptr_u *buffer) {
     }
     NuFParDestroy(parser);
     if (area->padA8 == 0 && player_count > 0) {
-      area->padA8 = *(u32 *)buffer;
+      area->padA8 = buffer->addr;
       NuMemCpy((void *)area->padA8, players, player_count * 4);
       *(i16 *)(area->padA8 + player_count * 4) = -1;
-      *(u32 *)buffer = area->padA8 + player_count * 4 + 4;
+      buffer->addr = area->padA8 + player_count * 4 + 4;
     }
     if (area->padAC == 0 && resident_count > 0) {
-      area->padAC = *(u32 *)buffer;
+      area->padAC = buffer->addr;
       NuMemCpy((void *)area->padAC, residents, resident_count * 4);
       Area_ShuffleModelList((AreaModelEntry *)area->padAC, resident_count);
       *(i16 *)(area->padAC + resident_count * 4) = -1;
-      *(u32 *)buffer = area->padAC + resident_count * 4 + 4;
+      buffer->addr = area->padAC + resident_count * 4 + 4;
     }
   }
 }
@@ -473,10 +476,6 @@ extern NUGSCN *vehicle_scene;
 
 extern LEVELDATA *LDataList;
 AreaLevelLoad LevelLoad[12] = {0};
-struct LEVEL_OBJECT_RUNTIME_s;
-struct GIZMOSYS_s;
-struct Unk_WorldInfo5220;
-struct GIZMOBLOWUP_s;
 extern WORLDINFO_s *WORLD;
 
 AREADATA *Area_FindByName(char *name, i32 *indexDest) {
@@ -557,16 +556,10 @@ LEVELDATA *Area_FindNextPlayLevel(i32 levelIdx) {
   return level;
 }
 
-struct AreaExtraModel {
-  i16 *model_list; // 0x0
-  i32 type;        // 0x4
-  i16 *extra_id;   // 0x8
-};
-
 extern i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index);
 
 static void AddToModelList(APICHARACTERMODELLIST_s *list, i32 *count, i32 max,
-                           i32 id, i32 type, AreaExtraModel *extra, u8 flag) {
+                           i32 id, i32 type, EXTRAMODEL_s *extra, u8 flag) {
   i32 index;
   i32 sel;
   i16 *m;
@@ -586,8 +579,8 @@ static void AddToModelList(APICHARACTERMODELLIST_s *list, i32 *count, i32 max,
   }
   if (extra != 0 && list != Area_PlayerModelList && type != 0) {
     sel = -1;
-    for (; (m = extra->model_list) != 0 || extra->type != -1; extra++) {
-      if ((e = extra->extra_id) != 0 && (v = *e) != -1) {
+    for (; (m = extra->required) != 0 || extra->type != -1; extra++) {
+      if ((e = extra->list) != 0 && (v = *e) != -1) {
         if (m != 0) {
           if (*m != -1 && id == *m) {
             sel = v;
@@ -643,25 +636,12 @@ struct AreaAlternative {
   i16 alternative;
 };
 
-struct AreaMissionData {
-  i16 find_character;
-};
-
-struct AreaMissionSys {
-  u32 pad0;
-  AreaMissionData *mission; // 0x4
-  u8 pad8[0x1f - 8];
-  u8 party_count; // 0x1f
-  i16 party[1];   // 0x20
-};
-
 struct GIZAIMESSAGESYS_s;
 
 GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, char const *name,
                                   GIZAIMESSAGE_s *message);
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
 
-struct NuPadUnk006dd5b0;
 void NuFParDestroy(nufpar_s *p);
 LEVELDATA *Level_FindByName(char *name, i32 *idx_out);
 struct MISSIONDATA_s *Mission_Active(struct MISSIONSYS_s *ms);
@@ -672,18 +652,18 @@ extern i32 g_unk00acb7e4;
 extern i32 AreaMusic;
 extern variptr_u characterbuffer_ptr;
 
-void Area_Configure(i32 area, i32 param, AreaExtraModel *models, i16 *s) {
+void Area_Configure(i32 area, i32 param, EXTRAMODEL_s *models, i16 *s) {
   i32 index;
   i32 level_index;
   Area_PlayerModelCount = 0;
-  Area_PlayerModelList[0].model_id = -1;
+  Area_PlayerModelList->model_id = -1;
   Area_StoryModelCount = 0;
-  Area_StoryModelList[0].model_id = -1;
+  Area_StoryModelList->model_id = -1;
   Area_FreePlayModelCount = 0;
-  Area_FreePlayModelList[0].model_id = -1;
+  Area_FreePlayModelList->model_id = -1;
   Area_MissionModelCount = 0;
-  Area_MissionModelList[0].model_id = -1;
-  LevelLoad[0].level = -1;
+  Area_MissionModelList->model_id = -1;
+  LevelLoad->level = -1;
   LevelLoadCount = 0;
 
   if (area != -1) {
@@ -696,33 +676,25 @@ void Area_Configure(i32 area, i32 param, AreaExtraModel *models, i16 *s) {
     AreaMusic = -1;
   }
 
-  if ((void *)Mission_Active((struct MISSIONSYS_s *)MissionSys) != 0 &&
-      ((AreaMissionSys *)(void *)MissionSys)->party_count > 0) {
+  if ((void *)Mission_Active(MissionSys) != 0 &&
+      MissionSys->character_count > 0) {
     i16 mission_characters[48];
-    NuMemCpy(mission_characters, ((AreaMissionSys *)(void *)MissionSys)->party,
-             ((AreaMissionSys *)(void *)MissionSys)->party_count * sizeof(i16));
-    const u8 shuffle_count =
-        ((AreaMissionSys *)(void *)MissionSys)->party_count;
+    NuMemCpy(mission_characters, MissionSys->character_ids,
+             MissionSys->character_count * sizeof(i16));
+    const u8 shuffle_count = MissionSys->character_count;
     if (shuffle_count > 2) {
       for (index = 0; index < shuffle_count * 3; ++index) {
-        const i32 first =
-            qrand() /
-            (0xffff / ((AreaMissionSys *)(void *)MissionSys)->party_count + 1);
+        const i32 first = qrand() / (0xffff / MissionSys->character_count + 1);
         const i32 second =
-            (qrand() /
-                 (0xffff /
-                      (((AreaMissionSys *)(void *)MissionSys)->party_count -
-                       1) +
-                  1) +
+            (qrand() / (0xffff / (MissionSys->character_count - 1) + 1) +
              first) %
-            ((AreaMissionSys *)(void *)MissionSys)->party_count;
+            MissionSys->character_count;
         const i16 held = mission_characters[first];
         mission_characters[first] = mission_characters[second];
         mission_characters[second] = held;
       }
     }
-    for (index = 0; index < ((AreaMissionSys *)(void *)MissionSys)->party_count;
-         ++index) {
+    for (index = 0; index < MissionSys->character_count; ++index) {
       if (Area_MissionModelCount < 0x30) {
         Area_MissionModelList[Area_MissionModelCount].model_id =
             mission_characters[index];
@@ -738,7 +710,7 @@ void Area_Configure(i32 area, i32 param, AreaExtraModel *models, i16 *s) {
     }
     if (Area_MissionModelCount < 0x30) {
       Area_MissionModelList[Area_MissionModelCount].model_id =
-          ((AreaMissionSys *)(void *)MissionSys)->mission->find_character;
+          MissionSys->active_mission->find_character;
       Area_MissionModelList[Area_MissionModelCount].load = 1;
       ++Area_MissionModelCount;
     }
@@ -762,19 +734,19 @@ void Area_Configure(i32 area, i32 param, AreaExtraModel *models, i16 *s) {
 
   NUFPAR *fp = NuFParCreate(path);
   if (fp == 0) {
-    Area_PlayerModelList[0].model_id = s[0];
-    Area_PlayerModelList[0].load = 1;
+    Area_PlayerModelList->model_id = s[0];
+    Area_PlayerModelList->load = 1;
     Area_PlayerModelList[1].model_id = s[1];
     Area_PlayerModelList[1].load = 1;
     Area_PlayerModelList[2].model_id = -1;
     Area_PlayerModelCount = 2;
-    Area_StoryModelList[0].model_id = Area_PlayerModelList[0].model_id;
-    Area_StoryModelList[0].load = 1;
+    Area_StoryModelList->model_id = Area_PlayerModelList->model_id;
+    Area_StoryModelList->load = 1;
     Area_StoryModelList[1].model_id = Area_PlayerModelList[1].model_id;
     Area_StoryModelList[1].load = 1;
     Area_StoryModelList[2].model_id = -1;
     Area_StoryModelCount = 2;
-    Area_PlayerIDList[0] = Area_PlayerModelList[0].model_id;
+    Area_PlayerIDList[0] = Area_PlayerModelList->model_id;
     Area_PlayerIDList[1] = Area_PlayerModelList[1].model_id;
     Area_PlayerIDList[2] = -1;
     return;
@@ -939,9 +911,10 @@ void Area_Configure(i32 area, i32 param, AreaExtraModel *models, i16 *s) {
         if (message != 0) {
           message->flags |= 1;
           while (NuFParGetWord(fp) != 0) {
-            char *output = NuStrIStr(fp->word_buf, "output");
+            WORLDINFO_s *output =
+                (WORLDINFO_s *)NuStrIStr(fp->word_buf, "output");
             if (output != 0) {
-              i32 slot = NuAToI(output + 6);
+              i32 slot = NuAToI((char *)output + 6);
               if (NuFParGetWord(fp) != 0 && (u32)slot <= 7) {
                 message->output_values[slot] = (i8)NuAToI(fp->word_buf);
                 if (slot + 1 > message->output_count) {
@@ -967,27 +940,27 @@ void Area_Configure(i32 area, i32 param, AreaExtraModel *models, i16 *s) {
       AreaList[area].object_scale = NuFParGetFloat(fp);
     }
   }
-  NuFParDestroy((nufpar_s *)((struct NuPadUnk006dd5b0 *)fp));
+  NuFParDestroy(fp);
 
   if (Area_PlayerModelCount == 0) {
     i32 player_id;
-    if (Area_StoryModelList[0].model_id != -1) {
-      player_id = Area_StoryModelList[0].model_id;
-    } else if (Area_FreePlayModelList[0].model_id != -1) {
-      player_id = Area_FreePlayModelList[0].model_id;
+    if (Area_StoryModelList->model_id != -1) {
+      player_id = Area_StoryModelList->model_id;
+    } else if (Area_FreePlayModelList->model_id != -1) {
+      player_id = Area_FreePlayModelList->model_id;
     } else {
       player_id = s[0];
     }
     if (player_id != -1) {
-      Area_PlayerModelList[0].model_id = (i16)player_id;
-      Area_PlayerModelList[0].load = 0;
+      Area_PlayerModelList->model_id = (i16)player_id;
+      Area_PlayerModelList->load = 0;
       Area_PlayerModelList[1].model_id = (i16)player_id;
       Area_PlayerModelList[1].load = 0;
       Area_PlayerModelList[2].model_id = -1;
       Area_PlayerModelCount = 2;
     }
   } else if (Area_PlayerModelCount == 1) {
-    Area_PlayerModelList[1].model_id = Area_PlayerModelList[0].model_id;
+    Area_PlayerModelList[1].model_id = Area_PlayerModelList->model_id;
     Area_PlayerModelList[1].load = 1;
     Area_PlayerModelCount = 2;
   }
@@ -1102,7 +1075,7 @@ void FUN_005fc400(variptr_u *cursor_, variptr_u end) {
   g_AreaIdList_aca5a8 = (i16 *)*cursor;
   g_AreaIdCount_aca5ac = 0;
   for (i = 0; i < AREACOUNT; i++) {
-    if (*((char *)ADataList + i * 0xbc + 0x8e) == -1) {
+    if (ADataList[i].episode_index == -1) {
       g_AreaIdList_aca5a8[g_AreaIdCount_aca5ac] = (i16)i;
       g_AreaIdCount_aca5ac++;
     }
@@ -1151,30 +1124,13 @@ struct AreaPosView5fc4d0 {
   char pad14[0xdc - 0x14];
   i32 fdc;
 };
-struct AreaEntView5fc4d0 {
-  char pad0[0x60];
-  i16 s60[1];
-  char pad62[0x85 - 0x62];
-  u8 b85;
-  char pad86[0xbc - 0x86];
-};
-struct AreaWorldInner5fc4d0 {
-  char pad0[0xab];
-  i8 bab;
-};
-struct AreaWorld5fc4d0 {
-  char pad0[0x120];
-  i32 f120;
-  char pad124[8];
-  AreaWorldInner5fc4d0 *p12c;
-};
 extern WORLDINFO_s *WORLD;
 
 static void FUN_005fc4d0(AreaPosView5fc4d0 *v, i32 flag) {
   i32 id;
   v->fdc = 1;
   v->s12 = 0xb;
-  id = ((AreaWorld5fc4d0 *)WORLD)->p12c->bab;
+  id = WORLD->current_level->area_index;
   if (flag != 0 && g_AreaIdList_aca5a8 != 0) {
     v->s10 = (i16)(g_AreaIdCount_aca5ac - 1);
     if (id != -1) {
@@ -1197,7 +1153,7 @@ found: {
   i32 n = a->level_count;
   i32 i;
   for (i = 0; i < n; i++) {
-    if (ADataList[id].levels[i] == ((AreaWorld5fc4d0 *)WORLD)->f120) {
+    if (ADataList[id].levels[i] == WORLD->level_idx) {
       v->sa = v->se + i;
       return;
     }
@@ -1244,20 +1200,19 @@ static void FUN_005fc600(AreaMenuView5fc600 *v, i32 flag) {
   } else {
     id = x;
   }
-  i32 n = ((AreaEntView5fc4d0 *)ADataList)[id].b85;
+  i32 n = ADataList[id].level_count;
   if (y >= n) {
     v->f38 = n - 1;
   }
   v->s8 = (i16)(v->f34 + v->sc);
   v->sa = (i16)(v->f38 + v->se);
   if (v->f64 != 0) {
-    if ((void *)Mission_Active((struct MISSIONSYS_s *)MissionSys) != 0) {
+    if ((void *)Mission_Active(MissionSys) != 0) {
       g_unk009629c4 = -1;
-      Mission_Clear((struct MISSIONSYS_s *)MissionSys);
+      Mission_Clear(MissionSys);
     }
     ChallengeMode = 0;
-    FUN_0060f100(&LDataList[((AreaEntView5fc4d0 *)ADataList)[id].s60[v->f38]],
-                 -1, -1, 1);
+    FUN_0060f100(&LDataList[ADataList[id].levels[v->f38]], -1, -1, 1);
   } else if (v->f68 != 0) {
     BackupMenu();
   }
@@ -1322,7 +1277,7 @@ static void DrawGoToArea(menu_s *menu, i32 filtered) {
     } else {
       id = col - menu->first_column;
     }
-    area = (AreaDraw5fc730 *)((u8 *)ADataList + id * 0xbc);
+    area = (AreaDraw5fc730 *)&ADataList[id];
     menu->draw_y = (f32)(menu->centre_offset * 13.0 * -0.5);
     n = area->area_no;
     NuStrCpy(name, "?");
@@ -1394,7 +1349,7 @@ void FUN_005fcbd0(i32 v) {
   AreaSaveView5fcbd0 *save = (AreaSaveView5fcbd0 *)Game_AreaSave;
   if (save != NULL) {
     for (i32 i = 0; i < AREACOUNT; i++) {
-      u8 r = ((AreaView5fcbd0 *)ADataList)[i].req7a;
+      u8 r = (*(AreaView5fcbd0 *)ADataList[i].dir).req7a;
       if (r != 0 && v >= r && save[i].f2 == 0) {
         save[i].f2 = 1;
         save = (AreaSaveView5fcbd0 *)Game_AreaSave;

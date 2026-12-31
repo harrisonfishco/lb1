@@ -2,6 +2,7 @@
 // One TU from 0x5adfa0 to 0x5b2cc0 (qrand, move, utilities and some
 // gameobjects code): qrand is inlined into FloorTarget_Init.
 
+#include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "dcocutscene_unk.h"
@@ -9,6 +10,7 @@
 #include "gamelib/terrain_init.h"
 #include "gamemsg_unk.h"
 #include "gameobject_unk.h"
+#include "shadowmtl_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -36,15 +38,6 @@ struct NuTexAnmProg;
 #include "charplatform_unk.h"
 #include "vtxtc1_unk.h"
 
-struct USEFULMTL_s {
-  u8 pad0[0x40];
-  u32 filter_mode : 4; // 0x40
-  u32 attrib4 : 10;
-  u32 z_mode : 2;
-  u32 attrib16 : 2;
-  u32 attrib18 : 1;
-  u32 attrib19 : 13;
-};
 struct DcoModel {
   u8 pad0[0x14];
   void *points_of_interest[1]; // 0x14
@@ -100,8 +93,8 @@ u16 dco_prerotatez = 0;
 i32 dco_locatorposonly = 0;
 i32 dco_normalize = 0;
 i32 DisguiseAdjustFn = 0;
-USEFULMTL_s *SolidMtl = 0;
-USEFULMTL_s *SolidMtl3D = 0;
+SHADOWMTL_s *SolidMtl = 0;
+SHADOWMTL_s *SolidMtl3D = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 static f32 NuFabs(f32 f);
@@ -149,7 +142,7 @@ void NuPartSetSeed(u32 seed);
 void ResetSeeds(void) {
   srand(0);
   qseed = 0x3039;
-  (*(i32 *)&GAMERAND) = 0x1f3ad27f;
+  GAMERAND.value = 0x1f3ad27f;
   NuRandSeed(0);
   DebrisSetSeed(0);
   NuRandSetSeed(NULL, 0);
@@ -497,13 +490,12 @@ i32 MatrixReflectionVU0_AXISY(numtx_s *matrix, f32 plane, f32 override_plane,
 // `result` from `current` towards `target`, then renormalises them.
 void SeekMtxUnk005aeef0(numtx_s *result, numtx_s *current, numtx_s *target,
                         f32 rate) {
-  SeekVec((NUVEC *)&result->m00, (NUVEC *)&current->m00, (NUVEC *)&target->m00,
-          rate);
+  SeekVec((NUVEC *)result, (NUVEC *)current, (NUVEC *)target, rate);
   SeekVec((NUVEC *)&result->m10, (NUVEC *)&current->m10, (NUVEC *)&target->m10,
           rate);
   SeekVec((NUVEC *)&result->m20, (NUVEC *)&current->m20, (NUVEC *)&target->m20,
           rate);
-  NuVecNorm((NUVEC *)&result->m00, (NUVEC *)&result->m00);
+  NuVecNorm((NUVEC *)result, (NUVEC *)result);
   NuVecNorm((NUVEC *)&result->m10, (NUVEC *)&result->m10);
   NuVecNorm((NUVEC *)&result->m20, (NUVEC *)&result->m20);
 }
@@ -995,12 +987,12 @@ void MoveSplinePosition(SPLINEPOS_s *position, f32 distance) {
       do {
         position->distance += distance;
         if (!(position->distance >= position->segment_length)) {
-          current = (NUVEC *)((u8 *)(position->spline)->pts +
-                              position->segment * (position->spline)->pt_size);
+          current = (NUVEC *)((u8 *)position->spline->pts +
+                              position->segment * position->spline->pt_size);
           next =
-              (NUVEC *)((u8 *)(position->spline)->pts +
+              (NUVEC *)((u8 *)position->spline->pts +
                         ((position->segment + 1) % position->spline->length) *
-                            (position->spline)->pt_size);
+                            position->spline->pt_size);
           NuVecSub(&offset, next, current);
           fraction = position->segment_length != 0.0f
                          ? position->distance / position->segment_length
@@ -1015,8 +1007,8 @@ void MoveSplinePosition(SPLINEPOS_s *position, f32 distance) {
           if (!position->looping) {
             position->finished = 1;
             position->position =
-                *((NUVEC *)((u8 *)(position->spline)->pts +
-                            position->segment * (position->spline)->pt_size));
+                *((NUVEC *)((u8 *)position->spline->pts +
+                            position->segment * position->spline->pt_size));
             position->segment--;
             position->along = 1.0f;
             position->distance = position->segment_length;
@@ -1024,11 +1016,11 @@ void MoveSplinePosition(SPLINEPOS_s *position, f32 distance) {
           }
           position->segment = 0;
         }
-        current = (NUVEC *)((u8 *)(position->spline)->pts +
-                            position->segment * (position->spline)->pt_size);
-        next = (NUVEC *)((u8 *)(position->spline)->pts +
+        current = (NUVEC *)((u8 *)position->spline->pts +
+                            position->segment * position->spline->pt_size);
+        next = (NUVEC *)((u8 *)position->spline->pts +
                          ((position->segment + 1) % position->spline->length) *
-                             (position->spline)->pt_size);
+                             position->spline->pt_size);
         position->distance = 0.0f;
         position->segment_length = NuVecDist(next, current, &offset);
         if (distance == 0.0f) {
@@ -1040,11 +1032,11 @@ void MoveSplinePosition(SPLINEPOS_s *position, f32 distance) {
     do {
       position->distance += distance;
       if (!(position->distance < 0.0f)) {
-        current = (NUVEC *)((u8 *)(position->spline)->pts +
-                            position->segment * (position->spline)->pt_size);
-        next = (NUVEC *)((u8 *)(position->spline)->pts +
+        current = (NUVEC *)((u8 *)position->spline->pts +
+                            position->segment * position->spline->pt_size);
+        next = (NUVEC *)((u8 *)position->spline->pts +
                          ((position->segment + 1) % position->spline->length) *
-                             (position->spline)->pt_size);
+                             position->spline->pt_size);
         NuVecSub(&offset, next, current);
         fraction = position->segment_length != 0.0f
                        ? position->distance / position->segment_length
@@ -1058,8 +1050,8 @@ void MoveSplinePosition(SPLINEPOS_s *position, f32 distance) {
       if (position->segment < 0) {
         if (!position->looping) {
           position->finished = 1;
-          position->position = *((NUVEC *)((u8 *)(position->spline)->pts +
-                                           0 * (position->spline)->pt_size));
+          position->position = *((NUVEC *)((u8 *)position->spline->pts +
+                                           0 * position->spline->pt_size));
           position->segment++;
           position->along = 0.0f;
           position->distance = 0.0f;
@@ -1067,11 +1059,11 @@ void MoveSplinePosition(SPLINEPOS_s *position, f32 distance) {
         }
         position->segment = (i16)(points - 2);
       }
-      current = (NUVEC *)((u8 *)(position->spline)->pts +
-                          position->segment * (position->spline)->pt_size);
-      next = (NUVEC *)((u8 *)(position->spline)->pts +
+      current = (NUVEC *)((u8 *)position->spline->pts +
+                          position->segment * position->spline->pt_size);
+      next = (NUVEC *)((u8 *)position->spline->pts +
                        ((position->segment + 1) % position->spline->length) *
-                           (position->spline)->pt_size);
+                           position->spline->pt_size);
       position->segment_length = NuVecDist(next, current, &offset);
       position->distance = position->segment_length;
       if (distance == 0.0f) {
@@ -1705,18 +1697,6 @@ i32 DrawPanel3DObjectMtxNoAlpha(nuhspecial_s *special, numtx_s *matrix) {
 numtl_s *NuMtlCreate(i32 count);
 numtl_s *NuMtlCreate3D(i32 count);
 void NuMtlUpdate(numtl_s *mtl);
-struct DcoLevel {
-  u8 pad0[0xd0];
-  f32 reflection_y; // 0xd0
-};
-struct DcoObject {
-  u8 pad0[0x50];
-  DcoModel *model; // 0x50
-  u8 pad54[0x1548 - 0x54];
-  f32 reflection_height; // 0x1548
-  u8 pad154c[0x15c3 - 0x154c];
-  u8 reflection_enabled; // 0x15c3
-};
 struct DcoObjTab {
   u8 pad0;
   u8 use_alpha;
@@ -1734,7 +1714,7 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
                            i32 second_locator, numtx_s *joints, i32 reflect,
                            u32 layers, numtx_s *rotation, nuvec_s *translation,
                            f32 alpha, f32 scale, i32 extra, numtx_s *out) {
-  DcoObject *object = (DcoObject *)gobj;
+  GameObject_s *object = gobj;
   i32 axis;
   i32 use_alpha;
   f32 plane;
@@ -1754,9 +1734,9 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
   u32 rotate_z = dco_prerotatez;
   dco_prerotatez = 0;
   if (object != NULL) {
-    model = object->model;
+    model = (DcoModel *)object->p50;
     axis = object->reflection_enabled;
-    plane = object->reflection_height;
+    plane = object->f1548;
   } else {
     if (dco_id == -1 || dco_gcdata == NULL || (model = dco_cmodel) == NULL) {
       return;
@@ -1787,7 +1767,7 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
   } else {
     *mp = joints[locator];
     if (normalize) {
-      NuVecNorm((nuvec_s *)&mp->m00, (nuvec_s *)&mp->m00);
+      NuVecNorm((nuvec_s *)mp, (nuvec_s *)mp);
       NuVecNorm((nuvec_s *)&mp->m10, (nuvec_s *)&mp->m10);
       NuVecNorm((nuvec_s *)&mp->m20, (nuvec_s *)&mp->m20);
     }
@@ -1845,8 +1825,7 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
     NuSpecialDrawAt(special, mp);
   }
   if (reflect &&
-      MatrixReflection(mp, axis, plane,
-                       ((DcoLevel *)world->current_level)->reflection_y,
+      MatrixReflection(mp, axis, plane, world->current_level->reflect_y,
                        &reflected)) {
     NuRndrStartReflectionRender(0);
     if (use_alpha) {
@@ -1859,23 +1838,19 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
 }
 
 void CreateUsefulMaterials(void) {
-  SolidMtl = (USEFULMTL_s *)NuMtlCreate(1);
+  SolidMtl = (SHADOWMTL_s *)NuMtlCreate(1);
   SolidMtl->z_mode = 0;
   SolidMtl->filter_mode = 0;
   SolidMtl->attrib18 = 1;
   NuMtlUpdate((numtl_s *)SolidMtl);
 
-  SolidMtl3D = (USEFULMTL_s *)NuMtlCreate3D(1);
+  SolidMtl3D = (SHADOWMTL_s *)NuMtlCreate3D(1);
   SolidMtl3D->z_mode = 0;
   SolidMtl3D->filter_mode = 0;
   SolidMtl3D->attrib18 = 1;
   NuMtlUpdate((numtl_s *)SolidMtl3D);
 }
 
-struct Unk5b1ec0Ent {
-  NUVEC pos;
-  f32 pad[13];
-};
 struct Unk5b1ec0Area {
   char pad0[0xb8];
   f32 fb8;
@@ -2054,12 +2029,12 @@ void DrawRopeCurved(nuvec_s *start, nuvtx_tc1_s *verts, i32 count, i32 unused,
     return;
   }
   current = verts;
-  line[0].diffuse = -1;
+  line->diffuse = -1;
   line[1].diffuse = -1;
   previous.x = ((f64)current->pnt.x - start->x) * 0.5 + start->x;
   previous.y = ((f64)current->pnt.y - start->y) * 0.5 + start->y;
   previous.z = ((f64)current->pnt.z - start->z) * 0.5 + start->z;
-  line[0].pnt = *start;
+  line->pnt = *start;
   line[1].pnt = previous;
   NuRndrLine3d((struct RndrVtx3d_s *)line, (numtl_s *)SolidMtl3D, 0);
   f32 step = 1.0 / g_unk0095fe40;
@@ -2068,7 +2043,7 @@ void DrawRopeCurved(nuvec_s *start, nuvtx_tc1_s *verts, i32 count, i32 unused,
     middle.x = ((f64)next->pnt.x - current->pnt.x) * 0.5 + current->pnt.x;
     middle.y = ((f64)next->pnt.y - current->pnt.y) * 0.5 + current->pnt.y;
     middle.z = ((f64)next->pnt.z - current->pnt.z) * 0.5 + current->pnt.z;
-    line[0].pnt = previous;
+    line->pnt = previous;
     f32 phase = 1.0f - step;
     for (i32 sample = 0; sample < g_unk0095fe40; ++sample, phase -= step) {
       f32 complement = 1.0f - phase;

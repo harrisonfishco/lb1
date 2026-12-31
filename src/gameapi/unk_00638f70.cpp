@@ -88,13 +88,6 @@ struct CharPlatformSys {
   CharPlatformEntry entries[1];
 };
 
-struct Unk639100Obj {
-  char pad0[0x1fc];
-  u32 flags;
-  char pad200[0x15bc - 0x200];
-  i16 plat;
-  char pad15be[0x1648 - 0x15be];
-};
 struct Unk639100Entry {
   char pad0[0xc];
   i16 id;
@@ -116,15 +109,15 @@ GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
 
 void FUN_00639100(Unk639100Sys *sys) {
   if (sys != 0) {
-    Unk639100Obj *o = (Unk639100Obj *)Obj;
+    GameObject_s *o = Obj;
     for (i32 i = 0; i < HIGHGAMEOBJECT; i++, o++) {
-      if ((o->flags & 1) != 0) {
-        o->plat = -1;
+      if ((o->flags1fc & 1) != 0) {
+        o->platform_id = -1;
       }
     }
     i32 i = 0;
     if (i < sys->count) {
-      Unk639100Entry *e = sys->entries;
+      Unk639100Entry *e = &sys->entries[0];
       do {
         NuSpecialSetVisibility(e, 0);
         e->plat = (i16)FindPlatInst(NuSpecialGetInstanceix((nuhspecial_s *)e));
@@ -132,7 +125,7 @@ void FUN_00639100(Unk639100Sys *sys) {
         if (e->plat != -1) {
           GameObject_s *g = FindGameObject(e->id, 0, 0, 0, 1);
           if (g != 0) {
-            *(i16 *)((char *)g + 0x15bc) = e->plat;
+            g->platform_id = e->plat;
             e->object = g;
           }
         }
@@ -156,7 +149,7 @@ void FUN_006391b0(Unk639100Sys *sys) {
       continue;
     }
     i32 vis = 0;
-    GameObject_s *o = (GameObject_s *)Obj;
+    GameObject_s *o = Obj;
     for (i32 j = 0; j < HIGHGAMEOBJECT; j++, o++) {
       if ((o->flags1fc & 1) && (o->flags1fc & 0x1000) && o->b257 == 0 &&
           o->platform_id == e->plat) {
@@ -167,10 +160,11 @@ void FUN_006391b0(Unk639100Sys *sys) {
               o->p54->game_character->charplatform_locator != -1 &&
               o->p50->points_of_interest[o->p54->game_character
                                              ->charplatform_locator] != 0) {
-            src = (f32 *)((char *)o + 0xb98 +
-                          o->p54->game_character->charplatform_locator * 64);
+            src = &o->locator_matrices[o->p54->game_character
+                                           ->charplatform_locator]
+                       .m00;
           } else {
-            src = (f32 *)&o->world;
+            src = &o->world.m00;
           }
           *m = *(numtx_s *)src;
           f32 t = GameTimer.time_elapsed + GameTimer.time_elapsed;

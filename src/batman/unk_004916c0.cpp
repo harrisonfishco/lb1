@@ -10,6 +10,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "entry004919b0_unk.h"
 #include "leveldata_unk.h"
+#include "worldinfo_type_unk.h"
 #include "worldinfo_unk.h"
 // The rest of this TU is saga legoapi/gizmo/object/giztorpedo.cpp; PC order
 // = Mac order (GizTorp_Load .. GizTorpMachine_RegisterGizmo).
@@ -129,22 +130,15 @@ static i32 GizTorp_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
   }
   return 1;
 }
-struct List004919b0 {
-  Entry004919b0 *data;
-  i32 count;
-};
-struct Owner004919b0 {
-  char pad0[0x5274];
-  List004919b0 *list;
-};
 
-Entry004919b0 *GizTorpMachine_FindNearest(Owner004919b0 *owner, nuvec_s *pos,
+Entry004919b0 *GizTorpMachine_FindNearest(WORLDINFO_s *owner, nuvec_s *pos,
                                           f32 *out_dist) {
   Entry004919b0 *best = NULL;
   f32 best_dist = 1e9f;
-  if (owner != NULL && owner->list != NULL) {
-    for (i32 i = 0; i < owner->list->count; i++) {
-      Entry004919b0 *e = &owner->list->data[i];
+  if (owner != NULL && owner->giz_torp_machine_sys != NULL) {
+    for (i32 i = 0; i < owner->giz_torp_machine_sys->count; i++) {
+      Entry004919b0 *e =
+          &*(Entry004919b0 *)owner->giz_torp_machine_sys->machines[i].name;
       if ((e->flags & 1) && (e->flags & 2)) {
         f32 d = NuVecDistSqr(pos, &e->pos, NULL);
         if (d < best_dist) {
@@ -202,10 +196,10 @@ static void GizTorp_Draw(void *world_ptr, void *unused, f32 elapsed) {
       NuMtxSetRotationY(&matrix, (u16)machine->s20);
       NuMtxTranslate(&matrix, (nuvec_s *)machine->position);
       NuMtxPreScaleU(&matrix, system->f8);
-      if (!machine->b2 && world->lev_objs[0xe8].active != 0)
-        NuSpecialDrawAt(&world->lev_objs[0xe8].special, &matrix);
-      else if (machine->b2 == 1 && world->lev_objs[0xe9].active != 0)
-        NuSpecialDrawAt(&world->lev_objs[0xe9].special, &matrix);
+      if (!machine->b2 && world->lev_objs[232].active != 0)
+        NuSpecialDrawAt(&world->lev_objs[232].special, &matrix);
+      else if (machine->b2 == 1 && world->lev_objs[233].active != 0)
+        NuSpecialDrawAt(&world->lev_objs[233].special, &matrix);
     }
     if (machine->active && machine->activation_time > 0.0f &&
         g_unk00aca584 != 0) {

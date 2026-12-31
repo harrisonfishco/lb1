@@ -9,6 +9,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
+#include "nufpjmp_unk.h"
 #include "pcinput_unk.h"
 #include "pcsettings_unk.h"
 #include <stddef.h>
@@ -44,10 +45,6 @@ struct DiCaps {
   u32 rest[5];
 };
 typedef struct nufpar_s NUFPAR;
-typedef struct nufpcomjmp_s {
-  char *fn_name;
-  void (*fn)(NUFPAR *parser);
-} NUFPCOMJMP;
 i32 Unk_00524b60(NUFPAR *parser);
 
 char *g_unk00945f80[56] = {
@@ -6550,13 +6547,15 @@ u32 Unk0051dc90View::Fn(i32 port, u32 buttons) {
 }
 
 void Unk0051ddb0View::CopyCapture(i32 idx, i32 flag, i32 slot) {
-  char *base = (char *)this;
+  Unk0051ddb0View *base = this;
   if (idx >= 0) {
     if (flag != 0) {
-      *(i32 *)(base + slot * 4 + 0x6558) = idx;
-      NuMemCpy(base + slot * 0x80 + 0x6358, base + idx * 0x17c + 0x4ea2, 0x80);
+      *(i32 *)((char *)base + slot * 4 + 0x6558) = idx;
+      NuMemCpy((char *)base + slot * 0x80 + 0x6358,
+               (char *)base + idx * 0x17c + 0x4ea2, 0x80);
     } else {
-      NuMemCpy(base + idx * 0x17c + 0x4ea2, base + slot * 0x80 + 0x6358, 0x80);
+      NuMemCpy((char *)base + idx * 0x17c + 0x4ea2,
+               (char *)base + slot * 0x80 + 0x6358, 0x80);
     }
   }
 }
@@ -7858,15 +7857,6 @@ extern "C" i32 PcInputIsJoystickDevice(i32 port) { return (u32)port <= 9; }
 
 extern "C" i32 PcInput_PortIsUC(i32 port) { return (u32)port <= 3; }
 
-struct PcBindView {
-  u8 kind;
-  u8 pad[3];
-};
-struct PcInputView {
-  char pad0[0x4ea2];
-  PcBindView dev[1];
-};
-
 i32 PcInput_HashAuxiliaryBindings() {
   return ((PC_INPUT_RUNTIME_HASHVIEW *)g_inputRemap)->HashAuxiliaryBindings();
 }
@@ -8303,7 +8293,7 @@ struct Unk00520530View {
 };
 
 u8 Unk00520530View::Fn(i32 port, i32 player_index) {
-  char *base = (char *)this;
+  Unk00520530View *base = this;
   i32 ports[4];
   for (i32 bank = 0; bank < 3; ++bank) {
     if (bank == player_index) {
@@ -8313,9 +8303,9 @@ u8 Unk00520530View::Fn(i32 port, i32 player_index) {
     if (linked_port < 0) {
       continue;
     }
-    *(i32 *)(base + 0x6558 + bank * 4) = linked_port;
-    NuMemCpy(base + 0x6358 + bank * 0x80, base + 0x4ea2 + linked_port * 0x17c,
-             0x80);
+    *(i32 *)((char *)base + 0x6558 + bank * 4) = linked_port;
+    NuMemCpy((char *)base + 0x6358 + bank * 0x80,
+             (char *)base + 0x4ea2 + linked_port * 0x17c, 0x80);
   }
   pcfull::PC_INPUT_RUNTIME *v = (pcfull::PC_INPUT_RUNTIME *)this;
   PC_INPUT_CONFIG *config = NULL;
@@ -10055,9 +10045,6 @@ void pcfull::PC_INPUT_RUNTIME::ExportConfig(i32 port, PC_INPUT_CONFIG *config,
   config->key = saved_key;
 }
 
-struct InitKbView {
-  void InitKeyboardProfiles();
-};
 struct DiInstance {
   u32 size;
   GUID instance;
@@ -10248,11 +10235,11 @@ void RsOwner::RescanDevices() {
     record->capabilities_valid = 0;
   }
   if (((RsCom *)nu_keyboard_owner.keyboard) != NULL) {
-    ((RsCom *)nu_keyboard_owner.keyboard)
-        ->methods->unacquire(((RsCom *)nu_keyboard_owner.keyboard));
+    ((RsVt *)nu_keyboard_owner.keyboard->methods)
+        ->unacquire(((RsCom *)nu_keyboard_owner.keyboard));
     if (((RsCom *)nu_keyboard_owner.keyboard) != NULL) {
-      ((RsCom *)nu_keyboard_owner.keyboard)
-          ->methods->release(((RsCom *)nu_keyboard_owner.keyboard));
+      ((RsVt *)nu_keyboard_owner.keyboard->methods)
+          ->release(((RsCom *)nu_keyboard_owner.keyboard));
       nu_keyboard_owner.keyboard = NULL;
     }
     for (i32 port = 10; port < 14; ++port) {
@@ -10351,12 +10338,6 @@ i32 NuFParGetIntRDP(NUFPAR *parser);
 void PcInputSaveConfiguration(void) { g_inputRemap->FUN_00522d00(); }
 i32 NuLanguageGet(void);
 
-#define SET_TEXT_INPUT_TABLES(names, labels)                                   \
-  g_unk009cfae8 = (TextLabels005219d0 *)names;                                 \
-  g_unk009cfb1c = (TextLabels005219d0 *)names;                                 \
-  g_PcInputValue_0094aa98 = (char **)labels;                                   \
-  break
-
 pcfull::PC_INPUT_RUNTIME::PC_INPUT_RUNTIME() {
   memset(devices, 0, sizeof(devices));
   memset(primary, 0, sizeof(primary));
@@ -10417,39 +10398,90 @@ pcfull::PC_INPUT_RUNTIME::PC_INPUT_RUNTIME() {
   InitKeyboardProfiles();
   switch (NuLanguageGet()) {
   case 2:
-    SET_TEXT_INPUT_TABLES(g_unk00945f80, g_unk00946ca0);
+    g_unk009cfae8 = (TextLabels005219d0 *)g_unk00945f80;
+    g_unk009cfb1c = (TextLabels005219d0 *)g_unk00945f80;
+    g_PcInputValue_0094aa98 = (char **)g_unk00946ca0;
+    break;
   case 0:
-    SET_TEXT_INPUT_TABLES(g_unk00946060, g_unk00947410);
+    g_unk009cfae8 = (TextLabels005219d0 *)g_unk00946060;
+    g_unk009cfb1c = (TextLabels005219d0 *)g_unk00946060;
+    g_PcInputValue_0094aa98 = (char **)g_unk00947410;
+    break;
   case 5:
-    SET_TEXT_INPUT_TABLES(g_unk009465a0, g_unk00947b80);
+    g_unk009cfae8 = (TextLabels005219d0 *)g_unk009465a0;
+    g_unk009cfb1c = (TextLabels005219d0 *)g_unk009465a0;
+    g_PcInputValue_0094aa98 = (char **)g_unk00947b80;
+    break;
   case 7:
-    SET_TEXT_INPUT_TABLES(g_unk00946680, g_unk00947ef8);
+    g_unk009cfae8 = (TextLabels005219d0 *)g_unk00946680;
+    g_unk009cfb1c = (TextLabels005219d0 *)g_unk00946680;
+    g_PcInputValue_0094aa98 = (char **)g_unk00947ef8;
+    break;
   case 4:
-    SET_TEXT_INPUT_TABLES(g_unk00946760, g_unk00948270);
+    g_unk009cfae8 = (TextLabels005219d0 *)g_unk00946760;
+    g_unk009cfb1c = (TextLabels005219d0 *)g_unk00946760;
+    g_PcInputValue_0094aa98 = (char **)g_unk00948270;
+    break;
   case 6:
-    SET_TEXT_INPUT_TABLES(g_unk00946840, g_unk009485e8);
+    g_unk009cfae8 = (TextLabels005219d0 *)g_unk00946840;
+    g_unk009cfb1c = (TextLabels005219d0 *)g_unk00946840;
+    g_PcInputValue_0094aa98 = (char **)g_unk009485e8;
+    break;
   case 10:
-    SET_TEXT_INPUT_TABLES(g_unk00946920, g_unk00948960);
+    g_unk009cfae8 = (TextLabels005219d0 *)g_unk00946920;
+    g_unk009cfb1c = (TextLabels005219d0 *)g_unk00946920;
+    g_PcInputValue_0094aa98 = (char **)g_unk00948960;
+    break;
   case 17:
-    SET_TEXT_INPUT_TABLES(g_unk00946ae0, g_unk00949448);
+    g_unk009cfae8 = (TextLabels005219d0 *)g_unk00946ae0;
+    g_unk009cfb1c = (TextLabels005219d0 *)g_unk00946ae0;
+    g_PcInputValue_0094aa98 = (char **)g_unk00949448;
+    break;
   case 16:
-    SET_TEXT_INPUT_TABLES(g_unk00946a00, g_unk00949090);
+    g_unk009cfae8 = (TextLabels005219d0 *)g_unk00946a00;
+    g_unk009cfb1c = (TextLabels005219d0 *)g_unk00946a00;
+    g_PcInputValue_0094aa98 = (char **)g_unk00949090;
+    break;
   case 15:
-    SET_TEXT_INPUT_TABLES(g_unk00946bc0, g_unk009477c8);
+    g_unk009cfae8 = (TextLabels005219d0 *)g_unk00946bc0;
+    g_unk009cfb1c = (TextLabels005219d0 *)g_unk00946bc0;
+    g_PcInputValue_0094aa98 = (char **)g_unk009477c8;
+    break;
   case 8:
-    SET_TEXT_INPUT_TABLES(g_unk00946140, g_unk00948cd8);
+    g_unk009cfae8 = (TextLabels005219d0 *)g_unk00946140;
+    g_unk009cfb1c = (TextLabels005219d0 *)g_unk00946140;
+    g_PcInputValue_0094aa98 = (char **)g_unk00948cd8;
+    break;
   case 9:
-    SET_TEXT_INPUT_TABLES(g_unk009464c0, g_unk00949bb8);
+    g_unk009cfae8 = (TextLabels005219d0 *)g_unk009464c0;
+    g_unk009cfb1c = (TextLabels005219d0 *)g_unk009464c0;
+    g_PcInputValue_0094aa98 = (char **)g_unk00949bb8;
+    break;
   case 18:
-    SET_TEXT_INPUT_TABLES(g_unk009464c0, g_unk00949800);
+    g_unk009cfae8 = (TextLabels005219d0 *)g_unk009464c0;
+    g_unk009cfb1c = (TextLabels005219d0 *)g_unk009464c0;
+    g_PcInputValue_0094aa98 = (char **)g_unk00949800;
+    break;
   case 11:
-    SET_TEXT_INPUT_TABLES(g_unk00946220, g_unk00949f70);
+    g_unk009cfae8 = (TextLabels005219d0 *)g_unk00946220;
+    g_unk009cfb1c = (TextLabels005219d0 *)g_unk00946220;
+    g_PcInputValue_0094aa98 = (char **)g_unk00949f70;
+    break;
   case 12:
-    SET_TEXT_INPUT_TABLES(g_unk00946300, g_unk0094a328);
+    g_unk009cfae8 = (TextLabels005219d0 *)g_unk00946300;
+    g_unk009cfb1c = (TextLabels005219d0 *)g_unk00946300;
+    g_PcInputValue_0094aa98 = (char **)g_unk0094a328;
+    break;
   case 13:
-    SET_TEXT_INPUT_TABLES(g_unk009463e0, g_unk0094a6e0);
+    g_unk009cfae8 = (TextLabels005219d0 *)g_unk009463e0;
+    g_unk009cfb1c = (TextLabels005219d0 *)g_unk009463e0;
+    g_PcInputValue_0094aa98 = (char **)g_unk0094a6e0;
+    break;
   default:
-    SET_TEXT_INPUT_TABLES(g_unk00945f80, g_unk00947058);
+    g_unk009cfae8 = (TextLabels005219d0 *)g_unk00945f80;
+    g_unk009cfb1c = (TextLabels005219d0 *)g_unk00945f80;
+    g_PcInputValue_0094aa98 = (char **)g_unk00947058;
+    break;
   }
 }
 
@@ -10479,8 +10511,6 @@ void PadAutoCfgRuntime::AutoConfigurePads(i32 count) {
     }
   }
 }
-
-#undef SET_TEXT_INPUT_TABLES
 
 struct PcDiDeviceCaps {
   u32 size;
@@ -10672,7 +10702,7 @@ void Unk00528e60Obj::FUN_00523ea0(i32 a, i32 b) {
       owner->mouse_buttons = 0;
     }
   }
-  g_inputRemap = (InputRemapClass *)new pcfull::PC_INPUT_RUNTIME;
+  g_inputRemap = (InputRemapClass *)(new pcfull::PC_INPUT_RUNTIME);
   PcInput_EnableKeyboards(NULL, 0);
   PcDiFactory *f = owner->factory;
   PcXInputDeviceCount = 0;
@@ -10767,7 +10797,7 @@ void PCSettingsManager::FUN_00524140() {
   screen_refresh_rate = ((i32)g_d3dCoreGrab.desktop_mode.refresh_rate);
   vertical_sync = 0;
   fsaa = 0;
-  widescreen = (*(CD3DCore *)&g_d3dCoreGrab)
+  widescreen = (*(CD3DCore *)&g_d3dCoreGrab.f0)
                    .DetermineNominalAspectRatio(
                        ((i32)g_d3dCoreGrab.desktop_mode.width),
                        ((i32)g_d3dCoreGrab.desktop_mode.height));

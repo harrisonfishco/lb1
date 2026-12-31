@@ -3,13 +3,16 @@
 
 #include "../gameapi/characterdata_unk.h"
 #include "../gameapi/emptystring_unk.h"
+#include "../nu2api/nu3d/numtl.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvecclass_unk.h"
 #include "dynamicmaterialmanager_unk.h"
 #include "hirestexturemanager_unk.h"
+#include "worldinfo_type_unk.h"
 #include "worldinfo_unk.h"
 #include <string.h>
 f32 g_unk009607d0[4] = {1.0f, 0.0f, 0.0f, 1.0f};
@@ -113,11 +116,6 @@ struct __declspec(align(16)) IDVEC2_s {
 };
 #include "interactivedisplay_unk.h"
 
-struct IDWorldScene_s {
-  u8 pad0[0x140];
-  nugscn_s *scene; // 0x140
-};
-
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 static __declspec(noinline) void NuPrim2DAddCLR(u32 c);
 static void NuPrim2DAddUVInline(f32 u, f32 v);
@@ -125,9 +123,8 @@ static void NuPrim2DAddXYZInline(f32 x, f32 y, f32 z);
 
 i32 InteractiveDisplay::Unk005c3ed0(WORLDINFO_s *world) {
   nuhspecial_s *sp = &screen;
-  if (!NuSpecialExistsFn(sp) || ((IDWorldScene_s *)world)->scene != sp->scene) {
-    if (!NuSpecialFind(((IDWorldScene_s *)world)->scene, sp, transition_name,
-                       1))
+  if (!NuSpecialExistsFn(sp) || world->current_gscn != sp->scene) {
+    if (!NuSpecialFind(world->current_gscn, sp, transition_name, 1))
       return 0;
   }
   return 1;
@@ -308,10 +305,6 @@ void FUN_006f5cc0(u32 primitive_type, u32 vertex_format,
                   struct PrimMtl *material, struct DLMtx *world_matrix);
 void NuPrimFlushCount2(void);
 
-struct IDV4 {
-  f32 x, y, z, w;
-};
-
 // Mac: RenderRectangle too; make match cannot tell a call to it from 0x5c4b20.
 void InteractiveDisplay::Unk005c47e0(IDVEC2_s *pos, IDVEC2_s *size, u32 colour,
                                      numtl_s *mtl, f32 depth, i32 flag) const {
@@ -376,15 +369,15 @@ void InteractiveDisplay::RenderRectangle(IDVEC2_s *pos, f32 a, f32 b,
                                          u32 *colour, numtl_s *mtl,
                                          f32 depth) const {
   f64 width = g_unk00960870[0];
-  __declspec(align(16)) IDV4 e = *(IDV4 *)g_unk00960870;
+  __declspec(align(16)) VuVec e = (*(VuVec *)g_unk00960870);
   IDVEC2_s *centre = pos;
   f32 k = width / GetDisplayAspectRatio();
   e.x = k * a;
   e.y = e.y * b;
-  __declspec(align(16)) IDV4 half;
+  __declspec(align(16)) VuVec half;
   half.x = e.x * 0.5;
   half.y = e.y * 0.5;
-  __declspec(align(16)) IDV4 min;
+  __declspec(align(16)) VuVec min;
   min.x = centre->x - half.x;
   min.y = centre->y - half.y;
   min.z = min.w = 0.0f;
@@ -437,8 +430,7 @@ void InteractiveDisplay::Unk005c5070(f32 *c, f32 r, f32 width, i32 segs,
                                      void *mtl, u32 colour) {
   if (!(r <= 0.0f)) {
     i32 step = 0x10000 / segs;
-    FUN_006f5cc0(0xe, 5, (struct PrimMtl *)mtl,
-                 (struct DLMtx *)((char *)this + 0x160));
+    FUN_006f5cc0(0xe, 5, (struct PrimMtl *)mtl, (struct DLMtx *)this->m160.m);
     i32 a = 0;
     i32 b = step;
     do {
@@ -477,7 +469,7 @@ void InteractiveDisplay::RenderSolidCircle(IDVEC2_s *c, f32 r, i32 segs,
   if (segs < 3) {
     segs = 3;
   }
-  NuMtxCopyInline(m, (f32 *)((char *)this + 0x160));
+  NuMtxCopyInline(m, this->m160.m);
   FUN_006f5cc0(0xc, 5, (struct PrimMtl *)mtl, (struct DLMtx *)m);
   i32 step = 0x10000 / segs;
   i32 a = 0;
@@ -504,8 +496,8 @@ void InteractiveDisplay::RenderSolidCircle(IDVEC2_s *c, f32 r, i32 segs,
     p[1] = NuSinApprox(a) * r + p[1];
     q[0] = (f64)(NuCosApprox(b) * r) / GetDisplayAspectRatio() + q[0];
     q[1] = NuSinApprox(b) * r + q[1];
-    __declspec(align(16)) IDV4 pb = *(IDV4 *)p;
-    __declspec(align(16)) IDV4 qb = *(IDV4 *)q;
+    __declspec(align(16)) VuVec pb = (*(VuVec *)p);
+    __declspec(align(16)) VuVec qb = (*(VuVec *)q);
     if (FUN_005c4c60(cc, p) == 0 || FUN_005c4c60(cc, q) == 0) {
       p[0] = pb.x;
       p[1] = pb.y;
@@ -583,7 +575,7 @@ void InteractiveDisplay::Unk005c5660(f32 *pts, i32 count, i32 p3, f32 width,
     if (d.x == 0.0f && d.y == 0.0f && d.z == 0.0f) {
       continue;
     }
-    NuVecNorm((nuvec_s *)&d.x, (nuvec_s *)&d.x);
+    NuVecNorm((nuvec_s *)&d, (nuvec_s *)&d);
     d.w = 1.0f;
     VuVec dir = d;
     if (aspect) {
@@ -609,8 +601,7 @@ void InteractiveDisplay::Unk005c5660(f32 *pts, i32 count, i32 p3, f32 width,
       FUN_005c55a0((i32)cap_b, &d.x, &b.x, &b2.x);
     }
     if (!started) {
-      FUN_006f5cc0(0xc, 5, (struct PrimMtl *)mtl,
-                   (struct DLMtx *)((char *)this + 0x160));
+      FUN_006f5cc0(0xc, 5, (struct PrimMtl *)mtl, (struct DLMtx *)this->m160.m);
       started = 1;
     }
     f32 z = depth;
@@ -742,7 +733,7 @@ i32 InteractiveDisplay::RenderText(char *str, f32 *pos, f32 lh, i32 p5, u8 p6,
     return 0;
   if (wrap != 0) {
     i32 len = NuStrLen(str);
-    IDV4 curv = *(IDV4 *)pos;
+    VuVec curv = (*(VuVec *)pos);
     f32 *cur = &curv.x;
     if (len > 0) {
       i32 w = wrap;
@@ -777,7 +768,7 @@ i32 InteractiveDisplay::RenderText(char *str, f32 *pos, f32 lh, i32 p5, u8 p6,
     }
     return count;
   }
-  __declspec(align(16)) IDV4 v = *(IDV4 *)pos;
+  __declspec(align(16)) VuVec v = (*(VuVec *)pos);
   __declspec(align(16)) f32 out[4];
   __declspec(align(16)) f32 m[16];
   v.z = depth;
@@ -787,7 +778,7 @@ i32 InteractiveDisplay::RenderText(char *str, f32 *pos, f32 lh, i32 p5, u8 p6,
   m[13] = out[1];
   m[14] = out[2];
   m[15] = 1.0f;
-  f32 s = GetTextScaleMultiplier() * *(f32 *)((char *)this + 0xa0) * lh;
+  f32 s = GetTextScaleMultiplier() * this->fa0 * lh;
   if (nodraw == 0) {
     DynamicMaterialManager::IsDynamicMaterial(0);
     MatrixText(InteractiveDisplayQFont3DZ, str, 0.0f, 0.0f, 0.0f, s, s, p5,
@@ -845,11 +836,11 @@ void __stdcall FUN_005c63c0(f32 *m, f32 *out) {
                         (f64)10430.378f)) /
       s1;
   r = temp16;
-  v[0].x = r * (f64)-1.7777778f;
-  v[0].y = r;
+  v->x = r * (f64)-1.7777778f;
+  v->y = r;
   v[1].x = r * (f64)1.7777778f;
   v[1].y = r * (-1.0);
-  f32 *p = &v[0].x;
+  f32 *p = &v->x;
   m[0] = p[0];
   m[1] = p[1];
   m[2] = 1.0f;
@@ -1064,7 +1055,7 @@ extern vufnt_s *QFont2D;
 extern "C" struct numtx_s vumtx_identity;
 
 void __fastcall Unk_005c71c0(f32 *dst) {
-  NuMtxCopyInline(dst, ((f32 *)&vumtx_identity));
+  NuMtxCopyInline(dst, (&vumtx_identity.m00));
 }
 
 void InteractiveDisplay::InitializePerm(char *name, variptr_u *buf,
@@ -1156,10 +1147,10 @@ void InteractiveDisplay::UpdateInGameSurfaceData() {
     P[2] = P[1];
     P[2].y = P[3].y;
     P[0] = P[3];
-    P[0].y = P[1].y;
-    *(numtx_s *)m160.m = *(numtx_s *)NuSpecialGetDrawMtx(&screen);
+    P->y = P[1].y;
+    *(numtx_s *)m160.m = *NuSpecialGetDrawMtx(&screen);
   } else {
-    FUN_005c63c0(&P[0].x, m160.m);
+    FUN_005c63c0(&P->x, m160.m);
   }
   for (i = 0; i < 4; i++) {
     P[i].w = 1.0f;
@@ -1188,7 +1179,7 @@ void InteractiveDisplay::UpdateInGameSurfaceData() {
   i224 = ve0.Dot(v110) > 0.0f ? 1 : 0;
   VuVec corner = v0d0 + (vb0 + vc0);
   NuCameraTransformScreenClip((nuvec_s *)&v200.x, (nuvec_s *)&vb0.x, 1, 0);
-  NuCameraTransformScreenClip((nuvec_s *)&v210.x, (nuvec_s *)&corner.x, 1, 0);
+  NuCameraTransformScreenClip((nuvec_s *)&v210.x, (nuvec_s *)&corner, 1, 0);
   f1a0 = v1d0.Length();
   fa0 = v0d0.Length();
   f9c = vc0.Length();
@@ -1196,19 +1187,19 @@ void InteractiveDisplay::UpdateInGameSurfaceData() {
   n.Normalise();
   i32 yaw = NuACos(n.Dot(*(VuVec *)g_unk009607d0));
   yaw = (ve0.z < 0.0f ? 1 : -1) * yaw - 0x4000;
-  VuMtx yaw_mtx(((f32 *)&vumtx_identity));
+  VuMtx yaw_mtx((&vumtx_identity.m00));
   yaw_mtx.SetRotY(yaw);
   f32 cos_pitch = n.Dot(ve0);
   i32 pitch = NuACos(cos_pitch);
   pitch = (ve0.y > 0.0f ? 1 : -1) * pitch;
-  VuMtx pitch_mtx(((f32 *)&vumtx_identity));
+  VuMtx pitch_mtx((&vumtx_identity.m00));
   pitch_mtx.SetRotX(pitch);
   m120 = pitch_mtx * yaw_mtx;
   VuMtx local, inverse;
   NuMtxCopyInline(local.m, m160.m);
   *(IDU4 *)&local.m[12] = *(IDU4 *)g_unk00960820;
   local.m[15] = 1.0f;
-  NuMtxTranspose((numtx_s *)inverse.m, (numtx_s *)local.m);
+  NuMtxTranspose((numtx_s *)&inverse, (numtx_s *)&local);
   v1f0 = v110 * inverse;
   if (IsInteractiveMode() != 0 ||
       (IsCameraTarget() != 0 && IsCameraTransitioning() == 0)) {

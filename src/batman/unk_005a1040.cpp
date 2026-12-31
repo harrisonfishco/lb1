@@ -2,11 +2,14 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gameapi_types.h"
+#include "../gameapi/mission_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
 #include "framecounters_unk.h"
+#include "worldinfo_type_unk.h"
 static f32 NuSinApprox(i32 angle);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -37,46 +40,15 @@ void UpdateTimer(TIMER *timer) {
   timer->update_count++;
 }
 
-struct GameTimingLevel {
-  char pad0[0x64];
-  i32 flags;
-};
-struct GameTimingArea {
-  char pad0[0x7c];
-  u8 flags;
-};
-struct GameTimingWorld {
-  char pad0[0x124];
-  i32 area_index;
-  char pad128[4];
-  GameTimingLevel *current_level;
-  GameTimingArea *area;
-};
-struct GameTimingMission {
-  char pad0[0x10];
-  u16 time;
-};
-struct GameTimingMissionSys {
-  i32 pad0;
-  GameTimingMission *active_mission;
-  TIMER timer;
-};
-struct GameTimingAreaSave {
-  i32 pad0[2];
-  f32 challenge_time;
-};
-
 struct GameObject_s;
-struct MENU;
 typedef struct MISSIONSYS_s MISSIONSYS;
-struct Unk4b7890Obj;
 
 i32 GetMenuID();
 i32 MenuAutosaveBusyCheck(void);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 void EndChallenge(i32 mode, i32 b);
 i32 Mission_CurrentState(MISSIONSYS_s *ms);
-void FUN_004b7890(Unk4b7890Obj *obj, i32 mode, i32 b);
+void FUN_004b7890(MISSIONSYS_s *obj, i32 mode, i32 b);
 void UpdateGameMessages(void);
 i32 qrand(void);
 
@@ -119,7 +91,7 @@ extern f32 MainRenderTargetTime;
 extern f32 MainRenderTime;
 
 // from saga-pc legoapi/timing.cpp (GameTiming)
-void FUN_005a1100(GameTimingWorld *world, f32 *game_time) {
+void FUN_005a1100(WORLDINFO_s *world, f32 *game_time) {
   i32 menu = GetMenuID();
   if (g_unk00aca83c > 0.0f)
     g_unk00aca83c -= FRAMETIME;
@@ -157,39 +129,36 @@ void FUN_005a1100(GameTimingWorld *world, f32 *game_time) {
       *game_time += FRAMETIME;
     UpdateTimer(&GameTimer);
     UpdateTimer(&g_unk00a96060);
-    UpdateTimer((TIMER *)&g_unk00a96040);
+    UpdateTimer(&g_unk00a96040);
     UpdateTimer(&JoinInTimer);
     if (CUTSTOPGAME != 0) {
       DoubleScoreTime = 0.0f;
     } else {
-      if (world->current_level != 0 && (world->current_level->flags & 2) != 0 &&
+      if (world->current_level != 0 &&
+          (*(i32 *)((char *)world->current_level + 0x64) & 2) != 0 &&
           g_unk00a97d34 == 0 && (Player[0] != 0 || Player[1] != 0)) {
         UpdateTimer(&g_unk00a95fa4);
         UpdateTimer(&g_unk00a96050);
         if (BonusWinner == -1)
-          UpdateTimer((TIMER *)&g_unk00a95fd0);
-        if ((world->current_level->flags & 0x2000) != 0) {
+          UpdateTimer(&g_unk00a95fd0);
+        if ((*(i32 *)((char *)world->current_level + 0x64) & 0x2000) != 0) {
           UpdateTimer(&SuperStoryTimer);
           if (SuperStoryTimer.time_elapsed > 36000.0f)
             ResetTimer(&SuperStoryTimer, 36000.0f);
         }
-        if (world->area != 0 && (world->area->flags & 0x10) != 0) {
+        if (world->area != 0 &&
+            (*(u8 *)((char *)world->area + 0x7c) & 0x10) != 0) {
           if (ChallengeMode == 1) {
             UpdateTimer(&ChallengeTimer);
             if (((u8 *)Game_AreaSave) != 0 &&
                 ChallengeTimer.time_elapsed >=
-                    ((GameTimingAreaSave *)((
-                        u8 *)Game_AreaSave))[world->area_index]
-                        .challenge_time)
+                    Game_AreaSave[world->area_index].challenge_trial_time)
               EndChallenge(3, 1);
           } else if (Mission_CurrentState(0) == 1) {
-            f32 time_limit =
-                (f32)((GameTimingMissionSys *)MissionSys)->active_mission->time;
-            UpdateTimer(&((GameTimingMissionSys *)MissionSys)->timer);
-            if (((GameTimingMissionSys *)MissionSys)->timer.time_elapsed >=
-                    time_limit &&
-                netclient == 0)
-              FUN_004b7890((Unk4b7890Obj *)MissionSys, 3, 1);
+            f32 time_limit = (f32)MissionSys->active_mission->time;
+            UpdateTimer(&MissionSys->timer);
+            if (MissionSys->timer.time_elapsed >= time_limit && netclient == 0)
+              FUN_004b7890(MissionSys, 3, 1);
           }
         }
       }

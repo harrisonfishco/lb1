@@ -1,11 +1,13 @@
 // gameapi/unk_006573a0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "emptystring_unk.h"
+#include "gameapi_types.h"
 #include "gameobject_unk.h"
 
 static f32 NuFabs(f32 f);
@@ -59,32 +61,6 @@ struct WORLDINFO_s;
 GIZMO_s *GizmoFindByName(GIZMOSYS_s *sys, i32 type_id, char *name);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
-struct WorldView2b0c {
-  u8 pad[0x2b0c];
-  GIZMOSYS_s *gizmo_sys;
-};
-
-struct PulseDebrisEntry {
-  i32 effect;
-  char pad4[0x14 - 4];
-};
-struct PulseDebrisSys {
-  char pad0[8];
-  PulseDebrisEntry *entries; // 0x08
-};
-struct PulseWorld {
-  char pad0[0x104];
-  u32 giz_buffer_addr; // 0x104
-  char pad108[0x138 - 0x108];
-  PulseDebrisSys *game_debris_sys; // 0x138
-  char pad13c[0x140 - 0x13c];
-  nugscn_s *current_gscn; // 0x140
-  char pad144[0x2b0c - 0x144];
-  GIZMOSYS_s *gizmo_sys; // 0x2b0c
-  char pad2b10[0x51c4 - 0x2b10];
-  LEVEL_SFX_PULSE *pulses_sys; // 0x51c4
-};
-
 struct APIDEBRISSYS_s;
 i32 FindGameDebris(APIDEBRISSYS_s *debris_sys, char *name);
 int NuStrCpy(char *dst, const char *src);
@@ -94,14 +70,13 @@ int NuFParGetWord(NUFPAR *parser);
 int NuFParGetLine(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
-struct NuPadUnk006dd5b0;
 void NuFParDestroy(nufpar_s *p);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flag);
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
 // from saga-pc legoapi/pulses.cpp
 void Pulses_Configure(WORLDINFO_s *info, char *config) {
-  PulseWorld *world = (PulseWorld *)info;
+  WORLDINFO_s *world = info;
   NUFPAR *parser;
   LEVEL_SFX_PULSE pulse_sys;
   PULSE *pulse;
@@ -116,10 +91,10 @@ void Pulses_Configure(WORLDINFO_s *info, char *config) {
     return;
   }
 
-  world->giz_buffer_addr = (world->giz_buffer_addr + 3U) & ~3U;
+  world->buffer_ptr.addr = (world->buffer_ptr.addr + 3U) & ~3U;
   memset(&pulse_sys, 0, sizeof(pulse_sys));
 
-  pulse_sys.pulses = (PULSE *)world->giz_buffer_addr;
+  pulse_sys.pulses = (PULSE *)world->buffer_ptr.addr;
   pulse_sys.sfx_turn_on = -1;
   pulse_sys.sfx_turn_off = -1;
   pulse_sys.sfx_on_loop = -1;
@@ -169,8 +144,8 @@ void Pulses_Configure(WORLDINFO_s *info, char *config) {
           pulse_sys.radial_hit_direction = 1;
         } else if (NuStrICmp(parser->word_buf, "debris_hitplayer") == 0 &&
                    NuFParGetWord(parser) != 0) {
-          pulse_sys.debris_hit_player = (i16)FindGameDebris(
-              (APIDEBRISSYS_s *)world->game_debris_sys, parser->word_buf);
+          pulse_sys.debris_hit_player =
+              (i16)FindGameDebris(world->debris_sys, parser->word_buf);
         } else if (NuStrICmp(parser->word_buf, "pulse") == 0 &&
                    NuFParGetWord(parser) != 0 &&
                    NuSpecialFind(world->current_gscn, &pulse->special,
@@ -211,16 +186,16 @@ void Pulses_Configure(WORLDINFO_s *info, char *config) {
     }
   }
 
-  NuFParDestroy((nufpar_s *)((struct NuPadUnk006dd5b0 *)parser));
+  NuFParDestroy(parser);
   if (pulse_sys.pulse_count <= 0) {
     return;
   }
 
-  world->giz_buffer_addr = (u32)pulse;
-  world->pulses_sys = (LEVEL_SFX_PULSE *)world->giz_buffer_addr;
+  world->buffer_ptr.addr = (u32)pulse;
+  world->pulses_sys = (LEVEL_SFX_PULSE *)world->buffer_ptr.addr;
   *world->pulses_sys = pulse_sys;
-  world->giz_buffer_addr =
-      (world->giz_buffer_addr + sizeof(LEVEL_SFX_PULSE) + 3U) & ~3U;
+  world->buffer_ptr.addr =
+      (world->buffer_ptr.addr + sizeof(LEVEL_SFX_PULSE) + 3U) & ~3U;
 }
 
 void Pulses_Reset(LEVEL_SFX_PULSE *system) {
@@ -234,9 +209,9 @@ void Pulses_Reset(LEVEL_SFX_PULSE *system) {
     system->pulses[i].active = 0;
     system->pulses[i].timer = system->pulses[i].start_wait;
     if (system->pulses[i].gizmo_name[0] != '\0') {
-      system->pulses[i].gizmo = GizmoFindByName(
-          ((WorldView2b0c *)WorldInfo_CurrentlyActive())->gizmo_sys, -1,
-          system->pulses[i].gizmo_name);
+      system->pulses[i].gizmo =
+          GizmoFindByName(WorldInfo_CurrentlyActive()->gizmo_sys, -1,
+                          system->pulses[i].gizmo_name);
     }
   }
 }
@@ -259,14 +234,14 @@ extern i32 g_unk00960488;
 
 // from saga-pc legoapi/pulses.cpp
 void Pulses_Update(LEVEL_SFX_PULSE *system) {
-  PulseWorld *world;
+  WORLDINFO_s *world;
   nuvec_s hit_direction;
   i32 i;
   i32 handle;
   if (system == NULL) {
     return;
   }
-  world = (PulseWorld *)WorldInfo_CurrentlyActive();
+  world = WorldInfo_CurrentlyActive();
   if (system->pulse_count == 0) {
     return;
   }
@@ -325,7 +300,7 @@ void Pulses_Update(LEVEL_SFX_PULSE *system) {
       NuVecNorm(&direction, &direction);
     }
     for (player_index = 0; player_index < 2; ++player_index) {
-      GameObject_s *player = (GameObject_s *)Player[player_index];
+      GameObject_s *player = Player[player_index];
       nuvec_s offset;
       f32 distance;
       if (player == NULL || (player->flags1fc & 0x80) == 0 ||
@@ -357,18 +332,17 @@ void Pulses_Update(LEVEL_SFX_PULSE *system) {
       }
       GameAudio_PlaySfxById(system->sfx_hit_player, &player->collision_position,
                             0, 0);
-      if (ObjHitObj(NULL, (GameObject_s *)player, 1, 0, 0, 1) == 2) {
-        KillRumble((GameObject_s *)player);
+      if (ObjHitObj(NULL, player, 1, 0, 0, 1) == 2) {
+        KillRumble(player);
         continue;
       }
-      TakeHitRumble((GameObject_s *)player);
+      TakeHitRumble(player);
       player->hit_side = distance < 0.0f ? 3 : 4;
       player->velocity.x = 0.0f;
       player->velocity.z = 0.0f;
       handle = -1;
       AddFiniteShotDebrisEffect(
-          &handle,
-          world->game_debris_sys->entries[system->debris_hit_player].effect,
+          &handle, world->debris_sys->entries[system->debris_hit_player].effect,
           &player->collision_position, 1);
     }
   }

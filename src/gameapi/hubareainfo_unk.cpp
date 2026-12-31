@@ -208,12 +208,6 @@ HUBEPISODEINFO *HubEpisodeInfo_FindNearestMapToPlayers(u32 players) {
 }
 
 // Raw view of AREADATA_s (0xbc bytes, area_unk.cpp).
-struct HIADATA_s {
-  u8 pad00[0x60];
-  i16 levels[0xe]; // 0x60
-  u32 flags;       // 0x7c
-  u8 pad80[0xbc - 0x80];
-};
 struct DOOR_s;
 extern AREADATA_s *ADataList;
 extern i32 g_unk009630b4; // door menu for bonus areas
@@ -243,12 +237,11 @@ void Hub_ActivateDoorMenu(WORLDINFO_s *world, DOOR_s *door,
     *level = NULL;
     return;
   }
-  menu = (((HIADATA_s *)ADataList)[area].flags & 4) ? g_unk009630b4
-                                                    : g_unk009630b8;
+  menu = (ADataList[area].flags & 4) ? g_unk009630b4 : g_unk009630b8;
   if (menu == -1)
     return;
   MakeMenuPacket();
-  hub_new_level = ((HIADATA_s *)ADataList)[area].levels[0];
+  hub_new_level = ADataList[area].levels[0];
   *level = NULL;
   HubAreaTime = 0.0f;
   HubEpisodeTime = 0.0f;
@@ -300,11 +293,11 @@ u32 Hub_CanStartMenu(u32 mask, u32 *out) {
 }
 
 i32 Hub_GetSelectAreaCamPos(nuvec_s *start, nuvec_s *next) {
-  if (g_unk00acb6c8 != NULL && (g_unk00acb6c8)->spline_ptr != NULL) {
+  if (g_unk00acb6c8 != NULL && g_unk00acb6c8->spline_ptr != NULL) {
     if (start != NULL)
-      *start = (g_unk00acb6c8)->spline_ptr->pts[0];
+      *start = g_unk00acb6c8->spline_ptr->pts[0];
     if (next != NULL)
-      *next = (g_unk00acb6c8)->spline_ptr->pts[1];
+      *next = g_unk00acb6c8->spline_ptr->pts[1];
   }
   return 1;
 }

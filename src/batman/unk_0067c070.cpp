@@ -453,13 +453,12 @@ void NuWindDraw(void) {
         saved_m23 = matrix->m23;
         saved_m33 = matrix->m33;
         matrix->m33 = 1.0f;
-        distance_squared =
-            (matrix->m30 - (*(f32 *)(NUVEC *)&global_camera.mtx.m30)) *
-                (matrix->m30 - (*(f32 *)(NUVEC *)&global_camera.mtx.m30)) +
-            (matrix->m31 - global_camera.mtx.m31) *
-                (matrix->m31 - global_camera.mtx.m31) +
-            (matrix->m32 - global_camera.mtx.m32) *
-                (matrix->m32 - global_camera.mtx.m32);
+        distance_squared = (matrix->m30 - global_camera.mtx.m30) *
+                               (matrix->m30 - global_camera.mtx.m30) +
+                           (matrix->m31 - global_camera.mtx.m31) *
+                               (matrix->m31 - global_camera.mtx.m31) +
+                           (matrix->m32 - global_camera.mtx.m32) *
+                               (matrix->m32 - global_camera.mtx.m32);
         if (distance_squared < far_squared) {
           if (near_squared > distance_squared) {
             matrix->m23 = 0.0f;

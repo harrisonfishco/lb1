@@ -1,6 +1,7 @@
 // gameapi/unk_0066e490.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -482,9 +483,8 @@ void Plugs_Reset(void *world_ptr, void *unused, void *progress_ptr) {
       plug->blowup_index = progress->b48[i];
       if (plug->blowup_index != -1) {
         plug->b3 = 1;
-        Plug_MakeDrawMtx((PLUG_s *)plug,
-                         (NUMTX *)((char *)world->gizmo_blowups +
-                                   plug->blowup_index * 0x12c));
+        Plug_MakeDrawMtx(plug,
+                         &world->gizmo_blowups[plug->blowup_index].matrix);
       }
     }
   }

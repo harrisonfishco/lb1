@@ -3,9 +3,12 @@
 
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gamefog_unk.h"
+#include "../gameapi/gameobject_unk.h"
+#include "../gameapi/gizmo_unk.h"
 #include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "worldinfo_type_unk.h"
 #include "worldinfo_unk.h"
 // Action_JokerCopter_CathC: per-frame state machine of a scripted character
 // move (seven states in a view at +0x68): it steers the character towards one
@@ -55,26 +58,11 @@ struct Top00501bd0 {
   char pad[0x34];
   Mid00501bd0 *mid;
 };
-struct Obj00501bd0 {
-  char pad[0x15b0];
-  u16 key;
-};
 extern u16 id_HARLEYQUINN;
 extern i16 id_JOKER;
 struct GIZOBSTACLE_s;
 extern GIZOBSTACLE_s *g_fa0[8];
 
-struct Unk00501a40Obj {
-  char pad[0xd8];
-  void *f_d8;
-};
-struct Unk00501a40Gizmo {
-  void *first;
-};
-struct Unk00501a40World {
-  char pad[0x2b0c];
-  void *gizmoSys;
-};
 struct GameObject_s;
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
@@ -106,46 +94,34 @@ GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 void FUN_00409140(void);
 
 void Cathedral_A_Reset(WORLDINFO_s *world) {
-  NuSpecialFind((nugscn_s *)(*(void **)((char *)world + 0x140)), LevHSpecial,
-                "parallax", 0);
+  NuSpecialFind(world->current_gscn, LevHSpecial, "parallax", 0);
   NuSpecialSetVisibility(LevHSpecial, 0);
-  ((Unk00501a40Gizmo **)&g_unk009ca180[0])[0] =
-      (Unk00501a40Gizmo *)GizmoFindByName(
-          (GIZMOSYS_s *)((Unk00501a40World *)WORLD)->gizmoSys,
-          blowup_gizmotype_id, "Police_van31");
-  ((Unk00501a40Gizmo **)&g_unk009ca180[0])[1] =
-      (Unk00501a40Gizmo *)GizmoFindByName(
-          (GIZMOSYS_s *)((Unk00501a40World *)WORLD)->gizmoSys,
-          blowup_gizmotype_id, "Police_van32");
+  ((GIZMO_s **)&g_unk009ca180[0])[0] =
+      GizmoFindByName(WORLD->gizmo_sys, blowup_gizmotype_id, "Police_van31");
+  ((GIZMO_s **)&g_unk009ca180[0])[1] =
+      GizmoFindByName(WORLD->gizmo_sys, blowup_gizmotype_id, "Police_van32");
   for (i32 i = 0; i < 2; i++) {
-    if (((Unk00501a40Gizmo **)&g_unk009ca180[0])[i] != 0) {
-      GizmoActivate((GIZMOSYS_s *)((Unk00501a40World *)WORLD)->gizmoSys,
-                    (GIZMO_s *)((Unk00501a40Gizmo **)&g_unk009ca180[0])[i], 0,
-                    1);
+    if (((GIZMO_s **)&g_unk009ca180[0])[i] != 0) {
+      GizmoActivate(WORLD->gizmo_sys, ((GIZMO_s **)&g_unk009ca180[0])[i], 0, 1);
     }
   }
-  g_unk009c9fd0[0] = GetNamedGameObject(*(AISYS_s **)((char *)world + 0x2bf8),
-                                        "water_cannon_1");
-  g_unk009c9fd0[1] = GetNamedGameObject(*(AISYS_s **)((char *)world + 0x2bf8),
-                                        "water_cannon_2");
+  g_unk009c9fd0[0] = GetNamedGameObject(world->aisys, "water_cannon_1");
+  g_unk009c9fd0[1] = GetNamedGameObject(world->aisys, "water_cannon_2");
 }
 
-void Unk00501a40(Unk00501a40Obj *obj, i32 unused) {
-  void *v = obj->f_d8;
+void Unk00501a40(PART_s *obj, i32 unused) {
+  GameObject_s *v = obj->recipient;
   if (v == 0)
     return;
   for (i32 i = 0; i < 2; i++) {
-    if (((Unk00501a40Gizmo **)&g_unk009ca180[0])[i] != 0 &&
-        ((Unk00501a40Gizmo **)&g_unk009ca180[0])[i]->first == v) {
-      GizmoActivate((GIZMOSYS_s *)((Unk00501a40World *)WORLD)->gizmoSys,
-                    (GIZMO_s *)((Unk00501a40Gizmo **)&g_unk009ca180[0])[i], 1,
-                    1);
+    if (((GIZMO_s **)&g_unk009ca180[0])[i] != 0 &&
+        ((GIZMO_s **)&g_unk009ca180[0])[i]->object == (void *)v) {
+      GizmoActivate(WORLD->gizmo_sys, ((GIZMO_s **)&g_unk009ca180[0])[i], 1, 1);
       GizmoBlowupBlowup(
-          (GIZMOBLOWUP_s *)((Unk00501a40Gizmo **)&g_unk009ca180[0])[i]->first,
-          1, -1, 1, 0, 1);
+          (GIZMOBLOWUP_s *)((GIZMO_s **)&g_unk009ca180[0])[i]->object, 1, -1, 1,
+          0, 1);
       if (g_unk009c9fd0[i] != 0) {
-        KillParts((GameObject_s *)g_unk009c9fd0[i], -1, -1, 1, 0.0f, 0, 0,
-                  0.0f);
+        KillParts(g_unk009c9fd0[i], -1, -1, 1, 0.0f, 0, 0, 0.0f);
         KillGameObject(g_unk009c9fd0[i], 2, 0);
       }
       return;
@@ -164,8 +140,6 @@ void Cathedral_A_Draw(WORLDINFO_s *world) {
 }
 
 void Unk_00501b70(void) {}
-struct LEVEL_OBJECT_RUNTIME_s;
-struct Unk_WorldInfo5220;
 struct GIZOBSTACLE_s *GizObstacle_FindByName(struct GIZOBSTACLESYS_s *sys,
                                              char *name);
 
@@ -176,11 +150,11 @@ void Cathedral_C_Reset(WORLDINFO_s *world) {
                                                      "BELL_R_RING");
 }
 
-void FUN_00501bd0(Obj00501bd0 *obj, i32 *out, i32 *count) {
+void FUN_00501bd0(GameObject_s *obj, i32 *out, i32 *count) {
   Top00501bd0 *t;
-  if (obj->key == id_HARLEYQUINN) {
+  if ((u16)obj->character_id == id_HARLEYQUINN) {
     t = ((Top00501bd0 *)g_fa0[0]);
-  } else if (obj->key == (u16)id_JOKER) {
+  } else if ((u16)obj->character_id == (u16)id_JOKER) {
     t = ((Top00501bd0 *)g_fa0[1]);
   } else {
     return;
@@ -231,10 +205,6 @@ struct Unk00501c60Obj {
   char pad0[0xd0];
   Unk00501c60ObjData *data;
 };
-struct Unk00501c60Player {
-  char pad0[0x19c];
-  nuvec_s v19c;
-};
 extern f32 FRAMETIME;
 extern u32 g_unk0095f72c;
 extern i32 lightning_type;
@@ -276,12 +246,12 @@ i32 Action_JokerCopter_CathC(void *sys, Unk00501c60State *s,
     return 1;
   }
   Unk00501c60Chr *c = obj->data->chr;
-  u8 *cb = (u8 *)c;
+  Unk00501c60Chr *cb = c;
   if (init != 0) {
     g_unk009ce790 = g_unk00945394[0];
     g_unk009ce790.y = g_unk009ce790.y - g_unk009453c4;
-    *(u32 *)(cb + 0x1414) |= 0x100;
-    *(u32 *)(cb + 0x1fc) |= 0x20;
+    *(u32 *)((u8 *)cb + 0x1414) |= 0x100;
+    *(u32 *)((u8 *)cb + 0x1fc) |= 0x20;
   }
   s->t70 = s->t70 + FRAMETIME;
   t = s->t74 + FRAMETIME;
@@ -305,13 +275,13 @@ i32 Action_JokerCopter_CathC(void *sys, Unk00501c60State *s,
         s->flip = (s->flip == 0);
       }
       if (g_unk009453e8 != 0) {
-        i8 *p = (i8 *)(cb + 0x15c7);
+        i8 *p = (i8 *)((u8 *)cb + 0x15c7);
         i32 v = *p;
         if (v % g_unk009453e8 != 0) {
           *p = (i8)((v / g_unk009453e8 + 1) * g_unk009453e8);
         }
       }
-      g_unk009ce78c = *(i8 *)(cb + 0x15c7);
+      g_unk009ce78c = *(i8 *)((u8 *)cb + 0x15c7);
     }
     break;
   case 2:
@@ -326,13 +296,13 @@ i32 Action_JokerCopter_CathC(void *sys, Unk00501c60State *s,
     }
     flagB = 0;
     if (g_unk009453e8 != 0) {
-      if (*(i8 *)(cb + 0x15c7) <= g_unk009ce78c - g_unk009453e8) {
+      if (*(i8 *)((u8 *)cb + 0x15c7) <= g_unk009ce78c - g_unk009453e8) {
         s->t70 = 0.0f;
         s->t74 = 0.0f;
         s->state = 5;
         GameCam_NewShake(GameCam, 1.0f, 0.0f, 1.0f);
       }
-    } else if (*(i8 *)(cb + 0x15c7) < g_unk009ce78c) {
+    } else if (*(i8 *)((u8 *)cb + 0x15c7) < g_unk009ce78c) {
       s->t70 = 0.0f;
       s->t74 = 0.0f;
       s->state = 5;
@@ -383,8 +353,10 @@ i32 Action_JokerCopter_CathC(void *sys, Unk00501c60State *s,
     }
     yaw2 = (u16)(t * -8192.0);
   }
-  *(u16 *)(cb + 0x244) = SeekRot(*(u16 *)(cb + 0x244), yaw1, g_unk009453cc);
-  *(u16 *)(cb + 0x248) = SeekRot(*(u16 *)(cb + 0x248), yaw2, g_unk009453d0);
+  *(u16 *)((u8 *)cb + 0x244) =
+      SeekRot(*(u16 *)((u8 *)cb + 0x244), yaw1, g_unk009453cc);
+  *(u16 *)((u8 *)cb + 0x248) =
+      SeekRot(*(u16 *)((u8 *)cb + 0x248), yaw2, g_unk009453d0);
   if (tgt != 0) {
     if (s->state == 3) {
       t = s->t74 * 0.5;
@@ -407,50 +379,49 @@ i32 Action_JokerCopter_CathC(void *sys, Unk00501c60State *s,
   }
   c->pos5c = g_unk009ce790;
   if (flagB != 0) {
-    *(u32 *)(cb + 0x1410) |= 0x4000000;
-    *(u32 *)(cb + 0x1414) &= 0xfdffffff;
-    *(u32 *)(cb + 0x142c) = 0;
+    *(u32 *)((u8 *)cb + 0x1410) |= 0x4000000;
+    *(u32 *)((u8 *)cb + 0x1414) &= 0xfdffffff;
+    *(u32 *)((u8 *)cb + 0x142c) = 0;
   } else {
-    *(u32 *)(cb + 0x1410) &= 0xfbffffff;
-    *(u32 *)(cb + 0x1414) |= 0x2000000;
+    *(u32 *)((u8 *)cb + 0x1410) &= 0xfbffffff;
+    *(u32 *)((u8 *)cb + 0x1414) |= 0x2000000;
   }
   if (flagD != 0) {
-    *(u32 *)(cb + 0x1588) |= 0x10;
+    *(u32 *)((u8 *)cb + 0x1588) |= 0x10;
   } else {
-    *(u32 *)(cb + 0x1588) &= 0xffffffef;
+    *(u32 *)((u8 *)cb + 0x1588) &= 0xffffffef;
   }
-  if (*(u8 *)(cb + 0x1310) & 0x20) {
-    if (flagD != 0 || *(f32 *)(cb + 0x154c) > 0.0f ||
-        (*(u8 *)(cb + 0x140c) & 1) != 0) {
-      u8 *an = *(u8 **)(cb + 0x50);
+  if (*(u8 *)((u8 *)cb + 0x1310) & 0x20) {
+    if (flagD != 0 || *(f32 *)((u8 *)cb + 0x154c) > 0.0f ||
+        (*(u8 *)((u8 *)cb + 0x140c) & 1) != 0) {
+      u8 *an = (u8 *)cb->anim50;
       i32 i1 = g_unk009454d4;
       if (*(i32 *)(an + i1 * 4 + 0x14) != 0 &&
           *(i32 *)(an + g_unk009454d8 * 4 + 0x14) != 0) {
-        t = NuVecDist((nuvec_s *)(cb + 0xbc8 + (g_unk009454d8 << 6)),
-                      (nuvec_s *)(cb + 0xbc8 + (i1 << 6)), &dv) *
+        t = NuVecDist((nuvec_s *)((u8 *)cb + 0xbc8 + (g_unk009454d8 << 6)),
+                      (nuvec_s *)((u8 *)cb + 0xbc8 + (i1 << 6)), &dv) *
             0.5;
         NuLgtLaser(lightning_type, g_unk009454c4, g_unk009454c8, g_unk009454cc,
-                   (nuvec_s *)(cb + 0xbc8 + (i1 << 6)), &dv, (u32)-1,
+                   (nuvec_s *)((u8 *)cb + 0xbc8 + (i1 << 6)), &dv, (u32)-1,
                    g_unk009454d0, t);
       }
     }
   }
-  nuvec_s *pv = ((Unk00501c60Player *)player2 != 0 && s->flip != 0)
-                    ? &((Unk00501c60Player *)player2)->v19c
-                    : &((Unk00501c60Player *)player)->v19c;
+  nuvec_s *pv = (player2 != 0 && s->flip != 0) ? &player2->lower_position
+                                               : &player->lower_position;
   t = g_unk009453dc * FRAMETIME;
   s->pos78.x = SeekLinearF(s->pos78.x, pv->x, t);
   s->pos78.y = pv->y;
   t = g_unk009453dc * FRAMETIME;
   s->pos78.z = SeekLinearF(s->pos78.z, pv->z, t);
   AIAntinodeCreateSingleFrame(&s->pos78, 0.5f);
-  *(nuvec_s *)(cb + 0x1b4) = c->pos5c;
-  *(nuvec_s *)(cb + 0x1608) = c->pos5c;
+  (*(nuvec_s *)((u8 *)cb + 0x1b4)) = c->pos5c;
+  (*(nuvec_s *)((u8 *)cb + 0x1608)) = c->pos5c;
   if (flagC != 0) {
-    Unk00501c60Link *lk = *(Unk00501c60Link **)(cb + 0x112c);
+    Unk00501c60Link *lk = *(Unk00501c60Link **)((u8 *)cb + 0x112c);
     lk->flags8 |= g_unk0095f72c;
-    *(nuvec_s *)(cb + 0x1108) = s->pos78;
-    *(u32 *)(cb + 0x130c) |= 0x1000;
+    (*(nuvec_s *)((u8 *)cb + 0x1108)) = s->pos78;
+    *(u32 *)((u8 *)cb + 0x130c) |= 0x1000;
   }
   return 0;
 }

@@ -6,8 +6,10 @@
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gamecamera_unk.h"
+#include "../gameapi/gameobject_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "worldinfo_type_unk.h"
 #include <math.h>
 #include <stddef.h>
 
@@ -21,23 +23,11 @@ struct Unk415bc0Mid {
   char pad0[8];
   Unk415bc0Info *info;
 };
-struct Unk415bc0Inner {
-  char pad0[0x1c4];
-  u16 value;
-};
-struct Unk415bc0Sub {
-  char pad0[0x24];
-  Unk415bc0Inner *inner;
-};
-struct Unk415bc0Obj {
-  char pad0[0x54];
-  Unk415bc0Sub *sub;
-};
 struct Unk5f1330Mid *PlayerItems_CurrentItem(struct Unk5f1330Obj *p);
 
 struct GameObject_s;
 i32 PlayerItems_GetSlotValue(GameObject_s *obj_, i32 fallback) {
-  Unk415bc0Obj *obj = (Unk415bc0Obj *)obj_;
+  GameObject_s *obj = obj_;
   if (obj != 0) {
     Unk415bc0Mid *mid =
         (Unk415bc0Mid *)PlayerItems_CurrentItem((struct Unk5f1330Obj *)obj);
@@ -47,7 +37,7 @@ i32 PlayerItems_GetSlotValue(GameObject_s *obj_, i32 fallback) {
         return v;
       }
     }
-    i16 s = obj->sub->inner->value;
+    i16 s = (u16)obj->p54->game_character->bolt_type;
     if (s != -1) {
       return s;
     }
@@ -59,11 +49,6 @@ struct nuvec_s;
 struct GAMECAMERA_s;
 struct GameObject_s;
 struct EXPLOSION;
-struct Unk415d00World {
-  char pad0[0x138];
-  void *debris;      // 0x138
-  void *part_debris; // 0x13c
-};
 
 struct GameObject_s;
 struct GameObject_s;
@@ -202,14 +187,10 @@ struct Unk415c20Set {
   char pad0[0x17c];
   i32 effect; // 0x17c
 };
-struct Unk415c20Debris {
-  char pad0[8];
-  Unk415c20Set *set; // 0x8
-};
 
 static void FUN_00415c20(char *part) {
   AddVariableShotDebrisEffect(
-      ((Unk415c20Debris *)((Unk415d00World *)WORLD)->debris)->set->effect,
+      (*(Unk415c20Set **)((char *)WORLD->debris_sys + 0x8))->effect,
       (nuvec_s *)((NUVEC *)(part + 0x88)), 2, 0, 0);
 }
 
@@ -239,14 +220,10 @@ static i32 FUN_00415c60(char *object, i32 kind) {
 // file.
 
 EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius) {
-  AddGameDebris((APIDEBRISSYS_s *)((Unk415d00World *)WORLD)->debris, 0x26,
-                position);
-  AddGameDebris((APIDEBRISSYS_s *)((Unk415d00World *)WORLD)->debris, 0x27,
-                position);
-  AddGameDebris((APIDEBRISSYS_s *)((Unk415d00World *)WORLD)->debris, 0x28,
-                position);
-  AddPartDebris((partdebrissys_s *)((Unk415d00World *)WORLD)->part_debris, 0,
-                position);
+  AddGameDebris(WORLD->debris_sys, 0x26, position);
+  AddGameDebris(WORLD->debris_sys, 0x27, position);
+  AddGameDebris(WORLD->debris_sys, 0x28, position);
+  AddPartDebris((partdebrissys_s *)WORLD->part_debris_sys, 0, position);
   NewRumbleAllPlayers(0.5f, 0.0f, 2, 0);
   GameAudio_PlaySfx(0x86, position, 0, 0);
   f32 strength = 0.5f;

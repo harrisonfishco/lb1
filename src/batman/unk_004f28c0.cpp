@@ -4,11 +4,15 @@
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gamecamera_unk.h"
+#include "../gameapi/gameobject_unk.h"
+#include "../gameapi/gamepads_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "cinfoentry_unk.h"
+#include "worldinfo_type_unk.h"
 #include <math.h>
 #include <string.h>
 
@@ -43,8 +47,8 @@ u16 SeekRot(u16 current, u16 target, f32 rate);
 
 struct nuhspecial_s;
 extern nuvec_s g_unk0095fd38;
-char *FUN_0066b920(struct GizFlockAllocOwner *owner, u16 value);
-i32 Unk006661b0(char *world, nuhspecial_s *special, char *name);
+char *FUN_0066b920(WORLDINFO_s *owner, u16 value);
+i32 Unk006661b0(WORLDINFO_s *world, nuhspecial_s *special, char *name);
 
 extern "C" f32 NuFsqrt(f32 f);
 f32 NuFmin(f32 a, f32 b);
@@ -82,10 +86,6 @@ static f32 FUN_004f29c0(f32 value) {
 }
 extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *Obj;
-struct Unk004f3110Obj {
-  char raw[0x1648];
-};
-#define OBJ(n) (((Unk004f3110Obj *)Obj)[n])
 extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement,
                                     f32 radius, f32 scale_y, i32 scan_flags,
                                     u32 terrain_mask);
@@ -97,7 +97,7 @@ __declspec(noinline) static f32 FUN_004f2b60(f32 value) {
 
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-void FUN_004f2bc0(char *world) {
+void FUN_004f2bc0(WORLDINFO_s *world) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
     // original has a copy of each. Which function it is isn't known.
@@ -105,7 +105,7 @@ void FUN_004f2bc0(char *world) {
     FUN_004f2b60(0);
   }
   for (i32 i = 0; i < 2; i++) {
-    char *o = FUN_0066b920((struct GizFlockAllocOwner *)world, 10);
+    char *o = FUN_0066b920(world, 10);
     g_unk009cce50[i].obj = o;
     if (o == 0)
       continue;
@@ -201,7 +201,7 @@ static void FUN_004f2da0(char *target) {
     g_unk009cce50[k].state = 1;
     g_unk009cce50[k].index = 0;
     g_unk009cce50[k].best_dist = 1e9f;
-    g_unk009cce50[k].pos = *&GameCam->position;
+    g_unk009cce50[k].pos = GameCam->position;
     g_unk009cce50[k].pos.y += (f64)0.1f;
     g_unk009cce50[k].pos.x += NuRandFloat() * 2.0f - 1.0f;
     o->v28 = g_unk009cce50[k].pos;
@@ -261,23 +261,19 @@ static i32 FUN_004f3110(u32 index) {
   i32 i = g_unk009cce50[index].index;
   if (i < HIGHGAMEOBJECT) {
     do {
-      if ((*(u32 *)((char *)&OBJ(i) + 0x1fc) & 0x1000) != 0 &&
-          *(u8 *)((char *)&OBJ(i) + 0x257) == 0 &&
-          *(u8 *)((char *)&OBJ(i) + 0x254) != 0 &&
-          *(u8 *)((char *)&OBJ(i) + 0x24c) == 0xff &&
-          (*(u8 *)((char *)&OBJ(i) + 0x1f8) & 1) != 0) {
+      if ((Obj[i].flags1fc & 0x1000) != 0 && Obj[i].b257 == 0 &&
+          Obj[i].b254 != 0 && (u8)Obj[i].b24c == 0xff &&
+          (Obj[i].b1f8 & 1) != 0) {
         f32 d =
-            NuVecDistSqr((nuvec_s *)((char *)&OBJ(i) + 0x80),
+            NuVecDistSqr(&Obj[i].collision_position,
                          (nuvec_s *)(g_unk009cce50[index].target + 0x80), 0);
         if (d < g_unk009cce50[index].best_dist) {
           nuvec_s dir;
-          NuVecSub(&dir, (nuvec_s *)((char *)&OBJ(i) + 0x80),
-                   &g_unk009cce50[index].pos);
+          NuVecSub(&dir, &Obj[i].collision_position, &g_unk009cce50[index].pos);
           if (NewRayCastScaleYMask(&g_unk009cce50[index].pos, &dir, 0.0f, 1.0f,
                                    0, 0) == 0) {
             g_unk009cce50[index].best_dist = d;
-            g_unk009cce50[index].hit =
-                *(nuvec_s *)(((char *)Obj) + i * 0x1648 + 0x5c);
+            g_unk009cce50[index].hit = Obj[i].position;
             g_unk009cce50[index].index++;
             if (g_unk009cce50[index].index >= HIGHGAMEOBJECT) {
               goto finish;
@@ -310,13 +306,13 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
               i32 flags, i32 probe, i32 context);
 
 #define S g_unk009cce50[index]
-#define SOBJ ((Unk004f3070Obj *)S.obj)
 
 static void FUN_004f3370(u32 index) {
   if (index >= 2) {
     return;
   }
-  if (S.obj == 0 || S.target == 0 || ((SOBJ->flags >> 1) & 1) == 0) {
+  if (S.obj == 0 || S.target == 0 ||
+      ((((Unk004f3070Obj *)S.obj)->flags >> 1) & 1) == 0) {
     return;
   }
   f32 t = S.f20 + FRAMETIME;
@@ -325,32 +321,32 @@ static void FUN_004f3370(u32 index) {
     if (*(u8 *)(S.target + 0x9db) != 0x54) {
       S.state = 3;
       S.f20 = 0.0f;
-      SOBJ->v1c = *&GameCam->position;
-      SOBJ->v1c.y = (f32)(SOBJ->v1c.y + 1.0);
-      Unk004f3070Obj *p = SOBJ;
+      ((Unk004f3070Obj *)S.obj)->v1c = GameCam->position;
+      ((Unk004f3070Obj *)S.obj)->v1c.y =
+          (f32)(((Unk004f3070Obj *)S.obj)->v1c.y + 1.0);
+      Unk004f3070Obj *p = ((Unk004f3070Obj *)S.obj);
       p->v1c.x = NuRandFloat() * 2.0f - 1.0 + p->v1c.x;
       return;
     }
     S.f28 -= FRAMETIME;
-    char *found = 0;
+    GameObject_s *found = 0;
     i32 i = 0;
     f32 best = 1e9f;
     if (HIGHGAMEOBJECT > 0) {
       do {
-        char *o = (char *)&OBJ(i);
-        if ((*(u32 *)(o + 0x1fc) & 0x1000) != 0 && *(u8 *)(o + 0x257) == 0 &&
-            *(u8 *)(o + 0x254) != 0 && *(u8 *)(o + 0x24c) == 0xff &&
-            (*(u8 *)(o + 0x1f8) & 1) != 0 &&
-            (*(u32 *)(o + 0x140c) & 0x80000000) == 0) {
-          f32 d =
-              NuVecDistSqr((nuvec_s *)(S.obj + 0x28), (nuvec_s *)(o + 0x80), 0);
+        GameObject_s *o = &Obj[i];
+        if ((o->flags1fc & 0x1000) != 0 && o->b257 == 0 && o->b254 != 0 &&
+            (u8)o->b24c == 0xff && (o->b1f8 & 1) != 0 &&
+            (o->flags140c & 0x80000000) == 0) {
+          f32 d = NuVecDistSqr((nuvec_s *)(S.obj + 0x28),
+                               &o->collision_position, 0);
           if (d < best) {
             if (d < g_unk00944024 && S.f28 > 0.0f) {
               goto none;
             }
-            if (*(u8 *)((char *)&OBJ(i) + 0x9db) != 0x5a) {
+            if ((u8)Obj[i].character_context != 0x5a) {
               best = d;
-              found = (char *)&OBJ(i);
+              found = &Obj[i];
             }
           }
         }
@@ -358,27 +354,26 @@ static void FUN_004f3370(u32 index) {
       } while (i < HIGHGAMEOBJECT);
     }
     if (found != 0) {
-      SOBJ->v1c = *(nuvec_s *)(found + 0x5c);
-      Unk004f3070Obj *p = SOBJ;
+      ((Unk004f3070Obj *)S.obj)->v1c = found->position;
+      Unk004f3070Obj *p = ((Unk004f3070Obj *)S.obj);
       p->v1c.y = p->f90 + p->v1c.y;
       if (S.f28 < 0.0f) {
         S.f28 = 1.0f;
-        if (ObjHitObj((GameObject_s *)S.target, (GameObject_s *)found, 0,
-                      0x40000, 0, 1) != 0) {
+        if (ObjHitObj((GameObject_s *)S.target, found, 0, 0x40000, 0, 1) != 0) {
           char *tg = S.target;
-          i32 a = NuAtan2D(*(f32 *)(tg + 0x5c) - *(f32 *)(found + 0x5c),
-                           *(f32 *)(tg + 0x64) - *(f32 *)(found + 0x64));
-          *(u16 *)(found + 0x246) = a;
-          *(u16 *)(found + 0x58) = a;
-          *(u16 *)(found + 0x5a) = a;
+          i32 a = NuAtan2D(*(f32 *)(tg + 0x5c) - found->position.x,
+                           *(f32 *)(tg + 0x64) - found->position.z);
+          found->movement_angle = a;
+          found->facing_angle = a;
+          found->movement_facing_angle = a;
         }
       }
       goto seek;
     }
   none:
     if (best == 1e9) {
-      SOBJ->v1c = *(nuvec_s *)(S.target + 0x5c);
-      Unk004f3070Obj *p = SOBJ;
+      ((Unk004f3070Obj *)S.obj)->v1c = *(nuvec_s *)(S.target + 0x5c);
+      Unk004f3070Obj *p = ((Unk004f3070Obj *)S.obj);
       p->v1c.y = p->f90 + p->v1c.y;
     }
     goto seek;
@@ -392,17 +387,17 @@ static void FUN_004f3370(u32 index) {
     if (t > 2.0f) {
       S.state = 0;
       S.target = 0;
-      SOBJ->flags &= 0xfffd;
-      SOBJ->flags &= 0xfffe;
-      SOBJ->flags |= 8;
+      ((Unk004f3070Obj *)S.obj)->flags &= 0xfffd;
+      ((Unk004f3070Obj *)S.obj)->flags &= 0xfffe;
+      ((Unk004f3070Obj *)S.obj)->flags |= 8;
       return;
     }
   }
 seek:
-  SeekVec(&SOBJ->v28, &SOBJ->v28, &SOBJ->v1c, 1.0f);
+  SeekVec(&((Unk004f3070Obj *)S.obj)->v28, &((Unk004f3070Obj *)S.obj)->v28,
+          &((Unk004f3070Obj *)S.obj)->v1c, 1.0f);
 }
 #undef S
-#undef SOBJ
 
 struct ANIMPACKET_s;
 struct GIZMOBLOWUP_s;
@@ -421,87 +416,79 @@ extern u32 g_unk0095f730;
 extern i32 g_unk00960e1c;
 extern u16 g_unk00961b10;
 extern i16 g_unk00961b14;
-struct Unk004f37e0CInfo {
-  char pad0[8];
-  u64 flags;
-};
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
 
-#define F32(o, off) (*(f32 *)((o) + (off)))
-#define U16(o, off) (*(u16 *)((o) + (off)))
-#define U8(o, off) (*(u8 *)((o) + (off)))
-#define PTR(o, off) (*(char **)((o) + (off)))
-
 void FUN_004f37e0(void *w, GameObject_s *o2) {
-  char *obj = (char *)o2;
-  char *world = (char *)w;
+  GameObject_s *obj = o2;
+  WORLDINFO_s *world = (WORLDINFO_s *)w;
   char *list2[0x100];
   char *list[0x40];
   nuvec_s dir, tmp, lo, hi;
   f32 dot;
   f32 t;
   i32 i, n, k;
-  char *o;
+  GameObject_s *o;
   char *g;
-  if (U8(obj, 0x9db) == 0x54) {
-    U16(obj, 0x9d0) = U16(obj, 0x9d2);
-    if (U8(obj, 0x9df) == 1 &&
-        *(i32 *)(PTR(PTR(obj, 0x50), 0xc) + 0x5e8) != 0) {
-      t = (f32)RotDiff(U16(obj, 0x15aa), U16(obj, 0x246)) / FRAMETIME;
+  if (((u8)obj->character_context) == 0x54) {
+    obj->context_animation = ((u16)obj->s9d2);
+    if (obj->action_movement_state == 1 &&
+        *(i32 *)(((char *)obj->p50->animations) + 0x5e8) != 0) {
+      t = (f32)RotDiff(obj->previous_movement_angle, obj->movement_angle) /
+          FRAMETIME;
       t = (f32)fabs(t);
       if (t > 8192.0f)
-        U16(obj, 0x9d0) = 0x17a;
+        obj->context_animation = 0x17a;
     }
     {
-      i32 id = *(i16 *)(obj + 0x9d0);
-      if (*(i32 *)(PTR(PTR(obj, 0x50), 0xc) + id * 4) != 0 &&
-          AnimPlaying((ANIMPACKET_s *)(obj + 8), id, 1, 0) == 0)
+      i32 id = obj->context_animation;
+      if (*(i32 *)(((char *)obj->p50->animations) + id * 4) != 0 &&
+          AnimPlaying((ANIMPACKET_s *)&obj->anim_time, id, 1, 0) == 0)
         goto done;
     }
-    GameAudio_PlaySfx(0x9d, (nuvec_s *)(obj + 0x80), 0, 0);
+    GameAudio_PlaySfx(0x9d, &obj->collision_position, 0, 0);
     t = FRAMETIME;
-    F32(obj, 0x98c) = t + F32(obj, 0x98c);
-    if (F32(obj, 0x998) < 0.2f &&
-        (*(u32 *)(PTR(obj, 0x112c) + 4) & g_unk0095f730))
-      F32(obj, 0x998) = 0.2f;
-    F32(obj, 0x998) -= FRAMETIME;
-    if (F32(obj, 0x998) <= 0.0f) {
-      U8(obj, 0x9db) = 0xff;
+    obj->context_timer = t + obj->context_timer;
+    if (obj->context_duration < 0.2f &&
+        (obj->p112c->buttons_held & g_unk0095f730))
+      obj->context_duration = 0.2f;
+    obj->context_duration -= FRAMETIME;
+    if (obj->context_duration <= 0.0f) {
+      *(u8 *)&obj->character_context = 0xff;
       goto done;
     }
-    if (F32(obj, 0x988) > 0.0f && F32(obj, 0x98c) > F32(obj, 0x988)) {
-      U8(obj, 0x9db) = 0xff;
+    if (obj->f988 > 0.0f && obj->context_timer > obj->f988) {
+      *(u8 *)&obj->character_context = 0xff;
       goto done;
     }
-    if (!(F32(obj, 0x98c) >= 0.5f))
+    if (!(obj->context_timer >= 0.5f))
       goto done;
-    NuVecRotateY(&dir, &v001, U16(obj, 0x246));
+    NuVecRotateY(&dir, &v001, obj->movement_angle);
     if (Cheat_IsOn(&g_unk00936f10[CHEAT_SONARDISABLE])) {
-      lo.x = F32(obj, 0x80) - 1.1f;
-      lo.y = F32(obj, 0x84) - 1.1f;
-      lo.z = F32(obj, 0x88) - 1.1f;
-      hi.x = F32(obj, 0x80) + 1.1f;
-      hi.y = F32(obj, 0x84) + 1.1f;
-      hi.z = F32(obj, 0x88) + 1.1f;
+      lo.x = obj->collision_position.x - 1.1f;
+      lo.y = obj->collision_position.y - 1.1f;
+      lo.z = obj->collision_position.z - 1.1f;
+      hi.x = obj->collision_position.x + 1.1f;
+      hi.y = obj->collision_position.y + 1.1f;
+      hi.z = obj->collision_position.z + 1.1f;
       n = 0;
-      o = (char *)Obj;
-      for (i = 0; i < HIGHGAMEOBJECT; i++, o += 0x1648) {
-        if (!(*(u32 *)(o + 0x1fc) & 1) || !(*(u32 *)(o + 0x1fc) & 0x1000))
+      o = Obj;
+      for (i = 0; i < HIGHGAMEOBJECT; i++, o++) {
+        if (!(o->flags1fc & 1) || !(o->flags1fc & 0x1000))
           continue;
-        if (U8(o, 0x257) != 0 || (*(u32 *)(o + 0x140c) & 0x80000000) ||
-            U8(o, 0x24c) != 0xff || *(i32 *)(o + 0x1158) != 0 ||
-            U8(o, 0x24d) == 0)
+        if (o->b257 != 0 || (o->flags140c & 0x80000000) ||
+            ((u8)o->b24c) != 0xff || o->p1158 != 0 || o->ground_flags == 0)
           continue;
-        if (((Unk004f37e0CInfo *)CInfo)[(i8)U8(o, 0x9db)].flags &
+        if (((CInfoEntry *)CInfo)[(i8)((u8)o->character_context)].flags &
             0x432008000ULL)
           continue;
-        if (F32(o, 0x80) < lo.x || F32(o, 0x80) > hi.x || F32(o, 0x88) < lo.z ||
-            F32(o, 0x88) > hi.z || F32(o, 0x84) < lo.y || F32(o, 0x84) > hi.y)
+        if (o->collision_position.x < lo.x || o->collision_position.x > hi.x ||
+            o->collision_position.z < lo.z || o->collision_position.z > hi.z ||
+            o->collision_position.y < lo.y || o->collision_position.y > hi.y)
           continue;
         if (g_unk009cceb0 != 0 &&
             Cheat_IsOn(&g_unk00936f10[CHEAT_SONAR360]) == 0) {
-          if (NuVecDistSqr((nuvec_s *)(o + 0x80), (nuvec_s *)(obj + 0x80),
+          if (NuVecDistSqr(&o->collision_position, &obj->collision_position,
                            &tmp) > g_unk00944020)
             continue;
           NuVecNorm(&tmp, &tmp);
@@ -510,40 +497,42 @@ void FUN_004f37e0(void *w, GameObject_s *o2) {
             continue;
         }
         if (n < 0x40)
-          list[n++] = o;
+          list[n++] = (char *)o;
       }
       if (n > 0 && ParticlesPerSecond(5.0f, FRAMETIME) > 0) {
-        o = list[qrand() / (0xffff / n + 1)];
-        if (ObjHitObj((GameObject_s *)obj, (GameObject_s *)o, 0, 0x40000, 0,
-                      1) != 0) {
-          i32 a = NuAtan2D(F32(obj, 0x5c) - F32(o, 0x5c),
-                           F32(obj, 0x64) - F32(o, 0x64));
-          U16(o, 0x246) = a;
-          U16(o, 0x58) = a;
-          U16(o, 0x5a) = a;
+        o = (GameObject_s *)list[qrand() / (0xffff / n + 1)];
+        if (ObjHitObj(obj, o, 0, 0x40000, 0, 1) != 0) {
+          i32 a = NuAtan2D(obj->position.x - o->position.x,
+                           obj->position.z - o->position.z);
+          o->movement_angle = a;
+          o->facing_angle = a;
+          o->movement_facing_angle = a;
         }
       }
     }
-    g = PTR(world, 0x5230);
+    g = ((char *)world->gizmo_blowups);
     if (g != 0) {
-      lo.x = F32(obj, 0x80) - 1.7f;
-      lo.y = F32(obj, 0x84) - 1.7f;
-      lo.z = F32(obj, 0x88) - 1.7f;
-      hi.x = F32(obj, 0x80) + 1.7f;
-      hi.y = F32(obj, 0x84) + 1.7f;
-      hi.z = F32(obj, 0x88) + 1.7f;
+      lo.x = obj->collision_position.x - 1.7f;
+      lo.y = obj->collision_position.y - 1.7f;
+      lo.z = obj->collision_position.z - 1.7f;
+      hi.x = obj->collision_position.x + 1.7f;
+      hi.y = obj->collision_position.y + 1.7f;
+      hi.z = obj->collision_position.z + 1.7f;
       n = 0;
-      for (i = 0; i < *(i32 *)(world + 0x5228); i++, g += 0x12c) {
+      for (i = 0; i < world->gizmo_blowup_count; i++, g += 0x12c) {
         u32 fl = *(u32 *)(g + 0xa0);
         if ((fl & 1) || !(fl & 0x800000) || !(fl & 0x4000) ||
-            !(U8(g, 0xa4) & 0x40))
+            !((*(u8 *)((g) + (0xa4))) & 0x40))
           continue;
-        if (F32(g, 0x58) < lo.x || F32(g, 0x58) > hi.x || F32(g, 0x60) < lo.z ||
-            F32(g, 0x60) > hi.z || F32(g, 0x5c) < lo.y || F32(g, 0x5c) > hi.y)
+        if ((*(f32 *)((g) + (0x58))) < lo.x ||
+            (*(f32 *)((g) + (0x58))) > hi.x ||
+            (*(f32 *)((g) + (0x60))) < lo.z ||
+            (*(f32 *)((g) + (0x60))) > hi.z ||
+            (*(f32 *)((g) + (0x5c))) < lo.y || (*(f32 *)((g) + (0x5c))) > hi.y)
           continue;
         if (g_unk009cceb0 != 0 &&
             Cheat_IsOn(&g_unk00936f10[CHEAT_SONAR360]) == 0) {
-          if (NuVecDistSqr((nuvec_s *)(g + 0x40), (nuvec_s *)(obj + 0x80),
+          if (NuVecDistSqr((nuvec_s *)(g + 0x40), &obj->collision_position,
                            &tmp) > 2.89f)
             continue;
           NuVecNorm(&tmp, &tmp);
@@ -558,31 +547,31 @@ void FUN_004f37e0(void *w, GameObject_s *o2) {
         GIZMOBLOWUP_s *blowup =
             (GIZMOBLOWUP_s *)list2[qrand() / (0xffff / n + 1)];
         GizmoBlowupBlowup(blowup, 1, 6, 1, 0, 1);
-        NewBuzzFrames((nupad_s *)(*(void **)PTR(obj, 0x112c)), 2, 0);
-        if (*(u8 *)(obj + 0x1fc) & 0x80)
+        NewBuzzFrames((nupad_s *)obj->p112c->bound_pad, 2, 0);
+        if (obj->b1fc & 0x80)
           Hint_SetComplete(g_unk00960e1c);
       }
     }
-  } else if (U8(obj, 0x24d) != 0 && ObjLandReady((GameObject_s *)obj) != 0 &&
-             (*(u32 *)(PTR(obj, 0x112c) + 8) & g_unk0095f730)) {
-    U8(obj, 0x9db) = 0x54;
+  } else if (obj->ground_flags != 0 && ObjLandReady(obj) != 0 &&
+             (obj->p112c->buttons_pressed & g_unk0095f730)) {
+    obj->character_context = 0x54;
     if (Cheat_IsOn(&g_unk00936f10[CHEAT_SONAR360]) && g_unk00961b14 != -1 &&
-        *(i32 *)(PTR(PTR(obj, 0x50), 0xc) + g_unk00961b14 * 4) != 0) {
-      U16(obj, 0x9d0) = g_unk00961b14;
-      U8(obj, 0x9df) = 2;
+        *(i32 *)(((char *)obj->p50->animations) + g_unk00961b14 * 4) != 0) {
+      obj->context_animation = g_unk00961b14;
+      obj->action_movement_state = 2;
     } else {
-      U16(obj, 0x9d0) = g_unk00961b10;
-      U8(obj, 0x9df) = 1;
+      obj->context_animation = g_unk00961b10;
+      obj->action_movement_state = 1;
     }
-    U16(obj, 0x9d2) = U16(obj, 0x9d0);
-    F32(obj, 0x98c) = 0.0f;
-    F32(obj, 0x998) = 0.3f;
-    if (*(u32 *)(PTR(PTR(obj, 0x54), 0x24) + 0x148) & 0x800000)
-      F32(obj, 0x988) = 4.8f;
+    obj->s9d2 = ((u16)obj->context_animation);
+    obj->context_timer = 0.0f;
+    obj->context_duration = 0.3f;
+    if (obj->p54->game_character->flags148 & 0x800000)
+      obj->f988 = 4.8f;
     else
-      F32(obj, 0x988) = 0.0f;
+      obj->f988 = 0.0f;
     if (Cheat_IsOn(&g_unk00936f10[CHEAT_SONARBATS]))
-      FUN_004f2da0(obj);
+      FUN_004f2da0((char *)obj);
   }
 done:
   for (k = 0; k < 2; k++) {
@@ -594,10 +583,6 @@ done:
     }
   }
 }
-#undef F32
-#undef U16
-#undef U8
-#undef PTR
 
 extern GameObject_s *Player[8];
 extern i32 g_unk009604c0;
@@ -608,15 +593,13 @@ i32 FUN_004f41e0(void) {
     return 0;
   }
   for (i32 i = 0; i < 8; i++) {
-    char *obj = (char *)Player[i];
-    if (obj != NULL && (*(u8 *)(obj + 0x1fc) & 0x80) &&
-        *(i32 *)(obj + 0x1158) == 0 &&
-        (g_unk009604c0 == -1 || *(i8 *)(obj + 0x9db) != g_unk009604c0)) {
-      if (*(u32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x148) &
-          0x800000) {
+    GameObject_s *obj = Player[i];
+    if (obj != NULL && (obj->b1fc & 0x80) && obj->p1158 == 0 &&
+        (g_unk009604c0 == -1 || obj->character_context != g_unk009604c0)) {
+      if (obj->p54->game_character->flags148 & 0x800000) {
         return 1;
       }
-      char *part = *(char **)(obj + 0x1144);
+      char *part = (char *)obj->p1144;
       if (part != NULL && (*(u8 *)(part + 0x14) & 8)) {
         return 1;
       }
@@ -625,18 +608,16 @@ i32 FUN_004f41e0(void) {
   return 0;
 }
 
-i32 FUN_004f4280(char *obj) {
+i32 FUN_004f4280(GameObject_s *obj) {
   if (g_unk009cceb4 != 0 && Cheat_IsOn(&g_unk00936f10[CHEAT_SONAR360]) == 0) {
-    char *pad = *(char **)(obj + 0x112c);
-    if (*(f32 *)(pad + 0x28) > 0.0f)
-      *(u16 *)(obj + 0x5a) =
-          GamePad_InputAngle((GameObject_s *)obj, (GAMEPAD_s *)pad);
+    GAMEPAD_s *pad = obj->p112c;
+    if (pad->input_magnitude > 0.0f)
+      obj->movement_facing_angle = GamePad_InputAngle(obj, pad);
   }
-  *(u16 *)(obj + 0x58) =
-      TurnRot(*(u16 *)(obj + 0x58), *(u16 *)(obj + 0x5a), 0x8000, 0);
-  *(u16 *)(obj + 0x246) =
-      SeekRot(*(u16 *)(obj + 0x246), *(u16 *)(obj + 0x58), 10.0f);
-  *(u16 *)(obj + 0x5a) = *(u16 *)(obj + 0x58);
+  obj->facing_angle =
+      TurnRot(obj->facing_angle, obj->movement_facing_angle, 0x8000, 0);
+  obj->movement_angle = SeekRot(obj->movement_angle, obj->facing_angle, 10.0f);
+  obj->movement_facing_angle = obj->facing_angle;
   return 1;
 }
 

@@ -2,6 +2,8 @@
 // copies (the functions after them are not matched yet).
 
 #include "../batman/batman_types.h"
+#include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_type_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
@@ -14,7 +16,9 @@
 #include "apichar_unk.h"
 #include "area_unk.h"
 #include "bolt_unk.h"
+#include "characterdata_unk.h"
 #include "customiser_settings_unk.h"
+#include "door_unk.h"
 #include "edata_unk.h"
 #include "emptystring_unk.h"
 #include "fadesys_unk.h"
@@ -24,6 +28,7 @@
 #include "gamemsg_unk.h"
 #include "gameobject1144_unk.h"
 #include "gamepads_unk.h"
+#include "gizaimessage_unk.h"
 #include "hint_unk.h"
 #include <stddef.h>
 #include <stdio.h>
@@ -68,10 +73,6 @@ i32 g_unk00ab39c0 = 0;
 GameObject_s *drawbosshitpoints = 0;
 i32 g_unk_00ab39c8 = 0;
 
-struct DOOR_s {
-  u8 pad0[0xa0];
-  nugspline_s *spline; // 0xa0
-};
 struct nugscn_s;
 struct PLAYER_SOCK_START {
   i32 f0;
@@ -150,13 +151,13 @@ void Players_InitPositions(WORLDINFO_s *world) {
     if (bonus && spline->length >= 4) {
       i32 count = spline->length / 4;
       i32 start = qrand() / (65535 / count + 1) * 4;
-      PlayerStart[0].pos = &spline->pts[start];
-      PlayerStart[0].angle =
-          NuAtan2D(spline->pts[start + 1].x - PlayerStart[0].pos->x,
-                   spline->pts[start + 1].z - PlayerStart[0].pos->z);
+      PlayerStart->pos = &spline->pts[start];
+      PlayerStart->angle =
+          NuAtan2D(spline->pts[start + 1].x - PlayerStart->pos->x,
+                   spline->pts[start + 1].z - PlayerStart->pos->z);
       PlayerStart[1].pos = &spline->pts[start + 2];
       PlayerStart[1].angle =
-          NuAtan2D(spline->pts[start + 3].x - PlayerStart[0].pos->x,
+          NuAtan2D(spline->pts[start + 3].x - PlayerStart->pos->x,
                    spline->pts[start + 3].z - PlayerStart[1].pos->z);
     }
   }
@@ -167,14 +168,14 @@ void Players_InitPositions(WORLDINFO_s *world) {
     void *door = NULL;
     if (hub_from_superstory != -1) {
       i32 area = FUN_00648d80(&EDataList[hub_from_superstory], 5, 5);
-      door = FindDoorEntry_00615490((WORLDINFO_s *)world, area, -1, NULL);
+      door = FindDoorEntry_00615490(world, area, -1, NULL);
     } else if (g_unk009638a0 != -1) {
       door = Door_FindByName(world, "mission_door");
     } else if (hub_from_arcade != -1) {
       door = Door_FindByName(world, "door_to_network");
     } else if (hub_startoutsidebonusdoor_area != -1) {
-      door = FindDoorEntry_00615490((WORLDINFO_s *)world,
-                                    hub_startoutsidebonusdoor_area, -1, NULL);
+      door = FindDoorEntry_00615490(world, hub_startoutsidebonusdoor_area, -1,
+                                    NULL);
     } else if (g_unk00acb6c0 != 0) {
       door = Door_FindByName(world, "door_from_cutscene");
     } else if (g_unk00aca34c != -1) {
@@ -189,7 +190,7 @@ void Players_InitPositions(WORLDINFO_s *world) {
       } else {
         area = g_unk00aca34c;
       }
-      door = FindDoorEntry_00615490((WORLDINFO_s *)world, area, -1, NULL);
+      door = FindDoorEntry_00615490(world, area, -1, NULL);
     }
     if (door != NULL) {
       NuStrCpy(Door_ExitName, (const char *)door);
@@ -210,13 +211,13 @@ void Players_InitPositions(WORLDINFO_s *world) {
   }
   Door_ExitCameraSplineName[0] = '\0';
   if (g_unk00acb6c0 != 0) {
-    PlayerStart[0].pos = (nuvec_s *)&g_unk00acb6f0[0];
+    PlayerStart->pos = (nuvec_s *)g_unk00acb6f0;
     PlayerStart[1].pos = (nuvec_s *)&g_unk00acb6f0[1];
   }
   for (index = 0; index < 8; ++index) {
     PLAYER_POSITION_SOCK position;
     ComplexSockPosition(world->sock_sys, PlayerStart[index].pos, -1, -1,
-                        (SOCKPOSITION *)position.sock);
+                        (SOCKPOSITION *)&position);
     *(PLAYER_SOCK_START *)PlayerStart[index].pad_0x4 = position.start;
   }
   if (world->area != NULL && (world->area->flags & 0x40) != 0) {
@@ -234,11 +235,6 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 
 extern WORLDINFO_s *WORLD;
-
-struct RememberLevelData_s {
-  u8 pad0[0x64];
-  u32 flags; // 0x64
-};
 
 extern i32 VehicleArea;
 extern i32 GAMEDEMO;
@@ -269,7 +265,7 @@ void RememberPlayerIDs(i32 a, i32 b, i32 c) {
     return;
   }
   if (a == 0) {
-    u32 flags = ((RememberLevelData_s *)WORLD->current_level)->flags;
+    u32 flags = WORLD->current_level->flags;
     if (!(flags & 2) || (flags & 0x4e0)) {
       return;
     }
@@ -300,11 +296,6 @@ void RememberPlayerIDs(i32 a, i32 b, i32 c) {
     PlayerID[1] = tmp;
   }
 }
-
-struct Unk00ad2110 {
-  u32 pad0[0x28 / 4];
-  f32 f28; // 0x28
-};
 
 struct GIZAIMESSAGE_s;
 extern GIZAIMESSAGE_s *g_unk00ad2110;
@@ -342,7 +333,7 @@ nuvec_s *Player_StartPos(GameObject_s *obj) {
   }
   index %= 8;
   return PlayerStart[index].pos != 0 ? PlayerStart[index].pos
-                                     : PlayerStart[0].pos;
+                                     : PlayerStart->pos;
 }
 
 i32 Players_AveragePos(nuvec_s *position, SOCKPOSITION_s *socket_position) {
@@ -390,9 +381,9 @@ void SetPlayer() {
   } else {
     player = 0;
   }
-  if ((Unk00ad2110 *)g_unk00ad2110 != 0) {
+  if (g_unk00ad2110 != 0) {
     f32 v = player2 != 0 ? 1.0f : 0.0f;
-    ((Unk00ad2110 *)g_unk00ad2110)->f28 = v;
+    g_unk00ad2110->value = v;
   }
 }
 
@@ -490,7 +481,7 @@ struct Flags1fc {
 };
 
 void SetPlayerControl(GameObject_s *object, i32 on) {
-  ((Flags1fc *)&object->flags1fc)->active = on;
+  ((Flags1fc *)&object->b1fc)->active = on;
   if (SetPlayerControlFn != 0)
     SetPlayerControlFn(object);
   if ((object->flags1fc & 0x80) && (object->b24c == 0 || object->b24c == 1))
@@ -503,7 +494,7 @@ i32 MovingBackwards(GameObject_s *object) {
   GAMEPAD_s *pad = object->p112c;
   i32 difference;
   if (pad->operator_data != 0 && pad->input_magnitude != 0.0f) {
-    difference = RotDiff(object->p112c->input_angle + GameCam->input_yaw,
+    difference = RotDiff(object->p112c->input_angle + GameCam->yaw,
                          object->movement_angle);
     if (difference < -0x4000 || difference > 0x4000) {
       return 1;
@@ -663,28 +654,6 @@ bool FindFurthestPlayerFromVec(nuvec_s *position, GameObject_s **found,
   return *found ? true : false;
 }
 
-struct Unk005c2250Area {
-  u8 pad0[0x7c];
-  u8 flags7c; // 0x7c
-};
-struct Unk005c2250World {
-  u8 pad0[0x130];
-  Unk005c2250Area *area; // 0x130
-};
-struct Unk005c2250Pad {
-  u32 pad0;
-  u32 buttons_held;    // 0x04
-  u32 buttons_pressed; // 0x08
-};
-struct Unk005c2250CharData54 {
-  u8 pad0[0x18];
-  void (*move_fn)(GameObject_s *); // 0x18
-};
-struct Unk005c2250AreaSave {
-  u8 pad0[6];
-  u8 minikit_complete; // 0x06
-  u8 pad7[5];
-};
 struct Unk005c2250FreePlay {
   i16 id;
   i16 pad2;
@@ -695,15 +664,14 @@ struct Unk005c2250Block {
 
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 i32 Customiser_GetSlotState_00610300(i32 i);
-struct Unk631c30Obj;
-i32 FUN_00631c30(Unk631c30Obj *o);
+i32 FUN_00631c30(GameObject_s *o);
 i32 GetUnk0093618c(void);
 void Hint_SetComplete(i32 id);
 struct COLLECTID;
 i32 InCollectList_Index(i32 id, COLLECTID *list, i32 count);
 i32 AreaFromMiniKitID(i32 minikitId);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
-i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused);
+i32 NewPlayerCharacter(GameObject_s *object, i32 id, i32 old_id, i32 unused);
 void RememberPlayerIDs(i32 a, i32 b, i32 c);
 void Move_DEFAULT(GameObject_s *object);
 extern i32 LEGOCONTEXT_SUPERCARRY;
@@ -723,7 +691,7 @@ extern TERRSURFACE_s LayerTypes[17];
 // from saga-pc legoapi/players.cpp
 void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
   f32 hold_time = object->f1234;
-  Unk005c2250World *world = (Unk005c2250World *)WorldInfo_CurrentlyActive();
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   i32 old_id;
   i32 left;
   i32 right;
@@ -741,12 +709,12 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
   i32 i;
 
   FULLDEBUGTOGGLE = 0;
-  if ((world->area != NULL && (world->area->flags7c & 0x40) &&
+  if ((world->area != NULL && (*(u8 *)&world->area->flags & 0x40) &&
        Customiser_GetSlotState_00610300(0) != 2 &&
        Customiser_GetSlotState_00610300(1) != 2) ||
       FadeSys.fade != 0.0f ||
       (CInfo[object->character_context].flags & 0x100) != 0 ||
-      FUN_00631c30((Unk631c30Obj *)object) != 0 || object->p1158 != NULL ||
+      FUN_00631c30(object) != 0 || object->p1158 != NULL ||
       (object->p54->game_character->flags148 & 0x20000000) != 0 ||
       FreePlay == 0) {
     return;
@@ -784,15 +752,15 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
       left_mask &= ~GAMEPAD_LIFT;
       right_mask &= ~GAMEPAD_LIFT;
     }
-    left = ((Unk005c2250Pad *)object->p112c)->buttons_pressed & left_mask;
-    right = ((Unk005c2250Pad *)object->p112c)->buttons_pressed & right_mask;
+    left = object->p112c->buttons_pressed & left_mask;
+    right = object->p112c->buttons_pressed & right_mask;
     if (left != 0 && right != 0) {
       right = 0;
       left = 0;
     }
     if (left == 0 && right == 0 && (object->flags1fc & 0x80)) {
-      left = ((Unk005c2250Pad *)object->p112c)->buttons_held & left_mask;
-      right = ((Unk005c2250Pad *)object->p112c)->buttons_held & right_mask;
+      left = object->p112c->buttons_held & left_mask;
+      right = object->p112c->buttons_held & right_mask;
       if (left != 0 && right != 0) {
         right = 0;
         left = 0;
@@ -874,8 +842,7 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
         area = AreaFromMiniKitID(id);
         if (area != -1) {
           if (((u8 *)Game_AreaSave) == NULL ||
-              ((Unk005c2250AreaSave *)Game_AreaSave)[area].minikit_complete ==
-                  0) {
+              Game_AreaSave[area].minikit_complete == 0) {
             continue;
           }
         } else if (!(GCDataList[id].flags13c & 0x80000000) &&
@@ -913,7 +880,7 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
       }
     }
     if (object->f21c != 2000000.0f && object->f224 != 2000000.0f &&
-        ((Unk005c2250CharData54 *)object->p54)->move_fn != Move_DEFAULT &&
+        object->p54->move_fn != Move_DEFAULT &&
         CDataList[id].top - CDataList[id].bottom >=
             (f32)((f64)object->f224 - object->f21c)) {
       GameAudio_PlaySfx(0x45, &object->collision_position, 0, 0);
@@ -935,16 +902,16 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
   if (object->character_context == g_unk009604e0 &&
       (CDataList[id].model_flags & 0x100000)) {
     saved = 1;
-    block = *(Unk005c2250Block *)((char *)object + 0x94c);
+    block = *(Unk005c2250Block *)&object->carry_basis[0].x;
   }
-  NewPlayerCharacter((char *)object, id, old_id, 1);
+  NewPlayerCharacter(object, id, old_id, 1);
   RememberPlayerIDs(0, Player[0] != NULL ? Player[0]->character_id : -1,
                     Player[1] != NULL ? Player[1]->character_id : -1);
   if (Player_ToggledCharacterFn != NULL) {
     Player_ToggledCharacterFn(object, left);
   }
   if (saved) {
-    *(Unk005c2250Block *)((char *)object + 0x94c) = block;
+    (*(Unk005c2250Block *)&object->carry_basis[0].x) = block;
   }
   object->f1234 = hold_time;
   if (sound != 0) {
@@ -1084,7 +1051,7 @@ i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,
       continue;
     if (flags1144 != 0) {
       if (obj->p1144 != NULL &&
-          (*(u32 *)&obj->p1144->flags14 & flags1144) == flags1144) {
+          ((u32)obj->p1144->flags14 & flags1144) == flags1144) {
         if (!require_all)
           return 1;
       } else if (require_all)
@@ -1105,15 +1072,14 @@ i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,
         continue;
     }
     if (weapon != -1) {
-      if (((GAMECHARACTERDATA_s *)cd->game_character)->movement_type ==
-          weapon) {
+      if (cd->game_character->movement_type == weapon) {
         if (!require_all)
           return 1;
       } else if (require_all)
         continue;
     }
     if (fn != NULL) {
-      if (fn((GAMECHARACTERDATA_s *)cd->game_character))
+      if (fn(cd->game_character))
         return 1;
     } else if (require_all)
       return 1;
@@ -1277,8 +1243,8 @@ void LoseHitPoints(GameObject_s *obj, i32 count) {
       return;
     if (pos != NULL) {
       if (DrawHitPoints(obj, x, y, size, 1.0f, type, scale, 1, pos) == 2) {
-        void *gm;
-        msg.special = (nuhspecial_s *)&WORLD->lev_objs[pos->index];
+        GAMEMESSAGE_s *gm;
+        msg.special = &WORLD->lev_objs[pos->index].special;
         msg.position = (nuvec_s *)pos;
         msg.scale = pos->scale;
         msg.target_scale = LOSEHEARTMSGSCALE2 * pos->scale;
@@ -1288,9 +1254,9 @@ void LoseHitPoints(GameObject_s *obj, i32 count) {
         msg.delay_fn = LoseHP_EndDelay;
         msg.delay = delay;
         msg.player = player;
-        gm = AddGameMsg(&msg);
+        gm = (GAMEMESSAGE_s *)AddGameMsg(&msg);
         if (gm != NULL && delay == 0.0f)
-          LoseHP_EndDelay((GAMEMESSAGE_s *)gm);
+          LoseHP_EndDelay(gm);
         delay += 0.1f;
       }
     }

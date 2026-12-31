@@ -1,6 +1,7 @@
 // gameapi/faders_unk.cpp: placed by tools/new.py; file name unproven
 // (saga keeps it in legoapi/render/light/faders.cpp).
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/common.h"
@@ -75,17 +76,12 @@ void Faders_Configure(WORLDINFO_s *world, char *config) {
     world->faders = NULL;
 }
 
-struct Unk00655990Obj {
-  char pad0[0x51a8];
-  char *specials;
-  i32 count;
-};
 extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
 
-void HideAllFaderSpecials(Unk00655990Obj *obj) {
-  if (obj->specials != 0) {
-    for (i32 i = 0; i < obj->count; i++) {
-      NuSpecialSetVisibility(obj->specials + i * 0x28, 0);
+void HideAllFaderSpecials(WORLDINFO_s *obj) {
+  if (obj->faders != 0) {
+    for (i32 i = 0; i < obj->fader_count; i++) {
+      NuSpecialSetVisibility((char *)obj->faders + i * 0x28, 0);
     }
   }
 }
@@ -121,7 +117,7 @@ void DrawFaders(WORLDINFO_s *world) {
         alpha = 1.0f - alpha;
       }
     } else {
-      f32 distance = NuVecDist((nuvec_s *)((u8 *)&matrix + 0x30),
+      f32 distance = NuVecDist((nuvec_s *)&matrix.m30,
                                &((Unk006559e0Cam *)pNuCam)->pos, NULL);
       if (distance < 0.5f) {
         continue;

@@ -2,6 +2,7 @@
 // InteractiveDisplay.cpp), 0x6000c0..0x6009c0.
 
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gameobject_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -67,11 +68,6 @@ void InteractiveDisplayManager::DumpLevel(WORLDINFO_s *world) {
 
 // Raw view for UpdateInputs.
 
-struct IDMPLAYER_s {
-  u8 pad000[0x1fc];
-  u8 flags1fc; // 0x1fc
-};
-
 struct GameObject_s;
 extern GameObject_s *Player[8];
 extern u32 g_unk0095f740;
@@ -86,8 +82,7 @@ void InteractiveDisplayManager::UpdateInputs() {
   f4c = f50 = 0.0f;
   i54 = i58 = 0;
   for (i32 i = 0; i < 2; i++) {
-    if (GamePad[i].input_ready && ((IDMPLAYER_s *)Player[i]) &&
-        (((IDMPLAYER_s *)Player[i])->flags1fc & 0x80)) {
+    if (GamePad[i].input_ready && Player[i] && (Player[i]->b1fc & 0x80)) {
       if (GamePad[i].bound_pad->digital_buttons_pressed & g_unk0095f778) {
         i54 = 1;
       } else if (GamePad[i].bound_pad->digital_buttons_pressed &

@@ -2,8 +2,10 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/area_unk.h"
+#include "../gameapi/door_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/fadesys_unk.h"
+#include "../gameapi/mission_unk.h"
 #include "../gameapi/streamstate_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../gameapi/unk_0060f560.h"
@@ -19,8 +21,11 @@
 #include "leveldata_unk.h"
 #include "nufpjmp_unk.h"
 #include "unk_00431950.h"
+#include "worldinfo_type_unk.h"
 #include "worldinfo_unk.h"
 #include <string.h>
+struct CUTINFO_s;
+struct cutsys_s;
 
 struct nufpcomjmp_s;
 
@@ -226,7 +231,6 @@ void Unk_SetPair_0060d0f0(i32 a, i32 b) {
   g_unk_00aca8d0 = b;
 }
 
-struct NuPadUnk006dd5b0;
 void NuFParDestroy(nufpar_s *p);
 NUFPAR *NuFParCreate(char *filename);
 int NuFParGetLine(NUFPAR *parser);
@@ -409,7 +413,7 @@ LEVELDATA *Levels_ConfigureList(char *path, VARIPTR *buffer,
     }
   }
 
-  NuFParDestroy((nufpar_s *)((struct NuPadUnk006dd5b0 *)parser));
+  NuFParDestroy(parser);
   if (level_count > 0) {
     buffer->void_ptr = current_level;
     if (count_out != 0) {
@@ -546,7 +550,6 @@ extern i32 LEVELSPLINECOUNT;
 
 extern i32 RenderHubFromCutscenePlayer;
 
-struct Unk60f100Mission;
 struct MISSIONDATA_s *Mission_Active(struct MISSIONSYS_s *ms);
 nugspline_s *NuSplineFind(nugscn_s *scene, char *name);
 
@@ -947,7 +950,7 @@ void LevelSplines_InitForLevel(WORLDINFO_s *world) {
     }
     if (levspl_i_start != -1) {
       name[0] = '\0';
-      if ((Unk60f100Mission *)Mission_Active(NULL) != NULL) {
+      if (Mission_Active(NULL) != NULL) {
         NuStrCpy(name, "bounty_start");
       } else if (world->area_index != -1 &&
                  (ADataList[world->area_index].flags & 0x40) &&
@@ -1103,7 +1106,7 @@ extern GameObject_s *player2;
 extern i32 g_unk009c5a5c;
 extern i32 g_unk009c5a58;
 extern i32 pickup_gizmotype_id;
-void *NewCutScene(void *info, struct cutsys_s *system, char *name);
+void *NewCutScene(CUTINFO_s *info, struct cutsys_s *system, char *name);
 void NewGameMode();
 void GizmoTypeStoreProgress(GIZMOSYS_s *gizmo_sys, void *world,
                             i32 progress_index, i32 type_id, char *name);
@@ -1113,9 +1116,9 @@ void FUN_0060f050(WORLDINFO_s *world, char *cutscene) {
   if (world != NULL && ((void *(*)(void *, void *, char *, i32))NewCutScene)(
                            NULL, world->cutscene_sys, cutscene, 0) != NULL) {
     ResetBits |= 7;
-    if (player != NULL && ((u8 *)player)[0x257] != 0) {
+    if (player != NULL && player->b257 != 0) {
       g_unk00acb710 = player;
-    } else if (player2 != NULL && ((u8 *)player2)[0x257] != 0) {
+    } else if (player2 != NULL && player2->b257 != 0) {
       g_unk00acb710 = player2;
     }
     g_unk009c5a5c = 1;
@@ -1125,7 +1128,7 @@ void FUN_0060f050(WORLDINFO_s *world, char *cutscene) {
     g_unk009c5a58 = 1;
     g_unk00a97d5c = 1;
     GizmoTypeStoreProgress(WORLD->gizmo_sys, WORLD,
-                           ((i8 *)WORLD->current_level)[0xd8],
+                           WORLD->current_level->area_level_index,
                            pickup_gizmotype_id, NULL);
   }
 }
@@ -1136,10 +1139,6 @@ extern i32 g_unk00aca880[4];
 extern f32 LevTime[16];
 extern f32 FRAMETIME;
 
-struct Unk60f100Mission {
-  char pad0[0x12];
-  i8 v;
-};
 extern void (*g_unk00ac6f40)(void);
 extern i32 g_unk00ab39e4;
 extern i32 g_unk009cae34;
@@ -1171,10 +1170,9 @@ void FUN_0060f100(LEVELDATA *cur, i32 b, i32 c, i32 d) {
     if (SuperStory != 0) {
       hub_from_superstory = SuperStoryEpisode;
     } else {
-      Unk60f100Mission *m = (Unk60f100Mission *)Mission_Active(NULL);
-      if (m != NULL && NewLData != NULL &&
-          (*(u32 *)((u8 *)NewLData + 0x64) & 0x1000000)) {
-        g_unk009638a0 = m->v;
+      MISSIONDATA_s *m = Mission_Active(NULL);
+      if (m != NULL && NewLData != NULL && (NewLData->flags & 0x1000000)) {
+        g_unk009638a0 = m->index;
       }
     }
   }
@@ -1191,13 +1189,12 @@ void LevelStreaming_DoorOverride(WORLDINFO_s *world, LEVELDATA_s *level,
                                  f32 radius, f32 *distance) {
   nuvec_s position;
   if (level != NULL && Players_AveragePos(&position, NULL) != 0) {
-    u8 *door = (u8 *)FindDoorEntry_00615490(
-        world, -1, *(i16 *)((u8 *)level + 0x62), &position);
+    DOOR_s *door =
+        (DOOR_s *)FindDoorEntry_00615490(world, -1, level->index, &position);
     if (door != NULL) {
-      f32 distance_squared =
-          NuVecDistSqr(&position, (nuvec_s *)(door + 0xd4), NULL);
+      f32 distance_squared = NuVecDistSqr(&position, &door->pos, NULL);
       if (distance_squared < radius * radius) {
-        g_unk009608a0 = *(i16 *)((u8 *)level + 0x62);
+        g_unk009608a0 = level->index;
         if (distance != NULL) {
           *distance = NuFsqrt(distance_squared);
         }
@@ -1209,8 +1206,8 @@ void LevelStreaming_DoorOverride(WORLDINFO_s *world, LEVELDATA_s *level,
 i32 FUN_0060f270(void) {
   i32 n = 0;
   for (i32 i = 0; i < LEVELCOUNT; i++) {
-    if (*(i8 *)((u8 *)&LDataList[i] + 0xab) == -1) {
-      if (*(LEVELDATA **)((u8 *)WORLD + 0x12c) == &LDataList[i]) {
+    if (LDataList[i].area_index == -1) {
+      if (WORLD->current_level == &LDataList[i]) {
         return n;
       }
       n++;
@@ -1234,7 +1231,7 @@ void FUN_0060f2c0(Unk0060f2c0Menu *menu) {
   if (menu->i64 != 0) {
     i32 n = 0;
     for (i32 i = 0; i < LEVELCOUNT; i++) {
-      if (*(i8 *)((u8 *)&LDataList[i] + 0xab) == -1) {
+      if (LDataList[i].area_index == -1) {
         if (n == menu->index) {
           ((LoadLevelFn0060f2c0)FUN_0060f100)(&LDataList[i], -1, -1, 1);
           return;
@@ -1270,7 +1267,7 @@ void FUN_0060f330(Unk0060f330Menu *menu) {
   menu->fa4 = (f32)(menu->s12 - menu->s0e) * MENUDY * menu->f90 * 0.5;
   menu->f98 = (f32)(-menu->s0a) * MENUDY * menu->f90;
   for (i32 i = 0; i < LEVELCOUNT; i++) {
-    if (*(i8 *)((u8 *)&LDataList[i] + 0xab) == -1) {
+    if (LDataList[i].area_index == -1) {
       dme_sy = menu->f90;
       NuStrCpy(buf, LDataList[i].name);
       GameDrawMenuEntry((struct menu_s *)menu, buf);
@@ -1349,9 +1346,9 @@ char *FUN_0060f560(Unk60f560Obj *obj) {
 void FUN_0060f640(void) {
   GetMenuID();
   if (g_unk00aca890 > 0.0f) {
-    if ((*(u8 *)(((Unk60f560Obj *)WORLD)->f12c + 0x64) & 0xe0) == 0 &&
-        ((Unk60f560Obj *)WORLD)->f12c != ((char *)TITLES_LDATA) &&
-        ((Unk60f560Obj *)WORLD)->f12c != (char *)CREDITS_LDATA) {
+    if ((*(u8 *)((char *)WORLD->current_level + 0x64) & 0xe0) == 0 &&
+        (char *)WORLD->current_level != ((char *)TITLES_LDATA) &&
+        (char *)WORLD->current_level != (char *)CREDITS_LDATA) {
       char *text = FUN_0060f560((Unk60f560Obj *)WORLD);
       if (text != 0) {
         f32 s = NuSinApprox((i32)(g_unk00aca890 * 16384.0));
@@ -1438,11 +1435,6 @@ i32 g_unk00aca900 = 0;
 i32 dat_00aca904 = 0;
 i32 g_unk00aca908 = 0;
 
-struct LevelObjectDef0060ea60 {
-  i8 kind;
-  char *name;
-};
-
 struct LevelObject0060ea60 {
   nuhspecial_s special;
   char pad0c[2];
@@ -1450,23 +1442,6 @@ struct LevelObject0060ea60 {
   char pad0f;
 };
 
-struct AreaData0060ea60 {
-  char pad0[0x7c];
-  u32 flags;
-};
-
-struct World0060ea60 {
-  char pad0[0x104];
-  u32 giz_buffer; // 0x104
-  char pad108[0x130 - 0x108];
-  AreaData0060ea60 *area; // 0x130
-  char pad134[0x140 - 0x134];
-  nugscn_s *gscn; // 0x140
-  char pad144[0x2978 - 0x144];
-  nugscn_s *icons_gscn; // 0x2978
-  char pad297c[0x2b04 - 0x297c];
-  LevelObject0060ea60 *lev_objs; // 0x2b04
-};
 extern i32 CHARCOUNT;
 extern nugscn_s *area_scene;
 extern nugscn_s *big_icon_scene;
@@ -1547,44 +1522,43 @@ i32 LevelObject_AddExtra(char *name, i32 kind) {
 }
 
 // from saga legoapi/items/objects/objectsall.cpp
-void LevelObjects_InitForLevel(World0060ea60 *world) {
-  world->giz_buffer = (world->giz_buffer + 3) & ~3;
-  world->lev_objs = (LevelObject0060ea60 *)world->giz_buffer;
+void LevelObjects_InitForLevel(WORLDINFO_s *world) {
+  world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
+  world->lev_objs = (LEVEL_OBJECT_RUNTIME_s *)world->buffer_ptr.addr;
   u32 size = LEVELOBJECTCOUNT * sizeof(LevelObject0060ea60);
-  world->giz_buffer += size;
-  memset(world->lev_objs, 0, size);
+  world->buffer_ptr.addr += size;
+  memset((LevelObject0060ea60 *)world->lev_objs, 0, size);
 
-  if ((LevelObjectDef0060ea60 *)ObjTabList == 0) {
+  if ((Unk426270Sc *)ObjTabList == 0) {
     return;
   }
 
   for (i32 i = 0; i < LEVELOBJECTCOUNT; i++) {
-    if (((LevelObjectDef0060ea60 *)ObjTabList)[i].name != 0) {
+    if (ObjTabList[i].name != 0) {
       nugscn_s *scene;
       i32 overridden = 0;
       i32 found = 0;
       i32 id;
-      switch (((LevelObjectDef0060ea60 *)ObjTabList)[i].kind) {
+      switch ((i8)ObjTabList[i].kind) {
       case 1:
-        scene = world->gscn;
+        scene = world->current_gscn;
         break;
       case 2:
-        scene = area_scene != 0 ? area_scene : world->gscn;
+        scene = area_scene != 0 ? area_scene : world->current_gscn;
         break;
       case 3:
         for (id = 0; !found && id < CHARCOUNT; ++id) {
           scene = IconScene_FindById(id);
-          if (scene != 0 &&
-              NuSpecialFind(scene, &world->lev_objs[i].special,
-                            ((LevelObjectDef0060ea60 *)ObjTabList)[i].name,
-                            1) != 0) {
+          if (scene != 0 && NuSpecialFind(scene, &world->lev_objs[i].special,
+                                          ObjTabList[i].name, 1) != 0) {
             found = 1;
           }
         }
         if (found) {
           goto resolved;
         }
-        scene = big_icon_scene != 0 ? big_icon_scene : world->icons_gscn;
+        scene = big_icon_scene != 0 ? big_icon_scene
+                                    : (nugscn_s *)world->icons_scene;
         break;
       case 4:
         scene = g_unk00a958b4;
@@ -1605,11 +1579,10 @@ void LevelObjects_InitForLevel(World0060ea60 *world) {
 
       if (scene != 0) {
         if (NuSpecialFind(scene, &world->lev_objs[i].special,
-                          ((LevelObjectDef0060ea60 *)ObjTabList)[i].name,
-                          1) == 0 &&
+                          ObjTabList[i].name, 1) == 0 &&
             overridden) {
           NuSpecialFind(things_scene, &world->lev_objs[i].special,
-                        ((LevelObjectDef0060ea60 *)ObjTabList)[i].name, 1);
+                        ObjTabList[i].name, 1);
         }
       resolved:
         world->lev_objs[i].active =

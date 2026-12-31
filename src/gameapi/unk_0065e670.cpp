@@ -3,6 +3,7 @@
 
 #include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nu3d/nugscn_unk.h"
+#include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"
@@ -33,8 +34,8 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct WORLDINFO_s;
 i32 edSpline_GetNumSplines(WORLDINFO_s *p_) {
-  char *p = (char *)p_;
-  return *(i32 *)(p + 0x4820);
+  WORLDINFO_s *p = p_;
+  return p->spline_count;
 }
 
 i32 edSpline_GetSplineType(WORLDINFO_s *p_, i32 i) {
@@ -60,16 +61,9 @@ void edSpline_RegisterSplineTypes(IndexEntryView *entries) {
   }
 }
 
-struct VtxSet0065e720 {
-  i16 count;
-  i16 stride;
-  char *name;
-  char *verts;
-};
-
 struct SpecialObj0065e720 {
-  VtxSet0065e720 *src;
-  VtxSet0065e720 *dst;
+  nugspline_s *src;
+  nugspline_s *dst;
   char special[12];
   i16 index;
   i16 pad16;
@@ -81,10 +75,9 @@ numtx_s *NuSpecialGetDrawMtx(struct nuhspecial_s *sp);
 static void edSpline_UpdateFromOffset(SpecialObj0065e720 *o) {
   if (o) {
     if (NuSpecialExistsFn((struct nuhspecial_s *)o->special)) {
-      void *m = (void *)NuSpecialGetDrawMtx((struct nuhspecial_s *)o->special);
-      for (int i = 0; i < o->src->count; i++) {
-        NuVecMtxTransform((nuvec_s *)(o->src->verts + i * 12),
-                          (nuvec_s *)(o->dst->verts + i * 12), (numtx_s *)m);
+      numtx_s *m = NuSpecialGetDrawMtx((struct nuhspecial_s *)o->special);
+      for (int i = 0; i < o->src->length; i++) {
+        NuVecMtxTransform(&o->src->pts[i], &o->dst->pts[i], m);
       }
     }
   }
@@ -132,14 +125,14 @@ i32 LoadEditorSplines(WORLDINFO_s *world, char *path, variptr_u *buf,
       i32 name_length = EdFileReadInt();
       i32 points = EdFileReadInt();
 
-      world->splines[i].src = (VtxSet0065e720 *)GameBufferAlloc(
-          buf, buf_end, sizeof(VtxSet0065e720));
+      world->splines[i].src =
+          (nugspline_s *)GameBufferAlloc(buf, buf_end, sizeof(nugspline_s));
       world->splines[i].src->name =
           (char *)GameBufferAlloc(buf, buf_end, name_length);
-      world->splines[i].src->count = points;
-      world->splines[i].src->verts =
-          (char *)GameBufferAlloc(buf, buf_end, points * 12);
-      world->splines[i].src->stride = 12;
+      world->splines[i].src->length = points;
+      world->splines[i].src->pts =
+          (nuvec_s *)GameBufferAlloc(buf, buf_end, points * 12);
+      world->splines[i].src->pt_size = 12;
 
       for (i32 j = 0; j < name_length; j++) {
         world->splines[i].src->name[j] = EdFileReadChar();
@@ -157,25 +150,24 @@ i32 LoadEditorSplines(WORLDINFO_s *world, char *path, variptr_u *buf,
                                     (nuhspecial_s *)world->splines[i].special,
                                     special_name, 0)) {
           has_offset = 1;
-          world->splines[i].dst = (VtxSet0065e720 *)GameBufferAlloc(
-              buf, buf_end, sizeof(VtxSet0065e720));
+          world->splines[i].dst =
+              (nugspline_s *)GameBufferAlloc(buf, buf_end, sizeof(nugspline_s));
           world->splines[i].dst->name = (char *)GameBufferAlloc(
               buf, buf_end, NuStrLen("_offset") + name_length);
           NuSPrintf(world->splines[i].dst->name, "%s_offset",
                     world->splines[i].src->name);
-          world->splines[i].dst->count = points;
-          world->splines[i].dst->verts =
-              (char *)GameBufferAlloc(buf, buf_end, points * 12);
-          world->splines[i].dst->stride = 12;
+          world->splines[i].dst->length = points;
+          world->splines[i].dst->pts =
+              (nuvec_s *)GameBufferAlloc(buf, buf_end, points * 12);
+          world->splines[i].dst->pt_size = 12;
         } else {
           has_offset = 0;
         }
 
         NuSpecialGetDrawMtx((nuhspecial_s *)world->splines[i].special);
-        for (i32 p = 0; p < world->splines[i].src->count; p++) {
-          nuvec_s *v = has_offset
-                           ? &((nuvec_s *)world->splines[i].dst->verts)[p]
-                           : &((nuvec_s *)world->splines[i].src->verts)[p];
+        for (i32 p = 0; p < world->splines[i].src->length; p++) {
+          nuvec_s *v = has_offset ? &world->splines[i].dst->pts[p]
+                                  : &world->splines[i].src->pts[p];
           v->x = EdFileReadFloat();
           v->y = EdFileReadFloat();
           v->z = EdFileReadFloat();
@@ -184,10 +176,10 @@ i32 LoadEditorSplines(WORLDINFO_s *world, char *path, variptr_u *buf,
           edSpline_UpdateFromOffset(&world->splines[i]);
         }
       } else {
-        for (i32 p = 0; p < world->splines[i].src->count; p++) {
-          ((nuvec_s *)world->splines[i].src->verts)[p].x = EdFileReadFloat();
-          ((nuvec_s *)world->splines[i].src->verts)[p].y = EdFileReadFloat();
-          ((nuvec_s *)world->splines[i].src->verts)[p].z = EdFileReadFloat();
+        for (i32 p = 0; p < world->splines[i].src->length; p++) {
+          world->splines[i].src->pts[p].x = EdFileReadFloat();
+          world->splines[i].src->pts[p].y = EdFileReadFloat();
+          world->splines[i].src->pts[p].z = EdFileReadFloat();
         }
       }
 
@@ -219,7 +211,7 @@ i32 LoadEditorSplines(WORLDINFO_s *world, char *path, variptr_u *buf,
   return 0;
 }
 
-i32 edSpline_SplineFindType(WORLDINFO_s *world, i32 type, VtxSet0065e720 **out,
+i32 edSpline_SplineFindType(WORLDINFO_s *world, i32 type, nugspline_s **out,
                             i32 max) {
   i32 count = 0;
   if (world->splines != 0) {
@@ -244,44 +236,30 @@ struct Unk0065ecb0Item {
   char *name;
 };
 
-struct Unk0065ecb0Slot {
-  Unk0065ecb0Item *item;
-  char pad4[0x14];
-};
-
-struct Unk0065ecb0Owner {
-  char pad0[0x140];
-  void *scene;
-  char pad144[0x4818 - 0x144 + 4];
-  Unk0065ecb0Slot *slots;
-  i32 slot_count;
-};
-
 void *edSpline_SplineFind(WORLDINFO_s *owner_, char *name) {
-  Unk0065ecb0Owner *owner = (Unk0065ecb0Owner *)owner_;
-  void *scene = owner->scene;
+  WORLDINFO_s *owner = owner_;
+  nugscn_s *scene = owner->current_gscn;
   i32 i;
-  if (owner->slots != 0) {
-    for (i = 0; i < owner->slot_count; i++) {
-      if (NuStrICmp(owner->slots[i].item->name, name) == 0) {
-        return owner->slots[i].item;
+  if (owner->splines != 0) {
+    for (i = 0; i < owner->spline_count; i++) {
+      if (NuStrICmp(owner->splines[i].src->name, name) == 0) {
+        return (Unk0065ecb0Item *)owner->splines[i].src;
       }
     }
   }
   if (scene != 0) {
-    return (void *)NuSplineFind((nugscn_s *)scene, name);
+    return (void *)NuSplineFind(scene, name);
   }
   return 0;
 }
 
-void FUN_0065ed40(char *obj) {
-  char *e = *(char **)(obj + 0x481c);
+void FUN_0065ed40(WORLDINFO_s *obj) {
+  char *e = (char *)obj->splines;
   if (e != 0) {
-    for (int i = 0; i < *(int *)(obj + 0x4820); i++) {
+    for (int i = 0; i < obj->spline_count; i++) {
       if (NuSpecialExistsFn((nuhspecial_s *)(e + 8))) {
-        char *anim = (char *)NuSpecialGetInstAnim((nuhspecial_s *)(e + 8));
-        if ((*(u8 *)(e + 0x16) & 1) ||
-            (anim != 0 && (*(u8 *)(anim + 0x50) & 1))) {
+        nuinstanim_s *anim = NuSpecialGetInstAnim((nuhspecial_s *)(e + 8));
+        if ((*(u8 *)(e + 0x16) & 1) || (anim != 0 && (anim->flags50 & 1))) {
           edSpline_UpdateFromOffset((SpecialObj0065e720 *)e);
         }
       }
@@ -302,7 +280,7 @@ void FUN_0065edb0(WORLDINFO_s *world) {
     }
   }
   if (scene != 0) {
-    VtxSet0065e720 *spline = (VtxSet0065e720 *)scene->splines;
+    nugspline_s *spline = scene->splines;
     for (i32 i = 0; i < scene->spline_count; i++, spline++) {
       Unk_0065e660(i, spline->name);
     }
@@ -311,12 +289,11 @@ void FUN_0065edb0(WORLDINFO_s *world) {
 
 int NuStrNICmp(const char *a, const char *b, int n);
 
-i32 FUN_0065ee20(WORLDINFO_s *world, char *prefix, VtxSet0065e720 **out,
-                 i32 max) {
+i32 FUN_0065ee20(WORLDINFO_s *world, char *prefix, nugspline_s **out, i32 max) {
   nugscn_s *scene = world->current_gscn;
   i32 count = 0;
   i32 i;
-  VtxSet0065e720 *spline;
+  nugspline_s *spline;
   if (max <= 0) {
     return 0;
   }
@@ -332,7 +309,7 @@ i32 FUN_0065ee20(WORLDINFO_s *world, char *prefix, VtxSet0065e720 **out,
     }
   }
   if (scene != 0) {
-    spline = (VtxSet0065e720 *)scene->splines;
+    spline = scene->splines;
     for (i = 0; i < scene->spline_count; i++, spline++) {
       if (NuStrNICmp(prefix, spline->name, -1) == 0) {
         out[count++] = spline;
@@ -345,12 +322,12 @@ i32 FUN_0065ee20(WORLDINFO_s *world, char *prefix, VtxSet0065e720 **out,
   return count;
 }
 
-i32 FUN_0065ef00(WORLDINFO_s *world, char *substring, VtxSet0065e720 **out,
+i32 FUN_0065ef00(WORLDINFO_s *world, char *substring, nugspline_s **out,
                  i32 max) {
   nugscn_s *scene = world->current_gscn;
   i32 count = 0;
   i32 i;
-  VtxSet0065e720 *spline;
+  nugspline_s *spline;
   if (max <= 0) {
     return 0;
   }
@@ -366,7 +343,7 @@ i32 FUN_0065ef00(WORLDINFO_s *world, char *substring, VtxSet0065e720 **out,
     }
   }
   if (scene != 0) {
-    spline = (VtxSet0065e720 *)scene->splines;
+    spline = scene->splines;
     for (i = 0; i < scene->spline_count; i++, spline++) {
       if (NuStrIStr(spline->name, substring) != 0) {
         out[count++] = spline;
@@ -408,10 +385,10 @@ void FUN_0065efe0(Unk65efe0Obj *obj) {
         n--;
         Unk65efe0Entry *e = &obj->entries[n];
         char *p = e->data;
-        v[0].x = ((u32 *)p)[0];
-        v[0].y = ((u32 *)p)[1];
-        v[0].z = ((u32 *)p)[2];
-        v[0].color = 0xffff0000;
+        v->x = ((u32 *)p)[0];
+        v->y = ((u32 *)p)[1];
+        v->z = ((u32 *)p)[2];
+        v->color = 0xffff0000;
         for (i32 i = 1; i < e->count; i++) {
           p += e->off;
           v[1].x = ((u32 *)p)[0];
@@ -447,10 +424,10 @@ void FUN_0065f0d0(char *obj) {
     for (i32 j = 0; j < *(i32 *)(obj + 0x4820); j++) {
       Unk65f0d0Hdr *h = (*(Unk65f0d0Elem **)(obj + 0x481c))[j].hdr;
       char *p = h->data;
-      v[0].x = ((u32 *)p)[0];
-      v[0].y = ((u32 *)p)[1];
-      v[0].z = ((u32 *)p)[2];
-      v[0].color = 0xffff0000;
+      v->x = ((u32 *)p)[0];
+      v->y = ((u32 *)p)[1];
+      v->z = ((u32 *)p)[2];
+      v->color = 0xffff0000;
       for (i32 i = 1; i < h->count; i++) {
         p += h->off;
         v[1].x = ((u32 *)p)[0];
@@ -474,10 +451,10 @@ struct nuvec_s;
 
 // Nearest point on a polyline path: returns the squared distance, writes the
 // closest point, the two bracketing node indices and the path fractions.
-__forceinline f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out,
+__forceinline f32 FUN_0065f200(nugspline_s *surf, nuvec_s *pos, nuvec_s *out,
                                i32 *outA, i32 *outB, f32 *frac, f32 *frac2,
                                f32 *total) {
-  short *path = (short *)surf;
+  nugspline_s *path = surf;
   if (path == 0)
     return 1000000000.0f;
   nuvec_s closest;
@@ -487,20 +464,19 @@ __forceinline f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out,
   f32 bestAcc;
   i32 index = -1;
   closest.z = closest.y = closest.x = 1000000000.0f;
-  char *data = *(char **)(path + 4);
+  char *data = (char *)path->pts;
   prev = *(nuvec_s *)data;
   f32 seg = 0.0f;
   f32 acc = 0.0f;
   f32 best = 1000000000.0f;
   i32 i = 1;
-  if (1 < *path) {
+  if (1 < path->length) {
     do {
-      data += path[1];
+      data += path->pt_size;
       cur = *(nuvec_s *)data;
-      f32 d = NuLineSegToPointDistSqrEx((nuvec_s *)&prev, (nuvec_s *)&cur, pos,
-                                        (nuvec_s *)&c);
+      f32 d = NuLineSegToPointDistSqrEx(&prev, &cur, pos, &c);
       if (frac2 != 0 || frac != 0 || total != 0) {
-        seg = NuVecDist((nuvec_s *)&prev, (nuvec_s *)&cur, 0);
+        seg = NuVecDist(&prev, &cur, 0);
       }
       if (d < best) {
         best = d;
@@ -514,17 +490,16 @@ __forceinline f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out,
       acc += seg;
       prev = cur;
       i++;
-    } while (i < *path);
+    } while (i < path->length);
   }
   if (out != 0) {
-    *(nuvec_s *)out = closest;
+    (*out) = closest;
   }
   if (total != 0) {
     *total = acc;
   }
   if (index != -1) {
-    if (NuVecDistSqr((nuvec_s *)&closest, (nuvec_s *)&segA0, 0) <
-        NuVecDistSqr((nuvec_s *)&closest, (nuvec_s *)&segA1, 0)) {
+    if (NuVecDistSqr(&closest, &segA0, 0) < NuVecDistSqr(&closest, &segA1, 0)) {
       if (outA != 0) {
         *outA = index;
       }
@@ -532,7 +507,7 @@ __forceinline f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out,
         *outB = index + 1;
       }
       if (frac2 != 0 || frac != 0) {
-        f32 d = NuVecDist((nuvec_s *)&segA0, (nuvec_s *)&closest, 0);
+        f32 d = NuVecDist(&segA0, &closest, 0);
         if (frac != 0) {
           *frac = d / bestSeg;
         }
@@ -548,7 +523,7 @@ __forceinline f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out,
         *outB = index;
       }
       if (frac2 != 0 || frac != 0) {
-        f32 d = bestSeg - NuVecDist((nuvec_s *)&segA1, (nuvec_s *)&closest, 0);
+        f32 d = bestSeg - NuVecDist(&segA1, &closest, 0);
         if (frac != 0) {
           *frac = d / bestSeg;
         }
@@ -561,29 +536,15 @@ __forceinline f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out,
   return best;
 }
 
-struct Unk65f4b0Path {
-  i16 count;
-  i16 stride;
-  i32 pad4;
-  char *data;
-};
-
-struct Unk65f4b0Entry {
-  void *path;
-  u8 pad4[0x14 - 4];
-  i16 id;
-  u8 pad16[2];
-};
-
 // Nearest point over every path of an object: the object's own table
 // (ctx+0x481c, 0x18-byte entries, id at +0x14) and the extra 12-byte path
 // list at pos-object+0x34. Returns the winning path, writes distance, point
 // and the table entry (NULL for the extra list).
-void *FUN_0065f4b0(char *ctx, nuvec_s *pos, f32 *outDist, nuvec_s *outPt,
+void *FUN_0065f4b0(WORLDINFO_s *ctx, nuvec_s *pos, f32 *outDist, nuvec_s *outPt,
                    i32 mode, void **outEntry) {
-  char *obj = *(char **)(ctx + 0x140);
-  void *winner = 0;
-  char *winnerEntry = 0;
+  nugscn_s *obj = ctx->current_gscn;
+  nugspline_s *winner = 0;
+  SpecialObj0065e720 *winnerEntry = 0;
   nuvec_s winnerPt;
   nuvec_s pt;
   f32 d;
@@ -591,18 +552,17 @@ void *FUN_0065f4b0(char *ctx, nuvec_s *pos, f32 *outDist, nuvec_s *outPt,
     return 0;
   }
   f32 bestDist = 1000000000.0f;
-  i32 n = *(i32 *)(obj + 0x30);
-  if (*(Unk65f4b0Entry **)(ctx + 0x481c) != 0) {
-    for (i32 k = 0; k < *(i32 *)(ctx + 0x4820); k++) {
-      if (mode == g_unk00967968 ||
-          mode == (*(Unk65f4b0Entry **)(ctx + 0x481c))[k].id) {
-        void *path = (*(Unk65f4b0Entry **)(ctx + 0x481c))[k].path;
-        d = FUN_0065f200(path, pos, (nuvec_s *)&pt, 0, 0, 0, 0, 0);
+  i32 n = obj->spline_count;
+  if (ctx->splines != 0) {
+    for (i32 k = 0; k < ctx->spline_count; k++) {
+      if (mode == g_unk00967968 || mode == ctx->splines[k].index) {
+        nugspline_s *path = ctx->splines[k].src;
+        d = FUN_0065f200(path, pos, &pt, 0, 0, 0, 0, 0);
         if (d < bestDist) {
           bestDist = d;
           winnerPt = pt;
           winner = path;
-          winnerEntry = (char *)&(*(Unk65f4b0Entry **)(ctx + 0x481c))[k];
+          winnerEntry = &ctx->splines[k];
         }
       }
     }
@@ -610,8 +570,8 @@ void *FUN_0065f4b0(char *ctx, nuvec_s *pos, f32 *outDist, nuvec_s *outPt,
   if (mode == g_unk00967968 || mode == g_unk00ad1fcc) {
     while (n != 0) {
       n--;
-      void *path = *(Unk65f4b0Path **)(obj + 0x34) + n;
-      d = FUN_0065f200(path, pos, (nuvec_s *)&pt, 0, 0, 0, 0, 0);
+      nugspline_s *path = &obj->splines[n];
+      d = FUN_0065f200(path, pos, &pt, 0, 0, 0, 0, 0);
       if (d < bestDist) {
         bestDist = d;
         winnerPt = pt;
@@ -621,16 +581,16 @@ void *FUN_0065f4b0(char *ctx, nuvec_s *pos, f32 *outDist, nuvec_s *outPt,
     }
   }
   if (outEntry != 0) {
-    *(void **)outEntry = winnerEntry;
+    *(void **)outEntry = (char *)winnerEntry;
   }
   if (winner != 0) {
     if (outDist != 0) {
       *outDist = bestDist;
     }
     if (outPt != 0) {
-      *(nuvec_s *)outPt = winnerPt;
+      (*outPt) = winnerPt;
     }
-    return winner;
+    return (void *)winner;
   }
   return 0;
 }

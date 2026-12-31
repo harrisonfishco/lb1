@@ -3,6 +3,7 @@
 
 #include "../batman/interactivedisplaymanager_unk.h"
 #include "../batman/leveldata_unk.h"
+#include "../batman/unk_00431950.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -206,7 +207,7 @@ u32 Hint_isComplete(i32 id) {
   if (hintsys.hints != NULL) {
     HINT *h = Hint_FindHint(id);
     if (h != NULL) {
-      return ((u8 *)h)[0x16];
+      return h->unknown_15[1];
     }
   }
   return 0;
@@ -470,7 +471,7 @@ void Hint_SaveAllGameState(void) {
     return;
   }
   for (index = 0; hint->id != -1; ++hint, ++index) {
-    if (((u8 *)hint)[0x16]) {
+    if (hint->unknown_15[1]) {
       Hint_SaveBits(index, 1);
     } else {
       Hint_SaveBits(index, 0);
@@ -537,33 +538,26 @@ struct Unk5d51e0Hint {
   f32 cooldown;
 };
 
-struct Sel005d5150 {
-  char pad0[2];
-  char kind;
-  char pad1;
-  void *p;
-};
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
 i32 Game_100PercentComplete();
 COLLECTID *CollectIDUnlocked(i32);
 int FUN_004e5a30();
 
-int FUN_005d5150(Sel005d5150 *s) {
-  char k = s->kind;
+int FUN_005d5150(Unk004e59a0Ent *s) {
+  char k = (char)s->b2;
   if (k == 1) {
-    if (s->p != 0) {
-      char *a = *(char **)s->p;
+    if (s->area != 0) {
+      char *a = *(char **)s->area;
       if (a != 0) {
-        if (((char *)
-                 Game_AreaSave)[(unsigned)(unsigned char)a[0x84] * 12 + 3] ==
+        if (Game_AreaSave[(unsigned)(unsigned char)a[0x84]].area_complete ==
             0) {
           return 0;
         }
       }
     }
   } else if (k == 2) {
-    unsigned short *q = (unsigned short *)s->p;
+    unsigned short *q = (unsigned short *)s->area;
     if (q != 0 && *q != 0xffff) {
       if (CollectIDUnlocked((short)*q) == 0) {
         return 0;
@@ -634,7 +628,7 @@ void Hint_SetHintFromId(i32 hint_id, i32 force, i32 allow_completed) {
   }
   hint = Hint_FindHint(hint_id);
   if (hint != NULL) {
-    Hint_SetHint((HINT *)hint, force, allow_completed);
+    Hint_SetHint(hint, force, allow_completed);
   }
 }
 
@@ -721,7 +715,7 @@ void FUN_005d5360(f32 elapsed) {
         ++hint;
         continue;
       }
-      Hint_SetHint((HINT *)hint, 0, 0);
+      Hint_SetHint(hint, 0, 0);
     }
     ++hint;
   }

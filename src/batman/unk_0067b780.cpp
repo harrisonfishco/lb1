@@ -286,8 +286,8 @@ void NuFadeObjUpdateArray(nuvec_s **positions) {
   terrain = TerrainGetCur();
   for (g = 0; g < NuFadeMaxGroupsPC; ++g, ++group) {
     if (group->active) {
-      if ((group->cx - (*(f32 *)(NUVEC *)&global_camera.mtx.m30)) *
-                  (group->cx - (*(f32 *)(NUVEC *)&global_camera.mtx.m30)) +
+      if ((group->cx - global_camera.mtx.m30) *
+                  (group->cx - global_camera.mtx.m30) +
               (group->cy - global_camera.mtx.m31) *
                   (group->cy - global_camera.mtx.m31) +
               (group->cz - global_camera.mtx.m32) *
@@ -366,13 +366,12 @@ void NuFadeObjDraw(void) {
         continue;
       }
       for (i = 0; i < group->count; ++i, ++matrix) {
-        distance_squared =
-            (matrix->m30 - (*(f32 *)(NUVEC *)&global_camera.mtx.m30)) *
-                (matrix->m30 - (*(f32 *)(NUVEC *)&global_camera.mtx.m30)) +
-            (matrix->m31 - global_camera.mtx.m31) *
-                (matrix->m31 - global_camera.mtx.m31) +
-            (matrix->m32 - global_camera.mtx.m32) *
-                (matrix->m32 - global_camera.mtx.m32);
+        distance_squared = (matrix->m30 - global_camera.mtx.m30) *
+                               (matrix->m30 - global_camera.mtx.m30) +
+                           (matrix->m31 - global_camera.mtx.m31) *
+                               (matrix->m31 - global_camera.mtx.m31) +
+                           (matrix->m32 - global_camera.mtx.m32) *
+                               (matrix->m32 - global_camera.mtx.m32);
         if (distance_squared < far_squared) {
           if (distance_squared < near_squared) {
             matrix->m23 = 0.0f;

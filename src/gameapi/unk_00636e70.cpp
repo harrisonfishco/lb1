@@ -4,10 +4,12 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "charactermodel_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
 #include "timer_unk.h"
+struct Entry006663a0;
 
 struct Unk00637020Entry {
   u32 x, y, z;
@@ -67,8 +69,8 @@ struct Unk636f40World {
 struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 struct Entry006663a0 *
-GizFlock_AddDynamicAntinodeSphere(struct Owner006663a0 *o,
-                                  struct Entry006663a0 *src, f32 val);
+GizFlock_AddDynamicAntinodeSphere(WORLDINFO_s *o, struct Entry006663a0 *src,
+                                  f32 val);
 
 void FUN_00636f40(f32 *pos, f32 r) {
   if (pos != 0) {
@@ -84,7 +86,7 @@ void FUN_00636f40(f32 *pos, f32 r) {
     }
     Unk636f40World *w = (Unk636f40World *)WorldInfo_CurrentlyActive();
     if (w != 0) {
-      GizFlock_AddDynamicAntinodeSphere((struct Owner006663a0 *)w,
+      GizFlock_AddDynamicAntinodeSphere((WORLDINFO_s *)w,
                                         (struct Entry006663a0 *)pos, r);
     }
     Unk636f40Aux *a = w->aux;
@@ -99,7 +101,7 @@ void FUN_00636f40(f32 *pos, f32 r) {
       v.y = f.y;
       v.z = f.z;
       v.w = 1.0f;
-      a->bugs.BugPitAddLight(*(AIVec *)&v, r, g_unk00a96060.time_elapsed);
+      a->bugs.BugPitAddLight(*(AIVec *)&v.x, r, g_unk00a96060.time_elapsed);
     }
   }
 }
@@ -114,33 +116,14 @@ void FUN_00637020(f32 *pos, f32 r, i32 extra) {
   }
 }
 
-struct Unk00637080Info {
-  char pad0[0x232];
-  u8 b232;
-};
-
-struct Unk00637080Mid {
-  char pad0[0x24];
-  Unk00637080Info *info24;
-};
-
-struct Unk00637080Obj {
-  char pad0[0x54];
-  Unk00637080Mid *mid54;
-  char pad58[0x24f - 0x58];
-  i8 b24f;
-  char pad250[0x1418 - 0x250];
-  u32 flags1418;
-};
-
 struct TERRSURFACE_s;
 extern TERRSURFACE_s LayerTypes[17];
 
-static i32 Unk_00637080(Unk00637080Obj *o) {
+static i32 Unk_00637080(GameObject_s *o) {
   if (!(o->flags1418 & 0x100)) {
-    u8 b = o->mid54->info24->b232;
+    u8 b = o->p54->game_character->phobias;
     if (b) {
-      u32 m = LayerTypes[o->b24f].flags;
+      u32 m = LayerTypes[o->ground_layer].flags;
       if (m & 0x700000) {
         if ((m & 0x100000) && (b & 1)) {
           return 1;
@@ -157,12 +140,11 @@ static i32 Unk_00637080(Unk00637080Obj *o) {
   return 0;
 }
 
-struct ClimbType_s;
 extern struct TERRSURFACE_s SurfaceTypes[32];
 extern i32 g_unk00960e34;
 void Hint_SetComplete(i32 id);
 
-i32 Unk_006370f0(f32 *pos, Unk00637080Obj *o) {
+i32 Unk_006370f0(f32 *pos, GameObject_s *o) {
   i32 n = g_unk00acde90;
   if (n != 0) {
     i32 i;
@@ -173,10 +155,8 @@ i32 Unk_006370f0(f32 *pos, Unk00637080Obj *o) {
       f32 d = dx * dx + dz * dz;
       if (d < e->r2) {
         if (o != 0 && Unk_00637080(o)) {
-          if (*(i8 *)((char *)o + 0x251) >= 0 &&
-              *(i8 *)((char *)o + 0x251) < 0x20 &&
-              (((u32(*)[7])ClimbTypes)[*(i8 *)((char *)o + 0x251)][0] &
-               0x80000)) {
+          if (o->surface >= 0 && o->surface < 0x20 &&
+              (((u32(*)[7])ClimbTypes)[o->surface][0] & 0x80000)) {
             Hint_SetComplete(g_unk00960e34);
           }
         }
@@ -202,35 +182,7 @@ struct GameObject_s;
 void Player_ClearContext(struct GameObject_s *obj, i32 mode);
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *object);
-u8 *Unk_005f40d0(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
-
-struct Unk637200Info {
-  char pad0[0x1b8];
-  i16 sfx; // 0x1b8
-  char pad1ba[0x232 - 0x1ba];
-  u8 mask; // 0x232
-};
-struct Unk637200Mid {
-  char pad0[0x24];
-  Unk637200Info *info; // 0x24
-};
-struct Unk637200Obj {
-  char pad0[0x54];
-  Unk637200Mid *mid; // 0x54
-  char pad58[0x80 - 0x58];
-  f32 x80;
-  f32 y84;
-  f32 z88;
-  char pad8c[0x194 - 0x8c];
-  f32 f194;
-  char pad198[0x9db - 0x198];
-  signed char slot; // 0x9db
-};
-
-struct Unk637200CInfo {
-  u32 pad0[2];
-  u64 flags; // 0x08
-};
+u8 *Unk_005f40d0(GameObject_s *obj, u64 need, u64 excl, i32 c, i32 b);
 
 extern i32 g_unk00960554;
 extern i32 g_unk00960488;
@@ -242,106 +194,81 @@ extern CHARCONTEXTINFO_s *CInfo;
 
 extern u32 g_unk00acdb98[];
 
-void FUN_00637200(Unk637200Obj *o) {
+void FUN_00637200(GameObject_s *o) {
   i32 near;
   i32 id = g_unk00960554;
   if (id == -1) {
     return;
   }
-  near = Unk_00637080((Unk00637080Obj *)o);
+  near = Unk_00637080(o);
   if (near == 0) {
     i32 n = g_unk00acde94;
     i32 i;
     Unk00637020Entry *e = g_unk00acdb90;
     for (i = 0; i < n; i++, e++) {
-      if ((e->extra & o->mid->info->mask) != 0) {
-        f32 dx = o->x80 - *(f32 *)&e->x;
-        f32 dz = o->z88 - *(f32 *)&e->z;
+      if ((e->extra & o->p54->game_character->phobias) != 0) {
+        f32 dx = o->collision_position.x - *(f32 *)&e->x;
+        f32 dz = o->collision_position.z - *(f32 *)&e->z;
         f32 d = dx * dx + dz * dz;
-        if (d < e->r2 && *(f32 *)&e->y - o->f194 < (f64)0.1f) {
+        if (d < e->r2 && *(f32 *)&e->y - o->upper_position.y < (f64)0.1f) {
           near = 1;
           break;
         }
       }
     }
   }
-  i32 slot = o->slot;
+  i32 slot = o->character_context;
   if (slot == id) {
-    if (PlayerItems_GetAllCarriedItemFlags((GameObject_s *)o) & 0x80) {
-      Unk_005f40d0((u8 *)o, 0x80, 0, 0, 1);
+    if (PlayerItems_GetAllCarriedItemFlags(o) & 0x80) {
+      Unk_005f40d0(o, 0x80, 0, 0, 1);
       // Written in both arms: c2 counts both stores before merging them.
-      o->slot = -1;
-    } else if (near != 0 && Unk_006370f0((f32 *)((u8 *)o + 0x5c),
-                                         (Unk00637080Obj *)o) == 0) {
+      o->character_context = -1;
+    } else if (near != 0 && Unk_006370f0(&o->position.x, o) == 0) {
       ((Unk006371b0 *)o)->Update();
       return;
     } else {
-      o->slot = -1;
+      o->character_context = -1;
     }
     return;
   }
-  if ((((Unk637200CInfo *)CInfo)[slot].flags & 0x8000) == 0 &&
+  if ((CInfo[slot].flags & 0x8000) == 0 &&
       (g_unk00960488 == -1 || slot != g_unk00960488) &&
       (g_unk00960544 == -1 || slot != g_unk00960544) &&
       (g_unk009604a0 == -1 || slot != g_unk009604a0) &&
       (g_unk00960574 == -1 || slot != g_unk00960574) && near != 0) {
-    if ((PlayerItems_GetAllCarriedItemFlags((GameObject_s *)o) & 0x80) != 0) {
-      Unk_005f40d0((u8 *)o, 0x80, 0, 0, 1);
+    if ((PlayerItems_GetAllCarriedItemFlags(o) & 0x80) != 0) {
+      Unk_005f40d0(o, 0x80, 0, 0, 1);
       return;
     }
-    if (Unk_006370f0((f32 *)((u8 *)o + 0x5c), (Unk00637080Obj *)o) == 0) {
-      Player_ClearContext((struct GameObject_s *)o, 0);
-      o->slot = (u8)g_unk00960554;
+    if (Unk_006370f0(&o->position.x, o) == 0) {
+      Player_ClearContext(o, 0);
+      o->character_context = (u8)g_unk00960554;
       ((Unk006371b0 *)o)->Update();
-      i16 sfx = o->mid->info->sfx;
+      i16 sfx = o->p54->game_character->sfx_phobia;
       if (sfx != -1) {
-        PlaySfxById(sfx, (nuvec_s *)&o->x80);
+        PlaySfxById(sfx, &o->collision_position);
       }
     }
   }
 }
 
-struct Unk00637430Inner {
-  char pad0[0xac];
-  f32 fac;
-};
-struct Unk00637430Mid {
-  char pad0[0x24];
-  Unk00637430Inner *in24;
-};
-struct Unk00637430Model {
-  char pad0[0xc];
-  i32 *tab;
-};
-struct Unk00637430Obj {
-  char pad0[0x50];
-  Unk00637430Model *model;
-  Unk00637430Mid *mid;
-  char pad58[2];
-  u16 angle;
-  char pad5c[0x9d0 - 0x5c];
-  u16 anim;
-  char pad9d2[0x1440 - 0x9d2];
-  f32 f1440;
-  char pad1444[4];
-  f32 f1448;
-};
 struct CHARACTERMODEL_s;
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 
-i32 FUN_00637430(Unk00637430Obj *o) {
+i32 FUN_00637430(GameObject_s *o) {
   f32 speed;
-  u16 a = o->anim;
-  if ((i16)a != -1 && o->model->tab[(i16)o->anim] != 0) {
-    Unk00637430Model *m = o->model;
-    speed = AnimSpeedZ((CHARACTERMODEL_s *)m, (i16)o->anim);
-  } else if (o->anim == (u16)g_unk00961a68) {
-    speed = o->mid->in24->fac;
+  u16 a = (u16)o->context_animation;
+  if ((i16)a != -1 &&
+      ((i32 *)o->p50->animations)[(i16)(u16)o->context_animation] != 0) {
+    CHARACTERMODEL_s *m = o->p50;
+    speed = AnimSpeedZ(m, (i16)(u16)o->context_animation);
+  } else if ((u16)o->context_animation == (u16)g_unk00961a68) {
+    speed = o->p54->game_character->walk_speed;
   } else {
     speed = 0.0f;
   }
-  o->f1440 = NuSinApprox(o->angle) * speed;
-  o->f1448 = NuCosApprox(o->angle) * speed;
+  o->target_velocity.x = NuSinApprox(o->movement_facing_angle) * speed;
+  o->target_velocity.z = NuCosApprox(o->movement_facing_angle) * speed;
   return 0;
 }
 
@@ -352,10 +279,10 @@ extern GameObject_s *player2;
 i32 FUN_006374b0(void) {
   i32 id = g_unk00960554;
   if (id != -1) {
-    if (player != 0 && ((Unk637200Obj *)player)->slot == id) {
+    if (player != 0 && player->character_context == id) {
       return 1;
     }
-    if (player2 != 0 && ((Unk637200Obj *)player2)->slot == id) {
+    if (player2 != 0 && player2->character_context == id) {
       return 1;
     }
   }
@@ -366,13 +293,13 @@ extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *Obj;
 
 void FUN_006374f0(i32 a, i32 b) {
-  GameObject_s *o = (GameObject_s *)Obj;
+  GameObject_s *o = Obj;
   i32 i = 0;
   g_unk00acde90 = 0;
   g_unk00acde94 = 0;
   for (; i < HIGHGAMEOBJECT; i++, o++) {
     if ((o->flags1fc & 1) && (o->flags1fc & 0x1000)) {
-      if (PlayerItems_GetAllCarriedItemFlags((GameObject_s *)o) & 0x80) {
+      if (PlayerItems_GetAllCarriedItemFlags(o) & 0x80) {
         FUN_00636f40(&o->position.x, 1.0f);
       }
       if (o->character_id == a) {

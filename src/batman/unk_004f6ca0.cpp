@@ -5,6 +5,8 @@
 #include "../gameapi/bolttype_unk.h"
 #include "../gameapi/characterdata_unk.h"
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/cutscene/cutinfo_unk.h"
+#include "../gameapi/cutscene/cutload_unk.h"
 #include "../gameapi/cutscene/cutscene_types.h"
 #include "../gameapi/edata_unk.h"
 #include "../gameapi/emptystring_unk.h"
@@ -14,6 +16,8 @@
 #include "../gameapi/memorymanager_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nu3d/nucamera.h"
+#include "../nu2api/nu3d/nuhgobj_unk.h"
+#include "../nu2api/nu3d/numtl.h"
 #include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
@@ -35,6 +39,7 @@
 #include "unk_0041d1c0.h"
 #include "unk_00431950.h"
 #include "unk_004f9850.h"
+#include "worldinfo_type_unk.h"
 #include <string.h>
 
 struct SpecialSlot {
@@ -48,22 +53,6 @@ struct BatIdentChar {
 };
 // The state of the TT ident; FUN_0061ce10 draws its fades. CutFadeCut in
 // cutscene_unk.cpp is the same layout.
-struct CutIdent { // size 0x1ac
-  void *cutscene; // 0x000
-  void *instance; // 0x004
-  u8 pad8[0x58 - 0x8];
-  f32 time;       // 0x058
-  f32 unknown_5c; // 0x05c
-  f32 fps;        // 0x060
-  u8 pad64[0x170 - 0x64];
-  f32 fades[2][4];  // 0x170, start and end of the fade in and out
-  u8 fade_types[2]; // 0x190
-  u8 pad192[0x198 - 0x192];
-  i32 music_track; // 0x198
-  u8 pad19c[0x1a4 - 0x19c];
-  f32 fade_up;   // 0x1a4, seconds
-  f32 fade_down; // 0x1a8
-};
 // The fields of NUMTL that LoadPerm1 writes.
 struct UnkMtl4f6230 {
   u8 pad00[0x40];
@@ -87,7 +76,7 @@ void *g_unk009ccef8 = 0;
 void *g_unk009ccefc = 0;
 void *g_unk009ccf00 = 0;
 i32 g_unk009ccf04 = 0;
-CutIdent BatIdent = {0};
+CUTINFO_s BatIdent = {0};
 f32 g_unk009cd0b4 = 0.0f;
 static int g_unk009cd0b8 = 0;
 f32 g_unk009cd0bc = 0.0f;
@@ -599,9 +588,9 @@ WorldMapInfo::WorldMapInfo() {
 }
 
 void ClearSpecialSlots(void) {
-  g_unk009ccee0[0].v[0] = 0;
-  g_unk009ccee0[0].v[1] = 0;
-  g_unk009ccee0[0].v[2] = 0;
+  g_unk009ccee0->v[0] = 0;
+  g_unk009ccee0->v[1] = 0;
+  g_unk009ccee0->v[2] = 0;
   g_unk009ccee0[1].v[0] = 0;
   g_unk009ccee0[1].v[1] = 0;
   g_unk009ccee0[1].v[2] = 0;
@@ -730,10 +719,6 @@ struct Unk4f4ea0Game {
   char pad0[0x10];
   u8 f10;
 };
-struct Unk4f4ea0Cam {
-  char pad0[0x48];
-  f32 f48;
-};
 struct GAMESAVE_s;
 extern GAMESAVE_s *Game_;
 struct nucamera_s;
@@ -774,9 +759,9 @@ static void FUN_004f4ea0() {
       r = 4.0f / 3.0f;
       break;
     }
-    ((Unk4f4ea0Cam *)pNuCam)->f48 = 1.0f / r;
+    pNuCam->aspect = 1.0f / r;
   } else {
-    ((Unk4f4ea0Cam *)pNuCam)->f48 = 0.75f;
+    pNuCam->aspect = 0.75f;
   }
 }
 
@@ -814,8 +799,8 @@ struct Unk4f5000Obj {
 
 static Unk4f5000Tbl *Unk4f5000Find(const char *name) {
   for (i32 j = 0; j < 4; j++) {
-    if (NuStrICmp(name, ((Unk4f5000Tbl *)g_slots944158)[j].name) == 0)
-      return &((Unk4f5000Tbl *)g_slots944158)[j];
+    if (NuStrICmp(name, g_slots944158[j].file) == 0)
+      return &*(Unk4f5000Tbl *)&g_slots944158[j].result;
   }
   return 0;
 }
@@ -850,14 +835,8 @@ void *rtlLoadSet(const char *name, variptr_u *p, void *end);
 struct BURN_SET *edrtlBurnoutLoad(char *filename, VARIPTR *buffer,
                                   i32 unused_end);
 
-struct ShModel {
-  char pad0[0x168];
-  i32 c168;
-  char pad16c[0x24];
-  i32 c190;
-};
 struct ShSrc {
-  ShModel *model;
+  NUHGOBJ_EVAL *model;
   i32 pad4, pad8;
   u32 mask;
 };
@@ -867,27 +846,11 @@ struct ShEntry {
   f32 t;
   i32 pad10, pad14;
 };
-struct ShRec {
-  char pad0[0x48];
-  void *anim;
-  void *shadow;
-  char pad50[0xc];
-  u8 f5c;
-};
-struct ShBase {
-  char pad0[0x18];
-  char *base;
-};
 struct ShQ {
   char pad0[0x18];
   i32 *recs;
   char pad1c[0x25];
   u8 f41;
-};
-struct ShOwner {
-  char pad0[0x18];
-  f32 mtx[16];
-  char pad58[0];
 };
 struct ShObj {
   char pad0[0x18];
@@ -917,11 +880,11 @@ i32 NuHGobjRndrMtxDwa(NUHGOBJ_EVAL *model, NUMTX *world, i32 render_count,
                       i16 *render_indices, NUMTX *joints,
                       struct DWA_WEIGHT_BLOCK **weights_, i32 flags);
 
-static __declspec(noinline) i32 FUN_004f5110(ShModel *model, u16 *list,
+static __declspec(noinline) i32 FUN_004f5110(NUHGOBJ_EVAL *model, u16 *list,
                                              u32 mask) {
   i32 count = 0;
   u32 bit = 1;
-  for (i32 i = 0; i < 32 && model->c190 > i; i++) {
+  for (i32 i = 0; i < 32 && model->render_count > i; i++) {
     if ((mask & bit) != 0) {
       *list++ = (u16)i;
       ++count;
@@ -943,12 +906,12 @@ static void Unk_004f5150(i32 idx, ShObj *obj, f32 t) {
   ShSrc *src = ent->src;
   if (src != 0) {
     ShQ *q = obj->q;
-    ShRec *rec = (ShRec *)((char *)*q->recs + idx * 100);
-    ShModel *model = src->model;
+    cut_load_character_s *rec =
+        (cut_load_character_s *)((char *)*q->recs + idx * 100);
+    NUHGOBJ_EVAL *model = src->model;
     if (model != 0) {
-      NuGCutCharAnimProcess((struct cut_load_character_s *)rec, t,
-                            (numtx_s *)mtx, &flag, (u32 *)&m1088, (f32 *)&m108c,
-                            (f32 *)&m1090, &scale, (i32 *)&mask);
+      NuGCutCharAnimProcess(rec, t, (numtx_s *)mtx, &flag, (u32 *)&m1088,
+                            (f32 *)&m108c, (f32 *)&m1090, &scale, (i32 *)&mask);
       if (flag != 0) {
         if (mask == 0xffffffff) {
           mask = src->mask;
@@ -956,7 +919,7 @@ static void Unk_004f5150(i32 idx, ShObj *obj, f32 t) {
         i32 count = 0;
         u16 *p = list;
         u32 bit = 1;
-        for (i32 i = 0; i < 32 && model->c190 > i; i++) {
+        for (i32 i = 0; i < 32 && model->render_count > i; i++) {
           if ((mask & bit) != 0) {
             *p++ = (u16)i;
             ++count;
@@ -966,13 +929,13 @@ static void Unk_004f5150(i32 idx, ShObj *obj, f32 t) {
         if (count >= 1) {
           void *shadow;
           ent->t = t;
-          void *anim = rec->anim;
-          void *data = rec->shadow;
+          void *anim = (void *)rec->face_animation;
+          void *data = (void *)rec->extra_animation;
           if (anim != 0) {
-            NuHGobjEvalAnim2((NUHGOBJ_EVAL *)model, (struct ANI3_HEADER *)anim,
-                             t, 0, 0, (numtx_s *)c1044);
+            NuHGobjEvalAnim2(model, (struct ANI3_HEADER *)anim, t, 0, 0,
+                             (numtx_s *)c1044);
           } else {
-            NuHGobjEval((NUHGOBJ_EVAL *)model, 0, 0, (numtx_s *)c1044);
+            NuHGobjEval(model, 0, 0, (numtx_s *)c1044);
           }
           if (data != 0) {
             shadow = (void *)NuHGobjEvalDwaBlend(
@@ -982,15 +945,15 @@ static void Unk_004f5150(i32 idx, ShObj *obj, f32 t) {
           }
           EnableShadowMapRendering(0);
           FUN_0063e330(&mtx[12], 1.0f, g_unk009ccefc, 0);
-          if (model->c168 > 1) {
+          if (model->joint_count > 1) {
             SetUnk029f400c(q->f41, 1);
           }
           if ((obj->f88 & 0x80) != 0) {
             NuMtxMul((numtx_s *)mtx, (numtx_s *)mtx, (numtx_s *)obj->mtx);
           }
-          NuHGobjRndrMtxDwa((NUHGOBJ_EVAL *)model, (numtx_s *)mtx, count,
-                            (i16 *)list, (numtx_s *)c1044,
-                            (struct DWA_WEIGHT_BLOCK **)shadow, rec->f5c & 8);
+          NuHGobjRndrMtxDwa(model, (numtx_s *)mtx, count, (i16 *)list,
+                            (numtx_s *)c1044,
+                            (struct DWA_WEIGHT_BLOCK **)shadow, rec->flags & 8);
           ResetShadowMapRendering();
         }
       }
@@ -1029,14 +992,14 @@ static void LoadPermData(u32 *p, i32 end) {
   if (g_unk00944150 != 0) {
     g_unk009cd0b8 = 1;
     *p = (*p + 3) & ~3;
-    BatIdent.cutscene = FUN_006ce9a0("cut\\ident\\batident.cu2", (variptr_u *)p,
-                                     (variptr_u *)&end, 0);
-    if (BatIdent.cutscene == 0) {
+    BatIdent.scene = FUN_006ce9a0("cut\\ident\\batident.cu2", (variptr_u *)p,
+                                  (variptr_u *)&end, 0);
+    if (BatIdent.scene == 0) {
       g_unk00944150 = 0;
     } else {
       g_unk009cd0b8 = 2;
       for (i32 i = 0; i < 4; i++) {
-        BatIdentChar *c = &((BatIdentChar *)g_slots944158)[i];
+        BatIdentChar *c = &g_slots944158[i];
         *p = (*p + 3) & ~3;
         NuStrCpy(buf, "chars\\");
         NuStrCat(buf, c->dir);
@@ -1051,10 +1014,11 @@ static void LoadPermData(u32 *p, i32 end) {
       void *scn = NuGScnRead((variptr_u *)p, *(variptr_u *)&end,
                              "levels\\ttbatident\\ttbatident\\ttbatident.gsc");
       g_unk009ccef8 = scn;
-      NuGCutSceneFixUp(BatIdent.cutscene, scn, 0, -1);
-      BatIdent.instance = ((void *(*)(void *, int, int, const char *, u32 *,
-                                      int, int))FUN_006ceef0)(
-          BatIdent.cutscene, 0, 0, "ttbatident", p, 0, 0);
+      NuGCutSceneFixUp(BatIdent.scene, scn, 0, -1);
+      BatIdent.instance =
+          (instnugcutscene_s *)((void *(*)(void *, int, int, const char *,
+                                           u32 *, int, int))FUN_006ceef0)(
+              BatIdent.scene, 0, 0, "ttbatident", p, 0, 0);
       if (BatIdent.instance == 0) {
         g_unk00944150 = 0;
       } else {
@@ -1066,23 +1030,23 @@ static void LoadPermData(u32 *p, i32 end) {
             ((void *(*)(const char *, u32 *, void *))edrtlBurnoutLoad)(
                 "levels\\ttbatident\\ttbatident\\ttbatident.bur", p,
                 AsPtr_004f5440(end));
-        BatIdent.fades[0][0] = 775.0f;
-        BatIdent.fades[0][1] = 790.0f;
-        BatIdent.fade_types[0] = 0;
-        BatIdent.fade_types[1] = 0;
-        BatIdent.fades[0][2] = 800.0f;
+        BatIdent.fades[0].time = 775.0f;
+        BatIdent.fades[0].r = 790.0f;
+        BatIdent.fade_type[0] = 0;
+        BatIdent.fade_type[1] = 0;
+        BatIdent.fades[0].g = 800.0f;
         g_unk009cd0b8 = 5;
-        BatIdent.fades[0][3] = 815.0f;
-        BatIdent.fades[1][0] = 0.0f;
-        BatIdent.fades[1][1] = 0.0f;
-        BatIdent.fades[1][2] = 0.0f;
-        BatIdent.fades[1][3] = 0.0f;
-        BatIdent.fps = 30.0f;
-        *(f32 *)((char *)BatIdent.instance + 0x98) = g_unk00a95fe4 * 30.0;
-        *(u32 *)((char *)BatIdent.instance + 0x88) &= ~8u;
-        BatIdent.unknown_5c = 0.0f;
-        BatIdent.time = 0.0f;
-        BatIdent.music_track = -1;
+        BatIdent.fades[0].b = 815.0f;
+        BatIdent.fades[1].time = 0.0f;
+        BatIdent.fades[1].r = 0.0f;
+        BatIdent.fades[1].g = 0.0f;
+        BatIdent.fades[1].b = 0.0f;
+        BatIdent.frames_per_second = 30.0f;
+        BatIdent.instance->rate = g_unk00a95fe4 * 30.0;
+        BatIdent.instance->flags_88 &= ~8u;
+        BatIdent.current_frame = 0.0f;
+        BatIdent.previous_frame = 0.0f;
+        BatIdent.music_handle = -1;
         CutSceneCameraCTRL = 0;
       }
     }
@@ -1111,19 +1075,19 @@ static void Unk_004f5740(f32 a, f32 b) {
   if (g_unk009cd0b8 == 5 && g_unk009cced8 != 0 &&
       a >= (p = g_unk00944148 + 5.0 + g_unk00944148 + g_unk0094414c) &&
       b >= (p = g_unk00944148 + 4.0 + g_unk00944148 + g_unk0094414c)) {
-    Unk_006cf0c0((struct instnugcutscene_s *)BatIdent.instance);
-    instNuGCutSceneStart((struct instnugcutscene_s *)BatIdent.instance);
+    Unk_006cf0c0(BatIdent.instance);
+    instNuGCutSceneStart(BatIdent.instance);
     g_unk009cd0b8 = 6;
     if (g_unk00944154 != 0) {
-      BatIdent.music_track = music_man.GetTrackHandle(0x10, g_unk00944154);
+      BatIdent.music_handle = music_man.GetTrackHandle(0x10, g_unk00944154);
     } else {
-      BatIdent.music_track = -1;
+      BatIdent.music_handle = -1;
     }
-    if (g_unk00a28b4c == 0 && NOMUSIC == 0 && BatIdent.music_track != -1 &&
-        music_man.SelectTrackByHandle(0x10, BatIdent.music_track) != 0 &&
+    if (g_unk00a28b4c == 0 && NOMUSIC == 0 && BatIdent.music_handle != -1 &&
+        music_man.SelectTrackByHandle(0x10, BatIdent.music_handle) != 0 &&
         music_man.PlayTrack(0x10, 0) == 1) {
       music_man.SetFader(1.0f, 0.0f);
-      *(f32 *)((char *)BatIdent.instance + 0x98) = 0.0f;
+      BatIdent.instance->rate = 0.0f;
       g_unk009ccf04 = 1;
     } else {
       g_unk009ccf04 = 0;
@@ -1131,25 +1095,25 @@ static void Unk_004f5740(f32 a, f32 b) {
   }
   if (g_unk009cd0b8 == 6) {
     rtlFrameUpdate(FRAMETIME);
-    BatIdent.time = BatIdent.time + FRAMETIME;
+    BatIdent.previous_frame = BatIdent.previous_frame + FRAMETIME;
     if (g_unk009ccf04 != 0 && music_man.GetStatus(0x10, 0) != 4 &&
-        BatIdent.time < 3.0f) {
-      *(f32 *)((char *)BatIdent.instance + 0x98) = 0.0f;
+        BatIdent.previous_frame < 3.0f) {
+      BatIdent.instance->rate = 0.0f;
     } else {
       g_unk009ccf04 = 0;
-      *(f32 *)((char *)BatIdent.instance + 0x98) = BatIdent.fps * FRAMETIME;
+      BatIdent.instance->rate = BatIdent.frames_per_second * FRAMETIME;
     }
     if (g_unk009ccef8 != 0) {
       NuGScnUpdate(g_unk009ccef8, FRAMETIME * 60.0);
     }
     FUN_006d1e40(0, 0, 1.0f);
-    if (instNuGCutSceneIsFinished(BatIdent.instance) != 0) {
+    if (instNuGCutSceneIsFinished((void *)BatIdent.instance) != 0) {
       g_unk009cd0b8 = 7;
-    } else if (BatIdent.time >= g_unk00944198) {
+    } else if (BatIdent.previous_frame >= g_unk00944198) {
       g_unk009cd0b4 = g_unk009cd0b4 + FRAMETIME;
-      if ((GamePad[0].buttons_pressed & g_unk0095f750) != 0 ||
+      if ((GamePad->buttons_pressed & g_unk0095f750) != 0 ||
           (GamePad[1].buttons_pressed & g_unk0095f750) != 0) {
-        FUN_006d1200((instnugcutscene_s *)BatIdent.instance);
+        FUN_006d1200(BatIdent.instance);
         g_unk009cd0b8 = 7;
         music_man.StopAll(0);
         if (g_unk00944098 == 0) {
@@ -1166,12 +1130,6 @@ static void Unk_004f5740(f32 a, f32 b) {
   }
 }
 
-struct Cam4f5ae0 {
-  u32 m[16];
-  f32 f40;
-  f32 pad44, pad48;
-  f32 f4c, f50;
-};
 extern numtx_s cutscenecammtx;
 extern u8 CutSceneCameraCTRL;
 extern f32 cutscenecam_focalLength;
@@ -1181,33 +1139,28 @@ void NuCameraSet(i32 a);
 extern void FUN_0063e140(f32 v);
 extern void NuGCutSceneSysRender(i32 a);
 extern void FUN_006f04f0(nugscn_s *p);
-extern void FUN_0061ce10(void *p);
+extern void FUN_0061ce10(CUTINFO_s *p);
 void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
 
-struct F90View {
-  char pad[0x90];
-  f32 f90;
-};
 struct F8View {
   char pad[8];
   f32 f8;
 };
 static void Unk_004f5ae0(void) {
   if (g_unk00944150 != 0 && g_unk009cd0b8 == 6 && CutSceneCameraCTRL != 0) {
-    *(SpecialMtx *)((Unk4f4ea0Cam *)pNuCam) = (*(SpecialMtx *)&cutscenecammtx);
+    (*(SpecialMtx *)&pNuCam->mtx.m00) = (*(SpecialMtx *)&cutscenecammtx.m00);
     if (cutscenecam_focalLength > 0.0f) {
-      ((Cam4f5ae0 *)pNuCam)->f40 =
-          NuCameraFocalLenToFOV(cutscenecam_focalLength);
+      pNuCam->fov = NuCameraFocalLenToFOV(cutscenecam_focalLength);
       if (((Unk4f4ea0Game *)Game_)->f10 != 0) {
-        ((Cam4f5ae0 *)pNuCam)->f40 = ((Cam4f5ae0 *)pNuCam)->f40 * 0.75;
+        pNuCam->fov = pNuCam->fov * 0.75;
       }
     } else {
-      ((Cam4f5ae0 *)pNuCam)->f40 = 0.75f;
+      pNuCam->fov = 0.75f;
     }
     FUN_004f4ea0();
-    ((Cam4f5ae0 *)pNuCam)->f4c = 0.01f;
-    ((Cam4f5ae0 *)pNuCam)->f50 = 2000.0f;
-    NuCameraSet((i32)((Unk4f4ea0Cam *)pNuCam));
+    pNuCam->near_clip = 0.01f;
+    pNuCam->far_clip = 2000.0f;
+    NuCameraSet((i32)pNuCam);
     FUN_0063e140(1.0f);
     NuGCutSceneSysRender(0);
     if (g_unk009ccef8 != 0) {
@@ -1215,23 +1168,21 @@ static void Unk_004f5ae0(void) {
       FUN_006f04f0((nugscn_s *)g_unk009ccef8);
     }
     f32 lim = 30.0;
-    if (((F90View *)BatIdent.instance)->f90 < 30.0) {
+    if (BatIdent.instance->current_frame < 30.0) {
       ((void (*)(i32, i32, i32, i32, u32, i32))NuRndrRect2di)(
           0, 0, 0x2800, 0xe00,
-          (u32)((1.0 - (((F90View *)BatIdent.instance)->f90 - 1.0) / 29.0) *
-                128.0)
+          (u32)((1.0 - (BatIdent.instance->current_frame - 1.0) / 29.0) * 128.0)
               << 24,
           (i32)g_unk00a97cf0);
     } else {
-      f32 e = ((F8View *)BatIdent.cutscene)->f8 - lim;
-      if (((F90View *)BatIdent.instance)->f90 > e) {
+      f32 e = ((F8View *)BatIdent.scene)->f8 - lim;
+      if (BatIdent.instance->current_frame > e) {
         ((void (*)(i32, i32, i32, i32, u32, i32))NuRndrRect2di)(
             0, 0, 0x2800, 0xe00,
-            (u32)(((((F90View *)BatIdent.instance)->f90 - e) / lim) * 128.0)
-                << 24,
+            (u32)(((BatIdent.instance->current_frame - e) / lim) * 128.0) << 24,
             (i32)g_unk00a97cf0);
       } else {
-        FUN_0061ce10(&BatIdent);
+        FUN_0061ce10((CUTINFO_s *)(&BatIdent));
       }
     }
   }
@@ -1286,10 +1237,10 @@ static void Unk_004f5e40(void) {
   u32 cur;
   i32 end;
   if (g_unk009cd0c0 == 0 && g_unk009cd0c4 == 0) {
-    end = (*(i32 *)&superbuffer_end);
+    end = ((i32)superbuffer_end.addr);
     cur = end - 0x400000;
     if (g_unk00944150 != 0) {
-      cur = end - (end - (*(i32 *)&permbuffer_base)) / 2;
+      cur = end - (end - ((i32)permbuffer_base.addr)) / 2;
     }
     Text_Language = NuLanguageGet();
     Legal_GetName(name);
@@ -1327,7 +1278,7 @@ static int FUN_004f6080(SpecialMtx *mtx, SpecialSlot *out) {
     Legal_GetName(name);
     if (NuSpecialFind((nugscn_s *)g_unk009cd0c0, (nuhspecial_s *)out, name,
                       1) != 0) {
-      *mtx = *(SpecialMtx *)NuSpecialGetDrawMtx((nuhspecial_s *)out);
+      *mtx = *(SpecialMtx *)&NuSpecialGetDrawMtx((nuhspecial_s *)out)->m00;
       return 1;
     }
   }
@@ -1351,7 +1302,7 @@ static int FindSpecialMtx_004f6180(SpecialSlot *out, SpecialMtx *mtx) {
   if (g_unk009cd0c8 != 0 &&
       NuSpecialFind((nugscn_s *)g_unk009cd0c8, (nuhspecial_s *)out,
                     g_unk00944078, 1) != 0) {
-    *mtx = *(SpecialMtx *)NuSpecialGetDrawMtx((nuhspecial_s *)out);
+    *mtx = *(SpecialMtx *)&NuSpecialGetDrawMtx((nuhspecial_s *)out)->m00;
     return 1;
   }
   return 0;
@@ -1481,15 +1432,16 @@ static void LoadPerm1(void) {
   u8 shadow_random[0x800];
   i32 i;
 
-  rtlInitDynamic(&permbuffer_ptr, *(VARIPTR *)(i32 *)&superbuffer_end, 0x40);
-  *(u32 *)&permbuffer_ptr = (*(u32 *)&permbuffer_ptr + 3) & ~3u;
+  rtlInitDynamic(&permbuffer_ptr, superbuffer_end, 0x40);
+  permbuffer_ptr.addr = (permbuffer_ptr.addr + 3) & ~3u;
   DebrisSetup(&permbuffer_ptr, permbuffer_end, "stuff\\particle", 0x100, 0x100,
               0xc0);
   Unk_SetGlobal_00560ba0(0);
   debris_thinning_level = 1.0f;
   Unk_SetGlobal_0055fe60((i32)(NUVEC *)&global_camera.mtx.m30);
   if (Grass_Available != 0)
-    edgraSetup(&permbuffer_ptr, *(VARIPTR **)&permbuffer_end, 0x80, 0x10, 0x20);
+    edgraSetup(&permbuffer_ptr, (variptr_u *)permbuffer_end.void_ptr, 0x80,
+               0x10, 0x20);
   g_unk009cd0cc = (UnkMtl4f6230 *)NuMtlCreateEx(1, 10);
   g_unk009cd0cc->diffuse_b = 1.0f;
   g_unk009cd0cc->diffuse_g = 1.0f;
@@ -1519,13 +1471,13 @@ static void LoadPerm1(void) {
       (i32)((APIDEBRISSYS_s * (*)(variptr_u *, variptr_u *, i32, i32, char **,
                                   i32)) InitGameDebris)(
           &permbuffer_ptr, &permbuffer_end, 0x190, 0x89, g_unk0093a4d0, 0);
-  FUN_005d8480((u32 *)&permbuffer_ptr, *(void **)&permbuffer_end,
+  FUN_005d8480(&permbuffer_ptr.addr, permbuffer_end.void_ptr,
                "stuff\\streak.pnt");
-  *(u32 *)&permbuffer_ptr = (*(u32 *)&permbuffer_ptr + 3) & ~3u;
-  FUN_005ff920("rope", &permbuffer_ptr, (void **)&permbuffer_end);
+  permbuffer_ptr.addr = (permbuffer_ptr.addr + 3) & ~3u;
+  FUN_005ff920("rope", &permbuffer_ptr, &permbuffer_end.void_ptr);
   InitRipples(&g_unk009c5b24, &permbuffer_ptr, &permbuffer_end, 0x40);
-  FUN_00649e40("stuff\\streak.pnt", (u32 *)&permbuffer_ptr,
-               (i32 *)&permbuffer_end);
+  FUN_00649e40("stuff\\streak.pnt", &permbuffer_ptr.addr,
+               (i32 *)&permbuffer_end.addr);
   InitGrappleMtls(&permbuffer_ptr, &permbuffer_end);
   CharShadows_InitMaterial(&permbuffer_ptr, permbuffer_end);
   for (i = 0; i < 0x800; i++)
@@ -1808,14 +1760,6 @@ public:
 };
 
 // Raw view of WORLD->area (0x130) and its flags byte (0x7c).
-struct LFO_AREADATA {
-  u8 pad[0x7c];
-  u8 flags; // 0x7c, 0x40 = lights flicker
-};
-struct LFO_WORLD {
-  u8 pad[0x130];
-  LFO_AREADATA *area; // 0x130
-};
 
 extern WORLDINFO_s *WORLD; // 0x00960894
 
@@ -2032,29 +1976,29 @@ const char *LightFlickerOverlay::GetClassNameA() const {
 }
 
 i32 LightFlickerOverlay::Unk004f74d0() const {
-  if (WORLD != 0 && ((LFO_WORLD *)WORLD)->area != 0 &&
-      (((LFO_WORLD *)WORLD)->area->flags & 0x40))
+  if (WORLD != 0 && WORLD->area != 0 &&
+      (*(u8 *)((char *)WORLD->area + 0x7c) & 0x40))
     return 1;
   return 0;
 }
 
 i32 LightFlickerOverlay::ShouldUpdate() const {
-  if (WORLD != 0 && ((LFO_WORLD *)WORLD)->area != 0 &&
-      (((LFO_WORLD *)WORLD)->area->flags & 0x40))
+  if (WORLD != 0 && WORLD->area != 0 &&
+      (*(u8 *)((char *)WORLD->area + 0x7c) & 0x40))
     return 1;
   return 0;
 }
 
 i32 LightFlickerOverlay::IsVisible() const {
-  if (WORLD != 0 && ((LFO_WORLD *)WORLD)->area != 0 &&
-      (((LFO_WORLD *)WORLD)->area->flags & 0x40))
+  if (WORLD != 0 && WORLD->area != 0 &&
+      (*(u8 *)((char *)WORLD->area + 0x7c) & 0x40))
     return 1;
   return 0;
 }
 
 inline void *operator new(size_t, void *p) { return p; }
-#define PERMPTR (*(u32 *)&permbuffer_ptr)
-#define PERMALIGN (PERMPTR = (PERMPTR + 15) & ~15u)
+#define PERMALIGN                                                              \
+  ((*(u32 *)&permbuffer_ptr) = ((*(u32 *)&permbuffer_ptr) + 15) & ~15u)
 
 static void LoadPerm2(void) {
   if (0) {
@@ -2073,8 +2017,8 @@ static void LoadPerm2(void) {
   InteractiveDisplayManager::InitializePerm(&permbuffer_ptr, &permbuffer_end);
   for (i = 0; i < 6; i++) {
     PERMALIGN;
-    maps[i] = new ((void *)PERMPTR) WorldMap();
-    PERMPTR += 0x9f0;
+    maps[i] = new ((void *)permbuffer_ptr.addr) WorldMap();
+    permbuffer_ptr.addr += 0x9f0;
   }
   maps[0]->InitializePerm(
       "stuff\\interactivedisplay\\worldmap\\worldmap_hero1.txt",
@@ -2098,8 +2042,8 @@ static void LoadPerm2(void) {
     InteractiveDisplayManager::AddDisplay(maps[i]);
   for (i = 0; i < 2; i++) {
     PERMALIGN;
-    shops[i] = new ((void *)PERMPTR) ShopComputer();
-    PERMPTR += 0x520;
+    shops[i] = new ((void *)permbuffer_ptr.addr) ShopComputer();
+    permbuffer_ptr.addr += 0x520;
   }
   shops[0]->InitializePerm(
       "stuff\\interactivedisplay\\shopcomputer\\shopcomputer_hero.txt",
@@ -2111,8 +2055,8 @@ static void LoadPerm2(void) {
     InteractiveDisplayManager::AddDisplay(shops[i]);
   for (i = 0; i < 2; i++) {
     PERMALIGN;
-    cams[i] = new ((void *)PERMPTR) SecurityCamera();
-    PERMPTR += 0x410;
+    cams[i] = new ((void *)permbuffer_ptr.addr) SecurityCamera();
+    permbuffer_ptr.addr += 0x410;
   }
   cams[0]->InitializePerm((SecurityCamera::SecurityCameraType)1,
                           &permbuffer_ptr, &permbuffer_end);
@@ -2121,8 +2065,8 @@ static void LoadPerm2(void) {
   for (i = 0; i < 2; i++)
     InteractiveDisplayManager::AddDisplay(cams[i]);
   PERMALIGN;
-  flicker = new ((void *)PERMPTR) LightFlickerOverlay();
-  PERMPTR += 0x360;
+  flicker = new ((void *)permbuffer_ptr.addr) LightFlickerOverlay();
+  permbuffer_ptr.addr += 0x360;
   flicker->InitializePerm("", &permbuffer_ptr, &permbuffer_end);
   InteractiveDisplayManager::AddDisplay(flicker);
 }
@@ -2131,14 +2075,6 @@ typedef union variptr_u VARIPTR;
 struct nufpcomjmp_s;
 struct SPECIALMOVEFIXUP_s;
 struct COLLECTION_s;
-
-struct UnkLevelMusic4f7920 {
-  u8 pad00[0x130];
-  i32 track1_alt, track1;
-  i32 track2_alt, track2;
-  i32 track20_alt, track20;
-  u8 pad148[0x150 - 0x148];
-};
 
 void ExtraCharacterFixUpAfterConfig(void);
 void CharFlagsUpdate_00433600();
@@ -2183,8 +2119,6 @@ extern SPECIALMOVEFIXUP_s *g_unk00acd808;
 extern LEVELDATA_s *LDataList;
 extern i32 LEVELCOUNT;
 
-#define LEVELMUSIC(i) (((UnkLevelMusic4f7920 *)LDataList)[i])
-
 static void Unk_004f7920() {
   LoadPerm2();
   AnimInclude_Init("chars\\animincludes.txt", &permbuffer_ptr, &permbuffer_end);
@@ -2228,12 +2162,15 @@ static void Unk_004f7920() {
   CharFlagsUpdate_00433600();
   for (i32 i = 0; i < LEVELCOUNT; i++) {
     if (LDataList[i].flags & 0x400) {
-      LEVELMUSIC(i).track1 = music_man.GetTrackHandle(1, "Level_Complete");
-      LEVELMUSIC(i).track1_alt = LEVELMUSIC(i).track1;
-      LEVELMUSIC(i).track2 = music_man.GetTrackHandle(2, "Level_Complete");
-      LEVELMUSIC(i).track2_alt = LEVELMUSIC(i).track2;
-      LEVELMUSIC(i).track20 = music_man.GetTrackHandle(0x20, "Level_Complete");
-      LEVELMUSIC(i).track20_alt = LEVELMUSIC(i).track20;
+      LDataList[i].music_tracks[0][1] =
+          music_man.GetTrackHandle(1, "Level_Complete");
+      LDataList[i].music_tracks[0][0] = LDataList[i].music_tracks[0][1];
+      LDataList[i].music_tracks[1][1] =
+          music_man.GetTrackHandle(2, "Level_Complete");
+      LDataList[i].music_tracks[1][0] = LDataList[i].music_tracks[1][1];
+      LDataList[i].music_tracks[2][1] =
+          music_man.GetTrackHandle(0x20, "Level_Complete");
+      LDataList[i].music_tracks[2][0] = LDataList[i].music_tracks[2][1];
     }
   }
   initHose();
@@ -2245,14 +2182,12 @@ public:
 };
 struct vufnt_s;
 typedef struct nusound_filename_info_s nusound_filename_info_s;
-struct SFX_FILE_INFO;
 struct TEXTENTRY;
 struct LEVELOBJECT;
 struct LEVELSPLINE;
 typedef struct CHARFIXUP_s CHARFIXUP;
 struct CHEATENTRY_s;
 struct AREAX;
-struct ACTIONINFO_s;
 struct EXTRAACTIONDATA_s;
 typedef struct gizaimessagesys_s GIZAIMESSAGESYS;
 
@@ -2313,7 +2248,7 @@ void APICharacterSysInit(VARIPTR *cursor, VARIPTR end, i32 character_count,
                          i32 model_capacity, i32 model_id_capacity,
                          i32 animation_capacity, CHARACTERDATA *characters,
                          void *lights);
-void SetActionInfo(ACTIONINFO_s *action_info,
+void SetActionInfo(SGO_Action_s *action_info,
                    EXTRAACTIONDATA_s *extra_action_data);
 void CharPivot_Init(char *file, VARIPTR *buf);
 GIZAIMESSAGESYS *CreateGizAIMessageSys(VARIPTR *buffer, VARIPTR *buffer_end,
@@ -2560,7 +2495,7 @@ static void Unk_004f7d80(i32 show_legal) {
                            &g_unk009cd84c);
   APICharacterSysInit(THINGS_BUF, permbuffer_end, CHARCOUNT, 0x30, 0x1a3, 0x900,
                       CDataList, FUN_0063e9b0);
-  SetActionInfo((ACTIONINFO_s *)g_unk00942cb0, g_unk00942cb8);
+  SetActionInfo(g_unk00942cb0, g_unk00942cb8);
   ((void (*)(char *, variptr_u *, variptr_u))CharPivot_Init)(
       "chars\\pivots.txt", THINGS_BUF, permbuffer_end);
   (*(GIZAIMESSAGESYS **)&gizaimessagesys) =
@@ -2593,7 +2528,6 @@ static void Unk_004f7d80(i32 show_legal) {
   g_unk00944098 = 1;
 }
 
-struct MENU;
 struct vufnt_s;
 struct BGPROCREQ;
 extern "C" void CreateFadeMaterials(void);
@@ -2677,10 +2611,10 @@ void FUN_004f84b0(void) {
     FRAMETIME = g_unk00a95fe4;
     elapsed = 0.0f;
     fade_out = g_unk0094414c;
-    *(SpecialMtx *)((Unk4f4ea0Cam *)pNuCam) = (*(SpecialMtx *)&numtx_identity);
-    ((Cam4f5ae0 *)pNuCam)->f4c = 0.15f;
-    ((Cam4f5ae0 *)pNuCam)->f50 = 10000.0f;
-    NuCameraSet((i32)((Unk4f4ea0Cam *)pNuCam));
+    (*(SpecialMtx *)&pNuCam->mtx.m00) = (*(SpecialMtx *)&numtx_identity.m00);
+    pNuCam->near_clip = 0.15f;
+    pNuCam->far_clip = 10000.0f;
+    NuCameraSet((i32)pNuCam);
     InitPanel(((Unk4f4ea0Game *)Game_)->f10);
     NuQFntSetCoordinateSystem(3);
     memset(&save_icon, 0, sizeof(save_icon));
@@ -2736,7 +2670,7 @@ void FUN_004f84b0(void) {
         if (save_icon_time == 0.0f &&
             !NuSpecialExistsFn((nuhspecial_s *)&save_icon)) {
           if (!NuSpecialFind((nugscn_s *)g_unk00a958b4,
-                             (nuhspecial_s *)&save_icon, g_unk00938378[0].name,
+                             (nuhspecial_s *)&save_icon, g_unk00938378->name,
                              1)) {
             save_icon_time = Unk_004f4e70(2.5f);
           }
@@ -2825,12 +2759,11 @@ void FUN_004f84b0(void) {
       NuRndrBeginScene(1);
       NuRndrGradClear(0xf00, 0x80000000, 0x80000000, 1.0f);
       Unk_004f5ae0();
-      *(SpecialMtx *)((Unk4f4ea0Cam *)pNuCam) =
-          (*(SpecialMtx *)&numtx_identity);
+      (*(SpecialMtx *)&pNuCam->mtx.m00) = (*(SpecialMtx *)&numtx_identity.m00);
       FUN_004f4ea0();
-      ((Cam4f5ae0 *)pNuCam)->f4c = 0.15f;
-      ((Cam4f5ae0 *)pNuCam)->f50 = 10000.0f;
-      NuCameraSet((i32)((Unk4f4ea0Cam *)pNuCam));
+      pNuCam->near_clip = 0.15f;
+      pNuCam->far_clip = 10000.0f;
+      NuCameraSet((i32)pNuCam);
       if (fade_out >= 0.1f && g_unk0094419c > 0.0f) {
         if (fade_out < g_unk0094414c) {
           alpha = (fade_out - 0.1f) / (g_unk0094414c - 0.1f);

@@ -2,11 +2,14 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gameobject_unk.h"
 #include "../gameapi/menu_unk.h"
+#include "../gameapi/mission_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
 #include "textcrawl_unk.h"
+#include "worldinfo_type_unk.h"
 // The rest of this TU is saga legoapi/menus/core/text.cpp (Text_LoadFont
 // onwards are in text_unk.cpp for now).
 
@@ -518,11 +521,6 @@ struct TextCrawlArea { // size 0xbc
   u8 paragraph_count; // 0xa2
   char pada3[0xbc - 0xa3];
 };
-struct TextCrawlMission {
-  char pad0[4];
-  i16 name_id; // 0x4
-  i16 text_id; // 0x6
-};
 struct MISSIONSYS_s;
 
 struct MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
@@ -548,7 +546,7 @@ extern i32 Arcade_TextCrawlParagraphs;
 // from saga-pc legoapi/text.cpp
 void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
   TextCrawlArea *area;
-  TextCrawlMission *mission;
+  MISSIONDATA_s *mission;
   i32 body_text_id;
   i32 episode_index;
   i32 area_index;
@@ -592,7 +590,7 @@ void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
     lines[0] = text;
     body_text_id = -1;
   } else {
-    mission = (TextCrawlMission *)Mission_Active(NULL);
+    mission = Mission_Active(NULL);
     if (mission != NULL) {
       i32 name_id = mission->name_id;
       if (name_id != -1 && TTab[name_id] != NULL) {
@@ -730,16 +728,6 @@ void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
   NuQFntPopPrintMode();
 }
 
-struct TextViewPad {
-  u32 pad0;
-  u32 buttons_held; // 0x04
-};
-
-struct TextViewPlayer {
-  u8 pad0[0x112c];
-  TextViewPad *pad; // 0x112c
-};
-
 struct GameObject_s;
 extern GameObject_s *Player[8];
 void BackupMenu(void);
@@ -750,10 +738,10 @@ void MenuUpdateViewTextStrings(menu_s *menu) {
     BackupMenu();
     return;
   }
-  if ((Player[0] == NULL || (((TextViewPlayer *)Player[0])->pad->buttons_held &
-                             g_unk0095f778) == 0) &&
-      (Player[1] == NULL || (((TextViewPlayer *)Player[1])->pad->buttons_held &
-                             g_unk0095f778) == 0)) {
+  if ((Player[0] == NULL ||
+       (*(u32 *)((char *)Player[0]->p112c + 0x4) & g_unk0095f778) == 0) &&
+      (Player[1] == NULL ||
+       (*(u32 *)((char *)Player[1]->p112c + 0x4) & g_unk0095f778) == 0)) {
     return;
   }
   if (menu->up_held != 0) {
@@ -816,7 +804,7 @@ void MenuDrawViewTextStrings(menu_s *menu) {
     dme_sx = 0.6f;
     dme_sy = menu->item_scale;
     dme_align = 0;
-    GameDrawMenuEntry((struct menu_s *)menu, " ");
+    GameDrawMenuEntry(menu, " ");
     y = menu->draw_y - menu->centre_offset;
     if (MenuStopDraw != 0) {
       continue;
@@ -891,13 +879,9 @@ extern i32 g_unk0099f074;
 extern i32 Unk0099f078;
 void SetUnk00ad7448(i32 v);
 
-struct TextFontView {
-  char pad0[0x53ac];
-  VUFNT *font;
-};
 void NuQFntSet(VUFNT *font);
 
-i32 Text_SelectFont(TextFontView *t) {
+i32 Text_SelectFont(WORLDINFO_s *t) {
   if (t->font) {
     NuQFntSet(t->font);
     SetUnk00ad7448((i32)t->font);

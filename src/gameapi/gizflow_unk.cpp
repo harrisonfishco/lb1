@@ -1,4 +1,5 @@
 #include "gizflow_unk.h"
+#include "../batman/nufpjmp_unk.h"
 #include "emptystring_unk.h"
 #include <string.h>
 // gameapi/gizflow_unk.cpp: gizmo flow box script parsers (saga
@@ -46,10 +47,6 @@ typedef struct GIZACTIONDEF { // size 0x8
 
 #include "timer_unk.h"
 
-typedef struct nufpcomjmp_s {
-  char *fn_name;
-  void (*fn)(NUFPAR *parser);
-} NUFPCOMJMP;
 struct FLOWBOXACTION_s {
   FLOWBOXACTION_s *next;       // 0x0
   char **parameters;           // 0x4
@@ -299,8 +296,7 @@ void ResetForLoopEx(GIZFLOW *flow, FLOWBOX *root, FLOWBOX *box, i32 checksum) {
   if (box->type == 0 && (box->state_flags & 0x1000) == 0 && box->data != NULL) {
     data = (FLOWBOXGIZMODATA *)box->data;
     for (i = 0; i < data->gizmo_count; ++i) {
-      GizmoActivate((GIZMOSYS_s *)flow->gizmo_sys,
-                    (GIZMO_s *)data->gizmos[i]->gizmo, 0, 1);
+      GizmoActivate(flow->gizmo_sys, (GIZMO_s *)data->gizmos[i]->gizmo, 0, 1);
     }
   }
   for (i = 0; i < box->child_count; ++i) {
@@ -1087,8 +1083,8 @@ void NuFParClose(NUFPAR *parser);
 void Unk_00653440(char *path);
 
 // from saga-pc legoapi/gizflow.cpp
-GIZFLOW *LoadGizFlow(void *world, void *gizmo_sys, char *path, VARIPTR *buffer,
-                     VARIPTR *end) {
+GIZFLOW *LoadGizFlow(void *world, GIZMOSYS_s *gizmo_sys, char *path,
+                     VARIPTR *buffer, VARIPTR *end) {
   FLOWREMAP remaps[96];
   GIZFLOW *flow = NULL;
 
@@ -1116,7 +1112,7 @@ GIZFLOW *LoadGizFlow(void *world, void *gizmo_sys, char *path, VARIPTR *buffer,
                                            sizeof(GIZFLOW));
         if (flow != NULL) {
           flow->flowbox_count = load_nflowboxes;
-          flow->gizmo_sys = (GIZMOSYS_s *)gizmo_sys;
+          flow->gizmo_sys = gizmo_sys;
           flow->flowboxes = (FLOWBOX *)GizmoBufferAlloc(
               load_buff, load_endbuff, load_nflowboxes * sizeof(FLOWBOX));
           load_gizflow = flow;
@@ -1165,9 +1161,9 @@ void ResetGizFlowPointers(GIZFLOW *system) {
             system->gizmo_sys, ((GIZVIEW *)data->gizmos[j]->gizmo)->type_id,
             data->gizmos[j]->name);
       } else {
-        void *found =
-            GizmoFindByName(system->gizmo_sys, -1, data->gizmos[j]->name);
-        data->gizmos[j]->gizmo = found;
+        GIZMO_s *found = (GIZMO_s *)GizmoFindByName(system->gizmo_sys, -1,
+                                                    data->gizmos[j]->name);
+        data->gizmos[j]->gizmo = (void *)found;
         if (data->gizmos[j]->gizmo != NULL && !box->enabled) {
           if (flowbox_callbacks[box->type].reset != NULL) {
             flowbox_callbacks[box->type].reset(system, box);

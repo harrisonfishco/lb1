@@ -1,6 +1,7 @@
 // gameapi/unk_0066f160.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nu3d/nugscn_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -112,7 +113,7 @@ void Portals_Reset(void *world_info, void *unused, void *progress_ptr) {
       i32 word = index / 32;
       u32 bit = 1 << (index & 31);
       if (world->current_gscn->portals[i].is_active & 1)
-        progress->progress_mask[word] |= bit;
+        progress[word].progress_mask[0] |= bit;
     }
     index++;
   }
@@ -142,7 +143,7 @@ void Portals_StoreProgress(void *world_info, void *unused, void *progress_ptr) {
       i32 word = index / 32;
       u32 bit = 1 << (index & 31);
       if (world->current_gscn->portals[i].is_active & 1)
-        progress->progress_mask[word] |= bit;
+        progress[word].progress_mask[0] |= bit;
       index++;
     }
   }

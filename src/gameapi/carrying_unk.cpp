@@ -1,6 +1,7 @@
 // gameapi/carrying_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_type_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/nustring.h"
@@ -10,7 +11,9 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "area_unk.h"
 #include "characterdata_unk.h"
+#include "collection_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
@@ -45,15 +48,6 @@ KnMiniKit **Char_MiniKit = 0;
 u8 *g_unk00ad115c = 0;
 u8 *g_unk00ad1160 = 0;
 u8 *g_unk00ad1164 = 0;
-
-struct HUBMINIKITPIECE_s {
-  nuhspecial_s special; // 0x00
-  numtx_s matrix;       // 0x0c
-  u8 pad4c[0x64 - 0x4c];
-  u8 direction; // 0x64
-  u8 pad65[2];
-  u8 direction_index; // 0x67
-};
 
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
@@ -183,22 +177,13 @@ void CharMiniKit_Draw(i32 id, NUMTX *matrix, i32 reflection_axis,
   }
 }
 
-struct MiniKitList00647430 {
-  i16 id; // 0x00
-  u8 pad2[0x1c - 2];
-};
-struct MiniKitCollection00647430 {
-  MiniKitList00647430 *list; // 0x00
-  u8 pad4[2];
-  u16 count; // 0x06
-};
 extern variptr_u characterbuffer_ptr;
 extern variptr_u characterbuffer_end;
 
 struct CHARACTERMODEL_s *APICharacterLoaded(i32 character_id);
 
 // from saga-pc legoapi/minikits.cpp (CharacterMiniKits_Load)
-void CharacterMiniKits_Load(MiniKitCollection00647430 *collection, char *world,
+void CharacterMiniKits_Load(COLLECTION_s *collection, WORLDINFO_s *world,
                             variptr_u *buf, variptr_u *buf_end) {
   i32 i;
   i32 id;
@@ -207,14 +192,14 @@ void CharacterMiniKits_Load(MiniKitCollection00647430 *collection, char *world,
   if ((*(MINIKIT ***)&Char_MiniKit) == NULL) {
     return;
   }
-  g_unk00ad10cc = (*(i32 *)&characterbuffer_ptr);
+  g_unk00ad10cc = ((i32)characterbuffer_ptr.addr);
   for (i = 0; i < CHARCOUNT; ++i) {
     (*(MINIKIT ***)&Char_MiniKit)[i] = NULL;
   }
   buf->addr = (buf->addr + 3) & ~3;
-  *(MINIKIT ***)(world + 0x29c8) = (MINIKIT **)buf->addr;
+  world->minikits = (MINIKIT **)buf->addr;
   table_size = CHARCOUNT * sizeof(MINIKIT *);
-  memset(*(MINIKIT ***)(world + 0x29c8), 0, table_size);
+  memset(world->minikits, 0, table_size);
   buf->addr += table_size;
   for (i = 0; i < collection->count; ++i) {
     id = collection->list[i].id;
@@ -222,7 +207,7 @@ void CharacterMiniKits_Load(MiniKitCollection00647430 *collection, char *world,
         APICharacterLoaded(id) == NULL) {
       continue;
     }
-    (*(MINIKIT ***)(world + 0x29c8))[id] = (MINIKIT *)buf->addr;
+    world->minikits[id] = (MINIKIT *)buf->addr;
     buf->addr += 0x18;
     NuStrCpy(path, "chars\\minikits\\");
     NuStrCat(path, CDataList[id].file);
@@ -231,29 +216,22 @@ void CharacterMiniKits_Load(MiniKitCollection00647430 *collection, char *world,
     NuStrCat(path, ".gsc");
     buf->addr = (buf->addr + 3) & ~3;
     if (i >= 18) {
-      (*(MINIKIT ***)(world + 0x29c8))[id]->gscn = NuGScnRead(
-          (variptr_u *)(i32 *)&characterbuffer_ptr, characterbuffer_end, path);
+      world->minikits[id]->gscn =
+          NuGScnRead(&characterbuffer_ptr, characterbuffer_end, path);
     } else {
-      (*(MINIKIT ***)(world + 0x29c8))[id]->gscn =
-          NuGScnRead(buf, *buf_end, path);
+      world->minikits[id]->gscn = NuGScnRead(buf, *buf_end, path);
     }
-    (*(MINIKIT ***)(world + 0x29c8))[id]->id = (i16)id;
-    if ((*(MINIKIT ***)(world + 0x29c8))[id]->gscn != 0) {
-      MiniKit_InitPieces((*(MINIKIT ***)(world + 0x29c8))[id], 10, buf,
-                         buf_end);
-      (*(MINIKIT ***)&Char_MiniKit)[id] = (*(MINIKIT ***)(world + 0x29c8))[id];
+    world->minikits[id]->id = (i16)id;
+    if (world->minikits[id]->gscn != 0) {
+      MiniKit_InitPieces(world->minikits[id], 10, buf, buf_end);
+      (*(MINIKIT ***)&Char_MiniKit)[id] = world->minikits[id];
     } else {
-      (*(MINIKIT ***)(world + 0x29c8))[id] = NULL;
+      world->minikits[id] = NULL;
       buf->addr -= 0x18;
     }
   }
 }
 
-struct AreaData006477f0 {
-  char pad0[0x7c];
-  u32 flags;
-  char pad1[0xbc - 0x80];
-};
 struct AREADATA_s;
 extern AREADATA_s *ADataList;
 extern int AREACOUNT;
@@ -292,7 +270,7 @@ void CharacterMiniKits_Dump(Unk647660Obj *o) {
           }
           (*(MINIKIT ***)&Char_MiniKit)[i] = 0;
         }
-        (*(i32 *)&characterbuffer_ptr) = g_unk00ad10cc;
+        characterbuffer_ptr.addr = g_unk00ad10cc;
       }
     } else {
       for (i = 0; i < AREACOUNT; i++) {
@@ -312,7 +290,7 @@ void CollectAllMiniKits(AREASAVE_s *save, u8 *count) {
     if (count != NULL)
       *count = 0;
     for (i32 i = 0; i < AREACOUNT; i++) {
-      if (((AreaData006477f0 *)ADataList)[i].flags & 0x10) {
+      if (ADataList[i].flags & 0x10) {
         save[i].minikit_complete = 1;
         save[i].minikit_count = 10;
         if (count != NULL) {
@@ -334,8 +312,7 @@ int AllMiniKitsDone(char *p, u32 mask) {
   }
   u32 m = mask | 0x10;
   for (int i = 0; i < AREACOUNT; i++) {
-    if ((m & ((AreaData006477f0 *)ADataList)[i].flags) == m &&
-        p[6 + i * 12] == 0) {
+    if ((m & ADataList[i].flags) == m && p[6 + i * 12] == 0) {
       return 0;
     }
   }
@@ -493,11 +470,6 @@ void FUN_00647eb0(void) {
 
 i32 FUN_00647f60(void) { return (WORLD->current_level->flags >> 25) & 1; }
 
-struct Unk00647f80Save {
-  char pad0[5];
-  u8 count5;
-  char pad6[6];
-};
 struct Unk00647f80Rec {
   char name[8];
   i16 idx;
@@ -515,11 +487,11 @@ struct SC_MINI;
 extern SC_MINI g_unk00ad10e0[];
 
 void FUN_00647f80(i32 idx) {
-  if (idx != -1 && ((Unk00647f80Save *)Game_AreaSave) != 0 &&
+  if (idx != -1 && Game_AreaSave != 0 &&
       (Unk00647f80Entry *)g_unk00aca8fc != 0) {
     for (i32 i = 0; i < g_unk00aca428; i++) {
-      if (((Unk00647f80Save *)Game_AreaSave)[idx].count5 < 10)
-        ((Unk00647f80Save *)Game_AreaSave)[idx].count5++;
+      if (Game_AreaSave[idx].minikit_count < 10)
+        Game_AreaSave[idx].minikit_count++;
       i32 k = ((Unk00647f80Rec *)g_unk00ad10e0)[i].idx;
       if (((Unk00647f80Entry *)g_unk00aca8fc)[k].n < 10) {
         NuStrCpy(((Unk00647f80Entry *)g_unk00aca8fc)[k].names +

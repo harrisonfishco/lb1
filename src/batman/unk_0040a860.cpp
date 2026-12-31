@@ -4,6 +4,7 @@
 #include "unk_0040a860.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/gameobject1144_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
@@ -22,6 +23,7 @@
 #include "../nu2api/numath/nuvec.h"
 #include "attracto_unk.h"
 #include "leveldata_unk.h"
+#include "worldinfo_type_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
@@ -559,8 +561,7 @@ static Unk0040c0d0Shard *FUN_0040c0d0(WORLDINFO_s *world, GameObject_s *obj) {
       f32 dy;
       f32 distance;
       if (all ||
-          ((dx = NuFabs(shard->screen_x - *(f32 *)((char *)obj + 0x94c))) <
-               range &&
+          ((dx = NuFabs(shard->screen_x - obj->external_force.x)) < range &&
            (dy = NuFabs(shard->screen_y - obj->external_force.y)) < range)) {
         distance =
             NuVecDistSqr(&shard->position, &obj->collision_position, &delta);
@@ -600,18 +601,6 @@ struct Unk0040c410Target {
   f32 x;
   char pad68[4];
   f32 z;
-};
-struct Unk0040c410Obj {
-  char pad0[0x5c];
-  f32 x;
-  char pad60[4];
-  f32 z;
-  char pad68[0x9bc - 0x68];
-  Unk0040c410Target *target;
-  char pad9c0[0x1440 - 0x9c0];
-  f32 out_x;
-  char pad1444[4];
-  f32 out_z;
 };
 
 struct Unk0040c390Def {
@@ -656,10 +645,10 @@ void Unk0040c390(Unk0040c390Obj *obj, u32 *out) {
   }
 }
 
-i32 Unk_0040c410(Unk0040c410Obj *obj) {
-  Unk0040c410Target *t = obj->target;
-  obj->out_x = (t->x - obj->x) * 5.0;
-  obj->out_z = (t->z - obj->z) * 5.0;
+i32 Unk_0040c410(GameObject_s *obj) {
+  Unk0040c410Target *t = (Unk0040c410Target *)obj->context_object;
+  obj->target_velocity.x = (t->x - obj->position.x) * 5.0;
+  obj->target_velocity.z = (t->z - obj->position.z) * 5.0;
   return 0;
 }
 
@@ -678,25 +667,6 @@ WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 struct Unk40c450Obj {
   u16 id;
 };
-struct Unk40c450World {
-  char pad0[0x520c];
-  char *list;
-  i32 count;
-};
-struct Unk40c450Sub {
-  char pad0[0x14];
-  u8 f14;
-};
-struct Unk40c450Player {
-  char pad0[0x80];
-  nuvec_s pos;
-  char pad8c[0x1fc - 0x8c];
-  u8 f1fc;
-  char pad1fd[0x1144 - 0x1fd];
-  Unk40c450Sub *sub;
-  char pad1148[0x15ac - 0x1148];
-  u16 f15ac;
-};
 extern GameObject_s *Player[8];
 struct Unk40c450Ent {
   char pad0[0x63];
@@ -708,17 +678,18 @@ struct Unk40c450Ent {
 };
 
 i32 FUN_0040c450(Unk40c450Obj *o) {
-  Unk40c450World *w = (Unk40c450World *)WorldInfo_CurrentlyActive();
-  if (o->id == 0x1a3 && w->count != 0) {
-    Unk40c450Ent *e = (Unk40c450Ent *)w->list;
+  WORLDINFO_s *w = WorldInfo_CurrentlyActive();
+  if (o->id == 0x1a3 && w->attracto_count != 0) {
+    Unk40c450Ent *e = (Unk40c450Ent *)w->attractos;
     i32 i;
-    for (i = 0; i < w->count; i++, e++) {
+    for (i = 0; i < w->attracto_count; i++, e++) {
       if (e->b0 && e->b1 && !e->b2) {
         for (i = 0; i < 8; i++) {
-          Unk40c450Player *p = (Unk40c450Player *)Player[i];
-          if (p != 0 && (p->f1fc & 0x80) && p->f15ac != 0 && p->sub != 0 &&
-              (p->sub->f14 & 0x80)) {
-            if (NuVecDistSqr(&p->pos, &e->pos, 0) < 0.4f * 0.4f) {
+          GameObject_s *p = Player[i];
+          if (p != 0 && (p->b1fc & 0x80) && p->s15ac != 0 && p->p1144 != 0 &&
+              (p->p1144->b14 & 0x80)) {
+            if (NuVecDistSqr(&p->collision_position, &e->pos, 0) <
+                0.4f * 0.4f) {
               return 1;
             }
           }
@@ -818,39 +789,23 @@ static void FUN_0040c920(Unk0040c920Obj *obj) {
   Unk0040c390((Unk0040c390Obj *)obj, tmp);
   NuCameraTransformScreenClip((nuvec_s *)obj->screen, (nuvec_s *)tmp, 1, 0);
   obj->screen[2] = 1.0f;
-  obj->v[0] = ((u32 *)&v000)[0];
-  obj->v[1] = ((u32 *)&v000)[1];
-  obj->v[2] = ((u32 *)&v000)[2];
+  obj->v[0] = *(u32 *)&v000.x;
+  obj->v[1] = *(u32 *)&v000.y;
+  obj->v[2] = *(u32 *)&v000.z;
 }
 
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-struct Unk0040c990Obj {
-  char pad0[0x80];
-  nuvec_s pos;
-  char pad8c[0x988 - 0x8c];
-  f32 f988;
-  f32 f98c;
-  char pad990[0x998 - 0x990];
-  f32 f998;
-  char pad99c[0x9d0 - 0x99c];
-  u16 w9d0;
-  char pad9d2[0x9db - 0x9d2];
-  u8 b9db;
-  char pad9dc[0x9e4 - 0x9dc];
-  u32 flags9e4;
-};
-
-static void FUN_0040c990(Unk0040c990Obj *obj) {
+static void FUN_0040c990(GameObject_s *obj) {
   f32 z = 0.0f;
-  obj->f98c = z;
-  obj->f998 = 0.2f;
-  obj->flags9e4 &= ~0x200;
-  obj->b9db = 0x52;
-  obj->w9d0 = 0x9a;
+  obj->context_timer = z;
+  obj->context_duration = 0.2f;
+  obj->context_variant_flags &= ~0x200;
+  obj->character_context = 0x52;
+  obj->context_animation = 0x9a;
   obj->f988 = z;
   FUN_0040c920((Unk0040c920Obj *)obj);
-  GameAudio_PlaySfx(0xac, &obj->pos, 0, 0);
+  GameAudio_PlaySfx(0xac, &obj->collision_position, 0, 0);
 }
 
 extern u32 g_unk0095f730;
@@ -872,7 +827,7 @@ struct GAMEMESSAGE_s *AddGameMessage(char *text, nuvec_s *position, f32 scale,
 void Unk0040f3a0(i32 mode, i32 *a, i32 *b, i32 *c, char *name);
 
 void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {
-  GameObject_s *obj = (GameObject_s *)obj_;
+  GameObject_s *obj = obj_;
   i32 held;
   f32 x;
   f32 y;
@@ -884,7 +839,7 @@ void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {
   if (obj->character_context == 0x53) {
     GameAudio_PlaySfx(0xb1, &obj->collision_position, 0, 0);
     if (obj->p50->animations[obj->context_animation] == NULL ||
-        AnimPlaying((ANIMPACKET_s *)obj->anim_packet, obj->context_animation, 1,
+        AnimPlaying((ANIMPACKET_s *)&obj->anim_time, obj->context_animation, 1,
                     0)) {
       if (obj->p112c->buttons_held & g_unk0095f730) {
         obj->context_timer += FRAMETIME;
@@ -932,7 +887,7 @@ void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {
       obj->context_phase = 1;
     } else {
       if (obj->p50->animations[obj->context_animation] == NULL ||
-          AnimPlaying((ANIMPACKET_s *)obj->anim_packet, obj->context_animation,
+          AnimPlaying((ANIMPACKET_s *)&obj->anim_time, obj->context_animation,
                       1, 0)) {
         obj->context_timer += FRAMETIME;
         x = obj->p112c->input_direction_z * 1.25;
@@ -953,7 +908,7 @@ void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {
           obj->external_force.x += obj->launch_origin.x * FRAMETIME;
           obj->external_force.y += obj->launch_origin.y * FRAMETIME;
         }
-        Unk0040c0d0Shard *shard = FUN_0040c0d0(world, (GameObject_s *)obj);
+        Unk0040c0d0Shard *shard = FUN_0040c0d0(world, obj);
         if (shard != NULL) {
           obj->movement_facing_angle =
               NuAtan2D(shard->position.x - obj->collision_position.x,
@@ -961,7 +916,7 @@ void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {
           if (ParticlesPerSecond(Cheats_CheckFlags(0x80000000) != 0 ? 10.0f
                                                                     : 3.0f,
                                  FRAMETIME) > 0) {
-            Shard_Collect((SHARD_s *)shard, (GameObject_s *)obj);
+            Shard_Collect((SHARD_s *)shard, obj);
           } else {
             shard->f3c_5 = 1;
             NewRumble((nupad_s *)obj->p112c->bound_pad,
@@ -972,11 +927,11 @@ void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {
       KeepPointOnScreen(&obj->external_force, &obj->launch_origin);
       if (!(Cheats_CheckFlags(0x80000000) != 0 && g_unk009be5dc != 0)) {
         Unk0040f3a0(obj->character_id, &red, &green, &blue, 0);
-        char *msg =
-            (char *)AddGameMessage("[  ]", &obj->external_force, 1.0f, 0, 0.0f,
-                                   red, green, blue, 0x1080, 0.0f);
+        GAMEMESSAGE_s *msg =
+            AddGameMessage("[  ]", &obj->external_force, 1.0f, 0, 0.0f, red,
+                           green, blue, 0x1080, 0.0f);
         if (msg != NULL && obj->context_timer < 0.25f) {
-          *(u8 *)(msg + 0xf7) = obj->context_timer * 4.0 * *(u8 *)(msg + 0xf7);
+          msg->alpha = obj->context_timer * 4.0 * msg->alpha;
         }
       }
       if (obj->f988 > 0.0f) {
@@ -984,11 +939,10 @@ void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {
       }
       GameAudio_PlaySfx(0xad, &obj->collision_position, 0, 0);
     }
-  } else if (held != 0 && obj->ground_flags != 0 &&
-             ObjLandReady((GameObject_s *)obj) != 0) {
+  } else if (held != 0 && obj->ground_flags != 0 && ObjLandReady(obj) != 0) {
     f32 reach = obj->radius + 0.25;
-    ATTRACTO *attracto = Attracto_FindNearest(world, &obj->lower_position,
-                                              (GameObject_s *)obj, &distance);
+    ATTRACTO *attracto =
+        Attracto_FindNearest(world, &obj->lower_position, obj, &distance);
     if (attracto != NULL && distance < (f32)(reach * reach) && obj->s15ac > 0 &&
         (obj->p112c->buttons_pressed & g_unk0095f730)) {
       obj->attracto = attracto;
@@ -998,7 +952,7 @@ void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {
       obj->movement_facing_angle = attracto->angle + 0x8000;
     } else if (obj->b254 != 0 && obj->camera_screen_position.z > 0.0f &&
                (obj->p112c->buttons_pressed & g_unk0095f730)) {
-      FUN_0040c990((Unk0040c990Obj *)obj);
+      FUN_0040c990(obj);
     }
   }
 }

@@ -33,14 +33,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct WORLDINFO_s WORLDINFO;
 
-struct Unk5a0300Info {
-  char pad0[0x24];
-  char *p24;
-};
-struct Unk5a0300Obj {
-  char pad0[0x54];
-  Unk5a0300Info *info;
-};
 struct GAMEAUDIO;
 extern struct TERRSURFACE_s SurfaceTypes[32];
 extern WORLDINFO_s *WORLD;
@@ -68,13 +60,6 @@ struct GAMEAUDIO {
 GAMEAUDIO GameAudio_Default;
 extern GAMEAUDIO *GameAudio;
 
-typedef struct APIOBJECT_s {
-  u8 pad0[0x1fc];
-  u8 flags_low; // 0x1fc
-  u8 pad1fd[0x24c - 0x1fd];
-  i8 player_index; // 0x24c
-} APIOBJECT_s;
-
 void PlaySfxByIdAndSetVolume(i32 sfx_id, nuvec_s *position, f32 volume);
 
 extern f32 sticky_attack_timeout[2];
@@ -99,16 +84,6 @@ extern i32 g_unk00aca580;
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 void PlaySfxByIdAndSetVolumeAndPitch(i32 sfx_id, nuvec_s *position, f32 volume,
                                      f32 pitch);
-
-struct PlayJumpObj {
-  u8 pad0[0x54 - 0];
-  struct {
-    u8 p[4];
-    u32 model_flags;
-  } *character_data;
-  u8 pad58[0x19c - 0x58];
-  nuvec_s lower_position;
-};
 
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 void PlaySfxByIdAndSetVolume(i32 sfx_id, nuvec_s *position, f32 volume);
@@ -175,9 +150,9 @@ i32 last_chatter_sfx = -1;
 f32 g_unk0095ed9c = 1.25f;
 
 i32 GameAudio_GetPlrSfxBits(void *object_ptr) {
-  APIOBJECT_s *object = (APIOBJECT_s *)object_ptr;
-  if (object != 0 && (object->flags_low & 0x80)) {
-    return 1 << object->player_index;
+  GameObject_s *object = (GameObject_s *)object_ptr;
+  if (object != 0 && (object->b1fc & 0x80)) {
+    return 1 << object->b24c;
   }
   return 0;
 }
@@ -257,8 +232,7 @@ f32 GameGetMusicVolume(OPTIONSSAVE_s *options) {
 
 f32 SetMusicVolumeFromOptions0059f3c0(OPTIONSSAVE_s *options) {
   f32 volume = GameGetMusicVolume(options);
-  if (options->music_enabled == 0 &&
-      ((WORLDINFO *)WORLD)->current_level == TITLES_LDATA)
+  if (options->music_enabled == 0 && WORLD->current_level == TITLES_LDATA)
     volume = 0.0f;
   legoSetMusicVolume(volume);
   return volume;
@@ -333,7 +307,7 @@ void LevChatterSfx(char *name, nuvec_s *position) {
 }
 
 void EngineNoiseCode(GameObject_s *obj, i32 flag, i32 amount) {
-  if ((*(u32 *)((u8 *)WORLD->current_level + 0x64) & 0x4e0) == 0) {
+  if ((WORLD->current_level->flags & 0x4e0) == 0) {
     GAMECHARACTERDATA_s *chr = obj->p54->game_character;
     i32 sfx = chr->sfx_engine;
     if (sfx != -1) {
@@ -379,9 +353,9 @@ void EngineNoiseCode(GameObject_s *obj, i32 flag, i32 amount) {
 }
 
 void PlayJumpSfx(GameObject_s *object_, i32 type) {
-  PlayJumpObj *object = (PlayJumpObj *)object_;
+  GameObject_s *object = object_;
   i32 sfx;
-  const u32 flags = object->character_data->model_flags;
+  const u32 flags = object->p54->model_flags;
   if ((flags & 0x40) != 0) {
     sfx = GameAudio->sfx_ids[1];
   } else if ((flags & 8) != 0) {
@@ -408,8 +382,7 @@ void PlayJumpSfx(GameObject_s *object_, i32 type) {
     sfx = GameAudio->sfx_ids[0];
   }
   if (sfx != -1) {
-    if ((((u8 *)object)[0x1fc] & 0x80) == 0 &&
-        (*(u32 *)((u8 *)object + 0x140c) & 0x80000000) == 0) {
+    if ((object->b1fc & 0x80) == 0 && (object->flags140c & 0x80000000) == 0) {
       PlaySfxByIdAndSetVolume(sfx, &object->lower_position, 0.5f);
     } else {
       PlaySfxById(sfx, &object->lower_position);
@@ -431,19 +404,19 @@ void PlayLandSfx(GameObject_s *object, i32 type, i32 unk) {
     } else {
       if ((object->p54->model_flags & 8) == 0)
         return;
-      sfx = GameAudio->sfx_ids[0xb];
+      sfx = GameAudio->sfx_ids[11];
     }
   } else if (type == 2) {
     if (object->p54->game_character->sfx_land_slam == -1)
       return;
     sfx = object->p54->game_character->sfx_land_slam;
   } else if (type == 3) {
-    sfx = GameAudio->sfx_ids[0xd];
+    sfx = GameAudio->sfx_ids[13];
   } else if (type == 4) {
     if (object->p54->game_character->sfx_land_combatroll != -1)
       sfx = object->p54->game_character->sfx_land_lunge;
     else
-      sfx = GameAudio->sfx_ids[0xe];
+      sfx = GameAudio->sfx_ids[14];
   } else {
     if (object->is_underwater != 0 || object->intersects_water != 0)
       return;
@@ -473,7 +446,7 @@ void PlayLandSfx(GameObject_s *object, i32 type, i32 unk) {
 }
 
 void PlayFootStepSfx(GameObject_s *object_) {
-  GameObject_s *object = (GameObject_s *)object_;
+  GameObject_s *object = object_;
   i32 on_platform;
   i32 sound;
   i32 alternate;
@@ -486,7 +459,7 @@ void PlayFootStepSfx(GameObject_s *object_) {
       (g_unk0096048c != -1 && object->character_context == g_unk0096048c)) {
     if (object->b9dd == 5) {
       sound = GameAudio->sfx_ids[25];
-      NewBuzzFrames(object->p112c->pad, 2, 0);
+      NewBuzzFrames((nupad_s *)object->p112c->bound_pad, 2, 0);
     } else {
       sound = GameAudio->sfx_ids[27];
     }
@@ -517,9 +490,7 @@ void PlayFootStepSfx(GameObject_s *object_) {
                (result = override_footstep(object_, on_platform)) != -1) {
       sound = result;
     } else if (object->is_underwater == 0 && object->intersects_water == 0) {
-      alternate =
-          *(u32 *)(*(u8 **)((u8 *)WorldInfo_CurrentlyActive() + 0x12c) + 0x64) &
-          0x1000;
+      alternate = WorldInfo_CurrentlyActive()->current_level->flags & 0x1000;
       if (object->p1144 != 0 && (object->p1144->flags14 & 0x40) != 0) {
         if (alternate) {
           sound = GameAudio->sfx_ids[25];
@@ -582,16 +553,16 @@ void PlayGruntSfx(GameObject_s *object) {
          (object->flags1414 & 0x4000))) {
       sfx = configured_sfx;
     } else if (character->model_flags & 0x40000000) {
-      sfx = GameAudio->sfx_ids[0x1f];
+      sfx = GameAudio->sfx_ids[31];
     } else {
       if ((character->model_flags & 0x4002010) ||
           (game_character->flags14c & 0x400)) {
         return;
       }
       if (object->flags1414 & 0x4000) {
-        sfx = GameAudio->sfx_ids[0x20];
+        sfx = GameAudio->sfx_ids[32];
       } else {
-        sfx = GameAudio->sfx_ids[0x21];
+        sfx = GameAudio->sfx_ids[33];
       }
     }
     if (sfx != -1) {
@@ -614,16 +585,16 @@ void PlayHurtSfx(GameObject_s *object) {
          (object->flags1414 & 0x4000))) {
       sfx = configured_sfx;
     } else if (character->model_flags & 0x40000000) {
-      sfx = GameAudio->sfx_ids[0x22];
+      sfx = GameAudio->sfx_ids[34];
     } else {
       if ((character->model_flags & 0x4002010) ||
           (game_character->flags14c & 0x400)) {
         goto extra;
       }
       if (object->flags1414 & 0x4000) {
-        sfx = GameAudio->sfx_ids[0x23];
+        sfx = GameAudio->sfx_ids[35];
       } else {
-        sfx = GameAudio->sfx_ids[0x24];
+        sfx = GameAudio->sfx_ids[36];
       }
     }
     if (sfx != -1) {
@@ -666,29 +637,29 @@ void PlayDieSfx(GameObject_s *object) {
          (object->flags1414 & 0x4000))) {
       sfx = configured_sfx;
     } else if (game_character->flags13c & 0x800) {
-      sfx = GameAudio->sfx_ids[0x25];
+      sfx = GameAudio->sfx_ids[37];
     } else if (character->model_flags & 0x2000) {
       if (game_character->flags14c & 0x4000) {
-        sfx = GameAudio->sfx_ids[0x26];
+        sfx = GameAudio->sfx_ids[38];
       } else if (game_character->flags14c & 0x2000) {
-        sfx = GameAudio->sfx_ids[0x27];
+        sfx = GameAudio->sfx_ids[39];
       } else {
-        sfx = GameAudio->sfx_ids[0x25];
+        sfx = GameAudio->sfx_ids[37];
       }
     } else if (character->model_flags & 0x4000000) {
-      sfx = GameAudio->sfx_ids[0x28];
+      sfx = GameAudio->sfx_ids[40];
     } else if (character->model_flags & 0x10) {
-      sfx = GameAudio->sfx_ids[0x29];
+      sfx = GameAudio->sfx_ids[41];
     } else if (character->model_flags & 0x40000000) {
-      sfx = GameAudio->sfx_ids[0x2a];
+      sfx = GameAudio->sfx_ids[42];
     } else {
       if (game_character->flags14c & 0x400) {
         goto extra;
       }
       if (object->flags1414 & 0x4000) {
-        sfx = GameAudio->sfx_ids[0x2b];
+        sfx = GameAudio->sfx_ids[43];
       } else {
-        sfx = GameAudio->sfx_ids[0x2c];
+        sfx = GameAudio->sfx_ids[44];
       }
     }
     if (sfx != -1) {
@@ -700,59 +671,58 @@ void PlayDieSfx(GameObject_s *object) {
   }
 }
 
-void FUN_005a0200(char *obj) {
-  u8 player = *(u8 *)(obj + 0x24c);
+void FUN_005a0200(GameObject_s *obj) {
+  u8 player = (u8)obj->b24c;
   i32 mask;
   if (player == 0 || player == 1) {
     mask = 1 << player;
   } else {
     mask = 0;
   }
-  if (*(i32 *)(obj + 0x1158) != 0 && *(u16 *)(obj + 0x15b0) == id_CROCODILE)
+  if (obj->p1158 != 0 && (u16)obj->character_id == id_CROCODILE)
     mask = 0;
   if ((f64)qrand() * 1.5259021893143654e-05 > 0.5)
     mask = 0;
-  if (g_unk009604ac != -1 && *(char *)(obj + 0x9db) == g_unk009604ac &&
-      (AnimFlags((CHARACTERMODEL_s *)(*(void **)(obj + 0x50)),
-                 *(i16 *)(obj + 0x9d0)) &
-       0x1000000)) {
-    GameAudio_PlaySfxById(*(i16 *)((char *)GameAudio + 0xe6),
-                          (nuvec_s *)(obj + 0x80), mask, 0);
+  if (g_unk009604ac != -1 && obj->character_context == g_unk009604ac &&
+      (AnimFlags(obj->p50, obj->context_animation) & 0x1000000)) {
+    GameAudio_PlaySfxById(GameAudio->sfx_ids[111], &obj->collision_position,
+                          mask, 0);
     return;
   }
-  u16 id = *(u16 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x1b2);
+  u16 id = (u16)obj->p54->game_character->sfx_punch;
   if (id != 0xffff) {
-    GameAudio_PlaySfxById((i16)id, (nuvec_s *)(obj + 0x80), mask, 0);
+    GameAudio_PlaySfxById((i16)id, &obj->collision_position, mask, 0);
   } else {
-    GameAudio_PlaySfxById(*(i16 *)((char *)GameAudio + 0xe0),
-                          (nuvec_s *)(obj + 0x80), mask, 0);
+    GameAudio_PlaySfxById(GameAudio->sfx_ids[108], &obj->collision_position,
+                          mask, 0);
   }
 }
 
-void FUN_005a0300(i32 sfx_id, char *obj, nuvec_s *position, i32 unused) {
-  u8 player = *(u8 *)(obj + 0x24c);
+void FUN_005a0300(i32 sfx_id, GameObject_s *obj, nuvec_s *position,
+                  i32 unused) {
+  u8 player = (u8)obj->b24c;
   u32 mask = 0;
   if (player == 0xff) {
-    if ((*(u8 **)((char *)WORLD + 0x2ad8))[*(i16 *)(obj + 0x15b6)] == 0) {
+    if (WORLD->rooms_visible_ptr[obj->room] == 0) {
       return;
     }
   }
-  if (*(u8 *)(obj + 0x1fc) & 0x80) {
+  if (obj->b1fc & 0x80) {
     mask = 1 << player;
   }
   if (sfx_id != -1) {
     if (position == 0) {
-      position = (nuvec_s *)(obj + 0x80);
+      position = &obj->collision_position;
     }
     PlaySfxById(sfx_id, position);
     return;
   }
-  i16 s = *(i16 *)(((Unk5a0300Obj *)obj)->info->p24 + 0x1b0);
+  i16 s = obj->p54->game_character->sfx_sabre;
   if (s != -1) {
-    GameAudio_PlaySfxById(s, (nuvec_s *)(obj + 0x80), mask, 1);
+    GameAudio_PlaySfxById(s, &obj->collision_position, mask, 1);
     return;
   }
-  PlaySfxById(*(i16 *)((char *)GameAudio + 0xb2), (nuvec_s *)(obj + 0x80));
+  PlaySfxById(GameAudio->sfx_ids[85], &obj->collision_position);
 }
 
 void AddLevelSfxFromName(char *sfx_name, i32 *sfx_ids, i32 *sfx_count,
@@ -798,10 +768,10 @@ void UpdateLevelSfx(WORLDINFO_s *world, i32 paused) {
 
 void TickTockSfx(void) {
   if (ticktock != 0) {
-    PlaySfxById(GameAudio->sfx_ids[0x2d], NULL);
+    PlaySfxById(GameAudio->sfx_ids[45], NULL);
     ticktock = 0;
   } else {
-    PlaySfxById(GameAudio->sfx_ids[0x2e], NULL);
+    PlaySfxById(GameAudio->sfx_ids[46], NULL);
     ticktock = 1;
   }
 }
@@ -820,7 +790,7 @@ void ResetRepeatSfx(void) {
   memset(repsfxtab, 0, sizeof(repsfxtab));
   repsfxcount = 0;
   for (i32 i = 0; i < 32; i++)
-    repsfxtab[0].sfx_id = -1;
+    repsfxtab->sfx_id = -1;
 }
 
 void PlayRepeatSfx(char *name, i32 sfx_id, f32 initial_delay, char play_count,

@@ -1,3 +1,4 @@
+#include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nu3d/numtl.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
@@ -99,13 +100,6 @@ struct PC_CONTROL_SCREEN {                // size 0xec4
   void Draw(void);
 };
 struct vufnt_s;
-struct FRAME_PAD {
-  char pad0[0x70];
-  u32 digital_buttons; // 0x70
-  char pad74[0x92 - 0x74];
-  u8 analog_left_x; // 0x92
-  u8 analog_left_y; // 0x93
-};
 // The compiler's helper that constructs arrays (PC_CONTROL_SCREEN::text).
 
 extern i16 tACCEPT;

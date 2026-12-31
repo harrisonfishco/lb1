@@ -183,7 +183,9 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-void FUN_00616390(void) { memset(((char *)&MiniCam), 0, 0x540); }
+void FUN_00616390(void) {
+  memset(((char *)&MiniCam.duplicate_search[0].type), 0, 0x540);
+}
 
 void Minicam_AddSubtitle(const MINICAM_ADDSUBTITLE_s *add) {
   if (add != 0 && add->id != -1 && MiniCam.subtitle_count < 8) {
@@ -219,8 +221,8 @@ void Minicam_AddCommand(i32 type, f32 duration, i32 argument, void *target,
   if (type == MINICAM_COMMAND_MODE || type == MINICAM_COMMAND_EASING) {
     i32 i;
     for (i = MiniCam.command_count; i >= 0; --i) {
-      if (MiniCam.duplicate_search[i].type == type) {
-        if (MiniCam.duplicate_search[i].argument == argument) {
+      if (MiniCam.commands[i].type == type) {
+        if (MiniCam.commands[i].argument == argument) {
           return;
         }
         i = -1;
@@ -687,7 +689,7 @@ void Minicam_Update(void) {
       MiniCam.start_distance = MiniCam.distance;
       MiniCam.pitch = GameCam->pitch + 0x8000;
       MiniCam.start_pitch = MiniCam.pitch;
-      MiniCam.yaw = GameCam->input_yaw;
+      MiniCam.yaw = GameCam->yaw;
       MiniCam.start_yaw = MiniCam.yaw;
       MiniCam.position = GameCam->position;
       Minicam_ResetForNextCommand();

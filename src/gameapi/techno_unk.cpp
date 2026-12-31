@@ -1,6 +1,7 @@
 // gameapi/techno_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_type_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/nustring.h"
@@ -304,10 +305,6 @@ struct Unk5a9830Inner {
   char pad0[0xa0];
   u32 flags;
 };
-struct Unk5a9830Obj {
-  char pad0[0x198];
-  Unk5a9830Inner **pp;
-};
 
 extern i32 g_unk009604e0;
 extern i32 g_unk009604e4;
@@ -318,18 +315,18 @@ extern GameObject_s *Obj;
 char *FindGameObjectByOwner(i32 a, char *skip, i32 c) {
   if (g_unk009604e0 == -1 || g_unk009604e4 == -1 || g_unk009604e8 == -1)
     return 0;
-  char *obj = (char *)Obj;
-  for (i32 i = 0; i < HIGHGAMEOBJECT; i++, obj += 0x1648) {
-    u32 fl = *(u32 *)(obj + 0x1fc);
-    if ((fl & 1) && (fl & 0x1000) && skip != obj) {
-      i8 id = *(i8 *)(obj + 0x9db);
+  GameObject_s *obj = Obj;
+  for (i32 i = 0; i < HIGHGAMEOBJECT; i++, obj++) {
+    u32 fl = obj->flags1fc;
+    if ((fl & 1) && (fl & 0x1000) && skip != (char *)obj) {
+      i8 id = obj->character_context;
       if (id != -1 &&
           (id == g_unk009604e0 || id == g_unk009604e4 || id == g_unk009604e8) &&
-          *(i32 *)(obj + 0x9bc) == a)
-        return obj;
-      if (c != 0 && *(i32 *)(obj + 0x3ec) == c && g_unk0096049c != -1 &&
-          id == g_unk0096049c)
-        return obj;
+          *(i32 *)&obj->big_jump_destination == a)
+        return (char *)obj;
+      if (c != 0 && *(i32 *)&obj->path_info.connection == c &&
+          g_unk0096049c != -1 && id == g_unk0096049c)
+        return (char *)obj;
     }
   }
   return 0;
@@ -343,23 +340,23 @@ static i32 FindTwoGameObjects(char **out, i32 a, char *skip, i32 c) {
     out[0] = 0;
   }
   i32 n = 0;
-  char *obj = (char *)Obj;
-  for (i32 i = 0; i < HIGHGAMEOBJECT; i++, obj += 0x1648) {
-    u32 fl = *(u32 *)(obj + 0x1fc);
-    if ((fl & 1) && (fl & 0x1000) && skip != obj) {
-      i8 id = *(i8 *)(obj + 0x9db);
+  GameObject_s *obj = Obj;
+  for (i32 i = 0; i < HIGHGAMEOBJECT; i++, obj++) {
+    u32 fl = obj->flags1fc;
+    if ((fl & 1) && (fl & 0x1000) && skip != (char *)obj) {
+      i8 id = obj->character_context;
       if (id != -1 &&
           (id == g_unk009604e0 || id == g_unk009604e4 || id == g_unk009604e8) &&
-          *(i32 *)(obj + 0x9bc) == a) {
+          *(i32 *)&obj->big_jump_destination == a) {
         if (out != 0)
-          out[n] = obj;
+          out[n] = (char *)obj;
         n++;
       }
       if (n < 2) {
-        if (c != 0 && *(i32 *)(obj + 0x3ec) == c && g_unk0096049c != -1 &&
-            *(i8 *)(obj + 0x9db) == g_unk0096049c) {
+        if (c != 0 && *(i32 *)&obj->path_info.connection == c &&
+            g_unk0096049c != -1 && obj->character_context == g_unk0096049c) {
           if (out != 0)
-            out[n] = obj;
+            out[n] = (char *)obj;
           n++;
         }
       }
@@ -379,58 +376,16 @@ static i32 FindTwoGameObjects(char **out, i32 a, char *skip, i32 c) {
   return n;
 }
 
-static __declspec(noinline) Unk5a9830Inner *Unk5a9830(Unk5a9830Obj *o) {
-  if (o->pp != 0) {
-    Unk5a9830Inner *i = *o->pp;
+static __declspec(noinline) Unk5a9830Inner *Unk5a9830(GRAPPLE_s *o) {
+  if (o->gizmo != 0) {
+    Unk5a9830Inner *i = (Unk5a9830Inner *)o->gizmo->object;
     if (i != 0 && (i->flags & 0x4000) != 0 && (i->flags & 1) == 0)
       return i;
   }
   return 0;
 }
 
-struct Unk5a9b80Ent {
-  u8 pad0[0x24];
-  f32 f24;
-  f32 f28;
-  f32 f2c;
-  f32 f30;
-  f32 f34;
-  f32 f38;
-  u8 pad3c[0x19c - 0x3c];
-};
-struct Unk5a9b80Obj {
-  u8 pad0[0x51f4];
-  Unk5a9b80Ent *ents;
-  i32 count;
-};
-struct Unk5a9ab0Tech {
-  u8 pad0[0x1dc];
-  f32 f1dc;
-  u8 pad1e0[0x24d - 0x1e0];
-  u8 b24d;
-};
-struct Unk5a9860Ent {
-  u8 pad0[0x1c];
-  u8 b1c;
-  u8 pad1d;
-  u16 active : 1;
-  u16 visible : 1;
-  u16 disabled : 1;
-  u16 rest : 13;
-  u8 pad20[0x28 - 0x20];
-  f32 f28;
-  u8 pad2c[4];
-  nuvec_s p30;
-  u8 pad3c[4];
-  f32 f40;
-  u8 pad44[0x50 - 0x44];
-  f32 f50;
-  void *p54;
-  u8 pad58[0x198 - 0x58];
-  Unk5a9830Inner **pp198;
-};
-
-__declspec(noinline) static void FUN_005a9860(Unk5a9860Ent *e, i32 count,
+__declspec(noinline) static void FUN_005a9860(GRAPPLE_s *e, i32 count,
                                               nuvec_s *pos, GameObject_s *t,
                                               void **out, f32 *dist, i32 one) {
   nuvec_s v;
@@ -440,13 +395,13 @@ __declspec(noinline) static void FUN_005a9860(Unk5a9860Ent *e, i32 count,
       if (!e->visible || !e->active)
         continue;
       if (t != 0) {
-        if (e->b1c != 0 && e->p54 == 0)
+        if (e->has_terrain_platform != 0 && e->attached_object == 0)
           continue;
         if (e->disabled) {
           if (FindTwoGameObjects(0, (i32)e, 0, 0) >= 2)
             continue;
-          if (e->pp198 != 0) {
-            Unk5a9830Inner *in = *e->pp198;
+          if (e->gizmo != 0) {
+            Unk5a9830Inner *in = (Unk5a9830Inner *)e->gizmo->object;
             if (in != 0 && (in->flags & 0x4000) != 0 && (in->flags & 1) == 0)
               continue;
           }
@@ -463,14 +418,16 @@ __declspec(noinline) static void FUN_005a9860(Unk5a9860Ent *e, i32 count,
             }
           }
         }
-        if (!((!t->b1310_23 && t->upper_position.y < e->f40) ||
-              (t->b1310_23 && t->upper_position.y < e->p30.y)))
+        if (!((!t->b1310_23 &&
+               t->upper_position.y < e->shadow_probe_position.y) ||
+              (t->b1310_23 && t->upper_position.y < e->hook_position.y)))
           continue;
         if (!((e->disabled && t->upper_position.y >
-                                  e->p30.y - (e->f50 + 0.10000000149011612)) ||
-              (!e->disabled && t->collision_position.y > e->f28)))
+                                  e->hook_position.y -
+                                      (e->rope_length + 0.10000000149011612)) ||
+              (!e->disabled && t->collision_position.y > e->ground_position.y)))
           continue;
-        NuVecSub(&v, &t->upper_position, &e->p30);
+        NuVecSub(&v, &t->upper_position, &e->hook_position);
         NuVecRotateY(&v, &v, -GameCam->yaw);
         f32 side = NuFabs(v.z);
         if (!(side < 0.5f))
@@ -483,7 +440,7 @@ __declspec(noinline) static void FUN_005a9860(Unk5a9860Ent *e, i32 count,
         continue;
       }
     }
-    d = NuVecDistSqr(pos, &e->p30, 0);
+    d = NuVecDistSqr(pos, &e->hook_position, 0);
     if (d < *dist) {
       *dist = d;
       *out = e;
@@ -491,17 +448,17 @@ __declspec(noinline) static void FUN_005a9860(Unk5a9860Ent *e, i32 count,
   }
 }
 
-void *FUN_005a9ab0(Unk5a9b80Obj *obj, void *pos, Unk5a9ab0Tech *t,
-                   f32 *out_dist, i32 one) {
+void *FUN_005a9ab0(WORLDINFO_s *obj, void *pos, GameObject_s *t, f32 *out_dist,
+                   i32 one) {
   void *found;
   f32 d;
-  if (obj->ents == 0) {
+  if (obj->grapples == 0) {
     return 0;
   }
   found = 0;
   if (t) {
-    d = t->f1dc;
-    if (!t->b24d && *(i32 *)g_unk00a984b8 == 0) {
+    d = t->radius;
+    if (!t->ground_flags && *(i32 *)g_unk00a984b8 == 0) {
       d = d + d;
     }
     d = d + 0.25;
@@ -509,11 +466,10 @@ void *FUN_005a9ab0(Unk5a9b80Obj *obj, void *pos, Unk5a9ab0Tech *t,
   } else {
     d = 1e9f;
   }
-  FUN_005a9860((Unk5a9860Ent *)obj->ents, obj->count, (nuvec_s *)pos,
-               (GameObject_s *)t, &found, &d, one);
+  FUN_005a9860(obj->grapples, obj->grapple_count, (nuvec_s *)pos, t, &found, &d,
+               one);
   if (t) {
-    FUN_005a9860((Unk5a9860Ent *)&DynamicGrapple[0], 4, (nuvec_s *)pos,
-                 (GameObject_s *)t, &found, &d, one);
+    FUN_005a9860(DynamicGrapple, 4, (nuvec_s *)pos, t, &found, &d, one);
   }
   if (out_dist) {
     *out_dist = d;
@@ -521,21 +477,21 @@ void *FUN_005a9ab0(Unk5a9b80Obj *obj, void *pos, Unk5a9ab0Tech *t,
   return found;
 }
 
-Unk5a9b80Ent *FUN_005a9b80(Unk5a9b80Obj *obj, nuvec_s *pos) {
+GRAPPLE_s *FUN_005a9b80(WORLDINFO_s *obj, nuvec_s *pos) {
   nuvec_s center;
-  Unk5a9b80Ent *found = 0;
+  GRAPPLE_s *found = 0;
   f32 best = 1e9f;
-  Unk5a9b80Ent *e = obj->ents;
+  GRAPPLE_s *e = obj->grapples;
   i32 i;
   if (e == 0) {
     return 0;
   }
-  for (i = 0; i < obj->count; i++, e++) {
+  for (i = 0; i < obj->grapple_count; i++, e++) {
     f32 d;
     f64 h = 0.5;
-    center.x = (e->f30 + e->f24) * h;
-    center.y = (e->f34 + e->f28) * h;
-    center.z = (e->f38 + e->f2c) * h;
+    center.x = (e->hook_position.x + e->ground_position.x) * h;
+    center.y = (e->hook_position.y + e->ground_position.y) * h;
+    center.z = (e->hook_position.z + e->ground_position.z) * h;
     d = NuVecDistSqr(&center, pos, 0);
     if (d < best) {
       best = d;
@@ -590,7 +546,6 @@ extern TERRSURFACE_s LayerTypes[17];
 extern "C" f32 EShadY;
 extern "C" i32 EShadowInfo(void);
 struct numtl_s;
-struct Unk5a73d0World;
 void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,
                       u16 z_rotation, f32 alpha, f32 scale, i32 object0,
                       i32 object1);
@@ -600,38 +555,35 @@ i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 // Draws every dynamic grapple (register convention: world in edi, count in
 // eax, first grapple in ecx).
-static void Grapples_DrawList(char *world, GRAPPLE *g, i32 count) {
+static void Grapples_DrawList(WORLDINFO_s *world, GRAPPLE *g, i32 count) {
   if (world != 0 && g != 0) {
     numtx_s m;
     for (i32 i = 0; i < count; i++) {
       if (g->visible) {
         if (g->no_special && g_unk009631ec != -1 &&
-            *(u8 *)(*(char **)(world + 0x2b04) + g_unk009631ec * 0x10 + 0xe) !=
-                0) {
+            world->lev_objs[g_unk009631ec].active != 0) {
           NuMtxSetRotationX(&m, g->x_rotation);
           NuMtxRotateY(&m, g->y_rotation);
           NuMtxTranslate(&m, &g->position);
-          NuSpecialDrawAt((nuhspecial_s *)(*(char **)(world + 0x2b04) +
-                                           g_unk009631ec * 0x10),
-                          &m);
+          NuSpecialDrawAt(&world->lev_objs[g_unk009631ec].special, &m);
         }
         if (g->active) {
           if (g->disabled &&
               (i32)FindGameObjectByOwner((i32)((i32)g), 0, 0) == 0) {
             nuvtx_tc1_s start[2];
-            start[0].pnt = g->hook_position;
+            start->pnt = g->hook_position;
             f32 a = 12.5f;
             if (g->b6 == 3) {
               a = 18.75f;
             }
             f32 b;
-            if (Unk5a9830((Unk5a9830Obj *)g) != 0) {
+            if (Unk5a9830(g) != 0) {
               b = 0.0f;
             } else {
               b = g->rope_length;
             }
-            DrawRopeCurvedDC(start, (nuvtx_tc1_s *)g->rope_points, 6, 0,
-                             (numtl_s *)GrappleMtls[g->b6], a, b, g->b8);
+            DrawRopeCurvedDC(start, (nuvtx_tc1_s *)&g->rope_points[0].pos.x, 6,
+                             0, (numtl_s *)GrappleMtls[g->b6], a, b, g->b8);
             nuvec_s pos = g->rope_points[5].pos;
             pos.y = GameShadow(0, &pos, 0.0f, -1);
             if (pos.y != 2000000.0) {
@@ -642,16 +594,14 @@ static void Grapples_DrawList(char *world, GRAPPLE *g, i32 count) {
                 u32 xr;
                 u32 zr;
                 FindAnglesZX(&ShadNorm, (u16 *)&xr, (u16 *)&zr);
-                FloorTarget_Draw((WORLDINFO_s *)world, &pos, xr, zr, 1.0f,
-                                 0.333f, -1, -1);
+                FloorTarget_Draw(world, &pos, xr, zr, 1.0f, 0.333f, -1, -1);
               }
             }
           }
           if ((!g->disabled || editor_active != 0) &&
               (g->has_terrain_platform == 0 || g->b4)) {
-            FloorTarget_Draw((WORLDINFO_s *)world, &g->ground_position,
-                             g->ground_x_rotation, g->ground_z_rotation, 1.0f,
-                             1.0f, -1, -1);
+            FloorTarget_Draw(world, &g->ground_position, g->ground_x_rotation,
+                             g->ground_z_rotation, 1.0f, 1.0f, -1, -1);
           }
         }
       }
@@ -667,9 +617,9 @@ void Grapples_Draw(void *world, void *unused, f32 dt) {
   NuFmod(GameTimer.time_elapsed, 5.0f);
   NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f);
   EnableShadowMapRendering(0);
-  Grapples_DrawList((char *)world, *(GRAPPLE **)((char *)world + 0x51f4),
-                    *(i32 *)((char *)world + 0x51f8));
-  Grapples_DrawList((char *)world, DynamicGrapple, 4);
+  Grapples_DrawList((WORLDINFO_s *)world, ((WORLDINFO_s *)world)->grapples,
+                    ((WORLDINFO_s *)world)->grapple_count);
+  Grapples_DrawList((WORLDINFO_s *)world, DynamicGrapple, 4);
   ResetShadowMapRendering();
 }
 
@@ -775,7 +725,7 @@ void MtxCalcCheapFaceY(f32 *m, f32 *pos) {
   v.x = -vp[0];
   v.y = 0.0f;
   v.z = -vp[8];
-  NuVecNorm((nuvec_s *)&v, (nuvec_s *)&v);
+  NuVecNorm(&v, &v);
   m[0] = v.x;
   m[1] = v.y;
   m[2] = v.z;
@@ -785,7 +735,7 @@ void MtxCalcCheapFaceY(f32 *m, f32 *pos) {
   w.x = -vp[2];
   w.y = 0.0f;
   w.z = -vp[10];
-  NuVecNorm((nuvec_s *)&w, (nuvec_s *)&w);
+  NuVecNorm(&w, &w);
   m[8] = w.x;
   m[9] = w.y;
   m[10] = w.z;
@@ -802,27 +752,19 @@ struct Pair_005aabd0 {
   i32 a, b;
 };
 
-struct Unk5aa370Vtx {
-  nuvec_s pos;
-  f32 nx, ny, nz;
-  u32 color;
-  f32 u, v;
-};
 extern i32 g_unk009631c0;
-struct USEFULMTL_s;
-extern USEFULMTL_s *SolidMtl3D;
+struct SHADOWMTL_s;
+extern SHADOWMTL_s *SolidMtl3D;
 extern i16 g_unk00961974;
 i32 FUN_0073c990(f32 v);
 i32 NuRndrLine3d(struct RndrVtx3d_s *vertices, void *material, void *matrix);
-
-#define UNK5AA370_GRAPPLE(object) (*(GRAPPLE **)((object) + 0x9bc))
 
 // Draws one grapple rope (and, with an attached object, the rope to it).
 void FUN_005aa370(i32 a, i32 b) {
   char *obj = (char *)a;
   char *tgt = (char *)b;
-  Unk5aa370Vtx vtx[11];
-  Unk5aa370Vtx start;
+  nuvtx_tc1_s vtx[11];
+  nuvtx_tc1_s start;
   nuvec_s ends[2][2];
   nuvec_s shadow;
   __declspec(align(16)) numtx_s m;
@@ -832,7 +774,8 @@ void FUN_005aa370(i32 a, i32 b) {
   u16 xr, zr;
   i32 i, j, k;
 
-  if (!UNK5AA370_GRAPPLE(obj)->disabled && (*(u32 *)(obj + 0x9e4) & 0x400000)) {
+  if (!(*(GRAPPLE **)((obj) + 0x9bc))->disabled &&
+      (*(u32 *)(obj + 0x9e4) & 0x400000)) {
     if (*(i32 *)(*(char **)(*(char **)(obj + 0x50) + 0xc) +
                  *(i16 *)(obj + 0x9d0) * 4) != 0)
       return;
@@ -842,11 +785,11 @@ void FUN_005aa370(i32 a, i32 b) {
   if (*(i16 *)(obj + 0x9d0) == g_unk00961974 && *(f32 *)(obj + 0x98c) > 0.3f)
     return;
   for (i = 0; i < 11; i++)
-    vtx[i].color = g_unk0095fc2c;
+    vtx[i].diffuse = g_unk0095fc2c;
   if (*(i16 *)(obj + 0x9d0) == g_unk00961974 && *(f32 *)(obj + 0x98c) > 0.1f) {
-    cnt[0] =
-        Grapple_GetAttachPoints(obj, ends[0], (char *)UNK5AA370_GRAPPLE(obj));
-    VuVec hook(UNK5AA370_GRAPPLE(obj)->hook_position);
+    cnt[0] = Grapple_GetAttachPoints(obj, ends[0],
+                                     (char *)(*(GRAPPLE **)((obj) + 0x9bc)));
+    VuVec hook((*(GRAPPLE **)((obj) + 0x9bc))->hook_position);
     VuVec anchor(ends[0][0]);
     VuVec dir = hook - anchor;
     f32 len = dir.Length();
@@ -854,40 +797,40 @@ void FUN_005aa370(i32 a, i32 b) {
     f32 t = (len / g_unk0095fd00) * (0.3f - *(f32 *)(obj + 0x98c));
     VuVec step = dir * t;
     VuVec top = step + anchor;
-    vtx[0].pos = *(nuvec_s *)&top;
-    vtx[1].pos = ends[0][0];
+    vtx->pnt = *(nuvec_s *)&top.x;
+    vtx[1].pnt = ends[0][0];
     k = 2;
   } else {
-    vtx[0].pos = UNK5AA370_GRAPPLE(obj)->hook_position;
-    cnt[0] =
-        Grapple_GetAttachPoints(obj, ends[0], (char *)UNK5AA370_GRAPPLE(obj));
-    vtx[1].pos = ends[0][0];
+    vtx->pnt = (*(GRAPPLE **)((obj) + 0x9bc))->hook_position;
+    cnt[0] = Grapple_GetAttachPoints(obj, ends[0],
+                                     (char *)(*(GRAPPLE **)((obj) + 0x9bc)));
+    vtx[1].pnt = ends[0][0];
     k = 2;
   }
   if (cnt[0] == 2) {
-    vtx[2].pos = ends[0][1];
+    vtx[2].pnt = ends[0][1];
     k = 3;
   }
   if (tgt != 0) {
-    cnt[1] =
-        Grapple_GetAttachPoints(tgt, ends[1], (char *)UNK5AA370_GRAPPLE(tgt));
-    vtx[k++].pos = ends[1][0];
+    cnt[1] = Grapple_GetAttachPoints(tgt, ends[1],
+                                     (char *)(*(GRAPPLE **)((tgt) + 0x9bc)));
+    vtx[k++].pnt = ends[1][0];
     if (cnt[1] == 2)
-      vtx[k++].pos = ends[1][1];
+      vtx[k++].pnt = ends[1][1];
   }
-  if (UNK5AA370_GRAPPLE(obj)->disabled) {
+  if ((*(GRAPPLE **)((obj) + 0x9bc))->disabled) {
     r = 12.5f;
     for (i = 0; i < 6; i++)
-      vtx[k + i].pos = UNK5AA370_GRAPPLE(obj)->rope_points[i].pos;
+      vtx[k + i].pnt = (*(GRAPPLE **)((obj) + 0x9bc))->rope_points[i].pos;
     k += 6;
-    start.pos = UNK5AA370_GRAPPLE(obj)->hook_position;
-    if (UNK5AA370_GRAPPLE(obj)->b6 == 3)
+    start.pnt = (*(GRAPPLE **)((obj) + 0x9bc))->hook_position;
+    if ((*(GRAPPLE **)((obj) + 0x9bc))->b6 == 3)
       r = 21.875f;
-    DrawRopeCurvedDC((nuvtx_tc1_s *)&start, (nuvtx_tc1_s *)vtx, k, 0,
-                     (numtl_s *)GrappleMtls[UNK5AA370_GRAPPLE(obj)->b6], r,
-                     UNK5AA370_GRAPPLE(obj)->rope_length,
-                     UNK5AA370_GRAPPLE(obj)->b8);
-    shadow = UNK5AA370_GRAPPLE(obj)->rope_points[5].pos;
+    DrawRopeCurvedDC(&start, vtx, k, 0,
+                     (numtl_s *)GrappleMtls[(*(GRAPPLE **)((obj) + 0x9bc))->b6],
+                     r, (*(GRAPPLE **)((obj) + 0x9bc))->rope_length,
+                     (*(GRAPPLE **)((obj) + 0x9bc))->b8);
+    shadow = (*(GRAPPLE **)((obj) + 0x9bc))->rope_points[5].pos;
     shadow.y = GameShadow(0, &shadow, 0.0f, -1);
     if (shadow.y != 2000000.0) {
       shadow.y += 0.005f;
@@ -895,31 +838,28 @@ void FUN_005aa370(i32 a, i32 b) {
       FloorTarget_Draw(WORLD, &shadow, xr, zr, 1.0f, 0.333f, -1, -1);
     }
     if (g_unk00a984d0 != 0 && g_unk009631c0 != -1 &&
-        *(u8 *)(*(char **)((char *)WORLD + 0x2b04) + g_unk009631c0 * 0x10 +
-                0xe) != 0) {
+        WORLD->lev_objs[g_unk009631c0].active != 0) {
       nuvec_s p, d;
-      p = vtx[0].pos;
+      p = vtx->pnt;
       i = 0;
-      n = (i32)(UNK5AA370_GRAPPLE(obj)->rope_length * 4.0);
+      n = (i32)((*(GRAPPLE **)((obj) + 0x9bc))->rope_length * 4.0);
       for (j = 0; j < n; j++) {
-        NuVecSub(&d, &p, &vtx[i + 1].pos);
-        NuVecRotateY(&d, &d, -(i32)UNK5AA370_GRAPPLE(obj)->y_rotation);
+        NuVecSub(&d, &p, &vtx[i + 1].pnt);
+        NuVecRotateY(&d, &d, -(i32)(*(GRAPPLE **)((obj) + 0x9bc))->y_rotation);
         FindAnglesZX(&d, &xr, &zr);
-        NuMtxSetRotationY(&m, UNK5AA370_GRAPPLE(obj)->y_rotation);
+        NuMtxSetRotationY(&m, (*(GRAPPLE **)((obj) + 0x9bc))->y_rotation);
         NuMtxRotateZ(&m, zr);
         NuMtxRotateX(&m, xr);
-        NuMtxRotateY(&m, UNK5AA370_GRAPPLE(obj)->y_rotation);
+        NuMtxRotateY(&m, (*(GRAPPLE **)((obj) + 0x9bc))->y_rotation);
         NuMtxTranslate(&m, &p);
-        NuSpecialDrawAt((nuhspecial_s *)(*(char **)((char *)WORLD + 0x2b04) +
-                                         g_unk009631c0 * 0x10),
-                        &m);
+        NuSpecialDrawAt(&WORLD->lev_objs[g_unk009631c0].special, &m);
         r = 0.25f;
         do {
-          f32 dist = NuVecDist(&vtx[i + 1].pos, &p, &d);
+          f32 dist = NuVecDist(&vtx[i + 1].pnt, &p, &d);
           if (dist < r) {
             r -= dist;
             i++;
-            p = vtx[i].pos;
+            p = vtx[i].pnt;
           } else {
             NuVecNorm(&d, &d);
             NuVecScale(&d, &d, r);
@@ -930,25 +870,25 @@ void FUN_005aa370(i32 a, i32 b) {
       }
     }
   } else {
-    NuRndrLine3d((struct RndrVtx3d_s *)&vtx[0], SolidMtl3D, 0);
+    NuRndrLine3d((struct RndrVtx3d_s *)vtx, SolidMtl3D, 0);
     if (cnt[0] == 2) {
-      vtx[0].pos = vtx[1].pos;
-      vtx[1].pos = ends[0][1];
-      NuRndrLine3d((struct RndrVtx3d_s *)&vtx[0], SolidMtl3D, 0);
+      vtx->pnt = vtx[1].pnt;
+      vtx[1].pnt = ends[0][1];
+      NuRndrLine3d((struct RndrVtx3d_s *)vtx, SolidMtl3D, 0);
     }
-    NuRndrLine3d((struct RndrVtx3d_s *)&vtx[0], SolidMtl3D, 0);
+    NuRndrLine3d((struct RndrVtx3d_s *)vtx, SolidMtl3D, 0);
     if (cnt[0] == 2) {
-      vtx[0].pos = vtx[1].pos;
-      vtx[1].pos = ends[0][1];
-      NuRndrLine3d((struct RndrVtx3d_s *)&vtx[0], SolidMtl3D, 0);
+      vtx->pnt = vtx[1].pnt;
+      vtx[1].pnt = ends[0][1];
+      NuRndrLine3d((struct RndrVtx3d_s *)vtx, SolidMtl3D, 0);
     }
   }
 }
 
-void FUN_005aabd0(char *world) {
-  char *e = *(char **)(world + 0x51f4);
+void FUN_005aabd0(WORLDINFO_s *world) {
+  char *e = (char *)world->grapples;
   if (e != 0) {
-    for (i32 i = 0; i < *(i32 *)(world + 0x51f8); i++) {
+    for (i32 i = 0; i < world->grapple_count; i++) {
       u16 f = *(u16 *)(e + 0x1e);
       if ((f & 4) && (f & 1) && (f & 2)) {
         char *pair[2];
@@ -1080,8 +1020,8 @@ i32 FUN_005aae80(void) {
       if (world->grapples) {
         void *found = 0;
         f32 dist = 1e9f;
-        FUN_005a9860((Unk5a9860Ent *)world->grapples, world->grapple_count,
-                     (nuvec_s *)p->pos80, 0, &found, &dist, 1);
+        FUN_005a9860(world->grapples, world->grapple_count, (nuvec_s *)p->pos80,
+                     0, &found, &dist, 1);
         if (found && dist < 4.0f) {
           return 1;
         }
@@ -1244,16 +1184,16 @@ void Grapples_Update(char *world) {
     }
     dg->b4 = 1;
     if (Player[0]) {
-      i32 id = *(i8 *)((char *)Player[0] + 0x9db);
+      i32 id = Player[0]->character_context;
       if ((id == g_unk009604e0 || id == g_unk009604e4 || id == g_unk009604e8) &&
-          *(GRAPPLE **)((char *)Player[0] + 0x9bc) == dg) {
+          Player[0]->grapple == dg) {
         dg->b4 = 0;
       }
     }
     if (Player[1]) {
-      i32 id = *(i8 *)((char *)Player[1] + 0x9db);
+      i32 id = Player[1]->character_context;
       if ((id == g_unk009604e0 || id == g_unk009604e4 || id == g_unk009604e8) &&
-          *(GRAPPLE **)((char *)Player[1] + 0x9bc) == dg) {
+          Player[1]->grapple == dg) {
         dg->b4 = 0;
       }
     }
@@ -1322,11 +1262,6 @@ ADDGIZMOTYPE *Grapples_RegisterGizmo(i32 type_id) {
   grapple_gizmotype_id = type_id;
   return &addtype;
 }
-
-struct GrappleAngleObj {
-  u8 pad[0x20];
-  u16 angle; // 0x20
-};
 
 i32 RotDiff(u16 current, u16 target);
 
@@ -1407,28 +1342,18 @@ f32 Unk5aba20::Calc() {
   return r;
 }
 
-static u16 Grapple_QuantizeAngle(GrappleAngleObj *obj, u16 angle) {
-  if (abs(RotDiff(angle, (u16)(obj->angle + 0x4000))) <= 0x4000) {
-    return obj->angle + 0x4000;
+static u16 Grapple_QuantizeAngle(GRAPPLE_s *obj, u16 angle) {
+  if (abs(RotDiff(angle, (u16)(obj->y_rotation + 0x4000))) <= 0x4000) {
+    return obj->y_rotation + 0x4000;
   }
-  return obj->angle - 0x4000;
+  return obj->y_rotation - 0x4000;
 }
 
-struct GrappleSelView {
-  char pad0[0x9bc];
-  struct GrappleSelA *a;
-  char pad1[0x112c - 0x9c0];
-  struct GrappleSelB *b;
-};
 struct GrappleSelA {
   char pad0[0x1e];
   u8 flags;
   char pad1;
   u16 target;
-};
-struct GrappleSelB {
-  char pad0[0x26];
-  u16 base;
 };
 
 struct Unk5abb10Inner {
@@ -1443,7 +1368,7 @@ struct Unk5abb10 {
   u8 pad6c[0x70 - 0x6c];
   f32 f70;
   u8 pad74[0x9bc - 0x74];
-  GrappleAngleObj *p9bc;
+  GRAPPLE_s *p9bc;
   u8 pad9c0[0x9ca - 0x9c0];
   u16 s9ca;
   u8 pad9cc[0x112c - 0x9cc];
@@ -1462,7 +1387,7 @@ static void Unk_005abb10(Unk5abb10 *obj) {
 }
 
 // Flags dword at 0x1fc shares the object; read through a cast below.
-void FUN_005cf760(char *obj, i32 type, i32 sfx);
+void FUN_005cf760(GameObject_s *obj, i32 type, i32 sfx);
 void Hint_SetComplete(i32 id);
 extern i32 g_unk00960da8;
 extern f32 FRAMETIME;
@@ -1473,10 +1398,10 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 // Register-convention function (object in esi); callers are not matched yet.
 static void Unk5abbd0(GameObject_s *o) {
   GRAPPLE_s *a;
-  FUN_005cf760((char *)o, 0, -1);
+  FUN_005cf760(o, 0, -1);
   o->flags1310 |= 0x8000;
   GameAudio_PlaySfx(0x60, &o->collision_position, 0, 0);
-  if (*(u8 *)((char *)o + 0x1fc) & 0x80) {
+  if (o->b1fc & 0x80) {
     Hint_SetComplete(g_unk00960da8);
   }
   a = o->grapple;
@@ -1488,8 +1413,7 @@ static void Unk5abbd0(GameObject_s *o) {
         o->velocity.y = s;
       }
     }
-  } else if (((GRAPPLE *)a)->disabled && (*(u8 *)((char *)o + 0x1fc) & 0x80) &&
-             a->f4c > 0.0f) {
+  } else if (a->disabled && (o->b1fc & 0x80) && a->f4c > 0.0f) {
     nuvec_s v;
     v.x = (o->position.x - o->start_position.x) / FRAMETIME;
     v.z = (o->position.z - o->start_position.z) / FRAMETIME;
@@ -1501,7 +1425,7 @@ static void Unk5abbd0(GameObject_s *o) {
       v.z *= sc;
     }
     if (o->p112c->input_magnitude > 0.0f) {
-      u16 ang = GamePad_InputAngle((GameObject_s *)o, (GAMEPAD_s *)o->p112c);
+      u16 ang = GamePad_InputAngle(o, o->p112c);
       f32 s = NuSinApprox(ang) * o->p112c->input_magnitude;
       v.x = (s + v.x) * 0.5;
       s = NuCosApprox(ang) * o->p112c->input_magnitude;
@@ -1513,23 +1437,16 @@ static void Unk5abbd0(GameObject_s *o) {
   }
 }
 
-struct Unk5abdf0Obj {
-  char pad0[0x50];
-  void *model;
-  char pad54[0x1fc - 0x54];
-  u32 flags;
-  char pad200[0x9d0 - 0x200];
-  u16 anim;
-};
 extern i16 g_unk00961960, g_unk00961964;
 extern f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 extern u64 Cheats_CheckFlags(u64 flags);
 
-static void Unk5abdf0(Unk5abdf0Obj *o, f32 *out1, f32 *out2) {
+static void Unk5abdf0(GameObject_s *o, f32 *out1, f32 *out2) {
   f32 s;
   if (out1 != 0) {
-    if (g_unk00961960 != -1 && o->anim == (u16)g_unk00961960) {
-      s = AnimSpeedZ((CHARACTERMODEL_s *)o->model, (i16)o->anim);
+    if (g_unk00961960 != -1 &&
+        (u16)o->context_animation == (u16)g_unk00961960) {
+      s = AnimSpeedZ(o->p50, (i16)(u16)o->context_animation);
       if (s <= 0.0f) {
         s = 1.0f;
       } else if (s < 0.5f) {
@@ -1538,14 +1455,15 @@ static void Unk5abdf0(Unk5abdf0Obj *o, f32 *out1, f32 *out2) {
     } else {
       s = 1.0f;
     }
-    if ((o->flags & 0x80) && Cheats_CheckFlags((u64)2 << 32) != 0) {
+    if ((o->flags1fc & 0x80) && Cheats_CheckFlags((u64)2 << 32) != 0) {
       s = s + s;
     }
     *out1 = s;
   }
   if (out2 != 0) {
-    if (g_unk00961964 != -1 && o->anim == (u16)g_unk00961964) {
-      s = AnimSpeedZ((CHARACTERMODEL_s *)o->model, (i16)o->anim);
+    if (g_unk00961964 != -1 &&
+        (u16)o->context_animation == (u16)g_unk00961964) {
+      s = AnimSpeedZ(o->p50, (i16)(u16)o->context_animation);
       if (s <= 0.0f) {
         s = 0.75f;
       } else if (s < 0.5f) {
@@ -1554,16 +1472,16 @@ static void Unk5abdf0(Unk5abdf0Obj *o, f32 *out1, f32 *out2) {
     } else {
       s = 0.75f;
     }
-    if ((o->flags & 0x80) && Cheats_CheckFlags((u64)2 << 32) != 0) {
+    if ((o->flags1fc & 0x80) && Cheats_CheckFlags((u64)2 << 32) != 0) {
       s = s + s;
     }
     *out2 = s;
   }
 }
 
-static u16 Grapple_SelectAngle(GrappleSelView *obj, u16 angle) {
-  u32 base = obj->b->base;
-  GrappleSelA *a = obj->a;
+static u16 Grapple_SelectAngle(GameObject_s *obj, u16 angle) {
+  u32 base = obj->p112c->input_angle;
+  GrappleSelA *a = (GrappleSelA *)obj->context_object;
   if (a->flags & 8) {
     if (RotDiff(angle, a->target) < 0) {
       base += 0xc000;
@@ -1723,7 +1641,6 @@ void SetWeaponIn(GameObject_s *object);
 void SetHeadTarget(HeadObj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
                    f32 a6);
 
-#define GRAPPLE_PACKET(obj) ((ANIMPACKET_s *)((char *)(obj) + 8))
 #define GRAPPLE_CAMERA GameCam
 
 void Grapple_MoveObject(GameObject_s *obj) {
@@ -1753,7 +1670,7 @@ void Grapple_MoveObject(GameObject_s *obj) {
   }
   if (obj->character_context == g_unk009604e0) {
     if (obj->b1fc & 0x80) {
-      GameObjectSetCanUse((GameObject_s *)obj, 0, 1, 2, 0.0f);
+      GameObjectSetCanUse(obj, 0, 1, 2, 0.0f);
     } else {
       i32 wants_target = 0;
       if (obj->use_action == 1 &&
@@ -1781,7 +1698,7 @@ void Grapple_MoveObject(GameObject_s *obj) {
     NuVecAdd(&obj->external_force, &obj->grapple->position, &offset);
     if (obj->context_phase == 1) {
       if (obj->p112c->buttons_pressed & g_unk0095f728) {
-        Unk5abbd0((GameObject_s *)obj);
+        Unk5abbd0(obj);
         return;
       }
       if (obj->grapple->disabled)
@@ -1797,7 +1714,7 @@ void Grapple_MoveObject(GameObject_s *obj) {
         obj->big_jump_animation = 0;
         obj->context_variant_flags &= ~0x240;
         obj->f988 = 0.1f;
-        ResetAnimPacket(GRAPPLE_PACKET(obj), -1);
+        ResetAnimPacket(((ANIMPACKET_s *)&obj->anim_time), -1);
         obj->attach_offset.z = 0.3f;
       }
       return;
@@ -1821,7 +1738,7 @@ void Grapple_MoveObject(GameObject_s *obj) {
           obj->context_phase = 1;
           obj->movement_facing_angle = obj->grapple->y_rotation + 0x8000;
           obj->attach_offset.z = 0.0f;
-          ResetAnimPacket(GRAPPLE_PACKET(obj), -1);
+          ResetAnimPacket(((ANIMPACKET_s *)&obj->anim_time), -1);
         }
       }
       return;
@@ -1841,7 +1758,7 @@ void Grapple_MoveObject(GameObject_s *obj) {
       if (obj->grapple->disabled) {
         obj->grapple->f58 = 1.0f;
       }
-      Unk5abbd0((GameObject_s *)obj);
+      Unk5abbd0(obj);
       GameCam_Blend(0, 0.5f, 0.0f, 1);
     } else if (obj->grapple->disabled && pressed) {
       obj->flags1310 |= 0x800000;
@@ -1878,7 +1795,7 @@ void Grapple_MoveObject(GameObject_s *obj) {
       }
       stick = obj->p112c->input_magnitude;
       if (obj->p112c->input_magnitude > 0.0f) {
-        angle = Grapple_SelectAngle((GrappleSelView *)obj, camera_angle);
+        angle = Grapple_SelectAngle(obj, camera_angle);
       } else {
         FindTwoGameObjects((char **)both, (i32)obj->grapple, 0, 0);
         GameObject_s *other = 0;
@@ -1891,7 +1808,7 @@ void Grapple_MoveObject(GameObject_s *obj) {
         if (other != 0) {
           stick = other->p112c->input_magnitude;
           if (stick > 0.0f) {
-            angle = Grapple_SelectAngle((GrappleSelView *)other, camera_angle);
+            angle = Grapple_SelectAngle(other, camera_angle);
           }
         }
       }
@@ -1922,9 +1839,9 @@ void Grapple_MoveObject(GameObject_s *obj) {
       } else {
         busy = 1;
       }
-      if (AnimBlendingFromTo((CHARACTERMODEL_s *)obj->p50, GRAPPLE_PACKET(obj),
+      if (AnimBlendingFromTo(obj->p50, ((ANIMPACKET_s *)&obj->anim_time),
                              g_unk00961968, (i16)g_unk0096195c) ||
-          AnimBlendingFromTo((CHARACTERMODEL_s *)obj->p50, GRAPPLE_PACKET(obj),
+          AnimBlendingFromTo(obj->p50, ((ANIMPACKET_s *)&obj->anim_time),
                              g_unk009618fc, (i16)g_unk0096195c)) {
         obj->movement_facing_angle = obj->grapple->y_rotation + 0x8000;
       }
@@ -1996,7 +1913,7 @@ void Grapple_MoveObject(GameObject_s *obj) {
                 obj->p50->animations[g_unk00961964] != 0) {
               obj->context_animation = g_unk00961964;
             }
-            Unk5abdf0((Unk5abdf0Obj *)obj, 0, &speed);
+            Unk5abdf0(obj, 0, &speed);
             limit = ((Unk5aba20 *)obj)->Calc();
             if (obj->f988 < limit) {
               if (obj->b1fc & 0x80) {
@@ -2037,14 +1954,14 @@ void Grapple_MoveObject(GameObject_s *obj) {
             if (obj->context_timer <= 0.0f) {
               obj->movement_facing_angle = obj->grapple->y_rotation + 0x8000;
               obj->context_animation = g_unk00961960;
-              Unk5abdf0((Unk5abdf0Obj *)obj, &speed, 0);
+              Unk5abdf0(obj, &speed, 0);
             }
           } else {
             if (g_unk00961960 != -1 &&
                 obj->p50->animations[g_unk00961960] != 0) {
               obj->context_animation = g_unk00961960;
             }
-            Unk5abdf0((Unk5abdf0Obj *)obj, &speed, 0);
+            Unk5abdf0(obj, &speed, 0);
             if (!obj->grapple->disabled && g_95fc34 != 0) {
               obj->movement_facing_angle = obj->grapple->y_rotation + 0x8000;
             }
@@ -2061,8 +1978,9 @@ void Grapple_MoveObject(GameObject_s *obj) {
           }
           if ((obj->b1fc & 0x80) && !(obj->context_variant_flags & 0x2000000) &&
               obj->v964.z <= 0.0f && g_unk00961960 != -1) {
-            if (AnimPlaying(GRAPPLE_PACKET(obj), g_unk00961960, 0, 0) != 0) {
-              PlayGruntSfx((GameObject_s *)obj);
+            if (AnimPlaying(((ANIMPACKET_s *)&obj->anim_time), g_unk00961960, 0,
+                            0) != 0) {
+              PlayGruntSfx(obj);
               obj->v964.z = 1.0f;
               obj->context_variant_flags |= 0x2000000;
             }
@@ -2094,7 +2012,7 @@ void Grapple_MoveObject(GameObject_s *obj) {
                 obj->context_phase = 1;
                 obj->movement_facing_angle = obj->grapple->y_rotation + 0x8000;
                 obj->attach_offset.z = 0.0f;
-                ResetAnimPacket(GRAPPLE_PACKET(obj), -1);
+                ResetAnimPacket(((ANIMPACKET_s *)&obj->anim_time), -1);
                 obj->facing_angle = obj->movement_angle =
                     obj->movement_facing_angle;
               }
@@ -2161,8 +2079,7 @@ void Grapple_MoveObject(GameObject_s *obj) {
             heading = obj->movement_facing_angle;
           }
           if (g_unk0095fc20 == 1) {
-            heading =
-                Grapple_QuantizeAngle((GrappleAngleObj *)obj->grapple, heading);
+            heading = Grapple_QuantizeAngle(obj->grapple, heading);
           }
           if (g_unk0095fc20 == 0) {
             difference = abs(RotDiff(heading, angle)) < 0x4000 ? 10 : -20;
@@ -2197,8 +2114,8 @@ void Grapple_MoveObject(GameObject_s *obj) {
           !busy && obj->p112c->input_magnitude > 0.0f && g_unk0096196c != -1 &&
           obj->p50->animations[g_unk0096196c] != 0) {
         obj->context_animation = g_unk0096196c;
-        f32 *frame =
-            AnimPlaying(GRAPPLE_PACKET(obj), obj->context_animation, 1, 1);
+        f32 *frame = AnimPlaying(((ANIMPACKET_s *)&obj->anim_time),
+                                 obj->context_animation, 1, 1);
         if (frame != 0) {
           u16 phase = obj->saved_roll + 0x8000;
           if ((obj->context_variant_flags & 0x40) &&
@@ -2237,7 +2154,8 @@ void Grapple_MoveObject(GameObject_s *obj) {
       }
     }
     if (obj->context_variant_flags & 0x400000) {
-      if (AnimPlaying(GRAPPLE_PACKET(obj), obj->context_animation, 0, 0) != 0) {
+      if (AnimPlaying(((ANIMPACKET_s *)&obj->anim_time), obj->context_animation,
+                      0, 0) != 0) {
         obj->context_variant_flags &= ~0x400000;
       }
     }
@@ -2247,14 +2165,13 @@ void Grapple_MoveObject(GameObject_s *obj) {
     return;
   if (!(obj->b1fc & 0x80) && obj->use_action != 1)
     return;
-  if (ObjLandReady((GameObject_s *)obj) || (obj->flags1310 & 0x800000) ||
+  if (ObjLandReady(obj) || (obj->flags1310 & 0x800000) ||
       (g_unk0096049c != -1 && obj->character_context == g_unk0096049c) ||
       (g_unk00960478 != -1 && obj->character_context == g_unk00960478 &&
        g_unk00961978 != -1 && obj->context_animation == g_unk00961978 &&
        obj->grapple == 0)) {
-    GRAPPLE_s *found = (GRAPPLE_s *)FUN_005a9ab0((Unk5a9b80Obj *)WORLD,
-                                                 &obj->collision_position,
-                                                 (Unk5a9ab0Tech *)obj, 0, 0);
+    GRAPPLE_s *found =
+        (GRAPPLE_s *)FUN_005a9ab0(WORLD, &obj->collision_position, obj, 0, 0);
     if (found != 0) {
       if (!(obj->b1fc & 0x80) && obj->can_use_object != 0 &&
           obj->can_use_object != found) {
@@ -2291,7 +2208,7 @@ void Grapple_MoveObject(GameObject_s *obj) {
         obj->context_phase = 0;
         if (found->disabled) {
           obj->context_variant_flags &= ~0x200;
-          SetWeaponIn((GameObject_s *)obj);
+          SetWeaponIn(obj);
         } else {
           obj->context_variant_flags |= 0x200;
           if (g_unk00961974 == -1 || obj->context_animation != g_unk00961974) {
@@ -2314,7 +2231,7 @@ void Grapple_MoveObject(GameObject_s *obj) {
         if (obj->p112c->input_magnitude > 0.0f && (obj->b1fc & 0x80)) {
           right = 0;
           left = 0;
-          angle = Grapple_SelectAngle((GrappleSelView *)obj, camera_angle);
+          angle = Grapple_SelectAngle(obj, camera_angle);
           FUN_005abf70((TechnoView_005abf70 *)obj, angle, camera_angle, &up,
                        &down, &left, &right);
           if (!left && !right) {
@@ -2333,7 +2250,7 @@ void Grapple_MoveObject(GameObject_s *obj) {
           }
         }
         GameAudio_PlaySfx(0x5c, &obj->upper_position, 0, 0);
-        PlayGruntSfx((GameObject_s *)obj);
+        PlayGruntSfx(obj);
         obj->v964.z = 1.0f;
         obj->context_variant_flags |= 0x2000000;
         obj->attach_offset.z = 0.0f;
@@ -2365,25 +2282,25 @@ void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 
-void FUN_005adb60(char *self, nuvec_s *out) {
-  char *tgt = *(char **)(self + 0x9bc);
+void FUN_005adb60(GameObject_s *self, nuvec_s *out) {
+  char *tgt = (char *)self->context_object;
   Pair_005aabd0 p;
-  FindTwoGameObjects((char **)&p, (i32)tgt, 0, 0);
-  if (p.b != 0 && self == (char *)p.b) {
+  FindTwoGameObjects((char **)&p.a, (i32)tgt, 0, 0);
+  if (p.b != 0 && (char *)self == (char *)p.b) {
     NuVecSub(out, (nuvec_s *)(p.a + 0x190), (nuvec_s *)(tgt + 0x30));
     NuVecNorm(out, out);
-    NuVecScale(out, out, *(f32 *)(self + 0x988));
-    NuVecAdd(out, out, (nuvec_s *)(*(char **)(self + 0x9bc) + 0x3c));
+    NuVecScale(out, out, self->f988);
+    NuVecAdd(out, out, (nuvec_s *)((char *)self->context_object + 0x3c));
   } else {
     out->x = 0.0f;
-    out->y = -*(f32 *)(self + 0x988);
+    out->y = -self->f988;
     out->z = 0.0f;
-    f32 s = NuSinApprox(*(u16 *)(self + 0x9cc));
-    i32 n = ((i32)(*(u8 *)(self + 0x9da) << 16)) / 360;
+    f32 s = NuSinApprox(self->saved_roll);
+    i32 n = ((i32)(self->big_jump_animation << 16)) / 360;
     NuVecRotateX(out, out,
-                 (i32)(s * n * *(f32 *)(*(char **)(self + 0x9bc) + 0x4c)));
-    NuVecRotateY(out, out, *(u16 *)(self + 0x9ca));
-    NuVecAdd(out, out, (nuvec_s *)(*(char **)(self + 0x9bc) + 0x3c));
+                 (i32)(s * n * *(f32 *)((char *)self->context_object + 0x4c)));
+    NuVecRotateY(out, out, self->start_angle);
+    NuVecAdd(out, out, (nuvec_s *)((char *)self->context_object + 0x3c));
   }
 }
 
@@ -2400,40 +2317,38 @@ static __forceinline i32 SteerToPoint_005adc70(char *self) {
   return 1;
 }
 
-i32 FUN_005adc70(char *self) {
-  if (g_unk00961974 != -1 && *(i16 *)(self + 0x9d0) == g_unk00961974) {
-    char *t = *(char **)(self + 0x9bc);
-    *(f32 *)(self + 0x1440) =
-        (*(f32 *)(t + 0x24) - *(f32 *)(self + 0x5c)) * 7.0;
-    *(f32 *)(self + 0x1448) =
-        (*(f32 *)(t + 0x2c) - *(f32 *)(self + 0x64)) * 7.0;
+i32 FUN_005adc70(GameObject_s *self) {
+  if (g_unk00961974 != -1 && self->context_animation == g_unk00961974) {
+    char *t = (char *)self->context_object;
+    self->target_velocity.x = (*(f32 *)(t + 0x24) - self->position.x) * 7.0;
+    self->target_velocity.z = (*(f32 *)(t + 0x2c) - self->position.z) * 7.0;
     return 0;
   }
-  if (*(u8 *)(self + 0x9d9) == 1 && *(i8 *)(self + 0x9db) == g_unk009604e0) {
-    return SteerToPoint_005adc70(self);
+  if (self->context_phase == 1 && self->character_context == g_unk009604e0) {
+    return SteerToPoint_005adc70((char *)self);
   }
-  if (*(u8 *)(self + 0x9d9) == 2) {
-    return SteerToPoint_005adc70(self);
+  if (self->context_phase == 2) {
+    return SteerToPoint_005adc70((char *)self);
   }
   nuvec_s v;
   FUN_005adb60(self, &v);
-  *(f32 *)(self + 0x1440) = (v.x - *(f32 *)(self + 0x190)) * 5.0;
-  *(f32 *)(self + 0x1444) = (v.y - *(f32 *)(self + 0x194)) * 5.0;
-  *(f32 *)(self + 0x1448) = (v.z - *(f32 *)(self + 0x198)) * 5.0;
-  char *t = *(char **)(self + 0x9bc);
-  if (t != 0 && (*(u8 *)(t + 0x1e) & 4) && *(u8 *)(self + 0x9da) == 0) {
-    f32 amp = (f32)(*(f32 *)(self + 0x988) * (f64)0.075f);
-    f64 sa = NuSinApprox(*(u16 *)(self + 0x9cc)) * amp;
-    *(f32 *)(self + 0x1440) =
+  self->target_velocity.x = (v.x - self->upper_position.x) * 5.0;
+  self->target_velocity.y = (v.y - self->upper_position.y) * 5.0;
+  self->target_velocity.z = (v.z - self->upper_position.z) * 5.0;
+  char *t = (char *)self->context_object;
+  if (t != 0 && (*(u8 *)(t + 0x1e) & 4) && self->big_jump_animation == 0) {
+    f32 amp = (f32)(self->f988 * (f64)0.075f);
+    f64 sa = NuSinApprox(self->saved_roll) * amp;
+    self->target_velocity.x =
         (f32)(sa +
               ((f64)qrand() * 1.5259021893143654e-05 - 0.5) *
                   0.10000000149011612 +
-              *(f32 *)(self + 0x1440));
-    f32 c = NuCosApprox(*(u16 *)(self + 0x9cc));
-    *(f32 *)(self + 0x1448) =
+              self->target_velocity.x);
+    f32 c = NuCosApprox(self->saved_roll);
+    self->target_velocity.z =
         (f32)(((f64)qrand() * 1.5259021893143654e-05 - 0.5) *
                   0.10000000149011612 +
-              c * amp + *(f32 *)(self + 0x1448));
+              c * amp + self->target_velocity.z);
   }
   return 1;
 }
@@ -2450,37 +2365,31 @@ struct Unk005ade70Inner {
   f32 y;
   f32 z;
 };
-struct Unk005ade70 {
-  char pad0[0x988];
-  f32 yoff;
-  char pad1[0x9bc - 0x98c];
-  Unk005ade70Inner *inner;
-};
 
-i32 Unk_005ade70(Unk005ade70 *o, f32 *out) {
-  out[0] = o->inner->x;
-  out[1] = o->inner->y - o->yoff;
-  out[2] = o->inner->z;
+i32 Unk_005ade70(GameObject_s *o, f32 *out) {
+  out[0] = ((Unk005ade70Inner *)o->context_object)->x;
+  out[1] = ((Unk005ade70Inner *)o->context_object)->y - o->f988;
+  out[2] = ((Unk005ade70Inner *)o->context_object)->z;
   return 1;
 }
 
-void FUN_005adeb0(char *o, nuvec_s *out_) {
+void FUN_005adeb0(GameObject_s *o, nuvec_s *out_) {
   f32 *out = (f32 *)out_;
-  if (*(u8 *)(o + 0x9d9) == 1 && *(i8 *)(o + 0x9db) == g_unk009604e0) {
-    out[0] = *(f32 *)(o + 0x94c);
-    out[1] = *(f32 *)(o + 0x950) - (*(f32 *)(o + 0x188) - *(f32 *)(o + 0x17c));
-    out[2] = *(f32 *)(o + 0x954);
+  if (o->context_phase == 1 && o->character_context == g_unk009604e0) {
+    out[0] = o->external_force.x;
+    out[1] = o->external_force.y - (o->collision_max.y - o->collision_min.y);
+    out[2] = o->external_force.z;
   } else {
-    ((u32 *)out)[0] = *(u32 *)(o + 0x5c);
-    ((u32 *)out)[1] = *(u32 *)(o + 0x60);
-    ((u32 *)out)[2] = *(u32 *)(o + 0x64);
+    ((u32 *)out)[0] = *(u32 *)&o->position.x;
+    ((u32 *)out)[1] = *(u32 *)&o->position.y;
+    ((u32 *)out)[2] = *(u32 *)&o->position.z;
   }
 }
 
-void FUN_005adf10(char *obj, f32 *out) {
-  char *t = *(char **)(obj + 0x9bc);
+void FUN_005adf10(GameObject_s *obj, f32 *out) {
+  char *t = (char *)obj->context_object;
   char *pair[2];
-  if (FindTwoGameObjects(pair, (i32)t, 0, 0) == 2 && pair[1] == obj) {
+  if (FindTwoGameObjects(pair, (i32)t, 0, 0) == 2 && pair[1] == (char *)obj) {
     *(nuvec_s *)out = *(nuvec_s *)(pair[0] + 0x190);
   } else {
     *(nuvec_s *)out = *(nuvec_s *)(t + 0x30);

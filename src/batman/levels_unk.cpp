@@ -1,5 +1,4 @@
 
-struct AIPATH_s;
 // batman/, per-level files unknown: small level Init/Reset functions.
 
 #include "levels_unk.h"
@@ -35,17 +34,14 @@ struct AIPATH_s;
 #include "interactivedisplaymanager_unk.h"
 #include "leveldata_unk.h"
 #include "levels_types_unk.h"
+#include "nufpjmp_unk.h"
 #include "shopmenu_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
 
-struct GIZBUILDIT_s;
-
 struct GameObject_s;
-struct GIZMOBLOWUP_s;
 
-struct Unk507d70Anim;
 struct GameObject_s;
 extern TRENCHRUN_s trenchrun;
 extern GIZAIMESSAGE_s *g_unk009ca264[8];
@@ -353,8 +349,8 @@ void Unk00513130::Update(f32 x) {
       if (id >= 0) {
         i16 s = apicharsys->playermodelids[id];
         if (s >= 0) {
-          char *item = (char *)&apicharsys->models[s];
-          a[i] = item;
+          CHARACTERMODEL_s *item = &apicharsys->models[s];
+          a[i] = (char *)item;
           b[i] = (char *)CDataList + id * 0x48;
           if (a[i] != 0 && b[i] != 0) {
             UpdateAnimPacket((struct CHARACTERMODEL_s *)a[i],
@@ -447,15 +443,15 @@ void SecurityCamera::FUN_00513240() {
   pos.x = g_unk00945ca0[0] * 0.5;
   pos.y = g_unk00945ca0[1] * 0.5;
   pos.z = 0.5 * g_unk00945ca0[2];
-  numtl_s *mtl = *(numtl_s **)((char *)this + 0x3f0);
+  numtl_s *mtl = (numtl_s *)this->mtl3f0;
   u32 color = InteractiveDisplay::MakeColour32(0, 0x80, 0, 0x40, mtl, 0);
   d = depth;
   RenderRectangle((IDVEC2_s *)&pos, GetDisplayAspectRatio(), 1.0f, &color,
-                  *(numtl_s **)((char *)this + 0x3f0), d);
+                  (numtl_s *)this->mtl3f0, d);
 }
 
 static void __fastcall Unk_005133e0(f32 *m) {
-  NuMtxCopyInline(m, ((f32 *)&vumtx_identity));
+  NuMtxCopyInline(m, (&vumtx_identity.m00));
 }
 
 void *FUN_005133f0(const char *a, const char *b, int c) {
@@ -611,8 +607,8 @@ i32 GameDrawCharacterModel(char *model, void *animation, numtx_s *matrix,
                            void *character_data);
 
 void SecurityCamera::Render() {
-  char *base = (char *)this;
-  if (*(i32 *)(base + 0x400) == 3) {
+  SecurityCamera *base = this;
+  if (base->i400 == 3) {
     depth = -0.95f;
     RenderBackground(0x80, 0x80, 0x80, 0);
     depth = -0.5f;
@@ -621,17 +617,16 @@ void SecurityCamera::Render() {
     FUN_00513240();
     depth += 0.05f;
     static VuVec vs(0.5f, 0.8f, 0.0f, 1.0f);
-    if (*(u8 *)(base + 0x3f8) != 0) {
-      u32 c = InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff,
-                                               *(u8 *)(base + 0x3f8),
-                                               *(numtl_s **)(base + 0x3f4), 0);
-      RenderSquare(vs, 0.1f, c, *(numtl_s **)(base + 0x3f4), depth);
+    if (base->b3f8 != 0) {
+      u32 c = InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff, base->b3f8,
+                                               (numtl_s *)base->mtl3f4, 0);
+      RenderSquare(vs, 0.1f, c, (numtl_s *)base->mtl3f4, depth);
     }
   } else {
     depth = 0.0f;
     depth += 0.05f;
     RenderBackground(0x2a, 0x2a, 0x2a, 0);
-    i32 st = *(i32 *)(base + 0x400);
+    i32 st = base->i400;
     if (st == 1 || st == 2) {
       static VuVec vt(0.5f, 0.66667f, 0.0f, 1.0f);
       depth = 0.5f;
@@ -640,7 +635,7 @@ void SecurityCamera::Render() {
     }
   }
   depth += 0.05f;
-  InteractiveDisplay::RenderWhiteNoise(*(f32 *)(base + 0x3e4));
+  InteractiveDisplay::RenderWhiteNoise(base->f3e4);
   depth += 0.05f;
   RenderInterlacePattern();
   depth += 0.05f;
@@ -658,10 +653,6 @@ void NuFParDestroy(NUFPAR *parser);
 static void Unk_00514330(...); // empty in the release build
 
 extern ShopComputer *g_unk009cf618; // the shop computer being parsed
-typedef struct nufpcomjmp_s {
-  char *name;
-  void (*fn)(NUFPAR *parser);
-} nufpcomjmp_s;
 
 extern nufpcomjmp_s g_unk00945d00[]; // ShopComputer keyword table
 
@@ -846,7 +837,7 @@ void ShopComputer::FUN_005155a0(char *s, f32 *pos, f32 scale, u8 sel) {
     u32 w;
     u8 b;
   } col;
-  col.b = (u8)(i32)(*(f32 *)((char *)this + 0x434) * 128.0);
+  col.b = (u8)(i32)(this->menu_data[4].fade * 128.0);
   char ch[2];
   ch[0] = 0;
   ch[1] = 0;
@@ -937,9 +928,9 @@ void ShopComputer::FUN_00515dd0() {
 void SecurityCamera::FUN_00513a40() {
   static VuVec pos[2] = {VuVec(0.35f, 0.775f, 0.0f, 1.0f),
                          VuVec(0.65f, 0.74f, 0.0f, 1.0f)};
-  char *base = (char *)this;
+  SecurityCamera *base = this;
   for (i32 k = 0; k < 2; k++) {
-    void **q = &((void **)(base + 0x3dc))[k];
+    void **q = &(&base->p3dc)[k];
     if (q[-2] == 0 || q[0] == 0)
       continue;
     VuVec a = pos[k];
@@ -947,7 +938,7 @@ void SecurityCamera::FUN_00513a40() {
     VuVec out;
     Unk005c40b0(&out.x, &a.x);
     VuMtx m1;
-    m1 = *(VuMtx *)&vumtx_identity;
+    m1 = *(VuMtx *)&vumtx_identity.m00;
     struct Rot {
       i32 x, y, z;
     };
@@ -956,18 +947,18 @@ void SecurityCamera::FUN_00513a40() {
     m1.SetRotXYZ(&rot.x);
     VuVec s(g_unk0085f574[k], g_unk0085f574[k], g_unk0085f574[k], 1.0f);
     VuMtx m2;
-    m2 = *(VuMtx *)&vumtx_identity;
+    m2 = *(VuMtx *)&vumtx_identity.m00;
     m2.SetDiagonal(s);
     m1 = m2 * m1;
     static VuVec sc(1.0f, 1.0f, 0.1f, 1.0f);
-    m2 = *(VuMtx *)&vumtx_identity;
+    m2 = *(VuMtx *)&vumtx_identity.m00;
     m2.SetDiagonal(sc);
     m1 *= m2;
-    m1 *= *(VuMtx *)(base + 0x120);
+    m1 *= *(VuMtx *)((char *)base + 0x120);
     m1.SetTranslation(out);
     m1.m[15] = 1.0f;
-    char *anim = base + 0x340 + k * 0x48;
-    GameDrawCharacterModel((char *)q[-2], anim, (numtx_s *)m1.m, 0, 0, 0, 0,
+    char *anim = (char *)base + 0x340 + k * 0x48;
+    GameDrawCharacterModel((char *)q[-2], anim, (numtx_s *)&m1, 0, 0, 0, 0,
                            *(i32 *)(*(char **)((char *)q[0] + 0x24) + 0x158),
                            q[0]);
   }
@@ -986,7 +977,7 @@ void ShopComputer::FUN_00515860() {
     v40.y += (f32)i * step;
     VuVec v30 = v40;
     v30.y = (f32)((f32)(v30.y + step) - (f64)0.01f);
-    v30.x = ((f32 *)((char *)this + 0x348))[i] * d.x + v30.x;
+    v30.x = this->icon_seek.cur[i] * d.x + v30.x;
     f32 z = depth;
     Unk005c47e0((IDVEC2_s *)&v40, (IDVEC2_s *)&v30,
                 InteractiveDisplay::MakeColour32(
@@ -1010,9 +1001,9 @@ static __forceinline f32 Unk005160a0Sin(f64 t) {
 }
 
 void ShopComputer::FUN_005160a0() {
-  char *base = (char *)this;
+  ShopComputer *base = this;
   f32 out;
-  *(f32 *)(base + 0x4d8) = 0.0f;
+  base->white_noise = 0.0f;
   if (villain_mode == 0)
     return;
   if (!(f4b4 < 3.5)) {
@@ -1030,8 +1021,8 @@ void ShopComputer::FUN_005160a0() {
     out = 0.5f + out * 0.5;
     if ((f32)q > 0.5f && g_unk009cf698 == 0) {
       g_unk009cf698 = 1;
-      GameAudio_PlaySfx(0xc2, NuSpecialGetPos((nuhspecial_s *)(base + 0x90)), 0,
-                        0);
+      GameAudio_PlaySfx(
+          0xc2, NuSpecialGetPos((nuhspecial_s *)((char *)base + 0x90)), 0, 0);
     }
   } else {
     if (IsInteractiveMode() != 0)
@@ -1041,19 +1032,19 @@ void ShopComputer::FUN_005160a0() {
   if (IsInteractiveMode() == 0 && f4b0 < 2.0f) {
     if (g_unk009cf698 == 0) {
       g_unk009cf698 = 1;
-      GameAudio_PlaySfx(0xc2, NuSpecialGetPos((nuhspecial_s *)(base + 0x90)), 0,
-                        0);
+      GameAudio_PlaySfx(
+          0xc2, NuSpecialGetPos((nuhspecial_s *)((char *)base + 0x90)), 0, 0);
     }
     f32 s = NuFabs(Unk005160a0Sin(f4b0 * 0.5));
     out = 1.0f - s;
-    *(f32 *)(base + 0x4d8) = out;
-    *(f32 *)(base + 0x334) = out;
+    base->white_noise = out;
+    *(f32 *)((char *)base + 0x334) = out;
     return;
   }
   if (IsInteractiveMode() == 0)
     g_unk009cf698 = 0;
-  *(f32 *)(base + 0x4d8) = out;
-  *(f32 *)(base + 0x334) = out;
+  base->white_noise = out;
+  *(f32 *)((char *)base + 0x334) = out;
 }
 
 // Stand-in for 0x00514520 (lives in unk_00514340.cpp): that TU's copy of the
@@ -1141,7 +1132,7 @@ void ShopComputer::LoadSettings(char *name) {
 }
 
 static void __fastcall Unk_00516690(f32 *m) {
-  Unk_00514520(m, ((f32 *)&vumtx_identity));
+  Unk_00514520(m, (&vumtx_identity.m00));
 }
 
 void ShopComputer::InitializePerm(char *name, variptr_u *buf, variptr_u *end) {
@@ -1176,11 +1167,11 @@ void ShopComputer::InitializePerm(char *name, variptr_u *buf, variptr_u *end) {
 }
 
 void ShopComputer::Update(f32 dt) {
-  char *base = (char *)this;
+  ShopComputer *base = this;
   FUN_005160a0();
   InteractiveDisplay::Update(dt);
-  if (*(f32 *)(base + 0x338) == 0.0f)
-    GameCam_Blend((GAMECAMERA_s *)GameCam, 1.5f, 0.0f, 0);
+  if (*(f32 *)((char *)base + 0x338) == 0.0f)
+    GameCam_Blend(GameCam, 1.5f, 0.0f, 0);
   if (IsInteractiveMode() && i344 == 0) {
     i32 hov = GetUnk009ccce8();
     if (hov >= 0) {
@@ -1249,22 +1240,22 @@ void ShopComputer::Update(f32 dt) {
   f4a8 = SeekValF(f4a8, a, rate);
   f32 w = (f32)((0.5 - f4a8) / (f64)(1.0f - 0.8f));
   f32 s = NuFabs(NuSinApprox(0x4000 - (i32)(w * -32768.0)));
-  *(f32 *)(base + 0x4ac) = (f32)((2.0 - (1.0f - s)) * (f64)0.8f);
+  *(f32 *)((char *)base + 0x4ac) = (f32)((2.0 - (1.0f - s)) * (f64)0.8f);
   if (villain_mode != 0) {
-    *(f32 *)(base + 0x234) = 1.0f;
+    *(f32 *)((char *)base + 0x234) = 1.0f;
     if (IsInteractiveMode())
       f4b0 = 0.0f;
     else
       f4b0 = f4b0 + dt;
     if (IsInteractiveMode() && villain_mode != 0) {
       if (f4b4 == 0.0f)
-        GameAudio_PlaySfx(0xc2, NuSpecialGetPos((nuhspecial_s *)(base + 0x90)),
-                          0, 0);
+        GameAudio_PlaySfx(
+            0xc2, NuSpecialGetPos((nuhspecial_s *)((char *)base + 0x90)), 0, 0);
       f4b4 = f4b4 + dt;
     } else {
       f4b4 = 0.0f;
     }
-    char *str = base + 0x4b8;
+    char *str = (char *)base + 0x4b8;
     NuStrCpy(str, TTab[g_unk009cd700]);
     i32 n = (i32)(f4b4 + f4b4) % 4;
     for (i32 i = 0; i < n; i++)
@@ -1350,8 +1341,8 @@ void ShopComputer::FUN_00516e90(i32 score, f32 x, f32 y, f32 scale, f32 spacing,
     pp[0] = spacing * 2.0f * k + pp[0];
     Unk005c40b0(ends[1], pp);
     __declspec(align(16)) numtx_s m1, m2, m3;
-    NuMtxCopyInline((f32 *)&m1, (f32 *)((char *)this + 0x120));
-    NuMtxCopyInline((f32 *)&m2, ((f32 *)&vumtx_identity));
+    NuMtxCopyInline(&m1.m00, (f32 *)((char *)this + 0x120));
+    NuMtxCopyInline(&m2.m00, (&vumtx_identity.m00));
     VuVec v(1.0f, 1.0f, 1.0f, 1.0f);
     v.x *= mod * (f64)0.3f * alpha;
     v.y *= mod * (f64)0.3f * alpha;
@@ -1360,20 +1351,18 @@ void ShopComputer::FUN_00516e90(i32 score, f32 x, f32 y, f32 scale, f32 spacing,
     m2.m11 = v.y;
     m2.m22 = v.z;
     m2.m33 = v.w;
-    NuMtxMulInline((f32 *)&m3, (f32 *)&m2, (f32 *)&m1);
-    NuMtxCopyInline((f32 *)&m1, (f32 *)&m3);
+    NuMtxMulInline(&m3.m00, &m2.m00, &m1.m00);
+    NuMtxCopyInline(&m1.m00, &m3.m00);
     m1.m30 = ends[0][0];
     m1.m31 = ends[0][1];
     m1.m32 = ends[0][2];
     m1.m33 = 1.0f;
-    NuSpecialDrawAt(
-        (nuhspecial_s *)(*(char **)((char *)WORLD + 0x2b04) + 0x9e0), &m1);
+    NuSpecialDrawAt((nuhspecial_s *)((char *)WORLD->lev_objs + 0x9e0), &m1);
     m1.m30 = ends[1][0];
     m1.m31 = ends[1][1];
     m1.m32 = ends[1][2];
     m1.m33 = 1.0f;
-    NuSpecialDrawAt(
-        (nuhspecial_s *)(*(char **)((char *)WORLD + 0x2b04) + 0x9e0), &m1);
+    NuSpecialDrawAt((nuhspecial_s *)((char *)WORLD->lev_objs + 0x9e0), &m1);
   }
 }
 
@@ -1594,7 +1583,7 @@ void ShopComputer::Render() {
     // Called somewhere in this object and optimised out; where isn't known.
     NuVecScaleInline(0, 0, 0);
   }
-  char *base = (char *)this;
+  ShopComputer *base = this;
   depth = 0.0f;
   if (villain_mode != 0) {
     if (IsInteractiveMode() != 0 && f4b4 < 2.0f && f4b4 > 0.6f) {
@@ -1611,7 +1600,7 @@ void ShopComputer::Render() {
   FUN_00516e90(*(i32 *)((char *)Game_ + 0x7bd0), 0.5f, 0.14f, 0.060000002f,
                0.008f, 1.0f);
   if (((i32 (*)())FUN_004e5960)() != 0 &&
-      *(void **)(base + 0x4a4) != base + 0x38c) {
+      (void *)base->menu != (char *)base + 0x38c) {
     switch (GetUnk009ccce8()) {
     case 0:
       FUN_00517d90();
@@ -1715,9 +1704,8 @@ extern nufpcomjmp_s g_unk00945d00[7];
 // The level globals and reset/update callbacks of the named levels.
 struct GravityLevel;
 struct Unk005014a0World;
-struct Unk4208f0Level;
+struct LEVELDATA_s;
 struct Unk5073f0Sfx;
-struct Unk5081e0World;
 struct WORLDINFO_s;
 struct World00501100;
 extern i32 g_unk009ca7bc;
@@ -1756,7 +1744,7 @@ extern void *g_unk009ca874;
 extern GravityLevel *g_unk009ca878;
 extern i32 g_unk009ca868;
 extern LEVELDATA *g_unk009ca86c;
-extern Unk4208f0Level *g_unk009ca870;
+extern LEVELDATA_s *g_unk009ca870;
 extern LEVELDATA *g_unk009ca87c;
 extern i32 g_unk009ca894;
 extern LEVELDATA *g_unk009ca898;
@@ -1825,21 +1813,21 @@ void EvilHarbourB_Reset(WORLDINFO_s *world);
 void EvilHarbourB_Update(WORLDINFO_s *world);
 void EvilHarbourB_End(void *);
 void EvilHarbourC_Reset(WORLDINFO_s *world);
-void EvilHarbourC_Update(Unk5081e0World *world);
+void EvilHarbourC_Update(WORLDINFO_s *world);
 void EvilHarbourC_End(void *);
 void NastySewersA_Reset(WORLDINFO_s *world);
 void fairgroundBad_a_Init(WORLDINFO_s *world);
 void FUN_00511870(WORLDINFO_s *world);
 void Unk_00511a10(void);
-void Flight_A_Init(struct FLIGHTWORLD_s *world);
-void Flight_A_Reset(struct FLIGHTWORLD_s *world);
-void Flight_A_Update(struct FLIGHTWORLD_s *world);
-void Flight_B_Init(struct FLIGHTWORLD_s *world);
-void Flight_B_Reset(struct FLIGHTWORLD_s *world);
-void Flight_B_Update(struct FLIGHTWORLD_s *world);
-void Flight_C_Init(struct FLIGHTWORLD_s *world);
-void Flight_C_Reset(struct FLIGHTWORLD_s *world);
-void Flight_C_Update(struct FLIGHTWORLD_s *world);
+void Flight_A_Init(WORLDINFO_s *world);
+void Flight_A_Reset(WORLDINFO_s *world);
+void Flight_A_Update(WORLDINFO_s *world);
+void Flight_B_Init(WORLDINFO_s *world);
+void Flight_B_Reset(WORLDINFO_s *world);
+void Flight_B_Update(WORLDINFO_s *world);
+void Flight_C_Init(WORLDINFO_s *world);
+void Flight_C_Reset(WORLDINFO_s *world);
+void Flight_C_Update(WORLDINFO_s *world);
 void FUN_00501100(World00501100 *world);
 void FUN_00501270(void);
 void FUN_00501370(void);

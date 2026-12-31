@@ -3,6 +3,7 @@
 #include "../nu2api/nucore/common.h"
 #include "emptystring_unk.h"
 #include "gamemsg_unk.h"
+#include "gameobject_unk.h"
 #include <stddef.h>
 
 #include "../batman/worldinfo_unk.h"
@@ -61,14 +62,14 @@ extern AREASAVE_s *Game_AreaSave;
 
 i32 FUN_00648150(void) {
   if (Arcade == 0)
-    return HubArcadeEntries[0].index;
+    return HubArcadeEntries->index;
   return -1;
 }
 
 ArcLevel *FUN_00648170(i32 *out, ArcLevel **tbl[]) {
-  ArcLevel *l = *tbl[HubArcadeEntries[0].index];
+  ArcLevel *l = *tbl[HubArcadeEntries->index];
   if (l && ((ArcSave *)Game_AreaSave) &&
-      ((ArcSave *)Game_AreaSave)[l->idx].b[2] != 0)
+      ((char *)Game_AreaSave[l->idx].done)[2] != 0)
     return l;
   if (out)
     *out = 1;
@@ -138,7 +139,6 @@ void Arcade_DrawPanel(i32 paused) {
   }
 }
 
-struct ArcPlayer;
 struct GameObject_s;
 extern GameObject_s *Player[8];
 extern ADDGAMEMSG AddGameMsg_Default;
@@ -223,7 +223,7 @@ void Arcade_AwardPoint(i32 player_index, i32 reset_score, i32 unused) {
     Arcade_NeedTwoPlayers_Scale = 1.5f;
     return;
   }
-  character_id = *(i16 *)((char *)((ArcPlayer *)Player[player_index]) + 0x15b0);
+  character_id = Player[player_index]->character_id;
   icon = CDataList[character_id].icon_model;
   if (icon == -1) {
     return;
@@ -267,10 +267,6 @@ struct ArcPlayerB88 {
   u32 count;
   f32 f4;
 };
-struct ArcPlayer {
-  char pad0[0xb88];
-  ArcPlayerB88 *b88;
-};
 extern HubArcadeMode HubArcadeModes[7];
 
 extern i32 g_unk00aca448[2];
@@ -282,23 +278,22 @@ void Arcade_AIKilled(i32 p) {
     if (Players_BothActive()) {
       g_unk00aca448[p] += 1;
       PlaySfx("env_padLight_on", NULL);
-      if (((ArcPlayer *)Player[p]) && ((ArcPlayer *)Player[p])->b88) {
-        ((ArcPlayer *)Player[p])->b88->f4 = 1.5f;
+      if (Player[p] && Player[p]->coin_packet) {
+        Player[p]->coin_packet->scale = 1.5f;
       }
       if (g_unk00aca448[p] >=
           HubArcadeModes[HubArcadeEntries[1].index].target) {
         Arcade_AwardPoint(p, 0, 0);
         g_unk00aca448[0] = 0;
         g_unk00aca448[1] = 0;
-        if (((ArcPlayer *)Player[p == 0]) &&
-            ((ArcPlayer *)Player[p == 0])->b88) {
-          ((ArcPlayer *)Player[p == 0])->b88->f4 = 1.5f;
+        if (Player[p == 0] && Player[p == 0]->coin_packet) {
+          Player[p == 0]->coin_packet->scale = 1.5f;
         }
       }
     } else {
       GameAudio_PlaySfx(0x45, NULL, 0, 0);
-      if (((ArcPlayer *)Player[p]) && ((ArcPlayer *)Player[p])->b88) {
-        ((ArcPlayer *)Player[p])->b88->f4 = 1.5f;
+      if (Player[p] && Player[p]->coin_packet) {
+        Player[p]->coin_packet->scale = 1.5f;
       }
       Arcade_NeedTwoPlayers_Scale = 1.5f;
     }
@@ -306,7 +301,7 @@ void Arcade_AIKilled(i32 p) {
 }
 
 void FUN_00648850(i32 player_index, u32 *score, u32 previous_score) {
-  ArcPlayer *object;
+  GameObject_s *object;
   ArcPlayerB88 *packet;
   i32 other;
   if ((player_index != 0 && player_index != 1) ||
@@ -314,31 +309,31 @@ void FUN_00648850(i32 player_index, u32 *score, u32 previous_score) {
     return;
   }
   if (Players_BothActive()) {
-    object = (ArcPlayer *)Player[player_index];
-    if (object == NULL || object->b88 == NULL) {
+    object = Player[player_index];
+    if (object == NULL || object->coin_packet == NULL) {
       return;
     }
-    packet = object->b88;
+    packet = (ArcPlayerB88 *)object->coin_packet;
     if (packet->count < HubArcadeModes[HubArcadeEntries[1].index].target) {
       return;
     }
     Arcade_AwardPoint(player_index, 0, 0);
-    object = (ArcPlayer *)Player[0];
-    if (object != NULL && object->b88 != NULL) {
-      object->b88->count = 0;
+    object = Player[0];
+    if (object != NULL && object->coin_packet != NULL) {
+      object->coin_packet->coins = 0;
     }
-    object = (ArcPlayer *)Player[1];
-    if (object != NULL && object->b88 != NULL) {
-      object->b88->count = 0;
+    object = Player[1];
+    if (object != NULL && object->coin_packet != NULL) {
+      object->coin_packet->coins = 0;
     }
     if (player_index == 0) {
       other = 1;
     } else {
       other = 0;
     }
-    object = (ArcPlayer *)Player[other];
-    if (object != NULL && object->b88 != NULL) {
-      object->b88->f4 = 1.5f;
+    object = Player[other];
+    if (object != NULL && object->coin_packet != NULL) {
+      object->coin_packet->scale = 1.5f;
     }
   } else {
     *score = previous_score;

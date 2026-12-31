@@ -4,7 +4,10 @@
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/apichar_unk.h"
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gameanim_unk.h"
 #include "../gameapi/gameobject_unk.h"
+#include "../gameapi/gizmo_unk.h"
+#include "../gameapi/gizturret_unk.h"
 #include "../nu2api/nu3d/nudynamiclight_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"
@@ -12,6 +15,7 @@
 #include "batman_types.h"
 #include "levels_types_unk.h"
 #include "levels_unk.h"
+#include "worldinfo_type_unk.h"
 #include <string.h>
 
 struct AISYS_s;
@@ -21,8 +25,7 @@ Unk50c100Sp g_9cedc8 = {0};
 static AILOCATOR_s *g_unk009cedd4 = 0;
 static AILOCATOR_s *g_unk009cedd8 = 0;
 static AILOCATOR_s *g_unk009ceddc = 0;
-struct Unk0050db90Tgt;
-static Unk0050db90Tgt *g_unk009cede0 = 0;
+static GIZAIMESSAGE_s *g_unk009cede0 = 0;
 Unk50c100Sp g_9cee10 = {0};
 Unk50c100Sp g_9cee1c = {0};
 FLIGHTDATA FlightData = {0};
@@ -55,21 +58,19 @@ struct AILOCATOR_s;
 static AILOCATOR_s *g_unk009ced78 = 0;
 static AILOCATOR_s *g_unk009ced7c = 0;
 static AILOCATOR_s *g_unk009ced80 = 0;
-static Unk0050db90Tgt *g_unk009ced84 = 0;
-struct Unk0050db90Tgt;
-struct Unk0050db90Tgt;
+static GIZAIMESSAGE_s *g_unk009ced84 = 0;
 static AILOCATOR_s *g_unk009cef7c = 0;
 static AILOCATOR_s *g_unk009cef80 = 0;
 static AILOCATOR_s *g_unk009cef84 = 0;
-static Unk0050db90Tgt *g_unk009cef88 = 0;
+static GIZAIMESSAGE_s *g_unk009cef88 = 0;
 static AILOCATOR_s *g_unk009cef90 = 0;
 static AILOCATOR_s *g_unk009cef94 = 0;
 static AILOCATOR_s *g_unk009cef98 = 0;
-static Unk0050db90Tgt *g_unk009cef9c = 0;
+static GIZAIMESSAGE_s *g_unk009cef9c = 0;
 static AILOCATOR_s *g_unk009cefa4 = 0;
 static AILOCATOR_s *g_unk009cefa8 = 0;
 static AILOCATOR_s *g_unk009cefac = 0;
-static Unk0050db90Tgt *g_unk009cefb0 = 0;
+static GIZAIMESSAGE_s *g_unk009cefb0 = 0;
 extern DiscoFloor g_disco;
 extern Unk50c100Sp g_9cf3e0;
 static i32 g_unk009cf408 = 0;
@@ -80,17 +81,6 @@ i32 FUN_0050c0f0() { return g_unk009cf404 != 0; }
 
 i32 NuRand(struct NURAND *rand);
 
-struct Unk50c100World {
-  char pad0[0x140];
-  void *scene; // 0x140
-  char pad144[0x2b0c - 0x144];
-  void *gizmo_sys; // 0x2b0c
-  char pad2b10[0x2bf8 - 0x2b10];
-  void *ai_sys; // 0x2bf8
-  char pad2bfc[0x47b4 - 0x2bfc];
-  void *obstacle_sys; // 0x47b4
-};
-struct Unk0050d450Area;
 struct WORLDINFO_s;
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern "C" void *memset(void *dst, int c, unsigned int n);
@@ -100,7 +90,7 @@ i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 struct nuhspecial_s;
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
-char *FUN_005cab70(struct Unk005cab70Obj *obj, const char *name);
+char *FUN_005cab70(WORLDINFO_s *obj, const char *name);
 struct GIZMO_s;
 struct GIZMOSYS_s;
 GIZMO_s *GizmoFindByName(GIZMOSYS_s *sys, i32 type, char *name);
@@ -128,16 +118,14 @@ void SlumsB_Init(WORLDINFO_s *world_) {
     NuVec4Copy(0, 0);
     NuACos(0);
   }
-  Unk50c100World *world = (Unk50c100World *)world_;
+  WORLDINFO_s *world = world_;
   char buf[32];
-  if ((*(Unk0050db90Tgt **)&g_unk009ca264[0]) == 0) {
-    (*(Unk0050db90Tgt **)&g_unk009ca264[0]) =
-        (Unk0050db90Tgt *)CheckGizAIMessage(
-            (GIZAIMESSAGESYS_s *)gizaimessagesys, "DiscoComplete", 0);
+  if ((*(GIZAIMESSAGE_s **)&g_unk009ca264[0]) == 0) {
+    (*(GIZAIMESSAGE_s **)&g_unk009ca264[0]) = CheckGizAIMessage(
+        (GIZAIMESSAGESYS_s *)gizaimessagesys, "DiscoComplete", 0);
   }
-  if ((*(Unk0050db90Tgt **)&g_unk009ca264[0]) != 0 &&
-      *(f32 *)((char *)(*(Unk0050db90Tgt **)&g_unk009ca264[0]) + 0x28) !=
-          1.0f) {
+  if ((*(GIZAIMESSAGE_s **)&g_unk009ca264[0]) != 0 &&
+      (*(GIZAIMESSAGE_s **)&g_unk009ca264[0])->value != 1.0f) {
     memset(&g_disco, 0, sizeof(g_disco));
   }
   g_disco.count = 0;
@@ -146,78 +134,75 @@ void SlumsB_Init(WORLDINFO_s *world_) {
       sprintf(buf, "dot_off_0%d", g_disco.count + 1);
     else
       sprintf(buf, "dot_off_%d", g_disco.count + 1);
-    NuSpecialFind((nugscn_s *)world->scene,
-                  (nuhspecial_s *)&g_disco.dot_off[g_disco.count], buf, 1);
+    NuSpecialFind(world->current_gscn,
+                  (nuhspecial_s *)g_disco.dot_off[g_disco.count].d, buf, 1);
     if (g_disco.count < 9)
       sprintf(buf, "dot_flash_0%d", g_disco.count + 1);
     else
       sprintf(buf, "dot_flash_%d", g_disco.count + 1);
-    NuSpecialFind((nugscn_s *)world->scene,
-                  (nuhspecial_s *)&g_disco.dot_flash[g_disco.count], buf, 1);
+    NuSpecialFind(world->current_gscn,
+                  (nuhspecial_s *)g_disco.dot_flash[g_disco.count].d, buf, 1);
     if (g_disco.count < 9)
       sprintf(buf, "dot_select_0%d", g_disco.count + 1);
     else
       sprintf(buf, "dot_select_%d", g_disco.count + 1);
-    NuSpecialFind((nugscn_s *)world->scene,
-                  (nuhspecial_s *)&g_disco.dot_select[g_disco.count], buf, 1);
+    NuSpecialFind(world->current_gscn,
+                  (nuhspecial_s *)g_disco.dot_select[g_disco.count].d, buf, 1);
     if (g_disco.count < 9)
       sprintf(buf, "dot_finish_0%d", g_disco.count + 1);
     else
       sprintf(buf, "dot_finish_%d", g_disco.count + 1);
-    NuSpecialFind((nugscn_s *)world->scene,
-                  (nuhspecial_s *)&g_disco.dot_finish[g_disco.count], buf, 1);
+    NuSpecialFind(world->current_gscn,
+                  (nuhspecial_s *)g_disco.dot_finish[g_disco.count].d, buf, 1);
     if (g_disco.count < 9)
       sprintf(buf, "dot_on_0%d", g_disco.count + 1);
     else
       sprintf(buf, "dot_on_%d", g_disco.count + 1);
-    NuSpecialFind((nugscn_s *)world->scene,
-                  (nuhspecial_s *)&g_disco.dot_on[g_disco.count], buf, 1);
-    if (!NuSpecialExistsFn((nuhspecial_s *)&g_disco.dot_off[g_disco.count]) ||
-        !NuSpecialExistsFn((nuhspecial_s *)&g_disco.dot_flash[g_disco.count]) ||
+    NuSpecialFind(world->current_gscn,
+                  (nuhspecial_s *)g_disco.dot_on[g_disco.count].d, buf, 1);
+    if (!NuSpecialExistsFn((nuhspecial_s *)g_disco.dot_off[g_disco.count].d) ||
         !NuSpecialExistsFn(
-            (nuhspecial_s *)&g_disco.dot_select[g_disco.count]) ||
+            (nuhspecial_s *)g_disco.dot_flash[g_disco.count].d) ||
         !NuSpecialExistsFn(
-            (nuhspecial_s *)&g_disco.dot_finish[g_disco.count])) {
+            (nuhspecial_s *)g_disco.dot_select[g_disco.count].d) ||
+        !NuSpecialExistsFn(
+            (nuhspecial_s *)g_disco.dot_finish[g_disco.count].d)) {
       break;
     }
     g_disco.count++;
   } while (g_disco.count < 16);
-  g_disco.area = (void *)AISysFindArea((AISYS_s *)world->ai_sys, "DISCO");
-  NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cee10,
-                "walllights1", 1);
-  NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cee1c,
-                "walllights2", 1);
-  NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9ceefc,
+  g_disco.area = (void *)AISysFindArea(world->aisys, "DISCO");
+  NuSpecialFind(world->current_gscn, (nuhspecial_s *)&g_9cee10, "walllights1",
+                1);
+  NuSpecialFind(world->current_gscn, (nuhspecial_s *)&g_9cee1c, "walllights2",
+                1);
+  NuSpecialFind(world->current_gscn, (nuhspecial_s *)&g_9ceefc,
                 "walllights1_disco", 1);
-  NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cef08,
+  NuSpecialFind(world->current_gscn, (nuhspecial_s *)&g_9cef08,
                 "walllights2_disco", 1);
-  NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cef60,
-                "striplights1", 1);
-  NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cef6c,
-                "striplights1b", 1);
-  NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cedbc,
-                "discolight1", 1);
-  NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cedc8,
-                "discolight2", 1);
-  NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cf3e0,
+  NuSpecialFind(world->current_gscn, (nuhspecial_s *)&g_9cef60, "striplights1",
+                1);
+  NuSpecialFind(world->current_gscn, (nuhspecial_s *)&g_9cef6c, "striplights1b",
+                1);
+  NuSpecialFind(world->current_gscn, (nuhspecial_s *)&g_9cedbc, "discolight1",
+                1);
+  NuSpecialFind(world->current_gscn, (nuhspecial_s *)&g_9cedc8, "discolight2",
+                1);
+  NuSpecialFind(world->current_gscn, (nuhspecial_s *)&g_9cf3e0,
                 "discorm_wall_on", 1);
-  NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cef40,
+  NuSpecialFind(world->current_gscn, (nuhspecial_s *)&g_9cef40,
                 "discorm_wall_off", 1);
   (*(void **)&g_unk009c9fc0[0]) =
-      (void *)FUN_005cab70((struct Unk005cab70Obj *)world, "build_discoball");
-  (*(void **)&g_unk009c9fc0[1]) =
-      (void *)FUN_005cab70((struct Unk005cab70Obj *)world, "build_column1");
-  (*(void **)&g_unk009c9fc0[2]) =
-      (void *)FUN_005cab70((struct Unk005cab70Obj *)world, "build_column2");
+      (void *)FUN_005cab70(world, "build_discoball");
+  (*(void **)&g_unk009c9fc0[1]) = (void *)FUN_005cab70(world, "build_column1");
+  (*(void **)&g_unk009c9fc0[2]) = (void *)FUN_005cab70(world, "build_column2");
   i32 i;
   for (i = 0; i < 3; i++) {
     sprintf(buf, "disco_on_spin%d", i + 3);
-    NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cef1c[i], buf,
-                  1);
+    NuSpecialFind(world->current_gscn, (nuhspecial_s *)&g_9cef1c[i], buf, 1);
     if (netclient == 0) {
       sprintf(buf, "disco_off%d", i + 1);
-      g_9cf3ec[i] = GizmoFindByName((GIZMOSYS_s *)world->gizmo_sys,
-                                    force_gizmotype_id, buf);
+      g_9cf3ec[i] = GizmoFindByName(world->gizmo_sys, force_gizmotype_id, buf);
     }
   }
   g_9cedb8 = 0;
@@ -255,16 +240,14 @@ void GizmoSetVisibility(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 visible,
                         i32 b);
 
 void SlumsB_Reset(WORLDINFO_s *world_) {
-  Unk50c100World *world = (Unk50c100World *)world_;
+  WORLDINFO_s *world = world_;
   i32 i;
-  if ((*(Unk0050db90Tgt **)&g_unk009ca264[0]) == 0) {
-    (*(Unk0050db90Tgt **)&g_unk009ca264[0]) =
-        (Unk0050db90Tgt *)CheckGizAIMessage(
-            (GIZAIMESSAGESYS_s *)gizaimessagesys, "DiscoComplete", 0);
+  if ((*(GIZAIMESSAGE_s **)&g_unk009ca264[0]) == 0) {
+    (*(GIZAIMESSAGE_s **)&g_unk009ca264[0]) = CheckGizAIMessage(
+        (GIZAIMESSAGESYS_s *)gizaimessagesys, "DiscoComplete", 0);
   }
-  if ((*(Unk0050db90Tgt **)&g_unk009ca264[0]) != 0 &&
-      *(f32 *)((char *)(*(Unk0050db90Tgt **)&g_unk009ca264[0]) + 0x28) ==
-          1.0f) {
+  if ((*(GIZAIMESSAGE_s **)&g_unk009ca264[0]) != 0 &&
+      (*(GIZAIMESSAGE_s **)&g_unk009ca264[0])->value == 1.0f) {
     return;
   }
   memset(g_disco.tile, 0, 16);
@@ -291,12 +274,10 @@ void SlumsB_Reset(WORLDINFO_s *world_) {
   for (i = 0; i < 3; i++) {
     NuSpecialSetVisibility(&g_9cef1c[i], 0);
     if (netclient == 0) {
-      GizmoSetVisibility((GIZMOSYS_s *)world->gizmo_sys, (GIZMO_s *)g_9cf3ec[i],
-                         1, 0);
+      GizmoSetVisibility(world->gizmo_sys, (GIZMO_s *)g_9cf3ec[i], 1, 0);
       if (g_9cf3ec[i] != 0 &&
           ((Unk0050c6d0Gizmo *)g_9cf3ec[i])->force->anim_set->state == 0) {
-        GizmoActivate((GIZMOSYS_s *)world->gizmo_sys, (GIZMO_s *)g_9cf3ec[i], 1,
-                      0);
+        GizmoActivate(world->gizmo_sys, (GIZMO_s *)g_9cf3ec[i], 1, 0);
       }
     }
   }
@@ -337,7 +318,7 @@ extern i16 g_unk009cf402;
 
 // compare saga-pc legogame/episodeII.cpp KaminoDiscoUpdateVisuals
 static void SlumsB_Update(WORLDINFO_s *world_) {
-  Unk50c100World *world = (Unk50c100World *)world_;
+  WORLDINFO_s *world = world_;
   i32 i;
   for (i = 0; i < g_disco.count; i++) {
     i32 bit = 1 << i;
@@ -350,15 +331,14 @@ static void SlumsB_Update(WORLDINFO_s *world_) {
       PlaySfx("Puzzle_Simon_Light",
               (nuvec_s *)&((Unk0050d330Mtx * (*)(Unk0050d330Sp *))
                                NuSpecialGetDrawMtx)(
-                  (Unk0050d330Sp *)&g_disco.dot_finish[i])
+                  (Unk0050d330Sp *)g_disco.dot_finish[i].d)
                   ->m[12]);
     }
   }
   if (g_unk009cf404 != 0) {
     for (i = 0; i < 3; i++) {
       NuSpecialSetVisibility(&g_9cef1c[i], 1);
-      GizmoSetVisibility((GIZMOSYS_s *)world->gizmo_sys, (GIZMO_s *)g_9cf3ec[i],
-                         0, 0);
+      GizmoSetVisibility(world->gizmo_sys, (GIZMO_s *)g_9cf3ec[i], 0, 0);
     }
     NuSpecialSetVisibility(&g_9ceefc, 1);
     NuSpecialSetVisibility(&g_9cef08, 1);
@@ -372,14 +352,13 @@ static void SlumsB_Update(WORLDINFO_s *world_) {
     NuSpecialSetVisibility(&g_9cf3e0, 1);
     if (g_disco.lit == 0) {
       PlaySfx("Kam_DiscoFloorPanelDone",
-              NuSpecialGetDrawPos((nuhspecial_s *)&g_disco.dot_off[i]));
+              NuSpecialGetDrawPos((nuhspecial_s *)g_disco.dot_off[i].d));
       g_disco.lit = 1;
     }
   } else {
     for (i = 0; i < 3; i++) {
       NuSpecialSetVisibility(&g_9cef1c[i], 0);
-      GizmoSetVisibility((GIZMOSYS_s *)world->gizmo_sys, (GIZMO_s *)g_9cf3ec[i],
-                         1, 0);
+      GizmoSetVisibility(world->gizmo_sys, (GIZMO_s *)g_9cf3ec[i], 1, 0);
     }
     NuSpecialSetVisibility(&g_9ceefc, 0);
     NuSpecialSetVisibility(&g_9cef08, 0);
@@ -405,17 +384,6 @@ int IsByte71Two(Byte71View *p);
 nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 struct Unk0050cc30Area {
   char pad[0x40];
-};
-struct Unk0050cc30Obj {
-  char pad0[0x278];
-  unsigned __int64 area_mask; // 0x278
-};
-struct Unk0050cc30AiSys {
-  char pad0[0x244];
-  Unk0050cc30Area *areas; // 0x244
-  char pad248[0x1698 - 0x248];
-  Unk0050cc30Obj *p1698; // 0x1698
-  Unk0050cc30Obj *p169c; // 0x169c
 };
 
 void FUN_0050cc30(WORLDINFO_s *world_) {
@@ -449,7 +417,7 @@ void FUN_0050cc30(WORLDINFO_s *world_) {
       on[i] = 0;
       if ((u8)g_disco.select[0] != 0xff && (u8)g_disco.select[1] != 0xff) {
         pos = NuSpecialGetPos(
-            (nuhspecial_s *)&g_disco.dot_flash[g_disco.select[i]]);
+            (nuhspecial_s *)g_disco.dot_flash[g_disco.select[i]].d);
       }
       for (i32 j = 0; j < 8; j++) {
         GameObject_s *obj = Player[j];
@@ -523,22 +491,18 @@ void FUN_0050cc30(WORLDINFO_s *world_) {
     if (IsByte71Two((Byte71View *)(*(void **)&g_unk009c9fc0[0])) &&
         IsByte71Two((Byte71View *)(*(void **)&g_unk009c9fc0[1])) &&
         IsByte71Two((Byte71View *)(*(void **)&g_unk009c9fc0[2]))) {
-      if ((((Unk0050cc30AiSys *)((Unk50c100World *)world_)->ai_sys)->p1698 !=
-               0 &&
+      if ((world_->aisys->player_1 != 0 &&
            (g_disco.area != 0 &&
             ((1i64 << ((Unk0050cc30Area *)g_disco.area -
-                       ((Unk0050cc30AiSys *)((Unk50c100World *)world_)->ai_sys)
-                           ->areas)) &
-             ((Unk0050cc30AiSys *)((Unk50c100World *)world_)->ai_sys)
-                 ->p1698->area_mask) != 0)) ||
-          (((Unk0050cc30AiSys *)((Unk50c100World *)world_)->ai_sys)->p169c !=
-               0 &&
+                       (Unk0050cc30Area *)world_->aisys->areas)) &
+             *(unsigned long long *)((char *)world_->aisys->player_1 +
+                                     0x278)) != 0)) ||
+          (world_->aisys->player_2 != 0 &&
            (g_disco.area != 0 &&
             ((1i64 << ((Unk0050cc30Area *)g_disco.area -
-                       ((Unk0050cc30AiSys *)((Unk50c100World *)world_)->ai_sys)
-                           ->areas)) &
-             ((Unk0050cc30AiSys *)((Unk50c100World *)world_)->ai_sys)
-                 ->p1698->area_mask) != 0))) {
+                       (Unk0050cc30Area *)world_->aisys->areas)) &
+             *(unsigned long long *)((char *)world_->aisys->player_1 +
+                                     0x278)) != 0))) {
         g_disco.timer = 0.0f;
         g_unk009cf404 = 0;
         g_disco.state = 1;
@@ -588,7 +552,7 @@ i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 void FUN_0050d330(void) {
   // The five 16-entry special tables are contiguous from dot_off.
-  Unk0050d330Sp(*sp)[16] = (Unk0050d330Sp(*)[16])g_disco.dot_off;
+  Unk0050d330Sp(*sp)[16] = (Unk0050d330Sp(*)[16])g_disco.dot_off[0].d;
   for (i32 i = 0; i < g_disco.count; i++) {
     Unk0050d330Mtx m = *((Unk0050d330Mtx * (*)(Unk0050d330Sp *))
                              NuSpecialGetDrawMtx)(&sp[3][i]);
@@ -609,35 +573,10 @@ void FUN_0050d330(void) {
 }
 
 struct WORLDINFO_s;
-struct Unk0050d450World {
-  char pad0[0x2bf8];
-  void *aiSys;
-};
-struct Unk0050d450Owner {
-  char pad0[0x244];
-  char *f244;
-};
-struct Unk0050d450Area {
-  char pad0[0x38];
-  Unk0050d450Owner *f38;
-};
-struct Unk0050d450Boss {
-  char pad0[0x278];
-  __int64 mask;
-};
-struct Unk0050d450Slot {
-  char pad0[0x40];
-};
-struct Unk0050d450Msg {
-  char pad0[0x28];
-  f32 f28;
-};
-struct Unk0050db90Obj;
-struct Unk0050db90Tgt;
 extern GameObject_s *g_unk009c9fd0[];
 
 // The three hover-hack areas, 0x9ca160..0x9ca168.
-extern Unk0050d450Area *g_unk009ca160[3];
+extern AIAREA_s *g_unk009ca160[3];
 
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, const char *name,
@@ -646,48 +585,42 @@ struct AIAREA_s *AISysFindArea(struct AISYS_s *sys, char *name);
 
 void SlumsD_Update(WORLDINFO_s *world_) {
   // By reference: the original never reuses the parameter's stack slot.
-  Unk0050d450World *&world = (Unk0050d450World *&)world_;
-  if ((*(Unk0050db90Obj **)g_unk009c9fd0) == 0) {
-    (*(Unk0050db90Obj **)g_unk009c9fd0) = (Unk0050db90Obj *)GetNamedGameObject(
-        (AISYS_s *)world->aiSys, "killermoth_BOSS");
+  WORLDINFO_s *&world = world_;
+  if ((*(GameObject_s **)g_unk009c9fd0) == 0) {
+    (*(GameObject_s **)g_unk009c9fd0) =
+        GetNamedGameObject(world->aisys, "killermoth_BOSS");
   }
-  if ((*(Unk0050db90Tgt **)&g_unk009ca264[0]) == 0) {
-    (*(Unk0050db90Tgt **)&g_unk009ca264[0]) =
-        (Unk0050db90Tgt *)CheckGizAIMessage(
-            (GIZAIMESSAGESYS_s *)gizaimessagesys, "BossPhase", 0);
+  if ((*(GIZAIMESSAGE_s **)&g_unk009ca264[0]) == 0) {
+    (*(GIZAIMESSAGE_s **)&g_unk009ca264[0]) =
+        CheckGizAIMessage((GIZAIMESSAGESYS_s *)gizaimessagesys, "BossPhase", 0);
   }
   if (g_unk009ca160[0] == 0) {
-    g_unk009ca160[0] = (Unk0050d450Area *)AISysFindArea((AISYS_s *)world->aiSys,
-                                                        "AREA_HOVERHACK");
+    g_unk009ca160[0] = AISysFindArea(world->aisys, "AREA_HOVERHACK");
   }
   if (g_unk009ca160[1] == 0) {
-    g_unk009ca160[1] = (Unk0050d450Area *)AISysFindArea((AISYS_s *)world->aiSys,
-                                                        "AREA_HOVERHACKR");
+    g_unk009ca160[1] = AISysFindArea(world->aisys, "AREA_HOVERHACKR");
   }
   if (g_unk009ca160[2] == 0) {
-    g_unk009ca160[2] = (Unk0050d450Area *)AISysFindArea((AISYS_s *)world->aiSys,
-                                                        "AREA_HOVERHACKL");
+    g_unk009ca160[2] = AISysFindArea(world->aisys, "AREA_HOVERHACKL");
   }
-  Unk0050d450Msg *msg =
-      (Unk0050d450Msg *)(*(Unk0050db90Tgt **)&g_unk009ca264[0]);
-  if (msg != 0 && msg->f28 == 2.0f) {
-    Unk0050d450Boss *boss =
-        (Unk0050d450Boss *)(*(Unk0050db90Obj **)g_unk009c9fd0);
-    if (boss != 0 && g_unk009ca160[0] != 0 && g_unk009ca160[0]->f38 != 0 &&
-        g_unk009ca160[1] != 0 && g_unk009ca160[1]->f38 != 0 &&
-        g_unk009ca160[2] != 0 && g_unk009ca160[2]->f38 != 0) {
-      __int64 mask = boss->mask;
+  GIZAIMESSAGE_s *msg = (*(GIZAIMESSAGE_s **)&g_unk009ca264[0]);
+  if (msg != 0 && msg->value == 2.0f) {
+    GameObject_s *boss = (*(GameObject_s **)g_unk009c9fd0);
+    if (boss != 0 && g_unk009ca160[0] != 0 && g_unk009ca160[0]->system != 0 &&
+        g_unk009ca160[1] != 0 && g_unk009ca160[1]->system != 0 &&
+        g_unk009ca160[2] != 0 && g_unk009ca160[2]->system != 0) {
+      __int64 mask = (long long)boss->area_mask;
       g_unk009cf408 = 0;
-      if (mask & (1 << (i32)((Unk0050d450Slot *)g_unk009ca160[0] -
-                             (Unk0050d450Slot *)g_unk009ca160[0]->f38->f244))) {
+      if (mask &
+          (1 << (i32)(g_unk009ca160[0] - g_unk009ca160[0]->system->areas))) {
         g_unk009cf408 = 1;
       }
-      if (mask & (1 << (i32)((Unk0050d450Slot *)g_unk009ca160[1] -
-                             (Unk0050d450Slot *)g_unk009ca160[1]->f38->f244))) {
+      if (mask &
+          (1 << (i32)(g_unk009ca160[1] - g_unk009ca160[1]->system->areas))) {
         g_unk009cf408 = 1;
       }
-      if (mask & (1 << (i32)((Unk0050d450Slot *)g_unk009ca160[2] -
-                             (Unk0050d450Slot *)g_unk009ca160[2]->f38->f244))) {
+      if (mask &
+          (1 << (i32)(g_unk009ca160[2] - g_unk009ca160[2]->system->areas))) {
         g_unk009cf408 = 1;
       }
     }
@@ -714,8 +647,8 @@ AILOCATOR_s *AIPathFindLocator(AISYS_s *aisys, char *name);
 extern AILOCATOR_s *g_unk009ca2dc[];
 
 void ChemicalWorks_A_Reset(WORLDINFO_s *world_) {
-  (*(Unk0050db90Tgt **)&g_unk009ca264[0]) = (Unk0050db90Tgt *)CheckGizAIMessage(
-      (GIZAIMESSAGESYS_s *)gizaimessagesys, "GoopCount", 0);
+  (*(GIZAIMESSAGE_s **)&g_unk009ca264[0]) =
+      CheckGizAIMessage((GIZAIMESSAGESYS_s *)gizaimessagesys, "GoopCount", 0);
   i32 idx = apicharsys->playermodelids[(i16)id_HOVERGUNKER];
   if (idx != -1) {
     CHARACTERMODEL_s *model = &apicharsys->models[idx];
@@ -723,21 +656,19 @@ void ChemicalWorks_A_Reset(WORLDINFO_s *world_) {
       g_unk00945724 = AnimEndFrame(model, 3);
     }
   }
-  Unk50c100World *world = (Unk50c100World *)world_;
-  g_unk009ca180[0] = GizmoFindByName((GIZMOSYS_s *)world->gizmo_sys,
-                                     pickup_gizmotype_id, "m_pup1");
+  WORLDINFO_s *world = world_;
+  g_unk009ca180[0] =
+      GizmoFindByName(world->gizmo_sys, pickup_gizmotype_id, "m_pup1");
   (*(void **)&(*(struct VehiclePadObstacle **)&g_unk009ca180[1])) =
-      GizmoFindByName((GIZMOSYS_s *)world->gizmo_sys, minicut_gizmotype_id,
+      GizmoFindByName(world->gizmo_sys, minicut_gizmotype_id,
                       "Mini_StationOpe");
-  g_fa0[0] = (GIZOBSTACLE_s *)(GizObstacle_FindByName(
-      (GIZOBSTACLESYS *)world->obstacle_sys, "obst_GoopStatio"));
-  (*(Unk0050db90Obj **)g_unk009c9fd0) = (Unk0050db90Obj *)GetNamedGameObject(
-      (AISYS_s *)world->ai_sys, "Char_Hove");
-  g_unk009ca160[0] =
-      (Unk0050d450Area *)AISysFindArea((AISYS_s *)world->ai_sys, "Goop_Right");
-  g_unk009ca160[1] =
-      (Unk0050d450Area *)AISysFindArea((AISYS_s *)world->ai_sys, "Goop_Left");
-  g_unk009ca2dc[0] = AIPathFindLocator((AISYS_s *)world->ai_sys, "Gunker_snap");
+  g_fa0[0] = (GIZOBSTACLE_s *)GizObstacle_FindByName(world->giz_obstacle_sys,
+                                                     "obst_GoopStatio");
+  (*(GameObject_s **)g_unk009c9fd0) =
+      GetNamedGameObject(world->aisys, "Char_Hove");
+  g_unk009ca160[0] = AISysFindArea(world->aisys, "Goop_Right");
+  g_unk009ca160[1] = AISysFindArea(world->aisys, "Goop_Left");
+  g_unk009ca2dc[0] = AIPathFindLocator(world->aisys, "Gunker_snap");
 }
 
 struct Unk0050d800PathPos {
@@ -751,37 +682,32 @@ struct Unk0050d800Locator {
   Unk0050d800PathPos path_pos; // 0x20
 };
 void InitSurfaceInfo(GameObject_s *game_object);
-struct Unk5f8e80View;
 i32 SetObjOnSurface(GameObject_s *o, i32 mode);
 extern nuvec_s v000;
 
 void ChemicalWorks_A_Update(WORLDINFO_s *world_) {
-  Unk50c100World *world = (Unk50c100World *)world_;
-  GameObject_s *&hover = *(GameObject_s **)(Unk0050db90Obj **)g_unk009c9fd0;
+  WORLDINFO_s *world = world_;
+  GameObject_s *&hover = *(GameObject_s **)(GameObject_s **)g_unk009c9fd0;
   Unk0050d800Locator *&snap = *(Unk0050d800Locator **)&g_unk009ca2dc[0];
   if (hover == 0) {
-    hover = (GameObject_s *)GetNamedGameObject((AISYS_s *)world->ai_sys,
-                                               "char_hove");
+    hover = GetNamedGameObject(world->aisys, "char_hove");
   }
   if (hover != 0 && g_unk009ca160[0] != 0 && g_unk009ca160[1] != 0 &&
       snap != 0 &&
       (hover->area_mask &
-       (1 << (i32)((Unk0050d450Slot *)g_unk009ca160[0] -
-                   (Unk0050d450Slot *)g_unk009ca160[0]->f38->f244)))) {
+       (1 << (i32)(g_unk009ca160[0] - g_unk009ca160[0]->system->areas)))) {
     if ((Player[0] != 0 &&
          (Player[0]->area_mask &
-          (1 << (i32)((Unk0050d450Slot *)g_unk009ca160[1] -
-                      (Unk0050d450Slot *)g_unk009ca160[1]->f38->f244)))) ||
+          (1 << (i32)(g_unk009ca160[1] - g_unk009ca160[1]->system->areas)))) ||
         (Player[1] != 0 &&
          (Player[1]->area_mask &
-          (1 << (i32)((Unk0050d450Slot *)g_unk009ca160[1] -
-                      (Unk0050d450Slot *)g_unk009ca160[1]->f38->f244))))) {
+          (1 << (i32)(g_unk009ca160[1] - g_unk009ca160[1]->system->areas))))) {
       hover->position = snap->position;
-      *(nuvec_s *)((char *)hover + 0x3dc) = hover->position;
+      hover->v3dc = hover->position;
       hover->movement_angle = snap->angle;
       hover->facing_angle = snap->angle;
       hover->movement_facing_angle = snap->angle;
-      *(Unk0050d800PathPos *)((char *)hover + 0x3e8) = snap->path_pos;
+      (*(Unk0050d800PathPos *)&hover->path_info.path) = snap->path_pos;
       hover->start_position = hover->collision_position = hover->v98 =
           hover->position;
       hover->saved_position = hover->last_safe_position =
@@ -802,10 +728,6 @@ struct Unk0050db90Mid {
   Unk0050db90Inner *p08;
   Unk0050db90Inner *p0c;
 };
-struct Unk0050db90Obj {
-  char pad0[0x50];
-  Unk0050db90Mid *p50;
-};
 struct Unk0050db90Out {
   char pad0[0x10];
   f32 f10;
@@ -816,27 +738,23 @@ struct Unk0050db90Out {
   i16 s42;
   f32 f44;
 };
-struct Unk0050db90Tgt {
-  char pad0[0x28];
-  f32 f28;
-};
 extern f32 FRAMETIME;
 
-void FUN_0050db90(Unk0050db90Obj *obj, Unk0050db90Out *out) {
+void FUN_0050db90(GameObject_s *obj, Unk0050db90Out *out) {
   f32 t = 0.0f;
-  if ((*(Unk0050db90Obj **)g_unk009c9fd0) == 0 ||
-      obj == (*(Unk0050db90Obj **)g_unk009c9fd0)) {
+  if ((*(GameObject_s **)g_unk009c9fd0) == 0 ||
+      obj == (*(GameObject_s **)g_unk009c9fd0)) {
     f32 x = FRAMETIME * 30.0;
-    Unk0050db90Mid *p = obj->p50;
-    if (*(i32 *)((char *)p->p0c + 0xc) != 0) {
-      x *= (f32) * (char *)(*(char **)((char *)p->p08 + 0xc) + 0xe) / 30.0;
+    Unk0050db90Mid *p = (Unk0050db90Mid *)obj->p50;
+    if (p->p0c->p0c != 0) {
+      x *= (f32) * (char *)(p->p08->p0c + 0xe) / 30.0;
     }
     g_unk009cf564 += x;
     if (g_unk009cf564 >= g_unk00945724) {
       g_unk009cf564 = g_unk009cf564 - (g_unk00945724 - 1.0);
     }
-    if ((*(Unk0050db90Tgt **)&g_unk009ca264[0]) != 0) {
-      t = (*(Unk0050db90Tgt **)&g_unk009ca264[0])->f28 / 47.0;
+    if ((*(GIZAIMESSAGE_s **)&g_unk009ca264[0]) != 0) {
+      t = (*(GIZAIMESSAGE_s **)&g_unk009ca264[0])->value / 47.0;
     }
     out->f14 = out->f10 = g_unk009cf564;
     out->s42 = 6;
@@ -878,7 +796,7 @@ void FUN_0050dca0(i32 unused) {
 void Unk_0050dcc0(void) {}
 
 void FUN_0050dcd0(Unk0050dcd0Obj *obj) {
-  f32 grav = NuVecMagSqr((nuvec_s *)((char *)&g_unk009c59e4));
+  f32 grav = NuVecMagSqr(&g_unk009c59e4);
   f32 t = obj->f22c + 1.0;
   obj->f22c = t;
   if (t > 3.0f) {
@@ -889,7 +807,7 @@ void FUN_0050dcd0(Unk0050dcd0Obj *obj) {
   }
   nuvec_s *vel = (nuvec_s *)obj->vel80;
   if (NuVecMagSqr(vel) < grav) {
-    NuVecAdd(vel, (nuvec_s *)((char *)&g_unk009c59e4), vel);
+    NuVecAdd(vel, &g_unk009c59e4, vel);
   }
   if (brickimpactwait <= 0.0f) {
     f32 mag = NuVecMag(vel);
@@ -947,7 +865,7 @@ struct AddPartParams;
 PART_s *AddPart(AddPartParams *part);
 
 static void FUN_0050de30(void *obj) {
-  if (obj != 0 && WORLD->lev_objs[0xd3].active != 0) {
+  if (obj != 0 && WORLD->lev_objs[211].active != 0) {
     nuvec_s vel = v000;
     nuvec_s centre;
     Unk50de30Part part = (*(Unk50de30Part *)&Default_ADDPART);
@@ -976,9 +894,6 @@ struct Unk0050df70Obstacle {
     u16 flags; // 0x0a
   } *p34;
 };
-struct Unk0050df70Gizmo {
-  Unk0050df70Obstacle *object;
-};
 struct nuinstanim_s;
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 extern i32 obstacle_gizmotype_id;
@@ -990,24 +905,21 @@ extern nuvec_s g_unk009cefe4;
 extern const nuvec_s g_unk0085eb1c = {0.0f, -0.45f};
 
 void ChemicalWorks_C_Reset(WORLDINFO_s *world) {
-  (*(Unk0050db90Tgt **)&g_unk009ca264[0]) = (Unk0050db90Tgt *)CheckGizAIMessage(
-      (GIZAIMESSAGESYS_s *)gizaimessagesys, "BossPhase", 0);
-  Unk0050df70Gizmo *gizmo = (Unk0050df70Gizmo *)GizmoFindByName(
-      world->gizmo_sys, obstacle_gizmotype_id, "Obst_Sliders");
+  (*(GIZAIMESSAGE_s **)&g_unk009ca264[0]) =
+      CheckGizAIMessage((GIZAIMESSAGESYS_s *)gizaimessagesys, "BossPhase", 0);
+  GIZMO_s *gizmo =
+      GizmoFindByName(world->gizmo_sys, obstacle_gizmotype_id, "Obst_Sliders");
   if (gizmo != 0) {
-    Unk0050df70Obstacle *obstacle = gizmo->object;
+    Unk0050df70Obstacle *obstacle = (Unk0050df70Obstacle *)gizmo->object;
     g_fa0[0] = (GIZOBSTACLE_s *)obstacle;
     if (obstacle->p34->flags & 1) {
       obstacle->p34->flags &= ~1;
     }
   }
   LevTime[0] = 0.0f;
-  NuSpecialFind((nugscn_s *)world->current_gscn,
-                (nuhspecial_s *)&LevHSpecial[0], "sliders1", 0);
-  NuSpecialFind((nugscn_s *)world->current_gscn,
-                (nuhspecial_s *)&LevHSpecial[1], "PaintPipe1", 0);
-  NuSpecialFind((nugscn_s *)WORLD->current_gscn,
-                (nuhspecial_s *)&LevHSpecial[2], "Bomb", 0);
+  NuSpecialFind(world->current_gscn, LevHSpecial, "sliders1", 0);
+  NuSpecialFind(world->current_gscn, &LevHSpecial[1], "PaintPipe1", 0);
+  NuSpecialFind(WORLD->current_gscn, &LevHSpecial[2], "Bomb", 0);
   if (g_unk009ca1b0[0] & 1) {
     g_unk009c9ff0[0] = NuSpecialGetInstAnim(&LevHSpecial[0]);
   }
@@ -1018,26 +930,15 @@ void ChemicalWorks_C_Reset(WORLDINFO_s *world) {
   g_unk009cefe4 = g_unk0085eb1c;
 }
 
-struct Unk0050e0d0Set {
-  u8 pad0[0xa];
-  u16 playing : 1; // 0x0a
-  f32 frame;       // 0x0c
-  f32 f10;         // 0x10
-  f32 f14;         // 0x14
-};
 struct Unk0050e0d0Obstacle {
   u8 pad0[0x34];
-  Unk0050e0d0Set *set; // 0x34
+  GAMEANIMSET_s *set; // 0x34
   u8 pad38[0x60 - 0x38];
   f32 f60; // 0x60
   f32 f64; // 0x64
 };
-struct Unk4b5ed0Obj;
-struct Unk4b5ed0Vec;
-struct Unk4b5f50Obj;
 typedef struct GAMEANIMSET_s GAMEANIMSET;
-struct SetPosSpecial;
-void GetUnk4b5ed0Pos(Unk4b5ed0Obj *obj, nuvec_s *out);
+void GetUnk4b5ed0Pos(GameObject_s *obj, nuvec_s *out);
 void FUN_004b5f50(WORLDINFO_s *world, struct Zap4e0Obj *obj_, nuvec_s *a,
                   nuvec_s *b, f32 prob);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
@@ -1085,13 +986,12 @@ static __forceinline f32 Unk0050e0d0Rand(f32 hi, f32 lo) {
 void ChemicalWorks_C_Update(WORLDINFO_s *world) {
   nuvec_s draw;
   nuvec_s diff;
-  GameObject_s *&hatter = *(GameObject_s **)(Unk0050db90Obj **)g_unk009c9fd0;
+  GameObject_s *&hatter = *(GameObject_s **)(GameObject_s **)g_unk009c9fd0;
   if (hatter == 0) {
-    hatter = (GameObject_s *)GetNamedGameObject(world->aisys, "madhatter_1");
+    hatter = GetNamedGameObject(world->aisys, "madhatter_1");
   }
-  if (hatter != 0 && (*(Unk0050db90Tgt **)&g_unk009ca264[0]) != 0) {
-    if (*(f32 *)((char *)(*(Unk0050db90Tgt **)&g_unk009ca264[0]) + 0x28) ==
-        3.0f) {
+  if (hatter != 0 && (*(GIZAIMESSAGE_s **)&g_unk009ca264[0]) != 0) {
+    if ((*(GIZAIMESSAGE_s **)&g_unk009ca264[0])->value == 3.0f) {
       hatter->communicate_blend =
           SeekLinearF(hatter->communicate_blend, 1.0f, FRAMETIME * 5.0);
       i32 found = -1;
@@ -1104,34 +1004,32 @@ void ChemicalWorks_C_Update(WORLDINFO_s *world) {
         }
       }
       if (found != -1) {
-        *(u16 *)((char *)hatter + 0x1644) += FRAMETIME * 196608.0;
+        hatter->s1644 += FRAMETIME * 196608.0;
         f32 dist = NuVecDist(&hatter->collision_position,
                              &Player[found]->collision_position, 0);
         nuvec_s pos;
-        char joint = *(char *)((char *)hatter->p54->game_character + 0x1f0);
+        char joint = hatter->p54->game_character->weapon_shoot_locator[0];
         if (joint != -1) {
-          pos = *(nuvec_s *)((char *)hatter + 0xbc8 + joint * 0x40);
+          pos = *(nuvec_s *)&hatter->locator_matrices[joint].m30;
         } else {
           pos = hatter->upper_position;
         }
         nuvec_s target;
-        GetUnk4b5ed0Pos((Unk4b5ed0Obj *)Player[found], (nuvec_s *)&target);
+        GetUnk4b5ed0Pos(Player[found], &target);
         FUN_004b5f50(world, (struct Zap4e0Obj *)hatter, &pos, &target, dist);
       } else {
-        *(u16 *)((char *)hatter + 0x1644) += FRAMETIME * 65536.0;
+        hatter->s1644 += FRAMETIME * 65536.0;
       }
     } else {
       hatter->communicate_blend =
           SeekLinearF(hatter->communicate_blend, 0.0f, FRAMETIME * 5.0);
     }
   }
-  if (g_fa0[0] != 0 && (*(Unk0050db90Tgt **)&g_unk009ca264[0]) != 0 &&
+  if (g_fa0[0] != 0 && (*(GIZAIMESSAGE_s **)&g_unk009ca264[0]) != 0 &&
       MiniCutCam == 0) {
     char near_player = 0;
-    if (*(f32 *)((char *)(*(Unk0050db90Tgt **)&g_unk009ca264[0]) + 0x28) !=
-        2.0f) {
-      if (*(f32 *)((char *)(*(Unk0050db90Tgt **)&g_unk009ca264[0]) + 0x28) !=
-          4.0f) {
+    if ((*(GIZAIMESSAGE_s **)&g_unk009ca264[0])->value != 2.0f) {
+      if ((*(GIZAIMESSAGE_s **)&g_unk009ca264[0])->value != 4.0f) {
         goto sliders_done;
       }
       if (Player[0] != 0 || Player[1] != 0) {
@@ -1139,12 +1037,10 @@ void ChemicalWorks_C_Update(WORLDINFO_s *world) {
       }
     }
     {
-      Unk0050e0d0Set *&set = ((Unk0050e0d0Obstacle *)g_fa0[0])->set;
+      GAMEANIMSET_s *&set = ((Unk0050e0d0Obstacle *)g_fa0[0])->set;
       if (((Unk0050e0d0Obstacle *)g_fa0[0])->set->playing &&
-          GameAnimSet_GetCurrentFrame((GAMEANIMSET_s *)((GAMEANIMSET *)((
-              Unk0050e0d0Set *&)(((Unk0050e0d0Obstacle *)g_fa0[0])->set)))) !=
-              ((Unk0050e0d0Set *&)(((Unk0050e0d0Obstacle *)g_fa0[0])->set))
-                  ->frame) {
+          GameAnimSet_GetCurrentFrame(((Unk0050e0d0Obstacle *)g_fa0[0])->set) !=
+              ((Unk0050e0d0Obstacle *)g_fa0[0])->set->fc) {
         goto sliders_done;
       }
       if (NuFabs(g_unk009cefe4.x - g_unk009ceff0) > 0.0005f) {
@@ -1157,10 +1053,8 @@ void ChemicalWorks_C_Update(WORLDINFO_s *world) {
         g_unk009ceff5 = 0;
         LevTime[0] -= FRAMETIME;
       } else if (LevTime[0] < 0.0f) {
-        f32 lo =
-            ((Unk0050e0d0Set *&)(((Unk0050e0d0Obstacle *)g_fa0[0])->set))->f14;
-        f32 hi =
-            ((Unk0050e0d0Set *&)(((Unk0050e0d0Obstacle *)g_fa0[0])->set))->f10;
+        f32 lo = ((Unk0050e0d0Obstacle *)g_fa0[0])->set->max_frame;
+        f32 hi = ((Unk0050e0d0Obstacle *)g_fa0[0])->set->min_frame;
         f32 frame;
         if (near_player) {
           numtx_s mtx;
@@ -1192,8 +1086,8 @@ void ChemicalWorks_C_Update(WORLDINFO_s *world) {
           g_unk009ceff0 = Unk0050e0d0Rand(5.0f, -0.0f);
         }
         Unk0050e0d0Obstacle *obstacle = (Unk0050e0d0Obstacle *)g_fa0[0];
-        GameAnimSet_PlayToFrame((GAMEANIMSET_s *)obstacle->set, frame,
-                                obstacle->f60, obstacle->f64);
+        GameAnimSet_PlayToFrame(obstacle->set, frame, obstacle->f60,
+                                obstacle->f64);
         g_unk009ceff5 = 1;
         LevTime[0] = 1.0f;
       } else {
@@ -1206,90 +1100,125 @@ sliders_done:
       NuSpecialExistsFn(&LevHSpecial[1]) != 0) {
     nuvec_s *draw_pos = NuSpecialGetDrawPos(&LevHSpecial[0]);
     NuVecAdd(&draw, draw_pos, &g_unk009cefe4);
-    NuSpecialSetDrawPos((nuhspecial_s *)&LevHSpecial[1], (nuvec_s *)&draw.x);
+    NuSpecialSetDrawPos(&LevHSpecial[1], &draw);
   }
 }
 
 void Unk_0050e990(void) {}
 
 void RooftopFlight_A_Reset(WORLDINFO_s *world_) {
-  Unk50c100World *world = (Unk50c100World *)world_;
-  (*(Unk0050db90Obj **)g_unk009c9fd0) = (Unk0050db90Obj *)GetNamedGameObject(
-      (AISYS_s *)world->ai_sys, "JokerCopter");
-  g_unk009ced78 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet1_1");
-  g_unk009ced7c =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet1_2");
-  g_unk009ced80 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet1_3");
-  g_unk009cedd4 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet2_1");
-  g_unk009cedd8 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet2_2");
-  g_unk009ceddc =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet2_3");
-  g_unk009cefa4 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet3_1");
-  g_unk009cefa8 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet3_2");
-  g_unk009cefac =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet3_3");
-  g_unk009cef7c =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet4_1");
-  g_unk009cef80 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet4_2");
-  g_unk009cef84 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet4_3");
-  g_unk009cef90 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet5_1");
-  g_unk009cef94 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet5_2");
-  g_unk009cef98 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet5_3");
-  g_unk009ced84 = (Unk0050db90Tgt *)CheckGizAIMessage(
-      (GIZAIMESSAGESYS_s *)gizaimessagesys, "BombPhase1_1", 0);
-  g_unk009cede0 = (Unk0050db90Tgt *)CheckGizAIMessage(
-      (GIZAIMESSAGESYS_s *)gizaimessagesys, "BombPhase1_2", 0);
-  g_unk009cefb0 = (Unk0050db90Tgt *)CheckGizAIMessage(
-      (GIZAIMESSAGESYS_s *)gizaimessagesys, "BombPhase1_3", 0);
-  g_unk009cef88 = (Unk0050db90Tgt *)CheckGizAIMessage(
-      (GIZAIMESSAGESYS_s *)gizaimessagesys, "BombPhase1_4", 0);
-  g_unk009cef9c = (Unk0050db90Tgt *)CheckGizAIMessage(
-      (GIZAIMESSAGESYS_s *)gizaimessagesys, "BombPhase1_5", 0);
+  WORLDINFO_s *world = world_;
+  (*(GameObject_s **)g_unk009c9fd0) =
+      GetNamedGameObject(world->aisys, "JokerCopter");
+  g_unk009ced78 = AIPathFindLocator(world->aisys, "JokerBombSet1_1");
+  g_unk009ced7c = AIPathFindLocator(world->aisys, "JokerBombSet1_2");
+  g_unk009ced80 = AIPathFindLocator(world->aisys, "JokerBombSet1_3");
+  g_unk009cedd4 = AIPathFindLocator(world->aisys, "JokerBombSet2_1");
+  g_unk009cedd8 = AIPathFindLocator(world->aisys, "JokerBombSet2_2");
+  g_unk009ceddc = AIPathFindLocator(world->aisys, "JokerBombSet2_3");
+  g_unk009cefa4 = AIPathFindLocator(world->aisys, "JokerBombSet3_1");
+  g_unk009cefa8 = AIPathFindLocator(world->aisys, "JokerBombSet3_2");
+  g_unk009cefac = AIPathFindLocator(world->aisys, "JokerBombSet3_3");
+  g_unk009cef7c = AIPathFindLocator(world->aisys, "JokerBombSet4_1");
+  g_unk009cef80 = AIPathFindLocator(world->aisys, "JokerBombSet4_2");
+  g_unk009cef84 = AIPathFindLocator(world->aisys, "JokerBombSet4_3");
+  g_unk009cef90 = AIPathFindLocator(world->aisys, "JokerBombSet5_1");
+  g_unk009cef94 = AIPathFindLocator(world->aisys, "JokerBombSet5_2");
+  g_unk009cef98 = AIPathFindLocator(world->aisys, "JokerBombSet5_3");
+  g_unk009ced84 = CheckGizAIMessage((GIZAIMESSAGESYS_s *)gizaimessagesys,
+                                    "BombPhase1_1", 0);
+  g_unk009cede0 = CheckGizAIMessage((GIZAIMESSAGESYS_s *)gizaimessagesys,
+                                    "BombPhase1_2", 0);
+  g_unk009cefb0 = CheckGizAIMessage((GIZAIMESSAGESYS_s *)gizaimessagesys,
+                                    "BombPhase1_3", 0);
+  g_unk009cef88 = CheckGizAIMessage((GIZAIMESSAGESYS_s *)gizaimessagesys,
+                                    "BombPhase1_4", 0);
+  g_unk009cef9c = CheckGizAIMessage((GIZAIMESSAGESYS_s *)gizaimessagesys,
+                                    "BombPhase1_5", 0);
 }
 
-#define Unk_0050ec00Drop(msg, a, b, c)                                         \
-  do {                                                                         \
-    if ((msg) != 0 && (msg)->f28 == 1.0f) {                                    \
-      (a)->position =                                                          \
-          *(nuvec_s *)((char *)(*(Unk0050db90Obj **)g_unk009c9fd0) + 0xbc8);   \
-      (a)->position.y -= 0.3f;                                                 \
-      (a)->path_info = *(                                                      \
-          AIPATHINFO *)((char *)(*(Unk0050db90Obj **)g_unk009c9fd0) + 0x3e8);  \
-      (b)->position = (a)->position;                                           \
-      (b)->position.y -= 3.0f;                                                 \
-      (b)->path_info = *(                                                      \
-          AIPATHINFO *)((char *)(*(Unk0050db90Obj **)g_unk009c9fd0) + 0x3e8);  \
-      (c)->position = (b)->position;                                           \
-      (c)->position.y -= 3.0f;                                                 \
-      (c)->path_info = *(                                                      \
-          AIPATHINFO *)((char *)(*(Unk0050db90Obj **)g_unk009c9fd0) + 0x3e8);  \
-      (msg)->f28 = 0.0f;                                                       \
-    }                                                                          \
-  } while (0)
-
 void RooftopFlight_A_Update(WORLDINFO_s *world) {
-  if ((*(Unk0050db90Obj **)g_unk009c9fd0) != 0) {
-    Unk_0050ec00Drop(g_unk009ced84, g_unk009ced78, g_unk009ced7c,
-                     g_unk009ced80);
-    Unk_0050ec00Drop(g_unk009cede0, g_unk009cedd4, g_unk009cedd8,
-                     g_unk009ceddc);
-    Unk_0050ec00Drop(g_unk009cefb0, g_unk009cefa4, g_unk009cefa8,
-                     g_unk009cefac);
-    Unk_0050ec00Drop(g_unk009cef88, g_unk009cef7c, g_unk009cef80,
-                     g_unk009cef84);
-    Unk_0050ec00Drop(g_unk009cef9c, g_unk009cef90, g_unk009cef94,
-                     g_unk009cef98);
+  if ((*(GameObject_s **)g_unk009c9fd0) != 0) {
+    do {
+      if ((g_unk009ced84) != 0 && g_unk009ced84->value == 1.0f) {
+        g_unk009ced78->position = *(nuvec_s *)&(*(GameObject_s **)g_unk009c9fd0)
+                                       ->locator_matrices[0]
+                                       .m30;
+        g_unk009ced78->position.y -= 0.3f;
+        g_unk009ced78->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009ced7c->position = g_unk009ced78->position;
+        g_unk009ced7c->position.y -= 3.0f;
+        g_unk009ced7c->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009ced80->position = g_unk009ced7c->position;
+        g_unk009ced80->position.y -= 3.0f;
+        g_unk009ced80->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009ced84->value = 0.0f;
+      }
+    } while (0);
+    do {
+      if ((g_unk009cede0) != 0 && g_unk009cede0->value == 1.0f) {
+        g_unk009cedd4->position = *(nuvec_s *)&(*(GameObject_s **)g_unk009c9fd0)
+                                       ->locator_matrices[0]
+                                       .m30;
+        g_unk009cedd4->position.y -= 0.3f;
+        g_unk009cedd4->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cedd8->position = g_unk009cedd4->position;
+        g_unk009cedd8->position.y -= 3.0f;
+        g_unk009cedd8->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009ceddc->position = g_unk009cedd8->position;
+        g_unk009ceddc->position.y -= 3.0f;
+        g_unk009ceddc->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cede0->value = 0.0f;
+      }
+    } while (0);
+    do {
+      if ((g_unk009cefb0) != 0 && g_unk009cefb0->value == 1.0f) {
+        g_unk009cefa4->position = *(nuvec_s *)&(*(GameObject_s **)g_unk009c9fd0)
+                                       ->locator_matrices[0]
+                                       .m30;
+        g_unk009cefa4->position.y -= 0.3f;
+        g_unk009cefa4->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cefa8->position = g_unk009cefa4->position;
+        g_unk009cefa8->position.y -= 3.0f;
+        g_unk009cefa8->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cefac->position = g_unk009cefa8->position;
+        g_unk009cefac->position.y -= 3.0f;
+        g_unk009cefac->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cefb0->value = 0.0f;
+      }
+    } while (0);
+    do {
+      if ((g_unk009cef88) != 0 && g_unk009cef88->value == 1.0f) {
+        g_unk009cef7c->position = *(nuvec_s *)&(*(GameObject_s **)g_unk009c9fd0)
+                                       ->locator_matrices[0]
+                                       .m30;
+        g_unk009cef7c->position.y -= 0.3f;
+        g_unk009cef7c->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cef80->position = g_unk009cef7c->position;
+        g_unk009cef80->position.y -= 3.0f;
+        g_unk009cef80->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cef84->position = g_unk009cef80->position;
+        g_unk009cef84->position.y -= 3.0f;
+        g_unk009cef84->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cef88->value = 0.0f;
+      }
+    } while (0);
+    do {
+      if ((g_unk009cef9c) != 0 && g_unk009cef9c->value == 1.0f) {
+        g_unk009cef90->position = *(nuvec_s *)&(*(GameObject_s **)g_unk009c9fd0)
+                                       ->locator_matrices[0]
+                                       .m30;
+        g_unk009cef90->position.y -= 0.3f;
+        g_unk009cef90->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cef94->position = g_unk009cef90->position;
+        g_unk009cef94->position.y -= 3.0f;
+        g_unk009cef94->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cef98->position = g_unk009cef94->position;
+        g_unk009cef98->position.y -= 3.0f;
+        g_unk009cef98->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cef9c->value = 0.0f;
+      }
+    } while (0);
   }
 }
 
@@ -1298,63 +1227,118 @@ void Unk_0050f170(void) {}
 void RooftopFlight_B_Reset(WORLDINFO_s *world_) {
   FUN_005f8b20((int *)&g_unk009623b4);
   SurfaceMaskOn(&g_unk00aca1f4);
-  Unk50c100World *world = (Unk50c100World *)world_;
-  (*(Unk0050db90Obj **)g_unk009c9fd0) = (Unk0050db90Obj *)GetNamedGameObject(
-      (AISYS_s *)world->ai_sys, "JokerCopter");
-  g_unk009ced78 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet1_1");
-  g_unk009ced7c =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet1_2");
-  g_unk009ced80 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet1_3");
-  g_unk009cedd4 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet2_1");
-  g_unk009cedd8 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet2_2");
-  g_unk009ceddc =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet2_3");
-  g_unk009cefa4 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet3_1");
-  g_unk009cefa8 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet3_2");
-  g_unk009cefac =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet3_3");
-  g_unk009cef7c =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet4_1");
-  g_unk009cef80 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet4_2");
-  g_unk009cef84 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet4_3");
-  g_unk009cef90 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet5_1");
-  g_unk009cef94 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet5_2");
-  g_unk009cef98 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet5_3");
-  g_unk009ced84 = (Unk0050db90Tgt *)CheckGizAIMessage(
-      (GIZAIMESSAGESYS_s *)gizaimessagesys, "BombPhase2_1", 0);
-  g_unk009cede0 = (Unk0050db90Tgt *)CheckGizAIMessage(
-      (GIZAIMESSAGESYS_s *)gizaimessagesys, "BombPhase2_2", 0);
-  g_unk009cefb0 = (Unk0050db90Tgt *)CheckGizAIMessage(
-      (GIZAIMESSAGESYS_s *)gizaimessagesys, "BombPhase2_3", 0);
-  g_unk009cef88 = (Unk0050db90Tgt *)CheckGizAIMessage(
-      (GIZAIMESSAGESYS_s *)gizaimessagesys, "BombPhase2_4", 0);
-  g_unk009cef9c = (Unk0050db90Tgt *)CheckGizAIMessage(
-      (GIZAIMESSAGESYS_s *)gizaimessagesys, "BombPhase2_5", 0);
+  WORLDINFO_s *world = world_;
+  (*(GameObject_s **)g_unk009c9fd0) =
+      GetNamedGameObject(world->aisys, "JokerCopter");
+  g_unk009ced78 = AIPathFindLocator(world->aisys, "JokerBombSet1_1");
+  g_unk009ced7c = AIPathFindLocator(world->aisys, "JokerBombSet1_2");
+  g_unk009ced80 = AIPathFindLocator(world->aisys, "JokerBombSet1_3");
+  g_unk009cedd4 = AIPathFindLocator(world->aisys, "JokerBombSet2_1");
+  g_unk009cedd8 = AIPathFindLocator(world->aisys, "JokerBombSet2_2");
+  g_unk009ceddc = AIPathFindLocator(world->aisys, "JokerBombSet2_3");
+  g_unk009cefa4 = AIPathFindLocator(world->aisys, "JokerBombSet3_1");
+  g_unk009cefa8 = AIPathFindLocator(world->aisys, "JokerBombSet3_2");
+  g_unk009cefac = AIPathFindLocator(world->aisys, "JokerBombSet3_3");
+  g_unk009cef7c = AIPathFindLocator(world->aisys, "JokerBombSet4_1");
+  g_unk009cef80 = AIPathFindLocator(world->aisys, "JokerBombSet4_2");
+  g_unk009cef84 = AIPathFindLocator(world->aisys, "JokerBombSet4_3");
+  g_unk009cef90 = AIPathFindLocator(world->aisys, "JokerBombSet5_1");
+  g_unk009cef94 = AIPathFindLocator(world->aisys, "JokerBombSet5_2");
+  g_unk009cef98 = AIPathFindLocator(world->aisys, "JokerBombSet5_3");
+  g_unk009ced84 = CheckGizAIMessage((GIZAIMESSAGESYS_s *)gizaimessagesys,
+                                    "BombPhase2_1", 0);
+  g_unk009cede0 = CheckGizAIMessage((GIZAIMESSAGESYS_s *)gizaimessagesys,
+                                    "BombPhase2_2", 0);
+  g_unk009cefb0 = CheckGizAIMessage((GIZAIMESSAGESYS_s *)gizaimessagesys,
+                                    "BombPhase2_3", 0);
+  g_unk009cef88 = CheckGizAIMessage((GIZAIMESSAGESYS_s *)gizaimessagesys,
+                                    "BombPhase2_4", 0);
+  g_unk009cef9c = CheckGizAIMessage((GIZAIMESSAGESYS_s *)gizaimessagesys,
+                                    "BombPhase2_5", 0);
 }
 
 void RooftopFlight_B_Update(WORLDINFO_s *world) {
-  if ((*(Unk0050db90Obj **)g_unk009c9fd0) != 0) {
-    Unk_0050ec00Drop(g_unk009ced84, g_unk009ced78, g_unk009ced7c,
-                     g_unk009ced80);
-    Unk_0050ec00Drop(g_unk009cede0, g_unk009cedd4, g_unk009cedd8,
-                     g_unk009ceddc);
-    Unk_0050ec00Drop(g_unk009cefb0, g_unk009cefa4, g_unk009cefa8,
-                     g_unk009cefac);
-    Unk_0050ec00Drop(g_unk009cef88, g_unk009cef7c, g_unk009cef80,
-                     g_unk009cef84);
-    Unk_0050ec00Drop(g_unk009cef9c, g_unk009cef90, g_unk009cef94,
-                     g_unk009cef98);
+  if ((*(GameObject_s **)g_unk009c9fd0) != 0) {
+    do {
+      if ((g_unk009ced84) != 0 && g_unk009ced84->value == 1.0f) {
+        g_unk009ced78->position = *(nuvec_s *)&(*(GameObject_s **)g_unk009c9fd0)
+                                       ->locator_matrices[0]
+                                       .m30;
+        g_unk009ced78->position.y -= 0.3f;
+        g_unk009ced78->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009ced7c->position = g_unk009ced78->position;
+        g_unk009ced7c->position.y -= 3.0f;
+        g_unk009ced7c->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009ced80->position = g_unk009ced7c->position;
+        g_unk009ced80->position.y -= 3.0f;
+        g_unk009ced80->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009ced84->value = 0.0f;
+      }
+    } while (0);
+    do {
+      if ((g_unk009cede0) != 0 && g_unk009cede0->value == 1.0f) {
+        g_unk009cedd4->position = *(nuvec_s *)&(*(GameObject_s **)g_unk009c9fd0)
+                                       ->locator_matrices[0]
+                                       .m30;
+        g_unk009cedd4->position.y -= 0.3f;
+        g_unk009cedd4->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cedd8->position = g_unk009cedd4->position;
+        g_unk009cedd8->position.y -= 3.0f;
+        g_unk009cedd8->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009ceddc->position = g_unk009cedd8->position;
+        g_unk009ceddc->position.y -= 3.0f;
+        g_unk009ceddc->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cede0->value = 0.0f;
+      }
+    } while (0);
+    do {
+      if ((g_unk009cefb0) != 0 && g_unk009cefb0->value == 1.0f) {
+        g_unk009cefa4->position = *(nuvec_s *)&(*(GameObject_s **)g_unk009c9fd0)
+                                       ->locator_matrices[0]
+                                       .m30;
+        g_unk009cefa4->position.y -= 0.3f;
+        g_unk009cefa4->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cefa8->position = g_unk009cefa4->position;
+        g_unk009cefa8->position.y -= 3.0f;
+        g_unk009cefa8->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cefac->position = g_unk009cefa8->position;
+        g_unk009cefac->position.y -= 3.0f;
+        g_unk009cefac->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cefb0->value = 0.0f;
+      }
+    } while (0);
+    do {
+      if ((g_unk009cef88) != 0 && g_unk009cef88->value == 1.0f) {
+        g_unk009cef7c->position = *(nuvec_s *)&(*(GameObject_s **)g_unk009c9fd0)
+                                       ->locator_matrices[0]
+                                       .m30;
+        g_unk009cef7c->position.y -= 0.3f;
+        g_unk009cef7c->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cef80->position = g_unk009cef7c->position;
+        g_unk009cef80->position.y -= 3.0f;
+        g_unk009cef80->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cef84->position = g_unk009cef80->position;
+        g_unk009cef84->position.y -= 3.0f;
+        g_unk009cef84->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cef88->value = 0.0f;
+      }
+    } while (0);
+    do {
+      if ((g_unk009cef9c) != 0 && g_unk009cef9c->value == 1.0f) {
+        g_unk009cef90->position = *(nuvec_s *)&(*(GameObject_s **)g_unk009c9fd0)
+                                       ->locator_matrices[0]
+                                       .m30;
+        g_unk009cef90->position.y -= 0.3f;
+        g_unk009cef90->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cef94->position = g_unk009cef90->position;
+        g_unk009cef94->position.y -= 3.0f;
+        g_unk009cef94->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cef98->position = g_unk009cef94->position;
+        g_unk009cef98->position.y -= 3.0f;
+        g_unk009cef98->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cef9c->value = 0.0f;
+      }
+    } while (0);
   }
 }
 
@@ -1363,71 +1347,125 @@ void Unk_0050f970(void) {}
 void RooftopFlight_C_Reset(WORLDINFO_s *world_) {
   FUN_005f8b20((int *)&g_unk009623b4);
   SurfaceMaskOn(&g_unk00aca1f4);
-  Unk50c100World *world = (Unk50c100World *)world_;
-  (*(Unk0050db90Obj **)g_unk009c9fd0) = (Unk0050db90Obj *)GetNamedGameObject(
-      (AISYS_s *)world->ai_sys, "JokerCopter");
-  (*(Unk0050db90Obj **)&g_unk009c9fd0[1]) =
-      (Unk0050db90Obj *)GetNamedGameObject((AISYS_s *)world->ai_sys,
-                                           "Scareoplane");
-  g_unk009ced78 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet1_1");
-  g_unk009ced7c =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet1_2");
-  g_unk009ced80 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet1_3");
-  g_unk009cedd4 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet2_1");
-  g_unk009cedd8 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet2_2");
-  g_unk009ceddc =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet2_3");
-  g_unk009cefa4 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet3_1");
-  g_unk009cefa8 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet3_2");
-  g_unk009cefac =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet3_3");
-  g_unk009cef7c =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet4_1");
-  g_unk009cef80 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet4_2");
-  g_unk009cef84 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet4_3");
-  g_unk009cef90 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet5_1");
-  g_unk009cef94 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet5_2");
-  g_unk009cef98 =
-      AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet5_3");
-  g_unk009ced84 = (Unk0050db90Tgt *)CheckGizAIMessage(
-      (GIZAIMESSAGESYS_s *)gizaimessagesys, "BombPhase3_1", 0);
-  g_unk009cede0 = (Unk0050db90Tgt *)CheckGizAIMessage(
-      (GIZAIMESSAGESYS_s *)gizaimessagesys, "BombPhase3_2", 0);
-  g_unk009cefb0 = (Unk0050db90Tgt *)CheckGizAIMessage(
-      (GIZAIMESSAGESYS_s *)gizaimessagesys, "BombPhase3_3", 0);
-  g_unk009cef88 = (Unk0050db90Tgt *)CheckGizAIMessage(
-      (GIZAIMESSAGESYS_s *)gizaimessagesys, "BombPhase3_4", 0);
-  g_unk009cef9c = (Unk0050db90Tgt *)CheckGizAIMessage(
-      (GIZAIMESSAGESYS_s *)gizaimessagesys, "BombPhase3_5", 0);
+  WORLDINFO_s *world = world_;
+  (*(GameObject_s **)g_unk009c9fd0) =
+      GetNamedGameObject(world->aisys, "JokerCopter");
+  (*(GameObject_s **)&g_unk009c9fd0[1]) =
+      GetNamedGameObject(world->aisys, "Scareoplane");
+  g_unk009ced78 = AIPathFindLocator(world->aisys, "JokerBombSet1_1");
+  g_unk009ced7c = AIPathFindLocator(world->aisys, "JokerBombSet1_2");
+  g_unk009ced80 = AIPathFindLocator(world->aisys, "JokerBombSet1_3");
+  g_unk009cedd4 = AIPathFindLocator(world->aisys, "JokerBombSet2_1");
+  g_unk009cedd8 = AIPathFindLocator(world->aisys, "JokerBombSet2_2");
+  g_unk009ceddc = AIPathFindLocator(world->aisys, "JokerBombSet2_3");
+  g_unk009cefa4 = AIPathFindLocator(world->aisys, "JokerBombSet3_1");
+  g_unk009cefa8 = AIPathFindLocator(world->aisys, "JokerBombSet3_2");
+  g_unk009cefac = AIPathFindLocator(world->aisys, "JokerBombSet3_3");
+  g_unk009cef7c = AIPathFindLocator(world->aisys, "JokerBombSet4_1");
+  g_unk009cef80 = AIPathFindLocator(world->aisys, "JokerBombSet4_2");
+  g_unk009cef84 = AIPathFindLocator(world->aisys, "JokerBombSet4_3");
+  g_unk009cef90 = AIPathFindLocator(world->aisys, "JokerBombSet5_1");
+  g_unk009cef94 = AIPathFindLocator(world->aisys, "JokerBombSet5_2");
+  g_unk009cef98 = AIPathFindLocator(world->aisys, "JokerBombSet5_3");
+  g_unk009ced84 = CheckGizAIMessage((GIZAIMESSAGESYS_s *)gizaimessagesys,
+                                    "BombPhase3_1", 0);
+  g_unk009cede0 = CheckGizAIMessage((GIZAIMESSAGESYS_s *)gizaimessagesys,
+                                    "BombPhase3_2", 0);
+  g_unk009cefb0 = CheckGizAIMessage((GIZAIMESSAGESYS_s *)gizaimessagesys,
+                                    "BombPhase3_3", 0);
+  g_unk009cef88 = CheckGizAIMessage((GIZAIMESSAGESYS_s *)gizaimessagesys,
+                                    "BombPhase3_4", 0);
+  g_unk009cef9c = CheckGizAIMessage((GIZAIMESSAGESYS_s *)gizaimessagesys,
+                                    "BombPhase3_5", 0);
 }
 
 void RooftopFlight_C_Update(WORLDINFO_s *world) {
-  if ((*(Unk0050db90Obj **)g_unk009c9fd0) != 0) {
-    Unk_0050ec00Drop(g_unk009ced84, g_unk009ced78, g_unk009ced7c,
-                     g_unk009ced80);
-    Unk_0050ec00Drop(g_unk009cede0, g_unk009cedd4, g_unk009cedd8,
-                     g_unk009ceddc);
-    Unk_0050ec00Drop(g_unk009cefb0, g_unk009cefa4, g_unk009cefa8,
-                     g_unk009cefac);
-    Unk_0050ec00Drop(g_unk009cef88, g_unk009cef7c, g_unk009cef80,
-                     g_unk009cef84);
-    Unk_0050ec00Drop(g_unk009cef9c, g_unk009cef90, g_unk009cef94,
-                     g_unk009cef98);
-    char *plane = (char *)g_unk009c9fd0[1];
-    if (*(u32 *)(plane + 0x1414) & 0x1000) {
-      *(u32 *)(plane + 0x1310) |= 0x20000000;
+  if ((*(GameObject_s **)g_unk009c9fd0) != 0) {
+    do {
+      if ((g_unk009ced84) != 0 && g_unk009ced84->value == 1.0f) {
+        g_unk009ced78->position = *(nuvec_s *)&(*(GameObject_s **)g_unk009c9fd0)
+                                       ->locator_matrices[0]
+                                       .m30;
+        g_unk009ced78->position.y -= 0.3f;
+        g_unk009ced78->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009ced7c->position = g_unk009ced78->position;
+        g_unk009ced7c->position.y -= 3.0f;
+        g_unk009ced7c->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009ced80->position = g_unk009ced7c->position;
+        g_unk009ced80->position.y -= 3.0f;
+        g_unk009ced80->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009ced84->value = 0.0f;
+      }
+    } while (0);
+    do {
+      if ((g_unk009cede0) != 0 && g_unk009cede0->value == 1.0f) {
+        g_unk009cedd4->position = *(nuvec_s *)&(*(GameObject_s **)g_unk009c9fd0)
+                                       ->locator_matrices[0]
+                                       .m30;
+        g_unk009cedd4->position.y -= 0.3f;
+        g_unk009cedd4->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cedd8->position = g_unk009cedd4->position;
+        g_unk009cedd8->position.y -= 3.0f;
+        g_unk009cedd8->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009ceddc->position = g_unk009cedd8->position;
+        g_unk009ceddc->position.y -= 3.0f;
+        g_unk009ceddc->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cede0->value = 0.0f;
+      }
+    } while (0);
+    do {
+      if ((g_unk009cefb0) != 0 && g_unk009cefb0->value == 1.0f) {
+        g_unk009cefa4->position = *(nuvec_s *)&(*(GameObject_s **)g_unk009c9fd0)
+                                       ->locator_matrices[0]
+                                       .m30;
+        g_unk009cefa4->position.y -= 0.3f;
+        g_unk009cefa4->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cefa8->position = g_unk009cefa4->position;
+        g_unk009cefa8->position.y -= 3.0f;
+        g_unk009cefa8->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cefac->position = g_unk009cefa8->position;
+        g_unk009cefac->position.y -= 3.0f;
+        g_unk009cefac->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cefb0->value = 0.0f;
+      }
+    } while (0);
+    do {
+      if ((g_unk009cef88) != 0 && g_unk009cef88->value == 1.0f) {
+        g_unk009cef7c->position = *(nuvec_s *)&(*(GameObject_s **)g_unk009c9fd0)
+                                       ->locator_matrices[0]
+                                       .m30;
+        g_unk009cef7c->position.y -= 0.3f;
+        g_unk009cef7c->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cef80->position = g_unk009cef7c->position;
+        g_unk009cef80->position.y -= 3.0f;
+        g_unk009cef80->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cef84->position = g_unk009cef80->position;
+        g_unk009cef84->position.y -= 3.0f;
+        g_unk009cef84->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cef88->value = 0.0f;
+      }
+    } while (0);
+    do {
+      if ((g_unk009cef9c) != 0 && g_unk009cef9c->value == 1.0f) {
+        g_unk009cef90->position = *(nuvec_s *)&(*(GameObject_s **)g_unk009c9fd0)
+                                       ->locator_matrices[0]
+                                       .m30;
+        g_unk009cef90->position.y -= 0.3f;
+        g_unk009cef90->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cef94->position = g_unk009cef90->position;
+        g_unk009cef94->position.y -= 3.0f;
+        g_unk009cef94->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cef98->position = g_unk009cef94->position;
+        g_unk009cef98->position.y -= 3.0f;
+        g_unk009cef98->path_info = (*(GameObject_s **)g_unk009c9fd0)->path_info;
+        g_unk009cef9c->value = 0.0f;
+      }
+    } while (0);
+    GameObject_s *plane = g_unk009c9fd0[1];
+    if (plane->flags1414 & 0x1000) {
+      plane->flags1310 |= 0x20000000;
     } else {
-      *(u32 *)(plane + 0x1310) &= ~0x20000000;
+      plane->flags1310 &= ~0x20000000;
     }
   }
 }
@@ -1503,7 +1541,7 @@ void Fairground_C_Reset(WORLDINFO_s *wi) {
 
 void Fairground_C_AlwaysUpdate(WORLDINFO_s *world) {
   if (FreePlay == 0 && g_unk009ca84c != NULL && g_unk009ca264[0] != NULL &&
-      *(f32 *)((u8 *)g_unk009ca264[0] + 0x28) > 0.0f) {
+      g_unk009ca264[0]->value > 0.0f) {
     g_unk009608a0 = *(i16 *)((u8 *)g_unk009ca84c + 0x62);
   }
 }
@@ -1536,7 +1574,7 @@ void Unk_00510300(void) {}
 
 void FUN_00510310(void) {
   if (g_unk009cef58 != NULL && g_unk009cef58->f28 > 0.0f &&
-      g_unk009cef5c != NULL && ((View_00510220 *)g_unk009cef5c)->f28 == 0.0f) {
+      g_unk009cef5c != NULL && g_unk009cef5c->value == 0.0f) {
     Text3D((char *)g_unk009cef4c, 0.0f, 0.65f, 0.0f, 0.5f, 0.5f, 0.5f, 0, 255,
            255, 255);
   }
@@ -1557,7 +1595,7 @@ void FUN_005103a0(void) {
   v[2] = t[2];
   v[3] = 1.0f;
   Unk0050b6a0Obj **light = (Unk0050b6a0Obj **)&g_unk009cefb8;
-  (*light)->c48 = *(Unk0050b6a0V3 *)&g_unk0094574c;
+  (*light)->c48 = *(Unk0050b6a0V3 *)&g_unk0094574c.x;
   Unk0050b6a0Obj *o = *light;
   o->f38 = (f32)Unk0050b6a0Angle(g_unk00945730) * 0.0054931640625;
   o->f40 = 1.0f;
@@ -1641,8 +1679,7 @@ void EvilSlums_D_Reset(WORLDINFO_s *world) {
   g_unk009ca264[2] = CheckGizAIMessage(gizaimessagesys, "StopPlayingHint", 0);
   g_unk009cedb4 = id_POLICETRUCK;
   g_unk009cef78 = IconScene_FindById(g_unk009cedb4);
-  NuSpecialFind(g_unk009cef78, (nuhspecial_s *)((char *)LevHSpecial),
-                "ICON_POLICETRUCK", 0);
+  NuSpecialFind(g_unk009cef78, LevHSpecial, "ICON_POLICETRUCK", 0);
 }
 
 void FUN_00510930(void) {
@@ -1736,8 +1773,7 @@ void FUN_00510a90(Unk510a90S *s, WORLDINFO_s *wi) {
 }
 
 void FUN_00510d90(WORLDINFO_s *wi) {
-  if (g_unk009ca264[0] != NULL &&
-      ((Unk504850Msg *)g_unk009ca264[0])->value == 0.0f) {
+  if (g_unk009ca264[0] != NULL && g_unk009ca264[0]->value == 0.0f) {
     GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)g_unk009ced8c.p8, 0);
     GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)g_unk009cefbc.p8, 0);
     GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)g_unk009cede8.p8, 0);
@@ -1753,12 +1789,11 @@ void FUN_00510d90(WORLDINFO_s *wi) {
       ((GameObject_s *)g_unk009cefbc.p1c)->respawnable = 0;
     if (g_unk009ced8c.p1c != NULL)
       ((GameObject_s *)g_unk009ced8c.p1c)->respawnable = 0;
-    ((Unk504850Msg *)g_unk009ca264[0])->value = 1.0f;
+    g_unk009ca264[0]->value = 1.0f;
   }
-  if (g_unk009ca264[2] != NULL &&
-      ((Unk504850Msg *)g_unk009ca264[2])->value == 1.0f) {
+  if (g_unk009ca264[2] != NULL && g_unk009ca264[2]->value == 1.0f) {
     Hint_SetComplete(0x1e7);
-    ((Unk504850Msg *)g_unk009ca264[2])->value = 2.0f;
+    g_unk009ca264[2]->value = 2.0f;
   }
   FUN_00510a90(&g_unk009ced8c, wi);
   FUN_00510a90(&g_unk009cefbc, wi);
@@ -1772,7 +1807,7 @@ i32 FUN_00510f50(void) {
   for (i32 i = 0; i < 8; i++) {
     GameObject_s *obj = ((GameObject_s **)Player)[i];
     if (obj != NULL && (obj->b1fc & 0x80) &&
-        *(u16 *)((u8 *)obj + 0x15b0) == id_CLOWNWALKER) {
+        (u16)obj->character_id == id_CLOWNWALKER) {
       GIZMOBLOWUP_s *blowup = GizmoBlowUp_FindByName(wi, "Truck_blow_up3");
       if (blowup != NULL &&
           NuVecDistSqr((nuvec_s *)((u8 *)blowup + 0x58),
@@ -1794,7 +1829,7 @@ i32 FUN_00510f50(void) {
 #include "../nu2api/nucore/nustring.h"
 #include <stddef.h>
 
-typedef struct FLIGHTWORLD_s WORLDINFO;
+typedef struct WORLDINFO_s WORLDINFO;
 
 typedef struct GIZAIMESSAGE_s GIZAIMESSAGE;
 
@@ -1828,15 +1863,6 @@ struct FLIGHTBLOWUP {
   u8 pad0[0xa0];
   u32 flags; // 0xa0
 };
-
-typedef struct FLIGHTWORLD_s {
-  u8 pad0[0x12c];
-  void *area; // 0x12c
-  u8 pad130[0x138 - 0x130];
-  FLIGHTP138 *p138; // 0x138
-  u8 pad13c[0x2bf8 - 0x13c];
-  void *ai_sys; // 0x2bf8
-} FLIGHTWORLD;
 
 extern FLIGHTDATA FlightData;
 
@@ -1923,10 +1949,10 @@ void Flight_Update(WORLDINFO *world) {
         e->turret->flags |= 0x2000;
         e->turret->b12d = g_unk00961c4c;
         e->index = 0;
-        if (world->area == (void *)g_unk009ca8b8) {
+        if (world->current_level == (void *)g_unk009ca8b8) {
           e->turret->flags |= 1;
-        } else if (world->area == (void *)g_unk009ca8c0 && !MiniCutCam &&
-                   i < 2 && FlightData.mad_turret[i] != NULL) {
+        } else if (world->current_level == (void *)g_unk009ca8c0 &&
+                   !MiniCutCam && i < 2 && FlightData.mad_turret[i] != NULL) {
           FlightData.mad_turret[i]->value = 1.0f;
           if (FlightData.ent[i ^ 1].blowup != NULL) {
             FlightData.ent[i ^ 1].blowup->flags &= ~0x800000;
@@ -1937,7 +1963,7 @@ void Flight_Update(WORLDINFO *world) {
       }
     } else if (e->state == 1) {
       if (e->blowup != NULL) {
-        if (world->area == (void *)g_unk009ca8c0) {
+        if (world->current_level == (void *)g_unk009ca8c0) {
           if (!(e->turret->flags & 0x20)) {
             if (i < 2 && FlightData.mad_turret[i] != NULL &&
                 FlightData.mad_turret[i]->value == 2.0f) {
@@ -1961,7 +1987,7 @@ void Flight_Update(WORLDINFO *world) {
           e->turret->flags &= ~1;
           e->turret->flags &= ~0x2000;
           FlightData.ent[i].turret->b12d = *(u8 *)&g_unk00961c48;
-        } else if (world->area == (void *)g_unk009ca8b8) {
+        } else if (world->current_level == (void *)g_unk009ca8b8) {
           e->timer -= FRAMETIME;
           if (e->timer <= 0.0f) {
             e->timer = wait;
@@ -2010,8 +2036,8 @@ void Flight_C_Reset(WORLDINFO *world) {
       CheckGizAIMessage(gizaimessagesys, "MadTurret1", 0);
   FlightData.mad_turret[1] =
       CheckGizAIMessage(gizaimessagesys, "MadTurret2", 0);
-  FlightData.boss_chopper = (GameObject_s *)GetNamedGameObject(
-      (AISYS_s *)world->ai_sys, "policeBossChopper");
+  FlightData.boss_chopper =
+      GetNamedGameObject(world->aisys, "policeBossChopper");
   if (FlightData.boss_chopper != NULL)
     FlightData.boss_chopper->bolt_type = g_unk00961c54;
 }
@@ -2026,11 +2052,11 @@ void Flight_C_Update(WORLDINFO *world) {
       (FlightData.boss_chopper->flags1fc & 0x1000) &&
       FlightData.boss_chopper->current_hp <= 4) {
     AddVariableShotDebrisEffectTimed1(
-        ((FLIGHTWORLD *)WORLD)->p138->effects->smoke,
+        *(i32 *)((char *)WORLD->debris_sys->entries + 0xa78),
         &FlightData.boss_chopper->collision_position, 0x1e, FRAMETIME, 0, 0, 0);
     if (FlightData.boss_chopper->current_hp <= 2)
       AddVariableShotDebrisEffectTimed1(
-          ((FLIGHTWORLD *)WORLD)->p138->effects->fire,
+          *(i32 *)((char *)WORLD->debris_sys->entries + 0xa8c),
           &FlightData.boss_chopper->collision_position, 0x1e, FRAMETIME, 0, 0,
           0);
   }
@@ -2039,7 +2065,7 @@ void Flight_C_Update(WORLDINFO *world) {
 extern i32 g_unk009ca8a8; // the crane level's area
 
 i32 TurnOnCraneDirtyHack() {
-  return ((FLIGHTWORLD *)WORLD)->area == (void *)g_unk009ca8a8;
+  return (void *)WORLD->current_level == (void *)g_unk009ca8a8;
 }
 
 extern i16 id_FAIRCRANE;

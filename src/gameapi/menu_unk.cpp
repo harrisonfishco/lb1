@@ -282,16 +282,15 @@ bool Unk6befa0::Differs() {
   if ((f10 == 1) !=
       (u8)(both9a = g_PCSettings.dof_enabled && g_PCSettings.f459))
     return true;
-  if ((f14 == 1) != (u8)((MenuFlagsView *)((char *)&g_PCSettings))->Check())
+  if ((f14 == 1) != (u8)((MenuFlagsView *)&g_PCSettings)->Check())
     return true;
   if ((f18 == 1) != g_PCSettings.use_hires_pending)
     return true;
   if (f1c != g_PCSettings.texture_quality)
     return true;
-  if ((f20 == 1) !=
-      (u8)((Unk_005329c0 *)((char *)&g_PCSettings))->FUN_005329c0())
+  if ((f20 == 1) != (u8)((Unk_005329c0 *)&g_PCSettings)->FUN_005329c0())
     return true;
-  if ((f24 == 1) != (u8)((MenuFlagsView2 *)((char *)&g_PCSettings))->Check())
+  if ((f24 == 1) != (u8)((MenuFlagsView2 *)&g_PCSettings)->Check())
     return true;
   return false;
 }
@@ -527,7 +526,7 @@ void MenuSetHeaderDrawFn(void (*fn)(void)) { headerdrawfn = fn; }
 // from saga legoapi/menus/screens/gamemenuall.cpp
 void MenuReset(void) {
   memset(GameMenu, 0, sizeof(GameMenu));
-  GameMenu[0].menu = -1;
+  GameMenu->menu = -1;
   MenuSFX = -1;
   g_unk0099e384 = 0;
   Unk_0051fd10(-1);
@@ -594,7 +593,7 @@ MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused) {
     }
   }
   ((MENU *)&GameMenu[g_unk0099e384])->state_bc = 0;
-  previous_index = ((MENU *)&GameMenu[g_unk0099e384])->menu;
+  previous_index = GameMenu[g_unk0099e384].menu;
   MenuRememberCursor((MENU *)&GameMenu[g_unk0099e384]);
   if (selected != -1) {
     g_unk0099e384++;
@@ -658,7 +657,7 @@ MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused) {
     menu->transition_duration = 0.0f;
     menu->transition_time = 0.0f;
   } else {
-    ((MENU *)&GameMenu[g_unk0099e384])->menu = -1;
+    GameMenu[g_unk0099e384].menu = -1;
   }
   MenuAlpha = 0.0f;
   MenuA = 0;
@@ -1571,11 +1570,10 @@ void FUN_006c0e90(MENU *menu) {
   if (menu->confirm_pressed != 0) {
     if (menu->selected_row == 0) {
       MenuSFX = g_unk0099e394;
-      if (MenuInfo[((MENU *)&GameMenu[g_unk0099e384 - 1])->menu].id == 0x3e8) {
+      if (MenuInfo[GameMenu[g_unk0099e384 - 1].menu].id == 0x3e8) {
         BackupMenuNoFn();
         NewMenuBatte(0x3f8, 1, -1);
-      } else if (MenuInfo[((MENU *)&GameMenu[g_unk0099e384 - 1])->menu].id ==
-                 0x3f4) {
+      } else if (MenuInfo[GameMenu[g_unk0099e384 - 1].menu].id == 0x3f4) {
         BackupMenuNoFn();
         NewMenuBatte(0x3f9, 1, -1);
       } else {

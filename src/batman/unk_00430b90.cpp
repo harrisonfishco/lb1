@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "batman_types.h"
+#include "worldinfo_type_unk.h"
 
 static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
@@ -57,7 +58,7 @@ i32 FreezePlayer(GameObject_s *obj, f32 amount, GameObject_s *attacker) {
     obj->flags1418 |= 0x4000;
     obj->f988 = 10.0f;
     obj->character_context = 0x1e;
-    *(f32 *)((u8 *)obj + 0x99c) = 0.0f;
+    obj->ice_scale = 0.0f;
     PlaySfxById(GetSfxId("FreezeGun_Hit"), &obj->collision_position);
   } else if (obj->f988 < 9.25f) {
     if (obj->f1534 > 0.0f || (obj->flags1410 & 0x4000000) != 0) {
@@ -115,11 +116,6 @@ struct Sys004316f0 {
   void *items;
 };
 
-struct Owner004316f0 {
-  char pad0[0x5300];
-  Sys004316f0 *sys;
-};
-
 struct Slot00430f60 {
   u8 pad0[0x40];
   f32 f40;
@@ -158,10 +154,6 @@ i32 List00430f60Add(List00430f60 *l, Src00430f60 *src) {
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nuvec.h"
-struct World00430ff0 {
-  char pad0[0x13c];
-  void *debris;
-};
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
@@ -186,7 +178,7 @@ void FUN_00430ff0(List00430f60 *l, f32 dt) {
           m = *(numtx_s *)p;
           NuMtxPreRotateZ(&m, 0x4000);
           NuMtxTranslate(&m, &v);
-          AddPartDebris((partdebrissys_s *)((World00430ff0 *)WORLD)->debris, 3,
+          AddPartDebris((partdebrissys_s *)WORLD->part_debris_sys, 3,
                         (nuvec_s *)&m.m30);
           v.x = 1.0f;
           v.y = 0.175f;
@@ -195,7 +187,7 @@ void FUN_00430ff0(List00430f60 *l, f32 dt) {
           m = *(numtx_s *)p;
           NuMtxPreRotateZ(&m, -0x4000);
           NuMtxTranslate(&m, &v);
-          AddPartDebris((partdebrissys_s *)((World00430ff0 *)WORLD)->debris, 3,
+          AddPartDebris((partdebrissys_s *)WORLD->part_debris_sys, 3,
                         (nuvec_s *)&m.m30);
         }
       }
@@ -203,20 +195,6 @@ void FUN_00430ff0(List00430f60 *l, f32 dt) {
   }
 }
 
-struct Eff00431190 {
-  char pad0[0x62c];
-  i32 effect;
-};
-struct Fx00431190 {
-  char pad0[8];
-  Eff00431190 *eff;
-};
-struct World00431190 {
-  char pad0[0x138];
-  Fx00431190 *fx;
-  char pad13c[0x2b04 - 0x13c];
-  u8 *special;
-};
 void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
                                        f32 time, i16 z_rotation, i16 y_rotation,
                                        NUMTX *particle_orientation);
@@ -279,12 +257,11 @@ void FUN_00431190(List00430f60 *l) {
         m = *(numtx_s *)p;
         NuMtxPreRotateZ(&m, ang);
         NuMtxTranslate(&m, &v);
-        NuSpecialDrawAt(
-            (nuhspecial_s *)(((World00431190 *)WORLD)->special + 0x450), &m);
+        NuSpecialDrawAt((nuhspecial_s *)((u8 *)WORLD->lev_objs + 0x450), &m);
         if (fin) {
           AddVariableShotDebrisEffectTimed1(
-              ((World00431190 *)WORLD)->fx->eff->effect, (nuvec_s *)&m.m30,
-              0x43, FRAMETIME, 0, 0, 0);
+              *(i32 *)((char *)WORLD->debris_sys->entries + 0x62c),
+              (nuvec_s *)&m.m30, 0x43, FRAMETIME, 0, 0, 0);
         }
         v.x = b;
         v.y = a;
@@ -293,12 +270,11 @@ void FUN_00431190(List00430f60 *l) {
         m = *(numtx_s *)p;
         NuMtxPreRotateZ(&m, -ang);
         NuMtxTranslate(&m, &v);
-        NuSpecialDrawAt(
-            (nuhspecial_s *)(((World00431190 *)WORLD)->special + 0x460), &m);
+        NuSpecialDrawAt((nuhspecial_s *)((u8 *)WORLD->lev_objs + 0x460), &m);
         if (fin) {
           AddVariableShotDebrisEffectTimed1(
-              ((World00431190 *)WORLD)->fx->eff->effect, (nuvec_s *)&m.m30,
-              0x43, FRAMETIME, 0, 0, 0);
+              *(i32 *)((char *)WORLD->debris_sys->entries + 0x62c),
+              (nuvec_s *)&m.m30, 0x43, FRAMETIME, 0, 0, 0);
         }
         if (sfx) {
           GameAudio_PlaySfx(0xb9, (nuvec_s *)&m.m30, 0, 0);
@@ -308,14 +284,15 @@ void FUN_00431190(List00430f60 *l) {
   }
 }
 
-Sys004316f0 *Unk004316f0(Owner004316f0 *o, variptr_u *buf, variptr_u *buf_end,
+Sys004316f0 *Unk004316f0(WORLDINFO_s *o, variptr_u *buf, variptr_u *buf_end,
                          u32 count) {
   if (o && buf && buf_end && count > 0) {
-    o->sys = (Sys004316f0 *)GameBufferAlloc(buf, buf_end, 8);
-    o->sys->items = GameBufferAlloc(buf, buf_end, count * 0x48);
-    o->sys->count = count;
+    o->f5300 = (List00430f60 *)GameBufferAlloc(buf, buf_end, 8);
+    o->f5300->items =
+        (Slot00430f60 *)GameBufferAlloc(buf, buf_end, count * 0x48);
+    o->f5300->count = count;
   }
-  return o->sys;
+  return (Sys004316f0 *)o->f5300;
 }
 
 i32 Unk_PlayerHasPickupType(void) {
@@ -337,32 +314,31 @@ void Hint_SetComplete(i32 id);
 i32 List00430f60Add(List00430f60 *l, Src00430f60 *src);
 
 void FUN_004317e0(GameObject_s *obj_, f32 dt) {
-  char *obj = (char *)obj_;
+  GameObject_s *obj = obj_;
   if (obj == 0)
     return;
   if (g_unk00960578 == -1)
     return;
-  if (obj[0x9db] != g_unk00960578 && (*(u32 *)(obj + 0x1418) & 0x4000) == 0)
+  if (obj->character_context != g_unk00960578 && (obj->flags1418 & 0x4000) == 0)
     return;
-  char *pad = *(char **)(obj + 0x112c);
+  char *pad = (char *)obj->p112c;
   if (pad[0x5a] & 8) {
-    *(f32 *)(obj + 0x988) = *(f32 *)(obj + 0x988) - dt * 20.0;
+    obj->f988 = obj->f988 - dt * 20.0;
     Hint_SetComplete(0x1bd);
   } else {
-    *(f32 *)(obj + 0x988) = *(f32 *)(obj + 0x988) - dt;
+    obj->f988 = obj->f988 - dt;
   }
-  f32 *pos = (f32 *)(obj + 0x80);
+  f32 *pos = &obj->collision_position.x;
   AddVariableShotDebrisEffectTimed1(
-      *(i32 *)(*(char **)(*(char **)((char *)WORLD + 0x138) + 8) + 0x640),
-      (nuvec_s *)pos, 0x39, FRAMETIME, 0, 0, 0);
-  if (*(f32 *)(obj + 0x988) < 0.0f) {
-    if (obj[0x9db] == 0x1e)
-      obj[0x9db] = (char)0xff;
-    *(u32 *)(obj + 0x1418) &= 0xffffbfff;
-    List00430f60Add((List00430f60 *)(*(i32 *)((char *)WORLD + 0x5300)),
-                    (Src00430f60 *)(obj + 0xb8));
+      *(i32 *)((char *)WORLD->debris_sys->entries + 0x640), (nuvec_s *)pos,
+      0x39, FRAMETIME, 0, 0, 0);
+  if (obj->f988 < 0.0f) {
+    if (obj->character_context == 0x1e)
+      obj->character_context = (char)0xff;
+    obj->flags1418 &= 0xffffbfff;
+    List00430f60Add(WORLD->f5300, (Src00430f60 *)&obj->world.m00);
     AddVariableShotDebrisEffectTimed1(
-        *(i32 *)(*(char **)(*(char **)((char *)WORLD + 0x138) + 8) + 0x62c),
-        (nuvec_s *)pos, 0x43, FRAMETIME, 0, 0, 0);
+        *(i32 *)((char *)WORLD->debris_sys->entries + 0x62c), (nuvec_s *)pos,
+        0x43, FRAMETIME, 0, 0, 0);
   }
 }

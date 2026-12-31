@@ -1,6 +1,7 @@
 // gameapi/traffic_unk.cpp: traffic animation config parsers (saga
 // legoapi/items/objects/traffic.cpp); file name unproven.
 
+#include "../batman/nufpjmp_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nurand.h"
@@ -56,10 +57,6 @@ struct TRAFFICWORLD_s {
   u8 pad0[0x140];
   nugscn_s *current_gscn; // 0x140
 };
-typedef struct nufpcomjmp_s {
-  char *fn_name;
-  void (*fn)(NUFPAR *parser);
-} NUFPCOMJMP;
 void TrafficAnim_yoffset(NUFPAR *parser);
 void Traffic_animobj(NUFPAR *parser);
 void Traffic_frame_interval(NUFPAR *parser);

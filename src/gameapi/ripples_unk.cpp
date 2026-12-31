@@ -1,5 +1,7 @@
 // gameapi/ripples_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../batman/nufpjmp_unk.h"
+#include "../batman/worldinfo_type_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/common.h"
@@ -12,6 +14,7 @@
 #include "../nu2api/numath/nuvec.h"
 #include "emptystring_unk.h"
 #include "timer_unk.h"
+#include "vtxtc1_unk.h"
 #include <stddef.h>
 
 struct RIPPLEEFFECT_s {
@@ -31,10 +34,6 @@ void RE_end_colour(NUFPAR *parser);
 void RE_life(NUFPAR *parser);
 void RE_start_radius(NUFPAR *parser);
 void RE_end_radius(NUFPAR *parser);
-typedef struct nufpcomjmp_s {
-  char *fn_name;
-  void (*fn)(NUFPAR *parser);
-} NUFPCOMJMP;
 struct RIPPLE_NODE {
   u8 pad0[0x30];
   f32 m30, m31, m32; // 0x30
@@ -183,7 +182,7 @@ void RippleEffects_Configure(WORLDINFO_s *world, char *config) {
     for (i32 i = 0; i < world->ripple_effect_count; i++)
       InitRippleMtl(world->ripple_effects[i].texture_name,
                     (MtlView439e00 **)&world->ripple_effects[i].material,
-                    &world->buffer_ptr, (void **)&world->buffer_end);
+                    &world->buffer_ptr, &world->buffer_end.void_ptr);
   } else {
     world->ripple_effects = 0;
   }
@@ -213,8 +212,8 @@ static void SetupMainPoolPtrs(RIPPLE_NODE *nodes, i32 count) {
       nodes[i].next = &nodes[i + 1];
       nodes[i].previous = &nodes[i - 1];
     }
-    nodes[0].next = &nodes[1];
-    nodes[0].previous = &nodes[count - 1];
+    nodes->next = &nodes[1];
+    nodes->previous = &nodes[count - 1];
     nodes[count - 1].next = &nodes[0];
     nodes[count - 1].previous = &nodes[count - 2];
   }
@@ -376,7 +375,7 @@ void AddRipple(RIPPLE_SET *set, NUMTX *matrix, f32 size, f32 growth,
   if (node == NULL) {
     return;
   }
-  *(NUMTX *)node->pad0 = *matrix;
+  (*(NUMTX *)node) = *matrix;
   node->size = size;
   node->growth = growth;
   node->initial_size = size;
@@ -475,16 +474,6 @@ void UpdateRippleSet(RIPPLE_SET *set) {
 void NuMtlDestroy(struct MtlFlags *material);
 void NuTexDestroy(int);
 
-struct RippleMtlEntry {
-  char pad0[0x24];
-  char *mtl;
-};
-struct RippleMtlOwner {
-  char pad0[0x4808];
-  RippleMtlEntry *entries;
-  int count;
-};
-
 extern "C" void DrawRipple(RIPPLE_NODE *node);
 
 struct NURND_VERTEX3D {
@@ -550,13 +539,14 @@ void DrawRippleSet(RIPPLE_SET *set) {
   }
 }
 
-void FUN_00656610(RippleMtlOwner *owner) {
+void FUN_00656610(WORLDINFO_s *owner) {
   int i;
-  for (i = 0; i < owner->count; i++) {
-    char *m = owner->entries[i].mtl;
+  for (i = 0; i < owner->ripple_effect_count; i++) {
+    char *m = (char *)owner->ripple_effects[i].material;
     if (m != NULL) {
       NuTexDestroy(*(short *)(m + 0x74));
-      NuMtlDestroy((struct MtlFlags *)owner->entries[i].mtl);
+      NuMtlDestroy(
+          (struct MtlFlags *)(char *)owner->ripple_effects[i].material);
     }
   }
 }

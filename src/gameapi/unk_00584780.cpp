@@ -483,26 +483,31 @@ void InitParts(i32 count, PartVariPtr *buffer, PartVariPtr end) {
 u32 NuRandIntSeeded(u32 *seed);
 f32 NuRandFloatSeeded(u32 *seed);
 
-void PartRandomizeSeedsUnk(char *p) {
+void PartRandomizeSeedsUnk(PART_s *p) {
   for (i32 i = 0; i < 2; i++) {
     do {
-      p[i + 0x146] = (char)(NuRandIntSeeded(&partseed) % 0xffff / 21845 + 1);
-    } while (i == 1 && p[0x147] == p[0x146]);
-    *(i32 *)(p + i * 4 + 0x134) =
+      ((char *)p)[i + 0x146] =
+          (char)(NuRandIntSeeded(&partseed) % 0xffff / 21845 + 1);
+    } while (i == 1 &&
+             *(char *)((char *)p + 0x147) == *(char *)((char *)p + 0x146));
+    *(i32 *)((char *)p + i * 4 + 0x134) =
         (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) * 65536.0);
   }
 }
 
-void FUN_00584270(char *p) {
-  *(i32 *)(p + 0x128) =
-      (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) * *(i32 *)(p + 0x11c)) +
-      *(i32 *)(p + 0x110);
-  *(i32 *)(p + 0x12c) =
-      (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) * *(i32 *)(p + 0x120)) +
-      *(i32 *)(p + 0x114);
-  *(i32 *)(p + 0x130) =
-      (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) * *(i32 *)(p + 0x124)) +
-      *(i32 *)(p + 0x118);
+void FUN_00584270(PART_s *p) {
+  *(i32 *)((char *)p + 0x128) =
+      (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) *
+            *(i32 *)((char *)p + 0x11c)) +
+      p->pickup_data;
+  *(i32 *)((char *)p + 0x12c) =
+      (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) *
+            *(i32 *)((char *)p + 0x120)) +
+      p->pickup_flags;
+  *(i32 *)((char *)p + 0x130) =
+      (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) *
+            *(i32 *)((char *)p + 0x124)) +
+      *(i32 *)((char *)p + 0x118);
 }
 
 // from saga gameapi/objectsall.cpp
@@ -736,7 +741,7 @@ i32 AddPARTEffect(i32 effect, nuvec_s *position) {
     return -1;
   for (i32 i = 0; i < 40; ++i) {
     if (part_emits[i].effect_id == -1) {
-      part_emits[i].position = *(NUVEC *)position;
+      part_emits[i].position = *position;
       part_emits[i].effect_id = effect;
       NuStrNCpy(part_emits[i].name, part_types[effect].name, 16);
       PARTStartOffset(i, 0.0f);
@@ -1291,16 +1296,16 @@ void FUN_00585e20(char page) {
   if (edpart_page_stop[pg] != 0) {
     edpart_page_stop[pg] = 0;
   }
-  char *p = (char *)part_types;
-  while ((i32)p < (i32)&part_types[128]) {
-    if (p[0xb2] == page && p[0] != 0) {
-      p[0] = 0;
-      *(i16 *)(p + 0x90) = -1;
+  PARTTYPE_s *p = part_types;
+  while ((i32)(char *)p < (i32)&part_types[128]) {
+    if (p->page == page && p->name[0] != 0) {
+      p->name[0] = 0;
+      p->effect_ids[0] = -1;
       g_unk00a37410--;
     }
-    p += 0x198;
+    p++;
   }
-  char *s = (char *)&part_emits[0].effect_id;
+  char *s = (char *)&part_emits->effect_id;
   while ((i32)s < (i32)&part_emits[40].effect_id) {
     if (s[0x26] == page && *(i32 *)s != -1) {
       *(i32 *)s = -1;
@@ -1319,18 +1324,18 @@ void FUN_00585e20(char page) {
 }
 
 void FUN_00585ee0(i32 index, f32 scale) {
-  char *p = (char *)&part_types[index];
-  *(f32 *)(p + 0xb4) *= scale;
-  *(f32 *)(p + 0xb8) *= scale;
-  *(f32 *)(p + 0xc4) *= scale;
-  *(f32 *)(p + 0xc8) *= scale;
-  *(f32 *)(p + 0xd4) *= scale;
-  *(f32 *)(p + 0xd8) *= scale;
-  *(f32 *)(p + 0xdc) *= scale;
-  *(f32 *)(p + 0xe0) *= scale;
-  *(f32 *)(p + 0xe4) *= scale;
-  *(f32 *)(p + 0xe8) *= scale;
-  *(f32 *)(p + 0x15c) *= scale;
+  PARTTYPE_s *p = &part_types[index];
+  p->particle_scale *= scale;
+  p->effect_scale *= scale;
+  p->speed *= scale;
+  p->gravity *= scale;
+  p->position_random.x *= scale;
+  p->position_random.y *= scale;
+  p->position_random.z *= scale;
+  p->velocity_random.x *= scale;
+  p->velocity_random.y *= scale;
+  p->velocity_random.z *= scale;
+  p->maximum_distance *= scale;
 }
 
 struct AddPartLightData {
@@ -1348,7 +1353,7 @@ i32 rtlDynamicAllocTemplate(char *set, i32 user_id);
 extern "C" struct numtx_s vumtx_identity;
 
 static __declspec(noinline) void FUN_00585f90(f32 *dst) {
-  NuMtxCopyInline(dst, ((f32 *)&vumtx_identity));
+  NuMtxCopyInline(dst, (&vumtx_identity.m00));
 }
 
 // from saga-pc gameapi/objectsall.cpp
@@ -1373,9 +1378,8 @@ PART_s *AddPart(AddPartParams *parameters) {
     return NULL;
   }
   scanned = 0;
-  while ((((PartX *)Part)[g_unk0095e14c].active & PART_IN_USE) != 0 &&
-         (((PartX *)Part)[g_unk0095e14c].flags & 0x200) != 0 &&
-         scanned < MAXPARTS) {
+  while ((Part[g_unk0095e14c].flags148 & PART_IN_USE) != 0 &&
+         (Part[g_unk0095e14c].flags10c & 0x200) != 0 && scanned < MAXPARTS) {
     if (++g_unk0095e14c == MAXPARTS) {
       g_unk0095e14c = 0;
     }
@@ -1384,7 +1388,7 @@ PART_s *AddPart(AddPartParams *parameters) {
   if (scanned == MAXPARTS) {
     return NULL;
   }
-  part = &((PartX *)Part)[g_unk0095e14c];
+  part = (PartX *)&Part[g_unk0095e14c].transform.m00;
   if ((part->active & PART_IN_USE) != 0) {
     if (part->destroy_fn != NULL) {
       part->destroy_fn((PART_s *)part);
@@ -1480,10 +1484,10 @@ PART_s *AddPart(AddPartParams *parameters) {
   part->spin_rates[3] = 0;
   part->spin_rates[4] = 0;
   if ((part->flags & 0x80) != 0) {
-    PartRandomizeSeedsUnk((char *)part);
+    PartRandomizeSeedsUnk((PART_s *)part);
   }
   if ((part->flags & 0x100000) != 0) {
-    FUN_00584270((char *)part);
+    FUN_00584270((PART_s *)part);
   }
   if (parameters->effect_id_5c != -1) {
     i32 effect;
@@ -1553,7 +1557,7 @@ void FUN_005867a0(void) {
       if (partglobaltime > part_types[idx].last_used_time + 5.0) {
         if (part_types[idx].scale != 1.0f) {
           i32 used = part_emits_used;
-          char *s = (char *)&part_emits[0].effect_id;
+          char *s = (char *)&part_emits->effect_id;
           while ((i32)s < (i32)&part_emits[40].effect_id) {
             i32 e = *(i32 *)s;
             if (e == idx && e != -1) {
@@ -2041,7 +2045,7 @@ void UpdateParts(f32 time) {
     if ((part->active & PART_IN_USE) == 0) {
       continue;
     }
-    NuMtxCopyInline((f32 *)&part->previous_transform, (f32 *)&part->transform);
+    NuMtxCopyInline(&part->previous_transform.m00, (f32 *)&part->transform);
     part->scale_time += time;
     if (!part->stopped) {
       f32 movement_time = time;
@@ -2075,10 +2079,10 @@ void UpdateParts(f32 time) {
               FullReflect(&part->impact_normal, &part->velocity,
                           &part->velocity);
               if ((part->flags & 0x80) != 0) {
-                PartRandomizeSeedsUnk((char *)part);
+                PartRandomizeSeedsUnk((PART_s *)part);
               }
               if ((part->flags & 0x100000) != 0) {
-                FUN_00584270((char *)part);
+                FUN_00584270((PART_s *)part);
               }
               part->velocity.x *= part->bounce;
               part->velocity.z *= part->bounce;
@@ -2104,7 +2108,7 @@ void UpdateParts(f32 time) {
             if (part->impact_effect != -1) {
               NUMTX mtx;
               i32 key = -1;
-              NuMtxCopyInline((f32 *)&mtx, (f32 *)&vumtx_identity);
+              NuMtxCopyInline(&mtx.m00, &vumtx_identity.m00);
               NuMtxAlignY(&mtx, &part->impact_normal);
               AddScaledFiniteShotDebrisEffect(&key, part->impact_effect,
                                               &part->impact_position, NULL,
@@ -2216,7 +2220,7 @@ void UpdateParts(f32 time) {
       }
       if ((part->flags & 0x80) != 0) {
         for (axis = 0; axis < 2; ++axis) {
-          angle = (i32)((f32)part->spin_rates[3 + axis] * time);
+          angle = (i32)((f32)part->spin_rates[axis + 3] * time);
           switch (part->rotation_axes[axis]) {
           case 1:
             NuMtxPreRotateX(&part->transform, angle);
@@ -2250,7 +2254,7 @@ void UpdateParts(f32 time) {
         direction.x = -part->velocity.x;
         direction.y = -part->velocity.y;
         direction.z = -part->velocity.z;
-        NuMtxCopyInline((f32 *)&mtx, (f32 *)&vumtx_identity);
+        NuMtxCopyInline(&mtx.m00, &vumtx_identity.m00);
         NuMtxLookAtZ(&mtx, &direction);
         NuMemCpy(&part->transform, &mtx, 0x30);
       }
@@ -2274,7 +2278,7 @@ void UpdateParts(f32 time) {
     if ((part->flags & 0x20000) != 0 && part->debris_handle != NULL) {
       NUMTX mtx;
       NUVEC velocity = part->velocity;
-      NuMtxCopyInline((f32 *)&mtx, (f32 *)&vumtx_identity);
+      NuMtxCopyInline(&mtx.m00, &vumtx_identity.m00);
       velocity.x = -velocity.x;
       velocity.y = -velocity.y;
       velocity.z = -velocity.z;
@@ -2353,7 +2357,7 @@ void DrawParts(i32 keep_offscreen) {
     part->active &= ~PART_STATE_DRAWN;
     matrix = &part->transform;
     if (part->particle_scale != 1.0f) {
-      NuMtxCopyInline((f32 *)&scaled, (f32 *)matrix);
+      NuMtxCopyInline(&scaled.m00, (f32 *)matrix);
       matrix = &scaled;
       scale.z = part->particle_scale;
       scale.x = scale.y = scale.z;

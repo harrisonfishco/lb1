@@ -12,6 +12,7 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "worldinfo_type_unk.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -41,12 +42,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 typedef struct GIZMOSYS_s GIZMOSYS;
 typedef struct nugscn_s NUGSCN;
 
-typedef struct RADIOWORLD_s {
-  u8 pad0[0x140];
-  NUGSCN *current_gscn; // 0x140
-  u8 pad144[0x2b0c - 0x144];
-  GIZMOSYS *gizmo_sys; // 0x2b0c
-} RADIOWORLD;
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 extern i32 blowup_gizmotype_id;
@@ -141,14 +136,14 @@ void PlayRadio(char *special_name, char *blowup_name, i32 play) {
     return;
   found:
     if (blowup_name != NULL) {
-      GIZMO *gizmo = GizmoFindByName(((RADIOWORLD *)WORLD)->gizmo_sys,
-                                     blowup_gizmotype_id, blowup_name);
+      GIZMO *gizmo =
+          GizmoFindByName(WORLD->gizmo_sys, blowup_gizmotype_id, blowup_name);
       if (gizmo == NULL)
         return;
       radio->blowup = (RADIOBLOWUP *)gizmo->object;
     } else if (special_name == NULL ||
-               NuSpecialFind(((RADIOWORLD *)WORLD)->current_gscn,
-                             &radio->special, special_name, 1) == 0) {
+               NuSpecialFind(WORLD->current_gscn, &radio->special, special_name,
+                             1) == 0) {
       return;
     }
     radio->time = g_unk00943b04;

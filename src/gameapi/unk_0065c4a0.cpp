@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "anim_unk.h"
+#include "charactermodel_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
@@ -36,21 +37,21 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 extern i32 g_unk00960574;
 
-i32 Unk_0065c4c0(char *obj) {
-  char *p = *(char **)(obj + 0x1144);
+i32 Unk_0065c4c0(GameObject_s *obj) {
+  char *p = (char *)obj->p1144;
   if (p != 0 && (*(u8 *)(p + 0x14) & 0x10) != 0) {
     return 1;
   }
-  char *a = *(char **)(*(char **)(obj + 0x54) + 0x24);
-  if ((*(u32 *)(a + 0x148) & 0x40000000) != 0) {
+  GAMECHARACTERDATA_s *a = obj->p54->game_character;
+  if ((a->flags148 & 0x40000000) != 0) {
     return 1;
   }
-  return (*(u8 *)(a + 0x144) >> 4) & 1;
+  return (a->b144 >> 4) & 1;
 }
 
-i32 Unk_0065c500(char *obj) {
-  if (g_unk00960574 != -1 && *(signed char *)(obj + 0x9db) == g_unk00960574 &&
-      *(char *)(obj + 0x9d9) == 0) {
+i32 Unk_0065c500(GameObject_s *obj) {
+  if (g_unk00960574 != -1 && obj->character_context == g_unk00960574 &&
+      obj->context_phase == 0) {
     return 1;
   }
   return 0;
@@ -75,8 +76,7 @@ void FUN_0065c530(Obj0065c530 *obj) {
 }
 
 extern f32 FRAMETIME;
-struct Obj631c70;
-void FUN_00631c70(Obj631c70 *obj);
+void FUN_00631c70(GameObject_s *obj);
 struct Obj0065c570 {
   char pad0[0x988];
   f32 f988;
@@ -90,15 +90,15 @@ void Obj0065c570::Tick() {
   f988 = t;
   if (t <= 0.0f) {
     b9d9 = 0;
-    FUN_00631c70((Obj631c70 *)this);
+    FUN_00631c70((GameObject_s *)this);
   }
 }
 
 f32 Unk_0065c5b0(struct GameObject_s *object) {
-  char *obj = (char *)object;
-  char *a = *(char **)(obj + 0x54);
-  if ((*(u32 *)(a + 4) & 0x2000) == 0 &&
-      (*(u32 *)(*(char **)(a + 0x24) + 0x148) & 0x10000000) == 0)
+  GameObject_s *obj = object;
+  CHARACTERDATA *a = obj->p54;
+  if ((a->model_flags & 0x2000) == 0 &&
+      (a->game_character->flags148 & 0x10000000) == 0)
     return g_unk009677fc;
   return g_unk00967800;
 }
@@ -156,18 +156,17 @@ struct Obj65c720 {
   Obj65c720Aux *p112c;
 };
 
-static f32 Unk_0065c6a0(char *obj) {
+static f32 Unk_0065c6a0(GameObject_s *obj) {
   f32 s;
   f32 t;
-  char *a = *(char **)(obj + 0x54);
-  if ((*(u32 *)(a + 4) & 0x2000) == 0 &&
-      (*(u32 *)(*(char **)(a + 0x24) + 0x148) & 0x10000000) == 0)
+  CHARACTERDATA *a = obj->p54;
+  if ((a->model_flags & 0x2000) == 0 &&
+      (a->game_character->flags148 & 0x10000000) == 0)
     s = g_unk009677fc;
   else
     s = g_unk00967800;
-  t = *(f32 *)(obj + 0x220) -
-      (*(f32 *)(obj + 0x188) - *(f32 *)(obj + 0x17c)) * s;
-  t = t - (*(f32 *)(obj + 0x21c) + (f64)0.05f);
+  t = obj->water_height - (obj->collision_max.y - obj->collision_min.y) * s;
+  t = t - (obj->f21c + (f64)0.05f);
   if (t > 1.0f)
     t = 1.0f;
   return t;
@@ -223,9 +222,6 @@ i32 FUN_0065c880(char *obj) {
   return 0;
 }
 
-struct Pad0065c900 {
-  int x;
-};
 struct nupad_s;
 void NewRumble(nupad_s *pad, f32 strength, i32 b);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 b);
@@ -238,15 +234,11 @@ void FUN_0065c900(GameObject_s *o) {
     if (v > 1.0f) {
       v = 1.0f;
     }
-    NewRumble((nupad_s *)(o->p112c->pad), v, 0);
-    NewBuzzFrames((nupad_s *)(o->p112c->pad), 1, 0);
+    NewRumble((nupad_s *)((struct nupad_s *)o->p112c->bound_pad), v, 0);
+    NewBuzzFrames((nupad_s *)((struct nupad_s *)o->p112c->bound_pad), 1, 0);
   }
 }
 
-struct Model0065c990 {
-  char pad0[0xc];
-  void **anims; // 0x0c
-};
 struct Obj0065c990 {
   char pad0[8];
   char packet[0x50 - 8];    // 0x08
@@ -258,8 +250,7 @@ struct Obj0065c990 {
 extern i16 g_unk00961ac4;
 
 i32 Unk_0065c990(Obj0065c990 *o) {
-  if (g_unk00961ac4 != -1 &&
-      ((Model0065c990 *)o->model)->anims[g_unk00961ac4] != 0) {
+  if (g_unk00961ac4 != -1 && o->model->animations[g_unk00961ac4] != 0) {
     f32 *time = AnimPlaying((ANIMPACKET_s *)o->packet, g_unk00961ac4, 1, 1);
     if (time != 0) {
       f32 start = AnimListFrame(o->model, o->anim, 0);
@@ -285,22 +276,6 @@ i32 Unk0065ca80(char *obj, f32 *out) {
   return 1;
 }
 
-struct AnimInfo0065cc10 {
-  char pad0[0xb0];
-  f32 speed;
-};
-
-struct AnimSet0065cc10 {
-  char pad0[0x24];
-  AnimInfo0065cc10 *info;
-};
-
-struct Obj0065cc10 {
-  char pad0[0x50];
-  void *model;
-  AnimSet0065cc10 *anims;
-};
-
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 
 struct TERRSURFACE_s;
@@ -309,23 +284,21 @@ extern nuvec_s v000;
 struct GameObject_s;
 
 i32 FUN_0065cad0(struct GameObject_s *object) {
-  char *obj = (char *)object;
+  GameObject_s *obj = object;
   nuvec_s v;
-  if ((*(u8 *)(obj + 0x1fc) & 0x80) != 0 && g_unk00960574 != -1 &&
-      *(signed char *)(obj + 0x9db) == g_unk00960574) {
-    if (*(signed char *)(obj + 0x24f) >= 0) {
-      if (*(signed char *)(obj + 0x24f) < 0x11 &&
-          (LayerTypes[*(signed char *)(obj + 0x24f)].flags & 8) != 0) {
+  if ((obj->b1fc & 0x80) != 0 && g_unk00960574 != -1 &&
+      obj->character_context == g_unk00960574) {
+    if (obj->ground_layer >= 0) {
+      if (obj->ground_layer < 0x11 &&
+          (LayerTypes[obj->ground_layer].flags & 8) != 0) {
         v = v000;
-        if (g_unk00967808 != 0 && g_unk00967808(obj, &v) != 0) {
+        if (g_unk00967808 != 0 && g_unk00967808((char *)obj, &v) != 0) {
           u16 a = (u16)NuAtan2D(v.x, v.z);
           f32 d = NuFsqrt(v.x * v.x + v.z * v.z);
-          *(f32 *)(obj + 0x1440) +=
-              NuSinApprox(a) * d *
-              *(f32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0xb0);
-          *(f32 *)(obj + 0x1448) +=
-              NuCosApprox(a) * d *
-              *(f32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0xb0);
+          obj->target_velocity.x +=
+              NuSinApprox(a) * d * obj->p54->game_character->run_speed;
+          obj->target_velocity.z +=
+              NuCosApprox(a) * d * obj->p54->game_character->run_speed;
           return 1;
         }
       }
@@ -334,12 +307,12 @@ i32 FUN_0065cad0(struct GameObject_s *object) {
   return 0;
 }
 
-f32 Obj_GetAnimSpeed(Obj0065cc10 *obj) {
-  f32 speed = AnimSpeedZ((CHARACTERMODEL_s *)obj->model, g_anim0065cc10);
+f32 Obj_GetAnimSpeed(GameObject_s *obj) {
+  f32 speed = AnimSpeedZ(obj->p50, g_anim0065cc10);
   if (!(speed <= 0.0f)) {
     return speed;
   }
-  return (f32)(obj->anims->info->speed * 0.6666666865348816);
+  return (f32)(obj->p54->game_character->run_speed * 0.6666666865348816);
 }
 extern i32 g_unk00aca588;
 extern i32 g_unk00960488;
@@ -367,12 +340,12 @@ f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 w);
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
-void FUN_005cf760(char *obj, i32 type, i32 sfx);
+void FUN_005cf760(GameObject_s *obj, i32 type, i32 sfx);
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void FastWeaponIn(GameObject_s *object, i32 force_sound);
 nuvec_s *FUN_0063a750(struct Unk63a750Obj *attacker,
                       struct Unk63a750Obj *target, f32 unused, f32 gap);
-void FUN_00439bf0(struct SplashObjView *obj, nuvec_s *pos, i32 flag);
+void FUN_00439bf0(GameObject_s *obj, nuvec_s *pos, i32 flag);
 void FUN_004c6fa0(GameObject_s *obj_, i32 arg);
 struct Opp0065cc60 {
   u32 a, b, c, d;
@@ -381,27 +354,21 @@ struct CONTEXTOPPONENT_s;
 void SelectOpponent(GameObject_s *obj, f32 range, f32 angle, i32 a, i32 b,
                     CONTEXTOPPONENT_s *out, u32 flags);
 
-#define O65_DEBRIS(type)                                                       \
-  AddGameDebrisXYZ(*(APIDEBRISSYS_s **)(((char *)WORLD) + 0x138), type,        \
-                   *(f32 *)(o + 0x80), *(f32 *)(o + 0x220),                    \
-                   *(f32 *)(o + 0x88))
-
 // Per w climb/ledge-grab update for a character (the ledge-hang state is
 // context g_unk00960574).
-void FUN_0065cc60(char *o) {
+void FUN_0065cc60(GameObject_s *o) {
   f32 hi, span, k8, kc, k18;
   i32 hang, step;
   i32 who;
   if (g_unk00ad1db4 != 0 || g_unk00960574 == -1)
     return;
-  hi = (*(f32 *)(o + 0x1524) * *(f32 *)(o + 0xa8)) + *(f32 *)(o + 0x60);
+  hi = (o->bottom1524 * o->scale) + o->position.y;
   {
-    f32 lo = *(f32 *)(o + 0x1528) * *(f32 *)(o + 0xa8) + *(f32 *)(o + 0x60);
+    f32 lo = o->top1528 * o->scale + o->position.y;
     span = lo - hi;
   }
-  if ((*(u32 *)(*(char **)(o + 0x54) + 4) & 0x2000) == 0 &&
-      (*(u32 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x148) &
-       0x10000000) == 0) {
+  if ((o->p54->model_flags & 0x2000) == 0 &&
+      (o->p54->game_character->flags148 & 0x10000000) == 0) {
     k8 = 0.25f;
     k18 = 0.875f;
     kc = 0.625f;
@@ -410,244 +377,244 @@ void FUN_0065cc60(char *o) {
     k18 = 0.9f;
     kc = 0.5f;
   }
-  step = ((*(u32 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x13c) &
-           0x4000000) != 0 ||
-          (*(u32 *)(*(char **)(o + 0x54) + 4) & 0x2000) != 0)
+  step = ((o->p54->game_character->flags13c & 0x4000000) != 0 ||
+          (o->p54->model_flags & 0x2000) != 0)
              ? 1
              : 0;
-  hang = (*(i8 *)(o + 0x24f) >= 0 && *(i8 *)(o + 0x24f) < 0x11 &&
-          (LayerTypes[*(i8 *)(o + 0x24f)].flags & 8) != 0)
+  hang = (o->ground_layer >= 0 && o->ground_layer < 0x11 &&
+          (LayerTypes[o->ground_layer].flags & 8) != 0)
              ? 1
              : 0;
-  if ((hang || *(i8 *)(o + 0x24f) == 6) && *(f32 *)(o + 0x220) > hi &&
-      hi - (*(f32 *)(o + 0x60) - *(f32 *)(o + 0x90)) >= *(f32 *)(o + 0x220)) {
-    if (*(f32 *)(o + 0x6c) < -1.0f) {
-      O65_DEBRIS(hang ? g_unk009665f0 : g_unk009665f8);
+  if ((hang || o->ground_layer == 6) && o->water_height > hi &&
+      hi - (o->position.y - o->start_position.y) >= o->water_height) {
+    if (o->velocity.y < -1.0f) {
+      AddGameDebrisXYZ(*(APIDEBRISSYS_s **)(((char *)WORLD) + 0x138),
+                       hang ? g_unk009665f0 : g_unk009665f8,
+                       o->collision_position.x, o->water_height,
+                       o->collision_position.z);
     }
-    FUN_0065c900((GameObject_s *)o);
+    FUN_0065c900(o);
   }
-  who = *(i8 *)(o + 0x9db);
+  who = o->character_context;
   if (who == g_unk00960574) {
     f32 t;
-    *(f32 *)(o + 0x127c) = 0.0f;
-    t = *(f32 *)(o + 0x98c) + FRAMETIME;
-    *(f32 *)(o + 0x98c) = t;
-    if (*(i8 *)(o + 0x24f) == 6 && !step) {
-      *(u8 *)(o + 0x9db) = 0xff;
-    } else if (!hang && *(i8 *)(o + 0x24f) != 6) {
-      *(u8 *)(o + 0x9db) = 0xff;
+    o->f127c = 0.0f;
+    t = o->context_timer + FRAMETIME;
+    o->context_timer = t;
+    if (o->ground_layer == 6 && !step) {
+      *(u8 *)&o->character_context = 0xff;
+    } else if (!hang && o->ground_layer != 6) {
+      *(u8 *)&o->character_context = 0xff;
     } else {
-      char *def = *(char **)(o + 0x54);
-      if ((*(u32 *)(def + 4) & 0x2000) == 0 && t >= 0.6f &&
-          (*(u32 *)(*(char **)(def + 0x24) + 0x144) & 0x2000) == 0 &&
-          (*(u32 *)(*(char **)(o + 0x112c) + 8) & g_unk0095f728) != 0 &&
-          hi + k18 * span > *(f32 *)(o + 0x220)) {
+      CHARACTERDATA *def = o->p54;
+      if ((def->model_flags & 0x2000) == 0 && t >= 0.6f &&
+          (def->game_character->flags144 & 0x2000) == 0 &&
+          (o->p112c->buttons_pressed & g_unk0095f728) != 0 &&
+          hi + k18 * span > o->water_height) {
         FUN_005cf760(o, 0, 0x62);
         if (g_unk00ad1dbc > 0.0f)
-          *(f32 *)(o + 0x6c) = g_unk00ad1dbc;
-        *(u32 *)(o + 0x1310) |= 0x8000;
-        O65_DEBRIS(hang ? g_unk009665f0 : g_unk009665f8);
-        FUN_00439bf0((struct SplashObjView *)o, (nuvec_s *)(o + 0x80), 1);
-        if (g_unk00ad1dc0 != 0 && g_unk00ad1dc0(o) != 0)
-          *(u32 *)(o + 0x9e4) |= 0x40000;
+          o->velocity.y = g_unk00ad1dbc;
+        o->flags1310 |= 0x8000;
+        AddGameDebrisXYZ(*(APIDEBRISSYS_s **)(((char *)WORLD) + 0x138),
+                         hang ? g_unk009665f0 : g_unk009665f8,
+                         o->collision_position.x, o->water_height,
+                         o->collision_position.z);
+        FUN_00439bf0(o, &o->collision_position, 1);
+        if (g_unk00ad1dc0 != 0 && g_unk00ad1dc0((char *)o) != 0)
+          o->context_variant_flags |= 0x40000;
       } else {
-        if (*(u8 *)(o + 0x24d) != 0 && hi + kc * span > *(f32 *)(o + 0x220)) {
+        if (o->ground_flags != 0 && hi + kc * span > o->water_height) {
           if (((Obj0065c5e0 *)o)->Check() == 0) {
-            char *c2 = *(char **)(def + 0x24);
-            if ((*(u32 *)(c2 + 0x148) & 0x2000000) == 0 &&
-                (*(u32 *)(c2 + 0x14c) & 0x2000) == 0) {
-              *(u8 *)(o + 0x9db) = 0xff;
+            GAMECHARACTERDATA_s *c2 = def->game_character;
+            if ((c2->flags148 & 0x2000000) == 0 &&
+                (c2->flags14c & 0x2000) == 0) {
+              *(u8 *)&o->character_context = 0xff;
             } else {
-              *(u8 *)(o + 0x24d) = 0;
-              *(f32 *)(o + 0x6c) = -1.0f;
+              o->ground_flags = 0;
+              o->velocity.y = -1.0f;
             }
           }
-        } else if (hi + k8 * span > *(f32 *)(o + 0x220)) {
-          char *c2 = *(char **)(def + 0x24);
-          if ((*(u32 *)(c2 + 0x148) & 0x2000000) == 0 &&
-              (*(u32 *)(c2 + 0x14c) & 0x2000) == 0) {
-            *(u8 *)(o + 0x9db) = 0xff;
-            O65_DEBRIS(hang ? g_unk009665f0 : g_unk009665f8);
+        } else if (hi + k8 * span > o->water_height) {
+          GAMECHARACTERDATA_s *c2 = def->game_character;
+          if ((c2->flags148 & 0x2000000) == 0 && (c2->flags14c & 0x2000) == 0) {
+            *(u8 *)&o->character_context = 0xff;
+            AddGameDebrisXYZ(*(APIDEBRISSYS_s **)(((char *)WORLD) + 0x138),
+                             hang ? g_unk009665f0 : g_unk009665f8,
+                             o->collision_position.x, o->water_height,
+                             o->collision_position.z);
           }
         }
       }
     }
-    if (*(u8 *)(o + 0x9db) == 0xff) {
-      FUN_0065c900((GameObject_s *)o);
+    if ((u8)o->character_context == 0xff) {
+      FUN_0065c900(o);
       return;
     }
-    if (*(i8 *)(o + 0x9db) != g_unk00960574)
+    if (o->character_context != g_unk00960574)
       return;
     {
       f32 w;
-      u8 st = *(u8 *)(o + 0x9d9);
+      u8 st = o->context_phase;
       if (st == 2) {
         ((Obj0065c570 *)o)->Tick();
       } else if (st == 1) {
         f32 *p;
-        *(f32 *)(o + 0x964) = 0.0f;
-        p = AnimPlaying((ANIMPACKET_s *)(o + 8), *(i16 *)(o + 0x9d0), 1, 0);
+        o->v964.x = 0.0f;
+        p = AnimPlaying((ANIMPACKET_s *)&o->anim_time, o->context_animation, 1,
+                        0);
         if (p != 0) {
           i32 done = 0;
-          w = AnimListFrame(*(CHARACTERMODEL_s **)(o + 0x50),
-                            *(i16 *)(o + 0x9d0), 0);
-          u32 flags = *(u32 *)(o + 0x9e4);
+          w = AnimListFrame(o->p50, o->context_animation, 0);
+          u32 flags = o->context_variant_flags;
           u32 bit6 = (flags >> 6) & 1;
           f32 t2;
           if (bit6 == 0 && w >= 1.0f && *p >= w)
             done = 1;
-          t2 = *(f32 *)(o + 0x978) - FRAMETIME;
-          *(f32 *)(o + 0x978) = t2;
+          t2 = o->attach_offset.z - FRAMETIME;
+          o->attach_offset.z = t2;
           if (t2 <= 0.0f) {
-            *(u8 *)(o + 0x9d9) = 0;
+            o->context_phase = 0;
             if (bit6 == 0)
               done = 1;
           }
           if (done) {
-            *(u32 *)(o + 0x9e4) = flags | 0x40;
+            o->context_variant_flags = flags | 0x40;
             FUN_0063a750((struct Unk63a750Obj *)o,
-                         (struct Unk63a750Obj *)(*(void **)(o + 0x9a8)), 0.5f,
-                         0.5f);
+                         (struct Unk63a750Obj *)o->force_target, 0.5f, 0.5f);
           }
         }
       } else {
-        if ((*(u32 *)(*(char **)(o + 0x112c) + 8) & g_unk0095f72c) != 0 &&
-            *(f32 *)(o + 0x968) == 0.0f && st == 0 && g_unk00961a9c != -1 &&
-            (*(i32 **)(*(char **)(o + 0x50) + 0xc))[g_unk00961a9c] != 0 &&
-            AnimPlaying((ANIMPACKET_s *)(o + 8), g_unk00961a9c, 1, 1) == 0) {
+        if ((o->p112c->buttons_pressed & g_unk0095f72c) != 0 &&
+            o->v964.y == 0.0f && st == 0 && g_unk00961a9c != -1 &&
+            ((i32 *)o->p50->animations)[g_unk00961a9c] != 0 &&
+            AnimPlaying((ANIMPACKET_s *)&o->anim_time, g_unk00961a9c, 1, 1) ==
+                0) {
           Opp0065cc60 opp;
-          *(f32 *)(o + 0x964) = 0.0f;
-          *(u8 *)(o + 0x9d9) = 1;
-          *(i16 *)(o + 0x9d0) = g_unk00961a9c;
-          *(u32 *)(o + 0x9e4) &= 0xffffffbf;
-          *(f32 *)(o + 0x978) = AnimDuration(
-              *(i16 *)(o + 0x15b0), *(i16 *)(o + 0x9d0), 0.0f, 0.0f, 1);
-          SelectOpponent((GameObject_s *)o, 2.0f, 0.75f, 1, 0,
-                         (CONTEXTOPPONENT_s *)&opp, 3);
-          *(u32 *)(o + 0x9a8) = opp.a;
-          *(u32 *)(o + 0x9ac) = opp.b;
-          *(u32 *)(o + 0x9b0) = opp.c;
-        } else if (*(f32 *)(o + 0x964) > 0.0f) {
+          o->v964.x = 0.0f;
+          o->context_phase = 1;
+          o->context_animation = g_unk00961a9c;
+          o->context_variant_flags &= 0xffffffbf;
+          o->attach_offset.z = AnimDuration(
+              o->character_id, o->context_animation, 0.0f, 0.0f, 1);
+          SelectOpponent(o, 2.0f, 0.75f, 1, 0, (CONTEXTOPPONENT_s *)&opp, 3);
+          o->force_target = (GameObject_s *)opp.a;
+          o->blowup_target = (GIZMOBLOWUP_s *)opp.b;
+          o->p9b0 = (void *)opp.c;
+        } else if (o->v964.x > 0.0f) {
           f32 v;
           u32 b26;
-          if ((*(u32 *)(*(char **)(o + 0x112c) + 8) & g_unk0095f728) != 0)
-            *(u32 *)(o + 0x1418) |= 0x4000000;
+          if ((o->p112c->buttons_pressed & g_unk0095f728) != 0)
+            o->flags1418 |= 0x4000000;
           v = Unk_0065c6a0(o);
-          if (v < *(f32 *)(o + 0x1e0) * 0.75) {
-            *(f32 *)(o + 0x964) = 0.0f;
+          if (v < o->height * 0.75) {
+            o->v964.x = 0.0f;
           } else {
-            if (*(f32 *)(o + 0x964) > 2.5f)
-              w = 1.0f - (*(f32 *)(o + 0x964) - 2.5) * 2.0;
-            else if (*(f32 *)(o + 0x964) > 0.5f)
+            if (o->v964.x > 2.5f)
+              w = 1.0f - (o->v964.x - 2.5) * 2.0;
+            else if (o->v964.x > 0.5f)
               w = 1.0f;
             else
-              w = *(f32 *)(o + 0x964) * 2.0;
-            b26 = (*(u32 *)(o + 0x1418) >> 26) & 1;
-            *(f32 *)(o + 0x968) = v * w;
-            if (b26 && *(f32 *)(o + 0x964) * 2.0 > w)
-              *(f32 *)(o + 0x964) = 0.5f;
-            if ((*(u32 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x144) &
-                 0x10) == 0 ||
-                *(f32 *)(o + 0x964) * 2.0 > w || b26)
-              *(f32 *)(o + 0x964) = *(f32 *)(o + 0x964) - FRAMETIME;
+              w = o->v964.x * 2.0;
+            b26 = (o->flags1418 >> 26) & 1;
+            o->v964.y = v * w;
+            if (b26 && o->v964.x * 2.0 > w)
+              o->v964.x = 0.5f;
+            if ((o->p54->game_character->flags144 & 0x10) == 0 ||
+                o->v964.x * 2.0 > w || b26)
+              o->v964.x = o->v964.x - FRAMETIME;
           }
         } else {
-          if ((*(u8 *)(o + 0x9d9) == 0 &&
-               (*(u32 *)(*(char **)(o + 0x112c) + 8) & g_unk0095f730) != 0 &&
-               (*(u32 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x148) &
-                0x40000000) != 0 &&
+          if ((o->context_phase == 0 &&
+               (o->p112c->buttons_pressed & g_unk0095f730) != 0 &&
+               (o->p54->game_character->flags148 & 0x40000000) != 0 &&
                Unk_0065c4c0(o) == 0 && g_unk00ad1db8 != 0) ||
-              ((*(u32 *)(*(char **)(o + 0x112c) + 8) & g_unk0095f728) != 0 &&
-               (*(u8 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x144) &
-                0x10) != 0)) {
-            if (((*(u32 *)(*(char **)(o + 0x54) + 4) & 0x40002010) == 0 &&
-                 (*(u32 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x13c) &
-                  0x800) == 0) ||
-                (*(u8 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x144) &
-                 0x10) != 0) {
+              ((o->p112c->buttons_pressed & g_unk0095f728) != 0 &&
+               (o->p54->game_character->b144 & 0x10) != 0)) {
+            if (((o->p54->model_flags & 0x40002010) == 0 &&
+                 (o->p54->game_character->flags13c & 0x800) == 0) ||
+                (o->p54->game_character->b144 & 0x10) != 0) {
               f32 v = Unk_0065c6a0(o);
-              *(f32 *)(o + 0x968) = v;
-              if ((*(u32 *)(*(char **)(o + 0x112c) + 8) & g_unk0095f728) != 0)
-                *(u32 *)(o + 0x1418) &= 0xfbffffff;
-              if (v > *(f32 *)(o + 0x1e0)) {
-                *(f32 *)(o + 0x964) = 3.0f;
-                if ((*(u8 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x144) &
-                     0x10) != 0)
-                  GameAudio_PlaySfx(0xbd, (nuvec_s *)(o + 0x80), 0, 0);
+              o->v964.y = v;
+              if ((o->p112c->buttons_pressed & g_unk0095f728) != 0)
+                o->flags1418 &= 0xfbffffff;
+              if (v > o->height) {
+                o->v964.x = 3.0f;
+                if ((o->p54->game_character->b144 & 0x10) != 0)
+                  GameAudio_PlaySfx(0xbd, &o->collision_position, 0, 0);
               }
             }
           }
         }
       }
     }
-    if (*(u8 *)(o + 0x9d9) != 1)
+    if (o->context_phase != 1)
       FUN_0065c720((Obj65c720 *)o);
-    if (*(f32 *)(o + 0x964) <= 0.0f)
-      *(f32 *)(o + 0x968) = 0.0f;
+    if (o->v964.x <= 0.0f)
+      o->v964.y = 0.0f;
     return;
   }
-  if (*(u8 *)(o + 0x257) == 0 &&
-      (g_unk00960488 == -1 || who != g_unk00960488) &&
-      (hang || (*(i8 *)(o + 0x24f) == 6 && step)) &&
-      hi + k8 * span < *(f32 *)(o + 0x220) &&
-      ((Obj0065c5e0 *)o)->Check() != 0 &&
-      !(*(u8 *)(o + 0x24d) != 0 && hi + kc * span > *(f32 *)(o + 0x220)) &&
-      !(g_unk0096049c != -1 && who == g_unk0096049c &&
-        *(f32 *)(o + 0x6c) > 0.0f) &&
+  if (o->b257 == 0 && (g_unk00960488 == -1 || who != g_unk00960488) &&
+      (hang || (o->ground_layer == 6 && step)) &&
+      hi + k8 * span < o->water_height && ((Obj0065c5e0 *)o)->Check() != 0 &&
+      !(o->ground_flags != 0 && hi + kc * span > o->water_height) &&
+      !(g_unk0096049c != -1 && who == g_unk0096049c && o->velocity.y > 0.0f) &&
       !(g_unk0096048c != -1 && who == g_unk0096048c) &&
       !(g_unk009604a0 != -1 && who == g_unk009604a0) &&
       !(g_unk00960494 != -1 && who == g_unk00960494 &&
-        *(f32 *)(o + 0x188) - 0.025 >= *(f32 *)(o + 0x220)) &&
+        o->collision_max.y - 0.025 >= o->water_height) &&
       !(g_unk009604c4 != -1 && who == g_unk009604c4)) {
-    *(f32 *)(o + 0x127c) += FRAMETIME;
+    o->f127c += FRAMETIME;
     if (Unk_0065c4c0(o) != 0 &&
         (g_unk00960578 == -1 ||
-         (who != g_unk00960578 && (*(u32 *)(o + 0x1418) & 0x4000) == 0)) &&
-        (*(u8 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x144) & 0x10) ==
-            0) {
-      if ((*(u32 *)(o + 0x1310) & 0x2000000) == 0)
-        FUN_0065c900((GameObject_s *)o);
-      if (g_unk0096049c != -1 && *(i8 *)(o + 0x9db) == g_unk0096049c)
-        *(u8 *)(o + 0x9db) = 0xff;
-      if (*(u8 *)(o + 0x9db) == 0xff && *(f32 *)(o + 0x127c) >= 0.3f &&
-          (*(u32 *)(*(char **)(o + 0x112c) + 4) & g_unk0095f728) != 0 &&
-          (*(u8 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x144) & 0x10) ==
-              0) {
-        *(f32 *)(o + 0x6c) =
-            SeekLinearF(*(f32 *)(o + 0x6c), 0.6f, (f32)(FRAMETIME * 3.0));
+         (who != g_unk00960578 && (o->flags1418 & 0x4000) == 0)) &&
+        (o->p54->game_character->b144 & 0x10) == 0) {
+      if ((o->flags1310 & 0x2000000) == 0)
+        FUN_0065c900(o);
+      if (g_unk0096049c != -1 && o->character_context == g_unk0096049c)
+        *(u8 *)&o->character_context = 0xff;
+      if ((u8)o->character_context == 0xff && o->f127c >= 0.3f &&
+          (o->p112c->buttons_held & g_unk0095f728) != 0 &&
+          (o->p54->game_character->b144 & 0x10) == 0) {
+        o->velocity.y =
+            SeekLinearF(o->velocity.y, 0.6f, (f32)(FRAMETIME * 3.0));
       }
-      GameAudio_PlaySfx(0xb2, (nuvec_s *)(o + 0x80), 0, 0);
+      GameAudio_PlaySfx(0xb2, &o->collision_position, 0, 0);
       return;
     }
-    Player_ClearContext((GameObject_s *)o, 0);
-    *(u8 *)(o + 0x9dc) = *(u8 *)(o + 0x9db);
-    *(u8 *)(o + 0x9db) = (u8)g_unk00960574;
-    *(f32 *)(o + 0x98c) = 0.0f;
-    *(f32 *)(o + 0x998) = 0.0f;
-    *(f32 *)(o + 0x964) = 0.0f;
-    *(f32 *)(o + 0x968) = 0.0f;
-    *(u8 *)(o + 0x9d9) = 0;
+    Player_ClearContext(o, 0);
+    o->b9dc = (u8)o->character_context;
+    o->character_context = (u8)g_unk00960574;
+    o->context_timer = 0.0f;
+    o->context_duration = 0.0f;
+    o->v964.x = 0.0f;
+    o->v964.y = 0.0f;
+    o->context_phase = 0;
     FUN_0065c720((Obj65c720 *)o);
-    FastWeaponIn((GameObject_s *)o, 0);
-    FUN_004c6fa0((GameObject_s *)o, 0);
+    FastWeaponIn(o, 0);
+    FUN_004c6fa0(o, 0);
     if (GameTimer.time_elapsed >= 0.1f) {
-      FUN_0065c900((GameObject_s *)o);
+      FUN_0065c900(o);
       if (g_unk00aca588 != 0) {
-        GameAudio_PlaySfx(0x61, (nuvec_s *)(o + 0x80), 0, 0);
-        O65_DEBRIS(g_unk009665f4);
+        GameAudio_PlaySfx(0x61, &o->collision_position, 0, 0);
+        AddGameDebrisXYZ(*(APIDEBRISSYS_s **)(((char *)WORLD) + 0x138),
+                         g_unk009665f4, o->collision_position.x,
+                         o->water_height, o->collision_position.z);
       }
     }
     return;
   }
-  *(f32 *)(o + 0x127c) = 0.0f;
-  if ((*(u32 *)(o + 0x1310) & 0x2000000) != 0 && Unk_0065c4c0(o) != 0 &&
+  o->f127c = 0.0f;
+  if ((o->flags1310 & 0x2000000) != 0 && Unk_0065c4c0(o) != 0 &&
       (g_unk009604c4 == -1 || who != g_unk009604c4)) {
     FUN_005cf760(o, 0, 0x62);
     if (g_unk00ad1dbc > 0.0f)
-      *(f32 *)(o + 0x6c) = g_unk00ad1dbc;
-    *(u32 *)(o + 0x1310) |= 0x8000;
-    if (hang || (*(i8 *)(o + 0x24f) == 6 && step)) {
-      O65_DEBRIS(hang ? g_unk009665f0 : g_unk009665f8);
+      o->velocity.y = g_unk00ad1dbc;
+    o->flags1310 |= 0x8000;
+    if (hang || (o->ground_layer == 6 && step)) {
+      AddGameDebrisXYZ(*(APIDEBRISSYS_s **)(((char *)WORLD) + 0x138),
+                       hang ? g_unk009665f0 : g_unk009665f8,
+                       o->collision_position.x, o->water_height,
+                       o->collision_position.z);
     }
   }
 }

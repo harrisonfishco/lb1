@@ -9,6 +9,7 @@
 #include "../gameapi/apiobject_load.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/characterdata_unk.h"
+#include "../gameapi/charactermodel_unk.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/climb_unk.h"
 #include "../gameapi/emptystring_unk.h"
@@ -20,6 +21,9 @@
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gcdata_unk.h"
+#include "../gameapi/grabbersys_unk.h"
+#include "../gameapi/levelprogress_unk.h"
+#include "../gameapi/playeritems_unk.h"
 #include "../gameapi/playerprogress_unk.h"
 #include "../gameapi/playplane_unk.h"
 #include "../gameapi/timer_unk.h"
@@ -27,6 +31,7 @@
 #include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nu3d/nucamera.h"
 #include "../nu2api/nu3d/nudynamiclight_unk.h"
+#include "../nu2api/nu3d/nugscn_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -38,10 +43,12 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "charfixup_unk.h"
+#include "leveldata_unk.h"
 #include "minikitcollection_unk.h"
 #include "torpedopacket_unk.h"
 #include "unk_0040a860.h"
 #include "unk_00431950.h"
+#include "worldinfo_type_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
@@ -360,7 +367,7 @@ extern variptr_u characterbuffer_end;
 extern VARIPTR characterbuffer_base;
 
 static i32 Unk0041d780(void) {
-  return (*(i32 *)&characterbuffer_end) - (*(i32 *)&characterbuffer_base);
+  return ((i32)characterbuffer_end.addr) - ((i32)characterbuffer_base.addr);
 }
 
 // Collection check callback (address taken), no Mac counterpart.
@@ -386,7 +393,7 @@ typedef struct COLLECTION_s COLLECTION;
 
 COLLECTION *VehicleArea_GetCollection(AREADATA *area) {
   if (area->flags & 4)
-    return (COLLECTION *)&MiniKitCollection;
+    return &MiniKitCollection;
   if ((area->flags & 0x180001) == 0x80001)
     return &g_unk009c5904;
   if ((area->flags & 0x180001) == 0x100001)
@@ -497,7 +504,7 @@ void FUN_0041db30(GameObject_s *obj, void *unused) {
   At<i16>(obj, 0x1306) = 0;
   At<i16>(obj, 0x1308) = 0;
   Player_ResetContexts(obj);
-  void *pad = obj->p112c;
+  GAMEPAD_s *pad = obj->p112c;
   At<u32>(obj->p112c, 4) = 0;
   At<u32>(obj->p112c, 8) = 0;
   At<u32>(obj->p112c, 0xc) = 0;
@@ -517,7 +524,7 @@ void FUN_0041db30(GameObject_s *obj, void *unused) {
   At<u32>(obj, 0x11bc) = 0;
   obj->p112c->operator_data = NULL;
   At<f32>(obj, 0x1280) = 0.0f;
-  CharShadows_Reset((CHARACTER_SHADOW_PACKET *)((char *)obj + 0x8c8));
+  CharShadows_Reset(&obj->shadows);
   for (i = 0; i < 4; ++i) {
     At<u32>(obj, 0x117c + i * 8) = 0;
     At<u32>(obj, 0x1180 + i * 8) = 0;
@@ -525,7 +532,7 @@ void FUN_0041db30(GameObject_s *obj, void *unused) {
   }
   obj->terrain_origin_floor_offset = 0.0f;
   obj->fall_recovery_timer = 0.0f;
-  Unk0062bf20_Init((Unk0062bf20 *)((char *)obj + 0xb58));
+  Unk0062bf20_Init((Unk0062bf20 *)&obj->glow_position.x);
   At<f32>(obj, 0x1230) = 2000000.0f;
   obj->flags130c &= ~1u;
   At<f32>(obj, 0x1284) = 0.0f;
@@ -585,12 +592,12 @@ void ResetPlayerAI(GameObject_s *obj) {
   memset(&obj->u141c, 0, 12);
   obj->u490 = 0;
   obj->u1428 = 0;
-  memset((u8 *)obj + 0x3e8, 0, 0x1c);
+  memset(&obj->path, 0, 0x1c);
   obj->b3cd = 0;
   obj->s3b4 = -1;
   obj->b3cc = 0xff;
-  AISysGetCharacterPathPos(WORLD->aisys, obj, (AIPACKET_s *)obj->process290,
-                           0xff, 1);
+  AISysGetCharacterPathPos(WORLD->aisys, obj, (AIPACKET_s *)&obj->u290, 0xff,
+                           1);
 }
 
 void ScaleGameObject(GameObject_s *object);
@@ -619,11 +626,10 @@ void DeactivateGameObject(GameObject_s *obj) {
   FUN_004c52d0(obj);
   obj->flags1fc &= ~0x1000u;
   if (obj->b3c8 != 0xff &&
-      AIScriptSetBaseScriptStateByName((AISCRIPTPROCESS_s *)obj->process290,
+      AIScriptSetBaseScriptStateByName((AISCRIPTPROCESS_s *)&obj->u290,
                                        "InActive") != 0) {
     obj->b3ce = 0;
-    *(u8 *)(*(char **)((char *)WORLD->aisys + 0x224) + obj->b3c8 * 0xa8 +
-            0x87) = 2;
+    WORLD->aisys->creatures[obj->b3c8].activation_type = 2;
   } else {
     obj->b3ce = 4;
   }
@@ -634,20 +640,20 @@ void DeactivateCharacter(char *name) {
   if (Mission_Active(NULL) == NULL && name != NULL) {
     GameObject_s *obj = GetNamedGameObject(WORLD->aisys, name);
     if (obj != NULL) {
-      if (FreePlay == 0 || (*(u32 *)((char *)obj + 0x1f8) & 0x400) != 0) {
+      if (FreePlay == 0 || (obj->flags1f8 & 0x400) != 0) {
         DeactivateGameObject(obj);
       }
     }
   }
 }
 
-void FUN_0041e0c0(char *obj) {
-  char *src = *(char **)(obj + 0x54);
-  *(f32 *)(obj + 0xa8) = *(f32 *)(src + 0x3c);
-  *(f32 *)(obj + 0x1530) = *(f32 *)(src + 0x30);
-  *(f32 *)(obj + 0x1524) = *(f32 *)(src + 0x34);
-  *(f32 *)(obj + 0x1528) = *(f32 *)(src + 0x38);
-  ScaleGameObject((GameObject_s *)obj);
+void FUN_0041e0c0(GameObject_s *obj) {
+  CHARACTERDATA *src = obj->p54;
+  obj->scale = src->model_scale;
+  obj->f1530 = src->collision_radius;
+  obj->bottom1524 = src->bottom;
+  obj->top1528 = src->top;
+  ScaleGameObject(obj);
 }
 
 extern i32 HIGHGAMEOBJECT;
@@ -736,11 +742,11 @@ void FUN_0041e330(char *from, char *to) {
 }
 
 void FUN_0041e3e0() {
-  char *obj = (char *)Obj;
-  for (i32 i = 0; i < HIGHGAMEOBJECT; i++, obj += 0x1648) {
-    if ((*(u8 *)(obj + 0x1fc) & 1) && (*(u32 *)(obj + 0x1f8) & 0x400)) {
-      FreeTorpedoPacket((struct TORPEDOPACKET_s **)(obj + 0x114c));
-      RemoveGameObject((GameObject_s *)obj, 1);
+  GameObject_s *obj = Obj;
+  for (i32 i = 0; i < HIGHGAMEOBJECT; i++, obj++) {
+    if ((obj->b1fc & 1) && (obj->flags1f8 & 0x400)) {
+      FreeTorpedoPacket(&obj->torpedo);
+      RemoveGameObject(obj, 1);
     }
   }
 }
@@ -755,29 +761,20 @@ struct Item41e6f0 {
   i32 f0;
   u32 flags;
 };
-struct Set41e6f0 {
-  char pad0[8];
-  Item41e6f0 **items;
-  i32 *present;
-};
 
-void FUN_0041e450(char *out) {
+void FUN_0041e450(LEVELPROGRESS_s *out) {
   if (out) {
     char *obj = (char *)Obj;
-    *(u64 *)(out + 0x2808) = 0;
+    *(u64 *)((char *)out + 0x2808) = 0;
     for (i32 i = 0; i < HIGHGAMEOBJECT; i++, obj += 0x1648) {
       if ((*(u8 *)(obj + 0x1fc) & 1) && (*(u32 *)(obj + 0x1f8) & 0x400) &&
           *(u8 *)(obj + 0x3ce) == 4) {
-        *(u64 *)(out + 0x2808) |= (u64)1 << i;
+        *(u64 *)((char *)out + 0x2808) |= (u64)1 << i;
       }
     }
   }
 }
 
-struct World0041e4f0 {
-  char pad0[0x2bf8];
-  void *ai;
-};
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 void AIScriptProcessorInit(AISYS_s *system, AIPACKET_s *packet,
@@ -786,21 +783,20 @@ void AIScriptProcessorInit(AISYS_s *system, AIPACKET_s *packet,
                            i32 can_use_default, AISCRIPT *script,
                            AISTATE *start_state);
 
-void FUN_0041e4f0(char *obj) {
-  void **slot = (void **)(obj + 0x290);
-  void *p = *slot;
+void FUN_0041e4f0(GameObject_s *obj) {
+  void **slot = (void **)&obj->u290;
+  AISCRIPT_s *p = (AISCRIPT_s *)(*slot);
   if (p != 0) {
-    if (*(unsigned *)(obj + 0x1fc) & 0x1000) {
-      AIScriptProcessorInit((AISYS_s *)(((World0041e4f0 *)WORLD)->ai),
-                            (AIPACKET_s *)slot, (AISCRIPTPROCESS_s *)slot, 0, 0,
-                            0, 0, (AISCRIPT_s *)p,
-                            (AISTATE_s *)(*(int *)((char *)p + 0x3c)));
+    if (obj->flags1fc & 0x1000) {
+      AIScriptProcessorInit(WORLD->aisys, (AIPACKET_s *)slot,
+                            (AISCRIPTPROCESS_s *)slot, 0, 0, 0, 0, p,
+                            p->base_state);
     } else {
-      AIScriptProcessorInit((AISYS_s *)(((World0041e4f0 *)WORLD)->ai),
-                            (AIPACKET_s *)slot, (AISCRIPTPROCESS_s *)slot, 0, 0,
-                            "InActive", 0, (AISCRIPT_s *)p, 0);
+      AIScriptProcessorInit(WORLD->aisys, (AIPACKET_s *)slot,
+                            (AISCRIPTPROCESS_s *)slot, 0, 0, "InActive", 0, p,
+                            0);
     }
-    *(int *)(obj + 0x2f4) = 0;
+    obj->u2f4 = 0;
   }
 }
 // write it here
@@ -814,13 +810,13 @@ struct AnimTabs {
   i32 *b;
 };
 void ResetCharacterIdle(GameObject_s *object, i32 mode, i32 anim) {
-  char *obj = (char *)object;
+  GameObject_s *obj = object;
   if (anim == 0x97 || anim == 0x15f || anim == 0x164)
     return;
   f32 d;
-  *(f32 *)(obj + 0x284) = 0.0f;
-  AnimTabs *t = *(AnimTabs **)(obj + 0x50);
-  *(i16 *)(obj + 0x28c) = (i16)anim;
+  *(f32 *)((char *)obj + 0x284) = 0.0f;
+  AnimTabs *t = (AnimTabs *)obj->p50;
+  *(i16 *)((char *)obj + 0x28c) = (i16)anim;
   i32 lo = 0;
   if (t->b[(i16)anim] != 0)
     lo = t->a[(i16)anim][0xc];
@@ -828,31 +824,36 @@ void ResetCharacterIdle(GameObject_s *object, i32 mode, i32 anim) {
     i32 hi = t->a[(i16)anim][0xd];
     if (hi > lo)
       lo += qrand() / (0xffff / (hi - lo) + 1);
-    *(f32 *)(obj + 0x288) = AnimDuration(*(i16 *)(obj + 0x15b0),
-                                         *(i16 *)(obj + 0x28c), 0.0f, 0.0f, 0) *
-                                lo -
-                            animduration_blendouttime;
+    *(f32 *)((char *)obj + 0x288) =
+        AnimDuration(obj->character_id, *(i16 *)((char *)obj + 0x28c), 0.0f,
+                     0.0f, 0) *
+            lo -
+        animduration_blendouttime;
   } else {
-    *(f32 *)(obj + 0x288) = qrand() * (f64)(1.0f / 65535.0f) * 7.0 + 8.0;
+    *(f32 *)((char *)obj + 0x288) =
+        qrand() * (f64)(1.0f / 65535.0f) * 7.0 + 8.0;
   }
   if (mode > 0) {
-    *(f32 *)(obj + 0x280) = 0.0f;
+    *(f32 *)((char *)obj + 0x280) = 0.0f;
     if (mode > 1)
-      *(i16 *)(obj + 0x28e) = -1;
+      *(i16 *)((char *)obj + 0x28e) = -1;
   }
 }
 
-void FUN_0041e6f0(i32 *out, i32 *count, i32 a, i32 b, Set41e6f0 *set) {
+void FUN_0041e6f0(i32 *out, i32 *count, i32 a, i32 b, CHARACTERMODEL_s *set) {
   i32 i;
   if (out != 0 && count != 0) {
     *count = 0;
     for (i = 0; i < 0x1a3; i++) {
-      if (set->present[i] != 0 && (set->items[i]->flags & 0x10) != 0) {
+      if (((i32 *)set->animations)[i] != 0 &&
+          (((Item41e6f0 **)set->animation_configs)[i]->flags & 0x10) != 0) {
         if (a == b) {
-          if ((set->items[i]->flags & 0x200000) != 0) {
+          if ((((Item41e6f0 **)set->animation_configs)[i]->flags & 0x200000) !=
+              0) {
             out[(*count)++] = i;
           }
-        } else if ((set->items[i]->flags & 0x200000) == 0) {
+        } else if ((((Item41e6f0 **)set->animation_configs)[i]->flags &
+                    0x200000) == 0) {
           out[(*count)++] = i;
         }
       }
@@ -866,7 +867,7 @@ static __declspec(noinline) void FUN_0041e790(char *obj, i32 arg) {
   i32 repetitions;
   i32 minimum;
   i32 maximum;
-  Set41e6f0 *model = *(Set41e6f0 **)(obj + 0x50);
+  CHARACTERMODEL_s *model = *(CHARACTERMODEL_s **)(obj + 0x50);
   u8 *info;
   i32 pick;
   FUN_0041e6f0(candidates, &count, arg, 0x19, model);
@@ -903,73 +904,65 @@ static __declspec(noinline) void FUN_0041e790(char *obj, i32 arg) {
   }
 }
 
-struct CharAnimEnt41e930 {
-  i32 f0;
-  u32 flags;
-};
 struct SGO_Action_s;
 extern SGO_Action_s *g_unk00942cb0;
 
 // UpdateCharacterIdle; LB1 has no weapon-idle special case, 0x162c holds the
 // forced default idle (-1 when none).
 void FUN_0041e930(GameObject_s *obj_) {
-  char *obj = (char *)obj_;
+  GameObject_s *obj = obj_;
   i32 alternate = 0x19;
   i32 default_idle;
   i32 anim;
-  if (*(i32 *)(obj + 0x50) == 0) {
+  if (obj->p50 == 0) {
     return;
   }
-  if (*(i16 *)(obj + 0x42) != 1 && *(i16 *)(obj + 0x42) != alternate) {
-    default_idle = *(i16 *)(obj + 0x162c);
-  } else if (*(i16 *)(obj + 0x42) == 1 && *(i16 *)(obj + 0x40) == alternate) {
+  if (obj->requested_anim != 1 && obj->requested_anim != alternate) {
+    default_idle = obj->idle_anim;
+  } else if (obj->requested_anim == 1 && obj->previous_animation == alternate) {
     default_idle = 1;
-  } else if (*(i16 *)(obj + 0x42) == alternate && *(i16 *)(obj + 0x40) == 1) {
-    default_idle = *(i16 *)(obj + 0x42);
+  } else if (obj->requested_anim == alternate && obj->previous_animation == 1) {
+    default_idle = obj->requested_anim;
   } else {
     default_idle = -1;
   }
   if (default_idle != -1) {
-    ResetCharacterIdle((GameObject_s *)obj, 1, default_idle);
+    ResetCharacterIdle(obj, 1, default_idle);
     return;
   }
-  if (*(i16 *)(obj + 0x42) == 1) {
-    *(f32 *)(obj + 0x280) = *(f32 *)(obj + 0x280) + FRAMETIME;
-    *(f32 *)(obj + 0x284) = *(f32 *)(obj + 0x284) + FRAMETIME;
-    if (*(f32 *)(obj + 0x284) >= *(f32 *)(obj + 0x288) ||
-        ((((CharAnimEnt41e930 *)g_unk00942cb0)[*(i16 *)(obj + 0x28c)].flags &
+  if (obj->requested_anim == 1) {
+    *(f32 *)((char *)obj + 0x280) = *(f32 *)((char *)obj + 0x280) + FRAMETIME;
+    *(f32 *)((char *)obj + 0x284) = *(f32 *)((char *)obj + 0x284) + FRAMETIME;
+    if (*(f32 *)((char *)obj + 0x284) >= *(f32 *)((char *)obj + 0x288) ||
+        ((((Unk63a200Ent *)g_unk00942cb0)[*(i16 *)((char *)obj + 0x28c)].flags &
           0x20000) != 0 &&
-         *(i16 *)(obj + 0x162c) != *(i16 *)(obj + 0x28c))) {
-      if (*(i16 *)(obj + 0x28c) == *(i16 *)(obj + 0x42)) {
-        FUN_0041e790(obj, 1);
+         obj->idle_anim != *(i16 *)((char *)obj + 0x28c))) {
+      if (*(i16 *)((char *)obj + 0x28c) == obj->requested_anim) {
+        FUN_0041e790((char *)obj, 1);
       } else {
-        ResetCharacterIdle((GameObject_s *)obj, 1, 1);
+        ResetCharacterIdle(obj, 1, 1);
       }
     }
-    *(i16 *)(obj + 0x42) = *(i16 *)(obj + 0x28c);
+    obj->requested_anim = *(i16 *)((char *)obj + 0x28c);
     return;
   }
-  anim = *(i16 *)(obj + 0x42);
+  anim = obj->requested_anim;
   if (anim == alternate) {
-    *(f32 *)(obj + 0x280) = *(f32 *)(obj + 0x280) + FRAMETIME;
-    *(f32 *)(obj + 0x284) = *(f32 *)(obj + 0x284) + FRAMETIME;
-    if (*(f32 *)(obj + 0x284) >= *(f32 *)(obj + 0x288)) {
-      if (*(i16 *)(obj + 0x28c) == anim) {
-        FUN_0041e790(obj, anim);
+    *(f32 *)((char *)obj + 0x280) = *(f32 *)((char *)obj + 0x280) + FRAMETIME;
+    *(f32 *)((char *)obj + 0x284) = *(f32 *)((char *)obj + 0x284) + FRAMETIME;
+    if (*(f32 *)((char *)obj + 0x284) >= *(f32 *)((char *)obj + 0x288)) {
+      if (*(i16 *)((char *)obj + 0x28c) == anim) {
+        FUN_0041e790((char *)obj, anim);
       } else {
-        ResetCharacterIdle((GameObject_s *)obj, 1, anim);
+        ResetCharacterIdle(obj, 1, anim);
       }
     }
-    *(i16 *)(obj + 0x42) = *(i16 *)(obj + 0x28c);
+    obj->requested_anim = *(i16 *)((char *)obj + 0x28c);
     return;
   }
-  ResetCharacterIdle((GameObject_s *)obj, 1, *(i16 *)(obj + 0x162c));
+  ResetCharacterIdle(obj, 1, obj->idle_anim);
 }
 
-struct Unk41eb50Plane {
-  nuvec_s point;
-  nuvec_s normal;
-};
 extern i32 MiniCutCam;
 extern i32 VehicleArea;
 extern i32 g_unk009cae58;
@@ -980,7 +973,7 @@ i32 OnOrInsidePlane(nuvec_s *point, nuvec_s *plane_point, nuvec_s *plane_normal,
                     nuvec_s *corrected_point, float normal_offset,
                     float *distance_out);
 void FUN_005f9110(nuvec_s *a, nuvec_s *b, nuvec_s *out, i32 mode);
-void FUN_0062fce0(char *obj);
+void FUN_0062fce0(GameObject_s *obj);
 
 // KeepOnScreen
 void FUN_0041eb50(GameObject_s *obj) {
@@ -1043,56 +1036,44 @@ void FUN_0041eb50(GameObject_s *obj) {
                                    : At<f32>(obj->p54->game_character, 0xb0);
   movement = At<nuvec_s>(obj, 0x68);
   constrained = 0;
-  if (OnOrInsidePlane(&At<nuvec_s>(obj, 0x80),
-                      &((Unk41eb50Plane *)PlayPlane)[0].point,
-                      &((Unk41eb50Plane *)PlayPlane)[0].normal, 0, 0.0f, 0)) {
-    FUN_005f9110(&((Unk41eb50Plane *)PlayPlane)[0].normal, &movement, &movement,
-                 0);
-    movement.x += ((Unk41eb50Plane *)PlayPlane)[0].normal.x * push_distance;
-    movement.z += ((Unk41eb50Plane *)PlayPlane)[0].normal.z * push_distance;
+  if (OnOrInsidePlane(&At<nuvec_s>(obj, 0x80), &PlayPlane->point,
+                      &PlayPlane->normal, 0, 0.0f, 0)) {
+    FUN_005f9110(&PlayPlane->normal, &movement, &movement, 0);
+    movement.x += PlayPlane->normal.x * push_distance;
+    movement.z += PlayPlane->normal.z * push_distance;
     constrained = 1;
   }
-  if (OnOrInsidePlane(&At<nuvec_s>(obj, 0x80),
-                      &((Unk41eb50Plane *)PlayPlane)[2].point,
-                      &((Unk41eb50Plane *)PlayPlane)[2].normal, 0,
-                      -At<f32>(obj, 0x1dc), 0)) {
-    FUN_005f9110(&((Unk41eb50Plane *)PlayPlane)[2].normal,
-                 &At<nuvec_s>(obj, 0x68), &movement, 0);
-    movement.x += ((Unk41eb50Plane *)PlayPlane)[2].normal.x * push_distance;
-    movement.z += ((Unk41eb50Plane *)PlayPlane)[2].normal.z * push_distance;
+  if (OnOrInsidePlane(&At<nuvec_s>(obj, 0x80), &PlayPlane[2].point,
+                      &PlayPlane[2].normal, 0, -At<f32>(obj, 0x1dc), 0)) {
+    FUN_005f9110(&PlayPlane[2].normal, &At<nuvec_s>(obj, 0x68), &movement, 0);
+    movement.x += PlayPlane[2].normal.x * push_distance;
+    movement.z += PlayPlane[2].normal.z * push_distance;
     constrained = 1;
-  } else if (OnOrInsidePlane(&At<nuvec_s>(obj, 0x80),
-                             &((Unk41eb50Plane *)PlayPlane)[1].point,
-                             &((Unk41eb50Plane *)PlayPlane)[1].normal, 0,
-                             -At<f32>(obj, 0x1dc), 0)) {
-    FUN_005f9110(&((Unk41eb50Plane *)PlayPlane)[1].normal,
-                 &At<nuvec_s>(obj, 0x68), &movement, 0);
-    movement.x += ((Unk41eb50Plane *)PlayPlane)[1].normal.x * push_distance;
-    movement.z += ((Unk41eb50Plane *)PlayPlane)[1].normal.z * push_distance;
+  } else if (OnOrInsidePlane(&At<nuvec_s>(obj, 0x80), &PlayPlane[1].point,
+                             &PlayPlane[1].normal, 0, -At<f32>(obj, 0x1dc),
+                             0)) {
+    FUN_005f9110(&PlayPlane[1].normal, &At<nuvec_s>(obj, 0x68), &movement, 0);
+    movement.x += PlayPlane[1].normal.x * push_distance;
+    movement.z += PlayPlane[1].normal.z * push_distance;
     constrained = 1;
   }
   if (VehicleArea != 0 || g_unk009c582c == 0 ||
       (two_players && abs(RotDiff(0, At<u16>(GameCam, 0x1f8))) > 0x2000)) {
-    if (OnOrInsidePlane(&At<nuvec_s>(obj, 0x80),
-                        &((Unk41eb50Plane *)PlayPlane)[4].point,
-                        &((Unk41eb50Plane *)PlayPlane)[4].normal, 0,
-                        -At<f32>(obj, 0x1e0), 0)) {
+    if (OnOrInsidePlane(&At<nuvec_s>(obj, 0x80), &PlayPlane[4].point,
+                        &PlayPlane[4].normal, 0, -At<f32>(obj, 0x1e0), 0)) {
       index = At<f32>(GameCam, 0x114) <= 0.0f ? 0 : 5;
-    } else if (OnOrInsidePlane(&At<nuvec_s>(obj, 0x80),
-                               &((Unk41eb50Plane *)PlayPlane)[3].point,
-                               &((Unk41eb50Plane *)PlayPlane)[3].normal, 0,
-                               -At<f32>(obj, 0x1e0), 0)) {
+    } else if (OnOrInsidePlane(&At<nuvec_s>(obj, 0x80), &PlayPlane[3].point,
+                               &PlayPlane[3].normal, 0, -At<f32>(obj, 0x1e0),
+                               0)) {
       index = At<f32>(GameCam, 0x114) <= 0.0f ? 5 : 0;
     } else {
       index = -1;
     }
     if (index != -1) {
-      FUN_005f9110(&((Unk41eb50Plane *)PlayPlane)[index].normal,
-                   &At<nuvec_s>(obj, 0x68), &movement, 0);
-      movement.x +=
-          ((Unk41eb50Plane *)PlayPlane)[index].normal.x * push_distance;
-      movement.z +=
-          ((Unk41eb50Plane *)PlayPlane)[index].normal.z * push_distance;
+      FUN_005f9110(&PlayPlane[index].normal, &At<nuvec_s>(obj, 0x68), &movement,
+                   0);
+      movement.x += PlayPlane[index].normal.x * push_distance;
+      movement.z += PlayPlane[index].normal.z * push_distance;
       constrained = 1;
     }
   }
@@ -1100,7 +1081,7 @@ void FUN_0041eb50(GameObject_s *obj) {
     At<f32>(obj, 0x200) = movement.x;
     At<f32>(obj, 0x208) = movement.z;
     At<f32>(obj, 0x1238) = previous_keep_time + FRAMETIME;
-    FUN_0062fce0((char *)obj);
+    FUN_0062fce0(obj);
   } else {
     At<f32>(obj, 0x1238) = 0.0f;
   }
@@ -1117,31 +1098,19 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 void APIObjectVelocities(GameObject_s *object);
 void GameObjectOrigin(GameObject_s *object);
-struct Unk631c30Obj;
-i32 FUN_00631c30(Unk631c30Obj *o);
+i32 FUN_00631c30(GameObject_s *o);
 
 // MovePlayerSpline
 // Fields of GameObject_s that FUN_0041f150 and MovePlayer use.
-struct Unk41f150SplinePos {
-  void *spline; // 0x00
-  u8 pad04[2];
-  i8 looping; // 0x06
-  u8 pad07[0x1c - 7];
-  f32 along; // 0x1c
-};
 struct Unk41f700Techno {
   u8 pad00[0x83];
   u8 target_mode; // 0x83
   u8 pad84[0xb8 - 0x84];
   GameObject_s *controlled_player; // 0xb8
 };
-struct Unk41f150Coins {
-  u32 coins; // 0x00
-  f32 scale; // 0x04
-};
 
 void FUN_0041f150(GameObject_s *obj) {
-  GameObject_s *object = (GameObject_s *)obj;
+  GameObject_s *object = obj;
   GAMEPAD_s *pad = object->p112c;
   f32 speed;
   f32 distance;
@@ -1179,7 +1148,7 @@ void FUN_0041f150(GameObject_s *obj) {
   }
   distance = FRAMETIME * speed;
   MoveSplinePosition(&object->movement_spline_position, distance);
-  PointAlongSpline((nugspline_s *)object->movement_spline_position.spline,
+  PointAlongSpline(object->movement_spline_position.spline,
                    object->movement_spline_position.along, &position,
                    (u16 *)&angle, (u16 *)&pitch,
                    object->movement_spline_position.looping);
@@ -1219,8 +1188,7 @@ void FUN_0041f150(GameObject_s *obj) {
       }
     }
   }
-  if (object->delayed_turn_timer > 0.0f &&
-      FUN_00631c30((Unk631c30Obj *)obj) == 0 &&
+  if (object->delayed_turn_timer > 0.0f && FUN_00631c30(obj) == 0 &&
       object->character_context != 0x36 && object->character_context != 0x3a) {
     object->delayed_turn_timer -= FRAMETIME;
   }
@@ -1270,9 +1238,8 @@ extern f32 g_unk00a97bac[2]; // time left before the pad history may repeat
 extern i32 LIFTPLAYER;
 extern u16 g_unk00acb6a0[2]; // Hub_PadAngle
 extern f32 g_unk00acb6b4[2]; // Hub_PadSpeed
-struct PlayerObj005a2b30;
 struct GAMEPAD_s;
-f32 FUN_005a2b30(PlayerObj005a2b30 *object);
+f32 FUN_005a2b30(GameObject_s *object);
 i32 GamePad_Waggle(GAMEPAD_s *pad);
 i32 GetUnk0093618c();
 NUANG NuAngSub(NUANG a, NUANG b);
@@ -1286,7 +1253,7 @@ void FUN_004d1100(struct Unk4d1100Obj *object);
 i32 Unk_004d5280(GameObject_s *obj);
 
 void MovePlayer(GameObject_s *obj) {
-  GameObject_s *object = (GameObject_s *)obj;
+  GameObject_s *object = obj;
   GAMEPAD_s *pad = object->p112c;
   i32 analog_x;
   i32 analog_y;
@@ -1426,10 +1393,10 @@ void MovePlayer(GameObject_s *obj) {
         if (pad->input_magnitude > 0.0f) {
           pad->input_angle = NuAtan2D(pad->input_direction_z, input.z);
         }
-        pad->waggle = GamePad_Waggle((GAMEPAD_s *)object->p112c);
+        pad->waggle = GamePad_Waggle(object->p112c);
         pad->waggle_magnitude = (char *)object == ((char **)Player)[0] ||
                                         (char *)object == ((char **)Player)[1]
-                                    ? FUN_005a2b30((PlayerObj005a2b30 *)object)
+                                    ? FUN_005a2b30(object)
                                     : 0.0f;
       }
     } else {
@@ -1624,7 +1591,7 @@ static __declspec(noinline) void FUN_00420700(char *obj) {
   }
 }
 extern struct TERRSURFACE_s SurfaceTypes[32];
-i32 Unk_006370f0(f32 *pos, struct Unk00637080Obj *o);
+i32 Unk_006370f0(f32 *pos, GameObject_s *o);
 void FUN_0043eab0(struct Unk43eab0Obj *o, int a, f32 f);
 u32 FUN_0048df00(GameObject_s *obj, i32 type);
 i32 KillPlayer(GameObject_s *obj, i32 a, i32 force, nuvec_s *pos);
@@ -1635,7 +1602,7 @@ static __declspec(noinline) i32 FUN_00420770(i32 idx, char *obj, f32 *p) {
   u32 flags = ClimbTypes[idx].flags;
   i32 ebp = 0;
   if (flags & 0x80000) {
-    if (Unk_006370f0((f32 *)(obj + 0x5c), (struct Unk00637080Obj *)obj) == 0)
+    if (Unk_006370f0((f32 *)(obj + 0x5c), (GameObject_s *)obj) == 0)
       ebp = 1;
   }
   flags = ClimbTypes[idx].flags;
@@ -1687,24 +1654,6 @@ struct Unk4208f0CharPlatformSys {
   i32 count;                          // 0x04
   Unk4208f0CharPlatform platforms[1]; // 0x08
 };
-struct Unk4208f0Grabber {
-  u8 pad00[0x670];
-  f32 platform_contact_timer; // 0x670
-  u8 pad674[0x67e - 0x674];
-  i16 platform_id; // 0x67e
-};
-struct Unk4208f0Level {
-  u8 pad00[0x64];
-  u32 flags; // 0x64
-};
-struct Unk4208f0DebrisTab {
-  u8 pad00[0xa50];
-  i32 ida50; // 0xa50
-};
-struct Unk4208f0Debris {
-  u8 pad00[8];
-  Unk4208f0DebrisTab *p08; // 0x08
-};
 struct Unk4208f0Terrain {
   u8 pad00[0x1bac];
   i32 minimum_height; // 0x1bac
@@ -1721,11 +1670,6 @@ struct Unk4208f0Context9bc {
     u8 pad00[0x12];
     u8 b12; // 0x12
   } *p78;   // 0x78
-};
-struct Unk4208f0Surface {
-  f32 movement_scale; // 0x00
-  u32 flags;          // 0x04
-  u8 pad08[0x1c - 8];
 };
 struct TERRSURFACE_s;
 extern TERRSURFACE_s SurfaceTypes[32];
@@ -1750,7 +1694,7 @@ extern NUMTX numtx_identity;
 extern i32 g_unk00960578;
 extern "C" i32 IgnoreWallSplines;
 extern i32 g_unk00960584;
-extern Unk4208f0Level *g_unk009ca870;
+extern LEVELDATA_s *g_unk009ca870;
 extern "C" i16 TerrImpact;
 extern i32 g_unk009cac24;
 extern i32 g_unk00aca580;
@@ -1761,7 +1705,6 @@ extern "C" struct TERRAIN_SET *CurTerr;
 
 struct GAMEPAD_s;
 struct nupad_s;
-struct TECHNO;
 void TakeOverCode(GameObject_s *object, i32 tag_pressed);
 void Tag_Check(GameObject_s *object);
 TECHNO_s *Technos_FindControllingTechno(GameObject_s *object);
@@ -1786,10 +1729,10 @@ i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 i32 CurrentAnim(ANIMPACKET_s *packet);
 i32 AnimSpeedXZ(CHARACTERMODEL_s *model, i32 animation, f32 *x, f32 *z);
-u32 FUN_0062eed0(struct SMObjView2_s *obj);
+u32 FUN_0062eed0(GameObject_s *obj);
 void FUN_005f9110(nuvec_s *normal, nuvec_s *movement, nuvec_s *result,
                   i32 mode);
-void FUN_00501bd0(struct Obj00501bd0 *obj, i32 *out, i32 *count);
+void FUN_00501bd0(GameObject_s *obj, i32 *out, i32 *count);
 extern "C" void NewTerrainScaleYMask(nuvec_s *position, nuvec_s *movement,
                                      u8 *hit_flags, i32 object_index,
                                      f32 radius, f32 collision_radius,
@@ -1798,9 +1741,9 @@ extern "C" void NewTerrainScaleYMask(nuvec_s *position, nuvec_s *movement,
 NUANG NuAngAdd(NUANG a, NUANG b);
 void NuVecSinCosScale(f32 *out, f32 scale, i32 angle);
 void GetSurfaceInfo(GameObject_s *object, i32 update_fields, f32 floor_height);
-i32 FUN_005f9060(struct Unk5f9060View *o);
-i32 Obj_CheckSurfaceHeight(struct Obj005f8fb0 *obj);
-i32 Unk_005f9000(struct Unk5f9000View *o);
+i32 FUN_005f9060(GameObject_s *o);
+i32 Obj_CheckSurfaceHeight(GameObject_s *obj);
+i32 Unk_005f9000(GameObject_s *o);
 void FUN_005f9090(struct Unk5f9090View *o, i32 flag);
 f32 FindReflectionNoPlatforms(nuvec_s *position);
 i32 GameObjectNearFloor(GameObject_s *object, f32 height, f32 *distance);
@@ -1816,27 +1759,26 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *victim, i32 a, i32 b, i32 c,
               i32 d);
 i32 StartBigJump(GameObject_s *object, nuvec_s *destination, i32 mode,
                  f32 height, f32 duration_scale, i32 animation, i32 use_dest);
-void FUN_00638560(char *target);
+void FUN_00638560(GameObject_s *target);
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void NewBuzz(nupad_s *pad, f32 duration, i32 unused);
 void NewRumble(nupad_s *pad, f32 strength, i32 unused);
 i32 PlayDoomedSfx(GameObject_s *object);
 void PlayDieSfx(GameObject_s *object);
 void LoseHitPoints(GameObject_s *obj, i32 count);
-void FUN_00439bf0(struct SplashObjView *obj, nuvec_s *pos, i32 flag);
+void FUN_00439bf0(GameObject_s *obj, nuvec_s *pos, i32 flag);
 void GameObjectRotation(struct RotationObject *object, i32 mode);
 void FUN_004b8eb0(GameObject_s *obj);
 void FUN_004d9290(GameObject_s *o_);
-void FUN_005d2c50(char *obj);
+void FUN_005d2c50(GameObject_s *obj);
 
-#define PAD_BOUND(object) ((nupad_s *)(object)->p112c->bound_pad)
 #define CTX_FLAGS(object) CInfo[(object)->character_context].flags
 #define GAMECHAR(object) (object)->p54->game_character
 
 // Terrain movement and hazards of one character per frame, after saga
 // TerrainPlayer (legogame/creature.cpp).
 void TerrainPlayer(GameObject_s *obj) {
-  GameObject_s *object = (GameObject_s *)obj;
+  GameObject_s *object = obj;
   f32 movement_scale = 1.0f;
   GAMEPAD_s *entry_pad = object->p112c;
   i32 entry_underwater = object->is_underwater;
@@ -1902,7 +1844,7 @@ void TerrainPlayer(GameObject_s *obj) {
           special_path_endpoints = 1;
         }
       }
-      if (object == (GameObject_s *)g_unk009cf40c) {
+      if (object == g_unk009cf40c) {
         shadow_grounding = 1;
         retain_floor = 0;
       } else if ((GAMECHAR(object)->flags13c & 0x80) != 0 ||
@@ -1970,9 +1912,8 @@ void TerrainPlayer(GameObject_s *obj) {
         if (object->surface_normal.y > slope &&
             (player_edge_probe || (CTX_FLAGS(object) & 0x100000000) != 0 ||
              (object->character_context == 0x58 &&
-              PushingTowardsAngle(
-                  GamePad_InputAngle(obj, (GAMEPAD_s *)object->p112c),
-                  object->movement_facing_angle) < 0.0f)) &&
+              PushingTowardsAngle(GamePad_InputAngle(obj, object->p112c),
+                                  object->movement_facing_angle) < 0.0f)) &&
             object->v200.x == 0.0f && object->v200.z == 0.0f &&
             (object->velocity.x != 0.0f || object->velocity.z != 0.0f)) {
 
@@ -2042,7 +1983,7 @@ void TerrainPlayer(GameObject_s *obj) {
           g_unk00aca208 = 1;
           if ((GAMECHAR(object)->flags13c & 0x4000000) != 0) {
             AddVariableShotDebrisEffectTimed5(
-                ((Unk4208f0Debris *)WORLD->debris_sys)->p08->ida50,
+                *(i32 *)((char *)WORLD->debris_sys->entries + 0xa50),
                 &object->lower_position, NULL, &object->velocity, 0x19,
                 FRAMETIME, &numtx_identity, 0, 0x4e20, 0);
           } else {
@@ -2059,8 +2000,8 @@ void TerrainPlayer(GameObject_s *obj) {
             object->surface < 32 &&
             (SurfaceTypes[object->surface].f0 < 1.0f ||
              Cheats_CheckFlags(0x20000000) != 0)) &&
-          AnimSpeedXZ((CHARACTERMODEL_s *)object->p50,
-                      CurrentAnim((ANIMPACKET_s *)&object->anim_packet), NULL,
+          AnimSpeedXZ(object->p50,
+                      CurrentAnim((ANIMPACKET_s *)&object->anim_time), NULL,
                       NULL) == 0 &&
           (object->p54->model_flags & 0x800) == 0) {
         movement_threshold = (GAMECHAR(object)->stop_speed * object->scale);
@@ -2114,8 +2055,7 @@ void TerrainPlayer(GameObject_s *obj) {
         object->supporting_platform_id = -1;
         object->contact_material[0] = 0;
       } else if (retain_floor || shadow_grounding ||
-                 (((Unk4208f0Level *)WORLD->current_level)->flags & 0x10) !=
-                     0) {
+                 (WORLD->current_level->flags & 0x10) != 0) {
         object->respawn_timer = 0.0f;
         if ((object->flags1fc & 4) == 0) {
           f32 floor;
@@ -2146,11 +2086,9 @@ void TerrainPlayer(GameObject_s *obj) {
               GetSurfaceInfo(obj, 0, object->f21c);
               FUN_00420680((char *)object);
             }
-            object->b1418_28 = FUN_005f9060((struct Unk5f9060View *)object);
-            object->is_underwater =
-                Obj_CheckSurfaceHeight((struct Obj005f8fb0 *)object);
-            object->intersects_water =
-                Unk_005f9000((struct Unk5f9000View *)object);
+            object->b1418_28 = FUN_005f9060(object);
+            object->is_underwater = Obj_CheckSurfaceHeight(object);
+            object->intersects_water = Unk_005f9000(object);
             if (object->supporting_platform_id == -1 &&
                 object->ground_flags != 0 && object->s15b8 != -1) {
               object->supporting_platform_id = object->s15b8;
@@ -2222,7 +2160,7 @@ void TerrainPlayer(GameObject_s *obj) {
             } else if (object->p112c->input_magnitude > 0.0f &&
                        (object->character_context == -1 ||
                         (object->character_context == 0x74 &&
-                         FUN_0062eed0((struct SMObjView2_s *)object) != 0))) {
+                         FUN_0062eed0(object) != 0))) {
               mode = 1;
             }
             if (mode != 0) {
@@ -2300,10 +2238,9 @@ void TerrainPlayer(GameObject_s *obj) {
               }
             }
           }
-          Unk4208f0Level *level = (Unk4208f0Level *)WORLD->current_level;
+          LEVELDATA_s *level = WORLD->current_level;
           if (level == g_unk009ca870 && (object->flags140c & 0x80000000) != 0) {
-            FUN_00501bd0((struct Obj00501bd0 *)object, excluded_platforms,
-                         &excluded_count);
+            FUN_00501bd0(object, excluded_platforms, &excluded_count);
           }
           for (i32 i = 0; i < excluded_count; i++) {
             PlatOnOff(excluded_platforms[i], 0);
@@ -2338,7 +2275,7 @@ void TerrainPlayer(GameObject_s *obj) {
           i32 terrain_platform = TerrainPlatId();
           object->contact_platform = terrain_platform;
           if (object->contact_count != 0 && impact_count > 0) {
-            *(Unk4208f0Impact *)&object->contact_position =
+            (*(Unk4208f0Impact *)&object->contact_position.x) =
                 impact_records[impact_count - 1];
             object->terrain_impact_speed =
                 -NuVecDot(&object->contact_normal, &incoming_velocity);
@@ -2480,15 +2417,12 @@ void TerrainPlayer(GameObject_s *obj) {
           object->s15b8 == object->supporting_platform_id &&
           entry_vertical_velocity < 0.0f) {
         if (WORLD->grabber_sys != NULL &&
-            ((Unk4208f0Grabber *)WORLD->grabber_sys)->platform_id ==
-                object->supporting_platform_id) {
-          if (((Unk4208f0Grabber *)WORLD->grabber_sys)
-                  ->platform_contact_timer <= 0.0f) {
-            ((Unk4208f0Grabber *)WORLD->grabber_sys)->platform_contact_timer =
-                0.25f;
+            WORLD->grabber_sys->platform_id == object->supporting_platform_id) {
+          if (WORLD->grabber_sys->timer <= 0.0f) {
+            WORLD->grabber_sys->timer = 0.25f;
           }
         } else {
-          GameObject_s *owner = (GameObject_s *)CharPlatform_FindObjFromPlatID(
+          GameObject_s *owner = CharPlatform_FindObjFromPlatID(
               (struct CharPlatformSys *)WORLD->char_platform_sys,
               object->supporting_platform_id);
           if (owner != NULL && (GAMECHAR(owner)->hover_height > 0.0f ||
@@ -2501,15 +2435,12 @@ void TerrainPlayer(GameObject_s *obj) {
           object->supporting_platform_id == -1 &&
           object->s15b8 == entry_platform) {
         if (WORLD->grabber_sys != NULL &&
-            ((Unk4208f0Grabber *)WORLD->grabber_sys)->platform_id ==
-                entry_platform) {
-          if (((Unk4208f0Grabber *)WORLD->grabber_sys)
-                  ->platform_contact_timer <= 0.0f) {
-            ((Unk4208f0Grabber *)WORLD->grabber_sys)->platform_contact_timer =
-                0.25f;
+            WORLD->grabber_sys->platform_id == entry_platform) {
+          if (WORLD->grabber_sys->timer <= 0.0f) {
+            WORLD->grabber_sys->timer = 0.25f;
           }
         } else {
-          GameObject_s *owner = (GameObject_s *)CharPlatform_FindObjFromPlatID(
+          GameObject_s *owner = CharPlatform_FindObjFromPlatID(
               (struct CharPlatformSys *)WORLD->char_platform_sys,
               entry_platform);
           if (owner != NULL && (GAMECHAR(owner)->hover_height > 0.0f ||
@@ -2566,7 +2497,7 @@ void TerrainPlayer(GameObject_s *obj) {
             if (object->b254 != 0) {
               FUN_0043eab0((struct Unk43eab0Obj *)object, 0, 0.0f);
             }
-            KillPlayer((GameObject_s *)object, 3, 1, NULL);
+            KillPlayer(object, 3, 1, NULL);
           }
         } else if ((object->flags1fc & 4) == 0 && g_unk00acafd0 == 0) {
           Unk4208f0Impact *impacts;
@@ -2574,7 +2505,7 @@ void TerrainPlayer(GameObject_s *obj) {
           i32 i;
 
           if (impact_count == -1) {
-            impacts = (Unk4208f0Impact *)&object->contact_position;
+            impacts = (Unk4208f0Impact *)&object->contact_position.x;
             count = 1;
           } else {
             impacts = impact_records;
@@ -2592,8 +2523,7 @@ void TerrainPlayer(GameObject_s *obj) {
               (object->ground_layer == 3 || object->ground_layer == 5 ||
                ((object->p54->model_flags & 0x2000) == 0 &&
                 (GAMECHAR(object)->flags13c & 0x4000000) == 0)) &&
-              NoLayerKill((GameObject_s *)object) == 0 &&
-              object->character_context != 0x5d) {
+              NoLayerKill(object) == 0 && object->character_context != 0x5d) {
             i32 sinking = 0;
             u32 layer_flags = LayerTypes[object->ground_layer].flags;
             if (((layer_flags & 1) != 0 &&
@@ -2620,7 +2550,7 @@ void TerrainPlayer(GameObject_s *obj) {
                   object->ground_layer == 9 &&
                   object->collision_max.y < object->water_height) {
                 if (BonusWinner == -1) {
-                  i32 coins = FUN_0048df00((GameObject_s *)object, 2);
+                  i32 coins = FUN_0048df00(object, 2);
                   if (coins > 0) {
                     AddPickups(coins, 0, 0, 0, &object->upper_position, NULL,
                                2.0f, object->b24c, 1.0f, 2000000.0f, NULL, 1,
@@ -2628,19 +2558,17 @@ void TerrainPlayer(GameObject_s *obj) {
                   }
                 }
                 FUN_0043eab0((struct Unk43eab0Obj *)object, 1, 2.0f);
-                KillPlayer((GameObject_s *)object, 3, 1, NULL);
+                KillPlayer(object, 3, 1, NULL);
               }
             } else {
-              char *escape = (char *)object->doomed_escape_locator;
+              AILOCATOR_s *escape = object->doomed_escape_locator;
               if (escape != NULL && object->player_active == 0) {
                 if ((object->flags1410 & 0x8000) != 0) {
                   ObjHitObj(NULL, obj, 1, 0, 0, 1);
                 }
                 if (object->b257 == 0) {
-                  StartBigJump(
-                      obj,
-                      (nuvec_s *)((char *)object->doomed_escape_locator + 0x10),
-                      0, 1.0f, 1.0f, 0, 0);
+                  StartBigJump(obj, &object->doomed_escape_locator->position, 0,
+                               1.0f, 1.0f, 0, 0);
                 }
               } else {
                 i32 deadly_surface = 0;
@@ -2658,7 +2586,7 @@ void TerrainPlayer(GameObject_s *obj) {
                   }
                 }
                 if (doom) {
-                  FUN_00638560((char *)object);
+                  FUN_00638560(object);
                   Player_ClearContext(obj, 1);
                   object->context_animation = 5;
                   if (object->character_context != -1 &&
@@ -2678,7 +2606,7 @@ void TerrainPlayer(GameObject_s *obj) {
                     if (deadly_surface || object->ground_layer == 6) {
                       object->velocity.y = -0.25f;
                       object->action_movement_state = 2;
-                      NewBuzz(PAD_BOUND(object), 0.1f, 0);
+                      NewBuzz(((nupad_s *)object->p112c->bound_pad), 0.1f, 0);
                     } else {
                       object->action_movement_state = 1;
                     }
@@ -2692,7 +2620,7 @@ void TerrainPlayer(GameObject_s *obj) {
                     COINPACKET_s *packet = object->coin_packet;
                     if (packet != NULL && packet->coins > 0 &&
                         BonusWinner == -1) {
-                      i32 coins = FUN_0048df00((GameObject_s *)object, 2);
+                      i32 coins = FUN_0048df00(object, 2);
                       if (coins > 0) {
                         AddPickups(
                             coins, 0, 0, 0, &object->collision_position, NULL,
@@ -2730,8 +2658,8 @@ void TerrainPlayer(GameObject_s *obj) {
                     break;
                   }
                   if ((SurfaceTypes[surface].flags & 0x80) != 0) {
-                    NewRumble(PAD_BOUND(object), 0.6f, 0);
-                    NewBuzz(PAD_BOUND(object), 0.1f, 0);
+                    NewRumble(((nupad_s *)object->p112c->bound_pad), 0.6f, 0);
+                    NewBuzz(((nupad_s *)object->p112c->bound_pad), 0.1f, 0);
                     if (object->f11cc != 1.0f &&
                         CannotKill((struct Obj005dfb50 *)object) == 0) {
                       ObjHitObj(NULL, obj, 1, 0, 0, 1);
@@ -2742,8 +2670,8 @@ void TerrainPlayer(GameObject_s *obj) {
                     break;
                   }
                   if ((SurfaceTypes[surface].flags & 0x80) != 0) {
-                    NewRumble(PAD_BOUND(object), 0.6f, 0);
-                    NewBuzz(PAD_BOUND(object), 0.1f, 0);
+                    NewRumble(((nupad_s *)object->p112c->bound_pad), 0.6f, 0);
+                    NewBuzz(((nupad_s *)object->p112c->bound_pad), 0.1f, 0);
                     if (object->f11cc != 1.0f &&
                         CannotKill((struct Obj005dfb50 *)object) == 0) {
                       ObjHitObj(NULL, obj, 1, 0, 0, 1);
@@ -2760,11 +2688,9 @@ void TerrainPlayer(GameObject_s *obj) {
               }
             }
           }
-          object->b1418_28 = FUN_005f9060((struct Unk5f9060View *)object);
-          object->is_underwater =
-              Obj_CheckSurfaceHeight((struct Obj005f8fb0 *)object);
-          object->intersects_water =
-              Unk_005f9000((struct Unk5f9000View *)object);
+          object->b1418_28 = FUN_005f9060(object);
+          object->is_underwater = Obj_CheckSurfaceHeight(object);
+          object->intersects_water = Unk_005f9000(object);
         }
 
         if ((object->flags1418 & 0x10000000) != 0 && entry_surface_flag == 0) {
@@ -2777,13 +2703,12 @@ void TerrainPlayer(GameObject_s *obj) {
                        object->character_context == 0xe ||
                        object->character_context == 0xd;
           if (!splash) {
-            i32 animation = CurrentAnim((ANIMPACKET_s *)&object->anim_packet);
+            i32 animation = CurrentAnim((ANIMPACKET_s *)&object->anim_time);
             splash = animation == 5 || animation == 0x28 || animation == 0x4b ||
                      animation == 0x4c;
           }
           if (splash) {
-            FUN_00439bf0((struct SplashObjView *)object,
-                         &object->collision_position, 0);
+            FUN_00439bf0(object, &object->collision_position, 0);
           }
         }
         if (object->b254 != 0 && object->character_context != 0x2c &&
@@ -2801,9 +2726,9 @@ void TerrainPlayer(GameObject_s *obj) {
         Tag_Check(obj);
         FUN_004b8eb0(obj);
         object->p54->move_fn(obj);
-        FUN_004d9290((GameObject_s *)object);
+        FUN_004d9290(object);
         if ((object->p54->model_flags & 0x200000) == 0) {
-          FUN_005d2c50((char *)object);
+          FUN_005d2c50(object);
         }
         object->p112c->buttons_held = held_buttons;
         object->p112c->buttons_pressed = pressed_buttons;
@@ -2811,24 +2736,23 @@ void TerrainPlayer(GameObject_s *obj) {
 
       if ((object->flags140c & 0x400000) == 0 &&
           (Unk4208f0Terrain *)CurTerr != NULL && object->b257 == 0 &&
-          (((Unk4208f0Level *)WORLD->current_level)->flags & 0xe0) == 0 &&
+          (WORLD->current_level->flags & 0xe0) == 0 &&
           object->position.y <
               ((Unk4208f0Terrain *)CurTerr)->minimum_height - 5.0f) {
-        char *escape = (char *)object->doomed_escape_locator;
+        AILOCATOR_s *escape = object->doomed_escape_locator;
         if (escape != NULL && object->player_active == 0) {
           if ((object->flags1410 & 0x8000) != 0) {
             ObjHitObj(NULL, obj, 1, 0, 0, 1);
           }
           if (object->b257 == 0) {
-            StartBigJump(
-                obj, (nuvec_s *)((char *)object->doomed_escape_locator + 0x10),
-                0, 1.0f, 1.0f, 0, 0);
+            StartBigJump(obj, &object->doomed_escape_locator->position, 0, 1.0f,
+                         1.0f, 0, 0);
           }
         } else {
           if (object->b254 != 0) {
             FUN_0043eab0((struct Unk43eab0Obj *)object, 0, 0.0f);
           }
-          KillPlayer((GameObject_s *)object, 3, 1, NULL);
+          KillPlayer(object, 3, 1, NULL);
         }
       }
     }
@@ -2851,10 +2775,10 @@ extern i16 g_unk00961920;
 extern i16 ClimbOverride;
 extern f32 g_unk0096560c;
 extern f32 FRAMETIME;
-void FUN_00423780(char *obj, i32 a);
+void FUN_00423780(GameObject_s *obj, i32 a);
 f32 GizBuildItMul(GameObject_s *obj);
-f32 GizDig_GetSpeed(struct DigObjView *obj);
-f32 FUN_0062f230(char *obj);
+f32 GizDig_GetSpeed(GameObject_s *obj);
+f32 FUN_0062f230(GameObject_s *obj);
 i32 Cheat_IsOn(CHEAT_s *cheat);
 i32 FUN_005a7970(struct Unk5a7970Obj *obj, i32 anim, f32 *out);
 void UpdateAnimPacket(struct CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
@@ -2874,39 +2798,36 @@ struct Unk423780Mid {
 };
 struct Unk5f1330Mid *PlayerItems_CurrentItem(struct Unk5f1330Obj *p);
 
-#define UNK423780_TBL (*(i32 **)(*(char **)(obj + 0x50) + 0xc))
 static __inline void Set423780(char *obj, i16 *slot, i16 v) {
-  if (v != -1 && UNK423780_TBL[v] != 0) {
+  if (v != -1 && (*(i32 **)(*(char **)(obj + 0x50) + 0xc))[v] != 0) {
     *slot = v;
   }
 }
-#define UNK423780_SET(slot, off)                                               \
-  Set423780(obj, (i16 *)(obj + (slot)), *(u16 *)(mid->f8 + (off)));
 
-void FUN_00423780(char *obj, i32 flag) {
-  *(i16 *)(obj + 0x162c) = 1;
-  *(i16 *)(obj + 0x162e) = 4;
-  *(i16 *)(obj + 0x1630) = 0;
-  *(i16 *)(obj + 0x1632) = 3;
-  *(i16 *)(obj + 0x1634) = 0x10;
-  *(i16 *)(obj + 0x1636) = 0x11;
-  *(i16 *)(obj + 0x1638) = 0x16;
-  *(i16 *)(obj + 0x1640) = 6;
-  *(i16 *)(obj + 0x1642) = 7;
-  *(i16 *)(obj + 0x163a) = 0x5c;
-  *(i16 *)(obj + 0x163c) = 0x5a;
-  *(i16 *)(obj + 0x163e) = 0x5b;
-  if (*(u32 *)(obj + 0x1418) & 0x20000) {
-    char *p50 = *(char **)(obj + 0x50);
+void FUN_00423780(GameObject_s *obj, i32 flag) {
+  obj->idle_anim = 1;
+  obj->s162e = 4;
+  obj->walk_anim = 0;
+  obj->run_anim = 3;
+  obj->weapon_anim = 0x10;
+  obj->s1636 = 0x11;
+  obj->shoot_anim = 0x16;
+  obj->jump_animation = 6;
+  obj->land_animation = 7;
+  obj->s163a = 0x5c;
+  obj->s163c = 0x5a;
+  obj->s163e = 0x5b;
+  if (obj->flags1418 & 0x20000) {
+    CHARACTERMODEL_s *p50 = obj->p50;
     i16 v = g_unk00961b20;
-    if ((*(i32 **)(p50 + 0xc))[v] != 0) {
-      *(i16 *)(obj + 0x162c) = v;
+    if (((i32 *)p50->animations)[v] != 0) {
+      obj->idle_anim = v;
     }
     v = g_unk00961b24;
-    if ((*(i32 **)(p50 + 0xc))[v] != 0) {
-      *(i16 *)(obj + 0x1630) = v;
-      *(i16 *)(obj + 0x162e) = g_unk00961b24;
-      *(i16 *)(obj + 0x1632) = g_unk00961b24;
+    if (((i32 *)p50->animations)[v] != 0) {
+      obj->walk_anim = v;
+      obj->s162e = g_unk00961b24;
+      obj->run_anim = g_unk00961b24;
     }
   }
   if (flag != 0) {
@@ -2915,300 +2836,298 @@ void FUN_00423780(char *obj, i32 flag) {
   Unk423780Mid *mid =
       (Unk423780Mid *)PlayerItems_CurrentItem((struct Unk5f1330Obj *)obj);
   if (mid != NULL) {
-    UNK423780_SET(0x162c, 0xce)
-    UNK423780_SET(0x162e, 0xe0)
-    UNK423780_SET(0x1630, 0xde)
-    UNK423780_SET(0x1632, 0xdc)
-    UNK423780_SET(0x1640, 0xe2)
-    UNK423780_SET(0x1642, 0xe4)
-    UNK423780_SET(0x1634, 0xd0)
-    UNK423780_SET(0x1636, 0xd2)
-    UNK423780_SET(0x1638, 0xd4)
-    UNK423780_SET(0x163a, 0xd6)
-    UNK423780_SET(0x163c, 0xd8)
-    UNK423780_SET(0x163e, 0xda)
+    Set423780((char *)obj, &obj->idle_anim, *(u16 *)(mid->f8 + (0xce)));
+    Set423780((char *)obj, &obj->s162e, *(u16 *)(mid->f8 + (0xe0)));
+    Set423780((char *)obj, &obj->walk_anim, *(u16 *)(mid->f8 + (0xde)));
+    Set423780((char *)obj, &obj->run_anim, *(u16 *)(mid->f8 + (0xdc)));
+    Set423780((char *)obj, &obj->jump_animation, *(u16 *)(mid->f8 + (0xe2)));
+    Set423780((char *)obj, &obj->land_animation, *(u16 *)(mid->f8 + (0xe4)));
+    Set423780((char *)obj, &obj->weapon_anim, *(u16 *)(mid->f8 + (0xd0)));
+    Set423780((char *)obj, &obj->s1636, *(u16 *)(mid->f8 + (0xd2)));
+    Set423780((char *)obj, &obj->shoot_anim, *(u16 *)(mid->f8 + (0xd4)));
+    Set423780((char *)obj, &obj->s163a, *(u16 *)(mid->f8 + (0xd6)));
+    Set423780((char *)obj, &obj->s163c, *(u16 *)(mid->f8 + (0xd8)));
+    Set423780((char *)obj, &obj->s163e, *(u16 *)(mid->f8 + (0xda)));
   }
-  char *h1148 = *(char **)(obj + 0x1148);
+  char *h1148 = (char *)obj->p1148;
   if (h1148 != NULL && *(u8 *)(h1148 + 0x189) != 0) {
-    *(i16 *)(obj + 0x162c) = 0x97;
-    if (*(u8 *)(obj + 0x9db) == 0x6b && UNK423780_TBL[0x57c / 4] != 0) {
-      *(i16 *)(obj + 0x162c) = 0xbb;
-    } else if (*(u8 *)(obj + 0x9db) == 0x6e && UNK423780_TBL[0x590 / 4] != 0) {
-      *(i16 *)(obj + 0x162c) = 0x88;
+    obj->idle_anim = 0x97;
+    if ((u8)obj->character_context == 0x6b &&
+        ((i32 *)obj->p50->animations)[0x57c / 4] != 0) {
+      obj->idle_anim = 0xbb;
+    } else if ((u8)obj->character_context == 0x6e &&
+               ((i32 *)obj->p50->animations)[0x590 / 4] != 0) {
+      obj->idle_anim = 0x88;
     }
   } else {
-    i32 *p = UNK423780_TBL;
+    i32 *p = ((i32 *)obj->p50->animations);
     i32 v4 = p[1];
     if (v4 != 0 && p[0x64 / 4] == 0) {
-      *(i16 *)(obj + 0x162c) = 1;
+      obj->idle_anim = 1;
     } else if (p[0x64 / 4] != 0 && v4 == 0) {
-      *(i16 *)(obj + 0x162c) = 0x19;
-    } else if (((*(u32 *)(obj + 0x130c) & 0x80000) ||
-                *(u8 *)(obj + 0x131d) == 1) &&
+      obj->idle_anim = 0x19;
+    } else if (((obj->flags130c & 0x80000) || obj->weapon_scale_state == 1) &&
                p[0x64 / 4] != 0) {
-      *(i16 *)(obj + 0x162c) = 0x19;
+      obj->idle_anim = 0x19;
     }
   }
-  if (*(f32 *)(obj + 0x11d8) == 1.0f || *(u8 *)(obj + 0x131d) == 1) {
-    if (UNK423780_TBL[0xfc / 4] != 0) {
-      *(i16 *)(obj + 0x162e) = 0x3f;
+  if (obj->weapon_scale == 1.0f || obj->weapon_scale_state == 1) {
+    if (((i32 *)obj->p50->animations)[0xfc / 4] != 0) {
+      obj->s162e = 0x3f;
     }
   }
-#define tp (&UNK423780_TBL) // re-derive the table per use, as the original does
-  if ((*(f32 *)(obj + 0x11d8) == 1.0f || *(u8 *)(obj + 0x131d) == 1) &&
+#define tp                                                                     \
+  ((i32 **)&obj->p50                                                           \
+       ->animations) // re-derive the table per use, as the original does
+  if ((obj->weapon_scale == 1.0f || obj->weapon_scale_state == 1) &&
       (*tp)[0x100 / 4] != 0) {
-    *(i16 *)(obj + 0x1630) = 0x40;
-  } else if ((*tp)[0x140 / 4] != 0 && (*(u32 *)(obj + 0x1410) & 0x40000)) {
-    *(i16 *)(obj + 0x1630) = 0x50;
+    obj->walk_anim = 0x40;
+  } else if ((*tp)[0x140 / 4] != 0 && (obj->flags1410 & 0x40000)) {
+    obj->walk_anim = 0x50;
   }
-  if ((*(f32 *)(obj + 0x11d8) == 1.0f || *(u8 *)(obj + 0x131d) == 1) &&
+  if ((obj->weapon_scale == 1.0f || obj->weapon_scale_state == 1) &&
       (*tp)[0x5c / 4] != 0) {
-    *(i16 *)(obj + 0x1632) = 0x17;
+    obj->run_anim = 0x17;
   }
-  if (*(u32 *)(obj + 0x1418) & 0x800) {
+  if (obj->flags1418 & 0x800) {
     if ((*tp)[0x560 / 4] != 0) {
-      *(i16 *)(obj + 0x162c) = 0x158;
+      obj->idle_anim = 0x158;
     }
     if ((*tp)[0x56c / 4] != 0) {
-      *(i16 *)(obj + 0x162e) = 0x15b;
+      obj->s162e = 0x15b;
     }
     if ((*tp)[0x558 / 4] != 0) {
-      *(i16 *)(obj + 0x1630) = 0x156;
+      obj->walk_anim = 0x156;
     }
     if ((*tp)[0x55c / 4] != 0) {
-      *(i16 *)(obj + 0x1632) = 0x157;
+      obj->run_anim = 0x157;
     }
   } else {
-    char *h1144 = *(char **)(obj + 0x1144);
+    Unk_GameObject1144 *h1144 = obj->p1144;
     if (h1144 == NULL) {
       return;
     }
-    u32 t = *(u32 *)(h1144 + 0x14);
+    u32 t = (u32)h1144->flags14;
     if (t & 0x10) {
       if ((*tp)[0x5b0 / 4] != 0) {
-        *(i16 *)(obj + 0x162e) = 0x16c;
+        obj->s162e = 0x16c;
       }
       if ((*tp)[0x5b4 / 4] != 0) {
-        *(i16 *)(obj + 0x1630) = 0x16d;
+        obj->walk_anim = 0x16d;
       }
       if ((*tp)[0x5b8 / 4] != 0) {
-        *(i16 *)(obj + 0x1632) = 0x16e;
+        obj->run_anim = 0x16e;
       }
       if ((*tp)[0x5bc / 4] != 0) {
-        *(i16 *)(obj + 0x1640) = 0x16f;
+        obj->jump_animation = 0x16f;
       }
       if ((*tp)[0x5c0 / 4] != 0) {
-        *(i16 *)(obj + 0x1642) = 0x170;
+        obj->land_animation = 0x170;
       }
     } else if (t & 0x40) {
-      if (*(u8 *)(obj + 0x9db) == 0x43 && *(u8 *)(obj + 0x9dd) == 5) {
+      if ((u8)obj->character_context == 0x43 && obj->b9dd == 5) {
         return;
       }
       if ((*tp)[0x31c / 4] != 0) {
-        *(i16 *)(obj + 0x162e) = 0xc7;
+        obj->s162e = 0xc7;
       }
       if ((*tp)[0x320 / 4] != 0) {
-        *(i16 *)(obj + 0x1630) = 0xc8;
+        obj->walk_anim = 0xc8;
       }
       if ((*tp)[0x324 / 4] != 0) {
-        *(i16 *)(obj + 0x1632) = 0xc9;
+        obj->run_anim = 0xc9;
       }
       if ((*tp)[0x328 / 4] != 0) {
-        *(i16 *)(obj + 0x1640) = 0xca;
+        obj->jump_animation = 0xca;
       }
       if ((*tp)[0x32c / 4] != 0) {
-        *(i16 *)(obj + 0x1642) = 0xcb;
+        obj->land_animation = 0xcb;
       }
     } else if (t & 0x80) {
       if ((*tp)[0x60c / 4] != 0) {
-        *(i16 *)(obj + 0x162c) = 0x183;
+        obj->idle_anim = 0x183;
       }
       if ((*tp)[0x610 / 4] != 0) {
-        *(i16 *)(obj + 0x162e) = 0x184;
+        obj->s162e = 0x184;
       }
       if ((*tp)[0x614 / 4] != 0) {
-        *(i16 *)(obj + 0x1630) = 0x185;
+        obj->walk_anim = 0x185;
       }
       if ((*tp)[0x618 / 4] != 0) {
-        *(i16 *)(obj + 0x1632) = 0x186;
+        obj->run_anim = 0x186;
       }
       if ((*tp)[0x61c / 4] != 0) {
-        *(i16 *)(obj + 0x1640) = 0x187;
+        obj->jump_animation = 0x187;
       }
       if ((*tp)[0x620 / 4] != 0) {
-        *(i16 *)(obj + 0x1642) = 0x188;
+        obj->land_animation = 0x188;
       }
     } else if (t & 8) {
       if ((*tp)[0x5cc / 4] != 0) {
-        *(i16 *)(obj + 0x162c) = 0x173;
+        obj->idle_anim = 0x173;
       }
       if ((*tp)[0x5d0 / 4] != 0) {
-        *(i16 *)(obj + 0x162e) = 0x174;
+        obj->s162e = 0x174;
       }
       if ((*tp)[0x5d4 / 4] != 0) {
-        *(i16 *)(obj + 0x1630) = 0x175;
+        obj->walk_anim = 0x175;
       }
       if ((*tp)[0x5d8 / 4] != 0) {
-        *(i16 *)(obj + 0x1632) = 0x176;
+        obj->run_anim = 0x176;
       }
       if ((*tp)[0x5dc / 4] != 0) {
-        *(i16 *)(obj + 0x1640) = 0x177;
+        obj->jump_animation = 0x177;
       }
       if ((*tp)[0x5e0 / 4] != 0) {
-        *(i16 *)(obj + 0x1642) = 0x178;
+        obj->land_animation = 0x178;
       }
     } else if (t & 4) {
       if ((*tp)[0x5ec / 4] != 0) {
-        *(i16 *)(obj + 0x162c) = 0x17b;
+        obj->idle_anim = 0x17b;
       }
       if ((*tp)[0x5f0 / 4] != 0) {
-        *(i16 *)(obj + 0x162e) = 0x17c;
+        obj->s162e = 0x17c;
       }
       if ((*tp)[0x5f4 / 4] != 0) {
-        *(i16 *)(obj + 0x1630) = 0x17d;
+        obj->walk_anim = 0x17d;
       }
       if ((*tp)[0x5f8 / 4] != 0) {
-        *(i16 *)(obj + 0x1632) = 0x17e;
+        obj->run_anim = 0x17e;
       }
       if ((*tp)[0x5fc / 4] != 0) {
-        *(i16 *)(obj + 0x1640) = 0x17f;
+        obj->jump_animation = 0x17f;
       }
       if ((*tp)[0x600 / 4] != 0) {
-        *(i16 *)(obj + 0x1642) = 0x180;
+        obj->land_animation = 0x180;
       }
     } else if (t & 2) {
       if ((*tp)[0x628 / 4] != 0) {
-        *(i16 *)(obj + 0x1640) = 0x18a;
+        obj->jump_animation = 0x18a;
       }
       if ((*tp)[0x62c / 4] != 0) {
-        *(i16 *)(obj + 0x1642) = 0x18b;
+        obj->land_animation = 0x18b;
       }
     }
   }
 }
 #undef tp
-#undef UNK423780_TBL
-#undef UNK423780_SET
 
 struct Unk00424090Flags {
   u32 low : 15;
   u32 parity : 1;
 };
 
-void FUN_00424090(char *obj) {
+void FUN_00424090(GameObject_s *obj) {
   f32 v18 = 1.0f;
-  char *ch = *(char **)(obj + 0x112c);
+  GAMEPAD_s *ch = obj->p112c;
   if (g_unk00960578 != -1) {
-    if (*(i8 *)(obj + 0x9db) == g_unk00960578)
+    if (obj->character_context == g_unk00960578)
       return;
-    if (*(u32 *)(obj + 0x1418) & 0x4000)
+    if (obj->flags1418 & 0x4000)
       return;
   }
   FUN_00423780(obj, 0);
-  u16 a = *(u16 *)(obj + 0x3e);
-  u16 b = *(u16 *)(obj + 0xa16);
-  char *anim = *(char **)(obj + 0x50);
-  *(u16 *)(obj + 0x40) = a;
-  *(u16 *)(obj + 0xa18) = b;
-  if (!(*(u32 *)(obj + 0x1f8) & 0x40000))
-    (*(void (**)(char *))(*(char **)(obj + 0x54) + 0x1c))(obj);
-  u16 t = *(u16 *)(obj + 0x3b6);
-  if (t != 0xffff && ((t == 0x1a3 && *(u8 *)(obj + 0x9db) != 0x1c) ||
-                      *(u16 *)(obj + 0x42) == t))
-    *(u16 *)(obj + 0x42) = *(u16 *)(obj + 0x3b8);
+  u16 a = (u16)obj->animation_index;
+  u16 b = *(u16 *)&obj->mini_anim_packet[30];
+  CHARACTERMODEL_s *anim = obj->p50;
+  obj->previous_animation = a;
+  *(u16 *)&obj->mini_anim_packet[32] = b;
+  if (!(obj->flags1f8 & 0x40000))
+    ((void (*)(char *))obj->p54->animate_fn)((char *)obj);
+  u16 t = (u16)obj->s3b6;
+  if (t != 0xffff && ((t == 0x1a3 && (u8)obj->character_context != 0x1c) ||
+                      (u16)obj->requested_anim == t))
+    obj->requested_anim = (u16)obj->s3b8;
   if (anim == 0)
     return;
-  u8 cl = *(u8 *)(obj + 0x257);
-  if (cl != 0 && *(f32 *)(obj + 0x1540) == 0.0f)
+  u8 cl = (u8)obj->b257;
+  if (cl != 0 && obj->death_delay == 0.0f)
     return;
   if (cl == 1)
     return;
   f32 sign = 1.0f;
-  if (*(u32 *)(obj + 0x1410) & 0x40000)
+  if (obj->flags1410 & 0x40000)
     sign = -1.0f;
   f32 s10;
-  if ((*(void ***)(*(char **)(obj + 0x50) + 0xc))[*(i16 *)(obj + 0x162c)] ==
-      0) {
-    char *c24 = *(char **)(*(char **)(obj + 0x54) + 0x24);
-    if (*(u32 *)(c24 + 0x13c) & 0x100000) {
-      s10 = *(f32 *)(obj + 0x146c) * *(f32 *)(obj + 0x70) +
-            *(f32 *)(obj + 0x1464) * *(f32 *)(obj + 0x68);
+  if (obj->p50->animations[obj->idle_anim] == 0) {
+    GAMECHARACTERDATA_s *c24 = obj->p54->game_character;
+    if (c24->flags13c & 0x100000) {
+      s10 = obj->facing_direction.z * obj->velocity.z +
+            obj->facing_direction.x * obj->velocity.x;
       if (s10 < 0.0f)
         s10 = 0.0f;
     } else {
-      s10 = *(f32 *)(ch + 0x28);
+      s10 = ch->input_magnitude;
     }
-  } else if (*(u8 *)(obj + 0x9db) == 0x4b) {
-    s10 = *(f32 *)(ch + 0x28);
+  } else if ((u8)obj->character_context == 0x4b) {
+    s10 = ch->input_magnitude;
   } else {
-    s10 = *(f32 *)(ch + 0x34);
+    s10 = ch->animation_input_magnitude;
   }
-  u8 mode = *(u8 *)(obj + 0x9db);
+  u8 mode = (u8)obj->character_context;
   f32 m;
-  if (mode == 0x2d && *(i32 *)(obj + 0x9bc) != 0) {
-    m = GizBuildItMul((GameObject_s *)obj);
-  } else if (*(u8 *)(obj + 0x9db) == 0x64 && *(i32 *)(obj + 0x9bc) != 0) {
-    m = GizDig_GetSpeed((struct DigObjView *)obj);
+  if (mode == 0x2d && obj->big_jump_destination != 0) {
+    m = GizBuildItMul(obj);
+  } else if ((u8)obj->character_context == 0x64 &&
+             obj->big_jump_destination != 0) {
+    m = GizDig_GetSpeed(obj);
   } else if (((i8)mode == LEGOCONTEXT_SPECIALMOVE ||
               (i8)mode == g_unk0096052c) &&
-             *(u8 *)(obj + 0x9de) != 0) {
+             obj->special_move != 0) {
     m = FUN_0062f230(obj);
-  } else if (mode == 0x43 && *(u8 *)(obj + 0x9dd) == 5 &&
+  } else if (mode == 0x43 && obj->b9dd == 5 &&
              Cheat_IsOn(&g_unk00936f10[CHEAT_MAGNETMOVE]) &&
-             *(u16 *)(obj + 0x9d0) != 0xffff &&
-             (*(u16 *)(obj + 0x9d0) == (u16)g_unk00961914 ||
-              *(u16 *)(obj + 0x9d0) == (u16)g_unk00961918 ||
-              *(u16 *)(obj + 0x9d0) == (u16)g_unk0096191c ||
-              *(u16 *)(obj + 0x9d0) == (u16)g_unk00961920 ||
-              *(u16 *)(obj + 0x9d0) == (u16)ClimbOverride)) {
+             (u16)obj->context_animation != 0xffff &&
+             ((u16)obj->context_animation == (u16)g_unk00961914 ||
+              (u16)obj->context_animation == (u16)g_unk00961918 ||
+              (u16)obj->context_animation == (u16)g_unk0096191c ||
+              (u16)obj->context_animation == (u16)g_unk00961920 ||
+              (u16)obj->context_animation == (u16)ClimbOverride)) {
     m = g_unk00961714;
-  } else if (*(u8 *)(obj + 0x9db) == 0x4e &&
-             Cheat_IsOn(&g_unk00936f10[CHEAT_MAGNETMOVE]) &&
-             *(u8 *)(obj + 0x9dd) == 5 &&
-             (*(u16 *)(obj + 0x9d0) == 0xc6 || *(u16 *)(obj + 0x9d0) == 0xc8)) {
+  } else if ((u8)obj->character_context == 0x4e &&
+             Cheat_IsOn(&g_unk00936f10[CHEAT_MAGNETMOVE]) && obj->b9dd == 5 &&
+             ((u16)obj->context_animation == 0xc6 ||
+              (u16)obj->context_animation == 0xc8)) {
     m = g_unk00961714;
   } else {
     if (FUN_005a7970((struct Unk5a7970Obj *)obj, 0xe2, &m) == 0)
       m = 1.0f;
   }
-  if ((*(u32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x14c) & 0x80000) &&
-      *(i32 *)(obj + 0x1158) == 0)
+  if ((obj->p54->game_character->flags14c & 0x80000) && obj->p1158 == 0)
     m = 0.0f;
   f32 big = FRAMETIME * 30.0 * m;
   f32 small = FRAMETIME * m;
-  if ((*(u32 *)(obj + 0x1418) & 0x20000) && *(u8 *)(obj + 0x9db) == 0x26)
+  if ((obj->flags1418 & 0x20000) && (u8)obj->character_context == 0x26)
     v18 = g_unk0096560c;
-  UpdateAnimPacket((struct CHARACTERMODEL_s *)anim, (ANIMPACKET_s *)(obj + 8),
-                   big * v18, s10 * sign, small,
-                   *(f32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0xb4));
-  if (*(u8 *)(obj + 0x38) & 4) {
+  UpdateAnimPacket(anim, (ANIMPACKET_s *)&obj->anim_time, big * v18, s10 * sign,
+                   small, obj->p54->game_character->backwards_factor);
+  if (obj->anim_flags & 4) {
     f32 *p = 0;
-    if (*(u8 *)(obj + 0x39) != 0) {
-      if (*(u16 *)(obj + 0x3c) == 0x5f)
-        p = (f32 *)(obj + 0x1c);
-    } else if (*(u16 *)(obj + 0x3e) == 0x5f) {
-      p = (f32 *)(obj + 8);
+    if (obj->anim_blending != 0) {
+      if ((u16)obj->blend_target_animation == 0x5f)
+        p = &obj->blend_target_time;
+    } else if ((u16)obj->animation_index == 0x5f) {
+      p = &obj->anim_time;
     }
     if (p != 0) {
-      f32 dur = AnimDuration(*(i16 *)(obj + 0x15b0), 0x5f, 0.0f, 0.0f, 0);
+      f32 dur = AnimDuration(obj->character_id, 0x5f, 0.0f, 0.0f, 0);
       i32 n = (i32)(dur / (f64)0.3f);
       if (NuFmod(dur, 3.0f) > 0.15f)
         n++;
       i32 idx = qrand() / (0xffff / n + 1);
       f32 lim =
-          *(i8 *)(*(char **)(*(char **)(*(char **)(obj + 0x50) + 8) + 0x17c) +
+          *(i8 *)(*(char **)((char *)obj->p50->animation_configs + 0x17c) +
                   0xe) *
               0.3f * idx +
           1.0f;
       if ((f64)lim <
-          NuAnimEndFrame(
-              *(void **)(*(char **)(*(char **)(obj + 0x50) + 0xc) + 0x17c)))
+          NuAnimEndFrame(*(void **)((char *)obj->p50->animations + 0x17c)))
         *p = lim;
-      ((Unk00424090Flags *)(obj + 0x130c))->parity = idx;
+      ((Unk00424090Flags *)&obj->b130c)->parity = idx;
     }
   }
-  FUN_005f4e00((GameObject_s *)obj);
-  FUN_0063a020((GameObject_s *)obj);
+  FUN_005f4e00(obj);
+  FUN_0063a020(obj);
   AddFootSteps((struct HeadObj *)obj);
 }
 
@@ -3261,10 +3180,6 @@ struct AnimModelView {
   char pad0[0xc];
   void **anims;
 };
-struct AnimObjView {
-  char pad0[0x50];
-  AnimModelView *model;
-};
 extern "C" float NuAnimEndFrame(void *animation_data);
 
 struct Unk424a20Ch {
@@ -3272,36 +3187,6 @@ struct Unk424a20Ch {
   signed char f213;
   char pad214[0x227 - 0x214];
   u8 f227;
-};
-struct Unk424a20Pl {
-  char pad0[0x24];
-  Unk424a20Ch *f24;
-};
-struct Unk424a20Obj {
-  char pad0[0x50];
-  char *f50;
-  Unk424a20Pl *f54;
-  char pad58[0x80 - 0x58];
-  nuvec_s f80;
-  char pad8c[0xbc8 - 0x8c];
-  numtx_s fbc8[1];
-  char pad_after[0x11cc - 0xbc8 - sizeof(numtx_s)];
-  f32 f11cc;
-  f32 f11d0;
-  char pad11d4[0x1321 - 0x11d4];
-  u8 f1321;
-  char pad1322[0x1548 - 0x1322];
-  f32 f1548;
-  char pad154c[0x15c3 - 0x154c];
-  u8 f15c3;
-};
-struct Unk424a20Pw {
-  char pad0[0xd0];
-  f32 fd0;
-};
-struct Unk424a20World {
-  char pad0[0x12c];
-  Unk424a20Pw *f12c;
 };
 i32 Draw3DObjectMtx(WORLDINFO_s *world, i32 object_index, numtx_s *mtx);
 i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
@@ -3350,8 +3235,8 @@ i32 Unk_00424710(void) { return 0; }
 static __declspec(noinline) void FUN_00424720(char *obj) {
   if (g_unk00962144 != 0) {
     NULISTHDR *list = (NULISTHDR *)(obj + 0xb18);
-    for (char *n = (char *)NuListGetHead(list); n != 0;
-         n = (char *)NuListGetNext(list, (NULISTLNK *)n)) {
+    for (nulistlnk_s *n = NuListGetHead(list); n != 0;
+         n = NuListGetNext(list, n)) {
       char *q = At<char *>(n, 0x14);
       if (At<u8>(n, 0x26) == 0) {
         if (!(At<char *>(n, 0x14) != 0
@@ -3377,7 +3262,7 @@ static __declspec(noinline) void FUN_00424720(char *obj) {
           rotation = &rot;
         }
         i32 pulse = 0;
-        if (PulsePeriod_00424720(n, &period)) {
+        if (PulsePeriod_00424720((char *)n, &period)) {
           pulse = 1;
           f32 s = (NuSinApprox((
                        i32)(NuFmod(GameTimer.time_elapsed_mod_seconds, period) /
@@ -3394,9 +3279,8 @@ static __declspec(noinline) void FUN_00424720(char *obj) {
         DrawObjectOnCharacter(WORLD, (GameObject_s *)obj, -1,
                               (nuhspecial_s *)(At<char *>(n, 8) + 0x100),
                               locator, -1, (numtx_s *)(obj + 0xb98), 0,
-                              At<u32>(obj, 0x1584), (numtx_s *)rotation,
-                              translation, 1.0f, At<f32>(n, 0x1c), 1,
-                              (numtx_s *)&out);
+                              At<u32>(obj, 0x1584), rotation, translation, 1.0f,
+                              At<f32>(n, 0x1c), 1, &out);
         if (g_unkac9ffc != 0) {
           g_unkac9ffc(obj, &out, At<char *>(n, 8), At<f32>(n, 0x20));
         }
@@ -3406,18 +3290,17 @@ static __declspec(noinline) void FUN_00424720(char *obj) {
         if ((At<u64>(At<char *>(n, 8), 0x30) & 1) != 0 &&
             At<u8>(n, 0x26) == 2) {
           NuVecMtxTransform((nuvec_s *)(obj + 0xb2c),
-                            (nuvec_s *)(At<char *>(n, 8) + 0x50),
-                            (numtx_s *)&out);
+                            (nuvec_s *)(At<char *>(n, 8) + 0x50), &out);
         }
       }
     }
   }
 }
-static __declspec(noinline) void FUN_00424a20(Unk424a20Obj *obj, i32 reflect) {
-  Unk424a20Ch *ch = obj->f54->f24;
+static __declspec(noinline) void FUN_00424a20(GameObject_s *obj, i32 reflect) {
+  Unk424a20Ch *ch = (Unk424a20Ch *)obj->p54->game_character;
   i32 idx = ch->f213;
   nuvec_s s;
-  if (obj->f1321 == 0 && ch->f227 > 0 && obj->f11d0 > 0.0f) {
+  if (obj->shield_hitpoints == 0 && ch->f227 > 0 && obj->f11d0 > 0.0f) {
     if ((GameTimer.update_count & 3) >= 2)
       return;
     s.x = 1.0f;
@@ -3429,15 +3312,15 @@ static __declspec(noinline) void FUN_00424a20(Unk424a20Obj *obj, i32 reflect) {
   numtx_s m;
   s.y = s.z = s.x;
   NuMtxSetScale(&m, &s);
-  if (idx != -1 && *(i32 *)(obj->f50 + idx * 4 + 0x14) != 0)
-    NuMtxTranslate(&m, (nuvec_s *)&obj->fbc8[idx]);
+  if (idx != -1 && obj->p50->points_of_interest[idx] != 0)
+    NuMtxTranslate(&m, (nuvec_s *)&obj->locator_matrices[idx].m30);
   else
-    NuMtxTranslate(&m, &obj->f80);
+    NuMtxTranslate(&m, &obj->collision_position);
   Draw3DObjectMtx(0, obj->f11d0 > 0.0f ? 0x65 : 0x64, &m);
   if (reflect != 0) {
     numtx_s r;
-    if (MatrixReflection(&m, obj->f15c3, obj->f1548,
-                         ((Unk424a20World *)WORLD)->f12c->fd0, &r) != 0) {
+    if (MatrixReflection(&m, obj->reflection_enabled, obj->f1548,
+                         WORLD->current_level->reflect_y, &r) != 0) {
       NuRndrStartReflectionRender(0);
       Draw3DObjectMtx(0, obj->f11d0 > 0.0f ? 0x7b : 0x7a, &r);
       NuRndrEndReflectionRender();
@@ -3456,7 +3339,7 @@ static void FUN_00424bf0(GameObject_s *obj, i32 reflect) {
   f32 *noise_scale = &At<f32>(obj, 0x1258);
   i32 locator;
   i32 effect_index;
-  if (WORLD->lev_objs[0x66].active != 0 && WORLD->lev_objs[0x67].active != 0) {
+  if (WORLD->lev_objs[102].active != 0 && WORLD->lev_objs[103].active != 0) {
     effect_index = 0;
     for (locator = 0; locator < 20; ++locator) {
       f32 ratio;
@@ -3483,8 +3366,7 @@ static void FUN_00424bf0(GameObject_s *obj, i32 reflect) {
       Draw3DObjectMtx(0, 0x67, &matrix);
       if (reflect != 0 &&
           MatrixReflection(&matrix, At<u8>(obj, 0x15c3), At<f32>(obj, 0x1548),
-                           ((Unk424a20World *)WORLD)->f12c->fd0,
-                           &reflected) != 0) {
+                           WORLD->current_level->reflect_y, &reflected) != 0) {
         first = LevelObject_GetReflection(0x66);
         if (WORLD->lev_objs[first].active == 0) {
           first = 0x66;
@@ -3573,15 +3455,14 @@ static void FUN_00424e90(GameObject_s *obj, i32 reflect) {
   if (angle != 0) {
     NuMtxPreRotateY(&matrix, angle);
   }
-  NuSpecialDrawAt((nuhspecial_s *)&WORLD->lev_objs[model], &matrix);
+  NuSpecialDrawAt(&WORLD->lev_objs[model].special, &matrix);
   reflection_model = LevelObject_GetReflection(model);
   if (reflection_model != -1 && WORLD->lev_objs[reflection_model].active != 0 &&
       reflect != 0 &&
       MatrixReflection(&matrix, At<u8>(obj, 0x15c3), At<f32>(obj, 0x1548),
-                       ((Unk424a20World *)WORLD)->f12c->fd0, &reflected) != 0) {
+                       WORLD->current_level->reflect_y, &reflected) != 0) {
     NuRndrStartReflectionRender(0);
-    NuSpecialDrawAt((nuhspecial_s *)&WORLD->lev_objs[reflection_model],
-                    &reflected);
+    NuSpecialDrawAt(&WORLD->lev_objs[reflection_model].special, &reflected);
     NuRndrEndReflectionRender();
   }
 }
@@ -3602,7 +3483,7 @@ static __declspec(noinline) void FUN_004251d0(i32 locator, GameObject_s *obj,
     return;
   }
   frame =
-      AnimPlaying((ANIMPACKET_s *)((char *)obj + 8), At<i16>(obj, 0x9d0), 1, 0);
+      AnimPlaying((ANIMPACKET_s *)&obj->anim_time, At<i16>(obj, 0x9d0), 1, 0);
   if (frame == 0) {
     return;
   }
@@ -3635,7 +3516,7 @@ static __declspec(noinline) void FUN_004251d0(i32 locator, GameObject_s *obj,
   scaling.y = scaling.z = scaling.x;
   matrix = At<numtx_s>(obj, 0xb98 + locator * 0x40);
   if (normalise != 0) {
-    NuVecNorm((nuvec_s *)&matrix.m00, (nuvec_s *)&matrix.m00);
+    NuVecNorm((nuvec_s *)&matrix, (nuvec_s *)&matrix);
     NuVecNorm((nuvec_s *)&matrix.m10, (nuvec_s *)&matrix.m10);
     NuVecNorm((nuvec_s *)&matrix.m20, (nuvec_s *)&matrix.m20);
   }
@@ -3643,35 +3524,35 @@ static __declspec(noinline) void FUN_004251d0(i32 locator, GameObject_s *obj,
     NuMtxPreRotateY(&matrix, At<u16>(obj, 0x9ca));
   }
   NuMtxPreScale(&matrix, &scaling);
-  NuSpecialDrawAt((nuhspecial_s *)&WORLD->lev_objs[model], &matrix);
+  NuSpecialDrawAt(&WORLD->lev_objs[model].special, &matrix);
   if (extra_model != -1 && WORLD->lev_objs[extra_model].active != 0) {
-    NuSpecialDrawAt((nuhspecial_s *)&WORLD->lev_objs[extra_model], &matrix);
+    NuSpecialDrawAt(&WORLD->lev_objs[extra_model].special, &matrix);
   }
   if (reflect != 0 &&
       MatrixReflection(&matrix, At<u8>(obj, 0x15c3), At<f32>(obj, 0x1548),
-                       ((Unk424a20World *)WORLD)->f12c->fd0, &reflected) != 0) {
-    NuSpecialDrawAt((nuhspecial_s *)&WORLD->lev_objs[model], &reflected);
+                       WORLD->current_level->reflect_y, &reflected) != 0) {
+    NuSpecialDrawAt(&WORLD->lev_objs[model].special, &reflected);
     if (extra_model != -1 && WORLD->lev_objs[extra_model].active != 0) {
-      NuSpecialDrawAt((nuhspecial_s *)&WORLD->lev_objs[extra_model], &matrix);
+      NuSpecialDrawAt(&WORLD->lev_objs[extra_model].special, &matrix);
     }
   }
 }
 
-static __declspec(noinline) i32 AnimFrameFraction_00425560(AnimObjView *obj,
+static __declspec(noinline) i32 AnimFrameFraction_00425560(GameObject_s *obj,
                                                            i32 anim, f32 *out) {
-  f32 *cur = AnimPlaying((ANIMPACKET_s *)((char *)obj + 8), anim, 1, 1);
+  f32 *cur = AnimPlaying((ANIMPACKET_s *)&obj->anim_time, anim, 1, 1);
   f32 end;
   f32 start;
   f32 last;
   if (cur == 0) {
     return 0;
   }
-  end = NuAnimEndFrame(obj->model->anims[anim]);
-  start = AnimListFrame((CHARACTERMODEL_s *)obj->model, anim, 0);
+  end = NuAnimEndFrame(obj->p50->animations[anim]);
+  start = AnimListFrame(obj->p50, anim, 0);
   if (start < 1.0f) {
     return 0;
   }
-  last = AnimListFrame((CHARACTERMODEL_s *)obj->model, anim, 1);
+  last = AnimListFrame(obj->p50, anim, 1);
   if (last < 1.0f) {
     return 0;
   }
@@ -3713,7 +3594,7 @@ static __declspec(noinline) void FUN_004256d0(i32 locator, GameObject_s *obj,
     return;
   }
   frame =
-      AnimPlaying((ANIMPACKET_s *)((char *)obj + 8), At<i16>(obj, 0x9d0), 1, 0);
+      AnimPlaying((ANIMPACKET_s *)&obj->anim_time, At<i16>(obj, 0x9d0), 1, 0);
   if (frame == 0) {
     return;
   }
@@ -3757,7 +3638,7 @@ static __declspec(noinline) void FUN_004256d0(i32 locator, GameObject_s *obj,
   scaling.y = scaling.z = scaling.x;
   matrix = At<numtx_s>(obj, 0xb98 + locator * 0x40);
   if (normalise != 0) {
-    NuVecNorm((nuvec_s *)&matrix.m00, (nuvec_s *)&matrix.m00);
+    NuVecNorm((nuvec_s *)&matrix, (nuvec_s *)&matrix);
     NuVecNorm((nuvec_s *)&matrix.m10, (nuvec_s *)&matrix.m10);
     NuVecNorm((nuvec_s *)&matrix.m20, (nuvec_s *)&matrix.m20);
   }
@@ -3765,35 +3646,35 @@ static __declspec(noinline) void FUN_004256d0(i32 locator, GameObject_s *obj,
     NuMtxPreRotateY(&matrix, At<u16>(obj, 0x9ca));
   }
   NuMtxPreScale(&matrix, &scaling);
-  NuSpecialDrawAt((nuhspecial_s *)&WORLD->lev_objs[model], &matrix);
+  NuSpecialDrawAt(&WORLD->lev_objs[model].special, &matrix);
   if (extra_model != -1 && WORLD->lev_objs[extra_model].active != 0) {
-    NuSpecialDrawAt((nuhspecial_s *)&WORLD->lev_objs[extra_model], &matrix);
+    NuSpecialDrawAt(&WORLD->lev_objs[extra_model].special, &matrix);
   }
   if (reflect != 0 &&
       MatrixReflection(&matrix, At<u8>(obj, 0x15c3), At<f32>(obj, 0x1548),
-                       ((Unk424a20World *)WORLD)->f12c->fd0, &reflected) != 0) {
-    NuSpecialDrawAt((nuhspecial_s *)&WORLD->lev_objs[model], &reflected);
+                       WORLD->current_level->reflect_y, &reflected) != 0) {
+    NuSpecialDrawAt(&WORLD->lev_objs[model].special, &reflected);
     if (extra_model != -1 && WORLD->lev_objs[extra_model].active != 0) {
-      NuSpecialDrawAt((nuhspecial_s *)&WORLD->lev_objs[extra_model], &matrix);
+      NuSpecialDrawAt(&WORLD->lev_objs[extra_model].special, &matrix);
     }
   }
 }
 
-static __declspec(noinline) i32 AnimFrameFraction_00425af0(AnimObjView *obj,
+static __declspec(noinline) i32 AnimFrameFraction_00425af0(GameObject_s *obj,
                                                            i32 anim, f32 *out) {
-  f32 *cur = AnimPlaying((ANIMPACKET_s *)((char *)obj + 8), anim, 1, 1);
+  f32 *cur = AnimPlaying((ANIMPACKET_s *)&obj->anim_time, anim, 1, 1);
   f32 end;
   f32 start;
   f32 last;
   if (cur == 0) {
     return 0;
   }
-  end = NuAnimEndFrame(obj->model->anims[anim]);
-  start = AnimListFrame((CHARACTERMODEL_s *)obj->model, anim, 0);
+  end = NuAnimEndFrame(obj->p50->animations[anim]);
+  start = AnimListFrame(obj->p50, anim, 0);
   if (start < 1.0f) {
     return 0;
   }
-  last = AnimListFrame((CHARACTERMODEL_s *)obj->model, anim, 1);
+  last = AnimListFrame(obj->p50, anim, 1);
   if (last < 1.0f) {
     return 0;
   }
@@ -3833,11 +3714,11 @@ static __declspec(noinline) void FUN_00425c60(GameObject_s *obj, i32 reflect) {
   scaling.x = scaling.y = scaling.z = scale;
   model = At<i16>(obj, 0x9d2);
   angle = 0;
-  if (WORLD->lev_objs[0xd7].active != 0) {
+  if (WORLD->lev_objs[215].active != 0) {
     angle = (u16)((f64)NuFmod(GameTimer.time_elapsed, 0.4f) /
                   0.4000000059604645 * 65536.0);
-  } else if (WORLD->lev_objs[0xd8].active == 0 &&
-             WORLD->lev_objs[0xd9].active != 0) {
+  } else if (WORLD->lev_objs[216].active == 0 &&
+             WORLD->lev_objs[217].active != 0) {
     angle = (u16)((f64)NuFmod(GameTimer.time_elapsed, 3.0f) / 3.0 * 65536.0);
   }
   locator = At<i8>(At<char *>(At<char *>(obj, 0x54), 0x24), 0x208);
@@ -3850,8 +3731,7 @@ static __declspec(noinline) void FUN_00425c60(GameObject_s *obj, i32 reflect) {
     Draw3DObjectMtx(0, model, &matrix);
     if (reflect != 0 &&
         MatrixReflection(&matrix, At<u8>(obj, 0x15c3), At<f32>(obj, 0x1548),
-                         ((Unk424a20World *)WORLD)->f12c->fd0,
-                         &reflected) != 0) {
+                         WORLD->current_level->reflect_y, &reflected) != 0) {
       NuRndrStartReflectionRender(0);
       Draw3DObjectMtx(0, model, &reflected);
       NuRndrEndReflectionRender();
@@ -3894,12 +3774,12 @@ void FUN_00425ed0(i32 slot, CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
           NuMtxTranslate(&m, pos);
           m.m31 = NuSinApprox((i32)(last * 32768.0f)) * 0.2f + m.m31;
           if (special == 0) {
-            DrawObjectOnCharacter(WORLD, obj, 0xda, 0, 0, -1, (numtx_s *)&m,
+            DrawObjectOnCharacter(WORLD, obj, 0xda, 0, 0, -1, &m,
                                   At<u8>(obj, 0x15c4), At<u32>(obj, 0x1584), 0,
                                   0, 1.0f, 1.0f, 0, 0);
           } else {
-            DrawObjectOnCharacter(WORLD, obj, -1, special, 0, -1, (numtx_s *)&m,
-                                  0, layers, 0, 0, 1.0f, 1.0f, 0, 0);
+            DrawObjectOnCharacter(WORLD, obj, -1, special, 0, -1, &m, 0, layers,
+                                  0, 0, 1.0f, 1.0f, 0, 0);
           }
         }
       }
@@ -3907,17 +3787,11 @@ void FUN_00425ed0(i32 slot, CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
   }
 }
 
-void ResetPlayer(char *object, i32 reset_moves, nuvec_s *position,
+void ResetPlayer(GameObject_s *object, i32 reset_moves, nuvec_s *position,
                  i32 snap_to_surface);
 
 extern i32 g_unk00ab3988;
 
-struct UnkShadowObj {
-  char pad0[0x84];
-  f32 y;
-  char pad1[0x21c - 0x88];
-  f32 floor_height;
-};
 extern i32 VehicleArea;
 void NuRndrShadowDirCol(const NUVEC *direction, u32 colour, f32 near_distance,
                         f32 far_distance);
@@ -3926,17 +3800,16 @@ extern i32 Paused;
 
 extern i32 g_unk00961b30;
 
-i32 FUN_0059b990(void *model, void *character_data, void *animation,
-                 void *matrix, void *secondary, void *reflection, void *unused,
-                 void *auxiliary, void *object, u32 flags, void *joints,
-                 i32 joint_count, i32 paused, f32 frametime, void *output,
-                 void *callback, void *debris);
+i32 FUN_0059b990(CHARACTERMODEL_s *model, void *character_data,
+                 ANIMPACKET_s *animation, void *matrix, void *secondary,
+                 void *reflection, void *unused, void *auxiliary,
+                 GameObject_s *object, u32 flags,
+                 NUHGOBJ_JOINT_OVERRIDE *joints, i32 joint_count, i32 paused,
+                 f32 frametime, void *output, void *callback, void *debris);
 
 void ResetShadowMapRendering(void);
 
-#define OF(T, p, o) (*(T *)((char *)(p) + (o)))
-
-void ConfigureComplexShadow(UnkShadowObj *object);
+void ConfigureComplexShadow(GameObject_s *object);
 
 extern i32 g_unk0096323c;
 
@@ -3980,7 +3853,7 @@ i32 GameDrawCharacterModel(char *model, void *animation, numtx_s *matrix,
 void FUN_007328a0(nuvec_s *position, f32 radius, i32 alpha, u16 pitch, u16 zero,
                   u16 roll);
 
-void ConfigureComplexShadow(UnkShadowObj *object) {
+void ConfigureComplexShadow(GameObject_s *object) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
     MtxSetRotationXY_0041d2c0(0, 0, 0);
@@ -3989,8 +3862,8 @@ void ConfigureComplexShadow(UnkShadowObj *object) {
   f32 distance;
   if (object != NULL) {
     direction.x = 65536.0f;
-    direction.y = object->y;
-    direction.z = object->floor_height - 0.1f;
+    direction.y = object->collision_position.y;
+    direction.z = object->f21c - 0.1f;
   } else {
     direction.x = 0.0f;
     direction.y = -ComplexShadowBase * 0.25;
@@ -4000,11 +3873,6 @@ void ConfigureComplexShadow(UnkShadowObj *object) {
   NuRndrShadowDirCol(&direction, 0x17000000u, distance, distance);
 }
 
-struct Unk426270Ent {
-  i16 id;
-  u8 flag;
-  u8 pad3;
-};
 struct Unk426270Model {
   char pad0[3];
   u8 loaded;
@@ -4021,78 +3889,63 @@ struct CHARACTERMODEL_s *APICharacterLoaded(i32 character_id);
 void Unk_0061f120(i32 idx);
 void ExtraModels_MakeList(APICHARACTERMODELLIST_s *models, i32 count,
                           EXTRAMODEL_s *extra, i16 *out, i32 max);
-void IconScenes_Load(struct ICONLISTENT_s *list, i32 unused, VARIPTR *buf_a,
+void IconScenes_Load(APICHARACTERMODELLIST_s *list, i32 unused, VARIPTR *buf_a,
                      VARIPTR *buf_end);
 nugscn_s *IconScene_FindById(i32 id);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 
-struct Unk426270Spec {
-  u8 special[0xe];
-  u8 found;
-  u8 padf;
-};
-
 void FUN_00426270(void) {
-  Unk426270Ent ents[5];
+  APICHARACTERMODELLIST_s ents[5];
   i32 model;
   i16 list[4];
 
-  ents[1].id = -1;
-  ents[0].id = (i16)g_unk00963c54;
-  i32 first = ents[0].id;
+  ents[1].model_id = -1;
+  ents->model_id = (i16)g_unk00963c54;
+  i32 first = ents->model_id;
   g_unk00a94750 = g_unk00963fc4 == 0;
 
-  ents[2].id = -1;
-  ents[3].id = -1;
-  ents[4].id = -1;
-  ents[0].flag = 1;
-  ents[0].pad3 = 0;
-  *(u16 *)&ents[1].flag = 0;
-  *(u16 *)&ents[2].flag = 0;
-  *(u16 *)&ents[3].flag = 0;
-  *(u16 *)&ents[4].flag = 0;
+  ents[2].model_id = -1;
+  ents[3].model_id = -1;
+  ents[4].model_id = -1;
+  ents->load = 1;
+  *(u8 *)((char *)ents + 0x3) = 0;
+  *(u16 *)&ents[1].load = 0;
+  *(u16 *)&ents[2].load = 0;
+  *(u16 *)&ents[3].load = 0;
+  *(u16 *)&ents[4].load = 0;
   i32 n = 1;
   g_unk00a9474c = 1;
-  APILoadCharacterModels((APICHARACTERMODELLIST_s *)ents, 0,
-                         (VARIPTR *)(u32 *)&characterbuffer_ptr,
-                         *(VARIPTR *)(i32 *)&characterbuffer_end, g_unk0093693c,
-                         0, 0, 0);
-  model = (i32)APICharacterLoaded(ents[0].id);
+  APILoadCharacterModels(ents, 0, &characterbuffer_ptr, characterbuffer_end,
+                         g_unk0093693c, 0, 0, 0);
+  model = (i32)APICharacterLoaded(ents->model_id);
   if (model != 0) {
-    ExtraModels_MakeList((APICHARACTERMODELLIST_s *)ents, 1,
-                         (EXTRAMODEL_s *)g_unk009363ac, list, 4);
+    ExtraModels_MakeList(ents, 1, g_unk009363ac, list, 4);
     for (i32 i = 0; (u16)list[i] != 0xffff; i++) {
-      ents[n].id = list[i];
-      ents[n].flag = 1;
+      ents[n].model_id = list[i];
+      ents[n].load = 1;
       n++;
     }
     g_unk00a94750 = g_unk00963fc4 == 0;
-    ents[n].id = -1;
+    ents[n].model_id = -1;
     g_unk00a9474c = 1;
-    APILoadCharacterModels((APICHARACTERMODELLIST_s *)&ents[1], 0,
-                           (VARIPTR *)(u32 *)&characterbuffer_ptr,
-                           *(VARIPTR *)(i32 *)&characterbuffer_end,
-                           g_unk0093693c, 0, 0, 0);
-    IconScenes_Load((struct ICONLISTENT_s *)ents, 0,
-                    (variptr_u *)&characterbuffer_ptr,
-                    (variptr_u *)((u32 *)(i32 *)&characterbuffer_end));
-    void *scene = IconScene_FindById(first);
+    APILoadCharacterModels(&ents[1], 0, &characterbuffer_ptr,
+                           characterbuffer_end, g_unk0093693c, 0, 0, 0);
+    IconScenes_Load(ents, 0, (VARIPTR *)(&characterbuffer_ptr),
+                    (VARIPTR *)(&characterbuffer_end));
+    nugscn_s *scene = (nugscn_s *)IconScene_FindById(first);
     if (scene != 0) {
       for (i32 i = 0; i < LEVELOBJECTCOUNT; i++) {
-        if (g_unk00938378[i].type == 3 &&
-            (*(Unk426270Spec **)(((char *)WORLD) + 0x2b04))[i].found == 0 &&
-            NuSpecialFind((nugscn_s *)scene,
-                          (nuhspecial_s *)(&(*(
-                              Unk426270Spec **)(((char *)WORLD) + 0x2b04))[i]),
+        if (g_unk00938378[i].type == 3 && WORLD->lev_objs[i].active == 0 &&
+            NuSpecialFind(scene, &WORLD->lev_objs[i].special,
                           g_unk00938378[i].name, 1) != 0) {
-          (*(Unk426270Spec **)(((char *)WORLD) + 0x2b04))[i].found = 1;
+          WORLD->lev_objs[i].active = 1;
         }
       }
     }
     ((Unk426270Model *)model)->loaded = 1;
     g_unk00936940 = g_unk00963c54;
   } else {
-    Unk_0061f120(ents[0].id);
+    Unk_0061f120(ents->model_id);
     g_unk00936940 = g_unk00963c54;
   }
   g_unk00963c54 = -1;
@@ -4134,16 +3987,15 @@ void FUN_00426510(void) {
   if ((*(i32 *)&PCDisplaySceneList) > 0xfd) {
     return;
   }
-  if (*(u8 **)(((char *)WORLD) + 0x130) != 0 &&
-      ((*(u8 **)(((char *)WORLD) + 0x130))[0x7c] & 0x40) != 0) {
+  if (WORLD->area != 0 && (*(u8 *)&WORLD->area->flags & 0x40) != 0) {
     if (Players_AveragePos((nuvec_s *)buf, 0) == 0) {
       return;
     }
   }
-  i32 cur = (*(i32 *)&characterbuffer_end);
-  f64 ratio = (f64)(cur - (*(i32 *)&characterbuffer_base)) / 7077888.0;
+  i32 cur = ((i32)characterbuffer_end.addr);
+  f64 ratio = (f64)(cur - ((i32)characterbuffer_base.addr)) / 7077888.0;
   i32 need = (i32)(ratio * -1048576.0);
-  if ((i32)((*(i32 *)&characterbuffer_end) - (*(u32 *)&characterbuffer_ptr)) <
+  if ((i32)(((i32)characterbuffer_end.addr) - characterbuffer_ptr.addr) <
       (i32)((0x3ff - need) & 0xfffffc00)) {
     return;
   }
@@ -4200,7 +4052,7 @@ void FUN_00426510(void) {
               ch != id_BATGIRL) {
             goto next;
           }
-        } else if (((GCDataList)[ch].flags148 & 0x200000) == 0) {
+        } else if ((GCDataList[ch].flags148 & 0x200000) == 0) {
           goto next;
         }
         if ((CDataList[ch].model_flags & 0x4002000) == 0 &&
@@ -4234,11 +4086,6 @@ void FUN_00426510(void) {
   } while (mode > -1);
 }
 
-struct Unk426f80Obj {
-  char pad0[0x1278];
-  f32 powerup_time;
-};
-
 struct NUHGOBJ_EVAL;
 i32 NuHGobjGetLayerIndex(const char *name, NUHGOBJ_EVAL *object);
 
@@ -4259,33 +4106,6 @@ struct gameobject_s *GetOtherActivePlayer(struct gameobject_s *object) {
   return 0;
 }
 
-struct Unk4269a0Data {
-  char pad0[0x168];
-  u32 mask168;
-  char pad16c[0x228 - 0x16c];
-  signed char b228;
-  signed char b229;
-  signed char b22a;
-  signed char b22b__v;
-  signed char b22c;
-  signed char b22d;
-  signed char b22e;
-  signed char b22f;
-};
-struct Unk4269a0P54 {
-  char pad0[0x24];
-  GAMECHARACTERDATA_s *data;
-};
-struct Unk4269a0P1144 {
-  char pad0[0x14];
-  u32 flags14;
-  char pad18[4];
-  u32 v1c;
-  u32 v20;
-  u32 v24;
-  u32 v28;
-  u32 v2c;
-};
 extern i32 g_unk009ca894;
 i32 FUN_005e76b0(struct Unk5e76b0Obj *o);
 i32 FUN_005e7810(struct Unk5e76b0Obj *o);
@@ -4361,7 +4181,7 @@ u32 FUN_004269a0(u32 bits, GameObject_s *obj) {
   if (m != 0 && obj->p1158 != 0 && obj->character_context == ';') {
     bits &= ~m;
   }
-  if (*(i32 *)(((char *)WORLD) + 0x12c) == g_unk009ca894 &&
+  if (*(i32 *)&WORLD->current_level == g_unk009ca894 &&
       obj->character_id == id_POISONBATTRAP) {
     bits = 0xe;
   }
@@ -4387,30 +4207,30 @@ u32 FUN_004269a0(u32 bits, GameObject_s *obj) {
     }
     bits &= ~mk;
   }
-  SpecialMove_AdjustLayerBits((GameObject_s *)obj, bits);
+  SpecialMove_AdjustLayerBits(obj, bits);
   return bits;
 }
 
-static void FUN_00426c50(char *obj) {
-  *(u32 *)(obj + 0x1584) = 0x81;
-  *(u32 *)(obj + 0x1584) |= 1 << g_unk00936b54[qrand() / 21846];
-  *(u32 *)(obj + 0x1584) |= 1 << g_unk00936b50[qrand() / 21846];
-  *(u32 *)(obj + 0x1584) |= 1 << g_unk00936b4c[qrand() / 21846];
+static void FUN_00426c50(GameObject_s *obj) {
+  obj->u1584 = 0x81;
+  obj->u1584 |= 1 << g_unk00936b54[qrand() / 21846];
+  obj->u1584 |= 1 << g_unk00936b50[qrand() / 21846];
+  obj->u1584 |= 1 << g_unk00936b4c[qrand() / 21846];
 }
 
-static void FUN_00426d10(char *obj) {
+static void FUN_00426d10(GameObject_s *obj) {
   if ((f64)qrand() * (f64)(1.0f / 65535.0f) < 0.5) {
-    *(u32 *)(obj + 0x1584) = 0x4001;
-    *(u32 *)(obj + 0x1584) |= 1 << g_unk00936b6c[qrand() / 21846];
-    *(u32 *)(obj + 0x1584) |= 1 << g_unk00936b68[qrand() / 21846];
-    *(u32 *)(obj + 0x1584) |= 1 << g_unk00936b64[qrand() / 21846];
-    *(u32 *)(obj + 0x1414) &= 0xffffbfff;
+    obj->u1584 = 0x4001;
+    obj->u1584 |= 1 << g_unk00936b6c[qrand() / 21846];
+    obj->u1584 |= 1 << g_unk00936b68[qrand() / 21846];
+    obj->u1584 |= 1 << g_unk00936b64[qrand() / 21846];
+    obj->flags1414 &= 0xffffbfff;
   } else {
-    *(u32 *)(obj + 0x1584) = 3;
-    *(u32 *)(obj + 0x1584) |= 1 << g_unk00936b60[qrand() / 21846];
-    *(u32 *)(obj + 0x1584) |= 1 << g_unk00936b5c[qrand() / 21846];
-    *(u32 *)(obj + 0x1584) |= 1 << g_unk00936b58[qrand() / 21846];
-    *(u32 *)(obj + 0x1414) |= 0x4000;
+    obj->u1584 = 3;
+    obj->u1584 |= 1 << g_unk00936b60[qrand() / 21846];
+    obj->u1584 |= 1 << g_unk00936b5c[qrand() / 21846];
+    obj->u1584 |= 1 << g_unk00936b58[qrand() / 21846];
+    obj->flags1414 |= 0x4000;
   }
 }
 
@@ -4432,7 +4252,7 @@ void FUN_00426ec0(void) {
   }
 }
 
-i32 FUN_00426f80(Unk426f80Obj *obj) {
+i32 FUN_00426f80(GameObject_s *obj) {
   if (Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERSABRES])) {
     return 1;
   }
@@ -4445,12 +4265,12 @@ i32 FUN_00426f80(Unk426f80Obj *obj) {
 extern "C" struct numtx_s vumtx_identity;
 
 static __declspec(noinline) void Unk_00426fc0(f32 *dst) {
-  NuMtxCopyInline(dst, (f32 *)&vumtx_identity);
+  NuMtxCopyInline(dst, &vumtx_identity.m00);
 }
 
 extern nuvec_s v000;
 extern f32 TOGGLEHOLDTIME;
-void FUN_00423780(char *object, i32 a);
+void FUN_00423780(GameObject_s *object, i32 a);
 void FUN_0041db30(GameObject_s *obj, void *unused);
 void ResetCharacterIdle(GameObject_s *object, i32 mode, i32 anim);
 void FUN_004b8c10(GameObject_s *object, i32 a);
@@ -4467,39 +4287,38 @@ void ResetPlayerMoves(GameObject_s *object_) {
     NuVec4Copy(0, 0);
     Unk_00426fc0(0);
   }
-  char *object = (char *)object_;
-  char *character_data;
+  GameObject_s *object = object_;
+  CHARACTERDATA *character_data;
   FUN_00423780(object, 1);
-  FUN_0041db30((GameObject_s *)object, OF(char *, object, 0x54));
-  OF(f32, object, 0x1570) = 0.0f;
-  OF(nuvec_s, object, 0x200) = v000;
-  OF(f32, object, 0x120c) = 0.0f;
-  OF(f32, object, 0x1234) = TOGGLEHOLDTIME;
-  OF(u32, object, 0x1410) |= 0x800;
-  ResetCharacterIdle((GameObject_s *)object, 2, OF(i16, object, 0x162c));
-  if (OF(void *, OF(char *, OF(char *, object, 0x50), 0xc),
-         OF(i16, object, 0x162c) * 4) != NULL) {
-    ResetAnimPacket((ANIMPACKET_s *)(object + 8), OF(i16, object, 0x162c));
-    SetAnimTimeRandom((CHARACTERMODEL_s *)OF(void *, object, 0x50),
-                      (ANIMPACKET_s *)(object + 8));
+  FUN_0041db30(object, ((char *)object->p54));
+  object->fall_acceleration_timer = 0.0f;
+  object->v200 = v000;
+  object->f120c = 0.0f;
+  object->f1234 = TOGGLEHOLDTIME;
+  object->flags1410 |= 0x800;
+  ResetCharacterIdle(object, 2, object->idle_anim);
+  if ((*(void **)((char *)((char *)object->p50->animations) +
+                  (object->idle_anim * 4))) != NULL) {
+    ResetAnimPacket((ANIMPACKET_s *)&object->anim_time, object->idle_anim);
+    SetAnimTimeRandom(object->p50, (ANIMPACKET_s *)&object->anim_time);
   } else {
-    ResetAnimPacket((ANIMPACKET_s *)(object + 8), -1);
+    ResetAnimPacket((ANIMPACKET_s *)&object->anim_time, -1);
   }
-  character_data = OF(char *, object, 0x54);
-  OF(u8, object, 0x24e) = 0;
-  OF(u8, object, 0x24d) = 0;
-  OF(f32, object, 0xa8) = OF(f32, character_data, 0x3c);
-  OF(f32, object, 0x1530) = OF(f32, character_data, 0x30);
-  OF(f32, object, 0x1524) = OF(f32, character_data, 0x34);
-  OF(f32, object, 0x1528) = OF(f32, character_data, 0x38);
-  ScaleGameObject((GameObject_s *)object);
-  OF(f32, object, 0x1534) = 0.0f;
-  SetFlicker((GameObject_s *)object, 0.0f);
-  ResetCoinPacket((COINPACKET_s *)OF(void *, object, 0xb88));
-  OF(u32, object, 0x1fc) &= ~0x2000u;
-  OF(f32, object, 0x1d8) = 0.0f;
-  FUN_004b8c10((GameObject_s *)object, 1);
-  OF(u32, object, 0x1598) = 0;
+  character_data = object->p54;
+  object->previous_ground_flags = 0;
+  object->ground_flags = 0;
+  object->scale = character_data->model_scale;
+  object->f1530 = character_data->collision_radius;
+  object->bottom1524 = character_data->bottom;
+  object->top1528 = character_data->top;
+  ScaleGameObject(object);
+  object->f1534 = 0.0f;
+  SetFlicker(object, 0.0f);
+  ResetCoinPacket(object->coin_packet);
+  object->flags1fc &= ~0x2000u;
+  object->respawn_timer = 0.0f;
+  FUN_004b8c10(object, 1);
+  object->u1598 = 0;
 }
 
 struct AISYS_s;
@@ -4528,38 +4347,6 @@ struct AICreatureView {
 struct AIStateView {
   char pad0[0x18];
   char *name;
-};
-
-struct AIObjView {
-  char pad0[0x1f8];
-  u32 flags_1f8_lo : 10;
-  u32 creature : 1;
-  u32 flags_1f8_hi : 21;
-  u32 flags_1fc_word;
-  char pad200[0x257 - 0x200];
-  u8 dead;
-  char pad258[0x290 - 0x258];
-  char ai_packet[8];
-  AIStateView *state;
-  char pad29c[0x3c8 - 0x29c];
-  u8 creature_index;
-  char pad3c9[0x3ce - 0x3c9];
-  u8 reset_mode;
-  char pad3cf[0x3d8 - 0x3cf];
-  u8 group_member_index;
-  char pad3d9[0x494 - 0x3d9];
-  u32 respawn_count;
-  f32 spawn_delay;
-  char pad49c[0x1648 - 0x49c];
-};
-
-struct AILevelProgressView {
-  char pad0[0x2808];
-  u64 disabled_ai_objects;
-};
-struct AIWorldView {
-  char pad0[0x134];
-  AILevelProgressView *level_progress;
 };
 
 struct AISystemView {
@@ -4618,151 +4405,150 @@ i32 CanPullLevers(i32 character_id);
 i32 NuSpecialExistsFn(nuhspecial_s *special);
 
 void InitPlayerAI(GameObject_s *object_) {
-  char *object = (char *)object_;
-  char *character;
+  GameObject_s *object = object_;
+  CHARACTERDATA *character;
   u8 type;
   u64 route_mask;
   i32 can_pull_levers;
-  char *suit;
+  Unk_GameObject1144 *suit;
   BuildObjectStateFlags(object);
-  OF(char *, object, 0x1574) = NULL;
-  if (NuSpecialExistsFn((
-          nuhspecial_s *)(OF(char *, OF(char *, object, 0x54), 0x24) + 0x14))) {
-    OF(char *, object, 0x1574) = OF(char *, object, 0x54);
+  object->hat = NULL;
+  if (NuSpecialExistsFn(
+          (nuhspecial_s *)object->p54->game_character->icon_special)) {
+    object->hat = object->p54;
   }
-  OF(Unk427150Bits, object, 0x1418).b10 =
-      OF(u32, OF(char *, OF(char *, object, 0x54), 0x24), 0x148) >> 24;
-  can_pull_levers = CanPullLevers(OF(i16, object, 0x15b0));
-  OF(u32, object, 0x480) &= ~0x10000u;
-  OF(Unk427150Bits, object, 0x1410).b27 = can_pull_levers;
-  OF(u32, object, 0x3c0) = 0;
-  OF(u32, object, 0x3c4) = 0;
-  if (FreePlay != 0 && (OF(u32, object, 0x1f8) & 0x400) == 0) {
-    OF(u32, object, 0x3c0) = (u32)CharacterMaskAll;
-    OF(u32, object, 0x3c4) = (u32)(CharacterMaskAll >> 32);
+  (*(Unk427150Bits *)&object->flags1418).b10 =
+      object->p54->game_character->flags148 >> 24;
+  can_pull_levers = CanPullLevers(object->character_id);
+  object->flags480 &= ~0x10000u;
+  (*(Unk427150Bits *)&object->b1410).b27 = can_pull_levers;
+  (*(u32 *)&object->route_mask) = 0;
+  (*(u32 *)&object->process290[308]) = 0;
+  if (FreePlay != 0 && (object->flags1f8 & 0x400) == 0) {
+    (*(u32 *)&object->route_mask) = (u32)CharacterMaskAll;
+    (*(u32 *)&object->process290[308]) = (u32)(CharacterMaskAll >> 32);
   } else if (SpecialRouteCharacterTypeIDFn != NULL) {
-    suit = OF(char *, object, 0x1144);
+    suit = object->p1144;
     if (suit != NULL) {
-      type = SpecialRouteCharacterTypeIDFn(OF(char *, suit, 8));
-    } else {
       type = SpecialRouteCharacterTypeIDFn(
-          OF(char *, OF(char *, object, 0x54), 0xc));
+          (*(char **)((char *)((char *)suit) + (8))));
+    } else {
+      type = SpecialRouteCharacterTypeIDFn(object->p54->file);
     }
     if (type != 0xff) {
       if (type < 64) {
         route_mask = (u64)1 << type;
-        OF(u32, object, 0x3c0) = (u32)route_mask;
-        OF(u32, object, 0x3c4) = (u32)(route_mask >> 32);
+        (*(u32 *)&object->route_mask) = (u32)route_mask;
+        (*(u32 *)&object->process290[308]) = (u32)(route_mask >> 32);
       } else {
-        OF(u32, object, 0x3c0) = (u32)CharacterMaskAll;
-        OF(u32, object, 0x3c4) = (u32)(CharacterMaskAll >> 32);
+        (*(u32 *)&object->route_mask) = (u32)CharacterMaskAll;
+        (*(u32 *)&object->process290[308]) = (u32)(CharacterMaskAll >> 32);
       }
     }
   }
-  OF(f32, object, 0x13ec) = 1000000000.0f;
-  OF(f32, object, 0x13f0) = 1000000000.0f;
-  character = OF(char *, object, 0x54);
-  OF(u8, object, 0x344) = 0;
-  OF(f32, object, 0x1404) = 0.0f;
-  OF(u32, object, 0x140c) |= 0x20;
-  if (g_unk00962144 == 0 && (OF(u32, character, 4) & 0x80) != 0) {
-    OF(u32, object, 0x140c) |= 0x40;
+  object->run_speed_override = 1000000000.0f;
+  object->walk_speed_override = 1000000000.0f;
+  character = object->p54;
+  object->process290[180] = 0;
+  object->max_y_rot_seek = 0.0f;
+  object->flags140c |= 0x20;
+  if (g_unk00962144 == 0 && (character->model_flags & 0x80) != 0) {
+    object->flags140c |= 0x40;
   } else {
-    OF(u32, object, 0x140c) &= ~0x40u;
+    object->flags140c &= ~0x40u;
   }
-  OF(u32, object, 0x143c) = 0;
-  OF(u32, object, 0x140c) = (OF(u32, object, 0x140c) & 0x5fffc27f) | 0x80;
-  OF(u32, object, 0x1410) &= 0x7ffe6c02;
-  OF(f32, object, 0x155c) = 1000000000.0f;
-  OF(u32, object, 0x1414) &= 0xc7df4ae4;
-  OF(f32, object, 0x1560) = 1000000000.0f;
-  OF(u32, object, 0x1418) &= 0xfffffee8;
-  if ((OF(u32, object, 0x1f8) & 0x400) != 0) {
-    OF(u32, object, 0x1414) &= ~0x100000u;
+  object->doomed_escape_locator = 0;
+  object->flags140c = (object->flags140c & 0x5fffc27f) | 0x80;
+  object->flags1410 &= 0x7ffe6c02;
+  object->hover_height_override = 1000000000.0f;
+  object->flags1414 &= 0xc7df4ae4;
+  object->scale_override = 1000000000.0f;
+  object->flags1418 &= 0xfffffee8;
+  if ((object->flags1f8 & 0x400) != 0) {
+    object->flags1414 &= ~0x100000u;
   } else {
-    OF(u32, object, 0x1414) |= 0x100000;
+    object->flags1414 |= 0x100000;
   }
-  OF(u32, object, 0x1588) = 0;
-  OF(u32, object, 0x158c) = 0;
-  OF(f32, object, 0x488) = DEFAULT_MOVE_RANGE;
-  OF(u32, object, 0x480) &= ~0x10000000u;
-  if (OF(f32, object, 0x488) > 0.0f) {
-    OF(u32, object, 0x480) = (OF(u32, object, 0x480) & ~0x8000000u) | 0x4000000;
+  object->u1588 = 0;
+  object->u158c = 0;
+  object->move_range = DEFAULT_MOVE_RANGE;
+  object->flags480 &= ~0x10000000u;
+  if (object->move_range > 0.0f) {
+    object->flags480 = (object->flags480 & ~0x8000000u) | 0x4000000;
   } else {
-    OF(u32, object, 0x480) &= ~0xc000000u;
+    object->flags480 &= ~0xc000000u;
   }
-  OF(f32, object, 0x13e0) = 1.0f;
-  OF(u32, object, 0x1414) &= 0xf97fffff;
-  OF(u32, object, 0x1fc) &= 0xfffdffff;
-  OF(u32, object, 0x140c) &= 0xff3fffff;
-  if ((OF(u32, OF(char *, object, 0x54), 4) & 0x8000000) != 0) {
-    OF(u32, object, 0x140c) |= 0x1000000;
+  object->current_speed_mul = 1.0f;
+  object->flags1414 &= 0xf97fffff;
+  object->flags1fc &= 0xfffdffff;
+  object->flags140c &= 0xff3fffff;
+  if ((object->p54->model_flags & 0x8000000) != 0) {
+    object->flags140c |= 0x1000000;
   } else {
-    OF(u32, object, 0x140c) &= ~0x1000000u;
+    object->flags140c &= ~0x1000000u;
   }
-  OF(u8, object, 0x9ed) &= ~2;
-  OF(f32, object, 0x13dc) = 0.0f;
-  OF(u32, object, 0x480) &= 0xffffafff;
-  OF(f32, object, 0x370) = 1000000000.0f;
-  OF(f32, object, 0x380) = 1000000000.0f;
-  OF(u32, object, 0x140c) &= 0xadff7fe0;
-  OF(f32, object, 0x420) = 0.0f;
-  OF(f32, object, 0x13e4) = 0.0f;
-  OF(u32, object, 0x1410) &= ~0x10000000u;
-  OF(u32, object, 0x13d8) = 0;
-  OF(u32, object, 0x364) = 0;
-  OF(u32, object, 0x36c) = 0;
-  OF(u32, object, 0x374) = 0;
-  OF(u32, object, 0x37c) = 0;
-  OF(u32, object, 0x270) = 0;
-  OF(u32, object, 0x274) = 0;
-  OF(u32, object, 0x13c8) = 0;
-  OF(u32, object, 0x13cc) = 0;
-  OF(u32, object, 0x15e8) = 0;
-  OF(u32, object, 0x15ec) = 0;
-  OF(u32, object, 0x13d0) = 0;
-  OF(u32, object, 0x13d4) = 0;
-  OF(u32, object, 0x1418) &= 0xff3fffff;
-  memset(object + 0x1470, 0, 0x68);
-  OF(u8, object, 0x15c5) = 0;
-  OF(u32, object, 0x150c) = 0;
-  OF(u32, object, 0x384) = 0;
-  OF(u32, object, 0x264) = 0;
-  OF(u32, object, 0x268) = 0;
-  OF(u32, object, 0x26c) = 0;
-  if ((OF(u32, OF(char *, object, 0x54), 4) & 0x4000) != 0 &&
-      (OF(i8, object, 0x24c) == -1 || OF(u32, object, 0x1158) != 0)) {
-    OF(u32, object, 0x1fc) |= 2;
+  object->tag_flags &= ~2;
+  object->alert_target_timer = 0.0f;
+  object->flags480 &= 0xffffafff;
+  object->pending_nearest_metric = 1000000000.0f;
+  object->pending_opponent_metric = 1000000000.0f;
+  object->flags140c &= 0xadff7fe0;
+  object->antinode_timer = 0.0f;
+  object->f13e4 = 0.0f;
+  object->flags1410 &= ~0x10000000u;
+  object->alert_target = 0;
+  object->nearest_opponent = 0;
+  object->pending_nearest_opponent = 0;
+  object->ai_opponent = 0;
+  object->pending_opponent = 0;
+  object->awareness_lo = 0;
+  object->awareness_hi = 0;
+  object->seen_opponents_lo = 0;
+  object->seen_opponents_hi = 0;
+  object->opponent = 0;
+  object->last_attacker = 0;
+  object->excluded_opponents_lo = 0;
+  object->excluded_opponents_hi = 0;
+  object->flags1418 &= 0xff3fffff;
+  memset(&object->joint_overrides, 0, 0x68);
+  object->b15c5 = 0;
+  object->p150c = 0;
+  object->dont_avoid_character = 0;
+  (*(u32 *)((char *)((char *)object) + (0x264))) = 0;
+  (*(u32 *)&object->collision_exclusion_bits) = 0;
+  (*(u32 *)((char *)((char *)object) + (0x26c))) = 0;
+  if ((object->p54->model_flags & 0x4000) != 0 &&
+      (object->b24c == -1 || object->p1158 != 0)) {
+    object->flags1fc |= 2;
   } else {
-    OF(u32, object, 0x1fc) &= ~2u;
+    object->flags1fc &= ~2u;
   }
-  if ((OF(u32, OF(char *, OF(char *, object, 0x54), 0x24), 0x13c) & 0x2000) !=
-      0) {
-    OF(u32, object, 0x1414) |= 4;
+  if ((object->p54->game_character->flags13c & 0x2000) != 0) {
+    object->flags1414 |= 4;
   } else {
-    OF(u32, object, 0x1414) &= ~4u;
+    object->flags1414 &= ~4u;
   }
-  OF(u32, object, 0x1fc) &= 0xffe7f7ff;
-  OF(u32, object, 0x1414) &= ~0x20u;
-  OF(f32, object, 0x1568) = 1.0f;
-  OF(u32, object, 0x1410) &= 0xbbffffff;
-  OF(u32, object, 0x1418) &= 0xffe43f9f;
-  OF(f32, object, 0x156c) = 0.0f;
-  OF(u32, object, 0x142c) = 0;
-  OF(u32, object, 0x1430) = 0;
-  OF(u32, object, 0x15f8) = 0;
-  OF(u8, object, 0x1593) = 0;
-  OF(u32, object, 0x1618) = 0;
-  OF(u32, object, 0x1408) = 0;
-  OF(i16, object, 0x15ce) = -1;
-  if ((OF(u32, OF(char *, object, 0x54), 4) & 0x20000000) != 0) {
-    OF(u32, object, 0x1580) |= 0x10;
+  object->flags1fc &= 0xffe7f7ff;
+  object->flags1414 &= ~0x20u;
+  object->anim_speed_mul = 1.0f;
+  object->flags1410 &= 0xbbffffff;
+  object->flags1418 &= 0xffe43f9f;
+  object->f156c = 0.0f;
+  object->invulnerable_except = 0;
+  object->flags1430 = 0;
+  object->u15f8 = 0;
+  object->b1593 = 0;
+  object->gizforce_target = 0;
+  object->ignore_trigger_sets = 0;
+  object->safe_platform_id = -1;
+  if ((object->p54->model_flags & 0x20000000) != 0) {
+    object->flags1580 |= 0x10;
   } else {
-    OF(u32, object, 0x1580) &= ~0x10u;
+    object->flags1580 &= ~0x10u;
   }
-  OF(u32, object, 0x15fc) = 0;
-  OF(i16, object, 0x1600) = -1;
-  ResetPlayerAI((GameObject_s *)object);
+  object->p15fc = 0;
+  object->bolt_type = -1;
+  ResetPlayerAI(object);
 }
 
 nuvec_s *Player_StartPos(GameObject_s *object);
@@ -4775,11 +4561,9 @@ extern i32 complexsockposition_forcesock;
 extern i32 movegamecamera_forcesock;
 extern u32 ResetBits;
 extern PLAYERSTARTENTRY PlayerStart[8];
-struct Unk3661Entry;
 struct RUMBLE_PACKET_RESOURCE;
 void ResetRumble(RUMBLE_PACKET_RESOURCE *packet);
 void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 anim);
-struct SOCKROT_s;
 void CurrentStart(GameObject_s *object, i32 a, i32 b);
 f32 FUN_004b87f0(GameObject_s *object);
 void FUN_00486120(GameObject_s *object);
@@ -4792,9 +4576,9 @@ f32 FUN_004ba060(GameObject_s *object, f32 a);
 // does not know the callee. tools/exe.py links the calls to NuSinApprox.
 f32 FUN_0041d1e0(i32 angle);
 
-void ResetPlayer(char *object, i32 reset_moves, nuvec_s *position,
+void ResetPlayer(GameObject_s *object, i32 reset_moves, nuvec_s *position,
                  i32 snap_to_surface) {
-  GameObject_s *object_ = (GameObject_s *)object;
+  GameObject_s *object_ = object;
   i32 restore_hitpoints;
   i32 player_index;
   f32 surface_y;
@@ -4803,134 +4587,131 @@ void ResetPlayer(char *object, i32 reset_moves, nuvec_s *position,
     return;
   }
   restore_hitpoints =
-      OF(i8, object, 0x24c) != -1 && OF(u8, object, 0x9db) == 0x2b;
+      object->b24c != -1 && ((u8)object->character_context) == 0x2b;
   if (reset_moves != 0) {
     if (position == NULL) {
-      position = (nuvec_s *)Player_StartPos((GameObject_s *)object);
+      position = Player_StartPos(object);
     }
     if (position != NULL) {
-      OF(nuvec_s, object, 0x5c) = *position;
+      object->position = *position;
     }
-    if (OF(i8, object, 0x24c) != -1) {
-      OF(u32, object, 0x1414) |= 0x200;
+    if (object->b24c != -1) {
+      object->flags1414 |= 0x200;
     }
     ResetPlayerMoves(object_);
-    OF(nuvec_s, object, 0x80) = OF(nuvec_s, object, 0x5c);
-    OF(nuvec_s, object, 0x98) = OF(nuvec_s, object, 0x5c);
-    plr_lastpos = OF(nuvec_s, object, 0x80);
-    OF(nuvec_s, object, 0x8c) = OF(nuvec_s, object, 0x80);
-    OF(nuvec_s, object, 0x128c) = v000;
-    OF(nuvec_s, object, 0x68) = OF(nuvec_s, object, 0x128c);
-    GetTopBot((GameObject_s *)object);
-    GameObjectDimensions((GameObject_s *)object);
-    OF(u32, object, 0x130c) &= ~0x20000000u;
-    OF(u8, object, 0x15c1) = 0;
-    OF(u8, object, 0x258) = 0;
-    GameObjectOrigin((GameObject_s *)object);
-    ResetRumble((RUMBLE_PACKET_RESOURCE *)(OF(char *, object, 0x112c) + 0x40));
-    FUN_0063e260(object + 0x5c, object + 0x530, WORLD->rtl_set);
-    ResetMiniAnimPacket((MINIANIMPACKET_s *)(object + 0x9f8), -1);
-    OF(i8, object, 0x871) = -1;
-    OF(i16, object, 0x872) = -1;
+    object->collision_position = object->position;
+    object->v98 = object->position;
+    plr_lastpos = object->collision_position;
+    object->start_position = object->collision_position;
+    object->reset_velocity = v000;
+    object->velocity = object->reset_velocity;
+    GetTopBot(object);
+    GameObjectDimensions(object);
+    object->flags130c &= ~0x20000000u;
+    object->b15c1 = 0;
+    object->b258 = 0;
+    GameObjectOrigin(object);
+    ResetRumble(&object->p112c->rumble);
+    FUN_0063e260(&object->position, &object->lighting_packet, WORLD->rtl_set);
+    ResetMiniAnimPacket((MINIANIMPACKET_s *)object->mini_anim_packet, -1);
+    object->sock_position.sock_index = -1;
+    object->sock_position.segment = -1;
     if (WORLD->sock_sys != NULL) {
       if (Door_NextSock != -1 &&
           WORLD->sock_sys->socks[Door_NextSock].valid != 0) {
         complexsockposition_forcesock = Door_NextSock;
         movegamecamera_forcesock = Door_NextSock;
       }
-      ComplexSockPosition(WORLD->sock_sys, (nuvec_s *)(object + 0x5c),
-                          OF(i8, object, 0x871), OF(i16, object, 0x872),
-                          (SOCKPOSITION_s *)(object + 0x870));
-      ComplexSockAngles((SOCKROT_s *)(object + 0x9f4));
+      ComplexSockPosition(
+          WORLD->sock_sys, &object->position, object->sock_position.sock_index,
+          object->sock_position.segment, &object->sock_position);
+      ComplexSockAngles(&object->sock_angles);
     }
-    if (OF(i8, object, 0x24c) >= 0 && OF(i8, object, 0x24c) < 8) {
-      player_index = OF(i8, object, 0x24c);
+    if (object->b24c >= 0 && object->b24c < 8) {
+      player_index = object->b24c;
     } else {
-      player_index = OF(u8, object, 0x259);
+      player_index = object->object_id;
     }
-    OF(u16, object, 0x244) = 0;
+    object->pitch_angle = 0;
     facing = PlayerStart[player_index].angle;
-    OF(u16, object, 0x5a) = facing;
-    OF(u16, object, 0x58) = facing;
-    OF(u16, object, 0x246) = facing;
-    OF(u16, object, 0x248) = 0;
-    NuVecSinCosScale(&OF(f32, object, 0x1464), 1.0f, facing);
-    OF(f32, object, 0x10d8) = 1.0f;
-    OF(f32, object, 0x10dc) = 0.0f;
+    object->movement_facing_angle = facing;
+    object->facing_angle = facing;
+    object->movement_angle = facing;
+    object->roll_angle = 0;
+    NuVecSinCosScale(&object->facing_direction.x, 1.0f, facing);
+    object->f10d8 = 1.0f;
+    object->f10dc = 0.0f;
     CurrentStart(object_, 0, 1);
-    OF(u32, object, 0x130c) &= ~0x20000000u;
-    OF(u32, object, 0x1410) &= 0xdfbfffff;
-    OF(u8, object, 0x254) = 1;
-    OF(u8, object, 0x15c1) = 0;
-    OF(u8, object, 0x258) = 0;
-    OF(u8, object, 0x15c0) = 0;
+    object->flags130c &= ~0x20000000u;
+    object->flags1410 &= 0xdfbfffff;
+    object->b254 = 1;
+    object->b15c1 = 0;
+    object->b258 = 0;
+    object->contact_count = 0;
     InitSurfaceInfo(object_);
     surface_y = FUN_004b87f0(object_);
-    if (snap_to_surface != 0 &&
-        (OF(u32, OF(char *, object, 0x54), 4) & 0x2000) == 0) {
-      SetObjOnSurface((GameObject_s *)object, 0);
+    if (snap_to_surface != 0 && (object->p54->model_flags & 0x2000) == 0) {
+      SetObjOnSurface(object, 0);
     } else if ((f64)surface_y != 2000000.0) {
-      OF(f32, object, 0x60) = surface_y;
-      OF(nuvec_s, object, 0x80) = OF(nuvec_s, object, 0x5c);
-      OF(nuvec_s, object, 0x98) = OF(nuvec_s, object, 0x5c);
-      plr_lastpos = OF(nuvec_s, object, 0x80);
-      OF(nuvec_s, object, 0x8c) = OF(nuvec_s, object, 0x80);
+      object->position.y = surface_y;
+      object->collision_position = object->position;
+      object->v98 = object->position;
+      plr_lastpos = object->collision_position;
+      object->start_position = object->collision_position;
     }
     FUN_00486120(object_);
     FUN_0040f450(object_);
     PortalGameObject(object_, 1, 1, -1, WORLD->current_gscn);
-    if ((ResetBits & 2) != 0 || OF(u8, object, 0x257) != 0 ||
-        restore_hitpoints != 0) {
+    if ((ResetBits & 2) != 0 || object->b257 != 0 || restore_hitpoints != 0) {
       SetHitPoints(object_, GetMaxHitPoints(object_));
-      OF(u8, object, 0x1322) = 4;
+      object->shield_state = 4;
     }
     if ((ResetBits & 8) != 0) {
-      player_index = OF(i8, object, 0x24c);
+      player_index = object->b24c;
       if (PlayerProgress[player_index].jump_variant != 0) {
-        OF(u8, object, 0x131c) = 1;
+        object->jump_variant_state = 1;
       }
-      OF(u8, object, 0x1322) = PlayerProgress[player_index].saved_hitpoints;
+      object->shield_state = PlayerProgress[player_index].saved_hitpoints;
     }
-    ResetPlayerAI((GameObject_s *)object);
-    OF(nuvec_s, object, 0x1b4) = OF(nuvec_s, object, 0x5c);
-    OF(nuvec_s, object, 0x1608) = OF(nuvec_s, object, 0x5c);
-    if ((OF(u32, OF(char *, object, 0x54), 4) & 0x2000) != 0) {
-      OF(u8, object, 0x1325) =
+    ResetPlayerAI(object);
+    object->last_safe_position = object->position;
+    object->saved_position = object->position;
+    if ((object->p54->model_flags & 0x2000) != 0) {
+      object->in_narrow_socket =
           (u8)FUN_005a2640(object_, WORLD->sock_sys, WORLD->level_idx);
-      OF(f32, object, 0x1254) = FUN_004ba060(object_, 0.0f);
+      object->f1254 = FUN_004ba060(object_, 0.0f);
     } else {
-      OF(f32, object, 0x1254) = 0.0f;
+      object->f1254 = 0.0f;
     }
-    if (OF(f32, object, 0x1254) > 0.0f) {
-      OF(f32, object, 0x68) =
-          FUN_0041d1e0(OF(u16, object, 0x58)) * OF(f32, object, 0x1254);
-      OF(f32, object, 0x70) = FUN_0041d1e0(OF(u16, object, 0x58) + 0x4000) *
-                              OF(f32, object, 0x1254);
+    if (object->f1254 > 0.0f) {
+      object->velocity.x = FUN_0041d1e0(object->facing_angle) * object->f1254;
+      object->velocity.z =
+          FUN_0041d1e0(object->facing_angle + 0x4000) * object->f1254;
     }
   } else {
-    OF(f32, object, 0x1254) = 0.0f;
+    object->f1254 = 0.0f;
   }
-  OF(u32, object, 0x1fc) &= 0xfffdfa83;
-  OF(f32, object, 0x152c) = 1.0f;
-  OF(u32, object, 0x1410) |= 0x800;
-  OF(u32, object, 0x130c) |= 0x20000;
-  OF(f32, object, 0x1544) = 0.0f;
-  OF(f32, object, 0x1238) = 0.0f;
-  OF(f32, object, 0x1220) = 1.0f;
-  OF(u8, object, 0x257) = 0;
-  OF(f32, object, 0x218) = 2000000.0f;
-  OF(u8, object, 0x255) = 0;
-  OF(u32, object, 0x1f8) |= 0x100;
-  OF(u32, object, 0x1f8) ^= 0x100;
-  OF(u32, object, 0x1418) &= 0xffffbfff;
-  OF(i16, object, 0x15ce) = -1;
-  OF(f32, object, 0x124c) = 0.0f;
-  OF(f32, object, 0x1438) = 0.0f;
-  OF(f32, object, 0x10f8) = -1.0f;
-  OF(f32, object, 0x126c) = 0.0f;
-  OF(f32, object, 0xb84) = 0.0f;
-  OF(f32, object, 0x133c) = 0.0f;
-  OF(f32, object, 0x1340) = 0.0f;
+  object->flags1fc &= 0xfffdfa83;
+  object->f152c = 1.0f;
+  object->flags1410 |= 0x800;
+  object->flags130c |= 0x20000;
+  object->f1544 = 0.0f;
+  object->f1238 = 0.0f;
+  object->directional_seek_multiplier = 1.0f;
+  object->b257 = 0;
+  object->previous_floor_height = 2000000.0f;
+  object->effect_flags = 0;
+  object->flags1f8 |= 0x100;
+  object->flags1f8 ^= 0x100;
+  object->flags1418 &= 0xffffbfff;
+  object->safe_platform_id = -1;
+  (*(f32 *)((char *)((char *)object) + (0x124c))) = 0.0f;
+  object->offscreen_time = 0.0f;
+  object->camera_screen_position.z = -1.0f;
+  object->f126c = 0.0f;
+  object->fb84 = 0.0f;
+  object->seek_scale133c = 0.0f;
+  object->turn_seek = 0.0f;
 }
 
 // from saga-pc legogame/creature.cpp
@@ -4940,7 +4721,7 @@ extern "C" void SetPlayerGroupPosition(f32 x, f32 y, f32 z) {
   for (i = 0; i < g_unk00ab3988; i++) {
     NUVEC position = {x, y, z};
     NuVecAdd(&position, &position, &offset);
-    ResetPlayer((char *)Player[i], 1, &position, 1);
+    ResetPlayer(Player[i], 1, &position, 1);
     NuVecRotateY(&offset, &offset, 0x2000);
   }
 }
@@ -4970,10 +4751,10 @@ i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 void DestroySnakeBody(GameObject_s *object);
 void InitPartyCharacterScript(struct Unk432480Obj *obj, i32 flag);
 void FUN_005f52c0(GameObject_s *object, i32 current);
-i32 FUN_005f9990(char *obj, i32 flag);
-void FUN_0041e0c0(char *object);
+i32 FUN_005f9990(GameObject_s *obj, i32 flag);
+void FUN_0041e0c0(GameObject_s *object);
 void FUN_004c51e0(struct Unk4c51e0 *p);
-i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused) {
+i32 NewPlayerCharacter(GameObject_s *object, i32 id, i32 old_id, i32 unused) {
   nuvec_s velocity;
   Unk427de0Path path;
   u32 saved_locator;
@@ -4994,123 +4775,118 @@ i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused) {
       apicharsys->playermodelids[id] == -1) {
     return 0;
   }
-  Shards_HandleLostObj(WORLD, (GameObject_s *)object);
+  Shards_HandleLostObj(WORLD, object);
   if (VehicleArea == 0) {
-    AddGameDebris(WORLD->debris_sys, g_unk00966620, (nuvec_s *)(object + 0x80));
+    AddGameDebris(WORLD->debris_sys, g_unk00966620,
+                  &object->collision_position);
   }
-  context = OF(i8, object, 0x9db);
-  lean = OF(i16, object, 0x1304);
-  lean_enabled = OF(u32, OF(char *, object, 0x54), 4) & 0x2000;
-  DestroySnakeBody((GameObject_s *)object);
-  OF(i16, object, 0x15b0) = (i16)id;
-  OF(char *, object, 0x50) =
-      (char *)&apicharsys->models[apicharsys->playermodelids[id]];
-  OF(char *, object, 0x54) = (char *)&apicharsys->char_data[id];
-  velocity = OF(nuvec_s, object, 0x68);
-  health = OF(i8, object, 0x15c7);
-  hitpoints = OF(u8, object, 0x15c6);
-  saved_flag = (OF(u32, object, 0x1fc) >> 13) & 1;
-  saved_sprite = OF(i16, object, 0x15ce);
-  OF(u32, object, 0x115c) = 0;
-  OF(char *, object, 0x1144) = Unk_FindItemByIds(id);
-  OF(Unk428c70Bits, object, 0x1414).b14 =
-      OF(u32, OF(char *, OF(char *, object, 0x54), 0x24), 0x13c) >> 17;
+  context = object->character_context;
+  lean = ((i16)object->movement_lean_angle);
+  lean_enabled = object->p54->model_flags & 0x2000;
+  DestroySnakeBody(object);
+  object->character_id = (i16)id;
+  object->p50 = &apicharsys->models[apicharsys->playermodelids[id]];
+  object->p54 = &apicharsys->char_data[id];
+  velocity = object->velocity;
+  health = object->current_hp;
+  hitpoints = object->hitpoints;
+  saved_flag = (object->flags1fc >> 13) & 1;
+  saved_sprite = object->safe_platform_id;
+  object->last_takeover = 0;
+  object->p1144 = (Unk_GameObject1144 *)Unk_FindItemByIds(id);
+  (*(Unk428c70Bits *)&object->b1414).b14 =
+      object->p54->game_character->flags13c >> 17;
   FUN_004c51e0((struct Unk4c51e0 *)object);
-  saved_ai_flag = (OF(u32, object, 0x1410) >> 25) & 1;
-  saved_locator = OF(u32, object, 0x143c);
-  route = OF(u8, object, 0x3cc);
-  next_route = OF(u8, object, 0x3cd);
-  path = OF(Unk427de0Path, object, 0x3e8);
-  saved_frame_state = OF(u32, object, 0x1428);
-  saved_frame = OF(u32, object, 0x490);
-  InitPlayerAI((GameObject_s *)object);
+  saved_ai_flag = (object->flags1410 >> 25) & 1;
+  saved_locator = (*(u32 *)&object->doomed_escape_locator);
+  route = object->b3cc;
+  next_route = object->b3cd;
+  path = (*(Unk427de0Path *)&object->path_info.path);
+  saved_frame_state = object->u1428;
+  saved_frame = object->u490;
+  InitPlayerAI(object);
   InitPartyCharacterScript((struct Unk432480Obj *)object, 1);
   ((void (*)(GameObject_s *, i32, i32, i32, i32, i32))PlayerItems_RemoveItems)(
-      (GameObject_s *)object, 1, 0, 1, 0, 0);
-  FUN_005f52c0((GameObject_s *)object, 0);
+      object, 1, 0, 1, 0, 0);
+  FUN_005f52c0(object, 0);
   if (saved_sprite != -1) {
-    OF(i16, object, 0x15ce) = (i16)saved_sprite;
+    object->safe_platform_id = (i16)saved_sprite;
   }
-  OF(f32, object, 0x152c) = 1.0f;
-  OF(Unk427de0Flags, object, 0x1410).b25 = saved_ai_flag;
-  OF(u32, object, 0x143c) = saved_locator;
-  OF(u8, object, 0x3cc) = route;
-  OF(u8, object, 0x3cd) = next_route;
-  OF(Unk427de0Path, object, 0x3e8) = path;
-  OF(u32, object, 0x1428) = saved_frame_state;
-  OF(u32, object, 0x490) = saved_frame;
-  OF(u32, object, 0x1584) =
-      OF(u32, OF(char *, OF(char *, object, 0x54), 0x24), 0x158);
-  OF(u8, object, 0x1321) =
-      OF(u8, OF(char *, OF(char *, object, 0x54), 0x24), 0x227);
-  OF(u8, object, 0x1322) = 4;
-  Player_ClearContext((GameObject_s *)object, 1);
-  ResetPlayerMoves((GameObject_s *)object);
+  object->f152c = 1.0f;
+  (*(Unk427de0Flags *)&object->b1410).b25 = saved_ai_flag;
+  object->doomed_escape_locator = (AILOCATOR_s *)saved_locator;
+  object->b3cc = route;
+  object->b3cd = next_route;
+  (*(Unk427de0Path *)&object->path_info.path) = path;
+  object->u1428 = saved_frame_state;
+  object->u490 = saved_frame;
+  object->u1584 = object->p54->game_character->layer_mask;
+  object->shield_hitpoints = object->p54->game_character->shield_hit_points;
+  object->shield_state = 4;
+  Player_ClearContext(object, 1);
+  ResetPlayerMoves(object);
   FUN_0041e0c0(object);
-  ResetAnimPacket((ANIMPACKET_s *)(object + 8), -1);
-  Player_ResetContexts((GameObject_s *)object);
-  GetTopBot((GameObject_s *)object);
-  GameObjectDimensions((GameObject_s *)object);
-  OF(f32, object, 0x120c) = 2.0f;
-  OF(f32, object, 0x1234) = TOGGLEHOLDTIME;
-  OF(u32, object, 0x1410) |= 0x800;
-  InitSurfaceInfo((GameObject_s *)object);
-  on_surface = SetObjOnSurface((GameObject_s *)object, 1);
-  FUN_00486120((GameObject_s *)object);
-  FUN_0040f450((GameObject_s *)object);
-  OF(f32, object, 0x13fc) = 0.0f;
-  OF(f32, object, 0x1400) = 0.0f;
-  OF(u32, object, 0x1410) &= 0xff7fffff;
-  OF(Unk427de0F1fc, object, 0x1fc).b13 = saved_flag;
-  OF(u8, object, 0x15c7) = (u8)health;
-  OF(u8, object, 0x15c6) = (u8)hitpoints;
-  ResetMiniAnimPacket((MINIANIMPACKET_s *)(object + 0x9f8), -1);
-  if (OF(char *, object, 0x114c) != NULL) {
-    OF(u8, OF(char *, object, 0x114c), 0) = 0;
+  ResetAnimPacket((ANIMPACKET_s *)&object->anim_time, -1);
+  Player_ResetContexts(object);
+  GetTopBot(object);
+  GameObjectDimensions(object);
+  object->f120c = 2.0f;
+  object->f1234 = TOGGLEHOLDTIME;
+  object->flags1410 |= 0x800;
+  InitSurfaceInfo(object);
+  on_surface = SetObjOnSurface(object, 1);
+  FUN_00486120(object);
+  FUN_0040f450(object);
+  object->f13fc = 0.0f;
+  object->f1400 = 0.0f;
+  object->flags1410 &= 0xff7fffff;
+  (*(Unk427de0F1fc *)&object->b1fc).b13 = saved_flag;
+  object->current_hp = (u8)health;
+  object->hitpoints = (u8)hitpoints;
+  ResetMiniAnimPacket((MINIANIMPACKET_s *)object->mini_anim_packet, -1);
+  if (object->torpedo != NULL) {
+    object->torpedo->count = 0;
   }
-  OF(f32, object, 0x11d8) =
-      (OF(u32, object, 0x130c) & 0x80000) != 0 ? 1.0 : 0.0;
-  OF(u8, object, 0x131d) = 0;
+  object->weapon_scale = (object->flags130c & 0x80000) != 0 ? 1.0 : 0.0;
+  object->weapon_scale_state = 0;
   if (on_surface == 0) {
-    OF(f32, object, 0x6c) = velocity.y;
+    object->velocity.y = velocity.y;
   } else {
-    OF(f32, object, 0x11c0) = 0.2f;
+    object->ground_contact_grace_timer = 0.2f;
   }
-  if (context == 0x33 && FUN_005f9990((char *)object, 0) != 0) {
-    OF(f32, object, 0x68) = velocity.x;
-    OF(f32, object, 0x70) = velocity.z;
+  if (context == 0x33 && FUN_005f9990(object, 0) != 0) {
+    object->velocity.x = velocity.x;
+    object->velocity.z = velocity.z;
   }
-  if (OF(f32, object, 0x6c) == 0.0f) {
-    OF(f32, object, 0x6c) = -0.1f;
+  if (object->velocity.y == 0.0f) {
+    object->velocity.y = -0.1f;
   }
-  if (lean_enabled != 0 &&
-      (OF(u32, OF(char *, object, 0x54), 4) & 0x2000) != 0) {
-    OF(u16, object, 0x1304) = (u16)lean;
+  if (lean_enabled != 0 && (object->p54->model_flags & 0x2000) != 0) {
+    object->movement_lean_angle = (u16)lean;
   }
-  OF(f32, object, 0x230) =
-      apicharsys->char_data[OF(i16, object, 0x15b0)].game_character->viewrange;
-  OF(f32, object, 0x234) = apicharsys->char_data[OF(i16, object, 0x15b0)]
-                               .game_character->heardistance;
-  OF(f32, object, 0x238) = apicharsys->char_data[OF(i16, object, 0x15b0)]
-                               .game_character->max_viewheight;
-  OF(f32, object, 0x23c) = apicharsys->char_data[OF(i16, object, 0x15b0)]
-                               .game_character->min_viewheight;
-  if (OF(i16, object, 0x15b0) == id_CIVVY) {
+  object->view_distance =
+      apicharsys->char_data[object->character_id].game_character->viewrange;
+  object->hear_distance =
+      apicharsys->char_data[object->character_id].game_character->heardistance;
+  object->max_view_height = apicharsys->char_data[object->character_id]
+                                .game_character->max_viewheight;
+  object->min_view_height = apicharsys->char_data[object->character_id]
+                                .game_character->min_viewheight;
+  if (object->character_id == id_CIVVY) {
     FUN_00426d10(object);
-  } else if ((OF(u8, OF(char *, OF(char *, object, 0x54), 0x24), 0x146) & 1) !=
-             0) {
+  } else if ((object->p54->game_character->b146 & 1) != 0) {
     FUN_00426c50(object);
   }
-  InitCreatureModelFlags((GameObject_s *)object);
+  InitCreatureModelFlags(object);
   return 1;
 }
 
 void ResetAICreature(GameObject_s *object_, AISYS_s *system) {
-  char *object = (char *)object_;
-  char *creature;
+  GameObject_s *object = object_;
+  AICREATURE_s *creature;
   char *path_info;
   char *row;
-  char *group;
+  AIGROUP_s *group;
   NUVEC offset;
   i32 angle;
   PLAYERITEMTYPE_s *item;
@@ -5118,8 +4894,8 @@ void ResetAICreature(GameObject_s *object_, AISYS_s *system) {
     return;
   }
   FUN_004b8eb0(object_);
-  FUN_004d9290((GameObject_s *)object_);
-  OF(i16, object, 0x15ce) = -1;
+  FUN_004d9290(object_);
+  object->safe_platform_id = -1;
   if (system == NULL) {
     return;
   }
@@ -5127,155 +4903,153 @@ void ResetAICreature(GameObject_s *object_, AISYS_s *system) {
   ResetPlayerMoves(object_);
   Player_ClearContext(object_, 1);
   Player_ResetContexts(object_);
-  OF(u8, object, 0x15c7) = OF(u8, object, 0x15c6) =
-      OF(u8, OF(char *, OF(char *, object, 0x54), 0x24), 0x226);
-  OF(u8, object, 0x1321) =
-      OF(u8, OF(char *, OF(char *, object, 0x54), 0x24), 0x227);
-  OF(u8, object, 0x1322) = 4;
-  creature = OF(char *, system, 0x224) + OF(u8, object, 0x3c8) * 0xa8;
+  object->current_hp = object->hitpoints =
+      object->p54->game_character->hit_points;
+  object->shield_hitpoints = object->p54->game_character->shield_hit_points;
+  object->shield_state = 4;
+  creature = &system->creatures[object->b3c8];
   ((void (*)(GameObject_s *, i32, i32, i32, i32, i32))PlayerItems_RemoveItems)(
       object_, 1, 1, 1, 0, 0);
-  if (OF(i16, creature, 0x52) >= 0 && OF(i16, creature, 0x52) < 5) {
+  if (creature->variant >= 0 && creature->variant < 5) {
     {
       item = PlayerItemType_FindFromIx(
-          OF(i16, OF(char *, OF(char *, object, 0x54), 0x24),
-             0x1cc + OF(i16, creature, 0x52) * 2));
+          object->p54->game_character->default_items[creature->variant]);
       if (item != NULL) {
-        PlayerItems_AddItem(object_, item, NULL, 1, 1, 1, OF(f32, item, 0x40));
+        PlayerItems_AddItem(object_, item, NULL, 1, 1, 1, item->lifetime);
       }
     }
   }
-  OF(u8, object, 0x344) = OF(u8, creature, 0x56);
-  if ((OF(u8, creature, 0x4c) & 1) != 0) {
-    OF(u32, object, 0x480) |= 0x80;
+  object->process290[180] = creature->set;
+  if ((creature->flags & 1) != 0) {
+    object->flags480 |= 0x80;
   } else {
-    OF(u32, object, 0x480) &= ~0x80;
+    object->flags480 &= ~0x80;
   }
-  OF(u32, object, 0x480) &= ~0x40000;
-  OF(f32, object, 0x230) = OF(f32, creature, 0x94);
-  OF(f32, object, 0x234) = OF(f32, creature, 0x98);
-  OF(f32, object, 0x238) = OF(f32, creature, 0x9c);
-  OF(f32, object, 0x23c) = OF(f32, creature, 0xa0);
-  offset.x = (f32)((OF(u8, object, 0x3d9) + 1) / 2) * OF(f32, creature, 0x5c);
-  if ((OF(u8, object, 0x3d9) & 1) != 0) {
+  object->flags480 &= ~0x40000;
+  object->view_distance = creature->view_distance;
+  object->hear_distance = creature->hear_distance;
+  object->max_view_height = creature->max_view_height;
+  object->min_view_height = creature->min_view_height;
+  offset.x = (f32)((object->group_column + 1) / 2) * creature->x_spacing;
+  if ((object->group_column & 1) != 0) {
     offset.x = -offset.x;
   }
   offset.y = 0.0f;
-  offset.z = -OF(f32, creature, 0x60) * (f32)OF(u8, object, 0x3da);
-  if (OF(u32, object, 0x494) != 0 && OF(char *, object, 0x444) != NULL) {
-    angle = OF(i32, OF(char *, object, 0x444), 0x1c);
+  offset.z = -creature->z_spacing * (f32)object->group_row;
+  if (object->respawn_count != 0 && object->respawn_locator != NULL) {
+    angle = (*(i32 *)((char *)((char *)object->respawn_locator) + (0x1c)));
     NuVecRotateY(&offset, &offset, angle);
-    NuVecAdd(&OF(NUVEC, object, 0x5c), &offset,
-             &OF(NUVEC, OF(char *, object, 0x444), 0x10));
-    path_info = OF(char *, object, 0x444) + 0x20;
-    OF(char *, object, 0x444) = NULL;
+    NuVecAdd(&object->position, &offset,
+             &(*(NUVEC *)((char *)((char *)object->respawn_locator) + (0x10))));
+    path_info = ((char *)object->respawn_locator) + 0x20;
+    object->respawn_locator = (void *)NULL;
   } else {
-    angle = OF(i32, creature, 0x2c);
+    angle = creature->y_rotation;
     NuVecRotateY(&offset, &offset, angle);
-    NuVecAdd(&OF(NUVEC, object, 0x5c), &offset, &OF(NUVEC, creature, 0x20));
-    path_info = creature + 0x30;
+    NuVecAdd(&object->position, &offset, &creature->position);
+    path_info = (char *)creature + 0x30;
   }
-  OF(NUVEC, object, 0x80) = OF(NUVEC, object, 0x5c);
-  OF(NUVEC, object, 0x98) = OF(NUVEC, object, 0x80);
-  plr_lastpos = OF(NUVEC, object, 0x80);
-  OF(NUVEC, object, 0x8c) = OF(NUVEC, object, 0x80);
-  OF(NUVEC, object, 0x128c) = v000;
-  OF(NUVEC, object, 0x68) = OF(NUVEC, object, 0x128c);
+  object->collision_position = object->position;
+  object->v98 = object->collision_position;
+  plr_lastpos = object->collision_position;
+  object->start_position = object->collision_position;
+  object->reset_velocity = v000;
+  object->velocity = object->reset_velocity;
   InitSurfaceInfo(object_);
   if (VehicleArea != 0 &&
-      (OF(u32, OF(char *, OF(char *, object, 0x54), 0x24), 0x14c) & 0x6000) !=
-          0) {
-    SetObjOnSurface((GameObject_s *)object, 1);
+      (object->p54->game_character->flags14c & 0x6000) != 0) {
+    SetObjOnSurface(object, 1);
   } else {
-    SetObjOnSurface((GameObject_s *)object, 0);
+    SetObjOnSurface(object, 0);
   }
-  OF(u16, object, 0x5a) = OF(u16, object, 0x58) = OF(u16, object, 0x246) =
-      (u16)angle;
-  NuVecSinCosScale(&OF(f32, object, 0x1464), 1.0f, (u16)angle);
-  AISysCharacterSetPath((AIPACKET_s *)(object + 0x290),
-                        (AIPATH_s *)OF(void *, path_info, 0));
+  object->movement_facing_angle = object->facing_angle =
+      object->movement_angle = (u16)angle;
+  NuVecSinCosScale(&object->facing_direction.x, 1.0f, (u16)angle);
+  AISysCharacterSetPath((AIPACKET_s *)&object->u290,
+                        (AIPATH_s *)(*(void **)((char *)(path_info) + (0))));
   AISysCharacterSetPathCnx(
-      (AIPACKET_s *)(object + 0x290), &OF(NUVEC, object, 0x5c),
-      (AIPATHCNX_s *)OF(void *, path_info, 4), OF(u8, path_info, 8));
-  OF(u8, object, 0x257) = 0;
+      (AIPACKET_s *)&object->u290, &object->position,
+      (AIPATHCNX_s *)(*(void **)((char *)(path_info) + (4))),
+      (*(u8 *)((char *)(path_info) + (8))));
+  object->b257 = 0;
   ((void (*)(AISYS_s *, void *, void *, void *, void *, void *, i32, void *,
-             void *))AIScriptProcessorInit)(WORLD->aisys, object + 0x290,
-                                            object + 0x290, creature,
-                                            creature + 0x10, 0, 1, 0, 0);
-  OF(i16, object, 0x3b4) = -1;
-  OF(u8, object, 0x3cc) = 0xff;
-  OF(u8, object, 0x3cd) = 0;
-  AISysGetCharacterPathPos(WORLD->aisys, (GameObject_s *)object,
-                           (AIPACKET_s *)(object + 0x290), 0xff,
-                           OF(i8, object, 0x24d));
-  ResetAnimPacket((ANIMPACKET_s *)(object + 8), OF(i16, object, 0x162c));
-  SetAnimTimeRandom((CHARACTERMODEL_s *)OF(void *, object, 0x50),
-                    (ANIMPACKET_s *)(object + 8));
-  OF(NUVEC, object, 0x394) = OF(NUVEC, object, 0x5c);
-  OF(f32, object, 0x3a0) = 0.0f;
-  OF(f32, object, 0x15d4) = 0.0f;
-  OF(u32, object, 0x480) &= ~0x1000000;
-  OF(u32, object, 0x418) = 0;
-  OF(u8, object, 0x15ca) = 0;
-  OF(u8, object, 0x15cb) = 0;
+             void *))AIScriptProcessorInit)(
+      WORLD->aisys, (char *)object + 0x290, (char *)object + 0x290,
+      (char *)creature, (char *)creature + 0x10, 0, 1, 0, 0);
+  object->s3b4 = -1;
+  object->b3cc = 0xff;
+  object->b3cd = 0;
+  AISysGetCharacterPathPos(WORLD->aisys, object, (AIPACKET_s *)&object->u290,
+                           0xff, object->ground_flags);
+  ResetAnimPacket((ANIMPACKET_s *)&object->anim_time, object->idle_anim);
+  SetAnimTimeRandom(object->p50, (ANIMPACKET_s *)&object->anim_time);
+  object->movement_destination = object->position;
+  object->movement_stopping_distance = 0.0f;
+  object->f15d4 = 0.0f;
+  object->flags480 &= ~0x1000000;
+  object->path_target = 0;
+  object->b15ca = 0;
+  object->b15cb = 0;
   PortalGameObject(object_, 1, 1, -1, WORLD->current_gscn);
-  OF(u32, object, 0x1fc) |= 0x1000;
-  ++OF(u32, object, 0x494);
-  OF(u8, object, 0x3ce) = 2;
-  group = OF(char *, object, 0x3d4);
+  object->flags1fc |= 0x1000;
+  ++object->respawn_count;
+  object->b3ce = 2;
+  group = object->group;
   if (group != NULL) {
-    OF(u32, group, 0x4c) |= (u32)((u64)1 << OF(u8, object, 0x3d8));
-    row = OF(char *, object, 0x3d4) + 0x54 + OF(u8, object, 0x3da) * 56;
-    OF(u8, row, 0x31) |=
-        (u8)((u64)1 << (OF(u8, object, 0x3d8) -
-                        OF(u8, creature, 0x55) * OF(u8, object, 0x3da)));
-    if (OF(u8, object, 0x3d9) == 0) {
-      OF(NUVEC, row, 0x1c) = OF(NUVEC, object, 0x5c);
-      OF(Unk4283a0PathInfo, row, 0) = OF(Unk4283a0PathInfo, object, 0x3e8);
-      OF(u32, row, 0x28) = OF(u16, object, 0x246);
-      OF(u32, row, 0x34) &= ~2u;
-      OF(u32, row, 0x2c) = 0;
+    group->member_is_alive |= (u32)((u64)1 << object->group_member_index);
+    row = ((char *)object->group) + 0x54 + object->group_row * 56;
+    (*(u8 *)((char *)(row) + (0x31))) |=
+        (u8)((u64)1 << (object->group_member_index -
+                        creature->count_across * object->group_row));
+    if (object->group_column == 0) {
+      (*(NUVEC *)((char *)(row) + (0x1c))) = object->position;
+      (*(Unk4283a0PathInfo *)((char *)(row) + (0))) =
+          (*(Unk4283a0PathInfo *)&object->path_info.path);
+      (*(u32 *)((char *)(row) + (0x28))) = object->movement_angle;
+      (*(u32 *)((char *)(row) + (0x34))) &= ~2u;
+      (*(u32 *)((char *)(row) + (0x2c))) = 0;
     }
   }
-  OF(NUVEC, object, 0x1b4) = OF(NUVEC, object, 0x5c);
-  OF(NUVEC, object, 0x1608) = OF(NUVEC, object, 0x5c);
-  if ((OF(u8, object, 0x1580) & 0x10) != 0 &&
-      OF(u32, OF(char *, OF(char *, object, 0x50), 0xc), 0x104) != 0) {
-    OF(f32, object, 0x98c) = 1000000000.0f;
-    OF(u8, object, 0x9db) = 0x17;
-    OF(u16, object, 0x9d0) = 0x41;
-    ResetAnimPacket((ANIMPACKET_s *)(object + 8), 0x41);
+  object->last_safe_position = object->position;
+  object->saved_position = object->position;
+  if ((object->b1580 & 0x10) != 0 &&
+      (*(u32 *)((char *)((char *)object->p50->animations) + (0x104))) != 0) {
+    object->context_timer = 1000000000.0f;
+    object->character_context = 0x17;
+    object->context_animation = 0x41;
+    ResetAnimPacket((ANIMPACKET_s *)&object->anim_time, 0x41);
   }
 }
 
 void ResetAICreatures(AISYS_s *system) {
-  AIObjView *object;
+  GameObject_s *object;
   AICreatureView *creature;
   i32 index;
   if (system == NULL || (((AISystemView *)system)->reset_flags & 1) != 0) {
     return;
   }
   ((AISystemView *)system)->reset_flags |= 1;
-  object = (AIObjView *)Obj;
+  object = Obj;
   for (index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
-    if ((object->flags_1fc_word & 1) == 0 || !object->creature) {
+    if ((object->flags1fc & 1) == 0 || !object->creature) {
       continue;
     }
-    object->flags_1fc_word &= ~0x1000u;
-    if (((AIWorldView *)WORLD)->level_progress != NULL &&
+    object->flags1fc &= ~0x1000u;
+    if (WORLD->level_progress != NULL &&
         (((u64)1 << index) &
-         ((AIWorldView *)WORLD)->level_progress->disabled_ai_objects) != 0) {
-      object->dead = 1;
+         *(u64 *)((char *)WORLD->level_progress + 0x2808)) != 0) {
+      object->b257 = 1;
     } else {
-      creature = &((AISystemView *)system)->creatures[object->creature_index];
+      creature = &((AICreatureView *)system->creatures)[object->b3c8];
       object->respawn_count = 0;
-      object->reset_mode = 0;
+      object->b3ce = 0;
       ((void (*)(AISYS_s *, void *, void *, void *, void *, void *, i32, void *,
                  void *))AIScriptProcessorInit)(
-          WORLD->aisys, object->ai_packet, object->ai_packet, creature,
-          creature->script_name, (void *)"InActive", 1, NULL, NULL);
-      if (object->state != NULL && object->state->name != NULL &&
-          NuStrICmp(object->state->name, "InActive") == 0) {
+          WORLD->aisys, ((char *)&object->u290), ((char *)&object->u290),
+          creature, creature->script_name, (void *)"InActive", 1, NULL, NULL);
+      if (object->ai_state != NULL &&
+          ((AIStateView *)object->ai_state)->name != NULL &&
+          NuStrICmp(((AIStateView *)object->ai_state)->name, "InActive") == 0) {
         creature->activation_type = 2;
       }
       if (creature->activation_type != 0) {
@@ -5286,26 +5060,26 @@ void ResetAICreatures(AISYS_s *system) {
             object->group_member_index != 0) {
           object->spawn_delay =
               (f32)object->group_member_index * creature->start_stagger;
-          object->reset_mode = 1;
+          object->b3ce = 1;
         } else {
-          ResetAICreature((GameObject_s *)object, system);
+          ResetAICreature(object, system);
         }
         continue;
       }
     }
-    object->reset_mode = 4;
+    object->b3ce = 4;
   }
 }
 GAMEPAD_s *GamePad_Allocate(void);
 void Unk4c51b0_Clear(struct Unk4c51b0 *p);
-void FUN_005f1380(char *o);
+void FUN_005f1380(nulistlnk_s *o);
 
 i32 InitCreature(GameObject_s *object_, i32 id, i32 parameter) {
-  char *object = (char *)object_;
+  GameObject_s *object = object_;
   char *character;
   nuvec_s start;
   char **animations;
-  char *pad;
+  GAMEPAD_s *pad;
   i32 animation;
   addcreature_override_id_check = 0;
   if (id < 0) {
@@ -5317,79 +5091,75 @@ i32 InitCreature(GameObject_s *object_, i32 id, i32 parameter) {
   if (apicharsys->playermodelids[id] == -1) {
     return 0;
   }
-  OF(char *, object, 0x54) = (char *)&apicharsys->char_data[id];
-  OF(u32, object, 0x1584) =
-      OF(u32, OF(char *, OF(char *, object, 0x54), 0x24), 0x158);
-  OF(u32, object, 0x1f8) = 0;
-  OF(i16, object, 0x15bc) = -1;
-  memset(object + 0x8c8, 0, 0xa90);
-  OF(i8, object, 0x24c) = -1;
-  OF(i8, object, 0x9ef) = -1;
-  start = *(nuvec_s *)Player_StartPos((GameObject_s *)object);
-  OF(u32, object, 0x1f8) |= 2;
+  object->p54 = &apicharsys->char_data[id];
+  object->u1584 = object->p54->game_character->layer_mask;
+  object->flags1f8 = 0;
+  object->platform_id = -1;
+  memset(&object->shadows, 0, 0xa90);
+  object->b24c = -1;
+  *(i8 *)&object->b9ef = -1;
+  start = *Player_StartPos(object);
+  object->flags1f8 |= 2;
   if (parameter != 0) {
-    OF(u32, object, 0x1f8) |= 0x4000;
+    object->flags1f8 |= 0x4000;
   }
-  if ((OF(u32, (char *)WORLD->current_level, 0x64) & 0x40000) == 0) {
-    OF(u32, object, 0x1f8) |= 0x40;
+  if ((WORLD->current_level->flags & 0x40000) == 0) {
+    object->flags1f8 |= 0x40;
   }
-  pad = (char *)GamePad_Allocate();
-  OF(char *, object, 0x112c) = pad;
-  OF(u8, pad, 0x25) = 1;
-  OF(u8, object, 0x15c7) = OF(u8, object, 0x15c6) =
-      OF(u8, OF(char *, OF(char *, object, 0x54), 0x24), 0x226);
+  pad = GamePad_Allocate();
+  object->p112c = pad;
+  pad->input_mode = 1;
+  object->current_hp = object->hitpoints =
+      object->p54->game_character->hit_points;
   Unk4c51b0_Clear((struct Unk4c51b0 *)object);
-  FUN_0041db30((GameObject_s *)object, OF(char *, object, 0x54));
-  OF(nuvec_s, object, 0x200) = v000;
-  OF(u8, object, 0x1321) =
-      OF(u8, OF(char *, OF(char *, object, 0x54), 0x24), 0x227);
-  OF(u8, object, 0x1322) = 4;
-  OF(i16, object, 0x15b0) = (i16)id;
-  OF(char *, object, 0x50) =
-      (char *)&apicharsys->models[apicharsys->playermodelids[id]];
-  OF(char *, object, 0x1144) = Unk_FindItemByIds((i16)id);
-  OF(u8, object, 0x3c8) = 0xff;
+  FUN_0041db30(object, ((char *)object->p54));
+  object->v200 = v000;
+  object->shield_hitpoints = object->p54->game_character->shield_hit_points;
+  object->shield_state = 4;
+  object->character_id = (i16)id;
+  object->p50 = &apicharsys->models[apicharsys->playermodelids[id]];
+  object->p1144 = (Unk_GameObject1144 *)Unk_FindItemByIds((i16)id);
+  object->b3c8 = 0xff;
   FUN_0041e0c0(object);
-  OF(f32, object, 0x1540) = 0.5f;
-  OF(nuvec_s, object, 0x8c) = start;
-  OF(nuvec_s, object, 0x5c) = start;
-  OF(nuvec_s, object, 0x98) = start;
-  OF(nuvec_s, object, 0x80) = start;
-  GetTopBot((GameObject_s *)object);
-  GameObjectDimensions((GameObject_s *)object);
+  object->death_delay = 0.5f;
+  object->start_position = start;
+  object->position = start;
+  object->v98 = start;
+  object->collision_position = start;
+  GetTopBot(object);
+  GameObjectDimensions(object);
   FUN_00423780(object, 1);
-  OF(i16, object, 0x3e) = OF(u16, object, 0x162c);
-  if (OF(char *, object, 0x50) != NULL) {
-    animations = OF(char **, OF(char *, object, 0x50), 0xc);
-    if (animations[OF(i16, object, 0x3e)] == NULL) {
+  object->animation_index = ((u16)object->idle_anim);
+  if (object->p50 != NULL) {
+    animations = ((char **)object->p50->animations);
+    if (animations[object->animation_index] == NULL) {
       for (animation = 0; animation < 0x1a3; ++animation, ++animations) {
         if (*animations != NULL) {
           break;
         }
       }
       if (animation < 0x1a3) {
-        OF(i16, object, 0x3e) = (i16)animation;
+        object->animation_index = (i16)animation;
       }
     }
   }
-  ResetAnimPacket((ANIMPACKET_s *)(object + 8), OF(i16, object, 0x3e));
-  ResetCharacterIdle((GameObject_s *)object, 2, OF(i16, object, 0x162c));
-  FUN_0063e260(object + 0x5c, object + 0x530, WORLD->rtl_set);
-  OF(f32, object, 0x3b0) = OF(f32, object, 0x1dc) + default_mover_extra;
-  GameObjectOrigin((GameObject_s *)object);
-  OF(nuvec_s, object, 0x1b4) = OF(nuvec_s, object, 0x5c);
-  OF(nuvec_s, object, 0x1608) = OF(nuvec_s, object, 0x5c);
-  OF(Unk428c70Bits, object, 0x1414).b14 =
-      OF(u32, OF(char *, OF(char *, object, 0x54), 0x24), 0x13c) >> 17;
+  ResetAnimPacket((ANIMPACKET_s *)&object->anim_time, object->animation_index);
+  ResetCharacterIdle(object, 2, object->idle_anim);
+  FUN_0063e260(&object->position, &object->lighting_packet, WORLD->rtl_set);
+  object->mover_height = object->radius + default_mover_extra;
+  GameObjectOrigin(object);
+  object->last_safe_position = object->position;
+  object->saved_position = object->position;
+  (*(Unk428c70Bits *)&object->b1414).b14 =
+      object->p54->game_character->flags13c >> 17;
   FUN_004c51e0((struct Unk4c51e0 *)object);
-  if (OF(i16, object, 0x15b0) == id_CIVVY) {
+  if (object->character_id == id_CIVVY) {
     FUN_00426d10(object);
-  } else if ((OF(u8, OF(char *, OF(char *, object, 0x54), 0x24), 0x146) & 1) !=
-             0) {
+  } else if ((object->p54->game_character->b146 & 1) != 0) {
     FUN_00426c50(object);
   }
-  InitCreatureModelFlags((GameObject_s *)object);
-  FUN_005f1380(object + 0xa20);
+  InitCreatureModelFlags(object);
+  FUN_005f1380((nulistlnk_s *)((char *)object + 0xa20));
   return 1;
 }
 
@@ -5412,19 +5182,21 @@ __declspec(noinline) i32 GameDrawCharacterModel(
   char *config;
   drag_bomb = 0;
   if (object != NULL &&
-      (OF(u8, OF(char *, OF(char *, object, 0x54), 0x24), 0x144) & 8) != 0 &&
+      ((*(u8 *)((char *)((*(
+                    char **)((char *)((*(char **)((char *)(object) + (0x54)))) +
+                             (0x24)))) +
+                (0x144))) &
+       8) != 0 &&
       Cheat_IsOn(&g_unk00936f10[CHEAT_TOWDEATHSTAR]) && g_unk0096323c != -1 &&
       WORLD->lev_objs[g_unk0096323c].active != 0) {
     ResetShadowMapRendering();
     special_matrix = *matrix;
     drag_bomb = 1;
-    NuSpecialDrawAt((nuhspecial_s *)&WORLD->lev_objs[g_unk0096323c].special,
-                    &special_matrix);
+    NuSpecialDrawAt(&WORLD->lev_objs[g_unk0096323c].special, &special_matrix);
     if (reflection != NULL) {
       special_matrix = *reflection;
       NuRndrStartReflectionRender(1);
-      NuSpecialDrawAt((nuhspecial_s *)&WORLD->lev_objs[g_unk0096323c].special,
-                      &special_matrix);
+      NuSpecialDrawAt(&WORLD->lev_objs[g_unk0096323c].special, &special_matrix);
       NuRndrEndReflectionRender();
     }
     nuvec_s half_scale;
@@ -5439,68 +5211,85 @@ __declspec(noinline) i32 GameDrawCharacterModel(
     }
   }
   complex_shadow = 0;
-  if (object != NULL && (OF(u32, OF(char *, object, 0x54), 4) & 0x10000) != 0) {
-    OF(u8, OF(char *, model, 4), 0x1a0) = 0;
+  if (object != NULL &&
+      ((*(u32 *)((char *)((*(char **)((char *)(object) + (0x54)))) + (4))) &
+       0x10000) != 0) {
+    (*(u8 *)((char *)((*(char **)((char *)(model) + (4)))) + (0x1a0))) = 0;
     if (reflection != NULL) {
-      ConfigureComplexShadow((UnkShadowObj *)object);
+      ConfigureComplexShadow((GameObject_s *)object);
       complex_shadow = 1;
     }
   } else {
-    OF(u8, OF(char *, model, 4), 0x1a0) = 1;
+    (*(u8 *)((char *)((*(char **)((char *)(model) + (4)))) + (0x1a0))) = 1;
   }
   drawcharactermodel_keepmergeaction = g_unk009c5980;
   (*(void **)&MakeLayerList) =
-      OF(void *, GCDataList, OF(i16, model, 0) * 0x240);
+      ((void *)GCDataList[*(i16 *)((char *)(model) + (0))].make_layer_list);
   if (character_data == NULL && object != NULL) {
-    character_data = OF(void *, object, 0x54);
+    character_data = (*(void **)((char *)(object) + (0x54)));
   }
   result = FUN_0059b990(
-      model, character_data, animation, matrix, secondary, reflection, NULL,
-      auxiliary, object, flags,
-      object != NULL && g_unk00961b30 != 0 ? object + 0x1470 : NULL,
-      object != NULL && g_unk00961b30 != 0 ? OF(u8, object, 0x15c5) : 0, Paused,
-      FRAMETIME, &output_matrices, (void *)FUN_00439de0, WORLD->debris_sys);
+      (CHARACTERMODEL_s *)model, character_data, (ANIMPACKET_s *)animation,
+      matrix, secondary, reflection, NULL, auxiliary, (GameObject_s *)object,
+      flags,
+      (NUHGOBJ_JOINT_OVERRIDE *)(object != NULL && g_unk00961b30 != 0
+                                     ? object + 0x1470
+                                     : NULL),
+      object != NULL && g_unk00961b30 != 0
+          ? (*(u8 *)((char *)(object) + (0x15c5)))
+          : 0,
+      Paused, FRAMETIME, &output_matrices, (void *)FUN_00439de0,
+      WORLD->debris_sys);
   if (result == 0) {
-    if (object != NULL && auxiliary != NULL && OF(i32, object, 0x1164) == 0) {
+    if (object != NULL && auxiliary != NULL &&
+        (*(i32 *)((char *)(object) + (0x1164))) == 0) {
       for (i = 0; i < 20; i++) {
-        if (OF(void *, model, 0x14 + i * 4) != NULL) {
-          auxiliary[i] = OF(numtx_s, object, 0xb8);
-          OF(nuvec_s, &auxiliary[i], 0x30) = OF(nuvec_s, object, 0x80);
-          auxiliary[i].m31 = auxiliary[i].m31 - (OF(f32, object, 0x1528) +
-                                                 OF(f32, object, 0x1524)) *
-                                                    OF(f32, object, 0xa8) * 0.5;
+        if ((*(void **)((char *)(model) + (0x14 + i * 4))) != NULL) {
+          auxiliary[i] = (*(numtx_s *)((char *)(object) + (0xb8)));
+          (*(nuvec_s *)&auxiliary[i].m30) =
+              (*(nuvec_s *)((char *)(object) + (0x80)));
+          auxiliary[i].m31 = auxiliary[i].m31 -
+                             ((*(f32 *)((char *)(object) + (0x1528))) +
+                              (*(f32 *)((char *)(object) + (0x1524)))) *
+                                 (*(f32 *)((char *)(object) + (0xa8))) * 0.5;
         }
       }
     }
   } else if (object == NULL ||
-             ((OF(u32, object, 0x1410) & 0x40000000) == 0 &&
-              (OF(u32, OF(char *, object, 0x54), 4) & 0x10000) == 0)) {
+             (((*(u32 *)((char *)(object) + (0x1410))) & 0x40000000) == 0 &&
+              ((*(u32 *)((char *)((*(char **)((char *)(object) + (0x54)))) +
+                         (4))) &
+               0x10000) == 0)) {
     if (secondary != NULL && object != NULL) {
-      level_alpha = OF(u8, (char *)WORLD->current_level, 0xa9);
-      if (level_alpha > 0 && OF(f32, object, 0x1554) > 0.0f &&
-          OF(f32, object, 0x1450) > 0.0f &&
-          (OF(f32, object, 0x220) == -1.0f ||
-           (LayerTypes[OF(i8, object, 0x24f)].flags & 1) == 0) &&
+      level_alpha = WORLD->current_level->blobshadow_alpha;
+      if (level_alpha > 0 && (*(f32 *)((char *)(object) + (0x1554))) > 0.0f &&
+          (*(f32 *)((char *)(object) + (0x1450))) > 0.0f &&
+          ((*(f32 *)((char *)(object) + (0x220))) == -1.0f ||
+           (LayerTypes[*(i8 *)((char *)(object) + (0x24f))].flags & 1) == 0) &&
           g_unk00964e54 != 0) {
-        config = OF(char *, OF(char *, object, 0x54), 0x24);
-        if (OF(u8, config, 0x1da) < 0xff) {
-          alpha = OF(u8, config, 0x1da);
+        config = (*(char **)((char *)((*(char **)((char *)(object) + (0x54)))) +
+                             (0x24)));
+        if ((*(u8 *)((char *)(config) + (0x1da))) < 0xff) {
+          alpha = (*(u8 *)((char *)(config) + (0x1da)));
         } else {
           alpha = level_alpha;
         }
         if (alpha > 0) {
-          if (OF(f32, config, 0x120) < 99.0f) {
-            radius = OF(f32, config, 0x120);
+          if ((*(f32 *)((char *)(config) + (0x120))) < 99.0f) {
+            radius = (*(f32 *)((char *)(config) + (0x120)));
           } else {
-            radius = OF(f32, OF(char *, object, 0x54), 0x30);
+            radius =
+                (*(f32 *)((char *)((*(char **)((char *)(object) + (0x54)))) +
+                          (0x30)));
           }
           if (radius > 0.0f) {
             radius = FUN_0042e480((struct Unk42e480 *)object) * radius;
             FUN_007328a0((nuvec_s *)&secondary->m30,
-                         OF(f32, object, 0xa8) * radius,
-                         (i32)(alpha * OF(f32, object, 0x1554) *
-                               OF(f32, object, 0x1450)),
-                         OF(u16, object, 0x159e), 0, OF(u16, object, 0x15a0));
+                         (*(f32 *)((char *)(object) + (0xa8))) * radius,
+                         (i32)(alpha * (*(f32 *)((char *)(object) + (0x1554))) *
+                               (*(f32 *)((char *)(object) + (0x1450)))),
+                         (*(u16 *)((char *)(object) + (0x159e))), 0,
+                         (*(u16 *)((char *)(object) + (0x15a0))));
           }
         }
       }
@@ -5524,8 +5313,8 @@ struct Unk429ab0Bits {
 };
 extern nuvec_s v001;
 extern i32 g_unk00aca580;
-void FUN_005e1ed0(struct Unk5e1ed0 *p, nuvec_s *out_);
-void FUN_005adeb0(char *object, nuvec_s *out);
+void FUN_005e1ed0(GameObject_s *p, nuvec_s *out_);
+void FUN_005adeb0(GameObject_s *object, nuvec_s *out);
 void FUN_00606d60(struct CamPosView *p, nuvec_s *out_);
 void NuMtxPreRotateZ(numtx_s *m, i32 a);
 void FUN_004be180(GameObject_s *object, numtx_s *m);
@@ -5534,7 +5323,7 @@ i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
                      numtx_s *result);
 
 i32 DrawGameObjectsProcess(void) {
-  char *object;
+  GameObject_s *object;
   i32 index;
   nuvec_s position;
   nuvec_s scale;
@@ -5546,104 +5335,106 @@ i32 DrawGameObjectsProcess(void) {
   nuvec_s displacement;
   f32 offset;
   i32 angle;
-  object = (char *)Obj;
-  for (index = 0; index < HIGHGAMEOBJECT; index++, object += 0x1648) {
-    OF(u32, object, 0x1f8) |= 0x800;
-    if ((OF(u32, object, 0x1fc) & 1) == 0 ||
-        (OF(u32, object, 0x1fc) & 0x1000) == 0) {
+  object = Obj;
+  for (index = 0; index < HIGHGAMEOBJECT; index++, object++) {
+    object->flags1f8 |= 0x800;
+    if ((object->flags1fc & 1) == 0 || (object->flags1fc & 0x1000) == 0) {
       continue;
     }
-    if (OF(u8, object, 0x15bf) != 0) {
-      OF(u8, object, 0x15bf)--;
+    if (object->dont_draw_frames != 0) {
+      object->dont_draw_frames--;
       continue;
     }
-    OF(u32, object, 0x1310) &= ~0x20u;
-    OF(Unk429ab0Bits, object, 0x130c).b29 = OF(u8, object, 0x258);
-    OF(u8, object, 0x258) = 0;
-    OF(u32, object, 0x1fc) &= ~0x200000u;
-    if (OF(u8, object, 0x257) != 0 &&
-        (OF(f32, object, 0x1544) > 0.0f || OF(f32, object, 0x1540) == 0.0f)) {
+    object->flags1310 &= ~0x20u;
+    (*(Unk429ab0Bits *)&object->b130c).b29 = object->b258;
+    object->b258 = 0;
+    object->flags1fc &= ~0x200000u;
+    if (object->b257 != 0 &&
+        (object->f1544 > 0.0f || object->death_delay == 0.0f)) {
       continue;
     }
-    if ((OF(u32, object, 0x130c) & 0x20) != 0 &&
-        OF(u8, object, 0x9db) != 0x23 && OF(u8, object, 0x9db) != 0x24) {
+    if ((object->flags130c & 0x20) != 0 &&
+        ((u8)object->character_context) != 0x23 &&
+        ((u8)object->character_context) != 0x24) {
       continue;
     }
-    if (OF(u8, object, 0x9db) == 0xf && OF(u8, object, 0x9d9) == 1 &&
-        OF(char *, object, 0x9bc) != NULL &&
-        (OF(u8, OF(char *, object, 0x9bc), 0xae) & 4) == 0) {
+    if (((u8)object->character_context) == 0xf && object->context_phase == 1 &&
+        object->context_object != NULL &&
+        ((*(u8 *)((char *)((char *)object->context_object) + (0xae))) & 4) ==
+            0) {
       continue;
     }
-    if (OF(u8, object, 0x9db) == 0x68 && OF(u8, object, 0x9d9) == 1) {
+    if (((u8)object->character_context) == 0x68 && object->context_phase == 1) {
       continue;
     }
-    if (OF(u8, object, 0x9db) == 0x3b) {
+    if (((u8)object->character_context) == 0x3b) {
       continue;
     }
-    if (OF(u8, object, 0x9db) == 0x39) {
+    if (((u8)object->character_context) == 0x39) {
       continue;
     }
-    if (OF(u8, object, 0x9db) == 0x71 && (OF(u8, object, 0x9e4) & 1) != 0) {
+    if (((u8)object->character_context) == 0x71 && (object->b9e4 & 1) != 0) {
       continue;
     }
-    if (OF(u8, object, 0x9db) == 0x5b) {
-      FUN_005e1ed0((struct Unk5e1ed0 *)object, &position);
-    } else if (OF(u8, object, 0x9db) == 0x46 || OF(u8, object, 0x9db) == 0x6b ||
-               OF(u8, object, 0x9db) == 0x6c) {
+    if (((u8)object->character_context) == 0x5b) {
+      FUN_005e1ed0(object, &position);
+    } else if (((u8)object->character_context) == 0x46 ||
+               ((u8)object->character_context) == 0x6b ||
+               ((u8)object->character_context) == 0x6c) {
       FUN_005adeb0(object, &position);
-    } else if (OF(u8, object, 0x9db) == 0x62) {
+    } else if (((u8)object->character_context) == 0x62) {
       FUN_00606d60((struct CamPosView *)object, &position);
     } else {
-      position = OF(nuvec_s, object, 0x5c);
+      position = object->position;
     }
-    if ((OF(u32, object, 0x1f8) & 0x100) != 0) {
-      position.y = OF(f32, object, 0x1524) * OF(f32, object, 0xa8) + position.y;
+    if ((object->flags1f8 & 0x100) != 0) {
+      position.y = object->bottom1524 * object->scale + position.y;
     }
-    NuVecAdd(&position, &position, &OF(nuvec_s, object, 0x13ac));
-    OF(Unk429ab0Bits, object, 0x1414).b11 = OF(u8, object, 0x254);
-    OF(u8, object, 0x254) = 1;
-    scale.x = OF(f32, object, 0xa8);
+    NuVecAdd(&position, &position, &object->render_offset);
+    (*(Unk429ab0Bits *)&object->b1414).b11 = object->b254;
+    object->b254 = 1;
+    scale.x = object->scale;
     drop_scale = FUN_0042e480((struct Unk42e480 *)object);
     scale.x = drop_scale * scale.x;
     scale.y = scale.z = scale.x;
     NuMtxSetScale(&matrix, &scale);
-    switch (OF(u8, object, 0x15c2)) {
+    switch (object->b15c2) {
     case 0:
       NuMtxSetRotationYInline(&orientation.m00, 0x8000);
-      if (OF(u16, object, 0x244) != 0) {
-        NuMtxRotateXInline(&orientation.m00, OF(u16, object, 0x244));
+      if (object->pitch_angle != 0) {
+        NuMtxRotateXInline(&orientation.m00, object->pitch_angle);
       }
-      angle = OF(u16, object, 0x246);
+      angle = object->movement_angle;
       if (angle != 0) {
         NuMtxRotateYInline(&orientation.m00, angle);
       }
-      if (OF(u16, object, 0x248) != 0) {
-        NuMtxRotateZInline(&orientation.m00, OF(u16, object, 0x248));
+      if (object->roll_angle != 0) {
+        NuMtxRotateZInline(&orientation.m00, object->roll_angle);
       }
       NuMtxMulVU0(&matrix, &matrix, &orientation);
       NuMtxTranslate(&matrix, &position);
       break;
     case 1:
       NuMtxSetRotationYInline(&orientation.m00,
-                              OF(u16, object, 0x246) + 0x8000);
-      if (OF(u16, object, 0x244) != 0) {
-        NuMtxRotateXInline(&orientation.m00, OF(u16, object, 0x244));
+                              object->movement_angle + 0x8000);
+      if (object->pitch_angle != 0) {
+        NuMtxRotateXInline(&orientation.m00, object->pitch_angle);
       }
-      if (OF(u16, object, 0x248) != 0) {
-        NuMtxRotateZInline(&orientation.m00, OF(u16, object, 0x248));
+      if (object->roll_angle != 0) {
+        NuMtxRotateZInline(&orientation.m00, object->roll_angle);
       }
       NuMtxMulVU0(&matrix, &matrix, &orientation);
       NuMtxTranslate(&matrix, &position);
       break;
     case 3:
       NuMtxSetRotationYInline(&orientation.m00, 0x8000);
-      if (OF(u16, object, 0x248) != 0) {
-        NuMtxRotateZInline(&orientation.m00, OF(u16, object, 0x248));
+      if (object->roll_angle != 0) {
+        NuMtxRotateZInline(&orientation.m00, object->roll_angle);
       }
-      if (OF(u16, object, 0x244) != 0) {
-        NuMtxRotateXInline(&orientation.m00, OF(u16, object, 0x244));
+      if (object->pitch_angle != 0) {
+        NuMtxRotateXInline(&orientation.m00, object->pitch_angle);
       }
-      angle = OF(u16, object, 0x246);
+      angle = object->movement_angle;
       if (angle != 0) {
         NuMtxRotateYInline(&orientation.m00, angle);
       }
@@ -5651,44 +5442,43 @@ i32 DrawGameObjectsProcess(void) {
       NuMtxTranslate(&matrix, &position);
       break;
     case 4:
-      matrix = OF(numtx_s, object, 0x1098);
+      matrix = object->vehicle_orientation;
       NuMtxPreScale(&matrix, &scale);
       NuMtxPreRotateY(&matrix, 0x8000);
       NuMtxTranslate(&matrix, &position);
       break;
     case 5:
-      matrix = OF(numtx_s, object, 0x1098);
+      matrix = object->vehicle_orientation;
       NuMtxPreScale(&matrix, &scale);
       NuMtxPreRotateY(&matrix, 0x8000);
       break;
     default:
       NuMtxSetRotationYInline(&orientation.m00,
-                              OF(u16, object, 0x246) + 0x8000);
-      if (OF(u16, object, 0x248) != 0) {
-        NuMtxRotateZInline(&orientation.m00, OF(u16, object, 0x248));
+                              object->movement_angle + 0x8000);
+      if (object->roll_angle != 0) {
+        NuMtxRotateZInline(&orientation.m00, object->roll_angle);
       }
-      if (OF(u16, object, 0x244) != 0) {
-        NuMtxRotateXInline(&orientation.m00, OF(u16, object, 0x244));
+      if (object->pitch_angle != 0) {
+        NuMtxRotateXInline(&orientation.m00, object->pitch_angle);
       }
       NuMtxMulVU0(&matrix, &matrix, &orientation);
       NuMtxTranslate(&matrix, &position);
       break;
     }
-    if (OF(i16, object, 0x1304) != 0) {
-      NuMtxPreRotateZ(&matrix, OF(i16, object, 0x1304));
+    if (object->movement_lean_angle != 0) {
+      NuMtxPreRotateZ(&matrix, ((i16)object->movement_lean_angle));
     }
-    if (OF(i16, object, 0x1306) != 0) {
-      NuMtxPreRotateX(&matrix, OF(i16, object, 0x1306));
+    if (object->secondary_lean_angle != 0) {
+      NuMtxPreRotateX(&matrix, object->secondary_lean_angle);
     }
-    if (OF(i16, object, 0x1308) != 0) {
-      NuMtxPreRotateY(&matrix, OF(i16, object, 0x1308));
+    if (object->tertiary_lean_angle != 0) {
+      NuMtxPreRotateY(&matrix, ((i16)object->tertiary_lean_angle));
     }
-    FUN_004be180((GameObject_s *)object, &matrix);
-    if (OF(u8, object, 0x15c2) != 4 &&
-        (OF(u8, object, 0x9db) == 0x23 || OF(u8, object, 0x9db) == 0x24)) {
-      offset = OF(f32, OF(char *, object, 0x54), 0x3c) *
-               OF(f32, OF(char *, object, 0x54), 0x30) * 7.5;
-      if (OF(u8, object, 0x9db) == 0x23) {
+    FUN_004be180(object, &matrix);
+    if (object->b15c2 != 4 && (((u8)object->character_context) == 0x23 ||
+                               ((u8)object->character_context) == 0x24)) {
+      offset = object->p54->model_scale * object->p54->collision_radius * 7.5;
+      if (((u8)object->character_context) == 0x23) {
         offset = (1.0f - drop_scale) * offset;
       } else {
         offset = -((1.0f - drop_scale) * offset);
@@ -5697,43 +5487,42 @@ i32 DrawGameObjectsProcess(void) {
       NuVecScale(&displacement, &displacement, offset);
       NuVecAdd((nuvec_s *)&matrix.m30, (nuvec_s *)&matrix.m30, &displacement);
     }
-    OF(numtx_s, object, 0xb8) = matrix;
+    object->world = matrix;
     if (scale.x == 0.0f && scale.y == 0.0f && scale.z == 0.0f) {
-      OF(u8, object, 0x254) = 0;
+      object->b254 = 0;
       continue;
     }
-    if (OF(i32, object, 0x1164) == 1 || OF(i32, object, 0x1164) == 2 ||
-        (OF(u16, object, 0x15b0) == id_POLICECHOPPERBOSS &&
+    if (object->i1164 == 1 || object->i1164 == 2 ||
+        (((u16)object->character_id) == id_POLICECHOPPERBOSS &&
          g_unk00aca580 != 0)) {
-      OF(u32, object, 0x1fc) |= 0x200000;
+      object->flags1fc |= 0x200000;
     }
-    OF(u32, object, 0x1f8) ^= 0x800;
-    OF(u32, object, 0x1410) &= ~0x200000u;
-    OF(u8, object, 0x15c4) = 0;
-    if (OF(u8, object, 0x15c3) != 0 && OF(f32, object, 0x1548) != 2000000.0 &&
-        OF(f32, object, 0x1550) <
-            (f32)OF(u8, (char *)WORLD->current_level, 0xdd)) {
-      OF(u8, object, 0x15c4) = (u8)MatrixReflection(
-          &matrix, OF(u8, object, 0x15c3), OF(f32, object, 0x1548),
-          OF(f32, (char *)WORLD->current_level, 0xd0), &reflected);
-      OF(numtx_s, object, 0x138) = reflected;
+    object->flags1f8 ^= 0x800;
+    object->flags1410 &= ~0x200000u;
+    object->reflection_active = 0;
+    if (object->reflection_enabled != 0 && object->f1548 != 2000000.0 &&
+        object->camera_distance < (f32)WORLD->current_level->reflect_range) {
+      object->reflection_active = (u8)MatrixReflection(
+          &matrix, object->reflection_enabled, object->f1548,
+          WORLD->current_level->reflect_y, &reflected);
+      (*(numtx_s *)((char *)((char *)object) + (0x138))) = reflected;
     }
-    if (OF(u8, object, 0x257) == 0 && OF(f32, object, 0x21c) != 2000000.0 &&
-        (OF(u32, object, 0x1f8) & 0x40) != 0 &&
-        OF(i32, OF(char *, OF(char *, object, 0x54), 0x24), 0x174) == 0) {
+    if (object->b257 == 0 && object->f21c != 2000000.0 &&
+        (object->flags1f8 & 0x40) != 0 &&
+        object->p54->game_character->shadow_locators == 0) {
       NuMtxCopyInline(&shadow.m00, &vumtx_identity.m00);
-      NuMtxRotateYInline(&shadow.m00, OF(u16, object, 0x246) + 0x8000);
-      if (OF(u16, object, 0x15a0) != 0) {
-        NuMtxRotateZInline(&shadow.m00, OF(u16, object, 0x15a0));
+      NuMtxRotateYInline(&shadow.m00, object->movement_angle + 0x8000);
+      if (object->shadow_roll != 0) {
+        NuMtxRotateZInline(&shadow.m00, object->shadow_roll);
       }
-      if (OF(u16, object, 0x159e) != 0) {
-        NuMtxRotateXInline(&shadow.m00, OF(u16, object, 0x159e));
+      if (object->shadow_pitch != 0) {
+        NuMtxRotateXInline(&shadow.m00, object->shadow_pitch);
       }
-      shadow.m30 = OF(f32, object, 0x5c);
-      OF(u32, object, 0x1410) |= 0x200000;
-      shadow.m31 = OF(f32, object, 0x21c) + (f64)0.005f;
-      shadow.m32 = OF(f32, object, 0x64);
-      OF(numtx_s, object, 0xf8) = shadow;
+      shadow.m30 = object->position.x;
+      object->flags1410 |= 0x200000;
+      shadow.m31 = object->f21c + (f64)0.005f;
+      shadow.m32 = object->position.z;
+      (*(numtx_s *)((char *)((char *)object) + (0xf8))) = shadow;
     }
   }
   return 0;
@@ -5741,19 +5530,10 @@ i32 DrawGameObjectsProcess(void) {
 
 // Player item holders (4 slots): draws each held item's object at its joint
 // matrix, plus an optional reflection pass.
-struct Unk42a440World {
-  char pad0[0x12c];
-  struct {
-    char pad[0xd0];
-    f32 fd0;
-  } *f12c;
-  char pad130[0x2b04 - 0x130];
-  char *f2b04;
-};
 
 i32 LevelObject_GetReflection(i32 index);
 
-i32 FUN_00426f80(Unk426f80Obj *obj);
+i32 FUN_00426f80(GameObject_s *obj);
 static void DrawWeapons(GameObject_s *o, i32 draw_reflection, f32 scale) {
   i32 ids[4] = {-1, -1, -1, -1};
   i32 main_id = -1;
@@ -5790,8 +5570,7 @@ static void DrawWeapons(GameObject_s *o, i32 draw_reflection, f32 scale) {
           if ((u8)o->b24c != 0xff &&
               Cheat_IsOn(&g_unk00936f10[CHEAT_DARKSIDE])) {
             flag_a = 1;
-          } else if ((u8)o->b24c != 0xff &&
-                     FUN_00426f80((Unk426f80Obj *)o) != 0) {
+          } else if ((u8)o->b24c != 0xff && FUN_00426f80(o) != 0) {
             flag_d = 1;
           } else if (ids[0] == 0x5a) {
             flag_a = 1;
@@ -5824,7 +5603,7 @@ static void DrawWeapons(GameObject_s *o, i32 draw_reflection, f32 scale) {
         }
       }
       if (count > 0) {
-        numtx_s *src = (numtx_s *)((char *)o + idx * 0x40 + 0xb98);
+        numtx_s *src = &o->locator_matrices[idx];
         numtx_s mtx1;
         numtx_s mtx2;
         numtx_s mtx3;
@@ -5852,12 +5631,11 @@ static void DrawWeapons(GameObject_s *o, i32 draw_reflection, f32 scale) {
             Draw3DObjectMtx(0, ids[i], m);
             if (draw_reflection != 0) {
               i32 r = refl[i];
-              if (r == -1 || *(u8 *)(((Unk42a440World *)WORLD)->f2b04 + r * 16 +
-                                     0xe) == 0) {
+              if (r == -1 || WORLD->lev_objs[r].active == 0) {
                 r = ids[i];
               }
               if (MatrixReflection(m, o->reflection_enabled, o->f1548,
-                                   ((Unk42a440World *)WORLD)->f12c->fd0,
+                                   WORLD->current_level->reflect_y,
                                    &mtx3) != 0) {
                 NuRndrStartReflectionRender(0);
                 Draw3DObjectMtx(0, r, &mtx3);
@@ -5878,61 +5656,43 @@ static void DrawWeapons(GameObject_s *o, i32 draw_reflection, f32 scale) {
   }
 }
 
-struct Unk42a990Obj {
-  char pad0[0x50];
-  char *f50;
-  char pad54[0x1548 - 0x54];
-  f32 f1548;
-  char pad154c[0x15c3 - 0x154c];
-  u8 f15c3;
-  u8 f15c4;
-};
-struct Unk42a990WorldPlayer {
-  char padd[0xd0];
-  f32 fd0;
-};
-struct Unk42a990World {
-  char pad0[0x12c];
-  Unk42a990WorldPlayer *f12c;
-};
-
 i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
                      numtx_s *result);
 
 static void FUN_0042a990(i32 locator, numtx_s *override_matrix,
-                         Unk42a990Obj *obj, i32 ci, numtx_s *joints, i32 a4,
+                         GameObject_s *obj, i32 ci, numtx_s *joints, i32 a4,
                          i32 reflect, i32 a6, i32 a7) {
   i16 model_index;
-  char *model;
+  CHARACTERMODEL_s *model;
   numtx_s matrix;
   numtx_s reflected;
   numtx_s *reflection;
   if (override_matrix == 0 &&
-      (locator == -1 || *(i32 *)(obj->f50 + locator * 4 + 0x14) == 0)) {
+      (locator == -1 || obj->p50->points_of_interest[locator] == 0)) {
     return;
   }
   model_index = apicharsys->playermodelids[ci];
   if (model_index == -1) {
     return;
   }
-  model = (char *)&apicharsys->models[model_index];
+  model = &apicharsys->models[model_index];
   if (override_matrix != 0) {
     matrix = *override_matrix;
   } else {
     matrix = joints[locator];
   }
-  if (reflect != 0 && obj->f15c4 != 0 && obj->f1548 != 2000000.0 &&
-      MatrixReflection(&matrix, obj->f15c3, obj->f1548,
-                       ((Unk42a990World *)WORLD)->f12c->fd0, &reflected) != 0) {
+  if (reflect != 0 && obj->reflection_active != 0 && obj->f1548 != 2000000.0 &&
+      MatrixReflection(&matrix, obj->reflection_enabled, obj->f1548,
+                       WORLD->current_level->reflect_y, &reflected) != 0) {
     reflection = &reflected;
   } else {
     reflection = 0;
   }
-  GameDrawCharacterModel((char *)model, (void *)a6, (numtx_s *)&matrix, 0,
-                         (numtx_s *)reflection, (numtx_s *)a4, 0, a7, 0);
+  GameDrawCharacterModel((char *)(char *)model, (void *)a6, &matrix, 0,
+                         reflection, (numtx_s *)a4, 0, a7, 0);
 }
 
-void FUN_0042aaf0(Unk42a990Obj *obj, i32 a2, i32 locator, numtx_s *a4, i32 a5,
+void FUN_0042aaf0(GameObject_s *obj, i32 a2, i32 locator, numtx_s *a4, i32 a5,
                   numtx_s *mtx, i32 a7, i32 a8) {
   FUN_0042a990(locator, mtx, obj, a2, a4, a5, a7, a8, -1);
 }
@@ -5947,51 +5707,50 @@ void AnimPacket_MiniToFull(MINIANIMPACKET_s *mini_packet, ANIMPACKET_s *packet);
 
 i32 Unk59b640(Unk59b640Info *info, i32 a, i32 b);
 
-void FUN_0042ab30(Unk42a990Obj *obj, numtx_s *joints, i32 a3) {
+void FUN_0042ab30(GameObject_s *obj, numtx_s *joints, i32 a3) {
   Unk42ab30Packet packet;
   numtx_s *override_matrix = 0;
   i32 a4 = 0;
-  i32 locator = OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x221);
+  i32 locator = obj->p54->game_character->extra_character_locator;
   i32 ci;
   WorldInfo_CurrentlyActive();
-  char *held = OF(char *, obj, 0x1144);
-  if (held != 0 && (OF(u8, held, 0x14) & 2)) {
-    if (OF(i32, obj, 0x1158) != 0 && OF(u8, obj, 0x9db) == 0x3b)
+  Unk_GameObject1144 *held = obj->p1144;
+  if (held != 0 && (held->b14 & 2)) {
+    if (obj->p1158 != 0 && ((u8)obj->character_context) == 0x3b)
       return;
     ci = id_GLIDEPACK;
-    AnimPacket_MiniToFull((MINIANIMPACKET_s *)((char *)obj + 0x9f8),
+    AnimPacket_MiniToFull((MINIANIMPACKET_s *)obj->mini_anim_packet,
                           (ANIMPACKET_s *)&packet);
-    a4 = OF(i32, obj, 0x134c);
-  } else if (OF(u16, obj, 0x15b0) == (u16)id_PENGUIN) {
+    a4 = (*(i32 *)&obj->p134c);
+  } else if (((u16)obj->character_id) == (u16)id_PENGUIN) {
     ci = id_UMBRELLA;
-    AnimPacket_MiniToFull((MINIANIMPACKET_s *)((char *)obj + 0x9f8),
+    AnimPacket_MiniToFull((MINIANIMPACKET_s *)obj->mini_anim_packet,
                           (ANIMPACKET_s *)&packet);
-  } else if ((OF(u32, OF(char *, OF(char *, obj, 0x54), 0x24), 0x148) &
-              0x200) &&
-             !(OF(u32, obj, 0x1418) & 0x400000) &&
-             Unk59b640((Unk59b640Info *)((char *)obj + 8), OF(i16, obj, 0x15b0),
+  } else if ((obj->p54->game_character->flags148 & 0x200) &&
+             !(obj->flags1418 & 0x400000) &&
+             Unk59b640((Unk59b640Info *)&obj->anim_time, obj->character_id,
                        id_WHIP)) {
     ci = id_WHIP;
-    packet = OF(Unk42ab30Packet, obj, 8);
-    if (locator == -1 || OF(i32, obj->f50 + locator * 4, 0x14) == 0)
-      override_matrix = (numtx_s *)((char *)obj + 0xb8);
+    packet = (*(Unk42ab30Packet *)&obj->anim_time);
+    if (locator == -1 || obj->p50->points_of_interest[locator] == 0)
+      override_matrix = &obj->world;
   } else {
     return;
   }
   if (ci == -1)
     return;
-  i32 anim = CurrentAnim((ANIMPACKET_s *)((char *)obj + 8));
+  i32 anim = CurrentAnim((ANIMPACKET_s *)&obj->anim_time);
   if (anim == -1)
     return;
-  if (OF(u32 **, obj->f50, 8)[anim] != 0 &&
-      (OF(u32 **, obj->f50, 8)[anim][1] & 0x2000000))
+  if (((u32 **)obj->p50->animation_configs)[anim] != 0 &&
+      (((u32 **)obj->p50->animation_configs)[anim][1] & 0x2000000))
     return;
-  FUN_0042a990(locator, override_matrix, obj, ci, joints, a4, obj->f15c4,
-               (i32)&packet, -1);
+  FUN_0042a990(locator, override_matrix, obj, ci, joints, a4,
+               obj->reflection_active, (i32)&packet, -1);
 }
 
 void FUN_00610df0(struct Obj00610df0 *obj, f32 *matrices);
-void FUN_0042ab30(Unk42a990Obj *obj, numtx_s *joints, i32 a3);
+void FUN_0042ab30(GameObject_s *obj, numtx_s *joints, i32 a3);
 u32 FUN_004269a0(u32 bits, GameObject_s *obj);
 void CharMiniKit_Draw(i32 id, NUMTX *matrix, i32 reflection_axis,
                       f32 reflection_plane, f32 reflection_height);
@@ -6004,7 +5763,7 @@ void SelectModeValues(i32 mode, i16 *a, i16 *b);
 void FUN_005aa370(i32 a, i32 b);
 void FUN_006071b0(struct WhipDrawObj *o);
 void FUN_006458d0(GameObject_s *obj);
-void Unk_004fecd0(struct Unk004fecd0Obj *obj);
+void Unk_004fecd0(GameObject_s *obj);
 void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b);
 void Transform_DrawBeam(struct DrawBeamObj *obj, nuvec_s *target);
 void FUN_00425ed0(i32 slot, CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
@@ -6024,7 +5783,7 @@ struct GAMEMESSAGE_s *AddGameMessage(char *text, nuvec_s *position, float scale,
                                      float target_scale, unsigned char red,
                                      unsigned char green, unsigned char blue,
                                      u32 flags, float duration);
-void FUN_00430970(struct Unk430970Obj *obj);
+void FUN_00430970(GameObject_s *obj);
 u32 GetUnk4b5eb0Flag(GAMECHARACTERDATA_s *p_);
 i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,
                       i32 weapon, i32 (*fn)(GAMECHARACTERDATA_s *),
@@ -6056,7 +5815,7 @@ extern NURAND_s GAMERAND;
 static __forceinline i32 RemoteNumberText_Find(char *obj) {
   for (i32 i = 0; i < 3; i++) {
     if (g_unk00935750[i].character != 0 &&
-        OF(i16, obj, 0x15b0) == *g_unk00935750[i].character) {
+        *(i16 *)(obj + 0x15b0) == *g_unk00935750[i].character) {
       return i;
     }
   }
@@ -6064,7 +5823,7 @@ static __forceinline i32 RemoteNumberText_Find(char *obj) {
 }
 
 static void FUN_0042ad10(void *object) {
-  char *obj = (char *)object;
+  GameObject_s *obj = (GameObject_s *)object;
   f32 fraction;
   nuvec_s offset;
   nuvec_s carried_pos;
@@ -6078,150 +5837,134 @@ static void FUN_0042ad10(void *object) {
   if (g_unk0093691c == 0) {
     return;
   }
-  char *carried = OF(char *, obj, 0x1158);
-  if (carried != 0 && OF(u8, obj, 0x9db) != 0x3b &&
-      (OF(u32, obj, 0x1418) & 0x800) == 0 && OF(u8, obj, 0x9db) != 0x6a &&
-      (OF(u32, OF(char *, OF(char *, obj, 0x54), 0x24), 0x148) & 0x80000) ==
-          0) {
-    OF(u8, carried, 0x15c4) = OF(u8, obj, 0x15c4);
-    OF(u8, carried, 0x15c3) = OF(u8, obj, 0x15c3);
-    OF(f32, carried, 0x1548) = OF(f32, obj, 0x1548);
-    i32 locator = OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x21a);
-    if (locator != -1 &&
-        OF(i32, OF(char *, obj, 0x50) + locator * 4, 0x14) != 0) {
-      matrix = OF(numtx_s, obj + locator * 0x40, 0xb98);
+  GameObject_s *carried = obj->p1158;
+  if (carried != 0 && ((u8)obj->character_context) != 0x3b &&
+      (obj->flags1418 & 0x800) == 0 && ((u8)obj->character_context) != 0x6a &&
+      (obj->p54->game_character->flags148 & 0x80000) == 0) {
+    carried->reflection_active = obj->reflection_active;
+    carried->reflection_enabled = obj->reflection_enabled;
+    carried->f1548 = obj->f1548;
+    i32 locator = obj->p54->game_character->ride_locator;
+    if (locator != -1 && obj->p50->points_of_interest[locator] != 0) {
+      matrix = obj->locator_matrices[locator];
     } else {
-      carried_pos.y = OF(f32, obj, 0x1e0);
+      carried_pos.y = obj->height;
       carried_pos.x = 0.0f;
-      NuVecMtxRotate(&carried_pos, &carried_pos, (numtx_s *)(obj + 0xb8));
-      NuVecAdd(&carried_pos, &carried_pos, (nuvec_s *)(obj + 0x80));
-      matrix = OF(numtx_s, obj, 0xb8);
+      NuVecMtxRotate(&carried_pos, &carried_pos, &obj->world);
+      NuVecAdd(&carried_pos, &carried_pos, &obj->collision_position);
+      matrix = obj->world;
       *(nuvec_s *)&matrix.m30 = carried_pos;
     }
     numtx_s *reflection;
-    if (OF(u8, carried, 0x15c3) != 0 && OF(f32, carried, 0x1548) != 2000000.0 &&
-        OF(f32, obj, 0x1550) <
-            (f32)OF(u8, OF(char *, ((char *)WORLD), 0x12c), 0xdd) &&
-        MatrixReflection(&matrix, OF(u8, carried, 0x15c3),
-                         OF(f32, carried, 0x1548),
-                         OF(f32, OF(char *, ((char *)WORLD), 0x12c), 0xd0),
-                         &reflected) != 0) {
+    if (carried->reflection_enabled != 0 && carried->f1548 != 2000000.0 &&
+        obj->camera_distance < (f32)WORLD->current_level->reflect_range &&
+        MatrixReflection(&matrix, carried->reflection_enabled, carried->f1548,
+                         WORLD->current_level->reflect_y, &reflected) != 0) {
       reflection = &reflected;
     } else {
       reflection = 0;
     }
-    u32 layers = OF(u32, OF(char *, OF(char *, carried, 0x54), 0x24), 0x15c);
-    layers = FUN_004269a0(layers, (GameObject_s *)carried);
-    if (GameDrawCharacterModel(OF(char *, carried, 0x50), carried + 8,
-                               (numtx_s *)&matrix, 0, (numtx_s *)reflection,
-                               (numtx_s *)(carried + 0xb98), carried, layers,
-                               0) != 0) {
-      if (OF(char *, carried, 0x1574) != 0) {
-        i32 locator =
-            OF(i8, OF(char *, OF(char *, carried, 0x54), 0x24), 0x218);
+    u32 layers = carried->p54->game_character->layer_mask_medium;
+    layers = FUN_004269a0(layers, carried);
+    if (GameDrawCharacterModel(((char *)carried->p50), &carried->anim_packet,
+                               &matrix, 0, reflection,
+                               &carried->locator_matrices[0], (char *)carried,
+                               layers, 0) != 0) {
+      if (carried->hat != 0) {
+        i32 locator = carried->p54->game_character->hat_locator;
         if (locator == -1) {
-          locator = OF(i8, OF(char *, OF(char *, carried, 0x54), 0x24), 0x217);
+          locator = carried->p54->game_character->helmet_locator;
         }
         DrawObjectOnCharacter(
-            WORLD, (GameObject_s *)carried, -1,
-            (nuhspecial_s *)(OF(char *, OF(char *, carried, 0x1574), 0x24) +
-                             0x14),
-            locator, -1, (numtx_s *)(carried + 0xb98), OF(u8, carried, 0x15c4),
-            OF(u32, carried, 0x1584), 0, 0, 1.0f, 1.0f, 0, 0);
+            WORLD, carried, -1,
+            (nuhspecial_s *)carried->hat->game_character->icon_special, locator,
+            -1, &carried->locator_matrices[0], carried->reflection_active,
+            carried->u1584, 0, 0, 1.0f, 1.0f, 0, 0);
       }
       if (Cheat_IsOn(&g_unk00936f10[CHEAT_DISGUISES])) {
         i32 locator;
-        if ((id_WEIRDO1 >= 0 && OF(i16, carried, 0x15b0) == id_WEIRDO1) ||
-            (id_WEIRDO2 >= 0 && OF(i16, carried, 0x15b0) == id_WEIRDO2)) {
+        if ((id_WEIRDO1 >= 0 && carried->character_id == id_WEIRDO1) ||
+            (id_WEIRDO2 >= 0 && carried->character_id == id_WEIRDO2)) {
           locator = 2;
         } else {
-          locator = OF(i8, OF(char *, OF(char *, carried, 0x54), 0x24), 0x214);
+          locator = carried->p54->game_character->head_locator;
         }
-        DrawObjectOnCharacter(WORLD, (GameObject_s *)carried, 0xce, 0, locator,
-                              -1, (numtx_s *)(carried + 0xb98),
-                              OF(u8, carried, 0x15c4), layers, 0, 0, 1.0f, 1.0f,
-                              0, 0);
+        DrawObjectOnCharacter(
+            WORLD, carried, 0xce, 0, locator, -1, &carried->locator_matrices[0],
+            carried->reflection_active, layers, 0, 0, 1.0f, 1.0f, 0, 0);
       }
 
-      ((void (*)(void *, void *))FUN_0042ab30)(carried, carried + 0xb98);
-      if (OF(i16, carried, 0x15b0) == id_WEIRDO1 ||
-          OF(i16, carried, 0x15b0) == id_WEIRDO2) {
-        FUN_00610df0((struct Obj00610df0 *)carried, (f32 *)(carried + 0xb98));
+      ((void (*)(void *, void *))FUN_0042ab30)((char *)carried,
+                                               (char *)carried + 0xb98);
+      if (carried->character_id == id_WEIRDO1 ||
+          carried->character_id == id_WEIRDO2) {
+        FUN_00610df0((struct Obj00610df0 *)carried,
+                     &carried->locator_matrices[0].m00);
       }
-      FUN_00424720(carried);
+      FUN_00424720((char *)carried);
     }
-  } else if ((OF(u8, obj, 0x1310) & 4) != 0) {
-    char *rider = OF(char *, obj, 0x9a8);
+  } else if ((obj->b1310 & 4) != 0) {
+    GameObject_s *rider = obj->force_target;
     if (rider != 0) {
-      i32 locator = OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x1ec);
-      if (locator != -1 &&
-          OF(i32, OF(char *, obj, 0x50) + locator * 4, 0x14) != 0) {
-        matrix = OF(numtx_s, obj + locator * 0x40, 0xb98);
+      i32 locator = obj->p54->game_character->weapon_locator[0];
+      if (locator != -1 && obj->p50->points_of_interest[locator] != 0) {
+        matrix = obj->locator_matrices[locator];
       } else {
-        ((i32 *)&offset)[0] = -0x4000;
-        ((i32 *)&offset)[1] = OF(u16, obj, 0x246);
-        FUN_006921e0((NUMTX *)&matrix, (i32 *)&offset);
-        f32 yaw_sin = NuSinApprox(OF(u16, obj, 0x246));
-        matrix.m30 = yaw_sin * OF(f32, obj, 0x1dc) * 1.75f + OF(f32, obj, 0x5c);
-        matrix.m31 = (OF(f32, obj, 0x188) - OF(f32, obj, 0x17c)) * 0.6f +
-                     OF(f32, obj, 0x17c);
-        matrix.m32 =
-            NuCosApprox(OF(u16, obj, 0x246)) * OF(f32, obj, 0x1dc) * 1.75f +
-            OF(f32, obj, 0x64);
+        *(i32 *)&offset.x = -0x4000;
+        *(i32 *)&offset.y = obj->movement_angle;
+        FUN_006921e0(&matrix, (i32 *)&offset.x);
+        f32 yaw_sin = NuSinApprox(obj->movement_angle);
+        matrix.m30 = yaw_sin * obj->radius * 1.75f + obj->position.x;
+        matrix.m31 = (obj->collision_max.y - obj->collision_min.y) * 0.6f +
+                     obj->collision_min.y;
+        matrix.m32 = NuCosApprox(obj->movement_angle) * obj->radius * 1.75f +
+                     obj->position.z;
       }
-      GameDrawCharacterModel(
-          OF(char *, rider, 0x50), rider + 8, (numtx_s *)&matrix, 0, 0, 0, 0,
-          OF(u32, OF(char *, OF(char *, rider, 0x54), 0x24), 0x15c), 0);
+      GameDrawCharacterModel(((char *)rider->p50), &rider->anim_packet, &matrix,
+                             0, 0, 0, 0,
+                             rider->p54->game_character->layer_mask_medium, 0);
     }
   }
-  if ((OF(u32, OF(char *, OF(char *, obj, 0x54), 0x24), 0x144) & 0x800) != 0) {
+  if ((obj->p54->game_character->flags144 & 0x800) != 0) {
     if (BonusArea != 0 && VehicleArea != 0) {
-      CharMiniKit_Draw(OF(i16, obj, 0x15b0), (NUMTX *)(obj + 0xb8),
-                       OF(u8, obj, 0x15c3), OF(f32, obj, 0x1548),
-                       OF(f32, OF(char *, ((char *)WORLD), 0x12c), 0xd0));
+      CharMiniKit_Draw(obj->character_id, &obj->world, obj->reflection_enabled,
+                       obj->f1548, WORLD->current_level->reflect_y);
     }
-  } else if ((OF(u32, OF(char *, OF(char *, obj, 0x54), 0x24), 0x144) &
-              0x400) != 0) {
-    i32 locator = OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x216);
-    matrix = (locator != -1 &&
-              OF(i32, OF(char *, obj, 0x50) + locator * 4, 0x14) != 0) &&
-                     OF(u8, obj, 0x254) != 0
-                 ? OF(numtx_s, obj + locator * 0x40, 0xb98)
-                 : OF(numtx_s, obj, 0xb8);
-    reflected = OF(numtx_s, obj, 0x138);
-    CharScene_Draw((struct CSWORLD_s *)(((char *)WORLD)), OF(i16, obj, 0x15b0),
-                   &matrix, OF(u8, obj, 0x15c4) != 0 ? &reflected : 0);
+  } else if ((obj->p54->game_character->flags144 & 0x400) != 0) {
+    i32 locator = obj->p54->game_character->thingy_locator;
+    matrix = (locator != -1 && obj->p50->points_of_interest[locator] != 0) &&
+                     obj->b254 != 0
+                 ? obj->locator_matrices[locator]
+                 : obj->world;
+    reflected = (*(numtx_s *)((char *)((char *)obj) + (0x138)));
+    CharScene_Draw((struct CSWORLD_s *)WORLD, obj->character_id, &matrix,
+                   obj->reflection_active != 0 ? &reflected : 0);
   }
-  if (OF(f32, obj, 0x11d8) > 0.0f) {
-    DrawWeapons((GameObject_s *)obj, OF(u8, obj, 0x15c4), OF(f32, obj, 0x11d8));
+  if (obj->weapon_scale > 0.0f) {
+    DrawWeapons(obj, obj->reflection_active, obj->weapon_scale);
   } else {
-    DrawWeapons((GameObject_s *)obj, OF(u8, obj, 0x15c4), 0.0f);
+    DrawWeapons(obj, obj->reflection_active, 0.0f);
   }
   if (g_unk00962144 == 0) {
-    fraction = OF(char *, ((char *)WORLD), 0x130) != 0
-                   ? OF(f32, OF(char *, ((char *)WORLD), 0x130), 0xb8)
+    fraction = WORLD->area != 0
+                   ? (*(f32 *)((char *)((char *)WORLD->area) + (0xb8)))
                    : AreaPickupScale;
     fraction += fraction;
     for (i32 i = 0; i < 4; i++) {
-      if (OF(f32, obj + i * 4, 0x11f4) > 0.0f) {
-        i32 locator =
-            OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24) + i, 0x1f0);
-        if (locator == -1 ||
-            OF(i32, OF(char *, obj, 0x50) + locator * 4, 0x14) == 0) {
-          locator = OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24) + i, 0x1ec);
+      if (obj->hit_cooldown[i] > 0.0f) {
+        i32 locator = obj->p54->game_character->weapon_shoot_locator[i];
+        if (locator == -1 || obj->p50->points_of_interest[locator] == 0) {
+          locator = obj->p54->game_character->weapon_locator[i];
         }
         dco_locatorposonly = 1;
-        i32 id =
-            VehicleArea != 0 &&
-                    (OF(u32, OF(char *, OF(char *, obj, 0x54), 0x24), 0x14c) &
-                     0x400000) != 0
-                ? 0x24
-                : 0x23;
+        i32 id = VehicleArea != 0 &&
+                         (obj->p54->game_character->flags14c & 0x400000) != 0
+                     ? 0x24
+                     : 0x23;
         DrawObjectOnCharacter(
-            WORLD, (GameObject_s *)obj, id, 0, locator, -1,
-            (numtx_s *)(obj + 0xb98), OF(u8, obj, 0x15c4), OF(u32, obj, 0x1584),
-            0, 0, 1.0f,
-            NuSinApprox(0x4000 - (i32)((1.0f - OF(f32, obj + i * 4, 0x11f4) /
+            WORLD, obj, id, 0, locator, -1, &obj->locator_matrices[0],
+            obj->reflection_active, obj->u1584, 0, 0, 1.0f,
+            NuSinApprox(0x4000 - (i32)((1.0f - obj->hit_cooldown[i] /
                                                    BoltShootParameter) *
                                        -16384.0f)) *
                 fraction,
@@ -6229,277 +5972,259 @@ static void FUN_0042ad10(void *object) {
       }
     }
   }
-  if ((OF(u32, obj, 0x130c) & 0x40000) != 0) {
-    i16 light = Detonators_GetBombLight(
-        OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x236));
+  if ((obj->flags130c & 0x40000) != 0) {
+    i16 light =
+        Detonators_GetBombLight(obj->p54->game_character->detonator_type);
     if (light != -1) {
-      nuhspecial_s *special = (nuhspecial_s *)&WORLD->lev_objs[light];
+      nuhspecial_s *special = &WORLD->lev_objs[light].special;
       if (WORLD->lev_objs[light].active != 0 &&
-          (OF(char *, obj, 0x1144) == 0 ||
-           (OF(u8, OF(char *, obj, 0x1144), 0x14) & 4) != 0) &&
-          special != 0 && NuSpecialExistsFn(special) != 0) {
+          (obj->p1144 == 0 || (obj->p1144->b14 & 4) != 0) && special != 0 &&
+          NuSpecialExistsFn(special) != 0) {
         NuMtxSetIdentity(&matrix);
-        if (OF(f32, obj, 0x11d4) > 0.0f) {
-          DrawObjectOnCharacter(WORLD, (GameObject_s *)obj, -1, special, 10, -1,
-                                (numtx_s *)(obj + 0xb98), OF(u8, obj, 0x15c4),
-                                OF(u32, obj, 0x1584), (numtx_s *)&matrix, 0,
-                                1.0f, 1.0f, 0, 0);
+        if (obj->communicate_blend > 0.0f) {
+          DrawObjectOnCharacter(
+              WORLD, obj, -1, special, 10, -1, &obj->locator_matrices[0],
+              obj->reflection_active, obj->u1584, &matrix, 0, 1.0f, 1.0f, 0, 0);
         }
-        DrawObjectOnCharacter(WORLD, (GameObject_s *)obj, -1, special, 11, -1,
-                              (numtx_s *)(obj + 0xb98), OF(u8, obj, 0x15c4),
-                              OF(u32, obj, 0x1584), (numtx_s *)&matrix, 0, 1.0f,
-                              1.0f, 0, 0);
+        DrawObjectOnCharacter(WORLD, obj, -1, special, 11, -1,
+                              &obj->locator_matrices[0], obj->reflection_active,
+                              obj->u1584, &matrix, 0, 1.0f, 1.0f, 0, 0);
       }
     }
-    OF(u32, obj, 0x130c) &= ~0x40000;
+    obj->flags130c &= ~0x40000;
   }
-  FUN_00424720(obj);
-  if (OF(f32, obj, 0x11cc) > 0.0f || OF(f32, obj, 0x11d0) > 0.0f) {
+  FUN_00424720((char *)obj);
+  if (obj->f11cc > 0.0f || obj->f11d0 > 0.0f) {
     ResetShadowMapRendering();
-    FUN_00424a20((Unk424a20Obj *)obj, OF(u8, obj, 0x15c4));
+    FUN_00424a20(obj, obj->reflection_active);
     EnableShadowMapRendering(0);
   }
-  if (OF(f32, obj, 0x11d4) > 0.0f) {
-    FUN_00424e90((GameObject_s *)obj, OF(u8, obj, 0x15c4));
+  if (obj->communicate_blend > 0.0f) {
+    FUN_00424e90(obj, obj->reflection_active);
   }
-  if (OF(u8, obj, 0x9db) == 0x22) {
-    if (OF(char *, ((char *)WORLD), 0x130) != 0 &&
-        (OF(u8, OF(char *, ((char *)WORLD), 0x130), 0x7c) & 0x40) != 0) {
+  if (((u8)obj->character_context) == 0x22) {
+    if (WORLD->area != 0 && (WORLD->area->flags & 0x40) != 0) {
       nuvec_s pos;
-      pos.x = OF(f32, obj, 0x80);
-      pos.y = OF(f32, obj, 0xa8) * OF(f32, obj, 0x1524) + OF(f32, obj, 0x60) +
-              OF(f32, obj, 0xa8) *
-                  ((OF(f32, obj, 0x1528) - OF(f32, obj, 0x1524)) * 0.5f);
-      pos.z = OF(f32, obj, 0x88);
-      fraction = OF(f32, obj, 0x1dc) > OF(f32, obj, 0x1e0)
-                     ? OF(f32, obj, 0x1dc)
-                     : OF(f32, obj, 0x1e0);
+      pos.x = obj->collision_position.x;
+      pos.y = obj->scale * obj->bottom1524 + obj->position.y +
+              obj->scale * ((obj->top1528 - obj->bottom1524) * 0.5f);
+      pos.z = obj->collision_position.z;
+      fraction = obj->radius > obj->height ? obj->radius : obj->height;
       fraction *= 1.75f;
       f32 alpha;
-      if (OF(f32, obj, 0x988) < 0.2f) {
-        alpha = OF(f32, obj, 0x988) / 0.2f;
-      } else if (OF(f32, obj, 0x98c) < 0.2f) {
-        alpha = OF(f32, obj, 0x98c) / 0.2f;
+      if (obj->f988 < 0.2f) {
+        alpha = obj->f988 / 0.2f;
+      } else if (obj->context_timer < 0.2f) {
+        alpha = obj->context_timer / 0.2f;
       } else {
         alpha = 1.0f;
       }
       DrawForceGlowSprite(&pos, fraction, 0xc2, alpha, obj);
     }
-  } else if (OF(f32, obj, 0xb6c) > 0.0f && OF(f32, obj, 0xb78) > 0.0f &&
-             WORLD->lev_objs[OF(i16, obj, 0xb80)].active != 0 &&
-             (OF(u32, OF(char *, OF(char *, obj, 0x54), 0x24), 0x13c) &
-              0x400) == 0) {
-    DrawForceGlowSprite((nuvec_s *)(obj + 0xb58), OF(f32, obj, 0xb78),
-                        OF(i16, obj, 0xb80),
-                        OF(f32, obj, 0xb6c) / ForceGlowTime, obj);
+  } else if (obj->glow_alpha > 0.0f && obj->glow_radius > 0.0f &&
+             WORLD->lev_objs[obj->glow_model].active != 0 &&
+             (obj->p54->game_character->flags13c & 0x400) == 0) {
+    DrawForceGlowSprite(&obj->glow_position, obj->glow_radius, obj->glow_model,
+                        obj->glow_alpha / ForceGlowTime, obj);
   }
   if (Cheat_IsOn(&g_unk00936f10[CHEAT_DISGUISES])) {
     i32 locator;
-    if ((id_WEIRDO1 >= 0 && OF(i16, obj, 0x15b0) == id_WEIRDO1) ||
-        (id_WEIRDO2 >= 0 && OF(i16, obj, 0x15b0) == id_WEIRDO2)) {
+    if ((id_WEIRDO1 >= 0 && obj->character_id == id_WEIRDO1) ||
+        (id_WEIRDO2 >= 0 && obj->character_id == id_WEIRDO2)) {
       locator = 2;
     } else {
-      locator = OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x214);
+      locator = obj->p54->game_character->head_locator;
     }
-    DrawObjectOnCharacter(WORLD, (GameObject_s *)obj, 0xce, 0, locator, -1,
-                          (numtx_s *)(obj + 0xb98), OF(u8, obj, 0x15c4),
-                          OF(u32, obj, 0x1584), 0, 0, 1.0f, 1.0f, 0, 0);
+    DrawObjectOnCharacter(WORLD, obj, 0xce, 0, locator, -1,
+                          &obj->locator_matrices[0], obj->reflection_active,
+                          obj->u1584, 0, 0, 1.0f, 1.0f, 0, 0);
   }
 
-  if (OF(char *, obj, 0x1574) != 0) {
-    if (OF(u8, obj, 0x9db) == 0x61 && OF(u8, obj, 0x9d8) == 0) {
+  if (obj->hat != 0) {
+    if (((u8)obj->character_context) == 0x61 && obj->b9d8 == 0) {
       NuMtxSetRotateXYZVU0(&matrix2, (NUANGVEC *)g_unk00936920);
       DrawObjectOnCharacter(
-          WORLD, (GameObject_s *)obj, -1,
-          (nuhspecial_s *)(OF(char *, OF(char *, obj, 0x1574), 0x24) + 0x14),
-          OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x208), -1,
-          (numtx_s *)(obj + 0xb98), OF(u8, obj, 0x15c4), OF(u32, obj, 0x1584),
-          (numtx_s *)&matrix2, &g_unk0093692c, 1.0f, 1.0f, 0, 0);
+          WORLD, obj, -1,
+          (nuhspecial_s *)obj->hat->game_character->icon_special,
+          obj->p54->game_character->hand_locators[0], -1,
+          &obj->locator_matrices[0], obj->reflection_active, obj->u1584,
+          &matrix2, &g_unk0093692c, 1.0f, 1.0f, 0, 0);
 
     } else {
-      i32 locator = OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x218);
+      i32 locator = obj->p54->game_character->hat_locator;
       if (locator == -1) {
-        locator = OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x217);
+        locator = obj->p54->game_character->helmet_locator;
       }
       DrawObjectOnCharacter(
-          WORLD, (GameObject_s *)obj, -1,
-          (nuhspecial_s *)(OF(char *, OF(char *, obj, 0x1574), 0x24) + 0x14),
-          locator, -1, (numtx_s *)(obj + 0xb98), OF(u8, obj, 0x15c4),
-          OF(u32, obj, 0x1584), 0, 0, 1.0f, 1.0f, 0, 0);
+          WORLD, obj, -1,
+          (nuhspecial_s *)obj->hat->game_character->icon_special, locator, -1,
+          &obj->locator_matrices[0], obj->reflection_active, obj->u1584, 0, 0,
+          1.0f, 1.0f, 0, 0);
     }
   }
-  if (OF(u8, obj, 0x254) != 0 &&
-      OF(i32, OF(char *, OF(char *, obj, 0x54), 0x24), 0x178) != 0 &&
-      OF(f32, obj, 0x1258) > 0.0f) {
-    FUN_00424bf0((GameObject_s *)obj, OF(u8, obj, 0x15c4));
+  if (obj->b254 != 0 && obj->p54->game_character->thrust_locators != 0 &&
+      obj->thrust_effect_scale > 0.0f) {
+    FUN_00424bf0(obj, obj->reflection_active);
   }
-  if (OF(u8, obj, 0x9db) == 0x2d) {
-    GizDrawBuildItPiece((GameObject_s *)obj, OF(u8, obj, 0x15c4));
+  if (((u8)obj->character_context) == 0x2d) {
+    GizDrawBuildItPiece(obj, obj->reflection_active);
   }
-  if (OF(u8, obj, 0x9db) == 0x48 &&
-      OF(i32 *, OF(char *, obj, 0x50), 0xc)[OF(i16, obj, 0x9d0)] != 0 &&
-      OF(u8, obj, 0x9d9) == 0 && (OF(u8, obj, 0x1310) & 0x20) != 0) {
-    char *model = 0;
-    if (OF(i16, obj, 0x15b0) == id_ROBIN ||
-        OF(u16, obj, 0x15b0) == id_NIGHTWING) {
-      model = OF(char *, obj, 0x50);
-    } else if (OF(u16, obj, 0x15b0) == (u16)id_PENGUIN) {
-      model = (char *)APICharacterLoaded(id_PENGUIN_BOMB);
+  if (((u8)obj->character_context) == 0x48 &&
+      ((i32 *)obj->p50->animations)[obj->context_animation] != 0 &&
+      obj->context_phase == 0 && (obj->b1310 & 0x20) != 0) {
+    CHARACTERMODEL_s *model = 0;
+    if (obj->character_id == id_ROBIN ||
+        ((u16)obj->character_id) == id_NIGHTWING) {
+      model = obj->p50;
+    } else if (((u16)obj->character_id) == (u16)id_PENGUIN) {
+      model = APICharacterLoaded(id_PENGUIN_BOMB);
     }
     if (model != 0) {
-      if (AnimFrameFraction_00425560((AnimObjView *)obj, OF(i16, obj, 0x9d0),
-                                     &fraction) != 0) {
+      if (AnimFrameFraction_00425560(obj, obj->context_animation, &fraction) !=
+          0) {
         nuvec_s pos;
-        i32 locator = OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x220);
-        if (locator != -1 &&
-            OF(i32, OF(char *, obj, 0x50) + locator * 4, 0x14) != 0) {
-          pos = OF(nuvec_s, obj + locator * 0x40, 0xbc8);
+        i32 locator = obj->p54->game_character->place_locator;
+        if (locator != -1 && obj->p50->points_of_interest[locator] != 0) {
+          pos = (*(nuvec_s *)&obj->locator_matrices[locator].m30);
         } else {
-          i32 left = OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x208);
-          if (!(left != -1 &&
-                OF(i32, OF(char *, obj, 0x50) + left * 4, 0x14) != 0)) {
+          i32 left = obj->p54->game_character->hand_locators[0];
+          if (!(left != -1 && obj->p50->points_of_interest[left] != 0)) {
             goto drawn;
           }
-          i32 right = OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x209);
-          if (!(right != -1 &&
-                OF(i32, OF(char *, obj, 0x50) + right * 4, 0x14) != 0)) {
+          i32 right = obj->p54->game_character->hand_locators[1];
+          if (!(right != -1 && obj->p50->points_of_interest[right] != 0)) {
             goto drawn;
           }
-          NuVecAdd(&pos, (nuvec_s *)(obj + left * 0x40 + 0xbc8),
-                   (nuvec_s *)(obj + right * 0x40 + 0xbc8));
+          NuVecAdd(&pos, (nuvec_s *)&obj->locator_matrices[left].m30,
+                   (nuvec_s *)&obj->locator_matrices[right].m30);
           NuVecScale(&pos, &pos, 0.5f);
         }
         scale.x = scale.y = scale.z = fraction;
         NuMtxSetScale(&matrix, &scale);
-        NuMtxRotateY(&matrix, OF(u16, obj, 0x246) + 0x8000);
+        NuMtxRotateY(&matrix, obj->movement_angle + 0x8000);
         NuMtxTranslate(&matrix, &pos);
         ResetAnimPacket((ANIMPACKET_s *)&packet, 1);
-        GameDrawCharacterModel(
-            (char *)model, &packet, (numtx_s *)&matrix, 0, 0, 0, 0,
-            OF(u32, (char *)GCDataList + OF(i16, model, 0) * 0x240, 0x158), 0);
+        GameDrawCharacterModel((char *)(char *)model, &packet, &matrix, 0, 0, 0,
+                               0, GCDataList[model->model_id].layer_mask, 0);
       }
     } else {
-      FUN_004251d0(OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x220),
-                   (GameObject_s *)obj, 0xd3, 0xd4, OF(u8, obj, 0x15c4), 0);
+      FUN_004251d0(obj->p54->game_character->place_locator, obj, 0xd3, 0xd4,
+                   obj->reflection_active, 0);
     }
-  } else if (OF(u8, obj, 0x9db) == 0x49 &&
-             OF(i32 *, OF(char *, obj, 0x50), 0xc)[OF(i16, obj, 0x9d0)] != 0 &&
-             OF(u8, obj, 0x9d9) != 0) {
-    FUN_004256d0(OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x220),
-                 (GameObject_s *)obj, 0xd3, 0xd4, OF(u8, obj, 0x15c4), 0);
+  } else if (((u8)obj->character_context) == 0x49 &&
+             ((i32 *)obj->p50->animations)[obj->context_animation] != 0 &&
+             obj->context_phase != 0) {
+    FUN_004256d0(obj->p54->game_character->place_locator, obj, 0xd3, 0xd4,
+                 obj->reflection_active, 0);
   }
 drawn:
-  if ((OF(u8, obj, 0x130f) & 1) != 0) {
+  if (((*(u8 *)((char *)((char *)obj) + (0x130f))) & 1) != 0) {
     i32 locator = Unk_SelectIndex_0040e190((struct Unk0040e190Obj *)obj);
     fraction = 1.0f;
     i16 first;
     i16 second;
-    if (AnimFrameFraction_00425af0((AnimObjView *)obj, 0x98, &fraction) == 0 &&
-        AnimFrameFraction_00425af0((AnimObjView *)obj, 0x15e, &fraction) == 0) {
-      AnimFrameFraction_00425af0((AnimObjView *)obj, 0x163, &fraction);
+    if (AnimFrameFraction_00425af0(obj, 0x98, &fraction) == 0 &&
+        AnimFrameFraction_00425af0(obj, 0x15e, &fraction) == 0) {
+      AnimFrameFraction_00425af0(obj, 0x163, &fraction);
     }
-    SelectModeValues(OF(i16, obj, 0x15b0), &first, &second);
+    SelectModeValues(obj->character_id, &first, &second);
     dco_prerotatez = 0x4000;
     dco_normalize = 1;
-    DrawObjectOnCharacter(WORLD, (GameObject_s *)obj, first, 0, locator, -1,
-                          (numtx_s *)(obj + 0xb98), OF(u8, obj, 0x15c4),
-                          OF(u32, obj, 0x1584), 0, 0, 1.0f, fraction, 0, 0);
+    DrawObjectOnCharacter(WORLD, obj, first, 0, locator, -1,
+                          &obj->locator_matrices[0], obj->reflection_active,
+                          obj->u1584, 0, 0, 1.0f, fraction, 0, 0);
 
     dco_prerotatez = 0x4000;
     dco_normalize = 1;
     DrawObjectOnCharacter(
-        WORLD, (GameObject_s *)obj, second, 0, locator, -1,
-        (numtx_s *)(obj + 0xb98), OF(u8, obj, 0x15c4), OF(u32, obj, 0x1584), 0,
-        0,
+        WORLD, obj, second, 0, locator, -1, &obj->locator_matrices[0],
+        obj->reflection_active, obj->u1584, 0, 0,
         NuSinApprox((i32)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) *
                           2.0f * 65536.0f)) *
                 0.15f +
             0.85f,
         fraction, 0, 0);
   }
-  if ((OF(u8, obj, 0x9db) == 0x46 || OF(u8, obj, 0x9db) == 0x6b ||
-       OF(u8, obj, 0x9db) == 0x6c) &&
-      (OF(u8, OF(char *, obj, 0x9bc), 0x1e) & 4) == 0) {
-    FUN_005aa370((i32)obj, 0);
-    if (g_unk00961974 != -1 && OF(i16, obj, 0x9d0) == g_unk00961974) {
-      FUN_004251d0(OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x1db),
-                   (GameObject_s *)obj, 0xdc, -1, OF(u8, obj, 0x15c4), 1);
+  if ((((u8)obj->character_context) == 0x46 ||
+       ((u8)obj->character_context) == 0x6b ||
+       ((u8)obj->character_context) == 0x6c) &&
+      ((*(u8 *)((char *)((char *)obj->context_object) + (0x1e))) & 4) == 0) {
+    FUN_005aa370((i32)(char *)obj, 0);
+    if (g_unk00961974 != -1 && obj->context_animation == g_unk00961974) {
+      FUN_004251d0(obj->p54->game_character->grapple_gun_locator, obj, 0xdc, -1,
+                   obj->reflection_active, 1);
     } else {
       dco_normalize = 1;
-      DrawObjectOnCharacter(
-          WORLD, (GameObject_s *)obj, 0xdc, 0,
-          OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x1db), -1,
-          (numtx_s *)(obj + 0xb98), OF(u8, obj, 0x15c4), OF(u32, obj, 0x1584),
-          0, 0, 1.0f, 1.0f, 0, 0);
+      DrawObjectOnCharacter(WORLD, obj, 0xdc, 0,
+                            obj->p54->game_character->grapple_gun_locator, -1,
+                            &obj->locator_matrices[0], obj->reflection_active,
+                            obj->u1584, 0, 0, 1.0f, 1.0f, 0, 0);
     }
   }
-  if ((OF(u32, obj, 0x130c) & 0x2000000) != 0 || OF(u8, obj, 0x9db) == 0x58) {
-    FUN_006458d0((GameObject_s *)obj);
-  } else if (OF(u8, obj, 0x9db) == 0x62) {
+  if ((obj->flags130c & 0x2000000) != 0 ||
+      ((u8)obj->character_context) == 0x58) {
+    FUN_006458d0(obj);
+  } else if (((u8)obj->character_context) == 0x62) {
     FUN_006071b0((struct WhipDrawObj *)obj);
   }
-  ((void (*)(void *, void *))FUN_0042ab30)(obj, obj + 0xb98);
-  if (OF(u8, obj, 0x9db) == 0x5d) {
-    FUN_00425c60((GameObject_s *)obj, OF(u8, obj, 0x15c4));
+  ((void (*)(void *, void *))FUN_0042ab30)((char *)obj, (char *)obj + 0xb98);
+  if (((u8)obj->character_context) == 0x5d) {
+    FUN_00425c60(obj, obj->reflection_active);
   }
-  if (OF(u8 *, obj, 0x114c) != 0 && *OF(u8 *, obj, 0x114c) > 0) {
-    Unk_004fecd0((struct Unk004fecd0Obj *)obj);
+  if (obj->torpedo != 0 && obj->torpedo->count > 0) {
+    Unk_004fecd0(obj);
   }
-  if (OF(u8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x22b) == 0) {
+  if (obj->p54->game_character->hover_fall_mode == 0) {
     FUN_00610df0((struct Obj00610df0 *)obj, 0);
   }
-  if ((OF(u32, OF(char *, OF(char *, obj, 0x54), 0x24), 0x13c) & 0x1000000) !=
-          0 &&
-      OF(f32, obj, 0xb6c) > 0.0f && OF(f32, obj, 0xb78) > 0.0f &&
-      OF(u8, obj, 0x9db) == 0x56) {
+  if ((obj->p54->game_character->flags13c & 0x1000000) != 0 &&
+      obj->glow_alpha > 0.0f && obj->glow_radius > 0.0f &&
+      ((u8)obj->character_context) == 0x56) {
     nuvec_s *target = 0;
-    if (OF(u8, obj, 0x9d9) == 4) {
-      target = (nuvec_s *)(OF(char *, obj, 0x9bc) + 0x58);
-    } else if (OF(u8, obj, 0x9d9) == 5) {
-      target = (nuvec_s *)(OF(char *, obj, 0x9bc) + 0x10);
+    if (obj->context_phase == 4) {
+      target = (nuvec_s *)(((char *)obj->context_object) + 0x58);
+    } else if (obj->context_phase == 5) {
+      target = (nuvec_s *)(((char *)obj->context_object) + 0x10);
     }
     if (target != 0) {
       Transform_DrawTarget(
-          OF(u8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x237), 1, target,
-          (OF(f32, obj, 0xb6c) * 0.20000005f + 1.4f) * OF(f32, obj, 0xb78),
-          OF(f32, obj, 0xb6c) * 0.6f + 0.4f);
+          obj->p54->game_character->transformatron_type, 1, target,
+          (obj->glow_alpha * 0.20000005f + 1.4f) * obj->glow_radius,
+          obj->glow_alpha * 0.6f + 0.4f);
     }
     // Exact, but this spelling is a guess: the one-pass loop shifts the
     // compiler's numbering of the globals, so that the two button masks are
     // or'ed before the pad is read. Nine more globals above do the same.
     for (i32 i = 0; i < 1; i++) {
       u32 pressed;
-      if ((OF(u32, OF(char *, OF(char *, obj, 0x54), 0x24), 0x13c) & 0x800) !=
-          0) {
-        pressed = (g_unk0095f72c | g_unk0095f730) &
-                  OF(u32, OF(char *, obj, 0x112c), 4);
+      if ((obj->p54->game_character->flags13c & 0x800) != 0) {
+        pressed = (g_unk0095f72c | g_unk0095f730) & obj->p112c->buttons_held;
       } else {
-        pressed = OF(u32, OF(char *, obj, 0x112c), 4) & g_unk0095f730;
+        pressed = obj->p112c->buttons_held & g_unk0095f730;
       }
       if (pressed != 0) {
-        if (OF(u8, obj, 0x9d9) == 4) {
+        if (obj->context_phase == 4) {
           Transform_DrawBeam((struct DrawBeamObj *)obj,
-                             (nuvec_s *)(OF(char *, obj, 0x9bc) + 0x40));
-        } else if (OF(u8, obj, 0x9d9) == 5) {
+                             (nuvec_s *)(((char *)obj->context_object) + 0x40));
+        } else if (obj->context_phase == 5) {
           Transform_DrawBeam((struct DrawBeamObj *)obj,
-                             (nuvec_s *)(OF(char *, obj, 0x9bc) + 0x28));
+                             (nuvec_s *)(((char *)obj->context_object) + 0x28));
         }
       }
     }
   }
-  if (OF(i16, obj, 0x15b0) == id_TWOFACE) {
-    FUN_00425ed0(OF(i16, obj, 0x15b0),
-                 (CHARACTERMODEL_s *)OF(void *, obj, 0x50),
-                 (ANIMPACKET_s *)(obj + 8), OF(i16, obj, 0x162c),
-                 OF(u16, obj, 0x246), (nuvec_s *)(obj + 0xbc8),
-                 OF(u32, obj, 0x1584), (GameObject_s *)obj, 0, 0.0f);
+  if (obj->character_id == id_TWOFACE) {
+    FUN_00425ed0(obj->character_id, obj->p50, (ANIMPACKET_s *)&obj->anim_time,
+                 obj->idle_anim, obj->movement_angle,
+                 (nuvec_s *)&obj->locator_matrices[0].m30, obj->u1584, obj, 0,
+                 0.0f);
   }
-  if (OF(i16, obj, 0x15b0) == id_JOKER) {
-    f32 *frame = AnimPlaying((ANIMPACKET_s *)(obj + 8), 0xd2, 0, 0);
+  if (obj->character_id == id_JOKER) {
+    f32 *frame = AnimPlaying((ANIMPACKET_s *)&obj->anim_time, 0xd2, 0, 0);
     if (frame != 0) {
-      f32 start = AnimListFrame(OF(CHARACTERMODEL_s *, obj, 0x50), 0xd2, 0);
+      f32 start = AnimListFrame(obj->p50, 0xd2, 0);
       if (start >= 1.0f) {
-        f32 end = AnimListFrame(OF(CHARACTERMODEL_s *, obj, 0x50), 0xd2, 1);
+        f32 end = AnimListFrame(obj->p50, 0xd2, 1);
         if (end >= start && *frame > start && *frame < end) {
           f32 t = (*frame - start) / (end - start);
           if (t < 0.1f) {
@@ -6510,38 +6235,35 @@ drawn:
             scale.x = 1.0f - (t - 0.9f) / 0.1f;
           }
           scale.y = scale.z = scale.x;
-          matrix = OF(numtx_s, obj, 0xb98);
+          matrix = obj->locator_matrices[0];
           NuMtxPreScale(&matrix, &scale);
-          DrawObjectOnCharacter(WORLD, (GameObject_s *)obj, 11, 0, 0, -1,
-                                (numtx_s *)&matrix, OF(u8, obj, 0x15c4),
-                                OF(u32, obj, 0x1584), 0, 0, 1.0f, 1.0f, 0, 0);
+          DrawObjectOnCharacter(WORLD, obj, 11, 0, 0, -1, &matrix,
+                                obj->reflection_active, obj->u1584, 0, 0, 1.0f,
+                                1.0f, 0, 0);
         }
       }
     }
   }
-  if (OF(char *, obj, 0x1144) == 0 ||
-      (OF(u8, OF(char *, obj, 0x1144), 0x14) & 0x80) != 0) {
-    DrawHose((GameObject_s *)obj);
-    if (OF(char *, obj, 0x1144) != 0 &&
-        (OF(u8, OF(char *, obj, 0x1144), 0x14) & 0x80) != 0 &&
-        (OF(u8, obj, 0x1310) & 0x20) != 0) {
-      if (OF(u16, obj, 0x15ac) < 10) {
-        NuSPrintf(text, "0%i", OF(u16, obj, 0x15ac));
+  if (obj->p1144 == 0 || (obj->p1144->b14 & 0x80) != 0) {
+    DrawHose(obj);
+    if (obj->p1144 != 0 && (obj->p1144->b14 & 0x80) != 0 &&
+        (obj->b1310 & 0x20) != 0) {
+      if (obj->s15ac < 10) {
+        NuSPrintf(text, "0%i", obj->s15ac);
       } else {
-        NuSPrintf(text, "%i", OF(u16, obj, 0x15ac));
+        NuSPrintf(text, "%i", obj->s15ac);
       }
-      i32 locator = OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x224);
-      if (locator != -1 &&
-          OF(i32, OF(char *, obj, 0x50) + locator * 4, 0x14) != 0) {
-        i32 index = RemoteNumberText_Find(obj);
+      i32 locator = obj->p54->game_character->attracto_count_locator;
+      if (locator != -1 && obj->p50->points_of_interest[locator] != 0) {
+        i32 index = RemoteNumberText_Find((char *)obj);
         if (index == -1) {
           index = 0;
         }
         f32 scale = g_unk00935750[index].scale;
-        if (OF(u8, obj, 0x9db) == 0x52) {
-          scale += OF(f32, obj, 0x988) / 0.2f * g_unk00935750[index].scale_add;
+        if (((u8)obj->character_context) == 0x52) {
+          scale += obj->f988 / 0.2f * g_unk00935750[index].scale_add;
         }
-        matrix2 = OF(numtx_s, obj + locator * 0x40, 0xb98);
+        matrix2 = obj->locator_matrices[locator];
         NuMtxPreRotateY(&matrix2, 0x8000);
         MatrixText(
             InteractiveDisplayQFont3DZ, (unsigned char *)text, 0.0f,
@@ -6551,20 +6273,20 @@ drawn:
       }
     }
   }
-  if (g_unk00960578 != -1 && (OF(i8, obj, 0x9db) == g_unk00960578 ||
-                              (OF(u32, obj, 0x1418) & 0x4000) != 0)) {
-    if (WORLD->lev_objs[0x44].active != 0) {
-      matrix2 = OF(numtx_s, obj, 0xb8);
-      if (OF(f32, obj, 0x988) > 9.25f) {
+  if (g_unk00960578 != -1 && (obj->character_context == g_unk00960578 ||
+                              (obj->flags1418 & 0x4000) != 0)) {
+    if (WORLD->lev_objs[68].active != 0) {
+      matrix2 = obj->world;
+      if (obj->f988 > 9.25f) {
         if (VehicleArea == 0) {
-          f32 t = (10.0f - OF(f32, obj, 0x988)) / 0.75f;
-          OF(f32, obj, 0x99c) = SeekLinearF(
-              OF(f32, obj, 0x99c), t,
+          f32 t = (10.0f - obj->f988) / 0.75f;
+          obj->ice_scale = SeekLinearF(
+              obj->ice_scale, t,
               1.0f -
                   (NuSinApprox(0x4000 - (i32)(t * -32768.0f)) + 1.0f) * 0.5f);
-          ice_scale.x = ice_scale.y = ice_scale.z = OF(f32, obj, 0x99c);
+          ice_scale.x = ice_scale.y = ice_scale.z = obj->ice_scale;
         } else {
-          f64 t = (10.0f - OF(f32, obj, 0x988)) / 0.75f;
+          f64 t = (10.0f - obj->f988) / 0.75f;
           f64 k =
               1.0f - (NuSinApprox(0x4000 - (i32)(t * -32768.0f)) + 1.0f) * 0.5f;
           ice_scale.x = ice_scale.z = 3.5f * k;
@@ -6576,30 +6298,31 @@ drawn:
         ice_scale.y = 1.5f;
         NuMtxPreScale(&matrix2, &ice_scale);
       }
-      if (OF(f32, obj, 0x988) < 2.0f) {
-        offset.x = (1.0f - OF(f32, obj, 0x988) * 0.5f) *
+      if (obj->f988 < 2.0f) {
+        offset.x = (1.0f - obj->f988 * 0.5f) *
                    (0.025f - NuFloatRand((struct NURAND *)&GAMERAND) * 0.05f);
         offset.y = 0.0f;
         offset.z = 0.0f;
-        NuVecRotateY(&offset, &offset, OF(u16, obj, 0x246));
+        NuVecRotateY(&offset, &offset, obj->movement_angle);
       } else {
         offset.x = 0.0f;
         offset.y = 0.0f;
         offset.z = 0.0f;
       }
       NuMtxTranslate(&matrix2, &offset);
-      NuSpecialDrawAt((nuhspecial_s *)&WORLD->lev_objs[0x44], &matrix2);
-      GameAudio_PlaySfx(0xb8, (nuvec_s *)(obj + 0x80), 0, 0);
+      NuSpecialDrawAt(&WORLD->lev_objs[68].special, &matrix2);
+      GameAudio_PlaySfx(0xb8, &obj->collision_position, 0, 0);
     } else {
-      AddGameMessage("!!!FROZEN!!!", (nuvec_s *)(obj + 0x80), 1.0f, 0, 0.0f,
+      AddGameMessage("!!!FROZEN!!!", &obj->collision_position, 1.0f, 0, 0.0f,
                      0xff, 0xff, 0xff, 0x87, 0.0f);
     }
   }
-  if (OF(u8, obj, 0x9db) == 0x7b) {
-    FUN_00430970((struct Unk430970Obj *)obj);
+  if (((u8)obj->character_context) == 0x7b) {
+    FUN_00430970(obj);
   }
-  if ((OF(u32, obj, 0x1418) & 0x2000) != 0 && OF(u8, obj, 0x257) == 0 &&
-      OF(u8, obj, 0x9db) != 0x2b && OF(u8, obj, 0x9db) != 0x5f &&
+  if ((obj->flags1418 & 0x2000) != 0 && obj->b257 == 0 &&
+      ((u8)obj->character_context) != 0x2b &&
+      ((u8)obj->character_context) != 0x5f &&
       AvailableToPlayer(0, 0, 0, -1,
                         ((i32 (*)(GAMECHARACTERDATA_s *))GetUnk4b5eb0Flag),
                         0) != 0) {
@@ -6625,54 +6348,53 @@ void FUN_00641da0(struct SnakeObject_s *object);
 static void FUN_0042ad10(void *object);
 
 extern "C" void DrawGameObjectsDraw(i32 pass) {
-  char *object;
+  GameObject_s *object;
   i32 index;
   u8 drawn;
-  void *model;
+  CHARACTERMODEL_s *model;
   PostAnimateFn post_animate;
   EnableShadowMapRendering(0);
   SetUnk0095e230(0);
-  object = (char *)Obj;
-  for (index = 0; index < HIGHGAMEOBJECT; index++, object += 0x1648) {
-    if ((OF(u32, object, 0x1f8) & 0x800) != 0) {
-      if (OF(char *, object, 0x1158) != 0 && OF(u8, object, 0x9db) == 0x3b) {
-        OF(u8, object, 0x254) = OF(u8, OF(char *, object, 0x1158), 0x254);
+  object = Obj;
+  for (index = 0; index < HIGHGAMEOBJECT; index++, object++) {
+    if ((object->flags1f8 & 0x800) != 0) {
+      if (object->p1158 != 0 && ((u8)object->character_context) == 0x3b) {
+        object->b254 = object->p1158->b254;
       }
       continue;
     }
-    model = OF(void *, object, 0x50);
+    model = object->p50;
     drawn = GameDrawCharacterModel(
-        (char *)model, object + 8, (numtx_s *)(object + 0xb8),
-        (numtx_s *)((OF(u32, object, 0x1410) & 0x200000) != 0 ? object + 0xf8
-                                                              : 0),
-        (numtx_s *)(OF(u8, object, 0x15c4) != 0 ? object + 0x138 : 0),
-        (numtx_s *)(object + 0xb98), object, OF(u32, object, 0x1584), 0);
-    OF(u8, object, 0x254) = drawn;
-    ((Unk42cbd0Locators *)(object + 0x1310))->locators_updated =
+        (char *)(void *)model, &object->anim_packet, &object->world,
+        (numtx_s *)((object->flags1410 & 0x200000) != 0 ? (char *)object + 0xf8
+                                                        : 0),
+        (numtx_s *)(object->reflection_active != 0 ? (char *)object + 0x138
+                                                   : 0),
+        &object->locator_matrices[0], (char *)object, object->u1584, 0);
+    object->b254 = drawn;
+    ((Unk42cbd0Locators *)&object->b1310)->locators_updated =
         drawcharactermodel_locatorsupdated;
     if (drawn != 0) {
       FUN_0042ad10(object);
-    } else if (((OF(u32, object, 0x130c) & 0x400) != 0 ||
-                OF(u8, object, 0x9db) == 8) &&
-               OF(f32, object, 0xb6c) > 0.0f && OF(f32, object, 0xb78) > 0.0f &&
-               WORLD->lev_objs[OF(i16, object, 0xb80)].active != 0 &&
-               (OF(u32, OF(char *, OF(char *, object, 0x54), 0x24), 0x13c) &
-                0x400) == 0) {
-      DrawForceGlowSprite((nuvec_s *)(object + 0xb58), OF(f32, object, 0xb78),
-                          OF(i16, object, 0xb80),
-                          OF(f32, object, 0xb6c) / ForceGlowTime, object);
+    } else if (((object->flags130c & 0x400) != 0 ||
+                ((u8)object->character_context) == 8) &&
+               object->glow_alpha > 0.0f && object->glow_radius > 0.0f &&
+               WORLD->lev_objs[object->glow_model].active != 0 &&
+               (object->p54->game_character->flags13c & 0x400) == 0) {
+      DrawForceGlowSprite(&object->glow_position, object->glow_radius,
+                          object->glow_model,
+                          object->glow_alpha / ForceGlowTime, object);
     }
-    if (OF(u32, object, 0x15f0) != 0) {
+    if (object->u15f0 != 0) {
       FUN_00641da0((struct SnakeObject_s *)object);
     }
-    OF(u8, object, 0x258) = 1;
-    if (OF(u8, object, 0x254) != 0) {
-      OF(u32, object, 0x1410) |= 0x400000;
+    object->b258 = 1;
+    if (object->b254 != 0) {
+      object->flags1410 |= 0x400000;
     }
     if (Paused == 0 &&
-        (post_animate = OF(PostAnimateFn, OF(char *, object, 0x54), 0x20)) !=
-            0) {
-      post_animate(object);
+        (post_animate = ((PostAnimateFn)object->p54->post_animate_fn)) != 0) {
+      post_animate((char *)object);
     }
   }
   ResetShadowMapRendering();
@@ -6700,7 +6422,6 @@ i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *process, char *name);
 void AISysGetCharacterPathPos(AISYS_s *system, GameObject_s *obj,
                               struct AIPACKET_s *packet, i32 checks,
                               i32 ground);
-struct Unk5f8e80View;
 i32 SetObjOnSurface(GameObject_s *o, i32 mode);
 struct LgoObj;
 void LightGameObject(LgoObj *object, void *set);
@@ -6710,20 +6431,19 @@ void *ActivateCharacter(char *name, void *pos, i32 has_angle, i32 angle) {
     return 0;
   }
   GameObject_s *object;
-  if (name != 0 &&
-      (object = (GameObject_s *)GetNamedGameObject(WORLD->ai_sys, name)) != 0 &&
+  if (name != 0 && (object = GetNamedGameObject(WORLD->ai_sys, name)) != 0 &&
       (object->flags1fc & 0x1000) == 0 &&
       (FreePlay == 0 || (object->flags1f8 & 0x400) != 0)) {
     if (object->b3c8 == 0xff) {
       object->flags1fc |= 0x1000;
-      AIScriptSetBaseScriptStateByName(
-          (AISCRIPTPROCESS_s *)((char *)object + 0x290), "Base");
+      AIScriptSetBaseScriptStateByName((AISCRIPTPROCESS_s *)&object->u290,
+                                       "Base");
     } else {
       ResetAICreature(object, WORLD->ai_sys);
       if (WORLD->level == g_unk009ca890 &&
           (u16)object->character_id == id_STOMPYROBOT) {
         object->character_context = -1;
-        ResetAnimPacket((ANIMPACKET_s *)((char *)object + 8), 1);
+        ResetAnimPacket((ANIMPACKET_s *)&object->anim_time, 1);
       }
     }
     if (has_angle != 0) {
@@ -6733,8 +6453,7 @@ void *ActivateCharacter(char *name, void *pos, i32 has_angle, i32 angle) {
     if (pos != 0) {
       object->position = *(nuvec_s *)pos;
       AISysGetCharacterPathPos(WORLD->ai_sys, object,
-                               (struct AIPACKET_s *)((char *)object + 0x290),
-                               0xff, 1);
+                               (struct AIPACKET_s *)&object->u290, 0xff, 1);
       object->collision_position = object->position;
       object->v98 = object->position;
       plr_lastpos = object->collision_position;
@@ -6768,17 +6487,12 @@ GameObject_s *FUN_0042d1c0(u32 idx, void *arg) {
   return 0;
 }
 
-struct Unk42d220Torpedo {
-  u8 count;
-};
 struct Unk42d220Story {
   u16 model_id;
   u16 pad;
 };
 extern "C" void *memset(void *dst, int c, unsigned int n);
 extern i32 netclient;
-struct Unk42de40;
-#define PLAYER(i) (((GameObject_s **)Player)[i])
 extern i32 UsePlayerList;
 extern i16 Area_PlayerIDList[];
 extern i32 LevelChangesInArea;
@@ -6798,7 +6512,6 @@ struct SuitRouteList;
 extern SuitRouteList *g_itemTable;
 i32 InitCreature(GameObject_s *object, i32 id, i32 parameter);
 void FUN_004b8eb0(GameObject_s *go);
-struct Unk4d9290;
 void FUN_004d9290(GameObject_s *o);
 struct TORPEDOPACKET_s;
 struct TORPEDOPACKET_s *GetTorpedoPacket(void);
@@ -6857,12 +6570,12 @@ void Players_Init() {
       InitCreature(object, id, 1);
       FUN_004b8eb0(object);
       FUN_004d9290(object);
-      PLAYER(g_unk00ab3988) = object;
+      (((GameObject_s **)Player)[g_unk00ab3988]) = object;
       object->previous_sock = (SOCKPOSITION_s *)g_unk00ab37a0[g_unk00ab3988];
-      PLAYER(g_unk00ab3988)->b24c = (i8)g_unk00ab3988;
-      PLAYER(g_unk00ab3988)->p1148 =
+      (((GameObject_s **)Player)[g_unk00ab3988])->b24c = (i8)g_unk00ab3988;
+      (((GameObject_s **)Player)[g_unk00ab3988])->p1148 =
           ((char (*)[0x190])DAT_009be678)[g_unk00ab3988];
-      PLAYER(g_unk00ab3988)->torpedo = GetTorpedoPacket();
+      (((GameObject_s **)Player)[g_unk00ab3988])->torpedo = GetTorpedoPacket();
       ++g_unk00ab3988;
       object->flags1580 |= 1;
       object->hitpoints = GetMaxHitPoints(object);
@@ -6926,27 +6639,34 @@ void Players_Init() {
   }
   UsePlayerList = 0;
   for (index = 0; index < 2; ++index) {
-    if (PLAYER(index) != 0) {
-      PLAYER(index)->coin_packet = &g_unk009c594c[index];
-      PLAYER(index)->coin_packet->lastcoin = g_unk009631f0;
+    if ((((GameObject_s **)Player)[index]) != 0) {
+      (((GameObject_s **)Player)[index])->coin_packet = &g_unk009c594c[index];
+      (((GameObject_s **)Player)[index])->coin_packet->lastcoin = g_unk009631f0;
       if (g_unk009629c4 == g_unk00aca34c) {
-        PLAYER(index)->coin_packet->coins = PlayerProgress[index].coins;
+        (((GameObject_s **)Player)[index])->coin_packet->coins =
+            PlayerProgress[index].coins;
       } else {
-        PLAYER(index)->coin_packet->coins = 0;
+        (((GameObject_s **)Player)[index])->coin_packet->coins = 0;
       }
-      PLAYER(index)->los_info = g_unk009c62d8[index];
-      PLAYER(index)->pb94 = (char *)g_unk009bf2f8[index];
+      (((GameObject_s **)Player)[index])->los_info = g_unk009c62d8[index];
+      (((GameObject_s **)Player)[index])->pb94 = (char *)g_unk009bf2f8[index];
     }
   }
-  if ((char *)g_itemTable != 0) {
+  if (g_itemTable != 0) {
     for (index = 0; index < 2; ++index) {
-      if (PLAYER(index) != 0) {
-        PLAYER(index)->p134c = (char *)g_itemTable + 8 + index * 0x500;
+      if ((((GameObject_s **)Player)[index]) != 0) {
+        (((GameObject_s **)Player)[index])->p134c =
+            (char *)g_itemTable + 8 + index * 0x500;
       }
     }
   }
-  RememberPlayerIDs(0, PLAYER(0) != 0 ? PLAYER(0)->character_id : -1,
-                    PLAYER(1) != 0 ? PLAYER(1)->character_id : -1);
+  RememberPlayerIDs(0,
+                    (((GameObject_s **)Player)[0]) != 0
+                        ? (((GameObject_s **)Player)[0])->character_id
+                        : -1,
+                    (((GameObject_s **)Player)[1]) != 0
+                        ? (((GameObject_s **)Player)[1])->character_id
+                        : -1);
 }
 struct Unk0042AiSys {
   char pad0[0x220];
@@ -6980,7 +6700,7 @@ void InitAICreatures(AISYS_s *system_) {
       if ((u32)type > 0x147 || apicharsys->playermodelids[type] == -1) {
         continue;
       }
-      GameObject_s *object = (GameObject_s *)AddGameObject();
+      GameObject_s *object = AddGameObject();
       if (object == 0) {
         continue;
       }

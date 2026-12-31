@@ -4,12 +4,15 @@
 // (0x869d88..0x869e30): deleting dtor, Init, InitFade, UpdateFade, DrawFade,
 // GetFadeType.
 
+#include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "shadowmtl_unk.h"
 
 // Body in nutrig_unk.h: this TU's copy of the static.
 static f32 NuSinApprox(i32 angle);
@@ -33,16 +36,7 @@ i32 g_unk00ad29f0 = 0;
 
 struct nuvec_s;
 
-// Raw view of the current area (((FDWORLD_s *)WORLD) + 0x12c).
-struct FDAREA_s {
-  u8 pad00[0x64];
-  u32 flags; // 0x64
-};
-
-struct FDWORLD_s {
-  u8 pad000[0x12c];
-  FDAREA_s *area; // 0x12c
-};
+// Raw view of the current area (((WORLDINFO_s *)WORLD) + 0x12c).
 
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
@@ -66,10 +60,6 @@ extern "C" void NuRndrRect(f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0,
                            f32 u1, f32 v1, u32 colour, numtl_s *mtl);
 
 // numtl_s view: the alpha the cross fade writes.
-struct FDMTL_s {
-  u8 pad00[0x70];
-  f32 alpha; // 0x70
-};
 
 numtl_s *GetPauseRndrMtl(void); // returns the pause/still-screen material
 i32 NuRndrBeginScene(i32 flags);
@@ -94,23 +84,23 @@ i32 Unk_00670d10_s::Get() { return value; }
 void SetFramesToWait(u32 frames) { FRAMES_TO_WAIT = frames; }
 
 void FadeSystem_PlayWipeSfx() {
-  FDAREA_s *area = ((FDWORLD_s *)WORLD)->area;
-  if (((FDWORLD_s *)WORLD)->area == 0)
+  LEVELDATA_s *area = WORLD->current_level;
+  if (WORLD->current_level == 0)
     return;
-  if ((((FDWORLD_s *)WORLD)->area->flags & 0x1000000) && g_unk00acb070 != 0)
+  if ((WORLD->current_level->flags & 0x1000000) && g_unk00acb070 != 0)
     return;
   if (CUTSTOPGAME != 0)
     return;
-  if (((FDWORLD_s *)WORLD)->area->flags & 0xe0)
+  if (WORLD->current_level->flags & 0xe0)
     return;
-  if (((FDWORLD_s *)WORLD)->area == (FDAREA_s *)TITLES_LDATA)
+  if (WORLD->current_level == TITLES_LDATA)
     return;
   GameAudio_PlaySfx(0x40, 0, 0, 0);
 }
 
 void DrawStillScreenWithAlpha(i32 clear, f32 alpha) {
-  FDMTL_s *mtl = (FDMTL_s *)GetPauseRndrMtl();
-  mtl->alpha = alpha;
+  SHADOWMTL_s *mtl = (SHADOWMTL_s *)GetPauseRndrMtl();
+  mtl->f70 = alpha;
   NuRndrBeginScene(1);
   if (clear != 0)
     NuRndrClear(0x500, 0, 1.0f);
@@ -405,7 +395,7 @@ void StillScreen::DrawFade() {
 }
 
 void DrawSpinScreen(i32 clear, f32 t) {
-  FDMTL_s *mtl = (FDMTL_s *)GetPauseRndrMtl();
+  SHADOWMTL_s *mtl = (SHADOWMTL_s *)GetPauseRndrMtl();
   NuRndrBeginScene(1);
   if (clear != 0)
     NuRndrClear(0x500, 0, 1.0f);
@@ -441,7 +431,7 @@ void DrawSpinScreen(i32 clear, f32 t) {
     pos[7] = (i32)((f32)(x + w) * sn + (f32)(y + h) * c + 112.0);
     for (i32 k = 0; k < 8; k++)
       pos[k] <<= 4;
-    mtl->alpha = 1.0f - (f32)i * 0.1f;
+    mtl->f70 = 1.0f - (f32)i * 0.1f;
     FUN_0071b8c0(pos, uv, 4, ((0x80u / i) << 24) | 0x808080, mtl);
   }
   NuRndrEndScene();

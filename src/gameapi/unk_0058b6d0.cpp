@@ -167,7 +167,7 @@ static NUVEC g_unk0095e23c = {0.1f, 0.1f, 0.1f};
 static u16 rtl_uid_unk = 1;
 RtlModifierValue g_unk0095e250 = {1.0f, "default"};
 f32 *modifiers = &g_unk0095e250.value;
-char **modifier_names = (char **)((char *)&g_unk0095e250 + 4);
+char **modifier_names = &g_unk0095e250.name;
 i32 modifier_cnt = 1;
 char *g_unk0095e268[16] = {"ID 0",  "ID 1",  "ID 2",  "ID 3", "ID 4",  "ID 5",
                            "ID 6",  "ID 7",  "ID 8",  "ID 9", "ID 10", "ID 11",
@@ -228,7 +228,7 @@ void NuRndrSetAmbientLightPS(NUVEC *colour);
 
 static __declspec(noinline) i32 FUN_00588f10(nuvec_s *colour) {
   PCGlobalLightingState.ambient = *colour;
-  return ((i32 (*)(NUVEC *))NuRndrSetAmbientLightPS)((NUVEC *)colour);
+  return ((i32 (*)(NUVEC *))NuRndrSetAmbientLightPS)(colour);
 }
 
 extern NUVEC g_unk029f1bdc;
@@ -492,8 +492,8 @@ void EdRefRTL::SetMemberData(void *object, i32 requested_type, void *data, i32,
   switch (member_offset) {
   case 0x80000003: {
     f32 *matrix = static_cast<f32 *>(data);
-    light->position = *reinterpret_cast<nuvec_s *>(matrix + 12);
-    light->direction = *reinterpret_cast<nuvec_s *>(matrix + 8);
+    light->position = *(reinterpret_cast<nuvec_s *>(matrix + 12));
+    light->direction = *(reinterpret_cast<nuvec_s *>(matrix + 8));
     break;
   }
   case 0x80000004:
@@ -554,7 +554,6 @@ void EdRefRTL::SetMemberData(void *object, i32 requested_type, void *data, i32,
   }
 }
 
-struct Unk0079dac0Obj;
 struct EdRegistry;
 extern EdRegistry theRegistry;
 struct EdClassInterface;
@@ -569,7 +568,7 @@ struct EdClass {
 
 void __fastcall FUN_00589920(u32 *prev) {
   EdClass *table =
-      (EdClass *)((EdRegistry *)(Unk0079dac0Obj *)&theRegistry)
+      (EdClass *)(&theRegistry)
           ->AddTable1cEntry((u32) "Light", prev, 0x8400000, "_rtl");
   table->AddType(
       new EdRefRTL("String", "Name", 0x80000002, 0x40, 0x10000002, 0));
@@ -749,7 +748,7 @@ void EdRefFog::GetMemberData(void *object, i32 requested_type, void *data,
     *static_cast<f32 *>(data) = fog->depth_of_field_fstop * 0.1f;
     break;
   case 0x80000009: {
-    *static_cast<nuvec_s *>(data) = fog->position;
+    (*(static_cast<nuvec_s *>(data))) = fog->position;
     break;
   }
   }
@@ -797,13 +796,13 @@ void EdRefFog::SetMemberData(void *object, i32 requested_type, void *data, i32,
         static_cast<u8>(*static_cast<f32 *>(data) * 10.0f);
     break;
   case 0x80000009:
-    fog->position = *static_cast<nuvec_s *>(data);
+    fog->position = *(static_cast<nuvec_s *>(data));
     break;
   }
 }
 
 void __fastcall FUN_0058a880(u32 *prev) {
-  EdClass *table = (EdClass *)((EdRegistry *)(Unk0079dac0Obj *)&theRegistry)
+  EdClass *table = (EdClass *)(&theRegistry)
                        ->AddTable1cEntry((u32) "Fog", prev, 0x8400000, "_rtl");
   table->AddType(
       new EdRefFog("String", "Name", 0x80000002, 0x40, 0x10000002, 0));
@@ -1321,7 +1320,8 @@ void rtlFree(RTL_LIGHT *light) {
     }
   }
   index = light - curr_set->lights;
-  for (entry = curr_set->lights; entry < &curr_set->lights[128]; ++entry) {
+  for (entry = &curr_set->lights[0];
+       entry < (RTL_LIGHT *)&curr_set->fog[0].start; ++entry) {
     if (entry->next_index >= index) {
       --entry->next_index;
     }
@@ -1330,7 +1330,7 @@ void rtlFree(RTL_LIGHT *light) {
     }
   }
   next = light + 1;
-  while (light < &curr_set->lights[128] && light->type != 0) {
+  while (light < (RTL_LIGHT *)&curr_set->fog[0].start && light->type != 0) {
     *light = *next;
     ++light;
     ++next;
@@ -1373,7 +1373,7 @@ struct Unk0058b970Owner {
 };
 
 void FUN_0058b970(Unk0058b970Elem *e) {
-  *(i32 *)(e->d + 0x14) = 0;
+  *(i32 *)&e->d[20] = 0;
   Unk0058b970Elem *n = e + 1;
   while (n <
          (Unk0058b970Elem *)((char *)(Unk0058b970Owner *)curr_set + 0x4f84)) {
@@ -1440,7 +1440,7 @@ void FUN_0058ba30(RTL_SET *set, VARIPTR *buffer, void *buffer_end) {
   maximum_x = -FLT_MAX;
   minimum_z = FLT_MAX;
   maximum_z = -FLT_MAX;
-  for (light = set->lights; light->type != 0; ++light) {
+  for (light = &set->lights[0]; light->type != 0; ++light) {
     minimum_x = MIN(minimum_x, light->position.x - light->outer_radius);
     maximum_x = MAX(maximum_x, light->position.x + light->outer_radius);
     minimum_z = MIN(minimum_z, light->position.z - light->outer_radius);
@@ -1483,7 +1483,7 @@ void FUN_0058ba30(RTL_SET *set, VARIPTR *buffer, void *buffer_end) {
       *indices = 0;
       minimum_x = (f32)(column) / grid->scale - grid->offset_x;
       maximum_x = (f32)(column + 1) / grid->scale - grid->offset_x;
-      light = set->lights;
+      light = &set->lights[0];
       index = 0;
       while (light->type != 0) {
         if (light->type != 5) {
@@ -1559,7 +1559,7 @@ void *rtlLoadSet(const char *path, variptr_u *buffer_, void *buffer_end) {
   case 5:
     for (i = 0; i < 32; ++i) {
       if (set->fog[i].type != 0) {
-        *(f32 *)&set->fog[i].unknown_40[0] = 0.0f;
+        *(f32 *)set->fog[i].unknown_40 = 0.0f;
         *(f32 *)&set->fog[i].unknown_40[4] = 1.0f;
       }
     }
@@ -1573,7 +1573,7 @@ void *rtlLoadSet(const char *path, variptr_u *buffer_, void *buffer_end) {
       if (rtl_uid_unk == 0) {
         rtl_uid_unk = 1;
       }
-      set->lights[i].chain_lights = set->lights;
+      set->lights[i].chain_lights = &set->lights[0];
     }
     break;
   }
@@ -1601,89 +1601,83 @@ void rtlSaveSet(char *path, RTL_SET *set) {
 
 Unk0058b970Owner *Unk_0058bf60(void) { return (Unk0058b970Owner *)curr_set; }
 
-void rtlResetEx(char *o, i32 flag) {
+void rtlResetEx(RTL_DATA *o, i32 flag) {
   nuvec_s zero;
   zero.x = 0.0f;
   zero.y = 0.0f;
   zero.z = 0.0f;
-#define F(off) (*(f32 *)(o + (off)))
-#define I(off) (*(i32 *)(o + (off)))
   for (i32 i = 0; i < 3; i++) {
-    ((void **)o)[i] = 0;
-    ((f32 *)(o + 0xc))[i] = 0.0f;
+    o->directional_lights[i] = 0;
+    o->directional_strengths[i] = 0.0f;
   }
   for (i32 j = 0; j < 3; j++) {
-    ((f32 *)(o + 0x24))[j] = 0.0f;
-    ((void **)(o + 0x18))[j] = 0;
+    o->ambient_strengths[j] = 0.0f;
+    o->ambient_lights[j] = 0;
   }
-  I(0x48) = 0;
+  o->anti_light_count = 0;
   for (i32 k = 0; k < 5; k++) {
-    F(0x60 + k * 4) = 0.0f;
-    I(0x4c + k * 4) = 0;
+    o->point_strengths[k] = 0.0f;
+    o->point_lights[k] = 0;
   }
-  I(0x74) = 0;
+  o->point_light_count = 0;
   for (i32 n = 0; n < 1; n++) {
-    F(0x7c + n * 4) = 0.0f;
-    I(0x78 + n * 4) = 0;
+    o->spot_strengths[n] = 0.0f;
+    o->spot_lights[n] = 0;
   }
-  (*(nuvec_s *)(o + 0xf8)) = zero;
-  F(0x2c8) = 1.0f;
-  I(0x80) = 0;
+  o->ambient = zero;
+  (*(f32 *)&o->unknown_1bc[67]) = 1.0f;
+  o->spot_light_count = 0;
   for (i32 q = 0; q < 3; q++) {
-    ((nuvec_s *)(o + 0xb0))[q] = zero;
-    ((nuvec_s *)(o + 0xd4))[q] = LightingUnitDirection;
+    o->intensity_vectors[q] = zero;
+    o->direction[q] = LightingUnitDirection;
   }
-  F(0x2dc) = 1.0f;
-  F(0x2e0) = 0.0f;
-  F(0x2e4) = 0.0f;
+  o->specular_direction.x = 1.0f;
+  o->specular_direction.y = 0.0f;
+  o->specular_direction.z = 0.0f;
   if (flag != 0) {
-    F(0x94) = 0.0f;
-    I(0x84) = 0;
-    F(0xa8) = 0.0f;
-    *(u16 *)(o + 0xac) = 0;
-    F(0x2d8) = 0.0f;
+    o->cached_value = 0.0f;
+    o->cached_light = 0;
+    o->shadow_blend = 0.0f;
+    o->cached_light_uid = 0;
+    o->blended_shadow_value = 0.0f;
   }
-#undef F
-#undef I
 }
 
-void Unk_0058c0f0(char *o) { rtlResetEx((char *)o, 0); }
+void Unk_0058c0f0(RTL_DATA *o) { rtlResetEx(o, 0); }
 
 // Original: edx = lighting data, edi = light, strength and flag on the stack
 // (register convention; callers are in 0x58cc00).
 // Top-N insertion sort of a light into the per-kind slot tables of the data.
-static void FUN_0058c100(char *d, RTL_LIGHT *light, f32 v, i32 flag) {
+static void FUN_0058c100(RTL_DATA *d, RTL_LIGHT *light, f32 v, i32 flag) {
   i32 i;
   i32 j;
-#define IDS(o) ((RTL_LIGHT **)(d + (o)))
-#define VALS(o) ((f32 *)(d + (o)))
   switch (light->type) {
   default:
     if (flag != 0) {
       if (light->type == 9) {
         for (i = 0; i < 1; i++) {
-          if (VALS(0x7c)[i] < v) {
+          if (d->spot_strengths[i] < v) {
             for (j = 0; j != i; j--) {
-              IDS(0x78)[j] = IDS(0x78)[j - 1];
-              VALS(0x7c)[j] = VALS(0x7c)[j - 1];
+              d->spot_lights[j] = d->spot_lights[j - 1];
+              d->spot_strengths[j] = d->spot_strengths[j - 1];
             }
-            IDS(0x78)[i] = light;
-            VALS(0x7c)[i] = v;
-            i32 *n = (i32 *)(d + 0x80);
+            d->spot_lights[i] = light;
+            d->spot_strengths[i] = v;
+            i32 *n = &d->spot_light_count;
             *n = *n + 1 < 1 ? *n + 1 : 1;
             return;
           }
         }
       } else {
         for (i = 0; i < 5; i++) {
-          if (VALS(0x60)[i] < v) {
+          if (d->point_strengths[i] < v) {
             for (j = 4; j != i; j--) {
-              IDS(0x4c)[j] = IDS(0x4c)[j - 1];
-              VALS(0x60)[j] = VALS(0x60)[j - 1];
+              d->point_lights[j] = d->point_lights[j - 1];
+              d->point_strengths[j] = d->point_strengths[j - 1];
             }
-            IDS(0x4c)[i] = light;
-            VALS(0x60)[i] = v;
-            i32 *n = (i32 *)(d + 0x74);
+            d->point_lights[i] = light;
+            d->point_strengths[i] = v;
+            i32 *n = &d->point_light_count;
             *n = *n + 1 < 5 ? *n + 1 : 5;
             return;
           }
@@ -1691,13 +1685,13 @@ static void FUN_0058c100(char *d, RTL_LIGHT *light, f32 v, i32 flag) {
       }
     } else {
       for (i = 0; i < 3; i++) {
-        if (VALS(0x0c)[i] < v) {
+        if (d->directional_strengths[i] < v) {
           for (j = 2; j != i; j--) {
-            IDS(0x00)[j] = IDS(0x00)[j - 1];
-            VALS(0x0c)[j] = VALS(0x0c)[j - 1];
+            d->directional_lights[j] = d->directional_lights[j - 1];
+            d->directional_strengths[j] = d->directional_strengths[j - 1];
           }
-          IDS(0x00)[i] = light;
-          VALS(0x0c)[i] = v;
+          d->directional_lights[i] = light;
+          d->directional_strengths[i] = v;
           return;
         }
       }
@@ -1705,20 +1699,18 @@ static void FUN_0058c100(char *d, RTL_LIGHT *light, f32 v, i32 flag) {
     break;
   case 1:
     for (i = 0; i < 3; i++) {
-      if (VALS(0x24)[i] < v) {
+      if (d->ambient_strengths[i] < v) {
         for (j = 2; j != i; j--) {
-          IDS(0x18)[j] = IDS(0x18)[j - 1];
-          VALS(0x24)[j] = VALS(0x24)[j - 1];
+          d->ambient_lights[j] = d->ambient_lights[j - 1];
+          d->ambient_strengths[j] = d->ambient_strengths[j - 1];
         }
-        IDS(0x18)[i] = light;
-        VALS(0x24)[i] = v;
+        d->ambient_lights[i] = light;
+        d->ambient_strengths[i] = v;
         return;
       }
     }
     break;
   }
-#undef IDS
-#undef VALS
   g_unk00a3747c = 1;
 }
 
@@ -1766,21 +1758,21 @@ void rtlSetModifiers(f32 *values, char **names, i32 count) {
 }
 void NuTimeBarSlotReset(i32 a, i32 b);
 
-void FUN_0058c440(char *obj) {
-  FUN_00588d90((nuvec_s *)(obj + 0xd4), (nuvec_s *)(obj + 0xb0),
-               (nuvec_s *)(obj + 0xe0), (nuvec_s *)(obj + 0xbc),
-               (nuvec_s *)(obj + 0xec), (nuvec_s *)(obj + 0xc8));
-  i32 *amb = (i32 *)(obj + 0xf8);
-  ((i32 *)&PCGlobalLightingState.ambient)[0] = amb[0];
-  ((i32 *)&PCGlobalLightingState.ambient)[1] = amb[1];
-  ((i32 *)&PCGlobalLightingState.ambient)[2] = amb[2];
+void FUN_0058c440(RTL_DATA *obj) {
+  FUN_00588d90(&obj->direction[0], &obj->intensity_vectors[0],
+               &obj->direction[1], &obj->intensity_vectors[1],
+               &obj->direction[2], &obj->intensity_vectors[2]);
+  i32 *amb = (i32 *)&obj->ambient.x;
+  *(i32 *)&PCGlobalLightingState.ambient.x = amb[0];
+  *(i32 *)&PCGlobalLightingState.ambient.y = amb[1];
+  *(i32 *)&PCGlobalLightingState.ambient.z = amb[2];
   ((i32 (*)(NUVEC *))NuRndrSetAmbientLightPS)((NUVEC *)amb);
 }
 
-void FUN_0058c4b0(char *obj) {
-  FUN_00588e50((nuvec_s *)(obj + 0xd4), (nuvec_s *)(obj + 0xb0),
-               (nuvec_s *)(obj + 0xe0), (nuvec_s *)(obj + 0xbc),
-               (nuvec_s *)(obj + 0xec), (nuvec_s *)(obj + 0xc8));
+void FUN_0058c4b0(RTL_DATA *obj) {
+  FUN_00588e50(&obj->direction[0], &obj->intensity_vectors[0],
+               &obj->direction[1], &obj->intensity_vectors[1],
+               &obj->direction[2], &obj->intensity_vectors[2]);
 }
 
 void FUN_0058c4f0(char *obj) {
@@ -1883,7 +1875,7 @@ static void rtlCalcLights(NUVEC *position, NUMTX *rotation, f32 scale,
       i32 invalid = 0;
       switch (lighting_data->point_lights[slot]->type) {
       case 2:
-        *(NUVEC *)&lighting_data->point_positions[slot] =
+        (*(NUVEC *)&lighting_data->point_positions[slot].x) =
             lighting_data->point_lights[slot]->position;
         lighting_data->point_positions[slot].w =
             MAX(lighting_data->point_lights[slot]->inner_radius,
@@ -1910,8 +1902,8 @@ static void rtlCalcLights(NUVEC *position, NUMTX *rotation, f32 scale,
       lighting_data->point_positions[slot] = g_unk00ad3b80;
     }
     if (rotation != NULL) {
-      NuVecMtxTransform((NUVEC *)&lighting_data->point_positions[slot],
-                        (NUVEC *)&lighting_data->point_positions[slot],
+      NuVecMtxTransform((NUVEC *)&lighting_data->point_positions[slot].x,
+                        (NUVEC *)&lighting_data->point_positions[slot].x,
                         rotation);
     }
   }
@@ -1919,12 +1911,12 @@ static void rtlCalcLights(NUVEC *position, NUMTX *rotation, f32 scale,
     if (lighting_data->spot_lights[slot] != NULL) {
       i32 invalid = 0;
       if (lighting_data->spot_lights[slot]->type == 9) {
-        *(NUVEC *)&lighting_data->spot_positions[slot] =
+        (*(NUVEC *)&lighting_data->spot_positions[slot].x) =
             lighting_data->spot_lights[slot]->position;
         strength = MAX(lighting_data->spot_lights[slot]->inner_radius,
                        lighting_data->spot_lights[slot]->outer_radius);
         lighting_data->spot_positions[slot].w = strength;
-        *(NUVEC *)&lighting_data->spot_directions[slot] =
+        (*(NUVEC *)&lighting_data->spot_directions[slot].x) =
             lighting_data->spot_lights[slot]->direction;
         lighting_data->spot_directions[slot].w =
             lighting_data->spot_lights[slot]->cone_cosine;
@@ -1949,11 +1941,12 @@ static void rtlCalcLights(NUVEC *position, NUMTX *rotation, f32 scale,
       lighting_data->spot_directions[slot] = g_unk00ad3b80;
     }
     if (rotation != NULL) {
-      NuVecMtxTransform((NUVEC *)&lighting_data->spot_positions[slot],
-                        (NUVEC *)&lighting_data->spot_positions[slot],
+      NuVecMtxTransform((NUVEC *)&lighting_data->spot_positions[slot].x,
+                        (NUVEC *)&lighting_data->spot_positions[slot].x,
                         rotation);
-      NuVecMtxRotate((NUVEC *)&lighting_data->spot_directions[slot],
-                     (NUVEC *)&lighting_data->spot_directions[slot], rotation);
+      NuVecMtxRotate((NUVEC *)&lighting_data->spot_directions[slot].x,
+                     (NUVEC *)&lighting_data->spot_directions[slot].x,
+                     rotation);
     }
   }
   if (scale != 1.0f) {
@@ -2014,7 +2007,7 @@ static RTL_LIGHT *GetNextRTL(RTL_SET *set, RTL_LIGHT *light, i8 *indices,
     }
   } else {
     light = (RTL_LIGHT *)((NULNKHDR *)NuLstGetNext((nulst_s *)rtl_dynamic_pool,
-                                                   (nulstnode_s *)(light)));
+                                                   (nulstnode_s *)light));
   }
   return light;
 }
@@ -2034,7 +2027,7 @@ void Unk_0058cbe0(i32 v) { g_unk00a3748c = v; }
 
 void Unk_0058cbf0(void) {}
 
-void rtlResetEx(char *o, i32 flag);
+void rtlResetEx(RTL_DATA *o, i32 flag);
 static void FUN_0058cc00(RTL_SET *set, RTL_DATA *data, NUVEC *position,
                          NUMTX *view, NUMTX *projection, i32 identity,
                          i32 spots, i32 mode);
@@ -2062,7 +2055,7 @@ static void FUN_0058cc00(RTL_SET *set, RTL_DATA *data, NUVEC *position,
 
   data->specular_value = 0.0f;
   if (set != NULL) {
-    light = set->lights;
+    light = &set->lights[0];
     dbg_rtlindex = (RtlGridView *)((char *)set + 0x4f84);
     RtlGridView *grid = dbg_rtlindex;
     if (grid->enabled != 0 && position != NULL) {
@@ -2140,7 +2133,7 @@ static void FUN_0058cc00(RTL_SET *set, RTL_DATA *data, NUVEC *position,
             if (light->next_index == -1 && light->previous_index == -1)
               strength *= modifiers[light->modifier];
             if (strength != 0.0f && data->ambient_strengths[2] <= strength)
-              FUN_0058c100((char *)data, light, strength, spots);
+              FUN_0058c100(data, light, strength, spots);
           }
           break;
         case 2:
@@ -2250,13 +2243,13 @@ static void FUN_0058cc00(RTL_SET *set, RTL_DATA *data, NUVEC *position,
               if (g_unk00a3748c != 0) {
                 if (set != NULL) {
                   if (light->type == 2 && spots != 0)
-                    FUN_0058c100((char *)data, light, strength, 1);
+                    FUN_0058c100(data, light, strength, 1);
                   else
-                    FUN_0058c100((char *)data, light, strength, 0);
+                    FUN_0058c100(data, light, strength, 0);
                 } else
-                  FUN_0058c100((char *)data, light, strength, spots);
+                  FUN_0058c100(data, light, strength, spots);
               } else {
-                FUN_0058c100((char *)data, light, strength, spots);
+                FUN_0058c100(data, light, strength, spots);
               }
             }
             if (position != NULL && (light->flags & 4)) {
@@ -2333,7 +2326,7 @@ static void FUN_0058cc00(RTL_SET *set, RTL_DATA *data, NUVEC *position,
           }
           break;
         case 5:
-          FUN_0058c100((char *)data, light, 2.0f, spots);
+          FUN_0058c100(data, light, 2.0f, spots);
           break;
         }
       }
@@ -2355,8 +2348,7 @@ static void FUN_0058dad0(RTL_DATA *data) {
   }
 
   if (data->cached_value != 0.0f) {
-    NuVecNorm((nuvec_s *)&data->shadow_direction,
-              (nuvec_s *)&data->shadow_direction);
+    NuVecNorm(&data->shadow_direction, &data->shadow_direction);
   }
 
   if (data->shadow_blend != 0.0f) {
@@ -2371,12 +2363,11 @@ static void FUN_0058dad0(RTL_DATA *data) {
         data->previous_shadow_direction.z == 0.0f) {
       data->blended_shadow_direction = data->shadow_direction;
     } else {
-      NuVecLerp((nuvec_s *)&data->blended_shadow_direction,
-                (nuvec_s *)&data->previous_shadow_direction,
-                (nuvec_s *)&data->shadow_direction, data->shadow_blend);
+      NuVecLerp(&data->blended_shadow_direction,
+                &data->previous_shadow_direction, &data->shadow_direction,
+                data->shadow_blend);
     }
-    NuVecNorm((nuvec_s *)&data->blended_shadow_direction,
-              (nuvec_s *)&data->blended_shadow_direction);
+    NuVecNorm(&data->blended_shadow_direction, &data->blended_shadow_direction);
     data->blended_shadow_value =
         data->previous_shadow_value * data->shadow_blend +
         (1.0f - data->shadow_blend) * data->cached_value;
@@ -2396,9 +2387,9 @@ void rtlApplySetScale(void *a, RTL_DATA *p, void *c, i32 d, void *e, f32 f,
   NuTimeBarSlotBegin(0, 6, (i32) "RTL srch");
   if (p == 0) {
     p = &buf;
-    rtlResetEx((char *)p, 1);
+    rtlResetEx(p, 1);
   } else {
-    rtlResetEx((char *)p, 0);
+    rtlResetEx(p, 0);
     if (p->cached_light != 0 && p->cached_light->uid != p->cached_light_uid) {
       p->cached_light = 0;
       p->cached_value = 0.0f;
@@ -2422,9 +2413,9 @@ void FUN_0058dde0(void *a, RTL_DATA *p, NUMTX *d, NUMTX *e, void *mtx,
   NuTimeBarSlotBegin(0, 6, (i32) "RTL srch");
   if (p == 0) {
     p = &buf;
-    rtlResetEx((char *)p, 1);
+    rtlResetEx(p, 1);
   } else {
-    rtlResetEx((char *)p, 0);
+    rtlResetEx(p, 0);
     if (p->cached_light != 0 && p->cached_light->uid != p->cached_light_uid) {
       p->cached_light = 0;
       p->cached_value = 0.0f;
@@ -2442,44 +2433,34 @@ void FUN_0058dde0(void *a, RTL_DATA *p, NUMTX *d, NUMTX *e, void *mtx,
   NuTimeBarSlotEnd(0, 6);
 }
 
-struct Unk58df00Obj {
-  u8 pad0[0x58];
-  u8 kind; // 0x58
-};
-struct Unk58df00View {
-  Unk58df00Obj *o0; // 0x00
-  Unk58df00Obj *o4; // 0x04
-  Unk58df00Obj *o8; // 0x08
-  u32 pad0c[(0xb0 - 0x0c) / 4];
-  nuvec_s dirs[3]; // 0xb0
-  nuvec_s axes[3]; // 0xd4
-  nuvec_s tail;    // 0xf8
-};
 i32 FUN_00703d20(void *obj, nuvec_s *v, nuvec_s *out, nuvec_s *axes);
 
-i32 FUN_0058df00(void *a, Unk58df00View *p, void *obj, void *v) {
+i32 FUN_0058df00(void *a, RTL_DATA *p, void *obj, void *v) {
   nuvec_s out[3];
   nuvec_s axes[3];
   i32 i;
   i32 j;
   i32 hit = 0;
-  rtlResetEx((char *)p, 1);
+  rtlResetEx(p, 1);
   if (a != 0) {
-    rtlApplySetScale(a, (RTL_DATA *)p, v, 0, (void *)-1, 1.0f, 0);
-    if (p->o0 != 0 && p->o0->kind != 3 && p->o0->kind != 8) {
-      p->dirs[0].x = 0.0f;
-      p->dirs[0].y = 0.0f;
-      p->dirs[0].z = 0.0f;
+    rtlApplySetScale(a, p, v, 0, (void *)-1, 1.0f, 0);
+    if (p->directional_lights[0] != 0 && p->directional_lights[0]->type != 3 &&
+        p->directional_lights[0]->type != 8) {
+      p->intensity_vectors[0].x = 0.0f;
+      p->intensity_vectors[0].y = 0.0f;
+      p->intensity_vectors[0].z = 0.0f;
     }
-    if (p->o4 != 0 && p->o4->kind != 3 && p->o4->kind != 8) {
-      p->dirs[1].x = 0.0f;
-      p->dirs[1].y = 0.0f;
-      p->dirs[1].z = 0.0f;
+    if (p->directional_lights[1] != 0 && p->directional_lights[1]->type != 3 &&
+        p->directional_lights[1]->type != 8) {
+      p->intensity_vectors[1].x = 0.0f;
+      p->intensity_vectors[1].y = 0.0f;
+      p->intensity_vectors[1].z = 0.0f;
     }
-    if (p->o8 != 0 && p->o8->kind != 3 && p->o8->kind != 8) {
-      p->dirs[2].x = 0.0f;
-      p->dirs[2].y = 0.0f;
-      p->dirs[2].z = 0.0f;
+    if (p->directional_lights[2] != 0 && p->directional_lights[2]->type != 3 &&
+        p->directional_lights[2]->type != 8) {
+      p->intensity_vectors[2].x = 0.0f;
+      p->intensity_vectors[2].y = 0.0f;
+      p->intensity_vectors[2].z = 0.0f;
     }
   }
   if (obj != 0) {
@@ -2487,35 +2468,35 @@ i32 FUN_0058df00(void *a, Unk58df00View *p, void *obj, void *v) {
     if (hit != 0) {
       for (i = 0; i < 3; i++) {
         for (j = 0; j < 3; j++) {
-          f32 d = NuVecDot((nuvec_s *)&axes[i], (nuvec_s *)&p->axes[j]);
+          f32 d = NuVecDot(&axes[i], &p->direction[j]);
           if (d >= 0.0f) {
-            out[i].x += p->dirs[j].x * (1.0f - d);
-            out[i].y += p->dirs[j].y * (1.0f - d);
-            out[i].z += p->dirs[j].z * (1.0f - d);
+            out[i].x += p->intensity_vectors[j].x * (1.0f - d);
+            out[i].y += p->intensity_vectors[j].y * (1.0f - d);
+            out[i].z += p->intensity_vectors[j].z * (1.0f - d);
           }
         }
       }
-      p->dirs[0].x = out[0].x;
-      p->dirs[0].y = out[0].y;
-      p->dirs[0].z = out[0].z;
-      p->axes[0].x = axes[0].x;
-      p->axes[0].y = axes[0].y;
-      p->axes[0].z = axes[0].z;
-      p->dirs[1].x = out[1].x;
-      p->dirs[1].y = out[1].y;
-      p->dirs[1].z = out[1].z;
-      p->axes[1].x = axes[1].x;
-      p->axes[1].y = axes[1].y;
-      p->axes[1].z = axes[1].z;
-      p->dirs[2].x = out[2].x;
-      p->dirs[2].y = out[2].y;
-      p->dirs[2].z = out[2].z;
-      p->axes[2].x = axes[2].x;
-      p->axes[2].y = axes[2].y;
-      p->axes[2].z = axes[2].z;
-      p->tail.x = nuapi.unkb8[0];
-      p->tail.y = nuapi.unkb8[1];
-      p->tail.z = nuapi.unkb8[2];
+      p->intensity_vectors[0].x = out->x;
+      p->intensity_vectors[0].y = out->y;
+      p->intensity_vectors[0].z = out->z;
+      p->direction[0].x = axes->x;
+      p->direction[0].y = axes->y;
+      p->direction[0].z = axes->z;
+      p->intensity_vectors[1].x = out[1].x;
+      p->intensity_vectors[1].y = out[1].y;
+      p->intensity_vectors[1].z = out[1].z;
+      p->direction[1].x = axes[1].x;
+      p->direction[1].y = axes[1].y;
+      p->direction[1].z = axes[1].z;
+      p->intensity_vectors[2].x = out[2].x;
+      p->intensity_vectors[2].y = out[2].y;
+      p->intensity_vectors[2].z = out[2].z;
+      p->direction[2].x = axes[2].x;
+      p->direction[2].y = axes[2].y;
+      p->direction[2].z = axes[2].z;
+      p->ambient.x = nuapi.unkb8[0];
+      p->ambient.y = nuapi.unkb8[1];
+      p->ambient.z = nuapi.unkb8[2];
     }
   }
   return hit;
@@ -2690,7 +2671,7 @@ void FUN_0058e6f0(RtlUpdView *view, f32 v) {
     }
   }
   if (view != NULL) {
-    RtlUpdItem *it = view->items;
+    RtlUpdItem *it = &view->items[0];
     i32 i;
     for (i = 0; i < 0x80; i++, it++) {
       if (it->f58 == 0)
@@ -2966,7 +2947,7 @@ i32 edrtlBurnoutLoadSet(char *filename, BURN_SET *set) {
       }
       if (slot < 32) {
         set->burnouts[slot].active = 1;
-        EdFileReadNuVec((nuvec_s *)&set->burnouts[slot].position);
+        EdFileReadNuVec(&set->burnouts[slot].position);
         set->burnouts[slot].threshold = EdFileReadFloat();
         set->burnouts[slot].intensity = EdFileReadFloat();
         set->burnouts[slot].flare = EdFileReadFloat();
@@ -3024,11 +3005,11 @@ struct Unk0058f050 {
 };
 
 void Unk0058f050::CopyFromGlobal() {
-  NuMtxCopyInline(m, ((f32 *)&vumtx_identity));
+  NuMtxCopyInline(m, (&vumtx_identity.m00));
 }
 
 void Unk0058f050::CopyFromGlobal2() {
-  NuMtxCopyInline(m, ((f32 *)&vumtx_identity));
+  NuMtxCopyInline(m, (&vumtx_identity.m00));
 }
 
 void EdRefRTL::GetMemberData(void *object, i32 requested_type, void *data,
@@ -3041,8 +3022,8 @@ void EdRefRTL::GetMemberData(void *object, i32 requested_type, void *data,
     break;
   case 0x80000003: {
     f32 *matrix = static_cast<f32 *>(data);
-    NuMtxCopyInline(matrix, (f32 *)&vumtx_identity);
-    *reinterpret_cast<nuvec_s *>(matrix + 12) = light->position;
+    NuMtxCopyInline(matrix, &vumtx_identity.m00);
+    (*(reinterpret_cast<nuvec_s *>(matrix + 12))) = light->position;
     NuMtxAlignZ((numtx_s *)matrix, &light->direction);
     break;
   }
@@ -3088,10 +3069,10 @@ void EdRefRTL::GetMemberData(void *object, i32 requested_type, void *data,
 void __stdcall FUN_0058f250(f32 *m, f32 *p) {
   VuVec pos;
   VuVec dir;
-  *(nuvec_s *)&pos = *(nuvec_s *)p;
-  *(nuvec_s *)&dir = *(nuvec_s *)(p + 3);
+  (*(nuvec_s *)&pos.x) = *(nuvec_s *)p;
+  (*(nuvec_s *)&dir.x) = *(nuvec_s *)(p + 3);
   dir *= -g_unk0095e224;
-  NuMtxCopyInline(m, (f32 *)&vumtx_identity);
+  NuMtxCopyInline(m, &vumtx_identity.m00);
   NuMtxAlignZ((numtx_s *)m, (nuvec_s *)&dir);
   ((VuMtx *)m)->SetTranslation(pos + dir * -0.5f);
 }
@@ -3149,7 +3130,7 @@ void *RTLHelper::CreateObject(void *data, i32 index, i32 flags) {
   Unk58f350Light *light = (Unk58f350Light *)rtlAlloc();
   if (light != NULL) {
     g_unk00a37464 = 0;
-    light->pos = (*(Unk58f350IV3 *)&APIObjectZeroMomentumPC);
+    light->pos = (*(Unk58f350IV3 *)&APIObjectZeroMomentumPC.x);
     light->f3c = g_unk0095e22c;
     light->f40 = g_unk0095e228;
     light->colour.x = 1.0f;
@@ -3171,8 +3152,10 @@ void *RTLHelper::CreateObject(void *data, i32 index, i32 flags) {
     light->w5c = 0;
     light->dir = g_unk00969610;
     light->f64 = 0.0f;
-    NuVecRotateX((nuvec_s *)&light->dir, (nuvec_s *)&light->dir, light->w5a);
-    NuVecRotateY((nuvec_s *)&light->dir, (nuvec_s *)&light->dir, light->w5c);
+    NuVecRotateX((nuvec_s *)&light->dir.a, (nuvec_s *)&light->dir.a,
+                 light->w5a);
+    NuVecRotateY((nuvec_s *)&light->dir.a, (nuvec_s *)&light->dir.a,
+                 light->w5c);
     light->b79 = -1;
     light->b7a = -1;
     light->b7b = 0;
@@ -3262,9 +3245,9 @@ void *FogHelper::CreateObject(void *data, i32 index, i32 flags) {
   RtlFog0058f540 *fog = fogAlloc0058f540();
   if (fog != 0) {
     fog->type = 1;
-    fog->position[0] = ((i32 *)&APIObjectZeroMomentumPC)[0];
-    fog->position[1] = ((i32 *)&APIObjectZeroMomentumPC)[1];
-    fog->position[2] = ((i32 *)&APIObjectZeroMomentumPC)[2];
+    fog->position[0] = *(i32 *)&APIObjectZeroMomentumPC.x;
+    fog->position[1] = *(i32 *)&APIObjectZeroMomentumPC.y;
+    fog->position[2] = *(i32 *)&APIObjectZeroMomentumPC.z;
     fog->radius = g_unk0095e22c;
     fog->start = 10.0f;
     fog->end = 100.0f;

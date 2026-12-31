@@ -2,7 +2,13 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gizbuildit_unk.h"
 #include "../gameapi/gizflow_unk.h"
+#include "../gameapi/gizforce_unk.h"
+#include "../gameapi/techno_unk.h"
+#include "../gameapi/unk_006410f0.h"
+#include "../nu2api/nu3d/nugscn_unk.h"
+#include "worldinfo_type_unk.h"
 #include <string.h>
 
 #include "../gameapi/ai/aisys_unk.h"
@@ -31,6 +37,7 @@
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
+struct cutsys_s;
 
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -59,7 +66,7 @@ static void GizAction_ActivateEffect(void *flow, void *box, char **params,
   if (id != -1) {
     g_credits_flags[id] = visible;
     Unk_SetWorldFlagBit(
-        *(UnkBitWorld **)((char *)WorldInfo_CurrentlyActive() + 0x134), id,
+        (UnkBitWorld *)WorldInfo_CurrentlyActive()->level_progress, id,
         visible);
   }
 }
@@ -83,17 +90,13 @@ static void GizAction_ActivatePartEffect(void *flow, void *box, char **params,
   if (id != -1) {
     g_credits_flags[id] = visible;
     Unk_SetWorldFlagBit(
-        *(UnkBitWorld **)((char *)WorldInfo_CurrentlyActive() + 0x134), id,
+        (UnkBitWorld *)WorldInfo_CurrentlyActive()->level_progress, id,
         visible);
   }
 }
 
 struct Special00481d70 {
   int a, b, c;
-};
-struct World00481d70 {
-  char pad0[0x140];
-  void *current_gscn;
 };
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
@@ -111,8 +114,7 @@ static void GizAction_SetVisibility(void *a, void *b, char **args, i32 count) {
     char *s = NuStrIStr(args[i], "name=");
     if (s != 0) {
       s += NuStrLen("name=");
-      NuSpecialFind((nugscn_s *)((World00481d70 *)WORLD)->current_gscn,
-                    (nuhspecial_s *)&special, s, 1);
+      NuSpecialFind(WORLD->current_gscn, (nuhspecial_s *)&special, s, 1);
     } else if (NuStrIStr(args[i], "FALSE") != 0) {
       visible = 0;
     }
@@ -146,9 +148,10 @@ static void GizAction_SetGizmoVisibility(void **sys, void *b, char **args,
     }
   }
   if (name != 0) {
-    void *gizmo = GizmoFindByName((GIZMOSYS_s *)(*sys), type_id, name);
+    GIZMO_s *gizmo =
+        (GIZMO_s *)GizmoFindByName((GIZMOSYS_s *)(*sys), type_id, name);
     if (gizmo != 0)
-      GizmoSetVisibility((GIZMOSYS_s *)(*sys), (GIZMO_s *)gizmo, visible, 1);
+      GizmoSetVisibility((GIZMOSYS_s *)(*sys), gizmo, visible, 1);
   }
 }
 
@@ -181,15 +184,6 @@ struct Entry00481fa0 {
   u16 f7 : 1;
   char pad1a[0x2c - 0x1a];
 };
-struct List00481fa0 {
-  Entry00481fa0 *first;
-  int b;
-  int count;
-};
-struct World00481fa0 {
-  char pad0[0x5220];
-  List00481fa0 *list;
-};
 struct WORLDINFO_s;
 struct GIZMOPICKUP_s;
 GIZMOPICKUP_s *GizmoPickup_FindByName(WORLDINFO_s *world, char *name);
@@ -205,8 +199,7 @@ static void GizAction_SetPickupVisibility(void *flow, void *box, char **params,
     char *value = NuStrIStr(params[i], "name=");
     if (value != NULL) {
       value += NuStrLen("name=");
-      pickup =
-          (Entry00481fa0 *)GizmoPickup_FindByName((WORLDINFO_s *)WORLD, value);
+      pickup = (Entry00481fa0 *)GizmoPickup_FindByName(WORLD, value);
     } else if ((value = NuStrIStr(params[i], "id=")) != NULL) {
       value += NuStrLen("id") + 1;
       id = NuAToI(value);
@@ -223,9 +216,8 @@ static void GizAction_SetPickupVisibility(void *flow, void *box, char **params,
   if (id < 0) {
     return;
   }
-  pickup = ((World00481fa0 *)WORLD)->list->first;
-  for (i = 0; pickup != NULL && i < ((World00481fa0 *)WORLD)->list->count;
-       ++i, ++pickup) {
+  pickup = (Entry00481fa0 *)WORLD->p5220->list;
+  for (i = 0; pickup != NULL && i < WORLD->p5220->count; ++i, ++pickup) {
     if (pickup->f3 == 0 && pickup->id == id) {
       pickup->f1 = visible;
       pickup->f2 = visible;
@@ -316,9 +308,10 @@ static void GizAction_ActivateGizmo(void **sys, void *b, char **args,
     }
   }
   if (name != 0) {
-    void *gizmo = GizmoFindByName((GIZMOSYS_s *)(*sys), type_id, name);
+    GIZMO_s *gizmo =
+        (GIZMO_s *)GizmoFindByName((GIZMOSYS_s *)(*sys), type_id, name);
     if (gizmo != 0)
-      GizmoActivate((GIZMOSYS_s *)(*sys), (GIZMO_s *)gizmo, active, 1);
+      GizmoActivate((GIZMOSYS_s *)(*sys), gizmo, active, 1);
   }
 }
 
@@ -339,9 +332,9 @@ static void GizAction_ActivateChar(void **flow, void *b, char **params,
   char *name = 0;
   i32 activate = 1;
   i32 has_roty = 0;
-  char *buildit = 0;
+  GIZBUILDIT_s *buildit = 0;
   char *mechanic = 0;
-  char *world = (char *)WorldInfo_CurrentlyActive();
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   i32 roty = 0;
   for (i32 i = 0; i < count; i++) {
     char *value = NuStrIStr(params[i], "name=");
@@ -356,7 +349,7 @@ static void GizAction_ActivateChar(void **flow, void *b, char **params,
       void **gizmo = (void **)GizmoFindByName((GIZMOSYS_s *)(*flow),
                                               buildit_gizmotype_id, value);
       if (gizmo != 0 && *gizmo != 0)
-        buildit = (char *)*gizmo;
+        buildit = (GIZBUILDIT_s *)*gizmo;
     } else if ((value = NuStrIStr(params[i], "mechanic=")) != 0) {
       value += NuStrLen("mechanic=");
       void **gizmo = (void **)GizmoFindByName((GIZMOSYS_s *)(*flow),
@@ -373,35 +366,29 @@ static void GizAction_ActivateChar(void **flow, void *b, char **params,
     if (name != 0) {
       char *pos = 0;
       if (buildit != 0) {
-        pos = buildit + 0x34;
+        pos = (char *)buildit + 0x34;
         if (has_roty == 0) {
-          roty = *(u16 *)(buildit + 0x78);
+          roty = (u16)buildit->s78;
           has_roty = 1;
         }
       }
       if (mechanic != 0)
         pos = mechanic + 0x10;
       if (ActivateCharacter(name, pos, has_roty, roty) == 0 && buildit != 0)
-        GizBuildIt_KillParts((struct GIZBUILDIT_s *)buildit);
+        GizBuildIt_KillParts(buildit);
     }
   } else if (name != 0) {
-    if (((char *)Player[0]) != 0 &&
-        (*(u32 *)(((char *)Player[0]) + 0x1fc) & 0x1000) &&
-        *(u8 *)(((char *)Player[0]) + 0x257) == 0 &&
-        *(u8 *)(((char *)Player[0]) + 0x3c8) != 0xff) {
-      char *c = (char *)(*(char **)(*(char **)(world + 0x2bf8) + 0x224)) +
-                *(u8 *)(((char *)Player[0]) + 0x3c8) * 0xa8;
-      if (c != 0 && NuStrICmp(c, name) == 0)
-        ReleaseTakeOver((GameObject_s *)Player[0], 0);
+    if (((char *)Player[0]) != 0 && (Player[0]->flags1fc & 0x1000) &&
+        Player[0]->b257 == 0 && Player[0]->b3c8 != 0xff) {
+      AICREATURE_s *c = &world->aisys->creatures[Player[0]->b3c8];
+      if (c != 0 && NuStrICmp((char *)c, name) == 0)
+        ReleaseTakeOver(Player[0], 0);
     }
-    if (((char *)Player[1]) != 0 &&
-        (*(u32 *)(((char *)Player[1]) + 0x1fc) & 0x1000) &&
-        *(u8 *)(((char *)Player[1]) + 0x257) == 0 &&
-        *(u8 *)(((char *)Player[1]) + 0x3c8) != 0xff) {
-      char *c = (char *)(*(char **)(*(char **)(world + 0x2bf8) + 0x224)) +
-                *(u8 *)(((char *)Player[0]) + 0x3c8) * 0xa8;
-      if (c != 0 && NuStrICmp(c, name) == 0)
-        ReleaseTakeOver((GameObject_s *)Player[1], 0);
+    if (((char *)Player[1]) != 0 && (Player[1]->flags1fc & 0x1000) &&
+        Player[1]->b257 == 0 && Player[1]->b3c8 != 0xff) {
+      AICREATURE_s *c = &world->aisys->creatures[Player[0]->b3c8];
+      if (c != 0 && NuStrICmp((char *)c, name) == 0)
+        ReleaseTakeOver(Player[1], 0);
     }
     DeactivateCharacter(name);
   }
@@ -422,10 +409,6 @@ struct Techno00482aa0 {
 struct Operator00482aa0 {
   u8 pad0[0x9db];
   u8 character_context; // 0x9db
-};
-struct GizWorld00482aa0 {
-  u8 pad0[0x2b0c];
-  void *gizmo_sys; // 0x2b0c
 };
 struct GameObject_s;
 struct GAMEPAD_s;
@@ -470,10 +453,9 @@ static void GizActions_ChangeObstTriggerType(void **flow, void *box,
 }
 
 struct GAMECAMERA_s;
-struct TechnoTarget_s;
 i32 Techno_FindOperator(void *target, GAMEPAD_s **pad,
                         GameObject_s **operator_object);
-void *Technos_FindTgt(TechnoTarget_s *techno);
+void *Technos_FindTgt(TECHNO_s *techno);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 
 void GizAction_ChangeTechnoTgt(void *flow, void *box, char **params,
@@ -514,9 +496,9 @@ void GizAction_ChangeTechnoTgt(void *flow, void *box, char **params,
     return;
   }
   void **gizmo = (void **)GizmoFindByName(
-      (GIZMOSYS_s *)(((GizWorld00482aa0 *)WORLD)->gizmo_sys),
-      GizmoGetTypeIDByName(
-          (GIZMOSYS_s *)(((GizWorld00482aa0 *)WORLD)->gizmo_sys), "Techno"),
+      (GIZMOSYS_s *)(((WORLDINFO_s *)WORLD)->gizmo_sys),
+      GizmoGetTypeIDByName((GIZMOSYS_s *)(((WORLDINFO_s *)WORLD)->gizmo_sys),
+                           "Techno"),
       techno_name);
   Techno00482aa0 *techno = (Techno00482aa0 *)(gizmo != 0 ? *gizmo : 0);
   if (techno == 0) {
@@ -544,9 +526,9 @@ void GizAction_ChangeTechnoTgt(void *flow, void *box, char **params,
   techno->target_mode = (u8)target_kind;
   techno->complete = 0;
   GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
-  if (Technos_FindTgt((TechnoTarget_s *)techno) == 0) {
+  if (Technos_FindTgt((TECHNO_s *)techno) == 0) {
     techno->target_mode = 0;
-    if (Technos_FindTgt((TechnoTarget_s *)techno) == 0) {
+    if (Technos_FindTgt((TECHNO_s *)techno) == 0) {
       NuStrCpy(techno->target_name, old_name);
       techno->complete = old_complete;
       techno->target_mode = (u8)target_kind;
@@ -647,8 +629,8 @@ static void GizAction_SetAIState(GIZFLOW *unused0, FLOWBOX *unused1,
 
   if (state_name == NULL || (type_count <= 0 && !(range_squared > 0.0f))) {
     if (named_object != NULL) {
-      ((AISCRIPTPROCESS_s *)named_object->process290)->next_state = AIStateFind(
-          state_name, ((AISCRIPTPROCESS_s *)named_object->process290)->script);
+      named_object->next_state = (void *)AIStateFind(
+          state_name, (AISCRIPT_s *)named_object->script294);
     }
     return;
   }
@@ -677,22 +659,19 @@ static void GizAction_SetAIState(GIZFLOW *unused0, FLOWBOX *unused1,
         }
       }
       if (matching_type != 0 && range_squared > distance_squared) {
-        ((AISCRIPTPROCESS_s *)object->process290)->next_state =
-            AIStateFind(state_name, ((AISCRIPTPROCESS_s *)object->p4)->script);
+        object->next_state = (void *)AIStateFind(
+            state_name, ((AISCRIPTPROCESS_s *)object->p4)->script);
       }
     } else if (range_squared > distance_squared) {
-      ((AISCRIPTPROCESS_s *)object->process290)->next_state = AIStateFind(
-          state_name, ((AISCRIPTPROCESS_s *)object->process290)->script);
+      object->next_state =
+          (void *)AIStateFind(state_name, (AISCRIPT_s *)object->script294);
     }
   }
 }
 
-struct LEVELDATA_s483510 {
-  char pad0[0x62];
-  i16 idx;
-};
 LEVELDATA_s *Level_FindByName(char *name, i32 *idx_out);
-void *NewCutScene(void *info, struct cutsys_s *system, char *name);
+struct CUTINFO_s;
+void *NewCutScene(CUTINFO_s *info, struct cutsys_s *system, char *name);
 void GoToNewLevel(i32 idx);
 void CompleteLevel(WORLDINFO_s *world);
 extern i32 FreePlay;
@@ -700,7 +679,7 @@ extern i32 FreePlay;
 static void GizActions_CompleteLevel(GIZFLOW *unused0, FLOWBOX *unused1,
                                      char **params, int count) {
   char *cutscene = 0;
-  LEVELDATA_s483510 *level = 0;
+  LEVELDATA_s *level = 0;
   if (netclient != 0)
     return;
   for (i32 index = 0; index < count; ++index) {
@@ -709,7 +688,7 @@ static void GizActions_CompleteLevel(GIZFLOW *unused0, FLOWBOX *unused1,
       cutscene = value + NuStrLen("cutscene=");
     } else if ((value = NuStrIStr(params[index], "newlevel=")) != 0) {
       value += NuStrLen("newlevel=");
-      level = (LEVELDATA_s483510 *)Level_FindByName(value, 0);
+      level = Level_FindByName(value, 0);
     }
   }
   if (FreePlay == 0 && cutscene != 0 &&
@@ -717,7 +696,7 @@ static void GizActions_CompleteLevel(GIZFLOW *unused0, FLOWBOX *unused1,
           0, WORLD->cutscene_sys, cutscene, 1) != 0)
     return;
   if (FreePlay == 0 && level != 0) {
-    GoToNewLevel(level->idx);
+    GoToNewLevel(level->index);
   } else {
     CompleteLevel(WORLD);
   }
@@ -725,32 +704,32 @@ static void GizActions_CompleteLevel(GIZFLOW *unused0, FLOWBOX *unused1,
 
 static void GizActions_GoToNewLevel(GIZFLOW *unused0, FLOWBOX *unused1,
                                     char **params, int count) {
-  LEVELDATA_s483510 *level = 0;
-  LEVELDATA_s483510 *freeplay_level = 0;
+  LEVELDATA_s *level = 0;
+  LEVELDATA_s *freeplay_level = 0;
   char *cutscene = 0;
   for (i32 index = 0; index < count; ++index) {
     char *value = NuStrIStr(params[index], "freeplay_level=");
     if (value != 0) {
       value += NuStrLen("freeplay_level=");
-      freeplay_level = (LEVELDATA_s483510 *)Level_FindByName(value, 0);
+      freeplay_level = Level_FindByName(value, 0);
     } else if ((value = NuStrIStr(params[index], "level=")) != 0) {
       value += NuStrLen("level=");
-      level = (LEVELDATA_s483510 *)Level_FindByName(value, 0);
+      level = Level_FindByName(value, 0);
     } else if ((value = NuStrIStr(params[index], "cutscene=")) != 0) {
       cutscene = value + NuStrLen("cutscene=");
     }
   }
   if (FreePlay == 0 && cutscene != 0 &&
       ((void *(*)(void *, void *, char *, i32))NewCutScene)(
-          0, *(void **)((u8 *)WORLD + 0x2af0), cutscene, 0) != 0)
+          0, (void *)WORLD->cutscene_sys, cutscene, 0) != 0)
     return;
   if (netclient == 0) {
     if (FreePlay != 0 && freeplay_level != 0) {
-      GoToNewLevel(freeplay_level->idx);
+      GoToNewLevel(freeplay_level->index);
       return;
     }
     if (level != 0)
-      GoToNewLevel(level->idx);
+      GoToNewLevel(level->index);
   }
 }
 
@@ -918,12 +897,6 @@ static void GizActions_PlaySpecial(GIZFLOW *flow, FLOWBOX *unused,
 
 extern i32 force_gizmotype_id;
 struct GIZFORCE_s;
-struct GIZFORCEV {
-  u8 pad0[0x28];
-  GAMEANIMSET_s *anim_set;
-  u8 pad2c[0xa0 - 0x2c];
-  u32 runtime_flags;
-};
 __declspec(noinline) void GizForce_PlayForwards(GIZFORCE_s *force);
 __declspec(noinline) void GizForce_PlayBackwards(GIZFORCE_s *force);
 
@@ -948,20 +921,20 @@ static void GizActions_PlayForce(GIZFLOW *flow, FLOWBOX *unused, char **params,
   if (name != NULL) {
     GIZMO_s *gizmo = GizmoFindByName(flow->gizmo_sys, force_gizmotype_id, name);
     if (gizmo != NULL) {
-      GIZFORCEV *force;
-      force = (GIZFORCEV *)gizmo->object;
+      GIZFORCE_s *force;
+      force = (GIZFORCE_s *)gizmo->object;
       if (force != NULL) {
         if (forward != 0) {
           if (snap != 0) {
-            force->runtime_flags |= 0x8000;
+            force->flags |= 0x8000;
             GameAnimSet_JumpToEnd(force->anim_set);
           } else {
-            GizForce_PlayForwards((GIZFORCE_s *)force);
+            GizForce_PlayForwards(force);
           }
         } else if (snap != 0) {
           GameAnimSet_JumpToStart(force->anim_set);
         } else {
-          GizForce_PlayBackwards((GIZFORCE_s *)force);
+          GizForce_PlayBackwards(force);
         }
       }
     }
@@ -991,13 +964,9 @@ void SetGizActionDefs(GIZACTIONDEFN_s *defs);
 extern GIZACTIONDEFN_s g_gizActionDefs[];
 
 struct Unk00487280Player;
-struct Unk483f20ItemTable {
-  char pad0[4];
-  i32 count;
-};
 struct SuitRouteList;
 extern SuitRouteList *g_itemTable;
-char *FindPickupByName(struct PickupHolder_s *w, char *name);
+char *FindPickupByName(WORLDINFO_s *w, char *name);
 i32 Unk_ItemMaskTest(char *item);
 char *Unk_NextItem(char *obj);
 
@@ -1010,17 +979,13 @@ static void GizActions_GetNextSignalSuit(void *flow, void *box, char **params,
       name = s + NuStrLen("name=");
     }
   }
-  char *obj = FindPickupByName((struct PickupHolder_s *)WORLD, name);
+  char *obj = FindPickupByName(WORLD, name);
   if (obj != 0) {
     char *pp[2];
-    pp[0] = ((Unk00487280Player *)Player[0])
-                ? *(char **)((char *)((Unk00487280Player *)Player[0]) + 0x1144)
-                : 0;
-    pp[1] = ((Unk00487280Player *)Player[1])
-                ? *(char **)((char *)((Unk00487280Player *)Player[1]) + 0x1144)
-                : 0;
+    pp[0] = ((Unk00487280Player *)Player[0]) ? (char *)Player[0]->p1144 : 0;
+    pp[1] = ((Unk00487280Player *)Player[1]) ? (char *)Player[1]->p1144 : 0;
     *(char **)(obj + 0x8c) = Unk_NextItem(*(char **)(obj + 0x8c));
-    i32 n = ((Unk483f20ItemTable *)g_itemTable)->count;
+    i32 n = g_itemTable->count;
     for (i32 k = 1; k < n; k++) {
       i32 mask = Unk_ItemMaskTest(*(char **)(obj + 0x8c));
       char *item = *(char **)(obj + 0x8c);
@@ -1085,9 +1050,8 @@ static void GizActions_PlayCutscene(GIZFLOW *flow, FLOWBOX *box, char **params,
 
 typedef struct cutsys_s CUTSYS;
 struct CUTINFO_s;
-struct CutsceneHolder_unk;
 CUTINFO_s *CutScene_Find(CUTSYS *system, char *name);
-void FUN_0061b540(CutsceneHolder_unk *h);
+void FUN_0061b540(CUTINFO_s *h);
 
 static void GizActions_StopCutscene(GIZFLOW *flow, FLOWBOX *box, char **params,
                                     i32 count) {
@@ -1101,7 +1065,7 @@ static void GizActions_StopCutscene(GIZFLOW *flow, FLOWBOX *box, char **params,
   if (name != 0) {
     CUTINFO_s *cutscene = CutScene_Find((CUTSYS *)WORLD->cutscene_sys, name);
     if (cutscene != 0) {
-      FUN_0061b540((CutsceneHolder_unk *)cutscene);
+      FUN_0061b540(cutscene);
     }
   }
 }
@@ -1112,18 +1076,17 @@ struct GIZMOBLOWUP_s;
 extern i32 turret_gizmotype_id;
 extern i32 blowup_gizmotype_id;
 
-i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position,
-                   i32 player, i32 damage);
+i32 GizTurrets_Hit(WORLDINFO_s *world, GIZTURRET_s *turret,
+                   nuvec_s *hit_position, i32 player, i32 damage);
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
                       i32 damage, GameObject_s *object, i32 hit_context);
 f32 NuAToF(char *string);
 
 extern i32 teleport_gizmotype_id;
-struct SUPERCOUNTERSAVE;
 struct GAMESAVE_s;
 extern GAMESAVE_s *Game_;
 GIZMOBLOWUP_s *GizmoBlowUp_FindByName(WORLDINFO_s *world, char *name);
-i32 SuperCounter_CharCheck(i32 id1, nuvec_s *pos, i32 id3, char *base,
+i32 SuperCounter_CharCheck(i32 id1, nuvec_s *pos, i32 id3, SUPERCOUNTER *base,
                            char *mask, i32 count);
 
 static void GizActions_SetSuperCounter(GIZFLOW *flow, FLOWBOX *box,
@@ -1177,8 +1140,7 @@ static void GizActions_SetSuperCounter(GIZFLOW *flow, FLOWBOX *box,
     out = teleport + 0x40 + teleport_index * 12;
   if (char_id != -1 && out != 0)
     SuperCounter_CharCheck(char_id, (nuvec_s *)out, WORLD->level_idx,
-                           (char *)g_unk00ab096c,
-                           (char *)((char *)Game_ + 0x7e10), 1);
+                           g_unk00ab096c, (char *)((char *)Game_ + 0x7e10), 1);
 }
 
 // from saga legoapi/gizmo/gizmos/gizactions.cpp
@@ -1230,7 +1192,7 @@ static void GizActions_ActivateBelt(GIZFLOW *flow, FLOWBOX *box, char **params,
       active = 1;
     }
   }
-  *(i32 *)((u8 *)WorldInfo_CurrentlyActive() + 0x5304) = active;
+  WorldInfo_CurrentlyActive()->belt_active = active;
 }
 
 SOCK_s *FindSock(SOCKSYS_s *sys, char *name);
@@ -1243,13 +1205,13 @@ static void GizActions_EnableSock(GIZFLOW *unused0, FLOWBOX *unused1,
   i32 enabled = 1;
   i32 index = -1;
   for (i = 0; i < count; ++i) {
-    char *value = NuStrIStr(params[i], "ix=");
+    WORLDINFO_s *value = (WORLDINFO_s *)NuStrIStr(params[i], "ix=");
     if (value != 0) {
-      index = (i32)NuAToF(value + 3);
+      index = (i32)NuAToF((char *)value + 3);
     } else {
-      value = NuStrIStr(params[i], "name=");
+      value = (WORLDINFO_s *)NuStrIStr(params[i], "name=");
       if (value != 0) {
-        SOCK_s *sock = FindSock(WORLD->sock_sys, value + 5);
+        SOCK_s *sock = FindSock(WORLD->sock_sys, (char *)value + 5);
         if (sock != 0) {
           index = sock - WORLD->sock_sys->socks;
         }
@@ -1299,9 +1261,9 @@ static void GizActions_CanTakeOver(GIZFLOW *flow, FLOWBOX *box, char **params,
   i32 disable = 0;
   GameObject_s *obj = 0;
   for (i32 index = 0; index < count; ++index) {
-    char *value = NuStrIStr(params[index], "name");
+    WORLDINFO_s *value = (WORLDINFO_s *)NuStrIStr(params[index], "name");
     if (value != 0)
-      obj = GetNamedGameObject(WORLD->aisys, value + 5);
+      obj = GetNamedGameObject(WORLD->aisys, (char *)value + 5);
     if (NuStrICmp(params[index], "TRUE") == 0)
       can_take_over = 1;
     if (NuStrICmp(params[index], "FALSE") == 0)
@@ -1310,7 +1272,7 @@ static void GizActions_CanTakeOver(GIZFLOW *flow, FLOWBOX *box, char **params,
       disable = 1;
   }
   if (obj != 0) {
-    if (disable != 0 && *(i32 *)((char *)obj + 0x1158) != 0)
+    if (disable != 0 && obj->p1158 != 0)
       ReleaseTakeOver(obj, 0);
     if (can_take_over == 0) {
       if (WORLD->grabber_sys != 0)
@@ -1369,7 +1331,7 @@ static void GizActions_SetRailSpecial(void *flow, void *box, char **params,
 static void GizActions_PlaySfxInit(GIZFLOW *flow, FLOWBOX *box, char **params,
                                    i32 count) {
   char *name = 0;
-  char *world = (char *)WorldInfo_CurrentlyActive();
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   for (i32 i = 0; i < count; i++) {
     char *value = NuStrIStr(params[i], "name");
     if (value != 0) {
@@ -1379,7 +1341,7 @@ static void GizActions_PlaySfxInit(GIZFLOW *flow, FLOWBOX *box, char **params,
   if (name != 0) {
     i32 id = GetSfxId(name);
     if (id != -1) {
-      ((u16 *)(world + 0x2b20))[id / 16] |= 1 << (id % 16);
+      world->sfx_bits[id / 16] |= 1 << (id % 16);
     }
   }
 }
