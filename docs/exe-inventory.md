@@ -2,12 +2,14 @@
 
 Goal: one `make` compiles `src/`, links it with Microsoft's `link.exe` (no bytes
 of the original pasted into code), and the result has the SHA-1 of
-`orig/LEGOBatman.exe`. This is an inventory at `1e6d078f` (byte counts updated
-for 0x00532140, matched since), plus trial links with
-the missing names stubbed (section 5). No working exe was linked.
-The addresses are those of GOG's exe. The byte counts were taken on Steam's
-re-link of 2025 (`recon.md`), the target until then, and are off by up to a
-few hundred bytes. Tags as in [`brain/`](../brain/README.md).
+`orig/LEGOBatman.exe`. This is an inventory at `1e6d078f`, plus trial links with
+the missing names stubbed (section 5). Since then `make exe`
+(`tools/exe.py`) has come to link `src/` into an exe, not the original's bytes.
+The addresses are those of GOG's exe. Sections 3 and 4 and the byte counts
+marked GOG are GOG's, from `tools/symbols/link.tsv` (`tools/decomp.py linkstat`,
+written by `make refresh`). The other byte counts were taken on Steam's re-link
+of 2025 (`recon.md`), the target until 31 December 2026, and have not been
+measured again. Tags as in [`brain/`](../brain/README.md).
 
 ## 1. can it be done with no copyrighted content in the repo
 
@@ -15,9 +17,8 @@ few hundred bytes. Tags as in [`brain/`](../brain/README.md).
 than transcribed** `[likely]`: no link with extracted data has been tried. Three
 limits:
 
-- `src/` already holds text from the game: 6,143 string literals in 207 files
-  (`src/lib` not counted), and shader source in 6 files under
-  `src/nu2api/nu3d/`. `[confirmed]`
+- `src/` already holds text from the game: string literals, and shader source
+  under `src/nu2api/nu3d/shaders/`. `[confirmed]`
 - The decompiled code is itself derived from TT's binary. `[confirmed]`
 - Code that no downloadable library provides byte for byte cannot be extracted
   (that would paste bytes into code). It has to come from the right library or
@@ -26,30 +27,31 @@ limits:
 
 No legal conclusions are drawn here.
 
-| class | bytes | produced today | how a build obtains it | what the repo holds |
-|---|---:|---:|---|---|
-| decompiled code (incl. libvorbis, libogg) | 3,097,208 | 3,087,124 | compiled from `src/` | the source (already) |
-| SDK libraries, code | 365,910 | 0 | `make vc8`, then the link | nothing |
-| SDK libraries, data | 366,136 | 0 | same | nothing |
-| unattributed code in the library ranges | 2,563 | 0 | 1,276 B: import thunks, from the link; 1,287 B: unknown (section 2) | nothing if a library turns up, else source |
-| NVIDIA code in the game ranges, and `CONST` | 1,543 | 0 | `make vendor`: NVIDIA's public `nvapi.lib`, a later one, so not these bytes; `tools/exe/nvidia.cpp` for what it lacks | a source file for four functions |
-| media resources: icons, GDF, two SPAFILE blobs | 1,516,106 | 0 | extracted from the user's exe into a gitignored `.res` | a `.rc` or an extractor |
-| version and manifest resources | 1,386 | 0 | same `.res`, or written by hand | a `.rc` or nothing |
-| game data: strings, vtables, tables, shaders | 1,126,156 | 116,951 | see below | see below |
-| `.shr` section | 260 | 0 | `[open]` (owner unknown) | `[open]` |
-| linker and compiler output: headers, thunks, padding, `.idata`, EH tables, debug directory, resource directory, checksum | 1,083,948 | 2,932 | produced by the compile and link | nothing |
-| runtime game files (`*.DAT`, `Audio/`, `Movies/`, `binkw32.dll`) | 0 | 0 | not inputs to the exe | nothing |
-| **file** | **7,561,216** | **3,207,007** | | |
+| class | bytes | how a build obtains it | what the repo holds |
+|---|---:|---|---|
+| decompiled code (incl. libvorbis, libogg) | 3,097,095 (GOG) | compiled from `src/` | the source (already) |
+| SDK libraries, code | 365,910 | `make vc8`, then the link | nothing |
+| SDK libraries, data | 366,136 | same | nothing |
+| unattributed code in the library ranges | 2,563 | 1,276 B: import thunks, from the link; 1,287 B: unknown (section 2) | nothing if a library turns up, else source |
+| NVIDIA code in the game ranges, and `CONST` | 1,543 | `make vendor`: NVIDIA's public `nvapi.lib`, a later one, so not these bytes; `tools/exe/nvidia.cpp` for what it lacks | a source file for four functions |
+| media resources: icons, GDF, two SPAFILE blobs | 1,516,358 (GOG) | extracted from the user's exe into a gitignored `.res` | a `.rc` or an extractor |
+| version and manifest resources | 1,386 (GOG) | same `.res`, or written by hand | a `.rc` or nothing |
+| game data: strings, vtables, tables, shaders | 1,126,156 | see below | see below |
+| `.shr` section | 260 (GOG) | `[open]` (owner unknown) | `[open]` |
+| linker and compiler output: headers, thunks, padding, `.idata`, EH tables, debug directory, resource directory, checksum | 1,083,948 | produced by the compile and link | nothing |
+| runtime game files (`*.DAT`, `Audio/`, `Movies/`, `binkw32.dll`) | 0 | not inputs to the exe | nothing |
+| **file** | **7,557,120** (GOG) | | |
 
-Linker and compiler output includes the 671,163 B int3 gap from `0x7a5d15` and
-6,297 B of `.text$x`.
+`tools/progress.py --complete` counts 3,403,631 of the file's bytes as coming
+out of `src/`. Linker and compiler output includes the 671,163 B int3 gap from
+`0x7a5d15` and 6,297 B of `.text$x`.
 
 The choice for game data (1,126,156 B of initialised data, plus `.shr`):
 
 | choice | bytes in the repo | what it takes |
 |---|---:|---|
-| transcribe into `src/` (decided) | all 1,126,156; 116,951 are there now | TT's content in the repo |
-| extract at build time into gitignored objects | 0 new; the 116,951 and the literals above would have to leave | an extractor that emits COFF objects with the names `src/` refers to; still a real `link.exe` link |
+| transcribe into `src/` (decided) | all 1,126,156; part is there now (section 4) | TT's content in the repo |
+| extract at build time into gitignored objects | 0 new; what is in `src/` and the literals above would have to leave | an extractor that emits COFF objects with the names `src/` refers to; still a real `link.exe` link |
 
 | game data by kind | `.rdata` | `.data` |
 |---|---:|---:|
@@ -125,47 +127,32 @@ Every external symbol the compiled objects refer to (string and float literals
 aside). `spelled`: something of ours is at that address under another name or
 signature, so a link fails.
 
-Functions:
+`missing`: nothing of ours and no library has it.
 
-| status | batman | gameapi | nu2api | lib | total |
-|---|---:|---:|---:|---:|---:|
-| ours | 2,619 | 1,694 | 948 | 138 | 5,399 |
-| library | 49 | 8 | 28 | 17 | 102 |
-| spelled | 1,213 | 692 | 407 | 0 | 2,312 |
-| undefined, address known | 24 | 8 | 12 | 0 | 44 |
-| undefined, address unknown | 199 | 146 | 133 | 0 | 478 |
-
-Data:
-
-| status | batman | gameapi | nu2api | lib | total |
-|---|---:|---:|---:|---:|---:|
-| ours | 140 | 584 | 356 | 10 | 1,090 |
-| library | 73 | 0 | 36 | 0 | 109 |
-| spelled | 147 | 97 | 47 | 4 | 295 |
-| undefined, address known | 4,160 | 1,974 | 1,631 | 1 | 7,766 |
-| undefined, address unknown | 0 | 0 | 1 | 0 | 1 |
-
-The tree is that of the first file that refers to the symbol.
+| status | functions | data |
+|---|---:|---:|
+| ours | 7,504 | 5,896 |
+| library | 107 | 141 |
+| spelled | 244 | 28 |
+| missing | 9 | 132 |
 
 ## 4. data
 
-| section | area | size | from `src/` | from SDK libs | remaining |
-|---|---|---:|---:|---:|---:|
-| `.rdata` | strings | 418,462 | 41,917 | 130,499 | 246,046 |
-| `.rdata` | vtables, function pointers | 264,306 | 4,218 | 180,546 | 79,542 |
-| `.rdata` | EH tables | 3,183 | 2,932 | 237 | 14 |
-| `.rdata` | debug directory | 408 | 0 | 0 | 408 |
-| `.rdata` | other | 244,047 | 9,311 | 50,285 | 184,451 |
-| `.rdata` | padding | 3,482 | 0 | 0 | 3,482 |
-| `.data` | strings | 8,933 | 117 | 909 | 7,907 |
-| `.data` | function pointers | 17,037 | 96 | 386 | 16,555 |
-| `.data` | EH | 34 | 0 | 26 | 8 |
-| `.data` | other | 539,244 | 61,292 | 3,248 | 474,704 |
-| `.bss` | all | 33,916,048 | 234,542 | 2,728 | 33,678,778 |
+`produced`: bytes our objects produce at the original's address.
 
-Shader source (strings with `float4`, `sampler`, `ps_` or `vs_`): 3,911 B of
-`.rdata`, 1,527 B not yet produced. A lower bound: a shader line with none of
-those words is not counted.
+| section | area | size | produced | remaining |
+|---|---|---:|---:|---:|
+| `.rdata` | strings | 416,322 | 92,481 | 323,841 |
+| `.rdata` | vtables, function pointers | 264,409 | 9,873 | 254,536 |
+| `.rdata` | EH tables | 3,183 | 2,932 | 251 |
+| `.rdata` | debug directory | 376 | 0 | 376 |
+| `.rdata` | other | 244,060 | 19,700 | 224,360 |
+| `.rdata` | padding | 1,442 | 0 | 1,442 |
+| `.data` | strings | 8,937 | 3,524 | 5,413 |
+| `.data` | function pointers | 17,043 | 14,444 | 2,599 |
+| `.data` | EH | 34 | 0 | 34 |
+| `.data` | other | 539,234 | 161,977 | 377,257 |
+| `.bss` | all | 33,916,048 | 33,382,961 | 533,087 |
 
 ## 5. what stands between this and a matching link
 
@@ -220,18 +207,18 @@ In order.
    - The last padded stretch ends at `0x51c540`. 69 files of `src/batman/` lie
      below it, 4 on both sides, 41 wholly above. Those 41 are either filed in
      the wrong tree or the reading is incomplete. `[open]`
-3. **One name and prototype per symbol** (#35, #55): 2,312 functions and 295
-   data symbols are `spelled`.
-4. **Definitions.** 7,767 data symbols and 522 functions are undefined (478 of
-   the functions with no known address); 1,009,205 B of game data (of 1,126,156).
+3. **One name and prototype per symbol** (#35, #55): 244 functions and 28
+   data symbols are `spelled` (section 3).
+4. **Definitions.** 132 data symbols and 9 functions are `missing` (section 3),
+   and much of the game data is not produced yet (section 4).
 5. **One `.cpp` per original translation unit, in link order** (#12).
-   `LAYOUT_EXEMPT` lists 44 files that interleave with others, holding 3,349
-   annotated functions. The Rich header fixes the object counts the link must
+   `LAYOUT_EXEMPT` lists 10 files that interleave with others, holding 557
+   functions. The Rich header fixes the object counts the link must
    reproduce, libraries included: 315 VC8 C++, 183 VC8 C, 54 MASM, 6 VC7.1.
    Two signs of a wrong file boundary: a `static` function called from another
    of our files (12 pairs of files), and header helpers out of the fixed order
    above (18 files, each likely two originals).
 6. **Vendor code.** The old `nvapi.lib` and nvpmapi (1,212 B): the public
    `nvapi.lib` links in their place, but has other bytes. 1,287 B are unknown.
-7. **`.res` from the user's exe**: 34 resources, 1,517,492 B.
+7. **`.res` from the user's exe**: 34 resources, 1,517,744 B.
 8. **Post-link stamp**: TimeDateStamp, PDB path and GUID, checksum.

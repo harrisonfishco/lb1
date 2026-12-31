@@ -183,9 +183,9 @@ HLSL source is embedded and compiled at run time through `D3DXCompileShader`
 Game code is two runs of `.text` (`GAME` in `tools/progress.py`):
 
 - `0x401000` to `0x73c8cb`, up to the first CRT function;
-- `0x795810` to `0x7a4de8`, behind the CRT, the strsafe helpers and a table of
+- `0x795810` to `0x7a4d18`, behind the CRT, the strsafe helpers and a table of
   import thunks (`0x795370`): the editor library (`gameapi/edtools`,
-  `gameapi/edlevel`). `__vsnprintf_l` at `0x7a4de8` is the first library
+  `gameapi/edlevel`). `__vsnprintf_l` at `0x7a4d18` is the first library
   function after it.
 
 Not counted: the end of `.text` from `0x8499d0`, 171 small compiler-generated

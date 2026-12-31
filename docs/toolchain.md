@@ -115,10 +115,10 @@ GNU objdump cannot. reccmp is not used.
 original (`docs/setup.md`).
 
 `tools/hybrid.py` links `src/` into `play/game/LB1.exe`, a copy of your exe with
-the bodies of matched functions erased, stubs jumped to and everything else left
+the bodies of matched functions erased and everything else left
 as the original: a way to tell a wrong function from a wrong link.
 `GAME_EXE=LB1.exe tools/play.sh run` starts it.
-Each session writes `play/logs/<time>.log` (the first call of every stub and
+Each session writes `play/logs/<time>.log` (the first call of every
 original function, the levels, a crash with its callers) and `<time>.rec`, the
 pad and mapped keys frame by frame (`--crash`, `--no-stubs`, `--skip 0x...`; see
 the top of the script).
@@ -130,9 +130,5 @@ the top of the script).
   gamescope and says `crashed`, `hung`, `alive` or `exited early`. With no
   recording a crude autopilot starts a new game and walks around; the first
   level takes about two minutes of the 240 s it gets.
-- `tools/playtest.py --replay REC --bisect` finds the stub or moved function behind a
+- `tools/playtest.py --replay REC --bisect` finds the moved function behind a
   failure and prints its line for `tools/hybrid-skip.txt`.
-- `make next PLAYED=1` lists the unmatched functions that sessions reached.
-
-A stub that plays fine is a hint that it behaves, not a state a function can be
-in: only matching bytes count.

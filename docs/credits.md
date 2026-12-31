@@ -79,4 +79,4 @@ checking the licence and the engine revision.
 
 - Ghidra (NSA), ReVa (cyberkaida), ghidra-delinker-extension (boricj),
   wibo (decompals), objdiff (encounter), reccmp (isledecomp; the annotation
-  grammar), Steamless (atom0s).
+  grammar).

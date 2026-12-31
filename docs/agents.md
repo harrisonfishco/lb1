@@ -15,17 +15,14 @@ output with `head` or a line range.
 
 ```
 make match                 # builds every object; without it call targets go unchecked
-tools/decomp.py twinmap           # pairs every open function with its saga-pc twin (needs a clone in ref/saga-pc: setup.md)
-tools/decomp.py siblings          # pairs every stub with our own most similar matched function
 ```
-
-The results are in `build/`, never committed. Run `tools/decomp.py siblings` again after a
-pull, `twinmap` when you update `ref/saga-pc`.
 
 In a git worktree the exe, the toolchain and the submodules are missing.
-`tools/lb.py` finds the main checkout's by itself; for the other tools:
+Fetch the tools first; `tools/lb.py` then finds the main checkout's exe and
+toolchain by itself. For the other tools:
 
 ```
+git submodule update --init tools/decomp-tools
 main=/path/to/the/main/checkout
 export EXE=$main/orig/LEGOBatman.exe LB1_TOOLCHAIN=$main/toolchain SAGA_PC=$main/ref/saga-pc
 nix develop
@@ -46,23 +43,15 @@ starts `nix develop` itself if it has to.
 
 1. `row`. If its last line names more pages, fetch them all in one response.
    Then one response with every other lookup you need.
-2. Write the function, in address order in the file. The twin decides how:
-   - ratio 0.85 or more: port its body. Statement order is nearly the same;
-     struct offsets, constants and extra parameters differ, and `row` lists
-     those spots. Such functions close about nine times in ten.
-   - 0.7 to 0.85: use its structure only.
-   - lower: check that it is the same function before you trust it.
-   - `NOT exact in their game either`: some spelling in the twin is wrong too.
-3. Edit and run `why` in the same response. One hypothesis per round. Keep the
+2. Edit and run `why` in the same response. One hypothesis per round. Keep the
    change if the distance falls, or if it stays and the score rises; put back a
    change that raises the distance, whatever the score did. From the second round
    `why` says first which spots are gone, new or changed, and marks them `!`.
    Spots that are one register rename or one stack slot shift share a line. It
    checks call targets and globals only when both sides have the same number of
    instructions.
-4. `why` says `STOP` when the rounds no longer help: put the change back, write
-   a note of at most three tagged lines, move on. Rows worked on past that point
-   cost half of one run and almost none closed.
+3. `why` says `STOP` when the rounds no longer help: put the change back and try
+   another way to make it.
 
 ### what to fix first
 
@@ -81,7 +70,7 @@ does not see them.
 
 ## almost there
 
-For a stub above about 85%, where only registers, slots or order are left:
+For a function where only registers, slots or order are left:
 
 - `tools/lb.py puzzle 0x...`: our body, its spots, wrong targets, and matched
   functions that have the original's instructions at each spot, with the
@@ -92,18 +81,11 @@ For a stub above about 85%, where only registers, slots or order are left:
   combination of them, mostly in one compile. Put ten ideas in one call, not
   one idea in ten. `--show N` prints row N's differing instructions. Five
   calls without a gain: stop.
-- `tools/decomp.py statics src/FILE`: tries the file's `extern` globals as defined
-  here or `static`. VC8 orders loads and stores by that. `EXACT` with nothing
-  lost is a match.
 - `tools/mac.py 0x...`: the Mac twin's names, source file and disassembly.
   Reading it closed DoInput (80.1), RenderPointer (49.3) and DebrisDraw; where
   the two differ, the PC exe decides. The find is from discussion #526.
-- `tools/decomp.py permute 0x...`: run it unattended, after you are done.
-  `tools/decomp.py permute --all` sweeps every stub with edits that have closed a
-  function before (0x5193a0 went from 49.3 to 81.7). Most of the first sweep's
-  higher scores (0x521f00, 0x6137b0, 0x5935e0, 0x5394c0, 0x42ad10) were refused
-  because they changed behaviour or store order: check every gain against the
-  disassembly.
+- `tools/decomp.py permute 0x...`: run it unattended. It can change behaviour or
+  store order: check every gain against the disassembly.
 
 Then the page in `tools/decomp-tools/notes/` for the kind of diff
 ([index](https://github.com/opensagadev/decomp-tools/blob/main/notes/README.md)),
@@ -130,40 +112,28 @@ is in another file:
 Nothing is left to match. The work is the cleanup in
 [#35](https://github.com/opensagadev/lb1/issues/35), [#55](https://github.com/opensagadev/lb1/issues/55),
 [#12](https://github.com/opensagadev/lb1/issues/12) and [#468](https://github.com/opensagadev/lb1/issues/468);
-`tools/decomp.py protos` lists the functions with more than one prototype. Should a
-function be a stub again, `make next` lists it and `tools/decomp.py permute --batch
---minutes 1` searches every stub at 95% or more by itself.
+`tools/decomp.py protos` lists the functions with more than one prototype.
 
 ## several agents at once
 
-What worked in rounds of 150 to 400 functions:
+What worked in the matching rounds:
 
 - One owner per source file. Two agents in one file undo each other and break
-  each other's builds. Give all of a file's functions to one agent, or to
+  each other's builds. Give all of a file's work to one agent, or to
   several one after the other.
 - Their own worktree, away from the one you commit from.
-- Small functions in batches of up to eight, 500 B in all. One agent per
-  function above about 800 B. Context grows with every function, so a
-  fresh agent is cheaper than a long one.
-- Smallest first within a batch: the agent learns the file's types on those.
-- Give each agent this page, its addresses and its files. Nothing else to edit:
-  no headers, no `tools/`.
+- Context grows with every task, so a fresh agent is cheaper than a long one.
+- Give each agent this page and its files.
 - Check each batch yourself (`tools/lb.py end`), commit it when it is done, and
-  put all batches of a round in one PR. Leave out functions that are in someone
-  else's open PR.
+  put all batches of a round in one PR. Leave out what is in someone else's open
+  PR.
 - Read the diff before committing: revert what was added only to steer the
   compiler (a stand-in that does not do what the real callee does, sink
   globals, fake `volatile`).
 - Start with a few batches, and read what got in their way before you start the
   rest. Ask each agent for that. Most tools on this page came out of it.
-- A smaller model is enough where there is a good twin.
 - No subagents? The same works one file at a time, a fresh session for each.
 - Looping by itself? Stop after a round that changes nothing.
-
-What the last rounds cost, at list prices with that smaller model: 0.85 twins
-under 200 B, 124 of 124 matched for about $0.04 each; unwritten functions
-of up to 3 KB, 129 of 150 for $0.20 each. The round before retried old stubs
-and cost over $2.50 a match.
 
 A habit that closed functions in two places belongs in the shared notes of
 [decomp-tools](https://github.com/opensagadev/decomp-tools), with an address that proves it.

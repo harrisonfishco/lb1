@@ -154,11 +154,11 @@ one, in a PR that shows both of these:
 - instructions or an order VC8 never generates from C, intrinsics included;
   a low score or many failed tries prove nothing
 - source for it that isn't the disassembly typed over (`CpuDetectFeatures` is
-  in saga-pc). Without that it stays a stub: disassembly doesn't go in the repo
+  in saga-pc). Without that it doesn't merge: disassembly doesn't go in the repo
 
 ## what it publishes
 
-About 17,000 entries, 2.4 MB, plus 23,000 constant hashes, 0.6 MB. The
+About 17,000 entries, 2.4 MB, plus 26,600 constant hashes, 0.7 MB. The
 brute-force figures were measured on 2026-12-13:
 
 - **in the clear:** function addresses and lengths, call targets, every

@@ -127,7 +127,7 @@ What pins the inputs that are not in the repo:
   committed. A dump that lacks a function `functions.tsv` lists and `src/`
   has comes from an older project: `make refresh` refuses it.
 
-Three of them fall behind as `src/` moves. None can make a wrong match pass;
+Some of them fall behind as `src/` moves. None can make a wrong match pass;
 they feed the site and `make next`:
 
 - `sizes.tsv` has the exact size of every matched function Ghidra sized
@@ -138,9 +138,6 @@ they feed the site and `make next`:
   refresh. That can be short of the real size (a switch's jump table) and is
   never over it. After `make refresh` the matched bytes of `make progress`
   equal `tools/match.py`'s to the byte.
-- `fuzzy.tsv` keeps each stub's score with the sha1 of its file. When the
-  file changes, the site still shows the score, marked as older.
-  `tools/progress.py` prints how many are current, older and never scored.
 `make refresh` followed by an empty `git status` means nothing was stale.
 
 ## the audit
@@ -209,7 +206,7 @@ already has its `exe` status.
 |---|---|---|
 | a shared header or struct layout | nothing extra: every file that includes it is recompiled | the hook and CI print `DIFF` for each function that no longer matches; fix it or put the function back |
 | a function moves to another file | move it, `make symbols` | `make check`: `LAYOUT` if the file's functions now interleave with another file's |
-| a real name turns up | rename it in `src/`, `make symbols`; for a function nobody has written yet, add it to `confirmed.txt` | the hook warns when `src/` contradicts `confirmed.txt` |
+| a real name turns up | rename it in `src/`, `make symbols` | the hook warns when `src/` contradicts `confirmed.txt` |
 | a function Ghidra missed | write it, `make symbols SET="0x... name"`. If `make check` says `no manifest entry`, add the address to `starts.txt`; the maintainer runs `make refresh` | `make check` fails until the manifest has it |
 | a function becomes matched | delete its `brain/fn/` note, or add `[confirmed] matched` to it | `make check`: `LINT` naming the note |
 | the Ghidra analysis is redone | `make refresh` | the diffs of `functions.tsv` and `manifest.tsv` show every function whose bounds moved, and `make check` judges all of `src/` against the new manifest |
