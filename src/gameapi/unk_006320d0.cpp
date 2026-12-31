@@ -64,43 +64,6 @@ struct EntryList00632630 {
 
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
-struct FUN_00632110_sys {
-  char *forces;
-  short count;
-  short pad6;
-};
-
-struct FUN_00632110_ctx {
-  char pad0[0x104];
-  char buffer_ptr[4];
-  char buf108[4];
-  char pad10c[0x20];
-  char *info;
-  char pad130[0x515c];
-  FUN_00632110_sys *sys;
-};
-
-void FUN_00632110(FUN_00632110_ctx *w) {
-  w->sys = 0;
-  if ((u8)w->info[0x11b] > 0) {
-    w->sys = (FUN_00632110_sys *)GameBufferAlloc((variptr_u *)w->buffer_ptr,
-                                                 (variptr_u *)w->buf108, 8);
-    w->sys->pad6 = 0;
-    w->sys->count = (u8)w->info[0x11b];
-    w->sys->forces =
-        (char *)GameBufferAlloc((variptr_u *)w->buffer_ptr,
-                                (variptr_u *)w->buf108, w->sys->count * 0xa84);
-    for (i32 i = 0; i < w->sys->count; i++) {
-      *(i32 *)(w->sys->forces + i * 0xa84 + 0xa64) = -1;
-      *(i32 *)(w->sys->forces + i * 0xa84 + 0xa68) = -1;
-      *(i32 *)(w->sys->forces + i * 0xa84 + 0xa6c) = -1;
-      *(i32 *)(w->sys->forces + i * 0xa84 + 0xa64) = -1;
-      *(i32 *)(w->sys->forces + i * 0xa84 + 0xa68) = -1;
-      *(i32 *)(w->sys->forces + i * 0xa84 + 0xa6c) = -1;
-    }
-  }
-}
-
 struct Entry006323a0 {
   char pad0[0xa60];
   u32 a;
@@ -115,6 +78,34 @@ struct List006323a0 {
   char pad4[2];
   i16 count;
 };
+
+struct FUN_00632110_sys {
+  char *forces;
+  short count;
+  short pad6;
+};
+
+void FUN_00632110(WORLDINFO_s *w) {
+  w->rail_sys = 0;
+  if ((u8) * (char *)((char *)w->current_level + 0x11b) > 0) {
+    w->rail_sys =
+        (List006323a0 *)GameBufferAlloc(&w->buffer_ptr, &w->buffer_end, 8);
+    w->rail_sys->count = 0;
+    *(short *)((char *)w->rail_sys + 0x4) =
+        (u8) * (char *)((char *)w->current_level + 0x11b);
+    w->rail_sys->entries = (Entry006323a0 *)GameBufferAlloc(
+        &w->buffer_ptr, &w->buffer_end,
+        *(short *)((char *)w->rail_sys + 0x4) * 0xa84);
+    for (i32 i = 0; i < *(short *)((char *)w->rail_sys + 0x4); i++) {
+      *(i32 *)&w->rail_sys->entries[i].b = -1;
+      *(i32 *)&w->rail_sys->entries[i].c = -1;
+      *(i32 *)&w->rail_sys->entries[i].d = -1;
+      *(i32 *)&w->rail_sys->entries[i].b = -1;
+      *(i32 *)&w->rail_sys->entries[i].c = -1;
+      *(i32 *)&w->rail_sys->entries[i].d = -1;
+    }
+  }
+}
 
 struct RailSys00632230 {
   char *entries;

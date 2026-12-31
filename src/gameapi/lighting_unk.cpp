@@ -568,7 +568,7 @@ struct Unk2ec {
 void FUN_0063e330(void *c, f32 f, void *a, RTL_DATA *buf) {
   Unk2ec local;
   if (buf == NULL) {
-    buf = (RTL_DATA *)(&local);
+    buf = (RTL_DATA *)&local;
   }
   memset(buf, 0, 0x2ec);
   rtlResetEx(buf, 1);
@@ -1243,10 +1243,6 @@ struct Unk_0063fc80Set {
   char ids[4];
   i32 count;
 };
-struct Unk_0063fc80Owner {
-  char pad0[0x2b00];
-  Unk_0063fc80Set *set;
-};
 struct Unk_0063fc80Src {
   char pad0[0x18];
   Unk_0063fc20Vec a;
@@ -1257,30 +1253,23 @@ struct Unk_0063fc80Src {
 
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
-struct Unk_0063fc50Obj {
-  char pad0[0x104];
-  variptr_u buf;     // 0x104
-  variptr_u buf_end; // 0x108
-  char pad1[0x2b00 - 0x10c];
-  void *set; // 0x2b00
-};
-
-void Unk_0063fc50(Unk_0063fc50Obj *o) {
-  o->set = GameBufferAlloc(&o->buf, &o->buf_end, 0x6c);
+void Unk_0063fc50(WORLDINFO_s *o) {
+  o->lighting_set =
+      (Unk_0063fc80Set *)GameBufferAlloc(&o->buffer_ptr, &o->buffer_end, 0x6c);
 }
 
-void FUN_0063fc80(Unk_0063fc80Owner *o, Unk_0063fc80Src *s, i32 id) {
-  if (o->set) {
-    for (i32 i = 0; i < o->set->count; i++) {
-      if (o->set->ids[i] == id) {
+void FUN_0063fc80(WORLDINFO_s *o, Unk_0063fc80Src *s, i32 id) {
+  if (o->lighting_set) {
+    for (i32 i = 0; i < o->lighting_set->count; i++) {
+      if (o->lighting_set->ids[i] == id) {
         return;
       }
     }
-    o->set->ids[o->set->count] = (char)id;
-    o->set->v[o->set->count] = s->a;
-    o->set->v[o->set->count + 4] = s->b;
-    o->set->flags[o->set->count] = s->f59 & 1;
-    o->set->count++;
+    o->lighting_set->ids[o->lighting_set->count] = (char)id;
+    o->lighting_set->v[o->lighting_set->count] = s->a;
+    o->lighting_set->v[o->lighting_set->count + 4] = s->b;
+    o->lighting_set->flags[o->lighting_set->count] = s->f59 & 1;
+    o->lighting_set->count++;
   }
 }
 
@@ -1288,18 +1277,14 @@ struct Unk63fd30Data {
   char pad0[0x68];
   i32 count;
 };
-struct Unk63fd30Owner {
-  char pad0[0x2b00];
-  char *data;
-};
 
-void FUN_0063fd30(Unk63fd30Owner *owner) {
-  if (owner->data != 0) {
+void FUN_0063fd30(WORLDINFO_s *owner) {
+  if (owner->lighting_set != 0) {
     i32 i;
-    for (i = 0; i < ((Unk63fd30Data *)owner->data)->count; i++) {
+    for (i = 0; i < owner->lighting_set->count; i++) {
       char *light = 0;
-      if (owner->data[i + 0x64] != 0) {
-        i32 id = owner->data[i + 0x64];
+      if (owner->lighting_set->ids[i] != 0) {
+        i32 id = owner->lighting_set->ids[i];
         char *entries = (char *)WorldInfo_CurrentlyActive()->rtl_set;
         i32 idx =
             rtlFindByUserId((char *)WorldInfo_CurrentlyActive()->rtl_set, id);
@@ -1307,9 +1292,10 @@ void FUN_0063fd30(Unk63fd30Owner *owner) {
           light = entries + idx * 0x8c + 4;
           if (light != 0) {
             *(nuvec_s *)(light + 0x24) =
-                *(nuvec_s *)(owner->data + i * 12 + 0x30);
-            *(nuvec_s *)(light + 0x18) = *(nuvec_s *)(owner->data + i * 12);
-            if (owner->data[i + 0x60] != 0) {
+                *(nuvec_s *)&owner->lighting_set->v[i + 4].x;
+            *(nuvec_s *)(light + 0x18) =
+                *(nuvec_s *)&owner->lighting_set->v[i].x;
+            if (owner->lighting_set->flags[i] != 0) {
               light[0x59] |= 1;
             } else {
               light[0x59] &= ~1;
@@ -1318,7 +1304,7 @@ void FUN_0063fd30(Unk63fd30Owner *owner) {
         }
       }
     }
-    memset(owner->data, 0, 0x6c);
+    memset((char *)owner->lighting_set, 0, 0x6c);
   }
 }
 void FUN_0058e6f0(struct RtlUpdView *view, f32 v);

@@ -23,7 +23,6 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numath.h"
-#include "../nu2api/numath/numath_types.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nurand.h"
@@ -503,8 +502,7 @@ void Hub_StartLevelEntry(char *level) {
     *(i16 *)((char *)g_unk009c971c + 0xf4) =
         *(i16 *)((*(char **)&NewLData) + 0x62);
     (*(char **)&NewLData) = 0;
-    ((NEWCUTSCENE4FN)NewCutScene)(g_unk009c971c,
-                                  *(void **)((char *)WORLD + 0x2af0), 0, 0);
+    ((NEWCUTSCENE4FN)NewCutScene)(g_unk009c971c, WORLD->cutscene_sys, 0, 0);
     if (g_unk0099e384 != 0) {
       do {
         BackupMenu();
@@ -5744,7 +5742,7 @@ static void HubUpdateSelectMode(void) {
   case 4:
     g_unk009c9184 += FRAMETIME;
     if (g_unk009c9184 >= g_unk009c909c) {
-      (*(char **)&NewLData) = *(char **)((char *)WORLD + 0x12c);
+      (*(char **)&NewLData) = (char *)WORLD->current_level;
       g_unk009686d4 = g_unk009c90b8;
       if (g_unk009c90b8 == 3) {
         Game_->b7bd9 = 1;

@@ -147,28 +147,19 @@ struct Item006704c0 {
   i32 count;
   char pad18[0x30 - 0x18];
 };
-struct World006704c0 {
-  char pad0[0x2b0c];
-  void *gizmo_sys;
-  char pad2b10[0x5260 - 0x2b10];
-  Item006704c0 *items;
-  char pad5264[4];
-  i32 item_count;
-};
 GIZMO *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
 
-i32 GizMiniCut_UsingSpecial(GIZMO **out, World006704c0 *world, i32 max,
+i32 GizMiniCut_UsingSpecial(GIZMO **out, WORLDINFO_s *world, i32 max,
                             char *name) {
   i32 found = 0;
   i32 i, j;
   if (world == NULL)
     return 0;
-  for (i = 0; i < world->item_count; i++) {
-    Item006704c0 *item = &world->items[i];
+  for (i = 0; i < world->minicut_count; i++) {
+    Item006704c0 *item = &*(Item006704c0 *)world->minicuts[i].name;
     for (j = 0; j < item->count; j++) {
       if (NuStrICmp(item->names + j * 0x44, name) == 0) {
-        out[found] =
-            GizmoFindByName((GIZMOSYS_s *)world->gizmo_sys, -1, (char *)item);
+        out[found] = GizmoFindByName(world->gizmo_sys, -1, (char *)item);
         found++;
         if (found >= max)
           return -1;
@@ -314,7 +305,7 @@ void GizMiniCut_ResetAll(void *world_ptr, void *a, void *b) {
 }
 
 i32 GizMiniCut_Load(void *world, void *unused);
-void MiniCut_UpdateStates(struct MiniCutWorld *world);
+void MiniCut_UpdateStates(struct WORLDINFO_s *world);
 void GizMiniCut_Activate(GIZMO *gizmo, i32 active);
 i32 GizMiniCut_ActivateRev(GIZMO *gizmo, i32 value, i32 query);
 
@@ -324,19 +315,13 @@ struct MiniCutEntry {
   u8 state;
   char pad19[0x17];
 };
-struct MiniCutWorld {
-  char pad0[0x5260];
-  MiniCutEntry *entries;
-  char pad5264[4];
-  i32 count;
-};
 
-void MiniCut_UpdateStates(MiniCutWorld *world) {
-  MiniCutEntry *e = world->entries;
+void MiniCut_UpdateStates(WORLDINFO_s *world) {
+  MiniCutEntry *e = (MiniCutEntry *)world->minicuts;
   if (e == 0) {
     return;
   }
-  for (i32 i = 0; i < world->count; i++, e++) {
+  for (i32 i = 0; i < world->minicut_count; i++, e++) {
     switch (e->state) {
     // The empty loops keep cases 0 and 4 distinct until after the switch is
     // lowered to a jump table.

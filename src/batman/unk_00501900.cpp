@@ -246,12 +246,12 @@ i32 Action_JokerCopter_CathC(void *sys, Unk00501c60State *s,
     return 1;
   }
   Unk00501c60Chr *c = obj->data->chr;
-  Unk00501c60Chr *cb = c;
+  GameObject_s *cb = (GameObject_s *)c;
   if (init != 0) {
     g_unk009ce790 = g_unk00945394[0];
     g_unk009ce790.y = g_unk009ce790.y - g_unk009453c4;
-    *(u32 *)((u8 *)cb + 0x1414) |= 0x100;
-    *(u32 *)((u8 *)cb + 0x1fc) |= 0x20;
+    cb->flags1414 |= 0x100;
+    cb->flags1fc |= 0x20;
   }
   s->t70 = s->t70 + FRAMETIME;
   t = s->t74 + FRAMETIME;
@@ -275,13 +275,13 @@ i32 Action_JokerCopter_CathC(void *sys, Unk00501c60State *s,
         s->flip = (s->flip == 0);
       }
       if (g_unk009453e8 != 0) {
-        i8 *p = (i8 *)((u8 *)cb + 0x15c7);
+        i8 *p = &cb->current_hp;
         i32 v = *p;
         if (v % g_unk009453e8 != 0) {
           *p = (i8)((v / g_unk009453e8 + 1) * g_unk009453e8);
         }
       }
-      g_unk009ce78c = *(i8 *)((u8 *)cb + 0x15c7);
+      g_unk009ce78c = cb->current_hp;
     }
     break;
   case 2:
@@ -296,13 +296,13 @@ i32 Action_JokerCopter_CathC(void *sys, Unk00501c60State *s,
     }
     flagB = 0;
     if (g_unk009453e8 != 0) {
-      if (*(i8 *)((u8 *)cb + 0x15c7) <= g_unk009ce78c - g_unk009453e8) {
+      if (cb->current_hp <= g_unk009ce78c - g_unk009453e8) {
         s->t70 = 0.0f;
         s->t74 = 0.0f;
         s->state = 5;
         GameCam_NewShake(GameCam, 1.0f, 0.0f, 1.0f);
       }
-    } else if (*(i8 *)((u8 *)cb + 0x15c7) < g_unk009ce78c) {
+    } else if (cb->current_hp < g_unk009ce78c) {
       s->t70 = 0.0f;
       s->t74 = 0.0f;
       s->state = 5;
@@ -353,10 +353,8 @@ i32 Action_JokerCopter_CathC(void *sys, Unk00501c60State *s,
     }
     yaw2 = (u16)(t * -8192.0);
   }
-  *(u16 *)((u8 *)cb + 0x244) =
-      SeekRot(*(u16 *)((u8 *)cb + 0x244), yaw1, g_unk009453cc);
-  *(u16 *)((u8 *)cb + 0x248) =
-      SeekRot(*(u16 *)((u8 *)cb + 0x248), yaw2, g_unk009453d0);
+  cb->pitch_angle = SeekRot(cb->pitch_angle, yaw1, g_unk009453cc);
+  cb->roll_angle = SeekRot(cb->roll_angle, yaw2, g_unk009453d0);
   if (tgt != 0) {
     if (s->state == 3) {
       t = s->t74 * 0.5;
@@ -379,30 +377,29 @@ i32 Action_JokerCopter_CathC(void *sys, Unk00501c60State *s,
   }
   c->pos5c = g_unk009ce790;
   if (flagB != 0) {
-    *(u32 *)((u8 *)cb + 0x1410) |= 0x4000000;
-    *(u32 *)((u8 *)cb + 0x1414) &= 0xfdffffff;
-    *(u32 *)((u8 *)cb + 0x142c) = 0;
+    cb->flags1410 |= 0x4000000;
+    cb->flags1414 &= 0xfdffffff;
+    cb->invulnerable_except = 0;
   } else {
-    *(u32 *)((u8 *)cb + 0x1410) &= 0xfbffffff;
-    *(u32 *)((u8 *)cb + 0x1414) |= 0x2000000;
+    cb->flags1410 &= 0xfbffffff;
+    cb->flags1414 |= 0x2000000;
   }
   if (flagD != 0) {
-    *(u32 *)((u8 *)cb + 0x1588) |= 0x10;
+    cb->u1588 |= 0x10;
   } else {
-    *(u32 *)((u8 *)cb + 0x1588) &= 0xffffffef;
+    cb->u1588 &= 0xffffffef;
   }
-  if (*(u8 *)((u8 *)cb + 0x1310) & 0x20) {
-    if (flagD != 0 || *(f32 *)((u8 *)cb + 0x154c) > 0.0f ||
-        (*(u8 *)((u8 *)cb + 0x140c) & 1) != 0) {
-      u8 *an = (u8 *)cb->anim50;
+  if (cb->b1310 & 0x20) {
+    if (flagD != 0 || cb->flicker_time > 0.0f || (cb->flags140c & 1) != 0) {
+      CHARACTERMODEL_s *an = cb->p50;
       i32 i1 = g_unk009454d4;
-      if (*(i32 *)(an + i1 * 4 + 0x14) != 0 &&
-          *(i32 *)(an + g_unk009454d8 * 4 + 0x14) != 0) {
-        t = NuVecDist((nuvec_s *)((u8 *)cb + 0xbc8 + (g_unk009454d8 << 6)),
-                      (nuvec_s *)((u8 *)cb + 0xbc8 + (i1 << 6)), &dv) *
+      if (an->points_of_interest[i1] != 0 &&
+          an->points_of_interest[g_unk009454d8] != 0) {
+        t = NuVecDist((nuvec_s *)&cb->locator_matrices[g_unk009454d8].m30,
+                      (nuvec_s *)&cb->locator_matrices[i1].m30, &dv) *
             0.5;
         NuLgtLaser(lightning_type, g_unk009454c4, g_unk009454c8, g_unk009454cc,
-                   (nuvec_s *)((u8 *)cb + 0xbc8 + (i1 << 6)), &dv, (u32)-1,
+                   (nuvec_s *)&cb->locator_matrices[i1].m30, &dv, (u32)-1,
                    g_unk009454d0, t);
       }
     }
@@ -415,13 +412,13 @@ i32 Action_JokerCopter_CathC(void *sys, Unk00501c60State *s,
   t = g_unk009453dc * FRAMETIME;
   s->pos78.z = SeekLinearF(s->pos78.z, pv->z, t);
   AIAntinodeCreateSingleFrame(&s->pos78, 0.5f);
-  (*(nuvec_s *)((u8 *)cb + 0x1b4)) = c->pos5c;
-  (*(nuvec_s *)((u8 *)cb + 0x1608)) = c->pos5c;
+  cb->last_safe_position = c->pos5c;
+  cb->saved_position = c->pos5c;
   if (flagC != 0) {
-    Unk00501c60Link *lk = *(Unk00501c60Link **)((u8 *)cb + 0x112c);
+    Unk00501c60Link *lk = (Unk00501c60Link *)cb->p112c;
     lk->flags8 |= g_unk0095f72c;
-    (*(nuvec_s *)((u8 *)cb + 0x1108)) = s->pos78;
-    *(u32 *)((u8 *)cb + 0x130c) |= 0x1000;
+    cb->attack_target_position = s->pos78;
+    cb->flags130c |= 0x1000;
   }
   return 0;
 }

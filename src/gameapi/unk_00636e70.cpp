@@ -1,6 +1,7 @@
 // gameapi/unk_00636e70.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
@@ -61,10 +62,6 @@ struct Unk636f40Aux {
   char pad0[0x30];
   bugThing bugs;
 };
-struct Unk636f40World {
-  char pad0[0x5290];
-  Unk636f40Aux *aux;
-};
 struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 struct sGizFlockAntinode *GizFlock_AddDynamicAntinodeSphere(WORLDINFO_s *world,
@@ -83,11 +80,11 @@ void FUN_00636f40(f32 *pos, f32 r) {
       g_unk00acde90 = i + 1;
       g_unk00acda50[i].r2 = r2;
     }
-    Unk636f40World *w = (Unk636f40World *)WorldInfo_CurrentlyActive();
+    WORLDINFO_s *w = WorldInfo_CurrentlyActive();
     if (w != 0) {
-      GizFlock_AddDynamicAntinodeSphere((WORLDINFO_s *)w, (nuvec_s *)pos, r);
+      GizFlock_AddDynamicAntinodeSphere(w, (nuvec_s *)pos, r);
     }
-    Unk636f40Aux *a = w->aux;
+    Unk636f40Aux *a = w->bug_pit_sys;
     if (a != 0) {
       Unk636f40V3 t = *(Unk636f40V3 *)pos;
       nuvec_s f;

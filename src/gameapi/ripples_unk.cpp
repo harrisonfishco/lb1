@@ -13,19 +13,11 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "emptystring_unk.h"
+#include "rippleeffect_unk.h"
 #include "timer_unk.h"
 #include "vtxtc1_unk.h"
 #include <stddef.h>
 
-struct RIPPLEEFFECT_s {
-  u8 start_color[4];       // 0x00
-  u8 end_color[4];         // 0x04
-  f32 lifetime;            // 0x08
-  f32 initial_size;        // 0x0c
-  f32 end_size;            // 0x10
-  char texture_name[0x10]; // 0x14
-  void *material;          // 0x24
-};
 void RE_texture_name(NUFPAR *parser);
 extern i32 g_unk00967214;
 void RE_effect_type(NUFPAR *parser);
@@ -103,17 +95,17 @@ void RE_texture_name(NUFPAR *parser) {
 }
 
 void RE_start_colour(NUFPAR *parser) {
-  RE_rippleeffect->start_color[0] = NuFParGetInt(parser);
-  RE_rippleeffect->start_color[1] = NuFParGetInt(parser);
-  RE_rippleeffect->start_color[2] = NuFParGetInt(parser);
-  RE_rippleeffect->start_color[3] = NuFParGetInt(parser);
+  RE_rippleeffect->start_color.rgba[0] = NuFParGetInt(parser);
+  RE_rippleeffect->start_color.rgba[1] = NuFParGetInt(parser);
+  RE_rippleeffect->start_color.rgba[2] = NuFParGetInt(parser);
+  RE_rippleeffect->start_color.rgba[3] = NuFParGetInt(parser);
 }
 
 void RE_end_colour(NUFPAR *parser) {
-  RE_rippleeffect->end_color[0] = NuFParGetInt(parser);
-  RE_rippleeffect->end_color[1] = NuFParGetInt(parser);
-  RE_rippleeffect->end_color[2] = NuFParGetInt(parser);
-  RE_rippleeffect->end_color[3] = NuFParGetInt(parser);
+  RE_rippleeffect->end_color.rgba[0] = NuFParGetInt(parser);
+  RE_rippleeffect->end_color.rgba[1] = NuFParGetInt(parser);
+  RE_rippleeffect->end_color.rgba[2] = NuFParGetInt(parser);
+  RE_rippleeffect->end_color.rgba[3] = NuFParGetInt(parser);
 }
 
 f32 NuFParGetFloat(NUFPAR *parser);
@@ -164,14 +156,14 @@ void RippleEffects_Configure(WORLDINFO_s *world, char *config) {
       effect->initial_size = 0.0f;
       effect->texture_name[0] = 0;
       effect->end_size = 1.0f;
-      effect->start_color[0] = 0x40;
-      effect->start_color[1] = 0x40;
-      effect->start_color[2] = 0x40;
-      effect->start_color[3] = 0xff;
-      effect->end_color[0] = 0;
-      effect->end_color[1] = 0;
-      effect->end_color[2] = 0;
-      effect->end_color[3] = 0;
+      effect->start_color.rgba[0] = 0x40;
+      effect->start_color.rgba[1] = 0x40;
+      effect->start_color.rgba[2] = 0x40;
+      effect->start_color.rgba[3] = 0xff;
+      effect->end_color.rgba[0] = 0;
+      effect->end_color.rgba[1] = 0;
+      effect->end_color.rgba[2] = 0;
+      effect->end_color.rgba[3] = 0;
       effect->material = 0;
     }
   }
@@ -363,8 +355,9 @@ static __forceinline RIPPLE_NODE *RippleTakeNode(RIPPLE_SET *set) {
 }
 
 void AddRipple(RIPPLE_SET *set, NUMTX *matrix, f32 size, f32 growth,
-               f32 lifetime, f32 delay, u32 start_color, u32 end_color,
-               i32 flags, void *material, NUVEC *velocity) {
+               f32 lifetime, f32 delay, RIPPLECOLOR start_color,
+               RIPPLECOLOR end_color, i32 flags, void *material,
+               NUVEC *velocity) {
   if (material == NULL) {
     return;
   }
@@ -384,9 +377,9 @@ void AddRipple(RIPPLE_SET *set, NUMTX *matrix, f32 size, f32 growth,
   node->lifetime = lifetime;
   node->delay = delay;
   node->flags = flags;
-  *(u32 *)node->rgba = start_color;
-  *(u32 *)node->start_rgba = start_color;
-  *(u32 *)node->end_rgba = end_color;
+  *(u32 *)node->rgba = start_color.value;
+  *(u32 *)node->start_rgba = start_color.value;
+  *(u32 *)node->end_rgba = end_color.value;
   if (velocity != NULL) {
     *(NUVEC *)&node->vx = *velocity;
   } else {

@@ -16,6 +16,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec4.h"
+#include "addpart_unk.h"
 #include "anim_unk.h"
 #include "apichar_unk.h"
 #include "charactermodel_unk.h"
@@ -864,20 +865,18 @@ void Customiser_ClearFlags_00610c80(i32 keep) {
   }
 }
 
-struct Ent00610ce0 {
-  i32 v;
-  char padA[0x10];
-  i32 w;
-  char padB[12];
-};
-struct World00610ce0 {
-  char pad0[0x5294];
-  Ent00610ce0 *tbl[1];
-};
 extern WORLDINFO_s *WORLD;
 
+// What the customiser loads for one choice of a category.
+struct Res006111a0 {
+  nugscn_s *scene; // 0x00
+  i32 special[4];  // 0x04
+  i32 tex;         // 0x14
+  i32 pad18[3];
+};
+
 i32 Customiser_Lookup_00610ce0(i32 a, i32 b) {
-  if (((World00610ce0 *)WORLD)->tbl[b] == NULL)
+  if (WORLD->customiser_resources[b] == NULL)
     return 0;
   if ((g_unk00acacf4 == 0) & 2)
     return 0;
@@ -888,15 +887,15 @@ i32 Customiser_Lookup_00610ce0(i32 a, i32 b) {
     r = 1;
   else if (r < 0)
     return 0;
-  Ent00610ce0 *e = (((World00610ce0 *)WORLD)->tbl[b]
-                        ? &((World00610ce0 *)WORLD)
-                               ->tbl[b][((u16 *)g_unk009c59d0)[r * 30 + b]]
-                        : NULL);
-  return e->v;
+  Res006111a0 *e =
+      (WORLD->customiser_resources[b]
+           ? &WORLD->customiser_resources[b][((u16 *)g_unk009c59d0)[r * 30 + b]]
+           : NULL);
+  return (i32)e->scene;
 }
 
 i32 Customiser_Lookup_00610d60(i32 a, i32 b) {
-  if (((World00610ce0 *)WORLD)->tbl[b] == NULL)
+  if (WORLD->customiser_resources[b] == NULL)
     return 0;
   if ((g_unk00acacf4 == 0) & 2)
     return 0;
@@ -907,11 +906,11 @@ i32 Customiser_Lookup_00610d60(i32 a, i32 b) {
     r = 1;
   else if (r < 0)
     return 0;
-  Ent00610ce0 *e = (((World00610ce0 *)WORLD)->tbl[b]
-                        ? &((World00610ce0 *)WORLD)
-                               ->tbl[b][((u16 *)g_unk009c59d0)[r * 30 + b]]
-                        : NULL);
-  return e->w;
+  Res006111a0 *e =
+      (WORLD->customiser_resources[b]
+           ? &WORLD->customiser_resources[b][((u16 *)g_unk009c59d0)[r * 30 + b]]
+           : NULL);
+  return e->tex;
 }
 struct CustSlotMtl611070 {
   char pad0[0x74];
@@ -1096,21 +1095,6 @@ struct Cust006111a0 {
   Piece006111a0 *sets[11];
   i32 counts[11];
 };
-struct Res006111a0 {
-  void *scene;
-  i32 special[4];
-  i32 tex;
-  i32 pad18[3];
-};
-struct World006111a0 {
-  char pad0[0x104];
-  variptr_u buf;
-  variptr_u buf_end;
-  char pad10c[0x5294 - 0x10c];
-  Res006111a0 *res[11];
-  void *shared[11];
-  void *pack;
-};
 struct Mtl006111a0 {
   char pad0[0x40];
   u32 flags;
@@ -1150,12 +1134,12 @@ void Customiser::LoadAll(WORLDINFO_s *world_in) {
   i32 cat;
   i32 piece;
   if (CustomiserMenu::g_obj00acad30.chars == NULL || g_unk009c5874 != 0 ||
-      g_unk00963508 <= -1 || ((World006111a0 *)world_in) == NULL ||
+      g_unk00963508 <= -1 || world_in == NULL ||
       world_in->camera_splines == NULL ||
       ((i32 *)world_in->camera_splines)[g_unk00963508] == 0) {
     return;
   }
-  g_unk00acacf0 = (i32)((World006111a0 *)world_in);
+  g_unk00acacf0 = (i32)world_in;
   world_in->buffer_ptr.addr = (world_in->buffer_ptr.addr + 3) & ~3u;
   for (cat = 0; cat < 11; cat++) {
     if (((Cust006111a0 *)CustomiserMenu::g_obj00acad30.chars)->counts[cat] >
@@ -1163,25 +1147,25 @@ void Customiser::LoadAll(WORLDINFO_s *world_in) {
         ((Cust006111a0 *)CustomiserMenu::g_obj00acad30.chars)
                 ->cats[cat]
                 ->name != NULL) {
-      ((World006111a0 *)world_in)->res[cat] =
+      world_in->customiser_resources[cat] =
           (Res006111a0 *)world_in->buffer_ptr.void_ptr;
       size =
           ((Cust006111a0 *)CustomiserMenu::g_obj00acad30.chars)->counts[cat] *
           sizeof(Res006111a0);
-      memset(((World006111a0 *)world_in)->res[cat], 0, size);
+      memset(world_in->customiser_resources[cat], 0, size);
       world_in->buffer_ptr.addr += size;
     } else {
-      ((World006111a0 *)world_in)->res[cat] = NULL;
+      world_in->customiser_resources[cat] = NULL;
     }
   }
   (*(u8 **)&g_obj00acad30) = (u8 *)((world_in->buffer_ptr.addr + 3) & ~3u);
   world_in->buffer_ptr.addr += 0x78;
   NuStrCpy(icon_path, "chars\\weirdo\\icons\\MENUICON_ALL.gsc");
-  ((World006111a0 *)world_in)->pack =
+  world_in->customiser_scene =
       NuGScnRead(&world_in->buffer_ptr, world_in->buffer_end, icon_path);
   for (cat = 0; cat < 11; cat++) {
-    Res006111a0 *res = ((World006111a0 *)world_in)->res[cat];
-    ((World006111a0 *)world_in)->shared[cat] = NULL;
+    Res006111a0 *res = world_in->customiser_resources[cat];
+    world_in->customiser_shared[cat] = NULL;
     if (res != NULL) {
       if (g_unk00963594 != 0 &&
           ((Cust006111a0 *)CustomiserMenu::g_obj00acad30.chars)
@@ -1190,12 +1174,12 @@ void Customiser::LoadAll(WORLDINFO_s *world_in) {
           ((Cust006111a0 *)CustomiserMenu::g_obj00acad30.chars)
                   ->cats[cat]
                   ->scene_file != NULL) {
-        ((World006111a0 *)world_in)->shared[cat] =
+        world_in->customiser_shared[cat] =
             NuGScnRead(&world_in->buffer_ptr, world_in->buffer_end,
                        ((Cust006111a0 *)CustomiserMenu::g_obj00acad30.chars)
                            ->cats[cat]
                            ->scene_file);
-        if (((World006111a0 *)world_in)->shared[cat] != NULL) {
+        if (world_in->customiser_shared[cat] != NULL) {
           Unk_0060f8d0(((Cust006111a0 *)CustomiserMenu::g_obj00acad30.chars)
                            ->cats[cat]
                            ->scene_file);
@@ -1222,8 +1206,8 @@ void Customiser::LoadAll(WORLDINFO_s *world_in) {
         if (((Cust006111a0 *)CustomiserMenu::g_obj00acad30.chars)
                 ->cats[cat]
                 ->uses_special != 0) {
-          if (((World006111a0 *)world_in)->shared[cat] != NULL) {
-            res->scene = ((World006111a0 *)world_in)->shared[cat];
+          if (world_in->customiser_shared[cat] != NULL) {
+            res->scene = world_in->customiser_shared[cat];
           } else {
             NuStrCat(path, ".gsc");
             world_in->buffer_ptr.addr =
@@ -1589,7 +1573,7 @@ void FUN_006118e0(WORLDINFO_s *world) {
                      ->counts[3];
              n++) {
           NuSpecialFind(
-              (nugscn_s *)things_scene,
+              things_scene,
               (nuhspecial_s *)((Cust006118e0 *)
                                    CustomiserMenu::g_obj00acad30.chars)
                   ->specials[n]
@@ -1877,52 +1861,17 @@ void FUN_00612340() {
 }
 
 typedef Res00610df0 Res00612960;
-struct AddPart00612960 {
-  void *matrix;
-  u32 p4;
-  f32 *vel;
-  u32 pc[2];
-  f32 f14;
-  f32 f18;
-  f32 f1c;
-  u32 p20;
-  i32 *special;
-  u32 p28;
-  u32 flags;
-  u32 p30[3];
-  void (*f3c)(void *);
-  u32 p40[4];
-  void (*f50)(void *);
-  u32 p54;
-  void (*f58)(void *);
-  u32 p5c[16];
-  f32 time_step;
-  u32 pa0;
-  void *owner;
-  u32 pa8[12];
-};
-struct World00612960 {
-  char pad0[0x5294];
-  char *res[11];
-};
 struct Cv00612960 {
   char pad0[0x2c];
   char *sets[11];
   char pad58[0x84 - 0x58];
   u16 f84;
 };
-struct AddPartParams;
-extern AddPartParams Default_ADDPART;
 extern f32 FRAMETIME;
 extern char ZeroRTL[];
 void SetKillPartMom(nuvec_s *v);
 struct PART_s;
-struct AddPartParams;
-PART_s *AddPart(AddPartParams *p);
 u64 Cheats_CheckFlags(u64 flags);
-void PartStop_Flickerer(PART_s *part);
-void PartImpact_Brick(PART_s *part);
-i32 PartDraw_Flickerer(PART_s *part);
 
 struct ModelRef006125f0 {
   i16 id;
@@ -2071,17 +2020,17 @@ void FUN_00612960(struct GameObject_s *obj, i32 a, i32 b, f32 off) {
     i32 k;
     i32 side = (u16)o->character_id != cv->f84;
     for (k = 0; k < 11; k++) {
-      World00612960 *w;
+      WORLDINFO_s *w;
       Res00612960 *r;
       if ((Customiser_GetSlotState_00610300(0) != 2 &&
            Customiser_GetSlotState_00610300(1) != 2) ||
-          ((w = (World00612960 *)WORLD) != NULL && w->res[k] != 0)) {
-        w = (World00612960 *)WORLD;
+          ((w = WORLD) != NULL && w->customiser_resources[k] != 0)) {
+        w = WORLD;
         i32 network = Customiser_GetSlotState_00610300(0) == 2 ||
                       Customiser_GetSlotState_00610300(1) == 2;
         if (network)
-          r = (Res00612960 *)(w->res[k] +
-                              ((u16 *)Unk_0060ff90(side, 0))[k] * 0x24);
+          r = (Res00612960 *)&w
+                  ->customiser_resources[k][((u16 *)Unk_0060ff90(side, 0))[k]];
         else
           r = &((Res00610df0 *)g_unkaca988)[side * 11 + k];
         if (r != NULL && k != 3 && k != 4) {
@@ -2107,28 +2056,28 @@ void FUN_00612960(struct GameObject_s *obj, i32 a, i32 b, f32 off) {
           }
           if (NuSpecialExistsFn((nuhspecial_s *)r->special) != 0) {
             f32 mom[3];
-            AddPart00612960 p;
+            AddPartParams p;
             SetKillPartMom((nuvec_s *)mom);
             mom[1] = mom[1] + off;
             if (a != -1)
               mom[1] += 1.0;
-            p = (*(AddPart00612960 *)&Default_ADDPART);
-            p.matrix = (char *)o + cat * 0x40 + 0xb98;
-            p.vel = mom;
-            p.f14 = 0.1f;
-            p.f18 = 0.1f;
-            p.f1c = -5.0f;
-            p.special = r->special;
+            p = Default_ADDPART;
+            p.matrix = &o->locator_matrices[cat];
+            p.velocity = (nuvec_s *)mom;
+            p.start_radius = 0.1f;
+            p.end_radius = 0.1f;
+            p.gravity = -5.0f;
+            p.special = (nuhspecial_s *)r->special;
             if (Cheats_CheckFlags(1) != 0)
-              p.owner = ZeroRTL;
+              p.lighting_data = (AddPartLightData *)ZeroRTL;
             else
-              p.owner = (char *)o + 0x530;
+              p.lighting_data = (AddPartLightData *)&o->lighting_packet;
             p.time_step = FRAMETIME;
             p.flags = (b != 0 ? 0xfffffc10 : 0) + 0x480;
-            p.f50 = ((void (*)(void *))PartStop_Flickerer);
-            p.f58 = ((void (*)(void *))PartDraw_Flickerer);
-            p.f3c = ((void (*)(void *))PartImpact_Brick);
-            AddPart((AddPartParams *)&p);
+            p.stop_fn = PartStop_Flickerer;
+            p.draw_fn = PartDraw_Flickerer;
+            p.impact_fn = PartImpact_Brick;
+            AddPart(&p);
           }
         }
       }
@@ -2144,12 +2093,6 @@ struct CustItem00612c20 {
   i32 p14;
   char pad18[0xc];
 };
-struct CustOwner00612c20 {
-  char pad0[0x5294];
-  CustItem00612c20 *items[0xb];
-  i32 slots[0xb];
-  i32 f52ec;
-};
 struct CustCounts00612c20 {
   char pad0[0x58];
   i32 counts[0xb];
@@ -2157,27 +2100,27 @@ struct CustCounts00612c20 {
 void FUN_00611640();
 void NuMtlDestroy(struct MtlFlags *material);
 
-void FUN_00612c20(CustOwner00612c20 *owner) {
+void FUN_00612c20(WORLDINFO_s *owner) {
   if (CustomiserMenu::g_obj00acad30.chars != NULL && (g_unk00acacf4 & 2)) {
     g_unk00acacf4 &= ~2;
     if (g_unk00acacf4 == 0) {
       FUN_00611640();
     }
     if (owner == NULL) {
-      owner = (CustOwner00612c20 *)g_unk00acacf0;
+      owner = (WORLDINFO_s *)g_unk00acacf0;
       if (owner == NULL) {
         return;
       }
     }
     for (i32 i = 0; i < 0xb; i++) {
-      CustItem00612c20 *it = owner->items[i];
+      CustItem00612c20 *it = (CustItem00612c20 *)owner->customiser_resources[i];
       if (it != NULL) {
         for (i32 j = 0;
              j < ((CustCounts00612c20 *)CustomiserMenu::g_obj00acad30.chars)
                      ->counts[i];
              j++, it++) {
           if (it->ptr0 != 0) {
-            if (it->ptr0 != owner->slots[i]) {
+            if (it->ptr0 != *(i32 *)&owner->customiser_shared[i]) {
               NuGScnRemove((nugscn_s *)it->ptr0);
             }
             it->ptr0 = 0;
@@ -2185,9 +2128,9 @@ void FUN_00612c20(CustOwner00612c20 *owner) {
             NuTexDestroy((i32)((void *)it->p14));
           }
         }
-        if (owner->slots[i] != 0) {
-          NuGScnRemove((nugscn_s *)owner->slots[i]);
-          owner->slots[i] = 0;
+        if (owner->customiser_shared[i] != 0) {
+          NuGScnRemove((nugscn_s *)*(i32 *)&owner->customiser_shared[i]);
+          owner->customiser_shared[i] = 0;
         }
       }
     }
@@ -2195,9 +2138,9 @@ void FUN_00612c20(CustOwner00612c20 *owner) {
       NuMtlDestroy((struct MtlFlags *)((CustomiserSettingsView *)&g_obj00acad30)
                        ->material);
     }
-    if (owner->f52ec != 0) {
-      NuGScnRemove((nugscn_s *)owner->f52ec);
-      owner->f52ec = 0;
+    if (owner->customiser_scene != 0) {
+      NuGScnRemove(owner->customiser_scene);
+      owner->customiser_scene = 0;
     }
     (*(u8 **)&g_obj00acad30) = NULL;
     g_unk00acacf0 = 0;
@@ -2457,7 +2400,7 @@ void FUN_006130b0(WORLDINFO_s *world) {
         continue;
       }
       for (category = 0; category < 11; ++category) {
-        Res006111a0 *resource = ((World006111a0 *)world)->res[category];
+        Res006111a0 *resource = world->customiser_resources[category];
         if (resource == NULL || customiser->piece_counts[category] <= 0) {
           continue;
         }
@@ -2512,14 +2455,6 @@ struct Cls00673be0 {
 struct Res006137e0 {
   i32 f0;
   i32 special[8];
-};
-struct World006137e0 {
-  char pad0[0x2af4];
-  void *lights;
-  char pad2af8[0x2b08 - 0x2af8];
-  i32 **table;
-  char pad2b0c[0x5294 - 0x2b0c];
-  Res006137e0 *specials[11];
 };
 struct Model006137e0 {
   char pad0[3];
@@ -2585,7 +2520,7 @@ void Customiser::Draw3D() {
   __declspec(align(16)) f32 tmp[16];
   __declspec(align(16)) f32 draw[16];
   __declspec(align(16)) f32 tmp2[16];
-  World006137e0 *world = (World006137e0 *)WorldInfo_CurrentlyActive();
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   i32 inMenu;
   if (GetMenuID() == g_unk00963504 &&
       ((CustomiserSettingsView *)&g_obj00acad30)->f34 == 0) {
@@ -2598,8 +2533,9 @@ void Customiser::Draw3D() {
                         0.5 +
                     1.0);
   if (CustomiserMenu::g_obj00acad30.chars != NULL && g_unk009c5874 == 0 &&
-      g_unk00963508 > -1 && world != NULL && world->table != NULL &&
-      world->table[g_unk00963508] != NULL && (g_unk00acacf4 & 2)) {
+      g_unk00963508 > -1 && world != NULL && world->camera_splines != NULL &&
+      ((i32 **)world->camera_splines)[g_unk00963508] != NULL &&
+      (g_unk00acacf4 & 2)) {
     u8 *row = g_unk009c59d0;
     for (i32 i = 0; i < 2; i++, row += 0x3c) {
       if (((Unk6723e0View *)&g_obj00acad30)->Select(i) >= 0 &&
@@ -2635,7 +2571,7 @@ void Customiser::Draw3D() {
       __declspec(align(16)) i32 lights[0xbb];
       rtlResetEx((RTL_DATA *)lights, 1);
       ((void (*)(void *, void *, void *, i32, i32, f32, i32))rtlApplySetScale)(
-          world->lights, lights,
+          world->rtl_set, lights,
           ((f32(*)[16]) &
            ((CustomiserSettingsView *)&g_obj00acad30)->mtx[12])[i],
           0, -1, 1.0f, 0);
@@ -2650,7 +2586,7 @@ void Customiser::Draw3D() {
       for (i32 j = 0; j < 2; j++) {
         __declspec(align(16)) f32 p[4];
         if (j != 0) {
-          SetLevelLights(world->lights, pulse);
+          SetLevelLights(world->rtl_set, pulse);
         }
         if (((Unk672460View *)&g_obj00acad30)->Check(i)) {
           i32 ang[3];
@@ -2688,7 +2624,7 @@ void Customiser::Draw3D() {
                             ->mtx[i * 20]),
             0, r[j], (void *)&CDataList[id]);
         if (j != 0) {
-          SetLevelLights(world->lights, 1.0f);
+          SetLevelLights(world->rtl_set, 1.0f);
         }
         if (r[1] == 0) {
           break;
@@ -2777,7 +2713,7 @@ void Customiser::Draw3D() {
         if (joint != -1 && model->poi[joint] == 0) {
           continue;
         }
-        Res006137e0 *set = world->specials[k];
+        Res006137e0 *set = (Res006137e0 *)world->customiser_resources[k];
         if (set == NULL ||
             ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)->counts[k] <=
                 0 ||
@@ -2806,11 +2742,11 @@ void Customiser::Draw3D() {
         CustomiserMtxMulUnk(tmp, trans, draw);
         NuMtxCopyInline(draw, tmp);
         if (k == sel) {
-          SetLevelLights(world->lights, pulse);
+          SetLevelLights(world->rtl_set, pulse);
         }
         NuSpecialDrawAt((nuhspecial_s *)res->special, (numtx_s *)draw);
         if (k == sel) {
-          SetLevelLights(world->lights, 1.0f);
+          SetLevelLights(world->rtl_set, 1.0f);
         }
       }
       if (((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)->counts[3] <=
@@ -2849,7 +2785,7 @@ void Customiser::Draw3D() {
         continue;
       }
       if (sel == 3) {
-        SetLevelLights(world->lights, pulse);
+        SetLevelLights(world->rtl_set, pulse);
       }
       memcpy(m,
              ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)
@@ -2881,9 +2817,9 @@ void Customiser::Draw3D() {
       if (sel != 3) {
         continue;
       }
-      SetLevelLights(world->lights, 1.0f);
+      SetLevelLights(world->rtl_set, 1.0f);
     }
-    SetLevelLights(world->lights, 1.0f);
+    SetLevelLights(world->rtl_set, 1.0f);
   }
 }
 

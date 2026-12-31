@@ -1,6 +1,7 @@
 // gameapi/unk_00671b30.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nufile/nufpar.h"
@@ -688,14 +689,6 @@ struct Unk672c00View {
   i32 mode28;
 };
 
-struct Unk672b80World {
-  char pad0[0x14];
-  i32 f14;
-  char pad18[0x130 - 0x18];
-  char *p130;
-  char pad134[0x5294 - 0x134];
-  char *arr5294[1];
-};
 struct WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 struct nuhspecial_s;
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
@@ -728,11 +721,11 @@ i32 Unk672b80View::Exists(i32 a, i32 b) {
   if (a == 3 || a == 4) {
     return 1;
   }
-  Unk672b80World *w = (Unk672b80World *)WorldInfo_CurrentlyActive();
-  if (w == 0 || w->p130 == 0 || !(w->p130[0x7c] & 0x40)) {
+  WORLDINFO_s *w = WorldInfo_CurrentlyActive();
+  if (w == 0 || w->area == 0 || !(*(char *)((char *)w->area + 0x7c) & 0x40)) {
     return 1;
   }
-  char *base = w->arr5294[a];
+  char *base = (char *)w->customiser_resources[a];
   if (base == 0) {
     return 0;
   }
@@ -1157,8 +1150,7 @@ void Cls00673420::MenuDrawItem(nuvec_s *pos, f32 scale, i32 type, i32 pl) {
   } else {
     NuSPrintf(name, g_unk00968568[type]);
   }
-  if (NuSpecialFind(*(nugscn_s **)(((char *)WORLD) + 0x52ec), &h, name, 1) !=
-      0) {
+  if (NuSpecialFind(WORLD->customiser_scene, &h, name, 1) != 0) {
     MtxCopy_00671d10(m1, (&vumtx_identity.m00));
     m1[0] = scale;
     m1[5] = scale;
@@ -1285,12 +1277,11 @@ void Cls00673610::MenuDrawNames() {
       }
     }
     f32 alpha = (1.0f - f18[pl]) * f28;
-    DrawPanel3DObject(
-        px, sy2, 1.0f, MissionPlayerIconSize, MissionPlayerIconSize,
-        MissionPlayerIconSize, 0, 0, 0,
-        (nuhspecial_s *)((void *)(g_unk009631a8 * 0x10 +
-                                  *(i32 *)(((char *)WORLD) + 0x2b04))),
-        0, alpha);
+    DrawPanel3DObject(px, sy2, 1.0f, MissionPlayerIconSize,
+                      MissionPlayerIconSize, MissionPlayerIconSize, 0, 0, 0,
+                      (nuhspecial_s *)((void *)(g_unk009631a8 * 0x10 +
+                                                *(i32 *)&WORLD->lev_objs)),
+                      0, alpha);
     i32 sel = ((Cls00672ed0 *)this)->Fn(pl);
     if (sel != -1) {
       if (sel != g_unk009631b8) {
@@ -1299,9 +1290,8 @@ void Cls00673610::MenuDrawNames() {
       DrawPanel3DObject(
           px, sy2, 1.0f, MissionPlayerIconSize, MissionPlayerIconSize,
           MissionPlayerIconSize, 0, 0, 0,
-          (nuhspecial_s *)((void *)(sel * 0x10 +
-                                    *(i32 *)(((char *)WORLD) + 0x2b04))),
-          0, alpha);
+          (nuhspecial_s *)((void *)(sel * 0x10 + *(i32 *)&WORLD->lev_objs)), 0,
+          alpha);
     }
     pl++;
   }

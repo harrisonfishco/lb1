@@ -66,3 +66,13 @@ struct AddPartParams {             // size 0xd8
   f32 model_scale;                 // 0xd0
   u8 flicker_flags;                // 0xd4
 };
+
+extern AddPartParams Default_ADDPART;
+PART_s *AddPart(AddPartParams *params);
+
+// Callbacks more than one file passes (gameapi/unk_005f7790.cpp).
+void PartStop_Flickerer(PART_s *part);
+i32 PartDraw_Flickerer(PART_s *part);
+void PartCollide_2D(PART_s *part);
+void PartCollide_3D(PART_s *part);
+void PartImpact_Brick(PART_s *part);

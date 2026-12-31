@@ -850,8 +850,8 @@ struct CamResetWorld {
   CamResetLevel *level;
 };
 extern i32 MiniCutCam;
-struct Unk41a080Spline;
-extern Unk41a080Spline *ObstacleCamSpl;
+struct nugspline_s;
+extern struct nugspline_s *ObstacleCamSpl;
 extern void CamResetFloats_005a1720(GAMECAMERA_s *cam);
 extern void FUN_00616390(void);
 

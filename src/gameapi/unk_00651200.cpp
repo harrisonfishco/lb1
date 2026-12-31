@@ -318,7 +318,7 @@ void Credits_Init(void) {
 
 struct TextResetView;
 i32 Text_SelectFont(WORLDINFO_s *t);
-void TextResetState_0059ef00(TextResetView *view);
+void TextResetState_0059ef00(WORLDINFO_s *view);
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
@@ -350,7 +350,7 @@ static void FUN_00651cd0(CreditsEntry *credit, f32 time) {
                     credit->z, credit->b14, red, green, blue,
                     CreditsTypes[credit->type].width, 1, NULL, 0, alpha);
         if (credit->flags & 1) {
-          TextResetState_0059ef00((TextResetView *)WORLD);
+          TextResetState_0059ef00(WORLD);
         }
       }
       credit++;
@@ -369,7 +369,7 @@ static void FUN_00651cd0(CreditsEntry *credit, f32 time) {
     alpha = (i32)(alpha * 0.25);
     SmartTextEx(percentage, x, 0.0f, 1.0f, 1.75f, 1.75f, 1.75f, 0, 255, 191, 0,
                 1.7f, 1, NULL, 0, alpha);
-    TextResetState_0059ef00((TextResetView *)WORLD);
+    TextResetState_0059ef00(WORLD);
   }
 }
 

@@ -165,10 +165,6 @@ struct Unk005014a0List {
   i32 pad4;
   i32 count;
 };
-struct Unk005014a0World {
-  char pad0[0x5220];
-  Unk005014a0List *f5220;
-};
 struct Unk005014a0Effect {
   i32 effect;
   i32 pad[4];
@@ -239,14 +235,14 @@ void ArkhamAsylum_B_Reset(WORLDINFO_s *world) {
   }
 }
 
-void Unk_005014a0(Unk005014a0World *world) {
+void Unk_005014a0(WORLDINFO_s *world) {
   u8 a, b, c, d, e;
   u8 fa, fb, fc, fd, fe;
   GameObject_s **pp;
   u32 gi;
   i32 i;
   Unk005014a0List *lst;
-  if (world == 0 || (lst = world->f5220) == 0) {
+  if (world == 0 || (lst = (Unk005014a0List *)world->p5220) == 0) {
     return;
   }
   fa = 0;
@@ -306,7 +302,7 @@ void Unk_005014a0(Unk005014a0World *world) {
   if (e | d | c | b | a) {
     Unk005014a0Ent *ent = lst->items;
     for (i = 0; ent != 0; i++, ent++) {
-      if (i >= world->f5220->count) {
+      if (i >= world->p5220->count) {
         break;
       }
       if (!(ent->b18 & 8)) {

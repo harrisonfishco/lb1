@@ -343,12 +343,6 @@ extern GameObject_s *Obj;
 
 struct nugscn_s;
 struct nuhspecial_s;
-struct TurretResetWorld {
-  u8 pad0[0x140];
-  nugscn_s *current_gscn; // 0x140
-  u8 pad144[0x2964 - 0x144];
-  i32 f2964; // 0x2964
-};
 struct TurretResetObjData {
   u8 pad0[1];
   u8 kind;  // 0x01
@@ -397,7 +391,7 @@ i32 GameAnimSet_GetAveragePos(GAMEANIMSET_s *set, nuvec_s *position, i32 a,
 void GameAnimSet_EvaluateState(GAMEANIMSET_s *set);
 numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
 
-static void GizTurret_ResetState(TurretResetView *t, TurretResetWorld *world) {
+static void GizTurret_ResetState(TurretResetView *t, WORLDINFO_s *world) {
   TurretResetObj *object;
   TurretResetObjData *data;
   numtx_s *primary;
@@ -419,7 +413,7 @@ static void GizTurret_ResetState(TurretResetView *t, TurretResetWorld *world) {
       t->obj20 = object;
     }
     data->plat = -1;
-    if (world->f2964 != 0 &&
+    if (world->terrain != 0 &&
         NuSpecialExistsFn((nuhspecial_s *)object->special)) {
       data->plat = (i16)FindPlatInst(
           NuSpecialGetInstanceix((nuhspecial_s *)object->special));
@@ -428,10 +422,9 @@ static void GizTurret_ResetState(TurretResetView *t, TurretResetWorld *world) {
       }
     }
   }
-  t->s10e =
-      world->current_gscn != NULL
-          ? NuPortalWhichRoom((nugscn_s *)world->current_gscn, &t->position)
-          : -1;
+  t->s10e = world->current_gscn != NULL
+                ? NuPortalWhichRoom(world->current_gscn, &t->position)
+                : -1;
   if (t->flags108 & 2) {
     t->v30 = t->position;
     GameAnimSet_GetAveragePos(t->set, &t->v30, 0, 1, 1);
@@ -453,7 +446,7 @@ static void GizTurret_ResetState(TurretResetView *t, TurretResetWorld *world) {
   }
 }
 
-void GizTurrets_Reset(TurretResetWorld *world, GIZTURRETSYS_s *system,
+void GizTurrets_Reset(WORLDINFO_s *world, GIZTURRETSYS_s *system,
                       void *progress_pointer) {
   GIZTURRETPROGRESS *progress = (GIZTURRETPROGRESS *)progress_pointer;
   GIZTURRET_s *turret = system->turrets;
@@ -1168,20 +1161,16 @@ struct Unk006619f0Sys {
   u16 count;
 };
 
-struct Unk006619f0World {
-  char pad0[0x2ad8];
-  char *flags;
-};
-
 void GameAnimSet_DrawReflection(GAMEANIMSET_s *set, i32 axis, f32 offset,
                                 numtx_s *flag);
 
-void GizTurrets_Draw(Unk006619f0World *world, Unk006619f0Sys *sys) {
+void GizTurrets_Draw(WORLDINFO_s *world, Unk006619f0Sys *sys) {
   if (sys != NULL) {
     Unk006619f0Turret *t = sys->turrets;
     for (i32 i = 0; i < sys->count; i++, t++) {
       if (t->b13a & 4) {
-        if ((short)t->s10e < 0 || world->flags[(short)t->s10e] != 0) {
+        if ((short)t->s10e < 0 ||
+            ((char *)world->rooms_visible_ptr)[(short)t->s10e] != 0) {
           if (t->flags108 & 0x1000) {
             GameAnimSet_DrawReflection((GAMEANIMSET_s *)t->set18, 2, t->fF4, 0);
           }
@@ -1764,9 +1753,9 @@ i32 GizTurrets_TotalScore(WORLDINFO_s *owner) {
   return sum;
 }
 
-void GizTurrets_Draw(Unk006619f0World *world, Unk006619f0Sys *sys);
+void GizTurrets_Draw(WORLDINFO_s *world, Unk006619f0Sys *sys);
 void GizTurrets_StoreProgress(void *world, void *sys, void *progress);
-void GizTurrets_Reset(TurretResetWorld *world, GIZTURRETSYS_s *system,
+void GizTurrets_Reset(WORLDINFO_s *world, GIZTURRETSYS_s *system,
                       void *progress_pointer);
 void *GizTurrets_ReserveBufferSpace(WORLDINFO_s *world);
 i32 GizTurrets_Load(void *world, void *sys);

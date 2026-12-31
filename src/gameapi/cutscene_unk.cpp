@@ -981,6 +981,12 @@ static void CutScene_Configure(CUTINFO_s *cut, char *name, VARIPTR *buf,
   }
 }
 
+struct CutsceneEntry_s {
+  i16 id; // 0x0
+  i16 pad2;
+  void *ptr;
+  char pad8[0x64];
+};
 struct CutCharEntry {
   i16 id; // 0x00
   u8 pad2[0x6c - 2];
@@ -994,18 +1000,11 @@ struct CutLevelChars {
   u8 count;           // 0xa3
   CutLevelChar *list; // 0xa4
 };
-struct CutWorld2 {
-  u8 pad0[0x130];
-  CutLevelChars *level_chars; // 0x130
-  u8 pad134[0x5398 - 0x134];
-  CutCharEntry *chars; // 0x5398
-  i32 char_count;      // 0x539c
-};
 struct GameObject_s;
 extern GameObject_s *Player[8];
 
 static void *CutSceneFindModel(char *name, i32 flag, i32 *out) {
-  CutWorld2 *world = (CutWorld2 *)CS_worldinfo;
+  WORLDINFO_s *world = CS_worldinfo;
   i32 i;
   if (out != NULL) {
     *out = -1;
@@ -1021,20 +1020,26 @@ static void *CutSceneFindModel(char *name, i32 flag, i32 *out) {
       }
     }
     if (world != NULL) {
-      for (i = 0; i < world->char_count; i++) {
-        if (NuStrICmp(name, CDataList[world->chars[i].id].file) == 0) {
+      for (i = 0; i < world->cutscene_character_count; i++) {
+        if (NuStrICmp(name, CDataList[world->cutscene_characters[i].id].file) ==
+            0) {
           if (out != NULL) {
-            *out = world->chars[i].id;
+            *out = world->cutscene_characters[i].id;
           }
-          return &world->chars[i];
+          return &*(CutCharEntry *)&world->cutscene_characters[i].id;
         }
       }
-      if (world->level_chars != NULL && world->level_chars->list != NULL) {
-        for (i = 0; i < world->level_chars->count; i++) {
-          if (NuStrICmp(name, CDataList[world->level_chars->list[i].id].file) ==
-              0) {
+      if (world->area != NULL &&
+          *(CutLevelChar **)((char *)world->area + 0xa4) != NULL) {
+        for (i = 0; i < *(u8 *)((char *)world->area + 0xa3); i++) {
+          if (NuStrICmp(
+                  name,
+                  CDataList[(*(CutLevelChar **)((char *)world->area + 0xa4))[i]
+                                .id]
+                      .file) == 0) {
             i32 idx =
-                apicharsys->playermodelids[world->level_chars->list[i].alt];
+                apicharsys->playermodelids
+                    [(*(CutLevelChar **)((char *)world->area + 0xa4))[i].alt];
             if (idx != -1) {
               if (out != NULL) {
                 *out = apicharsys->models[idx].model_id;
@@ -1864,7 +1869,7 @@ void SetUnk029f400c(u8 a, u8 b);
 i32 NuHGobjRndrMtxDwa(NUHGOBJ_EVAL *model, NUMTX *world, i32 render_count,
                       i16 *render_indices, NUMTX *joints,
                       struct DWA_WEIGHT_BLOCK **weights_, i32 flags);
-void CharScene_Draw(struct CSWORLD_s *world, i32 id, struct numtx_s *mtx,
+void CharScene_Draw(WORLDINFO_s *world, i32 id, struct numtx_s *mtx,
                     struct numtx_s *reflection_mtx);
 f32 BlobShadowFade(NUVEC *position, f32 fade_start, f32 fade_end, f32 alpha);
 void FindAnglesZX(NUVEC *normal, u16 *x_rotation, u16 *z_rotation);
@@ -2207,8 +2212,7 @@ void CutScene_Cb_0061bb10(int index, instnugcutscene_s *cs, float frame,
     } else {
       attachment_matrix = &world_matrix;
     }
-    CharScene_Draw((struct CSWORLD_s *)world, character_id, attachment_matrix,
-                   NULL);
+    CharScene_Draw(world, character_id, attachment_matrix, NULL);
   }
   ResetShadowMapRendering();
 
@@ -2329,8 +2333,7 @@ void CutScene_Cb_0061bb10(int index, instnugcutscene_s *cs, float frame,
           if (MatrixReflection(attachment_matrix, 2, ground_height,
                                WORLD->current_level->reflect_y,
                                &attachment_reflection) != 0) {
-            CharScene_Draw((struct CSWORLD_s *)world, character_id, NULL,
-                           &attachment_reflection);
+            CharScene_Draw(world, character_id, NULL, &attachment_reflection);
           }
         }
         NuRndrEndReflectionRender();
@@ -2955,14 +2958,6 @@ void CutScenePlayer_SetObjects(CUTINFO *owner) {
 }
 
 struct WORLDINFO_s;
-struct CutLCWorld {
-  u8 pad0[0x104];
-  u32 buffptr;   // 0x104
-  void *buffend; // 0x108
-  u8 pad10c[0x5398 - 0x10c];
-  void *entries;   // 0x5398
-  i32 entry_count; // 0x539c
-};
 struct CutLCEntry { // size 0x6c
   i16 id;           // 0x00
   u8 flags;         // 0x02
@@ -2981,7 +2976,7 @@ NUHGOBJ_POI *NuHGobjGetPOI(NUHGOBJ_EVAL *object, u8 index);
 NUHGOBJ_EVAL *NuGHGRead(char *path, variptr_u *buf_, variptr_u end);
 
 void CutScenes_LoadLevelCharacters(WORLDINFO_s *w, char *buffer, i32 *abort) {
-  CutLCWorld *world = (CutLCWorld *)w;
+  WORLDINFO_s *world = w;
   APICHARACTERMODELLIST_s list[17];
   CutLCEntry entries[16];
   char path[0x80];
@@ -2989,8 +2984,8 @@ void CutScenes_LoadLevelCharacters(WORLDINFO_s *w, char *buffer, i32 *abort) {
   NUFPAR *fp;
   i32 count;
   CutLCEntry *entry;
-  world->entries = NULL;
-  world->entry_count = 0;
+  world->cutscene_characters = NULL;
+  world->cutscene_character_count = 0;
   fp = NuFParCreateMem("cutscenechars", buffer, 0xffff);
   if (fp == NULL) {
     return;
@@ -3016,17 +3011,17 @@ void CutScenes_LoadLevelCharacters(WORLDINFO_s *w, char *buffer, i32 *abort) {
         NuStrCat(path, "\\");
         NuStrCat(path, CDataList[id].file);
         NuStrCat(path, ".ghg");
-        start = world->buffptr;
-        world->buffptr = (start + 3) & ~3U;
+        start = world->buffer_ptr.addr;
+        world->buffer_ptr.addr = (start + 3) & ~3U;
         entry->obj = ((void *(*)(char *, u32 *, void *))NuGHGRead)(
-            path, &world->buffptr, world->buffend);
+            path, &world->buffer_ptr.addr, world->buffer_end.void_ptr);
         if (entry->obj != NULL) {
           entry->flags &= 0xfe;
           entry->id = (i16)id;
           entry->z8 = 0;
           entry->zc = 0;
           entry->z10 = 0;
-          entry->size = world->buffptr - start;
+          entry->size = world->buffer_ptr.addr - start;
           entry->z68 = 0;
           for (i32 i = 0; i < 20; i++) {
             entry->poi[i] = NuHGobjGetPOI((NUHGOBJ_EVAL *)entry->obj, (u8)i);
@@ -3040,40 +3035,29 @@ void CutScenes_LoadLevelCharacters(WORLDINFO_s *w, char *buffer, i32 *abort) {
     }
   }
   NuFParDestroy(fp);
-  world->buffptr = (world->buffptr + 3) & ~3U;
-  world->entries = (void *)world->buffptr;
-  if ((world->entry_count = count) > 0) {
+  world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3U;
+  world->cutscene_characters = (CutsceneEntry_s *)world->buffer_ptr.addr;
+  if ((world->cutscene_character_count = count) > 0) {
     u32 size = count * sizeof(CutLCEntry);
-    NuMemCpy(world->entries, entries, size);
-    world->buffptr += size;
+    NuMemCpy((void *)world->cutscene_characters, entries, size);
+    world->buffer_ptr.addr += size;
   }
 }
 
-struct CutsceneEntry_s {
-  i16 id; // 0x0
-  i16 pad2;
-  void *ptr;
-  char pad8[0x64];
-};
-struct CutsceneOwner_s {
-  char pad0[0x5398];
-  CutsceneEntry_s *entries;
-  i32 count;
-};
 void NuHGobjDestroy(void *p);
 
-i32 FUN_0061e000(CutsceneOwner_s *o, i32 id) {
-  for (i32 i = 0; i < o->count; i++) {
-    if (o->entries[i].id == id) {
+i32 FUN_0061e000(WORLDINFO_s *o, i32 id) {
+  for (i32 i = 0; i < o->cutscene_character_count; i++) {
+    if (o->cutscene_characters[i].id == id) {
       return 1;
     }
   }
   return 0;
 }
 
-void FUN_0061e040(CutsceneOwner_s *o) {
-  for (i32 i = 0; i < o->count; i++) {
-    NuHGobjDestroy(o->entries[i].ptr);
+void FUN_0061e040(WORLDINFO_s *o) {
+  for (i32 i = 0; i < o->cutscene_character_count; i++) {
+    NuHGobjDestroy(o->cutscene_characters[i].ptr);
   }
 }
 void Panel_Clear(void);

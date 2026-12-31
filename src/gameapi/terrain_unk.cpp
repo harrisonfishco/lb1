@@ -544,13 +544,13 @@ struct Unk5e30f0World;
 struct TIMER_s;
 
 i32 CustomiserEntryLoaded(WORLDINFO_s *o);
-void FUN_00612c20(CustOwner00612c20 *owner);
+void FUN_00612c20(WORLDINFO_s *owner);
 void NuQFntDestroy(struct vufnt_s *fontp);
 void FUN_00665f10(WORLDINFO_s *o);
 void ClearLinkedCutSceneMusic(void *context);
-void CharacterMiniKits_Dump(Unk647660Obj *o);
-void FUN_00648040(Unk00648040Obj *o);
-void CharScenes_LevelDump(CSWORLD_s *world);
+void CharacterMiniKits_Dump(WORLDINFO_s *o);
+void FUN_00648040(WORLDINFO_s *o);
+void CharScenes_LevelDump(WORLDINFO_s *world);
 void CutScenes_Destroy(cutsys_s *system);
 void NuGScnRemove(nugscn_s *obj);
 void edppStopPage(i8 page);
@@ -561,7 +561,7 @@ void edgraStopPage(i8 page);
 void edgraClearPage(i8 page);
 extern "C" void edanimStopPage(i32 page);
 void FUN_0057fa50(i32 page);
-void FUN_0061e040(CutsceneOwner_s *o);
+void FUN_0061e040(WORLDINFO_s *o);
 void FUN_007329e0(int *obj, int idx);
 void FUN_00656610(WORLDINFO_s *owner);
 
@@ -587,7 +587,7 @@ void BoltSys_FixUpBoltTypes(BTWorld_s *world);
 void Doors_Init(WORLDINFO_s *world);
 void Players_InitPositions(WORLDINFO_s *world);
 void ClearGameObjects(APIOBJECTSYS_s *api_object_sys);
-void FUN_005e30f0(Unk5e30f0World *w, u32 *mem, void **unused);
+void FUN_005e30f0(WORLDINFO_s *w, u32 *mem, void **unused);
 void FUN_005edf00(BTWorld_s *world);
 void Players_Init(void);
 i32 rtlResetDynamic(void);
@@ -698,8 +698,7 @@ void WorldInfo_Init(WORLDINFO_s *world) {
   Players_InitPositions(world);
   Obj = (GameObject_s *)(world->api_object_sys->objects);
   ClearGameObjects(world->api_object_sys);
-  FUN_005e30f0((Unk5e30f0World *)world, &world->buffer_ptr.addr,
-               &world->buffer_end.void_ptr);
+  FUN_005e30f0(world, &world->buffer_ptr.addr, &world->buffer_end.void_ptr);
   FUN_005edf00((BTWorld_s *)world);
   Players_Init();
   if (g_unk00a28b4c == 0) {
@@ -776,7 +775,7 @@ void WorldInfo_Dump(WORLDINFO_s *world) {
     return;
   }
   if (CustomiserEntryLoaded(world)) {
-    FUN_00612c20((CustOwner00612c20 *)world);
+    FUN_00612c20(world);
   }
   InteractiveDisplayManager::DumpLevel(world);
   if (world->current_level != NULL) {
@@ -796,9 +795,9 @@ void WorldInfo_Dump(WORLDINFO_s *world) {
       ClearLinkedCutSceneMusic(world->cutscene_sys->records[i]->instance);
     }
   }
-  CharacterMiniKits_Dump((Unk647660Obj *)world);
-  FUN_00648040((Unk00648040Obj *)world);
-  CharScenes_LevelDump((CSWORLD_s *)world);
+  CharacterMiniKits_Dump(world);
+  FUN_00648040(world);
+  CharScenes_LevelDump(world);
   CutScenes_Destroy(world->cutscene_sys);
   if (world->icons_scene != NULL) {
     NuGScnRemove((nugscn_s *)world->icons_scene);
@@ -820,7 +819,7 @@ void WorldInfo_Dump(WORLDINFO_s *world) {
     edanimStopPage(world->page_anim);
     FUN_0057fa50(world->page_anim);
   }
-  FUN_0061e040((CutsceneOwner_s *)world);
+  FUN_0061e040(world);
   if (g_unk00940f40 == 0) {
     for (i32 i = 2; i < 8; ++i) {
       if (g_unk00a0fa1c[i] != 0) {

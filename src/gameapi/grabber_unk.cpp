@@ -39,7 +39,6 @@
 #include "levelprogress_unk.h"
 #include "plug_unk.h"
 #include "rtl_unk.h"
-#include "techno_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 static f32 NuSinApprox(i32 angle);
@@ -867,14 +866,10 @@ void Grabber_Reset(struct WORLDINFO_s *world) {
 }
 
 void PlaySfx(char *name, nuvec_s *pos);
-struct AddPartParams;
-extern AddPartParams Default_ADDPART;
 extern f32 FRAMETIME;
 void PartStop_Grabber(PART_s *part);
 void PartKill_Grabber(PART_s *part_in, i32 unused);
 void PartImpact_Grabber(PART_s *part);
-struct AddPartParams;
-PART_s *AddPart(AddPartParams *params);
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
 
 void Grabber_Drop(GRABBERSYS_s *grabber, nuvec_s *previous) {

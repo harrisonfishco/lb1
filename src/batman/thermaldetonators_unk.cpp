@@ -1,5 +1,6 @@
 // batman/thermaldetonators_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../gameapi/addpart_unk.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
@@ -37,7 +38,6 @@ extern "C" i32 ShadowInfo(void);
 extern "C" i32 EShadowInfo(void);
 void KillPart(PART_s *part, i32 unk);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-void PartImpact_Brick(PART_s *part);
 i32 AddGameDebris(APIDEBRISSYS_s *page, i32 id, nuvec_s *pos);
 
 extern f32 brickimpactwait;
@@ -139,7 +139,6 @@ void PartUpdate_ThermalDetonator(PART_s *part) {
     part->flags148 |= 0x8000;
 }
 
-i32 PartDraw_Flickerer(PART_s *part);
 i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
                      numtx_s *result);
 extern "C" void NuRndrStartReflectionRender(i32 value);
@@ -222,47 +221,11 @@ void PartKill_ThermalDetonator(PART_s *obj_, i32 arg) {
   }
 }
 
-struct TdAddPart {
-  numtx_s *matrix;
-  u32 pad4;
-  nuvec_s *velocity;
-  GameObject_s *owner;
-  void *target;
-  f32 start_radius;
-  f32 end_radius;
-  f32 gravity;
-  u32 pad20;
-  nuhspecial_s *special;
-  u32 pad28;
-  u32 flags;
-  u32 pad30[3];
-  void (*impact_fn)(PART_s *);
-  void (*collide)(PART_s *);
-  void (*kill_fn)(PART_s *, i32);
-  u32 pad48[2];
-  void (*stop_fn)(PART_s *);
-  u32 pad54;
-  i32 (*draw_fn)(PART_s *);
-  u32 pad5c[(0x9c - 0x5c) / 4];
-  f32 time_step;
-  u32 pada0[(0xb4 - 0xa0) / 4];
-  f32 fade_time;
-  u32 padb8[(0xd4 - 0xb8) / 4];
-  u8 flicker;
-  u8 padd5;
-  u16 padd6;
-};
-struct AddPartParams;
-extern AddPartParams Default_ADDPART;
 extern u32 g_unk009623b4;
 extern f32 FRAMETIME;
-void PartStop_Flickerer(PART_s *part);
-void PartCollide_3D(PART_s *part);
 i32 PartDraw_ThermalDetonator(PART_s *part);
 void PartKill_ThermalDetonator(PART_s *part, i32 reason);
 struct PART_s;
-struct AddPartParams;
-PART_s *AddPart(AddPartParams *part);
 i32 ObjHitObj_Flags(GameObject_s *object);
 extern "C" i32 NewRayCastScaleYMask(nuvec_s *origin, nuvec_s *dir, f32 a, f32 b,
                                     i32 c, u32 mask);
@@ -282,7 +245,7 @@ void FUN_004fa390(GameObject_s *object) {
   nuvec_s origin;
   nuvec_s centre;
   nuvec_s velocity;
-  TdAddPart params = (*(TdAddPart *)&Default_ADDPART);
+  AddPartParams params = Default_ADDPART;
   numtx_s matrix;
   void *target = NULL;
   i32 locator;
@@ -365,14 +328,14 @@ done:
   params.time_step = FRAMETIME;
   params.fade_time = 10.0f;
   params.owner = object;
-  params.target = target;
-  params.flicker = 1;
+  params.recipient = (GameObject_s *)target;
+  params.flicker_flags = 1;
   params.stop_fn = PartStop_Flickerer;
   params.draw_fn = PartDraw_ThermalDetonator;
   params.impact_fn = PartImpact_ThermalDetonator;
   params.kill_fn = PartKill_ThermalDetonator;
-  params.collide = PartCollide_3D;
-  part = AddPart((AddPartParams *)&params);
+  params.collision_fn = PartCollide_3D;
+  part = AddPart(&params);
   if (part != NULL) {
     part->force_flags = ObjHitObj_Flags(object);
     part->force_player_mask = 0;
@@ -382,7 +345,7 @@ done:
   }
   GameAudio_PlaySfx(0x91, (nuvec_s *)(((char *)object->context_object) + 0x10),
                     GameAudio_GetPlrSfxBits(object), 0);
-  NewBuzzFrames((nupad_s *)((void *)object->p112c->bound_pad), 2, 0);
+  NewBuzzFrames((nupad_s *)object->p112c->bound_pad, 2, 0);
 }
 
 // Throws a spread of thermal detonators (mode 3: -spread..2*spread, mode 1:
@@ -395,7 +358,7 @@ void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
   f32 speed;
   f32 cur;
   f32 hi;
-  TdAddPart params = (*(TdAddPart *)&Default_ADDPART);
+  AddPartParams params = Default_ADDPART;
   numtx_s matrix;
   i32 locator;
   i32 blocked;
@@ -486,13 +449,13 @@ void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
     params.flags = 0x390;
     params.fade_time = 10.0f;
     params.owner = object;
-    params.flicker = 1;
+    params.flicker_flags = 1;
     params.stop_fn = PartStop_Flickerer;
     params.draw_fn = PartDraw_ThermalDetonator;
     params.impact_fn = PartImpact_ThermalDetonator;
     params.kill_fn = PartKill_ThermalDetonator;
-    params.collide = PartCollide_3D;
-    part = AddPart((AddPartParams *)&params);
+    params.collision_fn = PartCollide_3D;
+    part = AddPart(&params);
     if (part != NULL) {
       part->force_flags = ObjHitObj_Flags(object);
       part->force_player_mask = 0;
@@ -506,14 +469,14 @@ void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
                       (nuvec_s *)(((char *)object->context_object) + 0x10),
                       GameAudio_GetPlrSfxBits(object), 0);
   }
-  NewBuzzFrames((nupad_s *)((void *)object->p112c->bound_pad), 2, 0);
+  NewBuzzFrames((nupad_s *)object->p112c->bound_pad, 2, 0);
 }
 
 void ThermalDetonator_ThrowMom(GameObject_s *object, nuvec_s *velocity) {
   nuvec_s movement;
   nuvec_s origin;
   nuvec_s centre;
-  TdAddPart params = (*(TdAddPart *)&Default_ADDPART);
+  AddPartParams params = Default_ADDPART;
   numtx_s matrix;
   i32 locator;
   PART_s *part;
@@ -548,13 +511,13 @@ void ThermalDetonator_ThrowMom(GameObject_s *object, nuvec_s *velocity) {
   params.flags = 0x08000292;
   params.fade_time = 10.0f;
   params.owner = object;
-  params.flicker = 1;
+  params.flicker_flags = 1;
   params.stop_fn = PartStop_Flickerer;
   params.draw_fn = PartDraw_ThermalDetonator;
   params.impact_fn = PartImpact_ThermalDetonator;
   params.kill_fn = PartKill_ThermalDetonator;
-  params.collide = PartCollide_3D;
-  part = AddPart((AddPartParams *)&params);
+  params.collision_fn = PartCollide_3D;
+  part = AddPart(&params);
   if (part != NULL) {
     part->force_flags = ObjHitObj_Flags(object);
     part->force_player_mask = 0;
@@ -563,7 +526,7 @@ void ThermalDetonator_ThrowMom(GameObject_s *object, nuvec_s *velocity) {
     part->flags148 &= ~0x38000;
   }
   PlaySfx("ThrowDet", &object->collision_position);
-  NewBuzzFrames((nupad_s *)((void *)object->p112c->bound_pad), 2, 0);
+  NewBuzzFrames((nupad_s *)object->p112c->bound_pad, 2, 0);
 }
 
 struct ANIMPACKET_s;

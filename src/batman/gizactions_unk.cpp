@@ -1,5 +1,6 @@
 // batman/, file unknown: gizmo flow actions (0x00483e20).
 
+#include "../gameapi/addpart_unk.h"
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/bolt_unk.h"
@@ -249,8 +250,8 @@ static void GizForceUnk004864f0(GIZFORCE_s *force) {
       memset(name, 0, sizeof(name));
       if (GizForceUnk004864a0(name, special_name, sizeof(name))) {
         NuStrCat(name, "b");
-        if (NuSpecialFind((nugscn_s *)((void *)obj->special.scene),
-                          (nuhspecial_s *)force->special2c, name, 1))
+        if (NuSpecialFind(obj->special.scene, (nuhspecial_s *)force->special2c,
+                          name, 1))
           return;
       }
     }
@@ -644,7 +645,7 @@ static void ForceGroupPop(GIZFORCE_s *force) {
 i32 FUN_00487280() {
   i32 index;
   i32 found = 0;
-  if (WORLD->area == 0 || !(*(u8 *)&WORLD->area->flags & 0x40)) {
+  if (WORLD->area == 0 || !(WORLD->area->flags & 0x40)) {
     index = 0;
     while (!found && index < 2) {
       Unk00487280Player *object = (Unk00487280Player *)Player[index];
@@ -789,39 +790,13 @@ i32 GizForce_GameObjUsingForce(GameObject_s *o_, GIZFORCE_s *p_) {
 }
 
 struct PART_s;
-__declspec(align(8)) struct GizForceAddPart {
-  numtx_s *matrix; // 0x00
-  u32 pad4;
-  nuvec_s *velocity;   // 0x08
-  GameObject_s *owner; // 0x0c
-  u32 pad10;
-  f32 f14;     // 0x14
-  f32 f18;     // 0x18
-  f32 gravity; // 0x1c
-  u32 pad20;
-  nuhspecial_s *special; // 0x24
-  u32 pad28;
-  u32 flags; // 0x2c
-  u32 pad30[4];
-  void (*collide)(PART_s *part);          // 0x40
-  void (*kill)(PART_s *part, i32 reason); // 0x44
-  u32 pad48[(0x9c - 0x48) / 4];
-  f32 time_step; // 0x9c
-  i32 group;     // 0xa0
-  u32 pada4[(0xd8 - 0xa4) / 4];
-};
 
-struct AddPartParams;
-extern AddPartParams Default_ADDPART;
 extern f32 FRAMETIME;
 
 numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
 void MakeThrowVector(nuvec_s *out_, nuvec_s *from, nuvec_s *q_, nuvec_s *vel,
                      f32 spd, f32 grav);
-void PartCollide_3D(PART_s *part);
 void PartKill_ForceThrow(PART_s *part, i32 reason);
-struct AddPartParams;
-PART_s *AddPart(AddPartParams *params);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 void PlaySfx(char *name, nuvec_s *position);
 
@@ -835,8 +810,8 @@ PART_s *GizForce_Throw(GameObject_s *object, GIZFORCE_s *force, f32 speed,
   MakeThrowVector(&velocity, (nuvec_s *)&matrix->m30,
                   &object->force_throw_target->collision_position, &v000, speed,
                   gravity);
-  GizForceAddPart params = (*(GizForceAddPart *)&Default_ADDPART);
-  params.f14 = params.f18 = 0.15f;
+  AddPartParams params = Default_ADDPART;
+  params.start_radius = params.end_radius = 0.15f;
   params.gravity = gravity;
   params.time_step = FRAMETIME;
   params.matrix = matrix;
@@ -844,10 +819,10 @@ PART_s *GizForce_Throw(GameObject_s *object, GIZFORCE_s *force, f32 speed,
   params.special = special;
   params.flags = 0xc39b;
   params.owner = object;
-  params.group = object->object_id;
-  params.collide = PartCollide_3D;
-  params.kill = PartKill_ForceThrow;
-  PART_s *part = AddPart((AddPartParams *)&params);
+  params.hostility_group = object->object_id;
+  params.collision_fn = PartCollide_3D;
+  params.kill_fn = PartKill_ForceThrow;
+  PART_s *part = AddPart(&params);
   NewRumble((nupad_s *)object->p112c->bound_pad, 0.5f, 0);
   PlaySfx("JForcePush", &object->collision_position);
   GameAnimSet_SetVisibility(force->anim_set, 0);

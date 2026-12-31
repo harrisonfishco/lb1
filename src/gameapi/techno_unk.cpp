@@ -362,11 +362,11 @@ static i32 FindTwoGameObjects(char **out, i32 a, char *skip, i32 c) {
       }
       if (n == 2) {
         if (c == 0 && out != 0) {
-          char *p = out[1];
-          char *q = out[0];
-          if (*(f32 *)(p + 0x988) < *(f32 *)(q + 0x988)) {
-            out[0] = p;
-            out[1] = q;
+          GameObject_s *p = (GameObject_s *)out[1];
+          GameObject_s *q = (GameObject_s *)out[0];
+          if (p->f988 < q->f988) {
+            out[0] = (char *)p;
+            out[1] = (char *)q;
           }
         }
         return 2;

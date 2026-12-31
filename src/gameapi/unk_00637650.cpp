@@ -664,7 +664,7 @@ extern char *g_unk00a95800;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
-void FUN_00638900(char *o, i32 alpha) {
+void FUN_00638900(GameObject_s *o, i32 alpha) {
   ADDGAMEMSG msg;
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   nuvec_s pos;
@@ -679,7 +679,7 @@ void FUN_00638900(char *o, i32 alpha) {
   factor =
       (world->area != 0 ? *(f32 *)((char *)world->area + 0xb8) : 1.0f) * 2.0f;
   f32 sc;
-  if (*(u8 *)(o + 0x24c) == 0) {
+  if (o->b24c == 0) {
     red = 0;
     green = 0x7f;
     blue = 0xff;
@@ -692,35 +692,34 @@ void FUN_00638900(char *o, i32 alpha) {
     id = g_unk009631ac;
     sc = 0.0f;
   }
-  if (*(char **)(o + 0x1158) != 0 && g_unk009604c0 != -1 &&
-      *(i8 *)(*(char **)(o + 0x1158) + 0x9db) == g_unk009604c0) {
-    o = *(char **)(o + 0x1158);
+  if (o->p1158 != 0 && g_unk009604c0 != -1 &&
+      o->p1158->character_context == g_unk009604c0) {
+    o = o->p1158;
   }
-  pos.x = *(f32 *)(o + 0x190);
-  pos.y = *(f32 *)(o + 0x1528) * *(f32 *)(o + 0xa8) + *(f32 *)(o + 0x60) +
-          factor * 0.5 * (f64)0.05f;
-  pos.z = *(f32 *)(o + 0x198);
-  if (*(u8 *)(o + 0x1310) & 0x20) {
+  pos.x = o->upper_position.x;
+  pos.y = o->top1528 * o->scale + o->position.y + factor * 0.5 * (f64)0.05f;
+  pos.z = o->upper_position.z;
+  if (o->b1310 & 0x20) {
     n = 0;
-    half = *(f32 *)(o + 0x1dc);
-    if (*(f32 *)(o + 0x1e0) > half) {
-      half = *(f32 *)(o + 0x1e0);
+    half = o->radius;
+    if (o->height > half) {
+      half = o->height;
     }
     half = half + (VehicleArea != 0 ? 3.0f : 1.0f);
-    lo.x = ((nuvec_s *)(o + 0x80))->x - half;
-    lo.y = ((nuvec_s *)(o + 0x80))->y - half;
-    lo.z = ((nuvec_s *)(o + 0x80))->z - half;
-    hi.x = ((nuvec_s *)(o + 0x80))->x + half;
-    hi.y = ((nuvec_s *)(o + 0x80))->y + half;
-    hi.z = ((nuvec_s *)(o + 0x80))->z + half;
+    lo.x = o->collision_position.x - half;
+    lo.y = o->collision_position.y - half;
+    lo.z = o->collision_position.z - half;
+    hi.x = o->collision_position.x + half;
+    hi.y = o->collision_position.y + half;
+    hi.z = o->collision_position.z + half;
     sum.z = 0.0f;
     sum.x = 0.0f;
-    sum.y = *(f32 *)(o + 0x84);
+    sum.y = o->collision_position.y;
     for (i32 k = 0; k < 20; k++) {
-      nuvec_s *p = (nuvec_s *)(o + 0xbc8 + k * 0x40);
-      if ((*(Unk638900Tab **)(o + 0x50))->present[k] && !(p->x < lo.x) &&
-          !(p->x > hi.x) && !(p->y < lo.y) && !(p->y > hi.y) &&
-          !(p->z < lo.z) && !(p->z > hi.z)) {
+      nuvec_s *p = (nuvec_s *)&o->locator_matrices[k].m30;
+      if (o->p50->points_of_interest[k] && !(p->x < lo.x) && !(p->x > hi.x) &&
+          !(p->y < lo.y) && !(p->y > hi.y) && !(p->z < lo.z) &&
+          !(p->z > hi.z)) {
         n++;
         sum.x += p->x;
         sum.z += p->z;
@@ -753,7 +752,7 @@ void FUN_00638900(char *o, i32 alpha) {
   pos.y = g_unk009654a0 * factor * 0.5 + pos.y;
   msg.scale = factor * MissionPlayerIconSize;
   {
-    msg.icon = CDataList[*(i16 *)(o + 0x15b0)].icon_model;
+    msg.icon = CDataList[o->character_id].icon_model;
     if (msg.icon != -1) {
       msg.special = &world->lev_objs[msg.icon].special;
       AddGameMsg(&msg);

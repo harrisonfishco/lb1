@@ -62,16 +62,6 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-typedef struct GIZOBSTACLESYS_s {
-  GIZOBSTACLE *obstacles; // 0x00
-  GIZMO **p4;             // 0x04, active gizmos
-  u16 count;              // 0x08
-  u16 max;                // 0x0a
-  u16 active_count;       // 0x0c
-  u8 pade[0x10 - 0xe];
-  void *pool; // 0x10
-} GIZOBSTACLESYS;
-
 typedef struct GIZOBSTACLEPROGRESS_s {
   u32 active[4];  // 0x00
   u32 visible[4]; // 0x10

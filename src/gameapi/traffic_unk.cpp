@@ -16,6 +16,8 @@
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
+#include "../batman/worldinfo_type_unk.h"
+#include "../nu2api/nu3d/nugscn_unk.h"
 #include "../nu2api/nu3d/nuhspecial.h"
 
 struct TRAFFICANIM_s {
@@ -53,10 +55,6 @@ struct TRAFFICANIMSYS_s {
   i8 animation_count;           // 0x77e0
   i8 vehicle_count;             // 0x77e1
 };
-struct TRAFFICWORLD_s {
-  u8 pad0[0x140];
-  nugscn_s *current_gscn; // 0x140
-};
 void TrafficAnim_yoffset(NUFPAR *parser);
 void Traffic_animobj(NUFPAR *parser);
 void Traffic_frame_interval(NUFPAR *parser);
@@ -76,7 +74,7 @@ NUFPCOMJMP g_unk009674e8[6] = {{"animobj", Traffic_animobj},
 static TRAFFICANIMSYS_s *parse_trafficanimsys = 0;
 static TRAFFICANIM_s *parse_trafficanim = 0;
 static TRAFFICANIM_s reference_trafficanim = {0};
-TRAFFICWORLD_s *parse_worldinfo = 0;
+WORLDINFO_s *parse_worldinfo = 0;
 
 i32 NuFParGetWord(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);
@@ -181,15 +179,6 @@ void Traffic_vehicle(NUFPAR *parser) {
   }
 }
 
-struct TWorldView {
-  char pad0[0x104];
-  VARIPTR giz_buffer; // 0x104
-  VARIPTR buffer_end; // 0x108
-  char pad10c[0x140 - 0x10c];
-  nugscn_s *current_gscn; // 0x140
-  char pad144[0x52f0 - 0x144];
-  TRAFFICANIMSYS_s *trafficanim_sys; // 0x52f0
-};
 struct TMtx {
   f32 m[4][4];
 };
@@ -203,7 +192,7 @@ struct nuvec_s;
 i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *pos);
 extern "C" float NuAnimEndFrameOld(void *animation_data);
 
-void TrafficAnimSys_Configure(TWorldView *world, char *config) {
+void TrafficAnimSys_Configure(WORLDINFO_s *world, char *config) {
   NUFPAR *parser;
   VARIPTR old_buffer;
   VARIPTR old_end;
@@ -222,15 +211,15 @@ void TrafficAnimSys_Configure(TWorldView *world, char *config) {
   if (parser == NULL) {
     return;
   }
-  old_buffer = world->giz_buffer;
+  old_buffer = world->buffer_ptr;
   old_end = world->buffer_end;
   TRAFFICANIMSYS_s *sys = (TRAFFICANIMSYS_s *)GameBufferAlloc(
-      &world->giz_buffer, &world->buffer_end, 0x77e4);
+      &world->buffer_ptr, &world->buffer_end, 0x77e4);
   world->trafficanim_sys = sys;
   if (sys == NULL) {
     return;
   }
-  parse_worldinfo = (TRAFFICWORLD_s *)world;
+  parse_worldinfo = world;
   parse_trafficanimsys = sys;
   memset(&reference_trafficanim, 0, sizeof(reference_trafficanim));
   NuFParPushCom(parser, g_unk009674e8);
@@ -284,7 +273,7 @@ void TrafficAnimSys_Configure(TWorldView *world, char *config) {
       }
     }
   } else {
-    world->giz_buffer = old_buffer;
+    world->buffer_ptr = old_buffer;
     world->buffer_end = old_end;
     world->trafficanim_sys = NULL;
   }
@@ -399,16 +388,6 @@ void FUN_006595f0(TRAFFICANIMSYS_s *system) {
   }
 }
 
-struct TrafficGScene {
-  u8 pad0[0x74];
-  i32 num_rooms; // 0x74
-};
-struct TrafficRoomWorld {
-  u8 pad0[0x140];
-  TrafficGScene *current_gscn; // 0x140
-  u8 pad144[0x2ad8 - 0x144];
-  u8 *rooms_visible; // 0x2ad8
-};
 struct TrafficDrawAnim {
   nuhspecial_s special; // 0x00
   u8 padc[0x20 - 0xc];
@@ -440,11 +419,8 @@ void FUN_00659770(TRAFFICANIMSYS_s *sys) {
   if (g_unk009674d4 != 0) {
     TrafficDrawLink *instance;
     u32 visible_rooms = 0;
-    for (room = 0;
-         room < ((TrafficRoomWorld *)WORLD)->current_gscn->num_rooms &&
-         room < 32;
-         ++room) {
-      if (((TrafficRoomWorld *)WORLD)->rooms_visible[room] != 0) {
+    for (room = 0; room < WORLD->current_gscn->num_rooms && room < 32; ++room) {
+      if (WORLD->rooms_visible_ptr[room] != 0) {
         visible_rooms |= 1U << room;
       }
     }

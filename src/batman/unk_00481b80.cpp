@@ -39,6 +39,7 @@
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
+struct Unk_0063fc80Src;
 struct cutsys_s;
 
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -1364,8 +1365,7 @@ static void GizActions_PlaySfx(GIZFLOW *flow, FLOWBOX *box, char **params,
 }
 
 char *RtlFindEntryByUserId(u32 user_id);
-void FUN_0063fc80(struct Unk_0063fc80Owner *o, struct Unk_0063fc80Src *s,
-                  i32 id);
+void FUN_0063fc80(WORLDINFO_s *o, struct Unk_0063fc80Src *s, i32 id);
 void Unk_0063fc20(struct Unk_0063fc20Obj *o, struct Unk_0063fc20Vec *v);
 void Light_SetBit0(struct LightView_0063fc00 *l, i32 on);
 
@@ -1407,8 +1407,7 @@ static void GizActions_SetRTL(void *flow, void *box, char **params, i32 count) {
   if (id != -1) {
     char *e = RtlFindEntryByUserId(id);
     if (e != 0) {
-      FUN_0063fc80((struct Unk_0063fc80Owner *)WORLD,
-                   (struct Unk_0063fc80Src *)e, id);
+      FUN_0063fc80(WORLD, (struct Unk_0063fc80Src *)e, id);
       if (have_color) {
         Unk_0063fc20((struct Unk_0063fc20Obj *)e,
                      (struct Unk_0063fc20Vec *)&color);

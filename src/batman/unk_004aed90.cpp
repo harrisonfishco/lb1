@@ -250,7 +250,7 @@ void FUN_0058e6f0(RtlUpdView *view, f32 v);
 void FUN_006391b0(Unk639100Sys *sys);
 void FUN_006374f0(i32 a, i32 b);
 void Unk_005f3630(Unk5f3630Set *set);
-void FUN_005e3410(Unk5e30f0World *w);
+void FUN_005e3410(WORLDINFO_s *w);
 void Grabber_Update(struct WORLDINFO_s *world);
 void FUN_006595f0(struct TRAFFICANIMSYS_s *system);
 void FUN_00658990(BDSYS_s *sys);
@@ -258,7 +258,7 @@ void GizmoSysEarlyUpdate(struct GIZMOSYS_s *gizmo_sys, void *world,
                          f32 delta_time);
 void PartsRunCallback_005845c0(f32 frame_time);
 extern "C" void TerrainPlatformNewUpdate(void);
-void UpdateSpecialSfx(SpecialSfxWorld *world);
+void UpdateSpecialSfx(WORLDINFO_s *world);
 void Teleports_ClearE8(WORLDINFO_s *world);
 void FUN_005f0420(void);
 void FUN_0043acd0(void);
@@ -366,7 +366,7 @@ void FUN_00659770(TRAFFICANIMSYS_s *sys);
 void Unk00658dc0(nulistlnk_s *obj);
 void GizmoSysDraw(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time);
 void FUN_00431190(struct List00430f60 *l);
-void SpecialMiniKits_Draw(MiniKitWorld *world);
+void SpecialMiniKits_Draw(WORLDINFO_s *world);
 void FUN_00665610(void);
 void CutScene_DrawGizmos(WORLDINFO_s *world);
 void FUN_005a4700(WORLDINFO_s *obj);
@@ -546,7 +546,7 @@ static __declspec(noinline) void NuMainUpdateFrame(WORLDINFO_s *world,
     FUN_006391b0((Unk639100Sys *)world->char_platform_sys);
     FUN_006374f0(-1, -1);
     Unk_005f3630((Unk5f3630Set *)WORLD->f53a0);
-    FUN_005e3410((Unk5e30f0World *)world);
+    FUN_005e3410(world);
     Grabber_Update(world);
     FUN_006595f0(world->trafficanim_sys);
     FUN_00658990((BDSYS_s *)world->bd_sys);
@@ -559,7 +559,7 @@ static __declspec(noinline) void NuMainUpdateFrame(WORLDINFO_s *world,
     if (world->current_level->flags & 8) {
       TerrainPlatformNewUpdate();
     }
-    UpdateSpecialSfx((SpecialSfxWorld *)world);
+    UpdateSpecialSfx(world);
     Teleports_ClearE8(world);
     FUN_005f0420();
     if (g_unk00a97bac[0] > 0.0f) {
@@ -764,7 +764,7 @@ static __declspec(noinline) void NuMainRenderWorld(WORLDINFO_s *world) {
     Unk00658dc0((nulistlnk_s *)world->bd_sys);
     GizmoSysDraw(world->gizmo_sys, world, FRAMETIME);
     FUN_00431190(world->f5300);
-    SpecialMiniKits_Draw((MiniKitWorld *)world);
+    SpecialMiniKits_Draw(world);
     FUN_00665610();
   } else {
     CutScene_DrawGizmos(world);
@@ -951,7 +951,7 @@ void FUN_004abda0(void);
 void FUN_005a0960(Unk5a08a0Obj *o, i32 same, Unk5a0960Flag *f, i32 flag);
 void legoSetMusicVolume(float v);
 void ResetFrameCounters(void);
-void FUN_006424c0(UnkWorldPage2 *w);
+void FUN_006424c0(WORLDINFO_s *w);
 void edgraStartPage(i8 page);
 void edgraStopPage(i8 page);
 void FUN_005f7b30(WORLDINFO_s *a);
@@ -984,7 +984,7 @@ void LightList_DestroyAll(LightList005f2830 *list);
 void ViewCamSetActive(void *cam, i32 flag);
 void NuSound3StopRumble(void);
 void Unk_00528a10(void);
-void FUN_00642510(UnkWorldPage2 *w);
+void FUN_00642510(WORLDINFO_s *w);
 void CutScenes_Stop(cutsys_s *system);
 void NuSound3FlushLoops(void);
 struct CreditsObj_s;
@@ -1232,7 +1232,7 @@ i32 Batte_main(i32 argc, char **argv) {
       if (NewMode == 0) {
         reset_load = 1;
       }
-      FUN_006424c0((UnkWorldPage2 *)WORLD);
+      FUN_006424c0(WORLD);
       if (WORLD->page_grass != -1) {
         edgraStartPage((u8)WORLD->page_grass);
       }
@@ -1393,7 +1393,7 @@ i32 Batte_main(i32 argc, char **argv) {
         edgraStopPage((u8)WORLD->page_grass);
       }
       FUN_005f7b50(WORLD);
-      FUN_00642510((UnkWorldPage2 *)WORLD);
+      FUN_00642510(WORLD);
       CutScenes_Stop(WORLD->cutscene_sys);
       if (g_unk00a28b4c == 0) {
         NuSound3FlushLoops();

@@ -2697,8 +2697,8 @@ static f32 Condition_RespawnLocatorIs(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 extern i32 MiniCutCam;
-struct Unk41a080Spline;
-extern Unk41a080Spline *ObstacleCamSpl;
+struct nugspline_s;
+extern struct nugspline_s *ObstacleCamSpl;
 
 static f32 Condition_InMiniCut(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                AIPACKET_s *packet, char *arg, void *data) {
@@ -7902,13 +7902,7 @@ static i32 Action_CopyMessage(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-struct AddPartParams;
-extern AddPartParams Default_ADDPART;
-
 struct PART_s;
-struct AddPartParams;
-PART_s *AddPart(AddPartParams *part);
-void PartCollide_3D(PART_s *part);
 
 extern f32 ForceThrowGravity;
 extern f32 ForceThrowSpeed;

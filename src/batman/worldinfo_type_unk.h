@@ -4,6 +4,8 @@
 #pragma once
 
 #include "../gameapi/levelsfxentry_unk.h"
+#include "../gameapi/levelsplines_unk.h"
+#include "../gameapi/minikit_unk.h"
 #include "../nu2api/nu2api_types.h"
 #include "../nu2api/nu3d/nuhspecial.h"
 
@@ -102,12 +104,14 @@ struct WORLDINFO_s {
   u32 u2970;                              // 0x2970
   i32 i2974;                              // 0x2974
   void *icons_scene;                      // 0x2978
-  u8 pad5[0x29c8 - 0x297c];
-  struct MINIKIT **minikits;             // 0x29c8, one per area, for the hub
-  struct SOCKSYS_s *sock_sys;            // 0x29cc
-  struct APIOBJECTSYS_s *api_object_sys; // 0x29d0
-  u8 room_visibility_flag;               // 0x29d4
-  u8 rooms_visible[0x100];               // 0x29d5
+  MINIKIT minikit;                        // 0x297c, of this area
+  MINIKIT status_minikits[2];             // 0x2994, of the status screen
+  struct CHARSCENE_s *character_scenes;   // 0x29c4
+  struct MINIKIT **minikits;              // 0x29c8, one per area, for the hub
+  struct SOCKSYS_s *sock_sys;             // 0x29cc
+  struct APIOBJECTSYS_s *api_object_sys;  // 0x29d0
+  u8 room_visibility_flag;                // 0x29d4
+  u8 rooms_visible[0x100];                // 0x29d5
   u8 pad5x[3];
   u8 *rooms_visible_ptr; // 0x2ad8, one byte per portal room (GizObstacles_Draw)
   i32 page_pp;           // 0x2adc
@@ -115,15 +119,18 @@ struct WORLDINFO_s {
   i32 page_anim;         // 0x2ae4
   i32 page_grass;        // 0x2ae8
   void *burnset;         // 0x2aec
-  struct cutsys_s *cutscene_sys; // 0x2af0
-  void *rtl_set;                 // 0x2af4
-  i32 rtl_direction_id;          // 0x2af8
-  nuvec_s *rtl_direction;        // 0x2afc
-  u8 pad5c[0x2b04 - 0x2b00];
-  LEVEL_OBJECT_RUNTIME_s *lev_objs;    // 0x2b04, saga name
-  struct nugspline_s **camera_splines; // 0x2b08
-  GIZMOSYS_s *gizmo_sys;               // 0x2b0c
-  struct GIZFLOW *giz_flow;            // 0x2b10
+  struct cutsys_s *cutscene_sys;         // 0x2af0
+  void *rtl_set;                         // 0x2af4
+  i32 rtl_direction_id;                  // 0x2af8
+  nuvec_s *rtl_direction;                // 0x2afc
+  struct Unk_0063fc80Set *lighting_set;  // 0x2b00
+  LEVEL_OBJECT_RUNTIME_s *lev_objs;      // 0x2b04, saga name
+  union {                                // 0x2b08
+    struct nugspline_s **camera_splines; // LEVELSPLINECOUNT
+    struct LEVELSPLINES_s *level_splines;
+  };
+  GIZMOSYS_s *gizmo_sys;    // 0x2b0c
+  struct GIZFLOW *giz_flow; // 0x2b10
   u8 pad7[0x2b20 - 0x2b14];
   u16 sfx_bits[100]; // 0x2b20
   u8 pad2be8[0x2bec - 0x2be8];
@@ -155,7 +162,13 @@ struct WORLDINFO_s {
   struct GIZTURRETSYS_s *giz_turret_sys;             // 0x47cc
   struct PUSHBLOCK_s *pushblocks;                    // 0x47d0
   i32 pushblock_count;                               // 0x47d4
-  u8 pad47d8[0x47f4 - 0x47d8];
+  nuvec_s *pushblock_positions;                      // 0x47d8
+  i32 pushblock_position_count;                      // 0x47dc
+  i32 special_sfx_count;                             // 0x47e0
+  struct SpecialSfxEntry *special_sfx;               // 0x47e4
+  i32 special_sfx_event_count;                       // 0x47e8
+  struct SpecialSfxEvent *special_sfx_events;        // 0x47ec
+  u8 pad47f0[0x47f4 - 0x47f0];
   struct SPINNER_s *spinners;       // 0x47f4
   i32 spinner_count;                // 0x47f8
   void *spinner_pool;               // 0x47fc
@@ -163,12 +176,18 @@ struct WORLDINFO_s {
   u8 pad4804[0x4808 - 0x4804];
   struct RIPPLEEFFECT_s *ripple_effects; // 0x4808
   i32 ripple_effect_count;               // 0x480c
-  i32 ripple_effect_indices[2];          // 0x4810
-  struct sGizFlockSys *gizflock_sys;     // 0x4818
-  struct SpecialObj0065e720 *splines;    // 0x481c
-  i32 spline_count;                      // 0x4820
-  LEVELSFXENTRY_s level_sfx[64];         // 0x4824
-  i32 level_sfx_count;                   // 0x4c24
+  union {                                // 0x4810
+    i32 ripple_effect_indices[2];
+    struct {
+      i32 water_ripple_effect;
+      i32 sabre_ripple_effect;
+    };
+  };
+  struct sGizFlockSys *gizflock_sys;  // 0x4818
+  struct SpecialObj0065e720 *splines; // 0x481c
+  i32 spline_count;                   // 0x4820
+  LEVELSFXENTRY_s level_sfx[64];      // 0x4824
+  i32 level_sfx_count;                // 0x4c24
   u8 pad8b1[0x51a8 - 0x4c28];
   struct FADER_s *faders; // 0x51a8
   i32 fader_count;        // 0x51ac
@@ -176,14 +195,14 @@ struct WORLDINFO_s {
   struct PORTALDOOR_s *portal_doors;           // 0x51bc
   i32 portal_door_count;                       // 0x51c0
   struct level_sfx_pulse_prefix_s *pulses_sys; // 0x51c4
-  u8 pad51c8[0x51cc - 0x51c8];
-  struct TIGHTROPE_s *tightropes;     // 0x51cc
-  i32 tightrope_count;                // 0x51d0
-  struct SIGNAL_s *signals;           // 0x51d4
-  i32 signal_count;                   // 0x51d8
-  struct LEVER_s *levers;             // 0x51dc
-  i32 lever_count;                    // 0x51e0
-  struct GIZPANELSYS_s *gizpanel_sys; // 0x51e4
+  struct MiniKitSys *minikit_piece_sys;        // 0x51c8
+  struct TIGHTROPE_s *tightropes;              // 0x51cc
+  i32 tightrope_count;                         // 0x51d0
+  struct SIGNAL_s *signals;                    // 0x51d4
+  i32 signal_count;                            // 0x51d8
+  struct LEVER_s *levers;                      // 0x51dc
+  i32 lever_count;                             // 0x51e0
+  struct GIZPANELSYS_s *gizpanel_sys;          // 0x51e4
   u8 pad51e8[0x51ec - 0x51e8];
   struct TECHNO_s *technos;                     // 0x51ec
   i32 techno_count;                             // 0x51f0
@@ -222,27 +241,32 @@ struct WORLDINFO_s {
   struct EDGIZSHADOW_s *shadow_editor;               // 0x5284
   struct GIZBOMBGENSYS_s *giz_bombgen_sys;           // 0x5288
   struct List006323a0 *rail_sys;                     // 0x528c
-  u8 pad5290[0x52f0 - 0x5290];
-  struct TRAFFICANIMSYS_s *trafficanim_sys; // 0x52f0
-  struct BDSYS_s *bd_sys;                   // 0x52f4
-  struct PLUGSYS_s *plug_sys;               // 0x52f8
-  struct PUZZLESYS_s *puzzle_sys;           // 0x52fc
-  struct List00430f60 *f5300;               // 0x5300
-  i32 belt_active;                          // 0x5304
-  u32 ripple_mtls;                          // 0x5308
+  struct Unk636f40Aux *bug_pit_sys;                  // 0x5290
+  struct Res006111a0 *customiser_resources[11];      // 0x5294, by category
+  nugscn_s *customiser_shared[11];                   // 0x52c0
+  nugscn_s *customiser_scene;                        // 0x52ec
+  struct TRAFFICANIMSYS_s *trafficanim_sys;          // 0x52f0
+  struct BDSYS_s *bd_sys;                            // 0x52f4
+  struct PLUGSYS_s *plug_sys;                        // 0x52f8
+  struct PUZZLESYS_s *puzzle_sys;                    // 0x52fc
+  struct List00430f60 *f5300;                        // 0x5300
+  i32 belt_active;                                   // 0x5304
+  u32 ripple_mtls;                                   // 0x5308
   u8 pad530c[0x5380 - 0x530c];
   nuvec_s light_ambient; // 0x5380, of what the lights scene reaches
   f32 light_scale;       // 0x538c
   struct TERRSURFACE_s *surface_types; // 0x5390, this level's own SurfaceTypes
   void *layer_types;                   // 0x5394, and LayerTypes
-  u8 pad5398[0x53a0 - 0x5398];
-  struct Unk5f3630Set *f53a0; // 0x53a0
-  u8 pad53a4[0x53ac - 0x53a4];
-  struct vufnt_s *font;               // 0x53ac
-  struct SHOP_s *shop;                // 0x53b0
-  struct LightningManager *lightning; // 0x53b4
-  i32 fogless_special_count;          // 0x53b8, drawn without fog
-  nuhspecial_s *fogless_specials;     // 0x53bc
-  nuhspecial_s *u53c0;                // 0x53c0, FUN_004785a0
-  struct GAMESAVE_s *saved_game;      // 0x53c4, WorldInfo[] stride is 0x53c8
+  struct CutsceneEntry_s *cutscene_characters; // 0x5398
+  i32 cutscene_character_count;                // 0x539c
+  struct Unk5f3630Set *f53a0;                  // 0x53a0
+  struct Unk5e3410Ent *u53a4;                  // 0x53a4
+  i32 u53a4_count;                             // 0x53a8
+  struct vufnt_s *font;                        // 0x53ac
+  struct SHOP_s *shop;                         // 0x53b0
+  struct LightningManager *lightning;          // 0x53b4
+  i32 fogless_special_count;                   // 0x53b8, drawn without fog
+  nuhspecial_s *fogless_specials;              // 0x53bc
+  nuhspecial_s *u53c0;                         // 0x53c0, FUN_004785a0
+  struct GAMESAVE_s *saved_game; // 0x53c4, WorldInfo[] stride is 0x53c8
 };

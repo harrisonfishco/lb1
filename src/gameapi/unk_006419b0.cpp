@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "addpart_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "unk_006410f0.h"
@@ -197,38 +198,7 @@ void FUN_00641da0(SnakeObject_s *object) {
 
 struct PART_s;
 
-struct SnakeAddPart_s {
-  NUMTX *matrix; // 0x00
-  i32 pad04;
-  NUVEC *velocity; // 0x08
-  i32 pad0c[2];
-  f32 start_radius; // 0x14
-  f32 end_radius;   // 0x18
-  f32 gravity;      // 0x1c
-  i32 pad20;
-  nuhspecial_s *special; // 0x24
-  i32 pad28;
-  u32 flags; // 0x2c
-  i32 pad30[3];
-  void (*impact_fn)(PART_s *); // 0x3c
-  i32 pad40[4];
-  void (*stop_fn)(PART_s *); // 0x50
-  i32 pad54;
-  void (*draw_fn)(PART_s *); // 0x58
-  i32 pad5c[16];
-  f32 time_step; // 0x9c
-  i32 padA0;
-  void *lighting_data; // 0xa4
-  i32 padA8[12];
-};
-
-void PartStop_Flickerer(PART_s *part);
-i32 PartDraw_Flickerer(PART_s *part);
-void PartImpact_Brick(PART_s *part);
 void SetKillPartMom(NUVEC *momentum);
-struct AddPartParams;
-PART_s *AddPart(AddPartParams *params);
-extern AddPartParams Default_ADDPART;
 
 // from saga-pc legoapi/snake.cpp BlowUpSnakeBody
 void BlowUpSnakeBody(SnakeObject_s *object) {
@@ -236,7 +206,7 @@ void BlowUpSnakeBody(SnakeObject_s *object) {
   NUMTX matrix;
   NUVEC scale;
   NUVEC momentum;
-  SnakeAddPart_s params;
+  AddPartParams params;
   if (object == NULL || object->snake_body == NULL) {
     return;
   }
@@ -257,7 +227,7 @@ void BlowUpSnakeBody(SnakeObject_s *object) {
     if (NuSpecialExistsFn(special)) {
       SetKillPartMom(&momentum);
       momentum.y += g_unk00966534;
-      params = (*(SnakeAddPart_s *)&Default_ADDPART);
+      params = Default_ADDPART;
       params.matrix = &matrix;
       params.velocity = &momentum;
       params.start_radius = 0.1f;
@@ -265,12 +235,12 @@ void BlowUpSnakeBody(SnakeObject_s *object) {
       params.gravity = -5.0f;
       params.special = special;
       params.time_step = FRAMETIME;
-      params.lighting_data = &object->lighting_packet;
+      params.lighting_data = (AddPartLightData *)&object->lighting_packet;
       params.flags = 0x90;
       params.stop_fn = PartStop_Flickerer;
-      params.draw_fn = ((void (*)(PART_s *))PartDraw_Flickerer);
+      params.draw_fn = PartDraw_Flickerer;
       params.impact_fn = PartImpact_Brick;
-      AddPart((AddPartParams *)&params);
+      AddPart(&params);
     }
   }
   if (object->snake_body != NULL) {
@@ -285,7 +255,7 @@ void SnakeBeenHit(SnakeObject_s *object) {
   NUMTX matrix;
   NUVEC scale;
   NUVEC momentum;
-  SnakeAddPart_s params;
+  AddPartParams params;
   if (object == NULL || object->snake_body == NULL ||
       object->snake_body->segment_count <= 2) {
     return;
@@ -308,7 +278,7 @@ void SnakeBeenHit(SnakeObject_s *object) {
     if (NuSpecialExistsFn(special)) {
       SetKillPartMom(&momentum);
       momentum.y += g_unk00966534;
-      params = (*(SnakeAddPart_s *)&Default_ADDPART);
+      params = Default_ADDPART;
       params.matrix = &matrix;
       params.velocity = &momentum;
       params.start_radius = 0.1f;
@@ -316,12 +286,12 @@ void SnakeBeenHit(SnakeObject_s *object) {
       params.gravity = -5.0f;
       params.special = special;
       params.time_step = FRAMETIME;
-      params.lighting_data = &object->lighting_packet;
+      params.lighting_data = (AddPartLightData *)&object->lighting_packet;
       params.flags = 0x90;
       params.stop_fn = PartStop_Flickerer;
-      params.draw_fn = ((void (*)(PART_s *))PartDraw_Flickerer);
+      params.draw_fn = PartDraw_Flickerer;
       params.impact_fn = PartImpact_Brick;
-      AddPart((AddPartParams *)&params);
+      AddPart(&params);
     }
   }
   object->snake_body->segment_count -= 2;

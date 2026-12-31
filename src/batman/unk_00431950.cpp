@@ -1189,12 +1189,12 @@ void *FUN_00431cb0(char **p) {
 }
 
 void Unk_00431cd0(char **p) {
-  char *a = (char *)(((u32)*p + 0xf) & ~0xf);
-  *p = a + 0x7e18;
-  Game_ = (GAMESAVE_s *)a;
-  a = (char *)(((u32)*p + 0xf) & ~0xf);
-  *p = a + 0x7e18;
-  g_unk009c59e0 = (GAMESAVE_s *)a;
+  GAMESAVE_s *a = (GAMESAVE_s *)(((u32)*p + 0xf) & ~0xf);
+  *p = (char *)a + 0x7e18;
+  Game_ = a;
+  a = (GAMESAVE_s *)(((u32)*p + 0xf) & ~0xf);
+  *p = (char *)a + 0x7e18;
+  g_unk009c59e0 = a;
   g_unk009c59d0 = Game_->customiser[0];
 }
 
@@ -1344,19 +1344,19 @@ void InitGameBeforeConfig(void) {
   Game_ = (GAMESAVE_s *)permbuffer_base.addr;
   permbuffer_base.addr += 0x7e18;
   permbuffer_base.addr = (permbuffer_base.addr + 15) & ~15;
-  u8 *second = (u8 *)permbuffer_base.addr;
+  GAMESAVE_s *second = (GAMESAVE_s *)permbuffer_base.addr;
   permbuffer_base.addr += 0x7e18;
-  g_unk009c59e0 = (GAMESAVE_s *)second;
+  g_unk009c59e0 = second;
   g_unk009c59d0 = Game_->customiser[0];
   SaveSystemInitialiseEx(6, GetGameU16_00431d70, Game_, 0x7e18, 1,
                          (i32)Unk_004dbe60);
   Game_OptionsSave = &Game_->options;
-  g_unk00aca8fc = Game_->levels;
+  g_unk00aca8fc = &Game_->levels[0];
   Game_AreaSave = &Game_->areas[0];
-  EpisodeSave = Game_->episodes;
+  EpisodeSave = &Game_->episodes[0];
   Game_CharacterSave = Game_->characters;
   (*(u16 **)&Game_CompletionSave) = &Game_->completion_points;
-  g_unk00acd7fc = (u8 *)&Game_->missions;
+  g_unk00acd7fc = (u8 *)Game_->missions.best_times;
   g_unk00ab08b0 = (u8 *)&Game_->coins;
   g_unk00ab3994 = &Game_->longest_combo;
   g_unk00ad0c10 = &Game_->item_mask;
@@ -1372,7 +1372,7 @@ void InitGameBeforeConfig(void) {
   SetAnimBlendMode(2);
   SetAPIObjPlaySfxByIdFn(PlaySfxById);
   SetUnk009a6ea4(0);
-  u8 *options = (u8 *)&Game_->options;
+  u8 *options = (u8 *)&Game_->options.field_0;
   i32 aspect = NuVideoGetAspect();
   options[2] &= 0xfc;
   options[0] = 0;
@@ -2351,28 +2351,26 @@ void FUN_00433b50(Unk433b50Obj *obj, NUVEC *position) {
   }
 }
 
-static void FUN_00433c40(char *obj) {
-  if ((*(u8 *)(obj + 0x1fc) & 0x80) && VehicleArea == 0) {
-    char *p54 = *(char **)(obj + 0x54);
-    u32 flags = *(u32 *)(*(char **)(p54 + 0x24) + 0x13c);
-    if ((flags & 0x4000000) && (*(u8 *)(obj + 0x1310) & 0x20) &&
-        *(u8 *)(obj + 0x9db) == 0xff && !(*(u32 *)(p54 + 4) & 0x40002000) &&
-        !(flags & 0x101000)) {
+static void FUN_00433c40(GameObject_s *obj) {
+  if ((obj->b1fc & 0x80) && VehicleArea == 0) {
+    CHARACTERDATA *p54 = obj->p54;
+    u32 flags = p54->game_character->flags13c;
+    if ((flags & 0x4000000) && (obj->b1310 & 0x20) &&
+        (u8)obj->character_context == 0xff &&
+        !(p54->model_flags & 0x40002000) && !(flags & 0x101000)) {
       f32 best = -100.0f;
       nuvec_s pos;
-      pos.x = *(f32 *)(obj + 0x5c);
-      pos.y = *(f32 *)(obj + 0x1524) * *(f32 *)(obj + 0xa8) +
-              *(f32 *)(obj + 0x60) + 0.05f;
-      pos.z = *(f32 *)(obj + 0x64);
+      pos.x = obj->position.x;
+      pos.y = obj->bottom1524 * obj->scale + obj->position.y + 0.05f;
+      pos.z = obj->position.z;
       i32 i = 0;
-      f32 *p = (f32 *)(obj + 0xbd0);
+      f32 *p = &obj->locator_matrices[0].m32;
       for (; i < 20; i++, p += 16) {
-        if (*(u32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x174) &
-            (1 << i)) {
+        if (obj->p54->game_character->shadow_locators & (1 << i)) {
           nuvec_s tmp;
-          tmp.x = p[-2] - *(f32 *)(obj + 0x5c);
-          tmp.z = p[0] - *(f32 *)(obj + 0x64);
-          NuVecRotateY(&tmp, &tmp, -(i32) * (u16 *)(obj + 0x246));
+          tmp.x = p[-2] - obj->position.x;
+          tmp.z = p[0] - obj->position.z;
+          NuVecRotateY(&tmp, &tmp, -(i32)obj->movement_angle);
           if (tmp.z > best) {
             best = tmp.z;
             pos.x = p[-2];
@@ -2391,25 +2389,23 @@ static i32 Unk_00433df0(void) { return 0; }
 
 extern i32 g_unk00ab0938;
 extern i32 (*g_unk00ace078)(void *obj);
-void FUN_00638900(char *obj, i32 alpha);
+void FUN_00638900(GameObject_s *obj, i32 alpha);
 
-static void FUN_00433e00(char *obj) {
+static void FUN_00433e00(GameObject_s *obj) {
   if (VehicleArea != 0 && g_unk00ab0938 != 0) {
     return;
   }
-  if (FadeSys.fade == 0.0f && (*(u8 *)(obj + 0x1fc) & 0x80)) {
-    if (*(f32 *)(obj + 0x120c) > 0.0f) {
-      if (*(f32 *)(obj + 0x120c) >= 2.0f ||
-          NuFmod(*(f32 *)(obj + 0x120c), 0.4f) >= (f64)0.2f) {
+  if (FadeSys.fade == 0.0f && (obj->b1fc & 0x80)) {
+    if (obj->f120c > 0.0f) {
+      if (obj->f120c >= 2.0f || NuFmod(obj->f120c, 0.4f) >= (f64)0.2f) {
         FUN_00638900(obj, 0x80);
         return;
       }
     }
-    if (*(f32 *)(obj + 0x1400) > 0.0f &&
-        !(WORLD->current_level->flags & 0x800000) &&
-        (g_unk00ace078 == 0 || !g_unk00ace078(obj))) {
+    if (obj->f1400 > 0.0f && !(WORLD->current_level->flags & 0x800000) &&
+        (g_unk00ace078 == 0 || !g_unk00ace078((char *)obj))) {
       FUN_00638900(obj, (i32)((g_unk00a96078 * (f64)0.2f + (f64)0.8f) * 128.0 *
-                              *(f32 *)(obj + 0x1400)));
+                              obj->f1400));
     }
   }
 }
@@ -2653,7 +2649,7 @@ void ReCalculateCompletionPoints() {
   }
   memset(g_unk009c5a1c.total, 0, sizeof(g_unk009c5a1c.total));
   memset(g_unk009c5a1c.got, 0, sizeof(g_unk009c5a1c.got));
-  if (AllMiniKitsDone((char *)Game_->areas, 0) != 0) {
+  if (AllMiniKitsDone((char *)Game_->areas[0].done, 0) != 0) {
     AddToCollection(-1);
   }
   for (i = 0; i < g_unk00ad0bd8.count; i++) {
@@ -3027,7 +3023,7 @@ void Backdrop_initLists(nulistlnk_s *obj);
 void Pulses_Reset(level_sfx_pulse_prefix_s *system);
 void NuSound3StopRumble(void);
 void Unk_ClearShort_004e27e0(void);
-void FUN_0063fd30(Unk63fd30Owner *owner);
+void FUN_0063fd30(WORLDINFO_s *owner);
 void Hint_SetHintFromId(i32 hint_id, i32 force, i32 allow_completed);
 void ResetRepeatSfx(void);
 void SurfaceMaskOn(u32 *surface_mask);
@@ -3054,7 +3050,7 @@ i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *processor, char *name);
 void FUN_005f4b50(WORLDINFO_s *world);
 void FUN_00445230(i32 check_hostility);
 void ResetRadios(void);
-void FUN_00636520(PlatWorld *world);
+void FUN_00636520(WORLDINFO_s *world);
 void SuperCounters_FixUpGizmos(WORLDINFO_s *wp);
 void FUN_00409230(AITRIGGERSETSYS_s *p);
 void FUN_0040a6b0(WORLDINFO_s *a, AITRIGGERSET_s *objs);
@@ -3134,7 +3130,7 @@ void CheckResetBits() {
   if (WORLD->lightning != 0) {
     WORLD->lightning->Reset();
   }
-  FUN_0063fd30((Unk63fd30Owner *)WORLD);
+  FUN_0063fd30(WORLD);
   g_unk00ad10bc = 0;
   if ((ResetBits & 0x20) != 0 && MissionSys != 0) {
     ResetTimer(&MissionSys->timer, 0.0f);
@@ -3239,7 +3235,7 @@ void CheckResetBits() {
     }
   }
   ResetRadios();
-  FUN_00636520((PlatWorld *)WORLD);
+  FUN_00636520(WORLD);
   SuperCounters_FixUpGizmos(WORLD);
   FUN_00409230(WORLD->ai_trigger_set_sys);
   FUN_0040a6b0(WORLD, (AITRIGGERSET_s *)WORLD->ai_trigger_set_sys);
@@ -3335,13 +3331,7 @@ struct nuhspecial_s;
 struct GAMECAMERA_s;
 struct PART_s;
 
-struct AddPartParams;
-extern AddPartParams Default_ADDPART;
-
 void KillPart(PART_s *part, i32 reason);
-struct AddPartParams;
-PART_s *AddPart(AddPartParams *parameters);
-void PartCollide_3D(PART_s *part);
 void MakeThrowVector(nuvec_s *out_, nuvec_s *from, nuvec_s *q_, nuvec_s *vel,
                      f32 spd, f32 grav);
 i32 ObjHitObj_Flags(GameObject_s *object);
@@ -4028,13 +4018,13 @@ static char *Unk_004335a0(char *);
 static void Unk_004335d0(void);
 static void Unk_004335e0(void);
 static i32 Unk_00433850(void);
-static void FUN_00433c40(char *);
+static void FUN_00433c40(GameObject_s *);
 static i32 FUN_004329d0(struct GameObject_s *obj, i32 reverse, i32 playSfx);
 static void FUN_00432c60(struct GameObject_s *obj, i32 flag);
 struct AnimSfxObj;
 static void AnimSfxPlay_00432df0(AnimSfxObj *, void *);
 static i32 Unk_004334c0(void);
-static void FUN_00433e00(char *);
+static void FUN_00433e00(GameObject_s *);
 void FUN_0040f1e0(void *);
 i32 FUN_0040e790(GameObject_s *);
 i32 Unk_0040f840(struct GameObject_s *obj);

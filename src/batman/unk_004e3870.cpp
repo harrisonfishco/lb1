@@ -69,7 +69,7 @@ struct MISSIONSYS_s;
 MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 i32 GCData_GetSfxId(i32 index);
 void Pulses_AddSfx(LEVEL_SFX_PULSE *system, i32 *ids, i32 *count, i32 capacity);
-void Unk_CollectEntryIds(int *out, int *out_count, struct IdListOwner *owner);
+void Unk_CollectEntryIds(int *out, int *out_count, WORLDINFO_s *owner);
 void Move_BEAST(GameObject_s *object);
 extern "C" void SetSfxBitOnByIndex(i32 index);
 extern "C" void SfxBitsCopyFromGlobal(u16 *bits);
@@ -451,8 +451,7 @@ void SetLevelSfxBits(WORLDINFO_s *world) {
   }
   AddLevelSfxGizmoSys(world->gizmo_sys, world, sfx_ids, &sfx_count, 0x400);
   FUN_005f0290((i32)world, sfx_ids, &sfx_count, 0x400);
-  Unk_CollectEntryIds((i32 *)sfx_ids, (i32 *)&sfx_count,
-                      (struct IdListOwner *)world);
+  Unk_CollectEntryIds((i32 *)sfx_ids, (i32 *)&sfx_count, world);
   for (i = 0; i < 0x640; i++) {
     u32 bits = 16;
     if ((world->sfx_bits[(u32)i / bits] & (1 << ((u32)i % bits))) != 0) {
