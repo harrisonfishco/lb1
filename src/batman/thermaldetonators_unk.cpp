@@ -1,6 +1,7 @@
 // batman/thermaldetonators_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../gameapi/addpart_unk.h"
+#include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
@@ -398,11 +399,11 @@ void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
   }
   for (f32 t = cur; t < hi; t += spread) {
     if (!(object->flags1fc & 0x80) && ((u8)object->character_context) == 0x2e) {
-      char *target = (*(char **)((char *)((char *)object->p4) + (0xe4)));
+      APIOBJECT_s *target = object->p4->opponent;
       if (target != NULL) {
         if (t < 0.0f || (t == 0.0f && mode == 1)) {
           MakeThrowVector(&velocity, (nuvec_s *)&matrix.m30,
-                          (nuvec_s *)(target + 0x80), &v000, speed, -7.5f);
+                          &target->collision_position, &v000, speed, -7.5f);
         } else if (t == 0.0f) {
           velocity.z = -(3.0 * NuCosApprox(object->movement_facing_angle) +
                          object->velocity.z);

@@ -1135,15 +1135,15 @@ char *FUN_004e8c40(i32 kind, i32 index, WORLDINFO_s *obj) {
   if (p != 0) {
     switch (kind) {
     case 0:
-      return (char *)&p->hints[index].special;
+      return (char *)&p->hints[index].special.scene;
     case 1:
-      return (char *)&p->characters[index].special;
+      return (char *)&p->characters[index].special.scene;
     case 2:
-      return (char *)&p->cheats[index].special;
+      return (char *)&p->cheats[index].special.scene;
     case 4:
-      return (char *)&p->cutscenes[index].special;
+      return (char *)&p->cutscenes[index].special.scene;
     case 5:
-      return (char *)&p->suits[index].special;
+      return (char *)&p->suits[index].special.scene;
     }
   }
   return 0;

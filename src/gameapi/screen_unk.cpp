@@ -521,8 +521,8 @@ struct FogSet_unk {
 };
 struct RtlLightView;
 RtlLightView *rtlFindNearestLight(char *base, NUVEC *pos);
-struct CutStopInfo_unk;
-extern CutStopInfo_unk *g_unk00acb71c; // CutStopInfo
+struct CUTINFO_s;
+extern CUTINFO_s *g_unk00acb71c; // CutStopInfo
 extern i32 CUTSTOPGAME;
 extern struct nucamera_s *pNuCam;
 

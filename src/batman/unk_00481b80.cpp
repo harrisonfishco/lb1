@@ -660,8 +660,8 @@ static void GizAction_SetAIState(GIZFLOW *unused0, FLOWBOX *unused1,
         }
       }
       if (matching_type != 0 && range_squared > distance_squared) {
-        object->next_state = (void *)AIStateFind(
-            state_name, ((AISCRIPTPROCESS_s *)object->p4)->script);
+        object->next_state =
+            (void *)AIStateFind(state_name, object->p4->process.script);
       }
     } else if (range_squared > distance_squared) {
       object->next_state =

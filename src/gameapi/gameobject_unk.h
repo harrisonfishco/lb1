@@ -16,7 +16,6 @@
 
 struct CABLE_s;
 struct GAMEPAD_s;
-struct nupad_s;
 
 struct GameObject_s;
 
@@ -38,8 +37,8 @@ struct PLAYERSUSPENSION {
 };
 
 struct GameObject_s {
-  GameObject_s *objptr;       // 0x00, AddGameObject: itself
-  struct Unk_GameObject4 *p4; // 0x04, AddGameObject: &process290
+  GameObject_s *objptr;  // 0x00, AddGameObject: itself
+  struct AIPACKET_s *p4; // 0x04, AddGameObject: &process290
   union {
     char anim_packet[0x39 - 8]; // 0x08, ANIMPACKET_s
     struct {
@@ -366,7 +365,7 @@ struct GameObject_s {
   GameObject_s *force_target;    // 0x9a8
   GIZMOBLOWUP_s *blowup_target;  // 0x9ac
   void *p9b0;                    // 0x9b0, Action_ThrowDetonator clears
-  void *p9b4;                    // 0x9b4
+  struct PLUG_s *plug_target;    // 0x9b4
   void *p9b8;                    // 0x9b8
   union {
     void *context_object;           // 0x9bc, what the context is about

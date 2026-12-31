@@ -1908,8 +1908,8 @@ struct Unk00acb71c {
   f32 f54; // 0x54
 };
 
-struct CutStopInfo_unk;
-extern CutStopInfo_unk *g_unk00acb71c;
+struct CUTINFO_s;
+extern CUTINFO_s *g_unk00acb71c;
 
 i32 Unk004f7170() {
   if ((Unk00acb71c *)g_unk00acb71c &&

@@ -662,7 +662,7 @@ void SecurityDoors_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
         door->state = 8;
       }
     call_frames:
-      FUN_00629950((SECURITYDOOR *)door, world, t, 1.0f);
+      FUN_00629950(door, world, t, 1.0f);
       break;
     }
     if ((door->flags & 0x4000) && door->guard_id >= 0) {
@@ -729,9 +729,10 @@ CHARACTERMODEL_s *APICharacterLoaded(i32 character_id);
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 void SetZeroLights(void);
 void SetLevelLights(void *set, f32 scale);
-i32 GameDrawCharacterModel(char *model, void *animation, numtx_s *matrix,
-                           numtx_s *secondary, numtx_s *reflection,
-                           numtx_s *auxiliary, char *object, u32 flags,
+i32 GameDrawCharacterModel(CHARACTERMODEL_s *model, void *animation,
+                           numtx_s *matrix, numtx_s *secondary,
+                           numtx_s *reflection, numtx_s *auxiliary,
+                           GameObject_s *object, u32 flags,
                            void *character_data);
 void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,
                       u16 z_rotation, f32 alpha, f32 scale, i32 object0,
@@ -827,9 +828,7 @@ void SecurityDoors_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
                      .layer_callback)(
             door, &apicharsys->char_data[door->guard_id], flags);
       if (GameDrawCharacterModel(
-              (char *)&apicharsys
-                  ->models[apicharsys->playermodelids[door->guard_id]]
-                  .model_id,
+              &apicharsys->models[apicharsys->playermodelids[door->guard_id]],
               &packet, &mtx, NULL, NULL, locators, NULL, flags,
               &apicharsys->char_data[door->guard_id]))
         door->flags |= 8;

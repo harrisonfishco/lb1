@@ -21,6 +21,8 @@
 #include "../nu2api/numath/nuvec_api.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
+
+struct nupad_s;
 #include <stddef.h>
 #include <string.h>
 
@@ -664,7 +666,7 @@ void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 void FUN_00609a00(WORLDINFO_s *world_ptr, void *block_ptr, i32 excluded,
                   nuvec_s *delta);
 
-void FUN_00609cc0(void *world_ptr, void *block_ptr, i32 index,
+void FUN_00609cc0(WORLDINFO_s *world_ptr, void *block_ptr, i32 index,
                   nuvec_s *velocity) {
   PUSHBLOCK *block = (PUSHBLOCK *)block_ptr;
   nuvec_s delta;
@@ -686,11 +688,11 @@ void FUN_00609cc0(void *world_ptr, void *block_ptr, i32 index,
     translation->z = block->origins[j].z + position.z;
     NuSpecialUpdate(&block->parts[j]);
   }
-  if (FUN_006096c0((WORLDINFO_s *)world_ptr, block_ptr, index,
-                   &block->supporting_block) != NULL) {
+  if (FUN_006096c0(world_ptr, block_ptr, index, &block->supporting_block) !=
+      NULL) {
     block->flags |= 0x400u;
   } else {
-    FUN_00609a00((WORLDINFO_s *)world_ptr, block_ptr, index, &delta);
+    FUN_00609a00(world_ptr, block_ptr, index, &delta);
     if (block->pushing_object != NULL &&
         (PushblocksFabs(delta.x) > 0.001f ||
          PushblocksFabs(delta.z) > 0.001f) &&
@@ -706,14 +708,13 @@ void FUN_00609cc0(void *world_ptr, void *block_ptr, i32 index,
     delta.z = 0.0f;
     block->position->y -= delta.y;
     block->ground_offset -= delta.y;
-    hit = FUN_006096c0((WORLDINFO_s *)world_ptr, block_ptr, index,
-                       &block->supporting_block);
+    hit = FUN_006096c0(world_ptr, block_ptr, index, &block->supporting_block);
     if (hit != NULL) {
       PUSHBLOCK *other = hit;
       block->settled_height = other->position->y + other->bounds.max.y;
       block->flags |= 0x800u;
     } else {
-      FUN_00609a00((WORLDINFO_s *)world_ptr, block_ptr, index, &delta);
+      FUN_00609a00(world_ptr, block_ptr, index, &delta);
     }
     NuSpecialUpdate(&block->special);
   }
@@ -1842,8 +1843,8 @@ struct Unk60c6f0Obj {
   f32 fd8;
 };
 
-void FUN_0060c6f0(void *a, Unk60c6f0Obj *o, void *c) {
-  FUN_006096c0((WORLDINFO_s *)a, (PUSHBLOCK *)o, (i32)c, (PUSHBLOCK **)&o->p1c);
+void FUN_0060c6f0(WORLDINFO_s *a, Unk60c6f0Obj *o, void *c) {
+  FUN_006096c0(a, (PUSHBLOCK *)o, (i32)c, (PUSHBLOCK **)&o->p1c);
   f64 k = g_unk00962f84;
   if (o->p1c != 0) {
     o->f4 = o->p1c->p58->f4 + o->p1c->fd8 + k;

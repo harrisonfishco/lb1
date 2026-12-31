@@ -3,6 +3,7 @@
 
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gameapi_types.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
@@ -208,25 +209,23 @@ void FUN_004e2b10(GameObject_s *owner, numtx_s *src, PLAYERITEMTYPE_s *hit,
     if (owner != NULL) {
       if ((PlayerItems_GetField64(owner) & 0x80) != 0) {
         AddVariableShotDebrisEffectTimed5(
-            (*(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + (0x668))),
-            (nuvec_s *)&m.m30, &owner->velocity, NULL, g_unk009439c4, FRAMETIME,
-            NULL, NULL, 0, 0);
+            WORLD->debris_sys->entries[82].effect, (nuvec_s *)&m.m30,
+            &owner->velocity, NULL, g_unk009439c4, FRAMETIME, NULL, NULL, 0, 0);
         AddVariableShotDebrisEffectTimed5(
-            (*(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + (0x67c))),
-            (nuvec_s *)&m.m30, &owner->velocity, NULL, g_unk009439c8, FRAMETIME,
-            NULL, NULL, 0, 0);
+            WORLD->debris_sys->entries[83].effect, (nuvec_s *)&m.m30,
+            &owner->velocity, NULL, g_unk009439c8, FRAMETIME, NULL, NULL, 0, 0);
       }
     } else {
-      AddVariableShotDebrisEffectTimed1(
-          (*(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + (0x668))),
-          (nuvec_s *)&m.m30, g_unk009439c4, FRAMETIME, 0, 0, 0);
-      AddVariableShotDebrisEffectTimed1(
-          (*(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + (0x67c))),
-          (nuvec_s *)&m.m30, g_unk009439c8, FRAMETIME, 0, 0, 0);
+      AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[82].effect,
+                                        (nuvec_s *)&m.m30, g_unk009439c4,
+                                        FRAMETIME, 0, 0, 0);
+      AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[83].effect,
+                                        (nuvec_s *)&m.m30, g_unk009439c8,
+                                        FRAMETIME, 0, 0, 0);
     }
-    AddVariableShotDebrisEffectTimed1(
-        (*(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + (0x690))),
-        (nuvec_s *)&m.m30, g_unk009439cc, FRAMETIME, 0, 0, 0);
+    AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[84].effect,
+                                      (nuvec_s *)&m.m30, g_unk009439cc,
+                                      FRAMETIME, 0, 0, 0);
     return;
   }
   u16 type = (u16)hit->level_object;
@@ -239,30 +238,28 @@ void FUN_004e2b10(GameObject_s *owner, numtx_s *src, PLAYERITEMTYPE_s *hit,
     if (owner != NULL) {
       if (scale > 2.0f) {
         AddVariableShotDebrisEffectTimed5(
-            (*(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + (0x668))),
-            (nuvec_s *)&m.m30, &owner->velocity, NULL, g_unk009439c4, FRAMETIME,
-            NULL, NULL, 0, 0);
+            WORLD->debris_sys->entries[82].effect, (nuvec_s *)&m.m30,
+            &owner->velocity, NULL, g_unk009439c4, FRAMETIME, NULL, NULL, 0, 0);
         AddVariableShotDebrisEffectTimed5(
-            (*(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + (0x67c))),
-            (nuvec_s *)&m.m30, &owner->velocity, NULL, g_unk009439c8, FRAMETIME,
-            NULL, NULL, 0, 0);
+            WORLD->debris_sys->entries[83].effect, (nuvec_s *)&m.m30,
+            &owner->velocity, NULL, g_unk009439c8, FRAMETIME, NULL, NULL, 0, 0);
       } else {
-        AddVariableShotDebrisEffectTimed1(
-            (*(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + (0x690))),
-            (nuvec_s *)&m.m30, g_unk009439cc, FRAMETIME, 0, 0, 0);
+        AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[84].effect,
+                                          (nuvec_s *)&m.m30, g_unk009439cc,
+                                          FRAMETIME, 0, 0, 0);
       }
     } else {
       if (scale > 2.0f) {
-        AddVariableShotDebrisEffectTimed1(
-            (*(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + (0x668))),
-            (nuvec_s *)&m.m30, g_unk009439c4, FRAMETIME, 0, 0, 0);
-        AddVariableShotDebrisEffectTimed1(
-            (*(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + (0x67c))),
-            (nuvec_s *)&m.m30, g_unk009439c8, FRAMETIME, 0, 0, 0);
+        AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[82].effect,
+                                          (nuvec_s *)&m.m30, g_unk009439c4,
+                                          FRAMETIME, 0, 0, 0);
+        AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[83].effect,
+                                          (nuvec_s *)&m.m30, g_unk009439c8,
+                                          FRAMETIME, 0, 0, 0);
       } else {
-        AddVariableShotDebrisEffectTimed1(
-            (*(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + (0x690))),
-            (nuvec_s *)&m.m30, g_unk009439cc, FRAMETIME, 0, 0, 0);
+        AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[84].effect,
+                                          (nuvec_s *)&m.m30, g_unk009439cc,
+                                          FRAMETIME, 0, 0, 0);
       }
     }
     return;
@@ -273,9 +270,9 @@ void FUN_004e2b10(GameObject_s *owner, numtx_s *src, PLAYERITEMTYPE_s *hit,
     if (g_unk009439d0 == 0) {
       return;
     }
-    AddVariableShotDebrisEffectTimed1(
-        (*(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + (0x5a0))),
-        (nuvec_s *)&m.m30, g_unk009439d0, FRAMETIME, 0, 0, 0);
+    AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[72].effect,
+                                      (nuvec_s *)&m.m30, g_unk009439d0,
+                                      FRAMETIME, 0, 0, 0);
     return;
   }
   if ((fl & 0x4000000000ULL) == 0) {

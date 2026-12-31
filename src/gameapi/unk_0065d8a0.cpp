@@ -161,17 +161,11 @@ extern GameObject_s *Player[8];
 void GameAntinode_UnregisterAntiNode(void *opaque_system,
                                      SpinnerAntiNode *opaque_node);
 
-struct AntWorld {
-  char pad0[0x14c];
-  NUVEC level_min; // 0x14c
-  NUVEC level_max; // 0x158
-};
-
 // from saga-pc legoapi/gameantinode.cpp
 void GameAntinode_FindGridPosition(WORLDINFO_s *opaque_world, NUVEC *position,
                                    f32 radius_x, f32 radius_z, u8 *min_x,
                                    u8 *min_z, u8 *max_x, u8 *max_z) {
-  AntWorld *world = (AntWorld *)opaque_world;
+  WORLDINFO_s *world = opaque_world;
   f32 cell_x = (world->level_max.x - world->level_min.x) * (1.0 / 64.0);
   f32 cell_z = (world->level_max.z - world->level_min.z) * (1.0 / 64.0);
   f32 offset;

@@ -326,7 +326,7 @@ void FUN_00443f20(AiSelectSys *system, i32 count, GameObject_s **objects,
           --budget;
           have_distance = 0;
           if (baddy == goody ||
-              ((AiAlertPacket *)baddy->p4)->pending_opponent == goody) {
+              baddy->p4->pending_opponent == (APIOBJECT_s *)goody) {
             continue;
           }
           baddy_object = baddy->objptr;
@@ -410,28 +410,25 @@ void FUN_00443f20(AiSelectSys *system, i32 count, GameObject_s **objects,
           }
           if (!(baddy->objptr->excluded_opponents &
                 ((u64)1 << goody->object_id))) {
-            if (((AiAlertPacket *)baddy->p4)->pending_nearest_metric >
-                distance) {
-              ((AiAlertPacket *)baddy->p4)->pending_nearest_opponent = goody;
-              ((AiAlertPacket *)baddy->p4)->pending_nearest_metric = distance;
+            if (baddy->p4->pending_nearest_opponent_range > distance) {
+              baddy->p4->pending_nearest_opponent = (APIOBJECT_s *)goody;
+              baddy->p4->pending_nearest_opponent_range = distance;
             }
-            if (((AiAlertPacket *)baddy->p4)->opponent == goody) {
+            if (baddy->p4->opponent == (APIOBJECT_s *)goody) {
               metric = distance - g_unk0093b0a4;
             } else {
               metric = distance;
             }
             if (baddy->awareness & ((u64)1 << goody->object_id)) {
-              if (((AiAlertPacket *)baddy->p4)->pending_opponent != NULL) {
+              if (baddy->p4->pending_opponent != NULL) {
                 if (goody->player_active && baddy->objptr->prefers_players) {
-                  if (!((AiAlertPacket *)baddy->p4)
-                           ->pending_opponent->player_active ||
-                      metric < ((AiAlertPacket *)baddy->p4)
-                                   ->pending_opponent_metric) {
+                  if (!baddy->p4->pending_opponent->player_controlled ||
+                      metric < baddy->p4->pending_opponent_range) {
                     best_distance = distance;
                     best_baddy = baddy;
                   }
                 }
-              } else if (!((AiAlertPacket *)baddy->p4)->needs_line_of_sight ||
+              } else if (!baddy->p4->needs_line_of_sight ||
                          (WORLD->api_object_sys
                               ->line_of_sight[baddy->object_id] &
                           ((u64)1 << goody->object_id)) ||
@@ -456,64 +453,56 @@ void FUN_00443f20(AiSelectSys *system, i32 count, GameObject_s **objects,
                 other = Player[0];
               }
             }
-            if (((AiAlertPacket *)goody->p4)->pending_nearest_metric >
-                distance) {
-              ((AiAlertPacket *)goody->p4)->pending_nearest_opponent = baddy;
-              ((AiAlertPacket *)goody->p4)->pending_nearest_metric = distance;
+            if (goody->p4->pending_nearest_opponent_range > distance) {
+              goody->p4->pending_nearest_opponent = (APIOBJECT_s *)baddy;
+              goody->p4->pending_nearest_opponent_range = distance;
             }
-            if (((AiAlertPacket *)goody->p4)->opponent == baddy) {
+            if (goody->p4->opponent == (APIOBJECT_s *)baddy) {
               metric = distance - g_unk0093b0a4;
             } else if (goody->objptr->dont_target_others_opponent &&
-                       ((AiAlertPacket *)baddy->p4)->opponent == other) {
+                       baddy->p4->opponent == (APIOBJECT_s *)other) {
               metric = 1.0e9f;
             } else {
               metric = distance;
             }
             if ((goody->awareness & ((u64)1 << baddy->object_id)) &&
-                (!((AiAlertPacket *)goody->p4)->needs_line_of_sight ||
+                (!goody->p4->needs_line_of_sight ||
                  (WORLD->api_object_sys->line_of_sight[goody->object_id] &
                   ((u64)1 << baddy->object_id)))) {
-              if (((AiAlertPacket *)goody->p4)->pending_opponent != NULL &&
-                  ((AiAlertPacket *)goody->p4)->pending_opponent->objptr !=
-                      NULL) {
+              if (goody->p4->pending_opponent != NULL &&
+                  goody->p4->pending_opponent->obj != NULL) {
                 if (baddy->objptr->character_context == 0x5a) {
-                  if (((AiAlertPacket *)goody->p4)
-                          ->pending_opponent->objptr->character_context !=
+                  if (goody->p4->pending_opponent->obj->character_context !=
                       0x5a) {
                     continue;
                   }
-                } else if (((AiAlertPacket *)goody->p4)
-                               ->pending_opponent->objptr->character_context ==
-                           0x5a) {
+                } else if (goody->p4->pending_opponent->obj
+                               ->character_context == 0x5a) {
                   goto choose;
                 }
-                if (!(metric <
-                      ((AiAlertPacket *)goody->p4)->pending_opponent_metric)) {
+                if (!(metric < goody->p4->pending_opponent_range)) {
                   continue;
                 }
               }
             choose:
-              ((AiAlertPacket *)goody->p4)->pending_opponent = baddy;
-              ((AiAlertPacket *)goody->p4)->pending_opponent_metric = distance;
+              goody->p4->pending_opponent = (APIOBJECT_s *)baddy;
+              goody->p4->pending_opponent_range = distance;
             }
           }
         } while (++i < baddy_count);
       if (best_baddy != NULL &&
-          ((AiAlertPacket *)best_baddy->p4)->pending_opponent != goody) {
-        ((AiAlertPacket *)best_baddy->p4)->pending_opponent = goody;
-        ((AiAlertPacket *)best_baddy->p4)->pending_opponent_metric =
-            best_distance;
+          best_baddy->p4->pending_opponent != (APIOBJECT_s *)goody) {
+        best_baddy->p4->pending_opponent = (APIOBJECT_s *)goody;
+        best_baddy->p4->pending_opponent_range = best_distance;
         system->reset_flags |= 2;
         if (!(goody->objptr->excluded_opponents &
               ((u64)1 << best_baddy->object_id)) &&
             (goody->awareness & ((u64)1 << best_baddy->object_id))) {
-          if (!((AiAlertPacket *)goody->p4)->pending_opponent_is_a_threat ||
-              ((AiAlertPacket *)goody->p4)->pending_opponent_metric >
-                  best_distance) {
-            ((AiAlertPacket *)goody->p4)->pending_opponent = best_baddy;
-            ((AiAlertPacket *)goody->p4)->pending_opponent_metric =
-                best_distance;
-            ((AiAlertPacket *)goody->p4)->pending_opponent_is_a_threat = 1;
+          if (!goody->p4->pending_opponent_is_a_threat ||
+              goody->p4->pending_opponent_range > best_distance) {
+            goody->p4->pending_opponent = (APIOBJECT_s *)best_baddy;
+            goody->p4->pending_opponent_range = best_distance;
+            goody->p4->pending_opponent_is_a_threat = 1;
           }
         }
       }
@@ -567,25 +556,21 @@ void FUN_00443f20(AiSelectSys *system, i32 count, GameObject_s **objects,
   }
   for (i = 0; i < count; ++i) {
     object = objects[i];
-    ((AiAlertPacket *)object->p4)->opponent =
-        ((AiAlertPacket *)object->p4)->pending_opponent;
-    ((AiAlertPacket *)object->p4)->opponent_metric =
-        ((AiAlertPacket *)object->p4)->pending_opponent_metric;
-    ((AiAlertPacket *)object->p4)->opponent_is_a_threat =
-        ((AiAlertPacket *)object->p4)->pending_opponent_is_a_threat;
-    ((AiAlertPacket *)object->p4)->nearest_opponent =
-        ((AiAlertPacket *)object->p4)->pending_nearest_opponent;
-    ((AiAlertPacket *)object->p4)->nearest_opponent_metric =
-        ((AiAlertPacket *)object->p4)->pending_nearest_metric;
-    ((AiAlertPacket *)object->p4)->pending_nearest_opponent = NULL;
-    ((AiAlertPacket *)object->p4)->pending_nearest_metric = 1.0e9f;
-    ((AiAlertPacket *)object->p4)->pending_opponent = NULL;
-    ((AiAlertPacket *)object->p4)->pending_opponent_metric = 1.0e9f;
-    ((AiAlertPacket *)object->p4)->pending_opponent_is_a_threat = 0;
+    object->p4->opponent = object->p4->pending_opponent;
+    object->p4->opponent_range = object->p4->pending_opponent_range;
+    object->p4->opponent_is_a_threat = object->p4->pending_opponent_is_a_threat;
+    object->p4->nearest_opponent = object->p4->pending_nearest_opponent;
+    object->p4->nearest_opponent_range =
+        object->p4->pending_nearest_opponent_range;
+    object->p4->pending_nearest_opponent = NULL;
+    object->p4->pending_nearest_opponent_range = 1.0e9f;
+    object->p4->pending_opponent = NULL;
+    object->p4->pending_opponent_range = 1.0e9f;
+    object->p4->pending_opponent_is_a_threat = 0;
     if (awareness & ((u64)1 << object->object_id)) {
-      ((AiAlertPacket *)object->p4)->draws_attention = 1;
+      object->p4->draws_attention = 1;
     } else {
-      ((AiAlertPacket *)object->p4)->draws_attention = 0;
+      object->p4->draws_attention = 0;
     }
     object->objptr->made_noise = 0;
     object->objptr->excluded_opponents = 0;
@@ -599,15 +584,14 @@ void FUN_00443f20(AiSelectSys *system, i32 count, GameObject_s **objects,
       ++g_unk009c5b4c;
     }
     if (object->objptr->opponent != NULL) {
-      ((AiAlertPacket *)object->p4)->opponent = object->objptr->opponent;
-      ((AiAlertPacket *)object->p4)->opponent_metric =
-          NuVecDist(&((AiAlertPacket *)object->p4)->opponent->position,
-                    &object->position, &difference);
-      if (((AiAlertPacket *)((AiAlertPacket *)object->p4)->opponent->p4)
-              ->opponent == object) {
-        ((AiAlertPacket *)object->p4)->opponent_is_a_threat = 1;
+      object->p4->opponent = (APIOBJECT_s *)object->objptr->opponent;
+      object->p4->opponent_range = NuVecDist(&object->p4->opponent->position,
+                                             &object->position, &difference);
+      if (((GameObject_s *)object->p4->opponent)->p4->opponent ==
+          (APIOBJECT_s *)object) {
+        object->p4->opponent_is_a_threat = 1;
       } else {
-        ((AiAlertPacket *)object->p4)->opponent_is_a_threat = 0;
+        object->p4->opponent_is_a_threat = 0;
       }
     }
   }
@@ -3609,7 +3593,7 @@ struct AIPATHCNX_s *AIPAthFindPathCnx(AISYS_s *system, AIPATH_s *path,
                                       char *from_name, char *to_name,
                                       i32 *direction);
 void *CutScene_FindInst(cutsys_s *system, char *name);
-char *FUN_005cab70(WORLDINFO_s *obj, const char *name);
+struct GIZBUILDIT_s *FUN_005cab70(WORLDINFO_s *obj, const char *name);
 GIZDIG_s *GizDigs_FindDig(WORLDINFO_s *world, char *name);
 struct FLOWBOX *FlowBoxFindByName(struct GIZFLOW *system, char *name);
 int NuSpecialExistsFn(nuhspecial_s *sp);

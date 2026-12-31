@@ -4,6 +4,7 @@
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gamefog_unk.h"
 #include "../gameapi/gameobject_unk.h"
+#include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -186,20 +187,8 @@ struct Unk00501c60State {
   f32 t74;
   nuvec_s pos78;
 };
-struct Unk00501c60Link {
-  char pad0[8];
-  u32 flags8;
-};
-struct Unk00501c60Chr {
-  char pad0[0x50];
-  void *anim50;
-  u32 pad54;
-  u32 pad58;
-  nuvec_s pos5c;
-  char pad68[0x1b4 - 0x68];
-};
 struct Unk00501c60ObjData {
-  Unk00501c60Chr *chr;
+  GameObject_s *chr;
 };
 struct Unk00501c60Obj {
   char pad0[0xd0];
@@ -245,8 +234,8 @@ i32 Action_JokerCopter_CathC(void *sys, Unk00501c60State *s,
   if (obj == 0 || obj->data == 0) {
     return 1;
   }
-  Unk00501c60Chr *c = obj->data->chr;
-  GameObject_s *cb = (GameObject_s *)c;
+  GameObject_s *c = obj->data->chr;
+  GameObject_s *cb = c;
   if (init != 0) {
     g_unk009ce790 = g_unk00945394[0];
     g_unk009ce790.y = g_unk009ce790.y - g_unk009453c4;
@@ -375,7 +364,7 @@ i32 Action_JokerCopter_CathC(void *sys, Unk00501c60State *s,
     g_unk009ce790.y = SeekValF(g_unk009ce790.y, tgt->y, t);
     g_unk009ce790.z = SeekValF(g_unk009ce790.z, tgt->z, t);
   }
-  c->pos5c = g_unk009ce790;
+  c->position = g_unk009ce790;
   if (flagB != 0) {
     cb->flags1410 |= 0x4000000;
     cb->flags1414 &= 0xfdffffff;
@@ -412,11 +401,11 @@ i32 Action_JokerCopter_CathC(void *sys, Unk00501c60State *s,
   t = g_unk009453dc * FRAMETIME;
   s->pos78.z = SeekLinearF(s->pos78.z, pv->z, t);
   AIAntinodeCreateSingleFrame(&s->pos78, 0.5f);
-  cb->last_safe_position = c->pos5c;
-  cb->saved_position = c->pos5c;
+  cb->last_safe_position = c->position;
+  cb->saved_position = c->position;
   if (flagC != 0) {
-    Unk00501c60Link *lk = (Unk00501c60Link *)cb->p112c;
-    lk->flags8 |= g_unk0095f72c;
+    GAMEPAD_s *lk = cb->p112c;
+    lk->buttons_pressed |= g_unk0095f72c;
     cb->attack_target_position = s->pos78;
     cb->flags130c |= 0x1000;
   }

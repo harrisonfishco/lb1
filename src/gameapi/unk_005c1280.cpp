@@ -709,7 +709,7 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
   i32 i;
 
   FULLDEBUGTOGGLE = 0;
-  if ((world->area != NULL && (*(u8 *)&world->area->flags & 0x40) &&
+  if ((world->area != NULL && (world->area->flags & 0x40) &&
        Customiser_GetSlotState_00610300(0) != 2 &&
        Customiser_GetSlotState_00610300(1) != 2) ||
       FadeSys.fade != 0.0f ||
@@ -1254,7 +1254,7 @@ void LoseHitPoints(GameObject_s *obj, i32 count) {
         msg.delay_fn = LoseHP_EndDelay;
         msg.delay = delay;
         msg.player = player;
-        gm = (GAMEMESSAGE_s *)AddGameMsg(&msg);
+        gm = AddGameMsg(&msg);
         if (gm != NULL && delay == 0.0f)
           LoseHP_EndDelay(gm);
         delay += 0.1f;

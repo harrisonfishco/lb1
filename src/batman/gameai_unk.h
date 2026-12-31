@@ -23,27 +23,6 @@ struct UnkAIArea {
 };
 
 // TCS layout, from saga-pc AIPACKET
-struct AiAlertPacket {
-  char pad0[0xd4];
-  GameObject_s *nearest_opponent;         // 0xd4
-  f32 nearest_opponent_metric;            // 0xd8
-  GameObject_s *pending_nearest_opponent; // 0xdc
-  f32 pending_nearest_metric;             // 0xe0
-  GameObject_s *opponent;                 // 0xe4
-  f32 opponent_metric;                    // 0xe8
-  GameObject_s *pending_opponent;         // 0xec
-  f32 pending_opponent_metric;            // 0xf0
-  char padf4[0x1f0 - 0xf4];
-  u32 : 11;
-  u32 opponent_is_a_threat : 1;         // 0x1f0 bit 11
-  u32 pending_opponent_is_a_threat : 1; // 0x1f0 bit 12
-  u32 : 1;
-  u32 draws_attention : 1; // 0x1f0 bit 14
-  u32 : 2;
-  u32 needs_line_of_sight : 1; // 0x1f0 bit 17
-  u32 : 14;
-};
-
 // 0x44-byte AI locators (AISYS_s +0x234).
 struct AILocator44_s {
   u8 pad0[0x10];

@@ -326,8 +326,8 @@ void InitSplinePosition(SPLINEPOS_s *position, nugspline_s *spline,
                         f32 distance, i32 looping);
 f32 FUN_0065f200(nugspline_s *surf, nuvec_s *pos, nuvec_s *out, i32 *a, i32 *b,
                  f32 *c, f32 *d, f32 *e);
-struct GravityLevel;
-extern GravityLevel *g_unk009ca80c;
+struct LEVELDATA_s;
+extern LEVELDATA_s *g_unk009ca80c;
 
 struct DetDrawSpecial {
   u8 pad0[0xe];
@@ -346,7 +346,7 @@ static void Unk_005d5e80(Unk5d6000Det *d, nugspline_s *hit) {
   if (d->character != 0) {
     f32 dist = 0.0f;
     d->spline = hit;
-    FUN_0065f200((nugspline_s *)hit, &d->pos, 0, 0, 0, 0, &d->f58, &dist);
+    FUN_0065f200(hit, &d->pos, 0, 0, 0, 0, &d->f58, &dist);
     d->b3 = d->f58 >= 0.5f ? 1 : 0;
     if (*(i32 *)&WORLD->current_level == (i32)g_unk009ca80c && (d->flags & 8)) {
       d->spline = 0;
@@ -452,16 +452,17 @@ void FUN_005d6000(WORLDINFO_s *world) {
             if (flags & 2) {
               i16 moved = 0;
               if (flags & 8) {
-                void *hit;
+                nugspline_s *hit;
                 f32 dist;
                 if (d->spline == 0) {
                   if (!(d->flags & 0x10)) {
-                    hit = FUN_0065f4b0(world, &d->character->collision_position,
-                                       &dist, &v, g_unk00ad1fd4, 0);
+                    hit = (nugspline_s *)FUN_0065f4b0(
+                        world, &d->character->collision_position, &dist, &v,
+                        g_unk00ad1fd4, 0);
                     if (hit != 0 && dist < g_unk00961048) {
                       NuVecSub(&v, &v, &d->character->collision_position);
                       if (NuVecDot(&d->character->velocity, &v) > 0.0f)
-                        Unk_005d5e80(d, (nugspline_s *)hit);
+                        Unk_005d5e80(d, hit);
                     }
                   }
                 }
@@ -598,14 +599,13 @@ void FUN_005d6000(WORLDINFO_s *world) {
             d->node->f10 = d->pos2.y - default_path_heighttol;
             d->node->f14 = d->pos2.y + default_path_heighttol;
             GameAntinode_FindGridPosition(
-                (WORLDINFO_s *)world, &d->node->pos, d->node->f0c, d->node->f0c,
-                &d->node->c33, &d->node->c34, &d->node->c35, &d->node->c36);
+                world, &d->node->pos, d->node->f0c, d->node->f0c, &d->node->c33,
+                &d->node->c34, &d->node->c35, &d->node->c36);
             if (Detonator->bombs[d->type].u08 & 2) {
               d->node->pos = d->pos2;
-              GameAntinode_FindGridPosition((WORLDINFO_s *)world, &d->node->pos,
-                                            d->node->f0c, d->node->f0c,
-                                            &d->node->c33, &d->node->c34,
-                                            &d->node->c35, &d->node->c36);
+              GameAntinode_FindGridPosition(
+                  world, &d->node->pos, d->node->f0c, d->node->f0c,
+                  &d->node->c33, &d->node->c34, &d->node->c35, &d->node->c36);
             }
           }
         }
@@ -633,9 +633,7 @@ void FUN_005d6870() {
           NuMtxRotateX((numtx_s *)mtx, d->x_rotation);
           NuMtxTranslate((numtx_s *)mtx, &d->pos);
           NuSpecialDrawAt(
-              (nuhspecial_s *)&(
-                  (struct DetDrawSpecial *)
-                      WORLD->lev_objs)[(i16)Detonator->bombs[d->type].u0a],
+              &WORLD->lev_objs[(i16)Detonator->bombs[d->type].u0a].special,
               (numtx_s *)mtx);
           NuMtxPreTranslate((numtx_s *)mtx, &Detonator->bombs[d->type].v10);
         }
@@ -645,11 +643,9 @@ void FUN_005d6870() {
               d->owner->f126c >= g_unk00960f94))) {
           u16 l = Detonator->bombs[d->type].light;
           if (l != 0xffff) {
-            if (((struct DetDrawSpecial *)WORLD->lev_objs)[(i16)l].fe != 0) {
-              u8 c = NuSpecialDrawAt(
-                  (nuhspecial_s *)&(
-                      (struct DetDrawSpecial *)WORLD->lev_objs)[(i16)l],
-                  (numtx_s *)mtx);
+            if (WORLD->lev_objs[(i16)l].active != 0) {
+              u8 c = NuSpecialDrawAt(&WORLD->lev_objs[(i16)l].special,
+                                     (numtx_s *)mtx);
               ((DetDrawFlags *)&d->flags)->drawn = c;
               i16 sfx = Detonator->bombs[d->type].u22;
               if (sfx >= 0)
@@ -661,11 +657,9 @@ void FUN_005d6870() {
         } else {
           u16 l = Detonator->bombs[d->type].u0e;
           if (l != 0xffff) {
-            if (((struct DetDrawSpecial *)WORLD->lev_objs)[(i16)l].fe != 0) {
-              u8 c = NuSpecialDrawAt(
-                  (nuhspecial_s *)&(
-                      (struct DetDrawSpecial *)WORLD->lev_objs)[(i16)l],
-                  (numtx_s *)mtx);
+            if (WORLD->lev_objs[(i16)l].active != 0) {
+              u8 c = NuSpecialDrawAt(&WORLD->lev_objs[(i16)l].special,
+                                     (numtx_s *)mtx);
               ((DetDrawFlags *)&d->flags)->drawn = c;
             }
           }
@@ -690,14 +684,13 @@ GIZMOBLOWUP_s *FUN_005dda90(f32 *pos, f32 *dir, f32 radius, i32 angle, i32 xz,
                             u32 require, u32 exclude);
 extern i32 g_unk00ad1fd4;
 
-void Unk_005d6ac0(void *world, Unk5d6ac0Obj *obj) {
+void Unk_005d6ac0(WORLDINFO_s *world, Unk5d6ac0Obj *obj) {
   NUVEC dir;
   NUVEC pt;
   NUVEC d;
   f32 dist;
   NuVecRotateY(&dir, &v001, obj->angle);
-  if (FUN_0065f4b0((WORLDINFO_s *)world, &obj->p->pos, &dist, &pt,
-                   g_unk00ad1fd4, 0) != 0 &&
+  if (FUN_0065f4b0(world, &obj->p->pos, &dist, &pt, g_unk00ad1fd4, 0) != 0 &&
       dist < g_unk00961044) {
     f64 dot;
     NuVecSub(&d, &pt, (NUVEC *)obj);
@@ -972,7 +965,7 @@ void FUN_005d6d10(WORLDINFO_s *world, GameObject_s *o) {
         ResetAnimPacket((ANIMPACKET_s *)&det->character->anim_time,
                         Detonator->bombs[det->type].u2a);
         if ((Detonator->bombs[det->type].u08 & 2) != 0)
-          Unk_005d6ac0(world, (Unk5d6ac0Obj *)det);
+          Unk_005d6ac0((WORLDINFO_s *)world, (Unk5d6ac0Obj *)det);
         det->character->movement_facing_angle = det->y_rotation;
         det->character->movement_angle = det->character->movement_facing_angle;
         det->character->collision_position = det->character->position;

@@ -5,6 +5,8 @@
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/common.h"
+#include "area_unk.h"
+#include "charactermodel_unk.h"
 #include "dcocutscene_unk.h"
 #include "emptystring_unk.h"
 #include "gamelib/terrain_init.h"
@@ -38,10 +40,6 @@ struct NuTexAnmProg;
 #include "charplatform_unk.h"
 #include "vtxtc1_unk.h"
 
-struct DcoModel {
-  u8 pad0[0x14];
-  void *points_of_interest[1]; // 0x14
-};
 typedef struct FLOORTARGETOBJ_s {
   nuhspecial_s special; // 0x00
   f32 period;           // 0x0c
@@ -87,7 +85,7 @@ APIDEBRISSYS_s *perm_debrissys = 0;
 i32 (*MatrixReflection_CanOverrideFn)(void) = 0;
 i32 texanimbits = 0;
 void *dco_gcdata = 0;
-DcoModel *dco_cmodel = 0;
+CHARACTERMODEL_s *dco_cmodel = 0;
 i32 dco_reflectaxis = 0;
 u16 dco_prerotatez = 0;
 i32 dco_locatorposonly = 0;
@@ -1718,7 +1716,7 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
   i32 axis;
   i32 use_alpha;
   f32 plane;
-  DcoModel *model;
+  CHARACTERMODEL_s *model;
   numtx_s local;
   numtx_s reflected;
   nuvec_s adjustment = v000;
@@ -1734,7 +1732,7 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
   u32 rotate_z = dco_prerotatez;
   dco_prerotatez = 0;
   if (object != NULL) {
-    model = (DcoModel *)object->p50;
+    model = object->p50;
     axis = object->reflection_enabled;
     plane = object->f1548;
   } else {
@@ -1851,11 +1849,6 @@ void CreateUsefulMaterials(void) {
   NuMtlUpdate((numtl_s *)SolidMtl3D);
 }
 
-struct Unk5b1ec0Area {
-  char pad0[0xb8];
-  f32 fb8;
-};
-
 extern ADDGAMEMSG AddGameMsg_Default;
 extern i32 g_unk009604c0;
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
@@ -1864,8 +1857,8 @@ void DrawText_WOBBLE(GameObject_s *obj, char *text, i32 colour, u8 flag,
                      f32 scale, f32 dz) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   ADDGAMEMSG msg = AddGameMsg_Default;
-  Unk5b1ec0Area *area = (Unk5b1ec0Area *)world->area;
-  f32 factor = area ? area->fb8 : 1.0f;
+  AREADATA_s *area = world->area;
+  f32 factor = area ? area->icon_scale : 1.0f;
   f32 size = (factor + factor) * scale;
   u8 r = colour;
   u8 g = colour >> 8;

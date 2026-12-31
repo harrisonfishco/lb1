@@ -4505,16 +4505,6 @@ extern u8 (*g_unk00ad68ec)(char *name);
 extern i32 (*g_unk00ad68fc)(i32 id);
 AISTATE *AIStateFind(char *name, AISCRIPT *script);
 
-// 0xa8-byte creature origins at AISYS_s +0x224 (GameObject_s::b3c8 indexes).
-
-struct Unk_GameObject4 {
-  u8 pad0[0x120];
-  f32 radius; // 0x120, Action_BigJump jump_near_player
-  u8 pad124[0x13a - 0x124];
-  u16 route_mask; // 0x13a, bit per special route index
-  u8 route;       // 0x13c, 0xff = none
-};
-
 extern u32 LEGO_AIPATHCNX_FORGOODIES;
 extern u32 LEGO_AIPATHCNX_FORBADDIES;
 
@@ -4752,12 +4742,12 @@ static i32 Action_SetStateArea(AISYS_s *sys, AISCRIPTPROCESS_s *process,
             match = 1;
         }
         if (match && (range_sq == 0.0f || dist < range_sq)) {
-          ((AISCRIPTPROCESS_s *)obj->p4)->next_state =
-              AIStateFind(state_name, ((AISCRIPTPROCESS_s *)obj->p4)->script);
+          obj->p4->process.next_state =
+              AIStateFind(state_name, obj->p4->process.script);
         }
       } else if (range_sq > dist) {
-        ((AISCRIPTPROCESS_s *)obj->p4)->next_state =
-            AIStateFind(state_name, ((AISCRIPTPROCESS_s *)obj->p4)->script);
+        obj->p4->process.next_state =
+            AIStateFind(state_name, obj->p4->process.script);
       }
     }
   }
@@ -5485,7 +5475,7 @@ static i32 Action_BigJump(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       nuvec_s *safe = &target->last_safe_position;
       dest = *safe;
       if (near_player) {
-        f32 radius = obj->p4->radius + target->p4->radius;
+        f32 radius = obj->p4->mover_height + target->p4->mover_height;
         NuVecSub(&dest, &dest, &obj->collision_position);
         NuVecNorm(&dest, &dest);
         NuVecScale(&dest, &dest, radius);
@@ -9126,8 +9116,7 @@ static i32 Action_CnxHelper(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     }
   }
   if (from != NULL && to != NULL) {
-    AIPATHCNX_s *cnx =
-        (AIPATHCNX_s *)AIPAthFindPathCnx(sys, path, from, to, &first_time);
+    AIPATHCNX_s *cnx = AIPAthFindPathCnx(sys, path, from, to, &first_time);
     if (cnx != NULL) {
       if (both)
         first_time = 0xff;
@@ -12828,7 +12817,7 @@ i32 Action_GetLocatorFromSet(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 
   if (first) {
     if (locator_set->locator_count != 0) {
-      ((struct AIPACKET_s *)object->p4)->process.unknown_a4 =
+      object->p4->process.unknown_a4 =
           &sys->locators[locator_set->locator_entries[0]];
       locator_set->assigned[0] = target->object_id;
     }
@@ -15695,9 +15684,9 @@ static i32 Action_ChangeSpecialRoute(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     for (i32 j = 0; j < HIGHGAMEOBJECT; j++) {
       GameObject_s *o = &Obj[j];
       if ((o->flags1fc & 1) != 0 && (o->flags1fc & 0x1000) != 0) {
-        o->p4->route_mask &= ~(1 << index);
-        if (o->p4->route != 0xff && o->p4->route == index)
-          o->p4->route = 0xff;
+        o->p4->available_routes &= ~(1 << index);
+        if (o->p4->current_route != 0xff && o->p4->current_route == index)
+          o->p4->current_route = 0xff;
       }
     }
   } else if (restore != 0) {
@@ -15707,7 +15696,7 @@ static i32 Action_ChangeSpecialRoute(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       route->users = route->saved_users;
     for (i32 j = 0; j < HIGHGAMEOBJECT; j++) {
       if ((Obj[j].flags1fc & 1) != 0 && (Obj[j].flags1fc & 0x1000) != 0)
-        Obj[j].p4->route_mask |= 1 << index;
+        Obj[j].p4->available_routes |= 1 << index;
     }
   }
   return 1;
@@ -16783,8 +16772,8 @@ static i32 Action_CreateCreatures(AISYS_s *sys, AISCRIPTPROCESS_s *process,
             item = items[qrand() / (0xffff / item_count + 1)];
           }
           object = AddDynamicCreature(model, &position, (u16)yaw, script, path,
-                                      (AIGROUP_s *)group, surface, NULL, NULL,
-                                      0, creature_set, item);
+                                      group, surface, NULL, NULL, 0,
+                                      creature_set, item);
           if (object != NULL) {
             if (state != NULL) {
               AIScriptSetBaseScriptStateByName(

@@ -99,10 +99,6 @@ void CamResetFloats_005a1720(GAMECAMERA_s *cam_) {
   cam->unknown_218[3] = 1.0f;
 }
 
-struct Unk5a1770Wx {
-  u8 pad0[0xc8];
-  f32 fc8, fcc;
-};
 f32 SeekValF(f32 current, f32 target, f32 step);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 i32 qrand(void);
@@ -161,12 +157,12 @@ void CamPadSway_005a1770(GAMECAMERA_s *cam_) {
             yv = (f32)(Player[i]->p112c->bound_pad->analog_left_y - 127.5);
             yv = yv * (1.0f / 127.5f);
           }
-          Unk5a1770Wx *wx = (Unk5a1770Wx *)WORLD->current_level;
+          LEVELDATA_s *wx = WORLD->current_level;
           cam->look_pitch_target =
-              (f32)((g_unk0095f630 << 16) / 360) * yv * wx->fc8 +
+              (f32)((g_unk0095f630 << 16) / 360) * yv * wx->cam_look_rot_mul_x +
               cam->look_pitch_target;
           cam->look_yaw_target =
-              (f32)((g_unk0095f634 << 16) / 360) * xv * wx->fcc +
+              (f32)((g_unk0095f634 << 16) / 360) * xv * wx->cam_look_rot_mul_y +
               cam->look_yaw_target;
           n = n + 1.0;
         } else if (mode == 1) {
@@ -175,12 +171,12 @@ void CamPadSway_005a1770(GAMECAMERA_s *cam_) {
           xv = xv * (1.0f / 127.5f);
           yv = (f32)(raw->analog_right_y - 127.5);
           yv = yv * (1.0f / 127.5f);
-          Unk5a1770Wx *wx = (Unk5a1770Wx *)WORLD->current_level;
+          LEVELDATA_s *wx = WORLD->current_level;
           cam->look_pitch_target =
-              yv * (f32)((g_unk0095f630 << 16) / 360) * wx->fc8 +
+              yv * (f32)((g_unk0095f630 << 16) / 360) * wx->cam_look_rot_mul_x +
               cam->look_pitch_target;
           cam->look_yaw_target =
-              (f32)((g_unk0095f634 << 16) / 360) * xv * wx->fcc +
+              (f32)((g_unk0095f634 << 16) / 360) * xv * wx->cam_look_rot_mul_y +
               cam->look_yaw_target;
           n = n + 1.0;
         }

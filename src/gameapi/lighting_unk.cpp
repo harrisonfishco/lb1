@@ -37,8 +37,8 @@ extern WORLDINFO_s *WORLD;
 i32 Players_AveragePos(struct nuvec_s *position,
                        struct SOCKPOSITION_s *socket_position);
 
-struct CutStopInfo_unk;
-extern CutStopInfo_unk *g_unk00acb71c;
+struct CUTINFO_s;
+extern CUTINFO_s *g_unk00acb71c;
 extern i32 editor_active;
 
 extern f32 FRAMETIME;
@@ -57,8 +57,8 @@ struct Light00439fd0 {
   char pad0[4];
   u8 enabled;
 };
-struct CutStopInfo_unk;
-extern CutStopInfo_unk *g_unk00acb71c;
+struct CUTINFO_s;
+extern CUTINFO_s *g_unk00acb71c;
 extern f32 FRAMETIME;
 void edrtlCalculateBurnoutEx(struct BURN_SET *set, BURN_PARAMETERS *parameters,
                              NUVEC *camera_position, f32 frame_time);
@@ -71,8 +71,7 @@ void FUN_00439fd0(void *view) {
   nuvec_s average;
   parameters.enabled = 0;
   memset(&parameters.w1, 0, 0x50);
-  if (((CUTINFO_s *)g_unk00acb71c == NULL ||
-       (((CUTINFO_s *)g_unk00acb71c)->flags & 0x80) == 0) &&
+  if ((g_unk00acb71c == NULL || (g_unk00acb71c->flags & 0x80) == 0) &&
       WORLD->burnset != NULL) {
     edrtlCalculateBurnoutEx((struct BURN_SET *)WORLD->burnset,
                             (BURN_PARAMETERS *)&parameters,

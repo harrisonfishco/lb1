@@ -34,21 +34,21 @@ typedef struct GIZOBSTACLE_s {
   nuvec_s v84;            // 0x84
   u32 flags90;            // 0x90
   i32 i94;                // 0x94
-  u8 pad98[0x9c - 0x98];
-  u32 i9c;     // 0x9c
-  u32 ia0;     // 0xa0
-  nuvec_s va4; // 0xa4
-  f32 fb0;     // 0xb0
-  i16 sb4;     // 0xb4
-  i16 sb6;     // 0xb6
-  i16 sb8;     // 0xb8
-  i16 sba;     // 0xba
-  i16 sbc;     // 0xbc, resolved in PostLoad when flags bit 12 is set
-  i16 sbe;     // 0xbe
-  i16 sfx[2];  // 0xc0
-  u8 bc4;      // 0xc4
-  u8 mode;     // 0xc5
-  u8 bc6;      // 0xc6
+  u32 u98;                // 0x98, Unk0048af80 clears it
+  u32 i9c;                // 0x9c
+  u32 ia0;                // 0xa0
+  nuvec_s va4;            // 0xa4
+  f32 fb0;                // 0xb0
+  i16 sb4;                // 0xb4
+  i16 sb6;                // 0xb6
+  i16 sb8;                // 0xb8
+  i16 sba;                // 0xba
+  i16 sbc;                // 0xbc, resolved in PostLoad when flags bit 12 is set
+  i16 sbe;                // 0xbe
+  i16 sfx[2];             // 0xc0
+  u8 bc4;                 // 0xc4
+  u8 mode;                // 0xc5
+  u8 bc6;                 // 0xc6
   u8 padc7[0xc8 - 0xc7];
   union {
     u32 flags; // 0xc8

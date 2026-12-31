@@ -8,10 +8,14 @@
 #include "../gameapi/bolttype_unk.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
+#include "../gameapi/gizmoblowup_unk.h"
+#include "../gameapi/gizobstacle_unk.h"
+#include "../gameapi/gizturret_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_api.h"
@@ -173,31 +177,30 @@ struct nuhspecial_s;
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 extern f32 NuSpecialGetOriginRadius(nuhspecial_s *sp);
 
-static nuvec_s *Unk_004fc480(GIZMOBLOWUP_s *obj, u8 type, f32 *radius) {
+static nuvec_s *Unk_004fc480(void *obj, u8 type, f32 *radius) {
   if (obj != NULL) {
     switch (type) {
     case 1:
       if (radius != NULL) {
-        *radius = *(f32 *)((char *)obj + 0xb4);
+        *radius = ((GIZMOBLOWUP_s *)obj)->fb4;
       }
-      return (nuvec_s *)((char *)obj + 0x58);
+      return &((GIZMOBLOWUP_s *)obj)->mid_position;
     case 2:
       if (radius != NULL) {
-        *radius = NuSpecialGetOriginRadius(
-            (nuhspecial_s *)(*(char **)((char *)obj + 0x1c) + 4));
+        *radius =
+            NuSpecialGetOriginRadius(&((GIZTURRET_s *)obj)->anim1c->special);
       }
-      return NuSpecialGetDrawPos(
-          (nuhspecial_s *)(*(char **)((char *)obj + 0x1c) + 4));
+      return NuSpecialGetDrawPos(&((GIZTURRET_s *)obj)->anim1c->special);
     case 3:
       if (radius != NULL) {
-        *radius = *(f32 *)((char *)obj + 0x6c);
+        *radius = ((GIZOBSTACLE_s *)obj)->f6c;
       }
-      return (nuvec_s *)((char *)obj + 0x28);
+      return &((GIZOBSTACLE_s *)obj)->v28;
     case 4:
       if (radius != NULL) {
-        *radius = *(f32 *)((char *)obj + 0x1dc);
+        *radius = ((GameObject_s *)obj)->radius;
       }
-      return (nuvec_s *)((char *)obj + 0x80);
+      return &((GameObject_s *)obj)->collision_position;
     }
   }
   return NULL;
@@ -231,30 +234,6 @@ static void FUN_004fc520(GameObject_s *obj, void *pos, void *dir, u8 type) {
 }
 
 // 0x12c-byte entries of the list at world+0x5230
-struct Unk004fcca0Ent {
-  char pad0[0x58];
-  f32 pos[3]; // 0x58
-  char pad64[0xa0 - 0x64];
-  u32 fa0; // 0xa0
-  u32 fa4; // 0xa4
-  char pada8[0x126 - 0xa8];
-  u16 f126; // 0x126
-  char pad128[0x12c - 0x128];
-};
-// 0x13c-byte entries of the list at world+0x47cc
-struct Unk004fcca0Anim {
-  char pad0[0x1c];
-  char *f1c; // 0x1c, special at +4
-  char pad20[0x108 - 0x20];
-  u32 f108; // 0x108
-  char pad10c[0x13a - 0x10c];
-  u16 f13a; // 0x13a
-};
-struct Unk004fcca0AnimList {
-  Unk004fcca0Anim *items; // 0x00
-  char pad4[4];
-  u16 count; // 0x08
-};
 // 0x1648-byte game objects
 
 extern u16 id_SCARECROWPLANE;
@@ -357,13 +336,12 @@ void Torpedo_UpdateJobbies(struct GameObject_s *obj) {
                &obj->torpedo->pickup_positions[index - 1]);
       GetRotationAngles(&direction, &target_y, &target_z);
       AddVariableShotDebrisEffectTimed1(
-          *(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + 0x53c),
+          WORLD->debris_sys->entries[67].effect,
           &obj->torpedo->pickup_positions[index - 1], 90, FRAMETIME, target_y,
           target_z, NULL);
     } else {
       AddVariableShotDebrisEffectTimed1(
-          *(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + 0x53c),
-          &obj->position, 90, FRAMETIME,
+          WORLD->debris_sys->entries[67].effect, &obj->position, 90, FRAMETIME,
           (u16)(obj->torpedo->pickup_flags[0] - 0x4000),
           (u16)(obj->torpedo->pickup_data[0] - 0x4000), NULL);
     }
@@ -424,16 +402,16 @@ void *Unk_004fcca0(WORLDINFO_s *world, nuvec_s *pos, f32 radius, u8 *out_type,
   best = radius;
   if (self == 0 || self->b24c != -1) {
     for (i = 0; i < world->gizmo_blowup_count; i++) {
-      Unk004fcca0Ent *e = &((Unk004fcca0Ent *)world->gizmo_blowups)[i];
-      if ((e->fa0 & 0x4000) && (e->fa0 & 0x8000) && !(e->fa0 & 1) &&
-          (e->fa0 & 0x800000) && (e->fa4 & 0x1000000)) {
-        if ((e->f126 & 7) == 0 ||
-            ((e->f126 & 7) == g_unk009ce590 && mask & 0x4000000000ULL) ||
-            ((e->f126 & 7) == g_unk009ce591 && mask & 0x8000000000ULL) ||
-            ((e->f126 & 7) == g_unk009ce592 && mask & 0x10000000000ULL) ||
-            ((e->f126 & 7) == g_unk009ce593 && mask & 0x20000000000ULL)) {
+      GIZMOBLOWUP_s *e = &world->gizmo_blowups[i];
+      if ((e->flags & 0x4000) && (e->flags & 0x8000) && !(e->flags & 1) &&
+          (e->flags & 0x800000) && (e->draw_flags & 0x1000000)) {
+        if (e->torpedo_type == 0 ||
+            (e->torpedo_type == g_unk009ce590 && mask & 0x4000000000ULL) ||
+            (e->torpedo_type == g_unk009ce591 && mask & 0x8000000000ULL) ||
+            (e->torpedo_type == g_unk009ce592 && mask & 0x10000000000ULL) ||
+            (e->torpedo_type == g_unk009ce593 && mask & 0x20000000000ULL)) {
           nuvec_s tmp;
-          d = NuVecDistSqr((nuvec_s *)e->pos, pos, &tmp);
+          d = NuVecDistSqr(&e->mid_position, pos, &tmp);
           if (d < best) {
             best = d;
             result = e;
@@ -446,7 +424,7 @@ void *Unk_004fcca0(WORLDINFO_s *world, nuvec_s *pos, f32 radius, u8 *out_type,
   GameObject_s *p = Obj;
   for (i = 0; i < HIGHGAMEOBJECT; i++, p++) {
     if ((p->flags1fc & 0x1000) && (u8)p->b257 == 0) {
-      if (*(u32 *)&world->current_level == g_unk009ca8c0) {
+      if (world->current_level == (LEVELDATA_s *)g_unk009ca8c0) {
         if (self == 0 || (u16)self->character_id != id_POLICECHOPPERBOSS ||
             MiniCutCam != 0 || p->b24c == -1) {
           continue;
@@ -475,15 +453,16 @@ void *Unk_004fcca0(WORLDINFO_s *world, nuvec_s *pos, f32 radius, u8 *out_type,
     }
   }
   if (WORLD->area != 0 && world->giz_turret_sys != 0) {
-    Unk004fcca0Anim *q = *(Unk004fcca0Anim **)((char *)world->giz_turret_sys);
-    for (i = 0; i < *(u16 *)((char *)world->giz_turret_sys + 0x8); i++, q++) {
-      if ((q->f13a & 4) && (q->f13a & 2) && !(q->f13a & 0x30) && q->f1c != 0) {
+    GIZTURRET_s *q = world->giz_turret_sys->turrets;
+    for (i = 0; i < world->giz_turret_sys->count; i++, q++) {
+      if ((q->flags & 4) && (q->flags & 2) && !(q->flags & 0x30) &&
+          q->anim1c != 0) {
         if (self != 0 && (u16)self->character_id == id_POLICECHOPPERBOSS) {
           if (!MiniCutCam)
             continue;
-        } else if (!(q->f108 & 0x80000))
+        } else if (!(q->flags108 & 0x80000))
           continue;
-        nuvec_s *p = NuSpecialGetDrawPos((nuhspecial_s *)(q->f1c + 4));
+        nuvec_s *p = NuSpecialGetDrawPos(&q->anim1c->special);
         if (p != 0) {
           nuvec_s tmp;
           d = NuVecDistSqr(p, pos, &tmp);
@@ -549,17 +528,17 @@ void HomeNearestTorpTarget(bolt_s *bolt, TORPEDOPACKET_s *packet) {
   if (target != NULL) {
     switch (target_type) {
     case 1:
-      target_position = (nuvec_s *)((char *)target + 0x58);
+      target_position = &((GIZMOBLOWUP_s *)target)->mid_position;
       break;
     case 2:
-      target_position = NuSpecialGetDrawPos(
-          (nuhspecial_s *)(*(char **)((char *)target + 0x1c) + 4));
+      target_position =
+          NuSpecialGetDrawPos(&((GIZTURRET_s *)target)->anim1c->special);
       break;
     case 3:
-      target_position = (nuvec_s *)((char *)target + 0x28);
+      target_position = &((GIZOBSTACLE_s *)target)->v28;
       break;
     case 4:
-      target_position = (nuvec_s *)((char *)target + 0x80);
+      target_position = &((GameObject_s *)target)->collision_position;
       break;
     }
     if (target_position != NULL) {
@@ -657,9 +636,9 @@ void Torpedo_Ricochet(bolt_s *bolt, TORPEDOPACKET_s *packet) {
     NuVecMtxRotate(&bolt->velocity, &bolt->velocity, (numtx_s *)matrix);
     NuVecScale(&bolt->velocity, &bolt->velocity, 0.8f);
     bolt->speed = (f32)(bolt->speed * (f64)0.8f);
-    AddVariableShotDebrisEffectTimed1(
-        *(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + 0x2a8),
-        &bolt->position, 60, FRAMETIME, 0, 0, NULL);
+    AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[34].effect,
+                                      &bolt->position, 60, FRAMETIME, 0, 0,
+                                      NULL);
     packet->ricochet_time += FRAMETIME;
     packet->flags |= 0x10;
   } else if ((flags & 8) != 0 && packet->ricochet_time < (f64)0.2f) {
@@ -680,8 +659,8 @@ void TorpedoHitTarget(bolt_s *bolt, TORPEDOPACKET_s *packet) {
     return;
   }
   if (packet->target != NULL) {
-    target_position = Unk_004fc480((GIZMOBLOWUP_s *)packet->target,
-                                   packet->target_type, &radius);
+    target_position =
+        Unk_004fc480(packet->target, packet->target_type, &radius);
     if (target_position != NULL) {
       NuVecSub(&delta, target_position, &bolt->position);
       if (NuVecMagSqr(&delta) < radius * radius) {
@@ -729,8 +708,8 @@ void Torpedo_UpdateBolt(bolt_s *bolt) {
   HomeNearestTorpTarget(bolt, packet);
 
   if (packet->target != NULL) {
-    nuvec_s *target = Unk_004fc480((GIZMOBLOWUP_s *)packet->target,
-                                   packet->target_type, &radius);
+    nuvec_s *target =
+        Unk_004fc480(packet->target, packet->target_type, &radius);
     if (target != NULL) {
       NUVEC diff;
       NuVecSub(&diff, target, &bolt->position);
@@ -1022,11 +1001,11 @@ void TorpedoCode(GameObject_s *obj, i32 fire, f32 fire_cooldown) {
     if (WORLD != 0 && WORLD->area != 0 &&
         ((Unk004fe0c0Area *)WORLD->area)->flag7c_2) {
       AddVariableShotDebrisEffect(
-          *(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + 0x2bc),
+          WORLD->debris_sys->entries[35].effect,
           &obj->torpedo->pickup_positions[obj->torpedo->count], 30, 0, 0);
     } else {
       AddVariableShotDebrisEffect(
-          *(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) + 0x2a8),
+          WORLD->debris_sys->entries[34].effect,
           &obj->torpedo->pickup_positions[obj->torpedo->count], 30, 0, 0);
     }
     --obj->torpedo->count;

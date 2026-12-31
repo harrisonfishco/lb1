@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
+#include "gamecharacterdata_unk.h"
 #include "gamepads_unk.h"
 #include "gizmo_unk.h"
 #include "timer_unk.h"
@@ -327,15 +328,6 @@ void ZipUps_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   }
 }
 
-struct Unk5fead0Inner {
-  char pad0[0x1ec];
-  i8 idx1ec;
-  char pad1ed[0x1f0 - 0x1ed];
-  i8 idx1f0;
-  char pad1f1[0x20a - 0x1f1];
-  i8 idx20a;
-};
-
 struct Unk5fd7a0Ent {
   char pad0[0x24 * 4];
   f32 pos[9];
@@ -554,7 +546,7 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
             object->context_duration = 1.0f;
           }
           GameAudio_PlaySfx(0x70, &object->collision_position,
-                            GameAudio_GetPlrSfxBits((GameObject_s *)object), 0);
+                            GameAudio_GetPlrSfxBits(object), 0);
           NewBuzzFrames((nupad_s *)object->p112c->bound_pad, 2, 0);
         }
         break;
@@ -777,7 +769,7 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
       object->action_movement_state = 1;
       SetWeaponIn(object_);
       GameAudio_PlaySfx(0x6f, &object->collision_position,
-                        GameAudio_GetPlrSfxBits((GameObject_s *)object), 0);
+                        GameAudio_GetPlrSfxBits(object), 0);
       object->context_phase = 0;
       object->context_animation = g_unk00961a1c;
       object->context_timer = 0.0f;
@@ -882,14 +874,14 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
 static void FUN_005fead0(GameObject_s *obj, nuvec_s *out) {
   i32 joint;
 
-  Unk5fead0Inner *in = (Unk5fead0Inner *)obj->p54->game_character;
-  if ((joint = in->idx20a) != -1 && obj->p50->points_of_interest[joint] != 0 &&
-      obj->b258 != 0) {
+  GAMECHARACTERDATA_s *in = obj->p54->game_character;
+  if ((joint = in->grapple_locator[0]) != -1 &&
+      obj->p50->points_of_interest[joint] != 0 && obj->b258 != 0) {
     *out = *(nuvec_s *)&obj->locator_matrices[joint].m30;
-  } else if ((joint = in->idx1f0) != -1 &&
+  } else if ((joint = in->weapon_shoot_locator[0]) != -1 &&
              obj->p50->points_of_interest[joint] != 0 && obj->b258 != 0) {
     *out = *(nuvec_s *)&obj->locator_matrices[joint].m30;
-  } else if ((joint = in->idx1ec) != -1 &&
+  } else if ((joint = in->weapon_locator[0]) != -1 &&
              obj->p50->points_of_interest[joint] != 0 && obj->b258 != 0) {
     *out = *(nuvec_s *)&obj->locator_matrices[joint].m30;
   } else {

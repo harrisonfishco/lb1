@@ -142,8 +142,7 @@ void LoadPartFile(WORLDINFO_s *world) {
   if ((world->current_level->flags & 0xe0) == 0) {
     sprintf(path, "%s.par", world->config_file);
     if (NuFileExists(path) > 0) {
-      world->page_part =
-          edpartLoadPage(path, 1, (nugscn_s *)world->current_gscn);
+      world->page_part = edpartLoadPage(path, 1, world->current_gscn);
     }
     world->part_debris_sys =
         InitPartDebris(&world->buffer_ptr, &world->buffer_end, 0x40,

@@ -471,8 +471,7 @@ void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
           if (Cheats_CheckFlags(1)) {
             params.lighting_data = (AddPartLightData *)&ZeroRTL;
           } else {
-            params.lighting_data =
-                (AddPartLightData *)(u32 *)&obj->lighting_packet;
+            params.lighting_data = (AddPartLightData *)&obj->lighting_packet;
           }
           params.time_step = FRAMETIME;
           params.flags = mode == 0 ? 0x480 : 0x90;
@@ -515,11 +514,11 @@ void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
       params.start_radius = 0.8f;
       params.end_radius = 0.4f;
       params.gravity = -10.0f;
-      params.special = (nuhspecial_s *)special;
+      params.special = special;
       if (Cheats_CheckFlags(1)) {
         params.lighting_data = (AddPartLightData *)&ZeroRTL;
       } else {
-        params.lighting_data = (AddPartLightData *)(u32 *)&obj->lighting_packet;
+        params.lighting_data = (AddPartLightData *)&obj->lighting_packet;
       }
       params.time_step = FRAMETIME;
       params.flags = mode == 0 ? 0x480 : 0x90;
@@ -751,7 +750,7 @@ struct GAMECAMERA_s;
 struct TORPEDOPACKET_s;
 struct Unk4c6fa0Obj;
 struct Unk63a200Obj;
-struct Unk5ccee0Obj;
+struct GIZBUILDIT_s;
 struct Unk5f1330Obj;
 struct ANIMPACKET_s;
 struct CHARACTERMODEL_s;
@@ -782,7 +781,7 @@ void GameAudio_PlaySfxById(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void PlayerTakeHit(GameObject_s *obj, GameObject_s *att);
 i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by);
 i32 Player_HasFastBuild(GameObject_s *player);
-void GizBuildIt_SetToStart(Unk5ccee0Obj *obj, i32 a, i32 b);
+void GizBuildIt_SetToStart(GIZBUILDIT_s *obj, i32 a, i32 b);
 void Player_ClearContext(GameObject_s *obj, i32 a);
 void FUN_004c6fa0(GameObject_s *obj_, i32 arg);
 void LoseHat(GameObject_s *object);
@@ -1170,7 +1169,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
     } else if (damage == -1 || target->flicker_time <= 0.0f ||
                (attacker && (attacker->flags1fc & 0x80))) {
       if (target->character_context == 0x2d && !Player_HasFastBuild(target)) {
-        GizBuildIt_SetToStart((Unk5ccee0Obj *)target->techno, 1, 1);
+        GizBuildIt_SetToStart((GIZBUILDIT_s *)target->techno, 1, 1);
       }
       Player_ClearContext(target, 0);
       FUN_004c6fa0(target, 1);
@@ -1859,7 +1858,7 @@ void NuCameraTransformScreenClip(NUVEC *screen, NUVEC *world, i32 count,
                                  NUMTX *matrix);
 void FUN_0041eb50(GameObject_s *object);
 void Doors_Check(WORLDINFO_s *world, GameObject_s *object);
-i32 FUN_004de700(char *object);
+i32 FUN_004de700(GameObject_s *object);
 void UpdateCoinPacket(COINPACKET_s *packet, i32 active, i32 player_index);
 void ResetCoinPacket(COINPACKET_s *packet);
 void UpdateRumble(RUMBLE_PACKET_RESOURCE *rumble);
@@ -2304,8 +2303,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
       ScaleGameObject(object);
       GameObjectDimensions(object);
     }
-    if (object->player_active && FadeSys.fade == 0.0f &&
-        FUN_004de700((char *)object))
+    if (object->player_active && FadeSys.fade == 0.0f && FUN_004de700(object))
       g_unk009cca68 |= 1 << object->b24c;
     UpdateCoinPacket(object->coin_packet, object->player_active, object->b24c);
     if (object->player_active && object->b257 == 0 &&
@@ -2599,14 +2597,11 @@ void CreateCrateDebrisPart(GameObject_s *obj, f32 y_offset, f32 arg3) {
   obj->flags1fc &= ~0x1000;
   obj->b3ce = 3;
 }
-struct MGO_Area_s {
-  u8 pad0[0x40];
-};
 struct MGO_Creature_s {
   u8 pad0[0x54];
   u8 count; // 0x54
   u8 pad55[0x74 - 0x55];
-  MGO_Area_s *activate_area; // 0x74
+  AIAREA_s *activate_area; // 0x74
   u8 pad78[0x84 - 0x78];
   u8 activation_difficulty; // 0x84
   i8 min_respawn_count;     // 0x85
@@ -2716,8 +2711,7 @@ void FUN_0043acd0(void) {
             case 1:
               if (creature->activate_area != 0) {
                 if (player != 0) {
-                  i32 area =
-                      creature->activate_area - (MGO_Area_s *)system->areas;
+                  i32 area = creature->activate_area - system->areas;
                   unsigned __int64 mask = (unsigned __int64)1 << area;
                   if ((player->area_mask & mask) != 0) {
                     if (Game_->adaptive_difficulty >=
@@ -2756,8 +2750,7 @@ void FUN_0043acd0(void) {
               if (player == 0 ||
                   (player->area_mask &
                    ((unsigned __int64)1
-                    << (i32)(creature->activate_area -
-                             (MGO_Area_s *)system->areas))) == 0 ||
+                    << (i32)(creature->activate_area - system->areas))) == 0 ||
                   Game_->adaptive_difficulty < creature->activation_difficulty)
                 alive = 0;
             }

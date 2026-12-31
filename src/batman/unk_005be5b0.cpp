@@ -88,7 +88,7 @@ GameObject_s *AddGameObject() {
     GameObjectsUnk005be6d0();
     object->objptr = object;
     object->ai_owner = object;
-    object->p4 = (Unk_GameObject4 *)&object->u290;
+    object->p4 = (AIPACKET_s *)&object->u290;
     object->area_mask = 0;
     return object;
   }

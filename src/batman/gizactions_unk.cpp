@@ -445,11 +445,6 @@ struct UnkIdData {
   u8 pad0[2];
   u16 id; // 0x02
 };
-struct UnkIdNode {
-  UnkIdNode *next; // 0x00
-  u8 pad4[0x24 - 4];
-  UnkIdData *data; // 0x24
-};
 
 struct Unk00487280Player {
   char pad0[0x1fc];
@@ -726,9 +721,9 @@ i32 Unk_HasMatchingListId(GIZFORCE_s *obj, GameObject_s *src) {
   if ((obj->flags & 0x100) != 0) {
     u16 id = (u16)src->s15b8;
     if ((i16)id != -1) {
-      UnkIdNode *node = (UnkIdNode *)obj->anim_set->objects;
+      GAMEANIMOBJ_s *node = obj->anim_set->objects;
       while (node != NULL) {
-        if (node->data->id == id)
+        if (((UnkIdData *)node->object_data)->id == id)
           return 1;
         node = node->next;
       }
