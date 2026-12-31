@@ -276,9 +276,8 @@ static void FUN_0043d9d0(Unk43d9d0Obj *o, f32 f) {
   o->px = t[0];
   o->py = t[1];
   o->pz = t[2];
-  AddVariableShotDebrisEffectTimed1(
-      *(i32 *)((char *)WORLD->debris_sys->entries + 0x960), (nuvec_s *)t, 10,
-      FRAMETIME, 0, 0, 0);
+  AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[120].effect,
+                                    (nuvec_s *)t, 10, FRAMETIME, 0, 0, 0);
 }
 void AddVariableShotDebrisEffectTimed3(i32 effect, NUVEC *position,
                                        NUVEC *momentum, i32 count, f32 time,
@@ -294,9 +293,9 @@ static void FUN_0043da90(Unk43d9d0Obj *o, f32 f) {
   v[0] = o->dx * g_unk0093af4c;
   v[1] = o->dy * g_unk0093af4c;
   v[2] = o->dz * g_unk0093af4c;
-  AddVariableShotDebrisEffectTimed3(
-      *(i32 *)((char *)WORLD->debris_sys->entries + 0x960), (nuvec_s *)&o->px,
-      (nuvec_s *)v, 10, FRAMETIME, 0, 0);
+  AddVariableShotDebrisEffectTimed3(WORLD->debris_sys->entries[120].effect,
+                                    (nuvec_s *)&o->px, (nuvec_s *)v, 10,
+                                    FRAMETIME, 0, 0);
 }
 
 // from saga-pc legogame/game_obj.cpp (TiePart_Move)
@@ -3211,7 +3210,7 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
       if (object->torpedo != NULL) {
         while (object->torpedo->count > 0) {
           AddVariableShotDebrisEffect(
-              *(i32 *)((u8 *)WORLD->debris_sys->entries + 0x2a8),
+              WORLD->debris_sys->entries[34].effect,
               &object->torpedo->pickup_positions[object->torpedo->count], 30, 0,
               0);
           --object->torpedo->count;

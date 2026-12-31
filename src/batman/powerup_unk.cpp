@@ -992,7 +992,7 @@ void FUN_0048d2c0(void *a, void *b, f32 c, f32 d, i32 unused) {
   if (r != 0) {
     r->rotation_y = qrand();
     r->force_player_mask = 3;
-    *(f32 *)((char *)r + 0x224) = NuSinApprox(0x4000) * 4.0;
+    r->f224 = NuSinApprox(0x4000) * 4.0;
   }
 }
 
@@ -1112,7 +1112,7 @@ u32 GizmoBlowups_TotalScore(WORLDINFO_s *world);
 u32 GizBuildIts_TotalScore(WORLDINFO_s *world);
 u32 GizForce_TotalScore(WORLDINFO_s *world);
 i32 FUN_005b9aa0(WORLDINFO_s *obj);
-i32 GizTurrets_TotalScore(struct TurretOwnerView *owner);
+i32 GizTurrets_TotalScore(WORLDINFO_s *owner);
 i32 FUN_00449f70(void);
 
 void FUN_0048d870(void *a, void *b, f32 c, f32 d, i32 unused) {
@@ -1169,7 +1169,7 @@ i32 FUN_0048da20(WORLDINFO_s *world, i32 *o1, i32 *o2, i32 *o3, i32 *o4,
   total += v;
   if (o5)
     *o5 = v;
-  v = GizTurrets_TotalScore((struct TurretOwnerView *)world);
+  v = GizTurrets_TotalScore(world);
   total += v;
   if (o6)
     *o6 = v;

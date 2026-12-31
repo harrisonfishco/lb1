@@ -505,7 +505,7 @@ struct numtl_s *NuMtlCreate3D(i32 count);
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 char *FindGameObjectByOwner(i32 a, char *skip, i32 c);
-void Grapples_Update(char *world);
+void Grapples_Update(WORLDINFO_s *world);
 void Grapples_Draw(void *world, void *unused, f32 dt);
 
 GRAPPLE *DynamicGrapple_FindNearest(i32 unused, nuvec_s *pos) {
@@ -761,7 +761,7 @@ i32 NuRndrLine3d(struct RndrVtx3d_s *vertices, void *material, void *matrix);
 
 // Draws one grapple rope (and, with an attached object, the rope to it).
 void FUN_005aa370(i32 a, i32 b) {
-  char *obj = (char *)a;
+  GameObject_s *obj = (GameObject_s *)a;
   char *tgt = (char *)b;
   nuvtx_tc1_s vtx[11];
   nuvtx_tc1_s start;
@@ -774,36 +774,35 @@ void FUN_005aa370(i32 a, i32 b) {
   u16 xr, zr;
   i32 i, j, k;
 
-  if (!(*(GRAPPLE **)((obj) + 0x9bc))->disabled &&
-      (*(u32 *)(obj + 0x9e4) & 0x400000)) {
-    if (*(i32 *)(*(char **)(*(char **)(obj + 0x50) + 0xc) +
-                 *(i16 *)(obj + 0x9d0) * 4) != 0)
+  if (!obj->grapple->disabled && (obj->context_variant_flags & 0x400000)) {
+    if (*(i32 *)((char *)obj->p50->animations + obj->context_animation * 4) !=
+        0)
       return;
   }
-  if (*(u8 *)(obj + 0x9d9) > 0 && *(i8 *)(obj + 0x9db) == g_unk009604e0)
+  if (obj->context_phase > 0 && obj->character_context == g_unk009604e0)
     return;
-  if (*(i16 *)(obj + 0x9d0) == g_unk00961974 && *(f32 *)(obj + 0x98c) > 0.3f)
+  if (obj->context_animation == g_unk00961974 && obj->context_timer > 0.3f)
     return;
   for (i = 0; i < 11; i++)
     vtx[i].diffuse = g_unk0095fc2c;
-  if (*(i16 *)(obj + 0x9d0) == g_unk00961974 && *(f32 *)(obj + 0x98c) > 0.1f) {
-    cnt[0] = Grapple_GetAttachPoints(obj, ends[0],
-                                     (char *)(*(GRAPPLE **)((obj) + 0x9bc)));
-    VuVec hook((*(GRAPPLE **)((obj) + 0x9bc))->hook_position);
+  if (obj->context_animation == g_unk00961974 && obj->context_timer > 0.1f) {
+    cnt[0] =
+        Grapple_GetAttachPoints((char *)obj, ends[0], (char *)obj->grapple);
+    VuVec hook(obj->grapple->hook_position);
     VuVec anchor(ends[0][0]);
     VuVec dir = hook - anchor;
     f32 len = dir.Length();
     NuVecNorm((nuvec_s *)&dir, (nuvec_s *)&dir);
-    f32 t = (len / g_unk0095fd00) * (0.3f - *(f32 *)(obj + 0x98c));
+    f32 t = (len / g_unk0095fd00) * (0.3f - obj->context_timer);
     VuVec step = dir * t;
     VuVec top = step + anchor;
     vtx->pnt = *(nuvec_s *)&top.x;
     vtx[1].pnt = ends[0][0];
     k = 2;
   } else {
-    vtx->pnt = (*(GRAPPLE **)((obj) + 0x9bc))->hook_position;
-    cnt[0] = Grapple_GetAttachPoints(obj, ends[0],
-                                     (char *)(*(GRAPPLE **)((obj) + 0x9bc)));
+    vtx->pnt = obj->grapple->hook_position;
+    cnt[0] =
+        Grapple_GetAttachPoints((char *)obj, ends[0], (char *)obj->grapple);
     vtx[1].pnt = ends[0][0];
     k = 2;
   }
@@ -818,19 +817,18 @@ void FUN_005aa370(i32 a, i32 b) {
     if (cnt[1] == 2)
       vtx[k++].pnt = ends[1][1];
   }
-  if ((*(GRAPPLE **)((obj) + 0x9bc))->disabled) {
+  if (obj->grapple->disabled) {
     r = 12.5f;
     for (i = 0; i < 6; i++)
-      vtx[k + i].pnt = (*(GRAPPLE **)((obj) + 0x9bc))->rope_points[i].pos;
+      vtx[k + i].pnt = obj->grapple->rope_points[i].pos;
     k += 6;
-    start.pnt = (*(GRAPPLE **)((obj) + 0x9bc))->hook_position;
-    if ((*(GRAPPLE **)((obj) + 0x9bc))->b6 == 3)
+    start.pnt = obj->grapple->hook_position;
+    if (obj->grapple->b6 == 3)
       r = 21.875f;
     DrawRopeCurvedDC(&start, vtx, k, 0,
-                     (numtl_s *)GrappleMtls[(*(GRAPPLE **)((obj) + 0x9bc))->b6],
-                     r, (*(GRAPPLE **)((obj) + 0x9bc))->rope_length,
-                     (*(GRAPPLE **)((obj) + 0x9bc))->b8);
-    shadow = (*(GRAPPLE **)((obj) + 0x9bc))->rope_points[5].pos;
+                     (numtl_s *)GrappleMtls[obj->grapple->b6], r,
+                     obj->grapple->rope_length, obj->grapple->b8);
+    shadow = obj->grapple->rope_points[5].pos;
     shadow.y = GameShadow(0, &shadow, 0.0f, -1);
     if (shadow.y != 2000000.0) {
       shadow.y += 0.005f;
@@ -842,15 +840,15 @@ void FUN_005aa370(i32 a, i32 b) {
       nuvec_s p, d;
       p = vtx->pnt;
       i = 0;
-      n = (i32)((*(GRAPPLE **)((obj) + 0x9bc))->rope_length * 4.0);
+      n = (i32)(obj->grapple->rope_length * 4.0);
       for (j = 0; j < n; j++) {
         NuVecSub(&d, &p, &vtx[i + 1].pnt);
-        NuVecRotateY(&d, &d, -(i32)(*(GRAPPLE **)((obj) + 0x9bc))->y_rotation);
+        NuVecRotateY(&d, &d, -(i32)obj->grapple->y_rotation);
         FindAnglesZX(&d, &xr, &zr);
-        NuMtxSetRotationY(&m, (*(GRAPPLE **)((obj) + 0x9bc))->y_rotation);
+        NuMtxSetRotationY(&m, obj->grapple->y_rotation);
         NuMtxRotateZ(&m, zr);
         NuMtxRotateX(&m, xr);
-        NuMtxRotateY(&m, (*(GRAPPLE **)((obj) + 0x9bc))->y_rotation);
+        NuMtxRotateY(&m, obj->grapple->y_rotation);
         NuMtxTranslate(&m, &p);
         NuSpecialDrawAt(&WORLD->lev_objs[g_unk009631c0].special, &m);
         r = 0.25f;
@@ -1038,9 +1036,9 @@ f32 NuFmod(f32 a, f32 b);
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 speed);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 
-void Grapples_Update(char *world) {
-  GRAPPLE *g = *(GRAPPLE **)(world + 0x51f4);
-  char *occupant;
+void Grapples_Update(WORLDINFO_s *world) {
+  GRAPPLE *g = world->grapples;
+  GameObject_s *occupant;
   f32 ground;
   f32 slack;
   f32 length;
@@ -1048,7 +1046,7 @@ void Grapples_Update(char *world) {
   nuvec_s attachment;
   nuvec_s direction;
   i32 point;
-  for (i32 idx = 0; idx < *(i32 *)(world + 0x51f8); idx++, g++) {
+  for (i32 idx = 0; idx < world->grapple_count; idx++, g++) {
     if (!(g->active && g->visible)) {
       continue;
     }
@@ -1112,8 +1110,8 @@ void Grapples_Update(char *world) {
       i32 count = FindTwoGameObjects(pair, (i32)g, 0, 0);
       if (count > 0) {
         nuvec_s out[2];
-        occupant = count == 1 ? pair[0] : pair[1];
-        if (Grapple_GetAttachPoints(occupant, out, (char *)g) == 2) {
+        occupant = (GameObject_s *)(count == 1 ? pair[0] : pair[1]);
+        if (Grapple_GetAttachPoints((char *)occupant, out, (char *)g) == 2) {
           attachment = out[1];
         } else {
           attachment = out[0];

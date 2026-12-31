@@ -1,6 +1,7 @@
 // gameapi/unk_005f8a40.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
@@ -254,7 +255,7 @@ i32 SetObjOnSurface(GameObject_s *o_, i32 mode) {
   i32 r = 0;
   if (o->f21c != 2000000.0) {
     WORLDINFO_s *w = WorldInfo_CurrentlyActive();
-    if (!(*(u32 *)((char *)w->current_level + 0x64) & 0x40000)) {
+    if (!(w->current_level->flags & 0x40000)) {
       f64 d = (f64)0.1f;
       if (mode == 2) {
         f32 v = o->collision_min.y - o->bottom1524 * o->scale + d;
@@ -279,8 +280,8 @@ i32 SetObjOnSurface(GameObject_s *o_, i32 mode) {
 i32 WorldApplyOffset(f32 *pos) {
   WORLDINFO_s *w = WorldInfo_CurrentlyActive();
   if (w != 0 && w->belt_active != 0) {
-    pos[0] = *(f32 *)((char *)w->current_level + 0xe0) + pos[0];
-    pos[2] = *(f32 *)((char *)w->current_level + 0xe4) + pos[2];
+    pos[0] = w->current_level->conveyor_x_speed + pos[0];
+    pos[2] = w->current_level->conveyor_z_speed + pos[2];
   }
   return 0;
 }
@@ -512,8 +513,8 @@ i32 FindNameInTable2(const char *name);
 
 void Surfaces_ConfigureOverrides(WORLDINFO_s *world, char *buffer) {
   bool have_tables = g_unk00aca200 != 0;
-  *(char **)((char *)world + 0x5390) = 0;
-  *(char **)((char *)world + 0x5394) = 0;
+  world->surface_types = 0;
+  world->layer_types = 0;
   if (!have_tables || g_unk00aca204 == 0) {
     return;
   }
@@ -535,14 +536,14 @@ void Surfaces_ConfigureOverrides(WORLDINFO_s *world, char *buffer) {
       if (idx == -1) {
         continue;
       }
-      if (*(char **)((char *)world + 0x5390) == 0) {
+      if (world->surface_types == 0) {
         u32 p = (world->buffer_ptr.addr + 3) & ~3;
         world->buffer_ptr.addr = p;
-        *(u32 *)((char *)world + 0x5390) = p;
+        world->surface_types = (TERRSURFACE_s *)p;
         NuMemCpy((void *)p, tbl, 0x380);
         world->buffer_ptr.addr += 0x380;
       }
-      ent = *(char **)((char *)world + 0x5390) + idx * 0x1c;
+      ent = (char *)world->surface_types + idx * 0x1c;
     } else {
       if (NuStrICmp(fp->word_buf, "layer") != 0 || NuFParGetWord(fp) == 0) {
         continue;
@@ -552,14 +553,14 @@ void Surfaces_ConfigureOverrides(WORLDINFO_s *world, char *buffer) {
       if (idx == -1) {
         continue;
       }
-      if (*(char **)((char *)world + 0x5394) == 0) {
+      if (world->layer_types == 0) {
         u32 p = (world->buffer_ptr.addr + 3) & ~3;
         world->buffer_ptr.addr = p;
-        *(u32 *)((char *)world + 0x5394) = p;
+        world->layer_types = (void *)p;
         NuMemCpy((void *)p, tbl, 0x1dc);
         world->buffer_ptr.addr += 0x1dc;
       }
-      ent = *(char **)((char *)world + 0x5394) + idx * 0x1c;
+      ent = (char *)world->layer_types + idx * 0x1c;
     }
     if (ent == 0) {
       continue;
@@ -600,12 +601,12 @@ extern i32 (*ClimbCheckFn)(char *);
 void FUN_005f98d0(WORLDINFO_s *obj) {
   if (g_unk00aca200 != 0 && g_unk00aca204 != 0) {
     NuMemCpy(SurfaceTypes, g_unk00aca200, 0x380);
-    if (*(char **)((char *)obj + 0x5390) != 0) {
-      NuMemCpy(SurfaceTypes, *(char **)((char *)obj + 0x5390), 0x380);
+    if (obj->surface_types != 0) {
+      NuMemCpy(SurfaceTypes, (char *)obj->surface_types, 0x380);
     }
     NuMemCpy(LayerTypes, g_unk00aca204, 0x1dc);
-    if (*(char **)((char *)obj + 0x5394) != 0) {
-      NuMemCpy(LayerTypes, *(char **)((char *)obj + 0x5394), 0x1dc);
+    if (obj->layer_types != 0) {
+      NuMemCpy(LayerTypes, (char *)obj->layer_types, 0x1dc);
     }
   }
 }
@@ -672,7 +673,7 @@ i32 FUN_005f9990(GameObject_s *obj, i32 flag) {
     Player_ClearContext(obj, 0);
     obj->character_context = (u8)g_unk009604f8;
     i16 s = g_unk00961ad4;
-    if (s == -1 || *(i32 *)((char *)obj->p50->animations + s * 4) == 0) {
+    if (s == -1 || obj->p50->animations[s] == 0) {
       s = g_unk009618d0;
     }
     *(u32 *)&obj->carry_basis[0].x = vx;

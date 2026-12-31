@@ -864,8 +864,7 @@ void NewBuzz(nupad_s *pad, float duration, i32);
 struct GameObject_s;
 void FastWeaponIn(GameObject_s *object, i32 force_sound);
 i32 NetCharMatches(GameObject_s *p, i32 v);
-struct Unk42fe30;
-char *FUN_0042fe30(Unk42fe30 *o);
+nuvec_s *FUN_0042fe30(GameObject_s *o);
 
 extern f32 g_unk00936c64;
 extern f32 g_unk00936c68;
@@ -919,7 +918,7 @@ void GizPanel_MoveCode(WORLDINFO_s *world, GameObject_s *game_object, i32 use) {
         qrand();
         static nuvec_s offset = v000;
         nuvec_s target = object->gizpanel->position;
-        nuvec_s origin = *(nuvec_s *)FUN_0042fe30((Unk42fe30 *)object);
+        nuvec_s origin = *FUN_0042fe30(object);
         nuvec_s delta;
         f32 length = NuVecDist(&target, &origin, &delta);
         NuLgtLaser(g_unk009c59c8, g_unk00936c64, g_unk00936c68, g_unk00936c6c,

@@ -156,7 +156,7 @@ i32 FUN_004b6410(GameObject_s *a, GameObject_s *b, i32 unused0, i32 unused1) {
   pa->flags1418 ^= t & 0x1000;
   pa->flags1fc = f | 2;
   pb->flags1418 |= 0x800;
-  if (*(i32 *)((char *)pb->p50->animations + 0x568) != 0) {
+  if (pb->p50->animations[0x15a] != 0) {
     pb->character_context = 0x77;
     pb->context_animation = 0x15a;
     pb->context_timer = AnimDuration(pb->character_id, 0x15a, 0.0f, 0.0f, 1);

@@ -216,8 +216,7 @@ struct GIZOBSTACLE_s *GizObstacle_FindByName(struct GIZOBSTACLESYS_s *sys,
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
 
 void EvilHarbourA_Reset(WORLDINFO_s *world) {
-  g_unk009cebd8.turret = GizTurret_FindByName(
-      *(GIZTURRETSYS_s **)((u8 *)world + 0x47cc), "turret2");
+  g_unk009cebd8.turret = GizTurret_FindByName(world->giz_turret_sys, "turret2");
   g_unk009cebd8.obstacle =
       GizObstacle_FindByName(WORLD->giz_obstacle_sys, "PENG_SILO_1");
   g_unk009cebd8.message = CheckGizAIMessage(gizaimessagesys, "Onspotlight", 0);
@@ -264,8 +263,8 @@ void EvilHarbourA_End(WORLDINFO_s *world) {
 }
 
 void EvilHarbourB_Reset(WORLDINFO_s *world) {
-  g_unk009ceb88.turret = GizTurret_FindByName(
-      *(GIZTURRETSYS_s **)((u8 *)world + 0x47cc), "BEAM_TURR1");
+  g_unk009ceb88.turret =
+      GizTurret_FindByName(world->giz_turret_sys, "BEAM_TURR1");
   g_unk009ceb88.obstacle =
       GizObstacle_FindByName(WORLD->giz_obstacle_sys, "PUSHSWITCH_3");
   g_unk009ceb88.message = CheckGizAIMessage(gizaimessagesys, "Onspotlight1", 0);
@@ -274,8 +273,8 @@ void EvilHarbourB_Reset(WORLDINFO_s *world) {
   if (g_unk009ceb88.packet == 0) {
     g_unk009ceb88.packet = GetTorpedoPacket();
   }
-  g_unk009cebb0.turret = GizTurret_FindByName(
-      *(GIZTURRETSYS_s **)((u8 *)world + 0x47cc), "BEAM_TERR2");
+  g_unk009cebb0.turret =
+      GizTurret_FindByName(world->giz_turret_sys, "BEAM_TERR2");
   g_unk009cebb0.obstacle =
       GizObstacle_FindByName(WORLD->giz_obstacle_sys, "PUSHSWITCH_4");
   g_unk009cebb0.message = CheckGizAIMessage(gizaimessagesys, "Onspotlight2", 0);
@@ -373,8 +372,8 @@ Searchlight g_unk009cebb0 = {0};
 Searchlight g_unk009cebd8 = {0};
 
 void EvilHarbourC_Reset(WORLDINFO_s *world) {
-  g_unk507d70_turrets->turret = GizTurret_FindByName(
-      *(GIZTURRETSYS_s **)((u8 *)world + 0x47cc), "turret1");
+  g_unk507d70_turrets->turret =
+      GizTurret_FindByName(world->giz_turret_sys, "turret1");
   g_unk507d70_turrets->spotlight =
       CheckGizAIMessage(gizaimessagesys, "Onspotlight1", 0);
   g_unk507d70_turrets->area = AISysFindArea(world->aisys, "Spot1");
@@ -383,8 +382,8 @@ void EvilHarbourC_Reset(WORLDINFO_s *world) {
   if (g_unk507d70_turrets->packet == 0) {
     g_unk507d70_turrets->packet = GetTorpedoPacket();
   }
-  g_unk507d70_turrets[1].turret = GizTurret_FindByName(
-      *(GIZTURRETSYS_s **)((u8 *)world + 0x47cc), "turret4");
+  g_unk507d70_turrets[1].turret =
+      GizTurret_FindByName(world->giz_turret_sys, "turret4");
   g_unk507d70_turrets[1].spotlight =
       CheckGizAIMessage(gizaimessagesys, "Onspotlight2", 0);
   g_unk507d70_turrets[1].area = AISysFindArea(world->aisys, "Spot2");
@@ -393,8 +392,8 @@ void EvilHarbourC_Reset(WORLDINFO_s *world) {
   if (g_unk507d70_turrets[1].packet == 0) {
     g_unk507d70_turrets[1].packet = GetTorpedoPacket();
   }
-  g_unk507d70_turrets[2].turret = GizTurret_FindByName(
-      *(GIZTURRETSYS_s **)((u8 *)world + 0x47cc), "turret3");
+  g_unk507d70_turrets[2].turret =
+      GizTurret_FindByName(world->giz_turret_sys, "turret3");
   g_unk507d70_turrets[2].spotlight =
       CheckGizAIMessage(gizaimessagesys, "Onspotlight3", 0);
   g_unk507d70_turrets[2].area = AISysFindArea(world->aisys, "Spot3");

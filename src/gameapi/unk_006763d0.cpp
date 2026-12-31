@@ -445,12 +445,6 @@ struct Unk676fc0Part {
 };
 
 // A direction counts when it is held or was just pressed.
-#define PAD_DIR(o, mask)                                                       \
-  ((((*(u32 *)((char *)((*(char **)((char *)(o) + (0x112c)))) + (0x10))) &     \
-     mask) ||                                                                  \
-    ((*(u32 *)((char *)((*(char **)((char *)(o) + (0x112c)))) + (8))) & mask)) \
-       ? 1                                                                     \
-       : 0)
 #define PUZZLE_DEC(v) ((v) - 1 <= 0 ? 0 : (v) - 1)
 #define PUZZLE_INC(v) ((v) + 1 < 2 ? (v) + 1 : 2)
 
@@ -476,12 +470,32 @@ static void FUN_00676a00(char *obj, Unk676fc0Part *part) {
           g_unk0095f748))
             ? 1
             : 0;
-    right = PAD_DIR(obj, g_unk0095f74c);
+    right =
+        ((((*(u32 *)((char *)((*(char **)((char *)(obj) + (0x112c)))) +
+                     (0x10))) &
+           g_unk0095f74c) ||
+          ((*(u32 *)((char *)((*(char **)((char *)(obj) + (0x112c)))) + (8))) &
+           g_unk0095f74c))
+             ? 1
+             : 0);
     if (left && right) {
       left = right = 0;
     }
-    up = PAD_DIR(obj, g_unk0095f740);
-    down = PAD_DIR(obj, g_unk0095f744);
+    up = ((((*(u32 *)((char *)((*(char **)((char *)(obj) + (0x112c)))) +
+                      (0x10))) &
+            g_unk0095f740) ||
+           ((*(u32 *)((char *)((*(char **)((char *)(obj) + (0x112c)))) + (8))) &
+            g_unk0095f740))
+              ? 1
+              : 0);
+    down =
+        ((((*(u32 *)((char *)((*(char **)((char *)(obj) + (0x112c)))) +
+                     (0x10))) &
+           g_unk0095f744) ||
+          ((*(u32 *)((char *)((*(char **)((char *)(obj) + (0x112c)))) + (8))) &
+           g_unk0095f744))
+             ? 1
+             : 0);
     if (up && down) {
       up = down = 0;
     }

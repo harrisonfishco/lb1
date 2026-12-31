@@ -347,8 +347,7 @@ void FUN_00665380(GameObject_s *o_) {
         f32 *p = AnimPlaying((ANIMPACKET_s *)&o->anim_time,
                              o->context_animation, 1, 0);
         f32 frame;
-        if (p != 0 || *(i32 *)((char *)o->p50->animations +
-                               o->context_animation * 4) == 0) {
+        if (p != 0 || o->p50->animations[o->context_animation] == 0) {
           if (o->context_timer == o->context_duration) {
             GameAudio_PlaySfx(0xc4, &o->collision_position, 0, 0);
           }

@@ -11,6 +11,7 @@
 #include "../nu2api/numusic/numusic_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "../nu2api/nusound/nusound_api.h"
+#include "area_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
@@ -333,7 +334,7 @@ void FUN_005a3160(i32 pad, WORLDINFO_s *plr) {
     return;
   if (MiniCutCam != 0 && MiniCutCam != 3)
     return;
-  if (plr->area != 0 && (*(u32 *)((char *)plr->area + 0x7c) & 2) != 0)
+  if (plr->area != 0 && (plr->area->flags & 2) != 0)
     return;
   if ((plr->current_level->flags & 0xe0) != 0)
     return;

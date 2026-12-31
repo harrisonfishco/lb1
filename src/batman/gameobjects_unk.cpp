@@ -13,6 +13,7 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "leveldata_unk.h"
 #include "worldinfo_type_unk.h"
 #include <stddef.h>
 #include <string.h>
@@ -946,7 +947,7 @@ void TakeOver2GetIn(GameObject_s *rider, GameObject_s *vehicle) {
   if (a && ((char)a->b1fc & 1) && b && ((char)b->b1fc & 1) && a->p1158 == 0 &&
       b->p1158 == 0) {
     a->character_context = 0x3c;
-    if (*(i32 *)((char *)a->p50->animations + a->jump_animation * 4) != 0) {
+    if (a->p50->animations[a->jump_animation] != 0) {
       ResetAnimPacket((ANIMPACKET_s *)&a->anim_time, -1);
       a->context_animation = (u16)a->jump_animation;
       a->context_duration =
@@ -1239,7 +1240,7 @@ i32 Tag_UpdateHint(HINT_s *hint) {
   if ((WORLD->area != NULL &&
        (*(u8 *)((char *)WORLD->area + 0x7c) & 0x40) != 0) ||
       (WORLD->current_level != NULL &&
-       (*(u32 *)((u8 *)WORLD->current_level + 0x64) & 0x400) != 0)) {
+       (WORLD->current_level->flags & 0x400) != 0)) {
     return 0;
   }
   WORLDINFO_s *info = WorldInfo_CurrentlyActive();
@@ -1474,9 +1475,9 @@ void Tag_Check(GameObject_s *object) {
                 }
                 from = NULL;
               }
-              if (from != NULL && object->p1148 != 0) {
-                to->p1148 = object->p1148;
-                object->p1148 = 0;
+              if (from != NULL && object->batarang != 0) {
+                to->batarang = object->batarang;
+                object->batarang = 0;
               }
             }
           }

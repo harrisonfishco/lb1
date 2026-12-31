@@ -225,16 +225,16 @@ f32 g_unk0093dd60 = 0.65f;
 void FUN_004785a0(WORLDINFO_s *obj) {
   i32 count = 0;
   if (obj != 0) {
-    if (*(Unk4785a0Special **)((char *)obj + 0x53c0) == 0) {
+    if (obj->u53c0 == 0) {
       u32 p = (obj->buffer_ptr.addr + 3) & ~3u;
       obj->buffer_ptr.addr = p;
       if (p + 0x6c <= obj->buffer_end.addr) {
-        *(u32 *)((char *)obj + 0x53c0) = p;
+        obj->u53c0 = (nuhspecial_s *)p;
         obj->buffer_ptr.addr = p + 0x6c;
       }
     }
     Unk4785a0Special found;
-    Unk4785a0Special *specials = *(Unk4785a0Special **)((char *)obj + 0x53c0);
+    Unk4785a0Special *specials = (Unk4785a0Special *)obj->u53c0;
     for (i32 k = 0; g_unk0093d7b0[k].id != -1; k++) {
       memset(&found, 0, sizeof found);
       if (NuSpecialFind(obj->current_gscn, (nuhspecial_s *)&found,

@@ -30,6 +30,7 @@
 #include "gameobject_unk.h"
 #include "gamepads_unk.h"
 #include "gizmo_unk.h"
+#include "gizobstacle_unk.h"
 #include "gruntsfx_unk.h"
 #include "streamstate_unk.h"
 #include "techno_unk.h"
@@ -183,88 +184,88 @@ void Hint_SetComplete(i32 id);
 
 // Per-frame update of a techno's analogue control value (t+0x74) from the
 // controlling object's pad.
-void FUN_005a6750(char *t, GameObject_s *o) {
-  *(f32 *)(t + 0x74) = 0.0f;
+void FUN_005a6750(TECHNO_s *t, GameObject_s *o) {
+  t->f74 = 0.0f;
   i32 linked = 0;
   i32 hold = 0;
   if (o != 0) {
     if (((char)o->b1fc & 0x80) == 0 && (char)o->use_action == 2) {
-      *(f32 *)(t + 0x74) = 1.0f;
+      t->f74 = 1.0f;
     } else {
-      i32 **gizmo = *(i32 ***)(t + 0xb8);
-      if (gizmo != 0 && t[0x83] == 3 &&
+      i32 **gizmo = (i32 **)t->pb8;
+      if (gizmo != 0 && (char)t->target_mode == 3 &&
           ((u8 *)gizmo)[6] == obstacle_gizmotype_id) {
-        GameObject_s *g = (GameObject_s *)(*(char **)gizmo);
-        linked = *(i32 *)(*(char **)&g->anim_packet[44] + 0x18);
-        if ((t[0x84] & 1) == 0 && *(char *)&g->world.m03 == 4) {
+        GIZOBSTACLE_s *g = (GIZOBSTACLE_s *)(*(char **)gizmo);
+        linked = g->parts->state;
+        if ((*(char *)&t->i84 & 1) == 0 && (char)g->bc4 == 4) {
           hold = 1;
         }
       }
-      switch (*(u8 *)(t + 0x82)) {
+      switch (t->b82) {
       case 0: {
         u32 b = g_unk0095f730;
         u32 m = o->p112c->buttons_held & (g_unk0095f72c | b);
         if (m == b) {
-          *(f32 *)(t + 0x74) = 1.0f;
+          t->f74 = 1.0f;
         } else if (m == g_unk0095f72c) {
-          *(f32 *)(t + 0x74) = -1.0f;
-          if ((t[0x84] & 1) == 0) {
+          t->f74 = -1.0f;
+          if ((*(char *)&t->i84 & 1) == 0) {
             Hint_SetComplete(g_unk00960e00);
           }
         } else if (hold && linked != 0) {
-          *(f32 *)(t + 0x74) = -1.0f;
-          t[0x8b] |= 0x20;
+          t->f74 = -1.0f;
+          *(char *)((char *)t + 0x8b) |= 0x20;
         }
         break;
       }
       case 1:
-        *(f32 *)(t + 0x74) = (char)o->p112c->b5a & 8 ? 1.0f : 0.0f;
+        t->f74 = (char)o->p112c->b5a & 8 ? 1.0f : 0.0f;
         break;
       case 2:
-        if ((*(u8 *)(*(char **)(t + 0x78) + 0x12) & 0x10) != 0) {
+        if ((t->type->flags & 0x10) != 0) {
           u32 m = o->p112c->buttons_held & (g_unk0095f72c | g_unk0095f730);
           if (m == g_unk0095f730) {
-            *(f32 *)(t + 0x74) = 1.0f;
+            t->f74 = 1.0f;
           } else if (m == g_unk0095f72c) {
-            *(f32 *)(t + 0x74) = -1.0f;
-            if ((t[0x84] & 1) == 0) {
+            t->f74 = -1.0f;
+            if ((*(char *)&t->i84 & 1) == 0) {
               Hint_SetComplete(g_unk00960e00);
             }
           }
         }
-        if (*(f32 *)(t + 0x74) == 0.0f) {
+        if (t->f74 == 0.0f) {
           f32 a = o->p112c->waggle_magnitude;
-          *(f32 *)(t + 0x74) = a;
+          t->f74 = a;
           if (a == 0.0f && hold && linked != 0) {
-            t[0x8b] |= 0x20;
-            *(f32 *)(t + 0x74) = -1.0f;
+            *(char *)((char *)t + 0x8b) |= 0x20;
+            t->f74 = -1.0f;
           }
           if ((o->context_variant_flags & 0x200000) != 0) {
-            *(f32 *)(t + 0x74) = -*(f32 *)(t + 0x74);
+            t->f74 = -t->f74;
           }
         }
         break;
       case 3:
-        *(f32 *)(t + 0x74) = o->p112c->input_direction_x;
+        t->f74 = o->p112c->input_direction_x;
         break;
       case 4:
-        *(f32 *)(t + 0x74) = o->p112c->input_direction_z;
+        t->f74 = o->p112c->input_direction_z;
         break;
       }
     }
   }
-  if ((t[0x84] & 1) != 0 && *(f32 *)(t + 0x74) < 0.0f) {
-    *(f32 *)(t + 0x74) = 0.0f;
+  if ((*(char *)&t->i84 & 1) != 0 && t->f74 < 0.0f) {
+    t->f74 = 0.0f;
   }
-  if (*(char **)(t + 0xb8) == 0) {
-    Technos_FindTgt((TECHNO_s *)t);
+  if (t->pb8 == 0) {
+    Technos_FindTgt(t);
   }
-  if (t[0x83] == 3 &&
-      (*(u8 *)(*(char **)(t + 0xb8) + 6)) == obstacle_gizmotype_id) {
-    GameObject_s *g = (GameObject_s *)(**(char ***)(t + 0xb8));
-    if (t[0x82] == 2 && o != 0 && (o->b24c == 0 || o->b24c == 1)) {
+  if ((char)t->target_mode == 3 &&
+      (*(u8 *)((char *)t->pb8 + 6)) == obstacle_gizmotype_id) {
+    GIZOBSTACLE_s *g = (GIZOBSTACLE_s *)t->pb8->objptr;
+    if ((char)t->b82 == 2 && o != 0 && (o->b24c == 0 || o->b24c == 1)) {
       f32 step;
-      if (((*(u8 *)(*(char **)(t + 0x78) + 0x12) & 0x10) != 0 &&
+      if (((t->type->flags & 0x10) != 0 &&
            (o->p112c->buttons_held & (g_unk0095f72c | g_unk0095f730)) != 0) ||
           o->p112c->waggle_magnitude != 0.0f) {
         step = FRAMETIME * 3.0;
@@ -272,20 +273,18 @@ void FUN_005a6750(char *t, GameObject_s *o) {
         step = FRAMETIME + FRAMETIME;
       }
       g_unk00a97dbc[o->b24c] =
-          SeekLinearF(g_unk00a97dbc[o->b24c], *(f32 *)(t + 0x74), step);
-      GizObstacle_SetTechnoControlled((GIZOBSTACLE_s *)g,
-                                      g_unk00a97dbc[o->b24c]);
+          SeekLinearF(g_unk00a97dbc[o->b24c], t->f74, step);
+      GizObstacle_SetTechnoControlled(g, g_unk00a97dbc[o->b24c]);
     } else {
-      GizObstacle_SetTechnoControlled((GIZOBSTACLE_s *)g, *(f32 *)(t + 0x74));
+      GizObstacle_SetTechnoControlled(g, t->f74);
     }
-    if (*(char *)&g->world.m03 != 4 && o != 0 &&
-        *(i32 *)(*(char **)&g->anim_packet[44] + 0x18) == 2) {
+    if ((char)g->bc4 != 4 && o != 0 && g->parts->state == 2) {
       o->character_context = -1;
-      if (*(f32 *)(t + 0x6c) > 0.0f) {
+      if (t->f6c > 0.0f) {
         GameCam_Blend(GameCam, 0.75f, 0.0f, 1);
       }
-      if ((t[0x84] & 8) != 0) {
-        t[0x8b] &= 0xfe;
+      if ((*(char *)&t->i84 & 8) != 0) {
+        *(char *)((char *)t + 0x8b) &= 0xfe;
       }
     }
   }
@@ -496,7 +495,7 @@ i32 Technos_Load(void *world, void *unused);
 
 i32 StartBigJump(GameObject_s *obj, nuvec_s *dest, i32 mode, f32 height_scale,
                  f32 b, i32 c, i32 d);
-void FUN_005a6750(char *t, GameObject_s *o);
+void FUN_005a6750(TECHNO_s *t, GameObject_s *o);
 struct Unk5a78f0Inner {
   char pad0[0x12];
   u8 flags;
@@ -702,7 +701,7 @@ i32 GizTechno_CanUseTechno(GameObject_s *obj, TECHNO_s *techno_) {
   if (world && techno) {
     u16 flags = techno->type->flags;
     if (flags & 2) {
-      if (world->p1144 && (((SUIT_s *)world->p1144)->b14 & 0x20))
+      if (world->p1144 && (world->p1144->b14 & 0x20))
         return 1;
       return world->p54->game_character->b13c & 1;
     }
@@ -938,7 +937,7 @@ static void Unk5a78f0(GameObject_s *obj) {
       obj->movement_facing_angle += 0x8000;
     }
     GameObject_s *none = 0;
-    FUN_005a6750((char *)t, none);
+    FUN_005a6750((TECHNO_s *)t, none);
   }
 }
 struct ANIMPACKET_s;
@@ -1044,12 +1043,6 @@ void *Technos_FindTgt(struct TECHNO_s *techno);
 struct TechnoObstacleState_005a7e40 {
   u8 pad0[0x18];
   i32 i18; // 0x18
-};
-struct TechnoObstacle_005a7e40 {
-  u8 pad0[0x34];
-  TechnoObstacleState_005a7e40 *state; // 0x34
-  u8 pad38[0xc4 - 0x38];
-  u8 bc4; // 0xc4
 };
 struct CHARACTERMODEL_s;
 f32 AnimEndFrame(CHARACTERMODEL_s *model, i32 animation);
@@ -1175,12 +1168,11 @@ void Technos_LateUpdate(TechnoArrayWorld_005a7e40 *world, void *unused,
         techno->controlled_object && techno->target_mode == 3 &&
         ((GIZMO *)techno->controlled_object)->type_id ==
             obstacle_gizmotype_id) {
-      TechnoObstacle_005a7e40 *obstacle =
-          (TechnoObstacle_005a7e40 *)((GIZMO *)techno->controlled_object)
-              ->object;
+      GIZOBSTACLE_s *obstacle =
+          (GIZOBSTACLE_s *)((GIZMO *)techno->controlled_object)->object;
       if (obstacle->bc4 == 4 && *(void **)((char *)techno + 0x70) == 0 &&
-          obstacle->state->i18 != 0) {
-        GizObstacle_SetTechnoControlled((GIZOBSTACLE_s *)obstacle, -1.0f);
+          obstacle->parts->state != 0) {
+        GizObstacle_SetTechnoControlled(obstacle, -1.0f);
         techno->flags8b |= 0x20;
       }
     }
@@ -1431,7 +1423,7 @@ void FUN_005a8400(WORLDINFO_s *world, GameObject_s *player) {
         if (!(player->p112c->buttons_pressed & g_unk0095f734)) {
           techno = player->techno;
           if (GizTechno_CanUseTechno(player, techno) && techno->active) {
-            FUN_005a6750((char *)techno, player);
+            FUN_005a6750(techno, player);
             return;
           }
         }

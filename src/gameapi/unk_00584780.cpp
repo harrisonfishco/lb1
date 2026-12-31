@@ -496,18 +496,15 @@ void PartRandomizeSeedsUnk(PART_s *p) {
 }
 
 void FUN_00584270(PART_s *p) {
-  *(i32 *)((char *)p + 0x128) =
-      (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) *
-            *(i32 *)((char *)p + 0x11c)) +
+  p->rotation[0] =
+      (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) * p->rotation_range[0]) +
       p->pickup_data;
-  *(i32 *)((char *)p + 0x12c) =
-      (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) *
-            *(i32 *)((char *)p + 0x120)) +
+  p->rotation[1] =
+      (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) * p->rotation_range[1]) +
       p->pickup_flags;
-  *(i32 *)((char *)p + 0x130) =
-      (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) *
-            *(i32 *)((char *)p + 0x124)) +
-      *(i32 *)((char *)p + 0x118);
+  p->rotation[2] =
+      (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) * p->rotation_range[2]) +
+      p->i118;
 }
 
 // from saga gameapi/objectsall.cpp
@@ -533,7 +530,7 @@ void PartsRunCallback_005845c0(f32 unused) {
   PART_s *part = Part;
   for (i32 i = 0; i < MAXPARTS; i++, part++) {
     if ((part->flags148 & 1) != 0) {
-      void (*fn)(PART_s *) = *(void (**)(PART_s *))((char *)part + 0x1c8);
+      void (*fn)(PART_s *) = part->callback1c8;
       if (fn != NULL) {
         fn(part);
       }

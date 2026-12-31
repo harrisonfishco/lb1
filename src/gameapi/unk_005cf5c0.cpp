@@ -14,6 +14,7 @@
 #include "gameobject1144_unk.h"
 #include "gameobject_unk.h"
 #include "gamepads_unk.h"
+struct TECHNO_s;
 
 i32 Unk005cf990(char *obj);
 i32 Unk005cf9e0(char *obj);
@@ -530,7 +531,7 @@ void FUN_005d0400(GameObject_s *obj) {
     if (obj->ground_flags == 0 && obj->f21c != 2000000.0 &&
         (obj->collision_min.y - obj->f21c) > obj->height &&
         (obj->p112c->buttons_pressed & g_unk0095f72c) && g_unk009619bc != -1 &&
-        *(i32 *)((char *)obj->p50->animations + (i32)g_unk009619bc * 4) != 0 &&
+        obj->p50->animations[g_unk009619bc] != 0 &&
         Cheats_CheckFlags(0x40000000) != 0 &&
         FUN_005d02a0(obj, g_unk00960bdc) != 0) {
       ResetAnimPacket((ANIMPACKET_s *)&obj->anim_time, -1);
@@ -540,7 +541,7 @@ void FUN_005d0400(GameObject_s *obj) {
     obj->flags1310 |= 0x8000;
     {
       i32 anim = obj->context_animation;
-      if (*(i32 *)((char *)obj->p50->animations + anim * 4) != 0 &&
+      if (obj->p50->animations[anim] != 0 &&
           !AnimPlaying((ANIMPACKET_s *)&obj->anim_time, anim, 1, 0)) {
         return;
       }
@@ -575,13 +576,13 @@ void FUN_005d0400(GameObject_s *obj) {
           pts[0] = pts[1] = *(V3_5d0400 *)(obj->p134c + 0x30);
           NuVecAdd((nuvec_s *)pts, (nuvec_s *)pts, (nuvec_s *)&v0);
           NuVecSub((nuvec_s *)&pts[1], (nuvec_s *)&pts[1], (nuvec_s *)&v0);
-          FUN_005d7a10((nuvec_s *)pts, 0.25f, 0xffff8080,
-                       (struct Unk5d7ee0Node **)((char *)obj + 0x1344), 0, obj);
+          FUN_005d7a10((nuvec_s *)pts, 0.25f, 0xffff8080, obj->streaks1344, 0,
+                       obj);
           pts[0] = pts[1] = *(V3_5d0400 *)(obj->p134c + 0x70);
           NuVecAdd((nuvec_s *)pts, (nuvec_s *)pts, (nuvec_s *)&v0);
           NuVecSub((nuvec_s *)&pts[1], (nuvec_s *)&pts[1], (nuvec_s *)&v0);
-          FUN_005d7a10((nuvec_s *)pts, 0.25f, 0xffff8080,
-                       (struct Unk5d7ee0Node **)((char *)obj + 0x1348), 0, obj);
+          FUN_005d7a10((nuvec_s *)pts, 0.25f, 0xffff8080, &obj->streaks1344[1],
+                       0, obj);
         }
         return;
       }
@@ -644,7 +645,7 @@ i32 FUN_005d0910(struct GameObject_s *object) {
   GameObject_s *obj = object;
   i32 anim = obj->context_animation;
   f32 speed;
-  if (*(i32 *)((char *)obj->p50->animations + anim * 4) != 0) {
+  if (obj->p50->animations[anim] != 0) {
     speed = AnimSpeedZ(obj->p50, anim);
   } else if (obj->p54->model_flags & 0x2000) {
     speed = obj->p54->game_character->walk_speed;
@@ -783,7 +784,7 @@ void FUN_005d0bf0(GameObject_s *obj, f32 x, f32 y) {
   }
   NewBuzzFrames((nupad_s *)obj->p112c->bound_pad, 1, 0);
   i32 anim = obj->context_animation;
-  if (*(i32 *)((char *)obj->p50->animations + anim * 4) != 0) {
+  if (obj->p50->animations[anim] != 0) {
     obj->f988 = AnimSpeedZ(obj->p50, anim);
   } else {
     obj->f988 = 1.5f;
@@ -832,7 +833,7 @@ void UpdateLastSafePosition(GameObject_s *object);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 void FUN_005a0300(i32 sfx_id, GameObject_s *obj, nuvec_s *position, i32 unused);
 u8 Unk5a6520_TestBits(Unk5a6520Obj *obj, u8 mask);
-void FUN_005a6750(char *t, GameObject_s *o);
+void FUN_005a6750(TECHNO_s *t, GameObject_s *o);
 void Hint_SetComplete(i32 id);
 void FUN_005f9090(Unk5f9090View *o, i32 flag);
 i32 Unk_00607140(Unk00607140Obj *obj, i32 flag);
@@ -1490,7 +1491,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
         object->character_context == LEGOCONTEXT_TECHNO) {
       GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
       if (object->big_jump_destination != 0) {
-        FUN_005a6750((char *)object->big_jump_destination, 0);
+        FUN_005a6750((TECHNO_s *)object->big_jump_destination, 0);
       }
     }
     FUN_00659fb0(object);

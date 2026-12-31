@@ -604,12 +604,12 @@ void StreetsChase_VanParticles(GameObject_s *obj, i32 idx) {
   NuMtxSetRotationX(&m, 0x4000);
   NuMtxRotateY(&m, obj->movement_angle);
   AddVariableShotDebrisEffectTimed5(
-      *(i32 *)((char *)WORLD->debris_sys->entries + 0xa00),
+      WORLD->debris_sys->entries[128].effect,
       Unk503ad0Set(&pos, (Unk503ad0Obj *)obj, idx), 0, &obj->velocity,
       (i32)ab[0], FRAMETIME, &m, 0, 0x4e20, 0);
-  AddVariableShotDebrisEffectTimed5(
-      *(i32 *)((char *)WORLD->debris_sys->entries + 0x9ec), &pos, 0,
-      &obj->velocity, (i32)ab[1], FRAMETIME, &m, 0, 0x4e20, 0);
+  AddVariableShotDebrisEffectTimed5(WORLD->debris_sys->entries[127].effect,
+                                    &pos, 0, &obj->velocity, (i32)ab[1],
+                                    FRAMETIME, &m, 0, 0x4e20, 0);
 }
 
 struct PlayerView_0060cfb0;

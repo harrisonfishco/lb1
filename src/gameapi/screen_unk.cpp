@@ -420,47 +420,32 @@ void BackDrop_Dump(void) {
   }
 }
 
-struct Unk005a46b0Obj {
-  char pad0[0x53b8];
-  i32 count;
-  char *specials;
-};
 extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
 
-struct Unk005a4620Obj {
-  char pad0[0x104];
-  char *pos;
-  char *end;
-  char pad10c[0x140 - 0x10c];
-  void *f140;
-  char pad144[0x53b8 - 0x144];
-  i32 count;
-  char *specials;
-};
 int NuSpecialFindSubstr(nugscn_s *scene, nuhspecial_s *dest, char *pattern,
                         int capacity, int flags);
 
-void Unk_LoadSpecials(Unk005a4620Obj *obj, i32 arg) {
+void Unk_LoadSpecials(WORLDINFO_s *obj, i32 arg) {
   i32 buf[0xc0];
-  if (obj->specials == 0) {
-    i32 n = NuSpecialFindSubstr((nugscn_s *)obj->f140, (nuhspecial_s *)buf,
+  if (obj->fogless_specials == 0) {
+    i32 n = NuSpecialFindSubstr(obj->current_gscn, (nuhspecial_s *)buf,
                                 (char *)arg, 0x40, 0);
     g_unk00a97da8 = n;
     i32 size = n * 12;
     g_unk00a97da4 = size;
-    if ((u32)(n + obj->pos) < (u32)obj->end) {
-      obj->specials = obj->pos;
-      obj->pos += size;
-      NuMemCpy(obj->specials, buf, size);
-      obj->count = g_unk00a97da8;
+    if ((u32)(n + obj->buffer_ptr.char_ptr) < (u32)obj->buffer_end.char_ptr) {
+      obj->fogless_specials = (nuhspecial_s *)obj->buffer_ptr.char_ptr;
+      obj->buffer_ptr.char_ptr += size;
+      NuMemCpy((char *)obj->fogless_specials, buf, size);
+      obj->fogless_special_count = g_unk00a97da8;
     }
   }
 }
 
-void HideAllSpecials(Unk005a46b0Obj *obj) {
-  if (obj->specials != 0) {
-    for (i32 i = 0; i < obj->count; i++) {
-      NuSpecialSetVisibility(obj->specials + i * 12, 0);
+void HideAllSpecials(WORLDINFO_s *obj) {
+  if (obj->fogless_specials != 0) {
+    for (i32 i = 0; i < obj->fogless_special_count; i++) {
+      NuSpecialSetVisibility((char *)obj->fogless_specials + i * 12, 0);
     }
   }
 }
@@ -470,21 +455,21 @@ numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 void FUN_005a4700(WORLDINFO_s *obj) {
-  if (*(char **)((char *)obj + 0x53bc) != 0) {
+  if (obj->fogless_specials != 0) {
     f32 saved = GameFog.density;
     GameFog.density = 0.0f;
     FUN_00409140();
     i32 i = 0;
-    if (*(i32 *)((char *)obj + 0x53b8) > 0) {
+    if (obj->fogless_special_count > 0) {
       i32 off = 0;
       do {
         numtx_s *m = NuSpecialGetDrawMtx(
-            (nuhspecial_s *)(*(char **)((char *)obj + 0x53bc) + off));
-        NuSpecialDrawAt(
-            (nuhspecial_s *)(*(char **)((char *)obj + 0x53bc) + off), m);
+            (nuhspecial_s *)((char *)obj->fogless_specials + off));
+        NuSpecialDrawAt((nuhspecial_s *)((char *)obj->fogless_specials + off),
+                        m);
         i++;
         off += 12;
-      } while (i < *(i32 *)((char *)obj + 0x53b8));
+      } while (i < obj->fogless_special_count);
     }
     GameFog.density = saved;
     FUN_00409140();

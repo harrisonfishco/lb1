@@ -28,68 +28,26 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-struct Unk42f3a0Cfg {
-  char pad0[0x1ec];
-  signed char idxB;
-  char pad1ed[3];
-  signed char idxA;
-};
-struct Unk42f3a0Ref {
-  char pad0[0x24];
-  Unk42f3a0Cfg *cfg;
-};
-struct Unk42f3a0Tab {
-  char pad0[0x14];
-  i32 v[1];
-};
-struct Unk42f3a0 {
-  char pad0[0x50];
-  Unk42f3a0Tab *tab;
-  Unk42f3a0Ref *ref;
-  char pad58[0x80 - 0x58];
-  char base[0x258 - 0x80];
-  char enabled;
-};
-
-char *FUN_0042f3a0(Unk42f3a0 *o) {
+// Where the lightning of the electro gloves starts.
+nuvec_s *FUN_0042f3a0(GameObject_s *o) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
     NuSinApprox(0);
     NuCosApprox(0);
   }
-  if (o->enabled != 0) {
-    Unk42f3a0Cfg *c = o->ref->cfg;
-    int a = c->idxA;
-    if (a == -1 || o->tab->v[a] == 0) {
-      a = c->idxB;
-      if (a == -1 || o->tab->v[a] == 0) {
-        return o->base;
+  if (o->b258 != 0) {
+    GAMECHARACTERDATA_s *c = o->p54->game_character;
+    int a = c->weapon_shoot_locator[0];
+    if (a == -1 || o->p50->points_of_interest[a] == 0) {
+      a = c->weapon_locator[0];
+      if (a == -1 || o->p50->points_of_interest[a] == 0) {
+        return &o->collision_position;
       }
     }
-    return (char *)o + 0xbc8 + a * 64;
+    return (nuvec_s *)&o->locator_matrices[a].m30;
   }
-  return o->base;
+  return &o->collision_position;
 }
-
-struct Unk42fe30Cfg {
-  char pad0[0x1ec];
-  signed char idxC;
-  char pad1ed[0x208 - 0x1ed];
-  signed char idxA;
-  signed char idxB;
-};
-struct Unk42fe30Ref {
-  char pad0[0x24];
-  Unk42fe30Cfg *cfg;
-};
-struct Unk42fe30 {
-  char pad0[0x50];
-  Unk42f3a0Tab *tab;
-  Unk42fe30Ref *ref;
-  char pad58[0x80 - 0x58];
-  char base[0x258 - 0x80];
-  char enabled;
-};
 
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
@@ -165,7 +123,7 @@ void FUN_0042f4e0(GameObject_s *obj_, i32 unused, i32 pressed) {
       return;
     }
     target = obj->force_target;
-    nuvec_s *zap_origin = (nuvec_s *)FUN_0042f3a0((Unk42f3a0 *)obj);
+    nuvec_s *zap_origin = FUN_0042f3a0(obj);
     if ((obj->context_variant_flags & 0x40) == 0) {
       f32 start = AnimListFrame(obj->p50, obj->context_animation, 0);
       if (start >= 1.0f && *frame >= start) {
@@ -360,48 +318,42 @@ void FUN_0042f4e0(GameObject_s *obj_, i32 unused, i32 pressed) {
   SetWeaponOut(obj);
 }
 
-char *FUN_0042fe30(Unk42fe30 *o) {
-  if (o->enabled != 0) {
-    Unk42fe30Cfg *c = o->ref->cfg;
-    int a = c->idxA;
-    if (a == -1 || o->tab->v[a] == 0) {
-      a = c->idxB;
-      if (a == -1 || o->tab->v[a] == 0) {
-        a = c->idxC;
-        if (a == -1 || o->tab->v[a] == 0) {
+// Where the prop of a throw is held.
+nuvec_s *FUN_0042fe30(GameObject_s *o) {
+  if (o->b258 != 0) {
+    GAMECHARACTERDATA_s *c = o->p54->game_character;
+    int a = c->hand_locators[0];
+    if (a == -1 || o->p50->points_of_interest[a] == 0) {
+      a = c->hand_locators[1];
+      if (a == -1 || o->p50->points_of_interest[a] == 0) {
+        a = c->weapon_locator[0];
+        if (a == -1 || o->p50->points_of_interest[a] == 0) {
           goto fail;
         }
       }
     }
-    return (char *)o + 0xbc8 + a * 64;
+    return (nuvec_s *)&o->locator_matrices[a].m30;
   }
 fail:
-  return o->base;
+  return &o->collision_position;
 }
 
 struct nuvec_s;
 
-struct Unk42fec0Target {
-  char pad0[0x5a];
-  u16 f5a;
-  char pad5c[0x246 - 0x5c];
-  u16 f246;
-};
-
 void FUN_0042fec0(GameObject_s *obj) {
-  Unk42fec0Target *t = (Unk42fec0Target *)obj->force_target;
+  GameObject_s *t = obj->force_target;
   if (t != 0) {
     i32 iv[3];
     iv[0] = g_unk00936c74[0];
     iv[1] = g_unk00936c74[1];
     iv[2] = g_unk00936c74[2];
     f32 *v = (f32 *)iv;
-    NuVecRotateY((nuvec_s *)v, (nuvec_s *)v, t->f246);
+    NuVecRotateY((nuvec_s *)v, (nuvec_s *)v, t->movement_angle);
     NuVecAdd((nuvec_s *)v, (nuvec_s *)v, (nuvec_s *)((char *)t + 0x5c));
     obj->velocity.x = obj->target_velocity.x = (v[0] - obj->position.x) * 10.0;
     obj->velocity.y = obj->target_velocity.y = 0.0f;
     obj->velocity.z = obj->target_velocity.z = (v[2] - obj->position.z) * 10.0;
-    obj->movement_facing_angle = t->f5a + 0x8000;
+    obj->movement_facing_angle = t->movement_facing_angle + 0x8000;
   } else {
     obj->velocity.x = obj->target_velocity.x = 0.0f;
     obj->velocity.y = obj->target_velocity.y = 0.0f;
@@ -466,7 +418,7 @@ void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
       return;
     }
     target = obj->force_target;
-    nuvec_s *hand = (nuvec_s *)FUN_0042fe30((Unk42fe30 *)obj);
+    nuvec_s *hand = FUN_0042fe30(obj);
     AddVariableShotDebrisEffectTimed1(
         *(i32 *)(*(i32 *)&WORLD->debris_sys->entries + 0x6f4),
         (nuvec_s *)&obj

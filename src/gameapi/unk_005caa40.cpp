@@ -14,6 +14,7 @@
 #include "gameapi_types.h"
 #include "gameobject1144_unk.h"
 #include "gameobject_unk.h"
+#include "gamepads_unk.h"
 #include "gizbuildit_unk.h"
 #include "gizmo_unk.h"
 // The rest of this TU is the Mac's GizBuildIt file (saga
@@ -1853,7 +1854,7 @@ void BuildIt_MoveCode(GameObject_s *player) {
     }
     buildit = (GIZBUILDIT *)player->techno;
     if (buildit->build_state == 0 &&
-        ((*(u32 *)((u8 *)(player->p112c) + (4))) & g_unk0095f730) &&
+        (player->p112c->buttons_held & g_unk0095f730) &&
         (f64)player->context_timer < (f64)0.2f) {
       if (buildit->flags76 & 0x80) {
         if (player->p1144 == NULL || !((player->p1144->b14) & 1)) {
@@ -1916,9 +1917,9 @@ void BuildIt_MoveCode(GameObject_s *player) {
   }
   FUN_005caf40(buildit, player);
   (*(u16 *)((u8 *)(buildit) + (0x7e))) |= 4;
-  if (((*(u32 *)((u8 *)(player->p112c) + (8))) & g_unk0095f730) ||
+  if ((player->p112c->buttons_pressed & g_unk0095f730) ||
       (NetCharMatches(player, g_unk009604c8) != 0 &&
-       ((*(u32 *)((u8 *)(player->p112c) + (4))) & g_unk0095f730))) {
+       (player->p112c->buttons_held & g_unk0095f730))) {
     if (GizBuildIt_CanStartBuildingFn != NULL &&
         GizBuildIt_CanStartBuildingFn(buildit, player) == 0) {
       return;

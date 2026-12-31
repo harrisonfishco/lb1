@@ -9,7 +9,6 @@
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
 #include "timer_unk.h"
-struct Entry006663a0;
 
 struct Unk00637020Entry {
   u32 x, y, z;
@@ -68,9 +67,9 @@ struct Unk636f40World {
 };
 struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
-struct Entry006663a0 *
-GizFlock_AddDynamicAntinodeSphere(WORLDINFO_s *o, struct Entry006663a0 *src,
-                                  f32 val);
+struct sGizFlockAntinode *GizFlock_AddDynamicAntinodeSphere(WORLDINFO_s *world,
+                                                            nuvec_s *position,
+                                                            f32 radius);
 
 void FUN_00636f40(f32 *pos, f32 r) {
   if (pos != 0) {
@@ -86,8 +85,7 @@ void FUN_00636f40(f32 *pos, f32 r) {
     }
     Unk636f40World *w = (Unk636f40World *)WorldInfo_CurrentlyActive();
     if (w != 0) {
-      GizFlock_AddDynamicAntinodeSphere((WORLDINFO_s *)w,
-                                        (struct Entry006663a0 *)pos, r);
+      GizFlock_AddDynamicAntinodeSphere((WORLDINFO_s *)w, (nuvec_s *)pos, r);
     }
     Unk636f40Aux *a = w->aux;
     if (a != 0) {

@@ -2045,11 +2045,11 @@ void Flight_C_Update(WORLDINFO *world) {
       (FlightData.boss_chopper->flags1fc & 0x1000) &&
       FlightData.boss_chopper->current_hp <= 4) {
     AddVariableShotDebrisEffectTimed1(
-        *(i32 *)((char *)WORLD->debris_sys->entries + 0xa78),
+        WORLD->debris_sys->entries[134].effect,
         &FlightData.boss_chopper->collision_position, 0x1e, FRAMETIME, 0, 0, 0);
     if (FlightData.boss_chopper->current_hp <= 2)
       AddVariableShotDebrisEffectTimed1(
-          *(i32 *)((char *)WORLD->debris_sys->entries + 0xa8c),
+          WORLD->debris_sys->entries[135].effect,
           &FlightData.boss_chopper->collision_position, 0x1e, FRAMETIME, 0, 0,
           0);
   }

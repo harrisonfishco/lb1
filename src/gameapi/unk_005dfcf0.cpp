@@ -1193,8 +1193,8 @@ void AddLedgeHelper(WORLDINFO_s *world_, AIPATHCNX_s *link, i32 id, i32 a,
                        (AIPATHCNXHELPERSYS_s *)world->ai_path_cnx_helper_sys,
                        (i32)link, id, a, g_unk00961664)) != 0) {
       e->mode = (u8)mode;
-      e->target = a;
-      e->f8 = b;
+      e->targets[0] = a;
+      e->targets[1] = b;
     }
   }
 }

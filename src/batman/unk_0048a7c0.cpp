@@ -8,6 +8,7 @@
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
+#include "../gameapi/gizflock_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -390,9 +391,9 @@ i32 GizmoSysWriteWastage(GIZMOSYS_s *sys, char *path) {
       NuSPrintf(line, "max_gizpanels %d\n",
                 (char *)world->gizpanel_sys ? *(i32 *)world->gizpanel_sys : 0);
       NuStrCat(text, line);
-      char *flocks = (char *)world->gizflock_sys;
+      sGizFlockSys *flocks = world->gizflock_sys;
       if (flocks != 0) {
-        NuSPrintf(line, "max_flocks %d\n", *(u16 *)(flocks + 4));
+        NuSPrintf(line, "max_flocks %d\n", flocks->count);
         NuStrCat(text, line);
         NuStrCat(text, line);
         NuStrCat(text, line);

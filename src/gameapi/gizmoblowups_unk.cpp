@@ -182,7 +182,7 @@ void InitPredefinedBlowupTypes(WORLDINFO_s *world) {
         item = PlayerItemType_FindFromIx(n);
       } while (item != 0);
     }
-    *(GIZMOBLOWUPTYPE_s **)((char *)world + 0x5254) = types;
+    world->predefined_blowup_types = types;
   }
 }
 
@@ -1476,8 +1476,7 @@ void GizmoBlowupLateUpdate(void *world_ptr, void *unused, f32 dt) {
 
   if (ncand > 0) {
     i32 effect = VehicleArea ? g_unk0096662c : g_unk00966628;
-    if (effect != -1 &&
-        ((i32 *)*(u8 **)((u8 *)world->debris_sys + 8))[effect * 5] != -1) {
+    if (effect != -1 && world->debris_sys->entries[effect].effect != -1) {
       GIZMOBLOWUP_s *b =
           &world->gizmo_blowups[cand[qrand() / (0xffff / ncand + 1)]];
       if (ParticlesPerSecond(ncand * g_unk00961224, FRAMETIME) > 0) {
@@ -1491,8 +1490,7 @@ void GizmoBlowupLateUpdate(void *world_ptr, void *unused, f32 dt) {
           if (b->platform_id == -1 || plat == b->platform_id) {
             v.y = h;
             AddVariableShotDebrisEffect(
-                ((i32 *)*(u8 **)((u8 *)world->debris_sys + 8))[effect * 5], &v,
-                1, 0, 0);
+                world->debris_sys->entries[effect].effect, &v, 1, 0, 0);
           }
         }
       }
@@ -2502,12 +2500,6 @@ GIZMOBLOWUP_s *GizmoBlowUp_FindByName(WORLDINFO_s *world, char *name) {
   return 0;
 }
 
-struct Unk5dda90View {
-  char pad0[0x5234];
-  i32 list_count;
-  GIZMOBLOWUP_s **list;
-};
-
 GIZMOBLOWUP_s *FUN_005dda90(f32 *pos, f32 *dir, f32 radius, i32 angle, i32 xz,
                             u32 require, u32 exclude) {
   nuvec_s dirv;
@@ -2540,7 +2532,7 @@ GIZMOBLOWUP_s *FUN_005dda90(f32 *pos, f32 *dir, f32 radius, i32 angle, i32 xz,
   for (i = 0; i < count; i++, blowup++) {
     u32 flags;
     if (world->blowup_targets != 0)
-      blowup = ((Unk5dda90View *)world)->list[i];
+      blowup = world->blowup_target_list[i];
     if ((require & blowup->draw_flags) != 0 &&
         (exclude & blowup->draw_flags) == 0 &&
         ((flags = blowup->flags) & 1) == 0 && (flags & 0x8800000) != 0 &&
@@ -2621,7 +2613,7 @@ void *FUN_005ddcd0(GameObject_s *object_, nuvec_s *position, nuvec_s *direction,
     f32 dot;
     u16 angle;
     if (world->blowup_targets != 0)
-      blowup = (*(GIZMOBLOWUP_s ***)((char *)world + 0x5238))[i];
+      blowup = world->blowup_target_list[i];
     if (require != 0 && !(blowup->draw_flags & require))
       continue;
     if (blowup->sa8 != 0 || blowup->type->b106 != -1)

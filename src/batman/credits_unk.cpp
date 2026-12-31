@@ -366,14 +366,6 @@ struct Unk4a84c0Mp4 {
   u8 pad0[0x1a0];
   u8 f1a0;
 };
-struct Unk4a84c0Model {
-  i16 id;
-  u8 b2;
-  u8 loaded;
-  Unk4a84c0Mp4 *p4;
-  i32 pad8;
-  i32 *anims;
-};
 struct Unk009cac90Area;
 extern Unk4a6580Area *g_unk00aca564;
 extern AREADATA_s *g_unk00aca568;
@@ -898,11 +890,11 @@ struct LEVELPROGRESS_s *LevelProgressData = 0;
 i32 g_unk009ca95c = 0;
 i32 LevelChangesInArea = 0;
 char *g_unk009ca964 = 0;
-struct Unk4a84c0Model *g_unk009ca968 = 0;
+struct CHARACTERMODEL_s *g_unk009ca968 = 0;
 static Unk4a6580Cdata *g_unk009ca96c = 0;
 static GAMECHARACTERDATA_s *g_unk009ca970 = 0;
 f32 g_unk009ca978 = 0.0f;
-Unk4a84c0Model *g_unk009ca97c = 0;
+CHARACTERMODEL_s *g_unk009ca97c = 0;
 Unk4a6580Cdata *g_unk009ca980 = 0;
 GAMECHARACTERDATA_s *g_unk009ca984 = 0;
 i32 g_unk009ca988 = 0;
@@ -1105,8 +1097,7 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level,
     }
   }
   if (area != -1 && (flags & 8) == 0) {
-    APICHARACTERMODELLIST_s *e =
-        (*(Unk4a6580Area *)ADataList[area].dir).hub_ids;
+    APICHARACTERMODELLIST_s *e = ADataList[area].hub_model_list;
     if (e != 0) {
       while (e->model_id != -1) {
         Unk_AddCreditEntry(e->model_id, e->pad03);
@@ -1517,15 +1508,6 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
 extern f32 g_unk00963450;
 extern f32 g_unk0096345c;
 
-struct LEVEL_PROGRESS_SCRIPT {
-  char name[0x10];
-  f32 params[4];
-};
-struct LEVEL_PROGRESS {
-  u8 pad0[0x2828];
-  LEVEL_PROGRESS_SCRIPT scripts[32]; // 0x2828
-};
-
 void GizmoSysClearLevelProgress(void *world, i32 progress_index);
 void GameAnimSys_ClearProgress(i32 index);
 
@@ -1545,7 +1527,7 @@ void FUN_004a77e0(i32 index, WORLDINFO_s *src) {
 }
 
 static void FUN_004a7890(WORLDINFO_s *world, LEVELSCRIPTPROCESS_s *processor,
-                         LEVEL_PROGRESS *progress) {
+                         LEVELPROGRESS_s *progress) {
   i32 index;
   i32 parameter;
 
@@ -1554,10 +1536,7 @@ static void FUN_004a7890(WORLDINFO_s *world, LEVELSCRIPTPROCESS_s *processor,
   }
   for (index = 0; index < 32; ++index) {
     if (NuStrLen(progress->scripts[index].name) == 0) {
-      NuStrCpy(((LEVEL_PROGRESS_SCRIPT *)((char *)world->level_progress +
-                                          0x2828))[index]
-                   .name,
-               processor->name);
+      NuStrCpy(world->level_progress->scripts[index].name, processor->name);
       for (parameter = 0; parameter < 4; ++parameter) {
         progress->scripts[index].params[parameter] =
             processor->processor.params[parameter];
@@ -1582,27 +1561,21 @@ void LevelScriptReStoreProgress(WORLDINFO_s *world,
     return;
   }
   for (index = 0; index < 32; ++index) {
-    if (NuStrLen(((LEVEL_PROGRESS_SCRIPT *)((char *)world->level_progress +
-                                            0x2828))[index]
-                     .name) == 0) {
+    if (NuStrLen(world->level_progress->scripts[index].name) == 0) {
       break;
     }
-    if (NuStrICmp(((LEVEL_PROGRESS_SCRIPT *)((char *)world->level_progress +
-                                             0x2828))[index]
-                      .name,
-                  process->name) == 0) {
+    if (NuStrICmp(world->level_progress->scripts[index].name, process->name) ==
+        0) {
       for (parameter = 0; parameter < 4; ++parameter) {
         process->processor.params[parameter] =
-            ((LEVEL_PROGRESS_SCRIPT *)((char *)world->level_progress +
-                                       0x2828))[index]
-                .params[parameter];
+            world->level_progress->scripts[index].params[parameter];
       }
       break;
     }
   }
 }
 
-static void FUN_004a7a80(WORLDINFO_s *world, LEVEL_PROGRESS *progress) {
+static void FUN_004a7a80(WORLDINFO_s *world, LEVELPROGRESS_s *progress) {
   i32 index;
   for (index = 0; index < world->processor_count; ++index) {
     FUN_004a7890(world, &((LEVELSCRIPTPROCESS_s *)world->processors)[index],
@@ -1695,11 +1668,6 @@ void ClearLevData(void) {
   g_unk009ca220 = 0;
 }
 
-struct Unk4a7e70Dialog {
-  char pad0[0xa0];
-  i16 first_line;
-  u8 line_count;
-};
 extern "C" void SmartTextExLimit(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                                  f32 y_scale, f32 z_scale, u32 alignment,
                                  u8 red, u8 green, u8 blue, f32 max_width,
@@ -1714,8 +1682,8 @@ void PlaySfx(char *name, nuvec_s *position);
 float NuFmod(float a, float b);
 extern char **TTab;
 
-static void FUN_004a7e70(Unk4a7e70Dialog *d, i32 typing, f32 t, f32 t_end,
-                         f32 clock, f32 duration) {
+static void FUN_004a7e70(AREADATA_s *d, i32 typing, f32 t, f32 t_end, f32 clock,
+                         f32 duration) {
   char cursor[2] = "_";
   f32 fade;
   if (typing != 0) {
@@ -1725,7 +1693,7 @@ static void FUN_004a7e70(Unk4a7e70Dialog *d, i32 typing, f32 t, f32 t_end,
   } else {
     fade = 1.0f;
   }
-  if (fade > 0.0f && (u16)d->first_line != 0xffff && TTab[d->first_line] != 0) {
+  if (fade > 0.0f && (u16)d->text_id != 0xffff && TTab[d->text_id] != 0) {
     i32 prev = g_unk009ca15c;
     i32 total = 0;
     i32 blink = NuFmod(clock, 0.75f) <= (f64)0.4f ? 1 : 0;
@@ -1739,8 +1707,8 @@ static void FUN_004a7e70(Unk4a7e70Dialog *d, i32 typing, f32 t, f32 t_end,
     }
     i32 lens[3];
     f32 box[7];
-    for (i32 i = 0; i < d->line_count; i++) {
-      lens[i] = TextTrueCharLength(TTab[d->first_line + i]);
+    for (i32 i = 0; i < d->text_line_count; i++) {
+      lens[i] = TextTrueCharLength(TTab[d->text_id + i]);
       total += lens[i];
     }
     i32 shown = (i32)((clock - g_unk009ca978) / (duration - 3.0) * total);
@@ -1751,8 +1719,8 @@ static void FUN_004a7e70(Unk4a7e70Dialog *d, i32 typing, f32 t, f32 t_end,
     }
     f32 y = 0.85f;
     i32 remaining = shown;
-    for (i32 i = 0; i < d->line_count && remaining > 0; i++) {
-      SmartTextExLimit(TTab[d->first_line + i], -0.85f, y, 1.0f, g_unk0093fa58,
+    for (i32 i = 0; i < d->text_line_count && remaining > 0; i++) {
+      SmartTextExLimit(TTab[d->text_id + i], -0.85f, y, 1.0f, g_unk0093fa58,
                        g_unk0093fa58, g_unk0093fa58, 3, 0xff, 0xff, 0xff, 1.2f,
                        g_unk0093fa50, box, 0, (u8)(fade * 128.0), remaining,
                        (u8)(blink ? '_' : ' '));
@@ -1790,13 +1758,6 @@ void Particles_DumpAreaPage();
 
 extern GameObject_s *Obj;
 
-struct Unk4a8340Entry {
-  char pad0[0x7c];
-  u32 flags;
-  char pad80[0x94 - 0x80];
-  i16 s94;
-  char pad96[0xbc - 0x96];
-};
 struct AREADATA_s;
 extern i32 FreePlay;
 struct LEVELDATA_s;
@@ -1813,8 +1774,8 @@ static void FUN_004a8340(void) {
   g_unk0093fa64 = -1;
   g_unk0093fa60 = -1;
   if (g_unk009629c4 != -1) {
-    g_unk0093fa60 = (*(Unk4a8340Entry *)ADataList[g_unk009629c4].dir).s94;
-    Unk4a8340Entry *e = &*(Unk4a8340Entry *)ADataList[g_unk009629c4].dir;
+    g_unk0093fa60 = ADataList[g_unk009629c4].boss_id;
+    AREADATA_s *e = &ADataList[g_unk009629c4];
     if (FreePlay != 0 && (e->flags & 4) == 0) {
       if (e->flags & 0x8000) {
         g_unk0093fa60 = -1;
@@ -1845,15 +1806,15 @@ static void FUN_004a8340(void) {
     }
   }
 }
-
-struct Unk4a84c0Model;
-// The first 0x280 bytes of a GameObject_s (saga APIOBJECT).
+// The start of a GameObject_s, as much as is copied.
 struct Unk4a84c0Api {
   i32 pad0[0x14];
-  Unk4a84c0Model *model;          // 0x50
-  Unk4a6580Cdata *character_data; // 0x54
+  CHARACTERMODEL_s *model;       // 0x50
+  CHARACTERDATA *character_data; // 0x54
   i32 pad58[0x8a];
 };
+
+// The first 0x280 bytes of a GameObject_s (saga APIOBJECT).
 struct ANIMPACKET_s;
 struct CHARACTERMODEL_s;
 struct Set41e6f0;
@@ -1911,11 +1872,11 @@ extern CHEAT_s g_unk00936f10[71];
 struct numtl_s;
 extern numtl_s *g_unk00a97cf0;
 
-static void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
+static void LoadAreaData_DrawAreaVillain(AREADATA_s *area, i32 fading,
                                          f32 fade_pos, f32 fade_len,
                                          f32 a_time) {
   nuvec_s dir0 = {-0.707f, -0.707f, -0.5f};
-  Unk4a84c0Vec ambient = (*(Unk4a84c0Vec *)&g_unk0095fd38);
+  Unk4a84c0Vec ambient = (*(Unk4a84c0Vec *)&g_unk0095fd38.x);
   nuvec_s dir1 = {0.9f, 0.5f, -0.75f};
   nuvec_s dir2 = {0.0f, 0.0f, -1.0f};
   nuvec_s col0 = {0.707f, 0.707f, 0.707f};
@@ -1950,23 +1911,23 @@ static void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
     fade = 1.0f;
   }
   if (area != NULL && g_unk0093fa60 != -1 && g_unk009ca224 != 0) {
-    g_unk009ca968 = (Unk4a84c0Model *)APICharacterLoaded(g_unk0093fa60);
-    if (g_unk009ca968 != NULL && g_unk009ca968->loaded != 0) {
+    g_unk009ca968 = APICharacterLoaded(g_unk0093fa60);
+    if (g_unk009ca968 != NULL && g_unk009ca968->load_state != 0) {
       if (g_unk009ca978 == 0.0f) {
         g_unk009ca978 = a_time;
       }
       if (g_unk0093fa60 == id_PENGUIN) {
-        g_unk009ca97c = (Unk4a84c0Model *)APICharacterLoaded(id_UMBRELLA);
-        if (g_unk009ca97c != NULL && g_unk009ca97c->loaded != 0) {
-          i32 id = g_unk009ca97c->id;
-          g_unk009ca980 = &((Unk4a6580Cdata *)CDataList)[id];
+        g_unk009ca97c = APICharacterLoaded(id_UMBRELLA);
+        if (g_unk009ca97c != NULL && g_unk009ca97c->load_state != 0) {
+          i32 id = g_unk009ca97c->model_id;
+          g_unk009ca980 = &*(Unk4a6580Cdata *)&CDataList[id].name_id;
           g_unk009ca984 = &GCDataList[id];
         }
       }
-      i32 id = g_unk009ca968->id;
-      g_unk009ca96c = &((Unk4a6580Cdata *)CDataList)[id];
+      i32 id = g_unk009ca968->model_id;
+      g_unk009ca96c = &*(Unk4a6580Cdata *)&CDataList[id].name_id;
       g_unk009ca970 = &GCDataList[id];
-      i32 *anims = (i32 *)g_unk009ca968->anims;
+      i32 *anims = (i32 *)(i32 *)g_unk009ca968->animations;
       if (anims != NULL) {
         if (g_unk0093fa64 == -1) {
           if (ClimbDefault != -1 && anims[ClimbDefault] != 0) {
@@ -1979,8 +1940,7 @@ static void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
                 AnimDuration(g_unk0093fa60, g_unk0093fa64, 0.0f, 0.0f, 1);
             ResetAnimPacket(&g_unk009ca0e0, g_unk0093fa64);
             ResetAnimPacket(&g_unk009c9f78, -1);
-            SetAnimTimeRandom((CHARACTERMODEL_s *)g_unk009ca968,
-                              &g_unk009ca0e0);
+            SetAnimTimeRandom(g_unk009ca968, &g_unk009ca0e0);
           }
         }
         g_unk009ca0e0.previous_animation = g_unk009ca0e0.animation_index;
@@ -1993,20 +1953,19 @@ static void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
             speed = g_unk009ca96c->p24->fac;
           }
         }
-        UpdateAnimPacket((struct CHARACTERMODEL_s *)g_unk009ca968,
-                         &g_unk009ca0e0, FRAMETIME * 30.0f, speed, FRAMETIME,
-                         0.0f);
+        UpdateAnimPacket(g_unk009ca968, &g_unk009ca0e0, FRAMETIME * 30.0f,
+                         speed, FRAMETIME, 0.0f);
       }
       if (g_unk0093fa60 == id_PENGUIN && g_unk009ca97c != NULL &&
-          g_unk009ca97c->anims != NULL) {
+          g_unk009ca97c->animations != NULL) {
         g_unk009c9f78.previous_animation = g_unk009c9f78.animation_index;
         g_unk009c9f78.requested_animation =
             g_unk009ca0e0.requested_animation != -1 &&
-                    g_unk009ca97c->anims[g_unk009ca0e0.requested_animation] != 0
+                    ((i32 *)g_unk009ca97c
+                         ->animations)[g_unk009ca0e0.requested_animation] != 0
                 ? g_unk009ca0e0.requested_animation
                 : ClimbDefault;
-        UpdateAnimPacket((struct CHARACTERMODEL_s *)g_unk009ca97c,
-                         &g_unk009c9f78, FRAMETIME * 30.0f,
+        UpdateAnimPacket(g_unk009ca97c, &g_unk009c9f78, FRAMETIME * 30.0f,
                          g_unk009ca96c->p24->fac, FRAMETIME, 0.0f);
       }
       if ((g_unk009ca96c->flags & 0x2000) ||
@@ -2035,19 +1994,18 @@ static void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
       NuMtxRotateY(&mtx, yrot);
       NuMtxRotateZ(&mtx, 0);
       NuMtxTranslate(&mtx, &pos);
-      g_unk009ca968->p4->f1a0 = 1;
+      *(u8 *)((char *)g_unk009ca968->hierarchy + 0x1a0) = 1;
       MakeLayerList = (i32)g_unk009ca970->make_layer_list;
       layers = g_unk009ca970->layer_mask;
       NuVecScale((nuvec_s *)&ambient, (nuvec_s *)&ambient, 0.1f);
-      (*(Unk4a84c0Vec *)&PCGlobalLightingState.ambient) = ambient;
+      (*(Unk4a84c0Vec *)&PCGlobalLightingState.ambient.x) = ambient;
       ((i32 (*)(nuvec_s *))NuRndrSetAmbientLightPS)((nuvec_s *)&ambient);
       FUN_004a6350((V3 *)&dir0, (V3 *)&col0, (V3 *)&dir1, (V3 *)&col1,
                    (V3 *)&dir2, (V3 *)&col2);
-      FUN_0059b990((CHARACTERMODEL_s *)g_unk009ca968, g_unk009ca96c,
-                   (ANIMPACKET_s *)(&g_unk009ca0e0), &mtx, 0, 0, 0, locators, 0,
-                   layers, 0, 0, Paused, FRAMETIME, joints, 0,
+      FUN_0059b990(g_unk009ca968, g_unk009ca96c, &g_unk009ca0e0, &mtx, 0, 0, 0,
+                   locators, 0, layers, 0, 0, Paused, FRAMETIME, joints, 0,
                    WORLD->debris_sys);
-      api.character_data = g_unk009ca96c;
+      api.character_data = (CHARACTERDATA *)g_unk009ca96c;
       api.model = g_unk009ca968;
       *(Unk4a84c0Api *)&obj = api;
       if (Cheat_IsOn(&g_unk00936f10[CHEAT_DISGUISES]) != 0) {
@@ -2059,14 +2017,13 @@ static void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
       if (g_unk0093fa60 == id_TWOFACE) {
         NuSpecialFind(things_scene, &special, "silver_coin1", 0);
         if (NuSpecialExistsFn(&special) != 0) {
-          FUN_00425ed0(g_unk0093fa60, (CHARACTERMODEL_s *)g_unk009ca968,
-                       &g_unk009ca0e0, ClimbDefault, 0,
-                       (nuvec_s *)&locators[0].m30, layers, &obj, &special,
-                       0.25f);
+          FUN_00425ed0(g_unk0093fa60, g_unk009ca968, &g_unk009ca0e0,
+                       ClimbDefault, 0, (nuvec_s *)&locators->m30, layers, &obj,
+                       &special, 0.25f);
         }
       }
       if (g_unk0093fa60 == id_PENGUIN && g_unk009ca97c != NULL &&
-          g_unk009ca97c->loaded != 0) {
+          g_unk009ca97c->load_state != 0) {
         FUN_0042aaf0(&obj, id_UMBRELLA, g_unk009ca96c->p24->b221, locators, 0,
                      0, 0, (i32)&g_unk009c9f78);
       }
@@ -2087,20 +2044,20 @@ static void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
       g_unk009cabb8 += FRAMETIME;
       if (g_unk009cabb8 > g_unk009cabbc &&
           (g_unk0093fa60 != id_PENGUIN ||
-           (g_unk009ca97c != NULL && g_unk009ca97c->loaded != 0))) {
+           (g_unk009ca97c != NULL && g_unk009ca97c->load_state != 0))) {
         g_unk009cabb8 = 0.0f;
         if (g_unk009ca96c->flags & 0x2000) {
           count = 0;
-          if (g_unk009ca968->anims[1] != 0) {
+          if (((i32 *)g_unk009ca968->animations)[1] != 0) {
             list[count++] = 1;
           }
-          if (g_unk009ca968->anims[3] != 0) {
+          if (((i32 *)g_unk009ca968->animations)[3] != 0) {
             list[count++] = 3;
           }
-          if (g_unk009ca968->anims[0x26] != 0) {
+          if (((i32 *)g_unk009ca968->animations)[0x26] != 0) {
             list[count++] = 0x26;
           }
-          if (g_unk009ca968->anims[0x4f] != 0) {
+          if (((i32 *)g_unk009ca968->animations)[0x4f] != 0) {
             list[count++] = 0x4f;
           }
           if (count > 0) {
@@ -2117,9 +2074,8 @@ static void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
           }
         } else if (g_unk0093fa64 == ClimbDefault ||
                    (ClimbDefault != -1 &&
-                    g_unk009ca968->anims[ClimbDefault] == 0)) {
-          FUN_0041e6f0(list, &count, g_unk0093fa64, 0,
-                       (CHARACTERMODEL_s *)g_unk009ca968);
+                    ((i32 *)g_unk009ca968->animations)[ClimbDefault] == 0)) {
+          FUN_0041e6f0(list, &count, g_unk0093fa64, 0, g_unk009ca968);
           if (count > 0) {
             do {
               g_unk0093fa64 =
@@ -2247,14 +2203,13 @@ static void LoadAreaData(bgprocinfo_s *) {
         if (scene != NULL && scene->display_list != NULL)
           ((Unk4a9310DisplayList *)scene->display_list)->flags |= 0x10;
       }
-      (*(Unk4a6580Area *)ADataList[area].dir).player_item_types = 0;
+      ADataList[area].player_item_types = 0;
       if (area_scene != NULL) {
         NuStrCpy(path, "levels\\");
         NuStrCat(path, ADataList[area].dir);
         NuStrCat(path, "\\PlayerItemTypes.txt");
-        (*(Unk4a6580Area *)ADataList[area].dir).player_item_types =
-            PlayerItemTypeSys_Load(path, area_scene, &characterbuffer_ptr,
-                                   &characterbuffer_end);
+        ADataList[area].player_item_types = PlayerItemTypeSys_Load(
+            path, area_scene, &characterbuffer_ptr, &characterbuffer_end);
       }
     }
     if ((ADataList[area].flags & 5) != 0 && area != g_unk00aca34c) {
@@ -2676,8 +2631,8 @@ void FUN_004aa1b0(WORLDINFO_s *world) {
       maximum.z = box_maximum.z;
     }
   }
-  *(nuvec_s *)((u8 *)world + 0x158) = maximum; // level_max
-  *(nuvec_s *)((u8 *)world + 0x14c) = minimum; // level_min
+  world->level_max = maximum; // level_max
+  world->level_min = minimum; // level_min
 }
 
 void Levels_FixUp(LEVELFIXUP *fixup);
@@ -4207,7 +4162,7 @@ void FUN_004abc30(WORLDINFO_s *edi_, LEVELPROGRESS_s *esi, i32 flag) {
     StoreSceneProgress(edi->current_gscn, (SPROG *)esi, 0);
   }
   GameAnimSys_StoreProgress(edi->game_anim_sys, idx);
-  FUN_004a7a80(edi, (LEVEL_PROGRESS *)esi);
+  FUN_004a7a80(edi, esi);
   if (esi) {
     LEVELPROGRESS_s *p = edi->level_progress;
     if (esi != p) {
@@ -4679,14 +4634,11 @@ void FUN_004ac000(void) {
   dialog_time = g_unk0093faa0;
   if ((g_unk009629c4 != -1 &&
        (ADataList[g_unk009629c4].flags & (0xc000)) != 0) &&
-      (*(Unk4a6580Area *)ADataList[g_unk009629c4].dir).first_line != -1 &&
-      TTab[(*(Unk4a6580Area *)ADataList[g_unk009629c4].dir).first_line] != 0) {
+      ADataList[g_unk009629c4].text_id != -1 &&
+      TTab[ADataList[g_unk009629c4].text_id] != 0) {
     i32 chars = 0;
-    for (i32 i = 0;
-         i < (*(Unk4a6580Area *)ADataList[g_unk009629c4].dir).line_count; i++) {
-      chars += TextTrueCharLength(
-          TTab[(*(Unk4a6580Area *)ADataList[g_unk009629c4].dir).first_line +
-               i]);
+    for (i32 i = 0; i < ADataList[g_unk009629c4].text_line_count; i++) {
+      chars += TextTrueCharLength(TTab[ADataList[g_unk009629c4].text_id + i]);
     }
     dialog_time = chars * g_unk0093fa54 + 3.0f;
     if (dialog_time < g_unk0093fa9c) {
@@ -4947,16 +4899,15 @@ void FUN_004ac000(void) {
     if (CutScenePlayer_Active() == 0 &&
         (g_unk009629c4 != -1 &&
          (ADataList[g_unk009629c4].flags & (0xc000)) != 0)) {
-      FUN_004a7e70((Unk4a7e70Dialog *)&ADataList[g_unk009629c4], g_unk0093fa20,
-                   g_unk009ca298, g_unk009ca150, g_unk009ca1b8, dialog_time);
+      FUN_004a7e70(&ADataList[g_unk009629c4], g_unk0093fa20, g_unk009ca298,
+                   g_unk009ca150, g_unk009ca1b8, dialog_time);
       if (g_unk0093fa60 != -1) {
-        LoadAreaData_DrawAreaVillain(
-            (Unk4a8340Entry *)&ADataList[g_unk009629c4], g_unk0093fa20,
-            g_unk009ca298, g_unk009ca150, g_unk009ca1b8);
+        LoadAreaData_DrawAreaVillain(&ADataList[g_unk009629c4], g_unk0093fa20,
+                                     g_unk009ca298, g_unk009ca150,
+                                     g_unk009ca1b8);
       }
-      if (((*(Unk4a6580Area *)ADataList[g_unk009629c4].dir).first_line != -1 &&
-           TTab[(*(Unk4a6580Area *)ADataList[g_unk009629c4].dir).first_line] !=
-               0) ||
+      if ((ADataList[g_unk009629c4].text_id != -1 &&
+           TTab[ADataList[g_unk009629c4].text_id] != 0) ||
           g_unk0093fa60 != -1) {
         draw_fade = 0;
       }
@@ -5102,7 +5053,7 @@ void Pulses_Configure(WORLDINFO_s *info, char *config);
 void TrafficAnimSys_Configure(TWorldView *world, char *config);
 void BackdropSys_Configure(BDWORLD_s *world, char *config);
 void SpecialMiniKits_Configure(MiniKitWorld *world, char *config);
-void Unk_LoadSpecials(Unk005a4620Obj *obj, i32 arg);
+void Unk_LoadSpecials(WORLDINFO_s *obj, i32 arg);
 void GizForceSFX_Configure(WORLDINFO_s *world, char *config);
 extern "C" void SockSys_Configure(SOCKSYS *sock_sys, char *config, i32 unused,
                                   VARIPTR *buf, VARIPTR *buf_end,
@@ -5246,8 +5197,8 @@ void WorldInfo_Load(WORLDINFO_s *world) {
   if (world->config_count > 0)
     GizFlock_ConfigureExtras(
         world, ConfigBuffer,
-        (Unk4a84c0Model *)APICharacterLoaded(id_BATMAN) != 0 ||
-            (Unk4a84c0Model *)APICharacterLoaded(id_BATGIRL) != 0);
+        (CHARACTERMODEL_s *)APICharacterLoaded(id_BATMAN) != 0 ||
+            (CHARACTERMODEL_s *)APICharacterLoaded(id_BATGIRL) != 0);
   GizmoBlowupResetNameTable();
   LoadGizmoSys(world->gizmo_sys, world, world->config_file);
   if (g_unk00ab39d0.abort != 0)
@@ -5316,7 +5267,7 @@ void WorldInfo_Load(WORLDINFO_s *world) {
     BackdropSys_Configure((BDWORLD_s *)world, ConfigBuffer);
     SpecialMiniKits_Configure((MiniKitWorld *)world, ConfigBuffer);
     LightningManager::Lightning_Configure(world, ConfigBuffer);
-    Unk_LoadSpecials((Unk005a4620Obj *)world, (i32) "FOGEXCLUSION");
+    Unk_LoadSpecials(world, (i32) "FOGEXCLUSION");
     GizForceSFX_Configure(world, ConfigBuffer);
   }
   if (world->sock_sys != 0) {

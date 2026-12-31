@@ -7,6 +7,8 @@
 #include "../gameapi/gameobject1144_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
+#include "../gameapi/gizflock_unk.h"
+#include "../gameapi/gizmoblowup_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -17,20 +19,20 @@
 #include <math.h>
 #include <string.h>
 
-struct Unk004f3110Slot {
-  nuvec_s pos;   // 0x00
-  nuvec_s hit;   // 0x0c
-  char *obj;     // 0x18
-  char *target;  // 0x1c
-  f32 f20;       // 0x20
-  f32 best_dist; // 0x24
-  f32 f28;       // 0x28
-  u16 state;     // 0x2c
-  i16 index;     // 0x2e
+struct SONARBATS_s {
+  nuvec_s pos;          // 0x00
+  nuvec_s hit;          // 0x0c
+  GIZFLOCK *obj;        // 0x18
+  GameObject_s *target; // 0x1c
+  f32 f20;              // 0x20
+  f32 best_dist;        // 0x24
+  f32 f28;              // 0x28
+  u16 state;            // 0x2c
+  i16 index;            // 0x2e
 };
 
 f32 g_unk00944020 = 1.21f;
-Unk004f3110Slot g_unk009cce50[2] = {0};
+SONARBATS_s g_unk009cce50[2] = {0};
 i32 g_unk009cceb0 = 0;
 i32 g_unk009cceb4 = 0;
 
@@ -48,7 +50,7 @@ u16 SeekRot(u16 current, u16 target, f32 rate);
 
 struct nuhspecial_s;
 extern nuvec_s g_unk0095fd38;
-char *FUN_0066b920(WORLDINFO_s *owner, u16 value);
+GIZFLOCK *FUN_0066b920(WORLDINFO_s *owner, u16 value);
 i32 Unk006661b0(WORLDINFO_s *world, nuhspecial_s *special, char *name);
 
 extern "C" f32 NuFsqrt(f32 f);
@@ -106,51 +108,51 @@ void FUN_004f2bc0(WORLDINFO_s *world) {
     FUN_004f2b60(0);
   }
   for (i32 i = 0; i < 2; i++) {
-    char *o = FUN_0066b920(world, 10);
+    GIZFLOCK *o = FUN_0066b920(world, 10);
     g_unk009cce50[i].obj = o;
     if (o == 0)
       continue;
     g_unk009cce50[i].state = 0;
     g_unk009cce50[i].f20 = 0.0f;
     g_unk009cce50[i].target = 0;
-    *(f32 *)(o + 0x84) = 0.0f;
-    *(u16 *)(o + 0x54) = *(u16 *)(o + 0x14);
-    *(u16 *)(o + 0x1d0) &= 0xfff0;
-    *(f32 *)(o + 0x90) = 0.8f;
-    *(f32 *)(o + 0x9c) = 0.8f;
-    *(u8 *)(o + 0x190) = 1;
-    *(f32 *)(o + 0x98) = 0.8f;
-    *(u32 *)(o + 0x18) = 0x1a007;
-    *(f32 *)(o + 0x94) = 0.8f;
-    *(u32 *)(o + 0x88) = 0;
-    *(u32 *)(o + 0x8c) = 0;
-    *(f32 *)(o + 0xa0) = 0.1f;
-    *(u16 *)(o + 0xa8) = 0;
-    *(u32 *)(o + 0xa4) = 0;
-    *(f32 *)(o + 0x34) = 1.0f;
-    *(u32 *)(o + 0xac) = 0;
-    *(f32 *)(o + 0x38) = 1.0f;
-    *(u32 *)(o + 0xb0) = 0;
-    *(f32 *)(o + 0x3c) = 1.0f;
-    *(f32 *)(o + 0x40) = 1.0f;
-    *(f32 *)(o + 0x58) = 0.01f;
-    *(f32 *)(o + 0x5c) = 0.01f;
-    *(f32 *)(o + 0x60) = 0.0f;
-    *(f32 *)(o + 0x64) = 0.001f;
-    *(f32 *)(o + 0x68) = 0.01f;
-    *(f32 *)(o + 0x6c) = 3.0f;
-    *(f32 *)(o + 0x70) = 0.5f;
-    *(f32 *)(o + 0x74) = 1.5f;
-    *(f32 *)(o + 0x78) = 0.5f;
-    *(f32 *)(o + 0x7c) = 0.1f;
-    *(f32 *)(o + 0xb4) = 1.0f;
-    *(f32 *)(o + 0x1a0) = 1.0f;
-    *(nuvec_s *)(o + 0x1a4) = g_unk0095fd38;
-    *(f32 *)(o + 0x18c) = 2.0f;
-    *(f32 *)(o + 0x188) = 0.0f;
-    memset(o + 0xbc, 0, 12);
-    Unk006661b0(world, (nuhspecial_s *)(o + 0xbc), "Bat_Special");
-    *(f32 *)(o + 0xc8) = 20.0f;
+    o->spawn_timer = 0.0f;
+    o->crowd_count = o->creature_count;
+    o->state_flags &= 0xfff0;
+    o->area_radius = 0.8f;
+    o->area_size.z = 0.8f;
+    o->trigger_type = 1;
+    o->area_size.y = 0.8f;
+    o->flags = 0x1a007;
+    o->area_size.x = 0.8f;
+    o->spawned_count = 0;
+    o->finished_count = 0;
+    o->center_pull = 0.1f;
+    o->point_count = 0;
+    o->points = 0;
+    o->turn_rate = 1.0f;
+    o->spline.spline = 0;
+    o->turn_max = 1.0f;
+    o->spline.lengths = 0;
+    o->climb_rate = 1.0f;
+    o->climb_max = 1.0f;
+    o->cohesion = 0.01f;
+    o->cohesion_radius = 0.01f;
+    o->away_radius = 0.0f;
+    o->alignment = 0.001f;
+    o->alignment_radius = 0.01f;
+    o->max_speed = 3.0f;
+    o->slow_factor = 0.5f;
+    o->scared_factor = 1.5f;
+    o->look_time = 0.5f;
+    o->radius = 0.1f;
+    o->spline_speed = 1.0f;
+    o->trigger_radius = 1.0f;
+    o->trigger_size = g_unk0095fd38;
+    o->f18c = 2.0f;
+    o->f188 = 0.0f;
+    memset(&o->special, 0, sizeof(o->special));
+    Unk006661b0(world, &o->special, "Bat_Special");
+    o->anim_speed = 20.0f;
   }
 }
 
@@ -158,30 +160,7 @@ extern nuvec_s v001;
 f32 NuRandFloat(void);
 static f32 FUN_004f29c0(f32 x);
 
-struct Unk004f2da0Part {
-  nuvec_s pos; // 0x00
-  nuvec_s dir; // 0x0c
-  f32 angle;   // 0x18
-  f32 f1c;     // 0x1c
-  f32 f20;     // 0x20
-  char p24[4];
-  u8 f28; // 0x28
-  char p29[3];
-  f32 f2c, f30, f34;
-};
-struct Unk004f2da0Obj {
-  char p00[0x10];
-  Unk004f2da0Part *parts; // 0x10
-  u16 count;              // 0x14
-  char p16[0x28 - 0x16];
-  nuvec_s v28; // 0x28
-  char p34[0x6c - 0x34];
-  f32 f6c; // 0x6c
-  f32 f70; // 0x70
-  f32 f74; // 0x74
-};
-
-static void FUN_004f2da0(char *target) {
+static void FUN_004f2da0(GameObject_s *target) {
   if (target == 0)
     return;
   i32 k;
@@ -191,13 +170,13 @@ static void FUN_004f2da0(char *target) {
     if (g_unk009cce50[k].target == 0)
       break;
     if (g_unk009cce50[k].target == target &&
-        (*(u8 *)(g_unk009cce50[k].obj + 0x1d0) & 2) != 0)
+        (g_unk009cce50[k].obj->state_flags & 2) != 0)
       return;
   }
   if (k != 2) {
     g_unk009cce50[k].f20 = 0.0f;
     g_unk009cce50[k].target = target;
-    Unk004f2da0Obj *o = (Unk004f2da0Obj *)g_unk009cce50[k].obj;
+    GIZFLOCK *o = g_unk009cce50[k].obj;
     g_unk009cce50[k].f28 = 2.0f;
     g_unk009cce50[k].state = 1;
     g_unk009cce50[k].index = 0;
@@ -205,51 +184,41 @@ static void FUN_004f2da0(char *target) {
     g_unk009cce50[k].pos = GameCam->position;
     g_unk009cce50[k].pos.y += (f64)0.1f;
     g_unk009cce50[k].pos.x += NuRandFloat() * 2.0f - 1.0f;
-    o->v28 = g_unk009cce50[k].pos;
-    o->f70 = 0.1f;
-    o->f74 = 0.5f;
-    for (i32 j = 0; j < o->count; j++) {
-      o->parts[j].pos = g_unk009cce50[k].pos;
+    o->center = g_unk009cce50[k].pos;
+    o->slow_factor = 0.1f;
+    o->scared_factor = 0.5f;
+    for (i32 j = 0; j < o->creature_count; j++) {
+      o->creatures[j].pos = g_unk009cce50[k].pos;
       nuvec_s r;
       r.x = NuRandFloat() * 2.0f - 1.0f;
       r.y = NuRandFloat() * 2.0f - 1.0f;
       r.z = NuRandFloat() * 2.0f - 1.0f;
       f32 dot = NuVecDot(&r, &v001);
       f32 ang = (f64)1.5707964f - FUN_004f29c0(dot);
-      o->parts[j].angle = ang;
+      o->creatures[j].angle = ang;
       if (r.x < 0.0f) {
-        o->parts[j].angle = (f64)6.2831855f - o->parts[j].angle;
+        o->creatures[j].angle = (f64)6.2831855f - o->creatures[j].angle;
       }
-      o->parts[j].dir = r;
-      o->parts[j].f1c = o->f6c;
-      o->parts[j].f2c = 0.0f;
-      o->parts[j].f30 = 0.0f;
-      o->parts[j].f34 = 0.0f;
-      o->parts[j].f28 = 0;
-      o->parts[j].f20 = 0.0f;
+      o->creatures[j].dir = r;
+      o->creatures[j].speed = o->max_speed;
+      o->creatures[j].turn = 0.0f;
+      o->creatures[j].climb = 0.0f;
+      o->creatures[j].rest_timer = 0.0f;
+      o->creatures[j].flags = 0;
+      o->creatures[j].dist2 = 0.0f;
     }
   }
 }
 
-struct Unk004f3070Obj {
-  char p00[0x1c];
-  nuvec_s v1c;
-  nuvec_s v28;
-  char p34[0x90 - 0x34];
-  f32 f90;
-  char p94[0x1d0 - 0x94];
-  u16 flags;
-};
-
 static void FUN_004f3070(u32 index) {
   if (index < 2) {
-    Unk004f3070Obj *o = (Unk004f3070Obj *)g_unk009cce50[index].obj;
+    GIZFLOCK *o = g_unk009cce50[index].obj;
     if (o != 0 && g_unk009cce50[index].target != 0) {
       g_unk009cce50[index].state = 2;
-      o->flags = (o->flags & 0xfff7) | 7;
-      o->v1c = g_unk009cce50[index].hit;
-      o->v1c.y = o->f90 + o->v1c.y;
-      o->v28 = g_unk009cce50[index].pos;
+      o->state_flags = (o->state_flags & 0xfff7) | 7;
+      o->position = g_unk009cce50[index].hit;
+      o->position.y = o->area_radius + o->position.y;
+      o->center = g_unk009cce50[index].pos;
     }
   }
 }
@@ -267,7 +236,7 @@ static i32 FUN_004f3110(u32 index) {
           (Obj[i].b1f8 & 1) != 0) {
         f32 d =
             NuVecDistSqr(&Obj[i].collision_position,
-                         (nuvec_s *)(g_unk009cce50[index].target + 0x80), 0);
+                         &g_unk009cce50[index].target->collision_position, 0);
         if (d < g_unk009cce50[index].best_dist) {
           nuvec_s dir;
           NuVecSub(&dir, &Obj[i].collision_position, &g_unk009cce50[index].pos);
@@ -292,7 +261,7 @@ static i32 FUN_004f3110(u32 index) {
   }
 finish:
   if (g_unk009cce50[index].best_dist == 1e9) {
-    g_unk009cce50[index].hit = *(nuvec_s *)(g_unk009cce50[index].target + 0x5c);
+    g_unk009cce50[index].hit = g_unk009cce50[index].target->position;
   }
   FUN_004f3070(index);
   return 1;
@@ -312,21 +281,19 @@ static void FUN_004f3370(u32 index) {
   if (index >= 2) {
     return;
   }
-  if (S.obj == 0 || S.target == 0 ||
-      ((((Unk004f3070Obj *)S.obj)->flags >> 1) & 1) == 0) {
+  if (S.obj == 0 || S.target == 0 || ((S.obj->state_flags >> 1) & 1) == 0) {
     return;
   }
   f32 t = S.f20 + FRAMETIME;
   S.f20 = t;
   if (S.state == 2) {
-    if (*(u8 *)(S.target + 0x9db) != 0x54) {
+    if (S.target->character_context != 0x54) {
       S.state = 3;
       S.f20 = 0.0f;
-      ((Unk004f3070Obj *)S.obj)->v1c = GameCam->position;
-      ((Unk004f3070Obj *)S.obj)->v1c.y =
-          (f32)(((Unk004f3070Obj *)S.obj)->v1c.y + 1.0);
-      Unk004f3070Obj *p = ((Unk004f3070Obj *)S.obj);
-      p->v1c.x = NuRandFloat() * 2.0f - 1.0 + p->v1c.x;
+      S.obj->position = GameCam->position;
+      S.obj->position.y = (f32)(S.obj->position.y + 1.0);
+      GIZFLOCK *p = S.obj;
+      p->position.x = NuRandFloat() * 2.0f - 1.0 + p->position.x;
       return;
     }
     S.f28 -= FRAMETIME;
@@ -339,8 +306,7 @@ static void FUN_004f3370(u32 index) {
         if ((o->flags1fc & 0x1000) != 0 && o->b257 == 0 && o->b254 != 0 &&
             (u8)o->b24c == 0xff && (o->b1f8 & 1) != 0 &&
             (o->flags140c & 0x80000000) == 0) {
-          f32 d = NuVecDistSqr((nuvec_s *)(S.obj + 0x28),
-                               &o->collision_position, 0);
+          f32 d = NuVecDistSqr(&S.obj->center, &o->collision_position, 0);
           if (d < best) {
             if (d < g_unk00944024 && S.f28 > 0.0f) {
               goto none;
@@ -355,15 +321,15 @@ static void FUN_004f3370(u32 index) {
       } while (i < HIGHGAMEOBJECT);
     }
     if (found != 0) {
-      ((Unk004f3070Obj *)S.obj)->v1c = found->position;
-      Unk004f3070Obj *p = ((Unk004f3070Obj *)S.obj);
-      p->v1c.y = p->f90 + p->v1c.y;
+      S.obj->position = found->position;
+      GIZFLOCK *p = S.obj;
+      p->position.y = p->area_radius + p->position.y;
       if (S.f28 < 0.0f) {
         S.f28 = 1.0f;
-        if (ObjHitObj((GameObject_s *)S.target, found, 0, 0x40000, 0, 1) != 0) {
-          char *tg = S.target;
-          i32 a = NuAtan2D(*(f32 *)(tg + 0x5c) - found->position.x,
-                           *(f32 *)(tg + 0x64) - found->position.z);
+        if (ObjHitObj(S.target, found, 0, 0x40000, 0, 1) != 0) {
+          GameObject_s *tg = S.target;
+          i32 a = NuAtan2D(tg->position.x - found->position.x,
+                           tg->position.z - found->position.z);
           found->movement_angle = a;
           found->facing_angle = a;
           found->movement_facing_angle = a;
@@ -373,14 +339,14 @@ static void FUN_004f3370(u32 index) {
     }
   none:
     if (best == 1e9) {
-      ((Unk004f3070Obj *)S.obj)->v1c = *(nuvec_s *)(S.target + 0x5c);
-      Unk004f3070Obj *p = ((Unk004f3070Obj *)S.obj);
-      p->v1c.y = p->f90 + p->v1c.y;
+      S.obj->position = S.target->position;
+      GIZFLOCK *p = S.obj;
+      p->position.y = p->area_radius + p->position.y;
     }
     goto seek;
   }
   if (S.state == 3) {
-    if (*(u8 *)(S.target + 0x9db) == 0x54) {
+    if (S.target->character_context == 0x54) {
       S.state = 2;
       S.f28 = 2.0f;
       return;
@@ -388,15 +354,14 @@ static void FUN_004f3370(u32 index) {
     if (t > 2.0f) {
       S.state = 0;
       S.target = 0;
-      ((Unk004f3070Obj *)S.obj)->flags &= 0xfffd;
-      ((Unk004f3070Obj *)S.obj)->flags &= 0xfffe;
-      ((Unk004f3070Obj *)S.obj)->flags |= 8;
+      S.obj->state_flags &= 0xfffd;
+      S.obj->state_flags &= 0xfffe;
+      S.obj->state_flags |= 8;
       return;
     }
   }
 seek:
-  SeekVec(&((Unk004f3070Obj *)S.obj)->v28, &((Unk004f3070Obj *)S.obj)->v28,
-          &((Unk004f3070Obj *)S.obj)->v1c, 1.0f);
+  SeekVec(&S.obj->center, &S.obj->center, &S.obj->position, 1.0f);
 }
 #undef S
 
@@ -423,18 +388,18 @@ extern CHARCONTEXTINFO_s *CInfo;
 void FUN_004f37e0(WORLDINFO_s *w, GameObject_s *o2) {
   GameObject_s *obj = o2;
   WORLDINFO_s *world = w;
-  char *list2[0x100];
-  char *list[0x40];
+  GIZMOBLOWUP_s *list2[0x100];
+  GameObject_s *list[0x40];
   nuvec_s dir, tmp, lo, hi;
   f32 dot;
   f32 t;
   i32 i, n, k;
   GameObject_s *o;
-  char *g;
+  GIZMOBLOWUP_s *g;
   if (((u8)obj->character_context) == 0x54) {
     obj->context_animation = ((u16)obj->s9d2);
     if (obj->action_movement_state == 1 &&
-        *(i32 *)(((char *)obj->p50->animations) + 0x5e8) != 0) {
+        ((i32 *)obj->p50->animations)[378] != 0) {
       t = (f32)RotDiff(obj->previous_movement_angle, obj->movement_angle) /
           FRAMETIME;
       t = (f32)fabs(t);
@@ -498,10 +463,10 @@ void FUN_004f37e0(WORLDINFO_s *w, GameObject_s *o2) {
             continue;
         }
         if (n < 0x40)
-          list[n++] = (char *)o;
+          list[n++] = o;
       }
       if (n > 0 && ParticlesPerSecond(5.0f, FRAMETIME) > 0) {
-        o = (GameObject_s *)list[qrand() / (0xffff / n + 1)];
+        o = list[qrand() / (0xffff / n + 1)];
         if (ObjHitObj(obj, o, 0, 0x40000, 0, 1) != 0) {
           i32 a = NuAtan2D(obj->position.x - o->position.x,
                            obj->position.z - o->position.z);
@@ -511,7 +476,7 @@ void FUN_004f37e0(WORLDINFO_s *w, GameObject_s *o2) {
         }
       }
     }
-    g = ((char *)world->gizmo_blowups);
+    g = world->gizmo_blowups;
     if (g != 0) {
       lo.x = obj->collision_position.x - 1.7f;
       lo.y = obj->collision_position.y - 1.7f;
@@ -520,20 +485,18 @@ void FUN_004f37e0(WORLDINFO_s *w, GameObject_s *o2) {
       hi.y = obj->collision_position.y + 1.7f;
       hi.z = obj->collision_position.z + 1.7f;
       n = 0;
-      for (i = 0; i < world->gizmo_blowup_count; i++, g += 0x12c) {
-        u32 fl = *(u32 *)(g + 0xa0);
+      for (i = 0; i < world->gizmo_blowup_count; i++, g++) {
+        u32 fl = g->flags;
         if ((fl & 1) || !(fl & 0x800000) || !(fl & 0x4000) ||
-            !((*(u8 *)((g) + (0xa4))) & 0x40))
+            !(g->draw_flags & 0x40))
           continue;
-        if ((*(f32 *)((g) + (0x58))) < lo.x ||
-            (*(f32 *)((g) + (0x58))) > hi.x ||
-            (*(f32 *)((g) + (0x60))) < lo.z ||
-            (*(f32 *)((g) + (0x60))) > hi.z ||
-            (*(f32 *)((g) + (0x5c))) < lo.y || (*(f32 *)((g) + (0x5c))) > hi.y)
+        if (g->mid_position.x < lo.x || g->mid_position.x > hi.x ||
+            g->mid_position.z < lo.z || g->mid_position.z > hi.z ||
+            g->mid_position.y < lo.y || g->mid_position.y > hi.y)
           continue;
         if (g_unk009cceb0 != 0 &&
             Cheat_IsOn(&g_unk00936f10[CHEAT_SONAR360]) == 0) {
-          if (NuVecDistSqr((nuvec_s *)(g + 0x40), &obj->collision_position,
+          if (NuVecDistSqr(&g->initial_position, &obj->collision_position,
                            &tmp) > 2.89f)
             continue;
           NuVecNorm(&tmp, &tmp);
@@ -545,8 +508,7 @@ void FUN_004f37e0(WORLDINFO_s *w, GameObject_s *o2) {
           list2[n++] = g;
       }
       if (n > 0 && ParticlesPerSecond(5.0f, FRAMETIME) > 0) {
-        GIZMOBLOWUP_s *blowup =
-            (GIZMOBLOWUP_s *)list2[qrand() / (0xffff / n + 1)];
+        GIZMOBLOWUP_s *blowup = list2[qrand() / (0xffff / n + 1)];
         GizmoBlowupBlowup(blowup, 1, 6, 1, 0, 1);
         NewBuzzFrames((nupad_s *)obj->p112c->bound_pad, 2, 0);
         if (obj->b1fc & 0x80)
@@ -572,7 +534,7 @@ void FUN_004f37e0(WORLDINFO_s *w, GameObject_s *o2) {
     else
       obj->f988 = 0.0f;
     if (Cheat_IsOn(&g_unk00936f10[CHEAT_SONARBATS]))
-      FUN_004f2da0((char *)obj);
+      FUN_004f2da0(obj);
   }
 done:
   for (k = 0; k < 2; k++) {

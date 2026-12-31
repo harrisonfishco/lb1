@@ -4,38 +4,39 @@
 #pragma once
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/numath/nuvec.h"
 
-struct SECURITYDOORTYPE_s {
-  char *name; // 0x00
-  u16 unk04;
-  i16 anim0; // 0x06
-  u16 unk08;
-  i16 anim1;
-  u16 unk0c;
-  i16 anim2;
-  u16 unk10;
-  i16 anim3;
-  u16 unk14;
-  i16 anim4; // 0x16
-  u16 unk18;
-  u16 unk1a;
-  f32 unk1c[3];
-  f32 unk28[3];
-  f32 hold[3]; // 0x34
-  i32 unk40;
-  u32 type_flags;    // 0x44
-  char *sfx_name[2]; // 0x48
-  u16 unk50;
-  i16 anim5;     // 0x52
-  f32 offset[3]; // 0x54
-  u16 unk60;
-  u16 unk62;
-  void *callback;  // 0x64
-  void *callback2; // 0x68
-  i32 unk6c;
-  f32 unk70[4];
-  i16 sfx[2]; // 0x80
-  f32 unk84;
-  f32 unk88;
+struct SECURITYDOORPART_s {
+  i16 object;   // of WORLDINFO_s::lev_objs, -1: none
+  u16 platform; // also one, of its collision, 0xffff: none
+};
+
+struct SECURITYDOORTYPE_s { // size 0x8c
+  char *name;               // 0x00
+  u16 u4;
+  SECURITYDOORPART_s parts[5]; // 0x06: frame, hatch, hatch closed, two leaves
+  u16 u1a;
+  nuvec_s hatch_offset;  // 0x1c
+  nuvec_s leaf_offset;   // 0x28, the second leaf's x is the negative
+  nuvec_s guard_offset;  // 0x34
+  i32 i40;               // 0x40
+  u32 type_flags;        // 0x44
+  char *sfx_name[2];     // 0x48, of sfx
+  u16 u50;               // 0x50
+  i16 target_object;     // 0x52, the effect when a visitor is let in
+  nuvec_s target_offset; // 0x54
+  u16 u60;               // 0x60
+  u16 u62;               // 0x62
+  void *layer_callback;  // 0x64, which layers of the guard to draw
+  void *target_callback; // 0x68
+  i32 i6c;               // 0x6c
+  // How long the animations of the parts are and how fast they run.
+  f32 hatch_end_frame;  // 0x70
+  f32 hatch_rate;       // 0x74
+  f32 leaf_end_frame;   // 0x78
+  f32 leaf_rate;        // 0x7c
+  i16 sfx[2];           // 0x80, hatch opens, closes
+  f32 target_end_frame; // 0x84
+  f32 target_rate;      // 0x88
 };
 typedef struct SECURITYDOORTYPE_s SECURITYDOORTYPE;

@@ -820,7 +820,7 @@ void SpecialMove_Start(GameObject_s *a, GameObject_s *b, i32 idx, i32 flag) {
   a->special_move = (u8)idx;
   a->force_target = b;
   a->context_animation = phase;
-  (*(nuvec_s *)((char *)a + 0x97c)) = a->collision_position;
+  a->special_move_position = a->collision_position;
   a->b9d8 = (u8)move->next_phase;
   a->input_latched = 0;
   a->big_jump_animation = (u8)ph;
@@ -873,7 +873,7 @@ void SpecialMove_Start(GameObject_s *a, GameObject_s *b, i32 idx, i32 flag) {
     a->movement_facing_angle = ang;
     b->movement_facing_angle = (u16)ang + 0x8000;
   }
-  FUN_0062f420(b->special_move, a, (f32 *)((char *)b + 0x97c));
+  FUN_0062f420(b->special_move, a, &b->special_move_position.x);
 }
 
 // Sets r to the flag bit of the move obj is doing, or 0.
@@ -1129,7 +1129,7 @@ void FUN_00630320(GameObject_s *obj) {
   f32 Yv, dur, q;
   nuvec_s R;
   nuvec_s W;
-  nuvec_s A = (*(nuvec_s *)((char *)other + 0x97c));
+  nuvec_s A = other->special_move_position;
   f32 *fp;
   idx = obj->special_move;
   if (idx >= 0 && idx < SpecialMoveCount) {
@@ -1138,7 +1138,7 @@ void FUN_00630320(GameObject_s *obj) {
   }
   move = &SpecialMoves[idx];
   if (FUN_0062eed0(other))
-    FUN_0062f420(idx, other, (f32 *)((char *)obj + 0x97c));
+    FUN_0062f420(idx, other, &obj->special_move_position.x);
   if (P != 0.0f || Q != 0.0f) {
     fp = FUN_0062ef90((SMObj0062ef90 *)obj);
     if (fp) {
@@ -1169,14 +1169,14 @@ void FUN_00630320(GameObject_s *obj) {
           W.z = 0.0f;
         }
         W.y = 0.0f;
-        NuVecRotateY(&W, &W, *(u16 *)((char *)other + 0x9ce));
-        A.x = *(f32 *)((char *)other + 0x97c) - W.x;
-        A.z = *(f32 *)((char *)other + 0x984) - W.z;
+        NuVecRotateY(&W, &W, other->special_move_yaw);
+        A.x = other->special_move_position.x - W.x;
+        A.z = other->special_move_position.z - W.z;
       }
     }
   }
-  R.x = *(f32 *)((char *)obj + 0x97c) + A.x;
-  R.z = *(f32 *)((char *)obj + 0x984) + A.z;
+  R.x = obj->special_move_position.x + A.x;
+  R.z = obj->special_move_position.z + A.z;
   if (other->character_context == LEGOCONTEXT_SPECIALMOVE &&
       other->force_target == obj)
     R.y = other->position.y;
@@ -1223,7 +1223,7 @@ void FUN_00630320(GameObject_s *obj) {
           W.z = 0.0f;
         }
         W.y = 0.0f;
-        NuVecRotateY(&W, &W, *(u16 *)((char *)other + 0x9ce));
+        NuVecRotateY(&W, &W, other->special_move_yaw);
         R.x += W.x;
         R.z += W.z;
       }
@@ -1353,15 +1353,15 @@ void FUN_00630910(GameObject_s *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
                       ? (f32)move->end_attacker_rot_y
                       : *fp;
           f32 t = (f64)lo - x;
-          u16 old = *(u16 *)((char *)obj + 0x9ce);
+          u16 old = obj->special_move_yaw;
           obj->movement_facing_angle = (u16)(t * slope + (f32)old);
           angle = old;
         }
       } else {
         angle = obj->movement_facing_angle;
       }
-      (*(nuvec_s *)((char *)obj + 0x97c)) = obj->collision_position;
-      *(u16 *)((char *)obj + 0x9ce) = (u16)angle;
+      obj->special_move_position = obj->collision_position;
+      obj->special_move_yaw = (u16)angle;
     }
     if (FUN_0062eed0(obj) && *(f32 *)((char *)obj->p112c + 0x28) > 0.0f)
       obj->context_variant_flags |= 0x400;

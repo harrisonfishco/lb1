@@ -1192,10 +1192,6 @@ struct Ai446470Obj {
   char pad157c[0x15f8 - 0x157c];
   CLIMB_SLOT *climb; // 0x15f8
 };
-struct Ai446470World {
-  char pad0[0x478c];
-  CLIMB_SYSTEM *climb; // 0x478c
-};
 
 // Object arrives in esi (register convention). Steers a climber along the
 // surface: refreshes the cached climb slot, else sets the movement position
@@ -1205,7 +1201,7 @@ static void FUN_00446470(Ai446470Obj *o) {
   i32 near_a, near_b, near_from;
   nuvec_s *a, *p;
   if (o->climb == NULL || o->climb->connection != o->f3ec) {
-    o->climb = FindClimbObject(((Ai446470World *)WORLD)->climb, o->f3ec);
+    o->climb = FindClimbObject(WORLD->climb_sys, o->f3ec);
     return;
   }
   if (g_unk00960494 != -1 && o->b9db == g_unk00960494) {
@@ -1869,17 +1865,6 @@ void ResetAndInitGameAISys(void) {
   g_unkac74ec = 0;
   Batman_GameAISysInit();
 }
-
-struct UnkAIResetView {
-  char pad0[0x418];
-  u32 f418;
-  char pad41c[0x15ca - 0x41c];
-  u8 b15ca;
-  u8 b15cb;
-  char pad15cc[8];
-  f32 f15d4;
-  u32 f15d8;
-};
 
 struct GoalSpeedObj;
 static f32 GetCharacterGoalSpeed(GoalSpeedObj *object);
@@ -3601,20 +3586,22 @@ void FUN_00447d00() {
   SecurityDoorType_SetTable(g_unk00937be0);
 }
 
-void UnkAISet(UnkAIResetView *o, u32 a, u32 b, u8 c) {
+// Where a creature jumps to from the path node it stands on.
+void UnkAISet(GameObject_s *o, AIPATHNODE_s *target, AIPATHNODE_s *previous,
+              u8 state) {
   o->f15d4 = 0.0f;
-  o->f418 = a;
-  o->b15ca = c;
+  o->path_target = target;
+  o->b15ca = state;
   o->b15cb = 0;
-  o->f15d8 = b;
+  o->previous_path_target = previous;
 }
 
-void UnkAIReset(UnkAIResetView *o) {
+void UnkAIReset(GameObject_s *o) {
   o->f15d4 = 1.0f;
-  o->f418 = 0;
+  o->path_target = 0;
   o->b15ca = 0;
   o->b15cb = 0;
-  o->f15d8 = 0;
+  o->previous_path_target = 0;
 }
 
 struct NuListHdrView;
@@ -3646,9 +3633,9 @@ void AIPathCnxControlSysReset(struct ai_control_system_s *sys) {
 }
 struct cutsys_s;
 struct GIZDIG_s;
-struct AIPATHCNXOBS_s *AIPAthFindPathCnx(AISYS_s *system, AIPATH_s *path,
-                                         char *from_name, char *to_name,
-                                         i32 *direction);
+struct AIPATHCNX_s *AIPAthFindPathCnx(AISYS_s *system, AIPATH_s *path,
+                                      char *from_name, char *to_name,
+                                      i32 *direction);
 void *CutScene_FindInst(cutsys_s *system, char *name);
 char *FUN_005cab70(WORLDINFO_s *obj, const char *name);
 GIZDIG_s *GizDigs_FindDig(WORLDINFO_s *world, char *name);
@@ -4360,7 +4347,7 @@ GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle,
     GetTopBot(obj);
     GameObjectDimensions(obj);
     ResetRumble(&object->p112c->rumble);
-    FUN_0063e260(&object->position, (RTL_DATA *)(&object->lighting_packet),
+    FUN_0063e260(&object->position, (RTL_DATA *)&object->lighting_packet,
                  WORLD->rtl_set);
     object->sock_position.sock_index = -1;
     object->sock_position.segment = -1;
@@ -4788,7 +4775,7 @@ void FUN_006a7440(AISYS_s *system, APIOBJECT_s *player_1,
                   APIOBJECT_s *player_2);
 void FUN_006a8cb0(AISYS_s *system, i32 object_count, APIOBJECT_s **objects,
                   i32 *immovable, f32 delta_time);
-void AISysFindRoute(struct AIRoutePacketView *packet);
+void AISysFindRoute(AIPACKET_s *packet);
 void FUN_006bc240(AISYS_s *system, APIOBJECT_s *object, AIPACKET_s *packet,
                   i32 ground, f32 elapsed);
 void AISysProcessCharacter(AISYS_s *system, APIOBJECT_s *object,
@@ -5304,7 +5291,7 @@ void FUN_00449ff0(void) {
                 object->route_character_id = object->character_id;
                 object->route_item_index = Unk_FindItemIndex(object->p1144);
                 object->b3cd = object->route_search_index;
-                AISysFindRoute((struct AIRoutePacketView *)&object->u290);
+                AISysFindRoute((AIPACKET_s *)&object->u290);
                 object->route_search_index = object->b3cd;
                 if (object->route_start_index == object->route_search_index) {
                   object->flags1410 |= 0x400;
@@ -5321,7 +5308,7 @@ void FUN_00449ff0(void) {
         }
       }
     } else if ((object->flags480 & 0x400000) != 0) {
-      AISysFindRoute((struct AIRoutePacketView *)&object->u290);
+      AISysFindRoute((AIPACKET_s *)&object->u290);
     }
     if ((object->flags1fc & 0x80) != 0 && (object->flags1fc & 0x100) == 0) {
       if ((object->p54->model_flags & 0x10000000) != 0) {
@@ -5635,7 +5622,7 @@ i32 FUN_0044c150(GameObject_s *object, AIPATHNODE_s *node, i32 tightrope,
     return 0;
   }
   if (callback != NULL && callback(object) != 0) {
-    UnkAIReset((UnkAIResetView *)object);
+    UnkAIReset(object);
     return 1;
   }
   if (object->character_id == id_DUMMYCHAR ||
