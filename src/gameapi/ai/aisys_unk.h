@@ -474,17 +474,19 @@ typedef struct AISCRIPTPROCESS_s {
 
 // saga-pc's AIPACKET with every AIPATHINFO 4 bytes larger, so the fields after
 // 0x158 sit +4 and after 0x1cc +8.
-struct AIPACKET_s {                // size 0x29c
-  AISCRIPTPROCESS_s process;       // 0x00
-  AIPACKET_s *alternate_processor; // 0xcc
-  APIOBJECT_s *owner;              // 0xd0
-  APIOBJECT_s *nearest_opponent;   // 0xd4
-  f32 nearest_opponent_range;      // 0xd8
-  u8 paddc[0xe4 - 0xdc];
-  APIOBJECT_s *opponent; // 0xe4
-  f32 opponent_range;    // 0xe8
-  u8 padec[0xf4 - 0xec];
-  APIOBJECT_s *dont_avoid_character; // 0xf4
+struct AIPACKET_s {                      // size 0x29c
+  AISCRIPTPROCESS_s process;             // 0x00
+  AIPACKET_s *alternate_processor;       // 0xcc
+  APIOBJECT_s *owner;                    // 0xd0
+  APIOBJECT_s *nearest_opponent;         // 0xd4
+  f32 nearest_opponent_range;            // 0xd8
+  APIOBJECT_s *pending_nearest_opponent; // 0xdc
+  f32 pending_nearest_opponent_range;    // 0xe0
+  APIOBJECT_s *opponent;                 // 0xe4
+  f32 opponent_range;                    // 0xe8
+  APIOBJECT_s *pending_opponent;         // 0xec
+  f32 pending_opponent_range;            // 0xf0
+  APIOBJECT_s *dont_avoid_character;     // 0xf4
   u8 padf8[0x104 - 0xf8];
   nuvec_s movement_destination;   // 0x104
   f32 movement_stopping_distance; // 0x110
@@ -535,9 +537,13 @@ struct AIPACKET_s {                // size 0x29c
       u32 : 6;
       u32 circle_clockwise : 1; // bit 9, Action_CircleLocator
       u32 : 1;
-      u32 opponent_is_a_threat : 1; // bit 11
-      u32 : 3;
+      u32 opponent_is_a_threat : 1;         // bit 11
+      u32 pending_opponent_is_a_threat : 1; // bit 12
+      u32 : 1;
+      u32 draws_attention : 1;    // bit 14
       u32 antinode_clockwise : 1; // bit 15
+      u32 : 1;
+      u32 needs_line_of_sight : 1; // bit 17
     };
   };
   u32 navigation_flags;       // 0x1f4

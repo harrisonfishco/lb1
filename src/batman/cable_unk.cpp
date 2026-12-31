@@ -778,8 +778,8 @@ extern i32 g_unk009c5a04;
 struct AREADATA_s;
 extern AREADATA_s *g_unk009ca8d8;
 extern u16 id_SCARECROWPLANE;
-struct GravityLevel;
-extern GravityLevel *g_unk009ca864;
+struct LEVELDATA_s;
+extern LEVELDATA_s *g_unk009ca864;
 
 GameObject_s *FUN_00418550(GameObject_s *source, nuvec_s *position,
                            f32 radius) {

@@ -9,7 +9,9 @@
 #include "../gameapi/gameobject1144_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
+#include "../gameapi/gizbuildit_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
+#include "../gameapi/grabbersys_unk.h"
 #include "../gameapi/spinner_unk.h"
 #include "../gameapi/techno_unk.h"
 #include "../gameapi/timer_unk.h"
@@ -207,22 +209,21 @@ static void Unk418ef0(GameObject_s *obj, Unk418efVec *out, i32 arg) {
       break;
     }
     case 45:
-      if ((*(f32 *)((u8 *)((u8 *)obj->context_object) + (0x54))) > 0.0f) {
+      if (((GIZBUILDIT_s *)obj->context_object)->f54 > 0.0f) {
         target = (Unk418efVec *)(((u8 *)obj->context_object) + 0x34);
-        k = (*(f32 *)((u8 *)((u8 *)obj->context_object) + (0x54)));
+        k = ((GIZBUILDIT_s *)obj->context_object)->f54;
       }
       break;
     case 81:
-      if (obj->context_phase == 1 &&
-          (*(f32 *)((u8 *)((u8 *)obj->context_object) + (0x6c))) > 0.0f) {
+      if (obj->context_phase == 1 && obj->techno->f6c > 0.0f) {
         target = (Unk418efVec *)FUN_005a7dd0(
             (TECHNO_s *)((u8 *)obj->context_object));
-        k = (*(f32 *)((u8 *)((u8 *)obj->context_object) + (0x6c)));
+        k = obj->techno->f6c;
       }
       break;
     case 89:
       if (obj->context_object != 0)
-        target = (Unk418efVec *)(((u8 *)obj->context_object) + 0x28);
+        target = (Unk418efVec *)&obj->obstacle->v28;
       break;
     case 70:
     case 107:
@@ -231,9 +232,9 @@ static void Unk418ef0(GameObject_s *obj, Unk418efVec *out, i32 arg) {
         target = &look;
       break;
     case 40:
-      if ((*(f32 *)((u8 *)((u8 *)obj->context_object) + (0x300))) > 0.0f &&
+      if (obj->spinner->f300 > 0.0f &&
           GizSpinner_LookAtPos(obj, (nuvec_s *)&look) != 0) {
-        k = (*(f32 *)((u8 *)((u8 *)obj->context_object) + (0x300)));
+        k = obj->spinner->f300;
         target = &look;
       }
       break;
@@ -243,8 +244,7 @@ static void Unk418ef0(GameObject_s *obj, Unk418efVec *out, i32 arg) {
       break;
     case 100:
       if (obj->context_object != 0) {
-        GAMEANIMSET_s *anim = (GAMEANIMSET_s *)(*(
-            void **)((u8 *)((u8 *)obj->context_object) + (0x34)));
+        GAMEANIMSET_s *anim = obj->obstacle->parts;
         if (anim != 0) {
           GameAnimSet_GetCentreAndRadius(anim, (nuvec_s *)&look, 0, 0, 2, 1, 0);
           target = &look;
@@ -268,29 +268,21 @@ static void Unk418ef0(GameObject_s *obj, Unk418efVec *out, i32 arg) {
   }
   if ((obj->p54->game_character->flags148 & 0x8000000) &&
       world->grabber_sys != 0) {
-    if ((*(u32 *)((u8 *)((u8 *)world->grabber_sys) + (0x694))) & 0x200) {
+    if (world->grabber_sys->flags & 0x200) {
       GameObject_s *g = Grabber_FindControllerObj();
       if (g != 0) {
         mid.x = (g->locator_matrices[1].m30 + out->x) * 0.5;
         mid.y = out->y;
         mid.z = (g->locator_matrices[1].m32 + out->z) * 0.5;
       } else {
-        mid.x =
-            ((*(f32 *)((u8 *)((u8 *)world->grabber_sys) + (0x58c))) + out->x) *
-            0.5;
+        mid.x = (world->grabber_sys->position.x + out->x) * 0.5;
         mid.y = out->y;
-        mid.z =
-            ((*(f32 *)((u8 *)((u8 *)world->grabber_sys) + (0x594))) + out->z) *
-            0.5;
+        mid.z = (world->grabber_sys->position.z + out->z) * 0.5;
       }
     } else {
-      mid.x =
-          ((*(f32 *)((u8 *)((u8 *)world->grabber_sys) + (0x58c))) + out->x) *
-          0.5;
+      mid.x = (world->grabber_sys->position.x + out->x) * 0.5;
       mid.y = out->y;
-      mid.z =
-          ((*(f32 *)((u8 *)((u8 *)world->grabber_sys) + (0x594))) + out->z) *
-          0.5;
+      mid.z = (world->grabber_sys->position.z + out->z) * 0.5;
       target = &mid;
       k = 1.0f;
     }

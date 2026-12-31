@@ -160,11 +160,6 @@ struct Unk005014a0Ent {
   u8 b24;
   char pad25[0x2c - 0x25];
 };
-struct Unk005014a0List {
-  Unk005014a0Ent *items;
-  i32 pad4;
-  i32 count;
-};
 struct Unk005014a0Effect {
   i32 effect;
   i32 pad[4];
@@ -241,8 +236,8 @@ void Unk_005014a0(WORLDINFO_s *world) {
   GameObject_s **pp;
   u32 gi;
   i32 i;
-  Unk005014a0List *lst;
-  if (world == 0 || (lst = (Unk005014a0List *)world->p5220) == 0) {
+  Unk_WorldInfo5220 *lst;
+  if (world == 0 || (lst = world->p5220) == 0) {
     return;
   }
   fa = 0;
@@ -300,7 +295,7 @@ void Unk_005014a0(WORLDINFO_s *world) {
   g_unk009ce74c = fd;
   g_unk009ce74f = fe;
   if (e | d | c | b | a) {
-    Unk005014a0Ent *ent = lst->items;
+    Unk005014a0Ent *ent = (Unk005014a0Ent *)lst->list;
     for (i = 0; ent != 0; i++, ent++) {
       if (i >= world->p5220->count) {
         break;

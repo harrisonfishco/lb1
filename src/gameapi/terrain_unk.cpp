@@ -198,8 +198,8 @@ i32 InStory(void);
 LEVELDATA_s *Area_FindStatusLevel(AREADATA_s *area, i32 *index);
 void *CutScenePlayer_Active(void);
 extern i32 CUTSTOPGAME;
-struct CutStopInfo_unk;
-extern CutStopInfo_unk *g_unk00acb71c;
+struct CUTINFO_s;
+extern CUTINFO_s *g_unk00acb71c;
 extern i32 LevelLoadCount;
 struct AreaLevelLoad;
 extern AreaLevelLoad LevelLoad[];
@@ -212,7 +212,7 @@ i32 FUN_005c8410(WORLDINFO_s *world) {
   nuvec_s position;
   if (g_unk009608a0 != -1) {
     other_level = g_unk009608a0;
-  } else if (CUTSTOPGAME != 0 && (cut = (CUTINFO_s *)g_unk00acb71c) != NULL &&
+  } else if (CUTSTOPGAME != 0 && (cut = g_unk00acb71c) != NULL &&
              cut->goto_level != -1 && cut->goto_level != world->level_idx &&
              LDataList[cut->goto_level].area_index ==
                  LDataList[world->level_idx].area_index) {
@@ -279,11 +279,11 @@ void LevelStreaming_DrawDebugText(int idx, float time) {
   u32 r, g;
   if (g_unk009cac28 != 0 && bgGetProcActive() != 0) {
     if (g_unk00ab39d0.abort != 0) {
-      NuSPrintf(buf, "Aborting ''%s''", (char *)LDataList + idx * 0x150 + 0x40);
+      NuSPrintf(buf, "Aborting ''%s''", LDataList[idx].dir + 0x40);
       r = 0xff;
       g = 0;
     } else {
-      NuSPrintf(buf, "Loading ''%s''", (char *)LDataList + idx * 0x150 + 0x40);
+      NuSPrintf(buf, "Loading ''%s''", LDataList[idx].dir + 0x40);
       r = 0;
       g = 0xff;
     }
@@ -313,7 +313,7 @@ void LevelStreaming_DrawDebugDestination(WORLDINFO_s *world) {
          g_unk00acb6d8 == 0)) {
       idx = FUN_005c8410(world);
       if (idx != -1) {
-        NuSPrintf(buf, "''%s''", (char *)LDataList + idx * 0x150 + 0x40);
+        NuSPrintf(buf, "''%s''", LDataList[idx].dir + 0x40);
         Text3D(
             buf,
             (f32)NuSinApprox(

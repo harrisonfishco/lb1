@@ -501,8 +501,8 @@ struct GameObject_s;
 extern GameObject_s *Player[8];
 extern i32 Paused;
 extern f32 sticky_attack_timeout[];
-struct CutStopInfo_unk;
-extern CutStopInfo_unk *g_unk00acb71c;
+struct CUTINFO_s;
+extern CUTINFO_s *g_unk00acb71c;
 struct LEVELDATA_s;
 extern LEVELDATA_s *LDataList;
 

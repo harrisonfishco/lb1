@@ -1,6 +1,7 @@
 // batman/unk_0048a7c0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/area_unk.h"
 #include "../gameapi/bolt_unk.h"
 #include "../gameapi/bolttype_unk.h"
 #include "../gameapi/emptystring_unk.h"
@@ -10,6 +11,7 @@
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizflock_unk.h"
 #include "../gameapi/gizmo_unk.h"
+#include "../gameapi/gizobstacle_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -226,12 +228,11 @@ i32 GizmoSys_BoltHit(GIZMOSYS_s *system, void *world, bolt_s *bolt,
 void Move_BEAST(GameObject_s *go);
 
 i32 FUN_0048ae10(GIZOBSTACLE_s *obstacle, GameObject_s *object) {
-  i32 flags = *(i32 *)((char *)obstacle + 0x94);
+  i32 flags = obstacle->i94;
   if ((flags & 1) && object->p54->game_character->hover_fall_mode != 5) {
     return 1;
   }
-  if ((flags & 2) && (void (*)(void *))object->p54->move_fn !=
-                         ((void (*)(void *))Move_BEAST)) {
+  if ((flags & 2) && object->p54->move_fn != Move_BEAST) {
     return 1;
   }
   return 0;
@@ -239,10 +240,10 @@ i32 FUN_0048ae10(GIZOBSTACLE_s *obstacle, GameObject_s *object) {
 
 void Unk_0048ae60(GIZOBSTACLE_s *obstacle, i32 on) {
   if (on == 1) {
-    if (*(u8 *)((char *)obstacle + 0x94) & 1) {
-      *(u32 *)((char *)obstacle + 0x90) |= 0x800;
+    if (obstacle->i94 & 1) {
+      obstacle->flags90 |= 0x800;
     } else {
-      *(u32 *)((char *)obstacle + 0x90) &= ~0x800u;
+      obstacle->flags90 &= ~0x800u;
     }
   }
 }
@@ -278,7 +279,7 @@ extern GameObject_s *g_unk009cf40c;
 
 static i32 Unk_0048aea0(GIZOBSTACLE_s *obstacle, GameObject_s *object,
                         u8 *state) {
-  u32 flags = *(u32 *)((char *)obstacle + 0x94);
+  u32 flags = obstacle->i94;
   if (flags & 0x20) {
     if (state != 0 && !(*state & 0x20))
       return 1;
@@ -292,8 +293,8 @@ static i32 Unk_0048aea0(GIZOBSTACLE_s *obstacle, GameObject_s *object,
       return 1;
     return 0;
   }
-  if (*(i32 *)&WORLD->current_level == g_unk009ca854 &&
-      (i32)(char *)obstacle == ((i32 *)&g_fa0[0])[0] && g_unk009cf40c == 0)
+  if (WORLD->current_level == (LEVELDATA_s *)g_unk009ca854 &&
+      obstacle == g_fa0[0] && g_unk009cf40c == 0)
     return 0;
   if (flags & 0x100)
     return (u16)object->character_id != id_PENGUIN_UBOAT;
@@ -301,24 +302,17 @@ static i32 Unk_0048aea0(GIZOBSTACLE_s *obstacle, GameObject_s *object,
 }
 
 void Unk0048af80(void *unused, GIZOBSTACLE_s *obj) {
-  if ((*(u8 *)((char *)obj + 0x94) & 2) && (*(u8 *)((char *)obj + 0xc8) & 1) &&
-      *(i32 *)(*(char **)((char *)obj + 0x34) + 0x18) != 2 &&
-      !(*(u8 *)((char *)obj + 0x98) & 1)) {
-    Transform_DrawTarget(g_unk009ce749, 0, (nuvec_s *)((char *)obj + 0x28),
-                         (f32)(*(f32 *)((char *)obj + 0x6c) * (f64)1.4f), 0.4f);
+  if ((obj->i94 & 2) && (obj->flags & 1) && obj->parts->state != 2 &&
+      !(obj->u98 & 1)) {
+    Transform_DrawTarget(g_unk009ce749, 0, &obj->v28,
+                         (f32)(obj->f6c * (f64)1.4f), 0.4f);
   }
-  if ((*(u8 *)((char *)obj + 0x94) & 0x10) &&
-      (*(u8 *)((char *)obj + 0xc8) & 1) &&
-      *(i32 *)(*(char **)((char *)obj + 0x34) + 0x18) != 2) {
-    u32 pos[3];
-    pos[0] = *(u32 *)((char *)obj + 0x28);
-    pos[1] = *(u32 *)((char *)obj + 0x2c);
-    pos[2] = *(u32 *)((char *)obj + 0x30);
-    f64 scale = WORLD->area != 0 ? *(f32 *)((char *)WORLD->area + 0xb8)
-                                 : AreaPickupScale;
+  if ((obj->i94 & 0x10) && (obj->flags & 1) && obj->parts->state != 2) {
+    nuvec_s pos = obj->v28;
+    f64 scale = WORLD->area != 0 ? WORLD->area->icon_scale : AreaPickupScale;
     GAMEMESSAGE_s *m =
-        AddGameMessage(g_unk00936e6c[1], (nuvec_s *)pos, scale * g_unk00960c94,
-                       0, 0.0f, 0, 0x7f, 0xff, 0x10c7, 0.0f);
+        AddGameMessage(g_unk00936e6c[1], &pos, scale * g_unk00960c94, 0, 0.0f,
+                       0, 0x7f, 0xff, 0x10c7, 0.0f);
     if (m != 0) {
       m->draw_fn = (void (*)(GAMEMESSAGE_s *, nuvec_s *, float))FUN_005d4480;
       m->red = 0;
@@ -328,7 +322,7 @@ void Unk0048af80(void *unused, GIZOBSTACLE_s *obj) {
                       ((g_unk00a96078 * (f64)0.2f + (f64)0.8f) * 128.0));
     }
   }
-  *(u32 *)((char *)obj + 0x98) = 0;
+  obj->u98 = 0;
 }
 
 void InitObstacleCallbacks(void) {

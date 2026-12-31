@@ -15,6 +15,7 @@
 #include "../gameapi/edata_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/fadesys_unk.h"
+#include "../gameapi/gameanim_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gamecharacterdata_unk.h"
@@ -1458,15 +1459,6 @@ static i32 Unk_00432200(Unk432200Obj *obj) {
   return 0;
 }
 
-struct Unk432230Data {
-  char pad0[0x13c];
-  u32 flags;
-};
-struct Unk432230Char {
-  char pad0[0x24];
-  Unk432230Data *data;
-};
-
 static i32 Unk_00432230(GameObject_s *obj, Unk4321d0Obj *other) {
   if (g_unk009c5a00 != 0) {
     return 3;
@@ -1478,15 +1470,6 @@ static i32 Unk_00432230(GameObject_s *obj, Unk4321d0Obj *other) {
 }
 
 static i32 Unk_00432280(void) { return 0; }
-
-struct Unk432290Data {
-  char pad0[0x13c];
-  u32 flags;
-};
-struct Unk432290Char {
-  char pad0[0x24];
-  Unk432290Data *data;
-};
 
 static u32 FUN_00432290(GameObject_s *obj) {
   if (g_unk009c5a00 != 0) {
@@ -1760,10 +1743,6 @@ static void FUN_00432860(Unk00432860Obj *obj) {
   }
 }
 
-struct Unk432c60Blk {
-  u32 w[7];
-};
-
 SUIT_s *Unk_FindItemByIds(i32 id);
 SUIT_s *Unk_FindItemByIdReverse(i32 id, i32 useMask);
 void InitPlayerAI(GameObject_s *object_);
@@ -1942,8 +1921,8 @@ struct Unk432f70BuildIt {
   u8 anim_object_count;
 };
 
-struct HubSpecialView;
-extern HubSpecialView *g_unk009c9fc0[12]; // HubBuildIt
+struct GIZBUILDIT_s;
+extern GIZBUILDIT_s *g_unk009c9fc0[12]; // HubBuildIt
 
 i32 Hub_HasAreaKey(i32 key);
 
@@ -2597,12 +2576,6 @@ struct CollectId00434630 {
   u8 flags;
   char pad9[0x1c - 9];
 };
-struct Cheat00434630 {
-  CHEAT_s *def;
-  char pad4[0xf - 4];
-  i8 area; // -1: none
-  char pad10[0x1c - 0x10];
-};
 extern Collection00434630 g_unk00ad0bd8;
 typedef struct MISSIONSYS_s MISSIONSYS;
 extern MISSIONSYS *MissionSys;
@@ -2846,10 +2819,6 @@ void Cheats_UnlockFlagged_00434e90() {
   *(i32 *)&Game_->shop_suits[2] = -1;
 }
 
-struct CoinPacket00434f60 {
-  char pad0[8];
-  i16 lastCoin;
-};
 struct CoinType00434f60 {
   char pad0[0xd];
   u8 randomCount;
@@ -3404,18 +3373,6 @@ struct GameObject_s;
 struct nupad_s;
 void NewBuzz(nupad_s *pad, f32 duration, i32 a);
 
-struct Torpedo00436170 {
-  u8 count;
-  char pad1[2];
-  u8 state; // 0x03
-  char pad4[4];
-  f32 timer; // 0x08
-  char padc[0x14 - 0x0c];
-  i32 data[5];          // 0x14
-  i32 flags[5];         // 0x28
-  nuvec_s positions[5]; // 0x3c
-};
-
 struct Pickup00436170 {
   char pad0[0x16];
   u8 variant; // 0x16
@@ -3888,15 +3845,6 @@ struct Unk00acad34;
 
 i32 Unk_004374d0(void) { return (i32)g_obj00acad30.chars; }
 
-struct AreaView004374e0 {
-  u8 pad0[0x7c];
-  u32 flags; // 0x7c
-};
-
-struct BuildItView004374e0 {
-  u8 pad0[0x34];
-  NUVEC position; // 0x34
-};
 extern i16 g_unk009cdaa0;
 
 void ReCalculateCompletionPoints();
@@ -3914,7 +3862,7 @@ static void FUN_004374e0(void *buildit) {
     FUN_00434da0();
     ReCalculateCompletionPoints();
     AddPartDebris((partdebrissys_s *)WORLD->part_debris_sys, 2,
-                  &((BuildItView004374e0 *)g_unk009c9fc0[0])->position);
+                  &g_unk009c9fc0[0]->position);
   }
 }
 
@@ -3928,10 +3876,6 @@ static void FUN_004375c0() {
 
 struct DETONATOR_s;
 // as in gameapi/gamemessages_unk.cpp, with the -1 fields signed
-struct CHEATENTRY {
-  CHEAT_s *cheat;
-  u8 pad04[0x1c - 4];
-};
 typedef struct HUBAREAINFO_s HUBAREAINFO;
 typedef struct HUBEPISODEINFO_s HUBEPISODEINFO;
 struct SHARDSYS_s;

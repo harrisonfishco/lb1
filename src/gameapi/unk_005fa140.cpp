@@ -264,19 +264,19 @@ AREADATA_s *Areas_ConfigureList(char *path, variptr_u *buffer,
       area->cheat = -1;
       area->super_counter_count = 0;
       area->super_counters = 0;
-      *(u8 *)((char *)area + 0xa3) = 0;
-      *(u32 *)((char *)area + 0xa4) = 0;
+      area->cutscene_character_count = 0;
+      area->cutscene_characters = 0;
       area->challenge_trial_time = 0;
       *(u8 *)&area->episode_index = 0xff;
       area->area_index = 0xff;
-      *(i16 *)((char *)area + 0x90) = -1;
+      area->s90 = -1;
       area->minikit_id = -1;
       area->boss_id = -1;
       area->true_hero_targets[0] = 0;
       area->true_hero_targets[1] = 0;
       area->text_id = -1;
       area->text_line_count = 1;
-      *(u32 *)((char *)area + 0xa8) = 0;
+      area->player_model_list = 0;
       area->hub_model_list = 0;
       area->coin_total = 0;
       area->object_scale = 1.0f;
@@ -364,7 +364,7 @@ void Areas_ConfigurePlayersAndResidents(variptr_u *buffer) {
   buffer->addr = (buffer->addr + 3) & ~3u;
   area = ADataList;
   for (a = 0; a < AREACOUNT; a++, area++) {
-    *(u32 *)((char *)area + 0xa8) = 0;
+    area->player_model_list = 0;
     area->hub_model_list = 0;
     if (area->flags & 2) {
       continue;
@@ -412,12 +412,11 @@ void Areas_ConfigurePlayersAndResidents(variptr_u *buffer) {
       }
     }
     NuFParDestroy(parser);
-    if (*(u32 *)((char *)area + 0xa8) == 0 && player_count > 0) {
-      *(u32 *)((char *)area + 0xa8) = buffer->addr;
-      NuMemCpy((void *)*(u32 *)((char *)area + 0xa8), players,
-               player_count * 4);
-      *(i16 *)(*(u32 *)((char *)area + 0xa8) + player_count * 4) = -1;
-      buffer->addr = *(u32 *)((char *)area + 0xa8) + player_count * 4 + 4;
+    if (area->player_model_list == 0 && player_count > 0) {
+      area->player_model_list = (APICHARACTERMODELLIST_s *)buffer->addr;
+      NuMemCpy(area->player_model_list, players, player_count * 4);
+      area->player_model_list[player_count].model_id = -1;
+      buffer->addr = (u32)&area->player_model_list[player_count + 1];
     }
     if (area->hub_model_list == 0 && resident_count > 0) {
       area->hub_model_list = (APICHARACTERMODELLIST_s *)buffer->addr;
@@ -1293,7 +1292,7 @@ static void DrawGoToArea(menu_s *menu, i32 filtered) {
         green = MENUENTRYG;
         blue = MENUENTRYB;
       }
-      NuStrCpy(text, (char *)LDataList + area->levels[row] * 0x150 + 0x40);
+      NuStrCpy(text, LDataList[area->levels[row]].dir + 0x40);
       Text3DEx(text, menu->draw_x, menu->draw_y, 1.0f, scale, scale, scale, 0,
                red, green, blue, 128);
       menu->draw_y = menu->centre_offset + menu->draw_y;

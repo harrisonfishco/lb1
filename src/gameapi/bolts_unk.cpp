@@ -15,6 +15,7 @@
 #include "emptystring_unk.h"
 #include "gamepads_unk.h"
 #include "playeritem_unk.h"
+#include "playeritems_unk.h"
 #include "sfx_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
@@ -1004,9 +1005,6 @@ extern PART_s *Part;
 extern i32 MAXPARTS;
 
 struct nupad_s;
-struct BoltPad_s {
-  nupad_s *pad; // 0x00
-};
 void KillPart(PART_s *part, i32 reason);
 void NewRumble(nupad_s *pad, f32 strength, i32 unused);
 i32 SphereSphereOverlapScaleY(nuvec_s *position_a, float radius_a,
@@ -1427,7 +1425,7 @@ struct BoltBlowup_s {
 };
 struct BoltOwner_s {
   u8 pad0[0x112c];
-  BoltPad_s *pad112c; // 0x112c
+  GAMEPAD_s *pad112c; // 0x112c
   u8 pad1130[0x1158 - 0x1130];
   i32 f1158; // 0x1158
 };
@@ -1483,7 +1481,7 @@ static i32 Bolt_HitPlatformPrivate(BOLT *bolt, u8 *processed) {
         return 1;
       }
       if (bolt->owner != 0)
-        NewRumble(*(nupad_s **)(BoltPad_s *)bolt->owner->p112c, 0.4f, 0);
+        NewRumble((nupad_s *)bolt->owner->p112c->bound_pad, 0.4f, 0);
       return 1;
     }
     found = 1;
@@ -1497,7 +1495,7 @@ static i32 Bolt_HitPlatformPrivate(BOLT *bolt, u8 *processed) {
     Bolt_AddDeflectedBolt(bolt, &bolt->direction, &bolt->hit_normal, processed);
     owner = (BoltOwner_s *)bolt->owner;
     if (owner != 0 && (((GameObject_s *)owner)->flags1fc & 0x80) != 0) {
-      NewRumble(*(nupad_s **)owner->pad112c, 0.4f, 0);
+      NewRumble((nupad_s *)owner->pad112c->bound_pad, 0.4f, 0);
       GameCam_HitJudder();
     }
   }
@@ -1865,10 +1863,6 @@ void BoltTypes_Configure(BTWorld_s *world, char *config) {
 
 extern WORLDINFO_s *WORLD;
 
-struct BoltCtxEntry_s {
-  u32 id;
-  u32 flags; // 0x4
-};
 struct SGO_Action_s;
 extern SGO_Action_s *APIActionInfo;
 extern u16 temp_xrot;
@@ -2567,7 +2561,7 @@ void Bolt_Shoot(GameObject_s *object, i32 type_id, i32 fire_flags) {
   if ((i8)(u8)object->character_context != -1 &&
       (u16)object->context_animation != 0xffff) {
     u32 anim_flags =
-        ((BoltCtxEntry_s *)APIActionInfo)[(i16)(u16)object->context_animation]
+        ((Unk63a200Ent *)APIActionInfo)[(i16)(u16)object->context_animation]
             .flags;
     if (anim_flags & 0x4000)
       heading += 0x4000;

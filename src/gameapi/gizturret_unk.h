@@ -10,8 +10,8 @@ struct GIZTURRET_s {
   u32 pad0[2];
   char name[0x10];                 // 0x08
   void *parts;                     // 0x18
-  char *anim1c;                    // 0x1c, primary anim object (special at +4)
-  char *anim20;                    // 0x20, secondary anim object
+  struct GAMEANIMOBJ_s *anim1c;    // 0x1c, primary anim object (special at +4)
+  struct GAMEANIMOBJ_s *anim20;    // 0x20, secondary anim object
   nuvec_s position;                // 0x24
   nuvec_s v30;                     // 0x30
   nuvec_s v3c;                     // 0x3c
@@ -76,4 +76,12 @@ struct GIZTURRET_s {
       u16 b13 : 1;
     };
   };
+};
+
+struct GIZTURRETSYS_s {
+  GIZTURRET_s *turrets; // 0x00
+  void *pool;           // 0x04
+  u16 count;            // 0x08
+  u16 max;              // 0x0a
+  i8 opponent_cursor;   // 0x0c
 };

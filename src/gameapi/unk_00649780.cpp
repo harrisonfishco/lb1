@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
+#include "gameapi_types.h"
 #include "gameobject_unk.h"
 #include "gizmo_unk.h"
 #include "vtxtc1_unk.h"
@@ -484,9 +485,7 @@ void TightRopes_Draw(WORLDINFO_s *world, void *unused0, f32 unused1) {
       NuVecAdd(&strip[idx].p, &h, &d);
       NuVecSub(&strip[idx + 1].p, &h, &d);
       AddVariableShotDebrisEffect(
-          *(i32 *)(*(char **)((char *)WORLD->debris_sys + 8) +
-                   g_unk0096661c * 0x14),
-          &h, 8, 0, 0);
+          WORLD->debris_sys->entries[g_unk0096661c].effect, &h, 8, 0, 0);
     } else {
       NuVecAdd(&strip[idx].p, &rope->end, &d);
       NuVecSub(&strip[idx + 1].p, &rope->end, &d);

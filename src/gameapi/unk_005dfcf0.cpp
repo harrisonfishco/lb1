@@ -826,7 +826,7 @@ done:
   Ledge_SetPlayerAttach(obj, pos, (u16)(angle + 0x8000));
   obj->movement_angle = obj->movement_facing_angle;
   obj->facing_angle = obj->movement_facing_angle;
-  NewBuzzFrames((nupad_s *)(struct nupad_s *)obj->p112c->bound_pad, 2, 0);
+  NewBuzzFrames((nupad_s *)obj->p112c->bound_pad, 2, 0);
   PlayGruntSfx(obj);
   return 0;
 }
@@ -867,7 +867,7 @@ i32 ObjHitObj(GameObject_s *a, GameObject_s *obj, i32 b, i32 c, i32 d, i32 e);
     (obj)->velocity.z = 0.0f;                                                  \
   } while (0)
 
-void FUN_005e1490(void *world, GameObject_s *obj) {
+void FUN_005e1490(WORLDINFO_s *world, GameObject_s *obj) {
   nuvec_s minimum;
   nuvec_s maximum;
   nuvec_s position;
@@ -1022,9 +1022,9 @@ void FUN_005e1490(void *world, GameObject_s *obj) {
     NuVecAdd(&maximum, &maximum, &move);
     nuvec_s previous = obj->external_force;
     {
-      ledge = (LEDGE *)Ledge_AttachPoint(
-          (GameObject_s *)obj, (WORLDINFO_s *)world, &position.x, &minimum.x,
-          &maximum.x, (i32 *)&angle, &can_right, &can_left, 0);
+      ledge = (LEDGE *)Ledge_AttachPoint(obj, world, &position.x, &minimum.x,
+                                         &maximum.x, (i32 *)&angle, &can_right,
+                                         &can_left, 0);
       if (ledge != NULL) {
         if (((i32)(!(ledge->b49 & 1) ||
                    (obj->p1144 && (obj->p1144->flags14 & 1))))) {
@@ -1083,9 +1083,9 @@ void FUN_005e1490(void *world, GameObject_s *obj) {
     g_unk00ac7468 = 1;
   }
   {
-    ledge = (LEDGE *)Ledge_AttachPoint(
-        (GameObject_s *)obj, (WORLDINFO_s *)world, &position.x, &minimum.x,
-        &maximum.x, (i32 *)&angle, &can_right, &can_left, 0);
+    ledge = (LEDGE *)Ledge_AttachPoint(obj, world, &position.x, &minimum.x,
+                                       &maximum.x, (i32 *)&angle, &can_right,
+                                       &can_left, 0);
     if (ledge != NULL) {
       if (obj->flags1310 & 0x400000) {
         return;
@@ -1175,20 +1175,16 @@ void AddLedgeHelper(WORLDINFO_s *world_, AIPATHCNX_s *link, i32 id, i32 a,
       mode = 0;
       i32 hit;
       if (a != 0)
-        hit = Ledge_AttachPoint(0, (WORLDINFO_s *)world, pos, dir, c, &angle, 0,
-                                0, a);
+        hit = Ledge_AttachPoint(0, world, pos, dir, c, &angle, 0, 0, a);
       else if (b != 0)
-        hit = Ledge_AttachPoint(0, (WORLDINFO_s *)world, pos, dir, c, &angle, 0,
-                                0, b);
+        hit = Ledge_AttachPoint(0, world, pos, dir, c, &angle, 0, 0, b);
       else
-        hit = Ledge_AttachPoint(0, (WORLDINFO_s *)world, pos, dir, c, &angle, 0,
-                                0, 0);
+        hit = Ledge_AttachPoint(0, world, pos, dir, c, &angle, 0, 0, 0);
       if (hit != 0 && RotDiff((u16)link->rotation, (u16)angle) < 0)
         mode = 1;
     }
-    e = (AIPATHCNXHELPER_s *)FUN_005e2220(
-        (AIPATHCNXHELPERSYS_s *)world->ai_path_cnx_helper_sys, 0, (i32)link, id,
-        g_unk00961664, 0);
+    e = FUN_005e2220((AIPATHCNXHELPERSYS_s *)world->ai_path_cnx_helper_sys, 0,
+                     (i32)link, id, g_unk00961664, 0);
     if (e != 0 || (e = AIPathCnxHelperSys_AddHelper(
                        (AIPATHCNXHELPERSYS_s *)world->ai_path_cnx_helper_sys,
                        (i32)link, id, a, g_unk00961664)) != 0) {

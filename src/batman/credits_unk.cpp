@@ -83,9 +83,9 @@ struct Unk4a84c0Cd2 {
   u8 padb0[0x221 - 0xb0];
   i8 b221;
 };
-struct HubSpecialView;
-struct Unk5073f0Sfx;
-struct GravityLevel;
+struct GIZBUILDIT_s;
+struct LEVELDATA_s;
+struct LEVELDATA_s;
 struct LEVELDATA_s;
 static void LC_BL_flock_extras(NUFPAR *parser);
 static void LC_BL_lateral_slide_speed(NUFPAR *parser);
@@ -289,10 +289,10 @@ extern void *g_unk009ca7f4;
 extern char *g_unk009ca7f8;
 extern LEVELDATA *g_unk009ca7fc;
 extern LEVELDATA *g_unk009ca800;
-extern Unk5073f0Sfx *g_unk009ca804;
-extern Unk5073f0Sfx *g_unk009ca808;
-extern GravityLevel *g_unk009ca80c;
-extern GravityLevel *g_unk009ca810;
+extern LEVELDATA_s *g_unk009ca804;
+extern LEVELDATA_s *g_unk009ca808;
+extern LEVELDATA_s *g_unk009ca80c;
+extern LEVELDATA_s *g_unk009ca810;
 extern i32 g_unk009ca814;
 extern LEVELDATA *g_unk009ca818;
 extern char *g_unk009ca81c;
@@ -300,8 +300,8 @@ extern LEVELDATA *g_unk009ca820;
 extern LEVELDATA *g_unk009ca824;
 extern char *g_unk009ca828;
 extern LEVELDATA *g_unk009ca82c;
-extern Unk5073f0Sfx *g_unk009ca830;
-extern Unk5073f0Sfx *g_unk009ca834;
+extern LEVELDATA_s *g_unk009ca830;
+extern LEVELDATA_s *g_unk009ca834;
 extern LEVELDATA_s *g_unk009ca838;
 extern LEVELDATA *g_unk009ca83c;
 extern char *g_unk009ca840;
@@ -311,14 +311,14 @@ extern LEVELDATA_s *g_unk009ca84c;
 extern LEVELDATA *g_unk009ca850;
 extern i32 g_unk009ca854;
 extern LEVELDATA *g_unk009ca858;
-extern GravityLevel *g_unk009ca85c;
-extern GravityLevel *g_unk009ca860;
-extern GravityLevel *g_unk009ca864;
+extern LEVELDATA_s *g_unk009ca85c;
+extern LEVELDATA_s *g_unk009ca860;
+extern LEVELDATA_s *g_unk009ca864;
 extern i32 g_unk009ca868;
 extern LEVELDATA *g_unk009ca86c;
 extern LEVELDATA_s *g_unk009ca870;
 extern void *g_unk009ca874;
-extern GravityLevel *g_unk009ca878;
+extern LEVELDATA_s *g_unk009ca878;
 extern LEVELDATA *g_unk009ca87c;
 extern char *g_unk009ca880;
 extern LEVELDATA *g_unk009ca884;
@@ -344,18 +344,18 @@ extern nufpcomjmp_s g_unk0093faa8[56];
 extern LEVELFIXUP LevelFixupTable[70];
 // Four: the level init that clears twelve runs on through g_unk009c9fd0.
 // Defined with twelve, so that it stays inside in the linked exe.
-extern HubSpecialView *g_unk009c9fc0[12];
-extern Unk5073f0Sfx *g_unk009ca804;
-extern Unk5073f0Sfx *g_unk009ca808;
-extern GravityLevel *g_unk009ca80c;
-extern GravityLevel *g_unk009ca810;
-extern Unk5073f0Sfx *g_unk009ca830;
-extern Unk5073f0Sfx *g_unk009ca834;
-extern GravityLevel *g_unk009ca85c;
-extern GravityLevel *g_unk009ca860;
-extern GravityLevel *g_unk009ca864;
+extern GIZBUILDIT_s *g_unk009c9fc0[12];
+extern LEVELDATA_s *g_unk009ca804;
+extern LEVELDATA_s *g_unk009ca808;
+extern LEVELDATA_s *g_unk009ca80c;
+extern LEVELDATA_s *g_unk009ca810;
+extern LEVELDATA_s *g_unk009ca830;
+extern LEVELDATA_s *g_unk009ca834;
+extern LEVELDATA_s *g_unk009ca85c;
+extern LEVELDATA_s *g_unk009ca860;
+extern LEVELDATA_s *g_unk009ca864;
 extern LEVELDATA_s *g_unk009ca870;
-extern GravityLevel *g_unk009ca878;
+extern LEVELDATA_s *g_unk009ca878;
 struct AREADATA_s;
 struct TitleFade {
   f32 x, y, z, t0, t1;
@@ -547,8 +547,8 @@ LEVELFIXUP LevelFixupTable[70] = {
      &g_unk009ca800,
      {NULL, NULL, (LEVELFIXUPFN)TheHarbourC_Reset, NULL,
       (LEVELFIXUPFN)FUN_0050bcc0, (LEVELFIXUPFN)FUN_00507330}},
-    {"TheHarbour_Outro", (LEVELDATA **)&g_unk009ca804},
-    {"TheHarbour_status", (LEVELDATA **)&g_unk009ca808},
+    {"TheHarbour_Outro", &g_unk009ca804},
+    {"TheHarbour_status", &g_unk009ca808},
     {"sewers_d", (LEVELDATA **)&g_unk009ca814},
     {"Zoo_d",
      (LEVELDATA **)&g_unk009ca810,
@@ -627,8 +627,8 @@ LEVELFIXUP LevelFixupTable[70] = {
      &g_unk009ca82c,
      {NULL, NULL, (LEVELFIXUPFN)EvilDocks_C_Reset, NULL, NULL,
       (LEVELFIXUPFN)EvilDocks_C_AlwaysUpdate}},
-    {"Evil_Docks_Outro", (LEVELDATA **)&g_unk009ca830},
-    {"Evil_docks_status", (LEVELDATA **)&g_unk009ca834},
+    {"Evil_Docks_Outro", &g_unk009ca830},
+    {"Evil_docks_status", &g_unk009ca834},
     {"RoofBottoms_A",
      &g_unk009ca824,
      {NULL, (LEVELFIXUPFN)FUN_00509160, (LEVELFIXUPFN)RoofBottoms_A_Reset, NULL,
@@ -750,7 +750,7 @@ AREAFIXUP g_unk00940990[36] = {{"main_intro", &g_unk00aca568},
 f32 g_unk00940ee0 = 0.5f;
 u32 g_unk00940ee4 = 1;
 ANIMPACKET_s g_unk009c9f78 = {0};
-HubSpecialView *g_unk009c9fc0[12] = {0};
+GIZBUILDIT_s *g_unk009c9fc0[12] = {0};
 GameObject_s *g_unk009c9fd0[8] = {0};
 nuinstanim_s *g_unk009c9ff0[4] = {0};
 i32 FreePlayResidentCount = 0;
@@ -801,10 +801,10 @@ void *g_unk009ca7f4 = 0;
 char *g_unk009ca7f8 = 0;
 LEVELDATA *g_unk009ca7fc = 0;
 LEVELDATA *g_unk009ca800 = 0;
-Unk5073f0Sfx *g_unk009ca804 = 0;
-Unk5073f0Sfx *g_unk009ca808 = 0;
-GravityLevel *g_unk009ca80c = 0;
-GravityLevel *g_unk009ca810 = 0;
+LEVELDATA_s *g_unk009ca804 = 0;
+LEVELDATA_s *g_unk009ca808 = 0;
+LEVELDATA_s *g_unk009ca80c = 0;
+LEVELDATA_s *g_unk009ca810 = 0;
 i32 g_unk009ca814 = 0;
 LEVELDATA *g_unk009ca818 = 0;
 char *g_unk009ca81c = 0;
@@ -812,8 +812,8 @@ LEVELDATA *g_unk009ca820 = 0;
 LEVELDATA *g_unk009ca824 = 0;
 char *g_unk009ca828 = 0;
 LEVELDATA *g_unk009ca82c = 0;
-Unk5073f0Sfx *g_unk009ca830 = 0;
-Unk5073f0Sfx *g_unk009ca834 = 0;
+LEVELDATA_s *g_unk009ca830 = 0;
+LEVELDATA_s *g_unk009ca834 = 0;
 LEVELDATA_s *g_unk009ca838 = 0;
 LEVELDATA *g_unk009ca83c = 0;
 char *g_unk009ca840 = 0;
@@ -823,14 +823,14 @@ LEVELDATA_s *g_unk009ca84c = 0;
 LEVELDATA *g_unk009ca850 = 0;
 i32 g_unk009ca854 = 0;
 LEVELDATA *g_unk009ca858 = 0;
-GravityLevel *g_unk009ca85c = 0;
-GravityLevel *g_unk009ca860 = 0;
-GravityLevel *g_unk009ca864 = 0;
+LEVELDATA_s *g_unk009ca85c = 0;
+LEVELDATA_s *g_unk009ca860 = 0;
+LEVELDATA_s *g_unk009ca864 = 0;
 i32 g_unk009ca868 = 0;
 LEVELDATA *g_unk009ca86c = 0;
 LEVELDATA_s *g_unk009ca870 = 0;
 void *g_unk009ca874 = 0;
-GravityLevel *g_unk009ca878 = 0;
+LEVELDATA_s *g_unk009ca878 = 0;
 LEVELDATA *g_unk009ca87c = 0;
 char *g_unk009ca880 = 0;
 LEVELDATA *g_unk009ca884 = 0;
@@ -5066,8 +5066,8 @@ vufnt_s *NuQFntLoadPtr(char *name, char *tex_name, i32 unused, i32 unused2,
                        variptr_u *cursor, variptr_u *limit);
 void LoadTerrainFile(WORLDINFO *world);
 void LoadGrassFile(WORLDINFO *world);
-void *AISysLoad(void *buffer, void *buffer_end, int storage_size, void *scene,
-                char *directory, char *name, char *parameter);
+void *AISysLoad(void *buffer, void *buffer_end, int storage_size,
+                nugscn_s *scene, char *directory, char *name, char *parameter);
 void *AIPathCnxControlSysCreate(VARIPTR *buffer, VARIPTR *end, i32 count);
 Unk5e20e0Buf *FUN_005e20e0(void *cursor, void *end, i32 n);
 void *FUN_0040a820(void *a, void *b);
@@ -5196,10 +5196,9 @@ void WorldInfo_Load(WORLDINFO_s *world) {
   if (g_unk009c5a00 != 0)
     InitPredefinedBlowupTypes(world);
   if (world->config_count > 0)
-    GizFlock_ConfigureExtras(
-        world, ConfigBuffer,
-        (CHARACTERMODEL_s *)APICharacterLoaded(id_BATMAN) != 0 ||
-            (CHARACTERMODEL_s *)APICharacterLoaded(id_BATGIRL) != 0);
+    GizFlock_ConfigureExtras(world, ConfigBuffer,
+                             APICharacterLoaded(id_BATMAN) != 0 ||
+                                 APICharacterLoaded(id_BATGIRL) != 0);
   GizmoBlowupResetNameTable();
   LoadGizmoSys(world->gizmo_sys, world, world->config_file);
   if (g_unk00ab39d0.abort != 0)
@@ -5321,8 +5320,9 @@ void WorldInfo_Load(WORLDINFO_s *world) {
     world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
     NuSPrintf(ai_name, "ai");
     world->aisys = (AISYS_s *)AISysLoad(
-        &world->buffer_ptr, &world->buffer_end, 0x1cc00, world->current_gscn,
-        (char *)world->current_level, world->current_level->name, ai_name);
+        &world->buffer_ptr, &world->buffer_end, 0x1cc00,
+        (nugscn_s *)world->current_gscn, (char *)world->current_level,
+        world->current_level->name, ai_name);
     world->ai_path_cnx_control_sys =
         AIPathCnxControlSysCreate(&world->buffer_ptr, &world->buffer_end, 0x20);
     world->ai_path_cnx_helper_sys =

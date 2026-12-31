@@ -11,6 +11,8 @@
 #include "gamecamera_unk.h"
 #include "supercarry_unk.h"
 #include <stdio.h>
+
+struct nupad_s;
 extern i32 g_unk009665e4;
 extern i32 g_unk009665e8;
 extern i32 DEBPAGE_AREA;

@@ -80,16 +80,16 @@ struct GIZMOBLOWUP_s {
   i16 platform_id;                // 0x10e
   i16 platform_id2;               // 0x110
   u8 pad112[0x118 - 0x112];
-  u8 b118;       // 0x118
-  i8 score_mult; // 0x119
-  u8 b11a;       // 0x11a
-  u8 b11b;       // 0x11b
-  i8 b11c;       // 0x11c
-  u8 b11d;       // 0x11d
-  u8 b11e;       // 0x11e
-  u8 b11f;       // 0x11f
-  u8 b120;       // 0x120
-  i8 b121;       // 0x121
+  u8 b118;         // 0x118
+  i8 score_mult;   // 0x119
+  u8 b11a;         // 0x11a
+  u8 b11b;         // 0x11b
+  i8 b11c;         // 0x11c
+  u8 b11d;         // 0x11d
+  i8 throw_spin_x; // 0x11e, turns in the time it flies
+  i8 throw_spin_y; // 0x11f
+  i8 throw_spin_z; // 0x120
+  i8 b121;         // 0x121
   union {
     struct {
       u16 b122_0 : 1;         // 0x122

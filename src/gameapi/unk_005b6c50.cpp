@@ -121,7 +121,7 @@ static void Gizobstacle_ReadAnimSetData(GAMEANIMOBJ *object, u8 version) {
 
 i32 GizObstacles_Load(void *world_ptr, void *sys_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-  GIZOBSTACLESYS *sys = (GIZOBSTACLESYS *)sys_ptr;
+  GIZOBSTACLESYS *sys = (GIZOBSTACLESYS_s *)sys_ptr;
   char blowup_name[32];
   char sfx_name[64];
   u8 version = EdFileReadChar();
@@ -241,7 +241,7 @@ i32 GizObstacles_Load(void *world_ptr, void *sys_ptr) {
 }
 
 void GizObstacles_PostLoad(void *world, void *sys_ptr) {
-  GIZOBSTACLESYS *sys = (GIZOBSTACLESYS *)sys_ptr;
+  GIZOBSTACLESYS *sys = (GIZOBSTACLESYS_s *)sys_ptr;
   if (sys == NULL)
     return;
   GIZOBSTACLE *obstacle = sys->obstacles;
@@ -256,7 +256,7 @@ void GizObstacles_PostLoad(void *world, void *sys_ptr) {
 
 void GizObstacles_AddLevelSfx(void *world, void *sys_ptr, i32 *sfx_ids,
                               i32 *sfx_count, i32 max_sfx) {
-  GIZOBSTACLESYS *sys = (GIZOBSTACLESYS *)sys_ptr;
+  GIZOBSTACLESYS *sys = (GIZOBSTACLESYS_s *)sys_ptr;
   if (sys == NULL)
     return;
   GIZOBSTACLE *obstacle = sys->obstacles;
@@ -362,7 +362,7 @@ static void GizObstacle_ResetUnk005b7390(GIZOBSTACLE *obstacle,
 
 void GizObstacles_Reset(void *world_ptr, void *sys_ptr, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-  GIZOBSTACLESYS *sys = (GIZOBSTACLESYS *)sys_ptr;
+  GIZOBSTACLESYS *sys = (GIZOBSTACLESYS_s *)sys_ptr;
   GIZOBSTACLEPROGRESS *progress = (GIZOBSTACLEPROGRESS *)progress_ptr;
   GIZOBSTACLE *obstacle = sys->obstacles;
   for (i32 i = 0; i < sys->count; i++, obstacle++) {
@@ -811,7 +811,7 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
 
 void GizObstacles_Update(void *world_ptr, void *sys_ptr, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-  GIZOBSTACLESYS *sys = (GIZOBSTACLESYS *)sys_ptr;
+  GIZOBSTACLESYS *sys = (GIZOBSTACLESYS_s *)sys_ptr;
   if (world == NULL || sys == NULL)
     return;
   GIZMOSYS_s *gizmo_sys = world->gizmo_sys;
@@ -1028,7 +1028,7 @@ void GameAnimSet_DrawReflection(GAMEANIMSET_s *set, i32 axis, f32 offset,
 
 void GizObstacles_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-  GIZOBSTACLESYS *sys = (GIZOBSTACLESYS *)sys_ptr;
+  GIZOBSTACLESYS *sys = (GIZOBSTACLESYS_s *)sys_ptr;
   if (sys == NULL)
     return;
   GIZOBSTACLE *obstacle = sys->obstacles;
@@ -1053,7 +1053,7 @@ i32 GizObstacles_GetMaxGizmos(void *world_ptr) {
 
 void GizObstacles_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world,
                             void *sys_ptr) {
-  GIZOBSTACLESYS *sys = (GIZOBSTACLESYS *)sys_ptr;
+  GIZOBSTACLESYS *sys = (GIZOBSTACLESYS_s *)sys_ptr;
   if (sys == NULL)
     return;
   for (i32 i = 0; i < sys->count; i++) {
@@ -1172,7 +1172,7 @@ void GizObstacle_JumpToEnd(GIZOBSTACLE *obstacle) {
 
 void GizObstacles_StoreProgress(void *world, void *sys_ptr,
                                 void *progress_ptr) {
-  GIZOBSTACLESYS *sys = (GIZOBSTACLESYS *)sys_ptr;
+  GIZOBSTACLESYS *sys = (GIZOBSTACLESYS_s *)sys_ptr;
   GIZOBSTACLEPROGRESS *progress = (GIZOBSTACLEPROGRESS *)progress_ptr;
   GizObstacles_ClearProgress(world, progress);
   if (progress == NULL)
@@ -1308,7 +1308,7 @@ GIZMO *GizObstacles_GetBestBoltTarget(void *set_ptr, f32 *output_distance,
                                       nuvec_s *direction, f32 radius,
                                       f32 range_squared, i32 directional,
                                       i32 planar, i32 bolt_id) {
-  GIZOBSTACLESYS *set = (GIZOBSTACLESYS *)set_ptr;
+  GIZOBSTACLESYS *set = (GIZOBSTACLESYS_s *)set_ptr;
   BoltTypeKw_s *type = BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
   if (set != NULL && set->pool != NULL && type != NULL) {
     f32 best_distance = 1000000000.0f;
@@ -1477,11 +1477,6 @@ struct Unk5b9aaItem {
   u16 v;
   char pad1[0xcc - 0xc0];
 };
-struct Unk5b9aaList {
-  Unk5b9aaItem *items;
-  char pad[4];
-  u16 count;
-};
 
 extern WORLDINFO_s *WORLD;
 extern i16 g_unk0096193c;
@@ -1536,9 +1531,9 @@ i32 FUN_005b99c0(void) {
 
 i32 FUN_005b9aa0(WORLDINFO_s *obj) {
   i32 total = 0;
-  Unk5b9aaList *list = (Unk5b9aaList *)obj->giz_obstacle_sys;
+  GIZOBSTACLESYS_s *list = obj->giz_obstacle_sys;
   if (list != 0) {
-    Unk5b9aaItem *it = list->items;
+    Unk5b9aaItem *it = (Unk5b9aaItem *)list->obstacles;
     if (it != 0) {
       i32 n = list->count;
       if (n > 0) {

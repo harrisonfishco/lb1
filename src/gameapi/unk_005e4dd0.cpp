@@ -703,8 +703,7 @@ void Tubes_Update(void *world_ptr, void *unused, f32 dt) {
           tz *= inverse;
           if (tx * object->contact_normal.x + tz * object->contact_normal.z <
               -NuSinApprox(0x471c)) {
-            GameAudio_PlaySfx(0x41, object_pos,
-                              GameAudio_GetPlrSfxBits((GameObject_s *)object),
+            GameAudio_PlaySfx(0x41, object_pos, GameAudio_GetPlrSfxBits(object),
                               0);
             BitsObj005e57f0Set((BitsObj005e57f0 *)tube, object->object_id);
           }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../gameapi/ai/aisys_unk.h"
 #include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuvec.h"
@@ -33,26 +34,16 @@ struct GIZOBSTACLE_s;
 struct GIZTURRET_s;
 struct TORPEDOPACKET_s;
 
-struct Searchlight {
+// A turret that follows a player with a light.
+struct Searchlight { // size 0x28
   GIZTURRET_s *turret;
   struct GIZOBSTACLE_s *obstacle;
   GIZAIMESSAGE_s *message;
   nuhspecial_s detect;
   AIAREA_s *area;
   TORPEDOPACKET_s *packet;
-  u8 *target;
-  u8 *rider;
-};
-
-// A searchlight turret of the harbour boss fight, 0x28 bytes.
-struct Unk507d70Turret {
-  GIZTURRET_s *turret;       // 0x00
-  u32 unknown_04;            // 0x04
-  GIZAIMESSAGE_s *spotlight; // 0x08
-  nuhspecial_s detect;       // 0x0c
-  AIAREA_s *area;            // 0x18
-  TORPEDOPACKET_s *packet;   // 0x1c
-  u32 unknown_20[2];         // 0x20
+  APIOBJECT_s *target; // 0x20
+  struct bolt_s *bolt; // 0x24, the last one its turret fired
 };
 
 struct FLIGHTBLOWUP;

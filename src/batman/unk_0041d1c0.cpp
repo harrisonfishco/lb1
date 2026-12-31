@@ -26,6 +26,7 @@
 #include "../gameapi/playeritems_unk.h"
 #include "../gameapi/playerprogress_unk.h"
 #include "../gameapi/playplane_unk.h"
+#include "../gameapi/techno_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nu3d/nu3d_types.h"
@@ -507,14 +508,14 @@ void FUN_0041db30(GameObject_s *obj, void *unused) {
   obj->tertiary_lean_angle = 0;
   Player_ResetContexts(obj);
   GAMEPAD_s *pad = obj->p112c;
-  At<u32>(obj->p112c, 4) = 0;
-  At<u32>(obj->p112c, 8) = 0;
-  At<u32>(obj->p112c, 0xc) = 0;
-  At<u32>(obj->p112c, 0x10) = 0;
-  At<u32>(obj->p112c, 0x14) = 0;
-  At<u32>(obj->p112c, 0x18) = 0;
-  At<u32>(obj->p112c, 0x1c) = 0;
-  At<u32>(obj->p112c, 0x20) = 0;
+  obj->p112c->buttons_held = 0;
+  obj->p112c->buttons_pressed = 0;
+  obj->p112c->left_held = 0;
+  obj->p112c->left_pressed = 0;
+  obj->p112c->left_previous = 0;
+  obj->p112c->right_held = 0;
+  obj->p112c->right_pressed = 0;
+  obj->p112c->right_previous = 0;
   At<f32>(obj->p112c, 0x40) = 0.0f;
   At<f32>(obj->p112c, 0x44) = 0.0f;
   At<f32>(obj->p112c, 0x48) = 0.0f;
@@ -530,7 +531,7 @@ void FUN_0041db30(GameObject_s *obj, void *unused) {
   for (i = 0; i < 4; ++i) {
     obj->streaks[i][0] = 0;
     obj->streaks[i][1] = 0;
-    (*(i8 *)((char *)obj + 0x1334 + i)) = -1;
+    (&obj->blade)[i] = -1;
   }
   obj->terrain_origin_floor_offset = 0.0f;
   obj->fall_recovery_timer = 0.0f;
@@ -984,10 +985,9 @@ void FUN_0041eb50(GameObject_s *obj) {
     return;
   }
   for (index = 0; index < 8; ++index) {
-    char *controller = ((char **)Player)[index];
-    if (controller != 0 && (*(u8 *)((char *)controller + 0x9db)) == 0x51 &&
-        (*(char **)((char *)controller + 0x9bc)) != 0 &&
-        At<void *>((*(char **)((char *)controller + 0x9bc)), 0xb8) == obj) {
+    GameObject_s *controller = Player[index];
+    if (controller != 0 && controller->character_context == 0x51 &&
+        controller->techno != 0 && controller->techno->pb8 == obj) {
       controlled = 1;
     }
   }
@@ -1016,23 +1016,21 @@ void FUN_0041eb50(GameObject_s *obj) {
   if (VehicleArea == 0) {
     if (obj == (GameObject_s *)((char **)Player)[0] &&
         ((char **)Player)[1] != 0 &&
-        (!(At<u8>(((char **)Player)[1], 0x1fc) & 0x80) ||
-         At<u8>(((char **)Player)[1], 0x9db) == 0x2b)) {
+        (!(Player[1]->b1fc & 0x80) ||
+         (u8)Player[1]->character_context == 0x2b)) {
       return;
     }
     if (obj == (GameObject_s *)((char **)Player)[1] &&
         ((char **)Player)[0] != 0 &&
-        (!(At<u8>(((char **)Player)[0], 0x1fc) & 0x80) ||
-         At<u8>(((char **)Player)[0], 0x9db) == 0x2b)) {
+        (!(Player[0]->b1fc & 0x80) ||
+         (u8)Player[0]->character_context == 0x2b)) {
       return;
     }
   }
-  two_players = ((char **)Player)[0] != 0 &&
-                (At<u8>(((char **)Player)[0], 0x1fc) & 0x80) &&
-                ((char **)Player)[1] != 0 &&
-                (At<u8>(((char **)Player)[1], 0x1fc) & 0x80);
-  push_distance = VehicleArea != 0 ? At<f32>(obj->p54->game_character, 0xac)
-                                   : At<f32>(obj->p54->game_character, 0xb0);
+  two_players = ((char **)Player)[0] != 0 && (Player[0]->b1fc & 0x80) &&
+                ((char **)Player)[1] != 0 && (Player[1]->b1fc & 0x80);
+  push_distance = VehicleArea != 0 ? obj->p54->game_character->walk_speed
+                                   : obj->p54->game_character->run_speed;
   movement = obj->velocity;
   constrained = 0;
   if (OnOrInsidePlane(&obj->collision_position, &PlayPlane->point,
@@ -3225,31 +3223,27 @@ i32 Unk_00424710(void) { return 0; }
 static __declspec(noinline) void FUN_00424720(GameObject_s *obj) {
   if (g_unk00962144 != 0) {
     NULISTHDR *list = &obj->items;
-    for (nulistlnk_s *n = NuListGetHead(list); n != 0;
-         n = NuListGetNext(list, n)) {
-      char *q = (*(char **)((char *)n + 0x14));
-      if ((*(u8 *)((char *)n + 0x26)) == 0) {
-        if (!((*(char **)((char *)n + 0x14)) != 0
-                  ? (*(f32 *)((char *)n + 0x1c)) ==
-                        At<f32>((*(char **)((char *)n + 0x14)), 0x1c)
-                  : (*(f32 *)((char *)n + 0x1c)) == 0.0f)) {
-          q = (*(char **)((char *)n + 8)) + 0x5c;
+    for (PLAYERITEM_s *n = (PLAYERITEM_s *)NuListGetHead(list); n != 0;
+         n = (PLAYERITEM_s *)NuListGetNext(list, &n->link)) {
+      PLAYERITEMPLACE_s *q = n->place;
+      if (n->state == 0) {
+        if (!(n->place != 0 ? n->scale == n->place->scale : n->scale == 0.0f)) {
+          q = &n->type->hold;
         }
       }
       if (q != 0) {
-        i32 locator = At<i8>(At<char *>(((char *)obj->p54), 0x24),
-                             (*(i16 *)((char *)q + 0)) + 0x1dc);
-        u8 qflags = (*(u8 *)((char *)q + 0x20));
+        i32 locator = obj->p54->game_character->defined_locators[q->id];
+        u8 qflags = q->flags;
         nuvec_s *translation = 0;
         numtx_s rot;
         numtx_s out;
         f32 period;
         if (qflags & 1) {
-          translation = (nuvec_s *)(q + 4);
+          translation = (nuvec_s *)&q->off0;
         }
         numtx_s *rotation = 0;
         if (qflags & 2) {
-          NuMtxSetRotateXYZVU0(&rot, (NUANGVEC *)(q + 0x10));
+          NuMtxSetRotateXYZVU0(&rot, (NUANGVEC *)&q->rot0);
           rotation = &rot;
         }
         i32 pulse = 0;
@@ -3267,23 +3261,17 @@ static __declspec(noinline) void FUN_00424720(GameObject_s *obj) {
           g_unk0096586c = r + s * 0.5f;
           FUN_0063e9b0((char *)obj);
         }
-        DrawObjectOnCharacter(
-            WORLD, obj, -1,
-            (nuhspecial_s *)((*(char **)((char *)n + 8)) + 0x100), locator, -1,
-            &obj->locator_matrices[0], 0, obj->u1584, rotation, translation,
-            1.0f, (*(f32 *)((char *)n + 0x1c)), 1, &out);
+        DrawObjectOnCharacter(WORLD, obj, -1, &n->type->special, locator, -1,
+                              &obj->locator_matrices[0], 0, obj->u1584,
+                              rotation, translation, 1.0f, n->scale, 1, &out);
         if (g_unkac9ffc != 0) {
-          g_unkac9ffc((char *)obj, &out, (*(char **)((char *)n + 8)),
-                      (*(f32 *)((char *)n + 0x20)));
+          g_unkac9ffc((char *)obj, &out, (char *)n->type, n->lifetime);
         }
         if (pulse != 0) {
           FUN_0063e9b0((char *)obj);
         }
-        if ((At<u64>((*(char **)((char *)n + 8)), 0x30) & 1) != 0 &&
-            (*(u8 *)((char *)n + 0x26)) == 2) {
-          NuVecMtxTransform(&obj->hand_position,
-                            (nuvec_s *)((*(char **)((char *)n + 8)) + 0x50),
-                            &out);
+        if ((n->type->flags & 1) != 0 && n->state == 2) {
+          NuVecMtxTransform(&obj->hand_position, &n->type->shoot_offset, &out);
         }
       }
     }
@@ -3342,7 +3330,7 @@ static void FUN_00424bf0(GameObject_s *obj, i32 reflect) {
       numtx_s reflected;
       i32 first;
       i32 second;
-      if ((At<u32>(obj->p54->game_character, 0x178) & (1u << locator)) == 0 ||
+      if ((obj->p54->game_character->thrust_locators & (1u << locator)) == 0 ||
           obj->p50->points_of_interest[locator] == 0) {
         continue;
       }
@@ -3351,7 +3339,7 @@ static void FUN_00424bf0(GameObject_s *obj, i32 reflect) {
       if (scaling.x <= 0.0f) {
         continue;
       }
-      scaling.x *= At<f32>(obj->p54->game_character, 0x138);
+      scaling.x *= obj->p54->game_character->thrust_draw_scale;
       scaling.y = scaling.z = scaling.x;
       matrix = obj->locator_matrices[locator];
       NuMtxPreScale(&matrix, &scaling);
@@ -3381,8 +3369,8 @@ int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 // ParaphernaliaCommunicate
 static void FUN_00424e90(GameObject_s *obj, i32 reflect) {
-  char *ch = At<char *>(((char *)obj->p54), 0x24);
-  i32 locator = (*(i8 *)((char *)ch + 0x216));
+  GAMECHARACTERDATA_s *ch = obj->p54->game_character;
+  i32 locator = ch->thingy_locator;
   i32 model;
   i32 reflection_model;
   numtx_s matrix;
@@ -3393,19 +3381,19 @@ static void FUN_00424e90(GameObject_s *obj, i32 reflect) {
   SUIT_s *other;
 
   if (locator == -1) {
-    if (obj->p1144 == 0 || (*(u8 *)((char *)ch + 0x208)) == 0xff) {
+    if (obj->p1144 == 0 || (u8)ch->hand_locators[0] == 0xff) {
       return;
     }
-    locator = (*(i8 *)((char *)ch + 0x208));
+    locator = ch->hand_locators[0];
     if (locator == -1) {
       return;
     }
   }
-  if (At<i32>(((char *)obj->p50), 0x14 + locator * 4) == 0) {
+  if (obj->p50->points_of_interest[locator] == 0) {
     return;
   }
   model = -1;
-  if (((*(u32 *)((char *)ch + 0x144)) & 0x80000) != 0) {
+  if ((ch->flags144 & 0x80000) != 0) {
     model = 0xb;
   } else {
     angle = ((u16)obj->character_id);
@@ -3707,10 +3695,10 @@ static __declspec(noinline) void FUN_00425c60(GameObject_s *obj, i32 reflect) {
              WORLD->lev_objs[217].active != 0) {
     angle = (u16)((f64)NuFmod(GameTimer.time_elapsed, 3.0f) / 3.0 * 65536.0);
   }
-  locator = At<i8>(At<char *>(((char *)obj->p54), 0x24), 0x208);
+  locator = obj->p54->game_character->hand_locators[0];
   if (((u8)obj->character_context) == 0x5d &&
       WORLD->lev_objs[model].active != 0 && locator != -1 &&
-      At<i32>(((char *)obj->p50), 0x14 + locator * 4) != 0) {
+      obj->p50->points_of_interest[locator] != 0) {
     NuMtxSetTranslation(&matrix,
                         &(*(nuvec_s *)&obj->locator_matrices[locator].m30));
     NuMtxPreRotateY(&matrix, angle);
@@ -3832,9 +3820,10 @@ extern "C" void NuRndrEndReflectionRender(void);
 
 extern i32 drawcharactermodel_keepmergeaction;
 
-i32 GameDrawCharacterModel(char *model, void *animation, numtx_s *matrix,
-                           numtx_s *secondary, numtx_s *reflection,
-                           numtx_s *auxiliary, char *object, u32 flags,
+i32 GameDrawCharacterModel(CHARACTERMODEL_s *model, void *animation,
+                           numtx_s *matrix, numtx_s *secondary,
+                           numtx_s *reflection, numtx_s *auxiliary,
+                           GameObject_s *object, u32 flags,
                            void *character_data);
 
 void FUN_007328a0(nuvec_s *position, f32 radius, i32 alpha, u16 pitch, u16 zero,
@@ -4870,8 +4859,8 @@ i32 NewPlayerCharacter(GameObject_s *object, i32 id, i32 old_id, i32 unused) {
 void ResetAICreature(GameObject_s *object_, AISYS_s *system) {
   GameObject_s *object = object_;
   AICREATURE_s *creature;
-  char *path_info;
-  char *row;
+  AIPATHINFO *path_info;
+  AIROW_s *row;
   AIGROUP_s *group;
   NUVEC offset;
   i32 angle;
@@ -4923,17 +4912,17 @@ void ResetAICreature(GameObject_s *object_, AISYS_s *system) {
   offset.y = 0.0f;
   offset.z = -creature->z_spacing * (f32)object->group_row;
   if (object->respawn_count != 0 && object->respawn_locator != NULL) {
-    angle = (*(i32 *)((char *)((char *)object->respawn_locator) + (0x1c)));
+    angle = ((AILOCATOR_s *)object->respawn_locator)->rotation;
     NuVecRotateY(&offset, &offset, angle);
     NuVecAdd(&object->position, &offset,
-             &(*(NUVEC *)((char *)((char *)object->respawn_locator) + (0x10))));
-    path_info = ((char *)object->respawn_locator) + 0x20;
+             &((AILOCATOR_s *)object->respawn_locator)->position);
+    path_info = &((AILOCATOR_s *)object->respawn_locator)->path_info;
     object->respawn_locator = (void *)NULL;
   } else {
     angle = creature->y_rotation;
     NuVecRotateY(&offset, &offset, angle);
     NuVecAdd(&object->position, &offset, &creature->position);
-    path_info = (char *)creature + 0x30;
+    path_info = &creature->path_info;
   }
   object->collision_position = object->position;
   object->v98 = object->collision_position;
@@ -4951,12 +4940,9 @@ void ResetAICreature(GameObject_s *object_, AISYS_s *system) {
   object->movement_facing_angle = object->facing_angle =
       object->movement_angle = (u16)angle;
   NuVecSinCosScale(&object->facing_direction.x, 1.0f, (u16)angle);
-  AISysCharacterSetPath((AIPACKET_s *)&object->u290,
-                        (AIPATH_s *)(*(void **)((char *)(path_info) + (0))));
-  AISysCharacterSetPathCnx(
-      (AIPACKET_s *)&object->u290, &object->position,
-      (AIPATHCNX_s *)(*(void **)((char *)(path_info) + (4))),
-      (*(u8 *)((char *)(path_info) + (8))));
+  AISysCharacterSetPath((AIPACKET_s *)&object->u290, path_info->path);
+  AISysCharacterSetPathCnx((AIPACKET_s *)&object->u290, &object->position,
+                           path_info->connection, path_info->direction);
   object->b257 = 0;
   ((void (*)(AISYS_s *, void *, void *, void *, void *, void *, i32, void *,
              void *))AIScriptProcessorInit)(
@@ -4983,17 +4969,16 @@ void ResetAICreature(GameObject_s *object_, AISYS_s *system) {
   group = object->group;
   if (group != NULL) {
     group->member_is_alive |= (u32)((u64)1 << object->group_member_index);
-    row = ((char *)object->group) + 0x54 + object->group_row * 56;
-    (*(u8 *)((char *)(row) + (0x31))) |=
+    row = &object->group->rows[object->group_row];
+    row->is_alive |=
         (u8)((u64)1 << (object->group_member_index -
                         creature->count_across * object->group_row));
     if (object->group_column == 0) {
-      (*(NUVEC *)((char *)(row) + (0x1c))) = object->position;
-      (*(Unk4283a0PathInfo *)((char *)(row) + (0))) =
-          (*(Unk4283a0PathInfo *)&object->path_info.path);
-      (*(u32 *)((char *)(row) + (0x28))) = object->movement_angle;
-      (*(u32 *)((char *)(row) + (0x34))) &= ~2u;
-      (*(u32 *)((char *)(row) + (0x2c))) = 0;
+      row->position = object->position;
+      row->path_info = object->path_info;
+      row->rotation = object->movement_angle;
+      row->flags &= ~2u;
+      row->next_connection = 0;
     }
   }
   object->last_safe_position = object->position;
@@ -5151,9 +5136,9 @@ i32 InitCreature(GameObject_s *object_, i32 id, i32 parameter) {
 
 // Called through a constant heavy wrapper that must not inline it.
 __declspec(noinline) i32 GameDrawCharacterModel(
-    char *model, void *animation, numtx_s *matrix, numtx_s *secondary,
-    numtx_s *reflection, numtx_s *auxiliary, char *object, u32 flags,
-    void *character_data) {
+    CHARACTERMODEL_s *model, void *animation, numtx_s *matrix,
+    numtx_s *secondary, numtx_s *reflection, numtx_s *auxiliary,
+    GameObject_s *object, u32 flags, void *character_data) {
   numtx_s special_matrix;
   numtx_s scaled_matrix;
   numtx_s scaled_reflection;
@@ -5165,14 +5150,9 @@ __declspec(noinline) i32 GameDrawCharacterModel(
   i32 alpha;
   f32 radius;
   u8 level_alpha;
-  char *config;
+  GAMECHARACTERDATA_s *config;
   drag_bomb = 0;
-  if (object != NULL &&
-      ((*(u8 *)((char *)((*(
-                    char **)((char *)((*(char **)((char *)(object) + (0x54)))) +
-                             (0x24)))) +
-                (0x144))) &
-       8) != 0 &&
+  if (object != NULL && (object->p54->game_character->b144 & 8) != 0 &&
       Cheat_IsOn(&g_unk00936f10[CHEAT_TOWDEATHSTAR]) && g_unk0096323c != -1 &&
       WORLD->lev_objs[g_unk0096323c].active != 0) {
     ResetShadowMapRendering();
@@ -5197,85 +5177,68 @@ __declspec(noinline) i32 GameDrawCharacterModel(
     }
   }
   complex_shadow = 0;
-  if (object != NULL &&
-      ((*(u32 *)((char *)((*(char **)((char *)(object) + (0x54)))) + (4))) &
-       0x10000) != 0) {
-    (*(u8 *)((char *)((*(char **)((char *)(model) + (4)))) + (0x1a0))) = 0;
+  if (object != NULL && (object->p54->model_flags & 0x10000) != 0) {
+    (*(u8 *)((char *)((char *)model->hierarchy) + (0x1a0))) = 0;
     if (reflection != NULL) {
-      ConfigureComplexShadow((GameObject_s *)object);
+      ConfigureComplexShadow(object);
       complex_shadow = 1;
     }
   } else {
-    (*(u8 *)((char *)((*(char **)((char *)(model) + (4)))) + (0x1a0))) = 1;
+    (*(u8 *)((char *)((char *)model->hierarchy) + (0x1a0))) = 1;
   }
   drawcharactermodel_keepmergeaction = g_unk009c5980;
   (*(void **)&MakeLayerList) =
-      ((void *)GCDataList[*(i16 *)((char *)(model) + (0))].make_layer_list);
+      ((void *)GCDataList[model->model_id].make_layer_list);
   if (character_data == NULL && object != NULL) {
-    character_data = (*(void **)((char *)(object) + (0x54)));
+    character_data = ((void *)object->p54);
   }
   result = FUN_0059b990(
-      (CHARACTERMODEL_s *)model, character_data, (ANIMPACKET_s *)animation,
-      matrix, secondary, reflection, NULL, auxiliary, (GameObject_s *)object,
-      flags,
+      model, character_data, (ANIMPACKET_s *)animation, matrix, secondary,
+      reflection, NULL, auxiliary, object, flags,
       (NUHGOBJ_JOINT_OVERRIDE *)(object != NULL && g_unk00961b30 != 0
-                                     ? object + 0x1470
+                                     ? (char *)object + 0x1470
                                      : NULL),
-      object != NULL && g_unk00961b30 != 0
-          ? (*(u8 *)((char *)(object) + (0x15c5)))
-          : 0,
-      Paused, FRAMETIME, &output_matrices, (void *)FUN_00439de0,
-      WORLD->debris_sys);
+      object != NULL && g_unk00961b30 != 0 ? object->b15c5 : 0, Paused,
+      FRAMETIME, &output_matrices, (void *)FUN_00439de0, WORLD->debris_sys);
   if (result == 0) {
-    if (object != NULL && auxiliary != NULL &&
-        (*(i32 *)((char *)(object) + (0x1164))) == 0) {
+    if (object != NULL && auxiliary != NULL && object->i1164 == 0) {
       for (i = 0; i < 20; i++) {
-        if ((*(void **)((char *)(model) + (0x14 + i * 4))) != NULL) {
-          auxiliary[i] = (*(numtx_s *)((char *)(object) + (0xb8)));
-          (*(nuvec_s *)&auxiliary[i].m30) =
-              (*(nuvec_s *)((char *)(object) + (0x80)));
-          auxiliary[i].m31 = auxiliary[i].m31 -
-                             ((*(f32 *)((char *)(object) + (0x1528))) +
-                              (*(f32 *)((char *)(object) + (0x1524)))) *
-                                 (*(f32 *)((char *)(object) + (0xa8))) * 0.5;
+        if (model->points_of_interest[i] != NULL) {
+          auxiliary[i] = object->world;
+          (*(nuvec_s *)&auxiliary[i].m30) = object->collision_position;
+          auxiliary[i].m31 =
+              auxiliary[i].m31 -
+              (object->top1528 + object->bottom1524) * object->scale * 0.5;
         }
       }
     }
-  } else if (object == NULL ||
-             (((*(u32 *)((char *)(object) + (0x1410))) & 0x40000000) == 0 &&
-              ((*(u32 *)((char *)((*(char **)((char *)(object) + (0x54)))) +
-                         (4))) &
-               0x10000) == 0)) {
+  } else if (object == NULL || ((object->flags1410 & 0x40000000) == 0 &&
+                                (object->p54->model_flags & 0x10000) == 0)) {
     if (secondary != NULL && object != NULL) {
       level_alpha = WORLD->current_level->blobshadow_alpha;
-      if (level_alpha > 0 && (*(f32 *)((char *)(object) + (0x1554))) > 0.0f &&
-          (*(f32 *)((char *)(object) + (0x1450))) > 0.0f &&
-          ((*(f32 *)((char *)(object) + (0x220))) == -1.0f ||
-           (LayerTypes[*(i8 *)((char *)(object) + (0x24f))].flags & 1) == 0) &&
+      if (level_alpha > 0 && object->shadow_opacity > 0.0f &&
+          object->surface_normal.y > 0.0f &&
+          (object->water_height == -1.0f ||
+           (LayerTypes[object->ground_layer].flags & 1) == 0) &&
           g_unk00964e54 != 0) {
-        config = (*(char **)((char *)((*(char **)((char *)(object) + (0x54)))) +
-                             (0x24)));
-        if ((*(u8 *)((char *)(config) + (0x1da))) < 0xff) {
-          alpha = (*(u8 *)((char *)(config) + (0x1da)));
+        config = object->p54->game_character;
+        if (config->blobshadow_alpha < 0xff) {
+          alpha = config->blobshadow_alpha;
         } else {
           alpha = level_alpha;
         }
         if (alpha > 0) {
-          if ((*(f32 *)((char *)(config) + (0x120))) < 99.0f) {
-            radius = (*(f32 *)((char *)(config) + (0x120)));
+          if (config->blobshadow_size < 99.0f) {
+            radius = config->blobshadow_size;
           } else {
-            radius =
-                (*(f32 *)((char *)((*(char **)((char *)(object) + (0x54)))) +
-                          (0x30)));
+            radius = object->p54->collision_radius;
           }
           if (radius > 0.0f) {
             radius = FUN_0042e480((struct Unk42e480 *)object) * radius;
-            FUN_007328a0((nuvec_s *)&secondary->m30,
-                         (*(f32 *)((char *)(object) + (0xa8))) * radius,
-                         (i32)(alpha * (*(f32 *)((char *)(object) + (0x1554))) *
-                               (*(f32 *)((char *)(object) + (0x1450)))),
-                         (*(u16 *)((char *)(object) + (0x159e))), 0,
-                         (*(u16 *)((char *)(object) + (0x15a0))));
+            FUN_007328a0((nuvec_s *)&secondary->m30, object->scale * radius,
+                         (i32)(alpha * object->shadow_opacity *
+                               object->surface_normal.y),
+                         object->shadow_pitch, 0, object->shadow_roll);
           }
         }
       }
@@ -5673,8 +5636,8 @@ static void FUN_0042a990(i32 locator, numtx_s *override_matrix,
   } else {
     reflection = 0;
   }
-  GameDrawCharacterModel((char *)(char *)model, (void *)a6, &matrix, 0,
-                         reflection, (numtx_s *)a4, 0, a7, 0);
+  GameDrawCharacterModel(model, (void *)a6, &matrix, 0, reflection,
+                         (numtx_s *)a4, 0, a7, 0);
 }
 
 void FUN_0042aaf0(GameObject_s *obj, i32 a2, i32 locator, numtx_s *a4, i32 a5,
@@ -5745,12 +5708,12 @@ i16 Detonators_GetBombLight(i16 bomb);
 void GizDrawBuildItPiece(GameObject_s *object, i32 draw_reflection);
 i32 Unk_SelectIndex_0040e190(GameObject_s *obj);
 void SelectModeValues(i32 mode, i16 *a, i16 *b);
-void FUN_005aa370(i32 a, i32 b);
+void FUN_005aa370(GameObject_s *obj, GameObject_s *tgt);
 void FUN_006071b0(struct WhipDrawObj *o);
 void FUN_006458d0(GameObject_s *obj);
 void Unk_004fecd0(GameObject_s *obj);
 void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b);
-void Transform_DrawBeam(struct DrawBeamObj *obj, nuvec_s *target);
+void Transform_DrawBeam(GameObject_s *obj, nuvec_s *target);
 void FUN_00425ed0(i32 slot, CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
                   i32 anim, u16 angle, nuvec_s *pos, u32 layers,
                   GameObject_s *obj, nuhspecial_s *special, f32 extra_scale);
@@ -5851,10 +5814,9 @@ static void FUN_0042ad10(void *object) {
     }
     u32 layers = carried->p54->game_character->layer_mask_medium;
     layers = FUN_004269a0(layers, carried);
-    if (GameDrawCharacterModel(((char *)carried->p50), &carried->anim_packet,
-                               &matrix, 0, reflection,
-                               &carried->locator_matrices[0], (char *)carried,
-                               layers, 0) != 0) {
+    if (GameDrawCharacterModel(carried->p50, &carried->anim_packet, &matrix, 0,
+                               reflection, &carried->locator_matrices[0],
+                               carried, layers, 0) != 0) {
       if (carried->hat != 0) {
         i32 locator = carried->p54->game_character->hat_locator;
         if (locator == -1) {
@@ -5905,9 +5867,9 @@ static void FUN_0042ad10(void *object) {
         matrix.m32 = NuCosApprox(obj->movement_angle) * obj->radius * 1.75f +
                      obj->position.z;
       }
-      GameDrawCharacterModel(((char *)rider->p50), &rider->anim_packet, &matrix,
-                             0, 0, 0, 0,
-                             rider->p54->game_character->layer_mask_medium, 0);
+      GameDrawCharacterModel(rider->p50, &rider->anim_packet, &matrix, 0, 0, 0,
+                             0, rider->p54->game_character->layer_mask_medium,
+                             0);
     }
   }
   if ((obj->p54->game_character->flags144 & 0x800) != 0) {
@@ -6087,8 +6049,8 @@ static void FUN_0042ad10(void *object) {
         NuMtxRotateY(&matrix, obj->movement_angle + 0x8000);
         NuMtxTranslate(&matrix, &pos);
         ResetAnimPacket((ANIMPACKET_s *)&packet, 1);
-        GameDrawCharacterModel((char *)(char *)model, &packet, &matrix, 0, 0, 0,
-                               0, GCDataList[model->model_id].layer_mask, 0);
+        GameDrawCharacterModel(model, &packet, &matrix, 0, 0, 0, 0,
+                               GCDataList[model->model_id].layer_mask, 0);
       }
     } else {
       FUN_004251d0(obj->p54->game_character->place_locator, obj, 0xd3, 0xd4,
@@ -6132,7 +6094,7 @@ drawn:
        ((u8)obj->character_context) == 0x6b ||
        ((u8)obj->character_context) == 0x6c) &&
       ((*(u8 *)((char *)((char *)obj->context_object) + (0x1e))) & 4) == 0) {
-    FUN_005aa370((i32)(char *)obj, 0);
+    FUN_005aa370(obj, 0);
     if (g_unk00961974 != -1 && obj->context_animation == g_unk00961974) {
       FUN_004251d0(obj->p54->game_character->grapple_gun_locator, obj, 0xdc, -1,
                    obj->reflection_active, 1);
@@ -6187,10 +6149,10 @@ drawn:
       }
       if (pressed != 0) {
         if (obj->context_phase == 4) {
-          Transform_DrawBeam((struct DrawBeamObj *)obj,
+          Transform_DrawBeam(obj,
                              (nuvec_s *)(((char *)obj->context_object) + 0x40));
         } else if (obj->context_phase == 5) {
-          Transform_DrawBeam((struct DrawBeamObj *)obj,
+          Transform_DrawBeam(obj,
                              (nuvec_s *)(((char *)obj->context_object) + 0x28));
         }
       }
@@ -6348,12 +6310,12 @@ extern "C" void DrawGameObjectsDraw(i32 pass) {
     }
     model = object->p50;
     drawn = GameDrawCharacterModel(
-        (char *)(void *)model, &object->anim_packet, &object->world,
+        model, &object->anim_packet, &object->world,
         (numtx_s *)((object->flags1410 & 0x200000) != 0 ? (char *)object + 0xf8
                                                         : 0),
         (numtx_s *)(object->reflection_active != 0 ? (char *)object + 0x138
                                                    : 0),
-        &object->locator_matrices[0], (char *)object, object->u1584, 0);
+        &object->locator_matrices[0], object, object->u1584, 0);
     object->b254 = drawn;
     ((Unk42cbd0Locators *)&object->b1310)->locators_updated =
         drawcharactermodel_locatorsupdated;
@@ -6716,7 +6678,7 @@ void InitAICreatures(AISYS_s *system_) {
                              object->p54->game_character->run_speed);
       }
       if (group != 0) {
-        AddToAIGroup((AIGROUP_s *)group, (APIOBJECT_s *)object);
+        AddToAIGroup(group, (APIOBJECT_s *)object);
       }
       object->ai_area = (i32)creature->area;
       object->ai_locator = (void *)creature->locator;

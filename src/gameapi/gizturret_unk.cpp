@@ -35,14 +35,6 @@ f32 g_unk00967a20 = 0.2f;
 u16 g_unk00967ad0 = 1024;
 char GizTurret_OutputNameBuf[36] = {0};
 
-typedef struct GIZTURRETSYS_s {
-  GIZTURRET_s *turrets; // 0x00
-  void *pool;           // 0x04
-  u16 count;            // 0x08
-  u16 max;              // 0x0a
-  i8 opponent_cursor;   // 0x0c
-} GIZTURRETSYS_s;
-
 typedef struct GIZTURRETPROGRESS_s {
   u32 active[2];  // 0x00
   u32 visible[2]; // 0x08
@@ -621,17 +613,13 @@ void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {
             numtx_s *reference;
             u16 home_yaw = 0;
             if (turret->anim1c != NULL &&
-                NuSpecialExistsFn((nuhspecial_s *)(turret->anim1c + 4))) {
-              primary_draw =
-                  NuSpecialGetDrawMtx((nuhspecial_s *)(turret->anim1c + 4));
-              primary_base =
-                  NuSpecialGetMtx((nuhspecial_s *)(turret->anim1c + 4));
+                NuSpecialExistsFn(&turret->anim1c->special)) {
+              primary_draw = NuSpecialGetDrawMtx(&turret->anim1c->special);
+              primary_base = NuSpecialGetMtx(&turret->anim1c->special);
               if (turret->anim20 != NULL &&
-                  NuSpecialExistsFn((nuhspecial_s *)(turret->anim20 + 4))) {
-                secondary_base =
-                    NuSpecialGetMtx((nuhspecial_s *)(turret->anim20 + 4));
-                secondary_draw =
-                    NuSpecialGetDrawMtx((nuhspecial_s *)(turret->anim20 + 4));
+                  NuSpecialExistsFn(&turret->anim20->special)) {
+                secondary_base = NuSpecialGetMtx(&turret->anim20->special);
+                secondary_draw = NuSpecialGetDrawMtx(&turret->anim20->special);
                 reference = secondary_base;
               } else {
                 secondary_base = NULL;
@@ -721,10 +709,8 @@ void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {
                   desired_yaw = turret->i70;
                 } else if ((turret->flags108 & 0xc0) == 0xc0) {
                   if (!((turret->flags108 & 0x100) && turret->anim1c != NULL &&
-                        NuSpecialExistsFn(
-                            (nuhspecial_s *)(turret->anim1c + 4)) &&
-                        !NuSpecialGetOnScreenFn(
-                            (nuhspecial_s *)(turret->anim1c + 4)))) {
+                        NuSpecialExistsFn(&turret->anim1c->special) &&
+                        !NuSpecialGetOnScreenFn(&turret->anim1c->special))) {
                     if (turret->fire_cooldown == 0.0f) {
                       turret->fire_cooldown =
                           (NuRandFloat() + 0.5f) * turret->ffc;
@@ -818,10 +804,8 @@ void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {
                     }
                     if (!((turret->flags108 & 0x100) &&
                           turret->anim1c != NULL &&
-                          NuSpecialExistsFn(
-                              (nuhspecial_s *)(turret->anim1c + 4)) &&
-                          !NuSpecialGetOnScreenFn(
-                              (nuhspecial_s *)(turret->anim1c + 4)))) {
+                          NuSpecialExistsFn(&turret->anim1c->special) &&
+                          !NuSpecialGetOnScreenFn(&turret->anim1c->special))) {
                       if (distance < turret->ff0 * turret->ff0 &&
                           turret->fire_cooldown == 0.0f) {
                         turret->fire_cooldown =
@@ -833,7 +817,7 @@ void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {
                 }
               }
               if (!(turret->anim1c != NULL &&
-                    NuSpecialExistsFn((nuhspecial_s *)(turret->anim1c + 4)))) {
+                    NuSpecialExistsFn(&turret->anim1c->special))) {
                 desired_yaw = NuAngAdd(desired_yaw, turret->s128);
               }
               if (turret->flags108 & 0x400) {
@@ -846,7 +830,7 @@ void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {
               }
             }
             if (turret->anim1c != NULL &&
-                NuSpecialExistsFn((nuhspecial_s *)(turret->anim1c + 4))) {
+                NuSpecialExistsFn(&turret->anim1c->special)) {
               if (secondary_base != NULL) {
                 *secondary_draw = *secondary_base;
                 if (turret->yaw != 0) {
@@ -867,10 +851,10 @@ void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {
               }
             }
             if (turret->anim1c != NULL) {
-              NuSpecialUpdate((nuhspecial_s *)(turret->anim1c + 4));
+              NuSpecialUpdate(&turret->anim1c->special);
             }
             if (turret->anim20 != NULL) {
-              NuSpecialUpdate((nuhspecial_s *)(turret->anim20 + 4));
+              NuSpecialUpdate(&turret->anim20->special);
             }
             if (turret->sfx126 != -1) {
               nuvec_s *position = (nuvec_s *)&reference->m30;
@@ -1419,8 +1403,8 @@ i32 GizTurrets_Hit(WORLDINFO_s *world, GIZTURRET_s *turret,
       }
     }
     if (t->s124 != -1) {
-      GizmoBlowUpTypeBlowUp(
-          world, t->s124, NuSpecialGetDrawPos((nuhspecial_s *)(t->anim1c + 4)));
+      GizmoBlowUpTypeBlowUp(world, t->s124,
+                            NuSpecialGetDrawPos(&t->anim1c->special));
     }
     centre = t->position;
     GameAnimSet_GetCentreAndRadius((GAMEANIMSET_s *)t->parts, &centre, NULL, 0,
@@ -1563,7 +1547,7 @@ GIZMO *GizTurrets_GetBestBoltTarget(TurretTargetSet *set, f32 *output_distance,
           turret->anim1c == 0 || (turret->flags108 & 0x280000)) {
         continue;
       }
-      position = NuSpecialGetDrawPos((nuhspecial_s *)(turret->anim1c + 4));
+      position = NuSpecialGetDrawPos(&turret->anim1c->special);
       if (position == 0) {
         continue;
       }
@@ -1661,9 +1645,8 @@ i32 GizTurrets_BoltHit(void *world, GIZTURRETSYS_s *system,
           turret->anim1c == 0 || turret->b9) {
         continue;
       }
-      turret_radius =
-          NuSpecialGetOriginRadius((nuhspecial_s *)(turret->anim1c + 4));
-      centre = NuSpecialGetDrawPos((nuhspecial_s *)(turret->anim1c + 4));
+      turret_radius = NuSpecialGetOriginRadius(&turret->anim1c->special);
+      centre = NuSpecialGetDrawPos(&turret->anim1c->special);
       if (maximum->x < centre->x - turret_radius) {
         continue;
       }

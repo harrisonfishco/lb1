@@ -146,8 +146,8 @@ extern i16 id_RIDDLER_GOON_GUN;
 extern i32 g_unk009ca814;
 struct LEVELDATA_s;
 extern LEVELDATA_s *g_unk009ca870;
-struct GravityLevel;
-extern GravityLevel *g_unk009ca878;
+struct LEVELDATA_s;
+extern LEVELDATA_s *g_unk009ca878;
 
 // NuFabs through an f32 result, as in saga-pc's batarang.cpp: 12 B more frame.
 static __forceinline f32 Unk_Fabs_0040d7a0(f32 f) {
@@ -844,7 +844,7 @@ void Unk_0040f480(WORLDINFO_s *sys_, Unk40f480Obj *obj) {
         } else {
           u32 fl = e->flags;
           if (!(fl & 1) && (fl & 0x800000) && (fl & 0x4000)) {
-            if ((fl & 0x8000) && (*(char *)&e->draw_flags & 1)) {
+            if ((fl & 0x8000) && (e->draw_flags & 1)) {
               u32 u = obj->mask[i + 0x10];
               f32 v = (f32)u;
               if (v < best) {
@@ -1122,7 +1122,7 @@ void FUN_0040fc20(GameObject_s *o_) {
             (Cheat_IsOn(&g_unk00936f10[CHEAT_MOREBATARANGTARGETS]) &&
              o->batarang->count < 10)) {
           if (FUN_0040d7a0(WORLD, o, 0) && (o->flags1fc & 0x80)) {
-            NewBuzzFrames((nupad_s *)((void *)o->p112c->bound_pad), 1, 0);
+            NewBuzzFrames((nupad_s *)o->p112c->bound_pad, 1, 0);
             GameAudio_PlaySfx(((u8)o->b24c) == 1 ? 0x7b : 0x7a,
                               &o->collision_position, 0, 0);
           }
@@ -1363,8 +1363,8 @@ extern i16 id_PENGUIN;
 extern i16 id_POISONBATTRAP;
 struct LEVELDATA_s;
 extern LEVELDATA_s *g_unk009ca7cc;
-struct GravityLevel;
-extern GravityLevel *g_unk009ca80c;
+struct LEVELDATA_s;
+extern LEVELDATA_s *g_unk009ca80c;
 extern i32 g_unk00ac7460;
 extern f32 Unk009612e4;
 extern u32 g_unk0095f72c;

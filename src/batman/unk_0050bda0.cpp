@@ -92,7 +92,7 @@ i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 struct nuhspecial_s;
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
-char *FUN_005cab70(WORLDINFO_s *obj, const char *name);
+struct GIZBUILDIT_s *FUN_005cab70(WORLDINFO_s *obj, const char *name);
 struct GIZMO_s;
 struct GIZMOSYS_s;
 GIZMO_s *GizmoFindByName(GIZMOSYS_s *sys, i32 type, char *name);
@@ -105,8 +105,8 @@ extern GIZAIMESSAGE_s *g_unk009ca264[8];
 struct GIZAIMESSAGESYS_s;
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
 extern void *g_9cf3ec[3];
-struct HubSpecialView;
-extern HubSpecialView *g_unk009c9fc0[12];
+struct GIZBUILDIT_s;
+extern struct GIZBUILDIT_s *g_unk009c9fc0[12];
 struct Unk504850Giz;
 struct Unk504850Giz;
 extern i32 netclient;
@@ -194,10 +194,9 @@ void SlumsB_Init(WORLDINFO_s *world_) {
                 "discorm_wall_on", 1);
   NuSpecialFind(world->current_gscn, (nuhspecial_s *)&g_9cef40,
                 "discorm_wall_off", 1);
-  (*(void **)&g_unk009c9fc0[0]) =
-      (void *)FUN_005cab70(world, "build_discoball");
-  (*(void **)&g_unk009c9fc0[1]) = (void *)FUN_005cab70(world, "build_column1");
-  (*(void **)&g_unk009c9fc0[2]) = (void *)FUN_005cab70(world, "build_column2");
+  g_unk009c9fc0[0] = FUN_005cab70(world, "build_discoball");
+  g_unk009c9fc0[1] = FUN_005cab70(world, "build_column1");
+  g_unk009c9fc0[2] = FUN_005cab70(world, "build_column2");
   i32 i;
   for (i = 0; i < 3; i++) {
     sprintf(buf, "disco_on_spin%d", i + 3);
@@ -381,8 +380,8 @@ extern f32 FRAMETIME;
 extern GameObject_s *Player[8];
 extern GameObject_s *player;
 extern GameObject_s *player2;
-struct Byte71View;
-int IsByte71Two(Byte71View *p);
+struct GIZBUILDIT_s;
+int IsByte71Two(struct GIZBUILDIT_s *p);
 nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 
 void FUN_0050cc30(WORLDINFO_s *world_) {
@@ -487,9 +486,8 @@ void FUN_0050cc30(WORLDINFO_s *world_) {
     }
     break;
   case 0:
-    if (IsByte71Two((Byte71View *)(*(void **)&g_unk009c9fc0[0])) &&
-        IsByte71Two((Byte71View *)(*(void **)&g_unk009c9fc0[1])) &&
-        IsByte71Two((Byte71View *)(*(void **)&g_unk009c9fc0[2]))) {
+    if (IsByte71Two(g_unk009c9fc0[0]) && IsByte71Two(g_unk009c9fc0[1]) &&
+        IsByte71Two(g_unk009c9fc0[2])) {
       if ((world_->aisys->player_1 != 0 &&
            (g_disco.area != 0 &&
             ((1i64 << ((AIAREA_s *)g_disco.area - world_->aisys->areas)) &

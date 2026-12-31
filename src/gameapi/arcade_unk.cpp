@@ -259,10 +259,6 @@ void Arcade_PlayerKilled(i32 player_index, i32 extra) {
   }
 }
 
-struct ArcPlayerB88 {
-  u32 count;
-  f32 f4;
-};
 extern HubArcadeMode HubArcadeModes[7];
 
 extern i32 g_unk00aca448[2];
@@ -298,7 +294,7 @@ void Arcade_AIKilled(i32 p) {
 
 void FUN_00648850(i32 player_index, u32 *score, u32 previous_score) {
   GameObject_s *object;
-  ArcPlayerB88 *packet;
+  COINPACKET_s *packet;
   i32 other;
   if ((player_index != 0 && player_index != 1) ||
       (HubArcadeModes[HubArcadeEntries[1].index].flags & 4) == 0) {
@@ -309,8 +305,8 @@ void FUN_00648850(i32 player_index, u32 *score, u32 previous_score) {
     if (object == NULL || object->coin_packet == NULL) {
       return;
     }
-    packet = (ArcPlayerB88 *)object->coin_packet;
-    if (packet->count < HubArcadeModes[HubArcadeEntries[1].index].target) {
+    packet = object->coin_packet;
+    if (packet->coins < HubArcadeModes[HubArcadeEntries[1].index].target) {
       return;
     }
     Arcade_AwardPoint(player_index, 0, 0);

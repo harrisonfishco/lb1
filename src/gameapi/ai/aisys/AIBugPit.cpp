@@ -32,6 +32,7 @@ static void AIDebugUnk006a10c0(...) {}
 #include "../../../nu2api/numath/nutrig.h"
 #include "../../../nu2api/numath/nutrig_unk.h"
 #include "../../apichar_unk.h"
+#include "../../characterdata_unk.h"
 #include "../../emptystring_unk.h"
 #include "../../gameapi_types.h"
 #include "../../gameobject_unk.h"
@@ -1183,7 +1184,7 @@ static i32 ConditionsParseLineRunTime(AISYS_s *sys, AIPACKET_s *packet,
                                       i32 index) {
   AISCRIPTPROCESS_s *src = process;
   char *name = args[0];
-  AICONDITIONENTRY_s *cond = (AICONDITIONENTRY_s *)AIConditionFind(name);
+  AICONDITIONENTRY_s *cond = AIConditionFind(name);
   Unk6b2800Rec rec;
   if (cond != 0) {
     memset(&rec, 0, sizeof(rec));
@@ -1410,8 +1411,7 @@ void xActions(struct nufpar_s *parser) {
         }
       } else {
         char params[24][128];
-        AIACTIONENTRY_s *definition =
-            (AIACTIONENTRY_s *)AIActionFind(parser->word_buf);
+        AIACTIONENTRY_s *definition = AIActionFind(parser->word_buf);
         if (definition != 0) {
           i32 param_count;
           i32 i;
@@ -2127,7 +2127,7 @@ static void AIScriptLoadBody(VARIPTR *buff, NUFPAR *parser, VARIPTR *endbuff,
   aiscript_const_curr = 0;
   NuFParPushCom(parser, g_unk0099dce0);
   if (NuFParGetLine(parser) != 0) {
-    cur = (nulisthdr_s *)((char *)script + 0x44);
+    cur = &script->ref_scripts;
     do {
       NuFParGetWord(parser);
       g_unk00ad4508 = cur;
@@ -4613,38 +4613,32 @@ void *Condition_InTriggerAreaInit(AISYS_s *sys, char *arg, AISCRIPT_s *script) {
 }
 AIPATHNODE_s *AIPathFindNode(AISYS_s *system, AIPATH_s *path, char *name);
 
-struct AIPathSysInit_s {
-  u8 path_count; // 0x00
-  u8 pad1[8 - 1];
-  void *active_path; // 0x08
-};
-
 void *Condition_InLevelNodeInit(AISYS_s *sys, char *arg, AISCRIPT_s *script) {
   // 0x21c: the path system.
-  AIPathSysInit_s *path_sys;
-  if (sys != NULL && (path_sys = (AIPathSysInit_s *)sys->path_sys) != NULL &&
+  AIPATHSYS_s *path_sys;
+  if (sys != NULL && (path_sys = sys->path_sys) != NULL &&
       path_sys->path_count != 0)
-    return AIPathFindNode(sys, (AIPATH_s *)path_sys->active_path, arg);
+    return AIPathFindNode(sys, path_sys->active_path, arg);
   return NULL;
 }
 
 void *Condition_PlayerInLevelNodeInit(AISYS_s *sys, char *arg,
                                       AISCRIPT_s *script) {
   // 0x21c: the path system.
-  AIPathSysInit_s *path_sys;
-  if (sys != NULL && (path_sys = (AIPathSysInit_s *)sys->path_sys) != NULL &&
+  AIPATHSYS_s *path_sys;
+  if (sys != NULL && (path_sys = sys->path_sys) != NULL &&
       path_sys->path_count != 0)
-    return AIPathFindNode(sys, (AIPATH_s *)path_sys->active_path, arg);
+    return AIPathFindNode(sys, path_sys->active_path, arg);
   return NULL;
 }
 
 void *Condition_LevelNodeRangeInit(AISYS_s *sys, char *arg,
                                    AISCRIPT_s *script) {
   // 0x21c: the path system.
-  AIPathSysInit_s *path_sys;
-  if (sys != NULL && (path_sys = (AIPathSysInit_s *)sys->path_sys) != NULL &&
+  AIPATHSYS_s *path_sys;
+  if (sys != NULL && (path_sys = sys->path_sys) != NULL &&
       path_sys->path_count != 0)
-    return AIPathFindNode(sys, (AIPATH_s *)path_sys->active_path, arg);
+    return AIPathFindNode(sys, path_sys->active_path, arg);
   return NULL;
 }
 
@@ -4710,16 +4704,11 @@ i32 Action_FaceLocator(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
   return 1;
 }
 
-struct GTLCharacterData_s {
-  u8 pad0[0xc];
-  char *name; // 0x0c
-};
-
 // Action_GoToLocator's view of the object behind packet->pd0 / pe4.
 struct GTLOwner_s {
   void *objptr; // 0x00
   u8 pad4[0x54 - 4];
-  GTLCharacterData_s *character_data; // 0x54
+  CHARACTERDATA *character_data; // 0x54
   u8 pad58[0x5c - 0x58];
   nuvec_s position; // 0x5c
   u8 pad68[0x22c - 0x68];
@@ -4770,8 +4759,7 @@ i32 Action_SetLocator(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
     if (indexed != 0 && packet->owner->locator_name_index != -1) {
       sprintf(buffer, "%s_%d", name, packet->owner->locator_name_index);
     } else if (personal != 0 && packet->owner->character != NULL) {
-      sprintf(buffer, "%s_%s", name,
-              ((GTLCharacterData_s *)packet->owner->character)->name);
+      sprintf(buffer, "%s_%s", name, packet->owner->character->file);
     } else if (random_count != 0) {
       sprintf(buffer, "%s_%d", name, NuRand(NULL) % random_count);
     } else {
@@ -5554,22 +5542,22 @@ void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, i32 size) {
 
 i32 AISysSetLevelPath(AISYS_s *sys, const char *name) {
   AISYS_s *obj = sys;
-  char *found;
+  AIPATH_s *found;
   i32 i;
   if (obj != NULL && obj->path_sys != NULL) {
     if (name != NULL) {
       for (i = 0; i < obj->path_sys->path_count; i++) {
         if (NuStrICmp(((char **)obj->path_sys->paths)[i], name) == 0) {
-          found = ((char **)obj->path_sys->paths)[i];
+          found = (AIPATH_s *)((char **)obj->path_sys->paths)[i];
           goto check;
         }
       }
       return 0;
     }
-    found = ((char **)obj->path_sys->paths)[0];
+    found = (AIPATH_s *)((char **)obj->path_sys->paths)[0];
   check:
-    if (found != NULL && found != (char *)obj->path_sys->active_path) {
-      obj->path_sys->active_path = (AIPATH_s *)found;
+    if (found != NULL && found != obj->path_sys->active_path) {
+      obj->path_sys->active_path = found;
       return 1;
     }
   }
@@ -7294,10 +7282,10 @@ void *AISysLoadEx(void *buffer, void *buffer_end, int storage_size,
                           load_directory);
 }
 
-void *AISysLoad(void *buffer, void *buffer_end, int storage_size, void *scene,
-                char *directory, char *name, char *parameter) {
-  return AISysLoadEx(buffer, buffer_end, storage_size, (nugscn_s *)scene,
-                     directory, name, parameter, directory);
+void *AISysLoad(void *buffer, void *buffer_end, int storage_size,
+                nugscn_s *scene, char *directory, char *name, char *parameter) {
+  return AISysLoadEx(buffer, buffer_end, storage_size, scene, directory, name,
+                     parameter, directory);
 }
 
 // The drawing itself is an empty function in this build.
@@ -8077,11 +8065,6 @@ i32 Action_RetreatFromNearestOpponent(AISYS_s *sys,
   return 0;
 }
 
-struct GTNPATHCNX_s {
-  u8 pad0[0x10];
-  u8 node_indices[2]; // 0x10
-};
-
 // processor +0x84
 
 i32 Action_GoToNode(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
@@ -8117,7 +8100,7 @@ i32 Action_GoToNode(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
         node_index = node - path->nodes;
         processor->path_info.path = path;
         processor->path_info.connection =
-            (AIPATHCNX_s *)((GTNPATHCNX_s **)node->connections)[0];
+            ((AIPATHCNX_s **)node->connections)[0];
         if (processor->path_info.connection->node_indices[0] == node_index) {
           processor->path_info.distance = 0.0f;
         } else {
@@ -8177,7 +8160,7 @@ i32 Action_GoToNodeRandom(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
         node_index = node - path->nodes;
         processor->path_info.path = path;
         processor->path_info.connection =
-            (AIPATHCNX_s *)((GTNPATHCNX_s **)node->connections)[0];
+            ((AIPATHCNX_s **)node->connections)[0];
         if (processor->path_info.connection->node_indices[0] == node_index) {
           processor->path_info.distance = 0.0f;
         } else {
@@ -8361,7 +8344,7 @@ i32 Action_GoToLocator(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
             } else if (use_personal_name != 0 &&
                        packet->owner->character != NULL) {
               sprintf(locator_name, "%s_%s", params[index],
-                      ((GTLCharacterData_s *)packet->owner->character)->name);
+                      packet->owner->character->file);
             } else if (random_locator_count != 0) {
               sprintf(locator_name, "%s_%d", params[index],
                       NuRand(NULL) % random_locator_count);
@@ -8596,8 +8579,7 @@ i32 Action_MoveAwayFromNode(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
       return 1;
     i32 node_index = node - packet->path_info.path->nodes;
     AISysCharacterSetPath(packet, packet->path_info.path);
-    processor->path_info.connection =
-        (AIPATHCNX_s *)((GTNPATHCNX_s **)node->connections)[0];
+    processor->path_info.connection = ((AIPATHCNX_s **)node->connections)[0];
     if (processor->path_info.connection->node_indices[0] == node_index)
       processor->path_info.distance = 0.0f;
     else
@@ -10410,9 +10392,9 @@ void AISysProcessCharacter(AISYS_s *system, APIOBJECT_s *object,
   if ((((u8 *)&packet->flags)[2] & 1) == 0) {
     AISTATE_s *saved_state = primary->process.state;
     AISTATE_s *initial_state =
-        (AISTATE_s *)(primary->process.script == NULL
-                          ? NULL
-                          : AIStateFind("Initialise", primary->process.script));
+        (primary->process.script == NULL
+             ? NULL
+             : AIStateFind("Initialise", primary->process.script));
     if (initial_state != NULL) {
       FUN_006b9720((BugPitScriptOwner *)primary, (char *)(void *)initial_state);
       AIScriptProcess(system, (GameObject_s *)object, packet, &primary->process,

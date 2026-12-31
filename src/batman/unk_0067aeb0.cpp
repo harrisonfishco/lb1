@@ -6,6 +6,7 @@
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvecclass_unk.h"
 #include "batman_types.h"
 #include <stddef.h>
 #include <stdio.h>

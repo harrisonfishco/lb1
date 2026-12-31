@@ -152,9 +152,9 @@ i32 GizmoFileReadGameAnimSet(GAMEANIMSET *set, char *world,
       success = 0;
     }
     object = (GAMEANIMOBJ *)FUN_00605570(
-        (GAMEANIMSET_s *)set, (nugscn_s *)(*(void **)(world + 0x140)), name,
-        start_frame, end_frame, 0, (GIZMOSYS_s *)(*(void **)(world + 0x2b0c)),
-        prefix, suffix, 0);
+        set, (nugscn_s *)(*(void **)(world + 0x140)), name, start_frame,
+        end_frame, 0, (GIZMOSYS_s *)(*(void **)(world + 0x2b0c)), prefix,
+        suffix, 0);
     if (!object) {
       memset(&missing, 0, sizeof(missing));
       object = &missing;

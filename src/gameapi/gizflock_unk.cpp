@@ -1317,7 +1317,7 @@ void FUN_00667c60(void *world, GIZFLOCK *f) {
               goto pull;
             }
             if (flock->flags & 0x40) {
-              pos = *(nuvec_s *)flock->spline.spline->pts;
+              pos = *flock->spline.spline->pts;
               creature->frac = 0.0f;
               segment = 0;
             } else {
@@ -1699,9 +1699,10 @@ void UpdateMiniAnimPacket(CHARACTERMODEL_s *model_,
 void AnimPacket_MiniToFull(MINIANIMPACKET_s *mini_packet, ANIMPACKET_s *packet);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 i32 SetRndrBlock(Blk8 *src, i32 value);
-i32 GameDrawCharacterModel(char *model, void *animation, numtx_s *matrix,
-                           numtx_s *secondary, numtx_s *reflection,
-                           numtx_s *auxiliary, char *object, u32 flags,
+i32 GameDrawCharacterModel(CHARACTERMODEL_s *model, void *animation,
+                           numtx_s *matrix, numtx_s *secondary,
+                           numtx_s *reflection, numtx_s *auxiliary,
+                           GameObject_s *object, u32 flags,
                            void *character_data);
 
 extern GameObject_s *Player[8];
@@ -2276,9 +2277,7 @@ static void FUN_0066ad60(GIZFLOCK *f) {
         mtx.m31 = c->pos.y;
         mtx.m32 = c->pos.z;
         GameDrawCharacterModel(
-            (char *)&apicharsys
-                ->models[apicharsys->playermodelids[(i16)f->char_id]]
-                .model_id,
+            &apicharsys->models[apicharsys->playermodelids[(i16)f->char_id]],
             &full, &mtx, 0, 0, 0, 0,
             apicharsys->char_data[(i16)f->char_id]
                 .game_character->layer_mask_low,
@@ -2690,7 +2689,7 @@ i32 GizFlock_Load(void *world_ptr, void *sys_ptr) {
         }
       }
       flock->creature_count = EdFileReadShort();
-      *(u32 *)((u8 *)flock + 0x18) = EdFileReadUnsignedInt();
+      flock->flags = EdFileReadUnsignedInt();
       EdFileReadNuVec(&flock->position);
       flock->turn_rate = EdFileReadFloat();
       flock->turn_max = EdFileReadFloat();

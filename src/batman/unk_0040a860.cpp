@@ -3,6 +3,7 @@
 
 #include "unk_0040a860.h"
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gameanim_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/gameobject1144_unk.h"
@@ -668,27 +669,19 @@ struct Unk40c450Obj {
   u16 id;
 };
 extern GameObject_s *Player[8];
-struct Unk40c450Ent {
-  char pad0[0x63];
-  u8 b0 : 1;
-  u8 b1 : 1;
-  u8 b2 : 1;
-  nuvec_s pos;
-  char pad70[0x7c - 0x70];
-};
 
 i32 FUN_0040c450(Unk40c450Obj *o) {
   WORLDINFO_s *w = WorldInfo_CurrentlyActive();
   if (o->id == 0x1a3 && w->attracto_count != 0) {
-    Unk40c450Ent *e = (Unk40c450Ent *)w->attractos;
+    ATTRACTO_s *e = w->attractos;
     i32 i;
     for (i = 0; i < w->attracto_count; i++, e++) {
-      if (e->b0 && e->b1 && !e->b2) {
+      if (e->active && e->visible && !e->filled) {
         for (i = 0; i < 8; i++) {
           GameObject_s *p = Player[i];
           if (p != 0 && (p->b1fc & 0x80) && p->s15ac != 0 && p->p1144 != 0 &&
               (p->p1144->b14 & 0x80)) {
-            if (NuVecDistSqr(&p->collision_position, &e->pos, 0) <
+            if (NuVecDistSqr(&p->collision_position, &e->active_position, 0) <
                 0.4f * 0.4f) {
               return 1;
             }
@@ -699,18 +692,6 @@ i32 FUN_0040c450(Unk40c450Obj *o) {
   }
   return 0;
 }
-
-struct Unk40c550Mtx3 {
-  numtx_s from; // 0x00
-  numtx_s to;   // 0x40
-  numtx_s out;  // 0x80
-};
-struct Unk40c550Entry {
-  u32 f0;
-  u32 special; // 0x04, embedded special object
-  char pad8[0x24 - 0x8];
-  Unk40c550Mtx3 *mtx; // 0x24
-};
 
 void NuQuatSlerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t);
 void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
@@ -724,10 +705,10 @@ void FUN_0040c550(GIZBUILDIT_s *obj) {
     f32 len;
     f32 ratio;
     ATTRACTO *nearest;
-    Unk40c550Mtx3 *m;
+    BuildItAnimData *m;
     f32 best;
     nuvec_s a;
-    Unk40c550Entry *entry;
+    GAMEANIMOBJ_s *entry;
     nuvec_s top;
     nuvec_s b;
     nuvec_s d;
@@ -740,8 +721,8 @@ void FUN_0040c550(GIZBUILDIT_s *obj) {
     nuvec_s *p;
     NuMtxSetIdentity(&mtx);
     ratio = 1.0f - obj->step_timer / obj->step_duration;
-    entry = ((Unk40c550Entry **)obj->p14)[obj->built_object_count];
-    m = entry->mtx;
+    entry = obj->objects[obj->built_object_count];
+    m = (BuildItAnimData *)entry->object_data;
     nearest = NULL;
     best = 1e9f;
     ATTRACTO *attracto = world->attractos;
@@ -757,21 +738,21 @@ void FUN_0040c550(GIZBUILDIT_s *obj) {
       Attracto_GetPos_Top(nearest, &top);
       a = top;
       if (ratio > 0.0f) {
-        m1 = m->from;
+        m1 = m->start_mtx;
         m1.m30 = m1.m31 = m1.m32 = 0.0f;
-        m2 = m->to;
+        m2 = m->end_mtx;
         m2.m30 = m2.m31 = m2.m32 = 0.0f;
         NuMtxToQuat(&m1, &q1);
         NuMtxToQuat(&m2, &q2);
         NuQuatSlerp(&q3, &q1, &q2, ratio);
         NuQuatToMtx(&q3, &mtx);
-        b = *(nuvec_s *)&m->to.m30;
+        b = *(nuvec_s *)&m->end_mtx.m30;
         p->x = a.x + (b.x - a.x) * ratio;
         p->y = a.y + (b.y - a.y) * ratio;
         p->z = a.z + (b.z - a.z) * ratio;
       }
-      if (obj->p18) {
-        m->out = mtx;
+      if (obj->parent) {
+        m->draw_mtx = mtx;
         return;
       }
       if (ratio > 0.0f) {

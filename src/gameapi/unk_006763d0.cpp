@@ -20,6 +20,7 @@
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
 #include "gameobject_unk.h"
+#include "gamepads_unk.h"
 #include "gizmo_unk.h"
 #include "timer_unk.h"
 #include <stddef.h>
@@ -450,52 +451,39 @@ struct Unk676fc0Part {
 
 // Steps the puzzle `obj` is using (its part at +0x9bc): moves the cursor with
 // the pad, then slides the picked piece / plays the solve animation.
-static void FUN_00676a00(char *obj, Unk676fc0Part *part) {
+static void FUN_00676a00(GameObject_s *obj, Unk676fc0Part *part) {
   nuvec_s delta = v000;
   i32 left, right, up, down;
   if (obj != NULL && part != NULL) {
     if (part->b0) {
-      NuVecSub((NUVEC *)&delta, (NUVEC *)&part->target, (NUVEC *)&part->pos);
+      NuVecSub(&delta, &part->target, &part->pos);
       f32 radius = NuVecMagXZ(&delta);
-      AIAntinodeCreateSingleFrame((NUVEC *)&part->pos, radius);
+      AIAntinodeCreateSingleFrame(&part->pos, radius);
     }
     // Exact, but this spelling is a guess: a release assert that compiles to
     // __assume gives the first pad read its own address value, so that it does
     // not share its load with the later reads. A null pad would crash here.
-    char *&pad = (*(char **)((char *)(obj) + (0x112c)));
+    GAMEPAD_s *&pad = obj->p112c;
     __assume(pad != 0);
-    left =
-        (((*(u32 *)((char *)(pad) + (0x10))) & g_unk0095f748) ||
-         ((*(u32 *)((char *)((*(char **)((char *)(obj) + (0x112c)))) + (8))) &
-          g_unk0095f748))
-            ? 1
-            : 0;
-    right =
-        ((((*(u32 *)((char *)((*(char **)((char *)(obj) + (0x112c)))) +
-                     (0x10))) &
-           g_unk0095f74c) ||
-          ((*(u32 *)((char *)((*(char **)((char *)(obj) + (0x112c)))) + (8))) &
-           g_unk0095f74c))
-             ? 1
-             : 0);
+    left = ((pad->left_pressed & g_unk0095f748) ||
+            (obj->p112c->buttons_pressed & g_unk0095f748))
+               ? 1
+               : 0;
+    right = (((obj->p112c->left_pressed & g_unk0095f74c) ||
+              (obj->p112c->buttons_pressed & g_unk0095f74c))
+                 ? 1
+                 : 0);
     if (left && right) {
       left = right = 0;
     }
-    up = ((((*(u32 *)((char *)((*(char **)((char *)(obj) + (0x112c)))) +
-                      (0x10))) &
-            g_unk0095f740) ||
-           ((*(u32 *)((char *)((*(char **)((char *)(obj) + (0x112c)))) + (8))) &
-            g_unk0095f740))
+    up = (((obj->p112c->left_pressed & g_unk0095f740) ||
+           (obj->p112c->buttons_pressed & g_unk0095f740))
               ? 1
               : 0);
-    down =
-        ((((*(u32 *)((char *)((*(char **)((char *)(obj) + (0x112c)))) +
-                     (0x10))) &
-           g_unk0095f744) ||
-          ((*(u32 *)((char *)((*(char **)((char *)(obj) + (0x112c)))) + (8))) &
-           g_unk0095f744))
-             ? 1
-             : 0);
+    down = (((obj->p112c->left_pressed & g_unk0095f744) ||
+             (obj->p112c->buttons_pressed & g_unk0095f744))
+                ? 1
+                : 0);
     if (up && down) {
       up = down = 0;
     }
@@ -672,7 +660,7 @@ static void FUN_00676a00(char *obj, Unk676fc0Part *part) {
 // matches g_unk00960564 is the one currently at it), steps its pieces and
 // lets go again.
 void FUN_00676fc0(GameObject_s *obj_, i32 hold) {
-  char *obj = (char *)obj_;
+  GameObject_s *obj = obj_;
   nuvec_s vec = v000;
   WORLDINFO_s *world;
   u32 a;
@@ -682,35 +670,29 @@ void FUN_00676fc0(GameObject_s *obj_, i32 hold) {
   if (obj == NULL || world == NULL || g_unk00960564 == -1) {
     return;
   }
-  b = (*(u32 *)((char *)((*(char **)((char *)(obj) + (0x112c)))) + (8))) &
-      g_unk0095f72c;
-  a = (*(u32 *)((char *)((*(char **)((char *)(obj) + (0x112c)))) + (8))) &
-      g_unk0095f728;
-  had = ((*(u32 *)((char *)(obj) + (0x1418))) >> 0x14) & 1;
-  (*(u32 *)((char *)(obj) + (0x1418))) &= 0xffefffff;
-  if ((*(i8 *)((char *)(obj) + (0x9db))) == g_unk00960564) {
+  b = obj->p112c->buttons_pressed & g_unk0095f72c;
+  a = obj->p112c->buttons_pressed & g_unk0095f728;
+  had = (obj->flags1418 >> 0x14) & 1;
+  obj->flags1418 &= 0xffefffff;
+  if (obj->character_context == g_unk00960564) {
     Unk676fc0Part *part;
-    if ((PlayerItems_GetAllCarriedItemFlags((GameObject_s *)obj) & 0x100000) !=
-        0) {
+    if ((PlayerItems_GetAllCarriedItemFlags(obj) & 0x100000) != 0) {
       i32 slot;
-      if (Unk_005f40d0((GameObject_s *)obj, 0x100000, 0, 1, 0) == NULL) {
-        (*(u8 *)((char *)(obj) + (0x9db))) = 0xff;
+      if (Unk_005f40d0(obj, 0x100000, 0, 1, 0) == NULL) {
+        *(u8 *)&obj->character_context = 0xff;
         GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
         return;
       }
-      slot = (*(i16 *)((char *)(obj) + (0x9d0)));
-      if ((*(i32 *)((char *)((*(char **)((char *)((*(char **)((char *)(obj) +
-                                                              (0x50)))) +
-                                         (0xc)))) +
-                    (slot * 4))) != 0 &&
-          AnimPlaying((ANIMPACKET_s *)(obj + 8), slot, 1, 0) == NULL) {
+      slot = obj->context_animation;
+      if ((*(i32 *)((char *)((char *)obj->p50->animations) + (slot * 4))) !=
+              0 &&
+          AnimPlaying((ANIMPACKET_s *)&obj->anim_time, slot, 1, 0) == NULL) {
         return;
       }
-      (*(f32 *)((char *)(obj) + (0x98c))) += FRAMETIME;
-      part = (*(Unk676fc0Part **)((char *)(obj) + (0x9bc)));
+      obj->context_timer += FRAMETIME;
+      part = ((Unk676fc0Part *)obj->context_object);
       if (part != NULL && (!part->b2 || part->b0) &&
-          ((*(u32 *)((char *)((*(char **)((char *)(obj) + (0x112c)))) + (8))) &
-           g_unk0095f734) == 0) {
+          (obj->p112c->buttons_pressed & g_unk0095f734) == 0) {
         if (hold == 0 && b == 0 && a == 0) {
           FUN_00676a00(obj, part);
         } else {
@@ -718,13 +700,13 @@ void FUN_00676fc0(GameObject_s *obj_, i32 hold) {
           case 0:
             if (part->b5 < 3) {
               Unk_CopySlot((Unk6768e0Obj *)part, 2 - part->b5);
-              (*(Unk676fc0Part **)((char *)(obj) + (0x9bc)))->b5 -= 1;
+              ((Unk676fc0Part *)obj->context_object)->b5 -= 1;
             } else {
               Unk_006764f0(world, (Unk6764f0Obj *)part);
             }
             break;
           case 1: {
-            Unk676fc0Part *p = (*(Unk676fc0Part **)((char *)(obj) + (0x9bc)));
+            Unk676fc0Part *p = ((Unk676fc0Part *)obj->context_object);
             if ((hold != 0 || a != 0 || b != 0) && p->f50 == 0.0f) {
               i32 cell = p->y * 3 + p->x;
               if (cell == p->cells[p->step]) {
@@ -748,8 +730,8 @@ void FUN_00676fc0(GameObject_s *obj_, i32 hold) {
           }
         }
       } else {
-        (*(u8 *)((char *)(obj) + (0x9ed))) |= 1;
-        (*(u8 *)((char *)(obj) + (0x9db))) = 0xff;
+        obj->tag_flags |= 1;
+        *(u8 *)&obj->character_context = 0xff;
         if (part != NULL) {
           part->f50 = g_unk00968a74;
           part->f58 = 0;
@@ -760,53 +742,49 @@ void FUN_00676fc0(GameObject_s *obj_, i32 hold) {
           part->b5 = 1;
         }
       }
-      part = (*(Unk676fc0Part **)((char *)(obj) + (0x9bc)));
+      part = ((Unk676fc0Part *)obj->context_object);
       if (part != NULL && part->b2) {
         Hint_SetComplete(g_unk00960e28);
       }
-      if ((*(i8 *)((char *)(obj) + (0x9db))) == -1) {
+      if (obj->character_context == -1) {
         GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
       }
       return;
     }
-    (*(u8 *)((char *)(obj) + (0x9db))) = 0xff;
+    *(u8 *)&obj->character_context = 0xff;
     GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
     return;
   }
-  if (((i32 (*)(char *, i32))IsUnk0062bf50Clear)(obj, 0x1f) != 0) {
-    PUZZLE_s *item = FUN_00676650((GameObject_s *)obj);
+  if (((i32 (*)(char *, i32))IsUnk0062bf50Clear)((char *)obj, 0x1f) != 0) {
+    PUZZLE_s *item = FUN_00676650(obj);
     if (item != NULL) {
-      FUN_0062c880((GameObject_s *)obj, (i32)item, 0x1f);
+      FUN_0062c880(obj, (i32)item, 0x1f);
     }
   }
-  if ((*(i32 *)((char *)(obj) + (0xb64))) != 0 &&
-      (*(u8 *)((char *)(obj) + (0xb82))) == 0x1f) {
+  if (obj->glow_object != 0 && obj->glow_kind == 0x1f) {
     char *target = (char *)FUN_0062c450((Unk0062c450Obj *)obj);
     if (target != NULL) {
-      (*(u32 *)((char *)(obj) + (0x1418))) |= 0x100000;
+      obj->flags1418 |= 0x100000;
       if (had == 0) {
-        Unk_005f40d0((GameObject_s *)obj, 0x100000, 0, 1, 0);
+        Unk_005f40d0(obj, 0x100000, 0, 1, 0);
       }
-      if (hold != 0 && (*(u8 *)((char *)(obj) + (0x24d))) != 0 &&
-          ObjLandReady((GameObject_s *)obj) != 0 &&
-          (PlayerItems_GetAllCarriedItemFlags((GameObject_s *)obj) &
-           0x100000) != 0) {
-        if ((GetUnk5f10f0((GameObject_s *)obj) & 0x100000) == 0) {
-          Unk_005f40d0((GameObject_s *)obj, 0x100000, 0, 1, 1);
+      if (hold != 0 && obj->ground_flags != 0 && ObjLandReady(obj) != 0 &&
+          (PlayerItems_GetAllCarriedItemFlags(obj) & 0x100000) != 0) {
+        if ((GetUnk5f10f0(obj) & 0x100000) == 0) {
+          Unk_005f40d0(obj, 0x100000, 0, 1, 1);
           return;
         }
-        (*(u8 *)((char *)(obj) + (0x9db))) = (u8)g_unk00960564;
-        (*(char **)((char *)(obj) + (0x9bc))) = target;
-        (*(i16 *)((char *)(obj) + (0x9d0))) = g_unk00961ac8;
-        (*(f32 *)((char *)(obj) + (0x98c))) = 0.0f;
-        NuVecSub((NUVEC *)&vec, (NUVEC *)(target + 0x10),
-                 (NUVEC *)(obj + 0x80));
-        (*(u16 *)((char *)(obj) + (0x5a))) = (u16)NuAtan2D(vec.x, vec.z);
+        obj->character_context = (u8)g_unk00960564;
+        obj->context_object = (void *)target;
+        obj->context_animation = g_unk00961ac8;
+        obj->context_timer = 0.0f;
+        NuVecSub(&vec, (NUVEC *)(target + 0x10), &obj->collision_position);
+        obj->movement_facing_angle = (u16)NuAtan2D(vec.x, vec.z);
         Hint_SetComplete(g_unk00960e20);
         Hint_SetComplete(g_unk00960e24);
         GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
       } else {
-        (*(u32 *)((char *)(obj) + (0x1310))) |= 0x100;
+        obj->flags1310 |= 0x100;
       }
     }
   }

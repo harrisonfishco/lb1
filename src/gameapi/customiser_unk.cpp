@@ -1221,8 +1221,8 @@ void Customiser::LoadAll(WORLDINFO_s *world_in) {
             }
           }
           if (res->scene != NULL) {
-            NuSpecialFind((nugscn_s *)res->scene, (nuhspecial_s *)res->special,
-                          piece_name, 1);
+            NuSpecialFind(res->scene, (nuhspecial_s *)res->special, piece_name,
+                          1);
           }
         } else if (((Cust006111a0 *)CustomiserMenu::g_obj00acad30.chars)
                        ->cats[cat]
@@ -2492,9 +2492,10 @@ void FUN_0063de30(RTL_DATA *a, f32 b);
 void FUN_0071ddc0(f32 *p, f32 r, u16 a, u16 b, u16 c, u16 d, int flag);
 extern "C" void NuRndrCurve(f32 *pts, i32 n, i32 flag, f32 w, f32 a, void *mtl,
                             i32 z, f32 f);
-i32 GameDrawCharacterModel(char *model, void *animation, numtx_s *matrix,
-                           numtx_s *secondary, numtx_s *reflection,
-                           numtx_s *auxiliary, char *object, u32 flags,
+i32 GameDrawCharacterModel(CHARACTERMODEL_s *model, void *animation,
+                           numtx_s *matrix, numtx_s *secondary,
+                           numtx_s *reflection, numtx_s *auxiliary,
+                           GameObject_s *object, u32 flags,
                            void *character_data);
 void NuMtxPreRotateZ(numtx_s *m, i32 a);
 void NuMtxSetRotateXYZUnk(numtx_s *m, struct CutAngVec3 *angles);
@@ -2615,7 +2616,7 @@ void Customiser::Draw3D() {
         m[14] = p[2];
         m[15] = 1.0f;
         drawn = GameDrawCharacterModel(
-            (char *)model,
+            (CHARACTERMODEL_s *)model,
             ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)->anim[i],
             (numtx_s *)m, 0, 0,
             (numtx_s *)((Unk429060Mtx *)((Cust006137e0 *)

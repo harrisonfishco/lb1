@@ -992,7 +992,7 @@ void FUN_0048d480(void *a, void *b, void *c, f32 d, f32 e, i32 unused) {
   if (FUN_006338d0(w) != 0 && (VehicleArea != 0 || !(w->area->flags & 0x100))) {
     p.flags |= 0x400;
     p.move_fn = (PART_MOVE)FUN_0048d120;
-    *(void **)((char *)&p + 0x10) = a;
+    p.recipient = (GameObject_s *)a;
     p.fade_time = g_unk0093e5b4;
     p.draw_fn = (PART_DRAW)FUN_0048d210;
   } else {

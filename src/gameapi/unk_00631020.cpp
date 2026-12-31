@@ -115,7 +115,7 @@ void FUN_00631120(GameObject_s *obj) {
         }
         if (obj->cable157c != 0 && obj->cable157c->target != 0) {
           if (obj->character_id == (i16)id_BATBIKE)
-            ((AIPACKET_s *)obj->cable157c->target->p4)->opponent = 0;
+            obj->cable157c->target->p4->opponent = 0;
           obj->cable157c->target->velocity.y = g_unk0096507c;
         }
         NewRumble((nupad_s *)obj->p112c->bound_pad, 0.4f, 0);

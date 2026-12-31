@@ -612,40 +612,33 @@ void SwapUnk5d9580(Unk5d9580Buf *a, Unk5d9580Buf *b) {
   *b = tmp;
 }
 
-struct Unk5d95e0Elem {
-  char pad[0xb0];
-  char *key;
-  char pad2[0x12c - 0xb4];
-};
-
 void Unk5d95e0_SortByKey(WORLDINFO_s *obj) {
   i32 i;
   i32 k = 0;
-  char *key = (char *)obj->gizmo_blowup_types;
+  GIZMOBLOWUPTYPE_s *key = obj->gizmo_blowup_types;
   for (i = 0; i < obj->gizmo_blowup_type_count; i++) {
     for (i = 0; i < obj->current_level->max_gizmoblowuptypes +
                         obj->gizmo_blowup_extra_types;
-         i++, key += 0x10c) {
+         i++, key++) {
       for (; k < obj->gizmo_blowup_count; k++) {
-        Unk5d95e0Elem *e = (Unk5d95e0Elem *)obj->gizmo_blowups + k;
-        if (e->key != key) {
-          Unk5d95e0Elem *f = e + 1;
-          Unk5d95e0Elem *end =
-              (Unk5d95e0Elem *)obj->gizmo_blowups + obj->gizmo_blowup_count;
+        GIZMOBLOWUP_s *e = &obj->gizmo_blowups[k];
+        if (e->type != key) {
+          GIZMOBLOWUP_s *f = e + 1;
+          GIZMOBLOWUP_s *end = &obj->gizmo_blowups[obj->gizmo_blowup_count];
           for (;; f++) {
             if (f == end)
               goto done;
-            if (f->key == key)
+            if (f->type == key)
               break;
           }
-          Unk5d9580Buf tmp = *(Unk5d9580Buf *)e;
-          *(Unk5d9580Buf *)e = *(Unk5d9580Buf *)f;
-          *(Unk5d9580Buf *)f = tmp;
+          Unk5d9580Buf tmp = (*(Unk5d9580Buf *)&e->matrix.m00);
+          (*(Unk5d9580Buf *)&e->matrix.m00) = *(Unk5d9580Buf *)&f->matrix.m00;
+          (*(Unk5d9580Buf *)&f->matrix.m00) = tmp;
         }
       }
     done:;
     }
-    key += 0x10c;
+    key++;
   }
 }
 
@@ -1977,9 +1970,9 @@ i32 gizmoblowup_Load(void *world_ptr, void *unused) {
           blowup.saa = v >> 16;
         }
         if (version >= 41) {
-          blowup.b11e = EdFileReadChar();
-          blowup.b11f = EdFileReadChar();
-          blowup.b120 = EdFileReadChar();
+          blowup.throw_spin_x = EdFileReadChar();
+          blowup.throw_spin_y = EdFileReadChar();
+          blowup.throw_spin_z = EdFileReadChar();
         }
         if (version == 2)
           blowup.draw_flags |= 5;

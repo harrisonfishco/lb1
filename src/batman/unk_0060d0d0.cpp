@@ -1346,9 +1346,9 @@ char *FUN_0060f560(Unk60f560Obj *obj) {
 void FUN_0060f640(void) {
   GetMenuID();
   if (g_unk00aca890 > 0.0f) {
-    if ((*(u8 *)((char *)WORLD->current_level + 0x64) & 0xe0) == 0 &&
-        (char *)WORLD->current_level != ((char *)TITLES_LDATA) &&
-        (char *)WORLD->current_level != (char *)CREDITS_LDATA) {
+    if ((WORLD->current_level->flags & 0xe0) == 0 &&
+        WORLD->current_level != TITLES_LDATA &&
+        WORLD->current_level != CREDITS_LDATA) {
       char *text = FUN_0060f560((Unk60f560Obj *)WORLD);
       if (text != 0) {
         f32 s = NuSinApprox((i32)(g_unk00aca890 * 16384.0));
@@ -1435,13 +1435,6 @@ i32 g_unk00aca900 = 0;
 i32 dat_00aca904 = 0;
 i32 g_unk00aca908 = 0;
 
-struct LevelObject0060ea60 {
-  nuhspecial_s special;
-  char pad0c[2];
-  u8 active;
-  char pad0f;
-};
-
 extern i32 CHARCOUNT;
 extern nugscn_s *area_scene;
 extern nugscn_s *big_icon_scene;
@@ -1525,9 +1518,9 @@ i32 LevelObject_AddExtra(char *name, i32 kind) {
 void LevelObjects_InitForLevel(WORLDINFO_s *world) {
   world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
   world->lev_objs = (LEVEL_OBJECT_RUNTIME_s *)world->buffer_ptr.addr;
-  u32 size = LEVELOBJECTCOUNT * sizeof(LevelObject0060ea60);
+  u32 size = LEVELOBJECTCOUNT * sizeof(LEVEL_OBJECT_RUNTIME_s);
   world->buffer_ptr.addr += size;
-  memset((LevelObject0060ea60 *)world->lev_objs, 0, size);
+  memset(world->lev_objs, 0, size);
 
   if ((Unk426270Sc *)ObjTabList == 0) {
     return;

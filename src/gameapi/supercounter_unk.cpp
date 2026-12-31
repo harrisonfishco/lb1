@@ -101,18 +101,13 @@ struct SC_MINI {
 SC_MINI g_unk00ad10e0[10];
 extern SC_LEVELSAVE *g_unk00aca8fc;
 
-struct SCElem51c {
-  char pad0[0x516];
-  u16 f516;
-  char pad518[0x51c - 0x518];
-};
 extern AREADATA_s *ADataList;
 
 void SuperCounters_Reset(i32 area) {
   i32 i;
   if (area != -1 && ADataList[area].super_counters != 0) {
     for (i = 0; i < ADataList[area].super_counter_count; i++) {
-      ((SCElem51c *)ADataList[area].super_counters)[i].f516 = 0;
+      ADataList[area].super_counters[i].collected = 0;
     }
   }
 }

@@ -599,9 +599,10 @@ void SecurityCamera::Update(f32 dt) {
 
 extern const f32 g_unk0085f574[2];
 extern const i32 g_unk0085f558[6];
-i32 GameDrawCharacterModel(char *model, void *animation, numtx_s *matrix,
-                           numtx_s *secondary, numtx_s *reflection,
-                           numtx_s *auxiliary, char *object, u32 flags,
+i32 GameDrawCharacterModel(CHARACTERMODEL_s *model, void *animation,
+                           numtx_s *matrix, numtx_s *secondary,
+                           numtx_s *reflection, numtx_s *auxiliary,
+                           GameObject_s *object, u32 flags,
                            void *character_data);
 
 void SecurityCamera::Render() {
@@ -956,9 +957,9 @@ void SecurityCamera::FUN_00513a40() {
     m1.SetTranslation(out);
     m1.m[15] = 1.0f;
     char *anim = (char *)base + 0x340 + k * 0x48;
-    GameDrawCharacterModel((char *)q[-2], anim, (numtx_s *)&m1, 0, 0, 0, 0,
-                           *(i32 *)(*(char **)((char *)q[0] + 0x24) + 0x158),
-                           q[0]);
+    GameDrawCharacterModel(
+        (CHARACTERMODEL_s *)q[-2], anim, (numtx_s *)&m1, 0, 0, 0, 0,
+        *(i32 *)(*(char **)((char *)q[0] + 0x24) + 0x158), q[0]);
   }
 }
 
@@ -1424,10 +1425,10 @@ void ShopComputer::FUN_00517290() {
           mat = menu_data[0].icons[1];
         } else {
           mat = mtls[k];
-          ((Unk00515dd0Mtl *)mtls[k])->col =
+          *(Unk00515dd0Col *)&mtls[k]->v54 =
               (tmp != 0) ? g_unk0085f688 : g_unk0085f694;
-          ((Unk00515dd0Mtl *)mtls[k])->f70 = ic->f70;
-          ((Unk00515dd0Mtl *)mtls[k])->s74 = (ic->s74 != 0) ? ic->s74 : ic->fb8;
+          mtls[k]->f70 = ic->f70;
+          mtls[k]->tid = (ic->s74 != 0) ? ic->s74 : ic->fb8;
           NuMtlUpdate((numtl_s *)mtls[k]);
         }
       }
@@ -1698,10 +1699,10 @@ extern nufpcomjmp_s LevelConfig_BeforeLoad_GenericKeywords[5];
 extern nufpcomjmp_s g_unk00945d00[7];
 
 // The level globals and reset/update callbacks of the named levels.
-struct GravityLevel;
+struct LEVELDATA_s;
 struct Unk005014a0World;
 struct LEVELDATA_s;
-struct Unk5073f0Sfx;
+struct LEVELDATA_s;
 struct WORLDINFO_s;
 struct World00501100;
 extern i32 g_unk009ca7bc;
@@ -1722,22 +1723,22 @@ extern void *g_unk009ca7f4;
 extern char *g_unk009ca7f8;
 extern LEVELDATA *g_unk009ca7fc;
 extern LEVELDATA *g_unk009ca800;
-extern Unk5073f0Sfx *g_unk009ca804;
-extern Unk5073f0Sfx *g_unk009ca808;
+extern LEVELDATA_s *g_unk009ca804;
+extern LEVELDATA_s *g_unk009ca808;
 extern i32 g_unk009ca814;
-extern GravityLevel *g_unk009ca810;
-extern GravityLevel *g_unk009ca80c;
+extern LEVELDATA_s *g_unk009ca810;
+extern LEVELDATA_s *g_unk009ca80c;
 extern i32 g_unk009ca854;
 extern LEVELDATA *g_unk009ca850;
 extern LEVELDATA *g_unk009ca858;
 extern LEVELDATA *g_unk009ca844;
 extern LEVELDATA *g_unk009ca848;
 extern LEVELDATA_s *g_unk009ca84c;
-extern GravityLevel *g_unk009ca85c;
-extern GravityLevel *g_unk009ca860;
-extern GravityLevel *g_unk009ca864;
+extern LEVELDATA_s *g_unk009ca85c;
+extern LEVELDATA_s *g_unk009ca860;
+extern LEVELDATA_s *g_unk009ca864;
 extern void *g_unk009ca874;
-extern GravityLevel *g_unk009ca878;
+extern LEVELDATA_s *g_unk009ca878;
 extern i32 g_unk009ca868;
 extern LEVELDATA *g_unk009ca86c;
 extern LEVELDATA_s *g_unk009ca870;
@@ -1749,8 +1750,8 @@ extern void *g_unk009ca8a0;
 extern char *g_unk009ca88c;
 extern void *g_unk009ca890;
 extern LEVELDATA *g_unk009ca82c;
-extern Unk5073f0Sfx *g_unk009ca830;
-extern Unk5073f0Sfx *g_unk009ca834;
+extern LEVELDATA_s *g_unk009ca830;
+extern LEVELDATA_s *g_unk009ca834;
 extern LEVELDATA *g_unk009ca824;
 extern char *g_unk009ca828;
 extern LEVELDATA *g_unk009ca818;

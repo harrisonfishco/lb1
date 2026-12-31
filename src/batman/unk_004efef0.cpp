@@ -561,9 +561,10 @@ extern WORLDINFO_s *WORLD;
 struct ANIMPACKET_s;
 void AnimPacket_MiniToFull(MINIANIMPACKET_s *mini, ANIMPACKET_s *packet);
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
-i32 GameDrawCharacterModel(char *model, void *animation, numtx_s *matrix,
-                           numtx_s *secondary, numtx_s *reflection,
-                           numtx_s *aux, char *object, u32 flags,
+i32 GameDrawCharacterModel(CHARACTERMODEL_s *model, void *animation,
+                           numtx_s *matrix, numtx_s *secondary,
+                           numtx_s *reflection, numtx_s *aux,
+                           GameObject_s *object, u32 flags,
                            void *character_data);
 
 static void FUN_004f1550(SIGNAL *s, f32 scale) {
@@ -661,10 +662,9 @@ static void FUN_004f1550(SIGNAL *s, f32 scale) {
     flags = s->suit->other_layer_masks[3];
     break;
   }
-  GameDrawCharacterModel((char *)model, &anim, &m, NULL, NULL, mtxs, NULL,
-                         flags, NULL);
+  GameDrawCharacterModel(model, &anim, &m, NULL, NULL, mtxs, NULL, flags, NULL);
   if (model2 != NULL) {
-    GameDrawCharacterModel((char *)model2, &anim, &m, NULL, NULL, mtxs, NULL,
+    GameDrawCharacterModel(model2, &anim, &m, NULL, NULL, mtxs, NULL,
                            0xffffffff, NULL);
   }
   {

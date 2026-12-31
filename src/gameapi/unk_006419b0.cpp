@@ -235,7 +235,7 @@ void BlowUpSnakeBody(SnakeObject_s *object) {
       params.gravity = -5.0f;
       params.special = special;
       params.time_step = FRAMETIME;
-      params.lighting_data = (AddPartLightData *)&object->lighting_packet;
+      params.lighting_data = (AddPartLightData *)object->lighting_packet;
       params.flags = 0x90;
       params.stop_fn = PartStop_Flickerer;
       params.draw_fn = PartDraw_Flickerer;
@@ -286,7 +286,7 @@ void SnakeBeenHit(SnakeObject_s *object) {
       params.gravity = -5.0f;
       params.special = special;
       params.time_step = FRAMETIME;
-      params.lighting_data = (AddPartLightData *)&object->lighting_packet;
+      params.lighting_data = (AddPartLightData *)object->lighting_packet;
       params.flags = 0x90;
       params.stop_fn = PartStop_Flickerer;
       params.draw_fn = PartDraw_Flickerer;
