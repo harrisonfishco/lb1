@@ -150,7 +150,7 @@ void FUN_005a1100(WORLDINFO_s *world, f32 *game_time) {
             (*(u8 *)((char *)world->area + 0x7c) & 0x10) != 0) {
           if (ChallengeMode == 1) {
             UpdateTimer(&ChallengeTimer);
-            if (((u8 *)Game_AreaSave) != 0 &&
+            if (Game_AreaSave != 0 &&
                 ChallengeTimer.time_elapsed >=
                     Game_AreaSave[world->area_index].challenge_trial_time)
               EndChallenge(3, 1);

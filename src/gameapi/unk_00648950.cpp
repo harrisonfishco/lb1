@@ -175,7 +175,7 @@ struct Unk00648d80Area {
   u8 index;
   u8 level_count;
   char pad86[0x8c - 0x86];
-  u16 time_trial_time;
+  u16 challenge_trial_time;
   char pad8e[0xbc - 0x8e];
 };
 extern AREADATA_s *ADataList;
@@ -209,24 +209,12 @@ i32 FUN_00648d80(EDATA_s *o, u32 mask, u32 value) {
   return -1;
 }
 
-struct AreaSaveEntry00648de0 {
-  u8 story_complete;
-  u8 freeplay_complete;
-  u8 complete;
-  char done;
-  u8 pad4;
-  u8 minikit_count;
-  u8 minikit_complete;
-  u8 red_brick_complete : 1;
-  u8 challenge_complete : 1;
-  f32 time_trial_time;
-};
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
 
 int Episode_CountOpenAreas(EDATA_s *list, int *num_done) {
   int n = 0;
-  if (list && ((AreaSaveEntry00648de0 *)Game_AreaSave)) {
+  if (list && (Game_AreaSave)) {
     int i;
     for (i = 0; i < list->regular_areas; i++) {
       if (Game_AreaSave[list->area_ids[i]].area_complete) {
@@ -253,7 +241,7 @@ i32 FUN_00648e40(u8 mask, i32 *total) {
       (*total)++;
       EDATA_s *l = &EDataList[i];
       i32 n = 0;
-      if (l && ((AreaSaveEntry00648de0 *)Game_AreaSave)) {
+      if (l && (Game_AreaSave)) {
         i32 j;
         for (j = 0; j < l->regular_areas; j++) {
           if (Game_AreaSave[l->area_ids[j]].area_complete) {
@@ -290,7 +278,7 @@ extern i32 g_unk00ab0924; // gold brick for challenge
 extern i32 g_unk00ab0928; // gold brick for time trial
 
 i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
-  AreaSaveEntry00648de0 *saves = (AreaSaveEntry00648de0 *)Game_AreaSave;
+  AREASAVE_s *saves = Game_AreaSave;
   i32 open = 0;
   EpCompleteCount = EpCompleteTotal = 0;
   EpMiniKitCount = EpMiniKitTotal = 0;
@@ -321,7 +309,7 @@ i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
     if ((ADataList[id].flags & 0x100) != 0) {
       if (EpisodeGoldBrickForSuperBonus != 0) {
         ++EpGoldBrickTotal;
-        if (saves[i].done != 0) {
+        if (saves[i].area_complete != 0) {
           ++EpGoldBrickCount;
         }
       }
@@ -330,23 +318,23 @@ i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
     if ((ADataList[id].flags & 4) != 0) {
       if (g_unk00ab0928 != 0) {
         ++EpGoldBrickTotal;
-        if (saves[id].time_trial_time <
+        if (saves[id].challenge_trial_time <
             (f32)ADataList[id].challenge_trial_time) {
           ++EpGoldBrickCount;
         }
       }
       continue;
     }
-    AreaSaveEntry00648de0 *save = &saves[id];
+    AREASAVE_s *save = &saves[id];
     ++EpCompleteTotal;
     EpMiniKitTotal += 10;
-    if (save->complete != 0) {
+    if (save->open != 0) {
       ++open;
     }
     if (g_unk00ab0910 != 0) {
       ++EpGoldBrickTotal;
     }
-    if (save->done != 0) {
+    if (save->area_complete != 0) {
       ++EpCompleteCount;
       if (g_unk00ab0910 != 0) {
         ++EpGoldBrickCount;
@@ -367,14 +355,14 @@ i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
       if (g_unk00ab0918 != 0) {
         EpGoldBrickTotal += 2;
       }
-      if (save->story_complete != 0) {
+      if (save->done[0] != 0) {
         ++EpBuildUpCount;
         ++EpStoryBuildUpCount;
         if (g_unk00ab0918 != 0) {
           ++EpGoldBrickCount;
         }
       }
-      if (save->freeplay_complete != 0) {
+      if (save->done[1] != 0) {
         ++EpStoryBuildUpCount;
         ++EpBuildUpCount;
         if (g_unk00ab0918 != 0) {
@@ -386,7 +374,7 @@ i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
       if (g_unk00ab0918 != 0) {
         ++EpGoldBrickTotal;
       }
-      if (save->story_complete != 0 || save->freeplay_complete != 0) {
+      if (save->done[0] != 0 || save->done[1] != 0) {
         ++EpBuildUpCount;
         if (g_unk00ab0918 != 0) {
           ++EpGoldBrickCount;
@@ -394,7 +382,7 @@ i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
       }
     }
     ++EpRedBrickTotal;
-    if (save->red_brick_complete) {
+    if (save->red_brick) {
       ++EpRedBrickCount;
     }
     ++EpCharKitTotal;

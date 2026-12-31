@@ -366,7 +366,7 @@ void WeaponOutCode(GameObject_s *object) {
   if ((object->p54->model_flags & 8) != 0) {
     if (object->b24c != -1 || WeaponInOut_NoAIJediSfx == 0) {
       GameAudio_PlaySfx(0x53, &object->collision_position,
-                        GameAudio_GetPlrSfxBits((GameObject_s *)object), 1);
+                        GameAudio_GetPlrSfxBits(object), 1);
     }
   } else {
     GameAudio_PlaySfx(0x5b, &object->collision_position, 0, 1);
@@ -497,7 +497,7 @@ void WeaponInCode(GameObject_s *object) {
   if ((object->p54->model_flags & 8) != 0) {
     if (object->b24c != -1 || WeaponInOut_NoAIJediSfx == 0) {
       GameAudio_PlaySfx(0x52, &object->collision_position,
-                        GameAudio_GetPlrSfxBits((GameObject_s *)object), 1);
+                        GameAudio_GetPlrSfxBits(object), 1);
     }
   } else {
     GameAudio_PlaySfx(0x5a, &object->collision_position, 0, 1);
@@ -862,8 +862,7 @@ nuvec_s *FUN_0063a750(GameObject_s *attacker, GameObject_s *target, f32 unused,
       AlertSurroundingCreatures(attacker, &attacker->collision_position, 1);
       hit_position = &attacker->blowup_target->mid_position;
       if (GizmoBlowupBlowup(attacker->blowup_target, 1, 1, 1, NULL, 1)) {
-        NewBuzzFrames((nupad_s *)((struct nupad_s *)attacker->p112c->bound_pad),
-                      2, 0);
+        NewBuzzFrames((nupad_s *)attacker->p112c->bound_pad, 2, 0);
       }
       NewRumble((nupad_s *)attacker->p112c->bound_pad, 0.25f, 0);
     }

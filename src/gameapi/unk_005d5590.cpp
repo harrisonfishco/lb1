@@ -407,8 +407,8 @@ void GameAntinode_FindGridPosition(WORLDINFO_s *world, nuvec_s *node, f32 a,
                                    f32 b, u8 *c, u8 *d, u8 *e, u8 *f);
 void PushAway(NUVEC *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
               i32 h);
-struct Unk5dec50Obj *FindNearestGizmoBlowUpRadius(WORLDINFO_s *world, f32 *pos,
-                                                  f32 radius);
+struct GIZMOBLOWUP_s *FindNearestGizmoBlowUpRadius(WORLDINFO_s *world, f32 *pos,
+                                                   f32 radius);
 void Hint_SetComplete(i32 id);
 extern f32 FRAMETIME;
 extern f32 default_path_heighttol;

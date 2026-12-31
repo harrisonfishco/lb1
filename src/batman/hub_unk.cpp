@@ -6,8 +6,10 @@
 #include "../gameapi/edata_unk.h"
 #include "../gameapi/fadesys_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gameobject1144_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
+#include "gamesave_unk.h"
 
 #include "../gameapi/minikit_unk.h"
 
@@ -19,7 +21,6 @@
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nu3d/nudynamiclight_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
-#include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numath.h"
@@ -38,6 +39,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+struct RTL_DATA;
 struct MISSIONSYS_s;
 
 // The minikit of an area, turning on its stand in the hub.
@@ -616,8 +618,6 @@ struct HubSpecialView {
 };
 extern "C" void NuSpecialSetVisibility(void *special, i32 visible);
 
-struct GAMESAVE_s;
-extern GAMESAVE_s *Game_;
 extern GIZMO_s *g_unk009ca180[12];
 struct GIZBUILDIT_s;
 void FUN_005cd0b0(GIZBUILDIT_s *buildit);
@@ -630,14 +630,14 @@ static void HubBuildits_Update() {
     do {
       GIZMO_s *q = info[i].gizmo2_ptr;
       if (q != 0) {
-        if (*(u8 *)((char *)Game_ + 0x7bd8) & (1 << bit))
+        if (Game_->hub_flags & (1 << bit))
           FUN_005cd0b0((GIZBUILDIT_s *)q->object);
         bit++;
       }
       i++;
     } while (info[i].area != 0);
   }
-  if (*(u8 *)((char *)Game_ + 0x7bd8) & 0x80) {
+  if (Game_->hub_flags & 0x80) {
     if (g_unk009ca180[0] != 0)
       FUN_005cd0b0(*(GIZBUILDIT_s **)g_unk009ca180[0]);
   }
@@ -664,7 +664,7 @@ void GizmoSetVisibility(GIZMOSYS_s *sys, GIZMO_s *gizmo, i32 visible, i32 b);
 static void FUN_00493470(WORLDINFO_s *world) {
   i32 i = 0;
   i32 bit = 0;
-  const i32 gold_bricks = *(u8 *)((char *)Game_ + 0x7bd6);
+  const i32 gold_bricks = Game_->gold_bricks;
   HUBAREAINFO_s *info = HubAreaInfo_Get();
   if (info != 0) {
     for (; info[i].area != 0; ++i) {
@@ -685,7 +685,7 @@ static void FUN_00493470(WORLDINFO_s *world) {
         }
       }
       if (GizmoGetOutput(world->gizmo_sys, info[i].gizmo2_ptr, 0, 0) != 0) {
-        *(u8 *)((char *)Game_ + 0x7bd8) |= (u8)(1 << bit);
+        Game_->hub_flags |= (u8)(1 << bit);
       }
       ++bit;
     }
@@ -736,7 +736,7 @@ extern i32 hub_new_level;
 static void FUN_00493660() {
   i32 area = *(char *)(((char *)LDataList) + hub_new_level * 0x150 + 0xab);
   if ((*(i32 *)((char *)ADataList + area * 0xbc + 0x7c) & 0x1000) == 0 &&
-      *(char *)((char *)Game_ + area * 12 + 0x77db) != 0) {
+      Game_->areas[area].area_complete != 0) {
     g_unk009c90b8 = 1;
   } else {
     g_unk009c90b8 = 0;
@@ -791,8 +791,7 @@ extern i16 g_unk009cd79c;
 
 static void HubDrawSelectModeMenu(i32 selected, f32 alpha) {
   const i32 area = LDataList[hub_new_level].area_index;
-  const i32 complete =
-      ((AREASAVE_s *)((char *)Game_ + 0x77d8))[area].area_complete;
+  const i32 complete = Game_->areas[area].area_complete;
   i32 ids[10];
   i32 opacity[10];
   i32 count;
@@ -877,8 +876,7 @@ static void HubDrawArcadeMenu(i32 selected, f32 alpha) {
       } else {
         NuStrCat(text, "?");
       }
-      if (area == NULL ||
-          *(u8 *)((char *)Game_ + *(u8 *)(area + 0x84) * 12 + 0x77da) == 0) {
+      if (area == NULL || Game_->areas[*(u8 *)(area + 0x84)].open == 0) {
         opacity /= 3;
       }
       break;
@@ -1588,11 +1586,11 @@ void Unk_00494f30(void) {
   }
 }
 
-struct Unk_GameObject1144;
+struct SUIT_s;
 struct nuhspecial_s;
-void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
-                  f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
-                  i32 draw_icon, nuhspecial_s *special);
+void FUN_0061f8f0(i32 id, SUIT_s *name, f32 x, f32 y, f32 z, f32 scale,
+                  i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
+                  nuhspecial_s *special);
 
 struct OPTIONSSAVE_s;
 extern OPTIONSSAVE_s *Game_OptionsSave;
@@ -1961,7 +1959,7 @@ void FUN_00496b60(f32 phase, i32 area_index, i32 flag) {
               HubEpisodeSubtitleSize, HubEpisodeSubtitleSize,
               HubEpisodeSubtitleSize, 0, HubEpisodeRed, HubEpisodeGreen,
               HubEpisodeBlue, 1.7f, 1, NULL, 0, alpha);
-  if (*(u8 *)((char *)Game_ + area_index * 12 + 0x77db) != 0 &&
+  if (Game_->areas[area_index].area_complete != 0 &&
       (*(u8 *)(area + 0x7c) & 4) == 0) {
     char text[128];
     f32 x;
@@ -1972,9 +1970,7 @@ void FUN_00496b60(f32 phase, i32 area_index, i32 flag) {
         if (x > -99.0f) {
           FUN_004dda50(x, HubEpisodeTitleY + g_unk00966830 - g_unk00966838, 100,
                        100, NuSinApprox((i32)(16384.0 * phase)), 1.0f, 1.0f, 0);
-          NuStrCpy(text, *(u8 *)((char *)Game_ + area_index * 12 + 0x77d8) != 0
-                             ? "$"
-                             : "X");
+          NuStrCpy(text, Game_->areas[area_index].done[0] != 0 ? "$" : "X");
           Text3DEx(text, x, HubEpisodeTitleY, 1.0f, g_unk00966834,
                    g_unk00966834, g_unk00966834, 0, 0xff, 0, 0x7f, alpha);
           SmartTextEx(TTab[g_unk009cd8d8], x,
@@ -1989,9 +1985,7 @@ void FUN_00496b60(f32 phase, i32 area_index, i32 flag) {
         if (x > -99.0f) {
           FUN_004dda50(x, HubEpisodeTitleY + g_unk00966830 - g_unk00966838, 100,
                        100, NuSinApprox((i32)(16384.0 * phase)), 1.0f, 1.0f, 0);
-          NuStrCpy(text, *(u8 *)((char *)Game_ + area_index * 12 + 0x77d9) != 0
-                             ? "$"
-                             : "X");
+          NuStrCpy(text, Game_->areas[area_index].done[1] != 0 ? "$" : "X");
           Text3DEx(text, x, HubEpisodeTitleY, 1.0f, g_unk00966834,
                    g_unk00966834, g_unk00966834, 0, 0xff, 0, 0x7f, alpha);
           SmartTextEx(TTab[g_unk009cd8dc], x,
@@ -2007,12 +2001,10 @@ void FUN_00496b60(f32 phase, i32 area_index, i32 flag) {
         if (x > -99.0f) {
           FUN_004dda50(x, HubEpisodeTitleY + g_unk00966830 - g_unk00966838, 100,
                        100, NuSinApprox((i32)(16384.0 * phase)), 1.0f, 1.0f, 0);
-          NuStrCpy(text,
-                   *(u8 *)((char *)Game_ + area_index * 12 + 0x77d8) != 0 ||
-                           *(u8 *)((char *)Game_ + area_index * 12 + 0x77d9) !=
-                               0
-                       ? "$"
-                       : "X");
+          NuStrCpy(text, Game_->areas[area_index].done[0] != 0 ||
+                                 Game_->areas[area_index].done[1] != 0
+                             ? "$"
+                             : "X");
           Text3DEx(text, x, HubEpisodeTitleY, 1.0f, g_unk00966834,
                    g_unk00966834, g_unk00966834, 0, 0xff, 0, 0x7f,
                    (u8)(phase * 128.0));
@@ -2020,14 +2012,13 @@ void FUN_00496b60(f32 phase, i32 area_index, i32 flag) {
       }
       x = HubAreaPanelX[0];
       if (x > -99.0f) {
-        Hub_DrawMiniKitCount(*(u8 *)((char *)Game_ + area_index * 12 + 0x77dd),
-                             x, HubEpisodeTitleY, 10, phase);
+        Hub_DrawMiniKitCount(Game_->areas[area_index].minikit_count, x,
+                             HubEpisodeTitleY, 10, phase);
       }
       x = HubAreaPanelX[2];
       if (x > -99.0f) {
-        Hub_DrawImportantBrick(
-            0xb4, x, HubEpisodeTitleY, phase,
-            *(u8 *)((char *)Game_ + area_index * 12 + 0x77df) & 1, 1);
+        Hub_DrawImportantBrick(0xb4, x, HubEpisodeTitleY, phase,
+                               Game_->areas[area_index].flags7 & 1, 1);
       }
     }
     if (GOLDBRICKPOINTS > 0) {
@@ -2131,9 +2122,9 @@ static void Hub_DrawSuperBonusStats(i32 index, f32 phase) {
   i32 count;
   const u32 flags = *(u32 *)(area + 0x7c);
   if (flags & 0x4000) {
-    count = *(u8 *)((char *)Game_ + 0x7bdc);
+    count = Game_->true_hero_count[0];
   } else if (flags & 0x8000) {
-    count = *(u8 *)((char *)Game_ + 0x7bdd);
+    count = Game_->true_hero_count[1];
   } else {
     return;
   }
@@ -2187,9 +2178,9 @@ void FUN_00497c60(MENU *menu) {
       }
       if (menu->confirm_pressed != 0) {
         if (menu->selected_item == 0) {
-          *(i32 *)((char *)Game_ + 0x7bd0) -= g_unk009c96cc;
-          ((u8 *)Game_AreaSave)[HubMiniKitArea * 12 + 7] |= 4;
-          *(u8 *)((char *)Game_ + 0x7be0) += 1;
+          Game_->coins -= g_unk009c96cc;
+          Game_AreaSave[HubMiniKitArea].flags7 |= 4;
+          Game_->minikits_bought += 1;
           CoinTotalScale = 1.5f;
           g_unk009c9708 += 1;
           PlaySfx("Shop_BuyCheat", 0);
@@ -2284,12 +2275,11 @@ void Hub_Reset(WORLDINFO_s *wi) {
     NuSPrintf(name, "%s_off", h->camera);
     NuSpecialFind(wi->current_gscn, &off, name, 1);
     AREADATA_s *data = h->areadata;
-    char *save = (char *)Game_;
-    if (data && !*(save + data->index * 12 + 0x77db)) {
+    GAMESAVE_s *save = Game_;
+    if (data && !save->areas[data->index].area_complete) {
       NuSpecialSetVisibility(&on, 0);
       NuSpecialSetVisibility(&off, 1);
-    } else if (h->areadata &&
-               *((char *)Game_ + h->areadata->index * 12 + 0x77db)) {
+    } else if (h->areadata && Game_->areas[h->areadata->index].area_complete) {
       NuSpecialSetVisibility(&on, 1);
       NuSpecialSetVisibility(&off, 0);
     }
@@ -2381,7 +2371,7 @@ void Hub_Reset(WORLDINFO_s *wi) {
           obj->flags |= 0x4000;
           visible = 0;
         }
-      } else if (*((char *)Game_ + h->areadata->index * 12 + 0x77da)) {
+      } else if (Game_->areas[h->areadata->index].open) {
         obj->flags &= ~0x4000;
         visible = 1;
       } else {
@@ -2469,7 +2459,7 @@ i32 Percent_UpdateHint(HINT *hint) {
 // from saga-pc legogame/hub.cpp
 i32 Unk_00498890(HINT *hint) {
   if (hint->unknown_15[1] == 0 && WORLD->current_level == BatcaveLevelE &&
-      FadeSys.fade == 0.0f && ((char *)Game_)[0x7bd9] != 0) {
+      FadeSys.fade == 0.0f && Game_->b7bd9 != 0) {
     hint->colour_index = 4;
     return 1;
   }
@@ -2636,16 +2626,16 @@ struct HubWmDisp {
   u32 pad0[0x954 / 4];
   AREADATA_s *sel; // 0x954
 };
-struct Unk_GameObject1144;
+struct SUIT_s;
 extern f32 MissionDropInAlpha;
 extern f32 ICONX;
 extern i16 g_unk009cd8bc;
 extern i16 tBACK;
 extern i16 g_unk009cda70;
 void FUN_00496b60(f32 alpha, i32 area, i32 flag);
-void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
-                  f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
-                  i32 draw_icon, nuhspecial_s *special);
+void FUN_0061f8f0(i32 id, SUIT_s *name, f32 x, f32 y, f32 z, f32 scale,
+                  i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
+                  nuhspecial_s *special);
 void DrawPlayerIconPrompts(i32 a, i32 b, f32 c, i32 d, i32 e, i32 f, i32 g,
                            i32 h, i32 i, f32 j, i32 k, i32 l, i32 m, i32 n);
 
@@ -2722,23 +2712,19 @@ void Unk_00499250(void) {
       i32 a = g_unk00acb6c8->level->area_ids[i];
       i32 id = ADataList[a].name_id;
       char *text = (id != -1 && TTab[id] != 0) ? TTab[id] : ADataList[a].file;
-      i32 opacity = *(u8 *)((char *)Game_ + a * 12 + 0x77da) != 0 ? 0x80 : 0x20;
+      i32 opacity = Game_->areas[a].open != 0 ? 0x80 : 0x20;
       SmartTextEx(text, 0.0f, y, 1.0f, 0.7f, 0.7f, 0.7f, 0, red, green, blue,
                   1.7f, 1, NULL, 0, (i32)(f32)opacity);
     }
   }
   f64 d0 = (*(u8 *)MissionPacket) != 0 ? 1.0f : MissionDropInAlpha;
   f32 a = (f32)d0;
-  FUN_0061f8f0(
-      PlayerID[0],
-      Player[0] != 0 ? *(Unk_GameObject1144 **)((u8 *)Player[0] + 0x1144) : 0,
-      -ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x85, a, a, 1, 0);
+  FUN_0061f8f0(PlayerID[0], Player[0] != 0 ? Player[0]->p1144 : 0, -ICONX,
+               STATSPOSY, 0.0f, MissionPlayerIconSize, 0x85, a, a, 1, 0);
   f64 d1 = *pMissionPacket1 != 0 ? 1.0f : MissionDropInAlpha;
   a = (f32)d1;
-  FUN_0061f8f0(
-      PlayerID[1],
-      Player[1] != 0 ? *(Unk_GameObject1144 **)((u8 *)Player[1] + 0x1144) : 0,
-      ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x84, a, a, 1, 0);
+  FUN_0061f8f0(PlayerID[1], Player[1] != 0 ? Player[1]->p1144 : 0, ICONX,
+               STATSPOSY, 0.0f, MissionPlayerIconSize, 0x84, a, a, 1, 0);
   DrawPlayerIconPrompts((*(u8 *)MissionPacket), g_unk009cd8bc, 1.0f, -1, tBACK,
                         -1, g_unk009cda70, *pMissionPacket1, g_unk009cd8bc,
                         1.0f, -1, tBACK, -1, g_unk009cda70);
@@ -2931,7 +2917,7 @@ struct AREASAVE_s;
 
 i32 FUN_00499d70() {
   i32 mult;
-  u8 n = *(u8 *)((char *)Game_ + 0x7be0);
+  u8 n = Game_->minikits_bought;
   if (n != 0) {
     if (n >= 4) {
       mult = (i32)NuPowCached(5.0f, 4.0f);
@@ -2943,9 +2929,8 @@ i32 FUN_00499d70() {
   }
   u32 cost = (10 - Game_AreaSave[HubMiniKitArea].minikit_count) * mult * 1000;
   g_unk009c96cc = cost;
-  if (*(u8 *)((char *)Game_ + HubMiniKitArea * 12 + 0x77de) == 0 &&
-      (Game_AreaSave[HubMiniKitArea].flags7 & 4) == 0 &&
-      *(u32 *)((char *)Game_ + 0x7bd0) > cost) {
+  if (Game_->areas[HubMiniKitArea].minikit_complete == 0 &&
+      (Game_AreaSave[HubMiniKitArea].flags7 & 4) == 0 && Game_->coins > cost) {
     return 1;
   }
   return 0;
@@ -2967,13 +2952,13 @@ i32 Hub_GetAreaValue(i32 area) {
     flags = info->areadata->flags;
     bit = flags & 4;
     if (bit != 0 && (flags & 0x4000) != 0) {
-      return *(u8 *)((char *)Game_ + 0x7bdc);
+      return Game_->true_hero_count[0];
     }
     if ((flags & 4) != 0 && (flags & 0x8000) != 0) {
-      return *(u8 *)((char *)Game_ + 0x7bdd);
+      return Game_->true_hero_count[1];
     }
   }
-  return *(u8 *)((char *)Game_ + area * 12 + 0x77dd);
+  return Game_->areas[area].minikit_count;
 }
 
 extern WORLDINFO_s *WORLD;
@@ -3070,11 +3055,11 @@ static void HubDrawBonusStats(f32 alpha, i32 area, i32 episode, i32 mode) {
   switch (mode) {
   case 0:
     x = -0.4f;
-    time = *(f32 *)((char *)Game_ + episode * 12 + 0x7b38);
+    time = Game_->episodes[episode].superstory_time_limit;
     SmartTextEx(TTab[g_unk009cd734], 0.4f, (f32)(HubEpisodeTitleY + 0.125),
                 1.0f, HubEpisodeTitleSize, HubEpisodeTitleSize,
                 HubEpisodeTitleSize, 0, 191, 0, 127, 0.7f, 1, NULL, 0, opacity);
-    Text_MakeScore(*(u32 *)((char *)Game_ + episode * 12 + 0x7b3c), score);
+    Text_MakeScore(Game_->episodes[episode].superstory_score_target, score);
     Text3DEx(score, 0.4f, HubEpisodeTitleY, 1.0f, HubEpisodeSubtitleSize,
              HubEpisodeSubtitleSize, HubEpisodeSubtitleSize, 0, 255, 255, 255,
              opacity);
@@ -3083,14 +3068,14 @@ static void HubDrawBonusStats(f32 alpha, i32 area, i32 episode, i32 mode) {
     if (character_area == -1) {
       return;
     }
-    time = *(f32 *)((char *)Game_ + character_area * 12 + 0x77e0);
+    time = Game_->areas[character_area].challenge_trial_time;
     x = 0.0f;
     break;
   case 2:
     if (vehicle_area == -1) {
       return;
     }
-    time = *(f32 *)((char *)Game_ + vehicle_area * 12 + 0x77e0);
+    time = Game_->areas[vehicle_area].challenge_trial_time;
     x = 0.0f;
     break;
   default:
@@ -3111,21 +3096,21 @@ static void HubDrawBonusStats(f32 alpha, i32 area, i32 episode, i32 mode) {
     i32 count = 0;
     if (character_area != -1) {
       total++;
-      if (*(f32 *)((char *)Game_ + character_area * 12 + 0x77e0) <
+      if (Game_->areas[character_area].challenge_trial_time <
           *(u16 *)((char *)ADataList + character_area * 0xbc + 0x8c)) {
         count++;
       }
     }
     if (vehicle_area != -1) {
       total++;
-      if (*(f32 *)((char *)Game_ + vehicle_area * 12 + 0x77e0) <
+      if (Game_->areas[vehicle_area].challenge_trial_time <
           *(u16 *)((char *)ADataList + vehicle_area * 0xbc + 0x8c)) {
         count++;
       }
     }
     if (EpisodeGoldBrickForSuperStory != 0) {
       total++;
-      if (*(u8 *)((char *)Game_ + episode * 12 + 0x7b40) != 0) {
+      if (Game_->episodes[episode].superstory_complete != 0) {
         count++;
       }
     }
@@ -3146,15 +3131,13 @@ static void HubDrawSuperBonusStats(AREADATA_s *area, f32 alpha) {
               HubEpisodeSubtitleSize, HubEpisodeSubtitleSize,
               HubEpisodeSubtitleSize, 0, HubEpisodeRed, HubEpisodeGreen,
               HubEpisodeBlue, 1.7f, 1, NULL, 0, opacity);
-  if (((AREASAVE_s *)((char *)Game_ + 0x77d8))[area->index].area_complete !=
-      0) {
+  if (Game_->areas[area->index].area_complete != 0) {
     char text[64];
     SmartTextEx(TTab[g_unk009cd730], 0.0f, (f32)(HubEpisodeTitleY + 0.125),
                 1.0f, HubEpisodeTitleSize, HubEpisodeTitleSize,
                 HubEpisodeTitleSize, 0, 191, 0, 127, 0.7f, 1, NULL, 0, opacity);
-    Text_MakeTime(((AREASAVE_s *)((char *)Game_ + 0x77d8))[area->index]
-                      .challenge_trial_time,
-                  1, 1, 1, text);
+    Text_MakeTime(Game_->areas[area->index].challenge_trial_time, 1, 1, 1,
+                  text);
     Text3DEx(text, 0.0f, HubEpisodeTitleY, 1.0f, HubEpisodeSubtitleSize,
              HubEpisodeSubtitleSize, HubEpisodeSubtitleSize, 0, 255, 255, 255,
              opacity);
@@ -3199,18 +3182,14 @@ static void HubDrawSelectMode(void) {
 
   const f32 first_alpha =
       ((*(u8 *)MissionPacket) != 0 ? 1.0f : MissionDropInAlpha) * alpha;
-  FUN_0061f8f0(
-      HubFreePlayModel[0],
-      Player[0] != 0 ? *(Unk_GameObject1144 **)((u8 *)Player[0] + 0x1144) : 0,
-      -ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x85, first_alpha,
-      first_alpha, 1, 0);
+  FUN_0061f8f0(HubFreePlayModel[0], Player[0] != 0 ? Player[0]->p1144 : 0,
+               -ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x85,
+               first_alpha, first_alpha, 1, 0);
   const f32 second_alpha =
       (*pMissionPacket1 != 0 ? 1.0f : MissionDropInAlpha) * alpha;
-  FUN_0061f8f0(
-      HubFreePlayModel[1],
-      Player[1] != 0 ? *(Unk_GameObject1144 **)((u8 *)Player[1] + 0x1144) : 0,
-      ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x84, second_alpha,
-      second_alpha, 1, 0);
+  FUN_0061f8f0(HubFreePlayModel[1], Player[1] != 0 ? Player[1]->p1144 : 0,
+               ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x84,
+               second_alpha, second_alpha, 1, 0);
 
   if (GetParentMenuID() == 0x10) {
     HubDrawSelectModeMenu(1, MenuAlpha * alpha);
@@ -3263,17 +3242,13 @@ static void HubDrawBonusMode(void) {
 
   f32 icon_alpha =
       ((*(u8 *)MissionPacket) != 0 ? 1.0f : MissionDropInAlpha) * alpha;
-  FUN_0061f8f0(
-      HubFreePlayModel[0],
-      Player[0] != 0 ? *(Unk_GameObject1144 **)((u8 *)Player[0] + 0x1144) : 0,
-      -ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x85, icon_alpha,
-      icon_alpha, 1, 0);
+  FUN_0061f8f0(HubFreePlayModel[0], Player[0] != 0 ? Player[0]->p1144 : 0,
+               -ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x85, icon_alpha,
+               icon_alpha, 1, 0);
   icon_alpha = (*pMissionPacket1 != 0 ? 1.0f : MissionDropInAlpha) * alpha;
-  FUN_0061f8f0(
-      HubFreePlayModel[1],
-      Player[1] != 0 ? *(Unk_GameObject1144 **)((u8 *)Player[1] + 0x1144) : 0,
-      ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x84, icon_alpha,
-      icon_alpha, 1, 0);
+  FUN_0061f8f0(HubFreePlayModel[1], Player[1] != 0 ? Player[1]->p1144 : 0,
+               ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x84, icon_alpha,
+               icon_alpha, 1, 0);
 
   if (MainRenderTime <= 0.0f) {
     HubDrawBonusModeMenu(1, alpha);
@@ -3481,12 +3456,9 @@ void HubDrawFreePlaySelect(void) {
         model = HubFreePlayModel[0];
       }
       if (opacity > 0.0f) {
-        FUN_0061f8f0(model,
-                     Player[0] != 0
-                         ? *(Unk_GameObject1144 **)((u8 *)Player[0] + 0x1144)
-                         : 0,
-                     -ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x85,
-                     opacity, opacity, 1, NULL);
+        FUN_0061f8f0(model, Player[0] != 0 ? Player[0]->p1144 : 0, -ICONX,
+                     STATSPOSY, 0.0f, MissionPlayerIconSize, 0x85, opacity,
+                     opacity, 1, NULL);
       }
     }
     {
@@ -3503,12 +3475,9 @@ void HubDrawFreePlaySelect(void) {
         model = HubFreePlayModel[1];
       }
       if (opacity > 0.0f) {
-        FUN_0061f8f0(model,
-                     Player[1] != 0
-                         ? *(Unk_GameObject1144 **)((u8 *)Player[1] + 0x1144)
-                         : 0,
-                     ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x84,
-                     opacity, opacity, 1, NULL);
+        FUN_0061f8f0(model, Player[1] != 0 ? Player[1]->p1144 : 0, ICONX,
+                     STATSPOSY, 0.0f, MissionPlayerIconSize, 0x84, opacity,
+                     opacity, 1, NULL);
       }
     }
     if (g_unk009c9124 == FREEPLAY_MENU_CHOOSING) {
@@ -3848,7 +3817,7 @@ void Hub_UpdateMiniKits(WORLDINFO_s *wi) {
     HUBAREAINFO *info = HubAreaInfo_FindFromAreaIndex(i);
     const i32 visible = count[i];
     if (visible == 0xf && info != 0 && *(i32 *)((char *)info + 0x38) != 0) {
-      ((u8 *)Game_AreaSave)[i * 12 + 2] = 1;
+      Game_AreaSave[i].open = 1;
       if (g_unk009c96b4 != 0) {
         g_unk009c96b4->f28 = 1.0f;
       }
@@ -3953,7 +3922,7 @@ void Hub_UpdateMiniKits(WORLDINFO_s *wi) {
     Unk_004961e0(i, world);
     target = ((*(u8 *)((char *)Game_ + i * 12 + 0x77de) != 0 && !viewer &&
                kit->displayed_count == kit->target_count) ||
-              ((((u8 *)Game_AreaSave)[i * 12 + 7] & 4) != 0 && !viewer))
+              ((Game_AreaSave[i].flags7 & 4) != 0 && !viewer))
                  ? 1.0f
                  : 0.0f;
     kit->glow = SeekLinearF(kit->glow, target, FRAMETIME);
@@ -3992,7 +3961,7 @@ static char *FUN_0049d190(i32 area, i32 mode) {
   i32 count;
   i32 i;
   i32 j;
-  if (*(u8 *)((char *)Game_ + area * 12 + 0x77de) == 0 &&
+  if (Game_->areas[area].minikit_complete == 0 &&
       (*(u8 *)((char *)Game_AreaSave + area * 12 + 7) & 4) == 0) {
     return 0;
   }
@@ -4014,9 +3983,9 @@ static char *FUN_0049d190(i32 area, i32 mode) {
       }
     }
   for (i = 0; i < count; i++) {
-    if (*(u8 *)((char *)Game_ + area * 12 + 0x77dc) < *(u8 *)(list[i] + 0x7a) &&
-        (i == 0 || *(u8 *)((char *)Game_ + area * 12 + 0x77dc) >=
-                       *(u8 *)(list[i - 1] + 0x7a))) {
+    if (Game_->areas[area].minikit_order < *(u8 *)(list[i] + 0x7a) &&
+        (i == 0 ||
+         Game_->areas[area].minikit_order >= *(u8 *)(list[i - 1] + 0x7a))) {
       if (mode == 0) {
         if (i == 0)
           return (char *)&LevHSpecial[16];
@@ -4051,7 +4020,7 @@ extern f32 g_unk00966860;
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
 void SetLevelLights(void *set, f32 scale);
-void FUN_0063e330(void *position, f32 scale, void *set, void *buf);
+void FUN_0063e330(void *position, f32 scale, void *set, RTL_DATA *buf);
 i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
                      numtx_s *out);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
@@ -4174,15 +4143,14 @@ void Hub_DrawMiniKits(WORLDINFO_s *wi) {
                     (i32)(RotDiff(0, kit->rotation_velocity) * scale));
     NuMtxPreRotateZ(&matrix_b,
                     (i32)(RotDiff(0, kit->rotation_velocity) * scale));
-    FUN_0063e330(&matrix.m30, 1.0f, wi->rtl_set, &lights);
+    FUN_0063e330(&matrix.m30, 1.0f, wi->rtl_set, (RTL_DATA *)(&lights));
     f32 kit_bottom = 1000000000.0f;
     f32 kit_top = -1000000000.0f;
     i32 pieces_drawn = 0;
     NUVEC min;
     NUVEC max;
     for (i32 piece = 0; piece < pieces->piece_count; piece++) {
-      if ((pieces->pieces[piece].enabled ||
-           (((u8 *)Game_AreaSave)[area * 12 + 7] & 4)) &&
+      if ((pieces->pieces[piece].enabled || (Game_AreaSave[area].flags7 & 4)) &&
           NuSpecialExistsFn(&pieces->pieces[piece].special) &&
           piece < kit->displayed_count) {
         numtx_s piece_matrix = pieces->pieces[piece].matrix;
@@ -4299,7 +4267,7 @@ void Hub_UpdateKit(void) {
       }
       GAMEPAD_s *pad = &GamePad[i];
       if ((pad->buttons_pressed & g_unk0095f77c) != 0) {
-        if ((((u8 *)Game_AreaSave)[HubMiniKitArea * 12 + 7] & 4) != 0 &&
+        if ((Game_AreaSave[HubMiniKitArea].flags7 & 4) != 0 &&
             g_unk009c9708 != 0) {
           if (TriggerAutoSave() != 0) {
             g_unk009c9708 = 0;
@@ -4318,7 +4286,7 @@ void Hub_UpdateKit(void) {
           Hint_CancelCurrent();
           NewMenuBatte(0xf, 1, -1);
           g_unk009c9700 = 1;
-        } else if ((((u8 *)Game_AreaSave)[HubMiniKitArea * 12 + 7] & 4) == 0) {
+        } else if ((Game_AreaSave[HubMiniKitArea].flags7 & 4) == 0) {
           CoinTotalScale = 1.5f;
           PlaySfx("Shop_NotEnufMuny", 0);
         }
@@ -4410,11 +4378,11 @@ void HubEpisodeInfo_Init(WORLDINFO_s *world);
 void CutScenePlayer_Reset(void);
 nugspline_s *NuSplineFind(nugscn_s *scene, char *name);
 char *FUN_005cab70(WORLDINFO_s *obj, const char *name);
-void FUN_004e70a0(char *world);
+void FUN_004e70a0(WORLDINFO_s *world);
 void FUN_006118e0(WORLDINFO_s *world);
 
 void Hub_Init(WORLDINFO_s *wi) {
-  *(u8 *)((char *)Game_ + 0x7be1) = 1;
+  Game_->b7be1 = 1;
   g_unk009c96b4 = (Unk009c96b4 *)CheckGizAIMessage(
       gizaimessagesys, "msgIsHubSuperkitComplete", 0);
   if (g_unk009c96b4 != 0) {
@@ -4445,7 +4413,7 @@ void Hub_Init(WORLDINFO_s *wi) {
   HubMiniKitArea = -1;
   if (wi->current_level != 0 &&
       (*(u32 *)((u8 *)wi->current_level + 0x64) & 0x8000000) != 0) {
-    FUN_004e70a0((char *)wi);
+    FUN_004e70a0(wi);
   }
   Unk_00495f40(wi);
   LevTime[0] = LevTime[1] = 3.0f;
@@ -4612,9 +4580,6 @@ struct GIZBUILDIT_s;
 GIZBUILDIT_s *FUN_005cac90(WORLDINFO_s *world, GameObject_s *player, i32 mode);
 
 void AddMiscPickups(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e);
-
-#define HUB_SAVE_AREA(area, field)                                             \
-  (*(u8 *)((char *)Game_ + (area) * 12 + 0x77d8 + (field)))
 
 i32 FUN_004e5ae0(WORLDINFO_s *a);
 
@@ -4785,8 +4750,7 @@ void Hub_Update(WORLDINFO_s *world) {
       FUN_00492ec0(0, 0);
     }
   }
-  if (g_unk009c5a00 != 0 &&
-      *(u16 *)((char *)Game_ + 0x7bd4) >= COMPLETIONPOINTS &&
+  if (g_unk009c5a00 != 0 && Game_->completion_points >= COMPLETIONPOINTS &&
       ParticlesPerSecond(3.0f, FRAMETIME) > 0) {
     i32 who = 0;
     if (player2 != 0 && qrand() < 0x8000) {
@@ -4883,10 +4847,10 @@ void Hub_Update(WORLDINFO_s *world) {
     }
   } else if (GetMenuID() == -1 && can &&
              (FUN_004ef7a0(-1) || (start_mask & 0x1000000))) {
-    char *active_world = (char *)WorldInfo_CurrentlyActive();
+    WORLDINFO_s *active_world = WorldInfo_CurrentlyActive();
     g_unk009ccd14 = 1;
-    if (active_world != 0 && *(void **)(active_world + 0x53c4) != 0) {
-      memcpy(*(void **)(active_world + 0x53c4), (char *)Game_, 0x7e18);
+    if (active_world != 0 && active_world->saved_game != 0) {
+      memcpy(active_world->saved_game, Game_, sizeof(GAMESAVE_s));
     }
     MakeMenuPacket();
     Hint_CancelCurrent();
@@ -4919,9 +4883,9 @@ void Hub_Update(WORLDINFO_s *world) {
       PcInput_SetCtrlStringPlayer(1);
     }
     *(HubCustomiserSlot *)Unk_0060ff90(0, 1) =
-        *(HubCustomiserSlot *)((char *)Game_ + 0x7be8);
+        *(HubCustomiserSlot *)Game_->customiser[0];
     *(HubCustomiserSlot *)Unk_0060ff90(1, 1) =
-        *(HubCustomiserSlot *)((char *)Game_ + 0x7c24);
+        *(HubCustomiserSlot *)Game_->customiser[1];
     MakeMenuPacket();
     NewMenuBatte(0xc, -1, -1);
     Hint_CancelCurrent();
@@ -5070,7 +5034,7 @@ void Hub_Update(WORLDINFO_s *world) {
   if (areas != 0 && FadeSys.fade == 0.0f) {
     for (; areas[i].area != 0; i++) {
       if (areas[i].areadata != 0 &&
-          HUB_SAVE_AREA(areas[i].areadata->index, 2) != 0 &&
+          Game_->areas[areas[i].areadata->index].open != 0 &&
           areas[i].camera_gizmo != 0 &&
           GizmoGetOutput(world->gizmo_sys, areas[i].camera_gizmo, 1, 0)) {
         GIZOBSTACLE_s *anchor = (GIZOBSTACLE_s *)areas[i].camera_gizmo->object;
@@ -5122,14 +5086,15 @@ void Hub_Update(WORLDINFO_s *world) {
       u32 flags = ADataList[HubMiniKitArea].flags;
       i32 open = 0;
       if (flags & 0x10) {
-        if (g_unk00acb6dc != 0 || HUB_SAVE_AREA(HubMiniKitArea, 5) > 0)
+        if (g_unk00acb6dc != 0 ||
+            Game_->areas[HubMiniKitArea].minikit_count > 0)
           open = 1;
       } else if (flags & 0x100) {
         if (flags & 0x4000) {
-          if (*(u8 *)((char *)Game_ + 0x7bdc) > 0)
+          if (Game_->true_hero_count[0] > 0)
             open = 1;
         } else if (flags & 0x8000) {
-          if (*(u8 *)((char *)Game_ + 0x7bdd) > 0)
+          if (Game_->true_hero_count[1] > 0)
             open = 1;
         }
       }
@@ -5190,17 +5155,17 @@ void Hub_Update(WORLDINFO_s *world) {
             buildit = 999;
           }
         }
-        if (*(u8 *)((char *)Game_ + 0x7bd6) < 160.0) {
+        if (Game_->gold_bricks < 160.0) {
           GizmoSetVisibility(world->gizmo_sys, (GIZMO_s *)g_unk009ca180[0], 0,
                              0);
           Hub_SetSpecialsVisible((HubSpecialView *)*(void **)g_unk009ca180[0],
-                                 (i32)(*(u8 *)((char *)Game_ + 0x7bd6) * 0.5));
+                                 (i32)(Game_->gold_bricks * 0.5));
         } else if (!(*((u8 *)*(void **)g_unk009ca180[0] + 0x7e) & 1)) {
           GizmoActivate(world->gizmo_sys, (GIZMO_s *)g_unk009ca180[0], 1, 0);
         }
       } else if (GizmoGetOutput(world->gizmo_sys, (GIZMO_s *)g_unk009ca180[0],
                                 0, 0)) {
-        *(u8 *)((char *)Game_ + 0x7bd8) |= 0x80;
+        Game_->hub_flags |= 0x80;
       }
     }
     if (HubStatsTime == 0.0f) {
@@ -5237,8 +5202,7 @@ void Hub_Draw3D(WORLDINFO_s *world) {
     f32 matrix[16];
     u32 colour;
     sprintf(text, "%.1f%%",
-            (f64)(*(u16 *)((char *)Game_ + 0x7bd4) * 100) /
-                (f64)COMPLETIONPOINTS);
+            (f64)(Game_->completion_points * 100) / (f64)COMPLETIONPOINTS);
     NuMtxSetRotationYInline(matrix, angle);
     NuMtxTranslate((numtx_s *)matrix, &g_unk0093ea00);
     matrix[13] += bob;
@@ -5257,7 +5221,7 @@ void Hub_Draw3D(WORLDINFO_s *world) {
         0.0f);
     NuQFntPrintU(QFont3DZ, text);
     NuQFntPopPrintMode();
-    Text_MakeTime(*(f32 *)((char *)Game_ + 0x7be4), 1, 1, 1, text);
+    Text_MakeTime(Game_->game_time, 1, 1, 1, text);
     NuMtxSetRotationYInline(matrix, angle);
     NuMtxTranslate((numtx_s *)matrix, &g_unk0093ea00);
     matrix[13] += bob;
@@ -5290,8 +5254,8 @@ void Hub_Draw3D(WORLDINFO_s *world) {
 extern i32 g_unk009cae58;
 extern f32 g_unk009cae5c;
 extern i32 g_unk00ab092c;
-struct UnkMissionSave;
-i32 Missions_NumCompleted(MISSIONSYS_s *system, UnkMissionSave *save,
+struct MISSIONSAVE_s;
+i32 Missions_NumCompleted(MISSIONSYS_s *system, MISSIONSAVE_s *save,
                           i32 complete);
 void Unk004ecb50();
 
@@ -5414,8 +5378,7 @@ void Hub_DrawPanel(WORLDINFO_s *world) {
         x = HubAreaPanelX[3];
         if (x > -99.0f) {
           Hub_DrawImportantBrick(181, x, HubEpisodeSubtitleY, HubAreaTime,
-                                 *(u8 *)((char *)Game_ + 0x7bd6),
-                                 GOLDBRICKPOINTS);
+                                 Game_->gold_bricks, GOLDBRICKPOINTS);
         }
       }
       if (g_unk00ab0968 != 0) {
@@ -5431,16 +5394,14 @@ void Hub_DrawPanel(WORLDINFO_s *world) {
       if (MissionSys != NULL) {
         Hub_DrawImportantBrick(
             g_unk00ab092c != 0 ? 181 : -1, 0.0f, HubEpisodeSubtitleY,
-            HubAreaTime,
-            Missions_NumCompleted(
-                MissionSys, (UnkMissionSave *)((char *)Game_ + 0x7c60), 0),
+            HubAreaTime, Missions_NumCompleted(MissionSys, &Game_->missions, 0),
             ((u8 *)MissionSys)[0x1c]);
       }
     } else if (HubArea == 102) {
       i32 gold_total = 0;
       i32 gold_count = 0;
       AREADATA_s *area = ADataList;
-      AREASAVE_s *save = (AREASAVE_s *)((char *)Game_ + 0x77d8);
+      AREASAVE_s *save = Game_->areas;
       for (i32 i = 0; i < AREACOUNT; ++i, ++area) {
         if ((area->flags & 0x62) != 0 || area->episode_index != -1 ||
             (area->flags & 0x10) != 0 || (area->flags & 0x2000) != 0) {
@@ -5507,18 +5468,18 @@ void Hub_DrawPanel(WORLDINFO_s *world) {
   if (HubEpisode != -1 && HubStatsTime > 0.0f) {
     if (HubEpisode == 999) {
       const u8 *buildit = (u8 *)g_unk009c9fc0[0];
-      const u8 *game = (u8 *)(char *)Game_;
+      const GAMESAVE_s *game = Game_;
       const i32 total = buildit[0x70] * 2;
-      Hub_DrawImportantBrick(181, 0.0f, HubEpisodeSubtitleY, HubStatsTime,
-                             game[0x7bd6] > total ? total : game[0x7bd6],
-                             total);
+      Hub_DrawImportantBrick(
+          181, 0.0f, HubEpisodeSubtitleY, HubStatsTime,
+          game->gold_bricks > total ? total : game->gold_bricks, total);
     } else {
       char *info = (char *)HubAreaInfo_Get();
       if (info != NULL) {
         u8 **gizmo = *(u8 ***)(info + HubEpisode * 0x40 + 0x34);
         if (gizmo != NULL) {
           u8 *buildit = *gizmo;
-          i32 count = *(u8 *)((char *)Game_ + 0x7bd6);
+          i32 count = Game_->gold_bricks;
           if (count > buildit[0x70]) {
             count = buildit[0x70];
           }
@@ -5613,8 +5574,7 @@ void Unk_004a1e10(void) {
           (g_unk00acb6c8)->cursor--;
         }
       } else if (right != 0 && (i32)cur < last &&
-                 *(u8 *)((char *)Game_ + 0x77da +
-                         inner->area_ids[cur + 1] * 12) != 0) {
+                 Game_->areas[inner->area_ids[cur + 1]].open != 0) {
         (g_unk00acb6c8)->cursor++;
       }
       if ((g_unk00acb6c8)->cursor != cur) {
@@ -5742,7 +5702,7 @@ static void HubUpdateSelectMode(void) {
         if (g_unk009c90b8 >= last_choice) {
           return;
         }
-        if (((char *)Game_)[area * 12 + 0x77db] == 0) {
+        if (Game_->areas[area].area_complete == 0) {
           return;
         }
         g_unk009c90b8 = g_unk009c90b8 + 1;
@@ -5795,7 +5755,7 @@ static void HubUpdateSelectMode(void) {
       (*(char **)&NewLData) = *(char **)((char *)WORLD + 0x12c);
       g_unk009686d4 = g_unk009c90b8;
       if (g_unk009c90b8 == 3) {
-        ((char *)Game_)[0x7bd9] = 1;
+        Game_->b7bd9 = 1;
       }
     }
     return;

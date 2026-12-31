@@ -45,6 +45,7 @@
 #include "adaptivedifficulty_unk.h"
 #include "attracto_unk.h"
 #include "batman_types.h"
+#include "gamesave_unk.h"
 #include "leveldata_unk.h"
 #include "nufpjmp_unk.h"
 #include "tempoptions_unk.h"
@@ -345,7 +346,7 @@ extern i16 g_unk009cd9cc;
 extern i16 g_unk009cd9d0;
 extern i16 g_unk009cd9ac;
 extern i16 g_unk009cd9c0;
-Unk00937608Item g_unk00937608[10] = {
+SUIT_s g_unk00937608[10] = {
     {"batman",
      "batgirl",
      "batman",
@@ -355,8 +356,7 @@ Unk00937608Item g_unk00937608[10] = {
      98,
      98,
      -1,
-     {0x100919, 0x100919, 0x100919, 0x100919},
-     0x110008,
+     {0x100919, 0x100919, 0x100919, 0x100919, 0x110008},
      {0x100900, 0x100900, 0x100900, 0x100900},
      0,
      0,
@@ -372,8 +372,7 @@ Unk00937608Item g_unk00937608[10] = {
      98,
      105,
      -1,
-     {0x40448c, 0x40448c, 0x40448c, 0x40448c},
-     0x480008,
+     {0x40448c, 0x40448c, 0x40448c, 0x40448c, 0x480008},
      {0x404400, 0x404400, 0x404400, 0x404400},
      0,
      0,
@@ -389,8 +388,7 @@ Unk00937608Item g_unk00937608[10] = {
      98,
      97,
      -1,
-     {0x100819, 0x100819, 0x100819, 0x100819},
-     0x110008,
+     {0x100819, 0x100819, 0x100819, 0x100819, 0x110008},
      {0x100800, 0x100800, 0x100800, 0x100800},
      0,
      4,
@@ -406,8 +404,7 @@ Unk00937608Item g_unk00937608[10] = {
      98,
      99,
      -1,
-     {0x80a029, 0x80a029, 0x80a029, 0x80a029},
-     0x828008,
+     {0x80a029, 0x80a029, 0x80a029, 0x80a029, 0x828008},
      {0x80a000, 0x80a000, 0x80a000, 0x80a000},
      0,
      0,
@@ -423,8 +420,7 @@ Unk00937608Item g_unk00937608[10] = {
      98,
      104,
      -1,
-     {0x20124a, 0x20124a, 0x20124a, 0x20124a},
-     0x240008,
+     {0x20124a, 0x20124a, 0x20124a, 0x20124a, 0x240008},
      {0x201200, 0x201200, 0x201200, 0x201200},
      0,
      0,
@@ -440,8 +436,7 @@ Unk00937608Item g_unk00937608[10] = {
      114,
      114,
      -1,
-     {0x200399, 0x200399, 0x200399, 0x200399},
-     0x20018,
+     {0x200399, 0x200399, 0x200399, 0x200399, 0x20018},
      {0x2002a0, 0x2002a0, 0x2002a0, 0x2002a0},
      0,
      0,
@@ -457,8 +452,7 @@ Unk00937608Item g_unk00937608[10] = {
      114,
      119,
      -1,
-     {0x404589, 0x404589, 0x404589, 0x404589},
-     0x44008,
+     {0x404589, 0x404589, 0x404589, 0x404589, 0x44008},
      {0x404420, 0x404420, 0x404420, 0x404420},
      0,
      0,
@@ -474,8 +468,7 @@ Unk00937608Item g_unk00937608[10] = {
      114,
      116,
      -1,
-     {0x9199, 0x9199, 0x9199, 0x9199},
-     0x108018,
+     {0x9199, 0x9199, 0x9199, 0x9199, 0x108018},
      {0x9020, 0x9020, 0x9020, 0x9020},
      0,
      0,
@@ -491,8 +484,7 @@ Unk00937608Item g_unk00937608[10] = {
      114,
      109,
      -1,
-     {0x2999, 0x2999, 0x2999, 0x2999},
-     0x82018,
+     {0x2999, 0x2999, 0x2999, 0x2999, 0x82018},
      {0x2820, 0x2820, 0x2820, 0x2820},
      0,
      2097152,
@@ -508,8 +500,7 @@ Unk00937608Item g_unk00937608[10] = {
      114,
      100,
      -1,
-     {0x10399, 0x10399, 0x10399, 0x10399},
-     0x30018,
+     {0x10399, 0x10399, 0x10399, 0x10399, 0x30018},
      {0x10220, 0x10220, 0x10220, 0x10220},
      0,
      0,
@@ -518,12 +509,11 @@ Unk00937608Item g_unk00937608[10] = {
      0},
 };
 struct AREADATA_s;
-struct CableWorldInner;
 extern i32 g_unk009ca904;
 extern AREADATA_s *AREA_9ca908;
 extern AREADATA_s *AREA_9ca8f8;
 extern AREADATA_s *AREA_9ca8fc;
-extern CableWorldInner *AREA_9ca900;
+extern struct AREADATA_s *AREA_9ca900;
 Unk004e59a0Ent g_unk00937928[55] = {
     {860, 0, -1, 0, 0},
     {861, 0, -1, 0, 0},
@@ -1051,7 +1041,6 @@ char *g_unk0093ab10[64] = {"PART_BLACK_3", "DRAG_PART_1",   "RED_BRICK",
                            "PART_ICE",     "PART_PURPLE_2", "RUBBISH"};
 struct Unk0040c390Obj;
 struct AREADATA_s;
-struct CableWorldInner;
 struct Unk433910Data {
   char pad0[0x228];
   i8 set_bit;   // 0x228
@@ -1080,7 +1069,7 @@ void FUN_00433970(Unk433b50Obj *obj, NUVEC *position);
 void FUN_00433b50(Unk433b50Obj *obj, NUVEC *position);
 u8 *g_unk009c59d0 = 0;
 ADAPTIVEDIFFICULTY adaptivedifficulty = {0};
-char *g_unk009c59e0 = 0;
+GAMESAVE_s *g_unk009c59e0 = 0; // the save as it was when the level began
 nuvec_s g_unk009c59e4 = {0};
 Save4_00434120 TempOptions = {0};
 i32 g_unk009c5a00 = 0;
@@ -1112,16 +1101,6 @@ struct Get4_00431a60 {
 };
 
 int Get4_00431a60::Get() { return v; }
-
-struct EpisodeCheckGame {
-  char pad0[0x7bd4];
-  u16 v;
-  u8 gold_bricks; // 0x7bd6
-  char pad1[0x7be1 - 0x7bd7];
-  u8 flag;
-};
-struct GAMESAVE_s;
-extern GAMESAVE_s *Game_;
 
 struct APIDEBRISSYS_s;
 struct SOCKPOSITION_s;
@@ -1206,11 +1185,11 @@ void *FUN_00431cb0(char **p) {
 void Unk_00431cd0(char **p) {
   char *a = (char *)(((u32)*p + 0xf) & ~0xf);
   *p = a + 0x7e18;
-  (*(EpisodeCheckGame **)&Game_) = (EpisodeCheckGame *)a;
+  Game_ = (GAMESAVE_s *)a;
   a = (char *)(((u32)*p + 0xf) & ~0xf);
   *p = a + 0x7e18;
-  (*(u8 **)&g_unk009c59e0) = (u8 *)a;
-  g_unk009c59d0 = (u8 *)(*(EpisodeCheckGame **)&Game_) + 0x7be8;
+  g_unk009c59e0 = (GAMESAVE_s *)a;
+  g_unk009c59d0 = Game_->customiser[0];
 }
 
 struct Unk431d20Options {
@@ -1254,7 +1233,7 @@ static void InitOptionsSaveDefaults_00431d20(Unk431d20Options *options) {
   options->brightness = 10;
 }
 
-i32 GetGameU16_00431d70() { return (*(EpisodeCheckGame **)&Game_)->v; }
+i32 GetGameU16_00431d70() { return Game_->completion_points; }
 
 struct AnimSfxObj {
   char pad0[0x50];
@@ -1356,40 +1335,38 @@ void InitGameBeforeConfig(void) {
   g_unk00a95fe4 = 1.0f / 60.0f;
   g_unk00a9601c = 0.1f;
   permbuffer_base.addr = (permbuffer_base.addr + 15) & ~15;
-  (*(EpisodeCheckGame **)&Game_) = (EpisodeCheckGame *)permbuffer_base.addr;
+  Game_ = (GAMESAVE_s *)permbuffer_base.addr;
   permbuffer_base.addr += 0x7e18;
   permbuffer_base.addr = (permbuffer_base.addr + 15) & ~15;
   u8 *second = (u8 *)permbuffer_base.addr;
   permbuffer_base.addr += 0x7e18;
-  (*(u8 **)&g_unk009c59e0) = second;
-  g_unk009c59d0 = ((u8 *)(*(EpisodeCheckGame **)&Game_) + (0x7be8));
-  SaveSystemInitialiseEx(6, GetGameU16_00431d70, (*(EpisodeCheckGame **)&Game_),
-                         0x7e18, 1, (i32)Unk_004dbe60);
-  (*(u8 **)&Game_OptionsSave) = ((u8 *)(*(EpisodeCheckGame **)&Game_) + (4));
-  (*(u8 **)&g_unk00aca8fc) = ((u8 *)(*(EpisodeCheckGame **)&Game_) + (0x14));
-  Game_AreaSave =
-      (AREASAVE_s *)(((u8 *)(*(EpisodeCheckGame **)&Game_) + (0x77d8)));
-  (*(u8 **)&EpisodeSave) = ((u8 *)(*(EpisodeCheckGame **)&Game_) + (0x7b38));
-  Game_CharacterSave = ((u8 *)(*(EpisodeCheckGame **)&Game_) + (0x7cc4));
-  (*(u8 **)&Game_CompletionSave) =
-      ((u8 *)(*(EpisodeCheckGame **)&Game_) + (0x7bd4));
-  g_unk00acd7fc = ((u8 *)(*(EpisodeCheckGame **)&Game_) + (0x7c60));
-  g_unk00ab08b0 = ((u8 *)(*(EpisodeCheckGame **)&Game_) + (0x7bd0));
-  g_unk00ab3994 = ((u8 *)(*(EpisodeCheckGame **)&Game_) + (0x7e0c));
-  (*(u8 **)&g_unk00ad0c10) = ((u8 *)(*(EpisodeCheckGame **)&Game_) + (0x7bb4));
-  (*(u8 **)&g_unk00abe2c0) = ((u8 *)(*(EpisodeCheckGame **)&Game_) + (0x7bb8));
-  g_unk00ad115c = ((u8 *)(*(EpisodeCheckGame **)&Game_) + (0x7bda));
-  (*(u8 **)&g_unk00ab09b0) = ((u8 *)(*(EpisodeCheckGame **)&Game_) + (0x7e10));
-  g_unk00ad1160 = ((u8 *)(*(EpisodeCheckGame **)&Game_) + (0x7be0));
+  g_unk009c59e0 = (GAMESAVE_s *)second;
+  g_unk009c59d0 = Game_->customiser[0];
+  SaveSystemInitialiseEx(6, GetGameU16_00431d70, Game_, 0x7e18, 1,
+                         (i32)Unk_004dbe60);
+  Game_OptionsSave = &Game_->options;
+  g_unk00aca8fc = Game_->levels;
+  Game_AreaSave = &Game_->areas[0];
+  EpisodeSave = Game_->episodes;
+  Game_CharacterSave = Game_->characters;
+  (*(u16 **)&Game_CompletionSave) = &Game_->completion_points;
+  g_unk00acd7fc = (u8 *)&Game_->missions;
+  g_unk00ab08b0 = (u8 *)&Game_->coins;
+  g_unk00ab3994 = &Game_->longest_combo;
+  g_unk00ad0c10 = &Game_->item_mask;
+  g_unk00abe2c0 = Game_->cheats_on;
+  g_unk00ad115c = &Game_->minikits_completed;
+  g_unk00ab09b0 = (Rec6 *)Game_->super_counters;
+  g_unk00ad1160 = &Game_->minikits_bought;
   g_unk00ab0934 = 1;
-  g_unk00ad1164 = ((u8 *)(*(EpisodeCheckGame **)&Game_) + (0x7bdc));
+  g_unk00ad1164 = Game_->true_hero_count;
   ResetSeeds();
   ResetTimer(&g_unk00a95ff0, 0.0f);
   ResetTimer(&g_unk00a96050, 0.0f);
   SetAnimBlendMode(2);
   SetAPIObjPlaySfxByIdFn(PlaySfxById);
   SetUnk009a6ea4(0);
-  u8 *options = ((u8 *)(*(EpisodeCheckGame **)&Game_) + (4));
+  u8 *options = (u8 *)&Game_->options;
   i32 aspect = NuVideoGetAspect();
   options[2] &= 0xfc;
   options[0] = 0;
@@ -1406,10 +1383,8 @@ void InitGameBeforeConfig(void) {
     options[0xc] = 0;
   }
   options[0xd] = 10;
-  SetSfxVolumeFromOptions0059f430(
-      (OPTIONSSAVE_s *)((u8 *)(*(EpisodeCheckGame **)&Game_) + (4)));
-  SetMusicVolumeFromOptions0059f3c0(
-      (OPTIONSSAVE_s *)((u8 *)(*(EpisodeCheckGame **)&Game_) + (4)));
+  SetSfxVolumeFromOptions0059f430(&Game_->options);
+  SetMusicVolumeFromOptions0059f3c0(&Game_->options);
   i32 language = Text_Language;
   Text_GameSetLanguageFn = Text_SetLanguage_Game;
   if (language != 0 && language != 1 && g_unk00a96070 != 0) {
@@ -1782,34 +1757,26 @@ static void FUN_00432860(Unk00432860Obj *obj) {
 struct Unk432c60Blk {
   u32 w[7];
 };
-struct Unk434120Item {
-  char pad0[0x18];
-  u8 b18;
-  char pad19[0x48 - 0x19];
-  i16 w48;
-  i16 w4a;
-  char pad4c[0x50 - 0x4c];
-};
 
-char *Unk_FindItemByIds(i32 id);
-char *Unk_FindItemByIdReverse(i32 id, i32 useMask);
+SUIT_s *Unk_FindItemByIds(i32 id);
+SUIT_s *Unk_FindItemByIdReverse(i32 id, i32 useMask);
 void InitPlayerAI(GameObject_s *object_);
 
 struct Unk4329d0Big {
   u32 w[0x27];
 };
 i32 NewPlayerCharacter(GameObject_s *object, i32 id, i32 old_id, i32 unused);
-i32 Unk_FindItemIndex(char *item);
+i32 Unk_FindItemIndex(SUIT_s *item);
 
-struct SuitRouteList;
-extern SuitRouteList *g_itemTable;
+struct SUITTABLE_s;
+extern SUITTABLE_s *g_itemTable;
 extern u32 g_itemMask;
 
 static i32 FUN_004329d0(GameObject_s *obj, i32 reverse, i32 playSfx) {
-  Unk_GameObject1144 *old = obj->p1144;
+  SUIT_s *old = obj->p1144;
   if (old != 0) {
     Unk4329d0Big big;
-    i32 i = Unk_FindItemIndex((char *)old);
+    i32 i = Unk_FindItemIndex(old);
     i32 index = i;
     i32 flag = (u8)obj->character_context == 0x46;
     if (flag) {
@@ -1824,8 +1791,9 @@ static i32 FUN_004329d0(GameObject_s *obj, i32 reverse, i32 playSfx) {
       if (i < 0 || i == 10) {
         return 0;
       }
-      Unk434120Item *item = &((Unk434120Item *)g_itemTable->items)[i];
-      if (item->w48 != obj->character_id && item->w4a != obj->character_id) {
+      SUIT_s *item = &g_itemTable->items[i];
+      if (item->character_id != obj->character_id &&
+          item->other_character_id != obj->character_id) {
         return 0;
       }
       if (i == index) {
@@ -1841,8 +1809,7 @@ static i32 FUN_004329d0(GameObject_s *obj, i32 reverse, i32 playSfx) {
           GameAudio_PlaySfx(0x35, &obj->collision_position, 0, 0);
         }
       }
-      obj->p1144 =
-          (Unk_GameObject1144 *)&((Unk434120Item *)g_itemTable->items)[i];
+      obj->p1144 = &g_itemTable->items[i];
       struct AILOCATOR_s *c = obj->doomed_escape_locator;
       u8 a = obj->b3cc;
       u32 bit = obj->b1410_25;
@@ -1868,19 +1835,18 @@ static i32 FUN_004329d0(GameObject_s *obj, i32 reverse, i32 playSfx) {
 }
 
 static void FUN_00432c60(GameObject_s *obj, i32 flag) {
-  Unk_GameObject1144 *old = obj->p1144;
+  SUIT_s *old = obj->p1144;
   if (old) {
     if (flag) {
-      obj->p1144 =
-          (Unk_GameObject1144 *)Unk_FindItemByIdReverse(obj->character_id, 1);
+      obj->p1144 = Unk_FindItemByIdReverse(obj->character_id, 1);
       if (obj->p1144 == 0) {
-        obj->p1144 = (Unk_GameObject1144 *)Unk_FindItemByIds(obj->character_id);
+        obj->p1144 = Unk_FindItemByIds(obj->character_id);
       }
     } else {
-      obj->p1144 = (Unk_GameObject1144 *)Unk_FindItemByIds(obj->character_id);
+      obj->p1144 = Unk_FindItemByIds(obj->character_id);
     }
   } else {
-    obj->p1144 = (Unk_GameObject1144 *)0;
+    obj->p1144 = (SUIT_s *)0;
   }
   if (old != obj->p1144) {
     struct AILOCATOR_s *c = obj->doomed_escape_locator;
@@ -1976,14 +1942,12 @@ extern HubSpecialView *g_unk009c9fc0[12]; // HubBuildIt
 i32 Hub_HasAreaKey(i32 key);
 
 static i32 FUN_00432f70(Unk432f70BuildIt *input) {
-  if (WORLD->area != 0 && (*(u8 *)&WORLD->area->flags & 0x40) != 0) {
+  if (WORLD->area != 0 && (WORLD->area->flags & 0x40) != 0) {
     if (input == (void *)g_unk009c9fc0[0]) {
-      if ((*(EpisodeCheckGame **)&Game_)->gold_bricks <
-          2 * input->anim_object_count) {
+      if (Game_->gold_bricks < 2 * input->anim_object_count) {
         return 0;
       }
-    } else if ((*(EpisodeCheckGame **)&Game_)->gold_bricks <
-                   input->anim_object_count &&
+    } else if (Game_->gold_bricks < input->anim_object_count &&
                Hub_HasAreaKey((i32)input) != 0) {
       return 0;
     }
@@ -2074,13 +2038,13 @@ static i32 FUN_00433150(void) {
     return 1;
   }
   for (i32 i = 0; i < 2; i++) {
-    i32 *p;
+    GameObject_s *p;
     GameObject_s *obj = Player[i];
     if (obj != 0 && (obj->b1fc & 0x80)) {
-      p = (i32 *)obj->ai_opponent;
-      if ((p != 0 && *p != 0) ||
-          ((p = (i32 *)obj->nearest_opponent) != 0 && *((u8 *)p + 0x257) == 0 &&
-           obj->nearest_opponent_metric < 3.0f && *p != 0)) {
+      p = obj->ai_opponent;
+      if ((p != 0 && p->objptr != 0) ||
+          ((p = obj->nearest_opponent) != 0 && p->b257 == 0 &&
+           obj->nearest_opponent_metric < 3.0f && p->objptr != 0)) {
         g_unk009c5a14 = 1.0f;
         return 1;
       }
@@ -2102,7 +2066,7 @@ struct EpisodeCheckObj {
 };
 
 extern i32 SecurityDoor_FindTypeIX(char *name);
-char *Unk_FindItemByIdsMask(i32 id, u32 mask);
+SUIT_s *Unk_FindItemByIdsMask(i32 id, u32 mask);
 extern u32 g_unk00acb834;
 extern i8 g_unk009ce749;
 extern i8 g_unk009ce74a;
@@ -2186,7 +2150,7 @@ extern u8 MissionPacket[];
 
 static void FUN_004334d0(i16 *ids) {
   i32 count;
-  if (WORLD->area == 0 || (*(u8 *)&WORLD->area->flags & 0x40) == 0 ||
+  if (WORLD->area == 0 || (WORLD->area->flags & 0x40) == 0 ||
       GetMenuID() != 0x13 ||
       !(g_unk009c9124 == 0 || g_unk009c9124 == 1 || g_unk009c9124 == 2 ||
         g_unk009c9124 == 3)) {
@@ -2300,9 +2264,8 @@ static i32 Unk_00433880(void *context, f32 *v) {
 }
 
 i32 EpisodeObjMatchesFirst(EpisodeCheckObj *obj) {
-  if (g_unk009c5a00 != 0 && (*(EpisodeCheckGame **)&Game_)->flag == 0 &&
-      obj->active != 0 && EPISODECOUNT > 0 &&
-      obj->id == (u16)EDataList->area_ids[0]) {
+  if (g_unk009c5a00 != 0 && Game_->b7be1 == 0 && obj->active != 0 &&
+      EPISODECOUNT > 0 && obj->id == (u16)EDataList->area_ids[0]) {
     return 1;
   }
   return 0;
@@ -2463,17 +2426,16 @@ static void *FUN_00433f50(Unk433f50Obj *obj) {
     LEVELDATA_s *result = 0;
     if (ADataList[obj->area].flags & 0x4000) {
       if (ADataList[obj->area].flags & 0x100) {
-        result = (LEVELDATA_s *)BatcaveLevels[1];
+        result = BatcaveLevels[1];
       } else if (FreePlay == 0 && (obj->flags & 0x400) &&
                  ADataList[obj->area].area_index == 4) {
-        result = (LEVELDATA_s *)BatcaveLevels[0];
+        result = BatcaveLevels[0];
       } else {
-        result = (LEVELDATA_s *)BatcaveLevels[4];
+        result = BatcaveLevels[4];
       }
     } else if (ADataList[obj->area].flags & 0x8000) {
-      result = (LEVELDATA_s *)((ADataList[obj->area].flags & 0x100)
-                                   ? BatcaveLevels[2]
-                                   : BatcaveLevels[5]);
+      result = (ADataList[obj->area].flags & 0x100) ? BatcaveLevels[2]
+                                                    : BatcaveLevels[5];
     }
     if (result != 0) {
       return (void *)result;
@@ -2526,28 +2488,6 @@ extern void (*g_unk00ac6f40)(void);
 extern i32 AREACOUNT;
 
 extern i16 id_DEFAULTCHARACTER[];
-struct SaveArea00434120 {
-  u8 trueHero[2];
-  u8 open;
-  u8 complete;
-  char pad4[4];
-  f32 trialTime;
-};
-struct SaveEpisode00434120 {
-  f32 time;
-  i32 score;
-  u8 superStory;
-  char pad9[3];
-};
-struct Save00434120 {
-  char pad0[0x77d8];
-  SaveArea00434120 areas[72];
-  SaveEpisode00434120 episodes[6];
-};
-struct SaveGlobals00434120 {
-  Save00434120 *game;
-  u8 *customiser;
-};
 extern i32 g_unk00ab09b4;
 void Cheats_TurnOff(i32 cheat);
 void UnlockCheat(i32 cheat);
@@ -2572,27 +2512,23 @@ static i32 Unk_004340d0(GameObject_s *obj) {
 void FUN_00434120() {
   u8 prev = 0;
   i32 i;
-  TempOptions = *(Save4_00434120 *)((char *)(*(EpisodeCheckGame **)&Game_) + 4);
-  memset((*(EpisodeCheckGame **)&Game_), 0, 0x7e18);
-  *(Save4_00434120 *)((char *)(*(EpisodeCheckGame **)&Game_) + 4) = TempOptions;
+  TempOptions = *(Save4_00434120 *)&Game_->options.field_0;
+  memset(Game_, 0, 0x7e18);
+  (*(Save4_00434120 *)&Game_->options.field_0) = TempOptions;
   AdaptiveDifficultyReset();
-  ((char *)(*(EpisodeCheckGame **)&Game_))[1] = 5;
+  Game_->adaptive_difficulty = 5;
   if (EDataList != 0) {
     if (g_unk00936e34 != 0) {
       for (i = 0; i < EPISODECOUNT; i++) {
         if (EDataList[i].flags & 1) {
-          ((char *)(*(EpisodeCheckGame *
-                          *)&Game_))[EDataList[i].area_ids[0] * 12 + 0x77da] =
-              1;
+          Game_->areas[EDataList[i].area_ids[0]].open = 1;
         }
       }
     } else {
-      ((char *)(*(
-          EpisodeCheckGame **)&Game_))[EDataList->area_ids[0] * 12 + 0x77da] =
-          1;
+      Game_->areas[EDataList->area_ids[0]].open = 1;
     }
   } else {
-    ((char *)(*(EpisodeCheckGame **)&Game_))[0x77da] = 1;
+    Game_->areas[0].open = 1;
   }
   Cheats_TurnOff(0);
   i32 c = Cheat_SetOn(&g_unk00936f10[CHEAT_ADAPTIVEDIFFICULTY], 1, 1);
@@ -2605,41 +2541,31 @@ void FUN_00434120() {
   }
   FUN_004090c0();
   for (i = 0; i < AREACOUNT; i++) {
-    ((SaveGlobals00434120 *)(EpisodeCheckGame **)&Game_)
-        ->game->areas[i]
-        .trialTime = ADataList[i].challenge_trial_time;
+    Game_->areas[i].challenge_trial_time = ADataList[i].challenge_trial_time;
   }
   for (i = 0; i < 6; i++) {
-    ((SaveGlobals00434120 *)(EpisodeCheckGame **)&Game_)
-        ->game->episodes[i]
-        .time = 3600.0f;
-    ((SaveGlobals00434120 *)(EpisodeCheckGame **)&Game_)
-        ->game->episodes[i]
-        .score = 100000;
+    Game_->episodes[i].superstory_time_limit = 3600.0f;
+    Game_->episodes[i].superstory_score_target = 100000;
   }
   Customiser_CopyNames_006145d0();
   if (id_DEFAULTCHARACTER[0] != -1) {
-    ((char *)(*(EpisodeCheckGame **)&Game_))[id_DEFAULTCHARACTER[0] + 0x7cc4] |=
-        2;
-    ((char *)(*(EpisodeCheckGame **)&Game_))[id_DEFAULTCHARACTER[0] + 0x7cc4] |=
-        1;
+    Game_->characters[id_DEFAULTCHARACTER[0]] |= 2;
+    Game_->characters[id_DEFAULTCHARACTER[0]] |= 1;
   }
   if (id_DEFAULTCHARACTER[1] != -1) {
-    ((char *)(*(EpisodeCheckGame **)&Game_))[id_DEFAULTCHARACTER[1] + 0x7cc4] |=
-        2;
-    ((char *)(*(EpisodeCheckGame **)&Game_))[id_DEFAULTCHARACTER[1] + 0x7cc4] |=
-        1;
+    Game_->characters[id_DEFAULTCHARACTER[1]] |= 2;
+    Game_->characters[id_DEFAULTCHARACTER[1]] |= 1;
   }
   if (id_WEIRDO1 != -1) {
-    ((char *)(*(EpisodeCheckGame **)&Game_))[id_WEIRDO1 + 0x7cc4] |= 2;
-    ((char *)(*(EpisodeCheckGame **)&Game_))[id_WEIRDO1 + 0x7cc4] |= 1;
+    Game_->characters[id_WEIRDO1] |= 2;
+    Game_->characters[id_WEIRDO1] |= 1;
     if (CDataList != 0) {
       CDataList[id_WEIRDO1].name_id = g_937dc0;
     }
   }
   if (id_WEIRDO2 != -1) {
-    ((char *)(*(EpisodeCheckGame **)&Game_))[id_WEIRDO2 + 0x7cc4] |= 2;
-    ((char *)(*(EpisodeCheckGame **)&Game_))[id_WEIRDO2 + 0x7cc4] |= 1;
+    Game_->characters[id_WEIRDO2] |= 2;
+    Game_->characters[id_WEIRDO2] |= 1;
     if (CDataList != 0) {
       CDataList[id_WEIRDO2].name_id = g_937dc4;
     }
@@ -2647,10 +2573,10 @@ void FUN_00434120() {
   Unk_0060ff90(0, 0)[0x38] = 1;
   Unk_0060ff90(1, 0)[0x38] = 1;
   for (i = 0; i < g_itemTable->count; i++) {
-    u8 v = ((Unk434120Item *)g_itemTable->items)[i].b18;
+    u8 v = g_itemTable->items[i].type;
     if (v != prev) {
       prev = v;
-      *(u32 *)((char *)(*(EpisodeCheckGame **)&Game_) + 0x7bb4) |= 1 << i;
+      Game_->item_mask |= 1 << i;
     }
   }
   Unk004ecdb0();
@@ -2664,48 +2590,14 @@ void FUN_00434120() {
 struct CHEATSYSTEM_s;
 extern CHEATSYSTEM_s *CheatSystem;
 
-struct AreaSave00434630 {
-  u8 trueHero[2];
-  u8 open;
-  u8 complete;
-  u8 pad4[2];
-  u8 minikit;
-  u8 flags; // 1: red brick, 2: challenge
-  f32 time;
-};
-struct EpisodeSave00434630 {
-  u8 superStory;
-  u8 pad1[0xc - 1];
-};
-struct Game00434630 {
-  char pad0[0x77d8];
-  AreaSave00434630 areas[(0x7b40 - 0x77d8) / 0xc];
-  char pad7b34[(0x7b40 - 0x77d8) % 0xc];
-  EpisodeSave00434630 episodes[5];
-  char pad7b7c[4];
-  u32 hintBits[9];
-  u32 goldBrickBits[(0x7bd4 - 0x7ba4) / 4];
-  u16 completionPoints;
-  u8 goldBricks;
-  char pad7bd7[0x7bdc - 0x7bd7];
-  u8 trueHeroCount[2];
-  char pad7bde[0x7cb0 - 0x7bde];
-  u8 missions[1];
-};
-#define GAME_00434630 ((Game00434630 *)(*(EpisodeCheckGame **)&Game_))
-
 struct CollectId00434630 {
   i16 id;
   char pad2[6];
   u8 flags;
   char pad9[0x1c - 9];
 };
-struct CheatDef00434630 {
-  char pad0[8];
-  u64 flags;
-};
 struct Cheat00434630 {
-  CheatDef00434630 *def;
+  CHEAT_s *def;
   char pad4[0xf - 4];
   i8 area; // -1: none
   char pad10[0x1c - 0x10];
@@ -2749,14 +2641,14 @@ int AllMiniKitsDone(char *p, u32 mask);
 void ReCalculateCompletionPoints() {
   i32 i;
   AREADATA_s *area;
-  GAME_00434630->completionPoints = 0;
-  GAME_00434630->goldBricks = 0;
+  Game_->completion_points = 0;
+  Game_->gold_bricks = 0;
   for (i = 0; i < 2; i++) {
-    GAME_00434630->trueHeroCount[i] = 0;
+    Game_->true_hero_count[i] = 0;
   }
   memset(g_unk009c5a1c.total, 0, sizeof(g_unk009c5a1c.total));
   memset(g_unk009c5a1c.got, 0, sizeof(g_unk009c5a1c.got));
-  if (AllMiniKitsDone((char *)GAME_00434630->areas, 0) != 0) {
+  if (AllMiniKitsDone((char *)Game_->areas, 0) != 0) {
     AddToCollection(-1);
   }
   for (i = 0; i < g_unk00ad0bd8.count; i++) {
@@ -2775,7 +2667,7 @@ void ReCalculateCompletionPoints() {
     }
     if (area->flags & 0x100) {
       g_unk009c5a1c.total[1] += g_unk00ab08d8;
-      if (GAME_00434630->areas[i].complete != 0) {
+      if (Game_->areas[i].area_complete != 0) {
         AddToCompletionPoints(g_unk00ab08d8);
         g_unk009c5a1c.got[1] += g_unk00ab08d8;
         if (EpisodeGoldBrickForSuperBonus != 0) {
@@ -2784,7 +2676,8 @@ void ReCalculateCompletionPoints() {
       }
     } else if (area->flags & 4) {
       g_unk009c5a1c.total[1] += g_unk00ab08dc;
-      if (GAME_00434630->areas[i].time < (f32)area->challenge_trial_time) {
+      if (Game_->areas[i].challenge_trial_time <
+          (f32)area->challenge_trial_time) {
         AddToCompletionPoints(g_unk00ab08dc);
         g_unk009c5a1c.got[1] += g_unk00ab08dc;
         if (g_unk00ab0928 != 0) {
@@ -2793,7 +2686,7 @@ void ReCalculateCompletionPoints() {
       }
     } else {
       g_unk009c5a1c.total[1] += g_unk00ab08e0;
-      if (GAME_00434630->areas[i].complete != 0) {
+      if (Game_->areas[i].area_complete != 0) {
         AddToCompletionPoints(g_unk00ab08e0);
         g_unk009c5a1c.got[1] += g_unk00ab08e0;
         if (g_unk00ab0910 != 0 && !(area->flags & 0x800)) {
@@ -2802,7 +2695,7 @@ void ReCalculateCompletionPoints() {
       }
       if (area->flags & 0x10) {
         g_unk009c5a1c.total[1] += g_unk00ab08e8;
-        if (GAME_00434630->areas[i].minikit != 0) {
+        if (Game_->areas[i].minikit_complete != 0) {
           AddToCompletionPoints(g_unk00ab08e8);
           g_unk009c5a1c.got[1] += g_unk00ab08e8;
           if (g_unk00ab0914 != 0) {
@@ -2811,7 +2704,7 @@ void ReCalculateCompletionPoints() {
         }
         if (g_unk00ab090c != 0) {
           g_unk009c5a1c.total[1] += g_unk00ab08ec;
-          if (GAME_00434630->areas[i].trueHero[0] != 0) {
+          if (Game_->areas[i].done[0] != 0) {
             AddToCompletionPoints(g_unk00ab08ec);
             g_unk009c5a1c.got[1] += g_unk00ab08ec;
             if (g_unk00ab0918 != 0) {
@@ -2819,7 +2712,7 @@ void ReCalculateCompletionPoints() {
             }
           }
           g_unk009c5a1c.total[1] += g_unk00ab08ec;
-          if (GAME_00434630->areas[i].trueHero[1] != 0) {
+          if (Game_->areas[i].done[1] != 0) {
             g_unk009c5a1c.got[1] += g_unk00ab08ec;
             AddToCompletionPoints(g_unk00ab08ec);
             if (g_unk00ab0918 != 0) {
@@ -2828,12 +2721,11 @@ void ReCalculateCompletionPoints() {
           }
         } else {
           g_unk009c5a1c.total[1] += g_unk00ab08ec;
-          if (GAME_00434630->areas[i].trueHero[0] != 0 ||
-              GAME_00434630->areas[i].trueHero[1] != 0) {
+          if (Game_->areas[i].done[0] != 0 || Game_->areas[i].done[1] != 0) {
             if (area->flags & 0x4000) {
-              GAME_00434630->trueHeroCount[0]++;
+              Game_->true_hero_count[0]++;
             } else if (area->flags & 0x8000) {
-              GAME_00434630->trueHeroCount[1]++;
+              Game_->true_hero_count[1]++;
             }
             g_unk009c5a1c.got[1] += g_unk00ab08ec;
             AddToCompletionPoints(g_unk00ab08ec);
@@ -2843,12 +2735,12 @@ void ReCalculateCompletionPoints() {
           }
         }
         g_unk009c5a1c.total[1] += g_unk00ab08f0;
-        if (GAME_00434630->areas[i].flags & 1) {
+        if (Game_->areas[i].flags7 & 1) {
           g_unk009c5a1c.got[1] += g_unk00ab08f0;
           AddToCompletionPoints(g_unk00ab08f0);
         }
         g_unk009c5a1c.total[1] += g_unk00ab08e4;
-        if (GAME_00434630->areas[i].flags & 2) {
+        if (Game_->areas[i].flags7 & 2) {
           g_unk009c5a1c.got[1] += g_unk00ab08e4;
           AddToCompletionPoints(g_unk00ab08e4);
           if (g_unk00ab0924 != 0) {
@@ -2861,7 +2753,7 @@ void ReCalculateCompletionPoints() {
   if (MissionSys != 0) {
     for (i = 0; i < MissionSys->count; i++) {
       g_unk009c5a1c.total[3] += g_unk00ab08f4;
-      if (GAME_00434630->missions[i] != 0) {
+      if (Game_->missions.completed[i] != 0) {
         g_unk009c5a1c.got[3] += g_unk00ab08f4;
         AddToCompletionPoints(g_unk00ab08f4);
         if (g_unk00ab092c != 0) {
@@ -2872,7 +2764,7 @@ void ReCalculateCompletionPoints() {
   }
   for (i = 0; i < EPISODECOUNT; i++) {
     g_unk009c5a1c.total[0] += g_unk00ab08d4;
-    if (GAME_00434630->episodes[i].superStory != 0) {
+    if (Game_->episodes[i].superstory_complete != 0) {
       g_unk009c5a1c.got[0] += g_unk00ab08d4;
       AddToCompletionPoints(g_unk00ab08d4);
       if (EpisodeGoldBrickForSuperStory != 0) {
@@ -2893,7 +2785,7 @@ void ReCalculateCompletionPoints() {
     if (g_unk009ccd18[i].f8 > 0 && g_unk009ccd18[i].b2 != 3 &&
         g_unk009ccd18[i].b2 != 4) {
       g_unk009c5a1c.total[5] += g_unk00ab08fc;
-      if (GAME_00434630->hintBits[i / 32] & (1ULL << (i % 32))) {
+      if (Game_->shop_hints[i / 32] & (1ULL << (i % 32))) {
         g_unk009c5a1c.got[5] += g_unk00ab08fc;
         AddToCompletionPoints(g_unk00ab08fc);
       }
@@ -2901,7 +2793,7 @@ void ReCalculateCompletionPoints() {
   }
   for (i = 0; i < g_unk00ab0908; i++) {
     g_unk009c5a1c.total[6] += g_unk00ab0900;
-    if (GAME_00434630->goldBrickBits[i / 32] & (1ULL << (i % 32))) {
+    if (Game_->shop_gold_bricks[i / 32] & (1ULL << (i % 32))) {
       // The original counts these with the hints, not in got[6].
       g_unk009c5a1c.got[5] += g_unk00ab0900;
       AddToCompletionPoints(g_unk00ab0900);
@@ -2917,20 +2809,20 @@ void Unk004ecea0(i32 n);
 void FUN_00434da0() {
   i32 n = 0;
   for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
-    CheatDef00434630 *c = (CheatDef00434630 *)CheatSystem->cheats[i].cheat;
+    CHEAT_s *c = CheatSystem->cheats[i].cheat;
     if (c && !(c->flags & 0x1000000)) {
       UnlockCheat(i);
       Unk004ecea0(n);
       if (CheatSystem->cheats[i].b0f != -1) {
-        if (!(GAME_00434630->areas[CheatSystem->cheats[i].b0f].flags & 1)) {
-          GAME_00434630->areas[CheatSystem->cheats[i].b0f].flags |= 1;
+        if (!(Game_->areas[CheatSystem->cheats[i].b0f].flags7 & 1)) {
+          Game_->areas[CheatSystem->cheats[i].b0f].flags7 |= 1;
         }
       }
       n++;
     }
   }
-  for (i32 k = 6; k < 9; k++) {
-    GAME_00434630->hintBits[k] = -1;
+  for (i32 k = 0; k < 3; k++) {
+    Game_->shop_cheats[k] = -1;
   }
 }
 
@@ -2948,9 +2840,9 @@ void Cheats_UnlockFlagged_00434e90() {
       n++;
     }
   }
-  *(i32 *)((char *)(*(EpisodeCheckGame **)&Game_) + 0x7ba8) = -1;
-  *(i32 *)((char *)(*(EpisodeCheckGame **)&Game_) + 0x7bac) = -1;
-  *(i32 *)((char *)(*(EpisodeCheckGame **)&Game_) + 0x7bb0) = -1;
+  *(i32 *)&Game_->shop_suits[0] = -1;
+  *(i32 *)&Game_->shop_suits[1] = -1;
+  *(i32 *)&Game_->shop_suits[2] = -1;
 }
 
 struct CoinPacket00434f60 {
@@ -2988,7 +2880,7 @@ void ConfigureComplexShadow(GameObject_s *object);
 void FUN_00434f60() {
   i32 i;
   GameObject_s **players = (GameObject_s **)Player;
-  if (*(char *)&WORLD->current_level->flags & 2) {
+  if (WORLD->current_level->flags & 2) {
     MenuReset();
   }
   for (i = 0; i < 8; ++i) {
@@ -3370,12 +3262,10 @@ void CheckResetBits() {
     FUN_004f2bc0(WORLD);
   }
   FUN_00639100((Unk639100Sys *)WORLD->char_platform_sys);
-  SetDefaultAudioOptions005a0700(
-      (i32)WORLD,
-      (OPTIONSSAVE_s *)((char *)(*(EpisodeCheckGame **)&Game_) + 4));
-  TempOptions.sound_volume = ((u8 *)(*(EpisodeCheckGame **)&Game_))[8];
-  TempOptions.music_volume = ((u8 *)(*(EpisodeCheckGame **)&Game_))[9];
-  TempOptions.master_volume = ((u8 *)(*(EpisodeCheckGame **)&Game_))[10];
+  SetDefaultAudioOptions005a0700((i32)WORLD, &Game_->options);
+  TempOptions.sound_volume = Game_->options.sfx_volume;
+  TempOptions.music_volume = Game_->options.music_volume;
+  TempOptions.master_volume = Game_->options.master_volume;
   if (WORLD->level_progress != 0 && (WORLD->level_progress->flags & 2) == 0 &&
       WORLD->camera_splines[1] != 0 && g_unk00acb070 == 0 &&
       g_unk00acafd0 == 0 && g_unk009c5a60 == 0) {
@@ -3417,9 +3307,7 @@ void CheckResetBits() {
   }
   CreditsClearDebris(WORLD->level_progress);
   Credits_FillFlags(WORLD->level_progress);
-  SuperCounters_TurnOffChars(
-      g_unk00ab096c, (u16 *)((char *)(*(EpisodeCheckGame **)&Game_) + 0x7e10),
-      1);
+  SuperCounters_TurnOffChars(g_unk00ab096c, Game_->super_counters, 1);
   if (WORLD->area != 0 && (WORLD->area->flags & 0x40) != 0) {
     Tag_SetMode(3, 1.0f, 0x1e);
   } else if (VehicleArea != 0) {
@@ -3457,7 +3345,7 @@ i32 NewBlockAction(GameObject_s *obj);
 void NewRumble(struct nupad_s *pad, float strength, i32);
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis,
                     nuvec_s *source);
-void FUN_004c3920(char *p);
+void FUN_004c3920(GameObject_s *p);
 struct Unk004fc450Obj;
 i32 getMaxTorpedos(GameObject_s *obj);
 
@@ -3509,11 +3397,10 @@ void DeflectPart(PART_s *part, GameObject_s *object, f32 speed, f32 gravity,
     if (object->character_context == 0x18) {
       NewBlockAction(object);
     }
-    NewRumble((struct nupad_s *)((struct nupad_s *)object->p112c->bound_pad),
-              0.75f, 0);
+    NewRumble((struct nupad_s *)object->p112c->bound_pad, 0.75f, 0);
     GameCam_Judder(GameCam, -0.2f, 0, 0);
     if (debris != -1) {
-      FUN_004c3920((char *)object);
+      FUN_004c3920(object);
     }
   }
 }
@@ -3679,11 +3566,8 @@ void PartCollide(PART_s *part, i32 threeDimensional) {
           if (object->f11cc >= 1.0f) {
             ObjHitShield(part->owner, object, object->shield_hitpoints, 0);
           } else if (CannotKill((Obj005dfb50 *)object)) {
-            NewRumble(
-                (nupad_s *)((struct nupad_s *)part->owner->p112c->bound_pad),
-                0.5f, 0);
-            NewRumble((nupad_s *)((struct nupad_s *)object->p112c->bound_pad),
-                      0.5f, 0);
+            NewRumble((nupad_s *)part->owner->p112c->bound_pad, 0.5f, 0);
+            NewRumble((nupad_s *)object->p112c->bound_pad, 0.5f, 0);
           } else {
             ((i32 (*)(GameObject_s *, GameObject_s *, i32, i32, i32, i32))
                  ObjHitObj)((part->flags10c & 0x10000) != 0 ? 0 : part->owner,
@@ -3805,19 +3689,18 @@ void Areas_OpenAll(i32 flag) {
   i32 i;
   for (i = 0; i < AREACOUNT; i++) {
     if (flag == 0 || ADataList[i].challenge_trial_time != 0) {
-      ((char *)(*(EpisodeCheckGame **)&Game_))[i * 12 + 0x77da] = 1;
-      ((char *)(*(EpisodeCheckGame **)&Game_))[i * 12 + 0x77db] = 1;
+      Game_->areas[i].open = 1;
+      Game_->areas[i].area_complete = 1;
       u16 n = ADataList[i].challenge_trial_time;
       if (n > 0) {
-        *(f32 *)((char *)(*(EpisodeCheckGame **)&Game_) + i * 12 + 0x77e0) =
-            (f32)((f64)n - 0.5);
+        Game_->areas[i].challenge_trial_time = (f32)((f64)n - 0.5);
       }
       if (flag != 0) {
-        ((char *)(*(EpisodeCheckGame **)&Game_))[i * 12 + 0x77df] |= 2;
+        Game_->areas[i].flags7 |= 2;
       }
     }
   }
-  ((char *)(*(EpisodeCheckGame **)&Game_))[3] = 1;
+  Game_->b3 = 1;
   if (WORLD != 0 && WORLD->current_level != 0 &&
       (WORLD->current_level->flags & 0x1000000) != 0) {
     ((void (*)(char *))Unk_00496420)(((char *)WORLD));
@@ -3835,7 +3718,7 @@ extern i16 id_GLIDEPACK;
 // An entry of the table Unk_InitItemTable works on.
 extern EXTRAMODEL g_unk00936eb0[7];
 extern Unk5a64b0Block g_unk009373cc;
-extern Unk00937608Item g_unk00937608[10];
+extern SUIT_s g_unk00937608[10];
 extern Unk004e59a0Ent g_unk00937928[55];
 extern i16 *g_unk00937bbc[8];
 
@@ -4030,7 +3913,7 @@ void AddPartDebris(PARTDEBRISSYS *sys, i32 index, NUVEC *position);
 // Hub build-it finish callback (saga-pc GizBuildIt_FinishFn_Game).
 static void FUN_004374e0(void *buildit) {
   if (WORLD->area != NULL && (WORLD->area->flags & 0x40) != 0 &&
-      buildit == g_unk009c9fc0[0] && (*((u8 *)Game_ + 0x7bd8) & 0x80) == 0) {
+      buildit == g_unk009c9fc0[0] && (Game_->hub_flags & 0x80) == 0) {
     AddFancyMessageRGB(TTab[g_unk009cdaa0], 0.0f, 0.0f, 0.6f, 1.25f, 1, 255, 0,
                        0);
     FUN_00434da0();
@@ -4064,7 +3947,7 @@ void Unk_004e59a0(struct Unk004e59a0Ent *e);
 i32 FindEpisodeOfLevel(i32 level, i32 *level_index_out);
 void Unk_SetPair_0060d0f0(i32 a, i32 b);
 void FUN_005fc400(VARIPTR *cursor, VARIPTR end);
-void Unk_InitItemTable(char *items, i32 count);
+void Unk_InitItemTable(SUIT_s *items, i32 count);
 void Collection_Configure(char *file, VARIPTR *buffer, VARIPTR *end);
 void LoadGameAudioSfx(char *filename, i32 a, i32 b);
 void FUN_005a64b0(struct Unk5a64b0Block *b);
@@ -4656,8 +4539,7 @@ extern i32 (*g_unk00acb6c4)(void);
 extern i16 **g_unk00acb6d0;
 extern i16 **g_unk00acb6d4;
 extern i32 g_unk00acb7e0;
-struct CfgClip_unk;
-extern int (*g_cutAccept_acb808)(struct CfgClip_unk *);
+extern int (*g_cutAccept_acb808)(struct cut_player_clip_config_s *);
 extern void *g_unk00acd770;
 extern i32 g_unk00acd810;
 extern u32 g_unk00acd814;
@@ -4819,8 +4701,8 @@ void InitGameAfterConfig(void) {
   // keeps in a register, so the order here is only nearly the original's.
   Unk_SetPair_0060d0f0((i32)g_unk0093faa8, (i32)g_unk009ca9a0);
   FUN_005fc400(&permbuffer_ptr, permbuffer_end);
-  Unk_InitItemTable((char *)g_unk00937608, 10);
-  g_unk00937608[2].s1a = id_GLIDEPACK;
+  Unk_InitItemTable(g_unk00937608, 10);
+  g_unk00937608[2].model_id = id_GLIDEPACK;
   g_unk00966470 = 2;
   Collection_Configure("chars\\collection.txt", &permbuffer_ptr,
                        &permbuffer_end);

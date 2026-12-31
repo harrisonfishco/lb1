@@ -151,14 +151,14 @@ i32 PartDraw_ThermalDetonator(PART_s *part) {
   numtx_s reflection;
   i32 reflected = 0;
   i32 level_index;
-  matrix = *(numtx_s *)part;
+  matrix = part->transform;
   if ((part->flags148 & 0x20000) != 0 &&
       (f64)part->reflection_height != 2000000.0 &&
       MatrixReflection(&matrix, 2, part->reflection_height,
                        WORLD->current_level->reflect_y, &reflection) != 0) {
     reflected = 1;
   }
-  if (WORLD->lev_objs[0xd1].active != 0 && WORLD->lev_objs[0xd2].active != 0) {
+  if (WORLD->lev_objs[209].active != 0 && WORLD->lev_objs[210].active != 0) {
     level_index = draw != 0 ? 0xd1 : 0xd2;
     NuSpecialDrawAt(&WORLD->lev_objs[level_index].special, &matrix);
   } else {
@@ -167,7 +167,7 @@ i32 PartDraw_ThermalDetonator(PART_s *part) {
   if (reflected != 0) {
     NuRndrStartReflectionRender(1);
     if (part->source_special != NULL) {
-      NuSpecialDrawAt((nuhspecial_s *)&part->special, &reflection);
+      NuSpecialDrawAt(&part->special, &reflection);
     }
     if (level_index != -1) {
       NuSpecialDrawAt(&WORLD->lev_objs[level_index].special, &reflection);
@@ -381,7 +381,7 @@ done:
     part->flags148 &= ~0x38000;
   }
   GameAudio_PlaySfx(0x91, (nuvec_s *)(((char *)object->context_object) + 0x10),
-                    GameAudio_GetPlrSfxBits((GameObject_s *)object), 0);
+                    GameAudio_GetPlrSfxBits(object), 0);
   NewBuzzFrames((nupad_s *)(*((void **)object->p112c)), 2, 0);
 }
 
@@ -505,7 +505,7 @@ void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
   if (idx == 0xd0) {
     GameAudio_PlaySfx(0x91,
                       (nuvec_s *)(((char *)object->context_object) + 0x10),
-                      GameAudio_GetPlrSfxBits((GameObject_s *)object), 0);
+                      GameAudio_GetPlrSfxBits(object), 0);
   }
   NewBuzzFrames((nupad_s *)(*((void **)object->p112c)), 2, 0);
 }

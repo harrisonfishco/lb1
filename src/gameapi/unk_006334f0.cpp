@@ -472,8 +472,8 @@ void GizmoPickups_Draw(char *obj) {
     if (CUTSTOPGAME == 0 ||
         (((WORLDINFO_s *)obj)->current_level->flags & 0xe0) == 0) {
       EnableShadowMapRendering(0);
-      int *p = (int *)((WORLDINFO_s *)obj)->p5220;
-      FUN_00633ef0((GIZMOPICKUP_s *)p[0], (WORLDINFO_s *)obj, p[2]);
+      Unk_WorldInfo5220 *p = ((WORLDINFO_s *)obj)->p5220;
+      FUN_00633ef0(p->list, (WORLDINFO_s *)obj, p->count);
       FUN_00633ef0(((WORLDINFO_s *)obj)->p5220->temp_list, (WORLDINFO_s *)obj,
                    0x40);
       ResetShadowMapRendering();
@@ -816,15 +816,14 @@ void GizmoPickups_Reset(void *world_ptr, void *unused, void *progress_ptr) {
         }
         if (!(pickup->state & 0x40)) {
           SUPERCOUNTER *counter =
-              (SUPERCOUNTER *)SuperCounter_FindFromNameAndLevel(pickup->name,
-                                                                world, NULL);
+              SuperCounter_FindFromNameAndLevel(pickup->name, world, NULL);
           if (counter != NULL && SuperCounter_AnyCollected(counter, world))
             pickup->state |= 0x40;
         }
       }
       if (GizmoPickupSys->type_d != -1 &&
           pickup->type_index == GizmoPickupSys->type_d) {
-        if (SuperStory != 0 || (((u8 *)Game_AreaSave) != NULL &&
+        if (SuperStory != 0 || (Game_AreaSave != NULL &&
                                 (Game_AreaSave[world->area_index].flags7 & 1)))
           pickup->state |= 0x100;
       }
@@ -1027,16 +1026,6 @@ struct MiniKitWorld {
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 extern "C" float NuAnimEndFrameOld(void *animation_data);
-struct Unk636930Item {
-  char name[8];
-  nuvec_s position; // 0x08
-  char pad14[4];
-  u16 flags; // 0x18
-  char pad1a[0x25 - 0x1a];
-  u8 type_index; // 0x25
-  u16 rotation;  // 0x26
-  f32 timer;     // 0x28
-};
 extern i32 MiniCutCam;
 extern i32 turret_gizmotype_id;
 extern i32 buildit_gizmotype_id;
@@ -1062,7 +1051,7 @@ struct Unk636930Type {
   u8 pad0[0xf];
   u8 disabled; // 0x0f
   u8 pad10[0x24 - 0x10];
-  void (*update_fn)(WORLDINFO_s *, Unk636930Item *); // 0x24
+  void (*update_fn)(WORLDINFO_s *, GIZMOPICKUP_s *); // 0x24
 };
 
 extern numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
@@ -1136,7 +1125,7 @@ struct GIZMOPICKUP_s *GizmoPickup_InBox(WORLDINFO_s *world, i32 player,
   if (e == 0) {
     return 0;
   }
-  Pk635180Type *t = &*(Pk635180Type *)((char *)&GizmoPickupSys->types[player]);
+  Pk635180Type *t = &*(Pk635180Type *)&GizmoPickupSys->types[player];
   if (t->off == 0) {
     f32 r = t->radius * AreaPickupScale;
     nuvec_s min;
@@ -1725,7 +1714,7 @@ void AddMiscPickups(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e) {
   }
 }
 
-static void FUN_00636930(WORLDINFO_s *world, Unk636930Item *pickup, i32 count,
+static void FUN_00636930(WORLDINFO_s *world, GIZMOPICKUP_s *pickup, i32 count,
                          i32 play_nearby) {
   i32 detectors;
   i32 index;
@@ -1758,19 +1747,19 @@ static void FUN_00636930(WORLDINFO_s *world, Unk636930Item *pickup, i32 count,
   }
   SuperCounters_ResetProcessed(world);
   for (index = 0; index < count; ++index, ++pickup) {
-    if (!(pickup->flags & 1)) {
+    if (!(pickup->state & 1)) {
       continue;
     }
-    pickup->rotation += FRAMETIME * 16384.0;
-    pickup->flags |= 0x20;
-    if ((pickup->flags & 0x40) && GizmoPickupSys->type_c != -1) {
+    pickup->s26 += FRAMETIME * 16384.0;
+    pickup->state |= 0x20;
+    if ((pickup->state & 0x40) && GizmoPickupSys->type_c != -1) {
       type = &GizmoPickupSys->types[GizmoPickupSys->type_c];
-    } else if ((pickup->flags & 0x100) && GizmoPickupSys->type_e != -1) {
+    } else if ((pickup->state & 0x100) && GizmoPickupSys->type_e != -1) {
       type = &GizmoPickupSys->types[GizmoPickupSys->type_e];
     } else {
       type = &GizmoPickupSys->types[pickup->type_index];
     }
-    if (!(pickup->flags & 8) && ((Unk636930Type *)type)->disabled == 0) {
+    if (!(pickup->state & 8) && ((Unk636930Type *)type)->disabled == 0) {
       effect_flags = type->flags;
       if (effect_flags & 0x2c) {
         eligible = 1;
@@ -1778,7 +1767,7 @@ static void FUN_00636930(WORLDINFO_s *world, Unk636930Item *pickup, i32 count,
                                                     &counter_pickup);
         if (counter != NULL) {
           complete = 0;
-          if ((!(pickup->flags & 2) || !(pickup->flags & 4)) &&
+          if ((!(pickup->state & 2) || !(pickup->state & 4)) &&
               !(counter->processed_flags & 1) &&
               counter_pickup->position_gizmo != NULL) {
             gizmo = counter_pickup->position_gizmo;
@@ -1822,24 +1811,24 @@ static void FUN_00636930(WORLDINFO_s *world, Unk636930Item *pickup, i32 count,
         }
       }
     }
-    if (pickup->timer > 0.0f) {
-      if (pickup->timer <= 2.0f) {
-        if (pickup->timer <= 0.0f) {
-          pickup->flags &= ~2;
+    if (pickup->f28 > 0.0f) {
+      if (pickup->f28 <= 2.0f) {
+        if (pickup->f28 <= 0.0f) {
+          pickup->state &= ~2;
         } else if (GameTimer.update_count % 6 >= 3) {
-          pickup->flags &= ~0x20;
+          pickup->state &= ~0x20;
         }
       }
       if (MiniCutCam != 2) {
-        timer = pickup->timer - FRAMETIME;
-        pickup->timer = timer;
+        timer = pickup->f28 - FRAMETIME;
+        pickup->f28 = timer;
         if (timer < 0.0f) {
-          pickup->flags &= ~1;
+          pickup->state &= ~1;
         }
       }
     }
-    if (((Unk636930Type *)type)->disabled == 0 && !(pickup->flags & 8) &&
-        (pickup->flags & 2) && (pickup->flags & 4) &&
+    if (((Unk636930Type *)type)->disabled == 0 && !(pickup->state & 8) &&
+        (pickup->state & 2) && (pickup->state & 4) &&
         ((Unk636930Type *)type)->update_fn != NULL) {
       ((Unk636930Type *)type)->update_fn(world, pickup);
     }
@@ -1855,8 +1844,8 @@ static void FUN_00636930(WORLDINFO_s *world, Unk636930Item *pickup, i32 count,
 
 void GizmoPickups_Update(WORLDINFO_s *o, void *unused, f32 dt) {
   if (o != 0) {
-    FUN_00636930(o, (Unk636930Item *)o->p5220->list, o->p5220->count, 1);
-    FUN_00636930(o, (Unk636930Item *)o->p5220->temp_list, 0x40, 0);
+    FUN_00636930(o, o->p5220->list, o->p5220->count, 1);
+    FUN_00636930(o, o->p5220->temp_list, 0x40, 0);
   }
 }
 

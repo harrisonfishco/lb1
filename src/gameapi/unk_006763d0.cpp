@@ -3,6 +3,7 @@
 // copies of the header statics and ends at 0x678b90.
 
 #include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_type_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
@@ -84,7 +85,7 @@ void Puzzle_PreLoad(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world != NULL && world->puzzle_sys != NULL) {
     i32 i = 0;
-    nuhspecial_s *piece = world->puzzle_sys->pieces;
+    nuhspecial_s *piece = &world->puzzle_sys->pieces[0];
     for (; i < 9; i++, piece++) {
       sprintf(name, "Ac_%d", i + 1);
       if (NuSpecialFind(world->current_gscn, piece, name, 1))
@@ -164,46 +165,21 @@ static void Unk_FindGridEight(Unk676520Obj *o) {
   }
 }
 
-struct PuzzleItemView0094 {
-  char pad0[0x10];
-  nuvec_s pos10;
-  char pad1c[0x34 - 0x1c];
-  nuvec_s pos34;
-  char pad40[0x54 - 0x40];
-  u16 flags54;
-  char pad56[0x94 - 0x56];
-};
-struct PuzzleSysView0094 {
-  PuzzleItemView0094 *items;
-  i32 count;
-};
-struct PuzzleWorldInfoView {
-  char pad0[0x52fc];
-  PuzzleSysView0094 *puzzle;
-};
-struct PuzzleWorldView {
-  char pad0[0x52fc];
-  PuzzleSysView0094 *puzzle;
-};
-struct PuzzleObjView {
-  char pad0[0x19c];
-  nuvec_s pos19c;
-};
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 float NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
-PuzzleItemView0094 *FUN_00676580(PuzzleWorldInfoView *info, nuvec_s *pos,
-                                 f32 *dist_out, nuvec_s *pos_out) {
+PUZZLE_s *FUN_00676580(WORLDINFO_s *info, nuvec_s *pos, f32 *dist_out,
+                       nuvec_s *pos_out) {
   f32 best = 1e9f;
-  PuzzleItemView0094 *found = 0;
-  if (info->puzzle == 0 || info->puzzle->items == 0) {
+  PUZZLE_s *found = 0;
+  if (info->puzzle_sys == 0 || info->puzzle_sys->puzzles == 0) {
     return 0;
   }
-  PuzzleItemView0094 *item = info->puzzle->items;
-  for (i32 i = 0; i < info->puzzle->count; i++, item++) {
-    f32 d = NuVecDistSqr(pos, &item->pos10, 0);
+  PUZZLE_s *item = info->puzzle_sys->puzzles;
+  for (i32 i = 0; i < info->puzzle_sys->count; i++, item++) {
+    f32 d = NuVecDistSqr(pos, &item->pos, 0);
     if (d < best) {
       best = d;
       found = item;
@@ -213,29 +189,28 @@ PuzzleItemView0094 *FUN_00676580(PuzzleWorldInfoView *info, nuvec_s *pos,
     *dist_out = best;
   }
   if (pos_out != 0 && found != 0) {
-    NuVecDistSqr(pos, &found->pos10, 0);
-    *pos_out = found->pos10;
+    NuVecDistSqr(pos, &found->pos, 0);
+    *pos_out = found->pos;
   }
   return found;
 }
 
-static PuzzleItemView0094 *FUN_00676650(char *obj) {
-  PuzzleWorldInfoView *info =
-      (PuzzleWorldInfoView *)WorldInfo_CurrentlyActive();
-  if (info == 0 || info->puzzle == 0 || info->puzzle->items == 0) {
+static PUZZLE_s *FUN_00676650(GameObject_s *obj) {
+  WORLDINFO_s *info = WorldInfo_CurrentlyActive();
+  if (info == 0 || info->puzzle_sys == 0 || info->puzzle_sys->puzzles == 0) {
     return 0;
   }
-  PuzzleItemView0094 *it = info->puzzle->items;
+  PUZZLE_s *it = info->puzzle_sys->puzzles;
   if (it == 0) {
     return 0;
   }
-  f32 best = *(f32 *)(obj + 0xac) * 2.5;
+  f32 best = obj->collision_radius * 2.5;
   i32 i;
   i32 found = -1;
   best = best * best;
-  for (i = 0; i < ((PuzzleWorldView *)WORLD)->puzzle->count; i++) {
-    if (!(it->flags54 & 4) && (it->flags54 & 1) && (it->flags54 & 2)) {
-      f32 d = NuVecXZDistSqr(&((PuzzleObjView *)obj)->pos19c, &it->pos34, 0);
+  for (i = 0; i < WORLD->puzzle_sys->count; i++) {
+    if (!it->solved && it->active && it->visible) {
+      f32 d = NuVecXZDistSqr(&obj->lower_position, &it->v34, 0);
       if (d < best) {
         best = d;
         found = i;
@@ -244,12 +219,12 @@ static PuzzleItemView0094 *FUN_00676650(char *obj) {
     it++;
   }
   if (found != -1) {
-    return &((PuzzleWorldView *)WORLD)->puzzle->items[found];
+    return &WORLD->puzzle_sys->puzzles[found];
   }
   return 0;
 }
 
-static void Unk_00676740(PuzzleItemView0094 *item) { item->flags54 |= 4; }
+static void Unk_00676740(PUZZLE_s *item) { item->solved = 1; }
 
 i32 Unk676750Obj::Check() {
   if (0) {
@@ -347,18 +322,6 @@ struct Unk678170Target {
   char pad38[4];
   f32 f3c;
 };
-struct Unk678170Obj {
-  char pad0[0x5c];
-  f32 f5c;
-  char pad60[4];
-  f32 f64;
-  char pad68[0x9bc - 0x68];
-  Unk678170Target *target;
-  char pad9c0[0x1440 - 0x9c0];
-  f32 f1440;
-  char pad1444[4];
-  f32 f1448;
-};
 
 struct Unk6768e0Obj {
   u8 pad0[0x62];
@@ -413,8 +376,6 @@ static void Unk_PuzzleShuffle(Unk676780Obj *o, i32 count) {
     }
   }
 }
-
-#define SF_AT(p, o, T) (*(T *)((char *)(p) + (o)))
 
 struct GAMECAMERA_s;
 struct GameObject_s;
@@ -483,10 +444,11 @@ struct Unk676fc0Part {
   u8 piece;    // 0x91
 };
 
-#define PAD_AT(o) SF_AT(o, 0x112c, char *)
 // A direction counts when it is held or was just pressed.
 #define PAD_DIR(o, mask)                                                       \
-  (((SF_AT(PAD_AT(o), 0x10, u32) & mask) || (SF_AT(PAD_AT(o), 8, u32) & mask)) \
+  ((((*(u32 *)((char *)((*(char **)((char *)(o) + (0x112c)))) + (0x10))) &     \
+     mask) ||                                                                  \
+    ((*(u32 *)((char *)((*(char **)((char *)(o) + (0x112c)))) + (8))) & mask)) \
        ? 1                                                                     \
        : 0)
 #define PUZZLE_DEC(v) ((v) - 1 <= 0 ? 0 : (v) - 1)
@@ -506,12 +468,14 @@ static void FUN_00676a00(char *obj, Unk676fc0Part *part) {
     // Exact, but this spelling is a guess: a release assert that compiles to
     // __assume gives the first pad read its own address value, so that it does
     // not share its load with the later reads. A null pad would crash here.
-    char *&pad = PAD_AT(obj);
+    char *&pad = (*(char **)((char *)(obj) + (0x112c)));
     __assume(pad != 0);
-    left = ((SF_AT(pad, 0x10, u32) & g_unk0095f748) ||
-            (SF_AT(PAD_AT(obj), 8, u32) & g_unk0095f748))
-               ? 1
-               : 0;
+    left =
+        (((*(u32 *)((char *)(pad) + (0x10))) & g_unk0095f748) ||
+         ((*(u32 *)((char *)((*(char **)((char *)(obj) + (0x112c)))) + (8))) &
+          g_unk0095f748))
+            ? 1
+            : 0;
     right = PAD_DIR(obj, g_unk0095f74c);
     if (left && right) {
       left = right = 0;
@@ -704,30 +668,35 @@ void FUN_00676fc0(GameObject_s *obj_, i32 hold) {
   if (obj == NULL || world == NULL || g_unk00960564 == -1) {
     return;
   }
-  b = SF_AT(SF_AT(obj, 0x112c, char *), 8, u32) & g_unk0095f72c;
-  a = SF_AT(SF_AT(obj, 0x112c, char *), 8, u32) & g_unk0095f728;
-  had = (SF_AT(obj, 0x1418, u32) >> 0x14) & 1;
-  SF_AT(obj, 0x1418, u32) &= 0xffefffff;
-  if (SF_AT(obj, 0x9db, i8) == g_unk00960564) {
+  b = (*(u32 *)((char *)((*(char **)((char *)(obj) + (0x112c)))) + (8))) &
+      g_unk0095f72c;
+  a = (*(u32 *)((char *)((*(char **)((char *)(obj) + (0x112c)))) + (8))) &
+      g_unk0095f728;
+  had = ((*(u32 *)((char *)(obj) + (0x1418))) >> 0x14) & 1;
+  (*(u32 *)((char *)(obj) + (0x1418))) &= 0xffefffff;
+  if ((*(i8 *)((char *)(obj) + (0x9db))) == g_unk00960564) {
     Unk676fc0Part *part;
     if ((PlayerItems_GetAllCarriedItemFlags((GameObject_s *)obj) & 0x100000) !=
         0) {
       i32 slot;
       if (Unk_005f40d0((GameObject_s *)obj, 0x100000, 0, 1, 0) == NULL) {
-        SF_AT(obj, 0x9db, u8) = 0xff;
+        (*(u8 *)((char *)(obj) + (0x9db))) = 0xff;
         GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
         return;
       }
-      slot = SF_AT(obj, 0x9d0, i16);
-      if (SF_AT(SF_AT(SF_AT(obj, 0x50, char *), 0xc, char *), slot * 4, i32) !=
-              0 &&
+      slot = (*(i16 *)((char *)(obj) + (0x9d0)));
+      if ((*(i32 *)((char *)((*(char **)((char *)((*(char **)((char *)(obj) +
+                                                              (0x50)))) +
+                                         (0xc)))) +
+                    (slot * 4))) != 0 &&
           AnimPlaying((ANIMPACKET_s *)(obj + 8), slot, 1, 0) == NULL) {
         return;
       }
-      SF_AT(obj, 0x98c, f32) += FRAMETIME;
-      part = SF_AT(obj, 0x9bc, Unk676fc0Part *);
+      (*(f32 *)((char *)(obj) + (0x98c))) += FRAMETIME;
+      part = (*(Unk676fc0Part **)((char *)(obj) + (0x9bc)));
       if (part != NULL && (!part->b2 || part->b0) &&
-          (SF_AT(SF_AT(obj, 0x112c, char *), 8, u32) & g_unk0095f734) == 0) {
+          ((*(u32 *)((char *)((*(char **)((char *)(obj) + (0x112c)))) + (8))) &
+           g_unk0095f734) == 0) {
         if (hold == 0 && b == 0 && a == 0) {
           FUN_00676a00(obj, part);
         } else {
@@ -735,13 +704,13 @@ void FUN_00676fc0(GameObject_s *obj_, i32 hold) {
           case 0:
             if (part->b5 < 3) {
               Unk_CopySlot((Unk6768e0Obj *)part, 2 - part->b5);
-              SF_AT(obj, 0x9bc, Unk676fc0Part *)->b5 -= 1;
+              (*(Unk676fc0Part **)((char *)(obj) + (0x9bc)))->b5 -= 1;
             } else {
               Unk_006764f0(world, (Unk6764f0Obj *)part);
             }
             break;
           case 1: {
-            Unk676fc0Part *p = SF_AT(obj, 0x9bc, Unk676fc0Part *);
+            Unk676fc0Part *p = (*(Unk676fc0Part **)((char *)(obj) + (0x9bc)));
             if ((hold != 0 || a != 0 || b != 0) && p->f50 == 0.0f) {
               i32 cell = p->y * 3 + p->x;
               if (cell == p->cells[p->step]) {
@@ -765,8 +734,8 @@ void FUN_00676fc0(GameObject_s *obj_, i32 hold) {
           }
         }
       } else {
-        SF_AT(obj, 0x9ed, u8) |= 1;
-        SF_AT(obj, 0x9db, u8) = 0xff;
+        (*(u8 *)((char *)(obj) + (0x9ed))) |= 1;
+        (*(u8 *)((char *)(obj) + (0x9db))) = 0xff;
         if (part != NULL) {
           part->f50 = g_unk00968a74;
           part->f58 = 0;
@@ -777,33 +746,34 @@ void FUN_00676fc0(GameObject_s *obj_, i32 hold) {
           part->b5 = 1;
         }
       }
-      part = SF_AT(obj, 0x9bc, Unk676fc0Part *);
+      part = (*(Unk676fc0Part **)((char *)(obj) + (0x9bc)));
       if (part != NULL && part->b2) {
         Hint_SetComplete(g_unk00960e28);
       }
-      if (SF_AT(obj, 0x9db, i8) == -1) {
+      if ((*(i8 *)((char *)(obj) + (0x9db))) == -1) {
         GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
       }
       return;
     }
-    SF_AT(obj, 0x9db, u8) = 0xff;
+    (*(u8 *)((char *)(obj) + (0x9db))) = 0xff;
     GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
     return;
   }
   if (((i32 (*)(char *, i32))IsUnk0062bf50Clear)(obj, 0x1f) != 0) {
-    PuzzleItemView0094 *item = FUN_00676650(obj);
+    PUZZLE_s *item = FUN_00676650((GameObject_s *)obj);
     if (item != NULL) {
       FUN_0062c880((GameObject_s *)obj, (i32)item, 0x1f);
     }
   }
-  if (SF_AT(obj, 0xb64, i32) != 0 && SF_AT(obj, 0xb82, u8) == 0x1f) {
+  if ((*(i32 *)((char *)(obj) + (0xb64))) != 0 &&
+      (*(u8 *)((char *)(obj) + (0xb82))) == 0x1f) {
     char *target = (char *)FUN_0062c450((Unk0062c450Obj *)obj);
     if (target != NULL) {
-      SF_AT(obj, 0x1418, u32) |= 0x100000;
+      (*(u32 *)((char *)(obj) + (0x1418))) |= 0x100000;
       if (had == 0) {
         Unk_005f40d0((GameObject_s *)obj, 0x100000, 0, 1, 0);
       }
-      if (hold != 0 && SF_AT(obj, 0x24d, u8) != 0 &&
+      if (hold != 0 && (*(u8 *)((char *)(obj) + (0x24d))) != 0 &&
           ObjLandReady((GameObject_s *)obj) != 0 &&
           (PlayerItems_GetAllCarriedItemFlags((GameObject_s *)obj) &
            0x100000) != 0) {
@@ -811,18 +781,18 @@ void FUN_00676fc0(GameObject_s *obj_, i32 hold) {
           Unk_005f40d0((GameObject_s *)obj, 0x100000, 0, 1, 1);
           return;
         }
-        SF_AT(obj, 0x9db, u8) = (u8)g_unk00960564;
-        SF_AT(obj, 0x9bc, char *) = target;
-        SF_AT(obj, 0x9d0, i16) = g_unk00961ac8;
-        SF_AT(obj, 0x98c, f32) = 0.0f;
+        (*(u8 *)((char *)(obj) + (0x9db))) = (u8)g_unk00960564;
+        (*(char **)((char *)(obj) + (0x9bc))) = target;
+        (*(i16 *)((char *)(obj) + (0x9d0))) = g_unk00961ac8;
+        (*(f32 *)((char *)(obj) + (0x98c))) = 0.0f;
         NuVecSub((NUVEC *)&vec, (NUVEC *)(target + 0x10),
                  (NUVEC *)(obj + 0x80));
-        SF_AT(obj, 0x5a, u16) = (u16)NuAtan2D(vec.x, vec.z);
+        (*(u16 *)((char *)(obj) + (0x5a))) = (u16)NuAtan2D(vec.x, vec.z);
         Hint_SetComplete(g_unk00960e20);
         Hint_SetComplete(g_unk00960e24);
         GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
       } else {
-        SF_AT(obj, 0x1310, u32) |= 0x100;
+        (*(u32 *)((char *)(obj) + (0x1310))) |= 0x100;
       }
     }
   }
@@ -920,7 +890,7 @@ void Puzzles_Draw(void *world_ptr, void *unused, f32 dt) {
   NuFmod(GameTimer.time_elapsed, 5.0f);
   for (i = 0; i < sys->count; i++, item++) {
     if (item->visible) {
-      NuSpecialGetBounds(sys->pieces, &min, &max);
+      NuSpecialGetBounds(&sys->pieces[0], &min, &max);
       width = max.x - min.x;
       height = max.y - min.y;
       pos = v000;
@@ -1153,10 +1123,10 @@ void Puzzles_Draw(void *world_ptr, void *unused, f32 dt) {
   }
 }
 
-i32 FUN_00678170(Unk678170Obj *o) {
-  Unk678170Target *t = o->target;
-  o->f1440 = (t->f34 - o->f5c) * 5.0;
-  o->f1448 = (t->f3c - o->f64) * 5.0;
+i32 FUN_00678170(GameObject_s *o) {
+  Unk678170Target *t = (Unk678170Target *)o->context_object;
+  o->target_velocity.x = (t->f34 - o->position.x) * 5.0;
+  o->target_velocity.z = (t->f3c - o->position.z) * 5.0;
   return 0;
 }
 
@@ -1430,13 +1400,13 @@ i32 Unk_006788a0(Unk006788a0Item *item) {
   if (item->b16 != 0 || item->type == -1)
     return 0;
   for (i32 i = 0; i < 8; i++) {
-    GameObject_s *o = (GameObject_s *)Player[i];
+    GameObject_s *o = Player[i];
     if (o != NULL && (o->b1fc & 0x80) != 0) {
       if (g_unk00960564 != -1 && o->character_context == g_unk00960564) {
         if (item->type == g_unk00960e28)
           return 1;
       } else if (o->flags1310 & 0x100) {
-        if (PlayerItems_GetAllCarriedItemFlags((GameObject_s *)o) & 0x100000) {
+        if (PlayerItems_GetAllCarriedItemFlags(o) & 0x100000) {
           if (item->type == g_unk00960e24)
             return 1;
         } else if (item->type == g_unk00960e20) {

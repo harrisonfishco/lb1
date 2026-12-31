@@ -171,21 +171,13 @@ static void SearchLight_Reticule(Searchlight *self, WORLDINFO_s *o) {
   }
 }
 
-struct Obj00507520X {
-  char pad0[0xe4];
-  char *pe4;
-  char pad_e8[0x12d - 0xe8];
-  i8 b12d;
-  char pad_12e[0x13a - 0x12e];
-  u16 flags;
-};
 struct bolt_s *Bolt_Find(i32 type, struct nuvec_s *pos, void *owner);
 
 static void SearchLight_UpdateTarget(Searchlight *self, WORLDINFO_s *o) {
   if (self->target == 0 || ((char *)self->target)[0x257] != 0)
     return;
-  Obj00507520X *x = (Obj00507520X *)self->turret;
-  if ((x->pe4 != 0 && !(x->flags & 0x80)) ||
+  GIZTURRET_s *x = self->turret;
+  if ((x->opponent != 0 && !(x->flags & 0x80)) ||
       (self->rider != 0 &&
        *(i16 *)((char *)(void *)self->rider + 0x100) == 0)) {
     x->flags |= 2;
@@ -528,9 +520,8 @@ void EvilHarbourC_Update(WORLDINFO_s *world) {
         } else {
           scale = AreaPickupScale;
         }
-        message = (GAMEMESSAGE_s *)AddGameMessage(
-            "X", &blowup->initial_position, scale * 2.5, 0, 0.0f, 0xff, 0, 0xff,
-            0x10c7, 0.0f);
+        message = AddGameMessage("X", &blowup->initial_position, scale * 2.5, 0,
+                                 0.0f, 0xff, 0, 0xff, 0x10c7, 0.0f);
       }
       if (message != 0) {
         message->type = 4;
@@ -860,15 +851,15 @@ static void FUN_00508a10(PART_s *part) {
     part->reflection_height = part->time_remaining * (f64)0.1f;
     if (view->f228 == 0.0f) {
       view->f228 = 1.0f;
-      *(nuhspecial_s *)&part->special = g_unk009cea80.f24;
+      part->special = g_unk009cea80.f24;
     } else {
       view->f228 = 0.0f;
-      *(nuhspecial_s *)&part->special = g_unk009cea80.f18;
+      part->special = g_unk009cea80.f18;
     }
   }
   if (view->f230 == 1.0f && g_unk009cea80.f14 != 0 &&
-      part->position.x < ((Unk00508a10Blowup *)g_unk009cea80.f14)->pos.y) {
-    KillPart((PART_s *)part, 0);
+      part->position.x < g_unk009cea80.f14->mid_position.x) {
+    KillPart(part, 0);
     GizmoBlowupBlowup(g_unk009cea80.f14, 1, 0, 1, 0, 1);
   }
 }
@@ -922,7 +913,7 @@ static void FUN_00508b40(i32 mode, GameObject_s *obj, nuvec_s *pos) {
       p->f230 = (mode == 1) ? 1.0f : 0.0f;
     }
     GameAudio_PlaySfx(0x91, (nuvec_s *)((u8 *)obj->techno + 0x10),
-                      GameAudio_GetPlrSfxBits((GameObject_s *)obj), 0);
+                      GameAudio_GetPlrSfxBits(obj), 0);
     NewBuzzFrames((nupad_s *)obj->p112c->bound_pad, 2, 0);
   }
 }
@@ -1408,7 +1399,7 @@ static void FUN_0050a3e0(GameObject_s *obj, nuvec_s *pos) {
       p->f210 = -1;
     }
     GameAudio_PlaySfx(0x91, (nuvec_s *)((u8 *)obj->techno + 0x10),
-                      GameAudio_GetPlrSfxBits((GameObject_s *)obj), 0);
+                      GameAudio_GetPlrSfxBits(obj), 0);
     NewBuzzFrames((nupad_s *)obj->p112c->bound_pad, 2, 0);
   }
 }

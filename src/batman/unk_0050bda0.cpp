@@ -3,6 +3,7 @@
 
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/apichar_unk.h"
+#include "../gameapi/charactermodel_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameanim_unk.h"
 #include "../gameapi/gameobject_unk.h"
@@ -382,9 +383,6 @@ extern GameObject_s *player2;
 struct Byte71View;
 int IsByte71Two(Byte71View *p);
 nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
-struct Unk0050cc30Area {
-  char pad[0x40];
-};
 
 void FUN_0050cc30(WORLDINFO_s *world_) {
   i32 i;
@@ -493,14 +491,12 @@ void FUN_0050cc30(WORLDINFO_s *world_) {
         IsByte71Two((Byte71View *)(*(void **)&g_unk009c9fc0[2]))) {
       if ((world_->aisys->player_1 != 0 &&
            (g_disco.area != 0 &&
-            ((1i64 << ((Unk0050cc30Area *)g_disco.area -
-                       (Unk0050cc30Area *)world_->aisys->areas)) &
+            ((1i64 << ((AIAREA_s *)g_disco.area - world_->aisys->areas)) &
              *(unsigned long long *)((char *)world_->aisys->player_1 +
                                      0x278)) != 0)) ||
           (world_->aisys->player_2 != 0 &&
            (g_disco.area != 0 &&
-            ((1i64 << ((Unk0050cc30Area *)g_disco.area -
-                       (Unk0050cc30Area *)world_->aisys->areas)) &
+            ((1i64 << ((AIAREA_s *)g_disco.area - world_->aisys->areas)) &
              *(unsigned long long *)((char *)world_->aisys->player_1 +
                                      0x278)) != 0))) {
         g_disco.timer = 0.0f;
@@ -723,11 +719,6 @@ struct Unk0050db90Inner {
   char pad0[0xc];
   char *p0c;
 };
-struct Unk0050db90Mid {
-  char pad0[8];
-  Unk0050db90Inner *p08;
-  Unk0050db90Inner *p0c;
-};
 struct Unk0050db90Out {
   char pad0[0x10];
   f32 f10;
@@ -745,9 +736,11 @@ void FUN_0050db90(GameObject_s *obj, Unk0050db90Out *out) {
   if ((*(GameObject_s **)g_unk009c9fd0) == 0 ||
       obj == (*(GameObject_s **)g_unk009c9fd0)) {
     f32 x = FRAMETIME * 30.0;
-    Unk0050db90Mid *p = (Unk0050db90Mid *)obj->p50;
-    if (p->p0c->p0c != 0) {
-      x *= (f32) * (char *)(p->p08->p0c + 0xe) / 30.0;
+    CHARACTERMODEL_s *p = obj->p50;
+    if (((Unk0050db90Inner *)p->animations)->p0c != 0) {
+      x *= (f32) *
+           (char *)(((Unk0050db90Inner *)p->animation_configs)->p0c + 0xe) /
+           30.0;
     }
     g_unk009cf564 += x;
     if (g_unk009cf564 >= g_unk00945724) {

@@ -19,6 +19,8 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "cable_unk.h"
+#include "gamesave_unk.h"
 #include "interactivedisplaymanager_unk.h"
 #include "leveldata_unk.h"
 #include "levels_types_unk.h"
@@ -181,10 +183,10 @@ static void Unk418ef0(GameObject_s *obj, Unk418efVec *out, i32 arg) {
         (obj->p1158->collision_position.z + obj->collision_position.z) * 0.5;
     target = &mid;
   }
-  u8 *hook = ((u8 *)obj->cable157c);
-  if (hook != 0 && (hook = (*(u8 **)((u8 *)(hook) + (4)))) != 0 &&
+  CABLE_s *hook = obj->cable157c;
+  if (hook != 0 && (hook = ((CABLE_s *)hook->target)) != 0 &&
       VehicleArea != 0) {
-    target = (Unk418efVec *)(hook + 0x80);
+    target = (Unk418efVec *)((u8 *)hook + 0x80);
   } else if ((void *)Unk_00606ea0(obj, (i32 *)out) != 0) {
     target = (Unk418efVec *)(((u8 *)obj->context_object) + 0x10);
   } else {
@@ -359,10 +361,6 @@ struct Unk4199a0Piece {
   u8 pad0[0x34];
   i32 plat; // 0x34
 };
-struct Unk4199a0Level {
-  u8 pad0[0x64];
-  u32 flags64; // 0x64
-};
 
 struct WORLDINFO_s;
 
@@ -462,8 +460,7 @@ static void FUN_004199a0(void) {
       }
       if (Obj_CheckSurfaceHeight(p) != 0 && p->p1144 != 0 &&
           (p->p1144->b14 & 0x10) != 0 &&
-          (((Unk4199a0Level *)WORLD->current_level)->flags64 & 0x10000000) !=
-              0) {
+          (WORLD->current_level->flags & 0x10000000) != 0) {
         p->out_of_view = 1;
       }
       if ((i32)p->out_of_view == prev) {
@@ -540,10 +537,6 @@ struct Unk41a080Camera {
   numtx_s mtx; // 0x00
   f32 fov;     // 0x40
 };
-struct Unk41a080Save {
-  u8 pad0[0x10];
-  u8 b10; // 0x10
-};
 
 extern CHEAT_s g_unk00936f10[71];
 extern u32 g_unk0095f724;
@@ -559,8 +552,6 @@ extern i32 BonusWinner;
 extern i32 complexsockposition_forcesock;
 extern numtx_s numtx_identity;
 extern f32 g_unk009a6ecc;
-struct GAMESAVE_s;
-extern GAMESAVE_s *Game_;
 extern i32 g_unk009c5a00;
 extern i32 NewMode;
 extern f32 *g_unk009c9718;
@@ -701,7 +692,7 @@ void MoveGameCamera(GAMECAMERA_s *cam) {
     if (cutscenecam_focalLength > 0.0f) {
       ((Unk41a080Camera *)pNuCam)->fov =
           NuCameraFocalLenToFOV(cutscenecam_focalLength);
-      if (((Unk41a080Save *)Game_)->b10 != 0) {
+      if (Game_->options.widescreen != 0) {
         ((Unk41a080Camera *)pNuCam)->fov =
             ((Unk41a080Camera *)pNuCam)->fov * 0.75f;
       }
@@ -830,7 +821,7 @@ void MoveGameCamera(GAMECAMERA_s *cam) {
         MiniCutCam = 4;
       }
     }
-    pos = *(*(NUVEC **)PlayerStart);
+    pos = *PlayerStart->pos;
     position_seek = WORLD41A080->level->campos_seek;
     angle_seek = WORLD41A080->level->camang_seek;
     yaw = -1;

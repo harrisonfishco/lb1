@@ -1,6 +1,7 @@
 // batman/, file unknown: tow cable (0x00416460).
 
 #include "cable_unk.h"
+#include "../gameapi/area_unk.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
@@ -52,18 +53,14 @@ static f32 NuFdiv(f32 a, f32 b);
 static f32 NuSinApprox(i32 angle);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-struct CableWorldInner {
-  char pad[0x7c];
-  u32 flags;
-};
-extern CableWorldInner *AREA_9ca900;
+extern AREADATA_s *AREA_9ca900;
 extern WORLDINFO_s *WORLD;
 void CableInitScale(void) {
   memset(g_unk009c44c0, 0, 0xfe0);
   WORLDINFO_s *w = WORLD;
-  if (w && w->area != 0 && (*(u32 *)((char *)WORLD->area + 0x7c) & 4)) {
+  if (w && w->area != 0 && (WORLD->area->flags & 4)) {
     g_unk009c54ac = 0.15f;
-  } else if ((struct CableWorldInner *)w->area == AREA_9ca900) {
+  } else if (w->area == AREA_9ca900) {
     g_unk009c54ac = 0.7f;
   } else {
     g_unk009c54ac = 1.0f;
@@ -573,12 +570,6 @@ void UpdateCables(void) {
   }
 }
 
-struct CableDrawVtx {
-  nuvec_s pos;
-  u32 pad0c[3];
-  u32 colour;
-  f32 u, v;
-};
 struct CableDrawSource {
   u8 pad[0x15b0];
   u16 w15b0;
@@ -600,14 +591,6 @@ struct CableDrawView {
   u8 flags1fa; // 0x1fa
   u8 pad1fb;
 };
-struct CableDebrisA {
-  u8 pad[0x50];
-  i32 effect;
-};
-struct CableDebrisC {
-  u8 pad[8];
-  CableDebrisA *a;
-};
 struct Unk5ff920Mtl;
 extern Unk5ff920Mtl *g_unk00aca5b0;
 struct SHADOWMTL_s;
@@ -625,7 +608,7 @@ void FUN_00417720(void) {
   f32 fraction;
   f32 length;
   CableDrawView *cable = (CableDrawView *)g_unk009c44c0;
-  CableDrawVtx vertices[2];
+  nuvtx_tc1_s vertices[2];
   nuvec_s step;
   nuvec_s laser_end;
   nuvec_s delta;
@@ -634,8 +617,8 @@ void FUN_00417720(void) {
   g_unk0093605c = g_unk009c54ac;
   g_unk00936058 = g_unk009c54ac;
   g_unk009c54a8 = 0;
-  vertices[0].colour = 0xffc8c8c8;
-  vertices[1].colour = 0xffc8c8c8;
+  vertices->diffuse = 0xffc8c8c8;
+  vertices[1].diffuse = 0xffc8c8c8;
   for (index = 0; index < 8; index++, cable++) {
     if (!(cable->flags1fa & 1)) {
       continue;
@@ -665,29 +648,28 @@ void FUN_00417720(void) {
         (cable->source && cable->source->w15b0 == id_POLICECHOPPERBOSS)) {
       for (segment = 0; segment < cable->point_count - 1; segment++) {
         fraction = NuFdiv(distance_along, cable->total_length);
-        vertices[0].pos = cable->points[segment];
-        vertices[0].pos.y = fraction * y_span + cable->points[0].y;
+        vertices->pnt = cable->points[segment];
+        vertices->pnt.y = fraction * y_span + cable->points[0].y;
         distance_along += cable->seglen[segment];
         fraction = NuFdiv(distance_along, cable->total_length);
-        vertices[1].pos = cable->points[segment + 1];
-        vertices[1].pos.y = y_span * fraction + cable->points[0].y;
+        vertices[1].pnt = cable->points[segment + 1];
+        vertices[1].pnt.y = y_span * fraction + cable->points[0].y;
         if (g_unk009c54b0) {
-          FUN_005ffa50(&vertices[0].pos, &vertices[1].pos, 1.0f, g_unk00aca5b0,
+          FUN_005ffa50(&vertices->pnt, &vertices[1].pnt, 1.0f, g_unk00aca5b0,
                        fraction, fraction, 10.0f, 5.0f);
         } else {
           NuRndrLine3d((struct RndrVtx3d_s *)vertices, SolidMtl3D, 0);
         }
         if (laser_along < laser_length) {
-          length = NuVecDist(&vertices[1].pos, &vertices[0].pos, &delta);
+          length = NuVecDist(&vertices[1].pnt, &vertices->pnt, &delta);
           if (laser_along + length > laser_length) {
             f32 scale = laser_along + length - laser_length;
             scale = scale / length;
             NuVecScale(&delta, &delta, scale);
-            NuVecAdd(&vertices[1].pos, &vertices[0].pos, &delta);
+            NuVecAdd(&vertices[1].pnt, &vertices->pnt, &delta);
           }
           NuLgtLaser(g_unk009c57e4, 0.02f, g_unk00936134, g_unk00936138,
-                     &vertices[0].pos, &delta, 0xff808040, g_unk0093613c,
-                     length);
+                     &vertices->pnt, &delta, 0xff808040, g_unk0093613c, length);
           laser_along += length;
         }
       }
@@ -729,53 +711,53 @@ void FUN_00417720(void) {
              local_distance + step_length * 0.5 < cable->seglen[segment];
              local_distance += step_length) {
           f32 sag;
-          vertices[0].pos = cursor;
+          vertices->pnt = cursor;
           sag = NuSinApprox((i32)(NuFdiv(distance_along + local_distance,
                                          cable->total_length) *
                                   32768.0)) *
                 cable->slack;
-          vertices[0].pos.y -= sag;
+          vertices->pnt.y -= sag;
           fraction = NuFdiv(local_distance, cable->seglen[segment]);
           fraction =
               fraction * ground_end + (1.0f - fraction) * ground_start + 0.05f;
-          if (vertices[0].pos.y < fraction) {
-            vertices[0].pos.y = fraction;
+          if (vertices->pnt.y < fraction) {
+            vertices->pnt.y = fraction;
           }
           NuVecAdd(&cursor, &cursor, &step);
-          vertices[1].pos = cursor;
+          vertices[1].pnt = cursor;
           sag = NuFdiv(distance_along + local_distance + step_length,
                        cable->total_length);
           if (sag > 1.0f) {
             sag = 1.0f;
           }
           sag = NuSinApprox((i32)(sag * 32768.0)) * cable->slack;
-          vertices[1].pos.y -= sag;
+          vertices[1].pnt.y -= sag;
           fraction =
               NuFdiv(local_distance + step_length, cable->seglen[segment]);
           fraction =
               fraction * ground_end + (1.0f - fraction) * ground_start + 0.05f;
-          if (vertices[1].pos.y < fraction) {
-            vertices[1].pos.y = fraction;
+          if (vertices[1].pnt.y < fraction) {
+            vertices[1].pnt.y = fraction;
           }
           if (g_unk009c54b0) {
-            FUN_005ffa50(&vertices[0].pos, &vertices[1].pos, 1.0f,
-                         g_unk00aca5b0, sag, sag, 10.0f, 5.0f);
+            FUN_005ffa50(&vertices->pnt, &vertices[1].pnt, 1.0f, g_unk00aca5b0,
+                         sag, sag, 10.0f, 5.0f);
           } else {
             NuRndrLine3d((struct RndrVtx3d_s *)vertices, SolidMtl3D, 0);
           }
           if (laser_along < laser_length) {
-            length = NuVecDist(&vertices[1].pos, &vertices[0].pos, &delta);
+            length = NuVecDist(&vertices[1].pnt, &vertices->pnt, &delta);
             if (laser_along + length > laser_length) {
               f32 scale = laser_along + length - laser_length;
               scale = scale / length;
               NuVecScale(&delta, &delta, scale);
-              NuVecAdd(&vertices[1].pos, &vertices[0].pos, &delta);
+              NuVecAdd(&vertices[1].pnt, &vertices->pnt, &delta);
             }
-            laser_end.x = delta.x + vertices[0].pos.x;
-            laser_end.y = delta.y + vertices[0].pos.y;
-            laser_end.z = delta.z + vertices[0].pos.z;
+            laser_end.x = delta.x + vertices->pnt.x;
+            laser_end.y = delta.y + vertices->pnt.y;
+            laser_end.z = delta.z + vertices->pnt.z;
             NuLgtLaser(g_unk009c57e4, 0.02f, g_unk00936134, g_unk00936138,
-                       &vertices[0].pos, &delta, 0xff808040, g_unk0093613c,
+                       &vertices->pnt, &delta, 0xff808040, g_unk0093613c,
                        length);
             laser_along += length;
           }
@@ -784,7 +766,7 @@ void FUN_00417720(void) {
         distance_along += cable->seglen[segment];
       }
       AddVariableShotDebrisEffectTimed1(
-          ((CableDebrisC *)WORLD->debris_sys)->a->effect, &laser_end, 100,
+          *(i32 *)((char *)WORLD->debris_sys->entries + 0x50), &laser_end, 100,
           FRAMETIME, 0, 0, 0);
     }
   }
@@ -918,20 +900,19 @@ extern u16 id_BATCOPTER;
 extern u32 g_unk009c61d4;
 extern i32 VehicleArea;
 
-#define CABLEFLAGGEDISTYPE00418980(bit, go, type)                              \
-  (((g_unk009c61d4 >> (bit)) & 1) &&                                           \
-   ((go != 0 && (*(u8 *)((char *)(go) + 0x1fc) & 0x80) != 0 &&                 \
-     *(u8 *)((char *)(go) + 0x257) == 0 &&                                     \
-     (*(u8 *)((char *)(go) + 0x1310) & 0x40) != 0) &&                          \
-    *(u16 *)((char *)(go) + 0x15b0) == (type)))
-
 i32 FUN_00418980(i16 *ability) {
   switch (*ability) {
   case 0x1e9:
     if (VehicleArea != 0) {
       u16 type = id_BATMOBILE;
-      if (CABLEFLAGGEDISTYPE00418980(3, Player[0], type) ||
-          CABLEFLAGGEDISTYPE00418980(3, Player[1], type)) {
+      if ((((g_unk009c61d4 >> (3)) & 1) &&
+           ((Player[0] != 0 && (Player[0]->b1fc & 0x80) != 0 &&
+             Player[0]->b257 == 0 && (Player[0]->b1310 & 0x40) != 0) &&
+            (u16)Player[0]->character_id == (type))) ||
+          (((g_unk009c61d4 >> (3)) & 1) &&
+           ((Player[1] != 0 && (Player[1]->b1fc & 0x80) != 0 &&
+             Player[1]->b257 == 0 && (Player[1]->b1310 & 0x40) != 0) &&
+            (u16)Player[1]->character_id == (type)))) {
         g_unk009c61d4 &= ~8;
         return 1;
       }
@@ -940,8 +921,14 @@ i32 FUN_00418980(i16 *ability) {
   case 0x1ea:
     if (VehicleArea != 0) {
       u16 type = id_BATMOBILE;
-      if (CABLEFLAGGEDISTYPE00418980(2, Player[0], type) ||
-          CABLEFLAGGEDISTYPE00418980(2, Player[1], type)) {
+      if ((((g_unk009c61d4 >> (2)) & 1) &&
+           ((Player[0] != 0 && (Player[0]->b1fc & 0x80) != 0 &&
+             Player[0]->b257 == 0 && (Player[0]->b1310 & 0x40) != 0) &&
+            (u16)Player[0]->character_id == (type))) ||
+          (((g_unk009c61d4 >> (2)) & 1) &&
+           ((Player[1] != 0 && (Player[1]->b1fc & 0x80) != 0 &&
+             Player[1]->b257 == 0 && (Player[1]->b1310 & 0x40) != 0) &&
+            (u16)Player[1]->character_id == (type)))) {
         g_unk009c61d4 &= ~4;
         return 1;
       }

@@ -1,7 +1,9 @@
 // gameapi/lighting_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "lighting_unk.h"
+#include "../batman/leveldata_unk.h"
 #include "../batman/pcsettings_unk.h"
+#include "../batman/worldinfo_type_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nu3d/nucamera.h"
@@ -15,7 +17,9 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec4.h"
+#include "area_unk.h"
 #include "cutscene/cutinfo_unk.h"
+#include "edgizshadow_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
@@ -37,39 +41,6 @@ struct CutStopInfo_unk;
 extern CutStopInfo_unk *g_unk00acb71c;
 extern i32 editor_active;
 
-struct ShadowEditor_s {
-  nuvec_s direction;      // 0x00
-  f32 secondary_strength; // 0x0c
-  f32 spread;             // 0x10
-  f32 falloff;            // 0x14
-  f32 bias;               // 0x18
-  f32 softness;           // 0x1c
-  f32 distance20;         // 0x20
-  f32 distance24;         // 0x24
-  char pad28[0x34 - 0x28];
-  f32 height_offset; // 0x34
-};
-
-struct ShadowLevel_s {
-  char pad0[0x64];
-  u32 flags; // 0x64
-  char pad68[0xd4 - 0x68];
-  i32 mode; // 0xd4
-};
-
-struct ShadowArea_s {
-  char pad0[0x7c];
-  u32 flags; // 0x7c
-};
-
-struct ShadowWorld_s {
-  char pad0[0x12c];
-  ShadowLevel_s *current_level; // 0x12c
-  ShadowArea_s *area;           // 0x130
-  char pad134[0x5284 - 0x134];
-  ShadowEditor_s *shadow_editor; // 0x5284
-};
-
 extern f32 FRAMETIME;
 
 struct BURN_SET;
@@ -85,10 +56,6 @@ struct BurnParams00439fd0 {
 struct Light00439fd0 {
   char pad0[4];
   u8 enabled;
-};
-struct ShadowEd00439fd0 {
-  char pad0[0x28];
-  f32 c0, c1, c2;
 };
 struct CutStopInfo_unk;
 extern CutStopInfo_unk *g_unk00acb71c;
@@ -116,12 +83,9 @@ void FUN_00439fd0(void *view) {
   }
   if ((Players_AveragePos(&average, NULL) != 0 || netclient != 0) &&
       ((Light00439fd0 *)PCShadowCurrentLight)->enabled != 0) {
-    NuRndrSetShadowCoefficient(
-        0, ((ShadowEd00439fd0 *)((ShadowEditor_s *)WORLD->shadow_editor))->c0);
-    NuRndrSetShadowCoefficient(
-        1, ((ShadowEd00439fd0 *)((ShadowEditor_s *)WORLD->shadow_editor))->c1);
-    NuRndrSetShadowCoefficient(
-        2, ((ShadowEd00439fd0 *)((ShadowEditor_s *)WORLD->shadow_editor))->c2);
+    NuRndrSetShadowCoefficient(0, WORLD->shadow_editor->coefficients[0]);
+    NuRndrSetShadowCoefficient(1, WORLD->shadow_editor->coefficients[1]);
+    NuRndrSetShadowCoefficient(2, WORLD->shadow_editor->coefficients[2]);
     UpdateShadowFlag();
   }
 }
@@ -181,8 +145,9 @@ f32 g_unk0096595c = 0.6f;
 f32 g_unk00965960 = 0.16f; // icon size
 f32 g_unk00965964 = -0.5f;
 f32 g_unk00965968 = -0.5f;
-SuitRouteItemData g_unk00965a18[1] = {{{"?", "?", "?"}, {0}, "??", -1}};
-SuitRouteList g_unk00965a68 = {(SuitRouteRecord *)g_unk00965a18, 1};
+SUIT_s g_unk00965a18[1] = {
+    {"?", "?", "?", 0, 0, 0, '?', '?', 0, {0}, {0}, 0, 0, -1, -1}};
+SUITTABLE_s g_unk00965a68 = {g_unk00965a18, 1};
 i32 g_unk00966470 = -1;
 i32 g_unk00966474 = -1;
 i32 g_unk00966478 = -1;
@@ -467,7 +432,7 @@ void FUN_0063de30(RTL_DATA *a, f32 b) {
   p[0x3e] *= b;
   p[0x3f] *= b;
   p[0x40] *= b;
-  FUN_0058c440((RTL_DATA *)local.d);
+  FUN_0058c440((RTL_DATA *)&local);
 }
 
 void FUN_0058c4b0(RTL_DATA *obj);
@@ -487,7 +452,7 @@ void SetLights_Specular_RTLDATA(RTL_DATA *a, f32 b) {
   p[0x3e] *= b;
   p[0x3f] *= b;
   p[0x40] *= b;
-  FUN_0058c4b0((RTL_DATA *)local.d);
+  FUN_0058c4b0((RTL_DATA *)&local);
 }
 
 void SetLevelLights(void *set, f32 scale) {
@@ -548,11 +513,11 @@ void FUN_0063e140(f32 intensity) {
   LightingSetSpecularLight(&g_unk00965854, NULL);
 }
 
-void FUN_0063e260(void *c, void *b, void *a) {
-  rtlResetEx((RTL_DATA *)b, 1);
+void FUN_0063e260(void *c, RTL_DATA *b, void *a) {
+  rtlResetEx(b, 1);
   if (c != NULL) {
     ((void (*)(void *, void *, void *, i32, i32, f32, i32))rtlApplySetScale)(
-        a, b, c, 0, -1, 1.0f, 0);
+        a, (void *)b, c, 0, -1, 1.0f, 0);
   }
 }
 
@@ -584,10 +549,6 @@ struct ShadowModeView {
   char pad0[0xd4];
   int mode;
 };
-struct ShadowObjView {
-  char pad0[0x12c];
-  ShadowModeView *info;
-};
 
 struct GameObject_s;
 extern GameObject_s *Player[8];
@@ -604,18 +565,18 @@ extern i32 SetUnk0095e230(i32 value);
 struct Unk2ec {
   int d[0xbb];
 };
-void FUN_0063e330(void *c, f32 f, void *a, void *buf) {
+void FUN_0063e330(void *c, f32 f, void *a, RTL_DATA *buf) {
   Unk2ec local;
   if (buf == NULL) {
-    buf = &local;
+    buf = (RTL_DATA *)(&local);
   }
   memset(buf, 0, 0x2ec);
-  rtlResetEx((RTL_DATA *)buf, 1);
+  rtlResetEx(buf, 1);
   SetUnk0095e230(0);
   ((void (*)(void *, void *, void *, i32, i32, f32, i32))rtlApplySetScale)(
-      a, buf, c, 0, -1, f, 0);
+      a, (void *)buf, c, 0, -1, f, 0);
   SetUnk0095e230(1);
-  FUN_0058c440((RTL_DATA *)buf);
+  FUN_0058c440(buf);
 }
 
 i32 NuFileExists(char *name);
@@ -1033,11 +994,11 @@ static i32 FUN_0063f480(nuvec_s *out, f32 *min_val) {
   return n;
 }
 
-#undef SHADOW_WORLD
+#undef WORLD
 #undef SHADOW_LIGHT
 
-void ShadowLightSetFlag(ShadowObjView *obj) {
-  switch (obj->info->mode) {
+void ShadowLightSetFlag(WORLDINFO_s *obj) {
+  switch (obj->current_level->shadowtype) {
   case 0: {
     ShadowLightView *l = (ShadowLightView *)PCShadowCurrentLight;
     if (l != NULL) {
@@ -1055,7 +1016,6 @@ void ShadowLightSetFlag(ShadowObjView *obj) {
   }
 }
 
-#define SHADOW_WORLD ((ShadowWorld_s *)WORLD)
 #define SHADOW_LIGHT ((Unk63dc90Obj *)PCShadowCurrentLight)
 
 struct Unk736ba0 {
@@ -1088,14 +1048,14 @@ void SetShadowLight(void) {
       }
       return;
     }
-    g_unk0096594c = SHADOW_WORLD->shadow_editor->height_offset;
+    g_unk0096594c = WORLD->shadow_editor->height_offset;
   }
   ((ShadowLightView *)PCShadowCurrentLight)->flag = 1;
-  if (SHADOW_WORLD->shadow_editor == NULL) {
+  if (WORLD->shadow_editor == NULL) {
     ((ShadowLightView *)PCShadowCurrentLight)->flag = 0;
     return;
   }
-  switch (SHADOW_WORLD->current_level->mode) {
+  switch (WORLD->current_level->shadowtype) {
   case 0:
     ((ShadowLightView *)PCShadowCurrentLight)->flag = 1;
     break;
@@ -1106,19 +1066,19 @@ void SetShadowLight(void) {
   target.x = center.x;
   target.y = g_unk0096594c + center.y;
   target.z = center.z;
-  i32 alternate = SHADOW_WORLD != NULL && SHADOW_WORLD->area != NULL &&
-                  (SHADOW_WORLD->area->flags & 0x100) != 0 &&
-                  (SHADOW_WORLD->current_level->flags & 0x400) == 0;
+  i32 alternate = WORLD != NULL && WORLD->area != NULL &&
+                  (WORLD->area->flags & 0x100) != 0 &&
+                  (WORLD->current_level->flags & 0x400) == 0;
   if (g_unk00acb71c != 0) {
-    direction = SHADOW_WORLD->shadow_editor->direction;
-    secondary_strength = SHADOW_WORLD->shadow_editor->secondary_strength;
+    direction = WORLD->shadow_editor->direction;
+    secondary_strength = WORLD->shadow_editor->secondary_strength;
     eye = center;
     eye.x -= g_unk00965948 * direction.x;
     eye.y -= g_unk00965948 * direction.y;
     eye.z -= g_unk00965948 * direction.z;
   } else if (FUN_0063f480(&direction, &secondary_strength) != 0 &&
              secondary_strength >= 0.0f) {
-    NuVecAdd(&direction, &direction, &SHADOW_WORLD->shadow_editor->direction);
+    NuVecAdd(&direction, &direction, &WORLD->shadow_editor->direction);
     NuVecNorm(&direction, &direction);
     eye = center;
     eye.x -= g_unk00965948 * direction.x;
@@ -1158,30 +1118,30 @@ void SetShadowLight(void) {
   f32 splits[3];
   if (g_unk00acb71c != 0) {
     splits[0] = pNuCam->near_clip;
-    splits[1] = SHADOW_WORLD->shadow_editor->distance20;
+    splits[1] = WORLD->shadow_editor->distance20;
   } else {
     splits[0] = g_unk0096593c;
-    splits[1] = SHADOW_WORLD->shadow_editor->distance20;
+    splits[1] = WORLD->shadow_editor->distance20;
   }
   g_unk00ad0bd0 = 1;
-  f32 parameter = SHADOW_WORLD->shadow_editor->secondary_strength;
+  f32 parameter = WORLD->shadow_editor->secondary_strength;
   if (alternate) {
     parameter = secondary_strength;
   }
   SHADOW_LIGHT->SetParam(0, parameter);
-  SHADOW_LIGHT->SetParam(1, SHADOW_WORLD->shadow_editor->spread);
-  SHADOW_LIGHT->SetParam(2, SHADOW_WORLD->shadow_editor->falloff);
-  SHADOW_LIGHT->SetParam(12, SHADOW_WORLD->shadow_editor->softness);
-  SHADOW_LIGHT->SetParam(9, SHADOW_WORLD->shadow_editor->bias);
+  SHADOW_LIGHT->SetParam(1, WORLD->shadow_editor->spread);
+  SHADOW_LIGHT->SetParam(2, WORLD->shadow_editor->falloff);
+  SHADOW_LIGHT->SetParam(12, WORLD->shadow_editor->softness);
+  SHADOW_LIGHT->SetParam(9, WORLD->shadow_editor->bias);
   SHADOW_LIGHT->SetParam(6, g_unk00965938);
-  SHADOW_LIGHT->SetParam(17, SHADOW_WORLD->shadow_editor->softness);
-  SHADOW_LIGHT->SetParam(15, SHADOW_WORLD->shadow_editor->bias);
+  SHADOW_LIGHT->SetParam(17, WORLD->shadow_editor->softness);
+  SHADOW_LIGHT->SetParam(15, WORLD->shadow_editor->bias);
   SHADOW_LIGHT->SetParam(8, g_unk00965938);
-  SHADOW_LIGHT->SetParam(19, SHADOW_WORLD->shadow_editor->distance24 <
-                                     SHADOW_WORLD->shadow_editor->distance20
-                                 ? SHADOW_WORLD->shadow_editor->distance24
-                                 : SHADOW_WORLD->shadow_editor->distance20);
-  SHADOW_LIGHT->SetParam(20, SHADOW_WORLD->shadow_editor->distance20);
+  SHADOW_LIGHT->SetParam(19, WORLD->shadow_editor->distance24 <
+                                     WORLD->shadow_editor->distance20
+                                 ? WORLD->shadow_editor->distance24
+                                 : WORLD->shadow_editor->distance20);
+  SHADOW_LIGHT->SetParam(20, WORLD->shadow_editor->distance20);
   ((Light63dba0 *)PCShadowCurrentLight)
       ->SetLookAt(&eye, &center, &g_unk0096592c);
   ((Unk736ba0 *)PCShadowCurrentLight)->FUN_00736ba0(camera, splits, 2);

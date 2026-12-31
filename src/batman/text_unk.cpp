@@ -16,6 +16,7 @@
 #include "../nu2api/nusound/nusound_types.h"
 #include "batman_types.h"
 #include "framecounters_unk.h"
+#include "gamesave_unk.h"
 #include "optionssave_unk.h"
 #include "pcsettings_unk.h"
 #include "textcrawl_unk.h"
@@ -210,10 +211,6 @@ void Unk_006f11e0(void);
 void NuTimeBarInit(void);
 struct nucamera_s *NuCameraCreate(void);
 i32 NuTimeBarCreateSet(i32 *colours);
-struct Unk408900Game {
-  u8 pad0[4];
-  OPTIONSSAVE_s options_save; // 0x04
-};
 // View of the PCSettingsManager fields InitOnce reads.
 struct Unk408900Settings {
   u8 pad0[0x430];
@@ -241,8 +238,6 @@ extern i32 g_unk009be48c;
 extern i32 g_unk009be594;
 extern i32 g_unk009be5a0;
 extern i32 g_unk009be59c;
-struct GAMESAVE_s;
-extern GAMESAVE_s *Game_;
 extern char *g_unk00940ef4;
 extern char g_unk00940ef8[12];
 struct nucamera_s;
@@ -292,24 +287,23 @@ extern "C" void InitOnce(i32 argc, char **argv) {
   if (m == 3) {
     m = g_d3dCoreGrab.aspect_mode2;
   }
-  ((Unk408900Game *)Game_)->options_save.widescreen = (m != 0);
+  Game_->options.widescreen = (m != 0);
   NuTimeBarInit();
   pNuCam = (nucamera_s *)(NuCameraCreate());
-  InitPanel(((Unk408900Game *)Game_)->options_save.widescreen);
+  InitPanel(Game_->options.widescreen);
   g_unk00a95fe8 = NuTimeBarCreateSet(NULL);
   g_unk00a95fb4 = NuTimeBarCreateSet(NULL);
   g_unk00a95fb8 = NuTimeBarCreateSet(NULL);
   g_unk00a95fbc = NuTimeBarCreateSet(NULL);
-  ((Unk408900Game *)Game_)->options_save.sfx_volume =
+  Game_->options.sfx_volume =
       (u8)(*(Unk408900Settings *)&g_PCSettings.file_version).GetSfxVolume();
-  ((Unk408900Game *)Game_)->options_save.music_volume =
+  Game_->options.music_volume =
       (u8)(*(Unk408900Settings *)&g_PCSettings.file_version).GetMusicVolume();
-  ((Unk408900Game *)Game_)->options_save.master_volume =
+  Game_->options.master_volume =
       (u8)(*(Unk408900Settings *)&g_PCSettings.file_version).GetMasterVolume();
-  ((Unk408900Game *)Game_)->options_save.music_enabled =
-      (g_PCSettings.music_enabled != 0);
-  SetSfxVolumeFromOptions0059f430(&((Unk408900Game *)Game_)->options_save);
-  SetMusicVolumeFromOptions0059f3c0(&((Unk408900Game *)Game_)->options_save);
+  Game_->options.music_enabled = (g_PCSettings.music_enabled != 0);
+  SetSfxVolumeFromOptions0059f430(&Game_->options);
+  SetMusicVolumeFromOptions0059f3c0(&Game_->options);
   saveloadInit(&permbuffer_base, permbuffer_end, 0x7e18, g_unk009cabdc,
                g_unk00940ef4, g_unk00940ef8, 4);
 }

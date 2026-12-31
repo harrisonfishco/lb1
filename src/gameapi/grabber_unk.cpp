@@ -24,6 +24,7 @@
 #include "characterdata_unk.h"
 #include "charactermodel_unk.h"
 #include "climb_unk.h"
+#include "explosion_unk.h"
 #include "gameanim_unk.h"
 #include "gameapi_types.h"
 #include "gamecharacterdata_unk.h"
@@ -462,7 +463,6 @@ void PartStop_Grabber(PART_s *part) {
 
 struct APIDEBRISSYS_s;
 struct GameObject_s;
-struct EXPLOSION;
 void PlaySfx(char *name, nuvec_s *pos);
 extern GAMECAMERA_s *GameCam;
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis,

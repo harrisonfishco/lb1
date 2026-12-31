@@ -231,11 +231,6 @@ struct nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 
 struct nugspline_s *NuSplineFind(nugscn_s *scene, char *name);
 
-struct Unk0065ecb0Item {
-  char pad0[4];
-  char *name;
-};
-
 void *edSpline_SplineFind(WORLDINFO_s *owner_, char *name) {
   WORLDINFO_s *owner = owner_;
   nugscn_s *scene = owner->current_gscn;
@@ -243,7 +238,7 @@ void *edSpline_SplineFind(WORLDINFO_s *owner_, char *name) {
   if (owner->splines != 0) {
     for (i = 0; i < owner->spline_count; i++) {
       if (NuStrICmp(owner->splines[i].src->name, name) == 0) {
-        return (Unk0065ecb0Item *)owner->splines[i].src;
+        return owner->splines[i].src;
       }
     }
   }
@@ -254,16 +249,17 @@ void *edSpline_SplineFind(WORLDINFO_s *owner_, char *name) {
 }
 
 void FUN_0065ed40(WORLDINFO_s *obj) {
-  char *e = (char *)obj->splines;
+  SpecialObj0065e720 *e = obj->splines;
   if (e != 0) {
     for (int i = 0; i < obj->spline_count; i++) {
-      if (NuSpecialExistsFn((nuhspecial_s *)(e + 8))) {
-        nuinstanim_s *anim = NuSpecialGetInstAnim((nuhspecial_s *)(e + 8));
-        if ((*(u8 *)(e + 0x16) & 1) || (anim != 0 && (anim->flags50 & 1))) {
-          edSpline_UpdateFromOffset((SpecialObj0065e720 *)e);
+      if (NuSpecialExistsFn((nuhspecial_s *)e->special)) {
+        nuinstanim_s *anim = NuSpecialGetInstAnim((nuhspecial_s *)e->special);
+        if ((*(u8 *)((char *)e + 0x16) & 1) ||
+            (anim != 0 && (anim->flags50 & 1))) {
+          edSpline_UpdateFromOffset(e);
         }
       }
-      e += 0x18;
+      e++;
     }
   }
 }

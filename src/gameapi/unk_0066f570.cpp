@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "area_unk.h"
+#include "edgizshadow_unk.h"
 #include "emptystring_unk.h"
 #include "gizmo_unk.h"
 // The rest of this TU is the Mac's edGizShadow file (saga
@@ -21,22 +22,6 @@ static char *edGizShadow_OutputName = "Dont Use Me!";
 i32 edGizShadow_gizmotype_id = 0;
 
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-typedef struct EDGIZSHADOW_s {
-  nuvec_s direction; // 0x00
-  f32 f0c;           // 0x0c
-  f32 f10;           // 0x10
-  f32 f14;           // 0x14
-  f32 f18;           // 0x18
-  f32 f1c;           // 0x1c
-  f32 f20;           // 0x20
-  f32 f24;           // 0x24
-  f32 f28;           // 0x28
-  f32 f2c;           // 0x2c
-  f32 f30;           // 0x30
-  f32 f34;           // 0x34
-  i32 preset;        // 0x38
-} EDGIZSHADOW;
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 extern "C" char EdFileReadChar(void);
@@ -69,31 +54,31 @@ static __declspec(noinline) void edGizShadow_SetPreset(EDGIZSHADOW *shadow,
     shadow->preset = 0;
     break;
   case 1:
-    shadow->f10 = 2.0f;
-    shadow->f14 = 0.5f;
-    shadow->f18 = 0.0001f;
-    shadow->f1c = 0.0005f;
-    shadow->f20 = 7.0f;
-    shadow->f24 = 5.0f;
-    shadow->f28 = 1.2f;
-    shadow->f2c = 0.48f;
-    shadow->f30 = 0.0f;
-    shadow->f34 = -0.5f;
-    shadow->f0c = 0.4f;
+    shadow->spread = 2.0f;
+    shadow->falloff = 0.5f;
+    shadow->bias = 0.0001f;
+    shadow->softness = 0.0005f;
+    shadow->distance20 = 7.0f;
+    shadow->distance24 = 5.0f;
+    shadow->coefficients[0] = 1.2f;
+    shadow->coefficients[1] = 0.48f;
+    shadow->coefficients[2] = 0.0f;
+    shadow->height_offset = -0.5f;
+    shadow->secondary_strength = 0.4f;
     shadow->preset = 1;
     break;
   case 2:
-    shadow->f10 = 2.0f;
-    shadow->f14 = 0.1f;
-    shadow->f18 = 0.0005f;
-    shadow->f1c = 0.01f;
-    shadow->f20 = 25.0f;
-    shadow->f24 = 15.0f;
-    shadow->f28 = 0.5f;
-    shadow->f2c = 0.0f;
-    shadow->f30 = 0.5f;
-    shadow->f34 = -15.0f;
-    shadow->f0c = 0.4f;
+    shadow->spread = 2.0f;
+    shadow->falloff = 0.1f;
+    shadow->bias = 0.0005f;
+    shadow->softness = 0.01f;
+    shadow->distance20 = 25.0f;
+    shadow->distance24 = 15.0f;
+    shadow->coefficients[0] = 0.5f;
+    shadow->coefficients[1] = 0.0f;
+    shadow->coefficients[2] = 0.5f;
+    shadow->height_offset = -15.0f;
+    shadow->secondary_strength = 0.4f;
     shadow->preset = 2;
     break;
   }
@@ -108,60 +93,60 @@ i32 edGizShadow_Load(void *world_ptr, void *unused) {
   i32 count = EdFileReadChar();
   for (i32 i = 0; i < count; i++) {
     EdFileReadNuVec(&shadow->direction);
-    shadow->f0c = EdFileReadFloat();
+    shadow->secondary_strength = EdFileReadFloat();
     if (version >= 2) {
-      shadow->f10 = EdFileReadFloat();
-      shadow->f14 = EdFileReadFloat();
+      shadow->spread = EdFileReadFloat();
+      shadow->falloff = EdFileReadFloat();
     } else {
-      shadow->f10 = 2.0f;
-      shadow->f14 = 0.5f;
+      shadow->spread = 2.0f;
+      shadow->falloff = 0.5f;
     }
     if (version >= 3) {
-      shadow->f18 = EdFileReadFloat();
-      shadow->f1c = EdFileReadFloat();
+      shadow->bias = EdFileReadFloat();
+      shadow->softness = EdFileReadFloat();
     } else {
-      shadow->f18 = 0.0005f;
-      shadow->f1c = 0.01f;
+      shadow->bias = 0.0005f;
+      shadow->softness = 0.01f;
     }
     if (version >= 4)
-      shadow->f20 = EdFileReadFloat();
+      shadow->distance20 = EdFileReadFloat();
     else
-      shadow->f20 = 22.0f;
+      shadow->distance20 = 22.0f;
     if (version >= 5) {
       EdFileReadFloat();
       EdFileReadFloat();
     }
     if (version >= 6) {
-      shadow->f28 = EdFileReadFloat();
-      shadow->f2c = EdFileReadFloat();
-      shadow->f30 = EdFileReadFloat();
+      shadow->coefficients[0] = EdFileReadFloat();
+      shadow->coefficients[1] = EdFileReadFloat();
+      shadow->coefficients[2] = EdFileReadFloat();
     }
     if (version >= 7)
-      shadow->f34 = EdFileReadFloat();
+      shadow->height_offset = EdFileReadFloat();
     if (version >= 8)
       shadow->preset = EdFileReadInt();
     if (version >= 9) {
-      shadow->f24 = EdFileReadFloat();
+      shadow->distance24 = EdFileReadFloat();
       if (version == 9) {
-        shadow->f24 = 0.9f;
+        shadow->distance24 = 0.9f;
         edGizShadow_SetPreset(shadow, version - 8);
         goto apply;
       }
     } else {
-      shadow->f24 = 0.9f;
+      shadow->distance24 = 0.9f;
     }
     if (version < 8) {
       if (world->area != NULL)
         shadow->preset = (*(u8 *)&world->area->flags & 1) ? 2 : 1;
     } else if (version < 9) {
-      shadow->f0c = 0.4f;
+      shadow->secondary_strength = 0.4f;
       edGizShadow_SetPreset(shadow, 1);
       shadow->preset = 0;
     } else if (version < 11) {
       edGizShadow_SetPreset(shadow, 1);
     } else if (version < 12) {
-      if (shadow->f0c < (f64)0.05f)
-        shadow->f0c = 0.4f;
+      if (shadow->secondary_strength < (f64)0.05f)
+        shadow->secondary_strength = 0.4f;
     }
   apply:
     edGizShadow_SetPreset(shadow, shadow->preset);
@@ -180,17 +165,17 @@ void *edGizShadow_ReserveBufferSpace(void *world_ptr) {
   world->shadow_editor->direction.z = -2.0f;
   // Preset 1 of edGizShadow_SetPreset.
   EDGIZSHADOW *shadow = world->shadow_editor;
-  shadow->f10 = 2.0f;
-  shadow->f14 = 0.5f;
-  shadow->f18 = 0.0001f;
-  shadow->f1c = 0.0005f;
-  shadow->f20 = 7.0f;
-  shadow->f24 = 5.0f;
-  shadow->f28 = 1.2f;
-  shadow->f2c = 0.48f;
-  shadow->f30 = 0.0f;
-  shadow->f34 = -0.5f;
-  shadow->f0c = 0.4f;
+  shadow->spread = 2.0f;
+  shadow->falloff = 0.5f;
+  shadow->bias = 0.0001f;
+  shadow->softness = 0.0005f;
+  shadow->distance20 = 7.0f;
+  shadow->distance24 = 5.0f;
+  shadow->coefficients[0] = 1.2f;
+  shadow->coefficients[1] = 0.48f;
+  shadow->coefficients[2] = 0.0f;
+  shadow->height_offset = -0.5f;
+  shadow->secondary_strength = 0.4f;
   shadow->preset = 1;
   world->shadow_editor->preset = 0;
   return world->shadow_editor;

@@ -886,17 +886,17 @@ void FUN_005aa370(i32 a, i32 b) {
 }
 
 void FUN_005aabd0(WORLDINFO_s *world) {
-  char *e = (char *)world->grapples;
+  GRAPPLE_s *e = world->grapples;
   if (e != 0) {
     for (i32 i = 0; i < world->grapple_count; i++) {
-      u16 f = *(u16 *)(e + 0x1e);
+      u16 f = *(u16 *)((char *)e + 0x1e);
       if ((f & 4) && (f & 1) && (f & 2)) {
         char *pair[2];
-        if (FindTwoGameObjects(pair, (i32)e, 0, 0) > 0) {
+        if (FindTwoGameObjects(pair, (i32)(char *)e, 0, 0) > 0) {
           FUN_005aa370((i32)pair[0], (i32)pair[1]);
         }
       }
-      e += 0x19c;
+      e++;
     }
   }
 }

@@ -13,6 +13,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gamesave_unk.h"
 #include "leveldata_unk.h"
 
 f32 MissionIconBaseSize = 0.125f;
@@ -211,18 +212,11 @@ void MenuUpdateMissions(MENU *menu) {
   }
 }
 
-struct Unk_GameObject1144;
+struct SUIT_s;
 struct nuhspecial_s;
 struct GameObject_s;
 extern GameObject_s *Player[8];
 
-struct MS_SAVE {
-  u8 pad00[0x7c60];
-  f32 best_times[20]; // 0x7c60
-  u8 completed[20];   // 0x7cb0
-};
-struct GAMESAVE_s;
-extern GAMESAVE_s *Game_;
 extern i32 g_unk00ab092c; // gold brick for mission
 extern f32 HubEpisodeTitleY;
 extern f32 MissionDropInAlpha;    // drop-in alpha
@@ -244,9 +238,9 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
                             void *message_box, i32 suppress_draw, i32 alpha);
-void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
-                  f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
-                  i32 draw_icon, nuhspecial_s *special);
+void FUN_0061f8f0(i32 id, SUIT_s *name, f32 x, f32 y, f32 z, f32 scale,
+                  i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
+                  nuhspecial_s *special);
 void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 other0,
                            i32 back0, i32 alternate0, i32 selecting0,
                            i32 active1, i32 select1, f32 alpha1, i32 other1,
@@ -279,15 +273,15 @@ void MenuDrawMissions(MENU *menu) {
   SmartTextEx(TTab[MissionMenuInstructionText], 0.0f, 0.525f, 1.0f,
               MissionNameScale, MissionNameScale, MissionNameScale, 0, 255, 255,
               255, 1.25f, 1, 0, 0, (i32)(96.0f * alpha));
-  if (((MS_SAVE *)Game_)->completed[MissionMenuSelection] != 0) {
+  if (Game_->missions.completed[MissionMenuSelection] != 0) {
     opacity = alpha * MissionsAlpha;
     if (opacity > 0.0f) {
       if (g_unk00ab092c != 0) {
         Hub_DrawImportantBrick(0xb5, MissionBestBrickX, HubEpisodeTitleY + 0.1f,
                                opacity, -1, -1);
       }
-      Text_MakeTime(((MS_SAVE *)Game_)->best_times[MissionMenuSelection], 0, 1,
-                    1, time);
+      Text_MakeTime(Game_->missions.best_times[MissionMenuSelection], 0, 1, 1,
+                    time);
       NuSPrintf(text, "~0(~2%s~0)", time);
       Text3DEx(text, MissionBestTimeX, MissionBestTimeY, 1.0f,
                MissionBestTimeScale, MissionBestTimeScale, MissionBestTimeScale,
@@ -302,15 +296,15 @@ void MenuDrawMissions(MENU *menu) {
         opacity *= 1.0f - (absolute_x - 0.5f) * 2.0f;
       }
       if (opacity > 0.0f) {
-        FUN_0061f8f0(
-            MissionSys->missions[i].find_character, 0, MissionIconX[i],
-            MissionIconY, 0.0f,
-            MissionIconBaseSize +
-                MissionIconScale[i] *
-                    (MissionIconSelectedSize - MissionIconBaseSize),
-            ((MS_SAVE *)Game_)->completed[i] != 0 ? 0x87 : 0x86, opacity,
-            (i == MissionMenuSelection && menu_flash ? 0.7f : 1.0f) * opacity,
-            1, 0);
+        FUN_0061f8f0(MissionSys->missions[i].find_character, 0, MissionIconX[i],
+                     MissionIconY, 0.0f,
+                     MissionIconBaseSize +
+                         MissionIconScale[i] *
+                             (MissionIconSelectedSize - MissionIconBaseSize),
+                     Game_->missions.completed[i] != 0 ? 0x87 : 0x86, opacity,
+                     (i == MissionMenuSelection && menu_flash ? 0.7f : 1.0f) *
+                         opacity,
+                     1, 0);
       }
     }
   }

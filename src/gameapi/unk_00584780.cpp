@@ -1388,7 +1388,7 @@ PART_s *AddPart(AddPartParams *parameters) {
   if (scanned == MAXPARTS) {
     return NULL;
   }
-  part = (PartX *)&Part[g_unk0095e14c].transform.m00;
+  part = (PartX *)&Part[g_unk0095e14c];
   if ((part->active & PART_IN_USE) != 0) {
     if (part->destroy_fn != NULL) {
       part->destroy_fn((PART_s *)part);

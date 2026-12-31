@@ -15,6 +15,7 @@
 #include "door_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gamecharacterdata_unk.h"
 #include "gamemsg_unk.h"
 #include "gameobject_unk.h"
 #include <stddef.h>
@@ -505,12 +506,6 @@ void FUN_006381c0(i32 effect0, i32 effect1, i32 count) {
     }
   }
 }
-struct Unk00638420Inner {
-  char padb8[0xb8];
-  f32 fb8;
-  char padbc[0xc8 - 0xbc];
-  f32 fc8;
-};
 void FUN_005cf760(GameObject_s *obj, i32 type, i32 sfx);
 void PlayGruntSfx(GameObject_s *object);
 
@@ -534,9 +529,9 @@ void FUN_00638420(GameObject_s *obj, GameObject_s *target) {
   }
   h -= obj->lower_position.y;
   h += 0.1f;
-  Unk00638420Inner *c = (Unk00638420Inner *)obj->p54->game_character;
-  if (h > c->fc8) {
-    obj->velocity.y = NuFsqrt((f32)(c->fb8 * -2.0 * h));
+  GAMECHARACTERDATA_s *c = obj->p54->game_character;
+  if (h > c->jump_height) {
+    obj->velocity.y = NuFsqrt((f32)(c->air_gravity * -2.0 * h));
   }
 }
 
@@ -567,12 +562,12 @@ i32 TagHasEntry(GameObject_s *obj) {
 struct nupad_s;
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 f32 AnimDuration(i32 a, i32 b, f32 c, f32 d, i32 e);
-i32 FUN_00638620(GameObject_s *obj, char *player) {
+i32 FUN_00638620(GameObject_s *obj, GameObject_s *player) {
   if (!TagHasEntry(obj)) {
     return 0;
   }
   if (player != 0) {
-    NewRumble(**(nupad_s ***)(player + 0x112c), 0.6f, 0);
+    NewRumble(*(nupad_s **)player->p112c, 0.6f, 0);
   }
   obj->character_context = (u8)g_unk00960530;
   obj->context_animation = g_unk009619e8;
@@ -624,7 +619,7 @@ void FUN_006386f0(GameObject_s *obj, i32 flag) {
       }
     }
   } else if ((u8)obj->character_context == 0xff && flag != 0) {
-    FUN_00638620(obj, (char *)obj->p1158);
+    FUN_00638620(obj, obj->p1158);
   }
 }
 

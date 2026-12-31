@@ -19,6 +19,7 @@
 #include "../nu2api/numath/nuvec.h"
 #include "adaptivedifficulty_unk.h"
 #include "batman_types.h"
+#include "gamesave_unk.h"
 #include "worldinfo_type_unk.h"
 #include "worldinfo_unk.h"
 #include <string.h>
@@ -436,8 +437,6 @@ extern f32 REDBRICKPOSY;
 extern f32 PANEL_REDBRICKSCALE;
 extern f32 DrawRedBrickTime;
 extern i32 g_unk00aca420;
-struct GAMESAVE_s;
-extern GAMESAVE_s *Game_;
 extern f32 RedBrickScale;
 struct GAMECAMERA_s;
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, NUVEC *source);
@@ -503,7 +502,7 @@ void EndScoreMessage(GAMEMESSAGE_s *message) {
           }
         }
       } else {
-        IncreaseScore((u32 *)((u8 *)Game_ + 0x7bd0), message->score, 1);
+        IncreaseScore(&Game_->coins, message->score, 1);
       }
     }
   } else if (message->player_index == 0 || message->player_index == 1) {
@@ -726,7 +725,7 @@ static void FUN_0048c970(nuvec_s *pos) {
   AddGameDebris(WORLD->debris_sys, (VehicleArea != 0) + 9, pos);
   GameAudio_PlaySfx(0x38, pos, 3, 0);
   i32 i = WORLD->area_index;
-  if (i == -1 || !(((u8 *)Game_)[i * 12 + 0x77df] & 1)) {
+  if (i == -1 || !(Game_->areas[i].flags7 & 1)) {
     nuvec_s v;
     ADDGAMEMSG msg;
     v.x = REDBRICKPOSX;
@@ -800,7 +799,7 @@ void FUN_0048cae0(nuvec_s *position, char *name, u16 rotation) {
         (u16)(NuFmod(g_unk00a95ff0.time_elapsed, 4.0f) * 0.25 * 65536.0));
   }
   DrawMiniKitTime = 2.0f;
-  if (area_id != -1 && ((u8 *)Game_)[area_id * 12 + 0x77dd] < 10) {
+  if (area_id != -1 && Game_->areas[area_id].minikit_count < 10) {
     if (NuStrLen(name) <= 8) {
       NuStrCpy(((Unk48cae0Piece *)g_unk00ad10e0)[g_unk00aca428].name, name);
     } else {
@@ -1151,18 +1150,18 @@ void FUN_0048d870(void *a, void *b, f32 c, f32 d, i32 unused) {
 
 i32 FUN_0048da20(WORLDINFO_s *world, i32 *o1, i32 *o2, i32 *o3, i32 *o4,
                  i32 *o5, i32 *o6, i32 *o7) {
-  i32 total = GizmoPickups_TotalScore((WORLDINFO_s *)world);
+  i32 total = GizmoPickups_TotalScore(world);
   if (o1)
     *o1 = total;
-  i32 v = GizmoBlowups_TotalScore((WORLDINFO_s *)world);
+  i32 v = GizmoBlowups_TotalScore(world);
   total += v;
   if (o2)
     *o2 = v;
-  v = GizBuildIts_TotalScore((WORLDINFO_s *)world);
+  v = GizBuildIts_TotalScore(world);
   total += v;
   if (o3)
     *o3 = v;
-  v = GizForce_TotalScore((WORLDINFO_s *)world);
+  v = GizForce_TotalScore(world);
   total += v;
   if (o4)
     *o4 = v;
@@ -1255,10 +1254,10 @@ i32 ReleaseHearts(void) {
       }
     }
   }
-  if (((u8 *)Game_)[1] <= 5) {
-    missing_hitpoints += 8 - ((u8 *)Game_)[1];
+  if (Game_->adaptive_difficulty <= 5) {
+    missing_hitpoints += 8 - Game_->adaptive_difficulty;
   } else {
-    missing_hitpoints += 9 - ((u8 *)Game_)[1];
+    missing_hitpoints += 9 - Game_->adaptive_difficulty;
   }
   if (missing_hitpoints > total_hitpoints) {
     missing_hitpoints = total_hitpoints;
@@ -1405,7 +1404,7 @@ void FUN_0048e060(void) {
     } else {
       off = 1;
       if (index == 6 && WORLD->area_index != -1 &&
-          (((u8 *)Game_)[WORLD->area_index * 12 + 0x77df] & 1)) {
+          (Game_->areas[WORLD->area_index].flags7 & 1)) {
         off = 0;
       } else if (index == 4 && SuperStory != 0) {
         off = 0;

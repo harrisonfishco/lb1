@@ -9,6 +9,7 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "characterdata_unk.h"
 #include "emptystring_unk.h"
 #include "gameobject_unk.h"
 #include "gizmo_unk.h"
@@ -638,8 +639,7 @@ void SecurityDoors_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
     return;
   }
   for (i32 i = 0; i < sys->count; i++, door++) {
-    Unk62a600Type *type =
-        ((Unk62a600Type *)&SecurityDoorTypes[door->type].name);
+    Unk62a600Type *type = ((Unk62a600Type *)&SecurityDoorTypes[door->type]);
     f32 t;
     f32 want;
     if (type->type_flags & 1) {
@@ -948,7 +948,7 @@ void SecurityDoors_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
     door->flags &= 0x7ff7;
     if (!(door->flags & 2))
       continue;
-    type = (Unk62adf0Type *)&SecurityDoorTypes[door->type].name;
+    type = (Unk62adf0Type *)&SecurityDoorTypes[door->type];
     for (i16 k = 0; k < 5; k++) {
       if (type->anim[k].id != -1 && world->lev_objs[type->anim[k].id].active) {
         mtx = door->mtx[k];
@@ -1124,16 +1124,6 @@ struct SecDoorView_0062b680 {
   char pad0[0x1ba];
   signed char type;
 };
-struct SecChar_0062b680 {
-  char pad0[0x13c];
-  u32 flags;
-  char pad1[0x235 - 0x140];
-  signed char c235;
-};
-struct SecLink_0062b680 {
-  char pad0[0x24];
-  SecChar_0062b680 *ch;
-};
 
 struct SecDoorView_0062b540 {
   char pad0[0x1b8];
@@ -1182,10 +1172,10 @@ static i32 FUN_0062b540(SecDoorView_0062b540 *door, GameObject_s *a, i16 *out2,
 static i32 FUN_0062b680(GameObject_s *pl, SecDoorView_0062b680 *door) {
   signed char t = door->type;
   if ((u8)SecurityDoorTypes[t].unk04 != 0) {
-    SecChar_0062b680 *c = (SecChar_0062b680 *)pl->p54->game_character;
-    if ((c->flags & 0x2000000) == 0 && c->c235 != t) {
-      SecLink_0062b680 *l = (SecLink_0062b680 *)pl->hat;
-      if (l == 0 || l->ch->c235 != t) {
+    GAMECHARACTERDATA_s *c = pl->p54->game_character;
+    if ((c->flags13c & 0x2000000) == 0 && c->security_access != t) {
+      CHARACTERDATA *l = pl->hat;
+      if (l == 0 || l->game_character->security_access != t) {
         return 0;
       }
     }

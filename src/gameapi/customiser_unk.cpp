@@ -1,6 +1,7 @@
 // gameapi/, file unknown: Customiser (Mac Customiser::*; saga
 // legoapi/characters/core/customiser.cpp).
 
+#include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/nucore/common.h"
@@ -947,13 +948,6 @@ struct Cust00610df0 {
   f32 vy[11];
   f32 vz[11];
 };
-struct World00610df0 {
-  char pad0[0x12c];
-  struct {
-    char pad0[0xd0];
-    f32 f_d0;
-  } *level;
-};
 
 struct nuhspecial_s;
 i32 NuSpecialExistsFn(nuhspecial_s *special);
@@ -1028,8 +1022,7 @@ void FUN_00610df0(GameObject_s *obj, f32 *matrices) {
           NuSpecialDrawAt((nuhspecial_s *)res->special, (numtx_s *)draw);
           if (obj->reflection_active != 0 &&
               MatrixReflection((numtx_s *)draw, obj->reflection_enabled,
-                               obj->f1548,
-                               ((World00610df0 *)WORLD)->level->f_d0,
+                               obj->f1548, WORLD->current_level->reflect_y,
                                (numtx_s *)refl) != 0) {
             NuRndrStartReflectionRender(0);
             NuSpecialDrawAt((nuhspecial_s *)res->special, (numtx_s *)refl);
@@ -1839,9 +1832,9 @@ extern i16 g_unk009cda70;
 struct Unk672520View {
   i32 Get(i32 i);
 };
-void FUN_0061f8f0(i32 id, struct Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
-                  f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
-                  i32 draw_icon, NUHSPECIAL *special);
+void FUN_0061f8f0(i32 id, struct SUIT_s *name, f32 x, f32 y, f32 z, f32 scale,
+                  i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
+                  NUHSPECIAL *special);
 void DrawPlayerIconPrompts(i32, i32, f32, i32, i32, i32, i32, i32, i32, f32,
                            i32, i32, i32, i32);
 
@@ -2233,8 +2226,8 @@ i32 FUN_00612dd0(void) {
   i32 res[2];
   res[0] = 0;
   res[1] = 0;
-  char *lvl = (char *)WorldInfo_CurrentlyActive()->current_level;
-  if (lvl != NULL && (*(u32 *)(lvl + 0x64) & 0x4000000) == 0)
+  LEVELDATA_s *lvl = WorldInfo_CurrentlyActive()->current_level;
+  if (lvl != NULL && (lvl->flags & 0x4000000) == 0)
     return 0;
   for (i32 i = 0; i < 2; i++) {
     if (((CustomiserSlots *)&g_obj00acad30)->state[i] == 2) {
@@ -2577,16 +2570,6 @@ void SetLevelLights(void *set, f32 scale);
 
 extern TIMER g_unk00a95ff0;
 
-#define SETROW006137E0(v, i, joint)                                            \
-  NuVec4Set(v,                                                                 \
-            ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)              \
-                ->mtx[i * 20 + joint][12],                                     \
-            ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)              \
-                ->mtx[i * 20 + joint][13],                                     \
-            ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)              \
-                ->mtx[i * 20 + joint][14],                                     \
-            ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)              \
-                ->mtx[i * 20 + joint][15])
 static __forceinline i32 CustomiserInMenu006137e0() {
   if (GetMenuID() == g_unk00963504 &&
       ((CustomiserSettingsView *)&g_obj00acad30)->f34 == 0) {
@@ -2713,15 +2696,39 @@ void Customiser::Draw3D() {
       }
       {
         __declspec(align(16)) f32 q[4];
-        SETROW006137E0(q, i, 4);
+        NuVec4Set(q,
+                  ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)
+                      ->mtx[i * 20 + 4][12],
+                  ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)
+                      ->mtx[i * 20 + 4][13],
+                  ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)
+                      ->mtx[i * 20 + 4][14],
+                  ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)
+                      ->mtx[i * 20 + 4][15]);
         q[1] = ((f32(*)[16]) &
                 ((CustomiserSettingsView *)&g_obj00acad30)->mtx[12])[i][1];
         FUN_0071ddc0(q, 0.1f, 0x32, 0, 0, 0, 1);
-        SETROW006137E0(q, i, 5);
+        NuVec4Set(q,
+                  ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)
+                      ->mtx[i * 20 + 5][12],
+                  ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)
+                      ->mtx[i * 20 + 5][13],
+                  ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)
+                      ->mtx[i * 20 + 5][14],
+                  ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)
+                      ->mtx[i * 20 + 5][15]);
         q[1] = ((f32(*)[16]) &
                 ((CustomiserSettingsView *)&g_obj00acad30)->mtx[12])[i][1];
         FUN_0071ddc0(q, 0.1f, 0x32, 0, 0, 0, 1);
-        SETROW006137E0(q, i, 16);
+        NuVec4Set(q,
+                  ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)
+                      ->mtx[i * 20 + 16][12],
+                  ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)
+                      ->mtx[i * 20 + 16][13],
+                  ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)
+                      ->mtx[i * 20 + 16][14],
+                  ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)
+                      ->mtx[i * 20 + 16][15]);
         q[1] = ((f32(*)[16]) &
                 ((CustomiserSettingsView *)&g_obj00acad30)->mtx[12])[i][1];
         FUN_0071ddc0(q, 0.275f, 0x64, 0, 0, 0, 1);
@@ -2734,7 +2741,15 @@ void Customiser::Draw3D() {
         f32 *root =
             ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)->mtx[i * 20];
         NuVec4Set(&pts->x, root[12], root[13], root[14], root[15]);
-        SETROW006137E0(&pts[1].x, i, 0);
+        NuVec4Set(&pts[1].x,
+                  ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)
+                      ->mtx[i * 20 + 0][12],
+                  ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)
+                      ->mtx[i * 20 + 0][13],
+                  ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)
+                      ->mtx[i * 20 + 0][14],
+                  ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)
+                      ->mtx[i * 20 + 0][15]);
         CustomiserVec up(g_unk009635b0[0] * 1.25, g_unk009635b0[1] * 1.25,
                          g_unk009635b0[2] * 1.25);
         CustomiserVec pos(

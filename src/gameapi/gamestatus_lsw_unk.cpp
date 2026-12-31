@@ -463,16 +463,6 @@ void Unk_ResetObj(Unk0064d220Obj *o) {
   o->f1c = s.f1c;
 }
 
-struct StatusAreaSave64d2c0 {
-  u8 true_hero[2];  // 0x0
-  u8 complete;      // 0x2
-  u8 area_complete; // 0x3
-  u8 minikits;      // 0x4
-  u8 minikit_count; // 0x5
-  u8 minikit_done;  // 0x6
-  u8 flags;         // 0x7
-  f32 best_time;    // 0x8
-};
 struct StatusWorld64d2c0 {
   char pad0[0x114];
   i32 loaded;
@@ -563,7 +553,6 @@ extern u8 *g_unk00ad1160;
 extern u8 *g_unk00ad115c;
 
 #define STATUS_EPISODE(i) (EDataList[i])
-#define STATUS_SAVE ((StatusAreaSave64d2c0 *)Game_AreaSave)
 #define STATUS_WORLD ((StatusWorld64d2c0 *)WORLD)
 
 #define STATUSADDSTAGE0064D2C0(p, type, gold)                                  \
@@ -751,12 +740,13 @@ void FUN_0064d2c0(WORLDINFO_s *world) {
     if (p->flags.bonus && area != -1) {
       p->elapsed_time = g_unk00a95fd0.time_elapsed;
       p->flags.bonus_winner = BonusWinner;
-      p->previous_best_time = STATUS_SAVE[area].best_time;
+      p->previous_best_time = Game_AreaSave[area].challenge_trial_time;
       gold = 0;
-      if ((STATUS_SAVE != 0 && STATUS_SAVE[area].best_time <= 0.0f) ||
-          STATUS_SAVE[area].best_time > p->elapsed_time) {
+      if ((Game_AreaSave != 0 &&
+           Game_AreaSave[area].challenge_trial_time <= 0.0f) ||
+          Game_AreaSave[area].challenge_trial_time > p->elapsed_time) {
         if (STATUS_WORLD->area->challenge_trial_time > 0 &&
-            STATUS_SAVE[area].best_time >=
+            Game_AreaSave[area].challenge_trial_time >=
                 STATUS_WORLD->area->challenge_trial_time) {
           AddToCompletionPoints(g_unk00ab08dc);
           if (g_unk00ab0928 != 0 && g_unk00a95848 != 0) {
@@ -764,11 +754,12 @@ void FUN_0064d2c0(WORLDINFO_s *world) {
           }
         }
         p->new_best_time = p->elapsed_time;
-        STATUS_SAVE[area].best_time = p->elapsed_time;
+        Game_AreaSave[area].challenge_trial_time = p->elapsed_time;
       }
       if (p->flags.super_bonus) {
-        if (STATUS_SAVE != 0 && STATUS_SAVE[p->area_id].area_complete == 0) {
-          STATUS_SAVE[p->area_id].area_complete = 1;
+        if (Game_AreaSave != 0 &&
+            Game_AreaSave[p->area_id].area_complete == 0) {
+          Game_AreaSave[p->area_id].area_complete = 1;
           AddToCompletionPoints(g_unk00ab08d8);
           p->newly_completed = 1;
           if (EpisodeGoldBrickForSuperBonus != 0 && g_unk00a95838 != 0) {
@@ -860,12 +851,12 @@ void FUN_0064d2c0(WORLDINFO_s *world) {
       p->original_score = *p->score;
       p->reward_score = p->original_score;
       if (p->challenge_state == 2) {
-        if ((STATUS_SAVE[p->area_id].flags & 2) == 0) {
+        if ((Game_AreaSave[p->area_id].flags7 & 2) == 0) {
           AddToCompletionPoints(g_unk00ab08e4);
           if (g_unk00ab0924 != 0 && g_unk00a95868 != 0) {
             gold = Unk_AddBrickEntry(p, *g_unk00a95868);
           }
-          STATUS_SAVE[p->area_id].flags |= 2;
+          Game_AreaSave[p->area_id].flags7 |= 2;
         }
         {
           u64 reward = (i32)(ADataList[p->area_id].challenge_trial_time -
@@ -903,7 +894,7 @@ void FUN_0064d2c0(WORLDINFO_s *world) {
       p->collected_score = 4000000000.0f;
     }
     if (area != -1) {
-      StatusAreaSave64d2c0 *save = &STATUS_SAVE[area];
+      AREASAVE_s *save = &Game_AreaSave[area];
       p->minikit_count = (u8)(save->minikit_count + (u8)g_unk00aca428);
       p->minikit_max = (p->area->flags & 0x10) != 0 ? 10 : 0;
       p->fc4 = (p->area->flags & 0x10) != 0 ? 15 : 0;
@@ -923,7 +914,7 @@ void FUN_0064d2c0(WORLDINFO_s *world) {
       }
       if (p->collected_score >= p->true_hero_target) {
         p->flags.true_hero = 1;
-        if (save->true_hero[0] == 0 && save->true_hero[1] == 0) {
+        if (save->done[0] == 0 && save->done[1] == 0) {
           p->fa4 = 1;
         } else {
           p->fa4 = 0;
@@ -956,16 +947,17 @@ void FUN_0064d2c0(WORLDINFO_s *world) {
     }
     g_unk00ad1270 = 0;
     if (p->next_area > -1) {
-      STATUS_SAVE[p->next_area].complete = 1;
+      Game_AreaSave[p->next_area].open = 1;
     }
     if (area != -1) {
       FUN_00647f80(area);
     }
     gold = 0;
     if (area != -1 && !p->flags.free_play &&
-        STATUS_SAVE[area].area_complete == 0 && (p->area->flags & 0x26) == 0) {
+        Game_AreaSave[area].area_complete == 0 &&
+        (p->area->flags & 0x26) == 0) {
       p->newly_completed = 1;
-      STATUS_SAVE[area].area_complete = 1;
+      Game_AreaSave[area].area_complete = 1;
       AddToCompletionPoints(g_unk00ab08e0);
       if (g_unk00ab0910 != 0 && !p->flags.bonus &&
           (p->area->flags & 0x800) == 0 && g_unk00a95838 != 0) {
@@ -978,15 +970,15 @@ void FUN_0064d2c0(WORLDINFO_s *world) {
         p->area_callback(p->area);
       }
       if (p->flags.next_in_chapter) {
-        STATUS_SAVE[p->next_area].complete = 1;
+        Game_AreaSave[p->next_area].open = 1;
       } else if (p->episode != 0) {
         i32 bonus = FUN_00648d80(p->episode, 5, 4);
         i32 bonus2 = FUN_00648d80(p->episode, 5, 5);
         if (bonus != -1) {
-          STATUS_SAVE[bonus].complete = 1;
+          Game_AreaSave[bonus].open = 1;
         }
         if (bonus2 != -1) {
-          STATUS_SAVE[bonus2].complete = 1;
+          Game_AreaSave[bonus2].open = 1;
         }
         hub_startoutsidebonusdoor_area = bonus2;
       }
@@ -999,9 +991,9 @@ void FUN_0064d2c0(WORLDINFO_s *world) {
       Unk_PushPair((char *)p, completed_episode + 29, 0);
     }
     if (p->area != 0 && p->area->cheat != -1 &&
-        (STATUS_SAVE[area].flags & 1) == 0 && g_unk00aca420 != 0) {
+        (Game_AreaSave[area].flags7 & 1) == 0 && g_unk00aca420 != 0) {
       AddToCompletionPoints(g_unk00ab08f0);
-      STATUS_SAVE[area].flags |= 1;
+      Game_AreaSave[area].flags7 |= 1;
       Unk_PushPair((char *)p, 0x12, 0);
     }
     if (p->newly_completed != 0 && p->completed_callback != 0) {
@@ -1013,15 +1005,15 @@ void FUN_0064d2c0(WORLDINFO_s *world) {
     RememberPlayerIDs(1, p->player_models[0], p->player_models[1]);
     if (area != -1 && (p->area->flags & 0x136) == 0x10) {
       if ((g_unk00ab090c != 0 &&
-           STATUS_SAVE[area].true_hero[p->flags.free_play] == 0) ||
-          (g_unk00ab090c == 0 && STATUS_SAVE[area].true_hero[0] == 0 &&
-           STATUS_SAVE[area].true_hero[1] == 0)) {
+           Game_AreaSave[area].done[p->flags.free_play] == 0) ||
+          (g_unk00ab090c == 0 && Game_AreaSave[area].done[0] == 0 &&
+           Game_AreaSave[area].done[1] == 0)) {
         if (p->flags.true_hero) {
           if (g_unk00ab090c != 0) {
-            STATUS_SAVE[area].true_hero[p->flags.free_play] = 1;
+            Game_AreaSave[area].done[p->flags.free_play] = 1;
           } else {
-            STATUS_SAVE[area].true_hero[1] = 1;
-            STATUS_SAVE[area].true_hero[0] = 1;
+            Game_AreaSave[area].done[1] = 1;
+            Game_AreaSave[area].done[0] = 1;
           }
           AddToCompletionPoints(g_unk00ab08ec);
           if (g_unk00ab0918 != 0) {
@@ -1046,18 +1038,18 @@ void FUN_0064d2c0(WORLDINFO_s *world) {
       Unk_PushPair((char *)p, 3, 0);
     }
     if (p->minikit_max > 0 && (p->area->flags & 0x36) == 0x10 &&
-        STATUS_SAVE[area].minikit_done == 0 && g_unk00aca428 > 0) {
+        Game_AreaSave[area].minikit_complete == 0 && g_unk00aca428 > 0) {
       p->new_minikits = g_unk00aca428;
       i32 gold2 = 0;
-      if (STATUS_SAVE[area].minikit_done == 0 &&
-          STATUS_SAVE[area].minikit_count >= p->minikit_max) {
-        STATUS_SAVE[area].minikit_done = 1;
+      if (Game_AreaSave[area].minikit_complete == 0 &&
+          Game_AreaSave[area].minikit_count >= p->minikit_max) {
+        Game_AreaSave[area].minikit_complete = 1;
         if (g_unk00ad1160 != 0 && *g_unk00ad1160 > 0) {
           --*g_unk00ad1160;
         }
         p->flags.minikit_gold = 1;
         if (g_unk00ad115c != 0) {
-          STATUS_SAVE[area].minikits = *g_unk00ad115c;
+          Game_AreaSave[area].minikit_order = *g_unk00ad115c;
           ++*g_unk00ad115c;
           FUN_005fcbd0(*g_unk00ad115c);
         }
@@ -1111,9 +1103,9 @@ extern f32 MissionPlayerIconSize;
 extern f32 ICONX;
 extern i32 g_unk00967724;
 extern i32 g_unk00967728;
-void FUN_0061f8f0(i32 id, struct Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
-                  f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
-                  i32 draw_icon, NUHSPECIAL *special);
+void FUN_0061f8f0(i32 id, struct SUIT_s *name, f32 x, f32 y, f32 z, f32 scale,
+                  i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
+                  NUHSPECIAL *special);
 
 void FUN_0064e720(STATUSPACKET_s *o, f32 a, f32 b) {
   for (i32 i = 0; i < 2; i++) {
@@ -1162,18 +1154,13 @@ int FUN_0064e810(int unused, f32 *p) {
 }
 
 struct nuhspecial_s;
-struct StatusObject64 {
-  char pad0[0xe];
-  u8 exists;
-  u8 padf;
-};
 struct StatusWorldMiniKit64 {
   char pad0[0x297c];
   void *scene;
   StatusPiece64 *pieces;
   u8 piece_count;
   char pad2985[0x2b04 - 0x2985];
-  StatusObject64 *objects;
+  LEVEL_OBJECT_RUNTIME_s *objects;
 };
 struct StatusWorld64;
 extern WORLDINFO_s *WORLD;
@@ -1280,7 +1267,7 @@ void FUN_0064e8a0(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale,
           &((StatusWorldMiniKit64 *)WORLD)->pieces[index];
       g_unk00ad15b0[index].active = 1;
     }
-    if (((StatusObject64 *)WORLD->lev_objs)[g_unk00967730].exists != 0) {
+    if (WORLD->lev_objs[g_unk00967730].active != 0) {
       DrawPanel3DObjectMtxNoAlpha(
           (nuhspecial_s *)&((StatusWorldMiniKit64 *)WORLD)->pieces[index],
           (numtx_s *)&matrix);
@@ -1545,7 +1532,7 @@ void FUN_0064f500(STATUSPACKET_s *packet, i32 selected, f32 alpha) {
     u32 chapter = (flags >> 3) & 1;
     if (chapter != 0 && packet->next_area != -1 &&
         (areas[packet->next_area].flags & 2) == 0 &&
-        ((u8 *)Game_AreaSave)[packet->next_area * 12 + 2] == 0) {
+        Game_AreaSave[packet->next_area].open == 0) {
       labels[0] = prompt;
       locked = 1;
     } else {
@@ -2005,10 +1992,10 @@ struct StatusWorldMiniKitSets64 {
 float NuFmod(float a, float b);
 
 void FUN_00650720(AREADATA_s *o) {
-  if (((u8 *)Game_AreaSave) != 0 && o != 0 && EPISODECOUNT > 0 &&
+  if (Game_AreaSave != 0 && o != 0 && EPISODECOUNT > 0 &&
       EDataList->area_ids[0] == o->index) {
     for (i32 i = 1; i < EPISODECOUNT; i++) {
-      ((u8 *)Game_AreaSave)[EDataList[i].area_ids[0] * 12 + 2] = 1;
+      Game_AreaSave[EDataList[i].area_ids[0]].open = 1;
     }
   }
 }
@@ -2149,8 +2136,8 @@ void FUN_00650790(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale,
       g_unk00ad15b0[index].piece = &world->minikit[area].pieces[index];
       g_unk00ad15b0[index].active = 1;
     }
-    if ((*(StatusObject64 **)((char *)world + 0x2b04))[g_unk00967730].exists !=
-        0) {
+    if ((*(LEVEL_OBJECT_RUNTIME_s **)((char *)world + 0x2b04))[g_unk00967730]
+            .active != 0) {
       DrawPanel3DObjectMtxNoAlpha(
           (nuhspecial_s *)&world->minikit[area].pieces[index],
           (numtx_s *)&matrix);

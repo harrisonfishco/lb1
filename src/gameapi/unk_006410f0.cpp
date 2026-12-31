@@ -27,11 +27,11 @@
 #include <stdio.h>
 #include <string.h>
 
-extern SuitRouteList g_unk00965a68;
+extern SUITTABLE_s g_unk00965a68;
 
-SuitRouteList *g_itemTable = &g_unk00965a68;
-extern SuitRouteItemData g_unk00965a18[1];
-extern SuitRouteList g_unk00965a68;
+SUITTABLE_s *g_itemTable = &g_unk00965a68;
+extern SUIT_s g_unk00965a18[1];
+extern SUITTABLE_s g_unk00965a68;
 extern i32 g_unk00966474;
 extern i32 g_unk00966478;
 i32 g_unk00ad0c0c = 0;
@@ -41,108 +41,93 @@ SnakeBody_s snakebodies[4] = {0};
 
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-struct ItemTable {
-  char *items;
-  i32 count;
-};
-
-struct Item {
-  char pad0[0x14];
-  u32 flags;
-  char pad18[0x48 - 0x18];
-  i16 id0;
-  i16 id1;
-  char pad4c[4];
-};
 extern u32 g_itemMask;
 
 extern i32 CharIDFromName(char *name);
 
-void Unk_InitItemTable(char *items, i32 count) {
+void Unk_InitItemTable(SUIT_s *items, i32 count) {
   if (items != 0 && count >= 1) {
-    ((ItemTable *)g_itemTable)->items = items;
-    ((ItemTable *)g_itemTable)->count = count;
-    if (((ItemTable *)g_itemTable)->count > 0x20) {
-      ((ItemTable *)g_itemTable)->count = 0x20;
+    g_itemTable->items = items;
+    g_itemTable->count = count;
+    if (g_itemTable->count > 0x20) {
+      g_itemTable->count = 0x20;
     }
-    for (i32 i = 0; i < ((ItemTable *)g_itemTable)->count; i++) {
-      char *it = ((ItemTable *)g_itemTable)->items + i * 0x50;
-      *(u8 *)(((ItemTable *)g_itemTable)->items + i * 0x50 + 0x4c) = (u8)i;
-      *(i16 *)(((ItemTable *)g_itemTable)->items + i * 0x50 + 0x48) =
-          (i16)CharIDFromName(
-              *(char **)(((ItemTable *)g_itemTable)->items + i * 0x50));
-      *(i16 *)(((ItemTable *)g_itemTable)->items + i * 0x50 + 0x4a) =
-          (i16)CharIDFromName(
-              *(char **)(((ItemTable *)g_itemTable)->items + i * 0x50 + 4));
+    for (i32 i = 0; i < g_itemTable->count; i++) {
+      SUIT_s *it = &g_itemTable->items[i];
+      g_itemTable->items[i].b4c = (u8)i;
+      g_itemTable->items[i].character_id =
+          (i16)CharIDFromName(g_itemTable->items[i].character);
+      g_itemTable->items[i].other_character_id =
+          (i16)CharIDFromName(g_itemTable->items[i].other_character);
     }
   }
 }
 
-i32 Unk_FindItemIndex(char *item) {
-  ItemTable *t = (ItemTable *)g_itemTable;
+i32 Unk_FindItemIndex(SUIT_s *item) {
+  SUITTABLE_s *t = g_itemTable;
   i32 count = t->count;
   i32 i = 0;
-  char *p;
+  SUIT_s *p;
   if (count > 0) {
     p = t->items;
     do {
       if (p == item)
         return i;
       i++;
-      p += 0x50;
+      p++;
     } while (i < count);
   }
   return -1;
 }
 
-char *Unk_FindItemByByte19(char key) {
-  ItemTable *t = (ItemTable *)g_itemTable;
+SUIT_s *Unk_FindItemByByte19(char key) {
+  SUITTABLE_s *t = g_itemTable;
   i32 count = t->count;
   i32 i = 0;
   char *p;
   if (count > 0) {
-    char *items = t->items;
-    p = items + 0x19;
+    SUIT_s *items = t->items;
+    p = &items->key;
     do {
       if (*p == key)
-        return items + i * 0x50;
+        return items + i;
       i++;
-      p += 0x50;
+      p += sizeof(SUIT_s);
     } while (i < count);
   }
   return 0;
 }
 
-char *Unk_FindItemByIdsMask(i32 id, u32 mask) {
-  ItemTable *t = (ItemTable *)g_itemTable;
+SUIT_s *Unk_FindItemByIdsMask(i32 id, u32 mask) {
+  SUITTABLE_s *t = g_itemTable;
   for (i32 i = 0; i < t->count; i++) {
-    Item *p;
-    if (id == -1 || (p = &((Item *)t->items)[i])->id0 == id || p->id1 == id) {
-      if ((((Item *)((ItemTable *)g_itemTable)->items)[i].flags & mask) ==
-          mask) {
-        return (char *)&((Item *)t->items)[i];
+    SUIT_s *p;
+    if (id == -1 || (p = &t->items[i])->character_id == id ||
+        p->other_character_id == id) {
+      if ((g_itemTable->items[i].flags14 & mask) == mask) {
+        return &t->items[i];
       }
     }
   }
   return 0;
 }
 
-char *Unk_FindItemByIds(i32 id) {
-  ItemTable *t = (ItemTable *)g_itemTable;
+SUIT_s *Unk_FindItemByIds(i32 id) {
+  SUITTABLE_s *t = g_itemTable;
   i32 i;
   i32 count = t->count;
-  char *items;
+  SUIT_s *items;
   char *p;
   i = 0;
   if (count > 0) {
     items = t->items;
-    p = items + 0x4a;
+    p = (char *)&items->other_character_id;
     do {
       if (*(i16 *)(p - 2) == id || *(i16 *)p == id) {
-        return items + i * 0x50;
+        return items + i;
       }
       i++;
-      p += 0x50;
+      p += sizeof(SUIT_s);
     } while (i < count);
   }
   return 0;
@@ -154,24 +139,23 @@ void Unk_006412f0(void) {
     *g_unk00ad0c10 = 0xffffffff;
 }
 
-i32 Unk_ItemMaskTest(char *item) {
+i32 Unk_ItemMaskTest(SUIT_s *item) {
   i32 i = Unk_FindItemIndex(item);
   if (i < 0)
     return 0;
   return (g_itemMask & (1u << i)) != 0;
 }
 
-char *Suits_CollectedFlags(u32 mask) {
+SUIT_s *Suits_CollectedFlags(u32 mask) {
   i32 i = 0;
-  i32 count = ((ItemTable *)g_itemTable)->count;
+  i32 count = g_itemTable->count;
   if (count > 0) {
     u32 bits = *g_unk00ad0c10;
     i32 off = 0;
     do {
       if ((bits & (1 << i)) &&
-          (mask & *(u32 *)(((ItemTable *)g_itemTable)->items + off + 0x14)) ==
-              mask)
-        return ((ItemTable *)g_itemTable)->items + i * 0x50;
+          (mask & *(u32 *)((char *)g_itemTable->items + off + 0x14)) == mask)
+        return g_itemTable->items + i;
       i++;
       off += 0x50;
     } while (i < count);
@@ -179,21 +163,20 @@ char *Suits_CollectedFlags(u32 mask) {
   return 0;
 }
 
-char *Unk_NextItem(char *obj) {
-  return ((ItemTable *)g_itemTable)->items +
-         ((*(u8 *)(obj + 0x4c) + 1) % ((ItemTable *)g_itemTable)->count) * 0x50;
+SUIT_s *Unk_NextItem(SUIT_s *obj) {
+  return g_itemTable->items + ((obj->b4c + 1) % g_itemTable->count);
 }
 
-char *Unk_FindItemByIdReverse(i32 id, i32 useMask) {
-  ItemTable *t = (ItemTable *)g_itemTable;
+SUIT_s *Unk_FindItemByIdReverse(i32 id, i32 useMask) {
+  SUITTABLE_s *t = g_itemTable;
   i32 i = t->count - 1;
   if (i >= 0) {
     i32 off = i * 0x50;
     do {
       if (!useMask || (g_itemMask & (1 << i))) {
-        char *p = t->items + off;
-        if (*(i16 *)(p + 0x48) == id || *(i16 *)(p + 0x4a) == id)
-          return t->items + i * 0x50;
+        SUIT_s *p = (SUIT_s *)((char *)t->items + off);
+        if (p->character_id == id || p->other_character_id == id)
+          return t->items + i;
       }
       i--;
       off -= 0x50;

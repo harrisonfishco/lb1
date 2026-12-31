@@ -29,6 +29,7 @@
 #include "../nu2api/numusic/numusic_unk.h"
 #include "batman_types.h"
 #include "charfixup_unk.h"
+#include "gamesave_unk.h"
 #include "interactivedisplaymanager_unk.h"
 #include "leveldata_unk.h"
 #include "move_unk.h"
@@ -41,6 +42,7 @@
 #include "unk_004f9850.h"
 #include "worldinfo_type_unk.h"
 #include <string.h>
+struct RTL_DATA;
 
 struct SpecialSlot {
   u32 v[3];
@@ -715,12 +717,6 @@ struct SpecialMtx {
 };
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
-struct Unk4f4ea0Game {
-  char pad0[0x10];
-  u8 f10;
-};
-struct GAMESAVE_s;
-extern GAMESAVE_s *Game_;
 struct nucamera_s;
 extern nucamera_s *pNuCam;
 
@@ -740,7 +736,7 @@ f32 Unk_004f4e70(f32 a) {
 }
 
 static void FUN_004f4ea0() {
-  if (((Unk4f4ea0Game *)Game_)->f10 != 0) {
+  if (Game_->options.widescreen != 0) {
     f32 r;
     switch (g_PCSettings.widescreen) {
     case 1:
@@ -874,7 +870,7 @@ void **NuHGobjEvalDwaBlend(i32 count, i16 *indices, struct DwaAnim *animation,
                            f32 frame);
 extern void EnableShadowMapRendering(i32 enable);
 extern void ResetShadowMapRendering(void);
-extern void FUN_0063e330(void *c, f32 f, void *a, void *buf);
+extern void FUN_0063e330(void *c, f32 f, void *a, RTL_DATA *buf);
 extern void SetUnk029f400c(u8 a, u8 b);
 i32 NuHGobjRndrMtxDwa(NUHGOBJ_EVAL *model, NUMTX *world, i32 render_count,
                       i16 *render_indices, NUMTX *joints,
@@ -1151,7 +1147,7 @@ static void Unk_004f5ae0(void) {
     (*(SpecialMtx *)&pNuCam->mtx.m00) = (*(SpecialMtx *)&cutscenecammtx.m00);
     if (cutscenecam_focalLength > 0.0f) {
       pNuCam->fov = NuCameraFocalLenToFOV(cutscenecam_focalLength);
-      if (((Unk4f4ea0Game *)Game_)->f10 != 0) {
+      if (Game_->options.widescreen != 0) {
         pNuCam->fov = pNuCam->fov * 0.75;
       }
     } else {
@@ -1182,7 +1178,7 @@ static void Unk_004f5ae0(void) {
             (u32)(((BatIdent.instance->current_frame - e) / lim) * 128.0) << 24,
             (i32)g_unk00a97cf0);
       } else {
-        FUN_0061ce10((CUTINFO_s *)(&BatIdent));
+        FUN_0061ce10(&BatIdent);
       }
     }
   }
@@ -1997,8 +1993,6 @@ i32 LightFlickerOverlay::IsVisible() const {
 }
 
 inline void *operator new(size_t, void *p) { return p; }
-#define PERMALIGN                                                              \
-  ((*(u32 *)&permbuffer_ptr) = ((*(u32 *)&permbuffer_ptr) + 15) & ~15u)
 
 static void LoadPerm2(void) {
   if (0) {
@@ -2016,7 +2010,7 @@ static void LoadPerm2(void) {
   i32 i;
   InteractiveDisplayManager::InitializePerm(&permbuffer_ptr, &permbuffer_end);
   for (i = 0; i < 6; i++) {
-    PERMALIGN;
+    (permbuffer_ptr.addr = (permbuffer_ptr.addr + 15) & ~15u);
     maps[i] = new ((void *)permbuffer_ptr.addr) WorldMap();
     permbuffer_ptr.addr += 0x9f0;
   }
@@ -2041,7 +2035,7 @@ static void LoadPerm2(void) {
   for (i = 0; i < 6; i++)
     InteractiveDisplayManager::AddDisplay(maps[i]);
   for (i = 0; i < 2; i++) {
-    PERMALIGN;
+    (permbuffer_ptr.addr = (permbuffer_ptr.addr + 15) & ~15u);
     shops[i] = new ((void *)permbuffer_ptr.addr) ShopComputer();
     permbuffer_ptr.addr += 0x520;
   }
@@ -2054,7 +2048,7 @@ static void LoadPerm2(void) {
   for (i = 0; i < 2; i++)
     InteractiveDisplayManager::AddDisplay(shops[i]);
   for (i = 0; i < 2; i++) {
-    PERMALIGN;
+    (permbuffer_ptr.addr = (permbuffer_ptr.addr + 15) & ~15u);
     cams[i] = new ((void *)permbuffer_ptr.addr) SecurityCamera();
     permbuffer_ptr.addr += 0x410;
   }
@@ -2064,7 +2058,7 @@ static void LoadPerm2(void) {
                           &permbuffer_ptr, &permbuffer_end);
   for (i = 0; i < 2; i++)
     InteractiveDisplayManager::AddDisplay(cams[i]);
-  PERMALIGN;
+  (permbuffer_ptr.addr = (permbuffer_ptr.addr + 15) & ~15u);
   flicker = new ((void *)permbuffer_ptr.addr) LightFlickerOverlay();
   permbuffer_ptr.addr += 0x360;
   flicker->InitializePerm("", &permbuffer_ptr, &permbuffer_end);
@@ -2615,7 +2609,7 @@ void FUN_004f84b0(void) {
     pNuCam->near_clip = 0.15f;
     pNuCam->far_clip = 10000.0f;
     NuCameraSet((i32)pNuCam);
-    InitPanel(((Unk4f4ea0Game *)Game_)->f10);
+    InitPanel(Game_->options.widescreen);
     NuQFntSetCoordinateSystem(3);
     memset(&save_icon, 0, sizeof(save_icon));
     scale.x = scale.y = scale.z = 0.125f;

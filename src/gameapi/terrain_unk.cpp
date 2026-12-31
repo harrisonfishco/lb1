@@ -565,7 +565,7 @@ void FUN_0061e040(CutsceneOwner_s *o);
 void FUN_007329e0(int *obj, int idx);
 void FUN_00656610(WORLDINFO_s *owner);
 
-void ShadowLightSetFlag(ShadowObjView *obj);
+void ShadowLightSetFlag(WORLDINFO_s *obj);
 void GizmoPickups_SetAreaGlobals(WORLDINFO_s *world);
 extern "C" void SfxBitsCopyGlobalToGlobal(void);
 void SetLevelSfxBits(WORLDINFO_s *a);
@@ -645,7 +645,7 @@ void WorldInfo_Init(WORLDINFO_s *world) {
   if ((i32)world->current_level == (int)TITLES_LDATA) {
     world->current_level->shadowtype = 2;
   }
-  ShadowLightSetFlag((ShadowObjView *)world);
+  ShadowLightSetFlag(world);
   GizmoPickups_SetAreaGlobals(world);
   SfxBitsCopyGlobalToGlobal();
   SetLevelSfxBits(world);

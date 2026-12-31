@@ -315,7 +315,7 @@ void FUN_00665380(GameObject_s *o_) {
   if ((st == -1 || st == *(i32 *)&g_unk009605a4) &&
       (o->p54->game_character->flags13c & 0x800000)) {
     if (st == -1) {
-      void *p = FUN_00664ab0((WORLDINFO_s *)WorldInfo_CurrentlyActive(), o);
+      void *p = FUN_00664ab0(WorldInfo_CurrentlyActive(), o);
       if (p != 0) {
         if (*(u32 *)((char *)o->p112c + 4) & g_unk0095f730) {
           Unk_00664c20(o, (i32)p, 0);

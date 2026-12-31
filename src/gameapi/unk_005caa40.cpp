@@ -12,6 +12,7 @@
 #include "area_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gameobject1144_unk.h"
 #include "gameobject_unk.h"
 #include "gizbuildit_unk.h"
 #include "gizmo_unk.h"
@@ -1670,8 +1671,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
             } else {
               ReleaseBuildIt(builder, buildit->build_state);
               if ((((GIZBUILDIT *)builder->techno)->flags76 & 0x80) &&
-                  (builder->p1144 == NULL ||
-                   !(*((u8 *)builder->p1144 + 0x14) & 1))) {
+                  (builder->p1144 == NULL || !(builder->p1144->b14 & 1))) {
                 ((GIZBUILDIT *)builder->techno)->b72 = 0;
                 --((GIZBUILDIT *)builder->techno)->built_object_count;
                 ObjHitObj(NULL, builder, 1, 0, 0, 1);
@@ -1845,7 +1845,7 @@ void BuildIt_MoveCode(GameObject_s *player) {
     if (player->techno == NULL) {
       return;
     }
-    FUN_005caf40((GIZBUILDIT_s *)player->techno, (GameObject_s *)player);
+    FUN_005caf40((GIZBUILDIT_s *)player->techno, player);
     if (player->p50->animations[player->context_animation] != NULL &&
         AnimPlaying((ANIMPACKET_s *)&player->anim_time,
                     player->context_animation, 1, 0) == NULL) {
@@ -1856,8 +1856,7 @@ void BuildIt_MoveCode(GameObject_s *player) {
         ((*(u32 *)((u8 *)(player->p112c) + (4))) & g_unk0095f730) &&
         (f64)player->context_timer < (f64)0.2f) {
       if (buildit->flags76 & 0x80) {
-        if (player->p1144 == NULL ||
-            !((*(u8 *)((u8 *)(player->p1144) + (0x14))) & 1)) {
+        if (player->p1144 == NULL || !((player->p1144->b14) & 1)) {
           player->character_context = -1;
           buildit->b72 = 0;
           ObjHitObj(NULL, player, 1, 0, 0, 1);
@@ -1915,7 +1914,7 @@ void BuildIt_MoveCode(GameObject_s *player) {
   if (player->ground_flags != 0 && (buildit->flags76 & 4)) {
     GizBuildItPushAwayFromStart(player, buildit);
   }
-  FUN_005caf40(buildit, (GameObject_s *)player);
+  FUN_005caf40(buildit, player);
   (*(u16 *)((u8 *)(buildit) + (0x7e))) |= 4;
   if (((*(u32 *)((u8 *)(player->p112c) + (8))) & g_unk0095f730) ||
       (NetCharMatches(player, g_unk009604c8) != 0 &&

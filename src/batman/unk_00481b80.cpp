@@ -8,6 +8,8 @@
 #include "../gameapi/techno_unk.h"
 #include "../gameapi/unk_006410f0.h"
 #include "../nu2api/nu3d/nugscn_unk.h"
+#include "gamesave_unk.h"
+#include "signal_unk.h"
 #include "worldinfo_type_unk.h"
 #include <string.h>
 
@@ -148,8 +150,7 @@ static void GizAction_SetGizmoVisibility(void **sys, void *b, char **args,
     }
   }
   if (name != 0) {
-    GIZMO_s *gizmo =
-        (GIZMO_s *)GizmoFindByName((GIZMOSYS_s *)(*sys), type_id, name);
+    GIZMO_s *gizmo = GizmoFindByName((GIZMOSYS_s *)(*sys), type_id, name);
     if (gizmo != 0)
       GizmoSetVisibility((GIZMOSYS_s *)(*sys), gizmo, visible, 1);
   }
@@ -308,8 +309,7 @@ static void GizAction_ActivateGizmo(void **sys, void *b, char **args,
     }
   }
   if (name != 0) {
-    GIZMO_s *gizmo =
-        (GIZMO_s *)GizmoFindByName((GIZMOSYS_s *)(*sys), type_id, name);
+    GIZMO_s *gizmo = GizmoFindByName((GIZMOSYS_s *)(*sys), type_id, name);
     if (gizmo != 0)
       GizmoActivate((GIZMOSYS_s *)(*sys), gizmo, active, 1);
   }
@@ -964,11 +964,11 @@ void SetGizActionDefs(GIZACTIONDEFN_s *defs);
 extern GIZACTIONDEFN_s g_gizActionDefs[];
 
 struct Unk00487280Player;
-struct SuitRouteList;
-extern SuitRouteList *g_itemTable;
-char *FindPickupByName(WORLDINFO_s *w, char *name);
-i32 Unk_ItemMaskTest(char *item);
-char *Unk_NextItem(char *obj);
+struct SUITTABLE_s;
+extern SUITTABLE_s *g_itemTable;
+SIGNAL_s *FindPickupByName(WORLDINFO_s *w, char *name);
+i32 Unk_ItemMaskTest(SUIT_s *item);
+SUIT_s *Unk_NextItem(SUIT_s *obj);
 
 static void GizActions_GetNextSignalSuit(void *flow, void *box, char **params,
                                          i32 count) {
@@ -979,23 +979,24 @@ static void GizActions_GetNextSignalSuit(void *flow, void *box, char **params,
       name = s + NuStrLen("name=");
     }
   }
-  char *obj = FindPickupByName(WORLD, name);
+  SIGNAL_s *obj = FindPickupByName(WORLD, name);
   if (obj != 0) {
-    char *pp[2];
-    pp[0] = ((Unk00487280Player *)Player[0]) ? (char *)Player[0]->p1144 : 0;
-    pp[1] = ((Unk00487280Player *)Player[1]) ? (char *)Player[1]->p1144 : 0;
-    *(char **)(obj + 0x8c) = Unk_NextItem(*(char **)(obj + 0x8c));
+    SUIT_s *pp[2];
+    pp[0] = Player[0] ? Player[0]->p1144 : 0;
+    pp[1] = Player[1] ? Player[1]->p1144 : 0;
+    obj->suit = Unk_NextItem(obj->suit);
     i32 n = g_itemTable->count;
     for (i32 k = 1; k < n; k++) {
-      i32 mask = Unk_ItemMaskTest(*(char **)(obj + 0x8c));
-      char *item = *(char **)(obj + 0x8c);
+      i32 mask = Unk_ItemMaskTest(obj->suit);
+      SUIT_s *item = obj->suit;
       i32 isp = item && (item == pp[0] || item == pp[1]);
-      u16 w = *(u16 *)(obj + 0xae);
-      if ((w == *(u16 *)(item + 0x48) || w == *(u16 *)(item + 0x4a)) && mask &&
-          !isp) {
+      u16 w = obj->character_id;
+      if ((w == (u16)item->character_id ||
+           w == (u16)item->other_character_id) &&
+          mask && !isp) {
         break;
       }
-      *(char **)(obj + 0x8c) = Unk_NextItem(item);
+      obj->suit = Unk_NextItem(item);
     }
   }
 }
@@ -1083,8 +1084,6 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
 f32 NuAToF(char *string);
 
 extern i32 teleport_gizmotype_id;
-struct GAMESAVE_s;
-extern GAMESAVE_s *Game_;
 GIZMOBLOWUP_s *GizmoBlowUp_FindByName(WORLDINFO_s *world, char *name);
 i32 SuperCounter_CharCheck(i32 id1, nuvec_s *pos, i32 id3, SUPERCOUNTER *base,
                            char *mask, i32 count);
@@ -1140,7 +1139,7 @@ static void GizActions_SetSuperCounter(GIZFLOW *flow, FLOWBOX *box,
     out = teleport + 0x40 + teleport_index * 12;
   if (char_id != -1 && out != 0)
     SuperCounter_CharCheck(char_id, (nuvec_s *)out, WORLD->level_idx,
-                           g_unk00ab096c, (char *)((char *)Game_ + 0x7e10), 1);
+                           g_unk00ab096c, (char *)Game_->super_counters, 1);
 }
 
 // from saga legoapi/gizmo/gizmos/gizactions.cpp

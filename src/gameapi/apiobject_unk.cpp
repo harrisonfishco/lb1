@@ -8,6 +8,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_fn_unk.h"
 #include "../nu2api/numath/numtx.h"
@@ -24,6 +25,7 @@
 #include "charactermodel_unk.h"
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
+#include "shadowmtl_unk.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -3206,11 +3208,6 @@ u32 ParseAnimStance(char *name, i32 alternate) {
   return alternate != 0 ? 0x4000 : 0x20000;
 }
 
-struct NUFPAR {
-  char pad0[0x910];
-  char *word_buffer_ptr;
-};
-struct nufpar_s;
 nufpar_s *NuFParCreate(char *filename);
 struct nufpar_s;
 i32 NuFParGetLine(nufpar_s *parser);
@@ -3232,7 +3229,7 @@ CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
   i32 inside;
   i32 index;
   i32 length;
-  parser = (NUFPAR *)NuFParCreate(file);
+  parser = NuFParCreate(file);
   if (parser == NULL) {
     ((void (*)(...))Unk_00595e80)(file);
   }
@@ -3247,38 +3244,38 @@ CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
   strings[0] = 0;
   offset = 0;
   inside = 0;
-  while (NuFParGetLine((nufpar_s *)parser) != 0) {
-    NuFParGetWord((nufpar_s *)parser);
-    if (*parser->word_buffer_ptr == 0) {
+  while (NuFParGetLine(parser) != 0) {
+    NuFParGetWord(parser);
+    if (*parser->word_buf == 0) {
       continue;
     }
     if (inside != 0) {
-      if (NuStrICmp(parser->word_buffer_ptr, "char_end") == 0) {
+      if (NuStrICmp(parser->word_buf, "char_end") == 0) {
         inside = 0;
         if (directory_offsets[count] != -1 && filename_offsets[count] != -1) {
           ++count;
           ++current;
         }
-      } else if (NuStrICmp(parser->word_buffer_ptr, "dir") == 0) {
-        if (NuFParGetWord((nufpar_s *)parser) != 0) {
-          length = NuStrLen(parser->word_buffer_ptr);
+      } else if (NuStrICmp(parser->word_buf, "dir") == 0) {
+        if (NuFParGetWord(parser) != 0) {
+          length = NuStrLen(parser->word_buf);
           if (offset + length + 1 < 10000) {
-            NuStrLwr(strings + offset, parser->word_buffer_ptr);
+            NuStrLwr(strings + offset, parser->word_buf);
             directory_offsets[count] = (i16)offset;
             offset += length + 1;
           }
         }
-      } else if (NuStrICmp(parser->word_buffer_ptr, "file") == 0) {
-        if (NuFParGetWord((nufpar_s *)parser) != 0) {
-          length = NuStrLen(parser->word_buffer_ptr);
+      } else if (NuStrICmp(parser->word_buf, "file") == 0) {
+        if (NuFParGetWord(parser) != 0) {
+          length = NuStrLen(parser->word_buf);
           if (offset + length + 1 < 10000) {
-            NuStrLwr(strings + offset, parser->word_buffer_ptr);
+            NuStrLwr(strings + offset, parser->word_buf);
             filename_offsets[count] = (i16)offset;
             offset += length + 1;
           }
         }
       }
-    } else if (NuStrICmp(parser->word_buffer_ptr, "char_start") == 0 &&
+    } else if (NuStrICmp(parser->word_buf, "char_start") == 0 &&
                count < maximum) {
       inside = 1;
       directory_offsets[count] = filename_offsets[count] = -1;
@@ -3303,7 +3300,7 @@ CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
       current->extra_flags = 0;
     }
   }
-  NuFParDestroy((nufpar_s *)parser);
+  NuFParDestroy(parser);
   if (count > 0) {
     buffer_start->void_ptr = current;
     NuMemCpy(buffer_start->void_ptr, strings, (u32)offset);

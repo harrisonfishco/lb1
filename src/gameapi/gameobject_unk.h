@@ -512,9 +512,8 @@ struct GameObject_s {
   struct PART_s *incoming_part;    // 0x1138
   struct PART_s *blocked_part;     // 0x113c
   struct PART_s *force_throw_part; // 0x1140
-  struct Unk_GameObject1144
-      *p1144;  // 0x1144, byte 0x14 bit 2: Player_HasDeflectBolts
-  void *p1148; // 0x1148
+  struct SUIT_s *p1144; // 0x1144, byte 0x14 bit 2: Player_HasDeflectBolts
+  void *p1148;          // 0x1148
   struct TORPEDOPACKET_s *torpedo; // 0x114c
   GameObject_s *target1150; // 0x1150, TargetGameObject: kept only as fallback
   u8 pad1154[0x1158 - 0x1154];

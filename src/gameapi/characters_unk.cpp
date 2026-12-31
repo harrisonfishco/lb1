@@ -495,9 +495,9 @@ extern nugscn_s *things_scene;
 extern i32 g_unk009631b4;
 extern i32 g_unk009631b8;
 
-void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
-                  f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
-                  i32 draw_icon, NUHSPECIAL *special) {
+void FUN_0061f8f0(i32 id, SUIT_s *name, f32 x, f32 y, f32 z, f32 scale,
+                  i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
+                  NUHSPECIAL *special) {
   NUHSPECIAL local;
   char path[96];
   f32 draw_z;
