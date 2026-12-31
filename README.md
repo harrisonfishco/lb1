@@ -44,7 +44,7 @@ make play
 | `make play` | builds the exe and runs it under wine, from `play/` |
 | `make match` | compares every function with the original; should end with `0 differ` |
 
-The first build downloads the compiler and the DirectX SDK. The exe's code
+`nix develop`, or the first build by hand, downloads the compiler and the DirectX SDK. The exe's code
 comes from `src/` and Microsoft's and NVIDIA's libraries. Its art and some text are
 read from your copy, so don't share an exe you built.
 
@@ -80,7 +80,7 @@ source without losing a match:
 - one `.cpp` per original file ([#12](https://github.com/opensagadev/lb1/issues/12))
 - the exe: fix its crashes, then make it the original byte for byte ([#468](https://github.com/opensagadev/lb1/issues/468))
 
-[CONTRIBUTING.md](CONTRIBUTING.md) has the setup (`make setup` once per clone)
+[CONTRIBUTING.md](CONTRIBUTING.md) has the setup
 and the workflow. Most of this repository
 was written with AI coding agents, and their commits say so in a
 `Co-Authored-By` trailer. Agents are welcome ([AGENTS.md](AGENTS.md)); everyone's

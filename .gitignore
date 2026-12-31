@@ -3,7 +3,7 @@ demo
 orig/*.exe
 /ghidra/
 .venv/
-/toolchain/
+/toolchain*/
 /build/
 /orig/donors/
 # reference repos are local clones

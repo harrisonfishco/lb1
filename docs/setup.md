@@ -44,8 +44,12 @@ directory, the one with `GAME.DAT`:
 
 ## path A: nix (pinned, recommended)
 
-`nix develop` has every version in the table, pinned by `flake.lock`. Run the
-commands in `CONTRIBUTING.md` section 1. For Ghidra, add:
+`nix develop` has every version in the table, pinned by `flake.lock`. It needs
+Nix 2.27 or later. It also downloads the compiler and the SDKs and, if there is
+no `toolchain/` yet, copies them there, so `make setup` is not needed (`make
+hooks` still is). If Nix says it failed to fetch `tools/decomp-tools`, run
+`git submodule update --init tools/decomp-tools`. Run the commands in
+`CONTRIBUTING.md` section 1. For Ghidra, add:
 
 ```
 make ghidra-import            # build the project in ghidra/ (see "the ghidra project")
@@ -115,8 +119,7 @@ With nix alone, in the checkout: `nix build` makes `result/bin/LEGOBatman.exe`
 and `nix run` plays it. They need your exe in the nix store, for the art in it;
 once: `nix-store --add-fixed sha256 orig/LEGOBatman.exe` (the file has to have
 that name). The settings below work with `nix run` too, and
-`PLAY=/path` moves its test copy. The flake input `decomp-tools` is the
-submodule's version: change both together.
+`PLAY=/path` moves its test copy.
 
 ```
 make play                          # windowed 1280x720: maximize / fullscreen from the title bar

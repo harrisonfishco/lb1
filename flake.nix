@@ -1,23 +1,32 @@
 {
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
-    systems.url = "github:nix-systems/default";
-    # the submodule tools/decomp-tools, which a flake doesn't see: the same version
-    decomp-tools = {
-      url = "github:opensagadev/decomp-tools/v59";
-      flake = false;
-    };
+    # tools/decomp-tools is pinned once, as a git submodule: this has nix
+    # (2.27 or later) put it into the flake's source
+    self.submodules = true;
   };
 
   outputs =
-    {
-      self,
-      nixpkgs,
-      systems,
-      decomp-tools,
-    }:
+    { self, nixpkgs }:
     let
-      eachSystem = nixpkgs.lib.genAttrs (import systems);
+      # wibo, which runs VC8, is an x86 Linux binary
+      system = "x86_64-linux";
+
+      # nix fetches github:opensagadev/lb1 as a tarball, which has no
+      # submodules (NixOS/nix#14982): then take them with git, at the same commit
+      decomp-tools =
+        if builtins.pathExists ./tools/decomp-tools/vc8 then
+          ./tools/decomp-tools
+        else if self ? rev then
+          (builtins.fetchGit {
+            url = "https://github.com/opensagadev/lb1";
+            inherit (self) rev;
+            submodules = true;
+            shallow = true;
+          }).outPath
+          + "/tools/decomp-tools"
+        else
+          throw "tools/decomp-tools is empty: run git submodule update --init tools/decomp-tools";
 
       # what the dev shells and the packages share
       toolsFor =
@@ -45,39 +54,18 @@
               libclang # tools/decomp-tools
             ]
           );
-        in
-        {
-          inherit python wibo;
-        };
-    in
-    {
-      # nix build: LEGOBatman.exe linked from src/. nix run: play it.
-      packages = eachSystem (
-        system:
-        let
-          # nixpkgs calls every file you have to bring yourself unfree
-          pkgs = import nixpkgs {
-            inherit system;
-            config.allowUnfreePredicate = p: nixpkgs.lib.getName p == "LEGOBatman.exe";
-          };
-          inherit (toolsFor pkgs) python wibo;
-
-          # The game's art inside its exe can't be in this repository, so
-          # tools/assets.py takes it out of your own copy (no code is taken).
-          original = pkgs.requireFile {
-            name = "LEGOBatman.exe";
-            sha256 = "sha256-mBOD2MhCqRnf7PYcr4CKJ3RcOvOfT6YZfj2oj15shC8=";
-            message = ''
-              The exe needs the art in your own copy of the game, GOG's. Add it once:
-
-                nix-store --add-fixed sha256 "/path/to/the game/LEGOBatman.exe"
-            '';
-          };
-
           # Microsoft's compiler and SDKs, NVIDIA's nvapi: downloaded by make
-          # vc8's and make vendor's scripts, which check every file
+          # vc8's and make vendor's scripts, which check every file. The pins
+          # are in the name: else a changed pin would leave the old files in the
+          # store in use, their outputHash being the same
           toolchain = pkgs.stdenvNoCC.mkDerivation {
-            name = "lb1-toolchain";
+            name = "lb1-toolchain-${
+              builtins.substring 0 8 (
+                builtins.hashString "sha256" (
+                  builtins.readFile (decomp-tools + "/vc8/toolchain.json") + builtins.readFile ./tools/vendor.json
+                )
+              )
+            }";
             src = pkgs.lib.fileset.toSource {
               root = ./tools;
               fileset = pkgs.lib.fileset.unions [
@@ -102,17 +90,51 @@
             outputHashMode = "recursive";
             outputHash = "sha256-W5aYTsvWhVjmJwshoAPRIYIvxHFKnHnH0n1Qa4sxq/M=";
           };
+        in
+        {
+          inherit python wibo toolchain;
+        };
+    in
+    {
+      # nix build: LEGOBatman.exe linked from src/. nix run: play it.
+      packages.${system} =
+        let
+          # nixpkgs calls every file you have to bring yourself unfree
+          pkgs = import nixpkgs {
+            inherit system;
+            config.allowUnfreePredicate = p: nixpkgs.lib.getName p == "LEGOBatman.exe";
+          };
+          inherit (toolsFor pkgs) python wibo toolchain;
+
+          # The game's art inside its exe can't be in this repository, so
+          # tools/assets.py takes it out of your own copy (no code is taken).
+          original = pkgs.requireFile {
+            name = "LEGOBatman.exe";
+            sha256 = "sha256-mBOD2MhCqRnf7PYcr4CKJ3RcOvOfT6YZfj2oj15shC8=";
+            message = ''
+              The exe needs the art in your own copy of the game, GOG's. Add it once:
+
+                nix-store --add-fixed sha256 "/path/to/the game/LEGOBatman.exe"
+            '';
+          };
 
           exe = pkgs.stdenvNoCC.mkDerivation {
             name = "lb1-exe";
             src = pkgs.lib.fileset.toSource {
               root = ./.;
-              fileset = pkgs.lib.fileset.unions [
-                ./src
-                ./config/symbols.csv
-                ./tools
-                ./orig/checksum.sha1
-              ];
+              # all but what only people, the site and CI read, so that a new
+              # file the build needs is there without being named
+              fileset = pkgs.lib.fileset.difference ./. (
+                pkgs.lib.fileset.unions [
+                  ./.github
+                  ./brain
+                  ./docs
+                  ./site
+                  (pkgs.lib.fileset.maybeMissing ./matching.json)
+                  (pkgs.lib.fileset.maybeMissing ./tools/decomp-tools) # copied below
+                  (pkgs.lib.fileset.fileFilter (f: f.hasExt "md") ./.)
+                ]
+              );
             };
             nativeBuildInputs = [
               python
@@ -160,21 +182,18 @@
         {
           inherit exe play;
           default = exe;
-        }
-      );
-
-      apps = eachSystem (system: {
-        default = {
-          type = "app";
-          program = "${self.packages.${system}.play}/bin/lb1-play";
         };
-      });
 
-      devShells = eachSystem (
-        system:
+      apps.${system}.default = {
+        type = "app";
+        program = "${self.packages.${system}.play}/bin/lb1-play";
+        meta.description = "play the exe linked from src/ under wine";
+      };
+
+      devShells.${system} =
         let
           pkgs = nixpkgs.legacyPackages.${system};
-          inherit (toolsFor pkgs) python wibo;
+          inherit (toolsFor pkgs) python wibo toolchain;
 
           ghidra = pkgs.ghidra.withExtensions (
             e: with e; [
@@ -212,7 +231,7 @@
               llvmPackages.clang-unwrapped # clangd + clang-format, unwrapped: no host headers leak into the LSP
             ]);
 
-            # where make vc8 puts the compiler (repo-local, gitignored);
+            # where the compiler is (repo-local, gitignored);
             # export LB1_TOOLCHAIN before nix develop to keep it elsewhere
             shellHook = ''
               export LB1_TOOLCHAIN="''${LB1_TOOLCHAIN:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)/toolchain}"
@@ -235,7 +254,24 @@
               binutils # objdump/strings on PE
               objdiff
               openssl # tools/alfred.py signs in with it
+              p7zip # tools/shaders.py (make exe)
             ]);
+
+            # a checkout without a toolchain gets nix build's, as a writable
+            # copy with make vc8's case links: clangd needs both. CI's shell
+            # doesn't: it keeps the toolchain it cached (make vc8)
+            shellHook = ''
+              root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+              if [ -f "$root/tools/match.py" ] && [ ! -e "$LB1_TOOLCHAIN" ]; then
+                echo "lb1: copying the compiler and the SDKs to $LB1_TOOLCHAIN" >&2
+                new="$LB1_TOOLCHAIN.$$"
+                mkdir -p "$(dirname "$new")" &&
+                  cp -r --no-preserve=mode ${toolchain} "$new" &&
+                  python3 ${decomp-tools}/vc8/casefold.py "$new" "$root/src" >&2 &&
+                  mv -T "$new" "$LB1_TOOLCHAIN" ||
+                  rm -rf "$new"
+              fi
+            '';
 
             env = {
               ANALYZE_HEADLESS = "ghidra-analyzeHeadless";
@@ -245,7 +281,6 @@
               JAVAC = "${pkgs.openjdk25}/bin/javac";
             };
           };
-        }
-      );
+        };
     };
 }

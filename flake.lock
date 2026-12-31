@@ -1,22 +1,5 @@
 {
   "nodes": {
-    "decomp-tools": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1798741562,
-        "narHash": "sha256-Dr3YI/Fa3oDICXUa5Z7CyvRY54dFpYag+4+H/xvooXQ=",
-        "owner": "opensagadev",
-        "repo": "decomp-tools",
-        "rev": "0300843f0f29a197fe29f67fb7ac99d51fc65e7c",
-        "type": "github"
-      },
-      "original": {
-        "owner": "opensagadev",
-        "ref": "v59",
-        "repo": "decomp-tools",
-        "type": "github"
-      }
-    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1797460341,
@@ -35,24 +18,7 @@
     },
     "root": {
       "inputs": {
-        "decomp-tools": "decomp-tools",
-        "nixpkgs": "nixpkgs",
-        "systems": "systems"
-      }
-    },
-    "systems": {
-      "locked": {
-        "lastModified": 1791244623,
-        "narHash": "sha256-uuanbkFk8a313Zfrxdcz8Us/yQtaxNnKJtX8v0ZPpd8=",
-        "owner": "nix-systems",
-        "repo": "default",
-        "rev": "d36eeed142f88b5a636f2e3856a53c61654cf29b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-systems",
-        "repo": "default",
-        "type": "github"
+        "nixpkgs": "nixpkgs"
       }
     }
   },
