@@ -1,6 +1,7 @@
 // gameapi/unk_0065c4a0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -15,8 +16,8 @@
 #include "timer_unk.h"
 
 struct GameObject_s;
-i32 Unk0065ca80(char *obj, f32 *out);
-i32 FUN_0065c880(char *obj);
+i32 Unk0065ca80(GameObject_s *obj, f32 *out);
+i32 FUN_0065c880(GameObject_s *obj);
 
 f32 g_unk009677f4 = 0.7f;
 f32 g_unk009677f8 = 2.0f;
@@ -208,15 +209,14 @@ void FUN_0065c720(Obj65c720 *p) {
   }
 }
 
-i32 FUN_0065c880(char *obj) {
-  if ((*(u32 *)(*(char **)(obj + 0x54) + 4) & 0x2000) == 0 &&
-      *(u8 *)(obj + 0x24d) != 0 && *(u8 *)(obj + 0x9db) == 0xff &&
-      (*(u8 *)(obj + 0x253) != 0 ||
-       (*(u8 *)(obj + 0x24f) == 4 &&
-        *(f32 *)(obj + 0x17c) < *(f32 *)(obj + 0x220)))) {
-    if (*(f32 *)(obj + 0x220) - (*(f32 *)(obj + 0x1524) * *(f32 *)(obj + 0xa8) +
-                                 *(f32 *)(obj + 0x60)) >
-        *(f32 *)(obj + 0x1e0) * 0.5) {
+i32 FUN_0065c880(GameObject_s *obj) {
+  if ((obj->p54->model_flags & 0x2000) == 0 && obj->ground_flags != 0 &&
+      (u8)obj->character_context == 0xff &&
+      (obj->intersects_water != 0 ||
+       ((u8)obj->ground_layer == 4 &&
+        obj->collision_min.y < obj->water_height))) {
+    if (obj->water_height - (obj->bottom1524 * obj->scale + obj->position.y) >
+        obj->height * 0.5) {
       return 1;
     }
   }
@@ -240,22 +240,14 @@ void FUN_0065c900(GameObject_s *o) {
   }
 }
 
-struct Obj0065c990 {
-  char pad0[8];
-  char packet[0x50 - 8];    // 0x08
-  CHARACTERMODEL_s *model;  // 0x50
-  char pad54[0x9d0 - 0x54]; //
-  i16 anim;                 // 0x9d0
-};
-
 extern i16 g_unk00961ac4;
 
-i32 Unk_0065c990(Obj0065c990 *o) {
-  if (g_unk00961ac4 != -1 && o->model->animations[g_unk00961ac4] != 0) {
-    f32 *time = AnimPlaying((ANIMPACKET_s *)o->packet, g_unk00961ac4, 1, 1);
+i32 Unk_0065c990(GameObject_s *o) {
+  if (g_unk00961ac4 != -1 && o->p50->animations[g_unk00961ac4] != 0) {
+    f32 *time = AnimPlaying((ANIMPACKET_s *)&o->anim_time, g_unk00961ac4, 1, 1);
     if (time != 0) {
-      f32 start = AnimListFrame(o->model, o->anim, 0);
-      f32 end = AnimListFrame(o->model, o->anim, 1);
+      f32 start = AnimListFrame(o->p50, o->context_animation, 0);
+      f32 end = AnimListFrame(o->p50, o->context_animation, 1);
       if (!(start >= 1.0f && end >= 1.0f && start < end))
         return 1;
       if (*time >= start && *time <= end)
@@ -266,10 +258,10 @@ i32 Unk_0065c990(Obj0065c990 *o) {
   return 1;
 }
 
-i32 Unk0065ca80(char *obj, f32 *out) {
+i32 Unk0065ca80(GameObject_s *obj, f32 *out) {
   f32 z;
-  out[0] = *(f32 *)(obj + 0x1458);
-  z = *(f32 *)(obj + 0x1460);
+  out[0] = obj->water_normal.x;
+  z = obj->water_normal.z;
   out[2] = z;
   if (out[0] == 0.0f && z == 0.0f) {
     return 0;
@@ -389,8 +381,7 @@ void FUN_0065cc60(GameObject_s *o) {
   if ((hang || o->ground_layer == 6) && o->water_height > hi &&
       hi - (o->position.y - o->start_position.y) >= o->water_height) {
     if (o->velocity.y < -1.0f) {
-      AddGameDebrisXYZ(*(APIDEBRISSYS_s **)(((char *)WORLD) + 0x138),
-                       hang ? g_unk009665f0 : g_unk009665f8,
+      AddGameDebrisXYZ(WORLD->debris_sys, hang ? g_unk009665f0 : g_unk009665f8,
                        o->collision_position.x, o->water_height,
                        o->collision_position.z);
     }
@@ -416,10 +407,9 @@ void FUN_0065cc60(GameObject_s *o) {
         if (g_unk00ad1dbc > 0.0f)
           o->velocity.y = g_unk00ad1dbc;
         o->flags1310 |= 0x8000;
-        AddGameDebrisXYZ(*(APIDEBRISSYS_s **)(((char *)WORLD) + 0x138),
-                         hang ? g_unk009665f0 : g_unk009665f8,
-                         o->collision_position.x, o->water_height,
-                         o->collision_position.z);
+        AddGameDebrisXYZ(
+            WORLD->debris_sys, hang ? g_unk009665f0 : g_unk009665f8,
+            o->collision_position.x, o->water_height, o->collision_position.z);
         FUN_00439bf0(o, &o->collision_position, 1);
         if (g_unk00ad1dc0 != 0 && g_unk00ad1dc0((char *)o) != 0)
           o->context_variant_flags |= 0x40000;
@@ -439,7 +429,7 @@ void FUN_0065cc60(GameObject_s *o) {
           GAMECHARACTERDATA_s *c2 = def->game_character;
           if ((c2->flags148 & 0x2000000) == 0 && (c2->flags14c & 0x2000) == 0) {
             *(u8 *)&o->character_context = 0xff;
-            AddGameDebrisXYZ(*(APIDEBRISSYS_s **)(((char *)WORLD) + 0x138),
+            AddGameDebrisXYZ(WORLD->debris_sys,
                              hang ? g_unk009665f0 : g_unk009665f8,
                              o->collision_position.x, o->water_height,
                              o->collision_position.z);
@@ -597,9 +587,9 @@ void FUN_0065cc60(GameObject_s *o) {
       FUN_0065c900(o);
       if (g_unk00aca588 != 0) {
         GameAudio_PlaySfx(0x61, &o->collision_position, 0, 0);
-        AddGameDebrisXYZ(*(APIDEBRISSYS_s **)(((char *)WORLD) + 0x138),
-                         g_unk009665f4, o->collision_position.x,
-                         o->water_height, o->collision_position.z);
+        AddGameDebrisXYZ(WORLD->debris_sys, g_unk009665f4,
+                         o->collision_position.x, o->water_height,
+                         o->collision_position.z);
       }
     }
     return;
@@ -612,8 +602,7 @@ void FUN_0065cc60(GameObject_s *o) {
       o->velocity.y = g_unk00ad1dbc;
     o->flags1310 |= 0x8000;
     if (hang || (o->ground_layer == 6 && step)) {
-      AddGameDebrisXYZ(*(APIDEBRISSYS_s **)(((char *)WORLD) + 0x138),
-                       hang ? g_unk009665f0 : g_unk009665f8,
+      AddGameDebrisXYZ(WORLD->debris_sys, hang ? g_unk009665f0 : g_unk009665f8,
                        o->collision_position.x, o->water_height,
                        o->collision_position.z);
     }

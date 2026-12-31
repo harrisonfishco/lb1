@@ -658,10 +658,10 @@ struct GameObject_s {
   u8 b1329;             // 0x1329
   u8 slam_effect;       // 0x132a
   i8 combo_style;       // 0x132b
-  u8 pad132c[0x132e - 0x132c];
-  u16 lean_angle_132e; // 0x132e
-  i8 blade_states[4];  // 0x1330
-  i8 blade;            // 0x1334
+  u8 raw_surface_id;    // 0x132c
+  u16 lean_angle_132e;  // 0x132e
+  i8 blade_states[4];   // 0x1330
+  i8 blade;             // 0x1334
   u8 pad1335[0x133c - 0x1335];
   f32 seek_scale133c;                   // 0x133c
   f32 turn_seek;                        // 0x1340
@@ -852,36 +852,36 @@ struct GameObject_s {
   struct AILOCATOR_s *doomed_escape_locator; // 0x143c
   nuvec_s target_velocity;                   // 0x1440
   nuvec_s surface_normal;                    // 0x144c
-  u8 pad1458[0x1464 - 0x1458];
-  nuvec_s facing_direction;         // 0x1464
-  NUJOINTANIM_s joint_overrides[3]; // 0x1470
-  nuvec_s *p150c;                   // 0x150c
-  nuvec_s v1510;                    // 0x1510
-  f32 f151c;                        // 0x151c
-  f32 f1520;                        // 0x1520
-  f32 bottom1524;                   // 0x1524, GetTopBot
-  f32 top1528;                      // 0x1528, GetTopBot
-  f32 f152c;                        // 0x152c, AddGameObject: 1
-  f32 f1530;                        // 0x1530
-  f32 f1534;                        // 0x1534
-  f32 collision_y_scale;            // 0x1538, GetTopBot
-  f32 f153c;                        // 0x153c, ResetAIOverrideCharacter: 0
-  f32 death_delay;                  // 0x1540
-  f32 f1544;                        // 0x1544, ResetAIOverrideCharacter: 0
-  f32 f1548;                        // 0x1548, AddGameObject: 2000000
-  f32 flicker_time;                 // 0x154c
-  f32 camera_distance;              // 0x1550, GameObjectToCameraDistances
-  f32 shadow_opacity;               // 0x1554
-  f32 shadow_radius;                // 0x1558
-  f32 hover_height_override;        // 0x155c
-  f32 scale_override;               // 0x1560
-  f32 terrain_impact_speed;         // 0x1564
-  f32 anim_speed_mul;               // 0x1568
-  f32 f156c;                        // 0x156c
-  f32 fall_acceleration_timer;      // 0x1570
-  CHARACTERDATA *hat;               // 0x1574, LoseHat clears it
-  void *p1578;                      // 0x1578
-  CABLE_s *cable157c;               // 0x157c
+  nuvec_s water_normal;                      // 0x1458
+  nuvec_s facing_direction;                  // 0x1464
+  NUJOINTANIM_s joint_overrides[3];          // 0x1470
+  nuvec_s *p150c;                            // 0x150c
+  nuvec_s v1510;                             // 0x1510
+  f32 f151c;                                 // 0x151c
+  f32 f1520;                                 // 0x1520
+  f32 bottom1524;                            // 0x1524, GetTopBot
+  f32 top1528;                               // 0x1528, GetTopBot
+  f32 f152c;                                 // 0x152c, AddGameObject: 1
+  f32 f1530;                                 // 0x1530
+  f32 f1534;                                 // 0x1534
+  f32 collision_y_scale;                     // 0x1538, GetTopBot
+  f32 f153c;                   // 0x153c, ResetAIOverrideCharacter: 0
+  f32 death_delay;             // 0x1540
+  f32 f1544;                   // 0x1544, ResetAIOverrideCharacter: 0
+  f32 f1548;                   // 0x1548, AddGameObject: 2000000
+  f32 flicker_time;            // 0x154c
+  f32 camera_distance;         // 0x1550, GameObjectToCameraDistances
+  f32 shadow_opacity;          // 0x1554
+  f32 shadow_radius;           // 0x1558
+  f32 hover_height_override;   // 0x155c
+  f32 scale_override;          // 0x1560
+  f32 terrain_impact_speed;    // 0x1564
+  f32 anim_speed_mul;          // 0x1568
+  f32 f156c;                   // 0x156c
+  f32 fall_acceleration_timer; // 0x1570
+  CHARACTERDATA *hat;          // 0x1574, LoseHat clears it
+  void *p1578;                 // 0x1578
+  CABLE_s *cable157c;          // 0x157c
   union {
     u32 flags1580; // 0x1580, 4 = can shoot off screen
     u8 b1580;      // 0x1580 low byte

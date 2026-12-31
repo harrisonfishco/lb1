@@ -587,11 +587,13 @@ void LoadLights(WORLDINFO_s *world, char *path) {
   char filename[256];
   sprintf(filename, "%s.rtl", path);
   if (NuFileExists(filename)) {
-    world->rtl_set = ((void *(*)(char *, variptr_u *, variptr_u))rtlLoadSet)(
-        filename, &world->buffer_ptr, world->buffer_end);
+    world->rtl_set =
+        (RTL_SET *)((void *(*)(char *, variptr_u *, variptr_u))rtlLoadSet)(
+            filename, &world->buffer_ptr, world->buffer_end);
   } else {
-    world->rtl_set = ((void *(*)(char *, variptr_u *, variptr_u))rtlLoadSet)(
-        "levels\\default.rtl", &world->buffer_ptr, world->buffer_end);
+    world->rtl_set =
+        (RTL_SET *)((void *(*)(char *, variptr_u *, variptr_u))rtlLoadSet)(
+            "levels\\default.rtl", &world->buffer_ptr, world->buffer_end);
   }
   sprintf(filename, "%s.bur", path);
   world->burnset =
@@ -1197,24 +1199,16 @@ void Unk_0063fba0(void) {
 
 // TCS layout, from saga-pc legoapi/menus/screens/store.h
 
-struct LightView_0063fc00 {
-  char pad0[0x59];
-  u8 flags;
-};
-
-extern "C" i32 rtlFindByUserId(char *entries, u32 user_id);
-
-char *RtlFindEntryByUserId(u32 user_id) {
-  char *entries = (char *)WorldInfo_CurrentlyActive()->rtl_set;
-  i32 idx =
-      rtlFindByUserId((char *)WorldInfo_CurrentlyActive()->rtl_set, user_id);
+RTL_LIGHT *RtlFindEntryByUserId(u32 user_id) {
+  RTL_SET *set = WorldInfo_CurrentlyActive()->rtl_set;
+  i32 idx = rtlFindByUserId(WorldInfo_CurrentlyActive()->rtl_set, user_id);
   if (idx == -1) {
     return 0;
   }
-  return entries + idx * 0x8c + 4;
+  return &set->lights[idx];
 }
 
-void Light_SetBit0(LightView_0063fc00 *l, i32 on) {
+void Light_SetBit0(RTL_LIGHT *l, i32 on) {
   if (on) {
     l->flags |= 1;
   } else {
@@ -1222,42 +1216,19 @@ void Light_SetBit0(LightView_0063fc00 *l, i32 on) {
   }
 }
 
-struct Unk_0063fc20Vec {
-  i32 x, y, z;
-};
-struct Unk_0063fc20Obj {
-  char pad0[0x18];
-  Unk_0063fc20Vec a;
-  Unk_0063fc20Vec b;
-};
-
-void Unk_0063fc20(Unk_0063fc20Obj *o, Unk_0063fc20Vec *v) {
-  o->a = *v;
-  o->b = *v;
+void Unk_0063fc20(RTL_LIGHT *o, NUVEC *v) {
+  o->ambient = *v;
+  o->colour = *v;
 }
-
-struct Unk_0063fc80Set {
-  Unk_0063fc20Vec v[8];
-  char flags[4];
-  char ids[4];
-  i32 count;
-};
-struct Unk_0063fc80Src {
-  char pad0[0x18];
-  Unk_0063fc20Vec a;
-  Unk_0063fc20Vec b;
-  char pad1[0x59 - 0x30];
-  u8 f59;
-};
 
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
 void Unk_0063fc50(WORLDINFO_s *o) {
-  o->lighting_set =
-      (Unk_0063fc80Set *)GameBufferAlloc(&o->buffer_ptr, &o->buffer_end, 0x6c);
+  o->lighting_set = (LIGHTINGSET_s *)GameBufferAlloc(
+      &o->buffer_ptr, &o->buffer_end, sizeof(LIGHTINGSET_s));
 }
 
-void FUN_0063fc80(WORLDINFO_s *o, Unk_0063fc80Src *s, i32 id) {
+void FUN_0063fc80(WORLDINFO_s *o, RTL_LIGHT *s, i32 id) {
   if (o->lighting_set) {
     for (i32 i = 0; i < o->lighting_set->count; i++) {
       if (o->lighting_set->ids[i] == id) {
@@ -1265,45 +1236,37 @@ void FUN_0063fc80(WORLDINFO_s *o, Unk_0063fc80Src *s, i32 id) {
       }
     }
     o->lighting_set->ids[o->lighting_set->count] = (char)id;
-    o->lighting_set->v[o->lighting_set->count] = s->a;
-    o->lighting_set->v[o->lighting_set->count + 4] = s->b;
-    o->lighting_set->flags[o->lighting_set->count] = s->f59 & 1;
+    o->lighting_set->ambient[o->lighting_set->count] = s->ambient;
+    o->lighting_set->colour[o->lighting_set->count] = s->colour;
+    o->lighting_set->disabled[o->lighting_set->count] = s->flags & 1;
     o->lighting_set->count++;
   }
 }
-
-struct Unk63fd30Data {
-  char pad0[0x68];
-  i32 count;
-};
 
 void FUN_0063fd30(WORLDINFO_s *owner) {
   if (owner->lighting_set != 0) {
     i32 i;
     for (i = 0; i < owner->lighting_set->count; i++) {
-      char *light = 0;
+      RTL_LIGHT *light = 0;
       if (owner->lighting_set->ids[i] != 0) {
         i32 id = owner->lighting_set->ids[i];
-        char *entries = (char *)WorldInfo_CurrentlyActive()->rtl_set;
-        i32 idx =
-            rtlFindByUserId((char *)WorldInfo_CurrentlyActive()->rtl_set, id);
+        RTL_SET *set = WorldInfo_CurrentlyActive()->rtl_set;
+        i32 idx = rtlFindByUserId(WorldInfo_CurrentlyActive()->rtl_set, id);
         if (idx != -1) {
-          light = entries + idx * 0x8c + 4;
+          light = &set->lights[idx];
           if (light != 0) {
-            *(nuvec_s *)(light + 0x24) =
-                *(nuvec_s *)&owner->lighting_set->v[i + 4].x;
-            *(nuvec_s *)(light + 0x18) =
-                *(nuvec_s *)&owner->lighting_set->v[i].x;
-            if (owner->lighting_set->flags[i] != 0) {
-              light[0x59] |= 1;
+            light->colour = owner->lighting_set->colour[i];
+            light->ambient = owner->lighting_set->ambient[i];
+            if (owner->lighting_set->disabled[i] != 0) {
+              light->flags |= 1;
             } else {
-              light[0x59] &= ~1;
+              light->flags &= ~1;
             }
           }
         }
       }
     }
-    memset((char *)owner->lighting_set, 0, 0x6c);
+    memset(owner->lighting_set, 0, sizeof(LIGHTINGSET_s));
   }
 }
 void FUN_0058e6f0(struct RtlUpdView *view, f32 v);

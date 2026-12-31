@@ -21,17 +21,17 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 #include "../nu2api/nu3d/nuhspecial.h"
 
 struct TRAFFICANIM_s {
-  nuhspecial_s special; // 0x00
-  void *animation;      // 0x0c
-  f32 lifetime;         // 0x10
-  f32 tfactor;          // 0x14
-  f32 frame_interval;   // 0x18
-  f32 rand_interval;    // 0x1c
-  u8 pad20[0x24 - 0x20];
+  nuhspecial_s special;     // 0x00
+  void *animation;          // 0x0c
+  f32 lifetime;             // 0x10
+  f32 tfactor;              // 0x14
+  f32 frame_interval;       // 0x18
+  f32 rand_interval;        // 0x1c
+  f32 frame_step;           // 0x20, of the 256 samples in rooms
   f32 y_offset;             // 0x24
   i8 vehicle_indices[0x10]; // 0x28
-  u8 pad38[0x138 - 0x38];
-  i8 vehicle_count; // 0x138
+  i8 rooms[0x100];          // 0x38, which it is in along its path, -1 = none
+  i8 vehicle_count;         // 0x138
   u8 pad139[0x13c - 0x139];
   f32 spawn_timer; // 0x13c
 };
@@ -125,7 +125,7 @@ void Traffic_animobj(NUFPAR *parser) {
     animation->special = special;
     animation->tfactor = instance_animation->tfactor;
     animation->animation =
-        ((TRAFFICSCENE_s *)animation->special.scene)
+        animation->special.scene
             ->instance_animation_data[instance_animation->anim_ix];
     parse_trafficanim = animation;
     NuFParPushCom(parser, TrafficAnim_ConfigKeywords);
@@ -251,23 +251,21 @@ void TrafficAnimSys_Configure(WORLDINFO_s *world, char *config) {
         continue;
       }
       end_frame = NuAnimEndFrameOld(animation->animation);
-      *(f32 *)((char *)animation + 0x10) = end_frame;
-      *(f32 *)((char *)animation + 0x20) =
-          (f32)(((f64)end_frame - 1.0) * (1.0 / 256.0));
+      animation->lifetime = end_frame;
+      animation->frame_step = (f32)(((f64)end_frame - 1.0) * (1.0 / 256.0));
       for (frame = 0; frame < 256; ++frame) {
         EvalAnim(&animation->special,
-                 (f32)((f32)frame * *(f32 *)((char *)animation + 0x20) + 1.0),
+                 (f32)((f32)frame * animation->frame_step + 1.0),
                  (numtx_s *)&matrix, 1);
         {
           f32 yo = animation->y_offset;
           matrix.m[3][1] = yo + matrix.m[3][1];
         }
-        *((i8 *)animation + 0x38 + frame) = -1;
-        room = NuPortalWhichRoom((nugscn_s *)world->current_gscn,
-                                 (nuvec_s *)&matrix.m[3][0]);
+        animation->rooms[frame] = -1;
+        room = NuPortalWhichRoom(world->current_gscn, (nuvec_s *)matrix.m[3]);
         if ((int)(unsigned int)(i16)room < 64) {
           if ((i16)room >= 0) {
-            *((i8 *)animation + 0x38 + frame) = (i8)room;
+            animation->rooms[frame] = (i8)room;
           }
         }
       }
@@ -425,7 +423,7 @@ void FUN_00659770(TRAFFICANIMSYS_s *sys) {
       }
     }
 
-    NULISTHDR *active = (NULISTHDR *)((char *)sys + 0x77d8);
+    NULISTHDR *active = &sys->active_instances;
     instance = (TrafficDrawLink *)NuListGetHead(active);
     while (instance != NULL) {
       i32 frame_index =
@@ -450,8 +448,7 @@ void FUN_00659770(TRAFFICANIMSYS_s *sys) {
           EvalAnim(&instance->anim->special, instance->frame,
                    (numtx_s *)&matrix, 1);
           matrix.m[3][1] += instance->anim->y_offset;
-          NuSpecialDrawAt((nuhspecial_s *)((char *)sys + 0x5000) +
-                              instance->vehicle_index,
+          NuSpecialDrawAt(sys->vehicles + instance->vehicle_index,
                           (numtx_s *)&matrix);
         }
       }
@@ -460,15 +457,14 @@ void FUN_00659770(TRAFFICANIMSYS_s *sys) {
           (TrafficDrawLink *)NuListGetNext(active, (TrafficLink *)instance);
     }
   } else {
-    NULISTHDR *active = (NULISTHDR *)((char *)sys + 0x77d8);
+    NULISTHDR *active = &sys->active_instances;
     TrafficDrawLink *instance = (TrafficDrawLink *)NuListGetHead(active);
     while (instance != NULL) {
       TrafficDrawAnim *animation = instance->anim;
       if (animation->disabled == 0) {
         EvalAnim(&animation->special, instance->frame, (numtx_s *)&matrix, 1);
         matrix.m[3][1] += instance->anim->y_offset;
-        NuSpecialDrawAt((nuhspecial_s *)((char *)sys + 0x5000) +
-                            instance->vehicle_index,
+        NuSpecialDrawAt(sys->vehicles + instance->vehicle_index,
                         (numtx_s *)&matrix);
       }
       instance =

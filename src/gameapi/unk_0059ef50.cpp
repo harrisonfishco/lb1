@@ -156,6 +156,6 @@ i32 FUN_0059f0a0(i32 force) {
   memset((void *)base, 0, end - base);
   apicharsys->loaded_model_count = apicharsys->permanent_model_count;
   apicharsys->i30 = apicharsys->i28;
-  apicharsys->i2c = apicharsys->i30;
+  apicharsys->animation_count = apicharsys->i30;
   return 1;
 }

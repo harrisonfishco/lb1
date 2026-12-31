@@ -8,10 +8,12 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
+#include "gameanim_unk.h"
 #include "gameobject_unk.h"
 #include "gamepads_unk.h"
 #include "gizmo_unk.h"
 #include "gizmoblowup_unk.h"
+#include "gizobstacle_unk.h"
 // The rest of this TU is the Mac's Whipper file (.. Whippers_RegisterGizmo
 // 0x606240); callbacks named by their RegisterGizmo slot.
 
@@ -73,17 +75,22 @@ typedef struct WHIPPER_s {
   f32 f68;          // 0x68
   u16 angle;        // 0x6c
   u8 b6e;           // 0x6e
-  u8 active : 1;    // 0x6f
-  u8 visible : 1;   // 0x6f bit 1
-  u8 whipped : 1;   // 0x6f bit 2
-  u8 in_use : 1;    // 0x6f bit 3
-  i16 sfx;          // 0x70
-  u8 b72;           // 0x72, 3 = silent
+  union {
+    char flags6f; // 0x6f
+    struct {
+      u8 active : 1;  // bit 0
+      u8 visible : 1; // bit 1
+      u8 whipped : 1; // bit 2
+      u8 in_use : 1;  // bit 3
+    };
+  };
+  i16 sfx; // 0x70
+  u8 b72;  // 0x72, 3 = silent
   u8 pad73[0x74 - 0x73];
-  f32 f74;           // 0x74
-  f32 f78;           // 0x78
-  char name7c[0x10]; // 0x7c
-  void *p8c;         // 0x8c
+  f32 f74;                        // 0x74
+  f32 f78;                        // 0x78
+  char name7c[0x10];              // 0x7c
+  struct GIZOBSTACLE_s *obstacle; // 0x8c
 
 } WHIPPER;
 
@@ -197,9 +204,9 @@ static void Whipper_Place(WHIPPER *w) {
   NuMtxSetRotationY(&w->mtx, w->angle + 0x8000);
   NuMtxTranslate(&w->mtx, &w->v1c);
   if (w->name7c[0] != 0)
-    w->p8c = GizObstacle_FindByName(WORLD->giz_obstacle_sys, w->name7c);
+    w->obstacle = GizObstacle_FindByName(WORLD->giz_obstacle_sys, w->name7c);
   else
-    w->p8c = 0;
+    w->obstacle = 0;
 }
 
 void Whippers_Reset(void *world_ptr, void *unused, void *progress_ptr) {
@@ -291,35 +298,25 @@ extern "C++" void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags,
                                     i32 volume);
 extern WORLDINFO_s *WORLD;
 
-static void Whipper_Smash(char *w) {
-  w[0x6f] &= 0xfc;
-  if (w[0x6f] & 2) {
+static void Whipper_Smash(WHIPPER_s *w) {
+  w->flags6f &= 0xfc;
+  if (w->flags6f & 2) {
     u16 t = (u16)Whipper_State->sfx;
-    if (t != (u16)-1 && *(i16 *)(w + 0x70) == -1 && w[0x72] != 3)
-      *(i16 *)(w + 0x70) = NewPlatPickupInst(w + 0x28, (i16)t);
-  } else if (*(u16 *)(w + 0x70) != (u16)-1) {
-    DeletePlatinst(*(i16 *)(w + 0x70));
-    *(u16 *)(w + 0x70) = 0xffff;
+    if (t != (u16)-1 && w->sfx == -1 && (char)w->b72 != 3)
+      w->sfx = NewPlatPickupInst(&w->mtx, (i16)t);
+  } else if ((u16)w->sfx != (u16)-1) {
+    DeletePlatinst(w->sfx);
+    *(u16 *)&w->sfx = 0xffff;
   }
   u16 d = (u16)Whipper_State->s2a;
   if (d != (u16)-1)
-    AddGameDebris(WORLD->debris_sys, (i16)d, (nuvec_s *)(w + 0x58));
+    AddGameDebris(WORLD->debris_sys, (i16)d, (nuvec_s *)&w->mtx.m30);
   u16 p = (u16)Whipper_State->s2c;
   if (p != (u16)-1)
     AddPartDebris((struct partdebrissys_s *)WORLD->part_debris_sys, (i16)p,
-                  (nuvec_s *)(w + 0x58));
-  GameAudio_PlaySfx(0x72, (nuvec_s *)(w + 0x58), 0, 0);
+                  (nuvec_s *)&w->mtx.m30);
+  GameAudio_PlaySfx(0x72, (nuvec_s *)&w->mtx.m30, 0, 0);
 }
-
-struct WhipperAttached {
-  char pad0[0x34];
-  struct WhipperAttachedInfo {
-    char pad0[0x18];
-    i32 type;
-  } *info; // 0x34
-  char pad38[0xc4 - 0x38];
-  u8 bc4;
-};
 
 extern f32 FRAMETIME;
 
@@ -329,12 +326,12 @@ void Whippers_LateUpdate(void *world_ptr, void *unused, f32 dt) {
   if (w != NULL) {
     for (i32 i = 0; i < world->whipper_count; i++, w++) {
       if (w->visible && w->active) {
-        WhipperAttached *obj = (WhipperAttached *)w->p8c;
+        GIZOBSTACLE_s *obj = w->obstacle;
         if (obj != NULL) {
-          if (obj->info->type == 2) {
+          if (obj->parts->state == 2) {
             w->whipped = 1;
             if (!obj->bc4)
-              Whipper_Smash((char *)w);
+              Whipper_Smash(w);
           } else {
             w->whipped = 0;
           }
@@ -365,14 +362,14 @@ u8 *FindNearestEntry_00605e30(WORLDINFO_s *ctx, nuvec_s *pos, GameObject_s *obj,
   for (i32 i = 0; i < ctx->whipper_count; i++, e++) {
     f32 d;
     if (obj) {
-      u8 fl = *(u8 *)((char *)e + 0x6f);
+      u8 fl = e->flags6f;
       if (!(fl & 1) || !(fl & 2) || (fl & 0xc)) {
         continue;
       }
-      u8 *q = (u8 *)e->p8c;
+      GIZOBSTACLE_s *q = e->obstacle;
       if (q) {
-        u8 *r = *(u8 **)(q + 0x34);
-        if ((r[0xa] & 1) || *(i32 *)(r + 0x18) != 0) {
+        GAMEANIMSET_s *r = q->parts;
+        if ((*(u8 *)&r->flags & 1) || r->state != 0) {
           continue;
         }
       }
@@ -485,7 +482,7 @@ void Whippers_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
         progress->active[word] &= ~bit;
       if (!whipper->visible)
         progress->visible[word] &= ~bit;
-      if (whipper->p8c == NULL && whipper->whipped && whipper->f74 <= 0.0f)
+      if (whipper->obstacle == NULL && whipper->whipped && whipper->f74 <= 0.0f)
         progress->whipped[word] |= bit;
     }
   }
@@ -536,43 +533,24 @@ struct Byte9e1View {
   char v;
 };
 
-struct GIZOBSTACLE;
 void GizObstacle_PlayForwards(GIZOBSTACLE_s *obstacle);
 
-struct WhipperObstacleData {
-  char pad0[0x6f];
-  unsigned char flags;
-  char pad1[4];
-  f32 f74;
-  f32 f78;
-  char pad2[0x8c - 0x7c];
-  GIZOBSTACLE *obstacle;
-};
-
-struct SmashTarget {
-  char pad0[0x74];
-  f32 f74;
-  char pad78[0x14];
-  i32 f8c;
-};
 static void Whipper_CheckSmash(GameObject_s *s) {
-  SmashTarget *d = (SmashTarget *)s->context_object;
-  if (d->f8c == 0 && s->context_object != 0 && d->f74 <= 0.0f) {
-    Whipper_Smash((char *)d);
+  WHIPPER_s *d = (WHIPPER_s *)s->context_object;
+  if (d->obstacle == 0 && s->context_object != 0 && d->f74 <= 0.0f) {
+    Whipper_Smash(d);
     s->velocity.y = g_unk008514d0;
     s->ground_flags = 0;
   }
 }
 
 static void Whipper_PlayObstacle(GameObject_s *w) {
-  if (((WhipperObstacleData *)w->context_object)->obstacle) {
-    GizObstacle_PlayForwards(
-        (GIZOBSTACLE_s *)((WhipperObstacleData *)w->context_object)->obstacle);
+  if (((WHIPPER_s *)w->context_object)->obstacle) {
+    GizObstacle_PlayForwards(((WHIPPER_s *)w->context_object)->obstacle);
     return;
   }
-  ((WhipperObstacleData *)w->context_object)->flags |= 4;
-  ((WhipperObstacleData *)w->context_object)->f78 =
-      ((WhipperObstacleData *)w->context_object)->f74;
+  ((WHIPPER_s *)w->context_object)->flags6f |= 4;
+  ((WHIPPER_s *)w->context_object)->f78 = ((WHIPPER_s *)w->context_object)->f74;
 }
 extern i32 g_unk00960dec;
 void Hint_SetComplete(i32 id);

@@ -2,6 +2,7 @@
 // reached through the Backdrop_ keyword table.
 
 #include "../batman/nufpjmp_unk.h"
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/nucore/nustring.h"
@@ -29,37 +30,38 @@ struct BDPIECE_s {
   i32 followed_count;          // 0x5c
   i32 preceeded_count;         // 0x60
 };
+// Where a backdrop is and how it moves.
+struct BDSCROLL_s {     // size 0x20
+  nulisthdr_s nodes;    // 0x00, the live pieces
+  f32 velx, vely, velz; // 0x08
+  f32 posx, posy, posz; // 0x14
+};
 struct BACKDROP_s {
   BDPIECE_s pieces[12]; // 0x000
-  u8 pad4b0[0x4b8 - 0x4b0];
-  f32 velx;       // 0x4b8
-  f32 vely;       // 0x4bc
-  f32 velz;       // 0x4c0
-  f32 posx;       // 0x4c4
-  f32 posy;       // 0x4c8
-  f32 posz;       // 0x4cc
-  f32 sizex;      // 0x4d0
-  f32 sizey;      // 0x4d4
-  f32 sizez;      // 0x4d8
-  i32 use_bb;     // 0x4dc
-  u8 piece_count; // 0x4e0
+  BDSCROLL_s scroll;    // 0x4b0
+  f32 sizex;            // 0x4d0
+  f32 sizey;            // 0x4d4
+  f32 sizez;            // 0x4d8
+  i32 use_bb;           // 0x4dc
+  u8 piece_count;       // 0x4e0
   u8 pad4e1[0x4e8 - 0x4e1];
   f32 delete_dist; // 0x4e8
 };
-struct BDSYS_s {
-  u8 pad0[0xa00];
-  BACKDROP_s backdrops[1]; // 0xa00, stride 0x4ec
-  u8 pad_end[0x3168 - 0xa00 - 0x4ec];
-  i32 count; // 0x3168
+
+// A live piece instance.
+struct BDNODE_s {       // size 0x50
+  nulistlnk_s link;     // 0x00
+  BDPIECE_s *piece;     // 0x08
+  BACKDROP_s *backdrop; // 0x0c
+  numtx_s mtx;          // 0x10
 };
-struct BDWORLD_s {
-  u8 pad0[0x104];
-  u8 buffer_ptr[4];
-  u8 buffer_end[4];
-  u8 pad10c[0x140 - 0x10c];
-  nugscn_s *current_gscn; // 0x140
-  u8 pad144[0x52f4 - 0x144];
-  BDSYS_s *backdrop_sys; // 0x52f4
+
+struct BDSYS_s {           // size 0x3170
+  BDNODE_s nodes[32];      // 0x0000
+  BACKDROP_s backdrops[8]; // 0x0a00
+  nulisthdr_s free_nodes;  // 0x3160
+  i32 count;               // 0x3168
+  i32 direction;           // 0x316c, 0/1 = +-x, 2/3 = +-y, 4/5 = +-z
 };
 void Backdrop_piece(NUFPAR *parser);
 void Backdrop_velx(NUFPAR *parser);
@@ -102,7 +104,7 @@ nufpcomjmp_s g_unk00967410[4] = {
 BACKDROP_s *g_unk00ad1bfc = 0;
 // The piece being configured.
 static BDPIECE_s *g_unk00ad1c00 = 0;
-BDWORLD_s *g_unk00ad1c04 = 0;
+WORLDINFO_s *g_unk00ad1c04 = 0;
 
 i32 NuFParGetWord(NUFPAR *parser);
 char *NuSpecialGetName(nuhspecial_s *sp);
@@ -117,7 +119,7 @@ void Backdrop_piece(NUFPAR *parser) {
   if (NuFParGetWord(parser) && g_unk00ad1bfc != 0) {
     BDPIECE_s *piece = &g_unk00ad1bfc->pieces[g_unk00ad1bfc->piece_count++];
     g_unk00ad1c00 = piece;
-    if (NuSpecialFind(g_unk00ad1c04->current_gscn, &piece->special,
+    if (NuSpecialFind((nugscn_s *)g_unk00ad1c04->current_gscn, &piece->special,
                       parser->word_buf, 1) == 0)
       g_unk00ad1c00 = 0;
   }
@@ -167,27 +169,27 @@ void Backdrop_preceeded_by(NUFPAR *parser) {
 }
 
 void Backdrop_velx(NUFPAR *parser) {
-  g_unk00ad1bfc->velx = NuFParGetFloat(parser);
+  g_unk00ad1bfc->scroll.velx = NuFParGetFloat(parser);
 }
 
 void Backdrop_vely(NUFPAR *parser) {
-  g_unk00ad1bfc->vely = NuFParGetFloat(parser);
+  g_unk00ad1bfc->scroll.vely = NuFParGetFloat(parser);
 }
 
 void Backdrop_velz(NUFPAR *parser) {
-  g_unk00ad1bfc->velz = NuFParGetFloat(parser);
+  g_unk00ad1bfc->scroll.velz = NuFParGetFloat(parser);
 }
 
 void Backdrop_posx(NUFPAR *parser) {
-  g_unk00ad1bfc->posx = NuFParGetFloat(parser);
+  g_unk00ad1bfc->scroll.posx = NuFParGetFloat(parser);
 }
 
 void Backdrop_posy(NUFPAR *parser) {
-  g_unk00ad1bfc->posy = NuFParGetFloat(parser);
+  g_unk00ad1bfc->scroll.posy = NuFParGetFloat(parser);
 }
 
 void Backdrop_posz(NUFPAR *parser) {
-  g_unk00ad1bfc->posz = NuFParGetFloat(parser);
+  g_unk00ad1bfc->scroll.posz = NuFParGetFloat(parser);
 }
 
 void Backdrop_sizex(NUFPAR *parser) {
@@ -229,8 +231,8 @@ void NuFParPopCom(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
-void BackdropSys_Configure(BDWORLD_s *world, char *config) {
-  world->backdrop_sys = 0;
+void BackdropSys_Configure(WORLDINFO_s *world, char *config) {
+  world->bd_sys = 0;
   if (world->current_gscn == 0) {
     return;
   }
@@ -238,9 +240,9 @@ void BackdropSys_Configure(BDWORLD_s *world, char *config) {
   if (parser == 0) {
     return;
   }
-  world->backdrop_sys = (BDSYS_s *)GameBufferAlloc(
-      (variptr_u *)world->buffer_ptr, (variptr_u *)world->buffer_end, 0x3170);
-  if (world->backdrop_sys == 0) {
+  world->bd_sys = (BDSYS_s *)GameBufferAlloc(
+      &world->buffer_ptr, &world->buffer_end, sizeof(BDSYS_s));
+  if (world->bd_sys == 0) {
     return;
   }
   g_unk00ad1c04 = world;
@@ -258,12 +260,11 @@ void BackdropSys_Configure(BDWORLD_s *world, char *config) {
         }
       } else if (NuStrICmp(parser->word_buf, "backdrop_start") == 0 &&
                  BackdropIsCurrentPlatform(parser)) {
-        g_unk00ad1bfc =
-            &world->backdrop_sys->backdrops[world->backdrop_sys->count];
+        g_unk00ad1bfc = &world->bd_sys->backdrops[world->bd_sys->count];
         inside = 1;
-        world->backdrop_sys->count++;
+        world->bd_sys->count++;
         g_unk00ad1bfc->pieces[0].special.scene = 0;
-        g_unk00ad1bfc->velx = -1.0f;
+        g_unk00ad1bfc->scroll.velx = -1.0f;
       }
     }
   }
@@ -285,7 +286,7 @@ void BackdropSys_Configure(BDWORLD_s *world, char *config) {
         }
       } else if (NuStrICmp(parser->word_buf, "backdrop_start") == 0) {
         inside = 1;
-        g_unk00ad1bfc = &world->backdrop_sys->backdrops[n];
+        g_unk00ad1bfc = &world->bd_sys->backdrops[n];
         n++;
       }
     }
@@ -299,24 +300,15 @@ extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 extern "C" void *memset(void *dest, int c, unsigned int n);
 #pragma intrinsic(memset)
 
-void Backdrop_initLists(nulistlnk_s *obj) {
-  if (obj != 0) {
-    NULISTHDR *list = (NULISTHDR *)((u8 *)obj + 0x3160);
-    memset(list, 0, 8);
-    nulistlnk_s *p = obj;
-    i32 i = 0x20;
-    do {
-      NuListAppend(list, p);
-      p += 10;
-      i--;
-    } while (i != 0);
-    i += 8;
-    i32 *q = (i32 *)((u8 *)obj + 0xeb0);
-    do {
-      memset(q, 0, 8);
-      q = (i32 *)((u8 *)q + 0x4ec);
-      i--;
-    } while (i != 0);
+void Backdrop_initLists(BDSYS_s *sys) {
+  if (sys != 0) {
+    memset(&sys->free_nodes, 0, sizeof(nulisthdr_s));
+    for (i32 i = 0; i < 32; i++) {
+      NuListAppend(&sys->free_nodes, &sys->nodes[i].link);
+    }
+    for (i32 i = 0; i < 8; i++) {
+      memset(&sys->backdrops[i].scroll.nodes, 0, sizeof(nulisthdr_s));
+    }
   }
 }
 
@@ -329,26 +321,17 @@ extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min,
                                    nuvec_s *max);
 i32 qrand(void);
 
-// A live piece instance: list link, piece template, owner and draw matrix.
-struct BDNODE_s {
-  void *next;           // 0x00
-  void *prev;           // 0x04
-  BDPIECE_s *piece;     // 0x08
-  BACKDROP_s *backdrop; // 0x0c
-  f32 m[16];            // 0x10, translation at m[12..14] = 0x40..0x48
-};
-
 extern f32 FRAMETIME;
 
-// Scroll axis/direction of the system: 0/1 = +-x, 2/3 = +-y, 4/5 = +-z.
+// Adds the next piece at the end the backdrop scrolls in from.
 static BDNODE_s *FUN_006584f0(BACKDROP_s *bd, BDSYS_s *sys) {
   BDPIECE_s *next = 0;
   if (bd->piece_count == 0) {
     return 0;
   }
-  BDNODE_s *node = (BDNODE_s *)NuListGetHead((NULISTHDR *)((u8 *)sys + 0x3160));
+  BDNODE_s *node = (BDNODE_s *)NuListGetHead(&sys->free_nodes);
   if (node != 0) {
-    NULISTHDR *list = (NULISTHDR *)((u8 *)bd + 0x4b0);
+    NULISTHDR *list = &bd->scroll.nodes;
     BDNODE_s *tail = (BDNODE_s *)NuListGetTail(list);
     nuvec_s pos;
     f32 prev_size;
@@ -356,11 +339,11 @@ static BDNODE_s *FUN_006584f0(BACKDROP_s *bd, BDSYS_s *sys) {
     nuvec_s mx, mn;
     i32 mode;
     if (tail != 0) {
-      i32 idx = ((u8 *)tail->piece - (u8 *)bd) / 100;
+      i32 idx = tail->piece - bd->pieces;
       if (bd->use_bb == 1) {
         NuSpecialGetBounds(&bd->pieces[idx].special, &mn, &mx);
       }
-      mode = *(i32 *)((u8 *)sys + 0x316c);
+      mode = sys->direction;
       if (mode == 0 || mode == 1) {
         prev_size = bd->use_bb == 1 ? mx.x - mn.x : bd->sizex;
       } else if (mode == 2 || mode == 3) {
@@ -386,14 +369,14 @@ static BDNODE_s *FUN_006584f0(BACKDROP_s *bd, BDSYS_s *sys) {
           next = &bd->pieces[(idx + 1) % bd->piece_count];
         }
       }
-      pos.x = tail->m[12];
-      pos.y = tail->m[13];
-      pos.z = tail->m[14];
+      pos.x = tail->mtx.m30;
+      pos.y = tail->mtx.m31;
+      pos.z = tail->mtx.m32;
     } else {
       prev_size = 0.0f;
       pos.z = pos.y = pos.x = 0.0f;
       next = &bd->pieces[0];
-      mode = *(i32 *)((u8 *)sys + 0x316c);
+      mode = sys->direction;
       if (mode == 0) {
         pos.x = bd->delete_dist + GameCam->position.x;
       } else if (mode == 1) {
@@ -411,7 +394,7 @@ static BDNODE_s *FUN_006584f0(BACKDROP_s *bd, BDSYS_s *sys) {
     if (bd->use_bb == 1) {
       NuSpecialGetBounds(&next->special, &mn, &mx);
     }
-    mode = *(i32 *)((u8 *)sys + 0x316c);
+    mode = sys->direction;
     if (mode == 0 || mode == 1) {
       size = bd->use_bb == 1 ? mx.x - mn.x : bd->sizex;
     } else if (mode == 2 || mode == 3) {
@@ -432,25 +415,25 @@ static BDNODE_s *FUN_006584f0(BACKDROP_s *bd, BDSYS_s *sys) {
     } else if (mode == 5) {
       pos.z = (size + prev_size) * 0.5 + pos.z;
     }
-    NuListRemove((NULISTHDR *)((u8 *)sys + 0x3160), (NULISTLNK *)node);
-    memset(node, 0, 0x50);
-    NuListAppend(list, (NULISTLNK *)node);
+    NuListRemove(&sys->free_nodes, &node->link);
+    memset(node, 0, sizeof(BDNODE_s));
+    NuListAppend(list, &node->link);
     nuvec_s t;
-    mode = *(i32 *)((u8 *)sys + 0x316c);
+    mode = sys->direction;
     if (mode == 0 || mode == 1) {
       t.x = pos.x;
-      t.y = bd->posy;
-      t.z = bd->posz;
+      t.y = bd->scroll.posy;
+      t.z = bd->scroll.posz;
     } else if (mode == 2 || mode == 3) {
-      t.x = bd->posx;
+      t.x = bd->scroll.posx;
       t.y = pos.y;
-      t.z = bd->posz;
+      t.z = bd->scroll.posz;
     } else if (mode == 4 || mode == 5) {
-      t.x = bd->posx;
-      t.y = bd->posy;
+      t.x = bd->scroll.posx;
+      t.y = bd->scroll.posy;
       t.z = pos.z;
     }
-    NuMtxSetTranslation((numtx_s *)node->m, &t);
+    NuMtxSetTranslation(&node->mtx, &t);
     node->backdrop = bd;
     node->piece = next;
   }
@@ -459,86 +442,78 @@ static BDNODE_s *FUN_006584f0(BACKDROP_s *bd, BDSYS_s *sys) {
 
 static void FUN_00658950(BDSYS_s *sys, BDNODE_s *node) {
   if (sys != 0 && node != 0) {
-    NuListRemove((NULISTHDR *)((u8 *)node->backdrop + 0x4b0),
-                 (NULISTLNK *)node);
-    node->next = 0;
-    NuListAppend((NULISTHDR *)((u8 *)sys + 0x3160), (NULISTLNK *)node);
+    NuListRemove(&node->backdrop->scroll.nodes, &node->link);
+    node->link.next = 0;
+    NuListAppend(&sys->free_nodes, &node->link);
   }
 }
-
-// The part of BACKDROP_s from +0x4b0: the live node list and the scroll state.
-struct BDSCROLL_s {
-  u8 list[8];
-  f32 velx, vely, velz;
-  f32 posx, posy, posz;
-};
 
 void FUN_00658990(BDSYS_s *sys) {
   if (sys == 0) {
     return;
   }
-  i32 *mode = (i32 *)((u8 *)sys + 0x316c);
+  i32 *mode = &sys->direction;
   BACKDROP_s *bd = &sys->backdrops[0];
-  if (sys->backdrops[0].velx > 0.0f) {
+  if (sys->backdrops[0].scroll.velx > 0.0f) {
     *mode = 0;
-  } else if (bd->velx < 0.0f) {
+  } else if (bd->scroll.velx < 0.0f) {
     *mode = 1;
-  } else if (bd->vely > 0.0f) {
+  } else if (bd->scroll.vely > 0.0f) {
     *mode = 2;
-  } else if (bd->vely < 0.0f) {
+  } else if (bd->scroll.vely < 0.0f) {
     *mode = 3;
-  } else if (bd->velz > 0.0f) {
+  } else if (bd->scroll.velz > 0.0f) {
     *mode = 4;
-  } else if (bd->velz < 0.0f) {
+  } else if (bd->scroll.velz < 0.0f) {
     *mode = 5;
   }
   for (i32 i = 0; i < sys->count; i++, bd++) {
-    BDSCROLL_s *sc = (BDSCROLL_s *)((u8 *)bd + 0x4b0);
-    NULISTHDR *list = (NULISTHDR *)sc;
+    BDSCROLL_s *scroll = &bd->scroll;
+    NULISTHDR *list = &scroll->nodes;
     BDNODE_s *node = (BDNODE_s *)NuListGetHead(list);
     BDNODE_s *next;
     for (; node != 0; node = next) {
-      next = (BDNODE_s *)NuListGetNext(list, (NULISTLNK *)node);
+      next = (BDNODE_s *)NuListGetNext(list, &node->link);
       BACKDROP_s *nbd = node->backdrop;
-      node->m[12] = nbd->velx * FRAMETIME + node->m[12];
-      node->m[13] = nbd->vely * FRAMETIME + node->m[13];
-      node->m[14] = nbd->velz * FRAMETIME + node->m[14];
+      node->mtx.m30 = nbd->scroll.velx * FRAMETIME + node->mtx.m30;
+      node->mtx.m31 = nbd->scroll.vely * FRAMETIME + node->mtx.m31;
+      node->mtx.m32 = nbd->scroll.velz * FRAMETIME + node->mtx.m32;
       if (*mode == 0) {
-        if (node->m[12] > nbd->delete_dist + GameCam->position.x) {
+        if (node->mtx.m30 > nbd->delete_dist + GameCam->position.x) {
           FUN_00658950(sys, node);
         }
       } else if (*mode == 1) {
-        if (node->m[12] < GameCam->position.x - nbd->delete_dist) {
+        if (node->mtx.m30 < GameCam->position.x - nbd->delete_dist) {
           FUN_00658950(sys, node);
         }
       } else if (*mode == 2) {
-        if (node->m[13] > nbd->delete_dist + GameCam->position.y) {
+        if (node->mtx.m31 > nbd->delete_dist + GameCam->position.y) {
           FUN_00658950(sys, node);
         }
       } else if (*mode == 3) {
-        if (node->m[13] < GameCam->position.y - nbd->delete_dist) {
+        if (node->mtx.m31 < GameCam->position.y - nbd->delete_dist) {
           FUN_00658950(sys, node);
         }
       } else if (*mode == 4) {
-        if (node->m[14] > nbd->delete_dist + GameCam->position.z) {
+        if (node->mtx.m32 > nbd->delete_dist + GameCam->position.z) {
           FUN_00658950(sys, node);
         }
       } else if (*mode == 5) {
-        if (node->m[14] < GameCam->position.z - nbd->delete_dist) {
+        if (node->mtx.m32 < GameCam->position.z - nbd->delete_dist) {
           FUN_00658950(sys, node);
         }
       }
     }
     BDNODE_s *tail = (BDNODE_s *)NuListGetTail(list);
     if (*mode == 0) {
-      while (tail == 0 || tail->m[12] > sc->posx + GameCam->position.x) {
+      while (tail == 0 || tail->mtx.m30 > scroll->posx + GameCam->position.x) {
         tail = FUN_006584f0(bd, sys);
         if (tail == 0) {
           break;
         }
       }
     } else if (*mode == 1) {
-      while (tail == 0 || tail->m[12] < sc->posx + GameCam->position.x) {
+      while (tail == 0 || tail->mtx.m30 < scroll->posx + GameCam->position.x) {
         tail = FUN_006584f0(bd, sys);
         if (tail == 0) {
           break;
@@ -546,14 +521,14 @@ void FUN_00658990(BDSYS_s *sys) {
       }
     }
     if (*mode == 2) {
-      while (tail == 0 || tail->m[13] > sc->posy + GameCam->position.y) {
+      while (tail == 0 || tail->mtx.m31 > scroll->posy + GameCam->position.y) {
         tail = FUN_006584f0(bd, sys);
         if (tail == 0) {
           break;
         }
       }
     } else if (*mode == 3) {
-      while (tail == 0 || tail->m[13] < sc->posy + GameCam->position.y) {
+      while (tail == 0 || tail->mtx.m31 < scroll->posy + GameCam->position.y) {
         tail = FUN_006584f0(bd, sys);
         if (tail == 0) {
           break;
@@ -561,14 +536,14 @@ void FUN_00658990(BDSYS_s *sys) {
       }
     }
     if (*mode == 4) {
-      while (tail == 0 || tail->m[14] > sc->posz + GameCam->position.z) {
+      while (tail == 0 || tail->mtx.m32 > scroll->posz + GameCam->position.z) {
         tail = FUN_006584f0(bd, sys);
         if (tail == 0) {
           break;
         }
       }
     } else if (*mode == 5) {
-      while (tail == 0 || tail->m[14] < sc->posz + GameCam->position.z) {
+      while (tail == 0 || tail->mtx.m32 < scroll->posz + GameCam->position.z) {
         tail = FUN_006584f0(bd, sys);
         if (tail == 0) {
           break;
@@ -578,13 +553,13 @@ void FUN_00658990(BDSYS_s *sys) {
   }
 }
 
-void Unk00658dc0(nulistlnk_s *obj) {
-  if (obj) {
-    for (i32 i = 0; i < *(i32 *)((u8 *)obj + 0x3168); i++) {
-      NULISTHDR *list = (NULISTHDR *)((u8 *)obj + 0xeb0 + i * 0x4ec);
+void Unk00658dc0(BDSYS_s *sys) {
+  if (sys) {
+    for (i32 i = 0; i < sys->count; i++) {
+      NULISTHDR *list = &sys->backdrops[i].scroll.nodes;
       for (NULISTLNK *n = NuListGetHead(list); n; n = NuListGetNext(list, n)) {
-        NuSpecialDrawAt((nuhspecial_s *)(*(void **)((u8 *)n + 8)),
-                        (numtx_s *)((u8 *)n + 0x10));
+        NuSpecialDrawAt(&((BDNODE_s *)n)->piece->special,
+                        &((BDNODE_s *)n)->mtx);
       }
     }
   }

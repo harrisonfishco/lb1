@@ -424,10 +424,10 @@ i32 Unk_AddBrickEntry(STATUSPACKET_s *obj, i16 val) {
   return 1;
 }
 
-__declspec(noinline) void Unk_PushPair(char *obj, i32 a, i32 b) {
-  *(u8 *)(obj + *(u8 *)(obj + 0xc5) + 0xd6) = a;
-  *(u8 *)(obj + *(u8 *)(obj + 0xc5) + 0xfe) = b;
-  *(u8 *)(obj + 0xc5) += 1;
+__declspec(noinline) void Unk_PushPair(STATUSPACKET_s *obj, i32 a, i32 b) {
+  obj->stage_types[obj->stage_count] = a;
+  obj->stage_enabled[obj->stage_count] = b;
+  obj->stage_count += 1;
 }
 
 struct Unk0064d220Obj {
@@ -708,12 +708,12 @@ void FUN_0064d2c0(WORLDINFO_s *world) {
         STATUSADDSTAGE0064D2C0(p, 0x10, 0);
         if (((StatusCollect64d2c0 *)Game_CompletionSave)->gold_bricks >
             p->previous_gold_bricks) {
-          Unk_PushPair((char *)p, 0x13, 0);
+          Unk_PushPair(p, 0x13, 0);
         }
         if (netclient == 0 &&
             (p->new_best_time != 0.0f || p->new_best_score != 0 ||
              p->superstory_score != 0)) {
-          Unk_PushPair((char *)p, 0xb, 0);
+          Unk_PushPair(p, 0xb, 0);
         }
         hub_from_superstory = p->area->episode_index;
       }
@@ -764,22 +764,22 @@ void FUN_0064d2c0(WORLDINFO_s *world) {
             gold = Unk_AddBrickEntry(p, *g_unk00a95838);
           }
         }
-        Unk_PushPair((char *)p, 0x16, gold);
+        Unk_PushPair(p, 0x16, gold);
         gold = 0;
       } else {
-        Unk_PushPair((char *)p, 0x14, 0);
+        Unk_PushPair(p, 0x14, 0);
       }
-      Unk_PushPair((char *)p, 0x15, gold);
+      Unk_PushPair(p, 0x15, gold);
       if (((StatusCollect64d2c0 *)Game_CompletionSave)->gold_bricks >
           p->previous_gold_bricks) {
-        Unk_PushPair((char *)p, 0x13, 0);
+        Unk_PushPair(p, 0x13, 0);
       }
-      Unk_PushPair((char *)p, 9, 0);
-      Unk_PushPair((char *)p, 0xa, 0);
+      Unk_PushPair(p, 9, 0);
+      Unk_PushPair(p, 0xa, 0);
       if (netclient == 0) {
-        Unk_PushPair((char *)p, 0xb, 0);
+        Unk_PushPair(p, 0xb, 0);
       }
-      Unk_PushPair((char *)p, 0xc, 0);
+      Unk_PushPair(p, 0xc, 0);
       {
         p->stage_types[p->stage_count] = -1;
         p->current = -1;
@@ -823,15 +823,15 @@ void FUN_0064d2c0(WORLDINFO_s *world) {
           }
         }
       }
-      Unk_PushPair((char *)p, 0x1a, gold);
+      Unk_PushPair(p, 0x1a, gold);
       if (((StatusCollect64d2c0 *)Game_CompletionSave)->gold_bricks >
           p->previous_gold_bricks) {
-        Unk_PushPair((char *)p, 0x13, 0);
+        Unk_PushPair(p, 0x13, 0);
       }
       STATUSADDSTAGE0064D2C0(p, 9, 0);
       STATUSADDSTAGE0064D2C0(p, 0xa, 0);
       if (netclient == 0) {
-        Unk_PushPair((char *)p, 0xb, 0);
+        Unk_PushPair(p, 0xb, 0);
       }
       STATUSADDSTAGE0064D2C0(p, 0xc, 0);
       {
@@ -866,16 +866,16 @@ void FUN_0064d2c0(WORLDINFO_s *world) {
           IncreaseScore(&p->reward_score, reward, 0);
         }
       }
-      Unk_PushPair((char *)p, 0x17, gold);
+      Unk_PushPair(p, 0x17, gold);
       if (p->challenge_state == 2 && gold != 0) {
-        Unk_PushPair((char *)p, 0x19, 0);
+        Unk_PushPair(p, 0x19, 0);
       }
-      Unk_PushPair((char *)p, 9, 0);
-      Unk_PushPair((char *)p, 0xa, 0);
+      Unk_PushPair(p, 9, 0);
+      Unk_PushPair(p, 0xa, 0);
       if (netclient == 0) {
-        Unk_PushPair((char *)p, 0xb, 0);
+        Unk_PushPair(p, 0xb, 0);
       }
-      Unk_PushPair((char *)p, 0xc, 0);
+      Unk_PushPair(p, 0xc, 0);
       {
         p->stage_types[p->stage_count] = -1;
         p->current = -1;
@@ -983,16 +983,16 @@ void FUN_0064d2c0(WORLDINFO_s *world) {
     }
     g_unk00ad15ac = p->minikit_current + p->fa4;
     if (p->newly_completed != 0) {
-      Unk_PushPair((char *)p, 0xd, gold);
+      Unk_PushPair(p, 0xd, gold);
     }
     if (completed_episode != 0) {
-      Unk_PushPair((char *)p, completed_episode + 29, 0);
+      Unk_PushPair(p, completed_episode + 29, 0);
     }
     if (p->area != 0 && p->area->cheat != -1 &&
         (Game_AreaSave[area].flags7 & 1) == 0 && g_unk00aca420 != 0) {
       AddToCompletionPoints(g_unk00ab08f0);
       Game_AreaSave[area].flags7 |= 1;
-      Unk_PushPair((char *)p, 0x12, 0);
+      Unk_PushPair(p, 0x12, 0);
     }
     if (p->newly_completed != 0 && p->completed_callback != 0) {
       p->completed_callback(p);
@@ -1025,15 +1025,15 @@ void FUN_0064d2c0(WORLDINFO_s *world) {
               }
             }
           }
-          Unk_PushPair((char *)p, 1, gold);
+          Unk_PushPair(p, 1, gold);
         } else if (p->collected_score > 0.0f && !p->flags.paused) {
-          Unk_PushPair((char *)p, 2, 0);
+          Unk_PushPair(p, 2, 0);
         }
       }
       *(g_unk00ad1164 + g_unk00ad12b4) = (u8)g_unk00ad15ac;
     }
     if (p->collected_score > 0.0f) {
-      Unk_PushPair((char *)p, 3, 0);
+      Unk_PushPair(p, 3, 0);
     }
     if (p->minikit_max > 0 && (p->area->flags & 0x36) == 0x10 &&
         Game_AreaSave[area].minikit_complete == 0 && g_unk00aca428 > 0) {
@@ -1057,27 +1057,27 @@ void FUN_0064d2c0(WORLDINFO_s *world) {
         }
       }
       if (g_unk009cae38 == 0 || p->new_minikits != 0) {
-        Unk_PushPair((char *)p, 4, gold2);
+        Unk_PushPair(p, 4, gold2);
       }
       if (p->flags.minikit_gold &&
           AllMiniKitsDone((char *)Game_AreaSave, 0) != 0 &&
           g_unk00ad1a0c != 0 && *g_unk00ad1a0c != -1) {
         AddToCollection(*g_unk00ad1a0c);
-        Unk_PushPair((char *)p, 0x11, 0);
+        Unk_PushPair(p, 0x11, 0);
       }
     }
     if (((StatusCollect64d2c0 *)Game_CompletionSave)->gold_bricks >
         p->previous_gold_bricks) {
-      Unk_PushPair((char *)p, 0x13, 0);
+      Unk_PushPair(p, 0x13, 0);
     }
     if (!p->flags.paused) {
-      Unk_PushPair((char *)p, 9, 0);
+      Unk_PushPair(p, 9, 0);
     }
-    Unk_PushPair((char *)p, 0xa, 0);
+    Unk_PushPair(p, 0xa, 0);
     if (netclient == 0) {
-      Unk_PushPair((char *)p, 0xb, 0);
+      Unk_PushPair(p, 0xb, 0);
     }
-    Unk_PushPair((char *)p, 0xc, 0);
+    Unk_PushPair(p, 0xc, 0);
     {
       p->stage_types[p->stage_count] = -1;
       p->current = -1;

@@ -67,8 +67,8 @@ extern u32 g_unkaca1e8;
 extern u32 g_unkaca1ec;
 extern u32 g_unk00aca1f0;
 void *g_unk00aca1fc = 0;
-static u8 *g_unk00aca200 = 0;
-static u8 *g_unk00aca204 = 0;
+static TERRSURFACE_s *g_unk00aca200 = 0;
+static TERRSURFACE_s *g_unk00aca204 = 0;
 extern i32 g_unk00aca208;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -112,44 +112,6 @@ void FUN_005f8b30() {
 struct GameObject_s;
 
 // The fields of GameObject_s the surface functions touch.
-struct SurfaceObjView {
-  char pad0[0x54];
-  char *character_data;
-  char pad58[0x5c - 0x58];
-  nuvec_s position;
-  char pad68[0x21c - 0x68];
-  f32 floor_height;
-  f32 water_height;
-  f32 roof_height;
-  char pad228[0x24f - 0x228];
-  i8 ground_layer;
-  i8 roof_surface_id;
-  u8 jump_animation_state;
-  u8 in_water;
-  u8 water_intersects;
-  char pad254[0x132c - 0x254];
-  u8 raw_surface_id;
-  char pad132d[0x1418 - 0x132d];
-  u32 flags1418_0 : 28;
-  u32 flag_surface6 : 1;
-  u32 flags1418_29 : 3;
-  char pad141c[0x144c - 0x141c];
-  nuvec_s surface_normal;
-  nuvec_s water_normal;
-  char pad1464[0x1548 - 0x1464];
-  f32 reflection_height;
-  char pad154c[0x159e - 0x154c];
-  i16 shadow_pitch;
-  i16 shadow_roll;
-  i16 surface_pitch;
-  i16 surface_roll;
-  i16 tilt_target_pitch;
-  i16 tilt_target_roll;
-  char pad15aa[0x15b8 - 0x15aa];
-  i16 terrain_platform_id;
-  char pad15ba[0x15c3 - 0x15ba];
-  u8 reflection_enabled;
-};
 
 extern "C" i32 ShadowInfo(void);
 extern "C" i32 EShadowInfo(void);
@@ -169,7 +131,7 @@ void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 // from saga-pc legoapi/surfaces.cpp (GetSurfaceInfo)
 void GetSurfaceInfo(GameObject_s *game_object, i32 update_fields,
                     f32 floor_height) {
-  SurfaceObjView *object = (SurfaceObjView *)game_object;
+  GameObject_s *object = game_object;
   i32 raw_surface;
   i32 surface_index;
 
@@ -180,29 +142,28 @@ void GetSurfaceInfo(GameObject_s *game_object, i32 update_fields,
       surface_index = 0;
     }
     object->reflection_enabled = 2;
-    if ((*(u32 *)(*(char **)(object->character_data + 0x24) + 0x13c) &
-         0x8000) == 0 &&
+    if ((object->p54->game_character->flags13c & 0x8000) == 0 &&
         (((Ent005f8b30 *)ClimbTypes)[surface_index].flags & 2) != 0) {
-      object->reflection_height = floor_height;
+      object->f1548 = floor_height;
     } else {
-      object->reflection_height = 2000000.0f;
+      object->f1548 = 2000000.0f;
     }
-    object->terrain_platform_id = (i16)NewShadowOnPlatform();
+    object->s15b8 = (i16)NewShadowOnPlatform();
   } else {
     surface_index = 0;
     raw_surface = 0;
-    object->reflection_height = 2000000.0f;
+    object->f1548 = 2000000.0f;
     object->reflection_enabled = 0;
-    object->terrain_platform_id = -1;
+    object->s15b8 = -1;
   }
 
   if (update_fields != 0) {
     object->raw_surface_id = (u8)raw_surface;
-    if (object->floor_height == 2000000.0) {
-      object->jump_animation_state = (u8)surface_index;
+    if (object->f21c == 2000000.0) {
+      object->surface = (u8)surface_index;
       object->surface_normal = v010;
     } else {
-      object->jump_animation_state = (u8)surface_index;
+      object->surface = (u8)surface_index;
       object->surface_normal = ShadNorm;
     }
   }
@@ -235,14 +196,14 @@ void GetSurfaceInfo(GameObject_s *game_object, i32 update_fields,
     object->tilt_target_roll = 0;
   }
 
-  object->roof_height = ShadRoofY;
-  if (object->roof_height != 2000000.0) {
-    object->roof_surface_id = (i8)ShadowRoofInfo();
-    if (object->roof_surface_id < 0 || object->roof_surface_id >= 32) {
-      object->roof_surface_id = 0;
+  object->f224 = ShadRoofY;
+  if (object->f224 != 2000000.0) {
+    object->b250 = (i8)ShadowRoofInfo();
+    if (object->b250 < 0 || object->b250 >= 32) {
+      object->b250 = 0;
     }
   } else {
-    object->roof_surface_id = -1;
+    object->b250 = -1;
   }
 
   if ((*(void (*(*))(GameObject_s *obj))&g_unk00aca1fc) != 0) {
@@ -487,11 +448,11 @@ u32 SurfaceBit_FindByName(char *name) {
 void CopyTables_005f9580(u8 **cursor) {
   u8 *p = (u8 *)(((u32)*cursor + 3) & ~3);
   *cursor = p;
-  g_unk00aca200 = p;
+  g_unk00aca200 = (TERRSURFACE_s *)p;
   NuMemCpy(p, SurfaceTypes, 0x380);
   p = (u8 *)(((u32)*cursor + 0x383) & ~3);
   *cursor = p;
-  g_unk00aca204 = p;
+  g_unk00aca204 = (TERRSURFACE_s *)p;
   NuMemCpy(p, LayerTypes, 0x1dc);
   *cursor += 0x1dc;
 }
@@ -526,13 +487,13 @@ void Surfaces_ConfigureOverrides(WORLDINFO_s *world, char *buffer) {
     if (NuFParGetWord(fp) == 0) {
       continue;
     }
-    char *ent = 0;
+    TERRSURFACE_s *ent = 0;
     if (NuStrICmp(fp->word_buf, "surface") == 0) {
       if (NuFParGetWord(fp) == 0) {
         continue;
       }
       i32 idx = FindNameInTable(fp->word_buf);
-      u8 *tbl = g_unk00aca200;
+      TERRSURFACE_s *tbl = g_unk00aca200;
       if (idx == -1) {
         continue;
       }
@@ -543,24 +504,24 @@ void Surfaces_ConfigureOverrides(WORLDINFO_s *world, char *buffer) {
         NuMemCpy((void *)p, tbl, 0x380);
         world->buffer_ptr.addr += 0x380;
       }
-      ent = (char *)world->surface_types + idx * 0x1c;
+      ent = &world->surface_types[idx];
     } else {
       if (NuStrICmp(fp->word_buf, "layer") != 0 || NuFParGetWord(fp) == 0) {
         continue;
       }
       i32 idx = FindNameInTable2(fp->word_buf);
-      u8 *tbl = g_unk00aca204;
+      TERRSURFACE_s *tbl = g_unk00aca204;
       if (idx == -1) {
         continue;
       }
       if (world->layer_types == 0) {
         u32 p = (world->buffer_ptr.addr + 3) & ~3;
         world->buffer_ptr.addr = p;
-        world->layer_types = (void *)p;
+        world->layer_types = (TERRSURFACE_s *)p;
         NuMemCpy((void *)p, tbl, 0x1dc);
         world->buffer_ptr.addr += 0x1dc;
       }
-      ent = (char *)world->layer_types + idx * 0x1c;
+      ent = &world->layer_types[idx];
     }
     if (ent == 0) {
       continue;
@@ -570,25 +531,24 @@ void Surfaces_ConfigureOverrides(WORLDINFO_s *world, char *buffer) {
         if (NuFParGetWord(fp) != 0) {
           u32 bit = SurfaceBit_FindByName(fp->word_buf);
           if (bit != 0) {
-            *(u32 *)(ent + 0x14) |= bit;
+            ent->flags |= bit;
           }
         }
       } else if (NuStrICmp(fp->word_buf, "turn_off") == 0) {
         if (NuFParGetWord(fp) != 0) {
           u32 bit = SurfaceBit_FindByName(fp->word_buf);
           if (bit != 0) {
-            *(u32 *)(ent + 0x14) &= ~bit;
+            ent->flags &= ~bit;
           }
         }
       } else if (NuStrICmp(fp->word_buf, "friction") == 0) {
         f32 f = NuFParGetFloat(fp);
         f32 friction;
         *(i32 *)&friction = *(i32 *)&f & 0x7fffffff;
-        *(f32 *)(ent + 0x10) = friction;
+        ent->f0 = friction;
       } else if (NuStrICmp(fp->word_buf, "debris") == 0) {
         if (NuFParGetWord(fp) != 0) {
-          *(i16 *)(ent + 0x18) =
-              FindGameDebris(world->debris_sys, fp->word_buf);
+          ent->sfx = FindGameDebris(world->debris_sys, fp->word_buf);
         }
       }
     }
@@ -602,11 +562,11 @@ void FUN_005f98d0(WORLDINFO_s *obj) {
   if (g_unk00aca200 != 0 && g_unk00aca204 != 0) {
     NuMemCpy(SurfaceTypes, g_unk00aca200, 0x380);
     if (obj->surface_types != 0) {
-      NuMemCpy(SurfaceTypes, (char *)obj->surface_types, 0x380);
+      NuMemCpy(SurfaceTypes, obj->surface_types, 0x380);
     }
     NuMemCpy(LayerTypes, g_unk00aca204, 0x1dc);
     if (obj->layer_types != 0) {
-      NuMemCpy(LayerTypes, (char *)obj->layer_types, 0x1dc);
+      NuMemCpy(LayerTypes, obj->layer_types, 0x1dc);
     }
   }
 }
@@ -784,41 +744,38 @@ i32 Unk_005f9f10(void) { return g_unk00aca208 != 0; }
 
 // from saga-pc legoapi/surfaces.cpp (InitSurfaceInfo)
 void InitSurfaceInfo(GameObject_s *game_object) {
-  SurfaceObjView *object = (SurfaceObjView *)game_object;
+  GameObject_s *object = game_object;
 
-  object->floor_height =
-      GameShadow(game_object, &object->position, g_unk009ca98c, -1);
-  if (object->floor_height != 2000000.0) {
-    GetSurfaceInfo(game_object, 1, object->floor_height);
+  object->f21c = GameShadow(game_object, &object->position, g_unk009ca98c, -1);
+  if (object->f21c != 2000000.0) {
+    GetSurfaceInfo(game_object, 1, object->f21c);
     FindAnglesZX(&object->surface_normal, 0, 0);
     object->surface_pitch = temp_xrot;
     object->shadow_pitch = temp_xrot;
     object->surface_roll = temp_zrot;
     object->shadow_roll = temp_zrot;
   } else {
-    GetSurfaceInfo(game_object, 0, object->floor_height);
-    object->jump_animation_state = 0;
+    GetSurfaceInfo(game_object, 0, object->f21c);
+    object->surface = 0;
     object->raw_surface_id = 0;
     object->surface_normal = v010;
   }
 
-  object->flag_surface6 = FUN_005f9060((GameObject_s *)object);
-  object->in_water = Obj_CheckSurfaceHeight((GameObject_s *)object);
-  object->water_intersects = Unk_005f9000((GameObject_s *)object);
+  object->b1418_28 = FUN_005f9060(object);
+  object->is_underwater = Obj_CheckSurfaceHeight(object);
+  object->intersects_water = Unk_005f9000(object);
 
   object->water_height = 2000000.0f;
-  object->roof_height = 2000000.0f;
+  object->f224 = 2000000.0f;
   object->ground_layer = -1;
-  object->roof_surface_id = -1;
-  GetSurfaceInfo(game_object, 1, object->floor_height);
+  object->b250 = -1;
+  GetSurfaceInfo(game_object, 1, object->f21c);
 
-  if ((*(u32 *)(*(char **)(object->character_data + 0x24) + 0x13c) & 0x8000) ==
-          0 &&
-      object->reflection_height == 2000000.0 &&
-      object->terrain_platform_id != -1) {
+  if ((object->p54->game_character->flags13c & 0x8000) == 0 &&
+      object->f1548 == 2000000.0 && object->s15b8 != -1) {
     f32 reflection = FindReflectionNoPlatforms(&object->position);
     if (reflection != 2000000.0) {
-      object->reflection_height = reflection;
+      object->f1548 = reflection;
       object->reflection_enabled = 2;
     }
   }

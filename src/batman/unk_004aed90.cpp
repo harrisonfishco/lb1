@@ -15,6 +15,7 @@
 #include "../gameapi/menu_unk.h"
 #include "../gameapi/mission_unk.h"
 #include "../gameapi/playerprogress_unk.h"
+#include "../gameapi/rail_unk.h"
 #include "../gameapi/statuspacket_unk.h"
 #include "../gameapi/streamstate_unk.h"
 #include "../gameapi/supercounter_unk.h"
@@ -164,7 +165,6 @@ struct SpecialSfxWorld;
 struct RUMBLE_PACKET_RESOURCE;
 typedef struct level_sfx_pulse_prefix_s LEVEL_SFX_PULSE;
 struct Unk0060ef10Obj;
-struct List00632480;
 struct LEVEL_DISPLAY_unk;
 extern f32 g_unk00acd9a0[2];
 extern i32 g_unk009608a0;
@@ -281,7 +281,6 @@ void FUN_006381c0(i32 effect0, i32 effect1, i32 count);
 void UpdateRepeatSfx(void);
 void GizmoSysLateUpdate(struct GIZMOSYS_s *gizmo_sys, void *world,
                         f32 delta_time);
-void RailSys_Update(List00632480 *list, f32 blend);
 void FUN_0065ed40(WORLDINFO_s *obj);
 void FUN_00430ff0(struct List00430f60 *l, f32 dt);
 void UpdateRadios();
@@ -363,7 +362,7 @@ void FUN_00417720(void);
 void FUN_005d6870();
 void FUN_0040f070(void);
 void FUN_00659770(TRAFFICANIMSYS_s *sys);
-void Unk00658dc0(nulistlnk_s *obj);
+void Unk00658dc0(BDSYS_s *sys);
 void GizmoSysDraw(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time);
 void FUN_00431190(struct List00430f60 *l);
 void SpecialMiniKits_Draw(WORLDINFO_s *world);
@@ -549,7 +548,7 @@ static __declspec(noinline) void NuMainUpdateFrame(WORLDINFO_s *world,
     FUN_005e3410(world);
     Grabber_Update(world);
     FUN_006595f0(world->trafficanim_sys);
-    FUN_00658990((BDSYS_s *)world->bd_sys);
+    FUN_00658990(world->bd_sys);
     GizmoSysEarlyUpdate(world->gizmo_sys, world, FRAMETIME);
     PartsRunCallback_005845c0(FRAMETIME);
     callback = (void (*)(WORLDINFO_s *))world->current_level->fns[3];
@@ -620,7 +619,7 @@ static __declspec(noinline) void NuMainUpdateFrame(WORLDINFO_s *world,
                    world->debris_sys->entries[21].effect, 180);
       UpdateRepeatSfx();
       GizmoSysLateUpdate(world->gizmo_sys, world, FRAMETIME);
-      RailSys_Update((List00632480 *)world->rail_sys, FRAMETIME);
+      RailSys_Update(world->rail_sys, FRAMETIME);
       FUN_0065ed40(world);
       FUN_00430ff0(world->f5300, FRAMETIME);
       UpdateRadios();
@@ -761,7 +760,7 @@ static __declspec(noinline) void NuMainRenderWorld(WORLDINFO_s *world) {
     FUN_005d6870();
     FUN_0040f070();
     FUN_00659770(world->trafficanim_sys);
-    Unk00658dc0((nulistlnk_s *)world->bd_sys);
+    Unk00658dc0(world->bd_sys);
     GizmoSysDraw(world->gizmo_sys, world, FRAMETIME);
     FUN_00431190(world->f5300);
     SpecialMiniKits_Draw(world);

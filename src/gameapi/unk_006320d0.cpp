@@ -1,7 +1,9 @@
 // gameapi/unk_006320d0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_type_unk.h"
+#include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -14,6 +16,7 @@
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
 #include "gamepads_unk.h"
+#include "rail_unk.h"
 #include "timer_unk.h"
 
 f32 g_unk009651e4 = 25.0f;
@@ -30,109 +33,48 @@ f32 g_unk00acd9a0[2] = {0};
 static f32 NuFabs(f32 f);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-struct ListEntry006326a0 {
-  char pad0[0xa80];
-  u32 bit0 : 1;
-  u32 bit1 : 1;
-  char pad1[0xa84 - 0xa84 + 0];
-};
-
-struct List006326a0 {
-  char *entries;
-  char pad0[2];
-  i16 count;
-};
-
-struct nuhspecial_s;
 i32 NuSpecialExistsFn(nuhspecial_s *special);
-
-struct V3_00632630 {
-  u32 x, y, z;
-};
-
-struct EntryPos00632630 {
-  V3_00632630 cur;
-  V3_00632630 prev;
-  char pad[0xa84 - 0x18];
-};
-
-struct EntryList00632630 {
-  EntryPos00632630 *entries;
-  char pad0[2];
-  i16 count;
-};
 
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
-struct Entry006323a0 {
-  char pad0[0xa60];
-  u32 a;
-  u32 b;
-  u32 c;
-  u32 d;
-  char pad70[0x10];
-  u32 flag : 1;
-};
-struct List006323a0 {
-  Entry006323a0 *entries;
-  char pad4[2];
-  i16 count;
-};
-
-struct FUN_00632110_sys {
-  char *forces;
-  short count;
-  short pad6;
-};
-
 void FUN_00632110(WORLDINFO_s *w) {
   w->rail_sys = 0;
-  if ((u8) * (char *)((char *)w->current_level + 0x11b) > 0) {
+  if (w->current_level->max_railcreatures > 0) {
     w->rail_sys =
-        (List006323a0 *)GameBufferAlloc(&w->buffer_ptr, &w->buffer_end, 8);
+        (RAILSYS_s *)GameBufferAlloc(&w->buffer_ptr, &w->buffer_end, 8);
     w->rail_sys->count = 0;
-    *(short *)((char *)w->rail_sys + 0x4) =
-        (u8) * (char *)((char *)w->current_level + 0x11b);
-    w->rail_sys->entries = (Entry006323a0 *)GameBufferAlloc(
+    w->rail_sys->max = w->current_level->max_railcreatures;
+    w->rail_sys->creatures = (RAILCREATURE_s *)GameBufferAlloc(
         &w->buffer_ptr, &w->buffer_end,
-        *(short *)((char *)w->rail_sys + 0x4) * 0xa84);
-    for (i32 i = 0; i < *(short *)((char *)w->rail_sys + 0x4); i++) {
-      *(i32 *)&w->rail_sys->entries[i].b = -1;
-      *(i32 *)&w->rail_sys->entries[i].c = -1;
-      *(i32 *)&w->rail_sys->entries[i].d = -1;
-      *(i32 *)&w->rail_sys->entries[i].b = -1;
-      *(i32 *)&w->rail_sys->entries[i].c = -1;
-      *(i32 *)&w->rail_sys->entries[i].d = -1;
+        w->rail_sys->max * sizeof(RAILCREATURE_s));
+    for (i32 i = 0; i < w->rail_sys->max; i++) {
+      w->rail_sys->creatures[i].object = -1;
+      w->rail_sys->creatures[i].character_ids[0] = -1;
+      w->rail_sys->creatures[i].character_ids[1] = -1;
+      w->rail_sys->creatures[i].object = -1;
+      w->rail_sys->creatures[i].character_ids[0] = -1;
+      w->rail_sys->creatures[i].character_ids[1] = -1;
     }
   }
 }
 
-struct RailSys00632230 {
-  char *entries;
-  u16 count;
-  i16 used;
-};
-struct Rail00632230World;
-struct GameObject_s;
 extern GameObject_s *Obj;
-struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 i32 NewPlayerCharacter(GameObject_s *obj, i32 a, i32 b, i32 c);
-struct WORLDINFO_s;
 void *edSpline_SplineFind(WORLDINFO_s *owner, char *name);
 
-i32 RailSys_CreateRailCreature(RailSys00632230 *sys, GameObject_s *obj,
-                               i32 arg) {
+i32 RailSys_CreateRailCreature(RAILSYS_s *sys, GameObject_s *obj,
+                               i32 passenger) {
   char name[32];
-  Rail00632230World *world = (Rail00632230World *)WorldInfo_CurrentlyActive();
-  if (sys != 0 && sys->count != 0 && obj != 0) {
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+  if (sys != 0 && sys->max != 0 && obj != 0) {
     i32 i;
-    char *e = 0;
-    for (i = 0; i < (i16)sys->count; i++) {
-      if (!(sys->entries[i * 0xa84 + 0xa80] & 1)) {
-        e = sys->entries + i * 0xa84;
-        if (i >= sys->used) {
-          sys->used = (i16)(i + 1);
+    RAILCREATURE_s *e = 0;
+    for (i = 0; i < sys->max; i++) {
+      if (!(sys->creatures[i].flags & 1)) {
+        e = &sys->creatures[i];
+        if (i >= sys->count) {
+          sys->count = i + 1;
         }
         break;
       }
@@ -140,81 +82,65 @@ i32 RailSys_CreateRailCreature(RailSys00632230 *sys, GameObject_s *obj,
     if (e == 0) {
       return -1;
     }
-    memset(e, 0, 0xa84);
-    *(u32 *)(e + 0xa80) |= 1;
-    *(i32 *)(e + 0xa64) = -1;
-    *(i32 *)(e + 0xa68) = -1;
-    *(i32 *)(e + 0xa6c) = -1;
-    *(i32 *)(e + 0xa64) = ((char *)obj - (char *)Obj) / 0x1648;
-    *(i32 *)(e + 0xa68) = obj->character_id;
-    if (arg != -1) {
-      *(i32 *)(e + 0xa6c) = arg;
+    memset(e, 0, sizeof(RAILCREATURE_s));
+    e->flags |= 1;
+    e->object = -1;
+    e->character_ids[0] = -1;
+    e->character_ids[1] = -1;
+    e->object = obj - Obj;
+    e->character_ids[0] = obj->character_id;
+    if (passenger != -1) {
+      e->character_ids[1] = passenger;
     }
     NewPlayerCharacter(obj, -1, obj->character_id, 1);
     NuSPrintf(name, "rail_%d", i + 1);
-    *(void **)(e + 0xa60) = edSpline_SplineFind((WORLDINFO_s *)world, name);
+    e->spline = (nugspline_s *)edSpline_SplineFind(world, name);
     return i;
   }
   return -1;
 }
 
-void Rail_Reset(List006323a0 *list) {
+void Rail_Reset(RAILSYS_s *list) {
   i32 i;
   if (list == 0) {
     return;
   }
   for (i = 0; i < list->count; i++) {
-    u32 cd[2];
-    u32 a, b;
-    u8 flag;
-    cd[0] = list->entries[i].c;
-    cd[1] = list->entries[i].d;
-    b = list->entries[i].b;
-    a = list->entries[i].a;
-    flag = (u8)list->entries[i].flag;
-    memset(&list->entries[i], 0, sizeof(Entry006323a0));
-    list->entries[i].c = cd[0];
-    list->entries[i].d = cd[1];
-    list->entries[i].b = b;
-    list->entries[i].a = a;
-    list->entries[i].flag = flag;
+    i32 character_ids[2];
+    nugspline_s *spline;
+    i32 object;
+    u8 in_use;
+    character_ids[0] = list->creatures[i].character_ids[0];
+    character_ids[1] = list->creatures[i].character_ids[1];
+    object = list->creatures[i].object;
+    spline = list->creatures[i].spline;
+    in_use = (u8)list->creatures[i].in_use;
+    memset(&list->creatures[i], 0, sizeof(RAILCREATURE_s));
+    list->creatures[i].character_ids[0] = character_ids[0];
+    list->creatures[i].character_ids[1] = character_ids[1];
+    list->creatures[i].object = object;
+    list->creatures[i].spline = spline;
+    list->creatures[i].in_use = in_use;
   }
 }
 
-struct CHARACTERMODEL_s;
-struct MINIANIMPACKET_s;
 void UpdateMiniAnimPacket(CHARACTERMODEL_s *model,
                           MINIANIMPACKET_s *mini_packet, f32 frame_step,
                           f32 movement_speed, f32 blend_step);
-struct Entry00632480 {
-  char pad0[0x18];
-  char pk1[0x24];
-  char pk2[0xa64 - 0x3c];
-  i32 obj;
-  i32 chr;
-  char pad[0xa80 - 0xa6c];
-  u32 flags;
-};
-struct List00632480 {
-  char *entries;
-  char pad4[2];
-  i16 count;
-};
 extern f32 FRAMETIME;
 extern i32 HIGHGAMEOBJECT;
-struct GameObject_s;
 
-void RailSys_Update(List00632480 *list, f32 blend) {
+void RailSys_Update(RAILSYS_s *list, f32 blend) {
   i32 i;
   if (list == 0) {
     return;
   }
-  Entry00632480 *e = (Entry00632480 *)list->entries;
+  RAILCREATURE_s *e = list->creatures;
   for (i = 0; i < list->count; i++, e++) {
     if (e->flags & 1) {
       u32 flags = e->flags;
       GameObject_s *o;
-      i32 oi = e->obj;
+      i32 oi = e->object;
       if (oi != -1 && oi < HIGHGAMEOBJECT) {
         o = &Obj[oi];
       } else {
@@ -225,15 +151,15 @@ void RailSys_Update(List00632480 *list, f32 blend) {
           if ((flags & 4) && o->b257) {
             e->flags = flags & ~4;
           } else {
-            i32 c = e->chr;
+            i32 c = e->character_ids[0];
             u16 m = (u16)apicharsys->playermodelids[c];
             if (m != 0xffff) {
               UpdateMiniAnimPacket(&apicharsys->models[(i16)m],
-                                   (MINIANIMPACKET_s *)e->pk1, FRAMETIME * 30.0,
-                                   1.0f, blend);
+                                   &e->mini_anims[0], FRAMETIME * 30.0, 1.0f,
+                                   blend);
               UpdateMiniAnimPacket(
                   &apicharsys->models[(i16)apicharsys->playermodelids[c]],
-                  (MINIANIMPACKET_s *)e->pk2, FRAMETIME * 30.0, 1.0f, blend);
+                  &e->mini_anims[1], FRAMETIME * 30.0, 1.0f, blend);
             }
           }
         } else {
@@ -244,43 +170,37 @@ void RailSys_Update(List00632480 *list, f32 blend) {
   }
 }
 
-void Rail_ClearRailSpecials(EntryList00632630 *list, i32 index) {
+void Rail_ClearRailSpecials(RAILSYS_s *list, i32 index) {
   if (list && index > 0 && index < list->count) {
-    memset(&list->entries[index].prev, 0, sizeof(V3_00632630));
-    memset(&list->entries[index].cur, 0, sizeof(V3_00632630));
+    memset(&list->creatures[index].last_special, 0, sizeof(nuhspecial_s));
+    memset(&list->creatures[index].special, 0, sizeof(nuhspecial_s));
   }
 }
 
-void Rail_SetRailSpecial(EntryList00632630 *list, i32 index, u32 *pos) {
+void Rail_SetRailSpecial(RAILSYS_s *list, i32 index, nuhspecial_s *special) {
   if (list && index >= 0 && index <= list->count) {
-    if (NuSpecialExistsFn((nuhspecial_s *)pos)) {
-      list->entries[index].prev = list->entries[index].cur;
-      list->entries[index].cur = *(V3_00632630 *)pos;
+    if (NuSpecialExistsFn(special)) {
+      list->creatures[index].last_special = list->creatures[index].special;
+      list->creatures[index].special = *special;
     }
   }
 }
 
-void Rail_SetJump(List006326a0 *list, i32 index, i32 on) {
+void Rail_SetJump(RAILSYS_s *list, i32 index, i32 on) {
   if (list && index >= 0 && index <= list->count) {
-    ((ListEntry006326a0 *)(list->entries + index * 0xa84))->bit1 = (on != 0);
+    list->creatures[index].jump = (on != 0);
   }
 }
 
-struct Entry006326e0 {
-  char pad0[0xa64];
-  i32 key;
-  char pad1[0xa84 - 0xa68];
-};
-
-i32 Rail_GetRailId(List006326a0 *list, GameObject_s *e) {
+i32 Rail_GetRailId(RAILSYS_s *list, GameObject_s *e) {
   if (list != 0 && e != 0) {
     i32 key = e - Obj;
     i32 i = 0;
     i32 count = list->count;
     if (count > 0) {
-      Entry006326e0 *p = (Entry006326e0 *)list->entries;
+      RAILCREATURE_s *p = list->creatures;
       do {
-        if (p->key == key)
+        if (p->object == key)
           return i;
         i++;
         p++;
@@ -290,69 +210,50 @@ i32 Rail_GetRailId(List006326a0 *list, GameObject_s *e) {
   return -1;
 }
 
-struct Entry00632740 {
-  char pad0[0x18];
-  char anim[2][0x24];
-  char poi[2][0x500];
-  char padA60[0xa68 - 0xa60];
-  i32 object[2];
-  char padA70[0xa84 - 0xa70];
-};
-struct List00632740 {
-  Entry00632740 *entries;
-  char pad4[2];
-  i16 count;
-};
-
-i32 Rail_GetObjectId(List00632740 *list, i32 index, i32 side) {
+i32 Rail_GetObjectId(RAILSYS_s *list, i32 index, i32 side) {
   if (list && index >= 0 && index < list->count) {
-    return list->entries[index].object[side != 0];
+    return list->creatures[index].character_ids[side != 0];
   }
   return -1;
 }
 
-char *Rail_GetMiniAnim(List00632740 *list, i32 index, i32 side) {
+MINIANIMPACKET_s *Rail_GetMiniAnim(RAILSYS_s *list, i32 index, i32 side) {
   if (list && index >= 0 && index < list->count) {
-    return list->entries[index].anim[side != 0];
+    return &list->creatures[index].mini_anims[side != 0];
   }
   return 0;
 }
 
-char *Rail_GetPoiMtx(List00632740 *list, i32 index, i32 side) {
+numtx_s *Rail_GetPoiMtx(RAILSYS_s *list, i32 index, i32 side) {
   if (list && index >= 0 && index < list->count) {
-    return list->entries[index].poi[side != 0];
+    return list->creatures[index].poi_mtx[side != 0];
   }
   return 0;
 }
 
 extern i32 g_unk00966644;
-struct Rail00632800Ent {
-  char pad[0xa7c];
-  f32 f7c;
-};
 void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
                                        f32 time, i16 z_rotation, i16 y_rotation,
                                        NUMTX *particle_orientation);
-struct GameObject_s;
 void ConstantRumble(GameObject_s *obj, f32 a, f32 b);
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 
-void DrawRailSparks(List006326a0 *list, i32 index, GameObject_s *obj) {
+void DrawRailSparks(RAILSYS_s *list, i32 index, GameObject_s *obj) {
   u32 mask = 0;
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   if (!(list != 0 && index >= 0 && index <= list->count && obj != 0))
     return;
-  char *e;
-  if (*(f32 *)(list->entries + index * 0xa84 + 0xa70) > 0.4000000059604645) {
+  RAILCREATURE_s *e;
+  if (list->creatures[index].side > 0.4000000059604645) {
     mask = 0xc;
   } else {
-    e = list->entries + index * 0xa84;
-    if (*(f32 *)(e + 0xa70) < (-0.4000000059604645)) {
+    e = &list->creatures[index];
+    if (e->side < (-0.4000000059604645)) {
       mask = 3;
     }
   }
-  e = list->entries + index * 0xa84;
-  if (((Rail00632800Ent *)e)->f7c > 4.0f) {
+  e = &list->creatures[index];
+  if (e->speed_target > 4.0f) {
     mask |= 6;
   }
   if ((mask & 1) && obj->p50->points_of_interest[2] != 0) {
@@ -385,24 +286,9 @@ void DrawRailSparks(List006326a0 *list, i32 index, GameObject_s *obj) {
 extern nuvec_s v001;
 extern GameObject_s *Player[8];
 extern WORLDINFO_s *WORLD;
-struct GameObject_s;
 struct nuinstanim_s;
-struct Unk632a00Ent {
-  char pad[0xa70];
-  f32 f;
-  f32 g;
-  f32 h;
-  f32 i;
-  u32 flags;
-};
-struct Unk632a00List {
-  Unk632a00Ent *entries;
-  char pad4[2];
-  i16 count;
-};
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 f32 SeekValF(f32 current, f32 target, f32 rate);
-int NuSpecialExistsFn(nuhspecial_s *sp);
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special);
@@ -417,41 +303,44 @@ i32 MovePlayer_Rails(GameObject_s *object) {
   f32 step;
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   GAMEPAD_s *rd = object->p112c;
-  Unk632a00List *sys = (Unk632a00List *)world->rail_sys;
+  RAILSYS_s *sys = world->rail_sys;
   nuvec_s v1 = v001;
   if (sys != 0) {
     fa = rd->input_direction_z;
     fb = rd->input_direction_x;
     if (object->p54->game_character->flags148 & 0x20000000) {
-      idx = Rail_GetRailId((List006326a0 *)sys, object);
+      idx = Rail_GetRailId(sys, object);
       if (idx != -1) {
         nuvec_s v2 = v001;
         nuvec_s neg;
-        sp = (nuhspecial_s *)&sys->entries[idx];
+        sp = &sys->creatures[idx].special;
         if (object->b1fc & 0x80) {
-          f32 f_old = ((Unk632a00Ent *)sp)->f;
-          sys->entries[idx].g = SeekLinearF(
-              sys->entries[idx].g, fa, FRAMETIME * g_unk009651e4 * NuFabs(fa));
-          sys->entries[idx].g =
-              SeekLinearF(sys->entries[idx].g, 0.0f, g_unk009651e8 * FRAMETIME);
-          sys->entries[idx].f =
-              SeekValF(sys->entries[idx].f, sys->entries[idx].g, 8.0f);
-          if (f_old != 0.0f && sys->entries[idx].f < 0.0005f &&
-              sys->entries[idx].f > (-0.0005f)) {
+          f32 f_old = ((RAILCREATURE_s *)sp)->side;
+          sys->creatures[idx].side_target =
+              SeekLinearF(sys->creatures[idx].side_target, fa,
+                          FRAMETIME * g_unk009651e4 * NuFabs(fa));
+          sys->creatures[idx].side_target = SeekLinearF(
+              sys->creatures[idx].side_target, 0.0f, g_unk009651e8 * FRAMETIME);
+          sys->creatures[idx].side = SeekValF(
+              sys->creatures[idx].side, sys->creatures[idx].side_target, 8.0f);
+          if (f_old != 0.0f && sys->creatures[idx].side < 0.0005f &&
+              sys->creatures[idx].side > (-0.0005f)) {
             PlaySfxById(GetSfxId("minecart_rail_clunk"), &object->position);
-            sys->entries[idx].f = 0.0f;
+            sys->creatures[idx].side = 0.0f;
           }
-          if (!(sys->entries[idx].flags & 2)) {
+          if (!(sys->creatures[idx].flags & 2)) {
             step = NuFabs(fb) * g_unk009651ec;
-            sys->entries[idx].i = fb * -g_unk009652b0;
-            sys->entries[idx].i = SeekLinearF(sys->entries[idx].i, 0.0f,
-                                              g_unk009651f0 * FRAMETIME);
-            sys->entries[idx].h =
-                SeekValF(sys->entries[idx].h, sys->entries[idx].i, step);
-            sys->entries[idx].h =
-                SeekValF(sys->entries[idx].h, 4.0f, g_unk009651f0);
-            if (sys->entries[idx].h < 0.0f) {
-              sys->entries[idx].h = 0.0f;
+            sys->creatures[idx].speed_target = fb * -g_unk009652b0;
+            sys->creatures[idx].speed_target =
+                SeekLinearF(sys->creatures[idx].speed_target, 0.0f,
+                            g_unk009651f0 * FRAMETIME);
+            sys->creatures[idx].speed =
+                SeekValF(sys->creatures[idx].speed,
+                         sys->creatures[idx].speed_target, step);
+            sys->creatures[idx].speed =
+                SeekValF(sys->creatures[idx].speed, 4.0f, g_unk009651f0);
+            if (sys->creatures[idx].speed < 0.0f) {
+              sys->creatures[idx].speed = 0.0f;
             }
           }
         } else if ((u8)object->b24c != 0xff) {
@@ -460,16 +349,19 @@ i32 MovePlayer_Rails(GameObject_s *object) {
                     &d);
           NuVecRotateY(&d, &d, object->movement_angle);
           step = g_unk009651e4 * FRAMETIME;
-          sys->entries[idx].g = SeekLinearF(sys->entries[idx].g, 0.0f, step);
-          sys->entries[idx].f =
-              SeekValF(sys->entries[idx].f, sys->entries[idx].g, 8.0f);
-          sys->entries[idx].i = 6.0f;
-          sys->entries[idx].i =
-              SeekLinearF(sys->entries[idx].i, 0.0f, g_unk009651f0 * FRAMETIME);
-          sys->entries[idx].h =
-              SeekValF(sys->entries[idx].h, sys->entries[idx].i, step);
-          if (sys->entries[idx].h < 0.0f) {
-            sys->entries[idx].h = 0.0f;
+          sys->creatures[idx].side_target =
+              SeekLinearF(sys->creatures[idx].side_target, 0.0f, step);
+          sys->creatures[idx].side = SeekValF(
+              sys->creatures[idx].side, sys->creatures[idx].side_target, 8.0f);
+          sys->creatures[idx].speed_target = 6.0f;
+          sys->creatures[idx].speed_target =
+              SeekLinearF(sys->creatures[idx].speed_target, 0.0f,
+                          g_unk009651f0 * FRAMETIME);
+          sys->creatures[idx].speed =
+              SeekValF(sys->creatures[idx].speed,
+                       sys->creatures[idx].speed_target, step);
+          if (sys->creatures[idx].speed < 0.0f) {
+            sys->creatures[idx].speed = 0.0f;
           }
         } else {
           nuvec_s d;
@@ -478,54 +370,58 @@ i32 MovePlayer_Rails(GameObject_s *object) {
           NuVecRotateY(&d, &d, object->movement_angle);
           if (d.z < 0.0f) {
             step = g_unk009651e4 * FRAMETIME;
-            sys->entries[idx].g = SeekLinearF(sys->entries[idx].g, 1.0f, step);
+            sys->creatures[idx].side_target =
+                SeekLinearF(sys->creatures[idx].side_target, 1.0f, step);
           } else {
             step = g_unk009651e4 * FRAMETIME;
-            sys->entries[idx].g =
-                SeekLinearF(sys->entries[idx].g, (-1.0f), step);
+            sys->creatures[idx].side_target =
+                SeekLinearF(sys->creatures[idx].side_target, (-1.0f), step);
           }
-          sys->entries[idx].f =
-              SeekValF(sys->entries[idx].f, sys->entries[idx].g, 8.0f);
+          sys->creatures[idx].side = SeekValF(
+              sys->creatures[idx].side, sys->creatures[idx].side_target, 8.0f);
           if (d.x < 0.0f) {
-            sys->entries[idx].i = g_unk009652b0;
-            sys->entries[idx].i = SeekLinearF(sys->entries[idx].i, 0.0f,
-                                              g_unk009651f0 * FRAMETIME);
-            sys->entries[idx].h =
-                SeekValF(sys->entries[idx].h, sys->entries[idx].i, step);
-            sys->entries[idx].h =
-                SeekValF(sys->entries[idx].h, 12.0f, g_unk009651f0);
-            if (sys->entries[idx].h < 0.0f) {
-              sys->entries[idx].h = 0.0f;
+            sys->creatures[idx].speed_target = g_unk009652b0;
+            sys->creatures[idx].speed_target =
+                SeekLinearF(sys->creatures[idx].speed_target, 0.0f,
+                            g_unk009651f0 * FRAMETIME);
+            sys->creatures[idx].speed =
+                SeekValF(sys->creatures[idx].speed,
+                         sys->creatures[idx].speed_target, step);
+            sys->creatures[idx].speed =
+                SeekValF(sys->creatures[idx].speed, 12.0f, g_unk009651f0);
+            if (sys->creatures[idx].speed < 0.0f) {
+              sys->creatures[idx].speed = 0.0f;
             }
           } else {
-            sys->entries[idx].i = -g_unk009652b0;
-            sys->entries[idx].i = SeekLinearF(sys->entries[idx].i, 0.0f,
-                                              g_unk009651f0 * FRAMETIME);
-            sys->entries[idx].h =
-                SeekValF(sys->entries[idx].h, sys->entries[idx].i, step);
-            sys->entries[idx].h =
-                SeekValF(sys->entries[idx].h, 9.0f, g_unk009651f0);
-            if (sys->entries[idx].h < 0.0f) {
-              sys->entries[idx].h = 0.0f;
+            sys->creatures[idx].speed_target = -g_unk009652b0;
+            sys->creatures[idx].speed_target =
+                SeekLinearF(sys->creatures[idx].speed_target, 0.0f,
+                            g_unk009651f0 * FRAMETIME);
+            sys->creatures[idx].speed =
+                SeekValF(sys->creatures[idx].speed,
+                         sys->creatures[idx].speed_target, step);
+            sys->creatures[idx].speed =
+                SeekValF(sys->creatures[idx].speed, 9.0f, g_unk009651f0);
+            if (sys->creatures[idx].speed < 0.0f) {
+              sys->creatures[idx].speed = 0.0f;
             }
           }
         }
-        if (!(sys->entries[idx].flags & 4) && (sys->entries[idx].flags & 2) &&
-            sys->entries[idx].h > 10.0f) {
-          sys->entries[idx].flags |= 4;
+        if (!(sys->creatures[idx].flags & 4) &&
+            (sys->creatures[idx].flags & 2) &&
+            sys->creatures[idx].speed > 10.0f) {
+          sys->creatures[idx].flags |= 4;
         }
         object->flags1fc |= 0x20;
         object->b15c2 = 5;
         if (NuSpecialExistsFn(sp)) {
           f32 x;
-          nuinstanim_s *ia =
-              NuSpecialGetInstAnim((nuhspecial_s *)&sys->entries[idx]);
+          nuinstanim_s *ia = NuSpecialGetInstAnim(&sys->creatures[idx].special);
           if (ia != 0) {
-            x = *(f32 *)((char *)ia + 0x4c) - sys->entries[idx].h;
+            x = ia->ltime - sys->creatures[idx].speed;
             if (x < 1.0f) {
-              if (NuSpecialExistsFn(
-                      (nuhspecial_s *)((char *)&sys->entries[idx] + 0xc))) {
-                sp = (nuhspecial_s *)((char *)&sys->entries[idx] + 0xc);
+              if (NuSpecialExistsFn(&sys->creatures[idx].last_special)) {
+                sp = &sys->creatures[idx].last_special;
                 x = (f32)(NuSpecialGetAnimEndFrame(sp) + (x - 2.0));
               } else {
                 x = 1.0f;
@@ -539,7 +435,7 @@ i32 MovePlayer_Rails(GameObject_s *object) {
             EvalAnim(sp, x, &object->vehicle_orientation, 1);
             NuMtxPreRotateY(&object->vehicle_orientation, 0x8000);
             object->v1c0 = *(nuvec_s *)&object->vehicle_orientation.m30;
-            if (sys->entries[idx].flags & 4) {
+            if (sys->creatures[idx].flags & 4) {
               object->vehicle_orientation.m31 =
                   object->velocity.y * FRAMETIME + y0;
             }
@@ -556,7 +452,8 @@ i32 MovePlayer_Rails(GameObject_s *object) {
           object->position = *position;
           object->last_safe_position = *position;
           NuVecRotateY(&v1, &v1, object->movement_angle + 0x4000);
-          NuVecScale(&v1, &v1, (f32)(sys->entries[idx].f * 0.3330000042915344));
+          NuVecScale(&v1, &v1,
+                     (f32)(sys->creatures[idx].side * 0.3330000042915344));
           NuVecAdd(&object->position, &object->position, &v1);
           NuVecNeg(&neg, position);
           NuMtxPreTranslate(&mtx, &neg);
@@ -567,9 +464,9 @@ i32 MovePlayer_Rails(GameObject_s *object) {
             object->movement_facing_angle = (u16)ang;
             object->facing_angle = (u16)ang;
           }
-          DrawRailSparks((List006326a0 *)sys, idx, object);
-        } else if (NuSpecialExistsFn((nuhspecial_s *)&sys->entries[idx])) {
-          NuSpecialGetVisibilityFn((nuhspecial_s *)&sys->entries[idx]);
+          DrawRailSparks(sys, idx, object);
+        } else if (NuSpecialExistsFn(&sys->creatures[idx].special)) {
+          NuSpecialGetVisibilityFn(&sys->creatures[idx].special);
         }
       }
       FUN_005de070(WORLD, object);
@@ -582,8 +479,8 @@ extern f32 g_unk009ca98c;
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 
-void FUN_00633360(List006326a0 *list, nuvec_s *a, nuvec_s *pos, char **objs,
-                  i32 count) {
+void FUN_00633360(RAILSYS_s *list, nuvec_s *a, nuvec_s *pos,
+                  GameObject_s **objs, i32 count) {
   WorldInfo_CurrentlyActive();
   if (g_unk009651f8 != 0 && objs != 0) {
     nuvec_s d;
@@ -592,11 +489,11 @@ void FUN_00633360(List006326a0 *list, nuvec_s *a, nuvec_s *pos, char **objs,
     i32 n = 0;
     NuVecDist(pos, a, &d);
     for (i = 0; i < count; i++) {
-      GameObject_s *o = (GameObject_s *)objs[i];
+      GameObject_s *o = objs[i];
       if (o != 0 && (o->b1fc & 0x80)) {
         i32 idx = Rail_GetRailId(list, o);
         if (idx != -1) {
-          sum += *(f32 *)(list->entries + idx * 0xa84 + 0xa78);
+          sum += list->creatures[idx].speed;
           n++;
         }
       }

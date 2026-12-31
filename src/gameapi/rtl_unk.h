@@ -90,3 +90,68 @@ typedef struct RTL_DATA {                  // size 0x2ec
   NUVEC specular_direction;                // 0x2dc
   f32 specular_value;                      // 0x2e8
 } RTL_DATA;
+
+// TCS layout, from saga-pc legoapi/render/core/rtl.h
+typedef struct rtl_fog_migration_s { // size 0x4c
+  f32 start;                         // 0x00
+  f32 end;                           // 0x04
+
+  union { // size 0x4
+    u32 colour;
+    u8 colour_bytes[4]; /* r, g, b and the fog alpha (against 128) */
+  }; // 0x08
+
+  i32 low_quality_density; // 0x0c
+
+  union { // size 0x4
+    u32 low_quality_colour;
+    u8 low_quality_colour_bytes[4]; /* r, g, b and the haze density (against
+                                       128) */
+  }; // 0x10
+
+  i32 type;                // 0x14
+  u8 depth_of_field_fstop; // 0x18
+  u8 unknown_19[3];        // 0x19
+  f32 radius;              // 0x1c
+  NUVEC position;          // 0x20
+  f32 density;             // 0x2c
+  f32 start_psp;           // 0x30
+  f32 end_psp;             // 0x34
+  i16 led_file;
+  /* Placeable::CurrentLedFile when the editor creates it */ // 0x38
+  u8 unknown_3a[2];                                          // 0x3a
+  f32 density_wii;                                           // 0x3c
+  u8 unknown_40[0xc];                                        // 0x40
+} RTL_FOG_MIGRATION;
+// TCS layout, from saga-pc legoapi/render/core/rtl.h
+typedef struct RTL_SET { // size 0x4f84
+  u32 header;            // 0x0000
+
+  union { // size 0x4600
+    RTL_LIGHT lights[128];
+
+    /* Version 2 and 3 files kept their fog table in the light slots from 64
+     * onwards. */
+    struct {                            // size 0x2c80
+      RTL_LIGHT low_lights[64];         // 0x0004
+      RTL_FOG_MIGRATION legacy_fog[32]; // 0x2304
+    };
+  }; // 0x0004
+
+  RTL_FOG_MIGRATION fog[32]; // 0x4604
+} RTL_SET;
+
+// Lights a cutscene or a script changed, to put them back when the level
+// resets (WORLDINFO_s::lighting_set).
+typedef struct LIGHTINGSET_s { // size 0x6c
+  NUVEC ambient[4];            // 0x00
+  NUVEC colour[4];             // 0x30
+  i8 disabled[4];              // 0x60
+  i8 ids[4];                   // 0x64, RTL_LIGHT::user_id
+  i32 count;                   // 0x68
+} LIGHTINGSET_s;
+
+#ifdef __cplusplus
+extern "C" i32 rtlFindByUserId(RTL_SET *set, u32 user_id);
+extern "C" i32 rtlGetDirection(RTL_SET *set, u32 index, NUVEC **out);
+#endif

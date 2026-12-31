@@ -12,18 +12,21 @@ typedef struct TECHNOTYPE {
   i32 i04;
   i32 i08;
   i32 i0c;
-  i16 animation; // 0x10
-  u16 flags;     // 0x12
-  u8 b14;        // 0x14
-  char b15;      // 0x15, pickup platform type, -1 for none
-  i16 s16;
+  i16 animation;    // 0x10
+  u16 flags;        // 0x12
+  u8 b14;           // 0x14
+  char b15;         // 0x15, pickup platform type, -1 for none
+  i16 pulse_object; // 0x16, level object drawn over slot 3, -1 for none
   i16 s18;
-  i16 s1a;
+  i16 rest_angle; // 0x1a
   struct {
-    i16 id;
-    i16 s02;
-    i32 pad[4];
-  } slots[6]; // 0x1c
+    i16 id;        // 0x00, level object, -1 for none
+    i8 turn_axis;  // 0x02, 1-3 = x, y, z, 0 = does not turn
+    u8 turn_scale; // 0x03
+    u16 angle;     // 0x04
+    u16 pad6;
+    nuvec_s offset; // 0x08
+  } slots[6];       // 0x1c
   i32 i94;
   i32 i98;
   i16 s9c;
@@ -45,20 +48,30 @@ typedef struct TECHNO_s {
   u16 s80;
   u8 b82;         // 0x82
   u8 target_mode; // 0x83
-  i32 i84;        // 0x84
+  union {
+    i32 i84; // 0x84
+    u8 b84;
+  };
   u16 s88;
   u8 pad8a;
-  u8 active : 1;  // 0x8b
-  u8 visible : 1; // 0x8b bit 1
-  u8 b2 : 1;
-  u8 complete : 1; // 0x8b bit 3
-  u8 done : 1;     // 0x8b bit 4
-  u8 b5 : 1;
+  union {
+    u8 flags8b; // 0x8b
+    struct {
+      u8 active : 1;   // bit 0
+      u8 visible : 1;  // bit 1
+      u8 b2 : 1;       // bit 2
+      u8 complete : 1; // bit 3
+      u8 done : 1;     // bit 4
+      u8 b5 : 1;       // bit 5
+    };
+  };
   char name8c[0x10]; // 0x8c
   char name9c[0x1c]; // 0x9c
   union {
-    struct GameObject_s *pb8; // 0xb8, target_mode 1
-    struct GIZMO_s *gizmo;    // 0xb8, target_mode 3
+    struct GameObject_s *pb8;     // 0xb8, target_mode 1
+    struct nuhspecial_s *special; // 0xb8, target_mode 2
+    struct GIZMO_s *gizmo;        // 0xb8, target_mode 3
+    void *target;
   };
   f32 fbc;
   f32 fc0;

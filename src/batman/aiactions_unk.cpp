@@ -33,6 +33,7 @@
 #include "../gameapi/grapple_unk.h"
 #include "../gameapi/minicam_unk.h"
 #include "../gameapi/playeritem_unk.h"
+#include "../gameapi/rail_unk.h"
 #include "../gameapi/rideobject_unk.h"
 #include "../gameapi/splinepos_unk.h"
 #include "../gameapi/supercarry00ad1080_unk.h"
@@ -67,7 +68,6 @@
 #include <stdlib.h>
 #include <string.h>
 struct JumpLinkB;
-struct RailSys00632230;
 
 extern struct APICHARACTERMODELLIST_s *CurrentStoryCList;
 
@@ -7170,9 +7170,6 @@ GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle,
                                  NUVEC *spline_offset, i32 spline_mode,
                                  i32 creature_set,
                                  struct PLAYERITEMTYPE_s *item);
-i32 RailSys_CreateRailCreature(struct RailSys00632230 *sys, GameObject_s *obj,
-                               i32 arg);
-void Rail_SetRailSpecial(struct EntryList00632630 *list, i32 index, u32 *pos);
 
 typedef i16 (*GlobalTypeFn_0045c1d0)(i16 id);
 
@@ -7216,11 +7213,9 @@ static i32 Action_CreateRailCreature(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     if (driver != -1 && NuSpecialExistsFn(&special)) {
       GameObject_s *obj = AddDynamicCreature(driver, &v000, 0, name, NULL, NULL,
                                              0, NULL, NULL, 0, set, NULL);
-      i32 idx = RailSys_CreateRailCreature(
-          (struct RailSys00632230 *)world->rail_sys, obj, passenger);
+      i32 idx = RailSys_CreateRailCreature(world->rail_sys, obj, passenger);
       if (idx != -1)
-        Rail_SetRailSpecial((struct EntryList00632630 *)world->rail_sys, idx,
-                            (u32 *)&special.scene);
+        Rail_SetRailSpecial(world->rail_sys, idx, &special);
     }
   }
   return 1;

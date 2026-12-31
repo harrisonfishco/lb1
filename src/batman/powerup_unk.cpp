@@ -956,14 +956,14 @@ void FUN_0048d2c0(void *a, void *b, f32 c, f32 d, i32 unused) {
   }
 }
 
-void AddOffsetToVec80(char *obj) {
-  struct nuvec_s *v = (struct nuvec_s *)(obj + 0x80);
+void AddOffsetToVec80(PART_s *obj) {
+  struct nuvec_s *v = &obj->velocity;
   NuVecAdd(v, &g_unk009c59e4, v);
 }
 
 struct numtx_s;
 struct PART_s;
-void AddOffsetToVec80(char *obj);
+void AddOffsetToVec80(PART_s *obj);
 void PartUpdate_Heart(struct Unk00636080Obj *o);
 i32 FUN_006338d0(WORLDINFO_s *o);
 
@@ -1414,9 +1414,9 @@ void FUN_0048e780(i32 type_id, void *position, nuvec_s *velocity, f32 lifetime,
 
 void FUN_0048dd90(i32 id, Unk0048dd90Obj *o);
 
-static void FUN_0048e510(char *obj) {
+static void FUN_0048e510(PART_s *obj) {
   char buf[0x2c];
-  if (netclient == 0 && (*(u32 *)(obj + 0x148) & 0x200)) {
+  if (netclient == 0 && (obj->flags148 & 0x200)) {
     GameObject_s *p = Player[0];
     i32 ea = p && ((char)p->b1fc & 0x80);
     i32 eb = ((char *)Player[1]) && ((char)Player[1]->b1fc & 0x80);
@@ -1430,9 +1430,9 @@ static void FUN_0048e510(char *obj) {
       return;
     }
     if (p) {
-      FUN_0048dd90(*(i16 *)(obj + 0x142), (Unk0048dd90Obj *)buf);
-      GizmoPickup_CollectCoin(WORLD, (nuvec_s *)(obj + 0x30),
-                              *(u8 *)(buf + 0x25), *(u8 *)(buf + 0x16), p, 1);
+      FUN_0048dd90(obj->type, (Unk0048dd90Obj *)buf);
+      GizmoPickup_CollectCoin(WORLD, &obj->position, *(u8 *)(buf + 0x25),
+                              *(u8 *)(buf + 0x16), p, 1);
     }
   }
 }

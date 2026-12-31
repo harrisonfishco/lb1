@@ -120,10 +120,10 @@ struct WORLDINFO_s {
   i32 page_grass;        // 0x2ae8
   void *burnset;         // 0x2aec
   struct cutsys_s *cutscene_sys;         // 0x2af0
-  void *rtl_set;                         // 0x2af4
+  struct RTL_SET *rtl_set;               // 0x2af4
   i32 rtl_direction_id;                  // 0x2af8
   nuvec_s *rtl_direction;                // 0x2afc
-  struct Unk_0063fc80Set *lighting_set;  // 0x2b00
+  struct LIGHTINGSET_s *lighting_set;    // 0x2b00
   LEVEL_OBJECT_RUNTIME_s *lev_objs;      // 0x2b04, saga name
   union {                                // 0x2b08
     struct nugspline_s **camera_splines; // LEVELSPLINECOUNT
@@ -183,11 +183,11 @@ struct WORLDINFO_s {
       i32 sabre_ripple_effect;
     };
   };
-  struct sGizFlockSys *gizflock_sys;  // 0x4818
-  struct SpecialObj0065e720 *splines; // 0x481c
-  i32 spline_count;                   // 0x4820
-  LEVELSFXENTRY_s level_sfx[64];      // 0x4824
-  i32 level_sfx_count;                // 0x4c24
+  struct sGizFlockSys *gizflock_sys; // 0x4818
+  struct EDSPLINE_s *splines;        // 0x481c
+  i32 spline_count;                  // 0x4820
+  LEVELSFXENTRY_s level_sfx[64];     // 0x4824
+  i32 level_sfx_count;               // 0x4c24
   u8 pad8b1[0x51a8 - 0x4c28];
   struct FADER_s *faders; // 0x51a8
   i32 fader_count;        // 0x51ac
@@ -240,7 +240,7 @@ struct WORLDINFO_s {
   struct GAMEANTINODESYS_s *game_antinode_sys;       // 0x5280
   struct EDGIZSHADOW_s *shadow_editor;               // 0x5284
   struct GIZBOMBGENSYS_s *giz_bombgen_sys;           // 0x5288
-  struct List006323a0 *rail_sys;                     // 0x528c
+  struct RAILSYS_s *rail_sys;                        // 0x528c
   struct Unk636f40Aux *bug_pit_sys;                  // 0x5290
   struct Res006111a0 *customiser_resources[11];      // 0x5294, by category
   nugscn_s *customiser_shared[11];                   // 0x52c0
@@ -256,7 +256,7 @@ struct WORLDINFO_s {
   nuvec_s light_ambient; // 0x5380, of what the lights scene reaches
   f32 light_scale;       // 0x538c
   struct TERRSURFACE_s *surface_types; // 0x5390, this level's own SurfaceTypes
-  void *layer_types;                   // 0x5394, and LayerTypes
+  struct TERRSURFACE_s *layer_types;   // 0x5394, and LayerTypes
   struct CutsceneEntry_s *cutscene_characters; // 0x5398
   i32 cutscene_character_count;                // 0x539c
   struct Unk5f3630Set *f53a0;                  // 0x53a0

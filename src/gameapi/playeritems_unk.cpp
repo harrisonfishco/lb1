@@ -3498,8 +3498,6 @@ struct Unk0062c0f0Obj;
 struct Unk0062c0f0Target;
 struct Unk0062c160Obj;
 struct Unk0062c160Target;
-struct ViewA_005a7d20;
-struct ViewB_005a7d20;
 
 bool IsUnk0062bf50Clear(Unk0062bf50 *p, i32 item);
 Unk0062bff0Target *FUN_0062bff0(Unk0062bff0Obj *o);
@@ -3509,7 +3507,7 @@ i32 Unk_0062c5b0(GameObject_s *obj);
 void FUN_0062c880(GameObject_s *obj, i32 item, i32 flag);
 i32 ObjLandReady(GameObject_s *obj);
 void KillPart(PART_s *part, i32 reason);
-void FUN_005a7d20(ViewA_005a7d20 *a, ViewB_005a7d20 *b);
+void FUN_005a7d20(TECHNO_s *a, GameObject_s *b);
 i32 FUN_004c56e0(GameObject_s *obj);
 void NewBuzz(nupad_s *pad, f32 duration, i32);
 void NewRumble(nupad_s *pad, f32 strength, i32);
@@ -3841,7 +3839,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
           PLUG_s *plug = (PLUG_s *)obj->p9b8;
           if (!(((TECHNO_s *)plug)->done)) {
             BLOWUPREF_s id = obj->item->id;
-            FUN_005a7d20((ViewA_005a7d20 *)plug, (ViewB_005a7d20 *)obj);
+            FUN_005a7d20((TECHNO_s *)plug, obj);
             FUN_005edec0(&id);
             PlayerItems_RemoveItem(obj, obj->item, 0);
           }
