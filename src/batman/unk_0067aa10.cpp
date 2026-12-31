@@ -6,6 +6,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "hirestexturemanager_unk.h"
+#include "worldinfo_type_unk.h"
 #include <new>
 #include <windows.h>
 
@@ -24,11 +25,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 struct WORLDINFO_s;
 
 // Raw view of the WORLDINFO_s level buffer (0x104).
-struct HTWORLD_s {
-  u8 pad0[0x104];
-  variptr_u buf;     // 0x104
-  variptr_u buf_end; // 0x108
-};
 
 int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
 void NuTexDestroy(i32 tid);
@@ -72,8 +68,8 @@ i32 HiresTextureManager::GetTexture_Internal(char *name, WORLDINFO_s *world) {
   i32 tid = IsLoaded(name, world);
   if (tid != 0)
     return tid;
-  HTWORLD_s *w = (HTWORLD_s *)world;
-  variptr_u *buf = &w->buf;
+  WORLDINFO_s *w = world;
+  variptr_u *buf = &w->buffer_ptr;
   void *saved = buf->void_ptr;
   HiresTexture *tex;
   i32 slot = -1;
@@ -93,7 +89,7 @@ i32 HiresTextureManager::GetTexture_Internal(char *name, WORLDINFO_s *world) {
     tex->tid = 0;
     tex->name = "";
     tid = ((i32 (*)(char *, variptr_u *, variptr_u))NuTexRead)(name, buf,
-                                                               w->buf_end);
+                                                               w->buffer_end);
     tex->tid = tid;
     if (tid != 0) {
       tex->name = name;

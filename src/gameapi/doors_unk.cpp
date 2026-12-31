@@ -1,5 +1,6 @@
 // gameapi/doors_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../batman/nufpjmp_unk.h"
 #include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/common.h"
@@ -26,13 +27,8 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuplane.h"
 #include "playerprogress_unk.h"
-
-typedef struct DOORSPLINE_s {
-  i16 length; // 0x00
-  u16 pad2;
-  u32 pad4;
-  nuvec_s *pts; // 0x08
-} DOORSPLINE_s;
+struct CUTINFO_s;
+struct cutsys_s;
 
 #define DOOR_FLAG_USE_AS_START 0x8
 
@@ -73,10 +69,6 @@ void D_vehicle(NUFPAR *parser);
 void D_use_as_start(NUFPAR *parser);
 void D_cut_scene(NUFPAR *parser);
 void D_teleport_player(NUFPAR *parser);
-typedef struct nufpcomjmp_s {
-  char *fn_name;
-  void (*fn)(NUFPAR *parser);
-} NUFPCOMJMP;
 extern nuvec_s v000;
 extern nuvec_s v001;
 extern WORLDINFO_s *WORLD;
@@ -162,7 +154,6 @@ extern struct LEVELPROGRESS_s *LevelProgressData;
 i32 InStory(void);
 i32 Door_DestinationLevel(DOOR_s *door);
 struct GAMECAMERA_s;
-struct Unk5f8e80View;
 
 extern LEVELDATA *NewLData;
 extern i32 FreePlay;
@@ -176,7 +167,7 @@ void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 void AISysGetCharacterPathPos(AISYS_s *system, GameObject_s *obj,
                               struct AIPACKET_s *packet, i32 checks,
                               i32 ground);
-void *NewCutScene(void *info, struct cutsys_s *system, char *name);
+void *NewCutScene(CUTINFO_s *info, struct cutsys_s *system, char *name);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 LEVELDATA_s *Area_FindStatusLevel(AREADATA_s *area, i32 *index);
 void Hub_ActivateDoorMenu(WORLDINFO_s *world, DOOR_s *door,
@@ -212,8 +203,7 @@ void D_spline(NUFPAR *parser) {
   }
   if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 64) {
     NuStrCpy(D_door->name, parser->word_buf);
-    D_door->spline =
-        (DOORSPLINE_s *)NuSplineFind(D_worldinfo->current_gscn, D_door->name);
+    D_door->spline = NuSplineFind(D_worldinfo->current_gscn, D_door->name);
     if (D_door->spline == 0 || D_door->spline->length < 4) {
       D_door->spline = 0;
     } else {
@@ -265,8 +255,8 @@ extern u64 CharacterMaskAll;
 void D_cam_spline(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 32) {
     NuStrCpy(D_door->camera_spline_name, parser->word_buf);
-    D_door->camera_spline = (DOORSPLINE_s *)NuSplineFind(
-        D_worldinfo->current_gscn, D_door->camera_spline_name);
+    D_door->camera_spline =
+        NuSplineFind(D_worldinfo->current_gscn, D_door->camera_spline_name);
     if (D_door->camera_spline != 0 && D_door->camera_spline->length != 2) {
       D_door->camera_spline = 0;
       D_door->camera_spline_name[0] = '\0';
@@ -546,19 +536,19 @@ i32 StartDoorPositions(void) {
 }
 
 u8 *FindDoorEntry_00615490(WORLDINFO_s *ctx_, i32 level, i32 id, nuvec_s *pos) {
-  u8 *ctx = (u8 *)ctx_;
-  u8 *e = *(u8 **)(ctx + 0x47a8);
-  u8 *best;
+  WORLDINFO_s *ctx = ctx_;
+  DOOR_s *e = ctx->doors;
+  DOOR_s *best;
   if (e == 0) {
     return 0;
   }
   f32 bestDist = 1000000.0f;
   best = 0;
-  for (i32 i = 0; i < *(i32 *)(ctx + 0x47ac); i++, e += 0x128) {
-    if (e[0xf9] & 4) {
+  for (i32 i = 0; i < ctx->door_count; i++, e++) {
+    if (e->flags & 4) {
       continue;
     }
-    i16 a = *(i16 *)(e + 0xf0);
+    i16 a = e->level;
     if ((u16)a == 0xffff) {
       continue;
     }
@@ -566,24 +556,23 @@ u8 *FindDoorEntry_00615490(WORLDINFO_s *ctx_, i32 level, i32 id, nuvec_s *pos) {
     // counts both uses of pos when it hands out ebp and ebx.
     if (id != -1 && a == id) {
       if (!pos) {
-        return e;
+        return (u8 *)e;
       }
     } else {
-      if (level == -1 ||
-          (i32) * (i8 *)((u8 *)LDataList + a * 0x150 + 0xab) != level) {
+      if (level == -1 || (i32)LDataList[a].area_index != level) {
         continue;
       }
       if (!pos) {
-        return e;
+        return (u8 *)e;
       }
     }
-    f32 d = NuVecDistSqr(pos, (nuvec_s *)(e + 0xd4), 0);
+    f32 d = NuVecDistSqr(pos, &e->pos, 0);
     if (d < bestDist) {
       bestDist = d;
       best = e;
     }
   }
-  return best;
+  return (u8 *)best;
 }
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
@@ -601,7 +590,7 @@ void Door_AddGizmos(struct GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
   if (world != NULL && world->doors != NULL) {
     for (i32 i = 0; i < world->door_count; i++) {
       GizmoGetUniqueName(world->gizmo_sys, "Door_", world->doors[i].name,
-                         &world->doors[i].name[0x40], 0x40);
+                         &world->doors[i].name[64], 0x40);
       AddGizmo(gizmo_sys, type_id, NULL, &world->doors[i]);
     }
   }
@@ -611,7 +600,7 @@ char *Door_GetGizmoName(GIZMO *gizmo) {
   if (gizmo == NULL || gizmo->object == NULL)
     return NULL;
   DOOR_s *door = (DOOR_s *)gizmo->object;
-  return &door->name[0x40];
+  return &door->name[64];
 }
 
 i32 Door_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
@@ -686,7 +675,7 @@ void MenuDrawGotoDoor(menu_s *menu) {
       NuStrCat(text, "~2 >>> ~0");
       NuStrCat(text, LDataList[WORLD->doors[i].level].name);
     }
-    GameDrawMenuEntry((struct menu_s *)menu, text);
+    GameDrawMenuEntry(menu, text);
   }
 }
 
@@ -713,16 +702,15 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
       object->position = door->spline->pts[4];
       object->velocity.z = object->velocity.x = 0.0f;
       object->v3dc = object->position;
-      AISysGetCharacterPathPos(WORLD->aisys, (GameObject_s *)object,
-                               (struct AIPACKET_s *)object->process290, 0xff,
-                               1);
+      AISysGetCharacterPathPos(WORLD->aisys, object,
+                               (struct AIPACKET_s *)&object->u290, 0xff, 1);
       if (door->teleport_out == 1) {
         object->movement_facing_angle = object->facing_angle =
             object->movement_angle =
                 NuAtan2D(pts[5].x - pts[4].x, pts[5].z - pts[4].z);
         Player_ClearContext(object, 1);
         Player_ResetContexts(object);
-        SetObjOnSurface((GameObject_s *)object, 0);
+        SetObjOnSurface(object, 0);
       } else {
         object->movement_facing_angle = object->facing_angle =
             object->movement_angle = qrand();

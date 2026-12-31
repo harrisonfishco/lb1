@@ -6,4 +6,4 @@ typedef struct nufpar_s NUFPAR;
 typedef struct nufpcomjmp_s {
   char *name;
   void (*fn)(NUFPAR *parser);
-} nufpcomjmp_s;
+} nufpcomjmp_s, NUFPCOMJMP;

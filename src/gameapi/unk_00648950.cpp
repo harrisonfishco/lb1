@@ -1,9 +1,13 @@
 // gameapi/unk_00648950.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/unk_00431950.h"
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "area_unk.h"
 #include "edata_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
@@ -37,14 +41,6 @@ void Unk_00648940(...) {}
 
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-struct EpNufpar {
-  char pad0[0x910];
-  char *word;
-};
-struct EpArea {
-  char pad0[0x7c];
-  u32 flags;
-};
 extern "C++" {
 struct nufpar_s;
 nufpar_s *NuFParCreate(char *filename);
@@ -59,7 +55,7 @@ AREADATA_s *Area_FindByName(char *name, i32 *indexDest);
 EDATA_s *Episodes_ConfigureList(char *path, VARIPTR *buffer,
                                 VARIPTR *buffer_end, i32 max_count,
                                 i32 *count_out) {
-  EpNufpar *parser = (EpNufpar *)NuFParCreate(path);
+  nufpar_s *parser = NuFParCreate(path);
   EDATA_s *episode_base;
   EDATA_s *episode;
   i32 episode_count;
@@ -79,29 +75,28 @@ EDATA_s *Episodes_ConfigureList(char *path, VARIPTR *buffer,
   episode_count = 0;
   in_episode = 0;
 
-  while (NuFParGetLine((nufpar_s *)parser) != 0) {
-    NuFParGetWord((nufpar_s *)parser);
-    if (parser->word[0] == '\0') {
+  while (NuFParGetLine(parser) != 0) {
+    NuFParGetWord(parser);
+    if (parser->word_buf[0] == '\0') {
       continue;
     }
 
     if (in_episode) {
-      if (NuStrICmp(parser->word, "episode_end") == 0) {
+      if (NuStrICmp(parser->word_buf, "episode_end") == 0) {
         in_episode = 0;
         if (episode->area_count > 0) {
           episode_count++;
           episode++;
         }
-      } else if (NuStrICmp(parser->word, "area") == 0) {
-        if (episode->area_count < 10 &&
-            NuFParGetWord((nufpar_s *)parser) != 0) {
-          EpArea *area;
+      } else if (NuStrICmp(parser->word_buf, "area") == 0) {
+        if (episode->area_count < 10 && NuFParGetWord(parser) != 0) {
+          AREADATA_s *area;
           i32 area_index;
           i32 i;
           i32 j;
           i32 found;
 
-          area = (EpArea *)Area_FindByName(parser->word, &area_index);
+          area = Area_FindByName(parser->word_buf, &area_index);
           if (area_index != -1) {
             for (i = 0; i < episode->area_count; i++) {
               if (episode->area_ids[i] == area_index) {
@@ -130,22 +125,22 @@ EDATA_s *Episodes_ConfigureList(char *path, VARIPTR *buffer,
             }
           }
         }
-      } else if (NuStrICmp(parser->word, "name_id") == 0) {
-        episode->name_id = (i16)NuFParGetInt((nufpar_s *)parser);
-      } else if (NuStrICmp(parser->word, "text_id") == 0) {
-        episode->text_id = (i16)NuFParGetInt((nufpar_s *)parser);
-      } else if (NuStrICmp(parser->word, "hero_episode") == 0 ||
-                 NuStrICmp(parser->word, "hero") == 0) {
+      } else if (NuStrICmp(parser->word_buf, "name_id") == 0) {
+        episode->name_id = (i16)NuFParGetInt(parser);
+      } else if (NuStrICmp(parser->word_buf, "text_id") == 0) {
+        episode->text_id = (i16)NuFParGetInt(parser);
+      } else if (NuStrICmp(parser->word_buf, "hero_episode") == 0 ||
+                 NuStrICmp(parser->word_buf, "hero") == 0) {
         episode->flags |= 1;
-      } else if (NuStrICmp(parser->word, "villain_episode") == 0 ||
-                 NuStrICmp(parser->word, "villain") == 0) {
+      } else if (NuStrICmp(parser->word_buf, "villain_episode") == 0 ||
+                 NuStrICmp(parser->word_buf, "villain") == 0) {
         episode->flags |= 2;
-      } else if (NuStrICmp(parser->word, "intro_area") == 0) {
-        if (NuFParGetWord((nufpar_s *)parser) != 0) {
-          episode->intro_area = (AREADATA_s *)Area_FindByName(parser->word, 0);
+      } else if (NuStrICmp(parser->word_buf, "intro_area") == 0) {
+        if (NuFParGetWord(parser) != 0) {
+          episode->intro_area = Area_FindByName(parser->word_buf, 0);
         }
       }
-    } else if (NuStrICmp(parser->word, "episode_start") == 0 &&
+    } else if (NuStrICmp(parser->word_buf, "episode_start") == 0 &&
                episode_count < max_count) {
       in_episode = 1;
       memset(episode, 0, 0x1c);
@@ -159,7 +154,7 @@ EDATA_s *Episodes_ConfigureList(char *path, VARIPTR *buffer,
     }
   }
 
-  NuFParDestroy((nufpar_s *)parser);
+  NuFParDestroy(parser);
   if (episode_count > 0) {
     buffer->void_ptr = episode;
     if (count_out != 0) {
@@ -206,7 +201,7 @@ i32 FindEpisodeOfLevel(i32 level, i32 *level_index_out) {
 i32 FUN_00648d80(EDATA_s *o, u32 mask, u32 value) {
   i32 i;
   for (i = 0; i < o->area_count; i++) {
-    Unk00648d80Area *a = &((Unk00648d80Area *)ADataList)[o->area_ids[i]];
+    Unk00648d80Area *a = &*(Unk00648d80Area *)ADataList[o->area_ids[i]].dir;
     if ((a->flags & mask) == value) {
       return a->index;
     }
@@ -234,7 +229,7 @@ int Episode_CountOpenAreas(EDATA_s *list, int *num_done) {
   if (list && ((AreaSaveEntry00648de0 *)Game_AreaSave)) {
     int i;
     for (i = 0; i < list->regular_areas; i++) {
-      if (((AreaSaveEntry00648de0 *)Game_AreaSave)[list->area_ids[i]].done) {
+      if (Game_AreaSave[list->area_ids[i]].area_complete) {
         n++;
       }
     }
@@ -261,7 +256,7 @@ i32 FUN_00648e40(u8 mask, i32 *total) {
       if (l && ((AreaSaveEntry00648de0 *)Game_AreaSave)) {
         i32 j;
         for (j = 0; j < l->regular_areas; j++) {
-          if (((AreaSaveEntry00648de0 *)Game_AreaSave)[l->area_ids[j]].done) {
+          if (Game_AreaSave[l->area_ids[j]].area_complete) {
             n++;
           }
         }
@@ -285,11 +280,6 @@ i32 FUN_00648f00(i32 level) {
   return -1;
 }
 
-struct EpSaveEntry00648f60 {
-  char pad0[8];
-  u8 superstory_complete;
-  char pad9[3];
-};
 extern i32 g_unk00ab090c; // both true hero bricks count
 extern i32 g_unk00ab0910; // gold brick for story
 extern i32 g_unk00ab0914; // gold brick for minikit
@@ -315,9 +305,8 @@ i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
   }
   if (EpisodeGoldBrickForSuperStory != 0) {
     EpGoldBrickTotal = 1;
-    if ((EpSaveEntry00648f60 *)EpisodeSave != 0 &&
-        ((EpSaveEntry00648f60 *)EpisodeSave)[episode_index]
-                .superstory_complete != 0) {
+    if (EpisodeSave != 0 &&
+        EpisodeSave[episode_index].superstory_complete != 0) {
       EpGoldBrickCount = 1;
     }
   }
@@ -326,10 +315,10 @@ i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
     if (area_index != -1 && id != area_index) {
       continue;
     }
-    if ((((Unk00648d80Area *)ADataList)[id].flags & 0x62) != 0) {
+    if ((ADataList[id].flags & 0x62) != 0) {
       continue;
     }
-    if ((((Unk00648d80Area *)ADataList)[id].flags & 0x100) != 0) {
+    if ((ADataList[id].flags & 0x100) != 0) {
       if (EpisodeGoldBrickForSuperBonus != 0) {
         ++EpGoldBrickTotal;
         if (saves[i].done != 0) {
@@ -338,11 +327,11 @@ i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
       }
       continue;
     }
-    if ((((Unk00648d80Area *)ADataList)[id].flags & 4) != 0) {
+    if ((ADataList[id].flags & 4) != 0) {
       if (g_unk00ab0928 != 0) {
         ++EpGoldBrickTotal;
         if (saves[id].time_trial_time <
-            (f32)((Unk00648d80Area *)ADataList)[id].time_trial_time) {
+            (f32)ADataList[id].challenge_trial_time) {
           ++EpGoldBrickCount;
         }
       }
@@ -363,7 +352,7 @@ i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
         ++EpGoldBrickCount;
       }
     }
-    if ((((Unk00648d80Area *)ADataList)[id].flags & 0x10) == 0) {
+    if ((ADataList[id].flags & 0x10) == 0) {
       continue;
     }
     if (g_unk00ab0914 != 0) {
@@ -424,16 +413,10 @@ i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
 
 void GameDrawMenuEntry(struct menu_s *menu_, char *text);
 
-struct Unk00649250World {
-  char pad0[0x120];
-  i32 level; // 0x120
-  i32 area;  // 0x124
-};
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 
 typedef struct MISSIONSYS_s MISSIONSYS;
-struct MISSIONDATA;
 struct MISSIONDATA_s;
 MISSIONDATA_s *Mission_Active(MISSIONSYS *ms);
 void Mission_Clear(MISSIONSYS *ms);
@@ -470,8 +453,7 @@ void Unk_00649250(menu_s *menu) {
     }
     g_unk00ad11cc = menu->selected_row - menu->first_row;
     i32 level_index;
-    if (FindEpisodeOfLevel(((Unk00649250World *)WORLD)->area, &level_index) !=
-        g_unk00ad11cc) {
+    if (FindEpisodeOfLevel(WORLD->area_index, &level_index) != g_unk00ad11cc) {
       level_index = -1;
     }
     NewMenuBatte(g_unk009630ac, level_index, -1);
@@ -500,7 +482,7 @@ void MenuDrawGotoEpisode(menu_s *menu) {
     } else if (EDataList[i].flags & 2) {
       NuStrCat(text, " ~1(Villain)");
     }
-    GameDrawMenuEntry((menu_s *)menu, text);
+    GameDrawMenuEntry(menu, text);
   }
 }
 
@@ -520,9 +502,8 @@ void MenuUpdateGotoEpisodeArea(menu_s *menu) {
     }
     g_unk00ad11d0 = EDataList[g_unk00ad11cc].area_ids[row];
     i32 y;
-    if (g_unk00ad11d0 == ((Unk00649250World *)WORLD)->area) {
-      y = ((Unk006496c0Level *)LDataList)[((Unk00649250World *)WORLD)->level]
-              .sd8;
+    if (g_unk00ad11d0 == WORLD->area_index) {
+      y = ((Unk006496c0Level *)LDataList)[WORLD->level_idx].sd8;
     } else {
       y = -1;
     }
@@ -536,20 +517,21 @@ void MenuDrawGotoEpisodeArea(menu_s *menu) {
   char text[0x80];
   for (i32 i = 0; i < EDataList[g_unk00ad11cc].area_count; i++) {
     Unk00648d80Area *area =
-        &((Unk00648d80Area *)ADataList)[EDataList[g_unk00ad11cc].area_ids[i]];
+        &*(Unk00648d80Area *)ADataList[EDataList[g_unk00ad11cc].area_ids[i]]
+              .dir;
     NuSPrintf(text, "%i. %s", i + 1, area->name);
     if (area->flags & 0x4000) {
       NuStrCat(text, " ~2(Hero)");
     } else if (area->flags & 0x8000) {
       NuStrCat(text, " ~1(Villain)");
     }
-    GameDrawMenuEntry((menu_s *)menu, text);
+    GameDrawMenuEntry(menu, text);
   }
 }
 
 void Unk_006495f0(menu_s *menu) {
   if (menu->confirm_pressed != 0) {
-    i32 count = ((Unk00648d80Area *)ADataList)[g_unk00ad11d0].level_count;
+    i32 count = ADataList[g_unk00ad11d0].level_count;
     i32 row = menu->selected_row - menu->first_row;
     menu->last_row = (i16)(menu->first_row + count - 1);
     if (row > count - 1) {
@@ -563,8 +545,8 @@ void Unk_006495f0(menu_s *menu) {
     }
     ChallengeMode = 0;
     FUN_0060f100(
-        (LEVELDATA *)&((Unk006496c0Level *)LDataList)
-            [((Unk00648d80Area *)ADataList)[g_unk00ad11d0].levels[row]],
+        (LEVELDATA *)&((
+            Unk006496c0Level *)LDataList)[ADataList[g_unk00ad11d0].levels[row]],
         -1, -1, 1);
   } else if (menu->cancel_pressed != 0) {
     BackupMenu();
@@ -573,14 +555,11 @@ void Unk_006495f0(menu_s *menu) {
 
 void Unk_006496c0(menu_s *menu) {
   char text[0x80];
-  for (i32 i = 0; i < ((Unk00648d80Area *)ADataList)[g_unk00ad11d0].level_count;
-       i++) {
-    NuStrCpy(
-        text,
-        ((Unk006496c0Level *)
-             LDataList)[((Unk00648d80Area *)ADataList)[g_unk00ad11d0].levels[i]]
-            .name);
-    GameDrawMenuEntry((menu_s *)menu, text);
+  for (i32 i = 0; i < ADataList[g_unk00ad11d0].level_count; i++) {
+    NuStrCpy(text,
+             ((Unk006496c0Level *)LDataList)[ADataList[g_unk00ad11d0].levels[i]]
+                 .name);
+    GameDrawMenuEntry(menu, text);
   }
 }
 

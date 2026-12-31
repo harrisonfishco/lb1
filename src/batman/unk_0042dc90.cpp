@@ -2,9 +2,11 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gamecharacterdata_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "cinfoentry_unk.h"
 
 #include "../gameapi/fadesys_unk.h"
 #include "../gameapi/gamecamera_unk.h"
@@ -28,7 +30,6 @@ void NuCameraSet(i32 a);
 extern "C" void DrawGameObjectsDraw(i32 a);
 
 struct GameObject_s;
-struct AISYS_s;
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 #define WORLD ((Unk0042World *)WORLD)
@@ -73,7 +74,7 @@ static __declspec(noinline) void FUN_0042ddb0(GameObject_s *o) {
 
 static void FUN_0042de00(GameObject_s *o) {
   o->character_context = 0x24;
-  i32 anim = CurrentAnim((ANIMPACKET_s *)o->anim_packet);
+  i32 anim = CurrentAnim((ANIMPACKET_s *)&o->anim_time);
   o->context_timer = 0.0f;
   o->context_duration = 0.5f;
   o->context_animation = (u16)anim;
@@ -84,9 +85,9 @@ void DropInOutCode(GameObject_s *o) {
     o->context_timer = o->context_timer + FRAMETIME;
     if (o->context_timer >= o->context_duration) {
       if (o->character_context == 0x24) {
-        GameObject_s *p = (GameObject_s *)Player[0];
+        GameObject_s *p = Player[0];
         if (o == p)
-          p = (GameObject_s *)Player[1];
+          p = Player[1];
         o->position = p->position;
       }
       o->character_context = 0xff;
@@ -98,43 +99,22 @@ void DropInOutCode(GameObject_s *o) {
   }
 }
 
-struct Unk42def0B {
-  char pad0[0x54];
-  CHARACTERDATA *f54;
-  char pad1[0x9db - 0x58];
-  u8 f9db;
-};
-struct Unk42def0A {
-  char pad0[0x1fc];
-  u32 f1fc;
-};
-struct Unk42def0C {
-  char pad0[0x24d];
-  u8 f24d;
-  char pad1[0x9ed - 0x24e];
-  u8 f9ed;
-  char pad2[0x131c - 0x9ee];
-  u8 f131c;
-  char pad3[0x140c - 0x131d];
-  u32 f140c;
-};
-i32 TagCharacter(char *a, char *b, i32 c);
+i32 TagCharacter(GameObject_s *a, GameObject_s *b, i32 c);
 
 void FUN_0042def0() {
   GameObject_s **a = (GameObject_s **)Player;
   for (i32 ii = 0; ii < 2; ii++) {
     GameObject_s **i = (GameObject_s **)&Player[ii];
-    if (*i != 0 && !(((Unk42def0A *)*i)->f1fc & 0x1000)) {
+    if (*i != 0 && !((*i)->flags1fc & 0x1000)) {
       for (i32 jj = 2; jj < 8; jj++) {
-        GameObject_s *o = (GameObject_s *)Player[jj];
-        if (o != 0 && !(((Unk42def0C *)o)->f9ed & 2) &&
-            !(((Unk42def0C *)o)->f140c & 0x40000000) &&
-            ((Unk42def0B *)o)->f9db != 0x24 &&
-            ((Unk42def0B *)o)->f9db != 0x1f) {
-          if (((Unk42def0C *)o)->f24d != 0 ||
-              (((Unk42def0C *)o)->f131c == 1 &&
-               (((Unk42def0B *)o)->f54->game_character->hover_height > 0.0f))) {
-            TagCharacter((char *)(*i), (char *)o, 1);
+        GameObject_s *o = Player[jj];
+        if (o != 0 && !(o->tag_flags & 2) && !(o->flags140c & 0x40000000) &&
+            (u8)o->character_context != 0x24 &&
+            (u8)o->character_context != 0x1f) {
+          if (o->ground_flags != 0 ||
+              (o->jump_variant_state == 1 &&
+               (o->p54->game_character->hover_height > 0.0f))) {
+            TagCharacter((*i), o, 1);
           }
         }
       }
@@ -145,19 +125,15 @@ void FUN_0042def0() {
 // from saga-pc legogame/dropinout.cpp
 i32 GetNumLocalPlayers(void) {
   i32 count = 0;
-  if (Player[0] != 0 && (((Unk42def0A *)Player[0])->f1fc & 0x80)) {
+  if (Player[0] != 0 && (Player[0]->flags1fc & 0x80)) {
     count = 1;
   }
-  if (Player[1] != 0 && (((Unk42def0A *)Player[1])->f1fc & 0x80)) {
+  if (Player[1] != 0 && (Player[1]->flags1fc & 0x80)) {
     count++;
   }
   return count < 0 ? 0 : count;
 }
 
-struct CHARCONTEXTINFO {
-  char pad0[8];
-  u64 flags; // 0x08
-};
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
 extern i32 Arcade;
@@ -176,8 +152,7 @@ i32 FUN_0042e010(GameObject_s *object) {
   if (FreePlay != 0 && g_unk00936b74 >= 2 &&
       (VehicleArea == 0 || g_unk00ab0938 == 0) &&
       (Arcade != 0 || g_unk00936b78 != 0) && object->p1158 == 0 &&
-      (((CHARCONTEXTINFO *)CInfo)[object->character_context].flags & 0x8000) ==
-          0 &&
+      (((CInfoEntry *)CInfo)[object->character_context].flags & 0x8000) == 0 &&
       object->character_context != 0x2b && object->b254 == 0 &&
       (object->tag_flags & 2) == 0) {
     nuvec_s position = player->last_safe_position;
@@ -216,33 +191,33 @@ void ReleaseTakeOver(GameObject_s *obj, i32 a);
 void ReleaseEat(GameObject_s *o_);
 void FUN_0041db30(GameObject_s *obj, void *unused);
 
-void FUN_0041e4f0(char *obj);
+void FUN_0041e4f0(GameObject_s *obj);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 void ResumeGame(i32 play_sound);
 extern i32 Unk_00499190(void);
 
 void FUN_0042e280(i32 player, i32 resume, i32 quiet, i32 unused) {
-  GameObject_s *o = (GameObject_s *)Player[player];
+  GameObject_s *o = Player[player];
   if (o != 0) {
     if (quiet == 0) {
       NuPadSetStatus(o->p112c - GamePad, 0);
       GameAudio_PlaySfx(0x30, &o->collision_position, 0, 0);
     }
-    ReleaseTakeOver((GameObject_s *)o, 1);
+    ReleaseTakeOver(o, 1);
     i32 a = (i16)o->secondary_lean_angle;
     i32 b = (i16)o->movement_lean_angle;
     i32 c = (i16)o->tertiary_lean_angle;
-    ReleaseEat((GameObject_s *)o);
+    ReleaseEat(o);
     if (VehicleArea != 0 && g_unk00ab0938 != 0) {
-      FUN_0041db30((GameObject_s *)o, o->p54);
+      FUN_0041db30(o, o->p54);
       o->secondary_lean_angle = a;
       o->movement_lean_angle = b;
       o->tertiary_lean_angle = c;
     }
-    SetPlayerControl((GameObject_s *)o, 0);
-    FUN_0041e4f0((char *)o);
+    SetPlayerControl(o, 0);
+    FUN_0041e4f0(o);
     if (VehicleArea != 0 && g_unk00ab0938 != 0) {
-      FUN_0042de00((GameObject_s *)o);
+      FUN_0042de00(o);
     }
     if ((u8)o->b257 == 0 && (u8)o->character_context != 0x2b) {
       PlayerProgress[player].hitpoints = (u8)o->current_hp;
@@ -275,13 +250,7 @@ f32 FUN_0042e480(GameObject_s *o) {
   return 1.0f;
 }
 
-struct Unk42def0Fl148 {
-  char pad0[0x148];
-  u32 flags148;
-};
 struct menu_s;
-struct Unk486120View;
-struct Obj0040f450;
 class SecurityCamera {
 public:
   static i32 AllowPlayerDropOut();
@@ -353,13 +322,13 @@ i32 PlayersDropInOut() {
           continue;
         }
         if (object->flags1410 & 0x2000000) {
-          if (FUN_0042e010((GameObject_s *)PLAYERS[index]) ||
+          if (FUN_0042e010(PLAYERS[index]) ||
               PLAYERS[index]->camera_screen_position.z < 1.0f) {
             force_join = 1;
           }
           break;
         }
-        if (g_unk00936b74 == 3 && FUN_0042e010((GameObject_s *)object)) {
+        if (g_unk00936b74 == 3 && FUN_0042e010(object)) {
           force_join = 1;
           break;
         }
@@ -456,8 +425,7 @@ i32 PlayersDropInOut() {
          (object->jump_variant_state == 1 &&
           object->p54->game_character->hover_height > 0.0f) ||
          object->character_context == 0x4b ||
-         (((Unk42def0Fl148 *)object->p54->game_character)->flags148 &
-          0x20000000) ||
+         (object->p54->game_character->flags148 & 0x20000000) ||
          object->character_context == 0x5b)) {
       join = 1;
     }
@@ -479,12 +447,11 @@ i32 PlayersDropInOut() {
              (target->jump_variant_state == 1 &&
               target->p54->game_character->hover_height > 0.0f) ||
              target->character_context == 0x4b ||
-             (((Unk42def0Fl148 *)target->p54->game_character)->flags148 &
-              0x20000000)) &&
+             (target->p54->game_character->flags148 & 0x20000000)) &&
             ON_SCREEN(target)) {
           tag = 1;
         }
-        if (tag && TagCharacter((char *)object, (char *)target, 1)) {
+        if (tag && TagCharacter(object, target, 1)) {
           object = target;
           join = 1;
           break;

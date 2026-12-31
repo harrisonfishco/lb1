@@ -1,11 +1,14 @@
 // gameapi/unk_00670260.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "ai/aisys_unk.h"
 #include "emptystring_unk.h"
+#include "gameobject_unk.h"
 #include "gizmo_unk.h"
 // The rest of this TU is the Mac's GizMiniCut file (saga
 // legoapi/gizmos/trigger/gizminicut.cpp, GizMiniCut_Load ..
@@ -135,7 +138,7 @@ nuvec_s *GizMiniCut_GetPos(GIZMO *gizmo) {
   MINICUT *minicut = (MINICUT *)gizmo->object;
   if (minicut->part_count == 0)
     return NULL;
-  return minicut->parts[0].resolved_position;
+  return minicut->parts->resolved_position;
 }
 
 struct Item006704c0 {
@@ -164,8 +167,8 @@ i32 GizMiniCut_UsingSpecial(GIZMO **out, World006704c0 *world, i32 max,
     Item006704c0 *item = &world->items[i];
     for (j = 0; j < item->count; j++) {
       if (NuStrICmp(item->names + j * 0x44, name) == 0) {
-        out[found] = (GIZMO *)GizmoFindByName((GIZMOSYS_s *)world->gizmo_sys,
-                                              -1, (char *)item);
+        out[found] =
+            GizmoFindByName((GIZMOSYS_s *)world->gizmo_sys, -1, (char *)item);
         found++;
         if (found >= max)
           return -1;
@@ -285,19 +288,19 @@ void GizMiniCut_Reset(MINICUT *minicut, WORLDINFO_s *world) {
   minicut->state = 0;
   for (i32 i = 0; i < minicut->part_count; i++) {
     MINICUTPART *part = &minicut->parts[i];
-    char *object = (char *)GetNamedGameObject(world->aisys, part->name);
+    GameObject_s *object = GetNamedGameObject(world->aisys, part->name);
     if (object == NULL) {
       NuSpecialFind(world->current_gscn, (nuhspecial_s *)&special, part->name,
                     0);
       if (NuSpecialExistsFn((nuhspecial_s *)&special) == 0) {
-        char *locator = (char *)AIPathFindLocator(world->aisys, part->name);
+        AILOCATOR_s *locator = AIPathFindLocator(world->aisys, part->name);
         if (locator != NULL)
-          part->resolved_position = (nuvec_s *)(locator + 0x10);
+          part->resolved_position = &locator->position;
       } else {
         part->resolved_position = NuSpecialGetDrawPos((nuhspecial_s *)&special);
       }
     } else {
-      part->resolved_position = (nuvec_s *)(object + 0x80);
+      part->resolved_position = &object->collision_position;
     }
     if (part->resolved_position == NULL)
       part->resolved_position = (nuvec_s *)&part->f24;

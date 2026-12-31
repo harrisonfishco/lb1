@@ -224,13 +224,13 @@ void Credits_Load(WORLDINFO_s *world, variptr_u *buffer, variptr_u *end) {
             switch (credit->type) {
             case 0:
               if (previous == NULL || previous->type != 1) {
-                y = (f32)(y + CreditsTypes[0].scale / CreditsTypes[1].scale *
+                y = (f32)(y + CreditsTypes->scale / CreditsTypes[1].scale *
                                   (f64)0.2f);
               }
               FUN_00651420(credit, parser->word_buf, 0.0f, y, type->scale,
                            type->colour[0], type->colour[1], type->colour[2],
                            type->colour[3], 1, buffer, end);
-              y = (f32)(y + CreditsTypes[0].scale / CreditsTypes[1].scale *
+              y = (f32)(y + CreditsTypes->scale / CreditsTypes[1].scale *
                                 (f64)0.2f);
               y = (f32)(y + (f64)0.1f);
               break;
@@ -316,9 +316,8 @@ void Credits_Init(void) {
   }
 }
 
-struct TextFontView;
 struct TextResetView;
-i32 Text_SelectFont(TextFontView *t);
+i32 Text_SelectFont(WORLDINFO_s *t);
 void TextResetState_0059ef00(TextResetView *view);
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
@@ -340,7 +339,7 @@ static void FUN_00651cd0(CreditsEntry *credit, f32 time) {
         i32 alpha = (i32)(credit->b13 * CreditsAlpha);
         i32 red, green, blue;
         if (credit->flags & 1) {
-          Text_SelectFont((TextFontView *)WORLD);
+          Text_SelectFont(WORLD);
           red = green = blue = 255;
         } else {
           red = credit->b10;
@@ -366,7 +365,7 @@ static void FUN_00651cd0(CreditsEntry *credit, f32 time) {
       x = (f32)(x - (1.0 - CreditsAlpha) * (f64)0.1f);
     }
     i32 alpha = (i32)(CreditsAlpha * 128.0);
-    Text_SelectFont((TextFontView *)WORLD);
+    Text_SelectFont(WORLD);
     alpha = (i32)(alpha * 0.25);
     SmartTextEx(percentage, x, 0.0f, 1.0f, 1.75f, 1.75f, 1.75f, 0, 255, 191, 0,
                 1.7f, 1, NULL, 0, alpha);

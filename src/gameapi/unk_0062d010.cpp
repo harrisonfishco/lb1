@@ -56,11 +56,6 @@ void CharShadows_Reset(CHARACTER_SHADOW_PACKET *packet) {
   packet->shadows[4].position.y = 2000000.0f;
 }
 
-struct Unk0062d160Matrix {
-  u8 pad0[0x30];
-  nuvec_s translation; // 0x30
-  u8 pad3c[4];
-};
 // view of GameObject_s (0x1648 bytes)
 
 extern i32 HIGHGAMEOBJECT;
@@ -78,7 +73,7 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
 void FUN_0062d160(void) {
-  GameObject_s *object = (GameObject_s *)Obj;
+  GameObject_s *object = Obj;
   nuvec_s position;
   for (i32 index = 0; index < HIGHGAMEOBJECT; index++, object++) {
     if ((object->flags1fc & 1) == 0 || (object->flags1fc & 0x1000) == 0 ||
@@ -114,8 +109,7 @@ void FUN_0062d160(void) {
         slot->opacity = 1.0f;
       } else {
         position = *locator_position;
-        f32 height =
-            GameShadow((GameObject_s *)object, &position, g_unk009ca98c, -1);
+        f32 height = GameShadow(object, &position, g_unk009ca98c, -1);
         slot->position.y = height;
         if (height != 2000000.0) {
           i32 layer = EShadowInfo();
@@ -149,7 +143,7 @@ void FUN_007328a0(nuvec_s *p, f32 r, i32 a, u16 b, u16 c, u16 d);
 void FUN_0062d440(void) {
   if (g_unk00964e54 == 0 || g_PCSettings.f45c == 2)
     return;
-  GameObject_s *object = (GameObject_s *)Obj;
+  GameObject_s *object = Obj;
   nuvec_s position;
   for (i32 index = 0; index < HIGHGAMEOBJECT; index++, object++) {
     if ((object->flags1fc & 1) == 0 || (object->flags1fc & 0x1000) == 0 ||
@@ -186,11 +180,11 @@ void FUN_0062d440(void) {
       position.x = object->collision_position.x;
       position.y = object->f21c + 0.005f;
       position.z = object->collision_position.z;
-      FUN_007328a0((nuvec_s *)&position.x, radius * 1.5,
+      FUN_007328a0(&position, radius * 1.5,
                    (i32)(object->surface_normal.y * alpha),
                    object->surface_pitch, 0, object->surface_roll);
     } else {
-      CHARACTER_SHADOW_RESET_SLOT *slot = object->shadows.shadows;
+      CHARACTER_SHADOW_RESET_SLOT *slot = &object->shadows.shadows[0];
       i32 count = 0;
       for (i32 locator = 0; locator < 20; locator++) {
         if (count >= 5)
@@ -205,9 +199,8 @@ void FUN_0062d440(void) {
             position.x = slot->position.x;
             position.y = slot->position.y + 0.005f;
             position.z = slot->position.z;
-            FUN_007328a0((nuvec_s *)&position.x, radius,
-                         (i32)(slot->opacity * alpha), slot->x_rotation, 0,
-                         slot->z_rotation);
+            FUN_007328a0(&position, radius, (i32)(slot->opacity * alpha),
+                         slot->x_rotation, 0, slot->z_rotation);
           }
         }
         count++;

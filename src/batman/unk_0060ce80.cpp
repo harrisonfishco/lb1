@@ -22,12 +22,12 @@ extern i32 MenuA;
 void _DrawMenuEntryEx(struct menu_s *, char *, u8);
 
 __declspec(noinline) void GameDrawMenuEntry(struct menu_s *menu_, char *text) {
-  menu_s *menu = (menu_s *)menu_;
+  menu_s *menu = menu_;
   if (Paused != 0) {
     dme_align = PauseMenus_Align;
     menu->draw_x = PauseMenus_X;
   }
-  _DrawMenuEntryEx((menu_s *)menu, text, (u8)MenuA);
+  _DrawMenuEntryEx(menu, text, (u8)MenuA);
 }
 
 extern i32 g_unk0099e384;
@@ -81,7 +81,7 @@ i32 MenuHasParentWithId(i32 id) {
 void MakeMenuPacket() {
   i32 i = 0;
   do {
-    GameObject_s *p = (GameObject_s *)Player[i];
+    GameObject_s *p = Player[i];
     if (p != NULL) {
       HubFreePlayModel[i] = p->character_id;
       MissionPacket[i] = (p->flags1fc >> 7) & 1;

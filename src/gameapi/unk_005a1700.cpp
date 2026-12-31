@@ -1,6 +1,7 @@
 // gameapi/unk_005a1700.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
@@ -82,7 +83,7 @@ void CamResetFloats_005a1720(GAMECAMERA_s *cam_) {
     // original has a copy of each. Which function it is isn't known.
     FUN_005a1670(0, 0);
   }
-  GAMECAMERA_s *cam = (GAMECAMERA_s *)cam_;
+  GAMECAMERA_s *cam = cam_;
   if (cam == 0) {
     cam = GameCam;
   }
@@ -98,17 +99,9 @@ void CamResetFloats_005a1720(GAMECAMERA_s *cam_) {
   cam->unknown_218[3] = 1.0f;
 }
 
-struct Unk5a1770Raw {
-  u8 pad0[0x90];
-  u8 lx, ly, rx, ry; // 0x90..0x93
-};
 struct Unk5a1770Wx {
   u8 pad0[0xc8];
   f32 fc8, fcc;
-};
-struct Unk5a1770World {
-  u8 pad0[0x12c];
-  Unk5a1770Wx *f12c;
 };
 f32 SeekValF(f32 current, f32 target, f32 step);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
@@ -129,7 +122,7 @@ extern f32 g_unk00869d58;
 extern f32 g_unk00851084;
 
 void CamPadSway_005a1770(GAMECAMERA_s *cam_) {
-  GAMECAMERA_s *cam = (GAMECAMERA_s *)cam_;
+  GAMECAMERA_s *cam = cam_;
   if (cam == 0) {
     cam = GameCam;
   }
@@ -138,14 +131,14 @@ void CamPadSway_005a1770(GAMECAMERA_s *cam_) {
   if (MiniCutCam == 0) {
     f32 n = 0.0f;
     for (i32 i = 0; i < 2; i++) {
-      GameObject_s *pl = (GameObject_s *)Player[i];
+      GameObject_s *pl = Player[i];
       if (pl != 0 && (pl->flags1fc & 0x80) && pl->p112c->bound_pad != 0) {
         f32 xv, yv;
         i32 mode = 1;
         if (g_unk00a96094 != 0)
           mode = g_unk00a96094(pl);
         if (mode == 2) {
-          GAMEPAD_s *pad = ((GameObject_s *)Player[i])->p112c;
+          GAMEPAD_s *pad = Player[i]->p112c;
           if (pad->input_mode == 1) {
             u32 btn = pad->buttons_held;
             u32 m = btn & (g_unk0095f748 | g_unk0095f74c);
@@ -163,16 +156,12 @@ void CamPadSway_005a1770(GAMECAMERA_s *cam_) {
             else
               yv = 0.0f;
           } else {
-            xv = (f32)(((GameObject_s *)Player[i])
-                           ->p112c->bound_pad->analog_left_x -
-                       127.5);
+            xv = (f32)(Player[i]->p112c->bound_pad->analog_left_x - 127.5);
             xv = xv * (1.0f / 127.5f);
-            yv = (f32)(((GameObject_s *)Player[i])
-                           ->p112c->bound_pad->analog_left_y -
-                       127.5);
+            yv = (f32)(Player[i]->p112c->bound_pad->analog_left_y - 127.5);
             yv = yv * (1.0f / 127.5f);
           }
-          Unk5a1770Wx *wx = ((Unk5a1770World *)WORLD)->f12c;
+          Unk5a1770Wx *wx = (Unk5a1770Wx *)WORLD->current_level;
           cam->look_pitch_target =
               (f32)((g_unk0095f630 << 16) / 360) * yv * wx->fc8 +
               cam->look_pitch_target;
@@ -181,12 +170,12 @@ void CamPadSway_005a1770(GAMECAMERA_s *cam_) {
               cam->look_yaw_target;
           n = n + 1.0;
         } else if (mode == 1) {
-          FRAME_PAD *raw = ((GameObject_s *)Player[i])->p112c->bound_pad;
+          FRAME_PAD *raw = Player[i]->p112c->bound_pad;
           xv = (f32)(raw->analog_right_x - 127.5);
           xv = xv * (1.0f / 127.5f);
           yv = (f32)(raw->analog_right_y - 127.5);
           yv = yv * (1.0f / 127.5f);
-          Unk5a1770Wx *wx = ((Unk5a1770World *)WORLD)->f12c;
+          Unk5a1770Wx *wx = (Unk5a1770Wx *)WORLD->current_level;
           cam->look_pitch_target =
               yv * (f32)((g_unk0095f630 << 16) / 360) * wx->fc8 +
               cam->look_pitch_target;
@@ -287,17 +276,17 @@ void MakePlayPlanes(GAMECAMERA_s *camera) {
     corners[i].far_point.z = corners[i].near_point.z + PP_dist * ray.z;
   }
   // Plane order is near, left, right, top, bottom, far.
-  MakePlayPlane(&PlayPlane[1], &corners[0].near_point, &corners[0].far_point,
+  MakePlayPlane(&PlayPlane[1], &corners->near_point, &corners->far_point,
                 &corners[2].far_point, &corners[2].near_point);
   MakePlayPlane(&PlayPlane[2], &corners[1].far_point, &corners[1].near_point,
                 &corners[3].near_point, &corners[3].far_point);
-  MakePlayPlane(&PlayPlane[3], &corners[0].near_point, &corners[1].near_point,
-                &corners[1].far_point, &corners[0].far_point);
+  MakePlayPlane(&PlayPlane[3], &corners->near_point, &corners[1].near_point,
+                &corners[1].far_point, &corners->far_point);
   MakePlayPlane(&PlayPlane[4], &corners[2].near_point, &corners[2].far_point,
                 &corners[3].far_point, &corners[3].near_point);
-  MakePlayPlane(&PlayPlane[0], &corners[0].near_point, &corners[2].near_point,
+  MakePlayPlane(&PlayPlane[0], &corners->near_point, &corners[2].near_point,
                 &corners[3].near_point, &corners[1].near_point);
-  MakePlayPlane(&PlayPlane[5], &corners[0].far_point, &corners[1].far_point,
+  MakePlayPlane(&PlayPlane[5], &corners->far_point, &corners[1].far_point,
                 &corners[3].far_point, &corners[2].far_point);
 }
 

@@ -13,6 +13,7 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "worldinfo_type_unk.h"
 // The rest of this TU is the Mac's Lever file (.. Levers_RegisterGizmo
 // 0x5bb4f0, Lever_MoveCode); callbacks named by their RegisterGizmo slot.
 
@@ -539,7 +540,7 @@ void Levers_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world == NULL)
     return;
-  LEVER *lever = (LEVER *)world->levers;
+  LEVER *lever = world->levers;
   if (lever == NULL)
     return;
   for (i32 i = 0; i < world->lever_count; i++, lever++) {
@@ -561,7 +562,7 @@ i32 ActivePlayerInRange(nuvec_s *position, f32 range_squared, f32 *out);
 
 i32 Levers_UpdateHint(void *hint) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
-  LEVER *lever = (LEVER *)world->levers;
+  LEVER *lever = world->levers;
   if (lever == NULL)
     return 0;
   for (i32 i = 0; i < world->lever_count; i++, lever++) {
@@ -633,7 +634,7 @@ void Levers_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world == NULL)
     return;
-  LEVER *lever = (LEVER *)world->levers;
+  LEVER *lever = world->levers;
   if (lever == NULL)
     return;
   LEVERPROGRESS *progress = (LEVERPROGRESS *)progress_ptr;
@@ -770,11 +771,11 @@ extern i32 g_unk00960e08;
 
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 i32 ObjHitObj(GameObject_s *a, GameObject_s *obj, i32 b, i32 c, i32 d, i32 e);
-i32 NetCharMatches(struct NetCharView *p, i32 v);
+i32 NetCharMatches(GameObject_s *p, i32 v);
 i32 ObjLandReady(GameObject_s *obj);
 NULISTLNK *NuListGetHead(NULISTHDR *list);
 bool IsUnk0062bf50Clear(struct Unk0062bf50 *p, i32 item);
-void FUN_0062c880(char *obj, int a, int b);
+void FUN_0062c880(GameObject_s *obj, int a, int b);
 struct LEVER_s *Unk0062c340_Func(struct Unk0062c340 *p);
 void Hint_SetComplete(i32 hint);
 
@@ -795,10 +796,9 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
       if (obj->context_variant_flags & 0x40)
         return;
       if (obj->p50->animations[obj->context_animation] != NULL) {
-        f32 end = AnimListFrame((CHARACTERMODEL_s *)obj->p50,
-                                obj->context_animation, 0);
+        f32 end = AnimListFrame(obj->p50, obj->context_animation, 0);
         if (end > 0.0f) {
-          f32 *playing = AnimPlaying((ANIMPACKET_s *)obj->anim_packet,
+          f32 *playing = AnimPlaying((ANIMPACKET_s *)&obj->anim_time,
                                      obj->context_animation, 1, 0);
           if (playing != NULL && *playing >= end)
             done = 1;
@@ -834,8 +834,7 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
     return;
   if (obj->character_context == g_unk009605c0)
     return;
-  if (!ObjLandReady(obj) &&
-      !NetCharMatches((struct NetCharView *)obj, g_unk00960540))
+  if (!ObjLandReady(obj) && !NetCharMatches(obj, g_unk00960540))
     return;
   if (!(obj->b1fc & 0x80) && obj->use_action != 10)
     return;
@@ -851,15 +850,15 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
       f32 range = (obj->radius + 0.25f) * lever->f84;
       range = range * range;
       if (distance < range)
-        FUN_0062c880((char *)obj, (i32)lever, 0x1d);
+        FUN_0062c880(obj, (i32)lever, 0x1d);
     }
   }
   if (obj->use_action != 10) {
     lever = NULL;
     if (obj->glow_object != NULL && obj->glow_kind == 0x1d)
-      lever = (LEVER *)Unk0062c340_Func((struct Unk0062c340 *)obj);
+      lever = Unk0062c340_Func((struct Unk0062c340 *)obj);
   }
-  if (NetCharMatches((struct NetCharView *)obj, g_unk00960540)) {
+  if (NetCharMatches(obj, g_unk00960540)) {
     obj->context_timer -= FRAMETIME;
     if (obj->context_timer <= 0.0f) {
       obj->character_context = -1;
@@ -869,7 +868,7 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
   if (lever == NULL)
     return;
   if (!(obj->p112c->buttons_pressed & g_unk0095f730) &&
-      !NetCharMatches((struct NetCharView *)obj, g_unk00960540))
+      !NetCharMatches(obj, g_unk00960540))
     return;
   obj->character_context = g_unk00960540;
   obj->lever = lever;

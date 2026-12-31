@@ -1,27 +1,25 @@
 // gameapi/unk_00663840.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_unk.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "ai/aisys_unk.h"
 #include "emptystring_unk.h"
 #include "gamecamera_unk.h"
 #include "gamemsg_unk.h"
 #include "gameobject_unk.h"
 #include "gamepads_unk.h"
+#include "rideobject_unk.h"
 #include "timer_unk.h"
 #include <string.h>
 
-struct Unk663db0Entry {
-  void *key;
-  char pad[0x34];
-};
-
 f32 g_unk00967c44 = 0.4f;
 f32 g_unk00967c48 = 0.7f;
-Unk663db0Entry lbl_00ad2198[4] = {0};
+RIDEOBJECT_s lbl_00ad2198[4] = {0};
 f32 g_unk00ad2278[2] = {0};
 i32 g_unk00ad2280 = 0;
 
@@ -37,114 +35,63 @@ int NuStrCmp(const char *a, const char *b);
 char *NuSpecialGetName(nuhspecial_s *sp);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
-struct Unk663930Elem {
-  char pad0[4];
-  char special[0x1c]; // 0x04
-  u16 flags;          // 0x20
-  char pad22[6];
-};
-struct Unk663930Scene {
-  char pad0[8];
-  u8 count; // 0x08
-  char pad9[0x24 - 9];
-  Unk663930Elem *elems; // 0x24
-};
-struct Unk663930Ref {
-  char pad0[0x34];
-  Unk663930Scene *scene;
-};
-struct Unk663930Vec {
-  u32 x, y, z;
-};
-struct Unk663930Entry {
-  Unk663930Ref *key;   // 0x00
-  Unk663930Ref *other; // 0x04
-  char pad8[8];
-  f32 rangeSqr;     // 0x10
-  void *special;    // 0x14
-  i32 action0;      // 0x18
-  i32 action1;      // 0x1c
-  i32 action2;      // 0x20
-  u8 b24;           // 0x24
-  u8 b25;           // 0x25
-  u16 w26;          // 0x26
-  u8 b28;           // 0x28
-  char pad29[3];    //
-  Unk663930Vec off; // 0x2c
-};
-
-void Unk_00663930(Unk663930Ref *key, Unk663930Ref *other, const char *name,
-                  const char *a0, const char *a1, const char *a2,
-                  Unk663930Vec *off, u16 w, f32 range, u8 b) {
-#define T ((Unk663930Entry *)lbl_00ad2198)
+void Unk_00663930(GIZOBSTACLE_s *obstacle, GIZOBSTACLE_s *controlled,
+                  const char *name, const char *ride_action,
+                  const char *get_on_action, const char *get_off_action,
+                  nuvec_s *offset, u16 rotation, f32 range,
+                  u8 get_off_when_done) {
   for (i32 i = 0; i < 4; i++) {
-    if (T[i].key == 0) {
-      T[i].key = key;
-      if (other != 0) {
-        T[i].other = other;
-        for (i32 j = 0; j < T[i].other->scene->count; j++)
-          T[i].other->scene->elems[j].flags |= 8;
+    if (lbl_00ad2198[i].obstacle == 0) {
+      lbl_00ad2198[i].obstacle = obstacle;
+      if (controlled != 0) {
+        lbl_00ad2198[i].controlled = controlled;
+        for (i32 j = 0; j < lbl_00ad2198[i].controlled->parts->object_count;
+             j++)
+          lbl_00ad2198[i].controlled->parts->objects[j].serialized_flags |= 8;
       }
-      T[i].b24 = 1;
-      T[i].b25 = 0;
-      T[i].b28 = b;
-      T[i].action0 = ActionFromName(a0);
-      T[i].action1 = ActionFromName(a1);
-      T[i].action2 = ActionFromName(a2);
-      T[i].w26 = w;
-      T[i].off = *off;
-      T[i].rangeSqr = range * range;
-      Unk663930Scene *scene = T[i].key->scene;
+      lbl_00ad2198[i].active = 1;
+      lbl_00ad2198[i].for_players = 0;
+      lbl_00ad2198[i].get_off_when_done = get_off_when_done;
+      lbl_00ad2198[i].ride_action = ActionFromName(ride_action);
+      lbl_00ad2198[i].get_on_action = ActionFromName(get_on_action);
+      lbl_00ad2198[i].get_off_action = ActionFromName(get_off_action);
+      lbl_00ad2198[i].rotation = rotation;
+      lbl_00ad2198[i].offset = *offset;
+      lbl_00ad2198[i].radius_sqr = range * range;
+      GAMEANIMSET *parts = lbl_00ad2198[i].obstacle->parts;
       if (NuStrCmp(name, "") != 0) {
-        for (i32 j = 0; j < scene->count; j++) {
-          if (NuSpecialExistsFn((nuhspecial_s *)scene->elems[j].special) &&
-              NuStrCmp(
-                  NuSpecialGetName((nuhspecial_s *)scene->elems[j].special),
-                  name) == 0) {
-            T[i].special = scene->elems[j].special;
+        for (i32 j = 0; j < parts->object_count; j++) {
+          if (NuSpecialExistsFn(&parts->objects[j].special) &&
+              NuStrCmp(NuSpecialGetName(&parts->objects[j].special), name) ==
+                  0) {
+            lbl_00ad2198[i].special = &parts->objects[j].special;
             break;
           }
         }
       }
-      if (T[i].special == 0)
-        T[i].special = scene->elems[0].special;
+      if (lbl_00ad2198[i].special == 0)
+        lbl_00ad2198[i].special = &parts->objects->special;
       return;
     }
   }
-#undef T
 }
-struct Unk663ad0Obj {
-  char pad0[0x5c];
-  nuvec_s pos;
-  char pad68[0xa8 - 0x68];
-  f32 fa8;
-  char padac[0x17c - 0xac];
-  f32 f17c;
-  char pad180[0x188 - 0x180];
-  f32 f188;
-  char pad18c[0x1dc - 0x18c];
-  f32 f1dc;
-  char pad1e0[0x259 - 0x1e0];
-  u8 object_id;
-  char pad25a[0x1524 - 0x25a];
-  f32 f1524;
-};
 
 extern ADDGAMEMSG AddGameMsg_Default;
 extern char *g_unk00a95800;
 int NuStrCpy(char *dst, const char *src);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
-void FUN_00663ad0(Unk663ad0Obj *obj, f32 scale, f32 intensity) {
+void FUN_00663ad0(GameObject_s *obj, f32 scale, f32 intensity) {
   nuvec_s v;
   f32 s;
   u16 a;
   ADDGAMEMSG msg;
   char buf[128];
-  v = obj->pos;
+  v = obj->position;
   u8 b = obj->object_id;
-  v.y = obj->f1524 * obj->fa8 + obj->pos.y + (obj->f188 - obj->f17c);
-  s = obj->f1dc * 0.05f;
+  v.y = obj->bottom1524 * obj->scale + obj->position.y +
+        (obj->collision_max.y - obj->collision_min.y);
+  s = obj->radius * 0.05f;
   b &= 7;
   a = (u16)(b << 13);
   v.x = NuSinApprox(
@@ -180,59 +127,38 @@ void FUN_00663ad0(Unk663ad0Obj *obj, f32 scale, f32 intensity) {
   AddGameMsg(&msg);
 }
 
-struct Unk663d70Obj {
-  char pad0[0x9db];
-  u8 b9db;
-};
-struct Unk663d70Entry {
-  void *key; // 0x00
-  char pad4[4];
-  Unk663d70Obj *owner; // 0x08
-  f32 fc;              // 0x0c
-  char pad10[0x24 - 0x10];
-  u8 b24; // 0x24
-  char pad25[0x38 - 0x25];
-};
-
 void FUN_00663d70(void *key) {
-  Unk663d70Entry *entries = (Unk663d70Entry *)lbl_00ad2198;
   for (i32 i = 0; i < 4; i++) {
-    if (entries[i].key == key) {
-      if (entries[i].owner != 0) {
-        entries[i].owner->b9db = 0xff;
+    if (lbl_00ad2198[i].obstacle == key) {
+      if (lbl_00ad2198[i].rider != 0) {
+        lbl_00ad2198[i].rider->character_context = 0xff;
       }
-      entries[i].fc = 0.0f;
-      entries[i].owner = 0;
-      entries[i].key = 0;
-      entries[i].b24 = 0;
+      lbl_00ad2198[i].fc = 0.0f;
+      lbl_00ad2198[i].rider = 0;
+      lbl_00ad2198[i].obstacle = 0;
+      lbl_00ad2198[i].active = 0;
     }
   }
 }
 
-Unk663db0Entry *FUN_00663db0(void *key) {
+RIDEOBJECT_s *FUN_00663db0(void *key) {
   i32 i;
   if (key != 0) {
     for (i = 0; i < 4; i++) {
-      if (lbl_00ad2198[i].key == key) {
+      if (lbl_00ad2198[i].obstacle == key) {
         return &lbl_00ad2198[i];
       }
     }
   }
   return 0;
 }
-
-struct Unk663df0Entry {
-  char pad0[8];
-  void *key;
-  char pad[0x2c];
-};
 
 struct GameObject_s;
-Unk663db0Entry *RideObject_FindByObj(GameObject_s *key) {
+RIDEOBJECT_s *RideObject_FindByObj(GameObject_s *key) {
   i32 i;
   if (key != 0) {
     for (i = 0; i < 4; i++) {
-      if (((Unk663df0Entry *)lbl_00ad2198)[i].key == key) {
+      if (lbl_00ad2198[i].rider == key) {
         return &lbl_00ad2198[i];
       }
     }
@@ -240,50 +166,20 @@ Unk663db0Entry *RideObject_FindByObj(GameObject_s *key) {
   return 0;
 }
 
-struct Unk663e30Id {
-  short pad0;
-  unsigned short val;
-};
-struct Unk663e30Node {
-  Unk663e30Node *next;
-  char pad4[0x20];
-  Unk663e30Id *id;
-};
-struct Unk663e30Mid {
-  char pad0[0x24];
-  Unk663e30Node *list;
-};
-struct Unk663e30Ref {
-  char pad0[0x34];
-  Unk663e30Mid *mid;
-};
-struct Unk663e30Ent {
-  Unk663e30Ref *ref;
-  char pad4[4];
-  int f8;
-  char padc[0x18];
-  char f24;
-  char f25;
-  char pad26[0x12];
-};
-struct Unk663e30Obj {
-  char pad0[0x24a];
-  unsigned short id;
-};
+// The platform of a part of an obstacle.
 
-struct RIDEOBJECT_s *RideObject_FindAvailable(GameObject_s *obj_, int flag) {
-  Unk663e30Obj *obj = (Unk663e30Obj *)obj_;
-  int i;
+RIDEOBJECT_s *RideObject_FindAvailable(GameObject_s *obj, i32 for_player) {
+  i32 i;
   for (i = 0; i < 4; i++) {
-#define E ((Unk663e30Ent *)lbl_00ad2198)[i]
-    if (E.ref && E.f24 == 1 && E.f8 == 0) {
-      Unk663e30Node *n = E.ref->mid->list;
+    if (lbl_00ad2198[i].obstacle && lbl_00ad2198[i].active == 1 &&
+        lbl_00ad2198[i].rider == 0) {
+      GAMEANIMOBJ *n = lbl_00ad2198[i].obstacle->parts->objects;
       if (n) {
-        unsigned short id = obj->id;
+        u16 id = obj->supporting_platform_id;
         do {
-          if ((short)id != -1 && id == n->id->val) {
-            if (flag == 0 || E.f25 != 0)
-              return (struct RIDEOBJECT_s *)&lbl_00ad2198[i];
+          if ((i16)id != -1 && id == ((u16 *)n->object_data)[1]) {
+            if (for_player == 0 || lbl_00ad2198[i].for_players != 0)
+              return &lbl_00ad2198[i];
           }
           n = n->next;
         } while (n);
@@ -293,58 +189,30 @@ struct RIDEOBJECT_s *RideObject_FindAvailable(GameObject_s *obj_, int flag) {
   return 0;
 }
 
-struct Unk664920Mtx {
-  char pad0[0x30];
-  f32 x, y, z;
-};
-struct Unk664920Ent {
-  char pad0[0x10];
-  f32 radius;
-  void *special;
-  char pad18[0x2c - 0x18];
-  nuvec_s off;
-};
-struct Unk664920Obj {
-  char pad0[0x80];
-  nuvec_s pos;
-  char pad8c[0x1fc - 0x8c];
-  unsigned int flags;
-};
 extern i32 MiniCutCam;
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
-struct Ent00663ec0 {
-  void *key;
-  char pad4[4];
-  void *owner;
-  char pad0c[0x14 - 0xc];
-  void *special;
-  char pad18[0x2c - 0x18];
-  nuvec_s off;
-};
 extern i32 g_unk00960594;
 
-Ent00663ec0 *FUN_00663ec0(GameObject_s *obj, void *key) {
+RIDEOBJECT_s *FUN_00663ec0(GameObject_s *obj, void *key) {
   i32 i = 0;
-  Ent00663ec0 *e = (Ent00663ec0 *)lbl_00ad2198;
-#define A ((Ent00663ec0 *)lbl_00ad2198)
-  for (; (i32)e < (i32)(A + 4); e++, i++) {
-    if (e->key != 0 && e->owner == 0 && key == e->key) {
-      Unk664920Mtx *m;
+  RIDEOBJECT_s *e = lbl_00ad2198;
+  for (; (i32)e < (i32)(lbl_00ad2198 + 4); e++, i++) {
+    if (e->obstacle != 0 && e->rider == 0 && key == e->obstacle) {
+      numtx_s *m;
       obj->character_context = g_unk00960594;
-      obj->context_object = A[i].key;
+      obj->context_object = lbl_00ad2198[i].obstacle;
       obj->context_timer = 0.0f;
       obj->context_phase = 2;
-      m = (Unk664920Mtx *)NuSpecialGetDrawMtx((nuhspecial_s *)A[i].special);
+      m = NuSpecialGetDrawMtx(lbl_00ad2198[i].special);
       obj->saved_position.x = obj->position.x = obj->collision_position.x =
-          A[i].off.x + m->x;
+          lbl_00ad2198[i].offset.x + m->m30;
       obj->saved_position.y = obj->position.y = obj->collision_position.y =
-          A[i].off.y + m->y;
+          lbl_00ad2198[i].offset.y + m->m31;
       obj->saved_position.z = obj->position.z = obj->collision_position.z =
-          A[i].off.z + m->z;
-      A[i].owner = obj;
-      return &A[i];
-#undef A
+          lbl_00ad2198[i].offset.z + m->m32;
+      lbl_00ad2198[i].rider = obj;
+      return &lbl_00ad2198[i];
     }
   }
   return 0;
@@ -364,37 +232,6 @@ struct Unk663fb0Anim {
   char pad0[0x4c];
   f32 f4c;
 };
-struct Unk663fb0Obst {
-  char pad0[0x34];
-  struct {
-    char pad0[0x18];
-    i32 f18;
-  } *p34;
-};
-struct Unk663fb0Plr {
-  char pad0[0x24a];
-  u16 id;
-  char pad24c[0x278 - 0x24c];
-  i64 mask;
-};
-struct Unk663fb0Ent {
-  Unk663e30Ref *ref;
-  Unk663fb0Obst *obst;
-  struct GameObject_s *owner;
-  char pad0c[4];
-  f32 radius;
-  void *special;
-  i32 anim18;
-  i32 anim1c;
-  i32 anim20;
-  u8 b24;
-  u8 b25;
-  i16 rot26;
-  u8 b28;
-  char pad29[3];
-  nuvec_s off;
-  char pad38[0x38 - 0x38];
-};
 extern GameObject_s *player;
 extern GameObject_s *player2;
 extern u32 g_unk0095f728;
@@ -402,12 +239,6 @@ extern u32 g_unk0095f734;
 extern i32 g_unk00960e54;
 extern i32 obstacle_gizmotype_id;
 extern f32 FRAMETIME;
-struct Unk663fb0World {
-  char pad0[0x2b0c];
-  GIZMOSYS_s *gizmo_sys;
-  char pad2b10[0x2bf8 - 0x2b10];
-  AISYS_s *aisys;
-};
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 
@@ -435,25 +266,25 @@ void FUN_00663ad0_4(GameObject_s *obj, f32 scale, f32 intensity,
                     const char *text);
 
 void FUN_00663fb0(void *unused, GameObject_s *obj) {
-  Unk663fb0Ent *e;
+  RIDEOBJECT_s *e;
   nuvec_s tgt;
-  Unk664920Mtx *dm;
+  numtx_s *dm;
   if (g_unk00960594 == -1) {
     return;
   }
   if (obj->character_context == g_unk00960594) {
-    e = (Unk663fb0Ent *)FUN_00663db0(obj->context_object);
+    e = FUN_00663db0(obj->context_object);
     if (e == 0) {
       return;
     }
-    dm = (Unk664920Mtx *)NuSpecialGetDrawMtx((nuhspecial_s *)e->special);
-    NuVecAdd(&tgt, (nuvec_s *)&dm->x, &e->off);
+    dm = NuSpecialGetDrawMtx(e->special);
+    NuVecAdd(&tgt, (nuvec_s *)&dm->m30, &e->offset);
     obj->b15c2 = 5;
     EvalAnim(
-        (nuhspecial_s *)e->special,
+        e->special,
         ((Unk663fb0Anim * (*)(void *)) NuSpecialGetInstAnim)(e->special)->f4c,
         &obj->vehicle_orientation, 1);
-    NuMtxPreRotateY(&obj->vehicle_orientation, e->rot26);
+    NuMtxPreRotateY(&obj->vehicle_orientation, e->rotation);
     if (obj->context_phase != 1 && obj->context_phase != 0) {
       SeekVec(&obj->collision_position, &obj->collision_position, &tgt, 100.0f);
     } else {
@@ -471,9 +302,9 @@ void FUN_00663fb0(void *unused, GameObject_s *obj) {
     switch (obj->context_phase) {
     case 0: {
       f32 t;
-      ResetAnimPacket((ANIMPACKET_s *)((char *)obj + 8), e->anim1c);
-      obj->context_animation = (i16)e->anim1c;
-      t = AnimDuration(obj->character_id, e->anim1c, 0.0f, 0.0f, 1);
+      ResetAnimPacket((ANIMPACKET_s *)&obj->anim_time, e->get_on_action);
+      obj->context_animation = (i16)e->get_on_action;
+      t = AnimDuration(obj->character_id, e->get_on_action, 0.0f, 0.0f, 1);
       obj->context_timer = t;
       if (t <= 0.0f) {
         obj->context_timer = 0.5f;
@@ -494,38 +325,40 @@ void FUN_00663fb0(void *unused, GameObject_s *obj) {
       return;
     }
     case 2: {
-      Unk663fb0Plr *other;
-      Unk663fb0Plr *pa;
+      GameObject_s *other;
+      GameObject_s *pa;
       i32 ang;
       f32 sh;
-      Unk663e30Node *n;
+      GAMEANIMOBJ *n;
       i32 found;
       i32 inArea;
       obj->flags1418 |= 0x1000000;
-      if (obj->context_animation != e->anim18) {
-        ResetAnimPacket((ANIMPACKET_s *)((char *)obj + 8), e->anim18);
-        obj->context_animation = (i16)e->anim18;
+      if (obj->context_animation != e->ride_action) {
+        ResetAnimPacket((ANIMPACKET_s *)&obj->anim_time, e->ride_action);
+        obj->context_animation = (i16)e->ride_action;
       }
       if ((obj->flags1fc & 0x80) == 0) {
         return;
       }
-      if (e->obst != 0 && e->obst->p34->f18 != 2) {
-        GizObstacle_StopLooping((GIZOBSTACLE_s *)e->obst, 1);
+      if (e->controlled != 0 && e->controlled->parts->state != 2) {
+        GizObstacle_StopLooping(e->controlled, 1);
         return;
       }
       found = 1;
       inArea = 0;
-      pa = (Unk663fb0Plr *)player;
-      if (pa != 0 && (Unk663fb0Plr *)player2 != 0) {
+      pa = player;
+      if (pa != 0 && player2 != 0) {
         g_unk00ad2280 = 1;
-        other = (Unk663fb0Plr *)player2;
-        if (e->owner != (GameObject_s *)pa) {
+        other = player2;
+        if (e->rider != pa) {
           other = pa;
         }
-        n = e->ref->mid->list;
+        n = e->obstacle->parts->objects;
         if (n != 0) {
           do {
-            if ((i16)other->id != -1 && other->id == n->id->val) {
+            if (other->supporting_platform_id != -1 &&
+                (u16)other->supporting_platform_id ==
+                    ((u16 *)n->object_data)[1]) {
               found = 1;
               g_unk00ad2280 = 0;
               break;
@@ -535,11 +368,10 @@ void FUN_00663fb0(void *unused, GameObject_s *obj) {
           } while (n != 0);
         }
         {
-          char *area = (char *)AISysFindArea(((Unk663fb0World *)WORLD)->aisys,
-                                             (char *)e->ref);
-          if (area != 0 && *(char **)(area + 0x38) != 0) {
-            i32 idx = (area - *(char **)(*(char **)(area + 0x38) + 0x244)) >> 6;
-            if (((i64)(1 << idx) & other->mask) != 0) {
+          AIAREA_s *area = AISysFindArea(WORLD->aisys, e->obstacle->name);
+          if (area != 0 && area->system != 0) {
+            i32 idx = ((char *)area - (char *)area->system->areas) >> 6;
+            if (((i64)(1 << idx) & other->area_mask) != 0) {
               inArea = 1;
             }
           }
@@ -558,7 +390,7 @@ void FUN_00663fb0(void *unused, GameObject_s *obj) {
                                         g_unk00ad2278[obj->b24c]);
         ang = (i32)(NuFmax(g_unk00967c44, g_unk00ad2278[obj->b24c]) * 16384.0 +
                     49152.0);
-        ConstantRumble((GameObject_s *)obj, NuCosApprox(ang), 0.0f);
+        ConstantRumble(obj, NuCosApprox(ang), 0.0f);
         ang = (i32)(NuFmax(g_unk00967c48, g_unk00ad2278[obj->b24c]) * 16384.0 +
                     32768.0);
         sh = NuCosApprox(ang);
@@ -571,16 +403,16 @@ void FUN_00663fb0(void *unused, GameObject_s *obj) {
             SeekLinearF(g_unk00ad2278[obj->b24c], -1.0f, FRAMETIME * 2.5);
         GizObstacle_SetTechnoControlled((GIZOBSTACLE_s *)obj->context_object,
                                         g_unk00ad2278[obj->b24c]);
-        ConstantRumble((GameObject_s *)obj, g_unk00967c44, 0.0f);
+        ConstantRumble(obj, g_unk00967c44, 0.0f);
         ang = (i32)(NuFmax(g_unk00967c48, g_unk00ad2278[obj->b24c]) * 16384.0 +
                     32768.0);
         sh = NuCosApprox(ang);
         GameCam_NewShake(GameCam, sh + 1.0, 1.0f, 1.0f);
       }
-      if (e->b28 != 0 &&
-          GizmoGetOutput(((Unk663fb0World *)WORLD)->gizmo_sys,
-                         GizmoFindByData(((Unk663fb0World *)WORLD)->gizmo_sys,
-                                         obstacle_gizmotype_id, e->ref),
+      if (e->get_off_when_done != 0 &&
+          GizmoGetOutput(WORLD->gizmo_sys,
+                         GizmoFindByData(WORLD->gizmo_sys,
+                                         obstacle_gizmotype_id, e->obstacle),
                          0, 1) != 0) {
         obj->context_phase = 3;
       }
@@ -589,18 +421,18 @@ void FUN_00663fb0(void *unused, GameObject_s *obj) {
     case 3: {
       f32 t;
       obj->flags1418 &= ~0x1000000;
-      if (obj->context_animation != e->anim20) {
-        ResetAnimPacket((ANIMPACKET_s *)((char *)obj + 8), e->anim20);
-        t = AnimDuration(obj->character_id, e->anim20, 0.0f, 0.0f, 1);
+      if (obj->context_animation != e->get_off_action) {
+        ResetAnimPacket((ANIMPACKET_s *)&obj->anim_time, e->get_off_action);
+        t = AnimDuration(obj->character_id, e->get_off_action, 0.0f, 0.0f, 1);
         obj->context_timer = t;
         if (t <= 0.0f) {
           obj->context_timer = 0.5f;
         }
-        obj->context_animation = (i16)e->anim20;
+        obj->context_animation = (i16)e->get_off_action;
       }
       if ((obj->flags1fc & 0x80) != 0 &&
-          GizmoGetOutput(((Unk663fb0World *)WORLD)->gizmo_sys,
-                         GizmoFindByData(((Unk663fb0World *)WORLD)->gizmo_sys,
+          GizmoGetOutput(WORLD->gizmo_sys,
+                         GizmoFindByData(WORLD->gizmo_sys,
                                          obstacle_gizmotype_id,
                                          obj->context_object),
                          0, 1) == 0) {
@@ -614,18 +446,18 @@ void FUN_00663fb0(void *unused, GameObject_s *obj) {
       if (t <= 0.0f) {
         obj->context_timer = 0.0f;
         obj->character_context = -1;
-        e->owner = 0;
+        e->rider = 0;
         if ((obj->flags1fc & 0x80) != 0) {
-          if (GizmoGetOutput(
-                  ((Unk663fb0World *)WORLD)->gizmo_sys,
-                  GizmoFindByData(((Unk663fb0World *)WORLD)->gizmo_sys,
-                                  obstacle_gizmotype_id, obj->context_object),
-                  0, 1) != 0) {
-            e->b25 = 0;
-          } else if (e->obst != 0) {
-            GizObstacle_StopLooping((GIZOBSTACLE_s *)e->obst, 0);
-            GizObstacle_JumpToStart((GIZOBSTACLE_s *)e->obst);
-            GizObstacle_PlayForwards((GIZOBSTACLE_s *)e->obst);
+          if (GizmoGetOutput(WORLD->gizmo_sys,
+                             GizmoFindByData(WORLD->gizmo_sys,
+                                             obstacle_gizmotype_id,
+                                             obj->context_object),
+                             0, 1) != 0) {
+            e->for_players = 0;
+          } else if (e->controlled != 0) {
+            GizObstacle_StopLooping(e->controlled, 0);
+            GizObstacle_JumpToStart(e->controlled);
+            GizObstacle_PlayForwards(e->controlled);
           }
         }
         obj->position = tgt;
@@ -637,25 +469,24 @@ void FUN_00663fb0(void *unused, GameObject_s *obj) {
   } else if (obj->character_context == -1) {
     nuvec_s dd;
     f32 d;
-    Unk663fb0Ent *e =
-        (Unk663fb0Ent *)RideObject_FindAvailable((GameObject_s *)obj, 1);
+    RIDEOBJECT_s *e = RideObject_FindAvailable(obj, 1);
     if ((obj->flags1fc & 0x80) == 0 || e == 0) {
       return;
     }
-    dm = (Unk664920Mtx *)NuSpecialGetDrawMtx((nuhspecial_s *)e->special);
-    tgt.x = e->off.x + dm->x;
-    tgt.y = e->off.y + dm->y;
-    tgt.z = e->off.z + dm->z;
+    dm = NuSpecialGetDrawMtx(e->special);
+    tgt.x = e->offset.x + dm->m30;
+    tgt.y = e->offset.y + dm->m31;
+    tgt.z = e->offset.z + dm->m32;
     d = NuVecDistSqr(&tgt, &obj->collision_position, &dd);
-    if (!(d < e->radius)) {
+    if (!(d < e->radius_sqr)) {
       return;
     }
     if ((obj->p112c->buttons_pressed & g_unk0095f734) != 0) {
       obj->character_context = g_unk00960594;
-      obj->context_object = e->ref;
+      obj->context_object = e->obstacle;
       obj->context_timer = 0.0f;
       obj->context_phase = 0;
-      e->owner = obj;
+      e->rider = obj;
       return;
     }
     if (MiniCutCam == 0) {
@@ -665,21 +496,18 @@ void FUN_00663fb0(void *unused, GameObject_s *obj) {
   }
 }
 
-int FUN_00664920(void *unused, Unk663e30Obj *o) {
-  Unk664920Obj *obj = (Unk664920Obj *)o;
+int FUN_00664920(void *unused, GameObject_s *obj) {
   f32 d;
-  Unk664920Ent *e =
-      (Unk664920Ent *)RideObject_FindAvailable((GameObject_s *)o, 1);
-  if ((obj->flags & 0x80) && e && MiniCutCam == 0) {
-    Unk664920Mtx *m =
-        (Unk664920Mtx *)NuSpecialGetDrawMtx((nuhspecial_s *)e->special);
+  RIDEOBJECT_s *e = RideObject_FindAvailable(obj, 1);
+  if ((obj->flags1fc & 0x80) && e && MiniCutCam == 0) {
+    numtx_s *m = NuSpecialGetDrawMtx(e->special);
     nuvec_s v;
     nuvec_s dd;
-    v.x = m->x + e->off.x;
-    v.y = m->y + e->off.y;
-    v.z = m->z + e->off.z;
-    d = NuVecDistSqr(&v, &obj->pos, &dd);
-    if (d < e->radius) {
+    v.x = m->m30 + e->offset.x;
+    v.y = m->m31 + e->offset.y;
+    v.z = m->m32 + e->offset.z;
+    d = NuVecDistSqr(&v, &obj->collision_position, &dd);
+    if (d < e->radius_sqr) {
       return 1;
     }
   }

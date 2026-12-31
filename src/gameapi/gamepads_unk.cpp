@@ -53,10 +53,6 @@ i32 (*g_unk00a97bb4)(void *) = 0;
 
 i32 RotDiff(u16 current, u16 target);
 
-struct PlayerObj005a2b30 {
-  char pad0[0x112c];
-  GAMEPAD_s *pad;
-};
 struct GameObject_s;
 
 extern GameObject_s *Player[8];
@@ -74,13 +70,11 @@ WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 __declspec(noinline) void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 __declspec(noinline) void NewRumbleAllPlayers(float strength, float duration,
                                               i32 frames, i32);
-struct ClimbType_s;
 extern struct TERRSURFACE_s SurfaceTypes[32];
 extern i32 CUTSTOPGAME;
 
 #include "../nu2api/numath/nuvec4.h"
 
-struct numtx_s;
 static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 
@@ -105,11 +99,11 @@ void GamePads_Init(void) {
   i32 i;
 
   memset(GamePad, 0, sizeof(GamePad));
-  GamePad[0].bound_pad = Game_NuPad[0];
-  if (GamePad[0].bound_pad != NULL) {
-    GamePad[0].bound_pad->deadzone = 0x2a;
-    GamePad[0].bound_pad->deadzone_max = 0x60;
-    GamePad[0].bound_pad->button_threshold = 0x38;
+  GamePad->bound_pad = Game_NuPad[0];
+  if (GamePad->bound_pad != NULL) {
+    GamePad->bound_pad->deadzone = 0x2a;
+    GamePad->bound_pad->deadzone_max = 0x60;
+    GamePad->bound_pad->button_threshold = 0x38;
   }
 
   GamePad[1].bound_pad = Game_NuPad[1];
@@ -126,19 +120,19 @@ void Unk_005a2b10(void) {}
 
 void Unk_005a2b20(void) {}
 
-f32 FUN_005a2b30(PlayerObj005a2b30 *object) {
+f32 FUN_005a2b30(GameObject_s *object) {
   GAMEPAD_s *pad;
   i32 index;
   i32 current_delta;
   i32 previous_delta;
-  if (object == (PlayerObj005a2b30 *)Player[0]) {
+  if (object == Player[0]) {
     index = 0;
-  } else if (object == (PlayerObj005a2b30 *)Player[1]) {
+  } else if (object == Player[1]) {
     index = 1;
   } else {
     return 0.0f;
   }
-  pad = object->pad;
+  pad = object->p112c;
   if (pad->input_magnitude != 0.0f && g_unk00a97b9c[index] != 0.0f &&
       g_unk00a97b90[index] != 0.0f) {
     current_delta = RotDiff(g_unk00a96380[index], pad->input_angle);
@@ -217,9 +211,9 @@ void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32) {
   for (i32 i = 0; i < 8; i++) {
     GameObject_s *object = Player[i];
     if (object != 0 && (object->b1fc & 0x80)) {
-      if (object->p112c->pad != 0) {
-        NuSoundAddRumble(object->p112c->pad, duration, (i32)(strength * 255.0f),
-                         0.0f, strength);
+      if (object->p112c->bound_pad != 0) {
+        NuSoundAddRumble((nupad_s *)object->p112c->bound_pad, duration,
+                         (i32)(strength * 255.0f), 0.0f, strength);
       }
     }
   }
@@ -230,8 +224,8 @@ f32 NuSinApprox(i32 angle);
 
 void PlayerRumblePulse(GameObject_s *object) {
   if (object != 0 && (object->b1fc & 0x80)) {
-    NewRumble(object->p112c->pad, 1.0f, 0);
-    nupad_s *pad = object->p112c->pad;
+    NewRumble((nupad_s *)object->p112c->bound_pad, 1.0f, 0);
+    nupad_s *pad = (nupad_s *)object->p112c->bound_pad;
     if (pad != 0) {
       NuSoundAddRumble(pad, 0.1f, 0, 0.0f, 0.0f);
     }
@@ -240,8 +234,8 @@ void PlayerRumblePulse(GameObject_s *object) {
 
 void KillRumble(GameObject_s *object) {
   if (object != 0 && (object->b1fc & 0x80)) {
-    NewRumble(object->p112c->pad, 0.5f, 0);
-    nupad_s *pad = object->p112c->pad;
+    NewRumble((nupad_s *)object->p112c->bound_pad, 0.5f, 0);
+    nupad_s *pad = (nupad_s *)object->p112c->bound_pad;
     if (pad != 0) {
       NuSoundAddRumble(pad, 2.0 / DEFAULTFPS, 0, 0.0f, 0.0f);
     }
@@ -250,8 +244,8 @@ void KillRumble(GameObject_s *object) {
 
 void HitRumble(GameObject_s *object) {
   if (object != 0 && (object->b1fc & 0x80)) {
-    NewRumble(object->p112c->pad, 0.25f, 0);
-    nupad_s *pad = object->p112c->pad;
+    NewRumble((nupad_s *)object->p112c->bound_pad, 0.25f, 0);
+    nupad_s *pad = (nupad_s *)object->p112c->bound_pad;
     if (pad != 0) {
       NuSoundAddRumble(pad, 1.0f / DEFAULTFPS, 0, 0.0f, 0.0f);
     }
@@ -260,8 +254,8 @@ void HitRumble(GameObject_s *object) {
 
 void TakeHitRumble(GameObject_s *object) {
   if (object != 0 && (object->b1fc & 0x80)) {
-    NewRumble(object->p112c->pad, 0.5f, 0);
-    nupad_s *pad = object->p112c->pad;
+    NewRumble((nupad_s *)object->p112c->bound_pad, 0.5f, 0);
+    nupad_s *pad = (nupad_s *)object->p112c->bound_pad;
     if (pad != 0) {
       NuSoundAddRumble(pad, 1.0f / DEFAULTFPS, 0, 0.0f, 0.0f);
     }
@@ -279,7 +273,7 @@ void ConstantRumble(GameObject_s *object, float strength, float phase) {
   strength = weight * strength;
   if (object != 0) {
     if (object->b1fc & 0x80)
-      NewRumble(object->p112c->pad, strength, 0);
+      NewRumble((nupad_s *)object->p112c->bound_pad, strength, 0);
   } else {
     NewRumbleAllPlayers(strength, 0.0f, 0, 0);
   }
@@ -315,23 +309,10 @@ extern LEVELDATA *NewLData;
 extern i32 (*g_unk00a97bb4)(void *);
 extern i32 MiniCutCam;
 
-struct PlrA {
-  char pad0[0x7c];
-  u32 flags7c;
-};
-struct PlrB {
-  char pad0[0x64];
-  u32 flags64;
-};
-struct PlrView {
-  char pad0[0x12c];
-  PlrB *b;
-  PlrA *a;
-};
 i32 GetMenuID();
 void PauseGame(i32 pad_index);
 
-void FUN_005a3160(i32 pad, PlrView *plr) {
+void FUN_005a3160(i32 pad, WORLDINFO_s *plr) {
   if (Paused != 0)
     return;
   i32 menu = GetMenuID();
@@ -352,19 +333,15 @@ void FUN_005a3160(i32 pad, PlrView *plr) {
     return;
   if (MiniCutCam != 0 && MiniCutCam != 3)
     return;
-  if (plr->a != 0 && (plr->a->flags7c & 2) != 0)
+  if (plr->area != 0 && (*(u32 *)((char *)plr->area + 0x7c) & 2) != 0)
     return;
-  if ((plr->b->flags64 & 0xe0) != 0)
+  if ((plr->current_level->flags & 0xe0) != 0)
     return;
   if (GetMenuID() != -1 || CUTSTOPGAME != 0 || g_unk00acb788 != 0)
     return;
   PauseGame(pad);
 }
 
-struct PadPlayerView {
-  u8 pad0[0x1fc];
-  u8 flags1fc;
-};
 i32 GamePadReadBackend(struct FRAME_PAD *pad, i32 ignored);
 extern i32 g_unk00ab3988;
 extern LEVELDATA_s *CREDITS_LDATA;
@@ -404,7 +381,7 @@ i32 ReadPad(i32 port) {
     mode = 1;
     if (port < g_unk00ab3988 && Player[port] != 0) {
       mode = 2;
-      if ((((PadPlayerView *)Player[port])->flags1fc & 0x80) == 0) {
+      if ((Player[port]->b1fc & 0x80) == 0) {
         mode = 3;
       }
     }
@@ -514,7 +491,7 @@ void DoInput(WORLDINFO_s *world) {
   }
   changed = PlayersDropInOut();
   for (index = 0; index < 2; ++index) {
-    GameObject_s *player = (GameObject_s *)Player[index];
+    GameObject_s *player = Player[index];
     FRAME_PAD *pad = GamePad[index].bound_pad;
     if (CUTSTOPGAME == 0 &&
         (g_unk00ab39d0.current == -1 || g_unk00acb7a4 == 0) &&
@@ -554,7 +531,7 @@ void DoInput(WORLDINFO_s *world) {
     if (input[index] == 0 || input[index] == 1) {
       if (player != 0 && (player->flags1fc & 0x80) &&
           (MiniCutCam == 0 || MiniCutCam == 3)) {
-        FUN_005a3160(index, (PlrView *)world);
+        FUN_005a3160(index, world);
       }
       continue;
     }
@@ -607,20 +584,16 @@ u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad) {
   if ((object->b1fc & 0x80) == 0 || object->sock_position.sock_index == -1) {
     goto camera_relative;
   }
-  if ((((WORLDINFO *)WORLD)
-           ->sock_sys->socks[object->sock_position.sock_index]
-           .flags &
-       0x40) != 0) {
+  if ((WORLD->sock_sys->socks[object->sock_position.sock_index].flags & 0x40) !=
+      0) {
     goto socket_relative;
   }
 
 camera_relative:
-  return pad->input_angle + GameCam->input_yaw;
+  return pad->input_angle + GameCam->yaw;
 
 socket_relative:
-  return ((WORLDINFO *)WORLD)
-             ->sock_sys->socks[object->sock_position.sock_index]
-             .input_yaw +
+  return WORLD->sock_sys->socks[object->sock_position.sock_index].input_yaw +
          object->sock_position.midpoint_rotation.y + pad->input_angle;
 }
 
@@ -648,7 +621,7 @@ i32 FUN_005a39b0(void) {
       pressed_device = 1;
     }
   }
-  if ((GamePad[0].buttons_held & g_unk0095f750) != 0 || pressed_device != 0 ||
+  if ((GamePad->buttons_held & g_unk0095f750) != 0 || pressed_device != 0 ||
       (GamePad[1].buttons_held & g_unk0095f750) != 0) {
     skipped = 1;
   }

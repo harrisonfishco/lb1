@@ -1,8 +1,10 @@
 // gameapi/unk_005f8a40.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -10,6 +12,7 @@
 #include "../nu2api/numath/nuvec_api.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gameobject_unk.h"
 
 u32 g_unk009623b4 = 32;
 TERRSURFACE_s SurfaceTypes[32] = {
@@ -79,28 +82,8 @@ void SurfaceMaskOn(u32 *surface_mask) { *surface_mask = 0x20; }
 
 struct TERRSURFACE_s;
 
-struct Obj005f8fb0 {
-  char pad0[0x84];
-  f32 a;
-  char pad1[0x220 - 0x88];
-  f32 b;
-  char pad2[0x24f - 0x224];
-  char surface;
-};
-
 void FUN_005f8b20(int *p) { *p = 0; }
 
-struct WorldOffsetInner {
-  char pad0[0xe0];
-  f32 off_x;
-  f32 off_z;
-};
-struct WorldOffsetView {
-  char pad0[0x12c];
-  WorldOffsetInner *inner;
-  char pad1[0x5304 - 0x130];
-  i32 enabled;
-};
 struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
@@ -109,7 +92,6 @@ struct Ent005f8b30 {
   u8 flags;
   char pad[0x1b];
 };
-struct ClimbType_s;
 
 void FUN_005f8b30() {
   u32 i;
@@ -267,62 +249,44 @@ void GetSurfaceInfo(GameObject_s *game_object, i32 update_fields,
   }
 }
 
-struct Unk5f8e80View {
-  char pad0[0x60];
-  f32 f60;
-  char pad64[0x6c - 0x64];
-  f32 f6c;
-  char pad70[0x84 - 0x70];
-  f32 f84;
-  char pad88[0x9c - 0x88];
-  f32 f9c;
-  char pada0[0xa8 - 0xa0];
-  f32 fa8;
-  char padac[0x17c - 0xac];
-  f32 f17c;
-  char pad180[0x21c - 0x180];
-  f32 f21c;
-  char pad220[0x1524 - 0x220];
-  f32 f1524;
-};
-
 i32 SetObjOnSurface(GameObject_s *o_, i32 mode) {
-  Unk5f8e80View *o = (Unk5f8e80View *)o_;
+  GameObject_s *o = o_;
   i32 r = 0;
   if (o->f21c != 2000000.0) {
-    char *w = (char *)WorldInfo_CurrentlyActive();
-    if (!(*(u32 *)(*(char **)(w + 0x12c) + 0x64) & 0x40000)) {
+    WORLDINFO_s *w = WorldInfo_CurrentlyActive();
+    if (!(*(u32 *)((char *)w->current_level + 0x64) & 0x40000)) {
       f64 d = (f64)0.1f;
       if (mode == 2) {
-        f32 v = o->f17c - o->f1524 * o->fa8 + d;
-        o->f60 = v;
-        o->f9c = v;
-        o->f84 = v;
+        f32 v = o->collision_min.y - o->bottom1524 * o->scale + d;
+        o->position.y = v;
+        o->v98.y = v;
+        o->collision_position.y = v;
       }
-      if (mode == 0 || !(o->f1524 * o->fa8 + o->f60 > o->f21c + d)) {
+      if (mode == 0 ||
+          !(o->bottom1524 * o->scale + o->position.y > o->f21c + d)) {
         r = 1;
-        f32 v = o->f21c - o->f1524 * o->fa8 + d;
-        o->f60 = v;
-        o->f9c = v;
-        o->f84 = v;
+        f32 v = o->f21c - o->bottom1524 * o->scale + d;
+        o->position.y = v;
+        o->v98.y = v;
+        o->collision_position.y = v;
       }
-      o->f6c = -1.0f;
+      o->velocity.y = -1.0f;
     }
   }
   return r;
 }
 
 i32 WorldApplyOffset(f32 *pos) {
-  WorldOffsetView *w = (WorldOffsetView *)WorldInfo_CurrentlyActive();
-  if (w != 0 && w->enabled != 0) {
-    pos[0] = w->inner->off_x + pos[0];
-    pos[2] = w->inner->off_z + pos[2];
+  WORLDINFO_s *w = WorldInfo_CurrentlyActive();
+  if (w != 0 && w->belt_active != 0) {
+    pos[0] = *(f32 *)((char *)w->current_level + 0xe0) + pos[0];
+    pos[2] = *(f32 *)((char *)w->current_level + 0xe4) + pos[2];
   }
   return 0;
 }
 
-i32 Obj_CheckSurfaceHeight(Obj005f8fb0 *obj) {
-  char s = obj->surface;
+i32 Obj_CheckSurfaceHeight(GameObject_s *obj) {
+  char s = obj->ground_layer;
   if (s != 9) {
     if (s < 0) {
       return 0;
@@ -334,40 +298,20 @@ i32 Obj_CheckSurfaceHeight(Obj005f8fb0 *obj) {
       return 0;
     }
   }
-  if (obj->a <= obj->b) {
+  if (obj->collision_position.y <= obj->water_height) {
     return 1;
   }
   return 0;
 }
 
-struct Unk5f9060View {
-  char pad0[0x60];
-  f32 f60;
-  char pad64[0x220 - 0x64];
-  f32 f220;
-  char pad224[0x24f - 0x224];
-  char f24f;
-};
-
-struct Unk5f9000View {
-  char pad0[0x17c];
-  f32 f17c;
-  char pad180[0x188 - 0x180];
-  f32 f188;
-  char pad18c[0x220 - 0x18c];
-  f32 f220;
-  char pad224[0x24f - 0x224];
-  char f24f;
-};
-
-i32 Unk_005f9000(Unk5f9000View *o) {
+i32 Unk_005f9000(GameObject_s *o) {
   // Flag 8 marks a water-like ground layer (saga-pc twin: IntersectWater).
-  if (o->f24f == 9 || (o->f24f >= 0 && o->f24f < 0x11 &&
-                       (LayerTypes[o->f24f].flags & 8) != 0)) {
-    if (o->f188 < o->f220) {
+  if (o->ground_layer == 9 || (o->ground_layer >= 0 && o->ground_layer < 0x11 &&
+                               (LayerTypes[o->ground_layer].flags & 8) != 0)) {
+    if (o->collision_max.y < o->water_height) {
       return 0;
     }
-    if (o->f17c > o->f220) {
+    if (o->collision_min.y > o->water_height) {
       return 0;
     }
     return 1;
@@ -375,8 +319,8 @@ i32 Unk_005f9000(Unk5f9000View *o) {
   return 0;
 }
 
-i32 FUN_005f9060(Unk5f9060View *o) {
-  if (o->f24f == 6 && o->f60 < o->f220)
+i32 FUN_005f9060(GameObject_s *o) {
+  if (o->ground_layer == 6 && o->position.y < o->water_height)
     return 1;
   return 0;
 }
@@ -551,10 +495,6 @@ void CopyTables_005f9580(u8 **cursor) {
   *cursor += 0x1dc;
 }
 
-struct Fpar005f95d0 {
-  char pad0[0x910];
-  char *word; // 0x910
-};
 struct nufpar_s;
 nufpar_s *NuFParCreateMem(char *name, char *buffer, i32 size);
 int NuFParGetLine(nufpar_s *parser);
@@ -570,105 +510,102 @@ extern "C" double fabs(double);
 i32 FindNameInTable(const char *name);
 i32 FindNameInTable2(const char *name);
 
-void Surfaces_ConfigureOverrides(char *world, char *buffer) {
+void Surfaces_ConfigureOverrides(WORLDINFO_s *world, char *buffer) {
   bool have_tables = g_unk00aca200 != 0;
-  *(char **)(world + 0x5390) = 0;
-  *(char **)(world + 0x5394) = 0;
+  *(char **)((char *)world + 0x5390) = 0;
+  *(char **)((char *)world + 0x5394) = 0;
   if (!have_tables || g_unk00aca204 == 0) {
     return;
   }
-  Fpar005f95d0 *fp = (Fpar005f95d0 *)NuFParCreateMem("terrain", buffer, 0xffff);
+  nufpar_s *fp = NuFParCreateMem("terrain", buffer, 0xffff);
   if (fp == 0) {
     return;
   }
-  for (i32 line = NuFParGetLine((nufpar_s *)fp); line != 0;
-       line = NuFParGetLine((nufpar_s *)fp)) {
-    if (NuFParGetWord((nufpar_s *)fp) == 0) {
+  for (i32 line = NuFParGetLine(fp); line != 0; line = NuFParGetLine(fp)) {
+    if (NuFParGetWord(fp) == 0) {
       continue;
     }
     char *ent = 0;
-    if (NuStrICmp(fp->word, "surface") == 0) {
-      if (NuFParGetWord((nufpar_s *)fp) == 0) {
+    if (NuStrICmp(fp->word_buf, "surface") == 0) {
+      if (NuFParGetWord(fp) == 0) {
         continue;
       }
-      i32 idx = FindNameInTable(fp->word);
+      i32 idx = FindNameInTable(fp->word_buf);
       u8 *tbl = g_unk00aca200;
       if (idx == -1) {
         continue;
       }
-      if (*(char **)(world + 0x5390) == 0) {
-        u32 p = (*(u32 *)(world + 0x104) + 3) & ~3;
-        *(u32 *)(world + 0x104) = p;
-        *(u32 *)(world + 0x5390) = p;
+      if (*(char **)((char *)world + 0x5390) == 0) {
+        u32 p = (world->buffer_ptr.addr + 3) & ~3;
+        world->buffer_ptr.addr = p;
+        *(u32 *)((char *)world + 0x5390) = p;
         NuMemCpy((void *)p, tbl, 0x380);
-        *(i32 *)(world + 0x104) += 0x380;
+        world->buffer_ptr.addr += 0x380;
       }
-      ent = *(char **)(world + 0x5390) + idx * 0x1c;
+      ent = *(char **)((char *)world + 0x5390) + idx * 0x1c;
     } else {
-      if (NuStrICmp(fp->word, "layer") != 0 ||
-          NuFParGetWord((nufpar_s *)fp) == 0) {
+      if (NuStrICmp(fp->word_buf, "layer") != 0 || NuFParGetWord(fp) == 0) {
         continue;
       }
-      i32 idx = FindNameInTable2(fp->word);
+      i32 idx = FindNameInTable2(fp->word_buf);
       u8 *tbl = g_unk00aca204;
       if (idx == -1) {
         continue;
       }
-      if (*(char **)(world + 0x5394) == 0) {
-        u32 p = (*(u32 *)(world + 0x104) + 3) & ~3;
-        *(u32 *)(world + 0x104) = p;
-        *(u32 *)(world + 0x5394) = p;
+      if (*(char **)((char *)world + 0x5394) == 0) {
+        u32 p = (world->buffer_ptr.addr + 3) & ~3;
+        world->buffer_ptr.addr = p;
+        *(u32 *)((char *)world + 0x5394) = p;
         NuMemCpy((void *)p, tbl, 0x1dc);
-        *(i32 *)(world + 0x104) += 0x1dc;
+        world->buffer_ptr.addr += 0x1dc;
       }
-      ent = *(char **)(world + 0x5394) + idx * 0x1c;
+      ent = *(char **)((char *)world + 0x5394) + idx * 0x1c;
     }
     if (ent == 0) {
       continue;
     }
-    for (i32 more = NuFParGetWord((nufpar_s *)fp); more != 0;
-         more = NuFParGetWord((nufpar_s *)fp)) {
-      if (NuStrICmp(fp->word, "turn_on") == 0) {
-        if (NuFParGetWord((nufpar_s *)fp) != 0) {
-          u32 bit = SurfaceBit_FindByName(fp->word);
+    for (i32 more = NuFParGetWord(fp); more != 0; more = NuFParGetWord(fp)) {
+      if (NuStrICmp(fp->word_buf, "turn_on") == 0) {
+        if (NuFParGetWord(fp) != 0) {
+          u32 bit = SurfaceBit_FindByName(fp->word_buf);
           if (bit != 0) {
             *(u32 *)(ent + 0x14) |= bit;
           }
         }
-      } else if (NuStrICmp(fp->word, "turn_off") == 0) {
-        if (NuFParGetWord((nufpar_s *)fp) != 0) {
-          u32 bit = SurfaceBit_FindByName(fp->word);
+      } else if (NuStrICmp(fp->word_buf, "turn_off") == 0) {
+        if (NuFParGetWord(fp) != 0) {
+          u32 bit = SurfaceBit_FindByName(fp->word_buf);
           if (bit != 0) {
             *(u32 *)(ent + 0x14) &= ~bit;
           }
         }
-      } else if (NuStrICmp(fp->word, "friction") == 0) {
-        f32 f = NuFParGetFloat((nufpar_s *)fp);
+      } else if (NuStrICmp(fp->word_buf, "friction") == 0) {
+        f32 f = NuFParGetFloat(fp);
         f32 friction;
         *(i32 *)&friction = *(i32 *)&f & 0x7fffffff;
         *(f32 *)(ent + 0x10) = friction;
-      } else if (NuStrICmp(fp->word, "debris") == 0) {
-        if (NuFParGetWord((nufpar_s *)fp) != 0) {
-          *(i16 *)(ent + 0x18) = FindGameDebris(
-              (APIDEBRISSYS_s *)(*(void **)(world + 0x138)), fp->word);
+      } else if (NuStrICmp(fp->word_buf, "debris") == 0) {
+        if (NuFParGetWord(fp) != 0) {
+          *(i16 *)(ent + 0x18) =
+              FindGameDebris(world->debris_sys, fp->word_buf);
         }
       }
     }
   }
-  NuFParDestroy((nufpar_s *)fp);
+  NuFParDestroy(fp);
 }
 
 extern i32 (*ClimbCheckFn)(char *);
 
-void FUN_005f98d0(char *obj) {
+void FUN_005f98d0(WORLDINFO_s *obj) {
   if (g_unk00aca200 != 0 && g_unk00aca204 != 0) {
     NuMemCpy(SurfaceTypes, g_unk00aca200, 0x380);
-    if (*(char **)(obj + 0x5390) != 0) {
-      NuMemCpy(SurfaceTypes, *(char **)(obj + 0x5390), 0x380);
+    if (*(char **)((char *)obj + 0x5390) != 0) {
+      NuMemCpy(SurfaceTypes, *(char **)((char *)obj + 0x5390), 0x380);
     }
     NuMemCpy(LayerTypes, g_unk00aca204, 0x1dc);
-    if (*(char **)(obj + 0x5394) != 0) {
-      NuMemCpy(LayerTypes, *(char **)(obj + 0x5394), 0x1dc);
+    if (*(char **)((char *)obj + 0x5394) != 0) {
+      NuMemCpy(LayerTypes, *(char **)((char *)obj + 0x5394), 0x1dc);
     }
   }
 }
@@ -684,9 +621,6 @@ static i32 ClimbTypeAllowed(u32 type, void *obj) {
   return 0;
 }
 
-struct Unk005f9e70Entry {
-  f32 v[7];
-};
 struct TERRSURFACE_s;
 extern f32 g_unk00960afc;
 
@@ -698,137 +632,115 @@ extern i32 g_unk00960488;
 extern i32 g_unk009604a0;
 extern i16 g_unk00961ad4;
 extern i16 g_unk009618d0;
-struct Unk4b63e0View;
-void FUN_004b63e0(Unk4b63e0View *p);
+void FUN_004b63e0(GameObject_s *p);
 struct GameObject_s;
 void Player_ClearContext(GameObject_s *obj, i32 mode);
 
-i32 FUN_005f9990(char *obj, i32 flag) {
+i32 FUN_005f9990(GameObject_s *obj, i32 flag) {
   u32 vx, vy, vz;
   if (g_unk009604f8 == -1) {
     return 0;
   }
   if ((VehicleArea != 0 && g_unk00aca588 == 0) ||
-      (*(u32 *)(obj + 0x1414) & 0x2000) != 0 ||
-      (g_unk00960488 != -1 && *(i8 *)(obj + 0x9db) == g_unk00960488) ||
-      (g_unk009604a0 != -1 && *(i8 *)(obj + 0x9db) == g_unk009604a0)) {
+      (obj->flags1414 & 0x2000) != 0 ||
+      (g_unk00960488 != -1 && obj->character_context == g_unk00960488) ||
+      (g_unk009604a0 != -1 && obj->character_context == g_unk009604a0)) {
     return 0;
   }
-  f32 lim =
-      (*(f32 *)(obj + 0x188) - *(f32 *)(obj + 0x17c)) * 0.3330000042915344;
-  f32 base =
-      *(f32 *)(obj + 0x1524) * *(f32 *)(obj + 0xa8) + *(f32 *)(obj + 0x60);
+  f32 lim = (obj->collision_max.y - obj->collision_min.y) * 0.3330000042915344;
+  f32 base = obj->bottom1524 * obj->scale + obj->position.y;
   f32 sum = base + lim;
   i32 ret = 0;
-  if ((flag == 0 || (*(u8 *)(obj + 0x24d) & 2)) &&
-      ClimbTypeAllowed(*(i8 *)(obj + 0x251), obj)) {
-    vx = *(u32 *)(obj + 0x144c);
-    vy = *(u32 *)(obj + 0x1450);
-    vz = *(u32 *)(obj + 0x1454);
+  if ((flag == 0 || ((u8)obj->ground_flags & 2)) &&
+      ClimbTypeAllowed(obj->surface, obj)) {
+    vx = *(u32 *)&obj->surface_normal.x;
+    vy = *(u32 *)&obj->surface_normal.y;
+    vz = *(u32 *)&obj->surface_normal.z;
     ret = 1;
-  } else if (*(i8 *)(obj + 0x15c0) != 0 && sum > *(f32 *)(obj + 0x8ac) &&
-             ClimbTypeAllowed(*(i8 *)(obj + 0x8c0), obj) &&
-             (!((*(u8 *)(obj + 0x24d) & 2) ||
-                (*(f32 *)(obj + 0x21c) != 2000000.0 &&
-                 base - *(f32 *)(obj + 0x21c) < lim)) ||
-              ClimbTypeAllowed(*(i8 *)(obj + 0x251), obj))) {
-    vx = *(u32 *)(obj + 0x8b4);
-    vy = *(u32 *)(obj + 0x8b8);
-    vz = *(u32 *)(obj + 0x8bc);
+  } else if (obj->contact_count != 0 && sum > obj->contact_position.y &&
+             ClimbTypeAllowed(obj->contact_material[0], obj) &&
+             (!(((u8)obj->ground_flags & 2) ||
+                (obj->f21c != 2000000.0 && base - obj->f21c < lim)) ||
+              ClimbTypeAllowed(obj->surface, obj))) {
+    vx = *(u32 *)&obj->contact_normal.x;
+    vy = *(u32 *)&obj->contact_normal.y;
+    vz = *(u32 *)&obj->contact_normal.z;
     ret = 1;
   }
   if (ret) {
-    FUN_004b63e0((Unk4b63e0View *)obj);
-    Player_ClearContext((GameObject_s *)obj, 0);
-    *(u8 *)(obj + 0x9db) = (u8)g_unk009604f8;
+    FUN_004b63e0(obj);
+    Player_ClearContext(obj, 0);
+    obj->character_context = (u8)g_unk009604f8;
     i16 s = g_unk00961ad4;
-    if (s == -1 ||
-        *(i32 *)(*(char **)(*(char **)(obj + 0x50) + 0xc) + s * 4) == 0) {
+    if (s == -1 || *(i32 *)((char *)obj->p50->animations + s * 4) == 0) {
       s = g_unk009618d0;
     }
-    *(u32 *)(obj + 0x94c) = vx;
-    *(f32 *)(obj + 0x998) = 0.25f;
-    *(u32 *)(obj + 0x950) = vy;
-    *(i16 *)(obj + 0x9d0) = s;
-    *(u32 *)(obj + 0x954) = vz;
-    *(u8 *)(obj + 0x131c) = 0;
+    *(u32 *)&obj->carry_basis[0].x = vx;
+    obj->context_duration = 0.25f;
+    *(u32 *)&obj->carry_basis[0].y = vy;
+    obj->context_animation = s;
+    *(u32 *)&obj->carry_basis[0].z = vz;
+    obj->jump_variant_state = 0;
   }
   return ret;
 }
 
 // Per-frame climb/ledge grab update for a player object.
-void FUN_005f9b90(char *obj) {
-  if (g_unk009604f8 == -1 || *(i8 *)(obj + 0x9db) != g_unk009604f8) {
+void FUN_005f9b90(GameObject_s *obj) {
+  if (g_unk009604f8 == -1 || obj->character_context != g_unk009604f8) {
     FUN_005f9990(obj, 1);
     return;
   }
-  if (*(u8 *)(obj + 0x24d) != 0 &&
-      ClimbTypeAllowed(*(i8 *)(obj + 0x251), obj)) {
-    u32 vx = *(u32 *)(obj + 0x144c);
-    u32 vy = *(u32 *)(obj + 0x1450);
-    u32 vz = *(u32 *)(obj + 0x1454);
-    *(u32 *)(obj + 0x94c) = vx;
-    *(f32 *)(obj + 0x998) = 0.25f;
-    *(u32 *)(obj + 0x950) = vy;
-    *(u32 *)(obj + 0x954) = vz;
-  } else if (*(u8 *)(obj + 0x15c0) != 0 &&
-             *(f32 *)(obj + 0x84) > *(f32 *)(obj + 0x8ac) &&
-             ClimbTypeAllowed(*(i8 *)(obj + 0x8c0), obj)) {
-    u32 vx = *(u32 *)(obj + 0x8b4);
-    u32 vy = *(u32 *)(obj + 0x8b8);
-    u32 vz = *(u32 *)(obj + 0x8bc);
-    *(u32 *)(obj + 0x94c) = vx;
-    *(f32 *)(obj + 0x998) = 0.25f;
-    *(u32 *)(obj + 0x950) = vy;
-    *(u32 *)(obj + 0x954) = vz;
-  } else if (*(f32 *)(obj + 0x998) > 0.0f) {
-    f32 t = *(f32 *)(obj + 0x998) - FRAMETIME;
-    *(f32 *)(obj + 0x998) = t;
+  if (obj->ground_flags != 0 && ClimbTypeAllowed(obj->surface, obj)) {
+    u32 vx = *(u32 *)&obj->surface_normal.x;
+    u32 vy = *(u32 *)&obj->surface_normal.y;
+    u32 vz = *(u32 *)&obj->surface_normal.z;
+    *(u32 *)&obj->carry_basis[0].x = vx;
+    obj->context_duration = 0.25f;
+    *(u32 *)&obj->carry_basis[0].y = vy;
+    *(u32 *)&obj->carry_basis[0].z = vz;
+  } else if (obj->contact_count != 0 &&
+             obj->collision_position.y > obj->contact_position.y &&
+             ClimbTypeAllowed(obj->contact_material[0], obj)) {
+    u32 vx = *(u32 *)&obj->contact_normal.x;
+    u32 vy = *(u32 *)&obj->contact_normal.y;
+    u32 vz = *(u32 *)&obj->contact_normal.z;
+    *(u32 *)&obj->carry_basis[0].x = vx;
+    obj->context_duration = 0.25f;
+    *(u32 *)&obj->carry_basis[0].y = vy;
+    *(u32 *)&obj->carry_basis[0].z = vz;
+  } else if (obj->context_duration > 0.0f) {
+    f32 t = obj->context_duration - FRAMETIME;
+    obj->context_duration = t;
     if (t <= 0.0f) {
-      *(i8 *)(obj + 0x9db) = -1;
+      obj->character_context = -1;
     }
   }
-  if (*(u8 *)(obj + 0x24d) != 0) {
-    GameAudio_PlaySfx(0x98, (nuvec_s *)(obj + 0x19c), 0, 0);
+  if (obj->ground_flags != 0) {
+    GameAudio_PlaySfx(0x98, &obj->lower_position, 0, 0);
   }
 }
 
 struct GameObject_s;
 i32 GameObjectNearFloor(GameObject_s *object, f32 height, f32 *distance);
 
-struct Obj005f9ce0 {
-  char pad0[0x5a];
-  u16 ang;
-  char pad1[0x1e0 - 0x5c];
-  f32 f1e0;
-  char pad2[0x24d - 0x1e4];
-  u8 b24d;
-  char pad3[0x94c - 0x24e];
-  f32 vx;
-  char pad4[4];
-  f32 vz;
-  char pad5[0x1440 - 0x958];
-  f32 ox;
-  char pad6[4];
-  f32 oz;
-};
-
-i32 FUN_005f9ce0(Obj005f9ce0 *o, u16 a2, f32 a3, f32 a4, f32 a5) {
-  u16 ang = o->ang;
+i32 FUN_005f9ce0(GameObject_s *o, u16 a2, f32 a3, f32 a4, f32 a5) {
+  u16 ang = o->movement_facing_angle;
   f32 dist;
   nuvec_s v;
-  if (NuFabs(o->vx) > 0.001f || NuFabs(o->vz) > 0.001f) {
-    if (o->b24d != 0) {
+  if (NuFabs(o->external_force.x) > 0.001f ||
+      NuFabs(o->external_force.z) > 0.001f) {
+    if (o->ground_flags != 0) {
       dist = 0.0f;
     } else {
-      GameObjectNearFloor((GameObject_s *)o, 1.0f, &dist);
+      GameObjectNearFloor(o, 1.0f, &dist);
     }
-    if (dist < o->f1e0) {
-      ang = (u16)NuAtan2D(o->vx, o->vz);
+    if (dist < o->height) {
+      ang = (u16)NuAtan2D(o->external_force.x, o->external_force.z);
     }
   }
-  o->ox = NuSinApprox(ang) * a4;
-  o->oz = NuCosApprox(ang) * a4;
+  o->target_velocity.x = NuSinApprox(ang) * a4;
+  o->target_velocity.z = NuCosApprox(ang) * a4;
   if (a3 > 0.0f) {
     dist = a4 * a5;
     v.x = NuSinApprox(a2) * dist;
@@ -836,22 +748,22 @@ i32 FUN_005f9ce0(Obj005f9ce0 *o, u16 a2, f32 a3, f32 a4, f32 a5) {
     NuVecRotateY(&v, &v, -ang);
     v.z = 0.0f;
     NuVecRotateY(&v, &v, ang);
-    o->ox = o->ox + v.x;
-    o->oz = v.z + o->oz;
+    o->target_velocity.x = o->target_velocity.x + v.x;
+    o->target_velocity.z = v.z + o->target_velocity.z;
   }
   return 0;
 }
 
 void FUN_005f9e70(struct GameObject_s *object, f32 *vec) {
-  char *obj = (char *)object;
-  if (*(u8 *)(obj + 0x24d) != 0 && *(u8 *)(obj + 0x251) != 0xff &&
-      (*(u32 *)(obj + 0x1414) & 0x2000) == 0) {
+  GameObject_s *obj = object;
+  if (obj->ground_flags != 0 && (u8)obj->surface != 0xff &&
+      (obj->flags1414 & 0x2000) == 0) {
     f32 s;
     if (VehicleArea == 0 && Cheats_CheckFlags(0x20000000ULL) != 0 &&
-        (*(u32 *)(obj + 0x140c) & 0x80000000) == 0) {
+        (obj->flags140c & 0x80000000) == 0) {
       s = g_unk00960afc;
     } else {
-      s = SurfaceTypes[*(i8 *)(obj + 0x251)].f0;
+      s = SurfaceTypes[obj->surface].f0;
     }
     if (s != 1.0f) {
       vec[0] *= s;
@@ -889,9 +801,9 @@ void InitSurfaceInfo(GameObject_s *game_object) {
     object->surface_normal = v010;
   }
 
-  object->flag_surface6 = FUN_005f9060((Unk5f9060View *)object);
-  object->in_water = Obj_CheckSurfaceHeight((Obj005f8fb0 *)object);
-  object->water_intersects = Unk_005f9000((Unk5f9000View *)object);
+  object->flag_surface6 = FUN_005f9060((GameObject_s *)object);
+  object->in_water = Obj_CheckSurfaceHeight((GameObject_s *)object);
+  object->water_intersects = Unk_005f9000((GameObject_s *)object);
 
   object->water_height = 2000000.0f;
   object->roof_height = 2000000.0f;

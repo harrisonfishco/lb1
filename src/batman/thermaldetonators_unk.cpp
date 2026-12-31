@@ -177,11 +177,6 @@ i32 PartDraw_ThermalDetonator(PART_s *part) {
   return 1;
 }
 
-#define TAT(p, o, T) (*(T *)((char *)(p) + (o)))
-struct TdPad {
-  char pad0[0x28];
-  f32 f28;
-};
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
 extern i32 DAT_00965618;
@@ -195,38 +190,33 @@ i32 Cheat_IsOn(CHEAT_s *cheat);
 extern CHEAT_s g_unk00936f10[71];
 void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *pos, int flag);
 struct EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius);
-void Unk00501a40(struct Unk00501a40Obj *obj, i32 unused);
-struct WorldInfoView {
-  char pad0[0x12c];
-  i32 f12c;
-};
+void Unk00501a40(PART_s *obj, i32 unused);
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 void PartKill_ThermalDetonator(PART_s *obj_, i32 arg) {
-  u8 *obj = (u8 *)obj_;
+  PART_s *obj = obj_;
   if (obj != NULL) {
-    if (*(u8 **)(obj + 0xd4) != NULL) {
-      AlertSurroundingCreatures((GameObject_s *)(*(u8 **)(obj + 0xd4)),
-                                (nuvec_s *)(obj + 0x30), 1);
+    if (obj->owner != NULL) {
+      AlertSurroundingCreatures(obj->owner, &obj->position, 1);
     }
-    u8 *p = *(u8 **)(obj + 0xd4);
+    GameObject_s *p = obj->owner;
     i32 id = 0x227;
-    if (p != NULL && (p[0x1fc] & 0x80) &&
+    if (p != NULL && (p->b1fc & 0x80) &&
         Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERTHERMALDETONATOR])) {
       id = 0x1227;
     }
-    u8 *r = (u8 *)Detonate((nuvec_s *)(obj + 0x30), id, 0.75f);
+    u8 *r = (u8 *)Detonate(&obj->position, id, 0.75f);
     if (r != NULL) {
-      u8 *q = *(u8 **)(obj + 0xd4);
+      GameObject_s *q = obj->owner;
       if (q != NULL) {
-        u8 c = q[0x24c];
+        u8 c = (u8)q->b24c;
         if (c == 0 || c == 1) {
           r[0x33] = c;
         }
       }
     }
-    if (((WorldInfoView *)WORLD)->f12c == g_unk009ca868) {
-      Unk00501a40((struct Unk00501a40Obj *)obj, arg);
+    if (*(i32 *)&WORLD->current_level == g_unk009ca868) {
+      Unk00501a40(obj, arg);
     }
   }
 }
@@ -299,72 +289,71 @@ void FUN_004fa390(GameObject_s *object) {
   i32 charge;
   i32 aim;
   PART_s *part;
-  if (WORLD->lev_objs[0xd0].active == 0) {
+  if (WORLD->lev_objs[208].active == 0) {
     return;
   }
-  locator = TAT(TAT(TAT(object, 0x54, char *), 0x24, char *), 0x219, i8);
+  locator = object->p54->game_character->throw_locator;
   blocked = 0;
-  if (locator != -1 &&
-      TAT(TAT(object, 0x50, char *), 0x14 + locator * 4, i32) != 0) {
-    matrix = *(numtx_s *)((char *)object + 0xb98 + locator * 0x40);
-    NuVecNorm((nuvec_s *)&matrix.m00, (nuvec_s *)&matrix.m00);
+  if (locator != -1 && object->p50->points_of_interest[locator] != 0) {
+    matrix = object->locator_matrices[locator];
+    NuVecNorm((nuvec_s *)&matrix, (nuvec_s *)&matrix);
     NuVecNorm((nuvec_s *)&matrix.m10, (nuvec_s *)&matrix.m10);
     NuVecNorm((nuvec_s *)&matrix.m20, (nuvec_s *)&matrix.m20);
-    origin.x = TAT(object, 0x80, f32);
-    origin.y = (TAT(object, 0x188, f32) - TAT(object, 0x17c, f32)) * 0.75 +
-               TAT(object, 0x17c, f32);
-    origin.z = TAT(object, 0x88, f32);
+    origin.x = object->collision_position.x;
+    origin.y = (object->collision_max.y - object->collision_min.y) * 0.75 +
+               object->collision_min.y;
+    origin.z = object->collision_position.z;
     NuVecSub(&movement, (nuvec_s *)&matrix.m30, &origin);
     if (NewRayCastScaleYMask(&origin, &movement, 0.0f, 1.0f, 0,
                              g_unk009623b4 | 0x1f)) {
       blocked = 1;
     }
   } else {
-    NuMtxSetTranslation(&matrix, (nuvec_s *)((char *)object + 0x80));
+    NuMtxSetTranslation(&matrix, &object->collision_position);
   }
-  if (TAT(object, 0x9db, u8) == 0x2e) {
-    charge = TAT(object, 0x9e1, i8) & 1;
-    aim = ((u32)TAT(object, 0x9e1, i8) >> 1) & 1;
+  if (((u8)object->character_context) == 0x2e) {
+    charge = ((i8)object->b9e1) & 1;
+    aim = ((u32)((i8)object->b9e1) >> 1) & 1;
   } else {
     charge = 1;
     aim = 0;
   }
-  if (!(TAT(object, 0x1fc, u32) & 0x80) && TAT(object, 0x9db, u8) == 0x2e) {
-    if (TAT(object, 0x9a8, char *) != NULL) {
-      MakeThrowVector((nuvec_s *)&velocity, (nuvec_s *)&matrix.m30,
-                      (nuvec_s *)(TAT(object, 0x9a8, char *) + 0x80),
-                      (nuvec_s *)&v000, 2.0f, -5.0f);
+  if (!(object->flags1fc & 0x80) && ((u8)object->character_context) == 0x2e) {
+    if (object->force_target != NULL) {
+      MakeThrowVector(&velocity, (nuvec_s *)&matrix.m30,
+                      &object->force_target->collision_position, &v000, 2.0f,
+                      -5.0f);
       goto done;
-    } else if (TAT(object, 0x9ac, char *) != NULL) {
-      MakeThrowVector((nuvec_s *)&velocity, (nuvec_s *)&matrix.m30,
-                      (nuvec_s *)(TAT(object, 0x9ac, char *) + 0x58),
-                      (nuvec_s *)&v000, 2.0f, -5.0f);
-      target = TAT(object, 0x9ac, void *);
+    } else if (object->blowup_target != NULL) {
+      MakeThrowVector(&velocity, (nuvec_s *)&matrix.m30,
+                      (nuvec_s *)(((char *)object->blowup_target) + 0x58),
+                      &v000, 2.0f, -5.0f);
+      target = ((void *)object->blowup_target);
       goto done;
     }
   }
   velocity.x =
-      2.0 * NuSinApprox(TAT(object, 0x5a, u16)) + TAT(object, 0x68, f32);
+      2.0 * NuSinApprox(object->movement_facing_angle) + object->velocity.x;
   velocity.y = 2.0f;
   velocity.z =
-      2.0 * NuCosApprox(TAT(object, 0x5a, u16)) + TAT(object, 0x70, f32);
+      2.0 * NuCosApprox(object->movement_facing_angle) + object->velocity.z;
   if (blocked) {
-    u16 angle = (u16)NuAtan2D(TAT(object, 0x80, f32) - matrix.m30,
-                              TAT(object, 0x88, f32) - matrix.m32);
+    u16 angle = (u16)NuAtan2D(object->collision_position.x - matrix.m30,
+                              object->collision_position.z - matrix.m32);
     velocity.x = 2.0 * NuSinApprox(angle);
     velocity.z = 2.0 * NuCosApprox(angle);
-    matrix.m30 = TAT(object, 0x80, f32);
-    matrix.m32 = TAT(object, 0x88, f32);
+    matrix.m30 = object->collision_position.x;
+    matrix.m32 = object->collision_position.z;
   }
 done:
   params.matrix = &matrix;
   params.velocity = &velocity;
-  NuSpecialGetRadius(&WORLD->lev_objs[0xd0].special, &centre,
+  NuSpecialGetRadius(&WORLD->lev_objs[208].special, &centre,
                      &params.start_radius);
   params.end_radius = params.start_radius;
   params.start_radius *= 0.75;
   params.gravity = -5.0f;
-  params.special = &WORLD->lev_objs[0xd0].special;
+  params.special = &WORLD->lev_objs[208].special;
   params.flags = 0x292;
   if (aim) {
     params.flags = 0x393;
@@ -384,15 +373,16 @@ done:
   params.collide = PartCollide_3D;
   part = AddPart((AddPartParams *)&params);
   if (part != NULL) {
-    TAT(part, 0x228, u32) = ObjHitObj_Flags(object);
-    TAT(part, 0x216, u8) = 0;
-    TAT(part, 0x1cc, void *) = (void *)PartUpdate_ThermalDetonator;
-    TAT(part, 0x22c, f32) = 2000000.0f;
-    TAT(part, 0x148, u32) &= ~0x38000;
+    part->force_flags = ObjHitObj_Flags(object);
+    part->force_player_mask = 0;
+    (*(void **)((char *)(part) + (0x1cc))) =
+        (void *)PartUpdate_ThermalDetonator;
+    part->reflection_height = 2000000.0f;
+    part->flags148 &= ~0x38000;
   }
-  GameAudio_PlaySfx(0x91, (nuvec_s *)(TAT(object, 0x9bc, char *) + 0x10),
-                    GameAudio_GetPlrSfxBits(object), 0);
-  NewBuzzFrames((nupad_s *)(*TAT(object, 0x112c, void **)), 2, 0);
+  GameAudio_PlaySfx(0x91, (nuvec_s *)(((char *)object->context_object) + 0x10),
+                    GameAudio_GetPlrSfxBits((GameObject_s *)object), 0);
+  NewBuzzFrames((nupad_s *)(*((void **)object->p112c)), 2, 0);
 }
 
 // Throws a spread of thermal detonators (mode 3: -spread..2*spread, mode 1:
@@ -424,67 +414,65 @@ void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
   if (WORLD->lev_objs[idx].active == 0) {
     return;
   }
-  locator = TAT(TAT(TAT(object, 0x54, char *), 0x24, char *), 0x219, i8);
+  locator = object->p54->game_character->throw_locator;
   blocked = 0;
-  if (locator != -1 &&
-      TAT(TAT(object, 0x50, char *), 0x14 + locator * 4, i32) != 0) {
-    matrix = *(numtx_s *)((char *)object + 0xb98 + locator * 0x40);
-    NuVecNorm((nuvec_s *)&matrix.m00, (nuvec_s *)&matrix.m00);
+  if (locator != -1 && object->p50->points_of_interest[locator] != 0) {
+    matrix = object->locator_matrices[locator];
+    NuVecNorm((nuvec_s *)&matrix, (nuvec_s *)&matrix);
     NuVecNorm((nuvec_s *)&matrix.m10, (nuvec_s *)&matrix.m10);
     NuVecNorm((nuvec_s *)&matrix.m20, (nuvec_s *)&matrix.m20);
-    origin.x = TAT(object, 0x80, f32);
-    origin.y = (TAT(object, 0x188, f32) - TAT(object, 0x17c, f32)) * 0.75 +
-               TAT(object, 0x17c, f32);
-    origin.z = TAT(object, 0x88, f32);
+    origin.x = object->collision_position.x;
+    origin.y = (object->collision_max.y - object->collision_min.y) * 0.75 +
+               object->collision_min.y;
+    origin.z = object->collision_position.z;
     NuVecSub(&movement, (nuvec_s *)&matrix.m30, &origin);
     if (NewRayCastScaleYMask(&origin, &movement, 0.0f, 1.0f, 0,
                              g_unk009623b4 | 0x1f)) {
       blocked = 1;
     }
   } else {
-    NuMtxSetTranslation(&matrix, (nuvec_s *)((char *)object + 0x80));
+    NuMtxSetTranslation(&matrix, &object->collision_position);
   }
   for (f32 t = cur; t < hi; t += spread) {
-    if (!(TAT(object, 0x1fc, u32) & 0x80) && TAT(object, 0x9db, u8) == 0x2e) {
-      char *target = TAT(TAT(object, 4, char *), 0xe4, char *);
+    if (!(object->flags1fc & 0x80) && ((u8)object->character_context) == 0x2e) {
+      char *target = (*(char **)((char *)((char *)object->p4) + (0xe4)));
       if (target != NULL) {
         if (t < 0.0f || (t == 0.0f && mode == 1)) {
-          MakeThrowVector((nuvec_s *)&velocity, (nuvec_s *)&matrix.m30,
-                          (nuvec_s *)(target + 0x80), (nuvec_s *)&v000, speed,
-                          -7.5f);
+          MakeThrowVector(&velocity, (nuvec_s *)&matrix.m30,
+                          (nuvec_s *)(target + 0x80), &v000, speed, -7.5f);
         } else if (t == 0.0f) {
-          velocity.z = -(3.0 * NuCosApprox(TAT(object, 0x5a, u16)) +
-                         TAT(object, 0x70, f32));
-          velocity.x = (4.5 * NuSinApprox(TAT(object, 0x5a, u16)) +
-                        TAT(object, 0x68, f32)) *
+          velocity.z = -(3.0 * NuCosApprox(object->movement_facing_angle) +
+                         object->velocity.z);
+          velocity.x = (4.5 * NuSinApprox(object->movement_facing_angle) +
+                        object->velocity.x) *
                        -2.0;
         } else {
-          velocity.z = -(3.0 * NuCosApprox(TAT(object, 0x5a, u16)) +
-                         TAT(object, 0x70, f32));
-          velocity.x = (4.5 * NuSinApprox(TAT(object, 0x5a, u16)) +
-                        TAT(object, 0x68, f32)) *
+          velocity.z = -(3.0 * NuCosApprox(object->movement_facing_angle) +
+                         object->velocity.z);
+          velocity.x = (4.5 * NuSinApprox(object->movement_facing_angle) +
+                        object->velocity.x) *
                        2.0;
         }
       } else {
-        velocity.x = 4.5 * NuSinApprox(TAT(object, 0x5a, u16)) * t +
-                     TAT(object, 0x68, f32) * t;
+        velocity.x = 4.5 * NuSinApprox(object->movement_facing_angle) * t +
+                     object->velocity.x * t;
         velocity.y = 5.4f;
         if (t == 0.0f) {
-          velocity.z = 3.0 * NuCosApprox(TAT(object, 0x5a, u16)) +
-                       TAT(object, 0x70, f32);
+          velocity.z = 3.0 * NuCosApprox(object->movement_facing_angle) +
+                       object->velocity.z;
         } else {
-          velocity.z = -(3.0 * NuCosApprox(TAT(object, 0x5a, u16)) +
-                         TAT(object, 0x70, f32));
+          velocity.z = -(3.0 * NuCosApprox(object->movement_facing_angle) +
+                         object->velocity.z);
         }
       }
     }
     if (blocked) {
-      u16 angle = (u16)NuAtan2D(TAT(object, 0x80, f32) - matrix.m30,
-                                TAT(object, 0x88, f32) - matrix.m32);
+      u16 angle = (u16)NuAtan2D(object->collision_position.x - matrix.m30,
+                                object->collision_position.z - matrix.m32);
       velocity.x = 2.0 * NuSinApprox(angle);
       velocity.z = 2.0 * NuCosApprox(angle);
-      matrix.m30 = TAT(object, 0x80, f32);
-      matrix.m32 = TAT(object, 0x88, f32);
+      matrix.m30 = object->collision_position.x;
+      matrix.m32 = object->collision_position.z;
     }
     params.matrix = &matrix;
     params.velocity = &velocity;
@@ -506,18 +494,20 @@ void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
     params.collide = PartCollide_3D;
     part = AddPart((AddPartParams *)&params);
     if (part != NULL) {
-      TAT(part, 0x228, u32) = ObjHitObj_Flags(object);
-      TAT(part, 0x216, u8) = 0;
-      TAT(part, 0x1cc, void *) = (void *)PartUpdate_ThermalDetonator;
-      TAT(part, 0x22c, f32) = 2000000.0f;
-      TAT(part, 0x148, u32) &= ~0x38000;
+      part->force_flags = ObjHitObj_Flags(object);
+      part->force_player_mask = 0;
+      (*(void **)((char *)(part) + (0x1cc))) =
+          (void *)PartUpdate_ThermalDetonator;
+      part->reflection_height = 2000000.0f;
+      part->flags148 &= ~0x38000;
     }
   }
   if (idx == 0xd0) {
-    GameAudio_PlaySfx(0x91, (nuvec_s *)(TAT(object, 0x9bc, char *) + 0x10),
-                      GameAudio_GetPlrSfxBits(object), 0);
+    GameAudio_PlaySfx(0x91,
+                      (nuvec_s *)(((char *)object->context_object) + 0x10),
+                      GameAudio_GetPlrSfxBits((GameObject_s *)object), 0);
   }
-  NewBuzzFrames((nupad_s *)(*TAT(object, 0x112c, void **)), 2, 0);
+  NewBuzzFrames((nupad_s *)(*((void **)object->p112c)), 2, 0);
 }
 
 void ThermalDetonator_ThrowMom(GameObject_s *object, nuvec_s *velocity) {
@@ -528,34 +518,33 @@ void ThermalDetonator_ThrowMom(GameObject_s *object, nuvec_s *velocity) {
   numtx_s matrix;
   i32 locator;
   PART_s *part;
-  if (WORLD->lev_objs[0xd0].active == 0) {
+  if (WORLD->lev_objs[208].active == 0) {
     return;
   }
-  locator = TAT(TAT(TAT(object, 0x54, char *), 0x24, char *), 0x219, i8);
-  if (locator != -1 &&
-      TAT(TAT(object, 0x50, char *), 0x14 + locator * 4, i32) != 0) {
-    matrix = *(numtx_s *)((char *)object + 0xb98 + locator * 0x40);
-    NuVecNorm((nuvec_s *)&matrix.m00, (nuvec_s *)&matrix.m00);
+  locator = object->p54->game_character->throw_locator;
+  if (locator != -1 && object->p50->points_of_interest[locator] != 0) {
+    matrix = object->locator_matrices[locator];
+    NuVecNorm((nuvec_s *)&matrix, (nuvec_s *)&matrix);
     NuVecNorm((nuvec_s *)&matrix.m10, (nuvec_s *)&matrix.m10);
     NuVecNorm((nuvec_s *)&matrix.m20, (nuvec_s *)&matrix.m20);
-    origin.x = TAT(object, 0x80, f32);
-    origin.y = (TAT(object, 0x188, f32) - TAT(object, 0x17c, f32)) * 0.75 +
-               TAT(object, 0x17c, f32);
-    origin.z = TAT(object, 0x88, f32);
+    origin.x = object->collision_position.x;
+    origin.y = (object->collision_max.y - object->collision_min.y) * 0.75 +
+               object->collision_min.y;
+    origin.z = object->collision_position.z;
     NuVecSub(&movement, (nuvec_s *)&matrix.m30, &origin);
     NewRayCastScaleYMask(&origin, &movement, 0.0f, 1.0f, 0,
                          g_unk009623b4 | 0x1f);
   } else {
-    NuMtxSetTranslation(&matrix, (nuvec_s *)((char *)object + 0x80));
+    NuMtxSetTranslation(&matrix, &object->collision_position);
   }
   params.matrix = &matrix;
   params.velocity = velocity;
-  NuSpecialGetRadius(&WORLD->lev_objs[0xd0].special, &centre,
+  NuSpecialGetRadius(&WORLD->lev_objs[208].special, &centre,
                      &params.start_radius);
   params.end_radius = params.start_radius;
   params.start_radius *= 0.75;
   params.gravity = -5.0f;
-  params.special = &WORLD->lev_objs[0xd0].special;
+  params.special = &WORLD->lev_objs[208].special;
   params.time_step = FRAMETIME;
   params.flags = 0x08000292;
   params.fade_time = 10.0f;
@@ -568,14 +557,15 @@ void ThermalDetonator_ThrowMom(GameObject_s *object, nuvec_s *velocity) {
   params.collide = PartCollide_3D;
   part = AddPart((AddPartParams *)&params);
   if (part != NULL) {
-    TAT(part, 0x228, u32) = ObjHitObj_Flags(object);
-    TAT(part, 0x216, u8) = 0;
-    TAT(part, 0x1cc, void *) = (void *)PartUpdate_ThermalDetonator;
-    TAT(part, 0x22c, f32) = 2000000.0f;
-    TAT(part, 0x148, u32) &= ~0x38000;
+    part->force_flags = ObjHitObj_Flags(object);
+    part->force_player_mask = 0;
+    (*(void **)((char *)(part) + (0x1cc))) =
+        (void *)PartUpdate_ThermalDetonator;
+    part->reflection_height = 2000000.0f;
+    part->flags148 &= ~0x38000;
   }
-  PlaySfx("ThrowDet", (nuvec_s *)((char *)object + 0x80));
-  NewBuzzFrames((nupad_s *)(*TAT(object, 0x112c, void **)), 2, 0);
+  PlaySfx("ThrowDet", &object->collision_position);
+  NewBuzzFrames((nupad_s *)(*((void **)object->p112c)), 2, 0);
 }
 
 struct ANIMPACKET_s;
@@ -593,43 +583,40 @@ i32 SuperWeirdo(GameObject_s *object);
 
 i32 FUN_004fb2d0(GameObject_s *object) {
   i32 result = 0;
-  if (TAT(object, 0x9db, i8) == 0x2e) {
+  if (object->character_context == 0x2e) {
     f32 *frame = 0;
-    if (TAT(TAT(object, 0x50, char *), 0xc, void **)[TAT(object, 0x9d0, i16)] ==
-            0 ||
-        (frame = AnimPlaying((ANIMPACKET_s *)((char *)object + 8),
-                             TAT(object, 0x9d0, i16), 1, 0)) != 0) {
-      TAT(object, 0x98c, f32) -= FRAMETIME;
-      if (TAT(object, 0x98c, f32) <= 0.0f) {
-        TAT(object, 0x9db, i8) = -1;
-        if (!(TAT(object, 0x9e4, u32) & 0x40)) {
-          TAT(object, 0x1310, u32) |= 0x20000;
+    if (object->p50->animations[object->context_animation] == 0 ||
+        (frame = AnimPlaying((ANIMPACKET_s *)&object->anim_time,
+                             object->context_animation, 1, 0)) != 0) {
+      object->context_timer -= FRAMETIME;
+      if (object->context_timer <= 0.0f) {
+        object->character_context = -1;
+        if (!(object->context_variant_flags & 0x40)) {
+          object->flags1310 |= 0x20000;
         }
-      } else if (!(TAT(object, 0x9e4, u32) & 0x40)) {
-        if (TAT(TAT(object, 0x50, char *), 0xc,
-                void **)[TAT(object, 0x9d0, i16)] != 0) {
-          f32 release = AnimListFrame(TAT(object, 0x50, CHARACTERMODEL_s *),
-                                      TAT(object, 0x9d0, i16), 2);
+      } else if (!(object->context_variant_flags & 0x40)) {
+        if (object->p50->animations[object->context_animation] != 0) {
+          f32 release =
+              AnimListFrame(object->p50, object->context_animation, 2);
           if (frame != 0 && *frame > 0.0f && *frame >= release) {
-            TAT(object, 0x1310, u32) |= 0x20000;
+            object->flags1310 |= 0x20000;
           }
-        } else if (TAT(object, 0x98c, f32) < 0.5f) {
-          TAT(object, 0x1310, u32) |= 0x20000;
+        } else if (object->context_timer < 0.5f) {
+          object->flags1310 |= 0x20000;
         }
       }
-      if (TAT(object, 0x1310, u32) & 0x20000) {
-        TAT(object, 0x9e4, u32) |= 0x40;
+      if (object->flags1310 & 0x20000) {
+        object->context_variant_flags |= 0x40;
       }
     }
-  } else if (WORLD->lev_objs[0xd0].active != 0 &&
-             (TAT(object, 0x1fc, u8) & 0x80) &&
-             (TAT(TAT(object, 0x112c, char *), 8, u32) & g_unk0095f730) &&
-             ((TAT(TAT(object, 0x54, char *), 4, u32) & 0x1000000) ||
-              SuperWeirdo(object)) &&
-             (TAT(object, 0x24d, u8) != 0 || TAT(object, 0x131c, u8) == 1)) {
-    i8 context = TAT(object, 0x9db, i8);
+  } else if (WORLD->lev_objs[208].active != 0 && (object->b1fc & 0x80) &&
+             ((*(u32 *)((char *)((char *)object->p112c) + (8))) &
+              g_unk0095f730) &&
+             ((object->p54->model_flags & 0x1000000) || SuperWeirdo(object)) &&
+             (object->ground_flags != 0 || object->jump_variant_state == 1)) {
+    i8 context = object->character_context;
     if (context == -1 || context == 6 || context == 7 ||
-        (TAT((u8 *)CInfo, context * 16 + 8, u64) & 4)) {
+        (CInfo[context].flags & 4)) {
       PART_s *part = FindPart(0, 0, object);
       if (part != 0) {
         if (!(part->flags148 & 2) || part->time_remaining > 1.0f) {
@@ -638,30 +625,27 @@ i32 FUN_004fb2d0(GameObject_s *object) {
         }
       } else {
         {
-          TAT(object, 0x9db, i8) = 0x2e;
-          if (TAT(object, 0x131c, u8) == 1) {
-            TAT(object, 0x9d0, i16) = 0x6f;
-          } else if (TAT(object, 0x130c, u32) & 0x80000) {
-            TAT(object, 0x9d0, i16) = 0x6e;
+          object->character_context = 0x2e;
+          if (object->jump_variant_state == 1) {
+            object->context_animation = 0x6f;
+          } else if (object->flags130c & 0x80000) {
+            object->context_animation = 0x6e;
           } else {
-            TAT(object, 0x9d0, i16) = 0x65;
+            object->context_animation = 0x65;
           }
-          if (TAT(TAT(object, 0x50, char *), 0xc,
-                  void **)[TAT(object, 0x9d0, i16)] == 0) {
-            TAT(object, 0x9d0, i16) = 0x65;
+          if (object->p50->animations[object->context_animation] == 0) {
+            object->context_animation = 0x65;
           }
-          if (AnimPlaying((ANIMPACKET_s *)((char *)object + 8),
-                          TAT(object, 0x9d0, i16), 1, 1) != 0) {
-            ResetAnimPacket((ANIMPACKET_s *)((char *)object + 8), -1);
+          if (AnimPlaying((ANIMPACKET_s *)&object->anim_time,
+                          object->context_animation, 1, 1) != 0) {
+            ResetAnimPacket((ANIMPACKET_s *)&object->anim_time, -1);
           }
-          TAT(object, 0x9e4, u32) &= ~0x40;
-          if (TAT(TAT(object, 0x50, char *), 0xc,
-                  void **)[TAT(object, 0x9d0, i16)] != 0) {
-            TAT(object, 0x98c, f32) =
-                AnimDuration(TAT(object, 0x15b0, i16), TAT(object, 0x9d0, i16),
-                             0.0f, 0.0f, 1);
+          object->context_variant_flags &= ~0x40;
+          if (object->p50->animations[object->context_animation] != 0) {
+            object->context_timer = AnimDuration(
+                object->character_id, object->context_animation, 0.0f, 0.0f, 1);
           } else {
-            TAT(object, 0x98c, f32) = 1.0f;
+            object->context_timer = 1.0f;
           }
         }
       }
@@ -672,39 +656,36 @@ i32 FUN_004fb2d0(GameObject_s *object) {
 
 i32 FUN_004fb660(GameObject_s *object, i32 alt) {
   i32 result = 0;
-  if (TAT(object, 0x9db, i8) == 0x2e) {
+  if (object->character_context == 0x2e) {
     f32 *frame = 0;
-    if (TAT(TAT(object, 0x50, char *), 0xc, void **)[TAT(object, 0x9d0, i16)] ==
-            0 ||
-        (frame = AnimPlaying((ANIMPACKET_s *)((char *)object + 8),
-                             TAT(object, 0x9d0, i16), 1, 0)) != 0) {
-      TAT(object, 0x98c, f32) -= FRAMETIME;
-      if (TAT(object, 0x98c, f32) <= 0.0f) {
-        TAT(object, 0x9db, i8) = -1;
-        if (!(TAT(object, 0x9e4, u32) & 0x40)) {
-          TAT(object, 0x1310, u32) |= 0x20000;
+    if (object->p50->animations[object->context_animation] == 0 ||
+        (frame = AnimPlaying((ANIMPACKET_s *)&object->anim_time,
+                             object->context_animation, 1, 0)) != 0) {
+      object->context_timer -= FRAMETIME;
+      if (object->context_timer <= 0.0f) {
+        object->character_context = -1;
+        if (!(object->context_variant_flags & 0x40)) {
+          object->flags1310 |= 0x20000;
         }
-      } else if (!(TAT(object, 0x9e4, u32) & 0x40)) {
-        if (TAT(TAT(object, 0x50, char *), 0xc,
-                void **)[TAT(object, 0x9d0, i16)] != 0) {
-          f32 release = AnimListFrame(TAT(object, 0x50, CHARACTERMODEL_s *),
-                                      TAT(object, 0x9d0, i16), 2);
+      } else if (!(object->context_variant_flags & 0x40)) {
+        if (object->p50->animations[object->context_animation] != 0) {
+          f32 release =
+              AnimListFrame(object->p50, object->context_animation, 2);
           if (frame != 0 && *frame > 0.0f && *frame >= release) {
-            TAT(object, 0x1310, u32) |= 0x20000;
+            object->flags1310 |= 0x20000;
           }
-        } else if (TAT(object, 0x98c, f32) < 1.5f) {
-          TAT(object, 0x1310, u32) |= 0x20000;
+        } else if (object->context_timer < 1.5f) {
+          object->flags1310 |= 0x20000;
         }
       }
-      if (TAT(object, 0x1310, u32) & 0x20000) {
-        TAT(object, 0x9e4, u32) |= 0x40;
+      if (object->flags1310 & 0x20000) {
+        object->context_variant_flags |= 0x40;
       }
     }
-  } else if (WORLD->lev_objs[0xd0].active != 0 &&
-             (TAT(object, 0x15b0, u16) == id_POLICECHOPPERBOSS ||
-              (TAT(TAT(TAT(object, 0x54, char *), 0x24, char *), 0x144, u8) &
-               2)) &&
-             TAT(object, 0x9db, i8) < 1) {
+  } else if (WORLD->lev_objs[208].active != 0 &&
+             (((u16)object->character_id) == id_POLICECHOPPERBOSS ||
+              (object->p54->game_character->b144 & 2)) &&
+             object->character_context < 1) {
     PART_s *part = FindPart(0, 0, object);
     if (part != 0) {
       if (alt == 0) {
@@ -716,31 +697,30 @@ i32 FUN_004fb660(GameObject_s *object, i32 alt) {
         KillPart(part, 0);
         result = 1;
       }
-    } else if (TAT(TAT(object, 0x112c, char *), 8, u32) & g_unk0095f730) {
+    } else if ((*(u32 *)((char *)((char *)object->p112c) + (8))) &
+               g_unk0095f730) {
       {
-        TAT(object, 0x9db, i8) = 0x2e;
-        if (TAT(object, 0x131c, u8) == 1) {
-          TAT(object, 0x9d0, i16) = 0x6f;
-        } else if (TAT(object, 0x130c, u32) & 0x80000) {
-          TAT(object, 0x9d0, i16) = 0x6e;
+        object->character_context = 0x2e;
+        if (object->jump_variant_state == 1) {
+          object->context_animation = 0x6f;
+        } else if (object->flags130c & 0x80000) {
+          object->context_animation = 0x6e;
         } else {
-          TAT(object, 0x9d0, i16) = 0x65;
+          object->context_animation = 0x65;
         }
-        if (TAT(TAT(object, 0x50, char *), 0xc,
-                void **)[TAT(object, 0x9d0, i16)] == 0) {
-          TAT(object, 0x9d0, i16) = 0x65;
+        if (object->p50->animations[object->context_animation] == 0) {
+          object->context_animation = 0x65;
         }
-        if (AnimPlaying((ANIMPACKET_s *)((char *)object + 8),
-                        TAT(object, 0x9d0, i16), 1, 1) != 0) {
-          ResetAnimPacket((ANIMPACKET_s *)((char *)object + 8), -1);
+        if (AnimPlaying((ANIMPACKET_s *)&object->anim_time,
+                        object->context_animation, 1, 1) != 0) {
+          ResetAnimPacket((ANIMPACKET_s *)&object->anim_time, -1);
         }
-        TAT(object, 0x9e4, u32) &= ~0x40;
-        if (TAT(TAT(object, 0x50, char *), 0xc,
-                void **)[TAT(object, 0x9d0, i16)] != 0) {
-          TAT(object, 0x98c, f32) = AnimDuration(
-              TAT(object, 0x15b0, i16), TAT(object, 0x9d0, i16), 0.0f, 0.0f, 1);
+        object->context_variant_flags &= ~0x40;
+        if (object->p50->animations[object->context_animation] != 0) {
+          object->context_timer = AnimDuration(
+              object->character_id, object->context_animation, 0.0f, 0.0f, 1);
         } else {
-          TAT(object, 0x98c, f32) = 1.0f;
+          object->context_timer = 1.0f;
         }
       }
     }
@@ -758,10 +738,8 @@ GameObject_s *FindNearestTarget(GameObject_s *object, f32 range, i32 arc) {
   f32 range_sq = range * range;
   nuvec_s forward;
   nuvec_s delta;
-  if (TAT(object, 0x112c, TdPad *)->f28 > 0.0f) {
-    NuVecRotateY(
-        &forward, &v001,
-        GamePad_InputAngle(object, (GAMEPAD_s *)TAT(object, 0x112c, void *)));
+  if (*(f32 *)((char *)object->p112c + 0x28) > 0.0f) {
+    NuVecRotateY(&forward, &v001, GamePad_InputAngle(object, object->p112c));
   }
   f32 best_dist = 100000000.0f;
   GameObject_s *best = NULL;
@@ -770,31 +748,30 @@ GameObject_s *FindNearestTarget(GameObject_s *object, f32 range, i32 arc) {
        i++, other = (GameObject_s *)((char *)other + 0x1648)) {
     if (other == object)
       continue;
-    u32 f1fc = TAT(other, 0x1fc, u32);
+    u32 f1fc = other->flags1fc;
     if (!(f1fc & 1) || !(f1fc & 0x1000))
       continue;
-    if (TAT(other, 0x257, u8) != 0)
+    if (other->b257 != 0)
       continue;
-    if (TAT(other, 0x1f8, u8) & 1)
+    if (other->b1f8 & 1)
       continue;
-    signed char slot = TAT(other, 0x9db, signed char);
+    signed char slot = other->character_context;
     if (slot == 0x3b || slot == 0x39 || slot == 0x3c)
       continue;
-    if (TAT(TAT(TAT(other, 0x54, void *), 0x24, void *), 0x13c, u32) & 0x8000)
+    if (other->p54->game_character->flags13c & 0x8000)
       continue;
-    if (TAT((u8 *)CInfo, slot * 16 + 8, u64) & 0x8000)
+    if (CInfo[slot].flags & 0x8000)
       continue;
-    GameObject_s *lock = TAT(object, 0x1158, GameObject_s *);
+    GameObject_s *lock = object->p1158;
     if (lock != 0 && other == lock)
       continue;
-    if (DAT_00965618 == 0 && !(TAT(object, 0x1414, u32) & 0x4000) &&
-        (TAT(other, 0x1414, u32) & 0x4000))
+    if (DAT_00965618 == 0 && !(object->flags1414 & 0x4000) &&
+        (other->flags1414 & 0x4000))
       continue;
-    f32 dist = NuVecDistSqr((nuvec_s *)((char *)other + 0x5c),
-                            (nuvec_s *)((char *)object + 0x5c), &delta);
+    f32 dist = NuVecDistSqr(&other->position, &object->position, &delta);
     if (!(dist < range_sq))
       continue;
-    if (TAT(object, 0x112c, TdPad *)->f28 > 0.0f) {
+    if (*(f32 *)((char *)object->p112c + 0x28) > 0.0f) {
       f32 fz = forward.z;
       f32 fx;
       fx = forward.x;
@@ -802,9 +779,9 @@ GameObject_s *FindNearestTarget(GameObject_s *object, f32 range, i32 arc) {
         continue;
     }
     if (arc != 0) {
-      u16 ang = NuAtan2D(TAT(other, 0x5c, f32) - TAT(object, 0x5c, f32),
-                         TAT(other, 0x64, f32) - TAT(object, 0x64, f32));
-      i32 diff = RotDiff(TAT(object, 0x5a, u16), ang);
+      u16 ang = NuAtan2D(other->position.x - object->position.x,
+                         other->position.z - object->position.z);
+      i32 diff = RotDiff(object->movement_facing_angle, ang);
       if (diff < -arc || diff > arc)
         continue;
     }

@@ -3,6 +3,7 @@
 
 #include "../batman/leveldata_unk.h"
 #include "../batman/pcsettings_unk.h"
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nu2api_types.h"
 #include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/nucore/common.h"
@@ -206,7 +207,7 @@ int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 unused);
 void FadeLoop_SetObj(struct nugscn_s *scene, char *name) {
   FadeLoop_ObjScene = scene;
   if (scene != NULL &&
-      NuSpecialFind((nugscn_s *)scene, &FadeLoop_ObjHSpecial, name, 1) == 0) {
+      NuSpecialFind(scene, &FadeLoop_ObjHSpecial, name, 1) == 0) {
     FadeLoop_ObjScene = NULL;
   }
 }
@@ -249,18 +250,18 @@ extern "C" void CreateFadeMaterials(void) {
   g_unk00a97cec->b0 = 1;
   NuMtlUpdate((numtl_s *)g_unk00a97cec);
 
-  g_unk00a97cf0 = (numtl_s *)((FADEMTL_s *)NuMtlCreate(1));
+  g_unk00a97cf0 = NuMtlCreate(1);
   ((FADEMTL_s *)g_unk00a97cf0)->b14 = 3;
   ((FADEMTL_s *)g_unk00a97cf0)->b8 = 1;
   ((FADEMTL_s *)g_unk00a97cf0)->b10 = 1;
   ((FADEMTL_s *)g_unk00a97cf0)->b4 = 1;
   ((FADEMTL_s *)g_unk00a97cf0)->b16 = 2;
   ((FADEMTL_s *)g_unk00a97cf0)->b18 = 1;
-  ((FADEMTL_s *)g_unk00a97cf0)->opacity = 1.0f;
+  g_unk00a97cf0->opacity = 1.0f;
   ((FADEMTL_s *)g_unk00a97cf0)->b0 = 1;
-  ((FADEMTL_s *)g_unk00a97cf0)->texture_id = 0;
-  ((FADEMTL_s *)g_unk00a97cf0)->sort_priority = 0x7ffe;
-  NuMtlUpdate((numtl_s *)g_unk00a97cf0);
+  g_unk00a97cf0->tex_id = 0;
+  g_unk00a97cf0->sort_priority = 0x7ffe;
+  NuMtlUpdate(g_unk00a97cf0);
 }
 
 void BackDrop_ClearColourTargets(void) {
@@ -360,7 +361,7 @@ void BackDrop_UpdateColours(i32 instant) {
 extern "C" NUGSCN *NuGScnRead(VARIPTR *buf, VARIPTR buf_end, char *path);
 
 void BackDrop_Init(char *path, VARIPTR *buffer, VARIPTR *end) {
-  NUGSCN *scene = (NUGSCN *)backdrop_scene;
+  NUGSCN *scene = backdrop_scene;
   if (scene == NULL) {
     scene = NuGScnRead(buffer, *end, path);
     backdrop_scene = scene;
@@ -369,14 +370,10 @@ void BackDrop_Init(char *path, VARIPTR *buffer, VARIPTR *end) {
   if (scene == NULL) {
     return;
   }
-  NuSpecialFind((nugscn_s *)backdrop_scene, &RenderBackdropSpecials[0], "ball1",
-                1);
-  NuSpecialFind((nugscn_s *)backdrop_scene, &RenderBackdropSpecials[1], "ball2",
-                1);
-  NuSpecialFind((nugscn_s *)backdrop_scene, &RenderBackdropSpecials[2], "ball3",
-                1);
-  NuSpecialFind((nugscn_s *)backdrop_scene, &RenderBackdropSpecials[3], "ball4",
-                1);
+  NuSpecialFind(backdrop_scene, &RenderBackdropSpecials[0], "ball1", 1);
+  NuSpecialFind(backdrop_scene, &RenderBackdropSpecials[1], "ball2", 1);
+  NuSpecialFind(backdrop_scene, &RenderBackdropSpecials[2], "ball3", 1);
+  NuSpecialFind(backdrop_scene, &RenderBackdropSpecials[3], "ball4", 1);
 }
 
 // from saga-pc legoapi/screen.cpp
@@ -419,7 +416,7 @@ void BackDrop_Draw(f32 alpha, i32 flag) {
 // from saga-pc legoapi/screen.cpp
 void BackDrop_Dump(void) {
   if (backdrop_scene != NULL) {
-    NuGScnRemove((nugscn_s *)backdrop_scene);
+    NuGScnRemove(backdrop_scene);
   }
 }
 
@@ -472,22 +469,22 @@ void FUN_00409140(void);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
-void FUN_005a4700(char *obj) {
-  if (*(char **)(obj + 0x53bc) != 0) {
+void FUN_005a4700(WORLDINFO_s *obj) {
+  if (*(char **)((char *)obj + 0x53bc) != 0) {
     f32 saved = GameFog.density;
     GameFog.density = 0.0f;
     FUN_00409140();
     i32 i = 0;
-    if (*(i32 *)(obj + 0x53b8) > 0) {
+    if (*(i32 *)((char *)obj + 0x53b8) > 0) {
       i32 off = 0;
       do {
-        void *m = NuSpecialGetDrawMtx(
-            (nuhspecial_s *)(*(char **)(obj + 0x53bc) + off));
-        NuSpecialDrawAt((nuhspecial_s *)(*(char **)(obj + 0x53bc) + off),
-                        (numtx_s *)m);
+        numtx_s *m = (numtx_s *)NuSpecialGetDrawMtx(
+            (nuhspecial_s *)(*(char **)((char *)obj + 0x53bc) + off));
+        NuSpecialDrawAt(
+            (nuhspecial_s *)(*(char **)((char *)obj + 0x53bc) + off), m);
         i++;
         off += 12;
-      } while (i < *(i32 *)(obj + 0x53b8));
+      } while (i < *(i32 *)((char *)obj + 0x53b8));
     }
     GameFog.density = saved;
     FUN_00409140();
@@ -499,8 +496,7 @@ extern struct nucamera_s *pNuCam;
 void FUN_005a4780(nuhspecial_s *sp) {
   numtx_s mtx;
   nuvec_s scale;
-  scale.x = scale.y = scale.z =
-      (f32)(((f32 *)pNuCam)[0x50 / 4] * (f64)0.1f * 0.5);
+  scale.x = scale.y = scale.z = (f32)(pNuCam->far_clip * (f64)0.1f * 0.5);
   NuMtxSetScale(&mtx, &scale);
   f32 *c = (f32 *)pNuCam;
   mtx.m30 = c[0x30 / 4];
@@ -538,10 +534,6 @@ struct FogSet_unk {
   f32 f40;
   f32 f44;
 };
-struct FogWorld_unk {
-  u8 pad0[0x2af4];
-  char *rtl_set; // 0x2af4
-};
 struct RtlLightView;
 RtlLightView *rtlFindNearestLight(char *base, NUVEC *pos);
 struct CutStopInfo_unk;
@@ -550,15 +542,15 @@ extern i32 CUTSTOPGAME;
 extern struct nucamera_s *pNuCam;
 
 // from saga-pc legoapi/screen.cpp
-void GameFog_Update(FogWorld_unk *world) {
+void GameFog_Update(WORLDINFO_s *world) {
   FogSet_unk *previous = (FogSet_unk *)GameFogSet;
   FogSet_unk *fog;
   f32 blend;
   if (world->rtl_set != NULL &&
       !(CUTSTOPGAME != 0 && (CUTINFO_s *)g_unk00acb71c != NULL &&
         (((CUTINFO_s *)g_unk00acb71c)->flags & 4) != 0)) {
-    fog = (FogSet_unk *)rtlFindNearestLight(world->rtl_set,
-                                            (NUVEC *)((char *)pNuCam + 0x30));
+    fog = (FogSet_unk *)rtlFindNearestLight((char *)world->rtl_set,
+                                            (NUVEC *)&pNuCam->mtx.m30);
   } else {
     fog = NULL;
   }
@@ -709,13 +701,6 @@ struct WorldArea_unk {
   u8 flags; // 0x7c
   u8 pad7d[0xbc - 0x7d];
 };
-struct WorldLevel_unk {
-  u8 pad0[0x124];
-  i32 area_index; // 0x124
-  u8 pad128[4];
-  LEVELDATA_s *current_level; // 0x12c
-  WorldArea_unk *area;        // 0x130
-};
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 extern LEVELDATA_s *TITLES_LDATA; // TITLES_LDATA
@@ -726,19 +711,18 @@ extern LEVELDATA_s *CREDITS_LDATA;
 void GameDisplaySettings(LEVEL_DISPLAY_unk *display, i32 *colours) {
   CUTINFO_s *cut = (CUTINFO_s *)g_unk00acb71c;
   if (cut != NULL && cut->near_clip != 0.0f)
-    ((f32 *)pNuCam)[0x4c / 4] = cut->near_clip;
+    pNuCam->near_clip = cut->near_clip;
   else
-    ((f32 *)pNuCam)[0x4c / 4] = display->near_clip;
+    pNuCam->near_clip = display->near_clip;
   cut = (CUTINFO_s *)g_unk00acb71c;
   if (cut != NULL && cut->far_clip != 0)
-    ((f32 *)pNuCam)[0x50 / 4] = (f32)cut->far_clip;
+    pNuCam->far_clip = (f32)cut->far_clip;
   else
-    ((f32 *)pNuCam)[0x50 / 4] = (f32)display->far_clip;
-  if ((i32)((WorldLevel_unk *)WORLD)->current_level != (int)TITLES_LDATA &&
-      (((WorldLevel_unk *)WORLD)->current_level->flags & 0x400) == 0 &&
-      ((WorldLevel_unk *)WORLD)->current_level != STATUS_LDATA &&
-      ((WorldLevel_unk *)WORLD)->current_level != CREDITS_LDATA &&
-      !(MainRenderTime < 1.0f)) {
+    pNuCam->far_clip = (f32)display->far_clip;
+  if ((i32)WORLD->current_level != (int)TITLES_LDATA &&
+      (WORLD->current_level->flags & 0x400) == 0 &&
+      WORLD->current_level != STATUS_LDATA &&
+      WORLD->current_level != CREDITS_LDATA && !(MainRenderTime < 1.0f)) {
     colours[0] =
         (((0xffff8000 | display->bg_blue_top) << 8 | display->bg_green_top)
          << 8) |
@@ -781,7 +765,6 @@ extern f32 cutscenecam_focalLength;
 f32 NuCameraFocalLenToFOV(f32 focal_length);
 void SetUnk0099efec(f32 a, f32 b);
 
-#define CAMF(o) (((f32 *)pNuCam)[(o) / 4])
 // from saga-pc legoapi/screen.cpp (WidescreenCode)
 void FUN_005a5020(i32 widescreen) {
   if (widescreen != 0) {
@@ -805,14 +788,14 @@ void FUN_005a5020(i32 widescreen) {
       break;
     }
     aspect = 1.0f / ratio;
-    CAMF(0x48) = aspect;
+    pNuCam->aspect = aspect;
     if (!CutSceneCameraCTRL) {
-      CAMF(0x40) = (f32)((aspect + 0.75) * 0.5);
+      pNuCam->fov = (f32)((aspect + 0.75) * 0.5);
     } else if (cutscenecam_focalLength == 0.0f) {
-      CAMF(0x40) = aspect;
+      pNuCam->fov = aspect;
     } else {
-      CAMF(0x40) = (f32)(NuCameraFocalLenToFOV(cutscenecam_focalLength) *
-                         (aspect / 0.75));
+      pNuCam->fov = (f32)(NuCameraFocalLenToFOV(cutscenecam_focalLength) *
+                          (aspect / 0.75));
     }
     ratio = 1.3333334f;
     switch (g_PCSettings.widescreen) {
@@ -835,18 +818,17 @@ void FUN_005a5020(i32 widescreen) {
     SetUnk0099efec((f32)((f64)1.3333334f / ratio), 1.0f);
   } else {
     f32 a;
-    CAMF(0x48) = a = 0.75f;
+    pNuCam->aspect = a = 0.75f;
     if (!CutSceneCameraCTRL) {
-      CAMF(0x40) = a;
+      pNuCam->fov = a;
     } else if (cutscenecam_focalLength <= 0.0f) {
-      CAMF(0x40) = a;
+      pNuCam->fov = a;
     } else {
-      CAMF(0x40) = NuCameraFocalLenToFOV(cutscenecam_focalLength);
+      pNuCam->fov = NuCameraFocalLenToFOV(cutscenecam_focalLength);
     }
     SetUnk0099efec(1.0f, 1.0f);
   }
 }
-#undef CAMF
 
 // from saga-pc legoapi/screen.cpp
 void KeepPointOnScreen(NUVEC *position, NUVEC *velocity) {
@@ -899,31 +881,24 @@ extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 extern numtl_s *NuMtlCreate3D(i32 count);
 
 extern "C" i32 FUN_0073c990(f32 v);
-struct Unk5a5330World {
-  char pad0[0x12c];
-  int f12c;
-  char pad130[0x2af0 - 0x130];
-  cutsys_s *ref;
-};
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 
 void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
-void FUN_0061ce10(void *p);
+void FUN_0061ce10(CUTINFO_s *p);
 
 void FUN_005a5330(i32 widescreen) {
   f32 border_scale;
   i32 height;
-  if (((Unk5a5330World *)WORLD)->f12c == (int)TITLES_LDATA ||
+  if (*(int *)&WORLD->current_level == (int)TITLES_LDATA ||
       !(g_unk00a97d4c > 0.0f)) {
     return;
   }
   NuRndrBeginScene(1);
   if (((CUTINFO_s *)g_unk00acb71c != NULL &&
        (((CUTINFO_s *)g_unk00acb71c)->flags & 0x4000) != 0) ||
-      (((Unk5a5330World *)WORLD)->ref != NULL &&
-       ((Unk5a5330World *)WORLD)->ref->count == 1 &&
-       ((*((Unk5a5330World *)WORLD)->ref->records)->flags & 0x4000) != 0)) {
+      (WORLD->cutscene_sys != NULL && WORLD->cutscene_sys->count == 1 &&
+       ((*WORLD->cutscene_sys->records)->flags & 0x4000) != 0)) {
     border_scale = 0.21631205f;
   } else {
     border_scale = 0.125f;
@@ -960,7 +935,7 @@ void FUN_005a5470(i32 a, i32 b) {
   material->shader.diffuse_colours[0] = 0xffffffff;
   material->shader.texture_unit_count = 1;
   material->shader.vertex_format = vertex_format;
-  NuMtlUpdate((numtl_s *)material);
+  NuMtlUpdate(material);
   NuMtlSetCurrentRenderPlane(plane);
   g_unk00a97d34 = 0;
 }
@@ -1149,11 +1124,10 @@ void NuCameraSet(i32 a);
 
 extern struct nucamera_s *pNuCam;
 
-struct FadeMtlOpaque;
 void NuRndrGradRect2di(i32 x, i32 y, i32 w, i32 h, u32 *colours, void *mtl);
 
-struct USEFULMTL_s;
-extern USEFULMTL_s *SolidMtl;
+struct SHADOWMTL_s;
+extern SHADOWMTL_s *SolidMtl;
 extern i32 Paused;   // Paused
 extern i32 GAMEDEMO; // GAMEDEMO
 extern i32 g_unk00ab39e0;
@@ -1202,21 +1176,17 @@ extern "C" void HandleStillRender(void) {
              LastLData == STATUS_LDATA) {
     g_unk00a97d34 = 1;
   } else if (NewLData != NULL && NewLData == STATUS_LDATA &&
-             ((WorldLevel_unk *)WORLD)->area_index != -1 &&
-             (((WorldLevel_unk *)WORLD)
-                  ->area[((WorldLevel_unk *)WORLD)->area_index]
-                  .flags &
-              2) != 0) {
+             WORLD->area_index != -1 &&
+             (((WorldArea_unk *)WORLD->area)[WORLD->area_index].flags & 2) !=
+                 0) {
     g_unk00a97d34 = 1;
   } else if (NewLData != NULL && ((NewLData == STATUS_LDATA && GAMEDEMO != 0) ||
                                   NewLData == CREDITS_LDATA)) {
     g_unk00a97d34 = 1;
   } else if (NewLData != NULL && (NewLData->flags & 0x1000000) != 0 &&
-             ((WorldLevel_unk *)WORLD)->area_index != -1 &&
-             (((WorldLevel_unk *)WORLD)
-                  ->area[((WorldLevel_unk *)WORLD)->area_index]
-                  .flags &
-              2) != 0) {
+             WORLD->area_index != -1 &&
+             (((WorldArea_unk *)WORLD->area)[WORLD->area_index].flags & 2) !=
+                 0) {
     g_unk00a97d34 = 1;
   } else if (MainRenderTime > 0.0f && MainRenderTime < 1.0f) {
     g_unk00a97d34 = 1;
@@ -1391,7 +1361,7 @@ void FinishLoop(i32 frames) {
   if (FadeSys.current != -1) {
     do {
       NuFrameBegin();
-      ((FadeSystem *)(u8 *)&FadeSys)->Draw();
+      (&FadeSys)->Draw();
       FRAMETIME = NuFrameEnd();
     } while (--frames > 0);
     return;

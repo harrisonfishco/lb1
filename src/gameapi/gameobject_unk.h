@@ -1003,9 +1003,12 @@ struct PART_s {
   u32 flags10c;     // 0x10c, KillPart: 0x20000 = owns debris
   i32 pickup_data;  // 0x110
   i32 pickup_flags; // 0x114
-  u8 pad118[0x13e - 0x118];
+  u8 pad118[0x134 - 0x118];
+  i32 spin_rate; // 0x134
+  u8 pad138[0x13c - 0x138];
+  u16 rotation_x; // 0x13c
   u16 rotation_y; // 0x13e
-  u16 heading;    // 0x140
+  u16 rotation_z; // 0x140
   i16 type;       // 0x142
   u8 pad144[0x148 - 0x144];
   union {
@@ -1013,10 +1016,7 @@ struct PART_s {
     u8 b148;      // 0x148 low byte
   };
   struct nuhspecial_s *source_special; // 0x14c
-  struct {
-    void *scene; // 0x150
-    u32 pad[2];
-  } special; // 0x150
+  nuhspecial_s special;                // 0x150
   u8 pad15c[0x1b4 - 0x15c];
   void *move_callback;                                    // 0x1b4
   void (*deflect_callback)(struct PART_s *part);          // 0x1b8
@@ -1043,7 +1043,11 @@ struct PART_s {
   f32 item_lifetime;                    // 0x21c
   struct GIZMOBLOWUP_s *carried_blowup; // 0x220, dropped by a grabber
   u8 pad224[0x228 - 0x224];
-  i32 force_flags; // 0x228
+  union {
+    i32 force_flags; // 0x228
+    struct GIZMOBLOWUP_s
+        *thrown_blowup; // 0x228, what a super carry throws (FUN_00643ec0)
+  };
   union {
     f32 reflection_height; // 0x22c
     f32 f22c;              // 0x22c, PartImpact_Brick counts up to a limit

@@ -186,27 +186,17 @@ GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
                              i32 alive_only, i32 vehicle_only,
                              i32 non_level_only);
 
-struct UnkMissionEntry {
-  char pad[0x10];
-  u16 time;
-  char pad2[6];
-};
-struct UnkMissionSysView {
-  UnkMissionEntry *missions;
-  char pad[0x18];
-  u8 count;
-};
 struct UnkMissionSave {
   f32 best_times[20];
   u8 completed[1];
 };
 
-i32 Missions_NumCompleted(UnkMissionSysView *system, UnkMissionSave *save,
+i32 Missions_NumCompleted(MISSIONSYS_s *system, UnkMissionSave *save,
                           i32 complete) {
   i32 total = 0;
   i32 index;
   if (system == 0) {
-    system = (UnkMissionSysView *)MissionSys;
+    system = MissionSys;
   }
   if (system != 0) {
     for (index = 0; index < system->count; ++index) {

@@ -1,6 +1,7 @@
 // gameapi/unk_00659930.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -45,30 +46,8 @@ struct Unk0065a0a0Entry {
 };
 struct Unk65a100Entry;
 
-struct Unk0065a0a0Obj {
-  char pad0[0x5c];
-  f32 f5c;
-  f32 pad60;
-  f32 f64;
-  char pad68[0x24c - 0x68];
-  char kind;
-  char pad24d[0x1440 - 0x24d];
-  f32 o1440;
-  f32 pad1444;
-  f32 o1448;
-};
-
 extern double g_unk00851078;
 
-struct Unk00659cc0Sys;
-struct Unk00659cc0World {
-  char pad0[0x2b0c];
-  Unk00659cc0Sys *gizmoSys;
-};
-struct Unk00659cc0Data {
-  char pad0[0xc4];
-  char f_c4;
-};
 extern i32 obstacle_gizmotype_id;
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
@@ -81,16 +60,8 @@ struct Unk659c10Inner {
   char pad0[0x84];
   u32 flags;
 };
-struct Unk659c10Obj {
-  char pad0[0x5a];
-  i16 f5a;
-  char pad5c[0x9bc - 0x5c];
-  Unk659c10Inner *f9bc;
-  char pad9c0[0x9db - 0x9c0];
-  char b9db;
-};
 extern i32 g_unk009604b4;
-i32 FUN_00659a20(Unk659c10Obj *obj, i32 *out_angle, i32 *out_type,
+i32 FUN_00659a20(GameObject_s *obj, i32 *out_angle, i32 *out_type,
                  i32 *out_diff, i32 force);
 
 struct Unk659a20Climb {
@@ -101,7 +72,6 @@ extern i32 g_unk009604bc;
 extern i32 g_unk009604b8;
 extern i16 g_unk00961928;
 extern i16 g_unk0096192c;
-struct ClimbType_s;
 extern struct TERRSURFACE_s SurfaceTypes[32];
 i32 ClimbType_Allowed(void *obj, u32 type);
 struct GameObject_s;
@@ -109,9 +79,9 @@ struct GAMEPAD_s;
 u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 i32 RotDiff(u16 current, u16 target);
 
-i32 FUN_00659a20(Unk659c10Obj *o, i32 *out_angle, i32 *out_type, i32 *out_diff,
+i32 FUN_00659a20(GameObject_s *o, i32 *out_angle, i32 *out_type, i32 *out_diff,
                  i32 force) {
-  GameObject_s *obj = (GameObject_s *)o;
+  GameObject_s *obj = o;
   i32 pushing_obstacle;
   i32 difference;
   u16 input_angle;
@@ -132,10 +102,8 @@ i32 FUN_00659a20(Unk659c10Obj *o, i32 *out_angle, i32 *out_type, i32 *out_diff,
         (((Unk659a20Climb *)ClimbTypes)[obj->contact_material[0]].flags &
          0x800000)) &&
       NuFabs(obj->contact_normal.y) < NuSinApprox(0x78e3)) {
-    input_angle =
-        pushing_obstacle
-            ? obj->movement_facing_angle
-            : GamePad_InputAngle((GameObject_s *)obj, (GAMEPAD_s *)obj->p112c);
+    input_angle = pushing_obstacle ? obj->movement_facing_angle
+                                   : GamePad_InputAngle(obj, obj->p112c);
     angle = NuAtan2D(obj->contact_normal.x, obj->contact_normal.z);
     difference = RotDiff(input_angle, angle);
     if (out_diff != NULL) {
@@ -160,12 +128,13 @@ i32 FUN_00659a20(Unk659c10Obj *o, i32 *out_angle, i32 *out_type, i32 *out_diff,
   return 0;
 }
 
-void FUN_00659c10(Unk659c10Obj *obj) {
+void FUN_00659c10(GameObject_s *obj) {
   i32 base;
   if (FUN_00659a20(obj, &base, 0, 0, 0)) {
     i32 v = 0;
-    if (obj->f9bc && g_unk009604b4 != -1 && obj->b9db == g_unk009604b4) {
-      u32 fl = obj->f9bc->flags;
+    if (obj->context_object && g_unk009604b4 != -1 &&
+        obj->character_context == g_unk009604b4) {
+      u32 fl = ((Unk659c10Inner *)obj->context_object)->flags;
       if (fl & 0x40) {
         v = g_unk009675c4;
         if (fl & 1) {
@@ -173,7 +142,7 @@ void FUN_00659c10(Unk659c10Obj *obj) {
         }
       }
     }
-    obj->f5a = base + ((v + 180) << 16) / 360;
+    obj->movement_facing_angle = base + ((v + 180) << 16) / 360;
   }
 }
 
@@ -185,18 +154,17 @@ static void FUN_00659c90(GameObject_s *obj) {
   obj->character_context = (i8)0xff;
 }
 
-i32 FUN_00659cc0(void *a, Unk00659cc0Data *data, void **out) {
+i32 FUN_00659cc0(void *a, GIZOBSTACLE_s *data, void **out) {
   void **dst = out;
   if (dst == 0) {
     dst = (void **)&out;
   }
   if (g_unk00ad1d58 == 0 || (*dst = g_unk00ad1d58(a, data)) != 0) {
     if (GizmoGetOutput(
-            (GIZMOSYS_s *)((Unk00659cc0World *)WORLD)->gizmoSys,
-            GizmoFindByData((GIZMOSYS_s *)((Unk00659cc0World *)WORLD)->gizmoSys,
-                            obstacle_gizmotype_id, data),
-            0, 1) == 0 ||
-        data->f_c4 != 0) {
+            WORLD->gizmo_sys,
+            GizmoFindByData(WORLD->gizmo_sys, obstacle_gizmotype_id, data), 0,
+            1) == 0 ||
+        data->bc4 != 0) {
       return 1;
     }
   }
@@ -222,7 +190,7 @@ i32 FUN_00659d40(GameObject_s *obj, u16 input) {
     if (a > lim) {
       if (g_unk0096192c != -1 && obj->p50->animations[g_unk0096192c] != 0) {
         obj->context_animation = g_unk0096192c;
-        speed = AnimSpeedZ((CHARACTERMODEL_s *)obj->p50, g_unk0096192c);
+        speed = AnimSpeedZ(obj->p50, g_unk0096192c);
       } else {
         speed = 0.5f;
       }
@@ -230,7 +198,7 @@ i32 FUN_00659d40(GameObject_s *obj, u16 input) {
     } else if (a < -lim) {
       if (g_unk00961928 != -1 && obj->p50->animations[g_unk00961928] != 0) {
         obj->context_animation = g_unk00961928;
-        speed = -AnimSpeedZ((CHARACTERMODEL_s *)obj->p50, g_unk00961928);
+        speed = -AnimSpeedZ(obj->p50, g_unk00961928);
       } else {
         speed = (-0.5f);
       }
@@ -266,21 +234,9 @@ i32 FUN_00659d40(GameObject_s *obj, u16 input) {
   return 0;
 }
 
-struct Unk659fb0Info {
-  char pad0[8];
-  u64 flags;
-};
 struct Unk659fb0Inner {
   char pad0[0xaa];
   u8 faa;
-};
-struct Unk659fb0Obj {
-  char pad0[0x9bc];
-  Unk659fb0Inner *f9bc;
-  char pad9c0[0x9db - 0x9c0];
-  i8 b9db;
-  char pad9dc[0x1250 - 0x9dc];
-  f32 f1250;
 };
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
@@ -289,46 +245,35 @@ void GameCam_Blend(struct GAMECAMERA_s *camera, f32 duration, f32 curve,
                    i32 mode);
 
 void FUN_00659fb0(GameObject_s *object) {
-  Unk659fb0Obj *obj = (Unk659fb0Obj *)object;
-  i32 id = obj->b9db;
-  if (((Unk659fb0Info *)CInfo)[id].flags & 0x2000) {
+  GameObject_s *obj = object;
+  i32 id = obj->character_context;
+  if (CInfo[id].flags & 0x2000) {
     if (g_unk009604bc != -1 && id == g_unk009604bc) {
       GameCam_Blend(0, 0.5f, 0.0f, 1);
     } else if (g_unk009604b4 != -1 && id == g_unk009604b4) {
-      if (obj->f9bc && (obj->f9bc->faa & 0x80)) {
+      if (obj->context_object &&
+          (((Unk659fb0Inner *)obj->context_object)->faa & 0x80)) {
         GameCam_Blend(0, 1.0f, 0.0f, 1);
       }
     } else if (g_unk009604a4 != -1 && id == g_unk009604a4) {
-      FUN_00659c90((GameObject_s *)obj);
+      FUN_00659c90(obj);
     }
     obj->f1250 = 0.0f;
-    obj->b9db = -1;
+    obj->character_context = -1;
   }
 }
 
-int FUN_0065a0a0(Unk0065a0a0Obj *obj) {
-  char k = obj->kind;
+int FUN_0065a0a0(GameObject_s *obj) {
+  char k = obj->b24c;
   if (k == 0 || k == 1) {
-    Unk0065a0a0Entry *e = &((Unk0065a0a0Entry *)g_unk65a100_entries)[k];
+    Unk0065a0a0Entry *e = (Unk0065a0a0Entry *)&g_unk65a100_entries[k].timer;
     if (e->a > 0.0f) {
-      obj->o1440 = (e->b - obj->f5c) * 5.0;
-      obj->o1448 = (e->d - obj->f64) * 5.0;
+      obj->target_velocity.x = (e->b - obj->position.x) * 5.0;
+      obj->target_velocity.z = (e->d - obj->position.z) * 5.0;
     }
   }
   return 0;
 }
-struct Unk65a100Input {
-  char pad0[8];
-  u32 f8;
-};
-struct Unk65a100Obstacle {
-  char pad0[0x94];
-  u32 f94;
-};
-struct Unk65a100World {
-  char pad0[0x47b4];
-  void *obstacles;
-};
 
 extern i32 g_unk009604b8;
 extern i32 g_unk009604bc;
@@ -357,7 +302,7 @@ struct GIZOBSTACLE_s *GizObstacle_FindNearest(struct GIZOBSTACLESYS_s *sys,
 i32 ObjLandReady(GameObject_s *obj);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
-i32 FUN_0065a100(GameObject_s *obj, Unk65a100Input *input) {
+i32 FUN_0065a100(GameObject_s *obj, GAMEPAD_s *input) {
   if (g_unk009604b8 == -1) {
     return 0;
   }
@@ -374,16 +319,15 @@ i32 FUN_0065a100(GameObject_s *obj, Unk65a100Input *input) {
     }
   } else if ((obj->flags1fc & 0x80) == 0 ||
              (obj->p54->game_character->flags13c & 0x800000) == 0 ||
-             ObjLandReady((GameObject_s *)obj) == 0 ||
-             (((Unk659fb0Info *)CInfo)[obj->character_context].flags &
-              0x2000)) {
+             ObjLandReady(obj) == 0 ||
+             (CInfo[obj->character_context].flags & 0x2000)) {
     e->timer = 0.0f;
   } else {
     if (e->timer > 0.0f) {
       e->timer = e->timer - FRAMETIME;
     }
     if (obj->ground_flags != 0 && e->timer > 0.0f &&
-        (input->f8 & g_unk0095f730)) {
+        (input->buttons_pressed & g_unk0095f730)) {
       obj->character_context = (i8)g_unk009604b8;
       obj->context_animation = g_unk009618ac;
       obj->context_timer = 0.0f;
@@ -409,16 +353,12 @@ i32 FUN_0065a100(GameObject_s *obj, Unk65a100Input *input) {
           void *prev = e->timer > 0.0f ? e->obstacle : 0;
           f32 dist;
           NuVecAdd(&e->pos, &a, &b);
-          if (!(void *)GizSpinner_Find(
-                  (WORLDINFO_s *)(((Unk00659cc0World *)WORLD)), &e->pos, 1)) {
-            Unk65a100Obstacle *ob =
-                (Unk65a100Obstacle *)GizObstacle_FindNearest(
-                    (struct GIZOBSTACLESYS_s *)(((Unk65a100World *)WORLD)
-                                                    ->obstacles),
-                    &e->pos, (GameObject_s *)obj, &dist, 7);
+          if (!(void *)GizSpinner_Find(WORLD, &e->pos, 1)) {
+            GIZOBSTACLE_s *ob = GizObstacle_FindNearest(WORLD->giz_obstacle_sys,
+                                                        &e->pos, obj, &dist, 7);
             e->obstacle = ob;
-            if (ob && (ob->f94 & g_unk00ab06d4) &&
-                FUN_00659cc0(obj, (Unk00659cc0Data *)ob, 0) && dist < 5.0625f) {
+            if (ob && ((u32)ob->i94 & g_unk00ab06d4) &&
+                FUN_00659cc0(obj, ob, 0) && dist < 5.0625f) {
               e->timer = 0.4f;
               if (e->obstacle == prev) {
                 e->timer = 0.3f;
@@ -470,47 +410,12 @@ i32 FUN_0065a100(GameObject_s *obj, Unk65a100Input *input) {
   return 0;
 }
 
-struct PushPad {
-  struct nupad_s *pad; // 0x00
-  u32 buttons_held;    // 0x04
-  u32 buttons_pressed; // 0x08
-  char padc[0x28 - 0xc];
-  f32 input_magnitude; // 0x28
-};
-struct PushCharacter {
-  char pad0[0xac];
-  f32 walk_speed; // 0xac
-  f32 run_speed;  // 0xb0
-  char padb4[0x13c - 0xb4];
-  union {
-    u32 flags13c;
-    struct {
-      u32 : 12;
-      u32 b13c_12 : 1;
-      u32 : 18;
-      u32 b13c_31 : 1;
-    };
-  };
-  char pad140[0x14c - 0x140];
-  union {
-    u32 flags14c;
-    struct {
-      u32 : 21;
-      u32 b14c_21 : 1;
-    };
-  };
-};
-struct PushCharacterData {
-  char pad0[0x24];
-  PushCharacter *character; // 0x24
-};
 struct GameObject_s;
 struct ANIMPACKET_s;
 struct CHARACTERMODEL_s;
 struct GAMEPAD_s;
 struct GAMECAMERA_s;
 struct GameObject_s;
-struct Unk609660Src;
 
 extern i32 VehicleArea;
 extern u32 g_unk0095f728;
@@ -538,9 +443,9 @@ void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                  f32 end_frame, i32 mode);
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
-void FUN_005cf760(char *obj, i32 type, i32 sfx);
-void Unk005cf920(char *obj);
-void FUN_005d0bf0(char *obj, f32 x, f32 y);
+void FUN_005cf760(GameObject_s *obj, i32 type, i32 sfx);
+void Unk005cf920(GameObject_s *obj);
+void FUN_005d0bf0(GameObject_s *obj, f32 x, f32 y);
 void PlayGruntSfx(GameObject_s *object);
 void PlayLandSfx(GameObject_s *object, i32 type, i32 unk);
 void NewBuzzFrames(struct nupad_s *pad, i32 frames, i32);
@@ -558,8 +463,8 @@ void GizObstacle_SetPushControlled(GIZOBSTACLE_s *obstacle,
                                    GameObject_s *pusher, f32 speed);
 i32 FUN_005b46a0(SPINNER *spinner, i32 context);
 void GizSpinner_PushFail(GameObject_s *object, SPINNER *unused);
-i32 FUN_00609660(Unk609660Src *src);
-void *FUN_0065f4b0(char *ctx, nuvec_s *pos, f32 *outDist, nuvec_s *outPt,
+i32 FUN_00609660(GameObject_s *src);
+void *FUN_0065f4b0(WORLDINFO_s *ctx, nuvec_s *pos, f32 *outDist, nuvec_s *outPt,
                    i32 mode, void **outEntry);
 
 // from saga-pc legoapi/pushing.cpp PushCode; Batman adds the wall shuffle
@@ -593,13 +498,13 @@ void PushCode(GameObject_s *object, i32 allow_push) {
                       : 0;
   if (object->character_context == g_unk009604a4 && !object->player_active &&
       object->use_action != 7) {
-    FUN_00659c90((GameObject_s *)object);
+    FUN_00659c90(object);
   }
   saved_context = object->character_context;
   saved_push_timer = object->f1250;
   slide = terrain_flags & 0x2000;
-  if (!FUN_00659a20((Unk659c10Obj *)object, (i32 *)&wall_angle, &surface,
-                    &angle_difference, slide) &&
+  if (!FUN_00659a20(object, (i32 *)&wall_angle, &surface, &angle_difference,
+                    slide) &&
       object->character_context != g_unk009604a4) {
     pushing = 0;
     if (object->p112c->input_magnitude > 0.0f ||
@@ -614,14 +519,14 @@ void PushCode(GameObject_s *object, i32 allow_push) {
     }
   } else {
     if (object->player_active) {
-      GameObjectSetCanUse((GameObject_s *)object, NULL, 7, 0, 1.0f);
+      GameObjectSetCanUse(object, NULL, 7, 0, 1.0f);
     }
     pushing = 1;
     wall_angle += 0x8000;
     if (!object->player_active || (terrain_flags & 0x20000)) {
       object->f1250 = 0.4f;
     } else if ((u8)object->ground_flags == 0 &&
-               GameObjectNearFloor((GameObject_s *)object, 1.25f, NULL) == 0) {
+               GameObjectNearFloor(object, 1.25f, NULL) == 0) {
       object->f1250 = 0.01f;
     } else {
       if (FRAMETIME > 1.0f / 30.0f) {
@@ -635,7 +540,7 @@ void PushCode(GameObject_s *object, i32 allow_push) {
     }
   }
 
-  if (((Unk659fb0Info *)CInfo)[object->character_context].flags & 0x2000) {
+  if (CInfo[object->character_context].flags & 0x2000) {
     if (g_unk009604dc != -1 && object->character_context == g_unk009604dc) {
       if (object->p112c->buttons_pressed & g_unk0095f728) {
         object->landing_followup = 1;
@@ -651,26 +556,26 @@ void PushCode(GameObject_s *object, i32 allow_push) {
         }
       }
       if (object->p50->animations[object->context_animation] == NULL ||
-          AnimPlaying((ANIMPACKET_s *)object->anim_packet,
+          AnimPlaying((ANIMPACKET_s *)&object->anim_time,
                       object->context_animation, 1, 0) != NULL) {
         object->context_timer -= FRAMETIME;
         if (object->context_timer <= 0.0f) {
           if (object->landing_followup == 1) {
-            FUN_005cf760((char *)object, 9, -1);
+            FUN_005cf760(object, 9, -1);
             object->airborne_action_timer = 1.2f;
             object->movement_facing_angle += 0x8000;
             object->facing_angle = object->movement_facing_angle;
             object->movement_angle = object->movement_facing_angle;
-            PlayGruntSfx((GameObject_s *)object);
-            NewBuzzFrames(object->p112c->pad, 1, 0);
+            PlayGruntSfx(object);
+            NewBuzzFrames((nupad_s *)object->p112c->bound_pad, 1, 0);
           } else if (object->landing_followup == 3) {
             object->movement_facing_angle += 0x8000;
             object->facing_angle = object->movement_facing_angle;
             object->movement_angle = object->movement_facing_angle;
-            FUN_005d0bf0((char *)object, 1.0f, 0.0f);
-            PlayGruntSfx((GameObject_s *)object);
+            FUN_005d0bf0(object, 1.0f, 0.0f);
+            PlayGruntSfx(object);
           } else {
-            Unk005cf920((char *)object);
+            Unk005cf920(object);
           }
         }
       }
@@ -679,7 +584,7 @@ void PushCode(GameObject_s *object, i32 allow_push) {
         object->start_angle = wall_angle;
       }
       if (object->f1250 <= 0.0f) {
-        FUN_00659fb0((GameObject_s *)object);
+        FUN_00659fb0(object);
       }
       if (g_unk009604a4 != -1 && object->character_context == g_unk009604a4) {
         object->saved_roll = SeekRot(object->saved_roll, 0x8000, 12.5f);
@@ -687,7 +592,7 @@ void PushCode(GameObject_s *object, i32 allow_push) {
     }
   } else if ((object->player_active) &&
              ((u8)object->ground_flags != 0 ||
-              GameObjectNearFloor((GameObject_s *)object, 1.25f, NULL) != 0) &&
+              GameObjectNearFloor(object, 1.25f, NULL) != 0) &&
              (object->character_context == -1 ||
               (g_unk009604b8 != 0 &&
                object->character_context == g_unk009604b8)) &&
@@ -707,17 +612,14 @@ void PushCode(GameObject_s *object, i32 allow_push) {
       if (surface == 0x1e || surface == 0x1f || (object->flags1414 & 0x80000)) {
         SPINNER *spinner;
         if (g_unk009604b4 != -1 &&
-            (spinner =
-                 GizSpinner_Find((WORLDINFO_s *)(((Unk00659cc0World *)WORLD)),
-                                 &object->collision_position, 1)) != NULL) {
+            (spinner = GizSpinner_Find(WORLD, &object->collision_position,
+                                       1)) != NULL) {
           if ((i8)spinner->b89 == -1 && spinner->f90 <= 0.0f) {
             i32 i;
             for (i = 0; i < 8; i++) {
-              if (((GameObject_s *)Player[i]) != NULL &&
-                  ((GameObject_s *)Player[i]) != object &&
-                  ((GameObject_s *)Player[i])->character_context ==
-                      g_unk009604b4 &&
-                  ((GameObject_s *)Player[i])->spinner == spinner) {
+              if (Player[i] != NULL && Player[i] != object &&
+                  Player[i]->character_context == g_unk009604b4 &&
+                  Player[i]->spinner == spinner) {
                 break;
               }
             }
@@ -729,9 +631,8 @@ void PushCode(GameObject_s *object, i32 allow_push) {
               if (pushing) {
                 object->start_angle = wall_angle;
               }
-              FastWeaponIn((GameObject_s *)object, 0);
-              AlertSurroundingCreatures((GameObject_s *)object,
-                                        &object->collision_position, 0);
+              FastWeaponIn(object, 0);
+              AlertSurroundingCreatures(object, &object->collision_position, 0);
               if (object->spinner->uflagsaa & 0x80) {
                 GameCam_Blend(NULL, 1.0f, 0.0f, 1);
               }
@@ -742,9 +643,8 @@ void PushCode(GameObject_s *object, i32 allow_push) {
           }
         } else if (g_unk009604bc != -1) {
           GIZOBSTACLE *obstacle = GizObstacle_FindNearest(
-              (struct GIZOBSTACLESYS_s *)(((Unk65a100World *)WORLD)->obstacles),
-              &object->collision_position, (GameObject_s *)object, &distance,
-              7);
+              WORLD->giz_obstacle_sys, &object->collision_position, object,
+              &distance, 7);
           if (obstacle != NULL && distance < 5.0625f &&
               ((obstacle->i94 & g_unk00ab06d4) == 0 || !object->player_active ||
                (g_unk009604b8 != -1 &&
@@ -757,10 +657,9 @@ void PushCode(GameObject_s *object, i32 allow_push) {
             if (pushing) {
               object->start_angle = wall_angle;
             }
-            FastWeaponIn((GameObject_s *)object, 0);
+            FastWeaponIn(object, 0);
             GameCam_Blend(NULL, 0.5f, 0.0f, 1);
-            AlertSurroundingCreatures((GameObject_s *)object,
-                                      &object->collision_position, 0);
+            AlertSurroundingCreatures(object, &object->collision_position, 0);
           }
         }
       } else if (object->supporting_platform_id == -1 &&
@@ -771,7 +670,7 @@ void PushCode(GameObject_s *object, i32 allow_push) {
       }
       if (object->character_context != -1) {
         object->context_animation = g_unk00961930;
-        FUN_00659c10((Unk659c10Obj *)object);
+        FUN_00659c10(object);
       }
     }
   } else {
@@ -797,7 +696,7 @@ void PushCode(GameObject_s *object, i32 allow_push) {
          object->action_movement_state == 9) &&
         object->velocity.y > -1.25f && object->context_timer >= 0.25f) {
       object->character_context = (i8)g_unk009604dc;
-      ResetAnimPacket((ANIMPACKET_s *)object->anim_packet, -1);
+      ResetAnimPacket((ANIMPACKET_s *)&object->anim_time, -1);
       object->context_animation = g_unk00961958;
       object->context_timer = AnimDuration(
           object->character_id, object->context_animation, 0.0f, 0.0f, 0);
@@ -807,7 +706,7 @@ void PushCode(GameObject_s *object, i32 allow_push) {
       object->landing_followup = 0;
       object->movement_facing_angle = wall_angle;
       object->velocity = v000;
-      NewBuzzFrames(object->p112c->pad, 1, 0);
+      NewBuzzFrames((nupad_s *)object->p112c->bound_pad, 1, 0);
     }
   }
 
@@ -823,16 +722,15 @@ void PushCode(GameObject_s *object, i32 allow_push) {
     object->context_timer += FRAMETIME;
     if ((object->p112c->buttons_pressed & g_unk0095f728) &&
         (object->player_active)) {
-      FUN_005cf760((char *)object, 0, -1);
+      FUN_005cf760(object, 0, -1);
       object->f1250 = 0.0f;
       object->flags1310 |= 0x8000;
       GameCam_Blend(NULL, 0.5f, 0.0f, 1);
       return;
     }
-    if (FUN_00659cc0(object, (Unk00659cc0Data *)object->obstacle,
-                     (void **)&can_push)) {
-      if (FUN_0065f4b0((char *)WORLD, &object->collision_position,
-                       &path_distance, NULL, g_unk00ad1fd8, &path) != NULL &&
+    if (FUN_00659cc0(object, object->obstacle, (void **)&can_push)) {
+      if (FUN_0065f4b0(WORLD, &object->collision_position, &path_distance, NULL,
+                       g_unk00ad1fd8, &path) != NULL &&
           path_distance < (f64)0.2f) {
         object->p1578 = path;
       } else {
@@ -840,8 +738,7 @@ void PushCode(GameObject_s *object, i32 allow_push) {
       }
       object->context_animation = g_unk00961934;
       if (object->p112c->input_magnitude > 0.0f) {
-        u16 input_angle = GamePad_InputAngle((GameObject_s *)object,
-                                             (GAMEPAD_s *)object->p112c);
+        u16 input_angle = GamePad_InputAngle(object, object->p112c);
         i32 difference = abs(RotDiff(input_angle, object->start_angle));
         if (difference < 0x31c7) {
           forward = 1;
@@ -857,8 +754,7 @@ void PushCode(GameObject_s *object, i32 allow_push) {
       } else if (object->p112c->buttons_held & g_unk0095f730) {
         u16 input_angle;
         direction = 1.0f;
-        input_angle = GamePad_InputAngle((GameObject_s *)object,
-                                         (GAMEPAD_s *)object->p112c);
+        input_angle = GamePad_InputAngle(object, object->p112c);
         RotDiff(input_angle, object->start_angle);
         object->context_animation = g_unk0096193c;
       }
@@ -883,13 +779,12 @@ void PushCode(GameObject_s *object, i32 allow_push) {
       f32 frame;
       object->context_animation = g_unk00961940;
       object->v964.z -= FRAMETIME;
-      frame = AnimListFrame((CHARACTERMODEL_s *)object->p50,
-                            object->context_animation, 0);
+      frame = AnimListFrame(object->p50, object->context_animation, 0);
       if (old_timer < frame && object->context_timer > frame) {
         GameCam_NewShake(GameCam, 0.75f, 1.0f, 1.0f);
-        NewRumble(object->p112c->pad,
+        NewRumble((nupad_s *)object->p112c->bound_pad,
                   qrand() * (f64)(1.0f / 65535.0f) * (f64)0.3f, 0);
-        NewBuzzFrames(object->p112c->pad, 1, 0);
+        NewBuzzFrames((nupad_s *)object->p112c->bound_pad, 1, 0);
       }
       if (object->context_timer > AnimDuration(object->character_id,
                                                object->context_animation, 0.0f,
@@ -918,8 +813,7 @@ void PushCode(GameObject_s *object, i32 allow_push) {
         } else {
           moving = 1;
         }
-        GizObstacle_SetPushControlled(object->obstacle, (GameObject_s *)object,
-                                      1.0f);
+        GizObstacle_SetPushControlled(object->obstacle, object, 1.0f);
       } else if (object->context_timer < 1.0f) {
         moving = 1;
       }
@@ -931,26 +825,24 @@ void PushCode(GameObject_s *object, i32 allow_push) {
         } else {
           moving = 1;
         }
-        GizObstacle_SetPushControlled(object->obstacle, (GameObject_s *)object,
-                                      -1.0f);
+        GizObstacle_SetPushControlled(object->obstacle, object, -1.0f);
       }
     }
     if (stopped) {
       GIZOBSTACLE *obstacle = GizObstacle_FindNearest(
-          (struct GIZOBSTACLESYS_s *)(((Unk65a100World *)WORLD)->obstacles),
-          &object->collision_position, (GameObject_s *)object, &distance, 7);
+          WORLD->giz_obstacle_sys, &object->collision_position, object,
+          &distance, 7);
       if (obstacle != NULL && distance < 6.25) {
         object->obstacle = obstacle;
         GameCam_Blend(NULL, 0.5f, 0.0f, 1);
-        AlertSurroundingCreatures((GameObject_s *)object,
-                                  &object->collision_position, 0);
+        AlertSurroundingCreatures(object, &object->collision_position, 0);
       } else if (ParticlesPerSecond(3.0f, FRAMETIME) > 0) {
-        NewBuzzFrames(object->p112c->pad, 1, 0);
+        NewBuzzFrames((nupad_s *)object->p112c->bound_pad, 1, 0);
       }
     } else if (moving) {
       GameCam_NewShake(GameCam, 0.75f, 1.0f, 1.0f);
       if (ParticlesPerSecond(5.0f, FRAMETIME) > 0) {
-        NewBuzzFrames(object->p112c->pad, 2, 0);
+        NewBuzzFrames((nupad_s *)object->p112c->bound_pad, 2, 0);
       }
     }
   } else if (g_unk009604b4 != -1 &&
@@ -960,25 +852,25 @@ void PushCode(GameObject_s *object, i32 allow_push) {
       if (object->spinner != NULL && (object->spinner->uflagsaa & 0x80)) {
         GameCam_Blend(NULL, 1.0f, 0.0f, 1);
       }
-      FUN_005cf760((char *)object, 0, -1);
+      FUN_005cf760(object, 0, -1);
       object->f1250 = 0.0f;
       object->flags1310 |= 0x8000;
       return;
     }
     if (FUN_005b46a0(object->spinner, (i8)object->b9dd) != 0) {
       if (object->player_active) {
-        NewRumble(object->p112c->pad,
+        NewRumble((nupad_s *)object->p112c->bound_pad,
                   qrand() * (f64)(1.0f / 65535.0f) * (f64)0.4f, 0);
       }
       GameAudio_PlaySfx(0x4b, &object->collision_position, 0, 0);
     } else if (qrand() < 0x800) {
-      GizSpinner_PushFail((GameObject_s *)object, object->spinner);
+      GizSpinner_PushFail(object, object->spinner);
     } else {
       object->spinner->flags84 &= ~0x300;
     }
   } else if (g_unk009604b0 != -1 &&
              object->character_context == g_unk009604b0) {
-    if (FUN_00609660((Unk609660Src *)object) == 0 && pushing) {
+    if (FUN_00609660(object) == 0 && pushing) {
       if (g_unk009604a4 != -1 && (terrain_flags & 0x800000) == 0 &&
           surface != 0x1e && surface != 0x1f && g_unk00961924 != -1 &&
           object->p50->animations[g_unk00961924] != NULL &&
@@ -1012,12 +904,12 @@ void PushCode(GameObject_s *object, i32 allow_push) {
     }
   }
   if (object->character_context != saved_context &&
-      (((Unk659fb0Info *)CInfo)[object->character_context].flags & 0x2000)) {
-    FastWeaponIn((GameObject_s *)object, 0);
+      (CInfo[object->character_context].flags & 0x2000)) {
+    FastWeaponIn(object, 0);
     if (g_unk009604dc != -1 && object->character_context == g_unk009604dc) {
-      PlayLandSfx((GameObject_s *)object, 0, 0);
+      PlayLandSfx(object, 0, 0);
     } else {
-      PlayGruntSfx((GameObject_s *)object);
+      PlayGruntSfx(object);
     }
     if (pushing) {
       object->start_angle = wall_angle;

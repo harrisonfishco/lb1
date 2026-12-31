@@ -10,6 +10,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "levels_unk.h"
+#include "worldinfo_type_unk.h"
 #include "worldinfo_unk.h"
 #include <string.h>
 
@@ -125,10 +126,9 @@ void FUN_00501100(World00501100 *world) {
 }
 
 void FUN_00501270(void) {
-  nuvec_s v = *(nuvec_s *)&v001;
+  nuvec_s v = v001;
   if (NuSpecialExistsFn((nuhspecial_s *)g_unk009ce754)) {
-    NuVecMtxRotate(&v, &v,
-                   (numtx_s *)NuSpecialGetMtx((nuhspecial_s *)g_unk009ce754));
+    NuVecMtxRotate(&v, &v, NuSpecialGetMtx((nuhspecial_s *)g_unk009ce754));
     Vec4Set_005010c0(g_unk009ce750[0]->b, v.x, v.y, v.z, 1.0f);
     nuvec_s *pos = NuSpecialGetPos((nuhspecial_s *)g_unk009ce754);
     nuvec_s p;
@@ -172,14 +172,6 @@ struct Unk005014a0World {
 struct Unk005014a0Effect {
   i32 effect;
   i32 pad[4];
-};
-struct Unk005014a0Fx {
-  char pad0[8];
-  Unk005014a0Effect *entries;
-};
-struct Unk005014a0Wld {
-  char pad0[0x138];
-  Unk005014a0Fx *p138;
 };
 
 struct WORLDINFO_s;
@@ -348,13 +340,13 @@ void Unk_005014a0(Unk005014a0World *world) {
       } else {
         id = 0x2c;
       }
-      NuVecNeg((nuvec_s *)dir, (nuvec_s *)((char *)g_aabGhosts[gi] + 0x68));
+      NuVecNeg((nuvec_s *)dir, &g_aabGhosts[gi]->velocity);
       if (g_aabGhosts[gi]->velocity_magnitude > 1.0f) {
         NuVecScale((nuvec_s *)dir, (nuvec_s *)dir,
                    1.0f / g_aabGhosts[gi]->velocity_magnitude);
       }
       AddVariableShotDebrisEffectTimed5(
-          ((Unk005014a0Wld *)WORLD)->p138->entries[id].effect,
+          (*(Unk005014a0Effect **)((char *)WORLD->debris_sys + 0x8))[id].effect,
           &g_aabGhosts[gi]->position, 0, (nuvec_s *)dir, 0x20, FRAMETIME, 0, 0,
           0, 0);
     }

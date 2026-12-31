@@ -40,6 +40,7 @@
 #include "../nu2api/numath/numtx.h"
 #include "players_unk.h"
 #include <stdlib.h>
+struct MISSIONSYS_s;
 
 typedef struct vufnt_s VUFNT;
 
@@ -777,7 +778,8 @@ void ObjHitShield(GameObject_s *attacker, GameObject_s *target, i32 damage,
   if (a != 0 && (a[0x1fc] & 0x80)) {
     AlertSurroundingCreatures((GameObject_s *)a, (nuvec_s *)(a + 0x80), 1);
   }
-  GameAudio_PlaySfx(0x56, (nuvec_s *)(t + 0x80), GameAudio_GetPlrSfxBits(a), 0);
+  GameAudio_PlaySfx(0x56, (nuvec_s *)(t + 0x80),
+                    GameAudio_GetPlrSfxBits((GameObject_s *)a), 0);
   if (t[0x1fc] & 0x80) {
     TakeHitRumble((GameObject_s *)t);
   }
@@ -863,7 +865,7 @@ struct Unk0043ee70Level {
 i32 Unk_00499190(void);
 i32 ObjHitObj_Flags(GameObject_s *object);
 i32 RotDiff(u16 current, u16 target);
-i32 NewBlockAction(Unk63a200Obj *obj);
+i32 NewBlockAction(GameObject_s *obj);
 i32 StunGameObject(GameObject_s *object, GameObject_s *attacker, f32 duration,
                    i32 flags);
 void SetFlicker(GameObject_s *object, f32 duration);
@@ -891,13 +893,13 @@ void FUN_004c1120(GameObject_s *object);
 void KillRumble(GameObject_s *object);
 void HitRumble(GameObject_s *object);
 i32 PlayDoomedSfx(GameObject_s *object);
-void FUN_005a0200(char *obj);
+void FUN_005a0200(GameObject_s *obj);
 void LoseHitPoints(GameObject_s *obj, i32 count);
 i32 Cheat_IsOn(CHEAT_s *cheat);
 i32 ReleaseHearts(void);
 void DropTorpedoPickups(TORPEDOPACKET_s *packet, i32 count);
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, NUVEC *source);
-f32 FUN_00431ac0(struct Unk431ac0Ctr *c, f32 delta);
+f32 FUN_00431ac0(ADAPTIVEDIFFICULTY *c, f32 delta);
 void Arcade_Kill(i32 player_index, i32 killed_player);
 
 extern CHARCONTEXTINFO *CInfo;
@@ -1081,7 +1083,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
           NewRumble(target->p112c->pad, 0.75f, 0);
         }
         if (g_unk00960480 != -1 && target->character_context == g_unk00960480) {
-          NewBlockAction((Unk63a200Obj *)target);
+          NewBlockAction(target);
         }
         return 0;
       }
@@ -1242,7 +1244,8 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
       } else if (attacker) {
         if (attacker->p54->model_flags & 8) {
           GameAudio_PlaySfx(0x56, &target->collision_position,
-                            GameAudio_GetPlrSfxBits(attacker), 0);
+                            GameAudio_GetPlrSfxBits((GameObject_s *)attacker),
+                            0);
         } else {
           GameAudio_PlaySfx(0x6d, &target->collision_position, 0, 0);
         }
@@ -1363,7 +1366,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
               KillRumble(attacker);
             }
             if (!PlayDoomedSfx(target)) {
-              FUN_005a0200((char *)target);
+              FUN_005a0200(target);
             }
           } else if (reaction_trigger &&
                      (reaction_result = StunGameObject(
@@ -1442,11 +1445,9 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
             if (attacker && (attacker->flags1fc & 0x80) &&
                 (target->flags1f8 & 1) &&
                 !(target->p54->model_flags & 0x80000) && (flags & 4)) {
-              FUN_00431ac0((struct Unk431ac0Ctr *)&adaptivedifficulty,
-                           g_unk00936e3c);
+              FUN_00431ac0(&adaptivedifficulty, g_unk00936e3c);
             } else if ((target->flags1fc & 0x80) && (flags & 2)) {
-              FUN_00431ac0((struct Unk431ac0Ctr *)&adaptivedifficulty,
-                           g_unk00936e40);
+              FUN_00431ac0(&adaptivedifficulty, g_unk00936e40);
             }
             result = 2;
           }
@@ -1915,7 +1916,7 @@ extern f32 FRAMETIME;
 
 struct RUMBLE_PACKET_RESOURCE;
 struct Obj005dfad0;
-void RegenerateHearts(Obj005dfad0 *obj);
+void RegenerateHearts(GameObject_s *obj);
 f32 SeekLinearF(f32 current, f32 target, f32 rate);
 void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound);
 struct GIZMOPICKUP_s;
@@ -1933,7 +1934,7 @@ struct SOCKPOSITION_s;
 typedef struct MISSIONSYS_s MISSIONSYS;
 typedef struct MISSIONDATA_s MISSIONDATA;
 MISSIONDATA *Mission_Active(MISSIONSYS *ms);
-void FUN_004b7950(Unk4b7950Arg *self);
+void FUN_004b7950(MISSIONSYS_s *self);
 void SetPlayer(void);
 void FUN_00449ff0(void);
 void GameAntinode_Update(void *sys);
@@ -1942,10 +1943,10 @@ void SetFlicker(GameObject_s *object, f32 duration);
 void MovePlayer_NETWORK(GameObject_s *object);
 void MovePlayer(GameObject_s *object);
 void FUN_0041f150(GameObject_s *object);
-void PowerupTimerTick(char *object);
+void PowerupTimerTick(GameObject_s *object);
 void Jump_AvgPlayerValue(void);
 void TerrainPlayer(GameObject_s *object);
-void FUN_00424090(char *object);
+void FUN_00424090(GameObject_s *object);
 void FUN_004b8eb0(GameObject_s *object);
 void FUN_004cff80(GameObject_s *object);
 void FUN_004d9290(GameObject_s *object);
@@ -1955,9 +1956,9 @@ void ReleaseTakeOver(GameObject_s *object, i32 unk);
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 void ScaleGameObject(GameObject_s *object);
 void GameObjectDimensions(GameObject_s *object);
-u32 Techno_GetFlag25(TechnoFlagView *t);
+u32 Techno_GetFlag25(GameObject_s *t);
 void AddSurfaceRipples(GameObject_s *object);
-void FUN_00439850(char *object);
+void FUN_00439850(GameObject_s *object);
 void NuCameraTransformScreenClip(NUVEC *screen, NUVEC *world, i32 count,
                                  NUMTX *matrix);
 void FUN_0041eb50(GameObject_s *object);
@@ -2193,11 +2194,11 @@ void UpdateGameObjects(WORLDINFO_s *world) {
       object->f9e8 -= FRAMETIME;
     if (object->f1534 > 0.0f)
       object->f1534 -= FRAMETIME;
-    PowerupTimerTick((char *)object);
+    PowerupTimerTick(object);
     if (object->player_active &&
         (object->powerup_time > 0.0f || Cheats_CheckFlags(0x1000) ||
          object->p54->game_character->b14c_25))
-      RegenerateHearts((Obj005dfad0 *)object);
+      RegenerateHearts(object);
     object->b1414_30 = 0;
     if (object->seek_scale133c < 1.0f)
       object->seek_scale133c =
@@ -2287,7 +2288,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
           }
         }
       }
-      FUN_00424090((char *)object);
+      FUN_00424090(object);
       object->context_target_position = 0;
       if (world->sock_sys != 0 && object->b140c_18) {
         ComplexSockPosition(world->sock_sys, &object->position,
@@ -2326,7 +2327,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
            !(object->character_context == 0xf && object->context_phase == 1) &&
            !(object->character_context == 0x68 &&
              object->context_phase == 1)) &&
-          Techno_GetFlag25((TechnoFlagView *)object))
+          Techno_GetFlag25(object))
         GizmoPickups_Collide(world, UGO_GAME(object), 1);
       AddSurfaceRipples(UGO_GAME(object));
       {
@@ -2361,7 +2362,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
       object->f1614 = NuFdiv(object->position.y - object->start_position.y,
                              object->ai_elapsed_time);
     }
-    FUN_00424090((char *)object);
+    FUN_00424090(object);
     object->context_target_position = 0;
     if (VehicleArea != 0 || (object->p54->model_flags & 0x2000))
       object->f1288 = NuFsqrt(object->velocity.x * object->velocity.x +
@@ -2433,7 +2434,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     else
       ResetCoinPacket(object->coin_packet);
     AddSurfaceRipples(UGO_GAME(object));
-    FUN_00439850((char *)object);
+    FUN_00439850(object);
     {
       if (object->b15c1 < 0xff)
         object->b15c1++;
@@ -2583,7 +2584,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
   }
   if (MissionSys != 0 && Mission_Active(MissionSys) != 0 &&
       *(i32 *)((u8 *)MissionSys + 4) != 0)
-    FUN_004b7950((Unk4b7950Arg *)MissionSys);
+    FUN_004b7950(MissionSys);
 }
 
 static void Unk_00443b90(void) {}
@@ -2799,7 +2800,7 @@ void SetToLastSafePos(GameObject_s *object);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 struct Vec3_004a3fc0;
 struct Obj_004a3fc0;
-void Obj_GetSlotPos_004a3fc0(Obj_004a3fc0 *o, nuvec_s *out);
+void Obj_GetSlotPos_004a3fc0(GameObject_s *o, nuvec_s *out);
 void PlaySfx(char *name, struct nuvec_s *position);
 void TakeOverGameObject(struct GameObject_s *rider,
                         struct GameObject_s *vehicle, i32 blend_camera,
@@ -3001,8 +3002,7 @@ void FUN_0043acd0(void) {
                 (vehicle->p1158 == 0 || vehicle->p1158 == object) &&
                 (vehicle->flags1fc & 0x1000) != 0 &&
                 vehicle->character_context != 0x2b && vehicle->b257 == 0) {
-              Obj_GetSlotPos_004a3fc0((Obj_004a3fc0 *)vehicle,
-                                      (nuvec_s *)&object->position);
+              Obj_GetSlotPos_004a3fc0(vehicle, &object->position);
               TakeOverGameObject(object, object->last_takeover, 0, 1);
             }
           }
@@ -3112,7 +3112,7 @@ extern void (*g_unk00ab08a0)(GameObject_s *object);
 extern bolt_s Bolt[32];
 extern PART_s *Part;
 extern i32 MAXPARTS;
-void Detonator_Explode(DETWORLD_s *world, DETONATOR_s *det, i32 clear_char);
+void Detonator_Explode(WORLDINFO_s *world, DETONATOR_s *det, i32 clear_char);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 void Unk_00535c90(void);
 GRAPPLE_s *DynamicGrapple_Detach(void *object);
@@ -3164,7 +3164,7 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
     if (object->character_id == id_PENGUIN_BOMB) {
       DETONATOR_s *det = Detonator_FindCharacterDetonator(obj);
       if (det) {
-        Detonator_Explode((DETWORLD_s *)WorldInfo_CurrentlyActive(), det, 1);
+        Detonator_Explode(WorldInfo_CurrentlyActive(), det, 1);
       }
     }
     ((void (*)(nuvec_s *, i32))Unk_00535c90)(&object->upper_position, 0);
@@ -3298,8 +3298,7 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
         if (object->last_takeover != NULL &&
             (object->last_takeover->p1158 == NULL ||
              object->last_takeover->p1158 == object)) {
-          Obj_GetSlotPos_004a3fc0((Obj_004a3fc0 *)object->last_takeover,
-                                  (nuvec_s *)&position);
+          Obj_GetSlotPos_004a3fc0(object->last_takeover, &position);
           object->saved_position = object->position = object->start_position =
               position;
         } else {

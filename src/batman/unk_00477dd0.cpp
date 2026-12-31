@@ -6,11 +6,11 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include <stddef.h>
+struct GameObject_s;
 
 struct HINT_s;
 struct Unk40c450Obj;
 struct Unk5cc900Obj;
-struct Unk646ee0Obj;
 i32 PlayerToggle_UpdateHint(HINT_s *hint);
 i32 FUN_005aae80(void);
 i32 FUN_00649ec0(void);
@@ -25,7 +25,7 @@ i32 FUN_005d0a60(void);
 i32 Unk_004ffa50(u16 *action);
 i32 FUN_005cc900(Unk5cc900Obj *obj);
 i32 FUN_0060b9f0(void);
-i32 FUN_00646ee0(Unk646ee0Obj *obj);
+i32 FUN_00646ee0(GameObject_s *obj);
 i32 Levers_UpdateHint(void *hint);
 i32 FUN_0040c450(Unk40c450Obj *o);
 i32 Unk_005f9f10(void);

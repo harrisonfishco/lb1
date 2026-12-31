@@ -13,6 +13,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "leveldata_unk.h"
 
 f32 MissionIconBaseSize = 0.125f;
 f32 MissionIconSelectedSize = 0.2f;
@@ -40,9 +41,6 @@ f32 SeekValF(f32 current, f32 target, f32 rate);
 
 extern u8 LevLock[16];
 extern f32 LevTime[16];
-struct GAMEMENU_e0 {
-  char pad[0xe0];
-};
 struct GAMEMENU_s;
 extern GAMEMENU_s GameMenu[10];
 struct TIMER_s;
@@ -57,7 +55,7 @@ __declspec(noinline) void EndMissionsMenu() {
   LevTime[3] = 0.6f;
   MenuRememberCursor((menu_s *)&GameMenu[g_unk0099e384]);
   MenuReset();
-  ResetTimer((TIMER_s *)&JoinInTimer, 0.0f);
+  ResetTimer(&JoinInTimer, 0.0f);
 }
 
 // from saga-pc legogame/missions.cpp
@@ -83,27 +81,6 @@ static void UpdateMissionIconX(MISSIONSYS *system, i32 initialize) {
   }
 }
 
-struct MS_MISSION {
-  i16 find_character; // 0x00
-  u8 pad02[2];
-  i16 name_id; // 0x04
-  u8 pad06[0xa];
-  u16 time;
-  u8 pad12[6];
-};
-struct MS_ACTIVE {
-  u8 pad00[2];
-  i16 level; // 0x02
-  u8 pad04[0xe];
-  i8 index; // 0x12
-};
-struct MS_SYS {
-  MS_MISSION *missions;
-  MS_ACTIVE *active_mission;
-  u8 pad08[0x14];
-  u8 count; // 0x1c
-  u8 state;
-};
 extern MISSIONSYS *MissionSys;
 extern i32 menu_flash;
 extern TIMER g_unk00a95fd0;
@@ -117,9 +94,6 @@ extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
 extern "C" void SmartText(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy,
                           f32 sz, i32 align, i32 red, i32 green, i32 blue,
                           f32 max_width, i32 center);
-struct MS_LDATA {
-  u8 pad[0x150];
-};
 extern u8 MissionPacket[]; // [0..1] active_player, [2..3] selected
 #define MissionActivePlayer MissionPacket
 #define MissionSelected(i) MissionPacket[(i) + 2]
@@ -137,7 +111,7 @@ extern LEVELDATA_s *NewLData;
 
 // from saga-pc legogame/missions.cpp
 void MenuInitMissions(MENU *menu) {
-  MISSIONSYS *system = (MISSIONSYS *)(MS_SYS *)MissionSys;
+  MISSIONSYS *system = MissionSys;
   i32 index;
   MissionsAlpha = 0.0f;
   if (system == 0) {
@@ -160,7 +134,7 @@ void MenuUpdateMissions(MENU *menu) {
   i32 cancel = 0;
   i32 player = 0;
   i32 index;
-  if ((MS_SYS *)MissionSys == 0) {
+  if (MissionSys == 0) {
     cancel = 1;
   }
   for (; player < 2; ++player) {
@@ -202,12 +176,12 @@ void MenuUpdateMissions(MENU *menu) {
     }
   }
   if (start != 0) {
-    InitMission((MISSIONSYS *)(MS_SYS *)MissionSys, MissionMenuSelection);
+    InitMission(MissionSys, MissionMenuSelection);
     GameAudio_PlaySfx(0x43, 0, 0, 0);
     NextArea_FreePlay = 0;
     FreePlay = 0;
-    (*(MS_LDATA **)&NewLData) =
-        &((MS_LDATA *)LDataList)[((MS_SYS *)MissionSys)->active_mission->level];
+    (*(LEVELDATA_s **)&NewLData) =
+        &LDataList[MissionSys->active_mission->level];
   } else if (cancel != 0) {
     GameAudio_PlaySfx(0x44, 0, 0, 0);
     EndMissionsMenu();
@@ -215,9 +189,7 @@ void MenuUpdateMissions(MENU *menu) {
     if (MissionMenuSelection > 0) {
       --MissionMenuSelection;
     }
-  } else if (right != 0 &&
-             MissionMenuSelection <
-                 ((MISSIONSYS *)(MS_SYS *)MissionSys)->count - 1) {
+  } else if (right != 0 && MissionMenuSelection < MissionSys->count - 1) {
     ++MissionMenuSelection;
   }
   if (MissionMenuSelection != previous) {
@@ -229,14 +201,13 @@ void MenuUpdateMissions(MENU *menu) {
       MissionsAlpha = 1.0f;
     }
   }
-  if ((MS_SYS *)MissionSys != 0) {
-    for (index = 0; index < ((MISSIONSYS *)(MS_SYS *)MissionSys)->count;
-         ++index) {
+  if (MissionSys != 0) {
+    for (index = 0; index < MissionSys->count; ++index) {
       MissionIconScale[index] =
           SeekValF(MissionIconScale[index],
                    index == MissionMenuSelection ? 1.0f : 0.0f, 5.0f);
     }
-    UpdateMissionIconX((MISSIONSYS *)(MS_SYS *)MissionSys, 0);
+    UpdateMissionIconX(MissionSys, 0);
   }
 }
 
@@ -301,7 +272,7 @@ void MenuDrawMissions(MENU *menu) {
     return;
   }
   alpha = MenuAlpha;
-  temp3 = TTab[((MS_SYS *)MissionSys)->missions[MissionMenuSelection].name_id];
+  temp3 = TTab[MissionSys->missions[MissionMenuSelection].name_id];
   SmartTextEx(temp3, 0.0f, MissionNameY, 1.0f, MissionNameScale,
               MissionNameScale, MissionNameScale, 0, 255, 191, 0, 1.7f, 1, 0, 0,
               (i32)(128.0f * MissionsAlpha * alpha));
@@ -323,7 +294,7 @@ void MenuDrawMissions(MENU *menu) {
                0, 0, 255, 0, (u8)(opacity * 128.0f));
     }
   }
-  for (i = 0; i < ((MS_SYS *)MissionSys)->count; ++i) {
+  for (i = 0; i < MissionSys->count; ++i) {
     opacity = (MissionIconScale[i] * 0.3f + 0.7f) * alpha;
     absolute_x = NuFabs(MissionIconX[i] - 0.0f);
     if (!(absolute_x > 1.0f)) {
@@ -332,8 +303,8 @@ void MenuDrawMissions(MENU *menu) {
       }
       if (opacity > 0.0f) {
         FUN_0061f8f0(
-            ((MS_SYS *)MissionSys)->missions[i].find_character, 0,
-            MissionIconX[i], MissionIconY, 0.0f,
+            MissionSys->missions[i].find_character, 0, MissionIconX[i],
+            MissionIconY, 0.0f,
             MissionIconBaseSize +
                 MissionIconScale[i] *
                     (MissionIconSelectedSize - MissionIconBaseSize),
@@ -344,15 +315,11 @@ void MenuDrawMissions(MENU *menu) {
     }
   }
   size = MissionActivePlayer[0] ? 1.0f : MissionDropInAlpha;
-  FUN_0061f8f0(
-      HubFreePlayModel[0],
-      ((GameObject_s *)Player[0]) ? ((GameObject_s *)Player[0])->p1144 : 0,
-      -ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x85, size, size, 1, 0);
+  FUN_0061f8f0(HubFreePlayModel[0], Player[0] ? Player[0]->p1144 : 0, -ICONX,
+               STATSPOSY, 0.0f, MissionPlayerIconSize, 0x85, size, size, 1, 0);
   size = MissionActivePlayer[1] ? 1.0f : MissionDropInAlpha;
-  FUN_0061f8f0(
-      HubFreePlayModel[1],
-      ((GameObject_s *)Player[1]) ? ((GameObject_s *)Player[1])->p1144 : 0,
-      ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x84, size, size, 1, 0);
+  FUN_0061f8f0(HubFreePlayModel[1], Player[1] ? Player[1]->p1144 : 0, ICONX,
+               STATSPOSY, 0.0f, MissionPlayerIconSize, 0x84, size, size, 1, 0);
   if (MissionActivePlayer[0] != 0 && MissionActivePlayer[1] != 0) {
     const i16 select = g_unk009cd8bc;
     const i16 back = g_unk009cd878;
@@ -408,11 +375,11 @@ void MenuDrawEndMission(MENU *menu) {
   if (MenuStopDraw != 0) {
     return;
   }
-  if (((MS_SYS *)MissionSys)->state == 2) {
+  if (MissionSys->state == 2) {
     if ((f64)NuFmod(GameTimer.time_elapsed, 0.3f) < (f64)0.2f) {
-      index = ((MS_SYS *)MissionSys)->active_mission->index;
-      remaining = (f32)(i32)((MS_SYS *)MissionSys)->missions[index].time -
-                  (*(f32 *)&g_unk00a95fd0);
+      index = MissionSys->active_mission->index;
+      remaining = (f32)(i32)MissionSys->missions[index].time -
+                  g_unk00a95fd0.time_elapsed;
       if (remaining < 0.0f) {
         remaining = 0.0f;
       }
@@ -431,21 +398,16 @@ void MenuDrawEndMission(MENU *menu) {
   }
 }
 
-struct Unk4b7890Obj {
-  char pad0[0x1d];
-  u8 mode;
-};
 void SetBonusWinner(i32 player);
 extern menu_s *NewMenuBatte(i32 a, i32 b, i32 c);
 void ResetGameMessages(void);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-void FUN_004b7890(Unk4b7890Obj *obj, i32 mode, i32 b) {
+void FUN_004b7890(MISSIONSYS_s *obj, i32 mode, i32 b) {
   if (netclient == 0 || b == 0) {
-    obj->mode = mode;
+    obj->state = mode;
     SetBonusWinner(qrand() / 0x8000);
-    if (((GameObject_s *)Player[BonusWinner]) == 0 ||
-        !(((GameObject_s *)Player[BonusWinner])->flags1fc & 0x80))
+    if (Player[BonusWinner] == 0 || !(Player[BonusWinner]->flags1fc & 0x80))
       BonusWinner = BonusWinner == 0;
     BonusWinFlag = 0;
     NewMenuBatte(9, -1, -1);
@@ -455,13 +417,6 @@ void FUN_004b7890(Unk4b7890Obj *obj, i32 mode, i32 b) {
   }
 }
 
-struct Unk4b7950Arg {
-  char pad0[4];
-  i16 *p4; // 0x04
-  f32 f8;  // 0x08
-  char padc[0x11];
-  u8 mode; // 0x1d
-};
 i32 GetMenuID();
 extern i32 HIGHGAMEOBJECT;
 struct GameObject_s;
@@ -472,7 +427,7 @@ GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
 
 static void Unk_004b7af0(void);
 
-void FUN_004b7950(Unk4b7950Arg *system) {
+void FUN_004b7950(MISSIONSYS_s *system) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
     Unk_004b7af0();
@@ -481,8 +436,8 @@ void FUN_004b7950(Unk4b7950Arg *system) {
   GameObject_s *candidate;
   u64 mask;
   i32 index;
-  target = (GameObject_s *)FindGameObject(*system->p4, 0, 0, 1, 0);
-  if (system->f8 < 3.0f) {
+  target = FindGameObject(system->active_mission->find_character, 0, 0, 1, 0);
+  if (system->timer.time_elapsed < 3.0f) {
     return;
   }
   if (GetMenuID() == 9) {
@@ -493,7 +448,7 @@ void FUN_004b7950(Unk4b7950Arg *system) {
   } else {
     mask = 0;
     for (index = 0; index < HIGHGAMEOBJECT; ++index) {
-      candidate = &((GameObject_s *)Obj)[index];
+      candidate = &Obj[index];
       if ((candidate->flags1fc & 1) != 0 &&
           (candidate->flags1fc & 0x1000) != 0 && candidate->b257 == 0 &&
           candidate->b24c == -1) {
@@ -502,16 +457,16 @@ void FUN_004b7950(Unk4b7950Arg *system) {
     }
   }
   for (index = 0; index < 8; ++index) {
-    candidate = (GameObject_s *)Player[index];
+    candidate = Player[index];
     if (candidate != 0 && (candidate->flags1fc & 0x80) != 0 &&
         (candidate->collide_with & mask) != 0) {
       if (netclient != 0) {
         return;
       }
-      system->mode = 2;
+      system->state = 2;
       SetBonusWinner(qrand() / 0x8000);
-      if (((GameObject_s *)Player[BonusWinner]) == 0 ||
-          ((((GameObject_s *)Player[BonusWinner])->flags1fc & 0x80) == 0)) {
+      if (Player[BonusWinner] == 0 ||
+          ((Player[BonusWinner]->flags1fc & 0x80) == 0)) {
         BonusWinner = BonusWinner == 0;
       }
       BonusWinFlag = 0;

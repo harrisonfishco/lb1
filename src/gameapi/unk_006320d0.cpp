@@ -1,6 +1,7 @@
 // gameapi/unk_006320d0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -11,6 +12,7 @@
 #include "apichar_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gameobject_unk.h"
 #include "timer_unk.h"
 
 f32 g_unk009651e4 = 25.0f;
@@ -119,16 +121,16 @@ struct RailSys00632230 {
   i16 used;
 };
 struct Rail00632230World;
-struct Big006326e0;
 struct GameObject_s;
 extern GameObject_s *Obj;
 struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
-i32 NewPlayerCharacter(char *obj, i32 a, i32 b, i32 c);
+i32 NewPlayerCharacter(GameObject_s *obj, i32 a, i32 b, i32 c);
 struct WORLDINFO_s;
 void *edSpline_SplineFind(WORLDINFO_s *owner, char *name);
 
-i32 RailSys_CreateRailCreature(RailSys00632230 *sys, char *obj, i32 arg) {
+i32 RailSys_CreateRailCreature(RailSys00632230 *sys, GameObject_s *obj,
+                               i32 arg) {
   char name[32];
   Rail00632230World *world = (Rail00632230World *)WorldInfo_CurrentlyActive();
   if (sys != 0 && sys->count != 0 && obj != 0) {
@@ -151,12 +153,12 @@ i32 RailSys_CreateRailCreature(RailSys00632230 *sys, char *obj, i32 arg) {
     *(i32 *)(e + 0xa64) = -1;
     *(i32 *)(e + 0xa68) = -1;
     *(i32 *)(e + 0xa6c) = -1;
-    *(i32 *)(e + 0xa64) = (obj - (char *)Obj) / 0x1648;
-    *(i32 *)(e + 0xa68) = *(i16 *)(obj + 0x15b0);
+    *(i32 *)(e + 0xa64) = ((char *)obj - (char *)Obj) / 0x1648;
+    *(i32 *)(e + 0xa68) = obj->character_id;
     if (arg != -1) {
       *(i32 *)(e + 0xa6c) = arg;
     }
-    NewPlayerCharacter(obj, -1, *(i16 *)(obj + 0x15b0), 1);
+    NewPlayerCharacter(obj, -1, obj->character_id, 1);
     NuSPrintf(name, "rail_%d", i + 1);
     *(void **)(e + 0xa60) = edSpline_SplineFind((WORLDINFO_s *)world, name);
     return i;
@@ -192,13 +194,6 @@ struct MINIANIMPACKET_s;
 void UpdateMiniAnimPacket(CHARACTERMODEL_s *model,
                           MINIANIMPACKET_s *mini_packet, f32 frame_step,
                           f32 movement_speed, f32 blend_step);
-struct Obj00632480 {
-  char pad0[0x1fc];
-  u32 flags;
-  char pad200[0x257 - 0x200];
-  u8 b257;
-  char pad258[0x1648 - 0x258];
-};
 struct Entry00632480 {
   char pad0[0x18];
   char pk1[0x24];
@@ -226,15 +221,15 @@ void RailSys_Update(List00632480 *list, f32 blend) {
   for (i = 0; i < list->count; i++, e++) {
     if (e->flags & 1) {
       u32 flags = e->flags;
-      Obj00632480 *o;
+      GameObject_s *o;
       i32 oi = e->obj;
       if (oi != -1 && oi < HIGHGAMEOBJECT) {
-        o = &((Obj00632480 *)Obj)[oi];
+        o = &Obj[oi];
       } else {
         o = 0;
       }
       if (g_unk00a96060.time_elapsed > 0.0f) {
-        if (o && (o->flags & 0x1000)) {
+        if (o && (o->flags1fc & 0x1000)) {
           if ((flags & 4) && o->b257) {
             e->flags = flags & ~4;
           } else {
@@ -284,13 +279,10 @@ struct Entry006326e0 {
   i32 key;
   char pad1[0xa84 - 0xa68];
 };
-struct Big006326e0 {
-  char pad0[0x1648];
-};
 
-i32 Rail_GetRailId(List006326a0 *list, Big006326e0 *e) {
+i32 Rail_GetRailId(List006326a0 *list, GameObject_s *e) {
   if (list != 0 && e != 0) {
-    i32 key = e - ((Big006326e0 *)Obj);
+    i32 key = e - Obj;
     i32 i = 0;
     i32 count = list->count;
     if (count > 0) {
@@ -346,10 +338,6 @@ struct Rail00632800Ent {
   char pad[0xa7c];
   f32 f7c;
 };
-struct DrawRailSparksWorld {
-  char pad0[0x138];
-  char *p138;
-};
 void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
                                        f32 time, i16 z_rotation, i16 y_rotation,
                                        NUMTX *particle_orientation);
@@ -357,10 +345,9 @@ struct GameObject_s;
 void ConstantRumble(GameObject_s *obj, f32 a, f32 b);
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 
-void DrawRailSparks(List006326a0 *list, i32 index, char *obj) {
+void DrawRailSparks(List006326a0 *list, i32 index, GameObject_s *obj) {
   u32 mask = 0;
-  DrawRailSparksWorld *world =
-      (DrawRailSparksWorld *)WorldInfo_CurrentlyActive();
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   if (!(list != 0 && index >= 0 && index <= list->count && obj != 0))
     return;
   char *e;
@@ -376,30 +363,30 @@ void DrawRailSparks(List006326a0 *list, i32 index, char *obj) {
   if (((Rail00632800Ent *)e)->f7c > 4.0f) {
     mask |= 6;
   }
-  if ((mask & 1) && *(i32 *)(*(char **)(obj + 0x50) + 0x1c) != 0) {
+  if ((mask & 1) && obj->p50->points_of_interest[2] != 0) {
     AddVariableShotDebrisEffectTimed1(
-        *(i32 *)(*(char **)(world->p138 + 8) + g_unk00966644 * 0x14),
-        (nuvec_s *)(obj + 0xc48), 0x28, FRAMETIME, 0, 0, 0);
+        world->debris_sys->entries[g_unk00966644].effect,
+        (nuvec_s *)&obj->locator_matrices[2].m30, 0x28, FRAMETIME, 0, 0, 0);
   }
-  if ((mask & 2) && *(i32 *)(*(char **)(obj + 0x50) + 0x20) != 0) {
+  if ((mask & 2) && obj->p50->points_of_interest[3] != 0) {
     AddVariableShotDebrisEffectTimed1(
-        *(i32 *)(*(char **)(world->p138 + 8) + g_unk00966644 * 0x14),
-        (nuvec_s *)(obj + 0xc88), 0x28, FRAMETIME, 0, 0, 0);
+        world->debris_sys->entries[g_unk00966644].effect,
+        (nuvec_s *)&obj->locator_matrices[3].m30, 0x28, FRAMETIME, 0, 0, 0);
   }
-  if ((mask & 4) && *(i32 *)(*(char **)(obj + 0x50) + 0x24) != 0) {
+  if ((mask & 4) && obj->p50->points_of_interest[4] != 0) {
     AddVariableShotDebrisEffectTimed1(
-        *(i32 *)(*(char **)(world->p138 + 8) + g_unk00966644 * 0x14),
-        (nuvec_s *)(obj + 0xcc8), 0x28, FRAMETIME, 0, 0, 0);
+        world->debris_sys->entries[g_unk00966644].effect,
+        (nuvec_s *)&obj->locator_matrices[4].m30, 0x28, FRAMETIME, 0, 0, 0);
   }
-  if ((mask & 8) && *(i32 *)(*(char **)(obj + 0x50) + 0x28) != 0) {
+  if ((mask & 8) && obj->p50->points_of_interest[5] != 0) {
     AddVariableShotDebrisEffectTimed1(
-        *(i32 *)(*(char **)(world->p138 + 8) + g_unk00966644 * 0x14),
-        (nuvec_s *)(obj + 0xd08), 0x28, FRAMETIME, 0, 0, 0);
+        world->debris_sys->entries[g_unk00966644].effect,
+        (nuvec_s *)&obj->locator_matrices[5].m30, 0x28, FRAMETIME, 0, 0, 0);
   }
   if (mask != 0) {
-    ConstantRumble((GameObject_s *)obj, 0.25f, 0.0f);
-    PlaySfxById(GetSfxId("sparks"), (nuvec_s *)(obj + 0x5c));
-    PlaySfxById(GetSfxId("minecart_wheels_squeal"), (nuvec_s *)(obj + 0x5c));
+    ConstantRumble(obj, 0.25f, 0.0f);
+    PlaySfxById(GetSfxId("sparks"), &obj->position);
+    PlaySfxById(GetSfxId("minecart_wheels_squeal"), &obj->position);
   }
 }
 
@@ -441,21 +428,20 @@ i32 MovePlayer_Rails(GameObject_s *object) {
   f32 fa = 0.0f;
   f32 fb;
   f32 step;
-  char *world = (char *)WorldInfo_CurrentlyActive();
-  Unk632a00Rd *rd = *(Unk632a00Rd **)((char *)object + 0x112c);
-  Unk632a00List *sys = *(Unk632a00List **)(world + 0x528c);
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+  Unk632a00Rd *rd = (Unk632a00Rd *)object->p112c;
+  Unk632a00List *sys = (Unk632a00List *)world->rail_sys;
   nuvec_s v1 = v001;
   if (sys != 0) {
     fa = rd->fa;
     fb = rd->fb;
-    if (*(u32 *)(*(char **)(*(char **)((char *)object + 0x54) + 0x24) + 0x148) &
-        0x20000000) {
-      idx = Rail_GetRailId((List006326a0 *)sys, (Big006326e0 *)object);
+    if (object->p54->game_character->flags148 & 0x20000000) {
+      idx = Rail_GetRailId((List006326a0 *)sys, object);
       if (idx != -1) {
         nuvec_s v2 = v001;
         nuvec_s neg;
         sp = (nuhspecial_s *)&sys->entries[idx];
-        if (*(u8 *)((char *)object + 0x1fc) & 0x80) {
+        if (object->b1fc & 0x80) {
           f32 f_old = ((Unk632a00Ent *)sp)->f;
           sys->entries[idx].g = SeekLinearF(
               sys->entries[idx].g, fa, FRAMETIME * g_unk009651e4 * NuFabs(fa));
@@ -465,8 +451,7 @@ i32 MovePlayer_Rails(GameObject_s *object) {
               SeekValF(sys->entries[idx].f, sys->entries[idx].g, 8.0f);
           if (f_old != 0.0f && sys->entries[idx].f < 0.0005f &&
               sys->entries[idx].f > (-0.0005f)) {
-            PlaySfxById(GetSfxId("minecart_rail_clunk"),
-                        (nuvec_s *)((char *)object + 0x5c));
+            PlaySfxById(GetSfxId("minecart_rail_clunk"), &object->position);
             sys->entries[idx].f = 0.0f;
           }
           if (!(sys->entries[idx].flags & 2)) {
@@ -482,11 +467,11 @@ i32 MovePlayer_Rails(GameObject_s *object) {
               sys->entries[idx].h = 0.0f;
             }
           }
-        } else if (*(u8 *)((char *)object + 0x24c) != 0xff) {
+        } else if ((u8)object->b24c != 0xff) {
           nuvec_s d;
-          NuVecDist((nuvec_s *)((char *)object + 0x80),
-                    (nuvec_s *)((char *)Player[0] + 0x80), &d);
-          NuVecRotateY(&d, &d, *(u16 *)((char *)object + 0x246));
+          NuVecDist(&object->collision_position, &Player[0]->collision_position,
+                    &d);
+          NuVecRotateY(&d, &d, object->movement_angle);
           step = g_unk009651e4 * FRAMETIME;
           sys->entries[idx].g = SeekLinearF(sys->entries[idx].g, 0.0f, step);
           sys->entries[idx].f =
@@ -501,9 +486,9 @@ i32 MovePlayer_Rails(GameObject_s *object) {
           }
         } else {
           nuvec_s d;
-          NuVecDist((nuvec_s *)((char *)object + 0x80),
-                    (nuvec_s *)((char *)Player[0] + 0x80), &d);
-          NuVecRotateY(&d, &d, *(u16 *)((char *)object + 0x246));
+          NuVecDist(&object->collision_position, &Player[0]->collision_position,
+                    &d);
+          NuVecRotateY(&d, &d, object->movement_angle);
           if (d.z < 0.0f) {
             step = g_unk009651e4 * FRAMETIME;
             sys->entries[idx].g = SeekLinearF(sys->entries[idx].g, 1.0f, step);
@@ -542,8 +527,8 @@ i32 MovePlayer_Rails(GameObject_s *object) {
             sys->entries[idx].h > 10.0f) {
           sys->entries[idx].flags |= 4;
         }
-        *(u32 *)((char *)object + 0x1fc) |= 0x20;
-        *(u8 *)((char *)object + 0x15c2) = 5;
+        object->flags1fc |= 0x20;
+        object->b15c2 = 5;
         if (NuSpecialExistsFn(sp)) {
           f32 x;
           nuinstanim_s *ia =
@@ -563,47 +548,44 @@ i32 MovePlayer_Rails(GameObject_s *object) {
             x = 1.0f;
           }
           if (NuSpecialGetVisibilityFn(sp)) {
-            f32 y0 = *(f32 *)((char *)object + 0x10cc);
-            EvalAnim(sp, x, (numtx_s *)((char *)object + 0x1098), 1);
-            NuMtxPreRotateY((numtx_s *)((char *)object + 0x1098), 0x8000);
-            *(nuvec_s *)((char *)object + 0x1c0) =
-                *(nuvec_s *)((char *)object + 0x10c8);
+            f32 y0 = object->vehicle_orientation.m31;
+            EvalAnim(sp, x, &object->vehicle_orientation, 1);
+            NuMtxPreRotateY(&object->vehicle_orientation, 0x8000);
+            object->v1c0 = *(nuvec_s *)&object->vehicle_orientation.m30;
             if (sys->entries[idx].flags & 4) {
-              *(f32 *)((char *)object + 0x10cc) =
-                  *(f32 *)((char *)object + 0x6c) * FRAMETIME + y0;
+              object->vehicle_orientation.m31 =
+                  object->velocity.y * FRAMETIME + y0;
             }
           } else {
-            EvalAnim(sp, x, (numtx_s *)((char *)object + 0x1098), 1);
-            NuMtxPreRotateY((numtx_s *)((char *)object + 0x1098), 0x8000);
+            EvalAnim(sp, x, &object->vehicle_orientation, 1);
+            NuMtxPreRotateY(&object->vehicle_orientation, 0x8000);
           }
-          nuvec_s *position = (nuvec_s *)((char *)object + 0x10c8);
-          numtx_s mtx = *(numtx_s *)((char *)object + 0x1098);
-          NuVecDist(position, (nuvec_s *)((char *)object + 0x5c),
-                    (nuvec_s *)((char *)object + 0x1440));
-          NuVecScale((nuvec_s *)((char *)object + 0x1440),
-                     (nuvec_s *)((char *)object + 0x1440), 1.0f / FRAMETIME);
-          *(nuvec_s *)((char *)object + 0x8c) = *position;
-          *(nuvec_s *)((char *)object + 0x5c) = *position;
-          *(nuvec_s *)((char *)object + 0x1b4) = *position;
-          NuVecRotateY(&v1, &v1, *(u16 *)((char *)object + 0x246) + 0x4000);
+          nuvec_s *position = (nuvec_s *)&object->vehicle_orientation.m30;
+          numtx_s mtx = object->vehicle_orientation;
+          NuVecDist(position, &object->position, &object->target_velocity);
+          NuVecScale(&object->target_velocity, &object->target_velocity,
+                     1.0f / FRAMETIME);
+          object->start_position = *position;
+          object->position = *position;
+          object->last_safe_position = *position;
+          NuVecRotateY(&v1, &v1, object->movement_angle + 0x4000);
           NuVecScale(&v1, &v1, (f32)(sys->entries[idx].f * 0.3330000042915344));
-          NuVecAdd((nuvec_s *)((char *)object + 0x5c),
-                   (nuvec_s *)((char *)object + 0x5c), &v1);
+          NuVecAdd(&object->position, &object->position, &v1);
           NuVecNeg(&neg, position);
           NuMtxPreTranslate(&mtx, &neg);
           NuVecMtxRotate(&v2, &v2, &mtx);
           {
             i32 ang = NuAtan2D(v2.x, v2.z);
-            *(u16 *)((char *)object + 0x246) = (u16)ang;
-            *(u16 *)((char *)object + 0x5a) = (u16)ang;
-            *(u16 *)((char *)object + 0x58) = (u16)ang;
+            object->movement_angle = (u16)ang;
+            object->movement_facing_angle = (u16)ang;
+            object->facing_angle = (u16)ang;
           }
-          DrawRailSparks((List006326a0 *)sys, idx, (char *)object);
+          DrawRailSparks((List006326a0 *)sys, idx, object);
         } else if (NuSpecialExistsFn((nuhspecial_s *)&sys->entries[idx])) {
           NuSpecialGetVisibilityFn((nuhspecial_s *)&sys->entries[idx]);
         }
       }
-      FUN_005de070((WORLDINFO_s *)WORLD, (GameObject_s *)object);
+      FUN_005de070(WORLD, object);
       return 1;
     }
   }
@@ -623,9 +605,9 @@ void FUN_00633360(List006326a0 *list, nuvec_s *a, nuvec_s *pos, char **objs,
     i32 n = 0;
     NuVecDist(pos, a, &d);
     for (i = 0; i < count; i++) {
-      char *o = objs[i];
-      if (o != 0 && (*(u8 *)(o + 0x1fc) & 0x80)) {
-        i32 idx = Rail_GetRailId(list, (Big006326e0 *)o);
+      GameObject_s *o = (GameObject_s *)objs[i];
+      if (o != 0 && (o->b1fc & 0x80)) {
+        i32 idx = Rail_GetRailId(list, o);
         if (idx != -1) {
           sum += *(f32 *)(list->entries + idx * 0xa84 + 0xa78);
           n++;

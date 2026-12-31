@@ -1,5 +1,8 @@
 // gameapi/characters_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../batman/unk_00431950.h"
+#include "../batman/worldinfo_type_unk.h"
+#include "../nu2api/nu3d/nugscn_unk.h"
 #include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
@@ -15,6 +18,7 @@
 #include "gameapi_types.h"
 #include "gameobject1144_unk.h"
 #include "gcdata_unk.h"
+#include "shadowmtl_unk.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -23,21 +27,6 @@ typedef struct CHARSCENE_s {
   NUGSCN *scene;      // 0x00
   NUHSPECIAL special; // 0x04
 } CHARSCENE;
-struct HOSEMTL_s {
-  u8 pad0[0x40];
-  u32 attrib_lo : 4; // 0x40
-  u32 attrib_4 : 8;
-  u32 alpha_mode : 2; // 0x40 bits 12-13
-  u32 attrib_14 : 2;  // 0x40 bits 14-15
-  u32 attrib_hi : 16;
-  u8 pad44[0x54 - 0x44];
-  f32 r; // 0x54
-  f32 g; // 0x58
-  f32 b; // 0x5c
-  u8 pad60[0x70 - 0x60];
-  f32 alpha; // 0x70
-  u16 tid;   // 0x74
-};
 
 i32 g_unk00963c54 = -1;
 char IconPath[64] = "stuff\\icons\\";
@@ -203,8 +192,8 @@ GCDATA g_unk00963cd0 = {
 f32 g_unk00963fb0 = 0.03f;
 i32 g_hoseUseCharTexture = 1;
 static NUGSCN **IconScene = 0;
-HOSEMTL_s *g_hoseMtl = 0;
-HOSEMTL_s *g_hoseMtlTextured = 0;
+SHADOWMTL_s *g_hoseMtl = 0;
+SHADOWMTL_s *g_hoseMtlTextured = 0;
 CHARACTERDATA *CDataList = 0;
 i32 CHARCOUNT = 0;
 static CHARSCENE *CharScene_Area = 0;
@@ -439,18 +428,7 @@ NUGSCN *IconScene_FindById(i32 id) {
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 plane);
 char *LevelObject_FindNameFromIndex(i32 index);
 
-typedef struct ICONLISTENT_s {
-  i16 id;
-  u8 enabled; // 0x02
-  u8 pad3;
-} ICONLISTENT;
-
-typedef struct GSCNIconView_s {
-  u8 pad0[0x110];
-  u8 *extra; // 0x110, flags dword at +0x74
-} GSCNIconView;
-
-void IconScenes_Load(ICONLISTENT *list, i32 unused, VARIPTR *buf_a,
+void IconScenes_Load(APICHARACTERMODELLIST_s *list, i32 unused, VARIPTR *buf_a,
                      VARIPTR *buf_end) {
   char name[96];
   char hat[64];
@@ -461,10 +439,10 @@ void IconScenes_Load(ICONLISTENT *list, i32 unused, VARIPTR *buf_a,
 
   if (list != NULL && IconScene != NULL) {
     plane = NuMtlSetCurrentRenderPlane(0);
-    id = list->id;
+    id = list->model_id;
     while (id != -1) {
       i32 lvl;
-      if (IconScene[id] == NULL && list->enabled != 0 &&
+      if (IconScene[id] == NULL && list->load != 0 &&
           (lvl = CDataList[id].icon_model) != -1) {
         memset(GCDataList[id].icon_special, 0, 12);
         NuStrCpy(name, LevelObject_FindNameFromIndex(lvl));
@@ -474,10 +452,10 @@ void IconScenes_Load(ICONLISTENT *list, i32 unused, VARIPTR *buf_a,
         scene = NuGScnRead(buf_a, *buf_end, path);
         IconScene[id] = scene;
         if (scene != NULL) {
-          GSCNIconView *view = (GSCNIconView *)scene;
+          nugscn_s *view = scene;
           char *p;
-          if (view->extra != NULL)
-            *(u32 *)(view->extra + 0x74) |= 0x10;
+          if (view->display_list != NULL)
+            *(u32 *)((u8 *)view->display_list + 0x74) |= 0x10;
           char *found = NuStrIStr(name, "icon_");
           p = (found == name) ? name + 5 : name;
           NuStrCpy(hat, "hat_");
@@ -487,7 +465,7 @@ void IconScenes_Load(ICONLISTENT *list, i32 unused, VARIPTR *buf_a,
         }
       }
       list++;
-      id = list->id;
+      id = list->model_id;
     }
     NuMtlSetCurrentRenderPlane(plane);
   }
@@ -506,14 +484,6 @@ void IconScenes_Dump() {
   }
 }
 
-struct IconDrawWorld {
-  u8 pad0[0x2b04];
-  u8 *specials; // 0x2b04, 0x10 per special
-};
-struct IconObjTab {
-  u32 pad0;
-  char *name; // 0x04, 8 per entry
-};
 struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
@@ -535,20 +505,20 @@ void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
   i32 saved;
   i32 idx;
   NUGSCN *scene;
-  IconDrawWorld *world;
+  WORLDINFO_s *world;
 
-  world = (IconDrawWorld *)WorldInfo_CurrentlyActive();
+  world = WorldInfo_CurrentlyActive();
   saved = g_unk00acb844;
   g_unk00acb844 = 0;
   drawcharicon_i_panel = -1;
-  if ((IconObjTab *)ObjTabList == 0 || world == 0)
+  if ((Unk426270Sc *)ObjTabList == 0 || world == 0)
     return;
   if (special_index != -1) {
     if (saved != 0)
       NuSpecialFind(things_scene, &local,
-                    ((IconObjTab *)ObjTabList)[special_index].name, 1);
+                    ((Unk426270Sc *)ObjTabList)[special_index].name, 1);
     else
-      local = *(NUHSPECIAL *)(world->specials + special_index * 0x10);
+      local = world->lev_objs[special_index].special;
     if (NuSpecialExistsFn(&local)) {
       draw_z = z + 1.0;
       DrawPanel3DObject(x, y, draw_z, scale, scale, scale, 0, 0, 0, &local, 0,
@@ -576,7 +546,7 @@ void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
     if (name != 0 && name->text != 0) {
       scene = IconScene_FindById(id);
       if (scene != 0) {
-        NuStrCpy(path, ((IconObjTab *)ObjTabList)[idx].name);
+        NuStrCpy(path, ((Unk426270Sc *)ObjTabList)[idx].name);
         NuStrCat(path, name->text);
         NuSpecialFind(scene, &local, path, 1);
         goto check;
@@ -586,14 +556,15 @@ void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
       if (id != -1) {
         scene = IconScene_FindById(id);
         if (scene != 0) {
-          NuSpecialFind(scene, &local, ((IconObjTab *)ObjTabList)[idx].name, 1);
+          NuSpecialFind(scene, &local, ((Unk426270Sc *)ObjTabList)[idx].name,
+                        1);
           goto check;
         }
       }
-      NuSpecialFind(things_scene, &local, ((IconObjTab *)ObjTabList)[idx].name,
+      NuSpecialFind(things_scene, &local, ((Unk426270Sc *)ObjTabList)[idx].name,
                     1);
     } else {
-      local = *(NUHSPECIAL *)(world->specials + idx * 0x10);
+      local = world->lev_objs[idx].special;
     }
   check:
     if (NuSpecialExistsFn(&local) == 0)
@@ -819,21 +790,22 @@ numtl_s *NuMtlCreate(i32 count);
 
 // same as the Mac's initHose
 void initHose() {
-  g_hoseMtl = (HOSEMTL_s *)NuMtlCreate(1);
-  g_hoseMtl->r = 1.0f;
-  g_hoseMtl->g = 1.0f;
-  g_hoseMtl->b = 1.0f;
-  g_hoseMtl->alpha_mode = 2;
-  g_hoseMtl->attrib_14 = 0;
-  g_hoseMtl->alpha = 1.0f;
-  g_hoseMtl->attrib_lo = 0;
+  g_hoseMtl = (SHADOWMTL_s *)NuMtlCreate(1);
+  g_hoseMtl->f54 = 1.0f;
+  g_hoseMtl->f58 = 1.0f;
+  g_hoseMtl->f5c = 1.0f;
+  g_hoseMtl->attrib12 = 2;
+  g_hoseMtl->z_mode = 0;
+  g_hoseMtl->f70 = 1.0f;
+  g_hoseMtl->filter_mode = 0;
   NuMtlUpdate((numtl_s *)g_hoseMtl);
-  g_hoseMtlTextured = (HOSEMTL_s *)NuMtlCreate(1);
+  g_hoseMtlTextured = (SHADOWMTL_s *)NuMtlCreate(1);
 }
 extern "C" void NuRndrCurve(f32 *points, i32 count, i32 a, f32 b, f32 c,
-                            HOSEMTL_s *material, u32 colour, f32 d);
+                            SHADOWMTL_s *material, u32 colour, f32 d);
 
-void DrawHoseEx(HOSECHARDATA_s *data, numtx_s *mtx, HOSEMTL_s *mtl, f32 width) {
+void DrawHoseEx(HOSECHARDATA_s *data, numtx_s *mtx, SHADOWMTL_s *mtl,
+                f32 width) {
   nuvec_s in[4];
   __declspec(align(16)) f32 out[4][4];
   i8 *loc;
@@ -848,7 +820,7 @@ void DrawHoseEx(HOSECHARDATA_s *data, numtx_s *mtx, HOSEMTL_s *mtl, f32 width) {
       for (i = 0; i < 4; i++) {
         i32 ix = loc[i];
         if (ix != -1) {
-          in[n] = *(nuvec_s *)((u8 *)mtx + ix * 0x40 + 0x30);
+          in[n] = *(nuvec_s *)&mtx[ix].m30;
           n++;
         }
       }
@@ -869,7 +841,7 @@ void DrawHoseEx(HOSECHARDATA_s *data, numtx_s *mtx, HOSEMTL_s *mtl, f32 width) {
 
 void DrawHose(GameObject_s *object) {
   HOSEOBJ_s *obj = (HOSEOBJ_s *)object;
-  HOSEMTL_s *mtl = g_hoseMtl;
+  SHADOWMTL_s *mtl = g_hoseMtl;
   if (obj != 0 && obj->p54->data->hose_locator != 0xff) {
     for (i32 i = 0; g_hoseUseCharTexture != 0 && i < obj->p50->parts->count;
          i++) {
@@ -890,7 +862,6 @@ struct CharPlayerView {
   i16 a;
   i16 b;
 };
-struct Unk00acad34;
 
 void CharacterBitsAlloc(u32 *cursor) {
   *cursor = (*cursor + 3) & ~3;
@@ -906,7 +877,7 @@ char *FUN_00620440(u32 mask) {
     if (Collection_Got(id) && (GCDataList[id].abilities & mask) == mask) {
       CharPlayerView *p = (CharPlayerView *)g_obj00acad30.chars;
       if (p == NULL || (id != p->a && id != p->b))
-        return (char *)&apicharsys->models[i];
+        return (char *)&apicharsys->models[i].model_id;
     }
   }
   return NULL;

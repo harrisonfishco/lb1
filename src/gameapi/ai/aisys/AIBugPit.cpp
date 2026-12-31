@@ -12,6 +12,7 @@ static void AIDebugUnk006a10c0(...) {}
 
 #include "AIBugPit.h"
 #include "../../../batman/gameai_unk.h"
+#include "../../../batman/nufpjmp_unk.h"
 #include "../../../nu2api/nu3d/nu3d_types.h"
 #include "../../../nu2api/nu3d/nuspecial.h"
 #include "../../../nu2api/nucore/common.h"
@@ -40,10 +41,6 @@ static void AIDebugUnk006a10c0(...) {}
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-typedef struct nufpcomjmp_s {
-  char *fn_name;
-  void (*fn)(struct nufpar_s *parser);
-} NUFPCOMJMP;
 struct AISCRIPTCONST_s {
   char name[0x20]; // 0x00
   f32 default_val; // 0x20

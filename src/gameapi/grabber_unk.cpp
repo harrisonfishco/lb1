@@ -619,17 +619,18 @@ void PlaySfxById(i32 sfx_id, nuvec_s *position);
        ? (nuvec_s *)&(g)->grab_matrix.m30                                      \
        : &(g)->position)
 
-void rtlResetEx(char *o, i32 flag);
-void FUN_0058c440(char *obj);
+void rtlResetEx(RTL_DATA *o, i32 flag);
+void FUN_0058c440(RTL_DATA *obj);
 void rtlApplySetScale(void *a, struct RTL_DATA *p, void *c, i32 d, void *e,
                       f32 f, i32 g);
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
-i32 FUN_0059b990(void *model, void *character_data, void *animation,
-                 void *matrix, void *secondary, void *reflection, void *unused,
-                 void *auxiliary, void *object, u32 flags, void *joints,
-                 i32 joint_count, i32 paused, f32 frametime, void *output,
-                 void *callback, void *debris);
+i32 FUN_0059b990(CHARACTERMODEL_s *model, void *character_data,
+                 ANIMPACKET_s *animation, void *matrix, void *secondary,
+                 void *reflection, void *unused, void *auxiliary,
+                 GameObject_s *object, u32 flags,
+                 NUHGOBJ_JOINT_OVERRIDE *joints, i32 joint_count, i32 paused,
+                 f32 frametime, void *output, void *callback, void *debris);
 i32 MatrixReflectionVU0_AXISY(numtx_s *matrix, f32 plane, f32 override_plane,
                               numtx_s *result);
 i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
@@ -664,10 +665,10 @@ void Grabber_Draw(WORLDINFO_s *world) {
   }
   if (g->model != 0) {
     grab_position = GRABBERGRABPOS005FE000(g);
-    rtlResetEx((char *)&lights, 1);
+    rtlResetEx(&lights, 1);
     rtlApplySetScale(WORLD->rtl_set, &lights, grab_position, 0, (void *)-1,
                      1.0f, 0);
-    FUN_0058c440((char *)&lights);
+    FUN_0058c440(&lights);
   } else if (!NuSpecialGetVisibilityFn(&g->special)) {
     return;
   }
@@ -717,8 +718,9 @@ void Grabber_Draw(WORLDINFO_s *world) {
       matrix.m31 = grabbed->locator_matrices[1].m31;
       matrix.m32 = grabbed->locator_matrices[1].m32;
     }
-    if (FUN_0059b990(g->model, &CDataList[g->model->model_id], &g->anim,
-                     &matrix, 0, g->shadow_h != 2000000.0f ? &reflection : 0, 0,
+    if (FUN_0059b990((CHARACTERMODEL_s *)g->model,
+                     &CDataList[g->model->model_id], &g->anim, &matrix, 0,
+                     g->shadow_h != 2000000.0f ? &reflection : 0, 0,
                      &g->grab_matrix, 0, 0xffff, 0, 0, Paused, FRAMETIME,
                      joints, 0, WORLD->debris_sys)) {
       g->flags |= 1;

@@ -10,8 +10,10 @@
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "cable_unk.h"
+#include "worldinfo_type_unk.h"
 #include <stddef.h>
 #include <string.h>
+struct AIGROUP_s;
 // The rest of this TU is the Mac's GizBombGen file (saga
 // legoapi/gizmos/traps/gizbombgen.cpp, Gizbombgen_ReadAnimSetData ..
 // GizBombGen_RegisterGizmo 0x485e90); callbacks named by their
@@ -86,7 +88,7 @@ i32 GizmoFileReadGameAnimSet(GAMEANIMSET *set, char *world,
                              char *prefix, char *suffix);
 
 static void Gizbombgen_ReadAnimSetData(void *obj_ptr, u8 version) {
-  GAMEANIMOBJ *obj = (GAMEANIMOBJ *)obj_ptr;
+  GAMEANIMOBJ *obj = (GAMEANIMOBJ_s *)obj_ptr;
   if (obj != NULL) {
     i16 dummy;
     i16 *data = (i16 *)obj->object_data;
@@ -176,25 +178,22 @@ i32 GameAnimSet_GetAveragePos(GAMEANIMSET_s *set, nuvec_s *position,
                               i32 include_static);
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 
-#define BOMBGENRESET00485460(generator, system)                                \
-  {                                                                            \
-    (generator)->active = 1;                                                   \
-    (generator)->visible = 1;                                                  \
-    if ((generator)->anim_set != NULL) {                                       \
-      GameAnimSet_EvaluateState((GAMEANIMSET_s *)(generator)->anim_set);       \
-      (generator)->v1c = (generator)->position;                                \
-      GameAnimSet_GetAveragePos((GAMEANIMSET_s *)(generator)->anim_set,        \
-                                &(generator)->v1c, 0, 1, 1);                   \
-    }                                                                          \
-    if ((generator)->bomb != NULL && (system)->kill_bombs_on_reset) {          \
-      KillGameObject((generator)->bomb, 4, 0);                                 \
-    }                                                                          \
-    (generator)->bomb = NULL;                                                  \
-  }
-
 static __declspec(noinline) void FUN_00485460(GIZBOMBGEN *generator,
                                               GIZBOMBGENSYS *system) {
-  BOMBGENRESET00485460(generator, system);
+  {
+    (generator)->active = 1;
+    (generator)->visible = 1;
+    if (generator->anim_set != NULL) {
+      GameAnimSet_EvaluateState((GAMEANIMSET_s *)generator->anim_set);
+      generator->v1c = generator->position;
+      GameAnimSet_GetAveragePos((GAMEANIMSET_s *)generator->anim_set,
+                                &generator->v1c, 0, 1, 1);
+    }
+    if (generator->bomb != NULL && (system)->kill_bombs_on_reset) {
+      KillGameObject(generator->bomb, 4, 0);
+    }
+    generator->bomb = NULL;
+  };
 }
 
 // View of WORLDINFO_s reset words.
@@ -225,8 +224,6 @@ extern i16 id_DRAGBOMBBONUS;
 extern i16 id_DRAGBOMBBONUS2;
 extern GameObject_s *Player[8];
 
-struct DynPathInfo;
-struct DynGroup;
 struct nugspline_s;
 struct PLAYERITEMTYPE_s;
 
@@ -237,7 +234,7 @@ i32 GameAnimSet_GetAveragePos(GAMEANIMSET_s *set, nuvec_s *position,
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 GameObject_s *
 AddDynamicCreature(i32 model, NUVEC *position, i32 angle, char *script_name,
-                   struct AIPATHINFO_s *path_info_, DynGroup *group,
+                   struct AIPATHINFO_s *path_info_, AIGROUP_s *group,
                    i32 set_on_surface, struct nugspline_s *spline,
                    NUVEC *spline_offset, i32 spline_mode, i32 creature_set,
                    struct PLAYERITEMTYPE_s *item);
@@ -273,7 +270,20 @@ static void FUN_00485540(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress) {
   i32 index;
   i32 shared_bomb;
   for (index = 0; index < system->count; ++index, ++generator) {
-    BOMBGENRESET00485460(generator, system);
+    {
+      (generator)->active = 1;
+      (generator)->visible = 1;
+      if (generator->anim_set != NULL) {
+        GameAnimSet_EvaluateState((GAMEANIMSET_s *)generator->anim_set);
+        generator->v1c = generator->position;
+        GameAnimSet_GetAveragePos((GAMEANIMSET_s *)generator->anim_set,
+                                  &generator->v1c, 0, 1, 1);
+      }
+      if (generator->bomb != NULL && (system)->kill_bombs_on_reset) {
+        KillGameObject(generator->bomb, 4, 0);
+      }
+      generator->bomb = NULL;
+    };
     if (progress != NULL && index < 96) {
       i32 word = index / 32;
       u32 mask = 1u << (index & 31);
@@ -323,18 +333,14 @@ static void FUN_00485540(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress) {
   }
 }
 
-#define SETANIMSETVISIBILITY00485890(set, visible)                             \
-  {                                                                            \
-    GAMEANIMOBJ *obj;                                                          \
-    for (obj = (set)->objects; obj != NULL; obj = obj->next) {                 \
-      if ((visible) || !(*(i16 *)obj->object_data & 1))                        \
-        NuSpecialSetVisibility(&obj->special, (visible));                      \
-    }                                                                          \
-  }
-
 static __declspec(noinline) void FUN_00485890(GAMEANIMSET_s *set, i32 visible) {
-  if (set != NULL)
-    SETANIMSETVISIBILITY00485890(set, visible);
+  if (set != NULL) {
+    GAMEANIMOBJ *obj;
+    for (obj = set->objects; obj != NULL; obj = obj->next) {
+      if ((visible) || !(*(i16 *)obj->object_data & 1))
+        NuSpecialSetVisibility(&obj->special, (visible));
+    }
+  };
 }
 
 static void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
@@ -351,7 +357,14 @@ static void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
           generator->anim_set == NULL)
         continue;
       if (generator->bomb != NULL) {
-        SETANIMSETVISIBILITY00485890((GAMEANIMSET_s *)generator->anim_set, 0);
+        {
+          GAMEANIMOBJ *obj;
+          for (obj = ((GAMEANIMSET_s *)generator->anim_set)->objects;
+               obj != NULL; obj = obj->next) {
+            if ((0) || !(*(i16 *)obj->object_data & 1))
+              NuSpecialSetVisibility(&obj->special, (0));
+          }
+        };
         if (generator->bomb->b257 != 0 ||
             !(generator->bomb->flags1fc & 0x1000)) {
           generator->bomb = NULL;

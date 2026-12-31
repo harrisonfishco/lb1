@@ -1,12 +1,14 @@
 // batman/unk_004efef0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/charactermodel_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameobject1144_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/timer_unk.h"
+#include "../gameapi/unk_006410f0.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -14,6 +16,8 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "cinfoentry_unk.h"
+#include "worldinfo_type_unk.h"
 // The rest of this TU is the Mac's Signal file (saga
 // legoapi/props/objects/signal.cpp, .. Signals_RegisterGizmo 0x4f2170);
 // callbacks named by their RegisterGizmo slot.
@@ -25,6 +29,7 @@
 #include <math.h>
 #include <stddef.h>
 #include <string.h>
+struct RTL_DATA;
 
 f32 g_unk00943e94 = 1.8f;
 
@@ -153,18 +158,13 @@ static i32 Signals_Load(void *world_ptr, void *unused) {
   return 0;
 }
 
-struct PickupHolder_s {
-  char pad0[0x51d4];
-  char *items;
-  i32 count;
-};
 extern "C" i16 NewPlatPickupInst(void *object, i32 type);
 
-void Signals_InitTerrain(PickupHolder_s *w) {
+void Signals_InitTerrain(WORLDINFO_s *w) {
   i32 i;
-  for (i = 0; i < w->count; i++) {
-    *(i16 *)(w->items + i * 0x3d8 + 0xa8) =
-        NewPlatPickupInst(w->items + i * 0x3d8, 2);
+  for (i = 0; i < w->signal_count; i++) {
+    w->signals[i].platform_id =
+        NewPlatPickupInst((char *)w->signals + i * 0x3d8, 2);
   }
 }
 
@@ -313,7 +313,7 @@ static void FUN_004f0700(SIGNAL *s) {
   NuVecAdd(&s->v90, &s->v90, &s->position);
   s->item8c = Unk_FindItemByByte19(s->b75);
   if (s->item8c == 0) {
-    s->item8c = *(char **)g_itemTable;
+    s->item8c = (char *)g_itemTable->items;
   }
   s->b74 = s->item8c[0x18];
   s->b75 = s->item8c[0x19];
@@ -340,7 +340,7 @@ static void FUN_004f0700(SIGNAL *s) {
   NuMtxRotateZ((numtx_s *)s, s->ang6c);
   NuMtxRotateX((numtx_s *)s, s->ang6a);
   NuMtxTranslate((numtx_s *)s, &s->position);
-  FUN_0063e260(&s->position, (char *)s + 0xc0,
+  FUN_0063e260(&s->position, &s->blowups[4],
                WorldInfo_CurrentlyActive()->rtl_set);
   Signal_ResetAnim((SignalAnimView *)s);
 }
@@ -351,17 +351,17 @@ struct Unk4f0970Sig {
   u8 b1 : 1;
 };
 
-static void Signals_Reset(PickupHolder_s *w, i32 unused, char *data) {
+static void Signals_Reset(WORLDINFO_s *w, i32 unused, char *data) {
   char *s;
   i32 i;
   if (w == NULL) {
     return;
   }
-  s = w->items;
+  s = (char *)w->signals;
   if (s == NULL) {
     return;
   }
-  for (i = 0; i < w->count; i++, s += 0x3d8) {
+  for (i = 0; i < w->signal_count; i++, s += 0x3d8) {
     FUN_004f0700((SIGNAL *)s);
     if (data != NULL && i < 32) {
       i32 idx = i / 32;
@@ -391,46 +391,36 @@ struct Unk4f0a70Item {
   char padb0[0x3d8 - 0xb0];
 };
 
-#define UNK_4F0A70_PLAYER(j) ((GameObject_s *)Player[j])
-
 extern GameObject_s *Player[8];
 char *Unk_FindItemByIds(i32 id);
 
 i32 Unk_004f0a70(i16 *type) {
-  PickupHolder_s *w = (PickupHolder_s *)WorldInfo_CurrentlyActive();
-  Unk4f0a70Item *item = (Unk4f0a70Item *)w->items;
+  WORLDINFO_s *w = WorldInfo_CurrentlyActive();
+  Unk4f0a70Item *item = (Unk4f0a70Item *)w->signals;
   i32 i;
   i32 j;
-  for (i = 0; i < w->count; i++, item++) {
+  for (i = 0; i < w->signal_count; i++, item++) {
     switch (*type) {
     case 0x194:
       for (j = 0; j < 8; j++) {
-        if (UNK_4F0A70_PLAYER(j) != NULL &&
-            (UNK_4F0A70_PLAYER(j)->flags1fc & 0x1000) != 0 &&
-            UNK_4F0A70_PLAYER(j)->b257 == 0 &&
-            (UNK_4F0A70_PLAYER(j)->flags1fc & 0x80) != 0 &&
-            NuVecDistSqr(&item->position,
-                         &UNK_4F0A70_PLAYER(j)->collision_position,
+        if (Player[j] != NULL && (Player[j]->flags1fc & 0x1000) != 0 &&
+            Player[j]->b257 == 0 && (Player[j]->flags1fc & 0x80) != 0 &&
+            NuVecDistSqr(&item->position, &Player[j]->collision_position,
                          NULL) < 2.25f &&
-            item->b1 && item->b0 &&
-            item->id == UNK_4F0A70_PLAYER(j)->character_id) {
+            item->b1 && item->b0 && item->id == Player[j]->character_id) {
           return 1;
         }
       }
     case 0x195:
       for (j = 0; j < 8; j++) {
-        if (UNK_4F0A70_PLAYER(j) != NULL &&
-            (UNK_4F0A70_PLAYER(j)->flags1fc & 0x1000) != 0 &&
-            UNK_4F0A70_PLAYER(j)->b257 == 0 &&
-            (UNK_4F0A70_PLAYER(j)->flags1fc & 0x80) != 0 &&
-            UNK_4F0A70_PLAYER(j)->p1144 !=
-                (Unk_GameObject1144 *)Unk_FindItemByIds(
-                    UNK_4F0A70_PLAYER(j)->character_id) &&
-            NuVecDistSqr(&item->position,
-                         &UNK_4F0A70_PLAYER(j)->collision_position,
+        if (Player[j] != NULL && (Player[j]->flags1fc & 0x1000) != 0 &&
+            Player[j]->b257 == 0 && (Player[j]->flags1fc & 0x80) != 0 &&
+            Player[j]->p1144 != (Unk_GameObject1144 *)Unk_FindItemByIds(
+                                    Player[j]->character_id) &&
+            NuVecDistSqr(&item->position, &Player[j]->collision_position,
                          NULL) < 2.25f &&
             item->b1 && item->b0) {
-          u16 id = UNK_4F0A70_PLAYER(j)->character_id;
+          u16 id = Player[j]->character_id;
           if ((u16)item->id == id && item->item == Unk_FindItemByIds((i16)id)) {
             return 1;
           }
@@ -499,20 +489,20 @@ static void Signals_LateUpdate(WORLDINFO_s *world) {
         if (s->b77_2) {
           i32 j = 0;
           do {
-            char *p = (char *)Player[j];
-            if (p != 0 && (*(u32 *)(p + 0x1fc) & 1) != 0 &&
-                (*(u32 *)(p + 0x1fc) & 0x1000) != 0) {
+            GameObject_s *p = Player[j];
+            if (p != 0 && (p->flags1fc & 1) != 0 &&
+                (p->flags1fc & 0x1000) != 0) {
               char *q = s->item8c;
-              if (*(u16 *)(p + 0x15b0) == *(u16 *)(q + 0x48) ||
-                  *(u16 *)(p + 0x15b0) == *(u16 *)(q + 0x4a)) {
-                if (NuVecDistSqr((nuvec_s *)(p + 0x80), &s->v90, 0) <=
+              if ((u16)p->character_id == *(u16 *)(q + 0x48) ||
+                  (u16)p->character_id == *(u16 *)(q + 0x4a)) {
+                if (NuVecDistSqr(&p->collision_position, &s->v90, 0) <=
                     0.49000006914138794) {
                   nuvec_s off;
                   f32 along, dist, r, lat;
-                  NuVecSub(&off, (nuvec_s *)(p + 0x80), &s->position);
+                  NuVecSub(&off, &p->collision_position, &s->position);
                   along = NuVecDot(&off, &s->v80);
                   dist = NuVecMag(&off);
-                  r = *(f32 *)(p + 0x1dc) + 0.30000001192092896;
+                  r = p->radius + 0.30000001192092896;
                   lat = dist * dist - along * along;
                   if (lat < r * r) {
                     break;
@@ -534,20 +524,20 @@ static void Signals_LateUpdate(WORLDINFO_s *world) {
         if (s->cnt > 0) {
           s->cnt = s->cnt - 1;
         }
-        FUN_0063e260(&s->position, (char *)s + 0xc0, world->rtl_set);
+        FUN_0063e260(&s->position, &s->blowups[4], world->rtl_set);
         if (s->sae != -1) {
           if (s->b74 == 'b') {
             i16 m = apicharsys->playermodelids[id_BATMAN];
             if (m != -1) {
               UpdateMiniAnimPacket(&apicharsys->models[m],
-                                   (MINIANIMPACKET_s *)((char *)s + 0x3ac),
+                                   (MINIANIMPACKET_s *)&s->blowups[191],
                                    FRAMETIME * 30.0, 1.0f, FRAMETIME);
             }
           } else if (s->b74 == 'r') {
             i16 m = apicharsys->playermodelids[id_ROBIN];
             if (m != -1) {
               UpdateMiniAnimPacket(&apicharsys->models[m],
-                                   (MINIANIMPACKET_s *)((char *)s + 0x3ac),
+                                   (MINIANIMPACKET_s *)&s->blowups[191],
                                    FRAMETIME * 30.0, 1.0f, FRAMETIME);
             }
           }
@@ -558,38 +548,28 @@ static void Signals_LateUpdate(WORLDINFO_s *world) {
     } while (i < world->signal_count);
   }
 }
-struct Unk4f11a0World {
-  char pad0[0x51d4];
-  char *signals;
-  i32 signal_count;
-};
 struct Unk4f11a0Item {
   u8 pad0[0x48];
   u16 id48; // 0x48
   u16 id4a; // 0x4a
 };
-struct Unk4f11a0Object {
-  u8 pad0[0x15b0];
-  i16 character_id; // 0x15b0
-};
 
-char *FUN_004f11a0(char *w, nuvec_s *position, char *object, f32 *distance,
-                   i32 flag) {
+char *FUN_004f11a0(WORLDINFO_s *w, nuvec_s *position, GameObject_s *object,
+                   f32 *distance, i32 flag) {
   SIGNAL *nearest = NULL;
   f32 nearest_distance;
   SIGNAL *signal;
   i32 index;
-  signal = (SIGNAL *)((Unk4f11a0World *)w)->signals;
+  signal = w->signals;
   nearest_distance = 1e9f;
-  for (index = 0; index < ((Unk4f11a0World *)w)->signal_count;
-       ++index, ++signal) {
+  for (index = 0; index < w->signal_count; ++index, ++signal) {
     f32 signal_distance;
     if (object != NULL) {
       if (!signal->visible || !signal->active || signal->b77_2 ||
           (flag != 0 && (((Unk4f11a0Item *)signal->item8c)->id48 !=
-                             (u16)((Unk4f11a0Object *)object)->character_id ||
+                             (u16)object->character_id ||
                          ((Unk4f11a0Item *)signal->item8c)->id4a !=
-                             (u16)((Unk4f11a0Object *)object)->character_id))) {
+                             (u16)object->character_id))) {
         continue;
       }
       signal_distance = NuVecDistSqr(position, &signal->v90, NULL);
@@ -607,9 +587,9 @@ char *FUN_004f11a0(char *w, nuvec_s *position, char *object, f32 *distance,
   return (char *)nearest;
 }
 
-char *FindPickupByName(PickupHolder_s *w, char *name) {
-  char *item = w->items;
-  for (i32 i = 0; i < w->count; i++) {
+char *FindPickupByName(WORLDINFO_s *w, char *name) {
+  char *item = (char *)w->signals;
+  for (i32 i = 0; i < w->signal_count; i++) {
     if (NuStrICmp(item + 0x40, name) == 0)
       return item;
     item += 0x3d8;
@@ -625,7 +605,7 @@ extern WORLDINFO_s *WORLD;
 static void FUN_004f1330(nuvec_s *pos, f32 scale, f32 alpha) {
   WORLDINFO_s *w = WorldInfo_CurrentlyActive();
   numtx_s mtx;
-  numtx_s *m = (numtx_s *)&mtx;
+  numtx_s *m = &mtx;
   nuvec_s s;
   if (pos == NULL)
     return;
@@ -673,9 +653,9 @@ static void FUN_004f1550(SIGNAL *s, f32 scale) {
   special = -1;
   Unk4f1550Anim anim = {0.0f};
   numtx_s m;
-  char *model = NULL;
-  char *cd = NULL;
-  char *model2 = NULL;
+  CHARACTERMODEL_s *model = NULL;
+  CHARACTERDATA *cd = NULL;
+  CHARACTERMODEL_s *model2 = NULL;
   numtx_s mtxs[20] = {};
   nuvec_s pos;
   nuvec_s sv;
@@ -687,21 +667,21 @@ static void FUN_004f1550(SIGNAL *s, f32 scale) {
     i16 a = id_BATMAN;
     u16 t;
     if (a != -1 && (i16)(t = apicharsys->playermodelids[a]) != -1) {
-      cd = (char *)CDataList + a * 0x48;
-      h = *(f32 *)(cd + 0x38) - *(f32 *)(cd + 0x34);
-      model = (char *)apicharsys->models + (i16)t * 0x6c;
+      cd = &CDataList[a];
+      h = cd->top - cd->bottom;
+      model = &apicharsys->models[(i16)t];
     } else {
       a = id_BATGIRL;
       if (a != -1 && (i16)(t = apicharsys->playermodelids[a]) != -1) {
-        cd = (char *)CDataList + a * 0x48;
-        h = *(f32 *)(cd + 0x38) - *(f32 *)(cd + 0x34);
-        model = (char *)apicharsys->models + (i16)t * 0x6c;
+        cd = &CDataList[a];
+        h = cd->top - cd->bottom;
+        model = &apicharsys->models[(i16)t];
       }
     }
     if (*(u8 *)(s->item8c + 0x14) & 2) {
       u16 u = apicharsys->playermodelids[id_GLIDEPACK];
       if ((i16)u != -1) {
-        model2 = (char *)apicharsys->models + (i16)u * 0x6c;
+        model2 = &apicharsys->models[(i16)u];
       }
     }
     u8 kind = *(u8 *)(s->item8c + 0x4c);
@@ -714,9 +694,9 @@ static void FUN_004f1550(SIGNAL *s, f32 scale) {
     u16 a = id_ROBIN;
     u16 t;
     if (a != 0xffff && (i16)(t = apicharsys->playermodelids[(i16)a]) != -1) {
-      cd = (char *)CDataList + id_BATMAN * 0x48;
+      cd = &CDataList[id_BATMAN];
       h = CDataList[(i16)a].top - CDataList[(i16)a].bottom;
-      model = (char *)apicharsys->models + (i16)t * 0x6c;
+      model = &apicharsys->models[(i16)t];
       if (*(u8 *)(s->item8c + 0x4c) == 9) {
         special = 0x4a;
       }
@@ -729,9 +709,9 @@ static void FUN_004f1550(SIGNAL *s, f32 scale) {
       if ((i16)t == -1) {
         return;
       }
-      cd = (char *)CDataList + (i16)a * 0x48;
-      h = *(f32 *)(cd + 0x38) - *(f32 *)(cd + 0x34);
-      model = (char *)apicharsys->models + (i16)t * 0x6c;
+      cd = &CDataList[(i16)a];
+      h = cd->top - cd->bottom;
+      model = &apicharsys->models[(i16)t];
       if (*(u8 *)(s->item8c + 0x4c) == 9) {
         special = 0x4b;
       }
@@ -745,12 +725,11 @@ static void FUN_004f1550(SIGNAL *s, f32 scale) {
   pos = s->v90;
   pos.y = pos.y - h * 0.5;
   NuMtxSetRotationY(
-      (numtx_s *)&m,
-      (u16)(i32)(NuFmod(GameTimer.time_elapsed, 5.0f) / 5.0 * 65536.0));
-  NuMtxTranslate((numtx_s *)&m, &pos);
+      &m, (u16)(i32)(NuFmod(GameTimer.time_elapsed, 5.0f) / 5.0 * 65536.0));
+  NuMtxTranslate(&m, &pos);
   sv.x = sv.y = sv.z = scale;
-  NuMtxPreScale((numtx_s *)&m, &sv);
-  AnimPacket_MiniToFull((MINIANIMPACKET_s *)((char *)s + 0x3ac),
+  NuMtxPreScale(&m, &sv);
+  AnimPacket_MiniToFull((MINIANIMPACKET_s *)&s->blowups[191],
                         (ANIMPACKET_s *)&anim);
   switch (*(i8 *)((char *)s + 0x76)) {
   case 1:
@@ -764,25 +743,25 @@ static void FUN_004f1550(SIGNAL *s, f32 scale) {
     flags = *(u32 *)(s->item8c + 0x3c);
     break;
   }
-  GameDrawCharacterModel(model, &anim, (numtx_s *)&m, NULL, NULL, mtxs, NULL,
+  GameDrawCharacterModel((char *)model, &anim, &m, NULL, NULL, mtxs, NULL,
                          flags, NULL);
   if (model2 != NULL) {
-    GameDrawCharacterModel(model2, &anim, (numtx_s *)&m, NULL, NULL, mtxs, NULL,
+    GameDrawCharacterModel((char *)model2, &anim, &m, NULL, NULL, mtxs, NULL,
                            0xffffffff, NULL);
   }
   {
-    u8 kb = *(u8 *)(*(char **)(cd + 0x24) + 0x208);
+    u8 kb = (u8)cd->game_character->hand_locators[0];
     if (kb == 0xff) {
       return;
     }
     i32 k = (i8)kb;
-    if (k == -1 || *(i32 *)(model + 0x14 + k * 4) == 0) {
+    if (k == -1 || model->points_of_interest[k] == 0) {
       return;
     }
     m = mtxs[k];
     if (special != -1) {
       if (WORLD->lev_objs[special].active != 0) {
-        NuSpecialDrawAt(&WORLD->lev_objs[special].special, (numtx_s *)&m);
+        NuSpecialDrawAt(&WORLD->lev_objs[special].special, &m);
       }
     }
   }
@@ -794,16 +773,16 @@ struct Unk4f1a00Blowup {
   u8 pad4c[0xa0 - 0x4c];
   u32 flags;
 };
-void FUN_0063de30(void *a, f32 b);
+void FUN_0063de30(RTL_DATA *a, f32 b);
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
 static void Signals_Draw(void *world, void *unused, f32 dt) {
   WORLDINFO_s *w = (WORLDINFO_s *)world;
-  SIGNAL *s = (SIGNAL *)((PickupHolder_s *)world)->items;
+  SIGNAL *s = ((WORLDINFO_s *)world)->signals;
   i32 i;
   numtx_s mtx, mtx2;
-  for (i = 0; i < ((PickupHolder_s *)world)->count; i++, s++) {
-    FUN_0063de30((char *)s + 0xc0, 1.0f);
+  for (i = 0; i < ((WORLDINFO_s *)world)->signal_count; i++, s++) {
+    FUN_0063de30((RTL_DATA *)(&s->blowups[4]), 1.0f);
     nuhspecial_s *special = (nuhspecial_s *)s->special5c;
     if ((NuSpecialExistsFn(special) && !NuSpecialGetVisibilityFn(special)) ||
         !s->visible) {
@@ -827,13 +806,12 @@ static void Signals_Draw(void *world, void *unused, f32 dt) {
     } else {
       mtx = *(numtx_s *)s;
       if (w->lev_objs[37].active != 0) {
-        s->b77_6 =
-            NuSpecialDrawAt(&w->lev_objs[37].special, (numtx_s *)&mtx) != 0;
+        s->b77_6 = NuSpecialDrawAt(&w->lev_objs[37].special, &mtx) != 0;
       }
       if (s->active) {
         if (s->b77_6) {
           if (w->lev_objs[(i16)s->s70].active != 0) {
-            NuSpecialDrawAt(&w->lev_objs[(i16)s->s70].special, (numtx_s *)&mtx);
+            NuSpecialDrawAt(&w->lev_objs[(i16)s->s70].special, &mtx);
           }
         }
         if (w->lev_objs[(i16)s->s72].active != 0) {
@@ -876,10 +854,10 @@ static void Signals_Draw(void *world, void *unused, f32 dt) {
               nuvec_s sv;
               sv.x = sv.z = 1.0f;
               sv.y = s->f3d4;
-              NuMtxPreScale((numtx_s *)&mtx2, &sv);
+              NuMtxPreScale(&mtx2, &sv);
             }
-            NuSpecialDrawAtAlpha(&w->lev_objs[(i16)s->s72].special,
-                                 (numtx_s *)&mtx2, size);
+            NuSpecialDrawAtAlpha(&w->lev_objs[(i16)s->s72].special, &mtx2,
+                                 size);
           }
           if (alpha > 0.0f && s->cnt == 0) {
             FUN_004f1550(s, NuSinApprox((i32)(alpha * 16384.0)));
@@ -887,7 +865,7 @@ static void Signals_Draw(void *world, void *unused, f32 dt) {
         }
       } else if (s->b77_6) {
         if (w->lev_objs[(i16)s->s6e].active != 0) {
-          NuSpecialDrawAt(&w->lev_objs[(i16)s->s6e].special, (numtx_s *)&mtx);
+          NuSpecialDrawAt(&w->lev_objs[(i16)s->s6e].special, &mtx);
         }
       }
     }
@@ -941,7 +919,7 @@ static void Signals_ClearProgress(void *world, void *progress_data) {
 static void Signals_LateUpdate(WORLDINFO_s *world);
 static void Signals_Draw(void *world, void *unused, f32 dt);
 static void Signals_StoreProgress(void *world, void *unused, void *progress);
-static void Signals_Reset(PickupHolder_s *w, i32 unused, char *data);
+static void Signals_Reset(WORLDINFO_s *w, i32 unused, char *data);
 static i32 Signals_Load(void *world, void *unused);
 
 struct SignalWorldView {
@@ -1039,7 +1017,7 @@ struct PlayerCheckB {
 };
 
 static i32 PlayerTargetCheck(GameObject_s *a, PlayerCheckB *b) {
-  void *target;
+  Unk_GameObject1144 *target;
   PlayerCheckInfo *info;
   if ((a->flags1fc & 0x80) == 0) {
     return 0;
@@ -1053,7 +1031,7 @@ static i32 PlayerTargetCheck(GameObject_s *a, PlayerCheckB *b) {
       (u16)a->character_id != info->id_b) {
     return 0;
   }
-  if (target == info) {
+  if ((void *)target == info) {
     return 0;
   }
   if (b->value < 0.25f) {
@@ -1068,33 +1046,23 @@ extern f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target,
 extern f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
 extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                         f32 end_frame, i32 subtract_blend_out);
-struct NetCharView;
-i32 NetCharMatches(NetCharView *p, i32 v);
-void Unk005cf920(char *obj);
+i32 NetCharMatches(GameObject_s *p, i32 v);
+void Unk005cf920(GameObject_s *obj);
 struct nupad_s;
 void NewRumble(nupad_s *pad, float strength, i32);
 void NewBuzz(nupad_s *pad, float duration, i32);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-
-struct SignalSuitTable {
-  Unk_GameObject1144 *items;
-  i32 count;
-};
-struct SignalContextInfo {
-  u8 pad0[8];
-  u64 flags; // 0x08
-};
 
 extern u32 g_itemMask;
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
 
 void Signal_MoveCode(char *world, GameObject_s *object_) {
-  GameObject_s *object = (GameObject_s *)object_;
+  GameObject_s *object = object_;
   if (object->character_context == 0x4c) {
     f32 *animation_time = 0;
     if (object->p50->animations[object->context_animation] == 0 ||
-        (animation_time = AnimPlaying((ANIMPACKET_s *)((char *)object + 8),
+        (animation_time = AnimPlaying((ANIMPACKET_s *)&object->anim_time,
                                       object->context_animation, 1, 0)) != 0) {
       i32 exchange = 0;
       object->signal->cnt = 2;
@@ -1105,11 +1073,10 @@ void Signal_MoveCode(char *world, GameObject_s *object_) {
         if ((object->context_variant_flags & 0x40) == 0) {
           exchange = 1;
         }
-        Unk005cf920((char *)object);
+        Unk005cf920(object);
       } else if ((object->context_variant_flags & 0x40) == 0 &&
                  animation_time != 0) {
-        f32 frame = AnimListFrame((CHARACTERMODEL_s *)object->p50,
-                                  object->context_animation, 0);
+        f32 frame = AnimListFrame(object->p50, object->context_animation, 0);
         if (frame >= 1.0f && *animation_time >= frame) {
           exchange = 1;
         }
@@ -1123,30 +1090,27 @@ void Signal_MoveCode(char *world, GameObject_s *object_) {
         object->p1144 = (Unk_GameObject1144 *)signal->item8c;
         signal->item8c = (char *)old_suit;
         object->capabilities |= object->p1144->character_flags;
-        for (i32 i = 0; i < ((SignalSuitTable *)(char **)g_itemTable)->count;
-             i++) {
-          if (object->p1144 ==
-              &((SignalSuitTable *)(char **)g_itemTable)->items[i]) {
+        for (i32 i = 0; i < g_itemTable->count; i++) {
+          if (object->p1144 == &((Unk_GameObject1144 *)g_itemTable->items)[i]) {
             g_itemMask |= 1 << i;
             break;
           }
         }
         Signal_ResetAnim((SignalAnimView *)object->signal);
-        NewBuzz(object->p112c->pad, 0.1f, 0);
-        NewRumble(object->p112c->pad, 0.4f, 0);
+        NewBuzz((nupad_s *)object->p112c->bound_pad, 0.1f, 0);
+        NewRumble((nupad_s *)object->p112c->bound_pad, 0.4f, 0);
       }
       if ((object->context_variant_flags & 0x40) == 0) {
-        NewRumble(object->p112c->pad,
+        NewRumble((nupad_s *)object->p112c->bound_pad,
                   (f32)(qrand() * (f64)(1.0f / 65535.0f) * (f64)0.4f), 0);
       }
     }
   }
   f32 distance;
-  SIGNAL *signal = (SIGNAL *)FUN_004f11a0(world, &object->collision_position,
-                                          (char *)object, &distance, 0);
+  SIGNAL *signal = (SIGNAL *)FUN_004f11a0(
+      (WORLDINFO_s *)world, &object->collision_position, object, &distance, 0);
   if (signal != 0 && distance <= 0.49000006914138794) {
-    if (PlayerTargetCheck((GameObject_s *)object, (PlayerCheckB *)signal) ==
-        0) {
+    if (PlayerTargetCheck(object, (PlayerCheckB *)signal) == 0) {
       distance =
           0.12250001728534698 > distance
               ? 0.0f
@@ -1155,8 +1119,7 @@ void Signal_MoveCode(char *world, GameObject_s *object_) {
         signal->f3d0 = distance;
       }
     } else if (object->flags1fc & 0x80) {
-      if (!NetCharMatches((NetCharView *)object, 0x4c) ||
-          object->p9c4 != signal) {
+      if (!NetCharMatches(object, 0x4c) || object->p9c4 != signal) {
         if (!(distance < 0.1224999949336052) &&
             !(object->ground_flags != 0 &&
               object->s15b8 == signal->platform_id)) {
@@ -1169,8 +1132,8 @@ void Signal_MoveCode(char *world, GameObject_s *object_) {
             object->character_context == 0x1f ||
             object->character_context == 0x2b ||
             object->character_context == 0x4b ||
-            (((SignalContextInfo *)CInfo)[object->character_context].flags &
-             0x800) != 0) {
+            (((CInfoEntry *)CInfo)[object->character_context].flags & 0x800) !=
+                0) {
           return;
         }
       }
@@ -1196,24 +1159,12 @@ struct Unk004f2810Target {
   f32 y;
   f32 z;
 };
-struct Unk004f2810 {
-  char pad0[0x80];
-  f32 px;
-  f32 py;
-  f32 pz;
-  char pad1[0x9bc - 0x8c];
-  Unk004f2810Target *target;
-  char pad2[0x1440 - 0x9c0];
-  f32 vx;
-  f32 vy;
-  f32 vz;
-};
 
-i32 FUN_004f2810(Unk004f2810 *p) {
-  Unk004f2810Target *t = p->target;
-  p->vx = (t->x - p->px) * 5.0;
-  p->vy = (t->y - p->py) * 5.0;
-  p->vz = (t->z - p->pz) * 5.0;
+i32 FUN_004f2810(GameObject_s *p) {
+  Unk004f2810Target *t = (Unk004f2810Target *)p->context_object;
+  p->target_velocity.x = (t->x - p->collision_position.x) * 5.0;
+  p->target_velocity.y = (t->y - p->collision_position.y) * 5.0;
+  p->target_velocity.z = (t->z - p->collision_position.z) * 5.0;
   return 1;
 }
 

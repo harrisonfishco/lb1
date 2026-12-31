@@ -3,6 +3,7 @@
 
 #include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nurand.h"
@@ -150,7 +151,6 @@ static i32 Customise_FindLetter(char character) {
 struct Unk672870Vec;
 struct CustomPieceAnim;
 struct Out00672220;
-struct Obj00672220;
 
 enum MenuItemType {
   MENUITEM_HAT,
@@ -179,7 +179,7 @@ struct CustomiserInternal {
   i32 FindSetFromName(char *name);
   void Vec_SetRandomZ(NuVecAng_s *v);
   void UpdateCustomPieceAnim(CustomPieceAnim *anim, u16 minimum, u16 maximum);
-  void Obj_ApplyNameFlags(Out00672220 *out, Obj00672220 *obj);
+  void Obj_ApplyNameFlags(Out00672220 *out, nufpar_s *obj);
 };
 
 void CustomiserInternal::Vec_SetRandomZ(NuVecAng_s *v) {
@@ -229,23 +229,17 @@ void CustomiserInternal::UpdateCustomPieceAnim(CustomPieceAnim *anim,
   }
 }
 
-struct Obj00672220 {
-  char pad0[0x910];
-  const char *name;
-};
-
 struct Out00672220 {
   char pad0[0x14];
   u32 a;
   u32 b;
 };
 
-void CustomiserInternal::Obj_ApplyNameFlags(Out00672220 *out,
-                                            Obj00672220 *obj) {
+void CustomiserInternal::Obj_ApplyNameFlags(Out00672220 *out, nufpar_s *obj) {
   NameFlag00672220 *e = g_nameFlags00672220;
   if (e->name != 0) {
     do {
-      if (NuStrICmp(obj->name, e->name) == 0) {
+      if (NuStrICmp(obj->word_buf, e->name) == 0) {
         out->a |= e->a;
         out->b |= e->b;
         return;
@@ -579,9 +573,9 @@ void CustomiserInternal::FUN_00672870(Unk672870Vec *pos, Unk672870Vec *fwd,
   Unk672870Al v[2];
   Unk672870Al &r = v[0];
   Unk672870Al &t = v[1];
-  t.x = *(f32 *)((char *)GameCam + 0x11c);
-  t.y = *(f32 *)((char *)GameCam + 0x120);
-  t.z = *(f32 *)((char *)GameCam + 0x124);
+  t.x = GameCam->position.x;
+  t.y = GameCam->position.y;
+  t.z = GameCam->position.z;
   r.x = t.x - pos->x;
   r.y = t.y - pos->y;
   r.z = t.z - pos->z;
@@ -589,7 +583,7 @@ void CustomiserInternal::FUN_00672870(Unk672870Vec *pos, Unk672870Vec *fwd,
   fwd->y = r.y;
   fwd->z = r.z;
   fwd->w = r.w;
-  *(Unk672870Vec *)&t = *fwd;
+  (*(Unk672870Vec *)&t.x) = *fwd;
   t.y = 0.0f;
   NuVecCross((struct nuvec_s *)&r, (struct nuvec_s *)fwd, (struct nuvec_s *)&t);
   right->x = r.x;
@@ -913,15 +907,12 @@ struct Mtx00672f60 {
   void FUN_00672f60();
 };
 
-void Mtx00672f60::FUN_00672f60() {
-  MtxCopy_00671d10(m, ((f32 *)&vumtx_identity));
-}
+void Mtx00672f60::FUN_00672f60() { MtxCopy_00671d10(m, (&vumtx_identity.m00)); }
 
 i32 FUN_00672f70(i32 i) { return g_obj00acad30.rot[i * 3 + 1]; }
 struct Vec00674140 {
   char pad[0x40];
 };
-struct Hold00612dd0;
 i32 Customiser_GetSlotState_00610300(i32 i);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
@@ -1044,16 +1035,7 @@ struct Cls00673370 {
   void Fn();
 };
 
-struct Pl00673130 {
-  char pad0[0x58];
-  u16 a58;
-  u16 a5a;
-  nuvec_s pos;
-  char pad68[0x15b0 - 0x68];
-  i16 f15b0;
-};
-
-i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused);
+i32 NewPlayerCharacter(GameObject_s *object, i32 id, i32 old_id, i32 unused);
 
 void Unk_0060ff20(i32 i, i32 v);
 void Cls00673370::FUN_00673130(i32 a, i32 b) {
@@ -1063,11 +1045,11 @@ void Cls00673370::FUN_00673130(i32 a, i32 b) {
   }
   if (b != 0) {
     slots[a].timer = 0.0f;
-    nuvec_s *v = &((Pl00673130 *)Player[idx])->pos;
+    nuvec_s *v = &Player[idx]->position;
     NuVec4Set(slots[a].pos, v->x, v->y, v->z, 1.0f);
     NuVec4Copy(slots[a].tgt, slots[a].pos);
     i32 g = g_obj00acad30.rot[a * 3 + 1];
-    i32 nc = ((Pl00673130 *)Player[idx])->a58 - 0x8000;
+    i32 nc = Player[idx]->facing_angle - 0x8000;
     i32 step = g > nc ? 0x10000 : -0x10000;
     i32 n = 0;
     i32 cur = nc;
@@ -1087,11 +1069,10 @@ void Cls00673370::FUN_00673130(i32 a, i32 b) {
   } else {
     slots[a].timer = g_unk0086ed4c;
   }
-  NewPlayerCharacter((char *)Player[idx], slots[a].f190,
-                     ((Pl00673130 *)Player[idx])->f15b0, 0);
-  ((Pl00673130 *)Player[idx])->pos = slots[a].v1a0;
-  ((Pl00673130 *)Player[idx])->a58 = slots[a].f1b0;
-  ((Pl00673130 *)Player[idx])->a5a = ((Pl00673130 *)Player[idx])->a58;
+  NewPlayerCharacter(Player[idx], slots[a].f190, Player[idx]->character_id, 0);
+  Player[idx]->position = slots[a].v1a0;
+  Player[idx]->facing_angle = slots[a].f1b0;
+  Player[idx]->movement_facing_angle = Player[idx]->facing_angle;
   *(i32 *)((char *)this + 0xc8 + a * 4) = 0;
   Unk_0060ff20(a, 0);
 }
@@ -1161,7 +1142,7 @@ void Cls00673420::MenuDrawItem(nuvec_s *pos, f32 scale, i32 type, i32 pl) {
   __declspec(align(16)) f32 m3[16];
   nuhspecial_s h;
   char name[32];
-  NuMtxCopyInline(cam, (f32 *)((char *)GameCam + 0xb8));
+  NuMtxCopyInline(cam, &GameCam->render_mtx.m00);
   NuMtxSetTransInline(cam, g_unk00968670);
   i32 none = 0;
   if (type < 11) {
@@ -1178,7 +1159,7 @@ void Cls00673420::MenuDrawItem(nuvec_s *pos, f32 scale, i32 type, i32 pl) {
   }
   if (NuSpecialFind(*(nugscn_s **)(((char *)WORLD) + 0x52ec), &h, name, 1) !=
       0) {
-    MtxCopy_00671d10(m1, ((f32 *)&vumtx_identity));
+    MtxCopy_00671d10(m1, (&vumtx_identity.m00));
     m1[0] = scale;
     m1[5] = scale;
     m1[10] = scale;
@@ -1351,8 +1332,8 @@ void Cls00673be0::Fn(i32 a) {
   dst[0] = src[0];
   dst[1] = src[1];
   dst[2] = src[2];
-  pos.x = *(f32 *)((char *)GameCam + 0x11c);
-  pos.z = *(f32 *)((char *)GameCam + 0x124);
+  pos.x = GameCam->position.x;
+  pos.z = GameCam->position.z;
   Unk672870Al dir;
   dir.x = pos.x - p0.x;
   dir.z = pos.z - p0.z;
@@ -1466,10 +1447,7 @@ void Cls00674010::Fn(i32 i) {
     ((Unk672490View *)this)->Fn(0, 0xd);
     ((Unk672490View *)this)->Fn(1, 0xd);
     GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
-    NewBuzzFrames(
-        (nupad_s *)(**(void ***)((char *)((Unk6723e0Player *)Player[i]) +
-                                 0x112c)),
-        1, 0);
+    NewBuzzFrames((nupad_s *)Player[i]->p112c->bound_pad, 1, 0);
     break;
   case 14:
     fc8[i] = 1;
@@ -1706,20 +1684,19 @@ void Cls00674610::Fn(i32 a) {
   }
   Unk_0060ff20(a, 2);
   Slot00674610 *s = (Slot00674610 *)((char *)this + a * 0x60);
-  s->f190 = ((GameObject_s *)Player[idx])->character_id;
-  f32 *from = &((GameObject_s *)Player[idx])->position.x;
+  s->f190 = Player[idx]->character_id;
+  f32 *from = &Player[idx]->position.x;
   NuVec4Set(s->v1a0, from[0], from[1], from[2], 1.0f);
-  s->f1b0 = ((GameObject_s *)Player[idx])->movement_facing_angle;
+  s->f1b0 = Player[idx]->movement_facing_angle;
   s->f1b8 = 0.0f;
   s->f1b4 = 0;
   FUN_00612090();
-  i16 cur = ((GameObject_s *)Player[idx])->character_id;
+  i16 cur = Player[idx]->character_id;
   if (((i16 *)(p4 + 0x84))[a] != cur) {
     i16 *temp17 = (i16 *)(p4 + 0x84);
 
-    if (NewPlayerCharacter(
-            (char *)(((Unk6723e0Player *)Player[idx])), (temp17)[a],
-            ((GameObject_s *)Player[idx])->character_id, 0) == 0) {
+    if (NewPlayerCharacter(Player[idx], (temp17)[a], Player[idx]->character_id,
+                           0) == 0) {
       ((Cls00673370 *)this)->FUN_00673130(a, 0);
       return;
     }
@@ -1730,17 +1707,15 @@ void Cls00674610::Fn(i32 a) {
   t[1] = g[1];
   t[2] = g[2];
   NuVecAddInline(t, v150[a], t);
-  *&((GameObject_s *)Player[idx])->position = *(nuvec_s *)t;
-  ((GameObject_s *)Player[idx])->movement_facing_angle =
+  Player[idx]->position = *(nuvec_s *)t;
+  Player[idx]->movement_facing_angle =
       (u16)(g_obj00acad30.rot[a * 3 + 1] + 0x8000);
-  ((GameObject_s *)Player[idx])->facing_angle =
-      ((GameObject_s *)Player[idx])->movement_facing_angle;
-  *&((GameObject_s *)Player[idx])->velocity = *(nuvec_s *)g_unk00968670;
+  Player[idx]->facing_angle = Player[idx]->movement_facing_angle;
+  Player[idx]->velocity = *(nuvec_s *)g_unk00968670;
   fc0[idx] = 1;
   u16 anim = *(u16 *)(p4 + 0xc2 + a * 0x48);
-  ResetAnimPacket((ANIMPACKET_s *)(((GameObject_s *)Player[idx])->anim_packet),
-                  (i16)anim);
-  ((GameObject_s *)Player[idx])->context_animation = anim;
-  ((GameObject_s *)Player[idx])->context_timer = AnimDuration(
-      ((GameObject_s *)Player[idx])->character_id, (i16)anim, 0.0f, 0.0f, 1);
+  ResetAnimPacket((ANIMPACKET_s *)&Player[idx]->anim_time, (i16)anim);
+  Player[idx]->context_animation = anim;
+  Player[idx]->context_timer =
+      AnimDuration(Player[idx]->character_id, (i16)anim, 0.0f, 0.0f, 1);
 }

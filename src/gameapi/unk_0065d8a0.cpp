@@ -1,6 +1,7 @@
 // gameapi/unk_0065d8a0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nu3d/nurndr_dbg.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/numath/nufloat.h"
@@ -9,9 +10,11 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "ai/aisys_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
+#include "spinner_unk.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -117,7 +120,8 @@ typedef struct antinode_s { // size 0x40
 } ANTINODE;
 
 // from saga-pc legoapi/gameantinode.cpp
-void GameAntinode_UnregisterAntiNode(void *opaque_system, void *opaque_node) {
+void GameAntinode_UnregisterAntiNode(void *opaque_system,
+                                     SpinnerAntiNode *opaque_node) {
   ANTINODESYS *system = (ANTINODESYS *)opaque_system;
   ANTINODE *node = (ANTINODE *)opaque_node;
   ANTINODE *previous;
@@ -143,10 +147,6 @@ void GameAntinode_UnregisterAntiNode(void *opaque_system, void *opaque_node) {
   system->count--;
 }
 
-struct Unk65dc50Player {
-  char pad0[0x84];
-  f32 y;
-};
 struct Unk65dc50Box {
   char pad0[0x14c];
   f32 x0;
@@ -158,7 +158,8 @@ struct Unk65dc50Box {
 };
 extern GameObject_s *Player[8];
 
-void GameAntinode_UnregisterAntiNode(void *opaque_system, void *opaque_node);
+void GameAntinode_UnregisterAntiNode(void *opaque_system,
+                                     SpinnerAntiNode *opaque_node);
 
 struct AntWorld {
   char pad0[0x14c];
@@ -167,7 +168,7 @@ struct AntWorld {
 };
 
 // from saga-pc legoapi/gameantinode.cpp
-void GameAntinode_FindGridPosition(void *opaque_world, NUVEC *position,
+void GameAntinode_FindGridPosition(WORLDINFO_s *opaque_world, NUVEC *position,
                                    f32 radius_x, f32 radius_z, u8 *min_x,
                                    u8 *min_z, u8 *max_x, u8 *max_z) {
   AntWorld *world = (AntWorld *)opaque_world;
@@ -219,45 +220,27 @@ void FUN_0065dc50(Unk65dc50Box *b) {
   for (i = 0.0f; i < 64.0f; i++) {
     x = i * cell_x + b->x0;
     start.x = x;
-    start.y = ((Unk65dc50Player *)Player[0])->y;
+    start.y = Player[0]->collision_position.y;
     start.z = b->z0;
     end.x = x;
-    end.y = ((Unk65dc50Player *)Player[0])->y;
+    end.y = Player[0]->collision_position.y;
     end.z = b->z1;
     NuRndrLine3dDbg(start.x, start.y, start.z, end.x, end.y, end.z, 0xff0000ff);
   }
   for (i = 0.0f; i < 64.0f; i++) {
     start.x = b->x0;
-    start.y = ((Unk65dc50Player *)Player[0])->y;
+    start.y = Player[0]->collision_position.y;
     z = i * cell_z + b->z0;
     start.z = z;
     end.x = b->x1;
-    end.y = ((Unk65dc50Player *)Player[0])->y;
+    end.y = Player[0]->collision_position.y;
     end.z = z;
     NuRndrLine3dDbg(start.x, start.y, start.z, end.x, end.y, end.z, 0xff00ff00);
   }
 }
 
-struct AntActiveNode {
-  char pad0[0x10];
-  f32 min_y; // 0x10
-  char pad14[4];
-  f32 max_y; // 0x18
-  char pad1c[0x38 - 0x1c];
-  i32 rotation; // 0x38
-  char pad3c[4];
-  f32 base_radius; // 0x40
-  f32 base_height; // 0x44
-  u8 pad48;
-  u8 game_flags; // 0x49
-  u8 type;       // 0x4a
-  char pad4b[5];
-  u32 excluded_character_types[2]; // 0x50
-};
-
 struct AIANTINODE;
 AIANTINODE *AIAntinodeCreateSingleFrame(NUVEC *position, f32 radius);
-struct Unk00419830Vec;
 void *GetUnk00936168();
 nuvec_s *GetUnk0093616cPtr(void);
 
@@ -281,21 +264,21 @@ void GameAntinode_Update(void *opaque_system) {
   i32 found;
   i32 object_count;
   GameObject_s *object;
-  AntActiveNode *active;
+  AIANTINODE *active;
   f32 remaining;
   if (!system) {
     return;
   }
   memset(GameAntinodeGrid, 0, 64 * sizeof(u64));
   object_count = HIGHGAMEOBJECT;
-  object = (GameObject_s *)Obj;
+  object = Obj;
   for (i = 0; i < object_count; ++i, ++object) {
     if (!(object->flags1fc & 0x1000) || object->b257) {
       continue;
     }
-    GameAntinode_FindGridPosition(system->world, &object->collision_position,
-                                  object->f1530, object->f1530, &min_x, &min_z,
-                                  &max_x, &max_z);
+    GameAntinode_FindGridPosition(
+        (WORLDINFO_s *)system->world, &object->collision_position,
+        object->f1530, object->f1530, &min_x, &min_z, &max_x, &max_z);
     for (x = 0; x < max_x - min_x + 1; ++x) {
       for (z = 0; z < max_z - min_z + 1; ++z) {
         GameAntinodeGrid[min_x + x] |= (u64)1 << (min_z + z);
@@ -303,9 +286,9 @@ void GameAntinode_Update(void *opaque_system) {
     }
   }
   if (GetUnk00936168() != NULL) {
-    NUVEC *target = (NUVEC *)GetUnk0093616cPtr();
-    GameAntinode_FindGridPosition(system->world, target, .1f, .1f, &min_x,
-                                  &min_z, &max_x, &max_z);
+    NUVEC *target = GetUnk0093616cPtr();
+    GameAntinode_FindGridPosition((WORLDINFO_s *)system->world, target, .1f,
+                                  .1f, &min_x, &min_z, &max_x, &max_z);
     for (x = 0; x < max_x - min_x + 1; ++x) {
       for (z = 0; z < max_z - min_z + 1; ++z) {
         GameAntinodeGrid[min_x + x] |= (u64)1 << (min_z + z);
@@ -318,7 +301,7 @@ void GameAntinode_Update(void *opaque_system) {
       remaining = node->remaining_time - FRAMETIME;
       node->remaining_time = remaining;
       if (remaining <= 0.0f) {
-        GameAntinode_UnregisterAntiNode(system, node);
+        GameAntinode_UnregisterAntiNode(system, (SpinnerAntiNode *)node);
         continue;
       }
     }
@@ -332,8 +315,7 @@ void GameAntinode_Update(void *opaque_system) {
       }
     }
     if (found) {
-      active = (AntActiveNode *)AIAntinodeCreateSingleFrame(&node->position,
-                                                            node->radius);
+      active = AIAntinodeCreateSingleFrame(&node->position, node->radius);
       if (active) {
         active->base_radius = node->extent_x;
         active->base_height = node->extent_z;
@@ -437,7 +419,7 @@ void *GameAntinode_RegisterAntiNode(void *, NUVEC *, f32, f32, f32, u16, i32,
                                     f32);
 
 extern NUVEC v000;
-void GameAntinode_FindGridPosition(void *world, NUVEC *pos, f32 w, f32 h,
+void GameAntinode_FindGridPosition(WORLDINFO_s *world, NUVEC *pos, f32 w, f32 h,
                                    u8 *min_x, u8 *min_z, u8 *max_x, u8 *max_z);
 
 // from saga-pc legoapi/gameantinode.cpp
@@ -477,9 +459,10 @@ void *GameAntinode_RegisterAntiNode(void *opaque_system, NUVEC *position,
     break;
   }
   node->radius = size;
-  GameAntinode_FindGridPosition(system->world, &node->position, size, size,
-                                &node->grid_min_x, &node->grid_min_z,
-                                &node->grid_max_x, &node->grid_max_z);
+  GameAntinode_FindGridPosition((WORLDINFO_s *)system->world, &node->position,
+                                size, size, &node->grid_min_x,
+                                &node->grid_min_z, &node->grid_max_x,
+                                &node->grid_max_z);
   system->free = node->next;
   node->next = system->used;
   ++system->count;
@@ -523,7 +506,7 @@ void *GameAntinode_UpdateAntiNodeUsingData(void *opaque_system, ANTINODE *node,
     i32 off = (data->mode & 1) ? 1 : disabled;
     if (node != NULL) {
       if (off != 0) {
-        GameAntinode_UnregisterAntiNode(system, node);
+        GameAntinode_UnregisterAntiNode(system, (SpinnerAntiNode *)node);
         return NULL;
       }
       node->position = data->position;
@@ -550,7 +533,8 @@ void *GameAntinode_UpdateAntiNodeUsingData(void *opaque_system, ANTINODE *node,
         size = node->radius;
         break;
       }
-      GameAntinode_FindGridPosition(system->world, &node->position, size, size,
+      GameAntinode_FindGridPosition((WORLDINFO_s *)system->world,
+                                    &node->position, size, size,
                                     &node->grid_min_x, &node->grid_min_z,
                                     &node->grid_max_x, &node->grid_max_z);
     } else if (off == 0) {

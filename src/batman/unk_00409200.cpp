@@ -5,6 +5,7 @@
 #include "../gameapi/ai/aitriggerset_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameobject_unk.h"
+#include "../gameapi/gizforce_unk.h"
 #include "../gameapi/techno_unk.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -17,13 +18,13 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 static AITRIGGERSET_s *FUN_004092a0(AITRIGGERSETSYS_s *system, i32 index,
                                     FLOWBOX *owner);
 
-void FUN_00409230(char *p) {
+void FUN_00409230(AITRIGGERSETSYS_s *p) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
     // original has a copy of each. Which function it is isn't known.
     FUN_004092a0(0, 0, 0);
   }
-  AITRIGGERSETSYS_s *system = (AITRIGGERSETSYS_s *)p;
+  AITRIGGERSETSYS_s *system = p;
   i32 index;
   if (system == 0) {
     return;
@@ -55,7 +56,7 @@ static AITRIGGERSET_s *FUN_004092a0(AITRIGGERSETSYS_s *system, i32 index,
 extern i32 lever_gizmotype_id, obstacle_gizmotype_id, spinner_gizmotype_id,
     force_gizmotype_id, grapple_gizmotype_id, techno_gizmotype_id;
 char *FindGameObjectByOwner(i32 a, char *skip, i32 c);
-i32 Unk5a7b30(struct Unk5a7b30Obj *obj);
+i32 Unk5a7b30(TECHNO_s *obj);
 
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
@@ -256,7 +257,7 @@ static i32 FUN_004098e0(GIZMO_s *gizmo) {
       return 1;
     }
   } else if (gizmo->type_id == techno_gizmotype_id) {
-    if (Unk5a7b30((struct Unk5a7b30Obj *)gizmo->object)) {
+    if (Unk5a7b30((TECHNO_s *)gizmo->object)) {
       return 1;
     }
   }
@@ -271,8 +272,6 @@ i32 Obj004099f0Check(GameObject_s *o, i32 v) {
 }
 
 struct LEVER_s;
-struct TechnoViewWorld;
-struct TechnoViewTech;
 i32 Lever_BeingPulled(LEVER_s *lever);
 i32 GizTechno_CanUseTechno(GameObject_s *obj, struct TECHNO_s *techno_);
 i32 GizForce_GameObjUsingForce(GameObject_s *o_, struct GIZFORCE_s *p_);
@@ -313,8 +312,8 @@ struct Spinner00409a20 {
 // gizmos): tracks which gizmos the players occupy, drops stale AI
 // assignments, and sends the nearest free AI character to each free gizmo.
 // Twin: saga-pc AITriggerSetSysProcess.
-void FUN_00409a20(char *sys) {
-  AITRIGGERSETSYS_s *system = (AITRIGGERSETSYS_s *)sys;
+void FUN_00409a20(AITRIGGERSETSYS_s *sys) {
+  AITRIGGERSETSYS_s *system = sys;
   u64 character_mask = 0;
   AITRIGGERSET_s *set;
   i32 set_index;
@@ -419,16 +418,14 @@ void FUN_00409a20(char *sys) {
             set->occupied &= ~(1 << index);
           }
         } else if (set->triggers[index]->type_id == force_gizmotype_id) {
-          char *force = (char *)set->triggers[index]->object;
-          if (GizForce_GameObjUsingForce(player, (struct GIZFORCE_s *)force)) {
+          GIZFORCE_s *force = (GIZFORCE_s *)set->triggers[index]->object;
+          if (GizForce_GameObjUsingForce(player, force)) {
             set->occupied |= 1 << index;
-          } else if (GizForce_GameObjUsingForce(
-                         (GameObject_s *)((char *)player2),
-                         (struct GIZFORCE_s *)force)) {
+          } else if (GizForce_GameObjUsingForce(player2, force)) {
             set->occupied |= 1 << index;
           } else if ((set->occupied & (1 << index)) != 0) {
             set->occupied &= ~(1 << index);
-          } else if (GizForce_Complete((struct GIZFORCE_s *)force)) {
+          } else if (GizForce_Complete(force)) {
             if (set->trigger_indices[index] != -1) {
               system->assigned_set[set->trigger_indices[index]] = -1;
               system->assigned_trigger[set->trigger_indices[index]] = -1;
@@ -601,7 +598,7 @@ void FUN_00409a20(char *sys) {
   }
 }
 
-void FUN_00409230(char *p);
+void FUN_00409230(AITRIGGERSETSYS_s *p);
 
 struct FlowBoxData0040a6b0 {
   i32 gizmo_count;
@@ -616,9 +613,9 @@ struct FlowBoxData0040a6b0 {
                     &(system)[i])                                              \
                  : 0)
 
-void FUN_0040a6b0(char *a, char *objs) {
-  WORLDINFO_s *world = (WORLDINFO_s *)a;
-  AITRIGGERSET_s *system = (AITRIGGERSET_s *)objs;
+void FUN_0040a6b0(WORLDINFO_s *a, AITRIGGERSET_s *objs) {
+  WORLDINFO_s *world = a;
+  AITRIGGERSET_s *system = objs;
   AITRIGGERSET_s *groups[32] = {0};
   GIZFLOW *flow;
   FLOWBOX *box;
@@ -660,7 +657,7 @@ void *FUN_0040a820(void *a, void *b) {
     Unk_0040a850();
   }
   void *p = AISysBufferAlloc((VARIPTR *)a, (VARIPTR *)b, 0x4b04);
-  FUN_00409230((char *)p);
+  FUN_00409230((AITRIGGERSETSYS_s *)p);
   return p;
 }
 

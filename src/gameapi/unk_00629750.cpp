@@ -1,6 +1,8 @@
 // gameapi/unk_00629750.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_type_unk.h"
+#include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
@@ -151,120 +153,91 @@ static void SecurityDoor_GetCurrentPosAndYRot(PosRotView *o, f32 *pos,
 
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix, i32 flags);
 
-struct Unk629950Type {
-  char *name; // 0x00
-  char pad4[6 - 4];
-  i16 anim0;     // 0x06
-  u16 pad8;      // 0x08
-  i16 anim1;     // 0x0a
-  u16 pad0c;     // 0x0c
-  i16 anim2;     // 0x0e
-  u16 pad10;     // 0x10
-  i16 anim3;     // 0x12
-  u16 pad14;     // 0x14
-  i16 anim4;     // 0x16
-  char pad18[4]; // 0x18
-  f32 a[3];      // 0x1c
-  f32 b[3];      // 0x28
-  char pad34[0x48 - 0x34];
-  char *sfx_name[2]; // 0x48
-  char pad50[0x52 - 0x50];
-  i16 anim5; // 0x52
-  char pad54[0x70 - 0x54];
-  f32 f70;    // 0x70
-  f32 f74;    // 0x74
-  f32 f78;    // 0x78
-  f32 f7c;    // 0x7c
-  i16 sfx[2]; // 0x80
-  f32 f84;    // 0x84
-  f32 f88;    // 0x88
-};
-struct Unk629950World {
-  char pad0[0x2b04];
-  char *anims; // 0x2b04, 0x10 bytes each
-};
-
-#define DT (((Unk629950Type *)SecurityDoorTypes)[door->type])
-
-static void FUN_00629950(SECURITYDOOR *door, Unk629950World *world, f32 frame_a,
+static void FUN_00629950(SECURITYDOOR *door, WORLDINFO_s *world, f32 frame_a,
                          f32 frame_b) {
   nuvec_s pos;
   nuvec_s v = {0.0f, 0.0f, 0.0f};
   i16 rot;
-  char *m = (char *)door;
+  SECURITYDOOR_s *m = door;
   SecurityDoor_GetCurrentPosAndYRot((PosRotView *)door, &pos.x, &rot);
-  if (DT.anim0 != -1) {
+  if (SecurityDoorTypes[door->type].anim0 != -1) {
     NuMtxSetTranslation((numtx_s *)m, &v);
     NuMtxRotateY((numtx_s *)m, (u16)rot);
     NuMtxTranslate((numtx_s *)m, &pos);
   }
   {
-    i16 a = DT.anim3;
+    i16 a = SecurityDoorTypes[door->type].anim3;
     if (a != -1) {
-      EvalAnim((nuhspecial_s *)(world->anims + (a << 4)), frame_b,
-               (numtx_s *)(m + 0xc0), 0);
-      v.x = DT.b[0];
-      v.y = DT.b[1];
-      v.z = DT.b[2];
-      NuMtxTranslate((numtx_s *)(m + 0xc0), &v);
-      NuMtxRotateY((numtx_s *)(m + 0xc0), (u16)rot);
-      NuMtxTranslate((numtx_s *)(m + 0xc0), &pos);
+      EvalAnim(&world->lev_objs[a].special, frame_b,
+               (numtx_s *)((char *)m + 0xc0), 0);
+      v.x = SecurityDoorTypes[door->type].unk28[0];
+      v.y = SecurityDoorTypes[door->type].unk28[1];
+      v.z = SecurityDoorTypes[door->type].unk28[2];
+      NuMtxTranslate((numtx_s *)((char *)m + 0xc0), &v);
+      NuMtxRotateY((numtx_s *)((char *)m + 0xc0), (u16)rot);
+      NuMtxTranslate((numtx_s *)((char *)m + 0xc0), &pos);
     }
   }
   {
-    i16 a = DT.anim4;
+    i16 a = SecurityDoorTypes[door->type].anim4;
     if (a != -1) {
-      EvalAnim((nuhspecial_s *)(world->anims + (a << 4)), frame_b,
-               (numtx_s *)(m + 0x100), 0);
-      v.x = -DT.b[0];
-      v.y = DT.b[1];
-      v.z = DT.b[2];
-      NuMtxTranslate((numtx_s *)(m + 0x100), &v);
-      NuMtxRotateY((numtx_s *)(m + 0x100), (u16)rot);
-      NuMtxTranslate((numtx_s *)(m + 0x100), &pos);
+      EvalAnim(&world->lev_objs[a].special, frame_b,
+               (numtx_s *)((char *)m + 0x100), 0);
+      v.x = -SecurityDoorTypes[door->type].unk28[0];
+      v.y = SecurityDoorTypes[door->type].unk28[1];
+      v.z = SecurityDoorTypes[door->type].unk28[2];
+      NuMtxTranslate((numtx_s *)((char *)m + 0x100), &v);
+      NuMtxRotateY((numtx_s *)((char *)m + 0x100), (u16)rot);
+      NuMtxTranslate((numtx_s *)((char *)m + 0x100), &pos);
     }
   }
   {
-    i16 a = DT.anim1;
+    i16 a = SecurityDoorTypes[door->type].anim1;
     if (a != -1) {
-      EvalAnim((nuhspecial_s *)(world->anims + (a << 4)), frame_a,
-               (numtx_s *)(m + 0x40), 0);
-      if (DT.anim3 != -1) {
-        v.x = DT.a[0] - DT.b[0];
-        v.y = DT.a[1] - DT.b[0];
-        v.z = DT.a[2] - DT.b[0];
-        NuMtxTranslate((numtx_s *)(m + 0x40), &v);
-        NuMtxMul((numtx_s *)(m + 0x40), (numtx_s *)(m + 0x40),
-                 (numtx_s *)(m + 0xc0));
+      EvalAnim(&world->lev_objs[a].special, frame_a,
+               (numtx_s *)((char *)m + 0x40), 0);
+      if (SecurityDoorTypes[door->type].anim3 != -1) {
+        v.x = SecurityDoorTypes[door->type].unk1c[0] -
+              SecurityDoorTypes[door->type].unk28[0];
+        v.y = SecurityDoorTypes[door->type].unk1c[1] -
+              SecurityDoorTypes[door->type].unk28[0];
+        v.z = SecurityDoorTypes[door->type].unk1c[2] -
+              SecurityDoorTypes[door->type].unk28[0];
+        NuMtxTranslate((numtx_s *)((char *)m + 0x40), &v);
+        NuMtxMul((numtx_s *)((char *)m + 0x40), (numtx_s *)((char *)m + 0x40),
+                 (numtx_s *)((char *)m + 0xc0));
       } else {
-        v.x = DT.a[0];
-        v.y = DT.a[1];
-        v.z = DT.a[2];
-        NuMtxTranslate((numtx_s *)(m + 0x40), &v);
-        NuMtxRotateY((numtx_s *)(m + 0x40), (u16)rot);
-        NuMtxTranslate((numtx_s *)(m + 0x40), &pos);
+        v.x = SecurityDoorTypes[door->type].unk1c[0];
+        v.y = SecurityDoorTypes[door->type].unk1c[1];
+        v.z = SecurityDoorTypes[door->type].unk1c[2];
+        NuMtxTranslate((numtx_s *)((char *)m + 0x40), &v);
+        NuMtxRotateY((numtx_s *)((char *)m + 0x40), (u16)rot);
+        NuMtxTranslate((numtx_s *)((char *)m + 0x40), &pos);
       }
     }
   }
   {
-    i16 a = DT.anim2;
+    i16 a = SecurityDoorTypes[door->type].anim2;
     if (a != -1) {
-      EvalAnim((nuhspecial_s *)(world->anims + (a << 4)), frame_a,
-               (numtx_s *)(m + 0x80), 0);
-      if (DT.anim4 != -1) {
-        v.x = -DT.a[0] - -DT.b[0];
-        v.y = DT.a[1] - DT.b[1];
-        v.z = DT.a[2] - DT.b[2];
-        NuMtxTranslate((numtx_s *)(m + 0x80), &v);
-        NuMtxMul((numtx_s *)(m + 0x80), (numtx_s *)(m + 0x80),
-                 (numtx_s *)(m + 0x100));
+      EvalAnim(&world->lev_objs[a].special, frame_a,
+               (numtx_s *)((char *)m + 0x80), 0);
+      if (SecurityDoorTypes[door->type].anim4 != -1) {
+        v.x = -SecurityDoorTypes[door->type].unk1c[0] -
+              -SecurityDoorTypes[door->type].unk28[0];
+        v.y = SecurityDoorTypes[door->type].unk1c[1] -
+              SecurityDoorTypes[door->type].unk28[1];
+        v.z = SecurityDoorTypes[door->type].unk1c[2] -
+              SecurityDoorTypes[door->type].unk28[2];
+        NuMtxTranslate((numtx_s *)((char *)m + 0x80), &v);
+        NuMtxMul((numtx_s *)((char *)m + 0x80), (numtx_s *)((char *)m + 0x80),
+                 (numtx_s *)((char *)m + 0x100));
       } else {
-        v.x = -DT.a[0];
-        v.y = DT.a[1];
-        v.z = DT.a[2];
-        NuMtxTranslate((numtx_s *)(m + 0x80), &v);
-        NuMtxRotateY((numtx_s *)(m + 0x80), (u16)rot);
-        NuMtxTranslate((numtx_s *)(m + 0x80), &pos);
+        v.x = -SecurityDoorTypes[door->type].unk1c[0];
+        v.y = SecurityDoorTypes[door->type].unk1c[1];
+        v.z = SecurityDoorTypes[door->type].unk1c[2];
+        NuMtxTranslate((numtx_s *)((char *)m + 0x80), &v);
+        NuMtxRotateY((numtx_s *)((char *)m + 0x80), (u16)rot);
+        NuMtxTranslate((numtx_s *)((char *)m + 0x80), &pos);
       }
     }
   }
@@ -305,7 +278,6 @@ i32 SecurityDoors_Load(void *world_ptr, void *sys_ptr) {
   }
   return 0;
 }
-#undef DT
 
 void SecurityDoor_CreatePlats(SECURITYDOOR *door) {
   i32 i = 0;
@@ -349,14 +321,10 @@ struct Unk629eb0List {
   char *data;
   i32 count;
 };
-struct Unk629eb0Obj {
-  char pad0[0x521c];
-  Unk629eb0List *list;
-};
 
-void Unk_00629eb0(Unk629eb0Obj *obj) {
+void Unk_00629eb0(WORLDINFO_s *obj) {
   if (obj) {
-    Unk629eb0List *l = obj->list;
+    Unk629eb0List *l = (Unk629eb0List *)obj->securitydoor_sys;
     if (l) {
       for (i32 i = 0; i < l->count; i++) {
         SecurityDoor_CreatePlats((SECURITYDOOR *)(l->data + i * 0x1d0));
@@ -432,7 +400,7 @@ static void FUN_00629fa0(char *o) {
   *(i16 *)(o + 0x16e) = 0;
   *(u16 *)(o + 0x16c) = (*(u16 *)(o + 0x16c) & 0xffb3) | 3;
   *(f32 *)(o + 0x190) = 1.0f;
-  FUN_00629950((SECURITYDOOR *)o, (Unk629950World *)WORLD, 1.0f, 1.0f);
+  FUN_00629950((SECURITYDOOR *)o, WORLD, 1.0f, 1.0f);
   pi = (i16 *)(o + 0x160);
   n = 5;
   do {
@@ -444,8 +412,8 @@ static void FUN_00629fa0(char *o) {
   *(i16 *)(o + 0x1b8) = -1;
   for (i = 0; i < apicharsys->loaded_model_count; i++) {
     i16 s = apicharsys->models[i].model_id;
-    if (((GAMECHARACTERDATA_s *)apicharsys->char_data[s].game_character)
-            ->security_guard == *(i8 *)(o + 0x1ba)) {
+    if (apicharsys->char_data[s].game_character->security_guard ==
+        *(i8 *)(o + 0x1ba)) {
       *(i16 *)(o + 0x1b8) = s;
       if (g_unk00961b04 != -1 &&
           apicharsys->models[i].animations[g_unk00961b04] != 0) {
@@ -470,8 +438,7 @@ static void FUN_00629fa0(char *o) {
       }
     }
   }
-  if ((*(u8 *)(*(i8 *)(o + 0x1ba) * 0x8c + 0x44 + (char *)SecurityDoorTypes) &
-       1) &&
+  if ((SecurityDoorTypes[*(i8 *)(o + 0x1ba)].type_flags & 1) &&
       (*(u16 *)(o + 0x16c) & 0x400)) {
     ResetMiniAnimPacket((MINIANIMPACKET_s *)(o + 0x194), g_unk00961b04);
   } else {
@@ -480,23 +447,10 @@ static void FUN_00629fa0(char *o) {
 }
 
 struct nuhspecial_s;
-struct SpecialEndView;
-struct Unk62a250InstAnim {
-  char pad0[0x40];
-  f32 tfactor; // 0x40
-};
-struct Unk62a250Anim {
-  char pad0[0xe];
-  char exists; // 0x0e
-  char padf;
-};
 struct nuinstanim_s;
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special);
 i32 GetSfxId(const char *name);
-
-#define ANIM_PTR(ix) (&((Unk62a250Anim *)world->anims)[ix])
-#define DT (((Unk629950Type *)SecurityDoorTypes)[door->type])
 
 #define LOADSFX0062A250(sfx, name)                                             \
   {                                                                            \
@@ -506,62 +460,59 @@ i32 GetSfxId(const char *name);
   }
 
 void SecurityDoors_Reset(void *world_ptr, void *sys_ptr, void *progress_ptr) {
-  Unk629950World *world = (Unk629950World *)world_ptr;
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   SECURITYDOORSYS *sys = (SECURITYDOORSYS *)sys_ptr;
   SECURITYDOORPROGRESS *progress = (SECURITYDOORPROGRESS *)progress_ptr;
   f32 frame = 0.0f;
   if (world != NULL && sys != NULL) {
-    for (Unk629950Type *t = (Unk629950Type *)SecurityDoorTypes;
+    for (SECURITYDOORTYPE_s *t = SecurityDoorTypes;
          t != NULL && t->name != NULL; t++) {
-      t->f7c = t->f78 = 1.0f;
-      if (t->anim3 != -1 && ANIM_PTR(t->anim3)->exists) {
-        t->f78 = NuSpecialGetAnimEndFrame(
-            (nuhspecial_s *)((SpecialEndView *)ANIM_PTR(t->anim3)));
-        Unk62a250InstAnim *a = (Unk62a250InstAnim *)NuSpecialGetInstAnim(
-            (nuhspecial_s *)ANIM_PTR(t->anim3));
+      t->unk70[3] = t->unk70[2] = 1.0f;
+      if (t->anim3 != -1 && world->lev_objs[t->anim3].active) {
+        t->unk70[2] =
+            NuSpecialGetAnimEndFrame(&world->lev_objs[t->anim3].special);
+        nuinstanim_s *a =
+            NuSpecialGetInstAnim(&world->lev_objs[t->anim3].special);
         if (a != NULL)
-          t->f7c = a->tfactor;
+          t->unk70[3] = a->tfactor;
       }
-      if (t->anim4 != -1 && ANIM_PTR(t->anim4)->exists) {
-        frame = NuSpecialGetAnimEndFrame(
-            (nuhspecial_s *)((SpecialEndView *)ANIM_PTR(t->anim4)));
-        Unk62a250InstAnim *a = (Unk62a250InstAnim *)NuSpecialGetInstAnim(
-            (nuhspecial_s *)ANIM_PTR(t->anim4));
+      if (t->anim4 != -1 && world->lev_objs[t->anim4].active) {
+        frame = NuSpecialGetAnimEndFrame(&world->lev_objs[t->anim4].special);
+        nuinstanim_s *a =
+            NuSpecialGetInstAnim(&world->lev_objs[t->anim4].special);
         if (a != NULL)
-          t->f7c = a->tfactor;
+          t->unk70[3] = a->tfactor;
       }
-      if (frame > t->f78)
-        t->f78 = frame;
-      t->f74 = t->f70 = 1.0f;
-      if (t->anim1 != -1 && ANIM_PTR(t->anim1)->exists) {
-        t->f70 = NuSpecialGetAnimEndFrame(
-            (nuhspecial_s *)((SpecialEndView *)ANIM_PTR(t->anim1)));
-        Unk62a250InstAnim *a = (Unk62a250InstAnim *)NuSpecialGetInstAnim(
-            (nuhspecial_s *)ANIM_PTR(t->anim1));
+      if (frame > t->unk70[2])
+        t->unk70[2] = frame;
+      t->unk70[1] = t->unk70[0] = 1.0f;
+      if (t->anim1 != -1 && world->lev_objs[t->anim1].active) {
+        t->unk70[0] =
+            NuSpecialGetAnimEndFrame(&world->lev_objs[t->anim1].special);
+        nuinstanim_s *a =
+            NuSpecialGetInstAnim(&world->lev_objs[t->anim1].special);
         if (a != NULL)
-          t->f74 = a->tfactor;
+          t->unk70[1] = a->tfactor;
       }
-      if (t->anim2 != -1 && ANIM_PTR(t->anim2)->exists) {
-        frame = NuSpecialGetAnimEndFrame(
-            (nuhspecial_s *)((SpecialEndView *)ANIM_PTR(t->anim2)));
-        Unk62a250InstAnim *a = (Unk62a250InstAnim *)NuSpecialGetInstAnim(
-            (nuhspecial_s *)ANIM_PTR(t->anim2));
+      if (t->anim2 != -1 && world->lev_objs[t->anim2].active) {
+        frame = NuSpecialGetAnimEndFrame(&world->lev_objs[t->anim2].special);
+        nuinstanim_s *a =
+            NuSpecialGetInstAnim(&world->lev_objs[t->anim2].special);
         if (a != NULL)
-          t->f74 = a->tfactor;
+          t->unk70[1] = a->tfactor;
       }
-      if (frame > t->f70)
-        t->f70 = frame;
+      if (frame > t->unk70[0])
+        t->unk70[0] = frame;
       t->sfx[0] = -1;
       LOADSFX0062A250(&t->sfx[0], t->sfx_name[0]);
       LOADSFX0062A250(&t->sfx[1], t->sfx_name[1]);
-      t->f88 = 1.0f;
-      if (t->anim5 != -1 && ANIM_PTR(t->anim5)->exists) {
-        Unk62a250InstAnim *a = (Unk62a250InstAnim *)NuSpecialGetInstAnim(
-            (nuhspecial_s *)ANIM_PTR(t->anim5));
+      t->unk88 = 1.0f;
+      if (t->anim5 != -1 && world->lev_objs[t->anim5].active) {
+        nuinstanim_s *a =
+            NuSpecialGetInstAnim(&world->lev_objs[t->anim5].special);
         if (a != NULL)
-          t->f88 = a->tfactor;
-        t->f84 = NuSpecialGetAnimEndFrame(
-            (nuhspecial_s *)((SpecialEndView *)ANIM_PTR(t->anim5)));
+          t->unk88 = a->tfactor;
+        t->unk84 = NuSpecialGetAnimEndFrame(&world->lev_objs[t->anim5].special);
       }
     }
     SECURITYDOOR *door = sys->doors;
@@ -578,7 +529,8 @@ void SecurityDoors_Reset(void *world_ptr, void *sys_ptr, void *progress_ptr) {
             *(f32 *)((char *)door + 0x190) = 1.0f;
             door->state = 8;
             *(i32 *)((char *)door + 0x15c) = 0;
-            FUN_00629950(door, world, DT.f70, DT.f78);
+            FUN_00629950(door, world, SecurityDoorTypes[door->type].unk70[0],
+                         SecurityDoorTypes[door->type].unk70[2]);
           }
         }
         SecurityDoor_PlatsOnOff(door, door->visible);
@@ -662,8 +614,6 @@ void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags,
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
 
-#define UNK62A600_TYPE(d) (&((Unk62a600Type *)SecurityDoorTypes)[(d)->type])
-
 #define SECURITYDOORCLOSE0062A600(door, type)                                  \
   {                                                                            \
     (door)->state = 6;                                                         \
@@ -678,7 +628,7 @@ void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
   }
 
 void SecurityDoors_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
-  Unk629950World *world = (Unk629950World *)world_ptr;
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   SECURITYDOORSYS *sys = (SECURITYDOORSYS *)sys_ptr;
   if (world == NULL || sys == NULL) {
     return;
@@ -688,7 +638,8 @@ void SecurityDoors_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
     return;
   }
   for (i32 i = 0; i < sys->count; i++, door++) {
-    Unk62a600Type *type = UNK62A600_TYPE(door);
+    Unk62a600Type *type =
+        ((Unk62a600Type *)&SecurityDoorTypes[door->type].name);
     f32 t;
     f32 want;
     if (type->type_flags & 1) {
@@ -706,7 +657,7 @@ void SecurityDoors_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
           if (type->type_flags & 1) {
             door->s1b6 = g_unk00961aec;
           } else {
-            ResetMiniAnimPacket((MINIANIMPACKET_s *)&door->mini, g_unk00961aec);
+            ResetMiniAnimPacket((MINIANIMPACKET_s *)door->mini, g_unk00961aec);
           }
           if (type->sfx_open != 0xffff) {
             GameAudio_PlaySfxById((i16)type->sfx_open, &door->pos, 0, 0);
@@ -777,7 +728,7 @@ void SecurityDoors_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
       {
         u32 full[18];
         if (!(door->flags & 0x800) || door->s1b6 != g_unk00961af4 ||
-            (AnimPacket_MiniToFull((MINIANIMPACKET_s *)&door->mini,
+            (AnimPacket_MiniToFull((MINIANIMPACKET_s *)door->mini,
                                    (ANIMPACKET_s *)full),
              AnimPlaying((ANIMPACKET_s *)full, door->s1b6, 1, 0) != NULL)) {
           door->state = 7;
@@ -812,11 +763,9 @@ void SecurityDoors_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
     if ((door->flags & 0x4000) && (i16)door->s1b8 >= 0) {
       door->s1b4 = door->s1b2;
       UpdateMiniAnimPacket(
-          (CHARACTERMODEL_s *)(*(char **)((char *)apicharsys + 0x18) +
-                               ((i16 *)*(char **)((char *)apicharsys +
-                                                  0x1c))[(i16)door->s1b8] *
-                                   0x6c),
-          (MINIANIMPACKET_s *)&door->mini, (f32)(FRAMETIME * 30.0), 1.0f,
+          &apicharsys->models[(
+              (i16 *)(char *)apicharsys->playermodelids)[(i16)door->s1b8]],
+          (MINIANIMPACKET_s *)door->mini, (f32)(FRAMETIME * 30.0), 1.0f,
           FRAMETIME);
     }
     if (editor_active != 0) {
@@ -828,7 +777,7 @@ void SecurityDoors_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
     } else {
       want = 0.0f;
     }
-    if (UNK62A600_TYPE(door)->callback != NULL) {
+    if (SecurityDoorTypes[door->type].callback2 != NULL) {
       nuvec_s pos;
       i16 rot;
       nuvec_s v;
@@ -836,14 +785,15 @@ void SecurityDoors_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
       v = type->hold;
       NuVecRotateY(&v, &v, (u16)rot + 0x8000);
       NuVecAdd(&v, &v, &pos);
-      UNK62A600_TYPE(door)->callback(door, &v, 0);
+      ((void (*)(void *, nuvec_s *, i32))SecurityDoorTypes[door->type]
+           .callback2)(door, &v, 0);
     }
     if (door->f1bc != want) {
       door->f1bc = SeekLinearF(door->f1bc, want, (f32)(FRAMETIME * 4.0));
     }
     if (door->flags & 0x40) {
       u16 a = type->anim52;
-      if (a != 0xffff && world->anims[((i16)a << 4) + 0xe] != 0) {
+      if (a != 0xffff && world->lev_objs[(i16)a].active != 0) {
         f32 prev = door->f1c0;
         f32 cur = (f32)(FRAMETIME * 60.0 * type->f88 + door->f1c0);
         door->f1c0 = cur;
@@ -853,7 +803,7 @@ void SecurityDoors_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
         GameObject_s *o = door->obj;
         if (o != NULL && o->b257 == 0) {
           if (25.0 > prev && door->f1c0 >= 25.0) {
-            PlayGruntSfx((GameObject_s *)o);
+            PlayGruntSfx(o);
           }
         }
         if (prev < 40.0f && door->f1c0 >= 40.0f) {
@@ -880,10 +830,6 @@ struct Unk62acf0List {
   Unk62acf0Entry *entries;
   i32 count;
 };
-struct Unk62acf0World {
-  char pad0[0x521c];
-  Unk62acf0List *list;
-};
 
 struct numtx_s;
 struct nuhspecial_s;
@@ -904,17 +850,6 @@ int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 struct Unk62adf0AnimPacket {
   u32 data[0x12];
-};
-struct Unk62adf0Special {
-  char pad0[0xe];
-  u8 active; // 0x0e
-  u8 padf;
-};
-struct Unk62adf0World {
-  char pad0[0x2af4];
-  void *rtl_set; // 0x2af4
-  char pad2af8[0x2b04 - 0x2af8];
-  Unk62adf0Special *specials; // 0x2b04
 };
 struct Unk62adf0Door {
   numtx_s mtx[5];
@@ -956,7 +891,7 @@ struct Unk62adf0Type {
   char pad88[0x8c - 0x88];
 };
 
-Unk62acf0Entry *SecurityDoor_FindNearest(Unk62acf0World *world, nuvec_s *pos,
+Unk62acf0Entry *SecurityDoor_FindNearest(WORLDINFO_s *world, nuvec_s *pos,
                                          i32 mode, f32 *out, i32 id1, i32 id2) {
   f32 best = 1e9f;
   Unk62acf0Entry *result;
@@ -966,7 +901,7 @@ Unk62acf0Entry *SecurityDoor_FindNearest(Unk62acf0World *world, nuvec_s *pos,
   result = 0;
   if (world == 0)
     return 0;
-  list = world->list;
+  list = (Unk62acf0List *)world->securitydoor_sys;
   if (list == 0)
     return 0;
   e = list->entries;
@@ -999,8 +934,8 @@ void SecurityDoors_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
   SECURITYDOORSYS *sys = (SECURITYDOORSYS *)sys_ptr;
   if (sys == NULL)
     return;
-  Unk62adf0World *world = (Unk62adf0World *)world_ptr;
-  if (sys->doors == NULL || ((Unk62adf0Door *)sys->doors)->type < 0)
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  if (sys->doors == NULL || sys->doors->type < 0)
     return;
   Unk62adf0Door *door = (Unk62adf0Door *)sys->doors;
   NuFmod(GameTimer.time_elapsed, 5.0f);
@@ -1013,17 +948,15 @@ void SecurityDoors_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
     door->flags &= 0x7ff7;
     if (!(door->flags & 2))
       continue;
-    type = &((Unk62adf0Type *)SecurityDoorTypes)[door->type];
+    type = (Unk62adf0Type *)&SecurityDoorTypes[door->type].name;
     for (i16 k = 0; k < 5; k++) {
-      if (type->anim[k].id != -1 && world->specials[type->anim[k].id].active) {
+      if (type->anim[k].id != -1 && world->lev_objs[type->anim[k].id].active) {
         mtx = door->mtx[k];
-        if (NuSpecialDrawAt((nuhspecial_s *)&world->specials[type->anim[k].id],
-                            (numtx_s *)&mtx))
+        if (NuSpecialDrawAt(&world->lev_objs[type->anim[k].id].special, &mtx))
           door->flags |= 8;
       }
     }
-    SecurityDoor_GetCurrentPosAndYRot((PosRotView *)door, (f32 *)&pos,
-                                      (i16 *)&rot);
+    SecurityDoor_GetCurrentPosAndYRot((PosRotView *)door, &pos.x, (i16 *)&rot);
     if (door->character_id >= 0 && (door->flags & 0x4000) &&
         APICharacterLoaded(door->character_id) != NULL) {
       Unk62adf0AnimPacket packet;
@@ -1041,12 +974,14 @@ void SecurityDoors_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
           apicharsys->char_data[door->character_id].game_character->hat_layer;
       if (layer != -1)
         flags &= ~(1 << layer);
-      if (((Unk62adf0Type *)SecurityDoorTypes)[door->type].callback != 0)
-        flags = ((Unk62adf0Type *)SecurityDoorTypes)[door->type].callback(
+      if (SecurityDoorTypes[door->type].callback != 0)
+        flags = ((u32 (*)(void *, void *, u32))SecurityDoorTypes[door->type]
+                     .callback)(
             door, &apicharsys->char_data[door->character_id], flags);
       if (GameDrawCharacterModel(
               (char *)&apicharsys
-                  ->models[apicharsys->playermodelids[door->character_id]],
+                  ->models[apicharsys->playermodelids[door->character_id]]
+                  .model_id,
               &packet, &mtx, NULL, NULL, locators, NULL, flags,
               &apicharsys->char_data[door->character_id]))
         door->flags |= 8;
@@ -1055,23 +990,21 @@ void SecurityDoors_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
       i32 locator = apicharsys->char_data[door->character_id]
                         .game_character->head_locator;
       if (locator != -1) {
-        NuMtxGetTranslation((numtx_s *)&locators[locator], &door->locator);
+        NuMtxGetTranslation(&locators[locator], &door->locator);
         door->flags |= 0x8000;
       }
     }
     if (door->target_alpha > 0.0f)
-      FloorTarget_Draw((WORLDINFO_s *)world, &door->target, door->target_xrot,
+      FloorTarget_Draw(world, &door->target, door->target_xrot,
                        door->target_zrot, door->target_alpha, 1.0f, -1, -1);
     if (type->anim5 != -1 && (door->flags & 0x40) &&
-        door->frame < type->frame_max && world->specials[type->anim5].active) {
-      EvalAnim((nuhspecial_s *)&world->specials[type->anim5], door->frame, &mtx,
-               0);
+        door->frame < type->frame_max && world->lev_objs[type->anim5].active) {
+      EvalAnim(&world->lev_objs[type->anim5].special, door->frame, &mtx, 0);
       NuMtxTranslate(&mtx, &type->offset);
       NuMtxRotateY(&mtx, rot);
       NuMtxTranslate(&mtx, &pos);
-      NuMtxPreRotateY((numtx_s *)&mtx, door->yrot);
-      NuSpecialDrawAt((nuhspecial_s *)&world->specials[type->anim5],
-                      (numtx_s *)&mtx);
+      NuMtxPreRotateY(&mtx, door->yrot);
+      NuSpecialDrawAt(&world->lev_objs[type->anim5].special, &mtx);
     }
   }
 }
@@ -1158,7 +1091,7 @@ void SecurityDoors_AddLevelSfx(void *world, void *sys_ptr, i32 *ids, i32 *count,
                                i32 capacity) {
   SECURITYDOORSYS *sys = (SECURITYDOORSYS *)sys_ptr;
   if (sys != NULL) {
-    for (Unk629950Type *t = (Unk629950Type *)SecurityDoorTypes;
+    for (SECURITYDOORTYPE_s *t = SecurityDoorTypes;
          t != NULL && t->name != NULL; t++) {
       t->sfx[0] = -1;
       LOADSFX0062A250(&t->sfx[0], t->sfx_name[0]);
@@ -1167,10 +1100,12 @@ void SecurityDoors_AddLevelSfx(void *world, void *sys_ptr, i32 *ids, i32 *count,
     if (SecurityDoorTypes != NULL) {
       SECURITYDOOR *door = sys->doors;
       for (i32 i = 0; i < sys->count; i++, door++) {
-        if (DT.sfx[0] != -1)
-          AddLevelSfxFromId(DT.sfx[0], ids, count, capacity);
-        if (DT.sfx[1] != -1)
-          AddLevelSfxFromId(DT.sfx[1], ids, count, capacity);
+        if (SecurityDoorTypes[door->type].sfx[0] != -1)
+          AddLevelSfxFromId(SecurityDoorTypes[door->type].sfx[0], ids, count,
+                            capacity);
+        if (SecurityDoorTypes[door->type].sfx[1] != -1)
+          AddLevelSfxFromId(SecurityDoorTypes[door->type].sfx[1], ids, count,
+                            capacity);
       }
     }
   }
@@ -1183,19 +1118,6 @@ struct SteerTarget {
   f32 x;
   char pad1[4];
   f32 z;
-};
-
-struct SteerObj {
-  char pad0[0x5c];
-  f32 px;
-  char pad1[4];
-  f32 pz;
-  char pad2[0x9bc - 0x68];
-  SteerTarget *target;
-  char pad3[0x1440 - 0x9c0];
-  f32 outx;
-  char pad4[4];
-  f32 outz;
 };
 
 struct SecDoorView_0062b680 {
@@ -1212,29 +1134,19 @@ struct SecLink_0062b680 {
   char pad0[0x24];
   SecChar_0062b680 *ch;
 };
-struct SecPlayer_0062b680 {
-  char pad0[0x54];
-  SecLink_0062b680 *l54;
-  char pad1[0x1574 - 0x58];
-  SecLink_0062b680 *l1574;
-};
 
 struct SecDoorView_0062b540 {
   char pad0[0x1b8];
   i16 c1b8;
   signed char type;
 };
-struct SecObj_0062b540 {
-  char pad0[0x50];
-  CHARACTERMODEL_s *ent;
-};
 
 extern i16 DAT_00961ae0;
 extern i16 DAT_00961af8;
 extern i16 g_unk00961b00;
 
-static i32 FUN_0062b540(SecDoorView_0062b540 *door, SecObj_0062b540 *a,
-                        i16 *out2, i16 *out1) {
+static i32 FUN_0062b540(SecDoorView_0062b540 *door, GameObject_s *a, i16 *out2,
+                        i16 *out1) {
   if (a == 0 || door == 0 || out2 == 0 || out1 == 0) {
     return 0;
   }
@@ -1258,7 +1170,7 @@ static i32 FUN_0062b540(SecDoorView_0062b540 *door, SecObj_0062b540 *a,
               .animations[g_unk00961ae4] != 0) {
     *out1 = g_unk00961ae4;
   }
-  if (DAT_00961ae0 != -1 && a->ent->animations[DAT_00961ae0] != 0) {
+  if (DAT_00961ae0 != -1 && a->p50->animations[DAT_00961ae0] != 0) {
     *out2 = DAT_00961ae0;
   }
   if (*out1 == -1 || *out2 == -1) {
@@ -1267,12 +1179,12 @@ static i32 FUN_0062b540(SecDoorView_0062b540 *door, SecObj_0062b540 *a,
   return 1;
 }
 
-static i32 FUN_0062b680(SecPlayer_0062b680 *pl, SecDoorView_0062b680 *door) {
+static i32 FUN_0062b680(GameObject_s *pl, SecDoorView_0062b680 *door) {
   signed char t = door->type;
   if ((u8)SecurityDoorTypes[t].unk04 != 0) {
-    SecChar_0062b680 *c = pl->l54->ch;
+    SecChar_0062b680 *c = (SecChar_0062b680 *)pl->p54->game_character;
     if ((c->flags & 0x2000000) == 0 && c->c235 != t) {
-      SecLink_0062b680 *l = pl->l1574;
+      SecLink_0062b680 *l = (SecLink_0062b680 *)pl->hat;
       if (l == 0 || l->ch->c235 != t) {
         return 0;
       }
@@ -1288,87 +1200,78 @@ f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
 
 void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
 // Player in esi (custom convention), door on the stack.
-static void FUN_0062b6e0(char *pl, char *door) {
+static void FUN_0062b6e0(GameObject_s *pl, char *door) {
   i16 anim;
   i16 alt;
   f32 dur;
   if (*(i16 *)(door + 0x16e) != 2) {
     return;
   }
-  if (FUN_0062b680((SecPlayer_0062b680 *)pl, (SecDoorView_0062b680 *)door)) {
+  if (FUN_0062b680(pl, (SecDoorView_0062b680 *)door)) {
     *(i16 *)(door + 0x16e) = 3;
     *(i32 *)(door + 0x15c) = 0;
-    if (FUN_0062b540((SecDoorView_0062b540 *)door, (SecObj_0062b540 *)pl, &anim,
-                     &alt) == 0) {
+    if (FUN_0062b540((SecDoorView_0062b540 *)door, pl, &anim, &alt) == 0) {
       return;
     }
-    *(u8 *)(pl + 0x9db) = (u8)g_unk0096059c;
-    *(f32 *)(pl + 0x98c) = 0.0f;
-    *(u32 *)(pl + 0x9e4) &= 0xffffffbf;
-    *(i16 *)(pl + 0x9d0) = anim;
-    *(char **)(pl + 0x9bc) = door;
-    *(u8 *)(pl + 0x9df) = 0;
-    *(char **)(door + 0x15c) = pl;
-    dur = AnimDuration(*(i16 *)(pl + 0x15b0), *(i16 *)(pl + 0x9d0), 0.0f, 0.0f,
-                       1);
-    *(f32 *)(pl + 0x998) = dur;
+    pl->character_context = (u8)g_unk0096059c;
+    pl->context_timer = 0.0f;
+    pl->context_variant_flags &= 0xffffffbf;
+    pl->context_animation = anim;
+    pl->context_object = (void *)door;
+    pl->action_movement_state = 0;
+    *(char **)(door + 0x15c) = (char *)pl;
+    dur = AnimDuration(pl->character_id, pl->context_animation, 0.0f, 0.0f, 1);
+    pl->context_duration = dur;
     if (dur <= 0.0f) {
-      *(f32 *)(pl + 0x998) = 1.0f;
+      pl->context_duration = 1.0f;
     }
     *(i16 *)(door + 0x1b6) = alt;
-    *(char **)(door + 0x15c) = pl;
-    *(i16 *)(pl + 0x5a) = *(i16 *)(door + 0x16a) + (i16)0x8000;
+    *(char **)(door + 0x15c) = (char *)pl;
+    pl->movement_facing_angle = *(i16 *)(door + 0x16a) + (i16)0x8000;
     struct Flags16c {
       u16 b0 : 9;
       u16 b9 : 1;
     };
-    ((Flags16c *)(door + 0x16c))->b9 = *(u32 *)(pl + 0x1fc) >> 7;
+    ((Flags16c *)(door + 0x16c))->b9 = pl->flags1fc >> 7;
     return;
   }
   if (*(u16 *)(door + 0x16c) & 0x1000) {
     *(i16 *)(door + 0x16e) = 4;
     *(i16 *)(door + 0x1b6) = g_unk00961ae8;
-    if (ClimbDefault != -1 &&
-        (*(i32 **)(*(char **)(pl + 0x50) + 0xc))[ClimbDefault] != 0) {
-      *(u8 *)(pl + 0x9db) = (u8)g_unk0096059c;
-      *(char **)(pl + 0x9bc) = door;
-      *(i16 *)(pl + 0x9d0) = ClimbDefault;
-      *(f32 *)(pl + 0x98c) = 0.0f;
-      *(u32 *)(pl + 0x9e4) &= 0xffffffbf;
-      *(u8 *)(pl + 0x9df) = 0;
-      *(char **)(door + 0x15c) = pl;
-      dur = AnimDuration(*(i16 *)(pl + 0x15b0), *(i16 *)(pl + 0x9d0), 0.0f,
-                         0.0f, 1);
-      *(f32 *)(pl + 0x998) = dur;
+    if (ClimbDefault != -1 && ((i32 *)pl->p50->animations)[ClimbDefault] != 0) {
+      pl->character_context = (u8)g_unk0096059c;
+      pl->context_object = (void *)door;
+      pl->context_animation = ClimbDefault;
+      pl->context_timer = 0.0f;
+      pl->context_variant_flags &= 0xffffffbf;
+      pl->action_movement_state = 0;
+      *(char **)(door + 0x15c) = (char *)pl;
+      dur =
+          AnimDuration(pl->character_id, pl->context_animation, 0.0f, 0.0f, 1);
+      pl->context_duration = dur;
       if (dur <= 0.0f) {
-        *(f32 *)(pl + 0x998) = 1.0f;
+        pl->context_duration = 1.0f;
       }
-      *(char **)(door + 0x15c) = pl;
-      *(i16 *)(pl + 0x5a) = *(i16 *)(door + 0x16a) + (i16)0x8000;
+      *(char **)(door + 0x15c) = (char *)pl;
+      pl->movement_facing_angle = *(i16 *)(door + 0x16a) + (i16)0x8000;
     }
   }
   GameAudio_PlaySfx(0x45, 0, 0, 0);
   NewRumbleAllPlayers(0.0f, 0.2f, 0, 1);
 }
 
-struct Unk62b910Obj {
-  char pad0[0x19c];
-  nuvec_s pos19c;
-  char pad1a8[0x1dc - 0x1a8];
-  f32 f1dc;
-};
 struct GIZMOBLOWUPTYPE_s;
 extern GIZMOBLOWUPTYPE_s *g_unk00ac739c;
 GIZMOBLOWUP_s *SuperCarry_CarryingType(GameObject_s *object,
                                        GIZMOBLOWUPTYPE_s *type);
 
-i32 FUN_0062b910(Unk62acf0World *world, Unk62b910Obj *obj) {
+i32 FUN_0062b910(WORLDINFO_s *world, GameObject_s *obj) {
   f32 y;
   f32 d;
   if ((void *)SuperCarry_CarryingType(
-          (GameObject_s *)obj, (GIZMOBLOWUPTYPE_s *)g_unk00ac739c) != 0) {
-    y = obj->f1dc + 0.25;
-    if (SecurityDoor_FindNearest(world, &obj->pos19c, (i32)obj, &d,
+          obj, (GIZMOBLOWUPTYPE_s *)g_unk00ac739c) != 0) {
+    y = obj->radius + 0.25;
+    if (SecurityDoor_FindNearest(world, &obj->lower_position, (i32)obj, &d,
                                  g_unk00964b04, -1) != 0) {
       bool less;
       {
@@ -1390,72 +1293,70 @@ f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
 i32 ObjLandReady(GameObject_s *obj);
 
-void FUN_0062b9a0(Unk62acf0World *world, char *o) {
+void FUN_0062b9a0(WORLDINFO_s *world, GameObject_s *o) {
   f32 *playing = 0;
   if (g_unk0096059c == -1) {
     return;
   }
   i32 id2 = -1;
-  if (*(i8 *)(o + 0x9db) == g_unk0096059c) {
-    Unk62acf0Entry *cur = *(Unk62acf0Entry **)(o + 0x9bc);
+  if (o->character_context == g_unk0096059c) {
+    Unk62acf0Entry *cur = (Unk62acf0Entry *)o->context_object;
     if (cur != 0) {
       cur->flags16c |= 0x80;
-      cur = *(Unk62acf0Entry **)(o + 0x9bc);
-      if (FUN_0062b680((SecPlayer_0062b680 *)o, (SecDoorView_0062b680 *)cur)) {
+      cur = (Unk62acf0Entry *)o->context_object;
+      if (FUN_0062b680(o, (SecDoorView_0062b680 *)cur)) {
         cur->flags16c |= 0x100;
       }
     }
-    if ((*(i32 **)(*(char **)(o + 0x50) + 0xc))[*(i16 *)(o + 0x9d0)] == 0 ||
-        (playing = AnimPlaying((ANIMPACKET_s *)(o + 8), *(i16 *)(o + 0x9d0), 1,
-                               0)) != 0) {
+    if (((i32 *)o->p50->animations)[o->context_animation] == 0 ||
+        (playing = AnimPlaying((ANIMPACKET_s *)&o->anim_time,
+                               o->context_animation, 1, 0)) != 0) {
       f32 t = FRAMETIME;
-      t = *(f32 *)(o + 0x98c) + t;
-      *(f32 *)(o + 0x98c) = t;
-      if (*(f32 *)(o + 0x998) <= t) {
-        *(i8 *)(o + 0x9db) = -1;
+      t = o->context_timer + t;
+      o->context_timer = t;
+      if (o->context_duration <= t) {
+        o->character_context = -1;
         return;
       }
       if (playing != 0) {
-        AnimListFrame((CHARACTERMODEL_s *)(*(char **)(o + 0x50)),
-                      *(i16 *)(o + 0x9d0), 0);
+        AnimListFrame(o->p50, o->context_animation, 0);
       }
     }
-  } else if (*(i8 *)(o + 0x24c) != -1) {
+  } else if (o->b24c != -1) {
     i32 carry = 0;
     i32 id1 = -1;
     f32 d;
     f32 rad;
-    char *res;
-    if (ObjLandReady((GameObject_s *)o) != 0) {
+    Unk62acf0Entry *res;
+    if (ObjLandReady(o) != 0) {
       id2 = g_unk00964b04;
       carry = 1;
     } else if (g_unk00964b04 != -1 &&
                (void *)SuperCarry_CarryingType(
-                   (GameObject_s *)o, (GIZMOBLOWUPTYPE_s *)g_unk00ac739c) !=
-                   0 &&
-               (g_unk00960500 == -1 || *(u8 *)(o + 0x9d9) != g_unk00960500)) {
+                   o, (GIZMOBLOWUPTYPE_s *)g_unk00ac739c) != 0 &&
+               (g_unk00960500 == -1 || o->context_phase != g_unk00960500)) {
       id1 = g_unk00964b04;
       carry = 1;
     }
-    rad = *(f32 *)(o + 0x1dc) + 0.75;
-    res = (char *)SecurityDoor_FindNearest(world, (nuvec_s *)(o + 0x19c),
-                                           (i32)o, &d, id1, id2);
+    rad = o->radius + 0.75;
+    res = SecurityDoor_FindNearest(world, &o->lower_position, (i32)(char *)o,
+                                   &d, id1, id2);
     if (res == 0) {
       return;
     }
     f32 dist = d;
     rad *= rad;
     if (dist < rad) {
-      *(u16 *)(res + 0x16c) |= 0x80;
-      if (FUN_0062b680((SecPlayer_0062b680 *)o, (SecDoorView_0062b680 *)res)) {
-        *(u16 *)(res + 0x16c) |= 0x100;
+      res->flags16c |= 0x80;
+      if (FUN_0062b680(o, (SecDoorView_0062b680 *)res)) {
+        res->flags16c |= 0x100;
       }
       if (carry != 0) {
-        rad = *(f32 *)(o + 0x1dc) + 0.25;
+        rad = o->radius + 0.25;
         rad *= rad;
         if (dist < rad) {
-          if (*(u32 *)(*(char **)(o + 0x112c) + 8) & g_unk0095f730) {
-            FUN_0062b6e0(o, res);
+          if (*(u32 *)((char *)o->p112c + 8) & g_unk0095f730) {
+            FUN_0062b6e0(o, (char *)res);
           }
         }
       }
@@ -1463,10 +1364,10 @@ void FUN_0062b9a0(Unk62acf0World *world, char *o) {
   }
 }
 
-i32 SteerTowardsTarget(SteerObj *o) {
-  SteerTarget *t = o->target;
-  o->outx = (t->x - o->px) * 5.0;
-  o->outz = (t->z - o->pz) * 5.0;
+i32 SteerTowardsTarget(GameObject_s *o) {
+  SteerTarget *t = (SteerTarget *)o->context_object;
+  o->target_velocity.x = (t->x - o->position.x) * 5.0;
+  o->target_velocity.z = (t->z - o->position.z) * 5.0;
   return 0;
 }
 
@@ -1474,17 +1375,17 @@ struct GameObject_s;
 extern GameObject_s *Player[8];
 extern i32 g_unk00960e94;
 
-#define SEC_FLAGS(p) (((SecPlayer_0062b680 *)(p))->l54->ch->flags)
-
 i32 FUN_0062bc00(i16 *id) {
   GameObject_s *o;
-  if (Player[0] != NULL && (SEC_FLAGS(Player[0]) & 0x2000000))
+  if (Player[0] != NULL &&
+      (Player[0]->p54->game_character->flags13c & 0x2000000))
     o = Player[0];
-  else if (Player[1] != NULL && (SEC_FLAGS(Player[0]) & 0x2000000))
+  else if (Player[1] != NULL &&
+           (Player[0]->p54->game_character->flags13c & 0x2000000))
     o = Player[1];
   else
     return 0;
-  WORLDINFO_s *world = (WORLDINFO_s *)WorldInfo_CurrentlyActive();
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   if (world != NULL) {
     SECURITYDOORSYS *sys = world->securitydoor_sys;
     if (sys != NULL) {

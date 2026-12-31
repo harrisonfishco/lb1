@@ -1,6 +1,7 @@
 // gameapi/unk_0063feb0.cpp: character collection; TU of unknown name, found by
 // its header-static copies.
 
+#include "../batman/batman_types.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nufile/nufpar.h"
@@ -69,7 +70,7 @@ void Collection_Configure(char *file, VARIPTR *buffer, VARIPTR *end) {
 
   entry = (COLLECTID *)((buffer->addr + 3) & ~3u);
   buffer->void_ptr = entry;
-  g_unk00ad0bf4 = (COLLECTID *)entry;
+  g_unk00ad0bf4 = entry;
   g_unk00ad0bf0 = 0;
   g_unk00ad0bf8 = 0;
 
@@ -198,13 +199,12 @@ void FUN_006404a0(char *name, void *title, COLLECTION_s *collection,
   collection->flags &= ~1;
   if (use_all == 0) {
     for (i32 i = 0; i < g_unk00ad0bf0; i++) {
-      i32 id = ((COLLECTID *)g_unk00ad0bf4)[i].id;
+      i32 id = g_unk00ad0bf4[i].id;
       if (excluded_mask != 0 &&
           (apicharsys->char_data[id].model_flags & excluded_mask) != 0) {
         continue;
       }
-      if (require_buyable != 0 &&
-          (((COLLECTID *)g_unk00ad0bf4)[i].flags & 2) == 0) {
+      if (require_buyable != 0 && (g_unk00ad0bf4[i].flags & 2) == 0) {
         continue;
       }
       if (game_mask != 0 &&
@@ -218,7 +218,7 @@ void FUN_006404a0(char *name, void *title, COLLECTION_s *collection,
           (CDataList[id].model_flags & model_mask) != model_mask) {
         continue;
       }
-      collection->list[collection->count] = ((COLLECTID *)g_unk00ad0bf4)[i];
+      collection->list[collection->count] = g_unk00ad0bf4[i];
       if ((collection->list[collection->count].flags & 1) == 0) {
         collection->unlisted++;
       }
@@ -254,8 +254,8 @@ void Collection_GetPos(COLLECTION_s *collection, i32 id, float *x, float *y) {
 
   for (i = 0; i < collection->count; i++) {
     if (collection->list[i].id == id) {
-      *x = ((float *)&collection->list[i].cheat_code[8])[0];
-      *y = ((float *)&collection->list[i].cheat_code[8])[1];
+      *x = collection->list[i].grid_x;
+      *y = collection->list[i].grid_y;
       return;
     }
   }
@@ -265,10 +265,6 @@ struct Rec6 {
   char pad0[4];
   u8 b4;
   char pad5;
-};
-struct CompletionView {
-  char pad0[2];
-  u8 b2;
 };
 extern i32 FUN_00648e40(u8 mask, i32 *total);
 extern i32 AllMiniKitsDone(char *p, u32 mask);
@@ -334,10 +330,10 @@ static __forceinline i32 Collection_IsUnlocked(CollectEntry_s *list, i32 idx,
     }
     return 1;
   case 10:
-    if ((CompletionView *)Game_CompletionSave == 0) {
+    if (Game_CompletionSave == 0) {
       return 0;
     }
-    if ((u16)((CompletionView *)Game_CompletionSave)->b2 < e->gold_bricks) {
+    if ((u16)Game_CompletionSave->gold_bricks < e->gold_bricks) {
       return 0;
     }
     return 1;
@@ -357,7 +353,7 @@ COLLECTID *CollectIDUnlocked(i32 id) {
   list = g_unk00ad0bf4;
   idx = InCollectList_Index(id, list, n);
   if (idx != -1 && Collection_IsUnlocked((CollectEntry_s *)list, idx, id)) {
-    return (COLLECTID *)g_unk00ad0bf4 + idx;
+    return g_unk00ad0bf4 + idx;
   }
   return 0;
 }
@@ -390,8 +386,8 @@ i32 FUN_00640950(i32 a, u32 mask) {
     return 0;
   }
   for (i32 i = 0; i < g_unk00ad0bf0; i++) {
-    i32 id = *(i16 *)((char *)g_unk00ad0bf4 + i * 0x1c);
-    if (a == -1 || *((i8 *)GCDataList + id * 0x240 + 0x22b) == a) {
+    i32 id = g_unk00ad0bf4[i].id;
+    if (a == -1 || GCDataList[id].movement_type == a) {
       if (mask == 0 || (CDataList[id].model_flags & mask) == mask) {
         if (Collection_Got(id) != 0) {
           return 1;
@@ -421,19 +417,13 @@ extern "C" void CollectAllCharacters(i32 only_story) {
   i32 i;
 
   for (i = 0; i < g_unk00ad0bf0; i++) {
-    if (only_story == 0 || ((COLLECTID *)g_unk00ad0bf4)[i].type == 1) {
-      AddToCollection(((COLLECTID *)g_unk00ad0bf4)[i].id);
+    if (only_story == 0 || g_unk00ad0bf4[i].type == 1) {
+      AddToCollection(g_unk00ad0bf4[i].id);
     }
   }
 }
 
-struct Unk640aa0List {
-  char *entries;
-  char pad4[2];
-  u16 count;
-};
-
-i32 FUN_00640aa0(Unk640aa0List *list, u32 mask, u32 value, i16 *out, i32 *first,
+i32 FUN_00640aa0(COLLECTION_s *list, u32 mask, u32 value, i16 *out, i32 *first,
                  i32 *second, i32 unused) {
   i32 n = 0;
   if (first != NULL) {
@@ -443,7 +433,7 @@ i32 FUN_00640aa0(Unk640aa0List *list, u32 mask, u32 value, i16 *out, i32 *first,
     *second = -1;
   }
   for (i32 i = 0; i < list->count; i++) {
-    i32 id = *(i16 *)(list->entries + i * 0x1c);
+    i32 id = list->list[i].id;
     if ((CDataList[id].model_flags & mask) == value &&
         Collection_Got(id) != 0) {
       if (out != NULL) {
@@ -484,14 +474,6 @@ struct PC_DEVICE_BACKEND {
 struct CD3DCoreGrab;
 extern CD3DCoreGrab g_d3dCoreGrab;
 
-struct Unk00640b80Collection {
-  COLLECTID *list;
-  u16 columns; // 0x04
-  u16 count;   // 0x06
-  u8 pad8[0x14 - 0x8];
-  u16 layout_count; // 0x14
-};
-
 struct APICHARACTERMODELLIST_s;
 struct Unk_GameObject1144;
 i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index);
@@ -501,7 +483,7 @@ void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z,
                   i32 draw_icon, nuhspecial_s *special);
 
 // from saga-pc legoapi/collection.cpp Collection_Draw
-void Collection_Draw(Unk00640b80Collection *collection, f32 x, f32 y, f32 scale,
+void Collection_Draw(COLLECTION_s *collection, f32 x, f32 y, f32 scale,
                      APICHARACTERMODELLIST_s *models, f32 alpha,
                      i32 hide_selected) {
   f32 dx = g_unk00965954 * scale;
@@ -518,8 +500,8 @@ void Collection_Draw(Unk00640b80Collection *collection, f32 x, f32 y, f32 scale,
     return;
   }
   const i32 rows = DivCeil(count, columns);
-  const i32 layout_rows = DivCeil(collection->layout_count, columns);
-  if ((char *)Game_OptionsSave != 0 && ((char *)Game_OptionsSave)[0xc] != 0) {
+  const i32 layout_rows = DivCeil(collection->unlisted, columns);
+  if (Game_OptionsSave != 0 && ((char *)Game_OptionsSave)[0xc] != 0) {
     dx = (f32)(1.3333333730697632 /
                (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).GetActiveAspect() * dx);
     size = (f32)(size * .875);

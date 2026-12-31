@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "emptystring_unk.h"
+#include "vtxtc1_unk.h"
 
 struct Unk5d83f0A {
   Unk5d83f0A *next;
@@ -293,7 +294,7 @@ void FUN_005d7ee0(f32 dt) {
         Unk5d7ee0Node *next = n->next;
         if (n->f10 == 0) {
           Unk5d7ee0Node **p = n->f14;
-          if (p != 0 && *p == n) {
+          if (p != 0 && (*p) == n) {
             *p = 0;
             n->f14 = 0;
           }

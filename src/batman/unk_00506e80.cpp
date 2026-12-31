@@ -4,18 +4,23 @@
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/emptystring_unk.h"
+#include "../gameapi/gamemsg_unk.h"
+#include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
+#include "../gameapi/gizaimessage_unk.h"
 #include "../gameapi/gizmoblowup_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/gizturret_unk.h"
 #include "../gameapi/splinepos_unk.h"
 #include "../nu2api/nu3d/nudynamiclight_unk.h"
+#include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "levels_types_unk.h"
 #include "levels_unk.h"
 #include "torpedopacket_unk.h"
+#include "worldinfo_type_unk.h"
 #include "worldinfo_unk.h"
 #include <string.h>
 Unk507d70Turret g_unk507d70_turrets[3] = {0};
@@ -47,34 +52,6 @@ struct GAMEMESSAGE_s *AddGameMessage(char *text, nuvec_s *position, float scale,
 extern f32 AreaPickupScale;
 void FUN_005d4220(struct GAMEMESSAGE_s *v, nuvec_s *pos, f32 scale);
 
-struct Obj00507460A {
-  char pad0[0x130];
-  char *p130;
-};
-struct Obj00507460B {
-  char pad0[0x20];
-  char *p20;
-};
-
-struct Unk507100Cfg {
-  char pad0[0x13c];
-  u32 f13c;
-};
-struct Unk507100Inner {
-  char pad0[0x24];
-  Unk507100Cfg *c;
-};
-struct Unk507100Obj {
-  char pad0[0x54];
-  Unk507100Inner *a;
-  char pad1[0x1fc - 0x58];
-  u8 f1fc;
-  char pad2[0x251 - 0x1fd];
-  u8 f251;
-  char pad3[0x257 - 0x252];
-  u8 f257;
-  char pad4[0x1648 - 0x258];
-};
 extern i32 HIGHGAMEOBJECT;
 struct GameObject_s;
 extern GameObject_s *Obj;
@@ -83,11 +60,12 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
               i32 flags, i32 probe, i32 ignored);
 
 void FUN_00507100(void) {
-  Unk507100Obj *o = (Unk507100Obj *)Obj;
+  GameObject_s *o = Obj;
   for (i32 i = 0; i < HIGHGAMEOBJECT; i++, o++) {
-    if (o && (o->f1fc & 1) && o->f257 == 0 && o->f251 == 10 &&
-        !(o->a->c->f13c & 0x4000000) && Player_HasInvincibility(o) == 0) {
-      ObjHitObj(0, (GameObject_s *)o, 4, 1, 0, 1);
+    if (o && (o->b1fc & 1) && o->b257 == 0 && (u8)o->surface == 10 &&
+        !(o->p54->game_character->flags13c & 0x4000000) &&
+        Player_HasInvincibility(o) == 0) {
+      ObjHitObj(0, o, 4, 1, 0, 1);
     }
   }
 }
@@ -111,22 +89,22 @@ void TheHarbourC_Reset(WORLDINFO_s *world) {
       world->gizmo_sys, door_gizmotype_id, "Harbour_C_to_B1");
   g_unk009455e4 = 6;
   g_unk009c9fd0[0] = GetNamedGameObject(world->aisys, "boss");
-  if (g_unk009ca23c[0] != 0 && (*((u8 *)g_unk009ca23c[0] + 0xa0) & 1)) {
+  if (g_unk009ca23c[0] != 0 && (g_unk009ca23c[0]->output_flags & 1)) {
     g_unk009455e4--;
   }
-  if (g_unk009ca23c[1] != 0 && (*((u8 *)g_unk009ca23c[1] + 0xa0) & 1)) {
+  if (g_unk009ca23c[1] != 0 && (g_unk009ca23c[1]->output_flags & 1)) {
     g_unk009455e4--;
   }
-  if (g_unk009ca23c[2] != 0 && (*((u8 *)g_unk009ca23c[2] + 0xa0) & 1)) {
+  if (g_unk009ca23c[2] != 0 && (g_unk009ca23c[2]->output_flags & 1)) {
     g_unk009455e4--;
   }
-  if (g_unk009ca23c[3] != 0 && (*((u8 *)g_unk009ca23c[3] + 0xa0) & 1)) {
+  if (g_unk009ca23c[3] != 0 && (g_unk009ca23c[3]->output_flags & 1)) {
     g_unk009455e4--;
   }
-  if (g_unk009ca23c[4] != 0 && (*((u8 *)g_unk009ca23c[4] + 0xa0) & 1)) {
+  if (g_unk009ca23c[4] != 0 && (g_unk009ca23c[4]->output_flags & 1)) {
     g_unk009455e4--;
   }
-  if (g_unk009ca23c[5] != 0 && (*((u8 *)g_unk009ca23c[5] + 0xa0) & 1)) {
+  if (g_unk009ca23c[5] != 0 && (g_unk009ca23c[5]->output_flags & 1)) {
     g_unk009455e4--;
   }
 }
@@ -146,7 +124,7 @@ i32 InStory();
 void FUN_00507330(void) {
   if (g_unk009ca180[0] != 0 && *(u8 **)g_unk009ca180[0] != 0 &&
       g_unk009ca804 != 0 && g_unk009ca808 != 0 && g_unk009c9fd0[0] != 0 &&
-      *((u8 *)g_unk009c9fd0[0] + 0x15c7) == 0) {
+      g_unk009c9fd0[0]->current_hp == 0) {
     if (InStory()) {
       g_unk009608a0 = g_unk009ca804->id62;
     } else {
@@ -174,21 +152,22 @@ void EvilDocks_C_AlwaysUpdate(WORLDINFO_s *world) {
   }
 }
 
-static void SearchLight_Reticule(Obj00507460B *self, Obj00507460A *o) {
+static void SearchLight_Reticule(Searchlight *self, WORLDINFO_s *o) {
   f32 s;
-  if (o->p130 != 0) {
-    s = *(f32 *)(o->p130 + 0xb8);
+  if (o->area != 0) {
+    s = *(f32 *)((char *)o->area + 0xb8);
   } else {
     s = AreaPickupScale;
   }
-  char *m = (char *)AddGameMessage("X", (nuvec_s *)(self->p20 + 0x5c), s * 2.5,
-                                   0, 0.0f, 0xff, 0, 0xff, 0x10c7, 0.0f);
+  GAMEMESSAGE_s *m =
+      AddGameMessage("X", (nuvec_s *)((char *)self->target + 0x5c), s * 2.5, 0,
+                     0.0f, 0xff, 0, 0xff, 0x10c7, 0.0f);
   if (m != 0) {
-    m[0x102] = 4;
-    *(void **)(m + 0x110) = (void *)FUN_005d4220;
-    m[0xf4] = 0xff;
-    m[0xf5] = 0x3f;
-    m[0xf6] = 0;
+    m->type = 4;
+    m->draw_fn = (void (*)(GAMEMESSAGE_s *, nuvec_s *, float))FUN_005d4220;
+    *(char *)&m->red = 0xff;
+    m->green = 0x3f;
+    m->blue = 0;
   }
 }
 
@@ -200,41 +179,31 @@ struct Obj00507520X {
   char pad_12e[0x13a - 0x12e];
   u16 flags;
 };
-struct Obj00507520Z {
-  char pad0[0x60];
-  f32 f60;
-};
-struct Obj00507520 {
-  Obj00507520X *x;
-  char pad4[0x1c - 4];
-  TORPEDOPACKET_s *y;
-  char *z;
-  void *w;
-};
-struct BoltSlotFind *Bolt_Find(i32 type, struct nuvec_s *pos, void *owner);
+struct bolt_s *Bolt_Find(i32 type, struct nuvec_s *pos, void *owner);
 
-static void SearchLight_UpdateTarget(Obj00507520 *self, Obj00507460A *o) {
-  if (self->z == 0 || self->z[0x257] != 0)
+static void SearchLight_UpdateTarget(Searchlight *self, WORLDINFO_s *o) {
+  if (self->target == 0 || ((char *)self->target)[0x257] != 0)
     return;
-  Obj00507520X *x = self->x;
+  Obj00507520X *x = (Obj00507520X *)self->turret;
   if ((x->pe4 != 0 && !(x->flags & 0x80)) ||
-      (self->w != 0 && *(i16 *)((char *)self->w + 0x100) == 0)) {
+      (self->rider != 0 &&
+       *(i16 *)((char *)(void *)self->rider + 0x100) == 0)) {
     x->flags |= 2;
-    self->x->flags &= 0xffef;
-    self->y->pickup_timer = 0.0f;
-    self->x->flags |= 0x80;
-  } else if (self->x->flags & 0x80) {
-    self->x->flags |= 0x10;
-    self->w = Bolt_Find(self->x->b12d, 0, 0);
+    self->turret->flags &= 0xffef;
+    self->packet->pickup_timer = 0.0f;
+    self->turret->flags |= 0x80;
+  } else if (self->turret->flags & 0x80) {
+    self->turret->flags |= 0x10;
+    self->rider = (unsigned char *)Bolt_Find(self->turret->b12d, 0, 0);
   }
-  self->x->pe4 = self->z;
-  if (self->w != 0)
-    self->y->target = self->x->pe4;
-  if (self->z != 0 && self->y->target != 0) {
-    self->y->pickup_positions[0].y = *(f32 *)(self->z + 0x60);
-    self->y->target_type = 4;
+  self->turret->opponent = (void *)((char *)self->target);
+  if (self->rider != 0)
+    self->packet->target = (char *)self->turret->opponent;
+  if (self->target != 0 && self->packet->target != 0) {
+    self->packet->pickup_positions[0].y = *(f32 *)((char *)self->target + 0x60);
+    self->packet->target_type = 4;
   }
-  SearchLight_Reticule((Obj00507460B *)self, o);
+  SearchLight_Reticule(self, o);
 }
 
 struct TORPEDOPACKET_s;
@@ -272,25 +241,23 @@ nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
 void EvilHarbourA_Update(WORLDINFO_s *world) {
   if (g_unk009cebd8.area != 0 && NuSpecialExistsFn(&g_unk009cebd8.detect)) {
     nuvec_s *pos = NuSpecialGetDrawPos(&g_unk009cebd8.detect);
-    *(f32 *)((u8 *)g_unk009cebd8.area + 0x10) = pos->x;
-    *(f32 *)((u8 *)g_unk009cebd8.area + 0x18) = pos->z;
+    g_unk009cebd8.area->position.x = pos->x;
+    g_unk009cebd8.area->position.z = pos->z;
   }
   FUN_00507100();
-  if (*(f32 *)((u8 *)g_unk009cebd8.message + 0x28) == 1.0f) {
-    g_unk009cebd8.target = *(u8 **)((u8 *)world->aisys + 0x1698);
-  } else if (*(f32 *)((u8 *)g_unk009cebd8.message + 0x28) == 2.0f) {
-    g_unk009cebd8.target = *(u8 **)((u8 *)world->aisys + 0x169c);
+  if (g_unk009cebd8.message->value == 1.0f) {
+    g_unk009cebd8.target = (u8 *)world->aisys->player_1;
+  } else if (g_unk009cebd8.message->value == 2.0f) {
+    g_unk009cebd8.target = (u8 *)world->aisys->player_2;
   }
-  if (*(f32 *)((u8 *)g_unk009cebd8.message + 0x28) != 0.0f &&
-      !g_unk009cebd8.turret->b5) {
-    SearchLight_UpdateTarget((Obj00507520 *)&g_unk009cebd8,
-                             (Obj00507460A *)world);
+  if (g_unk009cebd8.message->value != 0.0f && !g_unk009cebd8.turret->b5) {
+    SearchLight_UpdateTarget(&g_unk009cebd8, world);
   } else if (g_unk009cebd8.target != 0 && g_unk009cebd8.target[0x257] == 0 &&
              !(g_unk009cebd8.packet->pickup_timer > 5.5f) &&
              (g_unk009cebd8.rider == 0 ||
               *(i16 *)(g_unk009cebd8.rider + 0x100) == 0)) {
     g_unk009cebd8.packet->pickup_timer += FRAMETIME;
-    SearchLight_Reticule((Obj00507460B *)&g_unk009cebd8, (Obj00507460A *)world);
+    SearchLight_Reticule(&g_unk009cebd8, world);
   } else {
     g_unk009cebd8.turret->active = 0;
     g_unk009cebd8.rider = 0;
@@ -330,61 +297,59 @@ void EvilHarbourB_Reset(WORLDINFO_s *world) {
 void EvilHarbourB_Update(WORLDINFO_s *world) {
   if (g_unk009ceb88.area != 0 && NuSpecialExistsFn(&g_unk009ceb88.detect)) {
     nuvec_s *pos = NuSpecialGetDrawPos(&g_unk009ceb88.detect);
-    *(f32 *)((u8 *)g_unk009ceb88.area + 0x10) = pos->x;
-    *(f32 *)((u8 *)g_unk009ceb88.area + 0x18) = pos->z;
+    g_unk009ceb88.area->position.x = pos->x;
+    g_unk009ceb88.area->position.z = pos->z;
   }
   if (g_unk009cebb0.area != 0 && NuSpecialExistsFn(&g_unk009cebb0.detect)) {
     nuvec_s *pos = NuSpecialGetDrawPos(&g_unk009cebb0.detect);
-    *(f32 *)((u8 *)g_unk009cebb0.area + 0x10) = pos->x;
-    *(f32 *)((u8 *)g_unk009cebb0.area + 0x18) = pos->z;
+    g_unk009cebb0.area->position.x = pos->x;
+    g_unk009cebb0.area->position.z = pos->z;
   }
   FUN_00507100();
-  if (*(f32 *)((u8 *)g_unk009ceb88.message + 0x28) == 1.0f) {
-    g_unk009ceb88.target = *(u8 **)((u8 *)world->aisys + 0x1698);
-  } else if (*(f32 *)((u8 *)g_unk009ceb88.message + 0x28) == 2.0f) {
-    g_unk009ceb88.target = *(u8 **)((u8 *)world->aisys + 0x169c);
+  if (g_unk009ceb88.message->value == 1.0f) {
+    g_unk009ceb88.target = (u8 *)world->aisys->player_1;
+  } else if (g_unk009ceb88.message->value == 2.0f) {
+    g_unk009ceb88.target = (u8 *)world->aisys->player_2;
   }
-  if (*(f32 *)((u8 *)g_unk009cebb0.message + 0x28) == 1.0f) {
-    g_unk009cebb0.target = *(u8 **)((u8 *)world->aisys + 0x1698);
-  } else if (*(f32 *)((u8 *)g_unk009cebb0.message + 0x28) == 2.0f) {
-    g_unk009cebb0.target = *(u8 **)((u8 *)world->aisys + 0x169c);
+  if (g_unk009cebb0.message->value == 1.0f) {
+    g_unk009cebb0.target = (u8 *)world->aisys->player_1;
+  } else if (g_unk009cebb0.message->value == 2.0f) {
+    g_unk009cebb0.target = (u8 *)world->aisys->player_2;
   }
 
-  if (*(f32 *)((u8 *)g_unk009ceb88.message + 0x28) != 0.0f &&
+  if (g_unk009ceb88.message->value != 0.0f &&
       !(g_unk009ceb88.turret->flags & 0x20)) {
-    SearchLight_UpdateTarget((Obj00507520 *)&g_unk009ceb88,
-                             (Obj00507460A *)world);
-    *(u32 *)((u8 *)g_unk009ceb88.obstacle + 0xc8) &= ~1;
+    SearchLight_UpdateTarget(&g_unk009ceb88, world);
+    g_unk009ceb88.obstacle->flags &= ~1;
   } else if (g_unk009ceb88.target != 0 && g_unk009ceb88.target[0x257] == 0 &&
              (g_unk009ceb88.packet == 0 ||
               !(g_unk009ceb88.packet->pickup_timer > 5.5f)) &&
              (g_unk009ceb88.rider == 0 ||
               *(i16 *)(g_unk009ceb88.rider + 0x100) != 0)) {
     g_unk009ceb88.packet->pickup_timer += FRAMETIME;
-    SearchLight_Reticule((Obj00507460B *)&g_unk009ceb88, (Obj00507460A *)world);
+    SearchLight_Reticule(&g_unk009ceb88, world);
   } else {
     g_unk009ceb88.packet->target = 0;
     g_unk009ceb88.turret->flags &= ~2;
-    *(u32 *)((u8 *)g_unk009ceb88.obstacle + 0xc8) |= 1;
+    g_unk009ceb88.obstacle->flags |= 1;
     g_unk009ceb88.target = 0;
     g_unk009ceb88.rider = 0;
   }
 
-  if (*(f32 *)((u8 *)g_unk009cebb0.message + 0x28) != 0.0f &&
+  if (g_unk009cebb0.message->value != 0.0f &&
       !(g_unk009cebb0.turret->flags & 0x20)) {
-    SearchLight_UpdateTarget((Obj00507520 *)&g_unk009cebb0,
-                             (Obj00507460A *)world);
-    *(u32 *)((u8 *)g_unk009cebb0.obstacle + 0xc8) &= ~1;
+    SearchLight_UpdateTarget(&g_unk009cebb0, world);
+    g_unk009cebb0.obstacle->flags &= ~1;
   } else if (g_unk009cebb0.target != 0 && g_unk009cebb0.target[0x257] == 0 &&
              !(g_unk009cebb0.packet->pickup_timer > 5.5f) &&
              (g_unk009cebb0.rider == 0 ||
               *(i16 *)(g_unk009cebb0.rider + 0x100) != 0)) {
     g_unk009cebb0.packet->pickup_timer += FRAMETIME;
-    SearchLight_Reticule((Obj00507460B *)&g_unk009cebb0, (Obj00507460A *)world);
+    SearchLight_Reticule(&g_unk009cebb0, world);
   } else {
     g_unk009cebb0.packet->target = 0;
     g_unk009cebb0.turret->flags &= ~2;
-    *(u32 *)((u8 *)g_unk009cebb0.obstacle + 0xc8) |= 1;
+    g_unk009cebb0.obstacle->flags |= 1;
     g_unk009cebb0.target = 0;
     g_unk009cebb0.rider = 0;
   }
@@ -416,15 +381,15 @@ Searchlight g_unk009cebb0 = {0};
 Searchlight g_unk009cebd8 = {0};
 
 void EvilHarbourC_Reset(WORLDINFO_s *world) {
-  g_unk507d70_turrets[0].turret = GizTurret_FindByName(
+  g_unk507d70_turrets->turret = GizTurret_FindByName(
       *(GIZTURRETSYS_s **)((u8 *)world + 0x47cc), "turret1");
-  g_unk507d70_turrets[0].spotlight =
+  g_unk507d70_turrets->spotlight =
       CheckGizAIMessage(gizaimessagesys, "Onspotlight1", 0);
-  g_unk507d70_turrets[0].area = AISysFindArea(world->aisys, "Spot1");
-  NuSpecialFind(world->current_gscn, &g_unk507d70_turrets[0].detect, "detect1",
+  g_unk507d70_turrets->area = AISysFindArea(world->aisys, "Spot1");
+  NuSpecialFind(world->current_gscn, &g_unk507d70_turrets->detect, "detect1",
                 1);
-  if (g_unk507d70_turrets[0].packet == 0) {
-    g_unk507d70_turrets[0].packet = GetTorpedoPacket();
+  if (g_unk507d70_turrets->packet == 0) {
+    g_unk507d70_turrets->packet = GetTorpedoPacket();
   }
   g_unk507d70_turrets[1].turret = GizTurret_FindByName(
       *(GIZTURRETSYS_s **)((u8 *)world + 0x47cc), "turret4");
@@ -466,7 +431,7 @@ void EvilHarbourC_Reset(WORLDINFO_s *world) {
         (Unk507d70Anim *)NuSpecialGetInstAnim(&LevHSpecial[5]);
   }
   if (g_unk009c9fd0[0] != 0) {
-    g_unk507d70_boss_state = *(i8 *)((u8 *)g_unk009c9fd0[0] + 0x15c7);
+    g_unk507d70_boss_state = g_unk009c9fd0[0]->current_hp;
   } else {
     g_unk507d70_boss_state = 1;
   }
@@ -496,46 +461,21 @@ i32 Cheat_IsOn(CHEAT_s *cheat);
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *special);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
 
-struct Unk5081e0Player {
-  char pad0[0x114c];
-  char *f114c; // 0x114c
-  char pad1150[0x15b0 - 0x1150];
-  u16 f15b0; // 0x15b0
-};
-struct Unk5081e0Message {
-  char pad0[0x28];
-  f32 state; // 0x28
-};
-struct Unk5081e0Blowup {
-  char pad0[0xa0];
-  u32 flags; // 0xa0
-};
 struct Unk5081e0Area {
   char pad0[0x10];
   f32 x; // 0x10
   f32 unknown_14;
   f32 z; // 0x18
 };
-struct Unk5081e0Ai {
-  char pad0[0x1698];
-  i32 f1698;
-  i32 f169c;
-};
-struct Unk5081e0World {
-  char pad0[0x130];
-  char *f130; // 0x130, +0xb8 is a scale
-  char pad134[0x2bf8 - 0x134];
-  Unk5081e0Ai *ai; // 0x2bf8
-};
-struct Unk5081e0Entry {      // 0x28 bytes at 0x9ceaf0
-  GIZTURRET_s *turret;       // 0x00
-  u32 unknown_04;            // 0x04
-  Unk5081e0Message *message; // 0x08
-  nuhspecial_s detect;       // 0x0c
-  Unk5081e0Area *area;       // 0x18
-  TORPEDOPACKET_s *packet;   // 0x1c
-  char *target;              // 0x20
-  void *spotlight_light;     // 0x24
+struct Unk5081e0Entry {    // 0x28 bytes at 0x9ceaf0
+  GIZTURRET_s *turret;     // 0x00
+  u32 unknown_04;          // 0x04
+  GIZAIMESSAGE_s *message; // 0x08
+  nuhspecial_s detect;     // 0x0c
+  Unk5081e0Area *area;     // 0x18
+  TORPEDOPACKET_s *packet; // 0x1c
+  char *target;            // 0x20
+  void *spotlight_light;   // 0x24
 };
 struct Unk5081e0Anim {
   char pad0[0x50];
@@ -547,11 +487,11 @@ extern GameObject_s *Player[8];
 extern u16 id_ROBINJETSKI;
 extern CHEAT_s g_unk00936f10[71];
 
-void EvilHarbourC_Update(Unk5081e0World *world) {
+void EvilHarbourC_Update(WORLDINFO_s *world) {
   FUN_00507100();
-  void *message = 0;
+  GAMEMESSAGE_s *message = 0;
   if (g_unk009c9fd0[0] != 0) {
-    g_unk507d70_boss_state = *(i8 *)((u8 *)g_unk009c9fd0[0] + 0x15c7);
+    g_unk507d70_boss_state = g_unk009c9fd0[0]->current_hp;
   } else {
     g_unk507d70_boss_state = 1;
   }
@@ -560,11 +500,11 @@ void EvilHarbourC_Update(Unk5081e0World *world) {
   nuvec_s *positions[3]; // a leftover: filled, never read
   for (i32 index = 0; index < 3; index++, entry++) {
     if (g_unk507d70_boss_state <= 1) {
-      Unk5081e0Player *p = (Unk5081e0Player *)Player[n];
-      if (p != 0 && p->f114c != 0 && *p->f114c != 0 &&
-          p->f15b0 != id_ROBINJETSKI &&
+      GameObject_s *p = Player[n];
+      if (p != 0 && p->torpedo != 0 && p->torpedo->count != 0 &&
+          (u16)p->character_id != id_ROBINJETSKI &&
           !Cheat_IsOn(&g_unk00936f10[CHEAT_INFINITETORPEDOS])) {
-        *((Unk5081e0Player *)Player[n])->f114c = 0;
+        Player[n]->torpedo->count = 0;
       }
       if (!(((Unk5081e0Anim **)g_unk507d70_anims)[index]->flags & 1)) {
         ((Unk5081e0Anim **)g_unk507d70_anims)[index]->flags |= 1;
@@ -580,24 +520,25 @@ void EvilHarbourC_Update(Unk5081e0World *world) {
       if (!NuSpecialGetVisibilityFn(&entry->detect)) {
         NuSpecialSetVisibility(&entry->detect, 1);
       }
-      Unk5081e0Blowup *blowup = (Unk5081e0Blowup *)g_unk009ca23c[3];
+      GIZMOBLOWUP_s *blowup = g_unk009ca23c[3];
       if (blowup != 0 && (blowup->flags & 0x800000)) {
         f32 scale;
-        if (world->f130 != 0) {
-          scale = *(f32 *)(world->f130 + 0xb8);
+        if (world->area != 0) {
+          scale = *(f32 *)((char *)world->area + 0xb8);
         } else {
           scale = AreaPickupScale;
         }
-        message =
-            AddGameMessage("X", (nuvec_s *)((u8 *)blowup + 0x40), scale * 2.5,
-                           0, 0.0f, 0xff, 0, 0xff, 0x10c7, 0.0f);
+        message = (GAMEMESSAGE_s *)AddGameMessage(
+            "X", &blowup->initial_position, scale * 2.5, 0, 0.0f, 0xff, 0, 0xff,
+            0x10c7, 0.0f);
       }
       if (message != 0) {
-        ((char *)message)[0x102] = 4;
-        *(void **)((char *)message + 0x110) = (void *)FUN_005d4220;
-        ((char *)message)[0xf4] = 0xff;
-        ((char *)message)[0xf5] = 0x3f;
-        ((char *)message)[0xf6] = 0;
+        message->type = 4;
+        message->draw_fn =
+            (void (*)(GAMEMESSAGE_s *, nuvec_s *, float))FUN_005d4220;
+        *(char *)&message->red = 0xff;
+        message->green = 0x3f;
+        message->blue = 0;
       }
       if (entry->area != 0 && NuSpecialExistsFn(&entry->detect)) {
         nuvec_s *position = NuSpecialGetDrawPos(&entry->detect);
@@ -605,15 +546,15 @@ void EvilHarbourC_Update(Unk5081e0World *world) {
         entry->area->x = position->x;
         entry->area->z = position->z;
       }
-      Unk5081e0Message *spotlight = entry->message;
-      if (spotlight->state == 1.0f) {
-        entry->target = (char *)world->ai->f1698;
-      } else if (spotlight->state == 2.0f) {
-        entry->target = (char *)world->ai->f169c;
+      GIZAIMESSAGE_s *spotlight = entry->message;
+      if (spotlight->value == 1.0f) {
+        entry->target = (char *)*(i32 *)&world->aisys->player_1;
+      } else if (spotlight->value == 2.0f) {
+        entry->target = (char *)*(i32 *)&world->aisys->player_2;
       }
-      if (spotlight->state != 0.0f) {
+      if (spotlight->value != 0.0f) {
         if (entry->turret != 0 && !(entry->turret->flags & 0x20)) {
-          SearchLight_UpdateTarget((Obj00507520 *)entry, (Obj00507460A *)world);
+          SearchLight_UpdateTarget((Searchlight *)entry, world);
           goto after;
         }
       }
@@ -623,46 +564,47 @@ void EvilHarbourC_Update(Unk5081e0World *world) {
            *(i16 *)((char *)entry->spotlight_light + 0x100) != 0)) {
         TORPEDOPACKET_s *packet = entry->packet;
         packet->pickup_timer += FRAMETIME;
-        Unk5081e0Message *attack =
-            (Unk5081e0Message *)g_unk507d70_attack_message;
-        if ((attack->state == 1.0f && (i32)entry->target == world->ai->f1698) ||
-            (attack->state == 2.0f && (i32)entry->target == world->ai->f169c)) {
-          *(void **)((char *)entry->packet + 0x84) = g_unk009ca23c[3];
+        GIZAIMESSAGE_s *attack = g_unk507d70_attack_message;
+        if ((attack->value == 1.0f &&
+             (i32)entry->target == *(i32 *)&world->aisys->player_1) ||
+            (attack->value == 2.0f &&
+             (i32)entry->target == *(i32 *)&world->aisys->player_2)) {
+          entry->packet->target = g_unk009ca23c[3];
           entry->packet->target_type = 1;
         } else {
-          SearchLight_Reticule((Obj00507460B *)entry, (Obj00507460A *)world);
+          SearchLight_Reticule((Searchlight *)entry, world);
         }
       } else {
-        *(void **)((char *)entry->packet + 0x84) = 0;
+        entry->packet->target = 0;
         entry->turret->flags &= 0xfffd;
-        *(void **)((char *)entry->packet + 0x84) = 0;
+        entry->packet->target = 0;
         entry->target = 0;
         entry->spotlight_light = 0;
       }
     after:
-      Unk5081e0Blowup *boss_blowup = (Unk5081e0Blowup *)g_unk009ca23c[3];
+      GIZMOBLOWUP_s *boss_blowup = g_unk009ca23c[3];
       if (boss_blowup != 0 && (boss_blowup->flags & 0x800)) {
         if (g_unk009c9fd0[0] != 0) {
-          ObjHitObj(0, (GameObject_s *)g_unk009c9fd0[0], 1, 1, 1, 1);
-          ((Unk5081e0Blowup *)g_unk009ca23c[3])->flags &= 0xfffff7ff;
+          ObjHitObj(0, g_unk009c9fd0[0], 1, 1, 1, 1);
+          g_unk009ca23c[3]->flags &= 0xfffff7ff;
           entry->turret->opponent = 0;
           entry->turret->flags &= 0xfffd;
-          *(void **)((char *)entry->packet + 0x84) = 0;
+          entry->packet->target = 0;
         }
       }
       n++;
     } else {
-      Unk5081e0Blowup *blowup = ((Unk5081e0Blowup **)g_unk009ca23c)[index];
+      GIZMOBLOWUP_s *blowup = ((GIZMOBLOWUP_s **)g_unk009ca23c)[index];
       if (blowup != 0 && (blowup->flags & 0x800) && g_unk009c9fd0[0] != 0) {
-        ObjHitObj(0, (GameObject_s *)g_unk009c9fd0[0], 1, 1, 1, 1);
-        ((Unk5081e0Blowup **)g_unk009ca23c)[index]->flags &= 0xfffff7ff;
+        ObjHitObj(0, g_unk009c9fd0[0], 1, 1, 1, 1);
+        ((GIZMOBLOWUP_s **)g_unk009ca23c)[index]->flags &= 0xfffff7ff;
       }
     }
   }
 }
 
 void EvilHarbourC_End(void *) {
-  FreeTorpedoPacket(&g_unk507d70_turrets[0].packet);
+  FreeTorpedoPacket(&g_unk507d70_turrets->packet);
   FreeTorpedoPacket(&g_unk507d70_turrets[1].packet);
   FreeTorpedoPacket(&g_unk507d70_turrets[2].packet);
 }
@@ -680,10 +622,10 @@ void *GetTurretTorpedoPacket() {
       g_unk009cebb0.packet != 0) {
     return g_unk009cebb0.packet;
   }
-  if (g_unk507d70_turrets[0].turret != 0 &&
-      (g_unk507d70_turrets[0].turret->flags & 2) &&
-      g_unk507d70_turrets[0].packet != 0) {
-    return g_unk507d70_turrets[0].packet;
+  if (g_unk507d70_turrets->turret != 0 &&
+      (g_unk507d70_turrets->turret->flags & 2) &&
+      g_unk507d70_turrets->packet != 0) {
+    return g_unk507d70_turrets->packet;
   }
   if (g_unk507d70_turrets[1].turret != 0 &&
       (g_unk507d70_turrets[1].turret->flags & 2) &&
@@ -698,18 +640,6 @@ void *GetTurretTorpedoPacket() {
   return 0;
 }
 
-struct Unk508840Table {
-  char pad0[0x244];
-  char *base244;
-};
-struct Unk508840Entry {
-  char pad0[0x38];
-  Unk508840Table *f38;
-};
-struct Unk508840Cfg {
-  char pad0[0xc8];
-  u32 fc8;
-};
 struct Unk508840Player {
   char pad0[0x1fc];
   u32 f1fc;
@@ -717,26 +647,25 @@ struct Unk508840Player {
   u64 f278;
 };
 extern GIZOBSTACLE_s *g_fa0[8];
-struct Unk0050d450Area;
-extern Unk0050d450Area *g_unk009ca160[3];
+struct AIAREA_s;
+extern AIAREA_s *g_unk009ca160[3];
 
 void NastySewersA_Reset(WORLDINFO_s *world) {
-  (*(Unk508840Cfg **)&g_fa0[0]) =
-      (Unk508840Cfg *)GizObstacle_FindByName(world->giz_obstacle_sys, "WD1");
-  (*(Unk508840Entry **)g_unk009ca160) =
-      (Unk508840Entry *)AISysFindArea(world->aisys, "Jammin");
+  (*(GIZOBSTACLE_s **)&g_fa0[0]) =
+      GizObstacle_FindByName(world->giz_obstacle_sys, "WD1");
+  (*(AIAREA_s **)g_unk009ca160) = AISysFindArea(world->aisys, "Jammin");
 }
 
 i32 NastySewersA_DiscoOn() {
-  if ((*(Unk508840Cfg **)&g_fa0[0]) != 0 &&
-      (*(Unk508840Entry **)g_unk009ca160) != 0 &&
-      ((*(Unk508840Cfg **)&g_fa0[0])->fc8 & 1)) {
-    Unk508840Entry *e = (*(Unk508840Entry **)g_unk009ca160);
+  if ((*(GIZOBSTACLE_s **)&g_fa0[0]) != 0 &&
+      (*(AIAREA_s **)g_unk009ca160) != 0 &&
+      ((*(GIZOBSTACLE_s **)&g_fa0[0])->flags & 1)) {
+    AIAREA_s *e = (*(AIAREA_s **)g_unk009ca160);
     for (Unk508840Player **pp = (Unk508840Player **)Player;
          (i32)pp < (i32)(((Unk508840Player **)Player) + 8); pp++) {
       Unk508840Player *p = *pp;
       if (p != 0 && (p->f1fc & 0x1000)) {
-        if ((1ULL << (((char *)e - e->f38->base244) >> 6)) & p->f278) {
+        if ((1ULL << (((char *)e - (char *)e->system->areas) >> 6)) & p->f278) {
           return 1;
         }
       }
@@ -789,7 +718,7 @@ struct GameObject_s;
 void FUN_005f8b20(int *p);
 void SurfaceMaskOn(u32 *surface_mask);
 extern u32 g_unk009623b4;
-extern Unk0050d450Area *g_unk009ca160[3];
+extern AIAREA_s *g_unk009ca160[3];
 extern AILOCATOR_s *g_unk009ca2dc[];
 extern u32 g_unk00aca1f4;
 
@@ -950,17 +879,16 @@ static void FUN_00508b40(i32 mode, GameObject_s *obj, nuvec_s *pos) {
     numtx_s mtx;
     nuvec_s vec;
     nuvec_s centre;
-    i32 loc = ((Unk50a3e0Dims *)obj->p54->game_character)->locator;
+    i32 loc = obj->p54->game_character->throw_locator;
     if (loc != -1 && obj->p50->points_of_interest[loc] != 0) {
       mtx = obj->locator_matrices[loc];
-      NuVecNorm((nuvec_s *)&mtx.m00, (nuvec_s *)&mtx.m00);
+      NuVecNorm((nuvec_s *)&mtx, (nuvec_s *)&mtx);
       NuVecNorm((nuvec_s *)&mtx.m10, (nuvec_s *)&mtx.m10);
       NuVecNorm((nuvec_s *)&mtx.m20, (nuvec_s *)&mtx.m20);
     } else {
       NuMtxSetTranslation(&mtx, &obj->collision_position);
     }
-    MakeThrowVector((nuvec_s *)&vec, (nuvec_s *)&mtx.m30, (nuvec_s *)pos,
-                    (nuvec_s *)&v000, 2.0f, -2.0f);
+    MakeThrowVector(&vec, (nuvec_s *)&mtx.m30, pos, &v000, 2.0f, -2.0f);
     if (vec.y < -2.0f)
       vec.y = -2.0f;
     part.matrix = &mtx;
@@ -994,43 +922,20 @@ static void FUN_00508b40(i32 mode, GameObject_s *obj, nuvec_s *pos) {
       p->f230 = (mode == 1) ? 1.0f : 0.0f;
     }
     GameAudio_PlaySfx(0x91, (nuvec_s *)((u8 *)obj->techno + 0x10),
-                      GameAudio_GetPlrSfxBits(obj), 0);
-    NewBuzzFrames(obj->p112c->pad, 2, 0);
+                      GameAudio_GetPlrSfxBits((GameObject_s *)obj), 0);
+    NewBuzzFrames((nupad_s *)obj->p112c->bound_pad, 2, 0);
   }
 }
 
 i32 qrand(void);
 extern f32 g_unk009456d0;
-struct Unk00508e60Locator {
-  u8 pad00[0x10];
-  nuvec_s pos; // 0x10
-  u8 pad1c[0x44 - 0x1c];
-};
-struct Unk00508e60Sys {
-  u8 pad00[0x234];
-  Unk00508e60Locator *locators; // 0x234
-};
-struct Unk00508e60Set {
-  u8 pad00[0x10];
-  i8 count; // 0x10
-  u8 pad11[0x14 - 0x11];
-  u8 *indices; // 0x14
-};
-struct Unk00508e60Msg {
-  u8 pad00[0x28];
-  f32 value; // 0x28
-};
-struct Unk00508e60Blowup {
-  u8 pad00[0x58];
-  nuvec_s pos; // 0x58
-};
 
 void FUN_00508e60(WORLDINFO_s *world) {
   if (g_unk009cea80.f0c == 0 || g_unk009cea80.f10 == 0 ||
       g_unk009cea80.f30 == 0)
     return;
 
-  if (((Unk00508e60Msg *)g_unk009cea80.f30)->value == 1.0f) {
+  if (g_unk009cea80.f30->value == 1.0f) {
     if (g_unk009cea80.f3c < 3) {
       f32 dt = FRAMETIME;
       g_unk009cea80.f38 += dt;
@@ -1042,15 +947,14 @@ void FUN_00508e60(WORLDINFO_s *world) {
         if (!(g_unk009cea80.f38 > 1.0f))
           return;
       }
-      nuvec_s pos = ((GameObject_s *)Player[qrand() % 2])->position;
+      nuvec_s pos = Player[qrand() % 2]->position;
       i32 n = 0;
-      for (i32 i = 0; i < ((Unk00508e60Set *)g_unk009cea80.f10)->count; i++) {
-        if (NuVecDistSqr(&pos,
-                         &((Unk00508e60Sys *)world->aisys)
-                              ->locators[((Unk00508e60Set *)g_unk009cea80.f10)
-                                             ->indices[i]]
-                              .pos,
-                         0) < g_unk009456d0) {
+      for (i32 i = 0; i < g_unk009cea80.f10->locator_count; i++) {
+        if (NuVecDistSqr(
+                &pos,
+                &world->aisys->locators[g_unk009cea80.f10->locator_entries[i]]
+                     .position,
+                0) < g_unk009456d0) {
           i32 j;
           for (j = 0; j < g_unk009cea80.f3c; j++) {
             if (g_unk009cea80.used[j] == i)
@@ -1064,10 +968,10 @@ void FUN_00508e60(WORLDINFO_s *world) {
         i32 r = qrand() % n;
         g_unk009cea80.used[g_unk009cea80.f3c] = g_unk009cea80.candidates[r];
         g_unk009cea80.f00 =
-            ((Unk00508e60Sys *)world->aisys)
-                ->locators[((Unk00508e60Set *)g_unk009cea80.f10)
-                               ->indices[g_unk009cea80.candidates[r]]]
-                .pos;
+            world->aisys
+                ->locators[g_unk009cea80.f10
+                               ->locator_entries[g_unk009cea80.candidates[r]]]
+                .position;
         FUN_00508b40(0, g_unk009cea80.f0c, &g_unk009cea80.f00);
         g_unk009cea80.f3c++;
         g_unk009cea80.f38 = 0.0f;
@@ -1076,12 +980,11 @@ void FUN_00508e60(WORLDINFO_s *world) {
   } else {
     g_unk009cea80.f38 = 0.0f;
     g_unk009cea80.f3c = 0;
-    if (g_unk009cea80.f34 != 0 &&
-        ((Unk00508e60Msg *)g_unk009cea80.f34)->value == 1.0f &&
+    if (g_unk009cea80.f34 != 0 && g_unk009cea80.f34->value == 1.0f &&
         g_unk009cea80.f14 != 0) {
-      g_unk009cea80.f00 = ((Unk00508e60Blowup *)g_unk009cea80.f14)->pos;
+      g_unk009cea80.f00 = g_unk009cea80.f14->mid_position;
       FUN_00508b40(1, g_unk009cea80.f0c, &g_unk009cea80.f00);
-      ((Unk00508e60Msg *)g_unk009cea80.f34)->value = 0.0f;
+      g_unk009cea80.f34->value = 0.0f;
     }
   }
 }
@@ -1118,8 +1021,8 @@ void FUN_00509160(void) {
       Unk509160Light *)(Unk5103a0Obj *)NuDynamicLightAlloc());
   ((Unk509160Light *)g_unk009cec88.light)->b5 = 1;
   ((Unk509160Light *)g_unk009cec88.light)->b6 = 0;
-  ((Unk509160Light *)g_unk009cec88.light)->mode = 1;
-  NUVEC *p = &((Unk509160Light *)g_unk009cec88.light)->pos;
+  g_unk009cec88.light->data[0] = 1;
+  NUVEC *p = (NUVEC *)&g_unk009cec88.light->data[18];
   *p = v;
   Unk509160Light *l = (Unk509160Light *)g_unk009cec88.light;
   l->f30 = 1.0f;
@@ -1162,7 +1065,7 @@ static void FUN_00509410(Fun509410Part *p) {
     NUVEC v = *(NUVEC *)&p->x;
     v.y = v.y + 1.0;
     V4_509410 t(v.x, v.y, v.z, 1.0f);
-    f32 *d = (f32 *)((char *)g_unk009cec88.light + 0x10);
+    f32 *d = (f32 *)&g_unk009cec88.light->data[4];
     d[0] = t.x;
     d[1] = t.y;
     d[2] = t.z;
@@ -1213,7 +1116,7 @@ static void FUN_00509410(Fun509410Part *p) {
 
 static void FUN_00509620(PART_s *part) {
   if (part->force_player_mask == 0) {
-    PartKill_ThermalDetonator((PART_s *)part, 0);
+    PartKill_ThermalDetonator(part, 0);
     if (g_unk009cec88.drop == 2) {
       PlayerTakeHit(g_unk009cec88.chopper, 0);
       SetFlicker(g_unk009cec88.chopper, 0.4f);
@@ -1222,7 +1125,7 @@ static void FUN_00509620(PART_s *part) {
       }
     }
   } else if (g_unk009cec88.light != NULL) {
-    *((u8 *)g_unk009cec88.light + 4) = 0;
+    *(u8 *)&g_unk009cec88.light->data[1] = 0;
   }
 }
 
@@ -1289,7 +1192,7 @@ static void FUN_005096b0(i32 a, GameObject_s *obj, nuvec_s *pos) {
         p->f210 = -1;
       }
       GameAudio_PlaySfx(0x91, (nuvec_s *)((u8 *)obj->techno + 0x10),
-                        GameAudio_GetPlrSfxBits(obj), 0);
+                        GameAudio_GetPlrSfxBits((GameObject_s *)obj), 0);
       NewBuzzFrames(obj->p112c->pad, 2, 0);
       if (a == 0) {
         if (g_unk009cec88.light != NULL) {
@@ -1319,8 +1222,7 @@ void RoofBottoms_A_Update(WORLDINFO_s *world) {
         g_unk009cec88.chopper->hover_height_override =
             g_unk009456d4 - (g_unk009456d4 - 0.1f) * g_unk009cec88.descent;
       } else if (g_unk009cec88.goto_msg->value == 2.0f) {
-        *(nuvec_s **)((u8 *)g_unk009cec88.chopper + 0x15fc) =
-            &g_unk009cec88.target;
+        g_unk009cec88.chopper->p15fc = (void *)&g_unk009cec88.target;
         AILOCATOR_s *loc =
             *(AILOCATOR_s **)((u8 *)g_unk009cec88.chopper->p4 + 0xa8);
         if (loc != NULL) {
@@ -1330,8 +1232,7 @@ void RoofBottoms_A_Update(WORLDINFO_s *world) {
         g_unk009cec88.f58 = 3.0f;
         g_unk009cec88.chopper->hover_height_override = 0.1f;
       } else {
-        *(nuvec_s **)((u8 *)g_unk009cec88.chopper + 0x15fc) =
-            &g_unk009cec88.target;
+        g_unk009cec88.chopper->p15fc = (void *)&g_unk009cec88.target;
         AILOCATOR_s *loc =
             *(AILOCATOR_s **)((u8 *)g_unk009cec88.chopper->p4 + 0xa8);
         if (loc != NULL) {
@@ -1357,9 +1258,8 @@ void RoofBottoms_A_Update(WORLDINFO_s *world) {
           *(AILOCATOR_s **)((u8 *)g_unk009cec88.chopper->p4 + 0xa8);
       u32 j;
       for (j = 0; j < g_unk009cec88.chop_locs->locator_count; j++) {
-        if (&(*(AILOCATOR_s *
-                    *)((u8 *)world->aisys +
-                       0x234))[g_unk009cec88.chop_locs->locator_entries[j]] ==
+        if (&world->aisys
+                 ->locators[g_unk009cec88.chop_locs->locator_entries[j]] ==
             cur) {
           break;
         }
@@ -1367,24 +1267,22 @@ void RoofBottoms_A_Update(WORLDINFO_s *world) {
       if (j < 4) {
         g_unk009cec88.drop = 1;
         g_unk009cec88.pos =
-            (*(AILOCATOR_s *
-                   *)((u8 *)world->aisys +
-                      0x234))[g_unk009cec88.flare_locs->locator_entries[j]]
+            world->aisys->locators[g_unk009cec88.flare_locs->locator_entries[j]]
                 .position;
       } else {
         g_unk009cec88.drop = 0;
         i32 n = qrand() % 2;
-        if ((((GameObject_s *)Player[n])->b1fc & 0x80) == 0) {
+        if ((Player[n]->b1fc & 0x80) == 0) {
           n ^= 1;
         }
-        g_unk009cec88.pos = ((GameObject_s *)Player[n])->position;
+        g_unk009cec88.pos = Player[n]->position;
         for (j = 0; j < 4; j++) {
-          if (NuVecDistSqr(&g_unk009cec88.pos,
-                           &(*(AILOCATOR_s **)((u8 *)world->aisys +
-                                               0x234))[g_unk009cec88.flare_locs
-                                                           ->locator_entries[j]]
-                                .position,
-                           NULL) < g_unk009456d8) {
+          if (NuVecDistSqr(
+                  &g_unk009cec88.pos,
+                  &world->aisys
+                       ->locators[g_unk009cec88.flare_locs->locator_entries[j]]
+                       .position,
+                  NULL) < g_unk009456d8) {
             g_unk009cec88.pos = g_unk009cec88.chopper->position;
             g_unk009cec88.pos.y -= 1.0;
             break;
@@ -1471,10 +1369,10 @@ static void FUN_0050a3e0(GameObject_s *obj, nuvec_s *pos) {
     numtx_s mtx;
     nuvec_s vec;
     nuvec_s centre;
-    i32 loc = ((Unk50a3e0Dims *)obj->p54->game_character)->locator;
+    i32 loc = obj->p54->game_character->throw_locator;
     if (loc != -1 && obj->p50->points_of_interest[loc] != 0) {
       mtx = obj->locator_matrices[loc];
-      NuVecNorm((nuvec_s *)&mtx.m00, (nuvec_s *)&mtx.m00);
+      NuVecNorm((nuvec_s *)&mtx, (nuvec_s *)&mtx);
       NuVecNorm((nuvec_s *)&mtx.m10, (nuvec_s *)&mtx.m10);
       NuVecNorm((nuvec_s *)&mtx.m20, (nuvec_s *)&mtx.m20);
     } else {
@@ -1510,8 +1408,8 @@ static void FUN_0050a3e0(GameObject_s *obj, nuvec_s *pos) {
       p->f210 = -1;
     }
     GameAudio_PlaySfx(0x91, (nuvec_s *)((u8 *)obj->techno + 0x10),
-                      GameAudio_GetPlrSfxBits(obj), 0);
-    NewBuzzFrames(obj->p112c->pad, 2, 0);
+                      GameAudio_GetPlrSfxBits((GameObject_s *)obj), 0);
+    NewBuzzFrames((nupad_s *)obj->p112c->bound_pad, 2, 0);
   }
 }
 
@@ -1520,24 +1418,22 @@ void FUN_0050a6a0(void) {
     i32 fell = 0;
     if (trenchrun.copter->position.x < -4.2f) {
       trenchrun.copter->position.x = -4.2f;
-      *(nuvec_s *)((u8 *)trenchrun.copter + 0x1608) =
-          trenchrun.copter->position;
-      trenchrun.copter->start_position =
-          *(nuvec_s *)((u8 *)trenchrun.copter + 0x1608);
+      trenchrun.copter->saved_position = trenchrun.copter->position;
+      trenchrun.copter->start_position = trenchrun.copter->saved_position;
       trenchrun.copter->movement_facing_angle = 0x4000;
       NuVecZeroInline(&trenchrun.copter->velocity.x);
       fell = 1;
     }
     for (i32 i = 0; i < 2; i++) {
-      GameObject_s *p = (GameObject_s *)Player[i];
+      GameObject_s *p = Player[i];
       if (p != NULL && p->character_context == 0x51 && p->techno != NULL &&
-          *(GameObject_s **)((u8 *)p->techno + 0xb8) == trenchrun.copter) {
+          (*(GameObject_s **)((u8 *)p->techno + 0xb8)) == trenchrun.copter) {
         if (fell) {
-          *(i32 *)((u8 *)((GameObject_s *)Player[i])->techno + 0x70) = 0;
-          ((GameObject_s *)Player[i])->character_context = -1;
+          *(i32 *)((u8 *)Player[i]->techno + 0x70) = 0;
+          Player[i]->character_context = -1;
           return;
         }
-        if (*(u32 *)((u8 *)p->p112c + 8) & g_unk0095f730) {
+        if (p->p112c->buttons_pressed & g_unk0095f730) {
           nuvec_s vec;
           vec.y = GameShadow(trenchrun.copter, &trenchrun.copter->position,
                              1.0f, -1);
@@ -1584,7 +1480,7 @@ void FUN_0050a950(DETONATOR_s *obj_, f32 *out) {
   Unk0050a950Obj *obj = (Unk0050a950Obj *)obj_;
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   if ((i32)g_unk009ca80c != 0 && world != NULL &&
-      *(i32 *)((u8 *)world + 0x12c) == (i32)g_unk009ca80c && obj->p24 != NULL &&
+      *(i32 *)&world->current_level == (i32)g_unk009ca80c && obj->p24 != NULL &&
       obj->p24->c24c == -1) {
     *out = 0.25f;
   }
@@ -1602,16 +1498,11 @@ void FUN_0050a9a0(void) {
 }
 
 void EvilArctic_A_Init(WORLDINFO_s *world) {
-  NuSpecialFind(world->current_gscn, (nuhspecial_s *)((char *)LevHSpecial),
-                "spotlight1null", 0);
-  NuSpecialFind(world->current_gscn, (nuhspecial_s *)((char *)&LevHSpecial[1]),
-                "spotlight2null", 0);
-  NuSpecialFind(world->current_gscn, (nuhspecial_s *)((char *)&LevHSpecial[2]),
-                "spotlight1_HL", 0);
-  NuSpecialFind(world->current_gscn, (nuhspecial_s *)&LevHSpecial[3],
-                "spotlight2_HL", 0);
-  NuSpecialFind(world->current_gscn, (nuhspecial_s *)((char *)&LevHSpecial[4]),
-                "arrow_lightson", 0);
+  NuSpecialFind(world->current_gscn, LevHSpecial, "spotlight1null", 0);
+  NuSpecialFind(world->current_gscn, &LevHSpecial[1], "spotlight2null", 0);
+  NuSpecialFind(world->current_gscn, &LevHSpecial[2], "spotlight1_HL", 0);
+  NuSpecialFind(world->current_gscn, &LevHSpecial[3], "spotlight2_HL", 0);
+  NuSpecialFind(world->current_gscn, &LevHSpecial[4], "arrow_lightson", 0);
   g_unk009cec78 = NULL;
   g_unk009cec78 = (Unk0050b6a0Obj *)NuDynamicLightAlloc();
   if (g_unk009cec78 != NULL) {
@@ -1641,12 +1532,11 @@ void FUN_0050ab50(void) {
   c.z = 0.9f;
   GameObject_s *go = FindGameObject(id_BULLDOZER, 0, 0, 0, 0);
   if (go != NULL)
-    *(u32 *)((char *)go + 0x1418) |= 0x8000000;
+    go->flags1418 |= 0x8000000;
   if (g_unk009cec78 != NULL &&
       NuSpecialGetVisibilityFn(
           (nuhspecial_s *)(((char *)LevHSpecial) + 0x30))) {
-    nuvec_s *from =
-        NuSpecialGetDrawPos((nuhspecial_s *)(((char *)LevHSpecial)));
+    nuvec_s *from = NuSpecialGetDrawPos(LevHSpecial);
     nuvec_s *to =
         NuSpecialGetDrawPos((nuhspecial_s *)(((char *)LevHSpecial) + 0x18));
     NuVecSub(&d, to, from);
@@ -1662,8 +1552,7 @@ void FUN_0050ab50(void) {
     g_unk009cec78->f34 = g_unk00945624;
     g_unk009cec78->f4 = 1;
     g_unk009cec78->c48 = c;
-    *(nuvec_s *)&A =
-        *NuSpecialGetDrawPos((nuhspecial_s *)(((char *)LevHSpecial)));
+    A = *NuSpecialGetDrawPos(LevHSpecial);
     A.y = A.y + g_unk0094562c;
     Unk0050b6a0Set(g_unk009cec78->v10, A.x, A.y, A.z, 1.0f);
   }
@@ -1687,8 +1576,7 @@ void FUN_0050ab50(void) {
     g_unk009ceaec->f34 = g_unk00945624;
     g_unk009ceaec->f4 = 1;
     g_unk009ceaec->c48 = c;
-    *(nuvec_s *)&A =
-        *NuSpecialGetDrawPos((nuhspecial_s *)(((char *)LevHSpecial) + 0xc));
+    A = *NuSpecialGetDrawPos((nuhspecial_s *)(((char *)LevHSpecial) + 0xc));
     A.y = A.y + g_unk0094562c;
     Unk0050b6a0Set(g_unk009ceaec->v10, A.x, A.y, A.z, 1.0f);
   }
@@ -1711,16 +1599,16 @@ void FUN_0050aef0(void) {
 
 void EvilArctic_C_Init(WORLDINFO_s *world) {
   memset(&g_unk009cec00, 0, sizeof(g_unk009cec00));
-  void *path = edSpline_SplineFind(world, "lightpath");
+  nugspline_s *path = (nugspline_s *)edSpline_SplineFind(world, "lightpath");
   g_unk009cec00.f04 = 0.0f;
-  g_unk009cec00.f00 = path;
-  i32 count = *(i16 *)path;
-  g_unk009cec00.f0c.spline = (nugspline_s *)path;
+  g_unk009cec00.f00 = (void *)path;
+  i32 count = path->length;
+  g_unk009cec00.f0c.spline = path;
   g_unk009cec00.f08 = (f32)count;
   g_unk009cec00.f44 = 0.0f;
   g_unk009cec00.f48 = 0.0f;
   g_unk009cec00.f50 = g_unk009455e8;
-  InitSplinePosition(&g_unk009cec00.f0c, (nugspline_s *)path, 0.0f, 1);
+  InitSplinePosition(&g_unk009cec00.f0c, path, 0.0f, 1);
   NuSpecialFind(world->current_gscn, &g_unk009cec00.f2c, "helispot", 0);
   NuSpecialFind(world->current_gscn, &g_unk009cec00.f54, "dabomb", 0);
   NuSpecialFind(world->current_gscn, &g_unk009cec00.f38, "helibeam", 0);
@@ -1750,7 +1638,7 @@ void EvilArctic_C_Init(WORLDINFO_s *world) {
                  e.y, e.z, 1.0f);
   {
     Unk0050b6a0Obj **light = (Unk0050b6a0Obj **)&g_unk009cec00.f64;
-    (*light)->c48 = (*(Unk0050b6a0V3 *)&g_unk00945614);
+    (*light)->c48 = (*(Unk0050b6a0V3 *)&g_unk00945614.x);
     Unk0050b6a0Obj *o = *light;
     o->f38 = (f32)NuACos(g_unk009455f8) * 0.0054931640625;
     o->f40 = 1.0f;
@@ -1776,8 +1664,8 @@ void EvilArctic_C_Init(WORLDINFO_s *world) {
     Unk0050b6a0Set(g_unk009cec00.f68->v10, p.x, p.y, p.z, 1.0f);
   }
   {
-    (*(&g_unk009cec00.f68))->c48 = white;
-    Unk0050b6a0Obj *o = *(&g_unk009cec00.f68);
+    g_unk009cec00.f68->c48 = white;
+    Unk0050b6a0Obj *o = g_unk009cec00.f68;
     o->f38 = (f32)NuACos(g_unk00945628) * 0.0054931640625;
     o->f40 = 1.0f;
   }
@@ -1798,8 +1686,8 @@ void EvilArctic_C_Init(WORLDINFO_s *world) {
     Unk0050b6a0Set(g_unk009cec00.f6c->v10, p.x, p.y, p.z, 1.0f);
   }
   {
-    (*(&g_unk009cec00.f6c))->c48 = white;
-    Unk0050b6a0Obj *o = *(&g_unk009cec00.f6c);
+    g_unk009cec00.f6c->c48 = white;
+    Unk0050b6a0Obj *o = g_unk009cec00.f6c;
     o->f38 = (f32)NuACos(g_unk00945628) * 0.0054931640625;
     o->f40 = 1.0f;
   }
@@ -1809,23 +1697,22 @@ void EvilArctic_C_Init(WORLDINFO_s *world) {
 }
 
 void FUN_0050b410(PART_s *obj_) {
-  u8 *obj = (u8 *)obj_;
+  PART_s *obj = obj_;
   if (obj != NULL) {
-    if (*(u8 **)(obj + 0xd4) != NULL) {
-      AlertSurroundingCreatures((GameObject_s *)(*(u8 **)(obj + 0xd4)),
-                                (nuvec_s *)(obj + 0x30), 1);
+    if (obj->owner != NULL) {
+      AlertSurroundingCreatures(obj->owner, &obj->position, 1);
     }
-    u8 *p = *(u8 **)(obj + 0xd4);
+    GameObject_s *p = obj->owner;
     i32 id = 0x227;
-    if (p != NULL && (p[0x1fc] & 0x80) &&
+    if (p != NULL && (p->b1fc & 0x80) &&
         Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERTHERMALDETONATOR])) {
       id = 0x1227;
     }
-    u8 *r = (u8 *)Detonate((nuvec_s *)(obj + 0x30), id, 0.75f);
+    u8 *r = (u8 *)Detonate(&obj->position, id, 0.75f);
     if (r != NULL) {
-      u8 *q = *(u8 **)(obj + 0xd4);
+      GameObject_s *q = obj->owner;
       if (q != NULL) {
-        u8 c = q[0x24c];
+        u8 c = (u8)q->b24c;
         if (c == 0 || c == 1) {
           r[0x33] = c;
         }
@@ -1834,11 +1721,9 @@ void FUN_0050b410(PART_s *obj_) {
     struct {
       f32 x, y, z;
     } tmp;
-    void *pos =
-        GizmoGetPos((GIZMOSYS_s *)(*(
-                        void **)((char *)WorldInfo_CurrentlyActive() + 0x2b0c)),
-                    (GIZMO_s *)g_unk009cec00.f60);
-    if (NuVecXZDist((nuvec_s *)pos, (nuvec_s *)(obj + 0x30), (nuvec_s *)&tmp) <
+    void *pos = GizmoGetPos(WorldInfo_CurrentlyActive()->gizmo_sys,
+                            (GIZMO_s *)g_unk009cec00.f60);
+    if (NuVecXZDist((nuvec_s *)pos, &obj->position, (nuvec_s *)&tmp) <
         (f64)0.85f) {
       GizObstacle_PlayForwards((GIZOBSTACLE_s *)(*g_unk009cec00.f60));
     }
@@ -1922,7 +1807,7 @@ void Unk0050b7f0(WORLDINFO_s *world) {
         i32 fl = o ? o->f1fc : 0;
         if (o != 0 && (fl & 0x80) && (fl & 1) && o->b257 == 0) {
           f32 dist = NuVecXZDist(&g_unk009cec00.f0c.position, &o->v80, &tmp);
-          if (dist < ((View50b7f0Obj *)Player[i])->fac + g_unk009455ec &&
+          if (dist < Player[i]->collision_radius + g_unk009455ec &&
               MiniCutCam == 0) {
             g_unk009cec00.f44 = 8.0f;
             g_unk009cec00.f48 = 3.0f;
@@ -1975,7 +1860,7 @@ void EvilArctic_C_Update(WORLDINFO_s *world) {
 void FUN_0050bc50(Unk0050bc50Obj *p) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   if (p != NULL && (i32)g_unk009ca80c != 0 &&
-      *(i32 *)((u8 *)world + 0x12c) == (i32)g_unk009ca80c) {
+      *(i32 *)&world->current_level == (i32)g_unk009ca80c) {
     GameObject_s *obj = p->obj;
     if (obj->character_id == id_PENGUIN && (obj->flags140c & 0x80000000) &&
         obj->b24c == -1) {
@@ -1991,13 +1876,12 @@ void FUN_0050bcc0(void) {
   }
   for (i32 i = 0; i < *(u8 *)((*(char **)g_unk009c9fd0) + 0x15c6); i++) {
     if (g_unk009ca23c[i] != NULL &&
-        ((*(u32 *)((char *)g_unk009ca23c[i] + 0xa0) & 0x800) ||
-         (*(u32 *)((char *)g_unk009ca23c[i] + 0xa0) & 0x200) ||
-         *(u8 *)((char *)g_unk009ca23c[i] + 0x11c) == 0)) {
+        ((g_unk009ca23c[i]->flags & 0x800) ||
+         (g_unk009ca23c[i]->flags & 0x200) || g_unk009ca23c[i]->b11c == 0)) {
       ObjHitObj(0, (GameObject_s *)((*(char **)g_unk009c9fd0)), 1, 1, 1, 1);
-      *(u32 *)((char *)g_unk009ca23c[i] + 0xa0) &= ~0x800;
-      *(u32 *)((char *)g_unk009ca23c[i] + 0xa0) &= ~0x200;
-      *(u8 *)((char *)g_unk009ca23c[i] + 0x11c) = 1;
+      g_unk009ca23c[i]->flags &= ~0x800;
+      g_unk009ca23c[i]->flags &= ~0x200;
+      g_unk009ca23c[i]->b11c = 1;
     }
   }
 }

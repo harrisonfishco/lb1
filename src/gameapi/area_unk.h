@@ -12,19 +12,19 @@
 #include "../nu2api/nucore/common.h"
 
 typedef struct AREADATA_s {
-  char dir[0x40];           // 0x00
-  char file[0x20];          // 0x40
-  i16 levels[0xc];          // 0x60, level ids into LDataList
-  i16 name_id;              // 0x78, of its name in TTab
-  u8 pad7a[2];              // 0x7a
-  u32 flags;                // 0x7c, bit 0x40: keep area models in cutscenes
-  f32 object_scale;         // 0x80, ScaleGameObject's radius multiplier
-  u8 index;                 // 0x84
-  u8 level_count;           // 0x85
-  i8 cheat;                 // 0x86, index of the red brick's cheat
-  u8 super_counter_count;   // 0x87
-  u8 pad88[0x8c - 0x88];    // 0x88
-  u16 challenge_trial_time; // 0x8c
+  char dir[0x40];         // 0x00
+  char file[0x20];        // 0x40
+  i16 levels[0xc];        // 0x60, level ids into LDataList
+  i16 name_id;            // 0x78, of its name in TTab
+  u8 pad7a[2];            // 0x7a
+  u32 flags;              // 0x7c, bit 0x40: keep area models in cutscenes
+  f32 object_scale;       // 0x80, ScaleGameObject's radius multiplier
+  u8 index;               // 0x84
+  u8 level_count;         // 0x85
+  i8 cheat;               // 0x86, index of the red brick's cheat
+  u8 super_counter_count; // 0x87
+  struct SUPERCOUNTER *super_counters; // 0x88
+  u16 challenge_trial_time;            // 0x8c
   i8 episode_index;         // 0x8e, -1: in none; set by InitGameAfterConfig
   u8 area_index;            // 0x8f, its place in that episode
   u8 pad90[0x92 - 0x90];    // 0x90

@@ -13,6 +13,7 @@
 #include "dynamicmaterialmanager_unk.h"
 #include "interactivedisplay_unk.h"
 #include "interactivedisplaymanager_unk.h"
+#include "nufpjmp_unk.h"
 #include "worldinfo_unk.h"
 #include <string.h>
 
@@ -204,10 +205,6 @@ public:
 };
 
 static WorldMapBase *pCurrentLoadDataMap; // Mac: local bss
-typedef struct nufpcomjmp_s {
-  char *name;
-  void (*fn)(NUFPAR *parser);
-} nufpcomjmp_s;
 extern nufpcomjmp_s g_unk00968b38[17];
 extern i32 g_unk009c5870;
 extern i32 Paused;
@@ -530,7 +527,7 @@ VuVec WorldMapBase::GetDefaultCameraPosition() const {
   v.x = half.x * zmax;
   v.y = half.y * zmax;
   v.z = half.z * zmax;
-  v.x = (f32)((f64)v.x / ((WorldMapBase *)this)->GetDisplayAspectRatio());
+  v.x = (f32)((f64)v.x / this->GetDisplayAspectRatio());
   VuVec r = v930;
   r.x = WMBlend(r.x, v.x);
   r.y = WMBlend(r.y, v.y);

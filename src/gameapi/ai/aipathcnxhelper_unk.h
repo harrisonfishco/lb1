@@ -12,7 +12,8 @@ struct AIPATHCNXHELPER_s {
   u8 b0c;     // 0x0c, the direction, 0xff: both
   u8 type;    // 0x0d
   u8 mode;    // 0x0e
-  u8 pad0f[0x14 - 0x0f];
+  u8 pad0f;
+  f32 jump_off_dy; // 0x10
 };
 // "Sys" as in AIPathCnxHelperSys_AddHelper.
 struct AIPATHCNXHELPERSYS_s {

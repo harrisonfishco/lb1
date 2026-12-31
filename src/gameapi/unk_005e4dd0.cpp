@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_type_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
@@ -289,12 +290,6 @@ extern i32 g_unk0096058c;
 struct Unk5e5a20Link {
   char pad0[0x44];
   u32 flags;
-};
-struct Unk5e5a20Obj {
-  char pad0[0x9bc];
-  Unk5e5a20Link *link;
-  char pad9c0[0x9db - 0x9c0];
-  signed char slot;
 };
 
 extern GameObject_s *Obj;
@@ -584,14 +579,14 @@ i32 BitsObj005e57f0Test(BitsObj005e57f0 *o, i32 idx) {
 }
 
 void FUN_005e5850(GameObject_s *obj_, WORLDINFO_s *world) {
-  GameObject_s *obj = (GameObject_s *)obj_;
+  GameObject_s *obj = obj_;
   i32 i;
   if (obj == 0 || (obj->flags1418 & 0x8000000) != 0) {
     return;
   }
   if (g_unk00960478 != -1 && obj->character_context == g_unk00960478 &&
       obj->tube != 0) {
-    if (FUN_005e5570((GameObject_s *)obj, obj->tube, 0, 0) == 0) {
+    if (FUN_005e5570(obj, obj->tube, 0, 0) == 0) {
       obj->tube = 0;
     }
     return;
@@ -600,7 +595,7 @@ void FUN_005e5850(GameObject_s *obj_, WORLDINFO_s *world) {
     return;
   }
   if (obj->character_context == g_unk00960474) {
-    if (FUN_005e5570((GameObject_s *)obj, obj->tube, 0, 0) == 0) {
+    if (FUN_005e5570(obj, obj->tube, 0, 0) == 0) {
       obj->character_context = -1;
     }
     return;
@@ -612,7 +607,7 @@ void FUN_005e5850(GameObject_s *obj_, WORLDINFO_s *world) {
   if (t != 0) {
     for (i = 0; i < world->tube_count; i++, t++) {
       if (t->visible && t->active && !t->b2 &&
-          (FUN_005e5570((GameObject_s *)obj, t, 0, 0) != 0 ||
+          (FUN_005e5570(obj, t, 0, 0) != 0 ||
            (obj->i9c0 == 5 && obj->p9c4 != 0))) {
         g_unk00ac74fc = 0;
         if (!t->b5 && g_unk00960478 != -1 &&
@@ -621,7 +616,7 @@ void FUN_005e5850(GameObject_s *obj_, WORLDINFO_s *world) {
           g_unk00ac74fc = 1;
           return;
         }
-        Player_ClearContext((struct GameObject_s *)obj, 0);
+        Player_ClearContext(obj, 0);
         obj->tube = t;
         if (g_unk00ac74fc != 0 ||
             (!t->b4 && obj->character_context != g_unk0096058c)) {
@@ -638,12 +633,14 @@ void FUN_005e5850(GameObject_s *obj_, WORLDINFO_s *world) {
   }
 }
 
-int FUN_005e5a20(Unk5e5a20Obj *o) {
-  if (g_unk00960474 != -1 && o->slot == g_unk00960474 && o->link != 0 &&
-      (o->link->flags & 0x10) == 0) {
+int FUN_005e5a20(GameObject_s *o) {
+  if (g_unk00960474 != -1 && o->character_context == g_unk00960474 &&
+      o->context_object != 0 &&
+      (((Unk5e5a20Link *)o->context_object)->flags & 0x10) == 0) {
     return 1;
   }
-  if (g_unk00960478 != -1 && o->slot == g_unk00960478 && o->link != 0) {
+  if (g_unk00960478 != -1 && o->character_context == g_unk00960478 &&
+      o->context_object != 0) {
     return 1;
   }
   return 0;
@@ -672,7 +669,7 @@ void Tubes_Update(void *world_ptr, void *unused, f32 dt) {
     if (tube->b2 && tube->active && tube->visible) {
       GameObject_s *object;
       GameAudio_PlaySfx(0x41, &tube->position, 0, 0);
-      object = (GameObject_s *)Obj;
+      object = Obj;
       for (j = 0; j < HIGHGAMEOBJECT; ++j, ++object) {
         f32 distance;
         f32 tx;
@@ -684,7 +681,7 @@ void Tubes_Update(void *world_ptr, void *unused, f32 dt) {
             (GCDataList[object->character_id].flags144 & 0x100000)) {
           continue;
         }
-        if (FUN_005e5570((GameObject_s *)object, tube, &distance, 0) == 0) {
+        if (FUN_005e5570(object, tube, &distance, 0) == 0) {
           continue;
         }
         nuvec_s *object_pos = &object->collision_position;
@@ -706,7 +703,8 @@ void Tubes_Update(void *world_ptr, void *unused, f32 dt) {
           tz *= inverse;
           if (tx * object->contact_normal.x + tz * object->contact_normal.z <
               -NuSinApprox(0x471c)) {
-            GameAudio_PlaySfx(0x41, object_pos, GameAudio_GetPlrSfxBits(object),
+            GameAudio_PlaySfx(0x41, object_pos,
+                              GameAudio_GetPlrSfxBits((GameObject_s *)object),
                               0);
             BitsObj005e57f0Set((BitsObj005e57f0 *)tube, object->object_id);
           }

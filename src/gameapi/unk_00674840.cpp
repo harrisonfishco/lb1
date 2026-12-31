@@ -81,7 +81,7 @@ i32 FUN_00674960(void) {
     skipped = 1;
     g_unk00ad2a44 = 1;
   }
-  pads[0] = (char *)GamePad[0].bound_pad;
+  pads[0] = (char *)GamePad->bound_pad;
   pads[1] = (char *)GamePad[1].bound_pad;
   frame.frame_time = g_unk00ad2a4c;
   frame.paused = Paused;

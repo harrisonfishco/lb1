@@ -1,6 +1,7 @@
 // gameapi/unk_005dfa40.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/cinfoentry_unk.h"
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
@@ -51,63 +52,31 @@ i32 ObjHitObj_Flags(GameObject_s *object) {
   }
   return flags;
 }
-struct Obj005dfad0 {
-  char pad0[0x80];
-  nuvec_s v80;
-  char pad8c[0x1534 - 0x8c];
-  f32 f1534;
-  char pad1538[0x154c - 0x1538];
-  f32 f154c;
-  char pad1550[0x15c6 - 0x1550];
-  u8 b15c6;
-  signed char b15c7;
-};
 
-void RegenerateHearts(Obj005dfad0 *obj) {
-  if (obj->b15c7 > 0 && obj->b15c7 < obj->b15c6 && obj->f154c <= 0.0f &&
-      obj->f1534 <= 0.0f) {
+void RegenerateHearts(GameObject_s *obj) {
+  if (obj->current_hp > 0 && obj->current_hp < obj->hitpoints &&
+      obj->flicker_time <= 0.0f && obj->f1534 <= 0.0f) {
     if (ParticlesPerSecond(1.0f, FRAMETIME) > 0) {
-      obj->b15c7++;
-      GameAudio_PlaySfx(0x3a, &obj->v80, 0, 0);
+      obj->current_hp++;
+      GameAudio_PlaySfx(0x3a, &obj->collision_position, 0, 0);
     }
   }
 }
 
-struct CInfoView005dfb50 {
-  char pad0[8];
-  unsigned __int64 flags;
-};
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
 
 i32 CannotKill(GameObject_s *obj) {
-  if (((CInfoView005dfb50 *)CInfo)[obj->character_context].flags & 0x2000000)
+  if (((CInfoEntry *)CInfo)[obj->character_context].flags & 0x2000000)
     return 1;
   if ((obj->p54->game_character->flags144 & 0x800000) && (u8)obj->b24c == 0xff)
     return 1;
   return 0;
 }
 
-struct Obj005dfba0C {
-  u8 pad0[0x148];
-  u8 f148;
-};
-
-struct Obj005dfba0B {
-  u8 pad0[0x24];
-  Obj005dfba0C *f24;
-};
-
-struct Obj005dfba0 {
-  u8 pad0[0x54];
-  Obj005dfba0B *f54;
-  u8 pad58[0x24f - 0x58];
-  u8 f24f;
-};
-
 i32 NoLayerKill(GameObject_s *o_) {
-  Obj005dfba0 *o = (Obj005dfba0 *)o_;
-  if ((o->f54->f24->f148 & 8) && o->f24f == 6) {
+  GameObject_s *o = o_;
+  if ((o->p54->game_character->b148 & 8) && (u8)o->ground_layer == 6) {
     return 1;
   }
   return 0;
@@ -118,7 +87,7 @@ GameObject_s *FindGameObject(i32 character_id, u32 required_flags, i32 a, i32 b,
                              i32 c);
 
 GameObject_s *FUN_005dfbd0(i32 id) {
-  GameObject_s *obj = (GameObject_s *)FindGameObject(id, 1, 1, 1, 0);
+  GameObject_s *obj = FindGameObject(id, 1, 1, 1, 0);
   if (obj != 0 && (obj->flags140c & 0x80000000) != 0 &&
       (obj->b257 != 0 || obj->current_hp == 0)) {
     return obj;

@@ -88,7 +88,7 @@ GameObject_s *AddGameObject() {
     GameObjectsUnk005be6d0();
     object->objptr = object;
     object->ai_owner = object;
-    object->p4 = (Unk_GameObject4 *)object->process290;
+    object->p4 = (Unk_GameObject4 *)&object->u290;
     object->area_mask = 0;
     return object;
   }
@@ -360,7 +360,6 @@ void GameObjectToCameraDistances() {
 // (GameObjectOrigin, UpdateLastSafePosition); a plain extern is CSE'd and
 // loaded first.
 extern f32 FRAMETIME;
-#define VOLATILE_FRAMETIME (*(volatile f32 *)&FRAMETIME)
 // A character-context id (saga LEGOCONTEXT_*; which one is not proven).
 extern i32 g_unk00960494;
 
@@ -378,29 +377,29 @@ void GameObjectOrigin(GameObject_s *object) {
     if (object->flags1310 & 0x20) {
       object->collision_position.x =
           object->locator_matrices[locator].m30 +
-          object->previous_velocity.x * VOLATILE_FRAMETIME;
+          object->previous_velocity.x * (*(volatile f32 *)&FRAMETIME);
       object->collision_position.y =
           object->locator_matrices[locator].m31 +
-          object->previous_velocity.y * VOLATILE_FRAMETIME +
+          object->previous_velocity.y * (*(volatile f32 *)&FRAMETIME) +
           (object->bottom1524 + object->top1528) * object->scale * 0.5f;
       object->collision_position.z =
           object->locator_matrices[locator].m32 +
-          object->previous_velocity.z * VOLATILE_FRAMETIME;
+          object->previous_velocity.z * (*(volatile f32 *)&FRAMETIME);
     } else {
       object->collision_position.x = 0.0f;
       object->collision_position.y = -object->bottom1524;
       object->collision_position.z = 0.0f;
       NuVecMtxRotate(&object->collision_position, &object->collision_position,
-                     (numtx_s *)((u8 *)object + 0xb8));
+                     &object->world);
       NuVecAdd(&object->collision_position, &object->collision_position,
                &object->position);
     }
     object->collision_position.x +=
-        object->previous_velocity.x * VOLATILE_FRAMETIME;
+        object->previous_velocity.x * (*(volatile f32 *)&FRAMETIME);
     object->collision_position.y +=
-        object->previous_velocity.y * VOLATILE_FRAMETIME;
+        object->previous_velocity.y * (*(volatile f32 *)&FRAMETIME);
     object->collision_position.z +=
-        object->previous_velocity.z * VOLATILE_FRAMETIME;
+        object->previous_velocity.z * (*(volatile f32 *)&FRAMETIME);
   } else if (object->b15c1 > 0 && object->f11cc == 1.0f &&
              object->p54->game_character->shield_locator != -1 &&
              object->p50->points_of_interest[object->p54->game_character
@@ -413,12 +412,15 @@ void GameObjectOrigin(GameObject_s *object) {
   } else {
     object->flags1f8 ^= 0x100;
     object->collision_position.x =
-        (object->previous_velocity.x * VOLATILE_FRAMETIME) + object->position.x;
+        (object->previous_velocity.x * (*(volatile f32 *)&FRAMETIME)) +
+        object->position.x;
     object->collision_position.y =
-        object->position.y + object->previous_velocity.y * VOLATILE_FRAMETIME +
+        object->position.y +
+        object->previous_velocity.y * (*(volatile f32 *)&FRAMETIME) +
         (object->bottom1524 + object->top1528) * object->scale * 0.5f;
     object->collision_position.z =
-        object->position.z + object->previous_velocity.z * VOLATILE_FRAMETIME;
+        object->position.z +
+        object->previous_velocity.z * (*(volatile f32 *)&FRAMETIME);
   }
   object->collision_min.x = object->collision_position.x - object->radius;
   object->collision_max.x = object->collision_position.x + object->radius;
@@ -429,61 +431,53 @@ void GameObjectOrigin(GameObject_s *object) {
   f32 top = object->height + object->collision_position.y;
   object->collision_max.y = top;
   object->upper_position.x =
-      object->position.x + object->previous_velocity.x * VOLATILE_FRAMETIME;
+      object->position.x +
+      object->previous_velocity.x * (*(volatile f32 *)&FRAMETIME);
   object->upper_position.y = top;
   object->upper_position.z =
-      object->position.z + object->previous_velocity.z * VOLATILE_FRAMETIME;
+      object->position.z +
+      object->previous_velocity.z * (*(volatile f32 *)&FRAMETIME);
   object->lower_position.x =
-      object->position.x + object->previous_velocity.x * VOLATILE_FRAMETIME;
+      object->position.x +
+      object->previous_velocity.x * (*(volatile f32 *)&FRAMETIME);
   object->lower_position.y = bottom;
   object->lower_position.z =
-      object->position.z + object->previous_velocity.z * VOLATILE_FRAMETIME;
+      object->position.z +
+      object->previous_velocity.z * (*(volatile f32 *)&FRAMETIME);
   object->collision_origin.x =
-      object->position.x + object->previous_velocity.x * VOLATILE_FRAMETIME;
+      object->position.x +
+      object->previous_velocity.x * (*(volatile f32 *)&FRAMETIME);
   object->collision_origin.y =
-      bottom + object->previous_velocity.y * VOLATILE_FRAMETIME;
+      bottom + object->previous_velocity.y * (*(volatile f32 *)&FRAMETIME);
   object->collision_origin.z =
-      object->position.z + object->previous_velocity.z * VOLATILE_FRAMETIME;
-  ((AIPACKET_s *)object->process290)->terrain_origin = object->collision_origin;
+      object->position.z +
+      object->previous_velocity.z * (*(volatile f32 *)&FRAMETIME);
+  object->v3dc = object->collision_origin;
   if (g_unk00960494 != -1 && object->character_context == g_unk00960494 &&
       object->b9dd == 5) {
-    ((AIPACKET_s *)object->process290)->terrain_origin = object->launch_origin;
+    object->v3dc = object->launch_origin;
     return;
   }
   unsigned __int64 flags = CInfo[object->character_context].flags;
   if (flags & 0x2000000000) {
-    ((AIPACKET_s *)object->process290)->terrain_origin.y =
-        object->external_force.y;
+    object->v3dc.y = object->external_force.y;
   } else if ((flags & 0x80000) && !(object->context_variant_flags & 0x800)) {
-    ((AIPACKET_s *)object->process290)->terrain_origin.y += (f32)(top - bottom);
+    object->v3dc.y += (f32)(top - bottom);
   } else if (flags & 0x100000) {
-    ((AIPACKET_s *)object->process290)->terrain_origin = object->position;
+    object->v3dc = object->position;
   } else {
-    ((AIPACKET_s *)object->process290)->terrain_origin.y =
-        ((AIPACKET_s *)object->process290)->terrain_origin.y -
-        object->terrain_origin_floor_offset;
-    if (((AIPACKET_s *)object->process290)->terrain_origin.y < object->f21c &&
+    object->v3dc.y = object->v3dc.y - object->terrain_origin_floor_offset;
+    if (object->v3dc.y < object->f21c &&
         object->f21c < object->collision_origin.y + object->scaled_height)
-      ((AIPACKET_s *)object->process290)->terrain_origin.y = object->f21c;
+      object->v3dc.y = object->f21c;
   }
 }
 
-struct RotationTechno {
-  u8 pad0[0x5e];
-  u8 b5e; // 0x5e
-};
-
-struct RotationSuspension {
-  f32 height;
-  f32 velocity;
-};
-
 // GameObject_s with the fields only GameObjectRotation uses (saga names).
 
-struct Unk631040Obj;
-void Unk631040(Unk631040Obj *obj, f32 *m, nuvec_s *out);
+void Unk631040(GameObject_s *obj, f32 *m, nuvec_s *out);
 f32 FUN_004b8940(GameObject_s *obj, f32 *out);
-void FUN_005adf10(char *obj, f32 *out);
+void FUN_005adf10(GameObject_s *obj, f32 *out);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 i32 RotDiff(u16 current, u16 target);
 u16 SeekRot(u16 current, u16 target, f32 rate);
@@ -502,7 +496,6 @@ extern i32 g_unk009604f4;
 extern i32 g_unk009604f8;
 extern i16 g_unk009618d0;
 extern i16 g_unk00961a88;
-struct ClimbType_s;
 extern struct TERRSURFACE_s SurfaceTypes[32];
 extern u16 temp_xrot;
 extern i16 temp_zrot;
@@ -534,16 +527,16 @@ void GameObjectRotation(GameObject_s *object, i32 mode) {
     nuvec_s offsets[4];
     nuvec_s base;
     nuvec_s sample;
-    PLAYERSUSPENSION *suspension = object->suspension;
+    PLAYERSUSPENSION *suspension = &object->suspension[0];
     f32 drop = object->position.y - object->start_position.y;
-    f32 rate = drop / (const f32 &)VOLATILE_FRAMETIME;
-    f32 gravity =
-        (VehicleArea != 0 ? -10.0f : -5.0f) * (const f32 &)VOLATILE_FRAMETIME;
+    f32 rate = drop / (const f32 &)(*(volatile f32 *)&FRAMETIME);
+    f32 gravity = (VehicleArea != 0 ? -10.0f : -5.0f) *
+                  (const f32 &)(*(volatile f32 *)&FRAMETIME);
     f32 height;
     f32 size;
     f32 width;
     i32 index;
-    Unk631040((Unk631040Obj *)object, (f32 *)offsets, NULL);
+    Unk631040(object, (f32 *)offsets, NULL);
     size = NuFabs(object->p54->game_character->wheel_front_z -
                   object->p54->game_character->wheel_back_z);
     width = NuFabs(object->p54->game_character->wheel_front_x -
@@ -560,15 +553,16 @@ void GameObjectRotation(GameObject_s *object, i32 mode) {
       sample.x = points[index].x;
       sample.y = base.y;
       sample.z = points[index].z;
-      height = GameShadow((GameObject_s *)object, &sample, size, -1);
+      height = GameShadow(object, &sample, size, -1);
       if (height == 2000000.0f) {
         suspension->height = base.y;
-        suspension->velocity = drop / (const f32 &)VOLATILE_FRAMETIME;
+        suspension->velocity =
+            drop / (const f32 &)(*(volatile f32 *)&FRAMETIME);
       } else {
         suspension->height = suspension->height + drop;
         suspension->velocity = suspension->velocity + gravity;
         suspension->height +=
-            suspension->velocity * (const f32 &)VOLATILE_FRAMETIME;
+            suspension->velocity * (const f32 &)(*(volatile f32 *)&FRAMETIME);
         if (suspension->height < height) {
           suspension->height = height;
           suspension->velocity = rate;
@@ -585,17 +579,17 @@ void GameObjectRotation(GameObject_s *object, i32 mode) {
           }
         }
       }
-      corner[0].x = points[index].x;
-      corner[0].y = suspension->height;
-      corner[0].z = points[index].z;
+      corner->x = points[index].x;
+      corner->y = suspension->height;
+      corner->z = points[index].z;
     }
     normal = v000;
     for (index = 0; index < 4;) {
       i32 next_index = (index + 1) % 4;
       i32 after_index = (next_index + 1) % 4;
-      corner[0].x = points[index].x;
-      corner[0].y = object->suspension[index].height;
-      corner[0].z = points[index].z;
+      corner->x = points[index].x;
+      corner->y = object->suspension[index].height;
+      corner->z = points[index].z;
       corner[1].x = points[next_index].x;
       corner[1].y = object->suspension[next_index].height;
       corner[1].z = points[next_index].z;
@@ -680,7 +674,7 @@ void GameObjectRotation(GameObject_s *object, i32 mode) {
       (((object->p54->model_flags & 0x100) != 0 && !vehicle) ||
        ((flags & 0x200000) != 0 && !vehicle) || surface_slide || sliding)) {
     f32 hover = (object->p54->model_flags & 0x2000) != 0
-                    ? FUN_004b8940((GameObject_s *)object, NULL)
+                    ? FUN_004b8940(object, NULL)
                     : game->hover_height;
     if (hover > 0.0f) {
       if (object->f21c != 2000000.0f) {
@@ -705,7 +699,7 @@ void GameObjectRotation(GameObject_s *object, i32 mode) {
                surface_slide || sliding) {
       alignment = 1;
       if (object->p54->game_character->four_point_suspension &&
-          GameObjectNearFloor((GameObject_s *)object, 3.0f, NULL))
+          GameObjectNearFloor(object, 3.0f, NULL))
         alignment = 2;
     } else if ((object->p54->model_flags & 0x100) != 0 &&
                (g_unk00960574 == 0 ||
@@ -740,7 +734,7 @@ void GameObjectRotation(GameObject_s *object, i32 mode) {
           object->roll_angle = object->saved_roll;
         }
       } else if (grapple) {
-        FUN_005adf10((char *)object, (f32 *)&direction);
+        FUN_005adf10(object, &direction.x);
         NuVecSub(&direction, &direction, &object->collision_position);
         FindAnglesZX(&direction, &object->pitch_angle, &object->roll_angle);
       } else if (reflection) {
@@ -775,7 +769,7 @@ void GameObjectRotation(GameObject_s *object, i32 mode) {
           target_z = object->saved_roll;
         }
       } else if (grapple) {
-        FUN_005adf10((char *)object, (f32 *)&direction);
+        FUN_005adf10(object, &direction.x);
         NuVecSub(&direction, &direction, &object->collision_position);
         FindAnglesZX(&direction, &target_x, &target_z);
       } else if (reflection) {
@@ -813,8 +807,7 @@ void PortalGameObject(GameObject_s *object, i32 enabled, i32 update_room,
       object->room = room;
     else
       object->room = scene != NULL
-                         ? NuPortalWhichRoom((nugscn_s *)scene,
-                                             &object->collision_position)
+                         ? NuPortalWhichRoom(scene, &object->collision_position)
                          : -1;
   } else {
     object->portal_enabled = 0;
@@ -849,10 +842,10 @@ void SnapCreaturePos(GameObject_s *object, nuvec_s *position, i32 angle,
   if (set_on_surface != 0)
     SetObjOnSurface(object, 0);
   if (path_info != NULL)
-    *(AIPATHINFO *)((u8 *)object + 0x3e8) = *path_info;
+    object->path_info = *path_info;
   else
-    AISysGetCharacterPathPos(WORLD->aisys, (GameObject_s *)object,
-                             (AIPACKET_s *)object->process290, 0xff, 1);
+    AISysGetCharacterPathPos(WORLD->aisys, object, (AIPACKET_s *)&object->u290,
+                             0xff, 1);
 }
 
 // Batman's character-context ids (saga LEGOCONTEXT_*; which is which is not
@@ -943,10 +936,9 @@ void UpdateLastSafePosition(GameObject_s *object) {
       object->flags1414 |= 0x1000000;
       object->last_safe_position = object->position;
       object->fall_recovery_timer = 0.0f;
-      if ((((AIPATHINFO *)((u8 *)object + 0x3e8))->flags & 1) &&
-          (((u32 *)((AIPATHINFO *)((u8 *)object + 0x3e8))->connection)[1] |
-           ((u32 *)((AIPATHINFO *)((u8 *)object + 0x3e8))->connection)[0]) ==
-              0) {
+      if ((object->path_info.flags & 1) &&
+          (object->path_connection->traversal_flags[1] |
+           object->path_connection->traversal_flags[0]) == 0) {
         CLEARTAKEOVER005C04C0(object);
         object->respawn_position = object->position;
         object->flags1fc |= 0x2000;
@@ -965,7 +957,7 @@ void UpdateLastSafePosition(GameObject_s *object) {
           (LayerTypes[edge_layer].flags & 1) && !NoLayerKill(object)) {
         if (object->fall_recovery_timer <= 0.0f)
           object->fall_hover_height = object->position.y;
-        object->fall_recovery_timer += VOLATILE_FRAMETIME;
+        object->fall_recovery_timer += (*(volatile f32 *)&FRAMETIME);
       } else {
         object->fall_recovery_timer = 0.0f;
       }
@@ -977,7 +969,7 @@ done:
   if (!(object->flags1414 & 0x4000000) && !(object->flags1fc & 0x80) &&
       (g_unk00960524 == -1 || object->character_context != g_unk00960524) &&
       (object->flags1fc & 0x2000)) {
-    if (((AIPATHINFO *)((u8 *)object + 0x3e8))->flags & 1)
+    if (object->path_info.flags & 1)
       CLEARTAKEOVER005C04C0(object);
     object->last_safe_position = object->respawn_position;
   }

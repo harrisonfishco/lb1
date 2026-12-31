@@ -548,7 +548,7 @@ f32 GameAnimSet_GetCompletionRatio(GAMEANIMSET_s *set);
 struct GIZOBSTACLE_s;
 void GizObstacle_PlayForwards(GIZOBSTACLE_s *obstacle);
 void GizObstacle_PlayBackwards(GIZOBSTACLE_s *obstacle);
-void FUN_0062c880(char *obj, i32 item, i32 flag);
+void FUN_0062c880(GameObject_s *obj, i32 item, i32 flag);
 bool IsUnk0062bf50Clear(Unk0062bf50 *p, i32 item);
 Unk0062bff0Target *FUN_0062bff0(Unk0062bff0Obj *o);
 Unk0062c070Target *FUN_0062c070(Unk0062c070Obj *o);
@@ -646,7 +646,7 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
     if (obj->context_phase == 4) {
       Tf590Item *g = (Tf590Item *)obj->context_object;
       obj->glow_radius = g->f128 * g->fb4;
-      FUN_0062c880((char *)obj, (i32)g, 0x25);
+      FUN_0062c880(obj, (i32)g, 0x25);
       if (done != 0) {
         obj->context_variant_flags |= 0x40;
         NewRumble(obj->p112c->pad, 0.7f, 0);
@@ -658,7 +658,7 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
     } else if (obj->context_phase == 5) {
       Tf590Obstacle *o = (Tf590Obstacle *)obj->context_object;
       obj->glow_radius = o->f6c * o->f6c;
-      FUN_0062c880((char *)obj, (i32)o, 0x24);
+      FUN_0062c880(obj, (i32)o, 0x24);
       if ((u8)obj->character_context != 0xff) {
         GizObstacle_PlayForwards((GIZOBSTACLE_s *)obj->context_object);
       }
@@ -740,7 +740,7 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
     if (item == 0) {
       return;
     }
-    FUN_0062c880((char *)obj, (i32)item, 0x25);
+    FUN_0062c880(obj, (i32)item, 0x25);
     if (obj->glow_object != 0 && obj->glow_kind == 0x25) {
       near_item = (Tf590Item *)FUN_0062bff0((Unk0062bff0Obj *)obj);
     }
@@ -780,7 +780,7 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
     }
     return;
   }
-  FUN_0062c880((char *)obj, (i32)obstacle, 0x24);
+  FUN_0062c880(obj, (i32)obstacle, 0x24);
   if (obj->glow_object != 0 && obj->glow_kind == 0x24) {
     near_obstacle = (Tf590Obstacle *)FUN_0062c070((Unk0062c070Obj *)obj);
     obstacle->f98 |= 1;

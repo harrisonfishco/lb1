@@ -1,6 +1,7 @@
 // gameapi/unk_005fcc40.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
@@ -10,6 +11,7 @@
 #include "gamepads_unk.h"
 #include "gizmo_unk.h"
 #include "timer_unk.h"
+#include "vtxtc1_unk.h"
 #include "zipup_unk.h"
 #include <stdlib.h>
 // The rest of this TU is the Mac's ZipUp file (saga
@@ -83,14 +85,14 @@ static void NuMtxSetRotationZInline(f32 *m, i32 a) {
   m[5] = cosx;
   m[6] = 0.0f;
   m[7] = 0.0f;
-  m[8] = ((f32 *)&vumtx_identity)[8];
-  m[9] = ((f32 *)&vumtx_identity)[9];
-  m[10] = ((f32 *)&vumtx_identity)[10];
-  m[11] = ((f32 *)&vumtx_identity)[11];
-  m[12] = ((f32 *)&vumtx_identity)[12];
-  m[13] = ((f32 *)&vumtx_identity)[13];
-  m[14] = ((f32 *)&vumtx_identity)[14];
-  m[15] = ((f32 *)&vumtx_identity)[15];
+  m[8] = vumtx_identity.m20;
+  m[9] = vumtx_identity.m21;
+  m[10] = vumtx_identity.m22;
+  m[11] = vumtx_identity.m23;
+  m[12] = vumtx_identity.m30;
+  m[13] = vumtx_identity.m31;
+  m[14] = vumtx_identity.m32;
+  m[15] = vumtx_identity.m33;
 }
 
 static void NuMtxRotateXInline(f32 *m, i32 a);
@@ -333,32 +335,6 @@ struct Unk5fead0Inner {
   char pad1f1[0x20a - 0x1f1];
   i8 idx20a;
 };
-struct Unk5fead0Mid {
-  char pad0[0x24];
-  Unk5fead0Inner *inner;
-};
-struct Unk5fead0Tbl {
-  char pad0[0x14];
-  i32 flag[1];
-};
-struct Unk5fead0Locator {
-  char pad0[0x30];
-  nuvec_s translation;
-  f32 pad3c;
-};
-struct Unk5fead0Obj {
-  char pad0[0x50];
-  Unk5fead0Tbl *tbl;
-  Unk5fead0Mid *mid;
-  char pad58[0x80 - 0x58];
-  f32 x80, y84, z88;
-  char pad8c[0xb0 - 0x8c];
-  f32 yb0;
-  char padb4[0x258 - 0xb4];
-  u8 flag258;
-  char pad259[0xb98 - 0x259];
-  Unk5fead0Locator locators[1];
-};
 
 struct Unk5fd7a0Ent {
   char pad0[0x24 * 4];
@@ -368,26 +344,10 @@ struct Unk5fd7a0Ent {
   f32 lim[2];
   char pad_f4[0x104 - 0xf4];
 };
-struct Unk5fd7a0Mid {
-  char pad0[0x24];
-  struct {
-    char pad0[0x148];
-    u32 flags;
-  } *inner;
-};
-struct Unk5fd7a0Obj {
-  char pad0[0x54];
-  Unk5fd7a0Mid *mid;
-};
-struct Unk5fd7a0World {
-  char pad0[0x4798];
-  Unk5fd7a0Ent *ents;
-  i32 count;
-};
 
-Unk5fd7a0Ent *FUN_005fd7a0(Unk5fd7a0World *world, void *pos, f32 radius,
-                           f32 *out_dist, i32 *out_slot, u8 *obj) {
-  Unk5fd7a0Ent *e = world->ents;
+Unk5fd7a0Ent *FUN_005fd7a0(WORLDINFO_s *world, void *pos, f32 radius,
+                           f32 *out_dist, i32 *out_slot, GameObject_s *obj) {
+  Unk5fd7a0Ent *e = (Unk5fd7a0Ent *)world->zipups;
   f32 best;
   i32 i;
   Unk5fd7a0Ent *result;
@@ -398,7 +358,7 @@ Unk5fd7a0Ent *FUN_005fd7a0(Unk5fd7a0World *world, void *pos, f32 radius,
   result = NULL;
   i = 0;
   best = best * best;
-  if (world->count > 0) {
+  if (world->zipup_count > 0) {
     do {
       if (obj != NULL) {
         u32 fl = e->flags;
@@ -406,20 +366,20 @@ Unk5fd7a0Ent *FUN_005fd7a0(Unk5fd7a0World *world, void *pos, f32 radius,
           goto next;
         }
         if (fl & 0x20) {
-          if (!(((Unk5fd7a0Obj *)obj)->mid->inner->flags & 0x200)) {
+          if (!(obj->p54->game_character->flags148 & 0x200)) {
             goto next;
           }
-          if (!(*(u32 *)(obj + 0x1418) & 0x400000)) {
+          if (!(obj->flags1418 & 0x400000)) {
             goto run;
           }
           goto next;
         } else {
-          if (((Unk5fd7a0Obj *)obj)->mid->inner->flags & 0x200) {
-            if (!(*(u32 *)(obj + 0x1418) & 0x400000)) {
+          if (obj->p54->game_character->flags148 & 0x200) {
+            if (!(obj->flags1418 & 0x400000)) {
               goto next;
             }
           }
-          if (!(fl & 2) && obj[0x24c] != 0xff) {
+          if (!(fl & 2) && (u8)obj->b24c != 0xff) {
             goto next;
           }
         }
@@ -460,7 +420,7 @@ Unk5fd7a0Ent *FUN_005fd7a0(Unk5fd7a0World *world, void *pos, f32 radius,
     next:
       i++;
       e++;
-    } while (i < world->count);
+    } while (i < world->zipup_count);
   }
   if (out_dist != NULL) {
     *out_dist = best;
@@ -472,10 +432,10 @@ Unk5fd7a0Ent *FUN_005fd7a0(Unk5fd7a0World *world, void *pos, f32 radius,
 
 i32 ObjLandReady(GameObject_s *obj);
 i32 FUN_005cfe60(struct GameObject_s *obj_, i32 action);
-void FUN_005cf760(char *obj, i32 type, i32 sfx);
+void FUN_005cf760(GameObject_s *obj, i32 type, i32 sfx);
 i32 StartBigJump(GameObject_s *object, nuvec_s *destination, i32 mode,
                  f32 height, f32 duration_scale, i32 animation, i32 use_dest);
-i32 NetCharMatches(struct NetCharView *p, i32 v);
+i32 NetCharMatches(GameObject_s *p, i32 v);
 i32 GameAudio_GetPlrSfxBits(void *object_ptr);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void PlayJumpSfx(GameObject_s *object, i32 type);
@@ -548,14 +508,14 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
   if (g_unk0096055c == -1) {
     return;
   }
-  object = (GameObject_s *)object_;
+  object = object_;
   if (object->character_context == g_unk0096055c) {
     if (object->action_movement_state == 1) {
       f32 *playing;
 
       playing = NULL;
       if (object->p50->animations[object->context_animation] == NULL ||
-          (playing = AnimPlaying((ANIMPACKET_s *)object->anim_packet,
+          (playing = AnimPlaying((ANIMPACKET_s *)&object->anim_time,
                                  object->context_animation, 1, 0)) != NULL) {
         object->context_timer += FRAMETIME;
         if (object->context_timer >= object->context_duration) {
@@ -568,11 +528,9 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
         if (playing != NULL && *playing > 0.0f) {
           f32 frame;
 
-          frame = AnimListFrame((CHARACTERMODEL_s *)object->p50,
-                                object->context_animation, 0);
+          frame = AnimListFrame(object->p50, object->context_animation, 0);
           if (frame > 1.0f &&
-              frame < AnimEndFrame((CHARACTERMODEL_s *)object->p50,
-                                   object->context_animation)) {
+              frame < AnimEndFrame(object->p50, object->context_animation)) {
             fraction = (*playing - 1.0f) / (frame - 1.0f);
             if (fraction > 1.0f) {
               fraction = 1.0f;
@@ -596,8 +554,8 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
             object->context_duration = 1.0f;
           }
           GameAudio_PlaySfx(0x70, &object->collision_position,
-                            GameAudio_GetPlrSfxBits(object), 0);
-          NewBuzzFrames(object->p112c->pad, 2, 0);
+                            GameAudio_GetPlrSfxBits((GameObject_s *)object), 0);
+          NewBuzzFrames((nupad_s *)object->p112c->bound_pad, 2, 0);
         }
         break;
       case 1:
@@ -646,7 +604,7 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
           object->velocity.z = 0.0f;
           object->character_context = -1;
           if (object->p112c->input_magnitude == 0.0f) {
-            FUN_005cfe60((GameObject_s *)object, object->land_animation);
+            FUN_005cfe60(object, object->land_animation);
           }
         }
         break;
@@ -660,7 +618,7 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
     if (!zipup->config0) {
       if (NuVecDistSqr(&object->position, hook, NULL) < 0.1f * 0.1f ||
           object->context_timer >= 5.0f) {
-        FUN_005cf760((char *)object, 6, -1);
+        FUN_005cf760(object, 6, -1);
         GameAudio_PlaySfx(0x82, &object->collision_position, 0, 0);
         object->movement_facing_angle = object->facing_angle =
             object->movement_angle =
@@ -759,8 +717,7 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
     }
     return;
   }
-  if (!ObjLandReady((GameObject_s *)object) &&
-      !NetCharMatches((struct NetCharView *)object, g_unk0096055c)) {
+  if (!ObjLandReady(object) && !NetCharMatches(object, g_unk0096055c)) {
     return;
   }
   player_active = object->player_active;
@@ -779,10 +736,10 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
       }
     }
   }
-  zipup = (ZIPUP *)FUN_005fd7a0(
-      (Unk5fd7a0World *)WORLD, &object->lower_position,
-      object->collision_radius, NULL, &endpoint, (u8 *)object);
-  if (NetCharMatches((struct NetCharView *)object, g_unk0096055c)) {
+  zipup =
+      (ZIPUP *)FUN_005fd7a0(WORLD, &object->lower_position,
+                            object->collision_radius, NULL, &endpoint, object);
+  if (NetCharMatches(object, g_unk0096055c)) {
     object->context_timer -= FRAMETIME;
     if (object->context_timer <= 0.0f) {
       object->character_context = -1;
@@ -797,7 +754,7 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
                     NuAtan2D(zipup->hook_origin.x - object->position.x,
                              zipup->hook_origin.z - object->position.z))) <
             0x4000) ||
-       NetCharMatches((struct NetCharView *)object, g_unk0096055c)) &&
+       NetCharMatches(object, g_unk0096055c)) &&
       ZipUpFree(zipup)) {
     if ((object->p54->model_flags & 0x100000) == 0) {
       destination =
@@ -820,7 +777,7 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
       object->action_movement_state = 1;
       SetWeaponIn(object_);
       GameAudio_PlaySfx(0x6f, &object->collision_position,
-                        GameAudio_GetPlrSfxBits(object), 0);
+                        GameAudio_GetPlrSfxBits((GameObject_s *)object), 0);
       object->context_phase = 0;
       object->context_animation = g_unk00961a1c;
       object->context_timer = 0.0f;
@@ -922,23 +879,23 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
   }
 }
 
-static void FUN_005fead0(Unk5fead0Obj *obj, nuvec_s *out) {
+static void FUN_005fead0(GameObject_s *obj, nuvec_s *out) {
   i32 joint;
 
-  Unk5fead0Inner *in = obj->mid->inner;
-  if ((joint = in->idx20a) != -1 && obj->tbl->flag[joint] != 0 &&
-      obj->flag258 != 0) {
-    *out = obj->locators[joint].translation;
-  } else if ((joint = in->idx1f0) != -1 && obj->tbl->flag[joint] != 0 &&
-             obj->flag258 != 0) {
-    *out = obj->locators[joint].translation;
-  } else if ((joint = in->idx1ec) != -1 && obj->tbl->flag[joint] != 0 &&
-             obj->flag258 != 0) {
-    *out = obj->locators[joint].translation;
+  Unk5fead0Inner *in = (Unk5fead0Inner *)obj->p54->game_character;
+  if ((joint = in->idx20a) != -1 && obj->p50->points_of_interest[joint] != 0 &&
+      obj->b258 != 0) {
+    *out = *(nuvec_s *)&obj->locator_matrices[joint].m30;
+  } else if ((joint = in->idx1f0) != -1 &&
+             obj->p50->points_of_interest[joint] != 0 && obj->b258 != 0) {
+    *out = *(nuvec_s *)&obj->locator_matrices[joint].m30;
+  } else if ((joint = in->idx1ec) != -1 &&
+             obj->p50->points_of_interest[joint] != 0 && obj->b258 != 0) {
+    *out = *(nuvec_s *)&obj->locator_matrices[joint].m30;
   } else {
-    out->x = obj->x80;
-    out->y = obj->y84 + obj->yb0;
-    out->z = obj->z88;
+    out->x = obj->collision_position.x;
+    out->y = obj->collision_position.y + obj->collision_height;
+    out->z = obj->collision_position.z;
   }
 }
 
@@ -1085,7 +1042,7 @@ void ZipUps_Draw(void *world_ptr, void *unused, f32 dt) {
           NuMtxSetTranslation(&mtx, &sum);
           NuSpecialDrawAt(&world->lev_objs[(i16)ZipUp_State->hook].special,
                           &mtx);
-          if (zipup->has_upper && ((ZipUp_State)->flags & 1)) {
+          if (zipup->has_upper && (ZipUp_State->flags & 1)) {
             NuVecRotateY(&v, &v, 0x8000);
             NuVecAdd(&sum, &zipup->upper_position, &v);
             NuMtxSetTranslation(&mtx, &sum);
@@ -1100,7 +1057,7 @@ void ZipUps_Draw(void *world_ptr, void *unused, f32 dt) {
                               (i16)st->swirl_b);
         if (zipup->has_upper) {
           ZipUp_DrawFloorTarget((ZipDrawView *)zipup, 2, world, spin, alpha,
-                                (i16)(ZipUp_State)->swirl_b);
+                                (i16)ZipUp_State->swirl_b);
         }
       }
       st = ZipUp_State;
@@ -1128,7 +1085,7 @@ void ZipUps_Draw(void *world_ptr, void *unused, f32 dt) {
         continue;
       if (zipup->upper_b101 != 2) {
         mtx = zipup->upper_mtx;
-        NuSpecialDrawAt(&world->lev_objs[(i16)(ZipUp_State)->marker].special,
+        NuSpecialDrawAt(&world->lev_objs[(i16)ZipUp_State->marker].special,
                         &mtx);
         if (zipup->upper_b101 == 0) {
           st = ZipUp_State;
@@ -1160,12 +1117,12 @@ void ZipUps_Draw(void *world_ptr, void *unused, f32 dt) {
     if ((st->flags & 2) && zipup->config1 && st->endpoint != 0xffff &&
         world->lev_objs[(i16)st->endpoint].active != 0) {
       NuMtxSetTranslation(&mtx, &zipup->lower_position);
-      NuSpecialDrawAtAlpha(
-          &world->lev_objs[(i16)(ZipUp_State)->endpoint].special, &mtx, 1.0f);
+      NuSpecialDrawAtAlpha(&world->lev_objs[(i16)ZipUp_State->endpoint].special,
+                           &mtx, 1.0f);
       if (zipup->has_upper) {
         NuMtxSetTranslation(&mtx, &zipup->upper_position);
         NuSpecialDrawAtAlpha(
-            &world->lev_objs[(i16)(ZipUp_State)->endpoint].special, &mtx, 1.0f);
+            &world->lev_objs[(i16)ZipUp_State->endpoint].special, &mtx, 1.0f);
       }
       if (zipup->config2) {
         st = ZipUp_State;
@@ -1173,7 +1130,7 @@ void ZipUps_Draw(void *world_ptr, void *unused, f32 dt) {
                               (i16)st->swirl_a);
         if (zipup->has_upper) {
           ZipUp_DrawFloorTarget((ZipDrawView *)zipup, 2, world, spin, alpha,
-                                (i16)(ZipUp_State)->swirl_a);
+                                (i16)ZipUp_State->swirl_a);
         }
       }
     }
@@ -1436,41 +1393,40 @@ void FUN_005ffa50(nuvec_s *start, nuvec_s *end, f32 scale, void *mtl, f32 t,
   NuRndrTriStrip3dClip(vtx, 10, m, mtl);
 }
 
-struct CableTargetView;
 extern GameObject_s *Obj;
 extern i32 HIGHGAMEOBJECT;
 extern i32 g_unk00960560;
 
 void FUN_005ffe80() {
   Unk5ffa50Vtx vtx[3];
-  GameObject_s *obj = (GameObject_s *)Obj;
+  GameObject_s *obj = Obj;
 
   for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++obj) {
     if (g_unk0096055c != -1 && obj->character_context == g_unk0096055c) {
       if (obj->action_movement_state == 0) {
-        FUN_005fead0((Unk5fead0Obj *)obj, (nuvec_s *)vtx[0].pos);
-        vtx[0].col = 0xffffffff;
+        FUN_005fead0(obj, (nuvec_s *)vtx);
+        vtx->col = 0xffffffff;
         *(nuvec_s *)vtx[1].pos = ((ZIPUP *)obj->techno)->hook_position;
         if (obj->context_timer < (f64)0.2f) {
           f32 fraction = (f32)(obj->context_timer / (f64)0.2f);
           vtx[1].pos[0] =
-              (vtx[1].pos[0] - vtx[0].pos[0]) * fraction + vtx[0].pos[0];
+              (vtx[1].pos[0] - vtx->pos[0]) * fraction + vtx->pos[0];
           vtx[1].pos[1] =
-              (vtx[1].pos[1] - vtx[0].pos[1]) * fraction + vtx[0].pos[1];
+              (vtx[1].pos[1] - vtx->pos[1]) * fraction + vtx->pos[1];
           vtx[1].pos[2] =
-              (vtx[1].pos[2] - vtx[0].pos[2]) * fraction + vtx[0].pos[2];
+              (vtx[1].pos[2] - vtx->pos[2]) * fraction + vtx->pos[2];
         }
         vtx[1].col = 0xff808080;
-        FUN_005ffa50((nuvec_s *)vtx[0].pos, (nuvec_s *)vtx[1].pos, 1.0f,
-                     g_unk00aca5b0, obj->context_timer, 0.2f, 3.5f, 1.0f);
+        FUN_005ffa50((nuvec_s *)vtx, (nuvec_s *)&vtx[1], 1.0f, g_unk00aca5b0,
+                     obj->context_timer, 0.2f, 3.5f, 1.0f);
       }
     } else if (g_unk00960560 != -1 && obj->character_context == g_unk00960560) {
-      vtx[0].col = 0xffffffff;
+      vtx->col = 0xffffffff;
       vtx[1].col = 0xff808080;
-      *(nuvec_s *)vtx[1].pos = *(nuvec_s *)((char *)obj + 0x94c);
-      FUN_005fead0((Unk5fead0Obj *)obj, (nuvec_s *)vtx[0].pos);
-      FUN_005ffa50((nuvec_s *)vtx[0].pos, (nuvec_s *)vtx[1].pos, 1.0f,
-                   g_unk00aca5b0, obj->context_timer, 0.2f, 3.5f, 1.0f);
+      *(nuvec_s *)vtx[1].pos = obj->external_force;
+      FUN_005fead0(obj, (nuvec_s *)vtx);
+      FUN_005ffa50((nuvec_s *)vtx, (nuvec_s *)&vtx[1], 1.0f, g_unk00aca5b0,
+                   obj->context_timer, 0.2f, 3.5f, 1.0f);
     }
   }
 }

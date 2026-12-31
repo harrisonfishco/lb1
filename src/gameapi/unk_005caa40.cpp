@@ -1,6 +1,7 @@
 // gameapi/unk_005caa40.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numath_types.h"
@@ -11,6 +12,7 @@
 #include "area_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gameobject_unk.h"
 #include "gizbuildit_unk.h"
 #include "gizmo_unk.h"
 // The rest of this TU is the Mac's GizBuildIt file (saga
@@ -90,13 +92,9 @@ struct Unk005cab70Table {
   char *entries;
   u16 count;
 };
-struct Unk005cab70Obj {
-  char pad0[0x47b8];
-  Unk005cab70Table *table;
-};
 
-char *FUN_005cab70(Unk005cab70Obj *obj, const char *name) {
-  Unk005cab70Table *t = obj->table;
+char *FUN_005cab70(WORLDINFO_s *obj, const char *name) {
+  Unk005cab70Table *t = (Unk005cab70Table *)obj->giz_buildit_sys;
   if (t != NULL) {
     char *p = t->entries;
     i32 i;
@@ -104,7 +102,7 @@ char *FUN_005cab70(Unk005cab70Obj *obj, const char *name) {
       if (!NuStrICmp(p, name)) {
         return p;
       }
-      t = obj->table;
+      t = (Unk005cab70Table *)obj->giz_buildit_sys;
       p += 0x80;
     }
   }
@@ -246,26 +244,17 @@ struct Unk5caf40Entry {
   char *p24;
 };
 
-struct Unk5caf40Obj {
-  char pad0[0x14];
-  Unk5caf40Entry **entries;
-  char pad18[0x70 - 0x18];
-  u8 count;
-  char pad71[2];
-  u8 index;
-};
-
 void SetHeadTarget(struct HeadObj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
                    f32 a6);
 
-void FUN_005caf40(Unk5caf40Obj *self, void *o) {
-  if (self->count != 0) {
-    i32 i = self->index;
-    if (i >= (i32)self->count)
-      i = self->count - 1;
+void FUN_005caf40(GIZBUILDIT_s *self, GameObject_s *o) {
+  if (self->anim_object_count != 0) {
+    i32 i = self->built_object_count;
+    if (i >= (i32)self->anim_object_count)
+      i = self->anim_object_count - 1;
     SetHeadTarget((struct HeadObj *)o,
-                  (nuvec_s *)(self->entries[i]->p24 + 0x30), 0, 2.0f, 1.0f,
-                  2.0f);
+                  (nuvec_s *)(((Unk5caf40Entry **)self->p14)[i]->p24 + 0x30), 0,
+                  2.0f, 1.0f, 2.0f);
   }
 }
 
@@ -355,8 +344,6 @@ void FUN_005caf90(GIZBUILDIT *buildit, BuildItPiece *piece) {
   }
 }
 
-#define BUILDIT_OF(o) ((GIZBUILDIT *)(o)->techno)
-
 void GizDrawBuildItPiece(GameObject_s *object, i32 draw_reflection) {
   GIZBUILDIT *buildit;
   BuildItPiece *piece;
@@ -371,16 +358,17 @@ void GizDrawBuildItPiece(GameObject_s *object, i32 draw_reflection) {
   NUQUAT to_rotation;
   NUQUAT rotation;
   nuvec_s to_position;
-  if (BUILDIT_OF(object) == NULL || BUILDIT_OF(object)->b72 == 0 ||
-      BUILDIT_OF(object)->build_state != 0 ||
-      BUILDIT_OF(object)->anim_object_count == 0) {
+  if (((GIZBUILDIT *)object->techno) == NULL ||
+      ((GIZBUILDIT *)object->techno)->b72 == 0 ||
+      ((GIZBUILDIT *)object->techno)->build_state != 0 ||
+      ((GIZBUILDIT *)object->techno)->anim_object_count == 0) {
     return;
   }
-  progress =
-      1.0f - BUILDIT_OF(object)->step_timer / BUILDIT_OF(object)->step_duration;
-  piece = ((BuildItPiece **)BUILDIT_OF(object)
-               ->p14)[BUILDIT_OF(object)->built_object_count];
-  buildit = BUILDIT_OF(object);
+  progress = 1.0f - ((GIZBUILDIT *)object->techno)->step_timer /
+                        ((GIZBUILDIT *)object->techno)->step_duration;
+  piece = ((BuildItPiece **)((GIZBUILDIT *)object->techno)
+               ->p14)[((GIZBUILDIT *)object->techno)->built_object_count];
+  buildit = ((GIZBUILDIT *)object->techno);
   data = piece->data;
   matrix = data->start_mtx;
   if (progress > 0.0f) {
@@ -405,17 +393,14 @@ void GizDrawBuildItPiece(GameObject_s *object, i32 draw_reflection) {
   }
   NuSpecialDrawAt((nuhspecial_s *)&piece->special, &matrix);
   if (draw_reflection != 0) {
-    if (MatrixReflection(&matrix, *(u8 *)((char *)object + 0x15c3),
-                         object->f1548, WORLD->current_level->reflect_y,
-                         &reflected) != 0) {
+    if (MatrixReflection(&matrix, object->reflection_enabled, object->f1548,
+                         WORLD->current_level->reflect_y, &reflected) != 0) {
       NuRndrStartReflectionRender(0);
       NuSpecialDrawAt((nuhspecial_s *)&piece->special, &reflected);
       NuRndrEndReflectionRender();
     }
   }
 }
-
-#define BUILDIT_DATA(o, i) (((BuildItPiece **)BUILDIT_OF(o)->p14)[i]->data)
 
 void GizGetBuildItPlayerPos(GameObject_s *player, nuvec_s *position,
                             nuvec_s *target) {
@@ -429,26 +414,29 @@ void GizGetBuildItPlayerPos(GameObject_s *player, nuvec_s *position,
   f32 dx;
   f32 dz;
   f32 inverse_distance;
-  if (BUILDIT_OF(player) == NULL || BUILDIT_OF(player)->parts == NULL ||
-      BUILDIT_OF(player)->anim_object_count == 0) {
+  if (((GIZBUILDIT *)player->techno) == NULL ||
+      ((GIZBUILDIT *)player->techno)->parts == NULL ||
+      ((GIZBUILDIT *)player->techno)->anim_object_count == 0) {
     return;
   }
-  count = BUILDIT_OF(player)->anim_object_count;
-  index = BUILDIT_OF(player)->built_object_count;
+  count = ((GIZBUILDIT *)player->techno)->anim_object_count;
+  index = ((GIZBUILDIT *)player->techno)->built_object_count;
   if (index >= count) {
     index = count - 1;
   }
   if (position != NULL) {
-    index = (index / BUILDIT_OF(player)->b74) * BUILDIT_OF(player)->b74;
+    index = (index / ((GIZBUILDIT *)player->techno)->b74) *
+            ((GIZBUILDIT *)player->techno)->b74;
     batch_count = 0;
     end = index;
-    while (batch_count < BUILDIT_OF(player)->b74 && end < count) {
+    while (batch_count < ((GIZBUILDIT *)player->techno)->b74 && end < count) {
       ++batch_count;
       ++end;
     }
     total = v000;
     for (; index < end; ++index) {
-      data = BUILDIT_DATA(player, index);
+      data =
+          ((BuildItPiece **)((GIZBUILDIT *)player->techno)->p14)[index]->data;
       NuVecAdd(&total, &total, (nuvec_s *)&data->start_mtx.m30);
     }
     if (batch_count > 1) {
@@ -456,13 +444,16 @@ void GizGetBuildItPlayerPos(GameObject_s *player, nuvec_s *position,
     } else {
       *position = total;
     }
-    position->x = (BUILDIT_OF(player)->start_position.x + position->x) * 0.5;
-    position->z = (BUILDIT_OF(player)->start_position.z + position->z) * 0.5;
-    batch_count = BUILDIT_OF(player)->built_object_count;
-    if (batch_count >= BUILDIT_OF(player)->anim_object_count) {
-      batch_count = BUILDIT_OF(player)->anim_object_count - 1;
+    position->x =
+        (((GIZBUILDIT *)player->techno)->start_position.x + position->x) * 0.5;
+    position->z =
+        (((GIZBUILDIT *)player->techno)->start_position.z + position->z) * 0.5;
+    batch_count = ((GIZBUILDIT *)player->techno)->built_object_count;
+    if (batch_count >= ((GIZBUILDIT *)player->techno)->anim_object_count) {
+      batch_count = ((GIZBUILDIT *)player->techno)->anim_object_count - 1;
     }
-    data = BUILDIT_DATA(player, batch_count);
+    data = ((BuildItPiece **)((GIZBUILDIT *)player->techno)->p14)[batch_count]
+               ->data;
     end_position = (nuvec_s *)&data->end_mtx.m30;
     dx = position->x - end_position->x;
     dz = position->z - end_position->z;
@@ -471,7 +462,7 @@ void GizGetBuildItPlayerPos(GameObject_s *player, nuvec_s *position,
     position->z += inverse_distance * dz * player->radius;
   }
   if (target != NULL) {
-    data = BUILDIT_DATA(player, index);
+    data = ((BuildItPiece **)((GIZBUILDIT *)player->techno)->p14)[index]->data;
     *target = *(nuvec_s *)&data->end_mtx.m30;
   }
 }
@@ -576,9 +567,8 @@ void GizBuildItPushAwayFromEnd(GameObject_s *player) {
     return;
   }
   player_position = player->collision_position;
-  buildit = ((GIZBUILDITSYS *)WORLD->giz_buildit_sys)->buildits;
-  for (i = 0; i < ((GIZBUILDITSYS *)WORLD->giz_buildit_sys)->count;
-       ++i, ++buildit) {
+  buildit = WORLD->giz_buildit_sys->buildits;
+  for (i = 0; i < WORLD->giz_buildit_sys->count; ++i, ++buildit) {
     centre = v000;
     if ((buildit->flags76 & 8) == 0 || !buildit->visible ||
         buildit->built_object_count <= 0) {
@@ -949,10 +939,6 @@ struct KPAddPart {
   u8 padd5b;
   u8 padd5c;
 };
-struct KPPart {
-  char pad0[0x100];
-  f32 time_remaining;
-};
 struct AddPartParams;
 extern AddPartParams Default_ADDPART;
 extern nuvec_s v000;
@@ -976,7 +962,7 @@ void GizBuildIt_KillParts(GIZBUILDIT *buildit) {
   }
   object = ((KPAnimSet *)buildit->parts)->objects;
   while (object != NULL) {
-    KPPart *part;
+    PART_s *part;
     numtx_s matrix;
     KPAddPart params = (*(KPAddPart *)&Default_ADDPART);
     KPAnimData *data = object->data;
@@ -993,7 +979,7 @@ void GizBuildIt_KillParts(GIZBUILDIT *buildit) {
     params.draw_fn = (void *)PartDraw_Flickerer;
     params.impact_fn = (void *)PartImpact_Brick;
     params.time_step = FRAMETIME;
-    part = (KPPart *)AddPart((AddPartParams *)&params);
+    part = AddPart((AddPartParams *)&params);
     if (part != NULL) {
       part->time_remaining = qrand() * 1.5259021893143654e-05 * 2.0 + 7.0;
     }
@@ -1126,9 +1112,9 @@ void GizBuildIts_StoreProgress(void *world, void *sys_ptr, void *progress_ptr) {
   }
 }
 
-u32 GizBuildIts_TotalScore(void *world) {
+u32 GizBuildIts_TotalScore(WORLDINFO_s *world) {
   u32 total = 0;
-  GIZBUILDITSYS *sys = ((WORLDINFO_s *)world)->giz_buildit_sys;
+  GIZBUILDITSYS *sys = world->giz_buildit_sys;
   if (sys != NULL) {
     GIZBUILDIT *buildit = sys->buildits;
     if (buildit != NULL) {
@@ -1378,7 +1364,6 @@ i32 GizBuildIts_Load(void *world_ptr, void *sys_ptr) {
   }
   return 1;
 }
-struct SetPosSpecial;
 void NuSpecialSetDrawPos(nuhspecial_s *special_, nuvec_s *position_);
 i32 GameAnimSet_JumpToStart(struct GAMEANIMSET_s *set);
 
@@ -1409,10 +1394,8 @@ void GizmoBuildit_Activate(GIZMO *gizmo, i32 active) {
       *(nuvec_s *)&data->draw_mtx.m30 = position;
     } else {
       NuSpecialSetDrawPos(
-          (nuhspecial_s *)((SetPosSpecial *)&(
-                               (BUILDITANIMOBJ **)buildit->p14)[i]
-                               ->special),
-          (nuvec_s *)&position.x);
+          (nuhspecial_s *)&((BUILDITANIMOBJ **)buildit->p14)[i]->special,
+          &position);
     }
     AddGameDebris(WORLD->debris_sys,
                   g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)],
@@ -1457,7 +1440,6 @@ struct BuildItAnimPiece {
   u8 pad20[4];                           // 0x20
   BuildItAnimData *data;                 // 0x24
 };
-#define BUILDIT_PIECES(b) ((BuildItAnimPiece **)(b)->p14)
 
 // Runs the finish hop, the building itself and the wobble of loose pieces.
 void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
@@ -1520,7 +1502,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
         progress = ratio;
       }
       for (i = 0; i < buildit->anim_object_count; ++i) {
-        BuildItAnimPiece *piece = BUILDIT_PIECES(buildit)[i];
+        BuildItAnimPiece *piece = ((BuildItAnimPiece **)buildit->p14)[i];
         BuildItAnimData *data = piece->data;
         if (buildit->p18 != NULL) {
           finish_position = *(nuvec_s *)&data->end_mtx.m30;
@@ -1542,7 +1524,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
           *(nuvec_s *)&data->draw_mtx.m30 = finish_position;
         } else {
           NuSpecialSetDrawPos((nuhspecial_s *)&piece->special,
-                              (nuvec_s *)&finish_position.x);
+                              &finish_position);
         }
       }
     } else if (buildit->build_state == 0) {
@@ -1559,16 +1541,18 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
             for (i = buildit->anim_object_count - 1;
                  i >= buildit->built_object_count; --i) {
               if (buildit->p18 != NULL) {
-                BuildItAnimData *data = BUILDIT_PIECES(buildit)[i]->data;
+                BuildItAnimData *data =
+                    ((BuildItAnimPiece **)buildit->p14)[i]->data;
                 *(nuvec_s *)&data->draw_mtx.m30 = buildit->start_position;
               } else if (i == buildit->built_object_count) {
                 if (i != shown_piece) {
-                  NuSpecialSetVisibility(&BUILDIT_PIECES(buildit)[i]->special,
-                                         1);
+                  NuSpecialSetVisibility(
+                      &((BuildItAnimPiece **)buildit->p14)[i]->special, 1);
                   shown_piece = i;
                 }
               } else {
-                NuSpecialSetVisibility(&BUILDIT_PIECES(buildit)[i]->special, 0);
+                NuSpecialSetVisibility(
+                    &((BuildItAnimPiece **)buildit->p14)[i]->special, 0);
               }
             }
             buildit->b72 = 1;
@@ -1579,7 +1563,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
         buildit->step_timer = timer;
         if (timer <= 0.0f) {
           BuildItAnimPiece *piece =
-              BUILDIT_PIECES(buildit)[buildit->built_object_count];
+              ((BuildItAnimPiece **)buildit->p14)[buildit->built_object_count];
           if (buildit->p18 != NULL) {
             BuildItAnimData *data = piece->data;
             data->draw_mtx = data->end_mtx;
@@ -1597,8 +1581,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
                 0);
             NuSpecialSetDrawPos(
                 (nuhspecial_s *)&piece->special,
-                (nuvec_s *)(&NuSpecialGetPos((nuhspecial_s *)&piece->special)
-                                 ->x));
+                NuSpecialGetPos((nuhspecial_s *)&piece->special));
           }
           ++buildit->built_object_count;
           if (buildit->built_object_count == buildit->anim_object_count) {
@@ -1607,7 +1590,8 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
             buildit->b72 = 0;
             buildit->build_state = 1;
             for (i = 0; i < buildit->anim_object_count; ++i) {
-              BuildItAnimData *data = BUILDIT_PIECES(buildit)[i]->data;
+              BuildItAnimData *data =
+                  ((BuildItAnimPiece **)buildit->p14)[i]->data;
               AddGameDebris(
                   world->debris_sys,
                   g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)],
@@ -1619,7 +1603,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
           }
         } else {
           BuildItAnimPiece *piece =
-              BUILDIT_PIECES(buildit)[buildit->built_object_count];
+              ((BuildItAnimPiece **)buildit->p14)[buildit->built_object_count];
           if (previous_timer == buildit->step_duration) {
             AddGameDebris(world->debris_sys,
                           g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)],
@@ -1634,7 +1618,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
         buildit->step_timer = timer;
         if (timer <= 0.0f) {
           BuildItAnimPiece *piece =
-              BUILDIT_PIECES(buildit)[buildit->built_object_count];
+              ((BuildItAnimPiece **)buildit->p14)[buildit->built_object_count];
           if (buildit->p18 != NULL) {
             BuildItAnimData *data = piece->data;
             data->draw_mtx = data->end_mtx;
@@ -1655,7 +1639,8 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
             buildit->step_timer = 0.0f;
             buildit->build_state = 1;
             for (i = 0; i < buildit->anim_object_count; ++i) {
-              BuildItAnimData *data = BUILDIT_PIECES(buildit)[i]->data;
+              BuildItAnimData *data =
+                  ((BuildItAnimPiece **)buildit->p14)[i]->data;
               AddGameDebris(
                   world->debris_sys,
                   g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)],
@@ -1675,7 +1660,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
             }
             if (buildit->build_state == 0 &&
                 ((*(u32 *)((u8 *)builder->p112c + 4) & g_unk0095f730) ||
-                 (*(u32 *)((u8 *)builder + 0x1f8) & 0x40000))) {
+                 (builder->flags1f8 & 0x40000))) {
               builder->flags130c =
                   ((~builder->flags130c ^ builder->flags130c) & 0x8000) ^
                   builder->flags130c;
@@ -1684,18 +1669,18 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
               }
             } else {
               ReleaseBuildIt(builder, buildit->build_state);
-              if ((BUILDIT_OF(builder)->flags76 & 0x80) &&
+              if ((((GIZBUILDIT *)builder->techno)->flags76 & 0x80) &&
                   (builder->p1144 == NULL ||
                    !(*((u8 *)builder->p1144 + 0x14) & 1))) {
-                BUILDIT_OF(builder)->b72 = 0;
-                --BUILDIT_OF(builder)->built_object_count;
+                ((GIZBUILDIT *)builder->techno)->b72 = 0;
+                --((GIZBUILDIT *)builder->techno)->built_object_count;
                 ObjHitObj(NULL, builder, 1, 0, 0, 1);
               }
             }
           }
         } else {
           BuildItAnimPiece *piece =
-              BUILDIT_PIECES(buildit)[buildit->built_object_count];
+              ((BuildItAnimPiece **)buildit->p14)[buildit->built_object_count];
           if (previous_timer == buildit->step_duration) {
             AddGameDebris(world->debris_sys,
                           g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)],
@@ -1709,7 +1694,8 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
         GizBuildIt_SetStepTime(buildit, NULL);
         if (buildit->p18 == NULL) {
           NuSpecialSetVisibility(
-              &BUILDIT_PIECES(buildit)[buildit->built_object_count]->special,
+              &((BuildItAnimPiece **)buildit->p14)[buildit->built_object_count]
+                   ->special,
               1);
         }
       }
@@ -1734,7 +1720,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
         if (buildit->p18 != NULL && i < buildit->built_object_count) {
           continue;
         }
-        piece = BUILDIT_PIECES(buildit)[i];
+        piece = ((BuildItAnimPiece **)buildit->p14)[i];
         data = piece->data;
         if (buildit->p18 != NULL) {
           matrix = data->start_mtx;
@@ -1832,17 +1818,15 @@ ADDGIZMOTYPE *GizBuildIts_RegisterGizmo(i32 type_id) {
 }
 
 extern i16 g_unk00961944; // build animation
-i32 NetCharMatches(struct NetCharView *p, i32 v);
+i32 NetCharMatches(GameObject_s *p, i32 v);
 i32 ObjLandReady(GameObject_s *obj);
 bool IsUnk0062bf50Clear(struct Unk0062bf50 *p, i32 item);
 GIZBUILDIT *FUN_005cac90(WORLDINFO_s *world, GameObject_s *player, i32 a);
-void FUN_0062c880(char *obj, int a, int b);
+void FUN_0062c880(GameObject_s *obj, int a, int b);
 struct GIZBUILDIT_s *FUN_0062c240(struct Unk0062c240Obj *o);
 
 struct ANIMPACKET_s;
 f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
-
-#define BI_OFS(T, p, o) (*(T *)((u8 *)(p) + (o)))
 
 void BuildIt_MoveCode(GameObject_s *player) {
   GIZBUILDIT *buildit;
@@ -1861,18 +1845,19 @@ void BuildIt_MoveCode(GameObject_s *player) {
     if (player->techno == NULL) {
       return;
     }
-    FUN_005caf40((Unk5caf40Obj *)player->techno, player);
+    FUN_005caf40((GIZBUILDIT_s *)player->techno, (GameObject_s *)player);
     if (player->p50->animations[player->context_animation] != NULL &&
-        AnimPlaying((ANIMPACKET_s *)((u8 *)player + 8),
+        AnimPlaying((ANIMPACKET_s *)&player->anim_time,
                     player->context_animation, 1, 0) == NULL) {
       return;
     }
     buildit = (GIZBUILDIT *)player->techno;
     if (buildit->build_state == 0 &&
-        (BI_OFS(u32, player->p112c, 4) & g_unk0095f730) &&
+        ((*(u32 *)((u8 *)(player->p112c) + (4))) & g_unk0095f730) &&
         (f64)player->context_timer < (f64)0.2f) {
       if (buildit->flags76 & 0x80) {
-        if (player->p1144 == NULL || !(BI_OFS(u8, player->p1144, 0x14) & 1)) {
+        if (player->p1144 == NULL ||
+            !((*(u8 *)((u8 *)(player->p1144) + (0x14))) & 1)) {
           player->character_context = -1;
           buildit->b72 = 0;
           ObjHitObj(NULL, player, 1, 0, 0, 1);
@@ -1888,41 +1873,39 @@ void BuildIt_MoveCode(GameObject_s *player) {
     }
     if (player->character_context != -1) {
       ((GIZBUILDIT *)player->techno)->b72 = 1;
-      BI_OFS(u16, player->techno, 0x7e) |= 4;
+      (*(u16 *)((u8 *)(player->techno) + (0x7e))) |= 4;
     }
     return;
   }
   if (g_unk00961944 == -1 || player->p50->animations[g_unk00961944] == NULL) {
     return;
   }
-  if (AnimPlaying((ANIMPACKET_s *)((u8 *)player + 8), g_unk00961944, 1, 1) !=
+  if (AnimPlaying((ANIMPACKET_s *)&player->anim_time, g_unk00961944, 1, 1) !=
       NULL) {
     return;
   }
   if (player->ground_flags == 0) {
     return;
   }
-  if (ObjLandReady(player) == 0 &&
-      NetCharMatches((struct NetCharView *)player, g_unk009604c8) == 0) {
+  if (ObjLandReady(player) == 0 && NetCharMatches(player, g_unk009604c8) == 0) {
     return;
   }
   if (((i32 (*)(void *, i32))IsUnk0062bf50Clear)(player, 0x1c)) {
     target = FUN_005cac90(WORLD, player, 1);
     if (target != NULL && !(target->flags76 & 0x40)) {
-      FUN_0062c880((char *)player, (i32)target, 0x1c);
+      FUN_0062c880(player, (i32)target, 0x1c);
     }
   }
   buildit = NULL;
-  if (BI_OFS(void *, player, 0xb64) != NULL &&
-      BI_OFS(u8, player, 0xb82) == 0x1c) {
-    buildit = (GIZBUILDIT *)FUN_0062c240((struct Unk0062c240Obj *)player);
+  if (player->glow_object != NULL && player->glow_kind == 0x1c) {
+    buildit = FUN_0062c240((struct Unk0062c240Obj *)player);
   }
-  if (NetCharMatches((struct NetCharView *)player, g_unk009604c8) != 0) {
+  if (NetCharMatches(player, g_unk009604c8) != 0) {
     timer = (f64)player->context_timer - FRAMETIME;
     player->context_timer = timer;
     if (timer <= 0.0f) {
       player->character_context = -1;
-      BI_OFS(void *, player, 0x9c4) = NULL;
+      player->p9c4 = NULL;
     }
   }
   if (buildit == NULL || buildit->anim_object_count == 0 ||
@@ -1932,11 +1915,11 @@ void BuildIt_MoveCode(GameObject_s *player) {
   if (player->ground_flags != 0 && (buildit->flags76 & 4)) {
     GizBuildItPushAwayFromStart(player, buildit);
   }
-  FUN_005caf40((Unk5caf40Obj *)buildit, player);
-  BI_OFS(u16, buildit, 0x7e) |= 4;
-  if ((BI_OFS(u32, player->p112c, 8) & g_unk0095f730) ||
-      (NetCharMatches((struct NetCharView *)player, g_unk009604c8) != 0 &&
-       (BI_OFS(u32, player->p112c, 4) & g_unk0095f730))) {
+  FUN_005caf40(buildit, (GameObject_s *)player);
+  (*(u16 *)((u8 *)(buildit) + (0x7e))) |= 4;
+  if (((*(u32 *)((u8 *)(player->p112c) + (8))) & g_unk0095f730) ||
+      (NetCharMatches(player, g_unk009604c8) != 0 &&
+       ((*(u32 *)((u8 *)(player->p112c) + (4))) & g_unk0095f730))) {
     if (GizBuildIt_CanStartBuildingFn != NULL &&
         GizBuildIt_CanStartBuildingFn(buildit, player) == 0) {
       return;

@@ -1,6 +1,7 @@
 // gameapi/unk_00642380.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -46,8 +47,6 @@ void NewBuzzFrames(nupad_s *pad, i32 frames, i32 flags);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void PlayGruntSfx(GameObject_s *object);
 
-#define SUPERCARRY_OBJ(o) ((SUPERCARRYOBJ_s *)(o)->techno)
-
 void edppClearPage(i8);
 
 void edppStopPage(i8);
@@ -73,10 +72,6 @@ extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page);
 extern void DebrisStatusAlwaysOn(i32 *handle);
 extern void DebrisStatusAlwaysOff(i32 *handle);
 struct WORLDINFO_s *WorldInfo_CurrentlyActive(void);
-struct UnkWorldPage {
-  char pad0[0x2adc];
-  u8 page; // 0x2adc
-};
 
 struct UnkWorldPage2 {
   char pad0[0x2adc];
@@ -126,7 +121,7 @@ void FUN_00642510(UnkWorldPage2 *w) {
 
 void Particles_SetDebrisAlwaysOn(char *name, i32 on) {
   i32 handle = LookupDebrisEffectPageOnly(
-      name, ((UnkWorldPage *)WorldInfo_CurrentlyActive())->page);
+      name, *(u8 *)&WorldInfo_CurrentlyActive()->page_pp);
   if (handle != -1) {
     if (on != 0)
       DebrisStatusAlwaysOn(&handle);
@@ -135,37 +130,20 @@ void Particles_SetDebrisAlwaysOn(char *name, i32 on) {
   }
 }
 
-struct Unk6425e0Fx {
-  char pad0[8];
-  i32 (*effects)[5];
-};
-struct Unk6425e0P138 {
-  char pad0[8];
-  i32 *effects;
-};
-struct Unk6425e0Obj {
-  char pad0[0x12c];
-  struct {
-    char pad0[0x64];
-    u32 flags;
-  } *p12c;
-  char pad1[8];
-  Unk6425e0P138 *p138;
-};
 void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
                                        f32 time, i16 z_rotation, i16 y_rotation,
                                        NUMTX *particle_orientation);
 
-void FUN_006425e0(Unk6425e0Obj *o, i32 i) {
-  if (o->p12c->flags & 0x4000) {
+void FUN_006425e0(WORLDINFO_s *o, i32 i) {
+  if (*(u32 *)((char *)o->current_level + 0x64) & 0x4000) {
     f32 t[3];
-    ((u32 *)t)[0] = ((u32 *)&GameCam->position)[0];
-    ((u32 *)t)[1] = ((u32 *)&GameCam->position)[1];
-    ((u32 *)t)[2] = ((u32 *)&GameCam->position)[2];
+    ((u32 *)t)[0] = *(u32 *)&GameCam->position.x;
+    ((u32 *)t)[1] = *(u32 *)&GameCam->position.y;
+    ((u32 *)t)[2] = *(u32 *)&GameCam->position.z;
     t[0] = GameCam->dir.x * 2.0 + t[0];
     t[1] = GameCam->dir.y * 2.0 + t[1];
     t[2] = GameCam->dir.z * 2.0 + t[2];
-    AddVariableShotDebrisEffectTimed1(o->p138->effects[i * 5], (nuvec_s *)t,
-                                      0x3c, FRAMETIME, 0, 0, 0);
+    AddVariableShotDebrisEffectTimed1(o->debris_sys->entries[i].effect,
+                                      (nuvec_s *)t, 0x3c, FRAMETIME, 0, 0, 0);
   }
 }

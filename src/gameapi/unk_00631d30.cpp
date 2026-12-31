@@ -63,7 +63,7 @@ i32 BoundingBoxToLine(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix,
 
 // from saga-pc legoapi/shovesys.cpp
 void ShoveSystemCheckGameObject(GameObject_s *game_object) {
-  GameObject_s *object = (GameObject_s *)game_object;
+  GameObject_s *object = game_object;
   f32 best_penetration = 0.0f;
   SHOVE_OBJECT *shove;
   i32 i;

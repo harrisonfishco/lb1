@@ -1,7 +1,9 @@
 // gameapi/, file unknown: backdrop keyword parsers (0x00657f60..0x006581e0),
 // reached through the Backdrop_ keyword table.
 
+#include "../batman/nufpjmp_unk.h"
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nulist.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -59,10 +61,6 @@ struct BDWORLD_s {
   u8 pad144[0x52f4 - 0x144];
   BDSYS_s *backdrop_sys; // 0x52f4
 };
-typedef struct nufpcomjmp_s {
-  char *name;
-  void (*fn)(NUFPAR *parser);
-} nufpcomjmp_s;
 void Backdrop_piece(NUFPAR *parser);
 void Backdrop_velx(NUFPAR *parser);
 void Backdrop_vely(NUFPAR *parser);
@@ -297,25 +295,23 @@ void BackdropSys_Configure(BDWORLD_s *world, char *config) {
   g_unk00ad1c04 = 0;
 }
 
-struct NULISTLNK;
-struct NULISTHDR;
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 extern "C" void *memset(void *dest, int c, unsigned int n);
 #pragma intrinsic(memset)
 
-void Backdrop_initLists(u8 *obj) {
+void Backdrop_initLists(nulistlnk_s *obj) {
   if (obj != 0) {
-    NULISTHDR *list = (NULISTHDR *)(obj + 0x3160);
+    NULISTHDR *list = (NULISTHDR *)((u8 *)obj + 0x3160);
     memset(list, 0, 8);
-    u8 *p = obj;
+    nulistlnk_s *p = obj;
     i32 i = 0x20;
     do {
-      NuListAppend(list, (NULISTLNK *)p);
-      p += 0x50;
+      NuListAppend(list, p);
+      p += 10;
       i--;
     } while (i != 0);
     i += 8;
-    i32 *q = (i32 *)(obj + 0xeb0);
+    i32 *q = (i32 *)((u8 *)obj + 0xeb0);
     do {
       memset(q, 0, 8);
       q = (i32 *)((u8 *)q + 0x4ec);
@@ -454,7 +450,7 @@ static BDNODE_s *FUN_006584f0(BACKDROP_s *bd, BDSYS_s *sys) {
       t.y = bd->posy;
       t.z = pos.z;
     }
-    NuMtxSetTranslation((numtx_s *)&node->m, &t);
+    NuMtxSetTranslation((numtx_s *)node->m, &t);
     node->backdrop = bd;
     node->piece = next;
   }
@@ -582,10 +578,10 @@ void FUN_00658990(BDSYS_s *sys) {
   }
 }
 
-void Unk00658dc0(u8 *obj) {
+void Unk00658dc0(nulistlnk_s *obj) {
   if (obj) {
-    for (i32 i = 0; i < *(i32 *)(obj + 0x3168); i++) {
-      NULISTHDR *list = (NULISTHDR *)(obj + 0xeb0 + i * 0x4ec);
+    for (i32 i = 0; i < *(i32 *)((u8 *)obj + 0x3168); i++) {
+      NULISTHDR *list = (NULISTHDR *)((u8 *)obj + 0xeb0 + i * 0x4ec);
       for (NULISTLNK *n = NuListGetHead(list); n; n = NuListGetNext(list, n)) {
         NuSpecialDrawAt((nuhspecial_s *)(*(void **)((u8 *)n + 8)),
                         (numtx_s *)((u8 *)n + 0x10));

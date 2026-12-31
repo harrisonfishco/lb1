@@ -55,8 +55,7 @@ void SelectOpponent(GameObject_s *obj, f32 range, f32 extra_radius, i32 mode,
                     i32 gizmo_first, CONTEXTOPPONENT *ctx, u32 flags) {
   memset(ctx, 0, sizeof(*ctx));
   if (gizmo_first == 0)
-    ctx->object = (GameObject_s *)ObjOpponent((GameObject_s *)obj, range,
-                                              extra_radius, 1, mode, 1);
+    ctx->object = ObjOpponent(obj, range, extra_radius, 1, mode, 1);
   if (ctx->object != NULL)
     return;
   if ((flags & 2) && ((obj->b1fc & 0x80) || gizmo_first != 0))
@@ -64,8 +63,7 @@ void SelectOpponent(GameObject_s *obj, f32 range, f32 extra_radius, i32 mode,
                                       mode == 2 ? 3 : 4, 0, 0, 0, 0, 1, 0);
   if ((flags & 1) && ctx->blowup == NULL && gizmo_first == 0 &&
       !(mode == 2 && (obj->p54->game_character->flags148 & 0x200)))
-    ctx->object = (GameObject_s *)ObjOpponent((GameObject_s *)obj, range,
-                                              extra_radius, 1, mode, 2);
+    ctx->object = ObjOpponent(obj, range, extra_radius, 1, mode, 2);
 }
 
 extern i32 g_unk00962144;
@@ -160,89 +158,17 @@ static __forceinline void FastWeaponInSfx(GameObject_s *object) {
 extern i32 g_unk00960480;
 extern u32 g_unk0095f72c;
 
-struct Unk0063a2f0Def {
-  char pad0[0x13c];
-  u32 flags;
-};
-struct Unk0063a2f0Inner {
-  char pad0[0x24];
-  Unk0063a2f0Def *def;
-};
-struct Unk0063a2f0Obj {
-  char pad0[0x54];
-  Unk0063a2f0Inner *inner;
-  char pad58[0x9db - 0x58];
-  i8 b9db;
-  char pad9dc[3];
-  u8 b9df;
-};
 extern i32 g_unk009604a8;
 
 u32 ObjBlocking(GameObject_s *object);
-struct Unk0063a2a0Obj {
-  char pad0[0x80];
-  nuvec_s v80;
-  char pad8c[0x9a8 - 0x8c];
-  void *p9a8;
-};
-
-struct Unk63a200Fl {
-  char pad0[0xc];
-  i32 *flags;
-};
-struct Unk63a200Obj {
-  char pad0[0x50];
-  Unk63a200Fl *p50;
-  char pad54[0x9d0 - 0x54];
-  i16 s9d0;
-  char pad9d2[0x12fc - 0x9d2];
-  i16 s12fc;
-};
 
 extern i32 (*Fighting_WeaponInActionFn)(GameObject_s *);
 
-struct Unk0063a360Obj {
-  char pad0[0x50];
-  void *model;           // 0x50
-  Unk0063a2f0Inner *p54; // 0x54
-  char pad58[2];
-  u16 facing; // 0x5a
-  char pad5c[0x80 - 0x5c];
-  nuvec_s v80; // 0x80
-  char pad8c[0xac - 0x8c];
-  f32 radius; // 0xac
-  char padb0[0x1dc - 0xb0];
-  f32 bounds_radius; // 0x1dc
-  char pad1e0[0x9a8 - 0x1e0];
-  Unk0063a360Obj *force_target; // 0x9a8
-  char *blowup;                 // 0x9ac
-  char pad9b0[0x9d0 - 0x9b0];
-  i16 s9d0; // 0x9d0
-  char pad9d2[0x9db - 0x9d2];
-  i8 b9db; // 0x9db
-  char pad9dc[3];
-  u8 b9df; // 0x9df
-  char pad9e0[0x1440 - 0x9e0];
-  f32 velocity_x; // 0x1440
-  f32 f1444;
-  f32 velocity_z; // 0x1448
-};
 extern i32 g_unk0096049c;
 extern "C" f32 NuFsqrt(f32 f);
 
-struct Unk0063a5a0View {
-  char pad0[0x80];
-  nuvec_s v80;
-  char pad8c[0x9a8 - 0x8c];
-  void *p9a8;
-  char pad9ac[0x9e4 - 0x9ac];
-  u32 f9e4;
-  char pad9e8[0x131e - 0x9e8];
-  u8 b131e;
-  u8 b131f;
-};
 i32 Player_HasDoubleWeaponDamage(GameObject_s *object);
-void FUN_005a0300(i32 sfx_id, char *obj, nuvec_s *position, i32 unused);
+void FUN_005a0300(i32 sfx_id, GameObject_s *obj, nuvec_s *position, i32 unused);
 extern i32 (*g_unk00ace090)(char *);
 
 i32 CollectMatching(Unk5e7600Obj *obj, Unk5e7600Ent *ents, i32 n, u32 mask,
@@ -367,12 +293,12 @@ void SlowWeaponOut(GameObject_s *object) {
       action = Fighting_WeaponOutActionFn(object);
       if (action != -1 && object->p50->animations[action] != NULL) {
         end = NuAnimEndFrame(object->p50->animations[action]);
-        start = AnimListFrame((CHARACTERMODEL_s *)object->p50, action, 0);
+        start = AnimListFrame(object->p50, action, 0);
         if (start < 1.0f) {
           start = 1.0f;
         }
         if (start >= 1.0f && start < end) {
-          finish = AnimListFrame((CHARACTERMODEL_s *)object->p50, action, 1);
+          finish = AnimListFrame(object->p50, action, 1);
           if (finish > end) {
             finish = end;
           }
@@ -407,15 +333,14 @@ void WeaponOutCode(GameObject_s *object) {
     object->character_context = -1;
     return;
   }
-  if ((((u8 *)object)[0x39] &&
-       *(i16 *)((u8 *)object + 0x3c) != object->context_animation) ||
-      (!((u8 *)object)[0x39] &&
-       *(i16 *)((u8 *)object + 0x3e) != object->context_animation)) {
+  if ((object->anim_blending &&
+       object->blend_target_animation != object->context_animation) ||
+      (!object->anim_blending &&
+       object->animation_index != object->context_animation)) {
     object->weapon_scale = 0.0f;
     return;
   }
-  start = AnimListFrame((CHARACTERMODEL_s *)object->p50,
-                        object->context_animation, 0);
+  start = AnimListFrame(object->p50, object->context_animation, 0);
   object->context_timer -= FRAMETIME;
   if (object->context_timer <= 0.0f) {
     object->character_context = -1;
@@ -427,14 +352,13 @@ void WeaponOutCode(GameObject_s *object) {
         object->requested_anim != object->context_animation) {
       return;
     }
-    time = ((u8 *)object)[0x39] ? (f32 *)((u8 *)object + 0x1c)
-                                : (f32 *)((u8 *)object + 8);
+    time =
+        object->anim_blending ? &object->blend_target_time : &object->anim_time;
     if (!(*time >= start)) {
       return;
     }
   }
-  end = AnimListFrame((CHARACTERMODEL_s *)object->p50,
-                      object->context_animation, 1);
+  end = AnimListFrame(object->p50, object->context_animation, 1);
   object->weapon_scale_state = 1;
   object->weapon_scale_rate =
       1.0f / AnimDuration(object->character_id, object->context_animation,
@@ -442,7 +366,7 @@ void WeaponOutCode(GameObject_s *object) {
   if ((object->p54->model_flags & 8) != 0) {
     if (object->b24c != -1 || WeaponInOut_NoAIJediSfx == 0) {
       GameAudio_PlaySfx(0x53, &object->collision_position,
-                        GameAudio_GetPlrSfxBits(object), 1);
+                        GameAudio_GetPlrSfxBits((GameObject_s *)object), 1);
     }
   } else {
     GameAudio_PlaySfx(0x5b, &object->collision_position, 0, 1);
@@ -499,12 +423,12 @@ void SlowWeaponIn(GameObject_s *object) {
       }
       if (object->p50->animations[action] != NULL) {
         end = NuAnimEndFrame(object->p50->animations[action]);
-        start = AnimListFrame((CHARACTERMODEL_s *)object->p50, action, 0);
+        start = AnimListFrame(object->p50, action, 0);
         if (start < 1.0f) {
           start = 1.0f;
         }
         if (start >= 1.0f && start < end) {
-          finish = AnimListFrame((CHARACTERMODEL_s *)object->p50, action, 1);
+          finish = AnimListFrame(object->p50, action, 1);
           if (finish > end) {
             finish = end;
           }
@@ -539,15 +463,14 @@ void WeaponInCode(GameObject_s *object) {
     object->character_context = -1;
     return;
   }
-  if ((((u8 *)object)[0x39] &&
-       *(i16 *)((u8 *)object + 0x3c) != object->context_animation) ||
-      (!((u8 *)object)[0x39] &&
-       *(i16 *)((u8 *)object + 0x3e) != object->context_animation)) {
+  if ((object->anim_blending &&
+       object->blend_target_animation != object->context_animation) ||
+      (!object->anim_blending &&
+       object->animation_index != object->context_animation)) {
     object->weapon_scale = 1.0f;
     return;
   }
-  start = AnimListFrame((CHARACTERMODEL_s *)object->p50,
-                        object->context_animation, 0);
+  start = AnimListFrame(object->p50, object->context_animation, 0);
   left = object->context_timer - FRAMETIME;
   object->context_timer = left;
   if (left <= 0.0f) {
@@ -560,14 +483,13 @@ void WeaponInCode(GameObject_s *object) {
         object->requested_anim != object->context_animation) {
       return;
     }
-    time = ((u8 *)object)[0x39] ? (f32 *)((u8 *)object + 0x1c)
-                                : (f32 *)((u8 *)object + 8);
+    time =
+        object->anim_blending ? &object->blend_target_time : &object->anim_time;
     if (!(*time >= start)) {
       return;
     }
   }
-  f32 end = AnimListFrame((CHARACTERMODEL_s *)object->p50,
-                          object->context_animation, 1);
+  f32 end = AnimListFrame(object->p50, object->context_animation, 1);
   object->weapon_scale_state = 2;
   object->weapon_scale_rate =
       1.0f / AnimDuration(object->character_id, object->context_animation,
@@ -575,7 +497,7 @@ void WeaponInCode(GameObject_s *object) {
   if ((object->p54->model_flags & 8) != 0) {
     if (object->b24c != -1 || WeaponInOut_NoAIJediSfx == 0) {
       GameAudio_PlaySfx(0x52, &object->collision_position,
-                        GameAudio_GetPlrSfxBits(object), 1);
+                        GameAudio_GetPlrSfxBits((GameObject_s *)object), 1);
     }
   } else {
     GameAudio_PlaySfx(0x5a, &object->collision_position, 0, 1);
@@ -602,7 +524,7 @@ void FUN_0063a020(GameObject_s *object) {
       (context == LEGOCONTEXT_WEAPONOUT || context == LEGOCONTEXT_WEAPONIN)) {
     return;
   }
-  i32 anim = CurrentAnim((ANIMPACKET_s *)((u8 *)object + 8));
+  i32 anim = CurrentAnim((ANIMPACKET_s *)&object->anim_time);
   if (anim == -1) {
     return;
   }
@@ -614,8 +536,8 @@ void FUN_0063a020(GameObject_s *object) {
     if (!(object->weapon_scale > 0.0f)) {
       return;
     }
-    if (*((u8 *)object + 0x38) & 4) {
-      if (*((u8 *)object + 0x39) != 0) {
+    if (object->anim_flags & 4) {
+      if (object->anim_blending != 0) {
         FastWeaponIn(object, 0);
         return;
       }
@@ -627,8 +549,8 @@ void FUN_0063a020(GameObject_s *object) {
     if (!(object->weapon_scale < 1.0f)) {
       return;
     }
-    if (*((u8 *)object + 0x38) & 4) {
-      if (*((u8 *)object + 0x39) != 0) {
+    if (object->anim_flags & 4) {
+      if (object->anim_blending != 0) {
         FastWeaponOut(object, 0);
         return;
       }
@@ -663,13 +585,13 @@ void FUN_0063a110(GameObject_s *o) {
   }
 }
 
-i32 NewBlockAction(Unk63a200Obj *obj) {
+i32 NewBlockAction(GameObject_s *obj) {
   i32 list[3];
   i32 n = 0;
   i32 i;
   for (i = 0; n < 3 && i < apicharsys->model_id_capacity; i++) {
     if ((((Unk63a200Ent *)g_unk00942cb0)[i].flags & 8) &&
-        obj->p50->flags[i] != 0) {
+        ((i32 *)obj->p50->animations)[i] != 0) {
       list[n] = i;
       n++;
     }
@@ -685,75 +607,78 @@ i32 NewBlockAction(Unk63a200Obj *obj) {
     v = list[0];
   }
   obj->s12fc = (i16)v;
-  obj->s9d0 = (i16)v;
+  obj->context_animation = (i16)v;
   return 1;
 }
 
-void FUN_0063a2a0(Unk0063a2a0Obj *obj) {
-  if (obj->p9a8 != NULL && ObjBlocking((GameObject_s *)obj->p9a8) != 0) {
-    GameAudio_PlaySfx(0x54, &obj->v80, GameAudio_GetPlrSfxBits(obj->p9a8), 0);
+void FUN_0063a2a0(GameObject_s *obj) {
+  if (obj->force_target != NULL && ObjBlocking(obj->force_target) != 0) {
+    GameAudio_PlaySfx(0x54, &obj->collision_position,
+                      GameAudio_GetPlrSfxBits(obj->force_target), 0);
   }
 }
 
-i32 FUN_0063a2f0(Unk0063a2f0Obj *obj) {
-  i32 id = obj->b9db;
-  if ((((Unk0063a2f0Slot *)CInfo)[id].flags & 0x10000) != 0) {
+i32 FUN_0063a2f0(GameObject_s *obj) {
+  i32 id = obj->character_context;
+  if ((CInfo[id].flags & 0x10000) != 0) {
     return 1;
   }
-  if (g_unk0096049c != -1 && id == g_unk0096049c && obj->b9df == 3) {
+  if (g_unk0096049c != -1 && id == g_unk0096049c &&
+      obj->action_movement_state == 3) {
     return 1;
   }
-  if ((obj->inner->def->flags & 0x8000) && g_unk009604a8 != 0 &&
+  if ((obj->p54->game_character->flags13c & 0x8000) && g_unk009604a8 != 0 &&
       id == g_unk009604a8) {
     return 1;
   }
   return 0;
 }
 
-i32 StepBackFromTarget(Unk0063a360Obj *object) {
+i32 StepBackFromTarget(GameObject_s *object) {
   nuvec_s *target_position;
-  char *blowup = object->blowup;
+  GIZMOBLOWUP_s *blowup = object->blowup_target;
   f32 inner_distance;
   f32 outer_distance;
   f32 speed;
   f32 distance_squared;
   f32 blend;
   if (blowup != 0) {
-    target_position = (nuvec_s *)(blowup + 0x58);
-    if (g_unk009604a8 != -1 && object->b9db == g_unk009604a8) {
-      inner_distance = object->radius * 1.75 + *(f32 *)(blowup + 0xb4);
-      outer_distance = object->radius * 2.25 + *(f32 *)(blowup + 0xb4);
-    } else if (g_unk0096049c != -1 && object->b9db == g_unk0096049c &&
-               object->b9df == 3) {
-      inner_distance = object->radius * 0.75 + *(f32 *)(blowup + 0xb4);
-      outer_distance = object->radius * 2.25 + *(f32 *)(blowup + 0xb4);
+    target_position = &blowup->mid_position;
+    if (g_unk009604a8 != -1 && object->character_context == g_unk009604a8) {
+      inner_distance = object->collision_radius * 1.75 + blowup->fb4;
+      outer_distance = object->collision_radius * 2.25 + blowup->fb4;
+    } else if (g_unk0096049c != -1 &&
+               object->character_context == g_unk0096049c &&
+               object->action_movement_state == 3) {
+      inner_distance = object->collision_radius * 0.75 + blowup->fb4;
+      outer_distance = object->collision_radius * 2.25 + blowup->fb4;
     } else {
-      inner_distance = object->radius * 0.75 + *(f32 *)(blowup + 0xb4);
-      outer_distance = object->radius * 1.25 + *(f32 *)(blowup + 0xb4);
+      inner_distance = object->collision_radius * 0.75 + blowup->fb4;
+      outer_distance = object->collision_radius * 1.25 + blowup->fb4;
     }
   } else {
-    if ((object->p54->def->flags & 0x8000) == 0 || object->force_target == 0) {
+    if ((object->p54->game_character->flags13c & 0x8000) == 0 ||
+        object->force_target == 0) {
       return 0;
     }
-    if ((g_unk009604a8 == -1 || object->b9db != g_unk009604a8) &&
-        (g_unk0096049c == -1 || object->b9db != g_unk0096049c ||
-         object->b9df != 3)) {
+    if ((g_unk009604a8 == -1 || object->character_context != g_unk009604a8) &&
+        (g_unk0096049c == -1 || object->character_context != g_unk0096049c ||
+         object->action_movement_state != 3)) {
       return 0;
     }
-    target_position = &object->force_target->v80;
-    inner_distance =
-        object->bounds_radius * 1.75 + object->force_target->bounds_radius;
-    outer_distance =
-        object->bounds_radius * 2.25 + object->force_target->bounds_radius;
+    target_position = &object->force_target->collision_position;
+    inner_distance = object->radius * 1.75 + object->force_target->radius;
+    outer_distance = object->radius * 2.25 + object->force_target->radius;
   }
   if (target_position == 0) {
     return 0;
   }
-  speed = AnimSpeedZ((CHARACTERMODEL_s *)object->model, object->s9d0);
+  speed = AnimSpeedZ(object->p50, object->context_animation);
   if (speed == 0.0f) {
     return 0;
   }
-  distance_squared = NuVecXZDistSqr(&object->v80, target_position, 0);
+  distance_squared =
+      NuVecXZDistSqr(&object->collision_position, target_position, 0);
   if (distance_squared >= outer_distance * outer_distance) {
     return 0;
   }
@@ -764,49 +689,51 @@ i32 StepBackFromTarget(Unk0063a360Obj *object) {
                        (outer_distance - inner_distance);
   }
   speed = (-speed - speed) * blend + speed;
-  object->velocity_x = NuSinApprox(object->facing) * speed;
-  object->velocity_z = speed * NuCosApprox(object->facing);
+  object->target_velocity.x =
+      NuSinApprox(object->movement_facing_angle) * speed;
+  object->target_velocity.z =
+      speed * NuCosApprox(object->movement_facing_angle);
   return 1;
 }
 
-void FUN_0063a5a0(Unk0063a5a0View *o, u8 v) {
-  o->f9e4 |= 0x40;
-  o->b131e |= 5;
-  o->b131f = v;
-  if (*((u8 *)o + 0x1fc) & 0x80) {
-    if (Player_HasDoubleWeaponDamage((GameObject_s *)o) != 0) {
-      o->b131f += o->b131f;
+void FUN_0063a5a0(GameObject_s *o, u8 v) {
+  o->context_variant_flags |= 0x40;
+  o->sabre_flags |= 5;
+  o->sabre_damage = v;
+  if (o->b1fc & 0x80) {
+    if (Player_HasDoubleWeaponDamage(o) != 0) {
+      o->sabre_damage += o->sabre_damage;
     }
   }
-  if (o->p9a8 != NULL && ObjBlocking((GameObject_s *)o->p9a8) != 0) {
-    GameAudio_PlaySfx(0x54, &o->v80, GameAudio_GetPlrSfxBits(o->p9a8), 0);
+  if (o->force_target != NULL && ObjBlocking(o->force_target) != 0) {
+    GameAudio_PlaySfx(0x54, &o->collision_position,
+                      GameAudio_GetPlrSfxBits(o->force_target), 0);
   }
 }
 
-void FUN_0063a620(char *obj) {
+void FUN_0063a620(GameObject_s *obj) {
   if (g_unk00ace090 != NULL) {
-    if (g_unk00ace090(obj) == 2) {
-      *(f32 *)(obj + 0x1270) = 0.0f;
-      *(u8 *)(obj + 0x9db) = 0xff;
-    } else if (g_unk00960480 != -1 &&
-               NewBlockAction((Unk63a200Obj *)obj) != 0) {
+    if (g_unk00ace090((char *)obj) == 2) {
+      obj->f1270 = 0.0f;
+      *(u8 *)&obj->character_context = 0xff;
+    } else if (g_unk00960480 != -1 && NewBlockAction(obj) != 0) {
       u8 c = (u8)g_unk00960480;
-      *(f32 *)(obj + 0x98c) = 0.3f;
-      *(u8 *)(obj + 0x9db) = c;
+      obj->context_timer = 0.3f;
+      obj->character_context = c;
       FUN_005a0300(0, obj, NULL, 1);
     } else {
-      *(u8 *)(obj + 0x9db) = 0xff;
+      *(u8 *)&obj->character_context = 0xff;
     }
   }
 }
 
 void FUN_0063a690(GameObject_s *obj_) {
-  char *obj = (char *)obj_;
-  if (g_unk00960480 != -1 && *(i8 *)(obj + 0x9db) == g_unk00960480) {
-    if (*(f32 *)(obj + 0x98c) > 0.0f) {
-      *(f32 *)(obj + 0x98c) = *(f32 *)(obj + 0x98c) - FRAMETIME;
-    } else if ((*(u32 *)(*(char **)(obj + 0x112c) + 4) & g_unk0095f72c) == 0) {
-      *(i8 *)(obj + 0x9db) = -1;
+  GameObject_s *obj = obj_;
+  if (g_unk00960480 != -1 && obj->character_context == g_unk00960480) {
+    if (obj->context_timer > 0.0f) {
+      obj->context_timer = obj->context_timer - FRAMETIME;
+    } else if ((obj->p112c->buttons_held & g_unk0095f72c) == 0) {
+      obj->character_context = -1;
     }
   }
 }
@@ -839,7 +766,7 @@ nuvec_s *FUN_0063a750(GameObject_s *attacker, GameObject_s *target, f32 unused,
         !(attacker->collision_max.y < target->collision_min.y) &&
         !(attacker->collision_min.y > target->collision_max.y)) {
       if (g_unk00960480 != -1 && target->character_context == g_unk00960480) {
-        NewBlockAction((Unk63a200Obj *)target);
+        NewBlockAction(target);
         hit_position = &target->collision_position;
         if (g_unk00ace0a8 != NULL) {
           g_unk00ace0a8(attacker, target);
@@ -851,8 +778,7 @@ nuvec_s *FUN_0063a750(GameObject_s *attacker, GameObject_s *target, f32 unused,
                   (g_unk0096049c != -1 &&
                    target->character_context == g_unk0096049c &&
                    attacker->action_movement_state == 3))) {
-      } else if (ObjOpponentStillThere((GameObject_s *)attacker,
-                                       (GameObject_s *)target, gap)) {
+      } else if (ObjOpponentStillThere(attacker, target, gap)) {
         i32 damage = 1;
         if (g_unk00ace0a0 != NULL) {
           damage = g_unk00ace0a0(attacker, target);
@@ -867,23 +793,20 @@ nuvec_s *FUN_0063a750(GameObject_s *attacker, GameObject_s *target, f32 unused,
         if ((u16)attacker->character_id == id_CROCODILE) {
           damage = 2;
         }
-        if (!(((Unk0063a2f0Slot *)CInfo)[target->character_context].flags &
-              0x80)) {
-          if (!ObjBlocking((GameObject_s *)target) &&
-              !CannotKill((Obj005dfb50 *)target)) {
+        if (!(CInfo[target->character_context].flags & 0x80)) {
+          if (!ObjBlocking(target) && !CannotKill((Obj005dfb50 *)target)) {
             if ((u16)attacker->p54->game_character->sfx_punch_hit != 0xffff) {
               GameAudio_PlaySfxById(
                   (i16)attacker->p54->game_character->sfx_punch_hit,
                   &target->collision_position, 0, 0);
               g_unk00ac7454 = 1;
             }
-            ObjHitObj((GameObject_s *)attacker, (GameObject_s *)target, damage,
-                      ObjHitObj_Flags((GameObject_s *)attacker) | 0x40, 0, 1);
+            ObjHitObj(attacker, target, damage,
+                      ObjHitObj_Flags(attacker) | 0x40, 0, 1);
           } else {
-            HitRumble((GameObject_s *)attacker);
-            HitRumble((GameObject_s *)target);
-            if (!(((Unk0063a2f0Slot *)CInfo)[target->character_context].flags &
-                  0x80000000)) {
+            HitRumble(attacker);
+            HitRumble(target);
+            if (!(CInfo[target->character_context].flags & 0x80000000)) {
               target->movement_facing_angle = NuAtan2D(
                   attacker->collision_position.x - target->collision_position.x,
                   attacker->collision_position.z -
@@ -915,16 +838,15 @@ nuvec_s *FUN_0063a750(GameObject_s *attacker, GameObject_s *target, f32 unused,
           }
           if (attacker->big_jump_animation > 1 ||
               attacker->coin_packet->active > 1) {
-            ScoreMultiplier_IncrementMultiplier((GameObject_s *)attacker, 1,
-                                                g_unk0096561c, g_unk00965620);
+            ScoreMultiplier_IncrementMultiplier(attacker, 1, g_unk0096561c,
+                                                g_unk00965620);
           }
           hit_flag = 1;
           if (g_unk00ab3994 != NULL &&
               attacker->big_jump_animation > *g_unk00ab3994) {
             *g_unk00ab3994 = attacker->big_jump_animation;
           }
-          ScoreMultiplier_DrawGameMessage((GameObject_s *)attacker,
-                                          (GameObject_s *)target);
+          ScoreMultiplier_DrawGameMessage(attacker, target);
         }
       } else if ((u16)attacker->p54->game_character->sfx_punch_hit != 0xffff) {
         GameAudio_PlaySfxById((i16)attacker->p54->game_character->sfx_punch_hit,
@@ -937,14 +859,13 @@ nuvec_s *FUN_0063a750(GameObject_s *attacker, GameObject_s *target, f32 unused,
         (blowup->flags & 0x800000) &&
         !(attacker->collision_max.y < blowup->bounds_min.y) &&
         !(attacker->collision_min.y > blowup->bounds_max.y)) {
-      AlertSurroundingCreatures((GameObject_s *)attacker,
-                                &attacker->collision_position, 1);
+      AlertSurroundingCreatures(attacker, &attacker->collision_position, 1);
       hit_position = &attacker->blowup_target->mid_position;
-      if (GizmoBlowupBlowup((GIZMOBLOWUP_s *)attacker->blowup_target, 1, 1, 1,
-                            NULL, 1)) {
-        NewBuzzFrames((nupad_s *)(attacker->p112c->pad), 2, 0);
+      if (GizmoBlowupBlowup(attacker->blowup_target, 1, 1, 1, NULL, 1)) {
+        NewBuzzFrames((nupad_s *)((struct nupad_s *)attacker->p112c->bound_pad),
+                      2, 0);
       }
-      NewRumble(attacker->p112c->pad, 0.25f, 0);
+      NewRumble((nupad_s *)attacker->p112c->bound_pad, 0.25f, 0);
     }
   }
 
@@ -984,26 +905,25 @@ i32 FUN_0063acd0(GameObject_s *obj, i32 idx, Unk5e7600Ent *ents, i32 n,
   return CollectMatching((Unk5e7600Obj *)obj->p50, ents, n, 0x10, out, max);
 }
 
-void FUN_0063ad70(char *obj, char *target, i32 idx) {
+void FUN_0063ad70(GameObject_s *obj, char *target, i32 idx) {
   f32 local[3];
   f32 zero = 0.0f;
-  i32 has = (*(i32 **)(*(char **)(obj + 0x50) + 0xc))[idx] != 0;
+  i32 has = ((i32 *)obj->p50->animations)[idx] != 0;
   if (target) {
-    if (*(f32 *)(obj + 0x1270) > zero) {
+    if (obj->f1270 > zero) {
       i32 g = g_unk009605b0;
       if (g != -1) {
-        *(f32 *)(obj + 0x1270) = zero;
-        *(u8 *)(obj + 0x9db) = (u8)g;
+        obj->f1270 = zero;
+        obj->character_context = (u8)g;
         if (has) {
-          *(i16 *)(obj + 0x9d0) = (i16)idx;
+          obj->context_animation = (i16)idx;
         }
       }
-      *(i16 *)(obj + 0x5a) =
-          (i16)NuAtan2D(*(f32 *)(target + 0x58) - *(f32 *)(obj + 0x5c),
-                        *(f32 *)(target + 0x60) - *(f32 *)(obj + 0x64));
-      GizmoBlowUp_Hit((GameObject_s *)obj, (nuvec_s *)local, 1,
-                      *(f32 *)(obj + 0x1dc) * 2.0f, (nuvec_s *)(obj + 0x178),
-                      (nuvec_s *)(obj + 0x184), 0, 4, 0);
+      obj->movement_facing_angle =
+          (i16)NuAtan2D(*(f32 *)(target + 0x58) - obj->position.x,
+                        *(f32 *)(target + 0x60) - obj->position.z);
+      GizmoBlowUp_Hit(obj, (nuvec_s *)local, 1, obj->radius * 2.0f,
+                      &obj->collision_min, &obj->collision_max, 0, 4, 0);
     }
   }
 }

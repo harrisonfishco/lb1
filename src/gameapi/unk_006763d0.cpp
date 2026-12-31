@@ -423,14 +423,13 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 struct Unk0062bf50;
 struct Unk0062c450Obj;
 struct Unk0062c450Target;
-struct Unk5f10f0View;
 bool IsUnk0062bf50Clear(Unk0062bf50 *p, i32 item);
 Unk0062c450Target *FUN_0062c450(Unk0062c450Obj *o);
 i64 GetUnk5f10f0(GameObject_s *p);
-u8 *Unk_005f40d0(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
+u8 *Unk_005f40d0(GameObject_s *obj, u64 need, u64 excl, i32 c, i32 b);
 void Hint_SetComplete(i32 id);
 i32 ObjLandReady(GameObject_s *obj);
-void FUN_0062c880(char *obj, i32 item, i32 flag);
+void FUN_0062c880(GameObject_s *obj, i32 item, i32 flag);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 extern nuvec_s v000;
 struct AIANTINODE;
@@ -714,7 +713,7 @@ void FUN_00676fc0(GameObject_s *obj_, i32 hold) {
     if ((PlayerItems_GetAllCarriedItemFlags((GameObject_s *)obj) & 0x100000) !=
         0) {
       i32 slot;
-      if (Unk_005f40d0((u8 *)obj, 0x100000, 0, 1, 0) == NULL) {
+      if (Unk_005f40d0((GameObject_s *)obj, 0x100000, 0, 1, 0) == NULL) {
         SF_AT(obj, 0x9db, u8) = 0xff;
         GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
         return;
@@ -794,7 +793,7 @@ void FUN_00676fc0(GameObject_s *obj_, i32 hold) {
   if (((i32 (*)(char *, i32))IsUnk0062bf50Clear)(obj, 0x1f) != 0) {
     PuzzleItemView0094 *item = FUN_00676650(obj);
     if (item != NULL) {
-      FUN_0062c880(obj, (i32)item, 0x1f);
+      FUN_0062c880((GameObject_s *)obj, (i32)item, 0x1f);
     }
   }
   if (SF_AT(obj, 0xb64, i32) != 0 && SF_AT(obj, 0xb82, u8) == 0x1f) {
@@ -802,14 +801,14 @@ void FUN_00676fc0(GameObject_s *obj_, i32 hold) {
     if (target != NULL) {
       SF_AT(obj, 0x1418, u32) |= 0x100000;
       if (had == 0) {
-        Unk_005f40d0((u8 *)obj, 0x100000, 0, 1, 0);
+        Unk_005f40d0((GameObject_s *)obj, 0x100000, 0, 1, 0);
       }
       if (hold != 0 && SF_AT(obj, 0x24d, u8) != 0 &&
           ObjLandReady((GameObject_s *)obj) != 0 &&
           (PlayerItems_GetAllCarriedItemFlags((GameObject_s *)obj) &
            0x100000) != 0) {
         if ((GetUnk5f10f0((GameObject_s *)obj) & 0x100000) == 0) {
-          Unk_005f40d0((u8 *)obj, 0x100000, 0, 1, 1);
+          Unk_005f40d0((GameObject_s *)obj, 0x100000, 0, 1, 1);
           return;
         }
         SF_AT(obj, 0x9db, u8) = (u8)g_unk00960564;

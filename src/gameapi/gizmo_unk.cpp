@@ -555,12 +555,6 @@ extern "C" void EdFileWriteChar(char value);
 extern "C" i32 EdFileClose(void);
 i32 NuFileExists(char *name);
 i32 NuFileCopy(char *dst, char *src);
-struct RiaScene;
-struct PortalRefOut {
-  RiaScene *scene;
-  char *a;
-  char *b;
-};
 i32 NuGScnNumSpecials(nugscn_s *scene_);
 void NuGScnGetSpecial(nuhspecial_s *out_, nugscn_s *scene_, i32 idx);
 char *NuSpecialGetName(nuhspecial_s *sp);
@@ -675,8 +669,7 @@ i32 GizmoSysWriteInfo(GIZMOSYS_s *gizmo_sys, char *path, nugscn_s *scene) {
         count = NuGScnNumSpecials((nugscn_s *)scene);
         EdFileWriteInt(count);
         for (output_index = 0; output_index < count; ++output_index) {
-          NuGScnGetSpecial((nuhspecial_s *)&special, (nugscn_s *)scene,
-                           output_index);
+          NuGScnGetSpecial(&special, (nugscn_s *)scene, output_index);
           name = NuSpecialGetName(&special);
           length = strlen(name) + 1;
           EdFileWriteInt(length);
@@ -885,7 +878,7 @@ void GizmoSysAddGizmos(GIZMOSYS_s *gizmo_sys, GIZFLOW *giz_flow,
     }
   }
   if (giz_flow != NULL && giz_flow->pointers_need_reset != 0)
-    ResetGizFlowPointers((struct GIZFLOW *)giz_flow);
+    ResetGizFlowPointers(giz_flow);
 }
 
 // from saga legoapi/gizmo/base/gizflow.cpp

@@ -1,5 +1,6 @@
 // gameapi/gamemessages_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../batman/optionssave_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
@@ -17,7 +18,6 @@
 #include <stdio.h>
 #include <string.h>
 
-struct GameObject_s;
 // as in gameapi/gamemessages_unk.cpp, with the -1 fields signed
 extern nuvec_s v000;
 
@@ -55,7 +55,7 @@ struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 
 void ResetGameMessages(void) {
   u8 *p;
-  for (p = &GameMsgs[0].active; (i32)p < (i32)&GameMsgs[128].active;
+  for (p = &GameMsgs->active; (i32)p < (i32)&GameMsgs[128].active;
        p += sizeof(GAMEMESSAGE_s)) {
     *p = 0;
   }
@@ -116,7 +116,7 @@ found:
   slot->text = NULL;
   text_index = 0;
   if (message->special != NULL) {
-    if (!NuSpecialExistsFn((nuhspecial_s *)message->special)) {
+    if (!NuSpecialExistsFn(message->special)) {
       return NULL;
     }
   } else if (message->text != NULL) {
@@ -331,8 +331,8 @@ void FUN_005d39a0(nuvec_s *camera_position, nuvec_s *camera_right,
     if (message->active == 0 || message->has_start != 0) {
       continue;
     }
-    NuCameraTransformScreenClip((nuvec_s *)&message->start_position,
-                                (nuvec_s *)&message->position, 1, NULL);
+    NuCameraTransformScreenClip(&message->start_position, &message->position, 1,
+                                NULL);
     y = message->position.y;
     if (((message->position.x - camera_position->x) * camera_direction->x) +
             (y - camera_position->y) * camera_direction->y +
@@ -346,8 +346,7 @@ void FUN_005d39a0(nuvec_s *camera_position, nuvec_s *camera_right,
         target.x = message->position.x + camera_right->x * message->scale_start;
         target.y = message->position.y + camera_right->y * message->scale_start;
         target.z = message->position.z + camera_right->z * message->scale_start;
-        NuCameraTransformScreenClip((nuvec_s *)&transformed, (nuvec_s *)&target,
-                                    1, NULL);
+        NuCameraTransformScreenClip(&transformed, &target, 1, NULL);
         x = transformed.x;
         {
           f32 f = message->start_position.x - x;
@@ -587,19 +586,13 @@ extern char *g_unk00a95800;
 // The pooled (f64)0.3f; naming it keeps the multiply ahead of the add.
 extern const f64 g_unk00851460;
 
-struct Unk005d4220Opts {
-  char pad0[0xc];
-  u8 fc;
-};
 struct OPTIONSSAVE_s;
 extern OPTIONSSAVE_s *Game_OptionsSave;
 extern char *g_unk00a957fc;
 
 void FUN_005d4220(GAMEMESSAGE_s *v, nuvec_s *pos, f32 scale) {
-  f32 size = (Unk005d4220Opts *)Game_OptionsSave != 0 &&
-                     ((Unk005d4220Opts *)Game_OptionsSave)->fc != 0
-                 ? 0.85f
-                 : 1.0f;
+  f32 size =
+      Game_OptionsSave != 0 && Game_OptionsSave->widescreen != 0 ? 0.85f : 1.0f;
   f32 width = size * 0.25;
   i32 alpha =
       (i32)((NuSinApprox(

@@ -10,6 +10,7 @@
 #include "cheatsystem_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
+#include "gamemsg_unk.h"
 #include "gameobject_unk.h"
 #include "gamepads_unk.h"
 #include "menu_unk.h"
@@ -168,25 +169,27 @@ struct GAMEMESSAGE_s *AddGameMessage(char *text, nuvec_s *position, float scale,
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 void Cheat_StartPowerUp(nuvec_s *position, GameObject_s *object) {
-  void *display;
+  GAMEMESSAGE_s *display;
   if (ONEPLAYERPOWERUPS != 0) {
     if (object == 0)
       return;
     object->powerup_time = CHEAT_POWERUPTIME;
-    NewRumble(object->p112c->pad, 0.7f, 0);
+    NewRumble((nupad_s *)object->p112c->bound_pad, 0.7f, 0);
     GameCam_HitRoll();
   } else {
     NewRumbleAllPlayers(0.7f, 0.0f, 0, 0);
     Cheat_PowerUpTime = CHEAT_POWERUPTIME;
   }
-  display = AddGameMessage(TTab[POWERUP_TEXTID], position, 0.5f, position,
-                           0.75f, 0xff, 0xff, 0xff, 0x4023, 1.0f);
+  display = (GAMEMESSAGE_s *)AddGameMessage(TTab[POWERUP_TEXTID], position,
+                                            0.5f, position, 0.75f, 0xff, 0xff,
+                                            0xff, 0x4023, 1.0f);
   if (display != 0)
-    *(f32 *)((char *)display + 0xd4) = 0.75f;
-  display = AddGameMessage(TTab[POWERUP_TEXTID], position, 0.5f, position,
-                           0.25f, 0xff, 0xff, 0xff, 0x4023, 1.0f);
+    display->clamp = 0.75f;
+  display = (GAMEMESSAGE_s *)AddGameMessage(TTab[POWERUP_TEXTID], position,
+                                            0.5f, position, 0.25f, 0xff, 0xff,
+                                            0xff, 0x4023, 1.0f);
   if (display != 0)
-    *(f32 *)((char *)display + 0xd4) = 0.75f;
+    display->clamp = 0.75f;
   GameAudio_PlaySfx(0x73, 0, 0, 0);
 }
 
@@ -360,7 +363,7 @@ void MenuDrawExtras(MENU *menu) {
     f32 alpha;
     CHEAT_s *cheat = CheatSystem->cheats[i].cheat;
     if (!CheatUnlocked(i) && CheatSystem->cheats[i].b0f != -1 &&
-        !(((u8 *)Game_AreaSave)[CheatSystem->cheats[i].b0f * 12 + 7] & 1)) {
+        !(Game_AreaSave[CheatSystem->cheats[i].b0f].flags7 & 1)) {
       alpha = 0.5f;
       NuStrCpy(text, g_unk00a9586c ? TTab[*g_unk00a9586c] : "Power Brick");
       NuSPrintf(number, " %i: ",

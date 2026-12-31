@@ -1,6 +1,7 @@
 // gameapi/unk_00662a10.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -84,8 +85,7 @@ GIZMO_s *createGizSpecial(void *unused, char *name) {
           world->current_level->max_gizspecials) {
         GIZSPECIAL *entry =
             &world->giz_special_sys->specials[world->giz_special_sys->count];
-        GameAnimSet_AddObject((GAMEANIMSET_s *)entry->anim_set, &special, 1.0f,
-                              1e9f, 0, 1);
+        GameAnimSet_AddObject(entry->anim_set, &special, 1.0f, 1e9f, 0, 1);
         world->giz_special_sys->count++;
         NuStrCpy(entry->name, gizSpec_prefix);
         NuStrNCat(entry->name, name, 0x20 - NuStrLen(gizSpec_prefix));
@@ -122,16 +122,16 @@ i32 GizSpecial_GetOutput(GIZMO *gizmo, i32 output, i32 query) {
   if (gizmo != NULL) {
     GIZSPECIAL *special = (GIZSPECIAL *)gizmo->object;
     if (special != NULL) {
-      GAMEANIMSET *set = (GAMEANIMSET *)special->anim_set;
+      GAMEANIMSET *set = special->anim_set;
       if (set->object_count && NuSpecialExistsFn(&set->objects->special) &&
           (special->is_active || query != 0)) {
-        if (!(((GAMEANIMSET *)special->anim_set)->flags_low & 4))
-          GameAnimSet_EvaluateState((GAMEANIMSET *)special->anim_set);
+        if (!(special->anim_set->flags_low & 4))
+          GameAnimSet_EvaluateState(special->anim_set);
         switch (output) {
         case 0:
-          return ((GAMEANIMSET *)special->anim_set)->state == 2;
+          return special->anim_set->state == 2;
         case 1:
-          return ((GAMEANIMSET *)special->anim_set)->state != 0;
+          return special->anim_set->state != 0;
         }
       }
     }
@@ -158,12 +158,12 @@ void GizSpecial_Activate(GIZMO *gizmo, i32 active) {
   if (special == NULL)
     return;
   if (active != 0) {
-    GameAnimSet_JumpToStart((GAMEANIMSET_s *)special->anim_set);
-    GameAnimSet_Play((GAMEANIMSET_s *)special->anim_set, 1.0f, 1);
+    GameAnimSet_JumpToStart(special->anim_set);
+    GameAnimSet_Play(special->anim_set, 1.0f, 1);
     special->is_active = 1;
     return;
   }
-  GameAnimSet_Stop((GAMEANIMSET_s *)special->anim_set);
+  GameAnimSet_Stop(special->anim_set);
   special->is_active = 0;
 }
 
@@ -176,11 +176,11 @@ i32 GizSpecial_ActivateRev(GIZMO *gizmo, i32 reversed, i32 test_only) {
   if ((test_only & 1) != 0)
     return special->is_reversed != reversed;
   if (reversed != 0) {
-    GameAnimSet_Play((GAMEANIMSET_s *)special->anim_set, -1.0f, 1);
+    GameAnimSet_Play(special->anim_set, -1.0f, 1);
     special->is_reversed = 1;
     return 1;
   }
-  GameAnimSet_Play((GAMEANIMSET_s *)special->anim_set, 1.0f, 1);
+  GameAnimSet_Play(special->anim_set, 1.0f, 1);
   special->is_reversed = 0;
   return 1;
 }
@@ -189,7 +189,7 @@ void GizSpecial_SetVisibility(GIZMO *gizmo, i32 visibility) {
   if (gizmo != NULL) {
     GIZSPECIAL *special = (GIZSPECIAL *)gizmo->object;
     if (special != NULL)
-      GameAnimSet_SetVisibility((GAMEANIMSET_s *)special->anim_set, visibility);
+      GameAnimSet_SetVisibility(special->anim_set, visibility);
   }
 }
 
@@ -199,11 +199,9 @@ GIZMO *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
 nuvec_s *GizSpecial_GetPos(GIZMO *gizmo) {
   if (gizmo != NULL) {
     GIZSPECIAL *special = (GIZSPECIAL *)gizmo->object;
-    if (special != NULL && ((GAMEANIMSET *)special->anim_set)->object_count &&
-        NuSpecialExistsFn(
-            &((GAMEANIMSET *)special->anim_set)->objects->special))
-      return NuSpecialGetPos(
-          &((GAMEANIMSET *)special->anim_set)->objects->special);
+    if (special != NULL && special->anim_set->object_count &&
+        NuSpecialExistsFn(&special->anim_set->objects->special))
+      return NuSpecialGetPos(&special->anim_set->objects->special);
     return NULL;
   }
   return NULL;

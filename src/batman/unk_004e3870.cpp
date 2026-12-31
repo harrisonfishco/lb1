@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/area_unk.h"
+#include "../gameapi/cutscene/cutinfo_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -20,7 +21,6 @@
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // The structs below name only the fields this file uses.
-struct MISSIONDATA;
 typedef struct MISSIONSYS_s MISSIONSYS;
 typedef struct level_sfx_pulse_prefix_s LEVEL_SFX_PULSE;
 
@@ -37,11 +37,6 @@ struct LevelCutInfo {
   LevelCutSfx sfx[6]; // 0x74
 };
 
-struct LevelCutSys {
-  LevelCutInfo **records;
-  i32 count;
-};
-
 struct LevelCountedSys {
   void *items;
   i32 count;
@@ -50,11 +45,6 @@ struct LevelCountedSys {
 struct LevelTerrainObj {
   u8 pad00[0x74];
   char name[0x3d8 - 0x74]; // 0x74
-};
-
-struct LevelSplines {
-  u8 pad00[0x4c];
-  void *double_score[5]; // 0x4c
 };
 
 struct CHARACTEREFFECT {
@@ -137,10 +127,10 @@ void SetLevelSfxBits(WORLDINFO_s *world) {
     AddSfxIdUnique0059f2d0(0xb1, sfx_ids, &sfx_count, 0x400);
   }
   if (world->cutscene_sys != NULL) {
-    for (i = 0; i < ((LevelCutSys *)world->cutscene_sys)->count; i++) {
+    for (i = 0; i < world->cutscene_sys->count; i++) {
       for (j = 0; j < 6; j++) {
         AddLevelSfxFromId(
-            ((LevelCutSys *)world->cutscene_sys)->records[i]->sfx[j].id,
+            ((LevelCutInfo **)world->cutscene_sys->records)[i]->sfx[j].id,
             sfx_ids, &sfx_count, 0x400);
       }
     }
@@ -298,8 +288,7 @@ void SetLevelSfxBits(WORLDINFO_s *world) {
         (apicharsys->models[apicharsys->playermodelids[character_id]].flags &
          1) != 0) {
       CHARACTERDATA *character = &CDataList[character_id];
-      GAMECHARACTERDATA_s *config =
-          (GAMECHARACTERDATA_s *)character->game_character;
+      GAMECHARACTERDATA_s *config = character->game_character;
       if ((character->model_flags & 0x2000) != 0) {
         AddSfxIdUnique0059f2d0(0xbc, sfx_ids, &sfx_count, 0x400);
       }

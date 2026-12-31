@@ -208,7 +208,6 @@ void InitGameBeforeConfig(void);
 void InitPanel(i32 widescreen);
 void Unk_006f11e0(void);
 void NuTimeBarInit(void);
-struct NUCAMERA;
 struct nucamera_s *NuCameraCreate(void);
 i32 NuTimeBarCreateSet(i32 *colours);
 struct Unk408900Game {
@@ -289,7 +288,7 @@ extern "C" void InitOnce(i32 argc, char **argv) {
   if (NuRegionGet() != 2) {
     g_unk00a96070 = 1;
   }
-  i32 m = (*(Unk408900Settings *)&g_PCSettings).widescreen;
+  i32 m = g_PCSettings.widescreen;
   if (m == 3) {
     m = g_d3dCoreGrab.aspect_mode2;
   }
@@ -302,13 +301,13 @@ extern "C" void InitOnce(i32 argc, char **argv) {
   g_unk00a95fb8 = NuTimeBarCreateSet(NULL);
   g_unk00a95fbc = NuTimeBarCreateSet(NULL);
   ((Unk408900Game *)Game_)->options_save.sfx_volume =
-      (u8)(*(Unk408900Settings *)&g_PCSettings).GetSfxVolume();
+      (u8)(*(Unk408900Settings *)&g_PCSettings.file_version).GetSfxVolume();
   ((Unk408900Game *)Game_)->options_save.music_volume =
-      (u8)(*(Unk408900Settings *)&g_PCSettings).GetMusicVolume();
+      (u8)(*(Unk408900Settings *)&g_PCSettings.file_version).GetMusicVolume();
   ((Unk408900Game *)Game_)->options_save.master_volume =
-      (u8)(*(Unk408900Settings *)&g_PCSettings).GetMasterVolume();
+      (u8)(*(Unk408900Settings *)&g_PCSettings.file_version).GetMasterVolume();
   ((Unk408900Game *)Game_)->options_save.music_enabled =
-      ((*(Unk408900Settings *)&g_PCSettings).music_enabled != 0);
+      (g_PCSettings.music_enabled != 0);
   SetSfxVolumeFromOptions0059f430(&((Unk408900Game *)Game_)->options_save);
   SetMusicVolumeFromOptions0059f3c0(&((Unk408900Game *)Game_)->options_save);
   saveloadInit(&permbuffer_base, permbuffer_end, 0x7e18, g_unk009cabdc,

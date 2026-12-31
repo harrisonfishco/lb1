@@ -13,6 +13,7 @@
 #include "../gameapi/zipup_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "worldinfo_type_unk.h"
 
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
@@ -172,29 +173,6 @@ extern u16 temp_xrot;
 extern u16 temp_yrot;
 void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
 
-struct SplashPadView {
-  void *pad;
-};
-struct SplashObjView {
-  char pad0[0x80];
-  nuvec_s pos80;
-  char pad1[0x1e0 - 0x8c];
-  f32 f1e0;
-  char pad2[0x21c - 0x1e4];
-  f32 f21c;
-  f32 f220;
-  char pad3[0x112c - 0x224];
-  SplashPadView *p112c;
-};
-struct ShadowEd00439fd0;
-struct SplashWorldView {
-  char pad0[0x138];
-  void *debris;
-  char pad13c[0x2aec - 0x13c];
-  void *burnset;
-  char pad2af0[0x5284 - 0x2af0];
-  ShadowEd00439fd0 *shadow_editor;
-};
 extern WORLDINFO_s *WORLD;
 extern i32 g_unk009665f0;
 i32 AddGameDebrisXYZ(APIDEBRISSYS_s *system, i32 type, f32 x, f32 y, f32 z);
@@ -223,7 +201,7 @@ struct Unk_004396b0_s {
 u8 Unk_004396b0_s::Get() { return value; }
 
 void FUN_004396c0(void) {
-  DebrisPreCheckCollisions((char *)GameCam + 0x11c, 50.0f);
+  DebrisPreCheckCollisions(&GameCam->position, 50.0f);
   f32 z = 0.0f;
   for (GameObject_s **pp = Player; (i32)pp < (i32)(Player + 8); pp++) {
     GameObject_s *p = *pp;
@@ -257,28 +235,28 @@ void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
                                        NUMTX *particle_orientation);
 void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 a, i16 b, i16 c);
 
-void FUN_00439850(char *obj) {
-  char *world = (char *)WorldInfo_CurrentlyActive();
-  if (*(i8 *)(obj + 0x257) != 0 || *(i8 *)(obj + 0x9db) == 0x2b) {
+void FUN_00439850(GameObject_s *obj) {
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+  if (obj->b257 != 0 || obj->character_context == 0x2b) {
     return;
   }
-  i8 c = *(i8 *)(obj + 0x24f);
+  i8 c = obj->ground_layer;
   if (c != -1 && (LayerTypes[c].flags & 1) != 0) {
     return;
   }
-  if (*(f32 *)(obj + 0x21c) == 2000000.0 || c != 4 ||
-      !(*(f32 *)(obj + 0x17c) < *(f32 *)(obj + 0x220))) {
+  if (obj->f21c == 2000000.0 || c != 4 ||
+      !(obj->collision_min.y < obj->water_height)) {
     return;
   }
   nuvec_s pos;
-  f32 amount = *(f32 *)(obj + 0x22c);
-  f32 speed = AnimSpeedZ(*(CHARACTERMODEL_s **)(obj + 0x50), 0xe0);
+  f32 amount = obj->horizontal_velocity_magnitude;
+  f32 speed = AnimSpeedZ(obj->p50, 0xe0);
   f32 zero = 0.0f;
   if (speed <= zero) {
-    speed = *(f32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0xb0) * 0.5;
+    speed = obj->p54->game_character->run_speed * 0.5;
   }
-  f32 top = *(f32 *)(obj + 0x220);
-  if (*(i32 *)(*(char **)(*(char **)(world + 0x138) + 8) + 0x71c) == -1) {
+  f32 top = obj->water_height;
+  if (*(i32 *)((char *)world->debris_sys->entries + 0x71c) == -1) {
     return;
   }
   if (!(speed <= zero)) {
@@ -289,23 +267,23 @@ void FUN_00439850(char *obj) {
     }
     rate *= scale;
     if (2000000.0 != top) {
-      pos.x = *(f32 *)(obj + 0x5c);
-      pos.y = *(f32 *)(obj + 0x220);
-      pos.z = *(f32 *)(obj + 0x64);
+      pos.x = obj->position.x;
+      pos.y = obj->water_height;
+      pos.z = obj->position.z;
       AddVariableShotDebrisEffectTimed1(
-          *(i32 *)(*(char **)(*(char **)((char *)WORLD + 0x138) + 8) + 0x71c),
-          (nuvec_s *)&pos, (i32)rate, FRAMETIME, 0, 0, 0);
+          *(i32 *)((char *)WORLD->debris_sys->entries + 0x71c), &pos, (i32)rate,
+          FRAMETIME, 0, 0, 0);
       return;
     }
     nuvec_s a;
     nuvec_s b;
-    a.x = *(f32 *)(obj + 0x5c);
-    a.y = *(f32 *)(obj + 0x21c);
-    a.z = *(f32 *)(obj + 0x64);
-    if (*(f32 *)(obj + 0x218) != 2000000.0) {
-      b.x = *(f32 *)(obj + 0x8c);
-      b.y = *(f32 *)(obj + 0x218);
-      b.z = *(f32 *)(obj + 0x94);
+    a.x = obj->position.x;
+    a.y = obj->f21c;
+    a.z = obj->position.z;
+    if (obj->previous_floor_height != 2000000.0) {
+      b.x = obj->start_position.x;
+      b.y = obj->previous_floor_height;
+      b.z = obj->start_position.z;
     } else {
       b = a;
     }
@@ -323,24 +301,23 @@ void FUN_00439850(char *obj) {
         }
         pos.z = dz * r + b.z;
         AddVariableShotDebrisEffect(
-            *(i32 *)(*(char **)(*(char **)(world + 0x138) + 8) + 0x71c),
-            (nuvec_s *)&pos, 1, 0, 0);
+            *(i32 *)((char *)world->debris_sys->entries + 0x71c), &pos, 1, 0,
+            0);
         n--;
       } while (n > 0);
     }
   }
 }
 
-void FUN_00439bf0(SplashObjView *obj, nuvec_s *pos, i32 flag) {
-  f32 diff = obj->f220 - obj->f21c;
-  i32 c = diff >= 0.0f && diff < obj->f1e0 * 0.6666666865348816;
+void FUN_00439bf0(GameObject_s *obj, nuvec_s *pos, i32 flag) {
+  f32 diff = obj->water_height - obj->f21c;
+  i32 c = diff >= 0.0f && diff < obj->height * 0.6666666865348816;
   i32 type = g_unk009665f0;
   i32 s2 = flag == 0 ? (c ? 0x63 : 0x61) : (c ? 0x64 : 0x62);
-  AddGameDebrisXYZ((APIDEBRISSYS_s *)((SplashWorldView *)WORLD)->debris, type,
-                   pos->x, obj->f220, pos->z);
-  GameAudio_PlaySfx(s2, &obj->pos80, 0, 0);
-  NewRumble((nupad_s *)obj->p112c->pad, 0.3f, 0);
-  NewBuzzFrames((nupad_s *)obj->p112c->pad, 1, 0);
+  AddGameDebrisXYZ(WORLD->debris_sys, type, pos->x, obj->water_height, pos->z);
+  GameAudio_PlaySfx(s2, &obj->collision_position, 0, 0);
+  NewRumble((nupad_s *)obj->p112c->bound_pad, 0.3f, 0);
+  NewBuzzFrames((nupad_s *)obj->p112c->bound_pad, 1, 0);
 }
 
 struct GameObject_s;
@@ -350,7 +327,7 @@ void FUN_005cfc30(struct Unk5cfc30Obj *obj, nuvec_s *start, nuvec_s *end);
 EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
                         GameObject_s *object, i32 effect, i32 flags, i32 b);
 
-void FUN_00439d10(char *obj) {
+void FUN_00439d10(GameObject_s *obj) {
   f32 pos[3];
   f32 radius;
   f32 strength;
@@ -358,7 +335,8 @@ void FUN_00439d10(char *obj) {
   i32 b;
   FUN_005cfc30((struct Unk5cfc30Obj *)obj, (nuvec_s *)pos, NULL);
   flags = 0x17;
-  if ((obj[0x1fc] & 0x80) && Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERJEDISLAM])) {
+  if (((char)obj->b1fc & 0x80) &&
+      Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERJEDISLAM])) {
     radius = 1.0f;
     flags = 0x37;
     b = flags - 0x35;
@@ -368,9 +346,8 @@ void FUN_00439d10(char *obj) {
     b = 1;
     strength = 0.3f;
   }
-  char *e =
-      (char *)AddExplosion((nuvec_s *)pos, radius, strength,
-                           (GameObject_s *)obj, (i8)obj[0x132a], flags, -1);
+  char *e = (char *)AddExplosion((nuvec_s *)pos, radius, strength, obj,
+                                 (i8)(char)obj->slam_effect, flags, -1);
   if (e != NULL) {
     e[0x32] = b;
   }
@@ -477,7 +454,7 @@ void AddSurfaceRipples(GameObject_s *obj) {
     // Called somewhere in this object and optimised out; where isn't known.
     Unk_0043a810();
   }
-  GameObject_s *object = (GameObject_s *)obj;
+  GameObject_s *object = obj;
 #define RIPPLE_WORLD ((World0043a110 *)WORLD)
   NUVEC position;
   NUVEC normal;

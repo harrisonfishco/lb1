@@ -8,6 +8,9 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
+struct Ai445Obj;
+struct AIPATHNODE_s;
+struct WORLDINFO_s;
 
 struct AISYS_s;
 i32 FUN_004121f0(void *self, void *p2, void *p3);
@@ -146,25 +149,23 @@ extern i16 g_unk009618fc;
 struct GameObject_s;
 
 struct AIPATHCNX_s;
-i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out,
-                      i32 *d, i32 *e, i32 f);
+i32 Ledge_AttachPoint(GameObject_s *a, WORLDINFO_s *b, f32 *pos, f32 *dir,
+                      f32 *c, i32 *out, i32 *d, i32 *e, i32 f);
 i32 Ledge_AttachTo(struct Unk5e1230Obj *obj, u32 a, nuvec_s *pos, u16 angle);
 void AISysGetCharacterPathPos(AISYS_s *system, GameObject_s *object,
                               AIPACKET_s *packet, i32 checks, i32 ground);
 struct nuhspecial_s;
-struct TeleportNodeView;
 struct UnkAIResetView;
 struct TechnoView_005adb00;
 struct BugPitCyl;
 struct Unk5e22c0;
 typedef i32 (*Unk5e2220Cb)(AIPATHCNXHELPER_s *, Unk5e22c0 *, i32, u8, u8);
 static i32 FUN_00411890(GameObject_s *o);
-i32 FUN_0044c150(GameObject_s *object, TeleportNodeView *node, i32 tightrope,
+i32 FUN_0044c150(GameObject_s *object, AIPATHNODE_s *node, i32 tightrope,
                  i32 (*callback)(GameObject_s *));
-struct Ai445Entry *FUN_005e2220(AIPATHCNXHELPERSYS_s *t, struct Ai445Obj *p_,
-                                i32 id, u8 a, u8 b,
-                                i32 (*)(struct AIPATHCNXHELPER_s *,
-                                        struct Unk5e22c0 *, i32, u8, u8));
+struct AIPATHCNXHELPER_s *FUN_005e2220(
+    AIPATHCNXHELPERSYS_s *t, struct Ai445Obj *p_, i32 id, u8 a, u8 b,
+    i32 (*)(struct AIPATHCNXHELPER_s *, struct Unk5e22c0 *, i32, u8, u8));
 i32 FUN_005e22c0(struct Ai445Obj *p_, u8 v);
 i32 BugPitPosInCylinder(nuvec_s *pos, BugPitCyl *cyl);
 i32 StartBigJump(GameObject_s *, nuvec_s *, i32, f32, f32, i32, i32);
@@ -207,7 +208,7 @@ extern nuvec_s v000;
     loc[0] = UAT(o, 0x80, u32);                                                \
     loc[1] = UAT(o, 0x84, u32);                                                \
     loc[2] = UAT(o, 0x88, u32);                                                \
-    hit = Ledge_AttachPoint(o, WORLD, (f32 *)loc, 0, 0, &out, 0, 0, 0);        \
+    hit = Ledge_AttachPoint(go, WORLD, (f32 *)loc, 0, 0, &out, 0, 0, 0);       \
     if (hit != 0)                                                              \
       Ledge_AttachTo((struct Unk5e1230Obj *)o, hit, (nuvec_s *)loc, out);      \
     AISysGetCharacterPathPos(UAT(WORLD, 0x2bf8, AISYS_s *), (GameObject_s *)o, \
@@ -273,7 +274,7 @@ static i32 FUN_00411d90(void *system, Packet00411d90 *packet, void **object) {
         UAT(go, 0x15d0, i32) = 0;
     }
     if (UAT(go, 0x15d0, i32) == 0)
-      UAT(go, 0x15d0, void *) = (AIPATHCNXHELPER_s *)FUN_005e2220(
+      UAT(go, 0x15d0, void *) = FUN_005e2220(
           UAT(WORLD, 0x4784, AIPATHCNXHELPERSYS_s *), (struct Ai445Obj *)go,
           UAT(go, 0x3ec, i32), UAT(go, 0x3f0, u8), 2, 0);
     if (UAT(go, 0x15d0, char *) != 0)
@@ -345,8 +346,7 @@ static i32 FUN_00411d90(void *system, Packet00411d90 *packet, void **object) {
   UAT(object, 0x25e, u16) |= 0x4000;
   return 1;
 }
-struct Unk5e5a20Obj;
-int FUN_005e5a20(Unk5e5a20Obj *o);
+int FUN_005e5a20(GameObject_s *o);
 int NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 extern f32 ai_moveradius;
 extern f32 jump_stuck_time;
@@ -398,8 +398,8 @@ i32 FUN_004121f0(void *self, void *p2, void *p3) {
             packet->inside_path_node != destination_index &&
             (packet->path->inside_node_bits[destination_index / 8] &
              (1 << (destination_index % 8))) != 0) {
-          if (FUN_0044c150((GameObject_s *)owner,
-                           (TeleportNodeView *)destination, 0, 0) != 0)
+          if (FUN_0044c150((GameObject_s *)owner, (AIPATHNODE_s *)destination,
+                           0, 0) != 0)
             return 1;
           packet->path_connection_state = AIJUMP_APPROACH;
         } else if (packet->path_connection_state == AIJUMP_NONE) {
@@ -473,8 +473,8 @@ i32 FUN_004121f0(void *self, void *p2, void *p3) {
             packet->inside_path_node != destination_index &&
             (packet->path->inside_node_bits[destination_index / 8] &
              (1 << (destination_index % 8))) != 0) {
-          if (FUN_0044c150((GameObject_s *)owner,
-                           (TeleportNodeView *)destination, 0, 0) != 0)
+          if (FUN_0044c150((GameObject_s *)owner, (AIPATHNODE_s *)destination,
+                           0, 0) != 0)
             return 1;
         } else if ((traversal & 0x800) == 0) {
           if ((traversal & 0x400) != 0 ||
@@ -534,8 +534,8 @@ i32 FUN_004121f0(void *self, void *p2, void *p3) {
       packet->path_connection_state = AIJUMP_JUMP;
       UAT(owner, 0x140c, Flags00411d90).jump_pending = 0;
     case AIJUMP_JUMP:
-      if (FUN_0044c150((GameObject_s *)owner, (TeleportNodeView *)destination,
-                       0, 0) != 0)
+      if (FUN_0044c150((GameObject_s *)owner, (AIPATHNODE_s *)destination, 0,
+                       0) != 0)
         return 1;
       connection = packet->connection;
       if ((connection->traversal_flags[packet->direction] & 0x200) == 0) {
@@ -604,7 +604,7 @@ static i32 FUN_00412be0(Packet00411d90 *packet, Object00412f80 *object) {
       object->flags |= 0x2000;
       return 1;
     }
-    if (FUN_0044c150((GameObject_s *)owner, (TeleportNodeView *)destination, 0,
+    if (FUN_0044c150((GameObject_s *)owner, (AIPATHNODE_s *)destination, 0,
                      0) != 0)
       return 1;
     packet->movement_destination =
@@ -660,8 +660,8 @@ static i32 FUN_00412e60(Packet00411d90 *packet, Object00412f80 *object) {
     object->flags |= 0x2000;
     return 1;
   }
-  if (FUN_0044c150((GameObject_s *)owner, (TeleportNodeView *)destination, 0,
-                   0) != 0)
+  if (FUN_0044c150((GameObject_s *)owner, (AIPATHNODE_s *)destination, 0, 0) !=
+      0)
     return 1;
   StartBigJump((GameObject_s *)owner, &destination->position, 0, 0.5f, 1.0f, 0,
                0);
@@ -687,8 +687,8 @@ static i32 FUN_00412fe0(Packet00411d90 *packet, Object00412f80 *object) {
       &packet->path
            ->nodes[packet->connection->node_indices[packet->direction == 0]];
   char *owner = (char *)object->owner;
-  if (FUN_0044c150((GameObject_s *)owner, (TeleportNodeView *)destination, 1,
-                   0) != 0)
+  if (FUN_0044c150((GameObject_s *)owner, (AIPATHNODE_s *)destination, 1, 0) !=
+      0)
     return 1;
   if (UAT(owner, 0x9db, i8) != 0x44 && UAT(owner, 0x15d4, f32) <= 0.0f) {
     UnkAISet((UnkAIResetView *)owner, (u32)destination, 0, 4);
@@ -742,8 +742,8 @@ static i32 FUN_00413160(Packet00411d90 *packet, Object00412f80 *object) {
              ->nodes[packet->connection->node_indices[packet->direction]];
     if ((packet->connection->traversal_flags[packet->direction] & 0x200000) ==
         0) {
-      if (FUN_0044c150((GameObject_s *)owner, (TeleportNodeView *)destination,
-                       0, 0) != 0)
+      if (FUN_0044c150((GameObject_s *)owner, (AIPATHNODE_s *)destination, 0,
+                       0) != 0)
         return 1;
     }
     if ((packet->connection->traversal_flags[packet->direction] & 0x200000) !=
@@ -798,7 +798,8 @@ static i32 FUN_00413330(void *system, Packet00411d90 *packet,
   UnkAIReset((UnkAIResetView *)owner);
   nuvec_s pos = UAT(owner, 0x80, nuvec_s);
   i32 angle;
-  i32 hit = Ledge_AttachPoint(owner, WORLD, &pos.x, 0, 0, &angle, 0, 0, 0);
+  i32 hit = Ledge_AttachPoint((GameObject_s *)owner, (WORLDINFO_s *)WORLD,
+                              &pos.x, 0, 0, &angle, 0, 0, 0);
   if (hit != 0)
     Ledge_AttachTo((struct Unk5e1230Obj *)owner, hit, (nuvec_s *)&pos.x, angle);
   return 0;
@@ -819,7 +820,7 @@ static i32 FUN_00413470(Packet00411d90 *packet, void *p2, void *p3) {
       packet->flags |= 0x800000;
       STOP00413470(packet, p2);
     }
-    if (FUN_0044c150((GameObject_s *)go, (TeleportNodeView *)destination, 0,
+    if (FUN_0044c150((GameObject_s *)go, (AIPATHNODE_s *)destination, 0,
                      FUN_00411890))
       return 1;
     if (UAT(go, 0x15d0, i32) != 0) {
@@ -827,7 +828,7 @@ static i32 FUN_00413470(Packet00411d90 *packet, void *p2, void *p3) {
         UAT(go, 0x15d0, i32) = 0;
     }
     if (UAT(go, 0x15d0, i32) == 0)
-      UAT(go, 0x15d0, void *) = (AIPATHCNXHELPER_s *)FUN_005e2220(
+      UAT(go, 0x15d0, void *) = FUN_005e2220(
           UAT(WORLD, 0x4784, AIPATHCNXHELPERSYS_s *), (struct Ai445Obj *)go,
           UAT(go, 0x3ec, i32), UAT(go, 0x3f0, u8), 2, 0);
     if (UAT(go, 0x15d0, i32) != 0) {
@@ -884,7 +885,7 @@ static i32 FUN_00413830(Packet00411d90 *packet, void *p2, void *p3) {
   PathNode00411d90 *destination =
       &packet->path
            ->nodes[packet->connection->node_indices[packet->direction == 0]];
-  return FUN_0044c150((GameObject_s *)go, (TeleportNodeView *)destination, 0,
+  return FUN_0044c150((GameObject_s *)go, (AIPATHNODE_s *)destination, 0,
                       FUN_00411890) != 0;
 }
 
@@ -961,8 +962,8 @@ static i32 FUN_00413b80(Packet00411d90 *packet, Object00412f80 *object) {
   PathNode00411d90 *destination =
       &packet->path
            ->nodes[packet->connection->node_indices[packet->direction == 0]];
-  if (FUN_0044c150((GameObject_s *)owner, (TeleportNodeView *)destination, 0,
-                   0) == 0) {
+  if (FUN_0044c150((GameObject_s *)owner, (AIPATHNODE_s *)destination, 0, 0) ==
+      0) {
     object->flags |= 0x2000;
     if (UAT(owner, 0x9db, u8) != 0x46 && UAT(owner, 0x9db, u8) != 0x6b &&
         UAT(owner, 0x9db, u8) != 0x6c) {
@@ -1165,22 +1166,20 @@ static i32 FUN_004143a0(Packet00411d90 *packet, Object00412f80 *object) {
   packet->movement_stopping_distance = 0.0f;
   if ((connection->traversal_flags[packet->direction] & 0x200) == 0 &&
       (packet->path->inside_node_bits[to / 8] & (1 << (to % 8))) != 0) {
-    if (FUN_0044c150((GameObject_s *)owner, (TeleportNodeView *)target, 0, 0) !=
-        0)
+    if (FUN_0044c150((GameObject_s *)owner, (AIPATHNODE_s *)target, 0, 0) != 0)
       return 1;
     packet->path_connection_state = 0;
   } else {
     if (packet->path_connection_state != 0 &&
-        FUN_0044c150((GameObject_s *)owner, (TeleportNodeView *)target, 0, 0) !=
-            0)
+        FUN_0044c150((GameObject_s *)owner, (AIPATHNODE_s *)target, 0, 0) != 0)
       return 1;
     switch (packet->path_connection_state) {
     case 0:
-      if (FUN_005e5a20((Unk5e5a20Obj *)owner) == 0)
+      if (FUN_005e5a20((GameObject_s *)owner) == 0)
         break;
       packet->path_connection_state = 1;
     case 1:
-      if (FUN_005e5a20((Unk5e5a20Obj *)owner) != 0 &&
+      if (FUN_005e5a20((GameObject_s *)owner) != 0 &&
           !(UAT(owner, 0x17c, f32) >
                 UAT(UAT(owner, 0x9bc, char *), 0x38, f32) &&
             UAT(owner, 0x6c, f32) > 0.0f))
@@ -1270,7 +1269,7 @@ static i32 Batman_PreparingForSpecialMove(Packet00411d90 *packet,
           0) {
     FUN_0044c150(
         (GameObject_s *)owner,
-        (TeleportNodeView *)&packet->path
+        (AIPATHNODE_s *)&packet->path
             ->nodes[packet->connection->node_indices[packet->direction == 0]],
         0, 0);
   }
@@ -1286,9 +1285,8 @@ static i32 Batman_MidSpecialMove(void *system, void *packet,
   UAT(owner, 0x15d4, f32) -= FRAMETIME;
   if (UAT(owner, 0x418, char *) != 0) {
     if (UAT(owner, 0x15ca, u8) != 4 &&
-        FUN_0044c150((GameObject_s *)owner,
-                     UAT(owner, 0x418, TeleportNodeView *), 0,
-                     FUN_00411890) != 0) {
+        FUN_0044c150((GameObject_s *)owner, UAT(owner, 0x418, AIPATHNODE_s *),
+                     0, FUN_00411890) != 0) {
       UnkAIReset((UnkAIResetView *)owner);
     } else {
       MidSpecialMoveFn00414850 function = g_unk00935998[UAT(owner, 0x15ca, i8)];
@@ -1486,20 +1484,20 @@ void FUN_004151c0(void *ent) {
               mx.x = 1000000000.0f;
               mx.y = (UAT(a, 0x20, f32) + UAT(b, 0x20, f32)) * 0.5;
               mx.z = 1000000000.0f;
-              if (Ledge_AttachPoint(0, ent, &pos.x, &mn.x, &mx.x, &out, 0, 0,
-                                    0) != 0 &&
+              if (Ledge_AttachPoint(0, (WORLDINFO_s *)ent, &pos.x, &mn.x, &mx.x,
+                                    &out, 0, 0, 0) != 0 &&
                   RotDiff(UAT(e, 0x12, u16), out) < 0)
                 flag = 1;
               pos = UAT(b, 4, nuvec_s);
               mn.y = UAT(b, 0x18, f32);
               mx.y = UAT(b, 0x20, f32);
-              i32 r1 = Ledge_AttachPoint(0, ent, &pos.x, &mn.x, &mx.x, &out, 0,
-                                         0, 0);
+              i32 r1 = Ledge_AttachPoint(0, (WORLDINFO_s *)ent, &pos.x, &mn.x,
+                                         &mx.x, &out, 0, 0, 0);
               pos = UAT(a, 4, nuvec_s);
               mn.y = UAT(a, 0x18, f32);
               mx.y = UAT(a, 0x20, f32);
-              i32 r2 = Ledge_AttachPoint(0, ent, &pos.x, &mn.x, &mx.x, &out, 0,
-                                         0, 0);
+              i32 r2 = Ledge_AttachPoint(0, (WORLDINFO_s *)ent, &pos.x, &mn.x,
+                                         &mx.x, &out, 0, 0, 0);
               void *n = (void *)AIPathCnxHelperSys_AddHelper(
                   (AIPATHCNXHELPERSYS_s *)UAT(ent, 0x4784, void *), (i32)e,
                   0xff, r1, 2);

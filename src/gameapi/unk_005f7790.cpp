@@ -6,6 +6,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "charactermodel_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gameobject1144_unk.h"
@@ -121,8 +122,6 @@ i32 FindPartDebris(PARTDEBRISSYS *system, char *name) {
   return -1;
 }
 
-struct nupad_s;
-
 void edpartSetParticlePage(i32 page);
 i32 NuFileExists(char *name);
 struct nugscn_s;
@@ -159,22 +158,17 @@ i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count);
 
 void edpartStartPage(char page);
 
-struct Unk005f7b30View {
-  char pad0[0x2ae0];
-  i32 page;
-};
-
-void FUN_005f7b30(Unk005f7b30View *a) {
-  if (a->page != -1) {
-    edpartStartPage((char)a->page);
+void FUN_005f7b30(WORLDINFO_s *a) {
+  if (a->page_part != -1) {
+    edpartStartPage((char)a->page_part);
   }
 }
 
 void edpartStopPage(char page);
 
-void FUN_005f7b50(Unk005f7b30View *a) {
-  if (a->page != -1) {
-    edpartStopPage((char)a->page);
+void FUN_005f7b50(WORLDINFO_s *a) {
+  if (a->page_part != -1) {
+    edpartStopPage((char)a->page_part);
   }
 }
 
@@ -202,11 +196,11 @@ void PartImpact_Brick(PART_s *part) {
   f32 t = NuVecMagSqr(&g_unk009c59e4);
   nuvec_s *v80;
   if (t > 0.0f) {
-    part->f22c = part->f22c + 1.0;
-    if (g_unk009622fc < part->f22c)
+    part->reflection_height = part->reflection_height + 1.0;
+    if (g_unk009622fc < part->reflection_height)
       KillPart(part, 0);
   }
-  v80 = (nuvec_s *)((char *)part + 0x80);
+  v80 = &part->velocity;
   if (NuVecMagSqr(v80) < t)
     NuVecAdd(v80, &g_unk009c59e4, v80);
   if (brickimpactwait <= 0.0f) {
@@ -215,7 +209,7 @@ void PartImpact_Brick(PART_s *part) {
       if (m > 1.0f)
         m = 1.0f;
       GameAudio_PlaySfxAndSetVolume(
-          0x50, (nuvec_s *)((char *)part + 0x30),
+          0x50, &part->position,
           NuSinApprox(0x4000 - (i32)((1.0f - m) * -16384.0)));
       brickimpactwait = 0.1f;
     }
@@ -255,7 +249,7 @@ i32 PartDraw_Flickerer(PART_s *part) {
   if (part->time_remaining > 0.0f && GameTimer.update_count % 6 >= 3) {
     u8 b = part->b21a;
     if (b & 0x40) {
-      if (((Part8380 *)part)->flags148 & 2) {
+      if (part->b148 & 2) {
         result = 0;
       }
     } else {
@@ -356,22 +350,16 @@ void MakePartVector(nuvec_s *out, nuvec_s *normal, f32 scale) {
 
 extern nuvec_s v001;
 
-struct TargeterView {
-  u8 pad0[0x1150];
-  Part8380 *collision_target; // 0x1150
-};
-
 Part8380 *FUN_005f80c0(GameObject_s *object_, nuvec_s *position,
                        nuvec_s *direction, f32 radius, f32 range_squared,
                        i32 directional, i32 bolt_id) {
-  TargeterView *object = (TargeterView *)object_;
+  GameObject_s *object = object_;
   Part8380 *previous = 0;
   nuvec_s aim = *direction;
   nuvec_s delta;
   nuvec_s minimum;
   nuvec_s maximum;
-  BoltTypeKw_s *bolt =
-      (BoltTypeKw_s *)BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
+  BoltTypeKw_s *bolt = BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
   Part8380 *part = (Part8380 *)Part;
   Part8380 *best = 0;
   f32 nearest_distance = range_squared;
@@ -423,7 +411,7 @@ Part8380 *FUN_005f80c0(GameObject_s *object_, nuvec_s *position,
     if (!(dot > NuCosApprox(angle)) || !(distance < nearest_distance)) {
       continue;
     }
-    if (part == object->collision_target) {
+    if (part == (Part8380 *)object->target1150) {
       previous = part;
     } else {
       nearest_distance = distance;
@@ -502,20 +490,10 @@ struct KpRenderPart {
   void **specials; // 0x04
   u32 pad8[3];
 };
-struct KpHierarchy {
-  u32 pad0[0x168 / 4];
-  i32 joint_count; // 0x168
-  u32 pad16c[(0x194 - 0x16c) / 4];
-  KpRenderPart *render_parts; // 0x194
-};
-struct KpModel {
-  u32 pad0;
-  KpHierarchy *hier; // 0x04
-};
 struct KpObj {
   u32 pad0[2];
   u32 packet[(0x50 - 8) / 4]; // 0x08
-  KpModel *model;             // 0x50
+  CHARACTERMODEL_s *model;    // 0x50
   KpCharData *cd;             // 0x54
   u32 pad58[(0x68 - 0x58) / 4];
   f32 vx, vy, vz; // 0x68
@@ -575,10 +553,11 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
     layers &= ~(1u << excluded);
   }
   (*(void **)&MakeLayerList) = obj->cd->gc->make_layer_list;
-  EvalModelAnim((CHARACTERMODEL_s *)obj->model, (ANIMPACKET_s *)obj->packet,
-                (numtx_s *)&obj->world, (numtx_s *)joints, 0, 0, 0, layers);
-  count = ((i32 (*)(KpModel *, i16 *, u32))obj->cd->gc->make_layer_list)(
-      obj->model, render_indices, layers);
+  EvalModelAnim(obj->model, (ANIMPACKET_s *)obj->packet,
+                (numtx_s *)obj->world.m, (numtx_s *)joints, 0, 0, 0, layers);
+  count =
+      ((i32 (*)(CHARACTERMODEL_s *, i16 *, u32))obj->cd->gc->make_layer_list)(
+          obj->model, render_indices, layers);
   for (k = 0; k < count; k++) {
     i16 layer = render_indices[k];
     if (layer == -1) {
@@ -590,11 +569,13 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
     if (excluded != -1 && layer == excluded) {
       continue;
     }
-    KpRenderPart *rp = &obj->model->hier->render_parts[layer];
+    KpRenderPart *rp =
+        &(*(KpRenderPart **)((char *)obj->model->hierarchy + 0x194))[layer];
     if (rp->specials == 0) {
       continue;
     }
-    for (i32 joint = 0; joint < obj->model->hier->joint_count; joint++) {
+    for (i32 joint = 0; joint < *(i32 *)((char *)obj->model->hierarchy + 0x168);
+         joint++) {
       if (rp->specials[joint] == 0) {
         continue;
       }
@@ -603,7 +584,7 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
         if (VehicleArea != 0 && (obj->cd->model_flags & 0x2000) &&
             obj->cd->gc->fbc > 0.0f) {
           NuMtxMul((numtx_s *)&matrix, (numtx_s *)&joints[joint],
-                   (numtx_s *)&obj->world);
+                   (numtx_s *)obj->world.m);
           SetKillPartMom(&momentum);
           NuVecScale(&momentum, &momentum, 4.0f);
           momentum.y += 6.0;
@@ -620,7 +601,7 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
                    (obj->cd->gc->flags14c & 0x2000) &&
                    obj->b9db == g_unk00960574) {
           NuMtxMul((numtx_s *)&matrix, (numtx_s *)&joints[joint],
-                   (numtx_s *)&obj->world);
+                   (numtx_s *)obj->world.m);
           SetKillPartMom(&momentum);
           NuVecScale(&momentum, &momentum, 4.0f);
           momentum.y += 2.0;
@@ -636,7 +617,7 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
           params.gravity = -5.0f;
         } else if (VehicleArea != 0 && (obj->cd->model_flags & 0x2000)) {
           NuMtxMul((numtx_s *)&matrix, (numtx_s *)&joints[joint],
-                   (numtx_s *)&obj->world);
+                   (numtx_s *)obj->world.m);
           SetKillPartMom(&momentum);
           NuVecScale(&momentum, &momentum, 4.0f);
           momentum.y += 2.0;
@@ -668,7 +649,7 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
             momentum.z += NuCosApprox(*angle) * amp;
           }
           NuMtxMul((numtx_s *)&matrix, (numtx_s *)&joints[joint],
-                   (numtx_s *)&obj->world);
+                   (numtx_s *)obj->world.m);
           params = (*(KpPartParams *)&Default_ADDPART);
           params.matrix = &matrix;
           params.velocity = &momentum;

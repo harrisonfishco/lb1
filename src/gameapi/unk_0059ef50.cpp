@@ -81,7 +81,7 @@ i32 EDITBUFFERENDSIZE = 0;
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 u32 FUN_0059ef70(void) {
-  return (*(u32 *)&characterbuffer_end) - (*(u32 *)&characterbuffer_base);
+  return characterbuffer_end.addr - characterbuffer_base.addr;
 }
 
 i32 FUN_0059ef80(void) { return CHARACTERBUFFERSIZE; }
@@ -108,9 +108,9 @@ void EndPerm(void) {
   superbuffer_base.addr = world_start;
 
   world_mid = world_start + ((superbuffer_end.addr - world_start) >> 1);
-  WorldInfo[0].buffer_ptr.addr = world_start;
-  WorldInfo[0].buffer_start.addr = world_start;
-  WorldInfo[0].buffer_end.addr = world_mid;
+  WorldInfo->buffer_ptr.addr = world_start;
+  WorldInfo->buffer_start.addr = world_start;
+  WorldInfo->buffer_end.addr = world_mid;
   WorldInfo[1].buffer_ptr.addr = world_mid;
   WorldInfo[1].buffer_start.addr = world_mid;
   WorldInfo[1].buffer_end.addr = superbuffer_end.addr;
@@ -121,16 +121,16 @@ void SetupWorldBuffers(i32 size, i32 mode) {
   if (size <= 0x100000) {
     size = 0x100000;
   }
-  u32 end = size + (*(u32 *)&characterbuffer_base);
-  (*(u32 *)&characterbuffer_end) = end;
-  WorldInfo[0].buffer_start.addr = end;
-  WorldInfo[0].buffer_ptr.addr = end;
+  u32 end = size + characterbuffer_base.addr;
+  characterbuffer_end.addr = end;
+  WorldInfo->buffer_start.addr = end;
+  WorldInfo->buffer_ptr.addr = end;
   if (mode == 1) {
     WorldInfo[1].buffer_ptr.addr = WorldInfo[1].buffer_start.addr =
-        WorldInfo[0].buffer_end.addr = WorldInfo[1].buffer_end.addr;
+        WorldInfo->buffer_end.addr = WorldInfo[1].buffer_end.addr;
   } else {
     WorldInfo[1].buffer_ptr.addr = WorldInfo[1].buffer_start.addr =
-        WorldInfo[0].buffer_end.addr =
+        WorldInfo->buffer_end.addr =
             ((WorldInfo[1].buffer_end.addr - end) >> 1) + end;
   }
 }
@@ -140,17 +140,17 @@ i32 FUN_0059f0a0(i32 force) {
     return 0;
   }
   i32 size = CHARACTERBUFFERSIZE;
-  u32 base = (*(u32 *)&characterbuffer_base);
-  (*(u32 *)&characterbuffer_ptr) = base;
+  u32 base = characterbuffer_base.addr;
+  characterbuffer_ptr.addr = base;
   if (size <= 0x100000) {
     size = 0x100000;
   }
   u32 end = size + base;
   u32 mid = ((WorldInfo[1].buffer_end.addr - end) >> 1) + end;
-  (*(u32 *)&characterbuffer_end) = end;
-  WorldInfo[0].buffer_start.addr = end;
-  WorldInfo[0].buffer_ptr.addr = end;
-  WorldInfo[0].buffer_end.addr = mid;
+  characterbuffer_end.addr = end;
+  WorldInfo->buffer_start.addr = end;
+  WorldInfo->buffer_ptr.addr = end;
+  WorldInfo->buffer_end.addr = mid;
   WorldInfo[1].buffer_start.addr = mid;
   WorldInfo[1].buffer_ptr.addr = mid;
   memset((void *)base, 0, end - base);
