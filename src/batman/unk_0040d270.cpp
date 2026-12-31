@@ -51,12 +51,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 extern i16 id_ROBIN;
 extern u16 id_NIGHTWING;
 
-struct Unk0040e190Inner {
-  char pad0[0x208];
-  i8 v208;
-  char pad1[0x219 - 0x209];
-  i8 v219;
-};
 struct Unk0040e190Slots {
   char pad0[0x14];
   i32 slots[1];
@@ -140,15 +134,6 @@ struct Level40d7a0 {
   u8 pad0[0x7c];
   u8 b7c;
 };
-struct World40d7a0 {
-  u8 pad0[0x12c];
-  i32 level; // 0x12c
-  Level40d7a0 *p130;
-  u8 pad134[0x5228 - 0x134];
-  i32 blowup_count;      // 0x5228
-  u8 pad522c[4];         // 0x522c
-  Blowup40d7a0 *blowups; // 0x5230
-};
 
 extern WORLDINFO_s *WORLD;
 extern nuvec_s v001;
@@ -172,7 +157,7 @@ static __forceinline f32 Unk_Fabs_0040d7a0(f32 f) {
 }
 
 static i32 FUN_0040d7a0(WORLDINFO_s *w, GameObject_s *object, i32 automatic) {
-  World40d7a0 *world = (World40d7a0 *)w;
+  WORLDINFO_s *world = w;
   nuvec_s delta;
   BATARANG_s *batarang = object->batarang;
   i32 selected_type = -1;
@@ -235,12 +220,13 @@ static i32 FUN_0040d7a0(WORLDINFO_s *w, GameObject_s *object, i32 automatic) {
       continue;
     if (FUN_0040d5f0(batarang, candidate))
       continue;
-    if (world->level == g_unk009ca814 && (candidate->flags140c & 0x80000000))
-      continue;
-    if (world->level == (i32)g_unk009ca878 &&
+    if (*(i32 *)&world->current_level == g_unk009ca814 &&
         (candidate->flags140c & 0x80000000))
       continue;
-    if (world->level == (i32)g_unk009ca870 &&
+    if (*(i32 *)&world->current_level == (i32)g_unk009ca878 &&
+        (candidate->flags140c & 0x80000000))
+      continue;
+    if (*(i32 *)&world->current_level == (i32)g_unk009ca870 &&
         (candidate->flags140c & 0x80000000) && context == 0x5b)
       continue;
     if (automatic != 0) {
@@ -306,9 +292,9 @@ static i32 FUN_0040d7a0(WORLDINFO_s *w, GameObject_s *object, i32 automatic) {
   }
   Blowup40d7a0 *blowup = 0;
   Blowup40d7a0 *nearest_blowup = 0;
-  Blowup40d7a0 *candidate_blowup = world->blowups;
+  Blowup40d7a0 *candidate_blowup = (Blowup40d7a0 *)world->gizmo_blowups;
   nearest_distance = 16.0f;
-  for (i = 0; i < world->blowup_count; ++i, ++candidate_blowup) {
+  for (i = 0; i < world->gizmo_blowup_count; ++i, ++candidate_blowup) {
     // the original tests the object-loop pointer here, not `object`
     if (candidate->pb94) {
       if (!(((u32 *)candidate->pb94)[i >> 5] & (1 << (i & 0x1f))))
@@ -373,15 +359,15 @@ static i32 FUN_0040d7a0(WORLDINFO_s *w, GameObject_s *object, i32 automatic) {
 }
 
 i32 Unk_SelectIndex_0040e190(GameObject_s *obj) {
-  Unk0040e190Inner *inner = (Unk0040e190Inner *)obj->p54->game_character;
-  i32 i = inner->v208;
+  GAMECHARACTERDATA_s *inner = obj->p54->game_character;
+  i32 i = inner->hand_locators[0];
   if (((u8)obj->character_context == 0x6b ||
        (u8)obj->character_context == 0x6c ||
        (u8)obj->character_context == 0x46) &&
       i != -1 && obj->p50->points_of_interest[i] != 0) {
     return i;
   }
-  return inner->v219;
+  return inner->throw_locator;
 }
 
 i32 Cheat_IsOn(CHEAT_s *cheat);
@@ -556,7 +542,7 @@ void FUN_0040e830(GameObject_s *o) {
     o->context_variant_flags &= 0xffffffbf;
   } else {
     o->context_variant_flags |= 0x40;
-    *(u8 *)((char *)o + 0x1326) = 1;
+    o->batarang_mode = 1;
   }
   GameAudio_PlaySfx(0x7c, &o->collision_position, 0, 0);
 }
@@ -564,10 +550,10 @@ void FUN_0040e830(GameObject_s *o) {
 void Unk_0040e990(void) {
   DAT_009be678->active = 0;
   DAT_009be678->count = 0;
-  DAT_009be678[0].owner = 0;
-  DAT_009be678[0].object = 0x1f;
-  DAT_009be678[0].glow_object = 0x20;
-  DAT_009be678[0].ribbon = 0;
+  DAT_009be678->owner = 0;
+  DAT_009be678->object = 0x1f;
+  DAT_009be678->glow_object = 0x20;
+  DAT_009be678->ribbon = 0;
   DAT_009be678[1].active = 0;
   DAT_009be678[1].count = 0;
   DAT_009be678[1].owner = 0;
@@ -846,19 +832,19 @@ extern struct TIMER_s g_unk00a96060;
 void Unk_0040f480(WORLDINFO_s *sys_, Unk40f480Obj *obj) {
   WORLDINFO_s *sys = sys_;
   f32 best = 1e9f;
-  char *bestEnt = 0;
+  GIZMOBLOWUP_s *bestEnt = 0;
   i32 bestIdx = -1;
   u32 *mask = obj->mask;
   if (mask != 0) {
-    char *e = (char *)sys->gizmo_blowups;
+    GIZMOBLOWUP_s *e = sys->gizmo_blowups;
     if (e != 0) {
-      for (i32 i = 0; i < sys->gizmo_blowup_count; i++, e += 0x12c) {
-        if (e[0x123] & 1) {
+      for (i32 i = 0; i < sys->gizmo_blowup_count; i++, e++) {
+        if (*(char *)((char *)e + 0x123) & 1) {
           mask[i >> 5] |= 1 << (i & 0x1f);
         } else {
-          u32 fl = *(u32 *)(e + 0xa0);
+          u32 fl = e->flags;
           if (!(fl & 1) && (fl & 0x800000) && (fl & 0x4000)) {
-            if ((fl & 0x8000) && (e[0xa4] & 1)) {
+            if ((fl & 0x8000) && (*(char *)&e->draw_flags & 1)) {
               u32 u = obj->mask[i + 0x10];
               f32 v = (f32)u;
               if (v < best) {
@@ -878,12 +864,11 @@ void Unk_0040f480(WORLDINFO_s *sys_, Unk40f480Obj *obj) {
         } tmp;
         mask[bestIdx + 0x10] = g_unk00a96060.update_count;
         mask[bestIdx >> 5] &= ~(1 << (bestIdx & 0x1f));
-        NuVecSub((nuvec_s *)&tmp, (nuvec_s *)(bestEnt + 0x58),
-                 (nuvec_s *)obj->pos);
+        NuVecSub((nuvec_s *)&tmp, &bestEnt->mid_position, (nuvec_s *)obj->pos);
         if (!NewRayCastScaleYMask((nuvec_s *)obj->pos, (nuvec_s *)&tmp, 0.0f,
                                   1.0f, 0, 0) ||
-            (*(i16 *)(bestEnt + 0x10e) != -1 &&
-             TerrainPlatId() == *(i16 *)(bestEnt + 0x10e)))
+            (bestEnt->platform_id != -1 &&
+             TerrainPlatId() == bestEnt->platform_id))
           mask[bestIdx >> 5] |= 1 << (bestIdx & 0x1f);
       }
     }
@@ -1044,13 +1029,13 @@ void FUN_0040fc20(GameObject_s *o_) {
       Unk_0040f840(o);
     } else if (AnimPlaying((ANIMPACKET_s *)&o->anim_time, o->context_animation,
                            0, 0)) {
-      if (*(f32 *)(((char *)o->p112c) + 0x28) > 0.0f &&
+      if (o->p112c->input_magnitude > 0.0f &&
           ((u8)o->character_context) == 0x50) {
         *(u8 *)&o->character_context = 0xff;
       } else {
         o->context_timer -= FRAMETIME;
         if (o->context_timer <= 0.0f) {
-          if (*(u32 *)(((char *)o->p112c) + 4) & g_unk0095f72c) {
+          if (o->p112c->buttons_held & g_unk0095f72c) {
             if (!Unk_0040f840(o)) {
               o->f1270 = 0.0f;
               *(u8 *)&o->character_context = 0xff;
@@ -1077,7 +1062,7 @@ void FUN_0040fc20(GameObject_s *o_) {
       if (st != 0x6e || (o->p54->game_character->flags13c & 0x80000)) {
         o->flags130c |= 0x1000000;
         o->context_variant_flags |= 0x20000;
-        if (*(u32 *)(((char *)o->p112c) + 8) & g_unk0095f728) {
+        if (o->p112c->buttons_pressed & g_unk0095f728) {
           FUN_0040e630(o->batarang);
           o->flags130c &= 0xfeffffff;
           o->f1270 = 0.0f;
@@ -1085,15 +1070,15 @@ void FUN_0040fc20(GameObject_s *o_) {
           return;
         }
       }
-      i32 hold = (*(u32 *)(((char *)o->p112c) + 4) & g_unk0095f72c) ||
-                 o->context_timer < 0.3f;
+      i32 hold =
+          (o->p112c->buttons_held & g_unk0095f72c) || o->context_timer < 0.3f;
       if (hold) {
         if (((i32 *)o->p50->animations)[o->context_animation] == 0 ||
             AnimPlaying((ANIMPACKET_s *)&o->anim_time, o->context_animation, 1,
                         0)) {
           o->context_timer = o->context_timer + FRAMETIME;
-          f32 fx = *(f32 *)(((char *)o->p112c) + 0x2c) * 1.25;
-          f32 fy = *(f32 *)(((char *)o->p112c) + 0x30) * 1.25;
+          f32 fx = o->p112c->input_direction_z * 1.25;
+          f32 fy = o->p112c->input_direction_x * 1.25;
           if (fx != 0.0f || fy != 0.0f) {
             o->context_variant_flags |= 0x200;
           }
@@ -1101,7 +1086,7 @@ void FUN_0040fc20(GameObject_s *o_) {
               !(o->context_timer < 0.25f)) {
             for (i = o->batarang->aim_trail_count - 1; i >= 0; i--) {
               if (i < 7) {
-                o->batarang->aim_trail[i + 1] = *&o->batarang->aim_trail[i];
+                o->batarang->aim_trail[i + 1] = o->batarang->aim_trail[i];
               }
             }
           } else {
@@ -1125,7 +1110,7 @@ void FUN_0040fc20(GameObject_s *o_) {
           KeepPointOnScreen(&o->batarang->aim, &o->batarang->aim_velocity);
           if ((o->context_variant_flags & 0x200) &&
               !(o->context_timer < 0.25f)) {
-            o->batarang->aim_trail[0] = *&o->batarang->aim;
+            o->batarang->aim_trail[0] = o->batarang->aim;
             if (o->batarang->aim_trail_count < 8) {
               o->batarang->aim_trail_count += 1;
             }
@@ -1137,7 +1122,7 @@ void FUN_0040fc20(GameObject_s *o_) {
             (Cheat_IsOn(&g_unk00936f10[CHEAT_MOREBATARANGTARGETS]) &&
              o->batarang->count < 10)) {
           if (FUN_0040d7a0(WORLD, o, 0) && (o->flags1fc & 0x80)) {
-            NewBuzzFrames((nupad_s *)(*(void **)((char *)o->p112c)), 1, 0);
+            NewBuzzFrames((nupad_s *)((void *)o->p112c->bound_pad), 1, 0);
             GameAudio_PlaySfx(((u8)o->b24c) == 1 ? 0x7b : 0x7a,
                               &o->collision_position, 0, 0);
           }
@@ -1177,7 +1162,7 @@ void FUN_0040fc20(GameObject_s *o_) {
     } else if (o->context_phase == 1) {
       f32 *anim = 0;
       o->context_variant_flags &= 0xfffdffff;
-      if (*(u32 *)(((char *)o->p112c) + 8) & g_unk0095f728) {
+      if (o->p112c->buttons_pressed & g_unk0095f728) {
         o->landing_followup = 1;
       }
       if (((o->context_variant_flags >> 6) & 1) && o->landing_followup == 1 &&
@@ -1185,8 +1170,8 @@ void FUN_0040fc20(GameObject_s *o_) {
         FUN_005cf760(o, 0, -1);
         o->flags1310 |= 0x8000;
       } else if (((o->context_variant_flags >> 6) & 1) &&
-                 *(f32 *)(((char *)o->p112c) + 0x28) > 0.0f &&
-                 o->context_timer >= 0.3f && st == 0x4d) {
+                 o->p112c->input_magnitude > 0.0f && o->context_timer >= 0.3f &&
+                 st == 0x4d) {
         *(u8 *)&o->character_context = 0xff;
       } else if (((i32 *)o->p50->animations)[o->context_animation] == 0 ||
                  (anim = AnimPlaying((ANIMPACKET_s *)&o->anim_time,
@@ -1214,13 +1199,12 @@ void FUN_0040fc20(GameObject_s *o_) {
               (frame = AnimListFrame(o->p50, o->context_animation, 2),
                anim && *anim > 0.0f && *anim >= frame)) {
             o->context_variant_flags |= 0x40;
-            (*(u8 *)((char *)o + (0x1326))) = 1;
+            o->batarang_mode = 1;
           }
         }
       }
     }
-    if (!(o->context_variant_flags & 0x40) &&
-        (*(u8 *)((char *)o + (0x1326))) == 0) {
+    if (!(o->context_variant_flags & 0x40) && o->batarang_mode == 0) {
       o->flags130c |= 0x1000000;
     }
   } else if ((o->flags1fc & 0x80) &&
@@ -1336,11 +1320,7 @@ i32 FUN_004108c0(BATARANG_s *obj, nuvec_s *out) {
       effect[1] = 0x7d;
       amount[1] = 75.0f;
       colour = 0xff007fff;
-    } else if (((*(u8 *)((char *)(*(char **)((char *)(*(char **)((char *)obj +
-                                                                 (0x164))) +
-                                             (0x1144))) +
-                         (0x14))) &
-                0x10) &&
+    } else if ((obj->owner->p1144->b14 & 0x10) &&
                Cheat_IsOn(&g_unk00936f10[CHEAT_FREEZINGBATARANGS])) {
       effect[0] = 0x7e;
       amount[0] = 75.0f;
@@ -1454,17 +1434,13 @@ void FUN_00410fe0(WORLDINFO_s *pl) {
           o = e->owner;
           if (o->p112c->buttons_held & g_unk0095f72c) {
             Unk_0040f840(o);
-          } else if ((*(f32 *)((char *)((char *)o->p112c) + (0x28))) == 0.0f) {
+          } else if (o->p112c->input_magnitude == 0.0f) {
             u8 c = ((u8)o->character_context);
             if (c == 0xff ||
                 ((c == 0x46 || c == 0x6b || c == 0x44 || c == 0x6e) &&
                  ((u8)o->character_context) == 0xff)) {
               if (AnimPlaying((ANIMPACKET_s *)&o->anim_time, 0x97, 1, 0) &&
-                  (*(i32 *)((char *)((
-                                *(char **)((char *)((
-                                               *(char **)((char *)(e->owner) +
-                                                          (0x50)))) +
-                                           (0xc)))) +
+                  (*(i32 *)((char *)((char *)e->owner->p50->animations) +
                             (0x260))) != 0) {
                 e->owner->character_context = 0x50;
                 e->owner->context_animation = 0x98;
@@ -1504,7 +1480,7 @@ void FUN_00410fe0(WORLDINFO_s *pl) {
             } else if ((*(i32 *)&pl->current_level) == (i32)g_unk009ca80c &&
                        (u16)tgt->character_id == (u16)id_PENGUIN &&
                        (tgt->flags140c & 0x80000000) && (u8)tgt->b24c == 0xff &&
-                       ((*(u8 *)((char *)(e->owner) + (0x1fc))) & 0x80)) {
+                       (e->owner->b1fc & 0x80)) {
               tgt->flags140c |= 2;
             } else if ((*(i32 *)&pl->current_level) == gb &&
                        (u16)tgt->character_id == (u16)id_POISONBATTRAP &&
@@ -1539,14 +1515,14 @@ void FUN_00410fe0(WORLDINFO_s *pl) {
   if (g_unk009c34fc != 0 && g_unk00ac73a8 == 0 &&
       AvailableToPlayer(0, 0x20000000, 0, -1, 0, 1) &&
       FindGameMsgs(8, 0, 0, -1, 0, 0) < 3) {
-    char *p = ((char *)pl->gizmo_blowups);
+    GIZMOBLOWUP_s *p = pl->gizmo_blowups;
     i32 total = pl->gizmo_blowup_count;
     i32 i;
     cnt = 0;
-    for (i = 0; i < total; i++, p += 0x12c) {
+    for (i = 0; i < total; i++, p++) {
       if ((g_unk009bf2f8[0][i >> 5] & (1 << (i & 31))) ||
           (g_unk009bf2f8[1][i >> 5] & (1 << (i & 31)))) {
-        list[cnt++] = p;
+        list[cnt++] = (char *)p;
       }
     }
     if (cnt > 0) {

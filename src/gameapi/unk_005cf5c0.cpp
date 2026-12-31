@@ -1,6 +1,7 @@
 // gameapi/unk_005cf5c0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_type_unk.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig.h"
@@ -16,8 +17,8 @@
 #include "gamepads_unk.h"
 struct TECHNO_s;
 
-i32 Unk005cf990(char *obj);
-i32 Unk005cf9e0(char *obj);
+i32 Unk005cf990(GameObject_s *obj);
+i32 Unk005cf9e0(GameObject_s *obj);
 
 f32 g_unk00960bc4 = 1.14f;
 f32 g_unk00960bc8 = 1.0f;
@@ -152,31 +153,31 @@ void Unk005cf920(GameObject_s *obj) {
   }
 }
 
-i32 Unk005cf990(char *obj) {
+i32 Unk005cf990(GameObject_s *obj) {
   i16 a = g_unk009618c8;
-  if (a != -1 && (*(i32 **)(*(char **)(obj + 0x50) + 0xc))[a] != 0) {
+  if (a != -1 && ((i32 *)obj->p50->animations)[a] != 0) {
     return a;
   }
   a = g_unk009618b8;
-  if (a != -1 && (*(i32 **)(*(char **)(obj + 0x50) + 0xc))[a] != 0) {
+  if (a != -1 && ((i32 *)obj->p50->animations)[a] != 0) {
     return a;
   }
-  return *(i16 *)(obj + 0x1640);
+  return obj->jump_animation;
 }
 
 extern i16 g_unk009618cc;
 extern i16 g_unk009618c0;
 
-i32 Unk005cf9e0(char *obj) {
+i32 Unk005cf9e0(GameObject_s *obj) {
   i16 a = g_unk009618cc;
-  if (a != -1 && (*(i32 **)(*(char **)(obj + 0x50) + 0xc))[a] != 0) {
+  if (a != -1 && ((i32 *)obj->p50->animations)[a] != 0) {
     return a;
   }
   a = g_unk009618c0;
-  if (a != -1 && (*(i32 **)(*(char **)(obj + 0x50) + 0xc))[a] != 0) {
+  if (a != -1 && ((i32 *)obj->p50->animations)[a] != 0) {
     return a;
   }
-  return *(i16 *)(obj + 0x1642);
+  return obj->land_animation;
 }
 
 struct CHARCONTEXTINFO_s;
@@ -1022,16 +1023,15 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
       nuvec_s start;
       nuvec_s end;
       FUN_005cfc30(object, &start, &end);
-      AddGameDebrisRot(*(APIDEBRISSYS_s **)((char *)world + 0x138), hit_effect,
-                       &start, ParticlesPerSecond(20.0f, FRAMETIME), 0, 0);
+      AddGameDebrisRot(world->debris_sys, hit_effect, &start,
+                       ParticlesPerSecond(20.0f, FRAMETIME), 0, 0);
       while (count > 0) {
         const f32 t = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f));
         nuvec_s position;
         position.x = (end.x - start.x) * t + start.x;
         position.y = (end.y - start.y) * t + start.y;
         position.z = (end.z - start.z) * t + start.z;
-        AddGameDebrisRot(*(APIDEBRISSYS_s **)((char *)world + 0x138),
-                         hit_effect, &position, 1, 0, 0);
+        AddGameDebrisRot(world->debris_sys, hit_effect, &position, 1, 0, 0);
         --count;
       }
     }
@@ -1698,8 +1698,8 @@ void FUN_005d2c50(GameObject_s *obj) {
           AddExplosion((nuvec_s *)origin, 2.0f, 0.4f, obj, (i8)obj->slam_effect,
                        0x19, -1);
         }
-        AISysGetCharacterPathPos(*(AISYS_s **)((char *)world + 0x2bf8), obj,
-                                 (AIPACKET_s *)&obj->u290, 0xff, 1);
+        AISysGetCharacterPathPos(world->aisys, obj, (AIPACKET_s *)&obj->u290,
+                                 0xff, 1);
       }
     } else {
       fraction = obj->context_timer / obj->context_duration;

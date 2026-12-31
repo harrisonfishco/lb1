@@ -23,6 +23,7 @@
 
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
+#include "addpart_unk.h"
 #include "bolttype_unk.h"
 #include <stddef.h>
 #include <string.h>
@@ -915,42 +916,9 @@ struct KPAnimSet {
   char pad0[0x24];
   KPObj *objects;
 };
-struct KPAddPart {
-  numtx_s *matrix;
-  u32 pad4;
-  nuvec_s *velocity;
-  u32 padc[2];
-  f32 start_radius;
-  f32 end_radius;
-  f32 gravity;
-  u32 pad20;
-  void *special;
-  u32 pad28;
-  u32 flags;
-  u32 pad30[3];
-  void *impact_fn;
-  u32 pad40[(0x50 - 0x40) / 4];
-  void *stop_fn;
-  u32 pad54;
-  void *draw_fn;
-  u32 pad5c[(0x9c - 0x5c) / 4];
-  f32 time_step;
-  u32 pada0[(0xd4 - 0xa0) / 4];
-  u8 flicker_flags;
-  u8 padd5a;
-  u8 padd5b;
-  u8 padd5c;
-};
-struct AddPartParams;
-extern AddPartParams Default_ADDPART;
 extern nuvec_s v000;
 extern f32 FRAMETIME;
 struct PART_s;
-struct AddPartParams;
-PART_s *AddPart(AddPartParams *part);
-extern void PartStop_Flickerer(PART_s *part);
-i32 PartDraw_Flickerer(PART_s *part);
-void PartImpact_Brick(PART_s *part);
 
 void GizBuildIt_KillParts(GIZBUILDIT *buildit) {
   nuvec_s velocity;
@@ -966,22 +934,22 @@ void GizBuildIt_KillParts(GIZBUILDIT *buildit) {
   while (object != NULL) {
     PART_s *part;
     numtx_s matrix;
-    KPAddPart params = (*(KPAddPart *)&Default_ADDPART);
+    AddPartParams params = Default_ADDPART;
     KPAnimData *data = object->data;
     matrix = data->end_mtx;
     params.matrix = &matrix;
     params.velocity = &velocity;
-    params.special = &object->special;
+    params.special = (nuhspecial_s *)&object->special;
     params.start_radius = 0.2f;
     params.end_radius = 0.2f;
     params.gravity = -4.0f;
     params.flags = 0x90;
     params.flicker_flags = 1;
-    params.stop_fn = (void *)PartStop_Flickerer;
-    params.draw_fn = (void *)PartDraw_Flickerer;
-    params.impact_fn = (void *)PartImpact_Brick;
+    params.stop_fn = PartStop_Flickerer;
+    params.draw_fn = PartDraw_Flickerer;
+    params.impact_fn = PartImpact_Brick;
     params.time_step = FRAMETIME;
-    part = AddPart((AddPartParams *)&params);
+    part = AddPart(&params);
     if (part != NULL) {
       part->time_remaining = qrand() * 1.5259021893143654e-05 * 2.0 + 7.0;
     }
@@ -1655,13 +1623,14 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
           }
           if (builder != NULL) {
             if (buzz_time > 0.0f) {
-              NewBuzz((nupad_s *)(*(void **)builder->p112c), buzz_time, 0);
+              NewBuzz((nupad_s *)((void *)builder->p112c->bound_pad), buzz_time,
+                      0);
             } else if (buzz_frames != 0) {
-              NewBuzzFrames((nupad_s *)(*(void **)builder->p112c), buzz_frames,
-                            0);
+              NewBuzzFrames((nupad_s *)((void *)builder->p112c->bound_pad),
+                            buzz_frames, 0);
             }
             if (buildit->build_state == 0 &&
-                ((*(u32 *)((u8 *)builder->p112c + 4) & g_unk0095f730) ||
+                ((builder->p112c->buttons_held & g_unk0095f730) ||
                  (builder->flags1f8 & 0x40000))) {
               builder->flags130c =
                   ((~builder->flags130c ^ builder->flags130c) & 0x8000) ^

@@ -74,26 +74,20 @@ extern void DebrisStatusAlwaysOn(i32 *handle);
 extern void DebrisStatusAlwaysOff(i32 *handle);
 struct WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
-struct UnkWorldPage2 {
-  char pad0[0x2adc];
-  u8 page;
-  char pad1[7];
-  i32 startPage;
-};
 void FUN_005818d0(i32 v);
 void SetUnk00a28cd0(i32 v);
 extern "C" void edanimStartPage(i32 page);
 
-void FUN_006424c0(UnkWorldPage2 *w) {
+void FUN_006424c0(WORLDINFO_s *w) {
   if (DEBPAGE_AREA != -1) {
     FUN_005818d0(DEBPAGE_AREA);
   }
-  if (*(i32 *)&w->page != -1) {
-    FUN_005818d0(w->page);
+  if (w->page_pp != -1) {
+    FUN_005818d0(*(u8 *)&w->page_pp);
   }
   SetUnk00a28cd0(1);
-  if (w->startPage >= 0) {
-    edanimStartPage(w->startPage);
+  if (w->page_anim >= 0) {
+    edanimStartPage(w->page_anim);
   }
 }
 
@@ -101,12 +95,12 @@ extern "C" void edanimStopPage(i32 page);
 void edppStopPage(i8 page);
 void DebFreeAllCreatedEffects(void);
 
-void FUN_00642510(UnkWorldPage2 *w) {
-  if (w->startPage != -1) {
-    edanimStopPage(w->startPage);
+void FUN_00642510(WORLDINFO_s *w) {
+  if (w->page_anim != -1) {
+    edanimStopPage(w->page_anim);
   }
-  if (*(i32 *)&w->page != -1) {
-    edppStopPage(w->page);
+  if (w->page_pp != -1) {
+    edppStopPage(*(u8 *)&w->page_pp);
   }
   if (g_unk009665e8 != -1) {
     edppStopPage(g_unk009665e8);

@@ -612,38 +612,26 @@ void SwapUnk5d9580(Unk5d9580Buf *a, Unk5d9580Buf *b) {
   *b = tmp;
 }
 
-struct Unk5d95e0Obj {
-  char pad0[0x12c];
-  struct {
-    char pad[0xf0];
-    u16 f0;
-  } *p12c;
-  char pad130[0x5224 - 0x130];
-  i32 n5224;
-  i32 n5228;
-  char *p522c;
-  Unk5d9580Buf *arr5230;
-  char pad5234[0x5258 - 0x5234];
-  i32 n5258;
-};
-
 struct Unk5d95e0Elem {
   char pad[0xb0];
   char *key;
   char pad2[0x12c - 0xb4];
 };
 
-void Unk5d95e0_SortByKey(Unk5d95e0Obj *obj) {
+void Unk5d95e0_SortByKey(WORLDINFO_s *obj) {
   i32 i;
   i32 k = 0;
-  char *key = obj->p522c;
-  for (i = 0; i < obj->n5224; i++) {
-    for (i = 0; i < obj->p12c->f0 + obj->n5258; i++, key += 0x10c) {
-      for (; k < obj->n5228; k++) {
-        Unk5d95e0Elem *e = (Unk5d95e0Elem *)obj->arr5230 + k;
+  char *key = (char *)obj->gizmo_blowup_types;
+  for (i = 0; i < obj->gizmo_blowup_type_count; i++) {
+    for (i = 0; i < obj->current_level->max_gizmoblowuptypes +
+                        obj->gizmo_blowup_extra_types;
+         i++, key += 0x10c) {
+      for (; k < obj->gizmo_blowup_count; k++) {
+        Unk5d95e0Elem *e = (Unk5d95e0Elem *)obj->gizmo_blowups + k;
         if (e->key != key) {
           Unk5d95e0Elem *f = e + 1;
-          Unk5d95e0Elem *end = (Unk5d95e0Elem *)obj->arr5230 + obj->n5228;
+          Unk5d95e0Elem *end =
+              (Unk5d95e0Elem *)obj->gizmo_blowups + obj->gizmo_blowup_count;
           for (;; f++) {
             if (f == end)
               goto done;
@@ -688,9 +676,6 @@ void GizmoBlowupAddDefaultExplosionDebris(nuvec_s *position) {
 
 struct PART_s;
 
-PART_s *AddPart(AddPartParams *parameters);
-void PartStop_Flickerer(PART_s *part);
-i32 PartDraw_Flickerer(PART_s *part);
 i32 ReleaseHearts(void);
 struct EXPLOSION;
 EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
@@ -707,7 +692,6 @@ void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32);
 extern f32 FRAMETIME;
 
 extern nuvec_s v010;
-extern AddPartParams Default_ADDPART;
 
 // from saga-pc legoapi/gizmoblowups.cpp (GizmoBlowUp_AddEffects)
 void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 count,

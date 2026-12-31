@@ -413,16 +413,8 @@ struct Unk5e3410Ent {
   nuvec_s *pts; // 0x4c
   i32 n;        // 0x50
 };
-struct Unk5e30f0World {
-  char pad0[0x481c];
-  Unk5e2e90Ent *ents; // 0x481c
-  i32 count;          // 0x4820
-  u32 pad4824[(0x53a4 - 0x4824) / 4];
-  Unk5e3410Ent *tbl; // 0x53a4
-  i32 tblcount;      // 0x53a8
-};
 
-void FUN_005e30f0(Unk5e30f0World *w, u32 *mem, void **unused) {
+void FUN_005e30f0(WORLDINFO_s *w, u32 *mem, void **unused) {
   f32 buf[384];
   SPLINEPOS_s pos;
   nuvec_s best;
@@ -433,20 +425,23 @@ void FUN_005e30f0(Unk5e30f0World *w, u32 *mem, void **unused) {
   i32 total = 0;
   i32 a;
   f32 *out;
-  if (w->tbl == 0) {
+  if (w->u53a4 == 0) {
     *mem = (*mem + 3) & 0xfffffffc;
-    w->tbl = (Unk5e3410Ent *)*mem;
+    w->u53a4 = (Unk5e3410Ent *)*mem;
     *mem += 0x2a0;
-    memset(w->tbl, 0, 0x2a0);
-    w->tblcount = 0;
-    for (i = 0; i < w->count; i++) {
-      if (w->ents[i].id == g_unk00ad1fdc &&
-          NuSpecialExistsFn((nuhspecial_s *)w->ents[i].sp) == 0) {
-        i16 *sp = (i16 *)w->ents[i].spline;
+    memset(w->u53a4, 0, 0x2a0);
+    w->u53a4_count = 0;
+    for (i = 0; i < w->spline_count; i++) {
+      if (((Unk5e2e90Ent *)w->splines)[i].id == g_unk00ad1fdc &&
+          NuSpecialExistsFn(
+              (nuhspecial_s *)((Unk5e2e90Ent *)w->splines)[i].sp) == 0) {
+        i16 *sp = (i16 *)((Unk5e2e90Ent *)w->splines)[i].spline;
         if (sp != 0 && *sp >= 1) {
           n = 0;
           memset(buf, 0, 0x600);
-          InitSplinePosition(&pos, (nugspline_s *)w->ents[i].spline, 0.0f, 0);
+          InitSplinePosition(
+              &pos, (nugspline_s *)((Unk5e2e90Ent *)w->splines)[i].spline, 0.0f,
+              0);
           if (pos.finished == 0) {
             out = buf;
             do {
@@ -482,14 +477,14 @@ void FUN_005e30f0(Unk5e30f0World *w, u32 *mem, void **unused) {
             } while (pos.finished == 0);
             if (n != 0) {
               i32 size = n * 0xc;
-              w->tbl[w->tblcount].pts = (nuvec_s *)(*mem);
+              w->u53a4[w->u53a4_count].pts = (nuvec_s *)(*mem);
               *mem += size;
-              NuMemCpy((void *)w->tbl[w->tblcount].pts, buf, size);
-              w->tbl[w->tblcount].n = n;
-              w->tblcount++;
+              NuMemCpy((void *)w->u53a4[w->u53a4_count].pts, buf, size);
+              w->u53a4[w->u53a4_count].n = n;
+              w->u53a4_count++;
             }
           }
-          if (total == 0x80 || w->tblcount == 8)
+          if (total == 0x80 || w->u53a4_count == 8)
             return;
         }
       }
@@ -505,20 +500,20 @@ extern GameObject_s *Player[8];
 extern i32 CUTSTOPGAME;
 extern i32 g_unk00960494;
 
-void FUN_005e3410(Unk5e30f0World *w) {
+void FUN_005e3410(WORLDINFO_s *w) {
   f32 rate = FRAMETIME / (1.0f / 60.0f);
   nuvec_s tmp;
   if (CUTSTOPGAME != 0)
     return;
-  FUN_005e2e90((WORLDINFO_s *)w);
-  if (w->tblcount == 0)
+  FUN_005e2e90(w);
+  if (w->u53a4_count == 0)
     return;
-  for (i32 i = 0; i < w->tblcount; i++) {
-    if (NuRandFloat() < w->tbl[i].n * (1.0f / 128.0f) * 0.8f * rate) {
-      i32 k = (i32)(NuRandFloat() * w->tbl[i].n);
+  for (i32 i = 0; i < w->u53a4_count; i++) {
+    if (NuRandFloat() < w->u53a4[i].n * (1.0f / 128.0f) * 0.8f * rate) {
+      i32 k = (i32)(NuRandFloat() * w->u53a4[i].n);
       AddVariableShotDebrisEffectTimed1(
-          (*(Unk5e2de0P138 **)((char *)w + 0x138))->effects[g_unk0096664c * 5],
-          &w->tbl[i].pts[k], 0x35, FRAMETIME, 0, 0, 0);
+          w->debris_sys->entries[g_unk0096664c].effect, &w->u53a4[i].pts[k],
+          0x35, FRAMETIME, 0, 0, 0);
     }
   }
   for (i32 j = 0; j < 8; j++) {
@@ -527,12 +522,13 @@ void FUN_005e3410(Unk5e30f0World *w) {
         (*(i32(*(*))(char *)) & ClimbCheckFn) != 0 &&
         (*(i32(*(*))(char *)) & ClimbCheckFn)((char *)Player[j]) != 0) {
       f32 best = 1000000000.0f;
-      for (i32 i = 0; i < w->tblcount; i++) {
-        f32 d = NuVecDist(w->tbl[i].pts, &Player[j]->collision_position, &tmp);
+      for (i32 i = 0; i < w->u53a4_count; i++) {
+        f32 d =
+            NuVecDist(w->u53a4[i].pts, &Player[j]->collision_position, &tmp);
         if (d < best)
           best = d;
-        if (w->tbl[i].n != 1) {
-          d = NuVecDist(&w->tbl[i].pts[w->tbl[i].n - 1],
+        if (w->u53a4[i].n != 1) {
+          d = NuVecDist(&w->u53a4[i].pts[w->u53a4[i].n - 1],
                         &Player[j]->collision_position, &tmp);
           if (d < best)
             best = d;
@@ -541,8 +537,7 @@ void FUN_005e3410(Unk5e30f0World *w) {
       if (best < g_unk00961724) {
         if (best <= 0.0f)
           best = 0.0001f;
-        FUN_005e2de0((WORLDINFO_s *)w, Player[j],
-                     NuFmin(0.2f, NuFmax(0.05f / best, 0.001f)));
+        FUN_005e2de0(w, Player[j], NuFmin(0.2f, NuFmax(0.05f / best, 0.001f)));
         if (best < g_unk00961728)
           ConstantRumble(Player[j],
                          (1.0f - best / g_unk00961728) * g_unk0096172c, 0.0f);
@@ -887,8 +882,7 @@ i32 FUN_005e4080(GameObject_s *o, u16 input) {
   if (!(o->p112c->input_magnitude > 0.0f))
     return 1;
   if (o->p1578 != 0 && o->b9dd == 5 && bit7 == 0) {
-    FUN_0065f200((nugspline_s *)(*(nugspline_s **)o->p1578), from, &hit, &i0,
-                 &i1, 0, 0, 0);
+    FUN_0065f200((*(nugspline_s **)o->p1578), from, &hit, &i0, &i1, 0, 0, 0);
     NuVecSub(&d, &hit, &o->collision_position);
     NuVecScale(&d, &d, UNK005E4080_PULL);
     NuVecAdd(&o->target_velocity, &o->target_velocity, &d);
@@ -899,8 +893,7 @@ i32 FUN_005e4080(GameObject_s *o, u16 input) {
     return bit7 + 1;
   }
   if (o->p1578 != 0 && (o->b9dd != 5 || bit7 == 0)) {
-    FUN_0065f200((nugspline_s *)(*(nugspline_s **)o->p1578), from, &hit, &i0,
-                 &i1, 0, 0, 0);
+    FUN_0065f200((*(nugspline_s **)o->p1578), from, &hit, &i0, &i1, 0, 0, 0);
     NuVecSub(&d, &hit, &o->collision_position);
     NuVecScale(&d, &d, UNK005E4080_PULL);
     NuVecAdd(&o->target_velocity, &o->target_velocity, &d);
@@ -917,8 +910,7 @@ i32 FUN_005e4080(GameObject_s *o, u16 input) {
     return 1;
   }
   if (o->p1578 != 0) {
-    FUN_0065f200((nugspline_s *)(*(nugspline_s **)o->p1578), from, &hit, &i0,
-                 &i1, 0, 0, 0);
+    FUN_0065f200((*(nugspline_s **)o->p1578), from, &hit, &i0, &i1, 0, 0, 0);
     NuVecSub(&d, &hit, &o->collision_position);
     NuVecScale(&d, &d, UNK005E4080_PULL);
     NuVecAdd(&o->target_velocity, &o->target_velocity, &d);
@@ -1023,8 +1015,8 @@ i32 Unk_ClimbVelocity_005e4790(GameObject_s *o) {
     o->target_velocity.x = NuSinApprox(o->movement_facing_angle) * speed;
     o->target_velocity.z = NuCosApprox(o->movement_facing_angle) * speed;
     if (o->p1578 != 0) {
-      FUN_0065f200((nugspline_s *)(*(nugspline_s **)o->p1578),
-                   &o->collision_position, &hit, &i0, &i1, 0, 0, 0);
+      FUN_0065f200((*(nugspline_s **)o->p1578), &o->collision_position, &hit,
+                   &i0, &i1, 0, 0, 0);
       NuVecSub(&d, &hit, &o->collision_position);
       NuVecScale(&d, &d, 3.0f);
       NuVecAdd(&o->target_velocity, &o->target_velocity, &d);
@@ -1044,7 +1036,7 @@ i32 Unk_ClimbVelocity_005e4790(GameObject_s *o) {
 }
 
 // from saga-pc legoapi/climbing.cpp
-void *CreateClimbObjectSys(VARIPTR *buffer, VARIPTR *end, i32 count) {
+CLIMB_SYSTEM *CreateClimbObjectSys(VARIPTR *buffer, VARIPTR *end, i32 count) {
   CLIMB_SYSTEM *system = NULL;
   if (count != 0) {
     system = (CLIMB_SYSTEM *)GameBufferAlloc(buffer, end, sizeof(*system));
@@ -1061,12 +1053,6 @@ void ClimbObject_FindNormal(climb_slot_s *object);
 
 extern NUVEC v001;
 
-struct World005e4c60 {
-  char pad0[0x2bf8];
-  i32 f2bf8;
-  char pad1[0x478c - 0x2bfc];
-  CLIMB_SYSTEM *climb;
-};
 extern "C" NUVEC ShadNorm;
 
 void ClimbObject_FindNormal(climb_slot_s *object) {
@@ -1109,47 +1095,34 @@ struct Unk5e4b30Buf {
   u16 count;
   u16 cap;
 };
-struct Unk5e4b30Item {
-  char pad0[0x12];
-  u16 count;
-  char pad14[0x80 - 0x14];
-  u32 *entries;
-};
 struct Unk5e4b30List {
   u8 n;
   char pad1[3];
-  Unk5e4b30Item **items;
+  AIPATH_s **items;
 };
 struct Unk5e4b30Sys {
   char pad0[0x21c];
   Unk5e4b30List *list;
 };
-struct Unk5e4b30World {
-  char pad0[0x2bf8];
-  Unk5e4b30Sys *sys;
-  char pad2bfc[0x478c - 0x2bfc];
-  Unk5e4b30Buf *buf;
-};
 extern u32 LEGO_AIPATHCNX_VARIANT_FLAG0;
 extern u32 LEGO_AIPATHCNX_VARIANT_FLAG1;
 
-void FUN_005e4b30(Unk5e4b30World *w) {
-  if (w && w->sys && w->sys->list && w->buf) {
-    w->buf->count = 0;
-    memset(w->buf->data, 0, w->buf->cap << 5);
-    for (i32 i = 0; i < w->sys->list->n; i++) {
-      Unk5e4b30Item *it = w->sys->list->items[i];
+void FUN_005e4b30(WORLDINFO_s *w) {
+  if (w && w->aisys && w->aisys->path_sys && w->climb_sys) {
+    w->climb_sys->count = 0;
+    memset((char *)w->climb_sys->objects, 0, w->climb_sys->capacity << 5);
+    for (i32 i = 0; i < w->aisys->path_sys->path_count; i++) {
+      AIPATH_s *it = w->aisys->path_sys->paths[i];
       if (it) {
-        u32 *e = it->entries;
-        for (i32 j = 0; j < it->count; j++, e += 10) {
-          if (w->buf->count < w->buf->cap &&
+        u32 *e = (u32 *)it->connections;
+        for (i32 j = 0; j < it->connection_count; j++, e += 10) {
+          if (w->climb_sys->count < w->climb_sys->capacity &&
               ((LEGO_AIPATHCNX_VARIANT_FLAG0 | LEGO_AIPATHCNX_VARIANT_FLAG1) &
                (e[1] | e[0]))) {
-            climb_slot_s *slot =
-                (climb_slot_s *)(w->buf->data + (w->buf->count << 5));
-            w->buf->count++;
+            climb_slot_s *slot = &w->climb_sys->objects[w->climb_sys->count];
+            w->climb_sys->count++;
             slot->connection = (AIPATHCNX_s *)e;
-            slot->path = (AIPATH_s *)it;
+            slot->path = it;
             ClimbObject_FindNormal(slot);
           }
         }
@@ -1160,20 +1133,20 @@ void FUN_005e4b30(Unk5e4b30World *w) {
 
 void AddClimbHelper(WORLDINFO_s *world_, AIPATHCNX_s *connection,
                     struct AILOCATOR_s *locator) {
-  World005e4c60 *world = (World005e4c60 *)world_;
+  WORLDINFO_s *world = world_;
   AILOCATOR_s *info = locator;
-  if (world != 0 && world->f2bf8 != 0 && world->climb != 0) {
+  if (world != 0 && world->aisys != 0 && world->climb_sys != 0) {
     if (connection != 0 && info != 0) {
       CLIMB_SLOT *object = 0;
-      for (i32 i = 0; i < world->climb->count; i++) {
-        if (world->climb->objects[i].connection == connection) {
-          object = &world->climb->objects[i];
+      for (i32 i = 0; i < world->climb_sys->count; i++) {
+        if (world->climb_sys->objects[i].connection == connection) {
+          object = &world->climb_sys->objects[i];
           break;
         }
       }
       if (object == 0) {
-        if (world->climb->count < world->climb->capacity) {
-          object = &world->climb->objects[world->climb->count++];
+        if (world->climb_sys->count < world->climb_sys->capacity) {
+          object = &world->climb_sys->objects[world->climb_sys->count++];
         }
       }
       if (object != 0) {

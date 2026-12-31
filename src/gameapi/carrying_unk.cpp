@@ -1,5 +1,6 @@
 // gameapi/carrying_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../batman/gamesave_unk.h"
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_type_unk.h"
 #include "../batman/worldinfo_unk.h"
@@ -240,33 +241,23 @@ struct Unk647660Flags {
   char pad0[0x7c];
   u32 flags;
 };
-struct Unk647660Obj {
-  char pad0[0x130];
-  Unk647660Flags *f130;
-  char pad134[0x297c - 0x134];
-  void *p297c;
-  i32 i2980;
-  u8 b2984;
-  char pad2985[0x29c8 - 0x2985];
-  i32 **p29c8;
-};
 void NuGScnRemove(nugscn_s *obj_);
 
-void CharacterMiniKits_Dump(Unk647660Obj *o) {
+void CharacterMiniKits_Dump(WORLDINFO_s *o) {
   i32 i;
-  if (o->p297c) {
-    NuGScnRemove((nugscn_s *)o->p297c);
-    o->p297c = 0;
-    o->i2980 = 0;
-    o->b2984 = 0;
+  if (o->minikit.gscn) {
+    NuGScnRemove(o->minikit.gscn);
+    o->minikit.gscn = 0;
+    o->minikit.pieces = 0;
+    o->minikit.piece_count = 0;
   }
-  if (o->p29c8) {
-    if (o->f130 && (o->f130->flags & 5) == 5) {
+  if (o->minikits) {
+    if (o->area && (o->area->flags & 5) == 5) {
       if ((*(MINIKIT ***)&Char_MiniKit)) {
         for (i = 0; i < CHARCOUNT; i++) {
-          if (o->p29c8[i] && *o->p29c8[i]) {
-            NuGScnRemove((nugscn_s *)((void *)*o->p29c8[i]));
-            *o->p29c8[i] = 0;
+          if (((i32 **)o->minikits)[i] && *((i32 **)o->minikits)[i]) {
+            NuGScnRemove((nugscn_s *)((void *)*((i32 **)o->minikits)[i]));
+            *((i32 **)o->minikits)[i] = 0;
           }
           (*(MINIKIT ***)&Char_MiniKit)[i] = 0;
         }
@@ -274,9 +265,9 @@ void CharacterMiniKits_Dump(Unk647660Obj *o) {
       }
     } else {
       for (i = 0; i < AREACOUNT; i++) {
-        if (o->p29c8[i] && *o->p29c8[i]) {
-          NuGScnRemove((nugscn_s *)((void *)*o->p29c8[i]));
-          *o->p29c8[i] = 0;
+        if (((i32 **)o->minikits)[i] && *((i32 **)o->minikits)[i]) {
+          NuGScnRemove((nugscn_s *)((void *)*((i32 **)o->minikits)[i]));
+          *((i32 **)o->minikits)[i] = 0;
         }
       }
     }
@@ -475,11 +466,6 @@ struct Unk00647f80Rec {
   i16 idx;
   char pada[2];
 };
-struct Unk00647f80Entry {
-  char names[0x50];
-  u8 n;
-  char pad51[3];
-};
 extern AREASAVE_s *Game_AreaSave;
 struct SC_LEVELSAVE;
 extern SC_LEVELSAVE *g_unk00aca8fc;
@@ -487,17 +473,16 @@ struct SC_MINI;
 extern SC_MINI g_unk00ad10e0[];
 
 void FUN_00647f80(i32 idx) {
-  if (idx != -1 && Game_AreaSave != 0 &&
-      (Unk00647f80Entry *)g_unk00aca8fc != 0) {
+  if (idx != -1 && Game_AreaSave != 0 && g_unk00aca8fc != 0) {
     for (i32 i = 0; i < g_unk00aca428; i++) {
       if (Game_AreaSave[idx].minikit_count < 10)
         Game_AreaSave[idx].minikit_count++;
       i32 k = ((Unk00647f80Rec *)g_unk00ad10e0)[i].idx;
-      if (((Unk00647f80Entry *)g_unk00aca8fc)[k].n < 10) {
-        NuStrCpy(((Unk00647f80Entry *)g_unk00aca8fc)[k].names +
-                     ((Unk00647f80Entry *)g_unk00aca8fc)[k].n * 8,
+      if (g_unk00aca8fc[k].minikit_count < 10) {
+        NuStrCpy(g_unk00aca8fc[k].minikit_names[0] +
+                     g_unk00aca8fc[k].minikit_count * 8,
                  ((Unk00647f80Rec *)g_unk00ad10e0)[i].name);
-        ((Unk00647f80Entry *)g_unk00aca8fc)[k].n++;
+        g_unk00aca8fc[k].minikit_count++;
       }
     }
   }
@@ -509,18 +494,14 @@ struct Unk00648040Ent {
   u8 flag;
   char pad[0x0f];
 };
-struct Unk00648040Obj {
-  char pad[0x2994];
-  Unk00648040Ent ents[2];
-};
 
-void FUN_00648040(Unk00648040Obj *o) {
+void FUN_00648040(WORLDINFO_s *o) {
   for (i32 i = 0; i < 2; i++) {
-    if (o->ents[i].ptr != 0) {
-      NuGScnRemove((nugscn_s *)o->ents[i].ptr);
-      o->ents[i].ptr = 0;
-      o->ents[i].val = 0;
-      o->ents[i].flag = 0;
+    if (o->status_minikits[i].gscn != 0) {
+      NuGScnRemove(o->status_minikits[i].gscn);
+      o->status_minikits[i].gscn = 0;
+      o->status_minikits[i].pieces = 0;
+      o->status_minikits[i].piece_count = 0;
     }
   }
 }

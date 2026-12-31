@@ -35,7 +35,7 @@ typedef struct nugscn_s NUGSCN;
 void NuGScnRemove(nugscn_s *scene);
 i32 Customiser_GetUnk00acacf4(void);
 void CustomiserFlushMaterials(i32 a);
-void FUN_00612c20(struct CustOwner00612c20 *owner);
+void FUN_00612c20(WORLDINFO_s *owner);
 void IconScenes_Dump(void);
 void CharScenes_AreaDump(void);
 void APIDumpCharacterModels(i32 mode);

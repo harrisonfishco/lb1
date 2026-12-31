@@ -5739,7 +5739,7 @@ void FUN_0042ab30(GameObject_s *obj, numtx_s *joints, i32 a3);
 u32 FUN_004269a0(u32 bits, GameObject_s *obj);
 void CharMiniKit_Draw(i32 id, NUMTX *matrix, i32 reflection_axis,
                       f32 reflection_plane, f32 reflection_height);
-void CharScene_Draw(struct CSWORLD_s *world, i32 id, struct numtx_s *mtx,
+void CharScene_Draw(WORLDINFO_s *world, i32 id, struct numtx_s *mtx,
                     struct numtx_s *reflection_mtx);
 i16 Detonators_GetBombLight(i16 bomb);
 void GizDrawBuildItPiece(GameObject_s *object, i32 draw_reflection);
@@ -5922,7 +5922,7 @@ static void FUN_0042ad10(void *object) {
                  ? obj->locator_matrices[locator]
                  : obj->world;
     reflected = obj->reflected_matrix;
-    CharScene_Draw((struct CSWORLD_s *)WORLD, obj->character_id, &matrix,
+    CharScene_Draw(WORLD, obj->character_id, &matrix,
                    obj->reflection_active != 0 ? &reflected : 0);
   }
   if (obj->weapon_scale > 0.0f) {

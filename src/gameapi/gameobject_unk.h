@@ -1006,51 +1006,84 @@ struct PART_s {
   f32 scale_time;             // 0xfc
   f32 time_remaining;         // 0x100, ThermalDetonator: beep while in (0, 1)
   f32 initial_time;           // 0x104
-  u8 pad108[0x10c - 0x108];
-  u32 flags10c;          // 0x10c, KillPart: 0x20000 = owns debris
-  i32 pickup_data;       // 0x110
-  i32 pickup_flags;      // 0x114
-  i32 i118;              // 0x118
-  i32 rotation_range[3]; // 0x11c, FUN_00584270
-  i32 rotation[3];       // 0x128
-  i32 spin_rate;         // 0x134
-  u8 pad138[0x13c - 0x138];
-  u16 rotation_x; // 0x13c
-  u16 rotation_y; // 0x13e
-  u16 rotation_z; // 0x140
-  i16 type;       // 0x142
-  u8 pad144[0x148 - 0x144];
+  f32 f108;                   // 0x108
+  union {
+    u32 flags10c; // 0x10c, KillPart: 0x20000 = owns debris
+    struct {
+      u32 : 10;
+      u32 ignore_terrain : 1; // bit 10
+      u32 : 8;
+      u32 record_platform_impact : 1; // bit 19
+      u32 : 12;
+    };
+  };
+  union {
+    struct {
+      i32 pickup_data;  // 0x110
+      i32 pickup_flags; // 0x114
+      i32 i118;         // 0x118
+    };
+    i32 rotation_parameters[6]; // values, then ranges
+  };
+  union {
+    struct {
+      i32 rotation[3]; // 0x128
+      i32 spin_rate;   // 0x134
+    };
+    i32 spin_rates[5]; // [3] and [4] about rotation_axes
+  };
+  u16 rotation_x;      // 0x13c
+  u16 rotation_y;      // 0x13e
+  u16 rotation_z;      // 0x140
+  i16 type;            // 0x142
+  u16 u144;            // 0x144
+  u8 rotation_axes[2]; // 0x146
   union {
     u32 flags148; // 0x148
     u8 b148;      // 0x148 low byte
+    struct {
+      u32 : 1;
+      u32 stopped : 1;        // bit 1
+      u32 impact_pending : 1; // bit 2
+      u32 : 1;
+      u32 impact_on_platform : 1; // bit 4
+      u32 : 27;
+    };
   };
-  struct nuhspecial_s *source_special; // 0x14c
-  nuhspecial_s special;                // 0x150
-  u8 pad15c[0x1b4 - 0x15c];
+  struct nuhspecial_s *source_special;                    // 0x14c
+  nuhspecial_s special;                                   // 0x150
+  nuvec_s lighting[7];                                    // 0x15c
+  void (*callback1b0)(struct PART_s *part);               // 0x1b0
   void *move_callback;                                    // 0x1b4
   void (*deflect_callback)(struct PART_s *part);          // 0x1b8
   void *impact_callback;                                  // 0x1bc
-  i32 i1c0;                                               // 0x1c0
+  void (*collision_callback)(struct PART_s *part);        // 0x1c0
   void (*kill_callback)(struct PART_s *part, i32 reason); // 0x1c4
   void (*callback1c8)(struct PART_s *part);               // 0x1c8
   void (*update_callback)(struct PART_s *part);           // 0x1cc
   void (*stop_callback)(struct PART_s *part);             // 0x1d0
-  u8 pad1d4[0x1e0 - 0x1d4];
-  void *debris_key;       // 0x1e0
-  i32 *lighting_template; // 0x1e4
-  u8 pad1e8[0x1fc - 0x1e8];
-  i32 kill_effect; // 0x1fc
-  u8 pad200[0x20c - 0x200];
-  f32 kill_effect_scale; // 0x20c
-  u8 pad210[0x214 - 0x210];
-  u16 damage;           // 0x214
-  i8 force_player_mask; // 0x216
-  i8 hostility;         // 0x217
-  u8 pad218[0x219 - 0x218];
-  u8 surface219; // 0x219, terrain surface hit (0x1c = kill)
-  u8 b21a;       // 0x21a, PartDraw_Flickerer: bits 0 and 1
-  u8 pad21b;
-  f32 item_lifetime;                    // 0x21c
+  void (*destroy_callback)(struct PART_s *part);          // 0x1d4
+  i32 (*draw_callback)(struct PART_s *part);              // 0x1d8
+  i32 inline_debris_handle;                               // 0x1dc
+  i32 *debris_key;                                        // 0x1e0
+  i32 *lighting_template;                                 // 0x1e4
+  i32 trail_effects[2];                                   // 0x1e8
+  f32 trail_rates[2];                                     // 0x1f0
+  i32 impact_effect;                                      // 0x1f8
+  i32 kill_effect;                                        // 0x1fc
+  i32 impact_part;                                        // 0x200
+  i32 i204;                                               // 0x204
+  i32 i208;                                               // 0x208
+  f32 kill_effect_scale;                                  // 0x20c
+  u32 platform_id;                                        // 0x210
+  u16 damage;                                             // 0x214
+  i8 force_player_mask;                                   // 0x216
+  i8 hostility;                                           // 0x217
+  u8 first_frame;                                         // 0x218
+  u8 surface219;     // 0x219, terrain surface hit (0x1c = kill)
+  u8 b21a;           // 0x21a, PartDraw_Flickerer: bits 0 and 1
+  i8 effect_slot;    // 0x21b
+  f32 item_lifetime; // 0x21c
   struct GIZMOBLOWUP_s *carried_blowup; // 0x220, dropped by a grabber
   f32 f224;                             // 0x224
   union {

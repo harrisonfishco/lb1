@@ -47,6 +47,7 @@
 #include "../gameapi/explosion_unk.h"
 #include "../gameapi/gamecharacterdata_unk.h"
 #include "../gameapi/gameobject_unk.h"
+#include "../gameapi/grabbersys_unk.h"
 #include "../gameapi/headtarget.h"
 #include "../gameapi/sfx_unk.h"
 #include "../nu2api/nu3d/nuhspecial.h"
@@ -1571,22 +1572,6 @@ struct VehiclePadObstacle {
   u8 pad4[0x1c - 0x04];
   nuvec_s position; // 0x1c
 };
-struct VehicleSplines {
-  u8 pad0[0x40];
-  struct nugspline_s *outside; // 0x40
-  struct nugspline_s *inside;  // 0x44
-};
-struct VehicleWorld {
-  u8 pad0[0x120];
-  i32 level_idx; // 0x120
-  u8 pad124[0x12c - 0x124];
-  LEVELDATA_s *current_level; // 0x12c
-  void *area;                 // 0x130
-  u8 pad134[0x29cc - 0x134];
-  void *sock_sys; // 0x29cc
-  u8 pad29d0[0x2b08 - 0x29d0];
-  VehicleSplines *splines; // 0x2b08
-};
 struct Unk5e5a20Obj;
 struct GAMEPAD_s;
 struct gameobject_s;
@@ -1611,8 +1596,6 @@ i32 FUN_00419f90(GameObject_s *object);
 struct gameobject_s *GetOtherActivePlayer(struct gameobject_s *object);
 i32 OutSideSplineArea(nuvec_s *position, nugspline_s *spline, nuvec_s *edge_end,
                       nuvec_s *edge_start, i32 inside);
-
-#define VEHICLE_WORLD ((VehicleWorld *)WORLD)
 
 void FUN_004ba1a0(GameObject_s *obj) {
   GameObject_s *object = obj;
@@ -1653,8 +1636,7 @@ void FUN_004ba1a0(GameObject_s *obj) {
   in_pull = 0;
 
   if (g_unk009cf40c == NULL && object->character_id == (i16)id_HOVERGUNKER &&
-      VEHICLE_WORLD->current_level == (void *)g_unk009ca854 &&
-      g_fa0[0] != NULL) {
+      WORLD->current_level == (void *)g_unk009ca854 && g_fa0[0] != NULL) {
     nuvec_s position = ((struct VehiclePadObstacle *)g_fa0[0])->position;
     NuVecAdd(&position, &position, &g_unk00943428);
     if (NuVecXZDistSqr(&position, &object->collision_position, &carwash_delta) <
@@ -1681,8 +1663,8 @@ void FUN_004ba1a0(GameObject_s *obj) {
     }
   }
   object->flags130c &= ~0x40000000;
-  object->in_narrow_socket = FUN_005a2640(
-      object, (SOCKSYS_s *)VEHICLE_WORLD->sock_sys, VEHICLE_WORLD->level_idx);
+  object->in_narrow_socket =
+      FUN_005a2640(object, WORLD->sock_sys, WORLD->level_idx);
   narrow_yaw =
       object->in_narrow_socket ? object->sock_position.midpoint_rotation.y : 0;
   if (!FUN_00631c30(object)) {
@@ -1920,11 +1902,13 @@ void FUN_004ba1a0(GameObject_s *obj) {
       } else if (VehicleArea != 0 && (object->flags1fc & 0x80) != 0 &&
                  object->p54->game_character->hover_height > 0.0f &&
                  (object->flags1418 & 2) == 0) {
-        outside = OutSideSplineArea(&object->collision_position,
-                                    VEHICLE_WORLD->splines->outside, &a, &b, 0);
+        outside =
+            OutSideSplineArea(&object->collision_position,
+                              WORLD->level_splines->turn_around_1, &a, &b, 0);
         if (!outside) {
-          inside = OutSideSplineArea(&object->collision_position,
-                                     VEHICLE_WORLD->splines->inside, &a, &b, 1);
+          inside =
+              OutSideSplineArea(&object->collision_position,
+                                WORLD->level_splines->turn_around_2, &a, &b, 1);
         }
         if ((object->flags1f8 & 0x400) == 0 && (object->flags1310 & 8) == 0 &&
             (outside || inside)) {
@@ -1982,8 +1966,7 @@ void FUN_004ba1a0(GameObject_s *obj) {
       if (object->character_context == 0x70) {
         object->f1254 = object->f988;
         ratio = 1.0f;
-        if (VEHICLE_WORLD->area != NULL &&
-            VEHICLE_WORLD->area == (struct Unk4cd9a0Area *)g_unk009ca8d8 &&
+        if (WORLD->area != NULL && WORLD->area == (AREADATA_s *)g_unk009ca8d8 &&
             object->b24c == -1 &&
             object->p54->game_character->run_speed < 4.0f) {
           ratio = 4.0f / object->p54->game_character->run_speed;
@@ -2201,13 +2184,12 @@ void FUN_004ba1a0(GameObject_s *obj) {
           SeekValF(object->velocity.y, object->target_velocity.y, seek_rates.y);
     } else if (((object->p54->game_character->flags144 >> 17) & 1) != 0) {
       if ((pad->buttons_held & g_unk0095f728) != 0) {
-        VEHICLE_WORLD->current_level->hover_height =
-            SeekLinearF(VEHICLE_WORLD->current_level->hover_height,
+        WORLD->current_level->hover_height =
+            SeekLinearF(WORLD->current_level->hover_height,
                         object->p54->game_character->hover_height, FRAMETIME);
       } else {
-        VEHICLE_WORLD->current_level->hover_height =
-            SeekLinearF(VEHICLE_WORLD->current_level->hover_height, 0.0f,
-                        FRAMETIME * 0.666f);
+        WORLD->current_level->hover_height = SeekLinearF(
+            WORLD->current_level->hover_height, 0.0f, FRAMETIME * 0.666f);
       }
     }
 
@@ -2254,7 +2236,6 @@ void FUN_004ba1a0(GameObject_s *obj) {
   }
   object->flags1310 &= ~0x8000000;
 }
-#undef VEHICLE_WORLD
 
 i32 Unk_004bc3a0(void) { return 0; }
 
@@ -2831,11 +2812,6 @@ static void IsTurnRequested(GameObject_s *object, u16 input_angle, i32 *turn,
 
 struct nugspline_s;
 i32 UnderPlayerControl(GameObject_s *object);
-struct TurnAreaSplines {
-  char pad0[0x40];
-  nugspline_s *outside; // 0x40
-  nugspline_s *inside;  // 0x44
-};
 i32 OutSideSplineArea(nuvec_s *position, nugspline_s *spline, nuvec_s *edge_end,
                       nuvec_s *edge_start, i32 inside);
 void FUN_00631c70(GameObject_s *obj);
@@ -2856,12 +2832,12 @@ void FUN_004bdc20(GameObject_s *object, i32 mode, GAMEPAD_s *pad) {
     }
     object->context_timer -= FRAMETIME;
     if (object->context_timer <= 0.0f) {
-      i32 outside = OutSideSplineArea(
-          &object->collision_position,
-          ((TurnAreaSplines *)WORLD->camera_splines)->outside, 0, 0, 0);
-      i32 inside = OutSideSplineArea(
-          &object->collision_position,
-          ((TurnAreaSplines *)WORLD->camera_splines)->inside, 0, 0, 1);
+      i32 outside =
+          OutSideSplineArea(&object->collision_position,
+                            WORLD->level_splines->turn_around_1, 0, 0, 0);
+      i32 inside =
+          OutSideSplineArea(&object->collision_position,
+                            WORLD->level_splines->turn_around_2, 0, 0, 1);
       if (outside != 0 || inside != 0) {
         object->context_timer = FRAMETIME;
         return;
@@ -4106,13 +4082,9 @@ struct Unk4c0de0Part {
   char pad130[0x228 - 0x130];
   u32 f228;
 };
-struct AddPartParams;
-extern AddPartParams Default_ADDPART;
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, float *radius);
-PART_s *AddPart(AddPartParams *part);
 i32 ObjHitObj_Flags(GameObject_s *object);
 struct PART_s;
-void PartCollide_3D(PART_s *part);
 
 void LetGoOfBalloon(GameObject_s *o_) {
   GameObject_s *o = o_;
@@ -8712,8 +8684,6 @@ static void FUN_004ccc30(GameObject_s *o) {
 
 void KeepWeaponOut(GameObject_s *object);
 
-void PartStop_Flickerer(PART_s *part);
-
 void PartStop_Poo(PART_s *part) {
   PartStop_Flickerer(part);
   PlaySfx("lego_PLOP", &part->position);
@@ -8751,16 +8721,12 @@ extern f32 FRAMETIME;
 
 extern u32 g_unk0095f730;
 
-struct AddPartParams;
-extern AddPartParams Default_ADDPART;
 extern i32 g_unk00963240;
 void PlaySfxAndSetVolume(char *name, nuvec_s *pos, f32 volume);
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
-PART_s *AddPart(AddPartParams *params);
 PART_s *FindPart(nuvec_s *position, i32 player, void *owner);
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
-i32 PartDraw_Flickerer(PART_s *part);
 void AddPickups(i32 type, i32 a, i32 b, i32 c, nuvec_s *pos, nuvec_s *vel,
                 f32 f, i32 d, f32 g, f32 h, GameObject_s *obj, i32 e, i32 k);
 
@@ -10252,31 +10218,6 @@ struct Unk4d1100Push {
   u8 pad04[0x14 - 4];
   i16 kind14; // 0x14
 };
-struct Unk4d1100Grabber {
-  u8 pad00[0x654];
-  f32 turn_scale; // 0x654
-  u8 pad658[0x680 - 0x658];
-  u16 angle_min; // 0x680
-  u16 angle_max; // 0x682
-  u8 pad684[0x68a - 0x684];
-  u16 last_angle; // 0x68a
-  u8 pad68c[0x694 - 0x68c];
-  u32 flags694; // 0x694
-};
-struct Unk4d1100Debris {
-  u8 pad00[0x1e0];
-  i32 effect1e0; // 0x1e0
-};
-struct Unk4d1100DebrisSys {
-  u8 pad00[8];
-  Unk4d1100Debris *entries; // 0x08
-};
-struct Unk4d1100World {
-  u8 pad00[0x138];
-  Unk4d1100DebrisSys *debris; // 0x138
-  u8 pad13c[0x4800 - 0x13c];
-  Unk4d1100Grabber *grabber; // 0x4800
-};
 struct Unk4d1100Level {
   u8 pad00[0x148];
   f32 f148; // 0x148
@@ -10379,14 +10320,12 @@ i32 WorldApplyOffset(f32 *pos);
 i32 FUN_0065cad0(GameObject_s *object);
 i32 FUN_005de070(WORLDINFO_s *world, GameObject_s *object);
 
-#define WORLD_4D1100 ((Unk4d1100World *)WORLD)
-
 // Moves and turns a player-controlled character that walks where the stick
 // points. Batman's version of saga legogame/move.cpp MovePlayer_DIRECTIONAL.
 void FUN_004d1100(GameObject_s *object) {
   GAMEPAD_s *pad;
   GameObject_s *operator_object;
-  Unk4d1100World *world;
+  WORLDINFO_s *world;
   i32 current_animation;
   u16 input_angle;
   f32 desired_speed;
@@ -10417,7 +10356,7 @@ void FUN_004d1100(GameObject_s *object) {
   heading_handled = 0;
   direct_turn = 0;
   separate_seek_rates = 0;
-  world = (Unk4d1100World *)WorldInfo_CurrentlyActive();
+  world = WorldInfo_CurrentlyActive();
   Techno_FindOperator(object, (GAMEPAD_s **)&pad,
                       (GameObject_s **)&operator_object);
   desired_speed = pad->input_magnitude /
@@ -10519,8 +10458,8 @@ void FUN_004d1100(GameObject_s *object) {
     }
   } else if ((object->p54->game_character->flags148 & 0x8000000) != 0) {
     object->b15c2 = 2;
-    if (pad->input_magnitude > 0.0f && WORLD_4D1100->grabber != NULL &&
-        (WORLD_4D1100->grabber->flags694 & 0x200) == 0) {
+    if (pad->input_magnitude > 0.0f && WORLD->grabber_sys != NULL &&
+        (WORLD->grabber_sys->flags & 0x200) == 0) {
       NuVecRotateX(&position, &v010,
                    (i32)(desired_speed /
                          object->p54->game_character->run_speed * 2730.0f));
@@ -10544,10 +10483,10 @@ void FUN_004d1100(GameObject_s *object) {
     object->movement_facing_angle =
         ((GAMECAMERA_s *)GameCam)->input_yaw + 0x8000;
   } else if ((object->p54->game_character->flags148 & 0x8000000) != 0) {
-    if (WORLD_4D1100->grabber != NULL) {
-      if ((WORLD_4D1100->grabber->flags694 & 0x200) != 0) {
-        u16 low = WORLD_4D1100->grabber->angle_min;
-        u16 high = WORLD_4D1100->grabber->angle_max;
+    if (WORLD->grabber_sys != NULL) {
+      if ((WORLD->grabber_sys->flags & 0x200) != 0) {
+        u16 low = WORLD->grabber_sys->min_rot;
+        u16 high = WORLD->grabber_sys->max_rot;
         if (pad->input_angle > 0x91c7 && pad->input_angle < 0xee38) {
           input_angle = object->facing_angle + 0x1555;
         } else if (pad->input_angle > 0x11c7 && pad->input_angle < 0x6e38) {
@@ -10583,14 +10522,13 @@ void FUN_004d1100(GameObject_s *object) {
               object->movement_facing_angle = object->facing_angle;
             }
           } else if (to_low > to_high && high - current < 0x638e) {
-            object->movement_facing_angle = WORLD_4D1100->grabber->angle_max;
+            object->movement_facing_angle = WORLD->grabber_sys->max_rot;
           } else if (to_low < to_high && current - low < 0x638e) {
-            object->movement_facing_angle = WORLD_4D1100->grabber->angle_min;
+            object->movement_facing_angle = WORLD->grabber_sys->min_rot;
           }
         }
       } else {
-        focus =
-            FUN_00601460((struct GRABBERSYS_s *)WORLD_4D1100->grabber, NULL);
+        focus = FUN_00601460(WORLD->grabber_sys, NULL);
         object->movement_facing_angle =
             NuAtan2D(focus->x - object->collision_position.x,
                      focus->z - object->collision_position.z);
@@ -10898,45 +10836,45 @@ void FUN_004d1100(GameObject_s *object) {
           SeekRot(object->movement_angle, object->facing_angle, 10.0f);
       object->movement_facing_angle = object->facing_angle;
     } else if ((object->p54->game_character->flags148 & 0x8000000) != 0 &&
-               world->grabber != NULL &&
-               (world->grabber->flags694 & 0x200) != 0) {
-      Unk4d1100Grabber *grabber = world->grabber;
+               world->grabber_sys != NULL &&
+               (world->grabber_sys->flags & 0x200) != 0) {
+      GRABBERSYS_s *grabber = world->grabber_sys;
       if (object->p112c->input_magnitude == 0.0f) {
         object->facing_angle =
             SeekRot(object->facing_angle, object->movement_facing_angle,
-                    grabber->turn_scale * turn_rate);
+                    grabber->speed * turn_rate);
         object->movement_angle = object->facing_angle;
-        if (grabber->turn_scale > 0.0f) {
-          grabber->turn_scale -= FRAMETIME * 2.0f;
-          if (grabber->turn_scale < 0.0f) {
-            grabber->turn_scale = 0.0f;
-            grabber->last_angle = object->facing_angle;
+        if (grabber->speed > 0.0f) {
+          grabber->speed -= FRAMETIME * 2.0f;
+          if (grabber->speed < 0.0f) {
+            grabber->speed = 0.0f;
+            grabber->target_yaw = object->facing_angle;
           }
         }
-      } else if (grabber->last_angle != object->facing_angle &&
+      } else if (grabber->target_yaw != object->facing_angle &&
                  !RotatingSameDirection(object->facing_angle,
-                                        grabber->last_angle,
+                                        grabber->target_yaw,
                                         object->movement_facing_angle)) {
         object->facing_angle =
-            SeekRot(object->facing_angle, grabber->last_angle,
-                    world->grabber->turn_scale * turn_rate);
-        object->movement_facing_angle = grabber->last_angle;
+            SeekRot(object->facing_angle, grabber->target_yaw,
+                    world->grabber_sys->speed * turn_rate);
+        object->movement_facing_angle = grabber->target_yaw;
         object->movement_angle = object->facing_angle;
-        world->grabber->turn_scale -= FRAMETIME * 4.0f;
-        if (world->grabber->turn_scale < 0.0f) {
-          world->grabber->turn_scale = 0.0f;
-          grabber->last_angle = object->facing_angle;
+        world->grabber_sys->speed -= FRAMETIME * 4.0f;
+        if (world->grabber_sys->speed < 0.0f) {
+          world->grabber_sys->speed = 0.0f;
+          grabber->target_yaw = object->facing_angle;
         }
       } else {
-        grabber->last_angle = object->movement_facing_angle;
+        grabber->target_yaw = object->movement_facing_angle;
         object->facing_angle =
             SeekRot(object->facing_angle, object->movement_facing_angle,
-                    world->grabber->turn_scale * turn_rate);
+                    world->grabber_sys->speed * turn_rate);
         object->movement_angle = object->facing_angle;
-        if (world->grabber->turn_scale < 1.0f) {
-          world->grabber->turn_scale += FRAMETIME * 2.0f;
-          if (world->grabber->turn_scale > 1.0f) {
-            world->grabber->turn_scale = 1.0f;
+        if (world->grabber_sys->speed < 1.0f) {
+          world->grabber_sys->speed += FRAMETIME * 2.0f;
+          if (world->grabber_sys->speed > 1.0f) {
+            world->grabber_sys->speed = 1.0f;
           }
         }
       }
@@ -11510,7 +11448,7 @@ void FUN_004d1100(GameObject_s *object) {
         object->action_movement_state == 4) {
       i32 effect;
       NewRumble(pad->pad, qrand() * (1.0f / 65535.0f) * 0.25f, 0);
-      effect = WORLD_4D1100->debris->entries->effect1e0;
+      effect = WORLD->debris_sys->entries[24].effect;
       if (effect != -1) {
         i32 count;
         count = ParticlesPerSecond(60.0f, FRAMETIME);
@@ -12422,7 +12360,6 @@ static void ForceDeflectCode(GameObject_s *object, i32 pressed, i32 held) {
 struct PART_s;
 struct Unk5d7ee0Node;
 struct APIDEBRISSYS_s;
-extern AddPartParams Default_ADDPART;
 extern i32 g_unk00961c14;
 extern i32 g_unk00aca580;
 extern i32 g_unk00962144;
@@ -12446,7 +12383,6 @@ void FUN_0040e1e0(GameObject_s *object, i32 mode);
 void FUN_00643ec0(GameObject_s *obj, i32 mode);
 void BobaRocket_Kill(MovePart *part);
 void Unk_004cb370(char *part);
-PART_s *AddPart(AddPartParams *parameters);
 
 void FUN_004fa390(GameObject_s *object);
 void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx);
@@ -13243,8 +13179,7 @@ void Move_BEAST(GameObject_s *go) {
   }
 }
 
-void FUN_00500590(struct FzWorld *world, GameObject_s *obj_, i32 flag,
-                  f32 radius);
+void FUN_00500590(WORLDINFO_s *world, GameObject_s *obj_, i32 flag, f32 radius);
 
 void Move_CANNON(GameObject_s *go) {
   GameObject_s *object = go;
@@ -13255,7 +13190,7 @@ void Move_CANNON(GameObject_s *go) {
   ApplyGravity((GameObject_s *)go, NULL, hover, 8.0f, NULL);
   FUN_004bf320(go);
   FUN_004317e0(go, FRAMETIME);
-  FUN_00500590((struct FzWorld *)WORLD, go,
+  FUN_00500590(WORLD, go,
                (g_unk0095f730 | g_unk0095f72c) & object->p112c->buttons_held,
                10.0f);
   if ((object->flags140c & 0x80) != 0) {
@@ -14319,7 +14254,7 @@ after_move:
     }
   }
   if (!(c->p54->b4 & 8)) {
-    FUN_00500590((struct FzWorld *)WORLD, object, pa_30 | pb_30, 2.0f);
+    FUN_00500590(WORLD, object, pa_30 | pb_30, 2.0f);
   }
   FUN_0066d190(object, pb_30);
   FUN_005f56d0(object, pb_2c, pb_30, 1);

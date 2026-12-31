@@ -24,6 +24,7 @@
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "../nu2api/numusic/numusic_unk.h"
+#include "addpart_unk.h"
 #include "area_unk.h"
 #include "areaviews_unk.h"
 #include "bolt_unk.h"
@@ -441,33 +442,6 @@ Part8380 *FindPartBySpecial(nuhspecial_s *special) {
 struct KpMtx {
   f32 m[16];
 };
-struct KpPartParams {
-  KpMtx *matrix;            // 0x00
-  u32 pad04;                // 0x04
-  nuvec_s *velocity;        // 0x08
-  u32 pad0c[2];             // 0x0c
-  f32 f14;                  // 0x14
-  f32 f18;                  // 0x18
-  f32 gravity;              // 0x1c
-  u32 pad20;                // 0x20
-  void *special;            // 0x24
-  u32 pad28;                // 0x28
-  u32 flags;                // 0x2c
-  u32 pad30[3];             // 0x30
-  void (*impact)(PART_s *); // 0x3c
-  u32 pad40[4];             // 0x40
-  void (*stop)(PART_s *);   // 0x50
-  u32 pad54;                // 0x54
-  i32 (*draw)(PART_s *);    // 0x58
-  u32 pad5c[(0x9c - 0x5c) / 4];
-  f32 time_step;  // 0x9c
-  u32 pada0;      // 0xa0
-  void *lighting; // 0xa4
-  u32 pada8[(0xd4 - 0xa8) / 4];
-  u8 bd4; // 0xd4
-  u8 padd5;
-  u16 padd6;
-};
 struct KpGameChar {
   void *make_layer_list; // 0x00
   u32 pad04[(0xbc - 4) / 4];
@@ -512,8 +486,6 @@ struct KpObj {
 };
 extern i32 g_unk00960574;
 extern i32 MakeLayerList;
-struct AddPartParams;
-extern AddPartParams Default_ADDPART;
 extern char ZeroRTL[];
 struct Unk4269a0Obj;
 struct CHARACTERMODEL_s;
@@ -526,7 +498,6 @@ void EvalModelAnim(CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
                    void ***dwa_output, nuvec_s *locator_positions,
                    numtx_s *locator_matrices, u32 layer_mask);
 void NuMtxMul(numtx_s *out, numtx_s *a, numtx_s *b);
-PART_s *AddPart(AddPartParams *params);
 u64 Cheats_CheckFlags(u64 flags);
 
 void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
@@ -534,7 +505,7 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
                   f32 amp, u8 arg28) {
   u32 layers;
   nuvec_s momentum;
-  KpPartParams params;
+  AddPartParams params;
   KpMtx matrix;
   KpMtx joints[64];
   i16 render_indices[32];
@@ -588,14 +559,14 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
           SetKillPartMom(&momentum);
           NuVecScale(&momentum, &momentum, 4.0f);
           momentum.y += 6.0;
-          params = (*(KpPartParams *)&Default_ADDPART);
+          params = Default_ADDPART;
           momentum.x += obj->vx * 0.75;
           momentum.y += obj->vy * 0.75;
           momentum.z += obj->vz * 0.75;
-          params.matrix = &matrix;
+          params.matrix = (numtx_s *)&matrix;
           params.velocity = &momentum;
-          params.f14 = 0.4f;
-          params.f18 = 0.4f;
+          params.start_radius = 0.4f;
+          params.end_radius = 0.4f;
           params.gravity = -10.0f;
         } else if (VehicleArea != 0 && (obj->cd->model_flags & 0x2000) &&
                    (obj->cd->gc->flags14c & 0x2000) &&
@@ -605,15 +576,15 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
           SetKillPartMom(&momentum);
           NuVecScale(&momentum, &momentum, 4.0f);
           momentum.y += 2.0;
-          params = (*(KpPartParams *)&Default_ADDPART);
+          params = Default_ADDPART;
           momentum.x += obj->vx * 0.75;
           momentum.y += obj->vy * 0.75;
           momentum.z += obj->vz * 0.75;
-          params.matrix = &matrix;
+          params.matrix = (numtx_s *)&matrix;
           params.velocity = &momentum;
           params.flags = 0x100;
-          params.f14 = 0.4f;
-          params.f18 = 0.4f;
+          params.start_radius = 0.4f;
+          params.end_radius = 0.4f;
           params.gravity = -5.0f;
         } else if (VehicleArea != 0 && (obj->cd->model_flags & 0x2000)) {
           NuMtxMul((numtx_s *)&matrix, (numtx_s *)&joints[joint],
@@ -621,14 +592,14 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
           SetKillPartMom(&momentum);
           NuVecScale(&momentum, &momentum, 4.0f);
           momentum.y += 2.0;
-          params = (*(KpPartParams *)&Default_ADDPART);
+          params = Default_ADDPART;
           momentum.x += obj->vx * 0.75;
           momentum.y += obj->vy * 0.75;
           momentum.z += obj->vz * 0.75;
-          params.matrix = &matrix;
+          params.matrix = (numtx_s *)&matrix;
           params.velocity = &momentum;
-          params.f14 = 0.4f;
-          params.f18 = 0.4f;
+          params.start_radius = 0.4f;
+          params.end_radius = 0.4f;
           params.gravity = -5.0f;
         } else {
           SetKillPartMom(&momentum);
@@ -650,18 +621,18 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
           }
           NuMtxMul((numtx_s *)&matrix, (numtx_s *)&joints[joint],
                    (numtx_s *)obj->world.m);
-          params = (*(KpPartParams *)&Default_ADDPART);
-          params.matrix = &matrix;
+          params = Default_ADDPART;
+          params.matrix = (numtx_s *)&matrix;
           params.velocity = &momentum;
-          params.f14 = 0.1f;
-          params.f18 = 0.1f;
+          params.start_radius = 0.1f;
+          params.end_radius = 0.1f;
           params.gravity = -5.0f;
         }
-        params.special = rp->specials[joint];
+        params.special = (nuhspecial_s *)rp->specials[joint];
         if (Cheats_CheckFlags(1)) {
-          params.lighting = &ZeroRTL;
+          params.lighting_data = (AddPartLightData *)&ZeroRTL;
         } else {
-          params.lighting = obj->light_data;
+          params.lighting_data = (AddPartLightData *)obj->light_data;
         }
         if (mode != 0) {
           params.flags |= 0x90;
@@ -669,11 +640,11 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
           params.flags |= 0x480;
         }
         params.time_step = FRAMETIME;
-        params.bd4 = arg28;
-        params.stop = PartStop_Flickerer;
-        params.draw = (i32 (*)(PART_s *))PartDraw_Flickerer;
-        params.impact = PartImpact_Brick;
-        part = AddPart((AddPartParams *)&params);
+        params.flicker_flags = arg28;
+        params.stop_fn = PartStop_Flickerer;
+        params.draw_fn = PartDraw_Flickerer;
+        params.impact_fn = PartImpact_Brick;
+        part = AddPart(&params);
         if (part != 0) {
           part->time_remaining = qrand() * (1.0f / 65535.0f) * 2.0f + 7.0f;
         }

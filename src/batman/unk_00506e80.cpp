@@ -1,6 +1,7 @@
 // batman/unk_00506e80.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/addpart_unk.h"
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/emptystring_unk.h"
@@ -164,7 +165,7 @@ static void SearchLight_Reticule(Searchlight *self, WORLDINFO_s *o) {
                      0.0f, 0xff, 0, 0xff, 0x10c7, 0.0f);
   if (m != 0) {
     m->type = 4;
-    m->draw_fn = (void (*)(GAMEMESSAGE_s *, nuvec_s *, float))FUN_005d4220;
+    m->draw_fn = FUN_005d4220;
     *(char *)&m->red = 0xff;
     m->green = 0x3f;
     m->blue = 0;
@@ -524,8 +525,7 @@ void EvilHarbourC_Update(WORLDINFO_s *world) {
       }
       if (message != 0) {
         message->type = 4;
-        message->draw_fn =
-            (void (*)(GAMEMESSAGE_s *, nuvec_s *, float))FUN_005d4220;
+        message->draw_fn = FUN_005d4220;
         *(char *)&message->red = 0xff;
         message->green = 0x3f;
         message->blue = 0;
@@ -724,22 +724,14 @@ extern CutStopInfo_unk *g_unk00acb71c;
 extern char g_credits_flags[0x80];
 void PartImpact_ThermalDetonator(PART_s *part);
 void PartKill_ThermalDetonator(PART_s *obj_, i32 arg);
-struct AddPartParams;
-extern AddPartParams Default_ADDPART;
 
 extern void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
 struct PART_s;
-struct AddPartParams;
-PART_s *AddPart(AddPartParams *part);
 i32 ObjHitObj_Flags(GameObject_s *obj);
 i32 GameAudio_GetPlrSfxBits(void *object_ptr);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 arg);
-void PartCollide_2D(PART_s *part);
-void PartCollide_3D(PART_s *part);
-void PartImpact_Brick(PART_s *part);
-extern i32 PartDraw_Flickerer(PART_s *part);
 
 void PartKill_ThermalDetonator(PART_s *obj, i32 arg);
 void PlayerTakeHit(GameObject_s *obj, GameObject_s *att);
@@ -785,7 +777,6 @@ Cam00705500 *NuDynamicLightAlloc(void);
 extern i32 obstacle_gizmotype_id;
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 extern nuvec_s v000;
-void PartStop_Flickerer(PART_s *part);
 void MakeThrowVector(nuvec_s *out_, nuvec_s *from, nuvec_s *q_, nuvec_s *vel,
                      f32 spd, f32 grav);
 AILOCATORSET_s *AIPathFindLocatorSet(AISYS_s *system, char *name);
@@ -865,7 +856,7 @@ static void FUN_00508a10(PART_s *part) {
 
 static void FUN_00508b40(i32 mode, GameObject_s *obj, nuvec_s *pos) {
   if (obj != 0 && pos != 0 && NuSpecialExistsFn(&g_unk009cea80.f18) != 0) {
-    Unk50b530Part part = (*(Unk50b530Part *)&Default_ADDPART);
+    AddPartParams part = Default_ADDPART;
     numtx_s mtx;
     nuvec_s vec;
     nuvec_s centre;
@@ -887,21 +878,21 @@ static void FUN_00508b40(i32 mode, GameObject_s *obj, nuvec_s *pos) {
     part.end_radius = part.start_radius;
     part.gravity = -2.0f;
     part.special = &g_unk009cea80.f18;
-    part.padc[0] = (u32)obj;
-    part.padc[1] = 0;
+    part.owner = (GameObject_s *)obj;
+    part.recipient = 0;
     part.start_radius = part.start_radius * 0.75;
-    part.flicker = 1;
-    part.pad48[1] = (u32)FUN_00508a10;
-    part.pad50 = (u32)PartStop_Flickerer;
+    part.flicker_flags = 1;
+    part.update_fn = FUN_00508a10;
+    part.stop_fn = PartStop_Flickerer;
     part.flags = 0x10000390;
     if (mode != 1)
       part.flags = 0x18800392;
     part.impact_fn = 0;
     part.time_step = FRAMETIME;
     part.fade_time = 4.5f;
-    part.kill_fn = ((void (*)(PART_s *))PartKill_ThermalDetonator);
-    part.collide = PartCollide_2D;
-    Unk508b40Part *p = (Unk508b40Part *)AddPart((AddPartParams *)&part);
+    part.kill_fn = PartKill_ThermalDetonator;
+    part.collision_fn = PartCollide_2D;
+    Unk508b40Part *p = (Unk508b40Part *)AddPart(&part);
     if (p != 0) {
       ObjHitObj_Flags(obj);
       p->flags148 &= 0xfffc7fff;
@@ -1126,14 +1117,14 @@ static void FUN_005096b0(i32 a, GameObject_s *obj, nuvec_s *pos) {
       sp = &g_unk009cec88.bomb;
     }
     if (NuSpecialExistsFn(sp) != 0) {
-      Unk50b530Part part = (*(Unk50b530Part *)&Default_ADDPART);
+      AddPartParams part = Default_ADDPART;
       numtx_s mtx;
       nuvec_s vec;
       nuvec_s centre;
-      i32 loc = ((Unk50a3e0Dims *)obj->p54->game_character)->locator;
+      i32 loc = obj->p54->game_character->throw_locator;
       if (loc != -1 && obj->p50->points_of_interest[loc] != 0) {
         mtx = obj->locator_matrices[loc];
-        NuVecNorm((nuvec_s *)&mtx.m00, (nuvec_s *)&mtx.m00);
+        NuVecNorm((nuvec_s *)&mtx, (nuvec_s *)&mtx);
         NuVecNorm((nuvec_s *)&mtx.m10, (nuvec_s *)&mtx.m10);
         NuVecNorm((nuvec_s *)&mtx.m20, (nuvec_s *)&mtx.m20);
       } else {
@@ -1147,20 +1138,20 @@ static void FUN_005096b0(i32 a, GameObject_s *obj, nuvec_s *pos) {
       part.end_radius = part.start_radius;
       part.gravity = 0.0f;
       part.special = sp;
-      part.padc[0] = (u32)obj;
-      part.padc[1] = 0;
-      part.flicker = 1;
-      part.pad48[1] = (u32)FUN_00509410;
-      part.pad50 = (u32)FUN_005093e0;
-      part.kill_fn = FUN_00509620;
+      part.owner = (GameObject_s *)obj;
+      part.recipient = 0;
+      part.flicker_flags = 1;
+      part.update_fn = (PART_ACTION)FUN_00509410;
+      part.stop_fn = FUN_005093e0;
+      part.kill_fn = (PART_KILL)FUN_00509620;
       if (a == 0) {
         part.start_radius = part.start_radius * (f64)0.15f;
         part.flags = 0x10120310;
-        part.f5c =
-            *(u32 *)(*(char **)(*(char **)((char *)WORLD + 0x138) + 8) + 0x910);
-        part.f58 = (u32)PartDraw_Flickerer;
-        part.fc8 = 0xaab;
-        part.fbc = 0x8000;
+        part.effect_id_5c =
+            *(u32 *)(*(char **)((char *)WORLD->debris_sys + 8) + 0x910);
+        part.draw_fn = PartDraw_Flickerer;
+        part.rotation_parameters[4] = 0xaab;
+        part.rotation_parameters[1] = 0x8000;
       } else {
         part.start_radius = part.start_radius * 0.75;
         part.flags = 0x18800393;
@@ -1168,8 +1159,8 @@ static void FUN_005096b0(i32 a, GameObject_s *obj, nuvec_s *pos) {
       }
       part.fade_time = a == 0 ? 4.0f : 3.0f;
       part.time_step = FRAMETIME;
-      part.collide = PartCollide_2D;
-      Unk50a3e0Part *p = (Unk50a3e0Part *)AddPart((AddPartParams *)&part);
+      part.collision_fn = PartCollide_2D;
+      Unk50a3e0Part *p = (Unk50a3e0Part *)AddPart(&part);
       if (p != 0) {
         i32 hit = ObjHitObj_Flags(obj);
         p->f22c = 2000000.0f;
@@ -1182,12 +1173,12 @@ static void FUN_005096b0(i32 a, GameObject_s *obj, nuvec_s *pos) {
         p->f210 = -1;
       }
       GameAudio_PlaySfx(0x91, (nuvec_s *)((u8 *)obj->techno + 0x10),
-                        GameAudio_GetPlrSfxBits((GameObject_s *)obj), 0);
-      NewBuzzFrames(obj->p112c->pad, 2, 0);
+                        GameAudio_GetPlrSfxBits(obj), 0);
+      NewBuzzFrames((nupad_s *)obj->p112c->bound_pad, 2, 0);
       if (a == 0) {
         if (g_unk009cec88.light != NULL) {
           ((Unk00492cb0 *)g_unk009cec88.light)->SetPos((const f32 *)pos);
-          *((u8 *)g_unk009cec88.light + 4) = 1;
+          *(u8 *)&g_unk009cec88.light->data[1] = 1;
         }
       }
     }
@@ -1355,7 +1346,7 @@ void RoofBottoms_B_Reset(WORLDINFO_s *world) {
 
 static void FUN_0050a3e0(GameObject_s *obj, nuvec_s *pos) {
   if (obj != 0 && pos != 0 && NuSpecialExistsFn(&trenchrun.heli_bomb) != 0) {
-    Unk50b530Part part = (*(Unk50b530Part *)&Default_ADDPART);
+    AddPartParams part = Default_ADDPART;
     numtx_s mtx;
     nuvec_s vec;
     nuvec_s centre;
@@ -1376,19 +1367,19 @@ static void FUN_0050a3e0(GameObject_s *obj, nuvec_s *pos) {
     part.end_radius = part.start_radius;
     part.gravity = 0.0f;
     part.special = &trenchrun.heli_bomb;
-    part.padc[0] = (u32)obj;
+    part.owner = (GameObject_s *)obj;
     part.start_radius = part.start_radius * 0.75;
-    part.padc[1] = 0;
-    part.flicker = 1;
+    part.recipient = 0;
+    part.flicker_flags = 1;
     part.flags = 0x18800393;
-    part.pad48[1] = 0;
-    part.pad50 = 0;
+    part.update_fn = 0;
+    part.stop_fn = 0;
     part.time_step = FRAMETIME;
     part.impact_fn = PartImpact_ThermalDetonator;
-    part.kill_fn = ((void (*)(PART_s *))PartKill_ThermalDetonator);
+    part.kill_fn = PartKill_ThermalDetonator;
     part.fade_time = 4.5f;
-    part.collide = PartCollide_3D;
-    Unk50a3e0Part *p = (Unk50a3e0Part *)AddPart((AddPartParams *)&part);
+    part.collision_fn = PartCollide_3D;
+    Unk50a3e0Part *p = (Unk50a3e0Part *)AddPart(&part);
     if (p != 0) {
       i32 hit = ObjHitObj_Flags(obj);
       p->f22c = 2000000.0f;
@@ -1722,7 +1713,7 @@ void FUN_0050b410(PART_s *obj_) {
 
 void FUN_0050b530(void) {
   nuvec_s vel;
-  Unk50b530Part params = (*(Unk50b530Part *)&Default_ADDPART);
+  AddPartParams params = Default_ADDPART;
   nuvec_s centre;
   numtx_s matrix;
   NuMtxSetIdentity(&matrix);
@@ -1736,21 +1727,21 @@ void FUN_0050b530(void) {
   NuSpecialGetRadius(&g_unk009cec00.f54, &centre, &params.start_radius);
   params.end_radius = params.start_radius;
   params.special = &g_unk009cec00.f54;
-  params.padc[0] = 0;
+  params.owner = 0;
   params.start_radius = params.start_radius * 0.75;
-  params.padc[1] = 0;
+  params.recipient = 0;
   params.gravity = -1.0f;
-  params.flicker = 1;
-  params.pad50 = 0;
-  params.kill_fn = FUN_0050b410;
+  params.flicker_flags = 1;
+  params.stop_fn = 0;
+  params.kill_fn = (PART_KILL)FUN_0050b410;
   params.time_step = FRAMETIME;
   params.flags = 0x8800393;
   params.fade_time = 6.0f;
   params.flags = 0x8800393;
   params.impact_fn = PartImpact_Brick;
-  params.collide = PartCollide_3D;
+  params.collision_fn = PartCollide_3D;
 
-  AddPart((AddPartParams *)&params);
+  AddPart(&params);
 }
 
 void Unk_0050b6a0() {

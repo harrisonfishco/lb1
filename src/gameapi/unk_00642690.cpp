@@ -656,9 +656,7 @@ void FUN_00643e20(GameObject_s *obj, f32 *out, f32 *add) {
     NuVecAdd((nuvec_s *)out, (nuvec_s *)out, (nuvec_s *)v);
   }
 }
-extern AddPartParams Default_ADDPART;
 extern i32 g_unk00960e10;
-PART_s *AddPart(AddPartParams *part);
 i32 ObjHitObj_Flags(GameObject_s *object);
 i32 FUN_006433f0(PART_s *obj);
 extern f32 FRAMETIME;

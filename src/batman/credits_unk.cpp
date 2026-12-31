@@ -244,7 +244,7 @@ void Spinner2_Init(WORLDINFO_s *wi);
 void StreetsChase_C_Reset(WORLDINFO_s *world);
 void StreetsChase_D_Reset(WORLDINFO_s *world);
 void TheHarbourC_Reset(WORLDINFO_s *world);
-void Unk_005014a0(Unk005014a0World *world);
+void Unk_005014a0(WORLDINFO_s *world);
 void Unk_00501b70(void);
 void Unk_00502e70(void);
 void Unk_00503940(WORLDINFO_s *world);
@@ -1749,7 +1749,7 @@ void FreeTorpedoPacket(struct TORPEDOPACKET_s **packet);
 void RemoveGameObject(GameObject_s *object, i32 unused);
 i32 Customiser_GetUnk00acacf4(void);
 void CustomiserFlushMaterials(i32 a);
-void FUN_00612c20(struct CustOwner00612c20 *owner);
+void FUN_00612c20(WORLDINFO_s *owner);
 void APIDumpCharacterModels(i32 mode);
 void IconScenes_Dump();
 void CharScenes_AreaDump();
@@ -4055,8 +4055,8 @@ void ZipUps_InitTerrain(WORLDINFO_s *world);
 void Whippers_RestartSfxUnk006058c0(WORLDINFO_s *world);
 void Techno_InitPickups(WORLDINFO_s *world);
 void FUN_005dcfe0(WORLDINFO_s *world);
-void FUN_005e4b30(struct Unk5e4b30World *w);
-void FUN_0060c770(struct Unk60c770World *opaque, void *progress);
+void FUN_005e4b30(WORLDINFO_s *w);
+void FUN_0060c770(WORLDINFO_s *opaque, void *progress);
 
 void FUN_004aba20(WORLDINFO_s *world) {
   GizSpinners_InitTerrain(world);
@@ -4069,8 +4069,8 @@ void FUN_004aba20(WORLDINFO_s *world) {
   Whippers_RestartSfxUnk006058c0(world);
   Techno_InitPickups(world);
   FUN_005dcfe0(world);
-  FUN_005e4b30((struct Unk5e4b30World *)world);
-  FUN_0060c770((struct Unk60c770World *)world, 0);
+  FUN_005e4b30(world);
+  FUN_0060c770(world, 0);
 }
 
 // A view of its own, not interactivedisplaymanager_unk.h: with the constructor
@@ -4224,7 +4224,7 @@ void Door_Reset(void);
 void FUN_004abda0(void) {
   LSW1 = 0;
   g_unk009c5a0c = 0;
-  if (g_unk009c5a04 != 0 && ((char *)WORLD) != 0 && WORLD->area != 0 &&
+  if (g_unk009c5a04 != 0 && WORLD != 0 && WORLD->area != 0 &&
       WORLD->area->episode_index >= 0) {
     if (WORLD->area->episode_index < 3) {
       LSW1 = 1;
@@ -4234,7 +4234,7 @@ void FUN_004abda0(void) {
   }
   g_unk00960bc4 = LSW1 != 0 || Arcade != 0 ? 1.14f : 0.75f;
   FUN_004abac0(g_unk009629c4, 0);
-  if (((char *)WORLD) != 0 && WORLD->level_progress != 0 &&
+  if (WORLD != 0 && WORLD->level_progress != 0 &&
       (WORLD->level_progress->flags & 1) == 0) {
     memcpy((char *)WORLD->level_progress, &WORLD->scene_progress, 0x2800);
     WORLD->level_progress->flags |= 1;
@@ -5039,7 +5039,7 @@ union variptr_u;
 cutsys_s *CutScenes_Load(char *config, nugscn_s *gscn1, nugscn_s *gscn2,
                          i32 param1, VARIPTR *buf, VARIPTR *buf_end, i32 param2,
                          i32 param3, WORLDINFO_s *world);
-void CharScenes_LevelLoad(CSWORLD *world);
+void CharScenes_LevelLoad(WORLDINFO_s *world);
 SockSysBlock *SockSysInit(u8 **cursor, u8 *end, void *scene);
 void LevelSplines_InitForLevel(WORLDINFO_s *world);
 void LevelConfig_AfterLoad(LEVELDATA *level, char *buffer,
@@ -5050,9 +5050,9 @@ void Faders_Configure(WORLDINFO_s *world, char *config);
 void CharPlatforms_Configure(WORLDINFO_s *world, char *config);
 void Grabber_Configure(WORLDINFO *world, char *config);
 void Pulses_Configure(WORLDINFO_s *info, char *config);
-void TrafficAnimSys_Configure(TWorldView *world, char *config);
+void TrafficAnimSys_Configure(WORLDINFO_s *world, char *config);
 void BackdropSys_Configure(BDWORLD_s *world, char *config);
-void SpecialMiniKits_Configure(MiniKitWorld *world, char *config);
+void SpecialMiniKits_Configure(WORLDINFO_s *world, char *config);
 void Unk_LoadSpecials(WORLDINFO_s *obj, i32 arg);
 void GizForceSFX_Configure(WORLDINFO_s *world, char *config);
 extern "C" void SockSys_Configure(SOCKSYS *sock_sys, char *config, i32 unused,
@@ -5072,7 +5072,8 @@ void *AIPathCnxControlSysCreate(VARIPTR *buffer, VARIPTR *end, i32 count);
 Unk5e20e0Buf *FUN_005e20e0(void *cursor, void *end, i32 n);
 void *FUN_0040a820(void *a, void *b);
 void GameAIScriptAddLevelSfx(i32 a, NULISTHDR *list);
-void *CreateClimbObjectSys(VARIPTR *buffer, VARIPTR *end, i32 count);
+struct climb_system_s *CreateClimbObjectSys(VARIPTR *buffer, VARIPTR *end,
+                                            i32 count);
 APIOBJECTSYS_s *APIObjectSysInit(i32 size, variptr_u *buf, variptr_u *buf_end);
 void LoadLights(WORLDINFO_s *world, char *path);
 extern "C" i32 rtlFindByUserId(RtlDirectionEntry *entries, u32 user_id);
@@ -5085,11 +5086,11 @@ void GizmoSysAddGizmos(GIZMOSYS_s *gizmo_sys, GIZFLOW *giz_flow,
                        WORLDINFO_s *world);
 GIZFLOW *LoadGizFlow(void *world, GIZMOSYS_s *gizmo_sys, char *path,
                      VARIPTR *buffer, VARIPTR *end);
-int Unk_InitIdList(IdListInit *o);
+int Unk_InitIdList(WORLDINFO_s *o);
 void LoadSpecialSfxFile(WORLDINFO *world);
 void WorldInfo_Dump(WORLDINFO *world);
 i32 FUN_005c9620(WORLDINFO *world, i32 level_index);
-void FUN_00632110(FUN_00632110_ctx *w);
+void FUN_00632110(WORLDINFO_s *w);
 Sys004316f0 *Unk004316f0(WORLDINFO_s *o, variptr_u *buf, variptr_u *buf_end,
                          u32 count);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
@@ -5158,7 +5159,7 @@ void WorldInfo_Load(WORLDINFO_s *world) {
       world->scn144 = NuGScnRead(&world->buffer_ptr, world->buffer_end, path);
       NuWin32SetDFS(0);
     }
-    (*(u32 *)((char *)world + (0x296c))) = world->buffer_ptr.addr - start;
+    world->terrain_buffer_used = world->buffer_ptr.addr - start;
     if (g_unk00ab39d0.abort != 0)
       goto abort;
   }
@@ -5210,26 +5211,25 @@ void WorldInfo_Load(WORLDINFO_s *world) {
   } else if ((world->current_level->flags & 0x400) != 0 && world->area != 0) {
     if (GAMEDEMO == 0 && world->area->minikit_id != -1) {
       ((void (*)(MINIKIT *, i32, variptr_u *, variptr_u *, i32))MiniKit_Load)(
-          &(*(MINIKIT *)((char *)world + (0x297c))), world->area->minikit_id,
-          &world->buffer_ptr, &world->buffer_end, 0);
-      if (*(nugscn_s **)((char *)world + 0x297c) != 0)
-        MiniKit_InitPieces(&(*(MINIKIT *)((char *)world + (0x297c))), 10,
-                           &world->buffer_ptr, &world->buffer_end);
+          &world->minikit, world->area->minikit_id, &world->buffer_ptr,
+          &world->buffer_end, 0);
+      if (world->minikit.gscn != 0)
+        MiniKit_InitPieces(&world->minikit, 10, &world->buffer_ptr,
+                           &world->buffer_end);
       if (g_unk00ab39d0.abort != 0)
         goto abort;
     }
     if ((world->area->flags & 0x8000) != 0)
       ((void (*)(MINIKIT *, i32, variptr_u *, variptr_u *, i32))MiniKit_Load)(
-          &(*(MINIKIT *)((char *)world + (0x2994))) + g_unk00ad12b4,
-          id_VILLAINSUPERKIT, &world->buffer_ptr, &world->buffer_end, 0);
+          &world->status_minikits[g_unk00ad12b4], id_VILLAINSUPERKIT,
+          &world->buffer_ptr, &world->buffer_end, 0);
     else if ((world->area->flags & 0x4000) != 0)
       ((void (*)(MINIKIT *, i32, variptr_u *, variptr_u *, i32))MiniKit_Load)(
-          &(*(MINIKIT *)((char *)world + (0x2994))) + g_unk00ad12b4,
-          id_HEROSUPERKIT, &world->buffer_ptr, &world->buffer_end, 0);
-    if ((&(*(MINIKIT *)((char *)world + (0x2994))))[g_unk00ad12b4].gscn != 0)
-      MiniKit_InitPieces(&(*(MINIKIT *)((char *)world + (0x2994))) +
-                             g_unk00ad12b4,
-                         15, &world->buffer_ptr, &world->buffer_end);
+          &world->status_minikits[g_unk00ad12b4], id_HEROSUPERKIT,
+          &world->buffer_ptr, &world->buffer_end, 0);
+    if (world->status_minikits[g_unk00ad12b4].gscn != 0)
+      MiniKit_InitPieces(&world->status_minikits[g_unk00ad12b4], 15,
+                         &world->buffer_ptr, &world->buffer_end);
   }
   if (world->config_count > 0)
     CutScenes_LoadLevelCharacters(world, ConfigBuffer, &g_unk00ab39d0.abort);
@@ -5243,9 +5243,9 @@ void WorldInfo_Load(WORLDINFO_s *world) {
   if (g_unk00ab39d0.abort != 0)
     goto abort;
   world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
-  (*(u32 *)((char *)world + (0x29c4))) = world->buffer_ptr.addr;
+  world->character_scenes = (struct CHARSCENE_s *)world->buffer_ptr.void_ptr;
   world->buffer_ptr.addr += CHARCOUNT * 0x10;
-  CharScenes_LevelLoad((CSWORLD *)world);
+  CharScenes_LevelLoad(world);
   if (no_gameplay == 0) {
     scene = world->scn144;
     if (scene == 0)
@@ -5263,9 +5263,9 @@ void WorldInfo_Load(WORLDINFO_s *world) {
     CharPlatforms_Configure(world, ConfigBuffer);
     Grabber_Configure(world, ConfigBuffer);
     Pulses_Configure(world, ConfigBuffer);
-    TrafficAnimSys_Configure((TWorldView *)world, ConfigBuffer);
+    TrafficAnimSys_Configure(world, ConfigBuffer);
     BackdropSys_Configure((BDWORLD_s *)world, ConfigBuffer);
-    SpecialMiniKits_Configure((MiniKitWorld *)world, ConfigBuffer);
+    SpecialMiniKits_Configure(world, ConfigBuffer);
     LightningManager::Lightning_Configure(world, ConfigBuffer);
     Unk_LoadSpecials(world, (i32) "FOGEXCLUSION");
     GizForceSFX_Configure(world, ConfigBuffer);
@@ -5306,7 +5306,7 @@ void WorldInfo_Load(WORLDINFO_s *world) {
   }
   u32 ter_start = world->buffer_ptr.addr;
   LoadTerrainFile(world);
-  (*(u32 *)((char *)world + (0x2970))) = world->buffer_ptr.addr - ter_start;
+  world->u2970 = world->buffer_ptr.addr - ter_start;
   if (g_unk00ab39d0.abort != 0)
     goto abort;
   LoadGrassFile(world);
@@ -5314,10 +5314,10 @@ void WorldInfo_Load(WORLDINFO_s *world) {
     goto abort;
   if ((world->current_level->flags & 2) != 0 &&
       (world->current_level->flags & 0xe0) == 0)
-    (*(i32 *)((char *)world + (0x2bf4))) = 0;
+    world->i2bf4 = 0;
   else
-    (*(i32 *)((char *)world + (0x2bf4))) = 1;
-  if ((*(i32 *)((char *)world + (0x2bf4))) == 0) {
+    world->i2bf4 = 1;
+  if (world->i2bf4 == 0) {
     world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
     NuSPrintf(ai_name, "ai");
     world->aisys = (AISYS_s *)AISysLoad(
@@ -5331,7 +5331,7 @@ void WorldInfo_Load(WORLDINFO_s *world) {
         &world->buffer_ptr, &world->buffer_end);
     GameAIScriptAddLevelSfx((i32)world, &global_aiscripts);
     GameAIScriptAddLevelSfx((i32)world, &world->aisys->scripts);
-    (*(void **)((char *)world + (0x478c))) =
+    world->climb_sys =
         CreateClimbObjectSys(&world->buffer_ptr, &world->buffer_end,
                              world->current_level->max_climb_objects);
   }
@@ -5351,17 +5351,16 @@ void WorldInfo_Load(WORLDINFO_s *world) {
     LoadLights(world, world->current_level == TITLES_LDATA
                           ? title_light_path
                           : world->config_file);
-    (*(i32 *)((char *)world + (0x2af8))) =
+    world->rtl_direction_id =
         rtlFindByUserId((RtlDirectionEntry *)world->rtl_set, g_unk00940ee4);
-    if ((*(i32 *)((char *)world + (0x2af8))) != -1)
+    if (world->rtl_direction_id != -1)
       rtlGetDirection((RtlDirectionEntry *)world->rtl_set,
-                      (*(i32 *)((char *)world + (0x2af8))),
-                      &(*(void **)((char *)world + (0x2afc))));
+                      world->rtl_direction_id, (void **)&world->rtl_direction);
     else
-      (*(void **)((char *)world + (0x2afc))) = 0;
+      world->rtl_direction = 0;
   } else {
-    (*(i32 *)((char *)world + (0x2af8))) = -1;
-    (*(void **)((char *)world + (0x2afc))) = 0;
+    world->rtl_direction_id = -1;
+    world->rtl_direction = 0;
   }
   if (g_unk00ab39d0.abort != 0)
     goto abort;
@@ -5382,7 +5381,7 @@ void WorldInfo_Load(WORLDINFO_s *world) {
                              &world->buffer_ptr, &world->buffer_end);
   if (g_unk00ab39d0.abort != 0)
     goto abort;
-  Unk_InitIdList((IdListInit *)world);
+  Unk_InitIdList(world);
   LoadSpecialSfxFile(world);
   if (g_unk00ab39d0.abort != 0) {
   abort:
@@ -5394,7 +5393,7 @@ void WorldInfo_Load(WORLDINFO_s *world) {
   if (load != 0)
     ((void (*)(WORLDINFO_s *, variptr_u *, variptr_u *))load)(
         world, &world->buffer_ptr, &world->buffer_end);
-  FUN_00632110((FUN_00632110_ctx *)world);
+  FUN_00632110(world);
   Unk004316f0(world, &world->buffer_ptr, &world->buffer_end, 0x10);
   InteractiveDisplayManager::InitializeLevel(world);
   if (world->current_level != 0 &&

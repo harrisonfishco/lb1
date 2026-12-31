@@ -1,5 +1,6 @@
 // batman/, file unknown: power-up pickups (0x0048d650).
 
+#include "../gameapi/addpart_unk.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/emptystring_unk.h"
@@ -62,10 +63,10 @@ struct PupPickupView {
   char position[14];
   unsigned char model_variant;
 };
-static void FUN_0048bd00(void *world, char *pickup, i32 type, char *object,
-                         i32 flags);
-static void FUN_0048bf10(void *unused, char *obj);
-static void FUN_0048bf40(void *unused, char *obj);
+static void FUN_0048bd00(void *world, GIZMOPICKUP_s *pickup, i32 type,
+                         GameObject_s *object, i32 flags);
+static void FUN_0048bf10(void *unused, GIZMOPICKUP_s *obj);
+static void FUN_0048bf40(void *unused, GIZMOPICKUP_s *obj);
 static void FUN_0048e440(void *world, PupPickupView *pickup, int type,
                          void *object, int flags);
 static void FUN_0048e4a0(void *world, PupPickupView *pickup, int type,
@@ -74,8 +75,8 @@ void Pup_CollectCoin(void *world, PupPickupView *pickup, int type, void *object,
                      int flags);
 static void Pup_CollectHeart(void *world, PupPickupView *pickup, int type,
                              void *object, int flags);
-static void Pup_CollectPowerUp(void *world, char *pickup, i32 type,
-                               char *object, i32 flags);
+static void Pup_CollectPowerUp(void *world, GIZMOPICKUP_s *pickup, i32 type,
+                               GameObject_s *object, i32 flags);
 static void Pup_UpdatePowerUp(char *world, char *pickup);
 
 f32 g_unk0093e344 = 5.0f;
@@ -236,13 +237,11 @@ static void Pup_UpdatePowerUp(char *world, char *pickup) {
 }
 
 // from saga-pc legogame/gizmopickup.cpp (PowerUp_UpdateMsg)
-static void FUN_0048b870(void *message) {
-  *(u16 *)((char *)message + 0xe2) =
-      (u16)(i32)(*(u16 *)((char *)message + 0xe2) + 16384.0 * FRAMETIME);
-  if (*(i8 *)((char *)message + 0x101) == 0 ||
-      *(i8 *)((char *)message + 0x101) == 1) {
-    *(f32 *)((char *)message + 0x8c) =
-        FUN_004dbdd0(*(i8 *)((char *)message + 0x101)) + STATSPOSY;
+static void FUN_0048b870(GAMEMESSAGE_s *message) {
+  message->rotation_y = (u16)(i32)(message->rotation_y + 16384.0 * FRAMETIME);
+  if (message->player_index == 0 || message->player_index == 1) {
+    message->target_position.y =
+        FUN_004dbdd0(message->player_index) + STATSPOSY;
   }
 }
 
@@ -329,10 +328,9 @@ void FUN_0048ba20(GameObject_s *object, nuvec_s *position, u16 rotation,
 }
 
 // from saga-pc legogame/gizmopickup.cpp
-static void Pup_CollectPowerUp(void *world, char *pickup, i32 type,
-                               char *object, i32 flags) {
-  FUN_0048ba20((GameObject_s *)object, (nuvec_s *)(pickup + 8),
-               *(u16 *)(pickup + 0x26), flags);
+static void Pup_CollectPowerUp(void *world, GIZMOPICKUP_s *pickup, i32 type,
+                               GameObject_s *object, i32 flags) {
+  FUN_0048ba20(object, &pickup->position, pickup->s26, flags);
 }
 
 void PowerupTimerTick(GameObject_s *obj) {
@@ -368,10 +366,10 @@ void MiniKit_Tick(Unk00647b60Obj *o);
 void MiniKit_End(GAMEMESSAGE_s *message);
 
 // from saga-pc legogame/gizmopickup.cpp (_Pup_CollectCharKit)
-static void FUN_0048bd00(void *world, char *pickup, i32 type, char *object,
-                         i32 flags) {
-  NewBuzz(**(nupad_s ***)(object + 0x112c), 0.2f, 0);
-  AddGameDebris(WORLD->debris_sys, 0xc, (nuvec_s *)(pickup + 8));
+static void FUN_0048bd00(void *world, GIZMOPICKUP_s *pickup, i32 type,
+                         GameObject_s *object, i32 flags) {
+  NewBuzz(*(nupad_s **)object->p112c, 0.2f, 0);
+  AddGameDebris(WORLD->debris_sys, 0xc, &pickup->position);
   if (WORLD->lev_objs[177].active != 0) {
     nuvec_s target;
     ADDGAMEMSG msg;
@@ -380,7 +378,7 @@ static void FUN_0048bd00(void *world, char *pickup, i32 type, char *object,
     target.y = g_unk00966820 + g_unk00966830;
     target.z = 1.0f;
     msg = AddGameMsg_Default;
-    msg.position = (nuvec_s *)(pickup + 8);
+    msg.position = &pickup->position;
     msg.target_position = &target;
     msg.scale = AreaPickupScale;
     msg.target_scale = g_unk0096682c;
@@ -418,17 +416,17 @@ static void FUN_0048be60(i32 index, nuvec_s *position) {
   }
 }
 
-static void FUN_0048bf10(void *unused, char *obj) {
-  u16 f = *(u16 *)(obj + 0x18);
+static void FUN_0048bf10(void *unused, GIZMOPICKUP_s *obj) {
+  u16 f = obj->state;
   if ((f & 0x10) && (f & 0x20)) {
-    FUN_0048be60(0x16, (nuvec_s *)(obj + 8));
+    FUN_0048be60(0x16, &obj->position);
   }
 }
 
-static void FUN_0048bf40(void *unused, char *obj) {
-  u16 f = *(u16 *)(obj + 0x18);
+static void FUN_0048bf40(void *unused, GIZMOPICKUP_s *obj) {
+  u16 f = obj->state;
   if ((f & 0x10) && (f & 0x20)) {
-    FUN_0048be60(0x17, (nuvec_s *)(obj + 8));
+    FUN_0048be60(0x17, &obj->position);
   }
 }
 
@@ -787,7 +785,7 @@ void FUN_0048cae0(nuvec_s *position, char *name, u16 rotation) {
   msg.icon = 0xad;
   msg.special = &WORLD->lev_objs[173].special;
   msg.tick_fn = (void (*)(GAMEMESSAGE_s *))MiniKit_Tick;
-  msg.draw_fn = (void *)FUN_00647c10;
+  msg.draw_fn = FUN_00647c10;
   msg.end_fn = MiniKit_End;
   msg.allow_temp = 1;
   GAMEMESSAGE_s *queued = AddGameMsg(&msg);
@@ -853,15 +851,15 @@ static void PartImpact_Coin(PART_s *part) {
   NuVecAdd(&p->velocity, &g_unk009c59e4, &p->velocity);
 }
 
-static void FUN_0048cf20(char *part) {
-  if (*(u32 *)(part + 0x148) & 0x200) {
-    FUN_0048be60(0x16, (nuvec_s *)(part + 0x30));
+static void FUN_0048cf20(PART_s *part) {
+  if (part->flags148 & 0x200) {
+    FUN_0048be60(0x16, &part->position);
   }
 }
 
-static void FUN_0048cf50(char *part) {
-  if (*(u32 *)(part + 0x148) & 0x200) {
-    FUN_0048be60(0x17, (nuvec_s *)(part + 0x30));
+static void FUN_0048cf50(PART_s *part) {
+  if (part->flags148 & 0x200) {
+    FUN_0048be60(0x17, &part->position);
   }
 }
 
@@ -892,14 +890,14 @@ static void FUN_0048cf80(PART_s *part, f32 timestep) {
   part->position.z += part->velocity.z * gain * FRAMETIME;
 }
 
-static void FUN_0048d120(char *o) {
-  char *t = *(char **)(o + 0xd8);
-  f32 s = 1.0f - *(f32 *)(o + 0x100) / g_unk0093e5b4;
-  nuvec_s a = *(nuvec_s *)(o + 0xc8);
-  *(f32 *)(o + 0x30) = a.x + (*(f32 *)(t + 0x80) - a.x) * s;
-  *(f32 *)(o + 0x34) = a.y + (*(f32 *)(t + 0x84) - a.y) * s +
-                       NuSinApprox((i32)(s * 32768.0)) * g_unk0093e5b8;
-  *(f32 *)(o + 0x38) = a.z + (*(f32 *)(t + 0x88) - a.z) * s;
+static void FUN_0048d120(PART_s *o) {
+  GameObject_s *t = o->recipient;
+  f32 s = 1.0f - o->time_remaining / g_unk0093e5b4;
+  nuvec_s a = o->previous_position;
+  o->transform.m30 = a.x + (t->collision_position.x - a.x) * s;
+  o->transform.m31 = a.y + (t->collision_position.y - a.y) * s +
+                     NuSinApprox((i32)(s * 32768.0)) * g_unk0093e5b8;
+  o->transform.m32 = a.z + (t->collision_position.z - a.z) * s;
 }
 
 static i32 FUN_0048d210(Unk0048d210Obj *o) {
@@ -917,78 +915,40 @@ static i32 FUN_0048d210(Unk0048d210Obj *o) {
   return 0;
 }
 
-struct Unk48d2c0Add {
-  u32 pad0;
-  void *matrix;
-  void *velocity;
-  u32 padc[(0x14 - 0xc) / 4];
-  f32 f14;
-  f32 f18;
-  f32 gravity;
-  u32 pad20;
-  void *special;
-  i32 f28;
-  u32 flags;
-  u32 f30;
-  u32 f34;
-  u32 pad38;
-  void *f3c;
-  void *f40;
-  u32 pad44[(0x4c - 0x44) / 4];
-  u32 f4c;
-  void *f50;
-  u32 f54;
-  void *f58;
-  u32 pad5c[(0x98 - 0x5c) / 4];
-  f32 f98;
-  f32 time_step;
-  u32 pada0[(0xb4 - 0xa0) / 4];
-  f32 fade_time;
-  u32 padb8[(0xd0 - 0xb8) / 4];
-  f32 fd0;
-  u32 padd4;
-};
-struct AddPartParams;
-extern AddPartParams Default_ADDPART;
 extern f32 AreaPickupGravity;
 struct PART_s;
-struct AddPartParams;
-PART_s *AddPart(AddPartParams *part);
-void PartStop_Flickerer(PART_s *part);
-void PartCollide_2D(PART_s *part);
-void PartCollide_3D(PART_s *part);
 int Unk_004fdf00(numtx_s *mtx);
 
 void FUN_0048d2c0(void *a, void *b, f32 c, f32 d, i32 unused) {
-  Unk48d2c0Add p;
+  AddPartParams p;
   WORLDINFO_s *w = WorldInfo_CurrentlyActive();
-  p = (*(Unk48d2c0Add *)&Default_ADDPART);
-  p.f14 = g_unk0093e348[8].radius * 4.0;
-  p.f18 = 4.0 * g_unk0093e348[8].height;
-  p.matrix = a;
-  p.velocity = b;
-  p.f28 = 0x6c;
+  p = Default_ADDPART;
+  p.start_radius = g_unk0093e348[8].radius * 4.0;
+  p.end_radius = 4.0 * g_unk0093e348[8].height;
+  p.position = (nuvec_s *)a;
+  p.velocity = (nuvec_s *)b;
+  p.part_id = 0x6c;
   p.special = &w->lev_objs[108].special;
   p.gravity = AreaPickupGravity;
   if (p.gravity == 0.0f) {
     p.fade_time = 5.0f;
   } else {
-    p.f50 = (void *)PartStop_Flickerer;
+    p.stop_fn = PartStop_Flickerer;
   }
-  p.f98 = d;
-  p.f40 = (void *)PartCollide_2D;
+  p.lifetime = d;
+  p.collision_fn = PartCollide_2D;
   if (VehicleArea == 0) {
-    p.f40 = (void *)PartCollide_3D;
+    p.collision_fn = PartCollide_3D;
   }
-  p.f58 = (void *)Unk_004fdf00;
-  p.f4c = 0;
+  p.draw_fn = (PART_DRAW)Unk_004fdf00;
+  p.update_fn = 0;
   p.flags = 0x256;
   if (p.gravity == 0.0f) {
-    p.f34 = (u32)FUN_0048cf80;
+    p.move_fn = FUN_0048cf80;
   }
   p.time_step = FRAMETIME;
-  p.fd0 = c;
-  PART_s *r = AddPart((AddPartParams *)&p);
+  p.model_scale = c;
+  PART_s *r = AddPart(&p);
   if (r != 0) {
     r->rotation_y = qrand();
     r->force_player_mask = 3;
@@ -1003,50 +963,48 @@ void AddOffsetToVec80(char *obj) {
 
 struct numtx_s;
 struct PART_s;
-void PartStop_Flickerer(PART_s *part);
-i32 PartDraw_Flickerer(PART_s *part);
 void AddOffsetToVec80(char *obj);
 void PartUpdate_Heart(struct Unk00636080Obj *o);
 i32 FUN_006338d0(WORLDINFO_s *o);
 
 void FUN_0048d480(void *a, void *b, void *c, f32 d, f32 e, i32 unused) {
-  Unk48d2c0Add p;
+  AddPartParams p;
   WORLDINFO_s *w = WorldInfo_CurrentlyActive();
   if (a == 0) {
     return;
   }
-  p = (*(Unk48d2c0Add *)&Default_ADDPART);
-  p.f14 = g_unk0093e348[5].radius * d;
-  p.f18 = d * g_unk0093e348[5].height;
+  p = Default_ADDPART;
+  p.start_radius = g_unk0093e348[5].radius * d;
+  p.end_radius = d * g_unk0093e348[5].height;
   p.gravity = AreaPickupGravity;
-  p.matrix = b;
-  p.velocity = c;
-  p.f28 = 0xaa;
+  p.position = (nuvec_s *)b;
+  p.velocity = (nuvec_s *)c;
+  p.part_id = 0xaa;
   p.special = &w->lev_objs[170].special;
-  p.f98 = e;
-  p.f40 = (void *)PartCollide_2D;
+  p.lifetime = e;
+  p.collision_fn = PartCollide_2D;
   if (VehicleArea == 0) {
-    p.f40 = (void *)PartCollide_3D;
+    p.collision_fn = PartCollide_3D;
   }
-  p.f4c = (u32)PartUpdate_Heart;
-  p.f3c = (void *)AddOffsetToVec80;
+  p.update_fn = (PART_ACTION)PartUpdate_Heart;
+  p.impact_fn = (PART_ACTION)AddOffsetToVec80;
   p.flags = 0x256;
   if (FUN_006338d0(w) != 0 && (VehicleArea != 0 || !(w->area->flags & 0x100))) {
     p.flags |= 0x400;
-    p.f34 = (u32)FUN_0048d120;
+    p.move_fn = (PART_MOVE)FUN_0048d120;
     *(void **)((char *)&p + 0x10) = a;
     p.fade_time = g_unk0093e5b4;
-    p.f58 = (void *)FUN_0048d210;
+    p.draw_fn = (PART_DRAW)FUN_0048d210;
   } else {
-    p.f50 = (void *)PartStop_Flickerer;
-    p.f58 = (void *)PartDraw_Flickerer;
+    p.stop_fn = PartStop_Flickerer;
+    p.draw_fn = PartDraw_Flickerer;
     if (p.gravity == 0.0f) {
-      p.f34 = (u32)FUN_0048cf80;
+      p.move_fn = FUN_0048cf80;
     }
   }
   p.time_step = FRAMETIME;
-  p.fd0 = d;
-  PART_s *r = AddPart((AddPartParams *)&p);
+  p.model_scale = d;
+  PART_s *r = AddPart(&p);
   if (r != 0) {
     r->rotation_y = qrand();
   }
@@ -1077,8 +1035,6 @@ struct Unk0048dd90Obj {
   char pad17[0x25 - 0x17];
   u8 v25;
 };
-
-i32 PartDraw_Flickerer(PART_s *m);
 
 struct Unk0048d720Obj {
   char pad0[0x30];
@@ -1116,32 +1072,32 @@ i32 GizTurrets_TotalScore(WORLDINFO_s *owner);
 i32 FUN_00449f70(void);
 
 void FUN_0048d870(void *a, void *b, f32 c, f32 d, i32 unused) {
-  Unk48d2c0Add p;
+  AddPartParams p;
   WORLDINFO_s *w = WorldInfo_CurrentlyActive();
-  p = (*(Unk48d2c0Add *)&Default_ADDPART);
-  p.f14 = g_unk0093e348[9].radius * c;
-  p.f18 = g_unk0093e348[9].height * c;
+  p = Default_ADDPART;
+  p.start_radius = g_unk0093e348[9].radius * c;
+  p.end_radius = g_unk0093e348[9].height * c;
   p.gravity = AreaPickupGravity;
-  p.matrix = a;
-  p.velocity = b;
-  p.f28 = 0xb2;
+  p.position = (nuvec_s *)a;
+  p.velocity = (nuvec_s *)b;
+  p.part_id = 0xb2;
   p.special = &w->lev_objs[178].special;
-  p.f98 = d;
-  p.f40 = (void *)PartCollide_2D;
+  p.lifetime = d;
+  p.collision_fn = PartCollide_2D;
   if (VehicleArea == 0) {
-    p.f40 = (void *)PartCollide_3D;
+    p.collision_fn = PartCollide_3D;
   }
-  p.f4c = (u32)FUN_0048d720;
-  p.f3c = (void *)PowerUp_ImpactPart;
+  p.update_fn = (PART_ACTION)FUN_0048d720;
+  p.impact_fn = PowerUp_ImpactPart;
   p.flags = 0x256;
-  p.f50 = (void *)PartStop_Flickerer;
-  p.f58 = (void *)FUN_0048d800;
+  p.stop_fn = PartStop_Flickerer;
+  p.draw_fn = (PART_DRAW)FUN_0048d800;
   if (p.gravity == 0.0f) {
-    p.f34 = (u32)FUN_0048cf80;
+    p.move_fn = FUN_0048cf80;
   }
   p.time_step = FRAMETIME;
-  p.fd0 = c;
-  PART_s *r = AddPart((AddPartParams *)&p);
+  p.model_scale = c;
+  PART_s *r = AddPart(&p);
   if (r != 0) {
     r->rotation_y =
         (u16)(i32)(NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
@@ -1548,7 +1504,7 @@ void FUN_0048e620(CoinPartView *part) {
 // from saga-pc legogame/gizmopickup.cpp
 void FUN_0048e780(i32 type_id, void *position, nuvec_s *velocity, f32 lifetime,
                   f32 scale, i32 unused) {
-  Unk48d2c0Add params;
+  AddPartParams params;
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   Unk0093e348 *type = &g_unk0093e348[type_id];
   i32 model = type->first_model_id;
@@ -1558,36 +1514,36 @@ void FUN_0048e780(i32 type_id, void *position, nuvec_s *velocity, f32 lifetime,
   if (world->lev_objs[model].active == 0) {
     return;
   }
-  params = (*(Unk48d2c0Add *)&Default_ADDPART);
-  params.matrix = position;
+  params = Default_ADDPART;
+  params.position = (nuvec_s *)position;
   params.velocity = velocity;
-  params.f28 = model;
-  params.f14 = type->radius * scale;
-  params.f18 = type->height * scale;
+  params.part_id = model;
+  params.start_radius = type->radius * scale;
+  params.end_radius = type->height * scale;
   params.gravity = AreaPickupGravity;
   params.special = &world->lev_objs[model].special;
   params.flags = 0x56;
-  if (params.f28 >= 0xb8 && params.f28 <= 0xbb) {
+  if (params.part_id >= 0xb8 && params.part_id <= 0xbb) {
     params.flags = 0x256;
-  } else if (params.f28 >= 0xa6 && params.f28 <= 0xa9) {
+  } else if (params.part_id >= 0xa6 && params.part_id <= 0xa9) {
     params.flags = 0x256;
-    params.f30 = (u32)FUN_0048cf20;
-  } else if (params.f28 >= 0xb8 && params.f28 <= 0xbb) {
+    params.callback_30 = FUN_0048cf20;
+  } else if (params.part_id >= 0xb8 && params.part_id <= 0xbb) {
     params.flags = 0x256;
-    params.f30 = (u32)FUN_0048cf50;
+    params.callback_30 = FUN_0048cf50;
   } else {
-    params.f54 = (u32)FUN_0048e510;
+    params.destroy_fn = (PART_ACTION)FUN_0048e510;
   }
-  params.f98 = lifetime;
-  params.f40 = (void *)PartCollide_2D;
+  params.lifetime = lifetime;
+  params.collision_fn = PartCollide_2D;
   if (VehicleArea == 0) {
-    params.f40 = (void *)PartCollide_3D;
+    params.collision_fn = PartCollide_3D;
   }
   params.time_step = FRAMETIME;
-  params.f50 = (void *)FUN_0048e620;
-  params.fd0 = scale;
-  params.f3c = (void *)PartImpact_Coin;
-  PART_s *part = AddPart((AddPartParams *)&params);
+  params.stop_fn = (PART_ACTION)FUN_0048e620;
+  params.model_scale = scale;
+  params.impact_fn = PartImpact_Coin;
+  PART_s *part = AddPart(&params);
   if (part != 0) {
     part->time_remaining = 30.0f;
     if (params.gravity == 0.0f) {
@@ -1701,8 +1657,7 @@ void FUN_0048e9e0(i32 coins, nuvec_s *position, i32 player, f32 unused,
       message.duration = g_unk009652c8;
       if (main_total) {
         message.b4e = 1;
-        message.update_fn =
-            (void (*)(GAMEMESSAGE_s *))GameMsg_DrawAdjustNewPos_CoinToTotal;
+        message.update_fn = GameMsg_DrawAdjustNewPos_CoinToTotal;
       }
       AddGameMsg(&message);
       g_unk00acd9a0[player] =

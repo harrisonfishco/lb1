@@ -7,6 +7,8 @@
 
 struct GameObject_s;
 
+struct GIZMO_s;
+
 typedef struct GIZOBSTACLE_s {
   char name[0x10];        // 0x00
   nuvec_s position;       // 0x10
@@ -71,3 +73,13 @@ typedef struct GIZOBSTACLE_s {
     };
   };
 } GIZOBSTACLE;
+
+typedef struct GIZOBSTACLESYS_s {
+  GIZOBSTACLE *obstacles; // 0x00
+  struct GIZMO_s **p4;    // 0x04, active gizmos
+  u16 count;              // 0x08
+  u16 max;                // 0x0a
+  u16 active_count;       // 0x0c
+  u8 pade[0x10 - 0xe];
+  void *pool; // 0x10
+} GIZOBSTACLESYS;

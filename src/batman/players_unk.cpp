@@ -1,6 +1,7 @@
 // batman/, file unknown: player activation (0x0043d430); saga keeps these in
 // legoapi/characters/core/players.cpp.
 
+#include "../gameapi/addpart_unk.h"
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/ai/aitriggerset_unk.h"
 #include "../gameapi/area_unk.h"
@@ -206,27 +207,27 @@ void SetKillPartMom(NUVEC *momentum) {
 struct APIDEBRISSYS_s;
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
-static void FUN_0043d8c0(void *part) {
-  nuvec_s *position = (nuvec_s *)((char *)part + 0x30);
+static void FUN_0043d8c0(PART_s *part, i32 mode) {
+  nuvec_s *position = &part->position;
   AddGameDebris(WORLD->debris_sys, 0x78, position);
 }
 
-static void FUN_0043d8f0(void *part) {
-  nuvec_s *position = (nuvec_s *)((char *)part + 0x30);
+static void FUN_0043d8f0(PART_s *part, i32 mode) {
+  nuvec_s *position = &part->position;
   AddGameDebris(WORLD->debris_sys, 0x78, position);
   AddGameDebris(WORLD->debris_sys, 0x79, position);
   AddGameDebris(WORLD->debris_sys, 0x7a, position);
 }
 
 // from saga-pc legogame/game_obj.cpp (TiePart_KillExplode)
-static void FUN_0043d950(void *part) {
-  nuvec_s *position = (nuvec_s *)((char *)part + 0x30);
+static void FUN_0043d950(PART_s *part, i32 mode) {
+  nuvec_s *position = &part->position;
   AddGameDebris(WORLD->debris_sys, 0x71, position);
   AddGameDebris(WORLD->debris_sys, 0x72, position);
 }
 
-static void FUN_0043d9a0(void *part) {
-  nuvec_s *position = (nuvec_s *)((char *)part + 0x30);
+static void FUN_0043d9a0(PART_s *part) {
+  nuvec_s *position = &part->position;
   AddGameDebris(WORLD->debris_sys, 0x78, position);
 }
 
@@ -253,29 +254,21 @@ struct Unk43d9d0P8 {
   char pad0[8];
   Unk43d9d0Fx *p8;
 };
-struct Unk43d9d0Obj {
-  f32 mtx[12];
-  f32 px, py, pz;
-  char pad3c[0x80 - 0x3c];
-  f32 dx, dy, dz;
-  char pad8c[0x140 - 0x8c];
-  u16 f140;
-};
 extern f32 FRAMETIME;
 extern WORLDINFO_s *WORLD;
 void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
                                        f32 time, i16 z_rotation, i16 y_rotation,
                                        NUMTX *particle_orientation);
 
-static void FUN_0043d9d0(Unk43d9d0Obj *o, f32 f) {
+static void FUN_0043d9d0(PART_s *part, f32 elapsed) {
   f32 t[3];
-  t[0] = o->dx * f + o->px;
-  t[1] = o->dy * f + o->py;
-  t[2] = o->dz * f + o->pz;
-  NuMtxRotateZ((numtx_s *)o, o->f140);
-  o->px = t[0];
-  o->py = t[1];
-  o->pz = t[2];
+  t[0] = part->velocity.x * elapsed + part->position.x;
+  t[1] = part->velocity.y * elapsed + part->position.y;
+  t[2] = part->velocity.z * elapsed + part->position.z;
+  NuMtxRotateZ(&part->transform, part->rotation_z);
+  part->position.x = t[0];
+  part->position.y = t[1];
+  part->position.z = t[2];
   AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[120].effect,
                                     (nuvec_s *)t, 10, FRAMETIME, 0, 0, 0);
 }
@@ -284,59 +277,26 @@ void AddVariableShotDebrisEffectTimed3(i32 effect, NUVEC *position,
                                        NUMTX *emitter_orientation,
                                        NUMTX *particle_orientation);
 
-static void FUN_0043da90(Unk43d9d0Obj *o, f32 f) {
+static void FUN_0043da90(PART_s *part, f32 elapsed) {
   f32 v[3];
-  *(i32 *)((char *)o + 0x134) = g_unk0093ae68;
-  o->f140 = (u16)((f32)g_unk0093ae68 * FRAMETIME);
-  NuMtxPreTranslate((numtx_s *)o, (nuvec_s *)g_unk0093af50);
-  FUN_0043d9d0(o, f);
-  v[0] = o->dx * g_unk0093af4c;
-  v[1] = o->dy * g_unk0093af4c;
-  v[2] = o->dz * g_unk0093af4c;
+  part->spin_rate = g_unk0093ae68;
+  part->rotation_z = (u16)((f32)g_unk0093ae68 * FRAMETIME);
+  NuMtxPreTranslate(&part->transform, (nuvec_s *)g_unk0093af50);
+  FUN_0043d9d0(part, elapsed);
+  v[0] = part->velocity.x * g_unk0093af4c;
+  v[1] = part->velocity.y * g_unk0093af4c;
+  v[2] = part->velocity.z * g_unk0093af4c;
   AddVariableShotDebrisEffectTimed3(WORLD->debris_sys->entries[120].effect,
-                                    (nuvec_s *)&o->px, (nuvec_s *)v, 10,
+                                    &part->position, (nuvec_s *)v, 10,
                                     FRAMETIME, 0, 0);
 }
 
 // from saga-pc legogame/game_obj.cpp (TiePart_Move)
-static void FUN_0043db90(Unk43d9d0Obj *o, f32 f) {
-  *(i32 *)((char *)o + 0x134) = -32768;
-  o->f140 = (u16)(i32)(-32768.0 * FRAMETIME);
-  FUN_0043d9d0(o, f);
+static void FUN_0043db90(PART_s *part, f32 elapsed) {
+  part->spin_rate = -32768;
+  part->rotation_z = (u16)(i32)(-32768.0 * FRAMETIME);
+  FUN_0043d9d0(part, elapsed);
 }
-struct KnPartParams {
-  numtx_s *matrix;        // 0x00
-  u32 pad04;              // 0x04
-  nuvec_s *velocity;      // 0x08
-  u32 pad0c[2];           // 0x0c
-  f32 f14;                // 0x14
-  f32 f18;                // 0x18
-  f32 gravity;            // 0x1c
-  f32 bounce;             // 0x20
-  void *special;          // 0x24
-  u32 pad28;              // 0x28
-  u32 flags;              // 0x2c
-  u32 pad30;              // 0x30
-  void *move;             // 0x34
-  u32 pad38;              // 0x38
-  void (*impact)(void *); // 0x3c
-  u32 pad40;              // 0x40
-  void (*kill)(void *);   // 0x44
-  u32 pad48[2];           // 0x48
-  void (*stop)(void *);   // 0x50
-  u32 pad54;              // 0x54
-  void (*draw)(void *);   // 0x58
-  u32 pad5c[(0x9c - 0x5c) / 4];
-  f32 time_step;  // 0x9c
-  u32 pada0;      // 0xa0
-  void *lighting; // 0xa4
-  u32 pada8[(0xb4 - 0xa8) / 4];
-  f32 fade_time; // 0xb4
-  u32 padb8[(0xd4 - 0xb8) / 4];
-  u8 bd4; // 0xd4
-  u8 padd5;
-  u16 padd6;
-};
 struct KnMiniPiece {
   u32 special[3]; // 0x00
   numtx_s matrix; // 0x0c
@@ -348,8 +308,6 @@ struct KnMiniKit {
   u8 count;            // 0x08
 };
 
-struct AddPartParams;
-extern AddPartParams Default_ADDPART;
 extern char ZeroRTL[0x2ec]; // an RTL_DATA of zeros
 extern KnMiniKit **Char_MiniKit;
 extern i32 VehicleArea;
@@ -358,27 +316,22 @@ extern struct AREADATA_s *AREA_9ca900;
 
 struct CHARACTERMODEL_s;
 struct ANIMPACKET_s;
-struct AddPartParams;
 struct PART_s;
 void EvalModelAnim(CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
                    numtx_s *world_matrix, numtx_s *joint_matrices,
                    void ***dwa_output, nuvec_s *locator_positions,
                    numtx_s *locator_matrices, u32 layer_mask);
-PART_s *AddPart(AddPartParams *params);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 struct nuhspecial_s;
 static f32 NuSinApprox(i32 angle);
 u64 Cheats_CheckFlags(u64 flags);
-void PartStop_Flickerer(PART_s *part);
-void PartImpact_Brick(PART_s *part);
-i32 PartDraw_Flickerer(PART_s *part);
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 NUHSPECIAL *CharScene_FindHSpecial(struct WORLDINFO_s *world_, i32 id);
 void AddPartDebris(partdebrissys_s *sys, i32 index, nuvec_s *position);
 void FUN_005f83e0(struct KpObj *obj, i32 animation, i32 excluded, i32 mode,
                   f32 vertical_scale, i32 use_reset_velocity, u16 *angle,
                   f32 amp, u8 arg28);
-void KillParts_VEHICLE(KnPartParams *params, i32 part, i32 mode,
+void KillParts_VEHICLE(AddPartParams *params, i32 part, i32 mode,
                        GameObject_s *obj, i32 variant, u16 xrot, u16 yrot,
                        nuvec_s *velocity);
 void FUN_00612960(GameObject_s *obj, i32 animation, i32 mode,
@@ -389,7 +342,7 @@ extern nuvec_s v000;
 void PlaySfx(char *name, nuvec_s *position);
 
 // from saga-pc legogame/game_obj.cpp (KillParts_TIEFIGHTER)
-void KillParts_VEHICLE(KnPartParams *params, i32 part, i32 mode,
+void KillParts_VEHICLE(AddPartParams *params, i32 part, i32 mode,
                        GameObject_s *obj, i32 variant, u16 xrot, u16 yrot,
                        nuvec_s *velocity) {
   if (mode != 0) {
@@ -402,21 +355,21 @@ void KillParts_VEHICLE(KnPartParams *params, i32 part, i32 mode,
           0.25 &&
       VehicleArea == 0) {
     params->flags = 0x90;
-    params->stop = ((void (*)(void *))PartStop_Flickerer);
-    params->draw = ((void (*)(void *))PartDraw_Flickerer);
-    params->impact = ((void (*)(void *))PartImpact_Brick);
+    params->stop_fn = PartStop_Flickerer;
+    params->draw_fn = PartDraw_Flickerer;
+    params->impact_fn = PartImpact_Brick;
     params->gravity = -8.0f;
     params->velocity = velocity;
-    AddPart((AddPartParams *)params);
+    AddPart(params);
     return;
   }
   switch (variant) {
   default:
     params->bounce = 0.5f;
     params->flags = 0x191;
-    params->kill = FUN_0043d8c0;
-    params->draw = ((void (*)(void *))PartDraw_Flickerer);
-    params->impact = FUN_0043d9a0;
+    params->kill_fn = FUN_0043d8c0;
+    params->draw_fn = PartDraw_Flickerer;
+    params->impact_fn = FUN_0043d9a0;
     params->velocity = velocity;
     break;
   case 0: {
@@ -428,40 +381,40 @@ void KillParts_VEHICLE(KnPartParams *params, i32 part, i32 mode,
     if (part == 5) {
       NuVecRotateX(&spin, &spin, -yrot);
       NuVecRotateY(&spin, &spin, -xrot);
-      params->move = (void *)FUN_0043db90;
+      params->move_fn = FUN_0043db90;
     } else {
       NuVecRotateX(&spin, &spin, yrot);
       NuVecRotateY(&spin, &spin, xrot);
-      params->move = (void *)FUN_0043da90;
+      params->move_fn = FUN_0043da90;
     }
     params->fade_time = 2.0f;
-    params->kill = FUN_0043d8c0;
-    params->impact = FUN_0043d9a0;
+    params->kill_fn = FUN_0043d8c0;
+    params->impact_fn = FUN_0043d9a0;
     params->velocity = &spin;
     PlaySfx("Tie_Spins", &obj->collision_position);
     break;
   }
   case 2:
     params->flags = 0x11;
-    params->kill = FUN_0043d8f0;
+    params->kill_fn = FUN_0043d8f0;
     params->fade_time = FRAMETIME;
     params->velocity = &v000;
     break;
   case 3:
     params->flags = 0x11;
-    params->kill = FUN_0043d950;
+    params->kill_fn = FUN_0043d950;
     params->fade_time = FRAMETIME;
     params->velocity = &v010;
     break;
   }
-  AddPart((AddPartParams *)params);
+  AddPart(params);
 }
 
 void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
                f32 vertical_scale, i32 use_reset_velocity, u16 *angle,
                f32 amp) {
   GameObject_s *obj = go;
-  KnPartParams params;
+  AddPartParams params;
   numtx_s matrix;
   numtx_s joints[64];
   nuvec_s momentum;
@@ -506,27 +459,28 @@ void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
           SetKillPartMom(&momentum);
           NuVecScale(&momentum, &momentum, 3.0f);
           momentum.y += 5.0;
-          params = (*(KnPartParams *)&Default_ADDPART);
+          params = Default_ADDPART;
           momentum.x += obj->velocity.x * 0.75;
           momentum.y += obj->velocity.y * 0.75;
           momentum.z += obj->velocity.z * 0.75;
           params.matrix = &matrix;
           params.velocity = &momentum;
-          params.f18 = params.f14 = 0.2f;
+          params.end_radius = params.start_radius = 0.2f;
           params.gravity = -10.0f;
-          params.special = &kit->pieces[k];
+          params.special = (nuhspecial_s *)&kit->pieces[k];
           if (Cheats_CheckFlags(1)) {
-            params.lighting = &ZeroRTL;
+            params.lighting_data = (AddPartLightData *)&ZeroRTL;
           } else {
-            params.lighting = (u32 *)&obj->lighting_packet;
+            params.lighting_data =
+                (AddPartLightData *)(u32 *)&obj->lighting_packet;
           }
           params.time_step = FRAMETIME;
           params.flags = mode == 0 ? 0x480 : 0x90;
-          params.bd4 = 1;
-          params.stop = ((void (*)(void *))PartStop_Flickerer);
-          params.draw = ((void (*)(void *))PartDraw_Flickerer);
-          params.impact = ((void (*)(void *))PartImpact_Brick);
-          part = (PART_s *)AddPart((AddPartParams *)&params);
+          params.flicker_flags = 1;
+          params.stop_fn = PartStop_Flickerer;
+          params.draw_fn = PartDraw_Flickerer;
+          params.impact_fn = PartImpact_Brick;
+          part = AddPart(&params);
           if (part != 0) {
             part->time_remaining = qrand() * (1.0f / 65535.0f) * 2.0f + 7.0f;
           }
@@ -545,36 +499,35 @@ void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
   if ((obj->p54->game_character->flags144 & 0x400) != 0 && VehicleArea != 0 &&
       (obj->p54->model_flags & 0x2000) != 0 &&
       obj->p54->game_character->hover_height > 0.0f) {
-    nuhspecial_s *special =
-        (nuhspecial_s *)CharScene_FindHSpecial(WORLD, obj->character_id);
+    nuhspecial_s *special = CharScene_FindHSpecial(WORLD, obj->character_id);
     if (special != 0) {
       PART_s *part;
       matrix = obj->world;
       SetKillPartMom(&momentum);
       NuVecScale(&momentum, &momentum, 4.0f);
       momentum.y += 6.0;
-      params = (*(KnPartParams *)&Default_ADDPART);
+      params = Default_ADDPART;
       momentum.x += obj->velocity.x * 0.75;
       momentum.y += obj->velocity.y * 0.75;
       momentum.z += obj->velocity.z * 0.75;
       params.matrix = &matrix;
       params.velocity = &momentum;
-      params.f14 = 0.8f;
-      params.f18 = 0.4f;
+      params.start_radius = 0.8f;
+      params.end_radius = 0.4f;
       params.gravity = -10.0f;
-      params.special = (void *)special;
+      params.special = (nuhspecial_s *)special;
       if (Cheats_CheckFlags(1)) {
-        params.lighting = &ZeroRTL;
+        params.lighting_data = (AddPartLightData *)&ZeroRTL;
       } else {
-        params.lighting = (u32 *)&obj->lighting_packet;
+        params.lighting_data = (AddPartLightData *)(u32 *)&obj->lighting_packet;
       }
       params.time_step = FRAMETIME;
       params.flags = mode == 0 ? 0x480 : 0x90;
-      params.bd4 = 1;
-      params.stop = ((void (*)(void *))PartStop_Flickerer);
-      params.draw = ((void (*)(void *))PartDraw_Flickerer);
-      params.impact = ((void (*)(void *))PartImpact_Brick);
-      part = (PART_s *)AddPart((AddPartParams *)&params);
+      params.flicker_flags = 1;
+      params.stop_fn = PartStop_Flickerer;
+      params.draw_fn = PartDraw_Flickerer;
+      params.impact_fn = PartImpact_Brick;
+      part = AddPart(&params);
       if (part != 0) {
         part->time_remaining = qrand() * (1.0f / 65535.0f) * 2.0f + 3.0f;
       }
@@ -641,8 +594,8 @@ void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
           momentum.z += NuCosApprox(*angle) * 2.0f;
         }
         NuMtxMul(&matrix, &joints[joint], &obj->world);
-        params = (*(KnPartParams *)&Default_ADDPART);
-        params.f18 = params.f14 = 0.1f;
+        params = Default_ADDPART;
+        params.end_radius = params.start_radius = 0.1f;
         params.gravity = -5.0f;
         params.matrix = &matrix;
         params.velocity = &momentum;
@@ -2579,60 +2532,25 @@ void CreatureCrate_Stop(PART_s *part) {
   }
 }
 
-struct CC_Part_s {
-  u8 pad0[0x1b4];
-  u32 f1b4;
-  u8 pad1b8[0x1d8 - 0x1b8];
-  u32 f1d8;
-  u8 pad1dc[0x21c - 0x1dc];
-  f32 f21c;
-  u8 pad220[0x228 - 0x220];
-  u32 f228;
-};
-
-void FUN_0043aa90(CC_Part_s *part, f32 elapsed) {
-  part->f21c -= elapsed;
-  if (part->f21c <= 0.0f) {
-    part->f1b4 = 0;
-    part->f1d8 = 0;
+void FUN_0043aa90(PART_s *part, f32 elapsed) {
+  part->item_lifetime -= elapsed;
+  if (part->item_lifetime <= 0.0f) {
+    part->move_callback = 0;
+    part->draw_callback = 0;
   }
 }
 
-i32 FUN_0043aae0(CC_Part_s *part) {
-  if (part->f21c > 0.0f) {
+i32 FUN_0043aae0(PART_s *part) {
+  if (part->item_lifetime > 0.0f) {
     return 0;
   }
   return 1;
 }
 
-struct CC_AddPart_s {
-  numtx_s *matrix;
-  u32 pad4;
-  nuvec_s *velocity;
-  void *obj;
-  u32 pad10;
-  f32 f14;
-  f32 f18;
-  f32 gravity;
-  u32 pad20;
-  nuhspecial_s *special;
-  u32 pad28;
-  u32 flags;
-  u32 pad30;
-  void *fn34;
-  u32 pad38[(0x50 - 0x38) / 4];
-  void *fn50;
-  u32 pad54;
-  void *fn58;
-  u32 pad5c[(0x9c - 0x5c) / 4];
-  f32 time_step;
-  u32 pada0[(0xd8 - 0xa0) / 4];
-};
 extern f32 g_unk008514cc;
-i32 FUN_0043aae0(CC_Part_s *part);
-void FUN_0043aa90(CC_Part_s *part, f32 elapsed);
+i32 FUN_0043aae0(PART_s *part);
+void FUN_0043aa90(PART_s *part, f32 elapsed);
 void CreatureCrate_Stop(PART_s *part);
-PART_s *AddPart(AddPartParams *part);
 i32 ObjHitObj_Flags(GameObject_s *obj);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
@@ -2645,38 +2563,38 @@ void CreateCrateDebrisPart(GameObject_s *obj, f32 y_offset, f32 arg3) {
   }
   nuvec_s velocity = {0.0f, 0.0f, 0.0f};
   numtx_s matrix;
-  CC_AddPart_s parameters;
-  CC_Part_s *part;
+  AddPartParams parameters;
+  PART_s *part;
   i32 index = g_unk00936e34 ? 0xb4 : 0xcd;
   if (NuSpecialExistsFn(&WORLD->lev_objs[index].special) == 0) {
     return;
   }
   NuMtxSetTranslation(&matrix, &obj->collision_position);
   matrix.m31 += y_offset;
-  parameters = (*(CC_AddPart_s *)&Default_ADDPART);
+  parameters = Default_ADDPART;
   parameters.matrix = &matrix;
   parameters.velocity = &velocity;
-  parameters.f14 = 0.1f;
-  parameters.f18 = 0.1f;
+  parameters.start_radius = 0.1f;
+  parameters.end_radius = 0.1f;
   parameters.special = &WORLD->lev_objs[index].special;
   parameters.time_step = FRAMETIME;
   parameters.gravity = -2.0f;
   parameters.flags = 0x313;
-  parameters.obj = obj;
-  parameters.fn58 = (void *)FUN_0043aae0;
-  parameters.fn34 = (void *)FUN_0043aa90;
-  parameters.fn50 = (void *)CreatureCrate_Stop;
-  part = (CC_Part_s *)AddPart((AddPartParams *)&parameters);
+  parameters.owner = obj;
+  parameters.draw_fn = FUN_0043aae0;
+  parameters.move_fn = FUN_0043aa90;
+  parameters.stop_fn = CreatureCrate_Stop;
+  part = AddPart(&parameters);
   if (part == NULL) {
     return;
   }
-  part->f228 = ObjHitObj_Flags(obj);
+  part->force_flags = ObjHitObj_Flags(obj);
   if (arg3 > 0.0f) {
-    part->f21c = arg3;
+    part->item_lifetime = arg3;
   } else {
-    part->f1b4 = 0;
-    part->f1d8 = 0;
-    part->f21c = 0.0f;
+    part->move_callback = 0;
+    part->draw_callback = 0;
+    part->item_lifetime = 0.0f;
   }
   obj->flags1fc &= ~0x1000;
   obj->b3ce = 3;

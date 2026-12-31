@@ -14,6 +14,7 @@
 #include "../gameapi/techno_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/gamelib/socksys_unk.h"
+#include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig.h"
@@ -512,27 +513,6 @@ void FUN_0041a060(nuvec_s *pos, nuvec_s *target) {
 
 // Saga's GAMECAMERA (saga-pc legoapi_types.h) in Batman's order.
 
-struct Unk41a080Spline {
-  u8 pad0[8];
-  NUVEC *pts; // 0x08
-};
-struct Unk41a080Splines {
-  u8 pad0[8];
-  Unk41a080Spline *spline8; // 0x08
-  u8 padc[0x3c - 0xc];
-  Unk41a080Spline *spline3c; // 0x3c
-  u8 pad40[0x60 - 0x40];
-  Unk41a080Spline *spline60; // 0x60
-};
-struct Unk41a080World {
-  u8 pad0[0x12c];
-  LEVELDATA_s *level; // 0x12c
-  u8 pad130[0x29cc - 0x130];
-  SOCKSYS_s *sock_sys; // 0x29cc
-  u8 pad29d0[0x2b08 - 0x29d0];
-  Unk41a080Splines *splines; // 0x2b08
-};
-
 struct Unk41a080Camera {
   numtx_s mtx; // 0x00
   f32 fov;     // 0x40
@@ -582,7 +562,7 @@ extern i32 Door_CutLookAtPlayers;
 extern f32 g_unk00acb108;
 extern u16 ObstacleCamRotZ;
 extern u8 g_unk00acb10e;
-extern Unk41a080Spline *ObstacleCamSpl;
+extern nugspline_s *ObstacleCamSpl;
 extern f32 ObstacleCamEnd;
 extern f32 ObstacleCamBlendOutTime;
 extern NUVEC g_unk00acb670[2];
@@ -600,7 +580,6 @@ extern u8 set_cutscenecammtx;
 extern u8 CutSceneCameraCTRL;
 extern f32 cutscenecam_focalLength;
 
-#define WORLD41A080 ((Unk41a080World *)WORLD)
 i32 Unk_004963e0(void);
 void CamResetFloats_005a1720(GAMECAMERA_s *cam);
 void CamPadSway_005a1770(GAMECAMERA_s *cam);
@@ -667,7 +646,7 @@ void MoveGameCamera(GAMECAMERA_s *cam) {
   roll_seek = 0.0f;
   blend = 0.5f;
   shake = 0.0f;
-  g_unk009a6ecc = WORLD41A080->level->farclip_hack;
+  g_unk009a6ecc = WORLD->current_level->farclip_hack;
   MiniCutCam = 0;
   i32 menu = GetMenuID();
   if (MainRenderTime < 1.0f) {
@@ -712,9 +691,9 @@ void MoveGameCamera(GAMECAMERA_s *cam) {
     }
     if ((menu == 0xe || menu == 0xf) && Unk_004963e0() != 0) {
       cam->mode = 10;
-    } else if (menu == 8 && WORLD41A080->splines->spline60 != 0) {
+    } else if (menu == 8 && WORLD->level_splines->mission_cam != 0) {
       cam->mode = 6;
-    } else if (menu == 0xc && WORLD41A080->splines->spline3c != 0) {
+    } else if (menu == 0xc && WORLD->level_splines->custom_cam != 0) {
       cam->mode = 7;
     } else if (ObstacleCamSpl != 0 &&
                (ObstacleCamTime <= ObstacleCamEnd || g_unk00acb68c != 0)) {
@@ -772,10 +751,10 @@ void MoveGameCamera(GAMECAMERA_s *cam) {
       cam->mode = 0;
       if (Door_UseCutCam != 0 && GameTimer.update_count == 0) {
         cam->mode = 4;
-      } else if (WORLD41A080->level == TITLES_LDATA &&
-                 WORLD41A080->splines->spline8 != 0) {
+      } else if (WORLD->current_level == TITLES_LDATA &&
+                 WORLD->level_splines->point_cam != 0) {
         cam->mode = 3;
-      } else if (g_unk00ab3988 > 0 && WORLD41A080->sock_sys != 0) {
+      } else if (g_unk00ab3988 > 0 && WORLD->sock_sys != 0) {
         cam->mode = 1;
       }
     }
@@ -822,8 +801,8 @@ void MoveGameCamera(GAMECAMERA_s *cam) {
       }
     }
     pos = *PlayerStart->pos;
-    position_seek = WORLD41A080->level->campos_seek;
-    angle_seek = WORLD41A080->level->camang_seek;
+    position_seek = WORLD->current_level->campos_seek;
+    angle_seek = WORLD->current_level->camang_seek;
     yaw = -1;
     pitch = -1;
     roll = 0;
@@ -916,13 +895,12 @@ void MoveGameCamera(GAMECAMERA_s *cam) {
       if (n > 0) {
         complexsockposition_forcesock = movegamecamera_forcesock;
         i32 diff = SockSysCamera(
-            WORLD41A080->sock_sys, &cam->position,
-            cam->mode != cam->previous_mode, camera_positions, player_positions,
-            n, &cam->sock_position, &pos, &target, &blend, &position_seek,
-            &angle_seek, &shake, &separation);
+            WORLD->sock_sys, &cam->position, cam->mode != cam->previous_mode,
+            camera_positions, player_positions, n, &cam->sock_position, &pos,
+            &target, &blend, &position_seek, &angle_seek, &shake, &separation);
         blend *= 1.5f;
-        if (WORLD41A080->level->cam_pullback_dist > 0.0f ||
-            WORLD41A080->level->cam_lateral_dist != 0.0f) {
+        if (WORLD->current_level->cam_pullback_dist > 0.0f ||
+            WORLD->current_level->cam_lateral_dist != 0.0f) {
           f32 push;
 
           u16 direction = NuAtan2D(target.x - pos.x, target.z - pos.z);
@@ -952,8 +930,7 @@ void MoveGameCamera(GAMECAMERA_s *cam) {
             diff = RotDiff(direction, angle);
             push = 0.0f;
             if (cam->sock_position.sock_index == -1 ||
-                (WORLD41A080->sock_sys->socks[cam->sock_position.sock_index]
-                     .flags &
+                (WORLD->sock_sys->socks[cam->sock_position.sock_index].flags &
                  0x1000) == 0) {
               if (abs(diff) > 0x4000) {
                 push = (abs(diff) - 0x4000) * (1.0f / 16384.0f);
@@ -964,14 +941,13 @@ void MoveGameCamera(GAMECAMERA_s *cam) {
               SeekLinearF(cam->pullback_target, push, FRAMETIME);
           cam->pullback = SeekValF(cam->pullback, cam->pullback_target, 3.0f);
           NuVecScale(&v50, &look,
-                     cam->pullback * WORLD41A080->level->cam_pullback_dist);
+                     cam->pullback * WORLD->current_level->cam_pullback_dist);
           NuVecAdd(&pos, &pos, &v50);
           NuVecAdd(&target, &target, &v50);
           tmp = 0.0f;
           if (count > 0 &&
               (cam->sock_position.sock_index == -1 ||
-               (WORLD41A080->sock_sys->socks[cam->sock_position.sock_index]
-                    .flags &
+               (WORLD->sock_sys->socks[cam->sock_position.sock_index].flags &
                 0x1000) == 0)) {
             tmp = 1.0f - abs(0x4000 - abs(diff)) * (1.0f / 16384.0f);
             if (diff < 0) {
@@ -983,12 +959,12 @@ void MoveGameCamera(GAMECAMERA_s *cam) {
           cam->lateral = SeekValF(cam->lateral, cam->lateral_target, 3.0f);
           NuVecRotateY(&v50, &look, 0x4000);
           NuVecScale(&v50, &v50,
-                     WORLD41A080->level->cam_lateral_dist * 0.5f *
+                     WORLD->current_level->cam_lateral_dist * 0.5f *
                          cam->lateral);
           NuVecSub(&pos, &pos, &v50);
           NuVecSub(&target, &target, &v50);
         }
-        if (WORLD41A080->level->cam_tilt != 0.0f &&
+        if (WORLD->current_level->cam_tilt != 0.0f &&
             cam->mode == cam->previous_mode) {
           i32 total = 0;
           NuVecRotateY(&v8c, &v001, cam->yaw);
@@ -1000,7 +976,7 @@ void MoveGameCamera(GAMECAMERA_s *cam) {
                              r);
             }
           }
-          tmp = WORLD41A080->level->cam_tilt;
+          tmp = WORLD->current_level->cam_tilt;
           if (n > 1) {
             tmp *= 1.0f / (f32)n;
           }
@@ -1043,12 +1019,11 @@ void MoveGameCamera(GAMECAMERA_s *cam) {
       if (Door_CutLookAtPlayers != 0) {
         FUN_004198e0((i32)&pos, (Unk4198e0Vec *)&target);
       }
-      ComplexSockPosition(WORLD41A080->sock_sys, &pos, -1, -1,
-                          &cam->sock_position);
+      ComplexSockPosition(WORLD->sock_sys, &pos, -1, -1, &cam->sock_position);
       break;
     case 3:
-      pos = WORLD41A080->splines->spline8->pts[0];
-      target = WORLD41A080->splines->spline8->pts[1];
+      pos = WORLD->level_splines->point_cam->pts[0];
+      target = WORLD->level_splines->point_cam->pts[1];
       if (g_unk009c5a00 != 0) {
         yaw = 0;
       }
@@ -1094,7 +1069,7 @@ void MoveGameCamera(GAMECAMERA_s *cam) {
       FUN_00611d20(&pos, &target);
       break;
     case 10: {
-      Unk41a080Spline *spline = (Unk41a080Spline *)Unk_004963e0();
+      nugspline_s *spline = (nugspline_s *)Unk_004963e0();
       pos = spline->pts[0];
       target = spline->pts[1];
       if (g_unk009c9718 != 0) {
@@ -1104,8 +1079,8 @@ void MoveGameCamera(GAMECAMERA_s *cam) {
       break;
     }
     case 6:
-      pos = WORLD41A080->splines->spline60->pts[0];
-      target = WORLD41A080->splines->spline60->pts[1];
+      pos = WORLD->level_splines->mission_cam->pts[0];
+      target = WORLD->level_splines->mission_cam->pts[1];
       pos.x += NuSinApprox((u16)(NuFmod(GameTimer.time_elapsed, 9.321f) /
                                  9.321f * 65536.0f)) *
                0.05f;
@@ -1124,12 +1099,12 @@ void MoveGameCamera(GAMECAMERA_s *cam) {
         ((u8 *)g_unk00aca880)[1] = 1;
         tmp = g_unk00936148;
       }
-      PointAlongSpline(WORLD41A080->sock_sys->socks->mid, tmp, &target,
-                       (u16 *)&angle, 0, 0);
+      PointAlongSpline(WORLD->sock_sys->socks->mid, tmp, &target, (u16 *)&angle,
+                       0, 0);
       if (t2 > 1.0f) {
         t2 = 1.0f;
       }
-      PointAlongSpline(WORLD41A080->sock_sys->socks->mid, t2, &along, 0, 0, 0);
+      PointAlongSpline(WORLD->sock_sys->socks->mid, t2, &along, 0, 0, 0);
       NuVecRotateY(&v8c, &v001, (u16)angle);
       NuVecRotateY(&v8c, &v8c, 0x4000);
       v50.x = v50.z = 0.0f;

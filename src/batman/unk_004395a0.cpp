@@ -9,6 +9,7 @@
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
+#include "../gameapi/rippleeffect_unk.h"
 #include "../gameapi/unk_0060f560.h"
 #include "../gameapi/zipup_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -404,45 +405,15 @@ void BuildRippleMtx(numtx_s *matrix, nuvec_s *normal, nuvec_s *position, u16,
   NuMtxTranslate(matrix, position);
 }
 
-// 0x28 bytes, the array at world+0x4808
-union RippleColor0043a110 {
-  u32 value;
-  struct {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-  };
-};
-struct RippleType0043a110 {
-  RippleColor0043a110 start_color;
-  RippleColor0043a110 end_color;
-  f32 lifetime;
-  f32 initial_size;
-  f32 end_size;
-  char pad14[0x24 - 0x14];
-  void *material;
-};
-struct World0043a110 {
-  char pad0[0x4808];
-  RippleType0043a110 *ripple_effects;
-  i32 ripple_effect_count;
-  union {
-    struct {
-      i32 water_ripple_effect;
-      i32 sabre_ripple_effect;
-    };
-    i32 ripple_effect_of_type[2];
-  };
-};
 extern i32 g_unk00aca588;
 extern "C" f32 NuFsqrt(f32 f);
 void PlaySfx(char *name, struct nuvec_s *position);
 void VecRotateAxis(nuvec_s *vector, u16 angle, nuvec_s *axis);
 struct RIPPLE_SET;
 void AddRipple(struct RIPPLE_SET *set, NUMTX *matrix, f32 size, f32 growth,
-               f32 lifetime, f32 delay, u32 start_color, u32 end_color,
-               i32 flags, void *material, NUVEC *velocity);
+               f32 lifetime, f32 delay, RIPPLECOLOR start_color,
+               RIPPLECOLOR end_color, i32 flags, void *material,
+               NUVEC *velocity);
 
 static void Unk_0043a810(void);
 
@@ -452,13 +423,12 @@ void AddSurfaceRipples(GameObject_s *obj) {
     Unk_0043a810();
   }
   GameObject_s *object = obj;
-#define RIPPLE_WORLD ((World0043a110 *)WORLD)
   NUVEC position;
   NUVEC normal;
   NUVEC seed;
   NUVEC velocity;
   NUMTX matrix;
-  if (RIPPLE_WORLD->ripple_effects == NULL || object->b257 != 0) {
+  if (WORLD->ripple_effects == NULL || object->b257 != 0) {
     return;
   }
   if (object->contact_count == 1 && object->contact_material[0] == 12) {
@@ -485,23 +455,14 @@ void AddSurfaceRipples(GameObject_s *obj) {
         u16 angle = (u16)qrand();
         velocity = seed;
         VecRotateAxis(&velocity, angle, &normal);
-        ((void (*)(void *, NUMTX *, f32, f32, f32, f32, RippleColor0043a110,
-                   RippleColor0043a110, i32, void *, NUVEC *))AddRipple)(
-            (struct ripple_set_s *)g_unk009c5b24, &matrix,
-            RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->sabre_ripple_effect]
-                .initial_size,
-            RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->sabre_ripple_effect]
-                .end_size,
-            RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->sabre_ripple_effect]
-                .lifetime,
-            0.0f,
-            RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->sabre_ripple_effect]
-                .start_color,
-            RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->sabre_ripple_effect]
-                .end_color,
-            15,
-            RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->sabre_ripple_effect]
-                .material,
+        AddRipple(
+            g_unk009c5b24, &matrix,
+            WORLD->ripple_effects[WORLD->sabre_ripple_effect].initial_size,
+            WORLD->ripple_effects[WORLD->sabre_ripple_effect].end_size,
+            WORLD->ripple_effects[WORLD->sabre_ripple_effect].lifetime, 0.0f,
+            WORLD->ripple_effects[WORLD->sabre_ripple_effect].start_color,
+            WORLD->ripple_effects[WORLD->sabre_ripple_effect].end_color, 15,
+            WORLD->ripple_effects[WORLD->sabre_ripple_effect].material,
             &velocity);
       }
     }
@@ -558,20 +519,12 @@ void AddSurfaceRipples(GameObject_s *obj) {
           growth = qrand() * (f64)(1.0f / 65535.0f) * (f64)0.1f + 0.25;
         }
       }
-      ((void (*)(void *, NUMTX *, f32, f32, f32, f32, RippleColor0043a110,
-                 RippleColor0043a110, i32, void *, NUVEC *))AddRipple)(
-          (struct ripple_set_s *)g_unk009c5b24, &matrix, size, growth,
-          RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->water_ripple_effect]
-              .lifetime,
-          0.0f,
-          RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->water_ripple_effect]
-              .start_color,
-          RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->water_ripple_effect]
-              .end_color,
-          7,
-          RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->water_ripple_effect]
-              .material,
-          NULL);
+      AddRipple(
+          g_unk009c5b24, &matrix, size, growth,
+          WORLD->ripple_effects[WORLD->water_ripple_effect].lifetime, 0.0f,
+          WORLD->ripple_effects[WORLD->water_ripple_effect].start_color,
+          WORLD->ripple_effects[WORLD->water_ripple_effect].end_color, 7,
+          WORLD->ripple_effects[WORLD->water_ripple_effect].material, NULL);
     }
   }
 #undef RIPPLE_WORLD

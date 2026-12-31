@@ -20,6 +20,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numusic/sfx_id.h"
+#include "addpart_unk.h"
 #include "anim_unk.h"
 #include "area_unk.h"
 #include "emptystring_unk.h"
@@ -1008,8 +1009,7 @@ static __forceinline PLAYERITEMTYPE_s *Unk_FindFromIxInline(i32 ix) {
   }
   PLAYERITEMTYPESYS_s *global = PlayerItemTypeSys;
   if (g_unk009629c4 != -1) {
-    PLAYERITEMTYPESYS_s *area =
-        *(PLAYERITEMTYPESYS_s **)((u8 *)ADataList[g_unk009629c4].dir + 0xb0);
+    PLAYERITEMTYPESYS_s *area = ADataList[g_unk009629c4].player_item_types;
     if (area != 0) {
       i32 local = ix;
       if (global != 0) {
@@ -1119,7 +1119,7 @@ i32 FUN_005f04d0(PART_s *p, i32 v) {
     NUANG ang = NuAngSub(0xa000, qrand() / 4);
     NuVecRotateY(&p->velocity, &p->velocity, ang);
     p->velocity.x *= 0.25;
-    p->i1c0 = 0;
+    p->collision_callback = 0;
     p->velocity.z *= 0.25;
     p->velocity.y = NuFabs(p->velocity.y);
   }
@@ -1139,7 +1139,7 @@ void FUN_005f0650(PART_s *obj) {
     } else {
       obj->time_remaining = 0.0f;
     }
-    obj->i1c0 = 0;
+    obj->collision_callback = 0;
   } else {
     obj->flags148 &= ~1;
   }
@@ -1266,7 +1266,6 @@ extern i32 g_unk009631cc;
 extern f32 g_unk00966734[];
 struct PART_s;
 extern PART_s *Part;
-i32 PartDraw_Flickerer(PART_s *p);
 void SetLevelLights(void *set, f32 scale);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 f32 NuFmod(f32 a, f32 b);
@@ -2269,77 +2268,17 @@ PART_s *FUN_005f2d70(i32 a, void *b, nuvec_s *c, PLAYERITEMTYPE_s *d,
 extern i32 g_unk00963234;
 void FUN_005f0650(PART_s *);
 void FUN_005f06c0(PART_s *);
-struct Unk5f2d70Add {
-  void *matrix;
-  nuvec_s *position;
-  void *velocity;
-  void *owner;
-  void *recipient;
-  f32 start_radius;
-  f32 end_radius;
-  f32 gravity;
-  f32 bounce;
-  void *special;
-  i32 part_id;
-  u32 flags;
-  void *fn30;
-  void *fn34;
-  void *fn38;
-  void *fn3c;
-  void *collision_fn;
-  void *kill_fn;
-  void *fn48;
-  void *fn4c;
-  void *stop_fn;
-  void *fn54;
-  void *draw_fn;
-  u32 p5c;
-  u32 p60;
-  u32 p64;
-  u32 p68;
-  u32 p6c;
-  u32 p70;
-  u32 p74;
-  u32 p78;
-  u32 p7c;
-  u32 p80;
-  u32 p84;
-  u32 p88;
-  u32 p8c;
-  u32 p90;
-  u32 p94;
-  u32 p98;
-  f32 frametime;
-  u32 pa0;
-  u32 pa4;
-  u32 pa8;
-  u32 pac;
-  u32 pb0;
-  u32 pb4;
-  u32 pb8;
-  u32 pbc;
-  u32 pc0;
-  u32 pc4;
-  u32 pc8;
-  u32 pcc;
-  u32 pd0;
-  u32 pd4;
-};
 struct Unk5f2d70Tgt {
   char *p;
   u8 kind;
 };
-struct AddPartParams;
-extern AddPartParams Default_ADDPART;
 struct PART_s;
-struct AddPartParams;
-PART_s *AddPart(AddPartParams *params);
 i32 ObjHitObj_Flags(GameObject_s *object);
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
 
 PART_s *FUN_005f2d70(i32 a, void *b, nuvec_s *c, PLAYERITEMTYPE_s *d,
                      BLOWUPREF_s *e, i32 f, i32 g, void *h, f32 i) {
-  Unk5f2d70Add p = (*(Unk5f2d70Add *)&Default_ADDPART);
+  AddPartParams p = Default_ADDPART;
   PLAYERITEMTYPE_s *type = d;
   Unk5f2d70Tgt *tgt = (Unk5f2d70Tgt *)g;
   PART_s *part = 0;
@@ -2347,7 +2286,7 @@ PART_s *FUN_005f2d70(i32 a, void *b, nuvec_s *c, PLAYERITEMTYPE_s *d,
   GIZMOBLOWUP_s *giz;
   if (b != 0 && c != 0) {
     giz = (GIZMOBLOWUP_s *)FUN_005edc20(WORLD, (u32 *)(void *)e);
-    p.matrix = b;
+    p.matrix = (numtx_s *)b;
     p.velocity = c;
     NuSpecialGetRadius(&type->special, &center, &p.start_radius);
     p.end_radius = p.start_radius;
@@ -2355,7 +2294,7 @@ PART_s *FUN_005f2d70(i32 a, void *b, nuvec_s *c, PLAYERITEMTYPE_s *d,
     p.special = &type->special;
     p.gravity = (-5.0f);
     p.flags = 0x8000290;
-    p.owner = (void *)a;
+    p.owner = (GameObject_s *)a;
     p.part_id = type->level_object;
     if (f & 2) {
       p.flags |= 2;
@@ -2372,13 +2311,13 @@ PART_s *FUN_005f2d70(i32 a, void *b, nuvec_s *c, PLAYERITEMTYPE_s *d,
         p.start_radius = p.start_radius * 0.75;
       }
     }
-    p.collision_fn = g_unk00ac9ff8;
-    p.frametime = FRAMETIME;
-    p.fn48 = (void *)FUN_005f2ad0;
-    p.stop_fn = (void *)FUN_005f0650;
-    p.draw_fn = (void *)FUN_005f0c80;
-    p.kill_fn = (void *)g_unk00ac9ff4;
-    part = AddPart((AddPartParams *)&p);
+    p.collision_fn = (PART_ACTION)g_unk00ac9ff8;
+    p.time_step = FRAMETIME;
+    p.unknown_fn_48 = FUN_005f2ad0;
+    p.stop_fn = FUN_005f0650;
+    p.draw_fn = FUN_005f0c80;
+    p.kill_fn = (PART_KILL)g_unk00ac9ff4;
+    part = AddPart(&p);
     if (part != 0) {
       part->target_kind = 0;
       if (tgt != 0 && tgt->p != 0) {

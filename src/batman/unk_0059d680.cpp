@@ -1,6 +1,7 @@
 // batman/unk_0059d680.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/area_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/menu_unk.h"
@@ -508,19 +509,6 @@ void TextCrawl_Init(TEXTCRAWL *crawl, i32 id, i32 reset) {
   }
 }
 
-struct TextCrawlArea { // size 0xbc
-  char pad0[0x78];
-  i16 name_id; // 0x78
-  char pad7a[2];
-  i32 flags; // 0x7c
-  char pad80[0x8e - 0x80];
-  i8 episode_index; // 0x8e
-  i8 area_index;    // 0x8f
-  char pad90[0xa0 - 0x90];
-  i16 text_id;        // 0xa0
-  u8 paragraph_count; // 0xa2
-  char pada3[0xbc - 0xa3];
-};
 struct MISSIONSYS_s;
 
 struct MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
@@ -545,7 +533,7 @@ extern i32 Arcade_TextCrawlParagraphs;
 
 // from saga-pc legoapi/text.cpp
 void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
-  TextCrawlArea *area;
+  AREADATA_s *area;
   MISSIONDATA_s *mission;
   i32 body_text_id;
   i32 episode_index;
@@ -571,10 +559,10 @@ void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
     return;
   }
   if (TextCrawlCurrent->area != -1) {
-    area = &((TextCrawlArea *)ADataList)[TextCrawlCurrent->area];
+    area = &ADataList[TextCrawlCurrent->area];
     body_text_id = area->text_id;
     episode_index = area->episode_index;
-    area_index = area->area_index;
+    area_index = (i8)area->area_index;
   } else {
     area = NULL;
     body_text_id = -1;
@@ -618,8 +606,8 @@ void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
         }
       }
       if (episode_index != -1 && area_index != -1) {
-        if (area->flags & 4) {
-          if (area->flags & 1) {
+        if ((i32)area->flags & 4) {
+          if ((i32)area->flags & 1) {
             if (TextCrawlCurrent->vehicle_bonus_text != NULL) {
               lines[2] = TTab[*TextCrawlCurrent->vehicle_bonus_text];
             }
@@ -708,7 +696,7 @@ void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
     NuQFntSetScale(QFont3DZ, TextCrawlScaleX, TextCrawlScaleY);
     if (paragraph_count == 0) {
       if (area != NULL) {
-        paragraph_count = area->paragraph_count;
+        paragraph_count = area->text_line_count;
       } else {
         paragraph_count = TextCrawlCurrent->paragraph_count;
       }
@@ -867,10 +855,6 @@ void MenuDrawViewTextStrings(menu_s *menu) {
   }
 }
 
-struct TextResetView {
-  char pad0[0x53ac];
-  i32 enabled;
-};
 extern struct vufnt_s *QFont2D;
 extern f32 TextScaleX;
 extern f32 TextScaleY;
@@ -898,8 +882,8 @@ i32 Text_SelectFont(WORLDINFO_s *t) {
   return 0;
 }
 
-void TextResetState_0059ef00(TextResetView *view) {
-  if (view->enabled != 0) {
+void TextResetState_0059ef00(WORLDINFO_s *view) {
+  if (view->font != 0) {
     SetUnk00ad7448((i32)QFont2D);
     SetQFont2D();
     TextScaleX = g_unk0095ebcc;

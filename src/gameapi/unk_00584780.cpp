@@ -22,7 +22,6 @@
 
 // Layouts follow saga-pc legoapi/items/objects/{game_obj,objectsall}.h with
 // the offsets the LB1 disassembly uses (LB1 PART is 0x250 B, saga-pc 0x220).
-struct PartX;
 
 #define PART_IN_USE 0x1
 #define PART_STATE_IMPACT_PENDING 0x4
@@ -34,110 +33,6 @@ struct PartX;
 #define PART_STATE_LIGHT_SCALE 0x2000
 #define PART_FLAG_KEEP_OFF_SCREEN 0x10
 #define PART_FLAG_DISABLE_DRAW 0x1000
-
-struct PartX { // size 0x250
-  union {
-    NUMTX transform; // 0x00
-    struct {
-      u8 transform_prefix[0x30];
-      NUVEC position; // 0x30
-      f32 transform_m33;
-    };
-  };
-  NUMTX previous_transform;       // 0x40
-  NUVEC velocity;                 // 0x80
-  NUVEC collision_min;            // 0x8c
-  NUVEC collision_max;            // 0x98
-  NUVEC impact_position;          // 0xa4
-  NUVEC impact_normal;            // 0xb0
-  NUVEC guided_target;            // 0xbc
-  NUVEC previous_position;        // 0xc8
-  struct GameObject_s *owner;     // 0xd4
-  struct GameObject_s *recipient; // 0xd8
-  f32 radius;                     // 0xdc
-  f32 glow_radius;                // 0xe0
-  f32 collision_radius;           // 0xe4
-  f32 gravity;                    // 0xe8
-  f32 bounce;                     // 0xec
-  f32 cutoff_height;              // 0xf0
-  f32 time_of_impact;             // 0xf4
-  f32 time_step;                  // 0xf8
-  f32 scale_time;                 // 0xfc
-  f32 time_remaining;             // 0x100
-  f32 initial_time;               // 0x104
-  f32 float_108;                  // 0x108
-  union {
-    u32 flags; // 0x10c
-    struct {
-      u32 : 10;
-      u32 ignore_terrain : 1; // 0x10c:10
-      u32 : 8;
-      u32 record_platform_impact : 1; // 0x10c:19
-      u32 : 12;
-    };
-  };
-  union {
-    u32 pickup_data[6];
-    i32 rotation_parameters[6];
-  }; // 0x110
-  i32 spin_rates[5];   // 0x128
-  u16 rotation_x;      // 0x13c
-  u16 rotation_y;      // 0x13e
-  u16 rotation_z;      // 0x140
-  i16 part_id;         // 0x142
-  u16 unknown_144;     // 0x144
-  u8 rotation_axes[2]; // 0x146
-  union {
-    u32 active; // 0x148
-    struct {
-      u32 : 1;
-      u32 stopped : 1;        // 0x148:1
-      u32 impact_pending : 1; // 0x148:2
-      u32 : 1;
-      u32 impact_on_platform : 1; // 0x148:4
-      u32 : 27;
-    };
-  };
-  nuhspecial_s *source_special; // 0x14c
-  nuhspecial_s special;         // 0x150
-  NUVEC lighting[7];            // 0x15c
-  PART_ACTION callback_1b0;     // 0x1b0
-  PART_MOVE move_fn;            // 0x1b4
-  PART_ACTION deflect_fn;       // 0x1b8
-  PART_ACTION impact_fn;        // 0x1bc
-  PART_ACTION collision_fn;     // 0x1c0
-  PART_KILL kill_fn;            // 0x1c4
-  PART_ACTION unknown_fn_1c8;   // 0x1c8
-  PART_ACTION update_fn;        // 0x1cc
-  PART_ACTION stop_fn;          // 0x1d0
-  PART_ACTION destroy_fn;       // 0x1d4
-  PART_DRAW draw_fn;            // 0x1d8
-  i32 inline_debris_handle;     // 0x1dc
-  i32 *debris_handle;           // 0x1e0
-  i32 *lighting_handle;         // 0x1e4
-  i32 trail_effect_a;           // 0x1e8
-  i32 trail_effect_b;           // 0x1ec
-  f32 trail_rate_a;             // 0x1f0
-  f32 trail_rate_b;             // 0x1f4
-  i32 impact_effect;            // 0x1f8
-  i32 kill_effect;              // 0x1fc
-  i32 impact_part;              // 0x200
-  i32 word_204;                 // 0x204
-  i32 word_208;                 // 0x208
-  f32 effect_scale;             // 0x20c
-  u32 platform_id;              // 0x210
-  i16 damage;                   // 0x214
-  i8 player_mask;               // 0x216
-  u8 hostility_group;           // 0x217
-  u8 first_frame;               // 0x218
-  i8 surface_type;              // 0x219
-  u8 flicker_flags;             // 0x21a
-  i8 effect_slot;               // 0x21b
-  u8 pad21c[4];
-  u32 unk_220;         // 0x220
-  f32 particle_scale;  // 0x224
-  u32 cleared_228[10]; // 0x228
-};
 
 struct PARTTYPE_s {           // size 0x198
   char name[16];              // 0x000
@@ -309,13 +204,13 @@ extern "C" i32 TerrainPlatId(void);
 i32 PartRayCastPlatId(void) { return TerrainPlatId(); }
 
 // from saga gameapi/objectsall.cpp
-void CastPart(PartX *part, f32 time) {
+void CastPart(PART_s *part, f32 time) {
   i32 hit;
   f32 distance;
   f32 radius;
   NUVEC movement;
   NUVEC cast_movement;
-  part->active &= ~PART_STATE_IMPACT_PENDING;
+  part->flags148 &= ~PART_STATE_IMPACT_PENDING;
   part->time_of_impact = time;
   movement.x = part->time_of_impact * part->velocity.x;
   movement.y =
@@ -332,10 +227,10 @@ void CastPart(PartX *part, f32 time) {
   distance = NuVecMagSqr(&movement);
   if (distance < 0.001f || distance > 10000.0f || !_finite(distance) ||
       _isnan(distance)) {
-    part->surface_type = -1;
+    *(i8 *)&part->surface219 = -1;
     return;
   }
-  if ((part->active & (PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN)) ==
+  if ((part->flags148 & (PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN)) ==
       PART_STATE_SCALING_UP) {
     radius = (part->time_step + time) / PARTSCALEUPTIME * part->radius;
     if (radius > part->radius) {
@@ -344,13 +239,14 @@ void CastPart(PartX *part, f32 time) {
     cast_movement = movement;
     hit = PartRayCast(&part->position, &cast_movement, radius, 0);
     if (hit == 0) {
-      part->surface_type = -1;
+      *(i8 *)&part->surface219 = -1;
       return;
     }
-    part->surface_type = NewRayCastGetImpactTerrainType();
+    part->surface219 = NewRayCastGetImpactTerrainType();
     if ((NewRayCastGetTOFI() > 0.0f || PartImpactNormalPrivate.y > 0.5f) &&
-        ((part->flags & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4)) {
-      part->active |= PART_STATE_IMPACT_PENDING;
+        ((part->flags10c & 0x10000000) == 0 ||
+         NewRayCastHitWallSpline() != 4)) {
+      part->flags148 |= PART_STATE_IMPACT_PENDING;
       part->platform_id = TerrainPlatId();
       part->impact_on_platform = part->platform_id != -1;
       part->time_of_impact *= NewRayCastGetTOFI();
@@ -369,17 +265,17 @@ void CastPart(PartX *part, f32 time) {
           PartImpactNormalPrivate.z * NewRayCastGetEmbedDist() * 1.05f;
     }
   }
-  part->active &= ~(PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN);
+  part->flags148 &= ~(PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN);
   cast_movement = movement;
   hit = PartRayCast(&part->position, &cast_movement, part->glow_radius, 0);
   if (hit == 0) {
-    part->surface_type = -1;
+    *(i8 *)&part->surface219 = -1;
     return;
   }
-  part->surface_type = NewRayCastGetImpactTerrainType();
+  part->surface219 = NewRayCastGetImpactTerrainType();
   if ((NewRayCastGetTOFI() > 0.0f || PartImpactNormalPrivate.y > 0.5f) &&
-      ((part->flags & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4)) {
-    part->active |= PART_STATE_IMPACT_PENDING;
+      ((part->flags10c & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4)) {
+    part->flags148 |= PART_STATE_IMPACT_PENDING;
     part->platform_id = TerrainPlatId();
     part->impact_on_platform = part->platform_id != -1;
     part->time_of_impact *= NewRayCastGetTOFI();
@@ -401,19 +297,19 @@ void CastPart(PartX *part, f32 time) {
   if (!(radius > 0.0f)) {
     return;
   }
-  part->active =
-      (part->active & ~(PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN)) |
+  part->flags148 =
+      (part->flags148 & ~(PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN)) |
       PART_STATE_SCALING_DOWN;
   cast_movement = movement;
   if (PartRayCast(&part->position, &cast_movement, radius, 0) == 0) {
-    part->surface_type = -1;
+    *(i8 *)&part->surface219 = -1;
     return;
   }
-  part->surface_type = NewRayCastGetImpactTerrainType();
-  if ((part->flags & 0x10000000) != 0 && NewRayCastHitWallSpline() == 4) {
+  part->surface219 = NewRayCastGetImpactTerrainType();
+  if ((part->flags10c & 0x10000000) != 0 && NewRayCastHitWallSpline() == 4) {
     return;
   }
-  part->active |= PART_STATE_IMPACT_PENDING;
+  part->flags148 |= PART_STATE_IMPACT_PENDING;
   part->platform_id = TerrainPlatId();
   part->impact_on_platform = part->platform_id != -1;
   part->time_of_impact *= NewRayCastGetTOFI();
@@ -449,9 +345,9 @@ void InitParts(i32 count, PartVariPtr *buffer, PartVariPtr end) {
   MAXPARTS = count;
   buffer->addr = (buffer->addr + 15) & ~(u32)15;
   Part = (PART_s *)buffer->void_ptr;
-  buffer->addr += MAXPARTS * sizeof(PartX);
+  buffer->addr += MAXPARTS * sizeof(PART_s);
   if (Part != NULL) {
-    memset(Part, 0, MAXPARTS * sizeof(PartX));
+    memset(Part, 0, MAXPARTS * sizeof(PART_s));
   }
   g_unk0095e14c = 0;
   memset(part_types, 0, sizeof(part_types));
@@ -486,25 +382,24 @@ f32 NuRandFloatSeeded(u32 *seed);
 void PartRandomizeSeedsUnk(PART_s *p) {
   for (i32 i = 0; i < 2; i++) {
     do {
-      ((char *)p)[i + 0x146] =
+      p->rotation_axes[i] =
           (char)(NuRandIntSeeded(&partseed) % 0xffff / 21845 + 1);
-    } while (i == 1 &&
-             *(char *)((char *)p + 0x147) == *(char *)((char *)p + 0x146));
-    *(i32 *)((char *)p + i * 4 + 0x134) =
+    } while (i == 1 && p->rotation_axes[1] == p->rotation_axes[0]);
+    p->spin_rates[i + 3] =
         (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) * 65536.0);
   }
 }
 
 void FUN_00584270(PART_s *p) {
-  p->rotation[0] =
-      (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) * p->rotation_range[0]) +
-      p->pickup_data;
-  p->rotation[1] =
-      (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) * p->rotation_range[1]) +
-      p->pickup_flags;
-  p->rotation[2] =
-      (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) * p->rotation_range[2]) +
-      p->i118;
+  p->rotation[0] = (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) *
+                         p->rotation_parameters[3 + 0]) +
+                   p->rotation_parameters[0];
+  p->rotation[1] = (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) *
+                         p->rotation_parameters[3 + 1]) +
+                   p->rotation_parameters[1];
+  p->rotation[2] = (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) *
+                         p->rotation_parameters[3 + 2]) +
+                   p->rotation_parameters[2];
 }
 
 // from saga gameapi/objectsall.cpp
@@ -541,13 +436,13 @@ void PartsRunCallback_005845c0(f32 unused) {
 // from saga gameapi/objectsall.cpp
 PART_s *HitParts(GameObject_s *excluded_owner, NUVEC *points, i32 point_count,
                  f32 radius, NUVEC *minimum, NUVEC *maximum, u32 flags) {
-  PartX *part = (PartX *)Part;
+  PART_s *part = Part;
   i32 index;
 
   for (index = 0; index < MAXPARTS; ++index, ++part) {
     i32 point;
-    if ((part->active & PART_IN_USE) == 0 || part->owner == excluded_owner ||
-        (part->flags & flags) == 0) {
+    if ((part->flags148 & PART_IN_USE) == 0 || part->owner == excluded_owner ||
+        (part->flags10c & flags) == 0) {
       continue;
     }
     if (maximum->x < part->collision_min.x ||
@@ -566,7 +461,7 @@ PART_s *HitParts(GameObject_s *excluded_owner, NUVEC *points, i32 point_count,
       if (difference.x * difference.x + difference.y * difference.y +
               difference.z * difference.z <=
           combined_radius * combined_radius) {
-        return (PART_s *)part;
+        return part;
       }
     }
   }
@@ -805,14 +700,14 @@ i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count) {
 
 // from saga gameapi/objectsall.cpp
 void KillPartsByScene(void *scene) {
-  PartX *part = (PartX *)Part;
+  PART_s *part = Part;
   i32 index;
   for (index = 0; index < MAXPARTS; ++index, ++part) {
-    if ((part->active & PART_IN_USE) != 0 && part->source_special != NULL &&
+    if ((part->flags148 & PART_IN_USE) != 0 && part->source_special != NULL &&
         part->special.scene == scene) {
       memset(&part->special, 0, sizeof(part->special));
       part->source_special = NULL;
-      part->active &= ~PART_IN_USE;
+      part->flags148 &= ~PART_IN_USE;
     }
   }
 }
@@ -1362,7 +1257,7 @@ PART_s *AddPart(AddPartParams *parameters) {
     FUN_00585f90(0);
   }
   NUVEC forward = {0.0f, 0.0f, -1.0f};
-  PartX *part;
+  PART_s *part;
   i32 scanned;
   u8 hostility_group;
 
@@ -1385,12 +1280,12 @@ PART_s *AddPart(AddPartParams *parameters) {
   if (scanned == MAXPARTS) {
     return NULL;
   }
-  part = (PartX *)&Part[g_unk0095e14c];
-  if ((part->active & PART_IN_USE) != 0) {
-    if (part->destroy_fn != NULL) {
-      part->destroy_fn((PART_s *)part);
+  part = &Part[g_unk0095e14c];
+  if ((part->flags148 & PART_IN_USE) != 0) {
+    if (part->destroy_callback != NULL) {
+      part->destroy_callback(part);
     }
-    KillPart((PART_s *)part, 0);
+    KillPart(part, 0);
   }
   if (parameters->matrix != NULL) {
     NUMTX matrix;
@@ -1410,24 +1305,24 @@ PART_s *AddPart(AddPartParams *parameters) {
   part->recipient = parameters->recipient;
   part->velocity = *parameters->velocity;
   part->time_remaining = part->initial_time = parameters->fade_time;
-  part->player_mask = -1;
+  part->force_player_mask = -1;
   part->effect_slot = -1;
   part->scale_time = 0.0f;
   part->time_step = parameters->time_step;
-  part->active =
-      (part->active & ~PART_STATE_SCALING_DOWN) | PART_STATE_SCALING_UP;
+  part->flags148 =
+      (part->flags148 & ~PART_STATE_SCALING_DOWN) | PART_STATE_SCALING_UP;
   part->radius = parameters->start_radius;
   part->glow_radius = (part->time_step / PARTSCALEUPTIME) * part->radius;
   part->collision_radius = parameters->end_radius;
-  part->particle_scale = parameters->model_scale;
+  part->f224 = parameters->model_scale;
   part->gravity = parameters->gravity;
   part->bounce = parameters->bounce;
   part->cutoff_height = parameters->lifetime;
-  part->part_id = (i16)parameters->part_id;
-  part->active = (part->active & ~0x2) | PART_IN_USE;
-  part->flags = parameters->flags;
-  part->flicker_flags = parameters->flicker_flags;
-  part->active &= ~0x4000;
+  part->type = (i16)parameters->part_id;
+  part->flags148 = (part->flags148 & ~0x2) | PART_IN_USE;
+  part->flags10c = parameters->flags;
+  part->b21a = parameters->flicker_flags;
+  part->flags148 &= ~0x4000;
   if (parameters->lighting_data != NULL) {
     part->lighting[0] = parameters->lighting_data->intensity_vectors[0];
     part->lighting[3] = parameters->lighting_data->direction[0];
@@ -1436,16 +1331,16 @@ PART_s *AddPart(AddPartParams *parameters) {
     part->lighting[2] = parameters->lighting_data->intensity_vectors[2];
     part->lighting[5] = parameters->lighting_data->direction[2];
     part->lighting[6] = parameters->lighting_data->ambient;
-    part->active |= PART_STATE_LIT;
+    part->flags148 |= PART_STATE_LIT;
   } else {
-    part->active &= ~PART_STATE_LIT;
+    part->flags148 &= ~PART_STATE_LIT;
     if (parameters->lighting_scale_x != 1.0f ||
         parameters->lighting_scale_y != 1.0f ||
         parameters->lighting_scale_z != 1.0f) {
       part->lighting[6] = *(NUVEC *)&parameters->lighting_scale_x;
-      part->active |= PART_STATE_LIGHT_SCALE;
+      part->flags148 |= PART_STATE_LIGHT_SCALE;
     } else {
-      part->active &= ~PART_STATE_LIGHT_SCALE;
+      part->flags148 &= ~PART_STATE_LIGHT_SCALE;
     }
   }
   part->source_special = parameters->special;
@@ -1454,7 +1349,7 @@ PART_s *AddPart(AddPartParams *parameters) {
   } else {
     memset(&part->special, 0, sizeof(part->special));
   }
-  part->active &= ~0x14u;
+  part->flags148 &= ~0x14u;
   part->time_of_impact = 0.0f;
   part->collision_min.x = part->position.x - part->radius;
   part->collision_max.x = part->position.x + part->radius;
@@ -1462,75 +1357,75 @@ PART_s *AddPart(AddPartParams *parameters) {
   part->collision_max.y = part->position.y + part->radius;
   part->collision_min.z = part->position.z - part->radius;
   part->collision_max.z = part->position.z + part->radius;
-  part->callback_1b0 = parameters->callback_30;
-  part->move_fn = parameters->move_fn;
-  part->deflect_fn = parameters->deflect_fn;
-  part->impact_fn = parameters->impact_fn;
-  part->collision_fn = parameters->collision_fn;
-  part->kill_fn = parameters->kill_fn;
-  part->unknown_fn_1c8 = parameters->unknown_fn_48;
-  part->update_fn = parameters->update_fn;
-  part->stop_fn = parameters->stop_fn;
-  part->destroy_fn = parameters->destroy_fn;
-  part->draw_fn = parameters->draw_fn;
-  memcpy(part->pickup_data, parameters->rotation_parameters,
-         sizeof(part->pickup_data));
+  part->callback1b0 = parameters->callback_30;
+  part->move_callback = parameters->move_fn;
+  part->deflect_callback = parameters->deflect_fn;
+  part->impact_callback = parameters->impact_fn;
+  part->collision_callback = parameters->collision_fn;
+  part->kill_callback = parameters->kill_fn;
+  part->callback1c8 = parameters->unknown_fn_48;
+  part->update_callback = parameters->update_fn;
+  part->stop_callback = parameters->stop_fn;
+  part->destroy_callback = parameters->destroy_fn;
+  part->draw_callback = parameters->draw_fn;
+  memcpy(part->rotation_parameters, parameters->rotation_parameters,
+         sizeof(part->rotation_parameters));
   part->spin_rates[0] = 0;
   part->spin_rates[1] = 0;
   part->spin_rates[2] = 0;
   part->spin_rates[3] = 0;
   part->spin_rates[4] = 0;
-  if ((part->flags & 0x80) != 0) {
-    PartRandomizeSeedsUnk((PART_s *)part);
+  if ((part->flags10c & 0x80) != 0) {
+    PartRandomizeSeedsUnk(part);
   }
-  if ((part->flags & 0x100000) != 0) {
-    FUN_00584270((PART_s *)part);
+  if ((part->flags10c & 0x100000) != 0) {
+    FUN_00584270(part);
   }
   if (parameters->effect_id_5c != -1) {
     i32 effect;
     part->inline_debris_handle = -1;
-    part->debris_handle = &part->inline_debris_handle;
+    part->debris_key = &part->inline_debris_handle;
     if (parameters->effect_scale != 1.0f) {
       effect = CreateScaledEffect(parameters->effect_id_5c,
                                   parameters->effect_scale);
     } else {
       effect = parameters->effect_id_5c;
     }
-    AddDebrisEffect(part->debris_handle, effect, part->position.x,
+    AddDebrisEffect(part->debris_key, effect, part->position.x,
                     part->position.y, part->position.z);
-    FUN_0057dd70(*part->debris_handle, 0.0f);
+    FUN_0057dd70(*part->debris_key, 0.0f);
   } else {
-    part->debris_handle = parameters->debris_handle;
+    part->debris_key = parameters->debris_handle;
   }
-  part->trail_effect_a = parameters->trail_effect_a;
-  part->trail_rate_a = parameters->trail_rate_a;
-  part->trail_effect_b = parameters->trail_effect_b;
-  part->trail_rate_b = parameters->trail_rate_b;
+  part->trail_effects[0] = parameters->trail_effect_a;
+  part->trail_rates[0] = parameters->trail_rate_a;
+  part->trail_effects[1] = parameters->trail_effect_b;
+  part->trail_rates[1] = parameters->trail_rate_b;
   part->impact_effect = parameters->impact_effect;
   part->impact_part = parameters->impact_part;
-  part->word_204 = parameters->word_84;
-  part->word_208 = parameters->word_88;
-  part->float_108 = parameters->float_8c;
+  part->i204 = parameters->word_84;
+  part->i208 = parameters->word_88;
+  part->f108 = parameters->float_8c;
   part->kill_effect = parameters->kill_effect;
-  part->effect_scale = parameters->effect_scale;
+  part->kill_effect_scale = parameters->effect_scale;
   part->previous_transform = part->transform;
-  part->unk_220 = 0;
+  part->carried_blowup = 0;
   part->first_frame = 1;
-  memset(part->cleared_228, 0, sizeof(part->cleared_228));
+  memset(&part->force_flags, 0, sizeof(*part) - offsetof(PART_s, force_flags));
   hostility_group = (u8)parameters->hostility_group;
-  part->hostility_group = hostility_group;
-  part->active |= 0x1800;
+  part->hostility = hostility_group;
+  part->flags148 |= 0x1800;
   part->damage = 1;
-  if ((part->flags & 0x2000) != 0 && parameters->lighting_handle != NULL &&
+  if ((part->flags10c & 0x2000) != 0 && parameters->lighting_handle != NULL &&
       PartRTL != NULL) {
-    part->lighting_handle = parameters->lighting_handle;
+    part->lighting_template = parameters->lighting_handle;
     *parameters->lighting_handle =
         rtlDynamicAllocTemplate((char *)PartRTL, parameters->lighting_id);
   }
   if (++g_unk0095e14c == MAXPARTS) {
     g_unk0095e14c = 0;
   }
-  return (PART_s *)part;
+  return part;
 }
 
 // from saga-pc gameapi/objectsall.cpp
@@ -2029,7 +1924,7 @@ void UpdateParts(f32 time) {
   i32 i;
   i32 axis;
   i32 angle;
-  PartX *part;
+  PART_s *part;
   partglobaltime += time;
   if (partglobaltime > 900.0) {
     PartTimeSlip();
@@ -2037,9 +1932,9 @@ void UpdateParts(f32 time) {
   FUN_005867a0();
   g_unk00a36278 = 0;
   UpdatePartEmits(time);
-  part = (PartX *)Part;
+  part = Part;
   for (i = 0; i < MAXPARTS; ++i, ++part) {
-    if ((part->active & PART_IN_USE) == 0) {
+    if ((part->flags148 & PART_IN_USE) == 0) {
       continue;
     }
     NuMtxCopyInline(&part->previous_transform.m00, (f32 *)&part->transform);
@@ -2050,23 +1945,24 @@ void UpdateParts(f32 time) {
       if (!part->ignore_terrain) {
         if (part->time_of_impact <= time) {
           if (part->glow_radius < part->radius) {
-            part->active = (part->active & ~PART_STATE_SCALING_DOWN) |
-                           PART_STATE_SCALING_UP;
+            part->flags148 = (part->flags148 & ~PART_STATE_SCALING_DOWN) |
+                             PART_STATE_SCALING_UP;
           } else {
-            part->active &= ~(PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN);
+            part->flags148 &=
+                ~(PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN);
           }
           if (part->impact_pending) {
             if (part->record_platform_impact && part->impact_on_platform &&
                 g_unk00a36278 < 4) {
               g_unk00a37400[g_unk00a36278++] = part->platform_id;
             }
-            if ((part->flags & 0x100) != 0) {
-              part->active |= 2;
-              if (part->stop_fn != NULL) {
-                part->stop_fn((PART_s *)part);
+            if ((part->flags10c & 0x100) != 0) {
+              part->flags148 |= 2;
+              if (part->stop_callback != NULL) {
+                part->stop_callback(part);
               }
-              if ((part->flags & 1) != 0 || (part->active & 0x10) != 0) {
-                KillPart((PART_s *)part, 0);
+              if ((part->flags10c & 1) != 0 || (part->flags148 & 0x10) != 0) {
+                KillPart(part, 0);
               }
             } else {
               movement_time -= part->time_of_impact;
@@ -2075,11 +1971,11 @@ void UpdateParts(f32 time) {
               part->position.z = part->impact_position.z;
               FullReflect(&part->impact_normal, &part->velocity,
                           &part->velocity);
-              if ((part->flags & 0x80) != 0) {
-                PartRandomizeSeedsUnk((PART_s *)part);
+              if ((part->flags10c & 0x80) != 0) {
+                PartRandomizeSeedsUnk(part);
               }
-              if ((part->flags & 0x100000) != 0) {
-                FUN_00584270((PART_s *)part);
+              if ((part->flags10c & 0x100000) != 0) {
+                FUN_00584270(part);
               }
               part->velocity.x *= part->bounce;
               part->velocity.z *= part->bounce;
@@ -2089,16 +1985,17 @@ void UpdateParts(f32 time) {
                         part->velocity.y * part->velocity.y +
                         part->velocity.z * part->velocity.z <
                     g_unk0095e154) {
-                  part->active |= 2;
-                  if (part->stop_fn != NULL) {
-                    part->stop_fn((PART_s *)part);
+                  part->flags148 |= 2;
+                  if (part->stop_callback != NULL) {
+                    part->stop_callback(part);
                   }
-                  if ((part->flags & 1) != 0 || (part->active & 0x10) != 0 ||
-                      (part->active & PART_STATE_BELOW_CUTOFF) != 0) {
-                    KillPart((PART_s *)part, 0);
+                  if ((part->flags10c & 1) != 0 ||
+                      (part->flags148 & 0x10) != 0 ||
+                      (part->flags148 & PART_STATE_BELOW_CUTOFF) != 0) {
+                    KillPart(part, 0);
                   }
-                } else if ((part->active & PART_STATE_BELOW_CUTOFF) != 0) {
-                  KillPart((PART_s *)part, 0);
+                } else if ((part->flags148 & PART_STATE_BELOW_CUTOFF) != 0) {
+                  KillPart(part, 0);
                 }
               }
             }
@@ -2109,20 +2006,20 @@ void UpdateParts(f32 time) {
               NuMtxAlignY(&mtx, &part->impact_normal);
               AddScaledFiniteShotDebrisEffect(&key, part->impact_effect,
                                               &part->impact_position, NULL,
-                                              NULL, 1, part->effect_scale);
+                                              NULL, 1, part->kill_effect_scale);
               DebrisOrientationMtx(key, &mtx);
             }
             if (part->impact_part != -1) {
               AddFiniteShotPART(part->impact_part, &part->impact_position, 1);
             }
-            if (part->impact_fn != NULL) {
-              part->impact_fn((PART_s *)part);
+            if (part->impact_callback != NULL) {
+              ((PART_ACTION)part->impact_callback)(part);
             }
           }
           if (g_unk0095e160 != 0) {
             CastPart(part, g_unk0095e150);
           }
-          if ((part->active & PART_STATE_IMPACT_PENDING) != 0 &&
+          if ((part->flags148 & PART_STATE_IMPACT_PENDING) != 0 &&
               part->time_of_impact <= movement_time) {
             movement_time = 0.0f;
           }
@@ -2133,8 +2030,8 @@ void UpdateParts(f32 time) {
       previous_position.y = part->position.y;
       previous_position.z = part->position.z;
       if (movement_time > 0.0f) {
-        if (part->move_fn != NULL) {
-          part->move_fn((PART_s *)part, movement_time);
+        if (part->move_callback != NULL) {
+          ((PART_MOVE)part->move_callback)(part, movement_time);
         } else {
           part->position.x += part->velocity.x * movement_time;
           part->position.y += part->velocity.y * movement_time;
@@ -2142,26 +2039,25 @@ void UpdateParts(f32 time) {
           part->position.z += part->velocity.z * movement_time;
         }
       }
-      if (part->float_108 != 2000000.0 &&
-          ((previous_position.y < part->float_108 &&
-            part->position.y >= part->float_108) ||
-           (previous_position.y > part->float_108 &&
-            part->position.y <= part->float_108))) {
+      if (part->f108 != 2000000.0 && ((previous_position.y < part->f108 &&
+                                       part->position.y >= part->f108) ||
+                                      (previous_position.y > part->f108 &&
+                                       part->position.y <= part->f108))) {
         NUVEC delta;
         NUVEC hit;
         f32 fraction;
         NuVecSub(&delta, &part->position, &previous_position);
-        fraction = (part->float_108 - previous_position.y) / delta.y;
+        fraction = (part->f108 - previous_position.y) / delta.y;
         NuVecAddScale(&hit, &previous_position, &delta, fraction);
-        if (part->word_204 != -1) {
+        if (part->i204 != -1) {
           i32 key = -1;
-          AddScaledFiniteShotDebrisEffect(&key, part->word_204, &hit, NULL,
-                                          NULL, 1, part->effect_scale);
+          AddScaledFiniteShotDebrisEffect(&key, part->i204, &hit, NULL, NULL, 1,
+                                          part->kill_effect_scale);
         }
-        if (part->word_208 != -1) {
-          AddFiniteShotPART(part->word_208, &hit, 1);
+        if (part->i208 != -1) {
+          AddFiniteShotPART(part->i208, &hit, 1);
         }
-        if ((part->flags & 0x20000000) != 0) {
+        if ((part->flags10c & 0x20000000) != 0) {
           f32 negated_bounce = -part->bounce;
           f32 velocity_y;
           delta.y *= negated_bounce;
@@ -2175,13 +2071,13 @@ void UpdateParts(f32 time) {
                   part->velocity.y * part->velocity.y +
                   part->velocity.z * part->velocity.z <
               g_unk0095e154) {
-            part->active |= 2;
-            if (part->stop_fn != NULL) {
-              part->stop_fn((PART_s *)part);
+            part->flags148 |= 2;
+            if (part->stop_callback != NULL) {
+              part->stop_callback(part);
             }
-            if ((part->flags & 1) != 0 || (part->active & 0x10) != 0 ||
-                (part->active & PART_STATE_BELOW_CUTOFF) != 0) {
-              KillPart((PART_s *)part, 0);
+            if ((part->flags10c & 1) != 0 || (part->flags148 & 0x10) != 0 ||
+                (part->flags148 & PART_STATE_BELOW_CUTOFF) != 0) {
+              KillPart(part, 0);
             }
           } else {
             part->velocity.y +=
@@ -2189,10 +2085,10 @@ void UpdateParts(f32 time) {
           }
         }
       }
-      if ((part->active & PART_STATE_BELOW_CUTOFF) == 0 &&
+      if ((part->flags148 & PART_STATE_BELOW_CUTOFF) == 0 &&
           part->cutoff_height != 2000000.0 &&
           part->position.y < part->cutoff_height) {
-        part->active |= PART_STATE_BELOW_CUTOFF;
+        part->flags148 |= PART_STATE_BELOW_CUTOFF;
       }
       part->collision_min.x = part->position.x - part->radius;
       part->collision_max.x = part->position.x + part->radius;
@@ -2200,22 +2096,22 @@ void UpdateParts(f32 time) {
       part->collision_max.y = part->position.y + part->radius;
       part->collision_min.z = part->position.z - part->radius;
       part->collision_max.z = part->position.z + part->radius;
-      if (((part->active >> 5) & 3) == 1) {
+      if (((part->flags148 >> 5) & 3) == 1) {
         part->time_step += time;
         part->glow_radius = part->time_step / PARTSCALEUPTIME * part->radius;
         if (part->glow_radius > part->radius) {
           part->glow_radius = part->radius;
-          part->active &= ~(PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN);
+          part->flags148 &= ~(PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN);
         }
-      } else if (((part->active >> 5) & 3) == 2) {
+      } else if (((part->flags148 >> 5) & 3) == 2) {
         part->time_step -= time;
         if (part->time_step <= 0.0f) {
-          KillPart((PART_s *)part, 0);
+          KillPart(part, 0);
         } else {
           part->glow_radius = part->time_step / PARTSCALEUPTIME * part->radius;
         }
       }
-      if ((part->flags & 0x80) != 0) {
+      if ((part->flags10c & 0x80) != 0) {
         for (axis = 0; axis < 2; ++axis) {
           angle = (i32)((f32)part->spin_rates[axis + 3] * time);
           switch (part->rotation_axes[axis]) {
@@ -2231,21 +2127,21 @@ void UpdateParts(f32 time) {
           }
         }
       }
-      if ((part->flags & 0x100000) != 0) {
-        if (part->spin_rates[0] != 0) {
+      if ((part->flags10c & 0x100000) != 0) {
+        if (part->rotation[0] != 0) {
           NuMtxPreRotateX(&part->transform,
-                          (i32)((f32)part->spin_rates[0] * time));
+                          (i32)((f32)part->rotation[0] * time));
         }
-        if (part->spin_rates[1] != 0) {
+        if (part->rotation[1] != 0) {
           NuMtxPreRotateY(&part->transform,
-                          (i32)((f32)part->spin_rates[1] * time));
+                          (i32)((f32)part->rotation[1] * time));
         }
-        if (part->spin_rates[2] != 0) {
+        if (part->rotation[2] != 0) {
           NuMtxPreRotateZ(&part->transform,
-                          (i32)((f32)part->spin_rates[2] * time));
+                          (i32)((f32)part->rotation[2] * time));
         }
       }
-      if ((part->flags & 0x800) != 0) {
+      if ((part->flags10c & 0x800) != 0) {
         NUMTX mtx;
         NUVEC direction;
         direction.x = -part->velocity.x;
@@ -2256,23 +2152,24 @@ void UpdateParts(f32 time) {
         NuMemCpy(&part->transform, &mtx, 0x30);
       }
     }
-    if ((part->active & PART_IN_USE) != 0) {
-      if ((part->flags & 2) != 0 && part->collision_fn != NULL) {
-        part->collision_fn((PART_s *)part);
+    if ((part->flags148 & PART_IN_USE) != 0) {
+      if ((part->flags10c & 2) != 0 &&
+          *(PART_ACTION *)&part->collision_callback != NULL) {
+        (*(PART_ACTION *)&part->collision_callback)(part);
       }
-      if ((part->active & PART_IN_USE) != 0) {
-        if (part->update_fn != NULL) {
-          part->update_fn((PART_s *)part);
+      if ((part->flags148 & PART_IN_USE) != 0) {
+        if (part->update_callback != NULL) {
+          part->update_callback(part);
         }
         if (part->time_remaining > 0.0f) {
           part->time_remaining -= time;
           if (part->time_remaining <= 0.0f) {
-            KillPart((PART_s *)part, 0);
+            KillPart(part, 0);
           }
         }
       }
     }
-    if ((part->flags & 0x20000) != 0 && part->debris_handle != NULL) {
+    if ((part->flags10c & 0x20000) != 0 && part->debris_key != NULL) {
       NUMTX mtx;
       NUVEC velocity = part->velocity;
       NuMtxCopyInline(&mtx.m00, &vumtx_identity.m00);
@@ -2280,93 +2177,93 @@ void UpdateParts(f32 time) {
       velocity.y = -velocity.y;
       velocity.z = -velocity.z;
       NuMtxLookAtY(&mtx, &velocity);
-      DebrisOrientationMtx(*part->debris_handle, &mtx);
-      DebrisEmitterPos(*part->debris_handle, part->position.x, part->position.y,
-                       part->position.z);
-      if (((part->flags & 0x200000) != 0 && (part->active & 2) != 0) ||
-          (part->flags & PART_FLAG_DISABLE_DRAW) != 0) {
-        DebrisStatusAlwaysOff(part->debris_handle);
+      DebrisOrientationMtx(*(i32 *)part->debris_key, &mtx);
+      DebrisEmitterPos(*(i32 *)part->debris_key, part->position.x,
+                       part->position.y, part->position.z);
+      if (((part->flags10c & 0x200000) != 0 && (part->flags148 & 2) != 0) ||
+          (part->flags10c & PART_FLAG_DISABLE_DRAW) != 0) {
+        DebrisStatusAlwaysOff((i32 *)part->debris_key);
       }
     }
     if (time != 0.0f) {
-      if ((part->flags & 0x40000) != 0 && part->trail_effect_a != -1 &&
-          !((part->flags & 0x200000) != 0 && (part->active & 2) != 0) &&
-          (part->flags & PART_FLAG_DISABLE_DRAW) == 0) {
+      if ((part->flags10c & 0x40000) != 0 && part->trail_effects[0] != -1 &&
+          !((part->flags10c & 0x200000) != 0 && (part->flags148 & 2) != 0) &&
+          (part->flags10c & PART_FLAG_DISABLE_DRAW) == 0) {
         AddScaledVariableShotDebrisEffect1(
-            part->trail_effect_a, &part->position, (i32)(part->trail_rate_a),
-            time, 0, 0, NULL, part->effect_scale);
+            part->trail_effects[0], &part->position, (i32)part->trail_rates[0],
+            time, 0, 0, NULL, part->kill_effect_scale);
       }
-      if ((part->flags & 0x40000) != 0 && part->trail_effect_b != -1 &&
-          !((part->flags & 0x200000) != 0 && (part->active & 2) != 0) &&
-          (part->flags & PART_FLAG_DISABLE_DRAW) == 0) {
+      if ((part->flags10c & 0x40000) != 0 && part->trail_effects[1] != -1 &&
+          !((part->flags10c & 0x200000) != 0 && (part->flags148 & 2) != 0) &&
+          (part->flags10c & PART_FLAG_DISABLE_DRAW) == 0) {
         AddScaledVariableShotDebrisEffect1(
-            part->trail_effect_b, &part->position, (i32)(part->trail_rate_b),
-            time, 0, 0, NULL, part->effect_scale);
+            part->trail_effects[1], &part->position, (i32)part->trail_rates[1],
+            time, 0, 0, NULL, part->kill_effect_scale);
       }
     }
-    if (part->lighting_handle != NULL) {
-      if ((part->flags & PART_FLAG_DISABLE_DRAW) == 0) {
-        rtlDynamicSetPos(*part->lighting_handle, &part->position);
+    if (part->lighting_template != NULL) {
+      if ((part->flags10c & PART_FLAG_DISABLE_DRAW) == 0) {
+        rtlDynamicSetPos(*part->lighting_template, &part->position);
       } else {
         NUVEC offscreen;
         offscreen.x = 10000.0f;
         offscreen.y = 10000.0f;
         offscreen.z = 10000.0f;
-        rtlDynamicSetPos(*part->lighting_handle, &offscreen);
+        rtlDynamicSetPos(*part->lighting_template, &offscreen);
       }
     }
-    if (part->callback_1b0 != NULL) {
-      part->callback_1b0((PART_s *)part);
+    if (part->callback1b0 != NULL) {
+      part->callback1b0(part);
     }
     part->first_frame = 0;
-    if ((part->active & PART_IN_USE) == 0) {
-      KillPart((PART_s *)part, 0);
-      memset(part, 0, sizeof(PartX));
+    if ((part->flags148 & PART_IN_USE) == 0) {
+      KillPart(part, 0);
+      memset(part, 0, sizeof(PART_s));
     }
   }
 }
 
 // from saga gameapi/objectsall.cpp
 void DrawParts(i32 keep_offscreen) {
-  PartX *part = (PartX *)Part;
+  PART_s *part = Part;
   i32 i;
   NUMTX scaled;
   NUMTX *matrix;
   NUVEC scale;
   for (i = 0; i < MAXPARTS; ++i, ++part) {
-    if ((part->active & PART_IN_USE) == 0 ||
-        (part->flags & PART_FLAG_DISABLE_DRAW) != 0) {
+    if ((part->flags148 & PART_IN_USE) == 0 ||
+        (part->flags10c & PART_FLAG_DISABLE_DRAW) != 0) {
       continue;
     }
-    if (part->draw_fn != NULL && part->draw_fn((PART_s *)part) == 0) {
+    if (part->draw_callback != NULL && part->draw_callback(part) == 0) {
       continue;
     }
-    if ((part->active & PART_STATE_LIT) != 0) {
+    if ((part->flags148 & PART_STATE_LIT) != 0) {
       PartRuntimeDirectionalLightsPrivate(
           &part->lighting[3], &part->lighting[0], &part->lighting[4],
           &part->lighting[1], &part->lighting[5], &part->lighting[2]);
       PCGlobalLightingState.ambient = part->lighting[6];
       NuRndrSetAmbientLightPS(&part->lighting[6]);
-    } else if ((part->active & PART_STATE_LIGHT_SCALE) != 0) {
+    } else if ((part->flags148 & PART_STATE_LIGHT_SCALE) != 0) {
       PCGlobalLightingState.ambient = part->lighting[6];
       NuRndrSetAmbientLightPS(&part->lighting[6]);
     }
-    part->active &= ~PART_STATE_DRAWN;
+    part->flags148 &= ~PART_STATE_DRAWN;
     matrix = &part->transform;
-    if (part->particle_scale != 1.0f) {
+    if (part->f224 != 1.0f) {
       NuMtxCopyInline(&scaled.m00, (f32 *)matrix);
       matrix = &scaled;
-      scale.z = part->particle_scale;
+      scale.z = part->f224;
       scale.x = scale.y = scale.z;
       NuMtxPreScale(matrix, &scale);
     }
     if (part->source_special != NULL &&
         NuSpecialDrawAt(&part->special, matrix) != 0) {
-      part->active |= 0x600;
+      part->flags148 |= 0x600;
     } else if (keep_offscreen == 0 &&
-               ((part->flags & PART_FLAG_KEEP_OFF_SCREEN) == 0 ||
-                (part->active & PART_STATE_BELOW_CUTOFF) != 0)) {
-      KillPart((PART_s *)part, 0);
+               ((part->flags10c & PART_FLAG_KEEP_OFF_SCREEN) == 0 ||
+                (part->flags148 & PART_STATE_BELOW_CUTOFF) != 0)) {
+      KillPart(part, 0);
     }
   }
 }

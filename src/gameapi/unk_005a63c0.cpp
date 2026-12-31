@@ -197,7 +197,7 @@ void FUN_005a6750(TECHNO_s *t, GameObject_s *o) {
           ((u8 *)gizmo)[6] == obstacle_gizmotype_id) {
         GIZOBSTACLE_s *g = (GIZOBSTACLE_s *)(*(char **)gizmo);
         linked = g->parts->state;
-        if ((*(char *)&t->i84 & 1) == 0 && (char)g->bc4 == 4) {
+        if ((t->i84 & 1) == 0 && (char)g->bc4 == 4) {
           hold = 1;
         }
       }
@@ -209,7 +209,7 @@ void FUN_005a6750(TECHNO_s *t, GameObject_s *o) {
           t->f74 = 1.0f;
         } else if (m == g_unk0095f72c) {
           t->f74 = -1.0f;
-          if ((*(char *)&t->i84 & 1) == 0) {
+          if ((t->i84 & 1) == 0) {
             Hint_SetComplete(g_unk00960e00);
           }
         } else if (hold && linked != 0) {
@@ -228,7 +228,7 @@ void FUN_005a6750(TECHNO_s *t, GameObject_s *o) {
             t->f74 = 1.0f;
           } else if (m == g_unk0095f72c) {
             t->f74 = -1.0f;
-            if ((*(char *)&t->i84 & 1) == 0) {
+            if ((t->i84 & 1) == 0) {
               Hint_SetComplete(g_unk00960e00);
             }
           }
@@ -254,7 +254,7 @@ void FUN_005a6750(TECHNO_s *t, GameObject_s *o) {
       }
     }
   }
-  if ((*(char *)&t->i84 & 1) != 0 && t->f74 < 0.0f) {
+  if ((t->i84 & 1) != 0 && t->f74 < 0.0f) {
     t->f74 = 0.0f;
   }
   if (t->pb8 == 0) {
@@ -283,7 +283,7 @@ void FUN_005a6750(TECHNO_s *t, GameObject_s *o) {
       if (t->f6c > 0.0f) {
         GameCam_Blend(GameCam, 0.75f, 0.0f, 1);
       }
-      if ((*(char *)&t->i84 & 8) != 0) {
+      if ((t->i84 & 8) != 0) {
         *(char *)((char *)t + 0x8b) &= 0xfe;
       }
     }
@@ -344,12 +344,6 @@ int qrand(void);
 extern f32 g_unk009ca98c;
 extern "C" nuvec_s ShadNorm;
 extern "C" i32 DeletePlatinst(i32 index);
-
-struct Unk5a7010World {
-  char pad0[0x51ec];
-  TECHNO *ents;
-  i32 count;
-};
 
 struct Unk5a7140Ent {
   char pad0[0x50];
@@ -451,7 +445,7 @@ static i32 Unk5a73d0_Wants(Unk5a73d0Player *p, Unk5a73d0Ent *ent) {
   return 0;
 }
 
-void Technos_EarlyUpdate(Unk5a7010World *world);
+void Technos_EarlyUpdate(WORLDINFO_s *world);
 struct TechnoType_005a7e40 {
   u8 pad0[0x12];
   u16 flags12; // 0x12
@@ -479,17 +473,11 @@ struct TechnoView_005a7bd0 {
   f32 fc0;                 // 0xc0
   u8 padc4[0xcc - 0xc4];
 };
-struct TechnoArrayWorld_005a7e40 {
-  u8 pad0[0x51ec];
-  TechnoView_005a7bd0 *technos; // 0x51ec
-  i32 count;                    // 0x51f0
-};
-void Technos_LateUpdate(struct TechnoArrayWorld_005a7e40 *world, void *unused,
-                        f32 dt);
+void Technos_LateUpdate(struct WORLDINFO_s *world, void *unused, f32 dt);
 void Technos_Draw(WORLDINFO_s *world);
 i32 Techno_GetOutput(GIZMO *gizmo, i32 output, i32 b);
 void Techno_SetVisibility(GIZMO *gizmo, i32 visible);
-void Technos_Reset(Unk5a7010World *world, i32 unused, u32 *mask);
+void Technos_Reset(WORLDINFO_s *world, i32 unused, u32 *mask);
 void *Technos_ReserveBufferSpace(WORLDINFO_s *world);
 i32 Technos_Load(void *world, void *unused);
 
@@ -676,11 +664,11 @@ void Techno_Activate(GIZMO *gizmo, i32 active) {
     ((TECHNO *)gizmo->object)->active = active != 0;
 }
 
-void Technos_Reset(Unk5a7010World *world, i32 unused, u32 *mask) {
+void Technos_Reset(WORLDINFO_s *world, i32 unused, u32 *mask) {
   if (world) {
-    TECHNO *t = world->ents;
+    TECHNO *t = world->technos;
     if (t) {
-      for (i32 i = 0; i < world->count; i++, t++) {
+      for (i32 i = 0; i < world->techno_count; i++, t++) {
         FUN_005a6e40(t);
         if (mask && i < 0x20) {
           u32 bit = 1 << (i & 0x1f);
@@ -739,11 +727,11 @@ Unk5a7140Ent *FindNearestTechno(WORLDINFO_s *world, f32 *pos, GameObject_s *tw,
 }
 extern i32 LEGOCONTEXT_TECHNO;
 
-void Technos_EarlyUpdate(Unk5a7010World *world) {
-  if (world && world->ents) {
+void Technos_EarlyUpdate(WORLDINFO_s *world) {
+  if (world && world->technos) {
     i32 i;
-    TECHNO *t = world->ents;
-    for (i = 0; i < world->count; i++, t++) {
+    TECHNO *t = world->technos;
+    for (i = 0; i < world->techno_count; i++, t++) {
       t->b2 = 0;
       t->b5 = 0;
       t->f74 = 0.0f;
@@ -1154,16 +1142,15 @@ void *FUN_005a7dd0(TECHNO_s *obj) {
   return 0;
 }
 
-void Technos_LateUpdate(TechnoArrayWorld_005a7e40 *world, void *unused,
-                        f32 dt) {
+void Technos_LateUpdate(WORLDINFO_s *world, void *unused, f32 dt) {
   if (world == 0) {
     return;
   }
-  TechnoView_005a7bd0 *techno = world->technos;
+  TechnoView_005a7bd0 *techno = (TechnoView_005a7bd0 *)world->technos;
   if (techno == 0) {
     return;
   }
-  for (i32 i = 0; i < world->count; i++, techno++) {
+  for (i32 i = 0; i < world->techno_count; i++, techno++) {
     if ((techno->flags8b & 1) && !(techno->flags84 & 1) &&
         techno->controlled_object && techno->target_mode == 3 &&
         ((GIZMO *)techno->controlled_object)->type_id ==

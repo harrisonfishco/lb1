@@ -9,6 +9,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/nusound/nusound_api.h"
+#include "addpart_unk.h"
 #include "anim_unk.h"
 #include "emptystring_unk.h"
 #include "gameobject_unk.h"
@@ -111,20 +112,23 @@ struct nuhspecial_s;
 struct numtx_s;
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
-i32 FUN_00664d00(char *o) {
-  char *p = *(char **)(o + 0x228);
-  char *sp = *(char **)(p + 0xb0) + 0x30;
+i32 FUN_00664d00(PART_s *o) {
+  GIZMOBLOWUP_s *p = o->thrown_blowup;
+  char *sp = *(char **)((char *)p + 0xb0) + 0x30;
   nuvec_s mn, mx;
   f32 m[16];
   NuSpecialGetBounds(sp, &mn, &mx);
   NuMemCpy(m, o, 0x40);
-  f32 s = (f32)(*(f32 *)(o + 0xfc) / 10.0 * 360.0);
-  NuMtxPreRotateX((numtx_s *)m,
-                  (i32)(((i32) * (i8 *)(p + 0x11e) * s * 65536.0) / 360.0));
-  NuMtxPreRotateY((numtx_s *)m,
-                  (i32)(((i32) * (i8 *)(p + 0x11f) * s * 65536.0) / 360.0));
-  NuMtxPreRotateZ((numtx_s *)m,
-                  (i32)(((i32) * (i8 *)(p + 0x120) * s * 65536.0) / 360.0));
+  f32 s = (f32)(o->scale_time / 10.0 * 360.0);
+  NuMtxPreRotateX(
+      (numtx_s *)m,
+      (i32)(((i32) * (i8 *)((char *)p + 0x11e) * s * 65536.0) / 360.0));
+  NuMtxPreRotateY(
+      (numtx_s *)m,
+      (i32)(((i32) * (i8 *)((char *)p + 0x11f) * s * 65536.0) / 360.0));
+  NuMtxPreRotateZ(
+      (numtx_s *)m,
+      (i32)(((i32) * (i8 *)((char *)p + 0x120) * s * 65536.0) / 360.0));
   NuSpecialDrawAt((nuhspecial_s *)sp, (numtx_s *)m);
   return 0;
 }
@@ -143,9 +147,9 @@ void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
 void GizmoBlowupAddDefaultExplosionDebris(nuvec_s *position);
 
-void FUN_00664e00(char *o) {
-  char *blowup = *(char **)(o + 0x228);
-  GameObject_s *pl = (GameObject_s *)(*(char **)(o + 0xd4));
+void FUN_00664e00(PART_s *o) {
+  GIZMOBLOWUP_s *blowup = o->thrown_blowup;
+  GameObject_s *pl = o->owner;
   f32 d[3];
   f32 dist;
   char *pos;
@@ -154,18 +158,18 @@ void FUN_00664e00(char *o) {
   }
   GameCam_NewShake(0, 1.0f, 0.75f, 1.0f);
   GameCam_HitJudder();
-  *(u32 *)(blowup + 0xa0) |= 0x800000;
-  GizmoBlowupBlowup((GIZMOBLOWUP_s *)blowup, 0, -1, 0, 0, 0);
-  pos = o + 0x30;
-  GizmoBlowUp_AddEffects((nuvec_s *)pos, (GIZMOBLOWUP_s *)blowup, 1, 3, 0);
-  if (*(u8 *)(o + 0x10c) & 8) {
+  *(u32 *)((char *)blowup + 0xa0) |= 0x800000;
+  GizmoBlowupBlowup(blowup, 0, -1, 0, 0, 0);
+  pos = (char *)o + 0x30;
+  GizmoBlowUp_AddEffects((nuvec_s *)pos, blowup, 1, 3, 0);
+  if (o->flags10c & 8) {
     GameObject_s **p = Player;
     do {
       GameObject_s *t = (*p);
       if (t && (t->b1fc & 0x80) && t->b257 == 0) {
         dist = NuFabs(
             NuVecDist(&t->collision_position, (nuvec_s *)pos, (nuvec_s *)d));
-        if (dist < (*p)->radius + *(f32 *)(o + 0xe0) + (f64)0.1f) {
+        if (dist < (*p)->radius + o->glow_radius + (f64)0.1f) {
           ObjHitObj(pl, *p, 2, 0, 0, 1);
           NewRumble((nupad_s *)(*(void **)pl->p112c), 0.5f, 0);
           NewBuzz((nupad_s *)(*(void **)pl->p112c), 0.1f, 0);
@@ -223,19 +227,12 @@ void FUN_00664f90(GameObject_s *o, f32 *m) {
   m[14] = pos[2] + (off[2] - pos[2]) * t;
 }
 
-struct Unk00665120Part {
-  u32 w[0x36];
-};
-struct AddPartParams;
-extern AddPartParams Default_ADDPART;
 extern i32 g_unk00ad10a4;
 extern f32 FRAMETIME;
 f32 NuRandFloat(void);
 void MakeThrowVector(nuvec_s *out_, nuvec_s *from, nuvec_s *q_, nuvec_s *vel,
                      f32 spd, f32 grav);
 struct PART_s;
-struct AddPartParams;
-PART_s *AddPart(AddPartParams *part);
 i32 ObjHitObj_Flags(GameObject_s *o);
 void PlayGruntSfx(GameObject_s *o);
 void PlayJumpSfx(GameObject_s *o, i32 type);
@@ -243,15 +240,15 @@ void PlayJumpSfx(GameObject_s *o, i32 type);
 void FUN_00665120(GameObject_s *o) {
   f32 m[16];
   f32 vel[3];
-  Unk00665120Part part;
+  AddPartParams part;
   PART_s *p;
   if (o->b1fc & 0x80) {
     NuSoundAddRumble(*(nupad_s **)o->p112c, 0.1f, 0, 0.0f, 0.2f);
   }
   GameCam_HitJudder();
   FUN_00664f90(o, m);
-  part = (*(Unk00665120Part *)&Default_ADDPART);
-  part.w[0] = (u32)m;
+  part = Default_ADDPART;
+  part.matrix = (numtx_s *)m;
   *(i8 *)((char *)o->context_object + 0x11e) = (i8)g_unk00967d08;
   *(i8 *)((char *)o->context_object + 0x11f) =
       (i8)(NuRandFloat() * g_unk00967d00);
@@ -266,24 +263,25 @@ void FUN_00665120(GameObject_s *o) {
     MakeThrowVector((nuvec_s *)vel, (nuvec_s *)&m[12], &o->external_force,
                     &v000, g_unk00967cf8, g_unk00967cfc);
   }
-  part.w[2] = (u32)vel;
-  part.w[9] = *(u32 *)((char *)o->context_object + 0xb0) + 0x30;
-  *(f32 *)&part.w[6] = *(f32 *)((char *)o->context_object + 0xb4);
-  part.w[11] = 0x8011;
-  *(f32 *)&part.w[5] = *(f32 *)&part.w[6];
+  part.velocity = (nuvec_s *)vel;
+  part.special =
+      (nuhspecial_s *)(*(u32 *)((char *)o->context_object + 0xb0) + 0x30);
+  *(f32 *)&part.end_radius = *(f32 *)((char *)o->context_object + 0xb4);
+  part.flags = 0x8011;
+  *(f32 *)&part.start_radius = *(f32 *)&part.end_radius;
   if (o->f988 != 0.0f) {
-    part.w[11] = 0x8019;
+    part.flags = 0x8019;
   }
   if (g_unk00ad10a4 != 0 || (*(u8 *)((char *)o->context_object + 0xa8) & 4)) {
-    part.w[11] |= 0x100;
+    part.flags |= 0x100;
   }
-  *(f32 *)&part.w[39] = FRAMETIME;
-  *(f32 *)&part.w[7] = g_unk00967cfc;
-  part.w[3] = (u32)(char *)o;
-  part.w[17] = (u32)FUN_00664e00;
-  part.w[41] = (u32)((char *)o + 0x530);
-  part.w[22] = (u32)FUN_00664d00;
-  p = AddPart((AddPartParams *)&part);
+  *(f32 *)&part.time_step = FRAMETIME;
+  *(f32 *)&part.gravity = g_unk00967cfc;
+  part.owner = (GameObject_s *)(char *)o;
+  part.kill_fn = (PART_KILL)FUN_00664e00;
+  part.lighting_data = (AddPartLightData *)((char *)o + 0x530);
+  part.draw_fn = FUN_00664d00;
+  p = AddPart(&part);
   if (p != 0) {
     p->force_flags = ObjHitObj_Flags(o);
     p->force_flags = *(u32 *)&o->big_jump_destination;

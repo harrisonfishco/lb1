@@ -7,11 +7,13 @@
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizmoblowup_unk.h"
+#include "../gameapi/gizobstacle_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "worldinfo_type_unk.h"
 #include <stddef.h>
 
 extern i8 g_unk009ce749;
@@ -72,73 +74,18 @@ struct Unk4fff00Obj {
 
 extern nuvec_s v000;
 
-struct FzItem {
-  char pad0[0x28];
-  nuvec_s pos;
-  struct {
-    char pad0[0x18];
-    i32 f18;
-  } *f34;
-  char pad38[0x94 - 0x38];
-  u8 f94;
-  char pad95[0xc8 - 0x95];
-  u32 flags;
-  char padcc[0xcc - 0xcc];
-};
-struct FzList {
-  FzItem *items;
-  char pad4[4];
-  u16 count;
-};
-struct FzWorld {
-  char pad0[0x47b4];
-  FzList *list;
-};
-struct FzChar {
-  char pad0[0x237];
-  u8 f237;
-};
-struct FzObj {
-  char pad0[0x54];
-  struct {
-    char pad0[0x24];
-    FzChar *ch;
-  } *f54;
-  char pad58[0x5a - 0x58];
-  u16 f5a;
-  char pad5c[0x80 - 0x5c];
-  nuvec_s v80;
-};
 extern nuvec_s v001;
 
-struct Tf450Item {
-  char pad0[0x58];
-  nuvec_s pos;
-  char pad64[0xa0 - 0x64];
-  u32 flags;
-  u8 fa4;
-  char pada5[0x122 - 0xa5];
-  u16 f122_0 : 1;
-  u16 layer : 2;
-  char pad124[0x12c - 0x124];
-};
-struct Tf450World {
-  char pad0[0x5228];
-  i32 count;
-  char pad522c[4];
-  Tf450Item *items;
-};
-
-static Tf450Item *FUN_004ff450(FzObj *obj, Tf450World *world, f32 *range,
-                               f32 radius) {
+static GIZMOBLOWUP_s *FUN_004ff450(GameObject_s *obj, WORLDINFO_s *world,
+                                   f32 *range, f32 radius) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
     // original has a copy of each. Which function it is isn't known.
     NuSinApprox(0);
     NuCosApprox(0);
   }
-  Tf450Item *found;
-  Tf450Item *item;
+  GIZMOBLOWUP_s *found;
+  GIZMOBLOWUP_s *item;
   nuvec_s dir;
   nuvec_s d;
   nuvec_s lo;
@@ -149,24 +96,26 @@ static Tf450Item *FUN_004ff450(FzObj *obj, Tf450World *world, f32 *range,
   if (range == 0) {
     return 0;
   }
-  item = world->items;
-  NuVecRotateY(&dir, &v001, obj->f5a);
+  item = world->gizmo_blowups;
+  NuVecRotateY(&dir, &v001, obj->movement_facing_angle);
   if (item != 0) {
-    NuVecRotateY(&dir, &v001, obj->f5a);
-    lo.x = obj->v80.x - radius;
-    lo.y = obj->v80.y - radius;
-    lo.z = obj->v80.z - radius;
-    hi.x = radius + obj->v80.x;
-    hi.y = obj->v80.y + radius;
-    hi.z = radius + obj->v80.z;
-    for (i = 0; i < world->count; i++) {
+    NuVecRotateY(&dir, &v001, obj->movement_facing_angle);
+    lo.x = obj->collision_position.x - radius;
+    lo.y = obj->collision_position.y - radius;
+    lo.z = obj->collision_position.z - radius;
+    hi.x = radius + obj->collision_position.x;
+    hi.y = obj->collision_position.y + radius;
+    hi.z = radius + obj->collision_position.z;
+    for (i = 0; i < world->gizmo_blowup_count; i++) {
       if ((item->flags & 1) == 0 && (item->flags & 0x800000) != 0 &&
-          (item->flags & 0x8000) != 0 && (item->fa4 & 0x10) != 0 &&
-          (item->layer == 0 || item->layer == obj->f54->ch->f237) &&
-          !(item->pos.x < lo.x) && !(item->pos.x > hi.x) &&
-          !(item->pos.z < lo.z) && !(item->pos.z > hi.z) &&
-          !(item->pos.y < lo.y) && !(item->pos.y > hi.y)) {
-        dist = NuVecDistSqr(&item->pos, &obj->v80, &d);
+          (item->flags & 0x8000) != 0 && (item->draw_flags & 0x10) != 0 &&
+          (item->transform_type == 0 ||
+           item->transform_type ==
+               obj->p54->game_character->transformatron_type) &&
+          !(item->mid_position.x < lo.x) && !(item->mid_position.x > hi.x) &&
+          !(item->mid_position.z < lo.z) && !(item->mid_position.z > hi.z) &&
+          !(item->mid_position.y < lo.y) && !(item->mid_position.y > hi.y)) {
+        dist = NuVecDistSqr(&item->mid_position, &obj->collision_position, &d);
         if (dist < *range) {
           if (d.x * dir.x + d.z * dir.z > 0.0) {
             *range = dist;
@@ -180,10 +129,11 @@ static Tf450Item *FUN_004ff450(FzObj *obj, Tf450World *world, f32 *range,
   return found;
 }
 
-static FzItem *Transform_FindFreezeObstacleTarget(FzObj *obj, FzWorld *world,
-                                                  f32 *out, f32 radius) {
-  FzItem *found;
-  FzItem *item;
+static GIZOBSTACLE_s *Transform_FindFreezeObstacleTarget(GameObject_s *obj,
+                                                         WORLDINFO_s *world,
+                                                         f32 *out, f32 radius) {
+  GIZOBSTACLE_s *found;
+  GIZOBSTACLE_s *item;
   nuvec_s d;
   nuvec_s dir;
   nuvec_s lo;
@@ -196,25 +146,26 @@ static FzItem *Transform_FindFreezeObstacleTarget(FzObj *obj, FzWorld *world,
     return 0;
   }
   radius = *out;
-  item = world->list->items;
-  NuVecRotateY(&dir, &v001, obj->f5a);
+  item = world->giz_obstacle_sys->obstacles;
+  NuVecRotateY(&dir, &v001, obj->movement_facing_angle);
   NuVecNorm(&dir, &dir);
   i = 0;
-  lo.x = obj->v80.x - radius;
-  lo.y = obj->v80.y - radius;
-  lo.z = obj->v80.z - radius;
-  hi.x = radius + obj->v80.x;
-  hi.y = obj->v80.y + radius;
-  hi.z = radius + obj->v80.z;
-  if (world->list->count > 0) {
+  lo.x = obj->collision_position.x - radius;
+  lo.y = obj->collision_position.y - radius;
+  lo.z = obj->collision_position.z - radius;
+  hi.x = radius + obj->collision_position.x;
+  hi.y = obj->collision_position.y + radius;
+  hi.z = radius + obj->collision_position.z;
+  if (world->giz_obstacle_sys->count > 0) {
     do {
       if ((item->flags & 1) != 0 && (item->flags & 2) != 0 &&
-          (item->f94 & 2) != 0 && obj->f54->ch->f237 == g_unk009ce749 &&
-          item->f34->f18 != 2 && !(item->pos.x < lo.x) &&
-          !(item->pos.x > hi.x) && !(item->pos.z < lo.z) &&
-          !(item->pos.z > hi.z) && !(item->pos.y < lo.y) &&
-          !(item->pos.y > hi.y)) {
-        dist = NuVecDistSqr(&item->pos, &obj->v80, &d);
+          (item->i94 & 2) != 0 &&
+          obj->p54->game_character->transformatron_type == g_unk009ce749 &&
+          item->parts->state != 2 && !(item->v28.x < lo.x) &&
+          !(item->v28.x > hi.x) && !(item->v28.z < lo.z) &&
+          !(item->v28.z > hi.z) && !(item->v28.y < lo.y) &&
+          !(item->v28.y > hi.y)) {
+        dist = NuVecDistSqr(&item->v28, &obj->collision_position, &d);
         d.y = 0.0f;
         NuVecNorm(&d, &d);
         if (dist < *out) {
@@ -230,8 +181,8 @@ static FzItem *Transform_FindFreezeObstacleTarget(FzObj *obj, FzWorld *world,
         }
       }
       i++;
-      item = (FzItem *)((char *)item + 0xcc);
-    } while (i < (i32)world->list->count);
+      item = (GIZOBSTACLE_s *)((char *)item + 0xcc);
+    } while (i < (i32)world->giz_obstacle_sys->count);
   }
   return found;
 }
@@ -292,10 +243,10 @@ struct TdWorld;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
 static __forceinline GameObject_s *PlayerOfType_004ffa50(u16 type) {
-  if (Player[0] != 0 && *(u16 *)((char *)Player[0] + 0x15b0) == type) {
+  if (Player[0] != 0 && (u16)Player[0]->character_id == type) {
     return Player[0];
   }
-  if (Player[1] != 0 && *(u16 *)((char *)Player[1] + 0x15b0) == type) {
+  if (Player[1] != 0 && (u16)Player[1]->character_id == type) {
     return Player[1];
   }
   return 0;
@@ -308,10 +259,9 @@ i32 Unk_004ffa50(u16 *action) {
   if (*action == 0x1b7) {
     GameObject_s *p = PlayerOfType_004ffa50((u16)id_MRFREEZE);
     if (p != 0 && (p->b1fc & 0x80) != 0) {
-      Tf450Item *item =
-          FUN_004ff450((FzObj *)p, (Tf450World *)world, &range, 2.0f);
-      FzItem *freeze = Transform_FindFreezeObstacleTarget(
-          (FzObj *)p, (FzWorld *)world, &range, 2.0f);
+      GIZMOBLOWUP_s *item = FUN_004ff450(p, (WORLDINFO_s *)world, &range, 2.0f);
+      GIZOBSTACLE_s *freeze = Transform_FindFreezeObstacleTarget(
+          p, (WORLDINFO_s *)world, &range, 2.0f);
       if ((item != 0 && (item->flags & 0x800000) != 0) ||
           (freeze != 0 && (freeze->flags & 1) != 0)) {
         return 1;
@@ -321,8 +271,7 @@ i32 Unk_004ffa50(u16 *action) {
   } else if (*action == 0x1b9) {
     GameObject_s *p = PlayerOfType_004ffa50(id_POISONIVY);
     if (p != 0 && (p->b1fc & 0x80) != 0) {
-      Tf450Item *item =
-          FUN_004ff450((FzObj *)p, (Tf450World *)world, &range, 2.0f);
+      GIZMOBLOWUP_s *item = FUN_004ff450(p, (WORLDINFO_s *)world, &range, 2.0f);
       if (item != 0 && (item->flags & 0x800000) != 0) {
         return 1;
       }
@@ -445,10 +394,9 @@ void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b) {
                                           (i32)(g_unk00ab3708 * 60.0),
                                           FRAMETIME, 0, 0, 0);
       } else {
-        AddVariableShotDebrisEffectTimed3(
-            world->inner->effects->snow[10], &p, 0,
-            (i32)(g_unk00ab3708 * 120.0), FRAMETIME,
-            (numtx_s *)((char *)GameCam + 0xb8), 0);
+        AddVariableShotDebrisEffectTimed3(world->inner->effects->snow[10], &p,
+                                          0, (i32)(g_unk00ab3708 * 120.0),
+                                          FRAMETIME, &GameCam->render_mtx, 0);
       }
     }
     if (world->inner->effects->snow[0] == -1 &&
@@ -478,10 +426,9 @@ void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b) {
                                           (i32)(g_unk00ab370c * 9.0), FRAMETIME,
                                           0, 0, 0);
       } else {
-        AddVariableShotDebrisEffectTimed3(
-            world->inner->effects->leaf[10], &p, 0,
-            (i32)(g_unk00ab370c * 120.0), FRAMETIME,
-            (numtx_s *)((char *)GameCam + 0xb8), 0);
+        AddVariableShotDebrisEffectTimed3(world->inner->effects->leaf[10], &p,
+                                          0, (i32)(g_unk00ab370c * 120.0),
+                                          FRAMETIME, &GameCam->render_mtx, 0);
       }
     }
     if (world->inner->effects->leaf[0] == -1 &&
@@ -528,12 +475,6 @@ GameObject_s *Transform_TargettedByObj(void *target) {
 
 struct ANIMPACKET_s;
 struct CHARACTERMODEL_s;
-typedef struct {
-  i32 pad;
-} GIZOBSTACLE;
-typedef struct {
-  i32 pad;
-} GAMEANIMSET;
 struct Unk0062bf50;
 struct Unk0062bff0Target;
 struct Unk0062bff0Obj;
@@ -563,38 +504,16 @@ i32 NuAtan2D(f32 dx, f32 dy);
 void Hint_SetComplete(i32 id);
 extern "C" void *memset(void *dst, int c, unsigned int n);
 
-struct Tf590Set {
-  char pad0[0x18];
-  i32 f18;
-};
-struct Tf590Obstacle {
-  char pad0[0x28];
-  nuvec_s v28;
-  Tf590Set *set;
-  char pad38[0x6c - 0x38];
-  f32 f6c;
-  char pad70[0x98 - 0x70];
-  u32 f98;
-};
-struct Tf590Item {
-  char pad0[0x58];
-  nuvec_s v58;
-  char pad64[0xb4 - 0x64];
-  f32 fb4;
-  char padb8[0x122 - 0xb8];
-  u8 f122;
-  char pad123[0x128 - 0x123];
-  f32 f128;
-};
 extern i32 g_unk00960e9c;
 extern i32 g_unk00960ed4;
-void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
-  GameObject_s *obj = (GameObject_s *)obj_;
+void FUN_00500590(WORLDINFO_s *world, GameObject_s *obj_, i32 flag,
+                  f32 radius) {
+  GameObject_s *obj = obj_;
   f32 range;
-  Tf590Item *item;
-  Tf590Obstacle *obstacle;
-  Tf590Obstacle *near_obstacle;
-  Tf590Item *near_item;
+  GIZMOBLOWUP_s *item;
+  GIZOBSTACLE_s *obstacle;
+  GIZOBSTACLE_s *near_obstacle;
+  GIZMOBLOWUP_s *near_item;
   if ((u8)obj->character_context == 0x56) {
     f32 *pt = 0;
     i32 reached = 0;
@@ -608,8 +527,7 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
     }
     i32 done = 0;
     if (pt != 0 && (obj->context_variant_flags & 0x40) == 0) {
-      f32 frame = AnimListFrame((CHARACTERMODEL_s *)obj->p50,
-                                obj->context_animation, 0);
+      f32 frame = AnimListFrame(obj->p50, obj->context_animation, 0);
       if (frame >= 1.0f) {
         if (*pt >= frame) {
           done = 1;
@@ -634,9 +552,7 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
       obj->glow_object = 0;
       if (obj->context_phase == 5) {
         if (GameAnimSet_GetCompletionRatio(
-                (GAMEANIMSET_s *)((GAMEANIMSET *)((Tf590Obstacle *)
-                                                      obj->context_object)
-                                      ->set)) < 0.5f) {
+                ((GIZOBSTACLE_s *)obj->context_object)->parts) < 0.5f) {
           GizObstacle_PlayBackwards((GIZOBSTACLE_s *)obj->context_object);
         } else {
           GizObstacle_PlayForwards((GIZOBSTACLE_s *)obj->context_object);
@@ -644,25 +560,25 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
       }
     }
     if (obj->context_phase == 4) {
-      Tf590Item *g = (Tf590Item *)obj->context_object;
-      obj->glow_radius = g->f128 * g->fb4;
+      GIZMOBLOWUP_s *g = (GIZMOBLOWUP_s *)obj->context_object;
+      obj->glow_radius = g->scale * g->fb4;
       FUN_0062c880(obj, (i32)g, 0x25);
       if (done != 0) {
         obj->context_variant_flags |= 0x40;
         NewRumble(obj->p112c->pad, 0.7f, 0);
         GameCam_Judder(GameCam, 1.25f, 3,
-                       &((Tf590Item *)obj->context_object)->v58);
+                       &((GIZMOBLOWUP_s *)obj->context_object)->mid_position);
         GizmoBlowupBlowup((GIZMOBLOWUP_s *)obj->context_object, 1, 8, 1, 0, 1);
         goto retarget;
       }
     } else if (obj->context_phase == 5) {
-      Tf590Obstacle *o = (Tf590Obstacle *)obj->context_object;
+      GIZOBSTACLE_s *o = (GIZOBSTACLE_s *)obj->context_object;
       obj->glow_radius = o->f6c * o->f6c;
       FUN_0062c880(obj, (i32)o, 0x24);
       if ((u8)obj->character_context != 0xff) {
         GizObstacle_PlayForwards((GIZOBSTACLE_s *)obj->context_object);
       }
-      if (((Tf590Obstacle *)obj->context_object)->set->f18 == 2) {
+      if (((GIZOBSTACLE_s *)obj->context_object)->parts->state == 2) {
         u32 flags = obj->context_variant_flags;
         if ((flags & 0x40) == 0) {
           obj->context_timer = 0.0f;
@@ -677,10 +593,8 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
     }
   retarget:
     range = radius * radius;
-    item = (Tf590Item *)FUN_004ff450((FzObj *)obj, (Tf450World *)world, &range,
-                                     radius);
-    obstacle = (Tf590Obstacle *)Transform_FindFreezeObstacleTarget(
-        (FzObj *)obj, world, &range, radius);
+    item = FUN_004ff450(obj, world, &range, radius);
+    obstacle = Transform_FindFreezeObstacleTarget(obj, world, &range, radius);
     if (obstacle != 0) {
       obj->context_variant_flags &= ~0x40;
       obj->context_timer = 0.0f;
@@ -697,8 +611,8 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
       obj->glow_object = item;
       obj->context_phase = 4;
       obj->glow_kind = 4;
-      obj->glow_position = item->v58;
-      obj->glow_radius = item->f128 * item->fb4;
+      obj->glow_position = item->mid_position;
+      obj->glow_radius = item->scale * item->fb4;
       return;
     }
     obj->context_variant_flags |= 0x40;
@@ -707,7 +621,7 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
     memset(&obj->glow_position, 0, 0x2c);
     NewRumble(obj->p112c->pad, 0.7f, 0);
     GameCam_Judder(GameCam, 1.25f, 3,
-                   &((Tf590Obstacle *)obj->context_object)->v28);
+                   &((GIZOBSTACLE_s *)obj->context_object)->v28);
     return;
   }
   if ((obj->p54->game_character->flags13c & 0x1000000) == 0) {
@@ -719,8 +633,7 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
   if ((u8)obj->ground_flags == 0) {
     return;
   }
-  if (ObjLandReady((GameObject_s *)obj) == 0 &&
-      (u8)obj->character_context != 0xa) {
+  if (ObjLandReady(obj) == 0 && (u8)obj->character_context != 0xa) {
     return;
   }
   if (!((i32 (*)(Unk0062bf50 *, i32))IsUnk0062bf50Clear)((Unk0062bf50 *)obj,
@@ -732,23 +645,21 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
   near_item = 0;
   near_obstacle = 0;
   range = radius * radius;
-  item = (Tf590Item *)FUN_004ff450((FzObj *)obj, (Tf450World *)world, &range,
-                                   radius);
-  obstacle = (Tf590Obstacle *)Transform_FindFreezeObstacleTarget(
-      (FzObj *)obj, world, &range, radius);
+  item = FUN_004ff450(obj, world, &range, radius);
+  obstacle = Transform_FindFreezeObstacleTarget(obj, world, &range, radius);
   if (obstacle == 0) {
     if (item == 0) {
       return;
     }
     FUN_0062c880(obj, (i32)item, 0x25);
     if (obj->glow_object != 0 && obj->glow_kind == 0x25) {
-      near_item = (Tf590Item *)FUN_0062bff0((Unk0062bff0Obj *)obj);
+      near_item = (GIZMOBLOWUP_s *)FUN_0062bff0((Unk0062bff0Obj *)obj);
     }
     if (near_item != item) {
       return;
     }
-    Transform_DrawTarget((near_item->f122 >> 1) & 3, 1, &near_item->v58, 1.0f,
-                         1.0f);
+    Transform_DrawTarget((*(u8 *)&near_item->b122 >> 1) & 3, 1,
+                         &near_item->mid_position, 1.0f, 1.0f);
     if (flag == 0) {
       return;
     }
@@ -768,9 +679,11 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
     if (obj->context_duration <= 0.0f) {
       obj->context_duration = 2.0f;
     }
-    obj->movement_facing_angle = NuAtan2D(
-        ((Tf590Item *)obj->context_object)->v58.x - obj->collision_position.x,
-        ((Tf590Item *)obj->context_object)->v58.z - obj->collision_position.z);
+    obj->movement_facing_angle =
+        NuAtan2D(((GIZMOBLOWUP_s *)obj->context_object)->mid_position.x -
+                     obj->collision_position.x,
+                 ((GIZMOBLOWUP_s *)obj->context_object)->mid_position.z -
+                     obj->collision_position.z);
     if ((u16)obj->character_id == (u16)id_MRFREEZE) {
       Hint_SetComplete(g_unk00960e9c);
       return;
@@ -782,8 +695,8 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
   }
   FUN_0062c880(obj, (i32)obstacle, 0x24);
   if (obj->glow_object != 0 && obj->glow_kind == 0x24) {
-    near_obstacle = (Tf590Obstacle *)FUN_0062c070((Unk0062c070Obj *)obj);
-    obstacle->f98 |= 1;
+    near_obstacle = (GIZOBSTACLE_s *)FUN_0062c070((Unk0062c070Obj *)obj);
+    *(u32 *)((char *)obstacle + 0x98) |= 1;
   }
   if (near_obstacle != obstacle) {
     return;

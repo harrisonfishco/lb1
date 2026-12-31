@@ -1721,22 +1721,14 @@ struct PushBlockHatSlot {
   u8 pad14[0x16 - 0x14];
   u16 flags; // 0x16
 };
-struct PushBlockHatView {
-  u8 pad0[0x47d0];
-  PUSHBLOCK *pushblocks; // 0x47d0
-  i32 pushblock_count;   // 0x47d4
-  u8 pad47d8[0x481c - 0x47d8];
-  PushBlockHatSlot *slots; // 0x481c
-  i32 slot_count;          // 0x4820
-};
 
 void PushBlocks_PostLoad(void *world_ptr, void *) {
-  PushBlockHatView *world = (PushBlockHatView *)world_ptr;
-  if (world->pushblocks != 0 && world->slots != 0) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  if (world->pushblocks != 0 && world->splines != 0) {
     PUSHBLOCK *block = world->pushblocks;
     for (i32 i = 0; i < world->pushblock_count; i++, block++) {
-      PushBlockHatSlot *slot = world->slots;
-      for (i32 j = 0; j < world->slot_count; j++, slot++) {
+      PushBlockHatSlot *slot = (PushBlockHatSlot *)world->splines;
+      for (i32 j = 0; j < world->spline_count; j++, slot++) {
         if (NuSpecialExistsFn(&slot->special) &&
             NuStrICmp(NuSpecialGetName(&block->special),
                       NuSpecialGetName(&slot->special)) == 0) {
@@ -1882,17 +1874,6 @@ struct Unk60c770Level {
   char pad0[0x112];
   u8 max_endpos; // 0x112
 };
-struct Unk60c770World {
-  char pad0[0x104];
-  variptr_u buffer; // 0x104
-  char pad108[0x12c - 0x108];
-  Unk60c770Level *level; // 0x12c
-  char pad130[0x47d0 - 0x130];
-  PUSHBLOCK *blocks;  // 0x47d0
-  i32 block_count;    // 0x47d4
-  nuvec_s *positions; // 0x47d8
-  i32 position_count; // 0x47dc
-};
 extern f32 g_unk009ca98c;
 extern "C" float NuAnimEndFrameOld(void *animation_data);
 extern "C" void PlatOnOff(i32 id, i32 on);
@@ -1903,22 +1884,24 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
 
-void FUN_0060c770(Unk60c770World *opaque, void *progress) {
-  Unk60c770World *world = opaque;
+void FUN_0060c770(WORLDINFO_s *opaque, void *progress) {
+  WORLDINFO_s *world = opaque;
   NUMTX evaluated;
   nuvec_s centre;
   nuvec_s corners[4];
-  world->position_count = 0;
+  world->pushblock_position_count = 0;
   g_unk00aca780 = 0;
   g_unk00aca784 = 0;
-  variptr_u *buffer = &world->buffer;
-  world->positions = (nuvec_s *)buffer->void_ptr;
-  world->buffer.addr =
-      (buffer->addr + world->level->max_endpos * sizeof(nuvec_s) + 3) & ~3u;
-  PUSHBLOCK *block = world->blocks;
-  PushBlocks_ResetUnk00608d30((WORLDINFO_s *)opaque, progress);
+  variptr_u *buffer = &world->buffer_ptr;
+  world->pushblock_positions = (nuvec_s *)buffer->void_ptr;
+  world->buffer_ptr.addr =
+      (buffer->addr +
+       world->current_level->max_pushblock_endpos * sizeof(nuvec_s) + 3) &
+      ~3u;
+  PUSHBLOCK *block = world->pushblocks;
+  PushBlocks_ResetUnk00608d30(opaque, progress);
   i32 part;
-  for (i32 index = 0; index < world->block_count; ++block, ++index) {
+  for (i32 index = 0; index < world->pushblock_count; ++block, ++index) {
     block->anim_count = 0;
     Unk60c770Anim *animation =
         (Unk60c770Anim *)NuSpecialGetInstAnim(&block->special);
@@ -1928,17 +1911,19 @@ void FUN_0060c770(Unk60c770World *opaque, void *progress) {
               ->scene->animations[animation->animation_index]);
       block->anim_count = end_frame;
       block->num_outputs = static_cast<u8>(block->anim_count);
-      i32 required = world->position_count + block->anim_count;
-      if (required > world->level->max_endpos) {
+      i32 required = world->pushblock_position_count + block->anim_count;
+      if (required > world->current_level->max_pushblock_endpos) {
         if (g_unk00aca780 != 0) {
           g_unk00aca784 += block->anim_count;
         } else {
           g_unk00aca780 = 1;
-          g_unk00aca784 += required - world->level->max_endpos;
+          g_unk00aca784 +=
+              required - world->current_level->max_pushblock_endpos;
         }
       }
       if (block->anim_count > 0 && g_unk00aca780 == 0) {
-        block->snap_positions = &world->positions[world->position_count];
+        block->snap_positions =
+            &world->pushblock_positions[world->pushblock_position_count];
         f32 frame = 1.0f;
         for (part = 0; part < (i32)block->anim_count; ++part, frame += 1.0) {
           EvalAnim(&block->special, frame, &evaluated, 0);
@@ -1947,14 +1932,14 @@ void FUN_0060c770(Unk60c770World *opaque, void *progress) {
           block->snap_positions[part].x += evaluated.m30;
           block->snap_positions[part].y += evaluated.m31;
           block->snap_positions[part].z += evaluated.m32;
-          ++world->position_count;
+          ++world->pushblock_position_count;
         }
       }
     }
-    PushBlock_ActivateUnk00608c40((WORLDINFO_s *)opaque, block, index);
+    PushBlock_ActivateUnk00608c40(opaque, block, index);
   }
-  block = world->blocks;
-  for (i32 index = 0; index < world->block_count; ++index, ++block) {
+  block = world->pushblocks;
+  for (i32 index = 0; index < world->pushblock_count; ++index, ++block) {
     for (part = 0; part < (i32)block->num_parts; ++part) {
       nuhspecial_s *special = &block->parts[part];
       Unk60c770Anim *inst = (Unk60c770Anim *)NuSpecialGetInstAnim(special);
@@ -2019,7 +2004,8 @@ void FUN_0060c770(Unk60c770World *opaque, void *progress) {
     }
     block->previous_extra_terrain_info = block->extra_terrain_info.word;
   }
-  for (i32 index = 0; index < world->block_count; ++index) {
-    FUN_0060c6f0(opaque, (Unk60c6f0Obj *)&world->blocks[index], (void *)index);
+  for (i32 index = 0; index < world->pushblock_count; ++index) {
+    FUN_0060c6f0(opaque, (Unk60c6f0Obj *)&world->pushblocks[index],
+                 (void *)index);
   }
 }

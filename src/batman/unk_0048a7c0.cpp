@@ -225,30 +225,29 @@ i32 GizmoSys_BoltHit(GIZMOSYS_s *system, void *world, bolt_s *bolt,
 
 void Move_BEAST(GameObject_s *go);
 
-i32 FUN_0048ae10(char *obstacle, char *object) {
-  i32 flags = *(i32 *)(obstacle + 0x94);
-  if ((flags & 1) &&
-      *(u8 *)(*(char **)(*(char **)(object + 0x54) + 0x24) + 0x22b) != 5) {
+i32 FUN_0048ae10(GIZOBSTACLE_s *obstacle, GameObject_s *object) {
+  i32 flags = *(i32 *)((char *)obstacle + 0x94);
+  if ((flags & 1) && object->p54->game_character->hover_fall_mode != 5) {
     return 1;
   }
-  if ((flags & 2) && *(void (**)(void *))(*(char **)(object + 0x54) + 0x18) !=
+  if ((flags & 2) && (void (*)(void *))object->p54->move_fn !=
                          ((void (*)(void *))Move_BEAST)) {
     return 1;
   }
   return 0;
 }
 
-void Unk_0048ae60(char *obstacle, i32 on) {
+void Unk_0048ae60(GIZOBSTACLE_s *obstacle, i32 on) {
   if (on == 1) {
-    if (*(u8 *)(obstacle + 0x94) & 1) {
-      *(u32 *)(obstacle + 0x90) |= 0x800;
+    if (*(u8 *)((char *)obstacle + 0x94) & 1) {
+      *(u32 *)((char *)obstacle + 0x90) |= 0x800;
     } else {
-      *(u32 *)(obstacle + 0x90) &= ~0x800u;
+      *(u32 *)((char *)obstacle + 0x90) &= ~0x800u;
     }
   }
 }
 
-void Unk0048af80(void *unused, char *obj);
+void Unk0048af80(void *unused, GIZOBSTACLE_s *obj);
 
 struct GIZOBSTACLE_s;
 extern i32 (*g_unk00ab06d8)(struct GIZOBSTACLE_s *, char *, i32);
@@ -277,42 +276,44 @@ extern i32 g_unk009ca854;
 struct GameObject_s;
 extern GameObject_s *g_unk009cf40c;
 
-static i32 Unk_0048aea0(char *obstacle, char *object, u8 *state) {
-  u32 flags = *(u32 *)(obstacle + 0x94);
+static i32 Unk_0048aea0(GIZOBSTACLE_s *obstacle, GameObject_s *object,
+                        u8 *state) {
+  u32 flags = *(u32 *)((char *)obstacle + 0x94);
   if (flags & 0x20) {
     if (state != 0 && !(*state & 0x20))
       return 1;
     return 0;
   }
   if (flags & 0x40)
-    return *(u16 *)(object + 0x15b0) != id_BATWING;
+    return (u16)object->character_id != id_BATWING;
   if (flags & 0x80) {
-    u16 id = *(u16 *)(object + 0x15b0);
+    u16 id = (u16)object->character_id;
     if (id != id_SCARECROWPLANE && id != id_RIDDLERJET)
       return 1;
     return 0;
   }
   if (*(i32 *)&WORLD->current_level == g_unk009ca854 &&
-      (i32)obstacle == ((i32 *)&g_fa0[0])[0] && g_unk009cf40c == 0)
+      (i32)(char *)obstacle == ((i32 *)&g_fa0[0])[0] && g_unk009cf40c == 0)
     return 0;
   if (flags & 0x100)
-    return *(u16 *)(object + 0x15b0) != id_PENGUIN_UBOAT;
+    return (u16)object->character_id != id_PENGUIN_UBOAT;
   return 0;
 }
 
-void Unk0048af80(void *unused, char *obj) {
-  if ((*(u8 *)(obj + 0x94) & 2) && (*(u8 *)(obj + 0xc8) & 1) &&
-      *(i32 *)(*(char **)(obj + 0x34) + 0x18) != 2 &&
-      !(*(u8 *)(obj + 0x98) & 1)) {
-    Transform_DrawTarget(g_unk009ce749, 0, (nuvec_s *)(obj + 0x28),
-                         (f32)(*(f32 *)(obj + 0x6c) * (f64)1.4f), 0.4f);
+void Unk0048af80(void *unused, GIZOBSTACLE_s *obj) {
+  if ((*(u8 *)((char *)obj + 0x94) & 2) && (*(u8 *)((char *)obj + 0xc8) & 1) &&
+      *(i32 *)(*(char **)((char *)obj + 0x34) + 0x18) != 2 &&
+      !(*(u8 *)((char *)obj + 0x98) & 1)) {
+    Transform_DrawTarget(g_unk009ce749, 0, (nuvec_s *)((char *)obj + 0x28),
+                         (f32)(*(f32 *)((char *)obj + 0x6c) * (f64)1.4f), 0.4f);
   }
-  if ((*(u8 *)(obj + 0x94) & 0x10) && (*(u8 *)(obj + 0xc8) & 1) &&
-      *(i32 *)(*(char **)(obj + 0x34) + 0x18) != 2) {
+  if ((*(u8 *)((char *)obj + 0x94) & 0x10) &&
+      (*(u8 *)((char *)obj + 0xc8) & 1) &&
+      *(i32 *)(*(char **)((char *)obj + 0x34) + 0x18) != 2) {
     u32 pos[3];
-    pos[0] = *(u32 *)(obj + 0x28);
-    pos[1] = *(u32 *)(obj + 0x2c);
-    pos[2] = *(u32 *)(obj + 0x30);
+    pos[0] = *(u32 *)((char *)obj + 0x28);
+    pos[1] = *(u32 *)((char *)obj + 0x2c);
+    pos[2] = *(u32 *)((char *)obj + 0x30);
     f64 scale = WORLD->area != 0 ? *(f32 *)((char *)WORLD->area + 0xb8)
                                  : AreaPickupScale;
     GAMEMESSAGE_s *m =
@@ -327,7 +328,7 @@ void Unk0048af80(void *unused, char *obj) {
                       ((g_unk00a96078 * (f64)0.2f + (f64)0.8f) * 128.0));
     }
   }
-  *(u32 *)(obj + 0x98) = 0;
+  *(u32 *)((char *)obj + 0x98) = 0;
 }
 
 void InitObstacleCallbacks(void) {

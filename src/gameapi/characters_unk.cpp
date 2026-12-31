@@ -310,25 +310,16 @@ typedef struct CUTSCENESYS_s {
   u32 *character_flags; // 0x08, bit per character
 } CUTSCENESYS;
 
-typedef struct CSWORLD_s {
-  u8 pad0[0x104];
-  VARIPTR giz_buffer;     // 0x104
-  VARIPTR giz_buffer_end; // 0x108
-  u8 pad10c[0x29c4 - 0x10c];
-  CHARSCENE *character_scenes; // 0x29c4
-  u8 pad29c8[0x2af0 - 0x29c8];
-  CUTSCENESYS *cutscene_sys; // 0x2af0
-} CSWORLD;
-
 // Batman's form of saga legoapi/characters/core/characters.cpp
-void CharScenes_LevelLoad(CSWORLD *world) {
+void CharScenes_LevelLoad(WORLDINFO_s *world) {
   for (i32 i = 0; i < CHARCOUNT; i++) {
     world->character_scenes[i].scene = NULL;
     if ((CharScene_Area == NULL || CharScene_Area[i].scene == NULL) &&
         (GCDataList[i].flags144 & 0x400) && world->cutscene_sys != NULL &&
-        (world->cutscene_sys->character_flags[i / 32] & (1 << (i & 31))))
-      CharScene_Load(i, &world->character_scenes[i], &world->giz_buffer,
-                     world->giz_buffer_end);
+        ((*(u32 **)((char *)world->cutscene_sys + 0x8))[i / 32] &
+         (1 << (i & 31))))
+      CharScene_Load(i, &world->character_scenes[i], &world->buffer_ptr,
+                     world->buffer_end);
   }
 }
 
@@ -355,7 +346,7 @@ void CharScenes_AreaLoad(struct APICHARACTERMODELLIST_s *list, VARIPTR *buf,
 
 // from saga legoapi/characters/core/characters.cpp
 NUHSPECIAL *CharScene_FindHSpecial(struct WORLDINFO_s *world_, i32 id) {
-  CSWORLD *world = (CSWORLD *)world_;
+  WORLDINFO_s *world = world_;
   NUHSPECIAL *special;
   if (CharScene_Area != NULL && CharScene_Area[id].scene != NULL) {
     special = &CharScene_Area[id].special;
@@ -371,9 +362,9 @@ NUHSPECIAL *CharScene_FindHSpecial(struct WORLDINFO_s *world_, i32 id) {
 }
 
 // from saga legoapi/characters/core/characters.cpp
-void CharScene_Draw(CSWORLD *world, i32 id, struct numtx_s *mtx,
+void CharScene_Draw(WORLDINFO_s *world, i32 id, struct numtx_s *mtx,
                     struct numtx_s *reflection_mtx) {
-  NUHSPECIAL *special = CharScene_FindHSpecial((struct WORLDINFO_s *)world, id);
+  NUHSPECIAL *special = CharScene_FindHSpecial(world, id);
   if (special != NULL) {
     if (mtx != NULL)
       NuSpecialDrawAt(special, mtx);
@@ -382,7 +373,7 @@ void CharScene_Draw(CSWORLD *world, i32 id, struct numtx_s *mtx,
   }
 }
 
-void CharScenes_LevelDump(CSWORLD *world) {
+void CharScenes_LevelDump(WORLDINFO_s *world) {
   if (world->character_scenes != NULL) {
     for (i32 i = 0; i < CHARCOUNT; i++) {
       if (world->character_scenes[i].scene != NULL)

@@ -12,6 +12,7 @@
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
+#include "addpart_unk.h"
 #include "area_unk.h"
 #include "collection_unk.h"
 #include "edata_unk.h"
@@ -1151,14 +1152,6 @@ int FUN_0064e810(int unused, f32 *p) {
 }
 
 struct nuhspecial_s;
-struct StatusWorldMiniKit64 {
-  char pad0[0x297c];
-  void *scene;
-  StatusPiece64 *pieces;
-  u8 piece_count;
-  char pad2985[0x2b04 - 0x2985];
-  LEVEL_OBJECT_RUNTIME_s *objects;
-};
 struct StatusWorld64;
 extern WORLDINFO_s *WORLD;
 extern NUVEC v000;
@@ -1169,8 +1162,7 @@ i32 DrawPanel3DObjectMtxNoAlpha(nuhspecial_s *special, numtx_s *matrix);
 
 void FUN_0064e8a0(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale,
                   i32 max_pieces, STATUSPACKET_s *packet, f32 phase) {
-  if (((StatusWorldMiniKit64 *)WORLD)->scene == 0 ||
-      ((StatusWorldMiniKit64 *)WORLD)->pieces == 0) {
+  if (WORLD->minikit.gscn == 0 || WORLD->minikit.pieces == 0) {
     return;
   }
   NUVEC offset = v000;
@@ -1178,7 +1170,7 @@ void FUN_0064e8a0(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale,
   done.x = done.y = done.z = scale;
   NUVEC growing;
   growing.x = growing.y = growing.z = collected_scale;
-  switch (((StatusWorldMiniKit64 *)WORLD)->pieces[g_unk00ad1274].direction) {
+  switch ((i8)WORLD->minikit.pieces[g_unk00ad1274].direction) {
   case 0:
     offset.x += NuSinApprox((i32)(phase * 32768.0)) * g_unk00966b74;
     break;
@@ -1199,16 +1191,17 @@ void FUN_0064e8a0(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale,
     break;
   }
   for (i32 index = 0; index < packet->minikit_max; index++) {
-    if (index >= ((StatusWorldMiniKit64 *)WORLD)->piece_count ||
-        index >= max_pieces) {
+    if (index >= WORLD->minikit.piece_count || index >= max_pieces) {
       break;
     }
-    StatusMtx64 matrix = ((StatusWorldMiniKit64 *)WORLD)->pieces[index].matrix;
+    StatusMtx64 matrix =
+        (*(StatusMtx64 *)&WORLD->minikit.pieces[index].matrix.m00);
     if (index >= g_unk00ad1274) {
       NuMtxScale((numtx_s *)&matrix, &growing);
       f32 reveal = index == g_unk00ad1274 ? g_unk00ad1280 : 1.0f;
       reveal = NuCosApprox((i32)(reveal * 16384.0 + 49152.0));
-      StatusPiece64 *piece = &((StatusWorldMiniKit64 *)WORLD)->pieces[index];
+      StatusPiece64 *piece =
+          &*(StatusPiece64 *)&WORLD->minikit.pieces[index].special.scene;
       switch (piece->direction) {
       case 0:
         matrix.m[3][0] -= (piece->direction_index * 0.025f + 0.25) * reveal;
@@ -1227,9 +1220,7 @@ void FUN_0064e8a0(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale,
         break;
       case 5:
         matrix.m[3][2] -=
-            (((StatusWorldMiniKit64 *)WORLD)->pieces[index].direction_index *
-                 0.025f +
-             0.25) *
+            (WORLD->minikit.pieces[index].direction_index * 0.025f + 0.25) *
             reveal;
         break;
       }
@@ -1261,13 +1252,12 @@ void FUN_0064e8a0(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale,
     if (index < 10) {
       g_unk00ad15b0[index].matrix = matrix;
       g_unk00ad15b0[index].piece =
-          &((StatusWorldMiniKit64 *)WORLD)->pieces[index];
+          &*(StatusPiece64 *)&WORLD->minikit.pieces[index].special.scene;
       g_unk00ad15b0[index].active = 1;
     }
     if (WORLD->lev_objs[g_unk00967730].active != 0) {
-      DrawPanel3DObjectMtxNoAlpha(
-          (nuhspecial_s *)&((StatusWorldMiniKit64 *)WORLD)->pieces[index],
-          (numtx_s *)&matrix);
+      DrawPanel3DObjectMtxNoAlpha(&WORLD->minikit.pieces[index].special,
+                                  (numtx_s *)&matrix);
     }
   }
 }
@@ -1280,22 +1270,6 @@ i32 EpisodeObjMatchesFirst(struct EpisodeCheckObj *obj);
 struct COLLECTID;
 i32 InCollectList_Index(i32 id, COLLECTID *list, i32 count);
 void AddToCompletionPoints(u32 points);
-struct StatusPart64 {
-  void *matrix;    // 0x00
-  u32 pad4;        // 0x04
-  NUVEC *velocity; // 0x08
-  u32 padc[4];     // 0x0c
-  f32 gravity;     // 0x1c
-  u32 pad20;       // 0x20
-  void *special;   // 0x24
-  u32 pad28;       // 0x28
-  u32 flags;       // 0x2c
-  u32 pad30[(0x9c - 0x30) / 4];
-  f32 time_step; // 0x9c
-  u32 pada0;
-  void *lighting; // 0xa4
-  u32 pada8[(0xd8 - 0xa8) / 4];
-};
 struct StatusMiniKitRow64 {
   i16 icon;
   u16 score;
@@ -1305,8 +1279,6 @@ extern nuvec_s PanelLightingColours[3];
 extern NUVEC g_unk0096580c[3];
 extern nuvec_s PanelLightingAmbient;
 extern f32 STATSPOSY;
-struct AddPartParams;
-extern AddPartParams Default_ADDPART;
 extern ADDGAMEMSG AddGameMsg_Default;
 struct Unk0093e348;
 extern Unk0093e348 g_unk0093e348[];
@@ -1319,8 +1291,6 @@ struct StatusWorld64;
 extern WORLDINFO_s *WORLD;
 i32 qrand(void);
 struct PART_s;
-struct AddPartParams;
-PART_s *AddPart(AddPartParams *part);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 void FUN_0063e140(f32 intensity);
@@ -1354,15 +1324,15 @@ void FUN_0064ef10(i32 count, i32 id) {
       velocity.x = velocity.z = 0.0f;
       velocity.y = (f32)qrand() * (1.0f / 65535.0f) * 0.25f + 0.25f;
       NuVecRotateZ(&velocity, &velocity, qrand());
-      StatusPart64 part = (*(StatusPart64 *)&Default_ADDPART);
-      part.matrix = &g_unk00ad15b0[i];
+      AddPartParams part = Default_ADDPART;
+      part.matrix = (numtx_s *)&g_unk00ad15b0[i];
       part.velocity = &velocity;
-      part.lighting = &g_unk00ad12c0;
-      part.special = g_unk00ad15b0[i].piece;
+      part.lighting_data = (AddPartLightData *)&g_unk00ad12c0;
+      part.special = (nuhspecial_s *)g_unk00ad15b0[i].piece;
       part.flags = 0x480;
       part.gravity = 0.0f;
       part.time_step = FRAMETIME;
-      AddPart((AddPartParams *)&part);
+      AddPart(&part);
     }
     if (id != -1) {
       icon = qrand() / 0x4000 +
@@ -1477,7 +1447,7 @@ void FUN_00499f20(i32 unused, i32 *a, i32 *b);
 void Hint_SetHintFromId(i32 hint_id, i32 force, i32 allow_completed);
 void Hint_Draw(i32 viewport);
 i32 Text_SelectFont(WORLDINFO_s *t);
-void TextResetState_0059ef00(TextResetView *view);
+void TextResetState_0059ef00(WORLDINFO_s *view);
 struct StatusWorld64;
 extern WORLDINFO_s *WORLD;
 
@@ -1583,7 +1553,7 @@ void FUN_0064f500(STATUSPACKET_s *packet, i32 selected, f32 alpha) {
                   (i32)(shade * alpha));
       y = y + step;
     }
-    TextResetState_0059ef00((TextResetView *)WORLD);
+    TextResetState_0059ef00(WORLD);
   } else {
     for (i32 row = 0; row < count; ++row) {
       i32 red;
@@ -1982,10 +1952,6 @@ struct StatusMiniKitSet64 {
   u8 piece_count;
   char pad9[0x18 - 9];
 };
-struct StatusWorldMiniKitSets64 {
-  char pad0[0x2994];
-  StatusMiniKitSet64 minikit[1];
-};
 float NuFmod(float a, float b);
 
 void FUN_00650720(AREADATA_s *o) {
@@ -1999,8 +1965,8 @@ void FUN_00650720(AREADATA_s *o) {
 
 void FUN_00650790(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale,
                   i32 max_pieces, STATUSPACKET_s *packet, f32 phase, i32 area) {
-  if (((StatusWorldMiniKitSets64 *)WORLD)->minikit[area].scene == 0 ||
-      ((StatusWorldMiniKitSets64 *)WORLD)->minikit[area].pieces == 0) {
+  if (WORLD->status_minikits[area].gscn == 0 ||
+      WORLD->status_minikits[area].pieces == 0) {
     return;
   }
   NUVEC offset = v000;
@@ -2008,10 +1974,7 @@ void FUN_00650790(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale,
   done.x = done.y = done.z = scale;
   NUVEC growing;
   growing.x = growing.y = growing.z = collected_scale;
-  switch (((StatusWorldMiniKitSets64 *)WORLD)
-              ->minikit[area]
-              .pieces[g_unk00ad15ac]
-              .direction) {
+  switch ((i8)WORLD->status_minikits[area].pieces[g_unk00ad15ac].direction) {
   case 0:
     offset.x += NuSinApprox((i32)(phase * 32768.0)) * g_unk00966b74;
     break;
@@ -2032,74 +1995,59 @@ void FUN_00650790(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale,
     break;
   }
   for (i32 index = 0; index < packet->fc4; index++) {
-    if (index >=
-            ((StatusWorldMiniKitSets64 *)WORLD)->minikit[area].piece_count ||
+    if (index >= WORLD->status_minikits[area].piece_count ||
         index >= max_pieces) {
       break;
     }
-    StatusMtx64 matrix =
-        ((StatusWorldMiniKitSets64 *)WORLD)->minikit[area].pieces[index].matrix;
+    StatusMtx64 matrix = (*(StatusMtx64 *)&WORLD->status_minikits[area]
+                               .pieces[index]
+                               .matrix.m00);
     if (index >= packet->minikit_current) {
       NuMtxScale((numtx_s *)&matrix, &growing);
       f32 reveal = index == packet->minikit_current ? g_unk00ad1280 : 1.0f;
       reveal = NuCosApprox((i32)(reveal * 16384.0 + 49152.0));
-      switch (((StatusWorldMiniKitSets64 *)WORLD)
-                  ->minikit[area]
-                  .pieces[index]
-                  .direction) {
+      switch ((i8)WORLD->status_minikits[area].pieces[index].direction) {
       case 0:
-        matrix.m[3][0] -= (((StatusWorldMiniKitSets64 *)WORLD)
-                                   ->minikit[area]
-                                   .pieces[index]
-                                   .direction_index *
-                               0.025f +
-                           0.25) *
-                          reveal;
+        matrix.m[3][0] -=
+            (WORLD->status_minikits[area].pieces[index].direction_index *
+                 0.025f +
+             0.25) *
+            reveal;
         break;
       case 1:
-        matrix.m[3][0] += (((StatusWorldMiniKitSets64 *)WORLD)
-                                   ->minikit[area]
-                                   .pieces[index]
-                                   .direction_index *
-                               0.025f +
-                           0.25) *
-                          reveal;
+        matrix.m[3][0] +=
+            (WORLD->status_minikits[area].pieces[index].direction_index *
+                 0.025f +
+             0.25) *
+            reveal;
         break;
       case 2:
-        matrix.m[3][1] -= (((StatusWorldMiniKitSets64 *)WORLD)
-                                   ->minikit[area]
-                                   .pieces[index]
-                                   .direction_index *
-                               0.025f +
-                           0.25) *
-                          reveal;
+        matrix.m[3][1] -=
+            (WORLD->status_minikits[area].pieces[index].direction_index *
+                 0.025f +
+             0.25) *
+            reveal;
         break;
       case 3:
-        matrix.m[3][1] += (((StatusWorldMiniKitSets64 *)WORLD)
-                                   ->minikit[area]
-                                   .pieces[index]
-                                   .direction_index *
-                               0.025f +
-                           0.25) *
-                          reveal;
+        matrix.m[3][1] +=
+            (WORLD->status_minikits[area].pieces[index].direction_index *
+                 0.025f +
+             0.25) *
+            reveal;
         break;
       case 4:
-        matrix.m[3][2] += (((StatusWorldMiniKitSets64 *)WORLD)
-                                   ->minikit[area]
-                                   .pieces[index]
-                                   .direction_index *
-                               0.025f +
-                           0.25) *
-                          reveal;
+        matrix.m[3][2] +=
+            (WORLD->status_minikits[area].pieces[index].direction_index *
+                 0.025f +
+             0.25) *
+            reveal;
         break;
       case 5:
-        matrix.m[3][2] -= (((StatusWorldMiniKitSets64 *)WORLD)
-                                   ->minikit[area]
-                                   .pieces[index]
-                                   .direction_index *
-                               0.025f +
-                           0.25) *
-                          reveal;
+        matrix.m[3][2] -=
+            (WORLD->status_minikits[area].pieces[index].direction_index *
+                 0.025f +
+             0.25) *
+            reveal;
         break;
       }
     } else {
@@ -2124,19 +2072,21 @@ void FUN_00650790(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale,
                                 65536.0)) *
                   2730.0 -
               5461.0));
-    StatusWorldMiniKitSets64 *world = (StatusWorldMiniKitSets64 *)WORLD;
+    WORLDINFO_s *world = WORLD;
     matrix.m[3][0] += PANEL3DMULX * x;
     matrix.m[3][1] += PANEL3DMULY * y;
     matrix.m[3][2] += z;
     if (index < 10) {
       g_unk00ad15b0[index].matrix = matrix;
-      g_unk00ad15b0[index].piece = &world->minikit[area].pieces[index];
+      g_unk00ad15b0[index].piece =
+          &*(StatusPiece64 *)&world->status_minikits[area]
+                .pieces[index]
+                .special.scene;
       g_unk00ad15b0[index].active = 1;
     }
-    if ((*(LEVEL_OBJECT_RUNTIME_s **)((char *)world + 0x2b04))[g_unk00967730]
-            .active != 0) {
+    if (world->lev_objs[g_unk00967730].active != 0) {
       DrawPanel3DObjectMtxNoAlpha(
-          (nuhspecial_s *)&world->minikit[area].pieces[index],
+          &world->status_minikits[area].pieces[index].special,
           (numtx_s *)&matrix);
     }
   }

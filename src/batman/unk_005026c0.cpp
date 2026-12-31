@@ -1,6 +1,7 @@
 // batman/unk_005026c0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/addpart_unk.h"
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/bolt_unk.h"
 #include "../gameapi/emptystring_unk.h"
@@ -754,26 +755,18 @@ extern CutStopInfo_unk *g_unk00acb71c;
 extern char g_credits_flags[0x80];
 void PartImpact_ThermalDetonator(PART_s *part);
 void PartKill_ThermalDetonator(PART_s *obj_, i32 arg);
-struct AddPartParams;
-extern AddPartParams Default_ADDPART;
 extern f32 FRAMETIME;
 
 extern void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
 struct PART_s;
-struct AddPartParams;
-PART_s *AddPart(AddPartParams *part);
 i32 ObjHitObj_Flags(GameObject_s *obj);
 i32 GameAudio_GetPlrSfxBits(void *object_ptr);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 arg);
-void PartCollide_2D(PART_s *part);
-void PartCollide_3D(PART_s *part);
-void PartImpact_Brick(PART_s *part);
 
 extern WORLDINFO_s *WORLD;
 static void FUN_00509620(PART_s *part);
-extern i32 PartDraw_Flickerer(PART_s *part);
 
 void PartKill_ThermalDetonator(PART_s *obj, i32 arg);
 void PlayerTakeHit(GameObject_s *obj, GameObject_s *att);
@@ -873,7 +866,6 @@ extern u16 id_CLOWNWALKER;
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 extern nuvec_s v000;
 static void FUN_00508a10(PART_s *part);
-void PartStop_Flickerer(PART_s *part);
 void MakeThrowVector(nuvec_s *out_, nuvec_s *from, nuvec_s *q_, nuvec_s *vel,
                      f32 spd, f32 grav);
 AILOCATORSET_s *AIPathFindLocatorSet(AISYS_s *system, char *name);
@@ -881,7 +873,7 @@ GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 
 void PartImpact_Seed(Unk504740Part *part);
 void PartImpact_BlackSeed(Unk504740Part *part);
-void PartKill_BlackSeed(void *part, i32 a2);
+void PartKill_BlackSeed(PART_s *part, i32 a2);
 extern f32 g_unk009454f8;
 float NuRandFloat(void);
 
@@ -1053,8 +1045,8 @@ void PartImpact_Seed(Unk504740Part *part) {
   }
 }
 
-void PartKill_BlackSeed(void *part, i32 a2) {
-  PlaySfx("Inflate_Short", (nuvec_s *)((char *)part + 0x30));
+void PartKill_BlackSeed(PART_s *part, i32 a2) {
+  PlaySfx("Inflate_Short", &part->position);
   if (g_unk009ca264[0]->value == 0.0f) {
     if ((*(Unk00503f10View **)&g_unk009ca264[1])->value < 2.0f) {
       i32 i;
@@ -1149,7 +1141,7 @@ void PartImpact_BlackSeed(Unk504740Part *part) {
 }
 
 void BotanicGardens_D_FireSeed(GameObject_s *obj, i32 type) {
-  Unk50b530Part part = (*(Unk50b530Part *)&Default_ADDPART);
+  AddPartParams part = Default_ADDPART;
   nuhspecial_s special;
   numtx_s mtx;
   nuvec_s vec;
@@ -1159,7 +1151,7 @@ void BotanicGardens_D_FireSeed(GameObject_s *obj, i32 type) {
   if (type == 0) {
     NuSpecialFind(WorldInfo_CurrentlyActive()->current_gscn, &special, "SEED",
                   0);
-    part.impact_fn = ((void (*)(PART_s *))PartImpact_Seed);
+    part.impact_fn = (PART_ACTION)PartImpact_Seed;
     NuMtxSetIdentity(&mtx);
     NuMtxSetTranslation(&mtx, (nuvec_s *)&obj->locator_matrices[1].m30);
     mtx.m31 = mtx.m31 + (f64)0.12f;
@@ -1170,8 +1162,8 @@ void BotanicGardens_D_FireSeed(GameObject_s *obj, i32 type) {
   } else {
     NuSpecialFind(WorldInfo_CurrentlyActive()->current_gscn, &special,
                   "BOMB_SEED", 0);
-    part.impact_fn = ((void (*)(PART_s *))PartImpact_BlackSeed);
-    part.kill_fn = ((void (*)(PART_s *))PartKill_BlackSeed);
+    part.impact_fn = (PART_ACTION)PartImpact_BlackSeed;
+    part.kill_fn = PartKill_BlackSeed;
     NuMtxSetIdentity(&mtx);
     NuMtxSetTranslation(&mtx, (nuvec_s *)&obj->locator_matrices[1].m30);
     mtx.m31 = mtx.m31 + (f64)0.12f;
@@ -1197,14 +1189,14 @@ void BotanicGardens_D_FireSeed(GameObject_s *obj, i32 type) {
   part.velocity = &vec;
   part.special = &special;
   part.time_step = FRAMETIME;
-  part.padc[0] = (u32)obj;
-  part.padc[1] = 0;
-  part.flicker = 1;
+  part.owner = (GameObject_s *)obj;
+  part.recipient = 0;
+  part.flicker_flags = 1;
   part.fade_time = 6.0f;
-  part.pad50 = 0;
+  part.stop_fn = 0;
   part.flags = 0x8800393;
-  part.collide = PartCollide_3D;
-  AddPart((AddPartParams *)&part);
+  part.collision_fn = PartCollide_3D;
+  AddPart(&part);
 }
 
 extern i32 blowup_gizmotype_id;

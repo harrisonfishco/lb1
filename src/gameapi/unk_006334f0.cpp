@@ -975,12 +975,6 @@ struct PlatSys3c {
   PlatEnt3c *items;
   i32 count;
 };
-struct PlatWorld {
-  char pad0[0x2b0c];
-  void *gizmo_sys;
-  char pad2b10[0x51c8 - 0x2b10];
-  PlatSys3c *sys;
-};
 struct GIZMO_s;
 GIZMO_s *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
 extern i32 pickup_gizmotype_id;
@@ -1008,14 +1002,6 @@ struct MiniKit {
 struct MiniKitSys {
   MiniKit *items;
   i32 count;
-};
-struct MiniKitWorld {
-  char pad0[0x104];
-  u32 buf;
-  char pad108[0x140 - 0x108];
-  void *current_gscn;
-  char pad144[0x51c8 - 0x144];
-  MiniKitSys *minikits;
 };
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
@@ -1528,11 +1514,11 @@ i32 CanDrawCoins(u32 arg) {
   return 1;
 }
 
-void SpecialMiniKits_Configure(MiniKitWorld *world, char *config) {
+void SpecialMiniKits_Configure(WORLDINFO_s *world, char *config) {
   MiniKit *cursor;
   MiniKitSys temporary;
   NUFPAR *parser;
-  world->minikits = NULL;
+  world->minikit_piece_sys = NULL;
   if (world->current_gscn == NULL) {
     return;
   }
@@ -1540,9 +1526,9 @@ void SpecialMiniKits_Configure(MiniKitWorld *world, char *config) {
   if (parser == NULL) {
     return;
   }
-  world->buf = (world->buf + 3U) & ~3U;
+  world->buffer_ptr.addr = (world->buffer_ptr.addr + 3U) & ~3U;
   memset(&temporary, 0, sizeof(temporary));
-  temporary.items = (MiniKit *)world->buf;
+  temporary.items = (MiniKit *)world->buffer_ptr.addr;
   cursor = temporary.items;
   while (NuFParGetLine(parser) != 0 && NuFParGetWord(parser) != 0) {
     if (NuStrICmp(parser->word_buf, "specialminikit") != 0) {
@@ -1558,7 +1544,7 @@ void SpecialMiniKits_Configure(MiniKitWorld *world, char *config) {
         }
       } else if (NuStrICmp(parser->word_buf, "at_object") == 0) {
         if (NuFParGetWord(parser) != 0) {
-          NuSpecialFind((nugscn_s *)world->current_gscn, (nuhspecial_s *)cursor,
+          NuSpecialFind(world->current_gscn, (nuhspecial_s *)cursor,
                         parser->word_buf, 1);
           cursor->flags &= ~0x20;
         }
@@ -1601,26 +1587,26 @@ void SpecialMiniKits_Configure(MiniKitWorld *world, char *config) {
   if (temporary.count <= 0) {
     return;
   }
-  world->buf = (u32)cursor;
-  world->minikits = (MiniKitSys *)world->buf;
-  *world->minikits = temporary;
-  world->buf = (world->buf + sizeof(MiniKitSys) + 3U) & ~3U;
+  world->buffer_ptr.addr = (u32)cursor;
+  world->minikit_piece_sys = (MiniKitSys *)world->buffer_ptr.addr;
+  (*world->minikit_piece_sys) = temporary;
+  world->buffer_ptr.addr =
+      (world->buffer_ptr.addr + sizeof(MiniKitSys) + 3U) & ~3U;
 }
 
-void FUN_00636520(PlatWorld *world) {
-  if (world->sys != NULL && (u8)GizmoPickupSys->type_b != 0xff) {
-    PlatEnt3c *e = world->sys->items;
-    for (i32 i = 0; i < world->sys->count; i++, e++) {
-      e->g34 = GizmoFindByName((GIZMOSYS_s *)world->gizmo_sys,
-                               pickup_gizmotype_id, e->name);
+void FUN_00636520(WORLDINFO_s *world) {
+  if (world->minikit_piece_sys != NULL && (u8)GizmoPickupSys->type_b != 0xff) {
+    PlatEnt3c *e = (PlatEnt3c *)world->minikit_piece_sys->items;
+    for (i32 i = 0; i < world->minikit_piece_sys->count; i++, e++) {
+      e->g34 = GizmoFindByName(world->gizmo_sys, pickup_gizmotype_id, e->name);
       if (e->f38 & 0x20) {
-        e->g30 = GizmoFindByName((GIZMOSYS_s *)world->gizmo_sys, -1, e->name2);
+        e->g30 = GizmoFindByName(world->gizmo_sys, -1, e->name2);
       }
     }
   }
 }
 
-void SpecialMiniKits_Draw(MiniKitWorld *world) {
+void SpecialMiniKits_Draw(WORLDINFO_s *world) {
   MiniKit *item;
   nuvec_s scale;
   nuvec_s *position;
@@ -1628,25 +1614,26 @@ void SpecialMiniKits_Draw(MiniKitWorld *world) {
   scale.x = AreaPickupScale;
   scale.y = AreaPickupScale;
   scale.z = AreaPickupScale;
-  if (world->minikits == NULL || GizmoPickupSys->type_b == -1 ||
+  if (world->minikit_piece_sys == NULL || GizmoPickupSys->type_b == -1 ||
       ((u8 *)&GizmoPickupSys->types[GizmoPickupSys->type_b])[0xf] != 0) {
     return;
   }
   u16 spin =
       (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
   u16 tilt = (u16)(i32)((f64)NuSinApprox(spin * 2) * 1820.0);
-  item = world->minikits->items;
-  for (i32 index = 0; index < world->minikits->count; ++index, ++item) {
+  item = world->minikit_piece_sys->items;
+  for (i32 index = 0; index < world->minikit_piece_sys->count;
+       ++index, ++item) {
     if ((item->flags & 0x20) != 0) {
       if (item->at_gizmo == NULL) {
         continue;
       }
-      if (GizmoGetVisibility(*(GIZMOSYS_s **)((u8 *)world + 0x2b0c),
-                             (GIZMO_s *)item->at_gizmo) == 0) {
+      if (GizmoGetVisibility(world->gizmo_sys, (GIZMO_s *)item->at_gizmo) ==
+          0) {
         continue;
       }
-      position = (nuvec_s *)GizmoGetPos(*(GIZMOSYS_s **)((u8 *)world + 0x2b0c),
-                                        (GIZMO_s *)item->at_gizmo);
+      position =
+          (nuvec_s *)GizmoGetPos(world->gizmo_sys, (GIZMO_s *)item->at_gizmo);
       if (position == NULL) {
         continue;
       }
@@ -1693,8 +1680,7 @@ void SpecialMiniKits_Draw(MiniKitWorld *world) {
       NuMtxRotateX(&matrix, tilt);
       NuMtxTranslate(&matrix, position);
     }
-    NuSpecialDrawAt((nuhspecial_s *)(*(u8 **)((u8 *)world + 0x2b04) +
-                                     *(i16 *)((u8 *)type + 0x10) * 0x10),
+    NuSpecialDrawAt(&world->lev_objs[*(i16 *)((u8 *)type + 0x10)].special,
                     &matrix);
   }
 }

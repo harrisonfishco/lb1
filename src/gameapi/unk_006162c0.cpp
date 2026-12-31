@@ -90,7 +90,7 @@ typedef union MINICAM { // size 0x540
 
   MINICAM_COMMAND duplicate_search[33];
 } MINICAM;
-struct Unk41a080Spline;
+struct nugspline_s;
 struct DoorCamState {
   i16 w0;
   i16 w2;
@@ -102,7 +102,7 @@ f32 g_unk00acb108 = 0.0f;
 u16 ObstacleCamRotZ = 0;
 u8 g_unk00acb10e = 0;
 i32 g_unk00acb110 = 0;
-Unk41a080Spline *ObstacleCamSpl = 0;
+struct nugspline_s *ObstacleCamSpl = 0;
 f32 ObstacleCamEnd = 0.0f;
 f32 ObstacleCamBlendOutTime = 0.0f;
 DoorCamState g_unk00acb120 = {0};

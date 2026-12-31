@@ -34,35 +34,20 @@ struct IdEntry16 {
   short id;
   char pad8[8];
 };
-struct IdListOwner {
-  char pad0[0x47e8];
-  int count;
-  IdEntry16 *entries;
-};
 
-struct IdListInit {
-  char pad0[0x104];
-  unsigned int pos;
-  char pad108[0x47e0 - 0x108];
-  int f47e0;
-  char *buf47e4;
-  int f47e8;
-  char *buf47ec;
-};
-
-int Unk_InitIdList(IdListInit *o) {
+int Unk_InitIdList(WORLDINFO_s *o) {
   if (o == 0)
     return 0;
-  o->pos = (o->pos + 3) & ~3;
-  o->buf47e4 = (char *)o->pos;
-  o->pos += 0x780;
-  o->f47e0 = 0;
-  memset(o->buf47e4, 0, 0x780);
-  o->pos = (o->pos + 0xf) & ~0xf;
-  o->buf47ec = (char *)o->pos;
-  o->pos = (o->pos + 0x603) & ~3;
-  o->f47e8 = 0;
-  memset(o->buf47ec, 0, 0x600);
+  o->buffer_ptr.addr = (o->buffer_ptr.addr + 3) & ~3;
+  o->special_sfx = (SpecialSfxEntry *)o->buffer_ptr.addr;
+  o->buffer_ptr.addr += 0x780;
+  o->special_sfx_count = 0;
+  memset((char *)o->special_sfx, 0, 0x780);
+  o->buffer_ptr.addr = (o->buffer_ptr.addr + 0xf) & ~0xf;
+  o->special_sfx_events = (SpecialSfxEvent *)o->buffer_ptr.addr;
+  o->buffer_ptr.addr = (o->buffer_ptr.addr + 0x603) & ~3;
+  o->special_sfx_event_count = 0;
+  memset((char *)o->special_sfx_events, 0, 0x600);
   return 1;
 }
 
@@ -91,15 +76,6 @@ struct SpecialSfxEntry { // size 0x14
   nuhspecial_s special;    // 0x04
   SpecialSfxEvent *events; // 0x10
 };
-struct SpecialSfxWorld {
-  char pad0[0x140];
-  nugscn_s *current_gscn; // 0x140
-  char pad144[0x47e0 - 0x144];
-  i32 count;                // 0x47e0
-  SpecialSfxEntry *entries; // 0x47e4
-  i32 event_count;          // 0x47e8
-  SpecialSfxEvent *events;  // 0x47ec
-};
 
 extern "C" void EdFileSetMedia(i32 media);
 extern "C" i32 EdFileOpen(char *filepath, i32 mode);
@@ -119,7 +95,7 @@ void NuGScnGetSpecial(nuhspecial_s *out_, struct nugscn_s *scene_, i32 idx);
 extern WORLDINFO_s *WORLD;
 
 i32 SpecialSfxLoad(char *path, WORLDINFO_s *world_) {
-  SpecialSfxWorld *world = (SpecialSfxWorld *)world_;
+  WORLDINFO_s *world = world_;
   i32 version;
   i32 count;
   i32 i;
@@ -144,9 +120,9 @@ i32 SpecialSfxLoad(char *path, WORLDINFO_s *world_) {
   if (count > 96)
     count = 96;
   EdFileReadInt();
-  world->count = 0;
+  world->special_sfx_count = 0;
   for (i = 0; i < count; ++i) {
-    entry = &world->entries[i];
+    entry = &world->special_sfx[i];
     length = EdFileReadShort();
     EdFileRead(name, length);
     name[length] = 0;
@@ -154,11 +130,11 @@ i32 SpecialSfxLoad(char *path, WORLDINFO_s *world_) {
     entry->event_count = EdFileReadChar();
     if (version >= 2)
       entry->type = EdFileReadChar();
-    ++world->count;
+    ++world->special_sfx_count;
   }
-  event = world->events;
+  event = world->special_sfx_events;
   for (i = 0; i < count; ++i) {
-    entry = &world->entries[i];
+    entry = &world->special_sfx[i];
     for (j = 0; j < entry->event_count; ++j, ++event) {
       length = EdFileReadShort();
       EdFileRead(name, length);
@@ -168,15 +144,15 @@ i32 SpecialSfxLoad(char *path, WORLDINFO_s *world_) {
       event->looping = IsSfxLooping(event->sfx_id);
       event->trigger_frame = EdFileReadFloat();
       event->previous_frame = EdFileReadFloat();
-      ++world->event_count;
+      ++world->special_sfx_event_count;
     }
   }
-  event = world->events;
-  for (i = 0; i < world->count; ++i) {
-    entry = &world->entries[i];
+  event = world->special_sfx_events;
+  for (i = 0; i < world->special_sfx_count; ++i) {
+    entry = &world->special_sfx[i];
     entry->events = event;
     previous = event;
-    if (event == world->events + world->event_count) {
+    if (event == world->special_sfx_events + world->special_sfx_event_count) {
       event = NULL;
     } else {
       ++event;
@@ -211,27 +187,25 @@ i32 GetAnimDirection(NUINSTANIM *animation);
 extern "C" float NuAnimEndFrameOld(void *animation_data);
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32);
 
-#define SPECIALSFX_WORLD ((SpecialSfxWorld *)WORLD)
-
 i32 FUN_00675030(i32 special_index) {
   nuhspecial_s special;
   SpecialSfxEntry *entry;
 
-  if (SPECIALSFX_WORLD->count < 96) {
-    NuGScnGetSpecial(&special, SPECIALSFX_WORLD->current_gscn, special_index);
+  if (WORLD->special_sfx_count < 96) {
+    NuGScnGetSpecial(&special, WORLD->current_gscn, special_index);
     if (NuSpecialExistsFn(&special) != 0) {
-      entry = &SPECIALSFX_WORLD->entries[SPECIALSFX_WORLD->count];
+      entry = &WORLD->special_sfx[WORLD->special_sfx_count];
       entry->type = 0;
       entry->special = special;
       entry->events = NULL;
       entry->event_count = 0;
-      return ++SPECIALSFX_WORLD->count;
+      return ++WORLD->special_sfx_count;
     }
   }
   return -1;
 }
 
-void UpdateSpecialSfx(SpecialSfxWorld *world) {
+void UpdateSpecialSfx(WORLDINFO_s *world) {
   i32 i;
   i32 j;
   i32 direction;
@@ -243,8 +217,8 @@ void UpdateSpecialSfx(SpecialSfxWorld *world) {
   f32 end_frame;
   f32 frame;
 
-  for (i = 0; i < world->count; ++i) {
-    entry = &world->entries[i];
+  for (i = 0; i < world->special_sfx_count; ++i) {
+    entry = &world->special_sfx[i];
     event = entry->events;
     if (NuSpecialExistsFn(&entry->special) == 0)
       continue;
@@ -329,10 +303,10 @@ void UpdateSpecialSfx(SpecialSfxWorld *world) {
   }
 }
 
-void Unk_CollectEntryIds(int *out, int *out_count, IdListOwner *owner) {
-  if (owner != 0 && owner->count > 0) {
-    for (int i = 0; i < owner->count; i++) {
-      int id = owner->entries[i].id;
+void Unk_CollectEntryIds(int *out, int *out_count, WORLDINFO_s *owner) {
+  if (owner != 0 && owner->special_sfx_event_count > 0) {
+    for (int i = 0; i < owner->special_sfx_event_count; i++) {
+      int id = owner->special_sfx_events[i].sfx_id;
       if (id != -1) {
         out[*out_count] = id;
         (*out_count)++;

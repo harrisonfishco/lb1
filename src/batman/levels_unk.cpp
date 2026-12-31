@@ -1827,7 +1827,7 @@ void Flight_C_Update(WORLDINFO_s *world);
 void FUN_00501100(World00501100 *world);
 void FUN_00501270(void);
 void FUN_00501370(void);
-void Unk_005014a0(Unk005014a0World *world);
+void Unk_005014a0(WORLDINFO_s *world);
 
 extern const f32 g_unk0085e144[4];
 extern const i32 g_unk0085f558[6];

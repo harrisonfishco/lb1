@@ -2568,7 +2568,7 @@ void Collection_Draw(COLLECTION_s *collection, f32 x, f32 y, f32 scale,
 i32 InCollectList_Index(i32 id, COLLECTID *list, i32 count);
 void Collection_GetPos(COLLECTION_s *collection, i32 id, float *x, float *y);
 i32 Text_SelectFont(WORLDINFO_s *t);
-void TextResetState_0059ef00(TextResetView *view);
+void TextResetState_0059ef00(WORLDINFO_s *view);
 
 extern COLLECTION_s g_unk009c58b8;
 extern f32 g_unk00965968;
@@ -2659,7 +2659,7 @@ void FUN_0047f9b0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw) {
     SmartTextEx(TTab[(u32)CDataList[id].name_id], 0.0f, 0.06f, 1.0f, 0.5f, 0.5f,
                 0.5f, 0, g_unk00966b58, g_unk00966b5c, g_unk00ad1a08, 1.7f, 1,
                 0, 0, FUN_0073c990(fade * 128.0));
-    TextResetState_0059ef00((TextResetView *)WORLD);
+    TextResetState_0059ef00(WORLD);
     break;
   }
   }

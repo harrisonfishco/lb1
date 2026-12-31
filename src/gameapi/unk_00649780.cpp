@@ -179,20 +179,15 @@ void TightRopes_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   }
 }
 
-struct Unk649b90World {
-  char pad0[0x51cc];
-  char *ropes;
-  i32 rope_count;
-};
-
-char *FUN_00649b90(void *pos, Unk649b90World *world, i32 *out_j, f32 *out_d) {
+char *FUN_00649b90(void *pos, WORLDINFO_s *world, i32 *out_j, f32 *out_d) {
   f32 best_d = 1e9f;
-  char *rope = world->ropes;
-  char *best = 0;
+  TIGHTROPE_s *rope = world->tightropes;
+  TIGHTROPE_s *best = 0;
   i32 best_j = -1;
-  for (i32 i = 0; i < world->rope_count; i++, rope += 0x64) {
+  for (i32 i = 0; i < world->tightrope_count; i++, rope++) {
     for (i32 j = 0; j < 2; j++) {
-      f32 d = NuVecDistSqr((nuvec_s *)pos, (nuvec_s *)(rope + j * 0xc), 0);
+      f32 d =
+          NuVecDistSqr((nuvec_s *)pos, (nuvec_s *)((char *)rope + j * 0xc), 0);
       if (d < best_d) {
         best_d = d;
         best = rope;
@@ -206,7 +201,7 @@ char *FUN_00649b90(void *pos, Unk649b90World *world, i32 *out_j, f32 *out_d) {
   if (out_d != 0) {
     *out_d = best_d;
   }
-  return best;
+  return (char *)best;
 }
 
 TIGHTROPE *FUN_00649c50(GameObject_s *o, WORLDINFO_s *world,
@@ -318,23 +313,17 @@ void TightRopes_EarlyUpdate(void *world_ptr, void *unused, f32 dt) {
   }
 }
 
-void TightRopes_LateUpdate(struct Unk64a070World *w, void *unused0,
-                           f32 unused1);
-void TightRopes_Draw(struct Unk64a130World *world, void *unused0, f32 unused1);
+void TightRopes_LateUpdate(struct WORLDINFO_s *w, void *unused0, f32 unused1);
+void TightRopes_Draw(struct WORLDINFO_s *world, void *unused0, f32 unused1);
 
-struct Unk64a070World {
-  char pad0[0x51cc];
-  TIGHTROPE *ropes;
-  i32 count;
-};
 extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *Obj;
 
-void TightRopes_LateUpdate(Unk64a070World *w, void *unused0, f32 unused1) {
-  TIGHTROPE *rope = w->ropes;
+void TightRopes_LateUpdate(WORLDINFO_s *w, void *unused0, f32 unused1) {
+  TIGHTROPE *rope = w->tightropes;
   if (rope == NULL)
     return;
-  for (i32 i = 0; i < w->count; i++, rope++) {
+  for (i32 i = 0; i < w->tightrope_count; i++, rope++) {
     rope->users = 0;
     if (rope->active) {
       GameObject_s *o = Obj;
@@ -362,11 +351,6 @@ struct Unk64a130Vtx {
   u32 col;   // 0x18
   f32 u, v;  // 0x1c
 };
-struct Unk64a130World {
-  char pad0[0x51cc];
-  TIGHTROPE *ropes;
-  i32 count;
-};
 extern i32 g_unk0096661c;
 extern nuvec_s g_unk00969604;
 extern numtx_s numtx_identity;
@@ -380,7 +364,7 @@ i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix,
 
 i32 NuRndrLine3d(void *vertices, void *material, void *unused);
 
-void TightRopes_Draw(Unk64a130World *world, void *unused0, f32 unused1) {
+void TightRopes_Draw(WORLDINFO_s *world, void *unused0, f32 unused1) {
   Unk64a130Vtx strip[132];
   Unk64a130Vtx line[66];
   nuvec_s *pos[64];
@@ -390,12 +374,12 @@ void TightRopes_Draw(Unk64a130World *world, void *unused0, f32 unused1) {
   nuvec_s d, h;
   i32 k;
   i32 idx;
-  TIGHTROPE *rope = world->ropes;
+  TIGHTROPE *rope = world->tightropes;
   if (rope == NULL)
     return;
   for (idx = 0; idx < 66; idx++)
     line[idx].col = 0xffffffff;
-  for (i32 i = 0; i < world->count; i++, rope++) {
+  for (i32 i = 0; i < world->tightrope_count; i++, rope++) {
     for (k = 0; k < 2; k++) {
       if (rope->visible || (rope->b56 != 0 && k < 1)) {
         i32 id =

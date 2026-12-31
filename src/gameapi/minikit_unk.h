@@ -3,6 +3,10 @@
 #pragma once
 
 #include "../nu2api/nu2api_types.h"
+#include "../nu2api/nu3d/nuhspecial.h"
+#include "../nu2api/numath/numtx.h"
+
+struct nugscn_s;
 
 struct HUBMINIKITPIECE_s {
   nuhspecial_s special; // 0x00

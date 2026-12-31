@@ -220,41 +220,6 @@ struct Unk00509fe0AiSys {
   struct AIAREA_s *areas; // 0x244
 };
 
-struct Unk50b530Part {
-  numtx_s *matrix;
-  u32 pad4;
-  nuvec_s *velocity;
-  u32 padc[2];
-  f32 start_radius;
-  f32 end_radius;
-  f32 gravity;
-  u32 pad20;
-  nuhspecial_s *special;
-  u32 pad28;
-  u32 flags;
-  u32 pad30[3];
-  void (*impact_fn)(PART_s *);
-  void (*collide)(PART_s *);
-  void (*kill_fn)(PART_s *);
-  u32 pad48[2];
-  u32 pad50;
-  u32 pad54;
-  u32 f58;
-  u32 f5c;
-  u32 pad60[(0x9c - 0x60) / 4];
-  f32 time_step;
-  u32 pada0[(0xb4 - 0xa0) / 4];
-  f32 fade_time;
-  u32 padb8;
-  u32 fbc;
-  u32 padc0[2];
-  u32 fc8;
-  u32 padcc[(0xd4 - 0xcc) / 4];
-  u8 flicker;
-  u8 padd5;
-  u16 padd6;
-};
-
 struct Unk50a3e0Part {
   u8 pad0[0x148];
   u32 flags148;

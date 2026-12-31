@@ -1,6 +1,7 @@
 // batman/unk_0050bda0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/addpart_unk.h"
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/apichar_unk.h"
 #include "../gameapi/charactermodel_unk.h"
@@ -821,62 +822,32 @@ void FUN_0050dcd0(Unk0050dcd0Obj *obj) {
 struct numtx_s;
 struct PART_s;
 
-struct Unk50de30Part {
-  numtx_s *matrix;
-  void *obj;
-  nuvec_s *velocity;
-  u32 padc[2];
-  f32 start_radius;
-  f32 end_radius;
-  f32 gravity;
-  f32 f20;
-  nuhspecial_s *special;
-  u32 pad28;
-  u32 flags;
-  u32 pad30[3];
-  void (*impact_fn)(PART_s *);
-  void (*collide)(PART_s *);
-  void (*kill_fn)(PART_s *);
-  u32 pad48[2];
-  u32 pad50;
-  u32 pad54[(0x9c - 0x54) / 4];
-  f32 time_step;
-  u32 pada0[(0xb4 - 0xa0) / 4];
-  f32 fade_time;
-  u32 padb8[(0xd8 - 0xb8) / 4];
-};
-
-struct AddPartParams;
-extern AddPartParams Default_ADDPART;
 extern nuhspecial_s LevHSpecial[88];
 extern f32 FRAMETIME;
 void FUN_0050dcd0(Unk0050dcd0Obj *obj);
 void PartKill_ThermalDetonator(PART_s *obj_, i32 arg);
-void PartCollide_3D(PART_s *part);
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
-struct AddPartParams;
-PART_s *AddPart(AddPartParams *part);
 
 static void FUN_0050de30(void *obj) {
   if (obj != 0 && WORLD->lev_objs[211].active != 0) {
     nuvec_s vel = v000;
     nuvec_s centre;
-    Unk50de30Part part = (*(Unk50de30Part *)&Default_ADDPART);
-    part.obj = obj;
+    AddPartParams part = Default_ADDPART;
+    part.position = (nuvec_s *)obj;
     part.velocity = &vel;
     NuSpecialGetRadius(&LevHSpecial[2], &centre, &part.start_radius);
     part.special = &LevHSpecial[2];
     part.end_radius = part.start_radius;
     part.start_radius = (f64)part.start_radius * 0.5;
-    part.pad50 = 0;
-    part.kill_fn = ((void (*)(PART_s *))PartKill_ThermalDetonator);
+    part.stop_fn = 0;
+    part.kill_fn = PartKill_ThermalDetonator;
     part.flags = 0x8800212;
-    part.impact_fn = ((void (*)(PART_s *))FUN_0050dcd0);
-    part.collide = PartCollide_3D;
+    part.impact_fn = (PART_ACTION)FUN_0050dcd0;
+    part.collision_fn = PartCollide_3D;
     part.time_step = FRAMETIME;
     part.fade_time = 6.0f;
-    part.f20 = 0.25f;
-    AddPart((AddPartParams *)&part);
+    part.bounce = 0.25f;
+    AddPart(&part);
   }
 }
 
@@ -1876,40 +1847,38 @@ struct GIZMOBLOWUP_s;
 void Flight_Reset(WORLDINFO *world) {
   char name[20];
   nuhspecial_s sp;
-  if (world == 0 || *(i32 *)((char *)world + 0x2b0c) == 0)
+  if (world == 0 || world->gizmo_sys == 0)
     return;
   memset(&FlightData, 0, sizeof(FlightData));
-  if (*(i32 *)((char *)world + 0x12c) == g_unk009ca8b8) {
-    nuvec_s *v = FlightData.vecs;
+  if (*(i32 *)&world->current_level == g_unk009ca8b8) {
+    nuvec_s *v = &FlightData.vecs[0];
     i32 i = 0;
     i32 n = 10;
     do {
       i++;
       NuSPrintf(name, "MAD_turret%02d", i);
-      NuSpecialFind((nugscn_s *)(*(void **)((char *)world + 0x140)), &sp, name,
-                    0);
+      NuSpecialFind(world->current_gscn, &sp, name, 0);
       if (NuSpecialExistsFn(&sp)) {
-        *v = *(nuvec_s *)NuSpecialGetPos(&sp);
+        *v = *NuSpecialGetPos(&sp);
         FlightData.vcount++;
       }
       v++;
     } while (--n);
   }
   i32 i = 1;
-  FLIGHTTURRETENT *e = FlightData.ent;
+  FLIGHTTURRETENT *e = &FlightData.ent[0];
   for (i32 n = 0; n < 3; n++, i++, e++) {
     NuSPrintf(name, "turret%d", i);
-    void *sys = *(void **)((char *)world + 0x47cc);
+    void *sys = (void *)world->giz_turret_sys;
     if (sys != 0) {
       e->turret = (FLIGHTTURRET *)GizTurret_FindByName(
           (struct GIZTURRETSYS_s *)sys, name);
       if (e->turret != 0) {
         NuSPrintf(name, "scare_bup%d", i);
-        e->blowup =
-            (FLIGHTBLOWUP *)GizmoBlowUp_FindByName((WORLDINFO_s *)world, name);
+        e->blowup = (FLIGHTBLOWUP *)GizmoBlowUp_FindByName(world, name);
         if (e->blowup != 0) {
           e->count = (u16)FlightData.vcount;
-          e->vecs = FlightData.vecs;
+          e->vecs = &FlightData.vecs[0];
           e->state = 0;
           FlightData.count++;
           e->turret->b12d = *(u8 *)&g_unk00961c48;
@@ -1926,7 +1895,7 @@ extern i16 g_unk00961c58;
 
 void Flight_Update(WORLDINFO *world) {
   static const f32 wait = 0.3f;
-  FLIGHTTURRETENT *e = FlightData.ent;
+  FLIGHTTURRETENT *e = &FlightData.ent[0];
   for (u32 i = 0; i < FlightData.count; i++, e++) {
     if (e->turret == NULL)
       break;
