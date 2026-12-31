@@ -1,5 +1,5 @@
 // nu2api/numath/nutrig_gen.cpp: functions ahead of the nutrig_gen.cpp
-// __FILE__ anchor (0x0068fed0).
+// __FILE__ anchor (0x0068fea0).
 
 #include "../nu2api_types.h"
 #include "../nucore/common.h"
@@ -58,7 +58,7 @@ int NuPowHead = 0;
 static f32 *NuLog10Table = 0;
 static f32 *NuExp10Table = 0;
 
-// The same code as the header's NuSinApprox (0x00684190), here twice in the
+// The same code as the header's NuSinApprox (0x00684160), here twice in the
 // original object. Name unproven.
 static f32 NuTrigSinApprox(i32 angle) {
   f32 x;
@@ -91,7 +91,7 @@ static f32 NuTrigSinApprox(i32 angle) {
 u16 NuAngAtanQuadrant(f32 dx, f32 dy);
 u16 fxyda(f32 dx, f32 dy);
 
-f32 Unk_0068f560(i32 angle) { return NuTrigSinApprox(angle); }
+f32 Unk_0068f530(i32 angle) { return NuTrigSinApprox(angle); }
 
 // from saga-pc nu2api/numath_includes.cpp
 extern "C" f32 NuCosApprox2(i32 angle) {

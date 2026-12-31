@@ -1,22 +1,17 @@
 # recon
 
-Static facts about the Steam build of LEGO® Batman™: The Videogame (PC),
-gathered from the files with `pefile`, `objdump`, `strings` and Ghidra. GOG's
-build is in "the GOG build".
+Static facts about the GOG build of LEGO® Batman™: The Videogame (PC),
+gathered from the files with `pefile`, `objdump`, `strings` and Ghidra.
 
 ## tl;dr
 
-- **Target: `orig/LEGOBatman.exe`** (sha1 `ed6c37c5…`, 7.6 MB). It is what
-  Steam launches, it is not DRM-wrapped, and it still has its Rich header and
-  CodeView debug entry.
+- **Target: `orig/LEGOBatman.exe`** from GOG (sha1 `858365b6…`, 7.6 MB). It is
+  the original build of 2008-09-05, without DRM, and it still has its Rich
+  header and CodeView debug entry.
 - **Toolchain: Visual C++ 2005 SP1 (VC8), static CRT (`/MT`), no LTCG, no
   PGO, no `/arch:SSE`.**
-- `LEGOBatman.exe` was **re-linked on 2025-07-04** by TT from a tree called
-  `c:\TT\legobatman1_clean\Batman_Resub2\`. Readable strings are identical to
-  the 2008 build modulo path prefix; `.text` is 256 bytes larger. Same
-  compiler, but the source changed a little (see "the GOG build").
-- `testapp.exe` is the **original 2008-09-05 build wrapped in SteamStub v2**
-  (`.bind` section, `.text` entropy 8.00). GOG ships that build unwrapped.
+- Steam's exe is not this build: TT re-linked it in 2025 from changed source
+  (see "Steam's exe"). It is no target here.
 - The engine is TT's in-house **NuCore / "nu2api"** plus a **`gameapi`**
   layer. RTTI is mostly off; about 101 type descriptors survive.
 - The macOS build has symbols, which is where the names come from
@@ -26,42 +21,23 @@ build is in "the GOG build".
 
 | file | what |
 |---|---|
-| `LEGOBatman.exe` | 2025 re-link, unpacked, **target** |
-| `LEGOBatmanGOG.exe` | GOG's `LEGOBatman.exe`: 2008 build, unpacked (sha1 `858365b6a2704fb6b50fe9a86e59e796caf534b1`) |
-| `testapp.exe` | 2008 build, SteamStub v2 packed (sha1 `72c6d7357b0d40c3bdaee8646a53b7d694052f92`) |
+| `LEGOBatman.exe` | 2008 build, no DRM, **target** (sha1 `858365b6a2704fb6b50fe9a86e59e796caf534b1`) |
 | `LEGOBatmanDemo.exe` | Oct 2008 PC demo, unpacked, same toolchain, has the debug menu |
 | `binkw32.dll` | RAD Bink video, dynamic import (17 functions) |
 | `GameExplorerHelper.dll` | Games-for-Windows registration, irrelevant |
 | `GAME.DAT`, `HERO{1,2,3}.DAT`, `VILLAIN{1,2,3}.DAT` | TT pack archives, header `BEGIN_APP_ID_STRINGMkDat V3.26END_APP_ID_STRING` (about 3.8 GB) |
 | `Audio/`, `Movies/*.BIK` | text audio config, OGG streams, Bink |
 
-Steam: app 21000, build 19129138, depots 21001 (data), 21002 (english), 21007
-(the exe). Launch config: `LEGOBatman.exe` (windows), `LEGO Batman.app`
-(macos). Copy the exe to `orig/`; Steam owns its directory and may update
-under you, so never read it from there for matching.
+## Steam's exe
 
-## the GOG build
-
-GOG's exe has testapp's link time (2008-09-05 10:06:53 UTC) and `.text` size,
-no SteamStub, PDB `d:\Projects\batman\PC_Final\LEGOBatman.pdb` and the same
-Rich header as Steam's. The data files both installs have are identical.
-
-Compared with Steam's, operands aside:
-
-- Of the annotated game functions all but 9 are the same bytes, moved by
-  -256 to +128. The 9 have an `#ifdef LB1_GOG` in `src/`; where the 2025 build
-  changed them it is mostly per-frame rates made to follow the frame time, and
-  screen-size handling.
-- The static CRT differs too. Steam's exe has another, apparently newer,
-  `libcmt.lib`: at least 25 functions of the one `make vc8` installs are exact
-  in GOG's exe and nowhere in Steam's (#566). The file I/O records, for one,
-  grew from 56 to 64 bytes (`imul eax,eax,0x38` against `shl eax,6`). The CRT
-  is not counted in progress.
-- `__FILE__` strings start `d:\projects` instead of
-  `c:\tt\legobatman1_clean\batman_resub2`. `src/` writes these paths out:
-  `SOURCE_DIR` (`src/nu2api/nucore/common.h`) is the start in either build.
-
-`tools/symbols/gog.tsv` is the address map (`tools/gog.py`).
+One build is decompiled here: GOG's, the one of 2008 without DRM. Steam's
+`LEGOBatman.exe` (sha1 `ed6c37c5b896c0b91d90ebeebfe770c9a9630d32`) is a re-link of
+2025-07-04 with the same compiler from `c:\TT\legobatman1_clean\Batman_Resub2\`.
+Nine of the game's functions were changed there, mostly per-frame rates made
+to follow the frame time and screen-size handling; the C runtime is a later
+one, and everything behind the first change is moved by up to 256 bytes. So no
+address from it is right here. The 2008 build that Steam also ships,
+`testapp.exe`, is GOG's exe in a DRM wrapper (SteamStub v2).
 
 ## the demo build
 
@@ -75,8 +51,7 @@ circulation differs in 4 bytes near offset 407 MB).
 - **Identical Rich header** to retail: same compiler, same 315 C++ and 183 C
   objects, built from the demo branch of the same tree. `.text` is 10 KB
   larger.
-- **Not SteamStub-wrapped**, so it is the only unpacked 2008 build here.
-  Comparing it with retail function by function has not been done.
+- Without DRM. Comparing it with retail function by function has not been done.
 - Imports `d3dx9_36` (Nov 2007 SDK) where retail uses `d3dx9_35`.
 - **A debug menu is compiled in** that retail strips ("Go To Level", "FPS
   Display: %s", "Engine Timing Bars: %s", "Buy All Shop Extras" and about 90
@@ -87,29 +62,24 @@ circulation differs in 4 bytes near offset 407 MB).
 ## PE facts (LEGOBatman.exe)
 
 ```
-timestamp        2025-07-04 10:47:41 UTC (also in debug dir)
+timestamp        2008-09-05 10:06:53 UTC (also in debug dir)
 linker           8.0            image base 0x00400000
-entry            0x0073d6d3     subsystem GUI 4.0
-checksum         0x74391b (valid)
+entry            0x0073d6a3     subsystem GUI 4.0
+checksum         0x737f30 (valid)
 relocs           stripped       no TLS, no load config, no exports
-pdb              c:\TT\legobatman1_clean\Batman_Resub2\batman\PC_Final\LEGOBatman.pdb
-pdb guid/age     4085DF94-DFFE-493A-B354-9E39F6D72547 / 1
+pdb              d:\Projects\batman\PC_Final\LEGOBatman.pdb
+pdb guid/age     CDDBD912-8375-444F-8A8C-806BB5D14B67 / 1
 ```
 
 | section | VA | vsize | raw | notes |
 |---|---|---|---|---|
-| `.text`  | 0x401000 | 0x44e29e | 0x44f000 | 4.3 MB of code |
-| `.rdata` | 0x850000 | 0x0e3266 | 0x0e4000 | strings, vtables, RTTI, embedded HLSL |
-| `.data`  | 0x934000 | 0x20e2490 | 0x08a000 | **34 MB virtual**: big static pools (NuCore memory manager) |
-| `.idata` | 0x2a17000 | 0x207e | | imports |
-| `.shr`   | 0x2a1a000 | 0x104 | | shared RW section, zeroed |
-| `CONST`  | 0x2a1b000 | 0x14b | | `nvapi.dll`/`nvpmapi.dll` names: NVIDIA PerfKit stub |
-| `.rsrc`  | 0x2a1c000 | 0x172d70 | | GDF xml and thumbnails, two 441 KB `SPAFILE` blobs, icons, manifest |
-
-`testapp.exe`: the same layout shifted by 0x1000 (`.rdata` is 0x800 smaller),
-`.bind` at 0x278e000 (0x54000) with the entry inside it, checksum 0, Rich
-header gone, pdb `d:\Projects\batman\PC_Final\LEGOBatman.pdb`
-(guid `CDDBD912-8375-444F-8A8C-806BB5D14B67`).
+| `.text`  | 0x401000 | 0x44e19e | 0x44f000 | 4.3 MB of code |
+| `.rdata` | 0x850000 | 0x0e2a5e | 0x0e3000 | strings, vtables, RTTI, embedded HLSL |
+| `.data`  | 0x933000 | 0x20e2490 | 0x08a000 | **34 MB virtual**: big static pools (NuCore memory manager) |
+| `.idata` | 0x2a16000 | 0x207e | | imports |
+| `.shr`   | 0x2a19000 | 0x104 | | shared RW section, zeroed |
+| `CONST`  | 0x2a1a000 | 0x14b | | `nvapi.dll`/`nvpmapi.dll` names: NVIDIA PerfKit stub |
+| `.rsrc`  | 0x2a1b000 | 0x172e6c | | GDF xml and thumbnails, two 441 KB `SPAFILE` blobs, icons, manifest |
 
 ## compiler (Rich header)
 
@@ -138,7 +108,7 @@ header gone, pdb `d:\Projects\batman\PC_Final\LEGOBatman.pdb`
   lib), excluded from the count.
 
 In the code: frame pointers are almost all omitted, functions are padded with
-`int3`, `/GS` is on (`__security_cookie` at `0x9a78d0`), there are SEH and C++
+`int3`, `/GS` is on (`__security_cookie` at `0x9a68d0`), there are SEH and C++
 EH frames, and floats are x87 (float to int goes through `_ftol2` or `fistp`).
 The flags that reproduce it are in `docs/toolchain.md`.
 
@@ -147,7 +117,7 @@ The flags that reproduce it are in `docs/toolchain.md`.
 Leaked `__FILE__` strings give the tree:
 
 ```
-batman_resub2/
+d:/projects/
   nu2api/                 TT "NuCore" engine
     nucore/   nufile_gen.cpp numemblk_gen.cpp nupad_gen.cpp pc/nufile_pc.cpp
     nu3d/     nuanim_gen.cpp nucamera_gen.cpp nuinstsurfgeom_gen.cpp
@@ -203,7 +173,7 @@ look like `chars\%s\%s.gsc`, `%sLevels\%s\%s\%s.ai2`.
 | DirectX SDK Aug 2007 | `d3dx9_35`, `XINPUT1_3`, `dinput8`, `dsound` (ord 11 = `DirectSoundCreate8`) |
 
 Not present: zlib, png, jpeg, lua, FMOD, Havok, PhysX, Scaleform, steam_api,
-SecuROM, GFWL. The 2025 build has no Steam API.
+SecuROM, GFWL.
 
 HLSL source is embedded and compiled at run time through `D3DXCompileShader`
 (`vs_1_1` to `vs_3_0`, `ps_1_1` to `ps_3_0`).
@@ -212,12 +182,12 @@ HLSL source is embedded and compiled at run time through `D3DXCompileShader`
 
 Game code is two runs of `.text` (`GAME` in `tools/progress.py`):
 
-- `0x401000` to `0x73c8fb`, up to the first CRT function;
-- `0x7958e0` to `0x7a4de8`, behind the CRT, the strsafe helpers and a table of
-  import thunks (`0x795440`): the editor library (`gameapi/edtools`,
+- `0x401000` to `0x73c8cb`, up to the first CRT function;
+- `0x795810` to `0x7a4de8`, behind the CRT, the strsafe helpers and a table of
+  import thunks (`0x795370`): the editor library (`gameapi/edtools`,
   `gameapi/edlevel`). `__vsnprintf_l` at `0x7a4de8` is the first library
   function after it.
 
-Not counted: the end of `.text` from `0x849ad0`, 171 small compiler-generated
+Not counted: the end of `.text` from `0x8499d0`, 171 small compiler-generated
 functions (3,540 bytes) of game and library objects alike, 103 of them EH
 unwind funclets, the rest static initialisers and the like.

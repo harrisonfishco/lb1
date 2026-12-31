@@ -1,4 +1,4 @@
-// The nucore library's PC layer, one object (0x6e25f0..0x6e40c0): these files
+// The nucore library's PC layer, one object (0x6e25c0..0x6e4090): these files
 // are compiled together, in this order.
 
 // clang-format off

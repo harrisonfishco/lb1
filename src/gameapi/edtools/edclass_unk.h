@@ -1,5 +1,5 @@
 // gameapi/edtools: the editor object-class interface (saga EdClassInterface),
-// vtable 0x86805c. The empty defaults are in unk_0058b6d0.cpp.
+// vtable 0x868044. The empty defaults are in unk_0058b6b0.cpp.
 
 #pragma once
 

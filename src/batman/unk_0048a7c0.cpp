@@ -251,8 +251,8 @@ void Unk_0048ae60(GIZOBSTACLE_s *obstacle, i32 on) {
 void Unk0048af80(void *unused, GIZOBSTACLE_s *obj);
 
 struct GIZOBSTACLE_s;
-extern i32 (*g_unk00ab06d8)(struct GIZOBSTACLE_s *, char *, i32);
-extern void (*g_unk00ab06e4)(void *world, void *obstacle);
+extern i32 (*g_unk00aaf6d8)(struct GIZOBSTACLE_s *, char *, i32);
+extern void (*g_unk00aaf6e4)(void *world, void *obstacle);
 
 void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b);
 struct GAMEMESSAGE_s *AddGameMessage(char *text, nuvec_s *position, float scale,
@@ -261,11 +261,11 @@ struct GAMEMESSAGE_s *AddGameMessage(char *text, nuvec_s *position, float scale,
                                      unsigned char green, unsigned char blue,
                                      u32 flags, float duration);
 f32 NuPowCached(f32 base, f32 exponent);
-void FUN_005d4480(struct GAMEMESSAGE_s *v, struct nuvec_s *pos, f32 scale);
+void FUN_005d4460(struct GAMEMESSAGE_s *v, struct nuvec_s *pos, f32 scale);
 extern WORLDINFO_s *WORLD;
 extern f32 AreaPickupScale;
-extern f32 g_unk00960c94;
-extern i8 g_unk009ce749;
+extern f32 g_unk0095fc94;
+extern i8 g_unk009cd749;
 
 extern u16 id_PENGUIN_UBOAT;
 extern u16 id_BATWING;
@@ -273,9 +273,9 @@ extern u16 id_SCARECROWPLANE;
 extern u16 id_RIDDLERJET;
 struct GIZOBSTACLE_s;
 extern GIZOBSTACLE_s *g_fa0[8];
-extern i32 g_unk009ca854;
+extern i32 g_unk009c9854;
 struct GameObject_s;
-extern GameObject_s *g_unk009cf40c;
+extern GameObject_s *g_unk009ce40c;
 
 static i32 Unk_0048aea0(GIZOBSTACLE_s *obstacle, GameObject_s *object,
                         u8 *state) {
@@ -293,8 +293,8 @@ static i32 Unk_0048aea0(GIZOBSTACLE_s *obstacle, GameObject_s *object,
       return 1;
     return 0;
   }
-  if (WORLD->current_level == (LEVELDATA_s *)g_unk009ca854 &&
-      obstacle == g_fa0[0] && g_unk009cf40c == 0)
+  if (WORLD->current_level == (LEVELDATA_s *)g_unk009c9854 &&
+      obstacle == g_fa0[0] && g_unk009ce40c == 0)
     return 0;
   if (flags & 0x100)
     return (u16)object->character_id != id_PENGUIN_UBOAT;
@@ -304,30 +304,30 @@ static i32 Unk_0048aea0(GIZOBSTACLE_s *obstacle, GameObject_s *object,
 void Unk0048af80(void *unused, GIZOBSTACLE_s *obj) {
   if ((obj->i94 & 2) && (obj->flags & 1) && obj->parts->state != 2 &&
       !(obj->u98 & 1)) {
-    Transform_DrawTarget(g_unk009ce749, 0, &obj->v28,
+    Transform_DrawTarget(g_unk009cd749, 0, &obj->v28,
                          (f32)(obj->f6c * (f64)1.4f), 0.4f);
   }
   if ((obj->i94 & 0x10) && (obj->flags & 1) && obj->parts->state != 2) {
     nuvec_s pos = obj->v28;
     f64 scale = WORLD->area != 0 ? WORLD->area->icon_scale : AreaPickupScale;
     GAMEMESSAGE_s *m =
-        AddGameMessage(g_unk00936e6c[1], &pos, scale * g_unk00960c94, 0, 0.0f,
+        AddGameMessage(g_unk00935e6c[1], &pos, scale * g_unk0095fc94, 0, 0.0f,
                        0, 0x7f, 0xff, 0x10c7, 0.0f);
     if (m != 0) {
-      m->draw_fn = (void (*)(GAMEMESSAGE_s *, nuvec_s *, float))FUN_005d4480;
+      m->draw_fn = (void (*)(GAMEMESSAGE_s *, nuvec_s *, float))FUN_005d4460;
       m->red = 0;
       m->green = 0x7f;
       m->blue = 0xff;
       m->alpha = (u8)(NuPowCached(0.75f, 1.0f) *
-                      ((g_unk00a96078 * (f64)0.2f + (f64)0.8f) * 128.0));
+                      ((g_unk00a95078 * (f64)0.2f + (f64)0.8f) * 128.0));
     }
   }
   obj->u98 = 0;
 }
 
 void InitObstacleCallbacks(void) {
-  (*(void **)&g_unk00ab06d8) = (void *)Unk_0048aea0;
-  g_unk00ab06e4 = ((void (*)(void *, void *))Unk0048af80);
+  (*(void **)&g_unk00aaf6d8) = (void *)Unk_0048aea0;
+  g_unk00aaf6e4 = ((void (*)(void *, void *))Unk0048af80);
 }
 
 struct WORLDINFO_s;

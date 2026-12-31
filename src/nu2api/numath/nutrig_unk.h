@@ -5,7 +5,7 @@
 #include "../nucore/common.h"
 
 // numainfilter_gen_unk.cpp defines NUSINAPPROX_LINKAGE empty: other files call
-// its copy (0x006fd120).
+// its copy (0x006fd0f0).
 #ifndef NUSINAPPROX_LINKAGE
 #define NUSINAPPROX_LINKAGE static
 #endif

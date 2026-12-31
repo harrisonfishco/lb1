@@ -28,7 +28,7 @@ public:
   void SetData(i32 index, void *data);
   void *GetData(i32 index);
   i32 registerPort(char const *name, void *data);
-  i32 FUN_00702340(char const *name);
+  i32 FUN_00702310(char const *name);
 
   NuDataPortEntry ports[256];
 };

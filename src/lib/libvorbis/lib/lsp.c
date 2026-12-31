@@ -454,6 +454,6 @@ int vorbis_lpc_to_lsp(float *lpc,float *lsp,int m){
   return(0);
 }
 
-void Unk_00557cf0(void) {}
+void Unk_00557cd0(void) {}
 
-void Unk_00557d00(const char *fmt, ...) {}
+void Unk_00557ce0(const char *fmt, ...) {}

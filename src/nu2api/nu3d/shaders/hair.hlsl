@@ -30,7 +30,7 @@ struct StrandOut {
   float4 screen : TEXCOORD6;
 };
 
-// GLOBAL: LEGOBATMAN 0x008933b0 g_unk008933b0 vs_3_0 strand_vx
+// GLOBAL: LEGOBATMAN 0x00892ee0 g_unk00892ee0 vs_3_0 strand_vx
 StrandOut strand_vx(StrandIn IN) {
   StrandOut OUT;
   float t = IN.along.x;
@@ -122,8 +122,8 @@ struct StrandPixel {
   float4 depth : COLOR3;
 };
 
-// GLOBAL: LEGOBATMAN 0x00893be0 g_unk00893be0 ps_3_0 strand_px /DFUR=1
-// GLOBAL: LEGOBATMAN 0x00894a68 g_unk00894a68 ps_3_0 strand_px
+// GLOBAL: LEGOBATMAN 0x00893710 g_unk00893710 ps_3_0 strand_px /DFUR=1
+// GLOBAL: LEGOBATMAN 0x00894598 g_unk00894598 ps_3_0 strand_px
 StrandPixel strand_px(float3 tangent : TEXCOORD0, float4 side : TEXCOORD1, float3 eye : TEXCOORD2,
                       float3 normal : TEXCOORD3, float4 uv : TEXCOORD4, float4 surface : TEXCOORD5,
                       float4 screen : TEXCOORD6) {
@@ -220,8 +220,8 @@ struct StrandDepth {
 };
 
 // Only the depth, for the pass before the shading.
-// GLOBAL: LEGOBATMAN 0x00895830 g_unk00895830 ps_3_0 strandDepth_px /DFUR=1
-// GLOBAL: LEGOBATMAN 0x00895a20 g_unk00895a20 ps_3_0 strandDepth_px
+// GLOBAL: LEGOBATMAN 0x00895360 g_unk00895360 ps_3_0 strandDepth_px /DFUR=1
+// GLOBAL: LEGOBATMAN 0x00895550 g_unk00895550 ps_3_0 strandDepth_px
 StrandDepth strandDepth_px(float4 uv : TEXCOORD4, float4 screen : TEXCOORD6) {
   StrandDepth OUT;
 #ifdef FUR

@@ -1,5 +1,5 @@
 // The PC device calls and effect texture functions, with the types of their
-// definitions (pc/nutex_pc.cpp, unk_006e8ec0.cpp, unk_006f3b70.cpp).
+// definitions (pc/nutex_pc.cpp, unk_006e8e90.cpp, unk_006f3b40.cpp).
 
 #pragma once
 
@@ -13,8 +13,8 @@ struct UnkGraphicsRenderTexture;
 struct UnkRenderTexFilter;
 struct UnkRenderTexWrap;
 struct PCEffectTexView;
-struct Unk006f4a80Tex;
-struct Unk006f4920Arg;
+struct Unk006f4a50Tex;
+struct Unk006f48f0Arg;
 
 extern "C" void PCDeviceCreateVertexDeclaration(const void *elements,
                                                 void **out);
@@ -46,18 +46,18 @@ u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture);
 void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple);
 void PCGraphicsBindEffectTexture(PCEffectTexView *texture, u32 stage);
 
-void FUN_006e84a0();
-void FUN_006e84b0();
-void FUN_006e84c0(char flag);
-void FUN_006e84e0(i32 a, f32 x, f32 y, f32 z, f32 w, bool b);
-void FUN_006ea560(char flag);
-bool FUN_006f4920(Unk006f4920Arg *arg, void *b, void *c, bool d);
-void FUN_006f49e0(i32 mode);
-void FUN_006f4a80(Unk006f4a80Tex *color, Unk006f4a80Tex *depth, u32 level);
+void FUN_006e8470();
+void FUN_006e8480();
+void FUN_006e8490(char flag);
+void FUN_006e84b0(i32 a, f32 x, f32 y, f32 z, f32 w, bool b);
+void FUN_006ea530(char flag);
+bool FUN_006f48f0(Unk006f48f0Arg *arg, void *b, void *c, bool d);
+void FUN_006f49b0(i32 mode);
+void FUN_006f4a50(Unk006f4a50Tex *color, Unk006f4a50Tex *depth, u32 level);
 
 // The shaders last set.
-extern void *g_nutex_029dcbec;
-extern void *g_nutex_029dcbf0;
+extern void *g_nutex_029dbbec;
+extern void *g_nutex_029dbbf0;
 
 extern i32 PCDeviceHardwareVertexProcessingPC;
 extern i32 PCDeviceSamplerInvalidation[][2];

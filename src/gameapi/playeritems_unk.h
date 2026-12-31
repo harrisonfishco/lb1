@@ -6,12 +6,12 @@
 
 struct GameObject_s;
 
-struct Unk0063a2f0Slot {
+struct Unk0063a2c0Slot {
   char pad0[8];
   u64 flags;
 };
 
-struct Unk63a200Ent {
+struct Unk63a1d0Ent {
   i32 a;
   u32 flags;
 };

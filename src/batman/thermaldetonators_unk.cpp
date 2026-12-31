@@ -24,13 +24,13 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Both tables are 0x1c-byte entries tested at +0x9623cc / +0x96274c, 0x380
+// Both tables are 0x1c-byte entries tested at +0x9613cc / +0x96174c, 0x380
 // (32 entries) apart; the +4 flags offset (and so both bases) is assumed.
 
 extern TERRSURFACE_s SurfaceTypes[32];
 extern TERRSURFACE_s LayerTypes[17];
 extern "C" f32 EShadY; // C data in terrain.c (Mac: _EShadY)
-extern f32 g_unk009ca98c;
+extern f32 g_unk009c998c;
 
 extern "C" void NewTerrPlatformsOff(void);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
@@ -59,7 +59,7 @@ void PartImpact_ThermalDetonator(PART_s *part) {
         (SurfaceTypes[(i8)part->surface219].flags & 0x1000) != 0) {
       stuck = 2;
     } else {
-      GameShadow(0, &part->position, g_unk009ca98c, -1);
+      GameShadow(0, &part->position, g_unk009c998c, -1);
       shadow = ShadowInfo();
       if (shadow <= 31) {
         if ((SurfaceTypes[shadow].flags & 0x1000) != 0) {
@@ -118,7 +118,7 @@ void PartUpdate_ThermalDetonator(PART_s *part) {
 
   part->flags148 &= ~0x20000;
   NewTerrPlatformsOff();
-  f32 height = GameShadow(0, &part->position, g_unk009ca98c, -1);
+  f32 height = GameShadow(0, &part->position, g_unk009c998c, -1);
   if (height == 2000000.0)
     return;
   if (part->position.y > height) {
@@ -180,7 +180,7 @@ i32 PartDraw_ThermalDetonator(PART_s *part) {
 
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
-extern i32 DAT_00965618;
+extern i32 DAT_00964618;
 extern nuvec_s v001;
 struct GameObject_s;
 struct GAMEPAD_s;
@@ -188,7 +188,7 @@ u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 i32 RotDiff(u16 current, u16 target);
 
 i32 Cheat_IsOn(CHEAT_s *cheat);
-extern CHEAT_s g_unk00936f10[71];
+extern CHEAT_s g_unk00935f10[71];
 void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *pos, int flag);
 struct EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius);
 void Unk00501a40(PART_s *obj, i32 unused);
@@ -203,7 +203,7 @@ void PartKill_ThermalDetonator(PART_s *obj_, i32 arg) {
     GameObject_s *p = obj->owner;
     i32 id = 0x227;
     if (p != NULL && (p->b1fc & 0x80) &&
-        Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERTHERMALDETONATOR])) {
+        Cheat_IsOn(&g_unk00935f10[CHEAT_SUPERTHERMALDETONATOR])) {
       id = 0x1227;
     }
     u8 *r = (u8 *)Detonate(&obj->position, id, 0.75f);
@@ -216,13 +216,13 @@ void PartKill_ThermalDetonator(PART_s *obj_, i32 arg) {
         }
       }
     }
-    if (*(i32 *)&WORLD->current_level == g_unk009ca868) {
+    if (*(i32 *)&WORLD->current_level == g_unk009c9868) {
       Unk00501a40(obj, arg);
     }
   }
 }
 
-extern u32 g_unk009623b4;
+extern u32 g_unk009613b4;
 extern f32 FRAMETIME;
 i32 PartDraw_ThermalDetonator(PART_s *part);
 void PartKill_ThermalDetonator(PART_s *part, i32 reason);
@@ -270,7 +270,7 @@ void FUN_004fa390(GameObject_s *object) {
     origin.z = object->collision_position.z;
     NuVecSub(&movement, (nuvec_s *)&matrix.m30, &origin);
     if (NewRayCastScaleYMask(&origin, &movement, 0.0f, 1.0f, 0,
-                             g_unk009623b4 | 0x1f)) {
+                             g_unk009613b4 | 0x1f)) {
       blocked = 1;
     }
   } else {
@@ -391,7 +391,7 @@ void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
     origin.z = object->collision_position.z;
     NuVecSub(&movement, (nuvec_s *)&matrix.m30, &origin);
     if (NewRayCastScaleYMask(&origin, &movement, 0.0f, 1.0f, 0,
-                             g_unk009623b4 | 0x1f)) {
+                             g_unk009613b4 | 0x1f)) {
       blocked = 1;
     }
   } else {
@@ -496,7 +496,7 @@ void ThermalDetonator_ThrowMom(GameObject_s *object, nuvec_s *velocity) {
     origin.z = object->collision_position.z;
     NuVecSub(&movement, (nuvec_s *)&matrix.m30, &origin);
     NewRayCastScaleYMask(&origin, &movement, 0.0f, 1.0f, 0,
-                         g_unk009623b4 | 0x1f);
+                         g_unk009613b4 | 0x1f);
   } else {
     NuMtxSetTranslation(&matrix, &object->collision_position);
   }
@@ -540,7 +540,7 @@ extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                         f32 end_frame, i32 subtract_blend_out);
 PART_s *FindPart(nuvec_s *position, i32 player, void *owner);
 extern u16 id_POLICECHOPPERBOSS;
-extern u32 g_unk0095f730;
+extern u32 g_unk0095e730;
 i32 SuperWeirdo(GameObject_s *object);
 
 i32 FUN_004fb2d0(GameObject_s *object) {
@@ -572,7 +572,7 @@ i32 FUN_004fb2d0(GameObject_s *object) {
       }
     }
   } else if (WORLD->lev_objs[208].active != 0 && (object->b1fc & 0x80) &&
-             (object->p112c->buttons_pressed & g_unk0095f730) &&
+             (object->p112c->buttons_pressed & g_unk0095e730) &&
              ((object->p54->model_flags & 0x1000000) || SuperWeirdo(object)) &&
              (object->ground_flags != 0 || object->jump_variant_state == 1)) {
     i8 context = object->character_context;
@@ -658,7 +658,7 @@ i32 FUN_004fb660(GameObject_s *object, i32 alt) {
         KillPart(part, 0);
         result = 1;
       }
-    } else if (object->p112c->buttons_pressed & g_unk0095f730) {
+    } else if (object->p112c->buttons_pressed & g_unk0095e730) {
       {
         object->character_context = 0x2e;
         if (object->jump_variant_state == 1) {
@@ -724,7 +724,7 @@ GameObject_s *FindNearestTarget(GameObject_s *object, f32 range, i32 arc) {
     GameObject_s *lock = object->p1158;
     if (lock != 0 && other == lock)
       continue;
-    if (DAT_00965618 == 0 && !(object->flags1414 & 0x4000) &&
+    if (DAT_00964618 == 0 && !(object->flags1414 & 0x4000) &&
         (other->flags1414 & 0x4000))
       continue;
     f32 dist = NuVecDistSqr(&other->position, &object->position, &delta);

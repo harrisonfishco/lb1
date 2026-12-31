@@ -7,7 +7,7 @@
 #include "../nu2api/numath/nuvec.h"
 
 struct GameObject_s;
-struct Unk5d7ee0Node;
+struct Unk5d7ec0Node;
 
 enum {
   BATARANGTARGET_OBJECT,    // GameObject_s
@@ -35,7 +35,7 @@ struct BATARANG_s {             // size 0x190
   f32 bounce_timer;             // 0x168
   f32 flight_time;              // 0x16c
   f32 target_time;              // 0x170, when the last target was added
-  Unk5d7ee0Node *ribbon;        // 0x174
+  Unk5d7ec0Node *ribbon;        // 0x174
   i32 aim_trail_count;          // 0x178
   i32 roll;                     // 0x17c
   u16 yaw;                      // 0x180

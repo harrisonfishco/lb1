@@ -1,5 +1,5 @@
 // batman/interactivedisplaymanager_unk.h: InteractiveDisplayManager, the list
-// of the level's displays (functions in unk_006000c0.cpp; Mac: the tail of
+// of the level's displays (functions in unk_00600090.cpp; Mac: the tail of
 // InteractiveDisplay.cpp; file name unproven).
 #pragma once
 #include "../nu2api/nucore/common.h"

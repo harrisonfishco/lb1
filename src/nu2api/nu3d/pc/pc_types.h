@@ -96,7 +96,7 @@ struct CD3DCoreGrab { // size 0x754
   char f751;
 
   CD3DCoreGrab();
-  // noinline: the atexit stub jumps to 0x52d440.
+  // noinline: the atexit stub jumps to 0x52d420.
   __declspec(noinline) ~CD3DCoreGrab();
 };
 

@@ -62,10 +62,10 @@ void Traffic_rand_interval(NUFPAR *parser);
 void Traffic_tfactor(NUFPAR *parser);
 void Traffic_vehicle(NUFPAR *parser);
 
-i32 g_unk009674d4 = 1;
+i32 g_unk009664d4 = 1;
 NUFPCOMJMP TrafficAnim_ConfigKeywords[2] = {{"yoffset", TrafficAnim_yoffset},
                                             {0, 0}};
-NUFPCOMJMP g_unk009674e8[6] = {{"animobj", Traffic_animobj},
+NUFPCOMJMP g_unk009664e8[6] = {{"animobj", Traffic_animobj},
                                {"frame_interval", Traffic_frame_interval},
                                {"rand_interval", Traffic_rand_interval},
                                {"tfactor", Traffic_tfactor},
@@ -147,7 +147,7 @@ void Traffic_tfactor(NUFPAR *parser) {
   reference_trafficanim.tfactor = NuFParGetFloat(parser);
 }
 
-i32 TrafficFindVehicleUnk00658ff0(char *name) {
+i32 TrafficFindVehicleUnk00658fc0(char *name) {
   i32 i;
   if (name != 0 && parse_worldinfo != 0 && parse_trafficanimsys != 0) {
     for (i = 0; i < parse_trafficanimsys->vehicle_count; i++) {
@@ -172,7 +172,7 @@ i32 TrafficFindVehicleUnk00658ff0(char *name) {
 void Traffic_vehicle(NUFPAR *parser) {
   if (NuFParGetWord(parser) && parse_trafficanimsys != 0 &&
       reference_trafficanim.vehicle_count < 0x10) {
-    i32 index = TrafficFindVehicleUnk00658ff0(parser->word_buf);
+    i32 index = TrafficFindVehicleUnk00658fc0(parser->word_buf);
     if (index >= 0)
       reference_trafficanim
           .vehicle_indices[reference_trafficanim.vehicle_count++] = index;
@@ -222,7 +222,7 @@ void TrafficAnimSys_Configure(WORLDINFO_s *world, char *config) {
   parse_worldinfo = world;
   parse_trafficanimsys = sys;
   memset(&reference_trafficanim, 0, sizeof(reference_trafficanim));
-  NuFParPushCom(parser, g_unk009674e8);
+  NuFParPushCom(parser, g_unk009664e8);
   parsing = 0;
   while (NuFParGetLine(parser) != 0) {
     if (NuFParGetWord(parser) == 0) {
@@ -315,7 +315,7 @@ static TrafficLink *TrafficAnimSys_Free(TRAFFICANIMSYS_s *system,
   return instance;
 }
 
-void FUN_00659480(char *sys) {
+void FUN_00659450(char *sys) {
   i32 i;
   TRAFFICANIM_s *animation;
   i32 animation_index;
@@ -353,7 +353,7 @@ void FUN_00659480(char *sys) {
   }
 }
 
-void FUN_006595f0(TRAFFICANIMSYS_s *system) {
+void FUN_006595c0(TRAFFICANIMSYS_s *system) {
   TrafficLink *instance;
   TRAFFICANIM_s *animation;
   i32 animation_index;
@@ -407,14 +407,14 @@ int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 
-void FUN_00659770(TRAFFICANIMSYS_s *sys) {
+void FUN_00659740(TRAFFICANIMSYS_s *sys) {
   i32 room;
   TMtx matrix;
   if (sys == NULL) {
     return;
   }
 
-  if (g_unk009674d4 != 0) {
+  if (g_unk009664d4 != 0) {
     TrafficDrawLink *instance;
     u32 visible_rooms = 0;
     for (room = 0; room < WORLD->current_gscn->num_rooms && room < 32; ++room) {

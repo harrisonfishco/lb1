@@ -23,7 +23,7 @@ for r in csv.DictReader(open(ROOT+'/config/symbols.csv')):
 out=[]
 for off in range(lo,hi-8,4):
     a,b=struct.unpack('<II',img[off:off+8])
-    if 0x401000<=b<0x73c8fb:
+    if 0x401000<=b<0x73c8cb:
         s=s_at(a)
         if s and re.match(r'^[A-Za-z_][\w ]*$',s):
             cands=[n for k,v in mac.items() for n in v if k.endswith('_'+s.lower()) or k==s.lower()]

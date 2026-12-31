@@ -1,20 +1,20 @@
 # how far src/ is from linking into the whole original file (tools/decomp.py linkstat, make refresh)
 # bytes	section	area	size	done  (done: bytes our objects produce at the original's address)
 bytes	headers	headers	4096	0
-bytes	.text	game	3097133	0
-bytes	.text	libraries	1062043	1601
+bytes	.text	game	3097095	0
+bytes	.text	libraries	1061835	1601
 bytes	.text	thunks	6546	0
-bytes	.text	padding	352166	0
-bytes	.rdata	strings	418462	92661
-bytes	.rdata	functions	264306	9863
+bytes	.text	padding	352412	0
+bytes	.rdata	strings	416322	92481
+bytes	.rdata	functions	264409	9873
 bytes	.rdata	eh	3183	2932
-bytes	.rdata	debug	408	0
-bytes	.rdata	other	244047	19661
-bytes	.rdata	padding	3482	0
-bytes	.data	strings	8933	3524
-bytes	.data	functions	17037	14206
+bytes	.rdata	debug	376	0
+bytes	.rdata	other	244060	19700
+bytes	.rdata	padding	1442	0
+bytes	.data	strings	8937	3524
+bytes	.data	functions	17043	14444
 bytes	.data	eh	34	0
-bytes	.data	other	539244	161744
+bytes	.data	other	539234	161977
 bytes	.idata	all	8318	0
 bytes	.idata	padding	3970	0
 bytes	.shr	all	260	4
@@ -22,19 +22,19 @@ bytes	.shr	padding	3836	0
 bytes	CONST	all	331	0
 bytes	CONST	padding	3765	0
 bytes	.rsrc	RT_RCDATA	883746	0
-bytes	.rsrc	DATA	586824	0
+bytes	.rsrc	DATA	587076	0
 bytes	.rsrc	RT_ICON	45376	0
 bytes	.rsrc	RT_VERSION	896	0
 bytes	.rsrc	RT_MANIFEST	490	0
 bytes	.rsrc	RT_GROUP_ICON	160	0
-bytes	.rsrc	directory	2124	0
-bytes	.bss	all	33916048	33383725
+bytes	.rsrc	directory	1872	0
+bytes	.bss	all	33916048	33382961
 # sym	kind	status	count  (symbols our objects refer to)
 sym	data	library	141
 sym	data	missing	132
-sym	data	ours	5936
-sym	data	spelled	2
+sym	data	ours	5896
+sym	data	spelled	28
 sym	function	library	107
 sym	function	missing	9
-sym	function	ours	7797
-sym	function	spelled	9
+sym	function	ours	7498
+sym	function	spelled	253

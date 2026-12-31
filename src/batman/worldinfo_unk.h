@@ -6,8 +6,8 @@
 
 extern WORLDINFO_s *WORLD;
 extern GAMECAMERA_s *GameCam;
-extern i32 g_unk0095eb8c; // language
-extern i32 g_unk00a96070;
+extern i32 g_unk0095db8c; // language
+extern i32 g_unk00a95070;
 
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 extern "C" nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);

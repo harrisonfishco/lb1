@@ -27,11 +27,11 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 #include "timer_unk.h"
 
 static f32 Arcade_NeedTwoPlayers_Scale = 1.0f;
-f32 g_unk00966918 = -0.55f;
-i32 g_unk00ad1168[2] = {0};
+f32 g_unk00965918 = -0.55f;
+i32 g_unk00ad0168[2] = {0};
 i32 HubArcadeScore[2] = {0};
 i32 Arcade = 0;
-i16 *g_unk00ad117c = 0;
+i16 *g_unk00ad017c = 0;
 
 extern f32 FRAMETIME;
 
@@ -42,7 +42,7 @@ TIMER GameTimer;
 void GameAudio_PlaySfx(i32, nuvec_s *, i32, i32);
 
 extern HubArcadeMode HubArcadeModes[];
-extern i16 g_unk009cd8f4;
+extern i16 g_unk009cc8f4;
 
 extern HubArcadeEntry HubArcadeEntries[5];
 
@@ -53,13 +53,13 @@ bool Arcade_BothPlayersActive(void) { return Players_BothActive() != 0; }
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
 
-i32 FUN_00648150(void) {
+i32 FUN_00648120(void) {
   if (Arcade == 0)
     return HubArcadeEntries->index;
   return -1;
 }
 
-AREADATA_s *FUN_00648170(i32 *out, AREADATA_s **tbl[]) {
+AREADATA_s *FUN_00648140(i32 *out, AREADATA_s **tbl[]) {
   AREADATA_s *l = *tbl[HubArcadeEntries->index];
   if (l && Game_AreaSave && Game_AreaSave[l->index].open != 0)
     return l;
@@ -116,13 +116,13 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
 // from saga legoapi/menus/screens/arcade.cpp
 void Arcade_DrawPanel(i32 paused) {
   if (Arcade != 0 && paused == 0 && Players_BothActive() == 0 &&
-      g_unk00ad117c != 0) {
+      g_unk00ad017c != 0) {
     f32 pulse =
         NuSinApprox((i32)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) *
                           2.0f * 65536.0)) *
             (f64)0.2f +
         (f64)0.8f;
-    SmartTextEx(TTab[*g_unk00ad117c], 0.0f, -0.55f, 1.0f,
+    SmartTextEx(TTab[*g_unk00ad017c], 0.0f, -0.55f, 1.0f,
                 Arcade_NeedTwoPlayers_Scale * (f64)0.6f,
                 Arcade_NeedTwoPlayers_Scale * (f64)0.6f,
                 Arcade_NeedTwoPlayers_Scale * (f64)0.6f, 0, 255, 0, 0,
@@ -137,9 +137,9 @@ extern ADDGAMEMSG AddGameMsg_Default;
 extern WORLDINFO_s *WORLD;
 extern i32 HubArcadePointGoals[5];
 
-extern i32 g_unk009630a4;
-extern i32 g_unk009631b0;
-extern i32 g_unk009631ac;
+extern i32 g_unk009620a4;
+extern i32 g_unk009621b0;
+extern i32 g_unk009621ac;
 void SetBonusWinner(i32 player);
 struct menu_s;
 menu_s *NewMenuBatte(i32, i32, i32);
@@ -167,11 +167,11 @@ void Arcade_AwardPoint(i32 player_index, i32 reset_score, i32 unused) {
     if (Players_BothActive()) {
       earned = 1;
       goal = HubArcadePointGoals[HubArcadeEntries[2].index];
-      g_unk00ad1168[player_index]++;
-      if (goal > 0 && g_unk00ad1168[player_index] >= goal) {
+      g_unk00ad0168[player_index]++;
+      if (goal > 0 && g_unk00ad0168[player_index] >= goal) {
         SetBonusWinner(player_index);
         BonusWinFlag = 0;
-        NewMenuBatte(g_unk009630a4, -1, -1);
+        NewMenuBatte(g_unk009620a4, -1, -1);
         HubArcadeScore[player_index]++;
       }
     } else {
@@ -190,7 +190,7 @@ void Arcade_AwardPoint(i32 player_index, i32 reset_score, i32 unused) {
   if (reset_score != 0) {
     NuSPrintf(text, "%i", HubArcadeScore[player_index]);
   } else {
-    NuSPrintf(text, "%i", g_unk00ad1168[player_index]);
+    NuSPrintf(text, "%i", g_unk00ad0168[player_index]);
   }
   if (player_index == 0) {
     position.x = -0.015f;
@@ -220,11 +220,11 @@ void Arcade_AwardPoint(i32 player_index, i32 reset_score, i32 unused) {
   if (icon == -1) {
     return;
   }
-  if (GCDataList[character_id].movement_type == 0 && icon != g_unk009631b8) {
+  if (GCDataList[character_id].movement_type == 0 && icon != g_unk009621b8) {
     icon++;
   }
   position.x = 0.0f;
-  position.y = g_unk00966918;
+  position.y = g_unk00965918;
   position.z = 1.0f;
   message = AddGameMsg_Default;
   message.scale = 0.333f;
@@ -235,7 +235,7 @@ void Arcade_AwardPoint(i32 player_index, i32 reset_score, i32 unused) {
   message.duration = 2.5f;
   AddGameMsg(&message);
   {
-    i32 marker = player_index == 0 ? g_unk009631b0 : g_unk009631ac;
+    i32 marker = player_index == 0 ? g_unk009621b0 : g_unk009621ac;
     if (WORLD->lev_objs[marker].active != 0) {
       message.special = &WORLD->lev_objs[marker].special;
       AddGameMsg(&message);
@@ -257,23 +257,23 @@ void Arcade_PlayerKilled(i32 player_index, i32 extra) {
 
 extern HubArcadeMode HubArcadeModes[7];
 
-extern i32 g_unk00aca448[2];
+extern i32 g_unk00ac9448[2];
 void PlaySfx(char *name, nuvec_s *position);
 
 void Arcade_AIKilled(i32 p) {
   if ((p == 0 || p == 1) &&
       (HubArcadeModes[HubArcadeEntries[1].index].flags & 2)) {
     if (Players_BothActive()) {
-      g_unk00aca448[p] += 1;
+      g_unk00ac9448[p] += 1;
       PlaySfx("env_padLight_on", NULL);
       if (Player[p] && Player[p]->coin_packet) {
         Player[p]->coin_packet->scale = 1.5f;
       }
-      if (g_unk00aca448[p] >=
+      if (g_unk00ac9448[p] >=
           HubArcadeModes[HubArcadeEntries[1].index].target) {
         Arcade_AwardPoint(p, 0, 0);
-        g_unk00aca448[0] = 0;
-        g_unk00aca448[1] = 0;
+        g_unk00ac9448[0] = 0;
+        g_unk00ac9448[1] = 0;
         if (Player[p == 0] && Player[p == 0]->coin_packet) {
           Player[p == 0]->coin_packet->scale = 1.5f;
         }
@@ -288,7 +288,7 @@ void Arcade_AIKilled(i32 p) {
   }
 }
 
-void FUN_00648850(i32 player_index, u32 *score, u32 previous_score) {
+void FUN_00648820(i32 player_index, u32 *score, u32 previous_score) {
   GameObject_s *object;
   COINPACKET_s *packet;
   i32 other;

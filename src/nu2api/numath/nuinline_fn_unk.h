@@ -269,7 +269,7 @@ static void VisibilityTransformFour(NUVEC4 *out, NUVEC *point, NUMTX *matrix) {
            matrix->m23 * point->z + matrix->m33;
 }
 
-static void Unk_006fd8f0(NUVEC *output, const NUVEC *input,
+static void Unk_006fd8c0(NUVEC *output, const NUVEC *input,
                          const NUMTX *matrix) {
   f32 x =
       input->x * matrix->m00 + input->y * matrix->m10 + input->z * matrix->m20;
@@ -282,7 +282,7 @@ static void Unk_006fd8f0(NUVEC *output, const NUVEC *input,
   output->y = y;
 }
 
-static void Unk_006fd950(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
+static void Unk_006fd920(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
   NuMtxMulArrayVU0(out, left, right, count);
 }
 #endif

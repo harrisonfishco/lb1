@@ -52,5 +52,5 @@ void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data, u32 count);
 void PCDeviceSetWorldIdentity(void);
 void PCDeviceStretchRect(void *src, const void *src_rect, void *dst,
                          const void *dst_rect, i32 filter);
-void PCDeviceUnk005313f0(u32 a, u32 b, u32 c);
+void PCDeviceUnk005313d0(u32 a, u32 b, u32 c);
 }

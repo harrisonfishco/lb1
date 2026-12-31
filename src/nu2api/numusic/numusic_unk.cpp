@@ -38,7 +38,7 @@ i32 NuFParInterpretWordCTX(NUFPAR *parser, void *ctx);
 
 // Empty in this build: the error hook (a table is full, a second Initialise,
 // a parse error).
-static void Unk00536250(...) {}
+static void Unk00536230(...) {}
 
 // name is a pairing hint (saga-pc-guess): verify
 // Empty in this build; called with the name when a track lookup fails.
@@ -61,7 +61,7 @@ f32 NuMusic::GetDuck() {
   return 1.0f;
 }
 
-NuMusic *Unk_005362a0(void) { return the_music_player; }
+NuMusic *Unk_00536280(void) { return the_music_player; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nusound_music.cpp
@@ -459,17 +459,17 @@ i32 NuMusic::GetStatus(u32 class_mask, i32 *per_class_status) {
 }
 
 void NuMusic::GlobalParseErrorFn(NUFPAR *parser) {
-  Unk00536250(parser->word_buf, parser->line_num, parser->file_name);
+  Unk00536230(parser->word_buf, parser->line_num, parser->file_name);
 }
 
 void NuMusic::TrackParseErrorFn(NUFPAR *parser) {
-  Unk00536250(parser->word_buf, parser->line_num, parser->file_name);
+  Unk00536230(parser->word_buf, parser->line_num, parser->file_name);
 }
 
 // from saga-pc nu2api/nusound_music.cpp
 void NuMusic::xIndex(NUFPAR *parser) {
   if (index_count >= 0x800)
-    Unk00536250();
+    Unk00536230();
   indexes[index_count] = NuFParGetFloatRDP(parser);
   current_track->entry_count++;
   index_count++;
@@ -716,7 +716,7 @@ i32 NuMusic::SetAlbum(i32 handle) {
 i32 NuMusic::Initialise(const char *file, char *language_, VARIPTR *cursor,
                         VARIPTR end) {
   if (the_music_player != NULL)
-    Unk00536250();
+    Unk00536230();
   language = language_;
   the_music_player = this;
   pitch_default = 0x1000;
@@ -971,7 +971,7 @@ extern "C" i32 NuSound3InitDefault(SFX_FILE_INFO *samples) {
 f32 NuExp10(f32 x);
 
 struct UnkNuSoundRequest;
-void NuSoundUnk00535780(UnkNuSoundRequest *req);
+void NuSoundUnk00535760(UnkNuSoundRequest *req);
 
 struct UnkStereoPacket {
   i32 option11;
@@ -1037,7 +1037,7 @@ extern "C" i32 NuSoundPlayStereoV(i32 token, ...) {
       packet.option9_mode = 0;
       break;
     default:
-      Unk00536250();
+      Unk00536230();
       break;
     }
     token = va_arg(arguments, i32);
@@ -1047,7 +1047,7 @@ extern "C" i32 NuSoundPlayStereoV(i32 token, ...) {
     packet.last_sample = packet.first_sample + 1;
   }
   va_end(arguments);
-  NuSoundUnk00535780((UnkNuSoundRequest *)&packet);
+  NuSoundUnk00535760((UnkNuSoundRequest *)&packet);
   return 1;
 }
 
@@ -1208,7 +1208,7 @@ i32 NuMusic::Voice::Play() {
 }
 
 extern const f64 g_unk00851130; // 0.0
-extern f32 g_unk0094eb90;
+extern f32 g_unk0094db90;
 void NuSound3SetStreamVolume(int which, int vol);
 
 // Voice::SetStatusFn, expanded in place where it was inlined.
@@ -1223,7 +1223,7 @@ void NuSound3SetStreamVolume(int which, int vol);
 
 // NuMusic::Process(f32) by its saga-pc twin. __fastcall with the float on the
 // stack is the thiscall ABI: the header does not declare the member yet.
-void __fastcall NuMusic_Process_005380f0(NuMusic *music, f32 delta) {
+void __fastcall NuMusic_Process_005380d0(NuMusic *music, f32 delta) {
   if (music == NULL || the_music_player == NULL) {
     return;
   }
@@ -1361,8 +1361,8 @@ void __fastcall NuMusic_Process_005380f0(NuMusic *music, f32 delta) {
     }
     voice->play_time += delta;
   }
-  if (g_unk0094eb90 != 1.0f) {
-    music->duck_current = g_unk0094eb90;
+  if (g_unk0094db90 != 1.0f) {
+    music->duck_current = g_unk0094db90;
   }
 }
 
@@ -1527,7 +1527,7 @@ extern NUFPCOMJMP track_jmp_tab[];
 void NuMusic::ParseTrack(i32 track_class, NUFPAR *parser) {
   NUFPCOMFN prev_handler = NULL;
   if (track_count >= 0x800)
-    Unk00536250();
+    Unk00536230();
   current_track = &tracks[track_count++];
   if (current_album != NULL)
     current_album->tracks_count++;
@@ -1572,7 +1572,7 @@ void NuMusic::xsStrict(NUFPAR *parser, void *thisptr) {
 
 void NuMusic::xAlbum(NUFPAR *parser) {
   if (album_count > 0x200)
-    Unk00536250();
+    Unk00536230();
   current_album = &albums[album_count++];
   current_album->tracks_source = &tracks[track_count];
   current_album->tracks_count = 0;
@@ -1673,17 +1673,17 @@ void NuMusic::xsGlobalAttenuation(NUFPAR *parser, void *thisptr) {
 // from saga-pc nu2api/nusound_music.cpp
 i32 NuMusic::PlayTrack(u32 class_mask) { return PlayTrackI(class_mask, 0); }
 
-void Unk_00539200(void) {}
+void Unk_005391e0(void) {}
 
-void Unk_00539210(...) {}
+void Unk_005391f0(...) {}
 
-extern f32 g_unk0094eb90;
+extern f32 g_unk0094db90;
 extern "C" extern const char *NuMusicVoiceStatusText[8];
 extern "C" extern "C" u32 NuMusicDebugColour;
 extern NUFPCOMJMP track_jmp_tab[];
 extern NUFPCOMJMP top_jmp_tab[];
 
-f32 g_unk0094eb90 = 1.0f; // PCMusicDuckOverride
+f32 g_unk0094db90 = 1.0f; // PCMusicDuckOverride
 extern "C" const char *NuMusicVoiceStatusText[8] = {
     "IDLE_PENDING",    "IDLE",    "PAUSED_PENDING", "PAUSED",
     "SEEKING_PENDING", "SEEKING", "PLAYPENDING",    "PLAYING"};

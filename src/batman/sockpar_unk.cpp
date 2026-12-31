@@ -13,7 +13,7 @@ typedef struct nufpar_s NUFPAR;
 static void SockParBATMAN_one_player_only(NUFPAR *parser, void *ctx);
 static void SockParBATMAN_two_player_only(NUFPAR *parser, void *ctx);
 
-NUFPCOMJMP g_unk00935b14[] = {
+NUFPCOMJMP g_unk00934b14[] = {
     {"one_player_only", (void (*)(NUFPAR *))SockParBATMAN_one_player_only},
     {"two_player_only", (void (*)(NUFPAR *))SockParBATMAN_two_player_only},
     {0, 0},
@@ -40,7 +40,7 @@ void NuFParPopCom(NUFPAR *parser);
 void FUN_004159b0(NUFPAR *parser, void *ctx) {
   if (ctx != 0) {
     if (NuFParGetWord(parser)) {
-      NuFParPushComCTX(parser, g_unk00935b14);
+      NuFParPushComCTX(parser, g_unk00934b14);
       NuFParInterpretWordCTX(parser, ctx);
       NuFParPopCom(parser);
     }

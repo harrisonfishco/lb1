@@ -1,0 +1,2377 @@
+// gameapi/unk_00584760.cpp: particle kill/lookup (saga parts.cpp); a separate
+// TU from parts_unk.cpp: KillPart calls AddScaledFiniteShotDebrisEffect
+// instead of inlining it. File name unproven.
+
+#include "../nu2api/nu3d/nugscn_unk.h"
+#include "../nu2api/nu3d/nuspecial.h"
+#include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/numem.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
+#include "../nu2api/numath/numtx_inline_unk.h"
+#include "../nu2api/numath/nutrig.h"
+#include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec4.h"
+#include "addpart_unk.h"
+#include "gameobject_unk.h"
+#include <float.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+
+// Layouts follow saga-pc legoapi/items/objects/{game_obj,objectsall}.h with
+// the offsets the LB1 disassembly uses (LB1 PART is 0x250 B, saga-pc 0x220).
+
+#define PART_IN_USE 0x1
+#define PART_STATE_IMPACT_PENDING 0x4
+#define PART_STATE_LIT 0x8
+#define PART_STATE_SCALING_UP 0x20
+#define PART_STATE_SCALING_DOWN 0x40
+#define PART_STATE_BELOW_CUTOFF 0x100
+#define PART_STATE_DRAWN 0x200
+#define PART_STATE_LIGHT_SCALE 0x2000
+#define PART_FLAG_KEEP_OFF_SCREEN 0x10
+#define PART_FLAG_DISABLE_DRAW 0x1000
+
+struct PARTTYPE_s {           // size 0x198
+  char name[16];              // 0x000
+  char object_names[8][16];   // 0x010
+  i16 effect_ids[8];          // 0x090
+  i8 effect_pages[8];         // 0x0a0
+  i8 scene_indices[8];        // 0x0a8
+  i8 variant_count;           // 0x0b0
+  u8 variant_mode;            // 0x0b1
+  i8 page;                    // 0x0b2
+  u8 effect_list;             // 0x0b3
+  f32 particle_scale;         // 0x0b4
+  f32 effect_scale;           // 0x0b8
+  f32 lifetime;               // 0x0bc
+  f32 lifetime_random;        // 0x0c0
+  f32 speed;                  // 0x0c4
+  f32 gravity;                // 0x0c8
+  f32 emission_rate;          // 0x0cc
+  f32 bounce;                 // 0x0d0
+  NUVEC position_random;      // 0x0d4
+  NUVEC velocity_random;      // 0x0e0
+  f32 emission_period;        // 0x0ec
+  f32 emission_period_random; // 0x0f0
+  f32 emission_pause;         // 0x0f4
+  f32 emission_pause_random;  // 0x0f8
+  i32 rotation[3];            // 0x0fc
+  i32 rotation_random[3];     // 0x108
+  u32 flags;                  // 0x114
+  i32 trail_effects[2];       // 0x118
+  f32 trail_rates[2];         // 0x120
+  i32 attached_effect;        // 0x128
+  i32 impact_effect;          // 0x12c
+  i32 impact_part;            // 0x130
+  char impact_part_name[16];  // 0x134
+  i32 kill_effect;            // 0x144
+  i32 sounds[4];              // 0x148
+  u8 sound_modes[4];          // 0x158
+  f32 maximum_distance;       // 0x15c
+  NUVEC lighting_scale;       // 0x160
+  f32 last_used_time;         // 0x16c
+  f32 scale;                  // 0x170
+  u32 source_type;            // 0x174
+  i32 unk178;                 // 0x178
+  f32 unk17c;                 // 0x17c
+  i32 debris180;              // 0x180
+  i32 part184;                // 0x184
+  char name188[16];           // 0x188
+};
+
+struct PART_EMIT {             // size 0x6c
+  NUVEC position;              // 0x00
+  i32 effect_id;               // 0x0c
+  char name[16];               // 0x10
+  f32 time_20;                 // 0x20
+  f32 time_24;                 // 0x24
+  f32 time_28;                 // 0x28
+  i16 rotation_2c;             // 0x2c
+  i16 rotation_2e;             // 0x2e
+  i16 rotation_30;             // 0x30
+  i8 page;                     // 0x32
+  u8 variant;                  // 0x33
+  i32 shots_remaining;         // 0x34
+  f32 time_38;                 // 0x38
+  u8 enabled;                  // 0x3c
+  u8 state;                    // 0x3d
+  u8 unknown_3e;               // 0x3e
+  u8 unknown_3f;               // 0x3f
+  f32 camera_distance;         // 0x40
+  i16 trigger_type;            // 0x44
+  i16 trigger_id;              // 0x46
+  i32 instance_id;             // 0x48
+  i32 trailing_state_words[8]; // 0x4c
+};
+
+#include "../nu2api/nu3d/nulightstate_unk.h"
+
+AddPartParams Default_ADDPART = {
+    0,          0,  0,    0,          0,     0.1f, 0.1f,       -5.0f,
+    0.75f,      0,  -1,   0,          0,     0,    0,          0,
+    0,          0,  0,    0,          0,     0,    0,          -1,
+    0,          -1, -1,   60.0f,      60.0f, -1,   -1,         -1,
+    1.0f,       -1, -1,   2000000.0f, 0,     -1,   2000000.0f, 0.016666668f,
+    0xffffffff, 0,  1.0f, 1.0f,       1.0f,  0.0f, {0},        1.0f};
+i32 MAXPARTS = 32;
+i32 g_unk0095d14c = -1;
+f32 g_unk0095d150 = 0.1f; // PartCollisionInterval
+f32 g_unk0095d154 = 0.1f; // PartStopSpeedSquared
+f32 PARTSCALEUPTIME = 0.5f;
+u32 partseed = 0x5c0999;
+i32 g_unk0095d160 = 1;
+i32 edpart_load_particle_page = -1;
+char PartNullInstanceName[14] = "NULL instance";
+i32 edpart_page_stop[8] = {0}; // part_page_on
+PARTTYPE_s part_types[128] = {0};
+PART_s *Part = 0;
+NUVEC PartImpactNormalPrivate = {0};
+i32 g_unk00a351c0[32] = {0}; // part_scene_pageid
+i32 g_unk00a35278 = 0;       // part_platimpactcnt
+PART_EMIT part_emits[40] = {0};
+i32 g_unk00a36360[8] = {0};  // part_page_used
+i32 g_unk00a36380[32] = {0}; // part_scene
+i16 g_unk00a36400[4] = {0};  // PartPlatformImpactList
+void *PartRTL = 0;
+f32 partglobaltime = 0.0f;
+i32 g_unk00a36410 = 0;   // part_types_used
+i32 part_emits_used = 0; // part_emits_used
+i32 g_unk00a36418 = 0;
+i32 g_unk00a3641c = 0;
+
+extern PcGlobalLightingState PCGlobalLightingState;
+void NuRndrSetAmbientLightPS(NUVEC *colour);
+
+void NuRndrSetDirectionalLightsPS(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2,
+                                  nuvec_s *a3, nuvec_s *a4, nuvec_s *a5);
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+static f32 NuFdiv(f32 a, f32 b);
+
+// from saga gameapi/objectsall.cpp
+static void
+PartRuntimeDirectionalLightsPrivate(NUVEC *direction0, NUVEC *colour0,
+                                    NUVEC *direction1, NUVEC *colour1,
+                                    NUVEC *direction2, NUVEC *colour2) {
+  PCGlobalLightingState.direction[0] = *direction0;
+  PCGlobalLightingState.direction[1] = *direction1;
+  PCGlobalLightingState.direction[2] = *direction2;
+  PCGlobalLightingState.intensity[0] = *colour0;
+  PCGlobalLightingState.intensity[1] = *colour1;
+  PCGlobalLightingState.intensity[2] = *colour2;
+  NuRndrSetDirectionalLightsPS(direction0, colour0, direction1, colour1,
+                               direction2, colour2);
+}
+
+static __declspec(noinline) i32 Unk_005838a0(NUVEC *colour) {
+  PCGlobalLightingState.ambient = *colour;
+  // Returns the callee's result (`add esp, 4`, not `pop ecx`).
+  return ((i32 (*)(NUVEC *))NuRndrSetAmbientLightPS)(colour);
+}
+
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+static void NuMtxCopyInline(f32 *dst, f32 *src);
+
+void AddScaledFiniteShotDebrisEffect(i32 *key, i32 effect, NUVEC *position,
+                                     NUVEC *orientation, NUVEC *momentum,
+                                     i32 count, f32 scale);
+void DebFreeInstantly(i32 *key);
+extern "C" void rtlDynamicFree(i32 handle);
+
+extern "C" i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius,
+                          i32 scan_flags);
+extern "C" void NewRayCastGetImpactNormal(NUVEC *normal);
+
+void Unk_00583950(void) {}
+
+i32 PartRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 flags) {
+  i32 hit = NewRayCast(position, movement, radius, flags);
+  NewRayCastGetImpactNormal(&PartImpactNormalPrivate);
+  return hit;
+}
+
+extern "C" i32 NewRayCastGetImpactTerrainType(void);
+extern "C" f32 NewRayCastGetTOFI(void);
+extern "C" i32 NewRayCastHitWallSpline(void);
+extern "C" f32 NewRayCastGetEmbedDist(void);
+extern "C" i32 TerrainPlatId(void);
+
+i32 PartRayCastPlatId(void) { return TerrainPlatId(); }
+
+// from saga gameapi/objectsall.cpp
+void CastPart(PART_s *part, f32 time) {
+  i32 hit;
+  f32 distance;
+  f32 radius;
+  NUVEC movement;
+  NUVEC cast_movement;
+  part->flags148 &= ~PART_STATE_IMPACT_PENDING;
+  part->time_of_impact = time;
+  movement.x = part->time_of_impact * part->velocity.x;
+  movement.y =
+      ((0.5 * part->gravity) * (time * time)) + time * part->velocity.y;
+  movement.z = time * part->velocity.z;
+  if (part->velocity.y > 0.0f && movement.y <= 0.0f) {
+    time = -part->velocity.y / part->gravity;
+    part->time_of_impact = time;
+    movement.x = time * part->velocity.x;
+    movement.y =
+        (0.5 * part->gravity) * (time * time) + time * part->velocity.y;
+    movement.z = time * part->velocity.z;
+  }
+  distance = NuVecMagSqr(&movement);
+  if (distance < 0.001f || distance > 10000.0f || !_finite(distance) ||
+      _isnan(distance)) {
+    *(i8 *)&part->surface219 = -1;
+    return;
+  }
+  if ((part->flags148 & (PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN)) ==
+      PART_STATE_SCALING_UP) {
+    radius = (part->time_step + time) / PARTSCALEUPTIME * part->radius;
+    if (radius > part->radius) {
+      radius = part->radius;
+    }
+    cast_movement = movement;
+    hit = PartRayCast(&part->position, &cast_movement, radius, 0);
+    if (hit == 0) {
+      *(i8 *)&part->surface219 = -1;
+      return;
+    }
+    part->surface219 = NewRayCastGetImpactTerrainType();
+    if ((NewRayCastGetTOFI() > 0.0f || PartImpactNormalPrivate.y > 0.5f) &&
+        ((part->flags10c & 0x10000000) == 0 ||
+         NewRayCastHitWallSpline() != 4)) {
+      part->flags148 |= PART_STATE_IMPACT_PENDING;
+      part->platform_id = TerrainPlatId();
+      part->impact_on_platform = part->platform_id != -1;
+      part->time_of_impact *= NewRayCastGetTOFI();
+      part->impact_position.x = part->position.x + cast_movement.x;
+      part->impact_position.y = part->position.y + cast_movement.y;
+      part->impact_position.z = part->position.z + cast_movement.z;
+      part->impact_normal = PartImpactNormalPrivate;
+      return;
+    }
+    if (hit > 0x10) {
+      part->position.x -=
+          PartImpactNormalPrivate.x * NewRayCastGetEmbedDist() * 1.05f;
+      part->position.y -=
+          PartImpactNormalPrivate.y * NewRayCastGetEmbedDist() * 1.05f;
+      part->position.z -=
+          PartImpactNormalPrivate.z * NewRayCastGetEmbedDist() * 1.05f;
+    }
+  }
+  part->flags148 &= ~(PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN);
+  cast_movement = movement;
+  hit = PartRayCast(&part->position, &cast_movement, part->glow_radius, 0);
+  if (hit == 0) {
+    *(i8 *)&part->surface219 = -1;
+    return;
+  }
+  part->surface219 = NewRayCastGetImpactTerrainType();
+  if ((NewRayCastGetTOFI() > 0.0f || PartImpactNormalPrivate.y > 0.5f) &&
+      ((part->flags10c & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4)) {
+    part->flags148 |= PART_STATE_IMPACT_PENDING;
+    part->platform_id = TerrainPlatId();
+    part->impact_on_platform = part->platform_id != -1;
+    part->time_of_impact *= NewRayCastGetTOFI();
+    part->impact_position.x = part->position.x + cast_movement.x;
+    part->impact_position.y = part->position.y + cast_movement.y;
+    part->impact_position.z = part->position.z + cast_movement.z;
+    part->impact_normal = PartImpactNormalPrivate;
+    return;
+  }
+  if (hit > 0x10) {
+    part->position.x -=
+        PartImpactNormalPrivate.x * NewRayCastGetEmbedDist() * 1.05f;
+    part->position.y -=
+        PartImpactNormalPrivate.y * NewRayCastGetEmbedDist() * 1.05f;
+    part->position.z -=
+        PartImpactNormalPrivate.z * NewRayCastGetEmbedDist() * 1.05f;
+  }
+  radius = (part->time_step - time) / PARTSCALEUPTIME * part->radius;
+  if (!(radius > 0.0f)) {
+    return;
+  }
+  part->flags148 =
+      (part->flags148 & ~(PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN)) |
+      PART_STATE_SCALING_DOWN;
+  cast_movement = movement;
+  if (PartRayCast(&part->position, &cast_movement, radius, 0) == 0) {
+    *(i8 *)&part->surface219 = -1;
+    return;
+  }
+  part->surface219 = NewRayCastGetImpactTerrainType();
+  if ((part->flags10c & 0x10000000) != 0 && NewRayCastHitWallSpline() == 4) {
+    return;
+  }
+  part->flags148 |= PART_STATE_IMPACT_PENDING;
+  part->platform_id = TerrainPlatId();
+  part->impact_on_platform = part->platform_id != -1;
+  part->time_of_impact *= NewRayCastGetTOFI();
+  part->impact_position.x = part->position.x + cast_movement.x;
+  part->impact_position.y = part->position.y + cast_movement.y;
+  part->impact_position.z = part->position.z + cast_movement.z;
+  part->impact_normal = PartImpactNormalPrivate;
+}
+
+void FUN_00583ed0(i32 v) { g_unk0095d160 = v; }
+void NuPartSetSeed(u32 seed) { partseed = seed; }
+
+u32 FUN_00583ef0(void) { return partseed; }
+
+void FUN_00583f00(void) { partglobaltime = 0.0f; }
+
+void PartsClear(void) {
+  if (Part != NULL) {
+    memset(Part, 0, MAXPARTS * 0x250);
+  }
+  g_unk0095d14c = 0;
+}
+
+union PartVariPtr {
+  u32 addr;
+  void *void_ptr;
+};
+
+// from saga gameapi/objectsall.cpp
+void InitParts(i32 count, PartVariPtr *buffer, PartVariPtr end) {
+  i32 i;
+  i32 j;
+  MAXPARTS = count;
+  buffer->addr = (buffer->addr + 15) & ~(u32)15;
+  Part = (PART_s *)buffer->void_ptr;
+  buffer->addr += MAXPARTS * sizeof(PART_s);
+  if (Part != NULL) {
+    memset(Part, 0, MAXPARTS * sizeof(PART_s));
+  }
+  g_unk0095d14c = 0;
+  memset(part_types, 0, sizeof(part_types));
+  for (i = 0; i < 128; ++i) {
+    for (j = 0; j < 8; ++j) {
+      part_types[i].effect_ids[j] = -1;
+      part_types[i].effect_pages[j] = -1;
+    }
+  }
+  g_unk00a36410 = 0;
+  memset(part_emits, 0, sizeof(part_emits));
+  for (i = 0; i < 40; ++i) {
+    part_emits[i].effect_id = -1;
+  }
+  for (i = 0; i < 32; ++i) {
+    g_unk00a351c0[i] = -1;
+  }
+  part_emits_used = 0;
+  for (i = 0; i < 8; ++i) {
+    g_unk00a36360[i] = 0;
+    edpart_page_stop[i] = 0;
+  }
+  for (i = 0; i < 32; ++i) {
+    g_unk00a36380[i] = 0;
+  }
+  g_unk00a35278 = 0;
+}
+
+u32 NuRandIntSeeded(u32 *seed);
+f32 NuRandFloatSeeded(u32 *seed);
+
+void PartRandomizeSeedsUnk(PART_s *p) {
+  for (i32 i = 0; i < 2; i++) {
+    do {
+      p->rotation_axes[i] =
+          (char)(NuRandIntSeeded(&partseed) % 0xffff / 21845 + 1);
+    } while (i == 1 && p->rotation_axes[1] == p->rotation_axes[0]);
+    p->spin_rates[i + 3] =
+        (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) * 65536.0);
+  }
+}
+
+void FUN_00584250(PART_s *p) {
+  p->rotation[0] = (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) *
+                         p->rotation_parameters[3 + 0]) +
+                   p->rotation_parameters[0];
+  p->rotation[1] = (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) *
+                         p->rotation_parameters[3 + 1]) +
+                   p->rotation_parameters[1];
+  p->rotation[2] = (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) *
+                         p->rotation_parameters[3 + 2]) +
+                   p->rotation_parameters[2];
+}
+
+// from saga gameapi/objectsall.cpp
+void PartTimeSlip(void) {
+  i32 i;
+  PARTTYPE_s *types = part_types;
+  for (i = 0; i < 40; ++i) {
+    if (part_emits[i].effect_id != -1) {
+      part_emits[i].time_20 -= 800.0f;
+      part_emits[i].time_24 -= 800.0f;
+      part_emits[i].time_28 -= 800.0f;
+    }
+  }
+  for (i = 0; i < 128; ++i) {
+    if (types[i].effect_ids[0] != -1) {
+      types[i].last_used_time -= 800.0f;
+    }
+  }
+  partglobaltime -= 800.0f;
+}
+
+void PartsRunCallback_005845a0(f32 unused) {
+  PART_s *part = Part;
+  for (i32 i = 0; i < MAXPARTS; i++, part++) {
+    if ((part->flags148 & 1) != 0) {
+      void (*fn)(PART_s *) = part->callback1c8;
+      if (fn != NULL) {
+        fn(part);
+      }
+    }
+  }
+}
+
+// from saga gameapi/objectsall.cpp
+PART_s *HitParts(GameObject_s *excluded_owner, NUVEC *points, i32 point_count,
+                 f32 radius, NUVEC *minimum, NUVEC *maximum, u32 flags) {
+  PART_s *part = Part;
+  i32 index;
+
+  for (index = 0; index < MAXPARTS; ++index, ++part) {
+    i32 point;
+    if ((part->flags148 & PART_IN_USE) == 0 || part->owner == excluded_owner ||
+        (part->flags10c & flags) == 0) {
+      continue;
+    }
+    if (maximum->x < part->collision_min.x ||
+        minimum->x > part->collision_max.x ||
+        maximum->z < part->collision_min.z ||
+        minimum->z > part->collision_max.z ||
+        maximum->y < part->collision_min.y ||
+        minimum->y > part->collision_max.y) {
+      continue;
+    }
+    for (point = point_count - 1; point >= 0; --point) {
+      NUVEC difference;
+      f32 combined_radius;
+      NuVecSub(&difference, &points[point], &part->position);
+      combined_radius = radius + part->radius;
+      if (difference.x * difference.x + difference.y * difference.y +
+              difference.z * difference.z <=
+          combined_radius * combined_radius) {
+        return part;
+      }
+    }
+  }
+  return NULL;
+}
+
+void KillPart(PART_s *part, i32 reason) {
+  if ((part->flags148 & 1) == 0)
+    return;
+  part->flags148 &= ~1;
+  if ((part->flags10c & 0x20000) != 0 && part->debris_key != NULL)
+    DebFreeInstantly((i32 *)part->debris_key);
+  if (part->lighting_template != NULL) {
+    rtlDynamicFree(*part->lighting_template);
+    *part->lighting_template = -1;
+  }
+  if (part->kill_callback != NULL)
+    part->kill_callback(part, reason);
+  if (reason != 6 && part->kill_effect != -1) {
+    i32 key = -1;
+    AddScaledFiniteShotDebrisEffect(&key, part->kill_effect, &part->position, 0,
+                                    0, 1, part->kill_effect_scale);
+  }
+}
+
+void KillAllParts(void) {
+  PART_s *part = Part;
+  if (part != NULL) {
+    for (i32 i = 0; i < MAXPARTS; i++, part++) {
+      if ((part->flags148 & 1) != 0)
+        KillPart(part, 0);
+    }
+  }
+}
+
+PART_s *FindPart(nuvec_s *position, i32 player, void *owner) {
+  if (Part == NULL)
+    return NULL;
+  PART_s *result = NULL;
+  f32 nearest = 1000000.0f;
+  PART_s *part = Part;
+  for (i32 i = 0; i < MAXPARTS; ++i, ++part) {
+    if ((part->flags148 & 1) != 0 &&
+        (player == -1 || part->force_player_mask == player) &&
+        (owner == NULL || part->owner == owner)) {
+      if (position == NULL)
+        return part;
+      f32 distance = NuVecDistSqr(position, &part->position, NULL);
+      if (distance < nearest) {
+        nearest = distance;
+        result = part;
+      }
+    }
+  }
+  return result;
+}
+
+i32 NuStrNICmp(const char *a, const char *b, i32 n);
+
+void SetPartRTLSet(u32 rtl_set) { PartRTL = (void *)rtl_set; }
+f32 NuRandFloatSeeded(u32 *seed);
+i32 FUN_0073c960(f32 v);
+
+void PARTStartOffset(i32 index, f32 offset) {
+  if (index == -1)
+    return;
+  PART_EMIT *e = &part_emits[index];
+  if (e->effect_id == -1)
+    return;
+  PARTTYPE_s *t = &part_types[e->effect_id];
+  if (t->emission_period_random == 0.0f && t->emission_pause_random == 0.0f) {
+    f32 total = t->emission_pause + t->emission_period;
+    f32 s = total * (i32)(partglobaltime / total);
+    s = s + offset;
+    e->time_24 = s;
+    e->time_28 = e->time_24 + t->emission_period;
+    while (e->time_24 < partglobaltime && e->time_28 < partglobaltime) {
+      if (e->time_24 >= e->time_28)
+        e->time_28 = t->emission_period + e->time_24;
+      else
+        e->time_24 = t->emission_pause + e->time_28;
+    }
+  } else {
+    e->time_24 = partglobaltime;
+    e->time_28 = NuRandFloatSeeded(&partseed) * t->emission_period_random +
+                 (t->emission_period + e->time_24);
+  }
+  f32 inv = 1.0f / t->emission_rate;
+  if (e->time_28 < partglobaltime) {
+    e->time_20 = e->time_24 - inv;
+    e->time_38 = partglobaltime;
+  } else {
+    e->time_20 = inv * (i32)(partglobaltime / inv);
+    e->time_38 = partglobaltime;
+  }
+}
+
+i32 PARTLookupType(char *name) {
+  if (name == NULL || name[0] == 0)
+    return -1;
+  for (i32 i = 0; i < 128; ++i) {
+    if (NuStrNICmp(name, part_types[i].name, 16) == 0)
+      return i;
+  }
+  return -1;
+}
+
+i32 NuStrNCmp(const char *a, const char *b, i32 n);
+
+i32 PARTLookupTypePageOnly(char *name, i32 page) {
+  if (name == NULL || name[0] == 0)
+    return -1;
+  if ((u32)(page - 1) <= 6) {
+    for (i32 i = 0; i < 128; ++i) {
+      if (part_types[i].page == page &&
+          NuStrNICmp(name, part_types[i].name, 16) == 0)
+        return i;
+    }
+  }
+  for (i32 i = 0; i < 128; ++i) {
+    if (part_types[i].page == 0 && NuStrNCmp(name, part_types[i].name, 16) == 0)
+      return i;
+  }
+  return -1;
+}
+
+i32 GetPartCount(void) {
+  i32 count = 0;
+  for (i32 i = 0; i < 40; ++i) {
+    if (part_emits[i].effect_id != -1)
+      ++count;
+  }
+  return count;
+}
+
+i32 GetMaxPartTypes(void) { return 0x80; }
+
+char *GetPartName(i32 index) {
+  if (part_types[index].name[0] == 0)
+    return NULL;
+  return part_types[index].name;
+}
+
+void FUN_00584c20(void) {}
+
+f32 PARTGetTotalOnTime(i32 index) {
+  if (index >= 0)
+    return part_types[index].emission_period +
+           part_types[index].emission_period_random;
+  return 0.0f;
+}
+
+f32 PARTGetTotalOffTime(i32 index) {
+  if (index >= 0)
+    return part_types[index].emission_pause +
+           part_types[index].emission_pause_random;
+  return 0.0f;
+}
+
+i32 AddPARTEffect(i32 effect, nuvec_s *position);
+f32 NuRandFloatSeeded(u32 *seed);
+
+void PARTStartOffset(i32 index, f32 offset);
+
+i32 AddPARTEffect(i32 effect, nuvec_s *position) {
+  if (part_emits_used >= 40)
+    return -1;
+  if (part_types[effect].effect_ids[0] == -1)
+    return -1;
+  for (i32 i = 0; i < 40; ++i) {
+    if (part_emits[i].effect_id == -1) {
+      part_emits[i].position = *position;
+      part_emits[i].effect_id = effect;
+      NuStrNCpy(part_emits[i].name, part_types[effect].name, 16);
+      PARTStartOffset(i, 0.0f);
+      part_emits[i].camera_distance = 9999.9f;
+      ++part_emits_used;
+      part_emits[i].rotation_30 = 0;
+      part_emits[i].rotation_2e = 0;
+      part_emits[i].rotation_2c = 0;
+      part_emits[i].page = part_types[effect].page;
+      part_emits[i].shots_remaining = 0;
+      part_emits[i].variant = 0;
+      part_emits[i].trigger_type = 0;
+      part_emits[i].trigger_id = 0;
+      part_emits[i].state = 1;
+      return i;
+    }
+  }
+  return -1;
+}
+
+void RemovePARTEffect(i32 index) {
+  if (index != -1 && index < 40 && part_emits[index].effect_id != -1) {
+    --part_emits_used;
+    part_emits[index].effect_id = -1;
+  }
+}
+
+void PARTEmitterPos(i32 index, f32 x, f32 y, f32 z) {
+  if (index != -1 && index < 40 && part_emits[index].effect_id != -1) {
+    part_emits[index].position.x = x;
+    part_emits[index].position.y = y;
+    part_emits[index].position.z = z;
+  }
+}
+
+void PARTEmitterOrientation(i32 index, i16 emitrotz, i16 emitroty,
+                            i16 emitrotx) {
+  if (index != -1 && index < 40 && part_emits[index].effect_id != -1) {
+    part_emits[index].rotation_30 = emitrotx;
+    part_emits[index].rotation_2e = emitroty;
+    part_emits[index].rotation_2c = emitrotz;
+  }
+}
+
+// from saga legoapi/render/fx/parts.cpp
+i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count) {
+  if (effect == -1)
+    return effect;
+  if (part_types[effect].effect_ids[0] == -1)
+    return -1;
+  i32 index = AddPARTEffect(effect, position);
+  if (index != -1) {
+    part_emits[index].shots_remaining = count;
+    part_emits[index].time_24 = partglobaltime;
+    part_emits[index].time_28 = partglobaltime +
+                                part_types[effect].emission_period +
+                                NuRandFloatSeeded(&partseed) *
+                                    part_types[effect].emission_period_random;
+    part_emits[index].time_20 =
+        partglobaltime - 1.0f / part_types[effect].emission_rate;
+  }
+  return index;
+}
+
+// from saga gameapi/objectsall.cpp
+void KillPartsByScene(void *scene) {
+  PART_s *part = Part;
+  i32 index;
+  for (index = 0; index < MAXPARTS; ++index, ++part) {
+    if ((part->flags148 & PART_IN_USE) != 0 && part->source_special != NULL &&
+        part->special.scene == scene) {
+      memset(&part->special, 0, sizeof(part->special));
+      part->source_special = NULL;
+      part->flags148 &= ~PART_IN_USE;
+    }
+  }
+}
+
+char *NuSpecialGetName(nuhspecial_s *sp);
+
+int NuSpecialExistsFn(nuhspecial_s *sp);
+
+void NuGScnGetSpecial(nuhspecial_s *, NUGSCN *, i32);
+
+i32 NuGScnNumSpecials(NUGSCN *);
+
+// from saga-pc gameapi/objectsall.cpp
+i32 edpartLookupObjectInScene(char *name, NUGSCN *scene) {
+  nuhspecial_s special;
+  i32 count;
+  i32 i;
+  char *special_name;
+  if (name[0] == 0) {
+    return -1;
+  }
+  if (NuStrNCmp(name, PartNullInstanceName, 16) == 0) {
+    return 9999;
+  }
+  if (scene == NULL) {
+    return -1;
+  }
+  count = NuGScnNumSpecials(scene);
+  for (i = 0; i < count; ++i) {
+    NuGScnGetSpecial(&special, scene, i);
+    if (NuSpecialExistsFn(&special)) {
+      special_name = NuSpecialGetName(&special);
+      if (NuStrNCmp(name, special_name, 16) == 0) {
+        return i;
+      }
+    }
+  }
+  return -1;
+}
+
+extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page);
+
+i32 LookupDebrisEffect(char *);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/objectsall.cpp
+i32 LookupDebrisEffectOnLoadPage(char *name) {
+  if (edpart_load_particle_page == -1) {
+    return LookupDebrisEffect(name);
+  }
+  return LookupDebrisEffectPageOnly(name, edpart_load_particle_page);
+}
+
+void edpartSetParticlePage(i32 page) { edpart_load_particle_page = page; }
+
+extern void *unk_00a27d00;
+
+// from saga-pc gameapi/objectsall.cpp
+i32 edpartLookupObject(char *name) {
+  if (((NUGSCN *)unk_00a27d00) == NULL) {
+    return -1;
+  }
+  return edpartLookupObjectInScene(name, ((NUGSCN *)unk_00a27d00));
+}
+
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" char EdFileReadChar(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" i32 EdFileReadInt(void);
+extern "C" u32 EdFileReadUnsignedInt(void);
+extern "C" i16 EdFileReadShort(void);
+extern "C" void EdFileSetMedia(i32 media);
+extern "C" i32 EdFileOpen(char *filepath, i32 mode);
+extern "C" void EdFileSetReadWrongEndianess(i32 value);
+extern "C" i32 EdFileClose(void);
+i32 FindSfxByName(const char *name, i32 n);
+
+#define EDPART_LOOKUP_DEBRIS(name)                                             \
+  (edpart_load_particle_page == -1                                             \
+       ? LookupDebrisEffect(name)                                              \
+       : LookupDebrisEffectPageOnly(name, (i8)edpart_load_particle_page))
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/objectsall.cpp
+void edpartLoadSingleType(PARTTYPE_s *type, i32 version, i32 page) {
+  char name[16];
+  i32 i;
+  i32 scene;
+  char mode;
+  EdFileRead(type->name, 16);
+  if (version >= 6) {
+    for (i = 0; i < 8; ++i) {
+      type->effect_pages[i] = EdFileReadChar();
+    }
+  } else {
+    if (version >= 2) {
+      type->effect_pages[0] = EdFileReadChar();
+    } else {
+      type->effect_pages[0] = 0;
+    }
+    for (i = 1; i < 8; ++i) {
+      type->effect_pages[i] = -1;
+    }
+  }
+  if (version >= 6) {
+    for (i = 0; i < 8; ++i) {
+      EdFileRead(type->object_names[i], 16);
+      type->effect_ids[i] = -1;
+      if (type->effect_pages[i] == 0) {
+        for (scene = 0; scene < 32; ++scene) {
+          if (g_unk00a351c0[scene] == page) {
+            type->effect_ids[i] = edpartLookupObjectInScene(
+                type->object_names[i], (NUGSCN *)g_unk00a36380[scene]);
+          }
+          if (type->effect_ids[i] != -1) {
+            type->scene_indices[i] = scene;
+            break;
+          }
+        }
+      } else if (type->effect_pages[i] == 1) {
+        for (scene = 0; scene < 32; ++scene) {
+          if (g_unk00a351c0[scene] == 0) {
+            type->effect_ids[i] = edpartLookupObjectInScene(
+                type->object_names[i], (NUGSCN *)g_unk00a36380[scene]);
+          }
+          if (type->effect_ids[i] != -1) {
+            type->scene_indices[i] = scene;
+            break;
+          }
+        }
+      }
+      if (type->effect_ids[i] == -1 && type->object_names[i][0] != 0) {
+        type->effect_ids[i] = 9998;
+      }
+    }
+  } else {
+    EdFileRead(type->object_names[0], 16);
+    type->effect_ids[0] = -1;
+    if (type->effect_pages[0] == 0) {
+      for (scene = 0; scene < 32; ++scene) {
+        if (g_unk00a351c0[scene] == page) {
+          type->effect_ids[0] = edpartLookupObjectInScene(
+              type->object_names[0], (NUGSCN *)g_unk00a36380[scene]);
+        }
+        if (type->effect_ids[0] != -1) {
+          type->scene_indices[0] = scene;
+          break;
+        }
+      }
+    } else if (type->effect_pages[0] == 1) {
+      for (scene = 0; scene < 32; ++scene) {
+        if (g_unk00a351c0[scene] == 0) {
+          type->effect_ids[0] = edpartLookupObjectInScene(
+              type->object_names[0], (NUGSCN *)g_unk00a36380[scene]);
+        }
+        if (type->effect_ids[0] != -1) {
+          type->scene_indices[0] = scene;
+          break;
+        }
+      }
+    }
+    if (type->effect_ids[0] == -1 && type->object_names[0][0] != 0) {
+      type->effect_ids[0] = 9998;
+    }
+  }
+  type->variant_count = 0;
+  for (i = 0; i < 8; ++i) {
+    if (type->effect_ids[i] != -1 && type->effect_ids[i] != 9999) {
+      ++type->variant_count;
+    }
+  }
+  if (version >= 6) {
+    type->variant_mode = EdFileReadChar();
+  } else {
+    type->variant_mode = 0;
+  }
+  if (version >= 16) {
+    type->particle_scale = EdFileReadFloat();
+    type->effect_scale = EdFileReadFloat();
+  } else {
+    type->particle_scale = 1.0f;
+    type->effect_scale = 1.0f;
+  }
+  type->lifetime = EdFileReadFloat();
+  if (version >= 14) {
+    type->lifetime_random = EdFileReadFloat();
+  } else {
+    type->lifetime_random = 0.0f;
+  }
+  type->speed = EdFileReadFloat();
+  type->gravity = EdFileReadFloat();
+  type->emission_rate = EdFileReadFloat();
+  if (version >= 8) {
+    type->bounce = EdFileReadFloat();
+  } else {
+    type->bounce = 0.75f;
+  }
+  type->position_random.x = EdFileReadFloat();
+  type->position_random.y = EdFileReadFloat();
+  type->position_random.z = EdFileReadFloat();
+  type->velocity_random.x = EdFileReadFloat();
+  type->velocity_random.y = EdFileReadFloat();
+  type->velocity_random.z = EdFileReadFloat();
+  type->emission_period = EdFileReadFloat();
+  type->emission_period_random = EdFileReadFloat();
+  type->emission_pause = EdFileReadFloat();
+  type->emission_pause_random = EdFileReadFloat();
+  if (version >= 13) {
+    type->rotation[0] = EdFileReadInt();
+    type->rotation[1] = EdFileReadInt();
+    type->rotation[2] = EdFileReadInt();
+    type->rotation_random[0] = EdFileReadInt();
+    type->rotation_random[1] = EdFileReadInt();
+    type->rotation_random[2] = EdFileReadInt();
+  } else {
+    type->rotation[0] = EdFileReadShort();
+    type->rotation[1] = EdFileReadShort();
+    type->rotation[2] = EdFileReadShort();
+    type->rotation_random[0] = EdFileReadShort();
+    type->rotation_random[1] = EdFileReadShort();
+    type->rotation_random[2] = EdFileReadShort();
+  }
+  type->flags = EdFileReadUnsignedInt();
+  if (type->effect_ids[0] == 9999) {
+    type->flags |= 0x10;
+  }
+  if (version >= 9) {
+    EdFileRead(name, 16);
+    type->trail_effects[0] = EDPART_LOOKUP_DEBRIS(name);
+    EdFileRead(name, 16);
+    type->trail_effects[1] = EDPART_LOOKUP_DEBRIS(name);
+    EdFileRead(name, 16);
+    type->attached_effect = EDPART_LOOKUP_DEBRIS(name);
+    type->trail_rates[0] = EdFileReadFloat();
+    type->trail_rates[1] = EdFileReadFloat();
+  } else if (version >= 5) {
+    EdFileRead(name, 16);
+    type->trail_effects[0] = EDPART_LOOKUP_DEBRIS(name);
+    type->trail_effects[1] = -1;
+    EdFileRead(name, 16);
+    type->attached_effect = EDPART_LOOKUP_DEBRIS(name);
+    type->trail_rates[0] = EdFileReadFloat();
+    type->trail_rates[1] = 60.0f;
+  } else if (version >= 3) {
+    type->trail_effects[0] = -1;
+    type->trail_effects[1] = -1;
+    type->attached_effect = -1;
+    mode = EdFileReadChar();
+    EdFileRead(name, 16);
+    if (mode == 0) {
+      type->trail_effects[0] = EDPART_LOOKUP_DEBRIS(name);
+    } else if (mode == 1) {
+      type->attached_effect = EDPART_LOOKUP_DEBRIS(name);
+    }
+    type->trail_rates[0] = EdFileReadFloat();
+    type->trail_rates[1] = 60.0f;
+  } else {
+    type->trail_effects[0] = -1;
+    type->trail_effects[1] = -1;
+    type->attached_effect = -1;
+    type->trail_rates[0] = 60.0f;
+    type->trail_rates[1] = 60.0f;
+  }
+  if (version >= 4) {
+    EdFileRead(name, 16);
+    type->kill_effect = EDPART_LOOKUP_DEBRIS(name);
+    EdFileRead(name, 16);
+    type->impact_effect = EDPART_LOOKUP_DEBRIS(name);
+  } else {
+    type->impact_effect = -1;
+    type->kill_effect = -1;
+  }
+  if (version >= 12) {
+    EdFileRead(type->impact_part_name, 16);
+    type->impact_part = PARTLookupType(type->impact_part_name);
+  } else {
+    type->impact_part_name[0] = 0;
+    type->impact_part = -1;
+  }
+  if (version >= 7) {
+    for (i = 0; i < 4; ++i) {
+      EdFileRead(name, 16);
+      if (name[0] != 0) {
+        type->sounds[i] = FindSfxByName(name, 16);
+      }
+    }
+    for (i = 0; i < 4; ++i) {
+      type->sound_modes[i] = EdFileReadChar();
+    }
+  } else {
+    for (i = 0; i < 4; ++i) {
+      type->sounds[i] = -1;
+      type->sound_modes[i] = 0;
+    }
+  }
+  if (version >= 10) {
+    type->maximum_distance = EdFileReadFloat();
+  } else {
+    type->maximum_distance = 25.0f;
+  }
+  if (version >= 15) {
+    type->lighting_scale.x = EdFileReadFloat();
+    type->lighting_scale.y = EdFileReadFloat();
+    type->lighting_scale.z = EdFileReadFloat();
+  } else {
+    type->lighting_scale.x = 1.0f;
+    type->lighting_scale.y = 1.0f;
+    type->lighting_scale.z = 1.0f;
+  }
+  type->scale = 1.0f;
+  type->source_type = 0;
+  if (version >= 17) {
+    type->unk178 = EdFileReadInt();
+    type->unk17c = EdFileReadFloat();
+    EdFileRead(name, 16);
+    type->debris180 = LookupDebrisEffect(name);
+    EdFileRead(type->name188, 16);
+    type->part184 = PARTLookupType(type->name188);
+  } else {
+    type->unk17c = 0.0f;
+    type->unk178 = 0;
+    type->debris180 = -1;
+    type->part184 = -1;
+    type->name188[0] = 0;
+  }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/objectsall.cpp
+i32 edpartLoadPageEx(char *path, i8 mode, struct nugscn_s **scenes,
+                     i32 scene_count) {
+  i32 page;
+  i32 scene_slot;
+  i32 i;
+  i32 version;
+  i32 type_count;
+  i32 skipped_types;
+  i32 type_slot;
+  i32 emitter_count;
+  i32 emitter_slot;
+  i32 sound;
+  PARTTYPE_s discarded_type;
+  if (mode == 0) {
+    page = 0;
+  } else {
+    page = -1;
+    for (i = 1; i < 8; ++i) {
+      if (g_unk00a36360[i] == 0) {
+        page = i;
+        break;
+      }
+    }
+    if (page == -1) {
+      return -1;
+    }
+  }
+  scene_slot = 0;
+  for (i = 0; i < scene_count; ++i) {
+    if (scenes[i] != NULL) {
+      while (g_unk00a36380[scene_slot] != 0 && scene_slot < 32) {
+        ++scene_slot;
+      }
+      if (scene_slot < 32) {
+        g_unk00a36380[scene_slot] = (i32)scenes[i];
+        g_unk00a351c0[scene_slot] = page;
+      }
+    }
+  }
+  EdFileSetMedia(1);
+  if (EdFileOpen(path, 0) != 0) {
+    EdFileSetReadWrongEndianess(1);
+    version = EdFileReadInt();
+    if (version < 1) {
+      EdFileClose();
+      return -1;
+    }
+    if (version <= 17) {
+      type_count = EdFileReadInt();
+      type_slot = 0;
+      skipped_types = 0;
+      if (type_count + g_unk00a36410 > 128) {
+        skipped_types = type_count + g_unk00a36410 - 128;
+        type_count -= skipped_types;
+      }
+      for (i = 0; i < type_count; ++i) {
+        while (part_types[type_slot].name[0] != 0) {
+          ++type_slot;
+        }
+        edpartLoadSingleType(&part_types[type_slot], version, page);
+        if (part_types[type_slot].name[0] != 0) {
+          part_types[type_slot].page = page;
+          part_types[type_slot].effect_list = mode;
+          ++g_unk00a36410;
+        }
+      }
+      for (i = 0; i < skipped_types; ++i) {
+        edpartLoadSingleType(&discarded_type, version, page);
+      }
+      emitter_count = EdFileReadInt();
+      emitter_slot = 0;
+      if (emitter_count + part_emits_used > 40) {
+        emitter_count = 40 - part_emits_used;
+      }
+      for (i = 0; i < emitter_count; ++i) {
+        while (part_emits[emitter_slot].effect_id != -1) {
+          ++emitter_slot;
+        }
+        part_emits[emitter_slot].position.x = EdFileReadFloat();
+        part_emits[emitter_slot].position.y = EdFileReadFloat();
+        part_emits[emitter_slot].position.z = EdFileReadFloat();
+        EdFileRead(part_emits[emitter_slot].name, 16);
+        part_emits[emitter_slot].effect_id =
+            PARTLookupTypePageOnly(part_emits[emitter_slot].name, page);
+        part_emits[emitter_slot].rotation_30 = EdFileReadShort();
+        part_emits[emitter_slot].rotation_2e = EdFileReadShort();
+        part_emits[emitter_slot].rotation_2c = EdFileReadShort();
+        if (version >= 11) {
+          part_emits[emitter_slot].trigger_type = EdFileReadShort();
+          part_emits[emitter_slot].trigger_id = EdFileReadShort();
+        } else {
+          part_emits[emitter_slot].trigger_type = 0;
+          part_emits[emitter_slot].trigger_id = 0;
+        }
+        part_emits[emitter_slot].page = page;
+        part_emits[emitter_slot].enabled = 0;
+        for (sound = 0; sound < 4; ++sound) {
+          if (part_types[part_emits[emitter_slot].effect_id].sounds[sound] !=
+                  -1 &&
+              part_types[part_emits[emitter_slot].effect_id]
+                      .sound_modes[sound] != 0) {
+            part_emits[emitter_slot].enabled = 1;
+            break;
+          }
+        }
+        if (part_emits[emitter_slot].effect_id != -1) {
+          ++part_emits_used;
+          PARTStartOffset(emitter_slot, 0.0f);
+          part_emits[emitter_slot].state = 1;
+        }
+      }
+      EdFileSetReadWrongEndianess(0);
+      EdFileClose();
+      g_unk00a36360[page] = 1;
+      if (page == 0) {
+        edpart_page_stop[0] = 1;
+      }
+      return page;
+    }
+    EdFileClose();
+  }
+  return -1;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/objectsall.cpp
+i32 edpartLoadPage(char *path, i8 mode, NUGSCN *scene) {
+  return edpartLoadPageEx(path, mode, &scene, 1);
+}
+
+void edpartStartPage(char page) {
+  extern i32 edpart_page_stop[];
+  for (i32 i = 0; i < 40; i++) {
+    if (part_emits[i].effect_id != -1 && part_emits[i].page == page) {
+      part_emits[i].camera_distance = 9999.9f;
+    }
+  }
+  edpart_page_stop[page] = 1;
+}
+
+void edpartStopPage(char page) {
+  extern i32 edpart_page_stop[];
+  edpart_page_stop[page] = 0;
+}
+void KillPartsByScene(void *scene);
+
+void FUN_00585e00(char page) {
+  i32 pg = page;
+  if (edpart_page_stop[pg] != 0) {
+    edpart_page_stop[pg] = 0;
+  }
+  PARTTYPE_s *p = part_types;
+  while ((i32)(char *)p < (i32)&part_types[128]) {
+    if (p->page == page && p->name[0] != 0) {
+      p->name[0] = 0;
+      p->effect_ids[0] = -1;
+      g_unk00a36410--;
+    }
+    p++;
+  }
+  char *s = (char *)&part_emits->effect_id;
+  while ((i32)s < (i32)&part_emits[40].effect_id) {
+    if (s[0x26] == page && *(i32 *)s != -1) {
+      *(i32 *)s = -1;
+      part_emits_used--;
+    }
+    s += 0x6c;
+  }
+  for (i32 i = 0; i < 32; i++) {
+    if (g_unk00a351c0[i] == pg) {
+      ((void (*)(i32))KillPartsByScene)(g_unk00a36380[i]);
+      g_unk00a36380[i] = 0;
+      g_unk00a351c0[i] = -1;
+    }
+  }
+  g_unk00a36360[pg] = 0;
+}
+
+void FUN_00585ec0(i32 index, f32 scale) {
+  PARTTYPE_s *p = &part_types[index];
+  p->particle_scale *= scale;
+  p->effect_scale *= scale;
+  p->speed *= scale;
+  p->gravity *= scale;
+  p->position_random.x *= scale;
+  p->position_random.y *= scale;
+  p->position_random.z *= scale;
+  p->velocity_random.x *= scale;
+  p->velocity_random.y *= scale;
+  p->velocity_random.z *= scale;
+  p->maximum_distance *= scale;
+}
+
+struct AddPartLightData {
+  u8 pad00[0xb0];
+  NUVEC intensity_vectors[3]; // 0xb0
+  NUVEC direction[3];         // 0xd4
+  NUVEC ambient;              // 0xf8
+};
+
+i32 CreateScaledEffect(i32 effect, f32 scale);
+void AddDebrisEffect(i32 *key, i32 effect, f32 x, f32 y, f32 z);
+void FUN_0057dd50(i32 handle, f32 value);
+i32 rtlDynamicAllocTemplate(struct RTL_SET *set, i32 user_id);
+
+extern "C" struct numtx_s vumtx_identity;
+
+static __declspec(noinline) void FUN_00585f70(f32 *dst) {
+  NuMtxCopyInline(dst, (&vumtx_identity.m00));
+}
+
+// from saga-pc gameapi/objectsall.cpp
+PART_s *AddPart(AddPartParams *parameters) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    Unk_005838a0(0);
+    FUN_00585f70(0);
+  }
+  NUVEC forward = {0.0f, 0.0f, -1.0f};
+  PART_s *part;
+  i32 scanned;
+  u8 hostility_group;
+
+  if (parameters->special == NULL && parameters->part_id != -1 &&
+      parameters->part_id != 9999) {
+    return NULL;
+  }
+  if (parameters->special != NULL &&
+      NuSpecialExistsFn(parameters->special) == 0) {
+    return NULL;
+  }
+  scanned = 0;
+  while ((Part[g_unk0095d14c].flags148 & PART_IN_USE) != 0 &&
+         (Part[g_unk0095d14c].flags10c & 0x200) != 0 && scanned < MAXPARTS) {
+    if (++g_unk0095d14c == MAXPARTS) {
+      g_unk0095d14c = 0;
+    }
+    ++scanned;
+  }
+  if (scanned == MAXPARTS) {
+    return NULL;
+  }
+  part = &Part[g_unk0095d14c];
+  if ((part->flags148 & PART_IN_USE) != 0) {
+    if (part->destroy_callback != NULL) {
+      part->destroy_callback(part);
+    }
+    KillPart(part, 0);
+  }
+  if (parameters->matrix != NULL) {
+    NUMTX matrix;
+    part->transform = *parameters->matrix;
+    matrix = *parameters->matrix;
+    NuVecMtxRotate(&forward, &forward, &matrix);
+    part->rotation_y = (u16)NuAtan2D(forward.x, forward.z);
+    NuVecRotateY(&forward, &forward, -part->rotation_y);
+    part->rotation_x = (u16)-NuAtan2D(forward.y, forward.z);
+  } else if (parameters->position != NULL) {
+    NuMtxSetTranslation(&part->transform, parameters->position);
+  } else {
+    return NULL;
+  }
+  part->previous_position = part->position;
+  part->owner = parameters->owner;
+  part->recipient = parameters->recipient;
+  part->velocity = *parameters->velocity;
+  part->time_remaining = part->initial_time = parameters->fade_time;
+  part->force_player_mask = -1;
+  part->effect_slot = -1;
+  part->scale_time = 0.0f;
+  part->time_step = parameters->time_step;
+  part->flags148 =
+      (part->flags148 & ~PART_STATE_SCALING_DOWN) | PART_STATE_SCALING_UP;
+  part->radius = parameters->start_radius;
+  part->glow_radius = (part->time_step / PARTSCALEUPTIME) * part->radius;
+  part->collision_radius = parameters->end_radius;
+  part->f224 = parameters->model_scale;
+  part->gravity = parameters->gravity;
+  part->bounce = parameters->bounce;
+  part->cutoff_height = parameters->lifetime;
+  part->type = (i16)parameters->part_id;
+  part->flags148 = (part->flags148 & ~0x2) | PART_IN_USE;
+  part->flags10c = parameters->flags;
+  part->b21a = parameters->flicker_flags;
+  part->flags148 &= ~0x4000;
+  if (parameters->lighting_data != NULL) {
+    part->lighting[0] = parameters->lighting_data->intensity_vectors[0];
+    part->lighting[3] = parameters->lighting_data->direction[0];
+    part->lighting[1] = parameters->lighting_data->intensity_vectors[1];
+    part->lighting[4] = parameters->lighting_data->direction[1];
+    part->lighting[2] = parameters->lighting_data->intensity_vectors[2];
+    part->lighting[5] = parameters->lighting_data->direction[2];
+    part->lighting[6] = parameters->lighting_data->ambient;
+    part->flags148 |= PART_STATE_LIT;
+  } else {
+    part->flags148 &= ~PART_STATE_LIT;
+    if (parameters->lighting_scale_x != 1.0f ||
+        parameters->lighting_scale_y != 1.0f ||
+        parameters->lighting_scale_z != 1.0f) {
+      part->lighting[6] = *(NUVEC *)&parameters->lighting_scale_x;
+      part->flags148 |= PART_STATE_LIGHT_SCALE;
+    } else {
+      part->flags148 &= ~PART_STATE_LIGHT_SCALE;
+    }
+  }
+  part->source_special = parameters->special;
+  if (part->source_special != NULL) {
+    part->special = *part->source_special;
+  } else {
+    memset(&part->special, 0, sizeof(part->special));
+  }
+  part->flags148 &= ~0x14u;
+  part->time_of_impact = 0.0f;
+  part->collision_min.x = part->position.x - part->radius;
+  part->collision_max.x = part->position.x + part->radius;
+  part->collision_min.y = part->position.y - part->radius;
+  part->collision_max.y = part->position.y + part->radius;
+  part->collision_min.z = part->position.z - part->radius;
+  part->collision_max.z = part->position.z + part->radius;
+  part->callback1b0 = parameters->callback_30;
+  part->move_callback = parameters->move_fn;
+  part->deflect_callback = parameters->deflect_fn;
+  part->impact_callback = parameters->impact_fn;
+  part->collision_callback = parameters->collision_fn;
+  part->kill_callback = parameters->kill_fn;
+  part->callback1c8 = parameters->unknown_fn_48;
+  part->update_callback = parameters->update_fn;
+  part->stop_callback = parameters->stop_fn;
+  part->destroy_callback = parameters->destroy_fn;
+  part->draw_callback = parameters->draw_fn;
+  memcpy(part->rotation_parameters, parameters->rotation_parameters,
+         sizeof(part->rotation_parameters));
+  part->spin_rates[0] = 0;
+  part->spin_rates[1] = 0;
+  part->spin_rates[2] = 0;
+  part->spin_rates[3] = 0;
+  part->spin_rates[4] = 0;
+  if ((part->flags10c & 0x80) != 0) {
+    PartRandomizeSeedsUnk(part);
+  }
+  if ((part->flags10c & 0x100000) != 0) {
+    FUN_00584250(part);
+  }
+  if (parameters->effect_id_5c != -1) {
+    i32 effect;
+    part->inline_debris_handle = -1;
+    part->debris_key = &part->inline_debris_handle;
+    if (parameters->effect_scale != 1.0f) {
+      effect = CreateScaledEffect(parameters->effect_id_5c,
+                                  parameters->effect_scale);
+    } else {
+      effect = parameters->effect_id_5c;
+    }
+    AddDebrisEffect(part->debris_key, effect, part->position.x,
+                    part->position.y, part->position.z);
+    FUN_0057dd50(*part->debris_key, 0.0f);
+  } else {
+    part->debris_key = parameters->debris_handle;
+  }
+  part->trail_effects[0] = parameters->trail_effect_a;
+  part->trail_rates[0] = parameters->trail_rate_a;
+  part->trail_effects[1] = parameters->trail_effect_b;
+  part->trail_rates[1] = parameters->trail_rate_b;
+  part->impact_effect = parameters->impact_effect;
+  part->impact_part = parameters->impact_part;
+  part->i204 = parameters->word_84;
+  part->i208 = parameters->word_88;
+  part->f108 = parameters->float_8c;
+  part->kill_effect = parameters->kill_effect;
+  part->kill_effect_scale = parameters->effect_scale;
+  part->previous_transform = part->transform;
+  part->carried_blowup = 0;
+  part->first_frame = 1;
+  memset(&part->force_flags, 0, sizeof(*part) - offsetof(PART_s, force_flags));
+  hostility_group = (u8)parameters->hostility_group;
+  part->hostility = hostility_group;
+  part->flags148 |= 0x1800;
+  part->damage = 1;
+  if ((part->flags10c & 0x2000) != 0 && parameters->lighting_handle != NULL &&
+      PartRTL != NULL) {
+    part->lighting_template = parameters->lighting_handle;
+    *parameters->lighting_handle =
+        rtlDynamicAllocTemplate((RTL_SET *)PartRTL, parameters->lighting_id);
+  }
+  if (++g_unk0095d14c == MAXPARTS) {
+    g_unk0095d14c = 0;
+  }
+  return part;
+}
+
+// from saga-pc gameapi/objectsall.cpp
+void edpartDestroy(i32 index) {
+  if (part_emits[index].effect_id != -1) {
+    --part_emits_used;
+    part_emits[index].effect_id = -1;
+  }
+}
+
+void AddVariableShotPARTEffect(i32, NUVEC *, f32, f32, NUMTX *);
+
+i32 CreateScaledPARTEffect(i32, f32);
+
+void FUN_00586780(void) {
+  g_unk00a3641c++;
+  if (g_unk00a3641c > 5) {
+    i32 idx = g_unk00a36418;
+    g_unk00a3641c = 0;
+    if (part_types[idx].effect_ids[0] != -1) {
+      if (partglobaltime > part_types[idx].last_used_time + 5.0) {
+        if (part_types[idx].scale != 1.0f) {
+          i32 used = part_emits_used;
+          char *s = (char *)&part_emits->effect_id;
+          while ((i32)s < (i32)&part_emits[40].effect_id) {
+            i32 e = *(i32 *)s;
+            if (e == idx && e != -1) {
+              *(i32 *)s = -1;
+              used--;
+            }
+            s += 0x6c;
+          }
+          g_unk00a36410--;
+          part_emits_used = used;
+          part_types[idx].name[0] = 0;
+          part_types[idx].effect_ids[0] = -1;
+        }
+      }
+    }
+    idx++;
+    g_unk00a36418 = idx;
+    if (idx >= 0x80) {
+      g_unk00a36418 = 0;
+    }
+  }
+}
+
+i32 NuSpecialDrawAt(nuhspecial_s *, NUMTX *);
+void FUN_00692890(NUVEC *out, NUVEC *v, NUMTX *m);
+void PlaySfxById(i32 sfx_id, NUVEC *position);
+extern "C" void SetSfxBitOnByIndex(i32 index);
+f32 CameraEmitterDistance(NUVEC *pos);
+extern NUMTX numtx_identity;
+extern char g_credits_flags[0x80]; // debris_object_switches
+
+// from saga-pc gameapi/objectsall.cpp
+void UpdatePartEmits(f32 time) {
+  i32 switch_changes[32][2];
+  i32 i;
+  i32 sound;
+  i32 remaining;
+  i32 variant;
+  PART_EMIT *emitter;
+  PARTTYPE_s *type;
+  AddPartParams params;
+  NUVEC position;
+  NUVEC velocity;
+  NUMTX matrix;
+  nuhspecial_s special;
+  f32 interval;
+  f32 shift;
+  f32 previous_distance;
+  f32 emission_time;
+  f32 pause;
+  i16 angle_x;
+  i16 angle_y;
+  i16 angle_z;
+  i32 last_switch_change = -1;
+  for (i = 0; i < 40; ++i) {
+    emitter = &part_emits[i];
+    if (edpart_page_stop[emitter->page] == 0 || emitter->effect_id == -1) {
+      continue;
+    }
+    type = &part_types[emitter->effect_id];
+    if (type->effect_ids[0] == -1) {
+      continue;
+    }
+    interval = (1.0f / type->emission_rate);
+    if (emitter->trigger_type == 1 && emitter->state != 2) {
+      if (emitter->trigger_id != -1) {
+        switch (((u8 *)g_credits_flags)[emitter->trigger_id]) {
+        case 0:
+          emitter->state = 0;
+          break;
+        case 1:
+          emitter->state = 1;
+          break;
+        case 2:
+          last_switch_change = (last_switch_change + 1) & 31;
+          emitter->state = 2;
+          switch_changes[last_switch_change][1] = 4;
+          switch_changes[last_switch_change][0] = emitter->trigger_id;
+          break;
+        case 3:
+          emitter->state = 2;
+          last_switch_change = (last_switch_change + 1) & 31;
+          switch_changes[last_switch_change][1] = 0;
+          switch_changes[last_switch_change][0] = emitter->trigger_id;
+          break;
+        case 4:
+          last_switch_change = (last_switch_change + 1) & 31;
+          switch_changes[last_switch_change][1] = 0;
+          switch_changes[last_switch_change][0] = emitter->trigger_id;
+          break;
+        }
+      }
+      if (emitter->state == 2) {
+        PARTStartOffset(i, 0.0f);
+        shift = emitter->time_24 - partglobaltime;
+        emitter->time_24 -= shift;
+        emitter->time_28 -= shift;
+        emitter->time_20 = partglobaltime - interval;
+      }
+    }
+    previous_distance = emitter->camera_distance;
+    emitter->camera_distance = CameraEmitterDistance(&emitter->position);
+    if (emitter->enabled != 0) {
+      for (sound = 0; sound < 4; ++sound) {
+        if (type->sounds[sound] != -1) {
+          SetSfxBitOnByIndex(type->sounds[sound]);
+          if (type->sound_modes[sound] == 4) {
+            PlaySfxById(type->sounds[sound], &emitter->position);
+          }
+        }
+      }
+    }
+    remaining = 0;
+    if ((type->flags & 0x400000) != 0) {
+      if (emitter->camera_distance < type->maximum_distance &&
+          previous_distance >= type->maximum_distance) {
+        emitter->time_20 = partglobaltime - interval + 0.001f;
+        emitter->time_24 = partglobaltime;
+        emitter->time_28 = emitter->time_24 - 1.0f;
+      } else if (emitter->time_24 > emitter->time_28) {
+        emitter->time_28 += time;
+        emitter->time_24 += time;
+        emitter->time_20 += time;
+      }
+    }
+    emission_time = emitter->time_20 + interval;
+    while (emission_time < partglobaltime + time && remaining++ < 100) {
+      while (emission_time >= emitter->time_28 &&
+             emission_time > emitter->time_24 &&
+             partglobaltime + time > emission_time) {
+        if (emitter->time_24 >= emitter->time_28) {
+          emitter->time_28 =
+              NuRandFloatSeeded(&partseed) * type->emission_period_random +
+              (type->emission_period + emitter->time_24);
+          if (emitter->enabled != 0 && emitter->state != 0) {
+            for (sound = 0; sound < 4; ++sound) {
+              if (type->sounds[sound] != -1 && type->sound_modes[sound] == 1) {
+                PlaySfxById(type->sounds[sound], &emitter->position);
+              }
+            }
+          }
+          if (emitter->shots_remaining != 0 &&
+              --emitter->shots_remaining == 0) {
+            RemovePARTEffect(i);
+            emission_time = partglobaltime + 99999.9f;
+          }
+        } else {
+          pause = NuRandFloatSeeded(&partseed) * type->emission_pause_random +
+                  type->emission_pause;
+          emitter->time_24 = emitter->time_28 + pause;
+          emission_time = emitter->time_24 + 0.001f;
+          emitter->time_20 = emission_time - interval + 0.001f;
+          if (emitter->state == 2) {
+            emitter->state = 0;
+          }
+          if (emitter->enabled != 0 && emitter->state != 0) {
+            for (sound = 0; sound < 4; ++sound) {
+              if (type->sounds[sound] != -1 && type->sound_modes[sound] == 2) {
+                PlaySfxById(type->sounds[sound], &emitter->position);
+              }
+            }
+          }
+        }
+      }
+      if (!(partglobaltime + time > emission_time)) {
+        continue;
+      }
+      if (emitter->state != 0 &&
+          (type->maximum_distance == 0.0f ||
+           emitter->camera_distance < type->maximum_distance)) {
+        params = Default_ADDPART;
+        params.model_scale = type->particle_scale;
+        position.x =
+            NuRandFloatSeeded(&partseed) * 2.0f * type->position_random.x -
+            type->position_random.x;
+        position.y =
+            NuRandFloatSeeded(&partseed) * 2.0f * type->position_random.y -
+            type->position_random.y;
+        position.z =
+            NuRandFloatSeeded(&partseed) * 2.0f * type->position_random.z -
+            type->position_random.z;
+        NuVecRotateZ(&position, &position, emitter->rotation_2c);
+        NuVecRotateY(&position, &position, emitter->rotation_2e);
+        NuVecRotateX(&position, &position, emitter->rotation_30);
+        NuVecAdd(&position, &position, &emitter->position);
+        params.position = &position;
+        velocity.x = velocity.z = 0.0f;
+        velocity.y = type->speed;
+        velocity.x +=
+            NuRandFloatSeeded(&partseed) * 2.0f * type->velocity_random.x -
+            type->velocity_random.x;
+        velocity.y +=
+            NuRandFloatSeeded(&partseed) * 2.0f * type->velocity_random.y -
+            type->velocity_random.y;
+        velocity.z +=
+            NuRandFloatSeeded(&partseed) * 2.0f * type->velocity_random.z -
+            type->velocity_random.z;
+        NuVecRotateZ(&velocity, &velocity, emitter->rotation_2c);
+        NuVecRotateY(&velocity, &velocity, emitter->rotation_2e);
+        NuVecRotateX(&velocity, &velocity, emitter->rotation_30);
+        params.velocity = &velocity;
+        params.gravity = type->gravity;
+        params.bounce = type->bounce;
+        if (type->variant_count != 0) {
+          if (type->variant_mode == 0) {
+            variant = (i32)(NuRandFloatSeeded(&partseed) * 65535.0f) %
+                      type->variant_count;
+          } else if (type->variant_mode == 1) {
+            if (++*(i8 *)&emitter->variant >= type->variant_count) {
+              emitter->variant = 0;
+            }
+            variant = *(i8 *)&emitter->variant;
+          } else {
+            variant = 0;
+          }
+        } else {
+          variant = 0;
+        }
+        params.part_id = type->effect_ids[variant];
+        if (type->effect_ids[variant] == 9999 ||
+            type->effect_ids[variant] == 9998) {
+          params.special = NULL;
+        } else if (type->effect_ids[variant] != -1) {
+          params.special = &special;
+          NuGScnGetSpecial(
+              &special, (NUGSCN *)g_unk00a36380[type->scene_indices[variant]],
+              params.part_id);
+        }
+        params.fade_time = type->lifetime +
+                           NuRandFloatSeeded(&partseed) * type->lifetime_random;
+        NuMtxSetIdentity(&matrix);
+        angle_x = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f *
+                                 type->rotation_random[0] +
+                             type->rotation[0] - type->rotation_random[0]);
+        angle_y = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f *
+                                 type->rotation_random[1] +
+                             type->rotation[1] - type->rotation_random[1]);
+        angle_z = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f *
+                                 type->rotation_random[2] +
+                             type->rotation[2] - type->rotation_random[2]);
+        params.rotation_parameters[0] = type->rotation[0];
+        params.rotation_parameters[1] = type->rotation[1];
+        params.rotation_parameters[2] = type->rotation[2];
+        params.rotation_parameters[3] = type->rotation_random[0];
+        params.rotation_parameters[4] = type->rotation_random[1];
+        params.rotation_parameters[5] = type->rotation_random[2];
+        NuMtxRotateX(&matrix, angle_x);
+        NuMtxRotateY(&matrix, angle_y);
+        NuMtxRotateZ(&matrix, angle_z);
+        matrix.m30 = position.x;
+        matrix.m31 = position.y;
+        matrix.m32 = position.z;
+        params.matrix = &matrix;
+        params.flags = type->flags & ~0x60000;
+        if (type->trail_effects[0] != -1) {
+          params.trail_effect_a = type->trail_effects[0];
+          params.flags |= 0x40000;
+        }
+        if (type->trail_effects[1] != -1) {
+          params.trail_effect_b = type->trail_effects[1];
+          params.flags |= 0x40000;
+        }
+        if (type->attached_effect != -1) {
+          params.effect_id_5c = type->attached_effect;
+          params.flags |= 0x20000;
+        }
+        params.trail_rate_a = type->trail_rates[0];
+        params.trail_rate_b = type->trail_rates[1];
+        params.impact_effect = type->impact_effect;
+        if (type->impact_part == -1 && type->impact_part_name[0] != 0) {
+          type->impact_part = PARTLookupType(type->impact_part_name);
+        }
+        params.impact_part = type->impact_part;
+        params.kill_effect = type->kill_effect;
+        params.effect_scale = type->effect_scale;
+        if (type->unk178 == 2) {
+          params.float_8c = emitter->position.y + type->unk17c;
+        } else if (type->unk178 == 1) {
+          params.float_8c = type->unk17c;
+        } else {
+          params.float_8c = 2000000.0f;
+        }
+        params.word_84 = type->debris180;
+        if (type->part184 == -1 && type->name188[0] != 0) {
+          type->part184 = PARTLookupType(type->name188);
+        }
+        params.word_88 = type->part184;
+        params.lighting_scale_x = type->lighting_scale.x;
+        params.lighting_scale_y = type->lighting_scale.y;
+        params.lighting_scale_z = type->lighting_scale.z;
+        AddPart(&params);
+        if (emitter->enabled != 0) {
+          for (sound = 0; sound < 4; ++sound) {
+            if (type->sounds[sound] != -1 && type->sound_modes[sound] == 3) {
+              PlaySfxById(type->sounds[sound], &emitter->position);
+            }
+          }
+        }
+        type->last_used_time = emission_time;
+      }
+      emitter->time_20 = emission_time;
+      emission_time += interval;
+    }
+  }
+  for (i = 0; i <= last_switch_change; ++i) {
+    ((u8 *)g_credits_flags)[switch_changes[i][0]] = switch_changes[i][1];
+  }
+}
+
+// from saga-pc gameapi/objectsall.cpp
+void AddVariableShotPARTEffect(i32 effect_index, NUVEC *position, f32 rate,
+                               f32 duration, NUMTX *orientation) {
+  PARTTYPE_s *type = &part_types[effect_index];
+  f32 interval;
+  f32 aligned_time;
+  f32 emission_time;
+  f32 end_time;
+  i32 count;
+  if (type->name[0] == 0 || type->emission_rate <= 0.0f) {
+    return;
+  }
+  if (rate <= 0.0f) {
+    rate = type->emission_rate;
+  }
+  if (orientation == NULL) {
+    orientation = &numtx_identity;
+  }
+  if (rate != 0.0f) {
+    interval = 1.0f / rate;
+  } else {
+    interval = 0.0f;
+  }
+  end_time = partglobaltime + duration;
+  emission_time = NuFdiv(partglobaltime, interval);
+  count = 0;
+  aligned_time = (i32)emission_time * interval;
+  emission_time = aligned_time + interval;
+  if (emission_time <= end_time) {
+    do {
+      if (++count >= 100) {
+        break;
+      }
+      AddPartParams params = Default_ADDPART;
+      NUVEC part_position;
+      NUVEC velocity;
+      nuhspecial_s special;
+      NUMTX matrix;
+      i16 angle_x;
+      i16 angle_y;
+      i16 angle_z;
+      i32 variant;
+      i32 sound;
+      part_position.x =
+          NuRandFloatSeeded(&partseed) * 2.0f * type->position_random.x -
+          type->position_random.x;
+      part_position.y =
+          NuRandFloatSeeded(&partseed) * 2.0f * type->position_random.y -
+          type->position_random.y;
+      part_position.z =
+          NuRandFloatSeeded(&partseed) * 2.0f * type->position_random.z -
+          type->position_random.z;
+      FUN_00692890(&part_position, &part_position, orientation);
+      NuVecAdd(&part_position, &part_position, position);
+      params.position = &part_position;
+      velocity.x = velocity.z = 0.0f;
+      velocity.y = type->speed;
+      velocity.x +=
+          NuRandFloatSeeded(&partseed) * 2.0f * type->velocity_random.x -
+          type->velocity_random.x;
+      velocity.y +=
+          NuRandFloatSeeded(&partseed) * 2.0f * type->velocity_random.y -
+          type->velocity_random.y;
+      velocity.z +=
+          NuRandFloatSeeded(&partseed) * 2.0f * type->velocity_random.z -
+          type->velocity_random.z;
+      FUN_00692890(&velocity, &velocity, orientation);
+      params.gravity = type->gravity;
+      params.velocity = &velocity;
+      params.bounce = type->bounce;
+      if (type->variant_count == 0) {
+        variant = 0;
+      } else if (type->variant_mode == 0 || type->variant_mode == 1) {
+        variant = (i32)((f64)NuRandFloatSeeded(&partseed) * 65535.0) %
+                  type->variant_count;
+      } else {
+        variant = 0;
+      }
+      params.part_id = type->effect_ids[variant];
+      if (type->effect_ids[variant] == 9999) {
+        params.special = NULL;
+      } else if (type->effect_ids[variant] != -1) {
+        params.special = &special;
+        NuGScnGetSpecial(&special,
+                         (NUGSCN *)g_unk00a36380[type->scene_indices[variant]],
+                         params.part_id);
+      }
+      params.fade_time =
+          type->lifetime + NuRandFloatSeeded(&partseed) * type->lifetime_random;
+      NuMtxSetIdentity(&matrix);
+      angle_x = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f *
+                               type->rotation_random[0] +
+                           type->rotation[0] - type->rotation_random[0]);
+      angle_y = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f *
+                               type->rotation_random[1] +
+                           type->rotation[1] - type->rotation_random[1]);
+      angle_z = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f *
+                               type->rotation_random[2] +
+                           type->rotation[2] - type->rotation_random[2]);
+      params.rotation_parameters[0] = type->rotation[0];
+      params.rotation_parameters[1] = type->rotation[1];
+      params.rotation_parameters[2] = type->rotation[2];
+      params.rotation_parameters[3] = type->rotation_random[0];
+      params.rotation_parameters[4] = type->rotation_random[1];
+      params.rotation_parameters[5] = type->rotation_random[2];
+      NuMtxRotateX(&matrix, angle_x);
+      NuMtxRotateY(&matrix, angle_y);
+      NuMtxRotateZ(&matrix, angle_z);
+      matrix.m30 = part_position.x;
+      matrix.m31 = part_position.y;
+      matrix.m32 = part_position.z;
+      params.matrix = &matrix;
+      params.flags = type->flags & ~0x60000;
+      if (type->trail_effects[0] != -1) {
+        params.trail_effect_a = type->trail_effects[0];
+        params.flags |= 0x40000;
+      }
+      if (type->trail_effects[1] != -1) {
+        params.trail_effect_b = type->trail_effects[1];
+        params.flags |= 0x40000;
+      }
+      if (type->attached_effect != -1) {
+        params.effect_id_5c = type->attached_effect;
+        params.flags |= 0x20000;
+      }
+      params.trail_rate_a = type->trail_rates[0];
+      params.trail_rate_b = type->trail_rates[1];
+      params.impact_effect = type->impact_effect;
+      if (type->impact_part == -1 && type->impact_part_name[0] != 0) {
+        type->impact_part = PARTLookupType(type->impact_part_name);
+      }
+      params.impact_part = type->impact_part;
+      params.kill_effect = type->kill_effect;
+      params.lighting_scale_x = type->lighting_scale.x;
+      params.lighting_scale_y = type->lighting_scale.y;
+      params.lighting_scale_z = type->lighting_scale.z;
+      AddPart(&params);
+      for (sound = 0; sound < 4; ++sound) {
+        if (type->sounds[sound] != -1 && type->sound_modes[sound] == 3) {
+          PlaySfxById(type->sounds[sound], &part_position);
+        }
+      }
+      type->last_used_time = emission_time;
+      emission_time += interval;
+    } while (emission_time <= end_time);
+  }
+}
+
+// UpdateParts callees (declared locally; callees proven by address in the
+// FUNCTION annotations of their own files).
+void DebrisStatusAlwaysOff(i32 *handle);
+void DebrisEmitterPos(i32 handle, f32 x, f32 y, f32 z);
+void DebrisOrientationMtx(i32 handle, NUMTX *source);
+extern "C" void FullReflect(NUVEC *normal, NUVEC *movement, NUVEC *result);
+i32 AddScaledVariableShotDebrisEffect1(i32 effect, NUVEC *position, i32 count,
+                                       f32 time, i16 z_rotation, i16 y_rotation,
+                                       NUMTX *orientation, f32 scale);
+i32 rtlDynamicSetPos(i32 id, NUVEC *position);
+void NuMtxLookAtY(NUMTX *m, NUVEC *v);
+
+// from saga gameapi/objectsall.cpp
+void UpdateParts(f32 time) {
+  i32 i;
+  i32 axis;
+  i32 angle;
+  PART_s *part;
+  partglobaltime += time;
+  if (partglobaltime > 900.0) {
+    PartTimeSlip();
+  }
+  FUN_00586780();
+  g_unk00a35278 = 0;
+  UpdatePartEmits(time);
+  part = Part;
+  for (i = 0; i < MAXPARTS; ++i, ++part) {
+    if ((part->flags148 & PART_IN_USE) == 0) {
+      continue;
+    }
+    NuMtxCopyInline(&part->previous_transform.m00, (f32 *)&part->transform);
+    part->scale_time += time;
+    if (!part->stopped) {
+      f32 movement_time = time;
+      NUVEC previous_position;
+      if (!part->ignore_terrain) {
+        if (part->time_of_impact <= time) {
+          if (part->glow_radius < part->radius) {
+            part->flags148 = (part->flags148 & ~PART_STATE_SCALING_DOWN) |
+                             PART_STATE_SCALING_UP;
+          } else {
+            part->flags148 &=
+                ~(PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN);
+          }
+          if (part->impact_pending) {
+            if (part->record_platform_impact && part->impact_on_platform &&
+                g_unk00a35278 < 4) {
+              g_unk00a36400[g_unk00a35278++] = part->platform_id;
+            }
+            if ((part->flags10c & 0x100) != 0) {
+              part->flags148 |= 2;
+              if (part->stop_callback != NULL) {
+                part->stop_callback(part);
+              }
+              if ((part->flags10c & 1) != 0 || (part->flags148 & 0x10) != 0) {
+                KillPart(part, 0);
+              }
+            } else {
+              movement_time -= part->time_of_impact;
+              part->position.x = part->impact_position.x;
+              part->position.y = part->impact_position.y;
+              part->position.z = part->impact_position.z;
+              FullReflect(&part->impact_normal, &part->velocity,
+                          &part->velocity);
+              if ((part->flags10c & 0x80) != 0) {
+                PartRandomizeSeedsUnk(part);
+              }
+              if ((part->flags10c & 0x100000) != 0) {
+                FUN_00584250(part);
+              }
+              part->velocity.x *= part->bounce;
+              part->velocity.z *= part->bounce;
+              if (part->impact_normal.y > 0.5f) {
+                part->velocity.y *= part->bounce;
+                if (part->velocity.x * part->velocity.x +
+                        part->velocity.y * part->velocity.y +
+                        part->velocity.z * part->velocity.z <
+                    g_unk0095d154) {
+                  part->flags148 |= 2;
+                  if (part->stop_callback != NULL) {
+                    part->stop_callback(part);
+                  }
+                  if ((part->flags10c & 1) != 0 ||
+                      (part->flags148 & 0x10) != 0 ||
+                      (part->flags148 & PART_STATE_BELOW_CUTOFF) != 0) {
+                    KillPart(part, 0);
+                  }
+                } else if ((part->flags148 & PART_STATE_BELOW_CUTOFF) != 0) {
+                  KillPart(part, 0);
+                }
+              }
+            }
+            if (part->impact_effect != -1) {
+              NUMTX mtx;
+              i32 key = -1;
+              NuMtxCopyInline(&mtx.m00, &vumtx_identity.m00);
+              NuMtxAlignY(&mtx, &part->impact_normal);
+              AddScaledFiniteShotDebrisEffect(&key, part->impact_effect,
+                                              &part->impact_position, NULL,
+                                              NULL, 1, part->kill_effect_scale);
+              DebrisOrientationMtx(key, &mtx);
+            }
+            if (part->impact_part != -1) {
+              AddFiniteShotPART(part->impact_part, &part->impact_position, 1);
+            }
+            if (part->impact_callback != NULL) {
+              ((PART_ACTION)part->impact_callback)(part);
+            }
+          }
+          if (g_unk0095d160 != 0) {
+            CastPart(part, g_unk0095d150);
+          }
+          if ((part->flags148 & PART_STATE_IMPACT_PENDING) != 0 &&
+              part->time_of_impact <= movement_time) {
+            movement_time = 0.0f;
+          }
+        }
+        part->time_of_impact -= movement_time;
+      }
+      previous_position.x = part->position.x;
+      previous_position.y = part->position.y;
+      previous_position.z = part->position.z;
+      if (movement_time > 0.0f) {
+        if (part->move_callback != NULL) {
+          ((PART_MOVE)part->move_callback)(part, movement_time);
+        } else {
+          part->position.x += part->velocity.x * movement_time;
+          part->position.y += part->velocity.y * movement_time;
+          part->velocity.y += part->gravity * movement_time;
+          part->position.z += part->velocity.z * movement_time;
+        }
+      }
+      if (part->f108 != 2000000.0 && ((previous_position.y < part->f108 &&
+                                       part->position.y >= part->f108) ||
+                                      (previous_position.y > part->f108 &&
+                                       part->position.y <= part->f108))) {
+        NUVEC delta;
+        NUVEC hit;
+        f32 fraction;
+        NuVecSub(&delta, &part->position, &previous_position);
+        fraction = (part->f108 - previous_position.y) / delta.y;
+        NuVecAddScale(&hit, &previous_position, &delta, fraction);
+        if (part->i204 != -1) {
+          i32 key = -1;
+          AddScaledFiniteShotDebrisEffect(&key, part->i204, &hit, NULL, NULL, 1,
+                                          part->kill_effect_scale);
+        }
+        if (part->i208 != -1) {
+          AddFiniteShotPART(part->i208, &hit, 1);
+        }
+        if ((part->flags10c & 0x20000000) != 0) {
+          f32 negated_bounce = -part->bounce;
+          f32 velocity_y;
+          delta.y *= negated_bounce;
+          part->velocity.x *= part->bounce;
+          velocity_y = part->velocity.y -
+                       part->gravity * (1.0 - fraction) * movement_time;
+          part->velocity.y = velocity_y * negated_bounce;
+          part->velocity.z *= part->bounce;
+          NuVecAddScale(&part->position, &hit, &delta, (1.0 - fraction));
+          if (part->velocity.x * part->velocity.x +
+                  part->velocity.y * part->velocity.y +
+                  part->velocity.z * part->velocity.z <
+              g_unk0095d154) {
+            part->flags148 |= 2;
+            if (part->stop_callback != NULL) {
+              part->stop_callback(part);
+            }
+            if ((part->flags10c & 1) != 0 || (part->flags148 & 0x10) != 0 ||
+                (part->flags148 & PART_STATE_BELOW_CUTOFF) != 0) {
+              KillPart(part, 0);
+            }
+          } else {
+            part->velocity.y +=
+                part->gravity * (1.0 - fraction) * movement_time;
+          }
+        }
+      }
+      if ((part->flags148 & PART_STATE_BELOW_CUTOFF) == 0 &&
+          part->cutoff_height != 2000000.0 &&
+          part->position.y < part->cutoff_height) {
+        part->flags148 |= PART_STATE_BELOW_CUTOFF;
+      }
+      part->collision_min.x = part->position.x - part->radius;
+      part->collision_max.x = part->position.x + part->radius;
+      part->collision_min.y = part->position.y - part->radius;
+      part->collision_max.y = part->position.y + part->radius;
+      part->collision_min.z = part->position.z - part->radius;
+      part->collision_max.z = part->position.z + part->radius;
+      if (((part->flags148 >> 5) & 3) == 1) {
+        part->time_step += time;
+        part->glow_radius = part->time_step / PARTSCALEUPTIME * part->radius;
+        if (part->glow_radius > part->radius) {
+          part->glow_radius = part->radius;
+          part->flags148 &= ~(PART_STATE_SCALING_UP | PART_STATE_SCALING_DOWN);
+        }
+      } else if (((part->flags148 >> 5) & 3) == 2) {
+        part->time_step -= time;
+        if (part->time_step <= 0.0f) {
+          KillPart(part, 0);
+        } else {
+          part->glow_radius = part->time_step / PARTSCALEUPTIME * part->radius;
+        }
+      }
+      if ((part->flags10c & 0x80) != 0) {
+        for (axis = 0; axis < 2; ++axis) {
+          angle = (i32)((f32)part->spin_rates[axis + 3] * time);
+          switch (part->rotation_axes[axis]) {
+          case 1:
+            NuMtxPreRotateX(&part->transform, angle);
+            break;
+          case 2:
+            NuMtxPreRotateY(&part->transform, angle);
+            break;
+          case 3:
+            NuMtxPreRotateZ(&part->transform, angle);
+            break;
+          }
+        }
+      }
+      if ((part->flags10c & 0x100000) != 0) {
+        if (part->rotation[0] != 0) {
+          NuMtxPreRotateX(&part->transform,
+                          (i32)((f32)part->rotation[0] * time));
+        }
+        if (part->rotation[1] != 0) {
+          NuMtxPreRotateY(&part->transform,
+                          (i32)((f32)part->rotation[1] * time));
+        }
+        if (part->rotation[2] != 0) {
+          NuMtxPreRotateZ(&part->transform,
+                          (i32)((f32)part->rotation[2] * time));
+        }
+      }
+      if ((part->flags10c & 0x800) != 0) {
+        NUMTX mtx;
+        NUVEC direction;
+        direction.x = -part->velocity.x;
+        direction.y = -part->velocity.y;
+        direction.z = -part->velocity.z;
+        NuMtxCopyInline(&mtx.m00, &vumtx_identity.m00);
+        NuMtxLookAtZ(&mtx, &direction);
+        NuMemCpy(&part->transform, &mtx, 0x30);
+      }
+    }
+    if ((part->flags148 & PART_IN_USE) != 0) {
+      if ((part->flags10c & 2) != 0 &&
+          *(PART_ACTION *)&part->collision_callback != NULL) {
+        (*(PART_ACTION *)&part->collision_callback)(part);
+      }
+      if ((part->flags148 & PART_IN_USE) != 0) {
+        if (part->update_callback != NULL) {
+          part->update_callback(part);
+        }
+        if (part->time_remaining > 0.0f) {
+          part->time_remaining -= time;
+          if (part->time_remaining <= 0.0f) {
+            KillPart(part, 0);
+          }
+        }
+      }
+    }
+    if ((part->flags10c & 0x20000) != 0 && part->debris_key != NULL) {
+      NUMTX mtx;
+      NUVEC velocity = part->velocity;
+      NuMtxCopyInline(&mtx.m00, &vumtx_identity.m00);
+      velocity.x = -velocity.x;
+      velocity.y = -velocity.y;
+      velocity.z = -velocity.z;
+      NuMtxLookAtY(&mtx, &velocity);
+      DebrisOrientationMtx(*(i32 *)part->debris_key, &mtx);
+      DebrisEmitterPos(*(i32 *)part->debris_key, part->position.x,
+                       part->position.y, part->position.z);
+      if (((part->flags10c & 0x200000) != 0 && (part->flags148 & 2) != 0) ||
+          (part->flags10c & PART_FLAG_DISABLE_DRAW) != 0) {
+        DebrisStatusAlwaysOff((i32 *)part->debris_key);
+      }
+    }
+    if (time != 0.0f) {
+      if ((part->flags10c & 0x40000) != 0 && part->trail_effects[0] != -1 &&
+          !((part->flags10c & 0x200000) != 0 && (part->flags148 & 2) != 0) &&
+          (part->flags10c & PART_FLAG_DISABLE_DRAW) == 0) {
+        AddScaledVariableShotDebrisEffect1(
+            part->trail_effects[0], &part->position, (i32)part->trail_rates[0],
+            time, 0, 0, NULL, part->kill_effect_scale);
+      }
+      if ((part->flags10c & 0x40000) != 0 && part->trail_effects[1] != -1 &&
+          !((part->flags10c & 0x200000) != 0 && (part->flags148 & 2) != 0) &&
+          (part->flags10c & PART_FLAG_DISABLE_DRAW) == 0) {
+        AddScaledVariableShotDebrisEffect1(
+            part->trail_effects[1], &part->position, (i32)part->trail_rates[1],
+            time, 0, 0, NULL, part->kill_effect_scale);
+      }
+    }
+    if (part->lighting_template != NULL) {
+      if ((part->flags10c & PART_FLAG_DISABLE_DRAW) == 0) {
+        rtlDynamicSetPos(*part->lighting_template, &part->position);
+      } else {
+        NUVEC offscreen;
+        offscreen.x = 10000.0f;
+        offscreen.y = 10000.0f;
+        offscreen.z = 10000.0f;
+        rtlDynamicSetPos(*part->lighting_template, &offscreen);
+      }
+    }
+    if (part->callback1b0 != NULL) {
+      part->callback1b0(part);
+    }
+    part->first_frame = 0;
+    if ((part->flags148 & PART_IN_USE) == 0) {
+      KillPart(part, 0);
+      memset(part, 0, sizeof(PART_s));
+    }
+  }
+}
+
+// from saga gameapi/objectsall.cpp
+void DrawParts(i32 keep_offscreen) {
+  PART_s *part = Part;
+  i32 i;
+  NUMTX scaled;
+  NUMTX *matrix;
+  NUVEC scale;
+  for (i = 0; i < MAXPARTS; ++i, ++part) {
+    if ((part->flags148 & PART_IN_USE) == 0 ||
+        (part->flags10c & PART_FLAG_DISABLE_DRAW) != 0) {
+      continue;
+    }
+    if (part->draw_callback != NULL && part->draw_callback(part) == 0) {
+      continue;
+    }
+    if ((part->flags148 & PART_STATE_LIT) != 0) {
+      PartRuntimeDirectionalLightsPrivate(
+          &part->lighting[3], &part->lighting[0], &part->lighting[4],
+          &part->lighting[1], &part->lighting[5], &part->lighting[2]);
+      PCGlobalLightingState.ambient = part->lighting[6];
+      NuRndrSetAmbientLightPS(&part->lighting[6]);
+    } else if ((part->flags148 & PART_STATE_LIGHT_SCALE) != 0) {
+      PCGlobalLightingState.ambient = part->lighting[6];
+      NuRndrSetAmbientLightPS(&part->lighting[6]);
+    }
+    part->flags148 &= ~PART_STATE_DRAWN;
+    matrix = &part->transform;
+    if (part->f224 != 1.0f) {
+      NuMtxCopyInline(&scaled.m00, (f32 *)matrix);
+      matrix = &scaled;
+      scale.z = part->f224;
+      scale.x = scale.y = scale.z;
+      NuMtxPreScale(matrix, &scale);
+    }
+    if (part->source_special != NULL &&
+        NuSpecialDrawAt(&part->special, matrix) != 0) {
+      part->flags148 |= 0x600;
+    } else if (keep_offscreen == 0 &&
+               ((part->flags10c & PART_FLAG_KEEP_OFF_SCREEN) == 0 ||
+                (part->flags148 & PART_STATE_BELOW_CUTOFF) != 0)) {
+      KillPart(part, 0);
+    }
+  }
+}
+
+// from saga gameapi/objectsall.cpp
+i32 CreateScaledPARTEffect(i32 effect_index, f32 requested_scale) {
+  i32 closest_index;
+  i32 i;
+  i32 result = 0;
+  f32 ratio;
+  f32 closest_distance;
+  if (effect_index < 0) {
+    return -1;
+  }
+  if (effect_index >= 128) {
+    return -1;
+  }
+  if (part_types[effect_index].effect_ids[0] == -1) {
+    return -1;
+  }
+  if (part_types[effect_index].scale != 1.0f) {
+    effect_index = part_types[effect_index].source_type;
+    if (part_types[effect_index].effect_ids[0] == -1) {
+      return -1;
+    }
+  }
+  if (requested_scale == 1.0f) {
+    result = effect_index;
+  }
+  if (requested_scale < 0.01f) {
+    requested_scale = 0.01f;
+  }
+
+  if (result == 0) {
+    ratio = requested_scale / part_types[effect_index].scale;
+    if (ratio <= 1.0f) {
+      ratio = 1.0f - ratio;
+    } else {
+      ratio = ratio - 1.0f;
+    }
+    closest_index = effect_index;
+    closest_distance = ratio;
+    for (i = 0; i < 128; ++i) {
+      if (part_types[i].effect_ids[0] != -1 &&
+          part_types[i].source_type == (u32)effect_index) {
+        ratio = requested_scale / part_types[i].scale;
+        ratio = ratio <= 1.0f ? 1.0f - ratio : ratio - 1.0f;
+        if (ratio < closest_distance) {
+          closest_index = i;
+          closest_distance = ratio;
+        }
+      }
+    }
+    if (closest_index != 0 && closest_distance < 1.1f) {
+      result = closest_index;
+    } else {
+      for (i = 0; i < 128; ++i) {
+        PARTTYPE_s *scaled;
+        PARTTYPE_s *source;
+        if (part_types[i].effect_ids[0] != -1) {
+          continue;
+        }
+        source = &part_types[effect_index];
+        scaled = &part_types[i];
+        *scaled = *source;
+        FUN_00585ec0(i, requested_scale);
+        part_types[i].last_used_time = partglobaltime;
+        part_types[i].scale = requested_scale;
+        part_types[i].source_type = effect_index;
+        if (strlen(source->name) <= 12) {
+          sprintf(scaled->name, "%s%03d", source->name, i);
+        } else {
+          char shortened[16];
+          sprintf(shortened, "%s", source->name);
+          shortened[12] = '\0';
+          sprintf(scaled->name, "%s%03d", shortened, i);
+        }
+        ++g_unk00a36410;
+        result = i;
+        break;
+      }
+      if (result == 0) {
+        result = closest_index;
+      }
+    }
+  }
+  return result;
+}
+
+i32 AddScaledFiniteShotPART(i32 effect, nuvec_s *position, i32 count,
+                            f32 scale) {
+  i32 scaled = CreateScaledPARTEffect(effect, scale);
+  if (scaled != -1) {
+    return AddFiniteShotPART(scaled, position, count);
+  }
+  return -1;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/objectsall.cpp
+void AddScaledVariableShotPARTEffect(i32 effect, NUVEC *position, f32 rate,
+                                     f32 time, NUMTX *orientation, f32 scale) {
+  i32 scaled = CreateScaledPARTEffect(effect, scale);
+  if (scaled != -1) {
+    AddVariableShotPARTEffect(scaled, position, rate, time, orientation);
+  }
+}
+
+void Unk_00588c50(char *unused) {}
+
+void Unk_00588c60(void) {}

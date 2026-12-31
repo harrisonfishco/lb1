@@ -14,7 +14,7 @@ exe built from `src/` alone (#468). Comment on the issue before a large change.
 ```
 make match                     # before you start: builds everything, 0 differ
                                # edit
-make match FUNC=0x6dc300       # one function: says matched
+make match FUNC=0x6dc2d0       # one function: says matched
 tools/lb.py end src/FILE.cpp   # before the commit: neighbours, call targets, format
 make match                     # changed a shared header or struct: the whole tree
 ```
@@ -27,8 +27,8 @@ thousand functions matched by agents: read it before your first change.
 
 ## when it differs
 
-- `tools/lb.py why 0x6dc300` gives the score, what to fix first and the
-  differing spots by source line; `tools/lb.py row 0x6dc300` everything known
+- `tools/lb.py why 0x6dc2d0` gives the score, what to fix first and the
+  differing spots by source line; `tools/lb.py row 0x6dc2d0` everything known
   about the function; `tools/lb.py def FILE NAME NAME...` any number of types
   and declarations at once.
 - Read the `hint:` lines of `why` first: the score does not see a wrong float

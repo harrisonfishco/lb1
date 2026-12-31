@@ -1,0 +1,727 @@
+// batman/unk_00524fd0.cpp: TU of unknown name, found by its header-static
+// copies (the functions after them are not matched yet).
+
+#include "../nu2api/nu3d/pc/pc_types.h"
+#include "../nu2api/nu3d/pc/pcframestats.h"
+#include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nuapi_unk.h"
+#include "../nu2api/nucore/numem.h"
+#include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/nustream/nustreamprocess_unk.h"
+#include "pcsettings_unk.h"
+#include <stdarg.h>
+#include <stdlib.h>
+#include <windows.h>
+
+typedef struct nudathdr_s NUDATHDR;
+char *g_unk0094b270 = "";
+char *g_unk0094b274 = "";
+i32 g_unk009d0024[10] = {0};
+i32 g_unk009d004c = 0;
+PC_FRAME_STATS PcFrameStats = {0};
+NUDATHDR *StartupDatList[7] = {0};
+i32 PCDeviceHardwareVertexProcessingPC = 0;
+u8 g_unk009d00c8 = 0;
+i32 StartupDatCount = 0;
+u8 g_unk009d00d0 = 0;
+
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+class CD3DCore {
+public:
+  void PreInitialize();
+};
+struct NUPAD;
+
+struct CD3DCoreGrab;
+extern CD3DCoreGrab g_d3dCoreGrab;
+extern char *g_unk0094c3a4;
+extern u32 g_unk009d0374;
+extern u32 g_unk009d0378;
+extern u32 g_unk009a0a78;
+extern int g_unk0099e270;
+extern i32 g_unk009d0338;
+extern i32 g_unk009d033c;
+extern i32 g_ncmdshow_00ad21c8;
+extern HINSTANCE g_hinstance;
+
+void NuAPIInit(void);
+void NuFileInitEarly(void);
+void Unk_006f11b0(void);
+extern "C" void PcRegisterSaveFolder(i32 a, i32 b, i32 c, i32 d);
+i32 NuPCDetermineLanguage(i32 configuration_name);
+extern "C" i32 FUN_00525e90(void);
+void FUN_00527b30(void *src);
+void SetSaveFolderParam(i32 v);
+void SetUnk009d036c(i32 v);
+int NuFileInitEx(int device_id, int reboot_iop, int eject);
+i32 NuPCCreateWindow(HINSTANCE__ *instance, i32 show, i32 icon_resource);
+int NuPCCreateWindowFromHWnd(HWND hwnd, int show);
+void FUN_0071a920(u32 *p, i32 b);
+void FUN_006f36f0(void);
+void Unk_0068f480(void);
+i32 NuKeyboardPlatformStartup(void);
+void NuVideoSetBrightness(float value);
+i32 FUN_0052fec0();
+extern "C" i32 PCDeviceShowCursor(i32 show);
+void NuRndrDwaInit(void);
+void FUN_006f6630(void);
+void NuDebrisViewportInit_006f54d0(void);
+void FUN_006f1410(int a, int b);
+void FUN_00692c40(char **mem, char *end);
+extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+void NuTexInitEx(VARIPTR *buffer, i32 count);
+void FUN_00734990(u32 *buffer, i32 material_count);
+void NuTimeBarInit(void);
+void NuTimeInitPS(void);
+void NuWin32InitDATFiles(const char **names, i32 count, void *arena);
+void FUN_006ed230(i32 a, i32 b);
+void NuRndrInitStartupMaterials(void);
+void Unk_00710fc0(void);
+void NuInitDebrisRenderer(unsigned int *buffer, unsigned int buffer_end);
+void Unk_006ea3a0(void);
+void FUN_00738690(u32 flags, u32 *time, i32 arg2);
+void FUN_006f4c60(int a, int b);
+void NuTexResetState(void);
+void FUN_0072dc30(i32 a, i32 b);
+void NuAnimInit(i32 max_joints, VARIPTR *buffer, VARIPTR end);
+int NuSoundInitV(int a, int b, int c, int key, ...);
+void NuSoundUnk00535950(int value, int count);
+void NuSound3Update();
+void FUN_006ef3a0(i32 mode);
+i32 NuQFntSetCoordinateSystem(i32 mode);
+void NuPadInit(void);
+struct nupad_s;
+nupad_s *NuPadOpen(i32 port, i32 slot);
+void NuMtlInitOverride(int count, VARIPTR *buffer, VARIPTR *end);
+extern "C" void NuPadAutoConfigure(i32 count);
+extern "C" void NuOcclusionManagerInit(u32 capacity, VARIPTR *buffer,
+                                       VARIPTR buffer_end);
+void FUN_005934a0(void);
+void PCCreateMouseCursorMaterial();
+i32 NuRndrBeginScene(i32);
+void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
+void NuRndrEndScene(void);
+extern i32 NuRndrSwapScreen(i32 mode);
+void bgProcInit(void);
+void NuPadUnk006d5c70(int value);
+
+#define PCDISABLEHIRES00524ff0()                                               \
+  {                                                                            \
+    g_PCSettings.use_hires = 0;                                                \
+    g_PCSettings.use_hires_pending = 0;                                        \
+    g_PCSettings.f47d = 0;                                                     \
+    g_PCSettings.FUN_00524310();                                               \
+  }
+
+struct Unk_00524ff0_s {
+  u8 unk_00[0x439];
+  u8 value; // 0x439
+  u8 Get();
+};
+
+u8 Unk_00524ff0_s::Get() { return value; }
+
+struct Unk_00525000_s {
+  u8 unk_00[0x457];
+  u8 value; // 0x457
+  void Set(u8 v);
+};
+
+void Unk_00525000_s::Set(u8 v) { value = v; }
+
+struct Unk_00525010_s {
+  u8 unk_00[0x45a];
+  u8 value; // 0x45a
+  void Set(u8 v);
+};
+
+void Unk_00525010_s::Set(u8 v) { value = v; }
+
+struct Unk_00525020_s {
+  u8 unk_00[0x464];
+  u8 value; // 0x464
+  void Set(u8 v);
+};
+
+void Unk_00525020_s::Set(u8 v) { value = v; }
+
+struct Unk_00525030_s {
+  u8 unk_00[0x472];
+  u8 value; // 0x472
+  void Set(u8 v);
+};
+
+void Unk_00525030_s::Set(u8 v) { value = v; }
+
+struct Unk_00525040_s {
+  u8 unk_00[0x47b];
+  u8 value47b; // 0x47b
+  u8 value47c; // 0x47c
+  void Set(u8 v);
+};
+
+void Unk_00525040_s::Set(u8 v) {
+  value47b = v;
+  value47c = v;
+}
+
+struct Unk_00525060_s {
+  u8 unk_00[0x47d];
+  u8 value; // 0x47d
+  void Set(u8 v);
+};
+
+void Unk_00525060_s::Set(u8 v) { value = v; }
+
+struct Unk_00525070_s {
+  u8 unk_00[0x5d4];
+  i32 value; // 0x5d4
+  i32 Get();
+};
+
+i32 Unk_00525070_s::Get() { return value; }
+
+struct Unk_00525080_s {
+  u8 unk_00[0x5d8];
+  i32 value; // 0x5d8
+  i32 Get();
+};
+
+i32 Unk_00525080_s::Get() { return value; }
+
+struct Unk_00525090_s {
+  u8 unk_00[0x65c];
+  i32 value; // 0x65c
+  i32 Get();
+};
+
+i32 Unk_00525090_s::Get() { return value; }
+
+struct Unk_005250a0_s {
+  u8 unk_00[0x664];
+  u8 value; // 0x664
+  void Set(u8 v);
+};
+
+void Unk_005250a0_s::Set(u8 v) { value = v; }
+
+struct Unk_005250b0_s {
+  u8 unk_00[0x670];
+  i32 value; // 0x670
+  void Set(i32 v);
+};
+
+void Unk_005250b0_s::Set(i32 v) { value = v; }
+
+i32 Unk_005250c0(void) { return PCDeviceHardwareVertexProcessingPC; }
+
+i32 Unk_005250d0(void) { return 0; }
+
+extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
+  i32 flags = 0;
+  i32 animation_count = 160;
+  const char **dat_names = NULL;
+  i32 dat_count = 0;
+  i32 hostfs = 0;
+  i32 reboot = 1;
+  i32 stream_size = 0x200000;
+  i32 sound_a = 0;
+  i32 sound_b = 0;
+  i32 sound_c = 0;
+  i32 sound_d = 0;
+  i32 sound_enabled = 0;
+  i32 reverb_a = 0;
+  i32 reverb_b = 0;
+  NUPAD **pad0 = NULL;
+  NUPAD **pad1 = NULL;
+  NUPAD **pad2 = NULL;
+  NUPAD **pad3 = NULL;
+  i32 texture_count = 0x800;
+  i32 eject = 0;
+  i32 video_height = 0xe0;
+  i32 stream_types[8];
+  i32 *stream_pointers[8];
+  i32 stream_count = 0;
+  i32 material_count = 0x400;
+  i32 stream_channels = 3;
+  i32 title = (i32)g_unk0094c3a4;
+  const char *registry_key = "TTalesKey";
+  i32 save_title = 0;
+  i32 publisher = 0;
+  i32 game_title = 0;
+  void *metadata = NULL;
+  i32 parameter33 = 1;
+  i32 parameter34 = 0;
+  i32 show = 1;
+  HWND window = NULL;
+  i32 occlusion_capacity = 0;
+  i32 windowed = 0;
+  i32 icon = 0;
+  bool flag = false;
+  i32 selector;
+  i32 i;
+  va_list args;
+
+  NuAPIInit();
+  for (i = 0; i < 10; i++) {
+    g_unk009d0024[i] = 1;
+  }
+  NuFileInitEarly();
+  ((void (*)(f32, f32, i32))Unk_006f11b0)(1.0f, 0.5f, 0);
+
+  va_start(args, end);
+  do {
+    selector = va_arg(args, i32);
+    switch (selector) {
+    case 0:
+      continue;
+    case 0x46:
+      animation_count = va_arg(args, i32);
+      break;
+    case 6:
+      reboot = va_arg(args, i32);
+      break;
+    case 7:
+      eject = va_arg(args, i32);
+      break;
+    case 4:
+      hostfs = va_arg(args, i32);
+      break;
+    case 5:
+      va_arg(args, i32);
+      break;
+    case 0x15:
+      va_arg(args, i32);
+      break;
+    case 0x1b:
+      va_arg(args, i32);
+      break;
+    case 0x1f:
+      va_arg(args, i32);
+      break;
+    case 0x20:
+      va_arg(args, i32);
+      break;
+    case 0x22:
+      va_arg(args, i32);
+      break;
+    case 0x26:
+      va_arg(args, i32);
+      break;
+    case 0x27:
+      va_arg(args, i32);
+      break;
+    case 0x28:
+      va_arg(args, i32);
+      break;
+    case 0x29:
+      va_arg(args, i32);
+      break;
+    case 0x2a:
+      va_arg(args, i32);
+      break;
+    case 0x38:
+      va_arg(args, i32);
+      break;
+    case 0x3c:
+      va_arg(args, i32);
+      break;
+    case 0x47:
+      va_arg(args, i32);
+      break;
+    case 0x53:
+      va_arg(args, i32);
+      break;
+    case 0x16:
+      g_unk0094b274 = va_arg(args, char *);
+      break;
+    case 0x17:
+      g_unk0094b270 = va_arg(args, char *);
+      break;
+    case 0x18:
+      dat_names = va_arg(args, const char **);
+      dat_count = va_arg(args, i32);
+      break;
+    case 0x19:
+      g_unk009d004c = va_arg(args, i32);
+      break;
+    case 8:
+      stream_size = va_arg(args, i32);
+      break;
+    case 9:
+      va_arg(args, i32);
+      va_arg(args, i32);
+      break;
+    case 0x14:
+      va_arg(args, i32);
+      va_arg(args, i32);
+      break;
+    case 0x1e:
+      va_arg(args, i32);
+      va_arg(args, i32);
+      break;
+    case 0x36:
+      va_arg(args, i32);
+      va_arg(args, i32);
+      break;
+    case 0xa:
+      sound_enabled = 1;
+      sound_a = va_arg(args, i32);
+      sound_b = va_arg(args, i32);
+      sound_c = va_arg(args, i32);
+      sound_d = va_arg(args, i32);
+      break;
+    case 0x1c:
+      sound_enabled = 0;
+      va_arg(args, i32);
+      va_arg(args, i32);
+      va_arg(args, i32);
+      va_arg(args, i32);
+      break;
+    case 0x23:
+      stream_types[stream_count] = va_arg(args, i32);
+      stream_pointers[stream_count] = va_arg(args, i32 *);
+      stream_count++;
+      break;
+    case 0x24:
+      stream_channels = va_arg(args, i32);
+      break;
+    case 0xb:
+      reverb_a = va_arg(args, i32);
+      reverb_b = va_arg(args, i32);
+      break;
+    case 0xe:
+      pad0 = va_arg(args, NUPAD **);
+      break;
+    case 0xf:
+      pad1 = va_arg(args, NUPAD **);
+      break;
+    case 0x10:
+      pad2 = va_arg(args, NUPAD **);
+      break;
+    case 0x11:
+      pad3 = va_arg(args, NUPAD **);
+      break;
+    case 0x12: {
+      i32 mode = va_arg(args, i32);
+      if (video_height == 0xe0) {
+        switch (mode) {
+        case 2:
+        case 8:
+          video_height = 0x100;
+          break;
+        }
+      }
+      break;
+    }
+    case 0x21:
+      va_arg(args, i32);
+      video_height = va_arg(args, i32);
+      break;
+    case 0x13:
+      va_arg(args, i32);
+      va_arg(args, i32);
+      va_arg(args, i32);
+      break;
+    case 0x1a:
+      texture_count = va_arg(args, i32);
+      break;
+    case 0x25:
+      material_count = va_arg(args, i32);
+      break;
+    case 0x2e:
+      title = va_arg(args, i32);
+      break;
+    case 0x2f:
+      registry_key = va_arg(args, const char *);
+      break;
+    case 0x2d:
+      save_title = va_arg(args, i32);
+      break;
+    case 0x30:
+      publisher = va_arg(args, i32);
+      break;
+    case 0x31:
+      game_title = va_arg(args, i32);
+      break;
+    case 0x32:
+      metadata = va_arg(args, void *);
+      break;
+    case 0x33:
+      parameter33 = va_arg(args, i32);
+      break;
+    case 0x34:
+      parameter34 = va_arg(args, i32);
+      break;
+    case 0x35:
+      show = va_arg(args, i32);
+      break;
+    case 0x37: {
+      i32 index = va_arg(args, i32);
+      if (index < 10) {
+        g_unk009d0024[index] = 0;
+      }
+      break;
+    }
+    case 0x3d:
+      window = va_arg(args, HWND);
+      break;
+    case 0x39:
+    case 0x3a:
+    case 0x3b:
+      va_arg(args, i32);
+      break;
+    case 0x48:
+      flags |= va_arg(args, i32) ? 4 : 0;
+      break;
+    case 0x49:
+      flags |= va_arg(args, i32) ? 8 : 0;
+      break;
+    case 0x4a:
+      flags |= va_arg(args, i32) ? 0x10 : 0;
+      break;
+    case 0x4b:
+      flags |= va_arg(args, i32) ? 0x20 : 0;
+      break;
+    case 0x4c:
+      flags |= va_arg(args, i32) ? 0x40 : 0;
+      break;
+    case 0x4d:
+      flags |= va_arg(args, i32) ? 0x80 : 0;
+      break;
+    case 0x4e:
+      flags |= va_arg(args, i32) ? 0x200 : 0;
+      break;
+    case 0x4f:
+      nuapi.unkcc = va_arg(args, i32) != 0;
+      break;
+    case 0x50:
+      nuapi.unkd0 = va_arg(args, i32) != 0;
+      break;
+    case 0x59:
+      NuPadUnk006d5c70(va_arg(args, i32));
+      break;
+    case 0x51:
+      occlusion_capacity = va_arg(args, i32);
+      break;
+    case 0x54:
+      g_unk009d0374 = va_arg(args, u32);
+      break;
+    case 0x55:
+      g_unk009d0378 = va_arg(args, u32);
+      break;
+    case 0x58:
+      g_unk009a0a78 = va_arg(args, u32);
+      break;
+    case 0x5a:
+      windowed = va_arg(args, i32);
+      break;
+    case 0x5b:
+      g_unk0099e270 = va_arg(args, i32);
+      break;
+    case 0x5c:
+      icon = va_arg(args, i32);
+      break;
+    case 0x5d:
+      flag = va_arg(args, i32) == 1;
+      break;
+    }
+  } while (selector != 0);
+
+  if (publisher != 0 && game_title != 0) {
+    PcRegisterSaveFolder(publisher, game_title, title, parameter33);
+  }
+  (*(CD3DCore *)&g_d3dCoreGrab).PreInitialize();
+  g_PCSettings.FUN_00524d60(registry_key, windowed == 1, flag);
+  g_PCSettings.FUN_00524dd0();
+  if (flags == 0) {
+    g_PCSettings.shadows_enabled = 0;
+    g_PCSettings.bloom_enabled = 0;
+    g_PCSettings.dof_enabled = 0;
+    g_PCSettings.speed_blur_enabled = 0;
+  }
+  NuPCDetermineLanguage((i32)registry_key);
+  FUN_00525e90();
+  if (metadata != NULL) {
+    FUN_00527b30(metadata);
+  }
+  if (save_title != 0) {
+    SetSaveFolderParam(save_title);
+  }
+  if (parameter34 != 0) {
+    SetUnk009d036c(parameter34);
+  }
+  if (g_unk009d0338 != 0) {
+    show = 1;
+  } else if (g_unk009d033c != 0) {
+    show = 0;
+  }
+  g_d3dCoreGrab.requested_windowed = show == 1;
+  if (PCDeviceHardwareVertexProcessingPC < 4) {
+    PCDISABLEHIRES00524ff0();
+  }
+  if (g_PCSettings.ignore_vendor_presets == 0) {
+    if (g_d3dCoreGrab.identifier.vendor_id == 0x10de) {
+      switch (g_d3dCoreGrab.identifier.device_id) {
+      case 0xf3:
+      case 0x14f:
+      case 0x161:
+      case 0x162:
+      case 0x163:
+      case 0x1df:
+      case 0x221:
+      case 0x7e1:
+        PCDISABLEHIRES00524ff0();
+        break;
+      }
+    } else if (g_d3dCoreGrab.identifier.vendor_id == 0x1002) {
+      switch (g_d3dCoreGrab.identifier.device_id) {
+      case 0x7142:
+      case 0x7146:
+      case 0x714d:
+      case 0x714e:
+      case 0x715e:
+      case 0x7162:
+      case 0x7166:
+      case 0x716d:
+      case 0x716e:
+      case 0x717e:
+      case 0x7180:
+      case 0x7183:
+      case 0x7187:
+      case 0x718f:
+      case 0x71a0:
+      case 0x71a3:
+      case 0x71a7:
+      case 0x71af:
+      case 0x71c3:
+      case 0x71e3:
+        PCDISABLEHIRES00524ff0();
+        break;
+      }
+    }
+  }
+  if (g_PCSettings.use_hires != 0) {
+    g_d3dCoreGrab.next_multisample = 0;
+  }
+  NuFileInitEx(hostfs, reboot, eject);
+  if (window == NULL) {
+    if (show == 0) {
+      g_ncmdshow_00ad21c8 = 0;
+    }
+    if (!NuPCCreateWindow(g_hinstance, g_ncmdshow_00ad21c8, icon)) {
+      exit(1);
+    }
+  } else {
+    if (!NuPCCreateWindowFromHWnd(window, g_ncmdshow_00ad21c8)) {
+      exit(1);
+    }
+  }
+  FUN_0071a920((u32 *)buffer, end->addr);
+  ((void (*)(VARIPTR *, u32))FUN_006f36f0)(buffer, end->addr);
+  Unk_0068f480();
+  NuKeyboardPlatformStartup();
+  u32 mode = g_PCSettings.widescreen;
+  if (mode == 3) {
+    mode = g_d3dCoreGrab.aspect_mode2;
+  }
+  nuapi.video_aspect = mode;
+  NuVideoSetBrightness(1.0f);
+  SetCursor(NULL);
+  if (!FUN_0052fec0()) {
+    PCDeviceShowCursor(0);
+  }
+  NuRndrDwaInit();
+  FUN_006f6630();
+  NuDebrisViewportInit_006f54d0();
+  FUN_006f1410((int)buffer, end->addr);
+  FUN_00692c40((char **)buffer, end->char_ptr);
+
+  if ((g_unk0094b274 != NULL && *g_unk0094b274 != 0) ||
+      (g_unk0094b270 != NULL && *g_unk0094b270 != 0)) {
+    if (g_unk0094b274 != NULL && *g_unk0094b274 != 0) {
+      dat_count++;
+    }
+    if (g_unk0094b270 != NULL && *g_unk0094b270 != 0) {
+      dat_count++;
+    }
+    dat_names =
+        (const char **)NuMemAllocFn(dat_count * 4, ".\\pcapi.cpp", 0x34d);
+    if (g_unk0094b274 != NULL && *g_unk0094b274 != 0) {
+      NuMemCpy(dat_names, &g_unk0094b274, 4);
+    }
+    if (g_unk0094b270 != NULL && *g_unk0094b270 != 0) {
+      NuMemCpy(dat_names + 1, &g_unk0094b270, 4);
+    }
+  }
+
+  NuTexInitEx(buffer, texture_count);
+  FUN_00734990((u32 *)buffer, material_count);
+  NuTimeBarInit();
+  NuTimeInitPS();
+  NuTimeBarInit();
+  NuWin32InitDATFiles(dat_names, dat_count, buffer);
+  ((void (*)(i32, VARIPTR *, u32))FUN_006ed230)(stream_size, buffer, end->addr);
+  NuRndrInitStartupMaterials();
+  ((void (*)(VARIPTR *, u32))Unk_00710fc0)(buffer, end->addr);
+  NuInitDebrisRenderer((unsigned int *)buffer, end->addr);
+  Unk_006ea3a0();
+  FUN_00738690(g_d3dCoreGrab.f65c, (u32 *)buffer, end->addr);
+  FUN_006f4c60((int)buffer, end->addr);
+  NuTexResetState();
+  FUN_0072dc30((i32)buffer, end->addr);
+  NuAnimInit(animation_count, buffer, *end);
+  if (sound_enabled != 0) {
+    NuSoundInitV((int)buffer, end->addr, stream_channels, 1, sound_a, 2,
+                 sound_b, 3, reverb_a, 4, reverb_b, 0);
+  }
+  if (sound_a != 0 && sound_c != 0 && sound_d != 0) {
+    NuSoundUnk00535950(sound_c, sound_d);
+  }
+  NuSound3Update();
+  FUN_006ef3a0(0);
+  NuQFntSetCoordinateSystem(1);
+  NuPadInit();
+  if (pad0 != NULL) {
+    *pad0 = (NUPAD *)NuPadOpen(0, 0);
+  }
+  if (pad1 != NULL) {
+    *pad1 = (NUPAD *)NuPadOpen(1, 0);
+  }
+  if (pad2 != NULL) {
+    *pad2 = (NUPAD *)NuPadOpen(2, 0);
+  }
+  if (pad3 != NULL) {
+    *pad3 = (NUPAD *)NuPadOpen(3, 0);
+  }
+  NuMtlInitOverride(0x200, buffer, end);
+  NuPadAutoConfigure(1);
+  NuOcclusionManagerInit(occlusion_capacity, buffer, *end);
+  ((void (*)(VARIPTR *, u32))FUN_005934a0)(buffer, end->addr);
+  PCCreateMouseCursorMaterial();
+  NuRndrBeginScene(1);
+  NuRndrClear(0xb00, 0, 1.0f);
+  NuRndrEndScene();
+  NuRndrSwapScreen(0);
+  NuStreamProcessManagerInit(3);
+  bgProcInit();
+  return 1;
+}
+
+struct NuKeyboardOwner {
+  u8 pad0[0x10];
+  u8 device_present[0x10]; // 0x10
+};
+extern NuKeyboardOwner nu_keyboard_owner;
+
+extern "C" i32 NuKeyboardDevicePresent(i32 index) {
+  return nu_keyboard_owner.device_present[index];
+}
+
+void Unk_00525de0(void) {}
+
+void Unk_00525df0(void) {}
+
+void Unk_00525e00(void) {}

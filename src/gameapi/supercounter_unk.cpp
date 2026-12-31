@@ -98,8 +98,8 @@ struct SC_MINI {
   i16 level;
   i16 pad;
 };
-SC_MINI g_unk00ad10e0[10];
-extern SC_LEVELSAVE *g_unk00aca8fc;
+SC_MINI g_unk00ad00e0[10];
+extern SC_LEVELSAVE *g_unk00ac98fc;
 
 extern AREADATA_s *ADataList;
 
@@ -294,15 +294,15 @@ i32 SuperCounter_AnyCollected(SUPERCOUNTER *counter_, WORLDINFO_s *world_) {
   SC_LEVELSAVE *save;
   for (index = 0; index < counter->count; ++index, ++pickup) {
     if (world->area_index != -1) {
-      for (saved = 0; saved < g_unk00aca428; ++saved) {
-        if (g_unk00ad10e0[saved].level == pickup->level &&
-            NuStrICmp(g_unk00ad10e0[saved].name, pickup->name) == 0) {
+      for (saved = 0; saved < g_unk00ac9428; ++saved) {
+        if (g_unk00ad00e0[saved].level == pickup->level &&
+            NuStrICmp(g_unk00ad00e0[saved].name, pickup->name) == 0) {
           return 1;
         }
       }
     }
-    if (g_unk00aca8fc != NULL) {
-      save = &g_unk00aca8fc[pickup->level];
+    if (g_unk00ac98fc != NULL) {
+      save = &g_unk00ac98fc[pickup->level];
       for (saved = 0; saved < save->minikit_count; ++saved) {
         if (NuStrICmp(save->minikit_names[saved], pickup->name) == 0) {
           return 1;
@@ -322,7 +322,7 @@ void SuperCounters_ResetProcessed(WORLDINFO_s *o) {
   }
 }
 
-struct Unk00653000Entry {
+struct Unk00652fd0Entry {
   char pad0[0x31];
   signed char id;
   char pad32[0x34 - 0x32];
@@ -417,7 +417,7 @@ i32 SuperCounter_CharCheck(i32 id1, nuvec_s *pos, i32 id3, SUPERCOUNTER *base,
 
 i32 SuperCounter_AreaStatus(i32 id, SUPERCOUNTER *obj, u16 *mask) {
   if (id != -1 && obj != NULL) {
-    Unk00653000Entry *e = (Unk00653000Entry *)obj;
+    Unk00652fd0Entry *e = (Unk00652fd0Entry *)obj;
     for (i32 i = 0; i < (i32)obj->count; i++, e++) {
       if (e->id == id) {
         if (mask != NULL && (mask[i / 16] & (1 << (i % 16)))) {
@@ -535,8 +535,8 @@ void SuperCounter_CreateAIMessages(i32 area, i32 level, SUPERCOUNTER *counter,
   }
 }
 
-void Unk_00653430(void) {}
+void Unk_00653400(void) {}
 
-void Unk_00653440(char *unused) {}
+void Unk_00653410(char *unused) {}
 
-void Unk_00653450(void) {}
+void Unk_00653420(void) {}

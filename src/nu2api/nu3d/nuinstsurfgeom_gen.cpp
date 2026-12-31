@@ -9,7 +9,7 @@
 #include "nu3d_types.h"
 #include <stddef.h>
 
-struct Unk006f3fe0Out;
+struct Unk006f3fb0Out;
 struct PC_GEOMETRY_OUTPUT;
 struct InstSurfEntry44 {
   void *key;
@@ -23,47 +23,47 @@ struct InstSurfEntry44 {
   char pad28[0x2c - 0x28];
 };
 
-i32 g_nuInstSurfGeomUnk029f3ebc = 0;
-i32 g_unk029f3ec0 = 0;
-InstSurfEntry44 *g_unk029f3ec4 = 0;
-i32 g_unk029f3ec8 = 0;
-Unk006f3fe0Out *g_nuInstSurfGeomUnk029f3ecc = 0;
-void *g_nuInstSurfGeomUnk029f3ed0 = 0;
-i32 g_unk029f3ed4 = 0;
-PC_GEOMETRY_OUTPUT *g_nuInstSurfGeomUnk029f3ed8 = 0;
-void *g_nuInstSurfGeomUnk029f3edc = 0;
+i32 g_nuInstSurfGeomUnk029f2ebc = 0;
+i32 g_unk029f2ec0 = 0;
+InstSurfEntry44 *g_unk029f2ec4 = 0;
+i32 g_unk029f2ec8 = 0;
+Unk006f3fb0Out *g_nuInstSurfGeomUnk029f2ecc = 0;
+void *g_nuInstSurfGeomUnk029f2ed0 = 0;
+i32 g_unk029f2ed4 = 0;
+PC_GEOMETRY_OUTPUT *g_nuInstSurfGeomUnk029f2ed8 = 0;
+void *g_nuInstSurfGeomUnk029f2edc = 0;
 i32 NuAnimDataBitCountInitialized = 0;
 // from saga nu2api/nu3d/nu3d_includes.cpp
 f32 nu2api_paused = 0.0f;
 
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 
-extern i32 g_nuInstSurfGeomUnk009a2464;
+extern i32 g_nuInstSurfGeomUnk009a1464;
 
-i32 NuInstSurfGeom_GetUnk009a2464(void) { return g_nuInstSurfGeomUnk009a2464; }
+i32 NuInstSurfGeom_GetUnk009a1464(void) { return g_nuInstSurfGeomUnk009a1464; }
 
-i32 FUN_006f3f00(void);
+i32 FUN_006f3ed0(void);
 
-void Unk_00709dd0(void) { g_nuInstSurfGeomUnk029f3ebc = FUN_006f3f00(); }
+void Unk_00709da0(void) { g_nuInstSurfGeomUnk029f2ebc = FUN_006f3ed0(); }
 
 i32 NuInstSurfGeom::Destroy() {
-  if (g_nuInstSurfGeomUnk029f3ed0 != NULL)
-    NuMemFreeFn(g_nuInstSurfGeomUnk029f3ed0,
+  if (g_nuInstSurfGeomUnk029f2ed0 != NULL)
+    NuMemFreeFn(g_nuInstSurfGeomUnk029f2ed0,
                 SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0x84);
-  if (g_nuInstSurfGeomUnk029f3edc != NULL)
-    NuMemFreeFn(g_nuInstSurfGeomUnk029f3edc,
+  if (g_nuInstSurfGeomUnk029f2edc != NULL)
+    NuMemFreeFn(g_nuInstSurfGeomUnk029f2edc,
                 SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0x86);
-  (*(i32 *)&g_nuInstSurfGeomUnk029f3ecc) = 0;
-  g_nuInstSurfGeomUnk029f3ed0 = NULL;
-  (*(i32 *)&g_nuInstSurfGeomUnk029f3ed8) = 0;
-  g_nuInstSurfGeomUnk029f3edc = NULL;
+  (*(i32 *)&g_nuInstSurfGeomUnk029f2ecc) = 0;
+  g_nuInstSurfGeomUnk029f2ed0 = NULL;
+  (*(i32 *)&g_nuInstSurfGeomUnk029f2ed8) = 0;
+  g_nuInstSurfGeomUnk029f2edc = NULL;
   DestroyPS();
-  g_nuInstSurfGeomUnk029f3ebc = 0;
+  g_nuInstSurfGeomUnk029f2ebc = 0;
   return 1;
 }
 
 struct RelHolder;
-i32 FUN_006e92a0(RelHolder *h);
+i32 FUN_006e9270(RelHolder *h);
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 
 struct IsgMesh {
@@ -88,9 +88,9 @@ struct IsgKey {
 
 struct GeomStrip;
 i32 PcGeometryBackendAvailable(void);
-i32 FUN_006e90b0(GeomStrip *g, i32 count);
+i32 FUN_006e9080(GeomStrip *g, i32 count);
 
-struct Item00737320 {
+struct Item007372d0 {
   u8 pad0[0x284];
   i32 f284;
   i32 f288;
@@ -98,7 +98,7 @@ struct Item00737320 {
   u32 list[8];
   i32 count; // 0x2cc
 };
-struct Out00737320 {
+struct Out007372d0 {
   i32 f0;
   i32 f4;
   i32 count;
@@ -161,20 +161,20 @@ typedef struct nudisplaylist_s {       // size 0x44
 
 void NuDisplayListResetMaterialCursor(NUDISPLAYLIST *list);
 
-struct Unk6eaf10;
+struct Unk6eaee0;
 
-struct Unk72b080Buf {
+struct Unk72b030Buf {
   char pad0[8];
-  Unk6eaf10 *f8;
+  Unk6eaee0 *f8;
   char padc[4];
   u8 *f10;
   u8 *f14;
   char pad18[0x44 - 0x18];
 };
 
-// One cascade of a dynamic light (unk_00734e80.cpp), saga NURNDRLIGHTRECORD.
+// One cascade of a dynamic light (unk_00734e30.cpp), saga NURNDRLIGHTRECORD.
 // corners[8] and [9] start as the empty bounds.
-struct Unk72b080 {
+struct Unk72b030 {
   NUMTX view;       // 0x000
   NUMTX projection; // 0x040
   NUMTX viewproj;   // 0x080
@@ -187,8 +187,8 @@ struct Unk72b080 {
   NUVEC4 center;    // 0x260
   NUVEC4 endpoint;  // 0x270
   f32 radius;       // 0x280
-  Unk72b080Buf *bufs[2];
-  Unk6eaf10 *srcs[2];
+  Unk72b030Buf *bufs[2];
+  Unk6eaee0 *srcs[2];
   char pad294[0x2cc - 0x294];
   i32 f2cc;
   void Init(u32 *mem, u32 end);
@@ -229,15 +229,15 @@ struct ClipBox00738e60 {
   ClipV4 mx;
 };
 
-struct ClipLight738e60 {
+struct ClipLight738e10 {
   i32 type;
   char pad04[0x2e0 - 4];
   ClipBox00738e60 boxes[1]; // stride 0x2d0
   char pad300[0x1260 - 0x300];
   i32 count;
-  int FUN_00738e60(ClipV4 *a, ClipV4 *b);
-  int FUN_00735180(ClipV4 *a, ClipV4 *b);
-  int FUN_00736250(ClipV4 *a, ClipV4 *b);
+  int FUN_00738e10(ClipV4 *a, ClipV4 *b);
+  int FUN_00735130(ClipV4 *a, ClipV4 *b);
+  int FUN_00736200(ClipV4 *a, ClipV4 *b);
 };
 
 struct ClipShadowItem { // stride 0x2d0
@@ -251,7 +251,7 @@ struct ClipShadowItem { // stride 0x2d0
   ClipV4 mx; // 0x170
   char pad180[0x2d0 - 0x180];
 };
-struct ClipSpotLight { // ClipLight738e60 of type 1
+struct ClipSpotLight { // ClipLight738e10 of type 1
   i32 type;
   char pad04[0xc];
   NUVEC pos; // 0x10
@@ -277,7 +277,7 @@ __declspec(noinline) static ClipV4 *ClipVec4Max(ClipV4 *out, const ClipV4 *a,
   return out;
 }
 
-// Local copies of the vec4 min/max statics of unk_007040c0.cpp (register
+// Local copies of the vec4 min/max statics of unk_00704090.cpp (register
 // convention only reproduces with a same-TU definition).
 __declspec(noinline) static ClipV4 *ClipVec4Min(ClipV4 *out, const ClipV4 *a,
                                                 const ClipV4 *b) {
@@ -294,10 +294,10 @@ __declspec(noinline) static ClipV4 *ClipVec4Min(ClipV4 *out, const ClipV4 *a,
   out->w = r.w;
   return out;
 }
-void FUN_006889b0(NUMTX *mtx, f32 fovy, f32 aspect, f32 zNear, f32 zFar);
-void FUN_00688a70(NUMTX *mtx, f32 w, f32 h, f32 n, f32 f);
+void FUN_00688980(NUMTX *mtx, f32 fovy, f32 aspect, f32 zNear, f32 zFar);
+void FUN_00688a40(NUMTX *mtx, f32 w, f32 h, f32 n, f32 f);
 
-i32 FUN_00716930(nuvec_s *pts, i32 count, numtx_s *m);
+i32 FUN_00716900(nuvec_s *pts, i32 count, numtx_s *m);
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
@@ -305,7 +305,7 @@ i32 FUN_00716930(nuvec_s *pts, i32 count, numtx_s *m);
 
 // Finds or makes the shadow frustum of a point light that covers the box a-b;
 // returns the bit of the frustum used, 0 when there is none.
-int ClipLight738e60::FUN_00735180(ClipV4 *a, ClipV4 *b) {
+int ClipLight738e10::FUN_00735130(ClipV4 *a, ClipV4 *b) {
   ClipSpotLight *light = (ClipSpotLight *)this;
   ClipV4 corner[8];
   corner[0].x = a->x;
@@ -381,7 +381,7 @@ int ClipLight738e60::FUN_00735180(ClipV4 *a, ClipV4 *b) {
     for (i = 0; i != 8; i++) {
       pts[i] = *(NUVEC *)&corner[i];
     }
-    if (FUN_00716930((nuvec_s *)pts, 8, NULL)) {
+    if (FUN_00716900((nuvec_s *)pts, 8, NULL)) {
       bool visible = false;
       for (i = 0; i != 3; i++) {
         for (i32 k = 0; k != 8; k++) {
@@ -389,7 +389,7 @@ int ClipLight738e60::FUN_00735180(ClipV4 *a, ClipV4 *b) {
           pts[k].y += dir.y;
           pts[k].z += dir.z;
         }
-        if (!FUN_00716930((nuvec_s *)pts, 8, NULL)) {
+        if (!FUN_00716900((nuvec_s *)pts, 8, NULL)) {
           visible = true;
           break;
         }
@@ -400,7 +400,7 @@ int ClipLight738e60::FUN_00735180(ClipV4 *a, ClipV4 *b) {
     }
   }
 
-  f32 fov = g_unk009a2340;
+  f32 fov = g_unk009a1340;
   f32 half = fov * 0.5;
   f32 tangent = NuSinApprox((i32)(half * 182.04444885253906)) /
                 NuSinApprox(0x4000 - (i32)(half * -182.04444885253906));
@@ -426,7 +426,7 @@ int ClipLight738e60::FUN_00735180(ClipV4 *a, ClipV4 *b) {
     NuMtxLookAtD3D((numtx_s *)&view, (nuvec_s *)&light->pos, (nuvec_s *)&at,
                    (nuvec_s *)&up);
     NUMTX proj;
-    FUN_006889b0(&proj, fov, 1.0f, 1.0f, 100.0f);
+    FUN_00688980(&proj, fov, 1.0f, 1.0f, 100.0f);
     NUMTX viewproj;
     NuMtxMulH(&viewproj, &view, &proj);
     ClipV4 mn;
@@ -525,7 +525,7 @@ int ClipLight738e60::FUN_00735180(ClipV4 *a, ClipV4 *b) {
     w *= zn;
     h *= zn;
     f32 zf = MAX(mx2.w, mx.w);
-    FUN_00688a70(&proj, w * 2.0, h * 2.0, zn, zf);
+    FUN_00688a40(&proj, w * 2.0, h * 2.0, zn, zf);
     if (best >= 0) {
       f32 size = 1.0f / MIN(proj.m00, proj.m11);
       f32 best_size = 1.0f / MIN(best_proj.m00, best_proj.m11);
@@ -582,16 +582,16 @@ int ClipLight738e60::FUN_00735180(ClipV4 *a, ClipV4 *b) {
       light->count--;
       return 0;
     }
-    FUN_00688a70(&light->items[best].proj, w, h, zn, light->range);
+    FUN_00688a40(&light->items[best].proj, w, h, zn, light->range);
     NuMtxMulH(&light->items[best].viewproj, &light->items[best].view,
               &light->items[best].proj);
     *(u32 **)NuDisplayListStreamCursor =
         (u32 *)(((u32) * (u32 **)NuDisplayListStreamCursor + 15) & ~15);
-    VARIPTR end = *(VARIPTR *)&g_unk029ee87c;
-    ((Unk72b080 *)&light->items[best])
+    VARIPTR end = *(VARIPTR *)&g_unk029ed87c;
+    ((Unk72b030 *)&light->items[best])
         ->Init((u32 *)NuDisplayListStreamCursor, end.addr);
-    light->items[best].fc0 = g_unk009a2338;
-    light->items[best].fc4 = g_unk009a233c;
+    light->items[best].fc0 = g_unk009a1338;
+    light->items[best].fc4 = g_unk009a133c;
   } else {
     ClipShadowItem *it = &light->items[best];
     it->view = best_view;
@@ -690,18 +690,18 @@ void OcclusionManager::RenderStats() const {
   if (NuQFntCSModeStackIndex > 0) {
     NuQFntSetCoordinateSystem(NuQFntCSModeStack[--NuQFntCSModeStackIndex]);
   }
-  if (g_unk029f3f40 > 0) {
-    NuQFntMode = g_unk029edb20[--g_unk029f3f40];
+  if (g_unk029f2f40 > 0) {
+    NuQFntMode = g_unk029ecb20[--g_unk029f2f40];
   }
-  if (g_unk009a2334 != 0) {
+  if (g_unk009a1334 != 0) {
     current_set->RenderOccluders(false);
   }
 }
 
-void FUN_00738dc0() { g_OcclusionManager.RenderStats(); }
+void FUN_00738d70() { g_OcclusionManager.RenderStats(); }
 
-// Same object as Frustum00736e20, seen as saga PC_SPECIAL_SHADOW_LIGHT.
-struct Unk736ba0 {
+// Same object as Frustum00736dd0, seen as saga PC_SPECIAL_SHADOW_LIGHT.
+struct Unk736b50 {
   u32 pad0[8];
   NUVEC4 direction; // 0x020
   u32 pad30[12];
@@ -710,15 +710,15 @@ struct Unk736ba0 {
   NUMTX view;         // 0x0e0
   NUMTX projection;   // 0x120
   u32 pad160[8];
-  Unk72b080 sets[6];      // 0x180
+  Unk72b030 sets[6];      // 0x180
   i32 set_count;          // 0x1260
   f32 distances[7];       // 0x1264
   NUVEC4 split_planes[6]; // 0x1280
-  void FUN_00736ba0(void *camera, f32 *splits, i32 count);
+  void FUN_00736b50(void *camera, f32 *splits, i32 count);
 };
 
-void FUN_00738dd0(Unk736ba0 *self, void *camera_ptr, f32 *splits, i32 count) {
-  self->FUN_00736ba0(camera_ptr, splits, count);
+void FUN_00738d80(Unk736b50 *self, void *camera_ptr, f32 *splits, i32 count) {
+  self->FUN_00736b50(camera_ptr, splits, count);
 }
 
 struct FrustumSub00736e20 {
@@ -726,7 +726,7 @@ struct FrustumSub00736e20 {
 };
 // Light-like object: mode 0/1 use the sub-object array at +0x180, mode 2 the
 // matrices and planes that overlap it.
-struct Frustum00736e20 {
+struct Frustum00736dd0 {
   i32 mode;
   u16 pad04;
   u8 on;
@@ -760,13 +760,13 @@ struct Frustum00736e20 {
   i32 i1260;
   f32 f1264;
   f32 f1268;
-  void FUN_00736e20();
-  void FUN_00737020();
+  void FUN_00736dd0();
+  void FUN_00736fd0();
 };
 
-void FUN_00738df0() {
+void FUN_00738da0() {
   for (int i = 0; i != 20; i++) {
-    DynLight738df0 *l = &((DynLight738df0 *)g_dynamicLights)[i];
+    DynLight738da0 *l = &((DynLight738da0 *)g_dynamicLights)[i];
     if (g_dynamicLightUsed[i] && l->f4 && l->f12e4 == 0) {
       if (l->f0 == 0) {
         nuspecial_shadow_manager.first = l;
@@ -775,12 +775,12 @@ void FUN_00738df0() {
         nuspecial_shadow_manager.count++;
       }
       l->f12e4 = 1;
-      ((Frustum00736e20 *)l)->FUN_00737020();
+      ((Frustum00736dd0 *)l)->FUN_00736fd0();
     }
   }
 }
 
-int ClipLight738e60::FUN_00738e60(ClipV4 *a, ClipV4 *b) {
+int ClipLight738e10::FUN_00738e10(ClipV4 *a, ClipV4 *b) {
   i32 i = 0;
   if (g_PCSettings.shadows_enabled == 0 || g_PCSettings.f45c != 2) {
     return 0;
@@ -792,10 +792,10 @@ int ClipLight738e60::FUN_00738e60(ClipV4 *a, ClipV4 *b) {
   ClipVec4Min(&mn, a, b);
   ClipVec4Max(&mx, a, b);
   if (type == 1) {
-    return FUN_00735180(&mn, &mx);
+    return FUN_00735130(&mn, &mx);
   }
   if (type == 0 && nuapi.unkd0 != 0 && nuapi.unkd4 != 0) {
-    return FUN_00736250(&mn, &mx);
+    return FUN_00736200(&mn, &mx);
   }
   i32 mask = 0;
   if (count != 0) {
@@ -824,7 +824,7 @@ int ClipLight738e60::FUN_00738e60(ClipV4 *a, ClipV4 *b) {
   return mask;
 }
 
-int ClipLight738e60::FUN_00736250(ClipV4 *a, ClipV4 *b) {
+int ClipLight738e10::FUN_00736200(ClipV4 *a, ClipV4 *b) {
   ClipV4 corner[8];
   NUMTX view;
   NUMTX proj;
@@ -964,10 +964,10 @@ int ClipLight738e60::FUN_00736250(ClipV4 *a, ClipV4 *b) {
     NuMtxMulH((numtx_s *)(it + 0x80), (numtx_s *)it, (numtx_s *)(it + 0x40));
     *(u32 **)NuDisplayListStreamCursor =
         (u32 *)(((u32) * (u32 **)NuDisplayListStreamCursor + 15) & ~15);
-    VARIPTR end = *(VARIPTR *)&g_unk029ee87c;
-    ((Unk72b080 *)it)->Init((u32 *)NuDisplayListStreamCursor, end.addr);
-    *(f32 *)(it + 0xc0) = g_unk009a2338;
-    *(f32 *)(it + 0xc4) = g_unk009a233c;
+    VARIPTR end = *(VARIPTR *)&g_unk029ed87c;
+    ((Unk72b030 *)it)->Init((u32 *)NuDisplayListStreamCursor, end.addr);
+    *(f32 *)(it + 0xc0) = g_unk009a1338;
+    *(f32 *)(it + 0xc4) = g_unk009a133c;
   } else if (refit) {
     char *it = (char *)this + 0x180 + best * 0x2d0;
     *(NUMTX *)it = view;
@@ -987,14 +987,14 @@ int ClipLight738e60::FUN_00736250(ClipV4 *a, ClipV4 *b) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp (SetupCustomCameraFrustum)
-void Unk736ba0::FUN_00736ba0(void *camera_ptr, f32 *splits, i32 count) {
+void Unk736b50::FUN_00736b50(void *camera_ptr, f32 *splits, i32 count) {
   if (nuapi.unkd0 != 0 && nuapi.unkd4 != 0) {
     return;
   }
   NUCAMERA *camera = (NUCAMERA *)camera_ptr;
   f32 aspect = 1.0f / camera->aspect;
   f32 fov = (f32)(((f64)camera->fov * 180.0) / 3.1415927410125732);
-  FUN_006889b0(&perspective, fov, aspect, camera->near_clip, camera->far_clip);
+  FUN_00688980(&perspective, fov, aspect, camera->near_clip, camera->far_clip);
   NuMtxInv(&inverse_view, &camera->mtx);
   i32 cascades = count - 1;
   set_count = cascades;
@@ -1005,10 +1005,10 @@ void Unk736ba0::FUN_00736ba0(void *camera_ptr, f32 *splits, i32 count) {
       (*(u32 *)(u32 **)NuDisplayListStreamCursor + 15) & ~15u;
   f32 near_clip = camera->near_clip;
   u32 *mem = (u32 *)(u32 **)NuDisplayListStreamCursor;
-  u32 end = g_unk029ee87c;
+  u32 end = g_unk029ed87c;
   f32 far_clip = camera->far_clip;
   for (i32 j = 0; j < cascades; ++j) {
-    Unk72b080 &set = sets[j];
+    Unk72b030 &set = sets[j];
     set.Init(mem, end);
     camera->near_clip = splits[j];
     camera->far_clip = splits[j + 1];
@@ -1031,15 +1031,15 @@ void Unk736ba0::FUN_00736ba0(void *camera_ptr, f32 *splits, i32 count) {
   camera->far_clip = far_clip;
 }
 
-void Frustum00736e20::FUN_00736e20() {
+void Frustum00736dd0::FUN_00736dd0() {
   NUMTX t;
   i1260 = 1;
   f1264 = f3c;
   f1268 = f34;
   ((VARIPTR *)(u32 **)NuDisplayListStreamCursor)->addr =
       (((VARIPTR *)(u32 **)NuDisplayListStreamCursor)->addr + 15) & ~15;
-  VARIPTR end = *(VARIPTR *)&g_unk029ee87c;
-  ((Unk72b080 *)&subs[0])->Init((u32 *)NuDisplayListStreamCursor, end.addr);
+  VARIPTR end = *(VARIPTR *)&g_unk029ed87c;
+  ((Unk72b030 *)&subs[0])->Init((u32 *)NuDisplayListStreamCursor, end.addr);
   NuMtxMulH(&t, &m0e0, &m120);
   NuMtxTranspose(&t, &t);
   count = 6;
@@ -1082,9 +1082,9 @@ void Frustum00736e20::FUN_00736e20() {
     q[3] *= inv;
   }
 }
-extern f32 g_unk009a7878[3];
+extern f32 g_unk009a6878[3];
 
-void Frustum00736e20::FUN_00737020() {
+void Frustum00736dd0::FUN_00736fd0() {
   if (mode == 2) {
     __declspec(align(16)) nuvec_s t;
     f32 *pp = pos;
@@ -1092,22 +1092,22 @@ void Frustum00736e20::FUN_00737020() {
     t.y = dir[1] + pp[1];
     t.z = dir[2] + pp[2];
     NuMtxLookAtD3D((numtx_s *)&m0e0, (nuvec_s *)pp, (nuvec_s *)&t.x,
-                   (nuvec_s *)g_unk009a7878);
+                   (nuvec_s *)g_unk009a6878);
     m180 = m0e0;
-    FUN_006889b0(&m120, f38, f40, f3c, f34);
+    FUN_00688980(&m120, f38, f40, f3c, f34);
     m1c0 = m120;
     NuMtxMulH(&m200, &m180, &m1c0);
-    FUN_006889b0(&m0a0, global_camera.fov * 180.0 / 3.1415927410125732,
+    FUN_00688980(&m0a0, global_camera.fov * 180.0 / 3.1415927410125732,
                  1.0f / global_camera.aspect, global_camera.near_clip,
                  global_camera.far_clip);
     NuMtxInv(&m060, &global_camera.mtx);
     if (on != 0) {
-      FUN_00736e20();
+      FUN_00736dd0();
     }
     return;
   }
   if (mode == 1) {
-    FUN_006889b0(&m0a0, global_camera.fov * 180.0 / 3.1415927410125732,
+    FUN_00688980(&m0a0, global_camera.fov * 180.0 / 3.1415927410125732,
                  1.0f / global_camera.aspect, global_camera.near_clip,
                  global_camera.far_clip);
     NuMtxInv(&m060, &global_camera.mtx);
@@ -1115,12 +1115,12 @@ void Frustum00736e20::FUN_00737020() {
       *(u32 **)NuDisplayListStreamCursor =
           (u32 *)(((u32) * (u32 **)NuDisplayListStreamCursor + 15) & ~15);
       u32 **g = (u32 **)NuDisplayListStreamCursor;
-      VARIPTR g2 = *(VARIPTR *)&g_unk029ee87c;
+      VARIPTR g2 = *(VARIPTR *)&g_unk029ed87c;
       i32 i = 0;
       if (i1260 != 0) {
         FrustumSub00736e20 *s = &subs[0];
         do {
-          ((Unk72b080 *)s)->Init((u32 *)g, g2.addr);
+          ((Unk72b030 *)s)->Init((u32 *)g, g2.addr);
           i++;
           s++;
         } while (i != i1260);
@@ -1138,7 +1138,7 @@ void Frustum00736e20::FUN_00737020() {
   if (nuapi.unkd4 == 0) {
     return;
   }
-  FUN_006889b0(&m0a0, global_camera.fov * 180.0 / 3.1415927410125732,
+  FUN_00688980(&m0a0, global_camera.fov * 180.0 / 3.1415927410125732,
                1.0f / global_camera.aspect, global_camera.near_clip,
                global_camera.far_clip);
   NuMtxInv(&m060, &global_camera.mtx);
@@ -1146,12 +1146,12 @@ void Frustum00736e20::FUN_00737020() {
     *(u32 **)NuDisplayListStreamCursor =
         (u32 *)(((u32) * (u32 **)NuDisplayListStreamCursor + 15) & ~15);
     u32 **g = (u32 **)NuDisplayListStreamCursor;
-    VARIPTR g2 = *(VARIPTR *)&g_unk029ee87c;
+    VARIPTR g2 = *(VARIPTR *)&g_unk029ed87c;
     i32 i = 0;
     if (i1260 != 0) {
       FrustumSub00736e20 *s = &subs[0];
       do {
-        ((Unk72b080 *)s)->Init((u32 *)g, g2.addr);
+        ((Unk72b030 *)s)->Init((u32 *)g, g2.addr);
         i++;
         s++;
       } while (i != i1260);
@@ -1160,14 +1160,14 @@ void Frustum00736e20::FUN_00737020() {
   i1260 = 0;
 }
 
-void Unk72b080::Init(u32 *mem, u32 end) {
+void Unk72b030::Init(u32 *mem, u32 end) {
   f2cc = 0;
   u8 *hdr = (u8 *)((*mem + 0xf) & 0xfffffff0);
   *mem = ((*mem + 0xf) & 0xfffffff0) + 0x20;
   u8 *base = (u8 *)((*mem + 0xf) & 0xfffffff0);
   *mem = ((*mem + 0xf) & 0xfffffff0) + 0x88;
   for (i32 i = 0; i < 2; i++, hdr += 0x10, base += 0x44) {
-    bufs[i] = (Unk72b080Buf *)base;
+    bufs[i] = (Unk72b030Buf *)base;
     hdr[0] = 0x8d;
     *(u32 *)(hdr + 4) = 0;
     hdr[1] = 1;
@@ -1186,7 +1186,7 @@ void Unk72b080::Init(u32 *mem, u32 end) {
   corners[9].z = -3.402823466e+38f;
   corners[9].w = -3.402823466e+38f;
 }
-void FUN_0072b170(Out00737320 *out, Src00737320 *src, Item00737320 *in);
+void FUN_0072b120(Out007372d0 *out, Src00737320 *src, Item007372d0 *in);
 
 // Cursor-bump placement allocators (16-byte aligned), as in the callers.
 inline void *operator new(size_t sz, char **cur) {
@@ -1207,11 +1207,11 @@ struct nurndrstate_s {
   u8 pad00[0x30];
 };
 
-struct Unk00728790Item {
+struct Unk00728740Item {
   u8 pad00[0x10];
 };
 
-struct Unk738fb0 {
+struct Unk738f60 {
   char pad0[0xc0];
   f32 f0c0;
   f32 f0c4;
@@ -1224,14 +1224,14 @@ struct Unk738fb0 {
   char padx[4];
   char pad4[0x2cc - 0x290];
   i32 f2cc;
-  Unk738fb0 *FUN_00738fb0();
+  Unk738f60 *FUN_00738f60();
 };
 
-NuStaticPool<nurndrstate_s, 240> g_pool029f5580;
+NuStaticPool<nurndrstate_s, 240> g_pool029f4580;
 // Nothing reads it; its constructor's copy is all the exe has of it.
-static NuStaticPool<Unk00728790Item, 240> Unk00728790Pool;
+static NuStaticPool<Unk00728740Item, 240> Unk00728740Pool;
 
-Unk738fb0 *Unk738fb0::FUN_00738fb0() {
+Unk738f60 *Unk738f60::FUN_00738f60() {
   f0c0 = 0.01f;
   f2cc = 0;
   f240 = 0;
@@ -1239,31 +1239,31 @@ Unk738fb0 *Unk738fb0::FUN_00738fb0() {
   f0d0 = 1.0f;
   i32 *p = e;
   for (int i = 2; i != 0; i--) {
-    *(void **)(p + 2) = new (g_pool029f5580) nurndrstate_s;
+    *(void **)(p + 2) = new (g_pool029f4580) nurndrstate_s;
     *p = 0;
     p++;
   }
   return this;
 }
 
-Out00737320 *FUN_00737320(Src00737320 *src, Item00737320 *item, char **cursor,
+Out007372d0 *FUN_007372d0(Src00737320 *src, Item007372d0 *item, char **cursor,
                           i32 arg);
 
-struct Item739020 {
+struct Item738fd0 {
   numtx_s m0;
   numtx_s proj;
   char pad80[0x2d0 - 0x80];
 };
 extern "C++" int NuCameraClipTestSphere(nuvec_s *v, f32 r, numtx_s *m);
 
-#define SetCorner739020(v, x_, y_, z_)                                         \
+#define SetCorner738fd0(v, x_, y_, z_)                                         \
   do {                                                                         \
     (v)->x = (x_);                                                             \
     (v)->y = (y_);                                                             \
     (v)->z = (z_);                                                             \
   } while (0)
 
-struct Unk739020Light {
+struct Unk738fd0Light {
   i32 type;
   u8 b4;
   u8 b5;
@@ -1279,21 +1279,19 @@ struct Unk739020Light {
   f32 f54, f58, f5c;
   numtx_s m60;
   char pad_a0[0x180 - 0xa0];
-  Item739020 items[6];
+  Item738fd0 items[6];
   i32 count;
 };
 
-struct Vec4_739020 {
+struct Vec4_738fd0 {
   f32 x, y, z, w;
 };
 
-#ifdef LB1_GOG
-// Only the GOG build compiles this block: prototype changes must reach it too.
 // 1 when no corner is inside the view on any axis.
-static __forceinline i32 ClipCorners739020(nuvec_s *pts, i32 count,
+static __forceinline i32 ClipCorners738fd0(nuvec_s *pts, i32 count,
                                            numtx_s *m) {
   for (i32 i = 0; i != count; i++) {
-    Vec4_739020 p;
+    Vec4_738fd0 p;
     NuVec4MtxTransform((nuvec4_s *)&p, (NUVEC *)&pts[i], (NUMTX *)m);
     if (ClipFabs(p.x / p.w) <= 1.0f || ClipFabs(p.y / p.w) <= 1.0f ||
         p.z >= 0.0f || p.z / p.w <= 1.0) {
@@ -1302,14 +1300,13 @@ static __forceinline i32 ClipCorners739020(nuvec_s *pts, i32 count,
   }
   return 1;
 }
-#endif
 
-struct Unk739020Out {
+struct Unk738fd0Out {
   i32 type;
   u8 b4, b5, pad6[2];
   nuvec_s pos;
   nuvec_s dir;
-  Vec4_739020 tpos;
+  Vec4_738fd0 tpos;
   nuvec_s tdir;
   u32 pad3c;
   f32 f40, f44, f48, f4c, f50;
@@ -1319,7 +1316,7 @@ struct Unk739020Out {
   u8 pad99[3];
   nuvec_s colour;
   f32 fa8, fac, fb0;
-  Vec4_739020 v_b4;
+  Vec4_738fd0 v_b4;
   f32 fc4, fc8, fcc, fd0, fd4, fd8, fdc, fe0;
   numtx_s sm;
   i32 count;
@@ -1327,17 +1324,11 @@ struct Unk739020Out {
   char padx[0x23c - 0x12c];
 };
 
-void FUN_00739020(Unk739020Light *l, char **cursor, i32 arg, void **arr,
+void FUN_00738fd0(Unk738fd0Light *l, char **cursor, i32 arg, void **arr,
                   i32 *out) {
   *out = 0;
-#ifndef LB1_GOG // GOG's does not clip the light's sphere
-  f32 radius = l->f34;
-  if (NuCameraClipTestSphere(&l->pos, radius, &numtx_identity)) {
-    return;
-  }
-#endif
   if (l->b5 != 0) {
-    Unk739020Out *d = (Unk739020Out *)(((u32)*cursor + 0xf) & ~0xf);
+    Unk738fd0Out *d = (Unk738fd0Out *)(((u32)*cursor + 0xf) & ~0xf);
     *cursor = (char *)d + 0x23c;
     arr[*out] = d;
     *out += 1;
@@ -1368,12 +1359,10 @@ void FUN_00739020(Unk739020Light *l, char **cursor, i32 arg, void **arr,
     shadow = 0;
   }
   if (shadow != 0) {
-#ifdef LB1_GOG
     numtx_s viewproj;
     NuMtxMulH(&viewproj, &l->m60, (numtx_s *)l->pad_a0);
-#endif
     for (i32 i = 0; i != l->count; i++) {
-      Item739020 *item = &l->items[i];
+      Item738fd0 *item = &l->items[i];
       numtx_s invm;
       f32 fovy, aspect, zn, zf;
       NuMtxInv(&invm, &item->m0);
@@ -1383,26 +1372,20 @@ void FUN_00739020(Unk739020Light *l, char **cursor, i32 arg, void **arr,
       f32 w = h * aspect;
       f32 r = zf / zn;
       nuvec_s pts[8];
-      SetCorner739020(&pts[0], -w, -h, zn);
-      SetCorner739020(&pts[1], -w, h, zn);
-      SetCorner739020(&pts[2], w, h, zn);
-      SetCorner739020(&pts[3], w, -h, zn);
-      SetCorner739020(&pts[4], -w * r, -h * r, zn * r);
-      SetCorner739020(&pts[5], -w * r, h * r, zn * r);
-      SetCorner739020(&pts[6], w * r, h * r, zn * r);
-      SetCorner739020(&pts[7], w * r, -h * r, zn * r);
-#ifdef LB1_GOG // GOG's clips the corners here
+      SetCorner738fd0(&pts[0], -w, -h, zn);
+      SetCorner738fd0(&pts[1], -w, h, zn);
+      SetCorner738fd0(&pts[2], w, h, zn);
+      SetCorner738fd0(&pts[3], w, -h, zn);
+      SetCorner738fd0(&pts[4], -w * r, -h * r, zn * r);
+      SetCorner738fd0(&pts[5], -w * r, h * r, zn * r);
+      SetCorner738fd0(&pts[6], w * r, h * r, zn * r);
+      SetCorner738fd0(&pts[7], w * r, -h * r, zn * r);
       numtx_s clip;
       NuMtxMulH(&clip, &invm, &viewproj);
-      if (ClipCorners739020(pts, 8, &clip)) {
+      if (ClipCorners738fd0(pts, 8, &clip)) {
         continue;
       }
-#else
-      if (FUN_00716930(pts, 8, &invm)) {
-        continue;
-      }
-#endif
-      Unk739020Out *d = (Unk739020Out *)new (cursor) u8[0x23c];
+      Unk738fd0Out *d = (Unk738fd0Out *)new (cursor) u8[0x23c];
       arr[*out] = d;
       *out += 1;
       d->type = 2;
@@ -1442,14 +1425,14 @@ void FUN_00739020(Unk739020Light *l, char **cursor, i32 arg, void **arr,
       NuMtxTranspose(&d->sm, &d->sm);
       d->count = 1;
       d->arr = (i32 *)new (cursor) u32[d->count];
-      *d->arr = (i32)FUN_00737320((Src00737320 *)l, (Item00737320 *)item,
+      *d->arr = (i32)FUN_007372d0((Src00737320 *)l, (Item007372d0 *)item,
                                   cursor, arg);
-      FUN_00707840((Unk707840Dest *)d, (Unk707840Light *)l, i);
+      FUN_00707810((Unk707810Dest *)d, (Unk707810Light *)l, i);
     }
   }
 }
 
-struct Dst007395c0 {
+struct Dst00739640 {
   int f0;
   char f4;
   char f5;
@@ -1474,7 +1457,7 @@ struct Src007395c0 {
   int count;
 };
 
-static void FUN_007395c0(Src007395c0 *src, char **cursor, int arg, void **arr,
+static void FUN_00739640(Src007395c0 *src, char **cursor, int arg, void **arr,
                          int *out) {
   *out = 0;
   if (src->f6 == 0) {
@@ -1482,7 +1465,7 @@ static void FUN_007395c0(Src007395c0 *src, char **cursor, int arg, void **arr,
   }
   for (int i = 0; i != src->count; i++) {
     char *item = src->items + i * 0x2d0;
-    Dst007395c0 *d = (Dst007395c0 *)(((unsigned)*cursor + 0xf) & ~0xf);
+    Dst00739640 *d = (Dst00739640 *)(((unsigned)*cursor + 0xf) & ~0xf);
     *cursor = (char *)d + 0x23c;
     arr[*out] = d;
     *out += 1;
@@ -1497,45 +1480,45 @@ static void FUN_007395c0(Src007395c0 *src, char **cursor, int arg, void **arr,
     d->f1c = src->f28;
     d->f124 = 1;
     d->f128 = (int *)new (cursor) u32[d->f124];
-    *d->f128 = (int)FUN_00737320((Src00737320 *)src, (Item00737320 *)item,
+    *d->f128 = (int)FUN_007372d0((Src00737320 *)src, (Item007372d0 *)item,
                                  cursor, arg);
-    FUN_00707840((Unk707840Dest *)d, (Unk707840Light *)src, i);
+    FUN_00707810((Unk707810Dest *)d, (Unk707810Light *)src, i);
   }
 }
 
-struct ShadowItem00737410 {
+struct ShadowItem007373c0 {
   u8 type;
   u8 id;
   u16 pad2;
   void *next;
 };
-struct ShadowList00737410 {
+struct ShadowList007373c0 {
   u32 u0;
   u32 u4;
   u32 u8;
   u32 uc;
-  ShadowItem00737410 *first;
-  ShadowItem00737410 *last;
+  ShadowItem007373c0 *first;
+  ShadowItem007373c0 *last;
 };
-struct ShadowSet00737410 {
-  ShadowList00737410 *lists[2];
+struct ShadowSet007373c0 {
+  ShadowList007373c0 *lists[2];
   i32 count;
   i32 *pending;
   f32 mtx[16];
 };
 
-void FUN_00737410(ShadowSet00737410 *set);
+void FUN_007373c0(ShadowSet007373c0 *set);
 
-struct Obj007396d0 {
+struct Obj00739750 {
   char pad0[0x128];
-  ShadowSet00737410 **sets; // 0x128
+  ShadowSet007373c0 **sets; // 0x128
 };
 
-void FUN_007396d0(Obj007396d0 *obj, i32 index) {
-  FUN_00737410(obj->sets[index]);
+void FUN_00739750(Obj00739750 *obj, i32 index) {
+  FUN_007373c0(obj->sets[index]);
 }
 
-struct Dst007396f0 {
+struct Dst00739770 {
   char pad0[0x124];
   int count;
   void **arr;
@@ -1548,21 +1531,21 @@ struct Src007396f0 {
   int count;
 };
 
-static void FUN_007396f0(Dst007396f0 *self, Src007396f0 *src, char **cursor,
+static void FUN_00739770(Dst00739770 *self, Src007396f0 *src, char **cursor,
                          int arg) {
   self->count = src->count;
   self->arr = new (cursor) void *[self->count];
   for (int i = 0; i < self->count; i++) {
     void *p =
-        FUN_00737320((Src00737320 *)src,
-                     (Item00737320 *)(src->items + i * 0x2d0), cursor, arg);
+        FUN_007372d0((Src00737320 *)src,
+                     (Item007372d0 *)(src->items + i * 0x2d0), cursor, arg);
     self->arr[i] = p;
   }
 }
 
-Out00737320 *FUN_00737320(Src00737320 *src, Item00737320 *item, char **cursor,
+Out007372d0 *FUN_007372d0(Src00737320 *src, Item007372d0 *item, char **cursor,
                           i32 arg) {
-  Out00737320 *out = new (cursor) Out00737320;
+  Out007372d0 *out = new (cursor) Out007372d0;
   out->f0 = item->f284;
   out->f4 = item->f288;
   out->count = item->count;
@@ -1572,21 +1555,21 @@ Out00737320 *FUN_00737320(Src00737320 *src, Item00737320 *item, char **cursor,
   }
   if (src->first == 0) {
     if (nuapi.unkd0 != 0 && nuapi.unkd4 != 0) {
-      FUN_00707e60((Unk707da0Mtx *)item, (char *)out);
+      FUN_00707e30((Unk707d70Mtx *)item, (char *)out);
     } else {
-      FUN_0072b170(out, src, item);
+      FUN_0072b120(out, src, item);
     }
   } else {
-    FUN_00707da0((Unk707da0Mtx *)item, (char *)out);
+    FUN_00707d70((Unk707d70Mtx *)item, (char *)out);
   }
-  FUN_00707f20((char *)src, (char *)out);
+  FUN_00707ef0((char *)src, (char *)out);
   return out;
 }
 
 // Fits the shadow projection of one item to the light: a basis along the light
 // that faces the camera, the bounds of the item's corners in it, and with
 // nuapi.unkd0 set the bounds of the scene box as well.
-void FUN_0072b170(Out00737320 *out_, Src00737320 *light_, Item00737320 *set_) {
+void FUN_0072b120(Out007372d0 *out_, Src00737320 *light_, Item007372d0 *set_) {
   ShadowOutView *out = (ShadowOutView *)out_;
   ShadowLightView *light = (ShadowLightView *)light_;
   ShadowSetView *set = (ShadowSetView *)set_;
@@ -1597,10 +1580,10 @@ void FUN_0072b170(Out00737320 *out_, Src00737320 *light_, Item00737320 *set_) {
   NUMTX captured_inverse = ShadowMtxInvH(light->view);
   NUMTX look;
   NUMTX basis;
-  BuildLookMtx_00707cb0((Unk707da0Mtx *)&look, (NUVEC *)&original_inverse.m20,
-                        (NUVEC *)&captured_inverse.m20, (Unk707da0Mtx *)&basis);
+  BuildLookMtx_00707c80((Unk707d70Mtx *)&look, (NUVEC *)&original_inverse.m20,
+                        (NUVEC *)&captured_inverse.m20, (Unk707d70Mtx *)&basis);
   ShadowVec4 corners[10];
-  CopyArray007287d0((Vec4Copy007287d0 *)corners, set->corners, 8);
+  CopyArray00728780((Vec4Copy00728780 *)corners, set->corners, 8);
   corners[8] = corners[0] + ShadowVecScale(light->direction, 200.0);
   corners[9] = corners[0] - ShadowVecScale(light->direction, 200.0);
 
@@ -1707,21 +1690,21 @@ void FUN_0072b170(Out00737320 *out_, Src00737320 *light_, Item00737320 *set_) {
     NuMtxSetTranslation(&translation, &centre_offset);
     f32 width = maximum.x - minimum.x;
     f32 height = maximum.y - minimum.y;
-    NuMtxSetFrustumBlend(&frustum, -width * g_unk009a7828 * 0.5,
-                         width * g_unk009a7828 * 0.5,
-                         -height * g_unk009a782c * 0.5,
-                         height * g_unk009a782c * 0.5, distance, far_distance);
+    NuMtxSetFrustumBlend(&frustum, -width * g_unk009a6828 * 0.5,
+                         width * g_unk009a6828 * 0.5,
+                         -height * g_unk009a682c * 0.5,
+                         height * g_unk009a682c * 0.5, distance, far_distance);
   }
   out->matrix = ShadowMtxMul(
-      ShadowMtxMul(ShadowMtxMul(basis, translation), frustum), g_unk00898390);
+      ShadowMtxMul(ShadowMtxMul(basis, translation), frustum), g_unk00897d48);
 }
 i32 NuInstSurfGeom_Add(IsgKey *format);
-struct Unk0072bd40Src {
+struct Unk0072bcf0Src {
   u8 pad0[0x12c];
   void *f12c;
 };
 
-struct Unk0072bd40Obj {
+struct Unk0072bcf0Obj {
   u8 pad0[0x10];
   i32 count; // 0x10
   u8 pad14[0x30 - 0x14];
@@ -1732,40 +1715,40 @@ struct Unk0072bd40Obj {
   void *f44; // 0x44
   u8 pad48[0x74 - 0x48];
   u32 flags74;                // 0x74
-  struct Unk0072bd40Src *p78; // 0x78
+  struct Unk0072bcf0Src *p78; // 0x78
 };
 
-NUMTX *Unk_00716410(void);
-extern const i32 g_unk00897c08 = 1;
-extern f32 g_unk029f82b0[16];
+NUMTX *Unk_007163e0(void);
+extern const i32 g_unk00897688 = 1;
+extern f32 g_unk029f72b0[16];
 
-void FUN_0072bd40(Unk0072bd40Obj *obj) {
+void FUN_0072bcf0(Unk0072bcf0Obj *obj) {
   __declspec(align(16)) f32 m[16];
   i32 n;
   i32 sz;
   NuStreamProcessJob *o;
 
-  if (g_unk029f3e98 != 0) {
-    g_unk029f82b0[0] = 5.0f;
-    g_unk029f82b0[1] = 5.0f;
-    g_unk029f82b0[2] = -10.0f;
-    g_unk029f82b0[3] = 1.0f;
-    g_unk029f82b0[4] = -5.0f;
-    g_unk029f82b0[6] = -5.0f;
-    g_unk029f82b0[8] = -5.0f;
-    g_unk029f82b0[9] = -5.0f;
-    g_unk029f82b0[10] = -5.0f;
-    g_unk029f82b0[13] = -5.0f;
-    g_unk029f82b0[5] = 5.0f;
-    g_unk029f82b0[12] = 5.0f;
-    g_unk029f82b0[7] = 1.0f;
-    g_unk029f82b0[11] = 1.0f;
-    g_unk029f82b0[15] = 1.0f;
-    g_unk029f82b0[14] = -10.0f;
+  if (g_unk029f2e98 != 0) {
+    g_unk029f72b0[0] = 5.0f;
+    g_unk029f72b0[1] = 5.0f;
+    g_unk029f72b0[2] = -10.0f;
+    g_unk029f72b0[3] = 1.0f;
+    g_unk029f72b0[4] = -5.0f;
+    g_unk029f72b0[6] = -5.0f;
+    g_unk029f72b0[8] = -5.0f;
+    g_unk029f72b0[9] = -5.0f;
+    g_unk029f72b0[10] = -5.0f;
+    g_unk029f72b0[13] = -5.0f;
+    g_unk029f72b0[5] = 5.0f;
+    g_unk029f72b0[12] = 5.0f;
+    g_unk029f72b0[7] = 1.0f;
+    g_unk029f72b0[11] = 1.0f;
+    g_unk029f72b0[15] = 1.0f;
+    g_unk029f72b0[14] = -10.0f;
     n = (obj->count + 7) / 8;
     sz = (((obj->count + 7) / 8) * 2 + 0xf) & ~0xf;
     {
-      f32 *s = (f32 *)Unk_00716410();
+      f32 *s = (f32 *)Unk_007163e0();
       m[0] = s[0];
       m[1] = s[1];
       m[2] = s[2];
@@ -1783,18 +1766,18 @@ void FUN_0072bd40(Unk0072bd40Obj *obj) {
       m[14] = s[14];
       m[15] = s[15];
     }
-    o = NuStreamProcessJob::Create(g_unk029f557c);
+    o = NuStreamProcessJob::Create(g_unk029f457c);
     o->AddArgument(obj->buf30[(obj->flags74 >> 15) & 1], sz, 0, &obj->f3c, 4,
                    true, true);
-    o->AddArgument(((Unk0072bd40Src *)obj->p78)->f12c, n, 0, &obj->count, 4,
+    o->AddArgument(((Unk0072bcf0Src *)obj->p78)->f12c, n, 0, &obj->count, 4,
                    true, false);
     o->AddArgument(obj->f44, obj->f3c << 5, 0x100, &m, 0x40, true, false);
-    o->AddArgument(g_unk029f82b0, 0x40, 0, &g_unk00897c08, 4, true, false);
+    o->AddArgument(g_unk029f72b0, 0x40, 0, &g_unk00897688, 4, true, false);
     o->Run();
   }
 }
 
-i32 Unk_0072bf30(IsgKey *format) { return NuInstSurfGeom_Add(format); }
+i32 Unk_0072bee0(IsgKey *format) { return NuInstSurfGeom_Add(format); }
 
 // NuInstSurfGeom::Add(NUINSTSURFGEOM_s*)
 i32 NuInstSurfGeom_Add(IsgKey *format) {
@@ -1810,8 +1793,8 @@ i32 NuInstSurfGeom_Add(IsgKey *format) {
   if (format->record_count == 0) {
     return 0;
   }
-  g_nuInstSurfGeomUnk029f3ebc = FUN_006f3f00();
-  if (g_nuInstSurfGeomUnk029f3ebc == 0) {
+  g_nuInstSurfGeomUnk029f2ebc = FUN_006f3ed0();
+  if (g_nuInstSurfGeomUnk029f2ebc == 0) {
     return 0;
   }
   u32 total = 0;
@@ -1823,18 +1806,18 @@ i32 NuInstSurfGeom_Add(IsgKey *format) {
     return 0;
   }
 
-  InstSurfEntry44 *old = g_unk029f3ec4;
-  g_unk029f3ec4 = (InstSurfEntry44 *)NuMemAllocFn(
-      (g_unk029f3ec0 + 1) * sizeof(InstSurfEntry44),
+  InstSurfEntry44 *old = g_unk029f2ec4;
+  g_unk029f2ec4 = (InstSurfEntry44 *)NuMemAllocFn(
+      (g_unk029f2ec0 + 1) * sizeof(InstSurfEntry44),
       SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0xbc);
-  for (i32 i = 0; i < g_unk029f3ec0; i++) {
-    g_unk029f3ec4[i] = old[i];
+  for (i32 i = 0; i < g_unk029f2ec0; i++) {
+    g_unk029f2ec4[i] = old[i];
   }
   if (old != NULL) {
     NuMemFreeFn(old, SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0xc1);
   }
-  g_unk029f3ec0++;
-  InstSurfEntry44 *record = &g_unk029f3ec4[g_unk029f3ec0 - 1];
+  g_unk029f2ec0++;
+  InstSurfEntry44 *record = &g_unk029f2ec4[g_unk029f2ec0 - 1];
   record->key = format;
   record->x4 = count;
   record->x24 = 0;
@@ -1842,7 +1825,7 @@ i32 NuInstSurfGeom_Add(IsgKey *format) {
   record->x14 = 0;
   record->xc = 0;
   record->x10 = 0;
-  if (!FUN_006e90b0((GeomStrip *)record, count)) {
+  if (!FUN_006e9080((GeomStrip *)record, count)) {
     return 0;
   }
   void *items =
@@ -1860,56 +1843,56 @@ i32 NuInstSurfGeom_Add(IsgKey *format) {
       maximum = format->skin_refs[i].record_count;
     }
   }
-  if (g_unk029f3ec8 < maximum || (*(i32 *)&g_nuInstSurfGeomUnk029f3ecc) == 0) {
-    g_unk029f3ec8 = maximum;
-    g_nuInstSurfGeomUnk029f3ed0 =
+  if (g_unk029f2ec8 < maximum || (*(i32 *)&g_nuInstSurfGeomUnk029f2ecc) == 0) {
+    g_unk029f2ec8 = maximum;
+    g_nuInstSurfGeomUnk029f2ed0 =
         NuMemAllocFn((maximum + 2) * 64,
                      SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0xe0);
-    (*(i32 *)&g_nuInstSurfGeomUnk029f3ecc) =
-        ((i32)g_nuInstSurfGeomUnk029f3ed0 + 0x7f) & 0xffffff00;
-    if ((*(i32 *)&g_nuInstSurfGeomUnk029f3ecc) == 0) {
-      g_unk029f3ec8 = -1;
+    (*(i32 *)&g_nuInstSurfGeomUnk029f2ecc) =
+        ((i32)g_nuInstSurfGeomUnk029f2ed0 + 0x7f) & 0xffffff00;
+    if ((*(i32 *)&g_nuInstSurfGeomUnk029f2ecc) == 0) {
+      g_unk029f2ec8 = -1;
     }
   }
-  if (g_unk029f3ed4 <= count || (*(i32 *)&g_nuInstSurfGeomUnk029f3ed8) == 0) {
-    if (g_nuInstSurfGeomUnk029f3edc != NULL) {
-      NuMemFreeFn(g_nuInstSurfGeomUnk029f3edc,
+  if (g_unk029f2ed4 <= count || (*(i32 *)&g_nuInstSurfGeomUnk029f2ed8) == 0) {
+    if (g_nuInstSurfGeomUnk029f2edc != NULL) {
+      NuMemFreeFn(g_nuInstSurfGeomUnk029f2edc,
                   SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0xed);
     }
-    g_unk029f3ed4 = count;
-    g_nuInstSurfGeomUnk029f3edc =
+    g_unk029f2ed4 = count;
+    g_nuInstSurfGeomUnk029f2edc =
         NuMemAllocFn(count * 0x50 + 0x80,
                      SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0xf1);
-    (*(i32 *)&g_nuInstSurfGeomUnk029f3ed8) =
-        ((i32)g_nuInstSurfGeomUnk029f3edc + 0x7f) & 0xffffff00;
-    if ((*(i32 *)&g_nuInstSurfGeomUnk029f3ed8) == 0) {
-      g_unk029f3ed4 = -1;
+    (*(i32 *)&g_nuInstSurfGeomUnk029f2ed8) =
+        ((i32)g_nuInstSurfGeomUnk029f2edc + 0x7f) & 0xffffff00;
+    if ((*(i32 *)&g_nuInstSurfGeomUnk029f2ed8) == 0) {
+      g_unk029f2ed4 = -1;
     }
   }
   return 1;
 }
-i32 Unk_0070a0a0(void *key);
+i32 Unk_0070a070(void *key);
 
-i32 Unk_0072bf40(void *key) { return Unk_0070a0a0(key); }
+i32 Unk_0072bef0(void *key) { return Unk_0070a070(key); }
 
-i32 Unk_0070a0a0(void *key) {
-  for (i32 i = 0; i < g_unk029f3ec0; i++) {
-    if (key == g_unk029f3ec4[i].key) {
-      FUN_006e92a0((RelHolder *)&g_unk029f3ec4[i]);
-      if (g_unk029f3ec0 == 1) {
-        NuMemFreeFn(g_unk029f3ec4,
+i32 Unk_0070a070(void *key) {
+  for (i32 i = 0; i < g_unk029f2ec0; i++) {
+    if (key == g_unk029f2ec4[i].key) {
+      FUN_006e9270((RelHolder *)&g_unk029f2ec4[i]);
+      if (g_unk029f2ec0 == 1) {
+        NuMemFreeFn(g_unk029f2ec4,
                     SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0x10b);
-        g_unk029f3ec4 = NULL;
-        g_unk029f3ec0 = 0;
+        g_unk029f2ec4 = NULL;
+        g_unk029f2ec0 = 0;
       } else {
-        InstSurfEntry44 *old = g_unk029f3ec4;
-        g_unk029f3ec4 = (InstSurfEntry44 *)NuMemAllocFn(
-            (g_unk029f3ec0 - 1) * sizeof(InstSurfEntry44),
+        InstSurfEntry44 *old = g_unk029f2ec4;
+        g_unk029f2ec4 = (InstSurfEntry44 *)NuMemAllocFn(
+            (g_unk029f2ec0 - 1) * sizeof(InstSurfEntry44),
             SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0x113);
         i32 n = 0;
-        for (i32 j = 0; j < g_unk029f3ec0; j++) {
+        for (i32 j = 0; j < g_unk029f2ec0; j++) {
           if (key != old[j].key)
-            g_unk029f3ec4[n++] = old[j];
+            g_unk029f2ec4[n++] = old[j];
         }
         if (old != NULL) {
           if (old->x10 != NULL)
@@ -1923,22 +1906,22 @@ i32 Unk_0070a0a0(void *key) {
           NuMemFreeFn(old, SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp",
                       0x128);
         }
-        g_unk029f3ec0--;
+        g_unk029f2ec0--;
         return 1;
       }
     }
   }
-  if (g_unk029f3ec0 == 0)
+  if (g_unk029f2ec0 == 0)
     NuInstSurfGeom::Destroy();
   return 0;
 }
 
 extern u8 NuAnimDataBitCount[256];
 
-InstSurfEntry44 *FUN_0070a1e0(void *key) {
-  for (i32 i = 0; i < g_unk029f3ec0; i++) {
-    if (key == g_unk029f3ec4[i].key)
-      return &g_unk029f3ec4[i];
+InstSurfEntry44 *FUN_0070a1b0(void *key) {
+  for (i32 i = 0; i < g_unk029f2ec0; i++) {
+    if (key == g_unk029f2ec4[i].key)
+      return &g_unk029f2ec4[i];
   }
   return 0;
 }
@@ -1951,34 +1934,34 @@ struct IsgEntry {
   char pad10[0x14];
   i32 f24;
 };
-extern i32 g_unk009a246c;
-extern i32 g_unk009a2470;
-extern i32 g_unk009a2474;
-bool FUN_006f4920(struct Unk006f4920Arg *arg, void *b, void *c, bool d);
-u8 FUN_006e9c90(i32 a, struct Unk006e9c90Arg *b, i32 *c);
+extern i32 g_unk009a146c;
+extern i32 g_unk009a1470;
+extern i32 g_unk009a1474;
+bool FUN_006f48f0(struct Unk006f48f0Arg *arg, void *b, void *c, bool d);
+u8 FUN_006e9c60(i32 a, struct Unk006e9c60Arg *b, i32 *c);
 i32 PcUpdateGeometryDistances(PC_GEOMETRY_OUTPUT *output,
                               struct PC_GEOMETRY_SORT_ITEM *items, i32 count);
 struct MovieSortElem;
 int MovieQuickSort(MovieSortElem *arr, int unused, int lo, int hi);
-i32 FUN_006e9250(char *p, i32 arg);
+i32 FUN_006e9220(char *p, i32 arg);
 i32 NuMovieGrabCopyEntries(struct MovieGrabSrc *src, PC_GEOMETRY_OUTPUT *dest,
                            i32 count);
-i32 FUN_006e9280(char *p);
-i32 FUN_0070a220(IsgKey *format, void *palette, void *morph);
+i32 FUN_006e9250(char *p);
+i32 FUN_0070a1f0(IsgKey *format, void *palette, void *morph);
 
-i32 Unk_0072bf50(IsgKey *format, void *palette, void *morph) {
-  return FUN_0070a220(format, palette, morph);
+i32 Unk_0072bf00(IsgKey *format, void *palette, void *morph) {
+  return FUN_0070a1f0(format, palette, morph);
 }
 
-i32 FUN_0070a220(IsgKey *format, void *palette, void *morph) {
-  IsgEntry *geometry = (IsgEntry *)FUN_0070a1e0(format);
+i32 FUN_0070a1f0(IsgKey *format, void *palette, void *morph) {
+  IsgEntry *geometry = (IsgEntry *)FUN_0070a1b0(format);
   if (geometry == NULL) {
     return 0;
   }
   if (geometry->f24 >= nuapi.frame_count) {
     return 1;
   }
-  if (g_unk009a2470 == 0) {
+  if (g_unk009a1470 == 0) {
     return 1;
   }
   bool flag =
@@ -1995,16 +1978,16 @@ i32 FUN_0070a220(IsgKey *format, void *palette, void *morph) {
       }
     }
     if (skin != NULL) {
-      if (g_unk009a246c == 1 && skin->skin_id != last_skin_id) {
-        if (!FUN_006f4920((struct Unk006f4920Arg *)skin, palette, morph,
+      if (g_unk009a146c == 1 && skin->skin_id != last_skin_id) {
+        if (!FUN_006f48f0((struct Unk006f48f0Arg *)skin, palette, morph,
                           flag)) {
           return 0;
         }
         last_skin_id = skin->skin_id;
       }
-      if (g_unk009a2470 == 1) {
-        if (!FUN_006e9c90((i32)geometry,
-                          (struct Unk006e9c90Arg *)&format->records[index],
+      if (g_unk009a1470 == 1) {
+        if (!FUN_006e9c60((i32)geometry,
+                          (struct Unk006e9c60Arg *)&format->records[index],
                           (i32 *)&count)) {
           return 0;
         }
@@ -2013,38 +1996,38 @@ i32 FUN_0070a220(IsgKey *format, void *palette, void *morph) {
   }
   count = geometry->f4;
   if (!PcUpdateGeometryDistances(
-          (PC_GEOMETRY_OUTPUT *)(*(i32 *)&g_nuInstSurfGeomUnk029f3ed8),
+          (PC_GEOMETRY_OUTPUT *)(*(i32 *)&g_nuInstSurfGeomUnk029f2ed8),
           (struct PC_GEOMETRY_SORT_ITEM *)geometry->fc, count)) {
     return 0;
   }
-  if (g_unk009a2474) {
+  if (g_unk009a1474) {
     if (!MovieQuickSort((MovieSortElem *)geometry->fc,
-                        (*(i32 *)&g_nuInstSurfGeomUnk029f3ed8), 0, count - 1)) {
+                        (*(i32 *)&g_nuInstSurfGeomUnk029f2ed8), 0, count - 1)) {
       return 0;
     }
   }
   void *data = NULL;
-  if (!FUN_006e9250((char *)geometry, (i32)((i32 *)&data))) {
+  if (!FUN_006e9220((char *)geometry, (i32)((i32 *)&data))) {
     return 0;
   }
   if (!NuMovieGrabCopyEntries((struct MovieGrabSrc *)geometry,
                               (PC_GEOMETRY_OUTPUT *)data, count)) {
     return 0;
   }
-  if (!FUN_006e9280((char *)geometry)) {
+  if (!FUN_006e9250((char *)geometry)) {
     return 0;
   }
   geometry->f24 = nuapi.frame_count;
   return 1;
 }
-InstSurfEntry44 *FUN_0070a3e0(void *key);
+InstSurfEntry44 *FUN_0070a3b0(void *key);
 
-InstSurfEntry44 *Unk_0072bf60(void *key) { return FUN_0070a3e0(key); }
+InstSurfEntry44 *Unk_0072bf10(void *key) { return FUN_0070a3b0(key); }
 
-InstSurfEntry44 *FUN_0070a3e0(void *key) {
-  for (i32 i = 0; i < g_unk029f3ec0; i++) {
-    if (key == g_unk029f3ec4[i].key)
-      return &g_unk029f3ec4[i];
+InstSurfEntry44 *FUN_0070a3b0(void *key) {
+  for (i32 i = 0; i < g_unk029f2ec0; i++) {
+    if (key == g_unk029f2ec4[i].key)
+      return &g_unk029f2ec4[i];
   }
   return 0;
 }
@@ -2105,7 +2088,7 @@ void ANI_Ani3ExtractAllNodeCurves(ANI3_PLAYHEADER *anim, f32 frame, f32 *values,
                                   i32 node, char *curve_mask);
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuInstSurfGeom::EvalAnim)
-i32 FUN_0072bf70(void *format, ANI3_PLAYHEADER *animation, f32 frame) {
+i32 FUN_0072bf20(void *format, ANI3_PLAYHEADER *animation, f32 frame) {
   if (format == NULL) {
     return 0;
   }
@@ -2113,7 +2096,7 @@ i32 FUN_0072bf70(void *format, ANI3_PLAYHEADER *animation, f32 frame) {
   if (animation != NULL) {
     matrix_count = (i16)animation->node_count + 1;
   }
-  InstSurfEntry44 *geometry = FUN_0070a1e0(format);
+  InstSurfEntry44 *geometry = FUN_0070a1b0(format);
   if (geometry == NULL) {
     return 0;
   }
@@ -2134,7 +2117,7 @@ i32 FUN_0072bf70(void *format, ANI3_PLAYHEADER *animation, f32 frame) {
   NuMtxSetIdentity(&((NUMTX *)geometry->x14)[0]);
   NuMtxSetIdentity(&((NUMTX *)geometry->x14)[1]);
   NuMtxSetIdentity(&((NUMTX *)geometry->x14)[2]);
-  if (g_unk009a2478 != 0 && geometry->x24 < (i32)nuapi.frame_count &&
+  if (g_unk009a1478 != 0 && geometry->x24 < (i32)nuapi.frame_count &&
       animation != NULL) {
     for (i32 node = 0; node < (i16)animation->node_count; ++node) {
       f32 curves[9];
@@ -2214,43 +2197,43 @@ struct Fix0072c220C {
   char c;
 };
 
-void DrawBucketFlush_007330f0(i32 idx, u8 flag);
-void FUN_006e7280(numtx_s *dst, numtx_s *mtx);
+void DrawBucketFlush_007330a0(i32 idx, u8 flag);
+void FUN_006e7250(numtx_s *dst, numtx_s *mtx);
 void NuDisplayListDrawItems(void *items);
 void PostShadowSelectHandlers(i32 mode);
 struct ShadowMtx00737410 {
   f32 m[16];
 };
-extern u32 g_unk009696a0[4];
+extern u32 g_unk009686a0[4];
 
-struct M16_00739780 {
+struct M16_00739800 {
   f32 m[16];
 };
 void NuShaderManagerBindShader(struct ShaderPair *s);
-struct Set00739780 {
+struct Set00739800 {
   char pad00[0x124];
   i32 count;
   i32 *sets;
 };
-struct Pass00739780 {
+struct Pass00739800 {
   char pad00[0x20];
   void *depth[2];
   void *color[2];
-  void FUN_00739780(Set00739780 *set);
+  void FUN_00739800(Set00739800 *set);
 };
 
-void Pass00739780::FUN_00739780(Set00739780 *set) {
-  M16_00739780 saved_a = (*(M16_00739780 *)&g_unk00b109d0);
-  M16_00739780 saved_b = (*(M16_00739780 *)&g_unk029965b0);
-  Set00739780 *set_local = set;
-  g_nutex_029dcbec = 0;
-  g_nutex_029dcbf0 = 0;
+void Pass00739800::FUN_00739800(Set00739800 *set) {
+  M16_00739800 saved_a = (*(M16_00739800 *)&g_unk00b0f9d0);
+  M16_00739800 saved_b = (*(M16_00739800 *)&g_unk029955b0);
+  Set00739800 *set_local = set;
+  g_nutex_029dbbec = 0;
+  g_nutex_029dbbf0 = 0;
   NuShaderManagerBindShader(0);
   for (i32 i = 0; i < set_local->count; i++) {
-    FUN_006f4a80((struct Unk006f4a80Tex *)color[i],
-                 (struct Unk006f4a80Tex *)depth[i], 0);
+    FUN_006f4a50((struct Unk006f4a50Tex *)color[i],
+                 (struct Unk006f4a50Tex *)depth[i], 0);
     if (g_d3dCoreGrab.f750 == 0) {
-      FUN_006ea560(1);
+      FUN_006ea530(1);
     }
     NuMovieGrabClear(0x300, 0xffffffff, 1.0f);
     PCDeviceSetRenderState(0x16, 1);
@@ -2258,16 +2241,16 @@ void Pass00739780::FUN_00739780(Set00739780 *set) {
     PCDeviceSetRenderState(0x1b, 1);
     PCDeviceSetRenderState(7, 1);
     PCDeviceSetRenderState(0x17, 4);
-    FUN_00737410((ShadowSet00737410 *)set_local->sets[i]);
+    FUN_007373c0((ShadowSet007373c0 *)set_local->sets[i]);
     if (g_d3dCoreGrab.f750 == 0) {
-      FUN_006ea560(0);
+      FUN_006ea530(0);
     }
   }
   PCDeviceSetRenderState(0x34, 0);
-  FUN_006e7280((numtx_s *)&saved_a, (numtx_s *)&saved_b);
+  FUN_006e7250((numtx_s *)&saved_a, (numtx_s *)&saved_b);
 }
 
-void FUN_00737410(ShadowSet00737410 *set) {
+void FUN_007373c0(ShadowSet007373c0 *set) {
   ShadowMtx00737410 axis;
   axis.m[0] = 1.0f;
   axis.m[1] = 0.0f;
@@ -2287,7 +2270,7 @@ void FUN_00737410(ShadowSet00737410 *set) {
   axis.m[15] = 1.0f;
   if (set->count <= 0) {
     i32 k;
-    ShadowList00737410 *p;
+    ShadowList007373c0 *p;
     for (k = 0; k < 2; k++) {
       p = set->lists[k];
       if (p != 0 && p->first != p->last) {
@@ -2297,38 +2280,38 @@ void FUN_00737410(ShadowSet00737410 *set) {
     return;
   }
 go:
-  FUN_006e7280((numtx_s *)set->mtx, (numtx_s *)&axis);
+  FUN_006e7250((numtx_s *)set->mtx, (numtx_s *)&axis);
   PostShadowSelectHandlers(1);
   for (i32 i = 0; i < 2; i++) {
     if (set->lists[i]->last != set->lists[i]->first) {
-      ShadowItem00737410 *it = set->lists[i]->last;
+      ShadowItem007373c0 *it = set->lists[i]->last;
       it->type = 0x84;
       it->next = 0;
       it->id = 4;
-      g_unk009a1a7c = 0;
+      g_unk009a0a7c = 0;
       PCDeviceSetRenderState(7, 1);
       PCDeviceSetRenderState(0xe, 1);
       PCDeviceSetRenderState(0x17, 4);
-      ((u32 *)&g_rndr_b109c0)[0] = g_unk009696a0[0];
-      ((u32 *)&g_rndr_b109c0)[1] = g_unk009696a0[1];
-      ((u32 *)&g_rndr_b109c0)[2] = g_unk009696a0[2];
-      ((u32 *)&g_rndr_b109c0)[3] = g_unk009696a0[3];
-      FUN_00692d10(0x37, g_unk009696a0);
+      ((u32 *)&g_rndr_b109c0)[0] = g_unk009686a0[0];
+      ((u32 *)&g_rndr_b109c0)[1] = g_unk009686a0[1];
+      ((u32 *)&g_rndr_b109c0)[2] = g_unk009686a0[2];
+      ((u32 *)&g_rndr_b109c0)[3] = g_unk009686a0[3];
+      FUN_00692ce0(0x37, g_unk009686a0);
       NuDisplayListDrawItems(set->lists[i]->first);
     }
   }
   for (i32 i = 0; i < set->count; i++) {
-    DrawBucketFlush_007330f0(set->pending[i], 0);
+    DrawBucketFlush_007330a0(set->pending[i], 0);
   }
   PostShadowSelectHandlers(0);
 }
 
-struct AnimHeader007375e0 {
+struct AnimHeader00737590 {
   i32 size;
   u32 base;
   Fix0072c220A *animation;
 };
-extern Fix0072c220A *FUN_0072c220(Fix0072c220A *a, u32 base);
+extern Fix0072c220A *FUN_0072c1d0(Fix0072c220A *a, u32 base);
 extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
 
 extern "C" void *NuAnimData2Load(char *path, VARIPTR *buffer,
@@ -2340,17 +2323,17 @@ extern "C" void *NuAnimData2Load(char *path, VARIPTR *buffer,
     // The empty diagnostic stub leaves the caller's EAX, reused as the size.
     size = ((i32 (*)(char *))AnimationDiagnosticNoOp)(path);
   }
-  AnimHeader007375e0 *header = (AnimHeader007375e0 *)buffer->void_ptr;
+  AnimHeader00737590 *header = (AnimHeader00737590 *)buffer->void_ptr;
   buffer->addr += size;
   if (header->size != 1) {
     ((void (*)(char *))AnimationDiagnosticNoOp)(path);
   }
   header->base = (u32)header - header->base;
-  header->animation = FUN_0072c220(header->animation, header->base);
+  header->animation = FUN_0072c1d0(header->animation, header->base);
   return header->animation;
 }
 
-Fix0072c220A *FUN_0072c220(Fix0072c220A *a, u32 base) {
+Fix0072c220A *FUN_0072c1d0(Fix0072c220A *a, u32 base) {
   if (NuAnimDataBitCountInitialized == 0) {
     buildBitCountTable();
   }
@@ -2774,7 +2757,7 @@ struct SubView {
   char *base;
 };
 
-i32 FUN_0070ae40(HdrView *h) {
+i32 FUN_0070ae10(HdrView *h) {
   u32 r;
   char *start = (char *)h;
   if (h->magic < 0x414e4938) {
@@ -2803,7 +2786,7 @@ struct RelocSub {
   u32 *items;
 };
 
-void FUN_0070ae80(RelocHdr *h, i32 d) {
+void FUN_0070ae50(RelocHdr *h, i32 d) {
   if (h->magic < 0x414e4938) {
     while (1) {
       if (h->f24)

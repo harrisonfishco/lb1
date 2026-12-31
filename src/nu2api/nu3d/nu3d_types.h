@@ -59,11 +59,11 @@ typedef struct BURN_PARAMETERS { // size 0x54
 struct CD3DCoreGrabView {
   u8 pad_0x0[0x1];
   int SaveBackBufferAsBMPInMemory(int width, int height, void **bitmap);
-  void FUN_0052b470(i32 a, f32 x, f32 y, f32 z, f32 w, bool b);
-  void FUN_0052b200();
-  void FUN_0052b2a0();
-  void FUN_0052b2f0(char flag);
-  void FUN_0052b3f0(char flag);
+  void FUN_0052b450(i32 a, f32 x, f32 y, f32 z, f32 w, bool b);
+  void FUN_0052b1e0();
+  void FUN_0052b280();
+  void FUN_0052b2d0(char flag);
+  void FUN_0052b3d0(char flag);
 };
 
 typedef struct FRAME_PAD {      // size 0xa4
@@ -218,16 +218,16 @@ struct NuInstSurfGeom {
   static i32 DestroyPS();
 };
 
-struct DynLight738df0;
+struct DynLight738da0;
 
 class NuShadowLightManagerUnk {
 public:
-  DynLight738df0 *first;
-  DynLight738df0 *items[32];
+  DynLight738da0 *first;
+  DynLight738da0 *items[32];
   i32 count;
-  void AddUnk0070a420(void *light);
-  void AddUnk0070a420(nulight_s *light);
-  void ResetUnk0070a470();
+  void AddUnk0070a3f0(void *light);
+  void AddUnk0070a3f0(nulight_s *light);
+  void ResetUnk0070a440();
 };
 
 typedef struct PC_TEXTURE_ANIM_LIST {    // size 0xc
@@ -260,9 +260,9 @@ struct ShaderLexicalSlice { // size 0x8
   bool NotEquals(const char *text);
 };
 
-struct Unk_00699f20 {
+struct Unk_00699ef0 {
   u8 pad_0x0[0x10];
-  void FUN_00699f20(const char *s);
+  void FUN_00699ef0(const char *s);
   void AppendBytes(const char *, i32);
 };
 
@@ -286,16 +286,16 @@ typedef unsigned int u32;
 typedef unsigned short u16;
 
 extern NUMTX vmtx;
-extern NUMTX g_unk009a6fd0;
+extern NUMTX g_unk009a5fd0;
 extern OcclusionManager g_OcclusionManager;
 extern PC_EFFECT_SURFACE *PcSurfaceRegistry[256];
 extern PC_TEXTURE_ANIM_LIST *ntal_first;
-extern const char g_str0086fb14[];
+extern const char g_str0086fa9c[];
 extern f32 zx;
 extern f32 zy;
-extern i32 g_unk009a7214;
-extern i32 g_unk029edb20[16];
-extern i32 g_unk029f3f40;
+extern i32 g_unk009a6214;
+extern i32 g_unk029ecb20[16];
+extern i32 g_unk029f2f40;
 extern i32 numtl_renderplane;
 extern u32 NuQFntMode;
-extern u8 g_unk0299656c[32];
+extern u8 g_unk0299556c[32];

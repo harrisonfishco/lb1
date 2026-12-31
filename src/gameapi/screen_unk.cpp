@@ -1,5 +1,5 @@
 // gameapi/, file unknown: saga legoapi/render/core/screen.cpp
-// (NeedScreenGrab, DrawStillScreen), 0x5a5990..
+// (NeedScreenGrab, DrawStillScreen), 0x5a5970..
 
 #include "../batman/leveldata_unk.h"
 #include "../batman/pcsettings_unk.h"
@@ -56,21 +56,21 @@ struct FADEMTL_s {
   u16 sort_priority;
 };
 
-i32 g_unk0095f834 = 1;
+i32 g_unk0095e834 = 1;
 f32 g_backdropColourBlend = 24.0f;
-f32 g_unk0095f83c = 24.0f;
+f32 g_unk0095e83c = 24.0f;
 static f32 GameFogDefaultFStop = 22.0f;
 extern "C" extern "C" f32 ScreenPauseFadeSpeed = 2.0f;
-i32 g_unk0095f84c = 1; // clear_screen_onstill
-Fade g_unk0095f8f0;
-BlackWipe g_unk0095f8f8;
-StillScreenWipe g_unk0095f900;
-StillScreen g_unk0095f908;
-SpinWipe g_unk0095f910;
-CrossFade g_unk0095f918;
-BlackCrossFade g_unk0095f920;
-i32 g_unk0095f9f8 = 10240; // screen rect width
-i32 g_unk0095f9fc = 3584;  // screen rect height
+i32 g_unk0095e84c = 1; // clear_screen_onstill
+Fade g_unk0095e8f0;
+BlackWipe g_unk0095e8f8;
+StillScreenWipe g_unk0095e900;
+StillScreen g_unk0095e908;
+SpinWipe g_unk0095e910;
+CrossFade g_unk0095e918;
+BlackCrossFade g_unk0095e920;
+i32 g_unk0095e9f8 = 10240; // screen rect width
+i32 g_unk0095e9fc = 3584;  // screen rect height
 nuhspecial_s RenderBackdropSpecials[4] = {0};
 f32 GameFogTime = 0.0f;
 void *GameFogSet = 0;
@@ -85,9 +85,9 @@ f32 MainRenderTargetTime = 0.0f;
 static GameFog_unk GameFogNew = {0};
 GameFog_unk GameFog = {0};
 i32 back_rgba[2] = {0};
-FADEMTL_s *g_unk00a97ce8 = 0;
-FADEMTL_s *g_unk00a97cec = 0;
-numtl_s *g_unk00a97cf0 = 0;
+FADEMTL_s *g_unk00a96ce8 = 0;
+FADEMTL_s *g_unk00a96cec = 0;
+numtl_s *g_unk00a96cf0 = 0;
 struct nugscn_s *FadeLoop_ObjScene = 0;
 nugscn_s *backdrop_scene = 0;
 f32 g_backdropColourTarget0 = 0.0f;
@@ -95,35 +95,35 @@ f32 g_backdropColourTarget1 = 0.0f;
 f32 g_backdropColourTarget2 = 0.0f;
 f32 g_backdropColourTarget3 = 0.0f;
 f32 g_backdropColourTarget4 = 0.0f;
-f32 g_unk00a97d10 = 0.0f;
-f32 g_unk00a97d14 = 0.0f;
-f32 g_unk00a97d18 = 0.0f;
-f32 g_unk00a97d1c = 0.0f;
-f32 g_unk00a97d20 = 0.0f;
-f32 g_unk00a97d24 = 0.0f;
-i32 g_unk00a97d28 = 0;
+f32 g_unk00a96d10 = 0.0f;
+f32 g_unk00a96d14 = 0.0f;
+f32 g_unk00a96d18 = 0.0f;
+f32 g_unk00a96d1c = 0.0f;
+f32 g_unk00a96d20 = 0.0f;
+f32 g_unk00a96d24 = 0.0f;
+i32 g_unk00a96d28 = 0;
 u8 ScreenGrabNeeded = 0;
 i32 screendump = 0;
-i32 g_unk00a97d34 = 0;
-i32 g_unk00a97d3c = 0;
-void *g_unk00a97d48 = 0;
-f32 g_unk00a97d4c = 0.0f;
-i32 g_unk00a97d54 = 0; // old_pause_state
-i32 g_unk00a97d58 = 0;
-i32 g_unk00a97d5c = 0; // LevelCompletionFallbackFlagPC
+i32 g_unk00a96d34 = 0;
+i32 g_unk00a96d3c = 0;
+void *g_unk00a96d48 = 0;
+f32 g_unk00a96d4c = 0.0f;
+i32 g_unk00a96d54 = 0; // old_pause_state
+i32 g_unk00a96d58 = 0;
+i32 g_unk00a96d5c = 0; // LevelCompletionFallbackFlagPC
 f32 pause_fade = 0.0f;
-i32 g_unk00a97d64 = 0;
+i32 g_unk00a96d64 = 0;
 // screendump
-i32 (*g_unk00a97d68)(void) = 0; // PauseRenderOffFn
+i32 (*g_unk00a96d68)(void) = 0; // PauseRenderOffFn
 FadeSystem FadeSys;
-static i32 g_unk00a97da4 = 0;
-static i32 g_unk00a97da8 = 0;
-i32 g_unk00a97dac = 0;
-i32 g_unk00a97db0 = 0; // screen rect x
-i32 g_unk00a97db4 = 0; // screen rect y
+static i32 g_unk00a96da4 = 0;
+static i32 g_unk00a96da8 = 0;
+i32 g_unk00a96dac = 0;
+i32 g_unk00a96db0 = 0; // screen rect x
+i32 g_unk00a96db4 = 0; // screen rect y
 
-extern i32 g_unk0095f628;
-extern i32 g_unk0095f62c;
+extern i32 g_unk0095e628;
+extern i32 g_unk0095e62c;
 
 struct numtl_s;
 
@@ -191,15 +191,15 @@ i32 NuSpecialDrawAtAlpha(nuhspecial_s *, NUMTX *, f32);
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
-struct Unk_005a3e80_s {
-  Unk_005a3e80_s *Get();
+struct Unk_005a3e60_s {
+  Unk_005a3e60_s *Get();
 };
 
-Unk_005a3e80_s *Unk_005a3e80_s::Get() { return this; }
+Unk_005a3e60_s *Unk_005a3e60_s::Get() { return this; }
 
-void Unk_005a3e90(void) {}
+void Unk_005a3e70(void) {}
 
-void Unk_005a3ea0(void) {}
+void Unk_005a3e80(void) {}
 
 int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 unused);
 
@@ -212,7 +212,7 @@ void FadeLoop_SetObj(struct nugscn_s *scene, char *name) {
   }
 }
 
-i32 Unk_005a3ee0(void) { return FadeLoop_ObjScene != 0; }
+i32 Unk_005a3ec0(void) { return FadeLoop_ObjScene != 0; }
 
 // from saga-pc legoapi/screen.cpp
 void FadeLoop_DrawObj(float alpha) {
@@ -230,38 +230,38 @@ numtl_s *NuMtlCreate(i32 count);
 void NuMtlUpdate(numtl_s *);
 
 extern "C" void CreateFadeMaterials(void) {
-  g_unk00a97ce8 = (FADEMTL_s *)NuMtlCreate(1);
-  g_unk00a97ce8->b14 = 3;
-  g_unk00a97ce8->b4 = 1;
-  g_unk00a97ce8->b16 = 2;
-  g_unk00a97ce8->b8 = 1;
-  g_unk00a97ce8->b10 = 1;
-  g_unk00a97ce8->b18 = 1;
-  g_unk00a97ce8->b0 = 3;
-  NuMtlUpdate((numtl_s *)g_unk00a97ce8);
+  g_unk00a96ce8 = (FADEMTL_s *)NuMtlCreate(1);
+  g_unk00a96ce8->b14 = 3;
+  g_unk00a96ce8->b4 = 1;
+  g_unk00a96ce8->b16 = 2;
+  g_unk00a96ce8->b8 = 1;
+  g_unk00a96ce8->b10 = 1;
+  g_unk00a96ce8->b18 = 1;
+  g_unk00a96ce8->b0 = 3;
+  NuMtlUpdate((numtl_s *)g_unk00a96ce8);
 
-  g_unk00a97cec = (FADEMTL_s *)NuMtlCreate(1);
-  g_unk00a97cec->b14 = 3;
-  g_unk00a97cec->b4 = 1;
-  g_unk00a97cec->b16 = 2;
-  g_unk00a97cec->b8 = 1;
-  g_unk00a97cec->b10 = 1;
-  g_unk00a97cec->b18 = 1;
-  g_unk00a97cec->b0 = 1;
-  NuMtlUpdate((numtl_s *)g_unk00a97cec);
+  g_unk00a96cec = (FADEMTL_s *)NuMtlCreate(1);
+  g_unk00a96cec->b14 = 3;
+  g_unk00a96cec->b4 = 1;
+  g_unk00a96cec->b16 = 2;
+  g_unk00a96cec->b8 = 1;
+  g_unk00a96cec->b10 = 1;
+  g_unk00a96cec->b18 = 1;
+  g_unk00a96cec->b0 = 1;
+  NuMtlUpdate((numtl_s *)g_unk00a96cec);
 
-  g_unk00a97cf0 = NuMtlCreate(1);
-  ((FADEMTL_s *)g_unk00a97cf0)->b14 = 3;
-  ((FADEMTL_s *)g_unk00a97cf0)->b8 = 1;
-  ((FADEMTL_s *)g_unk00a97cf0)->b10 = 1;
-  ((FADEMTL_s *)g_unk00a97cf0)->b4 = 1;
-  ((FADEMTL_s *)g_unk00a97cf0)->b16 = 2;
-  ((FADEMTL_s *)g_unk00a97cf0)->b18 = 1;
-  g_unk00a97cf0->opacity = 1.0f;
-  ((FADEMTL_s *)g_unk00a97cf0)->b0 = 1;
-  g_unk00a97cf0->tex_id = 0;
-  g_unk00a97cf0->sort_priority = 0x7ffe;
-  NuMtlUpdate(g_unk00a97cf0);
+  g_unk00a96cf0 = NuMtlCreate(1);
+  ((FADEMTL_s *)g_unk00a96cf0)->b14 = 3;
+  ((FADEMTL_s *)g_unk00a96cf0)->b8 = 1;
+  ((FADEMTL_s *)g_unk00a96cf0)->b10 = 1;
+  ((FADEMTL_s *)g_unk00a96cf0)->b4 = 1;
+  ((FADEMTL_s *)g_unk00a96cf0)->b16 = 2;
+  ((FADEMTL_s *)g_unk00a96cf0)->b18 = 1;
+  g_unk00a96cf0->opacity = 1.0f;
+  ((FADEMTL_s *)g_unk00a96cf0)->b0 = 1;
+  g_unk00a96cf0->tex_id = 0;
+  g_unk00a96cf0->sort_priority = 0x7ffe;
+  NuMtlUpdate(g_unk00a96cf0);
 }
 
 void BackDrop_ClearColourTargets(void) {
@@ -274,13 +274,13 @@ void BackDrop_ClearColourTargets(void) {
 }
 
 void BackDrop_ResetColours(void) {
-  g_unk00a97d10 = 0.0f;
-  g_unk00a97d14 = 0.0f;
-  g_unk00a97d18 = 0.0f;
-  g_unk00a97d1c = 0.0f;
-  g_unk00a97d20 = 0.0f;
-  g_unk0095f83c = 0.0f;
-  g_unk00a97d24 = 0.0001f;
+  g_unk00a96d10 = 0.0f;
+  g_unk00a96d14 = 0.0f;
+  g_unk00a96d18 = 0.0f;
+  g_unk00a96d1c = 0.0f;
+  g_unk00a96d20 = 0.0f;
+  g_unk0095e83c = 0.0f;
+  g_unk00a96d24 = 0.0001f;
   g_backdropColourTarget0 = 0.0f;
   g_backdropColourTarget1 = 0.0f;
   g_backdropColourTarget2 = 0.0f;
@@ -290,14 +290,14 @@ void BackDrop_ResetColours(void) {
 }
 extern f32 FRAMETIME;
 f32 SeekLinearF(f32 current, f32 target, f32 step);
-#define RenderBackdropBlack g_unk00a97d28
-#define RenderBackdropTopR g_unk00a97d10
-#define RenderBackdropTopG g_unk00a97d14
-#define RenderBackdropTopB g_unk00a97d18
-#define RenderBackdropBottomR g_unk00a97d1c
-#define RenderBackdropBottomG g_unk00a97d20
-#define RenderBackdropBottomB g_unk0095f83c
-#define RenderBackdropWait g_unk00a97d24
+#define RenderBackdropBlack g_unk00a96d28
+#define RenderBackdropTopR g_unk00a96d10
+#define RenderBackdropTopG g_unk00a96d14
+#define RenderBackdropTopB g_unk00a96d18
+#define RenderBackdropBottomR g_unk00a96d1c
+#define RenderBackdropBottomG g_unk00a96d20
+#define RenderBackdropBottomB g_unk0095e83c
+#define RenderBackdropWait g_unk00a96d24
 #define RenderBackdropTargetTopR g_backdropColourTarget0
 #define RenderBackdropTargetTopG g_backdropColourTarget1
 #define RenderBackdropTargetTopB g_backdropColourTarget2
@@ -388,8 +388,8 @@ numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
 void BackDrop_Draw(f32 alpha, i32 flag) {
   if (backdrop_scene != 0) {
-    if (flag == 0 && (*(void (*(*))(f32 *))&g_unk00a97d48) != NULL) {
-      (*(void (*(*))(f32 *))&g_unk00a97d48)(&alpha);
+    if (flag == 0 && (*(void (*(*))(f32 *))&g_unk00a96d48) != NULL) {
+      (*(void (*(*))(f32 *))&g_unk00a96d48)(&alpha);
     }
     if (alpha > 0.0f) {
       nuhspecial_s *sp;
@@ -430,14 +430,14 @@ void Unk_LoadSpecials(WORLDINFO_s *obj, i32 arg) {
   if (obj->fogless_specials == 0) {
     i32 n = NuSpecialFindSubstr(obj->current_gscn, (nuhspecial_s *)buf,
                                 (char *)arg, 0x40, 0);
-    g_unk00a97da8 = n;
+    g_unk00a96da8 = n;
     i32 size = n * 12;
-    g_unk00a97da4 = size;
+    g_unk00a96da4 = size;
     if ((u32)(n + obj->buffer_ptr.char_ptr) < (u32)obj->buffer_end.char_ptr) {
       obj->fogless_specials = (nuhspecial_s *)obj->buffer_ptr.char_ptr;
       obj->buffer_ptr.char_ptr += size;
       NuMemCpy((char *)obj->fogless_specials, buf, size);
-      obj->fogless_special_count = g_unk00a97da8;
+      obj->fogless_special_count = g_unk00a96da8;
     }
   }
 }
@@ -454,7 +454,7 @@ void FUN_00409140(void);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
-void FUN_005a4700(WORLDINFO_s *obj) {
+void FUN_005a46e0(WORLDINFO_s *obj) {
   if (obj->fogless_specials != 0) {
     f32 saved = GameFog.density;
     GameFog.density = 0.0f;
@@ -478,7 +478,7 @@ void FUN_005a4700(WORLDINFO_s *obj) {
 
 extern struct nucamera_s *pNuCam;
 
-void FUN_005a4780(nuhspecial_s *sp) {
+void FUN_005a4760(nuhspecial_s *sp) {
   numtx_s mtx;
   nuvec_s scale;
   scale.x = scale.y = scale.z = (f32)(pNuCam->far_clip * (f64)0.1f * 0.5);
@@ -522,7 +522,7 @@ struct FogSet_unk {
 struct RtlLightView;
 RtlLightView *rtlFindNearestLight(char *base, NUVEC *pos);
 struct CUTINFO_s;
-extern CUTINFO_s *g_unk00acb71c; // CutStopInfo
+extern CUTINFO_s *g_unk00aca71c; // CutStopInfo
 extern i32 CUTSTOPGAME;
 extern struct nucamera_s *pNuCam;
 
@@ -532,8 +532,8 @@ void GameFog_Update(WORLDINFO_s *world) {
   FogSet_unk *fog;
   f32 blend;
   if (world->rtl_set != NULL &&
-      !(CUTSTOPGAME != 0 && (CUTINFO_s *)g_unk00acb71c != NULL &&
-        (((CUTINFO_s *)g_unk00acb71c)->flags & 4) != 0)) {
+      !(CUTSTOPGAME != 0 && (CUTINFO_s *)g_unk00aca71c != NULL &&
+        (((CUTINFO_s *)g_unk00aca71c)->flags & 4) != 0)) {
     fog = (FogSet_unk *)rtlFindNearestLight((char *)world->rtl_set,
                                             (NUVEC *)&pNuCam->mtx.m30);
   } else {
@@ -694,12 +694,12 @@ extern LEVELDATA_s *CREDITS_LDATA;
 
 // from saga-pc legoapi/screen.cpp
 void GameDisplaySettings(LEVEL_DISPLAY_unk *display, i32 *colours) {
-  CUTINFO_s *cut = (CUTINFO_s *)g_unk00acb71c;
+  CUTINFO_s *cut = (CUTINFO_s *)g_unk00aca71c;
   if (cut != NULL && cut->near_clip != 0.0f)
     pNuCam->near_clip = cut->near_clip;
   else
     pNuCam->near_clip = display->near_clip;
-  cut = (CUTINFO_s *)g_unk00acb71c;
+  cut = (CUTINFO_s *)g_unk00aca71c;
   if (cut != NULL && cut->far_clip != 0)
     pNuCam->far_clip = (f32)cut->far_clip;
   else
@@ -728,8 +728,8 @@ void GameDisplaySettings(LEVEL_DISPLAY_unk *display, i32 *colours) {
   g[1] = (i32)RenderBackdropBottomG;
   b[1] = (i32)RenderBackdropBottomB;
   f32 alpha = 1.0f;
-  if ((*(void (*(*))(f32 *))&g_unk00a97d48) != NULL) {
-    (*(void (*(*))(f32 *))&g_unk00a97d48)(&alpha);
+  if ((*(void (*(*))(f32 *))&g_unk00a96d48) != NULL) {
+    (*(void (*(*))(f32 *))&g_unk00a96d48)(&alpha);
     if (alpha != 1.0f) {
       r[0] = (i32)(r[0] * alpha);
       g[0] = (i32)(g[0] * alpha);
@@ -748,10 +748,10 @@ void GameDisplaySettings(LEVEL_DISPLAY_unk *display, i32 *colours) {
 extern u8 CutSceneCameraCTRL;
 extern f32 cutscenecam_focalLength;
 f32 NuCameraFocalLenToFOV(f32 focal_length);
-void SetUnk0099efec(f32 a, f32 b);
+void SetUnk0099dfec(f32 a, f32 b);
 
 // from saga-pc legoapi/screen.cpp (WidescreenCode)
-void FUN_005a5020(i32 widescreen) {
+void FUN_005a5000(i32 widescreen) {
   if (widescreen != 0) {
     f32 ratio = 1.3333334f;
     f32 aspect;
@@ -800,7 +800,7 @@ void FUN_005a5020(i32 widescreen) {
       ratio = 1.3333334f;
       break;
     }
-    SetUnk0099efec((f32)((f64)1.3333334f / ratio), 1.0f);
+    SetUnk0099dfec((f32)((f64)1.3333334f / ratio), 1.0f);
   } else {
     f32 a;
     pNuCam->aspect = a = 0.75f;
@@ -811,7 +811,7 @@ void FUN_005a5020(i32 widescreen) {
     } else {
       pNuCam->fov = NuCameraFocalLenToFOV(cutscenecam_focalLength);
     }
-    SetUnk0099efec(1.0f, 1.0f);
+    SetUnk0099dfec(1.0f, 1.0f);
   }
 }
 
@@ -841,47 +841,47 @@ void KeepPointOnScreen(NUVEC *position, NUVEC *velocity) {
   }
 }
 
-extern i32 g_unk00acb7e8;
+extern i32 g_unk00aca7e8;
 
-void FUN_005a5280(void) {
+void FUN_005a5260(void) {
   f32 target;
-  if (g_unk00acb7e8 != 0) {
-    g_unk00acb7e8 = 0;
-    g_unk00a97d4c = 0.0f;
+  if (g_unk00aca7e8 != 0) {
+    g_unk00aca7e8 = 0;
+    g_unk00a96d4c = 0.0f;
     return;
   }
   if (CUTSTOPGAME != 0 ||
-      (g_unk0095f628 != -1 && GameCam->mode == g_unk0095f628) ||
-      (g_unk0095f62c != -1 && GameCam->mode == g_unk0095f62c &&
-       g_unk00acb110 != 0)) {
+      (g_unk0095e628 != -1 && GameCam->mode == g_unk0095e628) ||
+      (g_unk0095e62c != -1 && GameCam->mode == g_unk0095e62c &&
+       g_unk00aca110 != 0)) {
     target = 1.0f;
   } else {
     target = 0.0f;
   }
-  g_unk00a97d4c = SeekLinearF(g_unk00a97d4c, target, FRAMETIME * 2.0f);
+  g_unk00a96d4c = SeekLinearF(g_unk00a96d4c, target, FRAMETIME * 2.0f);
 }
 
-void FUN_007284b0(i32 a, i32 b);
+void FUN_00728460(i32 a, i32 b);
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 extern numtl_s *NuMtlCreate3D(i32 count);
 
-extern "C" i32 FUN_0073c990(f32 v);
+extern "C" i32 FUN_0073c960(f32 v);
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 
 void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
-void FUN_0061ce10(CUTINFO_s *p);
+void FUN_0061cde0(CUTINFO_s *p);
 
-void FUN_005a5330(i32 widescreen) {
+void FUN_005a5310(i32 widescreen) {
   f32 border_scale;
   i32 height;
   if (*(int *)&WORLD->current_level == (int)TITLES_LDATA ||
-      !(g_unk00a97d4c > 0.0f)) {
+      !(g_unk00a96d4c > 0.0f)) {
     return;
   }
   NuRndrBeginScene(1);
-  if (((CUTINFO_s *)g_unk00acb71c != NULL &&
-       (((CUTINFO_s *)g_unk00acb71c)->flags & 0x4000) != 0) ||
+  if (((CUTINFO_s *)g_unk00aca71c != NULL &&
+       (((CUTINFO_s *)g_unk00aca71c)->flags & 0x4000) != 0) ||
       (WORLD->cutscene_sys != NULL && WORLD->cutscene_sys->count == 1 &&
        ((*WORLD->cutscene_sys->records)->flags & 0x4000) != 0)) {
     border_scale = 0.21631205f;
@@ -894,22 +894,22 @@ void FUN_005a5330(i32 widescreen) {
   if (border_scale < 0.02f) {
     border_scale = 0.02f;
   }
-  height = (i32)(NuSinApprox((i32)(g_unk00a97d4c * 16384.0)) *
+  height = (i32)(NuSinApprox((i32)(g_unk00a96d4c * 16384.0)) *
                  (border_scale * 3616.0));
-  NuRndrRect2di(-10, -10, 0x2814, height + 10, 0x80ffffff, g_unk00a97ce8);
+  NuRndrRect2di(-10, -10, 0x2814, height + 10, 0x80ffffff, g_unk00a96ce8);
   NuRndrRect2di(-10, 0xe20 - height, 0x2814, height + 10, 0x80ffffff,
-                g_unk00a97ce8);
-  if ((CUTINFO_s *)g_unk00acb71c != NULL) {
-    FUN_0061ce10((CUTINFO_s *)g_unk00acb71c);
+                g_unk00a96ce8);
+  if ((CUTINFO_s *)g_unk00aca71c != NULL) {
+    FUN_0061cde0((CUTINFO_s *)g_unk00aca71c);
   }
   NuRndrEndScene();
 }
 
-void FUN_005a5470(i32 a, i32 b) {
-  g_unk00a97d58 = ((i32 (*)(i32, i32))FUN_007284b0)(a, b);
+void FUN_005a5450(i32 a, i32 b) {
+  g_unk00a96d58 = ((i32 (*)(i32, i32))FUN_00728460)(a, b);
   i32 plane = NuMtlSetCurrentRenderPlane(0x14);
   numtl_s *material = NuMtlCreate3D(1);
-  material->tex_id = (i16)g_unk00a97d58;
+  material->tex_id = (i16)g_unk00a96d58;
   material->opacity = 1.0f;
   u32 attributes = (material->attribs.word & 0xfffee5d1u) | 0x6e511u;
   u32 vertex_format = (material->shader.vertex_format & 0xffffcfff) | 0x40800;
@@ -922,7 +922,7 @@ void FUN_005a5470(i32 a, i32 b) {
   material->shader.vertex_format = vertex_format;
   NuMtlUpdate(material);
   NuMtlSetCurrentRenderPlane(plane);
-  g_unk00a97d34 = 0;
+  g_unk00a96d34 = 0;
 }
 
 struct PauseFadeView {
@@ -930,7 +930,7 @@ struct PauseFadeView {
   char pad[3];
   f32 fade;
 };
-extern "C" i32 FUN_0073c990(f32 v);
+extern "C" i32 FUN_0073c960(f32 v);
 // from saga-pc legoapi/screen.cpp
 extern "C" void DrawPauseScreenWipe(void) {
   i32 x;
@@ -1010,21 +1010,21 @@ extern i32 PS2_VREZ_H;
 extern i32 PS2_REZ_W;
 extern i32 PS2_REZ_H;
 struct PrimMtl;
-void FUN_006f5b20(u32 a, u32 b, PrimMtl *c);
+void FUN_006f5af0(u32 a, u32 b, PrimMtl *c);
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
-void SetUnk029f2d88(i32 v);
+void SetUnk029f1d88(i32 v);
 
-void Unk_005a57c0(void) {}
+void Unk_005a57a0(void) {}
 
-void FUN_005a57d0(void) {
-  if (g_unk00a97d64 != 0) {
+void FUN_005a57b0(void) {
+  if (g_unk00a96d64 != 0) {
     NuRndrBeginScene(1);
     NuPrimPushCoordSystemInline(0);
     u32 colours[3] = {0x800000ff, 0x8000ff00, 0x80ff0000};
     i32 k = 0x100;
     for (i32 i = 0; i <= 0x100; i++, k--) {
-      FUN_006f5b20(0x10, 5, 0);
+      FUN_006f5af0(0x10, 5, 0);
       NuPrim2DAddCLR(colours[(u32)k % 3]);
       NuPrim2DAddXYZ(PS2_VREZ_W * ((f32)i) / PS2_REZ_W,
                      (f32)(i - 0x20) * PS2_VREZ_H / PS2_REZ_H, 100.0f);
@@ -1037,16 +1037,16 @@ void FUN_005a57d0(void) {
     NuRndrEndScene();
   }
   if (ScreenGrabNeeded != 0) {
-    i32 n = g_unk00a97dac;
+    i32 n = g_unk00a96dac;
     if (n == 0)
       n = g_PCSettings.f43c;
     else
       n = n - 1;
-    g_unk00a97dac = n;
+    g_unk00a96dac = n;
     if (n == 0)
       ScreenGrabNeeded = 0;
     NuRndrBeginScene(1);
-    SetUnk029f2d88(g_unk00a97d58);
+    SetUnk029f1d88(g_unk00a96d58);
     NuRndrEndScene();
     pause_fade = 0.0f;
   }
@@ -1064,11 +1064,11 @@ void DrawStillScreen(i32 clear) {
   if (MainRenderTime < 1.0f) {
     i32 colour = ((i32)(MainRenderTime * 128.0f) << 24) | 0x808080;
     i32 colours[4] = {colour, colour, colour, colour};
-    NuRndrGradRectUV2di(g_unk00a97db0, g_unk00a97db4, g_unk0095f9f8,
-                        g_unk0095f9fc, 0.0f, 0.0f, 1.0f, 1.0f, (u32 *)colours,
+    NuRndrGradRectUV2di(g_unk00a96db0, g_unk00a96db4, g_unk0095e9f8,
+                        g_unk0095e9fc, 0.0f, 0.0f, 1.0f, 1.0f, (u32 *)colours,
                         pause_rndr_mtl);
   } else {
-    NuRndrRectUV2di(g_unk00a97db0, g_unk00a97db4, g_unk0095f9f8, g_unk0095f9fc,
+    NuRndrRectUV2di(g_unk00a96db0, g_unk00a96db4, g_unk0095e9f8, g_unk0095e9fc,
                     0.0f, 0.0f, 1.0f, 1.0f, 0x80808080, pause_rndr_mtl);
   }
   NuRndrEndScene();
@@ -1115,20 +1115,20 @@ struct SHADOWMTL_s;
 extern SHADOWMTL_s *SolidMtl;
 extern i32 Paused;   // Paused
 extern i32 GAMEDEMO; // GAMEDEMO
-extern i32 g_unk00ab39e0;
-extern i32 g_unk00acafd0;
-extern i32 g_unk00acb7a4;
+extern i32 g_unk00ab29e0;
+extern i32 g_unk00ac9fd0;
+extern i32 g_unk00aca7a4;
 extern LEVELDATA *NewLData;    // NewLData
 extern LEVELDATA_s *LastLData; // LastLData
 
-void Unk_005a5b40(void) {
+void Unk_005a5b20(void) {
   Paused = 0;
-  g_unk00a97d54 = 0;
+  g_unk00a96d54 = 0;
 }
 
 // from saga-pc legoapi/screen.cpp
 extern "C" void HandleStillRender(void) {
-  if (g_unk00a97d34 != 0 && FadeSys.current == -1) {
+  if (g_unk00a96d34 != 0 && FadeSys.current == -1) {
     NuRndrBeginScene(1);
     if (MainRenderTime < 1.0f) {
       if (back_rgba[0] == back_rgba[1]) {
@@ -1142,55 +1142,55 @@ extern "C" void HandleStillRender(void) {
     }
     NuRndrEndScene();
   }
-  if (g_unk00a97d5c != 2 && g_unk00a97d34 != 0 && g_unk00a97d58 != 0 &&
+  if (g_unk00a96d5c != 2 && g_unk00a96d34 != 0 && g_unk00a96d58 != 0 &&
       FadeSys.current == -1) {
-    DrawStillScreen(g_unk0095f84c);
+    DrawStillScreen(g_unk0095e84c);
   }
   if (Paused != 0) {
-    if (g_unk00a97d54 == 0 && FadeSys.current == -1) {
+    if (g_unk00a96d54 == 0 && FadeSys.current == -1) {
       ScreenGrabNeeded = 1;
     }
-  } else if (g_unk00a97d54 != 0) {
-    g_unk00a97d34 = 0;
+  } else if (g_unk00a96d54 != 0) {
+    g_unk00a96d34 = 0;
   }
-  g_unk00a97d54 = Paused;
-  if (g_unk00ab39d0.current != -1 &&
-      (g_unk00acafd0 != 0 || g_unk00acb7a4 != 0 || g_unk00ab39e0 != 0)) {
-    g_unk00a97d34 = 1;
+  g_unk00a96d54 = Paused;
+  if (g_unk00ab29d0.current != -1 &&
+      (g_unk00ac9fd0 != 0 || g_unk00aca7a4 != 0 || g_unk00ab29e0 != 0)) {
+    g_unk00a96d34 = 1;
   } else if (NewLData != NULL && NewLData == CREDITS_LDATA &&
              LastLData == STATUS_LDATA) {
-    g_unk00a97d34 = 1;
+    g_unk00a96d34 = 1;
   } else if (NewLData != NULL && NewLData == STATUS_LDATA &&
              WORLD->area_index != -1 &&
              (((WorldArea_unk *)WORLD->area)[WORLD->area_index].flags & 2) !=
                  0) {
-    g_unk00a97d34 = 1;
+    g_unk00a96d34 = 1;
   } else if (NewLData != NULL && ((NewLData == STATUS_LDATA && GAMEDEMO != 0) ||
                                   NewLData == CREDITS_LDATA)) {
-    g_unk00a97d34 = 1;
+    g_unk00a96d34 = 1;
   } else if (NewLData != NULL && (NewLData->flags & 0x1000000) != 0 &&
              WORLD->area_index != -1 &&
              (((WorldArea_unk *)WORLD->area)[WORLD->area_index].flags & 2) !=
                  0) {
-    g_unk00a97d34 = 1;
+    g_unk00a96d34 = 1;
   } else if (MainRenderTime > 0.0f && MainRenderTime < 1.0f) {
-    g_unk00a97d34 = 1;
+    g_unk00a96d34 = 1;
   } else if (Paused != 0 && ScreenGrabNeeded == 0) {
-    if (g_unk00a97d68 != NULL && g_unk00a97d68() != 0) {
-      g_unk00a97d34 = 0;
+    if (g_unk00a96d68 != NULL && g_unk00a96d68() != 0) {
+      g_unk00a96d34 = 0;
     } else {
-      g_unk00a97d34 = 1;
+      g_unk00a96d34 = 1;
     }
-  } else if (g_unk00a97d5c == 0 || g_unk00a97d5c == 1) {
-    g_unk00a97d34 = 0;
+  } else if (g_unk00a96d5c == 0 || g_unk00a96d5c == 1) {
+    g_unk00a96d34 = 0;
   } else {
-    g_unk00a97d34 = 1;
+    g_unk00a96d34 = 1;
   }
   if (screendump != 0) {
-    g_unk00a97d34 = 0;
+    g_unk00a96d34 = 0;
   }
-  g_unk00a97d5c = 0;
-  g_unk0095f84c = 1;
+  g_unk00a96d5c = 0;
+  g_unk0095e84c = 1;
 }
 
 extern "C" void DrawFadeScreenWipe(void) {
@@ -1253,7 +1253,7 @@ extern "C" void DrawFadeScreenWipe(void) {
       }
     }
     NuRndrGradRect2di(gradient_position - 0x10, -0x10, 0x50, 0xf0, colours,
-                      g_unk00a97cec);
+                      g_unk00a96cec);
   } else if (((*(u8 *)&FadeSys) & 0xc) != 0) {
     if (((*(u8 *)&FadeSys) & 4) != 0) {
       if (FadeSys.rate > 0.0f) {
@@ -1297,7 +1297,7 @@ extern "C" void DrawFadeScreenWipe(void) {
       }
     }
     NuRndrGradRect2di(-0x10, gradient_position - 0x10, 0x290, 0x26, colours,
-                      g_unk00a97cec);
+                      g_unk00a96cec);
   }
   if (skip_solid == 0) {
     NuRndrRect2di(x - 0x10, y - 0x10, width + 0x10, height + 0x10, 0,
@@ -1326,10 +1326,10 @@ void NuFrameBegin(void);
 f32 NuFrameEnd(void);
 
 void FinishLoop(i32 frames) {
-  if (g_unk0095f834 == 0) {
+  if (g_unk0095e834 == 0) {
     return;
   }
-  if (g_unk00a97d3c != 0) {
+  if (g_unk00a96d3c != 0) {
     pNuCam->mtx = numtx_identity;
     NuCameraSet((i32)((i32)pNuCam));
     do {
@@ -1340,7 +1340,7 @@ void FinishLoop(i32 frames) {
       NuRndrEndScene();
       NuFrameEnd();
     } while (--frames > 0);
-    g_unk00a97d3c = 0;
+    g_unk00a96d3c = 0;
     return;
   }
   if (FadeSys.current != -1) {
@@ -1360,7 +1360,7 @@ void FinishLoop(i32 frames) {
   } while (--frames > 0);
 }
 
-extern f32 g_unk00a95fe4; // DEFAULTFRAMETIME
+extern f32 g_unk00a94fe4; // DEFAULTFRAMETIME
 void SetQFont2D();
 extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                        f32 y_scale, f32 z_scale, u32 alignment, u8 red,
@@ -1381,7 +1381,7 @@ void FadeLoop(char *text, i32 direction, f32 duration, void (*draw)(f32)) {
   if (duration == 0.0f)
     duration = 0.1f;
   f32 rate = 1.0f / duration;
-  FRAMETIME = g_unk00a95fe4;
+  FRAMETIME = g_unk00a94fe4;
   while (alpha != target) {
     NuFrameBegin();
     alpha = SeekLinearF(alpha, target, rate * FRAMETIME);
@@ -1405,6 +1405,6 @@ void FadeLoop(char *text, i32 direction, f32 duration, void (*draw)(f32)) {
   }
 }
 
-void Unk_005a63a0(void) {}
+void Unk_005a6380(void) {}
 
-void Unk_005a63b0(char *unused) {}
+void Unk_005a6390(char *unused) {}

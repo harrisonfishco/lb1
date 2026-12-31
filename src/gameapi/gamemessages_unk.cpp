@@ -21,28 +21,28 @@
 // as in gameapi/gamemessages_unk.cpp, with the -1 fields signed
 extern nuvec_s v000;
 
-f32 g_unk00960c94 = 3.0f;
+f32 g_unk0095fc94 = 3.0f;
 ADDGAMEMSG AddGameMsg_Default = {NULL, &v000, &v000, 1.0f, 1.0f, 0xff, 0xff,
                                  0xff, 0x80,  0,     1.0f, 0.0f, 0,    -1,
                                  NULL, 0,     0.0f,  0.0f, NULL, NULL, NULL,
                                  NULL, NULL,  -1,    0,    0xff};
-f32 g_unk00960ce8 = 4.0f;
+f32 g_unk0095fce8 = 4.0f;
 GAMEMESSAGE_s GameMsgs[128] = {0};
 i32 GameMessageIndex = 0;
-nuhspecial_s *(*g_unk00ac6efc)(void *message) = 0;
+nuhspecial_s *(*g_unk00ac5efc)(void *message) = 0;
 // from saga-pc legoapi/hint.cpp
-void *g_unk00ac6f00 = 0;
-HINT g_unk00ac6f04 = {0};
+void *g_unk00ac5f00 = 0;
+HINT g_unk00ac5f04 = {0};
 HINTSYS hintsys = {0};
-const u8 *g_unk00ac6f3c = 0;
-void (*g_unk00ac6f40)(void) = 0;
-f32 (*g_unk00ac6f44)(void) = 0;
+const u8 *g_unk00ac5f3c = 0;
+void (*g_unk00ac5f40)(void) = 0;
+f32 (*g_unk00ac5f44)(void) = 0;
 
-extern i32 g_unk00960dbc;
-extern i32 g_unk00960e2c;
-extern i32 g_unk00960e30;
-extern i32 g_unk00960e68;
-extern i32 g_unk00960ecc;
+extern i32 g_unk0095fdbc;
+extern i32 g_unk0095fe2c;
+extern i32 g_unk0095fe30;
+extern i32 g_unk0095fe68;
+extern i32 g_unk0095fecc;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 static f32 NuFabs(f32 f);
@@ -319,7 +319,7 @@ extern nuvec_s v001;
 void NuCameraTransformScreenClip(NUVEC *screen, NUVEC *world, i32 count,
                                  NUMTX *matrix);
 
-void FUN_005d39a0(nuvec_s *camera_position, nuvec_s *camera_right,
+void FUN_005d3980(nuvec_s *camera_position, nuvec_s *camera_right,
                   nuvec_s *camera_direction) {
   GAMEMESSAGE_s *message = GameMsgs;
   GAMEMESSAGE_s *end = message + 128;
@@ -462,8 +462,8 @@ void DrawGameMessages(void) {
                           scale, message->rotation_x, message->rotation_y,
                           message->rotation_z, &message->special, 2, alpha);
       }
-      if (g_unk00ac6efc != NULL) {
-        nuhspecial_s *extra = g_unk00ac6efc(message);
+      if (g_unk00ac5efc != NULL) {
+        nuhspecial_s *extra = g_unk00ac5efc(message);
         if (extra != NULL && NuSpecialExistsFn(extra) != 0) {
           u32 extra_flags = message->flags;
           if ((extra_flags & 0x20000) != 0) {
@@ -579,18 +579,18 @@ void AddFancyMessage(char *text, float x, float y, float scale, float duration,
   AddFancyMessageRGB(text, x, y, scale, duration, message_id, red, green, blue);
 }
 
-int FUN_0073c990(float v);
+int FUN_0073c960(float v);
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
-extern char *g_unk00a95800;
+extern char *g_unk00a94800;
 // The pooled (f64)0.3f; naming it keeps the multiply ahead of the add.
 extern const f64 g_unk00851460;
 
 struct OPTIONSSAVE_s;
 extern OPTIONSSAVE_s *Game_OptionsSave;
-extern char *g_unk00a957fc;
+extern char *g_unk00a947fc;
 
-void FUN_005d4220(GAMEMESSAGE_s *v, nuvec_s *pos, f32 scale) {
+void FUN_005d4200(GAMEMESSAGE_s *v, nuvec_s *pos, f32 scale) {
   f32 size =
       Game_OptionsSave != 0 && Game_OptionsSave->widescreen != 0 ? 0.85f : 1.0f;
   f32 width = size * 0.25;
@@ -603,9 +603,9 @@ void FUN_005d4220(GAMEMESSAGE_s *v, nuvec_s *pos, f32 scale) {
              (f64)0.8f) *
             (i32)v->alpha);
   f64 rise = scale * (f64)0.3f;
-  Text3DEx(g_unk00a95800, pos->x, pos->y + rise, pos->z, scale, scale, scale,
+  Text3DEx(g_unk00a94800, pos->x, pos->y + rise, pos->z, scale, scale, scale,
            v->alignment, v->red, v->green, v->blue, alpha);
-  Text3DEx(g_unk00a957fc, pos->x, pos->y - rise, pos->z, scale, scale, scale,
+  Text3DEx(g_unk00a947fc, pos->x, pos->y - rise, pos->z, scale, scale, scale,
            v->alignment, v->red, v->green, v->blue, alpha);
   Text3DEx(">", pos->x - scale * width, pos->y, pos->z, scale, scale, scale,
            v->alignment, v->red, v->green, v->blue, alpha);
@@ -613,7 +613,7 @@ void FUN_005d4220(GAMEMESSAGE_s *v, nuvec_s *pos, f32 scale) {
            v->alignment, v->red, v->green, v->blue, alpha);
 }
 
-void FUN_005d4480(GAMEMESSAGE_s *v, nuvec_s *pos, f32 scale) {
+void FUN_005d4460(GAMEMESSAGE_s *v, nuvec_s *pos, f32 scale) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
     // original has a copy of each. Which function it is isn't known.
@@ -632,6 +632,6 @@ void FUN_005d4480(GAMEMESSAGE_s *v, nuvec_s *pos, f32 scale) {
   u8 r = v->red;
   u8 b = v->blue;
   u8 al = v->alignment;
-  Text3DEx(g_unk00a95800, pos->x, pos->y + scale * g_unk00851460, pos->z, scale,
+  Text3DEx(g_unk00a94800, pos->x, pos->y + scale * g_unk00851460, pos->z, scale,
            scale, scale, al, r, g, b, alpha);
 }

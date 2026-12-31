@@ -42,11 +42,11 @@ struct GizPanelDrawInfo {
   char *sfx;      // 0x38
 };
 
-f32 g_unk0093e704 = -0.123f;
-f32 g_unk0093e708 = 0.0775f;
-f32 g_unk0093e70c = 0.001f;
+f32 g_unk0093d704 = -0.123f;
+f32 g_unk0093d708 = 0.0775f;
+f32 g_unk0093d70c = 0.001f;
 i32 panel_gizmotype_id = -1;
-GizPanelDrawInfo g_unk0093e714[1] = {{237, -1, 240, -1, -1, -1, -1, 242, 241,
+GizPanelDrawInfo g_unk0093d714[1] = {{237, -1, 240, -1, -1, -1, -1, 242, 241,
                                       64, -1, 0.0f, 0.0f, "ElecHand_Mach",
                                       "Joker_Buzzer_Motor_lp"}};
 
@@ -312,7 +312,7 @@ struct GameObject_s;
 extern GameObject_s *Player[8];
 struct nugscn_s;
 extern nugscn_s *things_scene;
-extern i32 g_unk00960e90;
+extern i32 g_unk0095fe90;
 extern f32 FRAMETIME;
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special);
 f32 NuGScnInstanceAnimEndFrame(nugscn_s *scene, nuinstanim_s *anim);
@@ -398,7 +398,7 @@ static void GizPanel_Update(void *world_pointer, void *unused, f32 delta_time) {
   for (index = 0; index < system->count; ++index) {
     GIZPANEL *panel = &system->panels[index];
     if (panel->b62_0 || panel->output) {
-      i32 idx = g_unk0093e714[panel->model_variant].lid;
+      i32 idx = g_unk0093d714[panel->model_variant].lid;
       if (idx != -1) {
         if (world->lev_objs[idx].active != 0) {
           nuhspecial_s *sp = &world->lev_objs[idx].special;
@@ -410,7 +410,7 @@ static void GizPanel_Update(void *world_pointer, void *unused, f32 delta_time) {
             if (end < t) {
               panel->anim_time = 1.0f;
             }
-            Hint_SetComplete(g_unk00960e90);
+            Hint_SetComplete(g_unk0095fe90);
           }
         }
       }
@@ -438,7 +438,7 @@ static void GizPanel_Update(void *world_pointer, void *unused, f32 delta_time) {
       }
     }
     if (panel->output) {
-      PlaySfx(g_unk0093e714[panel->model_variant].sfx, &panel->position);
+      PlaySfx(g_unk0093d714[panel->model_variant].sfx, &panel->position);
     }
     if (nearest_player != NULL) {
       u16 previous_x = panel->arm_pitch;
@@ -516,7 +516,7 @@ static void GizPanels_Draw(void *world_pointer, void *unused, f32 unused_time) {
   numtx_s base_matrix;
   for (i32 i = 0; i < system->count; i++) {
     GIZPANEL *panel = &system->panels[i];
-    GizPanelDrawInfo *info = &g_unk0093e714[panel->model_variant];
+    GizPanelDrawInfo *info = &g_unk0093d714[panel->model_variant];
     if (!panel->b62_2 && editor_active == 0) {
       continue;
     }
@@ -546,11 +546,11 @@ static void GizPanels_Draw(void *world_pointer, void *unused, f32 unused_time) {
       numtx_s animated_matrix;
       f32 frame;
       picture_offset.x = 0.0f;
-      picture_offset.y = g_unk0093e708;
-      picture_offset.z = g_unk0093e704;
+      picture_offset.y = g_unk0093d708;
+      picture_offset.z = g_unk0093d704;
       transition_offset.x = 0.0f;
-      transition_offset.y = g_unk0093e708;
-      transition_offset.z = (f64)g_unk0093e704 - (f64)0.0005f;
+      transition_offset.y = g_unk0093d708;
+      transition_offset.z = (f64)g_unk0093d704 - (f64)0.0005f;
       NuVecRotateY(&picture_offset, &picture_offset, panel->y_rotation);
       NuVecRotateY(&transition_offset, &transition_offset, panel->y_rotation);
       transition_base = base_matrix;
@@ -804,10 +804,10 @@ static void GizPanels_AddLevelSfx(void *world_ptr, void *unused, i32 *sfx_ids,
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world->gizpanel_sys == NULL || world->gizpanel_sys->count == 0)
     return;
-  if (g_unk0093e714->use_sfx != NULL)
-    AddLevelSfxFromName(g_unk0093e714->use_sfx, sfx_ids, sfx_count, max_sfx);
-  if (g_unk0093e714->sfx != NULL)
-    AddLevelSfxFromName(g_unk0093e714->sfx, sfx_ids, sfx_count, max_sfx);
+  if (g_unk0093d714->use_sfx != NULL)
+    AddLevelSfxFromName(g_unk0093d714->use_sfx, sfx_ids, sfx_count, max_sfx);
+  if (g_unk0093d714->sfx != NULL)
+    AddLevelSfxFromName(g_unk0093d714->sfx, sfx_ids, sfx_count, max_sfx);
 }
 
 void GizPanel_Reset(GIZPANEL_s *panel);
@@ -871,11 +871,11 @@ void FastWeaponIn(GameObject_s *object, i32 force_sound);
 i32 NetCharMatches(GameObject_s *p, i32 v);
 nuvec_s *FUN_0042fe30(GameObject_s *o);
 
-extern f32 g_unk00936c64;
-extern f32 g_unk00936c68;
-extern f32 g_unk00936c6c;
-extern f32 g_unk00936c70;
-extern i32 g_unk009c59c8;
+extern f32 g_unk00935c64;
+extern f32 g_unk00935c68;
+extern f32 g_unk00935c6c;
+extern f32 g_unk00935c70;
+extern i32 g_unk009c49c8;
 extern nuvec_s v000;
 
 void GizPanel_MoveCode(WORLDINFO_s *world, GameObject_s *game_object, i32 use) {
@@ -895,8 +895,8 @@ void GizPanel_MoveCode(WORLDINFO_s *world, GameObject_s *game_object, i32 use) {
       }
       if (object->gizpanel != 0) {
         NewBuzz((nupad_s *)object->p112c->bound_pad, 0.1f, 0);
-        if (g_unk0093e714[object->gizpanel->model_variant].use_sfx != 0) {
-          PlaySfx(g_unk0093e714[object->gizpanel->model_variant].use_sfx,
+        if (g_unk0093d714[object->gizpanel->model_variant].use_sfx != 0) {
+          PlaySfx(g_unk0093d714[object->gizpanel->model_variant].use_sfx,
                   &object->gizpanel->position);
         }
       } else {
@@ -914,8 +914,8 @@ void GizPanel_MoveCode(WORLDINFO_s *world, GameObject_s *game_object, i32 use) {
       }
       if (first) {
         object->flags130c |= 0x2000;
-        if (g_unk0093e714[object->gizpanel->model_variant].use_sfx != 0) {
-          PlaySfx(g_unk0093e714[object->gizpanel->model_variant].use_sfx,
+        if (g_unk0093d714[object->gizpanel->model_variant].use_sfx != 0) {
+          PlaySfx(g_unk0093d714[object->gizpanel->model_variant].use_sfx,
                   &object->gizpanel->position);
         }
       }
@@ -926,8 +926,8 @@ void GizPanel_MoveCode(WORLDINFO_s *world, GameObject_s *game_object, i32 use) {
         nuvec_s origin = *FUN_0042fe30(object);
         nuvec_s delta;
         f32 length = NuVecDist(&target, &origin, &delta);
-        NuLgtLaser(g_unk009c59c8, g_unk00936c64, g_unk00936c68, g_unk00936c6c,
-                   &origin, &delta, 0xfff0f0f0, g_unk00936c70, length);
+        NuLgtLaser(g_unk009c49c8, g_unk00935c64, g_unk00935c68, g_unk00935c6c,
+                   &origin, &delta, 0xfff0f0f0, g_unk00935c70, length);
       }
       object->context_timer -= FRAMETIME;
       if (!(object->context_timer <= 0.0f)) {
@@ -1039,7 +1039,7 @@ void GizPanel_Reset(GIZPANEL_s *o) {
   h = GameShadow(0, &p, 0.2f, -1);
   o->target_offset.y = h;
   if (h != 2000000.0) {
-    o->target_offset.y = h + g_unk0093e70c;
+    o->target_offset.y = h + g_unk0093d70c;
     FindAnglesZX(&ShadNorm, &o->target_pitch, &o->target_roll);
   }
   o->b62 = (o->b62 & 0xfc) | 0xc;

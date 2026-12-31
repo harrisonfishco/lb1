@@ -9,23 +9,23 @@ struct IndexEntryView {
   char *name;
   i32 *idx;
 };
-extern i32 dat_009c61d8[4];
+extern i32 dat_009c51d8[4];
 
-IndexEntryView dat_0093d674[5] = {
-    {"flock_batman", &dat_009c61d8[2]},
-    {"climb_batman", &dat_009c61d8[1]},
-    {"pushobstacle_batman", &dat_009c61d8[0]},
-    {"penguin_bomb", &dat_009c61d8[3]},
+IndexEntryView dat_0093c674[5] = {
+    {"flock_batman", &dat_009c51d8[2]},
+    {"climb_batman", &dat_009c51d8[1]},
+    {"pushobstacle_batman", &dat_009c51d8[0]},
+    {"penguin_bomb", &dat_009c51d8[3]},
     {0, 0},
 };
-i32 dat_009c61d8[4] = {0};
+i32 dat_009c51d8[4] = {0};
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-extern i32 dat_00ad1fd0;
-extern i32 g_unk00ad1fd4;
-extern i32 g_unk00ad1fd8;
-extern i32 g_unk00ad1fdc;
+extern i32 dat_00ad0fd0;
+extern i32 g_unk00ad0fd4;
+extern i32 g_unk00ad0fd8;
+extern i32 g_unk00ad0fdc;
 void edSpline_RegisterSplineTypes(struct IndexEntryView *entries);
 
 static void Unk_00478190(void);
@@ -35,11 +35,11 @@ void Status_LoadVec(void) {
     // Called somewhere in this object and optimised out; where isn't known.
     Unk_00478190();
   }
-  edSpline_RegisterSplineTypes(dat_0093d674);
-  g_unk00ad1fdc = dat_009c61d8[1];
-  dat_00ad1fd0 = dat_009c61d8[2];
-  g_unk00ad1fd8 = dat_009c61d8[0];
-  g_unk00ad1fd4 = dat_009c61d8[3];
+  edSpline_RegisterSplineTypes(dat_0093c674);
+  g_unk00ad0fdc = dat_009c51d8[1];
+  dat_00ad0fd0 = dat_009c51d8[2];
+  g_unk00ad0fd8 = dat_009c51d8[0];
+  g_unk00ad0fd4 = dat_009c51d8[3];
 }
 
 static void Unk_00478190(void) {}

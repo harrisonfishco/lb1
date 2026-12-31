@@ -1,4 +1,4 @@
-// The light tests of PC_SHADER_MATERIAL_FILTER. unk_006935c0.cpp holds their
+// The light tests of PC_SHADER_MATERIAL_FILTER. unk_00693590.cpp holds their
 // copies and writes them itself, in address order.
 #pragma once
 

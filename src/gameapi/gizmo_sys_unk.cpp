@@ -4,7 +4,7 @@
 #include "gizmo_unk.h"
 #include <stddef.h>
 
-// LoadGizmoSys (0x5bd2d0) lives in batman/players_unk.cpp with the register
+// LoadGizmoSys (0x5bd2b0) lives in batman/players_unk.cpp with the register
 // statics it calls; saga's body kept here for reference.
 #if 0
 typedef struct gizmotype_s {

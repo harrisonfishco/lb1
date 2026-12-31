@@ -1,7 +1,7 @@
 #pragma once
 // Empty engine functions that swallow any arguments (stripped logging and
-// profiling hooks: nufile_pc.cpp, unk_0069e110.cpp, numusic_unk.cpp).
+// profiling hooks: nufile_pc.cpp, unk_0069e0e0.cpp, numusic_unk.cpp).
 
-void Unk_00539210(...);
-void Unk_006e40d0(...);
-void Unk_006e40e0(...);
+void Unk_005391f0(...);
+void Unk_006e40a0(...);
+void Unk_006e40b0(...);

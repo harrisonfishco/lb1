@@ -1,7 +1,7 @@
 // nu2api/nu3d/nucamera.h: the camera. Batman's layout, not TCS's (saga-pc
 // nucamera.h puts aspect at 0x44 and has projection offset/scale fields
 // Batman lacks): offsets 0x40-0x60 come from matched code (NuCameraCreate
-// 0x715180, VisibilityTreeClipNode, DrawGameObjects, the unk_006f3b70
+// 0x715150, VisibilityTreeClipNode, DrawGameObjects, the unk_006f3b40
 // getters). The names of 0x54-0x5c are TCS's by role.
 
 #pragma once

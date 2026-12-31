@@ -56,7 +56,7 @@ static AITRIGGERSET_s *FUN_004092a0(AITRIGGERSETSYS_s *system, i32 index,
 extern i32 lever_gizmotype_id, obstacle_gizmotype_id, spinner_gizmotype_id,
     force_gizmotype_id, grapple_gizmotype_id, techno_gizmotype_id;
 char *FindGameObjectByOwner(i32 a, char *skip, i32 c);
-i32 Unk5a7b30(TECHNO_s *obj);
+i32 Unk5a7b10(TECHNO_s *obj);
 
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
@@ -73,7 +73,7 @@ void AISysGetPathPos2(AISYS_s *sys, nuvec_s *pos, AIPATHINFO_s *info,
                       nuvec_s *out, AIPATH_s *path, i32 a);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
-extern f32 g_unk009ca98c;
+extern f32 g_unk009c998c;
 
 struct Lever004092e0 {
   u8 pad0[0x40];
@@ -110,7 +110,7 @@ struct Grapple004092e0 {
   ++set->trigger_count;                                                        \
   return 1;
 #define SHADOW_SNAP                                                            \
-  f32 height = GameShadow(0, &SET_LOCATOR.position, g_unk009ca98c, -1);        \
+  f32 height = GameShadow(0, &SET_LOCATOR.position, g_unk009c998c, -1);        \
   if (height != 2000000.0 && height > SET_LOCATOR.position.y)                  \
     SET_LOCATOR.position.y = height;
 
@@ -257,7 +257,7 @@ static i32 FUN_004098e0(GIZMO_s *gizmo) {
       return 1;
     }
   } else if (gizmo->type_id == techno_gizmotype_id) {
-    if (Unk5a7b30((TECHNO_s *)gizmo->object)) {
+    if (Unk5a7b10((TECHNO_s *)gizmo->object)) {
       return 1;
     }
   }
@@ -283,9 +283,9 @@ extern GameObject_s *Obj;
 extern i32 HIGHGAMEOBJECT;
 extern i32 FreePlay;
 extern u32 LEGO_AIPATHCNX_UNK8;
-extern i32 g_unk009604e0;
-extern i32 g_unk009604e4;
-extern i32 g_unk009604e8;
+extern i32 g_unk0095f4e0;
+extern i32 g_unk0095f4e4;
+extern i32 g_unk0095f4e8;
 extern i32 LEGOCONTEXT_TECHNO;
 
 struct Obstacle00409a20 {
@@ -436,15 +436,15 @@ void FUN_00409a20(AITRIGGERSETSYS_s *sys) {
           void *grapple = set->triggers[index]->object;
           object = assigned != -1 ? &Obj[assigned] : 0;
           if (player->character_context != -1 &&
-              (player->character_context == g_unk009604e0 ||
-               player->character_context == g_unk009604e4 ||
-               player->character_context == g_unk009604e8) &&
+              (player->character_context == g_unk0095f4e0 ||
+               player->character_context == g_unk0095f4e4 ||
+               player->character_context == g_unk0095f4e8) &&
               player->context_object == grapple) {
             set->occupied |= 1 << index;
           } else if (player2 != 0 && player2->character_context != -1 &&
-                     (player2->character_context == g_unk009604e0 ||
-                      player2->character_context == g_unk009604e4 ||
-                      player2->character_context == g_unk009604e8) &&
+                     (player2->character_context == g_unk0095f4e0 ||
+                      player2->character_context == g_unk0095f4e4 ||
+                      player2->character_context == g_unk0095f4e8) &&
                      player2->context_object == grapple) {
             set->occupied |= 1 << index;
           } else if ((set->occupied & (1 << index)) != 0) {

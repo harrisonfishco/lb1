@@ -31,12 +31,12 @@
 
 extern i16 id_ROBIN;
 extern u16 id_NIGHTWING;
-RemoteNumberText_unk g_unk00935750[3] = {
+RemoteNumberText_unk g_unk00934750[3] = {
     {0, 0.04f, -0.0175f, 0.7f, 0.3f},
     {(i16 *)&id_ROBIN, 0.0375f, -0.035f, 0.65f, 0.3f},
     {(i16 *)&id_NIGHTWING, 0.0375f, -0.035f, 0.65f, 0.3f}};
 static char *Attracto_OutputName = "Filled";
-i32 g_unk009be5dc = 0;
+i32 g_unk009bd5dc = 0;
 
 static f32 NuFabs(f32 f);
 static f32 NuSinApprox(i32 angle);
@@ -153,7 +153,7 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 flags);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
-extern f32 g_unk009ca98c;
+extern f32 g_unk009c998c;
 extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
 
 extern SHARDSYS *ShardSys;
@@ -167,7 +167,7 @@ static void ResetAttractoUnk0040acb0(ATTRACTO *attracto) {
   NuVecAdd(&attracto->active_position, &attracto->active_position,
            &attracto->pos);
   NewTerrPlatformsOff();
-  f32 ground = GameShadow(NULL, &attracto->active_position, g_unk009ca98c, -1);
+  f32 ground = GameShadow(NULL, &attracto->active_position, g_unk009c998c, -1);
   attracto->active_position.y = ground;
   if (ground != 2000000.0) {
     attracto->active_position.y = ground + 0.005f;
@@ -206,8 +206,8 @@ static void Attractos_Reset(void *context, void *unused, void *data) {
 
 extern f32 FRAMETIME;
 extern i32 editor_active;
-extern i32 g_unk00960a28;
-extern i16 g_unk00960a2c[];
+extern i32 g_unk0095fa28;
+extern i16 g_unk0095fa2c[];
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
@@ -241,7 +241,7 @@ static void Attractos_Update(void *context, void *unused, f32 dt) {
                NuSinApprox((u16)(NuFmod(t, 5.0f) / 5.0f * 65536.0f)) * 0.75f);
           NuVecMtxTranslate(&pos, &pos, &attracto->transform);
           AddGameDebris(world->debris_sys,
-                        g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)],
+                        g_unk0095fa2c[qrand() / (0xffff / g_unk0095fa28 + 1)],
                         &pos);
           attracto->collected_count--;
           attracto->timer = 0.0f;
@@ -288,7 +288,7 @@ ATTRACTO *Attracto_FindNearest(WORLDINFO_s *world, nuvec_s *position,
   return nearest;
 }
 
-extern f32 g_unk00a96078;
+extern f32 g_unk00a95078;
 
 i32 NuSpecialDrawAt(nuhspecial_s *special, numtx_s *mtx);
 void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *pos, u16 angle_z,
@@ -327,7 +327,7 @@ static void Attractos_Draw(void *context, void *unused, f32 dt) {
       NuMtxPreRotateY(&text_mtx, 0x8000);
       MatrixText(InteractiveDisplayQFont3DZ, text, 0.0002f, 0.52f, -0.35f,
                  0.75f, 0.75f, 0,
-                 ((u8)((g_unk00a96078 * 0.2f + 0.6f) * 128.0f) << 24) |
+                 ((u8)((g_unk00a95078 * 0.2f + 0.6f) * 128.0f) << 24) |
                      0xffffff,
                  &text_mtx, 0);
     }
@@ -551,7 +551,7 @@ static Unk0040c0d0Shard *FUN_0040c0d0(WORLDINFO_s *world, GameObject_s *obj) {
   if (shard == NULL) {
     return NULL;
   }
-  i32 all = Cheats_CheckFlags(0x80000000) != 0 && g_unk009be5dc != 0;
+  i32 all = Cheats_CheckFlags(0x80000000) != 0 && g_unk009bd5dc != 0;
   f32 range = Cheats_CheckFlags(0x80000000) != 0 ? 0.25f : 0.15f;
   best = 64.0f;
   nearest = NULL;
@@ -789,7 +789,7 @@ static void FUN_0040c990(GameObject_s *obj) {
   GameAudio_PlaySfx(0xac, &obj->collision_position, 0, 0);
 }
 
-extern u32 g_unk0095f730;
+extern u32 g_unk0095e730;
 struct ANIMPACKET_s;
 f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 c);
@@ -822,7 +822,7 @@ void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {
     if (obj->p50->animations[obj->context_animation] == NULL ||
         AnimPlaying((ANIMPACKET_s *)&obj->anim_time, obj->context_animation, 1,
                     0)) {
-      if (obj->p112c->buttons_held & g_unk0095f730) {
+      if (obj->p112c->buttons_held & g_unk0095e730) {
         obj->context_timer += FRAMETIME;
         obj->context_duration -= FRAMETIME;
         if (obj->context_duration <= 0.0f) {
@@ -862,7 +862,7 @@ void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {
         obj->context_phase = 0;
         GameAudio_PlaySfx(0xae, &obj->collision_position, 0, 0);
       }
-    } else if (!(obj->p112c->buttons_held & g_unk0095f730) &&
+    } else if (!(obj->p112c->buttons_held & g_unk0095e730) &&
                !(obj->context_timer < 0.3f)) {
       obj->context_timer = 0.0f;
       obj->context_phase = 1;
@@ -906,7 +906,7 @@ void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {
         }
       }
       KeepPointOnScreen(&obj->external_force, &obj->launch_origin);
-      if (!(Cheats_CheckFlags(0x80000000) != 0 && g_unk009be5dc != 0)) {
+      if (!(Cheats_CheckFlags(0x80000000) != 0 && g_unk009bd5dc != 0)) {
         Unk0040f3a0(obj->character_id, &red, &green, &blue, 0);
         GAMEMESSAGE_s *msg =
             AddGameMessage("[  ]", &obj->external_force, 1.0f, 0, 0.0f, red,
@@ -925,14 +925,14 @@ void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {
     ATTRACTO *attracto =
         Attracto_FindNearest(world, &obj->lower_position, obj, &distance);
     if (attracto != NULL && distance < (f32)(reach * reach) && obj->s15ac > 0 &&
-        (obj->p112c->buttons_pressed & g_unk0095f730)) {
+        (obj->p112c->buttons_pressed & g_unk0095e730)) {
       obj->attracto = attracto;
       obj->context_timer = 0.0f;
       obj->character_context = 0x53;
       obj->context_animation = 0x9b;
       obj->movement_facing_angle = attracto->angle + 0x8000;
     } else if (obj->b254 != 0 && obj->camera_screen_position.z > 0.0f &&
-               (obj->p112c->buttons_pressed & g_unk0095f730)) {
+               (obj->p112c->buttons_pressed & g_unk0095e730)) {
       FUN_0040c990(obj);
     }
   }

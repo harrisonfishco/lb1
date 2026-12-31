@@ -13,7 +13,7 @@ import hybrid
 import match
 from vc8.coff import DIR32, EXTERNAL, REL32, STATIC, parse
 
-CODE, DATA, END = 0x401000, 0x934000, 0x2A17000
+CODE, DATA, END = 0x401000, 0x933000, 0x2A16000
 
 
 class Object:

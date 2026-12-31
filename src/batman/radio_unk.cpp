@@ -29,9 +29,9 @@ typedef struct RADIO_s {
   f32 time;            // 0x10
 } RADIO;
 
-f32 g_unk00943b04 = 20.0f; // radio play time
-f32 g_unk00943b08 = 0.5f;  // radio pulse period
-f32 g_unk00943b0c = 0.1f;  // radio pulse scale
+f32 g_unk00942b04 = 20.0f; // radio play time
+f32 g_unk00942b08 = 0.5f;  // radio pulse period
+f32 g_unk00942b0c = 0.1f;  // radio pulse scale
 i32 radios_playing = 0;
 RADIO radios[8] = {0};
 
@@ -94,11 +94,11 @@ void UpdateRadios() {
     } else {
       radios_playing = 1;
     }
-    f32 phase = NuFmod(radio->time, g_unk00943b08);
+    f32 phase = NuFmod(radio->time, g_unk00942b08);
     i32 angle = (i32)((f64)phase * 65536.0);
     if (radio->blowup != NULL) {
       GizmoBlowupUpdateMatrix((GIZMOBLOWUP_s *)radio->blowup);
-      scale.x = NuSinApprox(angle) * g_unk00943b0c + 1.0;
+      scale.x = NuSinApprox(angle) * g_unk00942b0c + 1.0;
       scale.y = scale.z = scale.x;
       NuMtxPreScale(&radio->blowup->transform, &scale);
       radio->blowup->flags |= 0x10000;
@@ -111,7 +111,7 @@ void UpdateRadios() {
       numtx_s *matrix = NuSpecialGetDrawMtx(&radio->special);
       *matrix = *source;
       if (angle != 0) {
-        scale.x = (f32)((f64)NuSinApprox(angle) * (f64)g_unk00943b0c + 1.0);
+        scale.x = (f32)((f64)NuSinApprox(angle) * (f64)g_unk00942b0c + 1.0);
         scale.y = scale.z = scale.x;
         NuMtxPreScale(matrix, &scale);
         NuSpecialUpdate(&radio->special);
@@ -146,7 +146,7 @@ void PlayRadio(char *special_name, char *blowup_name, i32 play) {
                              1) == 0) {
       return;
     }
-    radio->time = g_unk00943b04;
+    radio->time = g_unk00942b04;
     radios_playing = 1;
     return;
   }

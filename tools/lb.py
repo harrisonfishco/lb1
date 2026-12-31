@@ -3,7 +3,6 @@
 
 The steps are in tools/decomp-tools/annotated/func.py; --help lists them. How to work with them: docs/agents.md.
 """
-import os
 import sys
 from pathlib import Path
 
@@ -14,4 +13,4 @@ if not (HERE / "decomp-tools/annotated/func.py").is_file():
 from annotated import func  # noqa: E402
 
 if __name__ == "__main__":
-    func.run("orig/LEGOBatmanGOG.exe" if os.environ.get("LB1_VERSION") == "gog" else "orig/LEGOBatman.exe")
+    func.run("orig/LEGOBatman.exe")

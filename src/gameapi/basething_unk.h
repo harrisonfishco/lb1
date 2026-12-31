@@ -1,5 +1,5 @@
-// gameapi: BaseThing (vtable 0x86855c) and the manager that runs a list of
-// them (vtable 0x868590). Bodies in unk_005912b0.cpp.
+// gameapi: BaseThing (vtable 0x86852c) and the manager that runs a list of
+// them (vtable 0x868560). Bodies in unk_00591290.cpp.
 
 #pragma once
 

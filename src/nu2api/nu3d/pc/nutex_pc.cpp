@@ -1,4 +1,4 @@
-// nu2api/nu3d/pc/nutex_pc.cpp: certain range 0x006e6060..0x006e7bf0.
+// nu2api/nu3d/pc/nutex_pc.cpp: certain range 0x006e6030..0x006e7bc0.
 
 #include "../../../batman/pcsettings_unk.h"
 #include "../../nucore/nuapi_unk.h"
@@ -28,12 +28,12 @@ static void PcSetAmbientLight(const NUVEC *colour) {
   NuRndrSetAmbientLightPS(colour);
 }
 
-struct Unk006f36b0 {
+struct Unk006f3680 {
   f32 m[16];
   void Reset();
 };
 
-void Unk006f36b0::Reset() { NuMtxCopyInline(m, ((f32 *)&vumtx_identity)); }
+void Unk006f3680::Reset() { NuMtxCopyInline(m, ((f32 *)&vumtx_identity)); }
 
 #include "../../numath/nuinline_unk.h"
 #include "../../numath/numtx_inline_unk.h"
@@ -73,11 +73,11 @@ struct NuTex {
   IDirect3DTexture9 *d3dtex;
 };
 
-extern int g_nutex_029dcbd4;
-extern int g_nutex_029dcbdc;
-extern IUnknown *g_nutex_029dcbe8;
-extern void *g_nutex_029dcbec;
-extern void *g_nutex_029dcbf0;
+extern int g_nutex_029dbbd4;
+extern int g_nutex_029dbbdc;
+extern IUnknown *g_nutex_029dbbe8;
+extern void *g_nutex_029dbbec;
+extern void *g_nutex_029dbbf0;
 extern D3DVIEWPORT9 g_nutex_viewport;
 
 // NuPostFilterGen's inline members (saga NuPostFilterGen.h) are emitted in
@@ -88,21 +88,21 @@ extern D3DVIEWPORT9 g_nutex_viewport;
 // The fields of NUMTL the font material set-up writes.
 #include "../numtl.h"
 
-struct Unk6e5cf0 {
+struct Unk6e5cc0 {
   i32 enabled;
   i32 color;
   f32 f8, fc, f10, f14;
 };
-struct Unk006ec850State {
-  Unk6e5cf0 tex;
+struct Unk006ec820State {
+  Unk6e5cc0 tex;
   f32 f18;
 };
 
-f32 g_unk009a18b8 = 1.0f;
-f32 g_unk009a18bc = 0.26666668f;
-f32 g_unk009a18c0 = 0.7f;
-i32 g_unk009a18c8 = 1;
-Unk006ec850State g_unk009a18cc = {{0}, 1.0f};
+f32 g_unk009a08b8 = 1.0f;
+f32 g_unk009a08bc = 0.26666668f;
+f32 g_unk009a08c0 = 0.7f;
+i32 g_unk009a08c8 = 1;
+Unk006ec820State g_unk009a08cc = {{0}, 1.0f};
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
@@ -132,8 +132,8 @@ static void PCSpecialTransposeMatrix(NUMTX *out, NUMTX *matrix) {
   out->m33 = matrix->m33;
 }
 
-static void FUN_006e43b0(NUVEC *out, NUVEC *in, NUMTX *matrix) {
-  // the parentheses decide the operand order where this is inlined (6f3fe0)
+static void FUN_006e4380(NUVEC *out, NUVEC *in, NUMTX *matrix) {
+  // the parentheses decide the operand order where this is inlined (6f3fb0)
   f32 x = (in->x * matrix->m00) + (in->y * matrix->m10) + (in->z * matrix->m20);
   f32 y = (in->x * matrix->m01) + (in->y * matrix->m11) + (in->z * matrix->m21);
   out->z =
@@ -142,33 +142,33 @@ static void FUN_006e43b0(NUVEC *out, NUVEC *in, NUMTX *matrix) {
   out->y = y;
 }
 
-struct Unk_006e4410_s {
-  Unk_006e4410_s *Get();
+struct Unk_006e43e0_s {
+  Unk_006e43e0_s *Get();
 };
 
-Unk_006e4410_s *Unk_006e4410_s::Get() { return this; }
+Unk_006e43e0_s *Unk_006e43e0_s::Get() { return this; }
 
-struct Unk_006e4420_s {
+struct Unk_006e43f0_s {
   u8 unk_00[0x473];
   u8 unk_473;
   u8 unk_474;
   i32 Get();
 };
 
-i32 Unk_006e4420_s::Get() {
+i32 Unk_006e43f0_s::Get() {
   if (unk_474 && unk_473) {
     return 1;
   }
   return 0;
 }
 
-struct Unk_006e4440_s {
+struct Unk_006e4410_s {
   u8 unk_00[0x620];
   i32 value; // 0x620
   i32 Get();
 };
 
-i32 Unk_006e4440_s::Get() { return value; }
+i32 Unk_006e4410_s::Get() { return value; }
 
 struct PC_DEVICE_BACKEND { // size 0x700
   u8 unk_00[0x638];
@@ -180,102 +180,100 @@ struct PC_DEVICE_BACKEND { // size 0x700
 
   u32 GetMultisampleType();
   i32 GetMultisampleQuality();
-  void Unk_006e44f0();
+  void Unk_006e44c0();
 };
 
 i32 PC_DEVICE_BACKEND::GetMultisampleQuality() {
   return multisample_quality[multisample_index];
 }
 
-struct Unk_006e4460_s {
+struct Unk_006e4430_s {
   u8 unk_00[0x6ec];
   i32 value[1]; // 0x6ec
   i32 Get(u16 index);
 };
 
-i32 Unk_006e4460_s::Get(u16 index) { return value[index]; }
+i32 Unk_006e4430_s::Get(u16 index) { return value[index]; }
 
-struct Unk_006e4470_s {
+struct Unk_006e4440_s {
   u8 unk_00[0x728];
   i32 value; // 0x728
   i32 Get();
 };
 
-i32 Unk_006e4470_s::Get() { return value; }
+i32 Unk_006e4440_s::Get() { return value; }
 
-struct Unk_006e4480_s {
+struct Unk_006e4450_s {
   u8 unk_00[0x4c];
   u32 flags; // 0x4c
   i32 Get();
 };
 
-i32 Unk_006e4480_s::Get() {
+i32 Unk_006e4450_s::Get() {
   if ((flags & 2) || (flags & 0x100)) {
     return 0;
   }
   return 1;
 }
 
-struct Unk_006e44a0_s {
+struct Unk_006e4470_s {
   u8 unk_00[0x744];
   i32 value; // 0x744
   i32 Get();
 };
 
-i32 Unk_006e44a0_s::Get() { return value; }
+i32 Unk_006e4470_s::Get() { return value; }
 
-struct Unk_006e44b0_s {
+struct Unk_006e4480_s {
   u8 unk_00[0x748];
   i32 value; // 0x748
   i32 Get();
 };
 
-i32 Unk_006e44b0_s::Get() { return value; }
+i32 Unk_006e4480_s::Get() { return value; }
 
-struct Unk_006e44c0_s {
+struct Unk_006e4490_s {
   u8 unk_00[0x74c];
   i32 value; // 0x74c
   i32 Get();
 };
 
-i32 Unk_006e44c0_s::Get() { return value; }
+i32 Unk_006e4490_s::Get() { return value; }
 
-struct Unk_006e44d0_s {
+struct Unk_006e44a0_s {
   u8 unk_00[0x750];
   u8 value; // 0x750
   u8 Get();
 };
 
-u8 Unk_006e44d0_s::Get() { return value; }
+u8 Unk_006e44a0_s::Get() { return value; }
 
-struct Unk_006e44e0_s {
+struct Unk_006e44b0_s {
   u8 unk_00[0x751];
   u8 value; // 0x751
   u8 Get();
 };
 
-u8 Unk_006e44e0_s::Get() { return value; }
+u8 Unk_006e44b0_s::Get() { return value; }
 
-void PC_DEVICE_BACKEND::Unk_006e44f0() { PCDeviceSetVertexDeclaration(decl); }
+void PC_DEVICE_BACKEND::Unk_006e44c0() { PCDeviceSetVertexDeclaration(decl); }
 
-struct Unk_006e4500_s {
-  char *name;
+struct Unk_006e44d0_s {
+  i32 name;
   i32 value;
 };
 
-extern char g_unk012449d0[24309152];
-
-static void FUN_006e4500(Unk_006e4500_s *tuple) {
+static void FUN_006e44d0(Unk_006e44d0_s *tuple) {
   tuple->value = 0;
-  tuple->name = g_unk012449d0;
+  tuple->name = 0x012449d0;
 }
 
-struct Unk_006e4510_s {
+struct Unk_006e44e0_s {
   i32 a;
   i32 b;
 };
 
-static i32 Unk_006e4510(Unk_006e4510_s *lhs, Unk_006e4510_s *rhs) {
+static i32 Unk_006e44e0(Unk_006e44e0_s *lhs, Unk_006e44e0_s *rhs) {
   if (lhs->a == rhs->a && lhs->b == rhs->b) {
     return 1;
   }
@@ -333,7 +331,7 @@ static i32 PCGraphicsFormatToD3d(i32 format) {
   }
 }
 
-static i32 Unk_006e4630(i32 format) {
+static i32 Unk_006e4600(i32 format) {
   if (format == g_d3dCoreGrab.f744) {
     return 13;
   }
@@ -347,7 +345,7 @@ static i32 Unk_006e4630(i32 format) {
   case 0x4b:
     return 4;
   default:
-    Unk_006e40d0();
+    Unk_006e40a0();
     return 0;
   }
 }
@@ -384,43 +382,43 @@ struct UnkGraphicsRenderTexture {
   u32 sampler_extra; // 0x24
 };
 
-extern i32 g_unk029dcc24;
+extern i32 g_unk029dbc24;
 
-i32 Unk_006e4740(void) { return g_unk029dcc24; }
+i32 Unk_006e4710(void) { return g_unk029dbc24; }
 
 struct PCEffectTexView;
 
-i32 Unk_006e4750(void) {
+i32 Unk_006e4720(void) {
   return (i32)((PCEffectTexView *)g_d3dCoreGrab.textures[0]);
 }
 
-struct Unk6f3d80Tex;
+struct Unk6f3d50Tex;
 
-i32 Unk_006e4760(void) {
-  return (i32)((Unk6f3d80Tex *)g_d3dCoreGrab.textures[1]);
+i32 Unk_006e4730(void) {
+  return (i32)((Unk6f3d50Tex *)g_d3dCoreGrab.textures[1]);
 }
 
 struct UnkRenderTexFilter;
 
-i32 Unk_006e4770(void) {
+i32 Unk_006e4740(void) {
   return (i32)((UnkRenderTexFilter *)g_d3dCoreGrab.textures[2]);
 }
 
 struct UnkRenderTexFilter;
-struct Unk6f3d80Tex;
+struct Unk6f3d50Tex;
 
-void *Unk_006e4780(void) {
-  if (((Unk6f3d80Tex *)g_d3dCoreGrab.surfaces[2])) {
-    return ((Unk6f3d80Tex *)g_d3dCoreGrab.surfaces[2]);
+void *Unk_006e4750(void) {
+  if (((Unk6f3d50Tex *)g_d3dCoreGrab.surfaces[2])) {
+    return ((Unk6f3d50Tex *)g_d3dCoreGrab.surfaces[2]);
   }
   return ((UnkRenderTexFilter *)g_d3dCoreGrab.textures[3]);
 }
 
-void Unk_006e4790(i32 unused0, i32 unused1) {}
+void Unk_006e4760(i32 unused0, i32 unused1) {}
 
-i32 Unk_006e47a0(void) { return 0; }
+i32 Unk_006e4770(void) { return 0; }
 
-struct Unk6e47f0Tex {
+struct Unk6e47c0Tex {
   IUnknown *a;
   u16 w;
   u16 h;
@@ -432,16 +430,16 @@ struct Unk6e47f0Tex {
   char pad30[0x38 - 0x30];
 };
 struct nueffecttex_s;
-extern nueffecttex_s g_unk00b10ad8[32];
-extern i32 g_unk029dcbb8;
+extern nueffecttex_s g_unk00b0fad8[32];
+extern i32 g_unk029dbbb8;
+
+i32 Unk_006e4780(void) { return 0; }
+
+i32 Unk_006e4790(void) { return 0; }
+
+i32 Unk_006e47a0(void) { return 0; }
 
 i32 Unk_006e47b0(void) { return 0; }
-
-i32 Unk_006e47c0(void) { return 0; }
-
-i32 Unk_006e47d0(void) { return 0; }
-
-i32 Unk_006e47e0(void) { return 0; }
 
 struct GRAPHICS_RENDER_TEXTURE;
 i32 PCGraphicsEffectTextureWidth(GRAPHICS_RENDER_TEXTURE *texture);
@@ -481,12 +479,12 @@ void nueffecttex_s::SetWrap(i32 first, i32 second) {
 extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
                                               i32 format, i32 usage);
 
-nueffecttex_s *Unk_006f6d10(i32 width, i32 height, i32 levels, i32 format,
+nueffecttex_s *Unk_006f6ce0(i32 width, i32 height, i32 levels, i32 format,
                             i32 usage) {
   return NuEffectTexCreate2D(width, height, levels, format, usage);
 }
 
-struct Unk6e4dd0Tex {
+struct Unk6e4da0Tex {
   IUnknown *a;
   u16 w;
   u16 h;
@@ -506,33 +504,33 @@ struct Unk6e4dd0Tex {
   i32 f34;
 };
 
-extern void FUN_006e4dd0(Unk6e4dd0Tex *t);
+extern void FUN_006e4da0(Unk6e4da0Tex *t);
 
-void FUN_006f3720(void) {
-  memset(g_unk00b10ad8, 0, 0x700);
+void FUN_006f36f0(void) {
+  memset(g_unk00b0fad8, 0, 0x700);
   for (int i = 0; i != 32; i++) {
-    g_unk0299656c[i] = 0;
-    FUN_006e4dd0((Unk6e4dd0Tex *)&g_unk00b10ad8[i]);
+    g_unk0299556c[i] = 0;
+    FUN_006e4da0((Unk6e4da0Tex *)&g_unk00b0fad8[i]);
   }
 }
 
 void NuEffectTexDestroy(nueffecttex_s *t_);
 
-void FUN_006f3770(void) {
+void FUN_006f3740(void) {
   for (i32 i = 0; i != 32; ++i) {
-    g_unk0299656c[i] = 0;
-    NuEffectTexDestroy((nueffecttex_s *)&g_unk00b10ad8[i]);
+    g_unk0299556c[i] = 0;
+    NuEffectTexDestroy((nueffecttex_s *)&g_unk00b0fad8[i]);
   }
 }
 
-nueffecttex_s *Unk_006e4da0(void);
+nueffecttex_s *Unk_006e4d70(void);
 
-extern void FUN_006e4eb0(Unk6e4dd0Tex *t, i32 w, i32 h, i32 levels, i32 a,
+extern void FUN_006e4e80(Unk6e4da0Tex *t, i32 w, i32 h, i32 levels, i32 a,
                          i32 b, i32 c);
 
 extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
                                               i32 format, i32 usage) {
-  nueffecttex_s *tex = Unk_006e4da0();
+  nueffecttex_s *tex = Unk_006e4d70();
   format &= ~0x30;
   switch (format) {
   case 0:
@@ -540,14 +538,14 @@ extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
   case 1:
     break;
   default:
-    Unk_006e40d0();
+    Unk_006e40a0();
     return 0;
   }
-  FUN_006e4eb0((Unk6e4dd0Tex *)tex, width, height, levels, format, 0, usage);
+  FUN_006e4e80((Unk6e4da0Tex *)tex, width, height, levels, format, 0, usage);
   return tex;
 }
 
-struct Unk6e5060Out {
+struct Unk6e5030Out {
   IDirect3DTexture9 *tex;
   u16 w;
   u16 h;
@@ -567,16 +565,16 @@ struct Unk6e5060Out {
   i32 f34;
 };
 
-void FUN_006e5060(Unk6e5060Out *out, i32 tex_id);
+void FUN_006e5030(Unk6e5030Out *out, i32 tex_id);
 
-nueffecttex_s *FUN_006f3830(i32 tex_id) {
-  nueffecttex_s *tex = Unk_006e4da0();
-  FUN_006e5060((Unk6e5060Out *)tex, tex_id);
+nueffecttex_s *FUN_006f3800(i32 tex_id) {
+  nueffecttex_s *tex = Unk_006e4d70();
+  FUN_006e5030((Unk6e5030Out *)tex, tex_id);
   return tex;
 }
 
-// What FUN_006fa630 reads of an effect texture.
-struct Unk006fa630Src {
+// What FUN_006fa600 reads of an effect texture.
+struct Unk006fa600Src {
   i32 f0;
   u16 f4;
   u16 f6;
@@ -592,7 +590,7 @@ struct EffectNativeTex {
   i32 f74;
   i32 f78;
   i32 f7c;                // 0x7c: source->f0
-  Unk006fa630Src *source; // 0x80
+  Unk006fa600Src *source; // 0x80
   i32 id;                 // 0x84
   char pad88[0x90 - 0x88];
 };
@@ -627,11 +625,11 @@ struct POST_PIXEL_SHADER_CACHE_ENTRY {
 std::vector<POST_VERTEX_SHADER_CACHE_ENTRY> PostVertexShaderCache;
 std::vector<POST_PIXEL_SHADER_CACHE_ENTRY> PostPixelShaderCache;
 
-NuStaticPool<EffectNativeTex, 16> g_Unk029dd080;
+NuStaticPool<EffectNativeTex, 16> g_Unk029dc080;
 
-void *FUN_006f3890(i32 tex_id) {
+void *FUN_006f3860(i32 tex_id) {
   EffectNativeTex *texture = (EffectNativeTex *)NuTextureGetDimensions(tex_id);
-  if (!g_Unk029dd080.Contains(texture)) {
+  if (!g_Unk029dc080.Contains(texture)) {
     return NULL;
   }
   return texture->source;
@@ -639,12 +637,12 @@ void *FUN_006f3890(i32 tex_id) {
 
 i32 NuTexRegisterDimensions(nunativetex_s *tex);
 
-i32 FUN_006fa630(Unk006fa630Src *src) {
-  EffectNativeTex *item = new (g_Unk029dd080) EffectNativeTex;
+i32 FUN_006fa600(Unk006fa600Src *src) {
+  EffectNativeTex *item = new (g_Unk029dc080) EffectNativeTex;
   item->source = src;
   item->id = NuTexRegisterDimensions((nunativetex_s *)item);
   if (item->id == 0) {
-    g_Unk029dd080.Free(item);
+    g_Unk029dc080.Free(item);
     return 0;
   }
   item->width = src->f4;
@@ -657,69 +655,69 @@ i32 FUN_006fa630(Unk006fa630Src *src) {
   return item->id;
 }
 
-struct Unk6f3990Tex {
+struct Unk6f3960Tex {
   char pad0[0x20];
   u32 flags;
 };
 
-nueffecttex_s *Unk006f38d0(u32 div, i32 levels) {
-  i32 usage = Unk_006e4630(g_d3dCoreGrab.parameters.back_buffer_format);
+nueffecttex_s *Unk006f38a0(u32 div, i32 levels) {
+  i32 usage = Unk_006e4600(g_d3dCoreGrab.parameters.back_buffer_format);
   u32 h = g_d3dCoreGrab.parameters.back_buffer_height / div;
   u32 w = g_d3dCoreGrab.parameters.back_buffer_width / div;
-  nueffecttex_s *tex = Unk_006e4da0();
-  FUN_006e4eb0((Unk6e4dd0Tex *)tex, w, h, levels, 1, 0, usage);
-  Unk6f3990Tex *t = (Unk6f3990Tex *)tex;
+  nueffecttex_s *tex = Unk_006e4d70();
+  FUN_006e4e80((Unk6e4da0Tex *)tex, w, h, levels, 1, 0, usage);
+  Unk6f3960Tex *t = (Unk6f3960Tex *)tex;
   t->flags = (t->flags & 0xffffdbff) | 0x1b00;
   return tex;
 }
 
-nueffecttex_s *Unk006f3990(u32 div, i32 levels, i32 usage) {
+nueffecttex_s *Unk006f3960(u32 div, i32 levels, i32 usage) {
   u32 h = g_d3dCoreGrab.parameters.back_buffer_height / div;
   u32 w = g_d3dCoreGrab.parameters.back_buffer_width / div;
-  nueffecttex_s *tex = Unk_006e4da0();
-  FUN_006e4eb0((Unk6e4dd0Tex *)tex, w, h, levels, 1, 0, usage);
-  Unk6f3990Tex *t = (Unk6f3990Tex *)tex;
+  nueffecttex_s *tex = Unk_006e4d70();
+  FUN_006e4e80((Unk6e4da0Tex *)tex, w, h, levels, 1, 0, usage);
+  Unk6f3960Tex *t = (Unk6f3960Tex *)tex;
   t->flags = (t->flags & 0xffffdbff) | 0x1b00;
   return tex;
 }
 
-nueffecttex_s *Unk006f3a10(i32 w, i32 h, i32 levels) {
-  i32 usage = Unk_006e4630(g_d3dCoreGrab.parameters.back_buffer_format);
-  nueffecttex_s *tex = Unk_006e4da0();
-  FUN_006e4eb0((Unk6e4dd0Tex *)tex, w, h, levels, 1, 0, usage);
-  Unk6f3990Tex *t = (Unk6f3990Tex *)tex;
+nueffecttex_s *Unk006f39e0(i32 w, i32 h, i32 levels) {
+  i32 usage = Unk_006e4600(g_d3dCoreGrab.parameters.back_buffer_format);
+  nueffecttex_s *tex = Unk_006e4d70();
+  FUN_006e4e80((Unk6e4da0Tex *)tex, w, h, levels, 1, 0, usage);
+  Unk6f3960Tex *t = (Unk6f3960Tex *)tex;
   t->flags = (t->flags & 0xffffdbff) | 0x1b00;
   return tex;
 }
 
 void NuEffectTexDestroy(nueffecttex_s *t_) {
-  Unk6e47f0Tex *t = (Unk6e47f0Tex *)t_;
+  Unk6e47c0Tex *t = (Unk6e47c0Tex *)t_;
   if (t == 0) {
     return;
   }
   i32 i;
   for (i = 0; i != 32; i++) {
-    if (&((Unk6e47f0Tex *)g_unk00b10ad8)[i] == t) {
+    if (&((Unk6e47c0Tex *)g_unk00b0fad8)[i] == t) {
       goto found;
     }
   }
   return;
 found:
   if (t->f2c == -1) {
-    if (((Unk6e47f0Tex *)g_unk00b10ad8)[i].a != 0) {
-      ((Unk6e47f0Tex *)g_unk00b10ad8)[i].a->Release();
-      ((Unk6e47f0Tex *)g_unk00b10ad8)[i].a = 0;
+    if (((Unk6e47c0Tex *)g_unk00b0fad8)[i].a != 0) {
+      ((Unk6e47c0Tex *)g_unk00b0fad8)[i].a->Release();
+      ((Unk6e47c0Tex *)g_unk00b0fad8)[i].a = 0;
     }
-    if (((Unk6e47f0Tex *)g_unk00b10ad8)[i].b != 0) {
-      ((Unk6e47f0Tex *)g_unk00b10ad8)[i].b->Release();
-      ((Unk6e47f0Tex *)g_unk00b10ad8)[i].b = 0;
+    if (((Unk6e47c0Tex *)g_unk00b0fad8)[i].b != 0) {
+      ((Unk6e47c0Tex *)g_unk00b0fad8)[i].b->Release();
+      ((Unk6e47c0Tex *)g_unk00b0fad8)[i].b = 0;
     }
   }
   f32 m = t->fmt != 1 ? 1.5f : 1.0f;
   i32 sz = -(t->w * t->h) * 4;
-  g_unk029dcbb8 += (u32)(sz * m);
-  memset(&((Unk6e47f0Tex *)g_unk00b10ad8)[i], 0, 0x38);
-  g_unk0299656c[i] = 0;
+  g_unk029dbbb8 += (u32)(sz * m);
+  memset(&((Unk6e47c0Tex *)g_unk00b0fad8)[i], 0, 0x38);
+  g_unk0299556c[i] = 0;
 }
 
 // from saga-pc nu3d_pc_includes.cpp
@@ -752,19 +750,19 @@ i32 NuEffectTexGetLevels(nueffecttex_s *texture_) {
   return texture->mip_count;
 }
 
-typedef struct Unk_006e4960_s {
+typedef struct Unk_006e4930_s {
   u8 unk_00[0x10];
   i32 value; // 0x10
-} Unk_006e4960_t;
+} Unk_006e4930_t;
 
-i32 Unk_006e4960(Unk_006e4960_t *p) { return p->value; }
+i32 Unk_006e4930(Unk_006e4930_t *p) { return p->value; }
 
-typedef struct Unk_006e4970_s {
+typedef struct Unk_006e4940_s {
   u8 unk_00[0x14];
   i32 value; // 0x14
-} Unk_006e4970_t;
+} Unk_006e4940_t;
 
-i32 Unk_006e4970(Unk_006e4970_t *p) { return p->value; }
+i32 Unk_006e4940(Unk_006e4940_t *p) { return p->value; }
 
 void PCGraphicsEffectTextureSetLowNibbles(nueffecttex_s *tex, u32 low,
                                           u32 high) {
@@ -821,24 +819,23 @@ void PCGraphicsTextureSetAddressModes(UnkRenderTexWrap *texture, i32 u, i32 v,
   texture->address_w = PCGraphicsAddressMode(w);
 }
 
-nueffecttex_s *Unk_006e4da0(void) {
+nueffecttex_s *Unk_006e4d70(void) {
   for (i32 i = 0; i != 32; ++i) {
-    if (!g_unk0299656c[i]) {
-      g_unk0299656c[i] = 1;
-      return &g_unk00b10ad8[i];
+    if (!g_unk0299556c[i]) {
+      g_unk0299556c[i] = 1;
+      return &g_unk00b0fad8[i];
     }
   }
-  Unk_006e40d0();
+  Unk_006e40a0();
   return 0;
 }
 
-extern char g_unk012449d0[];
-extern i32 g_unk029dcbb8;
+extern i32 g_unk029dbbb8;
 
-void FUN_006e4dd0(Unk6e4dd0Tex *t) {
+void FUN_006e4da0(Unk6e4da0Tex *t) {
   f32 m = t->fmt != 1 ? 1.5f : 1.0f;
   i32 sz = -(t->w * t->h) * 4;
-  g_unk029dcbb8 += (u32)(sz * m);
+  g_unk029dbbb8 += (u32)(sz * m);
   if (t->f2c == -1 && t->a != 0) {
     t->a->Release();
     t->a = 0;
@@ -856,7 +853,7 @@ void FUN_006e4dd0(Unk6e4dd0Tex *t) {
   t->f2c = -1;
   t->f30 = 0;
   t->f34 = 0;
-  FUN_006e4500((Unk_006e4500_s *)&t->f20);
+  FUN_006e44d0((Unk_006e44d0_s *)&t->f20);
   IUnknown **surface = &t->b;
   if (*surface != 0) {
     (*surface)->Release();
@@ -864,17 +861,17 @@ void FUN_006e4dd0(Unk6e4dd0Tex *t) {
   }
 }
 
-struct Unk6e5060Src {
+struct Unk6e5030Src {
   char pad0[0x7c];
   IDirect3DTexture9 *d3dtex;
 };
-struct NuTexUnk006e6880Tex;
+struct NuTexUnk006e6850Tex;
 
 extern CD3DCoreGrab g_d3dCoreGrab;
 
-void Unk_006e4ea0(void) {}
+void Unk_006e4e70(void) {}
 
-void FUN_006e4eb0(Unk6e4dd0Tex *t, i32 w, i32 h, i32 levels, i32 usage,
+void FUN_006e4e80(Unk6e4da0Tex *t, i32 w, i32 h, i32 levels, i32 usage,
                   i32 pool, i32 format) {
   u32 d3d_usage;
   i32 memory_delta;
@@ -892,7 +889,7 @@ void FUN_006e4eb0(Unk6e4dd0Tex *t, i32 w, i32 h, i32 levels, i32 usage,
   t->b = NULL;
   t->f30 = 0;
   t->f34 = 0;
-  FUN_006e4500((Unk_006e4500_s *)&t->f20);
+  FUN_006e44d0((Unk_006e44d0_s *)&t->f20);
   if (PCGraphicsFormatToD3d(format) == D3DFMT_D24S8) {
     t->f1c = 0;
     t->fmt = 1;
@@ -901,7 +898,7 @@ void FUN_006e4eb0(Unk6e4dd0Tex *t, i32 w, i32 h, i32 levels, i32 usage,
         (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).GetMultisampleType(),
         (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).GetMultisampleQuality(), TRUE,
         (void **)&t->b, NULL);
-    g_unk029dcbb8 += (i32)((u32)t->w * t->h * 4u);
+    g_unk029dbbb8 += (i32)((u32)t->w * t->h * 4u);
     return;
   }
   d3d_usage = PCGraphicsUsageToD3d(format, t->f18);
@@ -910,16 +907,16 @@ void FUN_006e4eb0(Unk6e4dd0Tex *t, i32 w, i32 h, i32 levels, i32 usage,
   t->fmt = (u16)((IDirect3DTexture9 *)t->a)->GetLevelCount();
   multiplier = t->fmt != 1 ? 1.5f : 1.0f;
   memory_delta = (i32)((u32)t->w * t->h * 4u);
-  g_unk029dcbb8 += (u32)(memory_delta * multiplier);
+  g_unk029dbbb8 += (u32)(memory_delta * multiplier);
 }
 
-void Unk_006e5040(void) {}
+void Unk_006e5010(void) {}
 
-void Unk_006e5050(void) {}
+void Unk_006e5020(void) {}
 
-void FUN_006e5060(Unk6e5060Out *out, i32 tex_id) {
+void FUN_006e5030(Unk6e5030Out *out, i32 tex_id) {
   IDirect3DTexture9 *tex =
-      ((Unk6e5060Src *)((NuTexUnk006e6880Tex * (*)(i32))
+      ((Unk6e5030Src *)((NuTexUnk006e6850Tex * (*)(i32))
                             NuTextureGetDimensions)(tex_id))
           ->d3dtex;
   out->tex = tex;
@@ -935,21 +932,21 @@ void FUN_006e5060(Unk6e5060Out *out, i32 tex_id) {
   out->fa = (u16)out->tex->GetLevelCount();
   out->fc = out->fa;
   out->f10 = 1;
-  out->f14 = Unk_006e4630(desc.Format);
+  out->f14 = Unk_006e4600(desc.Format);
   out->f2c = tex_id;
   out->f30 = 0;
   out->f34 = 0;
   out->f18 = desc.Usage & 1;
   out->f1c = desc.Pool;
-  FUN_006e4500((Unk_006e4500_s *)&out->f20);
+  FUN_006e44d0((Unk_006e44d0_s *)&out->f20);
 }
 
-typedef struct Unk_006e5150_s {
+typedef struct Unk_006e5120_s {
   u8 unk_00[0x2c];
   i32 value; // 0x2c
-} Unk_006e5150_t;
+} Unk_006e5120_t;
 
-i32 Unk_006e5150(Unk_006e5150_t *p) { return p->value; }
+i32 Unk_006e5120(Unk_006e5120_t *p) { return p->value; }
 
 u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture) {
   return &texture->flags;
@@ -959,47 +956,47 @@ struct PCEffectTexView {
   void *resource;
 };
 
-struct Unk6e5270View {
+struct Unk6e5240View {
   char pad0[0x30];
   i32 value;
 };
 
-typedef struct Unk_006e5170_s {
+typedef struct Unk_006e5140_s {
   u8 unk_00[0x30];
   i32 value; // 0x30
-} Unk_006e5170_t;
+} Unk_006e5140_t;
 
-i32 Unk_006e5170(Unk_006e5170_t *p) { return p->value; }
+i32 Unk_006e5140(Unk_006e5140_t *p) { return p->value; }
 
-typedef struct Unk_006e5180_s {
+typedef struct Unk_006e5150_s {
   u8 unk_00[0x34];
   i32 value; // 0x34
-} Unk_006e5180_t;
+} Unk_006e5150_t;
 
-i32 Unk_006e5180(Unk_006e5180_t *p) { return p->value; }
+i32 Unk_006e5150(Unk_006e5150_t *p) { return p->value; }
 
-extern void PCGraphicsResizeEffectTexture(Unk6e4dd0Tex *texture, i32 width,
+extern void PCGraphicsResizeEffectTexture(Unk6e4da0Tex *texture, i32 width,
                                           i32 height, i32 levels);
 
-void PCGraphicsResizeEffectTextureToScreen(Unk6e4dd0Tex *texture, u32 divisor,
+void PCGraphicsResizeEffectTextureToScreen(Unk6e4da0Tex *texture, u32 divisor,
                                            i32 levels) {
   PCGraphicsResizeEffectTexture(
       texture, g_d3dCoreGrab.parameters.back_buffer_width / divisor,
       g_d3dCoreGrab.parameters.back_buffer_height / divisor, levels);
 }
 
-void Unk_006f3b00(Unk6e4dd0Tex *texture, i32 width, i32 height, i32 levels) {
+void Unk_006f3ad0(Unk6e4da0Tex *texture, i32 width, i32 height, i32 levels) {
   PCGraphicsResizeEffectTexture(texture, width, height, levels);
 }
 
-void PCGraphicsResizeEffectTexture(Unk6e4dd0Tex *texture, i32 width, i32 height,
+void PCGraphicsResizeEffectTexture(Unk6e4da0Tex *texture, i32 width, i32 height,
                                    i32 levels) {
   if (texture == NULL) {
     return;
   }
   f32 m = texture->fmt != 1 ? 1.5f : 1.0f;
   i32 sz = (i32)((0u - (u32)texture->w * texture->h) * 4u);
-  g_unk029dcbb8 += (u32)(sz * m);
+  g_unk029dbbb8 += (u32)(sz * m);
   if (texture->f2c == -1 && texture->a != NULL) {
     texture->a->Release();
     texture->a = NULL;
@@ -1008,19 +1005,19 @@ void PCGraphicsResizeEffectTexture(Unk6e4dd0Tex *texture, i32 width, i32 height,
     texture->b->Release();
     texture->b = NULL;
   }
-  FUN_006e4eb0(texture, width > 0 ? width : texture->w,
+  FUN_006e4e80(texture, width > 0 ? width : texture->w,
                height > 0 ? height : texture->h,
                levels > 0 ? levels : texture->fc, texture->f18, texture->f1c,
                texture->f14);
 }
 
-void SetUnk6e5270Value(Unk6e5270View *p) {
+void SetUnk6e5240Value(Unk6e5240View *p) {
   if (p != NULL) {
     p->value = nuapi.frame_count;
   }
 }
 
-void SetUnk6e5290Value(Unk6e5270View *p) {
+void SetUnk6e5260Value(Unk6e5240View *p) {
   if (p != NULL) {
     *(i32 *)((char *)p + 0x34) = nuapi.frame_count;
   }
@@ -1049,9 +1046,9 @@ void PCGraphicsEffectSetTexture(PCEffectTexView *texture, PCTexEffect *effect,
   effect->vt->SetTexture(effect, parameter, texture->resource);
 }
 
-extern i32 dat_00b10a18[4][12];
+extern i32 dat_00b0fa18[4][12];
 
-struct Unk6e5300Entry {
+struct Unk6e52d0Entry {
   IUnknown *a;
   u16 w;
   u16 h;
@@ -1063,82 +1060,90 @@ struct Unk6e5300Entry {
   char pad30[0x38 - 0x30];
 };
 
-extern i32 g_unk029dcbb8;
+extern i32 g_unk029dbbb8;
 
-void FUN_006e5300(void) {
+void FUN_006e52d0(void) {
   for (i32 i = 0; i != 32; i++) {
-    if (g_unk0299656c[i] != 0 &&
-        ((Unk6e5300Entry *)g_unk00b10ad8)[i].f2c == -1) {
-      if (((Unk6e5300Entry *)g_unk00b10ad8)[i].a != 0) {
-        ((Unk6e5300Entry *)g_unk00b10ad8)[i].a->Release();
-        ((Unk6e5300Entry *)g_unk00b10ad8)[i].a = 0;
+    if (g_unk0299556c[i] != 0 &&
+        ((Unk6e52d0Entry *)g_unk00b0fad8)[i].f2c == -1) {
+      if (((Unk6e52d0Entry *)g_unk00b0fad8)[i].a != 0) {
+        ((Unk6e52d0Entry *)g_unk00b0fad8)[i].a->Release();
+        ((Unk6e52d0Entry *)g_unk00b0fad8)[i].a = 0;
       }
-      if (((Unk6e5300Entry *)g_unk00b10ad8)[i].b != 0) {
-        ((Unk6e5300Entry *)g_unk00b10ad8)[i].b->Release();
-        ((Unk6e5300Entry *)g_unk00b10ad8)[i].b = 0;
+      if (((Unk6e52d0Entry *)g_unk00b0fad8)[i].b != 0) {
+        ((Unk6e52d0Entry *)g_unk00b0fad8)[i].b->Release();
+        ((Unk6e52d0Entry *)g_unk00b0fad8)[i].b = 0;
       }
-      f32 m = ((Unk6e5300Entry *)g_unk00b10ad8)[i].fmt != 1 ? 1.5f : 1.0f;
-      i32 sz = -(((Unk6e5300Entry *)g_unk00b10ad8)[i].w *
-                 ((Unk6e5300Entry *)g_unk00b10ad8)[i].h) *
+      f32 m = ((Unk6e52d0Entry *)g_unk00b0fad8)[i].fmt != 1 ? 1.5f : 1.0f;
+      i32 sz = -(((Unk6e52d0Entry *)g_unk00b0fad8)[i].w *
+                 ((Unk6e52d0Entry *)g_unk00b0fad8)[i].h) *
                4;
-      g_unk029dcbb8 += (u32)(sz * m);
+      g_unk029dbbb8 += (u32)(sz * m);
     }
   }
 }
 
-void FUN_006e53d0(i32 unused) {
+void FUN_006e53a0(i32 unused) {
   for (i32 i = 0; i != 32; i++) {
-    Unk6e4dd0Tex *e = &((Unk6e4dd0Tex *)g_unk00b10ad8)[i];
-    if (g_unk0299656c[i] != 0 && e->f10 - 1 == 0 && e->f2c == -1 && e->a == 0 &&
+    Unk6e4da0Tex *e = &((Unk6e4da0Tex *)g_unk00b0fad8)[i];
+    if (g_unk0299556c[i] != 0 && e->f10 - 1 == 0 && e->f2c == -1 && e->a == 0 &&
         e->b == 0) {
-      FUN_006e4eb0(e, e->w, e->h, e->fmt, e->f18, e->f1c, e->f14);
+      FUN_006e4e80(e, e->w, e->h, e->fmt, e->f18, e->f1c, e->f14);
     }
   }
 }
+
+static __declspec(noinline) void FUN_006e5410(i32 *value) { value[1]--; }
+
+static __declspec(noinline) i32 FUN_006e5420(i32 *value) { return *value; }
+
+static __declspec(noinline) i32 FUN_006e5430(i32 *value) { return *value; }
 
 static __declspec(noinline) void FUN_006e5440(i32 *value) { value[1]--; }
 
-static __declspec(noinline) i32 FUN_006e5450(i32 *value) { return *value; }
+struct Unk006f63e0Obj;
+void FUN_00696470(char *, Unk006f63e0Obj *);
+
+static void FUN_006e5450(char *p, Unk006f63e0Obj *o) { FUN_00696470(p, o); }
 
 static __declspec(noinline) i32 FUN_006e5460(i32 *value) { return *value; }
 
 static __declspec(noinline) void FUN_006e5470(i32 *value) { value[1]--; }
 
-struct Unk006f6410Obj;
-void FUN_006964a0(char *, Unk006f6410Obj *);
-
-static void FUN_006e5480(char *p, Unk006f6410Obj *o) { FUN_006964a0(p, o); }
-
-static __declspec(noinline) i32 FUN_006e5490(i32 *value) { return *value; }
-
-static __declspec(noinline) void FUN_006e54a0(i32 *value) { value[1]--; }
-
 extern i32 PCDeviceHardwareVertexProcessingPC;
 
-i32 Unk_006e54b0(void) { return PCDeviceHardwareVertexProcessingPC; }
+i32 Unk_006e5480(void) { return PCDeviceHardwareVertexProcessingPC; }
 
-static void FUN_006e54c0(i32 value) { FUN_00692d10(0x11, (void *)value); }
+static void FUN_006e5490(i32 value) { FUN_00692ce0(0x11, (void *)value); }
 
-void FUN_00692d70(i32 a, i32 b, i32 c, i32 d);
+void FUN_00692d40(i32 a, i32 b, i32 c, i32 d);
 
-static void FUN_006e54d0(i32 value) { FUN_00692d70(0x11, 0, 1, value); }
+static void FUN_006e54a0(i32 value) { FUN_00692d40(0x11, 0, 1, value); }
 
-u8 *Unk_006e54e0(void) { return ((u8 *)dat_00b10a18[1]); }
+u8 *Unk_006e54b0(void) { return ((u8 *)dat_00b0fa18[1]); }
 
-char *Unk_006e54f0(void) { return ((char *)dat_00b10a18[0]); }
+char *Unk_006e54c0(void) { return ((char *)dat_00b0fa18[0]); }
 
-u8 *Unk_006e5500(void) { return ((u8 *)dat_00b10a18[3]); }
+u8 *Unk_006e54d0(void) { return ((u8 *)dat_00b0fa18[3]); }
 
-u8 *Unk_006e5510(void) { return ((u8 *)dat_00b10a18[2]); }
+u8 *Unk_006e54e0(void) { return ((u8 *)dat_00b0fa18[2]); }
 
-static void FUN_006e5520(i32 *s) {
+static void FUN_006e54f0(i32 *s) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
-    FUN_006e5440(0);
+    FUN_006e5410(0);
   }
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
-    FUN_006e5450(0);
+    FUN_006e5420(0);
+  }
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    FUN_006e5430(0);
+  }
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    FUN_006e5440(0);
   }
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
@@ -1148,105 +1153,97 @@ static void FUN_006e5520(i32 *s) {
     // Called somewhere in this object and optimised out; where isn't known.
     FUN_006e5470(0);
   }
-  if (0) {
-    // Called somewhere in this object and optimised out; where isn't known.
-    FUN_006e5490(0);
-  }
-  if (0) {
-    // Called somewhere in this object and optimised out; where isn't known.
-    FUN_006e54a0(0);
-  }
-  dat_00b10a18[1][0] = s[0];
-  dat_00b10a18[1][1] = s[1];
-  dat_00b10a18[1][2] = s[2];
-  dat_00b10a18[1][3] = s[3];
-  dat_00b10a18[1][4] = s[4];
-  dat_00b10a18[1][5] = s[5];
-  dat_00b10a18[1][6] = s[6];
-  dat_00b10a18[1][7] = s[7];
-  dat_00b10a18[1][8] = s[8];
-  dat_00b10a18[1][9] = s[9];
-  dat_00b10a18[1][10] = s[10];
-  dat_00b10a18[1][11] = s[11];
+  dat_00b0fa18[1][0] = s[0];
+  dat_00b0fa18[1][1] = s[1];
+  dat_00b0fa18[1][2] = s[2];
+  dat_00b0fa18[1][3] = s[3];
+  dat_00b0fa18[1][4] = s[4];
+  dat_00b0fa18[1][5] = s[5];
+  dat_00b0fa18[1][6] = s[6];
+  dat_00b0fa18[1][7] = s[7];
+  dat_00b0fa18[1][8] = s[8];
+  dat_00b0fa18[1][9] = s[9];
+  dat_00b0fa18[1][10] = s[10];
+  dat_00b0fa18[1][11] = s[11];
 }
 
-static void FUN_006e5590(i32 *s) {
-  dat_00b10a18[0][0] = s[0];
-  dat_00b10a18[0][1] = s[1];
-  dat_00b10a18[0][2] = s[2];
-  dat_00b10a18[0][3] = s[3];
-  dat_00b10a18[0][4] = s[4];
-  dat_00b10a18[0][5] = s[5];
-  dat_00b10a18[0][6] = s[6];
-  dat_00b10a18[0][7] = s[7];
-  dat_00b10a18[0][8] = s[8];
-  dat_00b10a18[0][9] = s[9];
-  dat_00b10a18[0][10] = s[10];
-  dat_00b10a18[0][11] = s[11];
+static void FUN_006e5560(i32 *s) {
+  dat_00b0fa18[0][0] = s[0];
+  dat_00b0fa18[0][1] = s[1];
+  dat_00b0fa18[0][2] = s[2];
+  dat_00b0fa18[0][3] = s[3];
+  dat_00b0fa18[0][4] = s[4];
+  dat_00b0fa18[0][5] = s[5];
+  dat_00b0fa18[0][6] = s[6];
+  dat_00b0fa18[0][7] = s[7];
+  dat_00b0fa18[0][8] = s[8];
+  dat_00b0fa18[0][9] = s[9];
+  dat_00b0fa18[0][10] = s[10];
+  dat_00b0fa18[0][11] = s[11];
 }
 
-static void FUN_006e5600(i32 *s) {
-  dat_00b10a18[3][0] = s[0];
-  dat_00b10a18[3][1] = s[1];
-  dat_00b10a18[3][2] = s[2];
-  dat_00b10a18[3][3] = s[3];
-  dat_00b10a18[3][4] = s[4];
-  dat_00b10a18[3][5] = s[5];
-  dat_00b10a18[3][6] = s[6];
-  dat_00b10a18[3][7] = s[7];
-  dat_00b10a18[3][8] = s[8];
-  dat_00b10a18[3][9] = s[9];
-  dat_00b10a18[3][10] = s[10];
-  dat_00b10a18[3][11] = s[11];
+static void FUN_006e55d0(i32 *s) {
+  dat_00b0fa18[3][0] = s[0];
+  dat_00b0fa18[3][1] = s[1];
+  dat_00b0fa18[3][2] = s[2];
+  dat_00b0fa18[3][3] = s[3];
+  dat_00b0fa18[3][4] = s[4];
+  dat_00b0fa18[3][5] = s[5];
+  dat_00b0fa18[3][6] = s[6];
+  dat_00b0fa18[3][7] = s[7];
+  dat_00b0fa18[3][8] = s[8];
+  dat_00b0fa18[3][9] = s[9];
+  dat_00b0fa18[3][10] = s[10];
+  dat_00b0fa18[3][11] = s[11];
 }
 
-static void FUN_006e5670(i32 *s) {
-  dat_00b10a18[2][0] = s[0];
-  dat_00b10a18[2][1] = s[1];
-  dat_00b10a18[2][2] = s[2];
-  dat_00b10a18[2][3] = s[3];
-  dat_00b10a18[2][4] = s[4];
-  dat_00b10a18[2][5] = s[5];
-  dat_00b10a18[2][6] = s[6];
-  dat_00b10a18[2][7] = s[7];
-  dat_00b10a18[2][8] = s[8];
-  dat_00b10a18[2][9] = s[9];
-  dat_00b10a18[2][10] = s[10];
-  dat_00b10a18[2][11] = s[11];
+static void FUN_006e5640(i32 *s) {
+  dat_00b0fa18[2][0] = s[0];
+  dat_00b0fa18[2][1] = s[1];
+  dat_00b0fa18[2][2] = s[2];
+  dat_00b0fa18[2][3] = s[3];
+  dat_00b0fa18[2][4] = s[4];
+  dat_00b0fa18[2][5] = s[5];
+  dat_00b0fa18[2][6] = s[6];
+  dat_00b0fa18[2][7] = s[7];
+  dat_00b0fa18[2][8] = s[8];
+  dat_00b0fa18[2][9] = s[9];
+  dat_00b0fa18[2][10] = s[10];
+  dat_00b0fa18[2][11] = s[11];
 }
 
 struct NuTexMat16 {
   u32 d[16];
 };
-NuTexMat16 g_unk00b109d0;
-extern NUMTX g_unk029965b0;
-NuTexMat16 g_unk00b08080;
+NuTexMat16 g_unk00b0f9d0;
+extern NUMTX g_unk029955b0;
+NuTexMat16 g_unk00b07080;
 extern "C" extern NUVEC4 PcGeometryDistanceOrigin;
 
-NuTexMat16 *Unk_006e56e0(void) { return &g_unk00b109d0; }
+NuTexMat16 *Unk_006e56b0(void) { return &g_unk00b0f9d0; }
 
-NuTexMat16 *Unk_006e56f0(void) { return (NuTexMat16 *)&g_unk029965b0; }
+NuTexMat16 *Unk_006e56c0(void) { return (NuTexMat16 *)&g_unk029955b0; }
 
-NuTexMat16 *Unk_006e5700(void) { return &g_unk00b08080; }
+NuTexMat16 *Unk_006e56d0(void) { return &g_unk00b07080; }
 
-u32 *Unk_006e5710(void) { return (u32 *)&PcGeometryDistanceOrigin; }
+u32 *Unk_006e56e0(void) { return (u32 *)&PcGeometryDistanceOrigin; }
 
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
-extern i32 g_unk009a1a7c;
+extern i32 g_unk009a0a7c;
 
 extern NUVEC4 g_rndr_b109c0;
 
 static void PcDisplaySetTint(const NUVEC4 *tint) {
   *(NUVEC4 *)((u8 *)&g_rndr_b109c0) = *tint;
-  FUN_00692d10(0x37, (NUVEC4 *)tint);
+  FUN_00692ce0(0x37, (NUVEC4 *)tint);
 }
 
-u8 *Unk_006e5750(void) { return ((u8 *)&g_rndr_b109c0); }
+u8 *Unk_006e5720(void) { return ((u8 *)&g_rndr_b109c0); }
 
-struct Unk006effa0Dev;
-extern Unk006effa0Dev *g_rndr_29dcbf4;
+struct Unk006eff70Dev;
+extern Unk006eff70Dev *g_rndr_29dcbf4;
 
-static void FUN_006e5760(i32 mode) {
+static void FUN_006e5730(i32 mode) {
   switch (mode) {
   case 0:
     PCDeviceSetRenderState(D3DRS_CULLMODE, 1);
@@ -1281,7 +1278,7 @@ static void FUN_006e5760(i32 mode) {
   }
 }
 
-static void FUN_006e5860(u32 mode) {
+static void FUN_006e5830(u32 mode) {
   switch (mode) {
   case 0:
     PCDeviceSetRenderState(D3DRS_STENCILENABLE, 0);
@@ -1381,10 +1378,10 @@ static void PcDisplaySetHandlerMaterial(i32 material) {
   (*(i32 *)&g_rndr_29dcbf4) = material;
 }
 
-i32 Unk_006e5b10(void) { return (*(i32 *)&g_rndr_29dcbf4); }
+i32 Unk_006e5ae0(void) { return (*(i32 *)&g_rndr_29dcbf4); }
 
 static void SetDepthMode(i32 mode) {
-  g_unk009a1a7c = mode;
+  g_unk009a0a7c = mode;
   switch (mode) {
   case 0:
     PCDeviceSetRenderState(7, 1);
@@ -1409,8 +1406,8 @@ static void SetDepthMode(i32 mode) {
 
 extern u8 PCDeviceStateCacheEnabled;
 
-static void FUN_006e5bb0(i32 mode, u32 arg) {
-  if (PCDeviceStateCacheEnabled != 0 && g_unk009d6978.state_key == mode &&
+static void FUN_006e5b80(i32 mode, u32 arg) {
+  if (PCDeviceStateCacheEnabled != 0 && g_unk009d5978.state_key == mode &&
       mode != 10) {
     return;
   }
@@ -1445,14 +1442,14 @@ static void FUN_006e5bb0(i32 mode, u32 arg) {
     PCDeviceSetRenderState(0x19, 7);
     break;
   }
-  g_unk009d6978.state_key = mode;
+  g_unk009d5978.state_key = mode;
 }
 
-void Unk_006e5cd0(void) {}
+void Unk_006e5ca0(void) {}
 
-void Unk_006e5ce0(void) {}
+void Unk_006e5cb0(void) {}
 
-static void FUN_006e5cf0(Unk6e5cf0 *t, i32 zero) {
+static void FUN_006e5cc0(Unk6e5cc0 *t, i32 zero) {
   if (t->enabled != 0) {
     i32 packed = (i32)t->color;
     NUVEC4 colour;
@@ -1466,53 +1463,59 @@ static void FUN_006e5cf0(Unk6e5cf0 *t, i32 zero) {
     params.z = t->f14;
     params.w = t->f10;
     NUVEC4 black = {0.0f, 0.0f, 0.0f, 1.0f};
-    FUN_00692d10(0x43, (zero != 0 ? &black.x : &colour.x));
-    FUN_00692d10(0x44, &params.x);
+    FUN_00692ce0(0x43, (zero != 0 ? &black.x : &colour.x));
+    FUN_00692ce0(0x44, &params.x);
   } else {
     NUVEC4 params = {0.0f, 0.0f, 0.0f, 0.0f};
-    FUN_00692d10(0x44, &params.x);
+    FUN_00692ce0(0x44, &params.x);
   }
 }
 
-static void Unk_006e5de0(const Unk006ec850State *src) {
-  g_unk009a18cc = *src;
-  if (g_unk009a18c8 == 0) {
-    FUN_006e5cf0(&g_unk009a18cc.tex, 0);
+static void Unk_006e5db0(const Unk006ec820State *src) {
+  g_unk009a08cc = *src;
+  if (g_unk009a08c8 == 0) {
+    FUN_006e5cc0(&g_unk009a08cc.tex, 0);
   }
 }
 
-static void Unk_006e5e10(i32 value) {
-  if (g_unk009a18c8 != value) {
-    g_unk009a18c8 = value;
-    FUN_006e5cf0(&g_unk009a18cc.tex, value);
+static void Unk_006e5de0(i32 value) {
+  if (g_unk009a08c8 != value) {
+    g_unk009a08c8 = value;
+    FUN_006e5cc0(&g_unk009a08cc.tex, value);
   }
 }
+
+void Unk_006e5e00(void) {}
+
+void Unk_006e5e10(void) {}
+
+i32 Unk_006e5e20(void) { return 0; }
 
 void Unk_006e5e30(void) {}
 
-void Unk_006e5e40(void) {}
+i32 Unk_006e5e40(void) { return 0; }
 
 i32 Unk_006e5e50(void) { return 0; }
 
-void Unk_006e5e60(void) {}
+i32 Unk_006e5e60(void) { return 0; }
 
 i32 Unk_006e5e70(void) { return 0; }
 
 i32 Unk_006e5e80(void) { return 0; }
 
-i32 Unk_006e5e90(void) { return 0; }
+i32 Unk_006e5e90(void *unused) { return 0; }
 
-i32 Unk_006e5ea0(void) { return 0; }
+i32 Unk_006e5ea0(void *unused) { return 0; }
 
 i32 Unk_006e5eb0(void) { return 0; }
 
-i32 Unk_006e5ec0(void *unused) { return 0; }
+void Unk_006e5ec0(void *unused0, i32 unused1, i32 *unused2) {}
 
-i32 Unk_006e5ed0(void *unused) { return 0; }
+void Unk_006e5ed0(void) {}
 
-i32 Unk_006e5ee0(void) { return 0; }
+void Unk_006e5ee0(void) {}
 
-void Unk_006e5ef0(void *unused0, i32 unused1, i32 *unused2) {}
+void Unk_006e5ef0(void) {}
 
 void Unk_006e5f00(void) {}
 
@@ -1520,25 +1523,19 @@ void Unk_006e5f10(void) {}
 
 void Unk_006e5f20(void) {}
 
-void Unk_006e5f30(void) {}
+void Unk_006e5f30(i32 unused1, u8 unused2) {}
 
 void Unk_006e5f40(void) {}
 
 void Unk_006e5f50(void) {}
 
-void Unk_006e5f60(i32 unused1, u8 unused2) {}
+i32 Unk_006e5f60(void) { return 1; }
 
 void Unk_006e5f70(void) {}
 
 void Unk_006e5f80(void) {}
 
-i32 Unk_006e5f90(void) { return 1; }
-
-void Unk_006e5fa0(void) {}
-
-void Unk_006e5fb0(void) {}
-
-void Unk_006e5fc0(void *p) {}
+void Unk_006e5f90(void *p) {}
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
@@ -1546,49 +1543,49 @@ extern i64 NuFileOpenSize(i32 id);
 extern i32 NuFileRead(i32 file, void *buf, i32 size);
 struct nunativetex_s;
 i32 NuTexCreateNative(nunativetex_s *tex);
-struct Unk6e6060Tex {
+struct Unk6e6030Tex {
   u8 pad0[0x74];
   void *data;
   int size;
   u8 pad7c[4];
 };
 
-void Unk_006e5fd0(void) {}
+void Unk_006e5fa0(void) {}
 
-void Unk_006e5fe0(void) {}
+void Unk_006e5fb0(void) {}
 
-struct Unk_006e5ff0_Target {
+struct Unk_006e5fc0_Target {
   u8 unk_00[0x1c];
 };
 
-struct Unk_006e5ff0_Frame {
-  Unk_006e5ff0_Target targets[5];
+struct Unk_006e5fc0_Frame {
+  Unk_006e5fc0_Target targets[5];
 };
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-Unk_006e5ff0_Target *PCGraphicsFramebufferTarget(Unk_006e5ff0_Frame *frame,
+Unk_006e5fc0_Target *PCGraphicsFramebufferTarget(Unk_006e5fc0_Frame *frame,
                                                  i32 index) {
   return &frame->targets[index];
 }
+
+void Unk_006e5fe0(void) {}
+
+void Unk_006e5ff0(void) {}
+
+void Unk_006e6000(void) {}
 
 void Unk_006e6010(void) {}
 
 void Unk_006e6020(void) {}
 
-void Unk_006e6030(void) {}
-
-void Unk_006e6040(void) {}
-
-void Unk_006e6050(void) {}
-
-int NuTexRead(char *path, Unk6e6060Tex **cursor, void *buf_end) {
+int NuTexRead(char *path, Unk6e6030Tex **cursor, void *buf_end) {
   char buf[0x400];
   if (*path == 0) {
     return 0;
   }
   if (NuStrFixExt(buf, path, "dds", 0x400) == 0) {
-    Unk_006e40e0();
+    Unk_006e40b0();
     return 0;
   }
   int file = NuFileOpen(buf, 0);
@@ -1600,7 +1597,7 @@ int NuTexRead(char *path, Unk6e6060Tex **cursor, void *buf_end) {
       NuMemAllocFn(size, SOURCE_DIR "\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x45);
   NuFileRead(file, data, size);
   NuFileClose(file);
-  Unk6e6060Tex *tex = *cursor;
+  Unk6e6030Tex *tex = *cursor;
   *cursor = tex + 1;
   memset(tex, 0, 0x80);
   tex->data = data;
@@ -1623,7 +1620,7 @@ void NuTexCreatePS(nunativetex_s *tex_) {
   }
 }
 
-void Unk_006e61d0(void) {}
+void Unk_006e61a0(void) {}
 
 void NuTexDestroyPS(nunativetex_s *tex_) {
   NuTex *tex = (NuTex *)tex_;
@@ -1634,26 +1631,26 @@ void NuTexDestroyPS(nunativetex_s *tex_) {
   }
 }
 
-i32 Unk_006e6210(void) { return 0; }
+i32 Unk_006e61e0(void) { return 0; }
 
-int NuTexUnk006e6220(i32 unused0, i32 unused1) { return 0; }
+int NuTexUnk006e61f0(i32 unused0, i32 unused1) { return 0; }
 
-int NuTexUnk006e6230(i32 unused) { return -1; }
+int NuTexUnk006e6200(i32 unused) { return -1; }
 
-void NuTexUnk006e6240(i32 unused) {}
+void NuTexUnk006e6210(i32 unused) {}
 
 extern IDirect3DBaseTexture9 *g_LegoEnvTexture;
 extern IDirect3DBaseTexture9 *g_PhongEnvTexture;
 extern IDirect3DTexture9 *g_permTexture2d;
 extern IDirect3DTexture9 *g_permGradTexture;
 
-void Unk_006e6250(void) {}
+void Unk_006e6220(void) {}
 
 void _NuTexSetTextureWithStagePS(NuTex *tex, u32 stage) {
   PCDeviceSetTexture(stage, tex->d3dtex);
 }
 
-i32 Unk_006e6280(void) { return 0; }
+i32 Unk_006e6250(void) { return 0; }
 
 void NuTexInitExPS() {
   PCDeviceLoadFileUnk("pc\\stuff\\LegoCubeMap.dds", &g_LegoEnvTexture);
@@ -1672,12 +1669,12 @@ void NuTexInitExPS() {
   }
 }
 
-void NuTexUnk006e6310(void *unused0, void *unused1, f32 unused2, f32 unused3,
+void NuTexUnk006e62e0(void *unused0, void *unused1, f32 unused2, f32 unused3,
                       f32 unused4, f32 unused5, f32 unused6) {}
 
-void Unk_006e6320(void) {}
+void Unk_006e62f0(void) {}
 
-void NuTexUnk006e6330() {}
+void NuTexUnk006e6300() {}
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 int NuTexCreateNative(nunativetex_s *tex);
@@ -1777,8 +1774,8 @@ struct NuTexBmp { // 0x24
   i32 unk18[3];
 };
 
-extern char g_unk029dddf0[128];
-extern NuTexBmpColour g_unk029dde70[256];
+extern char g_unk029dcdf0[128];
+extern NuTexBmpColour g_unk029dce70[256];
 
 i32 _NuTexReadBitmapMM2(char *path, i32 mips, NuTexBmp *bitmap) {
   i32 file;
@@ -1816,29 +1813,29 @@ i32 _NuTexReadBitmapMM2(char *path, i32 mips, NuTexBmp *bitmap) {
       case 4:
         bitmap->type = 4;
         palette_size = 0x40;
-        NuFileRead(file, g_unk029dde70, 0x40);
+        NuFileRead(file, g_unk029dce70, 0x40);
         for (i = 0; i < 0x10; i++) {
-          swapped = g_unk029dde70[i];
+          swapped = g_unk029dce70[i];
           blue = swapped.blue;
           swapped.blue = swapped.red;
           swapped.red = blue;
-          g_unk029dde70[i] = swapped;
+          g_unk029dce70[i] = swapped;
         }
         break;
       case 8:
         bitmap->type = 5;
         palette_size = 0x400;
-        NuFileRead(file, g_unk029dde70, 0x400);
+        NuFileRead(file, g_unk029dce70, 0x400);
         for (i = 0; i < 0x100; i++) {
-          swapped = g_unk029dde70[i];
+          swapped = g_unk029dce70[i];
           blue = swapped.blue;
           swapped.blue = swapped.red;
           swapped.red = blue;
-          g_unk029dde70[i] = swapped;
+          g_unk029dce70[i] = swapped;
         }
         break;
       default:
-        Unk_006e40d0(info_header.bit_count, path);
+        Unk_006e40a0(info_header.bit_count, path);
         break;
       }
       bitmap->width = info_header.width;
@@ -1885,17 +1882,17 @@ i32 _NuTexReadBitmapMM2(char *path, i32 mips, NuTexBmp *bitmap) {
       }
       NuMemFreeFn(row, SOURCE_DIR "\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x1dd);
       if (palette_size != 0) {
-        memcpy(bitmap->palette, g_unk029dde70, palette_size);
+        memcpy(bitmap->palette, g_unk029dce70, palette_size);
       }
     }
     NuFileClose(file);
     return 1;
   }
-  sprintf(g_unk029dddf0, "Cannot open file: %s", path);
+  sprintf(g_unk029dcdf0, "Cannot open file: %s", path);
   return 0;
 }
 
-NuTexBmp *FUN_006e6830(char *path) {
+NuTexBmp *FUN_006e6800(char *path) {
   NuTexBmp *bitmap = (NuTexBmp *)NuMemAllocFn(
       sizeof(NuTexBmp), SOURCE_DIR "\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x20f);
   if (!_NuTexReadBitmapMM2(path, 0, bitmap)) {
@@ -1905,7 +1902,7 @@ NuTexBmp *FUN_006e6830(char *path) {
   return bitmap;
 }
 
-struct NuTexUnk006e6880Tex {
+struct NuTexUnk006e6850Tex {
   char pad0[0x7c];
   IDirect3DTexture9 *d3dtex;
 };
@@ -1916,11 +1913,11 @@ static inline void *Alloc(u32 *p, i32 size) {
   return r;
 }
 
-u32 NuTexUnk006e6880(u32 *offset, i32 unused, i32 tex_id, i32 w, i32 h,
+u32 NuTexUnk006e6850(u32 *offset, i32 unused, i32 tex_id, i32 w, i32 h,
                      i32 mode) {
   u32 ret = 0;
   IDirect3DTexture9 *tex =
-      ((NuTexUnk006e6880Tex * (*)(i32)) NuTextureGetDimensions)(tex_id)->d3dtex;
+      ((NuTexUnk006e6850Tex * (*)(i32)) NuTextureGetDimensions)(tex_id)->d3dtex;
   D3DLOCKED_RECT lr;
   tex->LockRect(0, &lr, 0, 0x10);
   switch (mode) {
@@ -1941,13 +1938,13 @@ u32 NuTexUnk006e6880(u32 *offset, i32 unused, i32 tex_id, i32 w, i32 h,
   return ret;
 }
 
-struct Unk6e6920Info {
+struct Unk6e68f0Info {
   i32 w; // 0x00
   i32 h; // 0x04
   char pad8[0x38 - 8];
   i32 fmt; // 0x38
 };
-struct Unk6e6920Tex {
+struct Unk6e68f0Tex {
   char pad0[0xc];
   u32 w; // 0x0c
   u32 h; // 0x10
@@ -1958,10 +1955,10 @@ struct Unk6e6920Tex {
 };
 void NudxFw_D3DBeginCriticalSection(void);
 void NudxFw_D3DEndCriticalSection(void);
-u8 PcGetFlag009d58f8(void);
+u8 PcGetFlag009d48f8(void);
 int bgProcIsBgThread(void);
 
-void FUN_006e6920(Unk6e6920Info *info, Unk6e6920Tex *tex, u32 size,
+void FUN_006e68f0(Unk6e68f0Info *info, Unk6e68f0Tex *tex, u32 size,
                   IDirect3DTexture9 **out) {
   *out = 0;
   i32 format = 0;
@@ -1982,7 +1979,7 @@ void FUN_006e6920(Unk6e6920Info *info, Unk6e6920Tex *tex, u32 size,
       format = 0x35545844;
       break;
     default:
-      Unk_006e40d0();
+      Unk_006e40a0();
       break;
     }
     if (skip >= levels) {
@@ -1993,7 +1990,7 @@ void FUN_006e6920(Unk6e6920Info *info, Unk6e6920Tex *tex, u32 size,
     u32 h = tex->h >> skip < 1 ? 1 : tex->h >> skip;
     PCDeviceCreateTexture(h, w, levels - skip, 0, format, 1, (void **)out);
     NudxFw_D3DEndCriticalSection();
-    if (bgProcIsBgThread() != 0 && PcGetFlag009d58f8() != 0) {
+    if (bgProcIsBgThread() != 0 && PcGetFlag009d48f8() != 0) {
       Sleep(10);
     }
     const char *src = data;
@@ -2033,16 +2030,16 @@ void FUN_006e6920(Unk6e6920Info *info, Unk6e6920Tex *tex, u32 size,
   }
 }
 
-extern i32 g_unk029dcbd8;
+extern i32 g_unk029dbbd8;
 
-void Unk_006e6b90(void) {
-  g_unk029dcbd8 = 0;
-  g_nutex_029dcbdc = 0;
+void Unk_006e6b60(void) {
+  g_unk029dbbd8 = 0;
+  g_nutex_029dbbdc = 0;
 }
 
-void NuTexUnk006e6ba0() {
-  g_nutex_029dcbd4 = 1;
-  g_nutex_029dcbdc = 0;
+void NuTexUnk006e6b70() {
+  g_nutex_029dbbd4 = 1;
+  g_nutex_029dbbdc = 0;
 }
 
 float NuRandFloatSeeded(unsigned int *seed);
@@ -2055,13 +2052,13 @@ struct WaterMaterial {
   f32 amplitude; // 0x6c
 };
 
-extern WaterMaterial *g_nutex_029dcbe0;
-extern i32 g_nutex_029dcbe4;
-extern i32 g_unk00ad31b8;
-extern NUVEC4 g_unk029be638[32];
+extern WaterMaterial *g_nutex_029dbbe0;
+extern i32 g_nutex_029dbbe4;
+extern i32 g_unk00ad21b8;
+extern NUVEC4 g_unk029bd638[32];
 extern "C" NUCAMERA global_camera;
 
-void FUN_006e6bc0(f32 time, i32 unused, WaterMaterial *material) {
+void FUN_006e6b90(f32 time, i32 unused, WaterMaterial *material) {
   NUMTX matrix;
   NUVEC scale;
   u32 seed;
@@ -2070,17 +2067,17 @@ void FUN_006e6bc0(f32 time, i32 unused, WaterMaterial *material) {
   scale.x = 0.5f;
   scale.y = 0.5f;
   scale.z = 0.5f;
-  if (g_nutex_029dcbe0 == NULL) {
-    g_nutex_029dcbe0 = material;
+  if (g_nutex_029dbbe0 == NULL) {
+    g_nutex_029dbbe0 = material;
   }
-  if (g_nutex_029dcbe4 != g_unk00ad31b8) {
-    g_unk009a18c0 += material->transform_scale * g_unk009a18bc;
+  if (g_nutex_029dbbe4 != g_unk00ad21b8) {
+    g_unk009a08c0 += material->transform_scale * g_unk009a08bc;
   }
-  if (g_nutex_029dcbe0 == material && g_nutex_029dcbe4 == g_unk00ad31b8) {
+  if (g_nutex_029dbbe0 == material && g_nutex_029dbbe4 == g_unk00ad21b8) {
     return;
   }
-  g_nutex_029dcbe4 = g_unk00ad31b8;
-  g_nutex_029dcbe0 = material;
+  g_nutex_029dbbe4 = g_unk00ad21b8;
+  g_nutex_029dbbe0 = material;
   NuMtxInvR(&matrix, &global_camera.mtx);
   NuMtxScale(&matrix, &scale);
   matrix.m03 = matrix.m13 = matrix.m23 = 0.0f;
@@ -2091,25 +2088,25 @@ void FUN_006e6bc0(f32 time, i32 unused, WaterMaterial *material) {
     NUVEC point;
     NUVEC transformed;
     f64 speed =
-        (NuRandFloatSeeded(&seed) * (f64)0.4f + (f64)0.8f) * g_unk009a18c0;
+        (NuRandFloatSeeded(&seed) * (f64)0.4f + (f64)0.8f) * g_unk009a08c0;
     point.x = NuRandFloatSeeded(&seed) * (f64)6.283f + speed;
     point.x = NuSinApprox((i32)(point.x * (f64)10430.378f)) * radius;
     point.y = 0.0f;
-    speed = (NuRandFloatSeeded(&seed) * (f64)0.4f + (f64)0.7f) * g_unk009a18c0;
+    speed = (NuRandFloatSeeded(&seed) * (f64)0.4f + (f64)0.7f) * g_unk009a08c0;
     point.z = NuRandFloatSeeded(&seed) * (f64)6.283f + speed;
     point.z = NuSinApprox((i32)(point.z * (f64)10430.378f)) * radius;
     NuVecMtxTransformH(&transformed, &point, &matrix);
-    g_unk029be638[i].x = transformed.x;
-    g_unk029be638[i].y = transformed.y;
-    g_unk029be638[i].z = 1.0f;
-    g_unk029be638[i].w = point.x;
+    g_unk029bd638[i].x = transformed.x;
+    g_unk029bd638[i].y = transformed.y;
+    g_unk029bd638[i].z = 1.0f;
+    g_unk029bd638[i].w = point.x;
   }
 }
 
-void NuTexUnk006e6d80() {
-  if (g_nutex_029dcbe8) {
-    g_nutex_029dcbe8->Release();
-    g_nutex_029dcbe8 = 0;
+void NuTexUnk006e6d50() {
+  if (g_nutex_029dbbe8) {
+    g_nutex_029dbbe8->Release();
+    g_nutex_029dbbe8 = 0;
   }
 }
 
@@ -2143,8 +2140,8 @@ struct WaterVertex { // 0x24
 };
 struct Unk_VtObj2;
 struct Unk_VtObj;
-void FUN_005314f0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
-i32 FUN_00531520(Unk_VtObj *o);
+void FUN_005314d0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
+i32 FUN_00531500(Unk_VtObj *o);
 void NudxFw_D3DBeginCriticalSection(void);
 void NudxFw_D3DEndCriticalSection(void);
 
@@ -2156,15 +2153,15 @@ void _NuWaterPrepareVertexData(i32 unused, WaterGeom *geom,
   f32 *index;
   WaterVertex *vertex;
   i32 i;
-  effect->vt->SetVectorArray(effect, "mtxWaterTable", g_unk029be638, 32);
-  if (g_nutex_029dcbe8 == NULL) {
+  effect->vt->SetVectorArray(effect, "mtxWaterTable", g_unk029bd638, 32);
+  if (g_nutex_029dbbe8 == NULL) {
     PCDeviceCreateVertexBuffer(0x17700, 0x208, 0, 0,
-                               (void **)&g_nutex_029dcbe8);
+                               (void **)&g_nutex_029dbbe8);
   }
   NudxFw_D3DBeginCriticalSection();
-  FUN_005314f0(geom->surface->first_vertex * 0x24, geom->vertex_count * 0x24,
+  FUN_005314d0(geom->surface->first_vertex * 0x24, geom->vertex_count * 0x24,
                (i32)&vertices, 0, (Unk_VtObj2 *)geom->vertex_buffer);
-  FUN_005314f0(0, 0, (i32)&indices, 0x2000, (Unk_VtObj2 *)g_nutex_029dcbe8);
+  FUN_005314d0(0, 0, (i32)&indices, 0x2000, (Unk_VtObj2 *)g_nutex_029dbbe8);
   index = indices;
   vertex = vertices;
   for (i = 0; i < geom->vertex_count; ++i) {
@@ -2178,100 +2175,99 @@ void _NuWaterPrepareVertexData(i32 unused, WaterGeom *geom,
                       (i32)(NuRandFloatSeeded(&seed) * 1.5 + x)) &
                      0x1f);
   }
-  FUN_00531520((Unk_VtObj *)geom->vertex_buffer);
-  FUN_00531520((Unk_VtObj *)g_nutex_029dcbe8);
+  FUN_00531500((Unk_VtObj *)geom->vertex_buffer);
+  FUN_00531500((Unk_VtObj *)g_nutex_029dbbe8);
   if (geom->stream_format == 0x400 || geom->stream_format == 0x480) {
-    PCDeviceSetStreamSource(2, g_nutex_029dcbe8, 0, 4);
+    PCDeviceSetStreamSource(2, g_nutex_029dbbe8, 0, 4);
   } else {
-    PCDeviceSetStreamSource(1, g_nutex_029dcbe8, 0, 4);
+    PCDeviceSetStreamSource(1, g_nutex_029dbbe8, 0, 4);
   }
   NudxFw_D3DEndCriticalSection();
 }
 
-void Unk_006e6f90(void) { Unk_006e40e0(); }
+void Unk_006e6f60(void) { Unk_006e40b0(); }
 
-void NuTexUnk006e6fa0(float f) { NuShaderObjectBaseSetWaterSpeed(f); }
+void NuTexUnk006e6f70(float f) { NuShaderObjectBaseSetWaterSpeed(f); }
 
-void Unk_006e6fb0(void) {}
+void Unk_006e6f80(void) {}
 
-void FUN_006e6fc0(void) { Unk_006e40e0(); }
+void FUN_006e6f90(void) { Unk_006e40b0(); }
 
-void Unk_006e6fd0(void) { Unk_006e40e0(); }
+void Unk_006e6fa0(void) { Unk_006e40b0(); }
 
-static void Unk_006e6fe0(u32 reg, i32 floats, const f32 *data) {
+static void Unk_006e6fb0(u32 reg, i32 floats, const f32 *data) {
   PCDeviceSetVertexShaderConstantsF(reg, data, (floats + 3) / 4);
 }
 
-static void Unk_006e7000(u32 reg, i32 floats, const f32 *data) {
+static void Unk_006e6fd0(u32 reg, i32 floats, const f32 *data) {
   PCDeviceSetPixelShaderConstantsF(reg, data, (floats + 3) / 4);
 }
 
-static void FUN_006e7020(void **pair) {
+static void FUN_006e6ff0(void **pair) {
   if (pair) {
-    if (g_nutex_029dcbec != pair[0]) {
+    if (g_nutex_029dbbec != pair[0]) {
       PCDeviceSetVertexShader(pair[0]);
-      g_nutex_029dcbec = pair[0];
+      g_nutex_029dbbec = pair[0];
     }
-    if (g_nutex_029dcbf0 != pair[1]) {
+    if (g_nutex_029dbbf0 != pair[1]) {
       PCDeviceSetPixelShader(pair[1]);
-      g_nutex_029dcbf0 = pair[1];
+      g_nutex_029dbbf0 = pair[1];
     }
   } else {
     PCDeviceSetVertexShader(0);
     PCDeviceSetPixelShader(0);
-    g_nutex_029dcbec = 0;
-    g_nutex_029dcbf0 = 0;
+    g_nutex_029dbbec = 0;
+    g_nutex_029dbbf0 = 0;
   }
 }
 
-extern NuTexMat16 g_unk029965f8;
-extern NuTexMat16 g_unk02996118;
-extern NUVEC4 g_unk00ad3b80;
+extern NuTexMat16 g_unk029955f8;
+extern NuTexMat16 g_unk02995118;
+extern NUVEC4 g_unk00ad2b80;
 
 extern i32 PCDeviceSamplerInvalidation[][2];
-extern u8 g_unk02993f74;
-extern char g_unk012449d0[];
+extern u8 g_unk02992f74;
 
-void Unk_006e7090(void) {
-  g_nutex_029dcbec = 0;
-  g_nutex_029dcbf0 = 0;
+void Unk_006e7060(void) {
+  g_nutex_029dbbec = 0;
+  g_nutex_029dbbf0 = 0;
 }
 
-void __stdcall Unk_006e70a0(u32 reg, const f32 *data, i32 floats) {
+void __stdcall Unk_006e7070(u32 reg, const f32 *data, i32 floats) {
   PCDeviceSetVertexShaderConstantsF(reg, data, (floats + 3) / 4);
 }
 
-void __stdcall Unk_006e70d0(u32 reg, const f32 *data, i32 floats) {
+void __stdcall Unk_006e70a0(u32 reg, const f32 *data, i32 floats) {
   PCDeviceSetPixelShaderConstantsF(reg, data, (floats + 3) / 4);
 }
 
-void Unk_006e7100(void **pair) { FUN_006e7020(pair); }
+void Unk_006e70d0(void **pair) { FUN_006e6ff0(pair); }
 
-void Unk_006e7110(void) {
-  g_nutex_029dcbec = 0;
-  g_nutex_029dcbf0 = 0;
+void Unk_006e70e0(void) {
+  g_nutex_029dbbec = 0;
+  g_nutex_029dbbf0 = 0;
 }
 
 void NuTexResetState(void) {
-  g_unk00b109d0 = *(NuTexMat16 *)&numtx_identity;
-  (*(NuTexMat16 *)&g_unk029965b0) = *(NuTexMat16 *)&numtx_identity;
-  g_unk00b08080 = *(NuTexMat16 *)&numtx_identity;
-  g_unk029965f8 = *(NuTexMat16 *)&numtx_identity;
-  g_unk02996118 = *(NuTexMat16 *)&numtx_identity;
-  (*(u32 *)&PcGeometryDistanceOrigin) = (*(u32 *)&g_unk00ad3b80);
-  (*(u32 *)&PcGeometryDistanceOrigin.y) = (*(u32 *)&g_unk00ad3b80.y);
-  (*(u32 *)&PcGeometryDistanceOrigin.z) = (*(u32 *)&g_unk00ad3b80.z);
-  (*(u32 *)&PcGeometryDistanceOrigin.w) = (*(u32 *)&g_unk00ad3b80.w);
+  g_unk00b0f9d0 = *(NuTexMat16 *)&numtx_identity;
+  (*(NuTexMat16 *)&g_unk029955b0) = *(NuTexMat16 *)&numtx_identity;
+  g_unk00b07080 = *(NuTexMat16 *)&numtx_identity;
+  g_unk029955f8 = *(NuTexMat16 *)&numtx_identity;
+  g_unk02995118 = *(NuTexMat16 *)&numtx_identity;
+  (*(u32 *)&PcGeometryDistanceOrigin) = (*(u32 *)&g_unk00ad2b80);
+  (*(u32 *)&PcGeometryDistanceOrigin.y) = (*(u32 *)&g_unk00ad2b80.y);
+  (*(u32 *)&PcGeometryDistanceOrigin.z) = (*(u32 *)&g_unk00ad2b80.z);
+  (*(u32 *)&PcGeometryDistanceOrigin.w) = (*(u32 *)&g_unk00ad2b80.w);
   for (i32 i = 0; i != 16; i++) {
     PCDeviceSamplerInvalidation[i][1] = 0;
-    PCDeviceSamplerInvalidation[i][0] = (i32)g_unk012449d0;
+    PCDeviceSamplerInvalidation[i][0] = 0x012449d0;
   }
   memset(PCDeviceSamplerInvalidation, 0xff, 0x80);
-  memset(dat_00b10a18, 0, sizeof(dat_00b10a18));
-  g_unk02993f74 = 0;
+  memset(dat_00b0fa18, 0, sizeof(dat_00b0fa18));
+  g_unk02992f74 = 0;
 }
 
-// The six dwords at 0x00b0ba90 are a D3DVIEWPORT9 (MinZ 0, MaxZ 1).
+// The six dwords at 0x00b0aa90 are a D3DVIEWPORT9 (MinZ 0, MaxZ 1).
 void NuTexSetViewport(int x, int y, int w, int h) {
   g_nutex_viewport.X = x;
   g_nutex_viewport.Y = y;
@@ -2282,7 +2278,7 @@ void NuTexSetViewport(int x, int y, int w, int h) {
   NuVpSubmit(&g_nutex_viewport);
 }
 
-void FUN_006e7250(i32 *x, i32 *y, i32 *width, i32 *height) {
+void FUN_006e7220(i32 *x, i32 *y, i32 *width, i32 *height) {
   *x = g_nutex_viewport.X;
   *y = g_nutex_viewport.Y;
   *width = g_nutex_viewport.Width;
@@ -2298,58 +2294,58 @@ struct RPV_PREFIX {
   } projection_adjust;
 };
 extern RPV_PREFIX RenderPostViewportPrefix;
-extern NUMTX g_unk029de270;
-extern NUMTX g_unk029de2b0;
-extern NUMTX g_unk029de2f0;
+extern NUMTX g_unk029dd270;
+extern NUMTX g_unk029dd2b0;
+extern NUMTX g_unk029dd2f0;
 
-void FUN_006e7280(NUMTX *view, NUMTX *projection) {
+void FUN_006e7250(NUMTX *view, NUMTX *projection) {
   NUVEC scale;
   NUVEC translation;
   scale.z = 1.0f;
   translation.z = translation.y = translation.x = 0.0f;
   scale.x = RenderPostViewportPrefix.projection_adjust.x_scale;
   scale.y = RenderPostViewportPrefix.projection_adjust.y_scale;
-  NuMtxSetScale(&g_unk029de2f0, &scale);
+  NuMtxSetScale(&g_unk029dd2f0, &scale);
   translation.x = RenderPostViewportPrefix.projection_adjust.x_offset;
   translation.y = RenderPostViewportPrefix.projection_adjust.y_offset;
-  NuMtxSetTranslation(&g_unk029de2b0, &translation);
-  NuMtxMulH(&g_unk029de270, projection, &g_unk029de2f0);
-  NuMtxMulH(&g_unk029de270, &g_unk029de270, &g_unk029de2b0);
-  *(NUMTX *)&g_unk00b109d0 = *view;
-  *(NUMTX *)(NuTexMat16 *)&g_unk029965b0 = g_unk029de270;
+  NuMtxSetTranslation(&g_unk029dd2b0, &translation);
+  NuMtxMulH(&g_unk029dd270, projection, &g_unk029dd2f0);
+  NuMtxMulH(&g_unk029dd270, &g_unk029dd270, &g_unk029dd2b0);
+  *(NUMTX *)&g_unk00b0f9d0 = *view;
+  *(NUMTX *)(NuTexMat16 *)&g_unk029955b0 = g_unk029dd270;
   NUMTX view_inverse;
-  NuMtxInvH(&view_inverse, (NUMTX *)&g_unk00b109d0);
+  NuMtxInvH(&view_inverse, (NUMTX *)&g_unk00b0f9d0);
   NUVEC4 *origin = (NUVEC4 *)(u32 *)&PcGeometryDistanceOrigin;
   origin->x = view_inverse.m30 / view_inverse.m33;
   origin->y = view_inverse.m31 / view_inverse.m33;
   origin->z = view_inverse.m32 / view_inverse.m33;
-  origin->w = g_unk009a18cc.f18;
-  FUN_00692d10(0x59, (u32 *)&PcGeometryDistanceOrigin);
-  NuMtxMulH((NUMTX *)&g_unk00b08080, (NUMTX *)&g_unk00b109d0,
-            (NUMTX *)(NuTexMat16 *)&g_unk029965b0);
-  NuMtxInvH((NUMTX *)&g_unk029965f8, (NUMTX *)&g_unk00b08080);
-  FUN_00692d10(0x12, &g_unk00b109d0);
-  FUN_00692d10(0x13, &g_unk00b08080);
+  origin->w = g_unk009a08cc.f18;
+  FUN_00692ce0(0x59, (u32 *)&PcGeometryDistanceOrigin);
+  NuMtxMulH((NUMTX *)&g_unk00b07080, (NUMTX *)&g_unk00b0f9d0,
+            (NUMTX *)(NuTexMat16 *)&g_unk029955b0);
+  NuMtxInvH((NUMTX *)&g_unk029955f8, (NUMTX *)&g_unk00b07080);
+  FUN_00692ce0(0x12, &g_unk00b0f9d0);
+  FUN_00692ce0(0x13, &g_unk00b07080);
   f32 fovy;
   f32 aspect;
   f32 z_near;
   f32 z_far;
-  NuMtxGetPerspectiveD3D((NUMTX *)(NuTexMat16 *)&g_unk029965b0, &fovy, &aspect,
+  NuMtxGetPerspectiveD3D((NUMTX *)(NuTexMat16 *)&g_unk029955b0, &fovy, &aspect,
                          &z_near, &z_far);
   NUVEC4 depth = {z_near, z_far, z_far - z_near,
-                  1.0f / ((NUMTX *)(NuTexMat16 *)&g_unk029965b0)->m22};
-  FUN_00692d10(0x45, &depth);
+                  1.0f / ((NUMTX *)(NuTexMat16 *)&g_unk029955b0)->m22};
+  FUN_00692ce0(0x45, &depth);
   NUVEC4 frustum;
-  NuMtxGetFrustumD3D((NUMTX *)(NuTexMat16 *)&g_unk029965b0, &frustum.x,
+  NuMtxGetFrustumD3D((NUMTX *)(NuTexMat16 *)&g_unk029955b0, &frustum.x,
                      &frustum.y, &frustum.z, &frustum.w, &z_near, &z_far);
   frustum.y -= frustum.x;
   frustum.w -= frustum.z;
-  FUN_00692d10(0x46, &frustum);
+  FUN_00692ce0(0x46, &frustum);
 }
 
 extern i32 PCDeviceSamplerInvalidation[][2];
 
-i32 Unk_006e7480(i32 a) { return a; }
+i32 Unk_006e7450(i32 a) { return a; }
 
 // A render-target attachment (unknown class) embedded in the PC filters.
 struct StageTexView {
@@ -2363,8 +2359,8 @@ void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple);
 static void PCGraphicsBindStageTexture(u32 stage, StageTexView *texture) {
   if (texture != 0) {
     const u32 *tuple = &texture->flags;
-    if (!Unk_006e4510((Unk_006e4510_s *)PCDeviceSamplerInvalidation[stage],
-                      (Unk_006e4510_s *)tuple)) {
+    if (!Unk_006e44e0((Unk_006e44e0_s *)PCDeviceSamplerInvalidation[stage],
+                      (Unk_006e44e0_s *)tuple)) {
       PCGraphicsSetSamplerTuple(stage, tuple);
     }
     PCDeviceSetTexture(stage, texture->resource);
@@ -2433,9 +2429,9 @@ extern i32 NuQFntScanX;
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
 
-void Unk_006e7580(i32 mode, u32 arg) { FUN_006e5bb0(mode, arg); }
+void Unk_006e7550(i32 mode, u32 arg) { FUN_006e5b80(mode, arg); }
 
-void Unk_006e75a0(void) { Unk_006e40d0(); }
+void Unk_006e7570(void) { Unk_006e40a0(); }
 
 u16 UnicodeToIndexFast(VUCHARIDX *map, i32 count, u16 unicode);
 
@@ -2554,7 +2550,7 @@ static i32 NuQFntFindGlyphEnd32(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y) {
   }
 }
 
-void Unk_006e7880(void) {
+void Unk_006e7850(void) {
   NuQFntScanY = 0;
   NuQFntScanX = 0;
 }
@@ -2622,7 +2618,7 @@ static u16 NuQFntMapLookup(VUCHARIDX *map, i32 count, u16 unicode) {
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 static i32 NuQFntMapAdd(VUCHARIDX *map, i32 slot, u16 unicode, u16 index) {
   if (slot > 808 || slot < 0) {
-    Unk_006e40d0();
+    Unk_006e40a0();
   }
   map[slot].unicode = unicode;
   map[slot].index = index;
@@ -2741,11 +2737,11 @@ VUFNT *NuQFntCreateBitmap(char *path, i32 cell_height, i32 baseline,
   NuStrLenW(text);
   memset(glyphs, 0, sizeof(glyphs));
   memset(map, 0xff, sizeof(map));
-  bitmap = (NUTEXBMP *)FUN_006e6830(path);
+  bitmap = (NUTEXBMP *)FUN_006e6800(path);
   if (bitmap != NULL) {
     if (bitmap->type != 5) {
       if (bitmap->type != 3) {
-        Unk_006e40d0();
+        Unk_006e40a0();
       }
     } else {
       for (c = 0; c < 256; c++) {
@@ -2887,12 +2883,12 @@ VUFNT *NuQFntCreateBitmap(char *path, i32 cell_height, i32 baseline,
                           1, (void **)&texture->d3dtex);
     texture_id = NuTexCreateNative((nunativetex_s *)texture);
     if (texture_id == 0) {
-      Unk_006e40d0();
+      Unk_006e40a0();
     }
     {
       D3DLOCKED_RECT locked;
       IDirect3DTexture9 *resource =
-          ((NuTexUnk006e6880Tex * (*)(i32)) NuTextureGetDimensions)(texture_id)
+          ((NuTexUnk006e6850Tex * (*)(i32)) NuTextureGetDimensions)(texture_id)
               ->d3dtex;
       if (resource->LockRect(0, &locked, NULL, 0) >= 0) {
         u8 *source = bitmap->data;
@@ -2903,7 +2899,7 @@ VUFNT *NuQFntCreateBitmap(char *path, i32 cell_height, i32 baseline,
           destination += locked.Pitch;
           source += row_size;
         }
-        resource = ((NuTexUnk006e6880Tex * (*)(i32))
+        resource = ((NuTexUnk006e6850Tex * (*)(i32))
                         NuTextureGetDimensions)(texture_id)
                        ->d3dtex;
         resource->UnlockRect(0);

@@ -241,8 +241,8 @@ struct WORLDINFO_s {
   struct EDGIZSHADOW_s *shadow_editor;               // 0x5284
   struct GIZBOMBGENSYS_s *giz_bombgen_sys;           // 0x5288
   struct RAILSYS_s *rail_sys;                        // 0x528c
-  struct Unk636f40Aux *bug_pit_sys;                  // 0x5290
-  struct Res006111a0 *customiser_resources[11];      // 0x5294, by category
+  struct Unk636f10Aux *bug_pit_sys;                  // 0x5290
+  struct Res00611170 *customiser_resources[11];      // 0x5294, by category
   nugscn_s *customiser_shared[11];                   // 0x52c0
   nugscn_s *customiser_scene;                        // 0x52ec
   struct TRAFFICANIMSYS_s *trafficanim_sys;          // 0x52f0
@@ -259,8 +259,8 @@ struct WORLDINFO_s {
   struct TERRSURFACE_s *layer_types;   // 0x5394, and LayerTypes
   struct CutsceneEntry_s *cutscene_characters; // 0x5398
   i32 cutscene_character_count;                // 0x539c
-  struct Unk5f3630Set *f53a0;                  // 0x53a0
-  struct Unk5e3410Ent *u53a4;                  // 0x53a4
+  struct Unk5f3600Set *f53a0;                  // 0x53a0
+  struct Unk5e33f0Ent *u53a4;                  // 0x53a4
   i32 u53a4_count;                             // 0x53a8
   struct vufnt_s *font;                        // 0x53ac
   struct SHOP_s *shop;                         // 0x53b0

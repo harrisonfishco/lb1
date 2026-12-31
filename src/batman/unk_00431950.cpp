@@ -34,8 +34,8 @@
 #include "../gameapi/statuspacket_unk.h"
 #include "../gameapi/supercounter_unk.h"
 #include "../gameapi/timer_unk.h"
-#include "../gameapi/unk_0060f560.h"
-#include "../gameapi/unk_006410f0.h"
+#include "../gameapi/unk_0060f530.h"
+#include "../gameapi/unk_006410c0.h"
 #include "../gameapi/zipup_unk.h"
 #include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/nucore/nustring.h"
@@ -67,35 +67,35 @@ struct PointInfo00434630 {
   i32 got[7];
 };
 
-i32 g_unk00936e34 = 1;
-i32 g_unk00936e38 = 1;
-f32 g_unk00936e3c = 0.01f;
-f32 g_unk00936e40 = -0.025f;
+i32 g_unk00935e34 = 1;
+i32 g_unk00935e38 = 1;
+f32 g_unk00935e3c = 0.01f;
+f32 g_unk00935e40 = -0.025f;
 // Settings by adaptive difficulty level.
-i8 g_unk00936e54[5][4] = {
+i8 g_unk00935e54[5][4] = {
     {0, 0, 0, 0}, {1, 0, 0, 0}, {1, 1, 0, 0}, {1, 1, 1, 0}, {1, 1, 1, 1}};
-i8 (*g_unk00936e68)[4] = g_unk00936e54;
+i8 (*g_unk00935e68)[4] = g_unk00935e54;
 // Menu arrows and the like.
-extern i16 g_unk009cd838;
-extern CHEAT_s g_unk00936f10[71];
-extern i16 g_unk009cd950;
-extern i16 g_unk009cd9b0;
-extern i16 g_unk009cd9b4;
-extern i16 g_unk009cd9b8;
-extern i16 g_unk009cd9bc;
-extern i16 g_unk009cd9c4;
-extern i16 g_unk009cd9c8;
-extern i16 g_unk009cd9cc;
-extern i16 g_unk009cd9d0;
+extern i16 g_unk009cc838;
+extern CHEAT_s g_unk00935f10[71];
+extern i16 g_unk009cc950;
+extern i16 g_unk009cc9b0;
+extern i16 g_unk009cc9b4;
+extern i16 g_unk009cc9b8;
+extern i16 g_unk009cc9bc;
+extern i16 g_unk009cc9c4;
+extern i16 g_unk009cc9c8;
+extern i16 g_unk009cc9cc;
+extern i16 g_unk009cc9d0;
 struct Unk433910Obj;
 struct Unk433b50Obj;
 u32 Unk_00433910(void *context, Unk433910Obj *obj, u32 flags);
 void FUN_00433970(Unk433b50Obj *obj, NUVEC *position);
 void FUN_00433b50(Unk433b50Obj *obj, NUVEC *position);
-char *g_unk00936e6c[5] = {"\xc2\xab", "\xc2\xa3", "<", ">", "\xc2\xa4"};
+char *g_unk00935e6c[5] = {"\xc2\xab", "\xc2\xa3", "<", ">", "\xc2\xa4"};
 // The videos, with their names in the menu.
-Trailer004b01d0 g_unk00936e80[6] = {
-    {"demointro", &g_unk009cd838},
+Trailer004b01d0 g_unk00935e80[6] = {
+    {"demointro", &g_unk009cc838},
     {"guinness", 0},
     {"mainintro", 0},
     {"?", 0},
@@ -110,7 +110,7 @@ extern i16 id_WHIP;
 extern i16 id_CATWOMAN2;
 extern i16 id_UMBRELLA;
 extern i16 id_PENGUIN_BOMB;
-EXTRAMODEL g_unk00936eb0[7] = {
+EXTRAMODEL g_unk00935eb0[7] = {
     {&id_BATMAN, -1, &id_GLIDEPACK},
     {&id_BATGIRL, -1, &id_GLIDEPACK},
     {0, 0xc, &id_WHIP},
@@ -119,163 +119,163 @@ EXTRAMODEL g_unk00936eb0[7] = {
     {&id_PENGUIN, -1, &id_PENGUIN_BOMB},
     {0, -1, 0},
 };
-extern CHEAT_s g_unk00936f10[71];
-CutDrawSystem g_unk00936f04 = {&g_unk00936f10[CHEAT_DISGUISES], 0xffffffff,
+extern CHEAT_s g_unk00935f10[71];
+CutDrawSystem g_unk00935f04 = {&g_unk00935f10[CHEAT_DISGUISES], 0xffffffff,
                                0xce};
 struct CHEAT_s;
-extern i16 g_unk009cd9d8;
-extern i16 g_unk009cdabc;
-extern i16 g_unk009cd9dc;
-extern i16 g_unk009cdac8;
-extern i16 g_unk009cdab8;
-extern i16 g_unk009cdacc;
-extern i16 g_unk009cda18;
-extern i16 g_unk009cdae4;
-extern i16 g_unk009cdb3c;
-extern i16 g_unk009cdb38;
-extern i16 g_unk009cdae0;
-extern i16 g_unk009cdaec;
-extern i16 g_unk009cdb10;
-extern i16 g_unk009cdaf0;
-extern i16 g_unk009cdaf4;
-extern i16 g_unk009cdafc;
-extern i16 g_unk009cdae8;
-extern i16 g_unk009cdb04;
-extern i16 g_unk009cdb28;
-extern i16 g_unk009cdb14;
-extern i16 g_unk009cdb08;
-extern i16 g_unk009cdb18;
-extern i16 g_unk009cdb0c;
-extern i16 g_unk009cdb1c;
-extern i16 g_unk009cdb24;
-extern i16 g_unk009cdb00;
-extern i16 g_unk009cdaf8;
-extern i16 g_unk009cdb20;
-extern i16 g_unk009cd9e0;
-extern i16 g_unk009cd9e4;
-extern i16 g_unk009cdab4;
-extern i16 g_unk009cdad8;
-extern i16 g_unk009cd9e8;
-extern i16 g_unk009cd9ec;
-extern i16 g_unk009cdad0;
-extern i16 g_unk009cd9f0;
-extern i16 g_unk009cd9f4;
-extern i16 g_unk009cd9f8;
-extern i16 g_unk009cd9fc;
-extern i16 g_unk009cda00;
-extern i16 g_unk009cda04;
-extern i16 g_unk009cda08;
-extern i16 g_unk009cda0c;
-extern i16 g_unk009cdadc;
-extern i16 g_unk009cdad4;
-extern i16 g_unk009cda10;
-extern i16 g_unk009cdb2c;
-extern i16 g_unk009cdb30;
-extern i16 g_unk009cdb40;
-extern i16 g_unk009cdb44;
-extern i16 g_unk009cdb48;
-extern i16 g_unk009cdb4c;
-extern i16 g_unk009cdb50;
-extern i16 g_unk009cda14;
-extern i16 g_unk009cdb34;
-extern i16 g_unk009cda1c;
-extern i16 g_unk009cda48;
-extern i16 g_unk009cda20;
-extern i16 g_unk009cda24;
-extern i16 g_unk009cda28;
-extern i16 g_unk009cda2c;
-extern i16 g_unk009cda30;
-extern i16 g_unk009cda34;
-extern i16 g_unk009cda38;
-extern i16 g_unk009cda3c;
-extern i16 g_unk009cda40;
-extern i16 g_unk009cda44;
-extern i16 g_unk009cda4c;
-extern i16 g_unk009cda50;
-extern i16 g_unk009cda54;
-extern i16 g_unk009cda58;
+extern i16 g_unk009cc9d8;
+extern i16 g_unk009ccabc;
+extern i16 g_unk009cc9dc;
+extern i16 g_unk009ccac8;
+extern i16 g_unk009ccab8;
+extern i16 g_unk009ccacc;
+extern i16 g_unk009cca18;
+extern i16 g_unk009ccae4;
+extern i16 g_unk009ccb3c;
+extern i16 g_unk009ccb38;
+extern i16 g_unk009ccae0;
+extern i16 g_unk009ccaec;
+extern i16 g_unk009ccb10;
+extern i16 g_unk009ccaf0;
+extern i16 g_unk009ccaf4;
+extern i16 g_unk009ccafc;
+extern i16 g_unk009ccae8;
+extern i16 g_unk009ccb04;
+extern i16 g_unk009ccb28;
+extern i16 g_unk009ccb14;
+extern i16 g_unk009ccb08;
+extern i16 g_unk009ccb18;
+extern i16 g_unk009ccb0c;
+extern i16 g_unk009ccb1c;
+extern i16 g_unk009ccb24;
+extern i16 g_unk009ccb00;
+extern i16 g_unk009ccaf8;
+extern i16 g_unk009ccb20;
+extern i16 g_unk009cc9e0;
+extern i16 g_unk009cc9e4;
+extern i16 g_unk009ccab4;
+extern i16 g_unk009ccad8;
+extern i16 g_unk009cc9e8;
+extern i16 g_unk009cc9ec;
+extern i16 g_unk009ccad0;
+extern i16 g_unk009cc9f0;
+extern i16 g_unk009cc9f4;
+extern i16 g_unk009cc9f8;
+extern i16 g_unk009cc9fc;
+extern i16 g_unk009cca00;
+extern i16 g_unk009cca04;
+extern i16 g_unk009cca08;
+extern i16 g_unk009cca0c;
+extern i16 g_unk009ccadc;
+extern i16 g_unk009ccad4;
+extern i16 g_unk009cca10;
+extern i16 g_unk009ccb2c;
+extern i16 g_unk009ccb30;
+extern i16 g_unk009ccb40;
+extern i16 g_unk009ccb44;
+extern i16 g_unk009ccb48;
+extern i16 g_unk009ccb4c;
+extern i16 g_unk009ccb50;
+extern i16 g_unk009cca14;
+extern i16 g_unk009ccb34;
+extern i16 g_unk009cca1c;
+extern i16 g_unk009cca48;
+extern i16 g_unk009cca20;
+extern i16 g_unk009cca24;
+extern i16 g_unk009cca28;
+extern i16 g_unk009cca2c;
+extern i16 g_unk009cca30;
+extern i16 g_unk009cca34;
+extern i16 g_unk009cca38;
+extern i16 g_unk009cca3c;
+extern i16 g_unk009cca40;
+extern i16 g_unk009cca44;
+extern i16 g_unk009cca4c;
+extern i16 g_unk009cca50;
+extern i16 g_unk009cca54;
+extern i16 g_unk009cca58;
 // The cheats. Code reaches them by number from the first, so they stay together
 // and in this order.
-CHEAT_s g_unk00936f10[71] = {
-    {"extratoggle", &g_unk009cd9d8, 0x100},
-    {"poo", &g_unk009cdabc, 0},
-    {"disguises", &g_unk009cd9dc, 0},
-    {"daisychains", &g_unk009cdac8, 0},
-    {"c3pobits", &g_unk009cdab8, 0},
-    {"towdeathstar", &g_unk009cdacc, 0},
-    {"silhouettes", &g_unk009cda18, 0x1},
-    {"beepbeep", &g_unk009cdae4, 0},
-    {"hitbubbles", &g_unk009cdb3c, 0},
-    {"icerink", &g_unk009cdb38, 0x20000000},
-    {"supergonk", &g_unk009cdae0, 0},
-    {"poomoney", &g_unk009cdaec, 0x200000},
-    {"walkietalkiedisable", &g_unk009cdb10, 0},
-    {"powerbrickdetector", &g_unk009cdaf0, 0x40000},
-    {"superslap", &g_unk009cdaf4, 0},
-    {"forcezipup", &g_unk009cdafc, 0x800000},
-    {"coinmagnet", &g_unk009cdae8, 0x238000},
-    {"disarmtroopers", &g_unk009cdb04, 0},
-    {"characterstuds", &g_unk009cdb28, 0x200000},
-    {"perfectdeflect", &g_unk009cdb14, 0x100000},
-    {"explodingblasterbolts", &g_unk009cdb08, 0},
-    {"forcepull", &g_unk009cdb18, 0},
-    {"vehiclesmartbomb", &g_unk009cdb0c, 0},
-    {"superastromech", &g_unk009cdb1c, 0},
-    {"superjedislam", &g_unk009cdb24, 0},
-    {"superthermaldetonator", &g_unk009cdb00, 0},
-    {"deflectbolts", &g_unk009cdaf8, 0xb0000},
-    {"darkside", &g_unk009cdb20, 0},
-    {"superblasters", &g_unk009cd9e0, 0x32002},
-    {"fastforce", &g_unk009cd9e4, 0x412000},
-    {"supersabres", &g_unk009cdab4, 0x12400},
-    {"tractorbeam", &g_unk009cdad8, 0x20000},
-    {"invincibility", &g_unk009cd9e8, 0x32080},
-    {"scorex2", &g_unk009cd9ec, 0x230004},
-    {"selfdestruct", &g_unk009cdad0, 0},
-    {"fastbuild", &g_unk009cd9f0, 0x16000},
-    {"scorex4", &g_unk009cd9f4, 0x200008},
-    {"regenerate", &g_unk009cd9f8, 0x33000},
-    {"minikitdetector", &g_unk009cd9fc, 0x200},
-    {"scorex6", &g_unk009cda00, 0x200010},
-    {"superzapper", &g_unk009cda04, 0x2000},
-    {"rockets", &g_unk009cda08, 0x2000},
-    {"scorex8", &g_unk009cda0c, 0x200020},
-    {"superewokcatapult", &g_unk009cdadc, 0},
-    {"infinitetorpedos", &g_unk009cdad4, 0},
-    {"scorex10", &g_unk009cda10, 0x200040},
-    {"fastdig", &g_unk009cdb2c, 0x8012000},
-    {"fastmechanic", &g_unk009cdb30, 0x10012000},
-    {"instantcablezap", &g_unk009cdb40, 0},
-    {"superfreeze", &g_unk009cdb44, 0},
-    {"immunetofreeze", &g_unk009cdb48, 0},
-    {"extrahearts", &g_unk009cdb4c, 0},
-    {"alwaysscoremultiply", &g_unk009cdb50, 0x200000},
-    {"adaptivedifficulty", &g_unk009cda14, 0x1000000},
-    {"sonardisable", &g_unk009cdb34, 0x2000000},
-    {"sonar360", &g_unk009cda1c, 0x2000000},
-    {"sonarbats", &g_unk009cda48, 0x2000000},
-    {"moredetonators", &g_unk009cda20, 0x2000000},
-    {"glideslam", &g_unk009cda24, 0x42000000},
-    {"magnetmove", &g_unk009cda28, 0x2000000},
-    {"attractospeed", &g_unk009cda2c, 0x82000000},
-    {"technodecoy", &g_unk009cda30, 0x2000000},
-    {"heataura", &g_unk009cda34, 0x2000000},
-    {"morebatarangtargets", &g_unk009cda38, 0x2000000},
-    {"batarangmaxdmg", &g_unk009cda3c, 0x2000000},
-    {"fastbatarangs", &g_unk009cda40, 0x2000000},
-    {"sharddetector", &g_unk009cda44, 0x102000000ULL},
-    {"fastgrapple", &g_unk009cda4c, 0x202000000ULL},
-    {"flamingbatarangs", &g_unk009cda50, 0x2000000},
-    {"freezingbatarangs", &g_unk009cda54, 0x2000000},
-    {"armourplating", &g_unk009cda58, 0x2000000},
+CHEAT_s g_unk00935f10[71] = {
+    {"extratoggle", &g_unk009cc9d8, 0x100},
+    {"poo", &g_unk009ccabc, 0},
+    {"disguises", &g_unk009cc9dc, 0},
+    {"daisychains", &g_unk009ccac8, 0},
+    {"c3pobits", &g_unk009ccab8, 0},
+    {"towdeathstar", &g_unk009ccacc, 0},
+    {"silhouettes", &g_unk009cca18, 0x1},
+    {"beepbeep", &g_unk009ccae4, 0},
+    {"hitbubbles", &g_unk009ccb3c, 0},
+    {"icerink", &g_unk009ccb38, 0x20000000},
+    {"supergonk", &g_unk009ccae0, 0},
+    {"poomoney", &g_unk009ccaec, 0x200000},
+    {"walkietalkiedisable", &g_unk009ccb10, 0},
+    {"powerbrickdetector", &g_unk009ccaf0, 0x40000},
+    {"superslap", &g_unk009ccaf4, 0},
+    {"forcezipup", &g_unk009ccafc, 0x800000},
+    {"coinmagnet", &g_unk009ccae8, 0x238000},
+    {"disarmtroopers", &g_unk009ccb04, 0},
+    {"characterstuds", &g_unk009ccb28, 0x200000},
+    {"perfectdeflect", &g_unk009ccb14, 0x100000},
+    {"explodingblasterbolts", &g_unk009ccb08, 0},
+    {"forcepull", &g_unk009ccb18, 0},
+    {"vehiclesmartbomb", &g_unk009ccb0c, 0},
+    {"superastromech", &g_unk009ccb1c, 0},
+    {"superjedislam", &g_unk009ccb24, 0},
+    {"superthermaldetonator", &g_unk009ccb00, 0},
+    {"deflectbolts", &g_unk009ccaf8, 0xb0000},
+    {"darkside", &g_unk009ccb20, 0},
+    {"superblasters", &g_unk009cc9e0, 0x32002},
+    {"fastforce", &g_unk009cc9e4, 0x412000},
+    {"supersabres", &g_unk009ccab4, 0x12400},
+    {"tractorbeam", &g_unk009ccad8, 0x20000},
+    {"invincibility", &g_unk009cc9e8, 0x32080},
+    {"scorex2", &g_unk009cc9ec, 0x230004},
+    {"selfdestruct", &g_unk009ccad0, 0},
+    {"fastbuild", &g_unk009cc9f0, 0x16000},
+    {"scorex4", &g_unk009cc9f4, 0x200008},
+    {"regenerate", &g_unk009cc9f8, 0x33000},
+    {"minikitdetector", &g_unk009cc9fc, 0x200},
+    {"scorex6", &g_unk009cca00, 0x200010},
+    {"superzapper", &g_unk009cca04, 0x2000},
+    {"rockets", &g_unk009cca08, 0x2000},
+    {"scorex8", &g_unk009cca0c, 0x200020},
+    {"superewokcatapult", &g_unk009ccadc, 0},
+    {"infinitetorpedos", &g_unk009ccad4, 0},
+    {"scorex10", &g_unk009cca10, 0x200040},
+    {"fastdig", &g_unk009ccb2c, 0x8012000},
+    {"fastmechanic", &g_unk009ccb30, 0x10012000},
+    {"instantcablezap", &g_unk009ccb40, 0},
+    {"superfreeze", &g_unk009ccb44, 0},
+    {"immunetofreeze", &g_unk009ccb48, 0},
+    {"extrahearts", &g_unk009ccb4c, 0},
+    {"alwaysscoremultiply", &g_unk009ccb50, 0x200000},
+    {"adaptivedifficulty", &g_unk009cca14, 0x1000000},
+    {"sonardisable", &g_unk009ccb34, 0x2000000},
+    {"sonar360", &g_unk009cca1c, 0x2000000},
+    {"sonarbats", &g_unk009cca48, 0x2000000},
+    {"moredetonators", &g_unk009cca20, 0x2000000},
+    {"glideslam", &g_unk009cca24, 0x42000000},
+    {"magnetmove", &g_unk009cca28, 0x2000000},
+    {"attractospeed", &g_unk009cca2c, 0x82000000},
+    {"technodecoy", &g_unk009cca30, 0x2000000},
+    {"heataura", &g_unk009cca34, 0x2000000},
+    {"morebatarangtargets", &g_unk009cca38, 0x2000000},
+    {"batarangmaxdmg", &g_unk009cca3c, 0x2000000},
+    {"fastbatarangs", &g_unk009cca40, 0x2000000},
+    {"sharddetector", &g_unk009cca44, 0x102000000ULL},
+    {"fastgrapple", &g_unk009cca4c, 0x202000000ULL},
+    {"flamingbatarangs", &g_unk009cca50, 0x2000000},
+    {"freezingbatarangs", &g_unk009cca54, 0x2000000},
+    {"armourplating", &g_unk009cca58, 0x2000000},
 };
-CHARVARIANT g_unk00937394[14] = {
+CHARVARIANT g_unk00936394[14] = {
     {"weirdo"}, {"stormtrooper"}, {"fett"},     {"battledroid"}, {"clone"},
     {"tie"},    {"luke"},         {"critter"},  {"henchman"},    {"police"},
     {"civvy"},  {"joker"},        {"catwoman"}, {"wreckingball"}};
-extern Unk5a64b0Entry g_unk009373d0[3];
-Unk5a64b0Block g_unk009373cc = {g_unk009373d0};
-Unk5a64b0Entry g_unk009373d0[3] = {
+extern Unk5a6490Entry g_unk009363d0[3];
+Unk5a6490Block g_unk009363cc = {g_unk009363d0};
+Unk5a6490Entry g_unk009363d0[3] = {
     {"Default",
      0,
      0,
@@ -329,31 +329,31 @@ Unk5a64b0Entry g_unk009373d0[3] = {
      0,
      0},
 };
-i16 g_unk009375b0[8] = {'0', '1', '2', '3', '4', '5', '6', -1};
+i16 g_unk009365b0[8] = {'0', '1', '2', '3', '4', '5', '6', -1};
 struct Unk0040c390Obj;
 static void Unk_004335f0(Unk0040c390Obj *obj, u32 *out);
-SHARDSYS g_unk009375c0 = {g_unk009375b0, (void *)Unk_004335f0, 0};
-ZIPUPSTATE g_unk009375cc = {
+SHARDSYS g_unk009365c0 = {g_unk009365b0, (void *)Unk_004335f0, 0};
+ZIPUPSTATE g_unk009365cc = {
     61,      63,   65,      0xffff, 0xffff, 0xffff, {0.0f, -0.1143f, -0.0859f},
     0.8896f, 0.0f, 1.9884f, 0.0f,   1.439f, 0.84f,  {1},
     -1};
-u16 g_unk00937604[2] = {46, 47};
-extern i16 g_unk009cd9b0;
-extern i16 g_unk009cd9b4;
-extern i16 g_unk009cd9b8;
-extern i16 g_unk009cd9bc;
-extern i16 g_unk009cd9c4;
-extern i16 g_unk009cd9c8;
-extern i16 g_unk009cd9cc;
-extern i16 g_unk009cd9d0;
-extern i16 g_unk009cd9ac;
-extern i16 g_unk009cd9c0;
-SUIT_s g_unk00937608[10] = {
+u16 g_unk00936604[2] = {46, 47};
+extern i16 g_unk009cc9b0;
+extern i16 g_unk009cc9b4;
+extern i16 g_unk009cc9b8;
+extern i16 g_unk009cc9bc;
+extern i16 g_unk009cc9c4;
+extern i16 g_unk009cc9c8;
+extern i16 g_unk009cc9cc;
+extern i16 g_unk009cc9d0;
+extern i16 g_unk009cc9ac;
+extern i16 g_unk009cc9c0;
+SUIT_s g_unk00936608[10] = {
     {"batman",
      "batgirl",
      "batman",
      0,
-     &g_unk009cd9ac,
+     &g_unk009cc9ac,
      0,
      98,
      98,
@@ -369,7 +369,7 @@ SUIT_s g_unk00937608[10] = {
      "batgirl",
      "batman_heat",
      "heat",
-     &g_unk009cd9b0,
+     &g_unk009cc9b0,
      1,
      98,
      105,
@@ -385,7 +385,7 @@ SUIT_s g_unk00937608[10] = {
      "batgirl",
      "batman_glide",
      "glide",
-     &g_unk009cd9b4,
+     &g_unk009cc9b4,
      770,
      98,
      97,
@@ -401,7 +401,7 @@ SUIT_s g_unk00937608[10] = {
      "batgirl",
      "batman_demolition",
      "demolition",
-     &g_unk009cd9b8,
+     &g_unk009cc9b8,
      772,
      98,
      99,
@@ -417,7 +417,7 @@ SUIT_s g_unk00937608[10] = {
      "batgirl",
      "batman_sonar",
      "sonar",
-     &g_unk009cd9bc,
+     &g_unk009cc9bc,
      8,
      98,
      104,
@@ -433,7 +433,7 @@ SUIT_s g_unk00937608[10] = {
      "nightwing",
      "robin",
      0,
-     &g_unk009cd9c0,
+     &g_unk009cc9c0,
      0,
      114,
      114,
@@ -449,7 +449,7 @@ SUIT_s g_unk00937608[10] = {
      "nightwing",
      "robin_water",
      "scuba",
-     &g_unk009cd9c4,
+     &g_unk009cc9c4,
      272,
      114,
      119,
@@ -465,7 +465,7 @@ SUIT_s g_unk00937608[10] = {
      "nightwing",
      "robin_technology",
      "techno",
-     &g_unk009cd9c8,
+     &g_unk009cc9c8,
      288,
      114,
      116,
@@ -481,7 +481,7 @@ SUIT_s g_unk00937608[10] = {
      "nightwing",
      "robin_magnet",
      "magno",
-     &g_unk009cd9cc,
+     &g_unk009cc9cc,
      64,
      114,
      109,
@@ -497,7 +497,7 @@ SUIT_s g_unk00937608[10] = {
      "nightwing",
      "robin_attract",
      "attracto",
-     &g_unk009cd9d0,
+     &g_unk009cc9d0,
      384,
      114,
      100,
@@ -511,12 +511,12 @@ SUIT_s g_unk00937608[10] = {
      0},
 };
 struct AREADATA_s;
-extern i32 g_unk009ca904;
-extern AREADATA_s *AREA_9ca908;
-extern AREADATA_s *AREA_9ca8f8;
-extern AREADATA_s *AREA_9ca8fc;
-extern struct AREADATA_s *AREA_9ca900;
-Unk004e59a0Ent g_unk00937928[55] = {
+extern i32 g_unk009c9904;
+extern AREADATA_s *AREA_9c9908;
+extern AREADATA_s *AREA_9c98f8;
+extern AREADATA_s *AREA_9c98fc;
+extern struct AREADATA_s *AREA_9c9900;
+Unk004e59a0Ent g_unk00936928[55] = {
     {860, 0, -1, 0, 0},
     {861, 0, -1, 0, 0},
     {862, 0, -1, 0, 0},
@@ -530,36 +530,36 @@ Unk004e59a0Ent g_unk00937928[55] = {
     {870, 0, -1, 0, 8000},
     {871, 0, -1, 0, 9000},
     {872, 0, -1, 0, 10000},
-    {873, 1, -1, &g_unk009ca904, 11000},
-    {874, 1, -1, &AREA_9ca908, 12000},
-    {875, 1, -1, &AREA_9ca8f8, 13000},
-    {876, 1, -1, &AREA_9ca8fc, 14000},
-    {877, 1, -1, &AREA_9ca900, 15000},
-    {878, 1, -1, &g_unk009ca904, 16000},
-    {879, 1, -1, &AREA_9ca908, 17000},
-    {880, 1, -1, &AREA_9ca8f8, 18000},
-    {881, 1, -1, &AREA_9ca8fc, 19000},
-    {882, 1, -1, &AREA_9ca900, 20000},
-    {883, 1, -1, &g_unk009ca904, 21000},
-    {884, 1, -1, &AREA_9ca908, 22000},
-    {885, 1, -1, &AREA_9ca8f8, 23000},
-    {886, 1, -1, &AREA_9ca8fc, 24000},
-    {887, 1, -1, &AREA_9ca900, 25000},
-    {888, 1, -1, &g_unk009ca904, 26000},
-    {889, 1, -1, &AREA_9ca908, 27000},
-    {890, 1, -1, &AREA_9ca8f8, 28000},
-    {891, 1, -1, &AREA_9ca8fc, 29000},
-    {892, 1, -1, &AREA_9ca900, 30000},
-    {893, 1, -1, &g_unk009ca904, 31000},
-    {894, 1, -1, &AREA_9ca908, 32000},
-    {895, 1, -1, &AREA_9ca8f8, 33000},
-    {896, 1, -1, &AREA_9ca8fc, 34000},
-    {897, 1, -1, &AREA_9ca900, 35000},
-    {898, 1, -1, &g_unk009ca904, 36000},
-    {899, 1, -1, &AREA_9ca908, 37000},
-    {900, 1, -1, &AREA_9ca908, 38000},
-    {901, 1, -1, &AREA_9ca908, 39000},
-    {902, 1, -1, &AREA_9ca908, 40000},
+    {873, 1, -1, &g_unk009c9904, 11000},
+    {874, 1, -1, &AREA_9c9908, 12000},
+    {875, 1, -1, &AREA_9c98f8, 13000},
+    {876, 1, -1, &AREA_9c98fc, 14000},
+    {877, 1, -1, &AREA_9c9900, 15000},
+    {878, 1, -1, &g_unk009c9904, 16000},
+    {879, 1, -1, &AREA_9c9908, 17000},
+    {880, 1, -1, &AREA_9c98f8, 18000},
+    {881, 1, -1, &AREA_9c98fc, 19000},
+    {882, 1, -1, &AREA_9c9900, 20000},
+    {883, 1, -1, &g_unk009c9904, 21000},
+    {884, 1, -1, &AREA_9c9908, 22000},
+    {885, 1, -1, &AREA_9c98f8, 23000},
+    {886, 1, -1, &AREA_9c98fc, 24000},
+    {887, 1, -1, &AREA_9c9900, 25000},
+    {888, 1, -1, &g_unk009c9904, 26000},
+    {889, 1, -1, &AREA_9c9908, 27000},
+    {890, 1, -1, &AREA_9c98f8, 28000},
+    {891, 1, -1, &AREA_9c98fc, 29000},
+    {892, 1, -1, &AREA_9c9900, 30000},
+    {893, 1, -1, &g_unk009c9904, 31000},
+    {894, 1, -1, &AREA_9c9908, 32000},
+    {895, 1, -1, &AREA_9c98f8, 33000},
+    {896, 1, -1, &AREA_9c98fc, 34000},
+    {897, 1, -1, &AREA_9c9900, 35000},
+    {898, 1, -1, &g_unk009c9904, 36000},
+    {899, 1, -1, &AREA_9c9908, 37000},
+    {900, 1, -1, &AREA_9c9908, 38000},
+    {901, 1, -1, &AREA_9c9908, 39000},
+    {902, 1, -1, &AREA_9c9908, 40000},
     {903, 3, -1, 0, 41000},
     {904, 3, -1, 0, 42000},
     {905, 3, -1, 0, 43000},
@@ -580,12 +580,12 @@ extern i16 id_JOKER_GOON_GUN;
 extern i16 id_ALFRED;
 extern i16 id_PENGUIN_GOON_GUN;
 extern i16 id_RIDDLER_GOON_GUN;
-i16 *g_unk00937bbc[8] = {
+i16 *g_unk00936bbc[8] = {
     &id_BAT,    &id_JOKER_GOON_GUN,   &id_WEIRDO1,          &id_WEIRDO2,
     &id_ALFRED, &id_PENGUIN_GOON_GUN, &id_RIDDLER_GOON_GUN, 0};
-char *g_unk00937bdc = "credits";
+char *g_unk00936bdc = "credits";
 // The last entry ends the table.
-SECURITYDOORTYPE_s g_unk00937be0[3] = {
+SECURITYDOORTYPE_s g_unk00936be0[3] = {
     {"NoDoor",
      1,
      56,
@@ -660,71 +660,71 @@ SECURITYDOORTYPE_s g_unk00937be0[3] = {
 };
 struct LEVELDATA_s;
 extern LEVELDATA_s *BatcaveLevels[6];
-Unk60f560Entry g_unk00937d84[5] = {
+Unk60f530Entry g_unk00936d84[5] = {
     {(i32 *)BatcaveLevels, 4, 0x232},
     {(i32 *)BatcaveLevels, 8, 0x16d},
     {(i32 *)BatcaveLevels, 0x10, 0x16d},
     {(i32 *)BatcaveLevels, 0x20, 0x16d},
     {0, 0, 0},
 };
-u32 g_937dc0 = 204;
-u32 g_937dc4 = 205;
-extern i16 g_unk009cd950;
-CHEATENTRY_s g_unk00937dc8[37] = {
-    {&g_unk00936f10[53], 0, "------", -1, 0, 0, 0, 0},
-    {&g_unk00936f10[6], 10000, "YK4TPH", -1, "shopextra01", 0, 0, 0},
-    {&g_unk00936f10[7], 20000, "RAFTU8", -1, "shopextra02", 0, 0, 0},
-    {&g_unk00936f10[9], 30000, "KLKL4G", -1, "shopextra03", 0, 0, 0},
-    {&g_unk00936f10[2], 40000, "GEC3MD", -1, "shopextra04", 0, 0, 0},
-    {&g_unk00936f10[0], 50000, "EWAW7W", -1, "shopextra05", 0, 0, 0},
-    {&g_unk00936f10[33], 1000000, "N4NR3E", -1, "brickextra01", 0, 0, 0},
-    {&g_unk00936f10[36], 2000000, "CX9MAT", -1, "brickextra02", 0, 0, 0},
-    {&g_unk00936f10[39], 3000000, "MLVNF2", -1, "brickextra03", 0, 0, 0},
-    {&g_unk00936f10[42], 4000000, "WCCDB9", -1, "brickextra04", 0, 0, 0},
-    {&g_unk00936f10[45], 5000000, "18HW07", -1, "brickextra05", 0, 0, 0},
-    {&g_unk00936f10[16], 100000, "LK2DY4", -1, "brickextra07", 0, 0, 0},
-    {&g_unk00936f10[18], 200000, "DY13BD", -1, "brickextra08", 0, 0, 0},
-    {&g_unk00936f10[38], 300000, "ZXGH9J", -1, "brickextra09", 0, 0, 0},
-    {&g_unk00936f10[13], 400000, "MMN786", -1, "brickextra10", 0, 0, 0},
-    {&g_unk00936f10[52], 500000, "9LRGNB", -1, "brickextra10", 0, 0, 0},
-    {&g_unk00936f10[35], 100000, "GHJ2DY", -1, "brickextra06", 0, 0, 0},
-    {&g_unk00936f10[50], 200000, "JXUDY6", -1, "brickextra11", 0, 0, 0},
-    {&g_unk00936f10[37], 300000, "HJH7HJ", -1, "brickextra13", 0, 0, 0},
-    {&g_unk00936f10[51], 400000, "ML3KHP", -1, "brickextra14", 0, 0, 0},
-    {&g_unk00936f10[32], 500000, "WYD5CP", -1, "brickextra15", 0, 0, 0},
-    {&g_unk00936f10[67], 10000, "RM4PR8", -1, "suitupgrade01", &g_unk009cd950,
+u32 g_936dc0 = 204;
+u32 g_936dc4 = 205;
+extern i16 g_unk009cc950;
+CHEATENTRY_s g_unk00936dc8[37] = {
+    {&g_unk00935f10[53], 0, "------", -1, 0, 0, 0, 0},
+    {&g_unk00935f10[6], 10000, "YK4TPH", -1, "shopextra01", 0, 0, 0},
+    {&g_unk00935f10[7], 20000, "RAFTU8", -1, "shopextra02", 0, 0, 0},
+    {&g_unk00935f10[9], 30000, "KLKL4G", -1, "shopextra03", 0, 0, 0},
+    {&g_unk00935f10[2], 40000, "GEC3MD", -1, "shopextra04", 0, 0, 0},
+    {&g_unk00935f10[0], 50000, "EWAW7W", -1, "shopextra05", 0, 0, 0},
+    {&g_unk00935f10[33], 1000000, "N4NR3E", -1, "brickextra01", 0, 0, 0},
+    {&g_unk00935f10[36], 2000000, "CX9MAT", -1, "brickextra02", 0, 0, 0},
+    {&g_unk00935f10[39], 3000000, "MLVNF2", -1, "brickextra03", 0, 0, 0},
+    {&g_unk00935f10[42], 4000000, "WCCDB9", -1, "brickextra04", 0, 0, 0},
+    {&g_unk00935f10[45], 5000000, "18HW07", -1, "brickextra05", 0, 0, 0},
+    {&g_unk00935f10[16], 100000, "LK2DY4", -1, "brickextra07", 0, 0, 0},
+    {&g_unk00935f10[18], 200000, "DY13BD", -1, "brickextra08", 0, 0, 0},
+    {&g_unk00935f10[38], 300000, "ZXGH9J", -1, "brickextra09", 0, 0, 0},
+    {&g_unk00935f10[13], 400000, "MMN786", -1, "brickextra10", 0, 0, 0},
+    {&g_unk00935f10[52], 500000, "9LRGNB", -1, "brickextra10", 0, 0, 0},
+    {&g_unk00935f10[35], 100000, "GHJ2DY", -1, "brickextra06", 0, 0, 0},
+    {&g_unk00935f10[50], 200000, "JXUDY6", -1, "brickextra11", 0, 0, 0},
+    {&g_unk00935f10[37], 300000, "HJH7HJ", -1, "brickextra13", 0, 0, 0},
+    {&g_unk00935f10[51], 400000, "ML3KHP", -1, "brickextra14", 0, 0, 0},
+    {&g_unk00935f10[32], 500000, "WYD5CP", -1, "brickextra15", 0, 0, 0},
+    {&g_unk00935f10[67], 10000, "RM4PR8", -1, "suitupgrade01", &g_unk009cc950,
      0, 0},
-    {&g_unk00936f10[65], 20000, "JRBDCB", -1, "suitupgrade02", &g_unk009cd950,
+    {&g_unk00935f10[65], 20000, "JRBDCB", -1, "suitupgrade02", &g_unk009cc950,
      0, 0},
-    {&g_unk00936f10[63], 30000, "XWP645", -1, "suitupgrade03", &g_unk009cd950,
+    {&g_unk00935f10[63], 30000, "XWP645", -1, "suitupgrade03", &g_unk009cc950,
      0, 0},
-    {&g_unk00936f10[68], 40000, "D8NYWH", -1, "suitupgrade04", &g_unk009cd9b0,
+    {&g_unk00935f10[68], 40000, "D8NYWH", -1, "suitupgrade04", &g_unk009cc9b0,
      0, 0},
-    {&g_unk00936f10[58], 50000, "BBD7BY", -1, "suitupgrade05", &g_unk009cd9b4,
+    {&g_unk00935f10[58], 50000, "BBD7BY", -1, "suitupgrade05", &g_unk009cc9b4,
      0, 0},
-    {&g_unk00936f10[57], 10000, "TNTN6B", -1, "suitupgrade06", &g_unk009cd9b8,
+    {&g_unk00935f10[57], 10000, "TNTN6B", -1, "suitupgrade06", &g_unk009cc9b8,
      0, 0},
-    {&g_unk00936f10[70], 20000, "N8JZEK", -1, "suitupgrade07", &g_unk009cd9b8,
+    {&g_unk00935f10[70], 20000, "N8JZEK", -1, "suitupgrade07", &g_unk009cc9b8,
      0, 0},
-    {&g_unk00936f10[54], 30000, "THTL4X", -1, "suitupgrade08", &g_unk009cd9bc,
+    {&g_unk00935f10[54], 30000, "THTL4X", -1, "suitupgrade08", &g_unk009cc9bc,
      0, 0},
-    {&g_unk00936f10[55], 40000, "TL3EKT", -1, "suitupgrade09", &g_unk009cd9bc,
+    {&g_unk00935f10[55], 40000, "TL3EKT", -1, "suitupgrade09", &g_unk009cc9bc,
      0, 0},
-    {&g_unk00936f10[56], 50000, "XFP4E2", -1, "suitupgrade10", &g_unk009cd9bc,
+    {&g_unk00935f10[56], 50000, "XFP4E2", -1, "suitupgrade10", &g_unk009cc9bc,
      0, 0},
-    {&g_unk00936f10[69], 10000, "XPN4NG", -1, "suitupgrade11", &g_unk009cd9c4,
+    {&g_unk00935f10[69], 10000, "XPN4NG", -1, "suitupgrade11", &g_unk009cc9c4,
      0, 0},
-    {&g_unk00936f10[61], 20000, "TQ09K3", -1, "suitupgrade12", &g_unk009cd9c8,
+    {&g_unk00935f10[61], 20000, "TQ09K3", -1, "suitupgrade12", &g_unk009cc9c8,
      0, 0},
-    {&g_unk00936f10[59], 30000, "ZOLM6N", -1, "suitupgrade13", &g_unk009cd9cc,
+    {&g_unk00935f10[59], 30000, "ZOLM6N", -1, "suitupgrade13", &g_unk009cc9cc,
      0, 0},
-    {&g_unk00936f10[60], 40000, "EVG26J", -1, "suitupgrade14", &g_unk009cd9d0,
+    {&g_unk00935f10[60], 40000, "EVG26J", -1, "suitupgrade14", &g_unk009cc9d0,
      0, 0},
-    {&g_unk00936f10[66], 50000, "KHJ544", -1, "suitupgrade15", &g_unk009cd9d0,
+    {&g_unk00935f10[66], 50000, "KHJ544", -1, "suitupgrade15", &g_unk009cc9d0,
      0, 0},
     {0, 0, "", 0, 0, 0, 0, 0},
 };
-LEVELSPLINE g_unk009381d8[26] = {
+LEVELSPLINE g_unk009371d8[26] = {
     {0, "start", 2, 0, -1, -1},
     {0, "start_cam", 2, 0, -1, -1},
     {0, "point_cam", 2, 2, -1, -1},
@@ -754,7 +754,7 @@ LEVELSPLINE g_unk009381d8[26] = {
 };
 // The level objects, ended by type 0xff;
 // LevelObject_AddExtra puts the ones of the level files after them.
-Unk426270Sc g_unk00938378[750] = {
+Unk426270Sc g_unk00937378[750] = {
     {4, {0, 0, 0}, "save_icon"},
     {1, {0, 0, 0}, "parallax"},
     {1, {0, 0, 0}, "legal"},
@@ -1003,12 +1003,12 @@ Unk426270Sc g_unk00938378[750] = {
     {1, {0, 0, 0}, "Question_Mark"},
     {255, {0, 0, 0}, 0},
 };
-f32 g_unk0093a4a4 = 30.0f;
-f32 g_unk0093a4a8 = 0.1f;
-i32 g_unk0093a4ac = 5;
-f32 g_unk0093a4b0 = 0.5f;
-i32 g_unk0093a4c4[2] = {-1, -1};
-char *g_unk0093a4d0[400] = {
+f32 g_unk009394a4 = 30.0f;
+f32 g_unk009394a8 = 0.1f;
+i32 g_unk009394ac = 5;
+f32 g_unk009394b0 = 0.5f;
+i32 g_unk009394c4[2] = {-1, -1};
+char *g_unk009394d0[400] = {
     "SABRE_RED",      "SABER_GREEN",    "SABER_BLUE",     "SABER_PURPLE",
     "COIN_BLUE",      "R2D2THRUSTER",   "SPLASH",         "BIGSPLASH",
     "MUDSPLASH",      "HEART",          "HEART_BIG",      "MINI_01",
@@ -1045,7 +1045,7 @@ char *g_unk0093a4d0[400] = {
     "GOOP",           "GOOPSTEP",       "DAMAGE_SMOKE",   "DAMAGE_FLAME",
     "TRANS_IMP",
 };
-char *g_unk0093ab10[64] = {"PART_BLACK_3", "DRAG_PART_1",   "RED_BRICK",
+char *g_unk00939b10[64] = {"PART_BLACK_3", "DRAG_PART_1",   "RED_BRICK",
                            "PART_ICE",     "PART_PURPLE_2", "RUBBISH"};
 struct Unk0040c390Obj;
 struct AREADATA_s;
@@ -1075,28 +1075,28 @@ struct Unk433b50Obj;
 u32 Unk_00433910(void *context, Unk433910Obj *obj, u32 flags);
 void FUN_00433970(Unk433b50Obj *obj, NUVEC *position);
 void FUN_00433b50(Unk433b50Obj *obj, NUVEC *position);
-CUSTOMISERSLOT_s *g_unk009c59d0 = 0;
+CUSTOMISERSLOT_s *g_unk009c49d0 = 0;
 ADAPTIVEDIFFICULTY adaptivedifficulty = {0};
-GAMESAVE_s *g_unk009c59e0 = 0; // the save as it was when the level began
-nuvec_s g_unk009c59e4 = {0};
+GAMESAVE_s *g_unk009c49e0 = 0; // the save as it was when the level began
+nuvec_s g_unk009c49e4 = {0};
 Save4_00434120 TempOptions = {0};
-i32 g_unk009c5a00 = 0;
-i32 g_unk009c5a04 = 0;
+i32 g_unk009c4a00 = 0;
+i32 g_unk009c4a04 = 0;
 i32 LSW1 = 0;
-i32 g_unk009c5a0c = 0;
+i32 g_unk009c4a0c = 0;
 i32 NewMode = 0;
-f32 g_unk009c5a14 = 0.0f;
-i16 *g_unk009c5a18[1] = {0};
-PointInfo00434630 g_unk009c5a1c = {0};
-i32 g_unk009c5a54 = 0;
-i32 g_unk009c5a58 = 0;
-i32 g_unk009c5a5c = 0;
-i32 g_unk009c5a60 = 0;
-i32 g_unk009c5a64 = 0;
+f32 g_unk009c4a14 = 0.0f;
+i16 *g_unk009c4a18[1] = {0};
+PointInfo00434630 g_unk009c4a1c = {0};
+i32 g_unk009c4a54 = 0;
+i32 g_unk009c4a58 = 0;
+i32 g_unk009c4a5c = 0;
+i32 g_unk009c4a60 = 0;
+i32 g_unk009c4a64 = 0;
 struct RIPPLE_SET;
-RIPPLE_SET *g_unk009c5b24 = 0;
-f32 g_unk009c5b30 = 0.0f;
-f32 g_unk009c5b34 = 0.0f;
+RIPPLE_SET *g_unk009c4b24 = 0;
+f32 g_unk009c4b30 = 0.0f;
+f32 g_unk009c4b34 = 0.0f;
 
 static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
@@ -1115,10 +1115,10 @@ struct SOCKPOSITION_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 extern i32 GAMEDEMO;
 
-struct Cust006130b0Obj;
-extern "C" Cust006130b0Obj g_obj00acad30;
+struct Cust00613080Obj;
+extern "C" Cust00613080Obj g_obj00ac9d30;
 
-u8 *Unk_00431a70(void) { return ((u8 *)&g_obj00acad30.saved); }
+u8 *Unk_00431a70(void) { return ((u8 *)&g_obj00ac9d30.saved); }
 
 extern "C" void *memset(void *dst, int c, unsigned int n);
 
@@ -1131,7 +1131,7 @@ void AdaptiveDifficultyReset(void) {
 
 f32 FUN_00431ac0(ADAPTIVEDIFFICULTY *c, f32 delta) {
   if (c) {
-    if (Cheat_IsOn(&g_unk00936f10[CHEAT_ADAPTIVEDIFFICULTY]) &&
+    if (Cheat_IsOn(&g_unk00935f10[CHEAT_ADAPTIVEDIFFICULTY]) &&
         BonusArea == 0 && GAMEDEMO == 0) {
       f32 v = delta + c->accumulator;
       c->accumulator = v;
@@ -1157,19 +1157,19 @@ extern f32 FRAMETIME;
 
 f32 FUN_00431b90(ADAPTIVEDIFFICULTY *c) {
   if (c != 0) {
-    if (Cheat_IsOn(&g_unk00936f10[CHEAT_ADAPTIVEDIFFICULTY]) &&
+    if (Cheat_IsOn(&g_unk00935f10[CHEAT_ADAPTIVEDIFFICULTY]) &&
         BonusArea == 0 && GAMEDEMO == 0) {
       i32 inc;
-      if (c->accumulator < 1.0f && c->accumulator > 1.0f - g_unk0093a4a8) {
+      if (c->accumulator < 1.0f && c->accumulator > 1.0f - g_unk009394a8) {
         inc = 1;
       } else {
         inc = 0;
-        if (!(c->accumulator > 0.0f && c->accumulator < g_unk0093a4a8 + 0.0)) {
+        if (!(c->accumulator > 0.0f && c->accumulator < g_unk009394a8 + 0.0)) {
           return c->accumulator;
         }
       }
       c->time_elapsed += FRAMETIME;
-      if (c->time_elapsed >= g_unk0093a4a4) {
+      if (c->time_elapsed >= g_unk009394a4) {
         c->accumulator = 0.5f;
         if (inc) {
           c->level += 1;
@@ -1196,8 +1196,8 @@ void Unk_00431cd0(char **p) {
   Game_ = a;
   a = (GAMESAVE_s *)(((u32)*p + 0xf) & ~0xf);
   *p = (char *)a + 0x7e18;
-  g_unk009c59e0 = a;
-  g_unk009c59d0 = Game_->customiser;
+  g_unk009c49e0 = a;
+  g_unk009c49d0 = Game_->customiser;
 }
 
 struct Unk431d20Options {
@@ -1254,47 +1254,47 @@ struct CHARACTERMODEL_s;
 u32 AnimFlags(CHARACTERMODEL_s *model, i32 animation);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-extern i16 g_unk00941770[4][8];
+extern i16 g_unk00940770[4][8];
 i32 Cheat_IsOn(CHEAT_s *cheat);
 i32 FUN_00426f80(GameObject_s *obj);
 
-extern i32 g_unk00a96070;
-extern f32 FRAMETIME, g_unk00a95fe4;
+extern i32 g_unk00a95070;
+extern f32 FRAMETIME, g_unk00a94fe4;
 extern VARIPTR permbuffer_base; // permanent buffer cursor
 extern f32 DEFAULTFPS;
-extern f32 g_unk00a9601c;
+extern f32 g_unk00a9501c;
 struct OPTIONSSAVE_s;
 extern OPTIONSSAVE_s *Game_OptionsSave;
 struct SC_LEVELSAVE;
-extern SC_LEVELSAVE *g_unk00aca8fc;
+extern SC_LEVELSAVE *g_unk00ac98fc;
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
 extern struct EPISODESAVE_s *EpisodeSave;
 extern u8 *Game_CharacterSave;
 struct STATUSCOLLECT_s;
 extern STATUSCOLLECT_s *Game_CompletionSave;
-extern u8 *g_unk00acd7fc;
-extern u8 *g_unk00ab08b0;
-extern u8 *g_unk00ab3994;
-extern u32 *g_unk00ad0c10;
-extern u32 *g_unk00abe2c0;
-extern u8 *g_unk00ad115c;
+extern u8 *g_unk00acc7fc;
+extern u8 *g_unk00aaf8b0;
+extern u8 *g_unk00ab2994;
+extern u32 *g_unk00acfc10;
+extern u32 *g_unk00abd2c0;
+extern u8 *g_unk00ad015c;
 struct Rec6;
-extern Rec6 *g_unk00ab09b0;
-extern u8 *g_unk00ad1160;
-extern u8 *g_unk00ad1164;
-extern i32 g_unk00ab0934;
-extern TIMER g_unk00a95ff0;
-extern TIMER g_unk00a96050;
+extern Rec6 *g_unk00aaf9b0;
+extern u8 *g_unk00ad0160;
+extern u8 *g_unk00ad0164;
+extern i32 g_unk00aaf934;
+extern TIMER g_unk00a94ff0;
+extern TIMER g_unk00a95050;
 extern i32 Text_Language;
 extern void (*Text_GameSetLanguageFn)(i32 language);
-extern void *g_unk00a95820;
-extern i16 g_unk009cd6f8;
+extern void *g_unk00a94820;
+extern i16 g_unk009cc6f8;
 extern WORLDINFO_s WorldInfo[2];
 extern char ZeroRTL[];
-extern i32 g_unk00961b30;
-extern u8 g_unk00941058[];
-extern u8 g_unk009cae40[];
+extern i32 g_unk00960b30;
+extern u8 g_unk00940058[];
+extern u8 g_unk009c9e40[];
 
 extern "C" void SaveSystemInitialiseEx(i32 slots, i32 (*make_save_hash)(void),
                                        void *save, i32 save_size, i32 arg5,
@@ -1307,16 +1307,16 @@ void ResetTimer(TIMER_s *timer, f32 reset_time);
 void SetAnimBlendMode(i32 mode);
 void SetAPIObjPlaySfxByIdFn(void (*play_sfx)(i32, nuvec_s *));
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
-void SetUnk009a6ea4(i32 v);
+void SetUnk009a5ea4(i32 v);
 i32 NuVideoGetAspect(void);
 struct OPTIONSSAVE_s;
-f32 SetSfxVolumeFromOptions0059f430(OPTIONSSAVE_s *options);
-f32 SetMusicVolumeFromOptions0059f3c0(OPTIONSSAVE_s *options);
+f32 SetSfxVolumeFromOptions0059f410(OPTIONSSAVE_s *options);
+f32 SetMusicVolumeFromOptions0059f3a0(OPTIONSSAVE_s *options);
 void Text_SetLanguage_Game(i32 language);
 i32 NuLanguageGet(void);
 void Text_SetLanguage(i32 language, i32 unused);
 void SetGizActionDefsDefault(void);
-i32 FUN_005c9620(WORLDINFO_s *world, i32 index);
+i32 FUN_005c9600(WORLDINFO_s *world, i32 index);
 void UnlockCheat(i32 cheat);
 void InitPartTable(char **names);
 void GameAudio_Reset();
@@ -1331,49 +1331,49 @@ void InitGameBeforeConfig(void) {
     // original has a copy of each. Which function it is isn't known.
     InitOptionsSaveDefaults_00431d20(0);
   }
-  if (g_unk00a96070 != 0) {
-    NuStrCpy(g_unk009cabdc, "BESLES-55135");
-    g_unk00a95fe4 = 0.02f;
+  if (g_unk00a95070 != 0) {
+    NuStrCpy(g_unk009c9bdc, "BESLES-55135");
+    g_unk00a94fe4 = 0.02f;
   } else {
-    NuStrCpy(g_unk009cabdc, "BASLUS-21785");
-    g_unk00a95fe4 = 1.0f / 60.0f;
+    NuStrCpy(g_unk009c9bdc, "BASLUS-21785");
+    g_unk00a94fe4 = 1.0f / 60.0f;
   }
-  FRAMETIME = g_unk00a95fe4;
-  DEFAULTFPS = 1.0f / g_unk00a95fe4;
-  g_unk00a95fe4 = 1.0f / 60.0f;
-  g_unk00a9601c = 0.1f;
+  FRAMETIME = g_unk00a94fe4;
+  DEFAULTFPS = 1.0f / g_unk00a94fe4;
+  g_unk00a94fe4 = 1.0f / 60.0f;
+  g_unk00a9501c = 0.1f;
   permbuffer_base.addr = (permbuffer_base.addr + 15) & ~15;
   Game_ = (GAMESAVE_s *)permbuffer_base.addr;
   permbuffer_base.addr += 0x7e18;
   permbuffer_base.addr = (permbuffer_base.addr + 15) & ~15;
   GAMESAVE_s *second = (GAMESAVE_s *)permbuffer_base.addr;
   permbuffer_base.addr += 0x7e18;
-  g_unk009c59e0 = second;
-  g_unk009c59d0 = Game_->customiser;
+  g_unk009c49e0 = second;
+  g_unk009c49d0 = Game_->customiser;
   SaveSystemInitialiseEx(6, GetGameU16_00431d70, Game_, 0x7e18, 1,
                          (i32)Unk_004dbe60);
   Game_OptionsSave = &Game_->options;
-  g_unk00aca8fc = &Game_->levels[0];
+  g_unk00ac98fc = &Game_->levels[0];
   Game_AreaSave = &Game_->areas[0];
   EpisodeSave = &Game_->episodes[0];
   Game_CharacterSave = Game_->characters;
   (*(u16 **)&Game_CompletionSave) = &Game_->completion_points;
-  g_unk00acd7fc = (u8 *)Game_->missions.best_times;
-  g_unk00ab08b0 = (u8 *)&Game_->coins;
-  g_unk00ab3994 = &Game_->longest_combo;
-  g_unk00ad0c10 = &Game_->item_mask;
-  g_unk00abe2c0 = Game_->cheats_on;
-  g_unk00ad115c = &Game_->minikits_completed;
-  g_unk00ab09b0 = (Rec6 *)Game_->super_counters;
-  g_unk00ad1160 = &Game_->minikits_bought;
-  g_unk00ab0934 = 1;
-  g_unk00ad1164 = Game_->true_hero_count;
+  g_unk00acc7fc = (u8 *)Game_->missions.best_times;
+  g_unk00aaf8b0 = (u8 *)&Game_->coins;
+  g_unk00ab2994 = &Game_->longest_combo;
+  g_unk00acfc10 = &Game_->item_mask;
+  g_unk00abd2c0 = Game_->cheats_on;
+  g_unk00ad015c = &Game_->minikits_completed;
+  g_unk00aaf9b0 = (Rec6 *)Game_->super_counters;
+  g_unk00ad0160 = &Game_->minikits_bought;
+  g_unk00aaf934 = 1;
+  g_unk00ad0164 = Game_->true_hero_count;
   ResetSeeds();
-  ResetTimer(&g_unk00a95ff0, 0.0f);
-  ResetTimer(&g_unk00a96050, 0.0f);
+  ResetTimer(&g_unk00a94ff0, 0.0f);
+  ResetTimer(&g_unk00a95050, 0.0f);
   SetAnimBlendMode(2);
   SetAPIObjPlaySfxByIdFn(PlaySfxById);
-  SetUnk009a6ea4(0);
+  SetUnk009a5ea4(0);
   u8 *options = (u8 *)&Game_->options.field_0;
   i32 aspect = NuVideoGetAspect();
   options[2] &= 0xfc;
@@ -1391,45 +1391,45 @@ void InitGameBeforeConfig(void) {
     options[0xc] = 0;
   }
   options[0xd] = 10;
-  SetSfxVolumeFromOptions0059f430(&Game_->options);
-  SetMusicVolumeFromOptions0059f3c0(&Game_->options);
+  SetSfxVolumeFromOptions0059f410(&Game_->options);
+  SetMusicVolumeFromOptions0059f3a0(&Game_->options);
   i32 language = Text_Language;
   Text_GameSetLanguageFn = Text_SetLanguage_Game;
-  if (language != 0 && language != 1 && g_unk00a96070 != 0) {
+  if (language != 0 && language != 1 && g_unk00a95070 != 0) {
     Text_SetLanguage(NuLanguageGet(), 0);
   }
-  g_unk00a95820 = &g_unk009cd6f8;
+  g_unk00a94820 = &g_unk009cc6f8;
   SetGizActionDefsDefault();
-  FUN_005c9620(WorldInfo, -1);
-  FUN_005c9620(&WorldInfo[1], -1);
+  FUN_005c9600(WorldInfo, -1);
+  FUN_005c9600(&WorldInfo[1], -1);
   UnlockCheat(0x35);
   memset(&ZeroRTL, 0, 0x2ec);
   memset(GameCam, 0, 0x240);
-  InitPartTable(g_unk0093ab10);
+  InitPartTable(g_unk00939b10);
   GameAudio_Reset();
-  if (g_unk009c5a00 != 0 || g_unk00936e34 != 0) {
+  if (g_unk009c4a00 != 0 || g_unk00935e34 != 0) {
     NuAnimSetUseQuatsFlag(1);
-    g_unk00961b30 = 0;
+    g_unk00960b30 = 0;
   }
   MenuSetColours(0, 0xff, 0, 0xff, 0xbf, 0, 0, 0x7f, 0xff, 0xff, 0, 0x1f, 0xff,
                  0xff, 0xff, 0xaf, 0xaf, 0xaf);
-  g_unk00941058[0] = 0;
-  g_unk00941058[1] = 0xff;
-  g_unk00941058[2] = 0xff;
-  g_unk009cae40[0] = 0;
-  g_unk00941058[3] = 0;
-  g_unk00941058[4] = 0x80;
-  g_unk00941058[5] = 0xff;
-  g_unk009cae40[1] = 0;
-  g_unk00941058[6] = 0;
-  g_unk00941058[7] = 0x50;
-  g_unk009cae40[2] = 0;
+  g_unk00940058[0] = 0;
+  g_unk00940058[1] = 0xff;
+  g_unk00940058[2] = 0xff;
+  g_unk009c9e40[0] = 0;
+  g_unk00940058[3] = 0;
+  g_unk00940058[4] = 0x80;
+  g_unk00940058[5] = 0xff;
+  g_unk009c9e40[1] = 0;
+  g_unk00940058[6] = 0;
+  g_unk00940058[7] = 0x50;
+  g_unk009c9e40[2] = 0;
 }
 
-extern f32 g_unk009cb090;
+extern f32 g_unk009ca090;
 f32 FUN_004b9f70(void);
 
-static void Unk_004321c0(void) { g_unk009cb090 = FUN_004b9f70(); }
+static void Unk_004321c0(void) { g_unk009ca090 = FUN_004b9f70(); }
 
 struct Unk4321d0Obj {
   char pad0[0x94];
@@ -1461,7 +1461,7 @@ static i32 Unk_00432200(Unk432200Obj *obj) {
 }
 
 static i32 Unk_00432230(GameObject_s *obj, Unk4321d0Obj *other) {
-  if (g_unk009c5a00 != 0) {
+  if (g_unk009c4a00 != 0) {
     return 3;
   }
   if (other->flags94 & 4) {
@@ -1473,10 +1473,10 @@ static i32 Unk_00432230(GameObject_s *obj, Unk4321d0Obj *other) {
 static i32 Unk_00432280(void) { return 0; }
 
 static u32 FUN_00432290(GameObject_s *obj) {
-  if (g_unk009c5a00 != 0) {
+  if (g_unk009c4a00 != 0) {
     return 1;
   }
-  if (g_unk009c5a04 != 0) {
+  if (g_unk009c4a04 != 0) {
     return 1;
   }
   return (obj->p54->game_character->flags13c & 0x800000) != 0;
@@ -1509,11 +1509,11 @@ static i32 Unk_004322d0(Unk4322d0Obj *obj) {
 }
 
 struct EXTRAACTIONDATA_s;
-extern EXTRAACTIONDATA_s g_unk00942cb8[];
+extern EXTRAACTIONDATA_s g_unk00941cb8[];
 
 static i32 FUN_00432310(i32 a, char **name) {
   if (name != 0) {
-    *name = (char *)g_unk00942cb8;
+    *name = (char *)g_unk00941cb8;
   }
   return 0;
 }
@@ -1521,7 +1521,7 @@ static i32 FUN_00432310(i32 a, char **name) {
 i32 Unk_0040f840(GameObject_s *obj);
 
 static i32 FUN_00432330(GameObject_s *obj) {
-  if (g_unk00936e34 != 0) {
+  if (g_unk00935e34 != 0) {
     return 1;
   }
   if ((obj->p54->game_character->flags13c & 0x20000000) != 0 &&
@@ -1533,13 +1533,13 @@ static i32 FUN_00432330(GameObject_s *obj) {
 
 static i32 Unk_GetDefaultSfx(GameObject_s *obj, i32 sfx) {
   if ((u8)obj->b24c != 0xff) {
-    if (Cheat_IsOn(&g_unk00936f10[CHEAT_DARKSIDE]))
-      return g_unk00941770[0][2];
+    if (Cheat_IsOn(&g_unk00935f10[CHEAT_DARKSIDE]))
+      return g_unk00940770[0][2];
     if ((u8)obj->b24c != 0xff && FUN_00426f80(obj))
-      return g_unk00941770[3][2];
+      return g_unk00940770[3][2];
   }
   if (sfx == -1)
-    return g_unk00941770[1][2];
+    return g_unk00940770[1][2];
   return sfx;
 }
 
@@ -1654,12 +1654,12 @@ init:
 }
 
 extern i32 VehicleArea;
-extern i32 g_unk00aca57c;
-extern f32 g_unk009652c8;
+extern i32 g_unk00ac957c;
+extern f32 g_unk009642c8;
 extern f32 DrawBuildUpTime;
 extern f32 AreaPickupScale;
 extern WORLDINFO_s *WORLD;
-i32 FUN_006338d0(WORLDINFO_s *o);
+i32 FUN_006338a0(WORLDINFO_s *o);
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
 struct Unk00432860Obj {
@@ -1723,8 +1723,8 @@ static void FUN_00432860(Unk00432860Obj *obj) {
   if (obj->cdc > 0) {
     i32 area = VehicleArea;
     if (area != 0) {
-      if (FUN_006338d0(WORLD) == 0) {
-        DrawBuildUpTime = g_unk009652c8 + 1.0;
+      if (FUN_006338a0(WORLD) == 0) {
+        DrawBuildUpTime = g_unk009642c8 + 1.0;
         return;
       }
       area = VehicleArea;
@@ -1734,7 +1734,7 @@ static void FUN_00432860(Unk00432860Obj *obj) {
         return;
     } else if (area == 0) {
       AddGameDebris(WORLD->debris_sys, 0x16, (nuvec_s *)obj->pos);
-      if (VehicleArea == 0 && g_unk00aca57c == 0)
+      if (VehicleArea == 0 && g_unk00ac957c == 0)
         return;
     }
     obj->f94 += (qrand() * (1.0f / 65535.0f) * 0.2f - 0.1f) * AreaPickupScale;
@@ -1864,24 +1864,24 @@ static void AnimSfxPlay_00432df0(AnimSfxObj *obj, void *position) {
 }
 
 struct AREADATA_s;
-extern AREADATA_s *g_unk009ca8d8;
-extern f32 g_unk0094eaa8;
+extern AREADATA_s *g_unk009c98d8;
+extern f32 g_unk0094daa8;
 extern f32 g_nuSoundFadeStart;
 
 static i32 Unk_00432e50(void) {
-  if ((i32)(void *)WORLD->area == (i32)g_unk009ca8d8) {
+  if ((i32)(void *)WORLD->area == (i32)g_unk009c98d8) {
     g_nuSoundFadeStart = 400.0f;
-    g_unk0094eaa8 = 500.0f;
+    g_unk0094daa8 = 500.0f;
     return 1;
   }
   return 0;
 }
 
 struct LEVELDATA_s;
-extern void *g_unk009ca874;
-extern void *g_unk009ca8a0;
+extern void *g_unk009c9874;
+extern void *g_unk009c98a0;
 struct LEVELDATA_s;
-extern LEVELDATA_s *g_unk009ca838;
+extern LEVELDATA_s *g_unk009c9838;
 i32 WayneVillainE_DiscoOn(void);
 i32 NastySewersA_DiscoOn();
 i32 FUN_0050c0f0();
@@ -1903,14 +1903,14 @@ static i32 NearbyPlayerCheck_00432eb0() {
     if (w->current_level == BatcaveLevels[0] && pos.z < -20.0f) {
       return 1;
     }
-    if ((void *)w->current_level == g_unk009ca874 && FUN_0050c0f0() == 1) {
+    if ((void *)w->current_level == g_unk009c9874 && FUN_0050c0f0() == 1) {
       return 1;
     }
-    if ((void *)w->current_level == g_unk009ca8a0 &&
+    if ((void *)w->current_level == g_unk009c98a0 &&
         WayneVillainE_DiscoOn() == 1) {
       return 1;
     }
-    if (w->current_level == g_unk009ca838 && NastySewersA_DiscoOn() == 1) {
+    if (w->current_level == g_unk009c9838 && NastySewersA_DiscoOn() == 1) {
       return 1;
     }
   }
@@ -1923,13 +1923,13 @@ struct Unk432f70BuildIt {
 };
 
 struct GIZBUILDIT_s;
-extern GIZBUILDIT_s *g_unk009c9fc0[12]; // HubBuildIt
+extern GIZBUILDIT_s *g_unk009c8fc0[12]; // HubBuildIt
 
 i32 Hub_HasAreaKey(i32 key);
 
 static i32 FUN_00432f70(Unk432f70BuildIt *input) {
   if (WORLD->area != 0 && (WORLD->area->flags & 0x40) != 0) {
-    if (input == (void *)g_unk009c9fc0[0]) {
+    if (input == (void *)g_unk009c8fc0[0]) {
       if (Game_->gold_bricks < 2 * input->anim_object_count) {
         return 0;
       }
@@ -1941,13 +1941,13 @@ static i32 FUN_00432f70(Unk432f70BuildIt *input) {
   return 1;
 }
 
-extern f32 g_unk009cadec;
+extern f32 g_unk009c9dec;
 extern LEVELDATA_s *CREDITS_LDATA;
 extern i32 CreditsFlag;
 extern f32 CreditsAlpha;
 
-extern i32 g_unk009c90ac;
-extern f32 g_unk009c9184;
+extern i32 g_unk009c80ac;
+extern f32 g_unk009c8184;
 
 struct LevelData004afd60;
 extern LEVELDATA_s *TITLES_LDATA;
@@ -1956,7 +1956,7 @@ i32 GetMenuID();
 static void FUN_00432ff0(f32 *alpha) {
   if (WORLD != 0) {
     if (WORLD->current_level == TITLES_LDATA) {
-      *alpha *= g_unk009cadec;
+      *alpha *= g_unk009c9dec;
       return;
     }
     if (WORLD->current_level == CREDITS_LDATA && CreditsFlag == 3) {
@@ -1964,19 +1964,19 @@ static void FUN_00432ff0(f32 *alpha) {
       return;
     }
     if ((WORLD->current_level->flags & 0x400) != 0 &&
-        g_unk00ad18a8.status_flags != 0 && g_unk00ad18a8.stage->type == 0xc &&
-        (g_unk00ad18a8.flag_bits & 0x1000) == 0) {
-      if (g_unk00ad18a8.stage->timer < 0.5f) {
-        *alpha = 1.0f - g_unk00ad18a8.stage->timer * 2.0f;
+        g_unk00ad08a8.status_flags != 0 && g_unk00ad08a8.stage->type == 0xc &&
+        (g_unk00ad08a8.flag_bits & 0x1000) == 0) {
+      if (g_unk00ad08a8.stage->timer < 0.5f) {
+        *alpha = 1.0f - g_unk00ad08a8.stage->timer * 2.0f;
       } else {
         *alpha = 0.0f;
       }
       return;
     }
   }
-  if (GetMenuID() == 0x11 && g_unk009c90ac == 4) {
-    if (g_unk009c9184 < 0.5f) {
-      *alpha = 1.0f - g_unk009c9184 * 2.0f;
+  if (GetMenuID() == 0x11 && g_unk009c80ac == 4) {
+    if (g_unk009c8184 < 0.5f) {
+      *alpha = 1.0f - g_unk009c8184 * 2.0f;
     } else {
       *alpha = 0.0f;
     }
@@ -1992,10 +1992,10 @@ static i32 Unk_00433130(void) { return 0; }
 int ReturnZero_00433140(i32 unused) { return 0; }
 
 extern i32 Arcade;
-extern i32 g_unk009cca68;
+extern i32 g_unk009cba68;
 extern GameObject_s *drawbosshitpoints;
-extern void *g_unk009ca7f0;
-extern void *g_unk009ca7f4;
+extern void *g_unk009c97f0;
+extern void *g_unk009c97f4;
 extern GameObject_s *Player[8];
 i32 Cheat_PowerUpActive(i32 index);
 GameObject_s *FindNearestBoss(nuvec_s *position, f32 range,
@@ -2003,24 +2003,24 @@ GameObject_s *FindNearestBoss(nuvec_s *position, f32 range,
 
 static i32 FUN_00433150(void) {
   WORLDINFO_s *w = WorldInfo_CurrentlyActive();
-  if (g_unk009c5a14 > 0.0f) {
-    g_unk009c5a14 -= FRAMETIME;
-    if (g_unk009c5a14 < 0.0f) {
-      g_unk009c5a14 = 0.0f;
+  if (g_unk009c4a14 > 0.0f) {
+    g_unk009c4a14 -= FRAMETIME;
+    if (g_unk009c4a14 < 0.0f) {
+      g_unk009c4a14 = 0.0f;
     }
   }
-  if (Arcade != 0 || g_unk009cca68 != 0 || Cheat_PowerUpActive(-1)) {
+  if (Arcade != 0 || g_unk009cba68 != 0 || Cheat_PowerUpActive(-1)) {
     return 1;
   }
-  if ((void *)w->current_level != g_unk009ca7f0 &&
-      (void *)w->current_level != g_unk009ca7f4) {
+  if ((void *)w->current_level != g_unk009c97f0 &&
+      (void *)w->current_level != g_unk009c97f4) {
     if (FindNearestBoss(&GameCam->position, 1000000000.0f, 0) != 0) {
       return 1;
     }
   } else if (drawbosshitpoints != 0) {
     return 1;
   }
-  if (g_unk009c5a14 > 0.0f) {
+  if (g_unk009c4a14 > 0.0f) {
     return 1;
   }
   for (i32 i = 0; i < 2; i++) {
@@ -2031,7 +2031,7 @@ static i32 FUN_00433150(void) {
       if ((p != 0 && p->objptr != 0) ||
           ((p = obj->nearest_opponent) != 0 && p->b257 == 0 &&
            obj->nearest_opponent_metric < 3.0f && p->objptr != 0)) {
-        g_unk009c5a14 = 1.0f;
+        g_unk009c4a14 = 1.0f;
         return 1;
       }
     }
@@ -2053,9 +2053,9 @@ struct EpisodeCheckObj {
 
 extern i32 SecurityDoor_FindTypeIX(char *name);
 SUIT_s *Unk_FindItemByIdsMask(i32 id, u32 mask);
-extern u32 g_unk00acb834;
-extern i8 g_unk009ce749;
-extern i8 g_unk009ce74a;
+extern u32 g_unk00aca834;
+extern i8 g_unk009cd749;
+extern i8 g_unk009cd74a;
 
 static i32 Unk_004332d0(void) { return 0; }
 
@@ -2065,10 +2065,10 @@ static i32 Unk_004332f0(void) { return 1; }
 
 static i32 Unk_00433300(void) { return 0; }
 
-extern char *g_unk009ca8a4;
-extern char *g_unk009ca840;
+extern char *g_unk009c98a4;
+extern char *g_unk009c9840;
 struct GIZMOBLOWUP_s;
-extern GIZMOBLOWUP_s *g_unk009ca23c[9];
+extern GIZMOBLOWUP_s *g_unk009c923c[9];
 
 struct Unk433310Obj {
   char pad0[0x5c];
@@ -2080,19 +2080,19 @@ struct Unk433310Obj {
 };
 
 static void FUN_00433310(Unk433310Obj *obj) {
-  if ((char *)WORLD->current_level == g_unk009ca8a4) {
+  if ((char *)WORLD->current_level == g_unk009c98a4) {
     if (obj->pos.x > -56.0 && obj->pos.x < -50.0 && obj->pos.z > -5.4f &&
         obj->pos.z < -4.0f) {
       obj->b15c3 = 3;
       obj->f1548 = -4.128f;
     }
-  } else if ((char *)WORLD->current_level == g_unk009ca840) {
-    GIZMOBLOWUP_s *target = g_unk009ca23c[0];
+  } else if ((char *)WORLD->current_level == g_unk009c9840) {
+    GIZMOBLOWUP_s *target = g_unk009c923c[0];
     if (target != 0) {
       u32 flags = target->flags;
       if ((flags & 0x4000) && !(flags & 1) &&
           NuVecDistSqr(&obj->pos, &target->mid_position, 0) < 9.0f) {
-        obj->f1548 = g_unk009ca23c[0]->mid_position.z;
+        obj->f1548 = g_unk009c923c[0]->mid_position.z;
         obj->b15c3 = 3;
       }
     }
@@ -2101,22 +2101,22 @@ static void FUN_00433310(Unk433310Obj *obj) {
 
 extern f32 minikittime;
 extern i32 ChallengeMode;
-extern f32 g_unk00aca890;
+extern f32 g_unk00ac9890;
 
 static f32 Unk_00433420(void) {
-  if ((minikittime > 0.0f && ChallengeMode == 0) || g_unk00aca890 > 0.0f) {
+  if ((minikittime > 0.0f && ChallengeMode == 0) || g_unk00ac9890 > 0.0f) {
     return 0.0f;
   }
   return 1.0f;
 }
 
-extern char *g_unk009ca7f8;
-extern char *g_unk009ca81c;
+extern char *g_unk009c97f8;
+extern char *g_unk009c981c;
 
 static i32 Unk_00433460(void *context, f32 *out) {
   if (VehicleArea != 0) {
     LEVELDATA_s *level = WORLD->current_level;
-    if ((char *)level != g_unk009ca7f8 && (char *)level != g_unk009ca81c) {
+    if ((char *)level != g_unk009c97f8 && (char *)level != g_unk009c981c) {
       *out = 1.0f;
       return 1;
     }
@@ -2129,8 +2129,8 @@ static i32 Unk_00433460(void *context, f32 *out) {
 
 static i32 Unk_004334c0(void) { return 0; }
 
-extern i32 g_unk009c9124;
-extern i32 g_unk009c911c[2];
+extern i32 g_unk009c8124;
+extern i32 g_unk009c811c[2];
 extern i16 HubFreePlayModel[2];
 extern u8 MissionPacket[];
 
@@ -2138,16 +2138,16 @@ static void FUN_004334d0(i16 *ids) {
   i32 count;
   if (WORLD->area == 0 || (WORLD->area->flags & 0x40) == 0 ||
       GetMenuID() != 0x13 ||
-      !(g_unk009c9124 == 0 || g_unk009c9124 == 1 || g_unk009c9124 == 2 ||
-        g_unk009c9124 == 3)) {
+      !(g_unk009c8124 == 0 || g_unk009c8124 == 1 || g_unk009c8124 == 2 ||
+        g_unk009c8124 == 3)) {
     return;
   }
   count = 0;
-  if (MissionPacket[0] != 0 && g_unk009c911c[0] <= 2) {
+  if (MissionPacket[0] != 0 && g_unk009c811c[0] <= 2) {
     ids[0] = HubFreePlayModel[0];
     count = 1;
   }
-  if (MissionPacket[1] != 0 && g_unk009c911c[1] <= 2) {
+  if (MissionPacket[1] != 0 && g_unk009c811c[1] <= 2) {
     ids[count] = HubFreePlayModel[1];
   }
 }
@@ -2183,7 +2183,7 @@ void CharFlagsUpdate_00433600() {
   i32 loveHearts = SecurityDoor_FindTypeIX("LoveHearts");
   i32 i;
 
-  g_unk00acb834 |= 0x3ffff;
+  g_unk00aca834 |= 0x3ffff;
   for (i = 0; i < CHARCOUNT; i++, c++, g++) {
     u32 f;
     u32 h;
@@ -2218,9 +2218,9 @@ void CharFlagsUpdate_00433600() {
       g->abilities |= 0x800;
     if (f & 0x1000000) {
       u8 v = g->transformatron_type;
-      if (v == g_unk009ce749)
+      if (v == g_unk009cd749)
         g->abilities |= 0x1000;
-      if (v == g_unk009ce74a)
+      if (v == g_unk009cd74a)
         g->abilities |= 0x2000;
     }
     if (g->b150 & 1)
@@ -2242,7 +2242,7 @@ static i32 Unk_00433850(void) { return -1; }
 
 static i32 Unk_00433860(void) { return 0; }
 
-static i32 Unk_00433870(void) { return (i32)g_unk00937bdc; }
+static i32 Unk_00433870(void) { return (i32)g_unk00936bdc; }
 
 static i32 Unk_00433880(void *context, f32 *v) {
   v[2] = v[0] = 0.0f;
@@ -2250,7 +2250,7 @@ static i32 Unk_00433880(void *context, f32 *v) {
 }
 
 i32 EpisodeObjMatchesFirst(EpisodeCheckObj *obj) {
-  if (g_unk009c5a00 != 0 && Game_->b7be1 == 0 && obj->active != 0 &&
+  if (g_unk009c4a00 != 0 && Game_->b7be1 == 0 && obj->active != 0 &&
       EPISODECOUNT > 0 && obj->id == (u16)EDataList->area_ids[0]) {
     return 1;
   }
@@ -2271,7 +2271,7 @@ u32 Unk_00433910(void *context, Unk433910Obj *obj, u32 flags) {
 
 extern ADDGAMEMSG AddGameMsg_Default;
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
-extern f32 g_unk00a96078;
+extern f32 g_unk00a95078;
 
 void FUN_00433970(Unk433b50Obj *obj, NUVEC *position) {
   if (obj != 0 && !(obj->f1bc <= 0.0f)) {
@@ -2299,7 +2299,7 @@ void FUN_00433970(Unk433b50Obj *obj, NUVEC *position) {
     msg.green = 0;
     msg.blue = 0xdc;
     msg.alpha =
-        (u8)((g_unk00a96078 * (f64)0.2f + (f64)0.8f) * 128.0f * obj->f1bc);
+        (u8)((g_unk00a95078 * (f64)0.2f + (f64)0.8f) * 128.0f * obj->f1bc);
     msg.b4f = 4;
     msg.text = "?";
     msg.c8 = 0.0f;
@@ -2310,8 +2310,8 @@ void FUN_00433970(Unk433b50Obj *obj, NUVEC *position) {
 }
 
 extern char **TTab;
-extern i32 g_unk00acb7f0;
-extern i16 g_unk009cd6f8;
+extern i32 g_unk00aca7f0;
+extern i16 g_unk009cc6f8;
 void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
                                        f32 time, i16 z_rotation, i16 y_rotation,
                                        NUMTX *particle_orientation);
@@ -2324,10 +2324,10 @@ void FUN_00433b50(Unk433b50Obj *obj, NUVEC *position) {
       v = obj->position;
     } else {
       v = *position;
-      v.y += g_unk0093a4b0;
+      v.y += g_unk009394b0;
     }
     AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[131].effect,
-                                      &v, g_unk0093a4ac, FRAMETIME, 0, 0, 0);
+                                      &v, g_unk009394ac, FRAMETIME, 0, 0, 0);
   }
 }
 
@@ -2367,24 +2367,24 @@ static i32 Unk_00433de0(void) { return -1; }
 
 static i32 Unk_00433df0(void) { return 0; }
 
-extern i32 g_unk00ab0938;
-extern i32 (*g_unk00ace078)(void *obj);
-void FUN_00638900(GameObject_s *obj, i32 alpha);
+extern i32 g_unk00aaf938;
+extern i32 (*g_unk00acd078)(void *obj);
+void FUN_006388d0(GameObject_s *obj, i32 alpha);
 
 static void FUN_00433e00(GameObject_s *obj) {
-  if (VehicleArea != 0 && g_unk00ab0938 != 0) {
+  if (VehicleArea != 0 && g_unk00aaf938 != 0) {
     return;
   }
   if (FadeSys.fade == 0.0f && (obj->b1fc & 0x80)) {
     if (obj->f120c > 0.0f) {
       if (obj->f120c >= 2.0f || NuFmod(obj->f120c, 0.4f) >= (f64)0.2f) {
-        FUN_00638900(obj, 0x80);
+        FUN_006388d0(obj, 0x80);
         return;
       }
     }
     if (obj->f1400 > 0.0f && !(WORLD->current_level->flags & 0x800000) &&
-        (g_unk00ace078 == 0 || !g_unk00ace078((char *)obj))) {
-      FUN_00638900(obj, (i32)((g_unk00a96078 * (f64)0.2f + (f64)0.8f) * 128.0 *
+        (g_unk00acd078 == 0 || !g_unk00acd078((char *)obj))) {
+      FUN_006388d0(obj, (i32)((g_unk00a95078 * (f64)0.2f + (f64)0.8f) * 128.0 *
                               obj->f1400));
     }
   }
@@ -2425,7 +2425,7 @@ static void *FUN_00433f50(Unk433f50Obj *obj) {
   return BatcaveLevels[0];
 }
 
-extern i32 g_unk009cae58;
+extern i32 g_unk009c9e58;
 struct LevelData004afd60;
 struct Unk434000Obj {
   char pad0[0x12c];
@@ -2435,7 +2435,7 @@ struct Unk434000Obj {
 static i32 FUN_00434000(Unk434000Obj *obj) {
   if (obj != 0) {
     if (obj->level == ((LevelData004afd60 *)TITLES_LDATA) &&
-        g_unk009cae58 != 0) {
+        g_unk009c9e58 != 0) {
       return 1;
     }
   }
@@ -2458,32 +2458,32 @@ static i32 Unk_00434040(Unk434040Obj *obj) {
 }
 
 void FUN_00434090(char *dst) {
-  char *s = (char *)g_unk00acb7f0;
+  char *s = (char *)g_unk00aca7f0;
   if (s == 0)
-    s = TTab[g_unk009cd6f8];
+    s = TTab[g_unk009cc6f8];
   NuStrCpy(dst, s);
 }
 
 extern i32 EPISODECOUNT;
-extern void (*g_unk00ac6f40)(void);
+extern void (*g_unk00ac5f40)(void);
 extern i32 AREACOUNT;
 
 extern i16 id_DEFAULTCHARACTER[];
-extern i32 g_unk00ab09b4;
+extern i32 g_unk00aaf9b4;
 void Cheats_TurnOff(i32 cheat);
 void UnlockCheat(i32 cheat);
 i32 Cheat_SetOn(CHEAT_s *cheat, i32 on, i32 unused);
-void Unk_005d4ee0();
+void Unk_005d4ec0();
 void FUN_004090c0();
-void Customiser_CopyNames_006145d0();
-u8 *Unk_0060ff90(i32 a, i32 b);
+void Customiser_CopyNames_006145a0();
+u8 *Unk_0060ff60(i32 a, i32 b);
 void Unk004ecdb0();
 extern "C" void *memset(void *dst, int c, unsigned int n);
 
-extern char *g_unk009ca880;
+extern char *g_unk009c9880;
 
 static i32 Unk_004340d0(GameObject_s *obj) {
-  if ((obj->flags1fc & 0x80) && (char *)WORLD->current_level == g_unk009ca880 &&
+  if ((obj->flags1fc & 0x80) && (char *)WORLD->current_level == g_unk009c9880 &&
       (obj->p54->game_character->flags13c & 0x400000)) {
     return 1;
   }
@@ -2499,7 +2499,7 @@ void FUN_00434120() {
   AdaptiveDifficultyReset();
   Game_->adaptive_difficulty = 5;
   if (EDataList != 0) {
-    if (g_unk00936e34 != 0) {
+    if (g_unk00935e34 != 0) {
       for (i = 0; i < EPISODECOUNT; i++) {
         if (EDataList[i].flags & 1) {
           Game_->areas[EDataList[i].area_ids[0]].open = 1;
@@ -2512,13 +2512,13 @@ void FUN_00434120() {
     Game_->areas[0].open = 1;
   }
   Cheats_TurnOff(0);
-  i32 c = Cheat_SetOn(&g_unk00936f10[CHEAT_ADAPTIVEDIFFICULTY], 1, 1);
+  i32 c = Cheat_SetOn(&g_unk00935f10[CHEAT_ADAPTIVEDIFFICULTY], 1, 1);
   if (c != -1) {
     UnlockCheat(c);
   }
-  Unk_005d4ee0();
-  if (g_unk00ac6f40 != 0) {
-    g_unk00ac6f40();
+  Unk_005d4ec0();
+  if (g_unk00ac5f40 != 0) {
+    g_unk00ac5f40();
   }
   FUN_004090c0();
   for (i = 0; i < AREACOUNT; i++) {
@@ -2528,7 +2528,7 @@ void FUN_00434120() {
     Game_->episodes[i].superstory_time_limit = 3600.0f;
     Game_->episodes[i].superstory_score_target = 100000;
   }
-  Customiser_CopyNames_006145d0();
+  Customiser_CopyNames_006145a0();
   if (id_DEFAULTCHARACTER[0] != -1) {
     Game_->characters[id_DEFAULTCHARACTER[0]] |= 2;
     Game_->characters[id_DEFAULTCHARACTER[0]] |= 1;
@@ -2541,18 +2541,18 @@ void FUN_00434120() {
     Game_->characters[id_WEIRDO1] |= 2;
     Game_->characters[id_WEIRDO1] |= 1;
     if (CDataList != 0) {
-      CDataList[id_WEIRDO1].name_id = g_937dc0;
+      CDataList[id_WEIRDO1].name_id = g_936dc0;
     }
   }
   if (id_WEIRDO2 != -1) {
     Game_->characters[id_WEIRDO2] |= 2;
     Game_->characters[id_WEIRDO2] |= 1;
     if (CDataList != 0) {
-      CDataList[id_WEIRDO2].name_id = g_937dc4;
+      CDataList[id_WEIRDO2].name_id = g_936dc4;
     }
   }
-  ((CUSTOMISERSLOT_s *)Unk_0060ff90(0, 0))->use_saved_name = 1;
-  ((CUSTOMISERSLOT_s *)Unk_0060ff90(1, 0))->use_saved_name = 1;
+  ((CUSTOMISERSLOT_s *)Unk_0060ff60(0, 0))->use_saved_name = 1;
+  ((CUSTOMISERSLOT_s *)Unk_0060ff60(1, 0))->use_saved_name = 1;
   for (i = 0; i < g_itemTable->count; i++) {
     u8 v = g_itemTable->items[i].type;
     if (v != prev) {
@@ -2561,9 +2561,9 @@ void FUN_00434120() {
     }
   }
   Unk004ecdb0();
-  if (g_unk00ab096c != 0) {
-    for (i = 0; i < g_unk00ab09b4; i++) {
-      g_unk00ab096c[i].collected = 0;
+  if (g_unk00aaf96c != 0) {
+    for (i = 0; i < g_unk00aaf9b4; i++) {
+      g_unk00aaf96c[i].collected = 0;
     }
   }
 }
@@ -2577,34 +2577,34 @@ struct CollectId00434630 {
   u8 flags;
   char pad9[0x1c - 9];
 };
-extern Collection00434630 g_unk00ad0bd8;
+extern Collection00434630 g_unk00acfbd8;
 typedef struct MISSIONSYS_s MISSIONSYS;
 extern MISSIONSYS *MissionSys;
-extern i32 g_unk009ccca0;
-extern Unk004e59a0Ent *g_unk009ccd18;
-extern i32 g_unk00ab08d0; // points per character
-extern i32 g_unk00ab08d4; // points per super story
-extern i32 g_unk00ab08d8; // points per super bonus
-extern i32 g_unk00ab08dc; // points per time trial
-extern i32 g_unk00ab08e0; // points per story
-extern i32 g_unk00ab08e4; // points per challenge
-extern i32 g_unk00ab08e8; // points per minikit
-extern i32 g_unk00ab08ec; // points per true hero
-extern i32 g_unk00ab08f0; // points per red brick
-extern i32 g_unk00ab08f4; // points per mission
-extern i32 g_unk00ab08f8; // points per cheat
-extern i32 g_unk00ab08fc; // points per hint
-extern i32 g_unk00ab0900; // points per gold brick
-extern i32 g_unk00ab0908; // gold bricks in the shop
-extern i32 g_unk00ab090c; // both true hero bricks count
-extern i32 g_unk00ab0910; // gold brick for story
-extern i32 g_unk00ab0914; // gold brick for minikit
-extern i32 g_unk00ab0918; // gold brick for true hero
+extern i32 g_unk009cbca0;
+extern Unk004e59a0Ent *g_unk009cbd18;
+extern i32 g_unk00aaf8d0; // points per character
+extern i32 g_unk00aaf8d4; // points per super story
+extern i32 g_unk00aaf8d8; // points per super bonus
+extern i32 g_unk00aaf8dc; // points per time trial
+extern i32 g_unk00aaf8e0; // points per story
+extern i32 g_unk00aaf8e4; // points per challenge
+extern i32 g_unk00aaf8e8; // points per minikit
+extern i32 g_unk00aaf8ec; // points per true hero
+extern i32 g_unk00aaf8f0; // points per red brick
+extern i32 g_unk00aaf8f4; // points per mission
+extern i32 g_unk00aaf8f8; // points per cheat
+extern i32 g_unk00aaf8fc; // points per hint
+extern i32 g_unk00aaf900; // points per gold brick
+extern i32 g_unk00aaf908; // gold bricks in the shop
+extern i32 g_unk00aaf90c; // both true hero bricks count
+extern i32 g_unk00aaf910; // gold brick for story
+extern i32 g_unk00aaf914; // gold brick for minikit
+extern i32 g_unk00aaf918; // gold brick for true hero
 extern i32 EpisodeGoldBrickForSuperBonus;
 extern i32 EpisodeGoldBrickForSuperStory;
-extern i32 g_unk00ab0924; // gold brick for challenge
-extern i32 g_unk00ab0928; // gold brick for time trial
-extern i32 g_unk00ab092c; // gold brick for mission
+extern i32 g_unk00aaf924; // gold brick for challenge
+extern i32 g_unk00aaf928; // gold brick for time trial
+extern i32 g_unk00aaf92c; // gold brick for mission
 void AddToCompletionPoints(u32 points);
 void AddToGoldBricks();
 i32 CheatUnlocked(i32 cheat);
@@ -2621,17 +2621,17 @@ void ReCalculateCompletionPoints() {
   for (i = 0; i < 2; i++) {
     Game_->true_hero_count[i] = 0;
   }
-  memset(g_unk009c5a1c.total, 0, sizeof(g_unk009c5a1c.total));
-  memset(g_unk009c5a1c.got, 0, sizeof(g_unk009c5a1c.got));
+  memset(g_unk009c4a1c.total, 0, sizeof(g_unk009c4a1c.total));
+  memset(g_unk009c4a1c.got, 0, sizeof(g_unk009c4a1c.got));
   if (AllMiniKitsDone((char *)Game_->areas[0].done, 0) != 0) {
     AddToCollection(-1);
   }
-  for (i = 0; i < g_unk00ad0bd8.count; i++) {
-    if (g_unk00ad0bd8.list[i].flags & 4) {
-      g_unk009c5a1c.total[2] += g_unk00ab08d0;
-      if (Collection_Got(g_unk00ad0bd8.list[i].id) != 0) {
-        AddToCompletionPoints(g_unk00ab08d0);
-        g_unk009c5a1c.got[2] += g_unk00ab08d0;
+  for (i = 0; i < g_unk00acfbd8.count; i++) {
+    if (g_unk00acfbd8.list[i].flags & 4) {
+      g_unk009c4a1c.total[2] += g_unk00aaf8d0;
+      if (Collection_Got(g_unk00acfbd8.list[i].id) != 0) {
+        AddToCompletionPoints(g_unk00aaf8d0);
+        g_unk009c4a1c.got[2] += g_unk00aaf8d0;
       }
     }
   }
@@ -2641,84 +2641,84 @@ void ReCalculateCompletionPoints() {
       continue;
     }
     if (area->flags & 0x100) {
-      g_unk009c5a1c.total[1] += g_unk00ab08d8;
+      g_unk009c4a1c.total[1] += g_unk00aaf8d8;
       if (Game_->areas[i].area_complete != 0) {
-        AddToCompletionPoints(g_unk00ab08d8);
-        g_unk009c5a1c.got[1] += g_unk00ab08d8;
+        AddToCompletionPoints(g_unk00aaf8d8);
+        g_unk009c4a1c.got[1] += g_unk00aaf8d8;
         if (EpisodeGoldBrickForSuperBonus != 0) {
           AddToGoldBricks();
         }
       }
     } else if (area->flags & 4) {
-      g_unk009c5a1c.total[1] += g_unk00ab08dc;
+      g_unk009c4a1c.total[1] += g_unk00aaf8dc;
       if (Game_->areas[i].challenge_trial_time <
           (f32)area->challenge_trial_time) {
-        AddToCompletionPoints(g_unk00ab08dc);
-        g_unk009c5a1c.got[1] += g_unk00ab08dc;
-        if (g_unk00ab0928 != 0) {
+        AddToCompletionPoints(g_unk00aaf8dc);
+        g_unk009c4a1c.got[1] += g_unk00aaf8dc;
+        if (g_unk00aaf928 != 0) {
           AddToGoldBricks();
         }
       }
     } else {
-      g_unk009c5a1c.total[1] += g_unk00ab08e0;
+      g_unk009c4a1c.total[1] += g_unk00aaf8e0;
       if (Game_->areas[i].area_complete != 0) {
-        AddToCompletionPoints(g_unk00ab08e0);
-        g_unk009c5a1c.got[1] += g_unk00ab08e0;
-        if (g_unk00ab0910 != 0 && !(area->flags & 0x800)) {
+        AddToCompletionPoints(g_unk00aaf8e0);
+        g_unk009c4a1c.got[1] += g_unk00aaf8e0;
+        if (g_unk00aaf910 != 0 && !(area->flags & 0x800)) {
           AddToGoldBricks();
         }
       }
       if (area->flags & 0x10) {
-        g_unk009c5a1c.total[1] += g_unk00ab08e8;
+        g_unk009c4a1c.total[1] += g_unk00aaf8e8;
         if (Game_->areas[i].minikit_complete != 0) {
-          AddToCompletionPoints(g_unk00ab08e8);
-          g_unk009c5a1c.got[1] += g_unk00ab08e8;
-          if (g_unk00ab0914 != 0) {
+          AddToCompletionPoints(g_unk00aaf8e8);
+          g_unk009c4a1c.got[1] += g_unk00aaf8e8;
+          if (g_unk00aaf914 != 0) {
             AddToGoldBricks();
           }
         }
-        if (g_unk00ab090c != 0) {
-          g_unk009c5a1c.total[1] += g_unk00ab08ec;
+        if (g_unk00aaf90c != 0) {
+          g_unk009c4a1c.total[1] += g_unk00aaf8ec;
           if (Game_->areas[i].done[0] != 0) {
-            AddToCompletionPoints(g_unk00ab08ec);
-            g_unk009c5a1c.got[1] += g_unk00ab08ec;
-            if (g_unk00ab0918 != 0) {
+            AddToCompletionPoints(g_unk00aaf8ec);
+            g_unk009c4a1c.got[1] += g_unk00aaf8ec;
+            if (g_unk00aaf918 != 0) {
               AddToGoldBricks();
             }
           }
-          g_unk009c5a1c.total[1] += g_unk00ab08ec;
+          g_unk009c4a1c.total[1] += g_unk00aaf8ec;
           if (Game_->areas[i].done[1] != 0) {
-            g_unk009c5a1c.got[1] += g_unk00ab08ec;
-            AddToCompletionPoints(g_unk00ab08ec);
-            if (g_unk00ab0918 != 0) {
+            g_unk009c4a1c.got[1] += g_unk00aaf8ec;
+            AddToCompletionPoints(g_unk00aaf8ec);
+            if (g_unk00aaf918 != 0) {
               AddToGoldBricks();
             }
           }
         } else {
-          g_unk009c5a1c.total[1] += g_unk00ab08ec;
+          g_unk009c4a1c.total[1] += g_unk00aaf8ec;
           if (Game_->areas[i].done[0] != 0 || Game_->areas[i].done[1] != 0) {
             if (area->flags & 0x4000) {
               Game_->true_hero_count[0]++;
             } else if (area->flags & 0x8000) {
               Game_->true_hero_count[1]++;
             }
-            g_unk009c5a1c.got[1] += g_unk00ab08ec;
-            AddToCompletionPoints(g_unk00ab08ec);
-            if (g_unk00ab0918 != 0) {
+            g_unk009c4a1c.got[1] += g_unk00aaf8ec;
+            AddToCompletionPoints(g_unk00aaf8ec);
+            if (g_unk00aaf918 != 0) {
               AddToGoldBricks();
             }
           }
         }
-        g_unk009c5a1c.total[1] += g_unk00ab08f0;
+        g_unk009c4a1c.total[1] += g_unk00aaf8f0;
         if (Game_->areas[i].flags7 & 1) {
-          g_unk009c5a1c.got[1] += g_unk00ab08f0;
-          AddToCompletionPoints(g_unk00ab08f0);
+          g_unk009c4a1c.got[1] += g_unk00aaf8f0;
+          AddToCompletionPoints(g_unk00aaf8f0);
         }
-        g_unk009c5a1c.total[1] += g_unk00ab08e4;
+        g_unk009c4a1c.total[1] += g_unk00aaf8e4;
         if (Game_->areas[i].flags7 & 2) {
-          g_unk009c5a1c.got[1] += g_unk00ab08e4;
-          AddToCompletionPoints(g_unk00ab08e4);
-          if (g_unk00ab0924 != 0) {
+          g_unk009c4a1c.got[1] += g_unk00aaf8e4;
+          AddToCompletionPoints(g_unk00aaf8e4);
+          if (g_unk00aaf924 != 0) {
             AddToGoldBricks();
           }
         }
@@ -2727,21 +2727,21 @@ void ReCalculateCompletionPoints() {
   }
   if (MissionSys != 0) {
     for (i = 0; i < MissionSys->count; i++) {
-      g_unk009c5a1c.total[3] += g_unk00ab08f4;
+      g_unk009c4a1c.total[3] += g_unk00aaf8f4;
       if (Game_->missions.completed[i] != 0) {
-        g_unk009c5a1c.got[3] += g_unk00ab08f4;
-        AddToCompletionPoints(g_unk00ab08f4);
-        if (g_unk00ab092c != 0) {
+        g_unk009c4a1c.got[3] += g_unk00aaf8f4;
+        AddToCompletionPoints(g_unk00aaf8f4);
+        if (g_unk00aaf92c != 0) {
           AddToGoldBricks();
         }
       }
     }
   }
   for (i = 0; i < EPISODECOUNT; i++) {
-    g_unk009c5a1c.total[0] += g_unk00ab08d4;
+    g_unk009c4a1c.total[0] += g_unk00aaf8d4;
     if (Game_->episodes[i].superstory_complete != 0) {
-      g_unk009c5a1c.got[0] += g_unk00ab08d4;
-      AddToCompletionPoints(g_unk00ab08d4);
+      g_unk009c4a1c.got[0] += g_unk00aaf8d4;
+      AddToCompletionPoints(g_unk00aaf8d4);
       if (EpisodeGoldBrickForSuperStory != 0) {
         AddToGoldBricks();
       }
@@ -2749,29 +2749,29 @@ void ReCalculateCompletionPoints() {
   }
   for (i = 0; i < CheatSystem->cheats_count; i++) {
     if (!(CheatSystem->cheats[i].cheat->flags & 0x1000000)) {
-      g_unk009c5a1c.total[4] += g_unk00ab08f8;
+      g_unk009c4a1c.total[4] += g_unk00aaf8f8;
       if (CheatUnlocked(i) != 0) {
-        g_unk009c5a1c.got[4] += g_unk00ab08f8;
-        AddToCompletionPoints(g_unk00ab08f8);
+        g_unk009c4a1c.got[4] += g_unk00aaf8f8;
+        AddToCompletionPoints(g_unk00aaf8f8);
       }
     }
   }
-  for (i = 0; i < g_unk009ccca0; i++) {
-    if (g_unk009ccd18[i].f8 > 0 && g_unk009ccd18[i].b2 != 3 &&
-        g_unk009ccd18[i].b2 != 4) {
-      g_unk009c5a1c.total[5] += g_unk00ab08fc;
+  for (i = 0; i < g_unk009cbca0; i++) {
+    if (g_unk009cbd18[i].f8 > 0 && g_unk009cbd18[i].b2 != 3 &&
+        g_unk009cbd18[i].b2 != 4) {
+      g_unk009c4a1c.total[5] += g_unk00aaf8fc;
       if (Game_->shop_hints[i / 32] & (1ULL << (i % 32))) {
-        g_unk009c5a1c.got[5] += g_unk00ab08fc;
-        AddToCompletionPoints(g_unk00ab08fc);
+        g_unk009c4a1c.got[5] += g_unk00aaf8fc;
+        AddToCompletionPoints(g_unk00aaf8fc);
       }
     }
   }
-  for (i = 0; i < g_unk00ab0908; i++) {
-    g_unk009c5a1c.total[6] += g_unk00ab0900;
+  for (i = 0; i < g_unk00aaf908; i++) {
+    g_unk009c4a1c.total[6] += g_unk00aaf900;
     if (Game_->shop_gold_bricks[i / 32] & (1ULL << (i % 32))) {
       // The original counts these with the hints, not in got[6].
-      g_unk009c5a1c.got[5] += g_unk00ab0900;
-      AddToCompletionPoints(g_unk00ab0900);
+      g_unk009c4a1c.got[5] += g_unk00aaf900;
+      AddToCompletionPoints(g_unk00aaf900);
       AddToGoldBricks();
     }
   }
@@ -2830,10 +2830,10 @@ struct CoinType00434f60 {
 
 extern GameObject_s *Obj;
 extern i32 HIGHGAMEOBJECT;
-struct Unk0093e348;
-extern Unk0093e348 g_unk0093e348[];
-extern i32 g_unk00aca424, g_unk00aca42c, g_unk00aca434;
-extern i32 g_unk00aca438;
+struct Unk0093d348;
+extern Unk0093d348 g_unk0093d348[];
+extern i32 g_unk00ac9424, g_unk00ac942c, g_unk00ac9434;
+extern i32 g_unk00ac9438;
 struct LEVELDATA_s;
 extern LEVELDATA_s *NewLData;
 
@@ -2860,19 +2860,19 @@ void FUN_00434f60() {
     }
   }
   f32 speed = FUN_004b9f70();
-  if (speed > g_unk009cb090) {
-    g_unk009cb090 = speed;
+  if (speed > g_unk009ca090) {
+    g_unk009ca090 = speed;
   }
   Jump_AvgPlayerValue();
   SetPlayer();
-  g_unk00aca42c = WORLD->area != 0 ? g_unk00aca424 : 0;
-  g_unk00aca438 = g_unk00aca434;
+  g_unk00ac942c = WORLD->area != 0 ? g_unk00ac9424 : 0;
+  g_unk00ac9438 = g_unk00ac9434;
   NewLData = 0;
   NewMode = 0;
   for (i = 0; i < 2; ++i) {
     if (players[i] != 0 && players[i]->coin_packet != 0) {
       CoinType00434f60 *type =
-          &((CoinType00434f60 *)g_unk0093e348)[GetRandomCoinType()];
+          &((CoinType00434f60 *)g_unk0093d348)[GetRandomCoinType()];
       players[i]->coin_packet->lastcoin = type->firstModel;
       if (type->randomCount > 0) {
         players[i]->coin_packet->lastcoin +=
@@ -2895,74 +2895,74 @@ struct RS_PROG;
 struct WORLDINFO_s;
 struct CutWorld;
 struct GAMECAMERA_s;
-struct Unk63fd30Owner;
+struct Unk63fd00Owner;
 struct RippleResetView;
-struct Unk00655990Obj;
+struct Unk00655960Obj;
 struct level_sfx_pulse_prefix_s;
 struct GAMEANIMSYS_s;
 struct GIZMOSYS_s;
-struct Unk5edc20World;
+struct Unk5edbf0World;
 struct PlatWorld;
-struct Unk639100Sys;
-struct Obj00636110;
+struct Unk6390d0Sys;
+struct Obj006360e0;
 struct GIZFLOW;
 struct FLOWPROGRESS;
 struct List00430f30;
 struct cutsys_s;
 struct OPTIONSSAVE_s;
-struct Unk006be0e0Proc;
+struct Unk006be0b0Proc;
 struct GIZMOBLOWUPTYPE_s;
 struct RIPPLE_SET;
 
 struct nugspline_s;
 
-extern i32 g_unk00aca8f8;
+extern i32 g_unk00ac98f8;
 extern u32 ResetBits;
-extern f32 g_unk00acb07c;
+extern f32 g_unk00aca07c;
 extern i32 texanimbits;
-extern i32 g_unk00a28b4c;
-extern TIMER g_unk00a95fa4;
+extern i32 g_unk00a27b4c;
+extern TIMER g_unk00a94fa4;
 struct TIMER_s;
 extern TIMER PauseTimer;
 extern TIMER_s JoinInTimer;
-extern i32 g_unk00ad10bc;
+extern i32 g_unk00ad00bc;
 extern f32 DEFAULT_MOVE_RANGE;
-extern f32 g_unk009c5ffc;
-extern u32 g_unk009623b4;
+extern f32 g_unk009c4ffc;
+extern u32 g_unk009613b4;
 struct GameObject_s;
 extern GameObject_s *g_alertObjA;
 extern f32 drop_back_in_timer;
 struct GameObject_s;
 extern GameObject_s *g_alertObjB;
 extern f32 g_alertTimerB;
-extern u32 g_unk00aca1f0;
-extern u32 g_unk00aca1f4;
-extern u32 g_unk00aca1f8;
+extern u32 g_unk00ac91f0;
+extern u32 g_unk00ac91f4;
+extern u32 g_unk00ac91f8;
 extern f32 chattersfxwait;
 extern i32 last_chatter_sfx;
-extern f32 g_unk00aca890;
-extern i32 g_unk00aca908;
-extern i32 g_unk00aca8c8;
-extern i32 g_unk00aca458;
-extern f32 g_unk00aca83c;
+extern f32 g_unk00ac9890;
+extern i32 g_unk00ac9908;
+extern i32 g_unk00ac98c8;
+extern i32 g_unk00ac9458;
+extern f32 g_unk00ac983c;
 extern u8 LevelLightingData[0x2ec];
 extern i32 party_under_cover;
 extern i32 nbaddies_can_see_players;
-extern i32 g_unk009c5b54;
-extern i32 g_unk009c5b4c;
+extern i32 g_unk009c4b54;
+extern i32 g_unk009c4b4c;
 extern f32 LevTime[16];
-extern GIZMOBLOWUPTYPE_s *g_unk00ac739c;
-extern GIZMOBLOWUPTYPE_s *g_unk00ac73a0;
-extern u32 g_unk009ca1b0[2];
+extern GIZMOBLOWUPTYPE_s *g_unk00ac639c;
+extern GIZMOBLOWUPTYPE_s *g_unk00ac63a0;
+extern u32 g_unk009c91b0[2];
 extern nuhspecial_s LevHSpecial[88];
-extern i32 g_unk00acb070;
-extern i32 g_unk00acafd0;
-extern void *g_unk00acb7a8;
-extern f32 g_unk00936944;
+extern i32 g_unk00aca070;
+extern i32 g_unk00ac9fd0;
+extern void *g_unk00aca7a8;
+extern f32 g_unk00935944;
 extern i32 LookAtBoth;
 
 extern i32 WeaponInOut_NoAIJediSfx;
-extern i32 g_unk009c90a4;
+extern i32 g_unk009c80a4;
 
 void FUN_004a77e0(i32 index, WORLDINFO_s *src);
 void ResetScene(nugscn_s *scene, RS_PROG *progress);
@@ -2970,32 +2970,32 @@ void GizmoBlowupVisibilityOverrides(WORLDINFO_s *world);
 void SetTexAnimSignals(void);
 void CutScenes_Reset(WORLDINFO_s *world);
 void NuSound3Update();
-void FUN_00612090();
-void FUN_005f8b30();
-void FUN_005d83f0(void);
+void FUN_00612060();
+void FUN_005f8b00();
+void FUN_005d83d0(void);
 extern "C" void Bolts_Reset();
 void Unk_0040e990(void);
 void Detonators_Reset();
 void PartsClear(void);
 void ResetExplosions(void);
 void ResetShoveSystem(void);
-void FUN_006374f0(i32 a, i32 b);
+void FUN_006374c0(i32 a, i32 b);
 void Panel_Clear();
 void GameCam_Reset(GAMECAMERA_s *cam);
 void ResetGameMessages(void);
 void Tag_ResetTransfers(void);
 void Hint_Reset(void);
 void Hint_CancelCurrent(void);
-void FUN_00659480(char *sys);
+void FUN_00659450(char *sys);
 void Backdrop_initLists(struct BDSYS_s *sys);
 void Pulses_Reset(level_sfx_pulse_prefix_s *system);
 void NuSound3StopRumble(void);
 void Unk_ClearShort_004e27e0(void);
-void FUN_0063fd30(WORLDINFO_s *owner);
+void FUN_0063fd00(WORLDINFO_s *owner);
 void Hint_SetHintFromId(i32 hint_id, i32 force, i32 allow_completed);
 void ResetRepeatSfx(void);
 void SurfaceMaskOn(u32 *surface_mask);
-void FUN_005f8b20(int *p);
+void FUN_005f8af0(int *p);
 void RippleReset(RippleResetView *v);
 void Grabber_Reset(struct WORLDINFO_s *world);
 void HideAllFaderSpecials(WORLDINFO_s *obj);
@@ -3008,30 +3008,30 @@ void DrawBossHitPoints(i32 a, i32 b);
 void ResetForceBack();
 void FUN_0041e3e0();
 void GameAISysReset(AISYS_s *system);
-void FUN_00637e50(i32 restore_progress);
+void FUN_00637e20(i32 restore_progress);
 void AIScriptInitConditions(AISYS_s *sys);
 void PlayerItems_RemoveItems(GameObject_s *obj, i32 a, i32 b, i32 drop,
                              unsigned __int64 mask, i32 e);
-void FUN_005f52c0(GameObject_s *obj, i32 current);
+void FUN_005f5290(GameObject_s *obj, i32 current);
 struct AISCRIPTPROCESS_s;
 i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *processor, char *name);
-void FUN_005f4b50(WORLDINFO_s *world);
+void FUN_005f4b20(WORLDINFO_s *world);
 void FUN_00445230(i32 check_hostility);
 void ResetRadios(void);
-void FUN_00636520(WORLDINFO_s *world);
+void FUN_006364f0(WORLDINFO_s *world);
 void SuperCounters_FixUpGizmos(WORLDINFO_s *wp);
 void FUN_00409230(AITRIGGERSETSYS_s *p);
 void FUN_0040a6b0(WORLDINFO_s *a, AITRIGGERSET_s *objs);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 void FUN_004f2bc0(WORLDINFO_s *world);
-void FUN_00639100(Unk639100Sys *sys);
-void SetDefaultAudioOptions005a0700(i32 a, OPTIONSSAVE_s *options);
-void FUN_006170b0(i32 a0, f32 a1, f32 a2, f32 a3, f32 a4, i32 a5, i32 a6);
+void FUN_006390d0(Unk6390d0Sys *sys);
+void SetDefaultAudioOptions005a06e0(i32 a, OPTIONSSAVE_s *options);
+void FUN_00617080(i32 a0, f32 a1, f32 a2, f32 a3, f32 a4, i32 a5, i32 a6);
 void *NewCutScene(CUTINFO_s *info, cutsys_s *system, char *name);
 void Cheats_Reset(void);
 void Cheats_TurnOff(i32 cheat);
 void SetBonusCoinTarget(WORLDINFO_s *w);
-void Unk_0061b560(void);
+void Unk_0061b530(void);
 void oneAtOnce_SetNumAttackers(i32 attackers);
 void ResetGizFlow(GIZFLOW *system, FLOWPROGRESS *progress);
 void CreditsClearDebris(LEVELPROGRESS_s *obj);
@@ -3041,13 +3041,13 @@ void Tag_SetMode(i32 mode, f32 a, i32 b);
 
 void CheckResetBits() {
   i32 i;
-  g_unk009c5a14 = 0.0f;
-  g_unk00aca8f8 = 0;
+  g_unk009c4a14 = 0.0f;
+  g_unk00ac98f8 = 0;
   if ((ResetBits & 0x20) != 0 && WORLD->current_level->area_level_index != -1) {
     FUN_004a77e0(WORLD->current_level->area_level_index, WORLD);
   }
   Cheats_Reset();
-  g_unk00acb07c = 0.0f;
+  g_unk00aca07c = 0.0f;
   if (WORLD->level_progress != 0) {
     ResetScene(WORLD->current_gscn, (RS_PROG *)WORLD->level_progress);
     WORLD->level_progress->flags |= 1;
@@ -3057,19 +3057,19 @@ void CheckResetBits() {
   SetTexAnimSignals();
   SetTexAnimSignals();
   CutScenes_Reset(WORLD);
-  if (g_unk00a28b4c == 0) {
+  if (g_unk00a27b4c == 0) {
     NuSound3Update();
   }
   if ((ResetBits & 0x40) == 0) {
     FUN_00434f60();
   }
-  if (g_unk00a28b4c == 0) {
+  if (g_unk00a27b4c == 0) {
     NuSound3Update();
   }
   Rail_Reset(WORLD->rail_sys);
-  FUN_00612090();
-  FUN_005f8b30();
-  FUN_005d83f0();
+  FUN_00612060();
+  FUN_005f8b00();
+  FUN_005d83d0();
   Bolts_Reset();
   Unk_0040e990();
   if ((ResetBits & 1) != 0) {
@@ -3078,64 +3078,64 @@ void CheckResetBits() {
   PartsClear();
   ResetExplosions();
   ResetShoveSystem();
-  FUN_006374f0(-1, -1);
+  FUN_006374c0(-1, -1);
   Panel_Clear();
   GameCam_Reset(GameCam);
   ResetGameMessages();
   Tag_ResetTransfers();
   Hint_Reset();
   Hint_CancelCurrent();
-  FUN_00659480((char *)WORLD->trafficanim_sys);
+  FUN_00659450((char *)WORLD->trafficanim_sys);
   Backdrop_initLists(WORLD->bd_sys);
   Pulses_Reset(WORLD->pulses_sys);
   NuSound3StopRumble();
   ResetTimer(&GameTimer, 0.0f);
-  ResetTimer(&g_unk00a95fa4, 0.0f);
+  ResetTimer(&g_unk00a94fa4, 0.0f);
   ResetTimer(&PauseTimer, 0.0f);
   ResetTimer(&JoinInTimer, 0.0f);
   Unk_ClearShort_004e27e0();
-  memset(&g_unk009c59e4, 0, sizeof(g_unk009c59e4));
+  memset(&g_unk009c49e4, 0, sizeof(g_unk009c49e4));
   if (WORLD->lightning != 0) {
     WORLD->lightning->Reset();
   }
-  FUN_0063fd30(WORLD);
-  g_unk00ad10bc = 0;
+  FUN_0063fd00(WORLD);
+  g_unk00ad00bc = 0;
   if ((ResetBits & 0x20) != 0 && MissionSys != 0) {
     ResetTimer(&MissionSys->timer, 0.0f);
   }
   Hint_SetHintFromId(-1, 0, 0);
   ResetRepeatSfx();
   DEFAULT_MOVE_RANGE = 0.0f;
-  g_unk009c5ffc = 0.0f;
+  g_unk009c4ffc = 0.0f;
   g_alertObjA = 0;
   drop_back_in_timer = 0.0f;
   g_alertObjB = 0;
   g_alertTimerB = 0.0f;
-  SurfaceMaskOn(&g_unk009623b4);
-  FUN_005f8b20((int *)&g_unk00aca1f0);
-  FUN_005f8b20((int *)&g_unk00aca1f4);
-  FUN_005f8b20((int *)&g_unk00aca1f8);
-  RippleReset((RippleResetView *)g_unk009c5b24);
+  SurfaceMaskOn(&g_unk009613b4);
+  FUN_005f8af0((int *)&g_unk00ac91f0);
+  FUN_005f8af0((int *)&g_unk00ac91f4);
+  FUN_005f8af0((int *)&g_unk00ac91f8);
+  RippleReset((RippleResetView *)g_unk009c4b24);
   Grabber_Reset(WORLD);
   HideAllFaderSpecials(WORLD);
   chattersfxwait = 3.0f;
-  g_unk009c5b30 = 1.0f;
-  g_unk009c5b34 = 1.0f;
+  g_unk009c4b30 = 1.0f;
+  g_unk009c4b34 = 1.0f;
   last_chatter_sfx = -1;
-  g_unk0093a4c4[1] = -1;
-  g_unk0093a4c4[0] = -1;
-  g_unk00aca890 = 0.0f;
-  g_unk00aca83c =
-      g_unk00aca908 != 0 && (WORLD->current_level->flags & 0x1000000) != 0
+  g_unk009394c4[1] = -1;
+  g_unk009394c4[0] = -1;
+  g_unk00ac9890 = 0.0f;
+  g_unk00ac983c =
+      g_unk00ac9908 != 0 && (WORLD->current_level->flags & 0x1000000) != 0
           ? 3.0f
-      : g_unk00aca8c8 != 0 && (g_unk00aca458 & 1) == 0 ? 3.0f
+      : g_unk00ac98c8 != 0 && (g_unk00ac9458 & 1) == 0 ? 3.0f
                                                        : 0.0f;
   memset(LevelLightingData, 0, sizeof(LevelLightingData));
   party_under_cover = 0;
   nbaddies_can_see_players = 0;
-  g_unk009c5b54 = 0;
-  g_unk009c5b4c = 0;
-  if (g_unk009c5a58 != 0) {
+  g_unk009c4b54 = 0;
+  g_unk009c4b4c = 0;
+  if (g_unk009c4a58 != 0) {
     LevTime[1] = 0.0f;
     LevTime[0] = 0.0f;
   }
@@ -3150,14 +3150,14 @@ void CheckResetBits() {
   GizmoSysReset(WORLD->gizmo_sys, WORLD,
                 WORLD->current_level->area_level_index);
   List00430f30ClearFlag((List00430f30 *)WORLD->f5300);
-  g_unk00ac739c = GizmoBlowup_FindType("red_brick", WORLD);
-  g_unk00ac73a0 = GizmoBlowup_FindType("Mushroom", WORLD);
+  g_unk00ac639c = GizmoBlowup_FindType("red_brick", WORLD);
+  g_unk00ac63a0 = GizmoBlowup_FindType("Mushroom", WORLD);
   if ((ResetBits & 1) != 0) {
     DrawBossHitPoints(0, 0);
     ResetForceBack();
     FUN_0041e3e0();
     GameAISysReset(WORLD->aisys);
-    FUN_00637e50(1);
+    FUN_00637e20(1);
     AIScriptInitConditions(WORLD->aisys);
     for (i = 0; i < 8; ++i) {
       if (Player[i] == 0) {
@@ -3167,7 +3167,7 @@ void CheckResetBits() {
       ((void (*)(GameObject_s *, i32, i32, i32,
                  unsigned __int64))PlayerItems_RemoveItems)(Player[i], 1, 1, 0,
                                                             0);
-      FUN_005f52c0(Player[i], 1);
+      FUN_005f5290(Player[i], 1);
       InitPartyCharacterScript(Player[i], 0);
       if (FreePlay == 0 && Mission_Active(0) == 0 && Player[i]->p1158 == 0 &&
           AIScriptSetBaseScriptStateByName(
@@ -3178,10 +3178,10 @@ void CheckResetBits() {
       }
     }
   } else {
-    FUN_00637e50(0);
+    FUN_00637e20(0);
   }
-  FUN_005f4b50(WORLD);
-  if (g_unk009c5a54 != 0) {
+  FUN_005f4b20(WORLD);
+  if (g_unk009c4a54 != 0) {
     FUN_00445230(0);
   }
   if ((ResetBits & 2) != 0) {
@@ -3203,7 +3203,7 @@ void CheckResetBits() {
     }
   }
   ResetRadios();
-  FUN_00636520(WORLD);
+  FUN_006364f0(WORLD);
   SuperCounters_FixUpGizmos(WORLD);
   FUN_00409230(WORLD->ai_trigger_set_sys);
   FUN_0040a6b0(WORLD, (AITRIGGERSET_s *)WORLD->ai_trigger_set_sys);
@@ -3213,12 +3213,12 @@ void CheckResetBits() {
         ResetPlayer(Player[i], 1, 0, 0);
       }
     }
-    g_unk009cb090 = FUN_004b9f70();
+    g_unk009ca090 = FUN_004b9f70();
   }
-  memset(g_unk009ca1b0, 0, sizeof(g_unk009ca1b0));
+  memset(g_unk009c91b0, 0, sizeof(g_unk009c91b0));
   for (i = 0; i < 88; ++i) {
     if (NuSpecialExistsFn(&LevHSpecial[i]) != 0) {
-      g_unk009ca1b0[(u32)i >> 5] |= (unsigned __int64)1 << (i & 31);
+      g_unk009c91b0[(u32)i >> 5] |= (unsigned __int64)1 << (i & 31);
     }
   }
   WORLD->blowup_targets = 0;
@@ -3227,41 +3227,41 @@ void CheckResetBits() {
   if (reset_level != 0) {
     reset_level(WORLD);
   }
-  if (g_unk00936e34 != 0) {
+  if (g_unk00935e34 != 0) {
     FUN_004f2bc0(WORLD);
   }
-  FUN_00639100((Unk639100Sys *)WORLD->char_platform_sys);
-  SetDefaultAudioOptions005a0700((i32)WORLD, &Game_->options);
+  FUN_006390d0((Unk6390d0Sys *)WORLD->char_platform_sys);
+  SetDefaultAudioOptions005a06e0((i32)WORLD, &Game_->options);
   TempOptions.sound_volume = Game_->options.sfx_volume;
   TempOptions.music_volume = Game_->options.music_volume;
   TempOptions.master_volume = Game_->options.master_volume;
   if (WORLD->level_progress != 0 && (WORLD->level_progress->flags & 2) == 0 &&
-      WORLD->camera_splines[1] != 0 && g_unk00acb070 == 0 &&
-      g_unk00acafd0 == 0 && g_unk009c5a60 == 0) {
+      WORLD->camera_splines[1] != 0 && g_unk00aca070 == 0 &&
+      g_unk00ac9fd0 == 0 && g_unk009c4a60 == 0) {
     // The spline is passed as a pointer: an (i32) cast lets VC8 keep the
     // tested value instead of loading it again.
-    ((void (*)(nugspline_s *, f32, f32, f32, f32, i32, i32))FUN_006170b0)(
+    ((void (*)(nugspline_s *, f32, f32, f32, f32, i32, i32))FUN_00617080)(
         WORLD->camera_splines[1], 0.0f, 2.0f, 0.0f, 1.0f, 0, 1);
   }
-  g_unk00acb070 = 0;
-  g_unk009c5a60 = 0;
-  if (g_unk00acb7a8 != 0) {
+  g_unk00aca070 = 0;
+  g_unk009c4a60 = 0;
+  if (g_unk00aca7a8 != 0) {
     ((void (*)(void *, cutsys_s *, char *, i32))NewCutScene)(
-        g_unk00acb7a8, WORLD->cutscene_sys, 0, 0);
-    g_unk00acb7a8 = 0;
+        g_unk00aca7a8, WORLD->cutscene_sys, 0, 0);
+    g_unk00aca7a8 = 0;
   }
   if (BonusArea != 0) {
     Cheats_TurnOff(1);
   }
   SetBonusCoinTarget(WORLD);
   ResetBits = 0;
-  g_unk009c5a58 = 0;
-  g_unk009c5a5c = 0;
-  Unk_0061b560();
-  if (g_unk00a28b4c == 0) {
+  g_unk009c4a58 = 0;
+  g_unk009c4a5c = 0;
+  Unk_0061b530();
+  if (g_unk00a27b4c == 0) {
     NuSound3Update();
   }
-  g_unk00936944 = 0.1f;
+  g_unk00935944 = 0.1f;
   WORLD->reset_flags_all = 1;
   LookAtBoth = 0;
   oneAtOnce_SetNumAttackers(1);
@@ -3276,7 +3276,7 @@ void CheckResetBits() {
   }
   CreditsClearDebris(WORLD->level_progress);
   Credits_FillFlags(WORLD->level_progress);
-  SuperCounters_TurnOffChars(g_unk00ab096c, Game_->super_counters, 1);
+  SuperCounters_TurnOffChars(g_unk00aaf96c, Game_->super_counters, 1);
   if (WORLD->area != 0 && (WORLD->area->flags & 0x40) != 0) {
     Tag_SetMode(3, 1.0f, 0x1e);
   } else if (VehicleArea != 0) {
@@ -3285,12 +3285,12 @@ void CheckResetBits() {
     Tag_SetMode(2, 7.5f, 0xe);
   }
   WeaponInOut_NoAIJediSfx = 0;
-  g_unk009c90a4 = 0;
+  g_unk009c80a4 = 0;
   if (WORLD->area != 0 && (WORLD->area->flags & 0x10) != 0 &&
-      g_unk00aca42c < g_unk00aca424) {
-    g_unk00aca42c = g_unk00aca424;
-    if (g_unk00aca424 > 10) {
-      g_unk00aca42c = 10;
+      g_unk00ac942c < g_unk00ac9424) {
+    g_unk00ac942c = g_unk00ac9424;
+    if (g_unk00ac9424 > 10) {
+      g_unk00ac942c = 10;
     }
   }
 }
@@ -3303,7 +3303,7 @@ void KillPart(PART_s *part, i32 reason);
 void MakeThrowVector(nuvec_s *out_, nuvec_s *from, nuvec_s *q_, nuvec_s *vel,
                      f32 spd, f32 grav);
 i32 ObjHitObj_Flags(GameObject_s *object);
-struct Unk63a200Obj;
+struct Unk63a1d0Obj;
 i32 NewBlockAction(GameObject_s *obj);
 void NewRumble(struct nupad_s *pad, float strength, i32);
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis,
@@ -3386,16 +3386,16 @@ extern f32 ForceThrowGravity;
 extern CHARCONTEXTINFO *CInfo;
 
 struct FlagView;
-struct Unk5f04d0Obj;
-struct Unk659fb0Obj;
-struct Obj005dfb50;
+struct Unk5f04a0Obj;
+struct Unk659f80Obj;
+struct Obj005dfb30;
 struct PowerObjView;
 struct Unk0048dd90Obj;
 u32 ObjBlocking(GameObject_s *object);
-i32 FUN_005f04d0(Unk5f04d0Obj *p, i32 v);
-void FUN_0065bac0(PART_s *p);
-void FUN_00659fb0(GameObject_s *object);
-i32 CannotKill(Obj005dfb50 *obj);
+i32 FUN_005f04a0(Unk5f04a0Obj *p, i32 v);
+void FUN_0065ba90(PART_s *p);
+void FUN_00659f80(GameObject_s *object);
+i32 CannotKill(Obj005dfb30 *obj);
 void ReleaseBuildIt(GameObject_s *player, i32 blend);
 struct bolt_s;
 void ObjHitShield(GameObject_s *attacker, GameObject_s *target, i32 damage,
@@ -3481,11 +3481,11 @@ void PartCollide(PART_s *part, i32 threeDimensional) {
       }
     }
     if ((part->b21a & 4) != 0) {
-      FUN_005f04d0((Unk5f04d0Obj *)part, (i32)object);
+      FUN_005f04a0((Unk5f04a0Obj *)part, (i32)object);
       continue;
     }
     if ((part->b21a & 0x20) != 0) {
-      ((void (*)(PART_s *, GameObject_s *))FUN_0065bac0)(part, object);
+      ((void (*)(PART_s *, GameObject_s *))FUN_0065ba90)(part, object);
       continue;
     }
     if ((part->flags10c & 0x40) == 0) {
@@ -3506,17 +3506,17 @@ void PartCollide(PART_s *part, i32 threeDimensional) {
           ((api->flags1fc & 0x80) != 0 || (part->flags10c & 0x800000) == 0)) {
         if (ObjBlocking(object)) {
           effect = object->blade != -1
-                       ? (&g_unk00941770[0][2])[object->blade * 8]
+                       ? (&g_unk00940770[0][2])[object->blade * 8]
                        : -1;
           DeflectPart(part, object, ForceThrowSpeed, ForceThrowGravity, 0,
                       effect);
         } else {
           GameCam_Judder(GameCam, 0.2f, 0, 0);
           ReleaseBuildIt(object, 0);
-          FUN_00659fb0(object);
+          FUN_00659f80(object);
           if (object->f11cc >= 1.0f) {
             ObjHitShield(part->owner, object, object->shield_hitpoints, 0);
-          } else if (CannotKill((Obj005dfb50 *)object)) {
+          } else if (CannotKill((Obj005dfb30 *)object)) {
             NewRumble((nupad_s *)part->owner->p112c->bound_pad, 0.5f, 0);
             NewRumble((nupad_s *)object->p112c->bound_pad, 0.5f, 0);
           } else {
@@ -3664,14 +3664,14 @@ void Areas_OpenAll(i32 flag) {
 void NuLightSpeedBlurOldCameraPos(struct numtx_s *camera);
 
 extern i16 id_PENGUIN_BOMB;
-extern i32 g_unk009ca904;
+extern i32 g_unk009c9904;
 extern i16 id_GLIDEPACK;
 // An entry of the table Unk_InitItemTable works on.
-extern EXTRAMODEL g_unk00936eb0[7];
-extern Unk5a64b0Block g_unk009373cc;
-extern SUIT_s g_unk00937608[10];
-extern Unk004e59a0Ent g_unk00937928[55];
-extern i16 *g_unk00937bbc[8];
+extern EXTRAMODEL g_unk00935eb0[7];
+extern Unk5a6490Block g_unk009363cc;
+extern SUIT_s g_unk00936608[10];
+extern Unk004e59a0Ent g_unk00936928[55];
+extern i16 *g_unk00936bbc[8];
 
 extern struct EPISODESAVE_s *EpisodeSave;
 
@@ -3694,8 +3694,8 @@ void Episodes_CompleteAllSuperStories(void) {
 }
 
 struct SplashWorldView;
-struct Unk009cac90Area;
-extern Unk009cac90Area *g_unk009ca8e4;
+struct Unk009c9c90Area;
+extern Unk009c9c90Area *g_unk009c98e4;
 struct NURAND_s;
 extern NURAND_s GAMERAND;
 extern nuvec_s v010;
@@ -3722,7 +3722,7 @@ void GizmoBlowupCreateStuff(GIZMOBLOWUP_s *blowup) {
   f32 choice;
   i32 i;
   i32 count;
-  if (*(i32 *)&WORLD->area == (i32)g_unk009ca8e4) {
+  if (*(i32 *)&WORLD->area == (i32)g_unk009c98e4) {
     NuStrCpy(script, "PenguinBox");
     model = id_PENGUIN_BOMB;
   }
@@ -3784,7 +3784,7 @@ void GizmoBlowupCreateStuff(GIZMOBLOWUP_s *blowup) {
              0.0f, -1, 1.5f, 2000000.0f, NULL, 1, 1);
 }
 
-void FUN_00437280() { g_unk009c5a64 = 0; }
+void FUN_00437280() { g_unk009c4a64 = 0; }
 
 i32 Unk_00437290(void) { return 0; }
 
@@ -3803,8 +3803,8 @@ void GameBlowUpBlownUpFn_Batman(GIZMOBLOWUP_s *blowup) {
   if (blowup != 0 && blowup->type != 0) {
     i32 area = *(i32 *)&WORLD->area;
     if (area != 0 && netclient == 0 &&
-        (((i32)g_unk009ca8e4 != 0 && area == (i32)g_unk009ca8e4) ||
-         (g_unk009ca904 != 0 && area == g_unk009ca904)) &&
+        (((i32)g_unk009c98e4 != 0 && area == (i32)g_unk009c98e4) ||
+         (g_unk009c9904 != 0 && area == g_unk009c9904)) &&
         aicreature_sets_alive[15] < 5 &&
         (f64)qrand() * (f64)(1.0f / 65535.0f) < 16384.0) {
       char *name =
@@ -3840,11 +3840,11 @@ void SpeedBlur_Update(void) {
 }
 void Unk004374c0(WORLDINFO_s *world) {}
 
-struct Unk00acad34;
+struct Unk00ac9d34;
 
-i32 Unk_004374d0(void) { return (i32)g_obj00acad30.chars; }
+i32 Unk_004374d0(void) { return (i32)g_obj00ac9d30.chars; }
 
-extern i16 g_unk009cdaa0;
+extern i16 g_unk009ccaa0;
 
 void ReCalculateCompletionPoints();
 void FUN_00434da0();
@@ -3855,21 +3855,21 @@ void AddPartDebris(PARTDEBRISSYS *sys, i32 index, NUVEC *position);
 // Hub build-it finish callback (saga-pc GizBuildIt_FinishFn_Game).
 static void FUN_004374e0(void *buildit) {
   if (WORLD->area != NULL && (WORLD->area->flags & 0x40) != 0 &&
-      buildit == g_unk009c9fc0[0] && (Game_->hub_flags & 0x80) == 0) {
-    AddFancyMessageRGB(TTab[g_unk009cdaa0], 0.0f, 0.0f, 0.6f, 1.25f, 1, 255, 0,
+      buildit == g_unk009c8fc0[0] && (Game_->hub_flags & 0x80) == 0) {
+    AddFancyMessageRGB(TTab[g_unk009ccaa0], 0.0f, 0.0f, 0.6f, 1.25f, 1, 255, 0,
                        0);
     FUN_00434da0();
     ReCalculateCompletionPoints();
     AddPartDebris((partdebrissys_s *)WORLD->part_debris_sys, 2,
-                  &g_unk009c9fc0[0]->position);
+                  &g_unk009c8fc0[0]->position);
   }
 }
 
-void FUN_00611730();
+void FUN_00611700();
 
 static void FUN_004375c0() {
-  if ((i32)g_obj00acad30.chars != 0) {
-    FUN_00611730();
+  if ((i32)g_obj00ac9d30.chars != 0) {
+    FUN_00611700();
   }
 }
 
@@ -3883,12 +3883,12 @@ struct TORPEDO_TYPE_s;
 
 void Unk_004e59a0(struct Unk004e59a0Ent *e);
 i32 FindEpisodeOfLevel(i32 level, i32 *level_index_out);
-void Unk_SetPair_0060d0f0(i32 a, i32 b);
-void FUN_005fc400(VARIPTR *cursor, VARIPTR end);
+void Unk_SetPair_0060d0c0(i32 a, i32 b);
+void FUN_005fc3d0(VARIPTR *cursor, VARIPTR end);
 void Unk_InitItemTable(SUIT_s *items, i32 count);
 void Collection_Configure(char *file, VARIPTR *buffer, VARIPTR *end);
 void LoadGameAudioSfx(char *filename, i32 a, i32 b);
-void FUN_005a64b0(struct Unk5a64b0Block *b);
+void FUN_005a6490(struct Unk5a6490Block *b);
 void HubAreaInfo_Set(HUBAREAINFO *info);
 void HubEpisodeInfo_Set(HUBEPISODEINFO *info);
 void ShardSys_Init(SHARDSYS_s *sys);
@@ -3905,7 +3905,7 @@ extern "C" i32 Hub_PanelBusy(void);
 i32 GetRandomCoinType(void);
 static i32 Unk_00434040(struct Unk434040Obj *obj);
 static i32 Unk_00432e50(void);
-i32 Unk_005d7750(GameObject_s *);
+i32 Unk_005d7730(GameObject_s *);
 i32 FUN_004b8610(GameObject_s *);
 static void FUN_00432860(struct Unk00432860Obj *obj);
 void CreditsGetUnk004ab9e0(char *, i32 *);
@@ -3991,166 +3991,166 @@ extern variptr_u permbuffer_ptr;
 extern variptr_u permbuffer_end;
 
 struct EXTRAMODEL_s;
-extern EXTRAMODEL_s *g_unk009363ac;
-extern i32 g_unk00936e34;
+extern EXTRAMODEL_s *g_unk009353ac;
+extern i32 g_unk00935e34;
 extern i32 Arcade_TextCrawlID;
 extern i32 Arcade_TextCrawlParagraphs;
 extern f32 HudScoreScale;
-extern i32 g_unk0095f628;
-extern i32 g_unk0095f62c;
-extern u32 g_unk0095f728;
-extern i32 g_unk0095fc20;
+extern i32 g_unk0095e628;
+extern i32 g_unk0095e62c;
+extern u32 g_unk0095e728;
+extern i32 g_unk0095ec20;
 extern i32 LEGOTHINGSSCENE_TER_SPINBASE;
 extern i32 LEGOTHINGSSCENE_TER_SPINARM;
 extern i16 GizSpinnerGDeb_Fail[3];
-extern i32 g_unk0096004c;
-extern i32 g_unk00960474;
-extern i32 g_unk0096047c;
-extern i32 g_unk00960480;
-extern i32 g_unk00960484;
-extern i32 g_unk00960488;
-extern i32 g_unk0096048c;
-extern i32 g_unk00960490;
-extern i32 g_unk00960494;
-extern i32 g_unk00960498;
-extern i32 g_unk009604a0;
-extern i32 g_unk009604a8;
-extern i32 g_unk009604ac;
-extern i32 g_unk009604b0;
-extern i32 g_unk009604b4;
-extern i32 g_unk009604b8;
-extern i32 g_unk009604bc;
-extern i32 g_unk009604c0;
-extern i32 g_unk009604c4;
-extern i32 g_unk009604c8;
-extern i32 g_unk009604cc;
+extern i32 g_unk0095f04c;
+extern i32 g_unk0095f474;
+extern i32 g_unk0095f47c;
+extern i32 g_unk0095f480;
+extern i32 g_unk0095f484;
+extern i32 g_unk0095f488;
+extern i32 g_unk0095f48c;
+extern i32 g_unk0095f490;
+extern i32 g_unk0095f494;
+extern i32 g_unk0095f498;
+extern i32 g_unk0095f4a0;
+extern i32 g_unk0095f4a8;
+extern i32 g_unk0095f4ac;
+extern i32 g_unk0095f4b0;
+extern i32 g_unk0095f4b4;
+extern i32 g_unk0095f4b8;
+extern i32 g_unk0095f4bc;
+extern i32 g_unk0095f4c0;
+extern i32 g_unk0095f4c4;
+extern i32 g_unk0095f4c8;
+extern i32 g_unk0095f4cc;
 extern i32 LEGOCONTEXT_WEAPONIN;
 extern i32 LEGOCONTEXT_WEAPONOUT;
-extern i32 g_unk009604d8;
-extern i32 g_unk009604dc;
-extern i32 g_unk009604e0;
-extern i32 g_unk009604e4;
-extern i32 g_unk009604e8;
-extern i32 g_unk009604ec;
-extern i32 g_unk009604f0;
-extern i32 g_unk009604f4;
-extern i32 g_unk009604f8;
+extern i32 g_unk0095f4d8;
+extern i32 g_unk0095f4dc;
+extern i32 g_unk0095f4e0;
+extern i32 g_unk0095f4e4;
+extern i32 g_unk0095f4e8;
+extern i32 g_unk0095f4ec;
+extern i32 g_unk0095f4f0;
+extern i32 g_unk0095f4f4;
+extern i32 g_unk0095f4f8;
 extern i32 LEGOCONTEXT_SUPERCARRY;
-extern i32 g_unk00960500;
-extern i32 g_unk00960504;
-extern i32 g_unk00960508;
-extern i32 g_unk0096050c;
-extern i32 g_unk00960510;
-extern i32 g_unk00960514;
-extern i32 g_unk00960518;
-extern i32 g_unk0096051c;
-extern i32 g_unk00960520;
-extern i32 g_unk00960524;
+extern i32 g_unk0095f500;
+extern i32 g_unk0095f504;
+extern i32 g_unk0095f508;
+extern i32 g_unk0095f50c;
+extern i32 g_unk0095f510;
+extern i32 g_unk0095f514;
+extern i32 g_unk0095f518;
+extern i32 g_unk0095f51c;
+extern i32 g_unk0095f520;
+extern i32 g_unk0095f524;
 extern i32 LEGOCONTEXT_SPECIALMOVE;
-extern i32 g_unk00960530;
-extern i32 g_unk00960534;
-extern i32 g_unk00960538;
-extern i32 g_unk0096053c;
-extern i32 g_unk00960540;
-extern i32 g_unk00960544;
-extern i32 g_unk0096054c;
-extern i32 g_unk00960550;
-extern i32 g_unk00960554;
-extern i32 g_unk0096055c;
-extern i32 g_unk00960560;
-extern i32 g_unk00960564;
-extern i32 g_unk00960568;
-extern i32 g_unk0096056c;
-extern i32 g_unk00960570;
-extern i32 g_unk00960574;
-extern i32 g_unk00960578;
-extern i32 g_unk0096057c;
-extern i32 g_unk00960580;
-extern i32 g_unk00960584;
-extern i32 g_unk00960588;
-extern i32 g_unk0096058c;
-extern i32 g_unk00960590;
-extern i32 g_unk00960594;
-extern i32 g_unk00960598;
-extern i32 g_unk0096059c;
-extern i32 g_unk009605a0;
-extern i32 g_unk009605a4;
-extern i32 g_unk009605a8;
-extern i32 g_unk009605ac;
-extern i32 g_unk009605b0;
-extern i32 g_unk009605b4;
-extern i32 g_unk009605b8;
-extern i32 g_unk009605bc;
-extern i32 g_unk009605c0;
-extern i32 g_unk00960674;
-extern i32 g_unk00960678;
-extern i32 g_unk00960a28;
-extern i16 g_unk00960a2c[];
-extern i32 g_unk00960b00;
-extern i32 g_unk00960b04;
-extern i32 g_unk00960b08;
-extern i32 g_unk00960b0c;
-extern i32 g_unk00960b10;
-extern f32 g_unk00960be4;
+extern i32 g_unk0095f530;
+extern i32 g_unk0095f534;
+extern i32 g_unk0095f538;
+extern i32 g_unk0095f53c;
+extern i32 g_unk0095f540;
+extern i32 g_unk0095f544;
+extern i32 g_unk0095f54c;
+extern i32 g_unk0095f550;
+extern i32 g_unk0095f554;
+extern i32 g_unk0095f55c;
+extern i32 g_unk0095f560;
+extern i32 g_unk0095f564;
+extern i32 g_unk0095f568;
+extern i32 g_unk0095f56c;
+extern i32 g_unk0095f570;
+extern i32 g_unk0095f574;
+extern i32 g_unk0095f578;
+extern i32 g_unk0095f57c;
+extern i32 g_unk0095f580;
+extern i32 g_unk0095f584;
+extern i32 g_unk0095f588;
+extern i32 g_unk0095f58c;
+extern i32 g_unk0095f590;
+extern i32 g_unk0095f594;
+extern i32 g_unk0095f598;
+extern i32 g_unk0095f59c;
+extern i32 g_unk0095f5a0;
+extern i32 g_unk0095f5a4;
+extern i32 g_unk0095f5a8;
+extern i32 g_unk0095f5ac;
+extern i32 g_unk0095f5b0;
+extern i32 g_unk0095f5b4;
+extern i32 g_unk0095f5b8;
+extern i32 g_unk0095f5bc;
+extern i32 g_unk0095f5c0;
+extern i32 g_unk0095f674;
+extern i32 g_unk0095f678;
+extern i32 g_unk0095fa28;
+extern i16 g_unk0095fa2c[];
+extern i32 g_unk0095fb00;
+extern i32 g_unk0095fb04;
+extern i32 g_unk0095fb08;
+extern i32 g_unk0095fb0c;
+extern i32 g_unk0095fb10;
+extern f32 g_unk0095fbe4;
 extern struct ADDGAMEMSG_s AddGameMsg_Default;
-extern i32 g_unk00960da4;
-extern i32 g_unk00960e04;
-extern i32 g_unk00961228;
-extern i32 g_unk00961664;
+extern i32 g_unk0095fda4;
+extern i32 g_unk0095fe04;
+extern i32 g_unk00960228;
+extern i32 g_unk00960664;
 extern i16 ClimbDefault;
 extern i16 ClimbAlt;
-extern i16 g_unk009618ac;
-extern i16 g_unk009618b0;
-extern i16 g_unk009618b4;
-extern i16 g_unk009618b8;
-extern i16 g_unk009618bc;
-extern i16 g_unk009618c0;
-extern i16 g_unk009618c4;
-extern i16 g_unk009618c8;
-extern i16 g_unk009618cc;
-extern i16 g_unk009618d4;
-extern i16 g_unk009618d8;
-extern i16 g_unk009618dc;
-extern i16 g_unk009618e0;
-extern i16 g_unk009618e4;
-extern i16 g_unk009618e8;
-extern i16 g_unk009618ec;
-extern i16 g_unk009618f0;
-extern i16 g_unk009618f4;
-extern i16 g_unk009618f8;
-extern i16 g_unk009618fc;
-extern i16 g_unk00961900;
-extern i16 g_unk00961904;
-extern i16 g_unk00961908;
-extern i16 g_unk0096190c;
-extern i16 g_unk00961910;
-extern i16 g_unk00961914;
-extern i16 g_unk00961918;
-extern i16 g_unk0096191c;
-extern i16 g_unk00961920;
-extern i16 g_unk00961924;
-extern i16 g_unk00961928;
-extern i16 g_unk0096192c;
-extern i16 g_unk00961930;
-extern i16 g_unk00961934;
-extern i16 g_unk00961938;
-extern i16 g_unk0096193c;
-extern i16 g_unk00961940;
-extern i16 g_unk00961944;
-extern i16 g_unk00961948;
-extern i16 g_unk0096194c;
-extern i16 g_unk00961950;
-extern i16 g_unk00961954;
-extern i16 g_unk00961958;
-extern u16 g_unk0096195c;
-extern i16 g_unk00961960;
-extern i16 g_unk00961964;
-extern i16 g_unk00961968;
-extern i16 g_unk0096196c;
-extern i16 g_unk00961970;
-extern i16 g_unk00961974;
-extern i16 g_unk00961978;
-extern i16 g_unk0096197c;
+extern i16 g_unk009608ac;
+extern i16 g_unk009608b0;
+extern i16 g_unk009608b4;
+extern i16 g_unk009608b8;
+extern i16 g_unk009608bc;
+extern i16 g_unk009608c0;
+extern i16 g_unk009608c4;
+extern i16 g_unk009608c8;
+extern i16 g_unk009608cc;
+extern i16 g_unk009608d4;
+extern i16 g_unk009608d8;
+extern i16 g_unk009608dc;
+extern i16 g_unk009608e0;
+extern i16 g_unk009608e4;
+extern i16 g_unk009608e8;
+extern i16 g_unk009608ec;
+extern i16 g_unk009608f0;
+extern i16 g_unk009608f4;
+extern i16 g_unk009608f8;
+extern i16 g_unk009608fc;
+extern i16 g_unk00960900;
+extern i16 g_unk00960904;
+extern i16 g_unk00960908;
+extern i16 g_unk0096090c;
+extern i16 g_unk00960910;
+extern i16 g_unk00960914;
+extern i16 g_unk00960918;
+extern i16 g_unk0096091c;
+extern i16 g_unk00960920;
+extern i16 g_unk00960924;
+extern i16 g_unk00960928;
+extern i16 g_unk0096092c;
+extern i16 g_unk00960930;
+extern i16 g_unk00960934;
+extern i16 g_unk00960938;
+extern i16 g_unk0096093c;
+extern i16 g_unk00960940;
+extern i16 g_unk00960944;
+extern i16 g_unk00960948;
+extern i16 g_unk0096094c;
+extern i16 g_unk00960950;
+extern i16 g_unk00960954;
+extern i16 g_unk00960958;
+extern u16 g_unk0096095c;
+extern i16 g_unk00960960;
+extern i16 g_unk00960964;
+extern i16 g_unk00960968;
+extern i16 g_unk0096096c;
+extern i16 g_unk00960970;
+extern i16 g_unk00960974;
+extern i16 g_unk00960978;
+extern i16 g_unk0096097c;
 extern i16 LEGOACT_SUPERCARRY_IDLE;
 extern i16 LEGOACT_SUPERCARRY_WALK;
 extern i16 LEGOACT_SUPERCARRY_THROW;
@@ -4158,394 +4158,394 @@ extern i16 LEGOACT_SUPERCARRY_PUTDOWN;
 extern i16 LEGOACT_SUPERCARRY_BASH;
 extern i16 LEGOACT_SUPERCARRY_JUMP;
 extern i16 LEGOACT_SUPERCARRY_LAND;
-extern i16 g_unk0096199c;
+extern i16 g_unk0096099c;
 extern i16 LEGOACT_SUPERCARRY_FALLLAND;
 extern i16 ClimbOverride;
-extern i16 g_unk009619a8;
-extern i16 g_unk009619ac;
-extern i16 g_unk009619b0;
-extern i16 g_unk009619b4;
-extern i16 g_unk009619b8;
-extern i16 g_unk009619bc;
-extern i16 g_unk009619c0;
-extern i16 g_unk009619c4;
-extern i16 g_unk009619c8;
-extern i16 g_unk009619cc;
-extern i16 g_unk009619d0;
-extern i16 g_unk009619d4;
-extern i16 g_unk009619d8;
-extern i16 g_unk009619dc;
-extern i16 g_unk009619e0;
-extern i16 g_unk009619e4;
-extern i16 g_unk009619e8;
-extern i16 g_unk009619ec;
-extern i16 g_unk009619f4;
-extern i16 g_unk009619fc;
-extern i16 g_unk00961a04;
-extern i16 g_unk00961a40;
-extern i16 g_unk00961a44;
-extern i16 g_unk00961a48;
-extern i16 g_unk00961a4c;
-extern i16 g_unk00961a50;
-extern i16 g_unk00961a54;
-extern i16 g_unk00961a58;
-extern i16 g_unk00961a5c;
-extern i16 g_unk00961a60;
-extern i16 g_unk00961a7c;
-extern i16 g_unk00961a80;
-extern i16 g_unk00961a84;
-extern i16 g_unk00961a88;
-extern u16 g_unk00961a8c;
-extern u16 g_unk00961a90;
-extern i16 g_unk00961a94;
-extern i16 g_anim0065cc10;
-extern i16 g_unk00961a9c;
-extern i16 g_unk00961aa0;
-extern i16 g_unk00961aa4;
-extern i16 g_unk00961aa8;
-extern i16 g_unk00961ac0;
-extern i16 g_unk00961ac4;
-extern i16 g_unk00961ac8;
-extern i16 g_unk00961acc;
-extern i16 g_unk00961ad0;
-extern i16 g_unk00961ad4;
-extern i16 g_unk00961ad8;
-extern i16 g_unk00961adc;
-extern i16 DAT_00961ae0;
-extern i16 g_unk00961ae4;
-extern i16 g_unk00961ae8;
-extern i16 g_unk00961aec;
-extern i16 g_unk00961af0;
-extern i16 g_unk00961af4;
-extern i16 DAT_00961af8;
-extern i16 g_unk00961afc;
-extern i16 g_unk00961b00;
-extern i16 g_unk00961b04;
-extern i16 g_unk00961b08;
-extern i16 g_unk00961b0c;
-extern u16 g_unk00961b10;
-extern i16 g_unk00961b14;
-extern i16 g_unk00961b18;
-extern i16 g_unk00961b1c;
-extern i32 g_unk00962178;
+extern i16 g_unk009609a8;
+extern i16 g_unk009609ac;
+extern i16 g_unk009609b0;
+extern i16 g_unk009609b4;
+extern i16 g_unk009609b8;
+extern i16 g_unk009609bc;
+extern i16 g_unk009609c0;
+extern i16 g_unk009609c4;
+extern i16 g_unk009609c8;
+extern i16 g_unk009609cc;
+extern i16 g_unk009609d0;
+extern i16 g_unk009609d4;
+extern i16 g_unk009609d8;
+extern i16 g_unk009609dc;
+extern i16 g_unk009609e0;
+extern i16 g_unk009609e4;
+extern i16 g_unk009609e8;
+extern i16 g_unk009609ec;
+extern i16 g_unk009609f4;
+extern i16 g_unk009609fc;
+extern i16 g_unk00960a04;
+extern i16 g_unk00960a40;
+extern i16 g_unk00960a44;
+extern i16 g_unk00960a48;
+extern i16 g_unk00960a4c;
+extern i16 g_unk00960a50;
+extern i16 g_unk00960a54;
+extern i16 g_unk00960a58;
+extern i16 g_unk00960a5c;
+extern i16 g_unk00960a60;
+extern i16 g_unk00960a7c;
+extern i16 g_unk00960a80;
+extern i16 g_unk00960a84;
+extern i16 g_unk00960a88;
+extern u16 g_unk00960a8c;
+extern u16 g_unk00960a90;
+extern i16 g_unk00960a94;
+extern i16 g_anim0065cbe0;
+extern i16 g_unk00960a9c;
+extern i16 g_unk00960aa0;
+extern i16 g_unk00960aa4;
+extern i16 g_unk00960aa8;
+extern i16 g_unk00960ac0;
+extern i16 g_unk00960ac4;
+extern i16 g_unk00960ac8;
+extern i16 g_unk00960acc;
+extern i16 g_unk00960ad0;
+extern i16 g_unk00960ad4;
+extern i16 g_unk00960ad8;
+extern i16 g_unk00960adc;
+extern i16 DAT_00960ae0;
+extern i16 g_unk00960ae4;
+extern i16 g_unk00960ae8;
+extern i16 g_unk00960aec;
+extern i16 g_unk00960af0;
+extern i16 g_unk00960af4;
+extern i16 DAT_00960af8;
+extern i16 g_unk00960afc;
+extern i16 g_unk00960b00;
+extern i16 g_unk00960b04;
+extern i16 g_unk00960b08;
+extern i16 g_unk00960b0c;
+extern u16 g_unk00960b10;
+extern i16 g_unk00960b14;
+extern i16 g_unk00960b18;
+extern i16 g_unk00960b1c;
+extern i32 g_unk00961178;
 struct TERRSURFACE_s;
 extern TERRSURFACE_s SurfaceTypes[32];
 extern ZIPUPSTATE *ZipUp_State;
-extern f32 g_unk00962c44;
-extern i32 g_unk00962ec8;
-extern i32 g_unk00962ecc;
-extern i32 g_unk00963084;
-extern i32 g_unk00963088;
-extern i32 g_unk0096308c;
-extern i32 g_unk00963094;
-extern i32 g_unk009630a4;
-extern i32 g_unk009630b4;
-extern i32 g_unk009630b8;
-extern i32 g_unk009630bc;
-extern i32 g_unk009630c0;
-extern i32 g_unk009630cc;
-extern i32 g_unk00963190;
+extern f32 g_unk00961c44;
+extern i32 g_unk00961ec8;
+extern i32 g_unk00961ecc;
+extern i32 g_unk00962084;
+extern i32 g_unk00962088;
+extern i32 g_unk0096208c;
+extern i32 g_unk00962094;
+extern i32 g_unk009620a4;
+extern i32 g_unk009620b4;
+extern i32 g_unk009620b8;
+extern i32 g_unk009620bc;
+extern i32 g_unk009620c0;
+extern i32 g_unk009620cc;
+extern i32 g_unk00962190;
 extern i32 PlayerStartSplineIndex;
-extern i32 g_unk009631a8;
-extern i32 g_unk009631ac;
-extern i32 g_unk009631b0;
-extern i32 g_unk009631b4;
-extern i32 g_unk009631bc;
-extern i32 g_unk009631c0;
-extern i32 g_unk009631c4;
-extern i32 g_unk009631c8;
-extern i32 g_unk009631cc;
-extern i32 g_unk009631d0;
-extern i32 g_unk009631d4;
-extern i32 g_unk009631d8;
-extern i32 g_unk009631dc;
-extern i32 g_unk009631e0;
-extern i32 g_unk009631e4;
-extern i32 g_unk009631e8;
-extern i32 g_unk009631ec;
-extern i32 g_unk009631f0;
-extern i32 g_unk009631f4;
-extern i32 g_unk009631f8;
-extern i32 g_unk009631fc;
-extern i32 g_unk00963200[9];
-extern i32 g_unk00963224;
-extern i32 g_unk00963228;
-extern i32 g_unk0096322c;
-extern i32 g_unk00963234;
-extern LEVELDATA_s *(*g_unk009638ac)(i32);
-extern char g_unk00963c98[26];
-extern f32 g_unk00965064;
-extern f32 g_unk00965068;
-extern f32 g_unk0096506c;
-extern i32 g_unk009652d4;
-extern i32 g_unk009652d8;
-extern i32 g_unk009652dc;
-extern f32 g_unk00965308;
-extern f32 g_unk00965314;
-extern i32 g_unk00965318[];
-extern i32 g_unk0096531c;
-extern f32 g_unk00965488;
-extern f32 g_unk0096548c;
+extern i32 g_unk009621a8;
+extern i32 g_unk009621ac;
+extern i32 g_unk009621b0;
+extern i32 g_unk009621b4;
+extern i32 g_unk009621bc;
+extern i32 g_unk009621c0;
+extern i32 g_unk009621c4;
+extern i32 g_unk009621c8;
+extern i32 g_unk009621cc;
+extern i32 g_unk009621d0;
+extern i32 g_unk009621d4;
+extern i32 g_unk009621d8;
+extern i32 g_unk009621dc;
+extern i32 g_unk009621e0;
+extern i32 g_unk009621e4;
+extern i32 g_unk009621e8;
+extern i32 g_unk009621ec;
+extern i32 g_unk009621f0;
+extern i32 g_unk009621f4;
+extern i32 g_unk009621f8;
+extern i32 g_unk009621fc;
+extern i32 g_unk00962200[9];
+extern i32 g_unk00962224;
+extern i32 g_unk00962228;
+extern i32 g_unk0096222c;
+extern i32 g_unk00962234;
+extern LEVELDATA_s *(*g_unk009628ac)(i32);
+extern char g_unk00962c98[26];
+extern f32 g_unk00964064;
+extern f32 g_unk00964068;
+extern f32 g_unk0096406c;
+extern i32 g_unk009642d4;
+extern i32 g_unk009642d8;
+extern i32 g_unk009642dc;
+extern f32 g_unk00964308;
+extern f32 g_unk00964314;
+extern i32 g_unk00964318[];
+extern i32 g_unk0096431c;
+extern f32 g_unk00964488;
+extern f32 g_unk0096448c;
 extern f32 PUNCHGAP;
-extern f32 g_unk00965608;
-extern f32 g_unk00965614;
-extern i32 g_unk0096583c;
-extern i32 g_unk00965840;
-extern f32 g_unk00965964;
-extern f32 g_unk00965968;
-extern i32 g_unk00966470;
-extern i32 g_unk009665f0;
-extern i32 g_unk009665f4;
-extern i32 g_unk009665f8;
-extern i32 g_unk009665fc;
-extern i32 g_unk00966600;
-extern i32 g_unk00966604;
-extern i32 g_unk00966608;
-extern i32 g_unk0096660c;
-extern i32 g_unk00966610;
-extern i32 g_unk00966614;
-extern i32 g_unk00966618;
-extern i32 g_unk0096661c;
-extern i32 g_unk00966620;
-extern i32 g_unk00966624;
-extern i32 g_unk00966628;
-extern i32 g_unk0096662c;
-extern i32 g_unk00966630;
-extern i32 g_unk00966634;
-extern i32 g_unk00966638;
-extern i32 g_unk0096663c;
-extern i32 g_unk00966640;
-extern i32 g_unk00966644;
-extern i32 g_unk00966648;
-extern i32 g_unk0096664c;
-extern i32 g_unk00966650;
-extern i32 g_unk00966654[1];
-extern i32 g_unk00966658;
-extern i32 g_unk0096665c;
-extern u16 *g_unk00966a78;
-extern i32 g_unk00967724;
-extern i32 g_unk00967728;
-extern i32 g_unk0096772c;
-extern i32 g_unk00967730;
-extern i32 (*g_unk00967808)(char *obj, nuvec_s *v);
-extern i32 g_unk009c34f8;
-extern i32 g_unk009c582c;
-extern i16 *g_unk009c5a18[1];
-extern i32 (*g_unk009c5ff0)(struct GameObject_s *);
-extern i32 g_unk009cb0ac;
-extern i32 g_unk009cb0b0;
-extern i32 Unk009cb0ec;
-extern i32 g_unk009cceb0;
-extern i32 g_unk009cceb4;
+extern f32 g_unk00964608;
+extern f32 g_unk00964614;
+extern i32 g_unk0096483c;
+extern i32 g_unk00964840;
+extern f32 g_unk00964964;
+extern f32 g_unk00964968;
+extern i32 g_unk00965470;
+extern i32 g_unk009655f0;
+extern i32 g_unk009655f4;
+extern i32 g_unk009655f8;
+extern i32 g_unk009655fc;
+extern i32 g_unk00965600;
+extern i32 g_unk00965604;
+extern i32 g_unk00965608;
+extern i32 g_unk0096560c;
+extern i32 g_unk00965610;
+extern i32 g_unk00965614;
+extern i32 g_unk00965618;
+extern i32 g_unk0096561c;
+extern i32 g_unk00965620;
+extern i32 g_unk00965624;
+extern i32 g_unk00965628;
+extern i32 g_unk0096562c;
+extern i32 g_unk00965630;
+extern i32 g_unk00965634;
+extern i32 g_unk00965638;
+extern i32 g_unk0096563c;
+extern i32 g_unk00965640;
+extern i32 g_unk00965644;
+extern i32 g_unk00965648;
+extern i32 g_unk0096564c;
+extern i32 g_unk00965650;
+extern i32 g_unk00965654[1];
+extern i32 g_unk00965658;
+extern i32 g_unk0096565c;
+extern u16 *g_unk00965a78;
+extern i32 g_unk00966724;
+extern i32 g_unk00966728;
+extern i32 g_unk0096672c;
+extern i32 g_unk00966730;
+extern i32 (*g_unk00966808)(char *obj, nuvec_s *v);
+extern i32 g_unk009c24f8;
+extern i32 g_unk009c482c;
+extern i16 *g_unk009c4a18[1];
+extern i32 (*g_unk009c4ff0)(struct GameObject_s *);
+extern i32 g_unk009ca0ac;
+extern i32 g_unk009ca0b0;
+extern i32 Unk009ca0ec;
+extern i32 g_unk009cbeb0;
+extern i32 g_unk009cbeb4;
 extern i16 tNULL;
 extern i16 tUNKNOWN;
-extern i16 g_unk009cd6ec;
-extern i16 g_unk009cd6f0;
-extern i16 g_unk009cd6f4;
-extern i16 g_unk009cd708;
-extern i16 g_unk009cd710;
-extern i16 g_unk009cd71c;
-extern i16 g_unk009cd720;
-extern i16 g_unk009cd738;
-extern i16 g_unk009cd74c;
-extern i16 g_unk009cd758;
-extern i16 g_unk009cd760;
-extern i16 g_unk009cd768;
-extern i16 g_unk009cd770;
-extern i16 g_unk009cd790;
-extern i16 g_unk009cd7b8;
-extern i16 g_unk009cd7bc;
-extern i16 g_unk009cd7ec;
-extern i16 g_unk009cd870;
-extern "C" i16 g_unk009cd878;
+extern i16 g_unk009cc6ec;
+extern i16 g_unk009cc6f0;
+extern i16 g_unk009cc6f4;
+extern i16 g_unk009cc708;
+extern i16 g_unk009cc710;
+extern i16 g_unk009cc71c;
+extern i16 g_unk009cc720;
+extern i16 g_unk009cc738;
+extern i16 g_unk009cc74c;
+extern i16 g_unk009cc758;
+extern i16 g_unk009cc760;
+extern i16 g_unk009cc768;
+extern i16 g_unk009cc770;
+extern i16 g_unk009cc790;
+extern i16 g_unk009cc7b8;
+extern i16 g_unk009cc7bc;
+extern i16 g_unk009cc7ec;
+extern i16 g_unk009cc870;
+extern "C" i16 g_unk009cc878;
 extern i16 tON;
 extern i16 tOFF;
-extern i16 g_unk009cd8dc;
-extern i16 g_unk009cd904;
-extern i16 g_unk009cdaa8;
-extern f32 (*g_unk00a9473c)(f32, f32, f32);
-extern i32 g_unk00a9475c;
-extern char *g_unk00a957fc;
-extern char *g_unk00a95800;
-extern char *g_unk00a95804;
-extern char *g_unk00a95808;
+extern i16 g_unk009cc8dc;
+extern i16 g_unk009cc904;
+extern i16 g_unk009ccaa8;
+extern f32 (*g_unk00a9373c)(f32, f32, f32);
+extern i32 g_unk00a9375c;
+extern char *g_unk00a947fc;
+extern char *g_unk00a94800;
+extern char *g_unk00a94804;
+extern char *g_unk00a94808;
 extern char *LEGOASCII_BIGARROW;
-extern void *g_unk00a95818;
-extern i16 *g_unk00a9581c;
-extern i16 *g_unk00a95824;
-extern void *g_unk00a95828;
-extern i16 *g_unk00a9582c;
-extern i16 *g_unk00a95830;
-extern i16 *g_unk00a95834;
-extern i16 *g_unk00a95838;
-extern void *g_unk00a9583c;
-extern i16 *g_unk00a95840;
-extern i16 *g_unk00a95844;
-extern i16 *g_unk00a95848;
-extern i16 *g_unk00a9584c;
-extern i16 *g_unk00a95850;
-extern i16 *g_unk00a95854;
-extern i16 *g_unk00a95858;
-extern i16 *g_unk00a9585c;
-extern i16 *g_unk00a95860;
-extern i16 *g_unk00a95868;
-extern i16 *g_unk00a9586c;
-extern i16 *g_unk00a95870;
-extern i16 *g_unk00a95874;
-extern i16 *g_unk00a95878;
-extern i16 *g_unk00a9587c;
-extern char *(*g_unk00a95d88)(void);
-extern char *(*g_unk00a95d8c)(void);
-extern i32 (*g_unk00a95d90)(i32 a);
-extern i32 (*g_unk00a95d9c)(void);
-extern i32 (*g_unk00a95da0)(void);
-extern void *g_unk00a95da8;
-struct Unk5a1770Pl;
-extern i32 (*g_unk00a96094)(struct Unk5a1770Pl *);
-extern i32 (*g_unk00a97bb4)(void *);
-extern i32 g_unk00a97d28;
-extern void *g_unk00a97d48;
-extern i32 (*g_unk00a97d68)(void);
+extern void *g_unk00a94818;
+extern i16 *g_unk00a9481c;
+extern i16 *g_unk00a94824;
+extern void *g_unk00a94828;
+extern i16 *g_unk00a9482c;
+extern i16 *g_unk00a94830;
+extern i16 *g_unk00a94834;
+extern i16 *g_unk00a94838;
+extern void *g_unk00a9483c;
+extern i16 *g_unk00a94840;
+extern i16 *g_unk00a94844;
+extern i16 *g_unk00a94848;
+extern i16 *g_unk00a9484c;
+extern i16 *g_unk00a94850;
+extern i16 *g_unk00a94854;
+extern i16 *g_unk00a94858;
+extern i16 *g_unk00a9485c;
+extern i16 *g_unk00a94860;
+extern i16 *g_unk00a94868;
+extern i16 *g_unk00a9486c;
+extern i16 *g_unk00a94870;
+extern i16 *g_unk00a94874;
+extern i16 *g_unk00a94878;
+extern i16 *g_unk00a9487c;
+extern char *(*g_unk00a94d88)(void);
+extern char *(*g_unk00a94d8c)(void);
+extern i32 (*g_unk00a94d90)(i32 a);
+extern i32 (*g_unk00a94d9c)(void);
+extern i32 (*g_unk00a94da0)(void);
+extern void *g_unk00a94da8;
+struct Unk5a1750Pl;
+extern i32 (*g_unk00a95094)(struct Unk5a1750Pl *);
+extern i32 (*g_unk00a96bb4)(void *);
+extern i32 g_unk00a96d28;
+extern void *g_unk00a96d48;
+extern i32 (*g_unk00a96d68)(void);
 extern nuvec_s v000;
 extern i32 (*MatrixReflection_CanOverrideFn)(void);
-extern u32 g_unk00ab06d4;
-extern void *g_unk00ab06e8;
-extern void (*g_unk00ab08a0)(GameObject_s *object);
-extern i32 (*g_unk00ab08a4)(char *);
-extern i32 (*g_unk00ab08a8)(char *);
+extern u32 g_unk00aaf6d4;
+extern void *g_unk00aaf6e8;
+extern void (*g_unk00aaf8a0)(GameObject_s *object);
+extern i32 (*g_unk00aaf8a4)(char *);
+extern i32 (*g_unk00aaf8a8)(char *);
 extern i32 COMPLETIONPOINTS;
 extern i32 GOLDBRICKPOINTS;
 extern void *PauseGame_ExtraCodeFn;
 extern void *Game_100PercentFn;
 extern void *Game_AllGoldBricksFn;
 extern i32 (*LastSafePosExtraFn)(GameObject_s *object);
-extern i32 g_unk00ab3990;
-extern i32 (*g_unk00ab39a4)(char *);
+extern i32 g_unk00ab2990;
+extern i32 (*g_unk00ab29a4)(char *);
 extern void (*Player_ClearContextFn)(GameObject_s *object, i32 mode);
 extern void (*SetPlayerControlFn)(GameObject_s *object);
 extern i32 (*Player_ToggleSubCharacterFn)(GameObject_s *, i32, i32);
 extern void (*Player_ToggledCharacterFn)(GameObject_s *, i32);
-extern void *g_unk00abe178;
-extern void *g_unk00abe17c;
+extern void *g_unk00abd178;
+extern void *g_unk00abd17c;
 extern i32 Grass_Available;
 extern i32 (*GizBuildit_AutoBuildPosFn)(void *context, nuvec_s *position,
                                         nuvec_s *result, u16 *angle);
-extern void *g_unk00abe20c;
+extern void *g_unk00abd20c;
 struct GIZBUILDIT_s;
 extern i32 (*GizBuildIt_CanStartBuildingFn)(struct GIZBUILDIT_s *,
                                             struct GameObject_s *);
-extern void *g_unk00abe214;
+extern void *g_unk00abd214;
 extern void *GizBuildIt_FinishFn;
 extern i16 POWERUP_TEXTID;
-extern i32 g_unk00abe2cc;
-extern i32 (*g_unk00abe2d8)(GameObject_s *);
-extern void *g_unk00abe2dc;
-extern void *g_unk00abe2e0;
-struct Unk5cfc30Obj;
-extern i32 (*g_unk00abe2e4)(struct Unk5cfc30Obj *);
-extern i32 (*g_unk00abe2e8)(GameObject_s *, i32);
-extern i32 (*g_unk00abe2ec)(GameObject_s *);
-extern f32 g_unk00abe2f0;
-extern nuhspecial_s *(*g_unk00ac6efc)(void *message);
-extern f32 (*g_unk00ac6f44)(void);
-extern void *g_unk00ac738c;
-extern i32 g_unk00ac73a8;
-extern void *g_unk00ac73ac;
+extern i32 g_unk00abd2cc;
+extern i32 (*g_unk00abd2d8)(GameObject_s *);
+extern void *g_unk00abd2dc;
+extern void *g_unk00abd2e0;
+struct Unk5cfc10Obj;
+extern i32 (*g_unk00abd2e4)(struct Unk5cfc10Obj *);
+extern i32 (*g_unk00abd2e8)(GameObject_s *, i32);
+extern i32 (*g_unk00abd2ec)(GameObject_s *);
+extern f32 g_unk00abd2f0;
+extern nuhspecial_s *(*g_unk00ac5efc)(void *message);
+extern f32 (*g_unk00ac5f44)(void);
+extern void *g_unk00ac638c;
+extern i32 g_unk00ac63a8;
+extern void *g_unk00ac63ac;
 struct GameObject_s;
-extern i32 (*g_unk00ac73b0)(struct WORLDINFO_s *, struct GameObject_s *);
-extern i32 g_unk00ac73b4;
-extern f32 g_unk00ac7444;
-extern f32 g_unk00ac7448;
+extern i32 (*g_unk00ac63b0)(struct WORLDINFO_s *, struct GameObject_s *);
+extern i32 g_unk00ac63b4;
+extern f32 g_unk00ac6444;
+extern f32 g_unk00ac6448;
 extern i32 (*ClimbCheckFn)(char *);
-extern f32 g_unk00ac74f8;
-extern i32 (*g_unk00ac757c)(char *, i32);
-extern i32 (*g_unk00ac9ff4)(struct Unk5f04d0Obj *, i32);
-extern void *g_unk00ac9ff8;
+extern f32 g_unk00ac64f8;
+extern i32 (*g_unk00ac657c)(char *, i32);
+extern i32 (*g_unk00ac8ff4)(struct Unk5f04a0Obj *, i32);
+extern void *g_unk00ac8ff8;
 extern void (*g_unkac9ffc)(char *, numtx_s *, char *, f32);
-extern void *g_unk00aca000;
-extern void *g_unk00aca004;
-extern i32 (*g_unk00aca00c)(void *, void *);
-extern i32 (*g_unk00aca010)(void *, void *);
-extern void *g_unk00aca1fc;
-extern void *g_unk00aca78c;
+extern void *g_unk00ac9000;
+extern void *g_unk00ac9004;
+extern i32 (*g_unk00ac900c)(void *, void *);
+extern i32 (*g_unk00ac9010)(void *, void *);
+extern void *g_unk00ac91fc;
+extern void *g_unk00ac978c;
 extern i32 LEVELCOUNT;
-extern i32 dat_00aca904;
-extern Unk60f560Entry *g_unk00aca90c;
+extern i32 dat_00ac9904;
+extern Unk60f530Entry *g_unk00ac990c;
 struct DoorCallback;
 struct DOOR_s;
-extern void (*g_unk00acb084)(struct WORLDINFO_s *, struct DOOR_s *);
-extern i32 (*g_unk00acb6c4)(void);
-extern i16 **g_unk00acb6d0;
-extern i16 **g_unk00acb6d4;
-extern i32 g_unk00acb7e0;
+extern void (*g_unk00aca084)(struct WORLDINFO_s *, struct DOOR_s *);
+extern i32 (*g_unk00aca6c4)(void);
+extern i16 **g_unk00aca6d0;
+extern i16 **g_unk00aca6d4;
+extern i32 g_unk00aca7e0;
 extern int (*g_cutAccept_acb808)(struct cut_player_clip_config_s *);
-extern void *g_unk00acd770;
-extern i32 g_unk00acd810;
-extern u32 g_unk00acd814;
-extern i32 (*g_unk00acd9ac)(void);
-extern void *g_unk00acd9b0;
-extern void *g_unk00acd9b4;
-struct Pk6352d0Obj;
-extern i32 (*g_unk00acd9c0)(struct Pk6352d0Obj *, f32 *);
-extern i32 g_unk00acd9cc;
-extern void (*g_unk00ace074)(GameObject_s *obj);
+extern void *g_unk00acc770;
+extern i32 g_unk00acc810;
+extern u32 g_unk00acc814;
+extern i32 (*g_unk00acc9ac)(void);
+extern void *g_unk00acc9b0;
+extern void *g_unk00acc9b4;
+struct Pk6352a0Obj;
+extern i32 (*g_unk00acc9c0)(struct Pk6352a0Obj *, f32 *);
+extern i32 g_unk00acc9cc;
+extern void (*g_unk00acd074)(GameObject_s *obj);
 extern i32 (*Fighting_WeaponInActionFn)(GameObject_s *);
 extern i32 (*Fighting_WeaponOutActionFn)(GameObject_s *);
-extern i32 (*g_unk00ace090)(char *);
-extern i32 g_unk00ace094;
-extern i32 g_unk00ace098;
-extern void *g_unk00ace0a4;
-extern i32 g_unk00ace0ac;
-extern i32 g_unk00ace0b0;
-struct Unk63e9b0Obj;
-extern i32 (*g_unk00ad0bc0)(struct Unk63e9b0Obj *);
-extern i32 g_unk00ad0bf8;
-extern void *g_unk00ad0c00;
-extern f32 g_unk00ad0c04;
-extern f32 g_unk00ad0c08;
+extern i32 (*g_unk00acd090)(char *);
+extern i32 g_unk00acd094;
+extern i32 g_unk00acd098;
+extern void *g_unk00acd0a4;
+extern i32 g_unk00acd0ac;
+extern i32 g_unk00acd0b0;
+struct Unk63e980Obj;
+extern i32 (*g_unk00acfbc0)(struct Unk63e980Obj *);
+extern i32 g_unk00acfbf8;
+extern void *g_unk00acfc00;
+extern f32 g_unk00acfc04;
+extern f32 g_unk00acfc08;
 extern i32 (*CanSuperCarryFn)(GameObject_s *object);
-extern i32 g_unk00ad10ac;
-extern i32 g_unk00ad10b0;
-extern i32 g_unk00ad10b4;
-extern i16 *g_unk00ad117c;
-extern void *(*g_unk00ad1d58)(void *, void *);
-extern i32 (*g_unk00ad1dc0)(char *obj);
-extern i16 (*g_unk00ad1dc4)(void *);
-extern void *g_unk00ad39dc;
-extern i32 g_unk009ca904;
+extern i32 g_unk00ad00ac;
+extern i32 g_unk00ad00b0;
+extern i32 g_unk00ad00b4;
+extern i16 *g_unk00ad017c;
+extern void *(*g_unk00ad0d58)(void *, void *);
+extern i32 (*g_unk00ad0dc0)(char *obj);
+extern i16 (*g_unk00ad0dc4)(void *);
+extern void *g_unk00ad29dc;
+extern i32 g_unk009c9904;
 typedef struct nufpar_s NUFPAR;
-extern nufpcomjmp_s g_unk0093faa8[56];
-extern char g_unk009ca9a0[];
-extern HUBAREAINFO g_unk0093ea80[];
-extern HUBEPISODEINFO g_unk0093f2c0[];
-extern SHARDSYS_s g_unk009375c0;
-extern TRANSFORM_TYPE_s g_unk009450e4[3];
-extern i8 g_unk009ce590;
-extern i8 g_unk009ce591;
-extern i8 g_unk009ce592;
-extern i8 g_unk009ce593;
-extern TORPEDO_TYPE_s g_unk00944fd4[5];
+extern nufpcomjmp_s g_unk0093eaa8[56];
+extern char g_unk009c99a0[];
+extern HUBAREAINFO g_unk0093da80[];
+extern HUBEPISODEINFO g_unk0093e2c0[];
+extern SHARDSYS_s g_unk009365c0;
+extern TRANSFORM_TYPE_s g_unk009440e4[3];
+extern i8 g_unk009cd590;
+extern i8 g_unk009cd591;
+extern i8 g_unk009cd592;
+extern i8 g_unk009cd593;
+extern TORPEDO_TYPE_s g_unk00943fd4[5];
 
 // from saga-pc legogame/game.cpp
 void InitGameAfterConfig(void) {
   i32 area_index;
   i32 i;
   // points per kind of award, see batman/unk_00431950.cpp
-  g_unk00ab08d0 = 1;
-  g_unk00ab08d8 = 3;
-  g_unk00ab08dc = 1;
-  g_unk00ab08e0 = 6;
-  g_unk00ab08e8 = 2;
-  g_unk00ab08ec = 2;
-  g_unk00ab08f0 = 1;
-  g_unk00ab08f4 = 2;
-  g_unk00ab08f8 = 1;
-  g_unk00ab08fc = 1;
-  g_unk00ab0900 = 1;
-  Unk_004e59a0(g_unk00937928);
+  g_unk00aaf8d0 = 1;
+  g_unk00aaf8d8 = 3;
+  g_unk00aaf8dc = 1;
+  g_unk00aaf8e0 = 6;
+  g_unk00aaf8e8 = 2;
+  g_unk00aaf8ec = 2;
+  g_unk00aaf8f0 = 1;
+  g_unk00aaf8f4 = 2;
+  g_unk00aaf8f8 = 1;
+  g_unk00aaf8fc = 1;
+  g_unk00aaf900 = 1;
+  Unk_004e59a0(g_unk00936928);
   for (i = 0; i < EPISODECOUNT; i++) {
-    COMPLETIONPOINTS += g_unk00ab08d4;
-    CompletionPointInfo[0] += g_unk00ab08d4;
+    COMPLETIONPOINTS += g_unk00aaf8d4;
+    CompletionPointInfo[0] += g_unk00aaf8d4;
     if (EpisodeGoldBrickForSuperStory != 0) {
       GOLDBRICKPOINTS++;
     }
@@ -4559,44 +4559,44 @@ void InitGameAfterConfig(void) {
       continue;
     }
     if ((area->flags & 0x100) != 0) {
-      COMPLETIONPOINTS += g_unk00ab08d8;
-      CompletionPointInfo[1] += g_unk00ab08d8;
+      COMPLETIONPOINTS += g_unk00aaf8d8;
+      CompletionPointInfo[1] += g_unk00aaf8d8;
       if (EpisodeGoldBrickForSuperBonus != 0) {
         GOLDBRICKPOINTS++;
       }
     } else if ((area->flags & 4) != 0) {
-      COMPLETIONPOINTS += g_unk00ab08dc;
-      CompletionPointInfo[1] += g_unk00ab08dc;
-      if (g_unk00ab0928 != 0) {
+      COMPLETIONPOINTS += g_unk00aaf8dc;
+      CompletionPointInfo[1] += g_unk00aaf8dc;
+      if (g_unk00aaf928 != 0) {
         GOLDBRICKPOINTS++;
       }
     } else {
-      COMPLETIONPOINTS += g_unk00ab08e0;
-      CompletionPointInfo[1] += g_unk00ab08e0;
-      if (g_unk00ab0910 != 0 && (area->flags & 0x800) == 0) {
+      COMPLETIONPOINTS += g_unk00aaf8e0;
+      CompletionPointInfo[1] += g_unk00aaf8e0;
+      if (g_unk00aaf910 != 0 && (area->flags & 0x800) == 0) {
         GOLDBRICKPOINTS++;
       }
       if ((ADataList[i].flags & 0x10) != 0) {
-        COMPLETIONPOINTS += g_unk00ab08e8;
-        CompletionPointInfo[1] += g_unk00ab08e8;
-        if (g_unk00ab0914 != 0) {
+        COMPLETIONPOINTS += g_unk00aaf8e8;
+        CompletionPointInfo[1] += g_unk00aaf8e8;
+        if (g_unk00aaf914 != 0) {
           GOLDBRICKPOINTS++;
         }
-        COMPLETIONPOINTS += g_unk00ab08ec;
-        CompletionPointInfo[1] += g_unk00ab08ec;
-        if (g_unk00ab0918 != 0) {
+        COMPLETIONPOINTS += g_unk00aaf8ec;
+        CompletionPointInfo[1] += g_unk00aaf8ec;
+        if (g_unk00aaf918 != 0) {
           GOLDBRICKPOINTS++;
         }
-        if (g_unk00ab090c != 0) {
-          COMPLETIONPOINTS += g_unk00ab08ec;
-          CompletionPointInfo[1] += g_unk00ab08ec;
-          if (g_unk00ab0918 != 0) {
+        if (g_unk00aaf90c != 0) {
+          COMPLETIONPOINTS += g_unk00aaf8ec;
+          CompletionPointInfo[1] += g_unk00aaf8ec;
+          if (g_unk00aaf918 != 0) {
             GOLDBRICKPOINTS++;
           }
         }
-        COMPLETIONPOINTS += g_unk00ab08f0 + g_unk00ab08e4;
-        CompletionPointInfo[1] += g_unk00ab08f0 + g_unk00ab08e4;
-        if (g_unk00ab0924 != 0) {
+        COMPLETIONPOINTS += g_unk00aaf8f0 + g_unk00aaf8e4;
+        CompletionPointInfo[1] += g_unk00aaf8f0 + g_unk00aaf8e4;
+        if (g_unk00aaf924 != 0) {
           GOLDBRICKPOINTS++;
         }
       }
@@ -4638,100 +4638,100 @@ void InitGameAfterConfig(void) {
   // Batman's settings for the shared game code: callbacks, and the ids of its
   // actions, contexts, objects and texts. VC8 moves the stores of a constant it
   // keeps in a register, so the order here is only nearly the original's.
-  Unk_SetPair_0060d0f0((i32)g_unk0093faa8, (i32)g_unk009ca9a0);
-  FUN_005fc400(&permbuffer_ptr, permbuffer_end);
-  Unk_InitItemTable(g_unk00937608, 10);
-  g_unk00937608[2].model_id = id_GLIDEPACK;
-  g_unk00966470 = 2;
+  Unk_SetPair_0060d0c0((i32)g_unk0093eaa8, (i32)g_unk009c99a0);
+  FUN_005fc3d0(&permbuffer_ptr, permbuffer_end);
+  Unk_InitItemTable(g_unk00936608, 10);
+  g_unk00936608[2].model_id = id_GLIDEPACK;
+  g_unk00965470 = 2;
   Collection_Configure("chars\\collection.txt", &permbuffer_ptr,
                        &permbuffer_end);
-  COMPLETIONPOINTS += g_unk00ad0bf8 * g_unk00ab08d0;
-  CompletionPointInfo[2] += g_unk00ad0bf8 * g_unk00ab08d0;
-  g_unk00acb6d0 = g_unk00937bbc;
-  g_unk00acb6d4 = g_unk009c5a18;
-  g_unk00a97d28 = 1;
-  g_unk00965840 = 1;
-  g_unk0096583c = 1;
-  (*(void **)&g_unk00a96094) = (void *)Unk_00434040;
-  g_unk00a9475c = 1;
-  SurfaceMaskOn(&g_unk009623b4);
-  FUN_005f8b20((i32 *)&g_unk00aca1f0);
-  FUN_005f8b20((i32 *)&g_unk00aca1f4);
-  FUN_005f8b20((i32 *)&g_unk00aca1f8);
-  g_unk00ad0c04 = 0.0076f;
-  g_unk00ad0c08 = 0.0305f;
-  (*(void **)&g_unk00a95d90) = (void *)Unk_00432e50;
-  g_unk00ac74f8 = 0.3895f;
-  (*(void **)&g_unk009c5ff0) = (void *)Unk_005d7750;
-  g_unk00961228 = 2;
+  COMPLETIONPOINTS += g_unk00acfbf8 * g_unk00aaf8d0;
+  CompletionPointInfo[2] += g_unk00acfbf8 * g_unk00aaf8d0;
+  g_unk00aca6d0 = g_unk00936bbc;
+  g_unk00aca6d4 = g_unk009c4a18;
+  g_unk00a96d28 = 1;
+  g_unk00964840 = 1;
+  g_unk0096483c = 1;
+  (*(void **)&g_unk00a95094) = (void *)Unk_00434040;
+  g_unk00a9375c = 1;
+  SurfaceMaskOn(&g_unk009613b4);
+  FUN_005f8af0((i32 *)&g_unk00ac91f0);
+  FUN_005f8af0((i32 *)&g_unk00ac91f4);
+  FUN_005f8af0((i32 *)&g_unk00ac91f8);
+  g_unk00acfc04 = 0.0076f;
+  g_unk00acfc08 = 0.0305f;
+  (*(void **)&g_unk00a94d90) = (void *)Unk_00432e50;
+  g_unk00ac64f8 = 0.3895f;
+  (*(void **)&g_unk009c4ff0) = (void *)Unk_005d7730;
+  g_unk00960228 = 2;
   PUNCHGAP = 0.3f;
-  g_unk00960da4 = 0x1a4;
-  g_unk00962178 = 0;
-  g_unk00965608 = 0.5f;
-  (*(void **)&g_unk00ad0bc0) = (void *)FUN_004b8610;
+  g_unk0095fda4 = 0x1a4;
+  g_unk00961178 = 0;
+  g_unk00964608 = 0.5f;
+  (*(void **)&g_unk00acfbc0) = (void *)FUN_004b8610;
   AddGameMsg_Default.delay_fn =
       (void (*)(GAMEMESSAGE_s *))FUN_00432860; // delay_fn
-  g_unk00abe178 = (void *)CreditsGetUnk004ab9e0;
-  g_unk00abe17c = (void *)FUN_004aba20;
+  g_unk00abd178 = (void *)CreditsGetUnk004ab9e0;
+  g_unk00abd17c = (void *)FUN_004aba20;
   SurfaceTypes[12].sfx = 0xe;
-  g_unk00abe2cc = 1;
-  (*(void **)&g_unk00a9473c) = (void *)SeekValF;
-  (*(void **)&g_unk00ad1dc0) = (void *)Unk_004340d0;
+  g_unk00abd2cc = 1;
+  (*(void **)&g_unk00a9373c) = (void *)SeekValF;
+  (*(void **)&g_unk00ad0dc0) = (void *)Unk_004340d0;
   ClimbDefault = 1;
   ClimbAlt = 0;
-  g_unk009618b0 = 6;
-  g_unk009618b4 = 7;
-  g_unk009618b8 = 9;
-  g_unk009618bc = 0xe;
-  g_unk009618c0 = 0xa;
-  g_unk009618c4 = 0x15;
-  g_unk009618c8 = 0x12;
-  g_unk009618cc = 0x13;
-  g_unk009618d0 = 5;
-  g_unk009618d4 = 0x59;
-  g_unk009618d8 = 0xb4;
-  g_unk009618dc = 0x41;
-  g_unk009618e0 = 0x94;
-  g_unk009618e4 = 0x51;
-  g_unk009618e8 = 0x5b;
-  g_unk009618ec = 0x5a;
-  g_unk009618f0 = 0x5c;
-  g_unk009618f4 = 0xdb;
-  g_unk009618f8 = 0x120;
-  g_unk009618fc = 0x9d;
-  g_unk00961900 = 0x9e;
-  g_unk00961904 = 0x9f;
-  g_unk00961908 = 0x91;
-  g_unk0096190c = 0x92;
-  g_unk00961910 = 0x87;
-  g_unk00961914 = 0xce;
-  g_unk00961918 = 0xcf;
-  g_unk0096191c = 0xd0;
-  g_unk00961920 = 0xd1;
-  g_unk00961924 = 0x8a;
-  g_unk00961928 = 0x8b;
-  g_unk0096192c = 0x8c;
-  g_unk00961930 = 0x52;
-  g_unk00961934 = 0xae;
-  g_unk00961938 = 0xaf;
-  g_unk0096193c = 0xb0;
-  g_unk00961940 = 0xb1;
-  g_unk00961944 = 0x5f;
-  g_unk00961948 = 0xe1;
-  g_unk00961ac4 = 0x112;
-  g_unk0096194c = 0xc;
-  g_unk00961950 = 0xd;
-  g_unk00961954 = 0x77;
-  g_unk00961958 = 0xa1;
-  g_unk0096195c = 0xbb;
-  g_unk00961960 = 0xbc;
-  g_unk00961964 = 0xbd;
-  g_unk00961968 = 0xbe;
-  g_unk0096196c = 0x128;
-  g_unk00961970 = 0x152;
-  g_unk00961974 = 0x160;
-  g_unk00961978 = 0x93;
-  g_unk0096197c = 0xa3;
+  g_unk009608b0 = 6;
+  g_unk009608b4 = 7;
+  g_unk009608b8 = 9;
+  g_unk009608bc = 0xe;
+  g_unk009608c0 = 0xa;
+  g_unk009608c4 = 0x15;
+  g_unk009608c8 = 0x12;
+  g_unk009608cc = 0x13;
+  g_unk009608d0 = 5;
+  g_unk009608d4 = 0x59;
+  g_unk009608d8 = 0xb4;
+  g_unk009608dc = 0x41;
+  g_unk009608e0 = 0x94;
+  g_unk009608e4 = 0x51;
+  g_unk009608e8 = 0x5b;
+  g_unk009608ec = 0x5a;
+  g_unk009608f0 = 0x5c;
+  g_unk009608f4 = 0xdb;
+  g_unk009608f8 = 0x120;
+  g_unk009608fc = 0x9d;
+  g_unk00960900 = 0x9e;
+  g_unk00960904 = 0x9f;
+  g_unk00960908 = 0x91;
+  g_unk0096090c = 0x92;
+  g_unk00960910 = 0x87;
+  g_unk00960914 = 0xce;
+  g_unk00960918 = 0xcf;
+  g_unk0096091c = 0xd0;
+  g_unk00960920 = 0xd1;
+  g_unk00960924 = 0x8a;
+  g_unk00960928 = 0x8b;
+  g_unk0096092c = 0x8c;
+  g_unk00960930 = 0x52;
+  g_unk00960934 = 0xae;
+  g_unk00960938 = 0xaf;
+  g_unk0096093c = 0xb0;
+  g_unk00960940 = 0xb1;
+  g_unk00960944 = 0x5f;
+  g_unk00960948 = 0xe1;
+  g_unk00960ac4 = 0x112;
+  g_unk0096094c = 0xc;
+  g_unk00960950 = 0xd;
+  g_unk00960954 = 0x77;
+  g_unk00960958 = 0xa1;
+  g_unk0096095c = 0xbb;
+  g_unk00960960 = 0xbc;
+  g_unk00960964 = 0xbd;
+  g_unk00960968 = 0xbe;
+  g_unk0096096c = 0x128;
+  g_unk00960970 = 0x152;
+  g_unk00960974 = 0x160;
+  g_unk00960978 = 0x93;
+  g_unk0096097c = 0xa3;
   LEGOACT_SUPERCARRY_IDLE = 0xa4;
   LEGOACT_SUPERCARRY_WALK = 0xa5;
   LEGOACT_SUPERCARRY_THROW = 0xa6;
@@ -4739,361 +4739,361 @@ void InitGameAfterConfig(void) {
   LEGOACT_SUPERCARRY_BASH = 0xd7;
   LEGOACT_SUPERCARRY_JUMP = 0xd8;
   LEGOACT_SUPERCARRY_LAND = 0xd9;
-  g_unk0096199c = 0x11f;
+  g_unk0096099c = 0x11f;
   LEGOACT_SUPERCARRY_FALLLAND = 0xda;
-  g_unk00961b0c = 0x151;
+  g_unk00960b0c = 0x151;
   ClimbOverride = 0xc6;
-  g_unk009619a8 = 0x179;
-  g_unk009619ac = 0x181;
-  g_unk009619b0 = 0x189;
-  g_unk009619b4 = 0x1f;
-  g_unk009619b8 = 0x20;
-  g_unk009619bc = 0x21;
-  g_unk009619c0 = 0x22;
-  g_unk009619c4 = 0xb5;
-  g_unk009619c8 = 0xb6;
-  g_unk009619cc = 0xb7;
-  g_unk009619d0 = 0x57;
-  g_unk009619d4 = 0x78;
-  g_unk009619d8 = 0x79;
-  g_unk009619dc = 0x7a;
-  g_unk009619e0 = 0x7b;
-  g_unk009619e4 = 0x2a;
-  g_unk009619e8 = 0x11c;
-  g_unk009619ec = 0xdc;
-  g_unk00961a40 = 0x10a;
-  g_unk00961a44 = 0x5d;
-  g_unk00961a48 = 0x1e;
-  g_unk00961a4c = 0x68;
-  g_unk00961a50 = 0x67;
-  g_unk00961a54 = 1;
-  g_unk00961a58 = 0xf;
-  g_unk00961a5c = 0x66;
-  g_unk00961a60 = 0x121;
-  g_unk00961a7c = 0x8f;
-  g_unk00961a80 = 0x88;
-  g_unk00961a84 = 0x89;
-  g_unk00961a88 = 6;
-  g_unk00961a8c = 0x8d;
-  g_unk00961a90 = 0x66;
-  g_unk00961a94 = 0x8e;
-  g_anim0065cc10 = 0xdf;
-  g_unk00961a9c = 0x119;
-  g_unk00961aa0 = 0x122;
-  g_unk00961aa4 = 0x10;
-  g_unk00961aa8 = 0x11;
-  g_unk00961ac0 = 0x11b;
-  g_unk00961ac8 = 0x11d;
-  g_unk00961acc = 0x11e;
-  g_unk00961ad0 = 0x85;
-  g_unk00961ad4 = 0x6a;
-  g_unk00961ad8 = 0x10d;
-  g_unk009618ac = 3;
-  g_unk00961adc = 3;
-  DAT_00961ae0 = 0xad;
-  g_unk00961ae4 = 0x113;
-  g_unk00961ae8 = 0x114;
-  g_unk00961aec = 0x166;
-  g_unk00961af0 = 0x167;
-  g_unk00961af4 = 0x168;
-  DAT_00961af8 = 0x169;
-  g_unk00961afc = 0x16a;
-  g_unk00961b00 = 0x16b;
-  g_unk00961b04 = 1;
-  g_unk00961b08 = 0xf;
-  g_unk00961b10 = 0x9c;
-  g_unk00961b14 = 0x153;
-  g_unk00961b18 = 0x15c;
-  g_unk00961b1c = 0x162;
-  g_unk009619f4 = 0x19e;
-  g_unk009619fc = 0x19f;
-  g_unk00961a04 = 0x1a0;
-  g_unk00960474 = 0x11;
-  g_unk00960478 = 0x4f;
-  g_unk0096047c = 0xc;
-  g_unk00960480 = 0x18;
-  g_unk00960484 = 0x23;
-  g_unk00960488 = 0x2b;
-  g_unk0096048c = 0x5b;
-  g_unk00960490 = 0x55;
-  g_unk00960494 = 0x43;
-  g_unk00960538 = 0x65;
-  g_unk00960498 = 0x4e;
-  g_unk0096049c = 0;
-  g_unk009604a0 = 0x1f;
-  g_unk009604a4 = 0x45;
-  g_unk009604a8 = 5;
-  g_unk009604ac = 0x26;
-  g_unk009604b0 = 0x27;
-  g_unk009604b4 = 0x28;
-  g_unk009604b8 = 0x78;
-  g_unk009604bc = 0x59;
-  g_unk009604c0 = 0x3b;
-  g_unk009604c4 = 0x3c;
-  g_unk009604c8 = 0x2d;
-  g_unk009604cc = 0x64;
+  g_unk009609a8 = 0x179;
+  g_unk009609ac = 0x181;
+  g_unk009609b0 = 0x189;
+  g_unk009609b4 = 0x1f;
+  g_unk009609b8 = 0x20;
+  g_unk009609bc = 0x21;
+  g_unk009609c0 = 0x22;
+  g_unk009609c4 = 0xb5;
+  g_unk009609c8 = 0xb6;
+  g_unk009609cc = 0xb7;
+  g_unk009609d0 = 0x57;
+  g_unk009609d4 = 0x78;
+  g_unk009609d8 = 0x79;
+  g_unk009609dc = 0x7a;
+  g_unk009609e0 = 0x7b;
+  g_unk009609e4 = 0x2a;
+  g_unk009609e8 = 0x11c;
+  g_unk009609ec = 0xdc;
+  g_unk00960a40 = 0x10a;
+  g_unk00960a44 = 0x5d;
+  g_unk00960a48 = 0x1e;
+  g_unk00960a4c = 0x68;
+  g_unk00960a50 = 0x67;
+  g_unk00960a54 = 1;
+  g_unk00960a58 = 0xf;
+  g_unk00960a5c = 0x66;
+  g_unk00960a60 = 0x121;
+  g_unk00960a7c = 0x8f;
+  g_unk00960a80 = 0x88;
+  g_unk00960a84 = 0x89;
+  g_unk00960a88 = 6;
+  g_unk00960a8c = 0x8d;
+  g_unk00960a90 = 0x66;
+  g_unk00960a94 = 0x8e;
+  g_anim0065cbe0 = 0xdf;
+  g_unk00960a9c = 0x119;
+  g_unk00960aa0 = 0x122;
+  g_unk00960aa4 = 0x10;
+  g_unk00960aa8 = 0x11;
+  g_unk00960ac0 = 0x11b;
+  g_unk00960ac8 = 0x11d;
+  g_unk00960acc = 0x11e;
+  g_unk00960ad0 = 0x85;
+  g_unk00960ad4 = 0x6a;
+  g_unk00960ad8 = 0x10d;
+  g_unk009608ac = 3;
+  g_unk00960adc = 3;
+  DAT_00960ae0 = 0xad;
+  g_unk00960ae4 = 0x113;
+  g_unk00960ae8 = 0x114;
+  g_unk00960aec = 0x166;
+  g_unk00960af0 = 0x167;
+  g_unk00960af4 = 0x168;
+  DAT_00960af8 = 0x169;
+  g_unk00960afc = 0x16a;
+  g_unk00960b00 = 0x16b;
+  g_unk00960b04 = 1;
+  g_unk00960b08 = 0xf;
+  g_unk00960b10 = 0x9c;
+  g_unk00960b14 = 0x153;
+  g_unk00960b18 = 0x15c;
+  g_unk00960b1c = 0x162;
+  g_unk009609f4 = 0x19e;
+  g_unk009609fc = 0x19f;
+  g_unk00960a04 = 0x1a0;
+  g_unk0095f474 = 0x11;
+  g_unk0095f478 = 0x4f;
+  g_unk0095f47c = 0xc;
+  g_unk0095f480 = 0x18;
+  g_unk0095f484 = 0x23;
+  g_unk0095f488 = 0x2b;
+  g_unk0095f48c = 0x5b;
+  g_unk0095f490 = 0x55;
+  g_unk0095f494 = 0x43;
+  g_unk0095f538 = 0x65;
+  g_unk0095f498 = 0x4e;
+  g_unk0095f49c = 0;
+  g_unk0095f4a0 = 0x1f;
+  g_unk0095f4a4 = 0x45;
+  g_unk0095f4a8 = 5;
+  g_unk0095f4ac = 0x26;
+  g_unk0095f4b0 = 0x27;
+  g_unk0095f4b4 = 0x28;
+  g_unk0095f4b8 = 0x78;
+  g_unk0095f4bc = 0x59;
+  g_unk0095f4c0 = 0x3b;
+  g_unk0095f4c4 = 0x3c;
+  g_unk0095f4c8 = 0x2d;
+  g_unk0095f4cc = 0x64;
   LEGOCONTEXT_WEAPONIN = 6;
   LEGOCONTEXT_WEAPONOUT = 7;
-  g_unk009604d8 = 0x20;
-  g_unk009604dc = 0x57;
-  g_unk009604e0 = 0x46;
-  g_unk009604e4 = 0x6b;
-  g_unk009604e8 = 0x6c;
-  g_unk009604ec = 0x44;
-  g_unk009604f0 = 0x6e;
-  g_unk009604f4 = 0x6f;
-  g_unk009604f8 = 0x33;
+  g_unk0095f4d8 = 0x20;
+  g_unk0095f4dc = 0x57;
+  g_unk0095f4e0 = 0x46;
+  g_unk0095f4e4 = 0x6b;
+  g_unk0095f4e8 = 0x6c;
+  g_unk0095f4ec = 0x44;
+  g_unk0095f4f0 = 0x6e;
+  g_unk0095f4f4 = 0x6f;
+  g_unk0095f4f8 = 0x33;
   LEGOCONTEXT_SUPERCARRY = 0x58;
-  g_unk00960500 = 0;
-  g_unk00960504 = 1;
-  g_unk00960508 = 2;
-  g_unk0096050c = 3;
-  g_unk00960510 = 4;
-  g_unk00960514 = 0xd;
-  g_unk00960518 = 0xe;
-  g_unk0096051c = 0x19;
-  g_unk00960520 = 0x29;
-  g_unk00960524 = 0x39;
+  g_unk0095f500 = 0;
+  g_unk0095f504 = 1;
+  g_unk0095f508 = 2;
+  g_unk0095f50c = 3;
+  g_unk0095f510 = 4;
+  g_unk0095f514 = 0xd;
+  g_unk0095f518 = 0xe;
+  g_unk0095f51c = 0x19;
+  g_unk0095f520 = 0x29;
+  g_unk0095f524 = 0x39;
   LEGOCONTEXT_SPECIALMOVE = 0x74;
-  g_unk0096052c = 0x30;
-  g_unk00960530 = 0x3e;
-  g_unk00960534 = 0x62;
-  g_unk0096053c = 0x63;
-  g_unk00960540 = 0x4a;
-  g_unk00960544 = 0xf;
-  g_unk0096054c = 0x2f;
-  g_unk00960550 = 0x66;
-  g_unk00960554 = 0x67;
+  g_unk0095f52c = 0x30;
+  g_unk0095f530 = 0x3e;
+  g_unk0095f534 = 0x62;
+  g_unk0095f53c = 0x63;
+  g_unk0095f540 = 0x4a;
+  g_unk0095f544 = 0xf;
+  g_unk0095f54c = 0x2f;
+  g_unk0095f550 = 0x66;
+  g_unk0095f554 = 0x67;
   LEGOCONTEXT_TECHNO = 0x51;
-  g_unk0096055c = 0x47;
-  g_unk00960560 = 0x35;
-  g_unk00960568 = 0x48;
-  g_unk0096056c = 0x49;
-  g_unk00960570 = 0x7a;
-  g_unk00960564 = 0x69;
-  g_unk00960574 = 0x4b;
-  g_unk00960578 = 0x1e;
-  g_unk0096057c = 0x31;
-  g_unk00960580 = 0x32;
-  g_unk00960584 = 0x6d;
-  g_unk00960588 = 0x70;
-  g_unk0096058c = 0x17;
-  g_unk00960590 = 0x3d;
-  g_unk00960594 = 0x72;
-  g_unk00960598 = 0x5a;
-  g_unk0096059c = 0x5c;
-  g_unk009605a0 = 0x61;
-  g_unk009605a4 = 0x75;
-  g_unk009605a8 = 0x36;
-  g_unk009605ac = 0x2a;
-  g_unk009605b0 = 0x76;
-  g_unk009605b4 = 0x52;
-  g_unk009605b8 = 0x77;
-  g_unk009605bc = 0x6a;
-  g_unk009605c0 = 0x73;
-  g_unk009652d4 = 2;
-  g_unk009652d8 = 3;
-  g_unk009652dc = 5;
-  g_unk00963084 = 0;
-  g_unk00963088 = 1;
-  g_unk0096308c = 2;
-  g_unk009630cc = 0xd;
-  g_unk00963094 = 0x14;
-  g_unk009630a4 = 0xb;
-  g_unk009630b4 = 0x12;
-  g_unk009630b8 = 0x11;
-  g_unk009630bc = 0x10;
-  g_unk009630c0 = 0xa;
-  g_unk0095f628 = 4;
-  g_unk0095f62c = 2;
-  g_unk009631a8 = 0x86;
-  g_unk009631ac = 0x84;
-  g_unk009631b0 = 0x85;
-  g_unk009631b4 = 0x81;
-  g_unk009631b8 = 0x82;
-  g_unk009631bc = 0xb1;
-  g_unk009631c0 = 0xad;
-  g_unk009631c4 = 0xae;
-  g_unk009631c8 = 0xaf;
-  g_unk009631cc = 0xb0;
-  g_unk009631d0 = 0x92;
-  g_unk009631d4 = 0x9a;
-  g_unk009631d8 = 0xa2;
-  g_unk009631dc = 0xbc;
-  g_unk00ab06d4 = 4;
-  g_unk00963190 = 5;
+  g_unk0095f55c = 0x47;
+  g_unk0095f560 = 0x35;
+  g_unk0095f568 = 0x48;
+  g_unk0095f56c = 0x49;
+  g_unk0095f570 = 0x7a;
+  g_unk0095f564 = 0x69;
+  g_unk0095f574 = 0x4b;
+  g_unk0095f578 = 0x1e;
+  g_unk0095f57c = 0x31;
+  g_unk0095f580 = 0x32;
+  g_unk0095f584 = 0x6d;
+  g_unk0095f588 = 0x70;
+  g_unk0095f58c = 0x17;
+  g_unk0095f590 = 0x3d;
+  g_unk0095f594 = 0x72;
+  g_unk0095f598 = 0x5a;
+  g_unk0095f59c = 0x5c;
+  g_unk0095f5a0 = 0x61;
+  g_unk0095f5a4 = 0x75;
+  g_unk0095f5a8 = 0x36;
+  g_unk0095f5ac = 0x2a;
+  g_unk0095f5b0 = 0x76;
+  g_unk0095f5b4 = 0x52;
+  g_unk0095f5b8 = 0x77;
+  g_unk0095f5bc = 0x6a;
+  g_unk0095f5c0 = 0x73;
+  g_unk009642d4 = 2;
+  g_unk009642d8 = 3;
+  g_unk009642dc = 5;
+  g_unk00962084 = 0;
+  g_unk00962088 = 1;
+  g_unk0096208c = 2;
+  g_unk009620cc = 0xd;
+  g_unk00962094 = 0x14;
+  g_unk009620a4 = 0xb;
+  g_unk009620b4 = 0x12;
+  g_unk009620b8 = 0x11;
+  g_unk009620bc = 0x10;
+  g_unk009620c0 = 0xa;
+  g_unk0095e628 = 4;
+  g_unk0095e62c = 2;
+  g_unk009621a8 = 0x86;
+  g_unk009621ac = 0x84;
+  g_unk009621b0 = 0x85;
+  g_unk009621b4 = 0x81;
+  g_unk009621b8 = 0x82;
+  g_unk009621bc = 0xb1;
+  g_unk009621c0 = 0xad;
+  g_unk009621c4 = 0xae;
+  g_unk009621c8 = 0xaf;
+  g_unk009621cc = 0xb0;
+  g_unk009621d0 = 0x92;
+  g_unk009621d4 = 0x9a;
+  g_unk009621d8 = 0xa2;
+  g_unk009621dc = 0xbc;
+  g_unk00aaf6d4 = 4;
+  g_unk00962190 = 5;
   PlayerStartSplineIndex = 0;
-  g_unk00a957fc = g_unk00936e6c[0];
-  g_unk00a95800 = g_unk00936e6c[1];
-  g_unk00a95804 = g_unk00936e6c[2];
-  g_unk00a95808 = g_unk00936e6c[3];
-  LEGOASCII_BIGARROW = g_unk00936e6c[4];
-  g_unk009665f0 = 6;
-  g_unk009665f4 = 7;
-  g_unk009665f8 = 8;
-  g_unk0096661c = 0x33;
-  g_unk009665fc = 0x29;
-  g_unk00966600 = 0x2a;
-  g_unk00966604 = 0x2b;
-  g_unk00966608 = 0x2c;
-  g_unk0096660c = 0x2d;
-  g_unk00966610 = 0x2e;
-  g_unk00966614 = 0x2f;
-  g_unk00966618 = 0x16;
-  g_unk00966620 = 0x36;
-  g_unk00966624 = 0x63;
-  g_unk00966630 = 0x55;
-  g_unk00966634 = 0x56;
-  g_unk00966638 = 0x64;
-  g_unk0096663c = 0x57;
-  g_unk00966640 = 0x58;
-  g_unk00966644 = 0x24;
-  g_unk00966650 = 0x62;
-  g_unk00966648 = 0x67;
-  g_unk0096664c = 0x68;
-  g_unk00966654[0] = 0x69;
-  g_unk00966658 = 0x6a;
-  g_unk0096665c = 0x6b;
-  g_unk00966628 = 0x65;
-  g_unk0096662c = 0x66;
-  g_unk00960a2c[0] = 0x29;
-  g_unk00960a2c[1] = 0x2a;
-  g_unk00960a2c[2] = 0x2b;
-  g_unk00960a2c[3] = 0x2c;
-  g_unk00960a2c[4] = 0x2d;
-  g_unk00960a2c[5] = 0x2e;
-  g_unk00960a2c[6] = 0x2f;
+  g_unk00a947fc = g_unk00935e6c[0];
+  g_unk00a94800 = g_unk00935e6c[1];
+  g_unk00a94804 = g_unk00935e6c[2];
+  g_unk00a94808 = g_unk00935e6c[3];
+  LEGOASCII_BIGARROW = g_unk00935e6c[4];
+  g_unk009655f0 = 6;
+  g_unk009655f4 = 7;
+  g_unk009655f8 = 8;
+  g_unk0096561c = 0x33;
+  g_unk009655fc = 0x29;
+  g_unk00965600 = 0x2a;
+  g_unk00965604 = 0x2b;
+  g_unk00965608 = 0x2c;
+  g_unk0096560c = 0x2d;
+  g_unk00965610 = 0x2e;
+  g_unk00965614 = 0x2f;
+  g_unk00965618 = 0x16;
+  g_unk00965620 = 0x36;
+  g_unk00965624 = 0x63;
+  g_unk00965630 = 0x55;
+  g_unk00965634 = 0x56;
+  g_unk00965638 = 0x64;
+  g_unk0096563c = 0x57;
+  g_unk00965640 = 0x58;
+  g_unk00965644 = 0x24;
+  g_unk00965650 = 0x62;
+  g_unk00965648 = 0x67;
+  g_unk0096564c = 0x68;
+  g_unk00965654[0] = 0x69;
+  g_unk00965658 = 0x6a;
+  g_unk0096565c = 0x6b;
+  g_unk00965628 = 0x65;
+  g_unk0096562c = 0x66;
+  g_unk0095fa2c[0] = 0x29;
+  g_unk0095fa2c[1] = 0x2a;
+  g_unk0095fa2c[2] = 0x2b;
+  g_unk0095fa2c[3] = 0x2c;
+  g_unk0095fa2c[4] = 0x2d;
+  g_unk0095fa2c[5] = 0x2e;
+  g_unk0095fa2c[6] = 0x2f;
   GizSpinnerGDeb_Fail[0] = 0x33;
   GizSpinnerGDeb_Fail[1] = 0;
   GizSpinnerGDeb_Fail[2] = 0x34;
-  (*(void **)&g_unk00a97bb4) = (void *)FUN_00434000;
-  (*(void **)&g_unk00acb084) = (void *)Unk_004321c0;
-  g_unk00ac73ac = (void *)GizmoBlowup_TransformDraw_Game;
-  g_unk00ac738c = (void *)GameBlowUpBlownUpFn_Batman;
-  g_unk009c582c = 1;
+  (*(void **)&g_unk00a96bb4) = (void *)FUN_00434000;
+  (*(void **)&g_unk00aca084) = (void *)Unk_004321c0;
+  g_unk00ac63ac = (void *)GizmoBlowup_TransformDraw_Game;
+  g_unk00ac638c = (void *)GameBlowUpBlownUpFn_Batman;
+  g_unk009c482c = 1;
   (*(void **)&g_cutAccept_acb808) = (void *)Unk_004332f0;
-  if (g_unk00936e34 != 0) {
-    g_unk00ab06e8 = (void *)Unk_004321d0;
+  if (g_unk00935e34 != 0) {
+    g_unk00aaf6e8 = (void *)Unk_004321d0;
   }
-  g_unk00962c44 = 3.0f;
-  g_unk00acd810 = 1;
+  g_unk00961c44 = 3.0f;
+  g_unk00acc810 = 1;
   (*(void **)&ClimbCheckFn) = (void *)Unk_00432200;
-  g_unk00965964 = -0.45f;
-  (*(void **)&g_unk00ad1d58) = (void *)Unk_00432230;
-  g_unk00965968 = -0.45f;
+  g_unk00964964 = -0.45f;
+  (*(void **)&g_unk00ad0d58) = (void *)Unk_00432230;
+  g_unk00964968 = -0.45f;
   (*(void **)&CanSuperCarryFn) = (void *)Unk_00432280;
-  g_unk00aca78c = (void *)FUN_00432290;
-  (*(void **)&g_unk00abe2ec) = (void *)Unk_004322d0;
-  (*(void **)&g_unk00ac757c) = (void *)FUN_00432310;
-  (*(void **)&g_unk00ace090) = (void *)FUN_00432330;
+  g_unk00ac978c = (void *)FUN_00432290;
+  (*(void **)&g_unk00abd2ec) = (void *)Unk_004322d0;
+  (*(void **)&g_unk00ac657c) = (void *)FUN_00432310;
+  (*(void **)&g_unk00acd090) = (void *)FUN_00432330;
   (*(void **)&Player_ClearContextFn) = (void *)GameObject_Release_00432420;
   (*(void **)&SetPlayerControlFn) = (void *)FUN_00432780;
-  g_unk00962ec8 = 0;
-  g_unk00962ecc = 1;
-  g_unk00aca004 = (void *)FUN_004e2810;
-  (*(void **)&g_unk00ac9ff4) = (void *)FUN_004e29d0;
-  g_unk00ac9ff8 = (void *)PartCollide_3D;
+  g_unk00961ec8 = 0;
+  g_unk00961ecc = 1;
+  g_unk00ac9004 = (void *)FUN_004e2810;
+  (*(void **)&g_unk00ac8ff4) = (void *)FUN_004e29d0;
+  g_unk00ac8ff8 = (void *)PartCollide_3D;
   (*(void **)&g_unkac9ffc) = (void *)FUN_004e2b10;
-  g_unk00aca000 = (void *)FUN_004e3060;
-  (*(void **)&g_unk00aca00c) = (void *)Unk_ReturnZero_004e3370;
-  (*(void **)&g_unk00aca010) = (void *)Unk_004e3380;
-  (*(void **)&g_unk00967808) = (void *)Unk_00433880;
+  g_unk00ac9000 = (void *)FUN_004e3060;
+  (*(void **)&g_unk00ac900c) = (void *)Unk_ReturnZero_004e3370;
+  (*(void **)&g_unk00ac9010) = (void *)Unk_004e3380;
+  (*(void **)&g_unk00966808) = (void *)Unk_00433880;
   LEGOTHINGSSCENE_TER_SPINBASE = 0;
   LEGOTHINGSSCENE_TER_SPINARM = 1;
-  g_unk0096004c = 9;
+  g_unk0095f04c = 9;
   (*(void **)&GizBuildit_AutoBuildPosFn) = (void *)GizBuildit_AutoBuildPos_Game;
-  g_unk00abe20c = (void *)Attracto_SetBuildItStepTime;
-  g_unk00abe214 = (void *)Unk_00432810;
+  g_unk00abd20c = (void *)Attracto_SetBuildItStepTime;
+  g_unk00abd214 = (void *)Unk_00432810;
   (*(void **)&Fighting_WeaponInActionFn) = (void *)Unk_00432840;
   (*(void **)&Fighting_WeaponOutActionFn) = (void *)Unk_00432850;
-  g_unk009631e0 = 0xb6;
-  g_unk009631e4 = 0xb6;
-  g_unk009631e8 = 0xb7;
-  g_unk009631ec = 0x2c;
-  g_unk009631f4 = 0xd;
-  g_unk009631f8 = 0xe;
-  g_unk009631fc = 0xf;
-  g_unk00963200[0] = 0x10;
-  g_unk00963200[1] = 0x11;
-  g_unk00963200[2] = 0x12;
-  g_unk00963200[3] = 0x13;
-  g_unk00963200[4] = 0x14;
-  g_unk00963200[5] = 0x15;
-  g_unk00963200[6] = 0x16;
-  g_unk00963200[7] = 0x17;
-  g_unk00963200[8] = 0x18;
-  g_unk00963224 = 0x19;
-  g_unk00963228 = 0x1a;
-  g_unk0096322c = 0x1b;
-  g_unk00963234 = 0x55;
-  (*(void **)&g_unk00abe2e8) = (void *)Unk_GetDefaultSfx;
-  (*(void **)&g_unk00ab39a4) = (void *)Unk_004323f0;
+  g_unk009621e0 = 0xb6;
+  g_unk009621e4 = 0xb6;
+  g_unk009621e8 = 0xb7;
+  g_unk009621ec = 0x2c;
+  g_unk009621f4 = 0xd;
+  g_unk009621f8 = 0xe;
+  g_unk009621fc = 0xf;
+  g_unk00962200[0] = 0x10;
+  g_unk00962200[1] = 0x11;
+  g_unk00962200[2] = 0x12;
+  g_unk00962200[3] = 0x13;
+  g_unk00962200[4] = 0x14;
+  g_unk00962200[5] = 0x15;
+  g_unk00962200[6] = 0x16;
+  g_unk00962200[7] = 0x17;
+  g_unk00962200[8] = 0x18;
+  g_unk00962224 = 0x19;
+  g_unk00962228 = 0x1a;
+  g_unk0096222c = 0x1b;
+  g_unk00962234 = 0x55;
+  (*(void **)&g_unk00abd2e8) = (void *)Unk_GetDefaultSfx;
+  (*(void **)&g_unk00ab29a4) = (void *)Unk_004323f0;
   Grass_Available = 1;
   PauseGame_ExtraCodeFn = (void *)FUN_00432ea0;
-  (*(void **)&g_unk00acb6c4) = (void *)Hub_PanelBusy;
+  (*(void **)&g_unk00aca6c4) = (void *)Hub_PanelBusy;
   (*(void **)&GizBuildIt_CanStartBuildingFn) = (void *)FUN_00432f70;
   GizBuildIt_FinishFn = (void *)FUN_004374e0;
-  g_unk00acd770 = (void *)Unk_00433110;
-  g_unk00a97d48 = (void *)FUN_00432ff0;
+  g_unk00acc770 = (void *)Unk_00433110;
+  g_unk00a96d48 = (void *)FUN_00432ff0;
   Game_100PercentFn = (void *)FUN_004375c0;
   Game_AllGoldBricksFn = (void *)Unk_00433120;
   (*(void **)&LastSafePosExtraFn) = (void *)Unk_00433130;
-  (*(void **)&g_unk00a95da0) = (void *)FUN_00433150;
-  (*(void **)&g_unk00a97d68) = (void *)Unk_004332c0;
-  (*(void **)&g_unk00abe2e4) = (void *)Unk_004332d0;
-  (*(void **)&g_unk00ac73b0) = (void *)Unk_00433570;
-  g_unk00acd9cc = 0xf4240;
+  (*(void **)&g_unk00a94da0) = (void *)FUN_00433150;
+  (*(void **)&g_unk00a96d68) = (void *)Unk_004332c0;
+  (*(void **)&g_unk00abd2e4) = (void *)Unk_004332d0;
+  (*(void **)&g_unk00ac63b0) = (void *)Unk_00433570;
+  g_unk00acc9cc = 0xf4240;
   MatrixReflection_CanOverrideFn = Unk_004332e0;
-  (*(void **)&g_unk00abe2d8) = (void *)Unk_00433300;
-  g_unk00aca1fc = (void *)FUN_00433310;
-  (*(void **)&g_unk00ac6f44) = (void *)Unk_00433420;
+  (*(void **)&g_unk00abd2d8) = (void *)Unk_00433300;
+  g_unk00ac91fc = (void *)FUN_00433310;
+  (*(void **)&g_unk00ac5f44) = (void *)Unk_00433420;
   Arcade_TextCrawlID = 0x1f1;
   Arcade_TextCrawlParagraphs = 2;
-  (*(void **)&g_unk00acd9c0) = (void *)Unk_00433460;
-  g_unk009631f0 = 0x96;
-  g_unk00ad0c00 = (void *)FUN_004334d0;
-  (*(void **)&g_unk00ac6efc) = (void *)Unk_004335a0;
-  g_unk00abe2dc = (void *)Unk_004335d0;
-  g_unk00abe2e0 = (void *)Unk_004335e0;
-  g_unk00ad117c = &g_unk009cd7ec;
-  ZipUp_State = &g_unk009375cc;
-  (*(void **)&g_unk00ad1dc4) = (void *)Unk_00433850;
-  g_unk00a95da8 = (void *)FUN_00433c40;
+  (*(void **)&g_unk00acc9c0) = (void *)Unk_00433460;
+  g_unk009621f0 = 0x96;
+  g_unk00acfc00 = (void *)FUN_004334d0;
+  (*(void **)&g_unk00ac5efc) = (void *)Unk_004335a0;
+  g_unk00abd2dc = (void *)Unk_004335d0;
+  g_unk00abd2e0 = (void *)Unk_004335e0;
+  g_unk00ad017c = &g_unk009cc7ec;
+  ZipUp_State = &g_unk009365cc;
+  (*(void **)&g_unk00ad0dc4) = (void *)Unk_00433850;
+  g_unk00a94da8 = (void *)FUN_00433c40;
   LoadGameAudioSfx("audio\\sfx.txt", (i32)Unk_00433de0, (i32)Unk_00433df0);
   (*(void **)&Player_ToggleSubCharacterFn) = (void *)FUN_004329d0;
   (*(void **)&Player_ToggledCharacterFn) = (void *)FUN_00432c60;
-  g_unk00960674 = 8;
-  g_unk00960678 = 0xc;
-  g_unk00ab3990 = 1;
-  g_unk00ace0a4 = (void *)AnimSfxPlay_00432df0;
-  g_unk00ace098 = 1;
-  g_unk00ace0ac = 1;
-  g_unk00ace0b0 = 1;
-  g_unk00aca90c = g_unk00937d84;
-  g_unk00aca908 = 1;
-  FUN_005a64b0(&g_unk009373cc);
-  HubAreaInfo_Set(g_unk0093ea80);
-  HubEpisodeInfo_Set(g_unk0093f2c0);
-  g_unk009cb0b0 = 1;
-  g_unk009cb0ac = 1;
-  g_unk00ad10ac = 1;
-  g_unk00ad10b0 = 0;
-  g_unk00ad10b4 = 0;
-  ShardSys_Init(&g_unk009375c0);
-  g_unk00ac7444 = 2.0f;
-  g_unk00ac7448 = 2.0f;
-  g_unk00965064 = 0.75f;
-  g_unk00965068 = 1.5f;
-  g_unk0096506c = 1.75f;
-  g_unk00abe2f0 = 0.1f;
-  g_unk00966a78 = g_unk00937604;
-  g_unk00960be4 = 0.5f;
-  g_unk00acd814 = g_unk0095f728;
-  POWERUP_TEXTID = g_unk009cdaa8;
-  g_unk00ac73b4 = 1;
+  g_unk0095f674 = 8;
+  g_unk0095f678 = 0xc;
+  g_unk00ab2990 = 1;
+  g_unk00acd0a4 = (void *)AnimSfxPlay_00432df0;
+  g_unk00acd098 = 1;
+  g_unk00acd0ac = 1;
+  g_unk00acd0b0 = 1;
+  g_unk00ac990c = g_unk00936d84;
+  g_unk00ac9908 = 1;
+  FUN_005a6490(&g_unk009363cc);
+  HubAreaInfo_Set(g_unk0093da80);
+  HubEpisodeInfo_Set(g_unk0093e2c0);
+  g_unk009ca0b0 = 1;
+  g_unk009ca0ac = 1;
+  g_unk00ad00ac = 1;
+  g_unk00ad00b0 = 0;
+  g_unk00ad00b4 = 0;
+  ShardSys_Init(&g_unk009365c0);
+  g_unk00ac6444 = 2.0f;
+  g_unk00ac6448 = 2.0f;
+  g_unk00964064 = 0.75f;
+  g_unk00964068 = 1.5f;
+  g_unk0096406c = 1.75f;
+  g_unk00abd2f0 = 0.1f;
+  g_unk00965a78 = g_unk00936604;
+  g_unk0095fbe4 = 0.5f;
+  g_unk00acc814 = g_unk0095e728;
+  POWERUP_TEXTID = g_unk009ccaa8;
+  g_unk00ac63b4 = 1;
   HudScoreScale = (f32)(HudScoreScale * 1.1999999284744263);
-  g_unk00965308 = (f32)(g_unk00965308 * 1.1999999284744263);
-  g_unk00965314 = 0.0f;
+  g_unk00964308 = (f32)(g_unk00964308 * 1.1999999284744263);
+  g_unk00964314 = 0.0f;
   DetonatorSys_Init(12, 0x26, 0x27, 0x28, 0, &permbuffer_ptr, permbuffer_end);
   DetonatorSys_RegisterCallbacks(
       ((void (*)(DETONATOR_s *, float &))FUN_0050a950));
@@ -5157,85 +5157,85 @@ void InitGameAfterConfig(void) {
   type.callback = NULL;
   DetonatorSys_RegisterType(&type);
 
-  g_unk00965488 = 1.75f;
-  g_unk0096548c = 0.25f;
-  (*(void **)&g_unk00ace078) = (void *)Unk_004334c0;
-  (*(void **)&g_unk00ace074) = (void *)FUN_00433e00;
-  (*(void **)&g_unk00ab08a0) = (void *)FUN_0040f1e0;
-  (*(void **)&g_unk00ab08a4) = (void *)FUN_0040e790;
-  (*(void **)&g_unk00ab08a8) = (void *)Unk_0040f840;
-  dat_00aca904 = 1;
-  RegisterTransformTypes(g_unk009450e4, 2);
-  RegisterTorpedoTypes(g_unk00944fd4, 4);
-  g_unk00a9585c = &g_unk009cd6ec;
-  g_unk00a95860 = &g_unk009cd6f0;
-  if (g_unk009cd6f8 != 0 && g_unk009cd6f8 != tUNKNOWN) {
-    (*(char **)&g_unk00acb7f0) = TTab[g_unk009cd6f8];
+  g_unk00964488 = 1.75f;
+  g_unk0096448c = 0.25f;
+  (*(void **)&g_unk00acd078) = (void *)Unk_004334c0;
+  (*(void **)&g_unk00acd074) = (void *)FUN_00433e00;
+  (*(void **)&g_unk00aaf8a0) = (void *)FUN_0040f1e0;
+  (*(void **)&g_unk00aaf8a4) = (void *)FUN_0040e790;
+  (*(void **)&g_unk00aaf8a8) = (void *)Unk_0040f840;
+  dat_00ac9904 = 1;
+  RegisterTransformTypes(g_unk009440e4, 2);
+  RegisterTorpedoTypes(g_unk00943fd4, 4);
+  g_unk00a9485c = &g_unk009cc6ec;
+  g_unk00a94860 = &g_unk009cc6f0;
+  if (g_unk009cc6f8 != 0 && g_unk009cc6f8 != tUNKNOWN) {
+    (*(char **)&g_unk00aca7f0) = TTab[g_unk009cc6f8];
   }
-  g_unk00965614 = 2.0f;
-  g_unk00acb7e0 = 1;
-  g_unk00ace094 = 1;
-  g_unk00960e04 = 0x1a9;
-  g_unk009cceb0 = 1;
-  g_unk009cceb4 = 1;
-  g_unk00960a28 = 7;
-  NuStrCpy(g_unk00963c98, "stuff\\icons\\batman_icons_all.gsc");
-  g_unk0095fc20 = 2;
-  (*(void **)&g_unk00a95d9c) = (void *)NearbyPlayerCheck_00432eb0;
-  Unk009cb0ec = 1;
-  (*(void **)&g_unk009638ac) = (void *)FUN_00433f50;
-  (*(void **)&g_unk00a95d88) = (void *)Unk_00433870;
-  (*(void **)&g_unk00a95d8c) = (void *)Unk_00433860;
-  (*(void **)&g_unk009363ac) = g_unk00936eb0;
-  g_unk009c34f8 = 1;
-  g_unk00ac73a8 = 1;
-  g_unk00ad39dc = (void *)FUN_004159b0;
+  g_unk00964614 = 2.0f;
+  g_unk00aca7e0 = 1;
+  g_unk00acd094 = 1;
+  g_unk0095fe04 = 0x1a9;
+  g_unk009cbeb0 = 1;
+  g_unk009cbeb4 = 1;
+  g_unk0095fa28 = 7;
+  NuStrCpy(g_unk00962c98, "stuff\\icons\\batman_icons_all.gsc");
+  g_unk0095ec20 = 2;
+  (*(void **)&g_unk00a94d9c) = (void *)NearbyPlayerCheck_00432eb0;
+  Unk009ca0ec = 1;
+  (*(void **)&g_unk009628ac) = (void *)FUN_00433f50;
+  (*(void **)&g_unk00a94d88) = (void *)Unk_00433870;
+  (*(void **)&g_unk00a94d8c) = (void *)Unk_00433860;
+  (*(void **)&g_unk009353ac) = g_unk00935eb0;
+  g_unk009c24f8 = 1;
+  g_unk00ac63a8 = 1;
+  g_unk00ad29dc = (void *)FUN_004159b0;
   for (i = 0; i < CheatSystem->cheats_count; i++) {
     if ((CheatSystem->cheats[i].cheat->flags & 0x1000000) == 0) {
-      COMPLETIONPOINTS += g_unk00ab08f8;
-      CompletionPointInfo[4] += g_unk00ab08f8;
+      COMPLETIONPOINTS += g_unk00aaf8f8;
+      CompletionPointInfo[4] += g_unk00aaf8f8;
     }
   }
-  for (i = 0; i < g_unk00ab0908; i++) {
-    COMPLETIONPOINTS += g_unk00ab0900;
-    CompletionPointInfo[6] += g_unk00ab0900;
+  for (i = 0; i < g_unk00aaf908; i++) {
+    COMPLETIONPOINTS += g_unk00aaf900;
+    CompletionPointInfo[6] += g_unk00aaf900;
     GOLDBRICKPOINTS++;
   }
-  g_unk00a95818 = &tNULL;
-  g_unk00a9581c = &tUNKNOWN;
-  g_unk00a95824 = &g_unk009cd71c;
-  g_unk00a95828 = &g_unk009cd878;
-  g_unk00a9582c = &g_unk009cd7b8;
-  g_unk00a95830 = &g_unk009cd768;
-  g_unk00a95834 = &g_unk009cd8dc;
-  g_unk00a95838 = &g_unk009cd74c;
-  g_unk00a9583c = &g_unk009cd710;
-  g_unk00a95840 = &g_unk009cd904;
-  g_unk00a95844 = &g_unk009cd6f4;
-  g_unk00a95848 = &g_unk009cd738;
-  g_unk00a9584c = &g_unk009cd7bc;
-  g_unk00a95850 = &g_unk009cd758;
-  g_unk00a95854 = &g_unk009cd870;
-  g_unk00a95858 = &g_unk009cd760;
-  g_unk00a9586c = &g_unk009cd770;
-  g_unk00a95870 = &g_unk009cd720;
-  g_unk00a95874 = &tON;
-  g_unk00a95878 = &tOFF;
-  g_unk00a9587c = &g_unk009cd790;
-  g_unk00a95868 = &g_unk009cd708;
-  g_unk00967724 = 0x85;
-  g_unk00967728 = 0x84;
-  g_unk0096772c = 0xb5;
-  g_unk00967730 = 0xad;
-  g_unk00960b00 = 0x39;
-  g_unk00960b04 = 0x3b;
-  g_unk00960b08 = 0x33;
-  g_unk00960b0c = 0x34;
-  g_unk00960b10 = 0x46;
-  g_unk00961664 = 2;
-  g_unk00965318[0] = 0x9a;
-  g_unk0096531c = 0x9a;
-  (*(void **)&g_unk00acd9ac) = (void *)GetRandomCoinType;
-  g_unk00acd9b0 = (void *)FUN_0048de90;
-  g_unk00acd9b4 = (void *)FUN_0048ee10;
+  g_unk00a94818 = &tNULL;
+  g_unk00a9481c = &tUNKNOWN;
+  g_unk00a94824 = &g_unk009cc71c;
+  g_unk00a94828 = &g_unk009cc878;
+  g_unk00a9482c = &g_unk009cc7b8;
+  g_unk00a94830 = &g_unk009cc768;
+  g_unk00a94834 = &g_unk009cc8dc;
+  g_unk00a94838 = &g_unk009cc74c;
+  g_unk00a9483c = &g_unk009cc710;
+  g_unk00a94840 = &g_unk009cc904;
+  g_unk00a94844 = &g_unk009cc6f4;
+  g_unk00a94848 = &g_unk009cc738;
+  g_unk00a9484c = &g_unk009cc7bc;
+  g_unk00a94850 = &g_unk009cc758;
+  g_unk00a94854 = &g_unk009cc870;
+  g_unk00a94858 = &g_unk009cc760;
+  g_unk00a9486c = &g_unk009cc770;
+  g_unk00a94870 = &g_unk009cc720;
+  g_unk00a94874 = &tON;
+  g_unk00a94878 = &tOFF;
+  g_unk00a9487c = &g_unk009cc790;
+  g_unk00a94868 = &g_unk009cc708;
+  g_unk00966724 = 0x85;
+  g_unk00966728 = 0x84;
+  g_unk0096672c = 0xb5;
+  g_unk00966730 = 0xad;
+  g_unk0095fb00 = 0x39;
+  g_unk0095fb04 = 0x3b;
+  g_unk0095fb08 = 0x33;
+  g_unk0095fb0c = 0x34;
+  g_unk0095fb10 = 0x46;
+  g_unk00960664 = 2;
+  g_unk00964318[0] = 0x9a;
+  g_unk0096431c = 0x9a;
+  (*(void **)&g_unk00acc9ac) = (void *)GetRandomCoinType;
+  g_unk00acc9b0 = (void *)FUN_0048de90;
+  g_unk00acc9b4 = (void *)FUN_0048ee10;
 }

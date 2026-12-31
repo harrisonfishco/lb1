@@ -25,7 +25,7 @@ struct ColoredOut {
   float4 uv : TEXCOORD0;
 };
 
-// GLOBAL: LEGOBATMAN 0x00895b70 g_unk00895b70 vs_1_1 colored_vx /Gpp
+// GLOBAL: LEGOBATMAN 0x008956a0 g_unk008956a0 vs_1_1 colored_vx /Gpp
 ColoredOut colored_vx(float4 position : POSITION, float4 color : COLOR0, float2 uv : TEXCOORD0) {
   ColoredOut OUT;
   OUT.position = mul(position, viewProj);
@@ -34,12 +34,12 @@ ColoredOut colored_vx(float4 position : POSITION, float4 color : COLOR0, float2 
   return OUT;
 }
 
-// GLOBAL: LEGOBATMAN 0x00895ca0 g_unk00895ca0 ps_1_1 colored_px /Gpp /LD
+// GLOBAL: LEGOBATMAN 0x008957d0 g_unk008957d0 ps_1_1 colored_px /Gpp /LD
 float4 colored_px(float4 color : COLOR0, float2 uv : TEXCOORD0) : COLOR {
   return tex2D(diffuse_tex, uv) * color * 2;
 }
 
-// GLOBAL: LEGOBATMAN 0x00895d50 g_unk00895d50 vs_2_0 distort_vx /Gpp
+// GLOBAL: LEGOBATMAN 0x00895880 g_unk00895880 vs_2_0 distort_vx /Gpp
 ColoredOut distort_vx(float4 position : POSITION, float4 color : COLOR0, float2 uv : TEXCOORD0) {
   ColoredOut OUT;
   OUT.position = mul(position, viewProj);
@@ -49,7 +49,7 @@ ColoredOut distort_vx(float4 position : POSITION, float4 color : COLOR0, float2 
   return OUT;
 }
 
-// GLOBAL: LEGOBATMAN 0x00895eb8 g_unk00895eb8 ps_2_0 distort_px /Gpp
+// GLOBAL: LEGOBATMAN 0x008959e8 g_unk008959e8 ps_2_0 distort_px /Gpp
 float4 distort_px(float4 color : COLOR0, float4 uv : TEXCOORD0) : COLOR {
   float3 distort = tex2D(distort_tex, uv.zw).xyz - float3(0.5, 0.5, 0);
   distort *= float3(0.01, 0.01, 1);
@@ -58,7 +58,7 @@ float4 distort_px(float4 color : COLOR0, float4 uv : TEXCOORD0) : COLOR {
   return float4(behind.xyz, behind.w * 2);
 }
 
-// GLOBAL: LEGOBATMAN 0x008960a8 g_unk008960a8 vs_1_1 distortSM1_vx /Gpp
+// GLOBAL: LEGOBATMAN 0x00895bd8 g_unk00895bd8 vs_1_1 distortSM1_vx /Gpp
 ColoredOut distortSM1_vx(float4 position : POSITION, float4 color : COLOR0) {
   ColoredOut OUT;
   OUT.position = mul(position, viewProj);
@@ -67,7 +67,7 @@ ColoredOut distortSM1_vx(float4 position : POSITION, float4 color : COLOR0) {
   return OUT;
 }
 
-// GLOBAL: LEGOBATMAN 0x00896208 g_unk00896208 ps_1_1 distortSM1_px /Gpp /LD
+// GLOBAL: LEGOBATMAN 0x00895d38 g_unk00895d38 ps_1_1 distortSM1_px /Gpp /LD
 float4 distortSM1_px(float4 color : COLOR0, float2 uv : TEXCOORD0) : COLOR {
   return float4(tex2D(backBuffer_tex, uv).xyz * color.xyz * 2, 0);
 }
@@ -80,7 +80,7 @@ struct FaceOnOut {
 };
 
 // A particle: a square that faces the camera.
-// GLOBAL: LEGOBATMAN 0x008962e0 g_unk008962e0 vs_1_1 faceOn_vx /Gpp
+// GLOBAL: LEGOBATMAN 0x00895e10 g_unk00895e10 vs_1_1 faceOn_vx /Gpp
 FaceOnOut faceOn_vx(float3 position : POSITION, float4 color : COLOR0, float2 uv : TEXCOORD0,
                     float2 corner : TEXCOORD1) {
   FaceOnOut OUT;
@@ -99,7 +99,7 @@ FaceOnOut faceOn_vx(float3 position : POSITION, float4 color : COLOR0, float2 uv
   return OUT;
 }
 
-// GLOBAL: LEGOBATMAN 0x00896708 g_unk00896708 ps_1_1 faceOnSM1_px /Gpp /LD
+// GLOBAL: LEGOBATMAN 0x00896238 g_unk00896238 ps_1_1 faceOnSM1_px /Gpp /LD
 float4 faceOnSM1_px(float4 color : COLOR0, float2 uv : TEXCOORD0, float3 fog : TEXCOORD1) : COLOR {
   float4 lit = tex2D(diffuse_tex, uv) * color;
   return float4(lerp(fog_color.xyz, lit.xyz, fog.x), lit.w);
@@ -110,7 +110,7 @@ struct FaceOnPixel {
   float4 normal : COLOR1;
 };
 
-// GLOBAL: LEGOBATMAN 0x00896838 g_unk00896838 ps_2_0 faceOn_px /Gpp
+// GLOBAL: LEGOBATMAN 0x00896368 g_unk00896368 ps_2_0 faceOn_px /Gpp
 FaceOnPixel faceOn_px(float4 color : COLOR0, float2 uv : TEXCOORD0, float3 fog : TEXCOORD1) {
   FaceOnPixel OUT;
   float4 lit = tex2D(diffuse_tex, uv) * color;
@@ -125,7 +125,7 @@ struct ScreenOut {
   float2 uv : TEXCOORD0;
 };
 
-// GLOBAL: LEGOBATMAN 0x008969a8 g_unk008969a8 vs_1_1 screen_vx /Gpp
+// GLOBAL: LEGOBATMAN 0x008964d8 g_unk008964d8 vs_1_1 screen_vx /Gpp
 ScreenOut screen_vx(float4 position : POSITION, float4 color : COLOR0, float2 uv : TEXCOORD0) {
   ScreenOut OUT;
   OUT.position = position;
@@ -134,12 +134,12 @@ ScreenOut screen_vx(float4 position : POSITION, float4 color : COLOR0, float2 uv
   return OUT;
 }
 
-// GLOBAL: LEGOBATMAN 0x00896a58 g_unk00896a58 ps_1_1 screen_px /Gpp /LD
+// GLOBAL: LEGOBATMAN 0x00896588 g_unk00896588 ps_1_1 screen_px /Gpp /LD
 float4 screen_px(float4 color : COLOR0, float2 uv : TEXCOORD0) : COLOR {
   return tex2D(diffuse_tex, uv) * color;
 }
 
-// GLOBAL: LEGOBATMAN 0x00896b08 g_unk00896b08 ps_1_1 white_px /Gpp /LD
+// GLOBAL: LEGOBATMAN 0x00896638 g_unk00896638 ps_1_1 white_px /Gpp /LD
 float4 white_px() : COLOR {
   return 1;
 }
@@ -151,7 +151,7 @@ struct AlphaMappedOut {
   float2 alphaUV : TEXCOORD1;
 };
 
-// GLOBAL: LEGOBATMAN 0x00897090 g_unk00897090 vs_1_1 alphaMapped_vx /Gpp
+// GLOBAL: LEGOBATMAN 0x00896bc0 g_unk00896bc0 vs_1_1 alphaMapped_vx /Gpp
 AlphaMappedOut alphaMapped_vx(float4 position : POSITION, float4 color : COLOR0, float2 uv : TEXCOORD0) {
   AlphaMappedOut OUT;
   OUT.position = position;
@@ -161,7 +161,7 @@ AlphaMappedOut alphaMapped_vx(float4 position : POSITION, float4 color : COLOR0,
   return OUT;
 }
 
-// GLOBAL: LEGOBATMAN 0x008971b8 g_unk008971b8 ps_1_1 alphaMapped_px /Gpp /LD
+// GLOBAL: LEGOBATMAN 0x00896ce8 g_unk00896ce8 ps_1_1 alphaMapped_px /Gpp /LD
 float4 alphaMapped_px(float4 color : COLOR0, float2 uv : TEXCOORD0, float2 alphaUV : TEXCOORD1) : COLOR {
   float4 lit = tex2D(diffuse_tex, uv) * color * 2;
   lit.w *= tex2D(alphaMap_tex, alphaUV).w;
@@ -170,7 +170,7 @@ float4 alphaMapped_px(float4 color : COLOR0, float2 uv : TEXCOORD0, float2 alpha
 
 // Shows the stencil: its top two bits in red and green, the next two in blue
 // and the low four in alpha.
-// GLOBAL: LEGOBATMAN 0x008972b0 g_unk008972b0 ps_3_0 showStencil_px
+// GLOBAL: LEGOBATMAN 0x00896de0 g_unk00896de0 ps_3_0 showStencil_px
 float4 showStencil_px(float2 uv : TEXCOORD0) : COLOR {
   half4 color;
   half stencil = tex2D(stencil_tex, uv).z;

@@ -1,10 +1,10 @@
 // gameapi/gamelib/terrain.c: the __FILE__ string in TerrainInitEx
-// (0x5632c0) names it. Starting point: ref/saga/src/legoapi/render/core/
+// (0x5632a0) names it. Starting point: ref/saga/src/legoapi/render/core/
 // terrain.cpp (TCS era; Batman's layouts differ in places). C: the Mac
 // symbols are unmangled and its statics are local 'b'/'t'.
 //
 // Part of gameapi/debrisall_unk.c: the sound groups, debris, terrain and parts
-// share statics and header copies (NuFdiv 0x557d40, NuSinApprox 0x557ef0), as
+// share statics and header copies (NuFdiv 0x557d20, NuSinApprox 0x557ed0), as
 // on the Mac, where PlatSkin*, Ter*, debris*, sfx* and edpp* are one object's.
 // Exe order inside the terrain part does not follow saga's file order; the
 // Mac's local order mostly does.
@@ -183,7 +183,7 @@ typedef struct TERRAIN_WALL_POINT {
   u8 material[4]; // 0x0c
 } TERRAIN_WALL_POINT;
 
-i32 g_unk_0095df4c = 2;
+i32 g_unk_0095cf4c = 2;
 static i32 PlatSkinResetTotal = -1;
 static i32 TerrPlatDis = -1;
 static f32 TerConTol = 0.1f;
@@ -437,7 +437,7 @@ i32 edppGetNewPage(void *arg) {
   if (page != -1) {
     edpp_page_used[page] = 1;
     EdppPageScenes[page] = arg;
-    g_unk_0095df4c = page;
+    g_unk_0095cf4c = page;
   }
   return page;
 }
@@ -469,11 +469,11 @@ i32 ReadTerrain(unsigned char *base_path, i32 first_group, i16 **buffer,
   f32 max_z;
 
   crashdata = NULL;
-  Unk_00557d10(buffer);
+  Unk_00557cf0(buffer);
   strcpy(path, (char *)base_path);
   strcat(path, ".ter");
   i = NuFileLoadBuffer(path, *buffer, 0x7fffffff);
-  Unk_00557d10(path, i);
+  Unk_00557cf0(path, i);
   if (i == 0) {
     return -1;
   }
@@ -483,7 +483,7 @@ i32 ReadTerrain(unsigned char *base_path, i32 first_group, i16 **buffer,
   group_count = 0;
   for (i = 0; i < chunk->chunk_count; ++i) {
     if (chunk[i].field_0x16 == 0x1ca) {
-      Unk_00557d10(path);
+      Unk_00557cf0(path);
     }
   }
   terrain->file_version = chunk->version;
@@ -620,7 +620,7 @@ typedef struct TERRAIN_GSCENE {
 
 void *NuMemAllocFn(int size, const char *file, int line);
 
-u16 g_unk009f78ec;
+u16 g_unk009f68ec;
 
 #define IS_SNAN(x) (*(u32 *)&(x) == 0xffc00000)
 
@@ -1046,11 +1046,11 @@ void *TerrainInitEx(i32 level_num, void *buf, void *buf_end, i32 options,
       continue;
     }
     if (platform_count < terrain->max_platforms) {
-      g_unk009f78ec = group->scene_index;
+      g_unk009f68ec = group->scene_index;
       if (scene != NULL && scene->object_map_present != NULL) {
-        g_unk009f78ec = scene->object_map[(u16)g_unk009f78ec];
+        g_unk009f68ec = scene->object_map[(u16)g_unk009f68ec];
       }
-      scene_object_index = (u16)g_unk009f78ec;
+      scene_object_index = (u16)g_unk009f68ec;
       group->scene_index = (u16)(platform_count);
       if (scene != NULL) {
         if (scene->display_scene != NULL) {
@@ -1094,7 +1094,7 @@ void *TerrainInitEx(i32 level_num, void *buf, void *buf_end, i32 options,
             ++platform_count;
           } else {
             group->chunk_type = -1;
-            Unk_00557d10(path);
+            Unk_00557cf0(path);
           }
         } else if (scene_object_index < scene->object_count) {
           terrain->group_indices[terrain->group_index_count] =
@@ -1123,15 +1123,15 @@ void *TerrainInitEx(i32 level_num, void *buf, void *buf_end, i32 options,
           ++platform_count;
         } else {
           group->chunk_type = -1;
-          Unk_00557d10(path);
+          Unk_00557cf0(path);
         }
       } else {
         group->chunk_type = -1;
-        Unk_00557d10(path);
+        Unk_00557cf0(path);
       }
     } else {
       group->chunk_type = -1;
-      Unk_00557d10(path);
+      Unk_00557cf0(path);
     }
   }
 
@@ -8485,7 +8485,7 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement,
   return (i16 *)(result);
 }
 
-void Unk_005762c0(void) {}
+void Unk_005762a0(void) {}
 
 i16 *NewScanHandel(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_type,
                    i16 *subset) {
@@ -9673,13 +9673,13 @@ i32 TerrainSkinCreateInfo(NUMTX *matrix, void *blend, void *sample_rows,
   return CurTerr->group_count - 1;
 }
 
-static void Unk_00579690(f32 *dst);
+static void Unk_00579670(f32 *dst);
 
 i32 TerrainSkinCreateInfoCurrent(NUMTX *matrix, void *blend, void *sample_rows,
                                  f32 scale, i32 source_scene_index, i16 mode) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
-    Unk_00579690(0);
+    Unk_00579670(0);
   }
   return TerrainSkinCreateInfo(matrix, blend, sample_rows, scale,
                                source_scene_index, mode, CurTerr);
@@ -9893,7 +9893,7 @@ typedef struct SOUND_REGISTRY {
 
 extern struct numtx_s vumtx_identity;
 
-static void Unk_00579690(f32 *dst) {
+static void Unk_00579670(f32 *dst) {
   NuMtxCopyInline(dst, ((f32 *)&vumtx_identity));
 }
 
@@ -9923,7 +9923,7 @@ void TerrainForEachSoundId(i32 *list, void (*cb)(i32)) {
     list++;
     if (id >= 0) {
       cb(id);
-      g = ((SOUNDINFO_00558c20 *)g_soundInfo)[id].group;
+      g = ((SOUNDINFO_00558c00 *)g_soundInfo)[id].group;
       if (g != -1) {
         n = NuSound3Groups[g].sample_count;
         for (i = 0; i < n; i++) {
@@ -9946,7 +9946,7 @@ void TerrainForSoundId(i32 id, void (*cb)(i32)) {
     return;
   }
   cb(id);
-  g = ((SOUNDINFO_00558c20 *)g_soundInfo)[id].group;
+  g = ((SOUNDINFO_00558c00 *)g_soundInfo)[id].group;
   if (g == -1) {
     return;
   }
@@ -9956,7 +9956,7 @@ void TerrainForSoundId(i32 id, void (*cb)(i32)) {
   }
 }
 
-i32 g_unk00a28cf8[2];
+i32 g_unk00a27cf8[2];
 
 i16 TerrImpact;
 NUVEC TerrImpactPos;

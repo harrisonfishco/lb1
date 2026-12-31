@@ -14,23 +14,23 @@
 #include "gameobject_unk.h"
 #include "gamepads_unk.h"
 #include "menu_unk.h"
-extern CHEATSYSTEM_s g_unk00abe2a0;
+extern CHEATSYSTEM_s g_unk00abd2a0;
 
-CHEATSYSTEM_s *CheatSystem = &g_unk00abe2a0;
+CHEATSYSTEM_s *CheatSystem = &g_unk00abd2a0;
 f32 CHEAT_POWERUPTIME = 20.0f;
-f32 g_unk00960afc = 0.05f;
-i32 g_unk00960b00 = -1; // the detonator cheat
-i32 g_unk00960b04 = -1;
-i32 g_unk00960b08 = -1;
-i32 g_unk00960b0c = -1;
-i32 g_unk00960b10 = -1;
+f32 g_unk0095fafc = 0.05f;
+i32 g_unk0095fb00 = -1; // the detonator cheat
+i32 g_unk0095fb04 = -1;
+i32 g_unk0095fb08 = -1;
+i32 g_unk0095fb0c = -1;
+i32 g_unk0095fb10 = -1;
 i32 ONEPLAYERPOWERUPS = 1;
-f32 g_unk00960b18 = 0.15f;
-f32 g_unk00960b1c = 0.6f;
-CHEATSYSTEM_s g_unk00abe2a0 = {0};
+f32 g_unk0095fb18 = 0.15f;
+f32 g_unk0095fb1c = 0.6f;
+CHEATSYSTEM_s g_unk00abd2a0 = {0};
 static f32 Cheat_PowerUpTime = 0.0f;
 i16 POWERUP_TEXTID = 0;
-u32 *g_unk00abe2c0 = 0;
+u32 *g_unk00abd2c0 = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 static f32 NuFabs(f32 f);
@@ -215,7 +215,7 @@ extern f32 FRAMETIME;
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void ConstantRumble(GameObject_s *object, f32 a, f32 b);
 
-void Cheats_UpdatePowerUp005ced30(void) {
+void Cheats_UpdatePowerUp005ced10(void) {
   if (ONEPLAYERPOWERUPS == 0 && Cheat_PowerUpTime > 0.0f) {
     Cheat_PowerUpTime -= FRAMETIME;
     if (Cheat_PowerUpTime <= 0.0f) {
@@ -233,7 +233,7 @@ void Cheats_Reset(void) {
 }
 
 void Cheats_Update(void) {
-  Cheats_UpdatePowerUp005ced30();
+  Cheats_UpdatePowerUp005ced10();
   Cheats_SetFlags();
 }
 
@@ -249,13 +249,13 @@ void Cheat_SetArea(i32 cheat, i32 area_id) {
 }
 
 void UnlockCheat(i32 cheat) {
-  if (g_unk00abe2c0 != 0)
-    g_unk00abe2c0[cheat / 32] |= 1 << (cheat & 31);
+  if (g_unk00abd2c0 != 0)
+    g_unk00abd2c0[cheat / 32] |= 1 << (cheat & 31);
 }
 
 i32 CheatUnlocked(i32 cheat) {
-  if (g_unk00abe2c0 != 0)
-    return g_unk00abe2c0[cheat / 32] & (1 << (cheat & 31));
+  if (g_unk00abd2c0 != 0)
+    return g_unk00abd2c0[cheat / 32] & (1 << (cheat & 31));
   return 0;
 }
 
@@ -276,10 +276,10 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 i32 GameAudio_GetSfxId(i32 sfx);
 void Players_UpdateHitPoints(void);
 void BackupMenu(void);
-extern CHEAT_s g_unk00936f10[71];
+extern CHEAT_s g_unk00935f10[71];
 extern i32 MenuSFX;
 
-void Unk_005ceeb0(CHEATMENU_s *menu) {
+void Unk_005cee90(CHEATMENU_s *menu) {
   if (menu->confirm != 0) {
     // The index of the selected cheat among those the menu lists.
     i32 i;
@@ -299,7 +299,7 @@ void Unk_005ceeb0(CHEATMENU_s *menu) {
         (BonusArea == 0 || !CHEATHASFLAG005CEEB0(i, 0x200000))) {
       CHEAT_s *cheat = CheatSystem->cheats[i].cheat;
       Cheat_SetOn(cheat, !Cheat_IsOn(cheat), 1);
-      if (g_unk00960b08 != -1 && cheat == &g_unk00936f10[g_unk00960b08])
+      if (g_unk0095fb08 != -1 && cheat == &g_unk00935f10[g_unk0095fb08])
         Players_UpdateHitPoints();
       GameAudio_PlaySfx(0x43, 0, 0, 0);
     } else {
@@ -335,11 +335,11 @@ i32 Cheat_GetRealRedBrickIndex(i32 slot, i32 flag) {
 void _DrawMenuEntryEx(MENU *menu, char *text, u8 alpha);
 extern f32 MENUDY;
 extern f32 dme_sy;
-extern i16 *g_unk00a9586c;
-extern i16 *g_unk00a95870;
-extern i16 *g_unk00a95874;
-extern i16 *g_unk00a95878;
-extern i16 *g_unk00a9587c;
+extern i16 *g_unk00a9486c;
+extern i16 *g_unk00a94870;
+extern i16 *g_unk00a94874;
+extern i16 *g_unk00a94878;
+extern i16 *g_unk00a9487c;
 extern i32 Paused;
 extern i32 BonusArea;
 struct AREASAVE_s;
@@ -365,11 +365,11 @@ void MenuDrawExtras(MENU *menu) {
     if (!CheatUnlocked(i) && CheatSystem->cheats[i].b0f != -1 &&
         !(Game_AreaSave[CheatSystem->cheats[i].b0f].flags7 & 1)) {
       alpha = 0.5f;
-      NuStrCpy(text, g_unk00a9586c ? TTab[*g_unk00a9586c] : "Power Brick");
+      NuStrCpy(text, g_unk00a9486c ? TTab[*g_unk00a9486c] : "Power Brick");
       NuSPrintf(number, " %i: ",
                 Cheat_GetRealRedBrickIndex(CheatSystem->cheats[i].b19, 0) + 1);
       NuStrCat(text, number);
-      NuStrCat(text, g_unk00a95870 ? TTab[*g_unk00a95870] : "Locked");
+      NuStrCat(text, g_unk00a94870 ? TTab[*g_unk00a94870] : "Locked");
     } else {
       if ((CheatUnlocked(i) ||
            (CheatSystem->cheats[i].cheat->flags & 0x1000000) != 0) &&
@@ -377,16 +377,16 @@ void MenuDrawExtras(MENU *menu) {
           !CHEATHASFLAG005CEEB0(i, 0x4000000)) {
         alpha = 1.0f;
         if (Cheat_IsOn(cheat))
-          NuStrCpy(number, g_unk00a95874 ? TTab[*g_unk00a95874] : "On");
+          NuStrCpy(number, g_unk00a94874 ? TTab[*g_unk00a94874] : "On");
         else
-          NuStrCpy(number, g_unk00a95878 ? TTab[*g_unk00a95878] : "Off");
+          NuStrCpy(number, g_unk00a94878 ? TTab[*g_unk00a94878] : "Off");
         if (BonusArea && CHEATHASFLAG005CEEB0(i, 0x200000))
           alpha = 0.5f;
       } else if (!CHEATHASFLAG005CEEB0(i, 0x2000000) &&
                  !CHEATHASFLAG005CEEB0(i, 0x4000000)) {
         alpha = 0.5f;
         NuStrCpy(number,
-                 g_unk00a9587c ? TTab[*g_unk00a9587c] : "Available To Buy");
+                 g_unk00a9487c ? TTab[*g_unk00a9487c] : "Available To Buy");
       }
       if (!CHEATHASFLAG005CEEB0(i, 0x2000000) &&
           !CHEATHASFLAG005CEEB0(i, 0x4000000))
@@ -405,12 +405,12 @@ void MenuDrawExtras(MENU *menu) {
       dme_rgb = 1;
     }
     f32 magnitude = NuFabs(menu->draw_y);
-    if (magnitude > g_unk00960b18) {
-      if (magnitude > g_unk00960b1c)
+    if (magnitude > g_unk0095fb18) {
+      if (magnitude > g_unk0095fb1c)
         alpha = 0.0f;
       else
         alpha *= 1.0f -
-                 (magnitude - g_unk00960b18) / (g_unk00960b1c - g_unk00960b18);
+                 (magnitude - g_unk0095fb18) / (g_unk0095fb1c - g_unk0095fb18);
     }
     if (Paused) {
       dme_align = PauseMenus_Align;

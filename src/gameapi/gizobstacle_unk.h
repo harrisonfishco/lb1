@@ -1,5 +1,5 @@
 #pragma once
-// An obstacle gizmo (gameapi/unk_005b6c50.cpp).
+// An obstacle gizmo (gameapi/unk_005b6c30.cpp).
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuvec.h"

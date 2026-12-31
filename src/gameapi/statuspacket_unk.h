@@ -113,4 +113,4 @@ struct STATUSPACKET_s {
   i16 messages[16];           // 0x140
 };
 
-extern STATUSPACKET_s g_unk00ad18a8;
+extern STATUSPACKET_s g_unk00ad08a8;

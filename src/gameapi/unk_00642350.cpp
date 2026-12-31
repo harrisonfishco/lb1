@@ -1,0 +1,146 @@
+// gameapi/unk_00642350.cpp: TU of unknown name, found by its header-static
+// copies (the functions after them are not matched yet).
+
+#include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_type_unk.h"
+#include "../batman/worldinfo_unk.h"
+#include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig_unk.h"
+#include "emptystring_unk.h"
+#include "gameapi_types.h"
+#include "gamecamera_unk.h"
+#include "supercarry_unk.h"
+#include <stdio.h>
+
+struct nupad_s;
+extern i32 g_unk009655e4;
+extern i32 g_unk009655e8;
+extern i32 DEBPAGE_AREA;
+
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+extern f32 FRAMETIME;
+extern f32 FRAMETIME;
+
+i32 NuFileExists(char *name);
+
+struct nugscn_s;
+i32 edppLoadPage(char *path, i8 a, nugscn_s *scene);
+APIDEBRISSYS_s *InitGameDebris(variptr_u *cursor, variptr_u end, i32 count,
+                               i32 flags, char **names, i32 page);
+
+void Particles_Load(WORLDINFO_s *world, char **debris_name, i32 count,
+                    i32 flags) {
+  char path[0x100];
+
+  world->page_pp = -1;
+  sprintf(path, "%s.ptl", world->config_file);
+  if (NuFileExists(path) != 0) {
+    world->page_pp = edppLoadPage(path, 1, (nugscn_s *)world->current_gscn);
+  }
+
+  world->debris_sys =
+      ((APIDEBRISSYS_s * (*)(variptr_u *, variptr_u *, i32, i32, char **, i32))
+           InitGameDebris)(&world->buffer_ptr, &world->buffer_end, count, flags,
+                           debris_name, world->page_pp);
+}
+
+extern "C" void PlatOnOff(i32 index, i32 enabled);
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32 flags);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+void PlayGruntSfx(GameObject_s *object);
+
+void edppClearPage(i8);
+
+void edppStopPage(i8);
+
+// from saga-pc legoapi/particles.cpp
+void Particles_LoadAreaPage(char *path) {
+  DEBPAGE_AREA = -1;
+  if (NuFileExists(path) != 0) {
+    DEBPAGE_AREA = edppLoadPage(path, 1, 0);
+  }
+}
+
+// from saga-pc legoapi/particles.cpp
+void Particles_DumpAreaPage() {
+  if (DEBPAGE_AREA != -1) {
+    edppStopPage((i8)(DEBPAGE_AREA));
+    edppClearPage((i8)(DEBPAGE_AREA));
+    DEBPAGE_AREA = -1;
+  }
+}
+
+extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page);
+extern void DebrisStatusAlwaysOn(i32 *handle);
+extern void DebrisStatusAlwaysOff(i32 *handle);
+struct WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+
+void FUN_005818b0(i32 v);
+void SetUnk00a27cd0(i32 v);
+extern "C" void edanimStartPage(i32 page);
+
+void FUN_00642490(WORLDINFO_s *w) {
+  if (DEBPAGE_AREA != -1) {
+    FUN_005818b0(DEBPAGE_AREA);
+  }
+  if (w->page_pp != -1) {
+    FUN_005818b0(*(u8 *)&w->page_pp);
+  }
+  SetUnk00a27cd0(1);
+  if (w->page_anim >= 0) {
+    edanimStartPage(w->page_anim);
+  }
+}
+
+extern "C" void edanimStopPage(i32 page);
+void edppStopPage(i8 page);
+void DebFreeAllCreatedEffects(void);
+
+void FUN_006424e0(WORLDINFO_s *w) {
+  if (w->page_anim != -1) {
+    edanimStopPage(w->page_anim);
+  }
+  if (w->page_pp != -1) {
+    edppStopPage(*(u8 *)&w->page_pp);
+  }
+  if (g_unk009655e8 != -1) {
+    edppStopPage(g_unk009655e8);
+  }
+  if (g_unk009655e4 != -1) {
+    edppStopPage(g_unk009655e4);
+  }
+  if (DEBPAGE_AREA != -1) {
+    edppStopPage(DEBPAGE_AREA);
+  }
+  DebFreeAllCreatedEffects();
+}
+
+void Particles_SetDebrisAlwaysOn(char *name, i32 on) {
+  i32 handle = LookupDebrisEffectPageOnly(
+      name, *(u8 *)&WorldInfo_CurrentlyActive()->page_pp);
+  if (handle != -1) {
+    if (on != 0)
+      DebrisStatusAlwaysOn(&handle);
+    else
+      DebrisStatusAlwaysOff(&handle);
+  }
+}
+
+void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
+                                       f32 time, i16 z_rotation, i16 y_rotation,
+                                       NUMTX *particle_orientation);
+
+void FUN_006425b0(WORLDINFO_s *o, i32 i) {
+  if (o->current_level->flags & 0x4000) {
+    f32 t[3];
+    ((u32 *)t)[0] = *(u32 *)&GameCam->position.x;
+    ((u32 *)t)[1] = *(u32 *)&GameCam->position.y;
+    ((u32 *)t)[2] = *(u32 *)&GameCam->position.z;
+    t[0] = GameCam->dir.x * 2.0 + t[0];
+    t[1] = GameCam->dir.y * 2.0 + t[1];
+    t[2] = GameCam->dir.z * 2.0 + t[2];
+    AddVariableShotDebrisEffectTimed1(o->debris_sys->entries[i].effect,
+                                      (nuvec_s *)t, 0x3c, FRAMETIME, 0, 0, 0);
+  }
+}

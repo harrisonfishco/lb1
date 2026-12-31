@@ -5,7 +5,7 @@
 #include "../../nu2api/numath/nuinline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
 // The rest of this TU is saga's gameapi/edtools/edfile.cpp, in source order
-// from 0x0059cb90; the four small functions before it touch the global right
+// from 0x0059cb70; the four small functions before it touch the global right
 // after edfile_buffer, so they are this file's too.
 
 #include "../../nu2api/numath/nuvec.h"
@@ -17,7 +17,7 @@ i32 edfile_handle = -1;
 i32 edfile_buffer_pointer = 0;
 i32 edfile_lock[2] = {0};
 char edfile_buffer[0x1000] = {0};
-i32 g_unk00a95798 = 0;
+i32 g_unk00a94798 = 0;
 static i32 edfile_media = 0;
 static void *edfile_pakfile = 0;
 i32 edfile_write_flag = 0;
@@ -35,13 +35,13 @@ i32 NuFilePakGetItem(void *pak, char *name);
 i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr,
                          i32 *size);
 
-i32 Unk0059cb50(void) { return 0; }
+i32 Unk0059cb30(void) { return 0; }
 
-void Unk0059cb60(void) {}
+void Unk0059cb40(void) {}
 
-void SetUnk00a95798(i32 value) { g_unk00a95798 = value; }
+void SetUnk00a94798(i32 value) { g_unk00a94798 = value; }
 
-i32 edmainQueryLocVec(void) { return g_unk00a95798; }
+i32 edmainQueryLocVec(void) { return g_unk00a94798; }
 
 extern "C" void EdFileSwapEndianess16(void *data) {
   char *bytes;
@@ -386,4 +386,4 @@ extern "C" i32 EdFileBackup(char *source, char *destination) {
   return 0;
 }
 
-void Unk_0059d670(void) {}
+void Unk_0059d650(void) {}

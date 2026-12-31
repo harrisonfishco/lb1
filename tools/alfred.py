@@ -85,8 +85,7 @@ CONFLICT = ("I regret to report that this no longer merges cleanly with `main`. 
 JOBS = {
     "changes": "what the PR touches",
     "format": "`make fmt-check`",
-    "steam": "`make check VERSION=steam`",
-    "gog": "`make check VERSION=gog`",
+    "match": "`make check`",
     "completeness": "every game function matched, and the site builds",
 }
 STEPS = ("format", "no cache of its own", "shared tools", "fetch the compiler", "matches", "progress", "site")
@@ -111,8 +110,6 @@ RED_KIND = {
     "VTABLE": ("A `VTABLE` line names a slot holding another function than the original's. Look to the order of the "
                "class's virtual functions, and to which of them it overrides."),
 }
-RED_ONE = ("A line marked `[{build}]` comes from the {name} build alone; "
-           "`make check VERSION={build}` shows it at home.")
 RED_FORMAT = ("The formatting is not as the house keeps it{files}. `make fmt` inside `nix develop` puts it "
               "right; commit what it changes.")
 RED_LEFT = ("Every game function is matched on `main` and has to stay so. Pray put back the rows "
@@ -140,8 +137,7 @@ EXE_BAD = "I regret that main is at odds with the original: {verdict}"
 AUDIT_TITLE = "The nightly audit finds main at odds with the original"
 AUDIT_BODY = ("I regret to report that `main` at {sha} does not stand up against the original executable. "
               "CI cannot see this: it compares against the manifest, and the manifest is evidently behind "
-              "or mistaken.\n\n```\n{log}\n```\n\nI ran `tools/match.py` (for GOG's build too where `orig/` "
-              "has its exe) and `make check`; the commit carries the status `exe`. I shall close "
+              "or mistaken.\n\n```\n{log}\n```\n\nI ran `tools/match.py` and `make check`; the commit carries the status `exe`. I shall close "
               "this myself on the first night all is in order again.")
 AUDIT_AGAIN = "Still amiss as of {sha}, I am afraid.\n\n```\n{log}\n```"
 AUDIT_FIXED = "All is in order again as of {sha}: {verdict}. I have taken the liberty of closing this."
@@ -260,7 +256,7 @@ def judged(pr, run, against):
     if not jobs.keys() & JOBS.keys():  # it ran before check.yml had these jobs
         return None
     bad = run["conclusion"] != "success"
-    rows, notes, unread, lines = ["| job | looks at | result |", "|---|---|---|"], [], [], {}
+    rows, notes, unread, lines = ["| job | looks at | result |", "|---|---|---|"], [], [], []
     for name, what in JOBS.items():
         job = jobs.get(name) or {"conclusion": "skipped"}
         ended = job["conclusion"]
@@ -278,8 +274,7 @@ def judged(pr, run, against):
             files = sorted(set(re.findall(r"^\S+ (src/[\w./-]+):\d+:\d+: error: code should be clang-formatted", log, re.M)))
             notes.append(RED_FORMAT.format(files=" in " + ", ".join(f"`{f}`" for f in files[:10]) if files else ""))
         elif step == "matches" and (new := re.findall(r"^\S+ ((?:DIFF|LINT|DUP|LAYOUT|GAP|VTABLE) +.*)$", log, re.M)):
-            for line in new:
-                lines.setdefault(line, set()).add(name)
+            lines += [line for line in new if line not in lines]
         elif step == "progress" and (left := re.search(
                 r"^\S+ (progress: \d+ game functions are not matched: 0x[0-9a-f]+(?:, 0x[0-9a-f]+)*(?: \.\.\.)?)$", log, re.M)):
             notes.append(RED_LINES.format(lines=left[1]) + "\n\n" + RED_LEFT)
@@ -287,13 +282,9 @@ def judged(pr, run, against):
             unread.append(f"`{name}`")
     said = [(RED if bad else GREEN).format(sha=sha[:7]), "\n".join(rows)]
     if lines:
-        # Steam's job and GOG's mostly say the same: once then, else whose it is
-        marked = [("" if len(by) == 2 else f"[{min(by)}] ") + line for line, by in lines.items()]
         # neither the end of the fence nor one of his own markers (CREDITED)
-        quoted = "\n".join(l[:300].replace("```", "'''").replace("<!--", "< !--") for l in marked[:30])
-        said.append(RED_LINES.format(lines=quoted) + (RED_MORE.format(n=len(marked) - 30) if marked[30:] else ""))
-        said += [RED_ONE.format(build=build, name=name) for build, name in (("steam", "Steam"), ("gog", "GOG"))
-                 if {build} in lines.values()]
+        quoted = "\n".join(l[:300].replace("```", "'''").replace("<!--", "< !--") for l in lines[:30])
+        said.append(RED_LINES.format(lines=quoted) + (RED_MORE.format(n=len(lines) - 30) if lines[30:] else ""))
         said += [RED_KIND[k] for k in RED_KIND if any(l.startswith(k) for l in lines)]
     said += notes
     if unread:
@@ -613,8 +604,6 @@ def sh(*cmd, check=True):
 # each check of the audit, and the line it prints once it has judged src/
 JUDGES = ((["tools/match.py"], r"\d+/\d+ bytes matched, \d+ function\(s\) differ"),
           (["make", "-s", "check"], r"\d+ functions match the manifest, \d+ differ"))
-# EXE= so that the build's own exe is read, whatever $EXE says
-GOG_JUDGE = (["make", "-s", "match", "VERSION=gog", "EXE="], r"GOG: \d+/\d+ bytes matched, \d+ function\(s\) differ")
 
 
 def audit():
@@ -628,10 +617,8 @@ def audit():
     if any(s["context"] == "exe" for s in api(f"commits/{sha}/statuses?per_page=100")):
         print(f"alfred: {sha[:7]} is already audited")
         return
-    gog = (ROOT / "orig/LEGOBatmanGOG.exe").exists()
-    log = [] if gog else ["GOG's build: not judged, there is no orig/LEGOBatmanGOG.exe"]
-    verdict, failed = "", ""
-    for cmd, judged in JUDGES + ((GOG_JUDGE,) if gog else ()):
+    log, verdict, failed = [], "", ""
+    for cmd, judged in JUDGES:
         r = sh(*cmd, check=False)
         lines = (r.stdout + r.stderr).strip().splitlines() or ["(no output)"]
         last = next((l for l in lines if re.match(judged, l)), None)

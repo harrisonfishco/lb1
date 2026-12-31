@@ -5,11 +5,11 @@
 
 #include "../nu2api/nucore/common.h"
 
-struct Unk6befa0 {
+struct Unk6bef70 {
   i32 f0, f4, f8, fc, f10, f14, f18, f1c, f20, f24;
   void Fill();
   void Apply();
   bool Differs();
 };
 
-extern Unk6befa0 g_unk00ad7294;
+extern Unk6bef70 g_unk00ad6294;

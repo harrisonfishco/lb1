@@ -10,7 +10,7 @@
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/rippleeffect_unk.h"
-#include "../gameapi/unk_0060f560.h"
+#include "../gameapi/unk_0060f530.h"
 #include "../gameapi/zipup_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -37,7 +37,7 @@ void NuLightSpeedBlurOldCameraPos(struct numtx_s *camera);
 #include <stddef.h>
 
 extern i16 id_PENGUIN_BOMB;
-extern i32 g_unk009ca904;
+extern i32 g_unk009c9904;
 struct LEVELDATA_s;
 extern i16 id_GLIDEPACK;
 extern i16 id_BATMAN;
@@ -47,20 +47,20 @@ extern i16 id_PENGUIN;
 extern i16 id_UMBRELLA;
 extern i16 id_CATWOMAN2;
 extern LEVELDATA_s *BatcaveLevels[6];
-extern AREADATA_s *AREA_9ca8f8;
-extern AREADATA_s *AREA_9ca8fc;
-extern struct AREADATA_s *AREA_9ca900;
-extern AREADATA_s *AREA_9ca908;
-extern i16 g_unk009cd9ac;
-extern i16 g_unk009cd9b0;
-extern i16 g_unk009cd9b4;
-extern i16 g_unk009cd9b8;
-extern i16 g_unk009cd9bc;
-extern i16 g_unk009cd9c0;
-extern i16 g_unk009cd9c4;
-extern i16 g_unk009cd9c8;
-extern i16 g_unk009cd9cc;
-extern i16 g_unk009cd9d0;
+extern AREADATA_s *AREA_9c98f8;
+extern AREADATA_s *AREA_9c98fc;
+extern struct AREADATA_s *AREA_9c9900;
+extern AREADATA_s *AREA_9c9908;
+extern i16 g_unk009cc9ac;
+extern i16 g_unk009cc9b0;
+extern i16 g_unk009cc9b4;
+extern i16 g_unk009cc9b8;
+extern i16 g_unk009cc9bc;
+extern i16 g_unk009cc9c0;
+extern i16 g_unk009cc9c4;
+extern i16 g_unk009cc9c8;
+extern i16 g_unk009cc9cc;
+extern i16 g_unk009cc9d0;
 struct RIPPLE_SET;
 extern i16 id_BAT;
 extern i16 id_JOKER_GOON_GUN;
@@ -69,90 +69,90 @@ extern i16 id_WEIRDO2;
 extern i16 id_PENGUIN_GOON_GUN;
 extern i16 id_RIDDLER_GOON_GUN;
 extern i16 id_ALFRED;
-extern i16 g_unk009cd9d8;
-extern i16 g_unk009cd9dc;
-extern i16 g_unk009cd9e0;
-extern i16 g_unk009cd9e4;
-extern i16 g_unk009cd9e8;
-extern i16 g_unk009cd9ec;
-extern i16 g_unk009cd9f0;
-extern i16 g_unk009cd9f4;
-extern i16 g_unk009cd9f8;
-extern i16 g_unk009cd9fc;
-extern i16 g_unk009cda00;
-extern i16 g_unk009cda04;
-extern i16 g_unk009cda08;
-extern i16 g_unk009cda0c;
-extern i16 g_unk009cda10;
-extern i16 g_unk009cda14;
-extern i16 g_unk009cda18;
-extern i16 g_unk009cda1c;
-extern i16 g_unk009cda20;
-extern i16 g_unk009cda24;
-extern i16 g_unk009cda28;
-extern i16 g_unk009cda2c;
-extern i16 g_unk009cda30;
-extern i16 g_unk009cda34;
-extern i16 g_unk009cda38;
-extern i16 g_unk009cda3c;
-extern i16 g_unk009cda40;
-extern i16 g_unk009cda44;
-extern i16 g_unk009cda48;
-extern i16 g_unk009cda4c;
-extern i16 g_unk009cda50;
-extern i16 g_unk009cda54;
-extern i16 g_unk009cda58;
-extern i16 g_unk009cdab4;
-extern i16 g_unk009cdab8;
-extern i16 g_unk009cdabc;
-extern i16 g_unk009cdac8;
-extern i16 g_unk009cdacc;
-extern i16 g_unk009cdad0;
-extern i16 g_unk009cdad4;
-extern i16 g_unk009cdad8;
-extern i16 g_unk009cdadc;
-extern i16 g_unk009cdae0;
-extern i16 g_unk009cdae4;
-extern i16 g_unk009cdae8;
-extern i16 g_unk009cdaec;
-extern i16 g_unk009cdaf0;
-extern i16 g_unk009cdaf4;
-extern i16 g_unk009cdaf8;
-extern i16 g_unk009cdafc;
-extern i16 g_unk009cdb00;
-extern i16 g_unk009cdb04;
-extern i16 g_unk009cdb08;
-extern i16 g_unk009cdb0c;
-extern i16 g_unk009cdb10;
-extern i16 g_unk009cdb14;
-extern i16 g_unk009cdb18;
-extern i16 g_unk009cdb1c;
-extern i16 g_unk009cdb20;
-extern i16 g_unk009cdb24;
-extern i16 g_unk009cdb28;
-extern i16 g_unk009cdb2c;
-extern i16 g_unk009cdb30;
-extern i16 g_unk009cdb34;
-extern i16 g_unk009cdb38;
-extern i16 g_unk009cdb3c;
-extern i16 g_unk009cdb40;
-extern i16 g_unk009cdb44;
-extern i16 g_unk009cdb48;
-extern i16 g_unk009cdb4c;
-extern i16 g_unk009cdb50;
-extern Unk5a64b0Entry g_unk009373d0[3];
+extern i16 g_unk009cc9d8;
+extern i16 g_unk009cc9dc;
+extern i16 g_unk009cc9e0;
+extern i16 g_unk009cc9e4;
+extern i16 g_unk009cc9e8;
+extern i16 g_unk009cc9ec;
+extern i16 g_unk009cc9f0;
+extern i16 g_unk009cc9f4;
+extern i16 g_unk009cc9f8;
+extern i16 g_unk009cc9fc;
+extern i16 g_unk009cca00;
+extern i16 g_unk009cca04;
+extern i16 g_unk009cca08;
+extern i16 g_unk009cca0c;
+extern i16 g_unk009cca10;
+extern i16 g_unk009cca14;
+extern i16 g_unk009cca18;
+extern i16 g_unk009cca1c;
+extern i16 g_unk009cca20;
+extern i16 g_unk009cca24;
+extern i16 g_unk009cca28;
+extern i16 g_unk009cca2c;
+extern i16 g_unk009cca30;
+extern i16 g_unk009cca34;
+extern i16 g_unk009cca38;
+extern i16 g_unk009cca3c;
+extern i16 g_unk009cca40;
+extern i16 g_unk009cca44;
+extern i16 g_unk009cca48;
+extern i16 g_unk009cca4c;
+extern i16 g_unk009cca50;
+extern i16 g_unk009cca54;
+extern i16 g_unk009cca58;
+extern i16 g_unk009ccab4;
+extern i16 g_unk009ccab8;
+extern i16 g_unk009ccabc;
+extern i16 g_unk009ccac8;
+extern i16 g_unk009ccacc;
+extern i16 g_unk009ccad0;
+extern i16 g_unk009ccad4;
+extern i16 g_unk009ccad8;
+extern i16 g_unk009ccadc;
+extern i16 g_unk009ccae0;
+extern i16 g_unk009ccae4;
+extern i16 g_unk009ccae8;
+extern i16 g_unk009ccaec;
+extern i16 g_unk009ccaf0;
+extern i16 g_unk009ccaf4;
+extern i16 g_unk009ccaf8;
+extern i16 g_unk009ccafc;
+extern i16 g_unk009ccb00;
+extern i16 g_unk009ccb04;
+extern i16 g_unk009ccb08;
+extern i16 g_unk009ccb0c;
+extern i16 g_unk009ccb10;
+extern i16 g_unk009ccb14;
+extern i16 g_unk009ccb18;
+extern i16 g_unk009ccb1c;
+extern i16 g_unk009ccb20;
+extern i16 g_unk009ccb24;
+extern i16 g_unk009ccb28;
+extern i16 g_unk009ccb2c;
+extern i16 g_unk009ccb30;
+extern i16 g_unk009ccb34;
+extern i16 g_unk009ccb38;
+extern i16 g_unk009ccb3c;
+extern i16 g_unk009ccb40;
+extern i16 g_unk009ccb44;
+extern i16 g_unk009ccb48;
+extern i16 g_unk009ccb4c;
+extern i16 g_unk009ccb50;
+extern Unk5a6490Entry g_unk009363d0[3];
 
-extern char *g_unk00936e6c[5];
-extern EXTRAMODEL g_unk00936eb0[7];
-extern CHEAT_s g_unk00936f10[71];
-extern Unk5a64b0Block g_unk009373cc;
-extern ZIPUPSTATE g_unk009375cc;
-extern u16 g_unk00937604[2];
-extern SUIT_s g_unk00937608[10];
-extern Unk004e59a0Ent g_unk00937928[55];
-extern i16 *g_unk00937bbc[8];
-extern Unk60f560Entry g_unk00937d84[5];
-extern RIPPLE_SET *g_unk009c5b24;
+extern char *g_unk00935e6c[5];
+extern EXTRAMODEL g_unk00935eb0[7];
+extern CHEAT_s g_unk00935f10[71];
+extern Unk5a6490Block g_unk009363cc;
+extern ZIPUPSTATE g_unk009365cc;
+extern u16 g_unk00936604[2];
+extern SUIT_s g_unk00936608[10];
+extern Unk004e59a0Ent g_unk00936928[55];
+extern i16 *g_unk00936bbc[8];
+extern Unk60f530Entry g_unk00936d84[5];
+extern RIPPLE_SET *g_unk009c4b24;
 
 void ReCalculateCompletionPoints(void);
 
@@ -174,7 +174,7 @@ extern u16 temp_yrot;
 void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
 
 extern WORLDINFO_s *WORLD;
-extern i32 g_unk009665f0;
+extern i32 g_unk009655f0;
 i32 AddGameDebrisXYZ(APIDEBRISSYS_s *system, i32 type, f32 x, f32 y, f32 z);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 struct nupad_s;
@@ -187,7 +187,7 @@ extern f32 g_f50;
 i32 DebrisPreCheckCollisions(void *position, f32 radius);
 i32 DebrisCollisionCheck3(nuvec_s *position, f32 radius, f32 y_scale);
 i32 DebrisTorusCollisionCheck3(nuvec_s *position, f32 radius, f32 y_scale);
-i32 CannotKill(struct Obj005dfb50 *obj);
+i32 CannotKill(struct Obj005dfb30 *obj);
 extern "C" i32 Player_HasInvincibility(void *object);
 i32 ObjHitObj(GameObject_s *a, GameObject_s *target, i32 damage, i32 b, i32 c,
               i32 context);
@@ -207,7 +207,7 @@ void FUN_004396c0(void) {
     GameObject_s *p = *pp;
     if (p && (p->flags1fc & 0x1000) && p->b257 == 0 && p->flicker_time <= z &&
         !(p->f1534 > z) && !(p->flags1410 & 0x4000000) &&
-        CannotKill((struct Obj005dfb50 *)p) == 0 &&
+        CannotKill((struct Obj005dfb30 *)p) == 0 &&
         Player_HasInvincibility(p) == 0 &&
         !(p->p54->game_character->flags13c & 0x4008000)) {
       if (DebrisCollisionCheck3(&p->collision_position, p->collision_radius,
@@ -310,7 +310,7 @@ void FUN_00439850(GameObject_s *obj) {
 void FUN_00439bf0(GameObject_s *obj, nuvec_s *pos, i32 flag) {
   f32 diff = obj->water_height - obj->f21c;
   i32 c = diff >= 0.0f && diff < obj->height * 0.6666666865348816;
-  i32 type = g_unk009665f0;
+  i32 type = g_unk009655f0;
   i32 s2 = flag == 0 ? (c ? 0x63 : 0x61) : (c ? 0x64 : 0x62);
   AddGameDebrisXYZ(WORLD->debris_sys, type, pos->x, obj->water_height, pos->z);
   GameAudio_PlaySfx(s2, &obj->collision_position, 0, 0);
@@ -321,7 +321,7 @@ void FUN_00439bf0(GameObject_s *obj, nuvec_s *pos, i32 flag) {
 struct GameObject_s;
 struct EXPLOSION;
 i32 Cheat_IsOn(CHEAT_s *cheat);
-void FUN_005cfc30(struct Unk5cfc30Obj *obj, nuvec_s *start, nuvec_s *end);
+void FUN_005cfc10(struct Unk5cfc10Obj *obj, nuvec_s *start, nuvec_s *end);
 EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
                         GameObject_s *object, i32 effect, i32 flags, i32 b);
 
@@ -331,10 +331,10 @@ void FUN_00439d10(GameObject_s *obj) {
   f32 strength;
   i32 flags;
   i32 b;
-  FUN_005cfc30((struct Unk5cfc30Obj *)obj, (nuvec_s *)pos, NULL);
+  FUN_005cfc10((struct Unk5cfc10Obj *)obj, (nuvec_s *)pos, NULL);
   flags = 0x17;
   if (((char)obj->b1fc & 0x80) &&
-      Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERJEDISLAM])) {
+      Cheat_IsOn(&g_unk00935f10[CHEAT_SUPERJEDISLAM])) {
     radius = 1.0f;
     flags = 0x37;
     b = flags - 0x35;
@@ -368,7 +368,7 @@ struct MtlView439e00 {
 numtl_s *NuMtlCreateEx3D(i32 count, u32 plane);
 void NuMtlUpdate(numtl_s *mtl);
 void NuMtlDestroy(struct MtlFlags *material);
-int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
+int NuTexRead(char *path, struct Unk6e6030Tex **cursor, void *buf_end);
 
 void InitRippleMtl(char *name, MtlView439e00 **out, variptr_u *buf,
                    void **tex) {
@@ -385,7 +385,7 @@ void InitRippleMtl(char *name, MtlView439e00 **out, variptr_u *buf,
     (*out)->f40 = ((*out)->f40 & 0xfffeffff) | 0x20000;
     NuStrCat(path, name);
     *cursor = (*cursor + 0xf) & 0xfffffff0;
-    (*out)->s74 = (u16)NuTexRead(path, (struct Unk6e6060Tex **)cursor, *tex);
+    (*out)->s74 = (u16)NuTexRead(path, (struct Unk6e6030Tex **)cursor, *tex);
     if ((*out)->s74 == 0) {
       NuMtlDestroy((struct MtlFlags *)(*out));
       *out = NULL;
@@ -405,7 +405,7 @@ void BuildRippleMtx(numtx_s *matrix, nuvec_s *normal, nuvec_s *position, u16,
   NuMtxTranslate(matrix, position);
 }
 
-extern i32 g_unk00aca588;
+extern i32 g_unk00ac9588;
 extern "C" f32 NuFsqrt(f32 f);
 void PlaySfx(char *name, struct nuvec_s *position);
 void VecRotateAxis(nuvec_s *vector, u16 angle, nuvec_s *axis);
@@ -456,7 +456,7 @@ void AddSurfaceRipples(GameObject_s *obj) {
         velocity = seed;
         VecRotateAxis(&velocity, angle, &normal);
         AddRipple(
-            g_unk009c5b24, &matrix,
+            g_unk009c4b24, &matrix,
             WORLD->ripple_effects[WORLD->sabre_ripple_effect].initial_size,
             WORLD->ripple_effects[WORLD->sabre_ripple_effect].end_size,
             WORLD->ripple_effects[WORLD->sabre_ripple_effect].lifetime, 0.0f,
@@ -504,7 +504,7 @@ void AddSurfaceRipples(GameObject_s *obj) {
       f32 offset = object->radius * 0.75 * speed;
       matrix.m30 += NuSinApprox(object->movement_angle) * offset;
       matrix.m32 += NuCosApprox(object->movement_angle) * offset;
-      if (g_unk00aca588 != 0) {
+      if (g_unk00ac9588 != 0) {
         size = (1.0 - qrand() * (f64)(1.0f / 65535.0f) * 0.5) * object->radius;
         growth =
             (qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 1.5) * object->radius;
@@ -520,7 +520,7 @@ void AddSurfaceRipples(GameObject_s *obj) {
         }
       }
       AddRipple(
-          g_unk009c5b24, &matrix, size, growth,
+          g_unk009c4b24, &matrix, size, growth,
           WORLD->ripple_effects[WORLD->water_ripple_effect].lifetime, 0.0f,
           WORLD->ripple_effects[WORLD->water_ripple_effect].start_color,
           WORLD->ripple_effects[WORLD->water_ripple_effect].end_color, 7,
@@ -531,4 +531,4 @@ void AddSurfaceRipples(GameObject_s *obj) {
 }
 
 static void Unk_0043a810(void) {}
-extern u16 *g_unk00966a78;
+extern u16 *g_unk00965a78;

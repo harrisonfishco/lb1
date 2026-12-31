@@ -1,5 +1,5 @@
 // The engine's PC files of nu3d, compiled as one unit as in the original
-// (0x6e40d0..0x6fcc50). File name from saga-pc. The files are in address order.
+// (0x6e40a0..0x6fcc20). File name from saga-pc. The files are in address order.
 
 #include "../nucore/nustub.h"
 
@@ -7,22 +7,22 @@
 // it arguments. 40e0 keeps its calls through the store to its own local.
 struct NuTexAnmProg;
 extern NuTexAnmProg *g_texAnmProg;
-void Unk_006e40d0(...) {}
+void Unk_006e40a0(...) {}
 
-void Unk_006e40e0(...) {
+void Unk_006e40b0(...) {
   int length;
   int *out = &length;
   *out = 0;
 }
 
-void Unk_006e40f0(void) {}
+void Unk_006e40c0(void) {}
 
 // clang-format off: the order is the original's.
 #include "pc/nutex_pc.cpp"
-#include "unk_006e8ec0.cpp"
+#include "unk_006e8e90.cpp"
 #include "pc/NuMovieGrab_PC.cpp"
 #include "nurndrstat_android_unk.cpp"
-#include "unk_006ef210.cpp"
+#include "unk_006ef1e0.cpp"
 // clang-format on
 
 void PCVecMtxTransformClipBlocks(NUVEC4BLOCK *destination, NUVEC4BLOCK *source,
@@ -154,7 +154,7 @@ void PCVecMtxTransformClipBlocks(NUVEC4BLOCK *destination, NUVEC4BLOCK *source,
 }
 
 // clang-format off: the order is the original's.
-#include "unk_006f3b70.cpp"
-#include "unk_006fa8f0.cpp"
-#include "unk_006fcad0.cpp"
+#include "unk_006f3b40.cpp"
+#include "unk_006fa8c0.cpp"
+#include "unk_006fcaa0.cpp"
 // clang-format on

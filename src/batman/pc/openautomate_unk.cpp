@@ -183,7 +183,7 @@ static void Cleanup() {
 // Replaces every find in str with repl, into a new malloc'd string. The
 // search restarts repl's length past each hit, and strcpy_s gets the whole
 // buffer size: both as shipped.
-static char *ReplaceAllUnk00533710(const char *find, const char *repl,
+static char *ReplaceAllUnk005336f0(const char *find, const char *repl,
                                    const char *str) {
   size_t str_len = strlen(str);
   size_t find_len = strlen(find);
@@ -208,7 +208,7 @@ static char *ReplaceAllUnk00533710(const char *find, const char *repl,
   return buf;
 }
 
-static int LoadPluginUnk00533810() {
+static int LoadPluginUnk005337f0() {
   wchar_t path[0x800];
   if (!MultiByteToWideChar(CP_UTF8, 0, PluginPath, strlen(PluginPath) + 1, path,
                            0x800)) {
@@ -268,9 +268,9 @@ extern "C" int oaGetNextCommand(struct oaCommand *command) {
 
 // Splits "path;init" (with %20 decoded) into the two buffers. The decoded
 // copy leaks.
-static int ParseInitStringUnk00533a00(const char *init_str, char *path,
+static int ParseInitStringUnk005339e0(const char *init_str, char *path,
                                       char *rest) {
-  char *s = ReplaceAllUnk00533710("%20", " ", init_str);
+  char *s = ReplaceAllUnk005336f0("%20", " ", init_str);
   size_t i;
   for (i = 0; s[i] != 0 && s[i] != ';'; i++)
     ;
@@ -295,14 +295,14 @@ extern "C" oaBool oaInit(const oaChar *init_str, oaVersion *version) {
   size_t len = strlen(init_str) + 1;
   PluginPath = (char *)malloc(len);
   Opt = (char *)malloc(len);
-  if (!ParseInitStringUnk00533a00(init_str, PluginPath, Opt)) {
+  if (!ParseInitStringUnk005339e0(init_str, PluginPath, Opt)) {
     OaError("Couldn't parse initialization string.");
     Cleanup();
     return 0;
   }
   PluginInitFunc = NULL;
   memset(&FuncTable, 0, sizeof(FuncTable));
-  if (!LoadPluginUnk00533810()) {
+  if (!LoadPluginUnk005337f0()) {
     OaError("Couldn't load the plugin.");
     Cleanup();
     return 0;
@@ -330,14 +330,14 @@ extern "C" oaBool oaInit(const oaChar *init_str, oaVersion *version) {
   return 1;
 }
 
-float Unk_00533bf0(float value) { return log10f(value); }
+float Unk_00533bd0(float value) { return log10f(value); }
 
 int NuSoundAbs(int value) { return abs(value); }
 
-float Unk_00533c20(float value) { return log10f(value); }
+float Unk_00533c00(float value) { return log10f(value); }
+
+void Unk_00533c20(void) {}
+
+void Unk_00533c30(void) {}
 
 void Unk_00533c40(void) {}
-
-void Unk_00533c50(void) {}
-
-void Unk_00533c60(void) {}

@@ -17,12 +17,12 @@
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
 
-f32 g_unk00936c64 = 0.02f;
-f32 g_unk00936c68 = 0.1f;
-f32 g_unk00936c6c = 0.01f;
-f32 g_unk00936c70 = 0.1f;
-i32 g_unk00936c74[3] = {1033476506, 0, 1053609165}; // 0.075, 0, 0.4
-f32 g_unk00936d48 = 32768.0f;
+f32 g_unk00935c64 = 0.02f;
+f32 g_unk00935c68 = 0.1f;
+f32 g_unk00935c6c = 0.01f;
+f32 g_unk00935c70 = 0.1f;
+i32 g_unk00935c74[3] = {1033476506, 0, 1053609165}; // 0.075, 0, 0.4
+f32 g_unk00935d48 = 32768.0f;
 
 static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
@@ -72,9 +72,9 @@ i32 FUN_0042f410(GameObject_s *o) {
 
 struct nupad_s;
 struct NURAND_s;
-extern CHEAT_s g_unk00936f10[71];
-extern i32 g_unk00ac7454;
-extern f32 Unk009612e4;
+extern CHEAT_s g_unk00935f10[71];
+extern i32 g_unk00ac6454;
+extern f32 Unk009602e4;
 extern NURAND_s GAMERAND;
 extern f32 FRAMETIME;
 extern nuvec_s v001;
@@ -139,19 +139,19 @@ void FUN_0042f4e0(GameObject_s *obj_, i32 unused, i32 pressed) {
                    obj->collision_position.z - target->collision_position.z);
           i32 deactivated;
           if ((obj->flags1fc & 0x80) != 0 &&
-              Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERZAPPER]) != 0 &&
+              Cheat_IsOn(&g_unk00935f10[CHEAT_SUPERZAPPER]) != 0 &&
               (target->p54->model_flags & 0x10) != 0) {
-            g_unk00ac7454 = 1;
+            g_unk00ac6454 = 1;
             if (ObjHitObj(obj, target, -1, 0x401, 0, 1) == 2) {
               goto after_event;
             }
-            deactivated = DeactivatePlayer(target, Unk009612e4, 0);
+            deactivated = DeactivatePlayer(target, Unk009602e4, 0);
           } else {
-            deactivated = DeactivatePlayer(obj->force_target, Unk009612e4, obj);
+            deactivated = DeactivatePlayer(obj->force_target, Unk009602e4, obj);
           }
           if (deactivated != 0 && (obj->flags1fc & 0x80) != 0) {
             GameCam_HitJudder();
-            if (Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERASTROMECH]) != 0 &&
+            if (Cheat_IsOn(&g_unk00935f10[CHEAT_SUPERASTROMECH]) != 0 &&
                 (target->p54->model_flags & 0x10) != 0 &&
                 (target->p54->game_character->flags13c & 0x40) == 0) {
               target->action_movement_state = 2;
@@ -280,7 +280,7 @@ void FUN_0042f4e0(GameObject_s *obj_, i32 unused, i32 pressed) {
         }
         if ((obj->p54->model_flags & 0x40) == 0 ||
             cand->p54->game_character->hover_fall_mode != 1) {
-          if (Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERZAPPER]) == 0 ||
+          if (Cheat_IsOn(&g_unk00935f10[CHEAT_SUPERZAPPER]) == 0 ||
               cand->p50->animations[0x41] == 0) {
             continue;
           }
@@ -344,9 +344,9 @@ void FUN_0042fec0(GameObject_s *obj) {
   GameObject_s *t = obj->force_target;
   if (t != 0) {
     i32 iv[3];
-    iv[0] = g_unk00936c74[0];
-    iv[1] = g_unk00936c74[1];
-    iv[2] = g_unk00936c74[2];
+    iv[0] = g_unk00935c74[0];
+    iv[1] = g_unk00935c74[1];
+    iv[2] = g_unk00935c74[2];
     f32 *v = (f32 *)iv;
     NuVecRotateY((nuvec_s *)v, (nuvec_s *)v, t->movement_angle);
     NuVecAdd((nuvec_s *)v, (nuvec_s *)v, (nuvec_s *)((char *)t + 0x5c));
@@ -362,7 +362,7 @@ void FUN_0042fec0(GameObject_s *obj) {
 }
 
 extern WORLDINFO_s *WORLD;
-extern f32 g_unk009ca98c; // GameShadow probe height
+extern f32 g_unk009c998c; // GameShadow probe height
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix, i32 flags);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
@@ -388,7 +388,7 @@ void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
 void AddMiscPickups(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e);
 void Hint_SetComplete(i32 id);
 void Player_ClearContext(GameObject_s *obj, i32 mode);
-i32 CannotKill(struct Obj005dfb50 *obj);
+i32 CannotKill(struct Obj005dfb30 *obj);
 void SlowWeaponIn(GameObject_s *object);
 void FastWeaponIn(GameObject_s *obj, i32 force_sound);
 
@@ -428,9 +428,9 @@ void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
     if ((obj->context_variant_flags & 0x40) == 0) {
       f32 mtx[16];
       i32 *iv = (i32 *)&forward.x;
-      iv[0] = g_unk00936c74[0];
-      iv[1] = g_unk00936c74[1];
-      iv[2] = g_unk00936c74[2];
+      iv[0] = g_unk00935c74[0];
+      iv[1] = g_unk00935c74[1];
+      iv[2] = g_unk00935c74[2];
       nuvec_s *v = &forward;
       NuVecRotateY(v, v, obj->movement_angle);
       NuVecAdd(v, v, &obj->collision_position);
@@ -447,7 +447,7 @@ void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
         obj->f988 = temp;
         if (temp < 0.0f) {
           obj->f988 = 0.1f;
-          if ((f32)qrand() < g_unk00936d48) {
+          if ((f32)qrand() < g_unk00935d48) {
             target->context_variant_flags |= 1;
             obj->context_variant_flags |= 1;
             GameCam_NewShake(GameCam, 1.0f, 0.5f, 1.0f);
@@ -540,7 +540,7 @@ void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
       if (cand->p1158 != 0 && cand->character_context == 0x3b) {
         continue;
       }
-      if (CannotKill((Obj005dfb50 *)cand) != 0) {
+      if (CannotKill((Obj005dfb30 *)cand) != 0) {
         continue;
       }
       if (cand->f1534 > 0.0f) {
@@ -614,9 +614,9 @@ void FUN_00430970(GameObject_s *obj) {
     numtx_s mtx;
     numtx_s refl;
     nuvec_s pos;
-    iv[0] = g_unk00936c74[0];
-    iv[1] = g_unk00936c74[1];
-    iv[2] = g_unk00936c74[2];
+    iv[0] = g_unk00935c74[0];
+    iv[1] = g_unk00935c74[1];
+    iv[2] = g_unk00935c74[2];
     nuvec_s *v = (nuvec_s *)iv;
     EvalAnim(&WORLD->lev_objs[243].special, obj->anim_time, &mtx, 0);
     NuMtxRotateY(&mtx, obj->movement_angle + 0x8000);
@@ -625,7 +625,7 @@ void FUN_00430970(GameObject_s *obj) {
     NuMtxTranslate(&mtx, v);
     NuSpecialDrawAt(&WORLD->lev_objs[243].special, &mtx);
     NuMtxGetTranslation(&mtx, &pos);
-    f32 h = GameShadow(0, &pos, g_unk009ca98c, -1);
+    f32 h = GameShadow(0, &pos, g_unk009c998c, -1);
     if (h != 2000000.0 && ShadowInfo() == 2) {
       ResetShadowMapRendering();
       if (MatrixReflectionVU0_AXISY(&mtx, h, WORLD->current_level->reflect_y,

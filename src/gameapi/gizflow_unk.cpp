@@ -117,7 +117,7 @@ NUFPCOMJMP cfgtab_Gizmo[15] = {{"Type", xGizmoType},
 NUFPCOMJMP cfgtab_Condition[3] = {
     {"Type", xConditionType}, {"MonitorInputs", xMonitorInputs}, {0, 0}};
 // Checksum of the current loop-input walk; 0 is skipped on wrap.
-u8 g_unk00967060 = 1;
+u8 g_unk00966060 = 1;
 static i8 load_conditionParam = 0;
 static i8 load_t_randomTime = 0;
 static i32 load_r_noutputs = 0;
@@ -253,10 +253,10 @@ i32 CheckOutputGizmoFlowBox(GIZFLOW *system, FLOWBOX *box, u8 output) {
   return result;
 }
 
-u8 FUN_006536a0(void) {
-  if (++g_unk00967060 == 0)
-    g_unk00967060 = 2;
-  return g_unk00967060;
+u8 FUN_00653670(void) {
+  if (++g_unk00966060 == 0)
+    g_unk00966060 = 2;
+  return g_unk00966060;
 }
 
 i32 LoopCountLoopingInputsEx(FLOWBOX *root, FLOWBOX *box, i32 count,
@@ -614,10 +614,10 @@ void ProcessFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame) {
     FLOWBOXCONDITION *condition = (FLOWBOXCONDITION *)box->data;
     if (condition != NULL && condition->operation == 4) {
       for (i = 0; i < box->child_count; ++i) {
-        if (++g_unk00967060 == 0) {
-          g_unk00967060 = 2;
+        if (++g_unk00966060 == 0) {
+          g_unk00966060 = 2;
         }
-        ResetForLoopEx(system, box, box->children[i], g_unk00967060);
+        ResetForLoopEx(system, box, box->children[i], g_unk00966060);
       }
     }
   }
@@ -774,7 +774,7 @@ GIZMO *createGizRandom(void *unused, i32 output_count, i32 *output_weights,
                        char *name);
 GIZMO_s *createGizSpecial(void *unused, char *name);
 GIZMO_s *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
-void Unk_00653450(void);
+void Unk_00653420(void);
 int NuStrNCat(char *dst, const char *src, int n);
 
 extern i32 gizspecial_gizmotype_id;
@@ -843,7 +843,7 @@ void xGizmo(NUFPAR *parser) {
         load_gizflow->gizmo_sys, load_gizmotype, load_gizmoname);
     if (data->gizmos[data->gizmo_count]->gizmo == NULL) {
       // empty in the exe: a stripped "missing gizmo" report
-      ((void (*)(char *, i32))Unk_00653450)(load_gizmoname, load_gizmotype);
+      ((void (*)(char *, i32))Unk_00653420)(load_gizmoname, load_gizmotype);
     }
   }
   ++data->gizmo_count;
@@ -1002,7 +1002,7 @@ static char *GizFlowCopyString(char *text, VARIPTR *buffer, VARIPTR *end) {
   return copy;
 }
 
-// keyword "Action" in table 0x00966ec8
+// keyword "Action" in table 0x00965ec8
 void xAction(NUFPAR *parser) {
   i32 i;
   FLOWBOXACTION_s *previous = NULL;
@@ -1080,7 +1080,7 @@ i32 NuFileOpen(char *path, i32 mode);
 void NuFileClose(i32 file);
 NUFPAR *NuFParOpen(i32 file_handle);
 void NuFParClose(NUFPAR *parser);
-void Unk_00653440(char *path);
+void Unk_00653410(char *path);
 
 // from saga-pc legoapi/gizflow.cpp
 GIZFLOW *LoadGizFlow(void *world, GIZMOSYS_s *gizmo_sys, char *path,
@@ -1125,7 +1125,7 @@ GIZFLOW *LoadGizFlow(void *world, GIZMOSYS_s *gizmo_sys, char *path,
         }
         NuFParClose(parser);
         if (load_nflowboxes != 0) {
-          Unk_00653440(path);
+          Unk_00653410(path);
         }
       }
     }
@@ -1179,7 +1179,7 @@ void ResetGizFlowPointers(GIZFLOW *system) {
   }
 }
 
-void FUN_00655110(char *src, unsigned int *dst) {
+void FUN_006550e0(char *src, unsigned int *dst) {
   if (src == 0)
     return;
   if (dst == 0)
@@ -1266,20 +1266,20 @@ void ResetGizFlow(GIZFLOW *system, FLOWPROGRESS *progress) {
       box->latched = (progress->latched[word] & bit) != 0;
       box->output_state = (progress->output_state[word] & bit) != 0;
       if (box->type == 1 && ((FLOWBOXCONDITION *)box->data)->operation == 4) {
-        if (++g_unk00967060 == 0) {
-          g_unk00967060 = 2;
+        if (++g_unk00966060 == 0) {
+          g_unk00966060 = 2;
         }
-        box->loop_parent_count = (u8)LoopCountLoopingInputs(box, g_unk00967060);
+        box->loop_parent_count = (u8)LoopCountLoopingInputs(box, g_unk00966060);
       }
       continue;
     }
 
     box->state_flags &= (u16) ~(2 | 0x20 | 0x100);
     if (box->type == 1 && ((FLOWBOXCONDITION *)box->data)->operation == 4) {
-      if (++g_unk00967060 == 0) {
-        g_unk00967060 = 2;
+      if (++g_unk00966060 == 0) {
+        g_unk00966060 = 2;
       }
-      box->loop_parent_count = (u8)LoopCountLoopingInputs(box, g_unk00967060);
+      box->loop_parent_count = (u8)LoopCountLoopingInputs(box, g_unk00966060);
       box->state_flags |= 0x400;
       if (box->parent_count == box->loop_parent_count) {
         box->state_flags |= 0x801;
@@ -1407,7 +1407,7 @@ i32 ProcessActionFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame) {
   return 1;
 }
 
-void Unk_00655760(void) {}
+void Unk_00655730(void) {}
 
 FLOWBOX_CALLBACKS flowbox_callbacks[3] = {
     {ResetGizmoFlowBox, ProcessGizmoFlowBox, CheckOutputGizmoFlowBox},

@@ -1,6 +1,6 @@
 #pragma once
 // gameapi/fadesys_unk.h: the screen fade system (Mac: FadeSystem). Defined in
-// screen_unk.cpp, methods in unk_006710d0.cpp.
+// screen_unk.cpp, methods in unk_006710a0.cpp.
 
 #include "../nu2api/nucore/common.h"
 

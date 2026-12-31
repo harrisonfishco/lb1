@@ -19,8 +19,6 @@ gitignored directories (`toolchain/`, `ghidra/`, `play/`, `build/`).
 | objdiff | 3.8.3 | per-object diffing (optional) |
 | wine (WoW64 or multilib) + winetricks + a Vulkan driver | wine 11.0 | `make play`, `tools/playtest.py` |
 | gamescope | 3.17 | `tools/playtest.py` only |
-| DepotDownloader | 3.4.0 (.NET 9) | optional, Steam depots |
-| p7zip | any | optional, `make steam-crt` |
 
 The compiler (VC8 SP1) and the DirectX SDK (August 2007) are not packages
 anywhere: `make vc8`, which `make setup` runs too, fetches them and checks every
@@ -33,38 +31,16 @@ game describes itself to them. Change a shared tool there, not here.
 
 ## the game
 
-You need your own copy: Steam (app 21000) or GOG. Copy `LEGOBatman.exe` to
-`orig/`, don't symlink it. Nothing else is needed: `testapp.exe` and the demo
-(`docs/recon.md`) are only there to compare with.
+You need your own copy from GOG. Copy its `LEGOBatman.exe` to `orig/`, don't
+symlink it. Steam's exe is another build and doesn't work (`docs/recon.md`).
 
-`make verify` must pass. The sha1s in `orig/checksum.sha1` are the only
-definition of "the binary"; if yours is neither, stop and find out why.
+`make verify` must pass. The sha1 in `orig/checksum.sha1` is the only
+definition of "the binary"; if yours is another, stop and find out why.
 `orig/*.exe` is gitignored and no tool ever writes to it.
-
-### GOG
-
-Steam's exe is the reference: `config/symbols.csv` and the tables in
-`tools/symbols/` use its addresses. GOG's is the 2008 build (`docs/recon.md`),
-which CI checks as well, and `make match`, `make new` and `tools/lb.py` work
-with it too:
-
-- With only GOG's, put it at `orig/LEGOBatman.exe` or
-  `orig/LEGOBatmanGOG.exe`. The tools tell the two apart by sha1.
-- With both, Steam's is `orig/LEGOBatman.exe`, GOG's `orig/LEGOBatmanGOG.exe`,
-  and `VERSION=gog` (`LB1_VERSION=gog` for a script in `tools/`) picks GOG.
-  Running the game goes by the installed one instead (below).
-
-It is still Steam's address you write and pass: `tools/symbols/gog.tsv` says
-where each one is in GOG's exe (`make refresh-gog` rebuilds it; needs both).
-GOG is compiled with `/DLB1_GOG` into `build/gog/`. A function whose code
-differs between the two has one row and an `#ifdef LB1_GOG` inside its
-body. `make check` needs no exe; `make refresh`, `make ghidra-import` and
-`make ghidra-sync` need Steam's.
 
 To run the game, `game` (gitignored) should point at the installed game
 directory, the one with `GAME.DAT`:
-`ln -s ~/.local/share/Steam/steamapps/common/'Lego Batman' game`, or pass
-`GAME_DIR=...`.
+`ln -s "/path/to/LEGO Batman" game`, or pass `GAME_DIR=...`.
 
 ## path A: nix (pinned, recommended)
 
@@ -106,8 +82,7 @@ plugin with) and `LB1_TOOLCHAIN`, `VC8`, `WINSDK6`, `DXSDK`. Wine lives in a sep
 6. For `make play`: wine with 32-bit support (a WoW64 build, or multilib),
    winetricks, cabextract and a working Vulkan driver. `tools/playtest.py`
    also needs gamescope.
-7. Optional: [objdiff](https://github.com/encounter/objdiff/releases),
-   [DepotDownloader](https://github.com/SteamRE/DepotDownloader/releases).
+7. Optional: [objdiff](https://github.com/encounter/objdiff/releases).
 
 ## editor / LSP (clangd)
 
@@ -133,21 +108,15 @@ clang is stricter than 2005 MSVC, so an occasional red squiggle in code that
 
 Links `src/` into `build/LEGOBatman.exe` (`make exe`) and runs that under wine
 from `play/` (a test copy: data symlinked from `game/`, its own wine prefix,
-made on first use), no Steam needed. Nothing from the game is in this repo; it
+made on first use). Nothing from the game is in this repo; it
 only works with your own copy. `tools/play.sh run` plays the original exe.
 
 With nix alone, in the checkout: `nix build` makes `result/bin/LEGOBatman.exe`
-and `nix run` plays it; for GOG's build `nix build .#exe-gog` and
-`nix run .#play-gog`. They need your exe in the nix store, for the art in it;
+and `nix run` plays it. They need your exe in the nix store, for the art in it;
 once: `nix-store --add-fixed sha256 orig/LEGOBatman.exe` (the file has to have
-that name, GOG's too). The settings below work with `nix run` too, and
+that name). The settings below work with `nix run` too, and
 `PLAY=/path` moves its test copy. The flake input `decomp-tools` is the
 submodule's version: change both together.
-
-Steam's build and GOG's both play. The installed game says which: the build
-of the exe in `GAME_DIR`, if `orig/` has that one too, else the one `orig/`
-has (Steam's first). `VERSION=steam` or `VERSION=gog` asks for one. With GOG,
-`play/` below is `play/gog/`.
 
 ```
 make play                          # windowed 1280x720: maximize / fullscreen from the title bar
@@ -163,7 +132,7 @@ Bring your own pieces instead of the defaults:
 | `WINE=/path/to/wine` | `wine` on `PATH`, else the nix `.#play` shell | a wine/Proton build you already have (`PATH=... make play` works too) |
 | `WINETRICKS=...` | `winetricks` on `PATH` | only used once, to install DXVK |
 | `DXVK=0` | DXVK installed into the prefix | you handle Direct3D yourself (or want wine's wined3d) |
-| `D3DX9_DLL=/path/d3dx9_35.dll` | extracted from the game's `DirectX/*d3dx9_35_x86.cab` (GOG: `__redist/DirectX/`) | your own copy of Microsoft's DLL |
+| `D3DX9_DLL=/path/d3dx9_35.dll` | extracted from the game's `__redist/DirectX/*d3dx9_35_x86.cab` | your own copy of Microsoft's DLL |
 | `PLAY_PREFIX=/path` | `play/prefix` | an existing wine prefix |
 | `GAME_DIR=/path` | `./game` | where the installed game data is |
 
@@ -173,15 +142,14 @@ Why each default exists:
   reach the NVIDIA driver from a nix wine on NixOS ("failed to create d3d
   device").
 - **Microsoft's `d3dx9_35.dll`**: wine's builtin cannot compile the game's
-  HLSL shaders (mostly black screen). Steam installs the same DLL through its
-  DirectX installer.
+  HLSL shaders (mostly black screen).
 - **Windowed by default** uses the game's own `-Windowed` switch and writes
   `WINDOW` into its `pcconfig.txt`. **Fullscreen** runs `-Fullscreen` inside a
   wine virtual desktop of `RES`: without it the game sees no display modes
   (resolution 0x0) and falls back to a blurry 640x480.
-- The registry keys Steam's install script sets are added to the prefix.
+- The registry keys the game's installer sets are added to the prefix.
 
-The Steam install is never written; anything you put next to
+The installed game is never written; anything you put next to
 `play/game/LEGOBatman.exe` (e.g. a test DLL) stays in `play/`. All settings:
 `tools/play.sh help`.
 

@@ -8,7 +8,7 @@
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/timer_unk.h"
-#include "../gameapi/unk_006410f0.h"
+#include "../gameapi/unk_006410c0.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -32,7 +32,7 @@
 #include <string.h>
 struct RTL_DATA;
 
-f32 g_unk00943e94 = 1.8f;
+f32 g_unk00942e94 = 1.8f;
 
 static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
@@ -223,11 +223,11 @@ void NuVecRotateZ(nuvec_s *out, nuvec_s *in, i32 a);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
-void FUN_0063e260(void *c, RTL_DATA *b, void *a);
+void FUN_0063e230(void *c, RTL_DATA *b, void *a);
 extern "C" nuvec_s ShadNorm;
 extern "C" f32 ShadRoofY;
 extern nuvec_s v010;
-extern f32 g_unk009ca98c;
+extern f32 g_unk009c998c;
 extern i16 id_BATMAN;
 extern i16 id_ROBIN;
 struct SUITTABLE_s;
@@ -241,15 +241,15 @@ static void FUN_004f0700(SIGNAL *s) {
     f32 y;
     f32 d;
     NewTerrPlatformsOff();
-    y = GameShadow(0, &s->position, g_unk009ca98c, -1);
+    y = GameShadow(0, &s->position, g_unk009c998c, -1);
     if (y != 2000000.0) {
       s->position.y = y;
       FindAnglesZX(&ShadNorm, &s->ang6a, &s->ang6c);
     }
     if (ShadRoofY != 2000000.0) {
       d = ShadRoofY - s->position.y;
-      if (d > 0.0f && d < g_unk00943e94) {
-        s->f3d4 = d / g_unk00943e94;
+      if (d > 0.0f && d < g_unk00942e94) {
+        s->f3d4 = d / g_unk00942e94;
       }
     }
   }
@@ -288,7 +288,7 @@ static void FUN_004f0700(SIGNAL *s) {
   NuMtxRotateZ(&s->mtx, s->ang6c);
   NuMtxRotateX(&s->mtx, s->ang6a);
   NuMtxTranslate(&s->mtx, &s->position);
-  FUN_0063e260(&s->position, &s->rtl, WorldInfo_CurrentlyActive()->rtl_set);
+  FUN_0063e230(&s->position, &s->rtl, WorldInfo_CurrentlyActive()->rtl_set);
   Signal_ResetAnim(s);
 }
 
@@ -450,7 +450,7 @@ static void Signals_LateUpdate(WORLDINFO_s *world) {
         if (s->cnt > 0) {
           s->cnt = s->cnt - 1;
         }
-        FUN_0063e260(&s->position, &s->rtl, world->rtl_set);
+        FUN_0063e230(&s->position, &s->rtl, world->rtl_set);
         if (s->character_id != -1) {
           if (s->b74 == 'b') {
             i16 m = apicharsys->playermodelids[id_BATMAN];
@@ -691,7 +691,7 @@ struct Unk4f1a00Blowup {
   u8 pad4c[0xa0 - 0x4c];
   u32 flags;
 };
-void FUN_0063de30(RTL_DATA *a, f32 b);
+void FUN_0063de00(RTL_DATA *a, f32 b);
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
 static void Signals_Draw(void *world, void *unused, f32 dt) {
@@ -700,7 +700,7 @@ static void Signals_Draw(void *world, void *unused, f32 dt) {
   i32 i;
   numtx_s mtx, mtx2;
   for (i = 0; i < ((WORLDINFO_s *)world)->signal_count; i++, s++) {
-    FUN_0063de30(&s->rtl, 1.0f);
+    FUN_0063de00(&s->rtl, 1.0f);
     nuhspecial_s *special = &s->special;
     if ((NuSpecialExistsFn(special) && !NuSpecialGetVisibilityFn(special)) ||
         !s->visible) {
@@ -933,7 +933,7 @@ extern f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
 extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                         f32 end_frame, i32 subtract_blend_out);
 i32 NetCharMatches(GameObject_s *p, i32 v);
-void Unk005cf920(GameObject_s *obj);
+void Unk005cf900(GameObject_s *obj);
 struct nupad_s;
 void NewRumble(nupad_s *pad, float strength, i32);
 void NewBuzz(nupad_s *pad, float duration, i32);
@@ -959,7 +959,7 @@ void Signal_MoveCode(WORLDINFO_s *world, GameObject_s *object_) {
         if ((object->context_variant_flags & 0x40) == 0) {
           exchange = 1;
         }
-        Unk005cf920(object);
+        Unk005cf900(object);
       } else if ((object->context_variant_flags & 0x40) == 0 &&
                  animation_time != 0) {
         f32 frame = AnimListFrame(object->p50, object->context_animation, 0);

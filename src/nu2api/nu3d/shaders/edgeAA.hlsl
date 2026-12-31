@@ -5,7 +5,7 @@ float4 g_FilterParams2 : register(c1); // x: least difference, y: strength
 
 sampler2D fullRes_tex : register(s0);
 
-// GLOBAL: LEGOBATMAN 0x008930b0 g_unk008930b0 ps_3_0 edgeAA_px
+// GLOBAL: LEGOBATMAN 0x00892be0 g_unk00892be0 ps_3_0 edgeAA_px
 half4 edgeAA_px(float2 uv : TEXCOORD0) : COLOR {
   half4 sum = tex2D(fullRes_tex, uv + g_FilterParams1.xy * float2(-1, 1));
   sum += tex2D(fullRes_tex, uv - g_FilterParams1.xy);

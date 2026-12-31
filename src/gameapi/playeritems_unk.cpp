@@ -42,8 +42,8 @@
 #include <string.h>
 
 // Error reports, compiled out.
-void Unk005ed990(...) {}
-void Unk_005ed9a0(...) {}
+void Unk005ed960(...) {}
+void Unk_005ed970(...) {}
 
 // Types are 0x118 bytes each.
 struct PLAYERITEMTYPESYS_s {
@@ -60,41 +60,41 @@ struct KEPTITEM {         // size 0x18
   u16 flags;              // 0x14, 1 = in use, 4 = in the hand, 8 = current
   u16 pad16;
 };
-f32 g_playeritem_962148 = 0.5f;
-f32 g_unk0096214c = 2.0f;
-i32 g_unk00962150 = 1;
-f32 g_unk00962154 = 0.5f;
-f32 g_unk00962158 = 2.8f;
-f32 g_unk0096215c = 720.0f;
-u32 g_unk00962160 = 1;
-f32 g_unk0096216c = 1.5f;
-f32 g_unk00962170 = 0.4f;
-f32 g_unk00962174 = 0.6f;
-i32 g_unk00962178 = 1;
-f32 g_unk0096217c[4][2] = {
+f32 g_playeritem_961148 = 0.5f;
+f32 g_unk0096114c = 2.0f;
+i32 g_unk00961150 = 1;
+f32 g_unk00961154 = 0.5f;
+f32 g_unk00961158 = 2.8f;
+f32 g_unk0096115c = 720.0f;
+u32 g_unk00961160 = 1;
+f32 g_unk0096116c = 1.5f;
+f32 g_unk00961170 = 0.4f;
+f32 g_unk00961174 = 0.6f;
+i32 g_unk00961178 = 1;
+f32 g_unk0096117c[4][2] = {
     {0.0f, 0.0f}, {0.25f, 0.25f}, {0.5f, 0.5f}, {0.75f, 0.75f}};
 extern f32 PUNCHGAP;
-KEPTITEM g_unk00ac9ce8[32] = {0};
-f32 g_unk00ac9fe8 = 0.0f;
-i32 g_unk00ac9fec = 0;
+KEPTITEM g_unk00ac8ce8[32] = {0};
+f32 g_unk00ac8fe8 = 0.0f;
+i32 g_unk00ac8fec = 0;
 static PLAYERITEMTYPESYS_s *PlayerItemTypeSys = 0;
-i32 (*g_unk00ac9ff4)(PART_s *, i32) = 0;
-void *g_unk00ac9ff8 = 0;
+i32 (*g_unk00ac8ff4)(PART_s *, i32) = 0;
+void *g_unk00ac8ff8 = 0;
 void (*g_unkac9ffc)(char *, numtx_s *, char *, f32) = 0;
-void *g_unk00aca000 = 0;
-void *g_unk00aca004 = 0;
-i32 g_unk00aca008 = 0;
-i32 (*g_unk00aca00c)(void *, void *) = 0;
-i32 (*g_unk00aca010)(void *, void *) = 0;
+void *g_unk00ac9000 = 0;
+void *g_unk00ac9004 = 0;
+i32 g_unk00ac9008 = 0;
+i32 (*g_unk00ac900c)(void *, void *) = 0;
+i32 (*g_unk00ac9010)(void *, void *) = 0;
 EXPLOSION Explosion[8] = {0};
 i32 i_explosion = 0;
 f32 brickimpactwait = 0.0f;
 u32 g_unkaca1e8 = 0;
 u32 g_unkaca1ec = 0;
-u32 g_unk00aca1f0 = 0;
-u32 g_unk00aca1f4 = 0;
-u32 g_unk00aca1f8 = 0;
-i32 g_unk00aca208 = 0;
+u32 g_unk00ac91f0 = 0;
+u32 g_unk00ac91f4 = 0;
+u32 g_unk00ac91f8 = 0;
+i32 g_unk00ac9208 = 0;
 i32 Area_PlayerModelCount = 0;
 i16 Area_PlayerIDList[10] = {0};
 APICHARACTERMODELLIST_s Area_StoryModelList[49] = {0};
@@ -104,7 +104,7 @@ PLAYERITEMTYPESYS_s *PlayerItemTypeSys_Load(char *file, nugscn_s *scene,
                                             variptr_u *buffer,
                                             variptr_u *buffer_end);
 
-extern i32 g_unk009629c4;
+extern i32 g_unk009619c4;
 extern AREADATA *ADataList;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -114,17 +114,17 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 static void NuVec4Copy(f32 *dst, f32 *src);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-extern i32 g_unk00aca8f8;
+extern i32 g_unk00ac98f8;
 
-static i32 Unk_005edb00(PLAYERITEM_s *item) {
-  if (g_playeritem_962148 > 0.0f && (item->type->flags & 1) != 0 &&
+static i32 Unk_005edad0(PLAYERITEM_s *item) {
+  if (g_playeritem_961148 > 0.0f && (item->type->flags & 1) != 0 &&
       (item->b25 & 1) == 0 && item->ammo == 0)
     return 1;
   return 0;
 }
 
-static __declspec(noinline) i32 Unk_005edb40(PLAYERITEM_s *item) {
-  if (g_unk00aca8f8 != 0 &&
+static __declspec(noinline) i32 Unk_005edb10(PLAYERITEM_s *item) {
+  if (g_unk00ac98f8 != 0 &&
       ((item->b25 & 1) != 0 || (item->type->flags & 0x2020001) != 0))
     return 1;
   return 0;
@@ -143,30 +143,30 @@ static __declspec(noinline) u32 PlayerItems_CombineFlags(PLAYERITEMTYPE_s *a,
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 
-struct Unk5edb90Bits {
+struct Unk5edb60Bits {
   u32 world : 10;
   u32 index : 10;
   u32 valid : 1;
 };
 
-i32 FUN_005edb90(BLOWUPREF_s *out, WORLDINFO_s *world, GIZMOBLOWUP_s *item) {
+i32 FUN_005edb60(BLOWUPREF_s *out, WORLDINFO_s *world, GIZMOBLOWUP_s *item) {
   if (out) {
     memset(out, 0, 8);
     if (world == 0)
       world = WORLD;
     if (item && world && world->gizmo_blowups) {
-      ((Unk5edb90Bits *)out)->world = (u32)world->level_idx;
-      ((Unk5edb90Bits *)out)->index =
+      ((Unk5edb60Bits *)out)->world = (u32)world->level_idx;
+      ((Unk5edb60Bits *)out)->index =
           ((char *)item - (char *)world->gizmo_blowups) / 0x12c;
       out->plug_flags = item->saa;
-      ((Unk5edb90Bits *)out)->valid = 1;
+      ((Unk5edb60Bits *)out)->valid = 1;
       return 1;
     }
   }
   return 0;
 }
 
-GIZMOBLOWUP_s *FUN_005edc20(WORLDINFO_s *world, u32 *id) {
+GIZMOBLOWUP_s *FUN_005edbf0(WORLDINFO_s *world, u32 *id) {
   if (world == 0) {
     world = WORLD;
     if (world == 0)
@@ -182,13 +182,13 @@ GIZMOBLOWUP_s *FUN_005edc20(WORLDINFO_s *world, u32 *id) {
   return 0;
 }
 
-void FUN_005edc80() {
-  memset(g_unk00ac9ce8, 0, 0x300);
-  g_unk00aca008 = 0;
+void FUN_005edc50() {
+  memset(g_unk00ac8ce8, 0, 0x300);
+  g_unk00ac9008 = 0;
 }
 
-KEPTITEM *FUN_005edca0(void) {
-  KEPTITEM *s = g_unk00ac9ce8;
+KEPTITEM *FUN_005edc70(void) {
+  KEPTITEM *s = g_unk00ac8ce8;
   i32 i = 0;
   i32 one = 1;
   do {
@@ -211,10 +211,10 @@ extern GameObject_s *Obj;
 extern GameObject_s *Player[8];
 extern "C" i32 DeletePlatinst(i32 index);
 
-void FUN_005edce0(struct CreditsObj_s *obj) {
+void FUN_005edcb0(struct CreditsObj_s *obj) {
   i32 i;
   if (NewLData != 0) {
-    g_unk00aca008 = 1;
+    g_unk00ac9008 = 1;
     GameObject_s *o = Obj;
     for (i = 0; i < HIGHGAMEOBJECT; i++) {
       if (o->b1fc & 1) {
@@ -228,9 +228,9 @@ void FUN_005edce0(struct CreditsObj_s *obj) {
       o++;
     }
   } else {
-    g_unk00aca008 = 0;
+    g_unk00ac9008 = 0;
   }
-  KEPTITEM *ents = &g_unk00ac9ce8[1];
+  KEPTITEM *ents = &g_unk00ac8ce8[1];
   for (i32 k = 0; k < 8; k++, ents += 4) {
     {
       u16 f = ents[-1].flags;
@@ -267,7 +267,7 @@ void FUN_005edce0(struct CreditsObj_s *obj) {
         if ((nf & 1) && !(nf & 2)) {
           continue;
         }
-        KEPTITEM *e = FUN_005edca0();
+        KEPTITEM *e = FUN_005edc70();
         if (e == 0) {
           continue;
         }
@@ -291,9 +291,9 @@ void FUN_005edce0(struct CreditsObj_s *obj) {
   }
 }
 
-void FUN_005edec0(BLOWUPREF_s *src) {
+void FUN_005ede90(BLOWUPREF_s *src) {
   if (src && (src->flags & 0x100000)) {
-    KEPTITEM *d = FUN_005edca0();
+    KEPTITEM *d = FUN_005edc70();
     if (d) {
       d->flags |= 1;
       d->id.flags = src->flags;
@@ -306,9 +306,9 @@ void FUN_005edec0(BLOWUPREF_s *src) {
 struct BTWorld_s;
 extern i32 BoltType_FindIDByName(char *name, BTWorld_s *world);
 
-void FUN_005edf00(BTWorld_s *world) {
-  if (g_unk009629c4 != -1) {
-    PLAYERITEMTYPESYS_s *area = ADataList[g_unk009629c4].player_item_types;
+void FUN_005eded0(BTWorld_s *world) {
+  if (g_unk009619c4 != -1) {
+    PLAYERITEMTYPESYS_s *area = ADataList[g_unk009619c4].player_item_types;
     if (area != 0) {
       PLAYERITEMTYPE_s *t = (PLAYERITEMTYPE_s *)area->types;
       for (i32 i = 0; i < area->count; i++, t++) {
@@ -330,9 +330,9 @@ void FUN_005edf00(BTWorld_s *world) {
 
 extern i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 
-u8 *FUN_005edfb0(i32 level_object) {
-  if (g_unk009629c4 != -1) {
-    PLAYERITEMTYPESYS_s *area = ADataList[g_unk009629c4].player_item_types;
+u8 *FUN_005edf80(i32 level_object) {
+  if (g_unk009619c4 != -1) {
+    PLAYERITEMTYPESYS_s *area = ADataList[g_unk009619c4].player_item_types;
     if (area != 0) {
       u8 *t = area->types;
       for (i32 i = 0; i < area->count; i++, t += 0x118) {
@@ -357,8 +357,8 @@ u8 *PlayerItemType_FindFromSpecial(nuhspecial_s *special) {
   if (special == 0) {
     return 0;
   }
-  if (g_unk009629c4 != -1) {
-    PLAYERITEMTYPESYS_s *area = ADataList[g_unk009629c4].player_item_types;
+  if (g_unk009619c4 != -1) {
+    PLAYERITEMTYPESYS_s *area = ADataList[g_unk009619c4].player_item_types;
     if (area != 0) {
       u8 *t = area->types;
       for (i32 i = 0; i < area->count; i++, t += 0x118) {
@@ -380,8 +380,8 @@ u8 *PlayerItemType_FindFromSpecial(nuhspecial_s *special) {
 }
 
 i16 PlayerItemType_FindIXFromName(char *name) {
-  if (g_unk009629c4 != -1) {
-    PLAYERITEMTYPESYS_s *area = ADataList[g_unk009629c4].player_item_types;
+  if (g_unk009619c4 != -1) {
+    PLAYERITEMTYPESYS_s *area = ADataList[g_unk009619c4].player_item_types;
     if (area != 0) {
       u8 *t = area->types;
       for (i16 i = 0; i < area->count; i++, t += 0x118) {
@@ -407,8 +407,8 @@ __declspec(noinline) PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix) {
     return 0;
   }
   PLAYERITEMTYPESYS_s *global = PlayerItemTypeSys;
-  if (g_unk009629c4 != -1) {
-    PLAYERITEMTYPESYS_s *area = ADataList[g_unk009629c4].player_item_types;
+  if (g_unk009619c4 != -1) {
+    PLAYERITEMTYPESYS_s *area = ADataList[g_unk009619c4].player_item_types;
     if (area != 0) {
       i32 local = ix;
       if (global != 0) {
@@ -431,7 +431,7 @@ f32 NuFParGetFloat(NUFPAR *parser);
 i32 NuFParGetInt(NUFPAR *parser);
 i16 DefinedLocators_FindIX(char *name);
 
-#define Unk5ee210Init(l)                                                       \
+#define Unk5ee1e0Init(l)                                                       \
   do {                                                                         \
     memset((l), 0, sizeof(*(l)));                                              \
     (l)->scale = 1.0f;                                                         \
@@ -442,7 +442,7 @@ i16 PlayerItemTypeSys_ParseLocator(NUFPAR *par, PLAYERITEMTYPE_s *type,
                                    i32 mode) {
   PLAYERITEMPLACE_s local;
   PLAYERITEMPLACE_s *loc = &local;
-  Unk5ee210Init(loc);
+  Unk5ee1e0Init(loc);
   if (NuFParGetLine(par) != 0) {
     do {
       if (NuFParGetWord(par) == 0)
@@ -482,7 +482,7 @@ i16 PlayerItemTypeSys_ParseLocator(NUFPAR *par, PLAYERITEMTYPE_s *type,
         default:
           goto set;
         }
-        Unk5ee210Init(loc);
+        Unk5ee1e0Init(loc);
       set:
         loc->id = ix;
       } else if (NuStrICmp(par->word_buf, "maya_offset") == 0) {
@@ -520,9 +520,9 @@ i16 PlayerItemTypeSys_ParseLocator(NUFPAR *par, PLAYERITEMTYPE_s *type,
         if (NuFParGetWord(par) != 0) {
           i32 ix = DefinedLocators_FindIX(par->word_buf);
           if (ix < 0) {
-            Unk_005ed9a0(par->word_buf);
+            Unk_005ed970(par->word_buf);
           } else if (ix > 0x10) {
-            Unk_005ed9a0(par->word_buf);
+            Unk_005ed970(par->word_buf);
           } else {
             loc->mask |= (u16)(1 << ix);
           }
@@ -985,7 +985,7 @@ PLAYERITEMTYPESYS_s *PlayerItemTypeSys_Load(char *file, nugscn_s *scene,
 void PlayerItemTypeSys_LoadGlobal(char *file, nugscn_s *scene,
                                   variptr_u *buffer, variptr_u *buffer_end) {
   if (PlayerItemTypeSys != 0)
-    Unk005ed990(file);
+    Unk005ed960(file);
   PlayerItemTypeSys = PlayerItemTypeSys_Load(file, scene, buffer, buffer_end);
 }
 
@@ -997,8 +997,8 @@ static __forceinline PLAYERITEMTYPE_s *Unk_FindFromIxInline(i32 ix) {
     return 0;
   }
   PLAYERITEMTYPESYS_s *global = PlayerItemTypeSys;
-  if (g_unk009629c4 != -1) {
-    PLAYERITEMTYPESYS_s *area = ADataList[g_unk009629c4].player_item_types;
+  if (g_unk009619c4 != -1) {
+    PLAYERITEMTYPESYS_s *area = ADataList[g_unk009619c4].player_item_types;
     if (area != 0) {
       i32 local = ix;
       if (global != 0) {
@@ -1015,7 +1015,7 @@ static __forceinline PLAYERITEMTYPE_s *Unk_FindFromIxInline(i32 ix) {
   return 0;
 }
 
-void FUN_005f0290(i32 unused, i32 *ids, i32 *count, i32 maximum) {
+void FUN_005f0260(i32 unused, i32 *ids, i32 *count, i32 maximum) {
   i32 ix = 0;
   PLAYERITEMTYPE_s *t = PlayerItemType_FindFromIx(0);
   while (t != 0) {
@@ -1042,20 +1042,20 @@ void FUN_005f0290(i32 unused, i32 *ids, i32 *count, i32 maximum) {
 }
 
 extern f32 FRAMETIME;
-extern i32 g_unk00aca8f8;
+extern i32 g_unk00ac98f8;
 
-void FUN_005f0420(void) {
-  g_unk00ac9fec = 0;
-  if (g_unk00aca8f8 != 0) {
-    g_unk00ac9fe8 = 1.0f;
+void FUN_005f03f0(void) {
+  g_unk00ac8fec = 0;
+  if (g_unk00ac98f8 != 0) {
+    g_unk00ac8fe8 = 1.0f;
     return;
   }
   f32 z = 0.0f;
-  if (g_unk00ac9fe8 > z) {
-    g_unk00ac9fe8 = g_unk00ac9fe8 - FRAMETIME;
-    if (g_unk00ac9fe8 < z) {
-      g_unk00ac9fe8 = z;
-      g_unk00ac9fec = 1;
+  if (g_unk00ac8fe8 > z) {
+    g_unk00ac8fe8 = g_unk00ac8fe8 - FRAMETIME;
+    if (g_unk00ac8fe8 < z) {
+      g_unk00ac8fe8 = z;
+      g_unk00ac8fec = 1;
     }
   }
 }
@@ -1063,7 +1063,7 @@ void FUN_005f0420(void) {
 void PlayerItem_ReleaseBlowup(nuvec_s *pos, u32 flag) {
   u32 *id = (u32 *)pos;
   if (id != 0) {
-    GIZMOBLOWUP_s *p = FUN_005edc20(WORLD, id);
+    GIZMOBLOWUP_s *p = FUN_005edbf0(WORLD, id);
     if (p != 0) {
       u16 v = p->b122;
       if (v & 0x20) {
@@ -1078,19 +1078,19 @@ extern const f64 g_unk008513a0;
 extern void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags,
                                   i32 b);
 extern void PartRandomizeSeedsUnk(PART_s *p);
-extern "C" i32 FUN_005ae160(void);
+extern "C" i32 FUN_005ae140(void);
 static f32 NuFabs(f32 f);
 i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
               i32 flags, i32 probe, i32 ignored);
 extern i32 NuAngSub(i32 a, i32 b);
 
-i32 FUN_005f04d0(PART_s *p, i32 v) {
+i32 FUN_005f04a0(PART_s *p, i32 v) {
   if (p->target == (void *)v)
     return 1;
   u64 flags = p->item_type->flags;
   if (flags & 0x80000000) {
-    if (g_unk00ac9ff4) {
-      g_unk00ac9ff4(p, 0);
+    if (g_unk00ac8ff4) {
+      g_unk00ac8ff4(p, 0);
     }
     return 1;
   }
@@ -1116,7 +1116,7 @@ i32 FUN_005f04d0(PART_s *p, i32 v) {
   return 1;
 }
 
-void FUN_005f0650(PART_s *obj) {
+void FUN_005f0620(PART_s *obj) {
   PLAYERITEMTYPE_s *d = obj->item_type;
   if (d != 0) {
     obj->b23d = 0;
@@ -1134,12 +1134,12 @@ void FUN_005f0650(PART_s *obj) {
   }
 }
 
-__declspec(noinline) void SetUnk5f06a0Field238(PART_s *p, i32 v) {
+__declspec(noinline) void SetUnk5f0670Field238(PART_s *p, i32 v) {
   if (p != 0)
     p->target = (void *)v;
 }
 
-void FUN_005f06c0(PART_s *obj) {
+void FUN_005f0690(PART_s *obj) {
   PLAYERITEMTYPE_s *d = obj->item_type;
   if ((d->flags & 0x2000000) != 0)
     NuVecScale(&obj->velocity, &obj->velocity, 0.2f);
@@ -1149,7 +1149,7 @@ void FUN_005f06c0(PART_s *obj) {
 
 extern f32 FRAMETIME;
 
-void FUN_005f0720(PART_s *o, f32 dt) {
+void FUN_005f06f0(PART_s *o, f32 dt) {
   nuvec_s p;
   p.x = o->position.x;
   p.y = o->position.y;
@@ -1186,46 +1186,46 @@ i32 Plug_Plug(PLUG_s *p, i32 a, i32 b);
 
 static f32 NuSinApprox(i32 angle);
 
-void FUN_005f08a0(PART_s *o) {
+void FUN_005f0870(PART_s *o) {
   nuvec_s d;
   nuvec_s w;
   nuvec_s v;
   NuVecSub(&d, &o->guided_target, &o->previous_position);
-  f32 t = NuVecMag(&d) / g_unk00962158;
+  f32 t = NuVecMag(&d) / g_unk00961158;
   if (o->scale_time > t) {
     if (o->item_type != 0) {
       if (o->target_kind == 3) {
         if (o->recipient != 0) {
           u32 c = PlayerItems_CombineFlags(o->item_type, &o->blowup);
           if (Plug_Plug((PLUG_s *)o->recipient, (i32)o->owner, c) != 0) {
-            FUN_005edec0(&o->blowup);
+            FUN_005ede90(&o->blowup);
             PlayerItem_ReleaseBlowup((nuvec_s *)&o->blowup.flags, 0);
             o->flags148 &= ~1;
           }
         }
       } else {
         if ((o->item_type->flags & 0x100) == 0) {
-          if ((g_unk00962160 & (o->target_kind == 2)) == 0)
+          if ((g_unk00961160 & (o->target_kind == 2)) == 0)
             goto done;
           if (o->recipient == 0)
             goto done;
           GizmoBlowupBlowup((GIZMOBLOWUP_s *)o->recipient, 1, -1, 0, 0, 0);
         }
         o->flags148 &= ~1;
-        if (g_unk00ac9ff4)
-          g_unk00ac9ff4(o, 0);
+        if (g_unk00ac8ff4)
+          g_unk00ac8ff4(o, 0);
       }
     }
   done:
     if ((o->item_type->flags & 0x2020000) != 0)
-      o->move_callback = (void *)FUN_005f0720;
+      o->move_callback = (void *)FUN_005f06f0;
     else
       o->move_callback = 0;
     return;
   }
   f32 k = 1.0f - o->scale_time / t;
-  f32 u = g_unk00962154 * t;
-  NuVecScale(&w, &d, o->scale_time * g_unk00962158 / (t * g_unk00962158));
+  f32 u = g_unk00961154 * t;
+  NuVecScale(&w, &d, o->scale_time * g_unk00961158 / (t * g_unk00961158));
   w.y = NuSinApprox((i32)(k * 32768.0)) * u + w.y;
   if ((o->item_type->flags & 0x2020000) != 0) {
     u16 a = NuAtan2D(w.x, w.z);
@@ -1237,7 +1237,7 @@ void FUN_005f08a0(PART_s *o) {
     NuMtxPreRotateY(&o->transform, o->rotation_z);
   } else {
     NuMtxSetRotationX(&o->transform,
-                      ((i32)(o->scale_time * g_unk0096215c) << 16) / 360);
+                      ((i32)(o->scale_time * g_unk0096115c) << 16) / 360);
   }
   o->position.x = w.x + o->previous_position.x;
   o->position.y = o->previous_position.y + w.y;
@@ -1251,16 +1251,16 @@ i32 GameAudio_GetPlrSfxBits(void *object_ptr);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 struct nuhspecial_s;
-extern i32 g_unk009631cc;
-extern f32 g_unk00966734[];
+extern i32 g_unk009621cc;
+extern f32 g_unk00965734[];
 struct PART_s;
 extern PART_s *Part;
 void SetLevelLights(void *set, f32 scale);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 f32 NuFmod(f32 a, f32 b);
-i32 FUN_0073c990(f32 v);
+i32 FUN_0073c960(f32 v);
 
-i32 FUN_005f0c80(PART_s *p) {
+i32 FUN_005f0c50(PART_s *p) {
   i32 r = PartDraw_Flickerer(p);
   if (r != 0) {
     if ((*(void (*(*))(i32, void *, void *, f32))&g_unkac9ffc) != 0)
@@ -1274,12 +1274,12 @@ i32 FUN_005f0c80(PART_s *p) {
         numtx_s mraw = p->transform;
         u32 idx = num & 3;
         numtx_s *m = &mraw;
-        SetLevelLights(WORLD->rtl_set, g_unk00966734[idx]);
+        SetLevelLights(WORLD->rtl_set, g_unk00965734[idx]);
         if (NuSpecialDrawAt(&p->special, m) != 0) {
           p->flags148 |= 0x600;
           if ((p->item_type->flags & 0x1000000000ULL) != 0 &&
-              g_unk009631cc != -1 &&
-              WORLD->lev_objs[g_unk009631cc].active != 0) {
+              g_unk009621cc != -1 &&
+              WORLD->lev_objs[g_unk009621cc].active != 0) {
             f32 sign = (num & 1) ? 1.0f : -1.0f;
             NuMtxSetRotationZ(
                 m,
@@ -1289,7 +1289,7 @@ i32 FUN_005f0c80(PART_s *p) {
                       sign));
             NuMtxMulR(m, m, &GameCam->render_mtx);
             NuMtxTranslate(m, &p->position);
-            NuSpecialDrawAt(&WORLD->lev_objs[g_unk009631cc].special, m);
+            NuSpecialDrawAt(&WORLD->lev_objs[g_unk009621cc].special, m);
           }
         }
         SetLevelLights(WORLD->rtl_set, 1.0f);
@@ -1300,7 +1300,7 @@ i32 FUN_005f0c80(PART_s *p) {
   return r;
 }
 
-static void Unk_005f0ec0(GameObject_s *obj, PLAYERITEMTYPE_s *type) {
+static void Unk_005f0e90(GameObject_s *obj, PLAYERITEMTYPE_s *type) {
   if (type == 0 || type->sfx_pickup == -1)
     GameAudio_PlaySfx(0x92, &obj->collision_position,
                       GameAudio_GetPlrSfxBits(obj), 0);
@@ -1309,13 +1309,13 @@ static void Unk_005f0ec0(GameObject_s *obj, PLAYERITEMTYPE_s *type) {
   NewBuzzFrames((nupad_s *)obj->p112c->bound_pad, 1, 0);
 }
 
-static void Unk_005f0f20(GameObject_s *obj) {
+static void Unk_005f0ef0(GameObject_s *obj) {
   GameAudio_PlaySfx(0x91, &obj->collision_position,
                     GameAudio_GetPlrSfxBits(obj), 0);
   NewBuzzFrames((nupad_s *)obj->p112c->bound_pad, 1, 0);
 }
 
-i32 FUN_005f0f60(GameObject_s *obj, PLAYERITEM_s *item) {
+i32 FUN_005f0f30(GameObject_s *obj, PLAYERITEM_s *item) {
   if (obj != 0 && item != 0) {
     for (i32 i = 0; i < item->type->putaway_count; i++) {
       NULISTHDR *list = &obj->items;
@@ -1333,7 +1333,7 @@ i32 FUN_005f0f60(GameObject_s *obj, PLAYERITEM_s *item) {
   return -1;
 }
 
-NULISTLNK *FUN_005f1000(GameObject_s *obj, u64 required, u64 excluded,
+NULISTLNK *FUN_005f0fd0(GameObject_s *obj, u64 required, u64 excluded,
                         i32 skip_held) {
   if (obj != 0 && (obj->carried_item_flags & required) == required) {
     NULISTHDR *list = &obj->items;
@@ -1354,13 +1354,13 @@ NULISTLNK *FUN_005f1000(GameObject_s *obj, u64 required, u64 excluded,
   return 0;
 }
 
-i32 GetUnk5f10c0(GameObject_s *p) {
+i32 GetUnk5f1090(GameObject_s *p) {
   if (p != 0 && p->current_item != 0 && p->current_item->type != 0)
     return (i8)p->current_item->type->bolt_id;
   return -1;
 }
 
-__int64 GetUnk5f10f0(GameObject_s *p_) {
+__int64 GetUnk5f10c0(GameObject_s *p_) {
   GameObject_s *p = p_;
   if (p != 0 && p->current_item != 0 && p->current_item->type != 0)
     return p->current_item->type->flags;
@@ -1394,9 +1394,9 @@ i32 PlayerItems_DontPickUpItemType(GameObject_s *obj, PLAYERITEMTYPE_s *type) {
   return 0;
 }
 
-extern i32 g_unk00960584;
+extern i32 g_unk0095f584;
 
-void FUN_005f11e0(GameObject_s *obj) {
+void FUN_005f11b0(GameObject_s *obj) {
   NULISTHDR *list = &obj->items;
   obj->held_item_flags = 0;
   for (nulistlnk_s *node = NuListGetHead(list); node != 0;
@@ -1413,7 +1413,7 @@ __int64 PlayerItems_GetField64(GameObject_s *p) {
   return 0;
 }
 
-PLAYERITEM_s *FUN_005f1260(GameObject_s *obj, u64 mask) {
+PLAYERITEM_s *FUN_005f1230(GameObject_s *obj, u64 mask) {
   NULISTHDR *list = &obj->items;
   for (PLAYERITEM_s *node = (PLAYERITEM_s *)NuListGetHead(list); node != 0;
        node = (PLAYERITEM_s *)NuListGetNext(list, &node->link)) {
@@ -1423,7 +1423,7 @@ PLAYERITEM_s *FUN_005f1260(GameObject_s *obj, u64 mask) {
   return 0;
 }
 
-i32 FUN_005f12c0(u8 *obj, i32 mask) {
+i32 FUN_005f1290(u8 *obj, i32 mask) {
   i32 best = 0;
   NULISTHDR *list = (NULISTHDR *)(obj + 0xb18);
   for (PLAYERITEM_s *node = (PLAYERITEM_s *)NuListGetHead(list); node != 0;
@@ -1444,7 +1444,7 @@ PLAYERITEM_s *PlayerItems_CurrentItem(GameObject_s *p) {
   return 0;
 }
 
-i16 FUN_005f1350(GameObject_s *obj) {
+i16 FUN_005f1320(GameObject_s *obj) {
   if (obj != 0 && obj->current_item != 0 && obj->current_item->type != 0)
     return obj->current_item->type->level_object;
   return -1;
@@ -1452,7 +1452,7 @@ i16 FUN_005f1350(GameObject_s *obj) {
 
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 
-void FUN_005f1380(nulistlnk_s *o) {
+void FUN_005f1350(nulistlnk_s *o) {
   if (o != 0) {
     memset(o, 0, 0x138);
     NULISTHDR *l = (NULISTHDR *)((char *)o + 0xf0);
@@ -1465,7 +1465,7 @@ void FUN_005f1380(nulistlnk_s *o) {
   }
 }
 
-void FUN_005f13d0(GameObject_s *obj) {
+void FUN_005f13a0(GameObject_s *obj) {
   GameObject_s *o = obj;
   if (o != 0) {
     o->carried_item_flags = 0;
@@ -1486,11 +1486,11 @@ void FUN_005f13d0(GameObject_s *obj) {
         o->sb52 |= (u16)v;
       }
     }
-    FUN_005f11e0(o);
+    FUN_005f11b0(o);
   }
 }
 
-i32 FUN_005f1480(GameObject_s *o_) {
+i32 FUN_005f1450(GameObject_s *o_) {
   GameObject_s *o = o_;
   if (o != 0 && o->current_item != 0 && o->current_item->type != 0 &&
       (o->current_item->type->flags & 1) != 0) {
@@ -1499,7 +1499,7 @@ i32 FUN_005f1480(GameObject_s *o_) {
   return 0;
 }
 
-i32 FUN_005f14c0(nuvec_s *a, nuvec_s *b, nuvec_s *out) {
+i32 FUN_005f1490(nuvec_s *a, nuvec_s *b, nuvec_s *out) {
   if (a == NULL || b == NULL || out == NULL) {
     return 0;
   }
@@ -1516,7 +1516,7 @@ i32 FUN_005f14c0(nuvec_s *a, nuvec_s *b, nuvec_s *out) {
   return 0;
 }
 
-i32 FUN_005f1580(GameObject_s *src, PART_s *dst) {
+i32 FUN_005f1550(GameObject_s *src, PART_s *dst) {
   if (src == 0 || dst == 0) {
     return 0;
   }
@@ -1528,7 +1528,7 @@ i32 FUN_005f1580(GameObject_s *src, PART_s *dst) {
     p = &src->collision_position;
   }
   dst->b23d = 0;
-  if (FUN_005f14c0(&dst->position, p, &dst->velocity) == 0) {
+  if (FUN_005f1490(&dst->position, p, &dst->velocity) == 0) {
     return 0;
   }
   dst->flags148 &= ~2;
@@ -1541,7 +1541,7 @@ i32 FUN_005f1580(GameObject_s *src, PART_s *dst) {
 
 extern i32 MAXPARTS;
 
-PART_s *FUN_005f1620(GameObject_s *ref, f32 range, f32 extra, PART_s *only) {
+PART_s *FUN_005f15f0(GameObject_s *ref, f32 range, f32 extra, PART_s *only) {
   f32 t;
   f32 d;
   f32 best;
@@ -1594,22 +1594,22 @@ PART_s *FUN_005f1620(GameObject_s *ref, f32 range, f32 extra, PART_s *only) {
   return result;
 }
 
-u16 GetUnk5f1810(GameObject_s *p) {
+u16 GetUnk5f17e0(GameObject_s *p) {
   if (p != 0)
     return p->plug_flags;
   return 0;
 }
 
-u16 FUN_005f1830(GameObject_s *p) {
+u16 FUN_005f1800(GameObject_s *p) {
   if (p != 0)
     return p->sb52;
   return 0;
 }
 
-extern i32 g_unk00ac7390;
-extern i32 g_unk009604c0;
-extern i32 g_unk009604c4;
-extern i32 g_unk00960524;
+extern i32 g_unk00ac6390;
+extern i32 g_unk0095f4c0;
+extern i32 g_unk0095f4c4;
+extern i32 g_unk0095f524;
 extern i32 blowup_gizmotype_id;
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
@@ -1621,11 +1621,11 @@ extern "C" i32 NewRayCastScaleYMask(nuvec_s *origin, nuvec_s *dir, f32 a, f32 b,
                                     i32 c, u32 mask);
 extern nuvec_s v001;
 
-struct Unk5f1850Best {
+struct Unk5f1820Best {
   void *found;
   u8 kind;
 };
-i32 FUN_005f1850(GameObject_s *obj, i32 mask) {
+i32 FUN_005f1820(GameObject_s *obj, i32 mask) {
   nuvec_s delta;
   nuvec_s origin;
   nuvec_s dir;
@@ -1640,7 +1640,7 @@ i32 FUN_005f1850(GameObject_s *obj, i32 mask) {
   i32 type;
   i32 i;
   NULISTHDR *list = &obj->items;
-  Unk5f1850Best hit;
+  Unk5f1820Best hit;
   memset(&hit, 0, sizeof(hit));
   NULISTLNK *n = NuListGetHead(list);
   if (n == 0)
@@ -1676,7 +1676,7 @@ i32 FUN_005f1850(GameObject_s *obj, i32 mask) {
     }
   }
   GameObject_s *p = Obj;
-  if (g_unk00aca8f8 == 0 && (hasA != 0 || hasB != 0)) {
+  if (g_unk00ac98f8 == 0 && (hasA != 0 || hasB != 0)) {
     for (i = 0; i < HIGHGAMEOBJECT; i++, p++) {
       i32 c;
       if (p->flags1430 & 1)
@@ -1688,14 +1688,14 @@ i32 FUN_005f1850(GameObject_s *obj, i32 mask) {
       c = p->character_context;
       if (CInfo[c].flags & 0x8000)
         continue;
-      if (p->b254 == 0 || p == obj || c == g_unk009604c0 ||
-          c == g_unk00960524 || c == g_unk009604c4)
+      if (p->b254 == 0 || p == obj || c == g_unk0095f4c0 ||
+          c == g_unk0095f524 || c == g_unk0095f4c4)
         continue;
       if (obj->flags1f8 & 0x10004)
         continue;
       if (!((p->flags1f8 ^ obj->flags1f8) & 0x10001) && hasA == 0)
         continue;
-      if (g_unk00aca00c != 0 && g_unk00aca00c(obj, p) != 0)
+      if (g_unk00ac900c != 0 && g_unk00ac900c(obj, p) != 0)
         continue;
       dist =
           NuVecDistSqr(&p->collision_position, &obj->collision_position, &diff);
@@ -1720,9 +1720,9 @@ i32 FUN_005f1850(GameObject_s *obj, i32 mask) {
       if ((fl & 1) || !(fl & 0x4000) || !(fl & 0x800000) || (fl & 0x20000000) ||
           !(fl & 0x8000))
         continue;
-      if (g_unk00ac7390 == 0 && p->sa8 != 0)
+      if (g_unk00ac6390 == 0 && p->sa8 != 0)
         continue;
-      if (g_unk00aca010 != 0 && g_unk00aca010(obj, p) != 0)
+      if (g_unk00ac9010 != 0 && g_unk00ac9010(obj, p) != 0)
         continue;
       if ((p->draw_flags & 0x42) &&
           !(PlayerItems_GetAllCarriedItemFlags(obj) & 0x800000))
@@ -1789,7 +1789,7 @@ fail:
   return 0;
 }
 
-static __declspec(noinline) i32 Unk5f1f20(GIZMOBLOWUP_s *p) {
+static __declspec(noinline) i32 Unk5f1ef0(GIZMOBLOWUP_s *p) {
   if (p != NULL && !(p->flags & 1) && (p->flags & 0x800000) &&
       (p->flags & 0x4000) && !(p->flags & 0x20000000)) {
     return 1;
@@ -1797,9 +1797,9 @@ static __declspec(noinline) i32 Unk5f1f20(GIZMOBLOWUP_s *p) {
   return 0;
 }
 
-void Unk005f1f50(GameObject_s *obj_) {
+void Unk005f1f20(GameObject_s *obj_) {
   GameObject_s *obj = obj_;
-  if (g_unk00960584 != -1 && obj->character_context == g_unk00960584) {
+  if (g_unk0095f584 != -1 && obj->character_context == g_unk0095f584) {
     if (obj->current_item != 0 && obj->current_item->type != 0 &&
         (obj->current_item->type->flags & 0x8000) != 0) {
       obj->current_item = 0;
@@ -1810,7 +1810,7 @@ void Unk005f1f50(GameObject_s *obj_) {
 
 u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 
-i32 Unk005f1fa0(GameObject_s *obj) {
+i32 Unk005f1f70(GameObject_s *obj) {
   if (obj->context_phase == 1) {
     if (obj->context_animation == obj->item->type->walk_action) {
       obj->movement_facing_angle = GamePad_InputAngle(obj, obj->p112c);
@@ -1820,7 +1820,7 @@ i32 Unk005f1fa0(GameObject_s *obj) {
   return 0;
 }
 
-struct LightList005f2830 {
+struct LightList005f2800 {
   NuDynamicLight **lights;
   u8 pad4;
   u8 flag5;
@@ -1841,7 +1841,7 @@ f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 extern "C" void NuVecRotateY2(nuvec_s *v, nuvec_s *v0, i32 a);
 static f32 NuSinApprox(i32 angle);
 
-i32 FUN_005f1ff0(GameObject_s *o) {
+i32 FUN_005f1fc0(GameObject_s *o) {
   nuvec_s *vel = &o->target_velocity;
   o->target_velocity.x = 0.0f;
   o->target_velocity.z = 0.0f;
@@ -1887,7 +1887,7 @@ i32 FUN_005f1ff0(GameObject_s *o) {
   return 0;
 }
 
-static void FUN_005f2190(GameObject_s *self, PLAYERITEM_s *item, numtx_s *out) {
+static void FUN_005f2160(GameObject_s *self, PLAYERITEM_s *item, numtx_s *out) {
   GameObject_s *const _t = self;
   if (_t != NULL && item != NULL && out != NULL) {
     i32 idx;
@@ -1918,7 +1918,7 @@ extern nuvec_s v001;
 extern i32 MAXPARTS;
 i32 PlayerItems_DontPickUpItemType(GameObject_s *obj, PLAYERITEMTYPE_s *type);
 
-static u8 *FUN_005f2270(GameObject_s *obj, PART_s *only) {
+static u8 *FUN_005f2240(GameObject_s *obj, PART_s *only) {
   nuvec_s diff;
   nuvec_s rot;
   NuVecRotateY(&rot, &v001, obj->movement_facing_angle);
@@ -1950,7 +1950,7 @@ static u8 *FUN_005f2270(GameObject_s *obj, PART_s *only) {
   return (u8 *)result;
 }
 
-i32 FUN_005f23e0(GameObject_s *obj) {
+i32 FUN_005f23b0(GameObject_s *obj) {
   if (obj->context_phase == 7) {
     obj->target_velocity.x = (obj->external_force.x - obj->position.x) * 5.0;
     obj->target_velocity.z = (obj->external_force.z - obj->position.z) * 5.0;
@@ -1963,7 +1963,7 @@ void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
 i32 FaceOpponent(GameObject_s *object, nuvec_s *position);
 
-i32 FUN_005f2420(GameObject_s *obj) {
+i32 FUN_005f23f0(GameObject_s *obj) {
   u8 m = obj->context_phase;
   if (m == 3) {
     FaceOpponent(obj, 0);
@@ -2021,20 +2021,20 @@ i32 FUN_005f2420(GameObject_s *obj) {
 
 struct OPTIONSSAVE_s;
 extern OPTIONSSAVE_s *Game_OptionsSave;
-extern char *g_unk00a957fc;
-extern char *g_unk00a95800;
+extern char *g_unk00a947fc;
+extern char *g_unk00a94800;
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 
-void FUN_005f25e0(GAMEMESSAGE_s *message, nuvec_s *position, f32 scale) {
+void FUN_005f25b0(GAMEMESSAGE_s *message, nuvec_s *position, f32 scale) {
   f32 size =
       Game_OptionsSave != 0 && Game_OptionsSave->widescreen != 0 ? 0.85f : 1.0f;
   size *= 0.15f;
-  if (g_unk00962178 != 0) {
-    Text3DEx((char *)g_unk00a95800, position->x, position->y + scale * 0.18f,
+  if (g_unk00961178 != 0) {
+    Text3DEx((char *)g_unk00a94800, position->x, position->y + scale * 0.18f,
              position->z, scale, scale, scale, 0, message->red, message->green,
              message->blue, message->alpha);
-    Text3DEx((char *)g_unk00a957fc, position->x, position->y - scale * 0.18f,
+    Text3DEx((char *)g_unk00a947fc, position->x, position->y - scale * 0.18f,
              position->z, scale, scale, scale, 0, message->red, message->green,
              message->blue, message->alpha);
   }
@@ -2046,7 +2046,7 @@ void FUN_005f25e0(GAMEMESSAGE_s *message, nuvec_s *position, f32 scale) {
            message->alpha);
 }
 
-char *FUN_005f27d0(variptr_u *buf, variptr_u *buf_end, i32 count) {
+char *FUN_005f27a0(variptr_u *buf, variptr_u *buf_end, i32 count) {
   if (buf == 0 || buf_end == 0 || count == 0)
     return 0;
   char *p = (char *)GameBufferAlloc(buf, buf_end, 8);
@@ -2061,7 +2061,7 @@ char *FUN_005f27d0(variptr_u *buf, variptr_u *buf_end, i32 count) {
   return 0;
 }
 
-void LightList_DestroyAll(LightList005f2830 *list) {
+void LightList_DestroyAll(LightList005f2800 *list) {
   i32 i = 0;
   if (list != 0) {
     while (list->lights[i] != 0) {
@@ -2088,16 +2088,16 @@ struct Unk00492cb0 {
   nuvec_s col;
   void SetPos(const f32 *v);
 };
-struct Cam00705500 *NuDynamicLightAlloc(void);
+struct Cam007054d0 *NuDynamicLightAlloc(void);
 
-struct Unk5f2880Set {
+struct Unk5f2850Set {
   Unk00492cb0 **entries;
   i8 cap;
   i8 count;
   i8 cur;
 };
 
-void Unk_005f2880(Unk5f2880Set *set, f32 *pos, f32 r, u32 color) {
+void Unk_005f2850(Unk5f2850Set *set, f32 *pos, f32 r, u32 color) {
   nuvec_s c;
   f32 *pos_local = pos;
   nuvec_s lo;
@@ -2138,50 +2138,50 @@ extern NURAND_s GAMERAND;
 float NuFloatRand(struct NURAND *rand);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 
-void FUN_005f2a00(f32 step) {
+void FUN_005f29d0(f32 step) {
   for (i32 i = 0; i < 4; i++) {
-    if (g_unk0096217c[i][0] == g_unk0096217c[i][1]) {
-      g_unk0096217c[i][0] = NuFloatRand((struct NURAND *)(((char *)&GAMERAND)));
+    if (g_unk0096117c[i][0] == g_unk0096117c[i][1]) {
+      g_unk0096117c[i][0] = NuFloatRand((struct NURAND *)(((char *)&GAMERAND)));
     }
-    g_unk0096217c[i][1] =
-        SeekLinearF(g_unk0096217c[i][1], g_unk0096217c[i][0], step);
+    g_unk0096117c[i][1] =
+        SeekLinearF(g_unk0096117c[i][1], g_unk0096117c[i][0], step);
   }
 }
 
-u32 FUN_005f2a60(int idx) {
+u32 FUN_005f2a30(int idx) {
   int i = idx % 4;
-  i32 g = (i32)(g_unk0096217c[i][1] * -140.0);
-  i32 b = (i32)(g_unk0096217c[i][1] * -15.0);
-  i32 a = (i32)(g_unk0096217c[i][1] * 70.0);
+  i32 g = (i32)(g_unk0096117c[i][1] * -140.0);
+  i32 b = (i32)(g_unk0096117c[i][1] * -15.0);
+  i32 a = (i32)(g_unk0096117c[i][1] * 70.0);
   i32 r = ((0x73 - g) << 8) & 0xff00;
   r |= (-16 - b) & 0xff;
   return ((a | -256) << 16) | r;
 }
 
-struct Unk5f2ad0Terr {
+struct Unk5f2aa0Terr {
   char pad0[0x1bac];
   i32 f1bac;
 };
 
 extern "C" struct TERRAIN_SET *CurTerr;
-extern i32 g_unk00960550;
+extern i32 g_unk0095f550;
 struct GIZMOBLOWUP_s;
 struct PLAYERITEMTYPE_s;
 PLAYERITEM_s *PlayerItems_AddItem(GameObject_s *obj, PLAYERITEMTYPE_s *type,
                                   GIZMOBLOWUP_s *blowup, i32 held, i32 current,
                                   i32 def, f32 f);
 
-void FUN_005f2ad0(PART_s *p) {
+void FUN_005f2aa0(PART_s *p) {
   PLAYERITEMTYPE_s *type = p->item_type;
   if (type == 0)
     return;
-  if (p->position.y < (f32)((Unk5f2ad0Terr *)CurTerr)->f1bac - 5.0) {
+  if (p->position.y < (f32)((Unk5f2aa0Terr *)CurTerr)->f1bac - 5.0) {
   clear:
     p->flags148 &= ~1;
     PlayerItem_ReleaseBlowup((nuvec_s *)&p->blowup.flags, 1);
     return;
   }
-  if ((p->flags10c & 0x400) != 0 && p->move_callback != (void *)FUN_005f08a0) {
+  if ((p->flags10c & 0x400) != 0 && p->move_callback != (void *)FUN_005f0870) {
     f32 t = p->item_timer - FRAMETIME;
     p->item_timer = t;
     if (t < 0.0f) {
@@ -2195,9 +2195,9 @@ void FUN_005f2ad0(PART_s *p) {
     if (t <= 0.0f) {
       p->item_lifetime = 0.0f;
       if ((type->flags & 0x1000) != 0) {
-        if ((*(void (*(*))(PLAYERITEMTYPE_s *, PART_s *, i32))&g_unk00aca004) !=
+        if ((*(void (*(*))(PLAYERITEMTYPE_s *, PART_s *, i32))&g_unk00ac9004) !=
             0)
-          (*(void (*(*))(PLAYERITEMTYPE_s *, PART_s *, i32))&g_unk00aca004)(
+          (*(void (*(*))(PLAYERITEMTYPE_s *, PART_s *, i32))&g_unk00ac9004)(
               type, p, 0);
         goto clear;
       }
@@ -2208,15 +2208,15 @@ void FUN_005f2ad0(PART_s *p) {
     u64 bit = 1ULL << type->index;
     pl->ub48 |= bit;
   }
-  if ((*(void (*(*))(i32, i32, void *, void *, f32, i32, i32))&g_unk00aca000) !=
+  if ((*(void (*(*))(i32, i32, void *, void *, f32, i32, i32))&g_unk00ac9000) !=
       0)
-    (*(void (*(*))(i32, i32, void *, void *, f32, i32, i32))&g_unk00aca000)(
+    (*(void (*(*))(i32, i32, void *, void *, f32, i32, i32))&g_unk00ac9000)(
         0, 0, p, type, p->item_lifetime, (i32)p, (i32)p % 5);
   if ((p->flags148 & 2) == 0 && (p->b21a & 0x10) != 0) {
     GameObject_s *o = (GameObject_s *)p->target;
     if (o != 0 && (o->flags1fc & 1) != 0 && (o->flags1fc & 0x1000) != 0 &&
         o->b257 == 0 &&
-        (g_unk00960550 == -1 || o->character_context != g_unk00960550 ||
+        (g_unk0095f550 == -1 || o->character_context != g_unk0095f550 ||
          (o->context_phase != 1 && o->context_phase != 0)) &&
         ((o->p54->game_character->flags148 & 0x200) == 0 ||
          (o->flags1418 & 0x400000) != 0 || (type->flags & 0x200000) == 0)) {
@@ -2224,7 +2224,7 @@ void FUN_005f2ad0(PART_s *p) {
       f32 dist = NuVecXZDistSqr(&p->position, &o->collision_position, &d);
       f32 r = o->radius + p->collision_radius;
       if (dist < r * r) {
-        GIZMOBLOWUP_s *id = FUN_005edc20(WORLD, &p->blowup.flags);
+        GIZMOBLOWUP_s *id = FUN_005edbf0(WORLD, &p->blowup.flags);
         if (PlayerItems_AddItem(o, type, id, 1, 1, 0, p->item_lifetime) != 0)
           p->flags148 &= ~1;
       }
@@ -2232,7 +2232,7 @@ void FUN_005f2ad0(PART_s *p) {
   }
 }
 
-struct Unk5f3720Mtx {
+struct Unk5f36f0Mtx {
   nuvec_s r0;
   f32 w0;
   nuvec_s r1;
@@ -2242,14 +2242,14 @@ struct Unk5f3720Mtx {
   nuvec_s t;
   f32 w3;
 };
-extern u32 g_unk009623b4;
+extern u32 g_unk009613b4;
 
-PART_s *FUN_005f2d70(i32 a, void *b, nuvec_s *c, PLAYERITEMTYPE_s *d,
+PART_s *FUN_005f2d40(i32 a, void *b, nuvec_s *c, PLAYERITEMTYPE_s *d,
                      BLOWUPREF_s *e, i32 f, i32 g, void *h, f32 i);
-extern i32 g_unk00963234;
-void FUN_005f0650(PART_s *);
-void FUN_005f06c0(PART_s *);
-struct Unk5f2d70Tgt {
+extern i32 g_unk00962234;
+void FUN_005f0620(PART_s *);
+void FUN_005f0690(PART_s *);
+struct Unk5f2d40Tgt {
   char *p;
   u8 kind;
 };
@@ -2257,16 +2257,16 @@ struct PART_s;
 i32 ObjHitObj_Flags(GameObject_s *object);
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
 
-PART_s *FUN_005f2d70(i32 a, void *b, nuvec_s *c, PLAYERITEMTYPE_s *d,
+PART_s *FUN_005f2d40(i32 a, void *b, nuvec_s *c, PLAYERITEMTYPE_s *d,
                      BLOWUPREF_s *e, i32 f, i32 g, void *h, f32 i) {
   AddPartParams p = Default_ADDPART;
   PLAYERITEMTYPE_s *type = d;
-  Unk5f2d70Tgt *tgt = (Unk5f2d70Tgt *)g;
+  Unk5f2d40Tgt *tgt = (Unk5f2d40Tgt *)g;
   PART_s *part = 0;
   nuvec_s center;
   GIZMOBLOWUP_s *giz;
   if (b != 0 && c != 0) {
-    giz = FUN_005edc20(WORLD, (u32 *)(void *)e);
+    giz = FUN_005edbf0(WORLD, (u32 *)(void *)e);
     p.matrix = (numtx_s *)b;
     p.velocity = c;
     NuSpecialGetRadius(&type->special, &center, &p.start_radius);
@@ -2281,7 +2281,7 @@ PART_s *FUN_005f2d70(i32 a, void *b, nuvec_s *c, PLAYERITEMTYPE_s *d,
       p.flags |= 2;
       if (type->flags & 0x400000) {
         p.flags |= 0x101;
-      } else if (p.part_id == g_unk00963234) {
+      } else if (p.part_id == g_unk00962234) {
         p.flags |= 1;
       }
     }
@@ -2292,17 +2292,17 @@ PART_s *FUN_005f2d70(i32 a, void *b, nuvec_s *c, PLAYERITEMTYPE_s *d,
         p.start_radius = p.start_radius * 0.75;
       }
     }
-    p.collision_fn = (PART_ACTION)g_unk00ac9ff8;
+    p.collision_fn = (PART_ACTION)g_unk00ac8ff8;
     p.time_step = FRAMETIME;
-    p.unknown_fn_48 = FUN_005f2ad0;
-    p.stop_fn = FUN_005f0650;
-    p.draw_fn = FUN_005f0c80;
-    p.kill_fn = (PART_KILL)g_unk00ac9ff4;
+    p.unknown_fn_48 = FUN_005f2aa0;
+    p.stop_fn = FUN_005f0620;
+    p.draw_fn = FUN_005f0c50;
+    p.kill_fn = (PART_KILL)g_unk00ac8ff4;
     part = AddPart(&p);
     if (part != 0) {
       part->target_kind = 0;
       if (tgt != 0 && tgt->p != 0) {
-        part->move_callback = (void *)FUN_005f08a0;
+        part->move_callback = (void *)FUN_005f0870;
         if (tgt->kind == 1) {
           part->guided_target = ((GameObject_s *)tgt->p)->collision_position;
           part->recipient = (GameObject_s *)tgt->p;
@@ -2319,15 +2319,15 @@ PART_s *FUN_005f2d70(i32 a, void *b, nuvec_s *c, PLAYERITEMTYPE_s *d,
         }
         part->target_kind = tgt->kind;
       } else if (type->flags & 0x2020000) {
-        part->move_callback = (void *)FUN_005f0720;
+        part->move_callback = (void *)FUN_005f06f0;
       }
       part->reflection_height = 2000000.0f;
-      part->impact_callback = (void *)FUN_005f06c0;
+      part->impact_callback = (void *)FUN_005f0690;
       part->force_flags = ObjHitObj_Flags((GameObject_s *)a);
       if (type->flags & 0x1000000)
         part->force_flags |= 0x10000;
       part->flags148 &= ~0x20000;
-      FUN_005edb90(&part->blowup, WORLD, giz);
+      FUN_005edb60(&part->blowup, WORLD, giz);
       part->b21a |= 4;
       part->item_lifetime = i;
       part->item_type = type;
@@ -2345,9 +2345,9 @@ PART_s *FUN_005f2d70(i32 a, void *b, nuvec_s *c, PLAYERITEMTYPE_s *d,
         giz->b122 |= 1;
       }
       if ((type->flags & 0x80) && i > 0.0f) {
-        u32 idx = FUN_005f2a60(
+        u32 idx = FUN_005f2a30(
             ((i32)((char *)giz - (char *)WORLD->gizmo_blowups) / 0x12c) % 4);
-        Unk_005f2880((Unk5f2880Set *)WORLD->f53a0, &part->position.x, 1.0f,
+        Unk_005f2850((Unk5f2850Set *)WORLD->f53a0, &part->position.x, 1.0f,
                      idx);
       }
     }
@@ -2355,12 +2355,12 @@ PART_s *FUN_005f2d70(i32 a, void *b, nuvec_s *c, PLAYERITEMTYPE_s *d,
   return part;
 }
 
-void FUN_005f3160(GameObject_s *obj, PLAYERITEM_s *item) {
+void FUN_005f3130(GameObject_s *obj, PLAYERITEM_s *item) {
   GameObject_s *o = obj;
   PLAYERITEM_s *it = item;
   i32 hit = 0;
   GameObject_s *h = 0;
-  Unk5f3720Mtx m;
+  Unk5f36f0Mtx m;
   nuvec_s u;
   f32 *f = &it->lifetime;
   if (obj == 0 || item == 0)
@@ -2377,7 +2377,7 @@ void FUN_005f3160(GameObject_s *obj, PLAYERITEM_s *item) {
     v.y = (o->collision_max.y - o->collision_min.y) * 0.75 + o->collision_min.y;
     v.z = o->collision_position.z;
     NuVecSub(&dir, &m.t, &v);
-    if (NewRayCastScaleYMask(&v, &dir, 0.0f, 1.0f, 0, g_unk009623b4 | 0x1f) !=
+    if (NewRayCastScaleYMask(&v, &dir, 0.0f, 1.0f, 0, g_unk009613b4 | 0x1f) !=
         0)
       hit = 1;
   } else {
@@ -2416,7 +2416,7 @@ void FUN_005f3160(GameObject_s *obj, PLAYERITEM_s *item) {
       s.p = o->plug_target;
     }
     PART_s *r =
-        FUN_005f2d70((i32)obj, &m, &u, it->type, &it->id, 2, (i32)&s, h, *f);
+        FUN_005f2d40((i32)obj, &m, &u, it->type, &it->id, 2, (i32)&s, h, *f);
     if (r != 0) {
       if (it->b25 & 1)
         r->b21a |= 0x80;
@@ -2429,15 +2429,15 @@ void FUN_005f3160(GameObject_s *obj, PLAYERITEM_s *item) {
   }
 }
 
-void FUN_005f3420(GameObject_s *obj, u8 *p, u8 v) {
+void FUN_005f33f0(GameObject_s *obj, u8 *p, u8 v) {
   if (obj != 0 && p != 0) {
     p[0x26] = v;
-    FUN_005f11e0(obj);
+    FUN_005f11b0(obj);
   }
 }
 
 void PlayerItem_ReleaseBlowup(nuvec_s *pos, u32 flag);
-void FUN_005f13d0(GameObject_s *obj);
+void FUN_005f13a0(GameObject_s *obj);
 extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 
@@ -2457,30 +2457,30 @@ void PlayerItems_RemoveItem(GameObject_s *obj, PLAYERITEM_s *item, i32 drop) {
     NuListRemove(&obj->items, &item->link);
     memset(item, 0, sizeof(*item));
     NuListAppend(&obj->free_items, &item->link);
-    FUN_005f13d0(obj);
+    FUN_005f13a0(obj);
   }
 }
 
 void PlayerItems_RemoveItem(GameObject_s *obj, PLAYERITEM_s *item, i32 drop);
 
-PART_s *FUN_005f3520(GameObject_s *src, GIZMOBLOWUP_s *dst) {
+PART_s *FUN_005f34f0(GameObject_s *src, GIZMOBLOWUP_s *dst) {
   BLOWUPREF_s id;
   nuvec_s vec;
   PLAYERITEMTYPE_s *type;
   if (src && dst && dst->type && dst->type->b106 != -1) {
     type = PlayerItemType_FindFromIx(dst->type->b106);
-    if (type && FUN_005edb90(&id, WORLD, dst)) {
+    if (type && FUN_005edb60(&id, WORLD, dst)) {
       i32 ix = src->p54->game_character->hand_locators[0];
       nuvec_s *from;
       if (ix != -1 && src->p50->points_of_interest[ix] != 0)
         from = (nuvec_s *)&src->locator_matrices[ix].m30;
       else
         from = &src->collision_position;
-      if (FUN_005f14c0(&dst->position, from, &vec)) {
+      if (FUN_005f1490(&dst->position, from, &vec)) {
         PART_s *r =
-            FUN_005f2d70(0, dst, &vec, type, &id, 1, 0, src, type->lifetime);
+            FUN_005f2d40(0, dst, &vec, type, &id, 1, 0, src, type->lifetime);
         if (r) {
-          Unk_005f0ec0(src, type);
+          Unk_005f0e90(src, type);
           r->item_timer = 0.5f;
           r->flags10c |= 0x400;
           r->b23d = 1;
@@ -2492,19 +2492,19 @@ PART_s *FUN_005f3520(GameObject_s *src, GIZMOBLOWUP_s *dst) {
   return 0;
 }
 
-struct Unk5f3630Entry {
+struct Unk5f3600Entry {
   char pad0[4];
   u8 f4;
 };
-struct Unk5f3630Set {
-  Unk5f3630Entry **entries;
+struct Unk5f3600Set {
+  Unk5f3600Entry **entries;
   i8 pad4;
   i8 count;
   u8 f6;
 };
 
-void Unk_005f3630(Unk5f3630Set *set) {
-  FUN_005f2a00(FRAMETIME);
+void Unk_005f3600(Unk5f3600Set *set) {
+  FUN_005f29d0(FRAMETIME);
   if (set != 0) {
     i32 i = 0;
     if (set->count > 0) {
@@ -2532,7 +2532,7 @@ void PlayerItems_RemoveItems(GameObject_s *obj, i32 a, i32 b, i32 drop,
   }
 }
 
-void FUN_005f3700(GameObject_s *obj, i32 drop) {
+void FUN_005f36d0(GameObject_s *obj, i32 drop) {
   if (obj != 0)
     PlayerItems_RemoveItem(obj, obj->current_item, drop);
 }
@@ -2558,7 +2558,7 @@ int PlayerItems_DropItem(GameObject_s *obj, PLAYERITEM_s *item, int drop,
   else
     idx = o->p54->game_character->hand_locators[0];
   PlayerItems_RemoveItem(obj, item, 0);
-  Unk5f3720Mtx m;
+  Unk5f36f0Mtx m;
   nuvec_s v;
   nuvec_s dir;
   nuvec_s u;
@@ -2571,7 +2571,7 @@ int PlayerItems_DropItem(GameObject_s *obj, PLAYERITEM_s *item, int drop,
     v.y = (o->collision_max.y - o->collision_min.y) * 0.75 + o->collision_min.y;
     v.z = o->collision_position.z;
     NuVecSub(&dir, &m.t, &v);
-    if (NewRayCastScaleYMask(&v, &dir, 0.0f, 1.0f, 0, g_unk009623b4 | 0x1f) !=
+    if (NewRayCastScaleYMask(&v, &dir, 0.0f, 1.0f, 0, g_unk009613b4 | 0x1f) !=
         0)
       hit = 1;
   } else {
@@ -2598,7 +2598,7 @@ int PlayerItems_DropItem(GameObject_s *obj, PLAYERITEM_s *item, int drop,
     mode = 2;
   else if (drop != 0)
     mode = 1;
-  return (i32)FUN_005f2d70(0, &m, &u, type, &id, mode, 0, 0, f);
+  return (i32)FUN_005f2d40(0, &m, &u, type, &id, mode, 0, 0, f);
 }
 
 void PlayerItems_DropItems(GameObject_s *obj, unsigned __int64 need,
@@ -2615,9 +2615,9 @@ void PlayerItems_DropItems(GameObject_s *obj, unsigned __int64 need,
           if ((u8)obj->b24c == 0xff && (f & 1) != 0) {
             nuvec_s v;
             u16 ang = qrand();
-            v.x = NuSinApprox(ang) * g_unk0096216c + obj->velocity.x;
-            v.z = NuCosApprox(ang) * g_unk0096216c + obj->velocity.z;
-            v.y = g_unk0096216c;
+            v.x = NuSinApprox(ang) * g_unk0096116c + obj->velocity.x;
+            v.z = NuCosApprox(ang) * g_unk0096116c + obj->velocity.z;
+            v.y = g_unk0096116c;
             PlayerItems_DropItem(obj, node, drop, &v);
           } else {
             PlayerItems_DropItem(obj, node, drop, 0);
@@ -2636,15 +2636,15 @@ int PlayerItems_DropCurrentItem(GameObject_s *obj, int a, nuvec_s *v) {
 
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 
-static i32 FUN_005f3b10(GameObject_s *obj, PLAYERITEM_s *item, i32 a) {
-  if (g_playeritem_962148 > 0.0f && (item->type->flags & 1) != 0 &&
+static i32 FUN_005f3ae0(GameObject_s *obj, PLAYERITEM_s *item, i32 a) {
+  if (g_playeritem_961148 > 0.0f && (item->type->flags & 1) != 0 &&
       (item->b25 & 1) == 0 && item->ammo == 0) {
     if (PlayerItems_DropItem(obj, item, 0, 0) != 0) {
       return 1;
     }
   }
   if (item->type->putaway_count != 0) {
-    i32 idx = FUN_005f0f60(obj, item);
+    i32 idx = FUN_005f0f30(obj, item);
     if (idx == -1) {
       if (a != 0) {
         if ((item->b25 & 1) == 0) {
@@ -2659,7 +2659,7 @@ static i32 FUN_005f3b10(GameObject_s *obj, PLAYERITEM_s *item, i32 a) {
       PLAYERITEMPLACE_s *slot;
       if (obj != 0) {
         item->state = 0;
-        FUN_005f11e0(obj);
+        FUN_005f11b0(obj);
       }
       slot = &item->type->putaway[idx];
       item->place = slot;
@@ -2668,7 +2668,7 @@ static i32 FUN_005f3b10(GameObject_s *obj, PLAYERITEM_s *item, i32 a) {
   } else {
     if (obj != 0) {
       item->state = 0;
-      FUN_005f11e0(obj);
+      FUN_005f11b0(obj);
     }
     item->place = 0;
   }
@@ -2678,17 +2678,17 @@ static i32 FUN_005f3b10(GameObject_s *obj, PLAYERITEM_s *item, i32 a) {
   return 1;
 }
 
-void FUN_005f3bf0(GameObject_s *obj) {
+void FUN_005f3bc0(GameObject_s *obj) {
   PLAYERITEM_s *item;
-  if (obj->character_context != g_unk00960550) {
+  if (obj->character_context != g_unk0095f550) {
     return;
   }
   u8 t = obj->context_phase;
   if (t == 4) {
     item = (PLAYERITEM_s *)obj->context_object;
     if (item != NULL && (item->flags & 1)) {
-      if (FUN_005f3b10(obj, item, (char)obj->b9e1) == 0) {
-        FUN_005f3420(obj, (u8 *)obj->context_object, 2);
+      if (FUN_005f3ae0(obj, item, (char)obj->b9e1) == 0) {
+        FUN_005f33f0(obj, (u8 *)obj->context_object, 2);
       }
       obj->context_object = (void *)NULL;
     }
@@ -2697,7 +2697,7 @@ void FUN_005f3bf0(GameObject_s *obj) {
   } else if (t == 5) {
     if (obj->context_object != NULL) {
       ((u8 *)obj->context_object)[0x26] = 2;
-      FUN_005f11e0(obj);
+      FUN_005f11b0(obj);
       obj->character_context = -1;
       ResetAnimPacket((ANIMPACKET_s *)&obj->anim_time, -1);
     }
@@ -2705,14 +2705,14 @@ void FUN_005f3bf0(GameObject_s *obj) {
 }
 
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
-extern i16 g_unk00961aa4;
-extern i16 g_unk00961aa8;
+extern i16 g_unk00960aa4;
+extern i16 g_unk00960aa8;
 
-static int Unk_005f3ca0(GameObject_s *obj, PLAYERITEM_s *item, int a, int b) {
+static int Unk_005f3c70(GameObject_s *obj, PLAYERITEM_s *item, int a, int b) {
   GameObject_s *o = obj;
   PLAYERITEM_s *it = item;
   if (o != 0 && it != 0) {
-    if (g_playeritem_962148 > 0.0f && (it->type->flags & 1) != 0 &&
+    if (g_playeritem_961148 > 0.0f && (it->type->flags & 1) != 0 &&
         (it->b25 & 1) == 0 && it->ammo == 0 &&
         PlayerItems_DropItem(obj, item, 0, 0) != 0)
       return 1;
@@ -2723,18 +2723,18 @@ static int Unk_005f3ca0(GameObject_s *obj, PLAYERITEM_s *item, int a, int b) {
       return 0;
     }
     if (a != 0)
-      FUN_005f3bf0(o);
+      FUN_005f3bc0(o);
     if (it->state != 0 && it->state != 1) {
       if (a != 0) {
-        FUN_005f3420(o, (u8 *)it, 1);
-        o->character_context = g_unk00960550;
+        FUN_005f33f0(o, (u8 *)it, 1);
+        o->character_context = g_unk0095f550;
         o->context_phase = 4;
         o->b9e1 = (u8)b;
         u16 anim = (u16)it->type->in_action;
         if (anim != 0xffff)
           o->context_animation = anim;
         else
-          o->context_animation = g_unk00961aa4;
+          o->context_animation = g_unk00960aa4;
         f32 d =
             AnimDuration(o->character_id, o->context_animation, 0.0f, 0.0f, 1);
         o->context_timer = d;
@@ -2748,14 +2748,14 @@ static int Unk_005f3ca0(GameObject_s *obj, PLAYERITEM_s *item, int a, int b) {
         i16 sfx = it->type->sfx_putaway;
         if (sfx != -1)
           GameAudio_PlaySfxById(sfx, &o->collision_position, 0, 0);
-        return FUN_005f3b10(o, it, b);
+        return FUN_005f3ae0(o, it, b);
       }
     }
   }
   return 1;
 }
 
-int PlayerItems_CanAddItem_005f3e70(GameObject_s *obj, PLAYERITEMTYPE_s *type,
+int PlayerItems_CanAddItem_005f3e40(GameObject_s *obj, PLAYERITEMTYPE_s *type,
                                     PLAYERITEM_s *skip) {
   if (obj == 0 || type == 0) {
     return 0;
@@ -2770,7 +2770,7 @@ int PlayerItems_CanAddItem_005f3e70(GameObject_s *obj, PLAYERITEMTYPE_s *type,
       u8 k = node->state;
       if (k == 2 || k == 3) {
         if (type->hold.mask & node->type->hold.mask) {
-          if (Unk_005f3ca0(obj, node, 0, 1) == 0) {
+          if (Unk_005f3c70(obj, node, 0, 1) == 0) {
             result = 0;
           }
         }
@@ -2780,22 +2780,22 @@ int PlayerItems_CanAddItem_005f3e70(GameObject_s *obj, PLAYERITEMTYPE_s *type,
   return result;
 }
 
-u8 *Unk_005f3f00(GameObject_s *obj, PLAYERITEM_s *item, i32 c, i32 b) {
+u8 *Unk_005f3ed0(GameObject_s *obj, PLAYERITEM_s *item, i32 c, i32 b) {
   if (obj != 0 && item != 0 &&
-      !(g_playeritem_962148 > 0.0f && (item->type->flags & 1) != 0 &&
+      !(g_playeritem_961148 > 0.0f && (item->type->flags & 1) != 0 &&
         (item->b25 & 1) == 0 && item->ammo == 0) &&
-      Unk_005edb40(item) == 0) {
-    FUN_005f3bf0(obj);
+      Unk_005edb10(item) == 0) {
+    FUN_005f3bc0(obj);
     item->flags |= 2;
     if (item->type->hold.id != -1) {
-      FUN_005f3bf0(obj);
+      FUN_005f3bc0(obj);
       if (item->state == 2) {
         item->hold_timer = item->type->hold_time;
-      } else if (PlayerItems_CanAddItem_005f3e70(obj, item->type, item) != 0) {
+      } else if (PlayerItems_CanAddItem_005f3e40(obj, item->type, item) != 0) {
         i16 sfx;
         if (b != 0) {
-          FUN_005f3420(obj, (u8 *)item, 3);
-          obj->character_context = g_unk00960550;
+          FUN_005f33f0(obj, (u8 *)item, 3);
+          obj->character_context = g_unk0095f550;
           obj->context_phase = 5;
           obj->context_object = (void *)((u8 *)item);
           obj->b9e1 = (u8)c;
@@ -2803,7 +2803,7 @@ u8 *Unk_005f3f00(GameObject_s *obj, PLAYERITEM_s *item, i32 c, i32 b) {
           if (anim != -1)
             obj->context_animation = anim;
           else
-            obj->context_animation = g_unk00961aa8;
+            obj->context_animation = g_unk00960aa8;
           f32 d = AnimDuration(obj->character_id, obj->context_animation, 0.0f,
                                0.0f, 1);
           obj->context_timer = d;
@@ -2813,7 +2813,7 @@ u8 *Unk_005f3f00(GameObject_s *obj, PLAYERITEM_s *item, i32 c, i32 b) {
           if (sfx != -1)
             GameAudio_PlaySfxById(sfx, &obj->collision_position, 0, 0);
         } else {
-          FUN_005f3420(obj, (u8 *)item, 2);
+          FUN_005f33f0(obj, (u8 *)item, 2);
           PLAYERITEMTYPE_s *type = item->type;
           item->place = &type->hold;
           item->hold_timer = type->hold_time;
@@ -2832,7 +2832,7 @@ u8 *Unk_005f3f00(GameObject_s *obj, PLAYERITEM_s *item, i32 c, i32 b) {
   return 0;
 }
 
-u8 *Unk_005f40d0(GameObject_s *obj, u64 need, u64 excl, i32 c, i32 b) {
+u8 *Unk_005f40a0(GameObject_s *obj, u64 need, u64 excl, i32 c, i32 b) {
   if (obj != 0) {
     i32 best = -1;
     PLAYERITEM_s *cand = 0;
@@ -2862,7 +2862,7 @@ u8 *Unk_005f40d0(GameObject_s *obj, u64 need, u64 excl, i32 c, i32 b) {
           node = next;
         } while (next != 0);
         if (cand != 0)
-          return Unk_005f3f00(obj, cand, c, b);
+          return Unk_005f3ed0(obj, cand, c, b);
       }
     }
   }
@@ -2906,7 +2906,7 @@ PLAYERITEM_s *PlayerItems_AddItem(GameObject_s *obj, PLAYERITEMTYPE_s *type,
     NuListAppend(&ob->items, &it->link);
     it->flags |= 1;
     it->type = t;
-    FUN_005edb90(&it->id, WORLD, blowup);
+    FUN_005edb60(&it->id, WORLD, blowup);
     it->ammo = t->max_ammo;
     if (def != 0)
       it->b25 |= 1;
@@ -2916,11 +2916,11 @@ PLAYERITEM_s *PlayerItems_AddItem(GameObject_s *obj, PLAYERITEMTYPE_s *type,
       else
         it->lifetime = it->type->lifetime;
     }
-    if (((held != 0 || current != 0) && Unk_005f3f00(o, it, current, 0) != 0) ||
-        FUN_005f3b10(o, it, 1) != 0) {
+    if (((held != 0 || current != 0) && Unk_005f3ed0(o, it, current, 0) != 0) ||
+        FUN_005f3ae0(o, it, 1) != 0) {
       if (it->place != 0)
         it->scale = it->place->scale;
-      FUN_005f13d0(obj);
+      FUN_005f13a0(obj);
       if ((it->type->flags & 0x8000) != 0 && it->type->terrain_id != -1) {
         if (o->sb54 != -1) {
           DeletePlatinst(o->sb54);
@@ -2958,15 +2958,15 @@ void PlayerItems_Consume(struct GameObject_s *object, u8 amount) {
   }
   obj->current_item->ammo -= amount;
   if (obj->current_item->ammo <= 0) {
-    if (g_playeritem_962148 > 0.0f) {
-      obj->current_item->hold_timer = g_playeritem_962148;
+    if (g_playeritem_961148 > 0.0f) {
+      obj->current_item->hold_timer = g_playeritem_961148;
     } else {
       PlayerItems_DropCurrentItem(obj, 0, NULL);
     }
   }
 }
 
-i32 FUN_005f4550(GameObject_s *a, GameObject_s *b, i32 c) {
+i32 FUN_005f4520(GameObject_s *a, GameObject_s *b, i32 c) {
   if (a != 0 && b != 0) {
     nuvec_s v;
     nuvec_s *pv = 0;
@@ -3011,11 +3011,11 @@ i32 FUN_005f4550(GameObject_s *a, GameObject_s *b, i32 c) {
           p2 = (nuvec_s *)&a->locator_matrices[i2].m30;
         else
           p2 = &a->collision_position;
-        if (FUN_005f14c0(p1, p2, &v) != 0)
+        if (FUN_005f1490(p1, p2, &v) != 0)
           pv = &v;
         i32 d = PlayerItems_DropItem(b, best, 1, pv);
         if (d != 0)
-          SetUnk5f06a0Field238((PART_s *)d, (i32)a);
+          SetUnk5f0670Field238((PART_s *)d, (i32)a);
         return d;
       }
     }
@@ -3024,12 +3024,12 @@ i32 FUN_005f4550(GameObject_s *a, GameObject_s *b, i32 c) {
 }
 
 extern "C" void PlatOnOff(i32 index, i32 enabled);
-extern u32 g_unk0095f730;
+extern u32 g_unk0095e730;
 
-static void FUN_005f4730(GameObject_s *o) {
+static void FUN_005f4700(GameObject_s *o) {
   i32 ready = 0;
-  if (*(i32 *)&g_unk00960584 != -1 &&
-      o->character_context == *(i32 *)&g_unk00960584) {
+  if (*(i32 *)&g_unk0095f584 != -1 &&
+      o->character_context == *(i32 *)&g_unk0095f584) {
     f32 reach = o->p54->game_character->stop_speed * o->scale;
     f32 dist = o->velocity.x * o->velocity.x + o->velocity.y * o->velocity.y +
                o->velocity.z * o->velocity.z;
@@ -3045,7 +3045,7 @@ static void FUN_005f4730(GameObject_s *o) {
     if (o->context_phase == 0) {
       f32 af;
       f32 *ap;
-      if (o->blowup != 0 && Unk5f1f20(o->blowup) == 0) {
+      if (o->blowup != 0 && Unk5f1ef0(o->blowup) == 0) {
         o->context_object = 0;
         o->character_context = -1;
         return;
@@ -3090,7 +3090,7 @@ static void FUN_005f4730(GameObject_s *o) {
         o->character_context = -1;
         return;
       }
-      if (ready == 0 && !(o->p112c->buttons_pressed & g_unk0095f730)) {
+      if (ready == 0 && !(o->p112c->buttons_pressed & g_unk0095e730)) {
         if (o->context_duration > 0.0f) {
           o->context_duration = o->context_duration - FRAMETIME;
         } else {
@@ -3137,13 +3137,13 @@ static void FUN_005f4730(GameObject_s *o) {
   }
 }
 
-void FUN_005f4b50(WORLDINFO_s *world) {
-  KEPTITEM *slot = g_unk00ac9ce8;
+void FUN_005f4b20(WORLDINFO_s *world) {
+  KEPTITEM *slot = g_unk00ac8ce8;
   for (i32 i = 0; i < 32; i++, slot++) {
     u32 *id = &slot->id.flags;
     if (slot->flags & 1) {
-      GIZMOBLOWUP_s *item = FUN_005edc20(world, id);
-      if (g_unk00aca008 != 0 && slot->player != -1) {
+      GIZMOBLOWUP_s *item = FUN_005edbf0(world, id);
+      if (g_unk00ac9008 != 0 && slot->player != -1) {
         GameObject_s *obj = Player[slot->player];
         PLAYERITEM_s *r =
             PlayerItems_AddItem(obj, slot->type, item, (slot->flags >> 2) & 1,
@@ -3157,7 +3157,7 @@ void FUN_005f4b50(WORLDINFO_s *world) {
         item->flags |= 0x20000000;
     }
   }
-  if (g_unk00aca008 == 0) {
+  if (g_unk00ac9008 == 0) {
     i32 i;
     GameObject_s *base = Obj;
     for (i = 0; i < HIGHGAMEOBJECT; i++) {
@@ -3167,7 +3167,7 @@ void FUN_005f4b50(WORLDINFO_s *world) {
         NULISTLNK *node = NuListGetHead(list);
         while (node != 0) {
           GIZMOBLOWUP_s *item =
-              FUN_005edc20(world, &((PLAYERITEM_s *)node)->id.flags);
+              FUN_005edbf0(world, &((PLAYERITEM_s *)node)->id.flags);
           if (item != 0)
             item->flags |= 0x20000000;
           node = NuListGetNext(list, node);
@@ -3178,13 +3178,13 @@ void FUN_005f4b50(WORLDINFO_s *world) {
   for (i32 j = 0; j < 8; j++) {
     GameObject_s *p = Player[j];
     if (p != 0 && (p->flags1fc & 1)) {
-      FUN_005f13d0(p);
+      FUN_005f13a0(p);
       if (p->flags1fc & 0x1000) {
         NULISTHDR *list = &p->items;
         NULISTLNK *node = NuListGetHead(list);
         while (node != 0) {
           if (((PLAYERITEM_s *)node)->type->flags & 0x8000) {
-            p->character_context = g_unk00960584;
+            p->character_context = g_unk0095f584;
             p->context_phase = 1;
             p->context_object = node;
             break;
@@ -3196,7 +3196,7 @@ void FUN_005f4b50(WORLDINFO_s *world) {
   }
 }
 
-static __declspec(noinline) void FUN_005f4d80(GameObject_s *obj, int flag,
+static __declspec(noinline) void FUN_005f4d50(GameObject_s *obj, int flag,
                                               int arg) {
   NULISTHDR *list = &obj->items;
   NULISTLNK *next;
@@ -3205,24 +3205,24 @@ static __declspec(noinline) void FUN_005f4d80(GameObject_s *obj, int flag,
     next = NuListGetNext(list, n);
     if (!(node->flags & 2)) {
       if (flag != 0) {
-        if (obj->character_context != g_unk00960550 ||
+        if (obj->character_context != g_unk0095f550 ||
             obj->context_phase != 4) {
-          Unk_005f3ca0(obj, node, 1, arg);
+          Unk_005f3c70(obj, node, 1, arg);
         } else if (obj->item != node)
-          Unk_005f3ca0(obj, node, 0, arg);
+          Unk_005f3c70(obj, node, 0, arg);
       } else
-        Unk_005f3ca0(obj, node, 0, arg);
+        Unk_005f3c70(obj, node, 0, arg);
     }
   }
 }
 
 i32 CurrentAnim(ANIMPACKET_s *packet);
 
-struct Unk63a200Ent;
+struct Unk63a1d0Ent;
 struct SGO_Action_s;
-extern SGO_Action_s *g_unk00942cb0;
+extern SGO_Action_s *g_unk00941cb0;
 
-void FUN_005f4e00(GameObject_s *obj) {
+void FUN_005f4dd0(GameObject_s *obj) {
   GameObject_s *o = obj;
   GameObject_s *ob = obj;
   PLAYERITEM_s *n;
@@ -3235,7 +3235,7 @@ void FUN_005f4e00(GameObject_s *obj) {
       CHARACTERANIM_s **slot = &ob->p50->animation_configs[ca];
       if (ob->p50->animation_configs[ca] != 0 && ((*slot)->flags & 0x100000)) {
         flag = 1;
-        FUN_005f4d80(obj, 0, 1);
+        FUN_005f4d50(obj, 0, 1);
       }
     }
     i32 count;
@@ -3249,13 +3249,13 @@ void FUN_005f4e00(GameObject_s *obj) {
         n->lifetime -= FRAMETIME;
         if (n->lifetime <= 0.0f) {
           n->lifetime = 0.0f;
-          FUN_005f2190(obj, n, &loc);
+          FUN_005f2160(obj, n, &loc);
           u64 tf = n->type->flags;
           if (tf & 0x1000) {
             PlayerItem_ReleaseBlowup((nuvec_s *)&n->id.flags, 1);
             if ((*(void (*(*))(PLAYERITEMTYPE_s *, PART_s *,
-                               i32))&g_unk00aca004) != 0)
-              (*(void (*(*))(PLAYERITEMTYPE_s *, PART_s *, i32))&g_unk00aca004)(
+                               i32))&g_unk00ac9004) != 0)
+              (*(void (*(*))(PLAYERITEMTYPE_s *, PART_s *, i32))&g_unk00ac9004)(
                   n->type, (PART_s *)&loc, 0);
             PlayerItems_RemoveItem(obj, n, 1);
           } else if (tf & 0x80) {
@@ -3267,16 +3267,16 @@ void FUN_005f4e00(GameObject_s *obj) {
     for (n = (PLAYERITEM_s *)NuListGetHead(&o->items); n != 0; n = next) {
       next = (PLAYERITEM_s *)NuListGetNext(&o->items, &n->link);
       u64 busy = n->type->flags & 0x8000;
-      if (busy != 0 && (i32)ob->character_context != *(i32 *)&g_unk00960584) {
+      if (busy != 0 && (i32)ob->character_context != *(i32 *)&g_unk0095f584) {
         PlayerItems_DropItem(obj, n, 0, 0);
         continue;
       }
-      if (*(i32 *)&g_unk00960584 != -1 &&
-          (i32)ob->character_context == *(i32 *)&g_unk00960584 && busy == 0) {
-        n->scale = SeekLinearF(n->scale, 0.0f, g_unk0096214c * FRAMETIME);
+      if (*(i32 *)&g_unk0095f584 != -1 &&
+          (i32)ob->character_context == *(i32 *)&g_unk0095f584 && busy == 0) {
+        n->scale = SeekLinearF(n->scale, 0.0f, g_unk0096114c * FRAMETIME);
       } else {
         i32 sel = ob->character_context;
-        i32 act = *(i32 *)&g_unk00960550;
+        i32 act = *(i32 *)&g_unk0095f550;
         if (ob->character_context == act && ob->context_phase == 4 &&
             ob->context_object == n)
           goto seek_done;
@@ -3285,35 +3285,35 @@ void FUN_005f4e00(GameObject_s *obj) {
         {
           if (n->place != 0)
             n->scale = SeekLinearF(n->scale, n->place->scale,
-                                   g_unk0096214c * FRAMETIME);
+                                   g_unk0096114c * FRAMETIME);
           else
-            n->scale = SeekLinearF(n->scale, 0.0f, g_unk0096214c * FRAMETIME);
+            n->scale = SeekLinearF(n->scale, 0.0f, g_unk0096114c * FRAMETIME);
         }
       }
     seek_done:
       if ((*(void (*(*))(i32, i32, void *, void *, f32, i32,
-                         i32))&g_unk00aca000) != 0)
-        (*(void (*(*))(i32, i32, void *, void *, f32, i32, i32))&g_unk00aca000)(
+                         i32))&g_unk00ac9000) != 0)
+        (*(void (*(*))(i32, i32, void *, void *, f32, i32, i32))&g_unk00ac9000)(
             (i32)obj, (i32)n, (u8 *)o + 0xb8, n->type, n->lifetime, 0, count);
       if (flag != 0)
         continue;
       switch (n->state) {
       case 1:
-        if ((i32)ob->character_context == *(i32 *)&g_unk00960550 &&
+        if ((i32)ob->character_context == *(i32 *)&g_unk0095f550 &&
             ob->context_phase == 4 && ob->context_object == n)
           break;
-        if (FUN_005f3b10(obj, n, 1) == 0) {
+        if (FUN_005f3ae0(obj, n, 1) == 0) {
           n->state = 2;
-          FUN_005f11e0(o);
+          FUN_005f11b0(o);
         }
         break;
       case 2:
-        if (g_unk00aca8f8 != 0 &&
+        if (g_unk00ac98f8 != 0 &&
             ((n->b25 & 1) || (n->type->flags & 0x2020001))) {
-          Unk_005f3ca0(obj, n, 1, 1);
+          Unk_005f3c70(obj, n, 1, 1);
           break;
         }
-        if (g_playeritem_962148 > 0.0f && (n->type->flags & 1) &&
+        if (g_playeritem_961148 > 0.0f && (n->type->flags & 1) &&
             !(n->b25 & 1) && n->ammo == 0) {
           n->hold_timer -= FRAMETIME;
           if (n->hold_timer <= 0.0f)
@@ -3323,21 +3323,21 @@ void FUN_005f4e00(GameObject_s *obj) {
         if (ob->b24c != -1 && n->type->hold_time > 0.0f) {
           n->hold_timer -= FRAMETIME;
           if (n->hold_timer <= 0.0f &&
-              (((u32 *)(Unk63a200Ent *)
-                    g_unk00942cb0)[ob->animation_index * 2 + 1] &
+              (((u32 *)(Unk63a1d0Ent *)
+                    g_unk00941cb0)[ob->animation_index * 2 + 1] &
                0x200) &&
-              g_unk00962150 != 0 && n->type->lifetime == 0.0f) {
+              g_unk00961150 != 0 && n->type->lifetime == 0.0f) {
             n->hold_timer = 0.0f;
-            Unk_005f3ca0(obj, n, 1, 0);
+            Unk_005f3c70(obj, n, 1, 0);
           }
         }
         break;
       case 3:
-        if ((i32)ob->character_context == *(i32 *)&g_unk00960550 &&
+        if ((i32)ob->character_context == *(i32 *)&g_unk0095f550 &&
             ob->context_phase == 5 && ob->context_object == n)
           break;
         n->state = 2;
-        FUN_005f11e0(o);
+        FUN_005f11b0(o);
         n->place = &n->type->hold;
         n->hold_timer = n->type->hold_time;
         break;
@@ -3356,7 +3356,7 @@ void FUN_005f4e00(GameObject_s *obj) {
         }
       }
     }
-    FUN_005f11e0(o);
+    FUN_005f11b0(o);
     ob->ub48_lo = 0;
     ob->ub48_hi = 0;
   }
@@ -3366,7 +3366,7 @@ PLAYERITEM_s *PlayerItems_AddItem(GameObject_s *obj, PLAYERITEMTYPE_s *type,
                                   GIZMOBLOWUP_s *blowup, i32 held, i32 current,
                                   i32 def, f32 f);
 
-void FUN_005f52c0(GameObject_s *obj, i32 current) {
+void FUN_005f5290(GameObject_s *obj, i32 current) {
   PLAYERITEMTYPE_s *type =
       PlayerItemType_FindFromIx(obj->p54->game_character->default_items[0]);
   if (type != 0) {
@@ -3383,13 +3383,13 @@ void FUN_005f52c0(GameObject_s *obj, i32 current) {
   }
 }
 
-extern i32 g_unk00963238;
-extern i16 g_unk00961ab0;
-extern i16 g_unk00961ab4;
-extern i16 g_unk00961ab8;
-extern i16 g_unk00961abc;
+extern i32 g_unk00962238;
+extern i16 g_unk00960ab0;
+extern i16 g_unk00960ab4;
+extern i16 g_unk00960ab8;
+extern i16 g_unk00960abc;
 
-i32 FUN_005f5350(GameObject_s *obj, GIZMOBLOWUP_s *a, PART_s *b) {
+i32 FUN_005f5320(GameObject_s *obj, GIZMOBLOWUP_s *a, PART_s *b) {
   GameObject_s *o = obj;
   u32 fl = o->p54->game_character->flags148;
   if ((fl & 0x80000000) != 0)
@@ -3407,12 +3407,12 @@ i32 FUN_005f5350(GameObject_s *obj, GIZMOBLOWUP_s *a, PART_s *b) {
           ((fl & 0x200) == 0 || (o->flags1418 & 0x400000) != 0 ||
            (t->flags & 0x200000) == 0)) {
         if ((t->flags & 0x8000) != 0) {
-          o->character_context = g_unk00960584;
+          o->character_context = g_unk0095f584;
           o->context_variant_flags &= 0xf7ffffff;
           o->context_phase = 0;
           o->context_object = a;
           o->b9e1 = 0;
-          if (g_unk00963238 != -1 && t->level_object == g_unk00963238)
+          if (g_unk00962238 != -1 && t->level_object == g_unk00962238)
             o->b9e1 = 1;
           o->context_animation = t->in_action;
           o->movement_facing_angle =
@@ -3426,8 +3426,8 @@ i32 FUN_005f5350(GameObject_s *obj, GIZMOBLOWUP_s *a, PART_s *b) {
             o->context_timer = 0.5f;
           return 1;
         }
-        if (PlayerItems_CanAddItem_005f3e70(obj, t, 0) != 0) {
-          o->character_context = g_unk00960550;
+        if (PlayerItems_CanAddItem_005f3e40(obj, t, 0) != 0) {
+          o->character_context = g_unk0095f550;
           o->context_phase = 0;
           o->context_object = a;
           o->movement_facing_angle =
@@ -3439,8 +3439,8 @@ i32 FUN_005f5350(GameObject_s *obj, GIZMOBLOWUP_s *a, PART_s *b) {
     }
   } else if (b != 0 && (t = b->item_type) != 0) {
     pos = &b->position;
-    if (PlayerItems_CanAddItem_005f3e70(obj, t, 0) != 0) {
-      o->character_context = g_unk00960550;
+    if (PlayerItems_CanAddItem_005f3e40(obj, t, 0) != 0) {
+      o->character_context = g_unk0095f550;
       o->context_phase = 1;
       o->context_object = b;
       o->movement_facing_angle = NuAtan2D(b->position.x - o->position.x,
@@ -3454,14 +3454,14 @@ i32 FUN_005f5350(GameObject_s *obj, GIZMOBLOWUP_s *a, PART_s *b) {
     o->context_animation = t->in_action;
   } else if (pos && pos->y > o->collision_position.y) {
     if ((t->flags & 0x400) != 0)
-      o->context_animation = g_unk00961ab8;
+      o->context_animation = g_unk00960ab8;
     else
-      o->context_animation = g_unk00961ab0;
+      o->context_animation = g_unk00960ab0;
   } else {
     if ((t->flags & 0x400) != 0)
-      o->context_animation = g_unk00961abc;
+      o->context_animation = g_unk00960abc;
     else
-      o->context_animation = g_unk00961ab4;
+      o->context_animation = g_unk00960ab4;
   }
   o->context_variant_flags &= 0xffffffbf;
   o->context_timer =
@@ -3471,7 +3471,7 @@ i32 FUN_005f5350(GameObject_s *obj, GIZMOBLOWUP_s *a, PART_s *b) {
   return 1;
 }
 
-void FUN_005f5680(GameObject_s *obj) {
+void FUN_005f5650(GameObject_s *obj) {
   if ((u8)obj->b24c == 0xff)
     PlayerItems_DropItems(obj, (unsigned __int64)-1, 0x20000000, 1, 1);
   else
@@ -3486,27 +3486,27 @@ struct PITargets {
 };
 
 extern i16 LEGOACT_SUPERCARRY_BASH;
-extern i16 g_unk00961aac;
-extern i16 g_unk00961ad8;
+extern i16 g_unk00960aac;
+extern i16 g_unk00960ad8;
 
 struct PART_s;
-struct Unk0062bf50;
-struct Unk0062bff0Obj;
-struct Unk0062bff0Target;
-struct Unk0062c0f0Obj;
-struct Unk0062c0f0Target;
-struct Unk0062c160Obj;
-struct Unk0062c160Target;
+struct Unk0062bf20;
+struct Unk0062bfc0Obj;
+struct Unk0062bfc0Target;
+struct Unk0062c0c0Obj;
+struct Unk0062c0c0Target;
+struct Unk0062c130Obj;
+struct Unk0062c130Target;
 
-bool IsUnk0062bf50Clear(Unk0062bf50 *p, i32 item);
-Unk0062bff0Target *FUN_0062bff0(Unk0062bff0Obj *o);
-Unk0062c0f0Target *FUN_0062c0f0(Unk0062c0f0Obj *o);
-Unk0062c160Target *FUN_0062c160(Unk0062c160Obj *o);
-i32 Unk_0062c5b0(GameObject_s *obj);
-void FUN_0062c880(GameObject_s *obj, i32 item, i32 flag);
+bool IsUnk0062bf20Clear(Unk0062bf20 *p, i32 item);
+Unk0062bfc0Target *FUN_0062bfc0(Unk0062bfc0Obj *o);
+Unk0062c0c0Target *FUN_0062c0c0(Unk0062c0c0Obj *o);
+Unk0062c130Target *FUN_0062c130(Unk0062c130Obj *o);
+i32 Unk_0062c580(GameObject_s *obj);
+void FUN_0062c850(GameObject_s *obj, i32 item, i32 flag);
 i32 ObjLandReady(GameObject_s *obj);
 void KillPart(PART_s *part, i32 reason);
-void FUN_005a7d20(TECHNO_s *a, GameObject_s *b);
+void FUN_005a7d00(TECHNO_s *a, GameObject_s *b);
 i32 FUN_004c56e0(GameObject_s *obj);
 void NewBuzz(nupad_s *pad, f32 duration, i32);
 void NewRumble(nupad_s *pad, f32 strength, i32);
@@ -3525,13 +3525,13 @@ void SelectOpponent(GameObject_s *obj, f32 range, f32 extra_radius, i32 mode,
 // out, 6 put into a plug, 7 hand over. Otherwise mode 0 plugs or swings the
 // held item, mode 1 aims and throws, mode 2 swaps between the hand and the
 // back.
-void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
+void FUN_005f56a0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
                   i32 mode) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
     // original has a copy of each. Which function it is isn't known.
-    Unk_005edb00(0);
-    Unk_005f0f20(0);
+    Unk_005edad0(0);
+    Unk_005f0ef0(0);
     NuVec4Copy(0, 0);
   }
   i32 plug_flags = 0;
@@ -3543,14 +3543,14 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
   f32 to;
   f32 dist;
   f32 *frame;
-  if (*(i32 *)&g_unk00960550 == -1) {
+  if (*(i32 *)&g_unk0095f550 == -1) {
     return;
   }
   if (obj->p54->game_character->flags148 & 0x80000000) {
     return;
   }
   if (mode == 0) {
-    FUN_005f4730(obj);
+    FUN_005f4700(obj);
   }
   if (obj->fb84 > 0.0f) {
     obj->fb84 -= FRAMETIME;
@@ -3560,7 +3560,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
   }
   attack = 0;
   use = 0;
-  if (obj->character_context == *(i32 *)&g_unk00960550) {
+  if (obj->character_context == *(i32 *)&g_unk0095f550) {
     if (mode != 0) {
       return;
     }
@@ -3575,7 +3575,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
         if (obj->context_phase == 0) {
           GIZMOBLOWUP_s *blowup = ((GIZMOBLOWUP_s *)obj->item);
           if (blowup != NULL) {
-            if (Unk5f1f20(blowup)) {
+            if (Unk5f1ef0(blowup)) {
               PLAYERITEMTYPE_s *type =
                   PlayerItemType_FindFromIx(blowup->type->b106);
               if (type != NULL) {
@@ -3589,7 +3589,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
                   if (obj->context_variant_flags & 0x8000000) {
                     PlayerItem_ReleaseBlowup((nuvec_s *)&item->id.flags, 1);
                   }
-                  Unk_005f0ec0(obj, type);
+                  Unk_005f0e90(obj, type);
                   item->flags |= 4;
                 }
               }
@@ -3602,14 +3602,14 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
           if (part != NULL && (part->b148 & 1)) {
             PLAYERITEMTYPE_s *type = part->item_type;
             if (type != NULL) {
-              GIZMOBLOWUP_s *blowup = FUN_005edc20(WORLD, &part->blowup.flags);
+              GIZMOBLOWUP_s *blowup = FUN_005edbf0(WORLD, &part->blowup.flags);
               item = PlayerItems_AddItem(obj, type, blowup, 1, 1, 0,
                                          part->item_lifetime);
               if (item != NULL) {
                 ((PART_s *)obj->item)->kill_callback = NULL;
                 KillPart((PART_s *)obj->item, 2);
                 obj->item = NULL;
-                Unk_005f0ec0(obj, type);
+                Unk_005f0e90(obj, type);
                 item->flags |= 4;
               }
             }
@@ -3622,7 +3622,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
           obj->character_context = -1;
         }
       } else if (obj->context_phase == 0) {
-        if (obj->item != NULL && !Unk5f1f20((GIZMOBLOWUP_s *)obj->item)) {
+        if (obj->item != NULL && !Unk5f1ef0((GIZMOBLOWUP_s *)obj->item)) {
           obj->item = NULL;
         }
       } else if (obj->context_phase == 1) {
@@ -3655,15 +3655,15 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
           }
         } else {
           obj->item->scale =
-              SeekLinearF(item->scale, to, g_unk0096214c * FRAMETIME);
+              SeekLinearF(item->scale, to, g_unk0096114c * FRAMETIME);
         }
       }
       if ((end > 1.0f && frame != NULL && *frame >= end) ||
           obj->context_timer <= 0.0f) {
         item = obj->item;
         if (item != NULL && (item->flags & 1)) {
-          if (!FUN_005f3b10(obj, item, (i8)obj->b9e1)) {
-            FUN_005f3420(obj, (u8 *)obj->item, 2);
+          if (!FUN_005f3ae0(obj, item, (i8)obj->b9e1)) {
+            FUN_005f33f0(obj, (u8 *)obj->item, 2);
           }
           obj->item = NULL;
         }
@@ -3696,7 +3696,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
           }
         } else {
           obj->item->scale =
-              SeekLinearF(item->scale, to, g_unk0096214c * FRAMETIME);
+              SeekLinearF(item->scale, to, g_unk0096114c * FRAMETIME);
         }
       }
       if ((start > 1.0f && frame != NULL && *frame >= start) ||
@@ -3704,7 +3704,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
         item = obj->item;
         if (item != NULL && (item->flags & 1) &&
             item->place != &item->type->hold) {
-          FUN_005f3420(obj, (u8 *)item, 2);
+          FUN_005f33f0(obj, (u8 *)item, 2);
           obj->item->hold_timer = obj->item->type->hold_time;
           if (obj->b9e1) {
             obj->current_item = obj->item;
@@ -3732,7 +3732,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
             PlayerItems_RemoveItem(obj, item, 0);
             obj->item = NULL;
             Plug_Plug((PLUG_s *)plug, (i32)obj, flags);
-            FUN_005edec0(&id);
+            FUN_005ede90(&id);
             PlayerItem_ReleaseBlowup((nuvec_s *)&id, 0);
           }
         }
@@ -3748,7 +3748,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
       if ((start > 1.0f && frame != NULL && *frame >= start) ||
           obj->context_timer <= 0.0f) {
         if (obj->item != NULL && (obj->item->flags & 1)) {
-          Unk_005f3f00(obj, obj->item, 1, 0);
+          Unk_005f3ed0(obj, obj->item, 1, 0);
           obj->item->flags |= 2;
           GIZMOBLOWUP_s *blowup = obj->blowup_target;
           if (blowup != NULL) {
@@ -3771,11 +3771,11 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
                       0, 1);
             if (obj->item->type->flags & 8) {
               if ((*(void (*(*))(PLAYERITEMTYPE_s *, PART_s *,
-                                 i32))&g_unk00aca004) != NULL) {
+                                 i32))&g_unk00ac9004) != NULL) {
                 numtx_s hand;
-                FUN_005f2190(obj, obj->item, &hand);
+                FUN_005f2160(obj, obj->item, &hand);
                 (*(void (*(*))(PLAYERITEMTYPE_s *, PART_s *,
-                               i32))&g_unk00aca004)(obj->item->type,
+                               i32))&g_unk00ac9004)(obj->item->type,
                                                     (PART_s *)&hand, (i32)obj);
               }
               PlayerItem_ReleaseBlowup((nuvec_s *)&obj->item->id.flags, 1);
@@ -3792,11 +3792,11 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
       if (obj->item != NULL && (obj->item->flags & 1)) {
         obj->item->flags |= 2;
         if (obj->blowup_target != NULL) {
-          FUN_0062c880(obj, (i32)obj->blowup_target, 9);
+          FUN_0062c850(obj, (i32)obj->blowup_target, 9);
         } else if (obj->force_target != NULL) {
-          FUN_0062c880(obj, (i32)obj->force_target, 8);
+          FUN_0062c850(obj, (i32)obj->force_target, 8);
         } else if (obj->plug_target != NULL) {
-          FUN_0062c880(obj, (i32)obj->plug_target, 10);
+          FUN_0062c850(obj, (i32)obj->plug_target, 10);
         }
         obj->context_timer -= FRAMETIME;
         start = AnimListFrame(obj->p50, obj->context_animation, 0);
@@ -3804,13 +3804,13 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
                             obj->context_animation, 1, 0);
         if ((start > 1.0f && frame != NULL && *frame >= start) ||
             obj->context_timer <= 0.0f) {
-          FUN_005f3160(obj, obj->item);
+          FUN_005f3130(obj, obj->item);
           PLAYERITEM_s *item = obj->item;
           if (item->b25 & 1) {
             if (item->type->index < 0x40) {
               obj->ub48 |= (u64)1 << item->type->index;
             }
-            FUN_005f3b10(obj, item, 0);
+            FUN_005f3ae0(obj, item, 0);
           } else {
             PlayerItems_RemoveItem(obj, item, 0);
           }
@@ -3838,8 +3838,8 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
           PLUG_s *plug = (PLUG_s *)obj->p9b8;
           if (!(((TECHNO_s *)plug)->done)) {
             BLOWUPREF_s id = obj->item->id;
-            FUN_005a7d20((TECHNO_s *)plug, obj);
-            FUN_005edec0(&id);
+            FUN_005a7d00((TECHNO_s *)plug, obj);
+            FUN_005ede90(&id);
             PlayerItems_RemoveItem(obj, obj->item, 0);
           }
           obj->item = NULL;
@@ -3859,20 +3859,20 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
     }
     if (mode == 0) {
       if ((obj->b1fc & 0x80) && obj->ground_flags != 0 && ObjLandReady(obj)) {
-        if (((i32 (*)(Unk0062bf50 *, i32))IsUnk0062bf50Clear)(
-                (Unk0062bf50 *)obj, 0xe)) {
-          plug_flags = GetUnk5f1810(obj);
+        if (((i32 (*)(Unk0062bf20 *, i32))IsUnk0062bf20Clear)(
+                (Unk0062bf20 *)obj, 0xe)) {
+          plug_flags = GetUnk5f17e0(obj);
           if ((u16)plug_flags) {
             PLUG_s *plug =
                 Plug_FindNearest(WORLD->plug_sys, &obj->collision_position,
                                  &dist, 1, plug_flags, 0);
             if (plug != NULL && dist < plug->radius * plug->radius) {
-              FUN_0062c880(obj, (i32)plug, 0xe);
+              FUN_0062c850(obj, (i32)plug, 0xe);
             }
           }
         }
         if (use) {
-          Unk0062c160Target *target = FUN_0062c160((Unk0062c160Obj *)obj);
+          Unk0062c130Target *target = FUN_0062c130((Unk0062c130Obj *)obj);
           if (target != NULL) {
             PLUG_s *plug =
                 Plug_FindNearest(WORLD->plug_sys, &obj->collision_position,
@@ -3884,12 +3884,12 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
                                      &obj->items, &item->link)) {
                 if (plug->mask &
                     PlayerItems_CombineFlags(item->type, &item->id)) {
-                  if (Unk_005f3f00(obj, item, 1, 1)) {
-                    obj->character_context = g_unk00960550;
+                  if (Unk_005f3ed0(obj, item, 1, 1)) {
+                    obj->character_context = g_unk0095f550;
                     obj->context_phase = 6;
                     obj->item = item;
                     obj->p9b8 = plug;
-                    obj->context_animation = g_unk00961aac;
+                    obj->context_animation = g_unk00960aac;
                     obj->movement_facing_angle =
                         NuAtan2D(plug->position.x - obj->position.x,
                                  plug->position.z - obj->position.z);
@@ -3916,7 +3916,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
             (PlayerItems_GetAllCarriedItemFlags(obj) & 0x100000000ull) &&
             ((PlayerItems_GetField64(obj) & 0x100000000ull) ||
              !(PlayerItems_GetAllCarriedItemFlags(obj) & 1))) {
-          item = (PLAYERITEM_s *)Unk_005f40d0(obj, 0x100000000ull, 0, 1, 0);
+          item = (PLAYERITEM_s *)Unk_005f40a0(obj, 0x100000000ull, 0, 1, 0);
           if (item != NULL && FUN_004c56e0(obj)) {
             item->flags |= 2;
             return;
@@ -3924,18 +3924,18 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
         }
         if (PlayerItems_GetAllCarriedItemFlags(obj) & 4) {
           PITargets targets;
-          SelectOpponent(obj, g_unk00962170, g_unk00962174, 1,
+          SelectOpponent(obj, g_unk00961170, g_unk00961174, 1,
                          obj->use_action == 5, (CONTEXTOPPONENT_s *)&targets,
                          3);
           item = NULL;
           if (targets.opponent != NULL || targets.blowup != NULL) {
-            item = (PLAYERITEM_s *)Unk_005f40d0(obj, 4, 0, 1, 0);
+            item = (PLAYERITEM_s *)Unk_005f40a0(obj, 4, 0, 1, 0);
           } else if (attack) {
             if ((PlayerItems_GetField64(obj) & 4) &&
                 !(PlayerItems_GetAllCarriedItemFlags(obj) & 0x8000001)) {
-              item = (PLAYERITEM_s *)Unk_005f40d0(obj, 4, 0, 1, 1);
+              item = (PLAYERITEM_s *)Unk_005f40a0(obj, 4, 0, 1, 1);
             } else if (PlayerItems_GetAllCarriedItemFlags(obj) & 0x80) {
-              item = (PLAYERITEM_s *)Unk_005f40d0(obj, 4, 0, 1, 1);
+              item = (PLAYERITEM_s *)Unk_005f40a0(obj, 4, 0, 1, 1);
             }
           }
           if (item != NULL) {
@@ -3957,7 +3957,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
             if (length <= 0.0f) {
               obj->context_timer = 0.5f;
             }
-            obj->character_context = g_unk00960550;
+            obj->character_context = g_unk0095f550;
             item->flags |= 2;
             use = 0;
           }
@@ -3974,7 +3974,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
       if ((carried & need) && obj->ground_flags != 0 && ObjLandReady(obj)) {
         i32 kind = 0xb;
         WorldInfo_CurrentlyActive();
-        FUN_005f1850(obj, need);
+        FUN_005f1820(obj, need);
         i32 target = (i32)obj->item_aim_target;
         if (target != 0 && obj->item_aim_type == 1) {
           kind = 8;
@@ -3984,9 +3984,9 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
           kind = 10;
         }
         if (kind == 0xb && (PlayerItems_GetField64(obj) & 2)) {
-          FUN_0062c880(obj, (i32)1, 0xb);
+          FUN_0062c850(obj, (i32)1, 0xb);
         } else {
-          FUN_0062c880(obj, (i32)target, kind);
+          FUN_0062c850(obj, (i32)target, kind);
         }
 
         if (attack) {
@@ -3995,29 +3995,29 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
         if ((use || attack) && obj->glow_object != NULL) {
           PLAYERITEM_s *item;
           GIZMOBLOWUP_s *blowup;
-          if (obj->glow_kind == 9 && (blowup = (GIZMOBLOWUP_s *)FUN_0062bff0(
-                                          (Unk0062bff0Obj *)obj)) != NULL) {
+          if (obj->glow_kind == 9 && (blowup = (GIZMOBLOWUP_s *)FUN_0062bfc0(
+                                          (Unk0062bfc0Obj *)obj)) != NULL) {
             if (blowup->type->b106 == -1) {
-              item = (PLAYERITEM_s *)Unk_005f40d0(obj, need, 0x100, 1, 1);
+              item = (PLAYERITEM_s *)Unk_005f40a0(obj, need, 0x100, 1, 1);
             } else if (blowup->draw_flags & 0x42) {
               item =
-                  (PLAYERITEM_s *)Unk_005f40d0(obj, need | 0x800000, 0, 1, 1);
+                  (PLAYERITEM_s *)Unk_005f40a0(obj, need | 0x800000, 0, 1, 1);
             } else {
-              item = (PLAYERITEM_s *)Unk_005f40d0(obj, need | 0x100, 0, 1, 1);
+              item = (PLAYERITEM_s *)Unk_005f40a0(obj, need | 0x100, 0, 1, 1);
             }
           } else if (obj->glow_kind == 8 || obj->glow_kind == 10) {
-            item = (PLAYERITEM_s *)Unk_005f40d0(obj, need, 0, 1, 1);
+            item = (PLAYERITEM_s *)Unk_005f40a0(obj, need, 0, 1, 1);
           } else if (obj->glow_kind == 11 &&
                      (!(obj->p54->game_character->flags148 & 0x200) ||
                       (obj->flags1418 & 0x400000) || attack ||
                       (PlayerItems_GetField64(obj) & 2))) {
-            item = (PLAYERITEM_s *)Unk_005f40d0(obj, need, 0, 1, 1);
+            item = (PLAYERITEM_s *)Unk_005f40a0(obj, need, 0, 1, 1);
           } else {
             return;
           }
           if (item != NULL && !(item->type->index < 0x40 &&
                                 (((u64)1 << item->type->index) & obj->ub48))) {
-            obj->character_context = g_unk00960550;
+            obj->character_context = g_unk0095f550;
             obj->context_variant_flags &= ~0x20000;
             obj->context_phase = 2;
             obj->item = item;
@@ -4025,7 +4025,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
                 obj->p50->animations[item->type->throw_action] != 0) {
               obj->context_animation = item->type->throw_action;
             } else {
-              obj->context_animation = g_unk00961ad8;
+              obj->context_animation = g_unk00960ad8;
             }
             f32 length = AnimDuration(obj->character_id, obj->context_animation,
                                       0.0f, 0.0f, 1);
@@ -4036,8 +4036,8 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
             memset(&obj->force_target, 0, sizeof(PITargets));
             if (obj->glow_object != NULL) {
               if (obj->glow_kind == 8 &&
-                  (g_unk00aca00c == NULL ||
-                   !g_unk00aca00c(obj, obj->glow_object))) {
+                  (g_unk00ac900c == NULL ||
+                   !g_unk00ac900c(obj, obj->glow_object))) {
                 obj->force_target = (GameObject_s *)obj->glow_object;
               } else if (obj->glow_kind == 9) {
                 obj->blowup_target = (GIZMOBLOWUP_s *)obj->glow_object;
@@ -4052,28 +4052,28 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
   }
   if (mode == 0) {
     if ((obj->b1fc & 0x80) && obj->ground_flags != 0 && ObjLandReady(obj)) {
-      if (((i32 (*)(Unk0062bf50 *, i32))IsUnk0062bf50Clear)((Unk0062bf50 *)obj,
+      if (((i32 (*)(Unk0062bf20 *, i32))IsUnk0062bf20Clear)((Unk0062bf20 *)obj,
                                                             0xd)) {
-        PART_s *part = (PART_s *)FUN_005f2270(obj, NULL);
+        PART_s *part = (PART_s *)FUN_005f2240(obj, NULL);
         if (part != NULL) {
-          FUN_0062c880(obj, (i32)(u8 *)part, 0xd);
+          FUN_0062c850(obj, (i32)(u8 *)part, 0xd);
         }
       }
       if (use) {
-        PART_s *part = (PART_s *)FUN_0062c0f0((Unk0062c0f0Obj *)obj);
+        PART_s *part = (PART_s *)FUN_0062c0c0((Unk0062c0c0Obj *)obj);
         if (part != NULL) {
-          part = (PART_s *)FUN_005f2270(obj, part);
+          part = (PART_s *)FUN_005f2240(obj, part);
           if (part != NULL) {
-            FUN_005f5350(obj, NULL, part);
+            FUN_005f5320(obj, NULL, part);
           }
         }
       }
     }
-  } else if (mode == 2 && obj->character_context != *(i32 *)&g_unk00960550 &&
+  } else if (mode == 2 && obj->character_context != *(i32 *)&g_unk0095f550 &&
              (!(obj->p54->game_character->flags148 & 0x200) ||
               (obj->flags1418 & 0x400000))) {
-    FUN_0062c880(obj, (i32)1, 0x21);
-    if (Unk_0062c5b0(obj) && use && (obj->b1fc & 0x80)) {
+    FUN_0062c850(obj, (i32)1, 0x21);
+    if (Unk_0062c580(obj) && use && (obj->b1fc & 0x80)) {
       PLAYERITEM_s *held = NULL;
       PLAYERITEM_s *stowed = NULL;
       for (PLAYERITEM_s *item = (PLAYERITEM_s *)NuListGetHead(&obj->items);
@@ -4092,9 +4092,9 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
       }
       i32 standing = obj->p112c->input_magnitude > 0.0f ? 0 : 1;
       if (held != NULL) {
-        Unk_005f3ca0(obj, held, standing, 0);
+        Unk_005f3c70(obj, held, standing, 0);
       } else if (stowed != NULL) {
-        Unk_005f3f00(obj, stowed, 1, standing);
+        Unk_005f3ed0(obj, stowed, 1, standing);
       }
     }
   }
@@ -4103,7 +4103,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
-i32 FUN_0073c990(f64 v);
+i32 FUN_0073c960(f64 v);
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 static f32 NuSinApprox(i32 angle);

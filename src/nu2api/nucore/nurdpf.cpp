@@ -21,7 +21,7 @@ typedef struct rdpfctxt_s {
 // NuRDPSetMultiCharTokens.
 extern char *rdp_multichar_tokens;
 
-// Default list (0x00b038c8) of the multi-character tokens.
+// Default list (0x00b028c8) of the multi-character tokens.
 char rdp_default_multichar_tokens[1] = {0};
 
 typedef struct rdpictxt_s {
@@ -132,7 +132,7 @@ static void get_tok_rdpf(RDPFCTXT *ctx) {
     while (isnumordot(ctx->buf[ctx->pos])) {
       if (ctx->buf[ctx->pos] == '.') {
         if (multiplier != 0.0f)
-          Unk006d24b0();
+          Unk006d2480();
         multiplier = 0.1f;
       } else if (multiplier != 0.0f) {
         ctx->cur_val += (float)(ctx->buf[ctx->pos] - 0x30) * multiplier;
@@ -214,13 +214,13 @@ static void get_tok_rdpf(RDPFCTXT *ctx) {
     }
     var_name_buf[var_name_pos] = '\0';
     if (ctx->get_var_fn == NULL)
-      Unk006d24b0(var_name_buf);
+      Unk006d2480(var_name_buf);
     ctx->cur_tok = 7;
     ctx->cur_val = 0.0f;
     ctx->get_var_fn(var_name_buf, &ctx->cur_val, NULL);
     return;
   default:
-    Unk006d24c0(ctx->buf);
+    Unk006d2490(ctx->buf);
     break;
   }
 }
@@ -230,7 +230,7 @@ static float prim_rdpf(RDPFCTXT *ctx) {
 
   switch (ctx->cur_tok) {
   case 8:
-    Unk006d24b0();
+    Unk006d2480();
   case 7:
     get_tok_rdpf(ctx);
     return ctx->cur_val;
@@ -241,13 +241,13 @@ static float prim_rdpf(RDPFCTXT *ctx) {
     get_tok_rdpf(ctx);
     expr = f_expr(ctx);
     if (ctx->cur_tok != 5)
-      Unk006d24b0();
+      Unk006d2480();
     get_tok_rdpf(ctx);
     return expr;
   case 6:
     return 1.0f;
   default:
-    Unk006d24b0();
+    Unk006d2480();
     return 0.0f;
   }
 }

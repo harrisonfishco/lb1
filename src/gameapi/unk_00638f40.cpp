@@ -1,0 +1,195 @@
+// gameapi/unk_00638f40.cpp: TU of unknown name, found by its header-static
+// copies (the functions after them are not matched yet).
+
+#include "../batman/worldinfo_unk.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nufile/nufpar.h"
+#include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig_unk.h"
+#include "charplatform_unk.h"
+#include "emptystring_unk.h"
+#include "gamecamera_unk.h"
+#include "gameobject_unk.h"
+#include "timer_unk.h"
+#include <string.h>
+
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+i32 NuFParGetLine(NUFPAR *parser);
+i32 NuFParGetWord(NUFPAR *parser);
+
+NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
+i32 NuFParGetLine(NUFPAR *parser);
+i32 NuFParGetWord(NUFPAR *parser);
+i32 CharIDFromName(char *name);
+void NuFParDestroy(NUFPAR *parser);
+
+// from saga legoapi/characters/core/charplatforms.cpp
+void CharPlatforms_Configure(WORLDINFO_s *world, char *config) {
+  world->char_platform_sys = NULL;
+  if (world->current_gscn == NULL)
+    return;
+
+  NUFPAR *parser = NuFParCreateMem("CharPlatforms", config, 0xffff);
+  if (parser == NULL)
+    return;
+
+  world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3;
+  CHARPLATFORMSYS_s *system = (CHARPLATFORMSYS_s *)world->buffer_ptr.void_ptr;
+  world->char_platform_sys = system;
+  system->scene = world->current_gscn;
+  world->char_platform_sys->platform_count = 0;
+
+  while (NuFParGetLine(parser) != 0) {
+    if (NuFParGetWord(parser) == 0)
+      break;
+    if (NuStrICmp(parser->word_buf, "char_platform") != 0 ||
+        NuFParGetWord(parser) == 0)
+      continue;
+
+    system = world->char_platform_sys;
+    CHARPLATFORM_s *platform = &system->platforms[system->platform_count];
+    platform->object_id = CharIDFromName(parser->word_buf);
+    if (platform->object_id == -1 || NuFParGetWord(parser) == 0)
+      continue;
+    if (NuSpecialFind(world->current_gscn, &platform->special, parser->word_buf,
+                      1) == 0)
+      continue;
+
+    platform->platform_id = -1;
+    platform->object = NULL;
+    world->char_platform_sys->platform_count++;
+  }
+
+  NuFParDestroy(parser);
+  if (world->char_platform_sys->platform_count > 0) {
+    world->buffer_ptr.addr =
+        (world->buffer_ptr.addr + sizeof(CHARPLATFORMSYS_s) +
+         (world->char_platform_sys->platform_count - 1) *
+             sizeof(CHARPLATFORM_s) +
+         3) &
+        ~3;
+  } else {
+    world->char_platform_sys = NULL;
+  }
+}
+
+struct CharPlatformEntry {
+  u8 pad00[2];
+  i16 plat_id;
+  GameObject_s *object;
+  u8 pad08[0x0c];
+};
+
+struct CharPlatformSys {
+  u8 pad00[4];
+  i32 count;
+  u8 pad08[0x0c];
+  CharPlatformEntry entries[1];
+};
+
+struct Unk6390d0Entry {
+  char pad0[0xc];
+  i16 id;
+  i16 plat;
+  GameObject_s *object;
+};
+struct Unk6390d0Sys {
+  char pad0[4];
+  i32 count;
+  Unk6390d0Entry entries[1];
+};
+extern i32 HIGHGAMEOBJECT;
+extern "C" i32 FindPlatInst(i32 instance);
+extern i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
+extern "C" void NuSpecialSetVisibility(void *special_ptr, i32 visible);
+GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
+                             i32 alive_only, i32 vehicle_only,
+                             i32 non_level_only);
+
+void FUN_006390d0(Unk6390d0Sys *sys) {
+  if (sys != 0) {
+    GameObject_s *o = Obj;
+    for (i32 i = 0; i < HIGHGAMEOBJECT; i++, o++) {
+      if ((o->flags1fc & 1) != 0) {
+        o->platform_id = -1;
+      }
+    }
+    i32 i = 0;
+    if (i < sys->count) {
+      Unk6390d0Entry *e = &sys->entries[0];
+      do {
+        NuSpecialSetVisibility(e, 0);
+        e->plat = (i16)FindPlatInst(NuSpecialGetInstanceix((nuhspecial_s *)e));
+        e->object = 0;
+        if (e->plat != -1) {
+          GameObject_s *g = FindGameObject(e->id, 0, 0, 0, 1);
+          if (g != 0) {
+            g->platform_id = e->plat;
+            e->object = g;
+          }
+        }
+        i++;
+        e++;
+      } while (i < sys->count);
+    }
+  }
+}
+
+extern numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+extern void NuSpecialUpdate(nuhspecial_s *sp);
+
+void FUN_00639180(Unk6390d0Sys *sys) {
+  if (sys == 0) {
+    return;
+  }
+  for (i32 i = 0; i < sys->count; i++) {
+    Unk6390d0Entry *e = &sys->entries[i];
+    if (e->id == -1) {
+      continue;
+    }
+    i32 vis = 0;
+    GameObject_s *o = Obj;
+    for (i32 j = 0; j < HIGHGAMEOBJECT; j++, o++) {
+      if ((o->flags1fc & 1) && (o->flags1fc & 0x1000) && o->b257 == 0 &&
+          o->platform_id == e->plat) {
+        numtx_s *m = NuSpecialGetDrawMtx((nuhspecial_s *)e);
+        if (m != 0) {
+          f32 *src;
+          if ((o->flags1310 & 0x20) &&
+              o->p54->game_character->charplatform_locator != -1 &&
+              o->p50->points_of_interest[o->p54->game_character
+                                             ->charplatform_locator] != 0) {
+            src = &o->locator_matrices[o->p54->game_character
+                                           ->charplatform_locator]
+                       .m00;
+          } else {
+            src = &o->world.m00;
+          }
+          *m = *(numtx_s *)src;
+          f32 t = GameTimer.time_elapsed + GameTimer.time_elapsed;
+          if (t < 1.0f) {
+            m->m31 = m->m31 - (1.0f - t);
+          }
+          NuSpecialUpdate((nuhspecial_s *)e);
+        }
+        vis = 1;
+        break;
+      }
+    }
+    NuSpecialSetVisibility(e, vis);
+  }
+}
+
+GameObject_s *CharPlatform_FindObjFromPlatID(CharPlatformSys *sys,
+                                             i32 plat_id) {
+  if (sys == 0) {
+    return 0;
+  }
+  for (i32 i = 0; i < sys->count; i++) {
+    if (sys->entries[i].object != 0 && sys->entries[i].plat_id == plat_id) {
+      return sys->entries[i].object;
+    }
+  }
+  return 0;
+}

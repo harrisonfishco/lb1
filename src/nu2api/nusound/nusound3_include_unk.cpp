@@ -16,7 +16,7 @@
 #include "nusound_types.h"
 
 typedef struct nusound_filename_info_s nusound_filename_info_s;
-struct SfxNamePair005a0e40 {
+struct SfxNamePair005a0e20 {
   char *name;
   u32 idx;
 };
@@ -28,15 +28,15 @@ struct NARROWSOCKEXCEPTION {
   f32 start_distance;     // 0x8
   f32 end_distance;       // 0xc
 };
-extern GAMECAMERA_s g_unk00a96130;
+extern GAMECAMERA_s g_unk00a95130;
 
-extern i32 g_unk0095ed7c[6];
-i32 g_unk0095edac = -1;
-i32 g_unk0095edb0 = 1;
-i32 g_unk0095edb4 = -1;
-i32 g_unk0095edb8 = -1;
+extern i32 g_unk0095dd7c[6];
+i32 g_unk0095ddac = -1;
+i32 g_unk0095ddb0 = 1;
+i32 g_unk0095ddb4 = -1;
+i32 g_unk0095ddb8 = -1;
 i32 TitleSeqTracks[6] = {-1, -1, -1, -1, -1, -1};
-SfxNamePair005a0e40 g_sfxNames005a0e40[222] = {
+SfxNamePair005a0e20 g_sfxNames005a0e20[222] = {
     {"jump_normal", 0},
     {"jump_astromech", 1},
     {"jump_jedi_normal", 2},
@@ -260,9 +260,9 @@ SfxNamePair005a0e40 g_sfxNames005a0e40[222] = {
     {"torpedo_fire", 200},
     {0, 0xffffffff},
 };
-GAMECAMERA_s *GameCam = &g_unk00a96130;
-i32 g_unk0095f628 = -1;
-i32 g_unk0095f62c = -1;
+GAMECAMERA_s *GameCam = &g_unk00a95130;
+i32 g_unk0095e628 = -1;
+i32 g_unk0095e62c = -1;
 NUVEC PlayPlaneCorners[4] = {{-0.85f, 0.85f, 1.0f},
                              {0.85f, 0.85f, 1.0f},
                              {-0.85f, -0.85f, 1.0f},
@@ -272,55 +272,55 @@ f32 GameCamShakeRadius = 0.1f;
 f32 GameCamShakeRetarget = 0.025f;
 f32 GameCamShakeDirSeek = 10.0f;
 f32 GameCamShakeOffsetSeek = 2.0f;
-i32 g_unk00a958e8 = 0;
-i32 g_unk00a958ec = 0;
+i32 g_unk00a948e8 = 0;
+i32 g_unk00a948ec = 0;
 i16 *ActionPairTab = 0;
-f32 g_unk00a958f4 = 0.0f;
-i32 g_unk00a958f8 = 0;
-nusound_filename_info_s *g_unk00a958fc = 0;
+f32 g_unk00a948f4 = 0.0f;
+i32 g_unk00a948f8 = 0;
+nusound_filename_info_s *g_unk00a948fc = 0;
 i32 AreaMusic = 0;
-i32 g_unk00a95904 = 0;
+i32 g_unk00a94904 = 0;
 i32 repsfxcount = 0;
-i32 g_unk00a95aa8 = 0;
-i32 g_unk00a95aac = 0;
-i32 g_unk00a95ab0 = 0;
-i32 g_unk00a95ab4 = 0;
+i32 g_unk00a94aa8 = 0;
+i32 g_unk00a94aac = 0;
+i32 g_unk00a94ab0 = 0;
+i32 g_unk00a94ab4 = 0;
 u16 CurrentSFXTAB[102] = {0};
 i16 *AmbientPairTab = 0;
-char *(*g_unk00a95d88)(void) = 0;
-char *(*g_unk00a95d8c)(void) = 0;
-i32 (*g_unk00a95d90)(i32 a) = 0;
-i32 g_unk00a95d94 = 0;
-f32 g_unk00a95d98 = 0.0f;
-i32 (*g_unk00a95d9c)(void) = 0;
-i32 (*g_unk00a95da0)(void) = 0;
+char *(*g_unk00a94d88)(void) = 0;
+char *(*g_unk00a94d8c)(void) = 0;
+i32 (*g_unk00a94d90)(i32 a) = 0;
+i32 g_unk00a94d94 = 0;
+f32 g_unk00a94d98 = 0.0f;
+i32 (*g_unk00a94d9c)(void) = 0;
+i32 (*g_unk00a94da0)(void) = 0;
 f32 chattersfxwait = 0.0f;
-void *g_unk00a95da8 = 0;
+void *g_unk00a94da8 = 0;
 void (*ExtraHurtSfxFn)(GameObject_s *object) = 0;
 void (*ExtraDieSfxFn)(GameObject_s *object) = 0;
 i32 ticktock = 0;
 i32 BeenAttacked = 0;
-i32 g_unk00a95dbc = 0;
-i32 g_unk00a95fb4 = 0;
-i32 g_unk00a95fb8 = 0;
-i32 g_unk00a95fbc = 0;
+i32 g_unk00a94dbc = 0;
+i32 g_unk00a94fb4 = 0;
+i32 g_unk00a94fb8 = 0;
+i32 g_unk00a94fbc = 0;
 f32 FRAMETIME = 0.0f;
-f32 g_unk00a95fe4 = 0.0f;
-i32 g_unk00a95fe8 = 0;
+f32 g_unk00a94fe4 = 0.0f;
+i32 g_unk00a94fe8 = 0;
 f32 DEFAULTFPS = 0.0f;
 f32 DoubleScoreTime = 0.0f;
-f32 g_unk00a9601c = 0.0f;
-i32 g_unk00a96070 = 0;
+f32 g_unk00a9501c = 0.0f;
+i32 g_unk00a95070 = 0;
 i32 FPSDISPLAY = 0;
-f32 g_unk00a96078 = 0.0f;
-f32 g_unk00a9607c = 0.0f;
+f32 g_unk00a95078 = 0.0f;
+f32 g_unk00a9507c = 0.0f;
 i32 do_multiframe_update = 0;
 nucamera_s *pNuCam = 0;
-GAMECAMERA_s g_unk00a96130 = {0};
+GAMECAMERA_s g_unk00a95130 = {0};
 i32 LookAtBoth = 0;
 i32 PlayPlanesUseRenderMtx = 0;
 static NARROWSOCKEXCEPTION *NarrowSockException = 0;
-i32 g_unk00a9637c = 0;
+i32 g_unk00a9537c = 0;
 
 extern "C" char *audio_ps2_music_ext;
 
@@ -372,7 +372,7 @@ nusound_filename_info_s *ConfigureMusic(char *file, VARIPTR *bufferStart,
 extern i32 VehicleArea;
 extern WORLDINFO_s *WORLD;
 
-struct Unk5a08a0Obj {
+struct Unk5a0880Obj {
   char pad0[0x64];
   u32 flags;
   char pad68[0x130 - 0x68];
@@ -386,9 +386,9 @@ struct LEVELDATA_s;
 extern LEVELDATA_s *TITLES_LDATA;
 extern LEVELDATA_s *CREDITS_LDATA;
 
-static void FUN_005a08a0(Unk5a08a0Obj *o, i32 **a, i32 **b, i32 **c, i32 flag) {
+static void FUN_005a0880(Unk5a0880Obj *o, i32 **a, i32 **b, i32 **c, i32 flag) {
   if (o != 0) {
-    if (o == ((Unk5a08a0Obj *)TITLES_LDATA) && flag == 0) {
+    if (o == ((Unk5a0880Obj *)TITLES_LDATA) && flag == 0) {
       if (TitleSeqTracks[0] != -1 || TitleSeqTracks[2] != -1 ||
           TitleSeqTracks[4] != -1) {
         *a = &TitleSeqTracks[0];
@@ -398,8 +398,8 @@ static void FUN_005a08a0(Unk5a08a0Obj *o, i32 **a, i32 **b, i32 **c, i32 flag) {
       }
     }
     if ((o->flags & 0xe2) == 2 || (o->flags & 0x400) != 0 ||
-        o == ((Unk5a08a0Obj *)TITLES_LDATA) ||
-        o == (Unk5a08a0Obj *)CREDITS_LDATA) {
+        o == ((Unk5a0880Obj *)TITLES_LDATA) ||
+        o == (Unk5a0880Obj *)CREDITS_LDATA) {
       if (o->s0 != -1 || o->s1 != -1 || o->s2 != -1) {
         *a = &o->s0;
         *b = &o->s1;
@@ -408,54 +408,54 @@ static void FUN_005a08a0(Unk5a08a0Obj *o, i32 **a, i32 **b, i32 **c, i32 flag) {
       }
     }
   }
-  *a = &g_unk0095ed7c[0];
-  *b = &g_unk0095ed7c[2];
-  *c = &g_unk0095ed7c[4];
+  *a = &g_unk0095dd7c[0];
+  *b = &g_unk0095dd7c[2];
+  *c = &g_unk0095dd7c[4];
 }
 
 extern i32 NOMUSIC;
-struct Unk5a0960Flag {
+struct Unk5a0940Flag {
   char pad0[7];
   char on;
 };
 
-void FUN_005a0960(Unk5a08a0Obj *o, i32 same, Unk5a0960Flag *f, i32 flag) {
-  i32 other = g_unk00a95aac;
+void FUN_005a0940(Unk5a0880Obj *o, i32 same, Unk5a0940Flag *f, i32 flag) {
+  i32 other = g_unk00a94aac;
   i32 music_other;
   i32 *a;
   i32 *b;
   i32 *c;
 
-  g_unk0095edb8 = g_unk0095edb4;
-  g_unk00a95aac = 0;
-  if (g_unk00a28b4c != 0 || NOMUSIC != 0) {
+  g_unk0095ddb8 = g_unk0095ddb4;
+  g_unk00a94aac = 0;
+  if (g_unk00a27b4c != 0 || NOMUSIC != 0) {
     return;
   }
-  if (g_unk00a95d9c != 0) {
-    music_other = g_unk00a95d9c();
+  if (g_unk00a94d9c != 0) {
+    music_other = g_unk00a94d9c();
   } else {
     music_other = 0;
   }
-  g_unk00a95aac = music_other;
+  g_unk00a94aac = music_other;
   if (same != 0) {
     if (music_other == other) {
       return;
     }
   } else {
-    g_unk00a95d98 = 0.0f;
-    g_unk00a95d94 = g_unk00a95ab4;
+    g_unk00a94d98 = 0.0f;
+    g_unk00a94d94 = g_unk00a94ab4;
   }
 
-  FUN_005a08a0(o, &a, &b, &c, flag);
-  music_man.SelectTrackByHandle(1, a[g_unk00a95aac]);
-  music_man.SelectTrackByHandle(2, b[g_unk00a95aac]);
-  music_man.SelectTrackByHandle(0x20, c[g_unk00a95aac]);
+  FUN_005a0880(o, &a, &b, &c, flag);
+  music_man.SelectTrackByHandle(1, a[g_unk00a94aac]);
+  music_man.SelectTrackByHandle(2, b[g_unk00a94aac]);
+  music_man.SelectTrackByHandle(0x20, c[g_unk00a94aac]);
 
   if (f->on == 0) {
     music_man.PlayTrack(0x20);
     return;
   }
-  if (g_unk00a95d94 != 0) {
+  if (g_unk00a94d94 != 0) {
     if (music_man.GetTrackHandle(2, 0) != -1) {
       music_man.PlayTrack(2);
     } else if (music_man.GetTrackHandle(1, 0) != -1) {
@@ -474,98 +474,98 @@ void FUN_005a0960(Unk5a08a0Obj *o, i32 same, Unk5a0960Flag *f, i32 flag) {
   }
 }
 
-struct MusicPlayer005a0af0 {
+struct MusicPlayer005a0ad0 {
   u8 pad0[0x257];
   u8 dead; // 0x257
   u8 pad258[0x364 - 0x258];
-  MusicPlayer005a0af0 *nearest_opponent; // 0x364
+  MusicPlayer005a0ad0 *nearest_opponent; // 0x364
   f32 nearest_opponent_metric;           // 0x368
   u8 pad36c[0x374 - 0x36c];
-  MusicPlayer005a0af0 *opponent; // 0x374
+  MusicPlayer005a0ad0 *opponent; // 0x374
 };
-struct MusicCutInfo005a0af0 {
+struct MusicCutInfo005a0ad0 {
   u8 pad0[0xf4];
   i16 skip_level; // 0xf4
 };
-struct MusicLevel005a0af0 {
+struct MusicLevel005a0ad0 {
   u8 pad0[0x64];
   u32 flags; // 0x64
   u8 pad68[0x150 - 0x68];
 };
-struct MusicOptions005a0af0 {
+struct MusicOptions005a0ad0 {
   u8 pad0[7];
   u8 music_enabled; // 7
 };
-extern i32 g_unk009cca68;
+extern i32 g_unk009cba68;
 struct GameObject_s;
 extern GameObject_s *Player[8];
 extern i32 Paused;
 extern f32 sticky_attack_timeout[];
 struct CUTINFO_s;
-extern CUTINFO_s *g_unk00acb71c;
+extern CUTINFO_s *g_unk00aca71c;
 struct LEVELDATA_s;
 extern LEVELDATA_s *LDataList;
 
 i32 Cheat_PowerUpActive(i32 index);
-void __fastcall NuMusic_Process_005380f0(NuMusic *music, f32 delta);
+void __fastcall NuMusic_Process_005380d0(NuMusic *music, f32 delta);
 
-i32 Unk_005a0ae0(void) { return 0; }
+i32 Unk_005a0ac0(void) { return 0; }
 
 // from saga-pc ProcessMusicChanges (legoapi/audio.cpp)
-void ProcessMusicChanges(Unk5a08a0Obj *level, MusicOptions005a0af0 *options) {
+void ProcessMusicChanges(Unk5a0880Obj *level, MusicOptions005a0ad0 *options) {
   i32 *a;
   i32 *c;
   i32 *b;
-  if (g_unk00a95da0 != 0) {
-    g_unk00a95ab4 = g_unk00a95da0();
-  } else if (g_unk009cca68 != 0) {
-    g_unk00a95ab4 = 1;
+  if (g_unk00a94da0 != 0) {
+    g_unk00a94ab4 = g_unk00a94da0();
+  } else if (g_unk009cba68 != 0) {
+    g_unk00a94ab4 = 1;
   } else if (Cheat_PowerUpActive(-1) != 0) {
-    g_unk00a95ab4 = 1;
-  } else if (((MusicPlayer005a0af0 *)Player[0]) != 0 &&
-             (((MusicPlayer005a0af0 *)Player[0])->opponent != 0 ||
-              (((MusicPlayer005a0af0 *)Player[0])->nearest_opponent != 0 &&
-               ((MusicPlayer005a0af0 *)Player[0])->nearest_opponent->dead ==
+    g_unk00a94ab4 = 1;
+  } else if (((MusicPlayer005a0ad0 *)Player[0]) != 0 &&
+             (((MusicPlayer005a0ad0 *)Player[0])->opponent != 0 ||
+              (((MusicPlayer005a0ad0 *)Player[0])->nearest_opponent != 0 &&
+               ((MusicPlayer005a0ad0 *)Player[0])->nearest_opponent->dead ==
                    0 &&
-               ((MusicPlayer005a0af0 *)Player[0])->nearest_opponent_metric <
+               ((MusicPlayer005a0ad0 *)Player[0])->nearest_opponent_metric <
                    3.0f))) {
-    g_unk00a95ab4 = 1;
-  } else if (((MusicPlayer005a0af0 *)Player[1]) != 0 &&
-             (((MusicPlayer005a0af0 *)Player[1])->opponent != 0 ||
-              (((MusicPlayer005a0af0 *)Player[1])->nearest_opponent != 0 &&
-               ((MusicPlayer005a0af0 *)Player[1])->nearest_opponent->dead ==
+    g_unk00a94ab4 = 1;
+  } else if (((MusicPlayer005a0ad0 *)Player[1]) != 0 &&
+             (((MusicPlayer005a0ad0 *)Player[1])->opponent != 0 ||
+              (((MusicPlayer005a0ad0 *)Player[1])->nearest_opponent != 0 &&
+               ((MusicPlayer005a0ad0 *)Player[1])->nearest_opponent->dead ==
                    0 &&
-               ((MusicPlayer005a0af0 *)Player[1])->nearest_opponent_metric <
+               ((MusicPlayer005a0ad0 *)Player[1])->nearest_opponent_metric <
                    3.0f))) {
-    g_unk00a95ab4 = 1;
+    g_unk00a94ab4 = 1;
   } else {
-    g_unk00a95ab4 = 0;
+    g_unk00a94ab4 = 0;
   }
-  if (g_unk00a95d9c != 0) {
-    g_unk00a95aac = g_unk00a95d9c();
+  if (g_unk00a94d9c != 0) {
+    g_unk00a94aac = g_unk00a94d9c();
   } else {
-    g_unk00a95aac = 0;
+    g_unk00a94aac = 0;
   }
-  if (Paused == 0 && g_unk00a95d98 > 0.0f) {
-    g_unk00a95d98 -= FRAMETIME;
+  if (Paused == 0 && g_unk00a94d98 > 0.0f) {
+    g_unk00a94d98 -= FRAMETIME;
   }
-  if (g_unk00a95d94 != g_unk00a95ab4 && g_unk00a95d98 <= 0.0f) {
-    g_unk00a95d94 = g_unk00a95ab4;
-    g_unk00a95d98 = sticky_attack_timeout[g_unk00a95ab4];
+  if (g_unk00a94d94 != g_unk00a94ab4 && g_unk00a94d98 <= 0.0f) {
+    g_unk00a94d94 = g_unk00a94ab4;
+    g_unk00a94d98 = sticky_attack_timeout[g_unk00a94ab4];
   }
-  if ((MusicCutInfo005a0af0 *)g_unk00acb71c != 0) {
-    MusicCutInfo005a0af0 *cut = (MusicCutInfo005a0af0 *)g_unk00acb71c;
+  if ((MusicCutInfo005a0ad0 *)g_unk00aca71c != 0) {
+    MusicCutInfo005a0ad0 *cut = (MusicCutInfo005a0ad0 *)g_unk00aca71c;
     if (cut->skip_level != -1 && (LDataList[cut->skip_level].flags & 1) != 0) {
-      level = (Unk5a08a0Obj *)&LDataList[cut->skip_level];
+      level = (Unk5a0880Obj *)&LDataList[cut->skip_level];
     }
   }
-  FUN_005a08a0(level, &a, &b, &c, 0);
-  music_man.SelectTrackByHandle(1, a[g_unk00a95aac]);
-  music_man.SelectTrackByHandle(2, b[g_unk00a95aac]);
-  music_man.SelectTrackByHandle(0x20, c[g_unk00a95aac]);
+  FUN_005a0880(level, &a, &b, &c, 0);
+  music_man.SelectTrackByHandle(1, a[g_unk00a94aac]);
+  music_man.SelectTrackByHandle(2, b[g_unk00a94aac]);
+  music_man.SelectTrackByHandle(0x20, c[g_unk00a94aac]);
   if (options->music_enabled == 0) {
     music_man.PlayTrack(0x20);
-  } else if (g_unk00a95d94 != 0) {
+  } else if (g_unk00a94d94 != 0) {
     if (music_man.GetTrackHandle(2, 0) != -1)
       music_man.PlayTrack(2);
     else if (music_man.GetTrackHandle(1, 0) != -1)
@@ -580,34 +580,34 @@ void ProcessMusicChanges(Unk5a08a0Obj *level, MusicOptions005a0af0 *options) {
     else
       music_man.PlayTrack(0x20);
   }
-  NuMusic_Process_005380f0(&music_man, FRAMETIME);
+  NuMusic_Process_005380d0(&music_man, FRAMETIME);
 }
 
 void MusicClearAll(void) {
-  g_unk00a95d98 = 0.0f;
-  g_unk00a958f4 = 0.0f;
-  g_unk00a958e8 = 0;
-  g_unk00a95ab4 = 0;
-  g_unk0095edac = -1;
-  g_unk00a95ab0 = 0;
-  g_unk00a958ec = 0;
-  g_unk00a95dbc = 0;
-  g_unk00a95aa8 = 0;
-  g_unk00a95904 = 0;
-  g_unk0095edb0 = 1;
-  g_unk00a958f8 = 0;
-  g_unk0095edb4 = -1;
+  g_unk00a94d98 = 0.0f;
+  g_unk00a948f4 = 0.0f;
+  g_unk00a948e8 = 0;
+  g_unk00a94ab4 = 0;
+  g_unk0095ddac = -1;
+  g_unk00a94ab0 = 0;
+  g_unk00a948ec = 0;
+  g_unk00a94dbc = 0;
+  g_unk00a94aa8 = 0;
+  g_unk00a94904 = 0;
+  g_unk0095ddb0 = 1;
+  g_unk00a948f8 = 0;
+  g_unk0095ddb4 = -1;
 }
 
-void Unk_005a0e20(void) {}
+void Unk_005a0e00(void) {}
 
-void Unk_005a0e30(void) {}
+void Unk_005a0e10(void) {}
 
-struct NuFParView005a0e40 {
+struct NuFParView005a0e20 {
   char pad0[0x910];
   char *word_buf;
 };
-struct GameAudioView005a0e40 {
+struct GameAudioView005a0e20 {
   i32 a;
   i32 b;
   i16 sfx[201];
@@ -624,25 +624,25 @@ void MenuRegisterSoundFX(i32 a, i32 b, i32 c, i32 d);
 
 void LoadGameAudioSfx(char *filename, i32 a, i32 b) {
   char buf[64];
-  (*(GameAudioView005a0e40 **)&GameAudio) =
-      (GameAudioView005a0e40 *)&GameAudio_Default;
-  memset((GameAudioView005a0e40 *)&GameAudio_Default, 0, 0x19c);
+  (*(GameAudioView005a0e20 **)&GameAudio) =
+      (GameAudioView005a0e20 *)&GameAudio_Default;
+  memset((GameAudioView005a0e20 *)&GameAudio_Default, 0, 0x19c);
   for (i32 i = 0; i < 201; i++)
-    (*(GameAudioView005a0e40 *)&GameAudio_Default).sfx[i] = -1;
-  (*(GameAudioView005a0e40 *)&GameAudio_Default).a = a;
-  (*(GameAudioView005a0e40 *)&GameAudio_Default).b = b;
-  NuFParView005a0e40 *p = (NuFParView005a0e40 *)NuFParCreate(filename);
+    (*(GameAudioView005a0e20 *)&GameAudio_Default).sfx[i] = -1;
+  (*(GameAudioView005a0e20 *)&GameAudio_Default).a = a;
+  (*(GameAudioView005a0e20 *)&GameAudio_Default).b = b;
+  NuFParView005a0e20 *p = (NuFParView005a0e20 *)NuFParCreate(filename);
   if (p != 0) {
     while (NuFParGetLine((nufpar_s *)p)) {
       if (NuFParGetWord((nufpar_s *)p)) {
         NuStrCpy(buf, p->word_buf);
         if (NuFParGetWord((nufpar_s *)p)) {
           GetSfxId(p->word_buf);
-          for (SfxNamePair005a0e40 *e = g_sfxNames005a0e40; e->name != 0; e++) {
+          for (SfxNamePair005a0e20 *e = g_sfxNames005a0e20; e->name != 0; e++) {
             if (NuStrICmp(buf, e->name) == 0) {
               u32 idx = e->idx;
               if (idx <= 200)
-                (*(GameAudioView005a0e40 **)&GameAudio)->sfx[idx] =
+                (*(GameAudioView005a0e20 **)&GameAudio)->sfx[idx] =
                     GetSfxId(p->word_buf);
             }
           }
@@ -651,10 +651,10 @@ void LoadGameAudioSfx(char *filename, i32 a, i32 b) {
     }
     NuFParDestroy((nufpar_s *)p);
   }
-  MenuRegisterSoundFX((*(GameAudioView005a0e40 **)&GameAudio)->sfx[66],
-                      (*(GameAudioView005a0e40 **)&GameAudio)->sfx[67],
-                      (*(GameAudioView005a0e40 **)&GameAudio)->sfx[68],
-                      (*(GameAudioView005a0e40 **)&GameAudio)->sfx[69]);
+  MenuRegisterSoundFX((*(GameAudioView005a0e20 **)&GameAudio)->sfx[66],
+                      (*(GameAudioView005a0e20 **)&GameAudio)->sfx[67],
+                      (*(GameAudioView005a0e20 **)&GameAudio)->sfx[68],
+                      (*(GameAudioView005a0e20 **)&GameAudio)->sfx[69]);
 }
 
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, NUVEC *source) {
@@ -708,7 +708,7 @@ struct SceNumtx {
 extern "C" nucamera_s global_camera;
 void NuMtxInvR(numtx_s *m, numtx_s *m0);
 void NuMtxScale(numtx_s *m, nuvec_s *s);
-i32 Unk_ReturnOne_006ecb20(SceNumtx *m);
+i32 Unk_ReturnOne_006ecaf0(SceNumtx *m);
 
 void GameCam_HitRoll(void) {
   f32 amount = qrand() < 0x8000 ? -0.25f : 0.25f;
@@ -730,23 +730,23 @@ void SetCameraEffectMatrix(void) {
   effect_matrix.m[2][3] = 0.0f;
   effect_matrix.m[1][3] = 0.0f;
   effect_matrix.m[0][3] = 0.0f;
-  Unk_ReturnOne_006ecb20(&effect_matrix);
+  Unk_ReturnOne_006ecaf0(&effect_matrix);
 }
 
-extern i32 g_unk029f1be8;
-extern i32 g_unk029f1bfc;
+extern i32 g_unk029f0be8;
+extern i32 g_unk029f0bfc;
 struct nuvec_s;
 struct nuvec4_s;
 i32 NuRndrSetSpecularLightPS(const nuvec_s *direction,
                              const nuvec4_s *intensity);
 void SetCameraMatrices(void) {
-  g_unk029f1be8 = 1;
-  g_unk029f1bfc = 0;
+  g_unk029f0be8 = 1;
+  g_unk029f0bfc = 0;
   NuRndrSetSpecularLightPS(0, 0);
   SetCameraEffectMatrix();
 }
 
-void FUN_005a2500(NUVEC *center, NUVEC *player_a, NUVEC *player_b,
+void FUN_005a24e0(NUVEC *center, NUVEC *player_a, NUVEC *player_b,
                   NUVEC *reference) {
   f32 distances[2];
   f32 blend;
@@ -809,14 +809,14 @@ struct NarrowSockObj {
   SOCKPOSITION_s sock_position; // 0x870
 };
 
-i32 FUN_005a2640(GameObject_s *obj_, SOCKSYS_s *system, i32 level_index) {
+i32 FUN_005a2620(GameObject_s *obj_, SOCKSYS_s *system, i32 level_index) {
   u8 *obj = (u8 *)obj_;
   NarrowSockObj *object = (NarrowSockObj *)obj;
   NarrowSockObj *other = 0;
   if ((WORLD->current_level->flags & 0x200000) == 0 && VehicleArea == 0) {
     return 0;
   }
-  if (g_unk00a9637c != 0) {
+  if (g_unk00a9537c != 0) {
     return 0;
   }
   if (object->player_index != -1) {
@@ -852,8 +852,8 @@ struct CamResetWorld {
 extern i32 MiniCutCam;
 struct nugspline_s;
 extern struct nugspline_s *ObstacleCamSpl;
-extern void CamResetFloats_005a1720(GAMECAMERA_s *cam);
-extern void FUN_00616390(void);
+extern void CamResetFloats_005a1700(GAMECAMERA_s *cam);
+extern void FUN_00616360(void);
 
 void GameCam_Reset(GAMECAMERA_s *cam_) {
   GAMECAMERA_s *cam = cam_;
@@ -880,8 +880,8 @@ void GameCam_Reset(GAMECAMERA_s *cam_) {
   cam->pullback_target = 0.0f;
   cam->lateral = 0.0f;
   cam->lateral_target = 0.0f;
-  CamResetFloats_005a1720(cam);
-  FUN_00616390();
+  CamResetFloats_005a1700(cam);
+  FUN_00616360();
 }
 
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode) {
@@ -905,13 +905,13 @@ void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode) {
   camera->blend_end_target = camera->target;
 }
 
-u16 FUN_005a28f0(GAMECAMERA_s *camera) {
+u16 FUN_005a28d0(GAMECAMERA_s *camera) {
   if (camera == 0) {
     camera = GameCam;
   }
   return (u16)(camera->input_yaw + (u16)camera->adjusted_yaw_offset);
 }
 
-void Unk_005a2930(void) {}
+void Unk_005a2910(void) {}
 
-void Unk_005a2940(void) {}
+void Unk_005a2920(void) {}

@@ -107,6 +107,6 @@ typedef struct PC_WINDOW_OPTIONS { // size 0x460
   u8 IsHiresEnabled();
   u8 IsHiresPending();
   u8 fun_00509080();
-  i32 FUN_0052a050();
+  i32 FUN_0052a030();
 #endif
 } PC_WINDOW_OPTIONS;

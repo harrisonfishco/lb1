@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-# Run the game under wine from a private test copy, outside Steam (no DRM).
+# Run the game under wine from a private test copy.
 # Needs your own copy of the game: its exe in orig/ and the installed game data
 # in GAME_DIR. Nothing from the game is in this repo.
-# Steam's build and GOG's both work: the installed game says which
-# (tools/builds.py; VERSION=steam|gog asks for one). GOG's has play/gog/.
 #
 #   tools/play.sh setup     build play/game (symlinks to GAME_DIR, a copy of
 #                           the exe) and the wine prefix
@@ -22,8 +20,7 @@
 #   WINETRICKS=...     a specific winetricks (only used to install DXVK)
 #   D3DX9_DLL=...      your own d3dx9_35.dll instead of the one extracted
 #                      from the game's DirectX redist cab
-#   PLAY_PREFIX=...    wine prefix to use (default play/prefix, GOG's
-#                      play/gog/prefix)
+#   PLAY_PREFIX=...    wine prefix to use (default play/prefix)
 #   GAME_DIR=...       installed game directory (default ./game)
 #   GAME_EXE=LEGOBatman.exe
 #                      the exe in play/game to start (tools/hybrid.py: LB1.exe),
@@ -32,7 +29,7 @@
 #                      (tools/playtest.py)
 #
 # The exe and anything you drop next to it (e.g. a test dinput8.dll) live
-# only in play/game; the Steam install is never written.
+# only in play/game; the installed game is never written.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 WINE=${WINE:-wine}
@@ -45,15 +42,16 @@ case "${1:-run}" in
   *) usage ;;
 esac
 
-if ! command -v "$WINE" >/dev/null || ! command -v python3 >/dev/null ||
+if ! command -v "$WINE" >/dev/null ||
   { [ "${HEADLESS:-0}" = 1 ] && ! command -v gamescope >/dev/null; }; then
-  command -v nix >/dev/null || { echo "play: need python3, wine (or set WINE=/path/to/wine), and gamescope for HEADLESS=1" >&2; exit 1; }
+  command -v nix >/dev/null || { echo "play: need wine (or set WINE=/path/to/wine), and gamescope for HEADLESS=1" >&2; exit 1; }
   exec nix develop "$ROOT#play" --command "$0" "$@"
 fi
 
-# which build of the game, and where it is played from
-picked=$("$ROOT/tools/builds.py" --installed)
-{ read -r BUILD; read -r EXE; read -r PLAY; } <<<"$picked"
+EXE=${EXE:-$ROOT/orig/LEGOBatman.exe}
+PLAY=${PLAY:-$ROOT/play}
+[ "$(sha1sum <"$EXE" | cut -d' ' -f1)" = "$(cut -d' ' -f1 "$ROOT/orig/checksum.sha1")" ] ||
+  { echo "play: $EXE is not GOG's LEGOBatman.exe (orig/README.md)" >&2; exit 1; }
 GAME_DIR=$(readlink -f "${GAME_DIR:-$ROOT/game}")
 export WINEPREFIX=${PLAY_PREFIX:-$PLAY/prefix}
 export WINEDEBUG=${WINEDEBUG:--all}
@@ -64,14 +62,14 @@ reg() {   # the game is a 32-bit exe: write the 32-bit registry view
 }
 
 install_d3dx9() {
-  # Microsoft's d3dx9_35 (what Steam's DXSETUP installs): wine's builtin
+  # Microsoft's d3dx9_35 (what the game's DXSETUP installs): wine's builtin
   # cannot compile the game's HLSL shaders, so the screen stays mostly black.
   local dst="$WINEPREFIX/drive_c/windows/syswow64/d3dx9_35.dll" cab tmp
   if [ -n "${D3DX9_DLL:-}" ]; then
     cp -f "$D3DX9_DLL" "$dst"
     echo "play: d3dx9_35 from $D3DX9_DLL"
   else
-    for cab in "$GAME_DIR"/{,__redist/}DirectX/*d3dx9_35_x86.cab; do # Steam, GOG
+    for cab in "$GAME_DIR"/{,__redist/}DirectX/*d3dx9_35_x86.cab; do
       [ -f "$cab" ] && break
       cab=
     done
@@ -98,14 +96,14 @@ setup() {
     ln -sfn "$f" "$PLAY/game/$n"
   done
   "$WINE" wineboot -u >/dev/null 2>&1 || true
-  # what the install scripts set up: Steam's (21000_install.vdf) and GOG's, same keys
+  # what the install scripts set up: the registry keys
   reg /v PathVal /t REG_SZ /d "$("$WINE" winepath -w "$PLAY/game")"
   reg /v SilentVal /t REG_DWORD /d 0
   reg /v LanguageVal /t REG_DWORD /d 1033
   install_d3dx9
   # last: with the exe there, prepare takes setup as done
   cp -f "$EXE" "$PLAY/game/LEGOBatman.exe"
-  echo "play: $BUILD game copy in $PLAY/game (data symlinked from $GAME_DIR), prefix in $WINEPREFIX"
+  echo "play: game copy in $PLAY/game (data symlinked from $GAME_DIR), prefix in $WINEPREFIX"
 }
 
 config() {   # pcconfig.txt: the game writes it on first run; pin our sizes in it

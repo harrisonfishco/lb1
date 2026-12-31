@@ -3,5 +3,5 @@
 
 #include "../nucore/common.h"
 
-char *FUN_006930a0(void);
-void FUN_00692d10(i32 id, void *data);
+char *FUN_00693070(void);
+void FUN_00692ce0(i32 id, void *data);

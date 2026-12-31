@@ -103,65 +103,65 @@ struct vufnt_s;
 // The compiler's helper that constructs arrays (PC_CONTROL_SCREEN::text).
 
 extern i16 tACCEPT;
-extern i16 g_unk009cd8c4;
-extern i16 g_unk009cdb58;
-extern i16 g_unk009cdb5c;
-extern i16 g_unk009cdb60;
-extern i16 g_unk009cdb64;
-extern i16 g_unk009cdb68;
-extern i16 g_unk009cdb6c;
-extern i16 g_unk009cdb70;
-extern i16 g_unk009cdb74;
-extern i16 g_unk009cdb78;
-extern i16 g_unk009cdb7c;
-extern i16 g_unk009cdb80;
-extern i16 g_unk009cdb84;
-extern i16 g_unk009cdb88;
-extern i16 g_unk009cdb8c;
-extern i16 g_unk009cdb90;
-extern i16 g_unk009cdb94;
-extern i16 g_unk009cdb98;
-extern i16 g_unk009cdb9c;
-extern i16 g_unk009cdba0;
-extern i16 g_unk009cdba4;
-extern i16 g_unk009cdba8;
-extern i16 g_unk009cd8c8;
-extern i16 g_unk009cd8cc;
-extern i16 g_unk009cdbac;
-extern i16 g_unk009cdbb0;
-extern i16 g_unk009cdbb4;
-extern i16 g_unk009cdbc0;
-extern i16 g_unk009cdbb8;
-extern i16 g_unk009cdbc4;
-extern i16 g_unk009cdbbc;
-extern i16 g_unk009cdbc8;
-extern i16 g_unk009cdbcc;
-extern i16 g_unk009cdbd0;
-extern i16 g_unk009cdbd4;
-extern i16 g_unk009cdbd8;
-extern i16 g_unk009cdbe0;
-extern i16 g_unk009cdbe4;
-extern i16 g_unk009cdbdc;
-extern i16 g_unk009cdbe8;
-extern i16 g_unk009cdbec;
-extern i16 g_unk009cdbf0;
-extern i16 g_unk009cdbf4;
-extern i16 g_unk009cdbf8;
+extern i16 g_unk009cc8c4;
+extern i16 g_unk009ccb58;
+extern i16 g_unk009ccb5c;
+extern i16 g_unk009ccb60;
+extern i16 g_unk009ccb64;
+extern i16 g_unk009ccb68;
+extern i16 g_unk009ccb6c;
+extern i16 g_unk009ccb70;
+extern i16 g_unk009ccb74;
+extern i16 g_unk009ccb78;
+extern i16 g_unk009ccb7c;
+extern i16 g_unk009ccb80;
+extern i16 g_unk009ccb84;
+extern i16 g_unk009ccb88;
+extern i16 g_unk009ccb8c;
+extern i16 g_unk009ccb90;
+extern i16 g_unk009ccb94;
+extern i16 g_unk009ccb98;
+extern i16 g_unk009ccb9c;
+extern i16 g_unk009ccba0;
+extern i16 g_unk009ccba4;
+extern i16 g_unk009ccba8;
+extern i16 g_unk009cc8c8;
+extern i16 g_unk009cc8cc;
+extern i16 g_unk009ccbac;
+extern i16 g_unk009ccbb0;
+extern i16 g_unk009ccbb4;
+extern i16 g_unk009ccbc0;
+extern i16 g_unk009ccbb8;
+extern i16 g_unk009ccbc4;
+extern i16 g_unk009ccbbc;
+extern i16 g_unk009ccbc8;
+extern i16 g_unk009ccbcc;
+extern i16 g_unk009ccbd0;
+extern i16 g_unk009ccbd4;
+extern i16 g_unk009ccbd8;
+extern i16 g_unk009ccbe0;
+extern i16 g_unk009ccbe4;
+extern i16 g_unk009ccbdc;
+extern i16 g_unk009ccbe8;
+extern i16 g_unk009ccbec;
+extern i16 g_unk009ccbf0;
+extern i16 g_unk009ccbf4;
+extern i16 g_unk009ccbf8;
 
 i16 *PcControlTextIds[46] = {
-    &tACCEPT,       &g_unk009cd8c4, &g_unk009cdb58, &g_unk009cdb5c,
-    &g_unk009cdb60, &g_unk009cdb64, &g_unk009cdb68, &g_unk009cdb6c,
-    &g_unk009cdb70, &g_unk009cdb74, &g_unk009cdb78, &g_unk009cdb7c,
-    &g_unk009cdb80, &g_unk009cdb84, &g_unk009cdb88, &g_unk009cdb8c,
-    &g_unk009cdb90, &g_unk009cdb94, &g_unk009cdb98, &g_unk009cdb9c,
-    &g_unk009cdba0, &g_unk009cdba4, &g_unk009cdba8, &g_unk009cd8c8,
-    &g_unk009cd8cc, &g_unk009cdbac, &g_unk009cdbb0, &g_unk009cdbb4,
-    &g_unk009cdbc0, &g_unk009cdbb8, &g_unk009cdbc4, &g_unk009cdbbc,
-    &g_unk009cdbc8, &g_unk009cdbcc, &g_unk009cdbd0, &g_unk009cdbd4,
-    &g_unk009cdbd8, &g_unk009cdbe0, &g_unk009cdbe4, &g_unk009cdbdc,
-    &g_unk009cdbe8, &g_unk009cdbec, &g_unk009cdbf0, &g_unk009cdbf4,
-    &g_unk009cdbf8};
-PC_CONTROL_ITEM g_unk009340b8[25] = {
+    &tACCEPT,       &g_unk009cc8c4, &g_unk009ccb58, &g_unk009ccb5c,
+    &g_unk009ccb60, &g_unk009ccb64, &g_unk009ccb68, &g_unk009ccb6c,
+    &g_unk009ccb70, &g_unk009ccb74, &g_unk009ccb78, &g_unk009ccb7c,
+    &g_unk009ccb80, &g_unk009ccb84, &g_unk009ccb88, &g_unk009ccb8c,
+    &g_unk009ccb90, &g_unk009ccb94, &g_unk009ccb98, &g_unk009ccb9c,
+    &g_unk009ccba0, &g_unk009ccba4, &g_unk009ccba8, &g_unk009cc8c8,
+    &g_unk009cc8cc, &g_unk009ccbac, &g_unk009ccbb0, &g_unk009ccbb4,
+    &g_unk009ccbc0, &g_unk009ccbb8, &g_unk009ccbc4, &g_unk009ccbbc,
+    &g_unk009ccbc8, &g_unk009ccbcc, &g_unk009ccbd0, &g_unk009ccbd4,
+    &g_unk009ccbd8, &g_unk009ccbe0, &g_unk009ccbe4, &g_unk009ccbdc,
+    &g_unk009ccbe8, &g_unk009ccbec, &g_unk009ccbf0, &g_unk009ccbf4,
+    &g_unk009ccbf8};
+PC_CONTROL_ITEM g_unk009330b8[25] = {
     {0, 0, 7, 1},      {0, 1, 8, 2},   {0, 2, 9, 3},   {0, 3, 10, 4},
     {0, 12, 11, 0},    {0, 13, 12, 0}, {0, 14, 13, 0}, {0, 15, 14, 0},
     {0, 16, 16, 0},    {0, 18, 15, 0}, {0, 23, 17, 0}, {0, 4, 18, 0},
@@ -169,28 +169,28 @@ PC_CONTROL_ITEM g_unk009340b8[25] = {
     {0, 10, 37, 0},    {0, 11, 38, 0}, {0, 9, 39, 0},  {2, 0, 22, 0},
     {4, 0, 3, 0},      {4, 0, 40, 0},  {4, 0, 0, 0},   {4, 0, 1, 0},
     {255, 255, 255, 0}};
-PC_CONTROL_ITEM *PcControlRows[2] = {g_unk009340b8};
+PC_CONTROL_ITEM *PcControlRows[2] = {g_unk009330b8};
 PC_CONTROL_SCREEN PcControlScreen;
-i32 g_unk0093546c = 1;
-i32 g_unk0093547c = 157286400;
+i32 g_unk0093446c = 1;
+i32 g_unk0093447c = 157286400;
 i32 CHARACTERBUFFERSIZE = 41943040;
-char *g_unk0093555c[7] = {
+char *g_unk0093455c[7] = {
     "GAME.DAT",     "HERO1.DAT",    "HERO2.DAT",    "HERO3.DAT",
     "VILLAIN1.DAT", "VILLAIN2.DAT", "VILLAIN3.DAT",
 };
-u8 g_unk0094c0c8 = 0;
-i32 g_unk0094c0cc = 0;
+u8 g_unk0094b0c8 = 0;
+i32 g_unk0094b0cc = 0;
 const char *PcControlText[670] = {0};
 extern "C" u32 PcControlButtons = 0;
 extern "C" i32 PcControlPulseAngle = 0;
 extern "C" f32 PcControlRepeat[2] = {0};
 extern "C" u32 PcControlHeld[2] = {0};
 extern "C" u32 PcControlPressed[2] = {0};
-i32 g_unk009be48c = 0;
-char g_unk009be490[260] = {0};
-i32 g_unk009be594 = 0;
-i32 g_unk009be59c = 0;
-i32 g_unk009be5a0 = 0;
+i32 g_unk009bd48c = 0;
+char g_unk009bd490[260] = {0};
+i32 g_unk009bd594 = 0;
+i32 g_unk009bd59c = 0;
+i32 g_unk009bd5a0 = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 static f32 NuSinApprox(i32 angle);
@@ -530,7 +530,7 @@ u32 PC_CONTROL_SCREEN::ScaleAlpha(f32 alpha, u32 colour) {
   return ((u32)scaled << 24) | (colour & 0xffffff);
 }
 
-void FUN_006f5b20(u32 primitive_type, u32 vertex_format,
+void FUN_006f5af0(u32 primitive_type, u32 vertex_format,
                   struct PrimMtl *material);
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
@@ -539,7 +539,7 @@ void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height,
                                      f32 brightness, f32 alpha,
                                      f32 deadzone_value) {
   u32 colour = ScaleAlpha(alpha * opacity, 0x40c88080);
-  FUN_006f5b20(13, 5, (struct PrimMtl *)material);
+  FUN_006f5af0(13, 5, (struct PrimMtl *)material);
   NuPrim2DAddCLR(colour);
   NuPrim2DAddXYZ(x - width, y - height, z);
   NuPrim2DAddCLR(colour);
@@ -553,7 +553,7 @@ void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height,
   f32 half_height = (f32)(height * 0.5);
   f32 offset = 0.0f;
   i32 a = (i32)(alpha * 96.0);
-  FUN_006f5b20(14, 5, (struct PrimMtl *)material);
+  FUN_006f5af0(14, 5, (struct PrimMtl *)material);
   colour = ScaleAlpha(opacity, (a << 24) | 0xc8c8c8);
   NuPrim2DAddCLR(colour);
   NuPrim2DAddXYZ(x - width, y, z);
@@ -582,7 +582,7 @@ void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height,
   NuPrimFlushCount();
   offset = (f32)(width * deadzone_value / 100.0);
   colour = ScaleColour(brightness, opacity, 0x400000c8);
-  FUN_006f5b20(13, 5, (struct PrimMtl *)material);
+  FUN_006f5af0(13, 5, (struct PrimMtl *)material);
   NuPrim2DAddCLR(colour);
   NuPrim2DAddXYZ(x - offset, y - half_height, z);
   NuPrim2DAddCLR(colour);
@@ -601,7 +601,7 @@ void PC_CONTROL_SCREEN::DrawBarMeter(f32 x, f32 y, f32 z, f32 width, f32 height,
                                      f32 brightness, f32 bars, f32 level) {
   f32 base = height * 0.5f;
   u32 colour = ScaleAlpha(opacity * brightness, 0x40c88080);
-  FUN_006f5b20(13, 5, (struct PrimMtl *)material);
+  FUN_006f5af0(13, 5, (struct PrimMtl *)material);
   NuPrim2DAddCLR(colour);
   NuPrim2DAddXYZ(x - width, y - base, z);
   NuPrim2DAddCLR(colour);
@@ -620,7 +620,7 @@ void PC_CONTROL_SCREEN::DrawBarMeter(f32 x, f32 y, f32 z, f32 width, f32 height,
   for (; i < count; ++i) {
     colour = ScaleColour((i * 0.05000000074505806 + brightness), opacity,
                          0x804040c8);
-    FUN_006f5b20(13, 5, (struct PrimMtl *)material);
+    FUN_006f5af0(13, 5, (struct PrimMtl *)material);
     NuPrim2DAddCLR(colour);
     NuPrim2DAddXYZ(left, y - base, z);
     NuPrim2DAddCLR(colour);
@@ -765,7 +765,7 @@ i32 PC_CtrlConfigGetPlayerPort(i32 player) {
 
 extern "C" struct PC_INPUT_CONFIG *PcInput_FindConfig(u8 mask, i32 port,
                                                       i32 key);
-extern "C" i32 PcInput_GetValue_0051ff80();
+extern "C" i32 PcInput_GetValue_0051ff40();
 extern "C" i32 PcInputIsMouseDevice(i32 port);
 extern "C" i32 PcInputIsJoystickDevice(i32 port);
 
@@ -840,7 +840,7 @@ void PC_CONTROL_SCREEN::RefreshItems(void) {
           }
         }
         i32 (*filter)(i32, i32) =
-            (i32 (*)(i32, i32))PcInput_GetValue_0051ff80();
+            (i32 (*)(i32, i32))PcInput_GetValue_0051ff40();
         if (filter) {
           if (!filter(ports[0], item->command)) {
             item->flags |= 0x20;
@@ -889,7 +889,7 @@ void PcInput_SelectConfiguration(i32 a, i32 b, i32 c);
 i32 PcInput_BindingAvailable(i32 bank, i32 bank_count, i32 kind, i32 value);
 void PcInputForward521f40(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f, i32 g,
                           i32 h);
-extern "C" void FUN_005226d0(i32 bank, i32 bank_count);
+extern "C" void FUN_00522690(i32 bank, i32 bank_count);
 extern "C" void PcInputInstallConfig(void *config, i32 port, i32 key, i32 a,
                                      i32 b);
 extern "C" i32 PcInputCapturedPort(void);
@@ -898,7 +898,7 @@ extern "C" void PcInputSuppressKeyOne(u8 key);
 extern "C" void PcInputResetMouseMotion(void);
 extern "C" i32 NuPadGetDeadzoneByPortPS(i32 port);
 extern "C" i32 PcInputAlternateDeadzone(i32 port);
-void PcInput_Call520220(i32 a, i32 b);
+void PcInput_Call5201e0(i32 a, i32 b);
 void NuPadMapPlayerToPort(i32 player, i32 port);
 
 i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
@@ -1017,7 +1017,7 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
             ports[selected_player] = port;
             PcInput_SelectConfiguration(port, selected_player, selected_player);
             if (PcInput_PortIsKeyboard(port)) {
-              PcInput_Call520220(selected_player, player_count);
+              PcInput_Call5201e0(selected_player, player_count);
             }
             capture_state = 0;
             if (!HasMissingBindings()) {
@@ -1052,8 +1052,8 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
                                        value)) {
             PcInputForward521f40(row->items[row->selected].command, port, kind,
                                  value, 1, 1, selected_player, 0);
-            PcInput_Call520220(selected_player, player_count);
-            FUN_005226d0(selected_player, player_count);
+            PcInput_Call5201e0(selected_player, player_count);
+            FUN_00522690(selected_player, player_count);
           }
           capture_state = 0;
           release_frames = release_reset = 3;
@@ -1261,7 +1261,7 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
               if (config) {
                 PcInputInstallConfig(config, ports[selected_player],
                                      selected_player, 1, selected_player);
-                PcInput_Call520220(selected_player, player_count);
+                PcInput_Call5201e0(selected_player, player_count);
                 deadzone[selected_player] =
                     (f32)NuPadGetDeadzoneByPortPS(ports[selected_player]);
                 break;
@@ -1457,7 +1457,7 @@ extern void NuQFntPushPrintMode(u32 mode);
 extern void NuQFntPopPrintMode(void);
 extern void NuQFntPushCoordinateSystem(i32 mode);
 extern void NuQFntPopCoordinateSystem(void);
-void SetUnk00ad7470(i32 v);
+void SetUnk00ad6470(i32 v);
 extern f32 TextScaleX;
 extern f32 TextScaleY;
 extern "C" char *PcInputDeviceName(i32 port);
@@ -1477,7 +1477,7 @@ void PC_CONTROL_SCREEN::Draw(void) {
   f32 old_x = TextScaleX;
   f32 old_y = TextScaleY;
   TextScaleX = TextScaleY = 1.0f;
-  SetUnk00ad7470(2);
+  SetUnk00ad6470(2);
   if (draw_background) {
     draw_background(0.0f, 0.0f, fade);
   }
@@ -1762,7 +1762,7 @@ void PC_CONTROL_SCREEN::Draw(void) {
     }
   }
   DrawQueuedText(elapsed);
-  SetUnk00ad7470(0);
+  SetUnk00ad6470(0);
   NuPrimPopCoordSystemInline();
   NuQFntPopCoordinateSystem();
   NuQFntPopPrintMode();
@@ -1780,7 +1780,7 @@ i32 NuPadGetPort(i32 i);
 extern "C" i32 NuPadGetDeadzoneByPortPS(i32 port);
 extern "C" i32 PcInputAlternateDeadzone(i32 port);
 extern "C" void PcInputSuppressKeyOne(u8 key);
-void PcInput_Call520220(i32 a, i32 b);
+void PcInput_Call5201e0(i32 a, i32 b);
 extern "C" void PcInputResetMouseMotion(void);
 void PC_CONTROL_SCREEN::Initialize(i32 count, i32 player, i32 resolve_bank,
                                    u8 is_drop_in) {
@@ -1826,7 +1826,7 @@ void PC_CONTROL_SCREEN::Initialize(i32 count, i32 player, i32 resolve_bank,
   }
   PcInputSuppressKeyOne(1);
   if (resolve_bank >= 0) {
-    PcInput_Call520220(resolve_bank, player_count);
+    PcInput_Call5201e0(resolve_bank, player_count);
   }
   missing_binding = HasMissingBindings();
   release_reset = 3;

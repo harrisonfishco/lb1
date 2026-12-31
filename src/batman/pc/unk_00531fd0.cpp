@@ -1,0 +1,219 @@
+// batman/pc/unk_00531fd0.cpp: TU of unknown name, the graphics memory query
+// (D3DKMTEscape on Vista and later, ExtEscape before), right after d3dCalls.cpp
+// in the exe. Its own TU without common.h: the static FUN_00532040 takes vidpn
+// in ebx, which <xmmintrin.h> rules out.
+
+#include <string.h>
+
+typedef unsigned int u32;
+typedef int i32;
+
+struct Unk00531fd0VersionInfo {
+  u32 size;
+  u32 major;
+  char rest[0x8c];
+};
+extern "C" __declspec(dllimport) i32 __stdcall
+GetVersionExA(Unk00531fd0VersionInfo *info);
+
+i32 FUN_00531fd0(void) {
+  Unk00531fd0VersionInfo info;
+  i32 result = 0;
+  info.size = 0x94;
+  if (GetVersionExA(&info)) {
+    result = info.major >= 6;
+  }
+  return result;
+}
+
+static i32 FUN_00532140(u32 *out);
+static i32 FUN_005321f0(u32 *out);
+
+extern "C" __declspec(dllimport) void *__stdcall
+CreateDCA(const char *driver, void *device, void *port, void *mode);
+extern "C" __declspec(dllimport) i32 __stdcall
+ExtEscape(void *dc, i32 escape, i32 in_size, void *in, i32 out_size, void *out);
+extern "C" __declspec(dllimport) i32 __stdcall DeleteDC(void *dc);
+
+struct Unk532140Buf {
+  u32 in[0x14];
+  u32 out[0x50];
+};
+
+extern "C" __declspec(dllimport) void *__stdcall LoadLibraryA(const char *name);
+extern "C" __declspec(dllimport) void *__stdcall
+GetProcAddress(void *module, const char *name);
+extern "C" __declspec(dllimport) i32 __stdcall FreeLibrary(void *module);
+extern "C" int printf(const char *fmt, ...);
+struct Unk532040Dev {
+  u32 cb;
+  char name[32];
+  char desc[128];
+  u32 state;
+  char id[128];
+  char key[128];
+};
+
+struct Unk532040Open {
+  void *hdc;
+  u32 adapter;
+  u32 luid[2];
+  u32 vidpn;
+};
+
+typedef i32(__stdcall *Unk532040EnumFn)(void *, u32, Unk532040Dev *, u32);
+typedef i32(__stdcall *Unk532040OpenFn)(Unk532040Open *);
+
+static i32 FUN_00532040(u32 *adapter, Unk532040OpenFn open, u32 *vidpn,
+                        Unk532040EnumFn enumDevices);
+
+struct Unk5321f0Escape {
+  void *adapter;
+  u32 device;
+  u32 type;
+  u32 flags;
+  void *data;
+  u32 size;
+  u32 context;
+};
+
+struct Unk5321f0Buf {
+  u32 w[0x86];
+};
+
+typedef i32(__stdcall *Unk5321f0EscapeFn)(Unk5321f0Escape *);
+
+static i32 FUN_00532040(u32 *adapter, Unk532040OpenFn open, u32 *vidpn,
+                        Unk532040EnumFn enumDevices) {
+  Unk532040Dev dd;
+  Unk532040Open oa;
+  u32 i;
+  i32 r;
+  void *dc;
+
+  *adapter = 0;
+  *vidpn = 0;
+  memset(&dd, 0, sizeof(dd));
+  i = 0;
+  dd.cb = sizeof(dd);
+  r = enumDevices(0, i, &dd, 0);
+  while (r != 0 && (dd.state & 4) == 0) {
+    i++;
+    r = enumDevices(0, i, &dd, 0);
+  }
+  dc = CreateDCA(0, dd.name, 0, 0);
+  if (dc != 0) {
+    oa.hdc = dc;
+    if (open(&oa) >= 0) {
+      DeleteDC(dc);
+      *adapter = oa.adapter;
+      *vidpn = oa.vidpn;
+      return 0;
+    }
+    DeleteDC(dc);
+  }
+  return 0x80004005;
+}
+
+static i32 FUN_00532140(u32 *out) {
+  Unk532140Buf b;
+  b.in[0] = 0x10;
+  b.in[1] = 0x400134;
+  b.in[2] = 0;
+  b.in[3] = 0;
+  b.in[4] = 0x40;
+  b.in[5] = 1;
+  memset(b.out, 0, 0x140);
+  void *dc = CreateDCA("DISPLAY", 0, 0, 0);
+  i32 result = 0;
+  i32 r = ExtEscape(dc, 0x7306, 0x50, b.in, 0x140, b.out);
+  DeleteDC(dc);
+  if (r == 0) {
+    *out = b.out[1];
+    result = 1;
+  }
+  return result;
+}
+
+static i32 FUN_005321f0(u32 *out) {
+  u32 adapter = 0;
+  u32 vidpn = 0;
+  i32 ok = 0;
+  void *user32 = LoadLibraryA("user32.dll");
+  if (user32 == 0) {
+    printf("ERROR: Could Not Load user32.dll\n");
+    return 0;
+  }
+  Unk532040EnumFn enumDevices =
+      (Unk532040EnumFn)GetProcAddress(user32, "EnumDisplayDevicesA");
+  if (enumDevices == 0) {
+    FreeLibrary(user32);
+    printf("ERROR: Could Not Find Required procs in user32.dll\n");
+    return 0;
+  }
+  void *gdi32 = LoadLibraryA("gdi32.dll");
+  if (gdi32 == 0) {
+    printf("ERROR: Could Not Load gdi32.dll\n");
+    return 0;
+  }
+  Unk5321f0EscapeFn escape =
+      (Unk5321f0EscapeFn)GetProcAddress(gdi32, "D3DKMTEscape");
+  Unk532040OpenFn open =
+      (Unk532040OpenFn)GetProcAddress(gdi32, "D3DKMTOpenAdapterFromHdc");
+  if (escape == 0 || open == 0) {
+    printf("ERROR: \n");
+    if (escape == 0) {
+      printf("\tCould Not Find D3DKMTEscape in gdi32.dll\n");
+    }
+    if (open == 0) {
+      printf("\tCould Not Find D3DKMTOpenAdapterFromHdc in gdi32.dll\n");
+    }
+    return 0x80004005;
+  }
+  if (FUN_00532040(&adapter, open, &vidpn, enumDevices) != 0) {
+    FreeLibrary(user32);
+    FreeLibrary(gdi32);
+    printf("ERROR: Could Not Get Primary Adapter Handle\n");
+    return 0;
+  }
+  Unk5321f0Buf buf;
+  memset(&buf, 0, sizeof(buf));
+  buf.w[0x35] = 0x140;
+  buf.w[0x36] = 0x140;
+  Unk5321f0Escape esc;
+  memset(&esc, 0, sizeof(esc));
+  buf.w[0] = 0x80;
+  buf.w[1] = 0x10000;
+  buf.w[2] = 0x3000003;
+  buf.w[0x20] = 0x50;
+  buf.w[0x21] = 0x10;
+  buf.w[0x22] = 0x400134;
+  buf.w[0x23] = 0;
+  buf.w[0x24] = 0;
+  buf.w[0x25] = 0x40;
+  buf.w[0x26] = 1;
+  esc.adapter = (void *)adapter;
+  esc.data = &buf;
+  esc.size = sizeof(buf);
+  esc.type = 0;
+  if (escape(&esc) >= 0) {
+    *out = buf.w[0x37];
+    ok = 1;
+  }
+  FreeLibrary(user32);
+  FreeLibrary(gdi32);
+  return ok;
+}
+
+u32 FUN_00532440(void) {
+  u32 v;
+  i32 ok;
+  if (FUN_00531fd0() == 1) {
+    ok = FUN_005321f0(&v);
+  } else {
+    ok = FUN_00532140(&v);
+  }
+  if (!ok || v == 0)
+    v = 1;
+  return v;
+}

@@ -1,4 +1,4 @@
-// batman/pc/d3dCore.cpp (leaked __FILE__ anchor 0x0052bbf0). CNuConsole
+// batman/pc/d3dCore.cpp (leaked __FILE__ anchor 0x0052bbd0). CNuConsole
 // lives in another TU: PreInitialize does not know ExitNow never returns.
 
 #include "../../nu2api/nu3d/pc/pc_types.h"
@@ -21,36 +21,36 @@
 #include "../windowoptions_unk.h"
 #include <d3d9.h>
 
-struct Unk52c230Vec3 {
+struct Unk52c210Vec3 {
   f32 x, y, z;
 };
-struct Unk52c230Vec4 {
-  Unk52c230Vec3 v;
+struct Unk52c210Vec4 {
+  Unk52c210Vec3 v;
   f32 w;
 };
 
-extern const u16 g_unk00866a80[36] = {0, 1, 2, 2, 3, 0, 3, 2, 6, 6, 7, 3,
+extern const u16 g_unk00866a78[36] = {0, 1, 2, 2, 3, 0, 3, 2, 6, 6, 7, 3,
                                       7, 6, 5, 5, 4, 7, 4, 5, 1, 1, 0, 4,
                                       1, 5, 6, 6, 2, 1, 4, 0, 3, 3, 7, 4};
-D3DVERTEXELEMENT9 g_unk0094dff0[6] = {{0, 0, 3},       {0, 16, 1, 0, 5},
+D3DVERTEXELEMENT9 g_unk0094cff0[6] = {{0, 0, 3},       {0, 16, 1, 0, 5},
                                       {255, 0, 17},    {0, 0, 1, 0, 9},
                                       {0, 8, 1, 0, 5}, {255, 0, 17}};
-D3DVERTEXELEMENT9 g_unk0094e020[4] = {
+D3DVERTEXELEMENT9 g_unk0094d020[4] = {
     {0, 0, 3, 0, 9}, {0, 16, 4, 0, 10}, {0, 20, 1, 0, 5}, {255, 0, 17}};
 u32 PCGraphicsMultisampleTypes[5] = {0, 2, 4, 8, 16};
-__declspec(align(16)) Unk52c230Vec4 g_unk0094e200[8] = {
+__declspec(align(16)) Unk52c210Vec4 g_unk0094d200[8] = {
     {{-0.5f, -0.5f, -0.5f}, 1.0f}, {{-0.5f, 0.5f, -0.5f}, 1.0f},
     {{0.5f, 0.5f, -0.5f}, 1.0f},   {{0.5f, -0.5f, -0.5f}, 1.0f},
     {{-0.5f, -0.5f, 0.5f}, 1.0f},  {{-0.5f, 0.5f, 0.5f}, 1.0f},
     {{0.5f, 0.5f, 0.5f}, 1.0f},    {{0.5f, -0.5f, 0.5f}, 1.0f}};
-void (*g_unk009d596c)(D3DPRESENT_PARAMETERS *parameters) = 0;
+void (*g_unk009d496c)(D3DPRESENT_PARAMETERS *parameters) = 0;
 
-f32 FUN_00529d90(f32 x) { return cosf(x); }
+f32 FUN_00529d70(f32 x) { return cosf(x); }
 
-f32 FUN_00529db0(f32 x) { return sinf(x); }
+f32 FUN_00529d90(f32 x) { return sinf(x); }
 
-static void Unk_00529dd0(...) {}
-static void Unk_00529de0(...) {}
+static void Unk_00529db0(...) {}
+static void Unk_00529dc0(...) {}
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
@@ -71,51 +71,51 @@ public:
   i32 DetermineNominalAspectRatio(unsigned int width,
                                   unsigned int height) const;
   void PreInitialize();
-  void FUN_0052c160();
-  void FUN_0052c230();
-  void FUN_0052ac00();
-  void FUN_0052ada0();
-  void FUN_0052af60();
-  i32 FUN_0052afb0();
+  void FUN_0052c140();
+  void FUN_0052c210();
+  void FUN_0052abe0();
+  void FUN_0052ad80();
+  void FUN_0052af40();
+  i32 FUN_0052af90();
   void SetDepthSurfaceFrom(struct D3DSurfaceHolder *holder);
-  i32 FUN_0052b020();
-  i32 FUN_0052b050();
-  void FUN_0052b070(char flag);
-  void FUN_0052b0e0(char flag);
-  void FUN_0052b1c0();
-  void FUN_0052b200();
+  i32 FUN_0052b000();
+  i32 FUN_0052b030();
+  void FUN_0052b050(char flag);
+  void FUN_0052b0c0(char flag);
+  void FUN_0052b1a0();
+  void FUN_0052b1e0();
   void DrawGrid();
-  void FUN_0052b2f0(char flag);
-  void FUN_0052b370(char flag);
-  void FUN_0052b3f0(char flag);
-  void FUN_0052b470(f32 *mtx, f32 fov, f32 width, f32 depth, f32 farDepth,
+  void FUN_0052b2d0(char flag);
+  void FUN_0052b350(char flag);
+  void FUN_0052b3d0(char flag);
+  void FUN_0052b450(f32 *mtx, f32 fov, f32 width, f32 depth, f32 farDepth,
                     char flag);
-  void FUN_0052bb00(char a, char b, i32 mode);
+  void FUN_0052bae0(char a, char b, i32 mode);
   void SetViewport(const D3DVIEWPORT9 *vp);
   void ApplyAspectMode(i32 mode);
   void CopySurfaceTarget(char *target, D3DTEXTUREFILTERTYPE filter);
+  i32 FUN_0052baa0();
+  void FUN_0052b130(char *target, D3DTEXTUREFILTERTYPE filter);
+  void FUN_0052ab70();
+  void FUN_0052a850(i32 mode);
+  void FUN_0052a870();
+  void FUN_0052a980();
+  void FUN_0052aa90();
+  void FUN_0052ab00();
   i32 FUN_0052bac0();
-  void FUN_0052b150(char *target, D3DTEXTUREFILTERTYPE filter);
-  void FUN_0052ab90();
-  void FUN_0052a870(i32 mode);
-  void FUN_0052a890();
-  void FUN_0052a9a0();
-  void FUN_0052aab0();
-  void FUN_0052ab20();
-  i32 FUN_0052bae0();
-  void FUN_0052d030();
-  void FUN_0052d040();
-  void FUN_0052b7b0();
-  void FUN_0052b8b0();
-  void FUN_0052d130(struct RtView *rt, i32 index);
-  void FUN_0052bb90(i32 index, IDirect3DSurface9 *surface);
+  void FUN_0052d010();
+  void FUN_0052d020();
+  void FUN_0052b790();
+  void FUN_0052b890();
+  void FUN_0052d110(struct RtView *rt, i32 index);
+  void FUN_0052bb70(i32 index, IDirect3DSurface9 *surface);
   i32 HaveVideoChangesPending();
-  u32 FUN_0052bec0();
-  bool FUN_0052d3f0();
-  void FUN_0052ddc0(char skip);
-  void FUN_0052df40(u32 color);
-  void FUN_0052e2d0();
-  void FUN_0052e160();
+  u32 FUN_0052bea0();
+  bool FUN_0052d3d0();
+  void FUN_0052dda0(char skip);
+  void FUN_0052df20(u32 color);
+  void FUN_0052e2b0();
+  void FUN_0052e140();
   void BuildDeviceFromResolution(i32 reposition);
 
   i32 f0;                   // 0x000
@@ -207,35 +207,35 @@ inline void NUVEC4::SetXYZW(f32 nx, f32 ny, f32 nz, f32 nw) {
   w = nw;
 }
 
-struct Unk_00529f90_s {
-  Unk_00529f90_s *Get();
+struct Unk_00529f70_s {
+  Unk_00529f70_s *Get();
 };
 
-Unk_00529f90_s *Unk_00529f90_s::Get() { return this; }
+Unk_00529f70_s *Unk_00529f70_s::Get() { return this; }
 
-struct Unk_00529fa0_s {
+struct Unk_00529f80_s {
   f32 m[16];
-  Unk_00529fa0_s *Set(f32 *src);
+  Unk_00529f80_s *Set(f32 *src);
 };
 
-Unk_00529fa0_s *Unk_00529fa0_s::Set(f32 *src) {
+Unk_00529f80_s *Unk_00529f80_s::Set(f32 *src) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
-    Unk_00529de0((void *)0);
+    Unk_00529dc0((void *)0);
   }
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
-    Unk_00529dd0((void *)0);
+    Unk_00529db0((void *)0);
   }
   NuMtxCopyInline(m, src);
   return this;
 }
 
-struct Unk_00529fb0_s {
+struct Unk_00529f90_s {
   void Transform(nuvec_s *out, numtx_s *m);
 };
 
-void Unk_00529fb0_s::Transform(nuvec_s *out, numtx_s *m) {
+void Unk_00529f90_s::Transform(nuvec_s *out, numtx_s *m) {
   NuVecMtxTransform(out, (nuvec_s *)this, m);
 }
 
@@ -247,37 +247,37 @@ i32 PC_WINDOW_OPTIONS::GetClientWidth() { return client_width; }
 // from saga-pc nu2api/hardware_dispatch.cpp
 i32 PC_WINDOW_OPTIONS::GetClientHeight() { return client_height; }
 
-struct Unk_00529ff0_s {
+struct Unk_00529fd0_s {
   u8 unk_00[0x424];
   i32 value; // 0x424
+  i32 Get();
+};
+
+i32 Unk_00529fd0_s::Get() { return value; }
+
+struct Unk_00529fe0_s {
+  u8 unk_00[0x428];
+  u8 value; // 0x428
+  u8 Get();
+};
+
+u8 Unk_00529fe0_s::Get() { return value; }
+
+struct Unk_00529ff0_s {
+  u8 unk_00[0x42c];
+  i32 value; // 0x42c
   i32 Get();
 };
 
 i32 Unk_00529ff0_s::Get() { return value; }
 
 struct Unk_0052a000_s {
-  u8 unk_00[0x428];
-  u8 value; // 0x428
-  u8 Get();
-};
-
-u8 Unk_0052a000_s::Get() { return value; }
-
-struct Unk_0052a010_s {
-  u8 unk_00[0x42c];
-  i32 value; // 0x42c
-  i32 Get();
-};
-
-i32 Unk_0052a010_s::Get() { return value; }
-
-struct Unk_0052a020_s {
   u8 unk_00[0x43c];
   i32 value; // 0x43c
   i32 Get();
 };
 
-i32 Unk_0052a020_s::Get() { return value; }
+i32 Unk_0052a000_s::Get() { return value; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gamemenuall.cpp
@@ -287,107 +287,107 @@ u8 PC_WINDOW_OPTIONS::IsSpeedBlurEnabled() { return speedblurenabled; }
 // from saga-pc gameapi/gamemenuall.cpp
 u8 PC_WINDOW_OPTIONS::fun_00509080() { return option459; }
 
-i32 PC_WINDOW_OPTIONS::FUN_0052a050() {
+i32 PC_WINDOW_OPTIONS::FUN_0052a030() {
   if (unknown_45a[0] && option459)
     return 1;
   return 0;
 }
 
-struct Unk_0052a070_s {
+struct Unk_0052a050_s {
   u8 unk_00[0x45c];
   i32 value; // 0x45c
+  i32 Get();
+};
+
+i32 Unk_0052a050_s::Get() { return value; }
+
+struct Unk_0052a060_s {
+  u8 unk_00[0x460];
+  i32 value; // 0x460
+  i32 Get();
+};
+
+i32 Unk_0052a060_s::Get() { return value; }
+
+struct Unk_0052a070_s {
+  u8 unk_00[0x468];
+  i32 value; // 0x468
   i32 Get();
 };
 
 i32 Unk_0052a070_s::Get() { return value; }
 
 struct Unk_0052a080_s {
-  u8 unk_00[0x460];
-  i32 value; // 0x460
+  u8 unk_00[0x46c];
+  i32 value; // 0x46c
   i32 Get();
 };
 
 i32 Unk_0052a080_s::Get() { return value; }
 
 struct Unk_0052a090_s {
-  u8 unk_00[0x468];
-  i32 value; // 0x468
-  i32 Get();
-};
-
-i32 Unk_0052a090_s::Get() { return value; }
-
-struct Unk_0052a0a0_s {
-  u8 unk_00[0x46c];
-  i32 value; // 0x46c
-  i32 Get();
-};
-
-i32 Unk_0052a0a0_s::Get() { return value; }
-
-struct Unk_0052a0b0_s {
   u8 unk_00[0x471];
   u8 value; // 0x471
+  u8 Get();
+};
+
+u8 Unk_0052a090_s::Get() { return value; }
+
+struct Unk_0052a0a0_s {
+  u8 unk_00[0x473];
+  u8 value; // 0x473
+  u8 Get();
+};
+
+u8 Unk_0052a0a0_s::Get() { return value; }
+
+struct Unk_0052a0b0_s {
+  u8 unk_00[0x475];
+  u8 value; // 0x475
   u8 Get();
 };
 
 u8 Unk_0052a0b0_s::Get() { return value; }
 
 struct Unk_0052a0c0_s {
-  u8 unk_00[0x473];
-  u8 value; // 0x473
+  u8 unk_00[0x477];
+  u8 value; // 0x477
   u8 Get();
 };
 
 u8 Unk_0052a0c0_s::Get() { return value; }
 
 struct Unk_0052a0d0_s {
-  u8 unk_00[0x475];
-  u8 value; // 0x475
+  u8 unk_00[0x479];
+  u8 value; // 0x479
   u8 Get();
 };
 
 u8 Unk_0052a0d0_s::Get() { return value; }
 
 struct Unk_0052a0e0_s {
-  u8 unk_00[0x477];
-  u8 value; // 0x477
+  u8 unk_00[0x47a];
+  u8 value; // 0x47a
   u8 Get();
 };
 
 u8 Unk_0052a0e0_s::Get() { return value; }
 
 struct Unk_0052a0f0_s {
-  u8 unk_00[0x479];
-  u8 value; // 0x479
+  u8 unk_00[0x488];
+  u8 value; // 0x488
   u8 Get();
 };
 
 u8 Unk_0052a0f0_s::Get() { return value; }
 
 struct Unk_0052a100_s {
-  u8 unk_00[0x47a];
-  u8 value; // 0x47a
-  u8 Get();
-};
-
-u8 Unk_0052a100_s::Get() { return value; }
-
-struct Unk_0052a110_s {
-  u8 unk_00[0x488];
-  u8 value; // 0x488
-  u8 Get();
-};
-
-u8 Unk_0052a110_s::Get() { return value; }
-
-struct Unk_0052a120_s {
   u8 unk_00[0x48c];
   i32 value; // 0x48c
   i32 Get();
 };
 
-i32 Unk_0052a120_s::Get() { return value; }
+i32 Unk_0052a100_s::Get() { return value; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/pc_options.cpp
@@ -401,25 +401,25 @@ void PC_WINDOW_OPTIONS::SetHeight(i32 value) { client_height = value; }
 // from saga-pc nu2api/pc_options.cpp
 void PC_WINDOW_OPTIONS::SetAspectMode(i32 value) { aspect_mode = value; }
 
-struct Unk_0052a160_s {
+struct Unk_0052a140_s {
   u8 unk_00[0x428];
   u8 value; // 0x428
   void Set(u8 v);
 };
 
-void Unk_0052a160_s::Set(u8 v) { value = v; }
+void Unk_0052a140_s::Set(u8 v) { value = v; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/pc_options.cpp
 void PC_WINDOW_OPTIONS::SetMusicVolume(i32 value) { musicvolume = value; }
 
-struct Unk_0052a180_s {
+struct Unk_0052a160_s {
   u8 unk_00[0x43c];
   i32 value; // 0x43c
   void Set(i32 v);
 };
 
-void Unk_0052a180_s::Set(i32 v) { value = v; }
+void Unk_0052a160_s::Set(i32 v) { value = v; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/pc_options.cpp
@@ -464,69 +464,69 @@ struct PC_EFFECT_SURFACE {                 // size 0x1c
 #endif
 };
 
-struct Unk_0052a1c0_s {
+struct Unk_0052a1a0_s {
   u8 unk_00[0x468];
   i32 value; // 0x468
   void Set(i32 v);
 };
 
-void Unk_0052a1c0_s::Set(i32 v) { value = v; }
+void Unk_0052a1a0_s::Set(i32 v) { value = v; }
 
-struct Unk_0052a1d0_s {
+struct Unk_0052a1b0_s {
   u8 unk_00[0x470];
   u8 value; // 0x470
+  void Set(u8 v);
+};
+
+void Unk_0052a1b0_s::Set(u8 v) { value = v; }
+
+struct Unk_0052a1c0_s {
+  u8 unk_00[0x471];
+  u8 value; // 0x471
+  void Set(u8 v);
+};
+
+void Unk_0052a1c0_s::Set(u8 v) { value = v; }
+
+struct Unk_0052a1d0_s {
+  u8 unk_00[0x473];
+  u8 value; // 0x473
   void Set(u8 v);
 };
 
 void Unk_0052a1d0_s::Set(u8 v) { value = v; }
 
 struct Unk_0052a1e0_s {
-  u8 unk_00[0x471];
-  u8 value; // 0x471
+  u8 unk_00[0x475];
+  u8 value; // 0x475
   void Set(u8 v);
 };
 
 void Unk_0052a1e0_s::Set(u8 v) { value = v; }
 
 struct Unk_0052a1f0_s {
-  u8 unk_00[0x473];
-  u8 value; // 0x473
+  u8 unk_00[0x477];
+  u8 value; // 0x477
   void Set(u8 v);
 };
 
 void Unk_0052a1f0_s::Set(u8 v) { value = v; }
 
 struct Unk_0052a200_s {
-  u8 unk_00[0x475];
-  u8 value; // 0x475
+  u8 unk_00[0x479];
+  u8 value; // 0x479
   void Set(u8 v);
 };
 
 void Unk_0052a200_s::Set(u8 v) { value = v; }
 
 struct Unk_0052a210_s {
-  u8 unk_00[0x477];
-  u8 value; // 0x477
-  void Set(u8 v);
-};
-
-void Unk_0052a210_s::Set(u8 v) { value = v; }
-
-struct Unk_0052a220_s {
-  u8 unk_00[0x479];
-  u8 value; // 0x479
-  void Set(u8 v);
-};
-
-void Unk_0052a220_s::Set(u8 v) { value = v; }
-
-struct Unk_0052a230_s {
   u8 unk_00[0x8];
   i32 value; // 0x8
   i32 Get();
 };
 
-i32 Unk_0052a230_s::Get() { return value == 0; }
+i32 Unk_0052a210_s::Get() { return value == 0; }
 
 // TCS layout, from saga-pc nu2api/nuwin32/d3dCore.h; only the field the
 // getter below reads is kept (full struct starts the CD3DCore globals).
@@ -545,17 +545,17 @@ inline bool PC_DEVICE_BACKEND::SupportsMultisample(i32 type) {
   return multisample_enabled && multisample_quality[type] != -1;
 }
 
-struct Unk_0052a270_s {
+struct Unk_0052a250_s {
   u8 unk_00[0x66c];
   u8 value; // 0x66c
   void Set(u8 v);
 };
 
-void Unk_0052a270_s::Set(u8 v) { value = v; }
+void Unk_0052a250_s::Set(u8 v) { value = v; }
 
 void CD3DCore::ApplyAspectMode(i32 mode) {
   g_PCSettings.SetV(mode);
-  g_PCSettings.FUN_00524330();
+  g_PCSettings.FUN_00524310();
   i32 v = g_PCSettings.widescreen;
   if (v == 3) {
     v = nominal_aspect2;
@@ -563,13 +563,28 @@ void CD3DCore::ApplyAspectMode(i32 mode) {
   nuapi.video_aspect = v;
 }
 
-struct Unk_0052a2c0_s {
+struct Unk_0052a2a0_s {
   u8 unk_00[0x674];
   u16 value; // 0x674
   void Set(u16 v);
 };
 
-void Unk_0052a2c0_s::Set(u16 v) { value = v; }
+void Unk_0052a2a0_s::Set(u16 v) { value = v; }
+
+struct Unk_0052a2b0_s {
+  u8 unk_00[0x8];
+  i32 value; // 0x8
+  i32 Get();
+};
+
+i32 Unk_0052a2b0_s::Get() { return value; }
+
+struct Unk_0052a2c0_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+i32 Unk_0052a2c0_s::Get() { return value; }
 
 struct Unk_0052a2d0_s {
   u8 unk_00[0x8];
@@ -578,21 +593,6 @@ struct Unk_0052a2d0_s {
 };
 
 i32 Unk_0052a2d0_s::Get() { return value; }
-
-struct Unk_0052a2e0_s {
-  i32 value; // 0x0
-  i32 Get();
-};
-
-i32 Unk_0052a2e0_s::Get() { return value; }
-
-struct Unk_0052a2f0_s {
-  u8 unk_00[0x8];
-  i32 value; // 0x8
-  i32 Get();
-};
-
-i32 Unk_0052a2f0_s::Get() { return value; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
@@ -604,19 +604,19 @@ u16 PC_EFFECT_SURFACE::GetHeight() { return height; }
 
 extern i32 PCDeviceHardwareVertexProcessingPC;
 
-i32 FUN_0052a320() { return PCDeviceHardwareVertexProcessingPC; }
+i32 FUN_0052a300() { return PCDeviceHardwareVertexProcessingPC; }
 
-u32 FUN_00532460(void);
+u32 FUN_00532440(void);
 
-i32 FUN_0052a330() {
-  i32 r = FUN_00532460();
+i32 FUN_0052a310() {
+  i32 r = FUN_00532440();
   if (r < 1) {
     r = 1;
   }
   return r;
 }
 
-void FUN_0052a340() {}
+void FUN_0052a320() {}
 
 CD3DCoreGrab g_d3dCoreGrab;
 
@@ -709,8 +709,8 @@ typedef struct GRAPHICS_DISPLAY_MODE { // size 0x10
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nuwin32/d3dCore.cpp
-i32 FUN_0052a590(i32 a, i32 b) {
-  Unk_00529de0(a, b);
+i32 FUN_0052a570(i32 a, i32 b) {
+  Unk_00529dc0(a, b);
   return 0;
 }
 
@@ -815,13 +815,13 @@ i32 CD3DCore::DetermineNominalAspectRatio(unsigned int width,
   return result;
 }
 
-void CD3DCore::FUN_0052a870(i32 mode) {
+void CD3DCore::FUN_0052a850(i32 mode) {
   if (mode >= mode_count)
     mode = current_mode;
   next_mode = mode;
 }
 
-void CD3DCore::FUN_0052a890() {
+void CD3DCore::FUN_0052a870() {
   u32 original = next_mode;
   i32 index = (i32)original;
   i32 visited = 0;
@@ -855,7 +855,7 @@ void CD3DCore::FUN_0052a890() {
   next_mode = selected;
 }
 
-void CD3DCore::FUN_0052a9a0() {
+void CD3DCore::FUN_0052a980() {
   u32 original = next_mode;
   i32 index = (i32)original;
   i32 visited = 0;
@@ -889,7 +889,7 @@ void CD3DCore::FUN_0052a9a0() {
   next_mode = (u32)selected;
 }
 
-void CD3DCore::FUN_0052aab0() {
+void CD3DCore::FUN_0052aa90() {
   u32 original = next_mode;
   i32 index = (i32)original;
   for (i32 visited = 0; visited < mode_count; ++visited) {
@@ -906,7 +906,7 @@ void CD3DCore::FUN_0052aab0() {
   }
 }
 
-void CD3DCore::FUN_0052ab20() {
+void CD3DCore::FUN_0052ab00() {
   u32 original = next_mode;
   i32 index = (i32)original;
   for (i32 visited = 0; visited < mode_count; ++visited) {
@@ -923,7 +923,7 @@ void CD3DCore::FUN_0052ab20() {
   }
 }
 
-void CD3DCore::FUN_0052ab90() {
+void CD3DCore::FUN_0052ab70() {
   char *p = (char *)this;
   *(u8 *)(p + 0x664) = *(i32 *)(p + 0x160) == 1;
   *(i32 *)(p + 0x668) = *(i32 *)(p + 0x620);
@@ -936,15 +936,15 @@ u32 PC_DEVICE_BACKEND::GetMultisampleType() {
   return PCGraphicsMultisampleTypes[multisample_index];
 }
 
-struct Unk_0052abe0_s {
+struct Unk_0052abc0_s {
   u8 pad000[0x100];
   u16 f100; // 0x100
   u8 pad102[0x638 - 0x102];
   i32 f638; // 0x638
-  u16 Unk_0052abe0();
+  u16 Unk_0052abc0();
 };
 
-u16 Unk_0052abe0_s::Unk_0052abe0() {
+u16 Unk_0052abc0_s::Unk_0052abc0() {
   if (f638 == 0 && PCDeviceHardwareVertexProcessingPC >= 2) {
     return f100;
   }
@@ -955,10 +955,10 @@ struct RndrTexState006ec890;
 extern RndrTexState006ec890 *g_rndr_tex_state_cur;
 struct RndrTexState006ec890;
 extern RndrTexState006ec890 *g_rndr_tex_state_last;
-extern i32 g_unk009a1960;
-void FUN_006f6e20();
+extern i32 g_unk009a0960;
+void FUN_006f6df0();
 
-void CD3DCore::FUN_0052ac00() {
+void CD3DCore::FUN_0052abe0() {
   struct V {
     u8 p0[4];
     IDirect3D9 *d3d;
@@ -1036,7 +1036,7 @@ void NuEffectTexDestroy(struct nueffecttex_s *t_);
     *(IUnknown **)((char *)this + o) = 0;                                      \
   }
 
-void CD3DCore::FUN_0052ada0() {
+void CD3DCore::FUN_0052ad80() {
   D3DC_REL(0x6e8);
   D3DC_REL(0x724);
   D3DC_REL(0x690);
@@ -1064,18 +1064,18 @@ void CD3DCore::FUN_0052ada0() {
   *(void **)((char *)this + 0x728) = 0;
 }
 
-void CD3DCore::FUN_0052af60() {
+void CD3DCore::FUN_0052af40() {
   g_rndr_tex_state_cur = 0;
   (*(i32 *)&g_rndr_tex_state_last) = -1;
-  g_unk009a1960 = -1;
+  g_unk009a0960 = -1;
   device->BeginScene();
   if (((D3DADAPTER_IDENTIFIER9 *)identifier)->VendorId == 0x10de &&
       g_PCSettings.f43c > 1) {
-    FUN_006f6e20();
+    FUN_006f6df0();
   }
 }
 
-i32 CD3DCore::FUN_0052afb0() { return device->EndScene(); }
+i32 CD3DCore::FUN_0052af90() { return device->EndScene(); }
 
 extern "C" void PCDeviceSetVertexDeclaration(IDirect3DVertexDeclaration9 *decl);
 extern "C" void PCDeviceSetStreamSource(u32 stream, void *buffer, u32 offset,
@@ -1103,51 +1103,51 @@ void CD3DCore::SetDepthSurfaceFrom(D3DSurfaceHolder *holder) {
   }
 }
 
-i32 CD3DCore::FUN_0052b020() {
+i32 CD3DCore::FUN_0052b000() {
   if (depth_surface_72c != 0) {
     return device->SetDepthStencilSurface(depth_surface_72c);
   }
   return device->SetDepthStencilSurface(depth_surface_724);
 }
 
-i32 CD3DCore::FUN_0052b050() {
+i32 CD3DCore::FUN_0052b030() {
   return device->SetDepthStencilSurface(depth_surface_724);
 }
 
-struct Unk6e5270View;
-void SetUnk6e5270Value(Unk6e5270View *p);
+struct Unk6e5240View;
+void SetUnk6e5240Value(Unk6e5240View *p);
 
-void CD3DCore::FUN_0052b070(char flag) {
+void CD3DCore::FUN_0052b050(char flag) {
   char *p = (char *)this;
   if (*(i32 *)(p + 0x6fc) != 0)
-    SetUnk6e5270Value(*(Unk6e5270View **)(p + 0x6ec));
+    SetUnk6e5240Value(*(Unk6e5240View **)(p + 0x6ec));
   if (flag == 0) {
     if (*(i32 *)(p + 0x700) != 0)
-      SetUnk6e5270Value(*(Unk6e5270View **)(p + 0x6f0));
+      SetUnk6e5240Value(*(Unk6e5240View **)(p + 0x6f0));
     if (*(i32 *)(p + 0x704) != 0)
-      SetUnk6e5270Value(*(Unk6e5270View **)(p + 0x6f4));
+      SetUnk6e5240Value(*(Unk6e5240View **)(p + 0x6f4));
     if (*(i32 *)(p + 0x708) != 0)
-      SetUnk6e5270Value(*(Unk6e5270View **)(p + 0x6f8));
+      SetUnk6e5240Value(*(Unk6e5240View **)(p + 0x6f8));
   }
 }
 
-void SetUnk6e5290Value(Unk6e5270View *p);
+void SetUnk6e5260Value(Unk6e5240View *p);
 
-void CD3DCore::FUN_0052b0e0(char flag) {
+void CD3DCore::FUN_0052b0c0(char flag) {
   char *p = (char *)this;
   if (*(i32 *)(p + 0x6fc) != 0)
-    SetUnk6e5290Value(*(Unk6e5270View **)(p + 0x6ec));
+    SetUnk6e5260Value(*(Unk6e5240View **)(p + 0x6ec));
   if (flag == 0) {
     if (*(i32 *)(p + 0x700) != 0)
-      SetUnk6e5290Value(*(Unk6e5270View **)(p + 0x6f0));
+      SetUnk6e5260Value(*(Unk6e5240View **)(p + 0x6f0));
     if (*(i32 *)(p + 0x704) != 0)
-      SetUnk6e5290Value(*(Unk6e5270View **)(p + 0x6f4));
+      SetUnk6e5260Value(*(Unk6e5240View **)(p + 0x6f4));
     if (*(i32 *)(p + 0x708) != 0)
-      SetUnk6e5290Value(*(Unk6e5270View **)(p + 0x6f8));
+      SetUnk6e5260Value(*(Unk6e5240View **)(p + 0x6f8));
   }
 }
 
-void CD3DCore::FUN_0052b150(char *target, D3DTEXTUREFILTERTYPE filter) {
+void CD3DCore::FUN_0052b130(char *target, D3DTEXTUREFILTERTYPE filter) {
   char *p = (char *)this;
   IDirect3DSurface9 *src = *(IDirect3DSurface9 **)(p + 0x6fc);
   if (*(i32 *)(p + 0x638) != 0 || src == 0)
@@ -1160,7 +1160,7 @@ void CD3DCore::CopySurfaceTarget(char *target, D3DTEXTUREFILTERTYPE filter) {
                       *(IDirect3DSurface9 **)(target + 8), 0, filter);
 }
 
-void CD3DCore::FUN_0052b1c0() {
+void CD3DCore::FUN_0052b1a0() {
   u32 t = f6ec;
   f6ec = f6f4;
   f6f4 = t;
@@ -1171,13 +1171,13 @@ void CD3DCore::FUN_0052b1c0() {
 
 extern "C" void PCDeviceDrawPrimitive(D3DPRIMITIVETYPE type, u32 start,
                                       u32 count);
-void Unk_006ea580(i32 *width, i32 *height);
+void Unk_006ea550(i32 *width, i32 *height);
 
-void CD3DCore::FUN_0052b200() {
+void CD3DCore::FUN_0052b1e0() {
   i32 width;
   i32 height;
   PCDeviceSetVertexDeclaration(position_uv_declaration);
-  Unk_006ea580(&width, &height);
+  Unk_006ea550(&width, &height);
   if (width == height) {
     u32 size = 0x800;
     i32 level = 0;
@@ -1206,7 +1206,7 @@ void CD3DCore::DrawGrid() {
 extern "C" void PCDeviceSetFVFPc(DWORD fvf);
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 
-void CD3DCore::FUN_0052b2f0(char flag) {
+void CD3DCore::FUN_0052b2d0(char flag) {
   PCDeviceSetFVFPc(2);
   if (flag) {
     PCDeviceSetRenderState(8, 2);
@@ -1219,7 +1219,7 @@ void CD3DCore::FUN_0052b2f0(char flag) {
   }
 }
 
-void CD3DCore::FUN_0052b370(char flag) {
+void CD3DCore::FUN_0052b350(char flag) {
   PCDeviceSetFVFPc(2);
   if (flag) {
     PCDeviceSetRenderState(8, 2);
@@ -1232,7 +1232,7 @@ void CD3DCore::FUN_0052b370(char flag) {
   }
 }
 
-void CD3DCore::FUN_0052b3f0(char flag) {
+void CD3DCore::FUN_0052b3d0(char flag) {
   PCDeviceSetFVFPc(2);
   if (flag) {
     PCDeviceSetRenderState(8, 2);
@@ -1246,11 +1246,11 @@ void CD3DCore::FUN_0052b3f0(char flag) {
 }
 
 struct Unk_VtObj2;
-void FUN_005314f0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
+void FUN_005314d0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
 struct Unk_VtObj;
-i32 FUN_00531520(Unk_VtObj *o);
+i32 FUN_00531500(Unk_VtObj *o);
 
-void CD3DCore::FUN_0052b470(f32 *mtx, f32 fov, f32 width, f32 depth,
+void CD3DCore::FUN_0052b450(f32 *mtx, f32 fov, f32 width, f32 depth,
                             f32 farDepth, char flag) {
   f32 *lock;
   f32 *v;
@@ -1270,7 +1270,7 @@ void CD3DCore::FUN_0052b470(f32 *mtx, f32 fov, f32 width, f32 depth,
     w = half * width;
     r = farDepth / depth;
     lock = 0;
-    FUN_005314f0(0, 0, (i32)&lock, 0x2000,
+    FUN_005314d0(0, 0, (i32)&lock, 0x2000,
                  *(Unk_VtObj2 **)((u8 *)this + 0x6b8));
     v = lock;
     ((NUVEC4 *)v)[0].SetXYZW(-w, -half, depth, 1.0f);
@@ -1309,7 +1309,7 @@ void CD3DCore::FUN_0052b470(f32 *mtx, f32 fov, f32 width, f32 depth,
       p += 4;
       n--;
     } while (n != 0);
-    FUN_00531520(*(Unk_VtObj **)((u8 *)this + 0x6b8));
+    FUN_00531500(*(Unk_VtObj **)((u8 *)this + 0x6b8));
   }
   PCDeviceSetFVFPc(0x4002);
   PCDeviceSetStreamSource(0, *(void **)((u8 *)this + 0x6b8), 0, 0x10);
@@ -1324,20 +1324,20 @@ void CD3DCore::SetViewport(const D3DVIEWPORT9 *vp) {
 
 extern i32 PS2_REZ_W;
 extern i32 PS2_REZ_H;
-void Unk_0071a200(f32 a, f32 b);
+void Unk_0071a1b0(f32 a, f32 b);
 void NuVpSetPosition(f32 x, f32 y);
 void NuVpSetSize2(f32 width, f32 height);
 void NuVpUpdate(void);
 extern "C" void NuVpSubmit(const void *viewport);
 
-void CD3DCore::FUN_0052b7b0() {
+void CD3DCore::FUN_0052b790() {
   viewport.X = 0;
   viewport.Y = 0;
   viewport.Width = PS2_REZ_W;
   viewport.Height = PS2_REZ_H;
   viewport.MinZ = 0.0f;
   viewport.MaxZ = 1.0f;
-  Unk_0071a200(0.0f, 1.0f);
+  Unk_0071a1b0(0.0f, 1.0f);
   f32 y = (f32)viewport.Y * 16.0;
   NuVpSetPosition((f32)viewport.X * 16.0, y);
   NuVpSetSize2(640.0f, 224.0f);
@@ -1351,7 +1351,7 @@ void CD3DCore::FUN_0052b7b0() {
   NuVpSubmit(&viewport);
 }
 
-struct Unk52b8b0View {
+struct Unk52b890View {
   u8 p0[0x638];
   i32 f638;
   u8 p63c[0x65c - 0x63c];
@@ -1364,8 +1364,8 @@ struct Unk52b8b0View {
   u32 f744;
 };
 
-void CD3DCore::FUN_0052b8b0() {
-  Unk52b8b0View *v = (Unk52b8b0View *)this;
+void CD3DCore::FUN_0052b890() {
+  Unk52b890View *v = (Unk52b890View *)this;
   u32 n;
   g_PCSettings.SetFlag(true);
   g_PCSettings.f458 = 1;
@@ -1457,24 +1457,24 @@ void CD3DCore::FUN_0052b8b0() {
     n++;
   }
   v->f674 = (u16)n;
-  g_PCSettings.FUN_00524330();
+  g_PCSettings.FUN_00524310();
 }
 
-i32 CD3DCore::FUN_0052bac0() {
+i32 CD3DCore::FUN_0052baa0() {
   i32 r = 0;
   if (flags65c & 0x20)
     r = 0x10;
   return r;
 }
 
-i32 CD3DCore::FUN_0052bae0() {
+i32 CD3DCore::FUN_0052bac0() {
   i32 r = 0;
   if (flags65c & 0x20)
     r = 1;
   return r;
 }
 
-void CD3DCore::FUN_0052bb00(char a, char b, i32 mode) {
+void CD3DCore::FUN_0052bae0(char a, char b, i32 mode) {
   if (mode == 0 || *(u16 *)((u8 *)this + 0x71c) != 1) {
     u32 v = 0;
     if (a == 0) {
@@ -1500,7 +1500,7 @@ void CD3DCore::FUN_0052bb00(char a, char b, i32 mode) {
   }
 }
 
-void CD3DCore::FUN_0052bb90(i32 index, IDirect3DSurface9 *surface) {
+void CD3DCore::FUN_0052bb70(i32 index, IDirect3DSurface9 *surface) {
   u16 count;
   if (*(i32 *)((u8 *)this + 0x638) == 0 &&
       PCDeviceHardwareVertexProcessingPC >= 2) {
@@ -1558,7 +1558,7 @@ struct CD3DCoreRes {
   i32 f688;
   char pad12[0x71c - 0x68c];
   u16 f71c;
-  void FUN_0052e230();
+  void FUN_0052e210();
   void SaveSettings();
 };
 
@@ -1655,11 +1655,11 @@ extern "C" i32 __cdecl NvAPI_GetDisplayDriverVersion(void *display,
                                                      void *version);
 extern "C" i32 __cdecl NvAPI_EnumLogicalGPUs(void **gpus, u32 *count);
 extern "C" i32 __cdecl NvAPI_EnumPhysicalGPUs(void **gpus, u32 *count);
-i32 FUN_00532688(void *dev, u32 *a);
-i32 FUN_0053267c(void *dev, u32 *b);
-i32 FUN_00532682(void *dev, i32 v);
+i32 FUN_00532668(void *dev, u32 *a);
+i32 FUN_0053265c(void *dev, u32 *b);
+i32 FUN_00532662(void *dev, i32 v);
 
-struct Unk52bec0Info {
+struct Unk52bea0Info {
   u32 ver;
   u32 drvVersion;
   u32 bldChangeListNum;
@@ -1667,13 +1667,13 @@ struct Unk52bec0Info {
   char szAdapterString[64];
 };
 
-u8 Unk_0052beb0(void) { return 0; }
+u8 Unk_0052be90(void) { return 0; }
 
-u32 CD3DCore::FUN_0052bec0() {
+u32 CD3DCore::FUN_0052bea0() {
   u32 buf2[64];
   u32 buf1[64];
   char msg[64];
-  Unk52bec0Info info;
+  Unk52bea0Info info;
   u32 x;
   u32 y;
   u32 r;
@@ -1703,26 +1703,26 @@ u32 CD3DCore::FUN_0052bec0() {
     u32 a[4] = {0};
     u32 b[3] = {0};
     a[0] = 0x10010;
-    r = FUN_00532688(device, a);
+    r = FUN_00532668(device, a);
     if (r != 0) {
       NvAPI_GetErrorMessage(r, msg);
     }
     b[0] = 0x1000c;
-    r = FUN_0053267c(device, b);
+    r = FUN_0053265c(device, b);
     if (r != 0) {
       NvAPI_GetErrorMessage(r, msg);
     }
-    r = FUN_00532682(device, 1);
+    r = FUN_00532662(device, 1);
     if (r != 0) {
       NvAPI_GetErrorMessage(r, msg);
     }
     a[0] = 0x10010;
-    r = FUN_00532688(device, a);
+    r = FUN_00532668(device, a);
     if (r != 0) {
       NvAPI_GetErrorMessage(r, msg);
     }
     b[0] = 0x1000c;
-    r = FUN_0053267c(device, b);
+    r = FUN_0053265c(device, b);
     if (r != 0) {
       NvAPI_GetErrorMessage(r, msg);
     }
@@ -1733,8 +1733,8 @@ u32 CD3DCore::FUN_0052bec0() {
   return 1;
 }
 
-i32 FUN_0052c090() {
-  i32 r = FUN_00532460();
+i32 FUN_0052c070() {
+  i32 r = FUN_00532440();
   if (r < 1) {
     r = 1;
   }
@@ -1757,17 +1757,17 @@ void CD3DCore::PreInitialize() {
   aspect2 = ratio;
 }
 
-extern void FUN_005328b6();
+extern void FUN_00532896();
 
-void CD3DCore::FUN_0052c160() {
+void CD3DCore::FUN_0052c140() {
   char *p = (char *)this;
   if (*(i32 *)(p + 0x5d4) == 0x10de)
-    FUN_005328b6();
+    FUN_00532896();
   if (*(void **)(p + 0x61c) != 0) {
     operator delete(*(void **)(p + 0x61c));
     *(void **)(p + 0x61c) = 0;
   }
-  FUN_0052ada0();
+  FUN_0052ad80();
   if (*(IUnknown **)(p + 0x68c) != 0) {
     (*(IUnknown **)(p + 0x68c))->Release();
     *(IUnknown **)(p + 0x68c) = 0;
@@ -1803,7 +1803,7 @@ struct CD3DCoreStretch2 {
   IDirect3DSurface9 *src;
   char pad3[0x6fc - 0x6ec];
   IDirect3DSurface9 *src2;
-  void FUN_0052d240(struct GRAPHICS_RENDER_TEXTURE *texture);
+  void FUN_0052d220(struct GRAPHICS_RENDER_TEXTURE *texture);
 };
 i32 PCGraphicsEffectTextureWidth(struct GRAPHICS_RENDER_TEXTURE *texture);
 i32 PCGraphicsEffectTextureHeight(struct GRAPHICS_RENDER_TEXTURE *texture);
@@ -1814,18 +1814,18 @@ extern i32 PS2_VCNTR_Y;
 struct Unk_VtObj;
 struct Unk_VtObj2;
 struct nueffecttex_s;
-void FUN_005314f0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
-i32 FUN_00531520(Unk_VtObj *o);
-void FUN_00531530(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
-i32 FUN_00531560(Unk_VtObj *o);
+void FUN_005314d0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
+i32 FUN_00531500(Unk_VtObj *o);
+void FUN_00531510(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
+i32 FUN_00531540(Unk_VtObj *o);
 extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage,
                                            u32 vertex_format, i32 pool,
                                            void **resource);
 extern "C" void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format,
                                           i32 pool, void **resource,
                                           HANDLE *shared_handle);
-nueffecttex_s *Unk006f38d0(u32 div, i32 levels);
-nueffecttex_s *Unk006f3990(u32 div, i32 levels, i32 usage);
+nueffecttex_s *Unk006f38a0(u32 div, i32 levels);
+nueffecttex_s *Unk006f3960(u32 div, i32 levels, i32 usage);
 
 #define D3DC_RELP(r)                                                           \
   if (*(r) != 0) {                                                             \
@@ -1836,7 +1836,7 @@ nueffecttex_s *Unk006f3990(u32 div, i32 levels, i32 usage);
 // Rebuilds the device-dependent resources: back buffer, depth surface, the
 // effect textures, and the fullscreen-triangle, grid, ring, box and sphere
 // vertex/index buffers.
-void CD3DCore::FUN_0052c230() {
+void CD3DCore::FUN_0052c210() {
   u8 *p = (u8 *)this;
   IUnknown **r;
   IUnknown **r6b4;
@@ -1868,7 +1868,7 @@ void CD3DCore::FUN_0052c230() {
 
   device->GetBackBuffer(0, 0, (D3DBACKBUFFER_TYPE)0, &back_buffer);
   device->GetDepthStencilSurface(&depth_surface_724);
-  FUN_0052b8b0();
+  FUN_0052b890();
 
   for (i = 0; i != 4; i++) {
     D3DC_REL(0x6fc + i * 4);
@@ -1891,19 +1891,19 @@ void CD3DCore::FUN_0052c230() {
     // The four formats (0x70c) sit right behind the four surfaces.
     switch (*(i32 *)(surface + 4)) {
     case -1:
-      Unk_00529dd0();
+      Unk_00529db0();
       break;
     case 0:
-      *slot = Unk006f38d0(1, 1);
+      *slot = Unk006f38a0(1, 1);
       break;
     case 1:
-      *slot = Unk006f38d0(1, 1);
+      *slot = Unk006f38a0(1, 1);
       break;
     case 3:
-      *slot = Unk006f38d0(1, 1);
+      *slot = Unk006f38a0(1, 1);
       break;
     case 4:
-      *slot = Unk006f38d0(1, 1);
+      *slot = Unk006f38a0(1, 1);
       break;
     }
     if (*slot != 0) {
@@ -1916,7 +1916,7 @@ void CD3DCore::FUN_0052c230() {
   NuEffectTexDestroy((nueffecttex_s *)(*(void **)(p + 0x728)));
   *(void **)(p + 0x728) = 0;
   if (*(i32 *)(p + 0x744) != 0) {
-    void **tex = (void **)Unk006f3990(1, 1, 0xd);
+    void **tex = (void **)Unk006f3960(1, 1, 0xd);
     *(void ***)(p + 0x728) = tex;
     (*(IDirect3DTexture9 **)tex)
         ->GetSurfaceLevel(0, (IDirect3DSurface9 **)(p + 0x72c));
@@ -1946,9 +1946,9 @@ void CD3DCore::FUN_0052c230() {
   PCDeviceCreateVertexBuffer(0x48, 8, 0, 0, (void **)(p + 0x690));
   {
     void *ptr = 0;
-    FUN_005314f0(0, 0x48, (i32)&ptr, 0, *(Unk_VtObj2 **)(p + 0x690));
+    FUN_005314d0(0, 0x48, (i32)&ptr, 0, *(Unk_VtObj2 **)(p + 0x690));
     NuMemCpy(ptr, v, 0x48);
-    FUN_00531520(*(Unk_VtObj **)(p + 0x690));
+    FUN_00531500(*(Unk_VtObj **)(p + 0x690));
   }
 
   // Twelve of them, each half the size of the last.
@@ -1957,7 +1957,7 @@ void CD3DCore::FUN_0052c230() {
     f32 half_y = half_x;
     PCDeviceCreateVertexBuffer(0x360, 8, 0, 0, (void **)(p + 0x694));
     u8 *ptr = 0;
-    FUN_005314f0(0, 0, (i32)&ptr, 0, *(Unk_VtObj2 **)(p + 0x694));
+    FUN_005314d0(0, 0, (i32)&ptr, 0, *(Unk_VtObj2 **)(p + 0x694));
     for (u32 offset = 0; offset != 0x360; offset += 0x48) {
       f32 sx = -0.5f / half_x;
       f32 sy = 1.0f / half_y;
@@ -1983,7 +1983,7 @@ void CD3DCore::FUN_0052c230() {
       half_x = half_x * 0.5f;
       half_y = half_y * 0.5f;
     }
-    FUN_00531520(*(Unk_VtObj **)(p + 0x694));
+    FUN_00531500(*(Unk_VtObj **)(p + 0x694));
   }
 
   // Grid.
@@ -1999,7 +1999,7 @@ void CD3DCore::FUN_0052c230() {
     PCDeviceCreateIndexBuffer(*(u32 *)(p + 0x6c8) * 6, 8, 0x65, 0,
                               (void **)(p + 0x69c), 0);
     f32 *ptr = 0;
-    FUN_005314f0(0, *(u32 *)(p + 0x6c4) * 24, (i32)&ptr, 0,
+    FUN_005314d0(0, *(u32 *)(p + 0x6c4) * 24, (i32)&ptr, 0,
                  *(Unk_VtObj2 **)(p + 0x698));
     {
       f32 *vtx = ptr;
@@ -2020,8 +2020,8 @@ void CD3DCore::FUN_0052c230() {
         }
       }
     }
-    FUN_00531520(*(Unk_VtObj **)(p + 0x698));
-    FUN_00531530(0, *(u32 *)(p + 0x6c8) * 6, (i32)&ptr, 0,
+    FUN_00531500(*(Unk_VtObj **)(p + 0x698));
+    FUN_00531510(0, *(u32 *)(p + 0x6c8) * 6, (i32)&ptr, 0,
                  *(Unk_VtObj2 **)(p + 0x69c));
     {
       u16 *idx = (u16 *)ptr;
@@ -2039,7 +2039,7 @@ void CD3DCore::FUN_0052c230() {
         }
       }
     }
-    FUN_00531560(*(Unk_VtObj **)(p + 0x69c));
+    FUN_00531540(*(Unk_VtObj **)(p + 0x69c));
   }
 
   // Unit circle fan: 20 rim vertices, the centre, and a point above it.
@@ -2050,10 +2050,10 @@ void CD3DCore::FUN_0052c230() {
     PCDeviceCreateIndexBuffer(*(u32 *)(p + 0x6d0) * 6, 8, 0x65, 0,
                               (void **)(p + 0x6a4), 0);
     f32 *ptr = 0;
-    FUN_005314f0(0, *(u32 *)(p + 0x6cc) * 12, (i32)&ptr, 0,
+    FUN_005314d0(0, *(u32 *)(p + 0x6cc) * 12, (i32)&ptr, 0,
                  *(Unk_VtObj2 **)(p + 0x6a0));
     {
-      Unk52c230Vec3 *vtx = (Unk52c230Vec3 *)ptr;
+      Unk52c210Vec3 *vtx = (Unk52c210Vec3 *)ptr;
       for (i = 0; i < 20; i++) {
         f32 angle = i * 360.0f / 20.0f;
         i32 a = (i32)(angle * 182.04445f);
@@ -2067,8 +2067,8 @@ void CD3DCore::FUN_0052c230() {
       vtx->x = vtx->y = 0.0f;
       vtx->z = 1.0f;
     }
-    FUN_00531520(*(Unk_VtObj **)(p + 0x6a0));
-    FUN_00531530(0, *(u32 *)(p + 0x6d0) * 6, (i32)&ptr, 0,
+    FUN_00531500(*(Unk_VtObj **)(p + 0x6a0));
+    FUN_00531510(0, *(u32 *)(p + 0x6d0) * 6, (i32)&ptr, 0,
                  *(Unk_VtObj2 **)(p + 0x6a4));
     {
       u16 *idx = (u16 *)ptr;
@@ -2082,7 +2082,7 @@ void CD3DCore::FUN_0052c230() {
         *idx++ = (u16)next;
       }
     }
-    FUN_00531560(*(Unk_VtObj **)(p + 0x6a4));
+    FUN_00531540(*(Unk_VtObj **)(p + 0x6a4));
   }
 
   // Box.
@@ -2093,20 +2093,20 @@ void CD3DCore::FUN_0052c230() {
     PCDeviceCreateIndexBuffer(*(u32 *)(p + 0x6d8) * 6, 8, 0x65, 0,
                               (void **)(p + 0x6ac), 0);
     f32 *ptr = 0;
-    FUN_005314f0(0, *(u32 *)(p + 0x6d4) * 12, (i32)&ptr, 0,
+    FUN_005314d0(0, *(u32 *)(p + 0x6d4) * 12, (i32)&ptr, 0,
                  *(Unk_VtObj2 **)(p + 0x6a8));
     {
-      Unk52c230Vec4 *src = g_unk0094e200;
-      Unk52c230Vec3 *vtx = (Unk52c230Vec3 *)ptr;
+      Unk52c210Vec4 *src = g_unk0094d200;
+      Unk52c210Vec3 *vtx = (Unk52c210Vec3 *)ptr;
       for (i = 0; i < 8; i++) {
         vtx[i] = src[i].v;
       }
     }
-    FUN_00531520(*(Unk_VtObj **)(p + 0x6a8));
-    FUN_00531530(0, *(u32 *)(p + 0x6d8) * 6, (i32)&ptr, 0,
+    FUN_00531500(*(Unk_VtObj **)(p + 0x6a8));
+    FUN_00531510(0, *(u32 *)(p + 0x6d8) * 6, (i32)&ptr, 0,
                  *(Unk_VtObj2 **)(p + 0x6ac));
-    NuMemCpy(ptr, g_unk00866a80, *(u32 *)(p + 0x6d8) * 6);
-    FUN_00531560(*(Unk_VtObj **)(p + 0x6ac));
+    NuMemCpy(ptr, g_unk00866a78, *(u32 *)(p + 0x6d8) * 6);
+    FUN_00531540(*(Unk_VtObj **)(p + 0x6ac));
   }
 
   // Sphere: 32 rings of 33 vertex pairs, as a strip.
@@ -2116,10 +2116,10 @@ void CD3DCore::FUN_0052c230() {
     PCDeviceCreateVertexBuffer(0x6300, 8, 0, 0, (void **)(p + 0x6b0));
     PCDeviceCreateIndexBuffer(0x3174, 8, 0x65, 0, (void **)r6b4, 0);
     f32 *ptr = 0;
-    FUN_005314f0(0, 0, (i32)&ptr, 0, *(Unk_VtObj2 **)(p + 0x6b0));
+    FUN_005314d0(0, 0, (i32)&ptr, 0, *(Unk_VtObj2 **)(p + 0x6b0));
     const f64 radius = 1.0;
     {
-      Unk52c230Vec3 *vtx = (Unk52c230Vec3 *)ptr;
+      Unk52c210Vec3 *vtx = (Unk52c210Vec3 *)ptr;
       for (i32 ring = 0; ring < 32; ring++) {
         f32 a1 = (f32)(ring * 0.09817477315664291);
         f32 s1 = sinf(a1);
@@ -2140,8 +2140,8 @@ void CD3DCore::FUN_0052c230() {
         }
       }
     }
-    FUN_00531520(*(Unk_VtObj **)(p + 0x6b0));
-    FUN_00531530(0, 0, (i32)&ptr, 0, *(Unk_VtObj2 **)r6b4);
+    FUN_00531500(*(Unk_VtObj **)(p + 0x6b0));
+    FUN_00531510(0, 0, (i32)&ptr, 0, *(Unk_VtObj2 **)r6b4);
     {
       u16 *idx = (u16 *)ptr;
       for (u32 k = 0; k < *(u32 *)(p + 0x6dc) - 2; k++) {
@@ -2151,16 +2151,16 @@ void CD3DCore::FUN_0052c230() {
         *idx++ = (u16)(n - (n & 1) + 2);
       }
     }
-    FUN_00531560(*(Unk_VtObj **)r6b4);
+    FUN_00531540(*(Unk_VtObj **)r6b4);
   }
   PCDeviceCreateVertexBuffer(0x80, 0x208, 0, 0, (void **)r6b8);
 }
 
-void CD3DCore::FUN_0052d030() { FUN_0052c230(); }
+void CD3DCore::FUN_0052d010() { FUN_0052c210(); }
 
-void CD3DCore::FUN_0052d040() {
+void CD3DCore::FUN_0052d020() {
   u8 *p = (u8 *)this;
-  FUN_0052bb90(0, *(IDirect3DSurface9 **)(p + 0x6e8));
+  FUN_0052bb70(0, *(IDirect3DSurface9 **)(p + 0x6e8));
   *(IDirect3DSurface9 **)(p + 0x720) = *(IDirect3DSurface9 **)(p + 0x6e8);
   for (i32 i = 1; i != 4; i++) {
     u16 count;
@@ -2186,11 +2186,11 @@ void CD3DCore::FUN_0052d040() {
   PS2_VCNTR_X = w / 2;
   PS2_REZ_H = h;
   PS2_VCNTR_Y = h / 2;
-  FUN_0052b7b0();
+  FUN_0052b790();
 }
 
 struct RtView {
-  Unk6e5270View *p0;
+  Unk6e5240View *p0;
   u8 pad4[4];
   IDirect3DSurface9 *surface;
   u8 padc[8];
@@ -2198,13 +2198,13 @@ struct RtView {
   u16 h;
 };
 
-void CD3DCore::FUN_0052d130(RtView *rt, i32 index) {
+void CD3DCore::FUN_0052d110(RtView *rt, i32 index) {
   char *p = (char *)this;
   if (rt != NULL && rt->surface != NULL) {
     if (rt->p0) {
-      SetUnk6e5270Value(rt->p0);
+      SetUnk6e5240Value(rt->p0);
     }
-    FUN_0052bb90(index, rt->surface);
+    FUN_0052bb70(index, rt->surface);
     if (index == 0) {
       PCDeviceSetRenderState(0xa8, 0xf);
       PS2_REZ_W = rt->w;
@@ -2212,28 +2212,28 @@ void CD3DCore::FUN_0052d130(RtView *rt, i32 index) {
     }
   } else if (index == 0) {
     if (*(i32 *)(p + 0x638) != 0) {
-      FUN_0052bb90(0, back_buffer);
+      FUN_0052bb70(0, back_buffer);
       PCDeviceSetRenderState(0xa8, 0);
       current_surface = back_buffer;
     } else {
-      SetUnk6e5270Value(*(Unk6e5270View **)(p + 0x6ec));
-      FUN_0052bb90(0, *(IDirect3DSurface9 **)(p + 0x6fc));
+      SetUnk6e5240Value(*(Unk6e5240View **)(p + 0x6ec));
+      FUN_0052bb70(0, *(IDirect3DSurface9 **)(p + 0x6fc));
       PCDeviceSetRenderState(0xa8, 0);
       current_surface = *(IDirect3DSurface9 **)(p + 0x6fc);
     }
     PS2_REZ_W = back_width;
     PS2_REZ_H = *(i32 *)(p + 0x144);
   } else {
-    FUN_0052bb90(index, NULL);
+    FUN_0052bb70(index, NULL);
   }
   if (index == 0) {
     PS2_VCNTR_X = PS2_REZ_W / 2;
     PS2_VCNTR_Y = PS2_REZ_H / 2;
-    FUN_0052b7b0();
+    FUN_0052b790();
   }
 }
 
-void CD3DCoreStretch2::FUN_0052d240(struct GRAPHICS_RENDER_TEXTURE *texture) {
+void CD3DCoreStretch2::FUN_0052d220(struct GRAPHICS_RENDER_TEXTURE *texture) {
   PC_EFFECT_SURFACE surf;
   surf.Set((PC_EFFECT_TEXTURE *)texture, 0, 0);
   bool diff;
@@ -2259,10 +2259,10 @@ struct CD3DCoreStretch {
   IDirect3DDevice9 *dev;
   char pad1[0x6e8 - 0xc];
   IDirect3DSurface9 *src;
-  void FUN_0052d320(struct GRAPHICS_RENDER_TEXTURE *texture);
+  void FUN_0052d300(struct GRAPHICS_RENDER_TEXTURE *texture);
 };
 
-void CD3DCoreStretch::FUN_0052d320(struct GRAPHICS_RENDER_TEXTURE *texture) {
+void CD3DCoreStretch::FUN_0052d300(struct GRAPHICS_RENDER_TEXTURE *texture) {
   PC_EFFECT_SURFACE surf;
   surf.Set((PC_EFFECT_TEXTURE *)texture, 0, 0);
   bool diff;
@@ -2276,10 +2276,10 @@ void CD3DCoreStretch::FUN_0052d320(struct GRAPHICS_RENDER_TEXTURE *texture) {
                    (D3DTEXTUREFILTERTYPE)((diff != 0) + 1));
 }
 
-extern u8 g_unk0094c0c8;
-extern i32 g_unk0094c0cc;
+extern u8 g_unk0094b0c8;
+extern i32 g_unk0094b0cc;
 extern HWND g_hwnd;
-void FUN_00533400();
+void FUN_005333e0();
 extern "C" i32 PCDeviceTestCooperativeLevel();
 struct CD3DCorePresent {
   i32 f0;
@@ -2289,17 +2289,17 @@ struct CD3DCorePresent {
   i32 f604;
   char pad2[0x730 - 0x608];
   i32 f730, f734, f738, f73c, f740;
-  void FUN_0052e170(const RECT *a, const RECT *b, HWND c, const RGNDATA *d);
+  void FUN_0052e150(const RECT *a, const RECT *b, HWND c, const RGNDATA *d);
 };
 
-extern i32 g_unk0094d3a0;
+extern i32 g_unk0094c3a0;
 extern i32 PCDeviceLastResult;
 
-void FUN_00528eb0(i32 unused);
+void FUN_00528e90(i32 unused);
 void NudxFw_D3DBeginCriticalSection(void);
 void NudxFw_D3DEndCriticalSection(void);
-void FUN_00529c90(int mode);
-u32 FUN_00532460(void);
+void FUN_00529c70(int mode);
+u32 FUN_00532440(void);
 void NuVideoSetBrightnessPS(void);
 extern "C" void PCDeviceEvictManagedResources();
 extern "C" void PCDeviceClear(u32 count, const RECT *rectangles, u32 flags,
@@ -2368,19 +2368,19 @@ struct CD3DCoreBuildView {
   i32 f744;            // 0x744
 };
 
-bool CD3DCore::FUN_0052d3f0() {
+bool CD3DCore::FUN_0052d3d0() {
   u32 vendor = *(u32 *)((u8 *)this + 0x5d4);
   i32 count;
   if (vendor == 0x10de) {
-    count = FUN_0052bec0();
-  } else if (vendor != 0x1002 || (count = FUN_00532460()) < 1) {
+    count = FUN_0052bea0();
+  } else if (vendor != 0x1002 || (count = FUN_00532440()) < 1) {
     count = 1;
   }
   g_PCSettings.f43c = count;
   return count > 1;
 }
 
-CD3DCoreGrab::~CD3DCoreGrab() { ((CD3DCore *)this)->FUN_0052c160(); }
+CD3DCoreGrab::~CD3DCoreGrab() { ((CD3DCore *)this)->FUN_0052c140(); }
 
 void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
   CD3DCoreBuildView *s = (CD3DCoreBuildView *)this;
@@ -2506,7 +2506,7 @@ void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
   s->pp.MultiSampleQuality = s->quality[s->multisample_index] < 0
                                  ? 0
                                  : s->quality[s->multisample_index];
-  FUN_0052ac00();
+  FUN_0052abe0();
   if (s->f744 != 0) {
     s->pp.Flags &= ~2;
     s->pp.EnableAutoDepthStencil = 0;
@@ -2558,34 +2558,34 @@ void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
     PS2_VCNTR_X = w / 2;
     PS2_REZ_H = h;
     PS2_VCNTR_Y = h / 2;
-  } else if (g_unk0094d3a0 != 0) {
+  } else if (g_unk0094c3a0 != 0) {
     HRESULT cooperative = PCDeviceTestCooperativeLevel();
     if (cooperative < 0) {
       switch (cooperative) {
       default:
-        Unk_00529dd0();
+        Unk_00529db0();
         SendMessageA(g_hwnd, WM_CLOSE, 0, 0);
         break;
       case (i32)0x88760869:
         PCDeviceEvictManagedResources();
-        ((void (*)(i32))FUN_00528eb0)(0);
+        ((void (*)(i32))FUN_00528e90)(0);
         s->device->Reset(&s->pp);
-        FUN_00529c90(0);
+        FUN_00529c70(0);
         rebuild = false;
         break;
       case (i32)0x88760868:
-        if (g_unk009d596c != 0) {
-          g_unk009d596c(&s->pp);
+        if (g_unk009d496c != 0) {
+          g_unk009d496c(&s->pp);
         }
         break;
       case (i32)0x88760827:
-        Unk_00529dd0();
+        Unk_00529db0();
         SendMessageA(g_hwnd, WM_CLOSE, 0, 0);
         break;
       }
     } else {
       PCDeviceEvictManagedResources();
-      ((void (*)(i32))FUN_00528eb0)(1);
+      ((void (*)(i32))FUN_00528e90)(1);
       s->device->Reset(&s->pp);
       i32 w = s->pp.BackBufferWidth;
       PS2_REZ_W = w;
@@ -2593,14 +2593,14 @@ void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
       PS2_VCNTR_X = w / 2;
       PS2_REZ_H = h;
       PS2_VCNTR_Y = h / 2;
-      FUN_00529c90(1);
+      FUN_00529c70(1);
       rebuild = false;
     }
   }
   i32 vendor_quality;
   if (s->vendor_id == 0x10de) {
-    vendor_quality = FUN_0052bec0();
-  } else if (s->vendor_id != 0x1002 || (vendor_quality = FUN_00532460()) < 1) {
+    vendor_quality = FUN_0052bea0();
+  } else if (s->vendor_id != 0x1002 || (vendor_quality = FUN_00532440()) < 1) {
     vendor_quality = 1;
   }
   g_PCSettings.f43c = vendor_quality;
@@ -2631,12 +2631,12 @@ void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
   }
   s->device->GetDeviceCaps(&s->caps);
   if (rebuild) {
-    FUN_0052c230();
+    FUN_0052c210();
   }
-  FUN_0052d040();
+  FUN_0052d020();
   PCDeviceClear(0, 0, 1, 0, 1.0f, 0);
   s->present_result = s->device->Present(0, 0, 0, 0);
-  FUN_0052ac00();
+  FUN_0052abe0();
   for (i32 i = 0; i != 8; ++i) {
     PCDeviceSetSamplerState(i, D3DSAMP_MAGFILTER, 2);
     PCDeviceSetSamplerState(i, D3DSAMP_MINFILTER, 2);
@@ -2657,7 +2657,7 @@ void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
   }
   g_PCSettings.vertical_sync = s->vsync;
   g_PCSettings.fsaa = s->multisample_index;
-  g_PCSettings.FUN_00524330();
+  g_PCSettings.FUN_00524310();
   s->full_viewport.X = 0;
   s->full_viewport.Y = 0;
   s->full_viewport.Width = PS2_REZ_W;
@@ -2673,42 +2673,42 @@ void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
   NudxFw_D3DEndCriticalSection();
 }
 
-void CD3DCore::FUN_0052ddc0(char skip) {
+void CD3DCore::FUN_0052dda0(char skip) {
   char *p = (char *)this;
   if (*(i32 *)(p + 0x638) != 0) {
-    FUN_0052d040();
+    FUN_0052d020();
     return;
   }
   bool shadow = g_PCSettings.f45c == 2 || g_PCSettings.f468 == 2;
   if (*(i32 *)(p + 0x6fc) != 0) {
-    SetUnk6e5270Value(*(Unk6e5270View **)(p + 0x6ec));
-    FUN_0052bb90(0, *(IDirect3DSurface9 **)(p + 0x6fc));
+    SetUnk6e5240Value(*(Unk6e5240View **)(p + 0x6ec));
+    FUN_0052bb70(0, *(IDirect3DSurface9 **)(p + 0x6fc));
     *(i32 *)(p + 0x720) = *(i32 *)(p + 0x6fc);
   } else {
-    FUN_0052bb90(0, *(IDirect3DSurface9 **)(p + 0x6e8));
+    FUN_0052bb70(0, *(IDirect3DSurface9 **)(p + 0x6e8));
     *(i32 *)(p + 0x720) = *(i32 *)(p + 0x6e8);
   }
   if (shadow && skip == 0) {
-    SetUnk6e5270Value(*(Unk6e5270View **)(p + 0x6f0));
-    FUN_0052bb90(1, *(IDirect3DSurface9 **)(p + 0x700));
+    SetUnk6e5240Value(*(Unk6e5240View **)(p + 0x6f0));
+    FUN_0052bb70(1, *(IDirect3DSurface9 **)(p + 0x700));
   } else {
-    FUN_0052bb90(1, 0);
+    FUN_0052bb70(1, 0);
   }
   if (shadow && skip == 0) {
-    SetUnk6e5270Value(*(Unk6e5270View **)(p + 0x6f4));
-    FUN_0052bb90(2, *(IDirect3DSurface9 **)(p + 0x704));
+    SetUnk6e5240Value(*(Unk6e5240View **)(p + 0x6f4));
+    FUN_0052bb70(2, *(IDirect3DSurface9 **)(p + 0x704));
   } else {
-    FUN_0052bb90(2, 0);
+    FUN_0052bb70(2, 0);
   }
   if (shadow || (g_PCSettings.dof_enabled != 0 && g_PCSettings.f459 != 0)) {
     if (skip == 0) {
-      SetUnk6e5270Value(*(Unk6e5270View **)(p + 0x6f8));
-      FUN_0052bb90(3, *(IDirect3DSurface9 **)(p + 0x708));
+      SetUnk6e5240Value(*(Unk6e5240View **)(p + 0x6f8));
+      FUN_0052bb70(3, *(IDirect3DSurface9 **)(p + 0x708));
     } else {
-      FUN_0052bb90(3, 0);
+      FUN_0052bb70(3, 0);
     }
   } else {
-    FUN_0052bb90(3, 0);
+    FUN_0052bb70(3, 0);
   }
   if (*(IDirect3DSurface9 **)(p + 0x72c) != 0) {
     device->SetDepthStencilSurface(*(IDirect3DSurface9 **)(p + 0x72c));
@@ -2721,18 +2721,18 @@ void CD3DCore::FUN_0052ddc0(char skip) {
   PS2_VCNTR_X = w / 2;
   PS2_REZ_H = h;
   PS2_VCNTR_Y = h / 2;
-  FUN_0052b7b0();
+  FUN_0052b790();
 }
 
-void CD3DCore::FUN_0052df40(u32 color) {
+void CD3DCore::FUN_0052df20(u32 color) {
   u8 *p = (u8 *)this;
   IDirect3DSurface9 *surf;
   if (*(i32 *)(p + 0x638) != 0) {
-    FUN_0052d040();
+    FUN_0052d020();
     device->Clear(0, 0, 7, color, 1.0f, 0xc0);
     return;
   }
-  FUN_0052bb90(0, *(IDirect3DSurface9 **)(p + 0x6e8));
+  FUN_0052bb70(0, *(IDirect3DSurface9 **)(p + 0x6e8));
   device->SetDepthStencilSurface(depth_surface_724);
   if (depth_surface_724 != 0) {
     device->Clear(0, 0, 7, color, 1.0f, 0xc0);
@@ -2740,10 +2740,10 @@ void CD3DCore::FUN_0052df40(u32 color) {
     device->Clear(0, 0, 1, color, 1.0f, 0);
   }
   if (*(i32 *)(p + 0x6fc) != 0) {
-    SetUnk6e5290Value(*(Unk6e5270View **)(p + 0x6ec));
-    FUN_0052bb90(0, *(IDirect3DSurface9 **)(p + 0x6fc));
+    SetUnk6e5260Value(*(Unk6e5240View **)(p + 0x6ec));
+    FUN_0052bb70(0, *(IDirect3DSurface9 **)(p + 0x6fc));
   } else {
-    FUN_0052bb90(0, *(IDirect3DSurface9 **)(p + 0x6e8));
+    FUN_0052bb70(0, *(IDirect3DSurface9 **)(p + 0x6e8));
   }
   surf = depth_surface_72c;
   IDirect3DDevice9 *d = device;
@@ -2755,32 +2755,32 @@ void CD3DCore::FUN_0052df40(u32 color) {
   }
   device->Clear(0, 0, 7, color, 1.0f, 0xc0);
   if (*(i32 *)(p + 0x700) != 0) {
-    SetUnk6e5290Value(*(Unk6e5270View **)(p + 0x6f0));
-    FUN_0052bb90(1, 0);
-    FUN_0052bb90(0, *(IDirect3DSurface9 **)(p + 0x700));
+    SetUnk6e5260Value(*(Unk6e5240View **)(p + 0x6f0));
+    FUN_0052bb70(1, 0);
+    FUN_0052bb70(0, *(IDirect3DSurface9 **)(p + 0x700));
     device->Clear(0, 0, 1, 0x008080ff, 1.0f, 0);
   }
   if (*(i32 *)(p + 0x704) != 0) {
-    SetUnk6e5290Value(*(Unk6e5270View **)(p + 0x6f4));
-    FUN_0052bb90(2, 0);
-    FUN_0052bb90(0, *(IDirect3DSurface9 **)(p + 0x704));
+    SetUnk6e5260Value(*(Unk6e5240View **)(p + 0x6f4));
+    FUN_0052bb70(2, 0);
+    FUN_0052bb70(0, *(IDirect3DSurface9 **)(p + 0x704));
     device->Clear(0, 0, 1, 0xff000000, 1.0f, 0);
   }
   if (*(i32 *)(p + 0x708) != 0) {
-    SetUnk6e5290Value(*(Unk6e5270View **)(p + 0x6f8));
-    FUN_0052bb90(3, 0);
-    FUN_0052bb90(0, *(IDirect3DSurface9 **)(p + 0x708));
+    SetUnk6e5260Value(*(Unk6e5240View **)(p + 0x6f8));
+    FUN_0052bb70(3, 0);
+    FUN_0052bb70(0, *(IDirect3DSurface9 **)(p + 0x708));
     device->Clear(0, 0, 1, 0xffffffff, 1.0f, 0);
   }
-  FUN_0052ddc0(0);
+  FUN_0052dda0(0);
 }
 
-void CD3DCore::FUN_0052e160() { FUN_0052ddc0(1); }
+void CD3DCore::FUN_0052e140() { FUN_0052dda0(1); }
 
-void CD3DCorePresent::FUN_0052e170(const RECT *a, const RECT *b, HWND c,
+void CD3DCorePresent::FUN_0052e150(const RECT *a, const RECT *b, HWND c,
                                    const RGNDATA *d) {
-  if (g_unk0094c0c8 != 0 && g_unk0094c0cc != 0) {
-    FUN_00533400();
+  if (g_unk0094b0c8 != 0 && g_unk0094b0cc != 0) {
+    FUN_005333e0();
   }
   i32 hr = dev->Present(a, b, c, d);
   f604 = hr;
@@ -2790,7 +2790,7 @@ void CD3DCorePresent::FUN_0052e170(const RECT *a, const RECT *b, HWND c,
         ((CD3DCore *)this)->BuildDeviceFromResolution(1);
       }
     } else {
-      Unk_00529dd0();
+      Unk_00529db0();
       if (hr != (i32)0x88760827) {
         SendMessageA(g_hwnd, 0x10, 0, 0);
       } else {
@@ -2805,7 +2805,7 @@ void CD3DCorePresent::FUN_0052e170(const RECT *a, const RECT *b, HWND c,
   f740 = -1;
 }
 
-void CD3DCoreRes::FUN_0052e230() {
+void CD3DCoreRes::FUN_0052e210() {
   f664 = f676;
   if (f678 < f618) {
     f668 = f678;
@@ -2816,7 +2816,7 @@ void CD3DCoreRes::FUN_0052e230() {
   f670 = f680;
   f674 = f684;
   g_PCSettings.SetV(f688);
-  g_PCSettings.FUN_00524330();
+  g_PCSettings.FUN_00524310();
   i32 v = g_PCSettings.widescreen;
   if (v == 3) {
     v = f62c;
@@ -2829,7 +2829,7 @@ extern "C" void
 PCDeviceCreateVertexDeclaration(const D3DVERTEXELEMENT9 *elements,
                                 IDirect3DVertexDeclaration9 **decl);
 
-void CD3DCore::FUN_0052e2d0() {
+void CD3DCore::FUN_0052e2b0() {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
     // original has a copy of each. Which function it is isn't known.
@@ -2881,27 +2881,27 @@ void CD3DCore::FUN_0052e2d0() {
   BuildDeviceFromResolution(1);
   PCDeviceSetRenderState(D3DRS_ZENABLE, 1);
   PCDeviceSetRenderState(D3DRS_LIGHTING, 0);
-  PCDeviceCreateVertexDeclaration(g_unk0094dff0, &position_uv_declaration);
-  PCDeviceCreateVertexDeclaration(g_unk0094e020, &screen_uv_declaration);
+  PCDeviceCreateVertexDeclaration(g_unk0094cff0, &position_uv_declaration);
+  PCDeviceCreateVertexDeclaration(g_unk0094d020, &screen_uv_declaration);
 }
 
-struct Unk_0052e4c0_s {
-  Unk_0052e4c0_s *Get();
+struct Unk_0052e4a0_s {
+  Unk_0052e4a0_s *Get();
 };
 
-Unk_0052e4c0_s *Unk_0052e4c0_s::Get() { return this; }
+Unk_0052e4a0_s *Unk_0052e4a0_s::Get() { return this; }
 
-struct Unk_0052e4d0_s {
+struct Unk_0052e4b0_s {
   f32 x, y, z, w;
-  Unk_0052e4d0_s(f32 x_, f32 y_, f32 z_, f32 w_);
+  Unk_0052e4b0_s(f32 x_, f32 y_, f32 z_, f32 w_);
 };
 
-Unk_0052e4d0_s::Unk_0052e4d0_s(f32 x_, f32 y_, f32 z_, f32 w_)
+Unk_0052e4b0_s::Unk_0052e4b0_s(f32 x_, f32 y_, f32 z_, f32 w_)
     : x(x_), y(y_), z(z_), w(w_) {}
 
-void Unk_0052e4f0(void) {}
+void Unk_0052e4d0(void) {}
 
-void Unk_0052e500(char *unused) {}
+void Unk_0052e4e0(char *unused) {}
 
 // Keeps the header-inline copies above alive until their real callers are
 // matched.

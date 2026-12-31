@@ -55,32 +55,32 @@ void Torpedo_InitRicochet(bolt_s *bolt, NUVEC *position);
 f32 Torpedo_Scale(bolt_s *bolt);
 void Torpedo_UpdateBolt(bolt_s *bolt);
 void Unk_004fd9b0(bolt_s *bolt);
-extern i32 g_unk00961c04;
-extern i32 g_unk00961c08;
-extern i32 g_unk00961c0c;
-extern i32 g_unk00961c10;
-extern i32 g_unk00961c14;
-extern i32 g_unk00961c1c;
-extern i32 g_unk00961c28;
-extern i32 g_unk00961c30;
-extern i32 g_unk00961c34;
-extern i32 g_unk00961c38;
-extern i32 g_unk00961c3c;
-extern i32 g_unk00961c40;
-extern i32 g_unk00961c44;
-extern i32 g_unk00961c48;
-extern i32 g_unk00961c4c;
-extern i32 g_unk00961c50;
-extern i16 g_unk00961c54;
-extern i16 g_unk00961c58;
-extern BTFixUp_s g_unk00935c28[23];
+extern i32 g_unk00960c04;
+extern i32 g_unk00960c08;
+extern i32 g_unk00960c0c;
+extern i32 g_unk00960c10;
+extern i32 g_unk00960c14;
+extern i32 g_unk00960c1c;
+extern i32 g_unk00960c28;
+extern i32 g_unk00960c30;
+extern i32 g_unk00960c34;
+extern i32 g_unk00960c38;
+extern i32 g_unk00960c3c;
+extern i32 g_unk00960c40;
+extern i32 g_unk00960c44;
+extern i32 g_unk00960c48;
+extern i32 g_unk00960c4c;
+extern i32 g_unk00960c50;
+extern i16 g_unk00960c54;
+extern i16 g_unk00960c58;
+extern BTFixUp_s g_unk00934c28[23];
 extern i32 FireBoltCreatureMinikit;
 extern i32 FireBoltCreatureDefault;
 extern i32 FireBoltCreatureLarge;
 extern i32 FireBoltCreatureSmall;
-GizForceBoltSys g_unk00935c04 = {
+GizForceBoltSys g_unk00934c04 = {
     0,
-    g_unk00935c28,
+    g_unk00934c28,
     0,
     AlertSurroundingCreatures,
     0,
@@ -88,69 +88,69 @@ GizForceBoltSys g_unk00935c04 = {
     (i32 (*)(GameObject_s *, nuvec_s *, BoltTypeKw_s *))FUN_004cb3a0,
     0,
     (i32 (*)(GameObject_s *, i32))FUN_00415c60};
-BTFixUp_s g_unk00935c28[23] = {
-    {"red", &g_unk00961c04, {0, 0, 0, 0, 0}},
+BTFixUp_s g_unk00934c28[23] = {
+    {"red", &g_unk00960c04, {0, 0, 0, 0, 0}},
     {"bazooka",
-     &g_unk00961c08,
+     &g_unk00960c08,
      {0, 0, (void (*)(struct bolt_s *))FUN_00415ef0, 0, 0}},
     {"photontorpedo_s",
-     &g_unk00961c0c,
+     &g_unk00960c0c,
      {Unk_004fd9b0, Torpedo_UpdateBolt, FUN_004fdc00,
       (void (*)(struct bolt_s *))Torpedo_InitRicochet,
       (void (*)(struct bolt_s *))Torpedo_Scale}},
     {"photontorpedo",
-     &g_unk00961c10,
+     &g_unk00960c10,
      {Unk_004fd9b0, Torpedo_UpdateBolt, FUN_004fdc00,
       (void (*)(struct bolt_s *))Torpedo_InitRicochet,
       (void (*)(struct bolt_s *))Torpedo_Scale}},
-    {"boulder", &g_unk00961c14, {0, 0, 0, 0, 0}},
+    {"boulder", &g_unk00960c14, {0, 0, 0, 0, 0}},
     {"minikitred", &FireBoltCreatureMinikit, {0, 0, 0, 0, 0}},
-    {"spaceship", &g_unk00961c1c, {0, 0, 0, 0, 0}},
+    {"spaceship", &g_unk00960c1c, {0, 0, 0, 0, 0}},
     {"bullet", &FireBoltCreatureDefault, {0, 0, 0, 0, 0}},
     {"villaintracer", &FireBoltCreatureLarge, {0, 0, 0, 0, 0}},
     {"rocket",
-     &g_unk00961c28,
+     &g_unk00960c28,
      {0, 0, (void (*)(struct bolt_s *))FUN_00415c20, 0, 0}},
     {"herotracer", &FireBoltCreatureSmall, {0, 0, 0, 0, 0}},
-    {"freeze", &g_unk00961c30, {0, 0, 0, 0, 0}},
+    {"freeze", &g_unk00960c30, {0, 0, 0, 0, 0}},
     {"torpedo_turret",
-     &g_unk00961c34,
+     &g_unk00960c34,
      {Unk_004fd9b0, Torpedo_UpdateBolt, FUN_004fdc00,
       (void (*)(struct bolt_s *))Torpedo_InitRicochet,
       (void (*)(struct bolt_s *))Torpedo_Scale}},
     {"batmantorpedo",
-     &g_unk00961c38,
+     &g_unk00960c38,
      {Unk_004fd9b0, Torpedo_UpdateBolt, FUN_004fdc00,
       (void (*)(struct bolt_s *))Torpedo_InitRicochet,
       (void (*)(struct bolt_s *))Torpedo_Scale}},
     {"robintorpedo",
-     &g_unk00961c3c,
+     &g_unk00960c3c,
      {Unk_004fd9b0, Torpedo_UpdateBolt, FUN_004fdc00,
       (void (*)(struct bolt_s *))Torpedo_InitRicochet,
       (void (*)(struct bolt_s *))Torpedo_Scale}},
     {"penguintorpedo",
-     &g_unk00961c40,
+     &g_unk00960c40,
      {Unk_004fd9b0, Torpedo_UpdateBolt, FUN_004fdc00,
       (void (*)(struct bolt_s *))Torpedo_InitRicochet,
       (void (*)(struct bolt_s *))Torpedo_Scale}},
     {"scarecrowtorp",
-     &g_unk00961c44,
+     &g_unk00960c44,
      {Unk_004fd9b0, Torpedo_UpdateBolt, FUN_004fdc00,
       (void (*)(struct bolt_s *))Torpedo_InitRicochet,
       (void (*)(struct bolt_s *))Torpedo_Scale}},
-    {"flight_turret", &g_unk00961c48, {0, 0, 0, 0, 0}},
-    {"evil_turret", &g_unk00961c4c, {0, 0, 0, 0, 0}},
+    {"flight_turret", &g_unk00960c48, {0, 0, 0, 0, 0}},
+    {"evil_turret", &g_unk00960c4c, {0, 0, 0, 0, 0}},
     {"policeboss_torp",
-     (i32 *)&g_unk00961c54,
+     (i32 *)&g_unk00960c54,
      {Unk_004fd9b0, Torpedo_UpdateBolt, FUN_004fdc00,
       (void (*)(struct bolt_s *))Torpedo_InitRicochet,
       (void (*)(struct bolt_s *))Torpedo_Scale}},
     {"policeboss_fast",
-     (i32 *)&g_unk00961c58,
+     (i32 *)&g_unk00960c58,
      {Unk_004fd9b0, Torpedo_UpdateBolt, FUN_004fdc00,
       (void (*)(struct bolt_s *))Torpedo_InitRicochet,
       (void (*)(struct bolt_s *))Torpedo_Scale}},
-    {"FBLaserbolt", &g_unk00961c50, {0, 0, FUN_00502c60, 0, 0}},
+    {"FBLaserbolt", &g_unk00960c50, {0, 0, FUN_00502c60, 0, 0}},
     {0, 0, {0, 0, 0, 0, 0}},
 };
 struct WORLDINFO_s;
@@ -174,7 +174,7 @@ EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
 void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
                                  i16 z_rotation, i16 y_rotation);
 i32 Cheat_IsOn(CHEAT_s *cheat);
-extern CHEAT_s g_unk00936f10[71];
+extern CHEAT_s g_unk00935f10[71];
 struct Unk415c20Set {
   char pad0[0x17c];
   i32 effect; // 0x17c
@@ -247,7 +247,7 @@ static void FUN_00415ef0(u8 *part) {
   u8 *owner = *(u8 **)(part + 4);
   i32 flags = 0x227;
   if (owner != NULL && (owner[0x1fc] & 0x80) &&
-      Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERTHERMALDETONATOR])) {
+      Cheat_IsOn(&g_unk00935f10[CHEAT_SUPERTHERMALDETONATOR])) {
     flags = 0x1227;
   }
   u8 *explosion = (u8 *)Detonate((nuvec_s *)(part + 0x88), flags, 0.75f);

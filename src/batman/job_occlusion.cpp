@@ -11,8 +11,8 @@ void JobOccRun(NuStreamProcessArgument **args, u32 count);
 
 // The job's registration and its name hash (optimised, unlike the rest).
 #pragma optimize("gty", on)
-i32 g_unk029f82a4 = NuStreamProcessRegisterBinary("job_occlusion", JobOccRun);
-u32 g_unk029f557c = NuUtilNameToHash("job_occlusion");
+i32 g_unk029f72a4 = NuStreamProcessRegisterBinary("job_occlusion", JobOccRun);
+u32 g_unk029f457c = NuUtilNameToHash("job_occlusion");
 #pragma optimize("", off)
 
 #include "../nu2api/numath/nuinline_unk.h"
@@ -72,7 +72,7 @@ inline int JobOccGet2Bits(const unsigned char *bits, unsigned int index) {
 }
 
 inline bool JobOccBoxOutsideClip(const float *max, const float *min);
-inline bool JobOccUnk0073c590(const float *a, const float *b, const float *c,
+inline bool JobOccUnk0073c560(const float *a, const float *b, const float *c,
                               const float *d);
 inline void JobOccProject(VuVec *vec, const float *m);
 inline unsigned char JobOccPointInQuad(const float *p, VuVec *quad);
@@ -80,7 +80,7 @@ inline unsigned char JobOccPointInQuad(const float *p, VuVec *quad);
 // Tests the 8 corners of a box (item origin + cube corners * item extent)
 // projected with m against the clip box and the per-entry rectangles in buf
 // (0x60 each).
-inline unsigned char JobOccUnk0073c1f0(const float *item, const float *m,
+inline unsigned char JobOccUnk0073c1c0(const float *item, const float *m,
                                        void *buf, unsigned int count) {
   const float *a = item;
   const float *b = item + 4;
@@ -102,7 +102,7 @@ inline unsigned char JobOccUnk0073c1f0(const float *item, const float *m,
     VuVec *box = (VuVec *)buf + j * 6;
     const float *r0 = (const float *)box + 0x10;
     const float *r1 = (const float *)box + 0x14;
-    if (!JobOccUnk0073c590(&lo.x, &hi.x, r0, r1)) {
+    if (!JobOccUnk0073c560(&lo.x, &hi.x, r0, r1)) {
       continue;
     }
     int all = 1;
@@ -131,7 +131,7 @@ inline bool JobOccBoxOutsideClip(const float *max, const float *min) {
   return result;
 }
 
-inline bool JobOccUnk0073c590(const float *a, const float *b, const float *c,
+inline bool JobOccUnk0073c560(const float *a, const float *b, const float *c,
                               const float *d) {
   bool result;
   if (a[2] > d[2] && a[0] > c[0] && a[1] > c[0] && b[0] < d[0] && b[1] < d[1])
@@ -169,7 +169,7 @@ inline unsigned char JobOccPointInQuad(const float *p, VuVec *quad) {
 
 // Projects each item's 4 points, builds a min/max pair per item and drops
 // the items whose box is outside clip space; returns the number kept.
-inline int JobOccUnk0073c770(VuVec **out, NuStreamProcessArgument *src,
+inline int JobOccUnk0073c740(VuVec **out, NuStreamProcessArgument *src,
                              const float *m) {
   // The local names and their declaration order give the /Od stack slots.
   VuVec *numP; // corner being projected
@@ -233,7 +233,7 @@ void JobOccRun(NuStreamProcessArgument **args, u32 count) {
   countBuf = boxInfo->offset;
   limit = *(unsigned int *)theHeader->offset;
   buffer = 0;
-  keptData = (void *)JobOccUnk0073c770((VuVec **)&buffer, source,
+  keptData = (void *)JobOccUnk0073c740((VuVec **)&buffer, source,
                                        (const float *)countBuf);
   n = 0;
   pos = 0;
@@ -245,7 +245,7 @@ void JobOccRun(NuStreamProcessArgument **args, u32 count) {
     int state =
         (signed char)JobOccGet2Bits((const unsigned char *)occlusion, pos);
     if (state == 1) {
-      if (JobOccUnk0073c1f0((const float *)&pBox[j * 2],
+      if (JobOccUnk0073c1c0((const float *)&pBox[j * 2],
                             (const float *)countBuf, (void *)buffer,
                             (unsigned int)keptData))
         JobOccSet2Bits((unsigned char *)occlusion, pos, 0);
@@ -258,4 +258,4 @@ void JobOccRun(NuStreamProcessArgument **args, u32 count) {
 
 // Not this file's: the first byte of the library after it.
 #pragma optimize("gty", on)
-void Unk_0073c8fa() {}
+void Unk_0073c8ca() {}

@@ -35,7 +35,6 @@ Inputs (all tracked, so this works on a fresh clone, without the exe):
   docs/linkmap.md               leaked source-file anchors
   tools/symbols/link.tsv        how much of the whole exe src/ produces, per
                                 area, and what a link lacks (tools/decomp.py linkstat)
-  tools/symbols/link-gog.tsv    the same areas of GOG's exe
   tools/symbols/exe-map.tsv     what every byte of the exe is, and which of
                                 them src/ produces (linkstat; the site's map)
   config/symbols.csv            the functions src/ has, each with its file
@@ -65,7 +64,7 @@ MODULE = "LEGOBATMAN"
 # lie between the two: the linker put the editor library (gameapi/edtools,
 # gameapi/edlevel) behind them. A function outside both is not counted,
 # and main() says so.
-GAME = ((0x00401000, 0x0073C8FB), (0x007958E0, 0x007A4DE8))
+GAME = ((0x00401000, 0x0073C8CB), (0x00795810, 0x007A4D18))
 FUNCS = ROOT / "tools/symbols/functions.tsv"
 LINKMAP = ROOT / "docs/linkmap.md"
 SITE = "https://lb1.dev"
@@ -77,18 +76,18 @@ MANIFEST = ROOT / "tools/symbols/manifest.tsv"
 METHOD = {}                   # addr -> how its name was paired (tools/macnames.py)
 WEAK = ("order", "gapfill")
 # Static-library code inside GAME that ghidra left as FUN_:
-# 0x532846 NvAPI_Initialize of NVIDIA's nvapi.lib. Hand-written asm (pushad,
-# popad) that fills the table at 0x94e8d0 through nvapi_QueryInterface.
-# 0x53249a the same of a second copy: it loads "nvapi.dll", asks
+# 0x532826 NvAPI_Initialize of NVIDIA's nvapi.lib. Hand-written asm (pushad,
+# popad) that fills the table at 0x94d8d0 through nvapi_QueryInterface.
+# 0x53247a the same of a second copy: it loads "nvapi.dll", asks
 # nvapi_QueryInterface for 0x0150e828 (NvAPI_Initialize) and fills the table at
-# 0x94e490 whose `jmp [table]` thunks start at 0x53251a.
-LIBRARY = {0x0053249a, 0x00532846}
+# 0x94d490 whose `jmp [table]` thunks start at 0x5324fa.
+LIBRARY = {0x0053247a, 0x00532826}
 SYMBOL_FILE = ROOT / "config/symbols.csv"  # the address of every function and variable of src/
 
 # Only tools/decomp-tools reads these: its annotated/__init__.py says what they are.
 THUNKS = (0x401005, 0x402996)  # the exe's 1309 incremental-link jmp thunks
 DATA_LO = 0x850000  # docs/recon.md
-BUILT_AT = "c:\\tt\\legobatman1_clean\\batman_resub2\\"
+BUILT_AT = "d:\\projects\\"
 SYMBOLS = ROOT / "tools/symbols"
 NOTES = ROOT / "brain/fn"
 COMPILER_NOTES = "tools/decomp-tools/notes/spots"
@@ -307,57 +306,57 @@ AREA_REST = ("Everything else", "game code nobody has sorted yet")
 # stays in AREA_REST.
 AREA_FILES = {
     "Sound and music": (
-        "batman/unk_0053a4b0",  # SoundQueue, WavReader
-        "batman/unk_0053ac00",  # OggReader, pc\oggreader.cpp
+        "batman/unk_0053a490",  # SoundQueue, WavReader
+        "batman/unk_0053abe0",  # OggReader, pc\oggreader.cpp
         "batman/unk_004e3870",  # SetLevelSfxBits, sound effect names
-        "gameapi/unk_00674d10",  # SpecialSfxLoad, UpdateSpecialSfx
+        "gameapi/unk_00674ce0",  # SpecialSfxLoad, UpdateSpecialSfx
     ),
     "Rendering": (
-        "gameapi/unk_0058b6d0",  # real-time lights and fog: rtl*, EdRefRTL, EdRefFog
-        "gameapi/unk_00584780",  # PART particle effects and emitters
-        "gameapi/unk_005f7790",  # InitPartDebris, InitPartTable
+        "gameapi/unk_0058b6b0",  # real-time lights and fog: rtl*, EdRefRTL, EdRefFog
+        "gameapi/unk_00584760",  # PART particle effects and emitters
+        "gameapi/unk_005f7760",  # InitPartDebris, InitPartTable
         "batman/game_deb_unk",  # Debris* particle system
-        "gameapi/unk_006710d0",  # cross fades and wipes between screens
-        "gameapi/unk_005d77c0",  # motion streaks
-        "batman/unk_0067c070",  # NuWind*: swaying foliage
-        "batman/unk_0067b780",  # NuFadeObj*
+        "gameapi/unk_006710a0",  # cross fades and wipes between screens
+        "gameapi/unk_005d77a0",  # motion streaks
+        "batman/unk_0067c040",  # NuWind*: swaying foliage
+        "batman/unk_0067b750",  # NuFadeObj*
         "batman/job_occlusion",  # JobOcc*: occlusion culling
-        "batman/unk_0067a810",  # DynamicMaterialManager, HiresTextureManager
-        "batman/unk_00512060",  # LightFlickerOverlay, LoadScreenDisplay
+        "batman/unk_0067a7e0",  # DynamicMaterialManager, HiresTextureManager
+        "batman/unk_00512030",  # LightFlickerOverlay, LoadScreenDisplay
     ),
     "Maths": (
         "gameapi/utilities_unk",  # mostly angles, lines, splines, sphere overlaps
     ),
     "Files and saves": (
-        "batman/unk_0067aeb0",  # saveload*, SaveGame
+        "batman/unk_0067ae80",  # saveload*, SaveGame
     ),
     "Engine core": (
-        "batman/unk_0051e910",  # PC_INPUT_RUNTIME: keyboard, mouse and pad mappings
-        "batman/unk_00524ff0",  # NuInitHardware, pcapi.cpp
-        "batman/unk_00529c30",  # PcDestroyPlatform, d3dApiCalls.cpp
-        "gameapi/unk_005912b0",  # MemoryManager, ThingManager, NuStreamProcessManager
+        "batman/unk_0051e8d0",  # PC_INPUT_RUNTIME: keyboard, mouse and pad mappings
+        "batman/unk_00524fd0",  # NuInitHardware, pcapi.cpp
+        "batman/unk_00529c10",  # PcDestroyPlatform, d3dApiCalls.cpp
+        "gameapi/unk_00591290",  # MemoryManager, ThingManager, NuStreamProcessManager
     ),
     "Enemies and AI": (
         "batman/unk_004117f0",  # Batman_GameAISysInit: AI path link types
-        "gameapi/unk_00639330",  # SelectOpponent
-        "gameapi/unk_0065d8a0",  # GameAntinode: what AI steers round
+        "gameapi/unk_00639300",  # SelectOpponent
+        "gameapi/unk_0065d870",  # GameAntinode: what AI steers round
     ),
     "Cutscenes and credits": (
-        "gameapi/unk_00651200",  # Credits_*
-        "gameapi/unk_00670260",  # GizMiniCut_*, MiniCut_*
-        "gameapi/unk_00674840",  # movie playback: movies\, .bik, .sub
+        "gameapi/unk_006511d0",  # Credits_*
+        "gameapi/unk_00670230",  # GizMiniCut_*, MiniCut_*
+        "gameapi/unk_00674810",  # movie playback: movies\, .bik, .sub
     ),
     "Levels and hubs": (
         "batman/unk_0050bda0",  # per-level Reset/Update: ChemicalWorks, RooftopFlight, Slums
         "batman/unk_00506e80",  # EvilDocks, EvilHarbour, NastySewers
         "batman/unk_00501900",  # Cathedral levels
         "batman/unk_00511810",  # fairground level
-        "batman/unk_00679840",  # WorldMapBase
-        "batman/unk_0060d0d0",  # Levels_ConfigureList, LevelObjects_InitForLevel
-        "gameapi/unk_00648950",  # Episodes
-        "gameapi/unk_005fa140",  # Areas_Configure
-        "gameapi/unk_0063feb0",  # Collection_Configure
-        "gameapi/unk_0062d7c0",  # Missions
+        "batman/unk_00679810",  # WorldMapBase
+        "batman/unk_0060d0a0",  # Levels_ConfigureList, LevelObjects_InitForLevel
+        "gameapi/unk_00648920",  # Episodes
+        "gameapi/unk_005fa110",  # Areas_Configure
+        "gameapi/unk_0063fe80",  # Collection_Configure
+        "gameapi/unk_0062d790",  # Missions
     ),
     "Menus and text": (
         "batman/unk_004b18d0",  # MenuDraw*, save slots
@@ -366,9 +365,9 @@ AREA_FILES = {
         "batman/unk_004782f0",  # status screen: MiniKit, TrueHero
         "batman/unk_00477dd0",  # hint alpha
         "batman/unk_004f9850",  # Text_SetLanguage
-        "batman/unk_0059d680",  # Text_SetLanguage
-        "gameapi/unk_005d4570",  # HintSys
-        "gameapi/unk_00671b30",  # CustomiserInternal: the character customiser
+        "batman/unk_0059d660",  # Text_SetLanguage
+        "gameapi/unk_005d4550",  # HintSys
+        "gameapi/unk_00671b00",  # CustomiserInternal: the character customiser
     ),
     "Puzzles and gadgets": (
         "batman/unk_0040a860",  # Attracto_*
@@ -378,49 +377,49 @@ AREA_FILES = {
         "batman/unk_0048eee0",  # GizPanel_*
         "batman/unk_004916c0",  # GizTorpMachine
         "batman/unk_004efef0",  # Signal_*
-        "batman/unk_005a63c0",  # Techno_*
-        "batman/unk_005b9e30",  # Lever_*
-        "batman/unk_00608b00",  # PushBlock_*
-        "gameapi/unk_005b2ce0",  # GizSpinner_*
-        "gameapi/unk_005b6c50",  # GizObstacle_*
-        "gameapi/unk_005c9ac0",  # Shard_*
-        "gameapi/unk_005caa40",  # GizBuildIt_*
-        "gameapi/unk_005dfcf0",  # Ledge_*
-        "gameapi/unk_005fcc40",  # ZipUp_*
-        "gameapi/unk_00603a30",  # GameAnimSet_*: what gizmos animate
-        "gameapi/unk_00605640",  # Whipper_*
-        "gameapi/unk_00629750",  # SecurityDoor_*
-        "gameapi/unk_006334f0",  # GizmoPickup_*
-        "gameapi/unk_00649780",  # TightRope_*
-        "gameapi/unk_006573a0",  # Pulses_*
-        "gameapi/unk_00662a10",  # GizSpecial_*
-        "gameapi/unk_0066c280",  # Teleport_*
-        "gameapi/unk_0066e490",  # Plug_*
-        "gameapi/unk_0066f160",  # Portal_*
-        "gameapi/unk_0066f570",  # edGizShadow
-        "gameapi/unk_0066fa90",  # GizRandom_*
-        "gameapi/unk_0066fe30",  # GizTimer_*
-        "gameapi/unk_006763d0",  # Puzzle_*
+        "batman/unk_005a63a0",  # Techno_*
+        "batman/unk_005b9e10",  # Lever_*
+        "batman/unk_00608ad0",  # PushBlock_*
+        "gameapi/unk_005b2cc0",  # GizSpinner_*
+        "gameapi/unk_005b6c30",  # GizObstacle_*
+        "gameapi/unk_005c9aa0",  # Shard_*
+        "gameapi/unk_005caa20",  # GizBuildIt_*
+        "gameapi/unk_005dfcd0",  # Ledge_*
+        "gameapi/unk_005fcc10",  # ZipUp_*
+        "gameapi/unk_00603a00",  # GameAnimSet_*: what gizmos animate
+        "gameapi/unk_00605610",  # Whipper_*
+        "gameapi/unk_00629720",  # SecurityDoor_*
+        "gameapi/unk_006334c0",  # GizmoPickup_*
+        "gameapi/unk_00649750",  # TightRope_*
+        "gameapi/unk_00657370",  # Pulses_*
+        "gameapi/unk_006629e0",  # GizSpecial_*
+        "gameapi/unk_0066c250",  # Teleport_*
+        "gameapi/unk_0066e460",  # Plug_*
+        "gameapi/unk_0066f130",  # Portal_*
+        "gameapi/unk_0066f540",  # edGizShadow
+        "gameapi/unk_0066fa60",  # GizRandom_*
+        "gameapi/unk_0066fe00",  # GizTimer_*
+        "gameapi/unk_006763a0",  # Puzzle_*
     ),
     "Characters and movement": (
         "batman/unk_0041d1c0",  # player and creature reset, movement, drawing
         "batman/unk_0042f290",  # ElectricShock_MoveCode
         "batman/unk_004fbc90",  # vehicle torpedoes
-        "batman/unk_005be5b0",  # the game object list: add, find, snap, flicker
+        "batman/unk_005be590",  # the game object list: add, find, snap, flicker
         "batman/gameobjects_unk",  # TakeOver*, Tag*: swapping characters
         "gameapi/apiobject_unk",  # APICharacter*, APIObject*: models, animation
-        "gameapi/unk_005a2950",  # GamePad rumble
-        "gameapi/unk_005cf5c0",  # JumpCode, StartBigJump
-        "gameapi/unk_005e23d0",  # ClimbObj_*, ledge terrain
-        "gameapi/unk_006320d0",  # MovePlayer_Rails
-        "gameapi/unk_00637650",  # Tag_*, take-over objects
-        "gameapi/unk_00642690",  # SuperCarry_*
-        "gameapi/unk_00663840",  # RideObject_*
+        "gameapi/unk_005a2930",  # GamePad rumble
+        "gameapi/unk_005cf5a0",  # JumpCode, StartBigJump
+        "gameapi/unk_005e23b0",  # ClimbObj_*, ledge terrain
+        "gameapi/unk_006320a0",  # MovePlayer_Rails
+        "gameapi/unk_00637620",  # Tag_*, take-over objects
+        "gameapi/unk_00642660",  # SuperCarry_*
+        "gameapi/unk_00663810",  # RideObject_*
     ),
     "Level editor tools": (
-        "gameapi/unk_0058f4b0",  # rtleditor.cpp
-        "gameapi/unk_0065e670",  # edSpline
-        "gameapi/unk_0066ddd0",  # edbobs
+        "gameapi/unk_0058f490",  # rtleditor.cpp
+        "gameapi/unk_0065e640",  # edSpline
+        "gameapi/unk_0066dda0",  # edbobs
     ),
 }
 
@@ -532,7 +531,6 @@ def credits(funcs, lib, people, who=({}, {})):
 
 # --- the whole exe: link.tsv --------------------------------------------------
 LINK = ROOT / "tools/symbols/link.tsv"
-LINK_GOG = ROOT / "tools/symbols/link-gog.tsv"
 ZEROED = ".data zeroed"  # the end of .data that the file doesn't store (.bss)
 AREA_LABELS = {
     ("headers", "headers"): "PE headers",
@@ -562,12 +560,12 @@ AREA_LABELS = {
 }
 
 
-def exe_progress(funcs, lib, by, link=LINK):
+def exe_progress(funcs, lib, by):
     """{areas: [[section, what, size, done]], file: [done, size], steps:
     [[title, what, done, size]]}: how much of the original file src/ gives.
     Game code is counted now, the rest is as of the last make refresh."""
     areas = []
-    for line in link.read_text(encoding="utf-8").splitlines():
+    for line in LINK.read_text(encoding="utf-8").splitlines():
         kind, *row = line.split("\t")
         if kind != "bytes":
             continue
@@ -618,7 +616,7 @@ def spoken(symbol):
 def exe_map(units):
     """{sections: [[name, address, bytes in the file]], kinds: [[section, what]],
     runs: [[bytes since the last run's end, size, kind, 1 if src/ makes it, name,
-    index into units]]}: everything in Steam's exe but the game's functions, by
+    index into units]]}: everything in the exe but the game's functions, by
     address, as of the last make refresh. A global src/ gives a size is one run,
     made only if all of it is; the others start a run. Trailing empties dropped."""
     sections, runs = [], []
@@ -846,7 +844,6 @@ def write_site(out, funcs, lib, names, state, saga, total, by, pct, hist, who, p
         "sources": paid[1],
     }
     data["exe"] = exe_progress(funcs, lib, by)
-    data["exe"]["gog"] = exe_progress(funcs, lib, by, LINK_GOG)
     data["map"] = exe_map(units)
     shutil.copytree(ROOT / "site", out, dirs_exist_ok=True)
     (out / "data.json").write_text(json.dumps(data, separators=(",", ":")))
@@ -957,8 +954,7 @@ def write_todo_list(path, funcs, state, names, by):
 
 def main(argv):
     funcs, lib, names, state, total, by, pct = start(argv, lambda funcs, lib, by: [
-        (name, *exe_progress(funcs, lib, by, link)["file"])
-        for name, link in (("LEGOBatman.exe", LINK), ("LEGOBatmanGOG.exe", LINK_GOG))])
+        ("LEGOBatman.exe", *exe_progress(funcs, lib, by)["file"])])
     if "--write" in argv:
         i = argv.index("--write") + 1
         out = Path(argv[i]) if i < len(argv) and not argv[i].startswith("--") else ROOT / "build/site"

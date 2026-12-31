@@ -1,5 +1,5 @@
 #pragma once
-// The parameter block of AddPart (gameapi/unk_00584780.cpp).
+// The parameter block of AddPart (gameapi/unk_00584760.cpp).
 
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/common.h"
@@ -70,7 +70,7 @@ struct AddPartParams {             // size 0xd8
 extern AddPartParams Default_ADDPART;
 PART_s *AddPart(AddPartParams *params);
 
-// Callbacks more than one file passes (gameapi/unk_005f7790.cpp).
+// Callbacks more than one file passes (gameapi/unk_005f7760.cpp).
 void PartStop_Flickerer(PART_s *part);
 i32 PartDraw_Flickerer(PART_s *part);
 void PartCollide_2D(PART_s *part);

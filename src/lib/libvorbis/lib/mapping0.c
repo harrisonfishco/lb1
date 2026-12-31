@@ -239,7 +239,7 @@ int *floor1_interpolate_fit(struct vorbis_block *vb,struct vorbis_look_floor1 *l
 int floor1_encode(struct oggpack_buffer *opb,struct vorbis_block *vb, struct vorbis_look_floor1 *look, int *post,int *ilogmask);
 
 /* The out-of-line copy of scales.h's todB (x in eax). */
-static __declspec(noinline) float Unk_005520a0(const float *x){
+static __declspec(noinline) float Unk_00552080(const float *x){
   union {
     ogg_uint32_t i;
     float f;
@@ -738,7 +738,7 @@ static int mapping0_forward(vorbis_block *vb){
   return(0);
   if(0){
     /* Called somewhere in this object and optimised out; where isn't known. */
-    Unk_005520a0(0);
+    Unk_00552080(0);
   }
 }
 

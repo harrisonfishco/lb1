@@ -51,14 +51,14 @@ typedef struct PC_EDGRACLUMP PC_EDGRACLUMP;
 typedef struct PC_EDGRAINDIVIDUAL PC_EDGRAINDIVIDUAL;
 
 f32 debris_render_scale = 1.0f;
-extern i32 *g_unk0095df48 = g_unk00a28cf8;
-i32 g_unk0095df50 = 100;
+extern i32 *g_unk0095cf48 = g_unk00a27cf8;
+i32 g_unk0095cf50 = 100;
 i32 edgra_last_clump_in_buffer = -1;
 f32 edgra_global_fadein = 15.0f;
 f32 edgra_global_fadeout = 25.0f;
 i32 edgra_clumpthin = 1;
 i32 edgra_elementthin = 1;
-i32 g_unk0095e060 = 1;
+i32 g_unk0095d060 = 1;
 void *edgra_page_terrain[8] = {0};
 EDPP_PARTICLE edpp_ptls[512] = {0};
 EDANIM_PARAM AnimParams[64] = {0};
@@ -77,9 +77,9 @@ i32 edanim_params_used = 0;
 i32 edanim_emitrotz = 0;
 i32 edanim_emitroty = 0;
 i32 edbits_editmode = 0;
-void *unk_00a28d00 = 0;
+void *unk_00a27d00 = 0;
 struct nugscn_s *edbits_things_scene = 0;
-void *unk_00a28d08 = 0;
+void *unk_00a27d08 = 0;
 i32 edbits_anim_page = 0;
 i32 EdppTypesError = 0;
 char edbits_level_filename[256] = {0};
@@ -103,15 +103,15 @@ void *edgra_mtxbuffer = 0;
 void *edgra_vecbuffer = 0;
 void *edgra_free_vecbuffer = 0;
 i32 EdppUseMemcard = 0;
-i32 g_unk00a29550 = 0;
+i32 g_unk00a28550 = 0;
 i32 edpp_num_orphans = 0;
 i32 edpp_types_used = 0;
-i32 g_unk00a2955c = 0;
-i32 g_unk00a29560 = 0;
-i32 g_unk00a29564 = 0;
+i32 g_unk00a2855c = 0;
+i32 g_unk00a28560 = 0;
+i32 g_unk00a28564 = 0;
 struct nuvec_s g_listenerLoopPosition = {0};
-i32 g_unk00a29588 = 0;
-i32 g_unk00a2958c = 0;
+i32 g_unk00a28588 = 0;
+i32 g_unk00a2858c = 0;
 
 // TCS layout, from saga-pc gameapi/edtools/edanim_internal.h
 
@@ -181,7 +181,7 @@ void NuMtxMulR(NUMTX *m, NUMTX *m0, NUMTX *m1);
 void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
 
 // from saga-pc gameapi/gameliball.cpp DebrisPopulateInstance
-void FUN_0057dd70(i32 handle, f32 duration) {
+void FUN_0057dd50(i32 handle, f32 duration) {
   DEBRISKEY *key;
   DEBRIS_INFO *effect;
   f32 end_time;
@@ -375,9 +375,9 @@ i32 NuCameraClipTestExtents(NUVEC *, NUVEC *, NUMTX *, f32, i32);
 void NuMtxTranslate(NUMTX *matrix, NUVEC *translation);
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 NUMTX *NuCameraGetMtx(void);
-void Unk_SetGlobal_006ee540(i32 value);
+void Unk_SetGlobal_006ee510(i32 value);
 void NuMtxPreScaleX(NUMTX *matrix, f32 scale_x);
-void FUN_006fb1e0(void *, void *, DdMaterial *, f32, NUMTX *, i32, f32, f32,
+void FUN_006fb1b0(void *, void *, DdMaterial *, f32, NUMTX *, i32, f32, f32,
                   f32, f32);
 void NuRndrSetDebBox(NUVEC *);
 void NuTimeBarSlotBegin(i32 bar, i32 slot, i32 value);
@@ -422,7 +422,7 @@ void DebrisDraw(i32 unused, i32 pass) {
         if (freeDmaDebType == EDPP_MAX_DMADEBTYPES) {
           DebrisFreeOldestDmaDebTypeTable();
         }
-        FUN_006eea60((DEBRIS_INFO *)effect);
+        FUN_006eea30((DEBRIS_INFO *)effect);
       }
       if (effect->native_data != NULL) {
         visible = 1;
@@ -446,7 +446,7 @@ void DebrisDraw(i32 unused, i32 pass) {
           }
           if (pass != 4 && visible && effect->generator_type == 0 &&
               effect->use_explicit_clip_box == 0 && !assigned) {
-            if (key->clip_radius == 0.0f || *g_unk0095df48 != 0) {
+            if (key->clip_radius == 0.0f || *g_unk0095cf48 != 0) {
               DebrisDrawCalculateClipBoxes((struct debris_info_s *)effect, key);
             }
             if (edbits_editmode == 0 && key->gscene != NULL &&
@@ -498,28 +498,28 @@ void DebrisDraw(i32 unused, i32 pass) {
             effect->last_render_time = globaltime;
           }
           if (key != NULL && key->custom_facing != 0) {
-            Unk_SetGlobal_006ee540((i32)&key->particle_orientation);
+            Unk_SetGlobal_006ee510((i32)&key->particle_orientation);
           } else if (effect->camera_facing != 0) {
-            Unk_SetGlobal_006ee540((i32)&xzfacingmtx);
+            Unk_SetGlobal_006ee510((i32)&xzfacingmtx);
           } else {
-            Unk_SetGlobal_006ee540((i32)NULL);
+            Unk_SetGlobal_006ee510((i32)NULL);
           }
           NuMtxPreScaleX(&matrix, debris_render_scale);
           if (effect->particle_type == 7) {
-            FUN_006fb1e0(chunk->particle_chunk, chunk->effect->native_data,
+            FUN_006fb1b0(chunk->particle_chunk, chunk->effect->native_data,
                          DebMat[chunk->effect->particle_type], render_time,
                          &matrix, 4, effect->particle_parameter_a,
                          effect->particle_parameter_b, effect->clip_extent,
                          effect->camera_cutoff_radius);
           } else if (effect->use_explicit_clip_box != 0) {
             NuRndrSetDebBox(&effect->particle_box);
-            FUN_006fb1e0(chunk->particle_chunk, chunk->effect->native_data,
+            FUN_006fb1b0(chunk->particle_chunk, chunk->effect->native_data,
                          DebMat[chunk->effect->particle_type], render_time,
                          &matrix, 6, effect->particle_parameter_a,
                          effect->particle_parameter_b, effect->clip_extent,
                          effect->camera_cutoff_radius);
           } else {
-            FUN_006fb1e0(chunk->particle_chunk, chunk->effect->native_data,
+            FUN_006fb1b0(chunk->particle_chunk, chunk->effect->native_data,
                          DebMat[chunk->effect->particle_type], render_time,
                          &matrix, 0, effect->particle_parameter_a,
                          effect->particle_parameter_b, effect->clip_extent,
@@ -643,7 +643,7 @@ void DebrisProcessAllocation(void) {
 }
 
 // from saga-pc gameapi/gameliball.cpp DebrisProcessGeneration
-void FUN_0057e960(void) {
+void FUN_0057e940(void) {
   DEBRISKEY *next;
   DEBRIS_INFO *effect;
   f32 now;
@@ -717,7 +717,7 @@ void FUN_0057e960(void) {
         i32 sfx = effect->sound_data[i * 3];
         if (sfx != -1 && sfx != 0x270e) {
           {
-            // The inlined form of 0x00558580 (see the stand-in above).
+            // The inlined form of 0x00558560 (see the stand-in above).
             if (sfx >= 0 && (char *)g_soundInfo != NULL) {
               i32 sfx_id =
                   (i32)(*(u32 *)((char *)g_soundInfo + sfx * 0x40 + 4) << 17) >>
@@ -902,44 +902,44 @@ i32 DebrisPreCheckCollisions(void *position, f32 radius) {
   return numspherecolldata + numtoruscolldata;
 }
 
-int NuTexUnk006e6220(int a, int b);
-int NuTexUnk006e6230(int a);
-void NuTexUnk006e6240(int a);
-i32 FUN_00713aa0(i32 a, i32 b, i32 c);
-void Unk_0067dca0(int a);
+int NuTexUnk006e61f0(int a, int b);
+int NuTexUnk006e6200(int a);
+void NuTexUnk006e6210(int a);
+i32 FUN_00713a70(i32 a, i32 b, i32 c);
+void Unk_0067dc70(int a);
 void NuRndrEndScene(void);
 
-void FUN_0057f370(i32 flicker) {
+void FUN_0057f350(i32 flicker) {
   if (DebrisGlassInitialized != 0) {
-    int h = NuTexUnk006e6230(NuTexUnk006e6220(debris_rt, 0));
-    g_unk0095da8c = h;
+    int h = NuTexUnk006e6200(NuTexUnk006e61f0(debris_rt, 0));
+    g_unk0095ca8c = h;
     // Both arms are the same call: only a branch here keeps the argument pops
     // above apart from this call's.
     if (flicker != 0) {
-      FUN_00713aa0(1, 2, 1);
+      FUN_00713a70(1, 2, 1);
     } else {
-      FUN_00713aa0(1, 2, 1);
+      FUN_00713a70(1, 2, 1);
     }
     if (freedebchkptrg > 0) {
       DebrisDraw(0, 2);
     }
-    Unk_0067dca0(h);
+    Unk_0067dc70(h);
     NuRndrEndScene();
-    NuTexUnk006e6240(g_unk0095da8c);
+    NuTexUnk006e6210(g_unk0095ca8c);
   }
 }
 
-void FUN_0057f3e0(void) {
+void FUN_0057f3c0(void) {
   if (DebrisGlassInitialized != 0) {
-    int h = NuTexUnk006e6230(NuTexUnk006e6220(debris_rt, 0));
-    g_unk0095da8c = h;
-    FUN_00713aa0(1, 2, 1);
+    int h = NuTexUnk006e6200(NuTexUnk006e61f0(debris_rt, 0));
+    g_unk0095ca8c = h;
+    FUN_00713a70(1, 2, 1);
     if (freedebchkptrg > 0) {
       DebrisDraw(0, 2);
     }
-    Unk_0067dca0(h);
+    Unk_0067dc70(h);
     NuRndrEndScene();
-    NuTexUnk006e6240(g_unk0095da8c);
+    NuTexUnk006e6210(g_unk0095ca8c);
   }
 }
 typedef struct PortalRefOut PortalRefOut;
@@ -1154,7 +1154,7 @@ i32 edanimLoadPage(char *path, struct nugscn_s *scene, void *terrain) {
       EdFileSetReadWrongEndianess(0);
       EdFileClose();
       edanim_page_used[page] = 1;
-      g_unk009f78a0[page] = (i32)terrain;
+      g_unk009f68a0[page] = (i32)terrain;
       ((RiaScene **)edanim_page_scene)[page] = (RiaScene *)scene;
       edbits_anim_page = page;
       edanim_next_param = count;
@@ -1167,11 +1167,11 @@ i32 edanimLoadPage(char *path, struct nugscn_s *scene, void *terrain) {
   return -1;
 }
 
-i32 FUN_0057fa30(char *path, struct nugscn_s *scene) {
+i32 FUN_0057fa10(char *path, struct nugscn_s *scene) {
   return edanimLoadPage(path, scene, (void *)-1);
 }
 
-void FUN_0057fa50(i32 page) {
+void FUN_0057fa30(i32 page) {
   i32 count;
   i32 i;
   if (edanim_page_on[page] != 0) {
@@ -1186,7 +1186,7 @@ void FUN_0057fa50(i32 page) {
   }
   edanim_params_used = count;
   edanim_page_used[page] = 0;
-  g_unk009f78a0[page] = -1;
+  g_unk009f68a0[page] = -1;
   ((i32 *)edanim_page_scene)[page] = 0;
 }
 
@@ -1334,7 +1334,7 @@ void edanimUpdateObjects(f32 elapsed) {
                 &matrix, &numtx_identity);
           }
         } else if (AnimParams[index].effect_names[particle_index][0] != 0) {
-          i8 page = g_unk009f78a0[AnimParams[index].page];
+          i8 page = g_unk009f68a0[AnimParams[index].page];
           AnimParams[index].effect_ids[particle_index] =
               LookupDebrisEffectPageIgnore(
                   AnimParams[index].effect_names[particle_index], page, 0);
@@ -1349,9 +1349,9 @@ void edanimUpdateObjects(f32 elapsed) {
         if (AnimParams[index].sound_ids[sound_index] != -1) {
           play = -1;
           if (AnimParams[index].sound_flags[sound_index] == 1) {
-            if ((i32)(g_unk00a29588 + elapsed) /
+            if ((i32)(g_unk00a28588 + elapsed) /
                     (i32)AnimParams[index].sound_values[sound_index] >
-                g_unk00a29588 /
+                g_unk00a28588 /
                     (i32)AnimParams[index].sound_values[sound_index]) {
               play = AnimParams[index].sound_ids[sound_index];
             }
@@ -1394,7 +1394,7 @@ void edanimUpdateObjects(f32 elapsed) {
       }
     }
   }
-  g_unk00a29588 += (i32)elapsed;
+  g_unk00a28588 += (i32)elapsed;
 }
 
 // from saga-pc gameapi/gameliball.cpp
@@ -1421,7 +1421,7 @@ i32 edanimParamCreate(i32 instance_id) {
   if (found != 0) {
     AnimParams[edanim_next_param].instance_id = instance_id;
     AnimParams[edanim_next_param].effect_count = 0;
-    NuGScnGetSpecial(&special, (struct nugscn_s *)unk_00a28d00, instance_id);
+    NuGScnGetSpecial(&special, (struct nugscn_s *)unk_00a27d00, instance_id);
     AnimParams[edanim_next_param].platform_id =
         FindPlatInst(NuSpecialGetInstanceix(&special));
     AnimParams[edanim_next_param].bounce_impulse = 0.0f;
@@ -1438,7 +1438,7 @@ i32 edanimParamCreate(i32 instance_id) {
     edanim_page_on[edbits_anim_page] = 1;
     if (!((RiaScene **)edanim_page_scene)[edbits_anim_page]) {
       ((RiaScene **)edanim_page_scene)[edbits_anim_page] =
-          (RiaScene *)unk_00a28d00;
+          (RiaScene *)unk_00a27d00;
     }
     index = edanim_next_param++;
     ++edanim_params_used;
@@ -1996,8 +1996,8 @@ i32 edppLoadPage(char *path, i8 flag, struct nugscn_s *scene) {
       if (original_flag == 1 || original_flag == 2) {
         i32 index;
         i32 instances = EdFileReadInt();
-        if (instances + g_unk00a29550 > 512) {
-          instances = 512 - g_unk00a29550;
+        if (instances + g_unk00a28550 > 512) {
+          instances = 512 - g_unk00a28550;
         }
         edpp_num_orphans = 0;
         index = 0;
@@ -2102,7 +2102,7 @@ i32 edppLoadPage(char *path, i8 flag, struct nugscn_s *scene) {
             edpp_ptls[index].facing_rotation_x = 0;
             edpp_ptls[index].facing_rotation_y = 0;
           }
-          ++g_unk00a29550;
+          ++g_unk00a28550;
         }
       }
       EdFileSetReadWrongEndianess(0);
@@ -2126,7 +2126,7 @@ typedef struct DebKeyView {
   f32 refl_bounce;
   char pad2e8[0x330 - 0x2e8];
 } DebKeyView;
-void FUN_005813b0(void) {
+void FUN_00581390(void) {
   i32 i;
   for (i = 0; i < 512; i++) {
     if (edpp_ptls[i].instance_id == -1) {
@@ -2183,7 +2183,7 @@ void FUN_005813b0(void) {
     } else {
       edpp_ptls[i].instance_id = 99999;
     }
-    g_unk00a0fa1c[edpp_ptls[i].page] = 1;
+    g_unk00a0ea1c[edpp_ptls[i].page] = 1;
   }
 }
 
@@ -2232,13 +2232,13 @@ void DebFreeInstantly(i32 *);
 
 void DebFree(i32 *);
 
-typedef struct Unk581730Eff {
+typedef struct Unk581710Eff {
   char pad0[0x34];
   f32 f34;
   f32 f38;
-} Unk581730Eff;
+} Unk581710Eff;
 
-void FUN_00581730(i32 count) {
+void FUN_00581710(i32 count) {
   i32 first;
   i32 end;
   i32 i;
@@ -2246,40 +2246,40 @@ void FUN_00581730(i32 count) {
     first = 0;
     end = 0x200;
   } else {
-    first = g_unk00a29564;
-    end = g_unk00a29564 + count;
+    first = g_unk00a28564;
+    end = g_unk00a28564 + count;
     if (end >= 0x200) {
       end = 0x200;
-      g_unk00a29564 = 0;
+      g_unk00a28564 = 0;
     } else {
-      g_unk00a29564 = end;
+      g_unk00a28564 = end;
     }
   }
   for (i = first; i < end; i++) {
     if (edpp_ptls[i].instance_id != -1 &&
-        g_unk00a0fa1c[edpp_ptls[i].page] != 0 &&
+        g_unk00a0ea1c[edpp_ptls[i].page] != 0 &&
         edpp_ptls[i].effect_index != -1 &&
         ((i32 *)(DebEffectView **)debtab)[edpp_ptls[i].effect_index] != 0) {
-      Unk581730Eff *e = 0;
+      Unk581710Eff *e = 0;
       f32 dist = 0.0f;
       i32 start;
       i32 stop;
-      if (g_unk009e8954[edpp_ptls[i].page] != 0) {
+      if (g_unk009e7954[edpp_ptls[i].page] != 0) {
         dist = g_cameraEmitterPos != 0
                    ? NuVecDist(&edpp_ptls[i].position, g_cameraEmitterPos, 0)
                    : 0.0f;
-        e = ((Unk581730Eff **)(DebEffectView **)
+        e = ((Unk581710Eff **)(DebEffectView **)
                  debtab)[edpp_ptls[i].effect_index];
       }
       start = 0;
       stop = 0;
       if (edpp_ptls[i].instance_id == 99999) {
         start = 1;
-        if (g_unk009e8954[edpp_ptls[i].page] != 0 &&
+        if (g_unk009e7954[edpp_ptls[i].page] != 0 &&
             (dist < e->f34 || (e->f38 > 0.0f && e->f38 < dist))) {
           start = 0;
         }
-      } else if (g_unk009e8954[edpp_ptls[i].page] != 0 &&
+      } else if (g_unk009e7954[edpp_ptls[i].page] != 0 &&
                  (dist < e->f34 || (e->f38 > 0.0f && e->f38 < dist))) {
         stop = 1;
       }
@@ -2297,7 +2297,7 @@ void FUN_00581730(i32 count) {
   }
 }
 
-void FUN_005818d0(i32 page) {
+void FUN_005818b0(i32 page) {
   i32 i;
   for (i = 0; i < 512; i++) {
     if (edpp_ptls[i].instance_id != -1 && edpp_ptls[i].page == (i8)page) {
@@ -2305,16 +2305,16 @@ void FUN_005818d0(i32 page) {
           LookupDebrisEffectPageIgnore(edpp_ptls[i].name, page, 0);
     }
   }
-  g_unk00a0fa1c[(i8)page] = 1;
-  FUN_00581730(-1);
+  g_unk00a0ea1c[(i8)page] = 1;
+  FUN_00581710(-1);
 }
 
-extern i32 g_unk009e8954[];
+extern i32 g_unk009e7954[];
 
-void Unk_00581930(i32 page) {
-  g_unk009e8954[(i8)page] = 1;
-  g_unk009e89a8 = 1;
-  FUN_005818d0(page);
+void Unk_00581910(i32 page) {
+  g_unk009e7954[(i8)page] = 1;
+  g_unk009e79a8 = 1;
+  FUN_005818b0(page);
 }
 
 // from saga-pc gameapi/gameliball.cpp
@@ -2332,26 +2332,26 @@ void edppPtlDestroy(i32 index) {
     if (edpp_ptls[index].instance_id != EDPP_SHELVED) {
       DebFreeInstantly(&edpp_ptls[index].instance_id);
     }
-    --g_unk00a29550;
+    --g_unk00a28550;
     edpp_ptls[index].instance_id = -1;
   }
 }
 void DebFreeOrphansInstantly(struct debris_info_s *effect);
 
-typedef struct Unk5819e0Eff {
+typedef struct Unk5819c0Eff {
   char pad0[0x11];
   i8 page;
-} Unk5819e0Eff;
+} Unk5819c0Eff;
 
 void edppStopPage(i8 page) {
   i32 i;
   i32 e;
-  g_unk00a0fa1c[page] = 0;
-  g_unk009e8954[page] = 0;
-  g_unk009e89a8 = 0;
+  g_unk00a0ea1c[page] = 0;
+  g_unk009e7954[page] = 0;
+  g_unk009e79a8 = 0;
   for (i = 0; i < 8; i++) {
-    if (g_unk009e8954[i] != 0) {
-      g_unk009e89a8 = 1;
+    if (g_unk009e7954[i] != 0) {
+      g_unk009e79a8 = 1;
       break;
     }
   }
@@ -2361,20 +2361,20 @@ void edppStopPage(i8 page) {
         DebFreeInstantly(&edpp_ptls[i].instance_id);
         edpp_ptls[i].instance_id = 99999;
       } else if (edpp_ptls[i].effect_index > 0 &&
-                 ((Unk5819e0Eff **)(DebEffectView **)
+                 ((Unk5819c0Eff **)(DebEffectView **)
                       debtab)[edpp_ptls[i].effect_index] != 0 &&
-                 ((Unk5819e0Eff **)(DebEffectView **)
+                 ((Unk5819c0Eff **)(DebEffectView **)
                       debtab)[edpp_ptls[i].effect_index]
                          ->page == page) {
         DebFreeInstantly(&edpp_ptls[i].instance_id);
-        g_unk00a29550--;
+        g_unk00a28550--;
         edpp_ptls[i].instance_id = -1;
       }
     }
   }
   for (e = 1; e < debinf_count; e++) {
-    if (((Unk5819e0Eff **)(DebEffectView **)debtab)[e] != 0 &&
-        ((Unk5819e0Eff **)(DebEffectView **)debtab)[e]->page == page) {
+    if (((Unk5819c0Eff **)(DebEffectView **)debtab)[e] != 0 &&
+        ((Unk5819c0Eff **)(DebEffectView **)debtab)[e]->page == page) {
       i32 k;
       for (k = 0; k < maxdebkeys; k++) {
         if (debkeydata[k].effect_index == e) {
@@ -2411,14 +2411,14 @@ void edppClearPage(i8 page) {
   i32 i;
   i32 k;
   i32 key;
-  g_unk00a0fa1c[page] = 0;
+  g_unk00a0ea1c[page] = 0;
   edpp_page_used[page] = 0;
   for (i = 0; i < 512; i++) {
     if (edpp_ptls[i].page == page && edpp_ptls[i].instance_id != -1) {
       if (edpp_ptls[i].instance_id != 99999) {
         DebFreeInstantly(&edpp_ptls[i].instance_id);
       }
-      g_unk00a29550--;
+      g_unk00a28550--;
       edpp_ptls[i].instance_id = -1;
     }
   }
@@ -2452,11 +2452,11 @@ void edppClearPage(i8 page) {
   }
 }
 
-void FUN_00581ca0(i32 a) {
+void FUN_00581c80(i32 a) {
   i32 page;
   i32 i;
-  if (edpp_ptls[g_unk009eae90].effect_index == a) {
-    g_unk009eae90 = -1;
+  if (edpp_ptls[g_unk009e9e90].effect_index == a) {
+    g_unk009e9e90 = -1;
   }
   DebFreeOrphansInstantly(
       (struct debris_info_s *)((DebEffectView **)debtab)[a]);
@@ -2469,7 +2469,7 @@ void FUN_00581ca0(i32 a) {
           if (edpp_ptls[i].instance_id != EDPP_SHELVED) {
             DebFreeInstantly(&edpp_ptls[i].instance_id);
           }
-          g_unk00a29550--;
+          g_unk00a28550--;
           edpp_ptls[i].instance_id = -1;
         }
       } else {
@@ -3113,7 +3113,7 @@ typedef struct Fse2Key {
   f32 emission_epoch;
   char pad328[0x330 - 0x328];
 } Fse2Key;
-extern char *g_unk_00a28cc0;
+extern char *g_unk_00a27cc0;
 
 #define KEY(h) (((Fse2Key *)debkeydata)[h])
 #define EFF(e) (((Fse2Eff **)(DebEffectView **)debtab)[e])
@@ -3223,10 +3223,10 @@ void AddFiniteShotDebrisEffectUserData(i32 *handle, i32 effect, NUVEC *position,
 
 void DebrisProcessControlChunks(i32 a);
 void DebrisProcessTriggers(void);
-void FUN_0057e960(void);
-void FUN_005835b0(void);
+void FUN_0057e940(void);
+void FUN_00583590(void);
 
-typedef struct Unk5835b0Eff {
+typedef struct Unk583590Eff {
   char pad0[0x2a8];
   i32 slot;
   f32 age;
@@ -3234,16 +3234,16 @@ typedef struct Unk5835b0Eff {
   u8 kind;
   char pad2f2[0x424 - 0x2f2];
   i32 f424;
-} Unk5835b0Eff;
-#define DT ((Unk5835b0Eff **)(DebEffectView **)debtab)
+} Unk583590Eff;
+#define DT ((Unk583590Eff **)(DebEffectView **)debtab)
 
-void FUN_00581ca0(i32 a);
+void FUN_00581c80(i32 a);
 
-void FUN_005835b0(void) {
-  g_unk00a2958c++;
-  if (g_unk00a2958c > 5) {
-    i32 i = g_unk0095e060;
-    if ((DT[i] != 0 ? (g_unk00a2958c = 0, 1) : (g_unk00a2958c = 0, 0)) &&
+void FUN_00583590(void) {
+  g_unk00a2858c++;
+  if (g_unk00a2858c > 5) {
+    i32 i = g_unk0095d060;
+    if ((DT[i] != 0 ? (g_unk00a2858c = 0, 1) : (g_unk00a2858c = 0, 0)) &&
         DT[i]->slot != 0) {
       f32 lim = DT[i]->kind == 4 ? panelglobaltime : globaltime;
       if (lim > DT[i]->age + 5.0) {
@@ -3251,35 +3251,35 @@ void FUN_005835b0(void) {
         ((i32 *)DmaDebTypes)[freeDmaDebType] = DT[i]->slot;
         DT[i]->slot = 0;
         if (DT[i]->f424 != 0) {
-          FUN_00581ca0(i);
-          i = g_unk0095e060;
+          FUN_00581c80(i);
+          i = g_unk0095d060;
         }
       }
     }
     i++;
-    g_unk0095e060 = i;
+    g_unk0095d060 = i;
     if (i >= debinf_count) {
-      g_unk0095e060 = 1;
+      g_unk0095d060 = 1;
     }
   }
 }
 
-void FUN_005836a0(i32 a) {
-  if (update_debris_enabled && g_unk0095debc && !debris_suspended) {
+void FUN_00583680(i32 a) {
+  if (update_debris_enabled && g_unk0095cebc && !debris_suspended) {
     panelglobaltime += g_debrisSetterF32;
     debris_render_panel_time += g_debrisSetterF32;
     DebrisProcessControlChunks(1);
     if (!a) {
-      if (g_unk009e89a8) {
-        FUN_00581730(0x10);
+      if (g_unk009e79a8) {
+        FUN_00581710(0x10);
       }
       globaltime += g_debrisSetterF32;
       globalframes++;
       debris_render_global_time += g_debrisSetterF32;
-      FUN_005835b0();
+      FUN_00583590();
       DebrisProcessTriggers();
       DebrisProcessAllocation();
-      FUN_0057e960();
+      FUN_0057e940();
       a = 0;
       DebrisProcessControlChunks(a);
     }
@@ -3297,4 +3297,4 @@ void NewTerrain(NUVEC *position, NUVEC *movement, u8 *hit_flags,
   }
 }
 
-void Unk_005837b0(void) {}
+void Unk_00583790(void) {}

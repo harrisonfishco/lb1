@@ -1,5 +1,5 @@
 // gameapi/edata_unk.h: one episode's record, as Episodes_ConfigureList
-// (unk_00648950.cpp) reads it.
+// (unk_00648920.cpp) reads it.
 
 #pragma once
 

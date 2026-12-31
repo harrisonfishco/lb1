@@ -1,11 +1,11 @@
 // nu2api/numath/nuvec_unk.cpp: x87 vector helpers between the listman_gen.cpp
-// (0x0067dd00) and nugraph_gen.cpp (0x0068e660) anchors. Real file name
+// (0x0067dcd0) and nugraph_gen.cpp (0x0068e630) anchors. Real file name
 // unknown.
 
 #include <math.h>
 
 #include "../nu2api_types.h"
-// The header's NuFsign has another name here, for the global one (0x688fe0).
+// The header's NuFsign has another name here, for the global one (0x688fb0).
 #define NuFsign NuFsignInline
 #define NUMATH_INLINES
 #include "nuinline_scalar_unk.h"
@@ -20,7 +20,7 @@ static i16 NuACos(f32 cos);
 static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 
-f32 FUN_00684240(f32 x) {
+f32 FUN_00684210(f32 x) {
   f32 s = x + 1.5707963705062866;
   x = NuFabs(s);
   f32 u = x - 3.1415927410125732;
@@ -43,14 +43,14 @@ f32 FUN_00684240(f32 x) {
   return y + term3 + term5 + term7 + term9;
 }
 
-f32 FUN_00684310(f32 x) {
+f32 FUN_006842e0(f32 x) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
     NuACos(0);
     NuFsel(0, 0, 0);
   }
   f32 s = (f32)(x + (f64)1.5707964f);
-  return FUN_00684240(s);
+  return FUN_00684210(s);
 }
 
 #include "nufloat.h"
@@ -72,13 +72,13 @@ static int qseed = 0x1365;
 extern "C" __declspec(align(16)) struct numtx_s vumtx_identity = {
     1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
-u32 g_unk009696a0[4] = {0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000};
+u32 g_unk009686a0[4] = {0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000};
 __declspec(align(16)) numtx_s numtx_identity = {
     1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 NURAND global_rand = {1};
 unsigned int fseed = 0;
-__declspec(align(16)) NUVEC4 g_unk00ad3b80 = {0};
+__declspec(align(16)) NUVEC4 g_unk00ad2b80 = {0};
 __declspec(align(16)) numtx_s numtx_zero = {0};
 
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -100,7 +100,7 @@ static f32 NuVec4SseDot(NuVec4Sse *o, NuVec4Sse *self) {
   return s.m128_f32[0];
 }
 
-static NUQUAT Unk_006843c0(const __m128 *left, const __m128 *right,
+static NUQUAT Unk_00684390(const __m128 *left, const __m128 *right,
                            f32 left_scale, f32 right_scale) {
   __declspec(align(16)) NUQUAT result;
   _mm_store_ps(&result.x,
@@ -132,7 +132,7 @@ void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m) {
   out->z = z;
 }
 
-void FUN_006844f0(nuvec_s *out, nuvec_s *v, numtx_s *m) {
+void FUN_006844c0(nuvec_s *out, nuvec_s *v, numtx_s *m) {
   f32 y = v->x * m->m01 + v->y * m->m11 - v->z * m->m21 + m->m31;
   f32 z = (v->z * m->m22) + (-(v->x * m->m02) - v->y * m->m12) - m->m32;
   out->x = v->x * m->m00 + v->y * m->m10 - v->z * m->m20 + m->m30;
@@ -305,7 +305,7 @@ void NuVecSinCosScale(f32 *out, f32 scale, i32 angle) {
   out[2] = NuCosApprox(angle) * scale;
 }
 
-void FUN_00684b80(f32 *out, f32 scale, i32 angle) {
+void FUN_00684b50(f32 *out, f32 scale, i32 angle) {
   out[0] = NuCosApprox(angle) * scale;
   out[1] = 0.0f;
   out[2] = NuSinApprox(angle) * -scale;
@@ -673,7 +673,7 @@ void NuMtxSetRotationZ(numtx_s *m, i32 a) {
   m->m33 = 1.0;
 }
 
-void FUN_006858d0(numtx_s *m, i32 angle, nuvec_s *axis) {
+void FUN_006858a0(numtx_s *m, i32 angle, nuvec_s *axis) {
   i32 half = angle >> 1;
   f32 s = NuSinApprox(half);
   f32 w = NuCosApprox(half);
@@ -1226,7 +1226,7 @@ extern "C" void NuMtxInvRSS(numtx_s *inverse, numtx_s *matrix) {
   *inverse = result;
 }
 
-void FUN_00686ee0(numtx_s *inverse, numtx_s *matrix) {
+void FUN_00686eb0(numtx_s *inverse, numtx_s *matrix) {
   numtx_s result;
   f32 determinant;
   f32 inverse_determinant;
@@ -1900,7 +1900,7 @@ void NuMtxLookAtInverseD3D(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up) {
   mtx->m33 = 1.0f;
 }
 
-void FUN_006889b0(NUMTX *mtx, f32 fovy, f32 aspect, f32 zNear, f32 zFar) {
+void FUN_00688980(NUMTX *mtx, f32 fovy, f32 aspect, f32 zNear, f32 zFar) {
   fovy = fovy * 0.5;
   f32 s = NuSinApprox((i32)(fovy * (f64)182.04445f));
   f32 t = s / NuSinApprox(0x4000 - (i32)(fovy * (f64)-182.04445f));
@@ -1922,7 +1922,7 @@ void FUN_006889b0(NUMTX *mtx, f32 fovy, f32 aspect, f32 zNear, f32 zFar) {
   mtx->m33 = 0.0f;
 }
 
-void FUN_00688a70(NUMTX *mtx, f32 w, f32 h, f32 n, f32 f) {
+void FUN_00688a40(NUMTX *mtx, f32 w, f32 h, f32 n, f32 f) {
   mtx->m00 = n * 2.0f / w;
   mtx->m01 = 0.0f;
   mtx->m02 = 0.0f;
@@ -1941,7 +1941,7 @@ void FUN_00688a70(NUMTX *mtx, f32 w, f32 h, f32 n, f32 f) {
   mtx->m33 = 0.0f;
 }
 
-void FUN_00688ae0(NUMTX *mtx, f32 fovy, f32 aspect, f32 zNear, f32 zFar) {
+void FUN_00688ab0(NUMTX *mtx, f32 fovy, f32 aspect, f32 zNear, f32 zFar) {
   fovy = fovy * 0.5;
   f32 s = NuSinApprox((i32)(fovy * (f64)182.04445f));
   f32 t = s / NuSinApprox(0x4000 - (i32)(fovy * (f64)-182.04445f));
@@ -2127,14 +2127,14 @@ extern "C" f32 NuFsign(f32 value) {
 // from saga-pc nu2api/numath_includes.cpp
 extern "C" i32 NuEquiv(f32 a, f32 b) { return NuFabs(a - b) < fetol; }
 
-void Unk_00689050(f32 value) { fetol = value; }
+void Unk_00689020(f32 value) { fetol = value; }
 
 f32 NuFloorF(f32 x) {
   f32 t = (f32)(int)x;
   return (f32)(t > x ? t - 1.0 : t);
 }
 
-f32 FUN_006890a0(f32 value) {
+f32 FUN_00689070(f32 value) {
   f32 lower = NuFloorF(value);
   return lower == value ? lower : lower + 1.0f;
 }
@@ -2145,7 +2145,7 @@ typedef struct NuMtxIndexedView { // size 0x40
   f32 elements[4][4];             // 0x00
 } NuMtxIndexedView;
 
-i32 FUN_00689130(f32 f) {
+i32 FUN_00689100(f32 f) {
   union {
     f32 v;
     i32 i;
@@ -2203,16 +2203,16 @@ void NuEulerToQuatUnk(NUQUAT *q, i32 ax, i32 ay, i32 az) {
   q->z = cx * d - sx * c;
 }
 
-void FUN_006892f0(NUQUAT *q, f32 ax, f32 ay, f32 az) {
+void FUN_006892c0(NUQUAT *q, f32 ax, f32 ay, f32 az) {
   ax *= 0.5;
   ay *= 0.5;
   az *= 0.5;
-  f32 cx = FUN_00684240((f32)(ax + 1.5707963705062866));
-  f32 sx = FUN_00684240(ax);
-  f32 sy = FUN_00684240(ay);
-  f32 cy = FUN_00684240((f32)(ay + 1.5707963705062866));
-  f32 cz = FUN_00684240((f32)(az + 1.5707963705062866));
-  f32 sz = FUN_00684240(az);
+  f32 cx = FUN_00684210((f32)(ax + 1.5707963705062866));
+  f32 sx = FUN_00684210(ax);
+  f32 sy = FUN_00684210(ay);
+  f32 cy = FUN_00684210((f32)(ay + 1.5707963705062866));
+  f32 cz = FUN_00684210((f32)(az + 1.5707963705062866));
+  f32 sz = FUN_00684210(az);
   f32 a = cy * cz;
   f32 b = sy * sz;
   q->w = cx * a + sx * b;
@@ -2686,7 +2686,7 @@ void VuQuatSlerpFast(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
     from_factor = sin_u * inverse_sine;
     to_factor = sin_v * inverse_sine;
     __declspec(align(16)) NUQUAT result =
-        Unk_006843c0((const __m128 *)from, &end, from_factor, to_factor);
+        Unk_00684390((const __m128 *)from, &end, from_factor, to_factor);
     _mm_store_ps(&out->x, _mm_load_ps(&result.x));
   }
 }
@@ -3038,7 +3038,7 @@ unsigned int NuRandInt(void) {
   return fseed;
 }
 
-// The game's own qrand (0x005ae160) is C++ (Mac _Z5qrandv). The Mac has only
+// The game's own qrand (0x005ae140) is C++ (Mac _Z5qrandv). The Mac has only
 // that one; C linkage here is a guess, after the other NuRand* functions.
 extern "C" int qrand(void) {
   qseed = qseed * 0x24cd + 1 & 0xffff;

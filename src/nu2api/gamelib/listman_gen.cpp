@@ -4,7 +4,7 @@
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// nu2api/gamelib/listman_gen.cpp: __FILE__ anchor at 0x0067dd00 (NuLstCreate).
+// nu2api/gamelib/listman_gen.cpp: __FILE__ anchor at 0x0067dcd0 (NuLstCreate).
 
 // List node header is 16 bytes; user data follows it.
 struct nulst_s;
@@ -357,6 +357,6 @@ nulstnode_s *NuLstGetFree(nulst_s *list) { return list->free + 1; }
 
 nulstnode_s *NuLstAlloc(nulst_s *list) { return NuLstAllocHead(list); }
 
-void Unk_0067e250(void) {}
+void Unk_0067e220(void) {}
 
-void Unk_0067e260(void) {}
+void Unk_0067e230(void) {}

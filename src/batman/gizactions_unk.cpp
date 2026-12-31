@@ -33,7 +33,7 @@
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
-extern TIMER_s g_unk00a96060;
+extern TIMER_s g_unk00a95060;
 
 struct GIZFORCE_s;
 
@@ -519,7 +519,7 @@ static void ForceResetSingle(WORLDINFO_s *world, GIZFORCE_s *force) {
 
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 f32 SeekValF(f32 current, f32 target, f32 rate);
-extern f32 g_unk0093e24c;
+extern f32 g_unk0093d24c;
 
 static f32 ForceUpdateSpeed(GIZFORCE_s *force, GameObject_s *object) {
   f32 target = 1.0f;
@@ -529,7 +529,7 @@ static f32 ForceUpdateSpeed(GIZFORCE_s *force, GameObject_s *object) {
         (Cheats_CheckFlags(0x400000) != 0 || object->powerup_time > 0.0f))
       target = 3.0f;
   }
-  return SeekValF(force->animation_speed, target, g_unk0093e24c);
+  return SeekValF(force->animation_speed, target, g_unk0093d24c);
 }
 
 static void GizForce_PlayForwardsFn(GIZFORCE_s *force) {
@@ -1404,7 +1404,7 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
                 i32 player_id, f32 speed, f32 lifetime, GameObject_s *owner,
                 i32 random_types, i32 panel);
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
-void FUN_006928c0(nuvec_s *out, nuvec_s *v, numtx_s *m);
+void FUN_00692890(nuvec_s *out, nuvec_s *v, numtx_s *m);
 void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *position, i32 count,
                                        f32 time, i16 z_rotation, i16 y_rotation,
                                        numtx_s *particle_orientation);
@@ -1694,7 +1694,7 @@ static void GizForces_Update(void *world_pointer, void *system_pointer,
           NuSpecialGetRadius(&object->special, &centre, &radius);
           radius = (f64)force->f70 * (f64)1.2f * radius;
           numtx_s *mtx = NuSpecialGetDrawMtx(&object->special);
-          FUN_006928c0(&centre, &centre, mtx);
+          FUN_00692890(&centre, &centre, mtx);
           particle_offset.x = 0.0f;
           if (radius == 0.0f) {
             particle_offset.y = 0.0f;
@@ -1781,8 +1781,8 @@ struct Unk489c60Pool {
   GAMEANIMOBJ_s *objects; // 0x08
 };
 
-extern Unk489c60Target g_unk009c71c0[461];
-extern CHEAT_s g_unk00936f10[71];
+extern Unk489c60Target g_unk009c61c0[461];
+extern CHEAT_s g_unk00935f10[71];
 
 i32 SuperWeirdo(GameObject_s *object);
 i32 Cheat_IsOn(CHEAT_s *cheat);
@@ -1815,7 +1815,7 @@ i32 FUN_00489c60(GIZFORCESYS_s *system, GameObject_s *game_object) {
   }
   super_force =
       SuperWeirdo(game_object) ||
-      ((object->b1fc & 0x80) && Cheat_IsOn(&g_unk00936f10[CHEAT_DARKSIDE]));
+      ((object->b1fc & 0x80) && Cheat_IsOn(&g_unk00935f10[CHEAT_DARKSIDE]));
   object->gizforce_target = NULL;
   object->gizforce_target_object = (void *)NULL;
   facing.x = NuSinApprox(object->movement_facing_angle);
@@ -1871,10 +1871,10 @@ i32 FUN_00489c60(GIZFORCESYS_s *system, GameObject_s *game_object) {
         if (delta.x * facing.x + delta.z * facing.z < 0.0) {
           continue;
         }
-        g_unk009c71c0[count].distance = distance;
-        g_unk009c71c0[count].force = force;
-        g_unk009c71c0[count].animation = animation;
-        g_unk009c71c0[count].index =
+        g_unk009c61c0[count].distance = distance;
+        g_unk009c61c0[count].force = force;
+        g_unk009c61c0[count].animation = animation;
+        g_unk009c61c0[count].index =
             animation - ((Unk489c60Pool *)system->pool)->objects;
         ++count;
       }
@@ -1882,20 +1882,20 @@ i32 FUN_00489c60(GIZFORCESYS_s *system, GameObject_s *game_object) {
       if (delta.x * facing.x + delta.z * facing.z < 0.0) {
         continue;
       }
-      g_unk009c71c0[count].distance = distance;
-      g_unk009c71c0[count].force = force;
-      g_unk009c71c0[count].animation = NULL;
+      g_unk009c61c0[count].distance = distance;
+      g_unk009c61c0[count].force = force;
+      g_unk009c61c0[count].animation = NULL;
       if (force->anim_set->objects != NULL) {
-        g_unk009c71c0[count].index =
+        g_unk009c61c0[count].index =
             force->anim_set->objects - ((Unk489c60Pool *)system->pool)->objects;
       } else {
-        g_unk009c71c0[count].index = -1;
+        g_unk009c61c0[count].index = -1;
       }
       ++count;
     }
   }
   if (object->los_info != NULL) {
-    record = g_unk009c71c0;
+    record = g_unk009c61c0;
     for (i = 0; i < count; ++i, ++record) {
       f32 time =
           (f32)((Unk489c60Los *)object->los_info)->queried_at[record->index];
@@ -1906,7 +1906,7 @@ i32 FUN_00489c60(GIZFORCESYS_s *system, GameObject_s *game_object) {
     }
     if (oldest != NULL) {
       ((Unk489c60Los *)object->los_info)->queried_at[oldest->index] =
-          g_unk00a96060.update_count;
+          g_unk00a95060.update_count;
       if (oldest->force->flags74 & 0x800) {
         ((Unk489c60Los *)object->los_info)->clear_bits[oldest->index >> 5] &=
             ~(1u << (oldest->index & 31));
@@ -1956,7 +1956,7 @@ i32 FUN_00489c60(GIZFORCESYS_s *system, GameObject_s *game_object) {
       }
     }
   }
-  record = g_unk009c71c0;
+  record = g_unk009c61c0;
   for (i = 0; i < count; ++i, ++record) {
     if (object->los_info != NULL && record->index != -1 &&
         !(((Unk489c60Los *)object->los_info)->clear_bits[record->index >> 5] &
@@ -2023,11 +2023,11 @@ void GizAction_ChangeTechnoTgt(void *flow, void *box, char **params, i32 count);
 extern i32 force_gizmotype_id;
 extern i32 GizForceSFX_load_version;
 extern NUFPCOMJMP GizForceSFX_ConfigKeywords[5];
-extern f32 g_unk0093e24c;
+extern f32 g_unk0093d24c;
 extern GIZFORCE_s *GizForceSFX_force;
 extern WORLDINFO_s *GizForceSFX_worldinfo;
-extern Unk489c60Target g_unk009c71c0[461];
-extern f32 g_unk009c8f24[2];
+extern Unk489c60Target g_unk009c61c0[461];
+extern f32 g_unk009c7f24[2];
 
 i32 force_gizmotype_id = -1;
 i32 GizForceSFX_load_version = 99999;
@@ -2036,8 +2036,8 @@ NUFPCOMJMP GizForceSFX_ConfigKeywords[5] = {
     {"processsfx", GizForceSFX_processsfx},
     {"completesfx", GizForceSFX_completesfx},
     {"returnsfx", GizForceSFX_returnsfx}};
-f32 g_unk0093e24c = 5.0f;
+f32 g_unk0093d24c = 5.0f;
 GIZFORCE_s *GizForceSFX_force = 0;
 WORLDINFO_s *GizForceSFX_worldinfo = 0;
-Unk489c60Target g_unk009c71c0[461] = {0};
-f32 g_unk009c8f24[2] = {0};
+Unk489c60Target g_unk009c61c0[461] = {0};
+f32 g_unk009c7f24[2] = {0};

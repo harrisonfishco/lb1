@@ -2,7 +2,7 @@
 
 #include "cheat_types.h"
 
-// The index of each cheat in the table at 0x936f10, named after its text.
+// The index of each cheat in the table at 0x935f10, named after its text.
 enum CheatIndex {
   CHEAT_EXTRATOGGLE,
   CHEAT_POO,

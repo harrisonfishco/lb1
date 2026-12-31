@@ -1,5 +1,5 @@
 // nu2api/nu3d/nuspecial_unk.cpp: NuSpecial* handle API, between the
-// nuanim_gen.cpp (0x0070b350) and nutexanm_gen.cpp (0x00711580) anchors.
+// nuanim_gen.cpp (0x0070b320) and nutexanm_gen.cpp (0x00711550) anchors.
 
 #include "../nu2api_types.h"
 #include "../nucore/nufile.h"
@@ -48,7 +48,7 @@ struct NuDisplayListData {
       unsigned char instance_visibility_enabled; // 0x76, bit 0
     };
   };
-  struct Unk73b110Item *gscene; // 0x78
+  struct Unk73b0e0Item *gscene; // 0x78
   unsigned char pad7c[0x80 - 0x7c];
   struct nuglobalrndrstate_s *local_state; // 0x80
 };
@@ -64,11 +64,11 @@ unsigned int nuspecial_draw_state = 0;
 int nuspecial_vertex_noffsets = 0;
 unsigned int nuspecial_vertex_offsets = 0;
 void *nuspecial_vertex_states = 0;
-i32 g_unk029f3f20 = 0;
+i32 g_unk029f2f20 = 0;
 f32 nuqfnt_space_width = 0.0f;
 vufnt_s *system_qfont = 0;
 u32 NuQFntMode = 0;
-i32 g_unk029f3f40 = 0;
+i32 g_unk029f2f40 = 0;
 PC_TEXTURE_ANIM_LIST *ntal_first = 0;
 extern NuTexAnmNode *g_nta_free;
 
@@ -79,9 +79,9 @@ extern int special_debug;
 #include "../numath/nuplane.h"
 #include "../numath/nuvec4.h"
 
-// Merged from nuanim_gen.cpp as a static so the 0x70ee40 caller below makes a
+// Merged from nuanim_gen.cpp as a static so the 0x70ee10 caller below makes a
 // direct same-TU call (the original is static; the extern decl was removed).
-// The guard's empty debug hook is the static NuDebugUnk006fced0 above: VC8
+// The guard's empty debug hook is the static NuDebugUnk006fcea0 above: VC8
 // keeps the call and knows it clobbers nothing, so it holds the zero in eax
 // across it -- matching the original's register allocation byte for byte.
 static i32 NuSpecialFindDisplay(nugscn_s *scene, nuhspecial_s *handle,
@@ -101,7 +101,7 @@ static i32 NuSpecialFindDisplay(nugscn_s *scene, nuhspecial_s *handle,
     }
   }
   if (report_missing != 0 && special_debug != 0) {
-    NuDebugUnk006fced0(name);
+    NuDebugUnk006fcea0(name);
   }
   handle->scene = NULL;
   handle->special = NULL;
@@ -165,7 +165,7 @@ static int NuSpecialFindMultiWC(nuhspecial_s *dest, nugscn_s *scene,
     }
   }
   if (flags != 0 && special_debug != 0)
-    NuDebugUnk006fced0(pattern);
+    NuDebugUnk006fcea0(pattern);
   return count;
 }
 int NuSpecialFindWildcards(nugscn_s *scene, nuhspecial_s *dest,
@@ -205,10 +205,10 @@ int NuSpecialFindWildcards(nugscn_s *scene, nuhspecial_s *dest,
       }
     }
     if (flags != 0 && special_debug != 0)
-      NuDebugUnk006fced0(pattern);
+      NuDebugUnk006fcea0(pattern);
     return count;
   }
-  NuDebugUnk006fced0();
+  NuDebugUnk006fcea0();
   return 0;
 }
 
@@ -229,7 +229,7 @@ static int NuSpecialFindMulti(nuhspecial_s *dest, nugscn_s *scene,
     }
   }
   if (flags != 0 && special_debug != 0)
-    NuDebugUnk006fced0(pattern);
+    NuDebugUnk006fcea0(pattern);
   return count;
 }
 
@@ -257,10 +257,10 @@ int NuSpecialFindSubstr(nugscn_s *scene, nuhspecial_s *dest, char *pattern,
       }
     }
     if (flags != 0 && special_debug != 0)
-      NuDebugUnk006fced0(pattern);
+      NuDebugUnk006fcea0(pattern);
     return count;
   }
-  NuDebugUnk006fced0();
+  NuDebugUnk006fcea0();
   return 0;
 }
 
@@ -354,8 +354,8 @@ int NuSpecialExistsFn(nuhspecial_s *sp) {
   return 0;
 }
 
-struct Unk73a000Material;
-extern Unk73a000Material **nurndr_forced_mtl_table;
+struct Unk73a080Material;
+extern Unk73a080Material **nurndr_forced_mtl_table;
 
 extern int nurndr_nforced_mtls;
 
@@ -418,7 +418,7 @@ void NuSpecialConstTint(int enabled, nuvec_s *tint) {
 void RndrStateSetReflection(i32 reflection);
 
 extern "C" void NuSpecialReflection(i32 reflection) {
-  g_unk029f3f20 = reflection;
+  g_unk029f2f20 = reflection;
   RndrStateSetReflection(reflection);
 }
 
@@ -562,7 +562,7 @@ int NuSpecialGetFirst(nugscn_s *scene, nuhspecial_s *special, int flags) {
   special->special = 0;
   special->display_special = 0;
   if (flags != 0)
-    NuDebugUnk006fced0();
+    NuDebugUnk006fcea0();
   return 0;
 }
 
@@ -776,39 +776,39 @@ typedef struct nuprim_vertex_group_source_s { // size 0x8
   i8 *values;                                 // 0x4
 } NUPRIM_VERTEX_GROUP_SOURCE;
 
-struct Unk0072d730Clip {
+struct Unk0072d6e0Clip {
   i32 material_count;
   i32 *material_ids;
 };
-struct Unk0072d730Display {
+struct Unk0072d6e0Display {
   char pad0[0xb0];
-  Unk0072d730Clip *clip_objects;
+  Unk0072d6e0Clip *clip_objects;
 };
-struct Unk0072d730List {
+struct Unk0072d6e0List {
   char pad0[0x50];
-  Mtl727b60 **display_materials;
+  Mtl727b10 **display_materials;
 };
-struct Unk0072d730Scene {
+struct Unk0072d6e0Scene {
   char pad0[0x110];
-  Unk0072d730List *display_list;
+  Unk0072d6e0List *display_list;
 };
-struct Unk0072d730Handle {
-  Unk0072d730Scene *scene;
+struct Unk0072d6e0Handle {
+  Unk0072d6e0Scene *scene;
   void *special;
-  Unk0072d730Display *display_special;
+  Unk0072d6e0Display *display_special;
 };
 
 // from saga-pc nu2api/nu3d_includes.cpp
-i32 NuSpecialSetAlphaBlend(Unk0072d730Handle *special) {
+i32 NuSpecialSetAlphaBlend(Unk0072d6e0Handle *special) {
   i32 found = 0;
   if (special->scene == NULL) {
     return 0;
   }
-  Unk0072d730List *list = special->scene->display_list;
-  Unk0072d730Display *display = special->display_special;
-  Unk0072d730Clip *clip = display->clip_objects;
+  Unk0072d6e0List *list = special->scene->display_list;
+  Unk0072d6e0Display *display = special->display_special;
+  Unk0072d6e0Clip *clip = display->clip_objects;
   for (i32 i = 0; i < clip->material_count; ++i) {
-    Mtl727b60 *material = list->display_materials[clip->material_ids[i]];
+    Mtl727b10 *material = list->display_materials[clip->material_ids[i]];
     if (material == NULL) {
       break;
     }
@@ -1031,7 +1031,7 @@ extern unsigned char g_dynamicLightUsed[20];
 
 extern NuDynamicLight g_dynamicLights[20];
 
-void Unk_0070fe80(void) {
+void Unk_0070fe50(void) {
   for (int i = 0; i != 20; i++) {
     nulight_s *light =
         g_dynamicLightUsed[i] ? (nulight_s *)&g_dynamicLights[i] : 0;
@@ -1081,7 +1081,7 @@ void NuSplineList(nugscn_s *scene) {
   if (scene != 0) {
     nugspline_s *spline = scene->splines;
     for (int i = 0; i < scene->spline_count; i++, spline++)
-      NuDebugUnk006fced0(i, spline->name);
+      NuDebugUnk006fcea0(i, spline->name);
   }
 }
 
@@ -1162,24 +1162,24 @@ void NuSplineGetRandomPoint(nugspline_s *spline, nuvec_s *point) {
   NuVecLerp(point, start, end, (f32)((rand() & 0x7fff) * (1.0 / 32768.0)));
 }
 
-void Unk_007101c0(i32 value) { NuQFntMode = value; }
+void Unk_00710190(i32 value) { NuQFntMode = value; }
 
 // from saga-pc nu2api/nu3d_includes.cpp
 void NuQFntPushPrintMode(u32 mode) {
-  if (g_unk029f3f40 < 16) {
-    g_unk029edb20[g_unk029f3f40++] = NuQFntMode;
+  if (g_unk029f2f40 < 16) {
+    g_unk029ecb20[g_unk029f2f40++] = NuQFntMode;
   }
   NuQFntMode = mode;
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
 void NuQFntPopPrintMode(void) {
-  if (g_unk029f3f40 > 0) {
-    NuQFntMode = g_unk029edb20[--g_unk029f3f40];
+  if (g_unk029f2f40 > 0) {
+    NuQFntMode = g_unk029ecb20[--g_unk029f2f40];
   }
 }
 
-i32 Unk_00710230(void) { return NuQFntMode; }
+i32 Unk_00710200(void) { return NuQFntMode; }
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
 
@@ -1272,7 +1272,7 @@ void NuQFntPopCoordinateSystem(void) {
   }
 }
 
-i32 Unk_007103e0(void) { return nuqfnt_cs_mode; }
+i32 Unk_007103b0(void) { return nuqfnt_cs_mode; }
 
 // from saga-pc nu2api/nu3d_includes.cpp
 u16 UnicodeToIndexFast(VUCHARIDX *map, i32 count, u16 unicode) {
@@ -1352,7 +1352,7 @@ struct QFntW {
   f32 *y_scale;
   char pad1[0x3c - 0x34];
   void *hdr;
-  Mtl727b60 *material;
+  Mtl727b10 *material;
   u32 *color_abgr;
   NUQFNT_RENDER_DATA *platform_data;
 };
@@ -1363,7 +1363,7 @@ QFntLoadResult *NuQFntReadPS(void *font, i32 texture_id, i32 flags, i32 plane,
   QFntW *reader = (QFntW *)font;
   NUQFNT_RENDER_DATA *platform;
   QBuffer *buffer = (QBuffer *)buffer_in;
-  reader->material = (Mtl727b60 *)FUN_00727b60(0, 1, numtl_renderplane);
+  reader->material = (Mtl727b10 *)FUN_00727b10(0, 1, numtl_renderplane);
   reader->material->diffuse_r = 1.0f;
   reader->material->diffuse_g = 1.0f;
   reader->material->diffuse_b = 1.0f;
@@ -1396,7 +1396,7 @@ QFntLoadResult *NuQFntReadPS(void *font, i32 texture_id, i32 flags, i32 plane,
   return 0;
 }
 
-__declspec(noinline) QFntLoadResult *FUN_0072db00(const char **path, i32 a,
+__declspec(noinline) QFntLoadResult *FUN_0072dab0(const char **path, i32 a,
                                                   i32 b) {
   if (*path == NULL) {
     return NULL;
@@ -1414,10 +1414,10 @@ __declspec(noinline) QFntLoadResult *FUN_0072db00(const char **path, i32 a,
   return font;
 }
 
-QFntLoadResult *FUN_0072db50(char *name, u32 *cursor, u32 limit) {
+QFntLoadResult *FUN_0072db00(char *name, u32 *cursor, u32 limit) {
   char path[0x404];
   if (!NuStrFixExtPlatform(path, name, "fnt", 0x400, "pc")) {
-    Unk_006fcec0();
+    Unk_006fce90();
     return 0;
   }
   if (*cursor < limit && *cursor != 0 && limit != 0) {
@@ -1435,7 +1435,7 @@ QFntLoadResult *FUN_0072db50(char *name, u32 *cursor, u32 limit) {
     }
     NuFileRead(file, (void *)buf, size);
     NuFileClose(file);
-    return FUN_0072db00(&buf, (i32)cursor, limit);
+    return FUN_0072dab0(&buf, (i32)cursor, limit);
   }
   return 0;
 }
@@ -1455,11 +1455,11 @@ struct QFntView {
   QFntGlyphView *glyphs;
   void *unicode_map;
 };
-extern char g_unk009a2490[];
+extern char g_unk009a1490[];
 
-void FUN_0072dc80(i32 a, i32 b) {
-  const char *path = g_unk009a2490;
-  QFntLoadResult *font = FUN_0072db00(&path, a, b);
+void FUN_0072dc30(i32 a, i32 b) {
+  const char *path = g_unk009a1490;
+  QFntLoadResult *font = FUN_0072dab0(&path, a, b);
   *(QFntLoadResult **)(QFntView **)&system_qfont = font;
   if (font != NULL) {
     font->scale = 1.0f;
@@ -1522,7 +1522,7 @@ void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z) {
 
 // Likewise NuMtlCreate and NuMtlCreate3D.
 #define NuMtlCreateInline(count)                                               \
-  ((NUMTL *)FUN_00727b60(0, (count), numtl_renderplane))
+  ((NUMTL *)FUN_00727b10(0, (count), numtl_renderplane))
 struct QfGlyph {
   f32 u0, v0, u1, v1;
   u32 unk;
@@ -1538,7 +1538,7 @@ struct QfLegacy {
   u8 character_map[256];
   QfGlyph glyphs[256];
 };
-void Unk_006f01e0(QfMtl *mtl, i32 plane);
+void Unk_006f01b0(QfMtl *mtl, i32 plane);
 
 VUFNT *NuQFntCreate(QfLegacy *font, i32 flags, i32 options, VARIPTR *buffer,
                     VARIPTR *end) {
@@ -1603,7 +1603,7 @@ VUFNT *NuQFntCreate(QfLegacy *font, i32 flags, i32 options, VARIPTR *buffer,
   result->material = (struct numtl_s *)((buffer->addr + 15) & ~15U);
   buffer->addr = ((buffer->addr + 15) & ~15U) + sizeof(NUMTL);
   memcpy(result->material, font->material, sizeof(NUMTL));
-  Unk_006f01e0((QfMtl *)result->material, options);
+  Unk_006f01b0((QfMtl *)result->material, options);
   if (flags & 8) {
     result->material->attribs.word2 &= ~4U;
   } else {
@@ -1651,7 +1651,7 @@ vufnt_s *NuQFntDuplicate(vufnt_s *font_, i32 flags, i32 plane, VARIPTR *buffer,
   QFNTFILE *duplicate;
   i32 previous_plane;
   if (font == NULL) {
-    NuErrorUnk006fceb0();
+    NuErrorUnk006fce80();
   }
   duplicate = (QFNTFILE *)((buffer->addr + 15) & ~15U);
   buffer->addr = (buffer->addr + 15) & ~15U;
@@ -1665,7 +1665,7 @@ vufnt_s *NuQFntDuplicate(vufnt_s *font_, i32 flags, i32 plane, VARIPTR *buffer,
   }
   previous_plane = NuMtlSetCurrentRenderPlane(plane);
   if (flags & 8) {
-    duplicate->mtl = ((NUMTL *)FUN_00727b60(1, 1, numtl_renderplane));
+    duplicate->mtl = ((NUMTL *)FUN_00727b10(1, 1, numtl_renderplane));
   } else {
     duplicate->mtl = NuMtlCreateInline(1);
   }
@@ -1712,7 +1712,7 @@ vufnt_s *NuQFntLoadPtr(char *name, char *texture_path, i32 flags, i32 plane,
   QFntLoadView *reader;
   i32 size;
   QFntLoadView *font =
-      (QFntLoadView *)FUN_0072db50(name, (u32 *)buffer, end->addr);
+      (QFntLoadView *)FUN_0072db00(name, (u32 *)buffer, end->addr);
   u32 address;
   char unused;
   if (font != NULL) {
@@ -1769,7 +1769,7 @@ vufnt_s *NuQFntLoadPtr(char *name, char *texture_path, i32 flags, i32 plane,
       NuTexDestroy(texture_id);
     }
   }
-  NuDebugUnk006fced0(name);
+  NuDebugUnk006fcea0(name);
   *buffer = saved;
   return NULL;
 }
@@ -1797,9 +1797,9 @@ void NuQFntPrintCharW(VUFNT *font, u16 *text, u32 flags) {
   if (text != NULL) {
     if (font->material->tex_id > 0) {
       inverse_texture_width =
-          1.0f / g_unk029f1884[font->material->tex_id - 1]->width;
+          1.0f / g_unk029f0884[font->material->tex_id - 1]->width;
       inverse_texture_height =
-          1.0f / g_unk029f1884[font->material->tex_id - 1]->height;
+          1.0f / g_unk029f0884[font->material->tex_id - 1]->height;
     } else {
       inverse_texture_width = 1.0f;
       inverse_texture_height = 1.0f;
@@ -1812,14 +1812,14 @@ void NuQFntPrintCharW(VUFNT *font, u16 *text, u32 flags) {
       space_width = font->space_width * *font->x_scale;
     }
 
-    g_unk029dcd40++;
-    FUN_006ef3d0(0);
+    g_unk029dbd40++;
+    FUN_006ef3a0(0);
     is_3d = flags & 4;
     if (is_3d) {
-      FUN_006f5cc0(12, 7, (PrimMtl *)font->material,
+      FUN_006f5c90(12, 7, (PrimMtl *)font->material,
                    (struct DLMtx *)&font->platform_data->matrix);
     } else {
-      FUN_006f5b20(16, 7, (PrimMtl *)font->material);
+      FUN_006f5af0(16, 7, (PrimMtl *)font->material);
     }
 
     colour = render_data->colour;
@@ -1869,7 +1869,7 @@ void NuQFntPrintCharW(VUFNT *font, u16 *text, u32 flags) {
           QFNT_VERTEX(colour, left, bottom, z, u0, v0);
           QFNT_VERTEX(colour, left, top, z, u0, v1);
         } else {
-          struct Unk029dcd34 *vertex;
+          struct Unk029dbd34 *vertex;
           f32 u0;
           f32 v0;
           f32 u1;
@@ -1877,14 +1877,14 @@ void NuQFntPrintCharW(VUFNT *font, u16 *text, u32 flags) {
           NuPrim2DAddCLR(colour);
           v0 = inverse_texture_height * glyph->y;
           u0 = inverse_texture_width * glyph->x;
-          vertex = *g_unk029dcd34;
+          vertex = *g_unk029dbd34;
           vertex->u = u0;
           vertex->v = v0;
           NuPrim2DAddXYZ(left, top, 0.0f);
           NuPrim2DAddCLR(colour);
           v1 = (glyph->y + font->height) * inverse_texture_height;
           u1 = (glyph->x + glyph->width) * inverse_texture_width;
-          vertex = *g_unk029dcd34;
+          vertex = *g_unk029dbd34;
           vertex->u = u1;
           vertex->v = v1;
           NuPrim2DAddXYZ(right, bottom, 0.0f);
@@ -1898,13 +1898,13 @@ void NuQFntPrintCharW(VUFNT *font, u16 *text, u32 flags) {
     } else {
       NuPrimFlushCount();
     }
-    g_unk029dcd40--;
-    FUN_006ef3d0(g_unk00b0bab8[g_unk029dcd40]);
+    g_unk029dbd40--;
+    FUN_006ef3a0(g_unk00b0aab8[g_unk029dbd40]);
   }
 }
-QFntLoadResult *FUN_0072db00(const char **path, i32 a, i32 b);
+QFntLoadResult *FUN_0072dab0(const char **path, i32 a, i32 b);
 QFntLoadResult *NuQFntReadPS(void *a, i32 b, i32 c, i32 d, void *e, i32 f);
-struct QFntLoadResult *FUN_0072db50(char *name, u32 *cursor, u32 limit);
+struct QFntLoadResult *FUN_0072db00(char *name, u32 *cursor, u32 limit);
 
 // from saga-pc nu2api/nu3d_includes.cpp
 u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character) {
@@ -2217,8 +2217,8 @@ f32 NuQFntPrintJustifiedW(VUFNTRNDR *font, u16 *text, f32 x, f32 y, f32 z,
 }
 
 void NuQFntMove2d(QFNTFILE *font, f32 x, f32 y, f32 z) {
-  if (g_unk029f3f40 < 16) {
-    g_unk029edb20[g_unk029f3f40++] = NuQFntMode;
+  if (g_unk029f2f40 < 16) {
+    g_unk029ecb20[g_unk029f2f40++] = NuQFntMode;
   }
   NuQFntMode = 2;
   if (font == NULL) {
@@ -2227,8 +2227,8 @@ void NuQFntMove2d(QFNTFILE *font, f32 x, f32 y, f32 z) {
   if (font != NULL) {
     NuQFntMoveRS(0, (vufnt_s *)font, x, y, z);
   }
-  if (g_unk029f3f40 > 0) {
-    NuQFntMode = g_unk029edb20[--g_unk029f3f40];
+  if (g_unk029f2f40 > 0) {
+    NuQFntMode = g_unk029ecb20[--g_unk029f2f40];
   }
 }
 
@@ -2399,49 +2399,55 @@ extern "C" PC_TEXTURE_ANIM_LIST TextureAnimationListBuffer[64];
 static struct NuTexAnmProg *g_texAnmProgs = NULL;
 NuTexAnmNode *g_nta_free = 0;
 
-void Unk_00710ff0(void) {}
+void Unk_00710fc0(void) {}
+
+void Unk_00710fd0(void) {}
+
+u8 Unk_00710fe0(void) { return 32; }
+
+u8 Unk_00710ff0(void) { return 32; }
 
 void Unk_00711000(void) {}
 
-u8 Unk_00711010(void) { return 32; }
+void Unk_00711010(void) {}
 
-u8 Unk_00711020(void) { return 32; }
+void Unk_00711020(void) {}
 
-void Unk_00711030(void) {}
+i32 Unk_00711030(void) { return 1; }
 
-void Unk_00711040(void) {}
+i32 Unk_00711040(void) { return 1; }
 
-void Unk_00711050(void) {}
+i32 Unk_00711050(void) { return 1; }
 
-i32 Unk_00711060(void) { return 1; }
+void Unk_00711060(i32 unused) {}
 
-i32 Unk_00711070(void) { return 1; }
+void Unk_00711070(void) {}
 
 i32 Unk_00711080(void) { return 1; }
 
-void Unk_00711090(i32 unused) {}
+void Unk_00711090(void) {}
 
 void Unk_007110a0(void) {}
 
-i32 Unk_007110b0(void) { return 1; }
+void Unk_007110b0(void) {}
 
 void Unk_007110c0(void) {}
 
-void Unk_007110d0(void) {}
+i32 Unk_007110d0(void) { return 1; }
 
-void Unk_007110e0(void) {}
+i32 Unk_007110e0(void) { return 1; }
 
-void Unk_007110f0(void) {}
+i32 Unk_007110f0(void) { return 1; }
 
 i32 Unk_00711100(void) { return 1; }
 
 i32 Unk_00711110(void) { return 1; }
 
-i32 Unk_00711120(void) { return 1; }
+void Unk_00711120(void) {}
 
-i32 Unk_00711130(void) { return 1; }
+void Unk_00711130(void) {}
 
-i32 Unk_00711140(void) { return 1; }
+i32 Unk_00711140(void) { return 0; }
 
 void Unk_00711150(void) {}
 
@@ -2449,15 +2455,9 @@ void Unk_00711160(void) {}
 
 i32 Unk_00711170(void) { return 0; }
 
-void Unk_00711180(void) {}
-
-void Unk_00711190(void) {}
-
-i32 Unk_007111a0(void) { return 0; }
-
 extern i32 nutexanm_critical_section;
 
-void Unk_007111b0(void) {
+void Unk_00711180(void) {
   nutexanm_critical_section = NuThreadCreateCriticalSection();
 }
 
@@ -2479,7 +2479,7 @@ void NuTexAnimProgSysInit(void) {
   texanim_rand.value = 0;
 }
 
-void Unk_00711220(void) { g_texAnmProgs = 0; }
+void Unk_007111f0(void) { g_texAnmProgs = 0; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

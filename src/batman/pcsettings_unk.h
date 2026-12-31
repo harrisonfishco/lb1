@@ -1,5 +1,5 @@
 // Settings kept in pcconfig.txt or the registry (Mac: PCSettingsManager),
-// implemented in unk_0051e910.cpp.
+// implemented in unk_0051e8d0.cpp.
 
 #ifndef LB1_BATMAN_PCSETTINGS_UNK_H
 #define LB1_BATMAN_PCSETTINGS_UNK_H
@@ -69,13 +69,13 @@ struct PCSettingsManager {
   i32 force_shader_model; // 0x480
 
   PCSettingsManager();
-  void FUN_00524140();
-  void FUN_00524330();
+  void FUN_00524100();
+  void FUN_00524310();
   void SetV(i32 v);
   void SetFlag(bool v);
   void Validate();
-  void FUN_00524d80(const char *a, bool b, u8 c);
-  void FUN_00524df0();
+  void FUN_00524d60(const char *a, bool b, u8 c);
+  void FUN_00524dd0();
 
   static void xReadFileVersion(nufpar_s *parser);
   static void xReadScreenWidth(nufpar_s *parser);

@@ -1,31 +1,31 @@
 # PC addresses whose Mac name pairing was checked by hand and found wrong.
 # tools/macnames.py drops these pairs. One per line: address, reason.
-00684240 float-radian sine polynomial, not NuVecCross
-00684360 SSE NuVec4 family, not the x87 NuVec name paired to it
-00684380 SSE NuVec4 family
-006843c0 SSE NuVec4 family
+00684210 float-radian sine polynomial, not NuVecCross
+00684330 SSE NuVec4 family, not the x87 NuVec name paired to it
+00684350 SSE NuVec4 family
+00684390 SSE NuVec4 family
+006843d0 SSE NuVec4 family
 00684400 SSE NuVec4 family
-00684430 SSE NuVec4 family
 004a6f40 162 B static building levels\titles\titles_<lang>, not WorldInfo_Load (3.8 KB on Mac)
 004aac20 112 B static building demo_<lang>, not ResetStatusScreen
-006013b0 170 B esi-argument static (Player_ClearContext, rumble), not Grabber_GetGrabPos
-00533810 OA static helper (UTF-8 to wide, loads the OA module), called by oaInit at 0x533a80; not oaInit
-006c9ca0 register-convention static (args in edi/ecx); instNuGCutSceneCreate is global (Mac T, called from saga cutscene.cpp), so not instNuGCutSceneCreate
-0073ca3b CRT __security_check_cookie (cmp ecx, __security_cookie; jne report), not NuFParDestroy
-005b0510 nearest-point spline search with GetNearestSplinePos's arguments, not InitSplinePosition (0x5b2c20 has saga's body)
+00601380 170 B esi-argument static (Player_ClearContext, rumble), not Grabber_GetGrabPos
+005337f0 OA static helper (UTF-8 to wide, loads the OA module), called by oaInit at 0x533a60; not oaInit
+006c9c70 register-convention static (args in edi/ecx); instNuGCutSceneCreate is global (Mac T, called from saga cutscene.cpp), so not instNuGCutSceneCreate
+0073ca0b CRT __security_check_cookie (cmp ecx, __security_cookie; jne report), not NuFParDestroy
+005b04f0 nearest-point spline search with GetNearestSplinePos's arguments, not InitSplinePosition (0x5b2c00 has saga's body)
 004ab2f0 updates and draws the status screen, not ResetStatusScreen
-00513240 draws the shop's background rectangle, not SecurityCamera::Update
+00513210 draws the shop's background rectangle, not SecurityCamera::Update
 004cb910 fires the bounty hunter rocket, not Move_CHARACTER
-005352a0 sets the volume of a playing channel, not NuSoundPlay3d
-00535470 9-argument wrapper that passes 0 as a tenth, not NUAPIAudio::InstanceSetVolume(int, long)
-005fc5c0 calls the area menu position setter 0x5fc4d0 with 0, not PartCollide_2D (that body, PartCollide(part, 0), is 0x5f8a00)
-005fc5e0 calls the area menu position setter 0x5fc4d0 with 1, not PartCollide_3D (that body, PartCollide(part, 1), is 0x5f8a10)
-00535110 sound shutdown, not NuSoundPlayPri
-00533a00 splits an OA init string at the first ';', not oaAddFrameValue
-005c6270 distance to the nearest player, not InteractiveDisplay::InitializeLevel
-005edc20 looks up a gizmo blowup by packed id, not PlayerItemBlowup_SetInfo
-005f39c0 drops the items in a mask, not PlayerItems_WhipSnatchCurrentItem
-005cc940 kills build-it parts, not ActivateCharacter
-006058c0 calls Whipper_RestartSfx for every whipper, not Whippers_InitTerrain
-00698350 finds an item by name, not __eprintf
-0069a520 static that formats a float2 from a buffer and two floats, not ShaderBuilderGen::printCgHlslProperty
+00535280 sets the volume of a playing channel, not NuSoundPlay3d
+00535450 9-argument wrapper that passes 0 as a tenth, not NUAPIAudio::InstanceSetVolume(int, long)
+005fc590 calls the area menu position setter 0x5fc4a0 with 0, not PartCollide_2D (that body, PartCollide(part, 0), is 0x5f89d0)
+005fc5b0 calls the area menu position setter 0x5fc4a0 with 1, not PartCollide_3D (that body, PartCollide(part, 1), is 0x5f89e0)
+005350f0 sound shutdown, not NuSoundPlayPri
+005339e0 splits an OA init string at the first ';', not oaAddFrameValue
+005c6250 distance to the nearest player, not InteractiveDisplay::InitializeLevel
+005edbf0 looks up a gizmo blowup by packed id, not PlayerItemBlowup_SetInfo
+005f3990 drops the items in a mask, not PlayerItems_WhipSnatchCurrentItem
+005cc920 kills build-it parts, not ActivateCharacter
+00605890 calls Whipper_RestartSfx for every whipper, not Whippers_InitTerrain
+00698320 finds an item by name, not __eprintf
+0069a4f0 static that formats a float2 from a buffer and two floats, not ShaderBuilderGen::printCgHlslProperty

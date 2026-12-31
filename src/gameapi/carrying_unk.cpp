@@ -30,25 +30,25 @@
 struct KnMiniKit;
 char *minikit_direction_names[6] = {"NegX", "PosX", "NegY",
                                     "PosY", "NegZ", "PosZ"};
-f32 g_unk0096681c = -0.725f;
-f32 g_unk00966820 = -0.7f;
-f32 g_unk00966824 = -1.275f;
-f32 g_unk00966828 = -1.3f;
-f32 g_unk0096682c = 0.25f;
-f32 g_unk00966830 = 0.03f;
-f32 g_unk00966834 = 0.5f;
-f32 g_unk00966838 = -0.1f;
-char g_unk0096683c[16] = "chars\\minikits\\";
-f32 g_unk0096685c = 0.333f;
-f32 g_unk00966860 = 0.025f;
+f32 g_unk0096581c = -0.725f;
+f32 g_unk00965820 = -0.7f;
+f32 g_unk00965824 = -1.275f;
+f32 g_unk00965828 = -1.3f;
+f32 g_unk0096582c = 0.25f;
+f32 g_unk00965830 = 0.03f;
+f32 g_unk00965834 = 0.5f;
+f32 g_unk00965838 = -0.1f;
+char g_unk0096583c[16] = "chars\\minikits\\";
+f32 g_unk0096585c = 0.333f;
+f32 g_unk00965860 = 0.025f;
 f32 MiniKitScale = 0.0f;
-i32 g_unk00ad10cc = 0;
+i32 g_unk00ad00cc = 0;
 f32 DrawMiniKitTime = 0.0f;
 f32 minikittime = 0.0f;
 KnMiniKit **Char_MiniKit = 0;
-u8 *g_unk00ad115c = 0;
-u8 *g_unk00ad1160 = 0;
-u8 *g_unk00ad1164 = 0;
+u8 *g_unk00ad015c = 0;
+u8 *g_unk00ad0160 = 0;
+u8 *g_unk00ad0164 = 0;
 
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
@@ -82,7 +82,7 @@ void MiniKit_Load(MINIKIT *minikit, i32 id, variptr_u *buf, variptr_u *buf_end,
   minikit->id = (i16)id;
   if (id != -1) {
     i32 plane;
-    NuStrCpy(path, g_unk0096683c);
+    NuStrCpy(path, g_unk0096583c);
     NuStrCat(path, CDataList[id].file);
     NuStrCat(path, "\\");
     NuStrCat(path, CDataList[id].file);
@@ -193,7 +193,7 @@ void CharacterMiniKits_Load(COLLECTION_s *collection, WORLDINFO_s *world,
   if ((*(MINIKIT ***)&Char_MiniKit) == NULL) {
     return;
   }
-  g_unk00ad10cc = ((i32)characterbuffer_ptr.addr);
+  g_unk00ad00cc = ((i32)characterbuffer_ptr.addr);
   for (i = 0; i < CHARCOUNT; ++i) {
     (*(MINIKIT ***)&Char_MiniKit)[i] = NULL;
   }
@@ -237,7 +237,7 @@ struct AREADATA_s;
 extern AREADATA_s *ADataList;
 extern int AREACOUNT;
 
-struct Unk647660Flags {
+struct Unk647630Flags {
   char pad0[0x7c];
   u32 flags;
 };
@@ -261,7 +261,7 @@ void CharacterMiniKits_Dump(WORLDINFO_s *o) {
           }
           (*(MINIKIT ***)&Char_MiniKit)[i] = 0;
         }
-        characterbuffer_ptr.addr = g_unk00ad10cc;
+        characterbuffer_ptr.addr = g_unk00ad00cc;
       }
     } else {
       for (i = 0; i < AREACOUNT; i++) {
@@ -274,7 +274,7 @@ void CharacterMiniKits_Dump(WORLDINFO_s *o) {
   }
 }
 
-void FUN_005fcbd0(i32 v);
+void FUN_005fcba0(i32 v);
 
 void CollectAllMiniKits(AREASAVE_s *save, u8 *count) {
   if (save != NULL) {
@@ -293,7 +293,7 @@ void CollectAllMiniKits(AREASAVE_s *save, u8 *count) {
       }
     }
     if (count != NULL)
-      FUN_005fcbd0(*count);
+      FUN_005fcba0(*count);
   }
 }
 
@@ -320,10 +320,10 @@ extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
 WORLDINFO_s *WorldInfo_CurrentlyActive();
 float NuFmod(float a, float b);
 extern i32 ChallengeMode;
-extern i32 g_unk009631bc;
-extern i32 g_unk009631c0;
-extern i32 g_unk009631c4;
-extern i32 g_unk009631c8;
+extern i32 g_unk009621bc;
+extern i32 g_unk009621c0;
+extern i32 g_unk009621c4;
+extern i32 g_unk009621c8;
 
 // from saga-pc legoapi/minikits.cpp (_DrawMiniKitCount)
 void DrawMiniKitCount(f32 time, f32 scale, i32 amount, i32 total) {
@@ -331,18 +331,18 @@ void DrawMiniKitCount(f32 time, f32 scale, i32 amount, i32 total) {
   ids[1] = -1;
   ids[2] = -1;
   if (ChallengeMode != 0) {
-    ids[0] = g_unk009631bc;
+    ids[0] = g_unk009621bc;
   } else {
-    ids[0] = g_unk009631c0;
-    ids[1] = g_unk009631c4;
-    ids[2] = g_unk009631c8;
+    ids[0] = g_unk009621c0;
+    ids[1] = g_unk009621c4;
+    ids[2] = g_unk009621c8;
   }
   if (ids[0] == -1 || time <= 0.0f) {
     return;
   }
   f32 factor = NuSinApprox((i32)(time * 16384.0));
-  f32 x = (g_unk0096681c - g_unk00966824) * factor + g_unk00966824;
-  f32 y = (((g_unk00966820 - g_unk00966828))) * factor + g_unk00966828;
+  f32 x = (g_unk0096581c - g_unk00965824) * factor + g_unk00965824;
+  f32 y = (((g_unk00965820 - g_unk00965828))) * factor + g_unk00965828;
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   for (i32 i = 0; i < 3; i++) {
     if (world->lev_objs[ids[i]].active != 0) {
@@ -350,7 +350,7 @@ void DrawMiniKitCount(f32 time, f32 scale, i32 amount, i32 total) {
       u16 angle;
       u16 roll;
       if (i == 0) {
-        angle = (u16)(i32)(NuFmod(g_unk00a95ff0.time_elapsed, 4.0f) * 0.25 *
+        angle = (u16)(i32)(NuFmod(g_unk00a94ff0.time_elapsed, 4.0f) * 0.25 *
                            65536.0);
         pitch = (u16)(i32)(NuSinApprox(angle * 2) * 1820.0);
         roll = 0;
@@ -358,30 +358,30 @@ void DrawMiniKitCount(f32 time, f32 scale, i32 amount, i32 total) {
         angle = 0;
         pitch = 0;
         if (i == 1) {
-          roll = (u16)(i32)(NuFmod(g_unk00a95ff0.time_elapsed, 15.0f) / 15.0 *
+          roll = (u16)(i32)(NuFmod(g_unk00a94ff0.time_elapsed, 15.0f) / 15.0 *
                             -65536.0);
         } else {
-          roll = (u16)(i32)(NuFmod(g_unk00a95ff0.time_elapsed, 15.0f) / 15.0 *
+          roll = (u16)(i32)(NuFmod(g_unk00a94ff0.time_elapsed, 15.0f) / 15.0 *
                             65536.0);
         }
       }
-      factor = g_unk0096682c * scale;
-      DrawPanel3DObjectNoAlpha(x, y + g_unk00966830, 1.0f, factor, factor,
+      factor = g_unk0096582c * scale;
+      DrawPanel3DObjectNoAlpha(x, y + g_unk00965830, 1.0f, factor, factor,
                                factor, pitch, angle, roll,
                                &world->lev_objs[ids[i]].special, 2);
     }
   }
   char text[32];
   sprintf(text, "%i/%i", amount, total);
-  factor = g_unk00966834 * scale;
-  Text3D(text, x, y + g_unk00966838, 1.0f, factor, factor, factor, 0, 255, 0,
+  factor = g_unk00965834 * scale;
+  Text3D(text, x, y + g_unk00965838, 1.0f, factor, factor, factor, 0, 255, 0,
          127);
 }
 
 int FindGameMsgs(int type, int unused, int clear, int player,
                  GAMEMESSAGE_s *exclude, GAMEMESSAGE_s **out);
 
-struct Unk00647b60Obj {
+struct Unk00647b30Obj {
   char pad0[0xc0];
   f32 fc0;
   char padc4[0xe0 - 0xc4];
@@ -392,7 +392,7 @@ struct Unk00647b60Obj {
 };
 extern f32 FRAMETIME;
 
-void MiniKit_Tick(Unk00647b60Obj *o) {
+void MiniKit_Tick(Unk00647b30Obj *o) {
   o->fe2 = (u16)(i32)((f32)o->ffa / o->fc0 * FRAMETIME +
                       (FRAMETIME * 16384.0 + (f64)o->fe2));
   o->fe0 = (u16)(i32)(NuSinApprox(o->fe2 * 2) * 1820.0);
@@ -402,27 +402,27 @@ void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32);
 struct GAMECAMERA_s;
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, NUVEC *source);
 void EndChallenge(i32 mode, i32 b);
-extern i32 g_unk00aca424;
-extern i32 g_unk00aca42c;
-extern i32 g_unk00aca434;
-extern i32 g_unk00aca438;
+extern i32 g_unk00ac9424;
+extern i32 g_unk00ac942c;
+extern i32 g_unk00ac9434;
+extern i32 g_unk00ac9438;
 
-void FUN_00647c10(GAMEMESSAGE_s *msg, NUVEC *pos, f32 scale) {
+void FUN_00647be0(GAMEMESSAGE_s *msg, NUVEC *pos, f32 scale) {
   DrawPanel3DObjectNoAlpha(pos->x, pos->y, pos->z, scale, scale, scale,
                            msg->rotation_x, msg->rotation_y, msg->rotation_z,
                            &msg->special, 2);
-  i32 id = g_unk009631c4;
+  i32 id = g_unk009621c4;
   if (id != -1 && WORLD->lev_objs[id].active != 0) {
     DrawPanel3DObjectNoAlpha(
         pos->x, pos->y, pos->z, scale, scale, scale, 0, 0,
-        (u16)(i32)(NuFmod(g_unk00a95ff0.time_elapsed, 15.0f) / 15.0 * -65536.0),
+        (u16)(i32)(NuFmod(g_unk00a94ff0.time_elapsed, 15.0f) / 15.0 * -65536.0),
         &WORLD->lev_objs[id].special, 2);
   }
-  id = g_unk009631c8;
+  id = g_unk009621c8;
   if (id != -1 && WORLD->lev_objs[id].active != 0) {
     DrawPanel3DObjectNoAlpha(
         pos->x, pos->y, pos->z, scale, scale, scale, 0, 0,
-        (u16)(i32)(NuFmod(g_unk00a95ff0.time_elapsed, 15.0f) / 15.0 * 65536.0),
+        (u16)(i32)(NuFmod(g_unk00a94ff0.time_elapsed, 15.0f) / 15.0 * 65536.0),
         &WORLD->lev_objs[id].special, 2);
   }
 }
@@ -431,15 +431,15 @@ void FUN_00647c10(GAMEMESSAGE_s *msg, NUVEC *pos, f32 scale) {
 void MiniKit_End(GAMEMESSAGE_s *message) {
   MiniKitScale = 2.0f;
   if (WorldInfo_CurrentlyActive()->area != NULL && (i16)message->icon != -1) {
-    if ((i16)message->icon == g_unk009631c0) {
-      ++g_unk00aca42c;
-      if (g_unk00aca42c > g_unk00aca424) {
-        g_unk00aca42c = g_unk00aca424;
+    if ((i16)message->icon == g_unk009621c0) {
+      ++g_unk00ac942c;
+      if (g_unk00ac942c > g_unk00ac9424) {
+        g_unk00ac942c = g_unk00ac9424;
       }
-    } else if ((i16)message->icon == g_unk009631bc &&
-               g_unk00aca438 < g_unk00aca434) {
-      ++g_unk00aca438;
-      if (g_unk00aca438 == g_unk00aca434 && g_unk00aca434 >= 10) {
+    } else if ((i16)message->icon == g_unk009621bc &&
+               g_unk00ac9438 < g_unk00ac9434) {
+      ++g_unk00ac9438;
+      if (g_unk00ac9438 == g_unk00ac9434 && g_unk00ac9434 >= 10) {
         EndChallenge(2, 1);
       }
     }
@@ -449,53 +449,53 @@ void MiniKit_End(GAMEMESSAGE_s *message) {
   GameCam_Judder(GameCam, -0.2f, 0, NULL);
 }
 
-void FUN_00647eb0(void) {
+void FUN_00647e80(void) {
   GAMEMESSAGE_s *msgs[0x80];
   i32 n = FindGameMsgs(5, 0, 0, -1, 0, (GAMEMESSAGE_s **)msgs);
   for (i32 i = 0; i < n; i++) {
     msgs[i]->rotation_y =
-        (u16)(i32)(NuFmod(g_unk00a95ff0.time_elapsed, 4.0f) * 0.25 * 65536.0);
+        (u16)(i32)(NuFmod(g_unk00a94ff0.time_elapsed, 4.0f) * 0.25 * 65536.0);
     msgs[i]->rotation_speed = 0;
   }
 }
 
-i32 FUN_00647f60(void) { return (WORLD->current_level->flags >> 25) & 1; }
+i32 FUN_00647f30(void) { return (WORLD->current_level->flags >> 25) & 1; }
 
-struct Unk00647f80Rec {
+struct Unk00647f50Rec {
   char name[8];
   i16 idx;
   char pada[2];
 };
 extern AREASAVE_s *Game_AreaSave;
 struct SC_LEVELSAVE;
-extern SC_LEVELSAVE *g_unk00aca8fc;
+extern SC_LEVELSAVE *g_unk00ac98fc;
 struct SC_MINI;
-extern SC_MINI g_unk00ad10e0[];
+extern SC_MINI g_unk00ad00e0[];
 
-void FUN_00647f80(i32 idx) {
-  if (idx != -1 && Game_AreaSave != 0 && g_unk00aca8fc != 0) {
-    for (i32 i = 0; i < g_unk00aca428; i++) {
+void FUN_00647f50(i32 idx) {
+  if (idx != -1 && Game_AreaSave != 0 && g_unk00ac98fc != 0) {
+    for (i32 i = 0; i < g_unk00ac9428; i++) {
       if (Game_AreaSave[idx].minikit_count < 10)
         Game_AreaSave[idx].minikit_count++;
-      i32 k = ((Unk00647f80Rec *)g_unk00ad10e0)[i].idx;
-      if (g_unk00aca8fc[k].minikit_count < 10) {
-        NuStrCpy(g_unk00aca8fc[k].minikit_names[0] +
-                     g_unk00aca8fc[k].minikit_count * 8,
-                 ((Unk00647f80Rec *)g_unk00ad10e0)[i].name);
-        g_unk00aca8fc[k].minikit_count++;
+      i32 k = ((Unk00647f50Rec *)g_unk00ad00e0)[i].idx;
+      if (g_unk00ac98fc[k].minikit_count < 10) {
+        NuStrCpy(g_unk00ac98fc[k].minikit_names[0] +
+                     g_unk00ac98fc[k].minikit_count * 8,
+                 ((Unk00647f50Rec *)g_unk00ad00e0)[i].name);
+        g_unk00ac98fc[k].minikit_count++;
       }
     }
   }
 }
 
-struct Unk00648040Ent {
+struct Unk00648010Ent {
   void *ptr;
   i32 val;
   u8 flag;
   char pad[0x0f];
 };
 
-void FUN_00648040(WORLDINFO_s *o) {
+void FUN_00648010(WORLDINFO_s *o) {
   for (i32 i = 0; i < 2; i++) {
     if (o->status_minikits[i].gscn != 0) {
       NuGScnRemove(o->status_minikits[i].gscn);

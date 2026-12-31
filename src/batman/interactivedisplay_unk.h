@@ -1,6 +1,6 @@
 // batman/interactivedisplay_unk.h: InteractiveDisplay, the base class of the
 // screens in a level: world map, shop computer, security camera, load screen
-// (functions in unk_005c3640.cpp, inline virtuals in unk_004f6ca0.cpp; Mac:
+// (functions in unk_005c3620.cpp, inline virtuals in unk_004f6ca0.cpp; Mac:
 // InteractiveDisplay.cpp; file name unproven).
 #pragma once
 #include "../nu2api/nu3d/nuhspecial.h"
@@ -56,43 +56,43 @@ public:
   static void *GetFirstSpecialMaterial(nugscn_s *scene, char *name);
   void RenderSquare(const VuVec &pos, f32 size, const u32 &colour, numtl_s *mtl,
                     f32 depth) const;
-  i32 Unk005c3ed0(WORLDINFO_s *world);
+  i32 Unk005c3eb0(WORLDINFO_s *world);
   void UpdateWhiteNoise(f32 dt);
   void RenderWhiteNoise(f32 alpha) const;
   void UpdateInGameSurfaceData();
   void UpdateBackgroundAlpha(f32 dt);
   void *GetCharacterIconMaterial(WORLDINFO_s *world, i32 character,
                                  i32 alt) const;
-  void Unk005c5e50(i32 slot, f32 x, f32 y, f32 depth, f32 h, i32 frame,
+  void Unk005c5e30(i32 slot, f32 x, f32 y, f32 depth, f32 h, i32 frame,
                    f32 alpha, f32 alpha2, i32 u0, i32 u1);
   i32 RenderText(char *str, f32 *pos, f32 lh, i32 p5, u8 p6, u8 p7, u8 p8,
                  u8 p9, u8 wrap, i32 nodraw);
-  void Unk005c5070(f32 *c, f32 r, f32 width, i32 segs, void *mtl, u32 colour);
+  void Unk005c5050(f32 *c, f32 r, f32 width, i32 segs, void *mtl, u32 colour);
   void RenderSolidCircle(IDVEC2_s *c, f32 r, i32 segs, void *mtl, u32 colour);
-  void Unk005c5660(f32 *pts, i32 count, i32 p3, f32 width, f32 p5, void *mtl,
+  void Unk005c5640(f32 *pts, i32 count, i32 p3, f32 width, f32 p5, void *mtl,
                    u32 colour, i32 closed, i32 aspect, f32 *cap_a, f32 *cap_b);
-  void Unk005c7400(f32 *a, f32 *b, f32 f, i32 c, void *d, f32 *e, f32 *g);
+  void Unk005c73e0(f32 *a, f32 *b, f32 f, i32 c, void *d, f32 *e, f32 *g);
   void *GetFrameMaterial(WORLDINFO_s *world, i32 index) const;
-  void Unk005c3f20(const VuVec &v);
-  static const char *Unk005c3f50();
+  void Unk005c3f00(const VuVec &v);
+  static const char *Unk005c3f30();
+  char *Unk005c3f40();
+  IDMTL_s *Unk005c3f50() const;
   char *Unk005c3f60();
-  IDMTL_s *Unk005c3f70() const;
-  char *Unk005c3f80();
-  u8 Unk005c3f90() const;
+  u8 Unk005c3f70() const;
   void RenderStrobePattern();
   void RenderInterlacePattern();
   void RenderOverlay();
   void RenderBackground(u8 r, u8 g, u8 b, numtl_s *mtl);
-  void Unk005c47e0(IDVEC2_s *pos, IDVEC2_s *size, u32 colour, numtl_s *mtl,
+  void Unk005c47c0(IDVEC2_s *pos, IDVEC2_s *size, u32 colour, numtl_s *mtl,
                    f32 depth, i32 flag) const;
   void RenderRectangle(IDVEC2_s *pos, f32 w, f32 h, u32 *colour, numtl_s *mtl,
                        f32 depth) const;
-  void Unk005c3fd0(void *a, void *b);
-  void Unk005c40b0(f32 *out, f32 *in) const;
-  void Unk005c4310(f32 *out, f32 x, f32 y, f32 z) const;
-  void Unk005c4550(f32 *screen, f32 x, f32 y, f32 z) const;
-  __declspec(noinline) void Unk005c45a0(f32 x, f32 y, f32 z) const;
-  void FUN_00512eb0(f32 level, numtl_s *mtl); // levels_unk.cpp
+  void Unk005c3fb0(void *a, void *b);
+  void Unk005c4090(f32 *out, f32 *in) const;
+  void Unk005c42f0(f32 *out, f32 x, f32 y, f32 z) const;
+  void Unk005c4530(f32 *screen, f32 x, f32 y, f32 z) const;
+  __declspec(noinline) void Unk005c4580(f32 x, f32 y, f32 z) const;
+  void FUN_00512e80(f32 level, numtl_s *mtl); // levels_unk.cpp
   char *Unk004f7000();
   i32 Unk004f6d40() const;
 

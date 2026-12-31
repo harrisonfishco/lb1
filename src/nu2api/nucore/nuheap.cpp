@@ -10,7 +10,7 @@
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-void Unk_006d25b0(void) {}
+void Unk_006d2580(void) {}
 
 typedef struct NUHEAPBLOCK_s {
   u32 size_and_flags;

@@ -1,4 +1,4 @@
-// nu2api/numath/nugraph_gen.cpp (leaked __FILE__, anchor 0x0068e660).
+// nu2api/numath/nugraph_gen.cpp (leaked __FILE__, anchor 0x0068e630).
 
 #include "../nucore/common.h"
 #include "../nucore/numem.h"
@@ -368,7 +368,7 @@ extern "C" i32 nugraphFileLoadGraphOnlyToFile(nugraph_s *graph, NUFILE file) {
 
 extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
 
-int FUN_0068f3e0(char *path, char **buf, char **buf_end) {
+int FUN_0068f3b0(char *path, char **buf, char **buf_end) {
   i32 version = 0;
   char *dst = *buf;
   if (NuFileLoadBuffer(path, dst, (i32)(*buf_end - dst)) != 0) {
@@ -381,7 +381,7 @@ int FUN_0068f3e0(char *path, char **buf, char **buf_end) {
   return 0;
 }
 
-int FUN_0068f440(char *path, char **buf, char **buf_end) {
+int FUN_0068f410(char *path, char **buf, char **buf_end) {
   i32 version = 0;
   char *dst = *buf;
   if (NuFileLoadBuffer(path, dst, (i32)(*buf_end - dst)) != 0) {
@@ -394,4 +394,4 @@ int FUN_0068f440(char *path, char **buf, char **buf_end) {
   return 0;
 }
 
-void Unk_0068f4b0(void) {}
+void Unk_0068f480(void) {}

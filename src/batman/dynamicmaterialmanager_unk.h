@@ -1,6 +1,6 @@
 // batman/dynamicmaterialmanager_unk.h: DynamicMaterialManager, the materials
-// the interactive displays share (functions in unk_0067a810.cpp, defined in
-// unk_006000c0.cpp; file name unproven).
+// the interactive displays share (functions in unk_0067a7e0.cpp, defined in
+// unk_00600090.cpp; file name unproven).
 #pragma once
 #include "../nu2api/nucore/common.h"
 

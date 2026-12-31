@@ -1,5 +1,5 @@
 // batman/charconfig_batman_unk.cpp: Batman-specific character config
-// keyword parsers (keyword table 0x00936288); between pcbatman.cpp and
+// keyword parsers (keyword table 0x00935288); between pcbatman.cpp and
 // pcapi.cpp by link order, file name unproven.
 
 #include "../gameapi/emptystring_unk.h"
@@ -11,7 +11,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "nufpjmp_unk.h"
 
-i32 g_unk00936284 = -1;
+i32 g_unk00935284 = -1;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -54,24 +54,24 @@ static void CC_security_access(NUFPAR *parser) {
   }
 }
 
-nufpcomjmp_s g_unk00936288[5] = {
+nufpcomjmp_s g_unk00935288[5] = {
     {"variant", (void (*)(NUFPAR *))CC_variant},
     {"security_type", (void (*)(NUFPAR *))CC_security_guard},
     {"security_guard", (void (*)(NUFPAR *))CC_security_guard},
     {"security_access", (void (*)(NUFPAR *))CC_security_access},
     {0, 0},
 };
-extern i32 g_unk00936e38;
-extern i32 g_unk00936e34;
-extern i32 g_unk009c5a04;
+extern i32 g_unk00935e38;
+extern i32 g_unk00935e34;
+extern i32 g_unk009c4a04;
 
 // Name from the Mac order (after CC_security_access); same shape there.
 i32 InitDefaultGame(void) {
   i32 ok = 0;
-  if (g_unk00936e38 == 0) {
-    g_unk009c5a04 = 0;
-    g_unk00936e34 = 1;
-    g_unk009c5a00 = 0;
+  if (g_unk00935e38 == 0) {
+    g_unk009c4a04 = 0;
+    g_unk00935e34 = 1;
+    g_unk009c4a00 = 0;
     ok = 1;
   }
   return ok;

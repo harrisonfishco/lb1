@@ -21,12 +21,12 @@ typedef struct NU_POST_DOF_PARAMETERS { // size 0x18
 } NU_POST_DOF_PARAMETERS;
 
 // Not in saga-pc.
-struct Unk714d90Params { // size 0x24
+struct Unk714d60Params { // size 0x24
   f32 v[7];
   i32 f1c;
   i32 enabled; // 0x20
 };
-struct Unk714e50Params { // size 0x1c
+struct Unk714e20Params { // size 0x1c
   i32 v[6];
   i32 enabled; // 0x18
 };
@@ -74,8 +74,8 @@ typedef struct NURNDRLIBSCENE {        // size 0x25c
   f32 accumulation_blend;              // 0x184
   i32 accumulation_speed_enabled;      // 0x188
   NU_POST_SPEED_PARAMETERS speed_blur; // 0x18c
-  Unk714d90Params unknown_218;         // 0x218
-  Unk714e50Params unknown_23c;         // 0x23c
+  Unk714d60Params unknown_218;         // 0x218
+  Unk714e20Params unknown_23c;         // 0x23c
   i32 backbuffer_copy_texture;         // 0x258
 } NURNDRLIBSCENE;
 

@@ -6,10 +6,10 @@ function still matching.
 
 ## 1. set up
 
-You need your own copy of the game: Steam (app 21000) or GOG. Steam's exe is the
-one being decompiled; GOG's is the 2008 build, which the same `src/` also builds
-(`docs/setup.md`). Nothing from the game is in this repo and nothing ever will
-be. Full details are in `docs/setup.md`; the minimum to build and check is:
+You need your own copy of the game from GOG: its exe is the one being
+decompiled, and Steam's is another build (`docs/recon.md`). Nothing from the
+game is in this repo and nothing ever will be. Full details are in
+`docs/setup.md`; the minimum to build and check is:
 
 ```
 git clone --recurse-submodules https://github.com/opensagadev/lb1
@@ -17,7 +17,7 @@ cd lb1
 nix develop          # or the manual path in docs/setup.md
 make setup           # once per clone: git hooks, compiler, DirectX SDK
 # copy LEGOBatman.exe from your install into orig/
-make verify          # sha1 must be one of orig/checksum.sha1
+make verify          # sha1 must be the one in orig/checksum.sha1
 make match           # should end with 0 differ
 ```
 
@@ -38,9 +38,9 @@ Comment on the issue ([#55](https://github.com/opensagadev/lb1/issues/55), [#35]
 
 ```
 make match                     # every function; must end with 0 differ
-make match FUNC=0x5b2ce0       # one function
-make match-v FUNC=0x5b2ce0     # side by side even when it matches
-tools/lb.py row 0x5b2ce0       # everything known about one
+make match FUNC=0x5b2cc0       # one function
+make match-v FUNC=0x5b2cc0     # side by side even when it matches
+tools/lb.py row 0x5b2cc0       # everything known about one
 ```
 
 - **matched** = a function with a row in `config/symbols.csv` that
@@ -68,25 +68,25 @@ says which address each has, one row per function or variable:
 
 ```
 address,symbol,size,ctype,unit
-0x0058b6d0,?SetUnk0095e230@@YAHH@Z,16,,gameapi/unk_0058b6d0.cpp
+0x0058b6b0,?SetUnk0095d230@@YAHH@Z,16,,gameapi/unk_0058b6b0.cpp
 ```
 
 ```cpp
-int SetUnk0095e230(int value)
+int SetUnk0095d230(int value)
 {
-    int old = g_unk_0095e230;
-    g_unk_0095e230 = value;
+    int old = g_unk_0095d230;
+    g_unk_0095d230 = value;
     return old;
 }
 ```
 
 - Renamed, moved or removed something? `make symbols` brings the rows up to
   date and says what it changed; commit the file with the source.
-- A new function or variable: `make symbols SET="0x0058b6d0 SetUnk0095e230"`
+- A new function or variable: `make symbols SET="0x0058b6b0 SetUnk0095d230"`
   gives it its address. A variable's row has no size.
 - A name that only its file has (`static`) is written `file.cpp:symbol`.
 - Unknown name: describe what it does and keep the address in the name
-  (`SetUnk0095e230`, `struct Unk0051e910`). Never invent a plausible one;
+  (`SetUnk0095d230`, `struct Unk0051e8d0`). Never invent a plausible one;
   that is how wrong names become permanent.
 - Structs: declare only the fields you have evidence for and pad the rest
   (`unsigned char pad[N]`), so offsets are explicit.
@@ -182,9 +182,6 @@ The lines he quotes from a red `check` are `make check`'s own:
   `make symbols` and commit `config/symbols.csv`.
 - job `format`: run `make fmt` and commit the result.
 - job `completeness`: the row of a function is gone; put the function back.
-
-`[steam]` or `[gog]` before a line means only that build says so:
-`make check VERSION=gog` shows GOG's.
 
 The next run's result replaces this one's. He also runs the nightly audit
 against the real exe (commit status `exe`, `docs/pipeline.md`).

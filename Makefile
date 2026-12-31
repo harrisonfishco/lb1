@@ -2,15 +2,8 @@
 
 # --- inputs ------------------------------------------------------------------
 ORIG        ?= orig
-# make VERSION=steam|gog: that build of the game (tools/builds.py, which picks
-# one without it)
-ifdef VERSION
-export LB1_VERSION := $(VERSION)
-endif
-# the exe the ghidra and refresh targets read: Steam's, or the demo
+# the exe the ghidra and refresh targets read: GOG's, or the demo
 EXE         ?= $(ORIG)/LEGOBatman.exe
-# fails unless file $(1) is Steam's exe
-steam_exe    = EXE="$(1)" LB1_VERSION=steam tools/builds.py --verify >/dev/null
 
 # --- compiler (make vc8) ----------------------------------------------------
 TOOLCHAIN ?= $(or $(LB1_TOOLCHAIN),toolchain)
@@ -20,29 +13,15 @@ WINSDK6   ?= $(TOOLCHAIN)/msvc8/PlatformSDK
 # =============================================================================
 all: verify
 
-# Steam's LEGOBatman.exe is the build we match; GOG's works too (tools/gog.py)
+# GOG's LEGOBatman.exe is the build we match
 verify:
-	@tools/builds.py --verify
-
-# the Ghidra project and the tracked tables are made from Steam's only, whatever
-# VERSION says
-refresh ghidra-import ghidra-sync ghidra: export LB1_VERSION := steam
-verify-steam:
-	@$(call steam_exe,$(ORIG)/LEGOBatman.exe)
-
-# maintainer, with both exes: where GOG's build has everything Steam's has
-refresh-gog: verify-steam
-	tools/gog.py generate
-
-# fetch + verify the later libcmt.lib/libcpmt.lib Steam's exe was linked with, into $(TOOLCHAIN)/msvc8-runtime
-steam-crt:
-	python3 tools/decomp-tools/vc8/setup.py $(TOOLCHAIN) msvc8-runtime
+	@echo "$$(cut -d' ' -f1 orig/checksum.sha1)  $(ORIG)/LEGOBatman.exe" | sha1sum -c -
 
 # fetch + verify what the exe needs and no SDK of make vc8 has (tools/vendor.json), into $(TOOLCHAIN)
 vendor:
 	python3 tools/vendor.py $(TOOLCHAIN)
 
-# link src/ and the vendors' libraries into build/LEGOBatman.exe, or build/gog/LEGOBatman.exe for GOG's build (tools/exe.py)
+# link src/ and the vendors' libraries into build/LEGOBatman.exe (tools/exe.py)
 exe: $(VC8)/bin/cl.exe vendor
 	python3 tools/exe.py
 
@@ -51,10 +30,9 @@ match:
 	tools/match.py $(FUNC)
 
 # check src/ against tools/symbols/manifest.tsv, as CI does (no exe needed):
-# this is the judge, see docs/pipeline.md. Both builds of the game, or the one
-# VERSION names (CI runs them as two jobs)
+# this is the judge, see docs/pipeline.md
 check:
-	tools/manifest.py verify -s $(VERSION:%=--%)
+	tools/manifest.py verify -s
 
 # after a rename, a move or a new function: bring config/symbols.csv up to date from
 # src/. SET="0x... name" gives a new function or variable its address
@@ -90,12 +68,10 @@ next:
 brief:
 	tools/decomp.py brief $(FUNC)
 
-# play src/: make exe, run under wine from play/ (outside Steam). Windowed WINDOW=1280x720 by default,
+# play src/: make exe, run under wine from play/. Windowed WINDOW=1280x720 by default,
 # FULLSCREEN=1 [RES=1920x1080]; WINE=, D3DX9_DLL=, DXVK=0 to use your own (all settings: tools/play.sh help)
-# The build is that of the installed game, if orig/ has its exe
-play: $(VC8)/bin/cl.exe vendor
-	set -e; found=$$(tools/builds.py --installed); set -- $$found; export LB1_VERSION=$$1; python3 tools/exe.py; \
-	case $$1 in gog) out=build/gog;; *) out=build;; esac; GAME_EXE=$$out/LEGOBatman.exe tools/play.sh run
+play: exe
+	GAME_EXE=build/LEGOBatman.exe tools/play.sh run
 
 # fetch + verify the VC8 SP1 and RTM compilers and the August 2007 DirectX SDK into $(TOOLCHAIN)/
 vc8:
@@ -117,7 +93,7 @@ progress:
 # (docs/pipeline.md has the list). No change afterwards = nothing was stale;
 # otherwise commit what changed
 refresh: $(VC8)/bin/cl.exe
-	@$(call steam_exe,$(EXE))
+	@$(MAKE) -s verify >/dev/null
 	@mkdir -p build
 	@if [ -f "$(STATS)" ]; then tools/progress.py --functions "$(STATS)"; \
 	 else echo "refresh: no $(STATS) (make ghidra-import), tools/symbols/functions.tsv left as it is"; fi
@@ -127,8 +103,6 @@ refresh: $(VC8)/bin/cl.exe
 	tools/decomp.py linkmap > build/linkmap.md && mv build/linkmap.md docs/linkmap.md
 	tools/progress.py --refresh
 	tools/decomp.py linkstat
-	@if [ -f "$(ORIG)/LEGOBatmanGOG.exe" ]; then LB1_VERSION=gog EXE="$(ORIG)/LEGOBatmanGOG.exe" tools/decomp.py linkstat; \
-	 else echo "refresh: no $(ORIG)/LEGOBatmanGOG.exe, tools/symbols/link-gog.tsv left as it is"; fi
 	@$(MAKE) -s exe || echo "refresh: src/ does not link, the whole exe match counts the last exe that did"
 	tools/decomp.py results || echo "refresh: matching.json left as it is"
 	@git status --short -- tools/symbols docs/linkmap.md docs/badges matching.json README.md
@@ -146,7 +120,7 @@ setup: hooks vc8
 GAME_NAME   := LB1
 GAME_MODULE := LEGOBATMAN
 GAME_EXE    := LEGOBatman.exe
-GAME_VERIFY := verify-steam
+GAME_VERIFY := verify
 -include tools/decomp-tools/annotated/ghidra/ghidra.mk
 
-.PHONY: all symbols verify verify-steam refresh-gog check progress refresh hooks new next brief play steam-crt vendor exe match match-v fmt fmt-check vc8 setup
+.PHONY: all symbols verify check progress refresh hooks new next brief play vendor exe match match-v fmt fmt-check vc8 setup

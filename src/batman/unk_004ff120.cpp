@@ -17,17 +17,17 @@
 #include "worldinfo_type_unk.h"
 #include <stddef.h>
 
-extern i8 g_unk009ce749;
-extern i8 g_unk009ce74a;
-TRANSFORM_TYPE_s g_unk009450e4[3] = {
-    {"Transform_Freeze", (u8 *)&g_unk009ce749},
-    {"Transform_Plant", (u8 *)&g_unk009ce74a},
+extern i8 g_unk009cd749;
+extern i8 g_unk009cd74a;
+TRANSFORM_TYPE_s g_unk009440e4[3] = {
+    {"Transform_Freeze", (u8 *)&g_unk009cd749},
+    {"Transform_Plant", (u8 *)&g_unk009cd74a},
     {0, 0},
 };
-i16 g_unk009451c8 = 4096;
-f32 g_unk009451cc = 0.3f;
-i8 g_unk009ce749 = 0;
-i8 g_unk009ce74a = 0;
+i16 g_unk009441c8 = 4096;
+f32 g_unk009441cc = 0.3f;
+i8 g_unk009cd749 = 0;
+i8 g_unk009cd74a = 0;
 
 static f32 NuFabs(f32 f);
 static f32 NuFsign(f32 f);
@@ -161,7 +161,7 @@ static GIZOBSTACLE_s *Transform_FindFreezeObstacleTarget(GameObject_s *obj,
     do {
       if ((item->flags & 1) != 0 && (item->flags & 2) != 0 &&
           (item->i94 & 2) != 0 &&
-          obj->p54->game_character->transformatron_type == g_unk009ce749 &&
+          obj->p54->game_character->transformatron_type == g_unk009cd749 &&
           item->parts->state != 2 && !(item->v28.x < lo.x) &&
           !(item->v28.x > hi.x) && !(item->v28.z < lo.z) &&
           !(item->v28.z > hi.z) && !(item->v28.y < lo.y) &&
@@ -170,14 +170,14 @@ static GIZOBSTACLE_s *Transform_FindFreezeObstacleTarget(GameObject_s *obj,
         d.y = 0.0f;
         NuVecNorm(&d, &d);
         if (dist < *out) {
-          if (NuACos(d.x * dir.x + d.z * dir.z) < g_unk009451c8) {
+          if (NuACos(d.x * dir.x + d.z * dir.z) < g_unk009441c8) {
             NuSPrintf(buf, "%p [%p]", NuACos(d.x * dir.x + d.z * dir.z),
-                      g_unk009451c8);
+                      g_unk009441c8);
             *out = dist;
             found = item;
           } else {
             NuSPrintf(buf, "%p [%p]", NuACos(d.x * dir.x + d.z * dir.z),
-                      g_unk009451c8);
+                      g_unk009441c8);
           }
         }
       }
@@ -262,7 +262,7 @@ void Transform_DrawBeam(GameObject_s *obj, nuvec_s *target) {
   }
   NuVecDist(target, from, &v);
   kind = obj->p54->game_character->transformatron_type;
-  if (kind == g_unk009ce749) {
+  if (kind == g_unk009cd749) {
     w = v;
     w.y = 0.0f;
     // The original subtracts in 16 bits: its NuASin returns a u16 angle.
@@ -286,7 +286,7 @@ void Transform_DrawBeam(GameObject_s *obj, nuvec_s *target) {
     if (ParticlesPerSecond(3.0f, FRAMETIME) != 0) {
       PlaySfxById(GetSfxId("FreezeGun_Shoot"), target);
     }
-  } else if (kind == g_unk009ce74a) {
+  } else if (kind == g_unk009cd74a) {
     AddVariableShotDebrisEffectTimed5(WORLD->debris_sys->entries[42].effect,
                                       from, &v, 0, 5, FRAMETIME, 0, 0, 0, 0);
     if (ParticlesPerSecond(3.0f, FRAMETIME) != 0) {
@@ -321,8 +321,8 @@ extern nucamera_s *pNuCam;
 struct NURAND_s;
 extern NURAND_s GAMERAND;
 extern f32 FRAMETIME;
-extern f32 g_unk00ab3708;
-extern f32 g_unk00ab370c;
+extern f32 g_unk00ab2708;
+extern f32 g_unk00ab270c;
 
 void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
@@ -333,22 +333,22 @@ void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b) {
   d2 = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
   NuFsqrt(d2);
   NuVecNorm(&dir, &dir);
-  NuVecScale(&dir, &dir, g_unk009451cc);
+  NuVecScale(&dir, &dir, g_unk009441cc);
   NuVecSub(&p, pos, &dir);
-  if (type == g_unk009ce749) {
-    if (g_unk00ab3708 < 1.0f) {
+  if (type == g_unk009cd749) {
+    if (g_unk00ab2708 < 1.0f) {
       AddVariableShotDebrisEffectTimed1(
           world->debris_sys->entries[73].effect, &p,
-          (i32)((1.0f - g_unk00ab3708) * 67.0), FRAMETIME, 0, 0, 0);
+          (i32)((1.0f - g_unk00ab2708) * 67.0), FRAMETIME, 0, 0, 0);
     }
-    if (g_unk00ab3708 > 0.0f) {
+    if (g_unk00ab2708 > 0.0f) {
       if (flag == 0) {
         AddVariableShotDebrisEffectTimed1(world->debris_sys->entries[74].effect,
-                                          &p, (i32)(g_unk00ab3708 * 60.0),
+                                          &p, (i32)(g_unk00ab2708 * 60.0),
                                           FRAMETIME, 0, 0, 0);
       } else {
         AddVariableShotDebrisEffectTimed3(world->debris_sys->entries[75].effect,
-                                          &p, 0, (i32)(g_unk00ab3708 * 120.0),
+                                          &p, 0, (i32)(g_unk00ab2708 * 120.0),
                                           FRAMETIME, &GameCam->render_mtx, 0);
       }
     }
@@ -367,20 +367,20 @@ void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b) {
           pos->z;
       AddGameMessage("!!snow!!!", &q, 1.0f, 0, 0.0f, 200, 200, 200, 0x87, 0.0f);
     }
-  } else if (type == g_unk009ce74a) {
-    if (g_unk00ab370c < 1.0f) {
+  } else if (type == g_unk009cd74a) {
+    if (g_unk00ab270c < 1.0f) {
       AddVariableShotDebrisEffectTimed1(
           world->debris_sys->entries[76].effect, &p,
-          (i32)((1.0f - g_unk00ab370c) * 14.0), FRAMETIME, 0, 0, 0);
+          (i32)((1.0f - g_unk00ab270c) * 14.0), FRAMETIME, 0, 0, 0);
     }
-    if (g_unk00ab370c > 0.0f) {
+    if (g_unk00ab270c > 0.0f) {
       if (flag == 0) {
         AddVariableShotDebrisEffectTimed1(world->debris_sys->entries[77].effect,
-                                          &p, (i32)(g_unk00ab370c * 9.0),
+                                          &p, (i32)(g_unk00ab270c * 9.0),
                                           FRAMETIME, 0, 0, 0);
       } else {
         AddVariableShotDebrisEffectTimed3(world->debris_sys->entries[78].effect,
-                                          &p, 0, (i32)(g_unk00ab370c * 120.0),
+                                          &p, 0, (i32)(g_unk00ab270c * 120.0),
                                           FRAMETIME, &GameCam->render_mtx, 0);
       }
     }
@@ -428,11 +428,11 @@ GameObject_s *Transform_TargettedByObj(void *target) {
 
 struct ANIMPACKET_s;
 struct CHARACTERMODEL_s;
-struct Unk0062bf50;
-struct Unk0062bff0Target;
-struct Unk0062bff0Obj;
-struct Unk0062c070Target;
-struct Unk0062c070Obj;
+struct Unk0062bf20;
+struct Unk0062bfc0Target;
+struct Unk0062bfc0Obj;
+struct Unk0062c040Target;
+struct Unk0062c040Obj;
 struct nupad_s;
 f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
@@ -442,10 +442,10 @@ f32 GameAnimSet_GetCompletionRatio(GAMEANIMSET_s *set);
 struct GIZOBSTACLE_s;
 void GizObstacle_PlayForwards(GIZOBSTACLE_s *obstacle);
 void GizObstacle_PlayBackwards(GIZOBSTACLE_s *obstacle);
-void FUN_0062c880(GameObject_s *obj, i32 item, i32 flag);
-bool IsUnk0062bf50Clear(Unk0062bf50 *p, i32 item);
-Unk0062bff0Target *FUN_0062bff0(Unk0062bff0Obj *o);
-Unk0062c070Target *FUN_0062c070(Unk0062c070Obj *o);
+void FUN_0062c850(GameObject_s *obj, i32 item, i32 flag);
+bool IsUnk0062bf20Clear(Unk0062bf20 *p, i32 item);
+Unk0062bfc0Target *FUN_0062bfc0(Unk0062bfc0Obj *o);
+Unk0062c040Target *FUN_0062c040(Unk0062c040Obj *o);
 void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 void GameCam_Judder(struct GAMECAMERA_s *camera, f32 amount, i32 axis,
@@ -457,8 +457,8 @@ i32 NuAtan2D(f32 dx, f32 dy);
 void Hint_SetComplete(i32 id);
 extern "C" void *memset(void *dst, int c, unsigned int n);
 
-extern i32 g_unk00960e9c;
-extern i32 g_unk00960ed4;
+extern i32 g_unk0095fe9c;
+extern i32 g_unk0095fed4;
 void FUN_00500590(WORLDINFO_s *world, GameObject_s *obj_, i32 flag,
                   f32 radius) {
   GameObject_s *obj = obj_;
@@ -515,7 +515,7 @@ void FUN_00500590(WORLDINFO_s *world, GameObject_s *obj_, i32 flag,
     if (obj->context_phase == 4) {
       GIZMOBLOWUP_s *g = (GIZMOBLOWUP_s *)obj->context_object;
       obj->glow_radius = g->scale * g->fb4;
-      FUN_0062c880(obj, (i32)g, 0x25);
+      FUN_0062c850(obj, (i32)g, 0x25);
       if (done != 0) {
         obj->context_variant_flags |= 0x40;
         NewRumble((nupad_s *)obj->p112c->bound_pad, 0.7f, 0);
@@ -527,7 +527,7 @@ void FUN_00500590(WORLDINFO_s *world, GameObject_s *obj_, i32 flag,
     } else if (obj->context_phase == 5) {
       GIZOBSTACLE_s *o = (GIZOBSTACLE_s *)obj->context_object;
       obj->glow_radius = o->f6c * o->f6c;
-      FUN_0062c880(obj, (i32)o, 0x24);
+      FUN_0062c850(obj, (i32)o, 0x24);
       if ((u8)obj->character_context != 0xff) {
         GizObstacle_PlayForwards((GIZOBSTACLE_s *)obj->context_object);
       }
@@ -589,9 +589,9 @@ void FUN_00500590(WORLDINFO_s *world, GameObject_s *obj_, i32 flag,
   if (ObjLandReady(obj) == 0 && (u8)obj->character_context != 0xa) {
     return;
   }
-  if (!((i32 (*)(Unk0062bf50 *, i32))IsUnk0062bf50Clear)((Unk0062bf50 *)obj,
+  if (!((i32 (*)(Unk0062bf20 *, i32))IsUnk0062bf20Clear)((Unk0062bf20 *)obj,
                                                          0x25) &&
-      !((i32 (*)(Unk0062bf50 *, i32))IsUnk0062bf50Clear)((Unk0062bf50 *)obj,
+      !((i32 (*)(Unk0062bf20 *, i32))IsUnk0062bf20Clear)((Unk0062bf20 *)obj,
                                                          0x24)) {
     return;
   }
@@ -604,9 +604,9 @@ void FUN_00500590(WORLDINFO_s *world, GameObject_s *obj_, i32 flag,
     if (item == 0) {
       return;
     }
-    FUN_0062c880(obj, (i32)item, 0x25);
+    FUN_0062c850(obj, (i32)item, 0x25);
     if (obj->glow_object != 0 && obj->glow_kind == 0x25) {
-      near_item = (GIZMOBLOWUP_s *)FUN_0062bff0((Unk0062bff0Obj *)obj);
+      near_item = (GIZMOBLOWUP_s *)FUN_0062bfc0((Unk0062bfc0Obj *)obj);
     }
     if (near_item != item) {
       return;
@@ -638,17 +638,17 @@ void FUN_00500590(WORLDINFO_s *world, GameObject_s *obj_, i32 flag,
                  ((GIZMOBLOWUP_s *)obj->context_object)->mid_position.z -
                      obj->collision_position.z);
     if ((u16)obj->character_id == (u16)id_MRFREEZE) {
-      Hint_SetComplete(g_unk00960e9c);
+      Hint_SetComplete(g_unk0095fe9c);
       return;
     }
     if ((u16)obj->character_id == id_POISONIVY) {
-      Hint_SetComplete(g_unk00960ed4);
+      Hint_SetComplete(g_unk0095fed4);
     }
     return;
   }
-  FUN_0062c880(obj, (i32)obstacle, 0x24);
+  FUN_0062c850(obj, (i32)obstacle, 0x24);
   if (obj->glow_object != 0 && obj->glow_kind == 0x24) {
-    near_obstacle = (GIZOBSTACLE_s *)FUN_0062c070((Unk0062c070Obj *)obj);
+    near_obstacle = (GIZOBSTACLE_s *)FUN_0062c040((Unk0062c040Obj *)obj);
     *(u32 *)((char *)obstacle + 0x98) |= 1;
   }
   if (near_obstacle != obstacle) {
@@ -675,5 +675,5 @@ void FUN_00500590(WORLDINFO_s *world, GameObject_s *obj_, i32 flag,
   if (obj->context_duration <= 0.0f) {
     obj->context_duration = 2.0f;
   }
-  Hint_SetComplete(g_unk00960e9c);
+  Hint_SetComplete(g_unk0095fe9c);
 }

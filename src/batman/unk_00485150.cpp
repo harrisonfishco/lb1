@@ -27,7 +27,7 @@ struct AIGROUP_s;
 
 i32 bombgen_gizmotype_id = -1;
 void *BombGenerator_PlayerBomb[2] = {0};
-char g_unk009c62d8[2][0x630] = {0};
+char g_unk009c52d8[2][0x630] = {0};
 
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -61,13 +61,13 @@ typedef struct GIZBOMBGENPROGRESS_s {
 
 typedef struct GIZMOSYS_s GIZMOSYS;
 
-extern i32 g_unk009c5a60; // saga: come_from_an_editor
+extern i32 g_unk009c4a60; // saga: come_from_an_editor
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 struct GAMEANIMSET_s;
 void GameAnimSet_SetVisibility(struct GAMEANIMSET_s *set, i32 visible);
-i32 GameAnimSet_ResetUnk00604730(struct GAMEANIMSET_s *set);
+i32 GameAnimSet_ResetUnk00604700(struct GAMEANIMSET_s *set);
 i32 GameAnimSet_Play(struct GAMEANIMSET_s *set, f32 speed, i32 evaluate_state);
 void GameAnimSet_EvalAnim(struct GAMEANIMSET_s *set);
 
@@ -207,7 +207,7 @@ static void GizBombGens_SetResetFlag(void *world_ptr, void *system_ptr,
   Unk4854e0World *world = (Unk4854e0World *)world_ptr;
   GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)system_ptr;
   system->reset = 1;
-  if (g_unk009c5a60 != 0) {
+  if (g_unk009c4a60 != 0) {
     system->kill_bombs_on_reset = 0;
   } else {
     system->kill_bombs_on_reset = world->reset_words[1];
@@ -242,8 +242,8 @@ CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx,
                      u8 flags);
 
 extern i32 netclient;
-extern i32 g_unk00ab3988;
-extern CHEAT_s g_unk00936f10[71];
+extern i32 g_unk00ab2988;
+extern CHEAT_s g_unk00935f10[71];
 struct APIDEBRISSYS_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
@@ -368,7 +368,7 @@ static void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
         if (generator->bomb->b257 != 0 ||
             !(generator->bomb->flags1fc & 0x1000)) {
           generator->bomb = NULL;
-          GameAnimSet_ResetUnk00604730((GAMEANIMSET_s *)generator->anim_set);
+          GameAnimSet_ResetUnk00604700((GAMEANIMSET_s *)generator->anim_set);
           GameAnimSet_EvalAnim((GAMEANIMSET_s *)generator->anim_set);
           GameAnimSet_SetVisibility((GAMEANIMSET_s *)generator->anim_set, 1);
         }
@@ -377,7 +377,7 @@ static void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
         if (generator->f34 > 0.0f) {
           f32 range = generator->f34 * generator->f34;
           near_generator = 0;
-          for (i32 j = 0; j < g_unk00ab3988; j++) {
+          for (i32 j = 0; j < g_unk00ab2988; j++) {
             GameObject_s *player = Player[j];
             if (player != NULL && (player->flags1fc & 1) &&
                 (player->flags1fc & 0x1000) &&
@@ -406,7 +406,7 @@ static void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
                   AddDynamicCreature(model, &position, 0, "dragbomb", NULL,
                                      NULL, 1, NULL, NULL, 0, 0, NULL);
             }
-            if (Cheat_IsOn(&g_unk00936f10[CHEAT_TOWDEATHSTAR])) {
+            if (Cheat_IsOn(&g_unk00935f10[CHEAT_TOWDEATHSTAR])) {
               AddGameDebris(world->debris_sys, 0x40, &position);
               AddGameDebris(world->debris_sys, 0x41, &position);
             }

@@ -9,7 +9,7 @@
 
 #include <string.h>
 
-// 16 pads, 0x84 bytes each (memset(g_nuPads, 0, 0x840) at 0x006d5e60).
+// 16 pads, 0x84 bytes each (memset(g_nuPads, 0, 0x840) at 0x006d5e30).
 struct NuPad {
   unsigned char connected;
   unsigned char pad0[3];
@@ -118,7 +118,7 @@ short PlayerLastPort[4] = {-1, -1, -1, -1};
 
 void NuPadInitPS(NuPad *pad);
 extern "C" int NuPad_Interface_GetMaxDevices(void);
-int GetUnk009d08d0(void);
+int GetUnk009cf8d0(void);
 
 extern "C" unsigned char
 NuPadReadOutputs(int port, unsigned char *lx, unsigned char *ly,
@@ -138,7 +138,7 @@ NuPadCurvePoint g_nuPadCurve[5] = {
 
 int NuFileOpenDF(char *filepath, int mode, NUDATHDR *header, int quiet);
 unsigned int NuFileWriteUnsignedInt(int file, unsigned int value);
-void Unk006ddca0(char *filepath);
+void Unk006ddc70(char *filepath);
 
 static void DeadZoneValueXYProper(int *x_value, int *y_value, int deadzone) {
   int inverse;
@@ -365,7 +365,7 @@ void NuPadProcessReadData(NUGENERICPAD *pad) {
 
 int NuPadGetMaxGamePads(void) { return g_nuPadUnk099f2dc; }
 
-void NuPadUnk006d5ca0(int value) { g_nuPadUnk099f2dc = value; }
+void NuPadUnk006d5c70(int value) { g_nuPadUnk099f2dc = value; }
 
 void NuPadMapPortToPS2Port(int pad, int port) {
   if (g_nuPadUnk0aecb64[pad].value >= 0)
@@ -626,9 +626,9 @@ void NuPadUpdatePads(void) {
   max_interface_devices = NuPad_Interface_GetMaxDevices();
   max_game_pads = NuPadGetMaxGamePads();
 
-  if (GetUnk009d08d0() == g_nuPadUnk0b03940)
+  if (GetUnk009cf8d0() == g_nuPadUnk0b03940)
     return;
-  g_nuPadUnk0b03940 = GetUnk009d08d0();
+  g_nuPadUnk0b03940 = GetUnk009cf8d0();
 
   for (i = 0; i < max_interface_devices; i++) {
     SCANNED[i].is_valid = NuPadReadOutputs(
@@ -646,7 +646,7 @@ void NuPadUpdatePads(void) {
   if (nuapi.pad_record.should_end == 1) {
     switch (nuapi.pad_record.mode) {
     case 1:
-      Unk006ddca0(nuapi.pad_record.filepath);
+      Unk006ddc70(nuapi.pad_record.filepath);
       break;
     case 2:
       nuapi.pad_record.mode = 0;
@@ -747,7 +747,7 @@ void NuPadUpdatePads(void) {
 }
 
 // Saves a finished pad recording (size, data, 0xe0f trailer) to filepath.
-void Unk006ddca0(char *filepath) {
+void Unk006ddc70(char *filepath) {
   if (nuapi.pad_record.mode == 1 &&
       nuapi.pad_record.record.u8_ptr != nuapi.pad_record.buf_start) {
     if (filepath != 0) {
@@ -767,10 +767,10 @@ void Unk006ddca0(char *filepath) {
 }
 
 // Ends recording (saving it) or playback.
-void Unk006ddd30(void) {
+void Unk006ddd00(void) {
   switch (nuapi.pad_record.mode) {
   case 1:
-    Unk006ddca0(nuapi.pad_record.filepath);
+    Unk006ddc70(nuapi.pad_record.filepath);
     break;
   case 2:
     nuapi.pad_record.mode = 0;
@@ -797,7 +797,7 @@ void NuPadRecordLoad(char *filepath, VARIPTR *buffer, VARIPTR end) {
           (unsigned char *)(((unsigned int)nuapi.pad_record.record.u8_ptr + 3) &
                             ~3);
       if (nuapi.pad_record.record.u8_ptr == 0) {
-        Unk006d24b0();
+        Unk006d2480();
         return;
       }
       nuapi.pad_record.buf_start = nuapi.pad_record.record.u8_ptr;

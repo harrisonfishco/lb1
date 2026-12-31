@@ -1,5 +1,5 @@
-// nu2api/nucore/numem_gen.cpp: between nufile_gen.cpp (0x006e0830) and
-// nufile_pc.cpp (0x006e3430).
+// nu2api/nucore/numem_gen.cpp: between nufile_gen.cpp (0x006e0800) and
+// nufile_pc.cpp (0x006e3400).
 
 #include "common.h"
 #include <string.h>
@@ -37,17 +37,17 @@ static i32 alloccnt = 0;
 static NUMEMEXTERNAL *memexternal = 0;
 void *NuMem_Heap = 0;
 i32 highallocaddr = 0;
-static i32 g_nuMemUnk00b03968 = 0;
+static i32 g_nuMemUnk00b02968 = 0;
 extern "C" char g_nuFileAppDirectory[256] = {0};
 
 // Empty debug hooks (allocation failure / bad size reports).
-static void NuMemDebugUnk006e1b90(...) {}
+static void NuMemDebugUnk006e1b60(...) {}
 
-static void NuMemDebugUnk006e1ba0(...) {}
+static void NuMemDebugUnk006e1b70(...) {}
 
-void Unk_006e1ba0(void) {}
+void Unk_006e1b70(void) {}
 
-static void NuMemDebugUnk006e1bb0(...) {}
+static void NuMemDebugUnk006e1b80(...) {}
 
 #include "../numath/nuinline_unk.h"
 
@@ -105,7 +105,7 @@ void NuMemSetExternal(variptr_u *cursor, variptr_u *end) {
   }
 }
 
-i32 NuMemGetUnk00b03968(void) { return g_nuMemUnk00b03968; }
+i32 NuMemGetUnk00b02968(void) { return g_nuMemUnk00b02968; }
 
 extern "C" void *NuMemAlloc(int size) {
   void *ptr;
@@ -141,8 +141,8 @@ extern "C" void *NuMemAlloc(int size) {
   endaddr = (int)ptr + size;
   if (endaddr > highallocaddr)
     highallocaddr = endaddr;
-  if (endaddr > g_nuMemUnk00b03968)
-    g_nuMemUnk00b03968 = endaddr;
+  if (endaddr > g_nuMemUnk00b02968)
+    g_nuMemUnk00b02968 = endaddr;
   return ptr;
 }
 
@@ -166,7 +166,7 @@ extern "C" void *NuMemAllocFn(int size, const char *file, int line) {
   MEMBLK_TAIL *tail;
 
   if (size <= 0)
-    NuMemDebugUnk006e1b90(size, file, line);
+    NuMemDebugUnk006e1b60(size, file, line);
 
   if (memexternal != 0) {
     memexternal->cursor->addr = (memexternal->cursor->addr + 0xf) & ~0xf;
@@ -175,7 +175,7 @@ extern "C" void *NuMemAllocFn(int size, const char *file, int line) {
       memexternal->cursor->addr += size;
       return ptr;
     }
-    NuMemDebugUnk006e1b90(size, file, line);
+    NuMemDebugUnk006e1b60(size, file, line);
     return 0;
   }
 
@@ -199,8 +199,8 @@ extern "C" void *NuMemAllocFn(int size, const char *file, int line) {
   }
 
   if (rv == 0) {
-    NuMemDebugUnk006e1bb0(size, file, line);
-    NuMemDebugUnk006e1b90(size, file, line);
+    NuMemDebugUnk006e1b80(size, file, line);
+    NuMemDebugUnk006e1b60(size, file, line);
   } else {
     memset(rv, 0, size + strlen(file) + 0x2d);
     totalloc += size;
@@ -222,8 +222,8 @@ extern "C" void *NuMemAllocFn(int size, const char *file, int line) {
   endaddr = (int)rv + size;
   if (endaddr > highallocaddr)
     highallocaddr = endaddr;
-  if (endaddr > g_nuMemUnk00b03968)
-    g_nuMemUnk00b03968 = endaddr;
+  if (endaddr > g_nuMemUnk00b02968)
+    g_nuMemUnk00b02968 = endaddr;
   return rv;
 }
 
@@ -237,7 +237,7 @@ extern "C" void *NuMemReAllocFn(void *addr, int size, const char *file,
   MEMBLK_HEAD *list;
 
   if (memexternal != 0) {
-    NuMemDebugUnk006e1b90();
+    NuMemDebugUnk006e1b60();
     memexternal->cursor->addr = (memexternal->cursor->addr + 0xf) & ~0xf;
     if (memexternal->end.addr - memexternal->cursor->addr >= (u32)size) {
       ptr = memexternal->cursor->void_ptr;
@@ -271,7 +271,7 @@ extern "C" void *NuMemReAllocFn(void *addr, int size, const char *file,
 
   rv = (char *)realloc(head, size + strlen(file) + 0x2d);
   if (rv == 0) {
-    NuMemDebugUnk006e1bb0(size, file, line);
+    NuMemDebugUnk006e1b80(size, file, line);
   } else {
     totalloc += size - ((MEMBLK_HEAD *)rv)->size;
     ((MEMBLK_HEAD *)rv)->size = size;
@@ -290,8 +290,8 @@ extern "C" void *NuMemReAllocFn(void *addr, int size, const char *file,
   endaddr = (int)rv + size;
   if (endaddr > highallocaddr)
     highallocaddr = endaddr;
-  if (endaddr > g_nuMemUnk00b03968)
-    g_nuMemUnk00b03968 = endaddr;
+  if (endaddr > g_nuMemUnk00b02968)
+    g_nuMemUnk00b02968 = endaddr;
   return rv;
 }
 
@@ -300,19 +300,19 @@ extern "C" void NuMemFreeFn(void *addr, const char *file, int line) {
   MEMBLK_TAIL *tail;
 
   if (memexternal != 0)
-    NuMemDebugUnk006e1b90();
+    NuMemDebugUnk006e1b60();
   if (addr == 0) {
-    NuMemDebugUnk006e1bb0(file, line);
+    NuMemDebugUnk006e1b80(file, line);
     return;
   }
   head = (MEMBLK_HEAD *)addr - 1;
   tail = (MEMBLK_TAIL *)((char *)addr + head->size);
   if (NuMemMarkDiffers(tail->mark, blk_end) != 0)
-    NuMemDebugUnk006e1bb0(file, line, tail);
+    NuMemDebugUnk006e1b80(file, line, tail);
   if (NuMemMarkDiffers(head->mark, blk_hdr) != 0)
-    NuMemDebugUnk006e1bb0(file, line, head->mark);
+    NuMemDebugUnk006e1b80(file, line, head->mark);
   if (head->succ == 0 && head->prev == 0)
-    NuMemDebugUnk006e1bb0(file, line);
+    NuMemDebugUnk006e1b80(file, line);
   if (head->succ != 0)
     head->succ->prev = head->prev;
   if (head->prev != 0)
@@ -328,7 +328,7 @@ extern "C" void NuMemFreeFn(void *addr, const char *file, int line) {
     free(head);
 }
 
-extern "C" void *NuMemCheckUnk006e2260(void) {
+extern "C" void *NuMemCheckUnk006e2230(void) {
   MEMBLK_HEAD *record;
   MEMBLK_TAIL *tail;
   char *data;
@@ -342,12 +342,12 @@ extern "C" void *NuMemCheckUnk006e2260(void) {
     file = data + record->size + sizeof(MEMBLK_TAIL);
     different = memcmp(record->mark, blk_hdr, sizeof(record->mark));
     if (different != 0) {
-      NuMemDebugUnk006e1bb0(record, file, record->line);
+      NuMemDebugUnk006e1b80(record, file, record->line);
       return record;
     }
     different = memcmp(tail, blk_end, sizeof(*tail));
     if (different != 0) {
-      NuMemDebugUnk006e1bb0(tail, file, record->line);
+      NuMemDebugUnk006e1b80(tail, file, record->line);
       return tail;
     }
     record = record->succ;
@@ -362,18 +362,18 @@ extern "C" void NuMemDumpFn(int min_size) {
   while (record != 0) {
     char *file = (char *)(record + 1) + record->size + sizeof(MEMBLK_TAIL);
     if ((i32)record->size >= min_size) {
-      NuMemDebugUnk006e1bb0(file, record->line, record->cnt, record->size);
+      NuMemDebugUnk006e1b80(file, record->line, record->cnt, record->size);
     }
     next = record->succ;
     if (record->succ == (MEMBLK_HEAD *)0xfefefefe) {
-      NuMemDebugUnk006e1b90();
+      NuMemDebugUnk006e1b60();
     }
     if (next != 0 && next->succ == (MEMBLK_HEAD *)0xfefefefe) {
-      NuMemDebugUnk006e1b90();
+      NuMemDebugUnk006e1b60();
     }
     record = next;
   }
-  NuMemDebugUnk006e1bb0(totalloc);
+  NuMemDebugUnk006e1b80(totalloc);
 }
 
 extern "C" void NuMemFlushFn(void) {
@@ -444,12 +444,12 @@ void NuMemDestroyDiscardable(NUMEMDISCARDABLE *buffer) {
   NuMemFreeFn(buffer, ".\\numem_gen.cpp", 0x8a);
 }
 
+void Unk_006e2570(void) {}
+
+void Unk_006e2580(i32 unused) {}
+
+i32 Unk_006e2590(void) { return 0; }
+
 void Unk_006e25a0(void) {}
 
-void Unk_006e25b0(i32 unused) {}
-
-i32 Unk_006e25c0(void) { return 0; }
-
-void Unk_006e25d0(void) {}
-
-i32 Unk_006e25e0(void) { return 0; }
+i32 Unk_006e25b0(void) { return 0; }

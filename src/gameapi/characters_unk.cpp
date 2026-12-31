@@ -28,13 +28,13 @@ typedef struct CHARSCENE_s {
   NUHSPECIAL special; // 0x04
 } CHARSCENE;
 
-i32 g_unk00963c54 = -1;
+i32 g_unk00962c54 = -1;
 char IconPath[64] = "stuff\\icons\\";
-char g_unk00963c98[26] = "stuff\\icons\\icons_all.gsc";
+char g_unk00962c98[26] = "stuff\\icons\\icons_all.gsc";
 i32 drawcharicon_i_panel = -1;
 struct CHARACTERMODEL_s;
 i32 MakeLayerList_Index(struct CHARACTERMODEL_s *model, i16 *layers, u32 mask);
-GCDATA g_unk00963cd0 = {
+GCDATA g_unk00962cd0 = {
     MakeLayerList_Index,
     0,
     0,
@@ -189,7 +189,7 @@ GCDATA g_unk00963cd0 = {
     {0},
     0,
     {0}};
-f32 g_unk00963fb0 = 0.03f;
+f32 g_unk00962fb0 = 0.03f;
 i32 g_hoseUseCharTexture = 1;
 static NUGSCN **IconScene = 0;
 SHADOWMTL_s *g_hoseMtl = 0;
@@ -199,31 +199,31 @@ i32 CHARCOUNT = 0;
 static CHARSCENE *CharScene_Area = 0;
 GAMECHARACTERDATA_s *GCDataList = 0;
 u8 *Game_CharacterSave = 0;
-u32 g_unk00acb834 = 0;
-i32 g_unk00acb838 = 0;
-i32 g_unk00acb83c = 0;
-u32 *g_unk00acb840 = 0;
-i32 g_unk00acb844 = 0;
+u32 g_unk00aca834 = 0;
+i32 g_unk00aca838 = 0;
+i32 g_unk00aca83c = 0;
+u32 *g_unk00aca840 = 0;
+i32 g_unk00aca844 = 0;
 CHARVARIANT *CharVariants = 0;
 i32 CharVariantCount = 0;
-i32 g_unk00acb850 = 0;
+i32 g_unk00aca850 = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef CHARLAYER_s CHARLAYER;
 
-void CharacterBitsClear() { memset(g_unk00acb840, 0, 0x2c); }
+void CharacterBitsClear() { memset(g_unk00aca840, 0, 0x2c); }
 
-void Unk_0061f120(i32 idx) {
+void Unk_0061f0f0(i32 idx) {
   if (idx >= 0 && idx < CHARCOUNT) {
-    g_unk00acb840[idx / 32] |= idx & 0x1f;
+    g_unk00aca840[idx / 32] |= idx & 0x1f;
   }
 }
 
-i32 Unk_0061f150(i32 idx) {
+i32 Unk_0061f120(i32 idx) {
   if (idx >= 0 && idx < CHARCOUNT) {
-    if ((g_unk00acb840[idx / 32] & idx) & 0x1f)
+    if ((g_unk00aca840[idx / 32] & idx) & 0x1f)
       return 1;
   }
   return 0;
@@ -483,10 +483,10 @@ i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
 struct LEVELOBJECT;
 extern LEVELOBJECT *ObjTabList;
 extern nugscn_s *things_scene;
-extern i32 g_unk009631b4;
-extern i32 g_unk009631b8;
+extern i32 g_unk009621b4;
+extern i32 g_unk009621b8;
 
-void FUN_0061f8f0(i32 id, SUIT_s *name, f32 x, f32 y, f32 z, f32 scale,
+void FUN_0061f8c0(i32 id, SUIT_s *name, f32 x, f32 y, f32 z, f32 scale,
                   i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
                   NUHSPECIAL *special) {
   NUHSPECIAL local;
@@ -499,8 +499,8 @@ void FUN_0061f8f0(i32 id, SUIT_s *name, f32 x, f32 y, f32 z, f32 scale,
   WORLDINFO_s *world;
 
   world = WorldInfo_CurrentlyActive();
-  saved = g_unk00acb844;
-  g_unk00acb844 = 0;
+  saved = g_unk00aca844;
+  g_unk00aca844 = 0;
   drawcharicon_i_panel = -1;
   if ((Unk426270Sc *)ObjTabList == 0 || world == 0)
     return;
@@ -524,12 +524,12 @@ void FUN_0061f8f0(i32 id, SUIT_s *name, f32 x, f32 y, f32 z, f32 scale,
                       alpha_a);
   } else {
     if (id == -1) {
-      idx = g_unk009631b4;
+      idx = g_unk009621b4;
     } else {
       idx = CDataList[id].icon_model;
       if (idx == -1)
         return;
-      if (GCDataList[id].movement_type == 0 && idx != g_unk009631b8)
+      if (GCDataList[id].movement_type == 0 && idx != g_unk009621b8)
         idx = idx + 1;
     }
     if (idx == -1)
@@ -824,7 +824,7 @@ void DrawHoseEx(HOSECHARDATA_s *data, numtx_s *mtx, SHADOWMTL_s *mtl,
           o[2] = p->z;
           o[3] = 1.0f;
         }
-        NuRndrCurve(out[0], n, 3, 10.0f, g_unk00963fb0, mtl, -1, 0.0f);
+        NuRndrCurve(out[0], n, 3, 10.0f, g_unk00962fb0, mtl, -1, 0.0f);
       }
     }
   }
@@ -856,17 +856,17 @@ struct CharPlayerView {
 
 void CharacterBitsAlloc(u32 *cursor) {
   *cursor = (*cursor + 3) & ~3;
-  g_unk00acb840 = (u32 *)*cursor;
+  g_unk00aca840 = (u32 *)*cursor;
   *cursor += 0x2c;
-  memset(g_unk00acb840, 0, 0x2c);
+  memset(g_unk00aca840, 0, 0x2c);
 }
 
-char *FUN_00620440(u32 mask) {
+char *FUN_00620410(u32 mask) {
   i32 i;
   for (i = 0; i < apicharsys->loaded_model_count; i++) {
     i32 id = apicharsys->models[i].model_id;
     if (Collection_Got(id) && (GCDataList[id].abilities & mask) == mask) {
-      CharPlayerView *p = (CharPlayerView *)g_obj00acad30.chars;
+      CharPlayerView *p = (CharPlayerView *)g_obj00ac9d30.chars;
       if (p == NULL || (id != p->a && id != p->b))
         return (char *)&apicharsys->models[i].model_id;
     }
@@ -876,7 +876,7 @@ char *FUN_00620440(u32 mask) {
 
 void Move_DEFAULT(struct GameObject_s *object);
 
-i32 FUN_006204d0(u32 mask, struct APICHARACTERMODELLIST_s *list, i32 flag) {
+i32 FUN_006204a0(u32 mask, struct APICHARACTERMODELLIST_s *list, i32 flag) {
   i16 ids[500];
   i32 n = 0;
   CHARACTERDATA *c = CDataList;
@@ -884,11 +884,11 @@ i32 FUN_006204d0(u32 mask, struct APICHARACTERMODELLIST_s *list, i32 flag) {
   for (i32 i = 0; i < CHARCOUNT; i++, c++, g++) {
     if (list != NULL && InModelList(list, i, NULL) != 0)
       continue;
-    if (flag != 0 && FUN_00620440(mask) != NULL)
+    if (flag != 0 && FUN_00620410(mask) != NULL)
       continue;
-    if ((CharPlayerView *)g_obj00acad30.chars != NULL &&
-        (i == ((CharPlayerView *)g_obj00acad30.chars)->a ||
-         i == ((CharPlayerView *)g_obj00acad30.chars)->b))
+    if ((CharPlayerView *)g_obj00ac9d30.chars != NULL &&
+        (i == ((CharPlayerView *)g_obj00ac9d30.chars)->a ||
+         i == ((CharPlayerView *)g_obj00ac9d30.chars)->b))
       continue;
     if ((void *)c->move_fn == (void *)Move_DEFAULT)
       continue;
@@ -907,14 +907,14 @@ i32 FUN_006204d0(u32 mask, struct APICHARACTERMODELLIST_s *list, i32 flag) {
   return -1;
 }
 
-i32 FUN_00620640(u32 mask, i32 want) {
+i32 FUN_00620610(u32 mask, i32 want) {
   i16 ids[500];
   i32 n = 0;
   CHARACTERDATA *c = CDataList;
   GCDATA *g = GCDataList;
   for (i32 i = 0; i < CHARCOUNT; i++, c++, g++) {
     CharPlayerView *value4;
-    value4 = (CharPlayerView *)g_obj00acad30.chars;
+    value4 = (CharPlayerView *)g_obj00ac9d30.chars;
     if (value4 != NULL && (i == value4->a || i == value4->b))
       continue;
     if ((void *)c->move_fn == (void *)Move_DEFAULT)
@@ -934,6 +934,6 @@ i32 FUN_00620640(u32 mask, i32 want) {
   return -1;
 }
 
-void Unk_00620780(void) {}
+void Unk_00620750(void) {}
 
-void Unk_00620790(void) {}
+void Unk_00620760(void) {}

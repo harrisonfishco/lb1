@@ -23,7 +23,7 @@ struct Screen {
   float2 eye : TEXCOORD1;
 };
 
-// GLOBAL: LEGOBATMAN 0x0088fe58 g_unk0088fe58 vs_3_0 ssao_vx
+// GLOBAL: LEGOBATMAN 0x0088f988 g_unk0088f988 vs_3_0 ssao_vx
 Screen ssao_vx(float4 position : POSITION, float2 uv : TEXCOORD0) {
   Screen OUT;
   OUT.position = position;
@@ -65,9 +65,9 @@ float tanToSin(float x) {
   return x * rsqrt(x * x + 1);
 }
 
-// GLOBAL: LEGOBATMAN 0x0088ff68 g_unk0088ff68 ps_3_0 ssao_px /Gfp /DDEPTH=wxy
-// GLOBAL: LEGOBATMAN 0x00891028 g_unk00891028 ps_3_0 ssao_px /Gfp
-// GLOBAL: LEGOBATMAN 0x00891f08 g_unk00891f08 ps_3_0 ssao_px /Gfp /DDEPTH=xyz
+// GLOBAL: LEGOBATMAN 0x0088fa98 g_unk0088fa98 ps_3_0 ssao_px /Gfp /DDEPTH=wxy
+// GLOBAL: LEGOBATMAN 0x00890b58 g_unk00890b58 ps_3_0 ssao_px /Gfp
+// GLOBAL: LEGOBATMAN 0x00891a38 g_unk00891a38 ps_3_0 ssao_px /Gfp /DDEPTH=xyz
 float4 ssao_px(float2 uv : TEXCOORD0) : COLOR {
   float3 normal = tex2Dlod(normal_tex, float4(uv, 0, 0)).xyz;
   clip(0.1 - normal.z);
@@ -121,7 +121,7 @@ float4 ssao_px(float2 uv : TEXCOORD0) : COLOR {
 sampler2D color_tex : register(s0);
 
 // Lays a picture's red over the scene as darkness.
-// GLOBAL: LEGOBATMAN 0x00892fc8 g_unk00892fc8 ps_3_0 ssaoBlend_px /Gfp
+// GLOBAL: LEGOBATMAN 0x00892af8 g_unk00892af8 ps_3_0 ssaoBlend_px /Gfp
 float4 ssaoBlend_px(float2 uv : TEXCOORD0) : COLOR {
   return float4(0, 0, 0, tex2D(color_tex, uv).x);
 }

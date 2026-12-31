@@ -63,7 +63,7 @@ void AddLevelSfxFromName(char *sfx_name, i32 *sfx_ids, i32 *sfx_count,
 void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
 void AddLevelSfxGizmoSys(GIZMOSYS_s *gizmo_sys, void *world, i32 *sfx_ids,
                          i32 *sfx_count, i32 max_sfx);
-void FUN_005f0290(i32 unused, i32 *ids, i32 *count, i32 maximum);
+void FUN_005f0260(i32 unused, i32 *ids, i32 *count, i32 maximum);
 struct MISSIONDATA_s;
 struct MISSIONSYS_s;
 MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
@@ -78,10 +78,10 @@ extern "C" void TerrainForEachSoundId(i32 *list, void (*cb)(i32));
 extern DETONATORSYS_s *Detonator;
 extern LEVELDATA_s *STATUS_LDATA; // the status level
 extern LEVELDATA_s *CREDITS_LDATA;
-extern AREADATA_s *g_unk009ca8d8;
-extern LEVELDATA_s *g_unk009ca7c4;
-extern LEVELDATA_s *g_unk009ca7cc;
-extern LEVELDATA_s *g_unk009ca838;
+extern AREADATA_s *g_unk009c98d8;
+extern LEVELDATA_s *g_unk009c97c4;
+extern LEVELDATA_s *g_unk009c97cc;
+extern LEVELDATA_s *g_unk009c9838;
 extern i32 Arcade;
 extern i32 VehicleArea;
 extern i16 id_RIDDLER;
@@ -263,7 +263,7 @@ void SetLevelSfxBits(WORLDINFO_s *world) {
       AddSfxIdUnique0059f2d0(0xc0, sfx_ids, &sfx_count, 0x400);
       AddSfxIdUnique0059f2d0(0xc2, sfx_ids, &sfx_count, 0x400);
       AddSfxIdUnique0059f2d0(0xc3, sfx_ids, &sfx_count, 0x400);
-    } else if (world->area == g_unk009ca8d8) {
+    } else if (world->area == g_unk009c98d8) {
       AddSfxIdUnique0059f2d0(0xc5, sfx_ids, &sfx_count, 0x400);
     }
   }
@@ -440,17 +440,17 @@ void SetLevelSfxBits(WORLDINFO_s *world) {
     AddLevelSfxFromName("ui_DoubleScoreEntry", sfx_ids, &sfx_count, 0x400);
     AddLevelSfxFromName("ui_DoubleScoreText", sfx_ids, &sfx_count, 0x400);
   }
-  if (world->current_level == g_unk009ca7c4) {
+  if (world->current_level == g_unk009c97c4) {
     AddLevelSfxFromName("Sprinkler_Lp", sfx_ids, &sfx_count, 0x400);
   }
-  if (world->current_level == g_unk009ca7cc) {
+  if (world->current_level == g_unk009c97cc) {
     AddLevelSfxFromName("GreenManGrow", sfx_ids, &sfx_count, 0x400);
   }
-  if (world->current_level == g_unk009ca838) {
+  if (world->current_level == g_unk009c9838) {
     AddLevelSfxFromName("Canon_fire_comedy", sfx_ids, &sfx_count, 0x400);
   }
   AddLevelSfxGizmoSys(world->gizmo_sys, world, sfx_ids, &sfx_count, 0x400);
-  FUN_005f0290((i32)world, sfx_ids, &sfx_count, 0x400);
+  FUN_005f0260((i32)world, sfx_ids, &sfx_count, 0x400);
   Unk_CollectEntryIds((i32 *)sfx_ids, (i32 *)&sfx_count, world);
   for (i = 0; i < 0x640; i++) {
     u32 bits = 16;

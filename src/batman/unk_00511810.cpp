@@ -23,12 +23,12 @@ struct Unk00511870Locator {
 
 extern GameObject_s *Player[8];
 extern GameObject_s *player;
-static Unk00511870Locator *g_unk009cf568;
+static Unk00511870Locator *g_unk009ce568;
 
 struct AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name);
 
 void fairgroundBad_a_Init(WORLDINFO_s *world) {
-  g_unk009cf568 =
+  g_unk009ce568 =
       (Unk00511870Locator *)AIPathFindLocator(world->aisys, "Split_Party");
 }
 
@@ -48,7 +48,7 @@ void FUN_00511870(WORLDINFO_s *world) {
   i32 count = 0;
   GameObject_s *found = NULL;
   nuvec_s *position = NULL;
-  if (g_unk009cf568 == NULL) {
+  if (g_unk009ce568 == NULL) {
     return;
   }
   for (i32 i = 0; i < 8; i++) {
@@ -68,17 +68,17 @@ void FUN_00511870(WORLDINFO_s *world) {
   if (found == NULL) {
     return;
   }
-  g_unk009cf568->position = *position;
+  g_unk009ce568->position = *position;
   if (player->collision_position.y < 1.1f) {
-    g_unk009cf568->position.y = 1.5f;
+    g_unk009ce568->position.y = 1.5f;
   } else {
-    g_unk009cf568->position.y = 0.0f;
+    g_unk009ce568->position.y = 0.0f;
   }
-  g_unk009cf568->position.y =
-      GameShadow(NULL, &g_unk009cf568->position, 0.2f, -1);
-  AISysGetPathPos2((AISYS_s *)world->aisys, &g_unk009cf568->position,
-                   (struct AIPATHINFO_s *)g_unk009cf568->path_info,
-                   &g_unk009cf568->position, NULL, 0xff);
+  g_unk009ce568->position.y =
+      GameShadow(NULL, &g_unk009ce568->position, 0.2f, -1);
+  AISysGetPathPos2((AISYS_s *)world->aisys, &g_unk009ce568->position,
+                   (struct AIPATHINFO_s *)g_unk009ce568->path_info,
+                   &g_unk009ce568->position, NULL, 0xff);
 }
 
 void Unk_00511a10(void) {}

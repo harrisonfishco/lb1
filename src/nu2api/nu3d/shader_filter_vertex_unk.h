@@ -1,4 +1,4 @@
-// The vertex tests of PC_SHADER_MATERIAL_FILTER. unk_00693240.cpp holds their
+// The vertex tests of PC_SHADER_MATERIAL_FILTER. unk_00693210.cpp holds their
 // copies and writes them itself, in address order.
 #pragma once
 

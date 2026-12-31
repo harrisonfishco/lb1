@@ -8,245 +8,245 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
 
-extern i16 g_unk009cd6e4;
-extern i16 g_unk009cd6e8;
-extern i16 g_unk009cd6ec;
-extern i16 g_unk009cd6f0;
-extern i16 g_unk009cd6f4;
-extern i16 g_unk009cd6f8;
-extern i16 g_unk009cd6fc;
-extern i16 g_unk009cd700;
-extern i16 g_unk009cd704;
-extern i16 g_unk009cd708;
-extern i16 g_unk009cd70c;
-extern i16 g_unk009cd710;
-extern i16 g_unk009cd714;
-extern i16 g_unk009cd718;
-extern i16 g_unk009cd71c;
-extern i16 g_unk009cd720;
-extern i16 g_unk009cd724;
-extern i16 g_unk009cd728;
-extern i16 g_unk009cd72c;
-extern i16 g_unk009cd730;
-extern i16 g_unk009cd734;
-extern i16 g_unk009cd738;
-extern i16 g_unk009cd73c;
-extern i16 g_unk009cd740;
-extern i16 g_unk009cd744;
-extern i16 g_unk009cd748;
-extern i16 g_unk009cd74c;
-extern i16 g_unk009cd750;
-extern i16 g_unk009cd754;
-extern i16 g_unk009cd758;
-extern i16 g_unk009cd75c;
-extern i16 g_unk009cd760;
-extern i16 g_unk009cd764;
-extern i16 g_unk009cd768;
-extern i16 g_unk009cd76c;
-extern i16 g_unk009cd770;
-extern i16 g_unk009cd774;
-extern i16 g_unk009cd778;
-extern i16 g_unk009cd77c;
-extern i16 g_unk009cd780;
-extern i16 g_unk009cd784;
-extern i16 g_unk009cd788;
-extern i16 g_unk009cd78c;
-extern i16 g_unk009cd790;
-extern i16 g_unk009cd794;
-extern i16 g_unk009cd798;
-extern i16 g_unk009cd7a0;
-extern i16 g_unk009cd7a4;
-extern i16 g_unk009cd7a8;
-extern i16 g_unk009cd7ac;
-extern i16 g_unk009cd7b0;
-extern i16 g_unk009cd7b4;
-extern i16 g_unk009cd7b8;
-extern i16 g_unk009cd7bc;
-extern i16 g_unk009cd7c0;
-extern i16 g_unk009cd82c;
-extern i16 g_unk009cd830;
-extern i16 g_unk009cd834;
-extern i16 g_unk009cd838;
-extern i16 g_unk009cd83c;
-extern i16 g_unk009cd840;
-extern i16 g_unk009cd844;
-extern i16 g_unk009cd848;
-extern i16 g_unk009cd84c;
-extern i16 g_unk009cd85c;
-extern i16 g_unk009cd860;
-extern i16 g_unk009cd864;
-extern i16 g_unk009cd868;
-extern i16 g_unk009cd870;
-extern i16 g_unk009cd874;
-extern i16 g_unk009cd87c;
-extern i16 g_unk009cd880;
-extern i16 g_unk009cd888;
-extern i16 g_unk009cd88c;
-extern i16 g_unk009cd890;
-extern i16 g_unk009cd898;
-extern i16 g_unk009cd89c;
-extern i16 g_unk009cd8a0;
-extern i16 g_unk009cd8a4;
-extern i16 g_unk009cd8a8;
-extern i16 g_unk009cd8b4;
-extern i16 g_unk009cd8bc;
-extern i16 g_unk009cd8c4;
-extern i16 g_unk009cd8c8;
-extern i16 g_unk009cd8cc;
-extern i16 g_unk009cd8d4;
-extern i16 g_unk009cd8d8;
-extern i16 g_unk009cd8dc;
-extern i16 g_unk009cd8e0;
-extern i16 g_unk009cd8e4;
-extern i16 g_unk009cd8e8;
-extern i16 g_unk009cd8ec;
-extern i16 g_unk009cd8f0;
-extern i16 g_unk009cd8f4;
-extern i16 g_unk009cd8fc;
-extern i16 g_unk009cd900;
-extern i16 g_unk009cd904;
-extern i16 g_unk009cd908;
-extern i16 g_unk009cd90c;
-extern i16 g_unk009cd910;
-extern i16 g_unk009cd914;
-extern i16 g_unk009cd91c;
-extern i16 g_unk009cd920;
-extern i16 g_unk009cd924;
-extern i16 g_unk009cd92c;
-extern i16 g_unk009cd930;
-extern i16 g_unk009cd934;
-extern i16 g_unk009cd93c;
-extern i16 g_unk009cd940;
-extern i16 g_unk009cd944;
-extern i16 g_unk009cd948;
-extern i16 g_unk009cd94c;
-extern i16 g_unk009cd950;
-extern i16 g_unk009cd954;
-extern i16 g_unk009cd958;
-extern i16 g_unk009cd960;
-extern i16 g_unk009cd964;
-extern i16 g_unk009cd968;
-extern i16 g_unk009cd96c;
-extern i16 g_unk009cd970;
-extern i16 g_unk009cd974;
-extern i16 g_unk009cd978;
-extern i16 g_unk009cd980;
-extern i16 g_unk009cd984;
-extern i16 g_unk009cd988;
-extern i16 g_unk009cd98c;
-extern i16 g_unk009cd990;
-extern i16 g_unk009cd994;
-extern i16 g_unk009cd998;
-extern i16 g_unk009cd99c;
-extern i16 g_unk009cd9a0;
-extern i16 g_unk009cd9ac;
-extern i16 g_unk009cd9b0;
-extern i16 g_unk009cd9b4;
-extern i16 g_unk009cd9b8;
-extern i16 g_unk009cd9bc;
-extern i16 g_unk009cd9c0;
-extern i16 g_unk009cd9c4;
-extern i16 g_unk009cd9c8;
-extern i16 g_unk009cd9cc;
-extern i16 g_unk009cd9d0;
-extern i16 g_unk009cd9d4;
-extern i16 g_unk009cd9d8;
-extern i16 g_unk009cd9dc;
-extern i16 g_unk009cd9e8;
-extern i16 g_unk009cd9ec;
-extern i16 g_unk009cd9f0;
-extern i16 g_unk009cd9f4;
-extern i16 g_unk009cd9f8;
-extern i16 g_unk009cd9fc;
-extern i16 g_unk009cda00;
-extern i16 g_unk009cda0c;
-extern i16 g_unk009cda10;
-extern i16 g_unk009cda14;
-extern i16 g_unk009cda18;
-extern i16 g_unk009cda1c;
-extern i16 g_unk009cda20;
-extern i16 g_unk009cda24;
-extern i16 g_unk009cda28;
-extern i16 g_unk009cda2c;
-extern i16 g_unk009cda30;
-extern i16 g_unk009cda34;
-extern i16 g_unk009cda38;
-extern i16 g_unk009cda3c;
-extern i16 g_unk009cda40;
-extern i16 g_unk009cda44;
-extern i16 g_unk009cda48;
-extern i16 g_unk009cda4c;
-extern i16 g_unk009cda50;
-extern i16 g_unk009cda54;
-extern i16 g_unk009cda58;
-extern i16 g_unk009cda5c;
-extern i16 g_unk009cda60;
-extern i16 g_unk009cda64;
-extern i16 g_unk009cda68;
-extern i16 g_unk009cda84;
-extern i16 g_unk009cda88;
-extern i16 g_unk009cda94;
-extern i16 g_unk009cda9c;
-extern i16 g_unk009cdaa0;
-extern i16 g_unk009cdaa4;
-extern i16 g_unk009cdaa8;
-extern i16 g_unk009cdaac;
-extern i16 g_unk009cdad4;
-extern i16 g_unk009cdae4;
-extern i16 g_unk009cdae8;
-extern i16 g_unk009cdaf0;
-extern i16 g_unk009cdb04;
-extern i16 g_unk009cdb28;
-extern i16 g_unk009cdb34;
-extern i16 g_unk009cdb38;
-extern i16 g_unk009cdb3c;
-extern i16 g_unk009cdb40;
-extern i16 g_unk009cdb44;
-extern i16 g_unk009cdb48;
-extern i16 g_unk009cdb4c;
-extern i16 g_unk009cdb50;
-extern i16 g_unk009cdb54;
-extern i16 g_unk009cdb58;
-extern i16 g_unk009cdb5c;
-extern i16 g_unk009cdb60;
-extern i16 g_unk009cdb64;
-extern i16 g_unk009cdb68;
-extern i16 g_unk009cdb6c;
-extern i16 g_unk009cdb70;
-extern i16 g_unk009cdb74;
-extern i16 g_unk009cdb78;
-extern i16 g_unk009cdb7c;
-extern i16 g_unk009cdb80;
-extern i16 g_unk009cdb84;
-extern i16 g_unk009cdb88;
-extern i16 g_unk009cdb8c;
-extern i16 g_unk009cdb90;
-extern i16 g_unk009cdb94;
-extern i16 g_unk009cdb98;
-extern i16 g_unk009cdb9c;
-extern i16 g_unk009cdba0;
-extern i16 g_unk009cdba4;
-extern i16 g_unk009cdba8;
-extern i16 g_unk009cdbac;
-extern i16 g_unk009cdbb0;
-extern i16 g_unk009cdbb4;
-extern i16 g_unk009cdbb8;
-extern i16 g_unk009cdbbc;
-extern i16 g_unk009cdbc0;
-extern i16 g_unk009cdbc4;
-extern i16 g_unk009cdbc8;
-extern i16 g_unk009cdbcc;
-extern i16 g_unk009cdbd0;
-extern i16 g_unk009cdbd4;
-extern i16 g_unk009cdbd8;
-extern i16 g_unk009cdbdc;
-extern i16 g_unk009cdbe0;
-extern i16 g_unk009cdbe4;
-extern i16 g_unk009cdbe8;
-extern i16 g_unk009cdbec;
-extern i16 g_unk009cdbf0;
-extern i16 g_unk009cdbf4;
-extern i16 g_unk009cdbf8;
+extern i16 g_unk009cc6e4;
+extern i16 g_unk009cc6e8;
+extern i16 g_unk009cc6ec;
+extern i16 g_unk009cc6f0;
+extern i16 g_unk009cc6f4;
+extern i16 g_unk009cc6f8;
+extern i16 g_unk009cc6fc;
+extern i16 g_unk009cc700;
+extern i16 g_unk009cc704;
+extern i16 g_unk009cc708;
+extern i16 g_unk009cc70c;
+extern i16 g_unk009cc710;
+extern i16 g_unk009cc714;
+extern i16 g_unk009cc718;
+extern i16 g_unk009cc71c;
+extern i16 g_unk009cc720;
+extern i16 g_unk009cc724;
+extern i16 g_unk009cc728;
+extern i16 g_unk009cc72c;
+extern i16 g_unk009cc730;
+extern i16 g_unk009cc734;
+extern i16 g_unk009cc738;
+extern i16 g_unk009cc73c;
+extern i16 g_unk009cc740;
+extern i16 g_unk009cc744;
+extern i16 g_unk009cc748;
+extern i16 g_unk009cc74c;
+extern i16 g_unk009cc750;
+extern i16 g_unk009cc754;
+extern i16 g_unk009cc758;
+extern i16 g_unk009cc75c;
+extern i16 g_unk009cc760;
+extern i16 g_unk009cc764;
+extern i16 g_unk009cc768;
+extern i16 g_unk009cc76c;
+extern i16 g_unk009cc770;
+extern i16 g_unk009cc774;
+extern i16 g_unk009cc778;
+extern i16 g_unk009cc77c;
+extern i16 g_unk009cc780;
+extern i16 g_unk009cc784;
+extern i16 g_unk009cc788;
+extern i16 g_unk009cc78c;
+extern i16 g_unk009cc790;
+extern i16 g_unk009cc794;
+extern i16 g_unk009cc798;
+extern i16 g_unk009cc7a0;
+extern i16 g_unk009cc7a4;
+extern i16 g_unk009cc7a8;
+extern i16 g_unk009cc7ac;
+extern i16 g_unk009cc7b0;
+extern i16 g_unk009cc7b4;
+extern i16 g_unk009cc7b8;
+extern i16 g_unk009cc7bc;
+extern i16 g_unk009cc7c0;
+extern i16 g_unk009cc82c;
+extern i16 g_unk009cc830;
+extern i16 g_unk009cc834;
+extern i16 g_unk009cc838;
+extern i16 g_unk009cc83c;
+extern i16 g_unk009cc840;
+extern i16 g_unk009cc844;
+extern i16 g_unk009cc848;
+extern i16 g_unk009cc84c;
+extern i16 g_unk009cc85c;
+extern i16 g_unk009cc860;
+extern i16 g_unk009cc864;
+extern i16 g_unk009cc868;
+extern i16 g_unk009cc870;
+extern i16 g_unk009cc874;
+extern i16 g_unk009cc87c;
+extern i16 g_unk009cc880;
+extern i16 g_unk009cc888;
+extern i16 g_unk009cc88c;
+extern i16 g_unk009cc890;
+extern i16 g_unk009cc898;
+extern i16 g_unk009cc89c;
+extern i16 g_unk009cc8a0;
+extern i16 g_unk009cc8a4;
+extern i16 g_unk009cc8a8;
+extern i16 g_unk009cc8b4;
+extern i16 g_unk009cc8bc;
+extern i16 g_unk009cc8c4;
+extern i16 g_unk009cc8c8;
+extern i16 g_unk009cc8cc;
+extern i16 g_unk009cc8d4;
+extern i16 g_unk009cc8d8;
+extern i16 g_unk009cc8dc;
+extern i16 g_unk009cc8e0;
+extern i16 g_unk009cc8e4;
+extern i16 g_unk009cc8e8;
+extern i16 g_unk009cc8ec;
+extern i16 g_unk009cc8f0;
+extern i16 g_unk009cc8f4;
+extern i16 g_unk009cc8fc;
+extern i16 g_unk009cc900;
+extern i16 g_unk009cc904;
+extern i16 g_unk009cc908;
+extern i16 g_unk009cc90c;
+extern i16 g_unk009cc910;
+extern i16 g_unk009cc914;
+extern i16 g_unk009cc91c;
+extern i16 g_unk009cc920;
+extern i16 g_unk009cc924;
+extern i16 g_unk009cc92c;
+extern i16 g_unk009cc930;
+extern i16 g_unk009cc934;
+extern i16 g_unk009cc93c;
+extern i16 g_unk009cc940;
+extern i16 g_unk009cc944;
+extern i16 g_unk009cc948;
+extern i16 g_unk009cc94c;
+extern i16 g_unk009cc950;
+extern i16 g_unk009cc954;
+extern i16 g_unk009cc958;
+extern i16 g_unk009cc960;
+extern i16 g_unk009cc964;
+extern i16 g_unk009cc968;
+extern i16 g_unk009cc96c;
+extern i16 g_unk009cc970;
+extern i16 g_unk009cc974;
+extern i16 g_unk009cc978;
+extern i16 g_unk009cc980;
+extern i16 g_unk009cc984;
+extern i16 g_unk009cc988;
+extern i16 g_unk009cc98c;
+extern i16 g_unk009cc990;
+extern i16 g_unk009cc994;
+extern i16 g_unk009cc998;
+extern i16 g_unk009cc99c;
+extern i16 g_unk009cc9a0;
+extern i16 g_unk009cc9ac;
+extern i16 g_unk009cc9b0;
+extern i16 g_unk009cc9b4;
+extern i16 g_unk009cc9b8;
+extern i16 g_unk009cc9bc;
+extern i16 g_unk009cc9c0;
+extern i16 g_unk009cc9c4;
+extern i16 g_unk009cc9c8;
+extern i16 g_unk009cc9cc;
+extern i16 g_unk009cc9d0;
+extern i16 g_unk009cc9d4;
+extern i16 g_unk009cc9d8;
+extern i16 g_unk009cc9dc;
+extern i16 g_unk009cc9e8;
+extern i16 g_unk009cc9ec;
+extern i16 g_unk009cc9f0;
+extern i16 g_unk009cc9f4;
+extern i16 g_unk009cc9f8;
+extern i16 g_unk009cc9fc;
+extern i16 g_unk009cca00;
+extern i16 g_unk009cca0c;
+extern i16 g_unk009cca10;
+extern i16 g_unk009cca14;
+extern i16 g_unk009cca18;
+extern i16 g_unk009cca1c;
+extern i16 g_unk009cca20;
+extern i16 g_unk009cca24;
+extern i16 g_unk009cca28;
+extern i16 g_unk009cca2c;
+extern i16 g_unk009cca30;
+extern i16 g_unk009cca34;
+extern i16 g_unk009cca38;
+extern i16 g_unk009cca3c;
+extern i16 g_unk009cca40;
+extern i16 g_unk009cca44;
+extern i16 g_unk009cca48;
+extern i16 g_unk009cca4c;
+extern i16 g_unk009cca50;
+extern i16 g_unk009cca54;
+extern i16 g_unk009cca58;
+extern i16 g_unk009cca5c;
+extern i16 g_unk009cca60;
+extern i16 g_unk009cca64;
+extern i16 g_unk009cca68;
+extern i16 g_unk009cca84;
+extern i16 g_unk009cca88;
+extern i16 g_unk009cca94;
+extern i16 g_unk009cca9c;
+extern i16 g_unk009ccaa0;
+extern i16 g_unk009ccaa4;
+extern i16 g_unk009ccaa8;
+extern i16 g_unk009ccaac;
+extern i16 g_unk009ccad4;
+extern i16 g_unk009ccae4;
+extern i16 g_unk009ccae8;
+extern i16 g_unk009ccaf0;
+extern i16 g_unk009ccb04;
+extern i16 g_unk009ccb28;
+extern i16 g_unk009ccb34;
+extern i16 g_unk009ccb38;
+extern i16 g_unk009ccb3c;
+extern i16 g_unk009ccb40;
+extern i16 g_unk009ccb44;
+extern i16 g_unk009ccb48;
+extern i16 g_unk009ccb4c;
+extern i16 g_unk009ccb50;
+extern i16 g_unk009ccb54;
+extern i16 g_unk009ccb58;
+extern i16 g_unk009ccb5c;
+extern i16 g_unk009ccb60;
+extern i16 g_unk009ccb64;
+extern i16 g_unk009ccb68;
+extern i16 g_unk009ccb6c;
+extern i16 g_unk009ccb70;
+extern i16 g_unk009ccb74;
+extern i16 g_unk009ccb78;
+extern i16 g_unk009ccb7c;
+extern i16 g_unk009ccb80;
+extern i16 g_unk009ccb84;
+extern i16 g_unk009ccb88;
+extern i16 g_unk009ccb8c;
+extern i16 g_unk009ccb90;
+extern i16 g_unk009ccb94;
+extern i16 g_unk009ccb98;
+extern i16 g_unk009ccb9c;
+extern i16 g_unk009ccba0;
+extern i16 g_unk009ccba4;
+extern i16 g_unk009ccba8;
+extern i16 g_unk009ccbac;
+extern i16 g_unk009ccbb0;
+extern i16 g_unk009ccbb4;
+extern i16 g_unk009ccbb8;
+extern i16 g_unk009ccbbc;
+extern i16 g_unk009ccbc0;
+extern i16 g_unk009ccbc4;
+extern i16 g_unk009ccbc8;
+extern i16 g_unk009ccbcc;
+extern i16 g_unk009ccbd0;
+extern i16 g_unk009ccbd4;
+extern i16 g_unk009ccbd8;
+extern i16 g_unk009ccbdc;
+extern i16 g_unk009ccbe0;
+extern i16 g_unk009ccbe4;
+extern i16 g_unk009ccbe8;
+extern i16 g_unk009ccbec;
+extern i16 g_unk009ccbf0;
+extern i16 g_unk009ccbf4;
+extern i16 g_unk009ccbf8;
 extern i16 tACCEPT;
 extern i16 tAUDIOVOLUME;
 extern i16 tBACK;
@@ -255,314 +255,314 @@ extern i16 tMUSIC;
 extern i16 tOFF;
 extern i16 tON;
 extern i16 tOPT_EXTRA;
-extern "C" i16 g_unk009cd850;
-extern "C" i16 g_unk009cd854;
-extern "C" i16 g_unk009cd858;
-extern "C" i16 g_unk009cd86c;
-extern "C" i16 g_unk009cd878;
-extern "C" i16 g_unk009cd884;
-extern "C" i16 g_unk009cd894;
-extern "C" i16 g_unk009cd8d0;
-extern "C" i16 g_unk009cd8f8;
-extern "C" i16 g_unk009cd928;
-extern "C" i16 g_unk009cd938;
-extern "C" i16 g_unk009cda8c;
-extern "C" i16 g_unk009cda90;
-extern "C" i16 g_unk009cda98;
-extern i16 g_unk009cd6cc;
-extern i16 g_unk009cd6d0;
-extern i16 g_unk009cd6d4;
-extern i16 g_unk009cd6d8;
-extern i16 g_unk009cd6dc;
-extern i16 g_unk009cd6e0;
+extern "C" i16 g_unk009cc850;
+extern "C" i16 g_unk009cc854;
+extern "C" i16 g_unk009cc858;
+extern "C" i16 g_unk009cc86c;
+extern "C" i16 g_unk009cc878;
+extern "C" i16 g_unk009cc884;
+extern "C" i16 g_unk009cc894;
+extern "C" i16 g_unk009cc8d0;
+extern "C" i16 g_unk009cc8f8;
+extern "C" i16 g_unk009cc928;
+extern "C" i16 g_unk009cc938;
+extern "C" i16 g_unk009cca8c;
+extern "C" i16 g_unk009cca90;
+extern "C" i16 g_unk009cca98;
+extern i16 g_unk009cc6cc;
+extern i16 g_unk009cc6d0;
+extern i16 g_unk009cc6d4;
+extern i16 g_unk009cc6d8;
+extern i16 g_unk009cc6dc;
+extern i16 g_unk009cc6e0;
 extern i16 tNULL;
 extern i16 tUNKNOWN;
-TEXTENTRY g_unk009443b8[271] = {
+TEXTENTRY g_unk009433b8[271] = {
     {&tNULL, 0, 0},
     {&tUNKNOWN, 1, 0},
-    {&g_unk009cd6cc, 2, 0},
-    {&g_unk009cd6d0, 3, 0},
-    {&g_unk009cd6d4, 4, 0},
-    {&g_unk009cd6d8, 5, 0},
-    {&g_unk009cd6dc, 6, 0},
-    {&g_unk009cd6e0, 7, 0},
-    {&g_unk009cd6e4, 8, 0},
-    {&g_unk009cd6e8, 200, 0},
-    {&g_unk009cd6f4, -1, 0},
-    {&g_unk009cd708, -1, 0},
-    {&g_unk009cd6f8, -1, 0},
-    {&g_unk009cd718, -1, 0},
-    {&g_unk009cd70c, -1, 0},
-    {&g_unk009cd710, -1, 0},
-    {&g_unk009cd714, -1, 0},
-    {&g_unk009cd71c, -1, 0},
-    {&g_unk009cd720, -1, 0},
-    {&g_unk009cd724, -1, 0},
-    {&g_unk009cd728, -1, 0},
-    {&g_unk009cd72c, -1, 0},
-    {&g_unk009cd730, -1, 0},
-    {&g_unk009cd734, -1, 0},
-    {&g_unk009cd738, -1, 0},
-    {&g_unk009cd73c, -1, 0},
-    {&g_unk009cd740, -1, 0},
-    {&g_unk009cd744, -1, 0},
-    {&g_unk009cd748, -1, 0},
-    {&g_unk009cd74c, -1, 0},
-    {&g_unk009cd750, -1, 0},
-    {&g_unk009cd754, -1, 0},
-    {&g_unk009cd758, -1, 0},
-    {&g_unk009cd75c, -1, 0},
-    {&g_unk009cd760, -1, 0},
-    {&g_unk009cd764, -1, 0},
-    {&g_unk009cd768, -1, 0},
-    {&g_unk009cd76c, -1, 0},
-    {&g_unk009cd770, -1, 0},
-    {&g_unk009cd77c, -1, 0},
-    {&g_unk009cd780, -1, 0},
-    {&g_unk009cd784, -1, 0},
-    {&g_unk009cd788, -1, 0},
-    {&g_unk009cd78c, -1, 0},
-    {&g_unk009cd790, -1, 0},
-    {&g_unk009cd794, -1, 0},
-    {&g_unk009cd798, -1, 0},
-    {&g_unk009cd7a0, -1, 0},
-    {&g_unk009cd7a4, -1, 0},
-    {&g_unk009cd7a8, -1, 0},
-    {&g_unk009cd7ac, 241, 0},
-    {&g_unk009cd7b0, -1, 0},
-    {&g_unk009cd7b4, -1, 0},
-    {&g_unk009cd7b8, -1, 0},
-    {&g_unk009cd7bc, -1, 0},
-    {&g_unk009cd7c0, -1, 0},
-    {&g_unk009cd830, -1, 0},
-    {&g_unk009cd834, -1, 0},
-    {&g_unk009cd6ec, -1, 0},
-    {&g_unk009cd850, -1, 0},
-    {&g_unk009cd854, -1, 0},
-    {&g_unk009cd858, -1, 0},
-    {&g_unk009cd85c, -1, 0},
-    {&g_unk009cd860, -1, 0},
-    {&g_unk009cd864, -1, 0},
-    {&g_unk009cd868, -1, 0},
-    {&g_unk009cd86c, -1, 0},
-    {&g_unk009cd870, -1, 0},
-    {&g_unk009cd874, -1, 0},
-    {&g_unk009cd878, -1, 0},
-    {&g_unk009cd87c, -1, 0},
-    {&g_unk009cd880, -1, 0},
-    {&g_unk009cd884, -1, 0},
-    {&g_unk009cd888, -1, 0},
-    {&g_unk009cd88c, -1, 0},
-    {&g_unk009cd890, -1, 0},
-    {&g_unk009cd894, -1, 0},
-    {&g_unk009cd898, -1, 0},
-    {&g_unk009cd89c, -1, 0},
-    {&g_unk009cd8a0, -1, 0},
-    {&g_unk009cd8a4, -1, 0},
-    {&g_unk009cd8a8, -1, 0},
+    {&g_unk009cc6cc, 2, 0},
+    {&g_unk009cc6d0, 3, 0},
+    {&g_unk009cc6d4, 4, 0},
+    {&g_unk009cc6d8, 5, 0},
+    {&g_unk009cc6dc, 6, 0},
+    {&g_unk009cc6e0, 7, 0},
+    {&g_unk009cc6e4, 8, 0},
+    {&g_unk009cc6e8, 200, 0},
+    {&g_unk009cc6f4, -1, 0},
+    {&g_unk009cc708, -1, 0},
+    {&g_unk009cc6f8, -1, 0},
+    {&g_unk009cc718, -1, 0},
+    {&g_unk009cc70c, -1, 0},
+    {&g_unk009cc710, -1, 0},
+    {&g_unk009cc714, -1, 0},
+    {&g_unk009cc71c, -1, 0},
+    {&g_unk009cc720, -1, 0},
+    {&g_unk009cc724, -1, 0},
+    {&g_unk009cc728, -1, 0},
+    {&g_unk009cc72c, -1, 0},
+    {&g_unk009cc730, -1, 0},
+    {&g_unk009cc734, -1, 0},
+    {&g_unk009cc738, -1, 0},
+    {&g_unk009cc73c, -1, 0},
+    {&g_unk009cc740, -1, 0},
+    {&g_unk009cc744, -1, 0},
+    {&g_unk009cc748, -1, 0},
+    {&g_unk009cc74c, -1, 0},
+    {&g_unk009cc750, -1, 0},
+    {&g_unk009cc754, -1, 0},
+    {&g_unk009cc758, -1, 0},
+    {&g_unk009cc75c, -1, 0},
+    {&g_unk009cc760, -1, 0},
+    {&g_unk009cc764, -1, 0},
+    {&g_unk009cc768, -1, 0},
+    {&g_unk009cc76c, -1, 0},
+    {&g_unk009cc770, -1, 0},
+    {&g_unk009cc77c, -1, 0},
+    {&g_unk009cc780, -1, 0},
+    {&g_unk009cc784, -1, 0},
+    {&g_unk009cc788, -1, 0},
+    {&g_unk009cc78c, -1, 0},
+    {&g_unk009cc790, -1, 0},
+    {&g_unk009cc794, -1, 0},
+    {&g_unk009cc798, -1, 0},
+    {&g_unk009cc7a0, -1, 0},
+    {&g_unk009cc7a4, -1, 0},
+    {&g_unk009cc7a8, -1, 0},
+    {&g_unk009cc7ac, 241, 0},
+    {&g_unk009cc7b0, -1, 0},
+    {&g_unk009cc7b4, -1, 0},
+    {&g_unk009cc7b8, -1, 0},
+    {&g_unk009cc7bc, -1, 0},
+    {&g_unk009cc7c0, -1, 0},
+    {&g_unk009cc830, -1, 0},
+    {&g_unk009cc834, -1, 0},
+    {&g_unk009cc6ec, -1, 0},
+    {&g_unk009cc850, -1, 0},
+    {&g_unk009cc854, -1, 0},
+    {&g_unk009cc858, -1, 0},
+    {&g_unk009cc85c, -1, 0},
+    {&g_unk009cc860, -1, 0},
+    {&g_unk009cc864, -1, 0},
+    {&g_unk009cc868, -1, 0},
+    {&g_unk009cc86c, -1, 0},
+    {&g_unk009cc870, -1, 0},
+    {&g_unk009cc874, -1, 0},
+    {&g_unk009cc878, -1, 0},
+    {&g_unk009cc87c, -1, 0},
+    {&g_unk009cc880, -1, 0},
+    {&g_unk009cc884, -1, 0},
+    {&g_unk009cc888, -1, 0},
+    {&g_unk009cc88c, -1, 0},
+    {&g_unk009cc890, -1, 0},
+    {&g_unk009cc894, -1, 0},
+    {&g_unk009cc898, -1, 0},
+    {&g_unk009cc89c, -1, 0},
+    {&g_unk009cc8a0, -1, 0},
+    {&g_unk009cc8a4, -1, 0},
+    {&g_unk009cc8a8, -1, 0},
     {&tON, -1, 0},
     {&tOFF, -1, 0},
-    {&g_unk009cd8b4, -1, 0},
+    {&g_unk009cc8b4, -1, 0},
     {&tACCEPT, -1, 0},
-    {&g_unk009cd8bc, -1, 0},
+    {&g_unk009cc8bc, -1, 0},
     {&tBACK, -1, 0},
-    {&g_unk009cd8c4, -1, 0},
-    {&g_unk009cd8c8, -1, 0},
-    {&g_unk009cd8cc, -1, 0},
-    {&g_unk009cd8d0, -1, 0},
-    {&g_unk009cd8d4, -1, 0},
-    {&g_unk009cd8d8, -1, 0},
-    {&g_unk009cd8dc, -1, 0},
-    {&g_unk009cd8e0, -1, 0},
-    {&g_unk009cd8e4, -1, 0},
-    {&g_unk009cd8e8, -1, 0},
-    {&g_unk009cd8ec, -1, 0},
-    {&g_unk009cd8f0, -1, 0},
-    {&g_unk009cd8f4, -1, 0},
-    {&g_unk009cd8f8, -1, 0},
-    {&g_unk009cd8fc, -1, 0},
-    {&g_unk009cd900, -1, 0},
-    {&g_unk009cd904, -1, 0},
-    {&g_unk009cd910, -1, 0},
-    {&g_unk009cd914, -1, 0},
+    {&g_unk009cc8c4, -1, 0},
+    {&g_unk009cc8c8, -1, 0},
+    {&g_unk009cc8cc, -1, 0},
+    {&g_unk009cc8d0, -1, 0},
+    {&g_unk009cc8d4, -1, 0},
+    {&g_unk009cc8d8, -1, 0},
+    {&g_unk009cc8dc, -1, 0},
+    {&g_unk009cc8e0, -1, 0},
+    {&g_unk009cc8e4, -1, 0},
+    {&g_unk009cc8e8, -1, 0},
+    {&g_unk009cc8ec, -1, 0},
+    {&g_unk009cc8f0, -1, 0},
+    {&g_unk009cc8f4, -1, 0},
+    {&g_unk009cc8f8, -1, 0},
+    {&g_unk009cc8fc, -1, 0},
+    {&g_unk009cc900, -1, 0},
+    {&g_unk009cc904, -1, 0},
+    {&g_unk009cc910, -1, 0},
+    {&g_unk009cc914, -1, 0},
     {&tLEVEL, -1, 0},
-    {&g_unk009cd91c, -1, 0},
-    {&g_unk009cd920, -1, 0},
-    {&g_unk009cd924, -1, 0},
-    {&g_unk009cd928, -1, 0},
-    {&g_unk009cd92c, -1, 0},
-    {&g_unk009cd930, -1, 0},
-    {&g_unk009cd934, -1, 0},
-    {&g_unk009cd938, -1, 0},
-    {&g_unk009cd93c, -1, 0},
-    {&g_unk009cd940, -1, 0},
-    {&g_unk009cd944, -1, 0},
-    {&g_unk009cd948, -1, 0},
-    {&g_unk009cd954, -1, 0},
-    {&g_unk009cd958, -1, 0},
+    {&g_unk009cc91c, -1, 0},
+    {&g_unk009cc920, -1, 0},
+    {&g_unk009cc924, -1, 0},
+    {&g_unk009cc928, -1, 0},
+    {&g_unk009cc92c, -1, 0},
+    {&g_unk009cc930, -1, 0},
+    {&g_unk009cc934, -1, 0},
+    {&g_unk009cc938, -1, 0},
+    {&g_unk009cc93c, -1, 0},
+    {&g_unk009cc940, -1, 0},
+    {&g_unk009cc944, -1, 0},
+    {&g_unk009cc948, -1, 0},
+    {&g_unk009cc954, -1, 0},
+    {&g_unk009cc958, -1, 0},
     {&tAUDIOVOLUME, -1, 0},
-    {&g_unk009cd960, -1, 0},
-    {&g_unk009cd964, -1, 0},
-    {&g_unk009cd968, -1, 0},
-    {&g_unk009cd96c, -1, 0},
-    {&g_unk009cd970, -1, 0},
-    {&g_unk009cd974, -1, 0},
-    {&g_unk009cd978, -1, 0},
+    {&g_unk009cc960, -1, 0},
+    {&g_unk009cc964, -1, 0},
+    {&g_unk009cc968, -1, 0},
+    {&g_unk009cc96c, -1, 0},
+    {&g_unk009cc970, -1, 0},
+    {&g_unk009cc974, -1, 0},
+    {&g_unk009cc978, -1, 0},
     {&tMUSIC, -1, 0},
-    {&g_unk009cd980, -1, 0},
-    {&g_unk009cd984, -1, 0},
-    {&g_unk009cd988, -1, 0},
-    {&g_unk009cd98c, -1, 0},
-    {&g_unk009cd990, -1, 0},
-    {&g_unk009cd994, -1, 0},
-    {&g_unk009cd99c, -1, 0},
-    {&g_unk009cd9a0, -1, 0},
-    {&g_unk009cd9ac, -1, 0},
-    {&g_unk009cd9b0, -1, 0},
-    {&g_unk009cd9b4, -1, 0},
-    {&g_unk009cd9b8, -1, 0},
-    {&g_unk009cd9bc, -1, 0},
-    {&g_unk009cd9c0, -1, 0},
-    {&g_unk009cd9c4, -1, 0},
-    {&g_unk009cd9c8, -1, 0},
-    {&g_unk009cd9cc, -1, 0},
-    {&g_unk009cd9d0, -1, 0},
-    {&g_unk009cd9d4, -1, 0},
-    {&g_unk009cd6f0, -1, 0},
-    {&g_unk009cd94c, -1, 0},
-    {&g_unk009cd950, -1, 0},
-    {&g_unk009cda5c, 206, 0},
-    {&g_unk009cda60, 207, 0},
-    {&g_unk009cda64, 345, 0},
-    {&g_unk009cda68, 346, 0},
-    {&g_unk009cda84, 347, 0},
-    {&g_unk009cda88, -1, 0},
-    {&g_unk009cda8c, -1, 0},
-    {&g_unk009cda90, -1, 0},
-    {&g_unk009cda94, -1, 0},
-    {&g_unk009cda98, -1, 0},
-    {&g_unk009cda9c, -1, 0},
-    {&g_unk009cdaa0, -1, 0},
-    {&g_unk009cdaa4, -1, 0},
-    {&g_unk009cdaa8, -1, 0},
-    {&g_unk009cdaac, -1, 0},
+    {&g_unk009cc980, -1, 0},
+    {&g_unk009cc984, -1, 0},
+    {&g_unk009cc988, -1, 0},
+    {&g_unk009cc98c, -1, 0},
+    {&g_unk009cc990, -1, 0},
+    {&g_unk009cc994, -1, 0},
+    {&g_unk009cc99c, -1, 0},
+    {&g_unk009cc9a0, -1, 0},
+    {&g_unk009cc9ac, -1, 0},
+    {&g_unk009cc9b0, -1, 0},
+    {&g_unk009cc9b4, -1, 0},
+    {&g_unk009cc9b8, -1, 0},
+    {&g_unk009cc9bc, -1, 0},
+    {&g_unk009cc9c0, -1, 0},
+    {&g_unk009cc9c4, -1, 0},
+    {&g_unk009cc9c8, -1, 0},
+    {&g_unk009cc9cc, -1, 0},
+    {&g_unk009cc9d0, -1, 0},
+    {&g_unk009cc9d4, -1, 0},
+    {&g_unk009cc6f0, -1, 0},
+    {&g_unk009cc94c, -1, 0},
+    {&g_unk009cc950, -1, 0},
+    {&g_unk009cca5c, 206, 0},
+    {&g_unk009cca60, 207, 0},
+    {&g_unk009cca64, 345, 0},
+    {&g_unk009cca68, 346, 0},
+    {&g_unk009cca84, 347, 0},
+    {&g_unk009cca88, -1, 0},
+    {&g_unk009cca8c, -1, 0},
+    {&g_unk009cca90, -1, 0},
+    {&g_unk009cca94, -1, 0},
+    {&g_unk009cca98, -1, 0},
+    {&g_unk009cca9c, -1, 0},
+    {&g_unk009ccaa0, -1, 0},
+    {&g_unk009ccaa4, -1, 0},
+    {&g_unk009ccaa8, -1, 0},
+    {&g_unk009ccaac, -1, 0},
     {&tOPT_EXTRA, -1, 0},
-    {&g_unk009cd6fc, -1, 0},
-    {&g_unk009cd700, -1, 0},
-    {&g_unk009cd774, 368, 0},
-    {&g_unk009cd778, -1, 0},
-    {&g_unk009cd838, 372, 0},
-    {&g_unk009cd83c, -1, 0},
-    {&g_unk009cd840, -1, 0},
-    {&g_unk009cd844, -1, 0},
-    {&g_unk009cd848, -1, 0},
-    {&g_unk009cd84c, -1, 0},
-    {&g_unk009cd82c, 382, 0},
-    {&g_unk009cd704, 383, 0},
-    {&g_unk009cd908, 563, 0},
-    {&g_unk009cd90c, 564, 0},
-    {&g_unk009cda14, 600, 0},
-    {&g_unk009cd9d8, -1, 0},
-    {&g_unk009cd9dc, -1, 0},
-    {&g_unk009cda18, -1, 0},
-    {&g_unk009cdae4, -1, 0},
-    {&g_unk009cdb3c, -1, 0},
-    {&g_unk009cdaf0, -1, 0},
-    {&g_unk009cdae8, -1, 0},
-    {&g_unk009cdb04, -1, 0},
-    {&g_unk009cdb28, -1, 0},
-    {&g_unk009cd9e8, -1, 0},
-    {&g_unk009cd9ec, -1, 0},
-    {&g_unk009cd9f4, -1, 0},
-    {&g_unk009cda00, -1, 0},
-    {&g_unk009cda0c, -1, 0},
-    {&g_unk009cda10, -1, 0},
-    {&g_unk009cd9f0, -1, 0},
-    {&g_unk009cd9f8, -1, 0},
-    {&g_unk009cd9fc, -1, 0},
-    {&g_unk009cdb40, -1, 0},
-    {&g_unk009cdad4, -1, 0},
-    {&g_unk009cdb38, -1, 0},
-    {&g_unk009cdb44, -1, 0},
-    {&g_unk009cdb48, -1, 0},
-    {&g_unk009cdb4c, -1, 0},
-    {&g_unk009cdb50, -1, 0},
-    {&g_unk009cda38, 640, 0},
-    {&g_unk009cda3c, -1, 0},
-    {&g_unk009cda20, -1, 0},
-    {&g_unk009cda24, -1, 0},
-    {&g_unk009cda34, -1, 0},
-    {&g_unk009cda1c, -1, 0},
-    {&g_unk009cda2c, -1, 0},
-    {&g_unk009cda28, -1, 0},
-    {&g_unk009cda30, -1, 0},
-    {&g_unk009cda40, -1, 0},
-    {&g_unk009cda44, -1, 0},
-    {&g_unk009cdb34, -1, 0},
-    {&g_unk009cda48, -1, 0},
-    {&g_unk009cda4c, -1, 0},
-    {&g_unk009cda50, -1, 0},
-    {&g_unk009cda54, -1, 0},
-    {&g_unk009cda58, -1, 0},
-    {&g_unk009cdb54, 700, 0},
+    {&g_unk009cc6fc, -1, 0},
+    {&g_unk009cc700, -1, 0},
+    {&g_unk009cc774, 368, 0},
+    {&g_unk009cc778, -1, 0},
+    {&g_unk009cc838, 372, 0},
+    {&g_unk009cc83c, -1, 0},
+    {&g_unk009cc840, -1, 0},
+    {&g_unk009cc844, -1, 0},
+    {&g_unk009cc848, -1, 0},
+    {&g_unk009cc84c, -1, 0},
+    {&g_unk009cc82c, 382, 0},
+    {&g_unk009cc704, 383, 0},
+    {&g_unk009cc908, 563, 0},
+    {&g_unk009cc90c, 564, 0},
+    {&g_unk009cca14, 600, 0},
+    {&g_unk009cc9d8, -1, 0},
+    {&g_unk009cc9dc, -1, 0},
+    {&g_unk009cca18, -1, 0},
+    {&g_unk009ccae4, -1, 0},
+    {&g_unk009ccb3c, -1, 0},
+    {&g_unk009ccaf0, -1, 0},
+    {&g_unk009ccae8, -1, 0},
+    {&g_unk009ccb04, -1, 0},
+    {&g_unk009ccb28, -1, 0},
+    {&g_unk009cc9e8, -1, 0},
+    {&g_unk009cc9ec, -1, 0},
+    {&g_unk009cc9f4, -1, 0},
+    {&g_unk009cca00, -1, 0},
+    {&g_unk009cca0c, -1, 0},
+    {&g_unk009cca10, -1, 0},
+    {&g_unk009cc9f0, -1, 0},
+    {&g_unk009cc9f8, -1, 0},
+    {&g_unk009cc9fc, -1, 0},
+    {&g_unk009ccb40, -1, 0},
+    {&g_unk009ccad4, -1, 0},
+    {&g_unk009ccb38, -1, 0},
+    {&g_unk009ccb44, -1, 0},
+    {&g_unk009ccb48, -1, 0},
+    {&g_unk009ccb4c, -1, 0},
+    {&g_unk009ccb50, -1, 0},
+    {&g_unk009cca38, 640, 0},
+    {&g_unk009cca3c, -1, 0},
+    {&g_unk009cca20, -1, 0},
+    {&g_unk009cca24, -1, 0},
+    {&g_unk009cca34, -1, 0},
+    {&g_unk009cca1c, -1, 0},
+    {&g_unk009cca2c, -1, 0},
+    {&g_unk009cca28, -1, 0},
+    {&g_unk009cca30, -1, 0},
+    {&g_unk009cca40, -1, 0},
+    {&g_unk009cca44, -1, 0},
+    {&g_unk009ccb34, -1, 0},
+    {&g_unk009cca48, -1, 0},
+    {&g_unk009cca4c, -1, 0},
+    {&g_unk009cca50, -1, 0},
+    {&g_unk009cca54, -1, 0},
+    {&g_unk009cca58, -1, 0},
+    {&g_unk009ccb54, 700, 0},
     {&tOPT_EXTRA, 920, 0},
-    {&g_unk009cdb58, -1, 0},
-    {&g_unk009cdb5c, -1, 0},
-    {&g_unk009cdb68, -1, 0},
-    {&g_unk009cdb60, -1, 0},
-    {&g_unk009cdb64, -1, 0},
-    {&g_unk009cdb98, -1, 0},
-    {&g_unk009cdb9c, -1, 0},
-    {&g_unk009cdba0, -1, 0},
-    {&g_unk009cdba4, -1, 0},
-    {&g_unk009cdba8, -1, 0},
-    {&g_unk009cdbac, -1, 0},
-    {&g_unk009cdbb0, -1, 0},
-    {&g_unk009cdbb4, -1, 0},
-    {&g_unk009cdbc0, -1, 0},
-    {&g_unk009cdbb8, -1, 0},
-    {&g_unk009cdbc4, -1, 0},
-    {&g_unk009cdbbc, -1, 0},
-    {&g_unk009cdbc8, -1, 0},
-    {&g_unk009cdbcc, -1, 0},
-    {&g_unk009cdbd0, -1, 0},
-    {&g_unk009cdbd4, -1, 0},
-    {&g_unk009cdb6c, -1, 0},
-    {&g_unk009cdb70, -1, 0},
-    {&g_unk009cdb74, -1, 0},
-    {&g_unk009cdb78, -1, 0},
-    {&g_unk009cdb7c, -1, 0},
-    {&g_unk009cdb80, -1, 0},
-    {&g_unk009cdb84, -1, 0},
-    {&g_unk009cdb88, -1, 0},
-    {&g_unk009cdb8c, -1, 0},
-    {&g_unk009cdb90, -1, 0},
-    {&g_unk009cdb94, -1, 0},
-    {&g_unk009cdbe4, -1, 0},
-    {&g_unk009cdbdc, -1, 0},
-    {&g_unk009cdbe0, -1, 0},
-    {&g_unk009cdbd8, -1, 0},
-    {&g_unk009cdbe8, -1, 0},
-    {&g_unk009cdbf0, -1, 0},
-    {&g_unk009cdbec, -1, 0},
-    {&g_unk009cdbf4, -1, 0},
-    {&g_unk009cdbf8, -1, 0},
-    {&g_unk009cd998, 990, 0},
+    {&g_unk009ccb58, -1, 0},
+    {&g_unk009ccb5c, -1, 0},
+    {&g_unk009ccb68, -1, 0},
+    {&g_unk009ccb60, -1, 0},
+    {&g_unk009ccb64, -1, 0},
+    {&g_unk009ccb98, -1, 0},
+    {&g_unk009ccb9c, -1, 0},
+    {&g_unk009ccba0, -1, 0},
+    {&g_unk009ccba4, -1, 0},
+    {&g_unk009ccba8, -1, 0},
+    {&g_unk009ccbac, -1, 0},
+    {&g_unk009ccbb0, -1, 0},
+    {&g_unk009ccbb4, -1, 0},
+    {&g_unk009ccbc0, -1, 0},
+    {&g_unk009ccbb8, -1, 0},
+    {&g_unk009ccbc4, -1, 0},
+    {&g_unk009ccbbc, -1, 0},
+    {&g_unk009ccbc8, -1, 0},
+    {&g_unk009ccbcc, -1, 0},
+    {&g_unk009ccbd0, -1, 0},
+    {&g_unk009ccbd4, -1, 0},
+    {&g_unk009ccb6c, -1, 0},
+    {&g_unk009ccb70, -1, 0},
+    {&g_unk009ccb74, -1, 0},
+    {&g_unk009ccb78, -1, 0},
+    {&g_unk009ccb7c, -1, 0},
+    {&g_unk009ccb80, -1, 0},
+    {&g_unk009ccb84, -1, 0},
+    {&g_unk009ccb88, -1, 0},
+    {&g_unk009ccb8c, -1, 0},
+    {&g_unk009ccb90, -1, 0},
+    {&g_unk009ccb94, -1, 0},
+    {&g_unk009ccbe4, -1, 0},
+    {&g_unk009ccbdc, -1, 0},
+    {&g_unk009ccbe0, -1, 0},
+    {&g_unk009ccbd8, -1, 0},
+    {&g_unk009ccbe8, -1, 0},
+    {&g_unk009ccbf0, -1, 0},
+    {&g_unk009ccbec, -1, 0},
+    {&g_unk009ccbf4, -1, 0},
+    {&g_unk009ccbf8, -1, 0},
+    {&g_unk009cc998, 990, 0},
     {0, -1, 0},
 };
-extern char *g_unk0099e3e8;
-extern char *g_unk0099e3ec;
-extern char *g_unk0099e3f0;
-extern char *g_unk0099e3f4;
-extern char *g_unk0099e3f8;
-extern char *g_unk0099e3fc;
+extern char *g_unk0099d3e8;
+extern char *g_unk0099d3ec;
+extern char *g_unk0099d3f0;
+extern char *g_unk0099d3f4;
+extern char *g_unk0099d3f8;
+extern char *g_unk0099d3fc;
 
-LANGUAGEDATA g_unk00944cd0[] = {{2, g_unk0099e3e8},
-                                {5, g_unk0099e3ec},
-                                {4, g_unk0099e3f0},
-                                {7, g_unk0099e3f4},
-                                {6, g_unk0099e3f8},
-                                {10, g_unk0099e3fc},
+LANGUAGEDATA g_unk00943cd0[] = {{2, g_unk0099d3e8},
+                                {5, g_unk0099d3ec},
+                                {4, g_unk0099d3f0},
+                                {7, g_unk0099d3f4},
+                                {6, g_unk0099d3f8},
+                                {10, g_unk0099d3fc},
                                 {-1, 0}};
 extern char *txt_NULL;
 extern char *txt_UNKNOWN;
@@ -609,24 +609,24 @@ void Text_SetLanguage_Game(i32 language) {
 extern char **TTab;
 extern i16 tNULL;
 extern i16 tUNKNOWN;
-extern i16 g_unk009cd6cc;
-extern i16 g_unk009cd6d0;
-extern i16 g_unk009cd6d4;
-extern i16 g_unk009cd6d8;
-extern i16 g_unk009cd6dc;
-extern i16 g_unk009cd6e0;
+extern i16 g_unk009cc6cc;
+extern i16 g_unk009cc6d0;
+extern i16 g_unk009cc6d4;
+extern i16 g_unk009cc6d8;
+extern i16 g_unk009cc6dc;
+extern i16 g_unk009cc6e0;
 
 // from saga legoapi/menus/core/text.cpp (the language names are the six
 // after tUNKNOWN)
 void Text_InitDefaultStrings(void) {
   TTab[tNULL] = txt_NULL;
   TTab[tUNKNOWN] = txt_UNKNOWN;
-  TTab[g_unk009cd6cc] = g_unk0099e3e8;
-  TTab[g_unk009cd6d0] = g_unk0099e3ec;
-  TTab[g_unk009cd6d4] = g_unk0099e3f0;
-  TTab[g_unk009cd6d8] = g_unk0099e3f4;
-  TTab[g_unk009cd6dc] = g_unk0099e3f8;
-  TTab[g_unk009cd6e0] = g_unk0099e3fc;
+  TTab[g_unk009cc6cc] = g_unk0099d3e8;
+  TTab[g_unk009cc6d0] = g_unk0099d3ec;
+  TTab[g_unk009cc6d4] = g_unk0099d3f0;
+  TTab[g_unk009cc6d8] = g_unk0099d3f4;
+  TTab[g_unk009cc6dc] = g_unk0099d3f8;
+  TTab[g_unk009cc6e0] = g_unk0099d3fc;
 }
 
 typedef struct vufnt_s VUFNT;

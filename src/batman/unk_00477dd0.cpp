@@ -11,32 +11,32 @@ struct GameObject_s;
 
 struct HINT_s;
 struct Unk40c450Obj;
-struct Unk5cc900Obj;
+struct Unk5cc8e0Obj;
 i32 PlayerToggle_UpdateHint(HINT_s *hint);
-i32 FUN_005aae80(void);
-i32 FUN_00649ec0(void);
+i32 FUN_005aae60(void);
+i32 FUN_00649e90(void);
 i32 Unk_004f0a70(i16 *type);
-i32 FUN_00641560(i16 *id);
+i32 FUN_00641530(i16 *id);
 i32 Tag_UpdateHint(HINT_s *hint);
 i32 Batarang_UpdateHint(void *hint);
 i32 Fire_UpdateHint(HINT_s *hint);
 i32 FUN_004910e0(i16 *arg);
-i32 FUN_0062bc00(i16 *id);
-i32 FUN_005d0a60(void);
+i32 FUN_0062bbd0(i16 *id);
+i32 FUN_005d0a40(void);
 i32 Unk_004ffa50(u16 *action);
-i32 FUN_005cc900(Unk5cc900Obj *obj);
-i32 FUN_0060b9f0(void);
-i32 FUN_00646ee0(GameObject_s *obj);
+i32 FUN_005cc8e0(Unk5cc8e0Obj *obj);
+i32 FUN_0060b9c0(void);
+i32 FUN_00646eb0(GameObject_s *obj);
 i32 Levers_UpdateHint(void *hint);
 i32 FUN_0040c450(Unk40c450Obj *o);
-i32 Unk_005f9f10(void);
-i32 Unk5b98a0(void);
+i32 Unk_005f9ee0(void);
+i32 Unk5b9880(void);
 i32 Unk_PlayerHasPickupType(void);
 i32 FUN_00510f50(void);
 i32 FUN_00418980(i16 *ability);
 i32 FUN_004fdfa0(i16 *id);
 
-HINT g_unk0093cde8[59] = {
+HINT g_unk0093bde8[59] = {
     {{400, 0, -1, 0, 7.5f},
      15.0f,
      {(i32 (*)(HINT *))PlayerToggle_UpdateHint},
@@ -45,13 +45,13 @@ HINT g_unk0093cde8[59] = {
      0.0f},
     {{401, 0, -1, 0, 7.5f},
      1e+01f,
-     {(i32 (*)(HINT *))FUN_005aae80},
+     {(i32 (*)(HINT *))FUN_005aae60},
      0,
      {0, 0, 0},
      0.0f},
     {{402, 0, -1, 0, 5.0f},
      1e+01f,
-     {(i32 (*)(HINT *))FUN_00649ec0},
+     {(i32 (*)(HINT *))FUN_00649e90},
      0,
      {0, 0, 0},
      0.0f},
@@ -75,13 +75,13 @@ HINT g_unk0093cde8[59] = {
      0.0f},
     {{406, 0, -1, 0, 1e+01f},
      1e+01f,
-     {(i32 (*)(HINT *))FUN_00641560},
+     {(i32 (*)(HINT *))FUN_00641530},
      0,
      {0, 0, 0},
      0.0f},
     {{407, 0, -1, 0, 7.5f},
      1e+01f,
-     {(i32 (*)(HINT *))FUN_00641560},
+     {(i32 (*)(HINT *))FUN_00641530},
      0,
      {0, 0, 0},
      0.0f},
@@ -117,13 +117,13 @@ HINT g_unk0093cde8[59] = {
      0.0f},
     {{436, 0, -1, 0, 7.5f},
      1e+01f,
-     {(i32 (*)(HINT *))FUN_0062bc00},
+     {(i32 (*)(HINT *))FUN_0062bbd0},
      0,
      {0, 0, 0},
      0.0f},
     {{437, 0, -1, 0, 7.5f},
      1e+01f,
-     {(i32 (*)(HINT *))FUN_005d0a60},
+     {(i32 (*)(HINT *))FUN_005d0a40},
      0,
      {0, 0, 0},
      0.0f},
@@ -141,7 +141,7 @@ HINT g_unk0093cde8[59] = {
      0.0f},
     {{420, 1, -1, 0, 7.5f},
      1e+01f,
-     {(i32 (*)(HINT *))FUN_005cc900},
+     {(i32 (*)(HINT *))FUN_005cc8e0},
      0,
      {0, 0, 0},
      0.0f},
@@ -159,13 +159,13 @@ HINT g_unk0093cde8[59] = {
      0.0f},
     {{424, 1, -1, 0, 7.5f},
      1e+01f,
-     {(i32 (*)(HINT *))FUN_0060b9f0},
+     {(i32 (*)(HINT *))FUN_0060b9c0},
      0,
      {0, 0, 0},
      0.0f},
     {{425, 1, -1, 0, 7.5f},
      1e+01f,
-     {(i32 (*)(HINT *))FUN_00646ee0},
+     {(i32 (*)(HINT *))FUN_00646eb0},
      0,
      {0, 0, 0},
      0.0f},
@@ -177,43 +177,43 @@ HINT g_unk0093cde8[59] = {
      0.0f},
     {{409, 1, -1, 0, 1e+01f},
      1e+01f,
-     {(i32 (*)(HINT *))FUN_00641560},
+     {(i32 (*)(HINT *))FUN_00641530},
      0,
      {0, 0, 0},
      0.0f},
     {{427, 1, -1, 0, 1e+01f},
      1e+01f,
-     {(i32 (*)(HINT *))FUN_00641560},
+     {(i32 (*)(HINT *))FUN_00641530},
      0,
      {0, 0, 0},
      0.0f},
     {{428, 1, -1, 0, 1e+01f},
      1e+01f,
-     {(i32 (*)(HINT *))FUN_00641560},
+     {(i32 (*)(HINT *))FUN_00641530},
      0,
      {0, 0, 0},
      0.0f},
     {{429, 1, -1, 0, 1e+01f},
      1e+01f,
-     {(i32 (*)(HINT *))FUN_00641560},
+     {(i32 (*)(HINT *))FUN_00641530},
      0,
      {0, 0, 0},
      0.0f},
     {{430, 1, -1, 0, 1e+01f},
      1e+01f,
-     {(i32 (*)(HINT *))FUN_00641560},
+     {(i32 (*)(HINT *))FUN_00641530},
      0,
      {0, 0, 0},
      0.0f},
     {{431, 1, -1, 0, 1e+01f},
      1e+01f,
-     {(i32 (*)(HINT *))FUN_00641560},
+     {(i32 (*)(HINT *))FUN_00641530},
      0,
      {0, 0, 0},
      0.0f},
     {{432, 1, -1, 0, 1e+01f},
      1e+01f,
-     {(i32 (*)(HINT *))FUN_00641560},
+     {(i32 (*)(HINT *))FUN_00641530},
      0,
      {0, 0, 0},
      0.0f},
@@ -225,7 +225,7 @@ HINT g_unk0093cde8[59] = {
      0.0f},
     {{433, 0, -1, 0, 6.0f},
      5.0f,
-     {(i32 (*)(HINT *))Unk_005f9f10},
+     {(i32 (*)(HINT *))Unk_005f9ee0},
      0,
      {0, 0, 0},
      0.0f},
@@ -243,19 +243,19 @@ HINT g_unk0093cde8[59] = {
      0.0f},
     {{443, 0, -1, 0, 1e+01f},
      1e+01f,
-     {(i32 (*)(HINT *))FUN_00641560},
+     {(i32 (*)(HINT *))FUN_00641530},
      0,
      {0, 0, 0},
      0.0f},
     {{444, 0, -1, 0, 1e+01f},
      1e+01f,
-     {(i32 (*)(HINT *))FUN_00641560},
+     {(i32 (*)(HINT *))FUN_00641530},
      0,
      {0, 0, 0},
      0.0f},
     {{447, 0, -1, 0, 7.5f},
      1e+01f,
-     {(i32 (*)(HINT *))Unk5b98a0},
+     {(i32 (*)(HINT *))Unk5b9880},
      0,
      {0, 0, 0},
      0.0f},
@@ -370,95 +370,95 @@ f32 CurrentHintAlpha(void) {
   return alpha * hintsys.alpha;
 }
 
-extern const u8 *g_unk00ac6f3c;
-extern i32 g_unk00960eac;
-extern i32 g_unk00960eb0;
-extern i32 g_unk00960eb8;
-extern i32 g_unk00960ed0;
-extern i32 g_unk00960da8;
-extern i32 g_unk00960dac;
-extern i32 g_unk00960db0;
-extern i32 g_unk00960db4;
-extern i32 g_unk00960dbc;
-extern i32 g_unk00960e38;
-extern i32 g_unk00960e3c;
-extern i32 g_unk00960da4;
-extern i32 g_unk00960dc8;
-extern i32 g_unk00960dcc;
+extern const u8 *g_unk00ac5f3c;
+extern i32 g_unk0095feac;
+extern i32 g_unk0095feb0;
+extern i32 g_unk0095feb8;
+extern i32 g_unk0095fed0;
+extern i32 g_unk0095fda8;
+extern i32 g_unk0095fdac;
+extern i32 g_unk0095fdb0;
+extern i32 g_unk0095fdb4;
+extern i32 g_unk0095fdbc;
+extern i32 g_unk0095fe38;
+extern i32 g_unk0095fe3c;
+extern i32 g_unk0095fda4;
+extern i32 g_unk0095fdc8;
+extern i32 g_unk0095fdcc;
 extern i32 PushBlockHintId;
-extern i32 g_unk00960e0c;
-extern i32 g_unk00960e08;
-extern i32 g_unk00960e68;
-extern i32 g_unk00960e6c;
-extern i32 g_unk00960e70;
-extern i32 g_unk00960e74;
-extern i32 g_unk00960e78;
-extern i32 g_unk00960e7c;
-extern i32 g_unk00960e80;
-extern i32 g_unk00960e84;
-extern i32 g_unk00960e8c;
-extern i32 g_unk00960e90;
-extern i32 g_unk00960e94;
-extern i32 g_unk00960e98;
-extern i32 g_unk00960e9c;
-extern i32 g_unk00960ea0;
-extern i32 g_unk00960ea4;
-extern i32 g_unk00960ea8;
-extern i32 g_unk00960eb4;
-extern i32 g_unk00960ebc;
-extern i32 g_unk00960ec0;
-extern i32 g_unk00960ec8;
-extern i32 g_unk00960ec4;
-extern i32 g_unk00960e88;
+extern i32 g_unk0095fe0c;
+extern i32 g_unk0095fe08;
+extern i32 g_unk0095fe68;
+extern i32 g_unk0095fe6c;
+extern i32 g_unk0095fe70;
+extern i32 g_unk0095fe74;
+extern i32 g_unk0095fe78;
+extern i32 g_unk0095fe7c;
+extern i32 g_unk0095fe80;
+extern i32 g_unk0095fe84;
+extern i32 g_unk0095fe8c;
+extern i32 g_unk0095fe90;
+extern i32 g_unk0095fe94;
+extern i32 g_unk0095fe98;
+extern i32 g_unk0095fe9c;
+extern i32 g_unk0095fea0;
+extern i32 g_unk0095fea4;
+extern i32 g_unk0095fea8;
+extern i32 g_unk0095feb4;
+extern i32 g_unk0095febc;
+extern i32 g_unk0095fec0;
+extern i32 g_unk0095fec8;
+extern i32 g_unk0095fec4;
+extern i32 g_unk0095fe88;
 extern i32 LEGOHINT_FREEPLAYTOGGLE;
-extern i32 g_unk00960ecc;
-extern i32 g_unk00960ed4;
-void HintSys_Setup_005d4d90(void *fn, i32 a, i32 b, i32 c);
+extern i32 g_unk0095fecc;
+extern i32 g_unk0095fed4;
+void HintSys_Setup_005d4d70(void *fn, i32 a, i32 b, i32 c);
 HINT *Hint_FindHint(i32 id);
 
 void FUN_00477ec0(void) {
-  g_unk00960da8 = 0x191;
-  g_unk00960dac = 0x192;
-  g_unk00960db0 = 0x194;
-  g_unk00960db4 = 0x195;
-  g_unk00960dbc = 0x197;
-  g_unk00960e38 = 0x198;
-  g_unk00960e3c = 0x19a;
-  g_unk00960da4 = 0x1a4;
-  g_unk00960dc8 = 0x1a5;
-  g_unk00960dcc = 0x1a6;
+  g_unk0095fda8 = 0x191;
+  g_unk0095fdac = 0x192;
+  g_unk0095fdb0 = 0x194;
+  g_unk0095fdb4 = 0x195;
+  g_unk0095fdbc = 0x197;
+  g_unk0095fe38 = 0x198;
+  g_unk0095fe3c = 0x19a;
+  g_unk0095fda4 = 0x1a4;
+  g_unk0095fdc8 = 0x1a5;
+  g_unk0095fdcc = 0x1a6;
   PushBlockHintId = 0x1a8;
-  g_unk00960e0c = 0x1a9;
-  g_unk00960e08 = 0x1aa;
-  g_unk00960e68 = 0x196;
-  g_unk00960e6c = 0x199;
-  g_unk00960e70 = 0x1ab;
-  g_unk00960e74 = 0x1ac;
-  g_unk00960e78 = 0x1ad;
-  g_unk00960e7c = 0x1ae;
-  g_unk00960e80 = 0x1af;
-  g_unk00960e84 = 0x1b0;
-  g_unk00960e8c = 0x1b2;
-  g_unk00960e90 = 0x1b3;
-  g_unk00960e94 = 0x1b4;
-  g_unk00960e98 = 0x1b5;
-  g_unk00960e9c = 0x1b7;
-  g_unk00960ea0 = 0x1b6;
-  g_unk00960ea4 = 0x1b8;
-  g_unk00960ea8 = 0x19c;
-  g_unk00960eac = 0x1c0;
-  g_unk00960eb0 = 0x1c1;
-  g_unk00960eb4 = 0x1bf;
-  g_unk00960eb8 = 0x1f1;
-  g_unk00960ebc = 0x1e9;
-  g_unk00960ec0 = 0x1ea;
-  g_unk00960ec8 = 0x1ec;
-  g_unk00960ec4 = 0x1ef;
-  g_unk00960e88 = 0x1b1;
+  g_unk0095fe0c = 0x1a9;
+  g_unk0095fe08 = 0x1aa;
+  g_unk0095fe68 = 0x196;
+  g_unk0095fe6c = 0x199;
+  g_unk0095fe70 = 0x1ab;
+  g_unk0095fe74 = 0x1ac;
+  g_unk0095fe78 = 0x1ad;
+  g_unk0095fe7c = 0x1ae;
+  g_unk0095fe80 = 0x1af;
+  g_unk0095fe84 = 0x1b0;
+  g_unk0095fe8c = 0x1b2;
+  g_unk0095fe90 = 0x1b3;
+  g_unk0095fe94 = 0x1b4;
+  g_unk0095fe98 = 0x1b5;
+  g_unk0095fe9c = 0x1b7;
+  g_unk0095fea0 = 0x1b6;
+  g_unk0095fea4 = 0x1b8;
+  g_unk0095fea8 = 0x19c;
+  g_unk0095feac = 0x1c0;
+  g_unk0095feb0 = 0x1c1;
+  g_unk0095feb4 = 0x1bf;
+  g_unk0095feb8 = 0x1f1;
+  g_unk0095febc = 0x1e9;
+  g_unk0095fec0 = 0x1ea;
+  g_unk0095fec8 = 0x1ec;
+  g_unk0095fec4 = 0x1ef;
+  g_unk0095fe88 = 0x1b1;
   LEGOHINT_FREEPLAYTOGGLE = 0x190;
-  g_unk00960ecc = 0x1bb;
-  g_unk00960ed0 = 0x1bc;
-  g_unk00960ed4 = 0x1b9;
-  HintSys_Setup_005d4d90(0, (i32)g_unk0093cde8, (i32)Game_->hints_done, 3);
-  (*(void **)&g_unk00ac6f3c) = Hint_FindHint(g_unk00960e88);
+  g_unk0095fecc = 0x1bb;
+  g_unk0095fed0 = 0x1bc;
+  g_unk0095fed4 = 0x1b9;
+  HintSys_Setup_005d4d70(0, (i32)g_unk0093bde8, (i32)Game_->hints_done, 3);
+  (*(void **)&g_unk00ac5f3c) = Hint_FindHint(g_unk0095fe88);
 }

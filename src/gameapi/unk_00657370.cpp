@@ -1,0 +1,374 @@
+// gameapi/unk_00657370.cpp: TU of unknown name, found by its header-static
+// copies (the functions after them are not matched yet).
+
+#include "../batman/worldinfo_type_unk.h"
+#include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec_api.h"
+#include "../nu2api/numusic/sfx_id.h"
+#include "emptystring_unk.h"
+#include "gameapi_types.h"
+#include "gameobject_unk.h"
+
+static f32 NuFabs(f32 f);
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+#include "../nu2api/nu3d/nuspecial.h"
+#include "../nu2api/nufile/nufpar.h"
+
+#include <stddef.h>
+#include <string.h>
+
+// TCS layout, from saga-pc legoapi/pulses.cpp
+typedef struct PULSE {  // size 0x34
+  nuhspecial_s special; // 0x00
+  f32 on_time;          // 0x0c
+  f32 off_time;         // 0x10
+  f32 timer;            // 0x14
+  f32 start_wait;       // 0x18
+  u16 active;           // 0x1c
+  u16 disabled;         // 0x1e
+  char gizmo_name[16];  // 0x20
+  void *gizmo;          // 0x30
+} PULSE;
+
+// TCS layout, from saga-pc legoapi/pulses.cpp
+struct level_sfx_pulse_prefix_s {  // size 0x20
+  PULSE *pulses;                   // 0x00
+  u16 pulse_count;                 // 0x04
+  i16 sfx_turn_on;                 // 0x06
+  i16 sfx_turn_off;                // 0x08
+  i16 sfx_on_loop;                 // 0x0a
+  i16 sfx_off_loop;                // 0x0c
+  i16 sfx_hit_player;              // 0x0e
+  f32 collide_radius;              // 0x10
+  f32 hit_direction_line;          // 0x14
+  f32 hit_direction_radius_origin; // 0x18
+  i16 debris_hit_player;           // 0x1c
+  u8 radial_hit_direction;         // 0x1e
+  u8 unknown_1f;                   // 0x1f
+};
+
+// TCS layout, from saga-pc legoapi/items/fx/pulses.h
+typedef struct level_sfx_pulse_prefix_s LEVEL_SFX_PULSE;
+
+void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
+
+extern "C" void NuSpecialSetVisibility(nuhspecial_s *special, i32 visible);
+struct GIZMOSYS_s;
+struct GIZMO_s;
+struct WORLDINFO_s;
+GIZMO_s *GizmoFindByName(GIZMOSYS_s *sys, i32 type_id, char *name);
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+
+struct APIDEBRISSYS_s;
+i32 FindGameDebris(APIDEBRISSYS_s *debris_sys, char *name);
+int NuStrCpy(char *dst, const char *src);
+int NuStrLen(const char *s);
+int NuStrICmp(const char *a, const char *b);
+int NuFParGetWord(NUFPAR *parser);
+int NuFParGetLine(NUFPAR *parser);
+f32 NuFParGetFloat(NUFPAR *parser);
+NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
+void NuFParDestroy(nufpar_s *p);
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flag);
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
+
+// from saga-pc legoapi/pulses.cpp
+void Pulses_Configure(WORLDINFO_s *info, char *config) {
+  WORLDINFO_s *world = info;
+  NUFPAR *parser;
+  LEVEL_SFX_PULSE pulse_sys;
+  PULSE *pulse;
+  i32 done;
+  world->pulses_sys = NULL;
+  if (world->current_gscn == NULL) {
+    return;
+  }
+
+  parser = NuFParCreateMem("pulses", config, 0xffff);
+  if (parser == NULL) {
+    return;
+  }
+
+  world->buffer_ptr.addr = (world->buffer_ptr.addr + 3U) & ~3U;
+  memset(&pulse_sys, 0, sizeof(pulse_sys));
+
+  pulse_sys.pulses = (PULSE *)world->buffer_ptr.addr;
+  pulse_sys.sfx_turn_on = -1;
+  pulse_sys.sfx_turn_off = -1;
+  pulse_sys.sfx_on_loop = -1;
+  pulse_sys.sfx_off_loop = -1;
+  pulse_sys.sfx_hit_player = -1;
+  pulse_sys.collide_radius = 1.0f;
+  pulse_sys.radial_hit_direction = 1;
+  pulse_sys.debris_hit_player = -1;
+  pulse = pulse_sys.pulses;
+
+  done = 0;
+  while (!done && NuFParGetLine(parser) != 0 && NuFParGetWord(parser) != 0) {
+    if (NuStrICmp(parser->word_buf, "pulses_start") == 0) {
+      while (!done && NuFParGetLine(parser) != 0) {
+        memset(pulse, 0, sizeof(*pulse));
+        if (NuFParGetWord(parser) == 0) {
+          continue;
+        }
+
+        if (NuStrICmp(parser->word_buf, "pulses_end") == 0) {
+          done = 1;
+        } else if (NuStrICmp(parser->word_buf, "sfx_onloop") == 0 &&
+                   NuFParGetWord(parser) != 0) {
+          pulse_sys.sfx_on_loop = (i16)GetSfxId(parser->word_buf);
+        } else if (NuStrICmp(parser->word_buf, "sfx_offloop") == 0 &&
+                   NuFParGetWord(parser) != 0) {
+          pulse_sys.sfx_off_loop = (i16)GetSfxId(parser->word_buf);
+        } else if (NuStrICmp(parser->word_buf, "sfx_turnon") == 0 &&
+                   NuFParGetWord(parser) != 0) {
+          pulse_sys.sfx_turn_on = (i16)GetSfxId(parser->word_buf);
+        } else if (NuStrICmp(parser->word_buf, "sfx_turnoff") == 0 &&
+                   NuFParGetWord(parser) != 0) {
+          pulse_sys.sfx_turn_off = (i16)GetSfxId(parser->word_buf);
+        } else if (NuStrICmp(parser->word_buf, "sfx_hitplayer") == 0 &&
+                   NuFParGetWord(parser) != 0) {
+          pulse_sys.sfx_hit_player = (i16)GetSfxId(parser->word_buf);
+        } else if (NuStrICmp(parser->word_buf, "collide_radius") == 0) {
+          pulse_sys.collide_radius = NuFParGetFloat(parser);
+        } else if (NuStrICmp(parser->word_buf, "hit_direction_line") == 0) {
+          pulse_sys.hit_direction_line = NuFParGetFloat(parser);
+          pulse_sys.hit_direction_radius_origin = NuFParGetFloat(parser);
+          pulse_sys.radial_hit_direction = 0;
+        } else if (NuStrICmp(parser->word_buf, "hit_direction_radius_origin") ==
+                   0) {
+          pulse_sys.hit_direction_line = NuFParGetFloat(parser);
+          pulse_sys.hit_direction_radius_origin = NuFParGetFloat(parser);
+          pulse_sys.radial_hit_direction = 1;
+        } else if (NuStrICmp(parser->word_buf, "debris_hitplayer") == 0 &&
+                   NuFParGetWord(parser) != 0) {
+          pulse_sys.debris_hit_player =
+              (i16)FindGameDebris(world->debris_sys, parser->word_buf);
+        } else if (NuStrICmp(parser->word_buf, "pulse") == 0 &&
+                   NuFParGetWord(parser) != 0 &&
+                   NuSpecialFind(world->current_gscn, &pulse->special,
+                                 parser->word_buf, 1) != 0) {
+          while (NuFParGetWord(parser) != 0) {
+            if (NuStrICmp(parser->word_buf, "gizmo") == 0) {
+              if (NuFParGetWord(parser) != 0 &&
+                  NuStrLen(parser->word_buf) < (i32)sizeof(pulse->gizmo_name)) {
+                NuStrCpy(pulse->gizmo_name, parser->word_buf);
+              }
+            } else if (NuStrICmp(parser->word_buf, "on_time") == 0) {
+              pulse->on_time = NuFParGetFloat(parser);
+            } else if (NuStrICmp(parser->word_buf, "off_time") == 0) {
+              pulse->off_time = NuFParGetFloat(parser);
+            } else if (NuStrICmp(parser->word_buf, "start_wait") == 0) {
+              pulse->start_wait = NuFParGetFloat(parser);
+            }
+          }
+
+          if (NuSpecialExistsFn(&pulse->special) != 0) {
+            if (pulse->on_time < 0.1f) {
+              pulse->on_time = 0.1f;
+            }
+            if (pulse->off_time < 0.1f) {
+              pulse->off_time = 0.1f;
+            }
+            if (pulse->start_wait < 0.0f) {
+              pulse->start_wait = 0.0f;
+            }
+            if (pulse_sys.collide_radius < 0.1f) {
+              pulse_sys.collide_radius = 0.1f;
+            }
+            ++pulse_sys.pulse_count;
+            ++pulse;
+          }
+        }
+      }
+    }
+  }
+
+  NuFParDestroy(parser);
+  if (pulse_sys.pulse_count <= 0) {
+    return;
+  }
+
+  world->buffer_ptr.addr = (u32)pulse;
+  world->pulses_sys = (LEVEL_SFX_PULSE *)world->buffer_ptr.addr;
+  *world->pulses_sys = pulse_sys;
+  world->buffer_ptr.addr =
+      (world->buffer_ptr.addr + sizeof(LEVEL_SFX_PULSE) + 3U) & ~3U;
+}
+
+void Pulses_Reset(LEVEL_SFX_PULSE *system) {
+  i32 i;
+  if (system == NULL) {
+    return;
+  }
+  for (i = 0; i < system->pulse_count; ++i) {
+    NuSpecialSetVisibility(&system->pulses[i].special, 0);
+    system->pulses[i].disabled = 0;
+    system->pulses[i].active = 0;
+    system->pulses[i].timer = system->pulses[i].start_wait;
+    if (system->pulses[i].gizmo_name[0] != '\0') {
+      system->pulses[i].gizmo =
+          GizmoFindByName(WorldInfo_CurrentlyActive()->gizmo_sys, -1,
+                          system->pulses[i].gizmo_name);
+    }
+  }
+}
+
+i32 GizmoGetVisibility(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo);
+nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
+void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32);
+struct GameObject_s;
+i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, int damage, int a,
+              int b, int c);
+void KillRumble(GameObject_s *object);
+void TakeHitRumble(GameObject_s *object);
+void AddFiniteShotDebrisEffect(i32 *handle, i32 effect, nuvec_s *position,
+                               i32 count);
+
+extern i32 netclient;
+extern f32 FRAMETIME;
+extern GameObject_s *Player[8];
+extern i32 g_unk0095f488;
+
+// from saga-pc legoapi/pulses.cpp
+void Pulses_Update(LEVEL_SFX_PULSE *system) {
+  WORLDINFO_s *world;
+  nuvec_s hit_direction;
+  i32 i;
+  i32 handle;
+  if (system == NULL) {
+    return;
+  }
+  world = WorldInfo_CurrentlyActive();
+  if (system->pulse_count == 0) {
+    return;
+  }
+  hit_direction.x = system->hit_direction_line;
+  hit_direction.y = 0.0f;
+  hit_direction.z = system->hit_direction_radius_origin;
+  NuVecRotateY(&hit_direction, &hit_direction, 0x4000);
+  for (i = 0; i < system->pulse_count; ++i) {
+    nuvec_s *position;
+    nuvec_s direction;
+    f32 collide_radius;
+    i32 player_index;
+    if (system->pulses[i].gizmo != NULL) {
+      i32 visible = GizmoGetVisibility(world->gizmo_sys,
+                                       (GIZMO_s *)system->pulses[i].gizmo);
+      if (visible == 0) {
+        system->pulses[i].disabled = 1;
+        NuSpecialSetVisibility(&system->pulses[i].special, 0);
+      }
+    }
+    if (system->pulses[i].disabled != 0) {
+      continue;
+    }
+    position = NuSpecialGetDrawPos(&system->pulses[i].special);
+    system->pulses[i].timer -= FRAMETIME;
+    if (system->pulses[i].timer <= 0.0f && netclient == 0) {
+      if (system->pulses[i].active != 0) {
+        system->pulses[i].active = 0;
+        system->pulses[i].timer = system->pulses[i].off_time;
+        GameAudio_PlaySfxById(system->sfx_turn_off, position, 0, 0);
+      } else {
+        system->pulses[i].active = 1;
+        system->pulses[i].timer = system->pulses[i].on_time;
+        GameAudio_PlaySfxById(system->sfx_turn_on, position, 0, 0);
+      }
+      NuSpecialSetVisibility(&system->pulses[i].special,
+                             system->pulses[i].active);
+      if (system->pulses[i].active != 0) {
+        GameAudio_PlaySfxById(system->sfx_on_loop, position, 0, 0);
+      } else {
+        GameAudio_PlaySfxById(system->sfx_off_loop, position, 0, 0);
+      }
+    }
+    if (system->pulses[i].active == 0) {
+      continue;
+    }
+    collide_radius = system->collide_radius;
+    if (system->radial_hit_direction == 0) {
+      direction.x = hit_direction.x;
+      direction.y = 0.0f;
+      direction.z = hit_direction.z;
+    } else {
+      direction.x = position->x - hit_direction.x;
+      direction.y = 0.0f;
+      direction.z = position->z - hit_direction.z;
+      NuVecNorm(&direction, &direction);
+    }
+    for (player_index = 0; player_index < 2; ++player_index) {
+      GameObject_s *player = Player[player_index];
+      nuvec_s offset;
+      f32 distance;
+      if (player == NULL || (player->flags1fc & 0x80) == 0 ||
+          player->b257 != 0 ||
+          (g_unk0095f488 != -1 && player->character_context == g_unk0095f488) ||
+          !(player->flicker_time <= 0.0f) || player->f1534 > 0.0f ||
+          (player->flags1410 & 0x4000000) != 0) {
+        continue;
+      }
+      NuVecSub(&offset, &player->collision_position, position);
+      distance = direction.x * offset.x + direction.z * offset.z;
+      if (system->radial_hit_direction == 1) {
+        if (distance < 0.0f) {
+          continue;
+        }
+        NuVecRotateY(&offset, &offset, 0x4000);
+        distance = direction.x * offset.x + direction.z * offset.z;
+      }
+      f32 positive = NuFabs(distance);
+      if (!(positive < collide_radius)) {
+        continue;
+      }
+      if (system->radial_hit_direction == 0) {
+        f32 side = offset.x * system->hit_direction_line +
+                   offset.z * system->hit_direction_radius_origin;
+        if (side < 0.0f) {
+          continue;
+        }
+      }
+      GameAudio_PlaySfxById(system->sfx_hit_player, &player->collision_position,
+                            0, 0);
+      if (ObjHitObj(NULL, player, 1, 0, 0, 1) == 2) {
+        KillRumble(player);
+        continue;
+      }
+      TakeHitRumble(player);
+      player->hit_side = distance < 0.0f ? 3 : 4;
+      player->velocity.x = 0.0f;
+      player->velocity.z = 0.0f;
+      handle = -1;
+      AddFiniteShotDebrisEffect(
+          &handle, world->debris_sys->entries[system->debris_hit_player].effect,
+          &player->collision_position, 1);
+    }
+  }
+}
+
+// from saga-pc legoapi/pulses.cpp
+void Pulses_AddSfx(LEVEL_SFX_PULSE *system, i32 *ids, i32 *count,
+                   i32 capacity) {
+  if (system == NULL) {
+    return;
+  }
+  if (system->sfx_on_loop != -1) {
+    AddLevelSfxFromId(system->sfx_on_loop, ids, count, capacity);
+  }
+  if (system->sfx_off_loop != -1) {
+    AddLevelSfxFromId(system->sfx_off_loop, ids, count, capacity);
+  }
+  if (system->sfx_turn_on != -1) {
+    AddLevelSfxFromId(system->sfx_turn_on, ids, count, capacity);
+  }
+  if (system->sfx_turn_off != -1) {
+    AddLevelSfxFromId(system->sfx_turn_off, ids, count, capacity);
+  }
+  if (system->sfx_hit_player != -1) {
+    AddLevelSfxFromId(system->sfx_hit_player, ids, count, capacity);
+  }
+}
+
+void Unk_00657e00(void) {}

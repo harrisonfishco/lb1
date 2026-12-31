@@ -26,7 +26,7 @@ i32 CpuHasSse = 0;
 u32 CpuHasSse2 = 0;
 u32 CpuExtendedLeafMax = 0;
 u32 CpuExtendedFeatures = 0;
-u32 CpuUnk9d6c78 = 0;
+u32 CpuUnk9d5c78 = 0;
 i32 CpuHasCpuid = 0;
 i32 CpuBasicLeafMax = 0;
 u32 CpuProcessorType = 0;
@@ -34,7 +34,7 @@ u32 CpuFamily = 0;
 u32 CpuModel = 0;
 u32 CpuStepping = 0;
 u8 CpuBrandIndex = 0;
-u32 CpuUnk9d6c98 = 0;
+u32 CpuUnk9d5c98 = 0;
 u32 CpuHasFpu = 0;
 u32 CpuHasVme = 0;
 u32 CpuHasDe = 0;
@@ -50,10 +50,10 @@ u32 CpuHasPge = 0;
 u32 CpuHasMca = 0;
 u32 CpuHasCmov = 0;
 u32 CpuHasMmx = 0;
-u32 CpuUnk9d6cd8 = 0;
-u32 CpuUnk9d6cdc = 0;
-u32 CpuUnk9d6ce0 = 0;
-u32 CpuUnk9d6ce4 = 0;
+u32 CpuUnk9d5cd8 = 0;
+u32 CpuUnk9d5cdc = 0;
+u32 CpuUnk9d5ce0 = 0;
+u32 CpuUnk9d5ce4 = 0;
 i32 CpuFeaturesDetected = 0;
 
 extern i32 PCDeviceLastResult;
@@ -141,7 +141,7 @@ extern "C" void d3dxCreateTextureFromFileInMemory(u32 a, u32 b, u32 c) {
       g_d3dCoreGrab.device, (const void *)a, b, (void **)c);
 }
 
-extern "C" void PCDeviceUnk00531370(u32 a, u32 b, u32 c) {
+extern "C" void PCDeviceUnk00531350(u32 a, u32 b, u32 c) {
   PCDeviceLastResult = D3DXCreateTextureFromFileInMemory(
       g_d3dCoreGrab.device, (const void *)a, b, (void **)c);
 }
@@ -160,7 +160,7 @@ extern "C" i32 __stdcall D3DXCreateCubeTextureFromFileInMemory(void *device,
                                                                u32 size,
                                                                void **texture);
 
-extern "C" void PCDeviceUnk005313f0(u32 a, u32 b, u32 c) {
+extern "C" void PCDeviceUnk005313d0(u32 a, u32 b, u32 c) {
   PCDeviceLastResult = D3DXCreateCubeTextureFromFileInMemory(
       g_d3dCoreGrab.device, (const void *)a, b, (void **)c);
 }
@@ -499,152 +499,152 @@ extern "C" void CpuDetectFeatures(void) {
     CpuFeaturesDetected = 1;                                                   \
   }
 
-i32 Unk_00531c30(void) {
+i32 Unk_00531c10(void) {
   CPU_ENSURE_DETECTED();
   return CpuHasCpuid;
 }
 
-u32 Unk_00531c50(void) {
+u32 Unk_00531c30(void) {
   CPU_ENSURE_DETECTED();
   return CpuFamily;
 }
 
-u32 Unk_00531c70(void) {
+u32 Unk_00531c50(void) {
   CPU_ENSURE_DETECTED();
   return CpuProcessorType;
 }
 
-u32 Unk_00531c90(void) {
+u32 Unk_00531c70(void) {
   CPU_ENSURE_DETECTED();
   return CpuModel;
 }
 
-u32 Unk_00531cb0(void) {
+u32 Unk_00531c90(void) {
   CPU_ENSURE_DETECTED();
   return CpuStepping;
 }
 
-u32 Unk_00531cd0(void) {
+u32 Unk_00531cb0(void) {
   CPU_ENSURE_DETECTED();
-  return CpuUnk9d6c78;
+  return CpuUnk9d5c78;
 }
 
-i32 Unk_00531cf0(void) {
+i32 Unk_00531cd0(void) {
   CPU_ENSURE_DETECTED();
   return CpuBasicLeafMax;
 }
 
-u32 Unk_00531d10(void) {
+u32 Unk_00531cf0(void) {
   CPU_ENSURE_DETECTED();
-  return CpuUnk9d6c98;
+  return CpuUnk9d5c98;
 }
 
-u32 Unk_00531d30(void) {
+u32 Unk_00531d10(void) {
   CPU_ENSURE_DETECTED();
   return CpuHasFpu;
 }
 
-u32 Unk_00531d50(void) {
+u32 Unk_00531d30(void) {
   CPU_ENSURE_DETECTED();
   return CpuHasMmx;
 }
 
-u32 Unk_00531d70(void) {
+u32 Unk_00531d50(void) {
   CPU_ENSURE_DETECTED();
   return CpuHasTsc;
 }
 
-u32 Unk_00531d90(void) {
+u32 Unk_00531d70(void) {
   CPU_ENSURE_DETECTED();
   return CpuHasDe;
 }
 
-u32 Unk_00531db0(void) {
+u32 Unk_00531d90(void) {
   CPU_ENSURE_DETECTED();
   return CpuHasApic;
 }
 
-u32 Unk_00531dd0(void) {
+u32 Unk_00531db0(void) {
   CPU_ENSURE_DETECTED();
   return CpuHasCmov;
 }
 
-u32 Unk_00531df0(void) {
+u32 Unk_00531dd0(void) {
   CPU_ENSURE_DETECTED();
   return CpuHasVme;
 }
 
-u32 Unk_00531e10(void) {
+u32 Unk_00531df0(void) {
   CPU_ENSURE_DETECTED();
   return CpuHasPse;
 }
 
-u32 Unk_00531e30(void) {
+u32 Unk_00531e10(void) {
   CPU_ENSURE_DETECTED();
   return CpuHasMsr;
 }
 
-u32 Unk_00531e50(void) {
+u32 Unk_00531e30(void) {
   CPU_ENSURE_DETECTED();
   return CpuHasPae;
 }
 
-u32 Unk_00531e70(void) {
+u32 Unk_00531e50(void) {
   CPU_ENSURE_DETECTED();
   return CpuHasMce;
 }
 
-u32 Unk_00531e90(void) {
+u32 Unk_00531e70(void) {
   CPU_ENSURE_DETECTED();
   return CpuHasCx8;
 }
 
-u32 Unk_00531eb0(void) {
+u32 Unk_00531e90(void) {
   CPU_ENSURE_DETECTED();
   return CpuHasMtrr;
 }
 
-u32 Unk_00531ed0(void) {
+u32 Unk_00531eb0(void) {
   CPU_ENSURE_DETECTED();
   return CpuHasPge;
 }
 
-u32 Unk_00531ef0(void) {
+u32 Unk_00531ed0(void) {
   CPU_ENSURE_DETECTED();
   return CpuHasMca;
 }
 
+u32 Unk_00531ef0(void) {
+  CPU_ENSURE_DETECTED();
+  return CpuUnk9d5cd8;
+}
+
 u32 Unk_00531f10(void) {
   CPU_ENSURE_DETECTED();
-  return CpuUnk9d6cd8;
+  return CpuUnk9d5cdc;
 }
 
 u32 Unk_00531f30(void) {
   CPU_ENSURE_DETECTED();
-  return CpuUnk9d6cdc;
+  return CpuUnk9d5ce0;
 }
 
 u32 Unk_00531f50(void) {
   CPU_ENSURE_DETECTED();
-  return CpuUnk9d6ce0;
+  return CpuUnk9d5ce4;
 }
 
 u32 Unk_00531f70(void) {
   CPU_ENSURE_DETECTED();
-  return CpuUnk9d6ce4;
+  return CpuHas3dNow;
 }
 
 u32 Unk_00531f90(void) {
   CPU_ENSURE_DETECTED();
-  return CpuHas3dNow;
-}
-
-u32 Unk_00531fb0(void) {
-  CPU_ENSURE_DETECTED();
   return CpuHasSse;
 }
 
-u32 Unk_00531fd0(void) {
+u32 Unk_00531fb0(void) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
     // original has a copy of each. Which function it is isn't known.

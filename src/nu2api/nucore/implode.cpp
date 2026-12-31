@@ -31,7 +31,7 @@ static unsigned short literal_table[0x1000] = {0};
 
 static unsigned int blocksize = 0;
 
-static int g_implodeUnk00af41b4 = 0; // bytes left in implode_inbuffer
+static int g_implodeUnk00af31b4 = 0; // bytes left in implode_inbuffer
 
 static unsigned short *freq = 0;
 
@@ -317,14 +317,14 @@ unsigned int ImplodeGetBits(int count) {
 }
 
 // Reads up to size bytes from implode_inbuffer.
-int Unk006d6ab0(void *buf, int size) {
+int Unk006d6a80(void *buf, int size) {
   int n = size;
-  if (n >= g_implodeUnk00af41b4)
-    n = g_implodeUnk00af41b4;
+  if (n >= g_implodeUnk00af31b4)
+    n = g_implodeUnk00af31b4;
   memcpy(buf, implode_inbuffer, n);
   implode_inbuffer += n;
   implode_origsize += n;
-  g_implodeUnk00af41b4 -= n;
+  g_implodeUnk00af31b4 -= n;
   return n;
 }
 

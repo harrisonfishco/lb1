@@ -27,7 +27,7 @@ struct LEVELSPLINE {
   i16 area;
 };
 
-struct Unk5a64b0Entry {
+struct Unk5a6490Entry {
   char *name;
   i32 i04;
   i32 i08;
@@ -50,8 +50,8 @@ struct Unk5a64b0Entry {
   i16 sfx2;
 };
 
-struct Unk5a64b0Block {
-  Unk5a64b0Entry *entries;
+struct Unk5a6490Block {
+  Unk5a6490Entry *entries;
 };
 
 struct Unk004e59a0Ent {

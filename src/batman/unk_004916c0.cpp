@@ -19,9 +19,9 @@
 #include <stddef.h>
 #include <string.h>
 
-f32 g_unk0093e824 = 5.76f;
+f32 g_unk0093d824 = 5.76f;
 i32 giztorpmachine_gizmotype_id = 0;
-f32 g_unk009c8fe8 = g_unk0093e824 * 3.0;
+f32 g_unk009c7fe8 = g_unk0093d824 * 3.0;
 
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -177,7 +177,7 @@ extern i32 Draw3DObject(WORLDINFO_s *world, i32 idx, nuvec_s *pos, u16 a, u16 b,
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering();
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
-extern i32 g_unk00aca584;
+extern i32 g_unk00ac9584;
 
 static void GizTorp_Draw(void *world_ptr, void *unused, f32 elapsed) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -202,7 +202,7 @@ static void GizTorp_Draw(void *world_ptr, void *unused, f32 elapsed) {
         NuSpecialDrawAt(&world->lev_objs[233].special, &matrix);
     }
     if (machine->active && machine->activation_time > 0.0f &&
-        g_unk00aca584 != 0) {
+        g_unk00ac9584 != 0) {
       if (machine->s28 == 2) {
         Draw3DObject(world, 0x6b, (nuvec_s *)machine->position, 0, 0, 0, 1.0f,
                      1.0f, 1.0f, 2);

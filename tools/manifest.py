@@ -2,9 +2,7 @@
 """Match manifest: check matches without the exe (CI, or anyone without one).
 
     tools/manifest.py generate              write the data below (needs orig/ and VC8)
-    tools/manifest.py verify [-s] [--steam|--gog] [file...]
-                                            compile src/ for Steam and for GOG (or the
-                                            one named) and check it against that data
+    tools/manifest.py verify [-s] [file...] compile src/ and check it against that data
                                             (needs VC8, not an exe); -s also reports
                                             stubs. Exit code = number of problems.
     tools/manifest.py allow                 rewrite tools/unchecked.tsv: a maintainer's
@@ -41,33 +39,25 @@ vtable slots, imports and class names by tools/symbols/recorded.tsv), that the
 matched functions leave no game code out, that no address has two functions
 (duplicate_addresses), that no two files' matched address ranges interleave
 (verify_layout), and that src/ compiles nothing that escapes all of this
-(tools/decomp-tools/annotated/surface.py). manifest-gog.tsv, consts-gog.tsv and recorded-gog.tsv are the
-same for the GOG build (LB1_GOG), at Steam's addresses (tools/gog.py).
+(tools/decomp-tools/annotated/surface.py).
 """
-import os
-import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.modules.setdefault("manifest", sys.modules[__name__])  # one copy for both, also as a command
-import builds  # noqa: E402
-import gog  # noqa: E402
 import match  # noqa: E402
 
 ROOT = match.ROOT
 SYMBOLS = ROOT / "tools/symbols"
 MANIFEST = SYMBOLS / "manifest.tsv"
 CONSTS = SYMBOLS / "consts.tsv"
-MANIFEST_GOG = SYMBOLS / "manifest-gog.tsv"  # the rows GOG's exe has differently
-CONSTS_GOG = SYMBOLS / "consts-gog.tsv"      # likewise; hash "-": Steam has one, GOG none
-DATA = {"steam": SYMBOLS / "recorded.tsv", "gog": SYMBOLS / "recorded-gog.tsv"}
+DATA = {match.VERSION: SYMBOLS / "recorded.tsv"}
 STARTS = SYMBOLS / "starts.txt"
 UNCHECKED = ROOT / "tools/unchecked.tsv"
 NOTES, ONLY_NOTES = ROOT / "brain/fn", ROOT / "brain"
 PRAGMAS = {"data_seg"}  # nuwin32_unk.cpp puts a variable in the shared section .shr
-SWITCH = "LB1_GOG"
+SWITCH = None
 # Third-party code the game really was built from, asm and all. Pinned by
 # content: an edit to one of these files is checked like any other file.
 ALLOWED = {
@@ -79,9 +69,9 @@ ALLOWED = {
 # grow nor sit in a stub, and adding one needs a maintainer (tools/ never merges
 # itself). What an entry needs: docs/manifest.md, "Asm".
 ASM = {
-    0x005318c0:  # CpuDetectFeatures: pushfd/popfd, `shr edi, 0`, a flag stored twice
+    0x005318a0:  # CpuDetectFeatures: pushfd/popfd, `shr edi, 0`, a flag stored twice
         "e0d5b193ab1daf4bfbe144d542033d33a26a19caaf7e48e56f7c60c6707ec2be",
-    0x006f22c0:  # PCVecMtxTransformClipBlocks: SSE, saves esi/edi/ebx/ecx/edx inside the body
+    0x006f2290:  # PCVecMtxTransformClipBlocks: SSE, saves esi/edi/ebx/ecx/edx inside the body
         "1f5dd4b88423001f83975b84c714c0e5d395f06219e079821770f54e4ece75c0",
 }
 
@@ -102,177 +92,21 @@ LAYOUT_EXEMPT = {
         "135 matched functions in 10 runs of the exe with 2926 functions of 125 other files between them",
     "src/batman/text_unk.cpp":
         "29 matched functions in 5 runs of the exe with 3093 functions of 139 other files between them",
-    "src/batman/unk_0053a4b0.cpp":
+    "src/batman/unk_0053a490.cpp":
         "29 matched functions in 2 runs of the exe with 1 functions of 1 other file between them",
     "src/gameapi/gameobjects_unk.cpp":
         "9 matched functions in 5 runs of the exe with 85 functions of 4 other files between them",
     "src/gameapi/lighting_unk.cpp":
         "45 matched functions in 6 runs of the exe with 25 functions of 5 other files between them",
     "src/nu2api/nu3d/nudiagnostic_unk.cpp":
-        "one empty function 0x6fceb0 inside nu3dall_unk.cpp's run, whose callers did not see its body",
-    "src/nu2api/nu3d/unk_006951b0.cpp":
-        "holds ClampPositiveF32 0x695db0, which lies in unk_00696180.cpp's run",
+        "one empty function 0x6fce80 inside nu3dall_unk.cpp's run, whose callers did not see its body",
+    "src/nu2api/nu3d/unk_00695180.cpp":
+        "holds ClampPositiveF32 0x695d80, which lies in unk_00696150.cpp's run",
     "src/nu2api/nusound/nusound3_include_unk.cpp":
         "15 matched functions in 2 runs of the exe with 12 functions of 4 other files between them",
 }
 
 from annotated.verifying import *  # noqa: E402,F403
-from annotated.verifying import (  # noqa: E402
-    allow, constants, decode, digest, entry, generate_manifest, header, manifest_row, masked, parse_pairs, record, rows, verify)
-
-
-def generate_gog(path):
-    """What tools/manifest.py verify reads differently for GOG's exe: the same
-    rows and constants, read through tools/gog.py's View of it. An operand that
-    GOG's exe holds as another address than Steam's must be a relocation."""
-    import pefile
-    if builds.build_of(path) != "gog":
-        match.die(f"manifest.py generate: {path} is not the GOG exe")
-    pe = gog.View(pefile.PE(str(path), fast_load=True))
-    base = pe.OPTIONAL_HEADER.ImageBase
-    img = (base, base + pe.OPTIONAL_HEADER.SizeOfImage)
-    man = load()
-    lines, targets = [], set()
-    for a, steam in sorted(man.items()):
-        at = pe.placed(a)
-        lengths = [pe.table.differ[a]] if a in pe.table.differ else sorted(steam)
-        out = {}
-        for n in lengths if at is not None else ():
-            code = pe.get_data(a - base, n)
-            if len(code) != n:
-                continue
-            h, r, v = entry(code, decode(code, a), a, img, gog.ONLY_GOG)
-            targets.update(v.values())
-            raw = pe.real.get_data(at - base, n)
-            for o in [o for o in set(v) | set(gog.table_entries(raw, at)) if o not in r and raw[o:o + 4] != code[o:o + 4]]:
-                v.pop(o, None)
-                r[o] = int.from_bytes(code[o:o + 4], "little")
-                h = digest(masked(code, set(r) | set(v)))
-            out[n] = h, r, v
-        if out == {n: gog_entry(e) for n, e in steam.items()}:
-            continue
-        for n, e in sorted(out.items()):
-            if n in steam and set(e[2]) <= set(steam[n][2]) and e == gog_entry(steam[n], e[2]):
-                lines.append(f"{a:x}\t{n}\t=\t" + ",".join(f"{o:x}" for o in sorted(e[2])) + "\n")
-            else:
-                lines.append(manifest_row(a, n, e))
-        if not out:
-            lines.append(f"{a:x}\t-\n")
-    with open(MANIFEST_GOG, "w") as f:
-        f.write(header("GOG's rows where they aren't manifest.tsv's with every value a relocation; "
-                       "`=`: that row's, the values at these offsets staying numbers; `-`: no function there"))
-        f.writelines(lines)
-    steam, ours = read_consts("steam"), constants(pe, base, targets)
-    diff = {k: h for k, h in ours.items() if steam.get(k) != h} | {k: "-" for k in steam.keys() - ours.keys()}
-    with open(CONSTS_GOG, "w") as f:
-        f.write(header("GOG's constants where they differ from consts.tsv's"))
-        f.writelines(f"{a:x}\t{kind}\t{h}\n" for (a, kind), h in sorted(diff.items()))
-    print(f"manifest: GOG differs in {len(lines)} entries and {len(diff)} constants "
-          f"-> {MANIFEST_GOG.relative_to(ROOT)}, {CONSTS_GOG.relative_to(ROOT)}")
-
-
-def gog_entry(e, keep=()):
-    """A manifest.tsv entry as GOG's exe has it: all but the values at keep are
-    other numbers there than Steam's, so they have to be symbols."""
-    h, r, v = e
-    return h, {**r, **{o: x for o, x in v.items() if o not in keep}}, {o: v[o] for o in keep}
-
-
-def load(version="steam"):
-    man = {}
-    for a, n, h, r, v in rows(MANIFEST):
-        man.setdefault(int(a, 16), {})[int(n)] = (h, parse_pairs(r), parse_pairs(v))
-    if version != "gog":
-        return man
-    steam, seen = man, set()  # the first row for an address replaces what there was
-    man = {a: {n: gog_entry(e) for n, e in es.items()} for a, es in steam.items()}
-    for a, n, *rest in rows(MANIFEST_GOG):
-        a = int(a, 16)
-        if a not in seen:
-            seen.add(a)
-            man[a] = {}
-        if n == "-":
-            continue
-        if rest[0] == "=":
-            keep = [int(o, 16) for o in rest[1].split(",") if o]
-            man[a][int(n)] = gog_entry(steam[a][int(n)], keep)
-        else:
-            h, r, v = rest
-            man[a][int(n)] = (h, parse_pairs(r), parse_pairs(v))
-    return {a: e for a, e in man.items() if e}
-
-
-def read_consts(version):
-    out = {}
-    for path in (CONSTS, CONSTS_GOG)[:1 + (version == "gog")]:
-        for a, kind, h in rows(path):
-            out[int(a, 16), kind] = h
-    return {k: h for k, h in out.items() if h != "-"}
-
-
-def versions():
-    for version in ("steam", "gog"):
-        match.set_version(version)
-        if version == "gog":
-            print("\n== the GOG build (LB1_GOG), against GOG's exe ==", flush=True)
-        yield version
-
-
-def verify_both(argv):
-    """verify() of each of versions() side by side: GOG's in a process of its
-    own, whose output and job summary follow Steam's. The exit code."""
-    summary = os.environ.get("GITHUB_STEP_SUMMARY")
-    with tempfile.TemporaryDirectory() as tmp:
-        out, notes = Path(tmp, "out"), Path(tmp, "summary")
-        env = {**os.environ, **({"GITHUB_STEP_SUMMARY": str(notes)} if summary else {})}
-        with open(out, "w") as f:
-            other = subprocess.Popen([sys.executable, __file__, "verify", "--gog", *argv], stdout=f, env=env)
-        try:
-            problems = verify(argv)
-            code = other.wait()
-        finally:
-            other.kill()  # nothing once it is done
-        sys.stdout.write(out.read_text())
-        if summary and notes.exists():
-            with open(summary, "a") as s:
-                s.write(notes.read_text())
-    if code < 0:
-        sys.exit(f"manifest: the GOG build's verify died of signal {-code}")
-    return min(problems + code, 125)
-
-
-def generate():
-    if builds.build_of(match.EXE) != "steam":
-        match.EXE = builds.exe_for("steam")
-    if builds.build_of(match.EXE) != "steam":
-        match.die(f"manifest.py generate: {match.EXE} is missing or not Steam's exe, which the manifest records")
-    generate_manifest()
-    path = builds.exe_for("gog")
-    have_gog = builds.build_of(path) == "gog"
-    if have_gog:
-        generate_gog(path)
-    else:
-        print("manifest: WARNING: no GOG exe in orig/: manifest-gog.tsv, consts-gog.tsv and recorded-gog.tsv are left as "
-              "they are; refresh with both exes before merging what they would change", file=sys.stderr)
-    for version in versions():
-        if version == "gog" and not have_gog:
-            continue
-        if version == "gog":
-            match.EXE = path
-        record(version)
-
 
 if __name__ == "__main__":
-    match.set_version("steam")  # the manifest records Steam's exe, whichever one orig/ holds
-    if sys.argv[1:] == ["generate"]:
-        generate()
-    elif sys.argv[1:] == ["allow"]:
-        allow()
-    elif sys.argv[1:2] == ["verify"] and not {a for a in sys.argv[2:] if a.startswith("-")} - {"-s", "--steam", "--gog"}:
-        args = [a for a in sys.argv[2:] if a not in ("--steam", "--gog")]
-        only = {a[2:] for a in sys.argv[2:]} & {"steam", "gog"}
-        if len(only) == 1:
-            sys.exit(min(sum(verify(args) for version in versions() if version in only), 125))
-        sys.exit(verify_both(args))
-    else:
-        sys.exit(__doc__)
+    run()  # noqa: F405

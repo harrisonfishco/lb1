@@ -1,5 +1,5 @@
 // gameapi/utilities_unk.cpp: placed by tools/new.py; file name unproven.
-// One TU from 0x5adfa0 to 0x5b2cc0 (qrand, move, utilities and some
+// One TU from 0x5adf80 to 0x5b2ca0 (qrand, move, utilities and some
 // gameobjects code): qrand is inlined into FloorTarget_Init.
 
 #include "../batman/leveldata_unk.h"
@@ -59,17 +59,17 @@ struct OPTIONSSAVE_s;
 nuvec_s v100 = {1.0f};
 nuvec_s v010 = {0.0f, 1.0f};
 nuvec_s v001 = {0.0f, 0.0f, 1.0f};
-nuvec_s g_unk0095fd38 = {1.0f, 1.0f, 1.0f};
+nuvec_s g_unk0095ed38 = {1.0f, 1.0f, 1.0f};
 u32 LAYER_HOVERIGNORE = 0xffffffff;
-// annotated in batman/aiactions_unk.cpp (0x00ad68ec)
+// annotated in batman/aiactions_unk.cpp (0x00ad58ec)
 u64 CharacterMaskAll = 18446744073709551615ll;
 NURAND_s GAMERAND = {0x1f3ad27f};
 i32 qseed = 0x3039;
 i32 dco_id = -1;
 f32 dco_reflectcoord = 2000000.0f;
 static FLOORTARGET FloorTarget = {{}, 0.5f};
-i32 g_unk0095fe40 = 3;
-f32 g_unk0095fe44 = 0.5f;
+i32 g_unk0095ee40 = 3;
+f32 g_unk0095ee44 = 0.5f;
 i32 i_temp_xrot = 0;
 i16 temp_zrot = 0;
 // Batman keeps these as i_temp_xrot, temp_zrot, temp_xrot; saga-pc's TCS order
@@ -102,12 +102,12 @@ static f32 NuCosApprox(i32 angle);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 static void NuMtxCopyInline(f32 *dst, f32 *src);
 
-struct Unk005ae130Vec4 {
+struct Unk005ae110Vec4 {
   f32 x, y, z, w;
-  Unk005ae130Vec4 &SetPoint(const NUVEC *v);
+  Unk005ae110Vec4 &SetPoint(const NUVEC *v);
 };
 
-Unk005ae130Vec4 &Unk005ae130Vec4::SetPoint(const NUVEC *v) {
+Unk005ae110Vec4 &Unk005ae110Vec4::SetPoint(const NUVEC *v) {
   f32 new_y = v->y;
   f32 new_z = v->z;
   x = v->x;
@@ -486,7 +486,7 @@ i32 MatrixReflectionVU0_AXISY(numtx_s *matrix, f32 plane, f32 override_plane,
 
 // No caller found and no Mac counterpart: seeks the three rotation rows of
 // `result` from `current` towards `target`, then renormalises them.
-void SeekMtxUnk005aeef0(numtx_s *result, numtx_s *current, numtx_s *target,
+void SeekMtxUnk005aeed0(numtx_s *result, numtx_s *current, numtx_s *target,
                         f32 rate) {
   SeekVec((NUVEC *)result, (NUVEC *)current, (NUVEC *)target, rate);
   SeekVec((NUVEC *)&result->m10, (NUVEC *)&current->m10, (NUVEC *)&target->m10,
@@ -1077,7 +1077,7 @@ f32 XZLinesClosest(NUVEC *a0, NUVEC *a1, NUVEC *b0, NUVEC *b1, f32 *ta,
                    f32 *tb);
 
 // Nearest control point of a spline to a position.
-void Unk005b0510(nuvec_s *origin, SPLINEPOS_s *result, nugspline_s *spline,
+void Unk005b04f0(nuvec_s *origin, SPLINEPOS_s *result, nugspline_s *spline,
                  i32 looping, i16 first_point, i16 last_point) {
   f32 nearest = 1e9f;
   i32 logical_count;
@@ -1374,7 +1374,7 @@ void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size) {
 
 numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
-// Names after saga (0x737910, 0x72d910).
+// Names after saga (0x7378c0, 0x72d8c0).
 void NuAnimData2CalcMatrix(i32 a, i32 b, f32 c, i32 d);
 void NuSpecialUpdate(nuhspecial_s *special);
 
@@ -1471,7 +1471,7 @@ void SetAnimFrame(nuhspecial_s *special, f32 frame) {
   instance_animation->ltime = frame;
 }
 
-// Name after saga (0x72c7f0).
+// Name after saga (0x72c7a0).
 f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special);
 
 f32 NuSpecialGetAnimPos(nuhspecial_s *special) {
@@ -1508,7 +1508,7 @@ void SaveSceneObjectAnimTFactors(nugscn_s *scene) {
 }
 
 struct numtl_s;
-// Name after saga (0x71af80).
+// Name after saga (0x71af30).
 void NuRndrRect2di(i32 x, i32 y, i32 width, i32 height, u32 colour,
                    void *material);
 
@@ -1535,7 +1535,7 @@ void DrawRectRGBA(float x, float y, float width, float height, u32 colour,
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
-// Names after saga (0x7163a0, 0x6edd70).
+// Names after saga (0x716370, 0x6edd40).
 numtx_s *NuCameraGetMtx(void);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 
@@ -1543,7 +1543,7 @@ NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
-// Name after saga (0x7121a0).
+// Name after saga (0x712170).
 NuTexAnmProg *NuTexAnimProgReadScript(char *path, variptr_u *buffer,
                                       variptr_u end, i32 fps);
 
@@ -1577,7 +1577,7 @@ void InitTexAnimScripts(char *dir, char *file, variptr_u *buffer,
     NuTexAnimProgReadScript(names[i], buffer, end, (i32)DEFAULTFPS);
 }
 
-// Name after saga (0x712c70).
+// Name after saga (0x712c40).
 void NuTexAnimSetSignals(u32 signals);
 
 void SetTexAnimSignals(void) { NuTexAnimSetSignals(texanimbits); }
@@ -1691,7 +1691,7 @@ i32 DrawPanel3DObjectMtxNoAlpha(nuhspecial_s *special, numtx_s *matrix) {
   return NuSpecialDrawAt(special, matrix);
 }
 
-// Names after saga (0x727d90, 0x727dd0).
+// Names after saga (0x727d40, 0x727d80).
 numtl_s *NuMtlCreate(i32 count);
 numtl_s *NuMtlCreate3D(i32 count);
 void NuMtlUpdate(numtl_s *mtl);
@@ -1850,7 +1850,7 @@ void CreateUsefulMaterials(void) {
 }
 
 extern ADDGAMEMSG AddGameMsg_Default;
-extern i32 g_unk009604c0;
+extern i32 g_unk0095f4c0;
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
 void DrawText_WOBBLE(GameObject_s *obj, char *text, i32 colour, u8 flag,
@@ -1865,8 +1865,8 @@ void DrawText_WOBBLE(GameObject_s *obj, char *text, i32 colour, u8 flag,
   u8 b = colour >> 16;
   u8 a = colour >> 24;
   NUVEC pos;
-  if (obj->p1158 != 0 && g_unk009604c0 != -1 &&
-      obj->p1158->character_context == g_unk009604c0) {
+  if (obj->p1158 != 0 && g_unk0095f4c0 != -1 &&
+      obj->p1158->character_context == g_unk0095f4c0) {
     obj = obj->p1158;
   }
   pos.x = obj->upper_position.x;
@@ -2030,7 +2030,7 @@ void DrawRopeCurved(nuvec_s *start, nuvtx_tc1_s *verts, i32 count, i32 unused,
   line->pnt = *start;
   line[1].pnt = previous;
   NuRndrLine3d((struct RndrVtx3d_s *)line, (numtl_s *)SolidMtl3D, 0);
-  f32 step = 1.0 / g_unk0095fe40;
+  f32 step = 1.0 / g_unk0095ee40;
   for (index = 0; index < count - 1; ++index) {
     next = &verts[index + 1];
     middle.x = ((f64)next->pnt.x - current->pnt.x) * 0.5 + current->pnt.x;
@@ -2038,7 +2038,7 @@ void DrawRopeCurved(nuvec_s *start, nuvtx_tc1_s *verts, i32 count, i32 unused,
     middle.z = ((f64)next->pnt.z - current->pnt.z) * 0.5 + current->pnt.z;
     line->pnt = previous;
     f32 phase = 1.0f - step;
-    for (i32 sample = 0; sample < g_unk0095fe40; ++sample, phase -= step) {
+    for (i32 sample = 0; sample < g_unk0095ee40; ++sample, phase -= step) {
       f32 complement = 1.0f - phase;
       f32 phase_squared = phase * phase;
       f32 complement_squared = complement * complement;
@@ -2077,7 +2077,7 @@ void DrawRopeCurvedDC(nuvtx_tc1_s *start, nuvtx_tc1_s *verts, i32 count,
     nuvec_s *p = &verts[i - 1].pnt;
     NuVec4Set(points[i], p->x, p->y, p->z, 1.0f);
   }
-  NuRndrCurve(points[0], count + 1, 3, a, g_unk0095fe44, material,
+  NuRndrCurve(points[0], count + 1, 3, a, g_unk0095ee44, material,
               0x80000000 | (shade << 16) | (shade << 8) | shade, b);
 }
 
@@ -2119,14 +2119,14 @@ f32 StreakTimeFloatFromChar(u8 time) { return time * 0.0078125f; }
 
 extern TERRSURFACE_s SurfaceTypes[32];
 
-extern f32 g_unk009ca98c;
+extern f32 g_unk009c998c;
 
 extern "C" void NewTerrPlatformsOff(void);
 extern "C" i32 ShadowInfo(void);
 
 f32 FindReflectionNoPlatforms(nuvec_s *position) {
   NewTerrPlatformsOff();
-  f32 height = NewShadowEx(position, 0.0f, g_unk009ca98c, g_unk009ca98c, -1);
+  f32 height = NewShadowEx(position, 0.0f, g_unk009c998c, g_unk009c998c, -1);
   if (height != 2000000.0f) {
     u32 surface = ShadowInfo();
     if (surface <= 31 && (SurfaceTypes[surface].flags & 2) != 0)
@@ -2158,6 +2158,6 @@ void InitSplinePosition(SPLINEPOS_s *position, nugspline_s *spline,
   }
 }
 
-void Unk_005b2cc0(void) {}
+void Unk_005b2ca0(void) {}
 
-void Unk_005b2cd0(char *unused0, char *unused1) {}
+void Unk_005b2cb0(char *unused0, char *unused1) {}

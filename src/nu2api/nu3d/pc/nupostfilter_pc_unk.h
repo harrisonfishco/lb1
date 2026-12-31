@@ -127,14 +127,14 @@ struct NuMainFilter : NuMainFilterGen {
   virtual void destroyTextureResources();
   virtual void render();
   void RenderBloom(); // the shader model 1 render path
-  void FUN_006e8570(i32 width, i32 height);
+  void FUN_006e8540(i32 width, i32 height);
 
   PC_EFFECT_SURFACE attachment; // 0x134
   i32 f150, f154, f158, f15c, f160, f164;
 };
 
 struct EffectTexFlagsView;
-struct Unk6e4dd0Tex;
+struct Unk6e4da0Tex;
 
 struct NuDeferredFilterGen : NuPostFilterGen {
   virtual void initResources();
@@ -142,13 +142,13 @@ struct NuDeferredFilterGen : NuPostFilterGen {
   virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
 
-  Unk6e4dd0Tex *t0c;
-  Unk6e4dd0Tex *t10;
+  Unk6e4da0Tex *t0c;
+  Unk6e4da0Tex *t10;
   nueffecttex_s *tex14; // 0x14
   nueffecttex_s *tex18; // 0x18
   char pad1c[4];
   union {
-    Unk6e4dd0Tex *slot[8]; // 0x20
+    Unk6e4da0Tex *slot[8]; // 0x20
     struct {
       nueffecttex_s *tex20[2];      // 0x20
       EffectTexFlagsView *tex28[2]; // 0x28
@@ -161,10 +161,10 @@ struct NuDeferredFilter : NuDeferredFilterGen {
   virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
   virtual void template_blurLuminanceMap(); // slot 9
-  void FUN_006e8810(i32 width, i32 height);
+  void FUN_006e87e0(i32 width, i32 height);
 };
 
-struct Unk6f87d0Cam;
+struct Unk6f87a0Cam;
 
 struct NuSpeedBlurFilterGen : NuPostFilterGen {
   virtual void initResources();
@@ -176,10 +176,10 @@ struct NuSpeedBlurFilter : NuSpeedBlurFilterGen {
   virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
   virtual void render();
-  void FUN_006e8ca0(i32 width, i32 height);
+  void FUN_006e8c70(i32 width, i32 height);
 
   char pad0c[0x18 - 0xc];
-  Unk6f87d0Cam *cam; // 0x18
+  Unk6f87a0Cam *cam; // 0x18
   u32 reg;           // 0x1c
 };
 
@@ -215,7 +215,7 @@ struct NuProcessColourFilter : NuProcessColourFilterGen {
   virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
   virtual void render();
-  void FUN_006e8ce0(i32 width, i32 height);
+  void FUN_006e8cb0(i32 width, i32 height);
 
   f32 *data; // 0x0c
   char pad10[8];
@@ -239,7 +239,7 @@ struct NuSSAOFilter : NuSSAOFilterGen {
   virtual void render();
 
   i32 program2;                   // 0x0c
-  struct Unk6f8c00Params *params; // 0x10
+  struct Unk6f8bd0Params *params; // 0x10
   i32 sample_count;               // 0x14
   struct {
     f32 x, y, z, w;

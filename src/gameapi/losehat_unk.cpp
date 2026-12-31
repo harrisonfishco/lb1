@@ -21,7 +21,7 @@ static f32 NuSinApprox(i32 angle);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // Hat drop at a locator matrix; name unknown.
-void Unk0065c0b0(void *mtx, nuvec_s *vel, GameObject_s *object, i32 b);
+void Unk0065c080(void *mtx, nuvec_s *vel, GameObject_s *object, i32 b);
 
 struct HatPartView {
   char pad0[0x100];
@@ -46,14 +46,14 @@ struct HatObjView {
   char pad9dc[0x1574 - 0x9dc];
   u32 f1574;
 };
-extern i32 g_unk009605a0;
+extern i32 g_unk0095f5a0;
 extern f32 FRAMETIME;
 void KillPart(PART_s *part, i32 reason);
 
 i32 NuAngSub(i32 a, i32 b);
 void PartRandomizeSeedsUnk(PART_s *p);
 
-void FUN_0065bac0(PART_s *p) {
+void FUN_0065ba90(PART_s *p) {
   p->flags10c |= 0x80;
   PartRandomizeSeedsUnk(p);
   i32 ang = NuAngSub(0xa000, qrand() / 4);
@@ -68,7 +68,7 @@ void FUN_0065bac0(PART_s *p) {
 
 struct PART_s;
 void NuVecRotateZ(nuvec_s *out, nuvec_s *v, i32 a);
-void FUN_0065bb40(void *);
+void FUN_0065bb10(void *);
 struct PART_s;
 
 struct HatPartDraw {
@@ -83,8 +83,8 @@ struct HatPartDraw {
 
 extern PART_s *Part;
 
-extern i32 g_unk009631cc;
-extern f32 g_unk00966734[];
+extern i32 g_unk009621cc;
+extern f32 g_unk00965734[];
 
 void SetLevelLights(void *set, f32 scale);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
@@ -103,32 +103,32 @@ extern ADDGAMEMSG AddGameMsg_Default;
 extern GameObject_s *Player[8];
 extern "C" struct TERRAIN_SET *CurTerr;
 extern nuvec_s v001;
-extern u32 g_unk0095f730;
-extern i16 g_unk00961a60;
+extern u32 g_unk0095e730;
+extern i16 g_unk00960a60;
 extern i16 ClimbDefault;
-extern char *g_unk00a95800;
+extern char *g_unk00a94800;
 extern char *txt_UNKNOWN;
-struct Unk62c8e0Rgb;
-extern Unk62c8e0Rgb g_unk00960694[];
+struct Unk62c8b0Rgb;
+extern Unk62c8b0Rgb g_unk0095f694[];
 
 struct KpObj;
 i32 ObjLandReady(GameObject_s *obj);
 extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                         f32 end_frame, i32 subtract_blend_out);
 void LoseHat(GameObject_s *object);
-void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
+void FUN_005f83b0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
                   f32 vertical_scale, i32 use_reset_velocity, u16 *angle,
                   f32 amp, u8 arg28);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 
 // Loose hat update: a player standing under it and facing it picks it up.
-void FUN_0065bb40(void *vp) {
+void FUN_0065bb10(void *vp) {
   HatPartHit *p = (HatPartHit *)vp;
   GameObject_s *other = 0;
   i32 found = 0;
   if (p->pos.y < *(i32 *)((char *)CurTerr + 0x1bac) - 5.0)
     p->flags &= ~1;
-  if ((p->flags & 2) && g_unk009605a0 != -1) {
+  if ((p->flags & 2) && g_unk0095f5a0 != -1) {
     for (i32 i = 0; i < 8; i++) {
       GameObject_s *obj = Player[i];
       if (obj != 0 && (obj->flags1fc & 1) && (obj->flags1fc & 0x1000) &&
@@ -141,13 +141,13 @@ void FUN_0065bb40(void *vp) {
           nuvec_s forward;
           NuVecRotateY(&forward, &v001, (u16)obj->movement_facing_angle);
           if (delta.x * forward.x + delta.z * forward.z > 0.0 &&
-              (obj->p112c->buttons_pressed & g_unk0095f730))
+              (obj->p112c->buttons_pressed & g_unk0095e730))
             found = 1;
           if (found) {
-            obj->character_context = (char)g_unk009605a0;
+            obj->character_context = (char)g_unk0095f5a0;
             obj->b9d8 = 0;
             obj->techno = (TECHNO_s *)p;
-            obj->context_animation = g_unk00961a60;
+            obj->context_animation = g_unk00960a60;
             f32 t = AnimDuration(obj->character_id, obj->context_animation,
                                  0.0f, 0.0f, 1);
             obj->context_timer = t;
@@ -160,7 +160,7 @@ void FUN_0065bb40(void *vp) {
             } else {
               i32 locator = obj->p54->game_character->hat_layer;
               if (locator != -1)
-                FUN_005f83e0((KpObj *)obj, locator, -1, 1, 0.0f, 0, 0, 0.0f,
+                FUN_005f83b0((KpObj *)obj, locator, -1, 1, 0.0f, 0, 0, 0.0f,
                              0x41);
             }
           } else {
@@ -171,7 +171,7 @@ void FUN_0065bb40(void *vp) {
     }
     if (other != 0 && (p->flags & 1)) {
       ADDGAMEMSG msg = AddGameMsg_Default;
-      msg.text = g_unk00a95800 ? g_unk00a95800 : txt_UNKNOWN;
+      msg.text = g_unk00a94800 ? g_unk00a94800 : txt_UNKNOWN;
       msg.scale = 2.0f;
       msg.position = &p->pos;
       msg.flags = 0x87;
@@ -179,9 +179,9 @@ void FUN_0065bb40(void *vp) {
       if (Player[0] != 0 && (Player[0]->flags1fc & 0x80) && Player[1] != 0 &&
           (Player[1]->flags1fc & 0x80))
         msg.b4f = (other->b24c ? 2 : 8) | 4;
-      msg.red = ((u8(*)[3])g_unk00960694)[other->b24c][0];
-      msg.green = ((u8(*)[3])g_unk00960694)[other->b24c][1];
-      msg.blue = ((u8(*)[3])g_unk00960694)[other->b24c][2];
+      msg.red = ((u8(*)[3])g_unk0095f694)[other->b24c][0];
+      msg.green = ((u8(*)[3])g_unk0095f694)[other->b24c][1];
+      msg.blue = ((u8(*)[3])g_unk0095f694)[other->b24c][2];
       msg.alpha =
           (u8)(i32)(NuSinApprox(
                         (u16)(i32)(NuFmod(GameTimer.time_elapsed_mod_seconds,
@@ -196,7 +196,7 @@ void FUN_0065bb40(void *vp) {
 
 // Part draw callback: lights the part, draws its special, and draws the
 // level object marker rotating beside it.
-i32 FUN_0065bed0(HatPartDraw *p) {
+i32 FUN_0065bea0(HatPartDraw *p) {
   numtx_s m;
   f32 sign;
   i32 r = PartDraw_Flickerer((PART_s *)p);
@@ -206,17 +206,17 @@ i32 FUN_0065bed0(HatPartDraw *p) {
       u16 t;
       u32 idx = (u32)((char *)p - ((char *)Part)) / 0x250;
       m = *(numtx_s *)p;
-      SetLevelLights(WORLD->rtl_set, g_unk00966734[(i32)(idx & 3)]);
+      SetLevelLights(WORLD->rtl_set, g_unk00965734[(i32)(idx & 3)]);
       if (NuSpecialDrawAt((nuhspecial_s *)p->special, &m) != 0) {
         p->flags |= 0x600;
-        if (g_unk009631cc != -1 && WORLD->lev_objs[g_unk009631cc].active != 0) {
+        if (g_unk009621cc != -1 && WORLD->lev_objs[g_unk009621cc].active != 0) {
           sign = (idx & 1) ? 1.0f : -1.0f;
           t = (u16)(NuFmod(GameTimer.time_elapsed, 15.0f) / 15.0 * 65536.0);
           i32 ang = (i32)((((i32)(idx & 3) << 14) - t) * sign);
           NuMtxSetRotationZ(&m, ang);
           NuMtxMulR(&m, &m, (numtx_s *)((u8 *)GameCam + 0xb8));
           NuMtxTranslate(&m, &p->pos);
-          NuSpecialDrawAt(&WORLD->lev_objs[g_unk009631cc].special, &m);
+          NuSpecialDrawAt(&WORLD->lev_objs[g_unk009621cc].special, &m);
         }
       }
       SetLevelLights(WORLD->rtl_set, 1.0f);
@@ -226,7 +226,7 @@ i32 FUN_0065bed0(HatPartDraw *p) {
   return r;
 }
 
-void Unk0065c0b0(void *mtx, nuvec_s *vel, GameObject_s *object, i32 b) {
+void Unk0065c080(void *mtx, nuvec_s *vel, GameObject_s *object, i32 b) {
   HatObjView *o = (HatObjView *)object;
   nuvec_s dir;
   if (mtx == 0 || o == 0 || o->f1574 == 0)
@@ -248,11 +248,11 @@ void Unk0065c0b0(void *mtx, nuvec_s *vel, GameObject_s *object, i32 b) {
   params.flags = 0x42d2;
   params.special = (nuhspecial_s *)(*(char **)(o->f1574 + 0x24) + 0x14);
   params.time_step = FRAMETIME;
-  params.unknown_fn_48 = (PART_ACTION)FUN_0065bb40;
+  params.unknown_fn_48 = (PART_ACTION)FUN_0065bb10;
   params.hostility_group = *(u8 *)((char *)o + 0x259);
   params.flicker_flags = 0x22;
   params.stop_fn = PartStop_Flickerer;
-  params.draw_fn = (PART_DRAW)FUN_0065bed0;
+  params.draw_fn = (PART_DRAW)FUN_0065bea0;
   params.impact_fn = PartImpact_Brick;
   params.collision_fn = PartCollide_3D;
   PART_s *r = AddPart(&params);
@@ -262,7 +262,7 @@ void Unk0065c0b0(void *mtx, nuvec_s *vel, GameObject_s *object, i32 b) {
 
 void HatTimerUpdate(GameObject_s *o_) {
   HatObjView *o = (HatObjView *)o_;
-  if (o->slot != g_unk009605a0)
+  if (o->slot != g_unk0095f5a0)
     return;
   o->timer = o->timer - FRAMETIME;
   if (o->part != 0)
@@ -290,12 +290,12 @@ void LoseHat(GameObject_s *object) {
     return;
   i32 locator = object->p54->game_character->hat_locator;
   if (locator != -1 && object->p50->points_of_interest[locator] != 0) {
-    Unk0065c0b0(&object->locator_matrices[locator], 0, object, 1);
+    Unk0065c080(&object->locator_matrices[locator], 0, object, 1);
     object->hat = 0;
     return;
   }
   locator = object->p54->game_character->helmet_locator;
   if (locator != -1 && object->p50->points_of_interest[locator] != 0)
-    Unk0065c0b0(&object->locator_matrices[locator], 0, object, 1);
+    Unk0065c080(&object->locator_matrices[locator], 0, object, 1);
   object->hat = 0;
 }

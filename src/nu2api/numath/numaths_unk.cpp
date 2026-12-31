@@ -1,5 +1,5 @@
 // nu2api/numath/numaths_unk.cpp: the last part of numath_includes.cpp
-// (0x006903d0..0x00691b00).
+// (0x006903a0..0x00691ad0).
 
 #include "../nu2api_types.h"
 #include "../nucore/nufile.h"
@@ -207,13 +207,13 @@ struct NUHALFVEC4 {
   i16 x, y, z, w;
 };
 
-i32 FUN_00689130(f32 f);
+i32 FUN_00689100(f32 f);
 
 void NuVec4ToNuHalfVec4(NUVEC4 *v, NUHALFVEC4 *out) {
-  out->x = FUN_00689130(v->x);
-  out->y = FUN_00689130(v->y);
-  out->z = FUN_00689130(v->z);
-  out->w = FUN_00689130(v->w);
+  out->x = FUN_00689100(v->x);
+  out->y = FUN_00689100(v->y);
+  out->z = FUN_00689100(v->z);
+  out->w = FUN_00689100(v->w);
 }
 
 // from saga-pc nu2api/numath_includes.cpp
@@ -382,7 +382,7 @@ f32 NuLineSegToPointDistSqrEx(NUVEC *start, NUVEC *end, NUVEC *point,
   return dist;
 }
 
-f32 Unk_006913d0(NUVEC *start, NUVEC *end, NUVEC *point) {
+f32 Unk_006913a0(NUVEC *start, NUVEC *end, NUVEC *point) {
   return NuLineSegToPointDistSqrEx(start, end, point, NULL);
 }
 
@@ -417,7 +417,7 @@ f32 NuInfiniteLineToPointDistSqrEx(NUVEC *start, NUVEC *end, NUVEC *point,
   return distance;
 }
 
-f32 FUN_00691540(NUVEC *start, NUVEC *end, NUVEC *point) {
+f32 FUN_00691510(NUVEC *start, NUVEC *end, NUVEC *point) {
   return NuInfiniteLineToPointDistSqrEx(start, end, point, NULL);
 }
 

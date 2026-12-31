@@ -1,7 +1,7 @@
 #pragma once
 // The shader material filter (Mac PC_SHADER_MATERIAL_FILTER). Its in-class
-// tests are emitted by the objects that hold their copies (unk_00693240.cpp,
-// unk_006935c0.cpp, unk_00699f00.cpp) and inlined by unk_0069c7f0.cpp. Field
+// tests are emitted by the objects that hold their copies (unk_00693210.cpp,
+// unk_00693590.cpp, unk_00699ed0.cpp) and inlined by unk_0069c7c0.cpp. Field
 // names follow saga-pc where it has them.
 
 #include "../nu2api_types.h"
@@ -147,30 +147,30 @@ public:
     u32 flags4;
   };
 
-  // Force-inlined, defined in unk_00693bf0.cpp.
+  // Force-inlined, defined in unk_00693bc0.cpp.
   bool LightLayer() const;
-  // 0x0069ae40
+  // 0x0069ae10
   bool LacksVariantAndLayerFlag12() const;
-  // unk_00693240.cpp
-  i32 Unk_006932b0();
+  // unk_00693210.cpp
+  i32 Unk_00693280();
   i32 HasShadowSetLayer(i32 layer);
   bool UnfilteredHasLayer(i32 layer);
-  // unk_006935c0.cpp
+  // unk_00693590.cpp
   bool HasLayerVertexFlag8(i32 layer);
   __declspec(noinline) bool HasLayer(i32 layer);
   i32 HasEnoughLayers(i32 layer);
   u32 GetVertexFlags();
-  i32 Unk_00693840();
+  i32 Unk_00693810();
+  i32 Unk_00693830();
   i32 Unk_00693860();
+  i32 Unk_00693870();
+  i32 Unk_00693880();
   i32 Unk_00693890();
-  i32 Unk_006938a0();
-  i32 Unk_006938b0();
-  i32 Unk_006938c0();
-  i32 Unk_00693910();
-  i32 Unk_00693930();
+  i32 Unk_006938e0();
+  i32 Unk_00693900();
+  i32 Unk_00693920();
   i32 Unk_00693950();
-  i32 Unk_00693980();
-  i32 Unk_006939a0();
+  i32 Unk_00693970();
   bool HasExtraTexture();
   bool HasEnvironmentTexture();
   LayerWord GetLayerWord();
@@ -208,7 +208,7 @@ public:
     return (desc->vertex_flags >> 8) & 1 ? true : false;
   }
 
-  // Annotated in unk_00693240.cpp.
+  // Annotated in unk_00693210.cpp.
   bool HasVertexRaw() const;
   bool HasVertexSkin() const;
   bool HasVertexSkinAlt() const;
@@ -216,14 +216,14 @@ public:
   bool HasWaterCoefAmplitude() const;
   bool HasVertexPlant() const;
   u8 HasPrelightFx() const;
-  // Annotated in unk_006935c0.cpp.
+  // Annotated in unk_00693590.cpp.
   u32 GetPointLightCount() const;
   u32 GetSpotLightCount() const;
   u8 HasVtfNormal() const;
   u8 HasVertexFetch() const;
   u8 HasDapple() const;
   u8 SwizzlesNormalMaps() const;
-  // Copies in unk_00699f00.cpp. Declaration order is emission order.
+  // Copies in unk_00699ed0.cpp. Declaration order is emission order.
   i32 IsAlphaBlended() const { return (material->attributes & 0xf) != 0; }
   i32 GetTargetCount() const { return target_count; }
   u8 HasAnisoFlip() const {
@@ -337,7 +337,7 @@ public:
   }
   u8 HasPlantWind() const { return desc->selector.plant_wind; }
   u8 HasWindOnly() const { return desc->selector.wind_only; }
-  // Copies in unk_0069c7f0.cpp only. Declaration order is emission order.
+  // Copies in unk_0069c7c0.cpp only. Declaration order is emission order.
   bool HasLayerVertexFlag8() const {
     if (variant10 != 0 && desc->shadow_layers == 0) {
       return false;

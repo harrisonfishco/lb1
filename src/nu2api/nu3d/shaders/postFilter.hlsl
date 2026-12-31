@@ -31,9 +31,9 @@ struct FullscreenOut {
   float2 uv : TEXCOORD0;
 };
 
-// GLOBAL: LEGOBATMAN 0x00873120 g_unk00873120 vs_1_1 fullscreen_vx /Gpp
-// GLOBAL: LEGOBATMAN 0x008731b8 g_unk008731b8 vs_3_0 fullscreen_vx /Gpp
-// GLOBAL: LEGOBATMAN 0x0088f948 g_unk0088f948 vs_2_0 fullscreen_vx /Gpp
+// GLOBAL: LEGOBATMAN 0x00872fb0 g_unk00872fb0 vs_1_1 fullscreen_vx /Gpp
+// GLOBAL: LEGOBATMAN 0x00873048 g_unk00873048 vs_3_0 fullscreen_vx /Gpp
+// GLOBAL: LEGOBATMAN 0x0088f478 g_unk0088f478 vs_2_0 fullscreen_vx /Gpp
 FullscreenOut fullscreen_vx(float4 position : POSITION, float2 uv : TEXCOORD0) {
   FullscreenOut OUT;
   OUT.position = position;
@@ -41,20 +41,20 @@ FullscreenOut fullscreen_vx(float4 position : POSITION, float2 uv : TEXCOORD0) {
   return OUT;
 }
 
-// GLOBAL: LEGOBATMAN 0x00873268 g_unk00873268 vs_3_0 transform_vx /Gpp
-// GLOBAL: LEGOBATMAN 0x00873458 g_unk00873458 vs_1_1 transform_vx /Gpp
+// GLOBAL: LEGOBATMAN 0x008730f8 g_unk008730f8 vs_3_0 transform_vx /Gpp
+// GLOBAL: LEGOBATMAN 0x008732e8 g_unk008732e8 vs_1_1 transform_vx /Gpp
 float4 transform_vx(float4 position : POSITION) : POSITION {
   return mul(mul(position, world), viewProj);
 }
 
-// GLOBAL: LEGOBATMAN 0x008733b0 g_unk008733b0 ps_3_0 uniformColor_px /Gpp
-// GLOBAL: LEGOBATMAN 0x00873598 g_unk00873598 ps_1_1 uniformColor_px /Gpp /LD /DSM1=1
+// GLOBAL: LEGOBATMAN 0x00873240 g_unk00873240 ps_3_0 uniformColor_px /Gpp
+// GLOBAL: LEGOBATMAN 0x00873428 g_unk00873428 ps_1_1 uniformColor_px /Gpp /LD /DSM1=1
 float4 uniformColor_px() : COLOR {
   return uniformColor;
 }
 
-// GLOBAL: LEGOBATMAN 0x00873640 g_unk00873640 ps_1_1 copy_px /Gpp /LD
-// GLOBAL: LEGOBATMAN 0x00873bf8 g_unk00873bf8 ps_1_1 copy_px /Gpp /LD
+// GLOBAL: LEGOBATMAN 0x008734d0 g_unk008734d0 ps_1_1 copy_px /Gpp /LD
+// GLOBAL: LEGOBATMAN 0x00873a88 g_unk00873a88 ps_1_1 copy_px /Gpp /LD
 float4 copy_px(float2 uv : TEXCOORD0) : COLOR {
   return tex2D(diffuse_tex, uv);
 }
@@ -64,7 +64,7 @@ struct BlurOut {
   float4 uv[7] : TEXCOORD0; // z: the weight of the tap
 };
 
-// GLOBAL: LEGOBATMAN 0x008736f0 g_unk008736f0 vs_1_1 blur_vx /Gpp
+// GLOBAL: LEGOBATMAN 0x00873580 g_unk00873580 vs_1_1 blur_vx /Gpp
 BlurOut blur_vx(float4 position : POSITION, float2 uv : TEXCOORD0) {
   BlurOut OUT;
   OUT.position = position;
@@ -75,7 +75,7 @@ BlurOut blur_vx(float4 position : POSITION, float2 uv : TEXCOORD0) {
   return OUT;
 }
 
-// GLOBAL: LEGOBATMAN 0x00873930 g_unk00873930 ps_2_0 blur_px /Gpp
+// GLOBAL: LEGOBATMAN 0x008737c0 g_unk008737c0 ps_2_0 blur_px /Gpp
 float4 blur_px(float3 uv[7] : TEXCOORD0) : COLOR {
   float4 color = 0;
   for (int i = 0; i < 7; i++)
@@ -83,8 +83,8 @@ float4 blur_px(float3 uv[7] : TEXCOORD0) : COLOR {
   return color;
 }
 
-// GLOBAL: LEGOBATMAN 0x00873b28 g_unk00873b28 vs_1_1 guard_vx /Gpp
-// GLOBAL: LEGOBATMAN 0x00873ca8 g_unk00873ca8 vs_1_1 guard_vx /Gpp /DSM1=1
+// GLOBAL: LEGOBATMAN 0x008739b8 g_unk008739b8 vs_1_1 guard_vx /Gpp
+// GLOBAL: LEGOBATMAN 0x00873b38 g_unk00873b38 vs_1_1 guard_vx /Gpp /DSM1=1
 FullscreenOut guard_vx(float4 position : POSITION, float2 uv : TEXCOORD0) {
   FullscreenOut OUT;
   OUT.position = position;
@@ -97,7 +97,7 @@ struct BlurSM1Out {
   float2 uv[4] : TEXCOORD0;
 };
 
-// GLOBAL: LEGOBATMAN 0x00873d78 g_unk00873d78 vs_1_1 blurSM1_vx /Gpp
+// GLOBAL: LEGOBATMAN 0x00873c08 g_unk00873c08 vs_1_1 blurSM1_vx /Gpp
 BlurSM1Out blurSM1_vx(float4 position : POSITION, float2 uv : TEXCOORD0) {
   BlurSM1Out OUT;
   OUT.position = position;
@@ -106,7 +106,7 @@ BlurSM1Out blurSM1_vx(float4 position : POSITION, float2 uv : TEXCOORD0) {
   return OUT;
 }
 
-// GLOBAL: LEGOBATMAN 0x00873ef8 g_unk00873ef8 ps_1_1 blurSM1_px /Gpp /LD
+// GLOBAL: LEGOBATMAN 0x00873d88 g_unk00873d88 ps_1_1 blurSM1_px /Gpp /LD
 float4 blurSM1_px(float2 uv[4] : TEXCOORD0) : COLOR {
   float4 color = tex2D(color_tex0, uv[0]) * SM1_Weights.x;
   color += tex2D(color_tex1, uv[1]) * SM1_Weights.y;
@@ -120,13 +120,13 @@ float decodeDepth(float3 rgb) {
   return dot(floor(rgb * 255 + 0.5), float3(65536, 256, 1) / 16777215);
 }
 
-// GLOBAL: LEGOBATMAN 0x00874100 g_unk00874100 ps_3_0 showDepth_px
+// GLOBAL: LEGOBATMAN 0x00873f90 g_unk00873f90 ps_3_0 showDepth_px
 float4 showDepth_px(float2 uv : TEXCOORD0) : COLOR {
   float3 depth = tex2D(diffuse_tex, uv).xyz;
   return float4((depth - depth_modifiers.x) / (1 - depth_modifiers.x), 1);
 }
 
-// GLOBAL: LEGOBATMAN 0x00874260 g_unk00874260 ps_3_0 showDepthRGB_px
+// GLOBAL: LEGOBATMAN 0x008740f0 g_unk008740f0 ps_3_0 showDepthRGB_px
 float4 showDepthRGB_px(float2 uv : TEXCOORD0) : COLOR {
   float3 depth = decodeDepth(tex2D(diffuse_tex, uv).xyz);
   return float4((depth - depth_modifiers.x) / (1 - depth_modifiers.x), 1);

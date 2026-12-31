@@ -1,5 +1,5 @@
 // gameapi/edtools: the editor's object interface for spline knots (RTTI
-// .?AVKnotHelper@@, vtable 0x90ad9c). The members are in edtoolsall_unk.cpp.
+// .?AVKnotHelper@@, vtable 0x90a74c). The members are in edtoolsall_unk.cpp.
 
 #pragma once
 

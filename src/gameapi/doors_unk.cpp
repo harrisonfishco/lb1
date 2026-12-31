@@ -39,7 +39,7 @@ extern GameObject_s *Player[8];
 extern WORLDINFO_s *WORLD;
 extern i32 Paused;
 extern i32 pause_i_pad;
-void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, struct GameObject_s *object,
+void FUN_006158c0(WORLDINFO_s *world, DOOR_s *door, struct GameObject_s *object,
                   i32 mode);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void MenuReset(void);
@@ -81,7 +81,7 @@ extern PLAYERSTARTENTRY PlayerStart[8];
 #include "gamecamera_unk.h"
 #include <string.h>
 
-// Per-player state at 0x00ab3661, stride 0x14.
+// Per-player state at 0x00ab2661, stride 0x14.
 
 struct AISYS_s;
 typedef void (*DoorCallback)(WORLDINFO_s *world, DOOR_s *door);
@@ -115,14 +115,14 @@ NUFPCOMJMP Door_ConfigKeywords[] = {
 };
 i32 door_gizmotype_id = -1;
 f32 Door_CutCamWaitTime = 0.0f;
-i32 g_unk00acafcc = 0;
-i32 g_unk00acafd0 = 0;
+i32 g_unk00ac9fcc = 0;
+i32 g_unk00ac9fd0 = 0;
 nuvec_s Door_CutCamPos0 = {0};
 static DOOR_s *D_door = 0;
 f32 Door_CutCamWait = 0.0f;
 nuvec_s Door_CutCamPos1 = {0};
 f32 Door_CutCamBlendTime = 0.0f;
-DOOR_s *g_unk00acaff8 = 0;
+DOOR_s *g_unk00ac9ff8 = 0;
 static WORLDINFO_s *D_worldinfo = 0;
 char Door_ExitName[64] = {0};
 char Door_ExitCameraSplineName[32] = {0};
@@ -130,20 +130,20 @@ i32 Door_Start = 0;
 nugspline_s *Door_CutSpline = 0;
 i32 Door_UseCutCam = 0;
 i32 Door_CutLookAtPlayers = 0;
-i32 g_unk00acb070 = 0;
-DoorCheckCallback g_unk00acb074 = {0};
-f32 g_unk00acb078 = 0.0f;
-f32 g_unk00acb07c = 0.0f;
+i32 g_unk00aca070 = 0;
+DoorCheckCallback g_unk00aca074 = {0};
+f32 g_unk00aca078 = 0.0f;
+f32 g_unk00aca07c = 0.0f;
 DOOR_s *setlastdoor_last = 0;
-DoorCallback g_unk00acb084 = {0};
+DoorCallback g_unk00aca084 = {0};
 
 extern LEVELDATA *LDataList;
 
-i32 FUN_0061b460(i32 *key);
+i32 FUN_0061b430(i32 *key);
 static void *Door_UnplayedCutScene(DOOR_s *door);
 
 // 0x2e90 bytes per entry; only the completion flag byte is evidenced.
-struct Unk009ca958 {
+struct Unk009c9958 {
   u8 pad0000[0x2800];
   u8 flags2800; // 0x2800, bit 0 = completed
   u8 pad2801[0x2e90 - 0x2801];
@@ -159,7 +159,7 @@ extern LEVELDATA *NewLData;
 extern i32 FreePlay;
 extern i32 ChallengeMode;
 extern u32 ResetBits;
-extern void *g_unk00acb7a8;
+extern void *g_unk00aca7a8;
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void Player_ResetContexts(GameObject_s *object);
 i32 SetObjOnSurface(GameObject_s *o, i32 mode);
@@ -174,7 +174,7 @@ void Hub_ActivateDoorMenu(WORLDINFO_s *world, DOOR_s *door,
                           HIDOORLEVEL_s **level);
 void NewGameMode(void);
 
-extern f32 g_unk009630d0;
+extern f32 g_unk009620d0;
 extern f32 MENUDY;
 extern f32 dme_sy;
 void GameDrawMenuEntry(struct menu_s *menu_, char *text);
@@ -183,9 +183,9 @@ typedef struct MISSIONSYS_s MISSIONSYS;
 typedef struct MISSIONDATA_s MISSIONDATA;
 MISSIONDATA *Mission_Active(MISSIONSYS *ms);
 i32 NuPtInPoly(NUVEC *pnt, NUVEC *t0, NUVEC *t1, NUVEC *t2, NUPLANE *plane);
-extern i32 g_unk00960488;
-extern i32 g_unk00960544;
-extern i32 g_unk00960548;
+extern i32 g_unk0095f488;
+extern i32 g_unk0095f544;
+extern i32 g_unk0095f548;
 
 i32 NuFParGetInt(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);
@@ -291,7 +291,7 @@ void D_vehicle(NUFPAR *parser) {
     if (NuStrICmp(parser->word_buf, "all") == 0) {
       D_door->takeover_character_mask = CharacterMaskAll;
     } else {
-      i32 type = g_unk00ad68ec(parser->word_buf);
+      i32 type = g_unk00ad58ec(parser->word_buf);
       if (type < 64)
         D_door->takeover_character_mask |= (u64)1 << type;
     }
@@ -482,10 +482,10 @@ void Door_SetCutCam(DOOR_s *door) {
 }
 
 static void *Door_UnplayedCutScene(DOOR_s *door) {
-  if (door->cutscene != NULL && FUN_0061b460((i32 *)door->cutscene) == 0) {
+  if (door->cutscene != NULL && FUN_0061b430((i32 *)door->cutscene) == 0) {
     return door->cutscene;
   }
-  g_unk00acafcc = 0;
+  g_unk00ac9fcc = 0;
   return NULL;
 }
 
@@ -497,7 +497,7 @@ i32 Door_DestinationLevel(DOOR_s *door) {
         LDataList[door->level_f2].area_index ==
             LDataList[door->level].area_index &&
         LDataList[door->level].area_level_index != -1 &&
-        (((Unk009ca958 *)
+        (((Unk009c9958 *)
               LevelProgressData)[LDataList[door->level].area_level_index]
              .flags2800 &
          1))
@@ -535,7 +535,7 @@ i32 StartDoorPositions(void) {
   return 0;
 }
 
-u8 *FindDoorEntry_00615490(WORLDINFO_s *ctx_, i32 level, i32 id, nuvec_s *pos) {
+u8 *FindDoorEntry_00615460(WORLDINFO_s *ctx_, i32 level, i32 id, nuvec_s *pos) {
   WORLDINFO_s *ctx = ctx_;
   DOOR_s *e = ctx->doors;
   DOOR_s *best;
@@ -663,7 +663,7 @@ ADDGIZMOTYPE *Door_RegisterGizmo(i32 type_id) {
 void MenuDrawGotoDoor(menu_s *menu) {
   char text[0x80];
   i32 i;
-  menu->item_scale = g_unk009630d0;
+  menu->item_scale = g_unk009620d0;
   menu->centre_offset =
       (menu->last_row - menu->first_row) * MENUDY * menu->item_scale * 0.5;
   menu->draw_y = -menu->selected_row * MENUDY * menu->item_scale;
@@ -679,7 +679,7 @@ void MenuDrawGotoDoor(menu_s *menu) {
   }
 }
 
-void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
+void FUN_006158c0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
                   i32 mode) {
   HIDOORLEVEL_s *level;
   void *cutscene;
@@ -722,17 +722,17 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
     }
     NuStrCpy(Door_ExitName, door->name);
     cutscene = NULL;
-    if (door->cutscene != NULL && FUN_0061b460((i32 *)door->cutscene) == 0) {
+    if (door->cutscene != NULL && FUN_0061b430((i32 *)door->cutscene) == 0) {
       cutscene = door->cutscene;
     } else {
-      g_unk00acafcc = 0;
+      g_unk00ac9fcc = 0;
     }
     if (cutscene != NULL) {
-      if (g_unk00acafcc != 0) {
+      if (g_unk00ac9fcc != 0) {
         ((void *(*)(void *, void *, char *, i32))NewCutScene)(
             cutscene, WorldInfo_CurrentlyActive()->cutscene_sys, NULL, 0);
       } else {
-        g_unk00acb7a8 = cutscene;
+        g_unk00aca7a8 = cutscene;
         StartDoorPositions();
         NewGameMode();
       }
@@ -762,7 +762,7 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
               Player[i]->b257 ? 4 : Player[i]->shield_state;
         }
       }
-      g_unk00acb070 = 1;
+      g_unk00aca070 = 1;
     }
   done:
     Door_NextSock = door->next_sock;
@@ -775,12 +775,12 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
         !(level->flags & 0x1000000)) {
       Hub_ActivateDoorMenu(world, door, (HIDOORLEVEL_s **)&NewLData);
     } else if (level->area_index == world->area_index) {
-      g_unk00acafd0 = 1;
+      g_unk00ac9fd0 = 1;
     }
   }
-  g_unk00acaff8 = door;
-  if (g_unk00acb084 != NULL) {
-    g_unk00acb084(world, door);
+  g_unk00ac9ff8 = door;
+  if (g_unk00aca084 != NULL) {
+    g_unk00aca084(world, door);
   }
 }
 
@@ -789,7 +789,7 @@ void Doors_SetLastDoor(DOOR_s *door) {
     NuStrCpy(Door_ExitName, door->name);
     StartDoorPositions();
     setlastdoor_last = door;
-    g_unk00acaff8 = door;
+    g_unk00ac9ff8 = door;
   }
 }
 
@@ -811,10 +811,10 @@ void Doors_Check(WORLDINFO_s *world, GameObject_s *object) {
   i32 two_players;
   i32 allow = 1;
   if (object->b257 != 0 ||
-      (g_unk00960488 != -1 && object->character_context == g_unk00960488) ||
+      (g_unk0095f488 != -1 && object->character_context == g_unk0095f488) ||
       (*(HIDOORLEVEL_s **)&NewLData) != NULL ||
-      (g_unk00960544 != -1 && object->character_context == g_unk00960544) ||
-      (g_unk00960548 != -1 && object->character_context == g_unk00960548)) {
+      (g_unk0095f544 != -1 && object->character_context == g_unk0095f544) ||
+      (g_unk0095f548 != -1 && object->character_context == g_unk0095f548)) {
     return;
   }
   door = WORLD->doors;
@@ -867,8 +867,8 @@ void Doors_Check(WORLDINFO_s *world, GameObject_s *object) {
     if ((((object->flags1fc >> 7) & 1) && allow) ||
         (!((object->flags1fc >> 7) & 1) && (door->flags & 0x20) != 0 &&
          ((door->flags & 0x10) == 0 || two_players))) {
-      if (g_unk00acb074 == NULL || !g_unk00acb074(world, door, object)) {
-        FUN_006158f0(world, door, object, 1);
+      if (g_unk00aca074 == NULL || !g_unk00aca074(world, door, object)) {
+        FUN_006158c0(world, door, object, 1);
         return;
       }
     }
@@ -886,25 +886,25 @@ void Doors_Check(WORLDINFO_s *world, GameObject_s *object) {
   }
 }
 
-void FUN_006161c0(menu_s *menu) {
+void FUN_00616190(menu_s *menu) {
   if (menu->confirm_pressed != 0) {
     DOOR_s *door = &WORLD->doors[menu->selected_row - menu->first_row];
     if (door->flags & 0x20) {
       if (Paused != 0 && pause_i_pad != -1 && Player[pause_i_pad] != NULL) {
-        FUN_006158f0(WORLD, door, Player[pause_i_pad], 1);
+        FUN_006158c0(WORLD, door, Player[pause_i_pad], 1);
         MenuReset();
         ResumeGame(0);
       } else {
         GameAudio_PlaySfx(0x45, NULL, 0, 0);
       }
     } else {
-      FUN_006158f0(WORLD, door, NULL, 1);
+      FUN_006158c0(WORLD, door, NULL, 1);
     }
   } else if (menu->cancel_pressed != 0) {
     BackupMenu();
   }
 }
 
-void Unk_00616260(void) {}
+void Unk_00616230(void) {}
 
-void Unk_00616270(void) {}
+void Unk_00616240(void) {}

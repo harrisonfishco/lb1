@@ -20,7 +20,7 @@ public:
     i32 IsReferenced() const;
   };
 };
-// The static at 0x9cb360: its destructor drops every message's references.
+// The static at 0x9ca360: its destructor drops every message's references.
 struct MessageDataPool {
   NETMESSAGE::MessageData items[4];
 
@@ -33,14 +33,14 @@ void *LevelHackData = 0;
 i32 LevelHackDataSize = 0;
 void *OldLevelHackData = 0;
 i32 netclient = 0;
-i32 g_unk009cb340 = 0;
-i32 g_unk009cb344 = 0;
-i32 g_unk009cb34c = 0;
-u8 net_recievedFreePlayList = 0; // 0x009cb358
-i8 net_FreePlayModelCount = 0;   // 0x009cb359
+i32 g_unk009ca340 = 0;
+i32 g_unk009ca344 = 0;
+i32 g_unk009ca34c = 0;
+u8 net_recievedFreePlayList = 0; // 0x009ca358
+i8 net_FreePlayModelCount = 0;   // 0x009ca359
 f32 LevelHackSendTimer = 0.0f;
-MessageDataPool g_unk009cb360;
-i32 g_unk009cca68 = 0;
+MessageDataPool g_unk009ca360;
+i32 g_unk009cba68 = 0;
 
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -55,10 +55,10 @@ void *SetLevelHack(i32 size) {
   return OldLevelHackData;
 }
 
-extern i32 g_unk0096053c;
+extern i32 g_unk0095f53c;
 
 i32 NetCharMatches(GameObject_s *p, i32 v) {
-  if (g_unk0096053c != -1 && p && p->character_context == g_unk0096053c &&
+  if (g_unk0095f53c != -1 && p && p->character_context == g_unk0095f53c &&
       p->context_animation == v) {
     return 1;
   }
@@ -67,7 +67,7 @@ i32 NetCharMatches(GameObject_s *p, i32 v) {
 
 void Unk_004db990(GameObject_s *p, i32 v) {
   if (p) {
-    p->character_context = g_unk0096053c;
+    p->character_context = g_unk0095f53c;
     p->context_animation = v;
   }
 }

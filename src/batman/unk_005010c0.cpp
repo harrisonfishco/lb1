@@ -34,21 +34,21 @@ struct Slot005010c0 {
 static const f32 g_unk0085e098 = 2.0f;
 static const nuvec_s g_unk0085e09c = {2.0f, 2.0f, 1.0f};
 static const f32 g_unk0085e0ac = 0.82f;
-u8 g_unk009ce74c = 0;
-u8 g_unk009ce74d = 0;
-u8 g_unk009ce74e = 0;
-u8 g_unk009ce74f = 0;
-// The init clears 0x10 bytes from here: this pointer and g_unk009ce754, which
+u8 g_unk009cd74c = 0;
+u8 g_unk009cd74d = 0;
+u8 g_unk009cd74e = 0;
+u8 g_unk009cd74f = 0;
+// The init clears 0x10 bytes from here: this pointer and g_unk009cd754, which
 // only match as two variables.
-Slot005010c0 *g_unk009ce750[4] = {0};
-i32 g_unk009ce754[3] = {0}; // a nuhspecial_s
+Slot005010c0 *g_unk009cd750[4] = {0};
+i32 g_unk009cd754[3] = {0}; // a nuhspecial_s
 i32 g_aabGhostCount = 0;
 GameObject_s *g_aabGhosts[7] = {0};
-u8 g_unk009ce780 = 0;
+u8 g_unk009cd780 = 0;
 
 extern nuvec_s v001;
-extern f32 g_unk0095fd30;
-extern f32 g_unk0095fd34;
+extern f32 g_unk0095ed30;
+extern f32 g_unk0095ed34;
 struct nuhspecial_s;
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
@@ -63,7 +63,7 @@ extern i32 g_unk0085e0b0;
 struct nugscn_s;
 struct nuhspecial_s;
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
-struct Cam00705500 *NuDynamicLightAlloc(void);
+struct Cam007054d0 *NuDynamicLightAlloc(void);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 static f32 NuFabs(f32 f);
 static f32 NuFsign(f32 f);
@@ -89,29 +89,29 @@ struct Unk_005010f0_s {
 void Unk_005010f0_s::Set(u8 v) { value = v; }
 
 void FUN_00501100(World00501100 *world) {
-  memset(g_unk009ce750, 0, sizeof(g_unk009ce750));
-  NuSpecialFind((nugscn_s *)world->current_gscn, (nuhspecial_s *)g_unk009ce754,
+  memset(g_unk009cd750, 0, sizeof(g_unk009cd750));
+  NuSpecialFind((nugscn_s *)world->current_gscn, (nuhspecial_s *)g_unk009cd754,
                 "Big_T", 0);
-  if (NuSpecialExistsFn((nuhspecial_s *)g_unk009ce754)) {
-    g_unk009ce750[0] = (Obj00501100 *)NuDynamicLightAlloc();
-    g_unk009ce750[0]->b5 = 1;
-    g_unk009ce750[0]->b6 = 0;
-    g_unk009ce750[0]->i0 = 2;
-    nuvec_s *pos = NuSpecialGetPos((nuhspecial_s *)g_unk009ce754);
+  if (NuSpecialExistsFn((nuhspecial_s *)g_unk009cd754)) {
+    g_unk009cd750[0] = (Obj00501100 *)NuDynamicLightAlloc();
+    g_unk009cd750[0]->b5 = 1;
+    g_unk009cd750[0]->b6 = 0;
+    g_unk009cd750[0]->i0 = 2;
+    nuvec_s *pos = NuSpecialGetPos((nuhspecial_s *)g_unk009cd754);
     {
       __declspec(align(16)) f32 t[4];
       t[0] = pos->x;
       t[1] = pos->y;
       t[2] = pos->z;
       t[3] = 1.0f;
-      f32 *dst = (*(&g_unk009ce750[0]))->a;
+      f32 *dst = (*(&g_unk009cd750[0]))->a;
       dst[0] = t[0];
       dst[1] = t[1];
       dst[2] = t[2];
       dst[3] = t[3];
     }
     {
-      Slot005010c0 **light = &g_unk009ce750[0];
+      Slot005010c0 **light = &g_unk009cd750[0];
       const nuvec_s &colour = g_unk0085e09c;
       f32 sine = g_unk0085e0ac;
       *(nuvec_s *)(*light)->v48 = colour;
@@ -119,7 +119,7 @@ void FUN_00501100(World00501100 *world) {
       o->f38 = (f32)NuACos(sine) * 0.0054931640625;
       o->f40 = 1.0f;
     }
-    Slot005010c0 *o = g_unk009ce750[0];
+    Slot005010c0 *o = g_unk009cd750[0];
     o->f30 = 1.0f;
     o->f34 = g_unk0085e098;
   }
@@ -127,22 +127,22 @@ void FUN_00501100(World00501100 *world) {
 
 void FUN_00501270(void) {
   nuvec_s v = v001;
-  if (NuSpecialExistsFn((nuhspecial_s *)g_unk009ce754)) {
-    NuVecMtxRotate(&v, &v, NuSpecialGetMtx((nuhspecial_s *)g_unk009ce754));
-    Vec4Set_005010c0(g_unk009ce750[0]->b, v.x, v.y, v.z, 1.0f);
-    nuvec_s *pos = NuSpecialGetPos((nuhspecial_s *)g_unk009ce754);
+  if (NuSpecialExistsFn((nuhspecial_s *)g_unk009cd754)) {
+    NuVecMtxRotate(&v, &v, NuSpecialGetMtx((nuhspecial_s *)g_unk009cd754));
+    Vec4Set_005010c0(g_unk009cd750[0]->b, v.x, v.y, v.z, 1.0f);
+    nuvec_s *pos = NuSpecialGetPos((nuhspecial_s *)g_unk009cd754);
     nuvec_s p;
     p.x = pos->x;
     p.y = pos->y;
     p.z = pos->z;
-    Vec4Set_005010c0(g_unk009ce750[0]->a, p.x, p.y, p.z, 1.0f);
+    Vec4Set_005010c0(g_unk009cd750[0]->a, p.x, p.y, p.z, 1.0f);
   }
 }
 
 void FUN_00501370(void) {
-  if (g_unk009ce750[0] != 0) {
-    NuDynamicLight::destroy((NuDynamicLight *)g_unk009ce750[0]);
-    g_unk009ce750[0] = 0;
+  if (g_unk009cd750[0] != 0) {
+    NuDynamicLight::destroy((NuDynamicLight *)g_unk009cd750[0]);
+    g_unk009cd750[0] = 0;
   }
 }
 
@@ -180,23 +180,23 @@ struct GameObject_s;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 
-extern GIZMOBLOWUP_s *g_unk009ca23c[9];
-extern GIZAIMESSAGE_s *g_unk009ca264[8];
+extern GIZMOBLOWUP_s *g_unk009c923c[9];
+extern GIZAIMESSAGE_s *g_unk009c9264[8];
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
-extern nuhspecial_s g_unk009ce960;
-extern nuhspecial_s g_unk009ce994;
-extern nuhspecial_s g_unk009ce7a4;
-extern nuhspecial_s g_unk009ce8c4;
-extern GIZMO_s *g_unk009ca180[12];
+extern nuhspecial_s g_unk009cd960;
+extern nuhspecial_s g_unk009cd994;
+extern nuhspecial_s g_unk009cd7a4;
+extern nuhspecial_s g_unk009cd8c4;
+extern GIZMO_s *g_unk009c9180[12];
 extern i32 techno_gizmotype_id;
 
-extern u32 g_unk00aca1f8;
+extern u32 g_unk00ac91f8;
 
-extern u8 g_unk009ce74c;
-extern u8 g_unk009ce74d;
-extern u8 g_unk009ce74e;
-extern u8 g_unk009ce74f;
-extern u8 g_unk009ce780;
+extern u8 g_unk009cd74c;
+extern u8 g_unk009cd74d;
+extern u8 g_unk009cd74e;
+extern u8 g_unk009cd74f;
+extern u8 g_unk009cd780;
 extern i32 g_aabGhostCount;
 extern GameObject_s *g_aabGhosts[7];
 
@@ -205,11 +205,11 @@ GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 void ArkhamAsylum_B_Reset(WORLDINFO_s *world) {
   char name[12];
   GIZMOPICKUP_s *item = world->p5220->list;
-  g_unk009ce74f = 0;
-  g_unk009ce74c = 0;
-  g_unk009ce74e = 0;
-  g_unk009ce74d = 0;
-  g_unk009ce780 = 0;
+  g_unk009cd74f = 0;
+  g_unk009cd74c = 0;
+  g_unk009cd74e = 0;
+  g_unk009cd74d = 0;
+  g_unk009cd780 = 0;
   for (i32 i = 0; item != NULL && i < world->p5220->count; i++, item++) {
     if (!item->collected) {
       switch (item->b17) {
@@ -257,43 +257,43 @@ void Unk_005014a0(WORLDINFO_s *world) {
         p->p1158 != 0 && p->p1158->character_context == 0x3b) {
       u16 t = p->character_id;
       if (t == id_POLICEBIKE) {
-        a = ~g_unk009ce780;
+        a = ~g_unk009cd780;
         fa = 0xff;
       } else if (t == id_ICECREAMVAN) {
-        b = ~g_unk009ce74d;
+        b = ~g_unk009cd74d;
         fb = 0xff;
       } else if (t == id_WALKERSUIT) {
-        c = ~g_unk009ce74e;
+        c = ~g_unk009cd74e;
         fc = 0xff;
       } else if (t == (u16)id_POISONBATTRAP) {
-        d = ~g_unk009ce74c;
+        d = ~g_unk009cd74c;
         fd = 0xff;
       } else if (t == id_BIGMOWER) {
-        e = ~g_unk009ce74f;
+        e = ~g_unk009cd74f;
         fe = 0xff;
       }
     }
   }
   if (fa == 0) {
-    a = g_unk009ce780;
+    a = g_unk009cd780;
   }
   if (fb == 0) {
-    b = g_unk009ce74d;
+    b = g_unk009cd74d;
   }
   if (fc == 0) {
-    c = g_unk009ce74e;
+    c = g_unk009cd74e;
   }
   if (fd == 0) {
-    d = g_unk009ce74c;
+    d = g_unk009cd74c;
   }
   if (fe == 0) {
-    e = g_unk009ce74f;
+    e = g_unk009cd74f;
   }
-  g_unk009ce780 = fa;
-  g_unk009ce74d = fb;
-  g_unk009ce74e = fc;
-  g_unk009ce74c = fd;
-  g_unk009ce74f = fe;
+  g_unk009cd780 = fa;
+  g_unk009cd74d = fb;
+  g_unk009cd74e = fc;
+  g_unk009cd74c = fd;
+  g_unk009cd74f = fe;
   if (e | d | c | b | a) {
     Unk005014a0Ent *ent = (Unk005014a0Ent *)lst->list;
     for (i = 0; ent != 0; i++, ent++) {

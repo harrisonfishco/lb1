@@ -45,36 +45,28 @@ struct GameObject_s;
 
 struct GameObject_s;
 extern TRENCHRUN_s trenchrun;
-extern GIZAIMESSAGE_s *g_unk009ca264[8];
-extern i32 g_unk009cea00;
-#ifdef LB1_GOG // GOG's steps a frame, not by dt
-f32 g_unk00945a08 = 5.0f;
-f32 g_unk00945a0c = 10.0f;
-#else
-f32 g_unk00945a08 = 500.0f;
-#endif
-#ifdef LB1_GOG // GOG's steps a frame, not by dt
-#else
-f32 g_unk00945a0c = 1000.0f;
-#endif
+extern GIZAIMESSAGE_s *g_unk009c9264[8];
+extern i32 g_unk009cda00;
+f32 g_unk00944a08 = 5.0f;
+f32 g_unk00944a0c = 10.0f;
 extern i16 id_RGOON_VAN;
 void FUN_004e07b0(i16 *ids, nuvec_s *flags_, f32 *alphas, i32 count,
                   void *normal, void *special);
 
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
-extern nuhspecial_s g_unk009ce908;
-extern nuhspecial_s g_unk009ce8f8;
-extern nuhspecial_s g_unk009ce9e0;
-extern nuhspecial_s g_unk009ce914;
-extern numtx_s g_unk009ce9a0;
-extern numtx_s g_unk009ce920;
-extern nuvec_s g_unk009ce978;
-extern GIZAIMESSAGE_s *g_unk009ce8c0;
-extern GIZAIMESSAGE_s *g_unk009ce984;
-extern f32 g_unk009ce904;
-extern i32 g_unk009ce8f0;
-extern Unk505b70Entry g_unk009ce870[10];
-extern void *g_unk009ce988;
+extern nuhspecial_s g_unk009cd908;
+extern nuhspecial_s g_unk009cd8f8;
+extern nuhspecial_s g_unk009cd9e0;
+extern nuhspecial_s g_unk009cd914;
+extern numtx_s g_unk009cd9a0;
+extern numtx_s g_unk009cd920;
+extern nuvec_s g_unk009cd978;
+extern GIZAIMESSAGE_s *g_unk009cd8c0;
+extern GIZAIMESSAGE_s *g_unk009cd984;
+extern f32 g_unk009cd904;
+extern i32 g_unk009cd8f0;
+extern Unk505b70Entry g_unk009cd870[10];
+extern void *g_unk009cd988;
 extern i16 id_TWO_FACE_TRUCK;
 extern u16 id_POLICECHOPPERBOSS;
 i32 NuSpecialExistsFn(nuhspecial_s *special);
@@ -85,14 +77,14 @@ extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
 GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
                              i32 alive_only, i32 vehicle_only,
                              i32 non_level_only);
-extern EvilArcticCState g_unk009cec00;
+extern EvilArcticCState g_unk009cdc00;
 struct Unk5103a0Obj;
-extern View_00510220 *g_unk009cef58;
-extern Unk5103a0Obj *g_unk009cefb8;
+extern View_00510220 *g_unk009cdf58;
+extern Unk5103a0Obj *g_unk009cdfb8;
 
-extern Unk510a90S g_unk009ced8c;
-extern Unk510a90S g_unk009cefbc;
-extern Unk510a90S g_unk009cede8;
+extern Unk510a90S g_unk009cdd8c;
+extern Unk510a90S g_unk009cdfbc;
+extern Unk510a90S g_unk009cdde8;
 
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
 
@@ -122,8 +114,8 @@ void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 
 struct numtl_s;
 
-extern i32 g_unk00960684[2];
-extern i32 g_unk0096068c[2];
+extern i32 g_unk0095f684[2];
+extern i32 g_unk0095f68c[2];
 
 class SecurityCamera : public InteractiveDisplay {
 public:
@@ -135,10 +127,10 @@ public:
   virtual void DumpLevel(WORLDINFO_s *world);
   virtual void Update(f32 dt);
   virtual void Render();
-  void FUN_00513a40();
-  void FUN_00513240();
+  void FUN_00513a10();
+  void FUN_00513210();
   static i32 AllowPlayerDropOut();
-  static f32 FUN_00512f20();
+  static f32 FUN_00512ef0();
   static i32 AreVillainLevelsAvailable();
   void InitializePerm(SecurityCameraType type, variptr_u *buffer,
                       variptr_u *buffer_end);
@@ -167,7 +159,7 @@ static void NuMtxSetDiagonalInline(f32 *dst, f32 *src);
 
 static void NuMtxMulAffineInline(f32 *dst, f32 *a, f32 *b);
 
-struct Unk00512e70 {
+struct Unk00512e40 {
   char pad0[0x27c];
   char name[1];
   void SetName(const char *s);
@@ -175,46 +167,46 @@ struct Unk00512e70 {
 
 struct numtl_s;
 
-void *Unk_00512cc0(void) {
+void *Unk_00512c90(void) {
   return (void *)&DynamicMaterialManager::m_oSingleton;
 }
 
 extern "C" numtl_s *NuSpecialGetMtl(nuhspecial_s *special, int index);
 
-numtl_s *FUN_00512cd0(nuhspecial_s *special) {
+numtl_s *FUN_00512ca0(nuhspecial_s *special) {
   return NuSpecialGetMtl(special, 0);
 }
 
-struct Unk_00512e20_s {
+struct Unk_00512df0_s {
   u8 unk_00[0x90];
   i32 value; // 0x90
   i32 *Get();
 };
 
-i32 *Unk_00512e20_s::Get() { return &value; }
+i32 *Unk_00512df0_s::Get() { return &value; }
 
-struct Unk00512e30 {
+struct Unk00512e00 {
   char pad0[0x50];
   char name[1];
   void SetNameOnce(const char *s);
 };
 
-void Unk00512e30::SetNameOnce(const char *s) {
+void Unk00512e00::SetNameOnce(const char *s) {
   if (name[0] == 0)
     NuStrCpy(name, s);
 }
 
-struct Unk00512e50 {
+struct Unk00512e20 {
   char pad0[0x23c];
   char name[1];
   void SetName(const char *s);
 };
 
-void Unk00512e50::SetName(const char *s) { NuStrCpy(name, s); }
+void Unk00512e20::SetName(const char *s) { NuStrCpy(name, s); }
 
-void Unk00512e70::SetName(const char *s) { NuStrCpy(name, s); }
+void Unk00512e40::SetName(const char *s) { NuStrCpy(name, s); }
 
-struct Unk00513130 {
+struct Unk00513100 {
   char pad0[0x340];
   char arr340[2][0x48];
   i32 *ids;
@@ -227,34 +219,34 @@ void UpdateAnimPacket(struct CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
                       f32 frame_step, f32 movement_speed, f32 blend_step,
                       f32 backwards_multiplier);
 
-struct Unk_00512e90_s {
+struct Unk_00512e60_s {
   u8 unk_00[0x22c];
   f32 value; // 0x22c
   f32 Get();
 };
 
-f32 Unk_00512e90_s::Get() { return value; }
+f32 Unk_00512e60_s::Get() { return value; }
 
-struct Unk_00512ea0_s {
+struct Unk_00512e70_s {
   u8 unk_00[0x120];
   i32 value; // 0x120
   i32 *Get();
 };
 
-i32 *Unk_00512ea0_s::Get() { return &value; }
+i32 *Unk_00512e70_s::Get() { return &value; }
 
-void InteractiveDisplay::FUN_00512eb0(f32 level, numtl_s *mtl) {
+void InteractiveDisplay::FUN_00512e80(f32 level, numtl_s *mtl) {
   u8 c = (u8)(level * 128.0);
   RenderBackground(c, c, c, mtl);
 }
 
-struct Unk_00512f10_s {
+struct Unk_00512ee0_s {
   u8 unk_00[0x334];
   f32 value; // 0x334
   void Set(f32 v);
 };
 
-void Unk_00512f10_s::Set(f32 v) { value = v; }
+void Unk_00512ee0_s::Set(f32 v) { value = v; }
 
 extern "C" struct numtx_s vumtx_identity;
 
@@ -264,9 +256,9 @@ class InteractiveDisplay;
 
 i32 Episode_CountOpenAreas(i32 episode, i32 area);
 
-f32 SecurityCamera::FUN_00512f20() { return m_noFocusCameraTime; }
+f32 SecurityCamera::FUN_00512ef0() { return m_noFocusCameraTime; }
 
-struct Unk_00512f30_s {
+struct Unk_00512f00_s {
   u8 unk_00[0x3d4];
   i32 i3d4;
   i32 i3d8;
@@ -275,14 +267,14 @@ struct Unk_00512f30_s {
   i32 AllSet();
 };
 
-i32 Unk_00512f30_s::AllSet() {
+i32 Unk_00512f00_s::AllSet() {
   if (i3d4 != 0 && i3d8 != 0 && i3dc != 0 && i3e0 != 0) {
     return 1;
   }
   return 0;
 }
 
-HiresTextureManager *HiresTextureManager::FUN_00512f70() {
+HiresTextureManager *HiresTextureManager::FUN_00512f40() {
   return &m_oSingleton;
 }
 
@@ -326,7 +318,7 @@ i32 SecurityCamera::AreVillainLevelsAvailable() {
   return Episode_CountOpenAreas(5, -1) != 0;
 }
 
-void Unk00513130::Update(f32 x) {
+void Unk00513100::Update(f32 x) {
   for (i32 i = 0; i < 2; i++) {
     a[i] = 0;
     b[i] = 0;
@@ -367,25 +359,25 @@ public:
   static void parse_specialobjectname(struct nufpar_s *fp);
   static void parse_villainmode(struct nufpar_s *fp);
   void LoadSettings(char *name);
-  i32 FUN_00515200(i32 a, char *s, i32 f);
-  void FUN_00516e90(i32 score, f32 x, f32 y, f32 scale, f32 spacing, f32 alpha);
+  i32 FUN_005151d0(i32 a, char *s, i32 f);
+  void FUN_00516e50(i32 score, f32 x, f32 y, f32 scale, f32 spacing, f32 alpha);
   void Update(f32 dt);
-  void FUN_00515540();
-  void FUN_005155a0(char *s, f32 *pos, f32 scale, u8 sel);
+  void FUN_00515510();
+  void FUN_00515570(char *s, f32 *pos, f32 scale, u8 sel);
   void Render();
-  void FUN_00517290();
-  void FUN_00517ba0();
-  void FUN_00517c00();
-  void FUN_00515860();
-  void FUN_005160a0();
-  void FUN_00515dd0();
-  void FUN_00517cd0(void *arg);
-  void FUN_00517d40();
-  void FUN_00517d90();
+  void FUN_00517250();
+  void FUN_00517b60();
+  void FUN_00517bc0();
+  void FUN_00515830();
+  void FUN_00516070();
+  void FUN_00515da0();
+  void FUN_00517c90(void *arg);
+  void FUN_00517d00();
+  void FUN_00517d50();
 
   i32 villain_mode;          // 0x340
   i32 i344;                  // 0x344
-  SeekSixAt514880 icon_seek; // 0x348
+  SeekSixAt514850 icon_seek; // 0x348
   f32 f37c;                  // 0x37c
   f32 f380;                  // 0x380
   numtl_s *mtl384;           // 0x384
@@ -411,21 +403,21 @@ public:
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 
 i32 Unk004e8d00(i32 menu, WORLDINFO_s *world); // entries in a shop menu
-extern i32 g_unk009631a8;
+extern i32 g_unk009621a8;
 
 extern char *g_shopIconNames[7];
 
 extern char **TTab;
-extern i16 g_unk009cd704;
+extern i16 g_unk009cc704;
 
-extern f32 g_unk00945ca0[4];
+extern f32 g_unk00944ca0[4];
 
-void SecurityCamera::FUN_00513240() {
+void SecurityCamera::FUN_00513210() {
   VuVec pos;
   f32 d;
-  pos.x = g_unk00945ca0[0] * 0.5;
-  pos.y = g_unk00945ca0[1] * 0.5;
-  pos.z = 0.5 * g_unk00945ca0[2];
+  pos.x = g_unk00944ca0[0] * 0.5;
+  pos.y = g_unk00944ca0[1] * 0.5;
+  pos.z = 0.5 * g_unk00944ca0[2];
   numtl_s *mtl = this->mtl3f0;
   u32 color = InteractiveDisplay::MakeColour32(0, 0x80, 0, 0x40, mtl, 0);
   d = depth;
@@ -433,19 +425,19 @@ void SecurityCamera::FUN_00513240() {
                   this->mtl3f0, d);
 }
 
-static void __fastcall Unk_005133e0(f32 *m) {
+static void __fastcall Unk_005133b0(f32 *m) {
   NuMtxCopyInline(m, (&vumtx_identity.m00));
 }
 
-void *FUN_005133f0(const char *a, const char *b, int c) {
+void *FUN_005133c0(const char *a, const char *b, int c) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
-    Unk_005133e0(0);
+    Unk_005133b0(0);
   }
   return DynamicMaterialManager::m_oSingleton.GetMaterial(a, b, c);
 }
 
-i32 FUN_00513410(char *name, WORLDINFO_s *world) {
+i32 FUN_005133e0(char *name, WORLDINFO_s *world) {
   return HiresTextureManager::m_oSingleton.GetTexture_Internal(name, world);
 }
 
@@ -459,14 +451,14 @@ void SecurityCamera::InitializePerm(SecurityCameraType type, variptr_u *buffer,
     NuStrCpy(overlay_name, "Stuff\\interactivedisplay\\frames\\frame_hero");
     if (transition_name[0] == 0)
       NuStrCpy(transition_name, "transition_monitor1");
-    p3d0 = ((u8 *)g_unk0096068c);
+    p3d0 = ((u8 *)g_unk0095f68c);
   } else {
     NuStrCpy(background_name,
              "Stuff\\interactivedisplay\\securitycamera\\bg_seeheroes");
     NuStrCpy(overlay_name, "Stuff\\interactivedisplay\\frames\\frame_villain");
     if (transition_name[0] == 0)
       NuStrCpy(transition_name, "transition_monitor2");
-    p3d0 = ((u8 *)g_unk00960684);
+    p3d0 = ((u8 *)g_unk0095f684);
   }
   mtl3f4 = (numtl_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(
       "Stuff\\interactivedisplay\\securitycamera\\icon_play", level_name, 4);
@@ -500,12 +492,12 @@ void SecurityCamera::InitializeLevel(WORLDINFO_s *world) {
   }
 }
 
-extern i32 g_unk009cf698;
+extern i32 g_unk009ce698;
 nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-extern i32 g_unk009cf574;
-extern i32 g_unk009cf578[2];
+extern i32 g_unk009ce574;
+extern i32 g_unk009ce578[2];
 f32 SeekValF(f32 current, f32 target, f32 rate);
 void GizmoActivate(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 active, i32 b);
 
@@ -535,7 +527,7 @@ void SecurityCamera::Update(f32 dt) {
     target = 0.5f;
     break;
   case 3:
-    if (g_unk009cf574 != 0)
+    if (g_unk009ce574 != 0)
       target = 1.0f;
     else
       target = 0.2f;
@@ -551,12 +543,12 @@ void SecurityCamera::Update(f32 dt) {
   f3e4 = v;
   f334 = v;
   i32 idx = kind != 1;
-  if (g_unk009cf578[idx] == 1) {
-    g_unk009cf578[idx] = 2;
+  if (g_unk009ce578[idx] == 1) {
+    g_unk009ce578[idx] = 2;
     GameAudio_PlaySfx(0xc3, NuSpecialGetPos(&screen), 0, 0);
   }
   ((InteractiveDisplay *)this)->InteractiveDisplay::Update(dt);
-  ((Unk00513130 *)this)->Update(dt);
+  ((Unk00513100 *)this)->Update(dt);
   f32 flick = ((i32)(Game_->game_time * 2.0f)) % 3 != 0 ? 1.0f : 0.0f;
   f32 level = (f32)((f64)b3f8 / (f64)51.2f);
   f32 fade = (f32)(dt * 575.0);
@@ -592,9 +584,9 @@ void SecurityCamera::Render() {
     depth = -0.95f;
     RenderBackground(0x80, 0x80, 0x80, 0);
     depth = -0.5f;
-    FUN_00513a40();
+    FUN_00513a10();
     depth = 0.0f;
-    FUN_00513240();
+    FUN_00513210();
     depth += 0.05f;
     static VuVec vs(0.5f, 0.8f, 0.0f, 1.0f);
     if (base->b3f8 != 0) {
@@ -610,7 +602,7 @@ void SecurityCamera::Render() {
     if (st == 1 || st == 2) {
       static VuVec vt(0.5f, 0.66667f, 0.0f, 1.0f);
       depth = 0.5f;
-      RenderText(TTab[g_unk009cd704], &vt.x, 0.15f, 0, 0x80, 0x80, 0x80, 0x80,
+      RenderText(TTab[g_unk009cc704], &vt.x, 0.15f, 0, 0x80, 0x80, 0x80, 0x80,
                  0, 0);
     }
   }
@@ -630,13 +622,13 @@ i32 NuFParPushCom(NUFPAR *parser, void *commands);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
-static void Unk_00514330(...); // empty in the release build
+static void Unk_00514300(...); // empty in the release build
 
-extern ShopComputer *g_unk009cf618; // the shop computer being parsed
+extern ShopComputer *g_unk009ce618; // the shop computer being parsed
 
-extern nufpcomjmp_s g_unk00945d00[]; // ShopComputer keyword table
+extern nufpcomjmp_s g_unk00944d00[]; // ShopComputer keyword table
 
-static void Unk_00514330(...) {}
+static void Unk_00514300(...) {}
 
 void ShopComputer::InitializeLevel(WORLDINFO_s *world) {
   InteractiveDisplay::InitializeLevel(world);
@@ -681,7 +673,7 @@ void ShopComputer::ActivateLevel(WORLDINFO_s *world) {
         menu_data[i + 1].ResetScroll();
       }
     }
-    numtl_s *frame = (numtl_s *)GetFrameMaterial(world, g_unk009631a8);
+    numtl_s *frame = (numtl_s *)GetFrameMaterial(world, g_unk009621a8);
     if (frame != NULL) {
       mtl51c->tex_id = frame->shader.tids[0];
       mtl518->tex_id = mtl51c->tex_id;
@@ -749,25 +741,25 @@ i32 ShopComputer::IsAnyMenuChanging() {
   return 0;
 }
 
-extern i32 *GetUnk009ccca8Ptr(void);
-extern i32 *GetUnk009ccc48Ptr(void);
+extern i32 *GetUnk009cbca8Ptr(void);
+extern i32 *GetUnk009cbc48Ptr(void);
 
-extern f32 g_unk00945d60[4];
-extern f32 g_unk00945df0[4];
+extern f32 g_unk00944d60[4];
+extern f32 g_unk00944df0[4];
 
-i32 ShopComputer::FUN_00515200(i32 a, char *s, i32 f) {
+i32 ShopComputer::FUN_005151d0(i32 a, char *s, i32 f) {
   f32 depth_f = menu ? menu->fade : 0.0f;
   f32 alpha_f = depth_f;
   depth_f = depth;
   VuVec off;
   VuVec pos;
   char buf[0x80];
-  off.x = g_unk00945d60[0] * depth_f;
-  off.y = g_unk00945d60[1] * depth_f;
-  off.z = depth_f * g_unk00945d60[2];
-  pos.x = g_unk00945df0[0] + off.x;
-  pos.y = g_unk00945df0[1] + off.y;
-  pos.z = g_unk00945df0[2] + off.z;
+  off.x = g_unk00944d60[0] * depth_f;
+  off.y = g_unk00944d60[1] * depth_f;
+  off.z = depth_f * g_unk00944d60[2];
+  pos.x = g_unk00944df0[0] + off.x;
+  pos.y = g_unk00944df0[1] + off.y;
+  pos.z = g_unk00944df0[2] + off.z;
   i32 has_a = (a != 0 && NuStrLen((char *)a) != 0) ? 1 : 0;
   i32 has_b = (s != 0 && NuStrLen(s) != 0) ? 1 : 0;
   if (has_a != 0) {
@@ -794,21 +786,21 @@ i32 ShopComputer::FUN_00515200(i32 a, char *s, i32 f) {
   return 0;
 }
 
-void ShopComputer::FUN_00515540() {
-  i32 a = (i32)GetUnk009ccca8Ptr();
-  char *s = (char *)GetUnk009ccc48Ptr();
+void ShopComputer::FUN_00515510() {
+  i32 a = (i32)GetUnk009cbca8Ptr();
+  char *s = (char *)GetUnk009cbc48Ptr();
   if (s && NuStrLen(s)) {
-    FUN_00515200(a, s, 0);
+    FUN_005151d0(a, s, 0);
     return;
   }
-  FUN_00515200(a, 0, 1);
+  FUN_005151d0(a, 0, 1);
 }
 
-extern f32 g_unk00945e3c;
-extern f32 g_unk00945d40[4];
-extern char *g_unk00936e6c[5];
+extern f32 g_unk00944e3c;
+extern f32 g_unk00944d40[4];
+extern char *g_unk00935e6c[5];
 
-void ShopComputer::FUN_005155a0(char *s, f32 *pos, f32 scale, u8 sel) {
+void ShopComputer::FUN_00515570(char *s, f32 *pos, f32 scale, u8 sel) {
   VuVec p;
   VuVec off;
   if (s == 0)
@@ -823,12 +815,12 @@ void ShopComputer::FUN_005155a0(char *s, f32 *pos, f32 scale, u8 sel) {
   ch[1] = 0;
   i32 len = NuStrLen(s);
   u32 i = 0;
-  f32 sc = (f32)(len - 1) * scale * g_unk00945e3c;
+  f32 sc = (f32)(len - 1) * scale * g_unk00944e3c;
   sc = sc * 0.5;
 
-  off.x = sc * g_unk00945d40[0];
-  off.y = g_unk00945d40[1] * sc;
-  off.z = sc * g_unk00945d40[2];
+  off.x = sc * g_unk00944d40[0];
+  off.y = g_unk00944d40[1] * sc;
+  off.z = sc * g_unk00944d40[2];
   p.x = pos[0] - off.x;
   p.y = pos[1] - off.y;
   p.z = pos[2] - off.z;
@@ -841,41 +833,41 @@ void ShopComputer::FUN_005155a0(char *s, f32 *pos, f32 scale, u8 sel) {
         f64 d = (f64)1.1f * ls;
         VuVec label = p;
         label.y = p.y - d;
-        RenderText(g_unk00936e6c[0], &label.x, ls, 0, 0x80, 0x80, 0x80, col.w,
+        RenderText(g_unk00935e6c[0], &label.x, ls, 0, 0x80, 0x80, 0x80, col.w,
                    0, 0);
         label.y = (f64)1.2f * ls + d + label.y;
-        RenderText(g_unk00936e6c[1], &label.x, ls, 0, 0x80, 0x80, 0x80, col.w,
+        RenderText(g_unk00935e6c[1], &label.x, ls, 0, 0x80, 0x80, 0x80, col.w,
                    0, 0);
       }
       i++;
-      p.x = p.x + scale * g_unk00945e3c;
+      p.x = p.x + scale * g_unk00944e3c;
     } while ((i32)i < len);
   }
 }
 
-extern u8 g_unk00945e40[8];
+extern u8 g_unk00944e40[8];
 
 extern i16 id_TWOFACE;
-struct Unk00515dd0Col {
+struct Unk00515da0Col {
   u32 r, g, b;
 };
-extern const Unk00515dd0Col g_unk0085f688;
+extern const Unk00515da0Col g_unk0085f688;
 
-static __forceinline u8 Unk00515dd0Byte(f32 f) { return (u8)(i32)(f * 128.0); }
+static __forceinline u8 Unk00515da0Byte(f32 f) { return (u8)(i32)(f * 128.0); }
 
-void ShopComputer::FUN_00515dd0() {
+void ShopComputer::FUN_00515da0() {
   ShopComputer *base = this;
   numtl_s *icon = (numtl_s *)GetCharacterIconMaterial(WORLD, id_TWOFACE, 0);
   if (icon != 0) {
     i32 id = icon->shader.tids[0];
     if (id != base->mtls[0]->tex_id) {
       base->mtls[0]->tex_id = (i16)id;
-      *(Unk00515dd0Col *)&base->mtls[0]->diffuse_r = g_unk0085f688;
+      *(Unk00515da0Col *)&base->mtls[0]->diffuse_r = g_unk0085f688;
       base->mtls[0]->opacity = icon->opacity;
       NuMtlUpdate(base->mtls[0]);
     }
   }
-  u8 bg = Unk00515dd0Byte(0.0f);
+  u8 bg = Unk00515da0Byte(0.0f);
   RenderBackground(bg, bg, bg, 0);
   static VuVec vs(0.5f, 0.75f, depth, 1.0f);
   depth += 0.05f;
@@ -889,7 +881,7 @@ void ShopComputer::FUN_00515dd0() {
   RenderSquare(vq, 0.5f, col, base->mtls[0], depth);
 }
 
-void SecurityCamera::FUN_00513a40() {
+void SecurityCamera::FUN_00513a10() {
   static VuVec pos[2] = {VuVec(0.35f, 0.775f, 0.0f, 1.0f),
                          VuVec(0.65f, 0.74f, 0.0f, 1.0f)};
   SecurityCamera *base = this;
@@ -900,7 +892,7 @@ void SecurityCamera::FUN_00513a40() {
     VuVec a = pos[k];
     a.z = depth;
     VuVec out;
-    Unk005c40b0(&out.x, &a.x);
+    Unk005c4090(&out.x, &a.x);
     VuMtx m1;
     m1 = *(VuMtx *)&vumtx_identity.m00;
     struct Rot {
@@ -928,7 +920,7 @@ void SecurityCamera::FUN_00513a40() {
   }
 }
 
-void ShopComputer::FUN_00515860() {
+void ShopComputer::FUN_00515830() {
   static VuVec lo(0.275f, 0.2f, 0.0f, 0.0f);
   static VuVec hi(0.75f, 0.8f, 0.0f, 0.0f);
   VuVec d;
@@ -943,28 +935,28 @@ void ShopComputer::FUN_00515860() {
     v30.y = (f32)((f32)(v30.y + step) - (f64)0.01f);
     v30.x = this->icon_seek.cur[i] * d.x + v30.x;
     f32 z = depth;
-    Unk005c47e0((IDVEC2_s *)&v40, (IDVEC2_s *)&v30,
+    Unk005c47c0((IDVEC2_s *)&v40, (IDVEC2_s *)&v30,
                 InteractiveDisplay::MakeColour32(
-                    g_unk00945e40[7], g_unk00945e40[4], g_unk00945e40[5],
-                    (u8)(g_unk00945e40[6] * f380), mtl384, 0),
+                    g_unk00944e40[7], g_unk00944e40[4], g_unk00944e40[5],
+                    (u8)(g_unk00944e40[6] * f380), mtl384, 0),
                 mtl384, z, 0);
   }
   VuVec v50 = lo;
   v50.y = (f32)((f37c + 0.5) * step + lo.y);
   v50.x = (f32)(v50.x - (f64)0.03f);
-  f32 al = g_unk00945e40[2];
+  f32 al = g_unk00944e40[2];
   RenderSolidCircle((IDVEC2_s *)&v50, 0.02f, 0x10, mtl384,
                     InteractiveDisplay::MakeColour32(
-                        g_unk00945e40[3], g_unk00945e40[1], g_unk00945e40[0],
+                        g_unk00944e40[3], g_unk00944e40[1], g_unk00944e40[0],
                         (u8)(al * f380), mtl384, 0));
 }
 
-static __forceinline f32 Unk005160a0Sin(f64 t) {
+static __forceinline f32 Unk00516070Sin(f64 t) {
   t *= -32768.0;
   return NuSinApprox(0x4000 - (i32)t);
 }
 
-void ShopComputer::FUN_005160a0() {
+void ShopComputer::FUN_00516070() {
   ShopComputer *base = this;
   f32 out;
   base->white_noise = 0.0f;
@@ -977,41 +969,41 @@ void ShopComputer::FUN_005160a0() {
       return;
   }
   if (f4b4 < 0.6f) {
-    out = 1.0f - (Unk005160a0Sin(f4b4 / 0.6f) + 1.0) * 0.5;
+    out = 1.0f - (Unk00516070Sin(f4b4 / 0.6f) + 1.0) * 0.5;
   } else if (f4b4 < 2.0f) {
     f64 q = (f4b4 - 0.6f) / 1.4f;
-    f32 s = NuFabs(Unk005160a0Sin(q));
+    f32 s = NuFabs(Unk00516070Sin(q));
     out = 1.0f - (1.0f - s);
     out = 0.5f + out * 0.5;
-    if ((f32)q > 0.5f && g_unk009cf698 == 0) {
-      g_unk009cf698 = 1;
+    if ((f32)q > 0.5f && g_unk009ce698 == 0) {
+      g_unk009ce698 = 1;
       GameAudio_PlaySfx(0xc2, NuSpecialGetPos(&base->screen), 0, 0);
     }
   } else {
     if (IsInteractiveMode() != 0)
-      g_unk009cf698 = 0;
-    out = 1.0f - (1.0f - (Unk005160a0Sin((f4b4 - 2.0) / 1.5) + 1.0) * 0.5);
+      g_unk009ce698 = 0;
+    out = 1.0f - (1.0f - (Unk00516070Sin((f4b4 - 2.0) / 1.5) + 1.0) * 0.5);
   }
   if (IsInteractiveMode() == 0 && f4b0 < 2.0f) {
-    if (g_unk009cf698 == 0) {
-      g_unk009cf698 = 1;
+    if (g_unk009ce698 == 0) {
+      g_unk009ce698 = 1;
       GameAudio_PlaySfx(0xc2, NuSpecialGetPos(&base->screen), 0, 0);
     }
-    f32 s = NuFabs(Unk005160a0Sin(f4b0 * 0.5));
+    f32 s = NuFabs(Unk00516070Sin(f4b0 * 0.5));
     out = 1.0f - s;
     base->white_noise = out;
     base->f334 = out;
     return;
   }
   if (IsInteractiveMode() == 0)
-    g_unk009cf698 = 0;
+    g_unk009ce698 = 0;
   base->white_noise = out;
   base->f334 = out;
 }
 
-// Stand-in for 0x00514520 (lives in unk_00514340.cpp): that TU's copy of the
+// Stand-in for 0x005144f0 (lives in unk_00514310.cpp): that TU's copy of the
 // header static.
-static __declspec(noinline) void Unk_00514520(f32 *dst, f32 *src) {
+static __declspec(noinline) void Unk_005144f0(f32 *dst, f32 *src) {
   dst[0] = src[0];
   dst[1] = src[1];
   dst[2] = src[2];
@@ -1032,15 +1024,15 @@ static __declspec(noinline) void Unk_00514520(f32 *dst, f32 *src) {
 
 struct GAMECAMERA_s;
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
-extern i32 g_unk009ccce8;
-extern i32 g_unk009ccbd4;
-extern i16 g_unk009cd700;
+extern i32 g_unk009cbce8;
+extern i32 g_unk009cbbd4;
+extern i16 g_unk009cc700;
 extern char **TTab;
 i32 FUN_004e8b50();
 bool FUN_004e5960(void);
 extern const f32 g_unk0085caec;
-i32 GetUnk009ccce8();
-i32 GetUnk009ccbd4();
+i32 GetUnk009cbce8();
+i32 GetUnk009cbbd4();
 void NuStrCat(char *dst, const char *src);
 
 void ShopComputer::RenderWhiteNoise() const {
@@ -1049,58 +1041,58 @@ void ShopComputer::RenderWhiteNoise() const {
 }
 
 void ShopComputer::parse_reversedirection(NUFPAR *fp) {
-  g_unk009cf618->reverse_direction = 1;
+  g_unk009ce618->reverse_direction = 1;
 }
 
 void ShopComputer::parse_levelpath(NUFPAR *fp) {
   if (NuFParGetWord(fp) && NuStrLen(fp->word_buf) < 0x40)
-    NuStrCpy(g_unk009cf618->level_name, fp->word_buf);
+    NuStrCpy(g_unk009ce618->level_name, fp->word_buf);
 }
 
 void ShopComputer::parse_bgimagefilename(NUFPAR *fp) {
   if (NuFParGetWord(fp) && NuStrLen(fp->word_buf) < 0x40)
-    NuStrCpy(g_unk009cf618->background_name, fp->word_buf);
+    NuStrCpy(g_unk009ce618->background_name, fp->word_buf);
 }
 
 void ShopComputer::parse_overlayimagefilename(NUFPAR *fp) {
   if (NuFParGetWord(fp) && NuStrLen(fp->word_buf) < 0x40)
-    NuStrCpy(g_unk009cf618->overlay_name, fp->word_buf);
+    NuStrCpy(g_unk009ce618->overlay_name, fp->word_buf);
 }
 
 void ShopComputer::parse_specialobjectname(NUFPAR *fp) {
   if (NuFParGetWord(fp) && NuStrLen(fp->word_buf) < 0x40 &&
-      g_unk009cf618->transition_name[0] == 0)
-    NuStrCpy(g_unk009cf618->transition_name, fp->word_buf);
+      g_unk009ce618->transition_name[0] == 0)
+    NuStrCpy(g_unk009ce618->transition_name, fp->word_buf);
 }
 
 void ShopComputer::parse_villainmode(NUFPAR *fp) {
-  g_unk009cf618->villain_mode = 1;
+  g_unk009ce618->villain_mode = 1;
 }
 
 void ShopComputer::LoadSettings(char *name) {
   NUFPAR *fp = NuFParCreate(name);
   if (fp == NULL) {
-    Unk_00514330(name);
+    Unk_00514300(name);
     return;
   }
-  g_unk009cf618 = this;
-  NuFParPushCom(fp, g_unk00945d00);
+  g_unk009ce618 = this;
+  NuFParPushCom(fp, g_unk00944d00);
   while (NuFParGetLine(fp)) {
     if (NuFParGetWord(fp))
       NuFParInterpretWord(fp);
   }
   NuFParDestroy(fp);
-  g_unk009cf618 = NULL;
+  g_unk009ce618 = NULL;
 }
 
-static void __fastcall Unk_00516690(f32 *m) {
-  Unk_00514520(m, (&vumtx_identity.m00));
+static void __fastcall Unk_00516660(f32 *m) {
+  Unk_005144f0(m, (&vumtx_identity.m00));
 }
 
 void ShopComputer::InitializePerm(char *name, variptr_u *buf, variptr_u *end) {
   if (0) {
     // Called somewhere in this object and optimised out; where isn't known.
-    Unk_00516690(0);
+    Unk_00516660(0);
   }
   f37c = 0.0f;
   f380 = 0.0f;
@@ -1130,12 +1122,12 @@ void ShopComputer::InitializePerm(char *name, variptr_u *buf, variptr_u *end) {
 
 void ShopComputer::Update(f32 dt) {
   ShopComputer *base = this;
-  FUN_005160a0();
+  FUN_00516070();
   InteractiveDisplay::Update(dt);
   if (base->transition == 0.0f)
     GameCam_Blend(GameCam, 1.5f, 0.0f, 0);
   if (IsInteractiveMode() && i344 == 0) {
-    i32 hov = GetUnk009ccce8();
+    i32 hov = GetUnk009cbce8();
     if (hov >= 0) {
       i32 cnt = menu_data[0].count;
       menu_data[0].selected = hov;
@@ -1153,11 +1145,11 @@ void ShopComputer::Update(f32 dt) {
   SHOPMENU_s *m = menu;
   if (IsInteractiveMode()) {
     if (((i32 (*)())FUN_004e5960)()) {
-      i32 ix = GetUnk009ccce8();
+      i32 ix = GetUnk009cbce8();
       if (menu != &menu_data[1] + ix) {
         menu->state = 2;
         if (!(menu->fade > 0.001f)) {
-          menu = &menu_data[1] + GetUnk009ccce8();
+          menu = &menu_data[1] + GetUnk009cbce8();
           menu->state = 1;
         }
       }
@@ -1172,9 +1164,9 @@ void ShopComputer::Update(f32 dt) {
         menu->state = 3;
         i32 v;
         if (menu == menu_data)
-          v = GetUnk009ccce8();
+          v = GetUnk009cbce8();
         else
-          v = GetUnk009ccbd4();
+          v = GetUnk009cbbd4();
         menu->SetIndex(v, 1);
       }
     }
@@ -1187,18 +1179,14 @@ void ShopComputer::Update(f32 dt) {
     menu->state = 4;
   }
   m = menu;
-  i32 sel = (m == menu_data) ? g_unk009ccce8 : g_unk009ccbd4;
+  i32 sel = (m == menu_data) ? g_unk009cbce8 : g_unk009cbbd4;
   if (sel >= 0) {
     m->selected = sel;
     m->selected = m->count - 1 < sel ? m->count - 1 : sel;
   }
   menu->Update(dt);
   f32 a = ((i32 (*)())FUN_004e5960)() ? 0.3f : 0.5f;
-#ifdef LB1_GOG // GOG's steps a frame, not by dt
   f64 rate = 8.0;
-#else
-  f32 rate = (f32)(dt * 800.0);
-#endif
   f4a8 = SeekValF(f4a8, a, rate);
   f32 w = (f32)((0.5 - f4a8) / (f64)(1.0f - 0.8f));
   f32 s = NuFabs(NuSinApprox(0x4000 - (i32)(w * -32768.0)));
@@ -1217,7 +1205,7 @@ void ShopComputer::Update(f32 dt) {
       f4b4 = 0.0f;
     }
     char *str = base->message;
-    NuStrCpy(str, TTab[g_unk009cd700]);
+    NuStrCpy(str, TTab[g_unk009cc700]);
     i32 n = (i32)(f4b4 + f4b4) % 4;
     for (i32 i = 0; i < n; i++)
       NuStrCat(str, ".");
@@ -1241,11 +1229,11 @@ void ShopComputer::Update(f32 dt) {
 
 extern f32 g_unk0085f678;
 
-extern i16 g_unk009cd720;
-i32 FUN_0073c990(f32 v);
+extern i16 g_unk009cc720;
+i32 FUN_0073c960(f32 v);
 void Text_MakeScore(u32 score, char *text);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *m);
-// This file's copy of the header static at 0x005145f0 (unk_00514340.cpp).
+// This file's copy of the header static at 0x005145c0 (unk_00514310.cpp).
 static void NuMtxMulInline(f32 *dst, f32 *a, f32 *b) {
   __declspec(align(16)) f32 t[16];
   t[0] = (a[0] * b[0]) + a[1] * b[4] + a[2] * b[8] + a[3] * b[12];
@@ -1267,7 +1255,7 @@ static void NuMtxMulInline(f32 *dst, f32 *a, f32 *b) {
   NuMtxCopyInline(dst, t);
 }
 
-void ShopComputer::FUN_00516e90(i32 score, f32 x, f32 y, f32 scale, f32 spacing,
+void ShopComputer::FUN_00516e50(i32 score, f32 x, f32 y, f32 scale, f32 spacing,
                                 f32 alpha) {
   char buf[16];
   VuVec pos;
@@ -1285,7 +1273,7 @@ void ShopComputer::FUN_00516e90(i32 score, f32 x, f32 y, f32 scale, f32 spacing,
     scale = mod * scale;
   }
   if (neg) {
-    NuStrCpy(buf, TTab[g_unk009cd720]);
+    NuStrCpy(buf, TTab[g_unk009cc720]);
   } else {
     Text_MakeScore(score, buf);
   }
@@ -1298,9 +1286,9 @@ void ShopComputer::FUN_00516e90(i32 score, f32 x, f32 y, f32 scale, f32 spacing,
     f32 ends[2][4];
     f32 *pp = &pos.x;
     pp[0] = pp[0] - k * spacing;
-    Unk005c40b0(ends[0], pp);
+    Unk005c4090(ends[0], pp);
     pp[0] = spacing * 2.0f * k + pp[0];
-    Unk005c40b0(ends[1], pp);
+    Unk005c4090(ends[1], pp);
     __declspec(align(16)) numtx_s m1, m2, m3;
     NuMtxCopyInline(&m1.m00, &this->m120.m[0]);
     NuMtxCopyInline(&m2.m00, (&vumtx_identity.m00));
@@ -1328,8 +1316,8 @@ void ShopComputer::FUN_00516e90(i32 score, f32 x, f32 y, f32 scale, f32 spacing,
 }
 
 extern const f32 g_unk0085caec;
-extern const Unk00515dd0Col g_unk0085f694;
-i32 GetUnk009ccce8(void);
+extern const Unk00515da0Col g_unk0085f694;
+i32 GetUnk009cbce8(void);
 char *FUN_004e8a50(i32 n);
 i32 FUN_004e8d90(i32 kind, i32 idx);
 i32 FUN_004ed1e0(i32 index, i32 *out);
@@ -1341,9 +1329,9 @@ static __forceinline f32 ShopFabs(f32 f) {
   return rv;
 }
 
-void ShopComputer::FUN_00517290() {
+void ShopComputer::FUN_00517250() {
   u32 col2;
-  u32 menuIdx = GetUnk009ccce8();
+  u32 menuIdx = GetUnk009cbce8();
   i32 flag40;
   if (IsInteractiveMode() != 0 &&
       !(menu_data[0].f1c < 0.001f && menu_data[0].fade > 0.999f) &&
@@ -1357,7 +1345,7 @@ void ShopComputer::FUN_00517290() {
     i32 sel = menu->selected;
     if (IsInteractiveMode() != 0 && menu == &menu_data[0]) {
       char *name = FUN_004e8a50(sel);
-      FUN_00515200((i32)name, 0, 1);
+      FUN_005151d0((i32)name, 0, 1);
     }
     i32 isMenu2 = (menu == &menu_data[2]);
     i32 isMenu0 = (menu == &menu_data[0]);
@@ -1386,7 +1374,7 @@ void ShopComputer::FUN_00517290() {
           mat = menu_data[0].icons[1];
         } else {
           mat = mtls[k];
-          *(Unk00515dd0Col *)&mtls[k]->diffuse_r =
+          *(Unk00515da0Col *)&mtls[k]->diffuse_r =
               (tmp != 0) ? g_unk0085f688 : g_unk0085f694;
           mtls[k]->opacity = ic->opacity;
           mtls[k]->tex_id = (ic->tex_id != 0) ? ic->tex_id : ic->shader.tids[0];
@@ -1416,7 +1404,7 @@ void ShopComputer::FUN_00517290() {
         u32 col =
             InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff, a, mtl518, 1);
         i32 available = 1;
-        u32 kind = GetUnk009ccce8();
+        u32 kind = GetUnk009cbce8();
         u32 r = FUN_004e8d90(kind, j);
         if (isMenu0 == 0) {
           if (r == -1) {
@@ -1467,46 +1455,46 @@ void ShopComputer::FUN_00517290() {
   }
 }
 
-i32 *GetUnk00943d74Ptr();
+i32 *GetUnk00942d74Ptr();
 
-void ShopComputer::FUN_00517ba0() {
-  FUN_00516e90((i32)Game_->coins, 0.5f, 0.14f, 0.6f * 0.1f, 0.008f, 1.0f);
+void ShopComputer::FUN_00517b60() {
+  FUN_00516e50((i32)Game_->coins, 0.5f, 0.14f, 0.6f * 0.1f, 0.008f, 1.0f);
 }
 
-void ShopComputer::FUN_00517c00() {
+void ShopComputer::FUN_00517bc0() {
   if (menu == &menu_data[4]) {
     f32 depth_f = depth;
     VuVec off;
     VuVec pos;
-    off.x = g_unk00945d60[0] * depth_f;
-    off.y = g_unk00945d60[1] * depth_f;
-    off.z = depth_f * g_unk00945d60[2];
-    pos.x = g_unk00945df0[0] + off.x;
-    pos.y = g_unk00945df0[1] + off.y;
-    pos.z = g_unk00945df0[2] + off.z;
-    FUN_005155a0((char *)GetUnk00943d74Ptr(), &pos.x, 0.1f, FUN_004e8b50());
+    off.x = g_unk00944d60[0] * depth_f;
+    off.y = g_unk00944d60[1] * depth_f;
+    off.z = depth_f * g_unk00944d60[2];
+    pos.x = g_unk00944df0[0] + off.x;
+    pos.y = g_unk00944df0[1] + off.y;
+    pos.z = g_unk00944df0[2] + off.z;
+    FUN_00515570((char *)GetUnk00942d74Ptr(), &pos.x, 0.1f, FUN_004e8b50());
   }
 }
 
-void ShopComputer::FUN_00517cd0(void *arg) {
+void ShopComputer::FUN_00517c90(void *arg) {
   f32 v = menu ? menu->fade : 0.0f;
   if (arg)
-    FUN_00516e90((i32)arg, 0.5f, 0.85f, 0.06000000238418579f, 0.008f, v);
+    FUN_00516e50((i32)arg, 0.5f, 0.85f, 0.06000000238418579f, 0.008f, v);
 }
 
 extern char **TTab;
-i32 *GetUnk009ccca8Ptr(void);
-i32 *GetUnk009ccc48Ptr(void);
-i32 GetUnk009ccd48(void);
+i32 *GetUnk009cbca8Ptr(void);
+i32 *GetUnk009cbc48Ptr(void);
+i32 GetUnk009cbd48(void);
 
-void ShopComputer::FUN_00517d40() {
-  i32 a = (i32)GetUnk009ccca8Ptr();
-  char *b = (char *)GetUnk009ccc48Ptr();
-  if (GetUnk009ccd48() < 0 || FUN_00515200(a, b, 1) != 0)
-    FUN_00517cd0((void *)GetUnk009ccd48());
+void ShopComputer::FUN_00517d00() {
+  i32 a = (i32)GetUnk009cbca8Ptr();
+  char *b = (char *)GetUnk009cbc48Ptr();
+  if (GetUnk009cbd48() < 0 || FUN_005151d0(a, b, 1) != 0)
+    FUN_00517c90((void *)GetUnk009cbd48());
 }
 
-void ShopComputer::FUN_00517d90() {
+void ShopComputer::FUN_00517d50() {
   if (hintsys.active_hint != 0 && hintsys.active_hint->id >= 0) {
     VuVec v;
     v.x = 0.5f;
@@ -1522,11 +1510,11 @@ void ShopComputer::FUN_00517d90() {
     RenderText(TTab[hintsys.active_hint->id], &v.x, 0.036000002f, 0, 0x80, 0x80,
                0x80, alpha, 0x38, 0);
   } else {
-    i32 a = (i32)GetUnk009ccca8Ptr();
-    char *b = (char *)GetUnk009ccc48Ptr();
-    i32 c = GetUnk009ccd48();
-    if (c < 0 || FUN_00515200(a, b, 1) != 0)
-      FUN_00517cd0((void *)GetUnk009ccd48());
+    i32 a = (i32)GetUnk009cbca8Ptr();
+    char *b = (char *)GetUnk009cbc48Ptr();
+    i32 c = GetUnk009cbd48();
+    if (c < 0 || FUN_005151d0(a, b, 1) != 0)
+      FUN_00517c90((void *)GetUnk009cbd48());
   }
 }
 
@@ -1542,7 +1530,7 @@ void ShopComputer::Render() {
   depth = 0.0f;
   if (villain_mode != 0) {
     if (IsInteractiveMode() != 0 && f4b4 < 2.0f && f4b4 > 0.6f) {
-      FUN_00515dd0();
+      FUN_00515da0();
       goto tail;
     }
     if (villain_mode != 0 && (IsInteractiveMode() == 0 || !(f4b4 > 2.0f)) &&
@@ -1551,30 +1539,30 @@ void ShopComputer::Render() {
   }
   RenderBackground(0x80, 0x80, 0x80, 0);
   depth = 0.1f;
-  FUN_00517290();
-  FUN_00516e90((i32)Game_->coins, 0.5f, 0.14f, 0.060000002f, 0.008f, 1.0f);
+  FUN_00517250();
+  FUN_00516e50((i32)Game_->coins, 0.5f, 0.14f, 0.060000002f, 0.008f, 1.0f);
   if (((i32 (*)())FUN_004e5960)() != 0 && base->menu != base->menu_data) {
-    switch (GetUnk009ccce8()) {
+    switch (GetUnk009cbce8()) {
     case 0:
-      FUN_00517d90();
+      FUN_00517d50();
       break;
     case 3:
-      FUN_00517c00();
+      FUN_00517bc0();
       break;
     case 4:
-      FUN_00515540();
+      FUN_00515510();
       break;
     case 1:
     case 2:
     case 5:
-      FUN_00517d40();
+      FUN_00517d00();
     }
   }
   if (villain_mode == 0) {
     u8 a = (u8)(i32)(f380 * 128.0);
     if (a > 0) {
       depth += 0.05f;
-      FUN_00515860();
+      FUN_00515830();
     }
   }
 tail:
@@ -1652,7 +1640,7 @@ extern nufpcomjmp_s LevelConfig_AfterLoad_GenericKeywords[59];
 
 extern nufpcomjmp_s LevelConfig_BeforeLoad_GenericKeywords[5];
 
-extern nufpcomjmp_s g_unk00945d00[7];
+extern nufpcomjmp_s g_unk00944d00[7];
 
 // The level globals and reset/update callbacks of the named levels.
 struct LEVELDATA_s;
@@ -1661,75 +1649,75 @@ struct LEVELDATA_s;
 struct LEVELDATA_s;
 struct WORLDINFO_s;
 struct World00501100;
-extern i32 g_unk009ca7bc;
-extern i32 g_unk009ca7c0;
-extern LEVELDATA *g_unk009ca7d8;
-extern i32 g_unk009ca7dc;
-extern LEVELDATA *g_unk009ca7e0;
-extern LEVELDATA *g_unk009ca7e4;
-extern LEVELDATA *g_unk009ca7e8;
-extern LEVELDATA_s *g_unk009ca7c4;
-extern LEVELDATA *g_unk009ca7c8;
-extern LEVELDATA_s *g_unk009ca7cc;
-extern LEVELDATA *g_unk009ca7d0;
-extern LEVELDATA *g_unk009ca7d4;
-extern LEVELDATA *g_unk009ca7ec;
-extern void *g_unk009ca7f0;
-extern void *g_unk009ca7f4;
-extern char *g_unk009ca7f8;
-extern LEVELDATA *g_unk009ca7fc;
-extern LEVELDATA *g_unk009ca800;
-extern LEVELDATA_s *g_unk009ca804;
-extern LEVELDATA_s *g_unk009ca808;
-extern i32 g_unk009ca814;
-extern LEVELDATA_s *g_unk009ca810;
-extern LEVELDATA_s *g_unk009ca80c;
-extern i32 g_unk009ca854;
-extern LEVELDATA *g_unk009ca850;
-extern LEVELDATA *g_unk009ca858;
-extern LEVELDATA *g_unk009ca844;
-extern LEVELDATA *g_unk009ca848;
-extern LEVELDATA_s *g_unk009ca84c;
-extern LEVELDATA_s *g_unk009ca85c;
-extern LEVELDATA_s *g_unk009ca860;
-extern LEVELDATA_s *g_unk009ca864;
-extern void *g_unk009ca874;
-extern LEVELDATA_s *g_unk009ca878;
-extern i32 g_unk009ca868;
-extern LEVELDATA *g_unk009ca86c;
-extern LEVELDATA_s *g_unk009ca870;
-extern LEVELDATA *g_unk009ca87c;
-extern i32 g_unk009ca894;
-extern LEVELDATA *g_unk009ca898;
-extern LEVELDATA *g_unk009ca89c;
-extern void *g_unk009ca8a0;
-extern char *g_unk009ca88c;
-extern void *g_unk009ca890;
-extern LEVELDATA *g_unk009ca82c;
-extern LEVELDATA_s *g_unk009ca830;
-extern LEVELDATA_s *g_unk009ca834;
-extern LEVELDATA *g_unk009ca824;
-extern char *g_unk009ca828;
-extern LEVELDATA *g_unk009ca818;
-extern char *g_unk009ca81c;
-extern LEVELDATA *g_unk009ca820;
-extern LEVELDATA_s *g_unk009ca838;
-extern LEVELDATA *g_unk009ca83c;
-extern char *g_unk009ca840;
-extern char *g_unk009ca880;
-extern LEVELDATA *g_unk009ca884;
-extern LEVELDATA *g_unk009ca888;
-extern char *g_unk009ca8a4;
-extern i32 g_unk009ca8a8;
-extern LEVELDATA *g_unk009ca8ac;
-extern LEVELDATA *g_unk009ca8b0;
-extern LEVELDATA *g_unk009ca8b4;
-extern i32 g_unk009ca8b8;
-extern LEVELDATA *g_unk009ca8bc;
-extern u32 g_unk009ca8c0;
-extern LEVELDATA_s *g_unk009ca8c4;
-extern LEVELDATA *g_unk009ca8c8;
-extern void *g_unk009ca8cc;
+extern i32 g_unk009c97bc;
+extern i32 g_unk009c97c0;
+extern LEVELDATA *g_unk009c97d8;
+extern i32 g_unk009c97dc;
+extern LEVELDATA *g_unk009c97e0;
+extern LEVELDATA *g_unk009c97e4;
+extern LEVELDATA *g_unk009c97e8;
+extern LEVELDATA_s *g_unk009c97c4;
+extern LEVELDATA *g_unk009c97c8;
+extern LEVELDATA_s *g_unk009c97cc;
+extern LEVELDATA *g_unk009c97d0;
+extern LEVELDATA *g_unk009c97d4;
+extern LEVELDATA *g_unk009c97ec;
+extern void *g_unk009c97f0;
+extern void *g_unk009c97f4;
+extern char *g_unk009c97f8;
+extern LEVELDATA *g_unk009c97fc;
+extern LEVELDATA *g_unk009c9800;
+extern LEVELDATA_s *g_unk009c9804;
+extern LEVELDATA_s *g_unk009c9808;
+extern i32 g_unk009c9814;
+extern LEVELDATA_s *g_unk009c9810;
+extern LEVELDATA_s *g_unk009c980c;
+extern i32 g_unk009c9854;
+extern LEVELDATA *g_unk009c9850;
+extern LEVELDATA *g_unk009c9858;
+extern LEVELDATA *g_unk009c9844;
+extern LEVELDATA *g_unk009c9848;
+extern LEVELDATA_s *g_unk009c984c;
+extern LEVELDATA_s *g_unk009c985c;
+extern LEVELDATA_s *g_unk009c9860;
+extern LEVELDATA_s *g_unk009c9864;
+extern void *g_unk009c9874;
+extern LEVELDATA_s *g_unk009c9878;
+extern i32 g_unk009c9868;
+extern LEVELDATA *g_unk009c986c;
+extern LEVELDATA_s *g_unk009c9870;
+extern LEVELDATA *g_unk009c987c;
+extern i32 g_unk009c9894;
+extern LEVELDATA *g_unk009c9898;
+extern LEVELDATA *g_unk009c989c;
+extern void *g_unk009c98a0;
+extern char *g_unk009c988c;
+extern void *g_unk009c9890;
+extern LEVELDATA *g_unk009c982c;
+extern LEVELDATA_s *g_unk009c9830;
+extern LEVELDATA_s *g_unk009c9834;
+extern LEVELDATA *g_unk009c9824;
+extern char *g_unk009c9828;
+extern LEVELDATA *g_unk009c9818;
+extern char *g_unk009c981c;
+extern LEVELDATA *g_unk009c9820;
+extern LEVELDATA_s *g_unk009c9838;
+extern LEVELDATA *g_unk009c983c;
+extern char *g_unk009c9840;
+extern char *g_unk009c9880;
+extern LEVELDATA *g_unk009c9884;
+extern LEVELDATA *g_unk009c9888;
+extern char *g_unk009c98a4;
+extern i32 g_unk009c98a8;
+extern LEVELDATA *g_unk009c98ac;
+extern LEVELDATA *g_unk009c98b0;
+extern LEVELDATA *g_unk009c98b4;
+extern i32 g_unk009c98b8;
+extern LEVELDATA *g_unk009c98bc;
+extern u32 g_unk009c98c0;
+extern LEVELDATA_s *g_unk009c98c4;
+extern LEVELDATA *g_unk009c98c8;
+extern void *g_unk009c98cc;
 void Unk_005073b0(void);
 void TheHarbourC_Reset(WORLDINFO_s *world);
 void FUN_00507330(void);
@@ -1789,140 +1777,140 @@ void Unk_005014a0(WORLDINFO_s *world);
 extern const f32 g_unk0085e144[4];
 extern const i32 g_unk0085f558[6];
 extern const f32 g_unk0085f574[2];
-extern const Unk00515dd0Col g_unk0085f688;
-extern const Unk00515dd0Col g_unk0085f694;
-extern f32 g_unk009454f8;
-extern nuvec_s g_unk009454fc;
-extern f32 g_unk00945508;
-extern f32 g_unk0094550c;
-extern i32 g_unk009455e4;
-extern f32 g_unk009455e8;
-extern f32 g_unk009455ec;
-extern f32 g_unk009455f0;
-extern f32 g_unk009455f4;
-extern nuvec_s g_unk009455fc;
-extern nuvec_s g_unk00945614;
-extern f32 g_unk00945624;
-extern f32 g_unk0094562c;
-extern f32 g_unk009456d0;
-extern f32 g_unk009456d4;
-extern f32 g_unk009456d8;
-extern f32 g_unk00945714;
-extern f32 g_unk00945734;
-extern f32 g_unk00945738;
-extern f32 g_unk0094573c;
-extern NUVEC g_unk0094574c;
-extern f32 g_unk00945ca0[4];
+extern const Unk00515da0Col g_unk0085f688;
+extern const Unk00515da0Col g_unk0085f694;
+extern f32 g_unk009444f8;
+extern nuvec_s g_unk009444fc;
+extern f32 g_unk00944508;
+extern f32 g_unk0094450c;
+extern i32 g_unk009445e4;
+extern f32 g_unk009445e8;
+extern f32 g_unk009445ec;
+extern f32 g_unk009445f0;
+extern f32 g_unk009445f4;
+extern nuvec_s g_unk009445fc;
+extern nuvec_s g_unk00944614;
+extern f32 g_unk00944624;
+extern f32 g_unk0094462c;
+extern f32 g_unk009446d0;
+extern f32 g_unk009446d4;
+extern f32 g_unk009446d8;
+extern f32 g_unk00944714;
+extern f32 g_unk00944734;
+extern f32 g_unk00944738;
+extern f32 g_unk0094473c;
+extern NUVEC g_unk0094474c;
+extern f32 g_unk00944ca0[4];
 extern char *g_shopIconNames[7];
-extern nufpcomjmp_s g_unk00945d00[7];
-extern f32 g_unk00945d40[4];
-extern f32 g_unk00945d60[4];
-extern f32 g_unk00945df0[4];
-extern f32 g_unk00945e3c;
-extern u8 g_unk00945e40[8];
-extern nuhspecial_s g_unk009ce7a4;
-extern nuhspecial_s g_unk009ce7b8;
-extern nuhspecial_s g_unk009ce7c4;
-extern i32 g_unk009ce7d0;
-extern i32 g_unk009ce7d4;
-extern i32 g_unk009ce7d8;
-extern i32 g_unk009ce7dc;
-extern nuvec_s g_unk009ce7f0;
-extern nuvec_s g_unk009ce808;
-extern f32 g_unk009ce854;
-extern GameObject_s *g_unk009ce858;
-extern nuvec_s g_unk009ce864;
-extern Unk505b70Entry g_unk009ce870[10];
-extern GIZAIMESSAGE_s *g_unk009ce8c0;
-extern nuhspecial_s g_unk009ce8c4;
-extern f32 g_unk009ce8d0;
-extern nuvec_s g_unk009ce8e0;
-extern i32 g_unk009ce8f0;
-extern nuhspecial_s g_unk009ce8f8;
-extern f32 g_unk009ce904;
-extern nuhspecial_s g_unk009ce908;
-extern nuhspecial_s g_unk009ce914;
-extern numtx_s g_unk009ce920;
-extern nuhspecial_s g_unk009ce960;
-extern nuvec_s g_unk009ce96c;
-extern nuvec_s g_unk009ce978;
-extern GIZAIMESSAGE_s *g_unk009ce984;
-extern void *g_unk009ce988;
-extern nuhspecial_s g_unk009ce994;
-extern numtx_s g_unk009ce9a0;
-extern nuhspecial_s g_unk009ce9e0;
-extern i32 g_unk009cea00;
+extern nufpcomjmp_s g_unk00944d00[7];
+extern f32 g_unk00944d40[4];
+extern f32 g_unk00944d60[4];
+extern f32 g_unk00944df0[4];
+extern f32 g_unk00944e3c;
+extern u8 g_unk00944e40[8];
+extern nuhspecial_s g_unk009cd7a4;
+extern nuhspecial_s g_unk009cd7b8;
+extern nuhspecial_s g_unk009cd7c4;
+extern i32 g_unk009cd7d0;
+extern i32 g_unk009cd7d4;
+extern i32 g_unk009cd7d8;
+extern i32 g_unk009cd7dc;
+extern nuvec_s g_unk009cd7f0;
+extern nuvec_s g_unk009cd808;
+extern f32 g_unk009cd854;
+extern GameObject_s *g_unk009cd858;
+extern nuvec_s g_unk009cd864;
+extern Unk505b70Entry g_unk009cd870[10];
+extern GIZAIMESSAGE_s *g_unk009cd8c0;
+extern nuhspecial_s g_unk009cd8c4;
+extern f32 g_unk009cd8d0;
+extern nuvec_s g_unk009cd8e0;
+extern i32 g_unk009cd8f0;
+extern nuhspecial_s g_unk009cd8f8;
+extern f32 g_unk009cd904;
+extern nuhspecial_s g_unk009cd908;
+extern nuhspecial_s g_unk009cd914;
+extern numtx_s g_unk009cd920;
+extern nuhspecial_s g_unk009cd960;
+extern nuvec_s g_unk009cd96c;
+extern nuvec_s g_unk009cd978;
+extern GIZAIMESSAGE_s *g_unk009cd984;
+extern void *g_unk009cd988;
+extern nuhspecial_s g_unk009cd994;
+extern numtx_s g_unk009cd9a0;
+extern nuhspecial_s g_unk009cd9e0;
+extern i32 g_unk009cda00;
 extern TRENCHRUN_s trenchrun;
-extern Unk0050b6a0Obj *g_unk009ceaec;
+extern Unk0050b6a0Obj *g_unk009cdaec;
 extern i32 g_unk507d70_boss_state;
 extern AIAREA_s *g_unk507d70_boss_area;
 extern GIZAIMESSAGE_s *g_unk507d70_attack_message;
-extern EvilArcticCState g_unk009cec00;
-extern Unk0050b6a0Obj *g_unk009cec78;
-extern f32 g_unk009cec80;
-extern Unk510a90S g_unk009ced8c;
-extern i32 g_unk009cedb4;
-extern i32 g_9cedb8;
-extern Unk510a90S g_unk009cede8;
-extern const char *g_unk009cef4c;
-extern nuvec_s *g_unk009cef50;
-extern f32 g_unk009cef54;
-extern View_00510220 *g_unk009cef58;
-extern GIZAIMESSAGE_s *g_unk009cef5c;
-extern nugscn_s *g_unk009cef78;
-extern Unk5103a0Obj *g_unk009cefb8;
-extern Unk510a90S g_unk009cefbc;
-extern nuvec_s g_unk009cefe4;
-extern f32 g_unk009ceff0;
-extern char g_unk009ceff5;
-extern void *g_9cf3ec[3];
-extern i16 g_unk009cf3f8;
-extern i16 g_unk009cf3fa;
-extern i16 g_unk009cf3fc;
-extern i16 g_unk009cf3fe;
-extern i16 g_unk009cf400;
-extern i16 g_unk009cf402;
-extern char g_unk009cf404;
-extern i32 g_unk009cf570;
-extern i32 g_unk009cf574;
-extern i32 g_unk009cf578[2];
-extern ShopComputer *g_unk009cf618;
-extern i32 g_unk009cf698;
+extern EvilArcticCState g_unk009cdc00;
+extern Unk0050b6a0Obj *g_unk009cdc78;
+extern f32 g_unk009cdc80;
+extern Unk510a90S g_unk009cdd8c;
+extern i32 g_unk009cddb4;
+extern i32 g_9cddb8;
+extern Unk510a90S g_unk009cdde8;
+extern const char *g_unk009cdf4c;
+extern nuvec_s *g_unk009cdf50;
+extern f32 g_unk009cdf54;
+extern View_00510220 *g_unk009cdf58;
+extern GIZAIMESSAGE_s *g_unk009cdf5c;
+extern nugscn_s *g_unk009cdf78;
+extern Unk5103a0Obj *g_unk009cdfb8;
+extern Unk510a90S g_unk009cdfbc;
+extern nuvec_s g_unk009cdfe4;
+extern f32 g_unk009cdff0;
+extern char g_unk009cdff5;
+extern void *g_9ce3ec[3];
+extern i16 g_unk009ce3f8;
+extern i16 g_unk009ce3fa;
+extern i16 g_unk009ce3fc;
+extern i16 g_unk009ce3fe;
+extern i16 g_unk009ce400;
+extern i16 g_unk009ce402;
+extern char g_unk009ce404;
+extern i32 g_unk009ce570;
+extern i32 g_unk009ce574;
+extern i32 g_unk009ce578[2];
+extern ShopComputer *g_unk009ce618;
+extern i32 g_unk009ce698;
 
 extern const f32 g_unk0085e144[4] = {50.0f, 0.0f, 0.0f, 50.0f};
 extern const i32 g_unk0085f558[6] = {0, 26000, 0, 0, 43000};
 extern const f32 g_unk0085f574[2] = {0.75f, 0.65f};
-extern const Unk00515dd0Col g_unk0085f688 = {0x3f000000, 0x3f000000,
+extern const Unk00515da0Col g_unk0085f688 = {0x3f000000, 0x3f000000,
                                              0x3f000000};
-extern const Unk00515dd0Col g_unk0085f694 = {0};
-f32 g_unk009454f8 = 1.0f;
-nuvec_s g_unk009454fc = {0.0f, -1.0f, 2.0f};
-f32 g_unk00945508 = 0.5f;
-f32 g_unk0094550c = 0.2f;
-i32 g_unk009455e4 = 6;
-f32 g_unk009455e8 = 0.5f;
-f32 g_unk009455ec = 0.35f;
-f32 g_unk009455f0 = 3.5f;
-f32 g_unk009455f4 = 7.0f;
-nuvec_s g_unk009455fc = {15.26f, 6.0f, 0.0f};
-nuvec_s g_unk00945614 = {5.0f, 5.0f, 5.0f};
-f32 g_unk00945624 = 32.0f;
-f32 g_unk0094562c = 0.2f;
-f32 g_unk009456d0 = 1.44f;
-f32 g_unk009456d4 = 2.1f;
-f32 g_unk009456d8 = 0.36f;
-f32 g_unk00945714 = 3.925f;
-f32 g_unk00945734 = -102.19f;
-f32 g_unk00945738 = 7.0f;
-f32 g_unk0094573c = 26.65f;
-NUVEC g_unk0094574c = {1.0f, 1.0f, 1.0f};
-f32 g_unk0094582c = 2.5f;
-f32 g_unk00945830 = 0.2f;
+extern const Unk00515da0Col g_unk0085f694 = {0};
+f32 g_unk009444f8 = 1.0f;
+nuvec_s g_unk009444fc = {0.0f, -1.0f, 2.0f};
+f32 g_unk00944508 = 0.5f;
+f32 g_unk0094450c = 0.2f;
+i32 g_unk009445e4 = 6;
+f32 g_unk009445e8 = 0.5f;
+f32 g_unk009445ec = 0.35f;
+f32 g_unk009445f0 = 3.5f;
+f32 g_unk009445f4 = 7.0f;
+nuvec_s g_unk009445fc = {15.26f, 6.0f, 0.0f};
+nuvec_s g_unk00944614 = {5.0f, 5.0f, 5.0f};
+f32 g_unk00944624 = 32.0f;
+f32 g_unk0094462c = 0.2f;
+f32 g_unk009446d0 = 1.44f;
+f32 g_unk009446d4 = 2.1f;
+f32 g_unk009446d8 = 0.36f;
+f32 g_unk00944714 = 3.925f;
+f32 g_unk00944734 = -102.19f;
+f32 g_unk00944738 = 7.0f;
+f32 g_unk0094473c = 26.65f;
+NUVEC g_unk0094474c = {1.0f, 1.0f, 1.0f};
+f32 g_unk0094482c = 2.5f;
+f32 g_unk00944830 = 0.2f;
 f32 SecurityCamera::m_noFocusCameraTime = 1000.0f;
-f32 g_unk00945ca0[4] = {1.0f, 1.0f, 0.0f, 1.0f};
+f32 g_unk00944ca0[4] = {1.0f, 1.0f, 0.0f, 1.0f};
 char *g_shopIconNames[7] = {"hints_icon", "characters_icon", "extras_icon",
                             "code_icon",  "clips_icon",      "suits_icon"};
-nufpcomjmp_s g_unk00945d00[7] = {
+nufpcomjmp_s g_unk00944d00[7] = {
     {"levelpath", ShopComputer::parse_levelpath},
     {"specialobjectname", ShopComputer::parse_specialobjectname},
     {"bgimagefilename", ShopComputer::parse_bgimagefilename},
@@ -1930,96 +1918,96 @@ nufpcomjmp_s g_unk00945d00[7] = {
     {"reversedirection", ShopComputer::parse_reversedirection},
     {"villainmode", ShopComputer::parse_villainmode},
     {0, 0}};
-f32 g_unk00945d40[4] = {1.0f, 0.0f, 0.0f, 1.0f};
-f32 g_unk00945d60[4] = {0.0f, 0.0f, 1.0f, 1.0f};
-f32 g_unk00945df0[4] = {0.5f, 0.725f, 0.0f, 1.0f};
-f32 g_unk00945e3c = 0.4f;
-u8 g_unk00945e40[8] = {32, 128, 64, 32, 95, 128, 75, 95};
-extern i32 g_unk00963084;
-extern i32 g_unk00963088;
-extern i32 g_unk0096308c;
-extern i32 g_unk00963090;
-extern i32 g_unk00963094;
-extern i32 g_unk009630a4;
-extern i32 g_unk009630ac;
-extern i32 g_unk009630b0;
-extern i32 g_unk009630b4;
-extern i32 g_unk009630b8;
-extern i32 g_unk009630bc;
-extern i32 g_unk009630c0;
-extern i32 g_unk009630cc;
-extern i32 g_unk009631a8; // frame special index
+f32 g_unk00944d40[4] = {1.0f, 0.0f, 0.0f, 1.0f};
+f32 g_unk00944d60[4] = {0.0f, 0.0f, 1.0f, 1.0f};
+f32 g_unk00944df0[4] = {0.5f, 0.725f, 0.0f, 1.0f};
+f32 g_unk00944e3c = 0.4f;
+u8 g_unk00944e40[8] = {32, 128, 64, 32, 95, 128, 75, 95};
+extern i32 g_unk00962084;
+extern i32 g_unk00962088;
+extern i32 g_unk0096208c;
+extern i32 g_unk00962090;
+extern i32 g_unk00962094;
+extern i32 g_unk009620a4;
+extern i32 g_unk009620ac;
+extern i32 g_unk009620b0;
+extern i32 g_unk009620b4;
+extern i32 g_unk009620b8;
+extern i32 g_unk009620bc;
+extern i32 g_unk009620c0;
+extern i32 g_unk009620cc;
+extern i32 g_unk009621a8; // frame special index
 extern nufpcomjmp_s LevelConfig_BeforeLoad_GenericKeywords[5];
 extern nufpcomjmp_s LevelConfig_AfterLoad_GenericKeywords[59];
-extern nuhspecial_s g_unk009ce7a4;
-extern nuhspecial_s g_unk009ce7b8;
-extern nuhspecial_s g_unk009ce7c4;
-extern i32 g_unk009ce7d0;
-extern i32 g_unk009ce7d4;
-extern i32 g_unk009ce7d8;
-extern i32 g_unk009ce7dc;
-extern nuvec_s g_unk009ce7f0;
-extern nuvec_s g_unk009ce808;
-extern f32 g_unk009ce854;
-extern GameObject_s *g_unk009ce858;
-extern nuvec_s g_unk009ce864;
-extern Unk505b70Entry g_unk009ce870[10];
-extern GIZAIMESSAGE_s *g_unk009ce8c0;
-extern nuhspecial_s g_unk009ce8c4;
-extern f32 g_unk009ce8d0;
-extern nuvec_s g_unk009ce8e0;
-extern i32 g_unk009ce8f0;
-extern nuhspecial_s g_unk009ce8f8;
-extern f32 g_unk009ce904;
-extern nuhspecial_s g_unk009ce908;
-extern nuhspecial_s g_unk009ce914;
-extern __declspec(align(16)) numtx_s g_unk009ce920;
-extern nuhspecial_s g_unk009ce960;
-extern nuvec_s g_unk009ce96c;
-extern nuvec_s g_unk009ce978;
-extern GIZAIMESSAGE_s *g_unk009ce984;
-extern void *g_unk009ce988;
-extern nuhspecial_s g_unk009ce994;
-extern __declspec(align(16)) numtx_s g_unk009ce9a0;
-extern nuhspecial_s g_unk009ce9e0;
-extern i32 g_unk009cea00;
+extern nuhspecial_s g_unk009cd7a4;
+extern nuhspecial_s g_unk009cd7b8;
+extern nuhspecial_s g_unk009cd7c4;
+extern i32 g_unk009cd7d0;
+extern i32 g_unk009cd7d4;
+extern i32 g_unk009cd7d8;
+extern i32 g_unk009cd7dc;
+extern nuvec_s g_unk009cd7f0;
+extern nuvec_s g_unk009cd808;
+extern f32 g_unk009cd854;
+extern GameObject_s *g_unk009cd858;
+extern nuvec_s g_unk009cd864;
+extern Unk505b70Entry g_unk009cd870[10];
+extern GIZAIMESSAGE_s *g_unk009cd8c0;
+extern nuhspecial_s g_unk009cd8c4;
+extern f32 g_unk009cd8d0;
+extern nuvec_s g_unk009cd8e0;
+extern i32 g_unk009cd8f0;
+extern nuhspecial_s g_unk009cd8f8;
+extern f32 g_unk009cd904;
+extern nuhspecial_s g_unk009cd908;
+extern nuhspecial_s g_unk009cd914;
+extern __declspec(align(16)) numtx_s g_unk009cd920;
+extern nuhspecial_s g_unk009cd960;
+extern nuvec_s g_unk009cd96c;
+extern nuvec_s g_unk009cd978;
+extern GIZAIMESSAGE_s *g_unk009cd984;
+extern void *g_unk009cd988;
+extern nuhspecial_s g_unk009cd994;
+extern __declspec(align(16)) numtx_s g_unk009cd9a0;
+extern nuhspecial_s g_unk009cd9e0;
+extern i32 g_unk009cda00;
 extern TRENCHRUN_s trenchrun;
-extern Unk0050b6a0Obj *g_unk009ceaec;
+extern Unk0050b6a0Obj *g_unk009cdaec;
 extern i32 g_unk507d70_boss_state;
 extern AIAREA_s *g_unk507d70_boss_area;
 extern GIZAIMESSAGE_s *g_unk507d70_attack_message;
-extern EvilArcticCState g_unk009cec00;
-extern Unk0050b6a0Obj *g_unk009cec78;
-extern f32 g_unk009cec80;
-extern Unk510a90S g_unk009ced8c;
-extern i32 g_unk009cedb4;
-extern i32 g_9cedb8;
-extern Unk510a90S g_unk009cede8;
-extern const char *g_unk009cef4c;
-extern nuvec_s *g_unk009cef50;
-extern f32 g_unk009cef54;
-extern View_00510220 *g_unk009cef58;
-extern GIZAIMESSAGE_s *g_unk009cef5c;
-extern nugscn_s *g_unk009cef78;
-Unk5103a0Obj *g_unk009cefb8 = 0;
-Unk510a90S g_unk009cefbc = {0};
-nuvec_s g_unk009cefe4 = {0};
-f32 g_unk009ceff0 = 0.0f;
-char g_unk009ceff5 = 0;
+extern EvilArcticCState g_unk009cdc00;
+extern Unk0050b6a0Obj *g_unk009cdc78;
+extern f32 g_unk009cdc80;
+extern Unk510a90S g_unk009cdd8c;
+extern i32 g_unk009cddb4;
+extern i32 g_9cddb8;
+extern Unk510a90S g_unk009cdde8;
+extern const char *g_unk009cdf4c;
+extern nuvec_s *g_unk009cdf50;
+extern f32 g_unk009cdf54;
+extern View_00510220 *g_unk009cdf58;
+extern GIZAIMESSAGE_s *g_unk009cdf5c;
+extern nugscn_s *g_unk009cdf78;
+Unk5103a0Obj *g_unk009cdfb8 = 0;
+Unk510a90S g_unk009cdfbc = {0};
+nuvec_s g_unk009cdfe4 = {0};
+f32 g_unk009cdff0 = 0.0f;
+char g_unk009cdff5 = 0;
 DiscoFloor g_disco = {0};
-Unk50c100Sp g_9cf3e0 = {0};
-void *g_9cf3ec[3] = {0};
-i16 g_unk009cf3f8 = 0;
-i16 g_unk009cf3fa = 0;
-i16 g_unk009cf3fc = 0;
-i16 g_unk009cf3fe = 0;
-i16 g_unk009cf400 = 0;
-i16 g_unk009cf402 = 0;
-char g_unk009cf404 = 0;
+Unk50c100Sp g_9ce3e0 = {0};
+void *g_9ce3ec[3] = {0};
+i16 g_unk009ce3f8 = 0;
+i16 g_unk009ce3fa = 0;
+i16 g_unk009ce3fc = 0;
+i16 g_unk009ce3fe = 0;
+i16 g_unk009ce400 = 0;
+i16 g_unk009ce402 = 0;
+char g_unk009ce404 = 0;
 struct GameObject_s;
-GameObject_s *g_unk009cf40c = 0;
-i32 g_unk009cf570 = 0;
-i32 g_unk009cf574 = 0;
-i32 g_unk009cf578[2] = {0};
-ShopComputer *g_unk009cf618 = 0; // the shop computer being parsed
-i32 g_unk009cf698 = 0;
+GameObject_s *g_unk009ce40c = 0;
+i32 g_unk009ce570 = 0;
+i32 g_unk009ce574 = 0;
+i32 g_unk009ce578[2] = {0};
+ShopComputer *g_unk009ce618 = 0; // the shop computer being parsed
+i32 g_unk009ce698 = 0;

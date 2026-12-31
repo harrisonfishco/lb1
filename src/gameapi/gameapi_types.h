@@ -142,15 +142,15 @@ struct TERRSURFACE_s {
   i16 padA;
 };
 
-// The terrain code addresses the surface flags on their own (0x009623cc).
+// The terrain code addresses the surface flags on their own (0x009613cc).
 #define ClimbTypes ((struct ClimbType_s *)&SurfaceTypes[0].flags)
 
-struct Unk5e7600Ent {
+struct Unk5e75d0Ent {
   i32 a;
   u32 mask;
 };
 
-struct Unk5e7600Obj {
+struct Unk5e75d0Obj {
   char pad0[0xc];
   i32 *flags;
 };
@@ -177,20 +177,20 @@ typedef unsigned int u32;
 
 extern GIZMOPICKUPSYS_s *GizmoPickupSys;
 extern HINTSYS hintsys;
-extern char *g_unk00936e6c[5];
+extern char *g_unk00935e6c[5];
 extern f32 DAT_00850fac;
 extern f32 MenuAlpha;
 extern f32 STATSPOSY;
 extern f32 default_path_heighttol;
 extern const f32 g_unk00851124;
-extern f32 g_unk0095e22c;
-extern struct TIMER_s g_unk00a95ff0;
-extern struct TIMER_s g_unk00a96060;
-extern f32 g_unk00a97d4c;
+extern f32 g_unk0095d22c;
+extern struct TIMER_s g_unk00a94ff0;
+extern struct TIMER_s g_unk00a95060;
+extern f32 g_unk00a96d4c;
 extern f32 memcard_deletemessage_delay;
 extern f32 memcard_formatmessage_delay;
-extern i16 g_unk00960a2c[];
-extern i16 g_unk009618d0;
+extern i16 g_unk0095fa2c[];
+extern i16 g_unk009608d0;
 extern i32 BonusArea;
 extern i32 BonusWinFlag;
 extern i32 BonusWinner;
@@ -203,28 +203,28 @@ extern i32 MenuStopDraw;
 extern i32 Menu_Overwriteflag;
 extern i32 NewMode;
 extern i32 Paused;
-extern i32 g_unk00a96070;
-extern i32 g_unk0095f750;
-extern i32 g_unk0095f834;
-extern i32 g_unk00960478;
-extern i32 g_unk0096049c;
-extern i32 g_unk009604a4;
-extern i32 g_unk0096052c;
-extern i32 g_unk00960a28;
-extern i32 g_unk00962144;
-extern i32 g_unk009631b8;
-extern i32 g_unk00966720;
-extern i32 g_unk0099e384;
-extern i32 g_unk009c5a00;
-extern i32 g_unk009c9f50;
-extern i32 g_unk009c9f54;
-extern i32 g_unk00a0fa1c[8];
-extern i32 g_unk00a28cb0;
-extern i32 g_unk00ab3988;
-extern i32 g_unk00aca428;
-extern i32 g_unk00acb110;
-extern i32 g_unk00acb788;
-extern i32 g_unk00ad0bf0;
+extern i32 g_unk00a95070;
+extern i32 g_unk0095e750;
+extern i32 g_unk0095e834;
+extern i32 g_unk0095f478;
+extern i32 g_unk0095f49c;
+extern i32 g_unk0095f4a4;
+extern i32 g_unk0095f52c;
+extern i32 g_unk0095fa28;
+extern i32 g_unk00961144;
+extern i32 g_unk009621b8;
+extern i32 g_unk00965720;
+extern i32 g_unk0099d384;
+extern i32 g_unk009c4a00;
+extern i32 g_unk009c8f50;
+extern i32 g_unk009c8f54;
+extern i32 g_unk00a0ea1c[8];
+extern i32 g_unk00a27cb0;
+extern i32 g_unk00ab2988;
+extern i32 g_unk00ac9428;
+extern i32 g_unk00aca110;
+extern i32 g_unk00aca788;
+extern i32 g_unk00acfbf0;
 extern i32 memcard_cardchanged;
 extern i32 memcard_deletefailed;
 extern i32 memcard_deleteneeded;
@@ -240,8 +240,8 @@ extern i32 saveload_status;
 extern struct FRAME_PAD **Game_NuPad;
 extern struct vufnt_s *QFont2D;
 extern struct vufnt_s *QFont3DZ;
-extern u32 g_unk00aca1f0;
-extern u8 (*g_unk00ad68ec)(char *name);
+extern u32 g_unk00ac91f0;
+extern u8 (*g_unk00ad58ec)(char *name);
 extern u8 *Game_CharacterSave;
 
 typedef struct CHARCONTEXTINFO_s {

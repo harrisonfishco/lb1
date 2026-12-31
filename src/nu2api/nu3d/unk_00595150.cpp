@@ -1,0 +1,97 @@
+// nu2api/, file unknown: NuFmvBuffer (RTTI .?AVNuFmvBuffer@@, vtable
+// 0x8686c4: Init, Unlock, Alloc, Free) and NuFmvStream::ReOpen
+// (vtable 0x8686d8 slot 1), 0x595110..0x5951b8.
+
+#include "../nucore/common.h"
+#include "../numath/nuinline_unk.h"
+#include "nucamera.h"
+#include "nufmv_unk.h"
+
+NUCAMERA g_unk00a936b8 = {0};
+u8 g_unk00a93724 = 0;
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+static void NuPrim2DAddCLR(u32 c);
+static void NuPrim2DAddUVInline(f32 u, f32 v);
+
+extern "C" void NuHeapDestroy(void *heap);
+extern "C" void *NuHeapAllocAligned(void *heap, u32 size, u32 alignment);
+extern "C" void NuHeapFree(void *heap, void *ptr);
+
+struct Unk595110Varip {
+  char *ptr;
+};
+union variptr_u;
+extern "C" void *NuHeapCreate(variptr_u *buffer, void *buffer_end, u32 size);
+
+bool NuFmvBuffer::Init(Unk595110Varip *buf, char *end, i32 unused) {
+  count = 0;
+  start = buf->ptr;
+  u32 sz = end - buf->ptr;
+  Unk595110Varip v;
+  v.ptr = start;
+  size = sz;
+  char *e = v.ptr + sz;
+  heap = NuHeapCreate((variptr_u *)&v, e, sz);
+  return true;
+}
+
+void NuFmvBuffer::Unlock() { NuHeapDestroy(heap); }
+
+void *NuFmvBuffer::Alloc(i32 size, i32 align) {
+  void *ptr = NuHeapAllocAligned(heap, size, align);
+  count++;
+  return ptr;
+}
+
+void NuFmvBuffer::Free(void *ptr) {
+  count--;
+  NuHeapFree(heap, ptr);
+}
+
+bool NuFmvStream::ReOpen(char const *name) { return false; }
+
+extern nucamera_s *NuCameraCreate(void);
+void NuCameraDestroy(NUCAMERA *camera);
+i32 NuRndrBeginScene(i32 flags);
+void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
+void NuCameraSet(i32 a);
+void NuSpecialConstAlpha(i32 enabled, f32 alpha);
+void NuSpecialConstTint(i32 a, nuvec_s *b);
+void FUN_006f5af0(u32 primitive_type, u32 vertex_format,
+                  struct PrimMtl *material);
+void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
+void NuPrimFlushCount(void);
+void NuRndrEndScene(void);
+
+i32 NuFmvStream::DrawWipe(void *material, f32 x_scale, f32 y_scale, f32 alpha) {
+  if (!g_unk00a93724) {
+    NUCAMERA *cam = NuCameraCreate();
+    g_unk00a936b8 = *cam;
+    NuCameraDestroy(cam);
+    g_unk00a93724 = 1;
+  }
+  i32 state = GetNextFrame();
+  if (state == 1) {
+    NuRndrBeginScene(1);
+    NuRndrClear(0xb00, 0, 1.0f);
+    NuCameraSet((i32)&g_unk00a936b8);
+    NuSpecialConstAlpha(0, 0.0f);
+    NuSpecialConstTint(0, 0);
+    FUN_006f5af0(0x10, 7, (struct PrimMtl *)material);
+    u32 colour = (u8)(alpha * 127.0);
+    colour |= (colour | ((0x7f00 | colour) << 8)) << 8;
+    NuPrim2DAddUVInline(0.0f, 0.0f);
+    NuPrim2DAddCLR(colour);
+    f64 dy = y_scale * 112.0;
+    f64 dx = x_scale * 320.0;
+    NuPrim2DAddXYZ((f32)(320.0 - dx), (f32)(112.0 - dy), 0.0f);
+    NuPrim2DAddUVInline(1.0f, 1.0f);
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZ((f32)(dx + 320.0), (f32)(dy + 112.0), 0.0f);
+    NuPrimFlushCount();
+    NuRndrEndScene();
+  }
+  return state;
+}

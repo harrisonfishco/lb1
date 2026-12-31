@@ -1,6 +1,6 @@
 #pragma once
 // nuapi (saga NUAPI, ref/saga/src/nu2api/nucore/nuapi.h): one 0xf4-byte
-// struct at 0x00adf648. Batman's layout differs from saga's; only fields with
+// struct at 0x00ade648. Batman's layout differs from saga's; only fields with
 // evidence in this tree are named, the rest is u32 padding.
 
 #include "common.h"
@@ -41,8 +41,8 @@ typedef struct nuapi_s {
   f32 frametime;             // 0x40
   i32 frame_count;           // 0x44
   f32 forced_frame_time;     // 0x48
-  f32 unk4c;                 // 0x4c: frame time summed while 0x029f3ee4 == 0
-  volatile i32 unk50;        // 0x50: read again on each turn of 0x006db310
+  f32 unk4c;                 // 0x4c: frame time summed while 0x029f2ee4 == 0
+  volatile i32 unk50;        // 0x50: read again on each turn of 0x006db2e0
   NUPADREC pad_record;       // 0x54
   u32 pad7c[2];              // 0x7c
   void *wind;                // 0x84: NUWIND *, NuWindAnimate(nuapi.wind, ...)

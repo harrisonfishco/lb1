@@ -66,7 +66,7 @@ struct PLAYERITEMTYPE_s {
   i16 pdeb_kill[3];     // 0x112
 };
 
-// The blow-up an item was picked up from (FUN_005edb90, FUN_005edc20).
+// The blow-up an item was picked up from (FUN_005edb60, FUN_005edbf0).
 struct BLOWUPREF_s { // size 0x8
   u32 flags;         // 0x0, level 10 bits, index 10 bits, 0x100000 = set
   u32 plug_flags;    // 0x4

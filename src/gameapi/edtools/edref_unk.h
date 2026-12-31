@@ -11,12 +11,12 @@
 struct EdControl;
 class EdStream;
 
-extern MemoryManager *g_unk02a125cc;
+extern MemoryManager *g_unk02a115cc;
 
 struct EdRef : public CSListLink<EdRef> { // links at 0x04
   static void *operator new(size_t, void *memory) throw() { return memory; }
   static void *operator new(size_t size) {
-    return g_unk02a125cc->_AllocPool(size, 1, "EdRef", 0);
+    return g_unk02a115cc->_AllocPool(size, 1, "EdRef", 0);
   }
   EdRef() throw() {}
   EdRef(char *type_name, char *member_name, i32 offset, i32 member_size,

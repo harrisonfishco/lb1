@@ -64,19 +64,15 @@
 
           # The game's art inside its exe can't be in this repository, so
           # tools/assets.py takes it out of your own copy (no code is taken).
-          originalOf =
-            build: sha256:
-            pkgs.requireFile {
-              name = "LEGOBatman.exe";
-              inherit sha256;
-              message = ''
-                The exe needs the art in your own copy of the game (${build}'s build). Add it once:
+          original = pkgs.requireFile {
+            name = "LEGOBatman.exe";
+            sha256 = "sha256-mBOD2MhCqRnf7PYcr4CKJ3RcOvOfT6YZfj2oj15shC8=";
+            message = ''
+              The exe needs the art in your own copy of the game, GOG's. Add it once:
 
-                  nix-store --add-fixed sha256 "/path/to/the game/LEGOBatman.exe"
-              '';
-            };
-          steam = originalOf "Steam" "sha256-+e+AHMOd+DysX5yPNbZyTNBYf432dUqWAb58NaqWBxY=";
-          gog = originalOf "GOG" "sha256-mBOD2MhCqRnf7PYcr4CKJ3RcOvOfT6YZfj2oj15shC8=";
+                nix-store --add-fixed sha256 "/path/to/the game/LEGOBatman.exe"
+            '';
+          };
 
           # Microsoft's compiler and SDKs, NVIDIA's nvapi: downloaded by make
           # vc8's and make vendor's scripts, which check every file
@@ -107,73 +103,62 @@
             outputHash = "sha256-W5aYTsvWhVjmJwshoAPRIYIvxHFKnHnH0n1Qa4sxq/M=";
           };
 
-          exeOf =
-            build: original:
-            pkgs.stdenvNoCC.mkDerivation {
-              name = "lb1-exe-${build}";
-              src = pkgs.lib.fileset.toSource {
-                root = ./.;
-                fileset = pkgs.lib.fileset.unions [
-                  ./src
-                  ./tools
-                  ./orig/checksum.sha1
-                ];
-              };
-              nativeBuildInputs = [
-                python
-                wibo
-                pkgs.gitMinimal # tools/match.py asks it which files there are
-                pkgs.p7zip
-                pkgs.llvmPackages.bintools-unwrapped
+          exe = pkgs.stdenvNoCC.mkDerivation {
+            name = "lb1-exe";
+            src = pkgs.lib.fileset.toSource {
+              root = ./.;
+              fileset = pkgs.lib.fileset.unions [
+                ./src
+                ./tools
+                ./orig/checksum.sha1
               ];
-              buildPhase = ''
-                rm -rf tools/decomp-tools
-                cp -r --no-preserve=mode ${decomp-tools} tools/decomp-tools
-                cp -r --no-preserve=mode ${toolchain} toolchain
-                python3 tools/decomp-tools/vc8/casefold.py toolchain src
-                ln -s ${original} orig/LEGOBatman.exe
-                python3 tools/exe.py
-              '';
-              installPhase = "install -Dm755 build/${
-                pkgs.lib.optionalString (build == "gog") "gog/"
-              }LEGOBatman.exe $out/bin/LEGOBatman.exe";
-              dontFixup = true;
             };
+            nativeBuildInputs = [
+              python
+              wibo
+              pkgs.gitMinimal # tools/match.py asks it which files there are
+              pkgs.p7zip
+              pkgs.llvmPackages.bintools-unwrapped
+            ];
+            buildPhase = ''
+              rm -rf tools/decomp-tools
+              cp -r --no-preserve=mode ${decomp-tools} tools/decomp-tools
+              cp -r --no-preserve=mode ${toolchain} toolchain
+              python3 tools/decomp-tools/vc8/casefold.py toolchain src
+              ln -s ${original} orig/LEGOBatman.exe
+              python3 tools/exe.py
+            '';
+            installPhase = "install -Dm755 build/LEGOBatman.exe $out/bin/LEGOBatman.exe";
+            dontFixup = true;
+          };
 
           # settings: tools/play.sh help. GAME_DIR is the installed game, PLAY
           # where the test copy and the wine prefix go
-          playOf =
-            folder: original: exe:
-            pkgs.writeShellApplication {
-              name = "lb1-play";
-              runtimeInputs = with pkgs; [
-                wineWow64Packages.stable
-                winetricks
-                cabextract
-                python3
-              ];
-              text = ''
-                export GAME_DIR="''${GAME_DIR:-$PWD/game}" PLAY="''${PLAY:-$PWD/${folder}}"
-                export EXE=${original} GAME_EXE=${exe}/bin/LEGOBatman.exe
-                exec ${
-                  pkgs.lib.fileset.toSource {
-                    root = ./.;
-                    fileset = pkgs.lib.fileset.unions [
-                      ./tools/play.sh
-                      ./tools/builds.py
-                      ./orig/checksum.sha1
-                    ];
-                  }
-                }/tools/play.sh run "$@"
-              '';
-            };
+          play = pkgs.writeShellApplication {
+            name = "lb1-play";
+            runtimeInputs = with pkgs; [
+              wineWow64Packages.stable
+              winetricks
+              cabextract
+            ];
+            text = ''
+              export GAME_DIR="''${GAME_DIR:-$PWD/game}" PLAY="''${PLAY:-$PWD/play}"
+              export EXE=${original} GAME_EXE=${exe}/bin/LEGOBatman.exe
+              exec ${
+                pkgs.lib.fileset.toSource {
+                  root = ./.;
+                  fileset = pkgs.lib.fileset.unions [
+                    ./tools/play.sh
+                    ./orig/checksum.sha1
+                  ];
+                }
+              }/tools/play.sh run "$@"
+            '';
+          };
         in
-        rec {
+        {
+          inherit exe play;
           default = exe;
-          exe = exeOf "steam" steam;
-          play = playOf "play" steam exe;
-          exe-gog = exeOf "gog" gog;
-          play-gog = playOf "play/gog" gog exe-gog;
         }
       );
 
@@ -206,7 +191,6 @@
               wineWow64Packages.stable # 32-bit games on 64-bit wine, no multilib
               winetricks
               cabextract # the game's own d3dx9_35 redist cab
-              python3 # tools/builds.py
               gamescope # tools/playtest.py: the game without a window
             ];
           };
@@ -247,10 +231,8 @@
             ++ (with pkgs; [
               file
               gdb # tools/decomp.py c2trace
-              p7zip # make steam-crt
               binutils # objdump/strings on PE
               objdiff
-              depotdownloader
             ]);
 
             env = {

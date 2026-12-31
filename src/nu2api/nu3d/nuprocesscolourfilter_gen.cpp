@@ -1,5 +1,5 @@
-// nu2api/nu3d/nuprocesscolourfilter_gen.cpp: leaked __FILE__ at 0x701e80.
-// NuProcessColourFilterGen (RTTI vtable 0x897cfc; saga
+// nu2api/nu3d/nuprocesscolourfilter_gen.cpp: leaked __FILE__ at 0x701e50.
+// NuProcessColourFilterGen (RTTI vtable 0x89777c; saga
 // nupostfilter_generic.cpp).
 
 #include "pc/pc_types.h"
@@ -12,7 +12,7 @@
 #include "nupostfilter_gen_unk.h"
 #include "pc/pcdevice_unk.h"
 
-extern i32 g_unk029dcc24;
+extern i32 g_unk029dbc24;
 extern i32 PCDeviceSamplerInvalidation[][2];
 
 NuProcessColourFilterGen::NuProcessColourFilterGen() {
@@ -57,13 +57,13 @@ void NuProcessColourFilterGen::render() {
   UnkGraphicsRenderTexture *scene =
       (UnkGraphicsRenderTexture *)((PCEffectTexView *)
                                        g_d3dCoreGrab.textures[0]);
-  i32 mode = g_unk029dcc24;
+  i32 mode = g_unk029dbc24;
   PCDeviceSetRenderState(0x16, 1);
   PCDeviceSetRenderState(0xf, 0);
   PCDeviceSetRenderState(0x1b, 0);
   PCDeviceSetRenderState(7, 0);
   PCDeviceSetRenderState(0x34, 0);
-  Nu3dSetShaders((Unk006fe540Shaders *)program);
+  Nu3dSetShaders((Unk006fe510Shaders *)program);
   PCDeviceSetPixelShaderConstantsF(0xa0, constants, 1);
   PCDeviceSetPixelShaderConstantsF(0xa1, constants + 4, 1);
   PCGraphicsEffectTextureSetFilterFields((struct nueffecttex_s *)scene, 2, 2,
@@ -77,11 +77,11 @@ void NuProcessColourFilterGen::render() {
     PCGraphicsEffectTextureSetWrapFields((struct nueffecttex_s *)texture, 2, 2);
     Nu3dIncludesBindEffectTexture((UnkGraphicsRenderTexture *)texture, 1);
   }
-  FUN_006f49e0(mode);
-  FUN_006e84a0();
+  FUN_006f49b0(mode);
+  FUN_006e8470();
   PCGraphicsBindEffectTexture(0, 0);
   PCGraphicsBindEffectTexture(0, 1);
 }
 
 extern "C" f32 NuFsqrt(f32 f);
-void FUN_0071b5e0(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, u32 colour);
+void FUN_0071b590(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, u32 colour);

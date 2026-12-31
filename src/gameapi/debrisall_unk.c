@@ -1,5 +1,5 @@
 // The sound groups, the debris, the terrain and the parts, compiled as one
-// unit as in the original (0x557d10..0x5837b0). C, not C++: the Mac symbols of
+// unit as in the original (0x557cf0..0x583790). C, not C++: the Mac symbols of
 // all its functions are unmangled.
 
 #include <stdlib.h>

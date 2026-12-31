@@ -1,0 +1,383 @@
+// nu2api/nu3d/unk_0069cab0.cpp: TU of unknown name, starting at its
+// header-static copies (0x0069ca00).
+
+#include "../nucore/nuapi_unk.h"
+#include "../numath/numtx_api.h"
+#include "../numath/nutrig_unk.h"
+#include "nu3d_types.h"
+#include "nucamera.h"
+#include "shader_alloc_unk.h"
+#include "shader_parser_unk.h"
+#include <string.h>
+
+struct Unk0069cad0Material {
+  u8 pad0[0x60];
+  f32 transform_scale; // 0x60
+  u8 pad64[8];
+  f32 amplitude; // 0x6c
+};
+
+f32 g_unk0099cad0 = 4.0f;
+f32 g_unk0099cad4 = 0.7f;
+i32 g_unk0099cad8 = -1;
+Unk0069cad0Material *g_unk00ad3240 = 0;
+
+char ShaderLexicalClasses[256] = {0};
+
+static f32 NuSinApprox(i32 angle);
+static f32 NuCosApprox(i32 angle);
+float NuRandFloatSeeded(unsigned int *seed);
+
+extern "C" NUCAMERA global_camera;
+
+struct ShaderParamTableView {
+  u8 pad0[0x130];
+  i16 water_register; // 0x130: params[23]
+};
+void ShaderParamSetValuesByIndex(ShaderParamTableView *table, i32 index,
+                                 i32 first_element, i32 count,
+                                 const f32 *values);
+
+struct Unk0069cad0Water {
+  NUVEC xyz;
+  f32 w;
+  Unk0069cad0Water() {}
+};
+extern f32 PCShaderWaterThetaStep;
+
+#include "../numath/nuinline_unk.h"
+
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nushaderobjectbase.cpp
+void FUN_0069cad0(ShaderParamTableView *shader, Unk0069cad0Material *material) {
+  if (shader->water_register < 0)
+    return;
+  NUVEC scale = {0.5f, 0.5f, 0.5f};
+  static Unk0069cad0Water table[32];
+  if (g_unk0099cad8 != nuapi.frame_count)
+    g_unk0099cad4 =
+        material->transform_scale * PCShaderWaterThetaStep + g_unk0099cad4;
+  if (g_unk00ad3240 != material || g_unk0099cad8 != nuapi.frame_count) {
+    NUMTX inverse;
+    NuMtxInvR(&inverse, &global_camera.mtx);
+    NuMtxScale(&inverse, &scale);
+    inverse.m03 = inverse.m13 = inverse.m23 = 0.0f;
+    u32 seed = 17;
+    const f32 amplitude = (f32)(material->amplitude * (f64)0.1f);
+    NuRandFloatSeeded(&seed);
+    for (i32 i = 0; i < 32; i++) {
+      NUVEC d;
+      f64 phase =
+          (NuRandFloatSeeded(&seed) * (f64)0.4f + (f64)0.8f) * g_unk0099cad4;
+      d.x = (f32)(NuRandFloatSeeded(&seed) * (f64)6.283f + phase);
+      d.x = NuSinApprox((i32)(d.x * 10430.3779296875)) * amplitude *
+            g_unk0099cad0;
+      phase =
+          (NuRandFloatSeeded(&seed) * (f64)0.8f + (f64)0.6f) * g_unk0099cad4;
+      d.y = (f32)(NuRandFloatSeeded(&seed) * (f64)5.717f + phase);
+      d.y = NuCosApprox(-(i32)(d.y * -10430.3779296875)) * amplitude *
+            g_unk0099cad0;
+      phase =
+          (NuRandFloatSeeded(&seed) * (f64)0.4f + (f64)0.7f) * g_unk0099cad4;
+      d.z = (f32)(NuRandFloatSeeded(&seed) * (f64)6.283f + phase);
+      d.z = NuSinApprox((i32)(d.z * 10430.3779296875)) * amplitude;
+      table[i].w = d.x / g_unk0099cad0;
+      NuVecMtxTransformH(&table[i].xyz, &d, &inverse);
+    }
+  }
+  ShaderParamSetValuesByIndex(shader, 23, 0, 32, (const f32 *)table);
+  g_unk00ad3240 = material;
+  g_unk0099cad8 = nuapi.frame_count;
+}
+
+i32 ShaderLexicalReader::IsWordChar(u8 c) {
+  return ShaderLexicalClasses[c] & 1;
+}
+
+i32 ShaderLexicalReader::IsTokenChar(u8 c) {
+  return (ShaderLexicalClasses[c] & 3) != 0;
+}
+
+struct Unk_0069cd60_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+i32 Unk_0069cd60_s::Get() { return value; }
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/shader_lexical.cpp
+const char *ShaderLexicalSlice::At(i32 offset) { return begin + offset; }
+
+bool ShaderLexicalSlice::Equals(const char *text) {
+  const char *source = begin;
+  i32 i;
+  for (i = 0; i < length; i++) {
+    if (*source != *text) {
+      return false;
+    }
+    source++;
+    text++;
+  }
+  return *text == 0;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/shader_lexical.cpp
+bool ShaderLexicalSlice::StartsWith(const char *text) {
+  const char *source = begin;
+  while (*text != 0) {
+    if (*text++ != *source++) {
+      return false;
+    }
+  }
+  return true;
+}
+
+char *ShaderLexicalSlice::HeapCopy() {
+  char *copy = new char[length + 1];
+  memcpy(copy, begin, length);
+  copy[length] = 0;
+  return copy;
+}
+
+char *ShaderLexicalSlice::ArenaCopy(VirtualStackAllocator *arena) {
+  i32 size = length + 1;
+  i32 align = size;
+  if (size >= 0x10) {
+    align = 0x10;
+  }
+  u32 result = ((u32)arena->cursor + align - 1) & ~(align - 1);
+  arena->cursor = (u8 *)(size + result);
+  memcpy((void *)result, begin, length);
+  ((char *)result)[length] = 0;
+  return (char *)result;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/shader_lexical.cpp
+i32 ShaderLexicalSlice::AsInteger(i32 skipped_prefix) {
+  i32 result = 0;
+  const char *p = begin + length - 1;
+  i32 multiplier = 1;
+  for (i32 i = 0; i < length - skipped_prefix; ++i) {
+    result += (*p-- - '0') * multiplier;
+    multiplier *= 10;
+  }
+  return result;
+}
+
+#define SHADER_CHAR_NEWLINE 0x10 /* '\n' and '\r' */
+
+#define SHADER_CHAR_BLANK 0x8 /* space and tab */
+
+#define SHADER_CHAR_OPERATOR 0x4 /* | & ( > < = ! - + and 0x80 */
+
+#define SHADER_CHAR_DIGIT 0x2
+
+#define SHADER_CHAR_IDENTIFIER 0x1 /* letters and '_' */
+
+bool ShaderLexicalReader::Next(ShaderCompilerBufferAllocator *input,
+                               i32 *cursor, ShaderLexicalSlice *slice) {
+  const char *p = input->data + *cursor;
+  while (*cursor < input->length &&
+         ShaderLexicalClasses[(u8)*p] == SHADER_CHAR_BLANK) {
+    ++*cursor;
+    ++p;
+  }
+  if (*cursor >= input->length) {
+    return false;
+  }
+  slice->begin = p;
+  slice->length = 0;
+  i32 first = *cursor;
+  if ((ShaderLexicalClasses[(u8)input->data[first]] & SHADER_CHAR_IDENTIFIER) !=
+      0) {
+    do {
+      ++*cursor;
+      ++p;
+    } while (*cursor < input->length &&
+             (ShaderLexicalClasses[(u8)*p] &
+              (SHADER_CHAR_IDENTIFIER | SHADER_CHAR_DIGIT)) != 0);
+    slice->length = *cursor - first;
+    return true;
+  }
+  u8 token = (u8)*p;
+  if (Unk_IsClassDigit(token)) {
+    do {
+      ++*cursor;
+      ++p;
+    } while (*cursor < input->length && Unk_IsClassDigit(*p));
+    slice->length = *cursor - first;
+    return true;
+  }
+  if (token == '(' || token == ')') {
+    *cursor = first + 1;
+    slice->length = 1;
+    return true;
+  }
+  if (token == '&') {
+    *cursor = first + 1;
+    if (*cursor < input->length && (u8)p[1] == token) {
+      ++*cursor;
+    }
+    slice->length = *cursor - first;
+    return true;
+  }
+  if (token == '|') {
+    *cursor = first + 1;
+    if (*cursor < input->length && (u8)p[1] == token) {
+      ++*cursor;
+    }
+    slice->length = *cursor - first;
+    return true;
+  }
+  if (token == '<') {
+    *cursor = first + 1;
+    if (*cursor < input->length && (u8)p[1] == '=') {
+      ++*cursor;
+    }
+    slice->length = *cursor - first;
+    return true;
+  }
+  if (token == '>') {
+    *cursor = first + 1;
+    if (*cursor < input->length && (u8)p[1] == '=') {
+      ++*cursor;
+    }
+    slice->length = *cursor - first;
+    return true;
+  }
+  if (token == '=') {
+    *cursor = first + 1;
+    if (*cursor < input->length && (u8)p[1] == '=') {
+      ++*cursor;
+    }
+    slice->length = *cursor - first;
+    return true;
+  }
+  if (token == ',') {
+    *cursor = first + 1;
+    slice->length = 1;
+    return true;
+  }
+  if (token == '!') {
+    *cursor = first + 1;
+    if (*cursor < input->length && (u8)p[1] == '=') {
+      ++*cursor;
+    }
+    slice->length = *cursor - first;
+    return true;
+  }
+  if (token == '"') {
+    do {
+      ++*cursor;
+      ++p;
+    } while (*cursor < input->length && *p != '"');
+    slice->length = *cursor - first;
+    return true;
+  }
+  if (token == '*') {
+    *cursor = first + 1;
+    slice->length = 1;
+    return true;
+  }
+  if (token == '[') {
+    *cursor = first + 1;
+    slice->length = 1;
+    return true;
+  }
+  if (token == ']') {
+    *cursor = first + 1;
+    slice->length = 1;
+    return true;
+  }
+  return false;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/shader_lexical.cpp
+extern "C" void ShaderLexicalClassesInit(void) {
+  if (ShaderLexicalClasses['A'] != 0) {
+    return;
+  }
+  ShaderLexicalClasses['_'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['Z'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['z'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['Y'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['y'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['X'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['x'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['W'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['w'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['V'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['v'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['U'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['u'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['T'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['t'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['S'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['s'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['R'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['r'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['Q'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['q'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['P'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['p'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['O'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['o'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['N'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['n'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['M'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['m'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['L'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['l'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['K'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['k'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['J'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['j'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['I'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['i'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['H'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['h'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['G'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['g'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['F'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['f'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['E'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['e'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['D'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['d'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['C'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['c'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['B'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['b'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['A'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['a'] = SHADER_CHAR_IDENTIFIER;
+  ShaderLexicalClasses['9'] = SHADER_CHAR_DIGIT;
+  ShaderLexicalClasses['8'] = SHADER_CHAR_DIGIT;
+  ShaderLexicalClasses['7'] = SHADER_CHAR_DIGIT;
+  ShaderLexicalClasses['6'] = SHADER_CHAR_DIGIT;
+  ShaderLexicalClasses['5'] = SHADER_CHAR_DIGIT;
+  ShaderLexicalClasses['4'] = SHADER_CHAR_DIGIT;
+  ShaderLexicalClasses['3'] = SHADER_CHAR_DIGIT;
+  ShaderLexicalClasses['2'] = SHADER_CHAR_DIGIT;
+  ShaderLexicalClasses['1'] = SHADER_CHAR_DIGIT;
+  ShaderLexicalClasses['0'] = SHADER_CHAR_DIGIT;
+  ShaderLexicalClasses['|'] = SHADER_CHAR_OPERATOR;
+  ShaderLexicalClasses['&'] = SHADER_CHAR_OPERATOR;
+  ShaderLexicalClasses['('] = SHADER_CHAR_OPERATOR;
+  ShaderLexicalClasses['>'] = SHADER_CHAR_OPERATOR;
+  ShaderLexicalClasses['<'] = SHADER_CHAR_OPERATOR;
+  ShaderLexicalClasses['='] = SHADER_CHAR_OPERATOR;
+  ShaderLexicalClasses['!'] = SHADER_CHAR_OPERATOR;
+  ShaderLexicalClasses['-'] = SHADER_CHAR_OPERATOR;
+  ShaderLexicalClasses['+'] = SHADER_CHAR_OPERATOR;
+  ShaderLexicalClasses[0x80] = SHADER_CHAR_OPERATOR;
+  ShaderLexicalClasses['\t'] = SHADER_CHAR_BLANK;
+  ShaderLexicalClasses[' '] = SHADER_CHAR_BLANK;
+  ShaderLexicalClasses['\n'] = SHADER_CHAR_NEWLINE;
+  ShaderLexicalClasses['\r'] = SHADER_CHAR_NEWLINE;
+}

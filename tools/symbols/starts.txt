@@ -2,131 +2,131 @@
 # or points at them, and the bytes before them aren't padding. Found while
 # matching; each one checked against the exe. One address per line.
 # A leading `-` takes away a start the signals get wrong.
-528d70  # setter of 16 floats, after 528cd0's jump table
-532494  # getter, right after the previous ret
-53249a  # hand-written asm, same
-532846  # hand-written asm, same
-533580  # oaAddResultValue
-537cb0  # after 537b10's jump table
-563210  # TerrFlush, right after the previous function's jump table
-58bf20  # after 58bd60's jump table
-62c810  # after 62c690's jump table
-6947c0  # getter, after 694740's jump table
-6b8d90  # after 6b8c30's jump table
-6e2520  # NuMemCheck
-70bf30  # after 70bd00's jump table
-73c8fa  # a lone ret after 73c770, the CRT follows
-7a4de8  # library code, unaligned, after 7a46d0's jump tables
--69f220  # 69f110's catch block, 16-aligned by chance
--70bf20  # 70bd00's jump table
--69ab20  # 69aa50's switch case (jump table at 69ad88); ghidra calls it caseD_a
+528d50  # setter of 16 floats, after 528cb0's jump table
+532474  # getter, right after the previous ret
+53247a  # hand-written asm, same
+532826  # hand-written asm, same
+533560  # oaAddResultValue
+537c90  # after 537af0's jump table
+5631f0  # TerrFlush, right after the previous function's jump table
+58bf00  # after 58bd40's jump table
+62c7e0  # after 62c660's jump table
+694790  # getter, after 694710's jump table
+6b8d60  # after 6b8c00's jump table
+6e24f0  # NuMemCheck
+70bf00  # after 70bcd0's jump table
+73c8ca  # a lone ret after 73c740, the CRT follows
+7a4d18  # library code, unaligned, after 7a4600's jump tables
+-69f1f0  # 69f0e0's catch block, 16-aligned by chance
+-70bef0  # 70bcd0's jump table
+-69aaf0  # 69aa20's switch case (jump table at 69ad58); ghidra calls it caseD_a
 # unused code the linker kept: right after a ret, and no jump crosses them
-51cb80
-51eff0
-522fb0
-524fc0
-527140
-5289c0
-528c00
-529b90
-52a340
-52b050
-52e4f0
-52fe40
-531670
-532a60
-533310
-533cd0
-536080
-539260
-53b330
-55a770
-560e20
-579010
-5839b0
-585f90
-588bf0
-5893d0
-5893e0
-5896d0
-58b5b0
-591440
-592da0
-592de0
-59b510
-5c8050
-5e5e90
-5e7af0
-5e9290
-5fa120
-614750
-61e000
-629740
-62d010
-63dc40
-6454f0
-64c1f0
-65ee20
-672b30
-678df0
-67b070
-67b770
-692c20
-692d90
-692fa0
-693a50
-694070
-6942b0
-695c10
-6a6100
-6a8800
-6b08c0
-6b11a0
-6b1b40
-6b9400
-6b95a0
-6c0fc0
-6c1100
-6c15f0
-6c35a0
-6c3790
-6d3ff0
-6e4ea0
-6e54e0
-6eb7b0
-6fded0
-7053a0
-707b40
-70b400
-70b8d0
-7103e0
-711260
-71a030
-71f2c0
-71f2f0
-71f320
-71f970
-728510
-728550
-795c20
-795f40
-798cc0
-79ca60
-79cdd0
-7a45c0
+51cb40
+51efb0
+522f70
+524fa0
+527120
+5289a0
+528be0
+529b70
+52a320
+52b030
+52e4d0
+52fe20
+531650
+532a40
+5332f0
+533cb0
+536060
+539240
+53b310
+55a750
+560e00
+578ff0
+583990
+585f70
+588bd0
+5893b0
+5893c0
+5896b0
+58b590
+591420
+592d80
+592dc0
+59b4f0
+5c8030
+5e5e60
+5e7ac0
+5e9260
+5fa0f0
+614720
+61dfd0
+629710
+62cfe0
+63dc10
+6454c0
+64c1c0
+65edf0
+672b00
+678dc0
+67b040
+67b740
+692bf0
+692d60
+692f70
+693a20
+694040
+694280
+695be0
+6a60d0
+6a87d0
+6b0890
+6b1170
+6b1b10
+6b93d0
+6b9570
+6c0f90
+6c10d0
+6c15c0
+6c3570
+6c3760
+6d3fc0
+6e4e70
+6e54b0
+6eb780
+6fdea0
+705370
+707b10
+70b3d0
+70b8a0
+7103b0
+711230
+719fe0
+71f270
+71f2a0
+71f2d0
+71f920
+7284c0
+728500
+795b50
+795e70
+798bf0
+79c990
+79cd00
+7a44f0
 # same, after a jump table or a tail jump
-5214b0
-521f00
-536160
-573310
-5c2110
-6492f0
-64eea0
-6a9230
-6aee40
-6c44b0
-6c8510
-6c8bb0
-6e4da0
-705ab0
-71ad90
+521470
+521ec0
+536140
+5732f0
+5c20f0
+6492c0
+64ee70
+6a9200
+6aee10
+6c4480
+6c84e0
+6c8b80
+6e4d70
+705a80
+71ad40

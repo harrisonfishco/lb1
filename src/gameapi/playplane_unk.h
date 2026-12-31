@@ -1,6 +1,6 @@
 #pragma once
 // gameapi/playplane_unk.h: the planes that keep the players on screen.
-// Defined in unk_005a1700.cpp.
+// Defined in unk_005a16e0.cpp.
 
 #include "../nu2api/numath/nuvec.h"
 

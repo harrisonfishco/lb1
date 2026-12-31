@@ -23,18 +23,15 @@ from vc8 import project  # noqa: E402
 
 
 class Lb1(game.Game):
-    helpers = {0x73c990: "__ftol2_sse", 0x73ca3b: "@__security_check_cookie@4", 0x73cb80: "_memset", 0x73cc00: "__allshl"}
+    helpers = {0x73c960: "__ftol2_sse", 0x73ca0b: "@__security_check_cookie@4", 0x73cb50: "_memset", 0x73cbd0: "__allshl"}
     notes = progress.NOTES
     # ghidra's dump also names library code; without one, the committed game list
     listings = (match.ROOT / "ghidra/LEGOBatman.exe.stats.tsv", match.ROOT / "tools/symbols/functions.tsv")
-    first_build = "steam"
     function_tool = "tools/lb.py"
     executable = match.BUILD / "LEGOBatman.exe"  # what `make exe` links
 
     def known(self):
         sizes, names = super().known()
-        if match.VERSION == "gog":
-            sizes.update(match.open_exe().table.differ)
         with open(match.ROOT / "tools/symbols/pc-names.csv") as f:
             names.update((int(row["pc_addr"], 16), row["demangled"]) for row in csv.DictReader(f))
         return sizes, names

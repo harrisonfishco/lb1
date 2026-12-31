@@ -1,4 +1,4 @@
-// batman/pc/windows.cpp (leaked __FILE__ ".\windows.cpp", anchor 0x00527d60).
+// batman/pc/windows.cpp (leaked __FILE__ ".\windows.cpp", anchor 0x00527d40).
 
 #include "../../nu2api/nu3d/pc/pc_types.h"
 #include "../../nu2api/nucore/common.h"
@@ -74,43 +74,43 @@ struct PC_WNDCLASSEXA {
 struct tagMSG;
 typedef tagMSG MSG;
 
-i32 g_unk0094d3a0 = 1;
-char *g_unk0094d3a4 = "TitleNotSet";
-char *g_unk0094d3a8 = "TTales";
-char *g_unk0094d3ac = "GameTitle";
-i32 g_unk0094d3b0 = 1;
-u32 g_unk0094d3c0 = 800;
-u32 g_unk0094d3c4 = 600;
+i32 g_unk0094c3a0 = 1;
+char *g_unk0094c3a4 = "TitleNotSet";
+char *g_unk0094c3a8 = "TTales";
+char *g_unk0094c3ac = "GameTitle";
+i32 g_unk0094c3b0 = 1;
+u32 g_unk0094c3c0 = 800;
+u32 g_unk0094c3c4 = 600;
 i32 g_mouseCursorTid = -1; // -1 until created
 PC_STICKYKEYS PcStickyKeys = {sizeof(PC_STICKYKEYS)};
 PC_STICKYKEYS PcToggleKeys = {sizeof(PC_STICKYKEYS)};
 PC_FILTERKEYS PcFilterKeys = {sizeof(PC_FILTERKEYS)};
-static i32 g_unk0094d3f4 = 1;
+static i32 g_unk0094c3f4 = 1;
 PcWindowCallback g_pcWindowCallbacks[8] = {0};
 extern "C" extern "C" i32 NuWindowsConfigValues[19] = {0};
 PC_WNDCLASSEXA g_pcWindowClass = {0};
 MSG g_pcWindowMessage = {0};
-char g_009d11a0[400] = {0};
-i32 g_unk009d1330 = 0;
-i32 g_unk009d1334 = 0;
-i32 g_unk009d1338 = 0;
-i32 g_unk009d133c = 0;
-char g_unk009d1340[16] = {0};
-i32 g_unk009d1350 = 0;
-i32 g_nuWin32Unk009d1354 = 0; // launched from Media Center
+char g_009d01a0[400] = {0};
+i32 g_unk009d0330 = 0;
+i32 g_unk009d0334 = 0;
+i32 g_unk009d0338 = 0;
+i32 g_unk009d033c = 0;
+char g_unk009d0340[16] = {0};
+i32 g_unk009d0350 = 0;
+i32 g_nuWin32Unk009d0354 = 0; // launched from Media Center
 f32 g_pcMouseX = 0.0f;
 f32 g_pcMouseY = 0.0f;
 i32 g_pcClientX = 0;
 i32 g_pcClientY = 0;
 CURSORMTL_s *g_mouseCursorMtl = 0;
 i32 NuHwParameter33 = 0;
-i32 g_unk009d1370 = 0;
-u32 g_unk009d1374 = 0;
-u32 g_unk009d1378 = 0;
+i32 g_unk009d0370 = 0;
+u32 g_unk009d0374 = 0;
+u32 g_unk009d0378 = 0;
 i32 g_pcWindowCallbackCount = 0;
 u32 g_pcScreenSaverEnabled = 0;
-char g_unk009d1388[264] = {0};
-char g_unk009d1490[264] = {0};
+char g_unk009d0388[264] = {0};
+char g_unk009d0490[264] = {0};
 char PcFilePath[256] = {0};
 char PcFileDirectory[256] = {0};
 extern HWND g_nuPCWindow;
@@ -146,21 +146,21 @@ void PC_WINDOW_OPTIONS::SetWindowY(i32 value) { window_y = value; }
 __declspec(dllimport) i32 __stdcall
 SystemParametersInfoA(u32 action, u32 param, void *data, u32 flags);
 
-struct Unk_00526370_s {
+struct Unk_00526350_s {
   u8 unk_00[0x484];
   i32 value; // 0x484
   void Set(i32 v);
 };
 
-void Unk_00526370_s::Set(i32 v) { value = v; }
+void Unk_00526350_s::Set(i32 v) { value = v; }
 
-struct Unk_00526380_s {
+struct Unk_00526360_s {
   u8 unk_00[0x160];
   i32 value; // 0x160
   i32 IsOne() const;
 };
 
-i32 Unk_00526380_s::IsOne() const { return value == 1; }
+i32 Unk_00526360_s::IsOne() const { return value == 1; }
 
 // from saga-pc nu2api/pc_window.cpp
 extern "C" void RegisterWindowCallback(PcWindowCallback callback) {
@@ -225,7 +225,7 @@ i32 NuPCDetermineLanguage(i32 configuration_name) {
   } else {
     language = GetUserDefaultLangID();
   }
-  if (g_unk009d1374 == 0 && language == 0x409) {
+  if (g_unk009d0374 == 0 && language == 0x409) {
     language = 0x809;
   }
   NuRegionSet(3);
@@ -357,7 +357,7 @@ i32 NuPCDetermineLanguage(i32 configuration_name) {
       return 2;
     }
   }
-  if (g_unk009d1378 != 0) {
+  if (g_unk009d0378 != 0) {
     switch (GetUserGeoID((GEOCLASS)16)) {
     case 0x27:
     case 0xa6:
@@ -402,76 +402,76 @@ char *ParseArgumentToken(char *p, char delim, char **out) {
   return p;
 }
 extern char PcExecutableFilename[1024];
-extern i32 g_unk0094c0c4;
+extern i32 g_unk0094b0c4;
 
 void NuPCProcessCommandLineArguments(char *cmd) {
   i32 i;
   char c;
-  g_unk0094d3f4 = 1;
-  GetModuleFileNameA(GetModuleHandleA(0), g_unk009d1388, 0x104);
-  ((char **)g_009d11a0)[0] = g_unk009d1388;
+  g_unk0094c3f4 = 1;
+  GetModuleFileNameA(GetModuleHandleA(0), g_unk009d0388, 0x104);
+  ((char **)g_009d01a0)[0] = g_unk009d0388;
   i = 0;
   do {
-    c = g_unk009d1388[i];
+    c = g_unk009d0388[i];
     PcExecutableFilename[i] = c;
     i++;
   } while (c != 0);
-  g_nuWin32Unk009d1354 = 0;
-  g_unk009d1334 = 0;
+  g_nuWin32Unk009d0354 = 0;
+  g_unk009d0334 = 0;
   char *cursor = cmd;
   while (*cursor != 0) {
     cursor = (char *)SkipArgumentSpaces(cursor);
     if (*cursor == '"') {
       cursor = ParseArgumentToken(cursor, '"',
-                                  &((char **)g_009d11a0)[g_unk0094d3f4]);
+                                  &((char **)g_009d01a0)[g_unk0094c3f4]);
     } else {
       cursor = ParseArgumentToken(cursor, ' ',
-                                  &((char **)g_009d11a0)[g_unk0094d3f4]);
+                                  &((char **)g_009d01a0)[g_unk0094c3f4]);
     }
-    if (NuStrICmp(((char **)g_009d11a0)[g_unk0094d3f4], "-RelaunchMCE") == 0) {
-      g_nuWin32Unk009d1354 = 1;
-    } else if (NuStrICmp(((char **)g_009d11a0)[g_unk0094d3f4],
+    if (NuStrICmp(((char **)g_009d01a0)[g_unk0094c3f4], "-RelaunchMCE") == 0) {
+      g_nuWin32Unk009d0354 = 1;
+    } else if (NuStrICmp(((char **)g_009d01a0)[g_unk0094c3f4],
                          "-NoFocus_Pause") == 0) {
-      g_unk009d1334 = 0;
-    } else if (NuStrICmp(((char **)g_009d11a0)[g_unk0094d3f4],
+      g_unk009d0334 = 0;
+    } else if (NuStrICmp(((char **)g_009d01a0)[g_unk0094c3f4],
                          "-NoFocus_Process") == 0) {
-      g_unk009d1334 = 1;
-    } else if (NuStrIStr(((char **)g_009d11a0)[g_unk0094d3f4], "/timeout:") !=
+      g_unk009d0334 = 1;
+    } else if (NuStrIStr(((char **)g_009d01a0)[g_unk0094c3f4], "/timeout:") !=
                0) {
       i32 t;
-      if (NuStrICmp(((char **)g_009d11a0)[g_unk0094d3f4], "/timeout:") == 0) {
+      if (NuStrICmp(((char **)g_009d01a0)[g_unk0094c3f4], "/timeout:") == 0) {
         cursor = ParseArgumentToken(cursor, ' ',
-                                    &((char **)g_009d11a0)[g_unk0094d3f4]);
+                                    &((char **)g_009d01a0)[g_unk0094c3f4]);
       } else {
-        ((char **)g_009d11a0)[g_unk0094d3f4] += 9;
+        ((char **)g_009d01a0)[g_unk0094c3f4] += 9;
       }
       t = 0x5a;
-      if (((char **)g_009d11a0)[g_unk0094d3f4] != 0) {
-        t = NuAToI(((char **)g_009d11a0)[g_unk0094d3f4]);
+      if (((char **)g_009d01a0)[g_unk0094c3f4] != 0) {
+        t = NuAToI(((char **)g_009d01a0)[g_unk0094c3f4]);
       }
       if (errno == ERANGE || t > 0x5a || t < 0) {
         t = 0x5a;
       }
-      g_unk0094c0c4 = t;
-    } else if (NuStrICmp(((char **)g_009d11a0)[g_unk0094d3f4],
+      g_unk0094b0c4 = t;
+    } else if (NuStrICmp(((char **)g_009d01a0)[g_unk0094c3f4],
                          "-AllowCrashDump") != 0) {
-      if (NuStrICmp(((char **)g_009d11a0)[g_unk0094d3f4], "-Windowed") == 0) {
-        g_unk009d1338 = 1;
-      } else if (NuStrICmp(((char **)g_009d11a0)[g_unk0094d3f4],
+      if (NuStrICmp(((char **)g_009d01a0)[g_unk0094c3f4], "-Windowed") == 0) {
+        g_unk009d0338 = 1;
+      } else if (NuStrICmp(((char **)g_009d01a0)[g_unk0094c3f4],
                            "-Fullscreen") == 0) {
-        g_unk009d133c = 1;
-      } else if (NuStrICmp(((char **)g_009d11a0)[g_unk0094d3f4],
+        g_unk009d033c = 1;
+      } else if (NuStrICmp(((char **)g_009d01a0)[g_unk0094c3f4],
                            "-openautomate") == 0) {
         cursor = (char *)SkipArgumentSpaces(cursor);
         if (*cursor == '"') {
           cursor = ParseArgumentToken(cursor, '"',
-                                      &((char **)g_009d11a0)[g_unk0094d3f4]);
+                                      &((char **)g_009d01a0)[g_unk0094c3f4]);
         } else {
           cursor = ParseArgumentToken(cursor, ' ',
-                                      &((char **)g_009d11a0)[g_unk0094d3f4]);
+                                      &((char **)g_009d01a0)[g_unk0094c3f4]);
         }
-      } else if (((char **)g_009d11a0)[g_unk0094d3f4] != 0) {
-        g_unk0094d3f4++;
+      } else if (((char **)g_009d01a0)[g_unk0094c3f4] != 0) {
+        g_unk0094c3f4++;
       }
     }
   }
@@ -563,12 +563,12 @@ void NuMtlUpdate(numtl_s *mtl);
 extern "C" f32 PcInputMouseX(void);
 extern "C" f32 PcInputMouseY(void);
 f32 PcInputAspectRatio(void);
-void FUN_006ef3d0(i32 cs);
+void FUN_006ef3a0(i32 cs);
 void NuRndrRectUV2dNoScale(f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0,
                            f32 u1, f32 v1, u32 col, void *mtl);
 extern f32 NuTimeBarSlotWidth;
-extern i32 g_unk029dcd40;
-extern i32 g_unk00b0bab8[];
+extern i32 g_unk029dbd40;
+extern i32 g_unk00b0aab8[];
 
 struct HWND__;
 extern HWND__ *g_hwnd;
@@ -579,13 +579,13 @@ SystemParametersInfoA(u32 action, u32 param, void *data, u32 flags);
 __declspec(dllimport) void *__stdcall GetCurrentThread(void);
 }
 void NudxFw_ReleaseThumbnailScreenshotData();
-void NuRndrShutdown_00528ea0(void);
+void NuRndrShutdown_00528e80(void);
 void PcDestroyPlatform(void);
 void RelaunchMediaCenterIfNecessary();
-extern "C" __declspec(noinline) void FUN_00527f00(void);
+extern "C" __declspec(noinline) void FUN_00527ee0(void);
 typedef HINSTANCE__ *HINSTANCE;
 extern HINSTANCE g_hinstance;
-extern i32 g_ncmdshow_00ad31c8;
+extern i32 g_ncmdshow_00ad21c8;
 extern "C" void SetAccessibility(u8 restore);
 extern void NuPCProcessCommandLineArguments(char *);
 extern "C" i32 PcPlatformPolicy(u8 report_error);
@@ -594,21 +594,21 @@ extern void NuLanguageSet(i32 value);
 i32 Batte_main(i32 argc, char **argv);
 extern "C" void Hub_ResetPanel(void);
 
-extern "C" void FUN_00527f00(void);
+extern "C" void FUN_00527ee0(void);
 extern "C" __declspec(noreturn) void exit(int);
 
 typedef i32(__cdecl *PcWindowCallback)(void *hwnd, u32 msg, u32 wparam,
                                        u32 lparam, i32 *handled);
-struct Unk0051e910 {
+struct Unk0051e8d0 {
   void Set(float a, int b);
   void Reset();
 };
 struct NuKeyboardOwner {
   u8 pad0[0x48];
   NuKeyboardOwner();
-  ~NuKeyboardOwner() { ((Unk0051e910 *)this)->Reset(); }
+  ~NuKeyboardOwner() { ((Unk0051e8d0 *)this)->Reset(); }
 };
-extern i32 g_unk00ad31bc;
+extern i32 g_unk00ad21bc;
 struct HINSTANCE__;
 NuKeyboardOwner nu_keyboard_owner;
 extern f32 g_unk00850fe4;
@@ -616,11 +616,11 @@ extern "C" {
 __declspec(dllimport) void __stdcall PostQuitMessage(i32 code);
 }
 extern "C" __declspec(noreturn) void __cdecl exit(int);
-i32 FUN_0052fee0();
+i32 FUN_0052fec0();
 extern "C" i32 PCDeviceShowCursor(i32 show);
 extern "C" void PcKeyUp(i32 scan_code);
 extern "C" void PcKeyDown(i32 scan_code);
-i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lparam);
+i32 __stdcall FUN_00528040(void *hwnd, u32 msg, u32 wparam, u32 lparam);
 
 struct HWND__;
 struct PC_MSG {
@@ -666,7 +666,7 @@ int NuPCCreateWindowFromHWnd(HWND hwnd, int show) {
 
 void RelaunchMediaCenterIfNecessary() {
   char path[MAX_PATH];
-  if (GetSystemMetrics(SM_MEDIACENTER) && g_nuWin32Unk009d1354 &&
+  if (GetSystemMetrics(SM_MEDIACENTER) && g_nuWin32Unk009d0354 &&
       ExpandEnvironmentStringsA("%SystemRoot%\\ehome\\ehshell.exe", path,
                                 MAX_PATH) &&
       GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES)
@@ -675,7 +675,7 @@ void RelaunchMediaCenterIfNecessary() {
 
 extern "C" i32 NuWindowsConfigValues[19];
 
-u8 *Unk_00527120(void) { return (u8 *)NuWindowsConfigValues; }
+u8 *Unk_00527100(void) { return (u8 *)NuWindowsConfigValues; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nuwin.c
@@ -685,7 +685,7 @@ void NuWindowsSetConfigValue(i32 index, i32 value) {
 
 extern i32 NuHwParameter33;
 
-extern i32 g_unk0094d3b0;
+extern i32 g_unk0094c3b0;
 extern "C" __declspec(dllimport) HRESULT __stdcall
 SHGetFolderPathA(HWND, int, HANDLE, DWORD, LPSTR);
 
@@ -713,26 +713,26 @@ i32 NuProcessSystemEvents(void) {
 extern "C" char *PcGetUserFolder(const char *unused_company,
                                  const char *unused_product) {
   i32 folder = 0x1c;
-  if (g_unk0094d3b0) {
+  if (g_unk0094c3b0) {
     folder = 5;
   }
-  HRESULT result = SHGetFolderPathA(NULL, folder, NULL, 0, g_unk009d1490);
+  HRESULT result = SHGetFolderPathA(NULL, folder, NULL, 0, g_unk009d0490);
   if (FAILED(result)) {
     return NULL;
   }
-  return g_unk009d1490;
+  return g_unk009d0490;
 }
 
-// from saga-pc nu2api/platform_files.cpp (read counterpart of 0x527440)
+// from saga-pc nu2api/platform_files.cpp (read counterpart of 0x527420)
 extern "C" i32 PcReadUserFile(const char *name, const char *prefix,
                               i32 use_user_folder, void *buffer, i32 size) {
   char path[256];
   if (use_user_folder == 1) {
-    strcpy(path, PcGetUserFolder((char *)g_unk0094d3a8, (char *)g_unk0094d3ac));
+    strcpy(path, PcGetUserFolder((char *)g_unk0094c3a8, (char *)g_unk0094c3ac));
     strcat(path, "\\");
-    strcat(path, (char *)g_unk0094d3a8);
+    strcat(path, (char *)g_unk0094c3a8);
     strcat(path, "\\");
-    strcat(path, (char *)g_unk0094d3ac);
+    strcat(path, (char *)g_unk0094c3ac);
     strcat(path, "\\");
     strcat(path, prefix);
   } else {
@@ -754,11 +754,11 @@ extern "C" i32 PcWriteUserFile(const char *name, const char *prefix,
                                i32 size) {
   char path[256];
   if (use_user_folder == 1) {
-    strcpy(path, PcGetUserFolder((char *)g_unk0094d3a8, (char *)g_unk0094d3ac));
+    strcpy(path, PcGetUserFolder((char *)g_unk0094c3a8, (char *)g_unk0094c3ac));
     strcat(path, "\\");
-    strcat(path, (char *)g_unk0094d3a8);
+    strcat(path, (char *)g_unk0094c3a8);
     strcat(path, "\\");
-    strcat(path, (char *)g_unk0094d3ac);
+    strcat(path, (char *)g_unk0094c3ac);
     strcat(path, "\\");
     strcat(path, prefix);
   } else {
@@ -778,11 +778,11 @@ extern "C" __declspec(dllimport) int __stdcall
 SHCreateDirectoryExA(HWND, LPCSTR, void *);
 
 void PcCreateUserFolder(char *path) {
-  strcpy(path, PcGetUserFolder((char *)g_unk0094d3a8, (char *)g_unk0094d3ac));
+  strcpy(path, PcGetUserFolder((char *)g_unk0094c3a8, (char *)g_unk0094c3ac));
   strcat(path, "\\");
-  strcat(path, (char *)g_unk0094d3a8);
+  strcat(path, (char *)g_unk0094c3a8);
   strcat(path, "\\");
-  strcat(path, (char *)g_unk0094d3ac);
+  strcat(path, (char *)g_unk0094c3ac);
   DWORD attr = GetFileAttributesA(path);
   strcat(path, "\\");
   if (attr == INVALID_FILE_ATTRIBUTES && !g_PCSettings.f408) {
@@ -795,11 +795,11 @@ extern "C" FILE *PcOpenPlatformFile(const char *name, const char *prefix,
                                     i32 use_user_folder, const char *mode) {
   if (use_user_folder == 1) {
     strcpy(PcFileDirectory,
-           PcGetUserFolder((char *)g_unk0094d3a8, (char *)g_unk0094d3ac));
+           PcGetUserFolder((char *)g_unk0094c3a8, (char *)g_unk0094c3ac));
     strcat(PcFileDirectory, "\\");
-    strcat(PcFileDirectory, (char *)g_unk0094d3a8);
+    strcat(PcFileDirectory, (char *)g_unk0094c3a8);
     strcat(PcFileDirectory, "\\");
-    strcat(PcFileDirectory, (char *)g_unk0094d3ac);
+    strcat(PcFileDirectory, (char *)g_unk0094c3ac);
     strcat(PcFileDirectory, "\\");
     strcat(PcFileDirectory, prefix);
   } else {
@@ -810,12 +810,12 @@ extern "C" FILE *PcOpenPlatformFile(const char *name, const char *prefix,
   FILE *file = fopen(PcFilePath, mode);
   if (!file) {
     strcpy(PcFileDirectory,
-           PcGetUserFolder((char *)g_unk0094d3a8, (char *)g_unk0094d3ac));
+           PcGetUserFolder((char *)g_unk0094c3a8, (char *)g_unk0094c3ac));
     strcat(PcFileDirectory, "\\");
-    strcat(PcFileDirectory, (char *)g_unk0094d3a8);
+    strcat(PcFileDirectory, (char *)g_unk0094c3a8);
     CreateDirectoryA(PcFileDirectory, NULL);
     strcat(PcFileDirectory, "\\");
-    strcat(PcFileDirectory, (char *)g_unk0094d3ac);
+    strcat(PcFileDirectory, (char *)g_unk0094c3ac);
     CreateDirectoryA(PcFileDirectory, NULL);
     strcat(PcFileDirectory, "\\");
     strcat(PcFileDirectory, prefix);
@@ -825,26 +825,26 @@ extern "C" FILE *PcOpenPlatformFile(const char *name, const char *prefix,
   return file;
 }
 
-i32 Unk_00527af0(void) { return 1; }
+i32 Unk_00527ad0(void) { return 1; }
 
-void SetSaveFolderParam(i32 v) { g_unk0094d3a4 = (char *)v; }
-extern i32 g_unk0094d3b0;
-extern i32 g_unk009d1350;
+void SetSaveFolderParam(i32 v) { g_unk0094c3a4 = (char *)v; }
+extern i32 g_unk0094c3b0;
+extern i32 g_unk009d0350;
 
 extern "C" void PcRegisterSaveFolder(i32 a, i32 b, i32 c, i32 d) {
-  g_unk0094d3a8 = (char *)a;
-  g_unk0094d3ac = (char *)b;
-  g_unk0094d3a4 = (char *)c;
-  g_unk0094d3b0 = d;
-  g_unk009d1350 = 1;
+  g_unk0094c3a8 = (char *)a;
+  g_unk0094c3ac = (char *)b;
+  g_unk0094c3a4 = (char *)c;
+  g_unk0094c3b0 = d;
+  g_unk009d0350 = 1;
 }
 
-void FUN_00527b50(void *src) {
+void FUN_00527b30(void *src) {
   if (src)
-    NuMemCpy(g_unk009d1340, src, 0x10);
+    NuMemCpy(g_unk009d0340, src, 0x10);
 }
 
-void SetUnk009d136c(i32 v) { NuHwParameter33 = v; }
+void SetUnk009d036c(i32 v) { NuHwParameter33 = v; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/save_folder.cpp
@@ -853,23 +853,23 @@ extern "C" void NuHwCallParameter33(void) {
     ((void (*)(void))NuHwParameter33)();
   }
 }
-extern i32 g_unk0094d3a0;
-extern i32 g_unk009d1370;
+extern i32 g_unk0094c3a0;
+extern i32 g_unk009d0370;
 extern PC_WNDCLASSEXA g_pcWindowClass;
 
-u8 *Unk_00527b90(void) { return ((u8 *)&g_pcWindowClass); }
+u8 *Unk_00527b70(void) { return ((u8 *)&g_pcWindowClass); }
 
-void Unk_00527ba0(i32 value) { g_unk009d1370 = value; }
+void Unk_00527b80(i32 value) { g_unk009d0370 = value; }
 
-extern i32 g_unk009d1330;
+extern i32 g_unk009d0330;
 
-void Unk_00527bb0(i32 value) { g_unk009d1330 = value; }
+void Unk_00527b90(i32 value) { g_unk009d0330 = value; }
 
 void NuPCShowWinCursor(i32 show) {
-  g_unk009d1370 = show;
+  g_unk009d0370 = show;
   if (show == 1) {
     SetCursor((HCURSOR)g_pcWindowClass.hCursor);
-    if (g_unk0094d3a0 != 0) {
+    if (g_unk0094c3a0 != 0) {
       PCDeviceShowCursor(1);
       return;
     }
@@ -879,7 +879,7 @@ void NuPCShowWinCursor(i32 show) {
     }
   } else {
     SetCursor(NULL);
-    if (g_unk0094d3a0 != 0) {
+    if (g_unk0094c3a0 != 0) {
       PCDeviceShowCursor(0);
       return;
     }
@@ -894,7 +894,7 @@ extern f32 g_pcMouseX;
 
 extern f32 g_pcMouseY;
 
-void Unk_00527c50(f32 *a, f32 *b) {
+void Unk_00527c30(f32 *a, f32 *b) {
   if (a) {
     *a = g_pcMouseX;
   }
@@ -905,23 +905,23 @@ void Unk_00527c50(f32 *a, f32 *b) {
 
 extern i32 g_pcClientX;
 extern i32 g_pcClientY;
-extern u32 g_unk0094d3c0;
-extern u32 g_unk0094d3c4;
+extern u32 g_unk0094c3c0;
+extern u32 g_unk0094c3c4;
 extern "C" i32 PCDeviceSetCursorPosition(i32 x, i32 y);
 
 // Moves the system and device cursors to a position given as screen fractions.
-void Unk_00527c80(f32 x, f32 y) {
+void Unk_00527c60(f32 x, f32 y) {
   g_pcMouseX = x;
   g_pcMouseY = y;
-  i32 px = (u32)(g_unk0094d3c0 * x) + g_pcClientX;
-  i32 py = (u32)(g_unk0094d3c4 * y) + g_pcClientY;
+  i32 px = (u32)(g_unk0094c3c0 * x) + g_pcClientX;
+  i32 py = (u32)(g_unk0094c3c4 * y) + g_pcClientY;
   SetCursorPos(px, py);
   PCDeviceSetCursorPosition(px, py);
 }
 
-f32 Unk_00527d40(void) { return g_pcMouseX; }
+f32 Unk_00527d20(void) { return g_pcMouseX; }
 
-f32 Unk_00527d50(void) { return g_pcMouseY; }
+f32 Unk_00527d30(void) { return g_pcMouseY; }
 
 void PCCreateMouseCursorMaterial() {
   if (g_mouseCursorTid == -1) {
@@ -951,21 +951,21 @@ extern "C" void PCRenderMouseCursor(f32 size) {
   f32 width;
   size = (f32)(size * (f64)0.025f);
   width = size / PcInputAspectRatio();
-  ++g_unk029dcd40;
-  FUN_006ef3d0(2);
+  ++g_unk029dbd40;
+  FUN_006ef3a0(2);
   NuRndrRectUV2dNoScale(x, y, 0.0f, width, size, 0.0f, 0.0f, 1.0f, 1.0f, -1,
                         g_mouseCursorMtl);
-  FUN_006ef3d0(g_unk00b0bab8[--g_unk029dcd40]);
+  FUN_006ef3a0(g_unk00b0aab8[--g_unk029dbd40]);
 }
 
 // from saga-pc nu2api/pc_window.cpp
 const char *GetPCStartupMessage(void) { return NULL; }
 
-extern "C" __declspec(noinline) void FUN_00527f00(void) {
-  g_PCSettings.FUN_00524330();
+extern "C" __declspec(noinline) void FUN_00527ee0(void) {
+  g_PCSettings.FUN_00524310();
   DestroyWindow(g_hwnd);
   NudxFw_ReleaseThumbnailScreenshotData();
-  NuRndrShutdown_00528ea0();
+  NuRndrShutdown_00528e80();
   PcDestroyPlatform();
   CoUninitialize();
   SystemParametersInfoA(0x11, g_pcScreenSaverEnabled, 0, 2);
@@ -978,7 +978,7 @@ extern "C" __declspec(noinline) void FUN_00527f00(void) {
 int __stdcall WinMain(HINSTANCE hinst, HINSTANCE prev, LPSTR cmdline,
                       int ncmdshow) {
   (*(void **)&g_hinstance) = hinst;
-  g_ncmdshow_00ad31c8 = ncmdshow;
+  g_ncmdshow_00ad21c8 = ncmdshow;
   SystemParametersInfoA(0x3a, 8, &PcStickyKeys, 0);
   SystemParametersInfoA(0x34, 8, &PcToggleKeys, 0);
   SystemParametersInfoA(0x32, 0x18, &PcFilterKeys, 0);
@@ -992,18 +992,18 @@ int __stdcall WinMain(HINSTANCE hinst, HINSTANCE prev, LPSTR cmdline,
   NuPCProcessCommandLineArguments(cmdline);
   if ((u8)PcPlatformPolicy(1)) {
     SetThreadAffinityMask(GetCurrentThread(), 1);
-    Batte_main((i32)g_unk0094d3f4, (char **)g_009d11a0);
+    Batte_main((i32)g_unk0094c3f4, (char **)g_009d01a0);
   }
-  FUN_00527f00();
+  FUN_00527ee0();
   return 0;
 }
 // from saga-pc nu2api/pc_window.cpp
 extern "C" void PcQuitToWindows(void) {
-  FUN_00527f00();
+  FUN_00527ee0();
   exit(0);
 }
 
-i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
+i32 __stdcall FUN_00528040(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
   for (i32 i = 0; i < g_pcWindowCallbackCount; i++) {
     i32 handled = 0;
     i32 r = g_pcWindowCallbacks[i](hwnd, msg, wparam, lparam, &handled);
@@ -1013,7 +1013,7 @@ i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
   }
   switch (msg) {
   case 8:
-    g_unk0094d3a0 = 0;
+    g_unk0094c3a0 = 0;
     return 0;
   case 3: {
     u32 w = (u16)lparam;
@@ -1025,19 +1025,19 @@ i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
   case 5: {
     u32 w = (u16)lparam;
     u32 h = lparam >> 16;
-    g_unk0094d3c0 = w;
-    g_unk0094d3c4 = h;
+    g_unk0094c3c0 = w;
+    g_unk0094c3c4 = h;
     g_PCSettings.window_width = w;
     g_PCSettings.window_height = h;
   }
     return 0;
   case 2:
-    g_unk00ad31bc = 1;
+    g_unk00ad21bc = 1;
     PostQuitMessage(0);
     return 0;
   case 0x10:
-    g_unk00ad31bc = 1;
-    FUN_00527f00();
+    g_unk00ad21bc = 1;
+    FUN_00527ee0();
     exit(0);
   case 0x1c:
     if (wparam == 0) {
@@ -1047,11 +1047,11 @@ i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
     }
   case 6:
     if ((u16)wparam != 0) {
-      g_unk0094d3a0 = 1;
-      if (FUN_0052fee0()) {
+      g_unk0094c3a0 = 1;
+      if (FUN_0052fec0()) {
         return 0;
       }
-      if (g_unk009d1370 == 1) {
+      if (g_unk009d0370 == 1) {
         SetCursor((HCURSOR)g_pcWindowClass.hCursor);
         PCDeviceShowCursor(1);
         return 0;
@@ -1060,13 +1060,13 @@ i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
       PCDeviceShowCursor(0);
       return 0;
     }
-    g_unk0094d3a0 = 0;
+    g_unk0094c3a0 = 0;
     return 0;
   case 0x20:
-    if (FUN_0052fee0()) {
+    if (FUN_0052fec0()) {
       return 0;
     }
-    if (g_unk009d1370 == 1) {
+    if (g_unk009d0370 == 1) {
       SetCursor((HCURSOR)g_pcWindowClass.hCursor);
       PCDeviceShowCursor(1);
       return 0;
@@ -1086,13 +1086,13 @@ i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
     return DefWindowProcA((HWND)hwnd, 0x281, wparam, 0);
   case 0x219:
     if (wparam == 7 || wparam == 0x8000) {
-      ((Unk0051e910 *)&nu_keyboard_owner)->Set(2.0f, 3);
+      ((Unk0051e8d0 *)&nu_keyboard_owner)->Set(2.0f, 3);
     }
   case 0x104:
     return 1;
   case 0x200:
-    g_pcMouseX = (f32)(u16)lparam / (f32)g_unk0094d3c0;
-    g_pcMouseY = (f32)(u16)(lparam >> 16) / (f32)g_unk0094d3c4;
+    g_pcMouseX = (f32)(u16)lparam / (f32)g_unk0094c3c0;
+    g_pcMouseY = (f32)(u16)(lparam >> 16) / (f32)g_unk0094c3c4;
     return 0;
   }
 }
@@ -1104,7 +1104,7 @@ i32 NuPCCreateWindow(HINSTANCE__ *instance, i32 show, i32 icon_resource) {
          sizeof((*(PC_MSG *)&g_pcWindowMessage)));
   g_pcWindowClass.cbSize = sizeof(g_pcWindowClass);
   g_pcWindowClass.style = 3;
-  g_pcWindowClass.lpfnWndProc = FUN_00528060;
+  g_pcWindowClass.lpfnWndProc = FUN_00528040;
   g_pcWindowClass.cbClsExtra = 0;
   g_pcWindowClass.cbWndExtra = 0;
   g_pcWindowClass.hInstance = instance;
@@ -1136,7 +1136,7 @@ i32 NuPCCreateWindow(HINSTANCE__ *instance, i32 show, i32 icon_resource) {
   rect.right -= rect.left;
   rect.bottom -= rect.top;
   HWND__ *window = CreateWindowExA(
-      0, "TTalesWindow", (const char *)g_unk0094d3a4, style, rect.left,
+      0, "TTalesWindow", (const char *)g_unk0094c3a4, style, rect.left,
       rect.top, rect.right, rect.bottom, 0, 0, instance, 0);
   if (!window) {
     MessageBoxA(window, "Window Creation Failed!", "Error!", 0x30);
@@ -1152,8 +1152,8 @@ i32 NuPCCreateWindow(HINSTANCE__ *instance, i32 show, i32 icon_resource) {
   return result;
 }
 
+void Unk_00528640(void) {}
+
+void Unk_00528650(void) {}
+
 void Unk_00528660(void) {}
-
-void Unk_00528670(void) {}
-
-void Unk_00528680(void) {}

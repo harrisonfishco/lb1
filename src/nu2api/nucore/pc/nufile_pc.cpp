@@ -1,6 +1,6 @@
 // nu2api/nucore/pc/nufile_pc.cpp: the PC device, file, thread and time layers,
-// 0x006e3050..0x006e40c0, one object in the original. __FILE__ anchor at
-// 0x006e3430 (see docs/linkmap.md).
+// 0x006e3020..0x006e4090, one object in the original. __FILE__ anchor at
+// 0x006e3400 (see docs/linkmap.md).
 
 #include "../../../batman/pcsettings_unk.h"
 #include "../../nufile/nupsfile.h"
@@ -23,9 +23,9 @@ struct NUFILEDEVICE {
   i32 (*format_name_fn)(NUFILEDEVICE *device, char *dst, char *path,
                         i32 size); // 0x22c
 };
-extern NUFILEDEVICE g_unk0099f4a0;
+extern NUFILEDEVICE g_unk0099e4a0;
 
-NUFILEDEVICE *nudir_default_device = &g_unk0099f4a0;
+NUFILEDEVICE *nudir_default_device = &g_unk0099e4a0;
 HANDLE g_nuPSFileHandles[33] = {
     INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
     INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
@@ -333,7 +333,7 @@ i32 NuSysDirRead(i32 dir, NUSYSDIRENTRY_s *entry) {
 }
 
 NUFILEDEVICE *NuFileGetDeviceFromPath(char *path);
-void Unk_006e25b0(i32 error); // empty in the release build
+void Unk_006e2580(i32 error); // empty in the release build
 
 // What NuFileReadDir returns (saga saveload reads it as raw bytes).
 struct NUFILEDIRTIME_s {
@@ -416,7 +416,7 @@ i32 NuFileGetInfo(char *path, NuFileInfo *info) {
 
 i32 NuFileDelete(char *path) { return DeleteFileA(path); }
 // volatile like the count: other threads change LockCount between two reads.
-// Section ids start at 1: the code's base, 0x00b039a0, is one element before
+// Section ids start at 1: the code's base, 0x00b029a0, is one element before
 // the array and inside nusysdir_handles. NuThreadCreateCriticalSection allows a
 // 13th section, which lands on g_nuFileAppDirectory.
 
@@ -608,7 +608,7 @@ i32 NuFileReadDir(i32 file, NUFILEDIRENTRY_s *out) {
     strcpy(out->name, entry.name);
     len = strlen(out->name);
   } else if (result < 0) {
-    Unk_006e25b0(result);
+    Unk_006e2580(result);
   }
   return len;
 }
@@ -643,11 +643,11 @@ extern "C" i32 NuPSFileOpen(char *path, i32 mode) {
   return fh;
 }
 
-f32 Unk_006e4040(f32 x) { return (f32)tan((f64)x); }
+f32 Unk_006e4010(f32 x) { return (f32)tan((f64)x); }
 
-f32 Unk_006e4060(f32 x) { return (f32)cos((f64)x); }
+f32 Unk_006e4030(f32 x) { return (f32)cos((f64)x); }
 
-f32 Unk_006e4080(f32 x) { return (f32)sin((f64)x); }
+f32 Unk_006e4050(f32 x) { return (f32)sin((f64)x); }
 
 // TCS layout, from saga-pc gamelib/util/gamelib_util_types.h
 struct NetStatCounters { // size 0x10
@@ -659,11 +659,11 @@ struct NetStatCounters { // size 0x10
   NetStatCounters &operator-=(const NetStatCounters &other);
 };
 
-struct Unk_006e40a0_s {
-  Unk_006e40a0_s *Get();
+struct Unk_006e4070_s {
+  Unk_006e4070_s *Get();
 };
 
-Unk_006e40a0_s *Unk_006e40a0_s::Get() { return this; }
+Unk_006e4070_s *Unk_006e4070_s::Get() { return this; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gamelib/net/NetStats.cpp
@@ -674,4 +674,4 @@ void NetStatCounters::Clear() {
   values[3] = 0;
 }
 
-void Unk_006e40c0(void *unused) {}
+void Unk_006e4090(void *unused) {}

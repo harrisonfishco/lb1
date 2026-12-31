@@ -297,7 +297,7 @@ static void get_tok_rdpi(RDPICTXT *ctx) {
     variable[length] = '\0';
     get_variable = ctx->get_var_fn;
     if (get_variable == 0) {
-      Unk006d24b0(variable);
+      Unk006d2480(variable);
     }
     ctx->cur_val = 0;
     ctx->cur_tok = 8;
@@ -328,13 +328,13 @@ static int prim(RDPICTXT *ctx) {
     get_tok_rdpi(ctx);
     expr = i_expr(ctx);
     if (ctx->cur_tok != 6)
-      Unk006d24b0();
+      Unk006d2480();
     get_tok_rdpi(ctx);
     return expr;
   case 7:
     return 1;
   default:
-    Unk006d24b0();
+    Unk006d2480();
     return 0;
   }
 }

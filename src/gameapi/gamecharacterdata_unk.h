@@ -229,7 +229,7 @@ struct GAMECHARACTERDATA_s {
   i8 security_guard;      // 0x234
   i8 security_access;     // 0x235
   i8 detonator_type;      // 0x236
-  u8 transformatron_type; // 0x237, 1-based index into 0x00ac73b8
+  u8 transformatron_type; // 0x237, 1-based index into 0x00ac63b8
   i16 dance_action;       // 0x238
   u8 pad23a[0x23c - 0x23a];
   u8 layer_count; // 0x23c

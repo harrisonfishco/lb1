@@ -405,7 +405,7 @@ struct GameObject_s {
   u8 big_jump_animation;  // 0x9da
   char character_context; // 0x9db
   u8 b9dc;                // 0x9dc
-  u8 b9dd;           // 0x9dd, GameObjectOrigin: 5 with context 0x960494 = use
+  u8 b9dd;           // 0x9dd, GameObjectOrigin: 5 with context 0x95f494 = use
                      // launch_origin
   char special_move; // 0x9de, -1 = none
   u8 action_movement_state; // 0x9df
@@ -529,7 +529,7 @@ struct GameObject_s {
   i32 link_locator; // 0x1168, on what the object is coupled to, -1 = none
   i32 own_link_locator; // 0x116c
   u8 pad1170[0x117c - 0x1170];
-  struct Unk5d7ee0Node *streaks[4][2];     // 0x117c, a sabre's start and end
+  struct Unk5d7ec0Node *streaks[4][2];     // 0x117c, a sabre's start and end
   GameObject_s *block_attacker;            // 0x119c
   GameObject_s *incoming_melee;            // 0x11a0
   GameObject_s *incoming_special;          // 0x11a4
@@ -666,7 +666,7 @@ struct GameObject_s {
   f32 f1338;                            // 0x1338
   f32 seek_scale133c;                   // 0x133c
   f32 turn_seek;                        // 0x1340
-  struct Unk5d7ee0Node *streaks1344[2]; // 0x1344
+  struct Unk5d7ec0Node *streaks1344[2]; // 0x1344
   char *p134c;                          // 0x134c
   void *p1350;                          // 0x1350
   u8 pad1354[0x135c - 0x1354];
@@ -893,7 +893,7 @@ struct GameObject_s {
   u8 b1590;              // 0x1590
   u8 b1591;              // 0x1591
   u8 route_start_index;  // 0x1592
-  u8 b1593;              // 0x1593, counts up to g_unk0093ae6c
+  u8 b1593;              // 0x1593, counts up to g_unk00939e6c
   i32 shadow_joint_mask; // 0x1594
   u32 u1598;             // 0x1598
   union {
@@ -1089,7 +1089,7 @@ struct PART_s {
   union {
     i32 force_flags; // 0x228
     struct GIZMOBLOWUP_s
-        *thrown_blowup; // 0x228, what a super carry throws (FUN_00643ec0)
+        *thrown_blowup; // 0x228, what a super carry throws (FUN_00643e90)
   };
   union {
     f32 reflection_height; // 0x22c

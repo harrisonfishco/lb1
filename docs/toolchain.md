@@ -27,20 +27,13 @@ two contributors hold the same bytes. Compilers are not redistributable, so the
 repos hold hashes, never the files.
 
 **One file is built with VC8 RTM** (14.00.50727.42, `RTM_SRCS` in
-`tools/match.py`): `batman/pc/unk_00531ff0.cpp`, where SP1 turns a
+`tools/match.py`): `batman/pc/unk_00531fd0.cpp`, where SP1 turns a
 `mov eax, 1` into `lea eax, [ebx+1]`. The exe's Rich header records build
 50727 for both, so only matching tells them apart. Headers and libs are SP1's.
 `tools/decomp.py c2trace` still traces SP1's `c2.dll`.
 
 **DirectX SDK, August 2007**: the exe imports `d3dx9_35.dll`, first shipped in
 that release. The build and clangd put its headers ahead of the Windows SDK's.
-
-**Steam's C runtime** (optional): `make steam-crt` (261 MB from Microsoft, needs
-`7z`). Steam's exe was linked with a later `libcmt.lib` than SP1's, which GOG's
-exe has: 25 CRT functions differ, and all 25 are exact in the library of
-Microsoft's update KB971090 (#566). It lands in `toolchain/msvc8-runtime/lib/`.
-Only a real link of Steam's exe needs it, so nothing uses it yet and CI does
-not fetch it.
 
 ## linking the exe
 
@@ -119,18 +112,12 @@ GNU objdump cannot. reccmp is not used.
 ## trying the game
 
 `make play` runs the exe made from `src/` under wine and `tools/play.sh run` the
-original (`docs/setup.md`). Under Steam the original runs with Proton, with the prefix at `steamapps/compatdata/21000`:
-
-- `PROTON_LOG=1 %command%` writes `~/steam-<appid>.log`.
-- `WINEDLLOVERRIDES="dinput8=n,b" %command%` makes Proton load a
-  `dinput8.dll` next to the exe before the builtin.
+original (`docs/setup.md`).
 
 `tools/hybrid.py` links `src/` into `play/game/LB1.exe`, a copy of your exe with
 the bodies of matched functions erased, stubs jumped to and everything else left
 as the original: a way to tell a wrong function from a wrong link.
-`GAME_EXE=LB1.exe tools/play.sh run` starts it. It takes the build you have;
-`LB1_VERSION=steam` or `gog` names one. GOG's is in `play/gog/`; its logs,
-recordings and `--skip` keep Steam's addresses.
+`GAME_EXE=LB1.exe tools/play.sh run` starts it.
 Each session writes `play/logs/<time>.log` (the first call of every stub and
 original function, the levels, a crash with its callers) and `<time>.rec`, the
 pad and mapped keys frame by frame (`--crash`, `--no-stubs`, `--skip 0x...`; see

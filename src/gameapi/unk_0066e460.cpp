@@ -1,0 +1,532 @@
+// gameapi/unk_0066e460.cpp: TU of unknown name, found by its header-static
+// copies (the functions after them are not matched yet).
+
+#include "../batman/worldinfo_type_unk.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig_unk.h"
+#include "emptystring_unk.h"
+#include "gizmo_unk.h"
+#include "gizmoblowup_unk.h"
+#include "plug_unk.h"
+// The rest of this TU is the Mac's Plugs file (saga
+// legoapi/gizmos/door/plugs.cpp, Plugs_Load .. Plugs_RegisterGizmo
+// 0x66eff0); Batman's plugs have seven outputs and a bigger progress block.
+
+#include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_unk.h"
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
+#include "gameobject_unk.h"
+#include <stddef.h>
+#include <string.h>
+
+i32 plug_gizmotype_id = -1;
+static char *Plug_OutputNames[7] = {"Plugged", "ID1", "ID2",       "ID3",
+                                    "ID4",     "ID5", "NotPlugged"};
+static char *Plug_Name = "Plug";
+void (*lbl_00ad1698)(PLUG_s *, i32, i32) = 0;
+
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+typedef struct PLUGPROGRESS_s {
+  u32 visible_mask; // 0x00
+  u32 active_mask;  // 0x04
+  u16 b08[0x20];    // 0x08
+  i32 b48[0x20];    // 0x48
+} PLUGPROGRESS;
+
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+
+extern "C" i32 EdFileReadInt(void);
+extern "C" char EdFileReadChar(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
+extern "C" u16 EdFileReadUnsignedShort(void);
+extern "C" u8 EdFileReadUnsignedChar(void);
+
+i32 Plugs_Load(void *world_ptr, void *unused) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  if (world == NULL || world->plug_sys == NULL || world->plug_sys->count != 0)
+    return 0;
+  i32 version = EdFileReadInt();
+  i32 count = EdFileReadInt();
+  world->plug_sys->count = count;
+  PLUG *plug = world->plug_sys->plugs;
+  i32 i = 0;
+  if (i >= world->plug_sys->count)
+    return 1;
+  do {
+    plug->b3 = 0;
+    plug->rotation_z = 0;
+    plug->s24 = 0;
+    u8 c;
+    switch (version) {
+    case 1:
+      EdFileRead(plug->name, 0x10);
+      EdFileReadNuVec(&plug->position);
+      plug->rotation_x = EdFileReadUnsignedShort();
+      plug->rotation_y = EdFileReadUnsignedShort();
+      c = EdFileReadUnsignedChar();
+      if ((i8)c <= 0)
+        plug->mask = 0;
+      else
+        plug->mask = 1 << (c - 1);
+      plug->radius = 0.5f;
+      break;
+    case 2:
+      EdFileRead(plug->name, 0x10);
+      EdFileReadNuVec(&plug->position);
+      plug->rotation_x = EdFileReadUnsignedShort();
+      plug->rotation_y = EdFileReadUnsignedShort();
+      c = EdFileReadUnsignedChar();
+      if ((i8)c <= 0)
+        plug->mask = 0;
+      else
+        plug->mask = 1 << (c - 1);
+      plug->rotation_z = EdFileReadUnsignedShort();
+      plug->radius = 0.5f;
+      break;
+    case 3:
+      EdFileRead(plug->name, 0x10);
+      EdFileReadNuVec(&plug->position);
+      plug->rotation_x = EdFileReadUnsignedShort();
+      plug->rotation_y = EdFileReadUnsignedShort();
+      plug->mask = EdFileReadUnsignedShort();
+      plug->rotation_z = EdFileReadUnsignedShort();
+      plug->radius = 0.5f;
+      break;
+    case 4:
+      EdFileRead(plug->name, 0x10);
+      EdFileReadNuVec(&plug->position);
+      plug->rotation_x = EdFileReadUnsignedShort();
+      plug->rotation_y = EdFileReadUnsignedShort();
+      plug->mask = EdFileReadUnsignedShort();
+      plug->rotation_z = EdFileReadUnsignedShort();
+      plug->b3 = EdFileReadChar();
+      plug->radius = 0.5f;
+      break;
+    case 5:
+      EdFileRead(plug->name, 0x10);
+      EdFileReadNuVec(&plug->position);
+      plug->rotation_x = EdFileReadUnsignedShort();
+      plug->rotation_y = EdFileReadUnsignedShort();
+      plug->mask = EdFileReadUnsignedShort();
+      plug->s24 = EdFileReadUnsignedShort();
+      plug->rotation_z = EdFileReadUnsignedShort();
+      plug->b3 = EdFileReadChar();
+      plug->radius = 0.5f;
+      break;
+    case 6:
+      EdFileRead(plug->name, 0x10);
+      EdFileReadNuVec(&plug->position);
+      plug->rotation_x = EdFileReadUnsignedShort();
+      plug->rotation_y = EdFileReadUnsignedShort();
+      plug->mask = EdFileReadUnsignedShort();
+      plug->s24 = EdFileReadUnsignedShort();
+      plug->rotation_z = EdFileReadUnsignedShort();
+      plug->b3 = EdFileReadChar();
+      plug->radius = EdFileReadFloat();
+      break;
+    }
+    i++;
+    plug++;
+  } while (i < world->plug_sys->count);
+  return 1;
+}
+
+static void *Plugs_ReserveBufferSpace(void *world_ptr) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  world->plug_sys = NULL;
+  if (world->current_level->max_plugs > 0) {
+    PLUGSYS sys;
+    memset(&sys, 0, sizeof(sys));
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3u;
+    sys.plugs = (PLUG *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr += world->current_level->max_plugs * sizeof(PLUG);
+    world->buffer_ptr.addr = (world->buffer_ptr.addr + 3) & ~3u;
+    world->plug_sys = (PLUGSYS *)world->buffer_ptr.void_ptr;
+    world->buffer_ptr.addr += sizeof(PLUGSYS);
+    *world->plug_sys = sys;
+  }
+  return world->plug_sys;
+}
+
+void Plug_Activate(GIZMO *gizmo, i32 active) {
+  if (gizmo == NULL)
+    return;
+  PLUG *plug = (PLUG *)gizmo->object;
+  if (!plug->active && active != 0)
+    plug->plugged_mask = 0;
+  plug->active = active != 0;
+}
+
+void Plug_SetVisibility(GIZMO *gizmo, i32 visible) {
+  if (gizmo == NULL)
+    return;
+  PLUG *plug = (PLUG *)gizmo->object;
+  plug->visible = visible != 0;
+}
+
+i32 Plug_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
+  if (gizmo != NULL) {
+    PLUG *plug = (PLUG *)gizmo->object;
+    if (plug != NULL) {
+      if (query & 1) {
+        if (plug->active)
+          return value;
+        return value == 0;
+      }
+      plug->active = value == 0;
+    }
+  }
+  return 1;
+}
+
+static void Unk_0066e860(PLUG_s *e) {
+  e->pulse = 0.0f;
+  e->plugged_mask = 0;
+  e->flags = (e->flags & ~4) | 3;
+  e->blowup_index = -1;
+}
+
+PLUG_s *Plug_FindNearest(PLUGSYS_s *list, nuvec_s *pos, f32 *out_dist,
+                         i32 filter, u32 mask, PLUG_s *only) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    Unk_0066e860(0);
+  }
+  f32 best = 1e9f;
+  PLUG_s *result = 0;
+  if (list != 0) {
+    PLUG_s *p = list->plugs;
+    i32 i = 0;
+    if (list->count > 0) {
+      do {
+        if (only != 0) {
+          p = only;
+          i = list->count;
+        }
+        if (filter) {
+          if (p->plugged_mask != 0)
+            goto next;
+          if (!(p->flags & 1))
+            goto next;
+          if (!(p->flags & 2))
+            goto next;
+          if (p->mask != -1 && (u16)(p->mask & mask) == 0)
+            goto next;
+        }
+        {
+          f32 d = NuVecDistSqr(pos, &p->position, 0);
+          if (d < best) {
+            best = d;
+            result = p;
+          }
+        }
+      next:
+        i++;
+        p++;
+      } while (i < list->count);
+    }
+  }
+  if (out_dist)
+    *out_dist = best;
+  return result;
+}
+
+// from saga-pc legoapi/plugs.cpp
+void Plug_MakeDrawMtx(PLUG_s *plug, NUMTX *matrix) {
+  NuMtxSetRotationY(matrix, plug->rotation_y);
+  NuMtxRotateZ(matrix, plug->rotation_z);
+  NuMtxRotateX(matrix, plug->rotation_x);
+  NuMtxTranslate(matrix, &plug->position);
+}
+
+struct Unk5f17e0View;
+u16 GetUnk5f17e0(Unk5f17e0View *p);
+f32 SeekLinearF(f32 current, f32 target, f32 step);
+void *AddPulseGameMsg(void *position, f32 intensity);
+i32 NuCameraClipTestExtents(nuvec_s *min, nuvec_s *max, numtx_s *mtx, f32 r,
+                            i32 z);
+
+extern i32 LEGOCONTEXT_SUPERCARRY;
+extern GameObject_s *Player[8];
+extern f32 FRAMETIME;
+
+void Plugs_Update(WORLDINFO_s *world, void *unused0, f32 unused1) {
+  PLUG_s *plug;
+  PLUGSYS_s *sys;
+  GameObject_s **pp;
+  GameObject_s *p;
+  i32 i;
+  f32 target;
+  f32 r;
+  f32 lo[3];
+  f32 hi[3];
+  f32 mtx[16];
+
+  if (world != 0 && (sys = world->plug_sys) != 0) {
+    i = 0;
+    plug = sys->plugs;
+    if (0 < sys->count) {
+      do {
+        r = 0.2f;
+        lo[0] = plug->position.x - r;
+        lo[1] = plug->position.y - r;
+        lo[2] = plug->position.z - r;
+        hi[0] = plug->position.x + r;
+        hi[1] = plug->position.y + r;
+        hi[2] = r + plug->position.z;
+        NuMtxSetTranslation((NUMTX *)mtx, &plug->position);
+        plug->plugged = NuCameraClipTestExtents((nuvec_s *)lo, (nuvec_s *)hi,
+                                                (numtx_s *)mtx, 0.0f, 0);
+        target = 0.0f;
+        if (plug->active && plug->plugged_mask == 0 &&
+            LEGOCONTEXT_SUPERCARRY != -1) {
+          pp = Player;
+          do {
+            if ((i32)pp >= (i32)&Player[8]) {
+              break;
+            }
+            p = *pp;
+            if (p != 0 && (p->flags1fc & 0x80) != 0) {
+              if (p->character_context == LEGOCONTEXT_SUPERCARRY &&
+                  (plug->mask & ((GIZMOBLOWUP_s *)p->techno)->saa) != 0 &&
+                  (p->context_phase == 2 || p->context_phase == 3 ||
+                   p->context_phase == 6 || p->context_phase == 7)) {
+                if (p->glow_object == plug && p->glow_kind == 0xf) {
+                  target = 0.0f;
+                } else {
+                  target = 1.0f;
+                }
+              } else if ((plug->mask & GetUnk5f17e0((Unk5f17e0View *)p)) != 0) {
+                if ((*pp)->glow_object != plug ||
+                    ((*pp)->glow_kind != 0xe && (*pp)->glow_kind != 0xa)) {
+                  target = 1.0f;
+                } else {
+                  target = 0.0f;
+                }
+              }
+            }
+            pp++;
+          } while (target == 0.0f);
+        }
+        if (plug->pulse != target) {
+          plug->pulse = SeekLinearF(plug->pulse, target, FRAMETIME * 3.0);
+        }
+        if (plug->pulse > 0.0f) {
+          AddPulseGameMsg(&plug->position, plug->pulse);
+        }
+        i++;
+        plug++;
+      } while (i < world->plug_sys->count);
+    }
+  }
+}
+
+i32 Plug_Plug(PLUG_s *p, i32 a, i32 b) {
+  if (p != 0) {
+    p->plugged_mask |= p->mask & b;
+    if (lbl_00ad1698 != 0) {
+      lbl_00ad1698(p, a, b);
+    }
+    return 1;
+  }
+  return 0;
+}
+
+void Plugs_Draw(void *world, void *unused, f32 dt) {}
+
+i32 Plugs_GetMaxGizmos(void *world_ptr) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  return world != NULL ? world->current_level->max_plugs : 0;
+}
+
+void Plugs_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
+                     void *unused) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  if (world == NULL || world->plug_sys == NULL)
+    return;
+  for (i32 i = 0; i < world->plug_sys->count; i++) {
+    if (NuStrLen(world->plug_sys->plugs[i].name) != 0)
+      AddGizmo(gizmo_sys, type_id, NULL, &world->plug_sys->plugs[i]);
+  }
+}
+
+char *Plug_GetGizmoName(GIZMO *gizmo) {
+  return gizmo != NULL ? ((PLUG *)gizmo->object)->name : NULL;
+}
+
+i32 Plug_GetNumOutputs(GIZMO *gizmo) { return 7; }
+
+char *Plug_GetOutputName(GIZMO *gizmo, i32 output_index) {
+  if ((u32)output_index <= 6)
+    return Plug_OutputNames[output_index];
+  return NULL;
+}
+
+i32 Plug_GetOutput(GIZMO *gizmo, i32 output_index, i32 b) {
+  PLUG *plug = (PLUG *)gizmo->object;
+  switch (output_index) {
+  case 0:
+    if (plug->plugged_mask != 0)
+      return 1;
+    break;
+  case 1:
+    if (plug->plugged_mask & 1)
+      return 1;
+    break;
+  case 2:
+    if (plug->plugged_mask & 2)
+      return 1;
+    break;
+  case 3:
+    if (plug->plugged_mask & 4)
+      return 1;
+    break;
+  case 4:
+    if (plug->plugged_mask & 8)
+      return 1;
+    break;
+  case 5:
+    if (plug->plugged_mask & 0x10)
+      return 1;
+    break;
+  case 6:
+    if (plug->plugged_mask == 0)
+      return 1;
+    break;
+  }
+  return 0;
+}
+
+void *Plugs_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
+  return GizmoBufferAlloc(buf, buf_end, sizeof(PLUGPROGRESS));
+}
+
+void Plugs_ClearProgress(void *world, void *progress_ptr) {
+  PLUGPROGRESS *progress = (PLUGPROGRESS *)progress_ptr;
+  if (progress == NULL)
+    return;
+  memset(&progress->visible_mask, -1, sizeof(progress->visible_mask));
+  memset(&progress->active_mask, -1, sizeof(progress->active_mask));
+  memset(progress->b48, -1, sizeof(progress->b48));
+  memset(progress->b08, 0, sizeof(progress->b08));
+}
+
+void Plugs_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  PLUGPROGRESS *progress = (PLUGPROGRESS *)progress_ptr;
+  if (progress == NULL)
+    return;
+  memset(&progress->visible_mask, -1, sizeof(progress->visible_mask));
+  memset(&progress->active_mask, -1, sizeof(progress->active_mask));
+  memset(progress->b48, -1, sizeof(progress->b48));
+  memset(progress->b08, 0, sizeof(progress->b08));
+  if (world == NULL || world->plug_sys == NULL)
+    return;
+  PLUG *plug = world->plug_sys->plugs;
+  if (plug == NULL)
+    return;
+  for (i32 i = 0; i < world->plug_sys->count; i++, plug++) {
+    if (i >= 32)
+      break;
+    i32 word = i / 32;
+    u32 bit = 1 << (i & 31);
+    if (plug->blowup_index != -1)
+      progress->b48[i] = plug->blowup_index;
+    if (!plug->visible)
+      (&progress->visible_mask)[word] &= ~bit;
+    if (!plug->active)
+      (&progress->active_mask)[word] &= ~bit;
+    progress->b08[i] = plug->plugged_mask;
+  }
+}
+
+nuvec_s *Plug_GetPos(GIZMO *gizmo) {
+  if (gizmo == NULL)
+    return NULL;
+  return &((PLUG *)gizmo->object)->position;
+}
+
+i32 Plugs_Load(void *world, void *unused);
+void Plugs_Update(WORLDINFO_s *world, void *unused0, f32 unused1);
+i32 Plug_GetOutput(GIZMO *gizmo, i32 output_index, i32 b);
+void Plugs_StoreProgress(void *world, void *unused, void *progress);
+void Plugs_Reset(void *world, void *unused, void *progress);
+
+void Plugs_Reset(void *world_ptr, void *unused, void *progress_ptr) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  PLUGPROGRESS *progress = (PLUGPROGRESS *)progress_ptr;
+  if (world == NULL || world->plug_sys == NULL)
+    return;
+  PLUG *plug = world->plug_sys->plugs;
+  if (plug == NULL)
+    return;
+  for (i32 i = 0; i < world->plug_sys->count; i++, plug++) {
+    plug->plugged = 0;
+    plug->pulse = 0.0f;
+    plug->plugged_mask = 0;
+    plug->active = 1;
+    plug->visible = 1;
+    plug->blowup_index = -1;
+    if (progress != NULL && i < 32) {
+      i32 word = i / 32;
+      u32 bit = 1 << (i & 31);
+      plug->visible = ((&progress->visible_mask)[word] & bit) != 0;
+      plug->active = ((&progress->active_mask)[word] & bit) != 0;
+      plug->plugged_mask = progress->b08[i];
+      plug->blowup_index = progress->b48[i];
+      if (plug->blowup_index != -1) {
+        plug->b3 = 1;
+        Plug_MakeDrawMtx(plug,
+                         &world->gizmo_blowups[plug->blowup_index].matrix);
+      }
+    }
+  }
+}
+
+ADDGIZMOTYPE *Plugs_RegisterGizmo(i32 type_id) {
+  static ADDGIZMOTYPE addtype;
+
+  addtype = Default_ADDGIZMOTYPE;
+  addtype.name = Plug_Name;
+  addtype.prefix = "";
+  addtype.progress_size = sizeof(PLUGPROGRESS);
+  addtype.fns.get_max_gizmos_fn = Plugs_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = Plugs_AddGizmos;
+  addtype.fns.early_update_fn = NULL;
+  addtype.fns.late_update_fn = ((void (*)(void *, void *, f32))Plugs_Update);
+  addtype.fns.draw_fn = Plugs_Draw;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = Plug_GetGizmoName;
+  addtype.fns.get_output_fn = Plug_GetOutput;
+  addtype.fns.get_output_name_fn = Plug_GetOutputName;
+  addtype.fns.get_num_outputs_fn = Plug_GetNumOutputs;
+  addtype.fns.activate_fn = Plug_Activate;
+  addtype.fns.activate_rev_fn = Plug_ActivateRev;
+  addtype.fns.set_visibility_fn = Plug_SetVisibility;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = Plug_GetPos;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = Plugs_AllocateProgressData;
+  addtype.fns.clear_progress_fn = Plugs_ClearProgress;
+  addtype.fns.store_progress_fn = Plugs_StoreProgress;
+  addtype.fns.reset_fn = Plugs_Reset;
+  addtype.fns.reserve_buffer_space_fn = Plugs_ReserveBufferSpace;
+  addtype.fns.load_fn = Plugs_Load;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = NULL;
+  addtype.fns.add_level_sfx_fn = NULL;
+  plug_gizmotype_id = type_id;
+  return &addtype;
+}
+
+void Unk_0066f120(void) {}

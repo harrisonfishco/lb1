@@ -1,5 +1,5 @@
 #pragma once
-// Head look-at (gameapi/unk_005e4dd0.cpp).
+// Head look-at (gameapi/unk_005e4da0.cpp).
 
 #include "../nu2api/nucore/common.h"
 

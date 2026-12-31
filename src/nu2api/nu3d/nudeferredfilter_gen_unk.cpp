@@ -1,4 +1,4 @@
-// nu2api/nu3d: NuDeferredFilterGen (RTTI vtable 0x897e34; saga
+// nu2api/nu3d: NuDeferredFilterGen (RTTI vtable 0x89789c; saga
 // NuDeferredFilterGen.h, nupostfilter_generic.cpp). PC layout; file name by
 // analogy with the nuprocesscolourfilter_gen.cpp anchor; unproven.
 
@@ -13,14 +13,14 @@
 
 // Forgets the bound shader programs.
 static inline void DeferredResetShaderCache() {
-  g_nutex_029dcbec = 0;
-  g_nutex_029dcbf0 = 0;
+  g_nutex_029dbbec = 0;
+  g_nutex_029dbbf0 = 0;
 }
 
-extern nushaderprogram_s *g_unk029f3e2c; // copy program
-extern nushaderprogram_s *g_unk029f3e48; // blur program
+extern nushaderprogram_s *g_unk029f2e2c; // copy program
+extern nushaderprogram_s *g_unk029f2e48; // blur program
 
-extern nueffecttex_s *g_unk029dcc08; // default effect texture
+extern nueffecttex_s *g_unk029dbc08; // default effect texture
 
 inline NuDeferredFilterGen::NuDeferredFilterGen() {
   enabled = false;
@@ -42,7 +42,7 @@ void NuDeferredFilterGen::initTextureResources(i32 width, i32 height) {
   }
   i32 half = width / 2;
   i32 same = half == width;
-  tex0c = !(b1c = same) ? g_unk029dcc08
+  tex0c = !(b1c = same) ? g_unk029dbc08
                         : NuEffectTexCreate2D(half, height, 1, 0x21, 2);
   if (nuapi.unkcc != 0) {
     nueffecttex_s *tex = tex0c;
@@ -54,7 +54,7 @@ void NuDeferredFilterGen::initTextureResources(i32 width, i32 height) {
     i10 = 0;
   i14 = tex0c;
   if (!b1c)
-    tex18 = g_unk029dcc08;
+    tex18 = g_unk029dbc08;
   else
     tex18 = NuEffectTexCreate2D(0x200, 0x200, 4, 0x21, 2);
   program = NuEffectTexGetLevels(tex18) > 4 ? 4 : NuEffectTexGetLevels(tex18);
@@ -91,10 +91,10 @@ extern u8 PCDeviceStateCacheEnabled;
 extern CD3DCoreGrab g_d3dCoreGrab;
 extern const f64 g_unk00851018;
 extern const f64 g_unk00851088;
-extern Unk006fe540Shaders *g_unk029f3e88;
-extern PCEffectTexView *g_unk029dcc0c;
+extern Unk006fe510Shaders *g_unk029f2e88;
+extern PCEffectTexView *g_unk029dbc0c;
 
-struct DeferredLight7082f0 {
+struct DeferredLight7082c0 {
   i32 type; // 0x00
   char pad04[0x44 - 4];
   f32 f44, f48, f4c, f50;
@@ -104,16 +104,16 @@ struct DeferredLight7082f0 {
 };
 struct numtx_s;
 void NuMovieGrabClear(u32 flags, u32 color, f32 z);
-void FUN_00692d70(i32 a, i32 b, i32 c, i32 d);
-void FUN_00706c90(char *p, Unk006fe540Shaders *shaders);
+void FUN_00692d40(i32 a, i32 b, i32 c, i32 d);
+void FUN_00706c60(char *p, Unk006fe510Shaders *shaders);
 extern numtx_s numtx_identity;
-extern Unk006fe540Shaders *g_unk029f3e50;
-extern Unk006fe540Shaders *g_unk029f3e70;
-extern Unk006fe540Shaders *g_unk029f3e74;
-extern Unk006fe540Shaders *g_unk029f3e78;
-extern Unk006fe540Shaders *g_unk029f3e7c;
-extern Unk006fe540Shaders *g_unk029f3e80;
-extern Unk006fe540Shaders *g_unk029f3e84;
+extern Unk006fe510Shaders *g_unk029f2e50;
+extern Unk006fe510Shaders *g_unk029f2e70;
+extern Unk006fe510Shaders *g_unk029f2e74;
+extern Unk006fe510Shaders *g_unk029f2e78;
+extern Unk006fe510Shaders *g_unk029f2e7c;
+extern Unk006fe510Shaders *g_unk029f2e80;
+extern Unk006fe510Shaders *g_unk029f2e84;
 
 #define DeferredSetOpaqueState()                                               \
   do {                                                                         \
@@ -124,7 +124,7 @@ extern Unk006fe540Shaders *g_unk029f3e84;
     PCDeviceSetRenderState(0x34, 0);                                           \
   } while (0)
 
-void NuDeferredFilterGen::FUN_007082f0(DeferredLight7082f0 *light, bool first,
+void NuDeferredFilterGen::FUN_007082c0(DeferredLight7082c0 *light, bool first,
                                        nueffecttex_s *normal,
                                        nueffecttex_s *depth) {
   if (!first) {
@@ -136,20 +136,20 @@ void NuDeferredFilterGen::FUN_007082f0(DeferredLight7082f0 *light, bool first,
   }
   bool use_stencil = b1c && light->type != 0;
   nueffecttex_s *previous = first ? 0 : (i14 == tex0c ? i10 : tex0c);
-  FUN_006f4a80((Unk006f4a80Tex *)i14,
-               (Unk006f4a80Tex *)(use_stencil ? depth : 0), 0);
+  FUN_006f4a50((Unk006f4a50Tex *)i14,
+               (Unk006f4a50Tex *)(use_stencil ? depth : 0), 0);
   if (first) {
     NuMovieGrabClear(0x100, 0xff0000, 1.0f);
   } else if (light->type != 0) {
     DeferredSetOpaqueState();
     DeferredResetShaderCache();
-    Nu3dSetShaders((Unk006fe540Shaders *)g_unk029f3e2c);
+    Nu3dSetShaders((Unk006fe510Shaders *)g_unk029f2e2c);
     PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)previous, 1, 1, 0);
     Nu3dIncludesBindEffectTexture((UnkGraphicsRenderTexture *)previous, 0);
-    FUN_006e84a0();
+    FUN_006e8470();
   }
   if (use_stencil) {
-    FUN_006ea560(1);
+    FUN_006ea530(1);
     PCDeviceSetRenderState(0x16, 1);
     PCDeviceSetRenderState(0xf, 0);
     PCDeviceSetRenderState(0x1b, 0);
@@ -167,31 +167,31 @@ void NuDeferredFilterGen::FUN_007082f0(DeferredLight7082f0 *light, bool first,
     PCDeviceSetRenderState(0x39, 0xff);
     PCDeviceSetRenderState(0x3a, 0xff);
     PCDeviceSetRenderState(0x3b, 0xff);
-    Nu3dSetShaders(g_unk029f3e50);
-    FUN_00692d70(0x11, 0, 1, (i32)&numtx_identity);
-    FUN_006e84e0((i32)light->f58, light->f48, light->f50, light->f4c,
+    Nu3dSetShaders(g_unk029f2e50);
+    FUN_00692d40(0x11, 0, 1, (i32)&numtx_identity);
+    FUN_006e84b0((i32)light->f58, light->f48, light->f50, light->f4c,
                  light->f44, false);
-    FUN_006ea560(0);
+    FUN_006ea530(0);
   }
   DeferredResetShaderCache();
-  Unk006fe540Shaders *shaders;
+  Unk006fe510Shaders *shaders;
   if (light->type == 0) {
     if (first) {
-      shaders = g_unk029f3e70;
+      shaders = g_unk029f2e70;
     } else {
-      shaders = g_unk029f3e7c;
+      shaders = g_unk029f2e7c;
     }
   } else if (light->b98) {
     if (first) {
-      shaders = g_unk029f3e78;
+      shaders = g_unk029f2e78;
     } else {
-      shaders = g_unk029f3e84;
+      shaders = g_unk029f2e84;
     }
   } else {
     if (first) {
-      shaders = g_unk029f3e74;
+      shaders = g_unk029f2e74;
     } else {
-      shaders = g_unk029f3e80;
+      shaders = g_unk029f2e80;
     }
   }
   Nu3dSetShaders(shaders);
@@ -213,7 +213,7 @@ void NuDeferredFilterGen::FUN_007082f0(DeferredLight7082f0 *light, bool first,
     PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)previous, 1, 1, 0);
   }
   Nu3dIncludesBindEffectTexture((UnkGraphicsRenderTexture *)depth, 0);
-  Nu3dIncludesBindEffectTexture((UnkGraphicsRenderTexture *)g_unk029dcc0c, 1);
+  Nu3dIncludesBindEffectTexture((UnkGraphicsRenderTexture *)g_unk029dbc0c, 1);
   Nu3dIncludesBindEffectTexture((UnkGraphicsRenderTexture *)normal, 2);
   Nu3dIncludesBindEffectTexture((UnkGraphicsRenderTexture *)previous, 3);
   if (g_d3dCoreGrab.f750 != 0) {
@@ -228,8 +228,8 @@ void NuDeferredFilterGen::FUN_007082f0(DeferredLight7082f0 *light, bool first,
   PCGraphicsBindEffectTexture(0, 8);
   if (light->type == 0) {
     DeferredSetOpaqueState();
-    FUN_00706c90((char *)light, shaders);
-    FUN_006e84a0();
+    FUN_00706c60((char *)light, shaders);
+    FUN_006e8470();
   } else {
     if (use_stencil) {
       PCDeviceSetRenderState(0x16, 2);
@@ -246,15 +246,15 @@ void NuDeferredFilterGen::FUN_007082f0(DeferredLight7082f0 *light, bool first,
       DeferredSetOpaqueState();
     }
     PCDeviceSetRenderState(0x16, 2);
-    FUN_00706c90((char *)light, shaders);
-    FUN_00692d70(0x11, 0, 1, (i32)&numtx_identity);
-    FUN_006e84e0((i32)light->f58, light->f48, light->f50, light->f4c,
+    FUN_00706c60((char *)light, shaders);
+    FUN_00692d40(0x11, 0, 1, (i32)&numtx_identity);
+    FUN_006e84b0((i32)light->f58, light->f48, light->f50, light->f4c,
                  light->f44, use_stencil);
     PCDeviceSetRenderState(0x16, 1);
     DeferredSetOpaqueState();
     if (use_stencil) {
       PCDeviceSetRenderState(0x34, 0);
-      FUN_006f4a80((Unk006f4a80Tex *)i14, 0, 0);
+      FUN_006f4a50((Unk006f4a50Tex *)i14, 0, 0);
     }
   }
   for (i32 i = 0; i != 8; i++) {
@@ -268,29 +268,29 @@ void NuDeferredFilterGen::template_blurLuminanceMap() {
   PCDeviceSetRenderState(0x1b, 0);
   PCDeviceSetRenderState(7, 0);
   PCDeviceSetRenderState(0x34, 0);
-  NuPostFilter::copy(tex18, 0, i14, 0, g_unk029f3e2c, 0);
+  NuPostFilter::copy(tex18, 0, i14, 0, g_unk029f2e2c, 0);
   NuPostFilter::blur7x7(tex18, 0, tex18, 1, 2, program - 1, true, 1.0f,
-                        g_unk029f3e48);
+                        g_unk029f2e48);
 }
 
 i32 NuFileWrite(i32 file, void *data, i32 size);
 i32 NuFileWriteInt(i32 file, i32 value);
 __int64 NuFilePos(i32 file);
-extern i32 g_unk029e6518;
-extern i32 g_unk029f18a0[32];
+extern i32 g_unk029e5518;
+extern i32 g_unk029f08a0[32];
 
 struct DeferredItem {
   i32 pad0;
   char flag;
 };
-void FUN_00706d40(DeferredItem *, PCEffectTexView *, PCEffectTexView *,
+void FUN_00706d10(DeferredItem *, PCEffectTexView *, PCEffectTexView *,
                   PCEffectTexView *);
 struct DeferredItemList {
   char pad0[0x4c];
   DeferredItem **items;
   i32 count;
-  void FUN_00708c80(i32 a, i32 b, i32 c);
-  void FUN_00708a40(i32 a, i32 b, i32 c);
+  void FUN_00708c50(i32 a, i32 b, i32 c);
+  void FUN_00708a10(i32 a, i32 b, i32 c);
 };
 
 struct DeferredFilterView {
@@ -306,7 +306,7 @@ struct DeferredFilterView {
   f32 f44; // 0x44
 };
 
-void DeferredItemList::FUN_00708a40(i32 a, i32 b, i32 c) {
+void DeferredItemList::FUN_00708a10(i32 a, i32 b, i32 c) {
   DeferredFilterView *f = (DeferredFilterView *)this;
   PCEffectTexView *t2 = (PCEffectTexView *)b;
   PCEffectTexView *t0 = (PCEffectTexView *)c;
@@ -315,22 +315,22 @@ void DeferredItemList::FUN_00708a40(i32 a, i32 b, i32 c) {
   PCDeviceSetRenderState(0x1b, 0);
   PCDeviceSetRenderState(7, 0);
   PCDeviceSetRenderState(0x34, 0);
-  if (PCDeviceStateCacheEnabled == 0 || g_unk009d6978.state_key != 1) {
+  if (PCDeviceStateCacheEnabled == 0 || g_unk009d5978.state_key != 1) {
     PCDeviceSetRenderState(0xce, 0);
     PCDeviceSetRenderState(0x1b, 1);
     PCDeviceSetRenderState(0xab, 1);
     PCDeviceSetRenderState(0x13, 5);
     PCDeviceSetRenderState(0x14, 6);
-    g_unk009d6978.state_key = 1;
+    g_unk009d5978.state_key = 1;
   }
   f32 v = 0.0f;
   if (f->f3c > 0.0f) {
     v = (f32)((f64)f->program - 1.0);
   }
-  Nu3dSetShaders(g_unk029f3e88);
+  Nu3dSetShaders(g_unk029f2e88);
   Nu3dIncludesBindEffectTexture((UnkGraphicsRenderTexture *)t0, 0);
   Nu3dIncludesBindEffectTexture((UnkGraphicsRenderTexture *)t2, 2);
-  Nu3dIncludesBindEffectTexture((UnkGraphicsRenderTexture *)g_unk029dcc0c, 6);
+  Nu3dIncludesBindEffectTexture((UnkGraphicsRenderTexture *)g_unk029dbc0c, 6);
   f32 data[4];
   f32 x = (f32)(f->f3c * 0.5);
   data[0] = x;
@@ -341,46 +341,46 @@ void DeferredItemList::FUN_00708a40(i32 a, i32 b, i32 c) {
   i32 n = f->b1c ? 1 : 2;
   PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)f->filter14, n, n, 0);
   Nu3dIncludesBindEffectTexture((UnkGraphicsRenderTexture *)f->filter14, 5);
-  ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052bb00(0, 1, 0);
-  FUN_006e84a0();
-  ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052bb00(0, 0, 0);
+  ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052bae0(0, 1, 0);
+  FUN_006e8470();
+  ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052bae0(0, 0, 0);
   PCGraphicsBindEffectTexture(0, 5);
 }
 
-void DeferredItemList::FUN_00708c80(i32 a, i32 b, i32 c) {
+void DeferredItemList::FUN_00708c50(i32 a, i32 b, i32 c) {
   for (i32 i = 0; i != 8; i++) {
     PCGraphicsBindEffectTexture(0, i);
   }
   for (i32 i = 0; i != count; i++) {
     DeferredItem *item = items[i];
     if (item->flag != 0) {
-      ((void (*)(DeferredItem *, i32, i32, i32))FUN_00706d40)(item, a, b, c);
+      ((void (*)(DeferredItem *, i32, i32, i32))FUN_00706d10)(item, a, b, c);
     }
   }
 }
 
-static __declspec(noinline) u32 Unk_00708ce0(u32 value, u32 align) {
+static __declspec(noinline) u32 Unk_00708cb0(u32 value, u32 align) {
   return (value + align - 1) & ~(align - 1);
 }
 
-extern u32 g_unk029f557c;
+extern u32 g_unk029f457c;
 
-void FUN_00708cf0(void) { NuStreamProcessManager::WaitForJobs(g_unk029f557c); }
+void FUN_00708cc0(void) { NuStreamProcessManager::WaitForJobs(g_unk029f457c); }
 
 static i32 NuFileWriteBlockHeader(i32 file, void *data, void *data2) {
   NuFileWrite(file, data, 4);
-  g_unk029f18a0[g_unk029e6518] = NuFilePos(file);
-  g_unk029e6518++;
+  g_unk029f08a0[g_unk029e5518] = NuFilePos(file);
+  g_unk029e5518++;
   NuFileWriteInt(file, 0);
   if (data2 != 0) {
     NuFileWrite(file, data2, 4);
   }
-  return g_unk029e6518 - 1;
+  return g_unk029e5518 - 1;
 }
 
 u32 NuFileWriteUnsignedInt(i32 file, u32 value);
 
-static i32 FUN_00708d50(i32 file, const char *tag, u32 size, u32 *extra) {
+static i32 FUN_00708d20(i32 file, const char *tag, u32 size, u32 *extra) {
   char buf[12];
   *(u32 *)buf = *(const u32 *)tag;
   *(u32 *)(buf + 4) = size;
@@ -390,14 +390,14 @@ static i32 FUN_00708d50(i32 file, const char *tag, u32 size, u32 *extra) {
   NuFileWriteUnsignedInt(file, *(u32 *)(buf + 4));
   if (extra)
     NuFileWrite(file, buf + 8, 4);
-  return g_unk029e6518;
+  return g_unk029e5518;
 }
 
 __int64 NuFileSeek(i32 file, __int64 offset, i32 whence);
 
 static void NuFileEndBlock(i32 file) {
-  g_unk029e6518--;
-  i32 start = g_unk029f18a0[g_unk029e6518];
+  g_unk029e5518--;
+  i32 start = g_unk029f08a0[g_unk029e5518];
   i32 end = NuFilePos(file);
   NuFileSeek(file, start, 0);
   NuFileWriteInt(file, end - start - 4);
@@ -406,13 +406,13 @@ static void NuFileEndBlock(i32 file) {
 
 i32 NuFileWriteUnsignedShort(i32 file, u16 value);
 
-struct Unk708e10Data {
+struct Unk708de0Data {
   u32 a, b, c;
   u16 d, e;
   u32 f, g, h, i, j, k;
 };
 
-static void Unk_WriteHeader(i32 file, Unk708e10Data *s) {
+static void Unk_WriteHeader(i32 file, Unk708de0Data *s) {
   NuFileWriteUnsignedInt(file, s->a);
   NuFileWriteUnsignedInt(file, s->b);
   NuFileWriteUnsignedInt(file, s->c);
@@ -426,14 +426,14 @@ static void Unk_WriteHeader(i32 file, Unk708e10Data *s) {
   NuFileWriteUnsignedInt(file, s->k);
 }
 
-static void FUN_00708e90(i32 file, u32 *values) {
+static void FUN_00708e60(i32 file, u32 *values) {
   NuFileWriteInt(file, values[0]);
   NuFileWriteInt(file, values[1]);
   NuFileWriteInt(file, values[2]);
   NuFileWriteInt(file, values[3]);
 }
 
-static void FUN_00708ec0(i32 file, u32 *header) {
+static void FUN_00708e90(i32 file, u32 *header) {
   NuFileWriteInt(file, header[0]);
   NuFileWriteInt(file, header[1]);
   NuFileWriteInt(file, header[2]);
@@ -451,11 +451,11 @@ static void FUN_00708ec0(i32 file, u32 *header) {
 }
 
 i32 NuFileWriteShort(i32 file, i16 value);
-struct Unk708f60Data {
+struct Unk708f30Data {
   i32 i[12];
   u16 left, top, right, bottom;
 };
-static void Unk_WriteBody(i32 file, Unk708f60Data *d) {
+static void Unk_WriteBody(i32 file, Unk708f30Data *d) {
   NuFileWriteInt(file, d->i[0]);
   NuFileWriteInt(file, d->i[1]);
   NuFileWriteInt(file, d->i[2]);
@@ -474,40 +474,40 @@ static void Unk_WriteBody(i32 file, Unk708f60Data *d) {
   NuFileWriteShort(file, d->bottom);
 }
 
-extern i32 g_unk029f3ea8;
-extern i32 g_unk029f3eac;
+extern i32 g_unk029f2ea8;
+extern i32 g_unk029f2eac;
 
-static __declspec(noinline) void Unk_00709010(i32 file, i32 *value) {
+static __declspec(noinline) void Unk_00708fe0(i32 file, i32 *value) {
   NuFileWriteInt(file, *value);
 }
 
 int NuStrCpy(char *dst, const char *src);
 
-extern i32 g_unk009a2358;
-extern char g_unk009a2360[10];
-extern i32 g_unk029f3ea0;
-extern i32 g_unk029f3ea4;
-static i32 g_unk029e3ad0 = 0;
+extern i32 g_unk009a1358;
+extern char g_unk009a1360[10];
+extern i32 g_unk029f2ea0;
+extern i32 g_unk029f2ea4;
+static i32 g_unk029e2ad0 = 0;
 struct NUPORTAL_FRUSTUM;
 static NUPORTAL_FRUSTUM **NuPortalFrusta = 0;
 NUVPCURRENT vpCurrent_29e3ae0 = {0};
 NUPLANE NuPortalCameraPlane = {0};
-NURNDRLIBSCENE g_unk029e3dc0[16] = {0};
-static i32 g_unk029e6510 = 0;
-extern i32 g_unk029f3eb0;
+NURNDRLIBSCENE g_unk029e2dc0[16] = {0};
+static i32 g_unk029e5510 = 0;
+extern i32 g_unk029f2eb0;
 
-void Unk_00709020(const char *name, i32 a, i32 unused1, i32 unused2, i32 b,
+void Unk_00708ff0(const char *name, i32 a, i32 unused1, i32 unused2, i32 b,
                   i32 c, i32 d) {
-  NuStrCpy(g_unk009a2360, name);
-  g_unk009a2358 = a;
-  g_unk029f3eb0 = b;
-  g_unk029f3ea0 = c;
-  g_unk029f3ea4 = d;
+  NuStrCpy(g_unk009a1360, name);
+  g_unk009a1358 = a;
+  g_unk029f2eb0 = b;
+  g_unk029f2ea0 = c;
+  g_unk029f2ea4 = d;
 }
 
-void Unk_00709060(i32 width, i32 height) {
-  g_unk029f3ea8 = width;
-  g_unk029f3eac = height;
+void Unk_00709030(i32 width, i32 height) {
+  g_unk029f2ea8 = width;
+  g_unk029f2eac = height;
 }
 
 #include <stdio.h>
@@ -529,114 +529,114 @@ struct numoviegrabinfo_s {
   i32 size;     // 0x1c: compressed size of the last frame
 };
 
-void FUN_006f9060(struct Unk6f9060Obj *obj);
+void FUN_006f9030(struct Unk6f9030Obj *obj);
 i32 NuMovieGrabAttachFrameBuffer(numoviegrabinfo_s *info);
 void NuMovieGrabDetachFrameBuffer(numoviegrabinfo_s *info);
 i32 NuMovieGrabGetFrame(numoviegrabinfo_s *info);
-extern numoviegrabinfo_s g_unk029f1940;
-static i32 g_unk029f1898 = 0;
-extern i32 g_unk029f3eb4;
-extern i32 g_unk029f3eb8;
-extern i32 g_unk029f3e9c;
-extern i32 g_unk009a2350;
-extern i32 g_unk009a2354;
-extern i32 g_unk009a235c;
-extern u32 g_unk009a234c;
+extern numoviegrabinfo_s g_unk029f0940;
+static i32 g_unk029f0898 = 0;
+extern i32 g_unk029f2eb4;
+extern i32 g_unk029f2eb8;
+extern i32 g_unk029f2e9c;
+extern i32 g_unk009a1350;
+extern i32 g_unk009a1354;
+extern i32 g_unk009a135c;
+extern u32 g_unk009a134c;
 extern "C" i32 NuMovieGrabFrame(void);
-extern i32 g_unk029df928;
-extern i32 g_unk029df92c;
-extern i32 g_unk029ee86c;
-extern i32 g_unk029f1a18;
-extern u32 *g_unk029ee7a4;
-extern u32 *g_unk029edc94;
+extern i32 g_unk029de928;
+extern i32 g_unk029de92c;
+extern i32 g_unk029ed86c;
+extern i32 g_unk029f0a18;
+extern u32 *g_unk029ed7a4;
+extern u32 *g_unk029ecc94;
 
 extern "C" i32 NuMovieGrabBegin(void) {
   char path[0x100];
   char app_dir[0x100];
   char message[0x400];
-  Unk708e10Data hdr;
+  Unk708de0Data hdr;
   u32 avih[14];
   u32 strh[14];
   u32 dmlh;
   i32 file;
 
-  if (g_unk029f1898 != 0)
+  if (g_unk029f0898 != 0)
     return 0;
-  g_unk029f1940.bpp = (g_unk029f3ea0 != 0) + 3;
-  g_unk029f1940.width = g_unk029f3ea8;
-  g_unk029f1940.height = g_unk029f3eac;
-  g_unk029f1940.flags = g_unk029f3eb8 != 0 ? 0x5a : 0;
-  if (NuMovieGrabAttachFrameBuffer(&g_unk029f1940) == 0)
+  g_unk029f0940.bpp = (g_unk029f2ea0 != 0) + 3;
+  g_unk029f0940.width = g_unk029f2ea8;
+  g_unk029f0940.height = g_unk029f2eac;
+  g_unk029f0940.flags = g_unk029f2eb8 != 0 ? 0x5a : 0;
+  if (NuMovieGrabAttachFrameBuffer(&g_unk029f0940) == 0)
     return 0;
-  g_unk009a2350 = g_unk029f1940.width;
-  g_unk009a2354 = g_unk029f1940.height;
-  g_unk009a234c =
-      0x7ffff800u / (u32)(g_unk029f1940.height * g_unk029f1940.width * 3);
-  g_unk029e6518 = 0;
-  g_unk029e3ad0 = 0;
-  g_unk029df928 = 0;
+  g_unk009a1350 = g_unk029f0940.width;
+  g_unk009a1354 = g_unk029f0940.height;
+  g_unk009a134c =
+      0x7ffff800u / (u32)(g_unk029f0940.height * g_unk029f0940.width * 3);
+  g_unk029e5518 = 0;
+  g_unk029e2ad0 = 0;
+  g_unk029de928 = 0;
   NuFileGetAppDirectory(app_dir);
-  if (g_unk029f3ea0 != 0) {
+  if (g_unk029f2ea0 != 0) {
     // The cast sets the operand order of the sum.
-    sprintf(path, "%s_%05d.tga", g_unk009a2360,
-            (u32)g_unk029e3ad0 + g_unk029f3ea4);
+    sprintf(path, "%s_%05d.tga", g_unk009a1360,
+            (u32)g_unk029e2ad0 + g_unk029f2ea4);
   } else {
-    sprintf(path, "%s_%03d.avi", g_unk009a2360, g_unk029f3e9c);
-    if (g_unk029f3eb0 == 0) {
+    sprintf(path, "%s_%03d.avi", g_unk009a1360, g_unk029f2e9c);
+    if (g_unk029f2eb0 == 0) {
       do {
         i32 existing = NuFileOpen(path, 0);
         if (existing == 0)
           goto opened;
         NuFileClose(existing);
-        g_unk029f3e9c++;
-        sprintf(path, "%s_%03d.avi", g_unk009a2360, g_unk029f3e9c);
-      } while (g_unk029f3eb0 == 0);
+        g_unk029f2e9c++;
+        sprintf(path, "%s_%03d.avi", g_unk009a1360, g_unk029f2e9c);
+      } while (g_unk029f2eb0 == 0);
     }
-    g_unk029f3eb0 = 0;
+    g_unk029f2eb0 = 0;
   }
 opened:
   file = NuFileOpen(path, 1);
-  g_unk029f1898 = file;
+  g_unk029f0898 = file;
   if (file != 0) {
-    if (g_unk029f3ea0 != 0) {
+    if (g_unk029f2ea0 != 0) {
       NuFileClose(file);
-      g_unk029f1898 = 0;
+      g_unk029f0898 = 0;
       return 1;
     }
-    g_unk029ee7a4 = (u32 *)NuMemAllocFn(
+    g_unk029ed7a4 = (u32 *)NuMemAllocFn(
         0x46500, SOURCE_DIR "\\nu2api\\nu3d\\numoviegrab_gen.cpp", 0x1a1);
-    g_unk029edc94 = (u32 *)NuMemAllocFn(
+    g_unk029ecc94 = (u32 *)NuMemAllocFn(
         0x46500, SOURCE_DIR "\\nu2api\\nu3d\\numoviegrab_gen.cpp", 0x1a2);
     NuFileWriteBlockHeader(file, (void *)"RIFF", (void *)"AVI ");
     NuFileWriteBlockHeader(file, (void *)"LIST", (void *)"hdrl");
     NuFileWriteBlockHeader(file, (void *)"avih", 0);
-    g_unk029ee86c = NuFilePos(file);
+    g_unk029ed86c = NuFilePos(file);
     NuFileWrite(file, avih, 0x38);
     NuFileEndBlock(file);
     NuFileWriteBlockHeader(file, (void *)"LIST", (void *)"strl");
     NuFileWriteBlockHeader(file, (void *)"strh", 0);
-    g_unk029f1a18 = NuFilePos(file);
+    g_unk029f0a18 = NuFilePos(file);
     NuFileWrite(file, strh, 0x38);
     NuFileEndBlock(file);
     NuFileWriteBlockHeader(file, (void *)"strf", 0);
     hdr.a = 0x28;
-    hdr.b = g_unk009a2350;
-    hdr.c = g_unk009a2354;
+    hdr.b = g_unk009a1350;
+    hdr.c = g_unk009a1354;
     hdr.d = 1;
     hdr.e = 0x18;
-    hdr.f = g_unk029f3eb8 != 0 ? 0x47504a4d : 0;
-    hdr.g = g_unk009a2354 * g_unk009a2350 * 3;
-    hdr.h = g_unk029f3eb8 == 0;
+    hdr.f = g_unk029f2eb8 != 0 ? 0x47504a4d : 0;
+    hdr.g = g_unk009a1354 * g_unk009a1350 * 3;
+    hdr.h = g_unk029f2eb8 == 0;
     hdr.i = hdr.h;
     hdr.j = 0;
     hdr.k = 0;
     Unk_WriteHeader(file, &hdr);
     NuFileEndBlock(file);
     NuFileEndBlock(file);
-    if (g_unk029f3eb8 != 0) {
+    if (g_unk029f2eb8 != 0) {
       NuFileWriteBlockHeader(file, (void *)"LIST", (void *)"odml");
       NuFileWriteBlockHeader(file, (void *)"dmlh", 0);
-      g_unk029df92c = NuFilePos(file);
+      g_unk029de92c = NuFilePos(file);
       NuFileWrite(file, &dmlh, 4);
       NuFileEndBlock(file);
       NuFileEndBlock(file);
@@ -645,101 +645,101 @@ opened:
     NuFileWriteBlockHeader(file, (void *)"JUNK", 0);
     i32 pos = NuFilePos(file);
     if (pos < 0x7f4)
-      NuFileWrite(file, g_unk029ee7a4, 0x7f4 - pos);
+      NuFileWrite(file, g_unk029ed7a4, 0x7f4 - pos);
     NuFileEndBlock(file);
     NuFileWriteBlockHeader(file, (void *)"LIST", (void *)"movi");
     return 1;
   }
   sprintf_s(message, 0x400, "Failed to write TGA to path %s!", path);
-  NuMovieGrabDetachFrameBuffer(&g_unk029f1940);
+  NuMovieGrabDetachFrameBuffer(&g_unk029f0940);
   return 0;
 }
 
-void FUN_00709550(void) {
+void FUN_00709520(void) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
     // original has a copy of each. Which function it is isn't known.
-    Unk_00708ce0(0, 0);
-    Unk_00709010(0, 0);
+    Unk_00708cb0(0, 0);
+    Unk_00708fe0(0, 0);
   }
   u32 avih[14];
-  Unk708f60Data strh;
+  Unk708f30Data strh;
   i32 file;
   i32 i;
   u32 entry[4];
 
-  if (g_unk029f1898 == 0)
+  if (g_unk029f0898 == 0)
     return;
-  NuMovieGrabDetachFrameBuffer(&g_unk029f1940);
-  NuFileEndBlock(g_unk029f1898);
-  file = g_unk029f1898;
-  if (g_unk029f3eb8 != 0) {
+  NuMovieGrabDetachFrameBuffer(&g_unk029f0940);
+  NuFileEndBlock(g_unk029f0898);
+  file = g_unk029f0898;
+  if (g_unk029f2eb8 != 0) {
     NuFileWriteBlockHeader(file, (void *)"idx1", 0);
-    for (i = 0; i < g_unk029e3ad0; i++) {
+    for (i = 0; i < g_unk029e2ad0; i++) {
       entry[0] = 0x62643030;
       entry[1] = 0x10;
-      entry[2] = g_unk029ee7a4[i];
-      entry[3] = g_unk029edc94[i];
-      FUN_00708e90(g_unk029f1898, entry);
+      entry[2] = g_unk029ed7a4[i];
+      entry[3] = g_unk029ecc94[i];
+      FUN_00708e60(g_unk029f0898, entry);
     }
-    NuFileEndBlock(g_unk029f1898);
+    NuFileEndBlock(g_unk029f0898);
   } else {
     entry[0] = 0x62643030;
     entry[1] = 0x10;
-    entry[3] = g_unk009a2350 * g_unk009a2354 * 3;
+    entry[3] = g_unk009a1350 * g_unk009a1354 * 3;
     NuFileWriteBlockHeader(file, (void *)"idx1", 0);
-    for (i = 0; i < g_unk029e3ad0; i++) {
-      entry[2] = g_unk029ee7a4[i];
-      FUN_00708e90(g_unk029f1898, entry);
+    for (i = 0; i < g_unk029e2ad0; i++) {
+      entry[2] = g_unk029ed7a4[i];
+      FUN_00708e60(g_unk029f0898, entry);
     }
-    NuFileEndBlock(g_unk029f1898);
+    NuFileEndBlock(g_unk029f0898);
   }
-  NuFileEndBlock(g_unk029f1898);
-  NuFileSeek(g_unk029f1898, g_unk029ee86c, 0);
-  avih[0] = g_unk009a235c * 1000000 / g_unk009a2358;
-  avih[1] = g_unk009a2358 * g_unk009a2354 * g_unk009a2350 * 3 / g_unk009a235c;
+  NuFileEndBlock(g_unk029f0898);
+  NuFileSeek(g_unk029f0898, g_unk029ed86c, 0);
+  avih[0] = g_unk009a135c * 1000000 / g_unk009a1358;
+  avih[1] = g_unk009a1358 * g_unk009a1354 * g_unk009a1350 * 3 / g_unk009a135c;
   avih[2] = 0;
-  avih[3] = g_unk029f3eb8 != 0 ? 0x1f : 0x810;
-  avih[4] = g_unk029e3ad0;
+  avih[3] = g_unk029f2eb8 != 0 ? 0x1f : 0x810;
+  avih[4] = g_unk029e2ad0;
   avih[5] = 0;
   avih[6] = 1;
-  avih[7] = g_unk029f3eb8 != 0 ? 0 : g_unk009a2354 * g_unk009a2350 * 4;
-  avih[8] = g_unk009a2350;
-  avih[9] = g_unk009a2354;
+  avih[7] = g_unk029f2eb8 != 0 ? 0 : g_unk009a1354 * g_unk009a1350 * 4;
+  avih[8] = g_unk009a1350;
+  avih[9] = g_unk009a1354;
   avih[10] = 0;
   avih[11] = 0;
   avih[12] = 0;
   avih[13] = 0;
-  FUN_00708ec0(g_unk029f1898, avih);
-  NuFileSeek(g_unk029f1898, g_unk029f1a18, 0);
+  FUN_00708e90(g_unk029f0898, avih);
+  NuFileSeek(g_unk029f0898, g_unk029f0a18, 0);
   strh.i[0] = 0x73646976;
-  strh.i[1] = g_unk029f3eb8 != 0 ? 0x67706a6d : 0x20424944;
+  strh.i[1] = g_unk029f2eb8 != 0 ? 0x67706a6d : 0x20424944;
   strh.i[2] = 0;
   strh.i[3] = 0;
   strh.i[4] = 0;
-  strh.i[5] = g_unk009a235c;
-  strh.i[6] = g_unk009a2358;
+  strh.i[5] = g_unk009a135c;
+  strh.i[6] = g_unk009a1358;
   strh.i[7] = 0;
-  strh.i[8] = g_unk029e3ad0;
-  strh.i[9] = g_unk009a2354 * g_unk009a2350 * 4;
+  strh.i[8] = g_unk029e2ad0;
+  strh.i[9] = g_unk009a1354 * g_unk009a1350 * 4;
   strh.i[10] = 1;
   strh.i[11] = 0;
   strh.left = 0;
   strh.top = 0;
-  strh.right = g_unk009a2350;
-  strh.bottom = g_unk009a2354;
-  Unk_WriteBody(g_unk029f1898, &strh);
-  if (g_unk029f3eb8 != 0) {
-    NuFileSeek(g_unk029f1898, g_unk029df92c, 0);
-    NuFileWriteInt(g_unk029f1898, g_unk029e3ad0);
+  strh.right = g_unk009a1350;
+  strh.bottom = g_unk009a1354;
+  Unk_WriteBody(g_unk029f0898, &strh);
+  if (g_unk029f2eb8 != 0) {
+    NuFileSeek(g_unk029f0898, g_unk029de92c, 0);
+    NuFileWriteInt(g_unk029f0898, g_unk029e2ad0);
   }
-  NuMemFreeFn(g_unk029ee7a4, SOURCE_DIR "\\nu2api\\nu3d\\numoviegrab_gen.cpp",
+  NuMemFreeFn(g_unk029ed7a4, SOURCE_DIR "\\nu2api\\nu3d\\numoviegrab_gen.cpp",
               0x24d);
-  NuMemFreeFn(g_unk029edc94, SOURCE_DIR "\\nu2api\\nu3d\\numoviegrab_gen.cpp",
+  NuMemFreeFn(g_unk029ecc94, SOURCE_DIR "\\nu2api\\nu3d\\numoviegrab_gen.cpp",
               0x24e);
-  NuFileClose(g_unk029f1898);
-  g_unk029f1898 = 0;
-  g_unk029f3eb8 = 0;
+  NuFileClose(g_unk029f0898);
+  g_unk029f0898 = 0;
+  g_unk029f2eb8 = 0;
 }
 
 extern "C" i32 NuMovieGrabFrame(void) {
@@ -750,20 +750,20 @@ extern "C" i32 NuMovieGrabFrame(void) {
   u8 bits_per_pixel;
   i32 file;
 
-  if (g_unk029f3ea0 != 0) {
-    if (g_unk029f3eb4 != 0) {
-      if (g_unk029f3ea0 == 1) {
+  if (g_unk029f2ea0 != 0) {
+    if (g_unk029f2eb4 != 0) {
+      if (g_unk029f2ea0 == 1) {
         if (NuMovieGrabBegin() == 0) {
-          g_unk029f3eb4 = 0;
+          g_unk029f2eb4 = 0;
           return 0;
         }
-        g_unk029f3ea0 = 2;
+        g_unk029f2ea0 = 2;
       }
-      NuMovieGrabGetFrame(&g_unk029f1940);
+      NuMovieGrabGetFrame(&g_unk029f0940);
       NuFileGetAppDirectory(app_dir);
-      sprintf(path, "%s_%05d.tga", g_unk009a2360,
+      sprintf(path, "%s_%05d.tga", g_unk009a1360,
               // The cast sets the operand order of the sum.
-              (u32)g_unk029e3ad0 + g_unk029f3ea4);
+              (u32)g_unk029e2ad0 + g_unk029f2ea4);
       file = NuFileOpen(path, 1);
       if (file == 0)
         return 0;
@@ -778,126 +778,126 @@ extern "C" i32 NuMovieGrabFrame(void) {
       NuFileWrite(file, &zero, 1);
       NuFileWrite(file, &zero, 2);
       NuFileWrite(file, &zero, 2);
-      NuFileWrite(file, &g_unk009a2350, 2);
-      NuFileWrite(file, &g_unk009a2354, 2);
+      NuFileWrite(file, &g_unk009a1350, 2);
+      NuFileWrite(file, &g_unk009a1354, 2);
       NuFileWrite(file, &bits_per_pixel, 1);
       NuFileWrite(file, &zero, 1);
-      NuFileWrite(file, g_unk029f1940.buffer,
-                  g_unk029f1940.bpp * g_unk009a2354 * g_unk009a2350);
+      NuFileWrite(file, g_unk029f0940.buffer,
+                  g_unk029f0940.bpp * g_unk009a1354 * g_unk009a1350);
       NuFileClose(file);
-      g_unk029e3ad0++;
+      g_unk029e2ad0++;
       return 1;
     }
-    if (g_unk029f3ea0 == 2)
-      g_unk029f3ea0 = 1;
+    if (g_unk029f2ea0 == 2)
+      g_unk029f2ea0 = 1;
     return 1;
   }
-  if (g_unk029f1898 == 0 && g_unk029f3eb4 != 0)
+  if (g_unk029f0898 == 0 && g_unk029f2eb4 != 0)
     NuMovieGrabBegin();
-  if (g_unk029f1898 != 0) {
-    if (g_unk029f3eb4 == 0) {
-      FUN_00709550();
+  if (g_unk029f0898 != 0) {
+    if (g_unk029f2eb4 == 0) {
+      FUN_00709520();
       return 0;
     }
-    if ((u32)g_unk029e3ad0 >= g_unk009a234c) {
-      FUN_00709550();
+    if ((u32)g_unk029e2ad0 >= g_unk009a134c) {
+      FUN_00709520();
       NuMovieGrabBegin();
     }
-    if (g_unk029f3eb8 != 0) {
-      NuMovieGrabGetFrame(&g_unk029f1940);
-      if (g_unk029f1940.size % 2 != 0)
-        g_unk029f1940.size++;
-      g_unk029ee7a4[g_unk029e3ad0] =
-          NuFilePos(g_unk029f1898) - g_unk029f18a0[g_unk029e6518 - 1] - 4;
-      g_unk029edc94[g_unk029e3ad0] = g_unk029f1940.size;
-      FUN_00708d50(g_unk029f1898, "00dc", g_unk029f1940.size, 0);
-      NuFileWrite(g_unk029f1898,
-                  (char *)g_unk029f1940.buffer +
-                      g_unk029f1940.width * g_unk029f1940.height * 3,
-                  g_unk029f1940.size);
-      g_unk029e3ad0++;
+    if (g_unk029f2eb8 != 0) {
+      NuMovieGrabGetFrame(&g_unk029f0940);
+      if (g_unk029f0940.size % 2 != 0)
+        g_unk029f0940.size++;
+      g_unk029ed7a4[g_unk029e2ad0] =
+          NuFilePos(g_unk029f0898) - g_unk029f08a0[g_unk029e5518 - 1] - 4;
+      g_unk029ecc94[g_unk029e2ad0] = g_unk029f0940.size;
+      FUN_00708d20(g_unk029f0898, "00dc", g_unk029f0940.size, 0);
+      NuFileWrite(g_unk029f0898,
+                  (char *)g_unk029f0940.buffer +
+                      g_unk029f0940.width * g_unk029f0940.height * 3,
+                  g_unk029f0940.size);
+      g_unk029e2ad0++;
       return 1;
     }
-    g_unk029ee7a4[g_unk029e3ad0] =
-        NuFilePos(g_unk029f1898) - g_unk029f18a0[g_unk029e6518 - 1] - 4;
-    NuMovieGrabGetFrame(&g_unk029f1940);
-    u32 size = g_unk009a2354 * g_unk009a2350 * 3;
-    FUN_00708d50(g_unk029f1898, "00db", size, 0);
-    NuFileWrite(g_unk029f1898, g_unk029f1940.buffer,
-                g_unk009a2354 * g_unk009a2350 * 3);
-    g_unk029e3ad0++;
+    g_unk029ed7a4[g_unk029e2ad0] =
+        NuFilePos(g_unk029f0898) - g_unk029f08a0[g_unk029e5518 - 1] - 4;
+    NuMovieGrabGetFrame(&g_unk029f0940);
+    u32 size = g_unk009a1354 * g_unk009a1350 * 3;
+    FUN_00708d20(g_unk029f0898, "00db", size, 0);
+    NuFileWrite(g_unk029f0898, g_unk029f0940.buffer,
+                g_unk009a1354 * g_unk009a1350 * 3);
+    g_unk029e2ad0++;
     return 1;
   }
-  if (g_unk029f3eb4 != 0)
+  if (g_unk029f2eb4 != 0)
     NuMovieGrabBegin();
   return 0;
 }
 
-void Unk_00709d30(i32 value) { g_unk029f3eb4 = value; }
+void Unk_00709d00(i32 value) { g_unk029f2eb4 = value; }
+
+void Unk_00709d10(i32 value) {
+  g_unk029f2eb4 = value;
+  if (value != 0)
+    g_unk029f2eb8 = 1;
+}
+
+void Unk_00709d30(Unk6f9030Obj *obj) { FUN_006f9030(obj); }
+
+extern i32 g_unk009a146c;
+extern i32 g_unk009a1470;
+extern i32 g_unk009a1474;
+extern i32 g_unk009a1478;
+extern i32 g_unk009a1460;
 
 void Unk_00709d40(i32 value) {
-  g_unk029f3eb4 = value;
-  if (value != 0)
-    g_unk029f3eb8 = 1;
+  g_unk009a1460 = value;
+  g_unk009a146c = 1;
+  g_unk009a1470 = 1;
+  g_unk009a1478 = g_unk009a1474 = value != 0;
 }
 
-void Unk_00709d60(Unk6f9060Obj *obj) { FUN_006f9060(obj); }
+extern i32 g_nuInstSurfGeomUnk009a1464;
 
-extern i32 g_unk009a246c;
-extern i32 g_unk009a2470;
-extern i32 g_unk009a2474;
-extern i32 g_unk009a2478;
-extern i32 g_unk009a2460;
+void Unk_00709d70(i32 value) { g_nuInstSurfGeomUnk009a1464 = value; }
 
-void Unk_00709d70(i32 value) {
-  g_unk009a2460 = value;
-  g_unk009a246c = 1;
-  g_unk009a2470 = 1;
-  g_unk009a2478 = g_unk009a2474 = value != 0;
-}
-
-extern i32 g_nuInstSurfGeomUnk009a2464;
-
-void Unk_00709da0(i32 value) { g_nuInstSurfGeomUnk009a2464 = value; }
-
-i32 Unk_00709db0(void) { return g_unk009a2460; }
+i32 Unk_00709d80(void) { return g_unk009a1460; }
 
 // Keeps the header-inline copies above alive until their real callers are
 // matched.
 #pragma inline_depth(0)
 #pragma inline_depth()
 
-extern Unk006fe540Shaders *g_unk029f3e90;
-extern Unk006fe540Shaders *g_unk029f3e94;
-extern i32 g_unk029f3e98;
+extern Unk006fe510Shaders *g_unk029f2e90;
+extern Unk006fe510Shaders *g_unk029f2e94;
+extern i32 g_unk029f2e98;
 
-u32 g_unk009a234c = 1200;
-i32 g_unk009a2350 = 720;
-i32 g_unk009a2354 = 480;
-i32 g_unk009a2358 = 30;
-i32 g_unk009a235c = 1;
-char g_unk009a2360[10] = "moviegrab";
-i32 g_unk009a2460 = 1;
-i32 g_nuInstSurfGeomUnk009a2464 = 1;
-i32 g_unk009a246c = 1;
-i32 g_unk009a2470 = 1;
-i32 g_unk009a2474 = 1;
-i32 g_unk009a2478 = 1;
-Unk006fe540Shaders *g_unk029f3e70 = 0;
-Unk006fe540Shaders *g_unk029f3e74 = 0;
-Unk006fe540Shaders *g_unk029f3e78 = 0;
-Unk006fe540Shaders *g_unk029f3e7c = 0;
-Unk006fe540Shaders *g_unk029f3e80 = 0;
-Unk006fe540Shaders *g_unk029f3e84 = 0;
-Unk006fe540Shaders *g_unk029f3e88 = 0;
-Unk006fe540Shaders *g_unk029f3e90 = 0;
-Unk006fe540Shaders *g_unk029f3e94 = 0;
-i32 g_unk029f3e98 = 0;
-i32 g_unk029f3e9c = 0;
-i32 g_unk029f3ea0 = 0;
-i32 g_unk029f3ea4 = 0;
-i32 g_unk029f3ea8 = 0;
-i32 g_unk029f3eac = 0;
-i32 g_unk029f3eb0 = 0;
-i32 g_unk029f3eb4 = 0;
-i32 g_unk029f3eb8 = 0;
+u32 g_unk009a134c = 1200;
+i32 g_unk009a1350 = 720;
+i32 g_unk009a1354 = 480;
+i32 g_unk009a1358 = 30;
+i32 g_unk009a135c = 1;
+char g_unk009a1360[10] = "moviegrab";
+i32 g_unk009a1460 = 1;
+i32 g_nuInstSurfGeomUnk009a1464 = 1;
+i32 g_unk009a146c = 1;
+i32 g_unk009a1470 = 1;
+i32 g_unk009a1474 = 1;
+i32 g_unk009a1478 = 1;
+Unk006fe510Shaders *g_unk029f2e70 = 0;
+Unk006fe510Shaders *g_unk029f2e74 = 0;
+Unk006fe510Shaders *g_unk029f2e78 = 0;
+Unk006fe510Shaders *g_unk029f2e7c = 0;
+Unk006fe510Shaders *g_unk029f2e80 = 0;
+Unk006fe510Shaders *g_unk029f2e84 = 0;
+Unk006fe510Shaders *g_unk029f2e88 = 0;
+Unk006fe510Shaders *g_unk029f2e90 = 0;
+Unk006fe510Shaders *g_unk029f2e94 = 0;
+i32 g_unk029f2e98 = 0;
+i32 g_unk029f2e9c = 0;
+i32 g_unk029f2ea0 = 0;
+i32 g_unk029f2ea4 = 0;
+i32 g_unk029f2ea8 = 0;
+i32 g_unk029f2eac = 0;
+i32 g_unk029f2eb0 = 0;
+i32 g_unk029f2eb4 = 0;
+i32 g_unk029f2eb8 = 0;

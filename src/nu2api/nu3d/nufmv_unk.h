@@ -1,12 +1,12 @@
-// The FMV stream base classes: NuFmvStreamPCBink (unk_005941e0.cpp) derives
+// The FMV stream base classes: NuFmvStreamPCBink (unk_005941c0.cpp) derives
 // from NuFmvStream; NuFmvBuffer's and NuFmvStream's own members are in
-// unk_00595170.cpp.
+// unk_00595150.cpp.
 #pragma once
 
 #include "../nucore/common.h"
 
 struct numtl_s;
-struct Unk595130Varip;
+struct Unk595110Varip;
 
 // Mac typeinfo: NuFmvStream (and NuFmvBuffer) have one public base at offset
 // 4; NuFmvRefCountedObject is the only candidate. Non-polymorphic, so MSVC
@@ -18,10 +18,10 @@ struct NuFmvRefCountedObject {
   u8 open; // 0x04
 };
 
-// vtable 0x8686f4
+// vtable 0x8686c4
 struct NuFmvBuffer : public NuFmvRefCountedObject {
   NuFmvBuffer();
-  virtual bool Init(Unk595130Varip *buf, char *end, i32 unused);
+  virtual bool Init(Unk595110Varip *buf, char *end, i32 unused);
   virtual void Unlock();
   virtual void *Alloc(i32 size, i32 align);
   virtual void Free(void *ptr);
@@ -32,7 +32,7 @@ struct NuFmvBuffer : public NuFmvRefCountedObject {
   i32 count;   // 0x14
 };
 
-// vtable 0x868708
+// vtable 0x8686d8
 class NuFmvStream : public NuFmvRefCountedObject {
 public:
   NuFmvStream();

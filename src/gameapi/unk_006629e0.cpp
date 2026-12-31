@@ -1,0 +1,349 @@
+// gameapi/unk_006629e0.cpp: TU of unknown name, found by its header-static
+// copies (the functions after them are not matched yet).
+
+#include "../batman/worldinfo_type_unk.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig_unk.h"
+#include "emptystring_unk.h"
+#include "gizaimessage_unk.h"
+#include "gizmo_unk.h"
+
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// The rest of this TU is the Mac's GizSpecial file (saga
+// legoapi/gizmos/trigger/gizspecial.cpp, GizSpecial_GetMaxGizmos ..
+// GizSpecial_RegisterGizmo 0x663190).
+
+#include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_unk.h"
+#include "../nu2api/nu3d/nuspecial.h"
+#include "gameanim_unk.h"
+#include <stddef.h>
+#include <string.h>
+
+extern "C" extern "C" char gizSpec_prefix[] = "qaz_";
+i32 gizspecial_gizmotype_id = -1;
+
+typedef struct GIZSPECIALSYS_s {
+  GIZSPECIAL *specials; // 0x00
+  i32 count;            // 0x04
+  void *pool;           // 0x08
+} GIZSPECIALSYS;
+
+typedef struct GIZSPECIALPROGRESS_s {
+  u32 active[8];   // 0x00
+  u32 reversed[8]; // 0x20
+} GIZSPECIALPROGRESS;
+
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+i32 GameAnimSet_JumpToStart(GAMEANIMSET_s *anim_set);
+i32 GameAnimSet_Play(GAMEANIMSET_s *anim_set, f32 speed, i32 a);
+i32 GameAnimSet_Stop(GAMEANIMSET_s *anim_set);
+void GameAnimSet_SetVisibility(GAMEANIMSET_s *anim_set, i32 visible);
+
+i32 GizSpecial_GetMaxGizmos(void *special) {
+  WORLDINFO_s *world = (WORLDINFO_s *)special;
+  return world->current_level->max_gizspecials;
+}
+
+void GizSpecial_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
+                          void *unused) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  if (world != NULL) {
+    for (i32 i = 0; i < world->giz_special_sys->count; i++) {
+      if (NuStrLen(world->giz_special_sys->specials[i].name) != 0)
+        AddGizmo(gizmo_sys, type_id, NULL,
+                 &world->giz_special_sys->specials[i]);
+    }
+  }
+}
+
+WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
+i32 NuStrNCat(char *dst, const char *src, i32 n);
+int NuSpecialExistsFn(nuhspecial_s *sp);
+GAMEANIMOBJ *GameAnimSet_AddObject(GAMEANIMSET *set, nuhspecial_s *sp,
+                                   f32 start, f32 end, i32 append,
+                                   i32 update_range);
+
+GIZMO_s *createGizSpecial(void *unused, char *name) {
+  WORLDINFO_s *world = WorldInfo_CurrentlyLoading();
+  nuhspecial_s special;
+  char gizmo_name[0x20];
+  if (world != NULL && name != NULL) {
+    NuSpecialFind(world->current_gscn, &special, name, 0);
+    NuStrCpy(gizmo_name, gizSpec_prefix);
+    NuStrNCat(gizmo_name, name, 0x20 - NuStrLen(gizSpec_prefix));
+    if (NuSpecialExistsFn(&special)) {
+      GIZMO_s *gizmo = GizmoFindByName(world->gizmo_sys,
+                                       gizspecial_gizmotype_id, gizmo_name);
+      if (gizmo != NULL) {
+        return gizmo;
+      }
+      if (world->giz_special_sys->count <
+          world->current_level->max_gizspecials) {
+        GIZSPECIAL *entry =
+            &world->giz_special_sys->specials[world->giz_special_sys->count];
+        GameAnimSet_AddObject(entry->anim_set, &special, 1.0f, 1e9f, 0, 1);
+        world->giz_special_sys->count++;
+        NuStrCpy(entry->name, gizSpec_prefix);
+        NuStrNCat(entry->name, name, 0x20 - NuStrLen(gizSpec_prefix));
+        return AddGizmo(world->gizmo_sys, gizspecial_gizmotype_id, NULL, entry);
+      }
+    }
+  }
+  return NULL;
+}
+
+char *GizSpecial_GetName(GIZSPECIAL *special) { return special->name; }
+
+GIZSPECIAL *GizSpecial_FindByName(char *name, WORLDINFO_s *world) {
+  i32 index;
+  for (index = 0; index < world->giz_special_sys->count; ++index) {
+    if (NuStrICmp(GizSpecial_GetName(&world->giz_special_sys->specials[index]),
+                  name) == 0) {
+      return &world->giz_special_sys->specials[index];
+    }
+  }
+  return NULL;
+}
+
+char *GizSpecial_GetGizmoName(GIZMO *gizmo) {
+  if (gizmo != NULL)
+    return GizSpecial_GetName((GIZSPECIAL *)gizmo->object);
+  return NULL;
+}
+
+int NuSpecialExistsFn(nuhspecial_s *sp);
+void GameAnimSet_EvaluateState(GAMEANIMSET *set);
+
+i32 GizSpecial_GetOutput(GIZMO *gizmo, i32 output, i32 query) {
+  if (gizmo != NULL) {
+    GIZSPECIAL *special = (GIZSPECIAL *)gizmo->object;
+    if (special != NULL) {
+      GAMEANIMSET *set = special->anim_set;
+      if (set->object_count && NuSpecialExistsFn(&set->objects->special) &&
+          (special->is_active || query != 0)) {
+        if (!(special->anim_set->flags_low & 4))
+          GameAnimSet_EvaluateState(special->anim_set);
+        switch (output) {
+        case 0:
+          return special->anim_set->state == 2;
+        case 1:
+          return special->anim_set->state != 0;
+        }
+      }
+    }
+  }
+  return 0;
+}
+
+char *GizSpecial_GetOutputName(GIZMO *gizmo, i32 output_index) {
+  switch (output_index) {
+  case 0:
+    return "AtEnd";
+  case 1:
+    return "NotAtStart";
+  }
+  return NULL;
+}
+
+i32 GizSpecial_GetNumOutputs(GIZMO *gizmo) { return 2; }
+
+void GizSpecial_Activate(GIZMO *gizmo, i32 active) {
+  if (gizmo == NULL)
+    return;
+  GIZSPECIAL *special = (GIZSPECIAL *)gizmo->object;
+  if (special == NULL)
+    return;
+  if (active != 0) {
+    GameAnimSet_JumpToStart(special->anim_set);
+    GameAnimSet_Play(special->anim_set, 1.0f, 1);
+    special->is_active = 1;
+    return;
+  }
+  GameAnimSet_Stop(special->anim_set);
+  special->is_active = 0;
+}
+
+i32 GizSpecial_ActivateRev(GIZMO *gizmo, i32 reversed, i32 test_only) {
+  if (gizmo == NULL)
+    return 0;
+  GIZSPECIAL *special = (GIZSPECIAL *)gizmo->object;
+  if (special == NULL)
+    return 0;
+  if ((test_only & 1) != 0)
+    return special->is_reversed != reversed;
+  if (reversed != 0) {
+    GameAnimSet_Play(special->anim_set, -1.0f, 1);
+    special->is_reversed = 1;
+    return 1;
+  }
+  GameAnimSet_Play(special->anim_set, 1.0f, 1);
+  special->is_reversed = 0;
+  return 1;
+}
+
+void GizSpecial_SetVisibility(GIZMO *gizmo, i32 visibility) {
+  if (gizmo != NULL) {
+    GIZSPECIAL *special = (GIZSPECIAL *)gizmo->object;
+    if (special != NULL)
+      GameAnimSet_SetVisibility(special->anim_set, visibility);
+  }
+}
+
+nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
+GIZMO *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
+
+nuvec_s *GizSpecial_GetPos(GIZMO *gizmo) {
+  if (gizmo != NULL) {
+    GIZSPECIAL *special = (GIZSPECIAL *)gizmo->object;
+    if (special != NULL && special->anim_set->object_count &&
+        NuSpecialExistsFn(&special->anim_set->objects->special))
+      return NuSpecialGetPos(&special->anim_set->objects->special);
+    return NULL;
+  }
+  return NULL;
+}
+
+i32 GizSpecial_UsingSpecial(GIZMO **out, void *world_ptr, i32 max, char *name) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  i32 count = 0;
+  if (world == NULL || world->giz_special_sys->specials == NULL)
+    return 0;
+  for (i32 i = 0; i < world->giz_special_sys->count; i++) {
+    if (world->giz_special_sys->specials[i].anim_set != NULL) {
+      GIZSPECIAL *special = &world->giz_special_sys->specials[i];
+      if (NuStrICmp(name, special->name) == 0) {
+        out[count++] = GizmoFindByName(world->gizmo_sys, -1, special->name);
+        if (count == max)
+          return -1;
+      }
+    }
+  }
+  return count;
+}
+
+void GizSpecial_Reset(void *world_ptr, void *unused, void *progress_ptr) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  GIZSPECIALPROGRESS *progress = (GIZSPECIALPROGRESS *)progress_ptr;
+  if (world == NULL || world->giz_special_sys == NULL ||
+      world->giz_special_sys->count == 0)
+    return;
+  GIZSPECIAL *special = world->giz_special_sys->specials;
+  for (i32 i = 0; i < world->giz_special_sys->count; i++, special++) {
+    special->is_active = 1;
+    special->is_reversed = 0;
+    if (progress != NULL && i < 256) {
+      i32 word = i / 32;
+      u32 bit = 1 << (i & 31);
+      special->is_active = (progress->active[word] & bit) != 0;
+      special->is_reversed = (progress->reversed[word] & bit) != 0;
+    }
+  }
+}
+
+void *GizSpecial_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
+  return GizmoBufferAlloc(buf, buf_end, sizeof(GIZSPECIALPROGRESS));
+}
+
+void GizSpecial_ClearProgress(void *world, void *progress_ptr) {
+  GIZSPECIALPROGRESS *progress = (GIZSPECIALPROGRESS *)progress_ptr;
+  if (progress != NULL) {
+    memset(progress->active, 0xff, sizeof(progress->active));
+    memset(progress->reversed, 0, sizeof(progress->reversed));
+  }
+}
+
+void GizSpecial_StoreProgress(void *world_ptr, void *unused,
+                              void *progress_ptr) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  GIZSPECIALPROGRESS *progress = (GIZSPECIALPROGRESS *)progress_ptr;
+  if (progress == NULL)
+    return;
+  GizSpecial_ClearProgress(NULL, progress);
+  if (world != NULL && world->giz_special_sys != NULL &&
+      world->giz_special_sys->count != 0) {
+    GIZSPECIAL *special = world->giz_special_sys->specials;
+    for (i32 i = 0; i < world->giz_special_sys->count; i++, special++) {
+      i32 word = i / 32;
+      u32 bit = 1 << (i & 31);
+      if (!special->is_active)
+        progress->active[word] &= ~bit;
+      if (special->is_reversed)
+        progress->reversed[word] |= bit;
+    }
+  }
+}
+
+i32 GizSpecial_UsingSpecial(GIZMO **result, void *world_ptr, i32 capacity,
+                            char *name);
+void *GameBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+struct GAMEANIMOBJPOOL_s;
+union variptr_u;
+GAMEANIMOBJPOOL_s *GameAnimSet_CreateObjectPool(variptr_u *buf,
+                                                variptr_u *buf_end, i32 a,
+                                                i32 count);
+GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end,
+                                  GAMEANIMOBJPOOL_s *pool, GAMEANIMSYS_s *sys);
+
+void *GizSpecial_ReserveBuffer(void *world_ptr) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  if (world->current_level->max_gizspecials != 0) {
+    VARIPTR *buf = &world->buffer_ptr;
+    VARIPTR *buf_end = &world->buffer_end;
+    GIZSPECIALSYS *sys =
+        (GIZSPECIALSYS *)GameBufferAlloc(buf, buf_end, sizeof(GIZSPECIALSYS));
+    world->giz_special_sys = sys;
+    sys->pool = GameAnimSet_CreateObjectPool(
+        buf, buf_end, 0, world->current_level->max_gizspecials);
+    sys->specials = (GIZSPECIAL *)GameBufferAlloc(
+        buf, buf_end,
+        world->current_level->max_gizspecials * sizeof(GIZSPECIAL));
+    for (i32 i = 0; i < world->current_level->max_gizspecials; i++)
+      sys->specials[i].anim_set = GameAnimSet_Create(
+          buf, buf_end, (GAMEANIMOBJPOOL_s *)sys->pool, world->game_anim_sys);
+    buf->addr = (buf->addr + 3) & ~3;
+  }
+  return world->giz_special_sys;
+}
+
+ADDGIZMOTYPE *GizSpecial_RegisterGizmo(i32 type_id) {
+  static ADDGIZMOTYPE addtype;
+
+  addtype = Default_ADDGIZMOTYPE;
+  addtype.name = "NuSpecial";
+  addtype.prefix = gizSpec_prefix;
+  addtype.progress_size = 0;
+  addtype.fns.get_max_gizmos_fn = GizSpecial_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = GizSpecial_AddGizmos;
+  addtype.fns.early_update_fn = NULL;
+  addtype.fns.late_update_fn = NULL;
+  addtype.fns.draw_fn = NULL;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = GizSpecial_GetGizmoName;
+  addtype.fns.get_output_fn = GizSpecial_GetOutput;
+  addtype.fns.get_output_name_fn = GizSpecial_GetOutputName;
+  addtype.fns.get_num_outputs_fn = GizSpecial_GetNumOutputs;
+  addtype.fns.activate_fn = GizSpecial_Activate;
+  addtype.fns.activate_rev_fn = GizSpecial_ActivateRev;
+  addtype.fns.set_visibility_fn = GizSpecial_SetVisibility;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = GizSpecial_GetPos;
+  addtype.fns.using_special_fn = (GIZMOUSINGSPECIALFN)GizSpecial_UsingSpecial;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = GizSpecial_AllocateProgressData;
+  addtype.fns.clear_progress_fn = GizSpecial_ClearProgress;
+  addtype.fns.store_progress_fn = GizSpecial_StoreProgress;
+  addtype.fns.reset_fn = GizSpecial_Reset;
+  addtype.fns.reserve_buffer_space_fn = GizSpecial_ReserveBuffer;
+  addtype.fns.load_fn = NULL;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = NULL;
+  addtype.fns.add_level_sfx_fn = NULL;
+  gizspecial_gizmotype_id = type_id;
+  return &addtype;
+}

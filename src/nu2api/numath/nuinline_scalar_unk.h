@@ -61,7 +61,7 @@ static f32 NuFsign(f32 f) {
 // with Batman's clamps compiled as NuFsign. The parenthesised products keep
 // faddp with negative constants.
 // numainfilter_gen_unk.cpp defines NUASIN_LINKAGE empty: other files call its
-// copy (0x006fcfc0).
+// copy (0x006fcf90).
 #ifndef NUASIN_LINKAGE
 #define NUASIN_LINKAGE static
 #endif

@@ -27,7 +27,7 @@
 #include "gamepads_unk.h"
 #include "rtl_unk.h"
 #include "timer_unk.h"
-#include "unk_006410f0.h"
+#include "unk_006410c0.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -38,7 +38,7 @@ i32 Players_AveragePos(struct nuvec_s *position,
                        struct SOCKPOSITION_s *socket_position);
 
 struct CUTINFO_s;
-extern CUTINFO_s *g_unk00acb71c;
+extern CUTINFO_s *g_unk00aca71c;
 extern i32 editor_active;
 
 extern f32 FRAMETIME;
@@ -58,7 +58,7 @@ struct Light00439fd0 {
   u8 enabled;
 };
 struct CUTINFO_s;
-extern CUTINFO_s *g_unk00acb71c;
+extern CUTINFO_s *g_unk00aca71c;
 extern f32 FRAMETIME;
 void edrtlCalculateBurnoutEx(struct BURN_SET *set, BURN_PARAMETERS *parameters,
                              NUVEC *camera_position, f32 frame_time);
@@ -71,7 +71,7 @@ void FUN_00439fd0(void *view) {
   nuvec_s average;
   parameters.enabled = 0;
   memset(&parameters.w1, 0, 0x50);
-  if ((g_unk00acb71c == NULL || (g_unk00acb71c->flags & 0x80) == 0) &&
+  if ((g_unk00aca71c == NULL || (g_unk00aca71c->flags & 0x80) == 0) &&
       WORLD->burnset != NULL) {
     edrtlCalculateBurnoutEx((struct BURN_SET *)WORLD->burnset,
                             (BURN_PARAMETERS *)&parameters,
@@ -108,99 +108,99 @@ typedef struct PC_GLOBAL_LIGHTING_STATE { // size 0x78
 } PC_GLOBAL_LIGHTING_STATE;
 
 extern const f32 g_unk008515b0 = 20.0f;
-f32 g_unk009657e0 = 1.0f;
-f32 g_unk009657e4 = 1.0f;
+f32 g_unk009647e0 = 1.0f;
+f32 g_unk009647e4 = 1.0f;
 nuvec_s PanelLightingColours[3] = {
     {1.0f, 0.5f, 0.5f}, {0.5f, 1.0f, 0.5f}, {0.5f, 0.5f, 1.0f}};
-NUVEC g_unk0096580c[3] = {
+NUVEC g_unk0096480c[3] = {
     {-1.0f, 0.0f, 0.0f},
     {0.0f, 1.0f, 1.0f},
     {0.0f, 0.0f, -1.0f},
 };
 nuvec_s PanelLightingAmbient = {1.0f, 1.0f, 1.0f};
-i32 g_unk0096583c = 1;
-i32 g_unk00965840 = 1;
-f32 g_unk00965844 = 2.0f;
-f32 g_unk00965848 = 2.0f;
-f32 g_unk0096584c = 2.0f;
-i32 g_unk00965850 = 1;
-NUVEC g_unk00965854 = {0.5f, 1.0f, -1.0f};
-f32 g_unk00965868 = 1.0f;
-f32 g_unk0096586c = 1.0f;
-f32 g_unk00965870 = 1.0f;
-f32 g_unk00965920 = 4.0f;
-f32 g_unk00965924 = 0.004f;
-u32 g_unk00965928 = 1;
-nuvec_s g_unk0096592c = {0.0f, 1.0f};
-static f32 g_unk00965938 = 5.0f;
-f32 g_unk0096593c = 1.0f;
-f32 g_unk00965940 = 3.0f;
-f32 g_unk00965944 = 5.0f;
-f32 g_unk00965948 = 20.0f;
-f32 g_unk0096594c = -2.0f;
-f32 g_unk00965954 = 0.15f; // icon dx
-f32 g_unk00965958 = -0.2f; // icon dy
-f32 g_unk0096595c = 0.6f;
-f32 g_unk00965960 = 0.16f; // icon size
-f32 g_unk00965964 = -0.5f;
-f32 g_unk00965968 = -0.5f;
-SUIT_s g_unk00965a18[1] = {
+i32 g_unk0096483c = 1;
+i32 g_unk00964840 = 1;
+f32 g_unk00964844 = 2.0f;
+f32 g_unk00964848 = 2.0f;
+f32 g_unk0096484c = 2.0f;
+i32 g_unk00964850 = 1;
+NUVEC g_unk00964854 = {0.5f, 1.0f, -1.0f};
+f32 g_unk00964868 = 1.0f;
+f32 g_unk0096486c = 1.0f;
+f32 g_unk00964870 = 1.0f;
+f32 g_unk00964920 = 4.0f;
+f32 g_unk00964924 = 0.004f;
+u32 g_unk00964928 = 1;
+nuvec_s g_unk0096492c = {0.0f, 1.0f};
+static f32 g_unk00964938 = 5.0f;
+f32 g_unk0096493c = 1.0f;
+f32 g_unk00964940 = 3.0f;
+f32 g_unk00964944 = 5.0f;
+f32 g_unk00964948 = 20.0f;
+f32 g_unk0096494c = -2.0f;
+f32 g_unk00964954 = 0.15f; // icon dx
+f32 g_unk00964958 = -0.2f; // icon dy
+f32 g_unk0096495c = 0.6f;
+f32 g_unk00964960 = 0.16f; // icon size
+f32 g_unk00964964 = -0.5f;
+f32 g_unk00964968 = -0.5f;
+SUIT_s g_unk00964a18[1] = {
     {"?", "?", "?", 0, 0, 0, '?', '?', 0, {0}, {0}, 0, 0, -1, -1}};
-SUITTABLE_s g_unk00965a68 = {g_unk00965a18, 1};
-i32 g_unk00966470 = -1;
-i32 g_unk00966474 = -1;
-i32 g_unk00966478 = -1;
-f32 g_unk00966524 = 0.15f;
-f32 g_unk00966528 = 0.15f;
-f32 g_unk0096652c = 5.0f;
-f32 g_unk00966530 = 0.02f;
-f32 g_unk00966534 = 1.0f;
-i32 g_unk009665e4 = -1;
-i32 g_unk009665e8 = -1;
+SUITTABLE_s g_unk00964a68 = {g_unk00964a18, 1};
+i32 g_unk00965470 = -1;
+i32 g_unk00965474 = -1;
+i32 g_unk00965478 = -1;
+f32 g_unk00965524 = 0.15f;
+f32 g_unk00965528 = 0.15f;
+f32 g_unk0096552c = 5.0f;
+f32 g_unk00965530 = 0.02f;
+f32 g_unk00965534 = 1.0f;
+i32 g_unk009655e4 = -1;
+i32 g_unk009655e8 = -1;
 i32 DEBPAGE_AREA = -1;
-i32 g_unk009665f0 = -1;
-i32 g_unk009665f4 = -1;
-i32 g_unk009665f8 = -1;
-i32 g_unk009665fc = -1;
-i32 g_unk00966600 = -1;
-i32 g_unk00966604 = -1;
-i32 g_unk00966608 = -1;
-i32 g_unk0096660c = -1;
-i32 g_unk00966610 = -1;
-i32 g_unk00966614 = -1;
-i32 g_unk00966618 = -1;
-i32 g_unk0096661c = -1;
-i32 g_unk00966620 = -1;
-i32 g_unk00966624 = -1;
-i32 g_unk00966628 = -1;
-i32 g_unk0096662c = -1;
-i32 g_unk00966630 = -1;
-i32 g_unk00966634 = -1;
-i32 g_unk00966638 = -1;
-i32 g_unk0096663c = -1;
-i32 g_unk00966640 = -1;
-i32 g_unk00966644 = -1;
-i32 g_unk00966648 = -1;
-i32 g_unk0096664c = -1;
-i32 g_unk00966650 = -1;
-i32 g_unk00966654[1] = {-1};
-i32 g_unk00966658 = -1;
-i32 g_unk0096665c = -1;
+i32 g_unk009655f0 = -1;
+i32 g_unk009655f4 = -1;
+i32 g_unk009655f8 = -1;
+i32 g_unk009655fc = -1;
+i32 g_unk00965600 = -1;
+i32 g_unk00965604 = -1;
+i32 g_unk00965608 = -1;
+i32 g_unk0096560c = -1;
+i32 g_unk00965610 = -1;
+i32 g_unk00965614 = -1;
+i32 g_unk00965618 = -1;
+i32 g_unk0096561c = -1;
+i32 g_unk00965620 = -1;
+i32 g_unk00965624 = -1;
+i32 g_unk00965628 = -1;
+i32 g_unk0096562c = -1;
+i32 g_unk00965630 = -1;
+i32 g_unk00965634 = -1;
+i32 g_unk00965638 = -1;
+i32 g_unk0096563c = -1;
+i32 g_unk00965640 = -1;
+i32 g_unk00965644 = -1;
+i32 g_unk00965648 = -1;
+i32 g_unk0096564c = -1;
+i32 g_unk00965650 = -1;
+i32 g_unk00965654[1] = {-1};
+i32 g_unk00965658 = -1;
+i32 g_unk0096565c = -1;
 u8 LevelLightingData[0x2ec] = {0};
-f32 g_unk00ad0bb4 = 0.0f;
-f32 g_unk00ad0bb8 = 0.0f;
-f32 g_unk00ad0bbc = 0.0f;
-i32 (*g_unk00ad0bc0)(GameObject_s *) = 0;
-i32 g_unk00ad0bc8 = 0;
-i32 g_unk00ad0bd0 = 0;
-f32 g_unk00ad0bd4 = 0.0f;
+f32 g_unk00acfbb4 = 0.0f;
+f32 g_unk00acfbb8 = 0.0f;
+f32 g_unk00acfbbc = 0.0f;
+i32 (*g_unk00acfbc0)(GameObject_s *) = 0;
+i32 g_unk00acfbc8 = 0;
+i32 g_unk00acfbd0 = 0;
+f32 g_unk00acfbd4 = 0.0f;
 
 void NuRndrSetDirectionalLightsPS(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2,
                                   nuvec_s *a3, nuvec_s *a4, nuvec_s *a5);
 
 void NuRndrSetAmbientLightPS(NUVEC *colour);
 
-Collection00434630 g_unk00ad0bd8 = {0};
+Collection00434630 g_unk00acfbd8 = {0};
 extern PcGlobalLightingState PCGlobalLightingState;
 
 static void ZeroLightSetupPrivate(NUVEC *direction0, NUVEC *colour0,
@@ -228,34 +228,34 @@ static i32 LightingSetAmbientLight(NUVEC *ambient) {
   return ((i32 (*)(const NUVEC *))NuRndrSetAmbientLightPS)(ambient);
 }
 
-extern i32 g_unk029f1bfc;
+extern i32 g_unk029f0bfc;
 
-extern NUVEC g_unk029f1bdc;
+extern NUVEC g_unk029f0bdc;
 
-extern i32 g_unk029f1be8;
+extern i32 g_unk029f0be8;
 
 i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
 
-extern NUVEC4 g_unk029f1bec;
+extern NUVEC4 g_unk029f0bec;
 
 static __forceinline i32 LightingSetSpecularLight(NUVEC *direction,
                                                   NUVEC4 *intensity) {
   if (direction != NULL) {
-    g_unk029f1bdc = *direction;
-    g_unk029f1be8 = 0;
+    g_unk029f0bdc = *direction;
+    g_unk029f0be8 = 0;
   } else {
-    g_unk029f1be8 = 1;
+    g_unk029f0be8 = 1;
   }
   if (intensity != NULL) {
-    g_unk029f1bec = *intensity;
-    g_unk029f1bfc = 1;
+    g_unk029f0bec = *intensity;
+    g_unk029f0bfc = 1;
   } else {
-    g_unk029f1bfc = 0;
+    g_unk029f0bfc = 0;
   }
   return NuRndrSetSpecularLightPS(direction, intensity);
 }
 
-static void FUN_0063dad0(NUVEC *direction, NUVEC4 *intensity) {
+static void FUN_0063daa0(NUVEC *direction, NUVEC4 *intensity) {
   LightingSetSpecularLight(direction, intensity);
 }
 
@@ -267,7 +267,7 @@ static void NuVec4NormInline(f32 *out, f32 *v);
 #pragma inline_depth()
 
 extern NuShadowLightManagerUnk nuspecial_shadow_manager;
-struct Unk_0063dda0Obj {
+struct Unk_0063dd70Obj {
   char pad0[6];
   char on;
   char pad1[0x12e8 - 7];
@@ -284,7 +284,7 @@ struct LightVec4 {
     w = new_w;
   }
 };
-struct Light63dba0 {
+struct Light63db70 {
   char pad0[0x10];
   LightVec4 light_position;   // 0x10
   LightVec4 light_direction4; // 0x20
@@ -293,7 +293,7 @@ struct Light63dba0 {
   void SetLookAt(NUVEC *eye, NUVEC *target, NUVEC *up);
 };
 
-void Light63dba0::SetLookAt(NUVEC *eye, NUVEC *target, NUVEC *up) {
+void Light63db70::SetLookAt(NUVEC *eye, NUVEC *target, NUVEC *up) {
   light_direction4.SetXYZW(target->x - eye->x, target->y - eye->y,
                            target->z - eye->z, 0.0f);
   {
@@ -307,7 +307,7 @@ void Light63dba0::SetLookAt(NUVEC *eye, NUVEC *target, NUVEC *up) {
   NuMtxLookAtD3D((&view), eye, target, up);
 }
 
-struct Unk0063dc40Light {
+struct Unk0063dc10Light {
   i32 parameter_4; // 0x00
   u8 pad4[0x120 - 4];
   f32 projection[16]; // 0x120
@@ -315,7 +315,7 @@ struct Unk0063dc40Light {
                           f32 near_plane, f32 far_plane);
 };
 
-void Unk0063dc40Light::SetOrthoProjection(f32 left, f32 right, f32 bottom,
+void Unk0063dc10Light::SetOrthoProjection(f32 left, f32 right, f32 bottom,
                                           f32 top, f32 near_plane,
                                           f32 far_plane) {
   parameter_4 = 0;
@@ -323,12 +323,12 @@ void Unk0063dc40Light::SetOrthoProjection(f32 left, f32 right, f32 bottom,
                      near_plane, far_plane);
 }
 
-struct Unk63dc90Obj {
+struct Unk63dc60Obj {
   void SetParam(i32 id, f32 v);
 };
 
-void Unk63dc90Obj::SetParam(i32 id, f32 v) {
-  Unk63dc90Obj *p = this;
+void Unk63dc60Obj::SetParam(i32 id, f32 v) {
+  Unk63dc60Obj *p = this;
   switch (id) {
   case 0:
     *(f32 *)((char *)p + 0x160) = v;
@@ -375,7 +375,7 @@ void Unk63dc90Obj::SetParam(i32 id, f32 v) {
     break;
   }
 }
-void Unk_0063dda0Obj::Activate(i32 value) {
+void Unk_0063dd70Obj::Activate(i32 value) {
   if (on) {
     ((InstSurfSlots *)&nuspecial_shadow_manager)->Add((InstSurfSlot *)this);
     v = value;
@@ -383,7 +383,7 @@ void Unk_0063dda0Obj::Activate(i32 value) {
   }
 }
 
-void Unk_0063ddd0(void) {}
+void Unk_0063dda0(void) {}
 
 // from saga-pc legoapi/lighting.cpp
 void SetLights(NUVEC *colour0, NUVEC *direction0, NUVEC *colour1,
@@ -402,22 +402,22 @@ void rtlResetEx(RTL_DATA *o, i32 flag);
 void rtlApplySetScale(void *a, struct RTL_DATA *p, void *c, i32 d, void *e,
                       f32 f, i32 g);
 f32 rtlSpecularValue(char *p);
-void Unk_0058cbc0(char *p, f32 v);
-void FUN_0058c4f0(char *obj);
-void FUN_0063de30(RTL_DATA *a, f32 b);
+void Unk_0058cba0(char *p, f32 v);
+void FUN_0058c4d0(char *obj);
+void FUN_0063de00(RTL_DATA *a, f32 b);
 void SetLights_Specular_RTLDATA(RTL_DATA *a, f32 b);
 struct LvlAmbient4 {
   f32 x, y, z, w;
 };
 i32 NuRndrSetAmbientLightSpecular(const nuvec4_s *colour);
 
-struct Unk63de30Buf {
+struct Unk63de00Buf {
   int d[0xbb];
 };
-void FUN_0058c440(RTL_DATA *obj);
+void FUN_0058c420(RTL_DATA *obj);
 
-void FUN_0063de30(RTL_DATA *a, f32 b) {
-  Unk63de30Buf local = (*(Unk63de30Buf *)a->directional_lights);
+void FUN_0063de00(RTL_DATA *a, f32 b) {
+  Unk63de00Buf local = (*(Unk63de00Buf *)a->directional_lights);
   f32 *p = (f32 *)local.d;
   p[0x2c] *= b;
   p[0x2d] *= b;
@@ -431,13 +431,13 @@ void FUN_0063de30(RTL_DATA *a, f32 b) {
   p[0x3e] *= b;
   p[0x3f] *= b;
   p[0x40] *= b;
-  FUN_0058c440((RTL_DATA *)&local);
+  FUN_0058c420((RTL_DATA *)&local);
 }
 
-void FUN_0058c4b0(RTL_DATA *obj);
+void FUN_0058c490(RTL_DATA *obj);
 
 void SetLights_Specular_RTLDATA(RTL_DATA *a, f32 b) {
-  Unk63de30Buf local = (*(Unk63de30Buf *)a->directional_lights);
+  Unk63de00Buf local = (*(Unk63de00Buf *)a->directional_lights);
   f32 *p = (f32 *)local.d;
   p[0x2c] *= b;
   p[0x2d] *= b;
@@ -451,7 +451,7 @@ void SetLights_Specular_RTLDATA(RTL_DATA *a, f32 b) {
   p[0x3e] *= b;
   p[0x3f] *= b;
   p[0x40] *= b;
-  FUN_0058c4b0((RTL_DATA *)&local);
+  FUN_0058c490((RTL_DATA *)&local);
 }
 
 void SetLevelLights(void *set, f32 scale) {
@@ -466,17 +466,17 @@ void SetLevelLights(void *set, f32 scale) {
       set, ((char *)LevelLightingData), (NUVEC *)&global_camera.mtx.m30, 0,
       0x10, 1.0f, 0);
   if (rtlSpecularValue(((char *)LevelLightingData)) == 0.0f) {
-    Unk_0058cbc0(((char *)LevelLightingData), old_specular);
+    Unk_0058cba0(((char *)LevelLightingData), old_specular);
   }
-  FUN_0063de30((RTL_DATA *)LevelLightingData, scale);
-  FUN_0058c4f0(((char *)LevelLightingData));
+  FUN_0063de00((RTL_DATA *)LevelLightingData, scale);
+  FUN_0058c4d0(((char *)LevelLightingData));
   ambient.x = ((f32 *)&LevelLightingData[0xf8])[0] * scale;
   ambient.y = ((f32 *)&LevelLightingData[0xf8])[1] * scale;
   ambient.z = ((f32 *)&LevelLightingData[0xf8])[2] * scale;
   ambient.w = 128.0f;
   NuRndrSetAmbientLightSpecular((const nuvec4_s *)&ambient);
 }
-static void FUN_0063dad0(NUVEC *direction, NUVEC4 *intensity);
+static void FUN_0063daa0(NUVEC *direction, NUVEC4 *intensity);
 
 #define PanelLightScale(out, in, s)                                            \
   do {                                                                         \
@@ -486,7 +486,7 @@ static void FUN_0063dad0(NUVEC *direction, NUVEC4 *intensity);
   } while (0)
 
 // from saga-pc legoapi/lighting.cpp SetPanelLights
-void FUN_0063e140(f32 intensity) {
+void FUN_0063e110(f32 intensity) {
   NUVEC colours[3];
   NUVEC ambient;
   NUVEC *selected_colours;
@@ -505,14 +505,14 @@ void FUN_0063e140(f32 intensity) {
     selected_colours = PanelLightingColours;
     selected_ambient = &PanelLightingAmbient;
   }
-  ZeroLightSetupPrivate(&g_unk0096580c[0], &selected_colours[0],
-                        &g_unk0096580c[1], &selected_colours[1],
-                        &g_unk0096580c[2], &selected_colours[2]);
+  ZeroLightSetupPrivate(&g_unk0096480c[0], &selected_colours[0],
+                        &g_unk0096480c[1], &selected_colours[1],
+                        &g_unk0096480c[2], &selected_colours[2]);
   LightingSetAmbientLight(selected_ambient);
-  LightingSetSpecularLight(&g_unk00965854, NULL);
+  LightingSetSpecularLight(&g_unk00964854, NULL);
 }
 
-void FUN_0063e260(void *c, RTL_DATA *b, void *a) {
+void FUN_0063e230(void *c, RTL_DATA *b, void *a) {
   rtlResetEx(b, 1);
   if (c != NULL) {
     ((void (*)(void *, void *, void *, i32, i32, f32, i32))rtlApplySetScale)(
@@ -520,11 +520,11 @@ void FUN_0063e260(void *c, RTL_DATA *b, void *a) {
   }
 }
 
-const char *FUN_0063e2a0(void) { return ""; }
+const char *FUN_0063e270(void) { return ""; }
 
 char *rtlGetEnvSceneName(void) { return WORLD->config_file; }
 
-void *FUN_0063e2c0(void) { return WORLD->rtl_set; }
+void *FUN_0063e290(void) { return WORLD->rtl_set; }
 
 // from saga-pc legoapi/lighting.cpp
 void SetZeroLights(void) {
@@ -551,7 +551,7 @@ struct ShadowModeView {
 
 struct GameObject_s;
 extern GameObject_s *Player[8];
-struct Unk63f480Player {
+struct Unk63f450Player {
   char pad0[0x1fc];
   u32 flags;
   char pad200[0x7fc - 0x200];
@@ -559,23 +559,23 @@ struct Unk63f480Player {
   f32 f808;
 };
 
-extern i32 SetUnk0095e230(i32 value);
+extern i32 SetUnk0095d230(i32 value);
 
 struct Unk2ec {
   int d[0xbb];
 };
-void FUN_0063e330(void *c, f32 f, void *a, RTL_DATA *buf) {
+void FUN_0063e300(void *c, f32 f, void *a, RTL_DATA *buf) {
   Unk2ec local;
   if (buf == NULL) {
     buf = (RTL_DATA *)&local;
   }
   memset(buf, 0, 0x2ec);
   rtlResetEx(buf, 1);
-  SetUnk0095e230(0);
+  SetUnk0095d230(0);
   ((void (*)(void *, void *, void *, i32, i32, f32, i32))rtlApplySetScale)(
       a, (void *)buf, c, 0, -1, f, 0);
-  SetUnk0095e230(1);
-  FUN_0058c440(buf);
+  SetUnk0095d230(1);
+  FUN_0058c420(buf);
 }
 
 i32 NuFileExists(char *name);
@@ -656,7 +656,7 @@ struct PcShadowLightView {
   char pad7[0x119];
   f32 mtx[16];
 };
-extern "C" PcShadowLightView *FUN_00735140(void);
+extern "C" PcShadowLightView *FUN_007350f0(void);
 extern "C" void NuDynamicLightSetParameterf(void *light, i32 idx, f32 v);
 
 // nugscn_s and what follows it.
@@ -680,7 +680,7 @@ struct LgoObj {
   u32 flags;
 };
 struct WORLDINFO_s;
-extern i32 FUN_00703d20(void *a, nuvec_s *b, nuvec_s *c, nuvec_s *d);
+extern i32 FUN_00703cf0(void *a, nuvec_s *b, nuvec_s *c, nuvec_s *d);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 
 void LightGameObject(LgoObj *object, void *set) {
@@ -688,7 +688,7 @@ void LightGameObject(LgoObj *object, void *set) {
   rtlResetEx((RTL_DATA *)object->packet, 1);
   if (WORLD->current_gscn != NULL &&
       ((LgoWorld140 *)WORLD->current_gscn)->f20c != NULL) {
-    if (FUN_00703d20(((LgoWorld140 *)WORLD->current_gscn)->f20c, &object->pos,
+    if (FUN_00703cf0(((LgoWorld140 *)WORLD->current_gscn)->f20c, &object->pos,
                      &object->pk_intensity[0], &object->pk_direction[0]) != 0) {
       object->pk_intensity[0].x *= WORLD->light_scale;
       object->pk_intensity[0].y *= WORLD->light_scale;
@@ -752,7 +752,7 @@ void LightGameObject(LgoObj *object, void *set) {
 i32 qrand(void);
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 
-extern "C" void FUN_0063e9b0(GameObject_s *object) {
+extern "C" void FUN_0063e980(GameObject_s *object) {
   GameObject_s *owner = object->objptr;
   nuvec_s ambient;
   nuvec_s intensity[3];
@@ -780,7 +780,7 @@ extern "C" void FUN_0063e9b0(GameObject_s *object) {
   direction[1] = owner->old_light_direction[1];
   intensity[2] = owner->old_light_intensity[2];
   direction[2] = owner->old_light_direction[2];
-  if (g_unk00965868 == 1.0f && g_unk0096586c == 1.0f && g_unk00965870 == 1.0f) {
+  if (g_unk00964868 == 1.0f && g_unk0096486c == 1.0f && g_unk00964870 == 1.0f) {
     if (owner->flicker_time > 0.0f) {
       f32 flash = (f32)(owner->flicker_time / (f64)0.4f);
       if (owner->p54->game_character->flags144 & 0x10000000) {
@@ -789,11 +789,11 @@ extern "C" void FUN_0063e9b0(GameObject_s *object) {
         green = flash;
         blue = flash;
       } else {
-        red = (f32)(((f64)g_unk00965844 - 1.0) * flash + 1.0);
-        green = (f32)(((f64)g_unk00ad0bb4 - 1.0) * flash + 1.0);
-        blue = (f32)(((f64)g_unk00ad0bb8 - 1.0) * flash + 1.0);
+        red = (f32)(((f64)g_unk00964844 - 1.0) * flash + 1.0);
+        green = (f32)(((f64)g_unk00acfbb4 - 1.0) * flash + 1.0);
+        blue = (f32)(((f64)g_unk00acfbb8 - 1.0) * flash + 1.0);
       }
-    } else if (g_unk00965840 != 0 && (owner->b1fc & 0x80) &&
+    } else if (g_unk00964840 != 0 && (owner->b1fc & 0x80) &&
                owner->f120c > 0.0f &&
                (owner->f120c >= 2.0f ||
                 (f64)NuFmod(owner->f120c, 0.4f) >= (f64)0.2f)) {
@@ -811,22 +811,22 @@ extern "C" void FUN_0063e9b0(GameObject_s *object) {
       red = 1.4f;
       green = 1.85f;
       blue = 2.0f;
-    } else if (g_unk00ad0bc0 != NULL && g_unk00ad0bc0(owner) != 0) {
+    } else if (g_unk00acfbc0 != NULL && g_unk00acfbc0(owner) != 0) {
       f32 flicker = qrand() < 0x8000 ? 1.0f : 0.25f;
       if (owner->p54->game_character->flags144 & 0x10000000) {
         blue = flicker + flicker;
         red = green = blue;
       } else {
-        red = g_unk00ad0bbc * flicker;
-        green = g_unk00965848 * flicker;
-        blue = g_unk0096584c * flicker;
+        red = g_unk00acfbbc * flicker;
+        green = g_unk00964848 * flicker;
+        blue = g_unk0096484c * flicker;
       }
     } else if (owner->f1260 > 0.0f) {
       i32 angle = (i32)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) *
                         2.0f * 65536.0);
       red = green = blue =
           (f32)(NuSinApprox(angle) * (owner->f1260 * 0.5) + 1.0);
-    } else if (g_unk0096583c != 0 && (owner->b1fc & 0x80) &&
+    } else if (g_unk0096483c != 0 && (owner->b1fc & 0x80) &&
                owner->current_hp == 1 && owner->hitpoints > 1 &&
                owner->flicker_time < -0.5f) {
       f32 flash =
@@ -834,30 +834,30 @@ extern "C" void FUN_0063e9b0(GameObject_s *object) {
                                            (1.0f - -owner->flicker_time)) *
                                           -65536.0))) *
                 0.5 * (f64)0.333f);
-      red = (f32)(((f64)g_unk00965844 - 1.0) * flash + 1.0);
-      green = (f32)(((f64)g_unk00ad0bb4 - 1.0) * flash + 1.0);
-      blue = (f32)(((f64)g_unk00ad0bb8 - 1.0) * flash + 1.0);
+      red = (f32)(((f64)g_unk00964844 - 1.0) * flash + 1.0);
+      green = (f32)(((f64)g_unk00acfbb4 - 1.0) * flash + 1.0);
+      blue = (f32)(((f64)g_unk00acfbb8 - 1.0) * flash + 1.0);
     } else if (owner->f1534 > 0.0f && owner->b24c != -1) {
       u16 angle =
           (u16)(NuFmod((f32)(2.5 - owner->f1534), 0.5f) * 2.0f * 65536.0);
       red = green = blue = (f32)(NuSinApprox(angle) + 1.0);
     }
   } else {
-    red = g_unk00965868;
-    green = g_unk0096586c;
-    blue = g_unk00965870;
-    g_unk00965868 = g_unk0096586c = g_unk00965870 = 1.0f;
+    red = g_unk00964868;
+    green = g_unk0096486c;
+    blue = g_unk00964870;
+    g_unk00964868 = g_unk0096486c = g_unk00964870 = 1.0f;
   }
   if (owner->p54->game_character->flags13c & 0x8000) {
-    red *= g_unk009657e0;
+    red *= g_unk009647e0;
     if (red > 2.0f) {
       red = 2.0f;
     }
-    green *= g_unk009657e0;
+    green *= g_unk009647e0;
     if (green > 2.0f) {
       green = 2.0f;
     }
-    blue *= g_unk009657e0;
+    blue *= g_unk009647e0;
     if (blue > 2.0f) {
       blue = 2.0f;
     }
@@ -890,8 +890,8 @@ extern "C" f32 NuCameraCalcAperture(f32 focal, f32 root);
 struct nucamera_s;
 nucamera_s *NuCameraGetAxes(void);
 numtx_s *NuCameraGetMtx(void);
-void NuVecInvMtxRotateTranslate_00692400(nuvec_s *out, nuvec_s *v, numtx_s *m);
-void Unk_007149e0(NU_POST_DOF_PARAMETERS *src);
+void NuVecInvMtxRotateTranslate_006923d0(nuvec_s *out, nuvec_s *v, numtx_s *m);
+void Unk_007149b0(NU_POST_DOF_PARAMETERS *src);
 extern u8 CutSceneCameraCTRL;
 extern u8 cutscenecam_usefocusloc;
 extern i32 cutscenecamchange;
@@ -902,33 +902,33 @@ extern f32 cutscenecam_focalLength;
 extern f32 cutscenecam_focusDistance;
 extern nuvec_s cutscenecam_focusloc;
 
-static const f32 g_unk0086e14c = 22.0f;
-void FUN_0063f0f0(void) {
+static const f32 g_unk0086e124 = 22.0f;
+void FUN_0063f0c0(void) {
   NU_POST_DOF_PARAMETERS blk;
   nuvec_s pos;
   f32 target;
   blk.enabled = 0;
-  if (g_unk00acb71c != 0) {
-    blk.mode = g_unk00965928;
+  if (g_unk00aca71c != 0) {
+    blk.mode = g_unk00964928;
   } else {
     blk.mode = 1;
   }
-  blk.bias = (g_unk00acb71c == 0);
+  blk.bias = (g_unk00aca71c == 0);
   if (CutSceneCameraCTRL == 0 && cutscenecamchange <= 0) {
     if (Players_AveragePos(&pos, 0) != 0 || editor_active != 0) {
-      if (g_unk00ad0bc8 != 0) {
-        g_unk00ad0bd4 = dof_fstop;
-        g_unk00ad0bc8 = 0;
+      if (g_unk00acfbc8 != 0) {
+        g_unk00acfbd4 = dof_fstop;
+        g_unk00acfbc8 = 0;
       }
       target = MiniCutCam != 0 ? 23.0f : dof_fstop;
-      g_unk00ad0bd4 = (target - g_unk00ad0bd4) * 0.00390625 + g_unk00ad0bd4;
-      if (g_unk00ad0bd4 > 0.0f && g_unk00ad0bd4 < g_unk0086e14c) {
+      g_unk00acfbd4 = (target - g_unk00acfbd4) * 0.00390625 + g_unk00acfbd4;
+      if (g_unk00acfbd4 > 0.0f && g_unk00acfbd4 < g_unk0086e124) {
         blk.far_distance = NuVecDist(&GameCam->position, &pos, 0);
         blk.near_distance = NuCameraFOVToFocalLen(global_camera.fov);
-        blk.strength = NuCameraCalcAperture(blk.near_distance, g_unk00ad0bd4);
-        blk.near_distance = g_unk00965924 * blk.near_distance;
+        blk.strength = NuCameraCalcAperture(blk.near_distance, g_unk00acfbd4);
+        blk.near_distance = g_unk00964924 * blk.near_distance;
         blk.enabled = 1;
-        blk.strength = g_unk00965920 * blk.strength;
+        blk.strength = g_unk00964920 * blk.strength;
       }
     }
   } else {
@@ -939,7 +939,7 @@ void FUN_0063f0f0(void) {
       return;
     blk.near_distance = cutscenecam_focalLength;
     if (cutscenecam_usefocusloc != 0) {
-      NuVecInvMtxRotateTranslate_00692400(&pos, &cutscenecam_focusloc,
+      NuVecInvMtxRotateTranslate_006923d0(&pos, &cutscenecam_focusloc,
                                           NuCameraGetMtx());
       blk.far_distance = pos.z;
     } else {
@@ -951,12 +951,12 @@ void FUN_0063f0f0(void) {
     }
   }
   if (blk.enabled != 0) {
-    Unk_007149e0(&blk);
+    Unk_007149b0(&blk);
   }
 }
 
-void FUN_0063f340(void) {
-  PcShadowLightView *l = FUN_00735140();
+void FUN_0063f310(void) {
+  PcShadowLightView *l = FUN_007350f0();
   *(PcShadowLightView **)&PCShadowCurrentLight = l;
   l->b5 = 0;
   ((PcShadowLightView *)PCShadowCurrentLight)->b6 = 1;
@@ -974,17 +974,17 @@ void FUN_0063f340(void) {
                      300.0f);
 }
 
-static i32 FUN_0063f480(nuvec_s *out, f32 *min_val) {
+static i32 FUN_0063f450(nuvec_s *out, f32 *min_val) {
   *out = APIObjectZeroMomentumPC;
   *min_val = -1.0f;
   i32 n = 0;
   for (void **pp = (void **)Player; (i32)pp < (i32)(((void **)Player) + 2);
        pp++) {
-    if (*pp != 0 && (((Unk63f480Player *)*pp)->flags & 0x80) != 0) {
-      NuVecAdd(out, out, &((Unk63f480Player *)*pp)->pos);
-      f32 v = (*min_val > ((Unk63f480Player *)*pp)->f808)
+    if (*pp != 0 && (((Unk63f450Player *)*pp)->flags & 0x80) != 0) {
+      NuVecAdd(out, out, &((Unk63f450Player *)*pp)->pos);
+      f32 v = (*min_val > ((Unk63f450Player *)*pp)->f808)
                   ? *min_val
-                  : ((Unk63f480Player *)*pp)->f808;
+                  : ((Unk63f450Player *)*pp)->f808;
       n++;
       *min_val = v;
     }
@@ -1017,10 +1017,10 @@ void ShadowLightSetFlag(WORLDINFO_s *obj) {
   }
 }
 
-#define SHADOW_LIGHT ((Unk63dc90Obj *)PCShadowCurrentLight)
+#define SHADOW_LIGHT ((Unk63dc60Obj *)PCShadowCurrentLight)
 
-struct Unk736ba0 {
-  void FUN_00736ba0(void *camera, f32 *splits, i32 count);
+struct Unk736b50 {
+  void FUN_00736b50(void *camera, f32 *splits, i32 count);
 };
 
 f32 NuPowCached(f32 value, f32 power);
@@ -1036,12 +1036,12 @@ void SetShadowLight(void) {
   __declspec(align(16)) NUVEC4 view_direction;
   f32 secondary_strength;
   nucamera_s *camera;
-  if (g_unk00acb71c != 0) {
+  if (g_unk00aca71c != 0) {
     NUMTX *current = &NuCameraGetAxes()->mtx;
     center.x = (f64)current->m20 * 2.0 + current->m30;
     center.y = (f64)current->m21 * 2.0 + current->m31;
     center.z = (f64)current->m22 * 2.0 + current->m32;
-    g_unk0096594c = -2.0f;
+    g_unk0096494c = -2.0f;
   } else {
     if (Players_AveragePos(&center, 0) == 0) {
       if (PCShadowCurrentLight != NULL) {
@@ -1049,7 +1049,7 @@ void SetShadowLight(void) {
       }
       return;
     }
-    g_unk0096594c = WORLD->shadow_editor->height_offset;
+    g_unk0096494c = WORLD->shadow_editor->height_offset;
   }
   ((ShadowLightView *)PCShadowCurrentLight)->flag = 1;
   if (WORLD->shadow_editor == NULL) {
@@ -1065,36 +1065,36 @@ void SetShadowLight(void) {
     break;
   }
   target.x = center.x;
-  target.y = g_unk0096594c + center.y;
+  target.y = g_unk0096494c + center.y;
   target.z = center.z;
   i32 alternate = WORLD != NULL && WORLD->area != NULL &&
                   (WORLD->area->flags & 0x100) != 0 &&
                   (WORLD->current_level->flags & 0x400) == 0;
-  if (g_unk00acb71c != 0) {
+  if (g_unk00aca71c != 0) {
     direction = WORLD->shadow_editor->direction;
     secondary_strength = WORLD->shadow_editor->secondary_strength;
     eye = center;
-    eye.x -= g_unk00965948 * direction.x;
-    eye.y -= g_unk00965948 * direction.y;
-    eye.z -= g_unk00965948 * direction.z;
-  } else if (FUN_0063f480(&direction, &secondary_strength) != 0 &&
+    eye.x -= g_unk00964948 * direction.x;
+    eye.y -= g_unk00964948 * direction.y;
+    eye.z -= g_unk00964948 * direction.z;
+  } else if (FUN_0063f450(&direction, &secondary_strength) != 0 &&
              secondary_strength >= 0.0f) {
     NuVecAdd(&direction, &direction, &WORLD->shadow_editor->direction);
     NuVecNorm(&direction, &direction);
     eye = center;
-    eye.x -= g_unk00965948 * direction.x;
-    eye.y -= g_unk00965948 * direction.y;
-    eye.z -= g_unk00965948 * direction.z;
+    eye.x -= g_unk00964948 * direction.x;
+    eye.y -= g_unk00964948 * direction.y;
+    eye.z -= g_unk00964948 * direction.z;
   } else {
     eye = GameCam->position;
     eye.x = (f64)eye.x - 1.2000000476837158;
-    eye.y = g_unk00965944;
+    eye.y = g_unk00964944;
     eye.z = (f64)eye.z - 1.5;
   }
   if (alternate) {
     secondary_strength = 0.5f;
   }
-  if (g_unk00acb71c != 0) {
+  if (g_unk00aca71c != 0) {
     GAMECAMERA_s *game_cam = GameCam;
     f32 forward_y = game_cam->render_mtx.m21;
     f32 forward_z = game_cam->render_mtx.m22;
@@ -1115,16 +1115,16 @@ void SetShadowLight(void) {
       1.0 < 1.0 + (f64)view_direction.y ? 1.0 : 1.0 + (f64)view_direction.y;
   NuVecDist(&camera_position, &target, 0);
   f32 weight32 = weight;
-  NuPowCached(weight32, g_unk00965940);
+  NuPowCached(weight32, g_unk00964940);
   f32 splits[3];
-  if (g_unk00acb71c != 0) {
+  if (g_unk00aca71c != 0) {
     splits[0] = pNuCam->near_clip;
     splits[1] = WORLD->shadow_editor->distance20;
   } else {
-    splits[0] = g_unk0096593c;
+    splits[0] = g_unk0096493c;
     splits[1] = WORLD->shadow_editor->distance20;
   }
-  g_unk00ad0bd0 = 1;
+  g_unk00acfbd0 = 1;
   f32 parameter = WORLD->shadow_editor->secondary_strength;
   if (alternate) {
     parameter = secondary_strength;
@@ -1134,23 +1134,23 @@ void SetShadowLight(void) {
   SHADOW_LIGHT->SetParam(2, WORLD->shadow_editor->falloff);
   SHADOW_LIGHT->SetParam(12, WORLD->shadow_editor->softness);
   SHADOW_LIGHT->SetParam(9, WORLD->shadow_editor->bias);
-  SHADOW_LIGHT->SetParam(6, g_unk00965938);
+  SHADOW_LIGHT->SetParam(6, g_unk00964938);
   SHADOW_LIGHT->SetParam(17, WORLD->shadow_editor->softness);
   SHADOW_LIGHT->SetParam(15, WORLD->shadow_editor->bias);
-  SHADOW_LIGHT->SetParam(8, g_unk00965938);
+  SHADOW_LIGHT->SetParam(8, g_unk00964938);
   SHADOW_LIGHT->SetParam(19, WORLD->shadow_editor->distance24 <
                                      WORLD->shadow_editor->distance20
                                  ? WORLD->shadow_editor->distance24
                                  : WORLD->shadow_editor->distance20);
   SHADOW_LIGHT->SetParam(20, WORLD->shadow_editor->distance20);
-  ((Light63dba0 *)PCShadowCurrentLight)
-      ->SetLookAt(&eye, &center, &g_unk0096592c);
-  ((Unk736ba0 *)PCShadowCurrentLight)->FUN_00736ba0(camera, splits, 2);
+  ((Light63db70 *)PCShadowCurrentLight)
+      ->SetLookAt(&eye, &center, &g_unk0096492c);
+  ((Unk736b50 *)PCShadowCurrentLight)->FUN_00736b50(camera, splits, 2);
 }
 
-struct Unk73b470Scene;
-struct Unk73b470Shadows {
-  void FUN_0073b470(Unk73b470Scene *scene);
+struct Unk73b440Scene;
+struct Unk73b440Shadows {
+  void FUN_0073b440(Unk73b440Scene *scene);
 };
 int NuSpecialSetClipping(int enabled, int state);
 void NuSpecialClearShadowLights(void);
@@ -1158,7 +1158,7 @@ void NuSpecialClearShadowClipTestResults(void);
 i32 NuRndrBeginScene(i32 flags);
 void NuRndrEndScene(void);
 
-void FUN_0063faa0(i32 unused) {
+void FUN_0063fa70(i32 unused) {
   if (g_PCSettings.shadows_enabled != 0 && g_PCSettings.f45c == 2 &&
       PCShadowCurrentLight != NULL &&
       ((ShadowLightView *)PCShadowCurrentLight)->flag != 0) {
@@ -1167,10 +1167,10 @@ void FUN_0063faa0(i32 unused) {
     NuSpecialAddShadowLight(PCShadowCurrentLight);
     NuSpecialClearShadowClipTestResults();
     NuRndrBeginScene(1);
-    ((Unk_0063dda0Obj *)PCShadowCurrentLight)->Activate(0);
+    ((Unk_0063dd70Obj *)PCShadowCurrentLight)->Activate(0);
     if (WORLD->current_gscn != NULL) {
-      ((Unk73b470Shadows *)PCShadowCurrentLight)
-          ->FUN_0073b470((Unk73b470Scene *)WORLD->current_gscn);
+      ((Unk73b440Shadows *)PCShadowCurrentLight)
+          ->FUN_0073b440((Unk73b440Scene *)WORLD->current_gscn);
     }
     NuSpecialSetClipping(0, old);
     NuRndrEndScene();
@@ -1190,9 +1190,9 @@ void ResetShadowMapRendering(void) { NuSpecialClearShadowLights(); }
 // from saga-pc legoapi/lighting.cpp
 extern "C" void SetSpotLightMode(void) { NuLightSpotFadeSet(0x80808080); }
 
-void FUN_0063fb90(void) { NuSpecialClearShadowLights(); }
+void FUN_0063fb60(void) { NuSpecialClearShadowLights(); }
 
-void Unk_0063fba0(void) {
+void Unk_0063fb70(void) {
   if (g_PCSettings.shadows_enabled != 0 && g_PCSettings.f45c == 2)
     NuSpecialAddShadowLight(PCShadowCurrentLight);
 }
@@ -1216,19 +1216,19 @@ void Light_SetBit0(RTL_LIGHT *l, i32 on) {
   }
 }
 
-void Unk_0063fc20(RTL_LIGHT *o, NUVEC *v) {
+void Unk_0063fbf0(RTL_LIGHT *o, NUVEC *v) {
   o->ambient = *v;
   o->colour = *v;
 }
 
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
-void Unk_0063fc50(WORLDINFO_s *o) {
+void Unk_0063fc20(WORLDINFO_s *o) {
   o->lighting_set = (LIGHTINGSET_s *)GameBufferAlloc(
       &o->buffer_ptr, &o->buffer_end, sizeof(LIGHTINGSET_s));
 }
 
-void FUN_0063fc80(WORLDINFO_s *o, RTL_LIGHT *s, i32 id) {
+void FUN_0063fc50(WORLDINFO_s *o, RTL_LIGHT *s, i32 id) {
   if (o->lighting_set) {
     for (i32 i = 0; i < o->lighting_set->count; i++) {
       if (o->lighting_set->ids[i] == id) {
@@ -1243,7 +1243,7 @@ void FUN_0063fc80(WORLDINFO_s *o, RTL_LIGHT *s, i32 id) {
   }
 }
 
-void FUN_0063fd30(WORLDINFO_s *owner) {
+void FUN_0063fd00(WORLDINFO_s *owner) {
   if (owner->lighting_set != 0) {
     i32 i;
     for (i = 0; i < owner->lighting_set->count; i++) {
@@ -1269,17 +1269,17 @@ void FUN_0063fd30(WORLDINFO_s *owner) {
     memset(owner->lighting_set, 0, sizeof(LIGHTINGSET_s));
   }
 }
-void FUN_0058e6f0(struct RtlUpdView *view, f32 v);
+void FUN_0058e6d0(struct RtlUpdView *view, f32 v);
 
 // from saga-pc legoapi/lighting.cpp LightProcessCharacters
-void FUN_0063fe20(void *set) {
+void FUN_0063fdf0(void *set) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
     // original has a copy of each. Which function it is isn't known.
-    FUN_0063dad0(0, 0);
+    FUN_0063daa0(0, 0);
     NuVec4NormInline(0, 0);
   }
-  FUN_0058e6f0((struct RtlUpdView *)set, FRAMETIME);
+  FUN_0058e6d0((struct RtlUpdView *)set, FRAMETIME);
   GameObject_s *object = Obj;
   for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
     if ((object->flags1fc & 1) && (object->flags1fc & 0x1000)) {
@@ -1289,6 +1289,6 @@ void FUN_0063fe20(void *set) {
   }
 }
 
-void Unk_0063fe90(void) {}
+void Unk_0063fe60(void) {}
 
 void CollectionConfigDiagnostic(void) {}

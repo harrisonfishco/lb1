@@ -20,21 +20,21 @@ static void *Query(unsigned int id) {
 }
 
 // The three below read and set how the frames are split between several GPUs
-// (SLI). CD3DCore::FUN_0052bec0 is their only caller.
+// (SLI). CD3DCore::FUN_0052bea0 is their only caller.
 
-int FUN_0053267c(void *device, unsigned int *state) {
+int FUN_0053265c(void *device, unsigned int *state) {
   typedef int(__cdecl * Function)(void *, unsigned int *);
   Function function = (Function)Query(0x694bff4d);
   return function != NULL ? function(device, state) : NVAPI_NO_IMPLEMENTATION;
 }
 
-int FUN_00532682(void *device, int value) {
+int FUN_00532662(void *device, int value) {
   typedef int(__cdecl * Function)(void *, int);
   Function function = (Function)Query(0xbfdc062c);
   return function != NULL ? function(device, value) : NVAPI_NO_IMPLEMENTATION;
 }
 
-int FUN_00532688(void *device, unsigned int *state) {
+int FUN_00532668(void *device, unsigned int *state) {
   typedef int(__cdecl * Function)(void *, unsigned int *);
   Function function = (Function)Query(0xa8f2daa6);
   return function != NULL ? function(device, state) : NVAPI_NO_IMPLEMENTATION;
@@ -42,4 +42,4 @@ int FUN_00532688(void *device, unsigned int *state) {
 
 // From the library of NVIDIA PerfKit (nvpmapi.dll), a profiler for developers.
 // Players do not have it, and then the original does nothing either.
-void FUN_005328b6() {}
+void FUN_00532896() {}

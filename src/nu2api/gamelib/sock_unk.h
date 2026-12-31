@@ -1,5 +1,5 @@
 #pragma once
-// Sock types (gamelib/unk_0067e270.cpp).
+// Sock types (gamelib/unk_0067e240.cpp).
 
 #include "../nucore/common.h"
 #include "../numath/nuvec.h"

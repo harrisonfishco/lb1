@@ -16,15 +16,15 @@ typedef struct nugscn_s nugscn_s;
 typedef struct nugscn_s nugscn_s;
 
 extern struct nugscn_s *edbits_things_scene;
-extern void *unk_00a28d08;
+extern void *unk_00a27d08;
 
-void SetUnk00a28d00(void *value) { unk_00a28d00 = value; }
+void SetUnk00a27d00(void *value) { unk_00a27d00 = value; }
 
 void edbitsRegisterThingsScene(struct nugscn_s *scene) {
   edbits_things_scene = scene;
 }
 
-void SetUnk00a28d08(void *value) { unk_00a28d08 = value; }
+void SetUnk00a27d08(void *value) { unk_00a27d08 = value; }
 
 // TCS layout, from saga-pc gameapi/edptl.h
 typedef struct PC_EDGRAINDIVIDUAL { // size 0x20
@@ -49,15 +49,15 @@ char *NuSpecialGetName(nuhspecial_s *sp);
 i32 NuGScnNumSpecials(struct nugscn_s *scene);
 void NuGScnGetSpecial(nuhspecial_s *out, struct nugscn_s *scene, i32 idx);
 
-i32 Unk_00561590(void) { return -1; }
+i32 Unk_00561570(void) { return -1; }
 
-extern i32 g_unk0095df50;
+extern i32 g_unk0095cf50;
 
-void Unk_005615a0(i32 value) { g_unk0095df50 = value; }
+void Unk_00561580(i32 value) { g_unk0095cf50 = value; }
 
-void Unk_005615b0(void) {}
+void Unk_00561590(void) {}
 
-i32 Unk_005615c0(void) { return 0; }
+i32 Unk_005615a0(void) { return 0; }
 
 i32 edbitsFindSpecialByName(char *name, struct nugscn_s *scene) {
   if (scene != 0) {
@@ -148,9 +148,9 @@ void edbitsRegisterDataPath(char *path) {
   }
 }
 
-void Unk_00561760(void) {}
+void Unk_00561740(void) {}
 
-void Unk_00561770(void) {}
+void Unk_00561750(void) {}
 
 // from saga-pc gameapi/gameliball.cpp
 PC_EDGRAINDIVIDUAL *GetIndGrassClump(i32 clump, i32 element) {
@@ -158,7 +158,7 @@ PC_EDGRAINDIVIDUAL *GetIndGrassClump(i32 clump, i32 element) {
                          element];
 }
 
-// LB1 layout, offsets from the edgra code (0x561840).
+// LB1 layout, offsets from the edgra code (0x561820).
 typedef struct PC_EDGRACLUMP { // size 0x50
   u32 unknown_00;
   i32 element_count;    // 0x04
@@ -186,8 +186,8 @@ typedef struct PC_EDGRACLUMP { // size 0x50
   NUVEC *vector_buffer; // 0x4c
 } PC_EDGRACLUMP;
 
-extern i32 EdgraMaxIndividualClumps; // 0x00a29520
-extern PC_EDGRACLUMP *GrassClumps;   // 0x00a29528
+extern i32 EdgraMaxIndividualClumps; // 0x00a28520
+extern PC_EDGRACLUMP *GrassClumps;   // 0x00a28528
 
 void NuWindSetup(u8 **mem, i32 unused, i32 arg, i32 count);
 void NuFadeObjSetup(VARIPTR *buffer, VARIPTR *buffer_end, i32 max_data,
@@ -223,7 +223,7 @@ typedef struct EdgraSample {
 
 extern f32 NuFsqrt(f32 f);
 f32 NuRandFloatSeeded(u32 *seed);
-f32 *FUN_0067b920(f32 *out, void *pos);
+f32 *FUN_0067b8f0(f32 *out, void *pos);
 
 // from saga-pc gameapi/gameliball.cpp (edgraCalculatePage)
 void edgraCalculatePage(i8 page, i32 calculate_vectors) {
@@ -434,7 +434,7 @@ void edgraCalculatePage(i8 page, i32 calculate_vectors) {
       if (GrassClumps[clump_index].kind == 3) {
         if (terrain_enabled && calculate_vectors) {
           f32 tmp[3];
-          NUVEC terrain = *(NUVEC *)FUN_0067b920(tmp, &position);
+          NUVEC terrain = *(NUVEC *)FUN_0067b8f0(tmp, &position);
           GrassClumps[clump_index].vector_buffer[element] = terrain;
         }
         NuMtxSetIdentity(matrix);
@@ -463,7 +463,7 @@ void edgraCalculatePage(i8 page, i32 calculate_vectors) {
       } else {
         if (terrain_enabled && calculate_vectors) {
           f32 tmp[3];
-          NUVEC terrain = *(NUVEC *)FUN_0067b920(tmp, &position);
+          NUVEC terrain = *(NUVEC *)FUN_0067b8f0(tmp, &position);
           GrassClumps[clump_index].vector_buffer[element] = terrain;
         }
         NuMtxSetIdentity(matrix);
@@ -516,17 +516,17 @@ extern i16 EdFileReadShort(void);
 extern char EdFileReadChar(void);
 extern u8 EdFileReadUnsignedChar(void);
 
-void Unk_005621d0(void) {}
+void Unk_005621b0(void) {}
 
-void Unk_005621e0(void) {}
+void Unk_005621c0(void) {}
 
-extern i32 g_unk00a29560;
+extern i32 g_unk00a28560;
 
-void Unk_005621f0(i32 value) { g_unk00a29560 = value; }
+void Unk_005621d0(i32 value) { g_unk00a28560 = value; }
 
-extern i32 g_unk00a2955c;
+extern i32 g_unk00a2855c;
 
-void Unk_00562200(i32 value) { g_unk00a2955c = value; }
+void Unk_005621e0(i32 value) { g_unk00a2855c = value; }
 
 // name is a pairing hint (saga-pc-guess): verify
 void FileLoadSingleEffectType(DEBRIS_INFO *destination, i32 version,
@@ -861,16 +861,16 @@ void FileLoadSingleEffectType(DEBRIS_INFO *destination, i32 version,
   }
 }
 
-void FUN_00562be0(void) {
+void FUN_00562bc0(void) {
   i32 i;
   for (i = 0; i < 512; ++i) {
     edpp_ptls[i].instance_id = -1;
   }
   for (i = 0; i < 8; ++i) {
     edpp_page_used[i] = 0;
-    g_unk00a0fa1c[i] = 0;
-    g_unk009e8954[i] = 0;
+    g_unk00a0ea1c[i] = 0;
+    g_unk009e7954[i] = 0;
   }
-  g_unk00a29550 = 0;
-  g_unk009e89a8 = 0;
+  g_unk00a28550 = 0;
+  g_unk009e79a8 = 0;
 }

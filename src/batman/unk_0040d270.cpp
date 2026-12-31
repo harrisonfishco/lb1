@@ -29,15 +29,15 @@
 #include "worldinfo_unk.h"
 
 extern const char g_unk00851574[4] = {-62, -79};
-i32 g_unk00935884 = 1;
-f32 g_unk00935888 = 3.25f;
-f32 g_unk0093588c = 3.5f;
-f32 g_unk00935890 = 2.0f;
-BATARANG_s DAT_009be678[8] = {0};
-u32 g_unk009bf2f8[8][0x210] = {0};
-i32 g_unk009c34f8 = 0;
-i32 g_unk009c34fc = 0;
-f32 g_unk009c3500 = 0.0f;
+i32 g_unk00934884 = 1;
+f32 g_unk00934888 = 3.25f;
+f32 g_unk0093488c = 3.5f;
+f32 g_unk00934890 = 2.0f;
+BATARANG_s DAT_009bd678[8] = {0};
+u32 g_unk009be2f8[8][0x210] = {0};
+i32 g_unk009c24f8 = 0;
+i32 g_unk009c24fc = 0;
+f32 g_unk009c2500 = 0.0f;
 
 static f32 NuFabs(f32 f);
 static f32 NuFdiv(f32 a, f32 b);
@@ -61,7 +61,7 @@ static i32 FUN_0040d5f0(BATARANG_s *g, void *id) {
   if (g != 0) {
     n = 1;
   } else {
-    g = DAT_009be678;
+    g = DAT_009bd678;
     n = 8;
   }
   for (i32 i = 0; i < n; i++, g = g + 1) {
@@ -75,7 +75,7 @@ static i32 FUN_0040d5f0(BATARANG_s *g, void *id) {
 }
 
 i32 Cheat_IsOn(CHEAT_s *cheat);
-extern CHEAT_s g_unk00936f10[71];
+extern CHEAT_s g_unk00935f10[71];
 
 static i32 FUN_0040d670(BATARANG_s *b, void *selected, i32 type) {
   if (0) {
@@ -86,7 +86,7 @@ static i32 FUN_0040d670(BATARANG_s *b, void *selected, i32 type) {
   i32 limit = 5;
   if (selected == 0)
     return 0;
-  if (Cheat_IsOn(&g_unk00936f10[CHEAT_MOREBATARANGTARGETS]))
+  if (Cheat_IsOn(&g_unk00935f10[CHEAT_MOREBATARANGTARGETS]))
     limit = 10;
   if (b->count >= limit) {
     if ((i32)(GameTimer.time_elapsed / (f64)0.2f) ==
@@ -143,11 +143,11 @@ extern i16 id_WEIRDO2;
 extern i16 id_PENGUIN_GOON_GUN;
 extern i16 id_JOKER_GOON_GUN;
 extern i16 id_RIDDLER_GOON_GUN;
-extern i32 g_unk009ca814;
+extern i32 g_unk009c9814;
 struct LEVELDATA_s;
-extern LEVELDATA_s *g_unk009ca870;
+extern LEVELDATA_s *g_unk009c9870;
 struct LEVELDATA_s;
-extern LEVELDATA_s *g_unk009ca878;
+extern LEVELDATA_s *g_unk009c9878;
 
 // NuFabs through an f32 result, as in saga-pc's batarang.cpp: 12 B more frame.
 static __forceinline f32 Unk_Fabs_0040d7a0(f32 f) {
@@ -220,13 +220,13 @@ static i32 FUN_0040d7a0(WORLDINFO_s *w, GameObject_s *object, i32 automatic) {
       continue;
     if (FUN_0040d5f0(batarang, candidate))
       continue;
-    if (*(i32 *)&world->current_level == g_unk009ca814 &&
+    if (*(i32 *)&world->current_level == g_unk009c9814 &&
         (candidate->flags140c & 0x80000000))
       continue;
-    if (*(i32 *)&world->current_level == (i32)g_unk009ca878 &&
+    if (*(i32 *)&world->current_level == (i32)g_unk009c9878 &&
         (candidate->flags140c & 0x80000000))
       continue;
-    if (*(i32 *)&world->current_level == (i32)g_unk009ca870 &&
+    if (*(i32 *)&world->current_level == (i32)g_unk009c9870 &&
         (candidate->flags140c & 0x80000000) && context == 0x5b)
       continue;
     if (automatic != 0) {
@@ -381,7 +381,7 @@ void FUN_0040e1e0(GameObject_s *object, i32 mode) {
   object->batarang->active = 1;
   object->batarang->current = 0;
   object->batarang->flight_time = 0.0f;
-  f32 scale = Cheat_IsOn(&g_unk00936f10[CHEAT_FASTBATARANGS]) ? 2.0f : 1.0f;
+  f32 scale = Cheat_IsOn(&g_unk00935f10[CHEAT_FASTBATARANGS]) ? 2.0f : 1.0f;
   object->batarang->velocity.x =
       (f32)(NuSinApprox(object->movement_facing_angle) * 4.0 * scale);
   object->batarang->velocity.y = (f32)(object->velocity.y * 0.5);
@@ -548,54 +548,54 @@ void FUN_0040e830(GameObject_s *o) {
 }
 
 void Unk_0040e990(void) {
-  DAT_009be678->active = 0;
-  DAT_009be678->count = 0;
-  DAT_009be678->owner = 0;
-  DAT_009be678->object = 0x1f;
-  DAT_009be678->glow_object = 0x20;
-  DAT_009be678->ribbon = 0;
-  DAT_009be678[1].active = 0;
-  DAT_009be678[1].count = 0;
-  DAT_009be678[1].owner = 0;
-  DAT_009be678[1].object = 0x1f;
-  DAT_009be678[1].glow_object = 0x20;
-  DAT_009be678[1].ribbon = 0;
-  DAT_009be678[2].active = 0;
-  DAT_009be678[2].count = 0;
-  DAT_009be678[2].owner = 0;
-  DAT_009be678[2].object = 0x1f;
-  DAT_009be678[2].glow_object = 0x20;
-  DAT_009be678[2].ribbon = 0;
-  DAT_009be678[3].active = 0;
-  DAT_009be678[3].count = 0;
-  DAT_009be678[3].owner = 0;
-  DAT_009be678[3].object = 0x1f;
-  DAT_009be678[3].glow_object = 0x20;
-  DAT_009be678[3].ribbon = 0;
-  DAT_009be678[4].active = 0;
-  DAT_009be678[4].count = 0;
-  DAT_009be678[4].owner = 0;
-  DAT_009be678[4].object = 0x1f;
-  DAT_009be678[4].glow_object = 0x20;
-  DAT_009be678[4].ribbon = 0;
-  DAT_009be678[5].active = 0;
-  DAT_009be678[5].count = 0;
-  DAT_009be678[5].owner = 0;
-  DAT_009be678[5].object = 0x1f;
-  DAT_009be678[5].glow_object = 0x20;
-  DAT_009be678[5].ribbon = 0;
-  DAT_009be678[6].active = 0;
-  DAT_009be678[6].count = 0;
-  DAT_009be678[6].owner = 0;
-  DAT_009be678[6].object = 0x1f;
-  DAT_009be678[6].glow_object = 0x20;
-  DAT_009be678[6].ribbon = 0;
-  DAT_009be678[7].active = 0;
-  DAT_009be678[7].count = 0;
-  DAT_009be678[7].owner = 0;
-  DAT_009be678[7].object = 0x1f;
-  DAT_009be678[7].glow_object = 0x20;
-  DAT_009be678[7].ribbon = 0;
+  DAT_009bd678->active = 0;
+  DAT_009bd678->count = 0;
+  DAT_009bd678->owner = 0;
+  DAT_009bd678->object = 0x1f;
+  DAT_009bd678->glow_object = 0x20;
+  DAT_009bd678->ribbon = 0;
+  DAT_009bd678[1].active = 0;
+  DAT_009bd678[1].count = 0;
+  DAT_009bd678[1].owner = 0;
+  DAT_009bd678[1].object = 0x1f;
+  DAT_009bd678[1].glow_object = 0x20;
+  DAT_009bd678[1].ribbon = 0;
+  DAT_009bd678[2].active = 0;
+  DAT_009bd678[2].count = 0;
+  DAT_009bd678[2].owner = 0;
+  DAT_009bd678[2].object = 0x1f;
+  DAT_009bd678[2].glow_object = 0x20;
+  DAT_009bd678[2].ribbon = 0;
+  DAT_009bd678[3].active = 0;
+  DAT_009bd678[3].count = 0;
+  DAT_009bd678[3].owner = 0;
+  DAT_009bd678[3].object = 0x1f;
+  DAT_009bd678[3].glow_object = 0x20;
+  DAT_009bd678[3].ribbon = 0;
+  DAT_009bd678[4].active = 0;
+  DAT_009bd678[4].count = 0;
+  DAT_009bd678[4].owner = 0;
+  DAT_009bd678[4].object = 0x1f;
+  DAT_009bd678[4].glow_object = 0x20;
+  DAT_009bd678[4].ribbon = 0;
+  DAT_009bd678[5].active = 0;
+  DAT_009bd678[5].count = 0;
+  DAT_009bd678[5].owner = 0;
+  DAT_009bd678[5].object = 0x1f;
+  DAT_009bd678[5].glow_object = 0x20;
+  DAT_009bd678[5].ribbon = 0;
+  DAT_009bd678[6].active = 0;
+  DAT_009bd678[6].count = 0;
+  DAT_009bd678[6].owner = 0;
+  DAT_009bd678[6].object = 0x1f;
+  DAT_009bd678[6].glow_object = 0x20;
+  DAT_009bd678[6].ribbon = 0;
+  DAT_009bd678[7].active = 0;
+  DAT_009bd678[7].count = 0;
+  DAT_009bd678[7].owner = 0;
+  DAT_009bd678[7].object = 0x1f;
+  DAT_009bd678[7].glow_object = 0x20;
+  DAT_009bd678[7].ribbon = 0;
 }
 
 extern WORLDINFO_s *WORLD;
@@ -616,7 +616,7 @@ static void FUN_0040eb00(GameObject_s *plr, i32 arg) {
 }
 
 struct numtx_s;
-void FUN_006858d0(numtx_s *m, i32 angle, nuvec_s *axis);
+void FUN_006858a0(numtx_s *m, i32 angle, nuvec_s *axis);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 i32 Cheat_IsOn(CHEAT_s *cheat);
 
@@ -624,7 +624,7 @@ i32 FUN_0040eb80(BATARANG_s *batarang, nuvec_s *normal) {
   if (batarang == 0 || normal == 0) {
     return 0;
   }
-  u32 step = Cheat_IsOn(&g_unk00936f10[CHEAT_FASTBATARANGS]) ? 25 : 10;
+  u32 step = Cheat_IsOn(&g_unk00935f10[CHEAT_FASTBATARANGS]) ? 25 : 10;
   if (batarang->bounces > 4) {
     batarang->flags &= ~1u;
     --batarang->bounces;
@@ -647,7 +647,7 @@ i32 FUN_0040eb80(BATARANG_s *batarang, nuvec_s *normal) {
   f32 cosine = NuFdiv(dot, magnitudes);
   // An i16 in the original, as move_unk.cpp's Jumping_AcosFromSin.
   i32 angle = (i16)(0x4000 - ((i16 (*)(f32))NuASin)(cosine));
-  FUN_006858d0((numtx_s *)rotation, 0x8000 - angle * 2, &axis);
+  FUN_006858a0((numtx_s *)rotation, 0x8000 - angle * 2, &axis);
   NuVecMtxRotate(&reflected_velocity, &reflected_velocity, (numtx_s *)rotation);
   f32 speed = NuVecNorm(&original_velocity, &original_velocity);
   NuVecNorm(&reflected_velocity, &reflected_velocity);
@@ -713,7 +713,7 @@ void FUN_0040f070(void) {
                      65536.0)) *
                 (f64)0.15f +
             (f64)0.85f);
-  BATARANG_s *r = DAT_009be678;
+  BATARANG_s *r = DAT_009bd678;
   for (i32 i = 0; i < 8; i++, r++) {
     if (r->active) {
       NuMtxSetRotationZ((numtx_s *)mtx, r->roll);
@@ -737,7 +737,7 @@ void FUN_0040f070(void) {
 
 // from saga-pc legogame/batarang.cpp Batarangs_CheckLostData
 void FUN_0040f1e0(void *data) {
-  BATARANG_s *r = DAT_009be678;
+  BATARANG_s *r = DAT_009bd678;
   for (i32 i = 0; i < 8; ++i, ++r) {
     if (r->owner == data) {
       FUN_0040e630(r);
@@ -817,8 +817,8 @@ void FUN_0040f450(GameObject_s *o_) {
 extern GameObject_s *Player[8];
 extern GameObject_s *player;
 extern GameObject_s *player2;
-extern i32 g_unk009ca7bc;
-extern i32 g_unk009ca7c0;
+extern i32 g_unk009c97bc;
+extern i32 g_unk009c97c0;
 AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
 
 struct Unk40f480Obj {
@@ -827,7 +827,7 @@ struct Unk40f480Obj {
   char pad8c[0xb94 - 0x8c];
   u32 *mask;
 };
-extern struct TIMER_s g_unk00a96060;
+extern struct TIMER_s g_unk00a95060;
 
 void Unk_0040f480(WORLDINFO_s *sys_, Unk40f480Obj *obj) {
   WORLDINFO_s *sys = sys_;
@@ -862,7 +862,7 @@ void Unk_0040f480(WORLDINFO_s *sys_, Unk40f480Obj *obj) {
         struct {
           f32 x, y, z;
         } tmp;
-        mask[bestIdx + 0x10] = g_unk00a96060.update_count;
+        mask[bestIdx + 0x10] = g_unk00a95060.update_count;
         mask[bestIdx >> 5] &= ~(1 << (bestIdx & 0x1f));
         NuVecSub((nuvec_s *)&tmp, &bestEnt->mid_position, (nuvec_s *)obj->pos);
         if (!NewRayCastScaleYMask((nuvec_s *)obj->pos, (nuvec_s *)&tmp, 0.0f,
@@ -882,8 +882,8 @@ i32 Batarang_UpdateHint(void *hint) {
     i32 fl;
     if (p != 0 && (fl = p->flags1fc, (fl & 0x80)) && (fl & 0x1000) &&
         p->b257 == 0 && p->p1144 != 0) {
-      if ((i32)WORLD->current_level == g_unk009ca7bc ||
-          (i32)WORLD->current_level == g_unk009ca7c0) {
+      if ((i32)WORLD->current_level == g_unk009c97bc ||
+          (i32)WORLD->current_level == g_unk009c97c0) {
         char *area = ((char *(*)(AISYS_s *, const char *))AISysFindArea)(
             WORLD->aisys, "SniperArea");
         i32 idx = (area - (char *)WORLD->aisys->areas) >> 6;
@@ -987,7 +987,7 @@ void Unk0040fa30(GameObject_s *obj, ADDGAMEMSG *msg, u8 alpha, f32 scale) {
                        &obj->batarang->aim_trail[i - 1], 0) != 0.0f) {
         msg->position = &obj->batarang->aim_trail[i];
         msg->alpha = (u8)(NuPowCached(0.75f, (f32)j) *
-                          ((g_unk00a96078 * (f64)0.2f + (f64)0.8f) * 128.0));
+                          ((g_unk00a95078 * (f64)0.2f + (f64)0.8f) * 128.0));
         AddGameMsg(msg);
       }
       j -= 2;
@@ -998,19 +998,19 @@ void Unk0040fa30(GameObject_s *obj, ADDGAMEMSG *msg, u8 alpha, f32 scale) {
   msg->alpha = alpha;
   AddGameMsg(msg);
 }
-extern char *g_unk00936e6c[5];
-extern u32 g_unk0095f728;
-extern u32 g_unk0095f72c;
-extern i32 g_unk009604e4;
-extern i32 g_unk009604f0;
+extern char *g_unk00935e6c[5];
+extern u32 g_unk0095e728;
+extern u32 g_unk0095e72c;
+extern i32 g_unk0095f4e4;
+extern i32 g_unk0095f4f0;
 i32 Unk_0040f840(GameObject_s *obj);
 void Unk_0040f480(WORLDINFO_s *sys_, Unk40f480Obj *obj);
 void FUN_0040e830(GameObject_s *obj);
 static i32 FUN_0040d7a0(WORLDINFO_s *w, GameObject_s *object, i32 a);
 i32 ObjLandReady(GameObject_s *obj);
-void FUN_005cf760(GameObject_s *obj, i32 type, i32 sfx);
+void FUN_005cf740(GameObject_s *obj, i32 type, i32 sfx);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 unused);
-i32 FUN_0073c990(f32 v);
+i32 FUN_0073c960(f32 v);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 i32 Cheat_IsOn(CHEAT_s *cheat);
 
@@ -1035,7 +1035,7 @@ void FUN_0040fc20(GameObject_s *o_) {
       } else {
         o->context_timer -= FRAMETIME;
         if (o->context_timer <= 0.0f) {
-          if (o->p112c->buttons_held & g_unk0095f72c) {
+          if (o->p112c->buttons_held & g_unk0095e72c) {
             if (!Unk_0040f840(o)) {
               o->f1270 = 0.0f;
               *(u8 *)&o->character_context = 0xff;
@@ -1062,16 +1062,16 @@ void FUN_0040fc20(GameObject_s *o_) {
       if (st != 0x6e || (o->p54->game_character->flags13c & 0x80000)) {
         o->flags130c |= 0x1000000;
         o->context_variant_flags |= 0x20000;
-        if (o->p112c->buttons_pressed & g_unk0095f728) {
+        if (o->p112c->buttons_pressed & g_unk0095e728) {
           FUN_0040e630(o->batarang);
           o->flags130c &= 0xfeffffff;
           o->f1270 = 0.0f;
-          FUN_005cf760(o, 0, -1);
+          FUN_005cf740(o, 0, -1);
           return;
         }
       }
       i32 hold =
-          (o->p112c->buttons_held & g_unk0095f72c) || o->context_timer < 0.3f;
+          (o->p112c->buttons_held & g_unk0095e72c) || o->context_timer < 0.3f;
       if (hold) {
         if (((i32 *)o->p50->animations)[o->context_animation] == 0 ||
             AnimPlaying((ANIMPACKET_s *)&o->anim_time, o->context_animation, 1,
@@ -1119,7 +1119,7 @@ void FUN_0040fc20(GameObject_s *o_) {
           }
         }
         if (o->batarang->count < 5 ||
-            (Cheat_IsOn(&g_unk00936f10[CHEAT_MOREBATARANGTARGETS]) &&
+            (Cheat_IsOn(&g_unk00935f10[CHEAT_MOREBATARANGTARGETS]) &&
              o->batarang->count < 10)) {
           if (FUN_0040d7a0(WORLD, o, 0) && (o->flags1fc & 0x80)) {
             NewBuzzFrames((nupad_s *)o->p112c->bound_pad, 1, 0);
@@ -1129,18 +1129,18 @@ void FUN_0040fc20(GameObject_s *o_) {
         }
         f64 ramp = o->context_timer < 0.25f ? o->context_timer * 4.0 : 1.0f;
         Unk0040fa30(o, &msg,
-                    (u8)(ramp * ((g_unk00a96078 * 0.2f + 0.8f) * 128.0)),
+                    (u8)(ramp * ((g_unk00a95078 * 0.2f + 0.8f) * 128.0)),
                     amp * 0.5 + 0.5);
-        if (g_unk00935884 != 0) {
+        if (g_unk00934884 != 0) {
           msg.text = "[  ]";
           msg.b4f = 0;
         } else {
-          msg.text = g_unk00936e6c[1];
+          msg.text = g_unk00935e6c[1];
           msg.b4f = 4;
         }
-        msg.scale = g_unk00935888;
+        msg.scale = g_unk00934888;
         msg.flags = 0x87;
-        msg.alpha = (u8)((0.8f - g_unk00a96078 * 0.2f) * 128.0);
+        msg.alpha = (u8)((0.8f - g_unk00a95078 * 0.2f) * 128.0);
         for (i = 0; i < o->batarang->count; i++) {
           if (FUN_0040e510(o->batarang, i, &vec)) {
             msg.position = &vec;
@@ -1150,10 +1150,10 @@ void FUN_0040fc20(GameObject_s *o_) {
       } else {
         if (o->batarang->count > 0) {
           FUN_0040e830(o);
-        } else if (st == g_unk009604e4) {
+        } else if (st == g_unk0095f4e4) {
           o->context_variant_flags &= 0xfffffdff;
           o->character_context = 0x46;
-        } else if (st == g_unk009604f0) {
+        } else if (st == g_unk0095f4f0) {
           o->character_context = 0x44;
         } else if (st == 0x4d) {
           *(u8 *)&o->character_context = 0xff;
@@ -1162,12 +1162,12 @@ void FUN_0040fc20(GameObject_s *o_) {
     } else if (o->context_phase == 1) {
       f32 *anim = 0;
       o->context_variant_flags &= 0xfffdffff;
-      if (o->p112c->buttons_pressed & g_unk0095f728) {
+      if (o->p112c->buttons_pressed & g_unk0095e728) {
         o->landing_followup = 1;
       }
       if (((o->context_variant_flags >> 6) & 1) && o->landing_followup == 1 &&
           o->context_timer >= 0.2f) {
-        FUN_005cf760(o, 0, -1);
+        FUN_005cf740(o, 0, -1);
         o->flags1310 |= 0x8000;
       } else if (((o->context_variant_flags >> 6) & 1) &&
                  o->p112c->input_magnitude > 0.0f && o->context_timer >= 0.3f &&
@@ -1224,8 +1224,8 @@ void NuVecRotateZ(nuvec_s *out, nuvec_s *v, i32 a);
 extern "C" void NewRayCastGetImpactNormal(NUVEC *normal);
 i32 FUN_0040eb80(BATARANG_s *batarang, nuvec_s *normal);
 void Unk_0040eee0(BATARANG_s *o);
-void FUN_005d7a10(NUVEC *points, f32 duration, u32 colour,
-                  struct Unk5d7ee0Node **handle, i32 mode, void *owner);
+void FUN_005d79f0(NUVEC *points, f32 duration, u32 colour,
+                  struct Unk5d7ec0Node **handle, i32 mode, void *owner);
 void AddVariableShotDebrisEffectTimed5(i32 effect_index, NUVEC *position,
                                        NUVEC *momentum, NUVEC *position_delta,
                                        i32 count, f32 duration,
@@ -1260,7 +1260,7 @@ i32 FUN_004108c0(BATARANG_s *obj, nuvec_s *out) {
   if (out != 0) {
     *out = pos;
   }
-  rate = Cheat_IsOn(&g_unk00936f10[CHEAT_FASTBATARANGS]) ? 10.0f : 5.0f;
+  rate = Cheat_IsOn(&g_unk00935f10[CHEAT_FASTBATARANGS]) ? 10.0f : 5.0f;
   if (obj->flight_time > 1.0f) {
     rate += (obj->flight_time - 1.0) * 5.0;
   }
@@ -1272,7 +1272,7 @@ i32 FUN_004108c0(BATARANG_s *obj, nuvec_s *out) {
     NuVecSub(&dir, &pos, &obj->position);
     NuVecNorm(&dir, &dir);
     nuvec_s *vel = &obj->velocity;
-    if (Cheat_IsOn(&g_unk00936f10[CHEAT_FASTBATARANGS])) {
+    if (Cheat_IsOn(&g_unk00935f10[CHEAT_FASTBATARANGS])) {
       NuVecScale(&dir, &dir, 7.5f);
     } else {
       NuVecScale(&dir, &dir, 5.0f);
@@ -1314,14 +1314,14 @@ i32 FUN_004108c0(BATARANG_s *obj, nuvec_s *out) {
   NuVecAdd(&seg[0], &obj->position, &offset);
   NuVecSub(&seg[1], &obj->position, &offset);
   if (obj->owner != 0 && (info = obj->owner->p1144) != 0) {
-    if ((info->b14 & 1) && Cheat_IsOn(&g_unk00936f10[CHEAT_FLAMINGBATARANGS])) {
+    if ((info->b14 & 1) && Cheat_IsOn(&g_unk00935f10[CHEAT_FLAMINGBATARANGS])) {
       effect[0] = 0x75;
       amount[0] = 20.0f;
       effect[1] = 0x7d;
       amount[1] = 75.0f;
       colour = 0xff007fff;
     } else if ((obj->owner->p1144->b14 & 0x10) &&
-               Cheat_IsOn(&g_unk00936f10[CHEAT_FREEZINGBATARANGS])) {
+               Cheat_IsOn(&g_unk00935f10[CHEAT_FREEZINGBATARANGS])) {
       effect[0] = 0x7e;
       amount[0] = 75.0f;
       colour = 0xffffbf00;
@@ -1343,7 +1343,7 @@ i32 FUN_004108c0(BATARANG_s *obj, nuvec_s *out) {
       colour = 0xffffffff;
     }
   }
-  FUN_005d7a10(seg, 0.25f, colour, &obj->ribbon, 0, obj);
+  FUN_005d79f0(seg, 0.25f, colour, &obj->ribbon, 0, obj);
   for (i = 0; i < 2; i++) {
     if (amount[i] > 0.0f && effect[i] != -1 &&
         WORLD->debris_sys->entries[effect[i]].effect != -1) {
@@ -1357,18 +1357,18 @@ i32 FUN_004108c0(BATARANG_s *obj, nuvec_s *out) {
   return arrived;
 }
 
-// The 8 craft records at 0x9be678 (0x190 bytes each).
+// The 8 craft records at 0x9bd678 (0x190 bytes each).
 extern u16 id_CATWOMAN;
 extern i16 id_PENGUIN;
 extern i16 id_POISONBATTRAP;
 struct LEVELDATA_s;
-extern LEVELDATA_s *g_unk009ca7cc;
+extern LEVELDATA_s *g_unk009c97cc;
 struct LEVELDATA_s;
-extern LEVELDATA_s *g_unk009ca80c;
-extern i32 g_unk00ac7460;
-extern f32 Unk009612e4;
-extern u32 g_unk0095f72c;
-extern i32 g_unk00ac73a8;
+extern LEVELDATA_s *g_unk009c980c;
+extern i32 g_unk00ac6460;
+extern f32 Unk009602e4;
+extern u32 g_unk0095e72c;
+extern i32 g_unk00ac63a8;
 extern ADDGAMEMSG AddGameMsg_Default;
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
@@ -1412,8 +1412,8 @@ void FUN_00410fe0(WORLDINFO_s *pl) {
     target = 0.0f;
   }
   step = FRAMETIME * 3.0;
-  g_unk009c3500 = SeekLinearF(g_unk009c3500, target, step);
-  for (n = 0, e = (DAT_009be678); n < 8; n++, e++) {
+  g_unk009c2500 = SeekLinearF(g_unk009c2500, target, step);
+  for (n = 0, e = (DAT_009bd678); n < 8; n++, e++) {
     if (e->active) {
       f32 t;
       GameAudio_PlaySfx(0x7e, &e->position, 0, 0);
@@ -1432,7 +1432,7 @@ void FUN_00410fe0(WORLDINFO_s *pl) {
           HitRumble(e->owner);
           FUN_0040eb00(e->owner, (i32)pos);
           o = e->owner;
-          if (o->p112c->buttons_held & g_unk0095f72c) {
+          if (o->p112c->buttons_held & g_unk0095e72c) {
             Unk_0040f840(o);
           } else if (o->p112c->input_magnitude == 0.0f) {
             u8 c = ((u8)o->character_context);
@@ -1468,16 +1468,16 @@ void FUN_00410fe0(WORLDINFO_s *pl) {
           e->flight_time = 0.0f;
           e->current++;
           if (type == 0) {
-            i32 gb = (i32)g_unk009ca7cc;
+            i32 gb = (i32)g_unk009c97cc;
             if ((u16)tgt->character_id == id_CATWOMAN &&
                 (*(i32 *)&pl->current_level) == gb && (u8)tgt->b24c == 0xff) {
               tgt->flags140c |= 2;
-              StunGameObject(tgt, e->owner, g_unk00935890, 0);
+              StunGameObject(tgt, e->owner, g_unk00934890, 0);
             } else if ((u16)tgt->character_id == id_CATWOMAN &&
                        (u8)tgt->b24c == 0xff) {
               tgt->flags140c |= 1;
-              StunGameObject(tgt, e->owner, g_unk00935890, 0);
-            } else if ((*(i32 *)&pl->current_level) == (i32)g_unk009ca80c &&
+              StunGameObject(tgt, e->owner, g_unk00934890, 0);
+            } else if ((*(i32 *)&pl->current_level) == (i32)g_unk009c980c &&
                        (u16)tgt->character_id == (u16)id_PENGUIN &&
                        (tgt->flags140c & 0x80000000) && (u8)tgt->b24c == 0xff &&
                        (e->owner->b1fc & 0x80)) {
@@ -1488,16 +1488,16 @@ void FUN_00410fe0(WORLDINFO_s *pl) {
               tgt->flags140c |= 2;
             } else if (tgt->flags140c & 0x80000000) {
               FUN_004c1a90(tgt);
-            } else if (Cheat_IsOn(&g_unk00936f10[CHEAT_BATARANGMAXDMG]) ||
-                       (Cheat_IsOn(&g_unk00936f10[CHEAT_FLAMINGBATARANGS]) &&
+            } else if (Cheat_IsOn(&g_unk00935f10[CHEAT_BATARANGMAXDMG]) ||
+                       (Cheat_IsOn(&g_unk00935f10[CHEAT_FLAMINGBATARANGS]) &&
                         e->owner != 0 && e->owner->p1144 != 0 &&
                         (e->owner->p1144->b14 & 1))) {
-              g_unk00ac7460 = 1;
+              g_unk00ac6460 = 1;
               ObjHitObj(e->owner, tgt, -1, 0, 0, 1);
-            } else if (Cheat_IsOn(&g_unk00936f10[CHEAT_FREEZINGBATARANGS]) &&
+            } else if (Cheat_IsOn(&g_unk00935f10[CHEAT_FREEZINGBATARANGS]) &&
                        e->owner != 0 && e->owner->p1144 != 0 &&
                        (e->owner->p1144->b14 & 0x10)) {
-              if (!FreezePlayer(tgt, Unk009612e4, e->owner)) {
+              if (!FreezePlayer(tgt, Unk009602e4, e->owner)) {
                 ObjHitObj(e->owner, tgt, 1, 0, 0, 1);
               }
             } else {
@@ -1512,7 +1512,7 @@ void FUN_00410fe0(WORLDINFO_s *pl) {
       }
     }
   }
-  if (g_unk009c34fc != 0 && g_unk00ac73a8 == 0 &&
+  if (g_unk009c24fc != 0 && g_unk00ac63a8 == 0 &&
       AvailableToPlayer(0, 0x20000000, 0, -1, 0, 1) &&
       FindGameMsgs(8, 0, 0, -1, 0, 0) < 3) {
     GIZMOBLOWUP_s *p = pl->gizmo_blowups;
@@ -1520,8 +1520,8 @@ void FUN_00410fe0(WORLDINFO_s *pl) {
     i32 i;
     cnt = 0;
     for (i = 0; i < total; i++, p++) {
-      if ((g_unk009bf2f8[0][i >> 5] & (1 << (i & 31))) ||
-          (g_unk009bf2f8[1][i >> 5] & (1 << (i & 31)))) {
+      if ((g_unk009be2f8[0][i >> 5] & (1 << (i & 31))) ||
+          (g_unk009be2f8[1][i >> 5] & (1 << (i & 31)))) {
         list[cnt++] = (char *)p;
       }
     }
@@ -1532,17 +1532,17 @@ void FUN_00410fe0(WORLDINFO_s *pl) {
         chosen = list[qrand() / (0xffff / cnt + 1)];
         if (!FUN_0040d5f0(0, chosen)) {
           msg = AddGameMsg_Default;
-          msg.scale = g_unk00935888;
+          msg.scale = g_unk00934888;
           chosen += 0x58;
           msg.position = (nuvec_s *)chosen;
           msg.flags = 0xc007;
-          if (g_unk00935884 != 0) {
+          if (g_unk00934884 != 0) {
             msg.text = "[  ]";
-            msg.target_scale = g_unk0093588c;
+            msg.target_scale = g_unk0093488c;
             msg.b4f = 0;
             msg.flags = 0xc047;
           } else {
-            msg.text = g_unk00936e6c[1];
+            msg.text = g_unk00935e6c[1];
             msg.b4f = 4;
           }
           msg.duration = 0.25f;
@@ -1555,4 +1555,4 @@ void FUN_00410fe0(WORLDINFO_s *pl) {
   }
 }
 
-extern CharContextInit g_unk009417c0[125];
+extern CharContextInit g_unk009407c0[125];

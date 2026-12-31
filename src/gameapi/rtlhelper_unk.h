@@ -1,5 +1,5 @@
 // gameapi: the editor's object interfaces for real-time lights and fogs (RTTI
-// .?AVRTLHelper@@, vtable 0x8680e4, and .?AVFogHelper@@, vtable 0x868164).
+// .?AVRTLHelper@@, vtable 0x8680cc, and .?AVFogHelper@@, vtable 0x86814c).
 // Both work on the light sets RTLHelper owns, one per LED file.
 
 #pragma once

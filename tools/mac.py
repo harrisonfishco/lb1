@@ -74,11 +74,11 @@ macnames.MAC = Path(MACBIN)
 NM = ROOT / "build/mac-stabs.nm"
 INDIRECT = ROOT / "build/mac-indirect.txt"
 STRONG = ("confirmed", "strings", "calls")
-MANUAL = {0x592b00: (0x233108, "by hand: same FixedString argument, quote/comma/space/CR tests and file calls"),
-          0x667c60: (0x2bc674, "by hand (workers): GizFlock_UpdateBoids"),
-          0x6696e0: (0x2bc674, "by hand (workers): GizFlock_UpdateBoids"),
-          0x6f9060: (0x17e7b8, "by hand (workers): NuInstSurfGeom::Render"),
-          0x6afa10: (0x245f3c, "by hand (workers)")}
+MANUAL = {0x592ae0: (0x233108, "by hand: same FixedString argument, quote/comma/space/CR tests and file calls"),
+          0x667c30: (0x2bc674, "by hand (workers): GizFlock_UpdateBoids"),
+          0x6696b0: (0x2bc674, "by hand (workers): GizFlock_UpdateBoids"),
+          0x6f9030: (0x17e7b8, "by hand (workers): NuInstSurfGeom::Render"),
+          0x6af9e0: (0x245f3c, "by hand (workers)")}
 md = macnames.md
 
 

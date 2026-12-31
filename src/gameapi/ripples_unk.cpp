@@ -19,7 +19,7 @@
 #include <stddef.h>
 
 void RE_texture_name(NUFPAR *parser);
-extern i32 g_unk00967214;
+extern i32 g_unk00966214;
 void RE_effect_type(NUFPAR *parser);
 void RE_start_colour(NUFPAR *parser);
 void RE_end_colour(NUFPAR *parser);
@@ -46,7 +46,7 @@ struct RIPPLE_NODE {
   RIPPLE_NODE *next;     // 0x78
   RIPPLE_NODE *previous; // 0x7c
 };
-void Unk_00657110(void);
+void Unk_006570e0(void);
 void ParseHiddenSpecial(struct nufpar_s *parser);
 void LMC_AddCutSceneStrike(NUFPAR *parser);
 
@@ -61,9 +61,9 @@ NUFPCOMJMP RippleEffect_ConfigKeywords[] = {
     {"end_radius", RE_end_radius},
     {0, 0},
 };
-i32 g_unk00967214 = 1;
+i32 g_unk00966214 = 1;
 NUFPCOMJMP Lightning_ConfigKeywords[] = {
-    {"set_automate", (void (*)(NUFPAR *))Unk_00657110},
+    {"set_automate", (void (*)(NUFPAR *))Unk_006570e0},
     {"add_special", (void (*)(NUFPAR *))ParseHiddenSpecial},
     {"add_cutscene_strike", LMC_AddCutSceneStrike},
     {0, 0},
@@ -400,7 +400,7 @@ static void RippleErase(RIPPLE_SET *set, RIPPLE_NODE *node) {
 }
 
 // Keeps the out-of-line copy of RippleErase alive and static (UpdateRippleSet
-// inlines it); no caller of 0x00656200 is known.
+// inlines it); no caller of 0x006561d0 is known.
 #pragma inline_depth(0)
 #pragma inline_depth()
 
@@ -532,7 +532,7 @@ void DrawRippleSet(RIPPLE_SET *set) {
   }
 }
 
-void FUN_00656610(WORLDINFO_s *owner) {
+void FUN_006565e0(WORLDINFO_s *owner) {
   int i;
   for (i = 0; i < owner->ripple_effect_count; i++) {
     char *m = (char *)owner->ripple_effects[i].material;

@@ -8,7 +8,7 @@
 #include "../gameapi/rail_unk.h"
 #include "../gameapi/rtl_unk.h"
 #include "../gameapi/techno_unk.h"
-#include "../gameapi/unk_006410f0.h"
+#include "../gameapi/unk_006410c0.h"
 #include "../nu2api/nu3d/nugscn_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "gamesave_unk.h"
@@ -42,7 +42,7 @@
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
-struct Unk_0063fc80Src;
+struct Unk_0063fc50Src;
 struct cutsys_s;
 
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -328,7 +328,7 @@ void DeactivateCharacter(char *name);
 struct GameObject_s;
 void ReleaseTakeOver(GameObject_s *obj, i32 a);
 void GizBuildIt_KillParts(struct GIZBUILDIT_s *buildit);
-i32 FUN_0073c990(f32 v);
+i32 FUN_0073c960(f32 v);
 i32 NuAToI(const char *s);
 
 static void GizAction_ActivateChar(void **flow, void *b, char **params,
@@ -739,7 +739,7 @@ static void GizActions_GoToNewLevel(GIZFLOW *unused0, FLOWBOX *unused1,
 
 struct DOOR_s;
 DOOR_s *Door_FindByName(WORLDINFO_s *world, char *name);
-void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
+void FUN_006158c0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
                   i32 mode);
 
 static void GizActions_GoThroughDoor(GIZFLOW *unused0, FLOWBOX *unused1,
@@ -757,7 +757,7 @@ static void GizActions_GoThroughDoor(GIZFLOW *unused0, FLOWBOX *unused1,
   if (door_name != NULL) {
     DOOR_s *door = Door_FindByName(WORLD, door_name);
     if (door != NULL) {
-      FUN_006158f0(WORLD, door, NULL, 1);
+      FUN_006158c0(WORLD, door, NULL, 1);
     }
   }
 }
@@ -1056,7 +1056,7 @@ static void GizActions_PlayCutscene(GIZFLOW *flow, FLOWBOX *box, char **params,
 typedef struct cutsys_s CUTSYS;
 struct CUTINFO_s;
 CUTINFO_s *CutScene_Find(CUTSYS *system, char *name);
-void FUN_0061b540(CUTINFO_s *h);
+void FUN_0061b510(CUTINFO_s *h);
 
 static void GizActions_StopCutscene(GIZFLOW *flow, FLOWBOX *box, char **params,
                                     i32 count) {
@@ -1070,7 +1070,7 @@ static void GizActions_StopCutscene(GIZFLOW *flow, FLOWBOX *box, char **params,
   if (name != 0) {
     CUTINFO_s *cutscene = CutScene_Find((CUTSYS *)WORLD->cutscene_sys, name);
     if (cutscene != 0) {
-      FUN_0061b540(cutscene);
+      FUN_0061b510(cutscene);
     }
   }
 }
@@ -1143,7 +1143,7 @@ static void GizActions_SetSuperCounter(GIZFLOW *flow, FLOWBOX *box,
     out = teleport + 0x40 + teleport_index * 12;
   if (char_id != -1 && out != 0)
     SuperCounter_CharCheck(char_id, (nuvec_s *)out, WORLD->level_idx,
-                           g_unk00ab096c, (char *)Game_->super_counters, 1);
+                           g_unk00aaf96c, (char *)Game_->super_counters, 1);
 }
 
 // from saga legoapi/gizmo/gizmos/gizactions.cpp
@@ -1246,15 +1246,15 @@ static void GizActions_ActivateGrabber(GIZFLOW *flow, FLOWBOX *box,
   }
 }
 
-extern i32 g_unk009c9f68;
+extern i32 g_unk009c8f68;
 
 static void GizActions_CanReleaseTakeOver(GIZFLOW *flow, FLOWBOX *box,
                                           char **params, int count) {
   for (i32 index = 0; index < count; ++index) {
     if (NuStrICmp(params[index], "TRUE") == 0)
-      g_unk009c9f68 = 0;
+      g_unk009c8f68 = 0;
     if (NuStrICmp(params[index], "FALSE") == 0)
-      g_unk009c9f68 = 1;
+      g_unk009c8f68 = 1;
   }
 }
 
@@ -1362,8 +1362,8 @@ static void GizActions_PlaySfx(GIZFLOW *flow, FLOWBOX *box, char **params,
 }
 
 RTL_LIGHT *RtlFindEntryByUserId(u32 user_id);
-void FUN_0063fc80(WORLDINFO_s *o, RTL_LIGHT *s, i32 id);
-void Unk_0063fc20(RTL_LIGHT *o, nuvec_s *v);
+void FUN_0063fc50(WORLDINFO_s *o, RTL_LIGHT *s, i32 id);
+void Unk_0063fbf0(RTL_LIGHT *o, nuvec_s *v);
 void Light_SetBit0(RTL_LIGHT *l, i32 on);
 
 static void Unk_00485140(void);
@@ -1404,9 +1404,9 @@ static void GizActions_SetRTL(void *flow, void *box, char **params, i32 count) {
   if (id != -1) {
     RTL_LIGHT *e = RtlFindEntryByUserId(id);
     if (e != 0) {
-      FUN_0063fc80(WORLD, e, id);
+      FUN_0063fc50(WORLD, e, id);
       if (have_color) {
-        Unk_0063fc20(e, (nuvec_s *)&color);
+        Unk_0063fbf0(e, (nuvec_s *)&color);
       }
       Light_SetBit0(e, on);
     }

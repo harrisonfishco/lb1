@@ -19,7 +19,7 @@ of [opensaga](https://opensaga.dev/).
 
 ## Build and play
 
-You need Linux and your own copy of the game, from Steam or GOG. No game files
+You need Linux and your own copy of the game from GOG. No game files
 are distributed here.
 
 ```sh
@@ -33,7 +33,7 @@ make play
 
 | command | what it does |
 |---|---|
-| `make exe` | links `src/` into `build/LEGOBatman.exe` (`build/gog/LEGOBatman.exe` with GOG's) |
+| `make exe` | links `src/` into `build/LEGOBatman.exe` |
 | `make play` | builds the exe and runs it under wine, from `play/` |
 | `make match` | compares every function with the original; should end with `0 differ` |
 
@@ -41,16 +41,14 @@ The first build downloads the compiler and the DirectX SDK. The exe's code
 comes from `src/` and Microsoft's and NVIDIA's libraries. Its art and some text are
 read from your copy, so don't share an exe you built.
 
-`nix build` and `nix run` do the same without a shell (with GOG's,
-`nix build .#exe-gog` and `nix run .#play-gog`), once the nix store has your copy:
+`nix build` and `nix run` do the same without a shell, once the nix store has your copy:
 `nix-store --add-fixed sha256 orig/LEGOBatman.exe`.
 
-Window size, using both builds and running the original: [docs/setup.md](docs/setup.md).
+Window size and running the original: [docs/setup.md](docs/setup.md).
 
 ## Status
 
-- **Code:** every function of the game matches, in both the Steam and the GOG
-  build. Addresses the linker fills in are checked separately, as far as they
+- **Code:** every function of the game matches GOG's exe. Addresses the linker fills in are checked separately, as far as they
   can be ([docs/pipeline.md](docs/pipeline.md)).
 - **The exe:** it starts and runs levels, but it is not finished: expect crashes.
 - **Not yet:** the same file as the original, byte for byte. Data, order and

@@ -30,4 +30,4 @@ struct SUPERCOUNTER {
   u8 field_51a;       // 0x51a
   u8 processed_flags; // 0x51b
 };
-extern SUPERCOUNTER *g_unk00ab096c;
+extern SUPERCOUNTER *g_unk00aaf96c;

@@ -5,8 +5,8 @@
 
 #include "../nu2api/nucore/common.h"
 
-struct Unk00acad34;
-struct Unk672490View;
+struct Unk00ac9d34;
+struct Unk672460View;
 
 struct CustomiserRecord00acaec0 { // size 0x60
   i32 unknown_00[9];
@@ -19,9 +19,9 @@ struct CustomiserRecord00acaec0 { // size 0x60
   i32 unknown_54[3];
 };
 
-struct Cust006130b0Obj { // size 0x278
+struct Cust00613080Obj { // size 0x278
   u8 *saved;             // 0x00
-  Unk00acad34 *chars;    // 0x04
+  Unk00ac9d34 *chars;    // 0x04
   i32 unknown_08[8];     // 0x08
   f32 f28;               // 0x28
   i32 f2c[2];            // 0x2c
@@ -29,7 +29,7 @@ struct Cust006130b0Obj { // size 0x278
   f32 f38[2];            // 0x38
   i32 f40[2];            // 0x40
   i32 f48;               // 0x48
-  u8 pad4c[0x7c - 0x4c]; // Unk672490View's selections
+  u8 pad4c[0x7c - 0x4c]; // Unk672460View's selections
   i32 f7c;               // 0x7c
   u8 pad80[0xc8 - 0x80];
   i32 fc8[2];                          // 0xc8
@@ -47,7 +47,7 @@ struct Cust006130b0Obj { // size 0x278
   f32 f270; // 0x270
   i32 f274; // 0x274
 
-  Cust006130b0Obj();
+  Cust00613080Obj();
 };
 
-extern "C" Cust006130b0Obj g_obj00acad30;
+extern "C" Cust00613080Obj g_obj00ac9d30;

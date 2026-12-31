@@ -255,7 +255,7 @@ f32 NuTimeGetFrameTime(void);
 
 // Relocates a memory file's self-relative pointer table in place and returns
 // its data (Mac name unknown).
-void *NuMemFileUnk006db2d0(int file) {
+void *NuMemFileUnk006db2a0(int file) {
   char *p;
   void *data;
   int n;
@@ -305,11 +305,11 @@ int NuPPLoadBuffer(int file, void *buf, int buf_size) {
   NUPPHEADER header;
   do {
     while (NuFileSeek(file, 0, 0) < 0) {
-      Unk_006d24d0();
+      Unk_006d24a0();
     }
     loaded = NuFileRead(file, &header, sizeof(header));
     if (loaded < 0) {
-      Unk_006d24d0();
+      Unk_006d24a0();
     }
   } while (loaded < 0);
   if (header.magic == 0x02434e52) {
@@ -319,31 +319,31 @@ int NuPPLoadBuffer(int file, void *buf, int buf_size) {
     source += header.unpacked_size + 256;
     source -= header.packed_size;
     do {
-      Unk_006d24d0();
+      Unk_006d24a0();
       while (NuFileSeek(file, 4, 0) < 0) {
-        Unk_006d24d0();
+        Unk_006d24a0();
       }
-      Unk_006d24d0();
+      Unk_006d24a0();
       loaded = NuFileRead(file, source, header.packed_size - 4);
       if (loaded < 0) {
-        Unk_006d24d0(loaded);
+        Unk_006d24a0(loaded);
       }
     } while (loaded < 0);
     NuPPUnpack(source - 4, buf);
-    Unk_006d24d0(header.packed_size, header.unpacked_size, 0);
+    Unk_006d24a0(header.packed_size, header.unpacked_size, 0);
     size = header.unpacked_size;
   } else {
     size = (int)NuFileOpenSize(file);
     if (size > buf_size) {
-      Unk006d24b0(buf_size, size);
+      Unk006d2480(buf_size, size);
     }
     do {
       while (NuFileSeek(file, 0, 0) < 0) {
-        Unk_006d24d0();
+        Unk_006d24a0();
       }
       loaded = NuFileRead(file, buf, size);
       if (loaded < 0) {
-        Unk_006d24d0();
+        Unk_006d24a0();
       }
     } while (loaded < 0);
   }

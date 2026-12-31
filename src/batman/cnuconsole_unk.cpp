@@ -21,7 +21,7 @@ u8 PCDeviceStateCacheEnabled = 1;
 static char g_error_msg[0x800] = {0};
 static char PCNativeDebugFormatBuffer[0x800] = {0};
 i32 PCDeviceLastResult = 0;
-PC_DEVICE_STATE_CACHE g_unk009d6978;
+PC_DEVICE_STATE_CACHE g_unk009d5978;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -29,18 +29,18 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 extern HWND g_hwnd;
 extern i32 PCDeviceSamplerInvalidation[][2];
 
-void Unk_0052e500(char *msg);
+void Unk_0052e4e0(char *msg);
 int NuFileWriteString(int output, char *msg);
 extern "C" const char *WINAPI DXGetErrorString9A(HRESULT hr);
 extern "C" const char *WINAPI DXGetErrorDescription9A(HRESULT hr);
 
-struct Unk_0052e530_s {
-  Unk_0052e530_s *Get();
+struct Unk_0052e510_s {
+  Unk_0052e510_s *Get();
 };
 
-Unk_0052e530_s *Unk_0052e530_s::Get() { return this; }
+Unk_0052e510_s *Unk_0052e510_s::Get() { return this; }
 
-void CNuConsole::CloseOutputUnk0052e540() {
+void CNuConsole::CloseOutputUnk0052e520() {
   if (active) {
     active = 0;
     if (output_enabled) {
@@ -49,17 +49,17 @@ void CNuConsole::CloseOutputUnk0052e540() {
   }
 }
 
-struct Unk_0052e560_s {
+struct Unk_0052e540_s {
   u8 unk_00[0x1];
   u8 value; // 0x1
   void Set(u8 v);
 };
 
-void Unk_0052e560_s::Set(u8 v) { value = v; }
+void Unk_0052e540_s::Set(u8 v) { value = v; }
 
-void Unk_0052e570(void) {}
+void Unk_0052e550(void) {}
 
-void CNuConsole::ResetFontUnk0052e580() {
+void CNuConsole::ResetFontUnk0052e560() {
   i14 = -1;
   i10 = -1;
   i18 = -1;
@@ -118,7 +118,7 @@ void CNuConsole::SendError(char *fmt, ...) {
           "Important. Do not ignore!\n\n%s\n\n(Your application has generated "
           "an error message)\n\n",
           PCNativeDebugFormatBuffer);
-  Unk_0052e500(g_error_msg);
+  Unk_0052e4e0(g_error_msg);
 
   switch (MessageBoxA(g_hwnd, g_error_msg, "Nu2Api Runtime Error!",
                       MB_ICONERROR | MB_ABORTRETRYIGNORE)) {
@@ -309,7 +309,7 @@ struct PC_NATIVE_DEBUG_POSITION {
     *out = position;                                                           \
   } while (0)
 
-void CNuConsole::Unk0052e8e0() {
+void CNuConsole::Unk0052e8c0() {
   PC_NATIVE_DEBUG_STATE *self = (PC_NATIVE_DEBUG_STATE *)this;
   PC_NATIVE_DEBUG_VERTEX *vertex = &self->vertices[0];
   DEBUG_RECT(&vertex[0], self->left + 1, self->top + 1, self->right,
@@ -386,9 +386,9 @@ void CNuConsole::Initialize() {
   fbc = 100.0f;
   fc0 = 600.0f;
   fc4 = 500.0f;
-  ResetFontUnk0052e580();
+  ResetFontUnk0052e560();
   pb4 = &i10;
-  Unk0052e8e0();
+  Unk0052e8c0();
   if (output_enabled) {
     sprintf(path, "Log.txt");
     output = (void *)NuFileOpen(path, 1);
@@ -428,7 +428,7 @@ __declspec(noinline) void PC_DEVICE_STATE_CACHE::Invalidate() {
   render_states[11] = -1;
 }
 
-static __declspec(noinline) void Unk_0052fe40(f32 *out, f32 x, f32 y, f32 z,
+static __declspec(noinline) void Unk_0052fe20(f32 *out, f32 x, f32 y, f32 z,
                                               f32 w) {
   out[0] = x;
   out[1] = y;
@@ -440,59 +440,59 @@ extern CD3DCoreGrab g_d3dCoreGrab;
 
 class CD3DCore {
 public:
-  void FUN_0052af60();
-  i32 FUN_0052afb0();
+  void FUN_0052af40();
+  i32 FUN_0052af90();
   void SetViewport(const D3DVIEWPORT9 *vp);
 };
 
-struct Unk_0052fe60_s {
+struct Unk_0052fe40_s {
   i32 value; // 0x0
   i32 Get();
 };
 
-i32 Unk_0052fe60_s::Get() { return value; }
+i32 Unk_0052fe40_s::Get() { return value; }
 
-struct Unk_0052fe70_s {
+struct Unk_0052fe50_s {
   u8 unk_00[0x178];
   i32 value; // 0x178
   i32 *Get();
 };
 
-i32 *Unk_0052fe70_s::Get() { return &value; }
+i32 *Unk_0052fe50_s::Get() { return &value; }
 
-struct Unk_0052fe80_s {
+struct Unk_0052fe60_s {
   u8 unk_00[0x4];
   i32 value; // 0x4
   i32 Get();
 };
 
-i32 Unk_0052fe80_s::Get() { return value; }
+i32 Unk_0052fe60_s::Get() { return value; }
 
 extern i32 PCDeviceHardwareVertexProcessingPC;
 
-i32 Unk_0052fe90(void) { return PCDeviceHardwareVertexProcessingPC; }
+i32 Unk_0052fe70(void) { return PCDeviceHardwareVertexProcessingPC; }
 
-void *Unk_0052fea0(void) { return g_d3dCoreGrab.device; }
+void *Unk_0052fe80(void) { return g_d3dCoreGrab.device; }
 
-i32 Unk_0052feb0(void) { return ((i32)g_d3dCoreGrab.d3d); }
+i32 Unk_0052fe90(void) { return ((i32)g_d3dCoreGrab.d3d); }
 
-i32 GetUnk009d08d0() { return ((i32)g_d3dCoreGrab.f0); }
+i32 GetUnk009cf8d0() { return ((i32)g_d3dCoreGrab.f0); }
 
-void Unk_0052fed0(void) {}
+void Unk_0052feb0(void) {}
 
-i32 FUN_0052fee0() { return g_d3dCoreGrab.device == 0; }
+i32 FUN_0052fec0() { return g_d3dCoreGrab.device == 0; }
 
-void FUN_0052fef0() {
+void FUN_0052fed0() {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
     // original has a copy of each. Which function it is isn't known.
-    Unk_0052fe40(0, 0, 0, 0, 0);
+    Unk_0052fe20(0, 0, 0, 0, 0);
   }
-  g_unk009d6978.Invalidate();
-  ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052af60();
+  g_unk009d5978.Invalidate();
+  ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052af40();
 }
 
-void Unk_0052ff10(void) {}
+void Unk_0052fef0(void) {}
 
 extern "C" void PCDeviceClear(u32 count, const RECT *rectangles, u32 flags,
                               u32 colour, f32 depth, u32 stencil) {
@@ -629,7 +629,7 @@ extern "C" void PCDeviceCreateVolumeTexture(u32 width, u32 height, u32 depth,
       (IDirect3DVolumeTexture9 **)texture, NULL);
 }
 
-void Unk_00530210(void) {}
+void Unk_005301f0(void) {}
 
 extern "C" void PCDeviceDrawIndexedPrimitive(i32 type, i32 base_vertex,
                                              u32 minimum_vertex,
@@ -649,8 +649,8 @@ extern "C" void PCDeviceDrawIndexedPrimitiveUPPc(
     const void *indices, i32 index_format, const void *vertices, u32 stride) {
   extern i32 PCDeviceLastResult;
   ++PcFrameStats.indexed_primitive_up_calls;
-  g_unk009d6978.vertex_buffer = NULL;
-  g_unk009d6978.index_buffer = NULL;
+  g_unk009d5978.vertex_buffer = NULL;
+  g_unk009d5978.index_buffer = NULL;
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
   PCDeviceLastResult = device->DrawIndexedPrimitiveUP(
       (D3DPRIMITIVETYPE)type, minimum_vertex, vertex_count, primitive_count,
@@ -668,18 +668,18 @@ extern "C" void PCDeviceDrawPrimitiveUPPc(i32 type, u32 count,
                                           const void *vertices, u32 stride) {
   extern i32 PCDeviceLastResult;
   ++PcFrameStats.primitive_up_calls;
-  g_unk009d6978.vertex_buffer = NULL;
-  g_unk009d6978.index_buffer = NULL;
+  g_unk009d5978.vertex_buffer = NULL;
+  g_unk009d5978.index_buffer = NULL;
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
   PCDeviceLastResult =
       device->DrawPrimitiveUP((D3DPRIMITIVETYPE)type, count, vertices, stride);
 }
 
-void Unk_00530330(void) {}
+void Unk_00530310(void) {}
 
-void Unk_00530340(void) {}
+void Unk_00530320(void) {}
 
-void FUN_00530350() { ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052afb0(); }
+void FUN_00530330() { ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052af90(); }
 
 extern "C" void PCDeviceEndStateBlock(IDirect3DStateBlock9 **block) {
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
@@ -787,7 +787,7 @@ extern "C" void PCDeviceGetMaterial(D3DMATERIAL9 *material) {
   PCDeviceLastResult = device->GetMaterial(material);
 }
 
-f32 FUN_005305b0(void) { return 0.0f; }
+f32 FUN_00530590(void) { return 0.0f; }
 
 extern "C" i32 PCDeviceGetNumberOfSwapChains() {
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
@@ -1036,15 +1036,15 @@ extern "C" void PCDeviceSetDialogBoxMode(i32 enable) {
 
 extern "C" void PCDeviceSetFVFPc(DWORD fvf) {
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
-  g_unk009d6978.vertex_declaration = NULL;
+  g_unk009d5978.vertex_declaration = NULL;
   PCDeviceLastResult = device->SetFVF(fvf);
 }
 
 extern "C" void PCDeviceSetIndices(IDirect3DIndexBuffer9 *indices) {
   if (PCDeviceStateCacheEnabled) {
-    if (g_unk009d6978.index_buffer == indices)
+    if (g_unk009d5978.index_buffer == indices)
       return;
-    g_unk009d6978.index_buffer = indices;
+    g_unk009d5978.index_buffer = indices;
   }
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
   PCDeviceLastResult = device->SetIndices(indices);
@@ -1145,14 +1145,14 @@ extern "C" void PCDeviceSetRenderState(i32 state, u32 value) {
     default:
       goto submit;
     }
-    if ((u32)g_unk009d6978.render_states[cache_index] == value) {
+    if ((u32)g_unk009d5978.render_states[cache_index] == value) {
       return;
     }
-    g_unk009d6978.render_states[cache_index] = (i32)value;
+    g_unk009d5978.render_states[cache_index] = (i32)value;
   }
 
 submit:
-  g_unk009d6978.state_key = -1;
+  g_unk009d5978.state_key = -1;
   PCDeviceLastResult = ((IDirect3DDevice9 *)g_d3dCoreGrab.device)
                            ->SetRenderState((D3DRENDERSTATETYPE)state, value);
 }
@@ -1166,10 +1166,10 @@ extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value) {
   PCDeviceSamplerInvalidation[stage][0] = -1;
   PCDeviceSamplerInvalidation[stage][1] = -1;
   if (PCDeviceStateCacheEnabled != 0 && stage < 8 && state < 14 && state != 4) {
-    if ((u32)g_unk009d6978.sampler_states[stage][state] == value) {
+    if ((u32)g_unk009d5978.sampler_states[stage][state] == value) {
       return;
     }
-    g_unk009d6978.sampler_states[stage][state] = (i32)value;
+    g_unk009d5978.sampler_states[stage][state] = (i32)value;
   }
   PCDeviceLastResult =
       ((IDirect3DDevice9 *)g_d3dCoreGrab.device)
@@ -1193,16 +1193,16 @@ extern "C" void PCDeviceSetStreamSource(u32 stream, void *buffer, u32 offset,
   extern u8 PCDeviceStateCacheEnabled;
   extern i32 PCDeviceLastResult;
   if (PCDeviceStateCacheEnabled != 0) {
-    if (g_unk009d6978.vertex_buffer == buffer &&
-        g_unk009d6978.stream_stride == stride &&
-        g_unk009d6978.stream_number == stream &&
-        g_unk009d6978.stream_offset == offset) {
+    if (g_unk009d5978.vertex_buffer == buffer &&
+        g_unk009d5978.stream_stride == stride &&
+        g_unk009d5978.stream_number == stream &&
+        g_unk009d5978.stream_offset == offset) {
       return;
     }
-    g_unk009d6978.vertex_buffer = buffer;
-    g_unk009d6978.stream_number = stream;
-    g_unk009d6978.stream_stride = stride;
-    g_unk009d6978.stream_offset = offset;
+    g_unk009d5978.vertex_buffer = buffer;
+    g_unk009d5978.stream_number = stream;
+    g_unk009d5978.stream_stride = stride;
+    g_unk009d5978.stream_offset = offset;
   }
   PCDeviceLastResult =
       ((IDirect3DDevice9 *)g_d3dCoreGrab.device)
@@ -1219,10 +1219,10 @@ extern "C" void PCDeviceSetTexture(u32 stage, void *texture) {
   extern u8 PCDeviceStateCacheEnabled;
   extern i32 PCDeviceLastResult;
   if (PCDeviceStateCacheEnabled != 0 && stage < 5) {
-    if (g_unk009d6978.textures[stage] == texture) {
+    if (g_unk009d5978.textures[stage] == texture) {
       return;
     }
-    g_unk009d6978.textures[stage] = texture;
+    g_unk009d5978.textures[stage] = texture;
   }
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
   PCDeviceLastResult =
@@ -1245,9 +1245,9 @@ extern "C" void PCDeviceSetTransform(D3DTRANSFORMSTATETYPE state,
 extern "C" void
 PCDeviceSetVertexDeclaration(IDirect3DVertexDeclaration9 *decl) {
   if (PCDeviceStateCacheEnabled) {
-    if (g_unk009d6978.vertex_declaration == decl)
+    if (g_unk009d5978.vertex_declaration == decl)
       return;
-    g_unk009d6978.vertex_declaration = decl;
+    g_unk009d5978.vertex_declaration = decl;
   }
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
   PCDeviceLastResult = device->SetVertexDeclaration(decl);
@@ -1363,19 +1363,19 @@ struct Unk_VtObj2 {
   struct Unk_Vt2 *vt;
 };
 
-void FUN_005314f0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o) {
+void FUN_005314d0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o) {
   PCDeviceLastResult = o->vt->fn(o, a, b, c, d);
 }
 
-i32 FUN_00531520(Unk_VtObj *o) { return o->vt->fn(o); }
+i32 FUN_00531500(Unk_VtObj *o) { return o->vt->fn(o); }
 
-void FUN_00531530(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o) {
+void FUN_00531510(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o) {
   PCDeviceLastResult = o->vt->fn(o, a, b, c, d);
 }
 
-i32 FUN_00531560(Unk_VtObj *o) { return o->vt->fn(o); }
+i32 FUN_00531540(Unk_VtObj *o) { return o->vt->fn(o); }
 
-void Unk_00531570(void) {}
+void Unk_00531550(void) {}
 
 extern "C" void PCDeviceSetVertexShaderMatrix(u32 start, const f32 *matrix) {
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;

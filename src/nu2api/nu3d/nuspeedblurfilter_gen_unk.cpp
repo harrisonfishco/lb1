@@ -1,6 +1,6 @@
-// nu2api/nu3d: NuSpeedBlurFilterGen (RTTI vtable 0x897cd4; saga
+// nu2api/nu3d: NuSpeedBlurFilterGen (RTTI vtable 0x897754; saga
 // nupostfilter_generic.cpp). File name by analogy with the
-// nuprocesscolourfilter_gen.cpp anchor at 0x701e80; unproven.
+// nuprocesscolourfilter_gen.cpp anchor at 0x701e50; unproven.
 
 #include "../nucore/common.h"
 #include "../numath/numtx.h"
@@ -34,11 +34,11 @@ void NuSpeedBlurFilterGen::destroyTextureResources() {
 
 void NuVec4MtxTransformH(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
 
-extern f32 g_unk009a22e0;
+extern f32 g_unk009a12e0;
 
 struct __declspec(align(16)) NuSpeedBlurConstants {
   NuSpeedBlurConstants(NuSpeedBlurFilterGen *filter)
-      : zero(0.0f), scale(filter->cam->scale * g_unk009a22e0),
+      : zero(0.0f), scale(filter->cam->scale * g_unk009a12e0),
         blur(filter->computeBlurVec()) {}
   f32 zero;
   f32 scale;
@@ -48,7 +48,7 @@ struct __declspec(align(16)) NuSpeedBlurConstants {
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuSpeedBlurFilterGen::render)
 inline void NuSpeedBlurFilterGen::render() {
-  i32 mode = g_unk029dcc24;
+  i32 mode = g_unk029dbc24;
   UnkGraphicsRenderTexture *color =
       (UnkGraphicsRenderTexture *)g_d3dCoreGrab.textures[0];
   UnkGraphicsRenderTexture *depth =
@@ -57,9 +57,9 @@ inline void NuSpeedBlurFilterGen::render() {
           : (UnkGraphicsRenderTexture *)g_d3dCoreGrab.textures[3];
   NuSpeedBlurConstants values(this);
   if (texture != 0) {
-    NuPostFilter::copy(texture, 0, (nueffecttex_s *)color, 0, g_unk029f3e2c, 0);
+    NuPostFilter::copy(texture, 0, (nueffecttex_s *)color, 0, g_unk029f2e2c, 0);
   }
-  Unk006fe540Shaders *shaders = (Unk006fe540Shaders *)program;
+  Unk006fe510Shaders *shaders = (Unk006fe510Shaders *)program;
   PCDeviceSetRenderState(0x16, 1);
   PCDeviceSetRenderState(0xf, 0);
   PCDeviceSetRenderState(0x1b, 0);
@@ -76,8 +76,8 @@ inline void NuSpeedBlurFilterGen::render() {
   Nu3dIncludesBindEffectTexture(depth, 4);
   Nu3dIncludesBindEffectTexture(
       texture != 0 ? (UnkGraphicsRenderTexture *)texture : color, 9);
-  FUN_006f49e0(mode);
-  FUN_006e84b0();
+  FUN_006f49b0(mode);
+  FUN_006e8480();
   PCGraphicsBindEffectTexture(0, 0);
   PCGraphicsBindEffectTexture(0, 1);
   PCGraphicsBindEffectTexture(0, 4);
@@ -122,7 +122,7 @@ void NuSpeedBlurSetMotionFactors(f32 pan, f32 pull, f32 clamp) {
   motionFactorPull = pull;
   motionFactorPanClamp = clamp;
 }
-extern i32 g_unk029dcc24;
+extern i32 g_unk029dbc24;
 
 // Keeps the header-inline copies above alive until their real callers are
 // matched.

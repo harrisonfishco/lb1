@@ -1,0 +1,623 @@
+// gameapi/unk_0063fe80.cpp: character collection; TU of unknown name, found by
+// its header-static copies.
+
+#include "../batman/batman_types.h"
+#include "../nu2api/nu3d/nuspecial.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nufile/nufpar.h"
+#include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig_unk.h"
+#include "apichar_unk.h"
+#include "collection_unk.h"
+#include "emptystring_unk.h"
+#include "fadesys_unk.h"
+#include "gameapi_types.h"
+#include "gamecharacterdata_unk.h"
+#include "supercounter_unk.h"
+#include "timer_unk.h"
+#include <string.h>
+
+extern f32 g_unk00964954;
+extern f32 g_unk00964958;
+extern f32 g_unk00964960;
+i32 g_unk00acfbf0 = 0;
+static COLLECTID *g_unk00acfbf4 = 0;
+i32 g_unk00acfbf8 = 0;
+i32 g_unk00acfbfc = 0;
+void *g_unk00acfc00 = 0;
+f32 g_unk00acfc04 = 0.0f;
+f32 g_unk00acfc08 = 0.0f;
+
+static f32 NuSinApprox(i32 angle);
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// TCS layout, from saga-pc legoapi/menus/screens/store.h
+
+i32 InCollectList_Index(i32 id, COLLECTID *list, i32 count) {
+  if (id == -1)
+    return -1;
+  if (list && list != g_unk00acfbf4) {
+    for (i32 i = 0; i < count; i++) {
+      if (list[i].id == id)
+        return i;
+    }
+    return -1;
+  }
+  if (!g_unk00acfbf4)
+    return -1;
+  return GCDataList[id].s1c8;
+}
+
+extern "C" int abs(int);
+NUFPAR *NuFParCreate(char *filename);
+i32 NuFParGetLine(NUFPAR *parser);
+i32 NuFParGetWord(NUFPAR *parser);
+i32 NuFParGetInt(NUFPAR *parser);
+void NuFParDestroy(NUFPAR *parser);
+i32 CharIDFromName(char *name);
+struct AREADATA_s;
+AREADATA_s *Area_FindByName(char *name, i32 *indexDest);
+void CollectionConfigDiagnostic(void);
+
+void Collection_Configure(char *file, VARIPTR *buffer, VARIPTR *end) {
+  NUFPAR *parser = NuFParCreate(file);
+  COLLECTID *entry;
+  i32 area;
+  if (parser == 0) {
+    ((void (*)(char *, ...))CollectionConfigDiagnostic)(file);
+    return;
+  }
+
+  entry = (COLLECTID *)((buffer->addr + 3) & ~3u);
+  buffer->void_ptr = entry;
+  g_unk00acfbf4 = entry;
+  g_unk00acfbf0 = 0;
+  g_unk00acfbf8 = 0;
+
+  while (NuFParGetLine(parser) != 0) {
+    if (NuFParGetWord(parser) == 0 ||
+        NuStrICmp(parser->word_buf, "collect") != 0 ||
+        NuFParGetWord(parser) == 0) {
+      continue;
+    }
+    entry->id = (i16)CharIDFromName(parser->word_buf);
+    if (entry->id == -1) {
+      continue;
+    }
+    if (InCollectList_Index(entry->id, g_unk00acfbf4, g_unk00acfbf0) != -1) {
+      ((void (*)(char *, ...))CollectionConfigDiagnostic)(file,
+                                                          parser->word_buf);
+      continue;
+    }
+
+    entry->flags &= 0xf8;
+    entry->price = 0;
+    entry->gold_bricks = 0;
+    entry->type = 0;
+    entry->area_index = 0xff;
+    entry->cheat_code[0] = '\0';
+
+    while (NuFParGetWord(parser) != 0) {
+      if (NuStrICmp(parser->word_buf, "story") == 0) {
+        entry->type = 1;
+      } else if (NuStrICmp(parser->word_buf, "area_complete") == 0) {
+        if (NuFParGetWord(parser) != 0 &&
+            Area_FindByName(parser->word_buf, &area) != 0) {
+          entry->type = 2;
+          entry->area_index = (u8)area;
+        }
+      } else if (NuStrICmp(parser->word_buf, "supercounter_complete") == 0) {
+        entry->type = 0xc;
+        entry->area_index = (u8)NuFParGetInt(parser);
+      } else if (NuStrICmp(parser->word_buf, "all_episodes_complete") == 0) {
+        entry->type = 3;
+      } else if (NuStrICmp(parser->word_buf, "all_hero_episodes_complete") ==
+                 0) {
+        entry->type = 4;
+      } else if (NuStrICmp(parser->word_buf, "any_hero_episode_complete") ==
+                 0) {
+        entry->type = 5;
+      } else if (NuStrICmp(parser->word_buf, "all_villain_episodes_complete") ==
+                 0) {
+        entry->type = 6;
+      } else if (NuStrICmp(parser->word_buf, "any_villain_episode_complete") ==
+                 0) {
+        entry->type = 7;
+      } else if (NuStrICmp(parser->word_buf, "100_percent") == 0) {
+        entry->type = 0xb;
+      } else if (NuStrICmp(parser->word_buf, "gold_bricks") == 0) {
+        entry->type = 0xa;
+        entry->gold_bricks = (u16)abs(NuFParGetInt(parser));
+      } else if (NuStrICmp(parser->word_buf, "all_minikits_complete") == 0) {
+        entry->type = 8;
+      } else if (NuStrICmp(parser->word_buf, "minikit") == 0) {
+        entry->type = 9;
+      } else if (NuStrICmp(parser->word_buf, "buy_in_shop") == 0) {
+        entry->flags |= 2;
+        entry->price = NuFParGetInt(parser);
+      } else if (NuStrICmp(parser->word_buf, "cheat_code") == 0) {
+        if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) == 6) {
+          NuStrCpy(entry->cheat_code, parser->word_buf);
+          NuStrUpr(entry->cheat_code, entry->cheat_code);
+        }
+      } else if (NuStrICmp(parser->word_buf, "debug") == 0 ||
+                 NuStrICmp(parser->word_buf, "debug_only") == 0) {
+        entry->flags |= 1;
+      }
+    }
+    if ((entry->type != 0 || (entry->flags & 2) != 0) && entry->type != 0xb) {
+      entry->flags |= 4;
+      ++g_unk00acfbf8;
+    }
+    if ((entry->flags & 1) == 0) {
+      ++entry;
+      ++g_unk00acfbf0;
+    }
+  }
+  NuFParDestroy(parser);
+  if (g_unk00acfbf0 > 0) {
+    buffer->void_ptr = entry;
+  } else {
+    g_unk00acfbf4 = 0;
+    ((void (*)(char *, ...))CollectionConfigDiagnostic)(file);
+  }
+}
+
+void Collection_Init(void *a, void *b, COLLECTION_s *c, u16 count, f32 f) {
+  i32 i;
+  i32 n;
+  c->scale = f;
+  c->list = g_unk00acfbf4;
+  c->flags &= ~1;
+  c->columns = count;
+  c->name = (char *)a;
+  n = g_unk00acfbf0;
+  c->title = b;
+  c->count = n;
+  c->unlisted = n;
+  for (i = 0; i < c->count; i++) {
+    GCDataList[c->list[i].id].s1c8 = (u16)i;
+  }
+}
+extern i32 CHARCOUNT;
+
+void FUN_00640470(char *name, void *title, COLLECTION_s *collection,
+                  i32 model_mask, i32 excluded_mask, i32 game_mask,
+                  i32 require_buyable, i32 columns, VARIPTR *buffer,
+                  VARIPTR *buffer_end, i32 use_all, f32 scale,
+                  i32 (*check)(i32)) {
+  collection->list = (COLLECTID *)((buffer->addr + 3) & ~3u);
+  collection->columns = (u16)columns;
+  if (collection->columns < 1) {
+    collection->columns = 1;
+  }
+  collection->count = 0;
+  collection->unlisted = 0;
+  collection->name = name;
+  collection->title = title;
+  collection->scale = scale;
+  collection->flags &= ~1;
+  if (use_all == 0) {
+    for (i32 i = 0; i < g_unk00acfbf0; i++) {
+      i32 id = g_unk00acfbf4[i].id;
+      if (excluded_mask != 0 &&
+          (apicharsys->char_data[id].model_flags & excluded_mask) != 0) {
+        continue;
+      }
+      if (require_buyable != 0 && (g_unk00acfbf4[i].flags & 2) == 0) {
+        continue;
+      }
+      if (game_mask != 0 &&
+          (GCDataList[id].flags13c & game_mask) != game_mask) {
+        continue;
+      }
+      if (check != 0 && check(id) == 0) {
+        continue;
+      }
+      if (model_mask != 0 &&
+          (CDataList[id].model_flags & model_mask) != model_mask) {
+        continue;
+      }
+      collection->list[collection->count] = g_unk00acfbf4[i];
+      if ((collection->list[collection->count].flags & 1) == 0) {
+        collection->unlisted++;
+      }
+      collection->count++;
+    }
+  } else {
+    for (i32 i = 0; i < CHARCOUNT; i++) {
+      if (excluded_mask != 0 &&
+          (apicharsys->char_data[i].model_flags & excluded_mask) != 0) {
+        continue;
+      }
+      if (game_mask != 0 && (GCDataList[i].flags13c & game_mask) != game_mask) {
+        continue;
+      }
+      if (model_mask != 0 &&
+          (CDataList[i].model_flags & model_mask) != model_mask) {
+        continue;
+      }
+      memset(&collection->list[collection->count], 0, sizeof(COLLECTID));
+      collection->list[collection->count].id = (i16)i;
+      if ((collection->list[collection->count].flags & 1) == 0) {
+        collection->unlisted++;
+      }
+      collection->count++;
+    }
+  }
+  buffer->void_ptr = collection->list + collection->count;
+}
+
+// from saga-pc legoapi/collection.cpp
+void Collection_GetPos(COLLECTION_s *collection, i32 id, float *x, float *y) {
+  i32 i;
+
+  for (i = 0; i < collection->count; i++) {
+    if (collection->list[i].id == id) {
+      *x = collection->list[i].grid_x;
+      *y = collection->list[i].grid_y;
+      return;
+    }
+  }
+}
+
+struct Rec6 {
+  char pad0[4];
+  u8 b4;
+  char pad5;
+};
+extern i32 FUN_00648e10(u8 mask, i32 *total);
+extern i32 AllMiniKitsDone(char *p, u32 mask);
+extern i32 Game_100PercentComplete(void);
+extern AREASAVE_s *Game_AreaSave;
+struct STATUSCOLLECT_s;
+extern STATUSCOLLECT_s *Game_CompletionSave;
+extern Rec6 *g_unk00aaf9b0;
+extern i32 g_unk00aaf9b4;
+
+struct CollectEntry_s; // a COLLECTID
+static __forceinline i32 Collection_IsUnlocked(CollectEntry_s *list, i32 idx,
+                                               i32 id) {
+  i32 total;
+  COLLECTID *e;
+  if (Game_CharacterSave && (Game_CharacterSave[id] & 2)) {
+    return 1;
+  }
+  e = (COLLECTID *)list + idx;
+  switch (e->type) {
+  case 0:
+    return 1;
+  case 2: {
+    i32 a = (signed char)e->area_index;
+    if (a == -1) {
+      return 0;
+    }
+    if (!Game_AreaSave[a].area_complete) {
+      return 0;
+    }
+    return 1;
+  }
+  case 12: {
+    i32 a = (signed char)e->area_index;
+    if (g_unk00aaf96c == 0 || g_unk00aaf9b0 == 0 || a >= g_unk00aaf9b4) {
+      return 1;
+    }
+    return g_unk00aaf9b0[a].b4 & 1;
+  }
+  case 3:
+    if (FUN_00648e10(0, &total) != total) {
+      return 0;
+    }
+    return 1;
+  case 4:
+    if (FUN_00648e10(1, &total) != total) {
+      return 0;
+    }
+    return 1;
+  case 5:
+    if (FUN_00648e10(1, 0) <= 0) {
+      return 0;
+    }
+    return 1;
+  case 6:
+    if (FUN_00648e10(2, &total) != total) {
+      return 0;
+    }
+    return 1;
+  case 7:
+    if (FUN_00648e10(2, 0) <= 0) {
+      return 0;
+    }
+    return 1;
+  case 10:
+    if (Game_CompletionSave == 0) {
+      return 0;
+    }
+    if ((u16)Game_CompletionSave->gold_bricks < e->gold_bricks) {
+      return 0;
+    }
+    return 1;
+  case 11:
+    return Game_100PercentComplete();
+  case 8:
+    return AllMiniKitsDone((char *)Game_AreaSave, 0);
+  }
+  return 0;
+}
+
+COLLECTID *CollectIDUnlocked(i32 id) {
+  i32 idx;
+  i32 n;
+  COLLECTID *list;
+  n = g_unk00acfbf0;
+  list = g_unk00acfbf4;
+  idx = InCollectList_Index(id, list, n);
+  if (idx != -1 && Collection_IsUnlocked((CollectEntry_s *)list, idx, id)) {
+    return g_unk00acfbf4 + idx;
+  }
+  return 0;
+}
+
+i32 AreaFromMiniKitID(i32 minikitId);
+
+#define INLIST006408D0(id)                                                     \
+  ((id) == -1 || g_unk00acfbf4 == 0 ? -1 : GCDataList[id].s1c8)
+
+i32 Collection_Got(i32 id) {
+  i32 result;
+  i32 area;
+  if ((CDataList[id].model_flags & 0x4000000) &&
+      (area = AreaFromMiniKitID(id)) != -1) {
+    if (Game_AreaSave == 0 || Game_AreaSave[area].minikit_complete == 0)
+      return 0;
+    result = 2;
+  } else {
+    if (Game_CharacterSave != 0 && (Game_CharacterSave[id] & 1) == 0)
+      return 0;
+    result = 1;
+  }
+  if (INLIST006408D0(id) == -1)
+    return 0;
+  return result;
+}
+
+i32 FUN_00640920(i32 a, u32 mask) {
+  if (g_unk00acfbf4 == 0) {
+    return 0;
+  }
+  for (i32 i = 0; i < g_unk00acfbf0; i++) {
+    i32 id = g_unk00acfbf4[i].id;
+    if (a == -1 || GCDataList[id].movement_type == a) {
+      if (mask == 0 || (CDataList[id].model_flags & mask) == mask) {
+        if (Collection_Got(id) != 0) {
+          return 1;
+        }
+      }
+    }
+  }
+  return 0;
+}
+
+i32 AddToCollection(i32 id) {
+  if (id > 0 && id < CHARCOUNT && INLIST006408D0(id) != -1 &&
+      Collection_Got(id) == 0) {
+    if (Game_CharacterSave != 0) {
+      Game_CharacterSave[id] |= 2;
+      Game_CharacterSave[id] |= 1;
+    }
+    return 1;
+  }
+  return 0;
+}
+
+i32 AddToCollection(i32);
+
+// from saga-pc legoapi/collection.cpp
+extern "C" void CollectAllCharacters(i32 only_story) {
+  i32 i;
+
+  for (i = 0; i < g_unk00acfbf0; i++) {
+    if (only_story == 0 || g_unk00acfbf4[i].type == 1) {
+      AddToCollection(g_unk00acfbf4[i].id);
+    }
+  }
+}
+
+i32 FUN_00640a70(COLLECTION_s *list, u32 mask, u32 value, i16 *out, i32 *first,
+                 i32 *second, i32 unused) {
+  i32 n = 0;
+  if (first != NULL) {
+    *first = -1;
+  }
+  if (second != NULL) {
+    *second = -1;
+  }
+  for (i32 i = 0; i < list->count; i++) {
+    i32 id = list->list[i].id;
+    if ((CDataList[id].model_flags & mask) == value &&
+        Collection_Got(id) != 0) {
+      if (out != NULL) {
+        out[n] = (i16)id;
+      }
+      n++;
+      if (first != NULL) {
+        if (*first == -1) {
+          *first = id;
+        } else if (second != NULL && *second == -1) {
+          *second = id;
+        }
+      }
+    }
+  }
+  if (out != NULL) {
+    out[n] = -1;
+  }
+  return n;
+}
+
+int DivCeil(int a, int b) {
+  int q = a / b;
+  if (a % b != 0)
+    q++;
+  return q;
+}
+extern i32 g_unk009621a8; // neutral frame
+extern i32 g_unk009621ac; // green frame
+extern i32 g_unk009621b0; // blue frame
+extern TIMER g_unk00a94ff0;
+struct OPTIONSSAVE_s;
+extern OPTIONSSAVE_s *Game_OptionsSave;
+
+struct PC_DEVICE_BACKEND {
+  f32 GetActiveAspect();
+};
+struct CD3DCoreGrab;
+extern CD3DCoreGrab g_d3dCoreGrab;
+
+struct APICHARACTERMODELLIST_s;
+struct SUIT_s;
+i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index);
+float NuFmod(float a, float b);
+void FUN_0061f8c0(i32 id, SUIT_s *name, f32 x, f32 y, f32 z, f32 scale,
+                  i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
+                  nuhspecial_s *special);
+
+// from saga-pc legoapi/collection.cpp Collection_Draw
+void Collection_Draw(COLLECTION_s *collection, f32 x, f32 y, f32 scale,
+                     APICHARACTERMODELLIST_s *models, f32 alpha,
+                     i32 hide_selected) {
+  f32 dx = g_unk00964954 * scale;
+  const f32 dy = g_unk00964958 * scale;
+  f32 size = g_unk00964960 * scale;
+  i32 saved = g_unk00acfbfc;
+  g_unk00acfbfc = 0;
+  if (collection->list == 0 || FadeSys.fade > 0.0f) {
+    return;
+  }
+  const i32 count = collection->count;
+  const i32 columns = collection->columns;
+  if (columns <= 0 || count <= 0) {
+    return;
+  }
+  const i32 rows = DivCeil(count, columns);
+  const i32 layout_rows = DivCeil(collection->unlisted, columns);
+  if (Game_OptionsSave != 0 && ((char *)Game_OptionsSave)[0xc] != 0) {
+    dx = (f32)(1.3333333730697632 /
+               (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).GetActiveAspect() * dx);
+    size = (f32)(size * .875);
+  }
+  i32 found = 0;
+  i32 selected_x[2];
+  i32 selected_y[2];
+  selected_x[0] = selected_x[1] = -1;
+  selected_y[0] = selected_y[1] = -1;
+  if (models != 0 && (*(void (*(*))(i16 *ids))&g_unk00acfc00) != 0) {
+    i16 ids[2] = {-1, -1};
+    (*(void (*(*))(i16 *ids))&g_unk00acfc00)(ids);
+    if (ids[0] != -1 || ids[1] != -1) {
+      for (i32 row = 0; row < rows; ++row) {
+        for (i32 col = 0; col < columns; ++col) {
+          if (found != 2 && row * columns + col < count) {
+            const i16 id = collection->list[row * columns + col].id;
+            if (id == ids[0] || id == ids[1]) {
+              selected_x[found] = col;
+              selected_y[found] = row;
+              ++found;
+            }
+          }
+        }
+      }
+    }
+  }
+  if (alpha > 1.0f) {
+    alpha = 1.0f;
+  }
+  f32 py = (f32)(y - (layout_rows - 1) * dy * .5);
+  const f32 first_x = (f32)(x - (columns - 1) * dx * .5);
+  for (i32 row = 0; row < rows; ++row, py += dy) {
+    f32 px = first_x;
+    for (i32 col = 0; col < columns; ++col, px += dx) {
+      const i32 index = row * columns + col;
+      if (index < count) {
+        COLLECTID *item = &collection->list[index];
+        i32 id = item->id;
+        item->grid_x = px;
+        item->grid_y = py;
+        if (!(alpha <= 0.0f)) {
+          i32 frame = g_unk009621a8;
+          f32 opacity = 1.0f;
+          i32 model_index;
+          if (models != 0 && InModelList(models, id, &model_index) != 0) {
+            if (hide_selected != 0) {
+              continue;
+            }
+            i32 other_model = 0;
+            if (model_index == 0) {
+              frame = g_unk009621b0;
+            } else if (model_index == 1) {
+              frame = g_unk009621ac;
+            } else {
+              other_model = 1;
+            }
+            if (other_model != 0) {
+              opacity = .25f;
+            } else {
+              opacity = (f32)(NuSinApprox(
+                                  (i32)(g_unk00a94ff0.time_elapsed_mod_seconds *
+                                        65536.0)) *
+                                  .125 +
+                              .375);
+            }
+          }
+          if (Collection_Got(id) == 0 || saved != 0) {
+            opacity = (f32)(opacity * .25);
+            id = -1;
+          }
+          opacity *= alpha;
+          if (opacity > 0.0f) {
+            u32 neighbours = 0;
+            for (i32 i = 0; i < 2; ++i) {
+              if (selected_x[i] != -1 && selected_y[i] != -1) {
+                if (col == selected_x[i] &&
+                    (row == selected_y[i] - 1 || row == selected_y[i] + 1)) {
+                  neighbours |= 1;
+                } else if (row == selected_y[i] && (col == selected_x[i] - 1 ||
+                                                    col == selected_x[i] + 1)) {
+                  neighbours |= 1;
+                } else if ((col == selected_x[i] - 1 &&
+                            row == selected_y[i] - 1) ||
+                           (col == selected_x[i] - 1 &&
+                            row == selected_y[i] + 1) ||
+                           (col == selected_x[i] + 1 &&
+                            row == selected_y[i] - 1) ||
+                           (col == selected_x[i] + 1 &&
+                            row == selected_y[i] + 1)) {
+                  neighbours |= 2;
+                } else if (col == selected_x[i] && (row == selected_y[i] - 2 ||
+                                                    row == selected_y[i] + 2)) {
+                  neighbours |= 4;
+                } else if (row == selected_y[i] && (col == selected_x[i] - 2 ||
+                                                    col == selected_x[i] + 2)) {
+                  neighbours |= 4;
+                }
+              }
+            }
+            if ((neighbours & 1) != 0) {
+              opacity = (f32)(opacity * .3330000042915344);
+            } else if ((neighbours & 2) != 0) {
+              opacity = (f32)(opacity * .5);
+            } else if ((neighbours & 4) != 0) {
+              opacity = (f32)(opacity * .6660000085830688);
+            }
+            if ((item->flags & 1) == 0 ||
+                !(NuFmod(g_unk00a94ff0.time_elapsed_mod_seconds, .25f) <
+                  0.125f)) {
+              FUN_0061f8c0(id, 0, px, py, .002f, size, frame, opacity, opacity,
+                           1, 0);
+            }
+          }
+        }
+      }
+    }
+  }
+}

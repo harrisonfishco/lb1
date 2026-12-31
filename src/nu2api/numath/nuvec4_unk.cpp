@@ -1,5 +1,5 @@
 // nu2api/numath/nuvec4_unk.cpp: VU0-named generic fallbacks after NuFsqrt
-// (0x00691b30), like saga's numaths.c.
+// (0x00691b00), like saga's numaths.c.
 
 #include "../nu2api_types.h"
 #include "./nuinline_unk.h"
@@ -32,11 +32,11 @@ struct NuAngVecUnk;
 
 i32 NuPlnLine(NUPLANE *plane, NUVEC *s, NUVEC *e, NUVEC *out);
 
-i32 Unk_00691cf0(NUPLANE *plane, NUVEC *s, NUVEC *e, NUVEC *out) {
+i32 Unk_00691cc0(NUPLANE *plane, NUVEC *s, NUVEC *e, NUVEC *out) {
   return NuPlnLine(plane, s, e, out);
 }
 
-i32 Unk_00691d00(void) { return 0; }
+i32 Unk_00691cd0(void) { return 0; }
 
 void NuMtxSetRotateXYZUnk(numtx_s *m, struct CutAngVec3 *angles);
 void NuMtxScale(NUMTX *m, NUVEC *s);
@@ -65,7 +65,7 @@ void NuMtxMulRVU0(NUMTX *m, NUMTX *m0, NUMTX *m1) { NuMtxMulR(m, m0, m1); }
 
 void NuVec4Scale(NUVEC4 *out, NUVEC4 *input, f32 scale);
 
-void Unk_00691d80(NUVEC4 *out, NUVEC4 *input, f32 scale) {
+void Unk_00691d50(NUVEC4 *out, NUVEC4 *input, f32 scale) {
   NuVec4Scale(out, input, scale);
 }
 
@@ -105,7 +105,7 @@ void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right) {
 
 void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
 
-void FUN_00691ef0(numtx_s *m, numtx_s *m0, ...) {
+void FUN_00691ec0(numtx_s *m, numtx_s *m0, ...) {
   va_list args;
   va_start(args, m0);
   NuMtxMul(m, m0, *va_arg(args, numtx_s **));
@@ -192,7 +192,7 @@ void NuMtxPreScaleUVU0(NUMTX *matrix, f32 scale) {
   matrix->m22 *= scale;
 }
 
-void FUN_006921e0(NUMTX *m, i32 *a) {
+void FUN_006921b0(NUMTX *m, i32 *a) {
   f32 cosx = NuCosApprox(a[0]);
   f32 sinx = NuSinApprox(a[0]);
   f32 cosy = NuCosApprox(a[1]);
@@ -218,7 +218,7 @@ void FUN_006921e0(NUMTX *m, i32 *a) {
   m->m33 = 1.0f;
 }
 
-void FUN_006922f0(NUMTX *m, NUMTX *m0) {
+void FUN_006922c0(NUMTX *m, NUMTX *m0) {
   f32 t;
 
   f32 tx = -m0->m30;
@@ -249,9 +249,9 @@ void FUN_006922f0(NUMTX *m, NUMTX *m0) {
 // from saga-pc nu2api/numaths.c
 f32 randyfloat(void) { return rand() / 32767.0; }
 
-i32 Unk_006923f0(void) { return 1; }
+i32 Unk_006923c0(void) { return 1; }
 
-void NuVecInvMtxRotateTranslate_00692400(NUVEC *out, NUVEC *v, NUMTX *m) {
+void NuVecInvMtxRotateTranslate_006923d0(NUVEC *out, NUVEC *v, NUMTX *m) {
   f32 x = v->x - m->m30;
   f32 y = v->y - m->m31;
   f32 z = v->z - m->m32;
@@ -372,7 +372,7 @@ void NuQuatLerp2(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
   }
 }
 
-void FUN_006928c0(NUVEC *out, NUVEC *v, NUMTX *m) {
+void FUN_00692890(NUVEC *out, NUVEC *v, NUMTX *m) {
   f32 y = m->m01 * v->x + m->m11 * v->y + m->m21 * v->z + m->m31;
   f32 z = m->m02 * v->x + m->m12 * v->y + m->m22 * v->z + m->m32;
   out->x = m->m10 * v->y + v->x * m->m00 + m->m20 * v->z + m->m30;
@@ -385,6 +385,6 @@ NUMTX *NuMtxMulH(NUMTX *dst, const NUMTX *a, const NUMTX *b) {
                                      (D3DXMATRIX *)b);
 }
 
-void FUN_00692950(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
+void FUN_00692920(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
   NuVec4MtxTransformVU0(out, in, m);
 }

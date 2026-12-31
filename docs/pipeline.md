@@ -9,9 +9,9 @@ is out of date.
 One thing decides whether a function is matched: **`make check`**
 (`tools/manifest.py verify -s`). It compiles `src/` with VC8 and compares
 every function of `config/symbols.csv` with `tools/symbols/manifest.tsv`, hashes of the
-original (`docs/manifest.md`). It needs no exe, so CI runs exactly that, one
-job for each build of the game: on every PR and every push to main, from a
-fresh checkout with only the compiler cached. CI's answer is the final one.
+original (`docs/manifest.md`). It needs no exe, so CI runs exactly that:
+on every PR and every push to main, from a fresh checkout
+with only the compiler cached. CI's answer is the final one.
 
 The rest are closer or faster looks at the same question:
 
@@ -19,23 +19,22 @@ The rest are closer or faster looks at the same question:
 |---|---|---|
 | `make match FUNC=0x...` | the diff against the real bytes, instruction by instruction, and wrong globals and callees | VC8, exe |
 | `make match` (no `FUNC`) | what only the whole tree shows: vtable slots, and game code no matched function has (see below) | VC8, exe |
-| `tools/reloccheck.py` | what each relocation points at, and the initial value of every variable of ours it points at (by the type the compiler recorded), read from the exe. `make check` runs the same against `tools/symbols/recorded*.tsv` | VC8, exe |
+| `tools/reloccheck.py` | what each relocation points at, and the initial value of every variable of ours it points at (by the type the compiler recorded), read from the exe. `make check` runs the same against `tools/symbols/recorded.tsv` | VC8, exe |
 | the pre-commit hook | both of those and `make check`, on the files you staged (every file when a header is staged) | VC8, exe |
 
-`make match` (either `VERSION`) exits nonzero on any of:
+`make match` exits nonzero on any of:
 
 - `DIFF`: other bytes, or an operand that does not point where the exe's does:
   another CRT function, global or offset, or a number typed where the exe has
-  the address of a thunk, function, variable or string. On GOG, a number that
-  is only right after `tools/gog.py` translated Steam's address to it;
+  the address of a thunk, function, variable or string.
 - `WRONG`: a symbol that would need two addresses, or an external name or
   variable with two rows in `config/symbols.csv`;
 - `VTABLE`: a slot of one of our vtables naming another function than the exe's;
 - `GAP`: bytes in the game's ranges that are neither padding, the thunk table,
   a matched function nor the nvapi assembly.
 
-**What CI cannot see**, having no exe: nothing that `make match` (either
-build) fails on, as of the last `make refresh`. What a refresh has not recorded
+**What CI cannot see**, having no exe: nothing that `make match`
+fails on, as of the last `make refresh`. What a refresh has not recorded
 (a new or resized variable, a new vtable) fails instead of passing. Neither
 compares the address (as opposed to the value) of a float constant, exception
 tables and funclets, functions without a row, or whether a symbol without
@@ -68,9 +67,6 @@ at the original's address, over the size of the file or section. Game code is
 live from `src/`; data, zeroed globals and the symbols a
 link would lack are as of the last `make refresh` (`tools/symbols/link.tsv`,
 and `exe-map.tsv` for the map; `tools/decomp.py linkstat` says how each is counted).
-GOG's share is measured the same way from `src/` compiled with `LB1_GOG`,
-against GOG's exe and its own sections (`tools/symbols/link-gog.tsv`;
-`make progress` prints both).
 `tools/symbols/data.tsv` lists every global whose address is known.
 
 ## written by hand
@@ -94,13 +90,12 @@ It needs the exe, so the maintainer runs it on main and commits what changed.
 |---|---|---|
 | `tools/symbols/functions.tsv` | Ghidra's stats dump: its rows inside the game code (`GAME` in `tools/progress.py`) | `tools/progress.py --functions` (skipped without the Ghidra project) |
 | `tools/symbols/pc-names.csv` | exe, Mac binary, `mac-1.0.1.nm`, `functions.tsv`, `confirmed.txt`, `rejected.txt` | `tools/macnames.py` (skipped without the Mac binary) |
-| `tools/symbols/manifest.tsv`, `consts.tsv` (and `-gog`) | the exes, `functions.tsv`, `starts.txt` | `tools/manifest.py generate` |
-| `tools/symbols/recorded.tsv` (and `-gog`) | the exes, `src/` | `tools/manifest.py generate` |
+| `tools/symbols/manifest.tsv`, `consts.tsv` | the exe, `functions.tsv`, `starts.txt` | `tools/manifest.py generate` |
+| `tools/symbols/recorded.tsv` | the exe, `src/` | `tools/manifest.py generate` |
 | `docs/linkmap.md` | exe, Ghidra's stats dump | `tools/decomp.py linkmap` (skipped without the Ghidra project) |
 | `tools/symbols/sizes.tsv` | exe, `config/symbols.csv`, the compile | `tools/progress.py --refresh` |
 | `tools/symbols/fuzzy.tsv` | exe, the stubs in `src/` | `tools/progress.py --refresh` |
 | `tools/symbols/link.tsv`, `exe-map.tsv`, `data.tsv` | exe, `src/`, the toolchain's libraries, `sizes.tsv` | `tools/decomp.py linkstat` |
-| `tools/symbols/link-gog.tsv` | GOG's exe (left as it is without it), `src/`, `gog.tsv`, `sizes.tsv` | `LB1_VERSION=gog tools/decomp.py linkstat` |
 | `matching.json`, `docs/badges/`, the numbers in `README.md` | exe, `src/`, the toolchain's libraries, the exe that `make exe` links | `tools/decomp.py results` |
 
 `matching.json` has the same format as in every opensaga decomp: each function and variable, exact, different or unwritten,
@@ -132,10 +127,6 @@ What pins the inputs that are not in the repo:
   committed. A dump that lacks a function `functions.tsv` lists and `src/`
   has comes from an older project: `make refresh` refuses it.
 
-`tools/symbols/gog.tsv` is generated too, but not by `make refresh`: it is made
-from the two exes alone (`make refresh-gog`, maintainer), so `src/` never moves
-it.
-
 Three of them fall behind as `src/` moves. None can make a wrong match pass;
 they feed the site and `make next`:
 
@@ -157,8 +148,7 @@ they feed the site and `make next`:
 CI has no exe, so it judges `src/` against the manifest. Once a night the
 maintainer's machine judges main against the exe itself:
 `tools/alfred.py audit` runs `tools/match.py` and `make check` on main's
-head, and `make match VERSION=gog` where `orig/LEGOBatmanGOG.exe` exists (the
-log says when it was skipped), then, as the repo's GitHub App (Alfred):
+head, then, as the repo's GitHub App (Alfred):
 
 - posts the commit status `exe` on that commit, with `tools/match.py`'s
   last line (on failure, that of the check that failed): it shows beside the
@@ -179,8 +169,7 @@ what `.github/workflows/pr.yml` lists.
 Setup, once, on the machine that has `orig/` and the toolchain:
 
 - a checkout of its own that nothing else uses (the audit resets it to
-  main's head each night), with `orig/LEGOBatman.exe` (and
-  `orig/LEGOBatmanGOG.exe` to judge GOG's build), the Ghidra project and the
+  main's head each night), with `orig/LEGOBatman.exe`, the Ghidra project and the
   toolchain reachable as in `CONTRIBUTING.md`;
 - the App's private key in `~/.config/lb1-alfred/key.pem` (mode 600) and its
   client id in `~/.config/lb1-alfred/client-id`;

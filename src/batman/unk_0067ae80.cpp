@@ -1,0 +1,307 @@
+// batman/unk_0067ae80.cpp: TU of unknown name, found by its header-static
+// copies (the functions after them are not matched yet).
+
+#include "../gameapi/gameapi_types.h"
+#include "../nu2api/nucore/nuapi_unk.h"
+#include "../nu2api/nucore/numem.h"
+#include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvecclass_unk.h"
+#include "batman_types.h"
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+#include <windows.h>
+
+i32 saveload_autosave = -1;
+i32 saveload_slotcode[6] = {0};
+static u32 savetimer = 0;
+// Defined here: PCSaveSlot only matches when the array is not extern.
+i32 saveload_slotused[6] = {0};
+i32 saveload_slotid = 0;
+i32 saveload_status = 0;
+i32 saveload_error = 0;
+i32 saveload_cardchanged = 0;
+i32 saveload_savepresent = 0;
+i32 saveload_autosavedisabled = 0;
+i32 g_unk00ad243c = 0;
+i32 saveload_filecorrupt = 0;
+i32 memcard_autosave_blocked = 0;
+i32 SaveloadPending = 0;
+char g_saveGameName[256] = {0};
+char g_savePath1[256] = {0};
+char g_savePath2[256] = {0};
+char g_savePath3[256] = {0};
+char g_savePath4[256] = {0};
+
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+extern char *fullslotname(i32);
+
+char *slotname(i32 slot) {
+  sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, g_unk0094c3ac);
+  return g_saveGameName;
+}
+extern void PcCreateUserFolder(char *path);
+i32 NuFileCreateDir(char *path);
+
+char *FUN_0067aed0(void) {
+  PcCreateUserFolder(g_savePath1);
+  strcat(g_savePath1, "Saved Games");
+  return g_savePath1;
+}
+
+void FUN_0067af10(i32 slot) {
+  i32 i;
+  PcCreateUserFolder(g_savePath1);
+  strcat(g_savePath1, "Saved Games");
+  i = 0;
+  do {
+    g_savePath2[i] = g_savePath1[i];
+  } while (g_savePath1[i++] != 0);
+  NuFileCreateDir(g_savePath2);
+}
+
+char *fullslotname(i32 slot) {
+  i32 i;
+  PcCreateUserFolder(g_savePath1);
+  strcat(g_savePath1, "Saved Games");
+  i = 0;
+  do {
+    g_savePath3[i] = g_savePath1[i];
+  } while (g_savePath1[i++] != 0);
+  strcat(g_savePath3, "\\");
+  sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, g_unk0094c3ac);
+  strcat(g_savePath3, g_saveGameName);
+  return g_savePath3;
+}
+
+char *FUN_0067b040(void) {
+  i32 i;
+  PcCreateUserFolder(g_savePath1);
+  strcat(g_savePath1, "Saved Games");
+  i = 0;
+  do {
+    g_savePath4[i] = g_savePath1[i];
+  } while (g_savePath1[i++] != 0);
+  strcat(g_savePath4, "\\");
+  strcat(g_savePath4, "code.bin");
+  return g_savePath4;
+}
+
+// from saga-pc nu2api/socksysall.c
+i32 saveload_getinfo(void) {
+  i32 count;
+  i32 slot;
+  char *path;
+  FILE *file;
+  saveload_savepresent = 0;
+  count = 0;
+  for (slot = 0; slot < 6; ++slot) {
+    saveload_slotused[slot] = 0;
+    saveload_slotcode[slot] = 0;
+    path = fullslotname(slot);
+    file = fopen(path, "rb");
+    if (file != NULL) {
+      ++count;
+      saveload_slotused[slot] = 1;
+      fseek(file, -4, SEEK_END);
+      fread(&saveload_slotcode[slot], 4, 1, file);
+      saveload_savepresent = 1;
+      fclose(file);
+    }
+  }
+  return count;
+}
+
+i32 Unk_0067b180(void) { return 0; }
+
+i32 Unk_0067b190(void) { return 1; }
+
+i32 Unk_0067b1a0(void) { return 1; }
+
+i32 Unk_0067b1b0(void) { return 1; }
+
+i32 Unk_0067b1c0(void) { return 1; }
+
+i32 Unk_0067b1d0(void) { return 1; }
+
+i32 Unk_0067b1e0(void) { return 1; }
+
+i32 Unk_0067b1f0(void) { return 0; }
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/socksysall.c
+i32 saveloadCheckSlotsUsed(void) {
+  i32 used = 0;
+  i32 slot;
+  char *name;
+  FILE *file;
+  for (slot = 0; slot < 6; ++slot) {
+    name = fullslotname(slot);
+    file = fopen(name, "rb");
+    if (file != NULL) {
+      ++used;
+      fclose(file);
+    }
+  }
+  return used;
+}
+
+i32 saveloadLoadSlot(i32 slot, void *buffer, i32 size);
+
+i32 PCSaveSlot(i32 slot, void *buffer, i32 size, u32 hash);
+
+struct PC_SAVE_HEADER {
+  u32 magic;
+  u32 version;
+  u32 size;
+  u32 reserved_0c;
+  u32 reserved_10;
+  u32 api_data_size;
+  u8 metadata[16];
+  WCHAR title[1024];            // 0x28
+  WCHAR slot_caption[1024];     // 0x828
+  WCHAR reserved_caption[1024]; // 0x1028
+  WCHAR date_time[1024];        // 0x1828
+};
+
+extern "C++" i32 PcGetValue009d5900(void);
+extern "C++" i32 PcGetValue009d58fc(void);
+
+i32 PCSaveSlot(i32 slot, void *buffer, i32 size, u32 hash) {
+  PC_SAVE_HEADER header;
+  char date_time[1024];
+  char time[64];
+  char *name;
+  FILE *file;
+  if (saveload_slotused[slot] == 0) {
+    FUN_0067af10(slot);
+  }
+  name = fullslotname(slot);
+  file = fopen(name, "wb");
+  memset(&header, 0, sizeof(header));
+  header.magic = 0x52474d48;
+  header.version = 1;
+  header.size = sizeof(header);
+  header.reserved_0c = 0;
+  header.reserved_10 = 0;
+  header.api_data_size = PcGetValue009d5900();
+  NuMemCpy(header.metadata, g_unk009d0340, 16);
+  header.reserved_caption[0] = 0;
+  GetDateFormatA(LOCALE_USER_DEFAULT, 0, NULL, NULL, date_time, 64);
+  strcat(date_time, " ");
+  GetTimeFormatA(LOCALE_USER_DEFAULT, 0, NULL, NULL, time, 64);
+  strcat(date_time, time);
+  MultiByteToWideChar(0, 0, date_time, 1024, header.date_time, 1024);
+  MultiByteToWideChar(0, 0, (char *)g_unk0094c3a4, 1024, header.title, 1024);
+  sprintf(date_time, "Save Slot %d", slot);
+  MultiByteToWideChar(0, 0, date_time, 1024, header.slot_caption, 1024);
+  fwrite(&header, sizeof(header), 1, file);
+  if (PcGetValue009d58fc() != 0) {
+    fwrite((void *)PcGetValue009d58fc(), PcGetValue009d5900(), 1, file);
+  }
+  fwrite(buffer, size, 1, file);
+  fwrite(&hash, 4, 1, file);
+  fclose(file);
+  return 1;
+}
+
+i32 saveloadSaveSlot(i32 slot, void *buffer, i32 size) {
+  return PCSaveSlot(slot, buffer, size, (u32)-1);
+}
+
+i32 saveloadLoadSlot(i32 slot, void *buffer, i32 size) {
+  PC_SAVE_HEADER header;
+  char *name = fullslotname(slot);
+  FILE *file = fopen(name, "rb");
+  if (file != NULL) {
+    fread(&header, sizeof(header), 1, file);
+    if (header.api_data_size != 0) {
+      fseek(file, header.api_data_size, SEEK_CUR);
+    }
+    fread(buffer, size, 1, file);
+    fclose(file);
+    return 1;
+  }
+  return 0;
+}
+
+extern char *g_unk0094c3ac;
+
+i32 FUN_0067b560(i32 slot) {
+  sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, g_unk0094c3ac);
+  remove(g_saveGameName);
+  return 1;
+}
+
+i32 Unk_0067b590(void) { return 0; }
+
+i32 Unk_0067b5a0(void) { return 0; }
+
+// from saga-pc nu2api/socksysall.c
+void saveloadASSave(i32 slot, void *buffer, i32 size, u32 hash) {
+  SaveloadPending = 1;
+  savetimer = GetTickCount();
+  saveload_status = 11;
+  PCSaveSlot(slot, buffer, size, hash);
+  saveload_autosave = slot;
+  saveload_slotid = slot;
+}
+
+// from saga-pc nu2api/socksysall.c
+void saveloadASLoad(i32 slot, void *buffer, i32 size) {
+  u32 tick;
+  saveload_status = 7;
+  saveloadLoadSlot(slot, buffer, size);
+  SaveloadPending = 1;
+  tick = GetTickCount();
+  saveload_slotid = slot;
+  saveload_autosave = slot;
+  savetimer = tick;
+}
+
+// from saga-pc nu2api/socksysall.c
+void saveloadASCallEachFrame(void) {
+  if (SaveloadPending != 0 && (i32)(GetTickCount() - savetimer) > 1000) {
+    SaveloadPending = 0;
+    saveload_getinfo();
+    saveload_status = 1;
+  }
+}
+
+void Unk_0067b690(void) {}
+
+int sprintf(char *buf, const char *fmt, ...);
+extern char *g_unk0094c3ac;
+
+void SaveGame_SetSlotName(i32 slot) {
+  sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, g_unk0094c3ac);
+  remove(g_saveGameName);
+  saveload_slotid = slot;
+  if (saveload_autosave == slot) {
+    saveload_autosave = -1;
+  }
+}
+
+// from saga-pc nu2api/socksysall.c
+void saveloadInit(VARIPTR *buffer, VARIPTR end, i32 size, const char *product,
+                  const char *icon, const char *title, i32 flags) {
+  saveload_getinfo();
+  saveload_status = 1;
+  saveload_autosave = -1;
+}
+
+void saveloadASSave(i32 slot, void *buffer, i32 size, u32 hash);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/socksysall.c
+i32 saveloadAutoSave(void *buffer, i32 size, u32 hash) {
+  if (saveload_autosave == -1 || saveload_autosave >= 6) {
+    return 0;
+  }
+  saveloadASSave(saveload_autosave, buffer, size, hash);
+  return 1;
+}
+
+void Unk_0067b740(void) {}

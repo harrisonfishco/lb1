@@ -1,5 +1,5 @@
 #pragma once
-// The sock (camera path) system (gamelib/unk_0067e270.cpp).
+// The sock (camera path) system (gamelib/unk_0067e240.cpp).
 
 #include "sock_unk.h"
 

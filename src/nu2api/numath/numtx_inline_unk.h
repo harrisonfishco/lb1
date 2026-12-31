@@ -8,7 +8,7 @@
 
 // The second identity matrix, Mac vumtx_identity: the PC .data here is the
 // Mac order reversed (vumtx_identity, vuvec_oneB, vuvec_m1m1m11,
-// vuvec_m1m1m1m1, nuvec4_one, nuvec4_x..w, numtx_identity 0x9696f0; the zero
+// vuvec_m1m1m1m1, nuvec4_one, nuvec4_x..w, numtx_identity 0x9686f0; the zero
 // objects went to .bss).
 #ifdef __cplusplus
 extern "C" {

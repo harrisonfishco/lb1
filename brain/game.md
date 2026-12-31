@@ -47,16 +47,14 @@ evidence: `docs/recon.md`.
 
 ## the binary
 
-- [confirmed] `LEGOBatman.exe` is a 2025 re-link of the 2008 code with the
-  same compiler (VC8 SP1, `/O2`-style, x87 floats, static CRT; one file of
+- [confirmed] `LEGOBatman.exe` is GOG's, the build of 2008-09-05 (VC8 SP1, `/O2`-style, x87 floats, static CRT; one file of
   ours needs VC8 RTM, see the
   [compiler notes](https://github.com/opensagadev/decomp-tools/blob/main/notes/spots/third-party-and-flags.md)). The 2008
   PC demo (`LEGOBatmanDemo.exe`) has the same Rich header and a debug menu
   whose strings name functions that retail has unnamed.
 - [confirmed] Calls go through incremental-link `jmp` thunks at
   0x401005-0x402996; vtables and callback tables point at thunks, not
-  functions. They predate the 2025 re-link: the 2008 GOG exe has the same
-  1,309 at the same address (#341).
+  functions.
 - [confirmed] Jump tables sit in `.text` right after their function, and
   `catch` blocks are separate small functions that are not 16-aligned. Tools
   (ghidra included) miss starts around both; see the notes on
@@ -66,18 +64,18 @@ evidence: `docs/recon.md`.
 
 ## files and types worked out
 
-- [confirmed] **Which addresses are one file**: 0x6a19a0..0x6b3370 (aiscript,
-  aistate, start of AIBugPit), 0x6ac0d0..0x6bbf62 (formation), 0x6d24b0 or
-  earlier..0x6e1b86 (nufile, nufpar, implode, nufilepak, nuqt, nurdp, nuheap and
+- [confirmed] **Which addresses are one file**: 0x6a1970..0x6b3340 (aiscript,
+  aistate, start of AIBugPit), 0x6ac0a0..0x6bbf32 (formation), 0x6d2480 or
+  earlier..0x6e1b56 (nufile, nufpar, implode, nufilepak, nuqt, nurdp, nuheap and
   the pad code, our `src/nu2api/nucore/nupad_gen.cpp`; the last function is
-  NuFileSmallFileManager::Init at 0x6e1b40). numem is a file of its own from
-  0x6e1b90 (own empty debug statics there and at 0x6e1bb0). 0x6d5320 inlines
+  NuFileSmallFileManager::Init at 0x6e1b10). numem is a file of its own from
+  0x6e1b60 (own empty debug statics there and at 0x6e1b80). 0x6d52f0 inlines
   NuTimeSub, so it shares a file with nutime.
 - [guess] `nufile_pc.cpp`, `nufile_ps_unk.cpp` and probably `nutime_pc.cpp` are
   one file: getpointer and NuThreadCriticalSectionBegin inline into NuPSFileOpen.
-- [confirmed] The OpenAutomate SDK 0.5.0.7 is at 0x533490..0x533be6
+- [confirmed] The OpenAutomate SDK 0.5.0.7 is at 0x533470..0x533bc6
   (`src/batman/pc/openautomate_unk.cpp`).
-- [confirmed] nuapi (0xadf648, 0xf4 bytes) is one `NUAPI` struct
+- [confirmed] nuapi (0xade648, 0xf4 bytes) is one `NUAPI` struct
   (`nu2api/nucore/nuapi_unk.h`); its layout differs from saga's (`time` 0x28,
   `time2` 0x38, `frame_count` 0x44, `NUWIND *` 0x84).
 - [confirmed] GetNamedGameObject 0x44c930 is global (the Mac says static): the

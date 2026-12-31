@@ -11,11 +11,11 @@
 #include "../nu2api/numath/nuvec_api.h"
 #include "worldinfo_type_unk.h"
 
-f32 Unk941534 = 0.03f;
-f32 Unk941538 = 0.2f;
-f32 Unk94153c = 0.01f;
-f32 Unk941540 = 0.1f;
-i32 g_unk009caf2c = 0; // another lightning_type
+f32 Unk940534 = 0.03f;
+f32 Unk940538 = 0.2f;
+f32 Unk94053c = 0.01f;
+f32 Unk940540 = 0.1f;
+i32 g_unk009c9f2c = 0; // another lightning_type
 
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -76,11 +76,11 @@ void FUN_004b5f50(WORLDINFO_s *world, struct Zap4e0Obj *obj_, nuvec_s *a,
   position.z = 0.5 * delta.z + obj->collision_position.z;
   rtlDynamicSetPos(obj->dynamic_light_id, &position);
   if (prob == 0.0f || prob < 2.5f) {
-    NuLgtLaser(g_unk009caf2c, Unk941534, Unk941538, Unk94153c, a, &delta,
-               0xff00f000, Unk941540, radius);
+    NuLgtLaser(g_unk009c9f2c, Unk940534, Unk940538, Unk94053c, a, &delta,
+               0xff00f000, Unk940540, radius);
   } else if ((f64)qrand() > (prob - 2.5) / 2.5 * 52428.8f) {
-    NuLgtLaser(g_unk009caf2c, Unk941534, Unk941538, Unk94153c, a, &delta,
-               0xff00f000, Unk941540, radius);
+    NuLgtLaser(g_unk009c9f2c, Unk940534, Unk940538, Unk94053c, a, &delta,
+               0xff00f000, Unk940540, radius);
   }
   ray = delta;
   if (NewRayCastScaleYMask(a, &ray, 0.0f, 1.0f, 0, 0)) {
@@ -169,7 +169,7 @@ i32 FUN_004b6410(GameObject_s *a, GameObject_s *b, i32 unused0, i32 unused1) {
 void GetUnk4b5ed0Pos(GameObject_s *obj, nuvec_s *out);
 i32 FUN_004b6410(GameObject_s *a, GameObject_s *b, i32 c, i32 d);
 i32 ObjLandReady(GameObject_s *obj);
-void FUN_0062c880(GameObject_s *obj, i32 a, i32 b);
+void FUN_0062c850(GameObject_s *obj, i32 a, i32 b);
 void SetHeadTarget(struct HeadObj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
                    f32 a6);
 void Hint_SetComplete(i32 id);
@@ -178,9 +178,9 @@ struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *Obj;
-extern i32 g_unk00960578;
-extern i32 g_unk00960e8c;
-extern u32 g_unk009c61d4;
+extern i32 g_unk0095f578;
+extern i32 g_unk0095fe8c;
+extern u32 g_unk009c51d4;
 
 void FUN_004b6540(GameObject_s *obj_, i32 flag) {
   GameObject_s *obj = obj_;
@@ -257,13 +257,13 @@ void FUN_004b6540(GameObject_s *obj_, i32 flag) {
         candidate->b254 != 0 && (candidate->flags1418 & 0x2000) &&
         (u8)candidate->b24c == 0xff && (candidate->flags1418 & 0x800) == 0 &&
         candidate->character_context != 0x6a &&
-        (g_unk00960578 == -1 ||
-         (candidate->character_context != g_unk00960578 &&
+        (g_unk0095f578 == -1 ||
+         (candidate->character_context != g_unk0095f578 &&
           (candidate->flags1418 & 0x4000) == 0))) {
       f32 d = NuVecDist(&obj->collision_position,
                         &candidate->collision_position, 0);
       if (d < best) {
-        g_unk009c61d4 |= 1;
+        g_unk009c51d4 |= 1;
         best = d;
         best_target = candidate;
       }
@@ -271,14 +271,14 @@ void FUN_004b6540(GameObject_s *obj_, i32 flag) {
   }
   if (best_target == 0)
     return;
-  FUN_0062c880(obj, (i32)best_target, 2);
+  FUN_0062c850(obj, (i32)best_target, 2);
   SetHeadTarget((struct HeadObj *)obj, &best_target->collision_position, 2,
                 2.0f, 5.0f, 10.0f);
   if (flag == 0)
     return;
   if (obj->glow_pending != obj->glow_object)
     return;
-  Hint_SetComplete(g_unk00960e8c);
+  Hint_SetComplete(g_unk0095fe8c);
   if (FUN_004b6410(obj, best_target, 1, 1) == 2) {
     obj->tag_flags |= 0xc;
     obj->f9e8 = 1.0f;

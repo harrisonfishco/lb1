@@ -1,5 +1,5 @@
 # gizreg.py: find every XXX_RegisterGizmo (copies Default_ADDGIZMOTYPE
-# 0x960118 with rep movsd, then stores callbacks into the static addtype) and
+# 0x95f118 with rep movsd, then stores callbacks into the static addtype) and
 # print each callback slot with whether src/ has it (F); slot names from saga's
 # ADDGIZMOTYPE.fns order. Callbacks are statics, so referenced directly.
 import re,struct,csv,pefile

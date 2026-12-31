@@ -121,7 +121,7 @@ template <class T> struct BattleAllocObj {
     (t).z = (a).z * s_;                                                        \
   }
 
-f32 Unk_Floorf_006a1670(f32 value);
+f32 Unk_Floorf_006a1640(f32 value);
 
 // A grid of square cells over the x and z of a box. Off the grid, a clamped one
 // answers with the nearest cell; else there is one cell more for all of that.
@@ -130,8 +130,8 @@ template <class T> struct BattleGrid { // size 0x40
       : cell_size(cell), inv_cell_size(NuFdiv(1.0f, cell)), clamp(clamped) {
     AIVec t;
     BUG_PIT_SCALE_XZ(t, lo, inv_cell_size);
-    f32 x = Unk_Floorf_006a1670(t.x);
-    f32 z = Unk_Floorf_006a1670(t.z);
+    f32 x = Unk_Floorf_006a1640(t.x);
+    f32 z = Unk_Floorf_006a1640(t.z);
     f32 s = cell_size;
     origin.x = s * x;
     origin.z = s * z;

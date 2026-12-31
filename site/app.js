@@ -129,7 +129,7 @@
   const C = D.counts, B = D.bytes;
   const game = C.matched + C.stub + C.named + C.unknown;
   const done = C.matched === game; // nothing left to match
-  const [exeDone, exeSize] = D.exe.file, gog = D.exe.gog.file;
+  const [exeDone, exeSize] = D.exe.file;
   const exeAt = 100 * exeDone / exeSize;
   const part = (...secs) => { const got = D.exe.areas.filter(r => secs.includes(r[0])); return [d3.sum(got, r => r[3]), d3.sum(got, r => r[2])]; };
   (function hero() {
@@ -143,7 +143,7 @@
 
     const [libDone, libSize] = D.exe.areas.find(r => r[1] === "static libraries").slice(2).reverse();
     $("#bar").innerHTML = `<u data-w="${exeAt.toFixed(2)}"></u><u data-w="${(100 * (libSize - libDone) / exeSize).toFixed(2)}"></u>`;
-    $("#builds").innerHTML = [["Steam", exeAt], ["GOG", 100 * gog[0] / gog[1]], ["The game's own code", D.pct]]
+    $("#builds").innerHTML = [["The whole exe", exeAt], ["The game's own code", D.pct]]
       .map(([name, p]) => `<span><b>${down(p, p === 100 ? 0 : 2)}%</b> ${name}</span>`).join("");
 
     const [ours, data] = part(".rdata", ".data");
@@ -1188,12 +1188,10 @@
   $("#road").innerHTML = D.exe.steps.map(([name, what, ours, size]) =>
     `<div class="area"><b>${esc(name)}<small>${esc(what)}</small></b><div class="stack"><u data-w="${(100 * ours / size || 0).toFixed(2)}"></u></div>` +
     `<div class="pc">${down(100 * ours / size || 0, 1)}%<small>${kb(ours)} of ${kb(size)}</small></div></div>`).join("") +
-    `<div class="area goal"><b>The same file<small>the exe we build has the original's SHA-256</small></b><div class="pair">${[["Steam", exeDone === exeSize], ["GOG", gog[0] === gog[1]]]
-      .map(([name, same]) => `<span class="tag ${same ? "m" : "u"}">${name}: ${same ? "yes" : "not yet"}</span>`).join("")}</div></div>`;
-  const inGog = new Map(D.exe.gog.areas.map(r => [r[0] + "\t" + r[1], r]));
-  const share = r => r ? down(100 * r[3] / r[2] || 0, 1) + "%" : "–";
-  $("#filetable").innerHTML = '<table class="tbl"><thead><tr><th>Section</th><th>Holds</th><th>Bytes</th><th>Steam</th><th>GOG</th></tr></thead><tbody>' +
-    D.exe.areas.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${num(r[2])}</td><td>${share(r)}</td><td>${share(inGog.get(r[0] + "\t" + r[1]))}</td></tr>`).join("") +
+    `<div class="area goal"><b>The same file<small>the exe we build has the original's SHA-256</small></b><div class="pair"><span class="tag ${exeDone === exeSize ? "m" : "u"}">${exeDone === exeSize ? "yes" : "not yet"}</span></div></div>`;
+  const share = r => down(100 * r[3] / r[2] || 0, 1) + "%";
+  $("#filetable").innerHTML = '<table class="tbl"><thead><tr><th>Section</th><th>Holds</th><th>Bytes</th><th>From source</th></tr></thead><tbody>' +
+    D.exe.areas.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${num(r[2])}</td><td>${share(r)}</td></tr>`).join("") +
     "</tbody></table>";
 
   const rel = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
@@ -1297,7 +1295,7 @@
   let timer;
   new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(() => { if (stage.clientWidth && (Math.round(stage.clientWidth) !== W || Math.round(stage.clientHeight) !== H)) resize(); }, 120); }).observe(stage);
   // lb1.dev/#exe, which the README links to, is the map of the exe;
-  // lb1.dev/#0x006dc300 is what is at that address, pinned on it
+  // lb1.dev/#0x006dc2d0 is what is at that address, pinned on it
   function fromHash() {
     if (location.hash === "#exe") { $('#view [data-v="addr"]').click(); toMap(); return; }
     if (!fnHash.test(location.hash)) return;

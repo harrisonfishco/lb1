@@ -2,9 +2,9 @@
 // gamemenuall.cpp); after AIBugPit.cpp, before apisave.c. File name unproven.
 
 // Empty and never called, like the debug reports of AIBugPit.cpp.
-void Unk_006bec10(void) {}
+void Unk_006bebe0(void) {}
 
-void Unk_006bec20(void) {}
+void Unk_006bebf0(void) {}
 
 #include "../batman/pcsettings_unk.h"
 #include "../nu2api/nu3d/pc/pc_types.h"
@@ -29,7 +29,7 @@ extern const char *g_pcStringTable[40];
 extern i32 g_pcStringsInit;
 void PCInitStrings(void);
 
-static const char *Unk_006bed90(i32 id) {
+static const char *Unk_006bed60(i32 id) {
   if (g_pcStringsInit == 0)
     PCInitStrings();
   return g_pcStringTable[id];
@@ -40,22 +40,22 @@ static const char *Unk_006bed90(i32 id) {
 
 void MenuEnterSave(MENU *menu);
 void MenuDrawSave(MENU *menu);
-void Unk_006c0660(MENU *menu);
-void Unk_006c05c0(void);
-void Unk_006c0640(void);
+void Unk_006c0630(MENU *menu);
+void Unk_006c0590(void);
+void Unk_006c0610(void);
 extern "C" void MenuUpdateDoNotRemoveCard(MENU *menu);
-void Unk_006c03f0(void);
-void Unk_006c73c0(void);
+void Unk_006c03c0(void);
+void Unk_006c7390(void);
 void MenuUpdateNotEnoughSpace(MENU *menu);
-void Unk_006c0400(void);
+void Unk_006c03d0(void);
 void MenuDrawNoMemoryCard(MENU *menu);
 void MenuUpdateNoMemoryCard(MENU *menu);
 void MenuDrawNotEnoughSpace(MENU *menu);
-void Unk_006c07f0(void);
+void Unk_006c07c0(void);
 void MenuDrawWarningCancel(MENU *menu);
+void Unk_006c07d0(MENU *menu);
+void Unk_006c0620(void);
 void Unk_006c0800(MENU *menu);
-void Unk_006c0650(void);
-void Unk_006c0830(MENU *menu);
 extern "C" void MenuDrawFormatting(MENU *menu);
 void MenuUpdateFormatting(MENU *menu);
 void MenuEnterSaveConfirm(MENU *menu);
@@ -63,63 +63,63 @@ void MenuDrawSaveConfirm(MENU *menu);
 void MenuUpdateSaveConfirm(MENU *menu);
 void MenuDrawSaving(MENU *menu);
 void MenuUpdateSaving(MENU *menu);
-void Unk_006c0440(void);
+void Unk_006c0410(void);
 void MenuDrawWarningOk(MENU *menu);
-void FUN_006c0b70(MENU *menu);
+void FUN_006c0b40(MENU *menu);
 void MenuEnterAutoSaveCancel(MENU *menu);
 void MenuDrawAutoSaveCancel(MENU *menu);
-void FUN_006c0bc0(MENU *menu);
-void FUN_006c0480(MENU *menu);
+void FUN_006c0b90(MENU *menu);
+void FUN_006c0450(MENU *menu);
 void MenuDrawLoad(MENU *menu);
-void FUN_006c0c20(MENU *menu);
-void Unk_006c05d0(void);
+void FUN_006c0bf0(MENU *menu);
+void Unk_006c05a0(void);
 void MenuDrawLoadConfirm(MENU *menu);
 void MenuUpdateLoadConfirm(MENU *menu);
 void MenuDrawLoading(MENU *menu);
 void MenuUpdateLoading(MENU *menu);
 void MenuDrawDeleting(MENU *menu);
 void MenuUpdateDeleting(MENU *menu);
-void Unk_006c0550(void);
+void Unk_006c0520(void);
 void MenuDrawSaveCancel(MENU *menu);
-void Unk_006c0df0(MENU *menu);
+void Unk_006c0dc0(MENU *menu);
 void MenuDrawLoadCancel(MENU *menu);
-void Unk_006c0e40(MENU *menu);
+void Unk_006c0e10(MENU *menu);
 void MenuDrawFormatCancel(MENU *menu);
-void FUN_006c0e90(MENU *menu);
-void Unk_006c0560(void);
-void Unk_006c80b0(void);
-void FUN_006c0f40(MENU *menu);
-void Unk_006c05e0(void);
+void FUN_006c0e60(MENU *menu);
+void Unk_006c0530(void);
+void Unk_006c8080(void);
+void FUN_006c0f10(MENU *menu);
+void Unk_006c05b0(void);
 void MenuDrawFileCorrupt(MENU *menu);
-void FUN_006c0850(MENU *menu);
+void FUN_006c0820(MENU *menu);
+void Unk_006c0540(void);
 void Unk_006c0570(void);
-void Unk_006c05a0(void);
 void MenuDrawDeleteConfirm(MENU *menu);
 void MenuUpdateDeleteConfirm(MENU *menu);
-void Unk_006bf140(void);
+void Unk_006bf110(void);
 extern "C" void MenuPCVideoSettingsDraw(MENU *menu);
-void Unk_006c42c0(MENU *menu);
-void Unk_006bf150(void);
-void Unk_006bf1c0(void);
+void Unk_006c4290(MENU *menu);
+void Unk_006bf120(void);
+void Unk_006bf190(void);
 extern "C" void MenuPCEffectsSettingsDraw(MENU *menu);
-void Unk_006c44b0(MENU *menu);
-void Unk_006bf1d0(void);
+void Unk_006c4480(MENU *menu);
+void Unk_006bf1a0(void);
 void MenuEnterVideoConfirm(MENU *menu);
 extern "C" void MenuPCConfirmSettingsDraw(MENU *menu);
-void Unk_006c4710(MENU *menu);
-void Unk_006bf210(void);
-void Unk_006bf220(i16 *menu);
-void FUN_006c8c60(MENU *menu);
+void Unk_006c46e0(MENU *menu);
+void Unk_006bf1e0(void);
+void Unk_006bf1f0(i16 *menu);
+void FUN_006c8c30(MENU *menu);
 void MenuUpdateHiresNotice(MENU *menu);
-void Unk_006bf230(void);
-void Unk_006bf240(i16 *menu);
+void Unk_006bf200(void);
+void Unk_006bf210(i16 *menu);
 void MenuDrawQuit(MENU *menu);
 extern "C" void MenuUpdateQuit(MENU *menu);
+void Unk_006bf220(void);
+void Unk_006bf230(void);
+void Unk_006bf240(void);
 void Unk_006bf250(void);
 void Unk_006bf260(void);
-void Unk_006bf270(void);
-void Unk_006bf280(void);
-void Unk_006bf290(void);
 
 extern MENUFNINFO MenuInfo[0x64];
 
@@ -153,7 +153,7 @@ extern NUMTL *MenuFadeMtl;
 
 NUMTL *NuMtlCreate(i32 count);
 void NuMtlUpdate(NUMTL *mtl);
-void Unk_0051fd10(i32 unk);
+void Unk_0051fcd0(i32 unk);
 
 struct MenuFlagsView {
   char pad0[0x471];
@@ -173,33 +173,33 @@ struct MenuFlagsView2 {
 
 int MenuFlagsView2::Check() { return b && a; }
 
-struct Unk_005329c0 {
-  i32 FUN_005329c0();
+struct Unk_005329a0 {
+  i32 FUN_005329a0();
 };
 
-struct Unk_006bedf0_s {
+struct Unk_006bedc0_s {
   u8 unk_00[0x47d];
   u8 value; // 0x47d
   u8 Get();
 };
 
-u8 Unk_006bedf0_s::Get() { return value; }
+u8 Unk_006bedc0_s::Get() { return value; }
 
-struct Unk_006bee00_s {
+struct Unk_006bedd0_s {
   u8 unk_00[0x478];
   u8 value; // 0x478
   void Set(u8 v);
 };
 
-void Unk_006bee00_s::Set(u8 v) { value = v; }
+void Unk_006bedd0_s::Set(u8 v) { value = v; }
 
-struct Unk_006bee10_s {
+struct Unk_006bede0_s {
   u8 unk_00[0x480];
   i32 value; // 0x480
   void Set(i32 v);
 };
 
-void Unk_006bee10_s::Set(i32 v) { value = v; }
+void Unk_006bede0_s::Set(i32 v) { value = v; }
 
 struct PC_DISPLAY_MODE {
   u8 unk_00[0x10];
@@ -225,13 +225,13 @@ PC_DISPLAY_MODE *PC_DEVICE_BACKEND::GetDisplayMode(i32 index) {
   return &display_modes[index];
 }
 
-struct Unk_006bee30_s {
+struct Unk_006bee00_s {
   u8 unk_00[0x638];
   i32 value; // 0x638
   i32 Get();
 };
 
-i32 Unk_006bee30_s::Get() { return value; }
+i32 Unk_006bee00_s::Get() { return value; }
 
 // name is a pairing hint (saga-pc-guess): verify
 u8 PC_DEVICE_BACKEND::SupportsAnyMultisample() {
@@ -243,31 +243,31 @@ u8 PC_DEVICE_BACKEND::SupportsAnyMultisample() {
   return 0;
 }
 
-struct Unk_006bee70_s {
+struct Unk_006bee40_s {
   u8 unk_00[0x668];
   i32 value; // 0x668
   i32 Get();
 };
 
-i32 Unk_006bee70_s::Get() { return value; }
+i32 Unk_006bee40_s::Get() { return value; }
 
-struct Unk_006bee80_s {
+struct Unk_006bee50_s {
   u8 unk_00[0x66c];
   u8 value; // 0x66c
   u8 Get();
 };
 
-u8 Unk_006bee80_s::Get() { return value; }
+u8 Unk_006bee50_s::Get() { return value; }
 
-struct Unk_006bee90_s {
+struct Unk_006bee60_s {
   u8 unk_00[0x670];
   i32 value; // 0x670
   i32 Get();
 };
 
-i32 Unk_006bee90_s::Get() { return value; }
+i32 Unk_006bee60_s::Get() { return value; }
 
-bool Unk6befa0::Differs() {
+bool Unk6bef70::Differs() {
   i32 both97;
   i32 both9a;
   if (f0 != g_PCSettings.widescreen)
@@ -288,14 +288,14 @@ bool Unk6befa0::Differs() {
     return true;
   if (f1c != g_PCSettings.texture_quality)
     return true;
-  if ((f20 == 1) != (u8)((Unk_005329c0 *)&g_PCSettings)->FUN_005329c0())
+  if ((f20 == 1) != (u8)((Unk_005329a0 *)&g_PCSettings)->FUN_005329a0())
     return true;
   if ((f24 == 1) != (u8)((MenuFlagsView2 *)&g_PCSettings)->Check())
     return true;
   return false;
 }
 
-void Unk6befa0::Fill() {
+void Unk6bef70::Fill() {
   f0 = g_PCSettings.widescreen;
   f4 = g_PCSettings.shadows_enabled != 0;
   f8 = g_PCSettings.f468;
@@ -313,10 +313,10 @@ void Unk6befa0::Fill() {
   f24 = (u8)v;
 }
 
-void Unk6befa0::Apply() {
-  Unk6befa0 *s = this;
+void Unk6bef70::Apply() {
+  Unk6bef70 *s = this;
   g_PCSettings.SetV(s->f0);
-  g_PCSettings.FUN_00524330();
+  g_PCSettings.FUN_00524310();
   i32 t = g_PCSettings.widescreen;
   if (t == 3)
     t = g_d3dCoreGrab.aspect_mode2;
@@ -330,14 +330,14 @@ void Unk6befa0::Apply() {
   g_PCSettings.texture_quality = s->f1c;
   g_PCSettings.edge_aaenabled = s->f20 == 1;
   g_PCSettings.ssaoenabled = s->f24 == 1;
-  g_PCSettings.FUN_00524330();
+  g_PCSettings.FUN_00524310();
 }
 
-extern Unk6befa0 g_unk00ad7294;
+extern Unk6bef70 g_unk00ad6294;
 
-void Unk_006bf140(void) { g_unk00ad7294.Fill(); }
+void Unk_006bf110(void) { g_unk00ad6294.Fill(); }
 
-void Unk_006bf150(void) {}
+void Unk_006bf120(void) {}
 
 i32 MenuCanChangeMultisample(void) {
   i32 i;
@@ -357,9 +357,9 @@ i32 MenuCanChangeShadows(void) {
   return g_d3dCoreGrab.next_multisample == 0 || g_PCSettings.f45c == 1;
 }
 
-void Unk_006bf1c0(void) { g_unk00ad7294.Fill(); }
+void Unk_006bf190(void) { g_unk00ad6294.Fill(); }
 
-void Unk_006bf1d0(void) {}
+void Unk_006bf1a0(void) {}
 
 extern f32 MenuVideoConfirmDuration;
 extern i32 MenuVideoConfirmWait;
@@ -371,23 +371,23 @@ void MenuEnterVideoConfirm(MENU *menu) {
   menu->selected_row = 1;
 }
 
-void Unk_006bf210(void) {}
+void Unk_006bf1e0(void) {}
 
-void Unk_006bf220(i16 *menu) { menu[5] = 0; }
+void Unk_006bf1f0(i16 *menu) { menu[5] = 0; }
+
+void Unk_006bf200(void) {}
+
+void Unk_006bf210(i16 *menu) { menu[5] = 0; }
+
+void Unk_006bf220(void) {}
 
 void Unk_006bf230(void) {}
 
-void Unk_006bf240(i16 *menu) { menu[5] = 0; }
+void Unk_006bf240(void) {}
 
 void Unk_006bf250(void) {}
 
 void Unk_006bf260(void) {}
-
-void Unk_006bf270(void) {}
-
-void Unk_006bf280(void) {}
-
-void Unk_006bf290(void) {}
 
 void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count,
                       i32 language_count,
@@ -424,12 +424,12 @@ void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count,
   MenuFadeMtl->attribs.vertex_colour = 1;
   MenuFadeMtl->attribs.alpha_mode = 1;
   NuMtlUpdate(MenuFadeMtl);
-  Unk_0051fd10(-1);
+  Unk_0051fcd0(-1);
 }
 
 extern GAMEMENU_s GameMenu[10];
 extern i32 MenuSFX;
-extern i32 g_unk0099e384;
+extern i32 g_unk0099d384;
 
 // from saga-pc gameapi/gamemenuall.cpp
 struct menu_s;
@@ -528,8 +528,8 @@ void MenuReset(void) {
   memset(GameMenu, 0, sizeof(GameMenu));
   GameMenu->menu = -1;
   MenuSFX = -1;
-  g_unk0099e384 = 0;
-  Unk_0051fd10(-1);
+  g_unk0099d384 = 0;
+  Unk_0051fcd0(-1);
 }
 
 extern i32 saveload_slotused[6];
@@ -543,17 +543,17 @@ extern i32 SAVESLOTS;
 extern i32 Menu_InHeaderSave;
 
 extern i32 MENUSFX_MENUMOVE;
-extern i32 g_unk0099e394;
+extern i32 g_unk0099d394;
 extern i32 MENUSFX_MENUBACK;
 
 void MenuRegisterSoundFX(int a, int b, int c, int d) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
     // original has a copy of each. Which function it is isn't known.
-    Unk_006bed90(0);
+    Unk_006bed60(0);
   }
   MENUSFX_MENUMOVE = a;
-  g_unk0099e394 = b;
+  g_unk0099d394 = b;
   MENUSFX_MENUBACK = c;
   MENUSFX_MENUNOENTRY = d;
 }
@@ -584,7 +584,7 @@ MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused) {
   i32 index;
   i32 selected = -1;
   i32 previous_index;
-  Unk_0051fd10(1);
+  Unk_0051fcd0(1);
   CurrentMenuId = menu_id;
   for (index = 0; index < MenusUsed; index++) {
     if (MenuInfo[index].id == menu_id) {
@@ -592,15 +592,15 @@ MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused) {
       break;
     }
   }
-  ((MENU *)&GameMenu[g_unk0099e384])->state_bc = 0;
-  previous_index = GameMenu[g_unk0099e384].menu;
-  MenuRememberCursor((MENU *)&GameMenu[g_unk0099e384]);
+  ((MENU *)&GameMenu[g_unk0099d384])->state_bc = 0;
+  previous_index = GameMenu[g_unk0099d384].menu;
+  MenuRememberCursor((MENU *)&GameMenu[g_unk0099d384]);
   if (selected != -1) {
-    g_unk0099e384++;
-    if (g_unk0099e384 >= 10) {
-      g_unk0099e384--;
+    g_unk0099d384++;
+    if (g_unk0099d384 >= 10) {
+      g_unk0099d384--;
     }
-    menu = (MENU *)&GameMenu[g_unk0099e384];
+    menu = (MENU *)&GameMenu[g_unk0099d384];
     menu->menu_time = 0.0f;
     menu->time_04 = 0.0f;
     menu->first_column = 0;
@@ -657,7 +657,7 @@ MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused) {
     menu->transition_duration = 0.0f;
     menu->transition_time = 0.0f;
   } else {
-    GameMenu[g_unk0099e384].menu = -1;
+    GameMenu[g_unk0099d384].menu = -1;
   }
   MenuAlpha = 0.0f;
   MenuA = 0;
@@ -665,14 +665,14 @@ MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused) {
   return menu;
 }
 void BackupMenu(void) {
-  i32 level = g_unk0099e384;
+  i32 level = g_unk0099d384;
   if (level != 0) {
     MENU *menu = (MENU *)&GameMenu[level];
     MENU *view = menu;
     MENU *parent;
     if (MenuInfo[menu->menu].exit_fn != NULL) {
       MenuInfo[menu->menu].exit_fn(menu);
-      level = g_unk0099e384;
+      level = g_unk0099d384;
     }
     MenuRememberCursor(menu);
     view->menu = -1;
@@ -684,12 +684,12 @@ void BackupMenu(void) {
     parent->state_b8 = 1;
     parent->menu_time = 0.0f;
     parent->state_b4 = 1;
-    g_unk0099e384 = level;
+    g_unk0099d384 = level;
     parent->state_b0 = 0;
     parent->state_c0 = 0;
     if (parent->menu != -1 && MenuInfo[parent->menu].enter_fn != NULL) {
       MenuInfo[parent->menu].enter_fn(parent);
-      level = g_unk0099e384;
+      level = g_unk0099d384;
     }
     if (MenuSFX == -1) {
       MenuSFX = MENUSFX_MENUBACK;
@@ -698,20 +698,20 @@ void BackupMenu(void) {
     MenuA = 0;
     MenuValidated = 0;
     if (level == 0) {
-      Unk_0051fd10(-1);
+      Unk_0051fcd0(-1);
     }
   }
 }
 
 void BackupMenuNoFn(void) {
-  i32 level = g_unk0099e384;
+  i32 level = g_unk0099d384;
   if (level != 0) {
     MENU *menu = (MENU *)&GameMenu[level];
     MENU *view = menu;
     MENU *parent;
     if (MenuInfo[menu->menu].exit_fn != NULL) {
       MenuInfo[menu->menu].exit_fn(menu);
-      level = g_unk0099e384;
+      level = g_unk0099d384;
     }
     MenuRememberCursor(menu);
     view->state_b4 = 0;
@@ -721,7 +721,7 @@ void BackupMenuNoFn(void) {
     parent = (MENU *)&GameMenu[level];
     view->menu = -1;
     parent->menu_time = 0.0f;
-    g_unk0099e384 = level;
+    g_unk0099d384 = level;
     parent->state_b8 = 1;
     parent->state_b4 = 1;
     parent->state_b0 = 0;
@@ -730,7 +730,7 @@ void BackupMenuNoFn(void) {
       MenuSFX = MENUSFX_MENUBACK;
     }
     if (level == 0) {
-      Unk_0051fd10(-1);
+      Unk_0051fcd0(-1);
     }
     MenuA = 0;
     MenuAlpha = 0.0f;
@@ -770,7 +770,7 @@ extern i32 MenuSuppressRightHeld;
 struct nuvec_s;
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 
-i32 FUN_006bfaf0(u32 primary_held, u32 primary_pressed, u32 alternate_held,
+i32 FUN_006bfac0(u32 primary_held, u32 primary_pressed, u32 alternate_held,
                  u32 alternate_pressed, f32 elapsed, u32 confirm_mask,
                  u32 cancel_mask, u32 start_mask, u32 select_mask) {
   i32 previous_item = 0;
@@ -806,7 +806,7 @@ i32 FUN_006bfaf0(u32 primary_held, u32 primary_pressed, u32 alternate_held,
     return 0;
   }
 
-  menu = (MENU *)&GameMenu[g_unk0099e384];
+  menu = (MENU *)&GameMenu[g_unk0099d384];
   if (MenuFadeEnabled != 0) {
     if (MenuAlpha < 1.0f) {
       MenuAlpha += elapsed + elapsed;
@@ -1032,7 +1032,7 @@ i32 FUN_006bfaf0(u32 primary_held, u32 primary_pressed, u32 alternate_held,
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gamemenuall.cpp
 extern "C" i32 GameMenuIsOpen(void) {
-  return GameMenu[g_unk0099e384].menu != -1;
+  return GameMenu[g_unk0099d384].menu != -1;
 }
 
 extern i32 memcard_loadcorrupt;
@@ -1126,9 +1126,9 @@ void MenuEnterSave(MENU *menu) {
   }
 }
 
-void Unk_006c03f0(void) {}
+void Unk_006c03c0(void) {}
 
-void Unk_006c0400(void) {}
+void Unk_006c03d0(void) {}
 
 extern i32 Menu_Overwriteflag;
 
@@ -1144,7 +1144,7 @@ extern i32 memcard_autosaveenabled;
 
 extern i32 MenuASCancelFinished;
 
-void Unk_006c0440(void) {
+void Unk_006c0410(void) {
   memcard_autosaveenabled = 1;
   memcard_autosavedisabled = 0;
 }
@@ -1160,10 +1160,10 @@ void MenuEnterAutoSaveCancel(MENU *menu) {
 
 extern i32 saveload_autosave;
 extern i32 MenuLoadOccurred;
-extern i32 g_unk00ad72f0;
+extern i32 g_unk00ad62f0;
 
 // from saga-pc gameapi/gamemenuall.cpp
-void FUN_006c0480(MENU *menu) {
+void FUN_006c0450(MENU *menu) {
   memcard_cardchanged = 0;
   memcard_autosaveenabled = 0;
   memcard_autosavedisabled = 0;
@@ -1173,7 +1173,7 @@ void FUN_006c0480(MENU *menu) {
   menu->state = 2;
   menu->last_row = 1;
   slideleft = slideright = lastslot = 0;
-  g_unk00ad72f0 = 1;
+  g_unk00ad62f0 = 1;
   Menu_LastFlow = 3;
   MenuLoadOccurred = 0;
   MenuLoadStarted = 0;
@@ -1188,35 +1188,41 @@ void FUN_006c0480(MENU *menu) {
 
 void BackupMenu(void);
 
-void Unk_006c0550(void) { memcard_cardchanged = 0; }
+void Unk_006c0520(void) { memcard_cardchanged = 0; }
 
-extern i32 g_unk00ad72e0;
+extern i32 g_unk00ad62e0;
 
-void Unk_006c0560(void) {
-  g_unk00ad72e0 = 0;
+void Unk_006c0530(void) {
+  g_unk00ad62e0 = 0;
   memcard_cardchanged = 0;
 }
 
-void Unk_006c0570(void) {
+void Unk_006c0540(void) {
   Menu_InHeaderSave = 1;
   BackupMenuNoFn();
   NewMenuBatte(0x3e8, -1, -1);
 }
 
-void Unk_006c05a0(void) {
+void Unk_006c0570(void) {
   memcard_autosaveenabled = 0;
   memcard_autosavedisabled = 0;
   saveload_autosave = -1;
   BackupMenu();
 }
 
-void Unk_006c05c0(void) { Menu_InSaveFlow = 0; }
+void Unk_006c0590(void) { Menu_InSaveFlow = 0; }
 
-void Unk_006c05d0(void) { g_unk00ad72f0 = 0; }
+void Unk_006c05a0(void) { g_unk00ad62f0 = 0; }
 
-extern i32 g_unk00ad72f4;
+extern i32 g_unk00ad62f4;
 
-void Unk_006c05e0(void) { g_unk00ad72f4 = 0; }
+void Unk_006c05b0(void) { g_unk00ad62f4 = 0; }
+
+void Unk_006c05c0(void) {}
+
+void Unk_006c05d0(void) {}
+
+void Unk_006c05e0(void) {}
 
 void Unk_006c05f0(void) {}
 
@@ -1226,19 +1232,13 @@ void Unk_006c0610(void) {}
 
 void Unk_006c0620(void) {}
 
-void Unk_006c0630(void) {}
-
-void Unk_006c0640(void) {}
-
-void Unk_006c0650(void) {}
-
-void Unk_006c0660(MENU *menu) {
+void Unk_006c0630(MENU *menu) {
   if (memcard_cardchanged != 0 || saveload_cardtype != 2) {
     MenuEnterSave(menu);
   }
   i32 slot = menu->selected_column - menu->first_column;
   if (menu->confirm_pressed != 0) {
-    MenuSFX = g_unk0099e394;
+    MenuSFX = g_unk0099d394;
     if (menu->selected_row == 0) {
       if (saveload_slotused[slot] == 0 &&
           saveload_freespace < SAVESIZE_ADDITIONAL) {
@@ -1265,7 +1265,7 @@ extern f32 memcard_formatresult_delay;
 
 void MenuUpdateNotEnoughSpace(MENU *menu) {
   if (menu->confirm_pressed != 0 && menu->selected_row == menu->last_row) {
-    MenuSFX = g_unk0099e394;
+    MenuSFX = g_unk0099d394;
     BackupMenuNoFn();
     NewMenuBatte(0x3f8, 1, -1);
   }
@@ -1274,7 +1274,7 @@ void MenuUpdateNotEnoughSpace(MENU *menu) {
 // from saga-pc gameapi/gamemenuall.cpp
 void MenuUpdateNoMemoryCard(MENU *menu) {
   if (menu->confirm_pressed != 0) {
-    MenuSFX = g_unk0099e394;
+    MenuSFX = g_unk0099d394;
     if (menu->selected_row == 0) {
       BackupMenu();
     } else {
@@ -1283,37 +1283,37 @@ void MenuUpdateNoMemoryCard(MENU *menu) {
     }
   }
   if (menu->cancel_pressed != 0) {
-    MenuSFX = g_unk0099e394;
+    MenuSFX = g_unk0099d394;
     BackupMenuNoFn();
     NewMenuBatte(0x3f9, 1, -1);
   }
 }
 
-void Unk_006c07f0(void) {}
+void Unk_006c07c0(void) {}
 
-void Unk_006c0800(MENU *menu) {
+void Unk_006c07d0(MENU *menu) {
   if (menu->confirm_pressed != 0) {
-    MenuSFX = g_unk0099e394;
+    MenuSFX = g_unk0099d394;
     BackupMenuNoFn();
     BackupMenu();
   }
 }
 
-void Unk_006c0830(MENU *menu) {
+void Unk_006c0800(MENU *menu) {
   if (menu->confirm_pressed != 0)
-    MenuSFX = g_unk0099e394;
+    MenuSFX = g_unk0099d394;
 }
 
 // from saga-pc gameapi/gamemenuall.cpp
-void FUN_006c0850(MENU *menu) {
+void FUN_006c0820(MENU *menu) {
   if (menu->confirm_pressed != 0) {
-    MenuSFX = g_unk0099e394;
-    i32 id = MenuInfo[GameMenu[g_unk0099e384 - 1].menu].id;
+    MenuSFX = g_unk0099d394;
+    i32 id = MenuInfo[GameMenu[g_unk0099d384 - 1].menu].id;
     if (id == 0x3e8) {
       BackupMenuNoFn();
       NewMenuBatte(0x3f8, 1, -1);
     } else if (id == 0x3fb) {
-      g_unk00ad72e0 = 3;
+      g_unk00ad62e0 = 3;
       memcard_cardchanged = 0;
       BackupMenuNoFn();
     } else {
@@ -1345,7 +1345,7 @@ extern i32 memcard_deletestarted;
 // from saga-pc gameapi/gamemenuall.cpp
 void MenuUpdateDeleteConfirm(MENU *menu) {
   if (menu->confirm_pressed != 0) {
-    MenuSFX = g_unk0099e394;
+    MenuSFX = g_unk0099d394;
     if (menu->selected_row == 1) {
       BackupMenu();
     } else {
@@ -1357,7 +1357,7 @@ void MenuUpdateDeleteConfirm(MENU *menu) {
       NewMenuBatte(0x3f7, 0, -1);
     }
   } else if (menu->cancel_pressed != 0) {
-    MenuSFX = g_unk0099e394;
+    MenuSFX = g_unk0099d394;
     BackupMenu();
   }
 }
@@ -1381,7 +1381,7 @@ void MenuUpdateDeleting(MENU *menu) {
 // from saga-pc gameapi/gamemenuall.cpp
 void MenuUpdateSaveConfirm(MENU *menu) {
   if (menu->confirm_pressed != 0) {
-    MenuSFX = g_unk0099e394;
+    MenuSFX = g_unk0099d394;
     if (menu->selected_row == 1) {
       BackupMenu();
     } else {
@@ -1393,7 +1393,7 @@ void MenuUpdateSaveConfirm(MENU *menu) {
     }
   } else if (menu->cancel_pressed != 0) {
     BackupMenu();
-    MenuSFX = g_unk0099e394;
+    MenuSFX = g_unk0099d394;
   }
 }
 
@@ -1430,18 +1430,18 @@ void MenuUpdateSaving(MENU *menu) {
   }
 }
 
-void FUN_006c0b70(MENU *menu) {
+void FUN_006c0b40(MENU *menu) {
   if (memcard_cardchanged != 0 || saveload_cardtype != 2) {
     BackupMenuNoFn();
     NewMenuBatte(0x3f3, 0, -1);
   }
   if (menu->confirm_pressed != 0) {
-    MenuSFX = g_unk0099e394;
+    MenuSFX = g_unk0099d394;
     BackupMenu();
   }
 }
 
-void FUN_006c0bc0(MENU *menu) {
+void FUN_006c0b90(MENU *menu) {
   if (MenuASCancelFinished != 0) {
     MenuResult = 1;
     MenuASCancelFinished = 0;
@@ -1452,22 +1452,22 @@ void FUN_006c0bc0(MENU *menu) {
     if (memcard_savefailed != 0) {
       NewMenuBatte(0x3e8, -1, -1);
     }
-    MenuSFX = g_unk0099e394;
+    MenuSFX = g_unk0099d394;
     MenuASCancelFinished = 1;
   }
 }
 
-void FUN_006c0480(MENU *menu);
+void FUN_006c0450(MENU *menu);
 extern i32 saveload_slotused[6];
 
 // from saga-pc gameapi/gamemenuall.cpp
-void FUN_006c0c20(MENU *menu) {
+void FUN_006c0bf0(MENU *menu) {
   if (memcard_cardchanged != 0 || saveload_cardtype != 2) {
-    FUN_006c0480(menu);
+    FUN_006c0450(menu);
     return;
   }
   if (menu->confirm_pressed != 0) {
-    MenuSFX = g_unk0099e394;
+    MenuSFX = g_unk0099d394;
     if (menu->selected_row == 0) {
       memcard_slot = menu->selected_column - menu->first_column;
       if (saveload_slotused[memcard_slot] != 0) {
@@ -1484,7 +1484,7 @@ void FUN_006c0c20(MENU *menu) {
 // from saga-pc gameapi/gamemenuall.cpp
 void MenuUpdateLoadConfirm(MENU *menu) {
   if (menu->confirm_pressed != 0) {
-    MenuSFX = g_unk0099e394;
+    MenuSFX = g_unk0099d394;
     if (menu->selected_row == 1) {
       BackupMenu();
     } else {
@@ -1497,7 +1497,7 @@ void MenuUpdateLoadConfirm(MENU *menu) {
       NewMenuBatte(0x3f6, 0, -1);
     }
   } else if (menu->cancel_pressed != 0) {
-    MenuSFX = g_unk0099e394;
+    MenuSFX = g_unk0099d394;
     BackupMenu();
   }
 }
@@ -1533,59 +1533,59 @@ void MenuUpdateLoading(MENU *menu) {
   }
 }
 
-void Unk_006c0df0(MENU *menu) {
+void Unk_006c0dc0(MENU *menu) {
   if (menu->confirm_pressed != 0) {
     if (menu->selected_row == 0) {
       BackupMenuNoFn();
       BackupMenu();
-      MenuSFX = g_unk0099e394;
+      MenuSFX = g_unk0099d394;
     } else {
       BackupMenu();
-      MenuSFX = g_unk0099e394;
+      MenuSFX = g_unk0099d394;
     }
   } else if (menu->cancel_pressed != 0) {
     BackupMenu();
-    MenuSFX = g_unk0099e394;
+    MenuSFX = g_unk0099d394;
   }
 }
 
-void Unk_006c0e40(MENU *menu) {
+void Unk_006c0e10(MENU *menu) {
   if (menu->confirm_pressed != 0) {
     if (menu->selected_row == 0) {
       BackupMenuNoFn();
       BackupMenu();
-      MenuSFX = g_unk0099e394;
+      MenuSFX = g_unk0099d394;
     } else {
       BackupMenu();
-      MenuSFX = g_unk0099e394;
+      MenuSFX = g_unk0099d394;
     }
   } else if (menu->cancel_pressed != 0) {
     BackupMenu();
-    MenuSFX = g_unk0099e394;
+    MenuSFX = g_unk0099d394;
   }
 }
 
 // from saga-pc gameapi/gamemenuall.cpp
-void FUN_006c0e90(MENU *menu) {
+void FUN_006c0e60(MENU *menu) {
   if (menu->confirm_pressed != 0) {
     if (menu->selected_row == 0) {
-      MenuSFX = g_unk0099e394;
-      if (MenuInfo[GameMenu[g_unk0099e384 - 1].menu].id == 0x3e8) {
+      MenuSFX = g_unk0099d394;
+      if (MenuInfo[GameMenu[g_unk0099d384 - 1].menu].id == 0x3e8) {
         BackupMenuNoFn();
         NewMenuBatte(0x3f8, 1, -1);
-      } else if (MenuInfo[GameMenu[g_unk0099e384 - 1].menu].id == 0x3f4) {
+      } else if (MenuInfo[GameMenu[g_unk0099d384 - 1].menu].id == 0x3f4) {
         BackupMenuNoFn();
         NewMenuBatte(0x3f9, 1, -1);
       } else {
         BackupMenu();
       }
     } else {
-      MenuSFX = g_unk0099e394;
+      MenuSFX = g_unk0099d394;
       BackupMenuNoFn();
       NewMenuBatte(0x3ee, 1, -1);
     }
   } else if (menu->cancel_pressed != 0) {
-    MenuSFX = g_unk0099e394;
+    MenuSFX = g_unk0099d394;
     BackupMenuNoFn();
     NewMenuBatte(0x3ee, 1, -1);
   }
@@ -1593,31 +1593,31 @@ void FUN_006c0e90(MENU *menu) {
 
 extern i32 saveload_status;
 
-void FUN_006c0f40(MENU *menu) {
-  g_unk00ad72e0 = 3;
-  menu->previous_item = g_unk00ad72e0;
-  switch (g_unk00ad72e0) {
+void FUN_006c0f10(MENU *menu) {
+  g_unk00ad62e0 = 3;
+  menu->previous_item = g_unk00ad62e0;
+  switch (g_unk00ad62e0) {
   case 7:
     if (menu->confirm_pressed != 0) {
-      g_unk00ad72e0 = 3;
-      MenuSFX = g_unk0099e394;
+      g_unk00ad62e0 = 3;
+      MenuSFX = g_unk0099d394;
       BackupMenu();
       return;
     }
     break;
   case 0:
     if (saveload_status == 1) {
-      g_unk00ad72f4 = 1;
+      g_unk00ad62f4 = 1;
       Menu_LastFlow = 1;
     }
     break;
   }
-  if (g_unk00ad72e0 == 3) {
+  if (g_unk00ad62e0 == 3) {
     BackupMenu();
     return;
   }
-  if (g_unk00ad72e0 != menu->previous_item) {
-    if (g_unk00ad72e0 != 0) {
+  if (g_unk00ad62e0 != menu->previous_item) {
+    if (g_unk00ad62e0 != 0) {
       MenuAlpha = 0.0f;
       MenuA = 0;
     }
@@ -1629,10 +1629,10 @@ extern i32 memcard_autosaveinprogress;
 extern i32 memcard_autosaveneeded;
 extern f32 memcard_autosavepostdelay;
 
-i32 Unk_006c0fc0(void) { return memcard_slot; }
+i32 Unk_006c0f90(void) { return memcard_slot; }
 
 i32 MenuAutosaveBusyCheck(void) {
-  i32 i = g_unk0099e384;
+  i32 i = g_unk0099d384;
   if (i == -1)
     return 0;
   if (memcard_autosaveinprogress == 0 && memcard_autosaveneeded == 0) {
@@ -1650,13 +1650,13 @@ i32 MenuAutosaveBusyCheck(void) {
   return 1;
 }
 
-i32 FUN_006c1050(void) {
+i32 FUN_006c1020(void) {
   if (memcard_autosaveinprogress == 0 && memcard_autosaveneeded == 0) {
     if (!(memcard_saveresult_delay > 0.0f) &&
         !(memcard_autosavepostdelay > 0.0f)) {
       if (MenuValidated == 0)
         return 0;
-      switch (MenuInfo[GameMenu[g_unk0099e384].menu].id) {
+      switch (MenuInfo[GameMenu[g_unk0099d384].menu].id) {
       case 1001:
       case 1007:
       case 1009:
@@ -1735,21 +1735,21 @@ extern unsigned short *apitxt_NOTENOUGHSPACE;
 extern unsigned short *g_txt_PC_CONTROLLERREMOVED;
 
 struct PrimMtl;
-void FUN_006f5b20(u32 primitive_type, u32 vertex_format, PrimMtl *material);
+void FUN_006f5af0(u32 primitive_type, u32 vertex_format, PrimMtl *material);
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
-i32 Unk_006c10f0(void) { return MenuValidated != 0 ? g_unk00ad72f0 : 0; }
+i32 Unk_006c10c0(void) { return MenuValidated != 0 ? g_unk00ad62f0 : 0; }
 
-i32 Unk_006c1100(void) { return MenuValidated != 0 ? g_unk00ad72f4 : 0; }
+i32 Unk_006c10d0(void) { return MenuValidated != 0 ? g_unk00ad62f4 : 0; }
 
 // name is a pairing hint (saga-pc-guess): verify
-i32 Menu_CurrentId(void) { return MenuInfo[GameMenu[g_unk0099e384].menu].id; }
+i32 Menu_CurrentId(void) { return MenuInfo[GameMenu[g_unk0099d384].menu].id; }
 
 extern i32 MenuMemCardFade;
 
 // from saga-pc gameapi/gamemenuall.cpp
 void MenuDrawMemCardFade(void) {
-  if (FUN_006c1050()) {
+  if (FUN_006c1020()) {
     if (MenuMemCardFade < 0x80) {
       MenuMemCardFade += 8;
     }
@@ -1758,7 +1758,7 @@ void MenuDrawMemCardFade(void) {
   }
   if (MenuMemCardFade > 0) {
     NuPrimPushCoordSystemInline(2);
-    FUN_006f5b20(0x10, 5, (PrimMtl *)MenuFadeMtl);
+    FUN_006f5af0(0x10, 5, (PrimMtl *)MenuFadeMtl);
     NuPrim2DAddCLR(MenuMemCardFade << 24);
     NuPrim2DAddXYZ(0.0f, 0.0f, 0.0f);
     NuPrim2DAddCLR(MenuMemCardFade << 24);
@@ -1838,11 +1838,11 @@ void MenuLoadTechnicalStrings(char *filepath, char *language, VARIPTR *buffer,
 }
 
 extern i32 MenuSFX;
-extern i32 g_unk0099e384;
+extern i32 g_unk0099d384;
 extern i32 MenuLanguages;
 extern i32 MenusUsed;
 extern i32 MENUSFX_MENUMOVE;
-extern i32 g_unk0099e394;
+extern i32 g_unk0099d394;
 extern i32 MENUSFX_MENUBACK;
 extern i32 MENUSFX_MENUNOENTRY;
 extern i32 g_enableButtonPrompts;
@@ -1861,13 +1861,13 @@ extern u8 MENUFLASH1R;
 extern u8 MENUFLASH1B;
 extern f32 dme_sx;
 extern f32 dme_sy;
-extern f32 g_unk0099e3e4;
-extern char *g_unk0099e3e8;
-extern char *g_unk0099e3ec;
-extern char *g_unk0099e3f0;
-extern char *g_unk0099e3f4;
-extern char *g_unk0099e3f8;
-extern char *g_unk0099e3fc;
+extern f32 g_unk0099d3e4;
+extern char *g_unk0099d3e8;
+extern char *g_unk0099d3ec;
+extern char *g_unk0099d3f0;
+extern char *g_unk0099d3f4;
+extern char *g_unk0099d3f8;
+extern char *g_unk0099d3fc;
 extern unsigned short *apitxt_YES;
 extern unsigned short *apitxt_NO;
 extern unsigned short *g_txt_GEN_OK;
@@ -1924,7 +1924,7 @@ extern f32 SmartTextLongestWidth;
 extern f32 text3d_height;
 extern GAMEMENU_s GameMenu[10];
 extern f32 text3d_width;
-extern Unk6befa0 g_unk00ad7294;
+extern Unk6bef70 g_unk00ad6294;
 extern f32 MenuVideoConfirmDuration;
 extern i32 MenuVideoConfirmWait;
 extern i32 MenuDisableHeaders;
@@ -1933,11 +1933,11 @@ extern i32 MenuLoadOccurred;
 extern i32 MenuLoadStarted;
 extern i32 MenuResult;
 extern i32 Menu_Overwriteflag;
-extern i32 g_unk00ad72e0;
+extern i32 g_unk00ad62e0;
 extern i32 MenuASCancelFinished;
 extern i32 MenuValidated;
-extern i32 g_unk00ad72f0;
-extern i32 g_unk00ad72f4;
+extern i32 g_unk00ad62f0;
+extern i32 g_unk00ad62f4;
 extern f32 MenuAlpha;
 extern i32 MenuA;
 extern i32 MenuFadeEnabled;
@@ -1947,7 +1947,7 @@ extern f32 menu_pulsate;
 extern void (*predrawfn)(menu_s *menu);
 extern i32 MenuDrawDropShadows;
 extern NUMTL *MenuFadeMtl;
-extern i32 g_unk00ad7334;
+extern i32 g_unk00ad6334;
 extern i32 CurrentMenuId;
 extern i32 MenuSuppressUpHeld;
 extern i32 MenuSuppressDownHeld;
@@ -1962,11 +1962,11 @@ extern u8 MENUFLASH0R;
 extern u8 MENUFLASH1G;
 
 i32 MenuSFX = -1;
-i32 g_unk0099e384 = -1;
+i32 g_unk0099d384 = -1;
 i32 MenuLanguages = 1;
 i32 MenusUsed = 31;
 i32 MENUSFX_MENUMOVE = -1;
-i32 g_unk0099e394 = -1;
+i32 g_unk0099d394 = -1;
 i32 MENUSFX_MENUBACK = -1;
 i32 MENUSFX_MENUNOENTRY = -1;
 i32 g_enableButtonPrompts = 1;
@@ -1987,13 +1987,13 @@ u8 MENUFLASH1R = 127;
 u8 MENUFLASH1B = 255;
 f32 dme_sx = 1.0f;
 f32 dme_sy = 1.0f;
-f32 g_unk0099e3e4 = 1.25f;
-char *g_unk0099e3e8 = "English";
-char *g_unk0099e3ec = "Fran\303\247ais";
-char *g_unk0099e3f0 = "Deutsch";
-char *g_unk0099e3f4 = "Italiano";
-char *g_unk0099e3f8 = "Espa\303\261ol";
-char *g_unk0099e3fc = "Dansk";
+f32 g_unk0099d3e4 = 1.25f;
+char *g_unk0099d3e8 = "English";
+char *g_unk0099d3ec = "Fran\303\247ais";
+char *g_unk0099d3f0 = "Deutsch";
+char *g_unk0099d3f4 = "Italiano";
+char *g_unk0099d3f8 = "Espa\303\261ol";
+char *g_unk0099d3fc = "Dansk";
 unsigned short *apitxt_YES = (unsigned short *)"Yes";
 unsigned short *apitxt_NO = (unsigned short *)"No";
 unsigned short *g_txt_GEN_OK = (unsigned short *)"OK";
@@ -2074,7 +2074,7 @@ f32 SmartTextLongestWidth = 0.0f;
 f32 text3d_height = 0.0f;
 GAMEMENU_s GameMenu[10] = {0};
 f32 text3d_width = 0.0f;
-Unk6befa0 g_unk00ad7294 = {0};
+Unk6bef70 g_unk00ad6294 = {0};
 f32 MenuVideoConfirmDuration = 0.0f;
 i32 MenuVideoConfirmWait = 0;
 i32 MenuDisableHeaders = 0;
@@ -2084,12 +2084,12 @@ i32 MenuLoadStarted = 0;
 i32 MenuSaveOccurred = 0;
 i32 MenuResult = 0;
 i32 Menu_Overwriteflag = 0;
-i32 g_unk00ad72e0 = 0;
+i32 g_unk00ad62e0 = 0;
 i32 MenuASCancelFinished = 0;
 i32 MenuValidated = 0;
 i32 Menu_InSaveFlow = 0;
-i32 g_unk00ad72f0 = 0;
-i32 g_unk00ad72f4 = 0;
+i32 g_unk00ad62f0 = 0;
+i32 g_unk00ad62f4 = 0;
 i32 Menu_InHeaderSave = 0;
 i32 Menu_LastFlow = 0;
 f32 MenuAlpha = 0.0f;
@@ -2105,7 +2105,7 @@ i32 lastslot = 0;
 i32 slideright = 0;
 i32 slideleft = 0;
 NUMTL *MenuFadeMtl = 0;
-i32 g_unk00ad7334 = 0;
+i32 g_unk00ad6334 = 0;
 i32 CurrentMenuId = 0;
 i32 MenuSuppressUpHeld = 0;
 i32 MenuSuppressDownHeld = 0;

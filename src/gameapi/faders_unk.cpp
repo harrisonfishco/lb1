@@ -86,7 +86,7 @@ void HideAllFaderSpecials(WORLDINFO_s *obj) {
   }
 }
 
-struct Unk006559e0Cam {
+struct Unk006559b0Cam {
   u8 pad0[0x30];
   nuvec_s pos;
 };
@@ -118,7 +118,7 @@ void DrawFaders(WORLDINFO_s *world) {
       }
     } else {
       f32 distance = NuVecDist((nuvec_s *)&matrix.m30,
-                               &((Unk006559e0Cam *)pNuCam)->pos, NULL);
+                               &((Unk006559b0Cam *)pNuCam)->pos, NULL);
       if (distance < 0.5f) {
         continue;
       }
@@ -134,4 +134,4 @@ void DrawFaders(WORLDINFO_s *world) {
   }
 }
 
-void Unk_00655b20(void) {}
+void Unk_00655af0(void) {}

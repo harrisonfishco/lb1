@@ -1,6 +1,5 @@
-# Every PR, and main: the format, src/ compiled with VC8 as each build of the
-# game and compared with tools/symbols/manifest.tsv (make check VERSION=...,
-# docs/manifest.md; `make check` at home is both), and that every game function
+# Every PR, and main: the format, src/ compiled with VC8 and compared
+# with tools/symbols/manifest.tsv (make check, docs/manifest.md), and that every game function
 # is matched. The jobs run side by side; the last one, `check`, is the required
 # status and passes only if they all did. There is no game exe here, ever.
 # A PR that keeps to src/ and config/symbols.csv (or brain/, from a maintainer) is merged by
@@ -66,13 +65,8 @@ jobs:
         run: nix develop .#ci --command make fmt-check
 
   match:
-    name: ${{ matrix.version }}
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    strategy:
-      fail-fast: false # say what is wrong with both
-      matrix:
-        version: [steam, gog]
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
@@ -117,14 +111,14 @@ jobs:
         if: steps.toolchain.outputs.cache-hit != 'true'
         run: nix develop .#ci --command make vc8
 
-      - if: github.ref == 'refs/heads/main' && steps.toolchain.outputs.cache-hit != 'true' && matrix.version == 'steam'
+      - if: github.ref == 'refs/heads/main' && steps.toolchain.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: *toolchain
           key: ${{ steps.toolchain.outputs.cache-primary-key }}
 
       - name: matches
-        run: nix develop .#ci --command make check VERSION=${{ matrix.version }}
+        run: nix develop .#ci --command make check
 
   # Every game function is matched and has to stay so. And what progress.yml
   # does after the merge: fail here instead of on main. For docs too, which it

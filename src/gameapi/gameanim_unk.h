@@ -1,5 +1,5 @@
 #pragma once
-// Game animation sets (gameapi/unk_00603a30.cpp).
+// Game animation sets (gameapi/unk_00603a00.cpp).
 
 #include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/nucore/common.h"

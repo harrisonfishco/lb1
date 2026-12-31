@@ -5,7 +5,7 @@ inside `nix develop` from the repo root, where `orig/` has the exe.
 - `thunk.py PREFIX TABLE_VA`: walk a {keyword string, code pointer} table in
   .data (following the incremental-link `jmp` thunks) and print keyword ->
   function address, which names parser callbacks exactly
-  (e.g. `thunk.py Action_ 0x93bb98`).
+  (e.g. `thunk.py Action_ 0x93ab98`).
 - `kwall.py`: find all such keyword tables in .data and pair their entries
   with Mac names (writes `/tmp/kwmap.txt`, which `thunk.py` reads).
 - `vtable.py ADDR`: find the vtable(s) holding ADDR (directly or through an
@@ -16,7 +16,7 @@ inside `nix develop` from the repo root, where `orig/` has the exe.
 - `rng.py LO HI`: every function start in a range with size, whether src/ has it,
   our name/file and the pc-names.csv Mac pairing.
 - `gizreg.py`: every gizmo `*_RegisterGizmo` (a copy of Default_ADDGIZMOTYPE
-  0x960118 plus callback stores) with each callback slot, its address and
+  0x95f118 plus callback stores) with each callback slot, its address and
   whether src/ has it. The callbacks are statics, referenced directly, so the
   slot names them (GizTorp in `batman/unk_004916c0.cpp` is the worked
   example).

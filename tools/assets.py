@@ -16,15 +16,15 @@ import match  # noqa: E402  (puts the shared tools on the path)
 
 # (address, type and name in src/, size, SHA-256)
 ASSETS = [
-    (0x0094c320, "unsigned char g_mouseCursorBits", 4224,
+    (0x0094b320, "unsigned char g_mouseCursorBits", 4224,
      "3b0bdf4a70853008fd70c22fdbeced85426e868816cee56821d2e43f0e390785"),  # DDS, the mouse pointer
-    (0x0096a100, "char g_unk0096a100", 198796,
+    (0x00969100, "char g_unk00969100", 198796,
      "a18c0fe829649a4b7d7d69381df645f2788d46af0f659619be2cfe6518245757"),  # what every material's shader is built from
-    (0x0099f830, "unsigned char g_nutex_unresolved_bits", 8328,
+    (0x0099e830, "unsigned char g_nutex_unresolved_bits", 8328,
      "444511a519c6b0169f8b406307604f5d0bcbe3f226a39958fb6d090af83c7208"),  # DDS, shown for a missing texture
-    (0x009a1a80, "unsigned char g_unk009a1a80", 824,
+    (0x009a0a80, "unsigned char g_unk009a0a80", 824,
      "05714a40d109da7e2183fa14a6109110bf3852859cb19e8c971cc7137014f99a"),  # DDS, noise
-    (0x009a2490, "char g_unk009a2490", 18736,
+    (0x009a1490, "char g_unk009a1490", 18736,
      "3ff3abe3333da6de024d1928887628611e5583cc71147beac8994a95d44148ca"),  # the system font
 ]
 

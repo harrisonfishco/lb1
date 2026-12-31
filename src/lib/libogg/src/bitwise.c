@@ -450,7 +450,7 @@ unsigned char *oggpackB_get_buffer(oggpack_buffer *b){
   return oggpack_get_buffer(b);
 }
 
-float Unk_00543f20(float x){
+float Unk_00543f00(float x){
   union {
     ogg_uint32_t i;
     float f;

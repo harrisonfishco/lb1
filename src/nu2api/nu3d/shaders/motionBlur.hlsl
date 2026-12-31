@@ -18,7 +18,7 @@ sampler2D small_tex_pc1 : register(s1);
 sampler2D small_tex_pc2 : register(s2);
 sampler2D small_tex_pc3 : register(s3);
 
-// GLOBAL: LEGOBATMAN 0x0088eee0 g_unk0088eee0 ps_3_0 accumulate_px /Gpp
+// GLOBAL: LEGOBATMAN 0x0088ea10 g_unk0088ea10 ps_3_0 accumulate_px /Gpp
 float4 accumulate_px(float2 uv : TEXCOORD0) : COLOR {
   return lerp(tex2D(accum_tex, uv), tex2D(color_tex, uv), motionAccumParams.x);
 }
@@ -36,7 +36,7 @@ struct SmearOut {
   float4 taps[3] : TEXCOORD1;
 };
 
-// GLOBAL: LEGOBATMAN 0x0088f030 g_unk0088f030 vs_2_0 smear_vx /Gpp
+// GLOBAL: LEGOBATMAN 0x0088eb60 g_unk0088eb60 vs_2_0 smear_vx /Gpp
 SmearOut smear_vx(float4 position : POSITION, float2 uv : TEXCOORD0) {
   SmearOut OUT;
   float2 smear = smearAt(uv, 0.03);
@@ -52,7 +52,7 @@ SmearOut smear_vx(float4 position : POSITION, float2 uv : TEXCOORD0) {
   return OUT;
 }
 
-// GLOBAL: LEGOBATMAN 0x0088f2f0 g_unk0088f2f0 ps_2_0 smear_px /Gpp
+// GLOBAL: LEGOBATMAN 0x0088ee20 g_unk0088ee20 ps_2_0 smear_px /Gpp
 float4 smear_px(float3 uv : TEXCOORD0, float4 taps[3] : TEXCOORD1) : COLOR {
   float3 color = tex2D(small_tex_pc0, taps[0].xy).xyz;
   color += tex2D(small_tex_pc0, taps[0].zw).xyz;
@@ -69,7 +69,7 @@ struct SmearSM1Out {
   float2 uv[4] : TEXCOORD0;
 };
 
-// GLOBAL: LEGOBATMAN 0x0088f500 g_unk0088f500 vs_1_1 smearSM1_vx /Gpp /DSM1=1
+// GLOBAL: LEGOBATMAN 0x0088f030 g_unk0088f030 vs_1_1 smearSM1_vx /Gpp /DSM1=1
 SmearSM1Out smearSM1_vx(float4 position : POSITION, float2 uv : TEXCOORD0) {
   SmearSM1Out OUT;
   float2 smear = smearAt(uv, 0.1);
@@ -82,7 +82,7 @@ SmearSM1Out smearSM1_vx(float4 position : POSITION, float2 uv : TEXCOORD0) {
   return OUT;
 }
 
-// GLOBAL: LEGOBATMAN 0x0088f7b8 g_unk0088f7b8 ps_1_1 smearSM1_px /Gpp /LD
+// GLOBAL: LEGOBATMAN 0x0088f2e8 g_unk0088f2e8 ps_1_1 smearSM1_px /Gpp /LD
 float4 smearSM1_px(float4 color : COLOR0, float2 uv[4] : TEXCOORD0) : COLOR {
   float3 smeared = tex2D(small_tex_pc0, uv[0]).xyz * 0.25;
   smeared += tex2D(small_tex_pc1, uv[1]).xyz * 0.25;

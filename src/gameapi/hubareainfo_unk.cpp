@@ -19,34 +19,34 @@
 // 0x40 bytes, terminated by a NULL area name.
 // 0x3c bytes, terminated by episode -1.
 struct LEVELDATA_s;
-i32 GetUnk00aca8b4();
+i32 GetUnk00ac98b4();
 
 i32 hub_new_level = -1;
 i32 last_hub_area = -1;
 i32 hub_from_superstory = -1;
-i32 g_unk009638a0 = -1;
+i32 g_unk009628a0 = -1;
 i32 hub_startoutsidebonusdoor_area = -1;
 i32 hub_from_arcade = -1;
-LEVELDATA_s *(*g_unk009638ac)(i32) = (LEVELDATA_s * (*)(i32)) GetUnk00aca8b4;
-__declspec(align(16)) NUVEC4 g_unk00963900 = {0.0f, 0.0f, 0.0f, 1.0f};
+LEVELDATA_s *(*g_unk009628ac)(i32) = (LEVELDATA_s * (*)(i32)) GetUnk00ac98b4;
+__declspec(align(16)) NUVEC4 g_unk00962900 = {0.0f, 0.0f, 0.0f, 1.0f};
 f32 HubEpisodeTime = 0.0f;
 i32 HubArea = 0;
 f32 HubAreaTime = 0.0f;
 i32 HubLastArea = 0;
-f32 g_unk00acb6b4[2] = {0};
+f32 g_unk00aca6b4[2] = {0};
 i32 RenderHubFromCutscenePlayer = 0;
-i32 g_unk00acb6c0 = 0;
-i32 (*g_unk00acb6c4)(void) = 0;
-HUBEPISODEINFO_s *g_unk00acb6c8 = 0;
-i16 **g_unk00acb6d0 = 0;
-i16 **g_unk00acb6d4 = 0;
-i32 g_unk00acb6d8 = 0;
-i32 g_unk00acb6dc = 0;
-LEVELDATA_s *g_unk00acb6e0 = 0;
-HUBAREAINFO *g_unk00acb6e4 = 0;
-HUBEPISODEINFO *g_unk00acb6e8 = 0;
-__declspec(align(16)) NUVEC4 g_unk00acb6f0[2] = {g_unk00963900, g_unk00963900};
-GameObject_s *g_unk00acb710 = 0; // CutDeadVehiclePlayer
+i32 g_unk00aca6c0 = 0;
+i32 (*g_unk00aca6c4)(void) = 0;
+HUBEPISODEINFO_s *g_unk00aca6c8 = 0;
+i16 **g_unk00aca6d0 = 0;
+i16 **g_unk00aca6d4 = 0;
+i32 g_unk00aca6d8 = 0;
+i32 g_unk00aca6dc = 0;
+LEVELDATA_s *g_unk00aca6e0 = 0;
+HUBAREAINFO *g_unk00aca6e4 = 0;
+HUBEPISODEINFO *g_unk00aca6e8 = 0;
+__declspec(align(16)) NUVEC4 g_unk00aca6f0[2] = {g_unk00962900, g_unk00962900};
+GameObject_s *g_unk00aca710 = 0; // CutDeadVehiclePlayer
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -60,14 +60,14 @@ extern AREASAVE_s *Game_AreaSave; // per-area progress, 12 bytes each
 extern i32 EPISODECOUNT;
 extern LEVELDATA_s *BatcaveLevelE;
 
-i32 GetUnk00aca8b4() { return (i32)BatcaveLevelE; }
+i32 GetUnk00ac98b4() { return (i32)BatcaveLevelE; }
 
-void HubAreaInfo_Set(HUBAREAINFO *info) { g_unk00acb6e4 = info; }
+void HubAreaInfo_Set(HUBAREAINFO *info) { g_unk00aca6e4 = info; }
 
-HUBAREAINFO *HubAreaInfo_Get() { return g_unk00acb6e4; }
+HUBAREAINFO *HubAreaInfo_Get() { return g_unk00aca6e4; }
 
 void HubAreaInfo_Init(WORLDINFO_s *world) {
-  HUBAREAINFO *info = g_unk00acb6e4;
+  HUBAREAINFO *info = g_unk00aca6e4;
   if (info != NULL && info->area != NULL) {
     HUBAREAINFO *e = info;
     do {
@@ -98,7 +98,7 @@ void HubAreaInfo_Init(WORLDINFO_s *world) {
 }
 
 HUBAREAINFO *HubAreaInfo_FindFromAreaIndex(i32 index) {
-  HUBAREAINFO *info = g_unk00acb6e4;
+  HUBAREAINFO *info = g_unk00aca6e4;
   if (info != NULL && info->area != NULL) {
     do {
       if (info->areadata != NULL && info->areadata->index == index)
@@ -118,12 +118,12 @@ i32 HubAreaInfo_IsAreaOpen(WORLDINFO_s *world, HUBAREAINFO *info) {
   return info->b1d == 1;
 }
 
-void HubEpisodeInfo_Set(HUBEPISODEINFO *info) { g_unk00acb6e8 = info; }
+void HubEpisodeInfo_Set(HUBEPISODEINFO *info) { g_unk00aca6e8 = info; }
 
-HUBEPISODEINFO *HubEpisodeInfo_Get() { return g_unk00acb6e8; }
+HUBEPISODEINFO *HubEpisodeInfo_Get() { return g_unk00aca6e8; }
 
 void HubEpisodeInfo_Init(WORLDINFO_s *world) {
-  HUBEPISODEINFO *info = g_unk00acb6e8;
+  HUBEPISODEINFO *info = g_unk00aca6e8;
   if (info != NULL && info->episode != -1) {
     HUBEPISODEINFO *e = info;
     do {
@@ -153,7 +153,7 @@ void HubEpisodeInfo_Init(WORLDINFO_s *world) {
 HUBEPISODEINFO *HubEpisodeInfo_FindFromEpisodeIndex(i32 index) {
   if (index < 0)
     return NULL;
-  HUBEPISODEINFO *info = g_unk00acb6e8;
+  HUBEPISODEINFO *info = g_unk00aca6e8;
   if (info != NULL && info->episode != -1) {
     HUBEPISODEINFO *e = info;
     do {
@@ -176,10 +176,10 @@ extern GameObject_s *Player[8];
 // nearest episode special to the given players (mask)
 HUBEPISODEINFO *HubEpisodeInfo_FindNearestMapToPlayers(u32 players) {
   HUBEPISODEINFO *best = NULL;
-  HUBEPISODEINFO *info = g_unk00acb6e8;
-  if (g_unk00acb6e8 != NULL) {
+  HUBEPISODEINFO *info = g_unk00aca6e8;
+  if (g_unk00aca6e8 != NULL) {
     f32 best_dist = 25.0f;
-    if (g_unk00acb6e8->episode != -1) {
+    if (g_unk00aca6e8->episode != -1) {
       do {
 
         if (NuSpecialExistsFn(&info->sp2)) {
@@ -210,8 +210,8 @@ HUBEPISODEINFO *HubEpisodeInfo_FindNearestMapToPlayers(u32 players) {
 // Raw view of AREADATA_s (0xbc bytes, area_unk.cpp).
 struct DOOR_s;
 extern AREADATA_s *ADataList;
-extern i32 g_unk009630b4; // door menu for bonus areas
-extern i32 g_unk009630b8; // door menu otherwise
+extern i32 g_unk009620b4; // door menu for bonus areas
+extern i32 g_unk009620b8; // door menu otherwise
 extern f32 MainRenderTargetTime;
 void MakeMenuPacket();
 void NeedScreenGrab(i32 needed);
@@ -237,7 +237,7 @@ void Hub_ActivateDoorMenu(WORLDINFO_s *world, DOOR_s *door,
     *level = NULL;
     return;
   }
-  menu = (ADataList[area].flags & 4) ? g_unk009630b4 : g_unk009630b8;
+  menu = (ADataList[area].flags & 4) ? g_unk009620b4 : g_unk009620b8;
   if (menu == -1)
     return;
   MakeMenuPacket();
@@ -254,8 +254,8 @@ void Hub_ActivateDoorMenu(WORLDINFO_s *world, DOOR_s *door,
 
 extern TERRSURFACE_s SurfaceTypes[32];
 i32 ObjLandReady(GameObject_s *obj);
-extern i32 g_unk0096057c;
-extern i32 g_unk00960580;
+extern i32 g_unk0095f57c;
+extern i32 g_unk0095f580;
 
 u32 Hub_CanStartMenu(u32 mask, u32 *out) {
   u32 players = 0;
@@ -270,8 +270,8 @@ u32 Hub_CanStartMenu(u32 mask, u32 *out) {
     if (obj->ground_flags == 0 && !(obj->ground_contact_grace_timer > 0.0f))
       continue;
     if (!ObjLandReady(obj) &&
-        (g_unk0096057c == -1 || obj->character_context != g_unk0096057c) &&
-        (g_unk00960580 == -1 || obj->character_context != g_unk00960580))
+        (g_unk0095f57c == -1 || obj->character_context != g_unk0095f57c) &&
+        (g_unk0095f580 == -1 || obj->character_context != g_unk0095f580))
       continue;
     i32 surface = obj->surface;
     u32 flags = SurfaceTypes[surface].flags;
@@ -293,20 +293,20 @@ u32 Hub_CanStartMenu(u32 mask, u32 *out) {
 }
 
 i32 Hub_GetSelectAreaCamPos(nuvec_s *start, nuvec_s *next) {
-  if (g_unk00acb6c8 != NULL && g_unk00acb6c8->spline_ptr != NULL) {
+  if (g_unk00aca6c8 != NULL && g_unk00aca6c8->spline_ptr != NULL) {
     if (start != NULL)
-      *start = g_unk00acb6c8->spline_ptr->pts[0];
+      *start = g_unk00aca6c8->spline_ptr->pts[0];
     if (next != NULL)
-      *next = g_unk00acb6c8->spline_ptr->pts[1];
+      *next = g_unk00aca6c8->spline_ptr->pts[1];
   }
   return 1;
 }
 
-void Unk_006186f0(void) {}
+void Unk_006186c0(void) {}
 
-void Unk_00618700(char *name, char *unused2, char *unused3) {}
+void Unk_006186d0(char *name, char *unused2, char *unused3) {}
 
-HUBAREAINFO g_unk0093ea80[33] = {
+HUBAREAINFO g_unk0093da80[33] = {
     {"gothamstreets", "h1_1", 0, 0, "mini_01", 0.0f, 1.0f, 1},
     {"factory", "h1_2", 0, 0, "mini_02", 0.0f, 1.0f, 1},
     {"streetschase", "h1_3", 0, 0, "mini_03", 0.0f, 1.0f, 1},
@@ -340,7 +340,7 @@ HUBAREAINFO g_unk0093ea80[33] = {
     {"WayneManor", "herobonus", 0, 0, "super_01", 0.0f, 1.0f, 1},
     {"ArkhamAsylum", "villainbonus", 0, 0, "super_02", 0.0f, 1.0f, 1},
     {0}};
-HUBEPISODEINFO g_unk0093f2c0[9] = {
+HUBEPISODEINFO g_unk0093e2c0[9] = {
     {0, 1, "DE_1", "lock_1_on", "herolevselect1_on", "level_cam1"},
     {1, 1, "DE_2", "lock_2_on", "herolevselect2_on", "level_cam2"},
     {2, 1, "DE_3", "lock_3_on", "herolevselect3_on", "level_cam3"},

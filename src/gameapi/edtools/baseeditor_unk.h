@@ -1,5 +1,5 @@
-// gameapi/edtools: BaseEditor (saga editor/edlevelall.h), vtable 0x90aca8,
-// its ClassEditor, vtable 0x90afcc, and EdSubSystem, vtable 0x90ae1c.
+// gameapi/edtools: BaseEditor (saga editor/edlevelall.h), vtable 0x90a658,
+// its ClassEditor, vtable 0x90a964, and EdSubSystem, vtable 0x90a7cc.
 
 #pragma once
 
@@ -67,9 +67,9 @@ public:
   virtual void Enter();
   virtual void Exit();
 
-  void Unk7968c0(MemoryBuffer *a, MemoryBuffer *b);
-  void Unk796910(MemoryBuffer *a, MemoryBuffer *b);
-  void Unk796960(MemoryBuffer *a, MemoryBuffer *b);
-  void Unk7969b0();
-  void Unk7969f0();
+  void Unk7967f0(MemoryBuffer *a, MemoryBuffer *b);
+  void Unk796840(MemoryBuffer *a, MemoryBuffer *b);
+  void Unk796890(MemoryBuffer *a, MemoryBuffer *b);
+  void Unk7968e0();
+  void Unk796920();
 };

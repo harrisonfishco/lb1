@@ -16,7 +16,7 @@ static const float3 LUMINANCE = float3(0.3, 0.59, 0.11);
 
 // The original adds up the three lerps as they stand; here the compiler merges
 // their constants and the code comes out longer, with the same result.
-// STUB: LEGOBATMAN 0x0088f9e0 g_unk0088f9e0 ps_2_0 processColour_px /Gpp
+// STUB: LEGOBATMAN 0x0088f510 g_unk0088f510 ps_2_0 processColour_px /Gpp
 float4 processColour_px(float2 uv : TEXCOORD0) : COLOR {
   float4 color = tex2D(color_tex, uv);
   float3 tint = lerp(float3(-0.5, 0.5, 0.5), float3(0.5, -0.5, -0.5), cmy.x);
@@ -34,7 +34,7 @@ struct FullscreenOut {
   float2 uv : TEXCOORD0;
 };
 
-// GLOBAL: LEGOBATMAN 0x0088fc60 g_unk0088fc60 vs_1_1 processColourSM1_vx /Gpp
+// GLOBAL: LEGOBATMAN 0x0088f790 g_unk0088f790 vs_1_1 processColourSM1_vx /Gpp
 FullscreenOut processColourSM1_vx(float4 position : POSITION) {
   FullscreenOut OUT;
   OUT.position = position;
@@ -43,7 +43,7 @@ FullscreenOut processColourSM1_vx(float4 position : POSITION) {
   return OUT;
 }
 
-// GLOBAL: LEGOBATMAN 0x0088fd08 g_unk0088fd08 ps_1_1 processColourSM1_px /Gpp /LD /DSM1=1
+// GLOBAL: LEGOBATMAN 0x0088f838 g_unk0088f838 ps_1_1 processColourSM1_px /Gpp /LD /DSM1=1
 float4 processColourSM1_px(float2 uv : TEXCOORD0) : COLOR {
   float4 color = tex2D(color_tex, uv);
   float luminance = dot(LUMINANCE, color.xyz);

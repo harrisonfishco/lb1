@@ -1,0 +1,1231 @@
+// batman/unk_005c3620.cpp: TU of unknown name, found by its header-static
+// copies (the functions after them are not matched yet).
+
+#include "../gameapi/characterdata_unk.h"
+#include "../gameapi/emptystring_unk.h"
+#include "../nu2api/nu3d/numtl.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
+#include "../nu2api/numath/nurand.h"
+#include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvecclass_unk.h"
+#include "dynamicmaterialmanager_unk.h"
+#include "hirestexturemanager_unk.h"
+#include "worldinfo_type_unk.h"
+#include "worldinfo_unk.h"
+#include <string.h>
+f32 g_unk0095f7d0[4] = {1.0f, 0.0f, 0.0f, 1.0f};
+f32 g_unk0095f820[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+f32 g_unk0095f870[4] = {1.0f, 1.0f, 0.0f, 1.0f};
+u8 g_unk0095f880 = 8;
+// This TU's header static (Mac `_NuASin` 't'); body in nuinline_unk.h.
+static f32 NuFabs(f32 f);
+static f32 NuFsign(f32 f);
+static i16 NuASin(f32 sin);
+static i16 NuACos(f32 cos);
+static f32 NuSinApprox(i32 angle);
+static f32 NuCosApprox(i32 angle);
+static void NuVec4Copy(f32 *dst, f32 *src);
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
+static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
+static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
+static void NuVec4NormInline(f32 *out, f32 *v);
+static void NuVecCrossInline(f32 *out, f32 *a, f32 *b);
+static f32 NuVecDotInline(f32 *a, f32 *b);
+static f32 NuVecMagSqrInline(f32 *v);
+static f32 NuVecMagInline(f32 *v);
+static void NuMtxCopyInline(f32 *dst, f32 *src);
+static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m);
+static void NuMtxSetTransInline(f32 *m, f32 *v);
+static void NuMtxSetRotX3x3Inline(f32 *m, i32 a);
+static void NuMtxSetRotY3x3Inline(f32 *m, i32 a);
+static void NuMtxMulAffineInline(f32 *dst, f32 *a, f32 *b);
+
+struct Blk64 {
+  int d[16];
+};
+
+struct Blk64Holder {
+  Blk64 b;
+  Blk64Holder &operator=(const Blk64Holder &o);
+};
+
+Blk64Holder &Blk64Holder::operator=(const Blk64Holder &o) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuVecMagSqrInline(0);
+    NuMtxSetTransInline(0, 0);
+  }
+  b = o.b;
+  return *this;
+}
+
+typedef struct vufnt_s VUFNT;
+extern GameObject_s *Player[8];
+VUFNT *InteractiveDisplayQFont3DZ = 0;
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+
+// Header static (copies at 0x512970, 0x5145c0, 0x60fbe0, 0x671de0): dst =
+// a * b with an affine result (column 3 = 0, 0, 0, 1), through a 16-byte
+// aligned temporary.
+
+// Two 16-byte float types with their copy assignment out of line.
+struct Unk005c3d00Vec4 {
+  f32 x, y, z, w;
+  Unk005c3d00Vec4 &operator=(const Unk005c3d00Vec4 &v);
+};
+
+Unk005c3d00Vec4 &Unk005c3d00Vec4::operator=(const Unk005c3d00Vec4 &v) {
+  x = v.x;
+  y = v.y;
+  z = v.z;
+  w = v.w;
+  return *this;
+}
+
+struct Unk005c3d20Vec4 {
+  f32 x, y, z, w;
+  Unk005c3d20Vec4 &operator=(const Unk005c3d20Vec4 &v);
+};
+
+Unk005c3d20Vec4 &Unk005c3d20Vec4::operator=(const Unk005c3d20Vec4 &v) {
+  x = v.x;
+  y = v.y;
+  z = v.z;
+  w = v.w;
+  return *this;
+}
+
+void Unk_005c3dd0(void) {}
+
+extern "C" void *NuSpecialGetMtl(nuhspecial_s *special, int index);
+
+struct IDMTL_s {
+  u8 pad0[0x74];
+  u16 tid; // 0x74
+};
+
+struct __declspec(align(16)) IDVEC2_s {
+  f32 x, y, z, w;
+};
+#include "interactivedisplay_unk.h"
+
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
+static __declspec(noinline) void NuPrim2DAddCLR(u32 c);
+static void NuPrim2DAddUVInline(f32 u, f32 v);
+static void NuPrim2DAddXYZInline(f32 x, f32 y, f32 z);
+
+i32 InteractiveDisplay::Unk005c3eb0(WORLDINFO_s *world) {
+  nuhspecial_s *sp = &screen;
+  if (!NuSpecialExistsFn(sp) || world->current_gscn != sp->scene) {
+    if (!NuSpecialFind(world->current_gscn, sp, transition_name, 1))
+      return 0;
+  }
+  return 1;
+}
+
+void NuMtlUpdate(numtl_s *mtl);
+
+void InteractiveDisplay::Unk005c3f00(const VuVec &v) {
+  v100.x = v.x;
+  v100.y = v.y;
+  v100.z = v.z;
+  v100.w = v.w;
+}
+
+const char *InteractiveDisplay::Unk005c3f30() {
+  return "stuff/interactivedisplay/common/interlacepattern";
+}
+
+char *InteractiveDisplay::Unk005c3f40() { return background_name; }
+
+IDMTL_s *InteractiveDisplay::Unk005c3f50() const { return background_mtl; }
+
+char *InteractiveDisplay::Unk005c3f60() { return overlay_name; }
+
+u8 InteractiveDisplay::Unk005c3f70() const { return (u8)(f234 * 128.0f); }
+
+void NuCameraTransformScreenClip(NUVEC *screen, NUVEC *world, i32 count,
+                                 NUMTX *matrix);
+
+void InteractiveDisplay::Unk005c3fb0(void *a, void *b) {
+  NuCameraTransformScreenClip((nuvec_s *)a, (nuvec_s *)b, 1, 0);
+}
+
+void InteractiveDisplay::DumpLevel(WORLDINFO_s *world) {
+  if (NuStrICmp((char *)world, level_name) == 0) {
+    if (GetUsesInterlacePattern() && interlace_mtl != 0) {
+      interlace_mtl->tid = 0;
+      NuMtlUpdate((numtl_s *)interlace_mtl);
+    }
+    if (background_mtl != 0) {
+      background_mtl->tid = 0;
+      NuMtlUpdate((numtl_s *)background_mtl);
+    }
+    if (overlay_mtl != 0) {
+      overlay_mtl->tid = 0;
+      NuMtlUpdate((numtl_s *)overlay_mtl);
+    }
+    i228 = 0;
+  }
+}
+
+void *InteractiveDisplay::GetFirstSpecialMaterial(nugscn_s *scene, char *name) {
+  nuhspecial_s special;
+  NuSpecialFind(scene, &special, name, 0);
+  return NuSpecialGetMtl(&special, 0);
+}
+
+extern WORLDINFO_s *WORLD;
+
+unsigned int NuRandInt(void);
+
+void InteractiveDisplay::Unk005c4090(f32 *out, f32 *in) const {
+  f32 len = ve0.x * ve0.x + ve0.y * ve0.y + ve0.z * ve0.z;
+  if (f9c != 0.0f && fa0 != 0.0f && len != 0.0f) {
+    __declspec(align(16)) f32 v[4];
+    __declspec(align(16)) f32 p[4];
+    __declspec(align(16)) f32 a[4];
+    NuVecScaleInline(v, (f32 *)&v0d0.x, in[1]);
+    NuVecScaleInline(a, (f32 *)&vc0.x, in[0]);
+    NuVecAddInline(p, a, v);
+    NuVecSubInline(v, (f32 *)&v110.x, p);
+    NuVecNorm((nuvec_s *)v, (nuvec_s *)v);
+    f32 inv = 1.0f / NuVecDotInline(v, (f32 *)&ve0.x);
+    NuVecScaleInline(v, v, inv);
+    __declspec(align(16)) f32 r[4];
+    NuVecAddInline(r, (f32 *)&vb0.x, p);
+    out[0] = r[0];
+    out[1] = r[1];
+    out[2] = r[2];
+    out[3] = r[3];
+    f32 f = (f64)0.05f + in[2] * (f64)0.05f;
+    __declspec(align(16)) f32 q[4];
+    NuVecScaleInline(q, v, f);
+    NuVecAddInline(out, out, q);
+    out[3] = 1.0f;
+    return;
+  }
+  out[0] = vf0.x;
+  out[1] = vf0.y;
+  out[2] = vf0.z;
+  out[3] = vf0.w;
+}
+
+void InteractiveDisplay::Unk005c42f0(f32 *out, f32 x, f32 y, f32 z) const {
+  f32 len = ve0.x * ve0.x + ve0.y * ve0.y + ve0.z * ve0.z;
+  if (f9c != 0.0f && fa0 != 0.0f && len != 0.0f) {
+    __declspec(align(16)) f32 v[4];
+    __declspec(align(16)) f32 p[4];
+    __declspec(align(16)) f32 a[4];
+    NuVecScaleInline(v, (f32 *)&v1d0.x, y);
+    NuVecScaleInline(a, (f32 *)&v1c0.x, x);
+    NuVecAddInline(p, a, v);
+    NuVecSubInline(v, (f32 *)&v1f0.x, p);
+    NuVecNorm((nuvec_s *)v, (nuvec_s *)v);
+    *(VuVec *)v /= NuVecDotInline(v, (f32 *)&v1e0.x);
+    NuVecAddInline(a, (f32 *)&v1b0.x, p);
+    out[3] = a[3];
+    f32 f = (f64)0.05f + z * (f64)0.05f;
+    NuVecScaleInline(p, v, f);
+    NuVecAddInline(out, p, a);
+    return;
+  }
+  out[0] = g_unk0095f820[0];
+  out[1] = g_unk0095f820[1];
+  out[2] = g_unk0095f820[2];
+  out[3] = g_unk0095f820[3];
+}
+
+void InteractiveDisplay::Unk005c4530(f32 *screen, f32 x, f32 y, f32 z) const {
+  __declspec(align(16)) f32 out[4];
+  __declspec(align(16)) f32 in[4];
+  in[0] = x;
+  in[1] = y;
+  in[2] = z;
+  in[3] = 1.0f;
+  Unk005c4090(out, in);
+  NuCameraTransformScreenClip((nuvec_s *)screen, (nuvec_s *)out, 1, 0);
+}
+
+void InteractiveDisplay::Unk005c4580(f32 x, f32 y, f32 z) const {
+  __declspec(align(16)) f32 out[4];
+  Unk005c42f0(out, x, y, z);
+  NuPrim2DAddXYZInline(out[0], out[1], out[2]);
+}
+
+int FUN_005c45f0(float *a, float *b) {
+  __declspec(align(16)) float d[4];
+  d[0] = b[0] - a[0];
+  d[1] = b[1] - a[1];
+  d[2] = b[2] - a[2];
+  d[3] = b[3] - a[3];
+  if (a[0] > 1.0f || a[1] > 1.0f || b[0] < 0.0f || b[1] < 0.0f)
+    return 1;
+  if (b[0] > 1.0f) {
+    b[0] = 1.0f;
+    b[2] = (1.0f - a[0]) * d[2] / d[0] + a[2];
+  }
+  if (b[1] > 1.0f) {
+    b[1] = 1.0f;
+    b[3] = (1.0f - a[1]) * d[3] / d[1] + a[3];
+  }
+  if (a[0] < 0.0f) {
+    a[0] = 0.0f;
+    a[2] = b[2] - b[0] * d[2] / d[0];
+  }
+  if (a[1] < 0.0f) {
+    a[1] = 0.0f;
+    a[3] = b[3] - b[1] * d[3] / d[1];
+  }
+  return 0;
+}
+
+void Unk_RotateScaledAround(f32 *v, f32 *c, i32 angle, f32 k) {
+  v[0] -= c[0];
+  v[1] -= c[1];
+  f32 x = v[0] * k;
+  v[0] = x;
+  f32 a = NuCosApprox(angle);
+  f32 b = NuSinApprox(angle);
+  x = a * x - b * v[1];
+  v[1] = b * v[0] + a * v[1];
+  v[0] = x / k;
+  v[0] += c[0];
+  v[1] += c[1];
+}
+
+void FUN_006f5c90(u32 primitive_type, u32 vertex_format,
+                  struct PrimMtl *material, struct DLMtx *world_matrix);
+void NuPrimFlushCount2(void);
+
+// Mac: RenderRectangle too; make match cannot tell a call to it from 0x5c4b00.
+void InteractiveDisplay::Unk005c47c0(IDVEC2_s *pos, IDVEC2_s *size, u32 colour,
+                                     numtl_s *mtl, f32 depth, i32 flag) const {
+  IDVEC2_s a = *pos;
+  IDVEC2_s b = *size;
+  IDVEC2_s p0, p2;
+  IDVEC2_s center, ah, bh;
+  f32 m[16];
+  p0.x = a.x;
+  p0.y = b.y;
+  p0.z = a.z;
+  p0.w = b.w;
+  p2.x = b.x;
+  p2.y = a.y;
+  p2.z = b.z;
+  p2.w = a.w;
+  bh.x = b.x * 0.5;
+  bh.y = b.y * 0.5;
+  ah.x = a.x * 0.5;
+  ah.y = a.y * 0.5;
+  center.x = ah.x + bh.x;
+  center.y = ah.y + bh.y;
+  center.z = center.w = 0.0f;
+  if (flag) {
+    f32 k = GetDisplayAspectRatio();
+    Unk_RotateScaledAround(&a.x, &center.x, flag, k);
+    Unk_RotateScaledAround(&b.x, &center.x, flag, k);
+    Unk_RotateScaledAround(&p0.x, &center.x, flag, k);
+    Unk_RotateScaledAround(&p2.x, &center.x, flag, k);
+  } else {
+    if (FUN_005c45f0(&a.x, &b.x))
+      return;
+    p0.x = a.x;
+    p0.y = b.y;
+    p2.x = b.x;
+    p2.y = a.y;
+  }
+  NuMtxCopyInline(m, (f32 *)((char *)this + 0x160));
+  FUN_006f5c90(0xc, 7, (struct PrimMtl *)mtl, (struct DLMtx *)m);
+  NuPrim2DAddUVInline(a.z, a.w);
+  NuPrim2DAddCLR(colour);
+  Unk005c4580(a.x, a.y, depth);
+  NuPrim2DAddUVInline(b.z, a.w);
+  NuPrim2DAddCLR(colour);
+  Unk005c4580(p2.x, p2.y, depth);
+  NuPrim2DAddUVInline(a.z, b.w);
+  NuPrim2DAddCLR(colour);
+  Unk005c4580(p0.x, p0.y, depth);
+  NuPrim2DAddUVInline(b.z, a.w);
+  NuPrim2DAddCLR(colour);
+  Unk005c4580(p2.x, p2.y, depth);
+  NuPrim2DAddUVInline(b.z, b.w);
+  NuPrim2DAddCLR(colour);
+  Unk005c4580(b.x, b.y, depth);
+  NuPrim2DAddUVInline(a.z, b.w);
+  NuPrim2DAddCLR(colour);
+  Unk005c4580(p0.x, p0.y, depth);
+  NuPrimFlushCount2();
+}
+
+void InteractiveDisplay::RenderRectangle(IDVEC2_s *pos, f32 a, f32 b,
+                                         u32 *colour, numtl_s *mtl,
+                                         f32 depth) const {
+  f64 width = g_unk0095f870[0];
+  __declspec(align(16)) VuVec e = (*(VuVec *)g_unk0095f870);
+  IDVEC2_s *centre = pos;
+  f32 k = width / GetDisplayAspectRatio();
+  e.x = k * a;
+  e.y = e.y * b;
+  __declspec(align(16)) VuVec half;
+  half.x = e.x * 0.5;
+  half.y = e.y * 0.5;
+  __declspec(align(16)) VuVec min;
+  min.x = centre->x - half.x;
+  min.y = centre->y - half.y;
+  min.z = min.w = 0.0f;
+  half.x = e.x * 0.5;
+  half.y = e.y * 0.5;
+  e.x = centre->x + half.x;
+  e.y = centre->y + half.y;
+  e.z = e.w = 1.0f;
+  Unk005c47c0((IDVEC2_s *)&min, (IDVEC2_s *)&e, *colour, mtl, depth, 0);
+}
+
+// Mac order: RenderRectangle(VuVec const&, float, float, ...), RenderSquare.
+void InteractiveDisplay::RenderSquare(VuVec const &pos, f32 size,
+                                      u32 const &colour, numtl_s *mtl,
+                                      f32 depth) const {
+  RenderRectangle((IDVEC2_s *)&pos, size, size, (u32 *)&colour, mtl, depth);
+}
+
+i32 FUN_005c4c40(f32 *pa, f32 *pb) {
+  VuVec &a = *(VuVec *)pa;
+  VuVec &b = *(VuVec *)pb;
+  VuVec d = b - a;
+  if ((a.x > 1.0f && b.x > 1.0f) || (a.y > 1.0f && b.y > 1.0f) ||
+      (a.x < 0.0f && b.x < 0.0f) || (a.y < 0.0f && b.y < 0.0f)) {
+    return 1;
+  }
+  if (a.y >= 0.0f && b.y < 0.0f) {
+    b = d * (0.0f - a.y) / (b.y - a.y) + a;
+  } else if (b.y >= 0.0f && a.y < 0.0f) {
+    a = d * (0.0f - b.y) / (a.y - b.y) + b;
+  } else if (a.y <= 1.0f && b.y > 1.0f) {
+    b = a + d * (1.0f - a.y) / (b.y - a.y);
+  } else if (b.y <= 1.0f && a.y > 1.0f) {
+    a = b + d * (1.0f - b.y) / (a.y - b.y);
+  } else if (a.x >= 0.0f && b.x < 0.0f) {
+    b = a + d * (0.0f - a.x) / (b.x - a.x);
+  } else if (b.x >= 0.0f && a.x < 0.0f) {
+    a = b + d * (0.0f - b.x) / (a.x - b.x);
+  } else if (a.x <= 1.0f && b.x > 1.0f) {
+    b = a + d * (1.0f - a.x) / (b.x - a.x);
+  } else if (b.x <= 1.0f && a.x > 1.0f) {
+    a = b + d * (1.0f - b.x) / (a.x - b.x);
+  } else {
+    return 0;
+  }
+  return 2;
+}
+
+void InteractiveDisplay::Unk005c5050(f32 *c, f32 r, f32 width, i32 segs,
+                                     void *mtl, u32 colour) {
+  if (!(r <= 0.0f)) {
+    i32 step = 0x10000 / segs;
+    FUN_006f5c90(0xe, 5, (struct PrimMtl *)mtl, (struct DLMtx *)this->m160.m);
+    i32 a = 0;
+    i32 b = step;
+    do {
+      __declspec(align(16)) f32 p[4];
+      f32 q[4];
+      p[0] = c[0];
+      p[1] = c[1];
+      p[2] = c[2];
+      p[3] = c[3];
+      q[0] = c[0];
+      q[1] = c[1];
+      q[2] = c[2];
+      q[3] = c[3];
+      p[0] = (f64)(NuSinApprox((0x4000 - step) + b) * r) /
+                 GetDisplayAspectRatio() +
+             p[0];
+      p[1] = NuSinApprox(a) * r + p[1];
+      q[0] = (f64)(NuCosApprox(b) * r) / GetDisplayAspectRatio() + q[0];
+      q[1] = NuSinApprox(b) * r + q[1];
+      if (FUN_005c4c40(p, q) != 1) {
+        NuPrim2DAddCLR(colour);
+        Unk005c4580(p[0], p[1], depth);
+        NuPrim2DAddCLR(colour);
+        Unk005c4580(q[0], q[1], depth);
+      }
+      a += step;
+      b += step;
+    } while (a < 0x10000);
+    NuPrimFlushCount2();
+  }
+}
+
+void InteractiveDisplay::RenderSolidCircle(IDVEC2_s *c, f32 r, i32 segs,
+                                           void *mtl, u32 colour) {
+  __declspec(align(16)) f32 m[16];
+  if (segs < 3) {
+    segs = 3;
+  }
+  NuMtxCopyInline(m, this->m160.m);
+  FUN_006f5c90(0xc, 5, (struct PrimMtl *)mtl, (struct DLMtx *)m);
+  i32 step = 0x10000 / segs;
+  i32 a = 0;
+  i32 b = step;
+  do {
+    __declspec(align(16)) f32 cc[4];
+    __declspec(align(16)) f32 p[4];
+    __declspec(align(16)) f32 q[4];
+    cc[0] = c->x;
+    cc[1] = c->y;
+    cc[2] = c->z;
+    cc[3] = c->w;
+    p[0] = c->x;
+    p[1] = c->y;
+    p[2] = c->z;
+    p[3] = c->w;
+    q[0] = c->x;
+    q[1] = c->y;
+    q[2] = c->z;
+    q[3] = c->w;
+    p[0] =
+        (f64)(NuSinApprox((0x4000 - step) + b) * r) / GetDisplayAspectRatio() +
+        p[0];
+    p[1] = NuSinApprox(a) * r + p[1];
+    q[0] = (f64)(NuCosApprox(b) * r) / GetDisplayAspectRatio() + q[0];
+    q[1] = NuSinApprox(b) * r + q[1];
+    __declspec(align(16)) VuVec pb = (*(VuVec *)p);
+    __declspec(align(16)) VuVec qb = (*(VuVec *)q);
+    if (FUN_005c4c40(cc, p) == 0 || FUN_005c4c40(cc, q) == 0) {
+      p[0] = pb.x;
+      p[1] = pb.y;
+      p[2] = pb.z;
+      p[3] = pb.w;
+      q[0] = qb.x;
+      q[1] = qb.y;
+      q[2] = qb.z;
+      q[3] = qb.w;
+    }
+    __declspec(align(16)) f32 out0[4];
+    NuPrim2DAddCLR(colour);
+    Unk005c42f0(out0, cc[0], cc[1], depth);
+    NuPrim2DAddXYZInline(out0[0], out0[1], out0[2]);
+    __declspec(align(16)) f32 out1[4];
+    NuPrim2DAddCLR(colour);
+    Unk005c42f0(out1, p[0], p[1], depth);
+    NuPrim2DAddXYZInline(out1[0], out1[1], out1[2]);
+    __declspec(align(16)) f32 out2[4];
+    NuPrim2DAddCLR(colour);
+    Unk005c42f0(out2, q[0], q[1], depth);
+    NuPrim2DAddXYZInline(out2[0], out2[1], out2[2]);
+    a += step;
+    b += step;
+  } while (a < 0x10000);
+  NuPrimFlushCount2();
+}
+
+void FUN_005c5580(i32 unused, f32 *dir, f32 *p1, f32 *p2) {
+  f32 t;
+  __declspec(align(16)) f32 v[3];
+  p2[2] = p1[2];
+  t = p1[1] + p2[1];
+  t = t * 0.5;
+  t = (t - p2[1]) / dir[1];
+  v[0] = dir[0] * t;
+  v[1] = dir[1] * t;
+  v[2] = dir[2] * t;
+  p2[0] = p2[0] + v[0];
+  p2[1] = p2[1] + v[1];
+  p2[2] = p2[2] + v[2];
+  v[0] = dir[0] * t;
+  v[1] = dir[1] * t;
+  v[2] = dir[2] * t;
+  p1[0] = p1[0] - v[0];
+  p1[1] = p1[1] - v[1];
+  p1[2] = p1[2] - v[2];
+}
+
+// Draws a thick line strip: per segment, two triangles offset sideways by
+// width.
+void InteractiveDisplay::Unk005c5640(f32 *pts, i32 count, i32 p3, f32 width,
+                                     f32 p5, void *mtl, u32 colour, i32 closed,
+                                     i32 aspect, f32 *cap_a, f32 *cap_b) {
+  i32 started = 0;
+  f32 *p = pts;
+  for (i32 i = 0;; i++, p += 4) {
+    i32 last = count;
+    if (!closed) {
+      last = count - 1;
+    }
+    if (i >= last) {
+      break;
+    }
+    VuVec a, b;
+    a = *(VuVec *)(p);
+    b = *(VuVec *)(pts + ((i + 1) % count) * 4);
+    if (FUN_005c4c40(&b.x, &a.x) == 1) {
+      continue;
+    }
+    VuVec d;
+    d.x = b.x - a.x;
+    d.y = b.y - a.y;
+    d.z = b.z - a.z;
+    if (d.x == 0.0f && d.y == 0.0f && d.z == 0.0f) {
+      continue;
+    }
+    NuVecNorm((nuvec_s *)&d, (nuvec_s *)&d);
+    d.w = 1.0f;
+    VuVec dir = d;
+    if (aspect) {
+      dir.x = (f64)d.x / GetDisplayAspectRatio();
+      a += dir * width;
+      b += dir * width;
+      dir.x = GetDisplayAspectRatio() * dir.x;
+    }
+    f32 k = dir.x;
+    VuVec a2 = a;
+    VuVec b2 = b;
+    dir.x = dir.y * -1.0;
+    dir.y = k;
+    dir.x = (f64)dir.x / GetDisplayAspectRatio();
+    a -= dir * width;
+    b -= dir * width;
+    a2 += dir * width;
+    b2 += dir * width;
+    if (cap_a) {
+      FUN_005c5580((i32)cap_a, &d.x, &a.x, &a2.x);
+    }
+    if (cap_b) {
+      FUN_005c5580((i32)cap_b, &d.x, &b.x, &b2.x);
+    }
+    if (!started) {
+      FUN_006f5c90(0xc, 5, (struct PrimMtl *)mtl, (struct DLMtx *)this->m160.m);
+      started = 1;
+    }
+    f32 z = depth;
+    {
+      f32 x = a2.x;
+      f32 y = a2.y;
+      f32 out[4];
+      NuPrim2DAddCLR(colour);
+      Unk005c42f0(out, x, y, z);
+      NuPrim2DAddXYZInline(out[0], out[1], out[2]);
+    }
+    {
+      f32 x = a.x;
+      f32 y = a.y;
+      f32 out[4];
+      NuPrim2DAddCLR(colour);
+      Unk005c42f0(out, x, y, z);
+      NuPrim2DAddXYZInline(out[0], out[1], out[2]);
+    }
+    {
+      f32 x = b.x;
+      f32 y = b.y;
+      f32 out[4];
+      NuPrim2DAddCLR(colour);
+      Unk005c42f0(out, x, y, z);
+      NuPrim2DAddXYZInline(out[0], out[1], out[2]);
+    }
+    {
+      f32 x = a2.x;
+      f32 y = a2.y;
+      f32 out[4];
+      NuPrim2DAddCLR(colour);
+      Unk005c42f0(out, x, y, z);
+      NuPrim2DAddXYZInline(out[0], out[1], out[2]);
+    }
+    {
+      f32 x = b.x;
+      f32 y = b.y;
+      f32 out[4];
+      NuPrim2DAddCLR(colour);
+      Unk005c42f0(out, x, y, z);
+      NuPrim2DAddXYZInline(out[0], out[1], out[2]);
+    }
+    {
+      f32 x = b2.x;
+      f32 y = b2.y;
+      f32 out[4];
+      NuPrim2DAddCLR(colour);
+      Unk005c42f0(out, x, y, z);
+      NuPrim2DAddXYZInline(out[0], out[1], out[2]);
+    }
+  }
+  if (started) {
+    NuPrimFlushCount2();
+  }
+}
+
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
+
+void *InteractiveDisplay::GetCharacterIconMaterial(WORLDINFO_s *world,
+                                                   i32 character,
+                                                   i32 alt) const {
+  void *mtl = 0;
+  i32 index = CDataList[character].icon_model;
+  if (alt)
+    index++;
+  if (index != -1 && NuSpecialExistsFn(&world->lev_objs[index].special))
+    mtl = NuSpecialGetMtl(&world->lev_objs[index].special, 0);
+  return mtl;
+}
+
+void *InteractiveDisplay::GetFrameMaterial(WORLDINFO_s *world,
+                                           i32 index) const {
+  void *mtl = 0;
+  if (index > -1 && NuSpecialExistsFn(&world->lev_objs[index].special))
+    mtl = NuSpecialGetMtl(&world->lev_objs[index].special, 0);
+  return mtl;
+}
+
+void InteractiveDisplay::Unk005c5e30(i32 slot, f32 x, f32 y, f32 depth, f32 h,
+                                     i32 frame, f32 alpha, f32 alpha2, i32 u0,
+                                     i32 u1) {
+  if (WORLD != 0) {
+    u8 a = (u8)(alpha * 255.0);
+    f32 hh = h * 0.5;
+    f32 w = hh / GetDisplayAspectRatio();
+    IDVEC2_s pos, size;
+    pos.x = x - w;
+    pos.y = y - hh;
+    pos.z = 0.0f;
+    pos.w = 0.0f;
+    size.x = w + x;
+    size.y = hh + y;
+    size.z = 1.0f;
+    size.w = 1.0f;
+    void *m = GetFrameMaterial(WORLD, frame);
+    if (m != 0) {
+      Unk005c47c0(&pos, &size,
+                  InteractiveDisplay::MakeColour32(
+                      0xff, 0xff, 0xff, (u8)(alpha2 * 255.0), (numtl_s *)m, 0),
+                  (numtl_s *)m, depth, 0);
+    }
+    i32 idx = CDataList[slot].icon_model;
+    if (idx != -1) {
+      LEVEL_OBJECT_RUNTIME_s **pp = &WORLD->lev_objs;
+      i32 off = idx * 16;
+      if (NuSpecialExistsFn((nuhspecial_s *)((char *)*pp + off))) {
+        void *m2 = NuSpecialGetMtl((nuhspecial_s *)((char *)*pp + off), 0);
+        if (m2 != 0) {
+          Unk005c47c0(&pos, &size,
+                      InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff, a,
+                                                       (numtl_s *)m2, 0),
+                      (numtl_s *)m2, depth, 0);
+        }
+      }
+    }
+  }
+}
+
+struct vufnt_s;
+extern "C" void MatrixText(VUFNT *font, char *text, f32 a, f32 b, f32 c, f32 d,
+                           f32 e, i32 f, u32 colour, numtx_s *mtx, i32 g);
+
+i32 InteractiveDisplay::RenderText(char *str, f32 *pos, f32 lh, i32 p5, u8 p6,
+                                   u8 p7, u8 p8, u8 p9, u8 wrap, i32 nodraw) {
+  char buf[128];
+  i32 count = 0;
+  if (str == 0)
+    return 0;
+  if (wrap != 0) {
+    i32 len = NuStrLen(str);
+    VuVec curv = (*(VuVec *)pos);
+    f32 *cur = &curv.x;
+    if (len > 0) {
+      i32 w = wrap;
+      do {
+        count++;
+        i32 n;
+        if (w < len) {
+          n = w;
+        } else {
+          n = len;
+          if (len != w)
+            goto copy;
+        }
+        {
+          i32 k = n - 1;
+          char c = str[n - 1];
+          while (c != ' ' && k > 0) {
+            k--;
+            c = str[k];
+          }
+          if (k != 0)
+            n = k + 1;
+        }
+      copy:
+        NuStrNCpy(buf, str, n + 1);
+        if (nodraw == 0)
+          RenderText(buf, cur, lh, p5, p6, p7, p8, p9, 0, 0);
+        len -= n;
+        cur[1] = cur[1] + lh;
+        str += n;
+      } while (len > 0);
+    }
+    return count;
+  }
+  __declspec(align(16)) VuVec v = (*(VuVec *)pos);
+  __declspec(align(16)) f32 out[4];
+  __declspec(align(16)) f32 m[16];
+  v.z = depth;
+  Unk005c4090(out, &v.x);
+  NuMtxCopyInline(m, (f32 *)this + 0x48);
+  m[12] = out[0];
+  m[13] = out[1];
+  m[14] = out[2];
+  m[15] = 1.0f;
+  f32 s = GetTextScaleMultiplier() * this->fa0 * lh;
+  if (nodraw == 0) {
+    DynamicMaterialManager::IsDynamicMaterial(0);
+    MatrixText(InteractiveDisplayQFont3DZ, str, 0.0f, 0.0f, 0.0f, s, s, p5,
+               (((p9 << 8 | p8) << 8) | p7) << 8 | p6, (numtx_s *)m, 0);
+  }
+  return 1;
+}
+
+struct NearestPlayerView {
+  char pad0[0xb0];
+  NUVEC pos;
+  f32 NearestPlayerDist();
+};
+
+f32 NearestPlayerView::NearestPlayerDist() {
+  f32 a = 0.0f;
+  __declspec(align(16)) NUVEC p;
+  if (Player[0]) {
+    __declspec(align(16)) NUVEC d;
+    p = Player[0]->position;
+    NuVecSubInline(&d.x, &pos.x, &p.x);
+    a = NuFsqrt(d.y * d.y + d.x * d.x + d.z * d.z);
+  }
+  if (Player[1]) {
+    __declspec(align(16)) NUVEC d;
+    p = Player[1]->position;
+    NuVecSubInline(&d.x, &pos.x, &p.x);
+    f32 b = NuFsqrt(NuVecDotInline(&d.x, &d.x));
+    if (Player[0]) {
+      a = a < b ? a : b;
+    } else {
+      a = b;
+    }
+  }
+  return a;
+}
+
+struct nucamera_s *NuCameraGetAxes(void);
+i32 FUN_0073c960(f64 v);
+
+struct __declspec(align(16)) Unk005c63a0V {
+  f32 x, y, z, w;
+};
+
+void __stdcall FUN_005c63a0(f32 *m, f32 *out) {
+  f32 s1 = NuSinApprox(
+      0x4000 - (i32)((f32)(((f32 * (*)()) NuCameraGetAxes)()[16] * 0.5) *
+                     (f64)-10430.378f));
+  Unk005c63a0V v[2];
+  f32 temp16;
+  f64 r;
+
+  temp16 =
+      NuSinApprox((i32)((f32)(((f32 * (*)()) NuCameraGetAxes)()[16] * 0.5) *
+                        (f64)10430.378f)) /
+      s1;
+  r = temp16;
+  v->x = r * (f64)-1.7777778f;
+  v->y = r;
+  v[1].x = r * (f64)1.7777778f;
+  v[1].y = r * (-1.0);
+  f32 *p = &v->x;
+  m[0] = p[0];
+  m[1] = p[1];
+  m[2] = 1.0f;
+  m[3] = 1.0f;
+  m[8] = v[1].x;
+  m[9] = v[1].y;
+  m[10] = 1.0f;
+  m[11] = 1.0f;
+  NuVec4Copy(m + 4, m + 8);
+  m[5] = m[1];
+  NuVec4Copy(m + 12, m);
+  m[13] = m[9];
+  memcpy(out, ((f32 * (*)()) NuCameraGetAxes)(), 64);
+}
+
+i32 InteractiveDisplay::IsVisible() const {
+  if (WORLD == 0)
+    return 0;
+  if (NuStrICmp(level_name, (char *)WORLD) != 0)
+    return 0;
+  if (i228 == 0)
+    return 0;
+  if (i224 == 0)
+    return 0;
+  if ((v200.x < -1.0f && v210.x < -1.0f) || (v200.x > 1.0f && v210.x > 1.0f) ||
+      (v200.y < -1.0f && v210.y < -1.0f) || (v200.y > 1.0f && v210.y > 1.0f) ||
+      (v200.z < 0.0f && v210.z < 0.0f) || (v200.z > 1.0f && v210.z > 1.0f))
+    return 0;
+  return 1;
+}
+
+void InteractiveDisplay::UpdateWhiteNoise(f32 dt) {
+  if (GetUsesWhiteNoise()) {
+    for (i32 i = 0; i < 50; i++) {
+      noise[i] = 0;
+      if (!(f334 < 1.0f && NuRandFloat() > f334))
+        noise[i] = (i32)(NuRandInt() >> 25) * 64 / 128 + 64;
+    }
+  }
+}
+
+struct IDSTROBEMTL_s {
+  u8 pad0[0x54];
+  f32 r, g, b;
+};
+
+void InteractiveDisplay::RenderWhiteNoise(f32 alpha) const {
+  if (GetUsesWhiteNoise()) {
+    u8 a = (u8)(alpha * 128.0);
+    f32 y = 0.0f;
+    for (i32 i = 0; i < 50; i++, y = y + (f64)0.02f) {
+      if (noise[i] != 0) {
+        u16 s = noise[i];
+        IDSTROBEMTL_s *m = (IDSTROBEMTL_s *)white_noise_mtl;
+        u32 colour = InteractiveDisplay::MakeColour32((u8)s, (u8)s, (u8)s, a,
+                                                      (numtl_s *)m, 0);
+        IDVEC2_s pos, size;
+        pos.x = 0.0f;
+        pos.y = y;
+        pos.z = 0.0f;
+        pos.w = y;
+        size.x = pos.x + 1.0;
+        f32 h = pos.y + (f64)0.02f;
+        size.y = h;
+        size.z = pos.z + (f64)0.02f;
+        size.w = h;
+        Unk005c47c0(&pos, &size, colour, (numtl_s *)white_noise_mtl, depth, 0);
+      }
+    }
+  }
+}
+
+void InteractiveDisplay::RenderBackground(u8 p2, u8 p3, u8 p4, numtl_s *mtl) {
+  if (mtl == 0)
+    mtl = (numtl_s *)background_mtl;
+  u8 a = (u8)(f234 * 128.0);
+  u32 colour =
+      InteractiveDisplay::MakeColour32(p2, p3, p4, a, (numtl_s *)mtl, 0);
+  IDVEC2_s pos = {0.0f, 0.0f, 0.0f, 0.0f};
+  IDVEC2_s size = {1.0f, 1.0f, 1.0f, 1.0f};
+  Unk005c47c0(&pos, &size, colour, mtl, depth, 0);
+}
+
+void InteractiveDisplay::RenderOverlay() {
+  if (overlay_mtl->tid != 0) {
+    u8 a = (u8)(f234 * 128.0);
+    u32 colour = InteractiveDisplay::MakeColour32(128, 128, 128, a,
+                                                  (numtl_s *)overlay_mtl, 0);
+    IDVEC2_s pos = {0.0f, 0.0f, 0.0f, 0.0f};
+    IDVEC2_s size = {1.0f, 1.0f, 1.0f, 1.0f};
+    Unk005c47c0(&pos, &size, colour, (numtl_s *)overlay_mtl, depth, 0);
+    depth = depth + (f64)0.05f;
+  }
+}
+
+void InteractiveDisplay::RenderInterlacePattern() {
+  if (GetUsesInterlacePattern()) {
+    u32 colour = InteractiveDisplay::MakeColour32(128, 128, 128, g_unk0095f880,
+                                                  (numtl_s *)interlace_mtl, 0);
+    IDVEC2_s pos = {0.0f, 0.0f, 0.0f, 0.0f};
+    IDVEC2_s size = {1.0f, 1.0f, 1.0f, 100.0f};
+    Unk005c47c0(&pos, &size, colour, (numtl_s *)interlace_mtl, depth, 0);
+    depth = depth + (f64)0.05f;
+  }
+}
+
+// (f64)1.2f in the original's constant pool; a literal narrows to a dword load.
+
+void InteractiveDisplay::RenderStrobePattern() {
+  u32 colour =
+      InteractiveDisplay::MakeColour32(16, 16, 16, 4, (numtl_s *)strobe_mtl, 0);
+  f32 t = -0.2f;
+  do {
+    IDVEC2_s pos = {0.0f, 0.0f, 0.0f, 0.0f};
+    IDVEC2_s size = {1.0f, 1.0f, 1.0f, 1.0f};
+    f32 y = t + f238;
+    pos.y = y;
+    size.y = y + (f64)0.075f;
+    Unk005c47c0(&pos, &size, colour, (numtl_s *)strobe_mtl, depth, 0);
+    t = t + (f64)0.2f;
+  } while (t < 1.2000000029802322);
+}
+
+void InteractiveDisplay::UpdateBackgroundAlpha(f32 dt) { f234 = 1.0f; }
+
+nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
+
+void InteractiveDisplay::UpdateGameCamera(nuvec_s &pos, nuvec_s &target) {
+  IDVEC2_s v;
+  IDVEC2_s tg;
+  IDVEC2_s u;
+  if (i228 == 0) {
+    return;
+  }
+  tg.x = v100.x;
+  tg.y = v100.y;
+  tg.z = v100.z;
+  if (fa0 > 0.001f && f9c > 0.001f) {
+    f32 t = v0d0.Length();
+    f32 s1;
+    t = t > 0.01f ? t : 0.01f;
+    s1 = NuSinApprox(0x4000 -
+                     (i32)((f32)(((f32 * (*)()) NuCameraGetAxes)()[16] * 0.5) *
+                           (f64)-10430.378f));
+    t = (f64)t /
+        (NuSinApprox((i32)((f32)(((f32 * (*)()) NuCameraGetAxes)()[16] * 0.5) *
+                           (f64)10430.378f)) /
+         s1 * 2.0);
+    IDVEC2_s s;
+    NuVecScaleInline(&s.x, &ve0.x, f220 * t);
+    NuVecAddInline(&u.x, &vf0.x, &s.x);
+    v.x = u.x;
+    v.y = u.y;
+    v.z = u.z;
+    v.w = u.w;
+  } else {
+    IDVEC2_s p;
+    f32 *sp = (f32 *)NuSpecialGetPos(&screen);
+    p.x = sp[0];
+    p.y = sp[1];
+    p.z = sp[2];
+    tg.x = p.x;
+    tg.y = p.y;
+    tg.z = p.z;
+    NuVec4Set(&v.x, pos.x, pos.y, pos.z, 1.0f);
+    NuVecSubInline(&v.x, &v.x, &p.x);
+    NuVec4NormInline(&v.x, &v.x);
+    NuVecAddInline(&v.x, &p.x, &v.x);
+  }
+  if (IsCameraTransitioning()) {
+    f32 t = 1.0f < transition / 1.0f ? 1.0f : transition / 1.0f;
+    t = IsInteractiveMode() ? 1.0f - t : t;
+    IDVEC2_s to;
+    IDVEC2_s from;
+    IDVEC2_s dt;
+    IDVEC2_s st;
+    IDVEC2_s nt;
+    IDVEC2_s df;
+    IDVEC2_s sf;
+    IDVEC2_s nf;
+    to.x = target.x;
+    to.z = target.z;
+    from.x = pos.x;
+    from.y = pos.y;
+    from.z = pos.z;
+    dt.x = to.x - tg.x;
+    dt.z = to.z - tg.z;
+    st.x = dt.x * t;
+    st.z = dt.z * t;
+    nt.x = tg.x + st.x;
+    nt.z = tg.z + st.z;
+    tg.x = nt.x;
+    tg.z = nt.z;
+    NuVecSubInline(&df.x, &from.x, &v.x);
+    NuVecScaleInline(&sf.x, &df.x, t);
+    NuVecAddInline(&nf.x, &v.x, &sf.x);
+    v.x = nf.x;
+    v.y = nf.y;
+    v.z = nf.z;
+    tg.y = v.y;
+  }
+  pos = *(nuvec_s *)&v.x;
+  target = *(nuvec_s *)&tg.x;
+}
+
+struct vufnt_s;
+typedef struct vufnt_s VUFNT;
+VUFNT *NuQFntDuplicate(VUFNT *font, i32 flags, i32 render_plane, variptr_u *buf,
+                       variptr_u *buf_end);
+extern vufnt_s *QFont2D;
+
+extern "C" struct numtx_s vumtx_identity;
+
+void __fastcall Unk_005c71a0(f32 *dst) {
+  NuMtxCopyInline(dst, (&vumtx_identity.m00));
+}
+
+void InteractiveDisplay::InitializePerm(char *name, variptr_u *buf,
+                                        variptr_u *end) {
+  if (InteractiveDisplayQFont3DZ == 0 && QFont2D != 0)
+    InteractiveDisplayQFont3DZ = NuQFntDuplicate(QFont2D, 0x4c, 2, buf, end);
+  if (GetUsesWhiteNoise())
+    white_noise_mtl =
+        (IDMTL_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(0, 0, 4);
+  if (GetUsesStrobePattern())
+    strobe_mtl =
+        (IDMTL_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(0, 0, 6);
+  if (GetUsesInterlacePattern())
+    interlace_mtl = (IDMTL_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(
+        "stuff/interactivedisplay/common/interlacepattern", level_name, 5);
+  background_mtl = (IDMTL_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(
+      background_name, level_name, 1);
+  if (GetUsesOverlayTexture())
+    overlay_mtl = (IDMTL_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(
+        overlay_name, level_name, 7);
+  f238 = 0.0f;
+  i224 = 0;
+  i228 = 0;
+  transition = 1000.0f;
+  i33c = 0;
+  f220 = 1.0f;
+  f334 = 1.0f;
+}
+
+void InteractiveDisplay::InitializeLevel(WORLDINFO_s *world) {
+  if (NuStrICmp((char *)world, level_name) == 0) {
+    if (GetUsesInterlacePattern() && interlace_mtl != 0) {
+      interlace_mtl->tid =
+          HiresTextureManager::m_oSingleton.GetTexture_Internal(
+              "stuff/interactivedisplay/common/interlacepattern", world);
+      NuMtlUpdate((numtl_s *)interlace_mtl);
+    }
+    if (background_mtl != 0) {
+      background_mtl->tid =
+          HiresTextureManager::m_oSingleton.GetTexture_Internal(background_name,
+                                                                world);
+      NuMtlUpdate((numtl_s *)background_mtl);
+    }
+    if (overlay_mtl != 0) {
+      overlay_mtl->tid = HiresTextureManager::m_oSingleton.GetTexture_Internal(
+          overlay_name, world);
+      NuMtlUpdate((numtl_s *)overlay_mtl);
+    }
+    i224 = 0;
+    i228 = Unk005c3eb0(world);
+    transition = 1000.0f;
+    i33c = 0;
+    f334 = 1.0f;
+  }
+}
+
+void InteractiveDisplay::Unk005c73e0(f32 *a, f32 *b, f32 f, i32 c, void *d,
+                                     f32 *e, f32 *g) {
+  __declspec(align(16)) f32 v[8];
+  v[0] = a[0];
+  v[1] = a[1];
+  v[2] = a[2];
+  v[3] = a[3];
+  v[4] = b[0];
+  v[5] = b[1];
+  v[6] = b[2];
+  v[7] = b[3];
+  Unk005c5640(v, 2, 1, f, 1.0f, d, c, 0, 0, e, g);
+}
+
+void InteractiveDisplay::Render() { RenderWhiteNoise(1.0f); }
+extern "C" void NuSpecialGetBounds(nuhspecial_s *special, f32 *a, f32 *b);
+extern numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+void GetUnk716ab0(nuvec_s *out);
+
+struct IDU4 {
+  u32 a, b, c, d;
+};
+
+// Rebuilds the in-game screen quad: transforms the four corners of the
+// special's bounds, derives the edge/normal vectors, the camera facing flag
+// and the yaw/pitch matrix that places the surface in view space.
+void InteractiveDisplay::UpdateInGameSurfaceData() {
+  VuVec P[4];
+  VuVec Q[4];
+  i32 i;
+  if (i228 != 0) {
+    NuSpecialGetBounds(&screen, &P[3].x, &P[1].x);
+    P[2] = P[1];
+    P[2].y = P[3].y;
+    P[0] = P[3];
+    P->y = P[1].y;
+    *(numtx_s *)m160.m = *NuSpecialGetDrawMtx(&screen);
+  } else {
+    FUN_005c63a0(&P->x, m160.m);
+  }
+  for (i = 0; i < 4; i++) {
+    P[i].w = 1.0f;
+    Q[i] = P[i] * m160;
+  }
+  v1b0 = reverse_direction != 0 ? P[1] : P[0];
+  v1c0 = P[1] - P[0];
+  v1d0 = P[3] - P[0];
+  vb0 = reverse_direction != 0 ? Q[1] : Q[0];
+  vc0 = Q[1] - Q[0];
+  v0d0 = Q[3] - Q[0];
+  if (reverse_direction != 0) {
+    v1c0 *= -1.0f;
+    vc0 *= -1.0f;
+  }
+  vf0 = vb0 + (vc0 + v0d0) * 0.5f;
+  v100 = vf0;
+  VuVec cam;
+  GetUnk716ab0((nuvec_s *)&cam);
+  v1e0 = v1c0 ^ v1d0;
+  v1e0.Normalise();
+  v110 = cam - vb0;
+  v110.w = 1.0f;
+  ve0 = vc0 ^ v0d0;
+  ve0.Normalise();
+  i224 = ve0.Dot(v110) > 0.0f ? 1 : 0;
+  VuVec corner = v0d0 + (vb0 + vc0);
+  NuCameraTransformScreenClip((nuvec_s *)&v200.x, (nuvec_s *)&vb0.x, 1, 0);
+  NuCameraTransformScreenClip((nuvec_s *)&v210.x, (nuvec_s *)&corner, 1, 0);
+  f1a0 = v1d0.Length();
+  fa0 = v0d0.Length();
+  f9c = vc0.Length();
+  VuVec n(ve0.x, 0.0f, ve0.z, 1.0f);
+  n.Normalise();
+  i32 yaw = NuACos(n.Dot(*(VuVec *)g_unk0095f7d0));
+  yaw = (ve0.z < 0.0f ? 1 : -1) * yaw - 0x4000;
+  VuMtx yaw_mtx((&vumtx_identity.m00));
+  yaw_mtx.SetRotY(yaw);
+  f32 cos_pitch = n.Dot(ve0);
+  i32 pitch = NuACos(cos_pitch);
+  pitch = (ve0.y > 0.0f ? 1 : -1) * pitch;
+  VuMtx pitch_mtx((&vumtx_identity.m00));
+  pitch_mtx.SetRotX(pitch);
+  m120 = pitch_mtx * yaw_mtx;
+  VuMtx local, inverse;
+  NuMtxCopyInline(local.m, m160.m);
+  *(IDU4 *)&local.m[12] = *(IDU4 *)g_unk0095f820;
+  local.m[15] = 1.0f;
+  NuMtxTranspose((numtx_s *)&inverse, (numtx_s *)&local);
+  v1f0 = v110 * inverse;
+  if (IsInteractiveMode() != 0 ||
+      (IsCameraTarget() != 0 && IsCameraTransitioning() == 0)) {
+    VuVec origin;
+    origin = *(VuVec *)&m160.m[12];
+    VuVec world;
+    world = v1f0 * m160;
+    f32 dy = world.y - origin.y;
+    v1f0.y += v110.y - dy;
+  }
+}
+
+void InteractiveDisplay::Update(f32 dt) {
+  UpdateInGameSurfaceData();
+  f234 = 1.0f;
+  UpdateWhiteNoise(dt);
+  if (GetUsesStrobePattern()) {
+    f238 += dt * 0.2f;
+    f238 = f238 > 0.2f ? 0.0f : f238;
+  }
+  if (IsInteractiveMode() != i33c) {
+    transition = 0.0f;
+    i33c = IsInteractiveMode();
+  } else {
+    transition += dt;
+  }
+}
+
+void Unk_005c8030(void) {}

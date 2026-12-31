@@ -1,4 +1,4 @@
-// The streamed-sound queue, defined in unk_0053a4b0.cpp and driven by
+// The streamed-sound queue, defined in unk_0053a490.cpp and driven by
 // pc/nusound.cpp.
 #pragma once
 

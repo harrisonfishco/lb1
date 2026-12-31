@@ -275,7 +275,7 @@ char *NuStrIStr(char *text, char *substring) {
 }
 
 // Debug counter of exact string matches (name unknown, no callers).
-void NuStrUnk006dc380(const char *a, const char *b) {
+void NuStrUnk006dc350(const char *a, const char *b) {
   if (NuStrCmp(a, b) == 0)
     g_nuStrUnk0b038fc++;
 }
@@ -1708,7 +1708,7 @@ void NuStringTableSaveCharacterList(char *filepath, char *scratch,
       characters[count] = character;
       count++;
       if (count >= 512) {
-        Unk_006d24d0();
+        Unk_006d24a0();
         overflow = 1;
         break;
       }
@@ -1859,18 +1859,18 @@ int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end,
   NuAsciiToUnicode(lang_utf16, language);
 
   if (bank->strings != NULL)
-    Unk006d24b0();
+    Unk006d2480();
   bank->strings = NULL;
   bank->max_strings = 0;
   bank->string_count = 0;
 
   if ((unsigned int)(buf_end.addr - buf->addr) < 0x14b000)
-    Unk006d24b0();
+    Unk006d2480();
 
   mem_buf = (void *)(buf_end.addr - 0x100000);
   bytes_read = NuFileLoadBuffer(filepath, mem_buf, 0x100000);
   if (0x100000 - bytes_read < 0x18000)
-    Unk006d24b0();
+    Unk006d2480();
 
   word_buf = (char *)((unsigned int)mem_buf + bytes_read);
   line_buf = word_buf + parse_buf_size;
@@ -2006,7 +2006,7 @@ int NuStringTableLoadTXT(char *filepath, VARIPTR *buf, VARIPTR buf_end) {
   int len;
 
   if (bank->strings != NULL)
-    Unk006d24b0();
+    Unk006d2480();
   bank->strings = NULL;
   bank->max_strings = 0;
   bank->string_count = 0;
@@ -2014,7 +2014,7 @@ int NuStringTableLoadTXT(char *filepath, VARIPTR *buf, VARIPTR buf_end) {
   mem_buf = (void *)(buf_end.addr - 0x100000);
   bytes_read = NuFileLoadBuffer(filepath, mem_buf, 0x100000);
   if (0x100000 - bytes_read < 0x8000)
-    Unk006d24b0();
+    Unk006d2480();
   tmp_buf = (char *)((unsigned int)mem_buf + bytes_read);
   mem_file = NuMemFileOpen(mem_buf, bytes_read, 0);
   if (mem_file != 0) {
@@ -2114,7 +2114,7 @@ void NuStringFilterLoad(char *path, VARIPTR *buf, VARIPTR buf_end) {
   NUWCHAR word[128];
 
   if ((unsigned int)(buf_end.addr - buf->addr) < 0x100000)
-    Unk006d24b0(path);
+    Unk006d2480(path);
   mem_buf = (void *)(buf_end.addr - 0x100000);
   bytes_read = NuFileLoadBuffer(path, mem_buf, 0x100000);
   count = 0;

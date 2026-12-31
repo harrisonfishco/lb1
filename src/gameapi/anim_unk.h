@@ -60,11 +60,11 @@ struct ANIMPACKET_s {
   f32 field_0x44; // 0x44
 };
 
-// 0x59b3c0
+// 0x59b3a0
 f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
-// 0x59b570
+// 0x59b550
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
-// 0x59b5e0
+// 0x59b5c0
 void AnimListFrameArray(CHARACTERMODEL_s *model, i32 animation, f32 *frames);
 
 struct MINIANIMPACKET_s {

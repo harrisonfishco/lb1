@@ -3,9 +3,11 @@
 Goal: one `make` compiles `src/`, links it with Microsoft's `link.exe` (no bytes
 of the original pasted into code), and the result has the SHA-1 of
 `orig/LEGOBatman.exe`. This is an inventory at `1e6d078f` (byte counts updated
-for 0x00532160, matched since), plus trial links with
+for 0x00532140, matched since), plus trial links with
 the missing names stubbed (section 5). No working exe was linked.
-Steam's exe unless said otherwise. Tags as in [`brain/`](../brain/README.md).
+The addresses are those of GOG's exe. The byte counts were taken on Steam's
+re-link of 2025 (`recon.md`), the target until then, and are off by up to a
+few hundred bytes. Tags as in [`brain/`](../brain/README.md).
 
 ## 1. can it be done with no copyrighted content in the repo
 
@@ -27,7 +29,7 @@ No legal conclusions are drawn here.
 | class | bytes | produced today | how a build obtains it | what the repo holds |
 |---|---:|---:|---|---|
 | decompiled code (incl. libvorbis, libogg) | 3,097,208 | 3,087,124 | compiled from `src/` | the source (already) |
-| SDK libraries, code | 365,910 | 0 | `make vc8` and, for Steam, `make steam-crt` (section 2), then the link | nothing |
+| SDK libraries, code | 365,910 | 0 | `make vc8`, then the link | nothing |
 | SDK libraries, data | 366,136 | 0 | same | nothing |
 | unattributed code in the library ranges | 2,563 | 0 | 1,276 B: import thunks, from the link; 1,287 B: unknown (section 2) | nothing if a library turns up, else source |
 | NVIDIA code in the game ranges, and `CONST` | 1,543 | 0 | `make vendor`: NVIDIA's public `nvapi.lib`, a later one, so not these bytes; `tools/exe/nvidia.cpp` for what it lacks | a source file for four functions |
@@ -70,7 +72,7 @@ lower bound.
 | library | code | `.rdata` + `.data` |
 |---|---:|---:|
 | `DxErr9.lib` | 169,880 | 313,047 |
-| `libcmt.lib` (Steam's, below) | 188,477 | 52,929 |
+| `libcmt.lib` | 188,477 | 52,929 |
 | `dinput.lib` | 6,896 | 0 |
 | `libcpmt.lib` | 657 | 727 |
 
@@ -78,70 +80,38 @@ Searched: `libcmt.lib`, `libcpmt.lib` and every `.lib` of the DirectX and Window
 SDKs; no other has a matching body. `MAPI.Lib` is not an `ar` archive and was
 skipped.
 
-### Steam's CRT is newer than the toolchain's
-
-With the toolchain's `libcmt.lib` (dated 2006-12-02), 25 functions are near but
-not exact in Steam's exe; one visible cause is a 64 B `ioinfo` behind
-`__pioinfo` against our 56 B. Two VS2005 SP1 security updates on
-download.microsoft.com carry a later one:
-
-| `libcmt.lib` | the 25 exact in Steam | in GOG |
-|---|---:|---:|
-| toolchain, 8.0.50727.762 | 0 | 25 |
-| KB971090 (2009), 8.0.50727.4053 | 25 | 0 |
-| KB2538218 / MS11-025 (2011), 8.0.50727.6195 | 25 | 0 |
-
-- `[confirmed]` So a GOG link needs the toolchain's library and a Steam link one
-  of the updates'. The compiler is not in question: game code matches with
-  SP1's, except `src/batman/pc/unk_00531ff0.cpp`, which needs VC8 RTM's
-  (14.00.50727.42).
-- `[confirmed]` The two updates' `libcmt.lib` (and `libcpmt.lib`) have the same
-  members in the same order and differ only in `.debug$T`, type info that goes
-  to the PDB. Either should give the same exe bytes. `[likely]`
-- `[likely]` Neither update has a compiler or linker: no file in them is named
-  like one.
-- `[confirmed]` The Rich header cannot tell the libraries apart (build 50727 for
-  all).
-
-The library sits in the `.msp` inside the update's `.exe`:
-`7z x` twice, then `cabextract` of
-`FL_libcmt_lib_____X86.3643236F_FC70_11D3_A536_0090278A1BB8`.
-`make steam-crt` does this for KB971090.
-
-| update | size | SHA-1 of the download | SHA-1 of its x86 `libcmt.lib` |
-|---|---:|---|---|
-| [KB971090](https://www.microsoft.com/en-us/download/details.aspx?id=25287) | 261,194,672 | `06ce8e5ae2f57f68840eaf73524c599f40785bc1` | `869e1bcadafd769840bb79afef2c64fd1d494bef` |
-| [KB2538218](https://www.microsoft.com/en-us/download/details.aspx?id=26401) v2 | 261,968,792 | `d874f4578250bf9220d131d6996258f089e64415` | `8dc2c32972246285f9c42429e9aa3e3935d64e8d` |
+The toolchain's `libcmt.lib` (dated 2006-12-02, 8.0.50727.762) is the one the exe
+was linked with. `[confirmed]` The compiler is SP1's too, except for
+`src/batman/pc/unk_00531fd0.cpp`, which needs VC8 RTM's (14.00.50727.42).
 
 ### still unattributed
 
-With Steam's library 2,563 B are left, none near a library body.
+2,563 B are left, none near a library body.
 
 - Import thunks (`jmp` through `.idata`), which the linker takes from the import
-  libraries: `76a140` 84, `79392c` 24, `795440` 1,168. `[confirmed]`
+  libraries: `76a070` 84, `79385c` 24, `795370` 1,168. `[confirmed]`
 - 1,287 B unknown, most of it between `libcmt.lib` members `[likely]` CRT. Runs
-  of 16+ bytes, `address bytes`: `73c8fb` 142, `73d448` 69, `73e18f` 21,
-  `73eca0` 76, `740593` 25, `740d94` 28, `741fff` 25, `744cf6` 36, `74522b` 16,
-  `74c703` 36, `74c856` 23, `755adc` 21, `756ce3` 80, `756d45` 114,
-  `756f0f` 122, `757032` 17, `7570fd` 31, `75be92` 16, `75cd69` 39,
-  `768023` 60. None points at a string that names a vendor.
+  of 16+ bytes, `address bytes`, as far as GOG's exe has them at a known place:
+  `73c8cb` 142, `73e15f` 21, `73ec70` 76, `740563` 25, `740d64` 28, `741fcf` 25,
+  `744cc6` 36, `7451fb` 16, `74c6d3` 36, `74c826` 23, `755a2c` 21, `756c33` 80,
+  `756c95` 114. None points at a string that names a vendor.
 
-In `.text$x` (from `0x849ad0`) 6,297 B are in no library: unwind code the
+In `.text$x` (from `0x8499d0`) 6,297 B are in no library: unwind code the
 compiler emits for the game's own objects. `[likely]`
 
 ### NVIDIA and other vendors
 
 - `CONST` (331 B) holds `nvapi.dll`, `nvapi_QueryInterface`, `nvpmapi.dll` and
   `NVPMQueryInterface`. `[confirmed]`
-- Two nvapi functions (`0x53249a`, `0x532846`, 240 B, plus 972 B of `jmp` stubs
+- Two nvapi functions (`0x53247a`, `0x532826`, 240 B, plus 972 B of `jmp` stubs
   after them) are hand-written asm that
   fill a function table, in two copies. `[confirmed]` C cannot produce them.
 - The first copy is an old `nvapi.lib`. NVIDIA publishes a current one under MIT
   (https://github.com/NVIDIA/nvapi), and `make vendor` fetches it. It has all
   the documented functions the game calls, but not these bytes, and not three
-  undocumented ones (`0x53267c`, `0x532682`, `0x532688`, about SLI). `[confirmed]`
+  undocumented ones (`0x53265c`, `0x532662`, `0x532668`, about SLI). `[confirmed]`
 - The second copy is of PerfKit's nvpmapi, a profiler; the game calls one
-  function of it (`0x5328b6`). `[confirmed]` `make exe` has
+  function of it (`0x532896`). `[confirmed]` `make exe` has
   `tools/exe/nvidia.cpp` in place of these four.
 - The OpenAutomate client glue is already decompiled in
   `src/batman/pc/openautomate_unk.cpp`.
@@ -210,15 +180,15 @@ In order.
 2. **Reproducing the incremental layout.** The mechanism is confirmed, and so is
    what our objects lack: the original's `static`s and function order.
    - 1,309 `jmp` thunks at `0x401005..0x402996`, targets
-     `0x404420..0x51c580`. `[confirmed]`
-   - int3 is 20.3% of `.text` below `0x540000`, 3.9% from there to `0x73c8fb`;
+     `0x404420..0x51c540`. `[confirmed]`
+   - int3 is 20.3% of `.text` below `0x540000`, 3.9% from there to `0x73c8cb`;
      a 671,163 B int3 gap from `0x7a5d15`. `[confirmed]`
    - Reading: `batman/*.obj` were linked directly with `/INCREMENTAL`,
      `gameapi` and `nu2api` as static libs. `[likely]` A small link of that shape
      gives the same picture: thunks from `0x401005` to the direct objects only,
      extra int3 only between their functions, a long int3 gap at the end, a
      separate `.idata`. `[confirmed]`
-   - All 350 objects of `src/`, split at `0x51c580` that way and with 10,871
+   - All 350 objects of `src/`, split at `0x51c540` that way and with 10,871
      missing names stubbed, link without an error in seconds. Of neighbouring
      annotated functions of one file in the direct part, 1,556 of 2,094 pairs
      (74%) are exactly as far apart as in the exe; with `/INCREMENTAL:NO` 595 of
@@ -226,7 +196,7 @@ In order.
    - That link makes 2,571 thunks, not 1,309. `link.exe` gives one to every
      external function of a directly linked object and none to a `static` one, so
      the exe says which functions were `static`. 984 of our external functions
-     below `0x51c5a0` are `static` there, 2 the other way round (`0x415f80`,
+     below `0x51c560` are `static` there, 2 the other way round (`0x415f80`,
      `0x415fb0`), 1,830 agree. Another 231 thunks are inline copies and
      stand-ins with no address in `src/`. With the exe's linkage patched into
      copies of the objects: 1,263 thunks. `[confirmed]`
@@ -247,7 +217,7 @@ In order.
      the exe. With linkage and order both patched, 1,172 of 1,198 (98%) are;
      1,615 functions are then not in the map and cannot be compared. Nothing
      about the linker is left to find there; the rest is in `src/`. `[confirmed]`
-   - The last padded stretch ends at `0x51c580`. 69 files of `src/batman/` lie
+   - The last padded stretch ends at `0x51c540`. 69 files of `src/batman/` lie
      below it, 4 on both sides, 41 wholly above. Those 41 are either filed in
      the wrong tree or the reading is incomplete. `[open]`
 3. **One name and prototype per symbol** (#35, #55): 2,312 functions and 295
@@ -263,28 +233,5 @@ In order.
    above (18 files, each likely two originals).
 6. **Vendor code.** The old `nvapi.lib` and nvpmapi (1,212 B): the public
    `nvapi.lib` links in their place, but has other bytes. 1,287 B are unknown.
-   Steam's `libcmt.lib` comes from `make steam-crt`; no link uses it yet.
 7. **`.res` from the user's exe**: 34 resources, 1,517,492 B.
 8. **Post-link stamp**: TimeDateStamp, PDB path and GUID, checksum.
-
-## 6. GOG
-
-PE level, plus the CRT check of section 2; GOG's data coverage is in
-`tools/symbols/link-gog.tsv` (`tools/decomp.py linkstat`). Both exes: linker 8.0, no overlay,
-no certificate, no `.reloc`, valid checksum. GOG's (2008) is linked against the
-toolchain's CRT, Steam's (2025) against a later one; both libraries are
-available, so the CRT is no reason to prefer either as the target.
-
-| | Steam | GOG |
-|---|---:|---:|
-| file | 7,561,216 | 7,557,120 |
-| `.text` virtual / raw | 4,514,462 / 4,517,888 | 4,514,206 / 4,517,888 |
-| `.rdata` | 930,406 / 933,888 | 928,350 / 929,792 |
-| `.data` | 34,481,296 / 565,248 | 34,481,296 / 565,248 |
-| `.idata` | 8,318 / 12,288 | 8,318 / 12,288 |
-| `.shr` | 260 / 4,096 | 260 / 4,096 |
-| `CONST` | 331 / 4,096 | 331 / 4,096 |
-| `.rsrc` | 1,518,960 / 1,519,616 | 1,519,212 / 1,519,616 |
-
-`.rsrc` has 34 leaves in each; 27 are identical. The 7 that differ are the GDF
-XML, one per language, each 36 B longer in GOG's.

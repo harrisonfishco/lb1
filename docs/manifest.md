@@ -3,7 +3,6 @@
 CI has no copy of the game, so it can't compare our code with the original.
 `tools/symbols/manifest.tsv` lets it anyway: per function, a hash of the
 original's bytes. CI compiles `src/`, hashes our bytes the same way, compares.
-It does so twice: as Steam's build, and with `LB1_GOG` against GOG's.
 
 ```
 make check     # what CI runs (needs VC8, not the exe)
@@ -16,12 +15,12 @@ make refresh   # rebuild it and the other generated files (needs the exe; mainta
 |---|---|
 | changes | finds out whether only docs changed |
 | format | `make fmt-check` |
-| steam, gog | `make check VERSION=steam` and `VERSION=gog`; together they are `make check` |
+| match | `make check` |
 | completeness | `tools/progress.py --complete`, and builds the site |
 | check | the required status: passes only if every job above did |
 
 A PR that only touches root `*.md`, `docs/`, `site/` or `LICENSE` skips
-format, steam and gog; the rest still run and `check` reports. A push to main
+format and match; the rest still run and `check` reports. A push to main
 is always checked in full.
 
 Where it sits among the other generated files: `docs/pipeline.md`.
@@ -47,15 +46,10 @@ literal can be compared without the bytes being published.
 the initial value of each variable ours points at (hashed), vtable slots,
 import slots, CRT functions, class names, thunks and padding.
 
-`manifest-gog.tsv`, `consts-gog.tsv` and `recorded-gog.tsv` are the same for
-GOG's exe, at Steam's addresses (`tools/gog.py`); the first two hold only the
-rows that differ. `make refresh` without the GOG exe leaves all three as they
-are and warns.
-
 `manifest.tsv` and `consts.tsv` are built from the exe,
 `tools/symbols/functions.tsv` and `starts.txt`; the generator never reads
 `src/` for them, so a PR can't change what it's checked against. The
-`recorded*.tsv` files are what the comparison of `src/` asked the exe for, so
+rows of `recorded.tsv` are what the comparison of `src/` asked the exe for, so
 a variable or vtable that is new, or has changed size, fails until the
 maintainer refreshes.
 `src/` does reach `functions.tsv` between two refreshes: it is Ghidra's dump,
@@ -72,7 +66,7 @@ Code or data that nothing compares with the original could still be run by
 - files other than `.c`, `.cpp` and `.h`, dotfiles, symlinks (in `brain/`,
   anything but `.md`)
 - linker directives, `#pragma`s other than a short list, `#import`, `#using`,
-  `__if_exists`, `#define LB1_GOG`, `__DATE__`, `__TIME__`, `__TIMESTAMP__`
+  `__if_exists`, `__DATE__`, `__TIME__`, `__TIMESTAMP__`
 - `__FUNCDNAME__`, and a string that reads like a build date or time
 - `__FILE__` used so that the code depends on where the repo lies: every
   statement that has the path in it after the preprocessor is pinned (`path`
@@ -89,7 +83,7 @@ What exists today of the following is pinned by content in
 | `data` | a variable or string with a value, or part of one, that no matched function's operand led to |
 | `eh` | exception tables, unwind and catch funclets |
 | `sec` | a section the game's code has no need for (`.CRT$XCU`, TLS, ...) |
-| `pp` | a preprocessor branch neither the Steam nor the GOG build compiles, and a `##` |
+| `pp` | a preprocessor branch the build doesn't compile, and a `##` |
 | `path` | a statement with `__FILE__` in it, however it is spelled, and how the function it is passed to is declared |
 | `file` | an operand that is a `__FILE__` string |
 | `ref` | an operand or vtable slot whose name nothing settles: the pair of our symbol and the original's address |
@@ -102,7 +96,7 @@ for the first time without a row, isn't a PR that merges itself.
 
 ## what a pass proves
 
-What `make match` and `make match VERSION=gog` prove: identical bytes outside
+What `make match` proves: identical bytes outside
 relocations, plus relocations sit exactly where the original's operands are,
 plus initial values, vtable slots, imports and CRT functions, no game code left
 out of the matched functions, plus the length is one the
@@ -119,8 +113,8 @@ same file's own `file.cpp:symbol` wins), a label in the
 function's own section (jump tables), `__real@` float constants and string
 literals (our bytes hashed and compared with `consts.tsv`; `__FILE__` strings
 are skipped). A global without a row is taken to be at the address in its
-name (`g_unk029f18a0`, `DAT_00850fac`, `g_9ceff8`, `g_str0086fb14`), and so is
-a function without one (`FUN_006fda90`). Imports and CRT functions are
+name (`g_unk029f08a0`, `DAT_00850fac`, `g_9cdff8`, `g_str0086fa9c`), and so is
+a function without one (`FUN_006fda60`). Imports and CRT functions are
 resolved by the names `recorded.tsv` keeps. So loading the wrong global,
 calling the wrong function or a wrong struct offset in an addend fails with
 `DIFF ... relocation at +0x..`. A target nothing names (a global or a function

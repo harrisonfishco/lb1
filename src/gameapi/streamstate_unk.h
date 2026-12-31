@@ -11,4 +11,4 @@ struct StreamState00ab39d0 {
   volatile i32 current; // 0xc, waiting_for_level
 };
 
-extern StreamState00ab39d0 g_unk00ab39d0;
+extern StreamState00ab39d0 g_unk00ab29d0;

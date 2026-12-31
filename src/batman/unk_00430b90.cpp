@@ -26,10 +26,10 @@ void PlaySfxById(i32 sfx_id, nuvec_s *position);
 void AddMiscPickups(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e);
 void Hint_SetComplete(i32 id);
 
-extern CHEAT_s g_unk00936f10[71];
+extern CHEAT_s g_unk00935f10[71];
 extern nuvec_s v000;
 extern i32 VehicleArea;
-extern i32 g_unk00960ea0;
+extern i32 g_unk0095fea0;
 
 i32 FreezePlayer(GameObject_s *obj, f32 amount, GameObject_s *attacker) {
   i32 delay;
@@ -42,17 +42,17 @@ i32 FreezePlayer(GameObject_s *obj, f32 amount, GameObject_s *attacker) {
     return 0;
   }
   if (obj->p1144 != 0 && (((u8 *)obj->p1144)[0x14] & 1) != 0 &&
-      Cheat_IsOn(&g_unk00936f10[CHEAT_HEATAURA]) != 0) {
+      Cheat_IsOn(&g_unk00935f10[CHEAT_HEATAURA]) != 0) {
     return 0;
   }
   if ((obj->flags1fc & 0x80) != 0 &&
-      Cheat_IsOn(&g_unk00936f10[CHEAT_IMMUNETOFREEZE]) != 0) {
+      Cheat_IsOn(&g_unk00935f10[CHEAT_IMMUNETOFREEZE]) != 0) {
     return 0;
   }
   if ((obj->flags140c & 0x80000000) != 0) {
     return 0;
   }
-  if (g_unk00960578 == -1 || (obj->character_context != g_unk00960578 &&
+  if (g_unk0095f578 == -1 || (obj->character_context != g_unk0095f578 &&
                               (obj->flags1418 & 0x4000) == 0)) {
     ReleaseTakeOver(obj, 1);
     obj->flags1418 |= 0x4000;
@@ -75,7 +75,7 @@ i32 FreezePlayer(GameObject_s *obj, f32 amount, GameObject_s *attacker) {
     }
     AddMiscPickups(&obj->collision_position, -1, delay, 0, 1);
   }
-  Hint_SetComplete(g_unk00960ea0);
+  Hint_SetComplete(g_unk0095fea0);
   return 1;
 }
 
@@ -104,7 +104,7 @@ void List00430f30ClearFlag(List00430f30 *l) {
 #include "worldinfo_unk.h"
 #include <stddef.h>
 
-extern i32 g_unk00960578;
+extern i32 g_unk0095f578;
 extern GameObject_s *player;
 extern GameObject_s *player2;
 
@@ -297,7 +297,7 @@ Sys004316f0 *Unk004316f0(WORLDINFO_s *o, variptr_u *buf, variptr_u *buf_end,
 
 i32 Unk_PlayerHasPickupType(void) {
   WorldInfo_CurrentlyActive();
-  i32 type = g_unk00960578;
+  i32 type = g_unk0095f578;
   if (type != -1) {
     if ((player != NULL &&
          (player->character_context == type || (player->flags1418 & 0x4000))) ||
@@ -317,9 +317,9 @@ void FUN_004317e0(GameObject_s *obj_, f32 dt) {
   GameObject_s *obj = obj_;
   if (obj == 0)
     return;
-  if (g_unk00960578 == -1)
+  if (g_unk0095f578 == -1)
     return;
-  if (obj->character_context != g_unk00960578 && (obj->flags1418 & 0x4000) == 0)
+  if (obj->character_context != g_unk0095f578 && (obj->flags1418 & 0x4000) == 0)
     return;
   char *pad = (char *)obj->p112c;
   if (pad[0x5a] & 8) {

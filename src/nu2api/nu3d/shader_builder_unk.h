@@ -35,9 +35,9 @@ public:
   const char *getDefineMarker(const Variable &v);
   void addSymbol(const char *name, const char *value, bool constant);
   void SetTypeArgs(i32 new_profile, i32 major, i32 minor);
-  void FUN_00697f00(const char *name, i32 value);
-  i32 FUN_00697f40(const char *name);
-  void FUN_00697fb0(ShaderCompilerBufferAllocator *out);
+  void FUN_00697ed0(const char *name, i32 value);
+  i32 FUN_00697f10(const char *name);
+  void FUN_00697f80(ShaderCompilerBufferAllocator *out);
   void Emit(ShaderCompilerBufferAllocator *out);
   void EmitDefines(ShaderCompilerBufferAllocator *out);
   void printUniforms(ShaderCompilerBufferAllocator *out);
@@ -72,7 +72,7 @@ public:
   i32 unk_a90;
 };
 
-// RTTI vtable 0x86f83c.
+// RTTI vtable 0x86f7c4.
 class ShaderBuilderGen { // size 0xcc0
 public:
   ShaderBuilderGen(VirtualStackAllocator &alloc, i32 lang);
@@ -100,7 +100,7 @@ public:
                               ShaderCompilerBufferAllocator *input, i32 offset,
                               VirtualStackAllocator *memory);
   bool LoadFile(const char *name);
-  void FUN_006949c0(const char *name, i32 value);
+  void FUN_00694990(const char *name, i32 value);
 
   char save_dir[0x100];                        // 0x4
   char include_directories[0x100];             // 0x104

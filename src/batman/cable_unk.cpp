@@ -17,58 +17,58 @@
 #include <math.h>
 #include <string.h>
 
-i32 g_unk00936004[4] = {0, 1, 2, 3};
-f32 g_unk00936014 = 20.0f;
-f32 g_unk00936018 = 1.75f;
-f32 g_unk0093601c = 0.25f;
-f32 g_unk00936020 = 2.5f;
-f32 g_unk00936024 = 5.0f;
-f32 g_unk00936028 = 4.0f;
-f32 g_unk0093602c = 5.0f;
-f32 g_unk00936030 = 10.0f;
-f32 g_unk00936034 = 6.0f;
-f32 g_unk00936038 = 4.0f;
-f32 g_unk0093603c = 5.0f;
-f32 g_unk00936040 = 10.0f;
-f32 g_unk00936044 = 6.0f;
-f32 g_unk00936048 = 3.0f;
-f32 g_unk0093604c = 2.0f;
-f32 g_unk00936050 = 20.0f;
-f32 g_unk00936054 = 6.0f;
-f32 g_unk00936058 = 1.0f;
-f32 g_unk0093605c = 1.0f;
-f32 g_unk00936134 = 0.1f;
-f32 g_unk00936138 = 0.01f;
-f32 g_unk0093613c = 0.1f;
-CABLE_s g_unk009c44c0[8] = {0};
-f32 g_cableUnk009c54a0 = 0.0f;
-f32 g_cableUnk009c54a4 = 0.0f;
-i32 g_unk009c54a8 = 0;
-f32 g_unk009c54ac = 0.0f;
-i32 g_unk009c54b0 = 0;
-i32 g_unk009c57e4 = 0;
+i32 g_unk00935004[4] = {0, 1, 2, 3};
+f32 g_unk00935014 = 20.0f;
+f32 g_unk00935018 = 1.75f;
+f32 g_unk0093501c = 0.25f;
+f32 g_unk00935020 = 2.5f;
+f32 g_unk00935024 = 5.0f;
+f32 g_unk00935028 = 4.0f;
+f32 g_unk0093502c = 5.0f;
+f32 g_unk00935030 = 10.0f;
+f32 g_unk00935034 = 6.0f;
+f32 g_unk00935038 = 4.0f;
+f32 g_unk0093503c = 5.0f;
+f32 g_unk00935040 = 10.0f;
+f32 g_unk00935044 = 6.0f;
+f32 g_unk00935048 = 3.0f;
+f32 g_unk0093504c = 2.0f;
+f32 g_unk00935050 = 20.0f;
+f32 g_unk00935054 = 6.0f;
+f32 g_unk00935058 = 1.0f;
+f32 g_unk0093505c = 1.0f;
+f32 g_unk00935134 = 0.1f;
+f32 g_unk00935138 = 0.01f;
+f32 g_unk0093513c = 0.1f;
+CABLE_s g_unk009c34c0[8] = {0};
+f32 g_cableUnk009c44a0 = 0.0f;
+f32 g_cableUnk009c44a4 = 0.0f;
+i32 g_unk009c44a8 = 0;
+f32 g_unk009c44ac = 0.0f;
+i32 g_unk009c44b0 = 0;
+i32 g_unk009c47e4 = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 static f32 NuFdiv(f32 a, f32 b);
 static f32 NuSinApprox(i32 angle);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-extern AREADATA_s *AREA_9ca900;
+extern AREADATA_s *AREA_9c9900;
 extern WORLDINFO_s *WORLD;
 void CableInitScale(void) {
-  memset(g_unk009c44c0, 0, 0xfe0);
+  memset(g_unk009c34c0, 0, 0xfe0);
   WORLDINFO_s *w = WORLD;
   if (w && w->area != 0 && (WORLD->area->flags & 4)) {
-    g_unk009c54ac = 0.15f;
-  } else if (w->area == AREA_9ca900) {
-    g_unk009c54ac = 0.7f;
+    g_unk009c44ac = 0.15f;
+  } else if (w->area == AREA_9c9900) {
+    g_unk009c44ac = 0.7f;
   } else {
-    g_unk009c54ac = 1.0f;
+    g_unk009c44ac = 1.0f;
   }
-  g_unk00936038 = g_unk00936028 * g_unk009c54ac;
-  g_unk0093603c = g_unk0093602c * g_unk009c54ac;
-  g_unk00936040 = g_unk00936030 * g_unk009c54ac;
-  g_unk00936044 = g_unk00936034 * g_unk009c54ac;
+  g_unk00935038 = g_unk00935028 * g_unk009c44ac;
+  g_unk0093503c = g_unk0093502c * g_unk009c44ac;
+  g_unk00935040 = g_unk00935030 * g_unk009c44ac;
+  g_unk00935044 = g_unk00935034 * g_unk009c44ac;
 }
 
 extern GameObject_s *player;
@@ -80,7 +80,7 @@ void GameCam_Blend(GAMECAMERA_s *cam, f32 time, f32 delay, i32 flags);
 CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx,
                      u8 flags) {
   if (source && target) {
-    CABLE_s *cable = g_unk009c44c0;
+    CABLE_s *cable = g_unk009c34c0;
     i32 i = 0;
     do {
       if (!(cable->flags1fa & 1)) {
@@ -104,7 +104,7 @@ CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx,
 CABLE_s *CreateCable2(GameObject_s *source, GameObject_s *target, i32 sfx,
                       u8 flags) {
   if (source && target) {
-    CABLE_s *cable = g_unk009c44c0;
+    CABLE_s *cable = g_unk009c34c0;
     i32 i = 0;
     do {
       if (!(cable->flags1fa & 1)) {
@@ -208,15 +208,15 @@ struct CableLink {
 extern u16 id_BATBIKE;
 extern u16 id_BATBOAT;
 extern u16 id_POLICECHOPPERBOSS;
-extern CHEAT_s g_unk00936f10[71];
-extern u32 g_unk0095f730;
+extern CHEAT_s g_unk00935f10[71];
+extern u32 g_unk0095e730;
 extern struct TERRSURFACE_s SurfaceTypes[32];
-extern u32 g_unk009ca8c0;
+extern u32 g_unk009c98c0;
 extern f32 FRAMETIME;
 extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *Obj;
-extern u32 g_unk00aca1f0;
-extern i32 g_unk00aca580;
+extern u32 g_unk00ac91f0;
+extern i32 g_unk00ac9580;
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 flags);
 i32 qrand(void);
@@ -232,7 +232,7 @@ extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement,
                                     u32 terrain_mask);
 
 void UpdateCables(void) {
-  CableLink *cable = (CableLink *)g_unk009c44c0;
+  CableLink *cable = (CableLink *)g_unk009c34c0;
   nuvec_s closest;
   nuvec_s delta;
   nuvec_s path[16];
@@ -257,24 +257,24 @@ void UpdateCables(void) {
       i32 grounded = 1;
       cable->total_length = 0.0f;
       for (i = 0; i < cable->point_count; i++) {
-        f32 height = GameShadow(0, &cable->points[i], g_unk00936024, -1);
+        f32 height = GameShadow(0, &cable->points[i], g_unk00935024, -1);
         if (height == 2000000.0) {
           height = cable->points[i].y;
         }
         cable->velocities[i].x -=
-            (cable->velocities[i].x * g_unk0093604c) * FRAMETIME;
-        cable->velocities[i].y -= FRAMETIME * g_unk00936048;
+            (cable->velocities[i].x * g_unk0093504c) * FRAMETIME;
+        cable->velocities[i].y -= FRAMETIME * g_unk00935048;
         cable->velocities[i].z -=
-            (g_unk0093604c * cable->velocities[i].z) * FRAMETIME;
+            (g_unk0093504c * cable->velocities[i].z) * FRAMETIME;
         cable->points[i].x += FRAMETIME * cable->velocities[i].x;
         cable->points[i].y += cable->velocities[i].y * FRAMETIME;
         cable->points[i].z += FRAMETIME * cable->velocities[i].z;
         if (height > cable->points[i].y) {
           cable->points[i].y = height;
           cable->velocities[i].x -=
-              (cable->velocities[i].x * g_unk00936050) * FRAMETIME;
+              (cable->velocities[i].x * g_unk00935050) * FRAMETIME;
           cable->velocities[i].z -=
-              (g_unk00936050 * cable->velocities[i].z) * FRAMETIME;
+              (g_unk00935050 * cable->velocities[i].z) * FRAMETIME;
         } else {
           grounded = 0;
         }
@@ -290,7 +290,7 @@ void UpdateCables(void) {
       }
     } else if (cable->reeling_in) {
       f32 along = 0.0f;
-      cable->total_length -= g_unk00936014 * FRAMETIME;
+      cable->total_length -= g_unk00935014 * FRAMETIME;
       for (i = 0; i < cable->point_count - 1; i++) {
         if (i == 0 && cable->source) {
           GetCableObjPos(cable->source, &cable->points[0]);
@@ -324,8 +324,8 @@ void UpdateCables(void) {
             (target->character_context == 0x17 && (cable->flags1f9 & 1))) &&
            !cable->target2) ||
           (cable->can_detach && cable->source->p112c &&
-           (cable->source->p112c->buttons_pressed & g_unk0095f730)) ||
-          (WORLD->current_level == (void *)g_unk009ca8c0 &&
+           (cable->source->p112c->buttons_pressed & g_unk0095e730)) ||
+          (WORLD->current_level == (void *)g_unk009c98c0 &&
            (u16)cable->source->character_id == id_POLICECHOPPERBOSS)) {
         release = 1;
       } else {
@@ -347,7 +347,7 @@ void UpdateCables(void) {
                       ->points_of_interest[cable->wrap_indices[i]]) {
                 path[count++] = *(nuvec_s *)&cable->target
                                      ->locator_matrices
-                                         [g_unk00936004[cable->wrap_indices[i]]]
+                                         [g_unk00935004[cable->wrap_indices[i]]]
                                      .m30;
               }
             }
@@ -365,11 +365,11 @@ void UpdateCables(void) {
           } else {
             distance = NuVecDistSqr(&path[0], &path[1], &delta);
             if (NewRayCastScaleYMask(&path[1], &delta, 0.0f, 1.0f, 0,
-                                     g_unk00aca1f0 | 0x1f)) {
+                                     g_unk00ac91f0 | 0x1f)) {
               if ((u16)cable->source->character_id == id_POLICECHOPPERBOSS) {
                 return;
               }
-              if (g_unk00aca580 != 0 &&
+              if (g_unk00ac9580 != 0 &&
                   (cable->source->character_context == 0x70 ||
                    (cable->target->surface >= 0 &&
                     cable->target->surface < 32 &&
@@ -425,22 +425,22 @@ void UpdateCables(void) {
                 AIScriptSetBaseScriptStateByName(
                     (AISCRIPTPROCESS_s *)&cable->target->u290, "BeingTowed");
               }
-              if (distance > g_unk00936044 * g_unk00936044) {
+              if (distance > g_unk00935044 * g_unk00935044) {
                 if (cable->target) {
                   strength = 1.0f;
                 } else if (cable->target2) {
                   strength = 0.2f;
                 }
-                if (distance > g_unk00936040 * g_unk00936040) {
-                  strength = distance / (g_unk00936040 * g_unk00936040);
+                if (distance > g_unk00935040 * g_unk00935040) {
+                  strength = distance / (g_unk00935040 * g_unk00935040);
                 }
                 NuVecScale(&delta, &delta, FRAMETIME);
-                NuVecScale(&offset, &delta, g_unk00936038 * strength);
+                NuVecScale(&offset, &delta, g_unk00935038 * strength);
                 if ((u16)cable->source->character_id == id_BATBOAT &&
                     cable->target) {
                   strength = 0.3f;
                 }
-                NuVecScale(&source_impulse, &delta, g_unk0093603c * strength);
+                NuVecScale(&source_impulse, &delta, g_unk0093503c * strength);
                 strength = 1.0f;
                 if (cable->max_length == 1000000000.0 &&
                     (cable->target || cable->target2)) {
@@ -452,17 +452,17 @@ void UpdateCables(void) {
                     NuVecAdd(&cable->target->velocity, &cable->target->velocity,
                              &offset);
                   }
-                  if (cable->total_length > g_unk00936044) {
+                  if (cable->total_length > g_unk00935044) {
                     cable->pull_time += FRAMETIME;
                     if (cable->target) {
                       cable->target->flags1414 |= 0x100;
                     }
                     if ((cable->flags1f9 & 2) &&
-                        cable->pull_time > g_unk0093601c) {
+                        cable->pull_time > g_unk0093501c) {
                       release = 1;
                       snapped = 1;
                     }
-                    if (cable->target2 && cable->pull_time > g_unk00936020) {
+                    if (cable->target2 && cable->pull_time > g_unk00935020) {
                       topple = 1;
                     }
                   } else {
@@ -482,11 +482,11 @@ void UpdateCables(void) {
               }
               if (cable->max_length == 1000000000.0) {
                 cable->latched_time = FRAMETIME + cable->latched_time;
-                if (Cheat_IsOn(&g_unk00936f10[CHEAT_INSTANTCABLEZAP])) {
-                  cable->latched_time = g_unk00936018 + cable->latched_time;
+                if (Cheat_IsOn(&g_unk00935f10[CHEAT_INSTANTCABLEZAP])) {
+                  cable->latched_time = g_unk00935018 + cable->latched_time;
                 }
               }
-              if (cable->latched_time > g_unk00936018) {
+              if (cable->latched_time > g_unk00935018) {
                 if (cable->target) {
                   if (cable->target->p54->game_character->flags144 & 0x40) {
                     if (cable->source->p112c->bound_pad) {
@@ -516,7 +516,7 @@ void UpdateCables(void) {
                 f32 remaining;
                 cable->points[0] = path[0];
                 cable->max_length =
-                    g_unk00936014 * FRAMETIME + cable->max_length;
+                    g_unk00935014 * FRAMETIME + cable->max_length;
                 remaining = cable->max_length;
                 cable->point_count = 1;
                 i32 segment_count = count - 1;
@@ -591,15 +591,15 @@ struct CableDrawView {
   u8 flags1fa; // 0x1fa
   u8 pad1fb;
 };
-struct Unk5ff920Mtl;
-extern Unk5ff920Mtl *g_unk00aca5b0;
+struct Unk5ff8f0Mtl;
+extern Unk5ff8f0Mtl *g_unk00ac95b0;
 struct SHADOWMTL_s;
 extern SHADOWMTL_s *SolidMtl3D;
 f32 NuFmin(f32 a, f32 b);
 i32 NuRndrLine3d(struct RndrVtx3d_s *vertices, void *material, void *matrix);
 void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
                 nuvec_s *dir, i32 col, f32 endw, f32 len);
-void FUN_005ffa50(nuvec_s *a, nuvec_s *b, f32 amount, void *material, f32 t,
+void FUN_005ffa20(nuvec_s *a, nuvec_s *b, f32 amount, void *material, f32 t,
                   f32 g, f32 spacing, f32 scale);
 void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *pos, i32 count,
                                        f32 time, i16 a, i16 b, numtx_s *c);
@@ -607,23 +607,23 @@ void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *pos, i32 count,
 void FUN_00417720(void) {
   f32 fraction;
   f32 length;
-  CableDrawView *cable = (CableDrawView *)g_unk009c44c0;
+  CableDrawView *cable = (CableDrawView *)g_unk009c34c0;
   nuvtx_tc1_s vertices[2];
   nuvec_s step;
   nuvec_s laser_end;
   nuvec_s delta;
   i32 index;
 
-  g_unk0093605c = g_unk009c54ac;
-  g_unk00936058 = g_unk009c54ac;
-  g_unk009c54a8 = 0;
+  g_unk0093505c = g_unk009c44ac;
+  g_unk00935058 = g_unk009c44ac;
+  g_unk009c44a8 = 0;
   vertices->diffuse = 0xffc8c8c8;
   vertices[1].diffuse = 0xffc8c8c8;
   for (index = 0; index < 8; index++, cable++) {
     if (!(cable->flags1fa & 1)) {
       continue;
     }
-    f32 laser_length = cable->reach / g_unk00936018;
+    f32 laser_length = cable->reach / g_unk00935018;
     laser_length = NuFmin(1.0f, laser_length);
     laser_length = cable->total_length * laser_length;
     f32 laser_along = 0.0f;
@@ -631,18 +631,18 @@ void FUN_00417720(void) {
     f32 distance_along = 0.0f;
     i32 segment;
     if (cable->flags1fa & 4) {
-      cable->slack += FRAMETIME * g_unk00936058 * g_unk0093605c;
-      if (cable->slack > g_unk00936058) {
-        cable->slack = g_unk00936058;
+      cable->slack += FRAMETIME * g_unk00935058 * g_unk0093505c;
+      if (cable->slack > g_unk00935058) {
+        cable->slack = g_unk00935058;
       }
-    } else if (cable->total_length >= g_unk00936044) {
+    } else if (cable->total_length >= g_unk00935044) {
       cable->slack = 0.0f;
     } else {
-      fraction = cable->total_length / g_unk00936044;
+      fraction = cable->total_length / g_unk00935044;
       if (fraction > 1.0f) {
         fraction = 1.0f;
       }
-      cable->slack = (1.0f - fraction) * g_unk00936058;
+      cable->slack = (1.0f - fraction) * g_unk00935058;
     }
     if (cable->slack == 0.0f ||
         (cable->source && cable->source->w15b0 == id_POLICECHOPPERBOSS)) {
@@ -654,8 +654,8 @@ void FUN_00417720(void) {
         fraction = NuFdiv(distance_along, cable->total_length);
         vertices[1].pnt = cable->points[segment + 1];
         vertices[1].pnt.y = y_span * fraction + cable->points[0].y;
-        if (g_unk009c54b0) {
-          FUN_005ffa50(&vertices->pnt, &vertices[1].pnt, 1.0f, g_unk00aca5b0,
+        if (g_unk009c44b0) {
+          FUN_005ffa20(&vertices->pnt, &vertices[1].pnt, 1.0f, g_unk00ac95b0,
                        fraction, fraction, 10.0f, 5.0f);
         } else {
           NuRndrLine3d((struct RndrVtx3d_s *)vertices, SolidMtl3D, 0);
@@ -668,19 +668,19 @@ void FUN_00417720(void) {
             NuVecScale(&delta, &delta, scale);
             NuVecAdd(&vertices[1].pnt, &vertices->pnt, &delta);
           }
-          NuLgtLaser(g_unk009c57e4, 0.02f, g_unk00936134, g_unk00936138,
-                     &vertices->pnt, &delta, 0xff808040, g_unk0093613c, length);
+          NuLgtLaser(g_unk009c47e4, 0.02f, g_unk00935134, g_unk00935138,
+                     &vertices->pnt, &delta, 0xff808040, g_unk0093513c, length);
           laser_along += length;
         }
       }
     } else {
-      f32 subdivision_scale = cable->total_length * g_unk00936054;
+      f32 subdivision_scale = cable->total_length * g_unk00935054;
       nuvec_s endpoint = cable->points[0];
       f32 ground_start;
       f32 ground_end;
       endpoint.y = NuFdiv(distance_along, cable->total_length) * y_span +
                    cable->points[0].y;
-      ground_end = GameShadow(0, &endpoint, g_unk00936024, -1);
+      ground_end = GameShadow(0, &endpoint, g_unk00935024, -1);
       if (ground_end == 2000000.0) {
         ground_end = endpoint.y;
       }
@@ -696,7 +696,7 @@ void FUN_00417720(void) {
                           cable->total_length);
         endpoint = cable->points[segment + 1];
         endpoint.y = fraction * y_span + cable->points[0].y;
-        ground_end = GameShadow(0, &endpoint, g_unk00936024, -1);
+        ground_end = GameShadow(0, &endpoint, g_unk00935024, -1);
         if (ground_end == 2000000.0) {
           ground_end = endpoint.y;
         }
@@ -739,8 +739,8 @@ void FUN_00417720(void) {
           if (vertices[1].pnt.y < fraction) {
             vertices[1].pnt.y = fraction;
           }
-          if (g_unk009c54b0) {
-            FUN_005ffa50(&vertices->pnt, &vertices[1].pnt, 1.0f, g_unk00aca5b0,
+          if (g_unk009c44b0) {
+            FUN_005ffa20(&vertices->pnt, &vertices[1].pnt, 1.0f, g_unk00ac95b0,
                          sag, sag, 10.0f, 5.0f);
           } else {
             NuRndrLine3d((struct RndrVtx3d_s *)vertices, SolidMtl3D, 0);
@@ -756,12 +756,12 @@ void FUN_00417720(void) {
             laser_end.x = delta.x + vertices->pnt.x;
             laser_end.y = delta.y + vertices->pnt.y;
             laser_end.z = delta.z + vertices->pnt.z;
-            NuLgtLaser(g_unk009c57e4, 0.02f, g_unk00936134, g_unk00936138,
-                       &vertices->pnt, &delta, 0xff808040, g_unk0093613c,
+            NuLgtLaser(g_unk009c47e4, 0.02f, g_unk00935134, g_unk00935138,
+                       &vertices->pnt, &delta, 0xff808040, g_unk0093513c,
                        length);
             laser_along += length;
           }
-          g_unk009c54a8++;
+          g_unk009c44a8++;
         }
         distance_along += cable->seglen[segment];
       }
@@ -773,13 +773,13 @@ void FUN_00417720(void) {
 
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
-extern i32 g_unk00936e34;
-extern i32 g_unk009c5a04;
+extern i32 g_unk00935e34;
+extern i32 g_unk009c4a04;
 struct AREADATA_s;
-extern AREADATA_s *g_unk009ca8d8;
+extern AREADATA_s *g_unk009c98d8;
 extern u16 id_SCARECROWPLANE;
 struct LEVELDATA_s;
-extern LEVELDATA_s *g_unk009ca864;
+extern LEVELDATA_s *g_unk009c9864;
 
 GameObject_s *FUN_00418550(GameObject_s *source, nuvec_s *position,
                            f32 radius) {
@@ -804,14 +804,14 @@ GameObject_s *FUN_00418550(GameObject_s *source, nuvec_s *position,
     if (CInfo[context].flags & 0x8000) {
       continue;
     }
-    if (g_unk009c5a04 != 0) {
+    if (g_unk009c4a04 != 0) {
       if (context == 0x3b || context == 0x17 || context == 0x41 ||
           context == 0x3d) {
         continue;
       }
-    } else if (g_unk00936e34 != 0) {
+    } else if (g_unk00935e34 != 0) {
       i32 special = 0;
-      if (*(i32 *)&WORLD->area == (i32)g_unk009ca8d8) {
+      if (*(i32 *)&WORLD->area == (i32)g_unk009c98d8) {
         special = 1;
       }
       if (context == 0x41 || context == 0x3d ||
@@ -829,7 +829,7 @@ GameObject_s *FUN_00418550(GameObject_s *source, nuvec_s *position,
       continue;
     }
     if ((u16)candidate->character_id == id_SCARECROWPLANE &&
-        *(i32 *)&WORLD->current_level != (i32)g_unk009ca864) {
+        *(i32 *)&WORLD->current_level != (i32)g_unk009c9864) {
       continue;
     }
     if (candidate->collision_position.x < minimum.x ||
@@ -847,13 +847,13 @@ GameObject_s *FUN_00418550(GameObject_s *source, nuvec_s *position,
     if (distance < radius_squared && distance < nearest_distance) {
       nearest_distance = distance;
       nearest = candidate;
-      g_cableUnk009c54a4 = distance;
+      g_cableUnk009c44a4 = distance;
     }
   }
   return nearest;
 }
 
-f32 CableUnkGet009c54a4(void) { return g_cableUnk009c54a4; }
+f32 CableUnkGet009c44a4(void) { return g_cableUnk009c44a4; }
 
 struct Unk418870Slot {
   char pad0[0x10];
@@ -884,19 +884,19 @@ Unk418870Slot *Unk_00418870(GameObject_s *obj, i32 unused, f32 radius) {
       if (d < r2 && d < best) {
         best = d;
         result = s;
-        g_cableUnk009c54a0 = d;
+        g_cableUnk009c44a0 = d;
       }
     }
   }
   return result;
 }
 
-f32 Unk_00418970(void) { return g_cableUnk009c54a0; }
+f32 Unk_00418970(void) { return g_cableUnk009c44a0; }
 
 extern u16 id_BATMOBILE;
 extern u16 id_JOKERCOPTER;
 extern u16 id_BATCOPTER;
-extern u32 g_unk009c61d4;
+extern u32 g_unk009c51d4;
 extern i32 VehicleArea;
 
 i32 FUN_00418980(i16 *ability) {
@@ -904,15 +904,15 @@ i32 FUN_00418980(i16 *ability) {
   case 0x1e9:
     if (VehicleArea != 0) {
       u16 type = id_BATMOBILE;
-      if ((((g_unk009c61d4 >> (3)) & 1) &&
+      if ((((g_unk009c51d4 >> (3)) & 1) &&
            ((Player[0] != 0 && (Player[0]->b1fc & 0x80) != 0 &&
              Player[0]->b257 == 0 && (Player[0]->b1310 & 0x40) != 0) &&
             (u16)Player[0]->character_id == (type))) ||
-          (((g_unk009c61d4 >> (3)) & 1) &&
+          (((g_unk009c51d4 >> (3)) & 1) &&
            ((Player[1] != 0 && (Player[1]->b1fc & 0x80) != 0 &&
              Player[1]->b257 == 0 && (Player[1]->b1310 & 0x40) != 0) &&
             (u16)Player[1]->character_id == (type)))) {
-        g_unk009c61d4 &= ~8;
+        g_unk009c51d4 &= ~8;
         return 1;
       }
     }
@@ -920,15 +920,15 @@ i32 FUN_00418980(i16 *ability) {
   case 0x1ea:
     if (VehicleArea != 0) {
       u16 type = id_BATMOBILE;
-      if ((((g_unk009c61d4 >> (2)) & 1) &&
+      if ((((g_unk009c51d4 >> (2)) & 1) &&
            ((Player[0] != 0 && (Player[0]->b1fc & 0x80) != 0 &&
              Player[0]->b257 == 0 && (Player[0]->b1310 & 0x40) != 0) &&
             (u16)Player[0]->character_id == (type))) ||
-          (((g_unk009c61d4 >> (2)) & 1) &&
+          (((g_unk009c51d4 >> (2)) & 1) &&
            ((Player[1] != 0 && (Player[1]->b1fc & 0x80) != 0 &&
              Player[1]->b257 == 0 && (Player[1]->b1310 & 0x40) != 0) &&
             (u16)Player[1]->character_id == (type)))) {
-        g_unk009c61d4 &= ~4;
+        g_unk009c51d4 &= ~4;
         return 1;
       }
     }

@@ -14,7 +14,7 @@ struct MovieOut {
   float4 color : COLOR0;
 };
 
-// GLOBAL: LEGOBATMAN 0x00896b98 g_unk00896b98 vs_1_1 movieScreen_vx /Gpp
+// GLOBAL: LEGOBATMAN 0x008966c8 g_unk008966c8 vs_1_1 movieScreen_vx /Gpp
 MovieOut movieScreen_vx(float4 position : POSITION, float2 uv : TEXCOORD0, float4 color : COLOR0) {
   MovieOut OUT;
   OUT.position = position;
@@ -23,7 +23,7 @@ MovieOut movieScreen_vx(float4 position : POSITION, float2 uv : TEXCOORD0, float
   return OUT;
 }
 
-// GLOBAL: LEGOBATMAN 0x00896c48 g_unk00896c48 vs_1_1 movieWorld_vx /Gpp
+// GLOBAL: LEGOBATMAN 0x00896778 g_unk00896778 vs_1_1 movieWorld_vx /Gpp
 MovieOut movieWorld_vx(float4 position : POSITION, float2 uv : TEXCOORD0, float4 color : COLOR0) {
   MovieOut OUT;
   OUT.position = mul(mul(position, g_World), g_ViewProj);
@@ -32,7 +32,7 @@ MovieOut movieWorld_vx(float4 position : POSITION, float2 uv : TEXCOORD0, float4
   return OUT;
 }
 
-// GLOBAL: LEGOBATMAN 0x00896db8 g_unk00896db8 ps_2_0 movie_px /Gpp
+// GLOBAL: LEGOBATMAN 0x008968e8 g_unk008968e8 ps_2_0 movie_px /Gpp
 float4 movie_px(float2 uv : TEXCOORD0, float4 color : COLOR0) : COLOR {
   float4 yuv = float4(tex2D(tex0, uv).x, tex2D(tex1, uv).x, tex2D(tex2, uv).x, 1);
   float4 rgb;
@@ -43,7 +43,7 @@ float4 movie_px(float2 uv : TEXCOORD0, float4 color : COLOR0) : COLOR {
   return rgb * color * 2;
 }
 
-// GLOBAL: LEGOBATMAN 0x00896fd8 g_unk00896fd8 ps_1_1 movieSM1_px /Gpp /LD
+// GLOBAL: LEGOBATMAN 0x00896b08 g_unk00896b08 ps_1_1 movieSM1_px /Gpp /LD
 float4 movieSM1_px(float2 uv : TEXCOORD0, float4 color : COLOR0) : COLOR {
   return float4(tex2D(tex0, uv).xyz, 1) * color * 2;
 }
@@ -54,7 +54,7 @@ struct ModulateOut {
   float2 uv1 : TEXCOORD1;
 };
 
-// GLOBAL: LEGOBATMAN 0x008974f0 g_unk008974f0 vs_1_1 modulate_vx /Gpp
+// GLOBAL: LEGOBATMAN 0x00897020 g_unk00897020 vs_1_1 modulate_vx /Gpp
 ModulateOut modulate_vx(float4 position : POSITION, float2 uv : TEXCOORD0) {
   ModulateOut OUT;
   OUT.position = position;
@@ -63,7 +63,7 @@ ModulateOut modulate_vx(float4 position : POSITION, float2 uv : TEXCOORD0) {
   return OUT;
 }
 
-// GLOBAL: LEGOBATMAN 0x00897590 g_unk00897590 ps_1_1 modulate_px /Gpp /LD
+// GLOBAL: LEGOBATMAN 0x008970c0 g_unk008970c0 ps_1_1 modulate_px /Gpp /LD
 float4 modulate_px(float2 uv0 : TEXCOORD0, float2 uv1 : TEXCOORD1) : COLOR {
   float4 color = tex2D(tex0, uv0);
   return float4(tex2D(tex1, uv1).xyz * color.xyz * 2, color.w);

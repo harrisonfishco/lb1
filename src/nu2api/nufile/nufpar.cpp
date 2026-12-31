@@ -28,10 +28,10 @@ NUFPAR *fpars = 0;
 
 char *fparbuffers = 0;
 
-// annotated in nufpar_unk.cpp (0x00b038c0)
+// annotated in nufpar_unk.cpp (0x00b028c0)
 nufpcomfn *fnInterpreterError;
 
-struct NuPadUnk006dd5b0 {
+struct NuPadUnk006dd580 {
   int a;
   int b;
 };
@@ -511,13 +511,13 @@ void NuFParSuspend(NUFPAR *parser) {
   if (parser->file_handle >= 0x400 && parser->file_handle < 0x800)
     return;
   if (parser->file_name[0] == '\0' || parser->file_handle == 0)
-    Unk006d24b0();
+    Unk006d2480();
   NuFileClose(parser->file_handle);
   parser->file_handle = 0;
 }
 
 void NuFParDestroy(nufpar_s *p_) {
-  NuPadUnk006dd5b0 *p = (NuPadUnk006dd5b0 *)p_;
+  NuPadUnk006dd580 *p = (NuPadUnk006dd580 *)p_;
   p->a = 0;
   NuFileClose(p->b);
 }
@@ -526,10 +526,10 @@ void NuFParResume(NUFPAR *parser) {
   if (parser->file_handle >= 0x400 && parser->file_handle < 0x800)
     return;
   if (parser->file_name[0] == '\0')
-    Unk006d24b0();
+    Unk006d2480();
   parser->file_handle = NuFileOpen(parser->file_name, 0);
   if (parser->file_handle == 0)
-    Unk006d24b0();
+    Unk006d2480();
   NuFileSeek(parser->file_handle, parser->char_pos, 0);
   parser->buf_end = parser->char_pos - 1;
 }

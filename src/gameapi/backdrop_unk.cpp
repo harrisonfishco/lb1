@@ -1,4 +1,4 @@
-// gameapi/, file unknown: backdrop keyword parsers (0x00657f60..0x006581e0),
+// gameapi/, file unknown: backdrop keyword parsers (0x00657f30..0x006581b0),
 // reached through the Backdrop_ keyword table.
 
 #include "../batman/nufpjmp_unk.h"
@@ -79,7 +79,7 @@ void Backdrop_piece2(NUFPAR *parser);
 void Backdrop_followed_by(NUFPAR *parser);
 void Backdrop_preceeded_by(NUFPAR *parser);
 
-nufpcomjmp_s g_unk009673a8[13] = {
+nufpcomjmp_s g_unk009663a8[13] = {
     {"obj", (void (*)(NUFPAR *))Backdrop_piece},
     {"velx", (void (*)(NUFPAR *))Backdrop_velx},
     {"vely", (void (*)(NUFPAR *))Backdrop_vely},
@@ -94,17 +94,17 @@ nufpcomjmp_s g_unk009673a8[13] = {
     {"deletedist", (void (*)(NUFPAR *))Backdrop_deletedist},
     {0, 0},
 };
-nufpcomjmp_s g_unk00967410[4] = {
+nufpcomjmp_s g_unk00966410[4] = {
     {"obj", (void (*)(NUFPAR *))Backdrop_piece2},
     {"followed_by", (void (*)(NUFPAR *))Backdrop_followed_by},
     {"preceeded_by", (void (*)(NUFPAR *))Backdrop_preceeded_by},
     {0, 0},
 };
 // The backdrop piece being configured.
-BACKDROP_s *g_unk00ad1bfc = 0;
+BACKDROP_s *g_unk00ad0bfc = 0;
 // The piece being configured.
-static BDPIECE_s *g_unk00ad1c00 = 0;
-WORLDINFO_s *g_unk00ad1c04 = 0;
+static BDPIECE_s *g_unk00ad0c00 = 0;
+WORLDINFO_s *g_unk00ad0c04 = 0;
 
 i32 NuFParGetWord(NUFPAR *parser);
 char *NuSpecialGetName(nuhspecial_s *sp);
@@ -114,24 +114,24 @@ i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 
 union variptr_u;
 
-// only the g_unk00ad1c00 store is scheduled earlier than the original
+// only the g_unk00ad0c00 store is scheduled earlier than the original
 void Backdrop_piece(NUFPAR *parser) {
-  if (NuFParGetWord(parser) && g_unk00ad1bfc != 0) {
-    BDPIECE_s *piece = &g_unk00ad1bfc->pieces[g_unk00ad1bfc->piece_count++];
-    g_unk00ad1c00 = piece;
-    if (NuSpecialFind((nugscn_s *)g_unk00ad1c04->current_gscn, &piece->special,
+  if (NuFParGetWord(parser) && g_unk00ad0bfc != 0) {
+    BDPIECE_s *piece = &g_unk00ad0bfc->pieces[g_unk00ad0bfc->piece_count++];
+    g_unk00ad0c00 = piece;
+    if (NuSpecialFind((nugscn_s *)g_unk00ad0c04->current_gscn, &piece->special,
                       parser->word_buf, 1) == 0)
-      g_unk00ad1c00 = 0;
+      g_unk00ad0c00 = 0;
   }
 }
 
 void Backdrop_piece2(NUFPAR *parser) {
-  if (NuFParGetWord(parser) && g_unk00ad1bfc != 0) {
-    g_unk00ad1c00 = 0;
-    for (i32 i = 0; i < g_unk00ad1bfc->piece_count; i++) {
-      char *name = NuSpecialGetName(&g_unk00ad1bfc->pieces[i].special);
+  if (NuFParGetWord(parser) && g_unk00ad0bfc != 0) {
+    g_unk00ad0c00 = 0;
+    for (i32 i = 0; i < g_unk00ad0bfc->piece_count; i++) {
+      char *name = NuSpecialGetName(&g_unk00ad0bfc->pieces[i].special);
       if (name != 0 && NuStrICmp(parser->word_buf, name) == 0) {
-        g_unk00ad1c00 = &g_unk00ad1bfc->pieces[i];
+        g_unk00ad0c00 = &g_unk00ad0bfc->pieces[i];
         return;
       }
     }
@@ -139,13 +139,13 @@ void Backdrop_piece2(NUFPAR *parser) {
 }
 
 void Backdrop_followed_by(NUFPAR *parser) {
-  if (NuFParGetWord(parser) && g_unk00ad1bfc != 0 && g_unk00ad1c00 != 0 &&
-      g_unk00ad1c00->followed_count < 10) {
-    for (i32 i = 0; i < g_unk00ad1bfc->piece_count; i++) {
-      char *name = NuSpecialGetName(&g_unk00ad1bfc->pieces[i].special);
+  if (NuFParGetWord(parser) && g_unk00ad0bfc != 0 && g_unk00ad0c00 != 0 &&
+      g_unk00ad0c00->followed_count < 10) {
+    for (i32 i = 0; i < g_unk00ad0bfc->piece_count; i++) {
+      char *name = NuSpecialGetName(&g_unk00ad0bfc->pieces[i].special);
       if (name != 0 && NuStrICmp(parser->word_buf, name) == 0) {
-        BDPIECE_s *piece = g_unk00ad1c00;
-        piece->followed_by[piece->followed_count] = &g_unk00ad1bfc->pieces[i];
+        BDPIECE_s *piece = g_unk00ad0c00;
+        piece->followed_by[piece->followed_count] = &g_unk00ad0bfc->pieces[i];
         piece->followed_count++;
         return;
       }
@@ -154,13 +154,13 @@ void Backdrop_followed_by(NUFPAR *parser) {
 }
 
 void Backdrop_preceeded_by(NUFPAR *parser) {
-  if (NuFParGetWord(parser) && g_unk00ad1bfc != 0 && g_unk00ad1c00 != 0 &&
-      g_unk00ad1c00->preceeded_count < 10) {
-    for (i32 i = 0; i < g_unk00ad1bfc->piece_count; i++) {
-      char *name = NuSpecialGetName(&g_unk00ad1bfc->pieces[i].special);
+  if (NuFParGetWord(parser) && g_unk00ad0bfc != 0 && g_unk00ad0c00 != 0 &&
+      g_unk00ad0c00->preceeded_count < 10) {
+    for (i32 i = 0; i < g_unk00ad0bfc->piece_count; i++) {
+      char *name = NuSpecialGetName(&g_unk00ad0bfc->pieces[i].special);
       if (name != 0 && NuStrICmp(parser->word_buf, name) == 0) {
-        BDPIECE_s *piece = g_unk00ad1c00;
-        piece->preceeded_by[piece->preceeded_count] = &g_unk00ad1bfc->pieces[i];
+        BDPIECE_s *piece = g_unk00ad0c00;
+        piece->preceeded_by[piece->preceeded_count] = &g_unk00ad0bfc->pieces[i];
         piece->preceeded_count++;
         return;
       }
@@ -169,47 +169,47 @@ void Backdrop_preceeded_by(NUFPAR *parser) {
 }
 
 void Backdrop_velx(NUFPAR *parser) {
-  g_unk00ad1bfc->scroll.velx = NuFParGetFloat(parser);
+  g_unk00ad0bfc->scroll.velx = NuFParGetFloat(parser);
 }
 
 void Backdrop_vely(NUFPAR *parser) {
-  g_unk00ad1bfc->scroll.vely = NuFParGetFloat(parser);
+  g_unk00ad0bfc->scroll.vely = NuFParGetFloat(parser);
 }
 
 void Backdrop_velz(NUFPAR *parser) {
-  g_unk00ad1bfc->scroll.velz = NuFParGetFloat(parser);
+  g_unk00ad0bfc->scroll.velz = NuFParGetFloat(parser);
 }
 
 void Backdrop_posx(NUFPAR *parser) {
-  g_unk00ad1bfc->scroll.posx = NuFParGetFloat(parser);
+  g_unk00ad0bfc->scroll.posx = NuFParGetFloat(parser);
 }
 
 void Backdrop_posy(NUFPAR *parser) {
-  g_unk00ad1bfc->scroll.posy = NuFParGetFloat(parser);
+  g_unk00ad0bfc->scroll.posy = NuFParGetFloat(parser);
 }
 
 void Backdrop_posz(NUFPAR *parser) {
-  g_unk00ad1bfc->scroll.posz = NuFParGetFloat(parser);
+  g_unk00ad0bfc->scroll.posz = NuFParGetFloat(parser);
 }
 
 void Backdrop_sizex(NUFPAR *parser) {
-  g_unk00ad1bfc->sizex = NuFParGetFloat(parser);
+  g_unk00ad0bfc->sizex = NuFParGetFloat(parser);
 }
 
 void Backdrop_sizey(NUFPAR *parser) {
-  g_unk00ad1bfc->sizey = NuFParGetFloat(parser);
+  g_unk00ad0bfc->sizey = NuFParGetFloat(parser);
 }
 
 void Backdrop_sizez(NUFPAR *parser) {
-  g_unk00ad1bfc->sizez = NuFParGetFloat(parser);
+  g_unk00ad0bfc->sizez = NuFParGetFloat(parser);
 }
 
 void Backdrop_useBB(NUFPAR *parser) {
-  g_unk00ad1bfc->use_bb = NuFParGetInt(parser);
+  g_unk00ad0bfc->use_bb = NuFParGetInt(parser);
 }
 
 void Backdrop_deletedist(NUFPAR *parser) {
-  g_unk00ad1bfc->delete_dist = NuFParGetFloat(parser);
+  g_unk00ad0bfc->delete_dist = NuFParGetFloat(parser);
 }
 
 i32 BackdropIsCurrentPlatform(NUFPAR *parser) {
@@ -245,10 +245,10 @@ void BackdropSys_Configure(WORLDINFO_s *world, char *config) {
   if (world->bd_sys == 0) {
     return;
   }
-  g_unk00ad1c04 = world;
-  g_unk00ad1c00 = 0;
-  g_unk00ad1bfc = 0;
-  NuFParPushCom(parser, g_unk009673a8);
+  g_unk00ad0c04 = world;
+  g_unk00ad0c00 = 0;
+  g_unk00ad0bfc = 0;
+  NuFParPushCom(parser, g_unk009663a8);
   i32 inside = 0;
   while (NuFParGetLine(parser)) {
     if (NuFParGetWord(parser)) {
@@ -260,11 +260,11 @@ void BackdropSys_Configure(WORLDINFO_s *world, char *config) {
         }
       } else if (NuStrICmp(parser->word_buf, "backdrop_start") == 0 &&
                  BackdropIsCurrentPlatform(parser)) {
-        g_unk00ad1bfc = &world->bd_sys->backdrops[world->bd_sys->count];
+        g_unk00ad0bfc = &world->bd_sys->backdrops[world->bd_sys->count];
         inside = 1;
         world->bd_sys->count++;
-        g_unk00ad1bfc->pieces[0].special.scene = 0;
-        g_unk00ad1bfc->scroll.velx = -1.0f;
+        g_unk00ad0bfc->pieces[0].special.scene = 0;
+        g_unk00ad0bfc->scroll.velx = -1.0f;
       }
     }
   }
@@ -273,7 +273,7 @@ void BackdropSys_Configure(WORLDINFO_s *world, char *config) {
   if (parser == 0) {
     return;
   }
-  NuFParPushCom(parser, g_unk00967410);
+  NuFParPushCom(parser, g_unk00966410);
   inside = 0;
   i32 n = 0;
   while (NuFParGetLine(parser)) {
@@ -286,14 +286,14 @@ void BackdropSys_Configure(WORLDINFO_s *world, char *config) {
         }
       } else if (NuStrICmp(parser->word_buf, "backdrop_start") == 0) {
         inside = 1;
-        g_unk00ad1bfc = &world->bd_sys->backdrops[n];
+        g_unk00ad0bfc = &world->bd_sys->backdrops[n];
         n++;
       }
     }
   }
   NuFParPopCom(parser);
   NuFParDestroy(parser);
-  g_unk00ad1c04 = 0;
+  g_unk00ad0c04 = 0;
 }
 
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
@@ -324,7 +324,7 @@ i32 qrand(void);
 extern f32 FRAMETIME;
 
 // Adds the next piece at the end the backdrop scrolls in from.
-static BDNODE_s *FUN_006584f0(BACKDROP_s *bd, BDSYS_s *sys) {
+static BDNODE_s *FUN_006584c0(BACKDROP_s *bd, BDSYS_s *sys) {
   BDPIECE_s *next = 0;
   if (bd->piece_count == 0) {
     return 0;
@@ -440,7 +440,7 @@ static BDNODE_s *FUN_006584f0(BACKDROP_s *bd, BDSYS_s *sys) {
   return node;
 }
 
-static void FUN_00658950(BDSYS_s *sys, BDNODE_s *node) {
+static void FUN_00658920(BDSYS_s *sys, BDNODE_s *node) {
   if (sys != 0 && node != 0) {
     NuListRemove(&node->backdrop->scroll.nodes, &node->link);
     node->link.next = 0;
@@ -448,7 +448,7 @@ static void FUN_00658950(BDSYS_s *sys, BDNODE_s *node) {
   }
 }
 
-void FUN_00658990(BDSYS_s *sys) {
+void FUN_00658960(BDSYS_s *sys) {
   if (sys == 0) {
     return;
   }
@@ -480,41 +480,41 @@ void FUN_00658990(BDSYS_s *sys) {
       node->mtx.m32 = nbd->scroll.velz * FRAMETIME + node->mtx.m32;
       if (*mode == 0) {
         if (node->mtx.m30 > nbd->delete_dist + GameCam->position.x) {
-          FUN_00658950(sys, node);
+          FUN_00658920(sys, node);
         }
       } else if (*mode == 1) {
         if (node->mtx.m30 < GameCam->position.x - nbd->delete_dist) {
-          FUN_00658950(sys, node);
+          FUN_00658920(sys, node);
         }
       } else if (*mode == 2) {
         if (node->mtx.m31 > nbd->delete_dist + GameCam->position.y) {
-          FUN_00658950(sys, node);
+          FUN_00658920(sys, node);
         }
       } else if (*mode == 3) {
         if (node->mtx.m31 < GameCam->position.y - nbd->delete_dist) {
-          FUN_00658950(sys, node);
+          FUN_00658920(sys, node);
         }
       } else if (*mode == 4) {
         if (node->mtx.m32 > nbd->delete_dist + GameCam->position.z) {
-          FUN_00658950(sys, node);
+          FUN_00658920(sys, node);
         }
       } else if (*mode == 5) {
         if (node->mtx.m32 < GameCam->position.z - nbd->delete_dist) {
-          FUN_00658950(sys, node);
+          FUN_00658920(sys, node);
         }
       }
     }
     BDNODE_s *tail = (BDNODE_s *)NuListGetTail(list);
     if (*mode == 0) {
       while (tail == 0 || tail->mtx.m30 > scroll->posx + GameCam->position.x) {
-        tail = FUN_006584f0(bd, sys);
+        tail = FUN_006584c0(bd, sys);
         if (tail == 0) {
           break;
         }
       }
     } else if (*mode == 1) {
       while (tail == 0 || tail->mtx.m30 < scroll->posx + GameCam->position.x) {
-        tail = FUN_006584f0(bd, sys);
+        tail = FUN_006584c0(bd, sys);
         if (tail == 0) {
           break;
         }
@@ -522,14 +522,14 @@ void FUN_00658990(BDSYS_s *sys) {
     }
     if (*mode == 2) {
       while (tail == 0 || tail->mtx.m31 > scroll->posy + GameCam->position.y) {
-        tail = FUN_006584f0(bd, sys);
+        tail = FUN_006584c0(bd, sys);
         if (tail == 0) {
           break;
         }
       }
     } else if (*mode == 3) {
       while (tail == 0 || tail->mtx.m31 < scroll->posy + GameCam->position.y) {
-        tail = FUN_006584f0(bd, sys);
+        tail = FUN_006584c0(bd, sys);
         if (tail == 0) {
           break;
         }
@@ -537,14 +537,14 @@ void FUN_00658990(BDSYS_s *sys) {
     }
     if (*mode == 4) {
       while (tail == 0 || tail->mtx.m32 > scroll->posz + GameCam->position.z) {
-        tail = FUN_006584f0(bd, sys);
+        tail = FUN_006584c0(bd, sys);
         if (tail == 0) {
           break;
         }
       }
     } else if (*mode == 5) {
       while (tail == 0 || tail->mtx.m32 < scroll->posz + GameCam->position.z) {
-        tail = FUN_006584f0(bd, sys);
+        tail = FUN_006584c0(bd, sys);
         if (tail == 0) {
           break;
         }
@@ -553,7 +553,7 @@ void FUN_00658990(BDSYS_s *sys) {
   }
 }
 
-void Unk00658dc0(BDSYS_s *sys) {
+void Unk00658d90(BDSYS_s *sys) {
   if (sys) {
     for (i32 i = 0; i < sys->count; i++) {
       NULISTHDR *list = &sys->backdrops[i].scroll.nodes;
@@ -565,4 +565,4 @@ void Unk00658dc0(BDSYS_s *sys) {
   }
 }
 
-void FUN_00658e30(void) {}
+void FUN_00658e00(void) {}

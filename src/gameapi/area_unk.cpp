@@ -33,9 +33,9 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 typedef struct nugscn_s NUGSCN;
 
 void NuGScnRemove(nugscn_s *scene);
-i32 Customiser_GetUnk00acacf4(void);
+i32 Customiser_GetUnk00ac9cf4(void);
 void CustomiserFlushMaterials(i32 a);
-void FUN_00612c20(WORLDINFO_s *owner);
+void FUN_00612bf0(WORLDINFO_s *owner);
 void IconScenes_Dump(void);
 void CharScenes_AreaDump(void);
 void APIDumpCharacterModels(i32 mode);
@@ -46,7 +46,7 @@ void Particles_DumpAreaPage(void);
 
 struct Unk4a6580Area;
 extern struct AREADATA_s *LastAData;
-extern Unk4a6580Area *g_unk00aca564;
+extern Unk4a6580Area *g_unk00ac9564;
 extern LEVELDATA *LDataList;
 
 struct nupad_s;
@@ -57,27 +57,27 @@ i32 ObjHitObj_Flags(GameObject_s *object);
 
 #include <string.h>
 
-static f32 g_unk00962244 = 2.0f;
-i32 g_unk009622f4 = -1;
-i32 g_unk009622f8 = -1;
-i32 g_unk00aca34c = 0;
+static f32 g_unk00961244 = 2.0f;
+i32 g_unk009612f4 = -1;
+i32 g_unk009612f8 = -1;
+i32 g_unk00ac934c = 0;
 APICHARACTERMODELLIST_s Area_FreePlayModelList[49] = {0};
 i32 Area_FreePlayModelCount = 0;
-i32 g_unk00aca418 = 0;
-i32 g_unk00aca41c = 0;
-i32 g_unk00aca420 = 0;
-i32 g_unk00aca424 = 0;
-i32 g_unk00aca428 = 0;
-i32 g_unk00aca42c = 0;
-i32 g_unk00aca430 = 0;
-i32 g_unk00aca434 = 0;
-i32 g_unk00aca438 = 0;
-i32 g_unk00aca43c = 0;
+i32 g_unk00ac9418 = 0;
+i32 g_unk00ac941c = 0;
+i32 g_unk00ac9420 = 0;
+i32 g_unk00ac9424 = 0;
+i32 g_unk00ac9428 = 0;
+i32 g_unk00ac942c = 0;
+i32 g_unk00ac9430 = 0;
+i32 g_unk00ac9434 = 0;
+i32 g_unk00ac9438 = 0;
+i32 g_unk00ac943c = 0;
 i32 Arcade_PlayerKills[2] = {0};
-i32 g_unk00aca448[2] = {0};
+i32 g_unk00ac9448[2] = {0};
 u32 g_itemMask = 0;
-i32 g_unk00aca454 = 0;
-i32 g_unk00aca458 = 0;
+i32 g_unk00ac9454 = 0;
+i32 g_unk00ac9458 = 0;
 APICHARACTERMODELLIST_s Area_PlayerModelList[9] = {0};
 i32 LevelLoadCount = 0;
 i32 Area_MissionModelCount = 0;
@@ -87,18 +87,18 @@ struct AREADATA_s;
 AREADATA_s *ADataList = 0;
 struct AREADATA_s *LastAData = 0;
 i32 AREACOUNT = 0;
-Unk4a6580Area *g_unk00aca564 = 0;
-AREADATA *g_unk00aca568 = 0;
+Unk4a6580Area *g_unk00ac9564 = 0;
+AREADATA *g_unk00ac9568 = 0;
 char *g_unkaca56c = 0;
-i32 g_unk00aca570 = 0;
+i32 g_unk00ac9570 = 0;
 i32 VehicleArea = 0;
 i32 BonusArea = 0;
-i32 g_unk00aca57c = 0;
-i32 g_unk00aca580 = 0;
-i32 g_unk00aca584 = 0;
-i32 g_unk00aca588 = 0;
-i32 g_unk00aca58c = 0;
-i32 g_unk00aca590 = 0;
+i32 g_unk00ac957c = 0;
+i32 g_unk00ac9580 = 0;
+i32 g_unk00ac9584 = 0;
+i32 g_unk00ac9588 = 0;
+i32 g_unk00ac958c = 0;
+i32 g_unk00ac9590 = 0;
 
 // from saga-pc legoapi/explosions.cpp
 void ResetExplosions(void) {
@@ -140,13 +140,13 @@ i32 edpartLoadPage(char *path, i8 a, nugscn_s *scene);
 PARTDEBRISSYS *InitPartDebris(variptr_u *buf, variptr_u *end, i32 capacity,
                               i32 named_count, char **names, i32 page);
 
-void Unk_005f6ea0(void) {}
+void Unk_005f6e70(void) {}
 
 void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
 void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
 void GameCam_HitJudder(void);
 
-static void FUN_005f6eb0(EXPLOSION *o) {
+static void FUN_005f6e80(EXPLOSION *o) {
   if (o->flags & 0x40) {
     NewRumbleAllPlayers(0.5f, 0.1f, 0, 0);
     GameCam_HitJudder();
@@ -187,8 +187,8 @@ void ObjHitShield(GameObject_s *attacker, GameObject_s *target, i32 damage,
                   bolt_s *bolt);
 i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
               i32 flags, i32 probe, i32 context);
-struct Obj005dfb50;
-i32 CannotKill(Obj005dfb50 *obj);
+struct Obj005dfb30;
+i32 CannotKill(Obj005dfb30 *obj);
 i32 Player_HasInvincibility(GameObject_s *object);
 i32 GizmoBlowUp_Hit(GameObject_s *obj, nuvec_s *points, i32 count, f32 radius,
                     nuvec_s *minimum, nuvec_s *maximum, bolt_s *bolt_ptr,
@@ -305,9 +305,9 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
         squared = x * x + z * z;
         inverse = 1.0f / NuFsqrt(squared);
         normalized = x * inverse;
-        object->v200.x = normalized * g_unk00962244;
+        object->v200.x = normalized * g_unk00961244;
         normalized = (f32)(z * inverse);
-        object->v200.z = normalized * g_unk00962244;
+        object->v200.z = normalized * g_unk00961244;
       }
       if (hit_character || (explosion->flags & 1) == 0) {
         continue;
@@ -338,7 +338,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
           vulnerable = 0;
         }
       }
-      if (vulnerable && !CannotKill((Obj005dfb50 *)target)) {
+      if (vulnerable && !CannotKill((Obj005dfb30 *)target)) {
         if ((object->b1fc & 0x80) != 0 && Player_HasInvincibility(target)) {
           damage = 0;
         } else if ((explosion->flags & 0x800) != 0 &&
@@ -381,7 +381,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
             }
           }
         }
-        FUN_005f6eb0(explosion);
+        FUN_005f6e80(explosion);
       }
       hit_character = 1;
     }
@@ -398,7 +398,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
     }
     if (GizmoBlowUp_Hit(explosion->owner, &explosion->position, 1, radius,
                         &minimum, &maximum, 0, hit_type, 0)) {
-      FUN_005f6eb0(explosion);
+      FUN_005f6e80(explosion);
       return;
     }
   }
@@ -413,7 +413,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
   bolt.type_id = 1;
   bolt.type = BoltType_FindByID(1, (BTWorld_s *)WORLD);
   if (Bolt_HitParts(&bolt, points, &minimum, &maximum, radius, 0) != 0) {
-    FUN_005f6eb0(explosion);
+    FUN_005f6e80(explosion);
   }
 }
 

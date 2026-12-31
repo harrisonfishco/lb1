@@ -3,71 +3,71 @@
 # wrong pairings). One per line: address, reason. Picking one explicitly with
 # FUNC= still works.
 004a3630 TakeOver_SetAction: esi/edi register args
-006013b0 register-arg function calling Player_ClearContext; Mac pairing wrong
-005a1fe0 camera shake update: heavy x87, big struct
-006b97b0 AIScriptProcessorInit: needs AISYS/AIPACKET type pull-in that doesn't compile; 390 B
+00601380 register-arg function calling Player_ClearContext; Mac pairing wrong
+005a1fc0 camera shake update: heavy x87, big struct
+006b9780 AIScriptProcessorInit: needs AISYS/AIPACKET type pull-in that doesn't compile; 390 B
 004a6dc0 Titles_GetName: eax/esi register args + jump table
 0043b970 KillGameObject: 3180 B, saga types don't compile
-005a3020 ConstantRumble: x87 fmod/sin-table/fabs
-00639580 ObjOpponentStillThere: x87 + bitfield compare chains
-005a9520 Grapples_Reset: callee Grapple_Reset takes esi; bitfield xor chains
-005fb300 AddToModelList: edi/esi register args
-00620b30 RedirectTextFile: buffer arg arrives in eax
-0072e150 NuQFntDuplicate: empty 0x6fceb0 error calls vanish in our build; STUB
-00635620 GizmoPickups_Collide: callee FUN_006352d0 takes eax
-005eabf0 BoltTypes_Configure: callee FUN_005e8700 takes eax; aligned frame
-00655790 Faders_Configure: regalloc/induction-var diff, see STUB
+005a3000 ConstantRumble: x87 fmod/sin-table/fabs
+00639550 ObjOpponentStillThere: x87 + bitfield compare chains
+005a9500 Grapples_Reset: callee Grapple_Reset takes esi; bitfield xor chains
+005fb2d0 AddToModelList: edi/esi register args
+00620b00 RedirectTextFile: buffer arg arrives in eax
+0072e100 NuQFntDuplicate: empty 0x6fce80 error calls vanish in our build; STUB
+006355f0 GizmoPickups_Collide: callee FUN_006352a0 takes eax
+005eabc0 BoltTypes_Configure: callee FUN_005e86d0 takes eax; aligned frame
+00655760 Faders_Configure: regalloc/induction-var diff, see STUB
 00447560 GetNamedAPIObject: epilogue merging differs, see STUB
 00461ff0 Action_SetPath: epilogue tail-merge differs, see STUB
-006633c0 CheckGizAIMessage: epilogue tail-merge differs, see STUB
-0060e6d0 LevelSplines_InitForLevel: Batman diverges a lot (mission/shop names, bounds)
+00663390 CheckGizAIMessage: epilogue tail-merge differs, see STUB
+0060e6a0 LevelSplines_InitForLevel: Batman diverges a lot (mission/shop names, bounds)
 00428a60 ResetAICreatures: tangled block layout + x87 tail
-00647150 MiniKit_InitPieces: esi push placement differs, see STUB
+00647120 MiniKit_InitPieces: esi push placement differs, see STUB
 00457460 Action_SetDoomedEscapeLocator: argc load diff, see STUB
-00656130 AddRipple: callee FUN_00656040 takes ecx (register-arg static)
-00648290 Arcade_DrawPanel: heavy x87, diverges from saga
-006ef910 NuMtlUpdatePS: PC DX9 body diverges from saga, many unknown fields
+00656100 AddRipple: callee FUN_00656010 takes ecx (register-arg static)
+00648260 Arcade_DrawPanel: heavy x87, diverges from saga
+006ef8e0 NuMtlUpdatePS: PC DX9 body diverges from saga, many unknown fields
 0044c960 PartyMemberInWay: stack-slot/hoist diff, see STUB
-005b0e00 VecRotateAxis: heavy x87
-006dd430 NuFParInterpretWordCTX: cmp [mem],0 then reload, see STUB
-0064ce30 NewStatusRumbleBuzz: heavy x87 stack juggling
-0056fd80 TerrainImpactNorm: jump table
-006dd2d0 NuFParInterpretWord: same cmp [mem],0-then-reload as NuFParInterpretWordCTX
-00712030 NuTexAnimProgParseFile: end param enregistered, see STUB
-005b0510 Unk005b0510: x87 + idiv nearest-point spline search, not attempted
-006a2730 AIScriptCopyConditions: ebx push placement, see STUB
+005b0de0 VecRotateAxis: heavy x87
+006dd400 NuFParInterpretWordCTX: cmp [mem],0 then reload, see STUB
+0064ce00 NewStatusRumbleBuzz: heavy x87 stack juggling
+0056fd60 TerrainImpactNorm: jump table
+006dd2a0 NuFParInterpretWord: same cmp [mem],0-then-reload as NuFParInterpretWordCTX
+00712000 NuTexAnimProgParseFile: end param enregistered, see STUB
+005b04f0 Unk005b04f0: x87 + idiv nearest-point spline search, not attempted
+006a2700 AIScriptCopyConditions: ebx push placement, see STUB
 004e34b0 UpdateRadios: same-TU static FUN_004e3390 with custom clobbers
 004f9d30 PartImpact_ThermalDetonator: block layout, see STUB
-00614d10 Doors_Configure: parser/in_door register swap, see STUB
+00614ce0 Doors_Configure: parser/in_door register swap, see STUB
 004cb910 Move_CHARACTER: Batman body diverges (jetpack/rocket context), long, not attempted
 004e8190 BuyShopItem: long, u64 shifts, many unknown fields
-006a4640 Action_Idle: x87 + ftol, several early returns, not attempted
+006a4610 Action_Idle: x87 + ftol, several early returns, not attempted
 00464d10 Action_UseForce: epilogue tail-merge, see STUB
-0060ea60 LevelObjects_InitForLevel: jump table
+0060ea30 LevelObjects_InitForLevel: jump table
 0043ebf0 ObjHitShield: long x87 + flag juggling, not attempted
-0059d850 Text_PlatformSpecificIgnore: final branch if-converted, see STUB
-0059d900 Text_LoadAndFixUpStrings: register picks, see STUB
-005e9790 BoltSys_Init: two-pass parser, same-TU static fn pointers, not attempted
-005d5c20 Detonator_FindCharacterDetonator: two loop IVs in orig vs one in ours (stub)
-00732510 NuGScnRead: passes arg in ecx to static FUN_00731b70 (register-arg static)
-00727f20 NuMtlSetCurrentRenderPlane: needs a pointer-arg NuError call elsewhere in the TU (stub)
-0059c4b0 ActionFromName: check-then-reload on extra->name (stub)
-006a6000 AISysRegisterPathCnxType: empty static debug call dropped, same as 00727f20 (stub)
-0057d660 AddVariableShotDebrisEffect: register-arg matrix helpers (0x557fc0/0x5581c0/0x5580f0)
-00584f00 KillPartsByScene: IV base/zero-register placement differs (stub)
-0070f480 NuSpecialConstTint: xor/and order in else branch (stub)
-0070f780 NuSpecialGetOnScreenFn: handle in ecx vs eax (stub)
-0070f860 NuSpecialGetInstanceix: handle register pick (stub)
-00710030 NuSplineFindAllSub: esi/edi swap (stub)
-00635b10 ScoreMultiplier_IncrementMultiplier: final-store register pick (stub)
-005d3f60 FindGameMsgs: IV base field differs (stub)
-005facd0 Area_ShuffleModelList: list in eax/count in esi (register-arg static)
+0059d830 Text_PlatformSpecificIgnore: final branch if-converted, see STUB
+0059d8e0 Text_LoadAndFixUpStrings: register picks, see STUB
+005e9760 BoltSys_Init: two-pass parser, same-TU static fn pointers, not attempted
+005d5c00 Detonator_FindCharacterDetonator: two loop IVs in orig vs one in ours (stub)
+007324c0 NuGScnRead: passes arg in ecx to static FUN_00731b20 (register-arg static)
+00727ed0 NuMtlSetCurrentRenderPlane: needs a pointer-arg NuError call elsewhere in the TU (stub)
+0059c490 ActionFromName: check-then-reload on extra->name (stub)
+006a5fd0 AISysRegisterPathCnxType: empty static debug call dropped, same as 00727ed0 (stub)
+0057d640 AddVariableShotDebrisEffect: register-arg matrix helpers (0x557fa0/0x5581a0/0x5580d0)
+00584ee0 KillPartsByScene: IV base/zero-register placement differs (stub)
+0070f450 NuSpecialConstTint: xor/and order in else branch (stub)
+0070f750 NuSpecialGetOnScreenFn: handle in ecx vs eax (stub)
+0070f830 NuSpecialGetInstanceix: handle register pick (stub)
+00710000 NuSplineFindAllSub: esi/edi swap (stub)
+00635ae0 ScoreMultiplier_IncrementMultiplier: final-store register pick (stub)
+005d3f40 FindGameMsgs: IV base field differs (stub)
+005faca0 Area_ShuffleModelList: list in eax/count in esi (register-arg static)
 004f5d90 Legal_GetName: buffer passed in esi (register-arg static)
-0059a110 AnimDuration: heavy x87 compare tree
-0059f4e0 AddLevSfx: loop-exit threading / register choice differs, 3 tries
-005c1d20 MovingBackwards: RotDiff argument load order (pad angle vs camera yaw), 5 tries
-00623690 CC_shadow_locators: GetWord loop rotation differs (4 spellings tried)
-006236e0 CC_thrust_locators: same loop rotation difference as CC_shadow_locators
+0059a0f0 AnimDuration: heavy x87 compare tree
+0059f4c0 AddLevSfx: loop-exit threading / register choice differs, 3 tries
+005c1d00 MovingBackwards: RotDiff argument load order (pad angle vs camera yaw), 5 tries
+00623660 CC_shadow_locators: GetWord loop rotation differs (4 spellings tried)
+006236b0 CC_thrust_locators: same loop rotation difference as CC_shadow_locators
 00452820 Condition_IsContextAnimationFinished: x87 result kept in register, 3 tries
 00452980 Condition_IsCarryingPlayerItem: register choice for the list pointer, 3 tries
 00452ff0 Condition_NeutralInTriggerArea: register allocation (area/index), 3 tries
@@ -88,141 +88,141 @@
 00455b90 Action_SetLastSafePathPos: separate early-return epilogue + ebx/edi swap, 3 tries
 0046fc00 Action_CircleLocator: register rotation after goalrange arg, 6 tries
 0045c570 Action_SelectRandomSpline: eax/ecx swap in collect loop, 5 tries
-006b47e0 Action_ClearInterrupt: lazy per-branch pushes/epilogues, 3 tries
-00657e60 Backdrop_piece: g_unk00ad1c00 store scheduled early, 3 tries
-006b3e80 Action_FaceLocator: separate guard epilogue + ebx locator, unsolved epilogue puzzle
-006195d0 CS_tex_anim: frame stored direct then re-read for compare; ours spills a temp, 8 spellings
-00620b30 RedirectTextFile: buffer arg in eax (custom convention static), needs its caller
-006a5820 Action_SetIgnoreAntinodes: object/args swap edi/ebx, 3 tries
-006baab0 Action_MoveAwayFromPlayer: processor in ebx vs count, 2 tries
-006babf0 Action_MoveAwayFromPlayer2: same as MoveAwayFromPlayer
-006baf30 Action_GoToNode: epilogue sharing puzzle only, 3+ tries
-006a4530 Action_ResetTimer: packet/processor ebx/ebp swap only, 3 tries
-006a4640 Action_Idle: params/processor register choice, 3 tries
-006b3160 xConditionMacro: blocked on AIScriptCopyString's ebx convention
-006b3230 xActionMacro: blocked on AIScriptCopyString's ebx convention
-006bb100 Action_GoToNodeRandom: GoToNode's epilogue puzzle (two return-0 tails), 3 tries
-006bb2a0 Action_GoToOrigin: creature ebp/ebx register swap only, 4 tries
-006bbe00 Action_FollowPath: orig keeps 0.0f live on the x87 stack from entry, ours re-fldz, 3 tries
-006b71e0 AIFormationFollow: hoisted fldz reuse + fimul order (as FollowPath), 3 tries
-006b4470 Action_PathConnectionMaxLength: set/clear arm placement (epilogue puzzle), 3 tries
-00654bc0 xAction (gizflow): register allocation (previous/zero), 3 tries
-005a3020 ConstantRumble: 1.25f arg store scheduled before the phase add, 3 tries
-0069a520 ShaderBuilderGen::printCgHlslProperty: value pointer arrives in eax (register convention)
-00533710 OA ReplaceAll static: ebx/ebp swap (str/out) makes ours take str on the stack, not eax
-00533a00 OA ParseInitString static: matches except the call into 0x533710 (its convention)
-005f3630 PlayerItems_RemoveItems: Mac signature doesn't fit the code (arg1 used as an item list, calls 0x5f2a00 with a float); check the pairing
-0057d5a0 AddVariableShotDebrisEffectTimed1: callees take eax/ecx/esi (register convention)
-00528cd0 PCInitStrings: jump table (switch on NuPadUnk006d6830)
-0070f0a0 NuSpecialFindMulti: output array arrives in eax (register convention)
-00672790 CustomiserInternal::MenuGetItemName: jump table
-006c9ca0 instNuGCutSceneCreate: args in edi/ecx (register convention)
-00697cf0 PreInterpretor::Variable::getSemanticString: jump table
-0058fe00 NuStreamProcessManager::Initialize: compiled without optimisation (ebp frame, /Od TU)
-0070f510 NuSpecialSetVisibility: eax/ecx swapped throughout, 3 tries
-0052a7a0 CD3DCore::DetermineNominalAspectRatio: one extra f32 round trip after each fabs, 3 tries
-005d59d0 Detonator_FindFreeSlot: obj/limit register allocation, 3 tries
-00679ca0 WorldMapBase::InitializePerm: prologue store scheduling, 3 tries
-00514bd0 ShopComputer::InitializeLevel: pop ebp scheduled one store early, 3 tries
+006b47b0 Action_ClearInterrupt: lazy per-branch pushes/epilogues, 3 tries
+00657e30 Backdrop_piece: g_unk00ad0c00 store scheduled early, 3 tries
+006b3e50 Action_FaceLocator: separate guard epilogue + ebx locator, unsolved epilogue puzzle
+006195a0 CS_tex_anim: frame stored direct then re-read for compare; ours spills a temp, 8 spellings
+00620b00 RedirectTextFile: buffer arg in eax (custom convention static), needs its caller
+006a57f0 Action_SetIgnoreAntinodes: object/args swap edi/ebx, 3 tries
+006baa80 Action_MoveAwayFromPlayer: processor in ebx vs count, 2 tries
+006babc0 Action_MoveAwayFromPlayer2: same as MoveAwayFromPlayer
+006baf00 Action_GoToNode: epilogue sharing puzzle only, 3+ tries
+006a4500 Action_ResetTimer: packet/processor ebx/ebp swap only, 3 tries
+006a4610 Action_Idle: params/processor register choice, 3 tries
+006b3130 xConditionMacro: blocked on AIScriptCopyString's ebx convention
+006b3200 xActionMacro: blocked on AIScriptCopyString's ebx convention
+006bb0d0 Action_GoToNodeRandom: GoToNode's epilogue puzzle (two return-0 tails), 3 tries
+006bb270 Action_GoToOrigin: creature ebp/ebx register swap only, 4 tries
+006bbdd0 Action_FollowPath: orig keeps 0.0f live on the x87 stack from entry, ours re-fldz, 3 tries
+006b71b0 AIFormationFollow: hoisted fldz reuse + fimul order (as FollowPath), 3 tries
+006b4440 Action_PathConnectionMaxLength: set/clear arm placement (epilogue puzzle), 3 tries
+00654b90 xAction (gizflow): register allocation (previous/zero), 3 tries
+005a3000 ConstantRumble: 1.25f arg store scheduled before the phase add, 3 tries
+0069a4f0 ShaderBuilderGen::printCgHlslProperty: value pointer arrives in eax (register convention)
+005336f0 OA ReplaceAll static: ebx/ebp swap (str/out) makes ours take str on the stack, not eax
+005339e0 OA ParseInitString static: matches except the call into 0x5336f0 (its convention)
+005f3600 PlayerItems_RemoveItems: Mac signature doesn't fit the code (arg1 used as an item list, calls 0x5f29d0 with a float); check the pairing
+0057d580 AddVariableShotDebrisEffectTimed1: callees take eax/ecx/esi (register convention)
+00528cb0 PCInitStrings: jump table (switch on NuPadUnk006d6800)
+0070f070 NuSpecialFindMulti: output array arrives in eax (register convention)
+00672760 CustomiserInternal::MenuGetItemName: jump table
+006c9c70 instNuGCutSceneCreate: args in edi/ecx (register convention)
+00697cc0 PreInterpretor::Variable::getSemanticString: jump table
+0058fde0 NuStreamProcessManager::Initialize: compiled without optimisation (ebp frame, /Od TU)
+0070f4e0 NuSpecialSetVisibility: eax/ecx swapped throughout, 3 tries
+0052a780 CD3DCore::DetermineNominalAspectRatio: one extra f32 round trip after each fabs, 3 tries
+005d59b0 Detonator_FindFreeSlot: obj/limit register allocation, 3 tries
+00679c70 WorldMapBase::InitializePerm: prologue store scheduling, 3 tries
+00514ba0 ShopComputer::InitializeLevel: pop ebp scheduled one store early, 3 tries
 005013a0 ArkhamAsylum_B_Reset: eax/ecx swapped in the reset loop, 3 tries
-006e3b80 NuTimeGetTicksPS: i64 wrap arithmetic reassociated, 3 tries
-006e2530 NuMemCreateDiscardable: esi/edi swap between size and the saved discardbuff, 3 tries
-006e39f0 NuIsCriticalSectionLocked: setne cl + mov al, cl not reproduced (bool/u8/ternary tried)
-006d4440 NuAllocHigh: register swap (freep/previous) + flag reuse, saga and K&R loops tried
-00684d30 NuVecCross: fmul operand order of two products, saga and swapped forms tried
-00686340 NuMtxPreRotateZ: saga body; the m01/m11 rows load m->m11 before sinx (x87), +/- forms and row orders tried
-00686620 NuMtxMul: saga body (size fits), x87 product operand order differs per term; both operand orders tried
-006868f0 NuMtxMulR: saga body (size fits), same operand-order issue as NuMtxMul
-00686d80 NuMtxInvRSS: saga body (size fits), operand order + a jp/jnp compare flip
-006876d0 NuMtxAlignX: saga body, one fmul operand order (m00*m11), swapping in source has no effect
-006877e0 NuMtxAlignY: saga body, one fmul operand order (m12*m20), same as AlignX
-0067aae0 HiresTextureManager::GetTexture_Internal: ebx/edi register swap only (tried branch order, index/world local order, continue loop)
-005150f0 ShopComputer::IsMenuChanging: return-0 tail placement (3 forms tried; maybe the vtable-cast call)
-0053a580 WavReader::SetOffset: clamp register allocation (eax vs ecx), 4 spellings tried
-0053ae00 ovcb_read: register allocation (data pointer in ebp), 2 forms tried
-0053ae70 ovcb_seek: SEEK_END addition order, 4 spellings tried
-006001c0 InteractiveDisplayManager::UpdateInputs: x87 constant-cache order (0.3 vs -1.0 on top), rest matches
-00518b20 WorldMap::IsBeaconVisible: lea+mov [eax] element load vs folded mov; accessor/2D/ref tried
-00678e50 WorldMapBase::GetTotalDistance: min/max cmp operand order only; 40+ spellings tried
-005a9520 Grapples_Reset: calls the esi-convention static Grapple_Reset 0x5a9390 (not written) + bitfield xor sequences
-005eabf0 BoltTypes_Configure: reading_type/parser stack slots vs edi; 4 layouts tried
-005e9330 Bolt_ObjTargetPosYAdjust: (h+h)/65535.0 hoisted above qrand in ours; 4 spellings tried
-00670d30 FadeSystem_PlayWipeSfx: area/flags register swap (mov eax, ecx); 3 forms tried
-00708160 NuDeferredFilterGen::initTextureResources: (width/2 == width) bool computed via xor/sete cl in original; 10 spellings tried
-0053a990 WavReader::Read: register assignment of size/bytes/blocks differs, frame 4 bytes short; 6 variants tried
-0060ffc0 Customiser::HasChangedSinceSave: inlined memcmp register assignment differs; 5 forms tried
-006180c0 HubAreaInfo_Init: loop pointer biased by +4 in the original; 4 loop forms tried
-00618380 HubEpisodeInfo_FindFromEpisodeIndex: original reloads the s16 episode per use, ours CSEs it; 3 forms tried
-00618290 HubEpisodeInfo_Init: loop pointer biased by +4 in the original (as HubAreaInfo_Init); do-while, for and indexed forms tried
-00514d10 ShopComputer::ActivateLevel: one scheduling difference (icon store vs push ebx); store order, buffer scope, ternary tried
-006183e0 Unk006183e0 (nearest HubEpisodeInfo special): list load via eax and a second induction variable for &info->sp2; 4 forms tried
-005583b0 CRC_ProcessString: register allocation (orig keeps str in esi from entry), no source form changes it
-005583f0 CRC_ProcessStringN: same register allocation as CRC_ProcessString
-00558440 CRC_ProcessStringIgnoreCase: same register allocation as CRC_ProcessString
-00558480 CRC_ProcessStringNIgnoreCase: same register allocation as CRC_ProcessString
-00618580 Hub_CanStartMenu: register allocation (flags/mask swapped), 10 variants tried
-00639580 ObjOpponentStillThere: x87 facing test (dot kept on stack per arm), 16 spellings tried
-005a9520 Grapples_Reset: needs same-TU register-arg static Grapple_Reset 0x5a9390 (esi) and the 0x19c GRAPPLE_s bitfields
-006dd2d0 NuFParInterpretWord: check-then-reload of jump_ctx2[pos] (as 0x6dd430), 7 forms tried
-005af8c0 LineIntersectXY: heavy x87 (unordered compares on a 5-deep stack), saga form far off
+006e3b50 NuTimeGetTicksPS: i64 wrap arithmetic reassociated, 3 tries
+006e2500 NuMemCreateDiscardable: esi/edi swap between size and the saved discardbuff, 3 tries
+006e39c0 NuIsCriticalSectionLocked: setne cl + mov al, cl not reproduced (bool/u8/ternary tried)
+006d4410 NuAllocHigh: register swap (freep/previous) + flag reuse, saga and K&R loops tried
+00684d00 NuVecCross: fmul operand order of two products, saga and swapped forms tried
+00686310 NuMtxPreRotateZ: saga body; the m01/m11 rows load m->m11 before sinx (x87), +/- forms and row orders tried
+006865f0 NuMtxMul: saga body (size fits), x87 product operand order differs per term; both operand orders tried
+006868c0 NuMtxMulR: saga body (size fits), same operand-order issue as NuMtxMul
+00686d50 NuMtxInvRSS: saga body (size fits), operand order + a jp/jnp compare flip
+006876a0 NuMtxAlignX: saga body, one fmul operand order (m00*m11), swapping in source has no effect
+006877b0 NuMtxAlignY: saga body, one fmul operand order (m12*m20), same as AlignX
+0067aab0 HiresTextureManager::GetTexture_Internal: ebx/edi register swap only (tried branch order, index/world local order, continue loop)
+005150c0 ShopComputer::IsMenuChanging: return-0 tail placement (3 forms tried; maybe the vtable-cast call)
+0053a560 WavReader::SetOffset: clamp register allocation (eax vs ecx), 4 spellings tried
+0053ade0 ovcb_read: register allocation (data pointer in ebp), 2 forms tried
+0053ae50 ovcb_seek: SEEK_END addition order, 4 spellings tried
+00600190 InteractiveDisplayManager::UpdateInputs: x87 constant-cache order (0.3 vs -1.0 on top), rest matches
+00518ae0 WorldMap::IsBeaconVisible: lea+mov [eax] element load vs folded mov; accessor/2D/ref tried
+00678e20 WorldMapBase::GetTotalDistance: min/max cmp operand order only; 40+ spellings tried
+005a9500 Grapples_Reset: calls the esi-convention static Grapple_Reset 0x5a9370 (not written) + bitfield xor sequences
+005eabc0 BoltTypes_Configure: reading_type/parser stack slots vs edi; 4 layouts tried
+005e9300 Bolt_ObjTargetPosYAdjust: (h+h)/65535.0 hoisted above qrand in ours; 4 spellings tried
+00670d00 FadeSystem_PlayWipeSfx: area/flags register swap (mov eax, ecx); 3 forms tried
+00708130 NuDeferredFilterGen::initTextureResources: (width/2 == width) bool computed via xor/sete cl in original; 10 spellings tried
+0053a970 WavReader::Read: register assignment of size/bytes/blocks differs, frame 4 bytes short; 6 variants tried
+0060ff90 Customiser::HasChangedSinceSave: inlined memcmp register assignment differs; 5 forms tried
+00618090 HubAreaInfo_Init: loop pointer biased by +4 in the original; 4 loop forms tried
+00618350 HubEpisodeInfo_FindFromEpisodeIndex: original reloads the s16 episode per use, ours CSEs it; 3 forms tried
+00618260 HubEpisodeInfo_Init: loop pointer biased by +4 in the original (as HubAreaInfo_Init); do-while, for and indexed forms tried
+00514ce0 ShopComputer::ActivateLevel: one scheduling difference (icon store vs push ebx); store order, buffer scope, ternary tried
+006183b0 Unk006183b0 (nearest HubEpisodeInfo special): list load via eax and a second induction variable for &info->sp2; 4 forms tried
+00558390 CRC_ProcessString: register allocation (orig keeps str in esi from entry), no source form changes it
+005583d0 CRC_ProcessStringN: same register allocation as CRC_ProcessString
+00558420 CRC_ProcessStringIgnoreCase: same register allocation as CRC_ProcessString
+00558460 CRC_ProcessStringNIgnoreCase: same register allocation as CRC_ProcessString
+00618550 Hub_CanStartMenu: register allocation (flags/mask swapped), 10 variants tried
+00639550 ObjOpponentStillThere: x87 facing test (dot kept on stack per arm), 16 spellings tried
+005a9500 Grapples_Reset: needs same-TU register-arg static Grapple_Reset 0x5a9370 (esi) and the 0x19c GRAPPLE_s bitfields
+006dd2a0 NuFParInterpretWord: check-then-reload of jump_ctx2[pos] (as 0x6dd400), 7 forms tried
+005af8a0 LineIntersectXY: heavy x87 (unordered compares on a 5-deep stack), saga form far off
 0041de50 ResetPlayerAI: scheduling of two i16 -1 stores, rest matches
 004e34b0 UpdateRadios: counter store scheduled before ebx init, 6 loop forms tried
-0061f4f0 CharScene_FindHSpecial: block order of the world branch, 4 forms tried
+0061f4c0 CharScene_FindHSpecial: block order of the world branch, 4 forms tried
 004854e0 GizBombGens_SetResetFlag: bitfield insert layout differs, 5 forms tried
 00485d90 GizBombGen_FindByName: null checks before the pushes in ours, 4 forms tried
-0066f6f0 edGizShadow_Load: our cl inlines one SetPreset(shadow, 1) call the original keeps
-00662c30 GizSpecial_FindByName: register swap in the found-path address, 3 forms tried
-0066edc0 Plugs_ClearProgress: mask stores interleave with memset pushes differently, 3 forms tried
-0066e780 Plugs_ReserveBufferSpace: original has an 8-byte stack local with a dead store, unexplained
-005e0260 Ledge_FindNearest: float local vs dead param home slot swapped (best/rounding temp)
-005ca470 Shards_Draw: rot3a load hoisted above the spinning branch in the original, 3 forms tried
-005cc110 GizBuildItMul: esi/edi swapped between player and build_amount, 3 forms tried
-0060bcd0 PushBlock_GetOutput: final je vs jmp-to-shared-jne, 5 forms tried
-0060bd90 PushBlocks_ClearProgress: header stores vs memset push scheduling, all 6 orders tried
-005aad30 Grapple_GetOutput: case 2 passes eax (=0) args, source expression unknown
+0066f6c0 edGizShadow_Load: our cl inlines one SetPreset(shadow, 1) call the original keeps
+00662c00 GizSpecial_FindByName: register swap in the found-path address, 3 forms tried
+0066ed90 Plugs_ClearProgress: mask stores interleave with memset pushes differently, 3 forms tried
+0066e750 Plugs_ReserveBufferSpace: original has an 8-byte stack local with a dead store, unexplained
+005e0240 Ledge_FindNearest: float local vs dead param home slot swapped (best/rounding temp)
+005ca450 Shards_Draw: rot3a load hoisted above the spinning branch in the original, 3 forms tried
+005cc0f0 GizBuildItMul: esi/edi swapped between player and build_amount, 3 forms tried
+0060bca0 PushBlock_GetOutput: final je vs jmp-to-shared-jne, 5 forms tried
+0060bd60 PushBlocks_ClearProgress: header stores vs memset push scheduling, all 6 orders tried
+005aad10 Grapple_GetOutput: case 2 passes eax (=0) args, source expression unknown
 00449bb0 AIProcessor_AddGizmos: esi/edi swap between counter and pointer, 3 forms tried
-005a9390 Grapple_Reset: depends on Grapple_ResetShadow's convention
-005a9520 Grapples_Reset: progress bit insert / dynamic loop register allocation
+005a9370 Grapple_Reset: depends on Grapple_ResetShadow's convention
+005a9500 Grapples_Reset: progress bit insert / dynamic loop register allocation
 0048f120 GizPanels_Load: body matches, gizpanel_sys check-then-reload/shrink-wrap prologue not reproduced
-005d93c0 GizmoBlowupTypeRemove: moved/last register vs spill choice swapped (4 forms)
-005d9210 GizmoBlowupTypeAdd: register allocation (special reload, -1 in ebx) and shared return tail
-005df0d0 GizmoBlowupBurstDraw: x87 commutative operand order in the MatrixReflection height sum (2 instructions); rest matches
-005dbd80 gizmoblowup_Load: near match; instance loop zero constant CSE'd into esi (orig immediates) and b11c/b11d block layout
-00634c70 GizmoPickups_Reset: near match, type_d compare operands land in swapped registers (edx/ecx)
-005ba620 Levers_Draw: code identical, stack frame layout differs (0x14c vs 0x148, frames[] slot sharing)
-0066e4b0 Plugs_Load: loop-head register swap (zero ecx vs eax), rest identical
-0066c3e0 Teleports_Load: register rotation from the 2nd EdFileRead on (eax vs ecx), structure identical
-00670280 GizMiniCut_Load: one register (movsx eax vs edx) on the first EdFileRead length
-0060bfa0 PushBlocks_Load: register choice (world ebx vs ebp+spill), body identical
-006784c0 Puzzles_Load: bitfield |= insert temp in dx vs orig ax (6 lines), rest matches
-00603df0 GameAnimSet_CreateObjectPool: imul operand load order (capacity/data_size) swapped, 2 lines
-00604b80 GameAnimSet_JumpToAnimPos: x87 operand order in clamp compares
-0066b7f0 GizFlock_AssignCreatures static: ebx/esi register swap
-0066bc00 GizFlock_FindExtraSpecial static: esi/edi register swap
-006d9540 NuFilePos: index temp esi vs eax in the 0x2000 branch (1 line)
-006dca60 NuFileInitEx: NuDatFileDecodeInit store order (-1 before NULLs)
-006db510 get_tok_rdpi: switch-char register, hex-loop shift in register, unrotated digit loop
-006d8ed0 NuDatFileDecodeNext: 64-bit pos update reloads unpack_file_info per half (volatile/static variants tried)
-006dad60 get_tok_rdpf: identifier loop spills p across GetMultiCharToken, ours rematerializes buf+pos (callers match)
-006dccf0 NuDatFileOpen: file_idx kept in edi (original spills to the mode slot), start/pos store order
-006decb0 NuDatFileLoadBuffer: inlined seek chain uses a bounds-checked small-file seek we do not have
-006d2810 NuHeapAllocAlignedNamed: follows SplitFreeBlock convention
-0x006deec0 NuDatOpenEx: block layout (failure tail inside retry loop) + ebp zero hoist; same size
-0x006dc5a0 NuSPrintfW: our cl inlines NuAsciiToUnicode, original calls it; buffer order swapped
-0x006dfde0 NuPPLoadBuffer: inlined bounds-checked seek retry loops, layout differs (see NuDatOpenEx)
-0x006dc1d0 NuStrICmpWC: second loop NuToUpper register choice (al/cl), saga body
-0x006d5880 NuPadProcessReadData: x87 clamp scheduling
-0x006e0650 GetLineW: switch register + case block order (jump table)
-0x006d5210 NuAPIInit: nuapi is a struct now; cl still sinks the imm stores (swap=5, multi=1) below the zero stores, statement order has no effect
-0x006e0e90 NuStringTableLoadCSV: inliner choices differ (NuAsciiToUnicode called in orig), saga body
-0x006e2090 NuMemFreeFn: inlined memcmp result materialised in ours
-0x006e23d0 NuMemDumpFn: loop-tail layout of the 0xfefefefe checks
-0x006e2cc0 bgThreadMain: bgProcActive->done = 1 reads the global twice (volatile-like) but the fn test reuses it; volatile cast fixes one, not both
-0x006e2ef0 bgProcAbortAll: only diff is edi pushed at entry (original) vs shrink-wrapped into the loop (ours); loop shape variants don't move it
+005d93a0 GizmoBlowupTypeRemove: moved/last register vs spill choice swapped (4 forms)
+005d91f0 GizmoBlowupTypeAdd: register allocation (special reload, -1 in ebx) and shared return tail
+005df0b0 GizmoBlowupBurstDraw: x87 commutative operand order in the MatrixReflection height sum (2 instructions); rest matches
+005dbd60 gizmoblowup_Load: near match; instance loop zero constant CSE'd into esi (orig immediates) and b11c/b11d block layout
+00634c40 GizmoPickups_Reset: near match, type_d compare operands land in swapped registers (edx/ecx)
+005ba600 Levers_Draw: code identical, stack frame layout differs (0x14c vs 0x148, frames[] slot sharing)
+0066e480 Plugs_Load: loop-head register swap (zero ecx vs eax), rest identical
+0066c3b0 Teleports_Load: register rotation from the 2nd EdFileRead on (eax vs ecx), structure identical
+00670250 GizMiniCut_Load: one register (movsx eax vs edx) on the first EdFileRead length
+0060bf70 PushBlocks_Load: register choice (world ebx vs ebp+spill), body identical
+00678490 Puzzles_Load: bitfield |= insert temp in dx vs orig ax (6 lines), rest matches
+00603dc0 GameAnimSet_CreateObjectPool: imul operand load order (capacity/data_size) swapped, 2 lines
+00604b50 GameAnimSet_JumpToAnimPos: x87 operand order in clamp compares
+0066b7c0 GizFlock_AssignCreatures static: ebx/esi register swap
+0066bbd0 GizFlock_FindExtraSpecial static: esi/edi register swap
+006d9510 NuFilePos: index temp esi vs eax in the 0x2000 branch (1 line)
+006dca30 NuFileInitEx: NuDatFileDecodeInit store order (-1 before NULLs)
+006db4e0 get_tok_rdpi: switch-char register, hex-loop shift in register, unrotated digit loop
+006d8ea0 NuDatFileDecodeNext: 64-bit pos update reloads unpack_file_info per half (volatile/static variants tried)
+006dad30 get_tok_rdpf: identifier loop spills p across GetMultiCharToken, ours rematerializes buf+pos (callers match)
+006dccc0 NuDatFileOpen: file_idx kept in edi (original spills to the mode slot), start/pos store order
+006dec80 NuDatFileLoadBuffer: inlined seek chain uses a bounds-checked small-file seek we do not have
+006d27e0 NuHeapAllocAlignedNamed: follows SplitFreeBlock convention
+0x006dee90 NuDatOpenEx: block layout (failure tail inside retry loop) + ebp zero hoist; same size
+0x006dc570 NuSPrintfW: our cl inlines NuAsciiToUnicode, original calls it; buffer order swapped
+0x006dfdb0 NuPPLoadBuffer: inlined bounds-checked seek retry loops, layout differs (see NuDatOpenEx)
+0x006dc1a0 NuStrICmpWC: second loop NuToUpper register choice (al/cl), saga body
+0x006d5850 NuPadProcessReadData: x87 clamp scheduling
+0x006e0620 GetLineW: switch register + case block order (jump table)
+0x006d51e0 NuAPIInit: nuapi is a struct now; cl still sinks the imm stores (swap=5, multi=1) below the zero stores, statement order has no effect
+0x006e0e60 NuStringTableLoadCSV: inliner choices differ (NuAsciiToUnicode called in orig), saga body
+0x006e2060 NuMemFreeFn: inlined memcmp result materialised in ours
+0x006e23a0 NuMemDumpFn: loop-tail layout of the 0xfefefefe checks
+0x006e2c90 bgThreadMain: bgProcActive->done = 1 reads the global twice (volatile-like) but the fn test reuses it; volatile cast fixes one, not both
+0x006e2ec0 bgProcAbortAll: only diff is edi pushed at entry (original) vs shrink-wrapped into the loop (ours); loop shape variants don't move it
 0x0046e4e0 Action_ThrowDetonator: only explode/targettable stack slots swapped; declaration orders tried
 0x004541f0 Action_SetSide: only the creature lookup in both inlined ActionApplySide copies (add ecx,[esi+0x224] vs load + [ecx+esi+0x50])
 0x00457750 Action_SnapToPosition: only x/y/z AIParamToFloat argument register order (process load vs lea [len+value+1])
 0x00456e00 Action_BigJump: only the radius fadd operand order (target->p4 vs obj->p4 loaded first)
 0x00454d10 Action_Kill: only the prologue zero register (orig obj=NULL in ebx feeds the inits; ours shares esi with the loop index)
-0x006d0850 Unk006d0850 (cutscene event update): original copies arg 1 into a local slot (frame 0x34 vs 0x30); rest of the structure matches
+0x006d0820 Unk006d0820 (cutscene event update): original copies arg 1 into a local slot (frame 0x34 vs 0x30); rest of the structure matches
 00459330 Action_EngageOpponent: 2.5 KB, first draft stubbed (packet register, circle bitfield toggle, x87 range tree)

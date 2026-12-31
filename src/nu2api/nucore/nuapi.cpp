@@ -25,7 +25,7 @@ void (*nuapi_endframe_callbackfn)(void) = 0;
 
 char UseCorrectDeadZoning = 0;
 
-// --- NuAPIInit: nuapi (saga NUAPI) is 0xf4 bytes at 0x00adf648; its fields
+// --- NuAPIInit: nuapi (saga NUAPI) is 0xf4 bytes at 0x00ade648; its fields
 // are separate globals in this tree.
 extern volatile i32 nuapi_forced_frame_time;
 
@@ -35,7 +35,7 @@ int nuapi_padrec_buffersize = 5242880;
 // NuKeyboardRead, NuOcclusionManagerBeginFrame, NuRndrFrameLights::Reset).
 void NuPortalInit(void);
 
-void NuTexUnk006e6ba0(void); // NuWaterReset
+void NuTexUnk006e6b70(void); // NuWaterReset
 void NuMouseRead(void);
 extern "C" void NuKeyboardRead(void);
 void NuOcclusionManagerBeginFrame(void);
@@ -85,15 +85,15 @@ extern "C" void NuMovieGrabFrame(void);
 extern "C" void NuScreenDump(void);
 class NuShadowLightManagerUnk;
 
-extern i32 g_unk0094d3a0; // app active
+extern i32 g_unk0094c3a0; // app active
 
-extern i32 g_unk009d1334;
+extern i32 g_unk009d0334;
 
 f32 elapsedShaderTimeAPI = 0.0f;
 
 extern f32 nu2api_paused;
 
-i32 g_unk00b03938 = 0;
+i32 g_unk00b02938 = 0;
 
 extern unsigned short *g_txt_GAMENAME;
 
@@ -113,7 +113,7 @@ static f32 g_configMsgTime = 6.0f;
   do {                                                                         \
     NuTimeGetTicksPS(&(t)->low, (u32 *)&(t)->high);                            \
     if ((t)->high < 0)                                                         \
-      Unk006d24b0();                                                           \
+      Unk006d2480();                                                           \
   } while (0)
 
 void NuTimeGet(NUTIME *t);
@@ -165,7 +165,7 @@ void NuAPIInit(void) {
 void NuFrameBegin(void) {
   nuapi.nuframe_begin_cnt++;
   NuPortalInit();
-  NuTexUnk006e6ba0();
+  NuTexUnk006e6b70();
   NuMouseRead();
   NuKeyboardRead();
   NuOcclusionManagerBeginFrame();
@@ -175,7 +175,7 @@ void NuFrameBegin(void) {
 // Scanlines left in this frame at the current refresh (name unknown):
 // returns 1 when fewer than min_lines remain, else lets the background
 // thread run and returns 0.
-int NuTimeUnk006d5320(int min_lines) {
+int NuTimeUnk006d52f0(int min_lines) {
   NUTIME now;
   NUTIME diff;
   int remaining = 0;
@@ -222,7 +222,7 @@ void PrintStartupString(int colour, char *fmt, ...) {
 }
 
 // Prints a pending message on the startup screen (name unknown).
-void NuUnk006d5500(void) {
+void NuUnk006d54d0(void) {
   if ((char *)GetPCStartupMessage() != 0)
     PrintStartupString(-1, (char *)GetPCStartupMessage());
 }
@@ -251,7 +251,7 @@ void NuAPISetCurrentGScene(void *gsc) { nuapi.current_gscene = gsc; }
 
 void NuPadUseCorrectDeadZoning(int state) { UseCorrectDeadZoning = state; }
 
-void NuFrameLimitUnk006db310(void) {
+void NuFrameLimitUnk006db2e0(void) {
   i32 frames;
   NUTIME cur;
   NUTIME delta;
@@ -270,12 +270,12 @@ void NuFrameLimitUnk006db310(void) {
     frames = 2;
     break;
   default:
-    Unk006d24b0();
+    Unk006d2480();
     break;
   }
   base = 1.0f / nuapi.fps;
   per = base * frames;
-  if (g_unk00b03938 == 0 || nuapi_forced_frame_time - nuapi.unk50 < frames) {
+  if (g_unk00b02938 == 0 || nuapi_forced_frame_time - nuapi.unk50 < frames) {
     if (nuapi_forced_frame_time - nuapi.unk50 < frames) {
       while (nuapi_forced_frame_time - nuapi.unk50 < frames)
         NuVideoWaitForVSync();
@@ -298,7 +298,7 @@ void NuFrameLimitUnk006db310(void) {
 // Scans the command line for PADRECORD/PADPLAY <file> (name unknown). The
 // original reads *argv again for the second comparison; volatile stands in for
 // whatever made it do so.
-void NuPadUnk006dd5d0(void) {
+void NuPadUnk006dd5a0(void) {
   int argc = nucmdline.argc;
   char **argv;
 
@@ -310,13 +310,13 @@ void NuPadUnk006dd5d0(void) {
       if (NuStrICmp(*argv, "PADRECORD") == 0) {
         argv++;
         if (--argc == 0)
-          Unk006d24b0();
+          Unk006d2480();
         nuapi.pad_record.filepath = *argv;
         nuapi.pad_record.mode = 1;
       } else if (NuStrICmp(*(char *volatile *)argv, "PADPLAY") == 0) {
         argv++;
         if (--argc == 0)
-          Unk006d24b0();
+          Unk006d2480();
         nuapi.pad_record.filepath = *argv;
         nuapi.pad_record.mode = 2;
       }
@@ -345,8 +345,8 @@ f32 NuFrameEnd(void) {
   NuWindAnimate((struct nuwind_s *)nuapi.wind, nuapi.frametime);
   NuOcclusionManagerEndFrame();
   NuDisplayListBeginCriticalSection();
-  if (!g_unk0094d3a0) {
-    if (g_unk009d1334) {
+  if (!g_unk0094c3a0) {
+    if (g_unk009d0334) {
       Sleep(1);
       NuProcessSystemEvents();
     } else {
@@ -354,7 +354,7 @@ f32 NuFrameEnd(void) {
       NuPCShowWinCursor(1);
       exclusive = NudxInput_SetMouseExclusive(0);
       NuSoundSystemSuspend();
-      while (!g_unk0094d3a0) {
+      while (!g_unk0094c3a0) {
         Sleep(10);
         if (!NuProcessSystemEvents())
           break;

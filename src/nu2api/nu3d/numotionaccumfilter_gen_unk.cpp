@@ -1,6 +1,6 @@
-// nu2api/nu3d: NuMotionAccumFilterGen (RTTI vtable 0x897cac; saga
+// nu2api/nu3d: NuMotionAccumFilterGen (RTTI vtable 0x89772c; saga
 // nupostfilter_generic.cpp). File name by analogy with the
-// nuprocesscolourfilter_gen.cpp anchor at 0x701e80; unproven.
+// nuprocesscolourfilter_gen.cpp anchor at 0x701e50; unproven.
 
 #include "../nucore/common.h"
 #include "../nucore/nuapi_unk.h"
@@ -35,21 +35,21 @@ extern i32 PCDeviceSamplerInvalidation[][2];
 
 #define MotionAccumSetShaders(shaders)                                         \
   {                                                                            \
-    Unk006fe540Shaders *shaders_v = (shaders);                                 \
+    Unk006fe510Shaders *shaders_v = (shaders);                                 \
     if (shaders_v != 0) {                                                      \
-      if (g_nutex_029dcbec != shaders_v->vertex) {                             \
+      if (g_nutex_029dbbec != shaders_v->vertex) {                             \
         PCDeviceSetVertexShader(shaders_v->vertex);                            \
-        g_nutex_029dcbec = shaders_v->vertex;                                  \
+        g_nutex_029dbbec = shaders_v->vertex;                                  \
       }                                                                        \
-      if (g_nutex_029dcbf0 != shaders_v->pixel) {                              \
+      if (g_nutex_029dbbf0 != shaders_v->pixel) {                              \
         PCDeviceSetPixelShader(shaders_v->pixel);                              \
-        g_nutex_029dcbf0 = shaders_v->pixel;                                   \
+        g_nutex_029dbbf0 = shaders_v->pixel;                                   \
       }                                                                        \
     } else {                                                                   \
       PCDeviceSetVertexShader(0);                                              \
       PCDeviceSetPixelShader(0);                                               \
-      g_nutex_029dcbec = 0;                                                    \
-      g_nutex_029dcbf0 = 0;                                                    \
+      g_nutex_029dbbec = 0;                                                    \
+      g_nutex_029dbbf0 = 0;                                                    \
     }                                                                          \
   }
 
@@ -79,7 +79,7 @@ extern i32 PCDeviceSamplerInvalidation[][2];
 
 // name is a pairing hint (saga-pc-guess): verify
 void NuMotionAccumFilterGen::render() {
-  i32 saved = g_unk029dcc24;
+  i32 saved = g_unk029dbc24;
   PCEffectTexView *color = ((PCEffectTexView *)g_d3dCoreGrab.textures[0]);
   f32 weights[256];
   f32 sum = 0.0f;
@@ -106,7 +106,7 @@ void NuMotionAccumFilterGen::render() {
   if (++current_frame == mode) {
     current_frame = 0;
   }
-  MotionAccumSetShaders((Unk006fe540Shaders *)program);
+  MotionAccumSetShaders((Unk006fe510Shaders *)program);
   f32 params[4];
   params[1] = 0.0f;
   params[2] = 0.0f;
@@ -117,29 +117,29 @@ void NuMotionAccumFilterGen::render() {
   MotionAccumBindTexture(color, 0);
   MOTION_ACCUM_SET_SAMPLING(accumulation_texture);
   MotionAccumBindTexture((PCEffectTexView *)accumulation_texture, 1);
-  FUN_006f4a80((Unk006f4a80Tex *)accumulation_texture, 0, 0);
+  FUN_006f4a50((Unk006f4a50Tex *)accumulation_texture, 0, 0);
   PCDeviceSetRenderState(0x16, 1);
   PCDeviceSetRenderState(0xf, 0);
   PCDeviceSetRenderState(0x1b, 0);
   PCDeviceSetRenderState(7, 0);
   PCDeviceSetRenderState(0x34, 0);
-  FUN_006e84a0();
-  MotionAccumSetShaders((Unk006fe540Shaders *)program);
+  FUN_006e8470();
+  MotionAccumSetShaders((Unk006fe510Shaders *)program);
   PCDeviceSetPixelShaderConstantsF(0x8a, params, 1);
   MOTION_ACCUM_SET_SAMPLING(color);
   MotionAccumBindTexture((PCEffectTexView *)accumulation_texture, 0);
   MOTION_ACCUM_SET_SAMPLING(accumulation_texture);
   MotionAccumBindTexture((PCEffectTexView *)accumulation_texture, 1);
-  FUN_006f49e0(saved);
+  FUN_006f49b0(saved);
   PCDeviceSetRenderState(0x16, 1);
   PCDeviceSetRenderState(0xf, 0);
   PCDeviceSetRenderState(0x1b, 0);
   PCDeviceSetRenderState(7, 0);
   PCDeviceSetRenderState(0x34, 0);
-  FUN_006e84a0();
+  FUN_006e8470();
 }
 
-f32 NuMotionAccumFilterGen::FUN_007017a0(i32 *out) {
+f32 NuMotionAccumFilterGen::FUN_00701770(i32 *out) {
   i32 n = f10;
   if (n == 0 || nuapi.forced_frame_time == 0.0f) {
     *out = 1;
@@ -156,11 +156,11 @@ f32 NuMotionAccumFilterGen::FUN_007017a0(i32 *out) {
   return r;
 }
 
-void Unk_006ea580(i32 *width, i32 *height);
-static f32 g_unk009a7680 = 0.5f;
-extern f32 g_unk02a109e0[16];
+void Unk_006ea550(i32 *width, i32 *height);
+static f32 g_unk009a6680 = 0.5f;
+extern f32 g_unk02a0f9e0[16];
 
-f32 *NuMotionAccumFilterGen::FUN_00701810() {
+f32 *NuMotionAccumFilterGen::FUN_007017e0() {
   if (frames <= 1)
     return 0;
   f32 t;
@@ -172,20 +172,20 @@ f32 *NuMotionAccumFilterGen::FUN_00701810() {
   } else if (frames == 2) {
     switch (current_frame % (frames * 2)) {
     case 0:
-      dx = -g_unk009a7680;
-      dy = g_unk009a7680;
+      dx = -g_unk009a6680;
+      dy = g_unk009a6680;
       break;
     case 1:
-      dx = g_unk009a7680;
-      dy = -g_unk009a7680;
+      dx = g_unk009a6680;
+      dy = -g_unk009a6680;
       break;
     case 2:
-      t = -g_unk009a7680;
+      t = -g_unk009a6680;
       dx = t;
       dy = t;
       break;
     case 3: {
-      f32 v = g_unk009a7680;
+      f32 v = g_unk009a6680;
       dx = v;
       dy = v;
     } break;
@@ -193,158 +193,158 @@ f32 *NuMotionAccumFilterGen::FUN_00701810() {
   } else if (frames == 3) {
     switch (current_frame % (frames * 2)) {
     case 0:
-      t = -g_unk009a7680;
+      t = -g_unk009a6680;
       dx = t;
       dy = t;
       break;
     case 1:
-      dx = g_unk009a7680;
-      dy = -g_unk009a7680;
+      dx = g_unk009a6680;
+      dy = -g_unk009a6680;
       break;
     case 2:
       dx = 0.0f;
-      dy = g_unk009a7680;
+      dy = g_unk009a6680;
       break;
     case 3:
-      dx = -g_unk009a7680;
-      dy = g_unk009a7680;
+      dx = -g_unk009a6680;
+      dy = g_unk009a6680;
       break;
     case 4: {
-      f32 v = g_unk009a7680;
+      f32 v = g_unk009a6680;
       dx = v;
       dy = v;
     } break;
     case 5:
       dx = 0.0f;
-      dy = -g_unk009a7680;
+      dy = -g_unk009a6680;
       break;
     }
   } else if (frames == 4) {
     switch (idx) {
     case 0:
-      dx = -g_unk009a7680;
-      dy = g_unk009a7680;
+      dx = -g_unk009a6680;
+      dy = g_unk009a6680;
       break;
     case 1: {
-      f32 v = g_unk009a7680;
+      f32 v = g_unk009a6680;
       dx = v;
       dy = v;
     } break;
     case 2:
-      t = -g_unk009a7680;
+      t = -g_unk009a6680;
       dx = t;
       dy = t;
       break;
     case 3:
-      dx = g_unk009a7680;
-      dy = -g_unk009a7680;
+      dx = g_unk009a6680;
+      dy = -g_unk009a6680;
       break;
     }
   } else if (frames == 8) {
     switch (idx) {
     case 0:
-      dx = -g_unk009a7680;
-      dy = g_unk009a7680;
+      dx = -g_unk009a6680;
+      dy = g_unk009a6680;
       break;
     case 1: {
-      f32 v = g_unk009a7680;
+      f32 v = g_unk009a6680;
       dx = v;
       dy = v;
     } break;
     case 2:
-      t = -g_unk009a7680;
+      t = -g_unk009a6680;
       dx = t;
       dy = t;
       break;
     case 3:
-      dx = g_unk009a7680;
-      dy = -g_unk009a7680;
+      dx = g_unk009a6680;
+      dy = -g_unk009a6680;
       break;
     case 4:
-      dx = g_unk009a7680 * -2.0;
+      dx = g_unk009a6680 * -2.0;
       dy = 0.0f;
       break;
     case 5:
       dx = 0.0f;
-      dy = g_unk009a7680 + g_unk009a7680;
+      dy = g_unk009a6680 + g_unk009a6680;
       break;
     case 6:
-      dx = g_unk009a7680 + g_unk009a7680;
+      dx = g_unk009a6680 + g_unk009a6680;
       dy = 0.0f;
       break;
     case 7:
       dx = 0.0f;
-      dy = g_unk009a7680 * -2.0;
+      dy = g_unk009a6680 * -2.0;
       break;
     }
   } else if (frames == 16) {
     switch (idx) {
     case 0:
-      dx = -g_unk009a7680;
+      dx = -g_unk009a6680;
       dy = 0.0f;
       break;
     case 1:
-      dx = -g_unk009a7680;
-      dy = g_unk009a7680;
+      dx = -g_unk009a6680;
+      dy = g_unk009a6680;
       break;
     case 2:
       dx = 0.0f;
-      dy = g_unk009a7680;
+      dy = g_unk009a6680;
       break;
     case 3: {
-      f32 v = g_unk009a7680;
+      f32 v = g_unk009a6680;
       dx = v;
       dy = v;
     } break;
     case 4:
-      dx = g_unk009a7680;
+      dx = g_unk009a6680;
       dy = 0.0f;
       break;
     case 5:
-      dx = g_unk009a7680;
-      dy = -g_unk009a7680;
+      dx = g_unk009a6680;
+      dy = -g_unk009a6680;
       break;
     case 6:
       dx = 0.0f;
-      dy = -g_unk009a7680;
+      dy = -g_unk009a6680;
       break;
     case 7:
-      t = -g_unk009a7680;
+      t = -g_unk009a6680;
       dx = t;
       dy = t;
       break;
     case 8:
-      dx = g_unk009a7680 * -2.0;
+      dx = g_unk009a6680 * -2.0;
       dy = 0.0f;
       break;
     case 9:
-      dx = g_unk009a7680 * -2.0;
-      dy = g_unk009a7680 + g_unk009a7680;
+      dx = g_unk009a6680 * -2.0;
+      dy = g_unk009a6680 + g_unk009a6680;
       break;
     case 10:
       dx = 0.0f;
-      dy = g_unk009a7680 + g_unk009a7680;
+      dy = g_unk009a6680 + g_unk009a6680;
       break;
     case 11: {
-      f32 v = g_unk009a7680 + g_unk009a7680;
+      f32 v = g_unk009a6680 + g_unk009a6680;
       dx = v;
       dy = v;
     } break;
     case 12:
-      dx = g_unk009a7680 + g_unk009a7680;
+      dx = g_unk009a6680 + g_unk009a6680;
       dy = 0.0f;
       break;
     case 13:
-      t = g_unk009a7680;
-      dx = g_unk009a7680 + t;
-      dy = g_unk009a7680 * -2.0;
+      t = g_unk009a6680;
+      dx = g_unk009a6680 + t;
+      dy = g_unk009a6680 * -2.0;
       break;
     case 14:
       dx = 0.0f;
-      dy = g_unk009a7680 * -2.0;
+      dy = g_unk009a6680 * -2.0;
       break;
     case 15: {
-      f32 v = g_unk009a7680 * -2.0;
+      f32 v = g_unk009a6680 * -2.0;
       dx = v;
       dy = v;
     } break;
@@ -352,15 +352,15 @@ f32 *NuMotionAccumFilterGen::FUN_00701810() {
   }
   u32 w = 0;
   u32 h = 0;
-  Unk_006ea580((i32 *)&w, (i32 *)&h);
-  memset(g_unk02a109e0, 0, 0x40);
-  g_unk02a109e0[0] = 1.0f;
-  g_unk02a109e0[5] = 1.0f;
-  g_unk02a109e0[10] = 1.0f;
-  g_unk02a109e0[15] = 1.0f;
-  g_unk02a109e0[12] = dx / w;
-  g_unk02a109e0[13] = dy / h;
-  return g_unk02a109e0;
+  Unk_006ea550((i32 *)&w, (i32 *)&h);
+  memset(g_unk02a0f9e0, 0, 0x40);
+  g_unk02a0f9e0[0] = 1.0f;
+  g_unk02a0f9e0[5] = 1.0f;
+  g_unk02a0f9e0[10] = 1.0f;
+  g_unk02a0f9e0[15] = 1.0f;
+  g_unk02a0f9e0[12] = dx / w;
+  g_unk02a0f9e0[13] = dy / h;
+  return g_unk02a0f9e0;
 }
 
 // Keeps the header-inline copies above alive until their real callers are

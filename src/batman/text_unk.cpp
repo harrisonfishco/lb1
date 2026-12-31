@@ -27,9 +27,9 @@
 
 typedef struct vufnt_s VUFNT;
 
-extern i32 g_unk0093546c;
-extern i32 g_unk0093547c;
-extern char *g_unk0093555c[7];
+extern i32 g_unk0093446c;
+extern i32 g_unk0093447c;
+extern char *g_unk0093455c[7];
 char *Text_ErrString = "";
 char *txt_NULL = "?";
 char *txt_UNKNOWN = "?";
@@ -41,8 +41,8 @@ char *txtpath_eb80 = "spanish";
 char *txtpath_eb84 = "danish";
 char *txtpath_eb88 = "japanese";
 i32 Text_Language = 2;
-extern LANGUAGEDATA g_unk0095ec80[];
-LANGUAGEDATA *Text_LanguageList = g_unk0095ec80;
+extern LANGUAGEDATA g_unk0095dc80[];
+LANGUAGEDATA *Text_LanguageList = g_unk0095dc80;
 i32 LANGUAGECOUNT = 6;
 i32 INTROTEXT_ID = -1;
 f32 INTROTEXT_SCALE = 0.79f;
@@ -54,50 +54,50 @@ f32 TextCrawlLineSpacing = 1.3f;
 u32 TextCrawlBlue = 255;
 u32 TextCrawlGreen = 111;
 u16 TextCrawlRotateX = 13107;
-f32 g_unk0095ebcc = 1.0f;
-f32 g_unk0095ebd0 = 1.0f;
-f32 g_unk0095ebd4 = 1.0f;
-f32 g_unk0095ebd8 = 1.0f;
+f32 g_unk0095dbcc = 1.0f;
+f32 g_unk0095dbd0 = 1.0f;
+f32 g_unk0095dbd4 = 1.0f;
+f32 g_unk0095dbd8 = 1.0f;
 VUFNT *app_fnt = 0;
 char **TTab = 0;
-char *g_unk00a957fc = 0;
-char *g_unk00a95800 = 0;
-char *g_unk00a95804 = 0;
-char *g_unk00a95808 = 0;
+char *g_unk00a947fc = 0;
+char *g_unk00a94800 = 0;
+char *g_unk00a94804 = 0;
+char *g_unk00a94808 = 0;
 char *LEGOASCII_BIGARROW = NULL;
 u32 *Text_StringBits = 0;
-void *g_unk00a95818 = 0;
-i16 *g_unk00a9581c = 0;
-void *g_unk00a95820 = 0;
-i16 *g_unk00a95824 = 0;
-void *g_unk00a95828 = 0;
-i16 *g_unk00a9582c = 0;
-i16 *g_unk00a95830 = 0;
-i16 *g_unk00a95834 = 0;
-i16 *g_unk00a95838 = 0;
-void *g_unk00a9583c = 0;
-i16 *g_unk00a95840 = 0;
-i16 *g_unk00a95844 = 0;
-i16 *g_unk00a95848 = 0;
-i16 *g_unk00a9584c = 0;
-i16 *g_unk00a95850 = 0;
-i16 *g_unk00a95854 = 0;
-i16 *g_unk00a95858 = 0;
-i16 *g_unk00a9585c = 0;
-i16 *g_unk00a95860 = 0;
-i16 *g_unk00a95868 = 0;
-i16 *g_unk00a9586c = 0;
-i16 *g_unk00a95870 = 0;
-i16 *g_unk00a95874 = 0;
-i16 *g_unk00a95878 = 0;
-i16 *g_unk00a9587c = 0;
-i16 *g_unk00a95880 = 0;
+void *g_unk00a94818 = 0;
+i16 *g_unk00a9481c = 0;
+void *g_unk00a94820 = 0;
+i16 *g_unk00a94824 = 0;
+void *g_unk00a94828 = 0;
+i16 *g_unk00a9482c = 0;
+i16 *g_unk00a94830 = 0;
+i16 *g_unk00a94834 = 0;
+i16 *g_unk00a94838 = 0;
+void *g_unk00a9483c = 0;
+i16 *g_unk00a94840 = 0;
+i16 *g_unk00a94844 = 0;
+i16 *g_unk00a94848 = 0;
+i16 *g_unk00a9484c = 0;
+i16 *g_unk00a94850 = 0;
+i16 *g_unk00a94854 = 0;
+i16 *g_unk00a94858 = 0;
+i16 *g_unk00a9485c = 0;
+i16 *g_unk00a94860 = 0;
+i16 *g_unk00a94868 = 0;
+i16 *g_unk00a9486c = 0;
+i16 *g_unk00a94870 = 0;
+i16 *g_unk00a94874 = 0;
+i16 *g_unk00a94878 = 0;
+i16 *g_unk00a9487c = 0;
+i16 *g_unk00a94880 = 0;
 void (*Text_GameSetLanguageFn)(i32 language) = 0;
 u16 TextCrawlRotateY = 0;
 u16 TextCrawlRotateZ = 0;
 u32 TextCrawlRed = 0;
 i32 permbuffer_size = 0;
-VARIPTR g_unk00a9589c = {0};
+VARIPTR g_unk00a9489c = {0};
 union variptr_u;
 variptr_u permbuffer_base = {0};
 
@@ -158,9 +158,9 @@ extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 // from saga-pc legogame/pcbatman.cpp
 void FUN_004087e0(void) {
   permbuffer_base.void_ptr =
-      NuMemAllocFn(g_unk0093547c, ".\\pcbatman.cpp", 0x66);
-  superbuffer_end.addr = permbuffer_base.addr + (u32)g_unk0093547c;
-  g_unk00a9589c = permbuffer_base;
+      NuMemAllocFn(g_unk0093447c, ".\\pcbatman.cpp", 0x66);
+  superbuffer_end.addr = permbuffer_base.addr + (u32)g_unk0093447c;
+  g_unk00a9489c = permbuffer_base;
 }
 
 void Unk_00408820(void) {}
@@ -207,7 +207,7 @@ extern "C" void InitPadDescriptors(const u16 *first, const u16 *second,
                                    const i8 *order);
 void InitGameBeforeConfig(void);
 void InitPanel(i32 widescreen);
-void Unk_006f11e0(void);
+void Unk_006f11b0(void);
 void NuTimeBarInit(void);
 struct nucamera_s *NuCameraCreate(void);
 i32 NuTimeBarCreateSet(i32 *colours);
@@ -225,38 +225,38 @@ struct Unk408900Settings {
   i32 GetMusicVolume() { return music_volume; }
   i32 GetMasterVolume() { return master_volume; }
 };
-f32 SetSfxVolumeFromOptions0059f430(OPTIONSSAVE_s *options);
-f32 SetMusicVolumeFromOptions0059f3c0(OPTIONSSAVE_s *options);
+f32 SetSfxVolumeFromOptions0059f410(OPTIONSSAVE_s *options);
+f32 SetMusicVolumeFromOptions0059f3a0(OPTIONSSAVE_s *options);
 void saveloadInit(VARIPTR *buffer, VARIPTR end, i32 size, const char *product,
                   const char *icon, const char *title, i32 flags);
 
 extern variptr_u permbuffer_end;
-extern char g_unk009be490[260];
+extern char g_unk009bd490[260];
 struct FRAME_PAD;
-extern i32 g_unk00a97b88[2];
-extern i32 g_unk009be48c;
-extern i32 g_unk009be594;
-extern i32 g_unk009be5a0;
-extern i32 g_unk009be59c;
-extern char *g_unk00940ef4;
-extern char g_unk00940ef8[12];
+extern i32 g_unk00a96b88[2];
+extern i32 g_unk009bd48c;
+extern i32 g_unk009bd594;
+extern i32 g_unk009bd5a0;
+extern i32 g_unk009bd59c;
+extern char *g_unk0093fef4;
+extern char g_unk0093fef8[12];
 struct nucamera_s;
 extern nucamera_s *pNuCam;
-extern i32 g_unk00a95fe8;
-extern i32 g_unk00a95fb4;
-extern i32 g_unk00a95fb8;
-extern i32 g_unk00a95fbc;
+extern i32 g_unk00a94fe8;
+extern i32 g_unk00a94fb4;
+extern i32 g_unk00a94fb8;
+extern i32 g_unk00a94fbc;
 
 extern "C" void InitOnce(i32 argc, char **argv) {
   permbuffer_base.void_ptr =
-      NuMemAllocFn(g_unk0093547c, ".\\pcbatman.cpp", 0x66);
-  superbuffer_end.addr = permbuffer_base.addr + (u32)g_unk0093547c;
-  g_unk00a9589c = permbuffer_base;
+      NuMemAllocFn(g_unk0093447c, ".\\pcbatman.cpp", 0x66);
+  superbuffer_end.addr = permbuffer_base.addr + (u32)g_unk0093447c;
+  g_unk00a9489c = permbuffer_base;
   InitGameBeforeConfig();
-  NuFileSetAppDirectory(g_unk009be490);
-  NuFileSetAppDirectory(g_unk009be490);
-  ((void (*)(f32, f32, i32))Unk_006f11e0)(1.0f, 0.5f, 0);
-  Game_NuPad = (FRAME_PAD **)(g_unk00a97b88);
+  NuFileSetAppDirectory(g_unk009bd490);
+  NuFileSetAppDirectory(g_unk009bd490);
+  ((void (*)(f32, f32, i32))Unk_006f11b0)(1.0f, 0.5f, 0);
+  Game_NuPad = (FRAME_PAD **)(g_unk00a96b88);
   i16 first[] = {0x1e, 0x20, 0x11, 0x1f, -1,   -1,   -1,   -1, -1,
                  -1,   0x1d, 0x39, 0x25, 0x24, 0x16, 0x23, -1, -1,
                  -1,   0x1c, -1,   -1,   -1,   -1,   -1};
@@ -267,21 +267,21 @@ extern "C" void InitOnce(i32 argc, char **argv) {
                 23, 4, 5, 6, 7,  8,  10, 11, 9,  -1};
   InitPadDescriptors((const u16 *)first, NULL, (const u16 *)third, NULL, order);
 
-  NuInitHardware(&permbuffer_base, &superbuffer_end, 4, g_unk009be59c, 0x18,
-                 g_unk0093555c, 7, 6, g_unk0093546c, 7, g_unk009be5a0, 0x19,
-                 "game.dat", 8, &__ImageBase, 0x12, g_unk00a96070 ? 8 : 0, 0x21,
-                 0x200, g_unk00a96070 ? 0x100 : 0xe0, 0x1a, 0x602, 0x15, 1, 5,
-                 &g_unk009be594, g_unk00a28b4c ? 0x1c : 0xa, 0, 0x640, 0, 0,
+  NuInitHardware(&permbuffer_base, &superbuffer_end, 4, g_unk009bd59c, 0x18,
+                 g_unk0093455c, 7, 6, g_unk0093446c, 7, g_unk009bd5a0, 0x19,
+                 "game.dat", 8, &__ImageBase, 0x12, g_unk00a95070 ? 8 : 0, 0x21,
+                 0x200, g_unk00a95070 ? 0x100 : 0xe0, 0x1a, 0x602, 0x15, 1, 5,
+                 &g_unk009bd594, g_unk00a27b4c ? 0x1c : 0xa, 0, 0x640, 0, 0,
                  0xb, 5, 0x1fff, 0xe, (i32 *)Game_NuPad, 0xf,
                  ((i32 *)Game_NuPad) + 1, 0x2e, "LEGO\xae Batman\x99", 0x2d,
                  "LEGO\xae Batman\x99", 0x2f,
                  "Warner Bros Interactive Entertainment\\LEGOBatman", 0x30,
                  "Warner Bros. Interactive Entertainment", 0x31, "LEGO Batman",
-                 0x35, g_unk009be48c, 0x33, 0, 0x48, 1, 0x49, 1, 0x4b, 1, 0x4d,
+                 0x35, g_unk009bd48c, 0x33, 0, 0x48, 1, 0x49, 1, 0x4b, 1, 0x4d,
                  1, 0x5b, 8, 0x54, 1, 0x5c, 0x65, 0);
 
   if (NuRegionGet() != 2) {
-    g_unk00a96070 = 1;
+    g_unk00a95070 = 1;
   }
   i32 m = g_PCSettings.widescreen;
   if (m == 3) {
@@ -291,10 +291,10 @@ extern "C" void InitOnce(i32 argc, char **argv) {
   NuTimeBarInit();
   pNuCam = (nucamera_s *)(NuCameraCreate());
   InitPanel(Game_->options.widescreen);
-  g_unk00a95fe8 = NuTimeBarCreateSet(NULL);
-  g_unk00a95fb4 = NuTimeBarCreateSet(NULL);
-  g_unk00a95fb8 = NuTimeBarCreateSet(NULL);
-  g_unk00a95fbc = NuTimeBarCreateSet(NULL);
+  g_unk00a94fe8 = NuTimeBarCreateSet(NULL);
+  g_unk00a94fb4 = NuTimeBarCreateSet(NULL);
+  g_unk00a94fb8 = NuTimeBarCreateSet(NULL);
+  g_unk00a94fbc = NuTimeBarCreateSet(NULL);
   Game_->options.sfx_volume =
       (u8)(*(Unk408900Settings *)&g_PCSettings.file_version).GetSfxVolume();
   Game_->options.music_volume =
@@ -302,10 +302,10 @@ extern "C" void InitOnce(i32 argc, char **argv) {
   Game_->options.master_volume =
       (u8)(*(Unk408900Settings *)&g_PCSettings.file_version).GetMasterVolume();
   Game_->options.music_enabled = (g_PCSettings.music_enabled != 0);
-  SetSfxVolumeFromOptions0059f430(&Game_->options);
-  SetMusicVolumeFromOptions0059f3c0(&Game_->options);
-  saveloadInit(&permbuffer_base, permbuffer_end, 0x7e18, g_unk009cabdc,
-               g_unk00940ef4, g_unk00940ef8, 4);
+  SetSfxVolumeFromOptions0059f410(&Game_->options);
+  SetMusicVolumeFromOptions0059f3a0(&Game_->options);
+  saveloadInit(&permbuffer_base, permbuffer_end, 0x7e18, g_unk009c9bdc,
+               g_unk0093fef4, g_unk0093fef8, 4);
 }
 
 i32 Text_ExpandButtonString(char *input, char *output) {
@@ -342,32 +342,32 @@ i32 Text_ExpandButtonString(char *input, char *output) {
 
 void TextNoOp(void) {}
 
-extern u32 g_unk0095f728;
-extern u32 g_unk0095f72c;
-extern u32 g_unk0095f730;
-extern u32 g_unk0095f734;
-extern u32 g_unk0095f778;
-extern u32 g_unk0095f77c;
+extern u32 g_unk0095e728;
+extern u32 g_unk0095e72c;
+extern u32 g_unk0095e730;
+extern u32 g_unk0095e734;
+extern u32 g_unk0095e778;
+extern u32 g_unk0095e77c;
 
 void FUN_004090c0(void) {
-  g_unk0095f728 = 0x40;
-  g_unk0095f72c = 0x80;
-  g_unk0095f730 = 0x20;
-  g_unk0095f734 = 0x10;
-  g_unk0095f750 = 0x840;
-  g_unk0095f77c = 0x120;
-  g_unk0095f778 = 0x20;
+  g_unk0095e728 = 0x40;
+  g_unk0095e72c = 0x80;
+  g_unk0095e730 = 0x20;
+  g_unk0095e734 = 0x10;
+  g_unk0095e750 = 0x840;
+  g_unk0095e77c = 0x120;
+  g_unk0095e778 = 0x20;
   if (Text_Language != 0) {
-    g_unk0095f778 = 0x40;
+    g_unk0095e778 = 0x40;
   }
 }
 
-void FUN_006f0220(f32 a, f32 b, i32 c, i32 d, i32 e, i32 f, f32 g, f32 h,
+void FUN_006f01f0(f32 a, f32 b, i32 c, i32 d, i32 e, i32 f, f32 g, f32 h,
                   f32 i);
 
 void Unk_00409130(void) {}
 
 void FUN_00409140(void) {
-  FUN_006f0220(GameFog.start, GameFog.end, (i32)GameFog.colour, 0, 0, 1,
+  FUN_006f01f0(GameFog.start, GameFog.end, (i32)GameFog.colour, 0, 0, 1,
                GameFog.density, GameFog.f38, GameFog.f3c);
 }

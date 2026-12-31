@@ -33,10 +33,10 @@ typedef struct NUDISPLAY_LIST_VIEW { // size 0x84
 struct PartList_s {                // size 0x44
   struct PartScene_s *scene;       // 0x00
   i32 material_id;                 // 0x04
-  struct Unk6eaf10 *state;         // 0x08
+  struct Unk6eaee0 *state;         // 0x08
   u8 *mtl_item;                    // 0x0c
-  struct DynItem732a40 *first;     // 0x10
-  struct Unk006f16d0Cmd *mtl_last; // 0x14
+  struct DynItem7329f0 *first;     // 0x10
+  struct Unk006f16a0Cmd *mtl_last; // 0x14
   u8 *dynamic_geometry;            // 0x18
   u8 pad1c[8];
   u8 *items; // 0x24
@@ -52,7 +52,7 @@ struct UnkAnimSceneList { // size 0x518
   i32 new_material_count;                  // 0x494
   struct NUMTL_PS **new_materials;         // 0x498
   u32 deleted_material_count;              // 0x49c
-  struct Unk71fe90Obj **deleted_materials; // 0x4a0
+  struct Unk71fe40Obj **deleted_materials; // 0x4a0
   u8 *material_used;                       // 0x4a4
   i32 default_sort_flags;                  // 0x4a8
   u32 material_buffer;                     // 0x4ac

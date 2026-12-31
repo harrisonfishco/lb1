@@ -21,44 +21,44 @@
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Swaps the current dat (0x00b03884), returning the old one.
+// Swaps the current dat (0x00b02884), returning the old one.
 extern "C" void *NuDatSet(void *value);
 
 extern i32 StartupDatCount;
 typedef struct nudathdr_s NUDATHDR; // saga-pc nu2api/nufile/nufile.h
 extern NUDATHDR *StartupDatList[7];
 
-struct Unk_00525e50_s {
+struct Unk_00525e30_s {
   u8 unk_00[0x480];
   i32 value; // 0x480
   i32 Get();
 };
 
-i32 Unk_00525e50_s::Get() { return value; }
+i32 Unk_00525e30_s::Get() { return value; }
 
-struct Unk_00525e60_s {
+struct Unk_00525e40_s {
   u8 unk_00[0x10];
   i32 value; // 0x10
   i32 *Get();
 };
 
-i32 *Unk_00525e60_s::Get() { return &value; }
+i32 *Unk_00525e40_s::Get() { return &value; }
 
-struct Unk_00525e70_s {
+struct Unk_00525e50_s {
   u8 unk_00[0x1ac];
   i32 value; // 0x1ac
   i32 *Get();
 };
 
-i32 *Unk_00525e70_s::Get() { return &value; }
+i32 *Unk_00525e50_s::Get() { return &value; }
 
-struct Unk_00525e80_s {
+struct Unk_00525e60_s {
   u8 unk_00[0x600];
   u8 value; // 0x600
   void Set(u8 v);
 };
 
-void Unk_00525e80_s::Set(u8 v) { value = v; }
+void Unk_00525e60_s::Set(u8 v) { value = v; }
 
 extern PC_FRAME_STATS PcFrameStats;
 
@@ -69,7 +69,7 @@ extern "C" void PcFrameStatsReset(void) {
 extern i32 NuLanguageGet(void);
 
 // The fields of the D3D device object (class in pc/d3dCore.cpp) read here.
-struct Unk525eb0Device {
+struct Unk525e90Device {
   u8 pad0[0xd4];
   u32 vertex_shader_version; // caps.VertexShaderVersion
   u8 padd8[0xdc - 0xd8];
@@ -86,9 +86,9 @@ struct Unk525eb0Device {
 };
 struct CD3DCoreGrab;
 extern CD3DCoreGrab g_d3dCoreGrab;
-extern u8 g_unk009d10d0;
+extern u8 g_unk009d00d0;
 extern i32 PCDeviceHardwareVertexProcessingPC;
-extern u8 g_unk009d10c8;
+extern u8 g_unk009d00c8;
 
 // g_PCSettings.force_shader_model.
 
@@ -99,13 +99,13 @@ public:
 extern CNuConsole g_nuConsole;
 
 // from saga-pc nu2api/input_runtime.cpp (PcConfigureInputGraphicsCaps)
-extern "C" i32 FUN_00525eb0(void) {
-  if (g_unk009d10d0) {
+extern "C" i32 FUN_00525e90(void) {
+  if (g_unk009d00d0) {
     return 1;
   }
-  u32 vertex = (*(Unk525eb0Device *)&g_d3dCoreGrab).vertex_shader_version;
-  u32 pixel = (*(Unk525eb0Device *)&g_d3dCoreGrab).pixel_shader_version;
-  g_unk009d10d0 = 1;
+  u32 vertex = (*(Unk525e90Device *)&g_d3dCoreGrab).vertex_shader_version;
+  u32 pixel = (*(Unk525e90Device *)&g_d3dCoreGrab).pixel_shader_version;
+  g_unk009d00d0 = 1;
   if (vertex >= 0xfffe0101 && pixel >= 0xffff0101) {
     PCDeviceHardwareVertexProcessingPC = 1;
   }
@@ -120,21 +120,21 @@ extern "C" i32 FUN_00525eb0(void) {
   }
   if (!PCDeviceHardwareVertexProcessingPC) {
     if (pixel >= 0xffff0100) {
-      (*(Unk525eb0Device *)&g_d3dCoreGrab).SetForceSoftware(1);
+      (*(Unk525e90Device *)&g_d3dCoreGrab).SetForceSoftware(1);
       PCDeviceHardwareVertexProcessingPC = 1;
-    } else if ((*(Unk525eb0Device *)&g_d3dCoreGrab).GetVendorId() == 0x8086) {
-      (*(Unk525eb0Device *)&g_d3dCoreGrab).SetForceSoftware(1);
+    } else if ((*(Unk525e90Device *)&g_d3dCoreGrab).GetVendorId() == 0x8086) {
+      (*(Unk525e90Device *)&g_d3dCoreGrab).SetForceSoftware(1);
       PCDeviceHardwareVertexProcessingPC = 1;
-      if ((*(Unk525eb0Device *)&g_d3dCoreGrab).GetDeviceId() == 0x2572 ||
-          (*(Unk525eb0Device *)&g_d3dCoreGrab).GetDeviceId() == 0x3582 ||
-          (*(Unk525eb0Device *)&g_d3dCoreGrab).GetDeviceId() == 0x2562 ||
-          (*(Unk525eb0Device *)&g_d3dCoreGrab).GetDeviceId() == 0x3577) {
-        g_unk009d10c8 = 1;
+      if ((*(Unk525e90Device *)&g_d3dCoreGrab).GetDeviceId() == 0x2572 ||
+          (*(Unk525e90Device *)&g_d3dCoreGrab).GetDeviceId() == 0x3582 ||
+          (*(Unk525e90Device *)&g_d3dCoreGrab).GetDeviceId() == 0x2562 ||
+          (*(Unk525e90Device *)&g_d3dCoreGrab).GetDeviceId() == 0x3577) {
+        g_unk009d00c8 = 1;
       }
     }
   }
-  if ((*(Unk525eb0Device *)&g_d3dCoreGrab).GetVendorId() == 0x10de) {
-    switch ((*(Unk525eb0Device *)&g_d3dCoreGrab).GetDeviceId()) {
+  if ((*(Unk525e90Device *)&g_d3dCoreGrab).GetVendorId() == 0x10de) {
+    switch ((*(Unk525e90Device *)&g_d3dCoreGrab).GetDeviceId()) {
     case 0x311:
     case 0x312:
     case 0x314:
@@ -151,8 +151,8 @@ extern "C" i32 FUN_00525eb0(void) {
       }
       break;
     }
-  } else if ((*(Unk525eb0Device *)&g_d3dCoreGrab).GetVendorId() == 0x8086) {
-    switch ((*(Unk525eb0Device *)&g_d3dCoreGrab).GetDeviceId()) {
+  } else if ((*(Unk525e90Device *)&g_d3dCoreGrab).GetVendorId() == 0x8086) {
+    switch ((*(Unk525e90Device *)&g_d3dCoreGrab).GetDeviceId()) {
     case 0x2582:
     case 0x2772:
     case 0x29b2:
@@ -220,14 +220,14 @@ extern "C" i32 FUN_00525eb0(void) {
   }
   return 1;
 }
-void FUN_00528e60(i32 a, i32 b);
+void FUN_00528e40(i32 a, i32 b);
 extern "C" i32 PCDeviceShowCursor(i32 show);
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 extern HINSTANCE g_hinstance;
 extern HWND g_hwnd;
 i32 NuKeyboardPlatformStartup(void) {
-  FUN_00525eb0();
-  FUN_00528e60((i32)g_hwnd, (i32)g_hinstance);
+  FUN_00525e90();
+  FUN_00528e40((i32)g_hwnd, (i32)g_hinstance);
   SetCursor(NULL);
   PCDeviceShowCursor(0);
   PCDeviceSetRenderState(0x16, 1);
@@ -237,7 +237,7 @@ i32 NuKeyboardPlatformStartup(void) {
 extern "C" void NuIsRenderingPossible() {}
 
 struct nudathdr_s *NuDatOpen(char *filepath, variptr_u *buf, i32 *unused);
-extern void NuSoundSetUnk009e6e18(int value);
+extern void NuSoundSetUnk009e5e18(int value);
 
 void NuWin32InitDATFiles(const char **names, i32 count, void *arena) {
   i32 index;
@@ -249,7 +249,7 @@ void NuWin32InitDATFiles(const char **names, i32 count, void *arena) {
           NuDatOpen((char *)names[index], (variptr_u *)arena, NULL);
     }
     NuDatSet(StartupDatList[0]);
-    NuSoundSetUnk009e6e18((int)StartupDatList[0]);
+    NuSoundSetUnk009e5e18((int)StartupDatList[0]);
   }
 }
 
@@ -258,7 +258,7 @@ extern "C" void NuWin32SetDFS(i32 index) {
     NuDatSet(StartupDatList[index]);
 }
 
-extern i32 g_nuWin32Unk009d1354; // launched from Media Center
+extern i32 g_nuWin32Unk009d0354; // launched from Media Center
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/startup_dats.c

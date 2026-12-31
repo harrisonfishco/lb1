@@ -18,12 +18,12 @@
 #include "../nu2api/numath/nuvec.h"
 #include "unk_0041d1c0.h"
 
-i32 g_unk00936b74 = 3;
-i32 g_unk00936b78 = 1;
+i32 g_unk00935b74 = 3;
+i32 g_unk00935b78 = 1;
 i8 DropInPendingPlayer = -1;
 i8 DropInConfigurationPlayer = -1;
-u8 g_unk00936c58[2] = {5, 5};
-i16 g_unk00936c5c[2] = {-1, -1};
+u8 g_unk00935c58[2] = {5, 5};
+i16 g_unk00935c5c[2] = {-1, -1};
 
 extern "C" NUCAMERA global_camera;
 extern i32 VehicleArea;
@@ -138,9 +138,9 @@ struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
 extern i32 Arcade;
 extern GameObject_s *player;
-extern i32 g_unk00966620;
+extern i32 g_unk00965620;
 extern numtx_s numtx_identity;
-extern i32 g_unk00ab0938;
+extern i32 g_unk00aaf938;
 i32 NuCameraClipTestSphere(nuvec_s *v, f32 r, numtx_s *m);
 void ResetPlayerMoves(GameObject_s *object);
 void Player_ClearContext(GameObject_s *object, i32 mode);
@@ -149,9 +149,9 @@ void GameObjectOrigin(GameObject_s *object);
 i32 AddGameDebris(struct APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
 i32 FUN_0042e010(GameObject_s *object) {
-  if (FreePlay != 0 && g_unk00936b74 >= 2 &&
-      (VehicleArea == 0 || g_unk00ab0938 == 0) &&
-      (Arcade != 0 || g_unk00936b78 != 0) && object->p1158 == 0 &&
+  if (FreePlay != 0 && g_unk00935b74 >= 2 &&
+      (VehicleArea == 0 || g_unk00aaf938 == 0) &&
+      (Arcade != 0 || g_unk00935b78 != 0) && object->p1158 == 0 &&
       (((CInfoEntry *)CInfo)[object->character_context].flags & 0x8000) == 0 &&
       object->character_context != 0x2b && object->b254 == 0 &&
       (object->tag_flags & 2) == 0) {
@@ -174,7 +174,7 @@ i32 FUN_0042e010(GameObject_s *object) {
       InitSurfaceInfo(object);
       SetObjOnSurface(object, 1);
       GameObjectOrigin(object);
-      AddGameDebris(WORLD->debris_sys, g_unk00966620,
+      AddGameDebris(WORLD->debris_sys, g_unk00965620,
                     &object->collision_position);
       return 1;
     }
@@ -183,7 +183,7 @@ i32 FUN_0042e010(GameObject_s *object) {
 }
 
 extern u8 MissionPacket[];
-extern i32 g_unk00ab0938;
+extern i32 g_unk00aaf938;
 void NuPadSetStatus(int slot, int state);
 extern void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags,
                               i32 volume);
@@ -208,7 +208,7 @@ void FUN_0042e280(i32 player, i32 resume, i32 quiet, i32 unused) {
     i32 b = (i16)o->movement_lean_angle;
     i32 c = (i16)o->tertiary_lean_angle;
     ReleaseEat(o);
-    if (VehicleArea != 0 && g_unk00ab0938 != 0) {
+    if (VehicleArea != 0 && g_unk00aaf938 != 0) {
       FUN_0041db30(o, o->p54);
       o->secondary_lean_angle = a;
       o->movement_lean_angle = b;
@@ -216,7 +216,7 @@ void FUN_0042e280(i32 player, i32 resume, i32 quiet, i32 unused) {
     }
     SetPlayerControl(o, 0);
     FUN_0041e4f0(o);
-    if (VehicleArea != 0 && g_unk00ab0938 != 0) {
+    if (VehicleArea != 0 && g_unk00aaf938 != 0) {
       FUN_0042de00(o);
     }
     if ((u8)o->b257 == 0 && (u8)o->character_context != 0x2b) {
@@ -225,7 +225,7 @@ void FUN_0042e280(i32 player, i32 resume, i32 quiet, i32 unused) {
       PlayerProgress[player].hitpoints = o->hitpoints;
     }
     o->powerup_time = 0.0f;
-    if (VehicleArea != 0 && g_unk00ab0938 != 0) {
+    if (VehicleArea != 0 && g_unk00aaf938 != 0) {
       GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
     } else {
       GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
@@ -256,15 +256,15 @@ public:
   static i32 AllowPlayerDropOut();
 };
 
-extern i32 g_unk009cae58;
+extern i32 g_unk009c9e58;
 extern i32 Paused;
 extern f32 drop_back_in_timer;
 extern i32 MiniCutCam;
 
 extern i32 CUTSTOPGAME;
-extern i32 g_unk00acb7b4;
+extern i32 g_unk00aca7b4;
 extern i32 BonusWinner;
-extern f32 g_unk0093af98;
+extern f32 g_unk00939f98;
 extern f32 TOGGLEHOLDTIME;
 struct TIMER_s;
 extern TIMER_s JoinInTimer;
@@ -276,7 +276,7 @@ i32 PcInput_ScanForAnyInput(u32 mask, u8 flags, i32 *out1, i32 *out2,
 extern "C" i32 PcInput_GetFirstKeyboardPort(void);
 extern "C" i32 PcInput_PortIsKeyboard(i32 port);
 extern "C" i32 PcInput_RemapVirtualKeyboard(i32 port, i32 slot);
-void PcInput_Call520530(i32 a, i32 b);
+void PcInput_Call5204f0(i32 a, i32 b);
 void PauseGame(i32 pad_index);
 void PcControlInit(i32 a, i32 b, i32 c, u8 d);
 menu_s *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
@@ -308,7 +308,7 @@ i32 PlayersDropInOut() {
   i32 drop_index;
   i32 index;
   FUN_0042def0();
-  if (g_unk009cae58 != 0) {
+  if (g_unk009c9e58 != 0) {
     return 0;
   }
   menu = GetMenuID();
@@ -328,7 +328,7 @@ i32 PlayersDropInOut() {
           }
           break;
         }
-        if (g_unk00936b74 == 3 && FUN_0042e010(object)) {
+        if (g_unk00935b74 == 3 && FUN_0042e010(object)) {
           force_join = 1;
           break;
         }
@@ -349,22 +349,22 @@ i32 PlayersDropInOut() {
     input_join = 0;
     port0 = NuPadGetPort(0);
     if (port0 >= 0) {
-      g_unk00936c5c[0] = (i16)port0;
+      g_unk00935c5c[0] = (i16)port0;
     }
     port = NuPadGetPort(1);
     if (port >= 0) {
-      g_unk00936c5c[1] = (i16)port;
+      g_unk00935c5c[1] = (i16)port;
     }
     if (GetMenuID() == -1) {
       i32 kind;
       i32 value;
-      if (object->player_active == 0 && g_unk00936c58[index]) {
-        --g_unk00936c58[index];
-        if (g_unk00936c5c[index] >= 0) {
-          u32 mask = 1u << g_unk00936c5c[index];
+      if (object->player_active == 0 && g_unk00935c58[index]) {
+        --g_unk00935c58[index];
+        if (g_unk00935c5c[index] >= 0) {
+          u32 mask = 1u << g_unk00935c5c[index];
           port = PcInput_ScanForAnyInput(~mask, 0x1a, &kind, &value, 1);
           if (port >= 0) {
-            g_unk00936c58[index] = 5;
+            g_unk00935c58[index] = 5;
           }
         }
       } else if (object->player_active == 0) {
@@ -380,14 +380,14 @@ i32 PlayersDropInOut() {
         excluded &= ~(1u << PcInput_GetFirstKeyboardPort());
         port = PcInput_ScanForAnyInput(excluded, 0x1a, &kind, &value, 1);
         if (port >= 0 && port != port0 && port != port1) {
-          g_unk00936c5c[index] = (i16)port;
-          g_unk00936c58[index] = 5;
+          g_unk00935c5c[index] = (i16)port;
+          g_unk00935c58[index] = 5;
           input_join = 1;
           if (PcInput_PortIsKeyboard(port)) {
             port = PcInput_RemapVirtualKeyboard(port, index);
             input_join = index != 0 ? value == 0x3c : value == 0x3b;
             if (input_join &&
-                !((u8 (*)(i32, i32))PcInput_Call520530)(port, index)) {
+                !((u8 (*)(i32, i32))PcInput_Call5204f0)(port, index)) {
               NuPadMapPlayerToPort(index, port);
               PauseGame(index);
               PcControlInit(2, index, index, 0);
@@ -414,7 +414,7 @@ i32 PlayersDropInOut() {
     if (Paused != 0 || menu != -1 || (object->b1fc & 0x80)) {
       continue;
     }
-    join = VehicleArea != 0 && g_unk00ab0938 != 0 &&
+    join = VehicleArea != 0 && g_unk00aaf938 != 0 &&
            object->character_context != 0x24;
     if (!join && CUTSTOPGAME == 0 && MiniCutCam != 2 &&
         !(object->tag_flags & 2) && !(object->flags140c & 0x40000000) &&
@@ -437,7 +437,7 @@ i32 PlayersDropInOut() {
         if (target == 0) {
           continue;
         }
-        tag = VehicleArea != 0 && g_unk00ab0938 != 0 &&
+        tag = VehicleArea != 0 && g_unk00aaf938 != 0 &&
               object->character_context != 0x24;
         if (!tag && CUTSTOPGAME == 0 && MiniCutCam != 2 &&
             !(target->tag_flags & 2) && !(target->flags140c & 0x40000000) &&
@@ -471,10 +471,10 @@ i32 PlayersDropInOut() {
       object->flags1410 &= 0xfe7fffff;
       object->f13fc = 0.0f;
       object->f1400 = 0.0f;
-      if (MiniCutCam != 2 && (VehicleArea == 0 || g_unk00ab0938 == 0)) {
+      if (MiniCutCam != 2 && (VehicleArea == 0 || g_unk00aaf938 == 0)) {
         GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
       }
-      if (VehicleArea != 0 && g_unk00ab0938 != 0 &&
+      if (VehicleArea != 0 && g_unk00aaf938 != 0 &&
           object->character_context != 0x24) {
         FUN_0042ddb0(object);
       }
@@ -482,15 +482,15 @@ i32 PlayersDropInOut() {
       GameAudio_PlaySfx(0x2f, &object->collision_position, 0, 0);
       drop_back_in_timer = 0.0f;
       force_join = 0;
-    } else if (VehicleArea == 0 || g_unk00ab0938 == 0) {
+    } else if (VehicleArea == 0 || g_unk00aaf938 == 0) {
       if (drop_back_in_timer == 0.0f && !force_join) {
-        drop_back_in_timer = g_unk0093af98;
+        drop_back_in_timer = g_unk00939f98;
       }
       object->flags1410 |= 0x2000000;
     }
   }
-  if ((VehicleArea == 0 || g_unk00ab0938 == 0) && CUTSTOPGAME == 0 &&
-      MiniCutCam == 0 && g_unk00acb7b4 == 0 && FadeSys.current == -1 &&
+  if ((VehicleArea == 0 || g_unk00aaf938 == 0) && CUTSTOPGAME == 0 &&
+      MiniCutCam == 0 && g_unk00aca7b4 == 0 && FadeSys.current == -1 &&
       menu != 0xd && menu != 0xc && menu != 0xe && menu != 0xf &&
       menu != 0x11 && menu != 0x12 && menu != 0x13 && menu != 0x10 &&
       menu != 8 && SecurityCamera::AllowPlayerDropOut()) {
@@ -526,7 +526,7 @@ i32 PlayersDropInOut() {
       }
     }
     if (drop_index != -1 && BonusWinner == -1) {
-      drop_back_in_timer = g_unk0093af98;
+      drop_back_in_timer = g_unk00939f98;
       FUN_0042e280(drop_index, 0, 1, 0);
     }
   }

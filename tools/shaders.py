@@ -7,7 +7,7 @@
 The game has its shaders as tables of compiled code. Their sources are src/nu2api/nu3d/shaders/*.hlsl, where one line
 per table says how it is made, in the way of fxc, the SDK's command line compiler:
 
-    // GLOBAL: LEGOBATMAN 0x00873120 g_unk00873120 vs_1_1 fullscreen_vx /Gpp /DNAME=VALUE
+    // GLOBAL: LEGOBATMAN 0x00872fb0 g_unk00872fb0 vs_1_1 fullscreen_vx /Gpp /DNAME=VALUE
 
 That is the table's address and C++ name, the profile, the entry point and the options: /DNAME=VALUE defines a macro,
 the others are in FLAGS. A line with STUB in place of GLOBAL is a shader that does the same but is not made of the

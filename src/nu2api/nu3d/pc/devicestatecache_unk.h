@@ -16,10 +16,10 @@ struct PC_DEVICE_STATE_CACHE {
   i32 state_key;
   i32 render_states[12];
   PC_DEVICE_STATE_CACHE();
-  // noinline: the start-up stub jumps to 0x52fdc0.
+  // noinline: the start-up stub jumps to 0x52fda0.
   __declspec(noinline) void Invalidate();
 };
 
-extern PC_DEVICE_STATE_CACHE g_unk009d6978;
+extern PC_DEVICE_STATE_CACHE g_unk009d5978;
 
 extern "C" void PCDeviceSetTexture(u32 stage, void *texture);

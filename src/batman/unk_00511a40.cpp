@@ -8,7 +8,7 @@
 #include "worldinfo_unk.h"
 #include <math.h>
 
-static f32 g_unk00945924 = 0.8f;
+static f32 g_unk00944924 = 0.8f;
 
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -32,28 +32,20 @@ void SHOPMENU_s::Init(WORLDINFO_s *world, i32 n, i32 value) {
   count = n;
   selected = 0;
   for (i = selected; i < count; i++) {
-    sizes[i] = g_unk00945924;
+    sizes[i] = g_unk00944924;
     icons[i] = (void *)value;
   }
 }
 
 extern const f64 g_unk00851130;
-extern f32 g_unk00945a0c;
-extern f32 g_unk00945a08;
+extern f32 g_unk00944a0c;
+extern f32 g_unk00944a08;
 f32 SeekValF(f32 current, f32 target, f32 step);
-
-// Steam's scales the rates by dt; GOG's passes a step a frame, out of smaller
-// values of the same variables
-#ifdef LB1_GOG
-#define UNK00511B40_RATE(steam, gog) (gog)
-#else
-#define UNK00511B40_RATE(steam, gog) (steam)
-#endif
 
 void SHOPMENU_s::Update(f32 dt) {
   for (i32 i = 0; i < count; i++) {
-    sizes[i] = SeekValF(sizes[i], i == selected ? 1.6f : g_unk00945924,
-                        UNK00511B40_RATE(dt * g_unk00945a0c, g_unk00945a0c));
+    sizes[i] =
+        SeekValF(sizes[i], i == selected ? 1.6f : g_unk00944924, g_unk00944a0c);
   }
   switch (state) {
   case 1:
@@ -82,7 +74,7 @@ void SHOPMENU_s::Update(f32 dt) {
       state = 0;
     break;
   }
-  fade = SeekValF(fade, fade_target, UNK00511B40_RATE(dt * 1000.0, 10.0f));
+  fade = SeekValF(fade, fade_target, 10.0f);
   f32 inv = 1.0f / (f32)count;
   f32 d = inv * (f32)selected;
   ratio_target = d;
@@ -92,6 +84,5 @@ void SHOPMENU_s::Update(f32 dt) {
   } else if (NuFabs(t + 1.0f) < NuFabs(t)) {
     ratio = ratio - 1.0f;
   }
-  ratio =
-      SeekValF(ratio, d, UNK00511B40_RATE(g_unk00945a08 * dt, g_unk00945a08));
+  ratio = SeekValF(ratio, d, g_unk00944a08);
 }

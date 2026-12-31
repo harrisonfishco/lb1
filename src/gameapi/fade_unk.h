@@ -2,7 +2,7 @@
 // gameapi/fade_unk.h: the screen fade classes (RTTI FadeBase, Fade, ...).
 // Their ctors, dtors, GetFadeType and deleting dtors are in
 // screen_unk.cpp, which defines the fade globals; the rest is in
-// unk_006710d0.cpp. GetFadeType values from the PC vtables.
+// unk_006710a0.cpp. GetFadeType values from the PC vtables.
 
 #include "../nu2api/nucore/common.h"
 #include "fadesys_unk.h"

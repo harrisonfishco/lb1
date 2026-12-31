@@ -87,7 +87,7 @@ For a stub above about 85%, where only registers, slots or order are left:
   functions that have the original's instructions at each spot, with the
   source that made them (`tools/decomp.py like`). Copy that spelling. From an exact
   sibling, copy all its forms at once: forms noted as "no gain" alone closed
-  0x70cbb0 from 57.8 together.
+  0x70cb80 from 57.8 together.
 - `tools/decomp.py spell 0x... <<'E'`: scores many spellings in one call, and every
   combination of them, mostly in one compile. Put ten ideas in one call, not
   one idea in ten. `--show N` prints row N's differing instructions. Five
@@ -100,8 +100,8 @@ For a stub above about 85%, where only registers, slots or order are left:
   the two differ, the PC exe decides. The find is from discussion #526.
 - `tools/decomp.py permute 0x...`: run it unattended, after you are done.
   `tools/decomp.py permute --all` sweeps every stub with edits that have closed a
-  function before (0x5193e0 went from 49.3 to 81.7). Most of the first sweep's
-  higher scores (0x521f40, 0x6137e0, 0x593600, 0x5394e0, 0x42ad10) were refused
+  function before (0x5193a0 went from 49.3 to 81.7). Most of the first sweep's
+  higher scores (0x521f00, 0x6137b0, 0x5935e0, 0x5394c0, 0x42ad10) were refused
   because they changed behaviour or store order: check every gain against the
   disassembly.
 

@@ -28,7 +28,7 @@ public:
   void *output;
   u8 output_enabled;
   u8 pad_0x505[0x3];
-  // noinline: the start-up and atexit stubs call 0x52fcd0 and 0x52fcf0.
+  // noinline: the start-up and atexit stubs call 0x52fcb0 and 0x52fcd0.
   __declspec(noinline) CNuConsole();
   __declspec(noinline) ~CNuConsole();
   void SendError(char *fmt, ...);
@@ -36,10 +36,10 @@ public:
   void ExitNow(char *fmt, ...);
   void SendWarning(char *fmt, ...);
   void SendD3DWarning(long hr, char *fmt, ...);
-  void ResetFontUnk0052e580();
-  void Unk0052e8e0();
+  void ResetFontUnk0052e560();
+  void Unk0052e8c0();
   void Initialize();
-  void CloseOutputUnk0052e540();
+  void CloseOutputUnk0052e520();
 };
 
 typedef struct PC_VIEWPORT { // size 0x18

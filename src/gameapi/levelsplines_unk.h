@@ -1,6 +1,6 @@
 #pragma once
 
-// The splines every level may have, in the order of g_unk009381d8.
+// The splines every level may have, in the order of g_unk009371d8.
 struct LEVELSPLINES_s {
   struct nugspline_s *start;           // 0x00
   struct nugspline_s *start_cam;       // 0x04
