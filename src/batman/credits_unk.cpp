@@ -364,14 +364,10 @@ struct TitleFade {
 };
 struct GIZOBSTACLE_s;
 struct AIAREA_s;
-struct Unk4a84c0Mp4 {
-  u8 pad0[0x1a0];
-  u8 f1a0;
-};
 struct Unk009cac90Area;
 extern Unk4a6580Area *g_unk00aca564;
 extern AREADATA_s *g_unk00aca568;
-extern char *g_unkaca56c;
+extern AREADATA_s *g_unkaca56c;
 extern AREADATA_s *AREA_9ca8d0;
 extern AREADATA_s *AREA_9ca8d4;
 extern AREADATA_s *g_unk009ca8d8;
@@ -746,7 +742,7 @@ AREAFIXUP g_unk00940990[36] = {{"main_intro", &g_unk00aca568},
                                {"gallery", &AREA_9ca93c},
                                {"evilslums", &AREA_9ca940},
                                {"evilcathedral", &AREA_9ca944},
-                               {"gameoutro", (AREADATA **)&g_unkaca56c},
+                               {"gameoutro", &g_unkaca56c},
                                {"WayneManor", &AREA_9ca948},
                                {"ArkhamAsylum", &AREA_9ca94c}};
 f32 g_unk00940ee0 = 0.5f;
@@ -2554,10 +2550,6 @@ extern nuvec_s v000;
 struct Unk4aa1b0Vec4 {
   f32 x, y, z, w;
 };
-struct Unk4aa1b0Bounds {
-  Unk4aa1b0Vec4 center;
-  Unk4aa1b0Vec4 extent;
-};
 struct Unk4aa1b0DisplayList {
   u8 pad0[0x74];
   u32 : 5;
@@ -4120,10 +4112,6 @@ struct LP2e90 {
 extern LP2e90 *g_lp;
 extern GAMESAVE_s *g_unk009c59e0;
 void FUN_005edc80(void);
-struct Unk12 {
-  i32 a, b, c;
-};
-
 void FUN_004abac0(i32 area, i32 flag) {
   FUN_005edc80();
   i32 i;

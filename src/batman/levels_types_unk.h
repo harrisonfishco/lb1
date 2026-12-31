@@ -50,8 +50,8 @@ struct EvilArcticCState {
   u8 *f64;                    // 0x64
   struct Unk0050b6a0Obj *f68; // 0x68
   struct Unk0050b6a0Obj *f6c; // 0x6c
-  char *f70;                  // 0x70
-  char *f74;                  // 0x74
+  struct SPINNER_s *f70;      // 0x70
+  struct SPINNER_s *f74;      // 0x74
 };
 
 struct View_00510220 {

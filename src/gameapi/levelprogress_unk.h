@@ -19,7 +19,8 @@ typedef struct LEVELPROGRESS_s {
   NUVEC grabber_position; // 0x2810, y 2000000 = none
   u8 grabber_active;      // 0x281c
   u8 grabber_visible;     // 0x281d
-  u8 pad281e[0x2828 - 0x281e];
+  u8 pad281e[0x2824 - 0x281e];
+  u32 cutscenes_seen;                // 0x2824, a bit per cutscene of the level
   LEVEL_PROGRESS_SCRIPT scripts[32]; // 0x2828
   u8 giz_flow[0x2e90 - 0x2c28];      // 0x2c28, FLOWPROGRESS
 } LEVELPROGRESS;

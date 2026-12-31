@@ -10,6 +10,7 @@
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizbuildit_unk.h"
+#include "../gameapi/gizforce_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/grabbersys_unk.h"
 #include "../gameapi/spinner_unk.h"
@@ -78,10 +79,6 @@ extern i32 VehicleArea;
 extern f32 g_unk00960f94;
 
 struct nuvec_s;
-struct Unk418efVec {
-  f32 x, y, z;
-};
-
 struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 f32 NuVecMagVU0(nuvec_s *v);
@@ -119,10 +116,10 @@ u8 *Unk_00418ee0(void) {
 }
 
 // Camera look-at point for one player object (custom convention: obj in eax).
-static void Unk418ef0(GameObject_s *obj, Unk418efVec *out, i32 arg) {
-  Unk418efVec mid;
-  Unk418efVec look;
-  Unk418efVec *target;
+static void Unk418ef0(GameObject_s *obj, nuvec_s *out, i32 arg) {
+  nuvec_s mid;
+  nuvec_s look;
+  nuvec_s *target;
   f32 k;
   f32 height;
   WORLDINFO_s *world;
@@ -132,12 +129,12 @@ static void Unk418ef0(GameObject_s *obj, Unk418efVec *out, i32 arg) {
   if ((obj->b257 != 0 || obj->character_context == 0x2b) &&
       !(WORLD->current_level->flags & 0x40000)) {
     if (obj->b257 != 0) {
-      *out = (*(Unk418efVec *)&obj->position.x);
+      *out = (*&obj->position);
     } else if ((obj->p54->game_character->flags148 & 0x20000000) &&
                obj->context_timer < 0.5f) {
-      *out = (*(Unk418efVec *)&obj->position.x);
+      *out = (*&obj->position);
     } else {
-      *out = (*(Unk418efVec *)&obj->v1c0.x);
+      *out = (*(nuvec_s *)&obj->v1c0.x);
     }
     out->y += height;
     if (VehicleArea != 0 && (obj->b1fc & 0x80) && obj->f1544 > 0.0f) {
@@ -159,13 +156,13 @@ static void Unk418ef0(GameObject_s *obj, Unk418efVec *out, i32 arg) {
   if (((u8)obj->character_context) == 0xf && obj->context_object != 0 &&
       ((*(u8 *)((u8 *)((u8 *)obj->context_object) + (0xae))) & 0x10)) {
     u8 *p = ((u8 *)obj->context_object);
-    Unk418efVec *a = (Unk418efVec *)(p + 0x64);
-    Unk418efVec *b = (Unk418efVec *)(p + 0x40);
-    Unk418efVec d1, d2;
+    nuvec_s *a = (nuvec_s *)(p + 0x64);
+    nuvec_s *b = (nuvec_s *)(p + 0x40);
+    nuvec_s d1, d2;
     f32 inv;
-    NuVecSub((nuvec_s *)&d1, (nuvec_s *)b, (nuvec_s *)a);
-    NuVecSub((nuvec_s *)&d2, (nuvec_s *)b, &obj->position);
-    inv = 1.0f / NuVecMagVU0((nuvec_s *)&d1);
+    NuVecSub(&d1, (nuvec_s *)b, (nuvec_s *)a);
+    NuVecSub(&d2, (nuvec_s *)b, &obj->position);
+    inv = 1.0f / NuVecMagVU0(&d1);
     d1.x = NuFabs(a->x - b->x) * inv;
     d1.y = NuFabs(a->y - b->y) * inv;
     d1.z = NuFabs(a->z - b->z) * inv;
@@ -189,41 +186,41 @@ static void Unk418ef0(GameObject_s *obj, Unk418efVec *out, i32 arg) {
   CABLE_s *hook = obj->cable157c;
   if (hook != 0 && (hook = ((CABLE_s *)hook->target)) != 0 &&
       VehicleArea != 0) {
-    target = (Unk418efVec *)((u8 *)hook + 0x80);
+    target = &((GameObject_s *)hook)->collision_position;
   } else if ((void *)Unk_00606ea0(obj, (i32 *)out) != 0) {
-    target = (Unk418efVec *)(((u8 *)obj->context_object) + 0x10);
+    target = (nuvec_s *)(((u8 *)obj->context_object) + 0x10);
   } else {
     switch (obj->character_context) {
     case 8:
       if (obj->gizforce_target != 0)
-        target = (Unk418efVec *)(((u8 *)obj->gizforce_target) + 0x1c);
+        target = &obj->gizforce_target->position;
       break;
     case 27:
       if (obj->force_target != 0)
-        target = (Unk418efVec *)&obj->force_target->collision_position.x;
+        target = &obj->force_target->collision_position;
       break;
     case 29: {
       PART_s *q = obj->force_throw_part;
       if (q != 0 && (q->flags148 & 1))
-        target = (Unk418efVec *)&q->position.x;
+        target = &q->position;
       break;
     }
     case 45:
       if (((GIZBUILDIT_s *)obj->context_object)->f54 > 0.0f) {
-        target = (Unk418efVec *)(((u8 *)obj->context_object) + 0x34);
+        target = &((GIZBUILDIT_s *)obj->context_object)->position;
         k = ((GIZBUILDIT_s *)obj->context_object)->f54;
       }
       break;
     case 81:
       if (obj->context_phase == 1 && obj->techno->f6c > 0.0f) {
-        target = (Unk418efVec *)FUN_005a7dd0(
-            (TECHNO_s *)((u8 *)obj->context_object));
+        target =
+            (nuvec_s *)FUN_005a7dd0((TECHNO_s *)((u8 *)obj->context_object));
         k = obj->techno->f6c;
       }
       break;
     case 89:
       if (obj->context_object != 0)
-        target = (Unk418efVec *)&obj->obstacle->v28;
+        target = &obj->obstacle->v28;
       break;
     case 70:
     case 107:
@@ -232,21 +229,20 @@ static void Unk418ef0(GameObject_s *obj, Unk418efVec *out, i32 arg) {
         target = &look;
       break;
     case 40:
-      if (obj->spinner->f300 > 0.0f &&
-          GizSpinner_LookAtPos(obj, (nuvec_s *)&look) != 0) {
+      if (obj->spinner->f300 > 0.0f && GizSpinner_LookAtPos(obj, &look) != 0) {
         k = obj->spinner->f300;
         target = &look;
       }
       break;
     case 105:
       if (obj->context_object != 0)
-        target = (Unk418efVec *)(((u8 *)obj->context_object) + 0x10);
+        target = (nuvec_s *)(((u8 *)obj->context_object) + 0x10);
       break;
     case 100:
       if (obj->context_object != 0) {
         GAMEANIMSET_s *anim = obj->obstacle->parts;
         if (anim != 0) {
-          GameAnimSet_GetCentreAndRadius(anim, (nuvec_s *)&look, 0, 0, 2, 1, 0);
+          GameAnimSet_GetCentreAndRadius(anim, &look, 0, 0, 2, 1, 0);
           target = &look;
         }
       }
@@ -257,7 +253,7 @@ static void Unk418ef0(GameObject_s *obj, Unk418efVec *out, i32 arg) {
         if (obj->f126c >= g_unk00960f94) {
           det = (Unk0050a950Obj *)Detonator_FindOldest(obj, 25.0f);
           if (det != 0)
-            target = (Unk418efVec *)((u8 *)(void *)det + 0xc);
+            target = (nuvec_s *)((u8 *)(void *)det + 0xc);
         }
         if ((void *)det != g_unk009c5834[obj->b24c])
           GameCam_Blend(0, 0.5f, 0.0f, 1);
@@ -289,14 +285,13 @@ static void Unk418ef0(GameObject_s *obj, Unk418efVec *out, i32 arg) {
   }
   if (target != 0) {
     if (k > 0.0f) {
-      Unk418efVec delta;
-      NuVecSub((nuvec_s *)&delta, (nuvec_s *)target, (nuvec_s *)out);
-      NuVecScale((nuvec_s *)&delta, (nuvec_s *)&delta, k);
-      NuVecAdd((nuvec_s *)&delta, (nuvec_s *)&delta, (nuvec_s *)out);
+      nuvec_s delta;
+      NuVecSub(&delta, target, out);
+      NuVecScale(&delta, &delta, k);
+      NuVecAdd(&delta, &delta, out);
       *out = delta;
     } else {
-      FUN_005a2500((nuvec_s *)out, (nuvec_s *)out, (nuvec_s *)target,
-                   (nuvec_s *)arg);
+      FUN_005a2500(out, out, target, (nuvec_s *)arg);
     }
   }
 }
@@ -322,14 +317,11 @@ nuvec_s *GetUnk0093616cPtr() { return &g_unk00936168v.target; }
 void Unk004198d0(void) {}
 i32 RotDiff(u16 current, u16 target);
 
-struct Unk4198e0Vec {
-  f32 x, y, z;
-};
 extern GameObject_s *Player[8];
 extern i32 LookAtBoth;
 
-static void FUN_004198e0(i32 arg, Unk4198e0Vec *out) {
-  Unk4198e0Vec tmp;
+static void FUN_004198e0(i32 arg, nuvec_s *out) {
+  nuvec_s tmp;
   i32 count;
   out->z = 0.0f;
   out->y = 0.0f;
@@ -340,13 +332,13 @@ static void FUN_004198e0(i32 arg, Unk4198e0Vec *out) {
     GameObject_s *p = *pp;
     if (p != 0 &&
         ((p->b1fc & 0x80) != 0 || LookAtBoth != 0 || g_unk009c5830 != 0)) {
-      Unk418ef0(p, (Unk418efVec *)&tmp, arg);
-      NuVecAdd((nuvec_s *)out, (nuvec_s *)out, (nuvec_s *)&tmp);
+      Unk418ef0(p, &tmp, arg);
+      NuVecAdd(out, out, &tmp);
       count++;
     }
   }
   if (count > 0) {
-    NuVecScale((nuvec_s *)out, (nuvec_s *)out, 1.0f / (f32)count);
+    NuVecScale(out, out, 1.0f / (f32)count);
   }
 }
 
@@ -365,8 +357,7 @@ i32 GetMenuID();
 i32 qrand(void);
 extern "C" i32 TerrainPlatId(void);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
-extern "C" i32 NewRayCastScaleYMask(Unk4198e0Vec *, Unk4198e0Vec *, f32, f32,
-                                    i32, u32);
+extern "C" i32 NewRayCastScaleYMask(nuvec_s *, nuvec_s *, f32, f32, i32, u32);
 i32 Obj_CheckSurfaceHeight(GameObject_s *obj);
 i32 FUN_0073c990(f32 v);
 void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
@@ -399,9 +390,9 @@ static void FUN_004199a0(void) {
       if (g_unk00ab3998 != 0 && g_unk00ab3998(p) != 0) {
         p->out_of_view = 0;
       } else if ((GameTimer.update_count & 1) == i) {
-        Unk4198e0Vec a;
-        Unk4198e0Vec e;
-        Unk4198e0Vec c;
+        nuvec_s a;
+        nuvec_s e;
+        nuvec_s c;
         a.x = a.y = 0.0f;
         a.z = qrand() * (f64)(1.0f / 65535.0f) * p->radius;
         NuVecRotateX((nuvec_s *)&a, (nuvec_s *)&a,
@@ -447,8 +438,8 @@ static void FUN_004199a0(void) {
           }
         }
         if (plat == -1) {
-          p->out_of_view = NewRayCastScaleYMask(
-              (Unk4198e0Vec *)&GameCam->position.x, &c, 0.0f, 1.0f, 0, 0);
+          p->out_of_view = NewRayCastScaleYMask((nuvec_s *)&GameCam->position.x,
+                                                &c, 0.0f, 1.0f, 0, 0);
         }
       }
       if (Obj_CheckSurfaceHeight(p) != 0 && p->p1144 != 0 &&
@@ -852,8 +843,7 @@ void MoveGameCamera(GAMECAMERA_s *cam) {
           if (flagged[i] != 0) {
             count++;
           }
-          Unk418ef0(obj, (Unk418efVec *)&camera_positions[n],
-                    (i32)&cam->position);
+          Unk418ef0(obj, (nuvec_s *)&camera_positions[n], (i32)&cam->position);
           if ((u8)obj->character_context == 0x2b && (u8)obj->b257 == 0) {
             src = &obj->v1c0;
           } else {
@@ -1009,7 +999,7 @@ void MoveGameCamera(GAMECAMERA_s *cam) {
       pos = Door_CutCamPos0;
       target = Door_CutCamPos1;
       if (Door_CutLookAtPlayers != 0) {
-        FUN_004198e0((i32)&pos, (Unk4198e0Vec *)&target);
+        FUN_004198e0((i32)&pos, (nuvec_s *)&target);
       }
       ComplexSockPosition(WORLD->sock_sys, &pos, -1, -1, &cam->sock_position);
       break;

@@ -26,8 +26,8 @@ struct GIZMOPICKUP_s { // GIZMOPICKUP_s
   nuvec_s position;    // 0x08
   char type_code;      // 0x14
   u8 b15;              // 0x15, bit 1: add as a gizmo
-  u8 b16;
-  u8 b17; // 0x17
+  u8 model_variant;    // 0x16
+  u8 b17;              // 0x17
   union {
     struct {
       u16 state_bit0 : 1;  // 0x18
@@ -46,19 +46,19 @@ struct GIZMOPICKUP_s { // GIZMOPICKUP_s
   u16 rot_z;     // 0x22
   u8 b24;        // 0x24, room
   u8 type_index; // 0x25
-  u16 s26;       // 0x26
-  f32 f28;       // 0x28
+  u16 rotation;  // 0x26
+  f32 timer;     // 0x28
 };
 
 struct Unk_WorldInfo5220 {
   GIZMOPICKUP_s *list;      // 0x00
   GIZMOPICKUP_s *temp_list; // 0x04
   i32 count;                // 0x08
-  u8 padc[0x10 - 0xc];
-  i32 f10;           // 0x10
-  f32 draw_distance; // 0x14
-  f32 pickup_scale;  // 0x18
-  f32 gravity;       // 0x1c
+  i32 cursor;               // 0x0c, into temp_list
+  i32 f10;                  // 0x10
+  f32 draw_distance;        // 0x14
+  f32 pickup_scale;         // 0x18
+  f32 gravity;              // 0x1c
 };
 
 // One per level object (0x10 bytes), after saga's LEVEL_OBJECT_RUNTIME: a

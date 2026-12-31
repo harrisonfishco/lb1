@@ -574,10 +574,10 @@ struct GameObject_s {
   f32 nearby_floor_distance;       // 0x1230
   f32 f1234; // 0x1234, PauseGame sets the toggle hold time
   f32 f1238; // 0x1238, UpdateLastSafePosition: camera copy needs <= 0
-  f32 fall_animation_timer; // 0x123c
-  f32 panel_delay;          // 0x1240
-  f32 fall_hover_height;    // 0x1244, UpdateLastSafePosition (saga name)
-  u8 pad1248[4];
+  f32 fall_animation_timer;    // 0x123c
+  f32 panel_delay;             // 0x1240
+  f32 fall_hover_height;       // 0x1244, UpdateLastSafePosition (saga name)
+  f32 f1248;                   // 0x1248
   f32 f124c;                   // 0x124c
   f32 f1250;                   // 0x1250
   f32 f1254;                   // 0x1254, Action_SetCurrentSpeed sets 1 for RUN
@@ -1095,11 +1095,11 @@ struct PART_s {
     f32 reflection_height; // 0x22c
     f32 f22c;              // 0x22c, PartImpact_Brick counts up to a limit
   };
-  BLOWUPREF_s blowup; // 0x230, of a dropped item
-  void *target;       // 0x238
-  u8 target_kind;     // 0x23c, 1 character, 2 blow-up, 3 plug
-  u8 b23d;            // 0x23d
-  u8 pad23e[0x244 - 0x23e];
+  BLOWUPREF_s blowup;          // 0x230, of a dropped item
+  void *target;                // 0x238
+  u8 target_kind;              // 0x23c, 1 character, 2 blow-up, 3 plug
+  u8 b23d;                     // 0x23d
+  CHARACTERDATA *hat;          // 0x240, whose hat a loose hat is
   PLAYERITEMTYPE_s *item_type; // 0x244
   f32 item_timer;              // 0x248
   u8 pad24c[0x250 - 0x24c];

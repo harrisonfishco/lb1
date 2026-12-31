@@ -56,16 +56,33 @@ typedef struct PUZZLE_s {
   nuvec_s v34; // 0x34
   nuvec_s v40; // 0x40
   f32 f4c;     // 0x4c
-  u8 pad50[0x54 - 0x50];
-  u16 active : 1;  // 0x54
-  u16 visible : 1; // 0x54 bit 1
-  u16 solved : 1;  // 0x54 bit 2
-  u16 b3 : 3;      // 0x54 bits 3-5
-  u16 b6 : 4;      // 0x54 bits 6-9
-  u8 pad56[0x5a - 0x56];
-  u16 s5a; // 0x5a
-  u16 s5c; // 0x5c, angle
-  u8 pad5e[0x94 - 0x5e];
+  f32 f50;     // 0x50
+  union {
+    u16 flags; // 0x54
+    struct {
+      u16 active : 1;
+      u16 visible : 1; // bit 1
+      u16 solved : 1;  // bit 2
+      u16 b3 : 3;      // bits 3-5
+      u16 b6 : 4;      // bits 6-9
+    };
+  };
+  u16 s56; // 0x56
+  u8 pad58[0x5a - 0x58];
+  u16 s5a;   // 0x5a
+  u16 s5c;   // 0x5c, angle
+  u16 s5e;   // 0x5e, ground angles below it
+  u16 s60;   // 0x60
+  u8 b62[9]; // 0x62
+  u8 pad6b[0x86 - 0x6b];
+  u8 b86[4]; // 0x86
+  u8 pad8a;
+  u8 b8b; // 0x8b
+  u8 b8c; // 0x8c
+  u8 b8d; // 0x8d
+  u8 pad8e[2];
+  u8 b90; // 0x90
+  u8 pad91[0x94 - 0x91];
 } PUZZLE;
 
 typedef struct PUZZLESYS_s {
@@ -1179,29 +1196,8 @@ extern "C" void NewTerrPlatformsOff(void);
 f32 GameShadow(struct GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 flags);
 
-struct PuzzleView {
-  u8 pad0[0x34];
-  nuvec_s v34;
-  u8 pad40[0x50 - 0x40];
-  f32 f50;
-  u8 pad54[0x56 - 0x54];
-  u16 s56;
-  u8 pad58[0x5e - 0x58];
-  u16 s5e;
-  u16 s60;
-  u8 b62[9];
-  u8 pad6b[0x86 - 0x6b];
-  u8 b86[4];
-  u8 pad8a;
-  u8 b8b;
-  u8 b8c;
-  u8 b8d;
-  u8 pad8e[2];
-  u8 b90;
-};
-
 void Puzzle_InitShadow(PUZZLE *puzzle) {
-  PuzzleView *v = (PuzzleView *)puzzle;
+  PUZZLE *v = puzzle;
   char order[10] = {0, 1, 2, 3, 4, 5, 6, 7, 8, -1};
   char n = 9;
   NewTerrPlatformsOff();
@@ -1211,19 +1207,18 @@ void Puzzle_InitShadow(PUZZLE *puzzle) {
     v->v34.y = h + (f64)0.005f;
     FindAnglesZX(&ShadNorm, &v->s5e, &v->s60);
   }
-  *(u16 *)((u8 *)puzzle + 0x54) &= 0x3fdb;
-  switch ((*(u16 *)((u8 *)puzzle + 0x54) >> 6) & 0xf) {
+  puzzle->flags &= 0x3fdb;
+  switch ((puzzle->flags >> 6) & 0xf) {
   case 1:
     v->f50 = g_unk00968a78;
-    *(u16 *)((u8 *)puzzle + 0x54) =
-        (*(u16 *)((u8 *)puzzle + 0x54) & 0xd3ff) | 0x1000;
+    puzzle->flags = (puzzle->flags & 0xd3ff) | 0x1000;
     v->b8c = 1;
     v->b8d = 1;
     v->b8b = 0xff;
     g_unk00ad2a70 = 0;
     for (i32 i = 0; i < 9; i++)
       v->b62[i] = i;
-    *(u16 *)((u8 *)puzzle + 0x54) |= 0x20;
+    puzzle->flags |= 0x20;
     v->b8c = 1;
     v->b8d = 1;
     v->b90 = 0;

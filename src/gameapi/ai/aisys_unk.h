@@ -52,7 +52,7 @@ struct AIPATHCNX_s {               // size 0x28
   f32 distance;                    // 0x18
   f32 horizontal_distance;         // 0x1c
   f32 max_horizontal_distance;     // 0x20
-  u32 unknown_24;                  // 0x24
+  f32 extra_cost;                  // 0x24, for route searches
 };
 
 struct AIPATHNODE_s {          // size 0x5c
@@ -224,22 +224,26 @@ struct Unk_AIPacketObj { // size 0x270
     struct {
       u32 : 7;
       u32 player_controlled : 1; // 0x80
+      u32 : 9;
+      u32 ignore_antinodes : 1; // bit 17
     };
   };
   u8 pad200[0x20c - 0x200];
   nuhspecial_s collision_special; // 0x20c
-  u8 pad218[0x230 - 0x218];
-  f32 view_distance;           // 0x230
-  f32 hear_distance;           // 0x234
-  f32 max_view_height;         // 0x238
-  f32 min_view_height;         // 0x23c
-  f32 ai_visibility_extension; // 0x240
+  u8 pad218[0x22c - 0x218];
+  f32 horizontal_velocity_magnitude; // 0x22c, APIObjectVelocities
+  f32 view_distance;                 // 0x230
+  f32 hear_distance;                 // 0x234
+  f32 max_view_height;               // 0x238
+  f32 min_view_height;               // 0x23c
+  f32 ai_visibility_extension;       // 0x240
   u8 pad244[0x246 - 0x244];
   u16 movement_angle; // 0x246
   u8 pad248[0x24a - 0x248];
   i16 supporting_platform_id; // 0x24a
   i8 locator_name_index; // 0x24c, Action_SetLocator "indexed" suffix (-1: none)
-  u8 pad24d[0x257 - 0x24d];
+  i8 ground_flags;       // 0x24d
+  u8 pad24e[0x257 - 0x24e];
   u8 dead; // 0x257
   u8 pad258;
   u8 object_id; // 0x259, line-of-sight index
@@ -332,7 +336,10 @@ struct AISYS_s {                // size 0x16a4
   VARIPTR storage_end;          // 0x04
   VARIPTR storage_cursor;       // 0x08
   i32 storage_size;             // 0x0c
-  u8 pad10[0x21c - 0x10];       // 0x10
+  VARIPTR script_buffer;        // 0x10
+  VARIPTR script_buffer_end;    // 0x14
+  VARIPTR script_buffer_start;  // 0x18
+  char *script_names[0x80];     // 0x1c, ends with a NULL
   AIPATHSYS_s *path_sys;        // 0x21c
   i32 creature_count;           // 0x220
   AICREATURE_s *creatures;      // 0x224
@@ -346,7 +353,9 @@ struct AISYS_s {                // size 0x16a4
   AIGROUP_s groups[16];         // 0x248
   i32 antinode_count;           // 0x1688
   AIANTINODE *antinodes;        // 0x168c
-  u8 pad1690[0x1698 - 0x1690];
+  u8 pad1690[2];
+  u8 flags1692; // 0x1692, bit 2: referenced scripts are resolved
+  u8 pad1693[0x1698 - 0x1693];
   APIOBJECT_s *player_1; // 0x1698
   APIOBJECT_s *player_2; // 0x169c
   nugscn_s *scene;       // 0x16a0
@@ -368,14 +377,19 @@ typedef struct AISTATE_s {
 typedef struct AISCRIPT_s {
   NULISTLNK list_node;
   char *name;         // 0x8
-  char *derived_from; // ??
-  u32 unkown;         // ?? NOTE: Could be before or after derived_from
+  u16 was_replaced;   // 0x0c, a script loaded again took its place
+  char *derived_from; // 0x10
   NULISTHDR states;   // 0x14
   AISCRIPTPARAMS params[4];
   AISTATE *base_state;
-  u32 is_level_script : 1;
-  u32 is_derived : 1;
-  u32 is_derived_from_level_script : 1;
+  union {
+    u32 flags; // 0x40
+    struct {
+      u32 is_level_script : 1;
+      u32 is_derived : 1;
+      u32 is_derived_from_level_script : 1;
+    };
+  };
   NULISTHDR ref_scripts;
   NULISTHDR condition_macros;
   NULISTHDR action_macros;
@@ -393,9 +407,14 @@ typedef struct AIREFSCRIPT_s {
   struct AISCRIPT_s *script;
   char *return_state_name;
   struct AISTATE_s *return_state;
-  u32 check_global_scripts : 1;
-  u32 check_level_scripts : 1;
-  NULISTHDR conditions;
+  union {
+    u32 flags; // 0x18
+    struct {
+      u32 check_global_scripts : 1;
+      u32 check_level_scripts : 1;
+    };
+  };
+  NULISTHDR conditions; // 0x1c
 } AIREFSCRIPT;
 
 typedef struct AISCRIPTPROCESS_s {
@@ -460,7 +479,8 @@ typedef struct AISCRIPTPROCESS_s {
     u8 unknown_b0;
     u8 creature_set;
   }; // 0xb4
-  u16 unknown_b2; // 0xb6
+  u8 if_state : 2; // 0xb5, Action_If/ElseIf/Else
+  u16 unknown_b2;  // 0xb6
 
   u8 interrupt_priority;
   u8 interrupt_id;
@@ -507,20 +527,22 @@ struct AIPACKET_s {                      // size 0x29c
   u8 next_route;        // 0x13d
   u8 reset_mode;        // 0x13e, 2: active
   u8 goal_speed_mode;   // 0x13f
-  u8 pad140[0x144 - 0x140];
-  AIGROUP_s *group;                   // 0x144
-  u8 group_member_index;              // 0x148
-  u8 group_column;                    // 0x149
-  u8 group_row;                       // 0x14a
-  u8 movement_target_direction;       // 0x14b
-  nuvec_s terrain_origin;             // 0x14c, Action_SetLocator nearest origin
-  AIPATHINFO path_info;               // 0x158
-  nuvec_s last_path_position;         // 0x174, AIMoveInstruction target
-  AIPATHNODE_s *goal_path_node;       // 0x180
-  f32 movement_instruction_parameter; // 0x184
-  void *path_target;                  // 0x188
-  AIPATHCNX_s *movement_target;       // 0x18c
-  f32 antinode_timer;                 // 0x190
+  u8 pad140[0x142 - 0x140];
+  u8 nearest_node_probe;        // 0x142, next node AIBugNearestNode measures
+  u8 nearest_node;              // 0x143, into path_info.path->nodes
+  AIGROUP_s *group;             // 0x144
+  u8 group_member_index;        // 0x148
+  u8 group_column;              // 0x149
+  u8 group_row;                 // 0x14a
+  u8 movement_target_direction; // 0x14b
+  nuvec_s terrain_origin;       // 0x14c, Action_SetLocator nearest origin
+  AIPATHINFO path_info;         // 0x158
+  nuvec_s last_path_position;   // 0x174, AIMoveInstruction target
+  AIPATHNODE_s *goal_path_node; // 0x180
+  f32 movement_instruction_parameter;          // 0x184
+  void *path_target;                           // 0x188
+  AIPATHCNX_s *movement_target;                // 0x18c
+  f32 antinode_timer;                          // 0x190
   AIPATHCNX_s *intersection_connection;        // 0x194
   AIPATHCNX_s *intersection_target_connection; // 0x198
   nuvec_s right_diversion;                     // 0x19c

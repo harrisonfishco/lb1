@@ -8,6 +8,7 @@
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/gameobject_unk.h"
+#include "../gameapi/gamepads_unk.h"
 #include "../gameapi/sfx_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
@@ -58,22 +59,17 @@ struct Unk0093e5a4 {
   i8 type_d;
   i8 type_e;
 };
-struct PupPickupView {
-  char pad0[8];
-  char position[14];
-  unsigned char model_variant;
-};
 static void FUN_0048bd00(void *world, GIZMOPICKUP_s *pickup, i32 type,
                          GameObject_s *object, i32 flags);
 static void FUN_0048bf10(void *unused, GIZMOPICKUP_s *obj);
 static void FUN_0048bf40(void *unused, GIZMOPICKUP_s *obj);
-static void FUN_0048e440(void *world, PupPickupView *pickup, int type,
+static void FUN_0048e440(void *world, GIZMOPICKUP_s *pickup, int type,
                          void *object, int flags);
-static void FUN_0048e4a0(void *world, PupPickupView *pickup, int type,
+static void FUN_0048e4a0(void *world, GIZMOPICKUP_s *pickup, int type,
                          void *object, int flags);
-void Pup_CollectCoin(void *world, PupPickupView *pickup, int type, void *object,
+void Pup_CollectCoin(void *world, GIZMOPICKUP_s *pickup, int type, void *object,
                      int flags);
-static void Pup_CollectHeart(void *world, PupPickupView *pickup, int type,
+static void Pup_CollectHeart(void *world, GIZMOPICKUP_s *pickup, int type,
                              void *object, int flags);
 static void Pup_CollectPowerUp(void *world, GIZMOPICKUP_s *pickup, i32 type,
                                GameObject_s *object, i32 flags);
@@ -330,7 +326,7 @@ void FUN_0048ba20(GameObject_s *object, nuvec_s *position, u16 rotation,
 // from saga-pc legogame/gizmopickup.cpp
 static void Pup_CollectPowerUp(void *world, GIZMOPICKUP_s *pickup, i32 type,
                                GameObject_s *object, i32 flags) {
-  FUN_0048ba20(object, &pickup->position, pickup->s26, flags);
+  FUN_0048ba20(object, &pickup->position, pickup->rotation, flags);
 }
 
 void PowerupTimerTick(GameObject_s *obj) {
@@ -1029,13 +1025,6 @@ static void PowerUp_ImpactPart(PART_s *part) {
   PlaySfxAndSetVolume("Gungan_BlueOrbBounce", &part->position, vol);
 }
 
-struct Unk0048dd90Obj {
-  char pad0[0x16];
-  u8 v16;
-  char pad17[0x25 - 0x17];
-  u8 v25;
-};
-
 struct Unk0048d720Obj {
   char pad0[0x30];
   nuvec_s pos;
@@ -1137,38 +1126,27 @@ i32 FUN_0048da20(WORLDINFO_s *world, i32 *o1, i32 *o2, i32 *o3, i32 *o4,
   return total;
 }
 
-struct PowerObjView {
-  char pad0[0x54];
-  char *p54;
-  char pad58[0x68 - 0x58];
-  nuvec_s v68;
-  char pad74[0x1322 - 0x74];
-  u8 b1322;
-  char pad1323[0x15c6 - 0x1323];
-  u8 b15c6;
-  i8 b15c7;
-};
 i32 AddGameDebrisMom(APIDEBRISSYS_s *system, i32 type, nuvec_s *position, i32 a,
                      nuvec_s *b);
 void NewBuzz(nupad_s *pad, f32 duration, i32);
 
-void FUN_0048db00(PowerObjView *obj, nuvec_s *pos) {
+void FUN_0048db00(GameObject_s *obj, nuvec_s *pos) {
   nuvec_s tmp;
-  if ((obj->b15c7 > 0 && obj->b15c7 < obj->b15c6) ||
-      (obj->b15c7 > 0 && obj->b15c7 < obj->b15c6)) {
-    obj->b15c7++;
+  if ((obj->current_hp > 0 && obj->current_hp < obj->hitpoints) ||
+      (obj->current_hp > 0 && obj->current_hp < obj->hitpoints)) {
+    obj->current_hp++;
   }
-  if (obj->b1322 < 4) {
-    obj->b1322++;
+  if (obj->shield_state < 4) {
+    obj->shield_state++;
   }
-  if (*(u32 *)(obj->p54 + 4) & 0x2000) {
-    NuVecScale(&tmp, &obj->v68, 0.5f);
+  if (obj->p54->model_flags & 0x2000) {
+    NuVecScale(&tmp, &obj->velocity, 0.5f);
     AddGameDebrisMom(WORLD->debris_sys, 10, pos, 15, &tmp);
   } else {
     AddGameDebris(WORLD->debris_sys, 9, pos);
   }
   GameAudio_PlaySfx(0x3a, pos, 0, 0);
-  NewBuzz((nupad_s *)(**(void ***)((char *)obj + 0x112c)), 0.1f, 0);
+  NewBuzz(obj->p112c->pad, 0.1f, 0);
 }
 
 extern PART_s *Part;
@@ -1232,25 +1210,25 @@ i32 ReleaseHearts(void) {
   return qrand() < chance;
 }
 
-void FUN_0048dd90(i32 id, Unk0048dd90Obj *o) {
+void FUN_0048dd90(i32 id, GIZMOPICKUP_s *o) {
   if ((u32)(id - 0x96) <= 3) {
-    o->v25 = 0;
-    o->v16 = (u8)(id - 0x96);
+    o->type_index = 0;
+    o->model_variant = (u8)(id - 0x96);
   } else if ((u32)(id - 0x9e) <= 3) {
-    o->v25 = 1;
-    o->v16 = (u8)(id - 0x9e);
+    o->type_index = 1;
+    o->model_variant = (u8)(id - 0x9e);
   } else if ((u32)(id - 0xa6) <= 3) {
-    o->v25 = 2;
-    o->v16 = (u8)(id - 0xa6);
+    o->type_index = 2;
+    o->model_variant = (u8)(id - 0xa6);
   } else {
-    o->v25 = 3;
-    o->v16 = (u8)(id - 0xb8);
+    o->type_index = 3;
+    o->model_variant = (u8)(id - 0xb8);
   }
-  u8 n = g_unk0093e348[o->v25].random_model_count;
+  u8 n = g_unk0093e348[o->type_index].random_model_count;
   if (n > 0) {
-    o->v16 = (u8)(o->v16 % n);
+    o->model_variant = (u8)(o->model_variant % n);
   } else {
-    o->v16 = 0;
+    o->model_variant = 0;
   }
 }
 
@@ -1377,45 +1355,43 @@ void FUN_0048e060(void) {
 void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *pos, i32 type,
                              i32 variant, GameObject_s *object, i32 flags);
 
-void Pup_CollectCoin(void *world, PupPickupView *pickup, int type, void *object,
+void Pup_CollectCoin(void *world, GIZMOPICKUP_s *pickup, int type, void *object,
                      int flags) {
-  GizmoPickup_CollectCoin((WORLDINFO_s *)world, (nuvec_s *)pickup->position,
-                          type, pickup->model_variant, (GameObject_s *)object,
-                          flags);
+  GizmoPickup_CollectCoin((WORLDINFO_s *)world, &pickup->position, type,
+                          pickup->model_variant, (GameObject_s *)object, flags);
 }
 
-static void FUN_0048e440(void *world, PupPickupView *pickup, int type,
+static void FUN_0048e440(void *world, GIZMOPICKUP_s *pickup, int type,
                          void *object, int flags) {
   ((void (*)(nuvec_s *, char *, u16, i32))FUN_0048cae0)(
-      (nuvec_s *)pickup->position, (char *)pickup,
-      *(u16 *)((char *)pickup + 0x26), flags);
+      &pickup->position, (char *)pickup, pickup->rotation, flags);
   if (object != 0) {
-    NewBuzz(**(nupad_s ***)((char *)object + 0x112c), 0.2f, 0);
+    NewBuzz(((GameObject_s *)object)->p112c->pad, 0.2f, 0);
   }
 }
 
 // from saga-pc legogame/gizmopickup.cpp (Pup_CollectRedBrick)
-static void FUN_0048e4a0(void *world, PupPickupView *pickup, int type,
+static void FUN_0048e4a0(void *world, GIZMOPICKUP_s *pickup, int type,
                          void *object, int flags) {
-  FUN_0048c970((nuvec_s *)pickup->position);
-  NewBuzz(**(nupad_s ***)((char *)object + 0x112c), 0.2f, 0);
+  FUN_0048c970(&pickup->position);
+  NewBuzz(((GameObject_s *)object)->p112c->pad, 0.2f, 0);
 }
 
 // from saga-pc legogame/gizmopickup.cpp
-static void Pup_CollectHeart(void *world, PupPickupView *pickup, int type,
+static void Pup_CollectHeart(void *world, GIZMOPICKUP_s *pickup, int type,
                              void *object, int flags) {
-  ((void (*)(PowerObjView *, nuvec_s *, i32))FUN_0048db00)(
-      (PowerObjView *)object, (nuvec_s *)pickup->position, flags);
+  ((void (*)(GameObject_s *, nuvec_s *, i32))FUN_0048db00)(
+      (GameObject_s *)object, &pickup->position, flags);
 }
 
 void MakePartVector(nuvec_s *out, nuvec_s *a, f32 f);
 void FUN_0048e780(i32 type_id, void *position, nuvec_s *velocity, f32 lifetime,
                   f32 scale, i32 unused);
 
-void FUN_0048dd90(i32 id, Unk0048dd90Obj *o);
+void FUN_0048dd90(i32 id, GIZMOPICKUP_s *o);
 
 static void FUN_0048e510(PART_s *obj) {
-  char buf[0x2c];
+  GIZMOPICKUP_s coin;
   if (netclient == 0 && (obj->flags148 & 0x200)) {
     GameObject_s *p = Player[0];
     i32 ea = p && ((char)p->b1fc & 0x80);
@@ -1430,75 +1406,46 @@ static void FUN_0048e510(PART_s *obj) {
       return;
     }
     if (p) {
-      FUN_0048dd90(obj->type, (Unk0048dd90Obj *)buf);
-      GizmoPickup_CollectCoin(WORLD, &obj->position, *(u8 *)(buf + 0x25),
-                              *(u8 *)(buf + 0x16), p, 1);
+      FUN_0048dd90(obj->type, &coin);
+      GizmoPickup_CollectCoin(WORLD, &obj->position, coin.type_index,
+                              coin.model_variant, p, 1);
     }
   }
 }
 
-struct CoinRuntimeView {
-  char pad0[8];
-  nuvec_s position; // 0x8
-  char pad14[2];
-  u8 model_variant; // 0x16
-  char pad17;
-  u16 flags; // 0x18
-  char pad1a[2];
-  f32 floor;              // 0x1c
-  u16 shadow_x, shadow_z; // 0x20
-  u8 room;                // 0x24
-  u8 type_index;          // 0x25
-  u16 rotation;           // 0x26
-  f32 timer;              // 0x28
-};
-struct CoinRuntimeSysView {
-  i32 pad0;
-  CoinRuntimeView *temporary; // 0x4
-  i32 pad8;
-  i32 cursor; // 0xc
-};
-struct CoinPartView {
-  char pad0[0x30];
-  nuvec_s position; // 0x30
-  char pad3c[0x142 - 0x3c];
-  i16 part_id; // 0x142
-  char pad144[4];
-  u32 active; // 0x148
-};
 struct nugscn_s;
 struct nugscn_s;
 i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *position);
 
 // from saga-pc legogame/gizmopickup.cpp (PartStop_Coin)
-void FUN_0048e620(CoinPartView *part) {
+void FUN_0048e620(PART_s *part) {
   if (netclient != 0) {
-    part->active &= ~1;
+    part->flags148 &= ~1;
     return;
   }
-  CoinRuntimeSysView *system = (CoinRuntimeSysView *)WORLD->p5220;
-  CoinRuntimeView *pickup = &system->temporary[system->cursor];
+  Unk_WorldInfo5220 *system = WORLD->p5220;
+  GIZMOPICKUP_s *pickup = &system->temp_list[system->cursor];
   ++system->cursor;
-  if (*(i32 *)((char *)WORLD->p5220 + 0xc) >= 64) {
-    *(i32 *)((char *)WORLD->p5220 + 0xc) = 0;
+  if (WORLD->p5220->cursor >= 64) {
+    WORLD->p5220->cursor = 0;
   }
-  if (pickup->flags & 1) {
+  if (pickup->state & 1) {
     GizmoPickup_CollectCoin(WORLD, &pickup->position, pickup->type_index,
                             pickup->model_variant, 0, 1);
   }
-  FUN_0048dd90(part->part_id, (Unk0048dd90Obj *)pickup);
-  pickup->flags = (pickup->flags & 0xfff7) | 0x17;
+  FUN_0048dd90(part->type, pickup);
+  pickup->state = (pickup->state & 0xfff7) | 0x17;
   pickup->position = part->position;
   pickup->rotation = 0;
-  pickup->room = WORLD->current_gscn != 0
-                     ? NuPortalWhichRoom(WORLD->current_gscn, &pickup->position)
-                     : -1;
-  pickup->floor = 2000000.0f;
+  pickup->b24 = WORLD->current_gscn != 0
+                    ? NuPortalWhichRoom(WORLD->current_gscn, &pickup->position)
+                    : -1;
+  pickup->shadow_y = 2000000.0f;
   pickup->timer = 5.0f;
-  pickup->shadow_x = 0;
-  pickup->shadow_z = 0;
-  pickup->flags = (pickup->flags | 0x20) & ~0x40;
-  part->active &= ~1;
+  pickup->rot_x = 0;
+  pickup->rot_z = 0;
+  pickup->state = (pickup->state | 0x20) & ~0x40;
+  part->flags148 &= ~1;
 }
 
 // from saga-pc legogame/gizmopickup.cpp

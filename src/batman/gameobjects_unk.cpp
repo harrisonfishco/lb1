@@ -1,6 +1,7 @@
 // batman/gameobjects_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../gameapi/ai/aisys_unk.h"
+#include "../gameapi/area_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gameobject_unk.h"
@@ -728,7 +729,7 @@ extern f32 FRAMETIME;
 f32 g_unk0093f990[4] = {0.0f, 0.0f, 0.0f, 1.0f};
 
 static i32 AreaFlag40_004a40f0(void) {
-  if (WORLD && WORLD->area && (*(u8 *)((char *)WORLD->area + 0x7c) & 0x40)) {
+  if (WORLD && WORLD->area && (*(u8 *)&WORLD->area->flags & 0x40)) {
     return 1;
   }
   return 0;
@@ -819,7 +820,7 @@ void ReleaseTakeOver(GameObject_s *obj, i32 a) {
     }
   }
   if (WORLD != NULL && WORLD->area != NULL &&
-      (*(u8 *)((char *)WORLD->area + 0x7c) & 0x40) && WORLD->aisys != NULL) {
+      (*(u8 *)&WORLD->area->flags & 0x40) && WORLD->aisys != NULL) {
     Locator004a40f0 *best = NULL;
     f32 best_dist = 0.0f;
     for (i32 i = 0; i < 3; i++) {
@@ -1237,8 +1238,7 @@ i32 Tag_UpdateHint(HINT_s *hint) {
   if (*(i16 *)hint == -1) {
     return 0;
   }
-  if ((WORLD->area != NULL &&
-       (*(u8 *)((char *)WORLD->area + 0x7c) & 0x40) != 0) ||
+  if ((WORLD->area != NULL && (*(u8 *)&WORLD->area->flags & 0x40) != 0) ||
       (WORLD->current_level != NULL &&
        (WORLD->current_level->flags & 0x400) != 0)) {
     return 0;
@@ -1253,8 +1253,7 @@ i32 Tag_UpdateHint(HINT_s *hint) {
     if (VehicleArea != 0 && g_unk00ab0938 != 0) {
       return 0;
     }
-    if (WORLD->area != NULL &&
-        (*(u8 *)((char *)WORLD->area + 0x7c) & 0x40) != 0) {
+    if (WORLD->area != NULL && (*(u8 *)&WORLD->area->flags & 0x40) != 0) {
       return 0;
     }
     if ((player) != NULL && (player->flags1fc & 0x80) != 0 &&
@@ -1311,8 +1310,7 @@ i32 Tag_UpdateHint(HINT_s *hint) {
     if (VehicleArea != 0 && g_unk00ab0938 != 0) {
       return 0;
     }
-    if (WORLD->area != NULL &&
-        (*(u8 *)((char *)WORLD->area + 0x7c) & 0x40) != 0) {
+    if (WORLD->area != NULL && (*(u8 *)&WORLD->area->flags & 0x40) != 0) {
       return 0;
     }
     if (((player) != NULL && player->p1158 == NULL) ||

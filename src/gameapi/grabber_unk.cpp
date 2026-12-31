@@ -39,7 +39,6 @@
 #include "levelprogress_unk.h"
 #include "plug_unk.h"
 #include "rtl_unk.h"
-#include "techno_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 static f32 NuSinApprox(i32 angle);

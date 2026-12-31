@@ -1173,7 +1173,7 @@ void FUN_004b8eb0(GameObject_s *go) {
     o->fall_acceleration_timer -= FRAMETIME;
   }
   GameObjectNearFloor(go, 1.0f, &o->nearby_floor_distance);
-  *(f32 *)((char *)o + 0x1248) = FUN_004b87f0(o);
+  o->f1248 = FUN_004b87f0(o);
   for (i32 i = 0; i < 4; i++) {
     *(u8 *)&o->blade_states[i] = 0xff;
     if ((u8)o->p54->game_character->streak_col[i] != 0xff) {
@@ -2265,12 +2265,6 @@ f32 ForceAlongSock(GameObject_s *go) {
   }
   return speed;
 }
-
-struct Unk4bc530Ent {
-  char pad0[0x70];
-  f32 f70;
-  char pad74[0x184 - 0x74];
-};
 
 void CurrentStart(GameObject_s *o_, i32 a, i32 b) {
   GameObject_s *o = o_;
@@ -4041,13 +4035,6 @@ void StartBallooning(GameObject_s *object, i32 movement_state) {
     object->s9d2 = WORLD->lev_objs[217].active ? 0xd9 : -1;
   }
 }
-
-struct JumpAnimData {
-  char pad0[0xc0];
-  f32 jump_speed;
-  char pad1[0x22b - 0xc4];
-  u8 mode;
-};
 
 void PlayJumpSfx(GameObject_s *object_, i32 type);
 void FastWeaponOut(GameObject_s *object, i32 force_sound);
@@ -7796,10 +7783,6 @@ static void Unk004caa70Pick(GameObject_s *self, f32 x, i32 flag) {
   }
 }
 
-struct MvActInfo004cab90 {
-  u32 f0;
-  u32 flags;
-};
 struct SGO_Action_s;
 extern SGO_Action_s *APIActionInfo;
 i32 GetAnimBlendMode(void);
@@ -8660,16 +8643,6 @@ struct GAMEMESSAGE_s *AddGameMessage(char *text, nuvec_s *position, float scale,
                                      unsigned char green, unsigned char blue,
                                      u32 flags, float duration);
 
-struct Unk4cd9a0Ent {
-  char pad0[0x12c];
-  i32 f12c;
-  char pad130[0x528 - 0x130];
-  i32 f528; // 0x528, tractor beam debris effect
-};
-struct Unk4cd9a0Area {
-  u8 pad0[0x7c];
-  u8 flags; // 0x7c, bit 0: vehicle area
-};
 extern f32 FRAMETIME;
 
 extern u32 g_unk0095f730;
@@ -9267,11 +9240,6 @@ extern u16 id_POLICEJETSKI;
 extern u16 id_ROBINJETSKI;
 extern u16 id_ROBINSUB;
 extern u16 id_HOVERGUNKER;
-
-struct Unk4ceac0Effect {
-  i32 effect; // 0x00
-  u8 pad4[0x14 - 4];
-};
 
 // The extra parentheses number the expressions as the original's: that order
 // decides which operand of `pad & button` is read first.

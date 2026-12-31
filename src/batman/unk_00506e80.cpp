@@ -16,6 +16,7 @@
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/gizturret_unk.h"
 #include "../gameapi/grapple_unk.h"
+#include "../gameapi/spinner_unk.h"
 #include "../gameapi/splinepos_unk.h"
 #include "../gameapi/techno_unk.h"
 #include "../nu2api/nu3d/nudynamiclight_unk.h"
@@ -1564,10 +1565,10 @@ void EvilArctic_C_Init(WORLDINFO_s *world) {
   GIZMO_s *g =
       GizmoFindByName(world->gizmo_sys, spinner_gizmotype_id, "spinner3");
   if (g != 0)
-    g_unk009cec00.f70 = *(char **)g;
+    g_unk009cec00.f70 = *(SPINNER_s **)g;
   g = GizmoFindByName(world->gizmo_sys, spinner_gizmotype_id, "spinner2");
   if (g != 0)
-    g_unk009cec00.f74 = *(char **)g;
+    g_unk009cec00.f74 = *(SPINNER_s **)g;
 
   g_unk009cec00.f64 = 0;
   Unk0050b6a0Obj *o = (Unk0050b6a0Obj *)NuDynamicLightAlloc();
@@ -1602,9 +1603,9 @@ void EvilArctic_C_Init(WORLDINFO_s *world) {
   g_unk009cec00.f68->mode = 2;
   if (g_unk009cec00.f70 != 0) {
     Unk50af50Vec3 p;
-    p.x = *(f32 *)(g_unk009cec00.f70 + 0x30);
-    p.y = *(f32 *)(g_unk009cec00.f70 + 0x34);
-    p.z = *(f32 *)(g_unk009cec00.f70 + 0x38);
+    p.x = g_unk009cec00.f70->mtx.m30;
+    p.y = g_unk009cec00.f70->mtx.m31;
+    p.z = g_unk009cec00.f70->mtx.m32;
     Unk0050b6a0Set(g_unk009cec00.f68->v10, p.x, p.y, p.z, 1.0f);
   }
   {
@@ -1624,9 +1625,9 @@ void EvilArctic_C_Init(WORLDINFO_s *world) {
   g_unk009cec00.f6c->mode = 2;
   if (g_unk009cec00.f74 != 0) {
     Unk50af50Vec3 p;
-    p.x = *(f32 *)(g_unk009cec00.f74 + 0x30);
-    p.y = *(f32 *)(g_unk009cec00.f74 + 0x34);
-    p.z = *(f32 *)(g_unk009cec00.f74 + 0x38);
+    p.x = g_unk009cec00.f74->mtx.m30;
+    p.y = g_unk009cec00.f74->mtx.m31;
+    p.z = g_unk009cec00.f74->mtx.m32;
     Unk0050b6a0Set(g_unk009cec00.f6c->v10, p.x, p.y, p.z, 1.0f);
   }
   {

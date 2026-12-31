@@ -31,5 +31,6 @@ typedef struct AIPATHINFO_s {
 
   f32 distance;
   f32 width;
-  u32 unk_0x18; // Batman only: copied as 7 dwords (rep movsd), role unknown
+  AIPATHCNX_s *weighted_connection; // Batman only: where the character's
+                                    // weight was last added (Unk_006a7850)
 } AIPATHINFO;

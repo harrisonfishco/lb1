@@ -403,15 +403,15 @@ static void FUN_00633ef0(GIZMOPICKUP_s *pickup, WORLDINFO_s *world, i32 count) {
     if (distance_squared > maximum_distance_squared) {
       continue;
     }
-    model_index = type->first_model_id + pickup->b16;
+    model_index = type->first_model_id + pickup->model_variant;
     if (world->lev_objs[model_index].active != 0) {
       if (type->flags & 1) {
         PickupSetRotationX(matrix,
-                           (i32)(NuSinApprox(pickup->s26 * 2) * 1820.0));
-        NuMtxRotateYInline(matrix, pickup->s26);
+                           (i32)(NuSinApprox(pickup->rotation * 2) * 1820.0));
+        NuMtxRotateYInline(matrix, pickup->rotation);
         NuMtxTranslate((numtx_s *)matrix, &pickup->position);
       } else if (type->flags & 2) {
-        NuMtxSetRotationYInline(matrix, pickup->s26);
+        NuMtxSetRotationYInline(matrix, pickup->rotation);
         NuMtxTranslate((numtx_s *)matrix, &pickup->position);
       } else {
         NuMtxSetTranslation((numtx_s *)matrix, &pickup->position);
@@ -750,16 +750,16 @@ static void GizmoPickup_Init(WORLDINFO_s *world, GIZMOPICKUP_s *pickup) {
   }
   pickup->state = (pickup->state & ~0x18) | 7;
   if (GizmoPickupSys->types[pickup->type_index].variants > 0)
-    pickup->b16 =
+    pickup->model_variant =
         qrand() /
         (0xffff / GizmoPickupSys->types[pickup->type_index].variants + 1);
   else
-    pickup->b16 = 0;
+    pickup->model_variant = 0;
   pickup->b24 = world->current_gscn != NULL
                     ? NuPortalWhichRoom(world->current_gscn, &pickup->position)
                     : -1;
-  pickup->s26 = qrand();
-  pickup->f28 = 0.0f;
+  pickup->rotation = qrand();
+  pickup->timer = 0.0f;
   pickup->state = (pickup->state & ~0x40) | 0x20;
 }
 extern i32 SuperStory;
@@ -970,10 +970,6 @@ struct PlatEnt3c {
   void *g30;
   void *g34;
   u32 f38;
-};
-struct PlatSys3c {
-  PlatEnt3c *items;
-  i32 count;
 };
 struct GIZMO_s;
 GIZMO_s *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
@@ -1730,7 +1726,7 @@ static void FUN_00636930(WORLDINFO_s *world, GIZMOPICKUP_s *pickup, i32 count,
     if (!(pickup->state & 1)) {
       continue;
     }
-    pickup->s26 += FRAMETIME * 16384.0;
+    pickup->rotation += FRAMETIME * 16384.0;
     pickup->state |= 0x20;
     if ((pickup->state & 0x40) && GizmoPickupSys->type_c != -1) {
       type = &GizmoPickupSys->types[GizmoPickupSys->type_c];
@@ -1791,17 +1787,17 @@ static void FUN_00636930(WORLDINFO_s *world, GIZMOPICKUP_s *pickup, i32 count,
         }
       }
     }
-    if (pickup->f28 > 0.0f) {
-      if (pickup->f28 <= 2.0f) {
-        if (pickup->f28 <= 0.0f) {
+    if (pickup->timer > 0.0f) {
+      if (pickup->timer <= 2.0f) {
+        if (pickup->timer <= 0.0f) {
           pickup->state &= ~2;
         } else if (GameTimer.update_count % 6 >= 3) {
           pickup->state &= ~0x20;
         }
       }
       if (MiniCutCam != 2) {
-        timer = pickup->f28 - FRAMETIME;
-        pickup->f28 = timer;
+        timer = pickup->timer - FRAMETIME;
+        pickup->timer = timer;
         if (timer < 0.0f) {
           pickup->state &= ~1;
         }

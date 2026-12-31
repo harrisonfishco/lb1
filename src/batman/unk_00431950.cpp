@@ -3372,14 +3372,6 @@ struct GameObject_s;
 struct nupad_s;
 void NewBuzz(nupad_s *pad, f32 duration, i32 a);
 
-struct Pickup00436170 {
-  char pad0[0x16];
-  u8 variant; // 0x16
-  char pad17[0x25 - 0x17];
-  u8 type; // 0x25
-  char pad26[0x2c - 0x26];
-};
-
 extern PART_s *Part;
 extern f32 ForceThrowSpeed;
 extern f32 ForceThrowGravity;
@@ -3389,8 +3381,6 @@ struct FlagView;
 struct Unk5f04d0Obj;
 struct Unk659fb0Obj;
 struct Obj005dfb50;
-struct PowerObjView;
-struct Unk0048dd90Obj;
 u32 ObjBlocking(GameObject_s *object);
 i32 FUN_005f04d0(Unk5f04d0Obj *p, i32 v);
 void FUN_0065bac0(PART_s *p);
@@ -3406,9 +3396,9 @@ i32 SphereSphereOverlapScaleY(nuvec_s *position_a, float radius_a,
                               float y_radius_a, nuvec_s *position_b,
                               float radius_b, float y_radius_b);
 i32 NuAtan2D(f32 dx, f32 dy);
-void FUN_0048db00(PowerObjView *obj, nuvec_s *pos);
+void FUN_0048db00(GameObject_s *obj, nuvec_s *pos);
 void FUN_0048ba20(GameObject_s *object, nuvec_s *position, u16 rotation, i32);
-void FUN_0048dd90(i32 id, Unk0048dd90Obj *o);
+void FUN_0048dd90(i32 id, GIZMOPICKUP_s *o);
 void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
                              i32 type_index, i32 model_variant,
                              GameObject_s *object, i32 ignored);
@@ -3420,7 +3410,7 @@ void PartCollide(PART_s *part, i32 threeDimensional) {
   nuvec_s minimum;
   nuvec_s maximum;
   nuvec_s direction;
-  Pickup00436170 pickup;
+  GIZMOPICKUP_s pickup;
   GameObject_s *object;
   GameObject_s *api;
   struct TORPEDOPACKET_s *torpedo;
@@ -3591,9 +3581,9 @@ void PartCollide(PART_s *part, i32 threeDimensional) {
           KillPart(part, 2);
         }
       } else {
-        FUN_0048dd90(part->type, (Unk0048dd90Obj *)&pickup);
-        GizmoPickup_CollectCoin(WORLD, &part->position, pickup.type,
-                                pickup.variant, object, 1);
+        FUN_0048dd90(part->type, &pickup);
+        GizmoPickup_CollectCoin(WORLD, &part->position, pickup.type_index,
+                                pickup.model_variant, object, 1);
         KillPart(part, 2);
       }
     }

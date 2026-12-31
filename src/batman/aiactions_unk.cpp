@@ -332,17 +332,7 @@ static __declspec(noinline) char *__fastcall Unk44cf80(AILOCATORSET_s *a,
   return (char *)result;
 }
 
-struct AISysPathSys_s {
-  u8 pad0[8];
-  AIPATH_s *active_path; // 0x08
-};
-
-struct Unk6af250Obj;
-
-struct Unk6af250Arg;
-
-void AILocatorSet_CheckLocatorsStillAssigned(Unk6af250Obj *obj,
-                                             AILOCATORSET_s *arg);
+void AILocatorSet_CheckLocatorsStillAssigned(AISYS_s *obj, AILOCATORSET_s *arg);
 
 // object arrives in edi (register convention: static with a same-TU caller)
 static void GizActionNextLocator(APIOBJECT_s *object, AISYS_s *sys,
@@ -356,7 +346,7 @@ static void GizActionNextLocator(APIOBJECT_s *object, AISYS_s *sys,
   if (set == NULL || set->locator_count <= 1 || object == NULL)
     return;
   if (ignore_assigned != 0)
-    AILocatorSet_CheckLocatorsStillAssigned((Unk6af250Obj *)sys, set);
+    AILocatorSet_CheckLocatorsStillAssigned(sys, set);
   locator = object->ai->process.unknown_a4;
   direction = (object->flags & 0x100000) == 0 ? 1 : -1;
   current = set->locator_count;
@@ -9298,11 +9288,6 @@ static i32 Action_MoveAwayFromLastAttacker(AISYS_s *sys,
   return 0;
 }
 
-struct GoOrigSysPathSys_s {
-  u8 pad0[8];
-  AIPATH_s *active_path; // 0x08
-};
-
 static i32 Action_GoToOriginalPath(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                    AIPACKET_s *packet, char **args, int argc,
                                    int flags, f32 time) {
@@ -11631,15 +11616,6 @@ struct GFPPacket {
   u8 pad1[0x13f - 0xd4];
   u8 goal_speed[0x45];
   f32 param;
-};
-struct GFPPad {
-  u8 pad0[4];
-  u32 b4;
-  u32 b8;
-};
-struct GFPObj {
-  u8 pad0[0x112c];
-  GFPPad *pad;
 };
 extern f32 party_follow_offsets[];
 void FollowAPIObject(APIOBJECT_s *api, void *target_, u8 flags,
@@ -15613,17 +15589,6 @@ i32 SuperCounter_AreaCheck(nuvec_s *pos, i32 id, SUPERCOUNTER *base, char *mask,
 void AddPickups(i32 type, i32 a, i32 b, i32 c, nuvec_s *pos, nuvec_s *vel,
                 f32 f, i32 d, f32 g, f32 h, GameObject_s *obj, i32 e, i32 k);
 
-struct Unk473da0Inner {
-  char pad0[0x14];
-  u8 count;
-  char pad15[0x88 - 0x15];
-  char *entries;
-};
-struct Unk473da0Mid {
-  char pad0[8];
-  Unk473da0Inner *inner;
-};
-
 char *Unk_FindEntryByName(AISYS_s *obj, const char *name, i32 *out_index) {
   i32 i;
   for (i = 0; i < obj->path_sys->active_path->route_count; i++) {
@@ -16362,13 +16327,10 @@ static void *Condition_GotCnxCapabilityInit(AISYS_s *sys, char *name,
   return NULL;
 }
 
-struct Unk6af250Obj;
-struct Unk6af250Arg;
 struct CC_Obj_s;
 struct AIGROUP_s;
 struct Unk5e0870Obj;
-void AILocatorSet_CheckLocatorsStillAssigned(Unk6af250Obj *obj,
-                                             AILOCATORSET_s *arg);
+void AILocatorSet_CheckLocatorsStillAssigned(AISYS_s *obj, AILOCATORSET_s *arg);
 extern "C" f32 NuFsqrt(f32 f);
 i32 Hub_GetRandomCharType();
 u16 GetGenericGoon(i32 second, i32 random);
@@ -16490,8 +16452,7 @@ static i32 Action_CreateCreatures(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         }
         if (locator_set != NULL) {
           i32 i;
-          AILocatorSet_CheckLocatorsStillAssigned((Unk6af250Obj *)sys,
-                                                  locator_set);
+          AILocatorSet_CheckLocatorsStillAssigned(sys, locator_set);
           i32 set_count = locator_set->locator_count;
           for (i = 0; i < set_count && locator_count < 64; ++i) {
             if (locator_set->assigned[i] == 0xff) {
