@@ -74,55 +74,6 @@ typedef struct BURN_SET {          // size 0x564
   f32 default_falloff;             // 0x55c
   i32 loaded;                      // 0x560
 } BURN_SET;
-// TCS layout, from saga-pc legoapi/render/core/rtl.h
-typedef struct rtl_fog_migration_s { // size 0x4c
-  f32 start;                         // 0x00
-  f32 end;                           // 0x04
-
-  union { // size 0x4
-    u32 colour;
-    u8 colour_bytes[4]; /* r, g, b and the fog alpha (against 128) */
-  }; // 0x08
-
-  i32 low_quality_density; // 0x0c
-
-  union { // size 0x4
-    u32 low_quality_colour;
-    u8 low_quality_colour_bytes[4]; /* r, g, b and the haze density (against
-                                       128) */
-  }; // 0x10
-
-  i32 type;                // 0x14
-  u8 depth_of_field_fstop; // 0x18
-  u8 unknown_19[3];        // 0x19
-  f32 radius;              // 0x1c
-  NUVEC position;          // 0x20
-  f32 density;             // 0x2c
-  f32 start_psp;           // 0x30
-  f32 end_psp;             // 0x34
-  i16 led_file;
-  /* Placeable::CurrentLedFile when the editor creates it */ // 0x38
-  u8 unknown_3a[2];                                          // 0x3a
-  f32 density_wii;                                           // 0x3c
-  u8 unknown_40[0xc];                                        // 0x40
-} RTL_FOG_MIGRATION;
-// TCS layout, from saga-pc legoapi/render/core/rtl.h
-typedef struct RTL_SET { // size 0x4f84
-  u32 header;            // 0x0000
-
-  union { // size 0x4600
-    RTL_LIGHT lights[128];
-
-    /* Version 2 and 3 files kept their fog table in the light slots from 64
-     * onwards. */
-    struct {                            // size 0x2c80
-      RTL_LIGHT low_lights[64];         // 0x0004
-      RTL_FOG_MIGRATION legacy_fog[32]; // 0x2304
-    };
-  }; // 0x0004
-
-  RTL_FOG_MIGRATION fog[32]; // 0x4604
-} RTL_SET;
 typedef struct nulnkhdr_s { // size 0x10
   struct nulsthdr_s *owner; // 0x0
   struct nulnkhdr_s *next;  // 0x4
@@ -956,18 +907,10 @@ void rtlSetUserIdName(i32 index, char *name) {
   }
 }
 
-struct RtlDirectionEntry { // size 0x8c
-  u8 pad00[0x5c];
-  u8 active; // 0x5c
-  u8 pad5d[0x0f];
-  u16 user_id; // 0x6c
-  u8 pad6e[0x1e];
-};
-
-extern "C" i32 rtlFindByUserId(RtlDirectionEntry *entries, u32 user_id) {
-  if (entries != NULL) {
+extern "C" i32 rtlFindByUserId(RTL_SET *set, u32 user_id) {
+  if (set != NULL) {
     for (i32 i = 0; i < 0x80; i++) {
-      if (entries[i].active != 0 && entries[i].user_id == user_id) {
+      if (set->lights[i].type != 0 && set->lights[i].user_id == user_id) {
         return i;
       }
     }
@@ -975,10 +918,9 @@ extern "C" i32 rtlFindByUserId(RtlDirectionEntry *entries, u32 user_id) {
   return -1;
 }
 
-extern "C" i32 rtlGetDirection(RtlDirectionEntry *entries, u32 index,
-                               void **out) {
-  if (entries != NULL && out != NULL && index <= 0x80) {
-    *out = (u8 *)&entries[index] + 0x10;
+extern "C" i32 rtlGetDirection(RTL_SET *set, u32 index, NUVEC **out) {
+  if (set != NULL && out != NULL && index <= 0x80) {
+    *out = &set->lights[index].direction;
     return 1;
   }
   return 0;
@@ -1078,19 +1020,17 @@ extern "C" void rtlDynamicFree(int id) {
   }
 }
 
-struct RtlDirectionEntry;
-extern "C" i32 rtlFindByUserId(RtlDirectionEntry *entries, u32 user_id);
-i32 rtlDynamicAllocTemplate(char *set, i32 user_id) {
+i32 rtlDynamicAllocTemplate(RTL_SET *set, i32 user_id) {
   i32 template_id;
   i32 id;
   RTL_LIGHT *light;
-  template_id = rtlFindByUserId((RtlDirectionEntry *)set, user_id);
+  template_id = rtlFindByUserId(set, user_id);
   if (template_id >= 0) {
     id = rtlDynamicAlloc();
     if (id >= 0) {
       light =
           (RTL_LIGHT *)NuLstGetByIdx((struct nulst_s *)rtl_dynamic_pool, id);
-      *light = ((RTL_LIGHT *)(set + 4))[template_id];
+      *light = set->lights[template_id];
       return id;
     }
   }

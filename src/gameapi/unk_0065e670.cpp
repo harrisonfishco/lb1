@@ -33,20 +33,24 @@ i32 g_unk00ad1fe8 = 0;
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct WORLDINFO_s;
-i32 edSpline_GetNumSplines(WORLDINFO_s *p_) {
-  WORLDINFO_s *p = p_;
-  return p->spline_count;
-}
+// One of WORLDINFO_s::splines.
+struct EDSPLINE_s {
+  nugspline_s *src;
+  nugspline_s *dst;
+  nuhspecial_s special;  // 0x08, moves the spline
+  i16 index;             // 0x14
+  u16 always_update : 1; // 0x16
+};
 
-i32 edSpline_GetSplineType(WORLDINFO_s *p_, i32 i) {
-  char *p = (char *)p_;
-  return *(i16 *)(*(char **)(p + 0x481c) + i * 24 + 0x14);
+i32 edSpline_GetNumSplines(WORLDINFO_s *world) { return world->spline_count; }
+
+i32 edSpline_GetSplineType(WORLDINFO_s *world, i32 i) {
+  return world->splines[i].index;
 }
 
 struct WORLDINFO_s;
-i32 edSpline_GetSplinePtr(WORLDINFO_s *p_, i32 i) {
-  char *p = (char *)p_;
-  return *(i32 *)(*(char **)(p + 0x481c) + i * 24);
+i32 edSpline_GetSplinePtr(WORLDINFO_s *world, i32 i) {
+  return (i32)world->splines[i].src;
 }
 
 void edSpline_RegisterSplineTypes(IndexEntryView *entries) {
@@ -61,21 +65,13 @@ void edSpline_RegisterSplineTypes(IndexEntryView *entries) {
   }
 }
 
-struct SpecialObj0065e720 {
-  nugspline_s *src;
-  nugspline_s *dst;
-  char special[12];
-  i16 index;
-  i16 pad16;
-};
-
 int NuSpecialExistsFn(struct nuhspecial_s *sp);
 numtx_s *NuSpecialGetDrawMtx(struct nuhspecial_s *sp);
 
-static void edSpline_UpdateFromOffset(SpecialObj0065e720 *o) {
+static void edSpline_UpdateFromOffset(EDSPLINE_s *o) {
   if (o) {
-    if (NuSpecialExistsFn((struct nuhspecial_s *)o->special)) {
-      numtx_s *m = NuSpecialGetDrawMtx((struct nuhspecial_s *)o->special);
+    if (NuSpecialExistsFn(&o->special)) {
+      numtx_s *m = NuSpecialGetDrawMtx(&o->special);
       for (int i = 0; i < o->src->length; i++) {
         NuVecMtxTransform(&o->src->pts[i], &o->dst->pts[i], m);
       }
@@ -117,8 +113,8 @@ i32 LoadEditorSplines(WORLDINFO_s *world, char *path, variptr_u *buf,
     i32 count = EdFileReadInt();
     EdFileReadInt();
     EdFileReadInt();
-    world->splines = (SpecialObj0065e720 *)GameBufferAlloc(
-        buf, buf_end, count * sizeof(SpecialObj0065e720));
+    world->splines =
+        (EDSPLINE_s *)GameBufferAlloc(buf, buf_end, count * sizeof(EDSPLINE_s));
 
     for (i32 i = 0; i < count; i++) {
       EdFileReadChar();
@@ -146,9 +142,9 @@ i32 LoadEditorSplines(WORLDINFO_s *world, char *path, variptr_u *buf,
         }
 
         i32 has_offset;
-        if (n != 0 && NuSpecialFind(world->current_gscn,
-                                    (nuhspecial_s *)world->splines[i].special,
-                                    special_name, 0)) {
+        if (n != 0 &&
+            NuSpecialFind(world->current_gscn, &world->splines[i].special,
+                          special_name, 0)) {
           has_offset = 1;
           world->splines[i].dst =
               (nugspline_s *)GameBufferAlloc(buf, buf_end, sizeof(nugspline_s));
@@ -164,7 +160,7 @@ i32 LoadEditorSplines(WORLDINFO_s *world, char *path, variptr_u *buf,
           has_offset = 0;
         }
 
-        NuSpecialGetDrawMtx((nuhspecial_s *)world->splines[i].special);
+        NuSpecialGetDrawMtx(&world->splines[i].special);
         for (i32 p = 0; p < world->splines[i].src->length; p++) {
           nuvec_s *v = has_offset ? &world->splines[i].dst->pts[p]
                                   : &world->splines[i].src->pts[p];
@@ -249,13 +245,12 @@ void *edSpline_SplineFind(WORLDINFO_s *owner_, char *name) {
 }
 
 void FUN_0065ed40(WORLDINFO_s *obj) {
-  SpecialObj0065e720 *e = obj->splines;
+  EDSPLINE_s *e = obj->splines;
   if (e != 0) {
     for (int i = 0; i < obj->spline_count; i++) {
-      if (NuSpecialExistsFn((nuhspecial_s *)e->special)) {
-        nuinstanim_s *anim = NuSpecialGetInstAnim((nuhspecial_s *)e->special);
-        if ((*(u8 *)((char *)e + 0x16) & 1) ||
-            (anim != 0 && (anim->flags50 & 1))) {
+      if (NuSpecialExistsFn(&e->special)) {
+        nuinstanim_s *anim = NuSpecialGetInstAnim(&e->special);
+        if (e->always_update || (anim != 0 && (anim->flags50 & 1))) {
           edSpline_UpdateFromOffset(e);
         }
       }
@@ -407,18 +402,13 @@ struct Unk65f0d0Hdr {
   char *data;
 };
 
-struct Unk65f0d0Elem {
-  Unk65f0d0Hdr *hdr;
-  u8 pad4[0x14];
-};
-
-void FUN_0065f0d0(char *obj) {
+void FUN_0065f0d0(WORLDINFO_s *obj) {
   Unk65efe0Vtx v[2];
   g_unk00ad1fe8--;
-  char *base = *(char **)(obj + 0x140);
-  if (*(char **)(obj + 0x481c) != 0) {
-    for (i32 j = 0; j < *(i32 *)(obj + 0x4820); j++) {
-      Unk65f0d0Hdr *h = (*(Unk65f0d0Elem **)(obj + 0x481c))[j].hdr;
+  nugscn_s *scene = obj->current_gscn;
+  if (obj->splines != 0) {
+    for (i32 j = 0; j < obj->spline_count; j++) {
+      Unk65f0d0Hdr *h = (Unk65f0d0Hdr *)obj->splines[j].src;
       char *p = h->data;
       v->x = ((u32 *)p)[0];
       v->y = ((u32 *)p)[1];
@@ -436,8 +426,8 @@ void FUN_0065f0d0(char *obj) {
     }
   }
   if (g_unk009cac60 != 0) {
-    FUN_0065efe0((Unk65efe0Obj *)base);
-    Unk65efe0Obj *o = *(Unk65efe0Obj **)(obj + 0x144);
+    FUN_0065efe0((Unk65efe0Obj *)scene);
+    Unk65efe0Obj *o = (Unk65efe0Obj *)obj->scn144;
     if (o != 0)
       FUN_0065efe0(o);
   }
@@ -540,7 +530,7 @@ void *FUN_0065f4b0(WORLDINFO_s *ctx, nuvec_s *pos, f32 *outDist, nuvec_s *outPt,
                    i32 mode, void **outEntry) {
   nugscn_s *obj = ctx->current_gscn;
   nugspline_s *winner = 0;
-  SpecialObj0065e720 *winnerEntry = 0;
+  EDSPLINE_s *winnerEntry = 0;
   nuvec_s winnerPt;
   nuvec_s pt;
   f32 d;

@@ -1567,7 +1567,7 @@ void MovePlayer(GameObject_s *obj) {
 
 static __declspec(noinline) void FUN_00420680(GameObject_s *obj) {
   obj->surface = 0;
-  *(char *)((char *)obj + 0x132c) = 0;
+  obj->raw_surface_id = 0;
   obj->surface_normal = v010;
   obj->water_height = 2000000.0f;
   obj->f224 = 2000000.0f;
@@ -4032,7 +4032,7 @@ void FUN_00426510(void) {
         }
         if ((CDataList[ch].model_flags & 0x4002000) == 0 &&
             APICharacterLoaded(ch) == 0 &&
-            (u16)CDataList[ch].animation_count + apicharsys->i2c <=
+            (u16)CDataList[ch].animation_count + apicharsys->animation_count <=
                 apicharsys->animation_capacity &&
             Collection_Got(ch) != 0) {
           ents[n] = ch;

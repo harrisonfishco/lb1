@@ -814,7 +814,7 @@ void AISysGetCharacterPathPos(AISYS_s *system, GameObject_s *obj,
 extern i16 g_unk009618c8;
 extern i16 g_unk009618d0;
 extern f32 g_unk009ca98c;
-struct Unk5a6520Obj;
+struct TECHNO_s;
 struct Unk5e7900Obj;
 struct Unk5f9090View;
 struct Unk00607140Obj;
@@ -833,7 +833,7 @@ void StartQuickShoot(GameObject_s *o, i32 action);
 void UpdateLastSafePosition(GameObject_s *object);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 void FUN_005a0300(i32 sfx_id, GameObject_s *obj, nuvec_s *position, i32 unused);
-u8 Unk5a6520_TestBits(Unk5a6520Obj *obj, u8 mask);
+u8 Unk5a6520_TestBits(TECHNO_s *obj, u8 mask);
 void FUN_005a6750(TECHNO_s *t, GameObject_s *o);
 void Hint_SetComplete(i32 id);
 void FUN_005f9090(Unk5f9090View *o, i32 flag);
@@ -1464,7 +1464,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
              ((CInfo[object->character_context].flags & 0x1000) != 0 ||
               (LEGOCONTEXT_TECHNO != -1 &&
                object->character_context == LEGOCONTEXT_TECHNO &&
-               Unk5a6520_TestBits((Unk5a6520Obj *)object->big_jump_destination,
+               Unk5a6520_TestBits((TECHNO_s *)object->big_jump_destination,
                                   8)) ||
               (((object->flags1fc >> 7) & 1) != 0 && g_unk009604ac != -1 &&
                object->character_context == g_unk009604ac &&

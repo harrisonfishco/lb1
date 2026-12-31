@@ -21,6 +21,7 @@
 #include "../gameapi/gizmoblowup_unk.h"
 #include "../gameapi/playeritem_unk.h"
 #include "../gameapi/playplane_unk.h"
+#include "../gameapi/rail_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nucore/common.h"
@@ -55,7 +56,6 @@
 #include "cinfoentry_unk.h"
 #include "move_unk.h"
 struct GIZFORCE_s;
-struct List006326a0;
 struct Unk0050db90Out;
 
 extern const double g_unk00851018 = 0.5;
@@ -4685,7 +4685,6 @@ i32 CollectMatching(Unk5e7600Obj *obj, Unk5e7600Ent *ents, i32 n, u32 mask,
                     i16 *out, i32 max);
 i32 PickRandomExcluding_005e7660(i16 *list, i32 n, i32 exclude);
 i32 Unk_00607140(struct Unk00607140Obj *obj, i32 flag);
-i32 Rail_GetRailId(struct List006326a0 *list, GameObject_s *e);
 i32 FUN_0063acd0(GameObject_s *obj, i32 idx, Unk5e7600Ent *ents, i32 n,
                  i16 *out, i32 max);
 nuvec_s *FUN_0063a750(struct Unk63a750Obj *attacker,
@@ -4704,11 +4703,6 @@ void SetWeaponOut(GameObject_s *object);
 u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 
 // What the punch code (0x004c2340) reads, names after saga PunchCode.
-struct PunchRail {
-  char pad0[0xa70 - 0x0];
-  f32 side; // 0xa70
-  char pada74[0xa84 - 0xa74];
-};
 struct PunchMove {
   char pad0[0x40 - 0x0];
   f32 timer; // 0x40
@@ -5028,13 +5022,13 @@ static void FUN_004c2340(GameObject_s *obj, i32 pressed, i32 held,
       move.behind = 0;
       move.stage = 0;
     } else if (on_rails) {
-      i32 rail = Rail_GetRailId((struct List006326a0 *)world->rail_sys, object);
-      if (rail < 0 || rail >= *(i16 *)((char *)world->rail_sys + 0x6)) {
+      i32 rail = Rail_GetRailId(world->rail_sys, object);
+      if (rail < 0 || rail >= world->rail_sys->count) {
         return;
       }
       if (object->p112c->input_angle > 0x9555 &&
           object->p112c->input_angle < 0xeaaa) {
-        if (!((*(PunchRail **)((char *)world->rail_sys))[rail].side < -0.01f)) {
+        if (!(world->rail_sys->creatures[rail].side < -0.01f)) {
           return;
         }
         move.animation = g_961b28;
@@ -5043,7 +5037,7 @@ static void FUN_004c2340(GameObject_s *obj, i32 pressed, i32 held,
         move.kind = 0;
       } else if (object->p112c->input_angle > 0x1555 &&
                  object->p112c->input_angle < 0x6aaa) {
-        if (!((*(PunchRail **)((char *)world->rail_sys))[rail].side > 0.01f)) {
+        if (!(world->rail_sys->creatures[rail].side > 0.01f)) {
           return;
         }
         move.animation = g_961b2c;

@@ -150,12 +150,12 @@ public:
   void *p3d8;
   void *p3dc;
   void *p3e0;
-  f32 f3e4;     // 0x3e4
-  f32 f3e8;     // 0x3e8
-  i32 kind;     // 0x3ec, 1 = hologram
-  void *mtl3f0; // 0x3f0
-  void *mtl3f4; // 0x3f4
-  u8 b3f8;      // 0x3f8
+  f32 f3e4;        // 0x3e4
+  f32 f3e8;        // 0x3e8
+  i32 kind;        // 0x3ec, 1 = hologram
+  numtl_s *mtl3f0; // 0x3f0
+  numtl_s *mtl3f4; // 0x3f4
+  u8 b3f8;         // 0x3f8
   u8 pad3f9[3];
   GIZMO_s *lever; // 0x3fc
   i32 i400;       // 0x400
@@ -179,10 +179,9 @@ void *Unk_00512cc0(void) {
   return (void *)&DynamicMaterialManager::m_oSingleton;
 }
 
-struct SCMTL_s;
-extern "C" SCMTL_s *NuSpecialGetMtl(nuhspecial_s *special, int index);
+extern "C" numtl_s *NuSpecialGetMtl(nuhspecial_s *special, int index);
 
-SCMTL_s *FUN_00512cd0(nuhspecial_s *special) {
+numtl_s *FUN_00512cd0(nuhspecial_s *special) {
   return NuSpecialGetMtl(special, 0);
 }
 
@@ -259,20 +258,6 @@ void Unk_00512f10_s::Set(f32 v) { value = v; }
 
 extern "C" struct numtx_s vumtx_identity;
 
-struct SCMTL_s {
-  u8 pad0[0x40];
-  u32 flags; // 0x40
-  u8 pad44[0x54 - 0x44];
-  struct {
-    f32 x, y, z;
-  } v54; // 0x54
-  u8 pad60[0x70 - 0x60];
-  f32 f70; // 0x70
-  u16 tid; // 0x74
-  u8 pad76[0xb8 - 0x76];
-  u16 tid_b8; // 0xb8
-};
-
 void NuMtlUpdate(numtl_s *mtl);
 
 class InteractiveDisplay;
@@ -325,8 +310,8 @@ void SecurityCamera::DumpLevel(WORLDINFO_s *world) {
   InteractiveDisplay::DumpLevel(world);
   if (NuStrICmp((char *)world, level_name) == 0) {
     if (mtl3f4 != NULL) {
-      ((SCMTL_s *)mtl3f4)->tid = 0;
-      NuMtlUpdate((numtl_s *)mtl3f4);
+      mtl3f4->tex_id = 0;
+      NuMtlUpdate(mtl3f4);
     }
     lever = NULL;
     m_noFocusCameraTime = 1000.0f;
@@ -403,27 +388,24 @@ public:
   SeekSixAt514880 icon_seek; // 0x348
   f32 f37c;                  // 0x37c
   f32 f380;                  // 0x380
-  void *mtl384;              // 0x384
+  numtl_s *mtl384;           // 0x384
   nugscn_s *icons_scene;     // 0x388
   SHOPMENU_s menu_data[7];   // 0x38c
   SHOPMENU_s *menu;          // 0x4a4
   f32 f4a8;                  // 0x4a8
-  u8 pad4ac[0x4b0 - 0x4ac];
-  f32 f4b0; // 0x4b0
-  f32 f4b4; // 0x4b4
-  i32 i4b8; // 0x4b8
-  i32 i4bc; // 0x4bc
-  i32 i4c0; // 0x4c0
-  i32 i4c4; // 0x4c4
-  i32 i4c8; // 0x4c8
-  f32 f4cc; // 0x4cc
+  f32 f4ac;                  // 0x4ac
+  f32 f4b0;                  // 0x4b0
+  f32 f4b4;                  // 0x4b4
+  char message[0x10];        // 0x4b8
+  i32 i4c8;                  // 0x4c8
+  f32 f4cc;                  // 0x4cc
   u8 pad4d0[4];
   f32 f4d4;         // 0x4d4
   f32 white_noise;  // 0x4d8
   f32 f4dc[6];      // 0x4dc
-  SCMTL_s *mtls[9]; // 0x4f4
-  SCMTL_s *mtl518;  // 0x518
-  SCMTL_s *mtl51c;  // 0x51c
+  numtl_s *mtls[9]; // 0x4f4
+  numtl_s *mtl518;  // 0x518
+  numtl_s *mtl51c;  // 0x51c
 };
 
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
@@ -444,11 +426,11 @@ void SecurityCamera::FUN_00513240() {
   pos.x = g_unk00945ca0[0] * 0.5;
   pos.y = g_unk00945ca0[1] * 0.5;
   pos.z = 0.5 * g_unk00945ca0[2];
-  numtl_s *mtl = (numtl_s *)this->mtl3f0;
+  numtl_s *mtl = this->mtl3f0;
   u32 color = InteractiveDisplay::MakeColour32(0, 0x80, 0, 0x40, mtl, 0);
   d = depth;
   RenderRectangle((IDVEC2_s *)&pos, GetDisplayAspectRatio(), 1.0f, &color,
-                  (numtl_s *)this->mtl3f0, d);
+                  this->mtl3f0, d);
 }
 
 static void __fastcall Unk_005133e0(f32 *m) {
@@ -486,10 +468,10 @@ void SecurityCamera::InitializePerm(SecurityCameraType type, variptr_u *buffer,
       NuStrCpy(transition_name, "transition_monitor2");
     p3d0 = ((u8 *)g_unk00960684);
   }
-  mtl3f4 = DynamicMaterialManager::m_oSingleton.GetMaterial(
+  mtl3f4 = (numtl_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(
       "Stuff\\interactivedisplay\\securitycamera\\icon_play", level_name, 4);
-  mtl3f0 =
-      DynamicMaterialManager::m_oSingleton.GetMaterial(NULL, level_name, 3);
+  mtl3f0 = (numtl_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(
+      NULL, level_name, 3);
   InteractiveDisplay::InitializePerm("", buffer, buffer_end);
   b3f8 = 0;
   lever = NULL;
@@ -498,16 +480,15 @@ void SecurityCamera::InitializePerm(SecurityCameraType type, variptr_u *buffer,
 void SecurityCamera::InitializeLevel(WORLDINFO_s *world) {
   InteractiveDisplay::InitializeLevel(world);
   if (NuStrICmp((char *)world, level_name) == 0) {
-    SCMTL_s *mtl = NuSpecialGetMtl(&screen, 0);
+    numtl_s *mtl = NuSpecialGetMtl(&screen, 0);
     if (mtl != NULL) {
-      mtl->flags |= 0xc000;
-      NuMtlUpdate((numtl_s *)mtl);
+      *(u32 *)&mtl->attribs |= 0xc000;
+      NuMtlUpdate(mtl);
     }
     if (mtl3f4 != NULL) {
-      ((SCMTL_s *)mtl3f4)->tid =
-          HiresTextureManager::m_oSingleton.GetTexture_Internal(
-              "Stuff\\interactivedisplay\\securitycamera\\icon_play", world);
-      NuMtlUpdate((numtl_s *)mtl3f4);
+      mtl3f4->tex_id = HiresTextureManager::m_oSingleton.GetTexture_Internal(
+          "Stuff\\interactivedisplay\\securitycamera\\icon_play", world);
+      NuMtlUpdate(mtl3f4);
     }
     ResetAnimPacket(&anim340, 1);
     ResetAnimPacket(&anim388, 1);
@@ -568,7 +549,7 @@ void SecurityCamera::Update(f32 dt) {
   f32 v = SeekValF(f3e8, target, rate * dt);
   f3e8 = v;
   f3e4 = v;
-  *(f32 *)((char *)this + 0x334) = v;
+  f334 = v;
   i32 idx = kind != 1;
   if (g_unk009cf578[idx] == 1) {
     g_unk009cf578[idx] = 2;
@@ -618,8 +599,8 @@ void SecurityCamera::Render() {
     static VuVec vs(0.5f, 0.8f, 0.0f, 1.0f);
     if (base->b3f8 != 0) {
       u32 c = InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff, base->b3f8,
-                                               (numtl_s *)base->mtl3f4, 0);
-      RenderSquare(vs, 0.1f, c, (numtl_s *)base->mtl3f4, depth);
+                                               base->mtl3f4, 0);
+      RenderSquare(vs, 0.1f, c, base->mtl3f4, depth);
     }
   } else {
     depth = 0.0f;
@@ -700,16 +681,16 @@ void ShopComputer::ActivateLevel(WORLDINFO_s *world) {
         menu_data[i + 1].ResetScroll();
       }
     }
-    SCMTL_s *frame = (SCMTL_s *)GetFrameMaterial(world, g_unk009631a8);
+    numtl_s *frame = (numtl_s *)GetFrameMaterial(world, g_unk009631a8);
     if (frame != NULL) {
-      mtl51c->tid = frame->tid_b8;
-      mtl518->tid = mtl51c->tid;
-      mtl51c->v54 = frame->v54;
-      mtl518->v54 = mtl51c->v54;
-      mtl51c->f70 = frame->f70;
-      mtl518->f70 = mtl51c->f70;
-      NuMtlUpdate((numtl_s *)mtl518);
-      NuMtlUpdate((numtl_s *)mtl51c);
+      mtl51c->tex_id = frame->shader.tids[0];
+      mtl518->tex_id = mtl51c->tex_id;
+      *(nuvec_s *)&mtl51c->diffuse_r = *(nuvec_s *)&frame->diffuse_r;
+      *(nuvec_s *)&mtl518->diffuse_r = *(nuvec_s *)&mtl51c->diffuse_r;
+      mtl51c->opacity = frame->opacity;
+      mtl518->opacity = mtl51c->opacity;
+      NuMtlUpdate(mtl518);
+      NuMtlUpdate(mtl51c);
     }
     f4d4 = 0.0f;
     i344 = 0;
@@ -725,16 +706,16 @@ void ShopComputer::DumpLevel(WORLDINFO_s *world) {
       icons_scene = NULL;
     }
     if (mtl518 != NULL) {
-      mtl518->tid = 0;
-      NuMtlUpdate((numtl_s *)mtl518);
+      mtl518->tex_id = 0;
+      NuMtlUpdate(mtl518);
     }
     if (mtl51c != NULL) {
-      mtl51c->tid = 0;
-      NuMtlUpdate((numtl_s *)mtl51c);
+      mtl51c->tex_id = 0;
+      NuMtlUpdate(mtl51c);
     }
     for (i32 i = 0; i < 9; i++) {
-      mtls[i]->tid = 0;
-      NuMtlUpdate((numtl_s *)mtls[i]);
+      mtls[i]->tex_id = 0;
+      NuMtlUpdate(mtls[i]);
     }
     i4c8 = 0;
   }
@@ -879,49 +860,33 @@ struct Unk00515dd0Col {
   u32 r, g, b;
 };
 extern const Unk00515dd0Col g_unk0085f688;
-struct Unk00515dd0Mtl {
-  char pad0[0x54];
-  Unk00515dd0Col col;
-  char pad60[0x70 - 0x60];
-  f32 f70;
-  i16 s74;
-};
-struct Unk00515dd0Icon {
-  char pad0[0x70];
-  f32 f70;
-  i16 s74;
-  char pad76[0xb8 - 0x76];
-  i32 fb8;
-};
 
 static __forceinline u8 Unk00515dd0Byte(f32 f) { return (u8)(i32)(f * 128.0); }
 
 void ShopComputer::FUN_00515dd0() {
-  char *base = (char *)this;
-  Unk00515dd0Icon *icon =
-      (Unk00515dd0Icon *)GetCharacterIconMaterial(WORLD, id_TWOFACE, 0);
+  ShopComputer *base = this;
+  numtl_s *icon = (numtl_s *)GetCharacterIconMaterial(WORLD, id_TWOFACE, 0);
   if (icon != 0) {
-    i32 id = icon->fb8;
-    if (id != (*(Unk00515dd0Mtl **)(base + 0x4f4))->s74) {
-      (*(Unk00515dd0Mtl **)(base + 0x4f4))->s74 = (i16)id;
-      (*(Unk00515dd0Mtl **)(base + 0x4f4))->col = g_unk0085f688;
-      (*(Unk00515dd0Mtl **)(base + 0x4f4))->f70 = icon->f70;
-      NuMtlUpdate((numtl_s *)(*(SCMTL_s **)(base + 0x4f4)));
+    i32 id = icon->shader.tids[0];
+    if (id != base->mtls[0]->tex_id) {
+      base->mtls[0]->tex_id = (i16)id;
+      *(Unk00515dd0Col *)&base->mtls[0]->diffuse_r = g_unk0085f688;
+      base->mtls[0]->opacity = icon->opacity;
+      NuMtlUpdate(base->mtls[0]);
     }
   }
   u8 bg = Unk00515dd0Byte(0.0f);
   RenderBackground(bg, bg, bg, 0);
   static VuVec vs(0.5f, 0.75f, depth, 1.0f);
   depth += 0.05f;
-  RenderText(base + 0x4b8, &vs.x, 0.075f, 0, 0x80, 0x80, 0x80, 0x80, 0, 0);
+  RenderText(base->message, &vs.x, 0.075f, 0, 0x80, 0x80, 0x80, 0x80, 0, 0);
   static VuVec vq(0.5f, 0.45f, 0.0f, 1.0f);
-  i32 col = InteractiveDisplay::MakeColour32(0, 0xff, 0, 0x80,
-                                             *(numtl_s **)(base + 0x518), 1);
-  RenderSquare(vq, 0.5f, col, *(numtl_s **)(base + 0x518), depth);
+  i32 col = InteractiveDisplay::MakeColour32(0, 0xff, 0, 0x80, base->mtl518, 1);
+  RenderSquare(vq, 0.5f, col, base->mtl518, depth);
   depth += 0.05f;
-  col = InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff, 0x80,
-                                         *(numtl_s **)(base + 0x4f4), 1);
-  RenderSquare(vq, 0.5f, col, *(numtl_s **)(base + 0x4f4), depth);
+  col = InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff, 0x80, base->mtls[0],
+                                         1);
+  RenderSquare(vq, 0.5f, col, base->mtls[0], depth);
 }
 
 void SecurityCamera::FUN_00513a40() {
@@ -953,7 +918,7 @@ void SecurityCamera::FUN_00513a40() {
     m2 = *(VuMtx *)&vumtx_identity.m00;
     m2.SetDiagonal(sc);
     m1 *= m2;
-    m1 *= *(VuMtx *)((char *)base + 0x120);
+    m1 *= base->m120;
     m1.SetTranslation(out);
     m1.m[15] = 1.0f;
     char *anim = (char *)base + 0x340 + k * 0x48;
@@ -981,8 +946,8 @@ void ShopComputer::FUN_00515860() {
     Unk005c47e0((IDVEC2_s *)&v40, (IDVEC2_s *)&v30,
                 InteractiveDisplay::MakeColour32(
                     g_unk00945e40[7], g_unk00945e40[4], g_unk00945e40[5],
-                    (u8)(g_unk00945e40[6] * f380), (numtl_s *)mtl384, 0),
-                (numtl_s *)mtl384, z, 0);
+                    (u8)(g_unk00945e40[6] * f380), mtl384, 0),
+                mtl384, z, 0);
   }
   VuVec v50 = lo;
   v50.y = (f32)((f37c + 0.5) * step + lo.y);
@@ -991,7 +956,7 @@ void ShopComputer::FUN_00515860() {
   RenderSolidCircle((IDVEC2_s *)&v50, 0.02f, 0x10, mtl384,
                     InteractiveDisplay::MakeColour32(
                         g_unk00945e40[3], g_unk00945e40[1], g_unk00945e40[0],
-                        (u8)(al * f380), (numtl_s *)mtl384, 0));
+                        (u8)(al * f380), mtl384, 0));
 }
 
 static __forceinline f32 Unk005160a0Sin(f64 t) {
@@ -1020,8 +985,7 @@ void ShopComputer::FUN_005160a0() {
     out = 0.5f + out * 0.5;
     if ((f32)q > 0.5f && g_unk009cf698 == 0) {
       g_unk009cf698 = 1;
-      GameAudio_PlaySfx(
-          0xc2, NuSpecialGetPos((nuhspecial_s *)((char *)base + 0x90)), 0, 0);
+      GameAudio_PlaySfx(0xc2, NuSpecialGetPos(&base->screen), 0, 0);
     }
   } else {
     if (IsInteractiveMode() != 0)
@@ -1031,19 +995,18 @@ void ShopComputer::FUN_005160a0() {
   if (IsInteractiveMode() == 0 && f4b0 < 2.0f) {
     if (g_unk009cf698 == 0) {
       g_unk009cf698 = 1;
-      GameAudio_PlaySfx(
-          0xc2, NuSpecialGetPos((nuhspecial_s *)((char *)base + 0x90)), 0, 0);
+      GameAudio_PlaySfx(0xc2, NuSpecialGetPos(&base->screen), 0, 0);
     }
     f32 s = NuFabs(Unk005160a0Sin(f4b0 * 0.5));
     out = 1.0f - s;
     base->white_noise = out;
-    *(f32 *)((char *)base + 0x334) = out;
+    base->f334 = out;
     return;
   }
   if (IsInteractiveMode() == 0)
     g_unk009cf698 = 0;
   base->white_noise = out;
-  *(f32 *)((char *)base + 0x334) = out;
+  base->f334 = out;
 }
 
 // Stand-in for 0x00514520 (lives in unk_00514340.cpp): that TU's copy of the
@@ -1145,20 +1108,20 @@ void ShopComputer::InitializePerm(char *name, variptr_u *buf, variptr_u *end) {
   f4b4 = 0.0f;
   villain_mode = 0;
   f4b0 = 100.0f;
-  memset(&i4b8, 0, 16);
+  memset(message, 0, sizeof(message));
   LoadSettings(name);
   InteractiveDisplay::InitializePerm(name, buf, end);
-  mtl518 = (SCMTL_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(
+  mtl518 = (numtl_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(
       "characterFrameMaterial", level_name, 2);
-  mtl51c = (SCMTL_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(
+  mtl51c = (numtl_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(
       "characterFrameMaterial", level_name, 4);
   for (i32 i = 0; i < 9; i++) {
     char mtl_name[32];
     NuSPrintf(mtl_name, "characterIconMaterial%i", i);
-    mtls[i] = (SCMTL_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(
+    mtls[i] = (numtl_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(
         mtl_name, level_name, 3);
   }
-  mtl384 = DynamicMaterialManager::m_oSingleton.GetMaterial(0, 0, 4);
+  mtl384 = (numtl_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(0, 0, 4);
   f4a8 = 0.5f;
   icons_scene = 0;
   menu = menu_data;
@@ -1169,7 +1132,7 @@ void ShopComputer::Update(f32 dt) {
   ShopComputer *base = this;
   FUN_005160a0();
   InteractiveDisplay::Update(dt);
-  if (*(f32 *)((char *)base + 0x338) == 0.0f)
+  if (base->transition == 0.0f)
     GameCam_Blend(GameCam, 1.5f, 0.0f, 0);
   if (IsInteractiveMode() && i344 == 0) {
     i32 hov = GetUnk009ccce8();
@@ -1239,22 +1202,21 @@ void ShopComputer::Update(f32 dt) {
   f4a8 = SeekValF(f4a8, a, rate);
   f32 w = (f32)((0.5 - f4a8) / (f64)(1.0f - 0.8f));
   f32 s = NuFabs(NuSinApprox(0x4000 - (i32)(w * -32768.0)));
-  *(f32 *)((char *)base + 0x4ac) = (f32)((2.0 - (1.0f - s)) * (f64)0.8f);
+  base->f4ac = (f32)((2.0 - (1.0f - s)) * (f64)0.8f);
   if (villain_mode != 0) {
-    *(f32 *)((char *)base + 0x234) = 1.0f;
+    base->f234 = 1.0f;
     if (IsInteractiveMode())
       f4b0 = 0.0f;
     else
       f4b0 = f4b0 + dt;
     if (IsInteractiveMode() && villain_mode != 0) {
       if (f4b4 == 0.0f)
-        GameAudio_PlaySfx(
-            0xc2, NuSpecialGetPos((nuhspecial_s *)((char *)base + 0x90)), 0, 0);
+        GameAudio_PlaySfx(0xc2, NuSpecialGetPos(&base->screen), 0, 0);
       f4b4 = f4b4 + dt;
     } else {
       f4b4 = 0.0f;
     }
-    char *str = (char *)base + 0x4b8;
+    char *str = base->message;
     NuStrCpy(str, TTab[g_unk009cd700]);
     i32 n = (i32)(f4b4 + f4b4) % 4;
     for (i32 i = 0; i < n; i++)
@@ -1340,7 +1302,7 @@ void ShopComputer::FUN_00516e90(i32 score, f32 x, f32 y, f32 scale, f32 spacing,
     pp[0] = spacing * 2.0f * k + pp[0];
     Unk005c40b0(ends[1], pp);
     __declspec(align(16)) numtx_s m1, m2, m3;
-    NuMtxCopyInline(&m1.m00, (f32 *)((char *)this + 0x120));
+    NuMtxCopyInline(&m1.m00, &this->m120.m[0]);
     NuMtxCopyInline(&m2.m00, (&vumtx_identity.m00));
     VuVec v(1.0f, 1.0f, 1.0f, 1.0f);
     v.x *= mod * (f64)0.3f * alpha;
@@ -1356,12 +1318,12 @@ void ShopComputer::FUN_00516e90(i32 score, f32 x, f32 y, f32 scale, f32 spacing,
     m1.m31 = ends[0][1];
     m1.m32 = ends[0][2];
     m1.m33 = 1.0f;
-    NuSpecialDrawAt((nuhspecial_s *)((char *)WORLD->lev_objs + 0x9e0), &m1);
+    NuSpecialDrawAt(&WORLD->lev_objs[158].special, &m1);
     m1.m30 = ends[1][0];
     m1.m31 = ends[1][1];
     m1.m32 = ends[1][2];
     m1.m33 = 1.0f;
-    NuSpecialDrawAt((nuhspecial_s *)((char *)WORLD->lev_objs + 0x9e0), &m1);
+    NuSpecialDrawAt(&WORLD->lev_objs[158].special, &m1);
   }
 }
 
@@ -1419,17 +1381,16 @@ void ShopComputer::FUN_00517290() {
         if (k >= 9) {
           k = 9;
         }
-        Unk00515dd0Icon *ic =
-            (Unk00515dd0Icon *)GetCharacterIconMaterial(WORLD, ch, 0);
+        numtl_s *ic = (numtl_s *)GetCharacterIconMaterial(WORLD, ch, 0);
         if (ic == 0) {
           mat = menu_data[0].icons[1];
         } else {
           mat = mtls[k];
-          *(Unk00515dd0Col *)&mtls[k]->v54 =
+          *(Unk00515dd0Col *)&mtls[k]->diffuse_r =
               (tmp != 0) ? g_unk0085f688 : g_unk0085f694;
-          mtls[k]->f70 = ic->f70;
-          mtls[k]->tid = (ic->s74 != 0) ? ic->s74 : ic->fb8;
-          NuMtlUpdate((numtl_s *)mtls[k]);
+          mtls[k]->opacity = ic->opacity;
+          mtls[k]->tex_id = (ic->tex_id != 0) ? ic->tex_id : ic->shader.tids[0];
+          NuMtlUpdate(mtls[k]);
         }
       }
       f32 x = i * (0.13f / 1.8f);
@@ -1452,25 +1413,22 @@ void ShopComputer::FUN_00517290() {
         f32 fade = 1.0f - ShopFabs(sn);
         u8 a = (u8)(i32)(fade * 128.0 * menu->fade);
         f32 savedDepth = depth;
-        u32 col = InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff, a,
-                                                   (numtl_s *)mtl518, 1);
+        u32 col =
+            InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff, a, mtl518, 1);
         i32 available = 1;
         u32 kind = GetUnk009ccce8();
         u32 r = FUN_004e8d90(kind, j);
         if (isMenu0 == 0) {
           if (r == -1) {
             available = 0;
-            col = InteractiveDisplay::MakeColour32(0xff, 0, 0, a,
-                                                   (numtl_s *)mtl518, 1);
+            col = InteractiveDisplay::MakeColour32(0xff, 0, 0, a, mtl518, 1);
           } else if (r > 0) {
             available = 0;
-            col = InteractiveDisplay::MakeColour32(0, 0xff, 0, a,
-                                                   (numtl_s *)mtl518, 1);
+            col = InteractiveDisplay::MakeColour32(0, 0xff, 0, a, mtl518, 1);
           }
         }
         if (isMenu2 != 0 && mtl518 != 0) {
-          RenderSquare(pos, menu->sizes[j] * 0.1f, col, (numtl_s *)mtl518,
-                       depth);
+          RenderSquare(pos, menu->sizes[j] * 0.1f, col, mtl518, depth);
           depth += 0.05f;
         }
         void *mat2;
@@ -1493,8 +1451,8 @@ void ShopComputer::FUN_00517290() {
         if (available == 0 && menu != &menu_data[0] && isMenu2 == 0 &&
             mtl51c != 0) {
           depth += 0.05f;
-          RenderSquare(pos, menu->sizes[j] * (0.05f * 2.25), col,
-                       (numtl_s *)mtl51c, depth);
+          RenderSquare(pos, menu->sizes[j] * (0.05f * 2.25), col, mtl51c,
+                       depth);
         }
         depth = savedDepth;
       }
@@ -1505,8 +1463,7 @@ void ShopComputer::FUN_00517290() {
     VuVec pos(0.5f, f4a8, 0.0f, 1.0f);
     u32 col = InteractiveDisplay::MakeColour32(0xff, 0xff, 0xff, 0x7f,
                                                (numtl_s *)icn, 0);
-    RenderSquare(pos, *(f32 *)(((char *)this) + 0x4ac) * 0.1f, col,
-                 (numtl_s *)icn, depth);
+    RenderSquare(pos, this->f4ac * 0.1f, col, (numtl_s *)icn, depth);
   }
 }
 
@@ -1596,8 +1553,7 @@ void ShopComputer::Render() {
   depth = 0.1f;
   FUN_00517290();
   FUN_00516e90((i32)Game_->coins, 0.5f, 0.14f, 0.060000002f, 0.008f, 1.0f);
-  if (((i32 (*)())FUN_004e5960)() != 0 &&
-      (void *)base->menu != (char *)base + 0x38c) {
+  if (((i32 (*)())FUN_004e5960)() != 0 && base->menu != base->menu_data) {
     switch (GetUnk009ccce8()) {
     case 0:
       FUN_00517d90();

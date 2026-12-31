@@ -36,31 +36,32 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 typedef struct TELEPORT_s {
   char name[0x10]; // 0x00
   u8 pad10[0x40 - 0x10];
-  nuvec_s v40; // 0x40
-  nuvec_s v4c; // 0x4c
-  nuvec_s v58; // 0x58
-  nuvec_s v64; // 0x64
-  nuvec_s v70; // 0x70
-  nuvec_s v7c; // 0x7c
-  f32 f88;     // 0x88
-  f32 f8c;     // 0x8c
-  f32 f90;     // 0x90
-  f32 f94;     // 0x94
-  f32 f98;     // 0x98
-  f32 f9c;     // 0x9c
+  nuvec_s points[4]; // 0x40, from one end to the other
+  nuvec_s ends[2];   // 0x70, where to stand
+  f32 f88;           // 0x88
+  f32 f8c;           // 0x8c
+  f32 f90;           // 0x90
+  f32 f94;           // 0x94
+  f32 f98;           // 0x98
+  f32 f9c;           // 0x9c
   u8 pada0[0xaa - 0xa0];
-  u16 saa;        // 0xaa
-  u16 sac;        // 0xac
-  u16 sae;        // 0xae
-  u8 visible : 1; // 0xb0
-  u8 enabled : 1; // 0xb0 bit 1
-  u8 active : 1;  // 0xb0 bit 2, occupied
+  u16 saa; // 0xaa
+  u16 sac; // 0xac
+  u16 sae; // 0xae
+  union {
+    u8 b0; // 0xb0
+    struct {
+      u8 visible : 1; // bit 0
+      u8 enabled : 1; // bit 1
+      u8 active : 1;  // bit 2, occupied
+    };
+  };
   u8 padb1[0xb4 - 0xb1];
   nuhspecial_s special_b4; // 0xb4
   nuhspecial_s special_c0; // 0xc0
-  nuhspecial_s special_cc; // 0xcc
-  nuhspecial_s special_d8; // 0xd8
-  u16 rot[4];              // 0xe4
+  nuhspecial_s doors[2];   // 0xcc
+  u16 rot[2];              // 0xe4
+  u16 door_targets[2];     // 0xe8
   numtx_s mtx[2];          // 0xec
   u16 s16c;                // 0x16c
   u16 s16e;                // 0x16e
@@ -94,15 +95,15 @@ static inline f32 TeleMin(f32 a, f32 b) {
   return b;
 }
 
-TELEPORT *Teleport_FindNearest(char *world, nuvec_s *pos, f32 *out_dist,
+TELEPORT *Teleport_FindNearest(WORLDINFO_s *world, nuvec_s *pos, f32 *out_dist,
                                nuvec_s *out_pos) {
   f32 best = 1e9f;
   TELEPORT *found = NULL;
-  TELEPORT *t = *(TELEPORT **)(world + 0x4790);
+  TELEPORT *t = world->teleports;
   i32 i;
-  for (i = 0; i < *(i32 *)(world + 0x4794); i++) {
-    f32 d = NuVecDistSqr(pos, &t->v70, 0);
-    f32 d2 = NuVecDistSqr(pos, &t->v7c, 0);
+  for (i = 0; i < world->teleport_count; i++) {
+    f32 d = NuVecDistSqr(pos, &t->ends[0], 0);
+    f32 d2 = NuVecDistSqr(pos, &t->ends[1], 0);
     if (d2 < d) {
       d = d2;
     }
@@ -116,12 +117,12 @@ TELEPORT *Teleport_FindNearest(char *world, nuvec_s *pos, f32 *out_dist,
     *out_dist = best;
   }
   if (out_pos && found) {
-    f32 a = NuVecDistSqr(pos, &found->v70, 0);
-    f32 b = NuVecDistSqr(pos, &found->v7c, 0);
+    f32 a = NuVecDistSqr(pos, &found->ends[0], 0);
+    f32 b = NuVecDistSqr(pos, &found->ends[1], 0);
     if (b < a) {
-      *out_pos = found->v7c;
+      *out_pos = found->ends[1];
     } else {
-      *out_pos = found->v70;
+      *out_pos = found->ends[0];
     }
   }
   return found;
@@ -148,13 +149,13 @@ i32 Teleports_Load(void *world_ptr, void *unused) {
       if (!NuSpecialFind(things_scene, &t->special_c0, name, 0))
         failed = 1;
       READSTRING0066C3E0(name);
-      if (!NuSpecialFind(things_scene, &t->special_cc, name, 0))
+      if (!NuSpecialFind(things_scene, &t->doors[0], name, 0))
         failed = 1;
       READSTRING0066C3E0(name);
-      if (!NuSpecialFind(things_scene, &t->special_d8, name, 0))
+      if (!NuSpecialFind(things_scene, &t->doors[1], name, 0))
         failed = 1;
-      EdFileReadNuVec(&t->v40);
-      EdFileReadNuVec(&t->v64);
+      EdFileReadNuVec(&t->points[0]);
+      EdFileReadNuVec(&t->points[3]);
       t->f88 = EdFileReadFloat();
       t->f8c = EdFileReadFloat();
       t->f90 = EdFileReadFloat();
@@ -165,11 +166,11 @@ i32 Teleports_Load(void *world_ptr, void *unused) {
       t->sac = EdFileReadUnsignedShort();
       t->sae = EdFileReadUnsignedShort();
       if (g_unk00967e78 >= 2) {
-        EdFileReadNuVec(&t->v70);
-        EdFileReadNuVec(&t->v7c);
+        EdFileReadNuVec(&t->ends[0]);
+        EdFileReadNuVec(&t->ends[1]);
       } else {
-        t->v70 = t->v40;
-        t->v7c = t->v64;
+        t->ends[0] = t->points[0];
+        t->ends[1] = t->points[3];
       }
       if (!failed) {
         world->teleport_count++;
@@ -273,8 +274,10 @@ void Teleports_Reset(void *world_ptr, void *unused, void *progress_ptr) {
     for (i32 k = 0; k < 2; k++) {
       t->rot[k] = t->rot[k + 2] = 0;
     }
-    TELEPORT_RESET_END(t->v40, t->v70, t->v4c, t->saa, t->s16c, t->s170);
-    TELEPORT_RESET_END(t->v64, t->v7c, t->v58, t->sac, t->s16e, t->s172);
+    TELEPORT_RESET_END(t->points[0], t->ends[0], t->points[1], t->saa, t->s16c,
+                       t->s170);
+    TELEPORT_RESET_END(t->points[3], t->ends[1], t->points[2], t->sac, t->s16e,
+                       t->s172);
     t->f174 = 0.0f;
     if (progress != NULL && i < 32) {
       i32 word = i / 32;
@@ -304,25 +307,25 @@ void Teleports_Draw(WORLDINFO_s *world) {
         i32 k;
         g_unk00967f30.y = t->f94;
         for (k = 0; k < 2; k++) {
-          NuMtxSetTranslation(&m, &(&t->v70)[k]);
+          NuMtxSetTranslation(&m, &t->ends[k]);
           NuMtxPreRotateY(&m, (&t->saa)[k]);
           NuSpecialDrawAt(&t->special_c0, &m);
           m = t->mtx[k];
           *(nuvec_s *)&m.m30 = v000;
           NuMtxRotateY(&m, (&t->saa)[k]);
-          p = (&t->v70)[k];
+          p = t->ends[k];
           p.x += g_unk00967f30.x;
           p.y += g_unk00967f30.y;
           p.z += g_unk00967f30.z;
           NuMtxTranslate(&m, &p);
-          NuSpecialDrawAt(&(&t->special_cc)[k], &m);
+          NuSpecialDrawAt(&t->doors[k], &m);
         }
         if (t->f174 > 0.0f) {
-          FloorTarget_Draw(world, &t->v40, t->s16c, t->s170, t->f174, 1.0f, -1,
-                           -1);
+          FloorTarget_Draw(world, &t->points[0], t->s16c, t->s170, t->f174,
+                           1.0f, -1, -1);
           if ((t->sae & 1) == 0) {
-            FloorTarget_Draw(world, &t->v64, t->s16e, t->s172, t->f174, 1.0f,
-                             -1, -1);
+            FloorTarget_Draw(world, &t->points[3], t->s16e, t->s172, t->f174,
+                             1.0f, -1, -1);
           }
         }
       }
@@ -365,7 +368,7 @@ TELEPORT *FUN_0066cc20(GameObject_s *object, f32 range, TELEPORT *only) {
       }
     }
     i32 range_flag = t->sae & 2;
-    f32 dist = NuVecDistSqr(&object->lower_position, &t->v40, 0);
+    f32 dist = NuVecDistSqr(&object->lower_position, &t->points[0], 0);
     if ((range != 0.0f ? dist < range : dist < (f64)(0.35f * 0.35f)) &&
         (best == NULL || dist < best_dist)) {
       best_dist = dist;
@@ -375,7 +378,7 @@ TELEPORT *FUN_0066cc20(GameObject_s *object, f32 range, TELEPORT *only) {
     if (t->sae & 1) {
       continue;
     }
-    dist = NuVecDistSqr(&object->lower_position, &t->v64, 0);
+    dist = NuVecDistSqr(&object->lower_position, &t->points[3], 0);
     if (((range != 0.0f && dist < range) ||
          (range_flag ? dist < (f64)(0.35f * 0.35f) : dist < radius_sq)) &&
         (best == NULL || dist < best_dist)) {
@@ -393,13 +396,8 @@ struct TeleportE8 {
   char pad1[0x178 - 0xec];
 };
 
-struct Obj0066ce30Inner {
-  char pad0[0xae];
-  u8 fae;
-};
-
 static void FUN_0066ce30(GameObject_s *o, i32 *a, i32 *b) {
-  if (((Obj0066ce30Inner *)o->context_object)->fae & 4) {
+  if (((TELEPORT_s *)o->context_object)->sae & 4) {
     if (o->context_variant_flags & 0x400) {
       *a = 0;
       *b = 3;
@@ -434,14 +432,13 @@ static void FUN_0066cec0(GameObject_s *o, i32 to, i32 from) {
     f32 speed = AnimSpeedZ(o->p50, o->context_animation);
     if (speed != 0.0f) {
       o->context_duration =
-          NuVecXZDist((nuvec_s *)((char *)o->context_object + to * 12 + 0x40),
-                      (nuvec_s *)((char *)o->context_object + from * 12 + 0x40),
-                      0) /
+          NuVecXZDist(&((TELEPORT_s *)o->context_object)->points[to],
+                      &((TELEPORT_s *)o->context_object)->points[from], 0) /
           NuFabs(speed);
       return;
     }
   }
-  if (*(u8 *)((char *)o->context_object + 0xae) & 4)
+  if (((TELEPORT_s *)o->context_object)->sae & 4)
     o->context_duration = 3.0f;
   else
     o->context_duration = 1.0f;
@@ -472,7 +469,7 @@ void FUN_0066cfc0(WORLDINFO_s *world) {
     for (i32 i = 0; i < WORLD->teleport_count; i++, t++) {
       for (i32 j = 0; j < 2; j++) {
         numtx_s *m = &t->mtx[j];
-        nuhspecial_s *sp = &(&t->special_cc)[j];
+        nuhspecial_s *sp = &t->doors[j];
         u16 *rot = &t->rot[j];
         *rot = SeekRot(*rot, rot[2], 5.0f);
         if (NuSpecialExistsFn(sp)) {
@@ -550,17 +547,16 @@ void FUN_0066d190(GameObject_s *o_, i32 arg2) {
       u32 rot = (~(o->context_variant_flags << 5) & 0x8000) | 0x4000;
       i32 i;
       for (i = 0; i < 2; i++) {
-        if (NuSpecialExistsFn((nuhspecial_s *)(((char *)o->context_object) +
-                                               (i * 3 + 0x33) * 4)) != 0) {
+        if (NuSpecialExistsFn(&((TELEPORT_s *)o->context_object)->doors[i]) !=
+            0) {
           f32 height = o->lower_position.y -
-                       *(f32 *)(((char *)o->context_object) + i * 12 + 0x74);
+                       ((TELEPORT_s *)o->context_object)->ends[i].y;
           f32 dy = NuFabs(height);
           if ((f64)dy < (f64)0.4f &&
-              (f64)NuVecXZDistSqr(
-                  &o->collision_position,
-                  (nuvec_s *)(((char *)o->context_object) + i * 12 + 0x70),
-                  0) < (f64)(0.35f * 0.35f)) {
-            *(u16 *)(((char *)o->context_object) + i * 2 + 0xe8) =
+              (f64)NuVecXZDistSqr(&o->collision_position,
+                                  &((TELEPORT_s *)o->context_object)->ends[i],
+                                  0) < (f64)(0.35f * 0.35f)) {
+            ((TELEPORT_s *)o->context_object)->door_targets[i] =
                 i == 0 ? -(u16)rot : (u16)rot;
             if (!(o->saved_pitch & (1 << i))) {
               o->saved_pitch |= (u16)(1 << i);
@@ -581,20 +577,19 @@ void FUN_0066d190(GameObject_s *o_, i32 arg2) {
       blend = o->context_timer - FRAMETIME;
       o->context_timer = blend;
       if (blend <= 0.0f) {
-        char *t;
-        char *pa;
-        char *pb;
+        TELEPORT_s *t;
+        nuvec_s *pa;
+        nuvec_s *pb;
         blend = 1.0f;
         o->context_phase = 0;
         FUN_0066ce30(o, &start, &end);
         FUN_0066cec0(o, start, end);
         o->context_timer = o->context_duration;
-        t = ((char *)o->context_object);
-        pa = t + start * 12 + 0x40;
-        pb = t + end * 12 + 0x40;
+        t = (TELEPORT_s *)o->context_object;
+        pa = &t->points[start];
+        pb = &t->points[end];
         o->movement_facing_angle = o->facing_angle = o->movement_angle =
-            (u16)NuAtan2D(*(f32 *)pb - *(f32 *)pa,
-                          *(f32 *)(pb + 8) - *(f32 *)(pa + 8));
+            (u16)NuAtan2D(pb->x - pa->x, pb->z - pa->z);
       } else {
         blend = (f32)(1.0 - (f64)blend * 0.5);
       }
@@ -607,23 +602,21 @@ void FUN_0066d190(GameObject_s *o_, i32 arg2) {
           ia = 2;
           ib = 1;
         }
-        char *t = ((char *)o->context_object);
-        char *pa = t + ia * 12 + 0x40;
-        char *pb = t + ib * 12 + 0x40;
-        o->position.x = (*(f32 *)pb - *(f32 *)pa) * blend + *(f32 *)pa;
-        o->position.y =
-            (*(f32 *)(pb + 4) - *(f32 *)(pa + 4)) * blend + *(f32 *)(pa + 4);
-        o->position.z =
-            (*(f32 *)(pb + 8) - *(f32 *)(pa + 8)) * blend + *(f32 *)(pa + 8);
+        TELEPORT_s *t = (TELEPORT_s *)o->context_object;
+        nuvec_s *pa = &t->points[ia];
+        nuvec_s *pb = &t->points[ib];
+        o->position.x = (pb->x - pa->x) * blend + pa->x;
+        o->position.y = (pb->y - pa->y) * blend + pa->y;
+        o->position.z = (pb->z - pa->z) * blend + pa->z;
         o->velocity = v000;
       }
       break;
     }
     case 0: {
       i32 done = 0;
-      char *t;
-      char *pa;
-      char *pb;
+      TELEPORT_s *t;
+      nuvec_s *pa;
+      nuvec_s *pb;
       nuvec_s tgt;
       if (((i32 **)o->p50->animations)[o->context_animation] == 0 ||
           CurrentAnim((ANIMPACKET_s *)&o->anim_time) == o->context_animation) {
@@ -638,27 +631,27 @@ void FUN_0066d190(GameObject_s *o_, i32 arg2) {
       }
       blend = 1.0f - o->context_timer / o->context_duration;
       FUN_0066ce30(o, &start, &end);
-      t = ((char *)o->context_object);
-      pa = t + start * 12 + 0x40;
-      pb = t + end * 12 + 0x40;
-      tgt.x = (*(f32 *)(pb) - *(f32 *)(pa)) * blend + *(f32 *)(pa);
-      tgt.y = (*(f32 *)(pb + 4) - *(f32 *)(pa + 4)) * blend + *(f32 *)(pa + 4);
-      tgt.z = (*(f32 *)(pb + 8) - *(f32 *)(pa + 8)) * blend + *(f32 *)(pa + 8);
+      t = (TELEPORT_s *)o->context_object;
+      pa = &t->points[start];
+      pb = &t->points[end];
+      tgt.x = (pb->x - pa->x) * blend + pa->x;
+      tgt.y = (pb->y - pa->y) * blend + pa->y;
+      tgt.z = (pb->z - pa->z) * blend + pa->z;
       SeekVec(&o->position, &o->position, &tgt, 10.0f);
       o->velocity = v000;
       o->position.y += blend * 0.0025f;
       if (done) {
-        t = ((char *)o->context_object);
-        if (!(*(u8 *)(t + 0xae) & 4) && o->big_jump_animation == 0) {
+        t = (TELEPORT_s *)o->context_object;
+        if (!(t->sae & 4) && o->big_jump_animation == 0) {
           i32 idx = (o->context_variant_flags & 0x400) ? 1 : 2;
           u32 m;
           o->big_jump_animation = 1;
           o->character_context = (i8)g_unk00960544;
           o->context_phase = 1;
           o->context_timer = 2.0f;
-          pa = t + idx * 12 + 0x40;
-          o->start_position = *(nuvec_s *)pa;
-          o->position = *(nuvec_s *)pa;
+          pa = &t->points[idx];
+          o->start_position = *pa;
+          o->position = *pa;
           GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
           m = ~(o->context_variant_flags >> 10) & 1;
           if (o->saved_roll & (1 << m))
@@ -667,7 +660,7 @@ void FUN_0066d190(GameObject_s *o_, i32 arg2) {
         } else {
           o->ground_flags = 0;
           o->velocity.y = -0.1f;
-          *(u8 *)(t + 0xb0) &= 0xfb;
+          t->b0 &= 0xfb;
           if (o->saved_roll == 3)
             return;
         }
@@ -716,12 +709,12 @@ void FUN_0066d190(GameObject_s *o_, i32 arg2) {
       return;
     }
     {
-      char *t;
-      char *pa;
-      char *pb;
+      TELEPORT_s *t;
+      nuvec_s *pa;
+      nuvec_s *pb;
       o->character_context = (i8)g_unk00960544;
-      o->context_object = (void *)((char *)tgt);
-      *(u8 *)((char *)tgt + 0xb0) |= 4;
+      o->context_object = tgt;
+      tgt->b0 |= 4;
       struct Bits66d {
         u32 pad : 10;
         u32 b10 : 1;
@@ -739,11 +732,10 @@ void FUN_0066d190(GameObject_s *o_, i32 arg2) {
       FUN_0066ce30(o, &start, &end);
       FUN_0066cec0(o, start, end);
       o->context_timer = o->context_duration;
-      t = ((char *)o->context_object);
-      pa = t + start * 12 + 0x40;
-      pb = t + end * 12 + 0x40;
-      o->movement_facing_angle = (u16)NuAtan2D(
-          *(f32 *)pb - *(f32 *)pa, *(f32 *)(pb + 8) - *(f32 *)(pa + 8));
+      t = (TELEPORT_s *)o->context_object;
+      pa = &t->points[start];
+      pb = &t->points[end];
+      o->movement_facing_angle = (u16)NuAtan2D(pb->x - pa->x, pb->z - pa->z);
       o->velocity = v000;
       o->saved_pitch = 0;
       o->saved_roll = 0;
@@ -753,17 +745,11 @@ void FUN_0066d190(GameObject_s *o_, i32 arg2) {
 
 extern i32 g_unk00960544;
 
-struct ClearFlagInner {
-  char pad0[0xb0];
-  u8 low : 2;
-  u8 bit2 : 1;
-};
-
 void ClearInnerFlag4(GameObject_s *object) {
   GameObject_s *o = object;
   if (g_unk00960544 != -1 && o->character_context == g_unk00960544) {
-    if (o->context_object && ((ClearFlagInner *)o->context_object)->bit2) {
-      ((ClearFlagInner *)o->context_object)->bit2 = 0;
+    if (o->context_object && ((TELEPORT_s *)o->context_object)->active) {
+      ((TELEPORT_s *)o->context_object)->active = 0;
     }
   }
 }

@@ -30,6 +30,7 @@
 #include "../gameapi/lighting_unk.h"
 #include "../gameapi/lightningmanager_unk.h"
 #include "../gameapi/mission_unk.h"
+#include "../gameapi/rail_unk.h"
 #include "../gameapi/statuspacket_unk.h"
 #include "../gameapi/supercounter_unk.h"
 #include "../gameapi/timer_unk.h"
@@ -2906,7 +2907,6 @@ struct Unk639100Sys;
 struct Obj00636110;
 struct GIZFLOW;
 struct FLOWPROGRESS;
-struct List006323a0;
 struct List00430f30;
 struct cutsys_s;
 struct OPTIONSSAVE_s;
@@ -2970,7 +2970,6 @@ void GizmoBlowupVisibilityOverrides(WORLDINFO_s *world);
 void SetTexAnimSignals(void);
 void CutScenes_Reset(WORLDINFO_s *world);
 void NuSound3Update();
-void Rail_Reset(List006323a0 *list);
 void FUN_00612090();
 void FUN_005f8b30();
 void FUN_005d83f0(void);
@@ -2988,7 +2987,7 @@ void Tag_ResetTransfers(void);
 void Hint_Reset(void);
 void Hint_CancelCurrent(void);
 void FUN_00659480(char *sys);
-void Backdrop_initLists(nulistlnk_s *obj);
+void Backdrop_initLists(struct BDSYS_s *sys);
 void Pulses_Reset(level_sfx_pulse_prefix_s *system);
 void NuSound3StopRumble(void);
 void Unk_ClearShort_004e27e0(void);
@@ -3087,7 +3086,7 @@ void CheckResetBits() {
   Hint_Reset();
   Hint_CancelCurrent();
   FUN_00659480((char *)WORLD->trafficanim_sys);
-  Backdrop_initLists((nulistlnk_s *)WORLD->bd_sys);
+  Backdrop_initLists(WORLD->bd_sys);
   Pulses_Reset(WORLD->pulses_sys);
   NuSound3StopRumble();
   ResetTimer(&GameTimer, 0.0f);

@@ -1240,7 +1240,7 @@ struct AddPartLightData {
 i32 CreateScaledEffect(i32 effect, f32 scale);
 void AddDebrisEffect(i32 *key, i32 effect, f32 x, f32 y, f32 z);
 void FUN_0057dd70(i32 handle, f32 value);
-i32 rtlDynamicAllocTemplate(char *set, i32 user_id);
+i32 rtlDynamicAllocTemplate(struct RTL_SET *set, i32 user_id);
 
 extern "C" struct numtx_s vumtx_identity;
 
@@ -1420,7 +1420,7 @@ PART_s *AddPart(AddPartParams *parameters) {
       PartRTL != NULL) {
     part->lighting_template = parameters->lighting_handle;
     *parameters->lighting_handle =
-        rtlDynamicAllocTemplate((char *)PartRTL, parameters->lighting_id);
+        rtlDynamicAllocTemplate((RTL_SET *)PartRTL, parameters->lighting_id);
   }
   if (++g_unk0095e14c == MAXPARTS) {
     g_unk0095e14c = 0;

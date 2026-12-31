@@ -5,9 +5,12 @@
 #include "../gameapi/gizbuildit_unk.h"
 #include "../gameapi/gizflow_unk.h"
 #include "../gameapi/gizforce_unk.h"
+#include "../gameapi/rail_unk.h"
+#include "../gameapi/rtl_unk.h"
 #include "../gameapi/techno_unk.h"
 #include "../gameapi/unk_006410f0.h"
 #include "../nu2api/nu3d/nugscn_unk.h"
+#include "../nu2api/nu3d/nuspecial.h"
 #include "gamesave_unk.h"
 #include "signal_unk.h"
 #include "worldinfo_type_unk.h"
@@ -1286,14 +1289,12 @@ static void GizActions_CanTakeOver(GIZFLOW *flow, FLOWBOX *box, char **params,
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
-void Rail_SetRailSpecial(struct EntryList00632630 *list, i32 index, u32 *pos);
-void Rail_SetJump(struct List006326a0 *list, i32 index, i32 on);
 
 static void GizActions_SetRailSpecial(void *flow, void *box, char **params,
                                       i32 count) {
   char *name = 0;
   i32 player_id = -1;
-  char *world = (char *)WorldInfo_CurrentlyActive();
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   char jump = 0;
   nuhspecial_s special;
   for (i32 i = 0; i < count; i++) {
@@ -1304,8 +1305,8 @@ static void GizActions_SetRailSpecial(void *flow, void *box, char **params,
     } else if ((s = NuStrIStr(params[i], "special")) != 0) {
       i32 len = NuStrLen("special");
       name = s + len + 1;
-      void *scene = *(void **)(world + 0x140);
-      NuSpecialFind((nugscn_s *)scene, &special, name, 0);
+      nugscn_s *scene = (nugscn_s *)world->current_gscn;
+      NuSpecialFind(scene, &special, name, 0);
     } else if (NuStrICmp(params[i], "jump") == 0) {
       jump = 1;
     }
@@ -1313,18 +1314,14 @@ static void GizActions_SetRailSpecial(void *flow, void *box, char **params,
   if (player_id != -1) {
     if (name != 0) {
       if (NuSpecialExistsFn(&special)) {
-        *(f32 *)((char *)NuSpecialGetInstAnim(&special) + 0x4c) = 1.0f;
-        Rail_SetRailSpecial(
-            (struct EntryList00632630 *)(*(void **)(world + 0x528c)), player_id,
-            (u32 *)&special);
+        nuinstanim_s *anim = NuSpecialGetInstAnim(&special);
+        anim->ltime = 1.0f;
+        Rail_SetRailSpecial(world->rail_sys, player_id, &special);
       } else {
-        Rail_SetRailSpecial(
-            (struct EntryList00632630 *)(*(void **)(world + 0x528c)), player_id,
-            0);
+        Rail_SetRailSpecial(world->rail_sys, player_id, 0);
       }
     }
-    Rail_SetJump((struct List006326a0 *)(*(void **)(world + 0x528c)), player_id,
-                 jump);
+    Rail_SetJump(world->rail_sys, player_id, jump);
   }
 }
 
@@ -1364,10 +1361,10 @@ static void GizActions_PlaySfx(GIZFLOW *flow, FLOWBOX *box, char **params,
   }
 }
 
-char *RtlFindEntryByUserId(u32 user_id);
-void FUN_0063fc80(WORLDINFO_s *o, struct Unk_0063fc80Src *s, i32 id);
-void Unk_0063fc20(struct Unk_0063fc20Obj *o, struct Unk_0063fc20Vec *v);
-void Light_SetBit0(struct LightView_0063fc00 *l, i32 on);
+RTL_LIGHT *RtlFindEntryByUserId(u32 user_id);
+void FUN_0063fc80(WORLDINFO_s *o, RTL_LIGHT *s, i32 id);
+void Unk_0063fc20(RTL_LIGHT *o, nuvec_s *v);
+void Light_SetBit0(RTL_LIGHT *l, i32 on);
 
 static void Unk_00485140(void);
 
@@ -1405,14 +1402,13 @@ static void GizActions_SetRTL(void *flow, void *box, char **params, i32 count) {
     }
   }
   if (id != -1) {
-    char *e = RtlFindEntryByUserId(id);
+    RTL_LIGHT *e = RtlFindEntryByUserId(id);
     if (e != 0) {
-      FUN_0063fc80(WORLD, (struct Unk_0063fc80Src *)e, id);
+      FUN_0063fc80(WORLD, e, id);
       if (have_color) {
-        Unk_0063fc20((struct Unk_0063fc20Obj *)e,
-                     (struct Unk_0063fc20Vec *)&color);
+        Unk_0063fc20(e, (nuvec_s *)&color);
       }
-      Light_SetBit0((struct LightView_0063fc00 *)e, on);
+      Light_SetBit0(e, on);
     }
   }
 }

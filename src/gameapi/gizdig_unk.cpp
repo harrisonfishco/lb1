@@ -44,7 +44,8 @@ struct GIZDIG_s {
   f32 f4c;                 // 0x4c
   u8 pad50[0x58 - 0x50];
   u32 flags58; // 0x58
-  u8 pad5c[0x70 - 0x5c];
+  u8 pad5c[0x6c - 0x5c];
+  f32 f6c; // 0x6c
   u16 u70; // 0x70
   u16 u72; // 0x72
   u16 u74; // 0x74
@@ -65,6 +66,14 @@ struct GIZDIG_s {
     struct {
       u32 active : 1;  // bit 0
       u32 visible : 1; // bit 1
+      u32 : 8;
+      u32 b10 : 1;
+      u32 : 1;
+      u32 b12 : 1;
+      u32 : 2;
+      u32 b15 : 1;
+      u32 : 5;
+      u32 b21 : 1;
     };
   };
 };
@@ -438,84 +447,61 @@ nuvec_s *GizmoDig_GetPos(GIZMO *gizmo) {
 }
 
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *m, i32 flag);
-void FUN_0063b790(u8 *obj) {
+// GAMEANIMOBJ_s::object_data of a dig's objects.
+struct GizDigAnimData { // size 0xcc
+  u8 pad0[0xc4];
+  f32 fc4; // 0xc4
+  u8 padc8[0xcc - 0xc8];
+};
+
+void FUN_0063b790(GIZDIG_s *obj) {
   struct {
     f32 m[16];
   } mtx;
-  *(u32 *)(obj + 0x40) = 0;
-  *(u32 *)(obj + 0x9c) = (*(u32 *)(obj + 0x9c) & 0xfff4697f) | 3;
-  *(f32 *)(obj + 0x6c) = NuSinApprox(0x6000);
-  *(u16 *)(obj + 0x76) = 0;
-  u8 *a = *(u8 **)(obj + 0x34);
+  obj->p40 = 0;
+  obj->flags = (obj->flags & 0xfff4697f) | 3;
+  obj->f6c = NuSinApprox(0x6000);
+  obj->u76 = 0;
+  GAMEANIMSET_s *a = obj->anim_set;
   if (a != NULL) {
-    u8 *n = *(u8 **)(a + 0x24);
+    GAMEANIMOBJ_s *n = a->objects;
     while (n != NULL) {
-      memset(*(void **)(n + 0x24), 0, 0xcc);
-      EvalAnim((nuhspecial_s *)(n + 4), *(f32 *)(n + 0x18), (numtx_s *)&mtx, 1);
-      EvalAnim((nuhspecial_s *)(n + 4), *(f32 *)(n + 0x1c), (numtx_s *)&mtx, 1);
-      n = *(u8 **)n;
+      memset(n->object_data, 0, sizeof(GizDigAnimData));
+      EvalAnim(&n->special, n->start_frame, (numtx_s *)&mtx, 1);
+      EvalAnim(&n->special, n->end_frame, (numtx_s *)&mtx, 1);
+      n = n->next;
     }
   }
-  *(u16 *)(obj + 0x70) = 0;
+  obj->u70 = 0;
 }
 
-struct FUN_0063b840_fl {
-  u32 b0 : 1;
-  u32 b1 : 1;
-  u32 p2 : 8;
-  u32 b10 : 1;
-  u32 p11 : 1;
-  u32 b12 : 1;
-  u32 p13 : 2;
-  u32 b15 : 1;
-  u32 p16 : 5;
-  u32 b21 : 1;
-};
-struct FUN_0063b840_hdr {
-  u8 *objs;
-  char pad4[0xa];
-  u16 count;
-};
-void GizDigs_Reset(void *unused, FUN_0063b840_hdr *hdr, u32 *bits) {
+void GizDigs_Reset(void *unused, GIZDIGSYS_s *hdr, u32 *bits) {
   if (hdr == NULL)
     return;
-  u8 *obj = hdr->objs;
-  u8 *a = *(u8 **)(obj + 0x34);
-  u8 *b = *(u8 **)(a + 0x24);
+  GIZDIG_s *obj = hdr->digs;
+  GAMEANIMOBJ_s *b = obj->anim_set->objects;
   if (b != NULL)
-    *(f32 *)(*(u8 **)(b + 0x24) + 0xc4) = 1.0f;
-  for (i32 i = 0; i < hdr->count; i++, obj += 0xa0) {
+    ((GizDigAnimData *)b->object_data)->fc4 = 1.0f;
+  for (i32 i = 0; i < hdr->count; i++, obj++) {
     FUN_0063b790(obj);
     if (bits != NULL && i < 128) {
-      FUN_0063b840_fl *f = (FUN_0063b840_fl *)(obj + 0x9c);
       i32 w = i / 32;
       u32 m = 1 << (i & 31);
-      f->b1 = (bits[w + 4] & m) != 0;
-      f->b0 = (bits[w] & m) != 0;
-      f->b10 = (bits[w + 8] & m) != 0;
-      f->b12 = (bits[w + 12] & m) != 0;
-      f->b15 = (bits[w + 16] & m) != 0;
-      f->b21 = 0;
+      obj->visible = (bits[w + 4] & m) != 0;
+      obj->active = (bits[w] & m) != 0;
+      obj->b10 = (bits[w + 8] & m) != 0;
+      obj->b12 = (bits[w + 12] & m) != 0;
+      obj->b15 = (bits[w + 16] & m) != 0;
+      obj->b21 = 0;
     }
   }
 }
-
-struct Unk0063b970Elem2 {
-  char pad0[0x10];
-  nuvec_s pos;
-  char pad1c[0x6c - 0x1c];
-  f32 f6c;
-  u16 h70;
-  u16 h72;
-  char pad74[0x9c - 0x74];
-  u32 flags;
-};
 
 struct GameObject_s;
 extern GameObject_s *Player[8];
 
-static Unk0063b970Elem2 *GizDig_FindNearest(GameObject_s *obj, WORLDINFO_s *ctx,
-                                            i32 mode, i32 id) {
+static GIZDIG_s *GizDig_FindNearest(GameObject_s *obj, WORLDINFO_s *ctx,
+                                    i32 mode, i32 id) {
   if (ctx->giz_dig_sys == NULL || obj == NULL) {
     return NULL;
   }
@@ -523,19 +509,19 @@ static Unk0063b970Elem2 *GizDig_FindNearest(GameObject_s *obj, WORLDINFO_s *ctx,
   f32 lower_y = obj->lower_position.y;
   f32 upper_y = obj->upper_position.y;
   f32 nearest_distance = 1000000.0f;
-  Unk0063b970Elem2 *nearest = NULL;
-  Unk0063b970Elem2 *e = (Unk0063b970Elem2 *)ctx->giz_dig_sys->digs;
+  GIZDIG_s *nearest = NULL;
+  GIZDIG_s *e = ctx->giz_dig_sys->digs;
   for (i32 i = 0; i < ctx->giz_dig_sys->count; i++, e++) {
-    if (id != -1 && id != e->h72 && id != 2)
+    if (id != -1 && id != e->u72 && id != 2)
       continue;
     if (mode == 3) {
-      if (!(e->flags & 2) || !(e->flags & 1) || e->h70 != 0)
+      if (!(e->flags & 2) || !(e->flags & 1) || e->u70 != 0)
         continue;
     } else if (mode != 2) {
       if (!(e->flags & 2) || !(e->flags & 1))
         continue;
       if (mode == 1) {
-        if (e->h70 != 0 || g_unk009604cc == -1)
+        if (e->u70 != 0 || g_unk009604cc == -1)
           continue;
         i32 j;
         for (j = 0; j < 8; j++) {
@@ -549,11 +535,11 @@ static Unk0063b970Elem2 *GizDig_FindNearest(GameObject_s *obj, WORLDINFO_s *ctx,
       }
     }
     f32 height = e->f6c;
-    if (upper_y < e->pos.y - height || lower_y > e->pos.y + height) {
+    if (upper_y < e->position.y - height || lower_y > e->position.y + height) {
       continue;
     }
     f32 radius = obj->radius + e->f6c;
-    f32 distance = NuVecXZDistSqr(&e->pos, &position, NULL);
+    f32 distance = NuVecXZDistSqr(&e->position, &position, NULL);
     radius = radius * radius;
     if (distance < radius && distance < nearest_distance) {
       nearest_distance = distance;
@@ -1011,7 +997,7 @@ u32 GizDig_TotalScore(WORLDINFO_s *world) {
 }
 
 i32 GizDigs_Load(void *world, void *sys);
-void GizDigs_Reset(void *unused, FUN_0063b840_hdr *hdr, u32 *bits);
+void GizDigs_Reset(void *unused, GIZDIGSYS_s *hdr, u32 *bits);
 void GizDigs_LateUpdate(void *world, void *sys, f32 dt);
 void GizDigs_Draw(void *world, void *sys, f32 dt);
 
@@ -1295,7 +1281,7 @@ void FUN_0063ca10(GameObject_s *o_) {
     }
     if (((i32 (*)(Unk0062bf50 *, i32))IsUnk0062bf50Clear)((Unk0062bf50 *)o,
                                                           0x1e)) {
-      Unk0063b970Elem2 *r = GizDig_FindNearest(o, WORLD, 1, sel);
+      GIZDIG_s *r = GizDig_FindNearest(o, WORLD, 1, sel);
       if (r != NULL) {
         FUN_0062c880(o, (i32)(void *)r, 0x1e);
       }

@@ -17,6 +17,7 @@
 #include "../gameapi/levelprogress_unk.h"
 #include "../gameapi/minikit_unk.h"
 #include "../gameapi/playerprogress_unk.h"
+#include "../gameapi/rtl_unk.h"
 #include "../gameapi/streamstate_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/gamelib/socksys_unk.h"
@@ -4967,7 +4968,6 @@ void FUN_004ac000(void) {
 }
 
 union AntVari_s;
-struct BDWORLD_s;
 struct BTWorld_s;
 typedef struct CSWORLD_s CSWORLD;
 struct CS_WORLDINFO_s;
@@ -4979,7 +4979,6 @@ struct IdListInit;
 struct MiniKitCollection00647430;
 struct MiniKitWorld;
 struct Owner004316f0;
-struct RtlDirectionEntry;
 struct SockSysBlock;
 struct Sys004316f0;
 struct TWorldView;
@@ -5051,7 +5050,7 @@ void CharPlatforms_Configure(WORLDINFO_s *world, char *config);
 void Grabber_Configure(WORLDINFO *world, char *config);
 void Pulses_Configure(WORLDINFO_s *info, char *config);
 void TrafficAnimSys_Configure(WORLDINFO_s *world, char *config);
-void BackdropSys_Configure(BDWORLD_s *world, char *config);
+void BackdropSys_Configure(WORLDINFO_s *world, char *config);
 void SpecialMiniKits_Configure(WORLDINFO_s *world, char *config);
 void Unk_LoadSpecials(WORLDINFO_s *obj, i32 arg);
 void GizForceSFX_Configure(WORLDINFO_s *world, char *config);
@@ -5076,9 +5075,6 @@ struct climb_system_s *CreateClimbObjectSys(VARIPTR *buffer, VARIPTR *end,
                                             i32 count);
 APIOBJECTSYS_s *APIObjectSysInit(i32 size, variptr_u *buf, variptr_u *buf_end);
 void LoadLights(WORLDINFO_s *world, char *path);
-extern "C" i32 rtlFindByUserId(RtlDirectionEntry *entries, u32 user_id);
-extern "C" i32 rtlGetDirection(RtlDirectionEntry *entries, u32 index,
-                               void **out);
 void RippleEffects_Configure(WORLDINFO_s *world, char *config);
 void PortalDoors_Configure(WORLDINFO_s *world, char *config);
 void Surfaces_ConfigureOverrides(WORLDINFO_s *world, char *buffer);
@@ -5263,7 +5259,7 @@ void WorldInfo_Load(WORLDINFO_s *world) {
     Grabber_Configure(world, ConfigBuffer);
     Pulses_Configure(world, ConfigBuffer);
     TrafficAnimSys_Configure(world, ConfigBuffer);
-    BackdropSys_Configure((BDWORLD_s *)world, ConfigBuffer);
+    BackdropSys_Configure(world, ConfigBuffer);
     SpecialMiniKits_Configure(world, ConfigBuffer);
     LightningManager::Lightning_Configure(world, ConfigBuffer);
     Unk_LoadSpecials(world, (i32) "FOGEXCLUSION");
@@ -5351,11 +5347,10 @@ void WorldInfo_Load(WORLDINFO_s *world) {
     LoadLights(world, world->current_level == TITLES_LDATA
                           ? title_light_path
                           : world->config_file);
-    world->rtl_direction_id =
-        rtlFindByUserId((RtlDirectionEntry *)world->rtl_set, g_unk00940ee4);
+    world->rtl_direction_id = rtlFindByUserId(world->rtl_set, g_unk00940ee4);
     if (world->rtl_direction_id != -1)
-      rtlGetDirection((RtlDirectionEntry *)world->rtl_set,
-                      world->rtl_direction_id, (void **)&world->rtl_direction);
+      rtlGetDirection(world->rtl_set, world->rtl_direction_id,
+                      &world->rtl_direction);
     else
       world->rtl_direction = 0;
   } else {

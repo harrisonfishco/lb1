@@ -1376,11 +1376,6 @@ void APICharacterModelReset(CHARACTERMODEL_s *model) {
   memset(model->points_of_interest, 0, sizeof(model->points_of_interest));
 }
 
-struct Unk598e00Entry {
-  char pad0[0x30];
-  i32 value;
-};
-
 static i32 FUN_00598e00(char *name, char *buf, i32 flag) {
   if (name[0] == 'c' && name[1] == 'h' && name[2] == 'a' && name[3] == 'r' &&
       name[4] == 's' && name[5] == '\\') {
@@ -1405,10 +1400,10 @@ static i32 FUN_00598e00(char *name, char *buf, i32 flag) {
     buf[len] = 'b';
     buf[len + 1] = 0;
   }
-  Unk598e00Entry *e = (Unk598e00Entry *)(char *)apicharsys->animations;
-  for (i32 i = 0; i < apicharsys->i2c; i++, e++) {
-    if (NuStrCmp(buf, (char *)e) == 0) {
-      return e->value;
+  APIANIMATION_s *e = apicharsys->animations;
+  for (i32 i = 0; i < apicharsys->animation_count; i++, e++) {
+    if (NuStrCmp(buf, e->name) == 0) {
+      return (i32)e->data;
     }
   }
   return 0;
@@ -1423,18 +1418,18 @@ static void *FUN_00598eb0(char *name, void *block, i32 flag, i32 tag,
   if (found != 0)
     return (void *)found;
   APICHARSYS_s *s = apicharsys;
-  if (s->i2c < s->animation_capacity) {
-    char *e = (char *)s->animations + s->i2c * 0x34;
-    NuStrCpy(e, buf);
+  if (s->animation_count < s->animation_capacity) {
+    APIANIMATION_s *e = &s->animations[s->animation_count];
+    NuStrCpy(e->name, buf);
     void *r = FUN_007398c0((struct Hdr00737650 *)block, tag);
-    *(void **)(e + 0x30) = r;
+    e->data = r;
     if (r != 0) {
       if (flag != 0)
         apicharsys->i28 += 1;
-      apicharsys->i2c += 1;
+      apicharsys->animation_count += 1;
       apicharsys->i30 += 1;
     }
-    return *(void **)(e + 0x30);
+    return e->data;
   }
   s->i30 += 1;
   return 0;
@@ -1452,19 +1447,19 @@ static void *FUN_00598f60(char *name, i32 *block, i32 flag, i32 tag,
   if (!NuFileExists(name))
     return 0;
   APICHARSYS_s *s = apicharsys;
-  if (s->i2c < s->animation_capacity) {
-    char *e = (char *)s->animations + s->i2c * 0x34;
-    NuStrCpy(e, buf);
+  if (s->animation_count < s->animation_capacity) {
+    APIANIMATION_s *e = &s->animations[s->animation_count];
+    NuStrCpy(e->name, buf);
     *block = (*block + 3) & ~3;
     void *r = ((void *(*)(char *, i32 *, i32))FUN_00737880)(name, block, tag);
-    *(void **)(e + 0x30) = r;
+    e->data = r;
     if (r != 0) {
       if (flag != 0)
         apicharsys->i28 += 1;
-      apicharsys->i2c += 1;
+      apicharsys->animation_count += 1;
       apicharsys->i30 += 1;
     }
-    return *(void **)(e + 0x30);
+    return e->data;
   }
   s->i30 += 1;
   return 0;
@@ -1544,14 +1539,14 @@ static void FUN_00599260(CHARACTERMODEL_s *sys, char *name, char *h, u16 tag,
   }
   ((char **)sys->animations)[idx->animation_id] = esi;
   APICHARSYS_s *s = apicharsys;
-  if (s->i2c < s->animation_capacity) {
-    char *e = (char *)s->animations + s->i2c * 0x34;
+  if (s->animation_count < s->animation_capacity) {
+    APIANIMATION_s *e = &s->animations[s->animation_count];
     FUN_00598e00(name, buf, 0);
-    *(void **)(e + 0x30) = ((char **)sys->animations)[idx->animation_id];
-    NuStrCpy(e, buf);
+    e->data = ((char **)sys->animations)[idx->animation_id];
+    NuStrCpy(e->name, buf);
     if (flag != 0)
       apicharsys->i28 += 1;
-    apicharsys->i2c += 1;
+    apicharsys->animation_count += 1;
     apicharsys->i30 += 1;
   } else {
     s->i30 += 1;
@@ -3378,10 +3373,11 @@ void APICharacterSysInit(VARIPTR *cursor, VARIPTR end, i32 character_count,
            apicharsys->character_count * sizeof(i16));
   }
   if (apicharsys->animation_capacity != 0) {
-    apicharsys->animations = (void *)((cursor->addr + 3) & ~3u);
+    apicharsys->animations = (APIANIMATION_s *)((cursor->addr + 3) & ~3u);
     cursor->addr = (cursor->addr + 3) & ~3u;
-    cursor->addr += apicharsys->animation_capacity * 0x34;
-    memset(apicharsys->animations, 0, apicharsys->animation_capacity * 0x34);
+    cursor->addr += apicharsys->animation_capacity * sizeof(APIANIMATION_s);
+    memset(apicharsys->animations, 0,
+           apicharsys->animation_capacity * sizeof(APIANIMATION_s));
   }
   apicharsys->char_data = characters;
   apicharsys->set_creature_lights = lights;
