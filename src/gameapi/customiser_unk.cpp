@@ -1,9 +1,12 @@
 // gameapi/, file unknown: Customiser (Mac Customiser::*; saga
 // legoapi/characters/core/customiser.cpp).
 
+#include "../batman/gamesave_unk.h"
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_type_unk.h"
+#include "../nu2api/nu3d/nuhgobj_unk.h"
 #include "../nu2api/nu3d/nuhspecial.h"
+#include "../nu2api/nu3d/numtl.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
@@ -120,7 +123,7 @@ extern TIMER_s JoinInTimer; // customiser timer
 extern u8 LevLock[16];
 extern f32 LevTime[16];
 
-extern u8 *g_unk009c59d0; // the current character settings (0x78 bytes)
+extern CUSTOMISERSLOT_s *g_unk009c59d0; // the two being edited
 struct Cust006130b0Obj;
 extern "C" Cust006130b0Obj g_obj00acad30; // the settings as last saved
 struct Unk00acad34;
@@ -167,7 +170,7 @@ struct CustomiserSettingsView {
   i32 rot[6];                          // 0x170, two sets of angles
   f32 f188[2];                         // 0x188
   CustomiserRecord00acaec0 records[2]; // 0x190
-  void *material;                      // 0x250
+  numtl_s *material;                   // 0x250
   u32 buffer_start;                    // 0x254
   u32 buffer;                          // 0x258
   u32 buffer_end;                      // 0x25c
@@ -380,8 +383,8 @@ void Unk0060ff40(u32 *buf, u32 buf_end) {
 
 u8 *Unk_0060ff90(i32 idx, i32 saved) {
   if (saved)
-    return (u8 *)((i32(*)[15])(*(u8 **)&g_obj00acad30) + idx);
-  return (u8 *)((i32(*)[15])g_unk009c59d0 + idx);
+    return (u8 *)(*(CUSTOMISERSLOT_s **)&g_obj00acad30 + idx);
+  return (u8 *)(g_unk009c59d0 + idx);
 }
 
 static __forceinline i32 Unk_BytesDiffer0060ffc0(const void *a, const void *b,
@@ -390,14 +393,16 @@ static __forceinline i32 Unk_BytesDiffer0060ffc0(const void *a, const void *b,
 }
 
 i32 Customiser::HasChangedSinceSave() {
-  u8 *saved = (*(u8 **)&g_obj00acad30);
-  u8 *cur = g_unk009c59d0;
+  CUSTOMISERSLOT_s *saved = *(CUSTOMISERSLOT_s **)&g_obj00acad30;
+  CUSTOMISERSLOT_s *cur = g_unk009c59d0;
   i32 changed = 0;
-  if (Unk_BytesDiffer0060ffc0(cur, saved, 0x78) != 0 ||
-      Unk_BytesDiffer0060ffc0(cur + 0x18, saved + 0x18, 0x20) != 0) {
+  if (Unk_BytesDiffer0060ffc0(cur, saved, 2 * sizeof(CUSTOMISERSLOT_s)) != 0 ||
+      Unk_BytesDiffer0060ffc0(&cur->name[0], &saved->name[0],
+                              sizeof(cur->name)) != 0) {
     changed = 1;
   }
-  if (changed == 0 && (cur[0x38] != saved[0x38] || cur[0x74] != saved[0x74])) {
+  if (changed == 0 && (cur[0].use_saved_name != saved[0].use_saved_name ||
+                       cur[1].use_saved_name != saved[1].use_saved_name)) {
     changed = 1;
   }
   return changed;
@@ -534,7 +539,7 @@ PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 
 void *Unk_FindItemType_00610260(i32 i) {
   Unk610260Item *it = &((Unk610260Chars *)CustomiserMenu::g_obj00acad30.chars)
-                           ->items[((u16 *)g_unk009c59d0)[i * 30 + 3]];
+                           ->items[g_unk009c59d0[i].pieces[3]];
   if (it == NULL) {
     return NULL;
   }
@@ -544,7 +549,7 @@ void *Unk_FindItemType_00610260(i32 i) {
 
 void *Unk_006102a0(i32 i) {
   Unk610260Item *it = &((Unk610260Chars *)CustomiserMenu::g_obj00acad30.chars)
-                           ->items[((u16 *)g_unk009c59d0)[i * 30 + 3]];
+                           ->items[g_unk009c59d0[i].pieces[3]];
   if (it != NULL) {
     return it->unk1c;
   }
@@ -553,7 +558,7 @@ void *Unk_006102a0(i32 i) {
 
 char *Unk_006102d0(i32 i) {
   Unk610260Item *it = &((Unk610260Chars *)CustomiserMenu::g_obj00acad30.chars)
-                           ->items[((u16 *)g_unk009c59d0)[i * 30 + 3]];
+                           ->items[g_unk009c59d0[i].pieces[3]];
   if (it != NULL) {
     return it->name;
   }
@@ -889,7 +894,7 @@ i32 Customiser_Lookup_00610ce0(i32 a, i32 b) {
     return 0;
   Res006111a0 *e =
       (WORLD->customiser_resources[b]
-           ? &WORLD->customiser_resources[b][((u16 *)g_unk009c59d0)[r * 30 + b]]
+           ? &WORLD->customiser_resources[b][g_unk009c59d0[r].pieces[b]]
            : NULL);
   return (i32)e->scene;
 }
@@ -908,7 +913,7 @@ i32 Customiser_Lookup_00610d60(i32 a, i32 b) {
     return 0;
   Res006111a0 *e =
       (WORLD->customiser_resources[b]
-           ? &WORLD->customiser_resources[b][((u16 *)g_unk009c59d0)[r * 30 + b]]
+           ? &WORLD->customiser_resources[b][g_unk009c59d0[r].pieces[b]]
            : NULL);
   return e->tex;
 }
@@ -978,23 +983,23 @@ void FUN_00610df0(GameObject_s *obj, f32 *matrices) {
                   ->counts[cat] > 0 &&
           cat != 3 && cat != 4) {
         if (cat == 0) {
-          u8 *p = Unk_0060ff90(side, 0);
-          if (p[0x3a] == 0)
+          CUSTOMISERSLOT_s *p = (CUSTOMISERSLOT_s *)Unk_0060ff90(side, 0);
+          if (p->b3a == 0)
             continue;
           if ((((Cust00610df0 *)((CustomiserSlots *)&g_obj00acad30)->chars)
-                   ->sets[0][((u16 *)p)[0]]
+                   ->sets[0][p->pieces[0]]
                    .f12 &
                0x20) != 0)
             continue;
           if ((((Cust00610df0 *)((CustomiserSlots *)&g_obj00acad30)->chars)
-                   ->sets[2][((u16 *)p)[2]]
+                   ->sets[2][p->pieces[2]]
                    .f12 &
                1) != 0)
             continue;
           if (obj->hat != 0)
             continue;
         } else if (cat == 1) {
-          if (Unk_0060ff90(side, 0)[0x3a] != 0)
+          if (((CUSTOMISERSLOT_s *)Unk_0060ff90(side, 0))->b3a != 0)
             continue;
         }
         if (NuSpecialExistsFn((nuhspecial_s *)res->special) != 0) {
@@ -1094,19 +1099,6 @@ struct Cust006111a0 {
   Cat006111a0 *cats[11];
   Piece006111a0 *sets[11];
   i32 counts[11];
-};
-struct Mtl006111a0 {
-  char pad0[0x40];
-  u32 flags;
-  char pad44[0x10];
-  f32 f54;
-  f32 f58;
-  f32 f5c;
-  char pad60[0x10];
-  f32 f70;
-  i16 f74;
-  char pad76[0x9a - 0x76];
-  u8 f9a;
 };
 void Unk_0060f8d0(char *path);
 extern "C" nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
@@ -1253,26 +1245,14 @@ void Customiser::LoadAll(WORLDINFO_s *world_in) {
     }
   }
   ((CustomiserSettingsView *)&g_obj00acad30)->material = NuMtlCreate(1);
-  ((Mtl006111a0 *)((CustomiserSettingsView *)&g_obj00acad30)->material)->f54 =
-      0.0f;
-  ((Mtl006111a0 *)((CustomiserSettingsView *)&g_obj00acad30)->material)->f58 =
-      0.0f;
-  ((Mtl006111a0 *)((CustomiserSettingsView *)&g_obj00acad30)->material)->f5c =
-      0.0f;
-  ((Mtl006111a0 *)((CustomiserSettingsView *)&g_obj00acad30)->material)->flags =
-      (((Mtl006111a0 *)((CustomiserSettingsView *)&g_obj00acad30)->material)
-           ->flags &
-       0xffffefff) |
-      0x2000;
-  ((Mtl006111a0 *)((CustomiserSettingsView *)&g_obj00acad30)->material)
-      ->flags &= 0xffff3fff;
-  ((Mtl006111a0 *)((CustomiserSettingsView *)&g_obj00acad30)->material)->f70 =
-      1.0f;
-  ((Mtl006111a0 *)((CustomiserSettingsView *)&g_obj00acad30)->material)->f74 =
-      0;
-  NuMtlUpdate(
-      (numtl_s *)((Mtl006111a0 *)((CustomiserSettingsView *)&g_obj00acad30)
-                      ->material));
+  ((CustomiserSettingsView *)&g_obj00acad30)->material->diffuse_r = 0.0f;
+  ((CustomiserSettingsView *)&g_obj00acad30)->material->diffuse_g = 0.0f;
+  ((CustomiserSettingsView *)&g_obj00acad30)->material->diffuse_b = 0.0f;
+  ((CustomiserSettingsView *)&g_obj00acad30)->material->attribs.cull_mode = 2;
+  ((CustomiserSettingsView *)&g_obj00acad30)->material->attribs.z_mode = 0;
+  ((CustomiserSettingsView *)&g_obj00acad30)->material->opacity = 1.0f;
+  ((CustomiserSettingsView *)&g_obj00acad30)->material->tex_id = 0;
+  NuMtlUpdate(((CustomiserSettingsView *)&g_obj00acad30)->material);
   g_unk00acacf4 |= 2;
 }
 #undef world
@@ -1310,12 +1290,6 @@ struct Unk672460View {
 extern char **TTab;
 extern i16 g_unk009cdaac;
 
-struct Unk611640Mtl {
-  char pad0[0x74];
-  u16 f74;
-  char pad76[0x9a - 0x76];
-  u8 f9a;
-};
 struct Unk611640Slot {
   char pad0[5];
   i8 f5;
@@ -1337,14 +1311,11 @@ void FUN_00611640() {
       if (model && model->load_state) {
         for (i32 j = 0; j < 11; j++) {
           if (obj->vals[i][j] != -1) {
-            for (i32 k = 0; k < *(i32 *)((char *)model->hierarchy + 0x10);
-                 k++) {
-              if ((*(Unk611640Mtl ***)((char *)model->hierarchy + 0xc))[k]
-                      ->f9a == obj->slots[j]->f5) {
-                (*(Unk611640Mtl ***)((char *)model->hierarchy + 0xc))[k]->f74 =
-                    (u16)obj->vals[i][j];
-                NuMtlUpdate((numtl_s *)(*(
-                    Unk611640Mtl ***)((char *)model->hierarchy + 0xc))[k]);
+            for (i32 k = 0; k < model->hierarchy->material_count; k++) {
+              if (model->hierarchy->materials[k]->pad9a[0] ==
+                  obj->slots[j]->f5) {
+                model->hierarchy->materials[k]->tex_id = (u16)obj->vals[i][j];
+                NuMtlUpdate(model->hierarchy->materials[k]);
               }
             }
           }
@@ -1382,10 +1353,10 @@ void FUN_00611730() {
       if (c->counts[cat] > 0) {
         for (i32 i = 0; i < c->counts[cat]; i++) {
           if (c->sets[cat][i].flags & 0x80) {
-            ((u16 *)Unk_0060ff90(0, 0))[cat] = i;
+            ((CUSTOMISERSLOT_s *)Unk_0060ff90(0, 0))->pieces[cat] = i;
           }
           if (c->sets[cat][i].flags & 0x100) {
-            ((u16 *)Unk_0060ff90(1, 0))[cat] = i;
+            ((CUSTOMISERSLOT_s *)Unk_0060ff90(1, 0))->pieces[cat] = i;
           }
         }
       }
@@ -1431,7 +1402,7 @@ void FUN_00611850(i32 a, i32 b) {
             ((Cls00672ed0 *)&g_obj00acad30)->Fn(i);
       }
       if (b == 0) {
-        char *p = (char *)g_unk009c59d0 + i * 0x3c + 0x18;
+        char *p = g_unk009c59d0[i].name;
         *p = 0;
         sprintf(p, "%s %i", TTab[g_unk009cdaac], i + 1);
       }
@@ -1564,9 +1535,10 @@ void FUN_006118e0(WORLDINFO_s *world) {
     for (i32 cat = 0; cat < 11; cat++) {
       if (((Cust006118e0 *)CustomiserMenu::g_obj00acad30.chars)->counts[cat] >
           0) {
-        ((u16 *)Unk_0060ff90(i, 0))[cat] =
+        ((CUSTOMISERSLOT_s *)Unk_0060ff90(i, 0))->pieces[cat] =
             (u16)((Cls00672e50 *)&g_obj00acad30)
-                ->Fn(((u16 *)Unk_0060ff90(i, 0))[cat] - 1, cat, 1);
+                ->Fn(((CUSTOMISERSLOT_s *)Unk_0060ff90(i, 0))->pieces[cat] - 1,
+                     cat, 1);
         for (i32 n = 0;
              cat == 3 &&
              n < ((Cust006118e0 *)CustomiserMenu::g_obj00acad30.chars)
@@ -1705,10 +1677,10 @@ i32 LevelObject_FindIndexFromName(char *name);
 
 void FUN_00612090() {
   Cust00612090 *c = (Cust00612090 *)CustomiserMenu::g_obj00acad30.chars;
-  u16 *sel = (u16 *)g_unk009c59d0;
+  CUSTOMISERSLOT_s *slot = g_unk009c59d0;
   i32 side;
   if (c != 0) {
-    for (side = 0; side < 2; side++, sel += 0x1e) {
+    for (side = 0; side < 2; side++, slot++) {
       i32 id = c->ids[side];
       if (id != -1) {
         CHARACTERDATA *cd = &CDataList[id];
@@ -1716,10 +1688,11 @@ void FUN_00612090() {
         i32 cat;
         i32 base;
         cfg->flags13c = 0x80000;
-        base = c->sets[0][sel[0]].f6;
+        base = c->sets[0][slot->pieces[0]].f6;
         cfg->security_access =
             base >= 0 ? CDataList[base].game_character->security_access : -1;
-        i32 r = ((Unk672310View *)&g_obj00acad30)->Mask(sel, -1, (i32)cfg, 0);
+        i32 r = ((Unk672310View *)&g_obj00acad30)
+                    ->Mask(slot->pieces, -1, (i32)cfg, 0);
         cfg->layer_mask_special = r;
         cfg->layer_mask = r;
         cfg->layer_mask_medium = r;
@@ -1728,8 +1701,8 @@ void FUN_00612090() {
         cd->model_flags &= 3;
         for (cat = 0; cat < 11; cat++) {
           if (c->counts[cat] > 0) {
-            if (cat != 0 || (c->sets[2][sel[2]].f12 & 1) == 0) {
-              cd->model_flags |= c->sets[cat][sel[cat]].f14;
+            if (cat != 0 || (c->sets[2][slot->pieces[2]].f12 & 1) == 0) {
+              cd->model_flags |= c->sets[cat][slot->pieces[cat]].f14;
             }
             {
               u32 f = cd->model_flags;
@@ -1738,22 +1711,22 @@ void FUN_00612090() {
                 cd->model_flags = f;
               }
             }
-            cfg->flags13c |= c->sets[cat][sel[cat]].f18 | 0x10000000;
+            cfg->flags13c |= c->sets[cat][slot->pieces[cat]].f18 | 0x10000000;
           }
         }
-        if ((c->sets[2][sel[2]].f12 & 1) != 0) {
+        if ((c->sets[2][slot->pieces[2]].f12 & 1) != 0) {
           cfg->flags13c |= 0x10;
         }
         {
           Piece00612090 *p =
               &((Cust00612090 *)CustomiserMenu::g_obj00acad30.chars)
-                   ->sets[3][((u16 *)g_unk009c59d0)[side * 0x1e + 3]];
+                   ->sets[3][g_unk009c59d0[side].pieces[3]];
           cfg->default_items[0] = PlayerItemType_FindIXFromName(p->name);
         }
         {
           Piece00612090 *p =
               &((Cust00612090 *)CustomiserMenu::g_obj00acad30.chars)
-                   ->sets[3][((u16 *)g_unk009c59d0)[side * 0x1e + 3]];
+                   ->sets[3][g_unk009c59d0[side].pieces[3]];
           cfg->weapon_model = LevelObject_FindIndexFromName(p ? p->name : 0);
         }
       }
@@ -1934,7 +1907,7 @@ void FUN_006125f0(i32 list, void *buf, u32 buf_end, i32 mode) {
           continue;
         }
         res->model = model;
-        piece = ((u16 *)Unk_0060ff90(side, 0))[cat];
+        piece = ((CUSTOMISERSLOT_s *)Unk_0060ff90(side, 0))->pieces[cat];
         NuStrCpy(piece_name,
                  ((Cust006111a0 *)CustomiserMenu::g_obj00acad30.chars)
                      ->sets[cat][piece]
@@ -1972,10 +1945,9 @@ void FUN_006125f0(i32 list, void *buf, u32 buf_end, i32 mode) {
           if (res->tex == 0) {
             continue;
           }
-          for (i = 0; i < *(i32 *)((char *)model->hierarchy + 0x10); ++i) {
-            Mtl006111a0 *mtl =
-                (*(Mtl006111a0 ***)((char *)model->hierarchy + 0xc))[i];
-            if (mtl->f9a !=
+          for (i = 0; i < model->hierarchy->material_count; ++i) {
+            numtl_s *mtl = model->hierarchy->materials[i];
+            if (mtl->pad9a[0] !=
                 ((Cust006111a0 *)CustomiserMenu::g_obj00acad30.chars)
                     ->cats[cat]
                     ->material_tag) {
@@ -1986,12 +1958,9 @@ void FUN_006125f0(i32 list, void *buf, u32 buf_end, i32 mode) {
                 mode != 0
                     ? ((Chars006115a0 *)CustomiserMenu::g_obj00acad30.chars)
                           ->v[side * 11 + cat]
-                    : (*(Mtl006111a0 ***)((char *)model->hierarchy + 0xc))[i]
-                          ->f74;
-            (*(Mtl006111a0 ***)((char *)model->hierarchy + 0xc))[i]->f74 =
-                (i16)res->tex;
-            NuMtlUpdate((numtl_s *)(*(
-                Mtl006111a0 ***)((char *)model->hierarchy + 0xc))[i]);
+                    : model->hierarchy->materials[i]->tex_id;
+            model->hierarchy->materials[i]->tex_id = (i16)res->tex;
+            NuMtlUpdate(model->hierarchy->materials[i]);
           }
         }
       }
@@ -2029,28 +1998,31 @@ void FUN_00612960(struct GameObject_s *obj, i32 a, i32 b, f32 off) {
         i32 network = Customiser_GetSlotState_00610300(0) == 2 ||
                       Customiser_GetSlotState_00610300(1) == 2;
         if (network)
-          r = (Res00612960 *)&w
-                  ->customiser_resources[k][((u16 *)Unk_0060ff90(side, 0))[k]];
+          r = (Res00612960 *)&w->customiser_resources
+                  [k][((CUSTOMISERSLOT_s *)Unk_0060ff90(side, 0))->pieces[k]];
         else
           r = &((Res00610df0 *)g_unkaca988)[side * 11 + k];
         if (r != NULL && k != 3 && k != 4) {
           if (k == 0) {
-            u8 *p = Unk_0060ff90(side, 0);
-            if (p[0x3a] == 0)
+            CUSTOMISERSLOT_s *p = (CUSTOMISERSLOT_s *)Unk_0060ff90(side, 0);
+            if (p->b3a == 0)
               continue;
             if (((Cv00612960 *)((CustomiserSlots *)&g_obj00acad30)->chars)
-                    ->sets[2][*(u16 *)(p + 4) * 0x2c + 0x12] &
+                    ->sets[2][p->pieces[2] * 0x2c + 0x12] &
                 1)
               continue;
             if (((Cv00612960 *)((CustomiserSlots *)&g_obj00acad30)->chars)
-                    ->sets[0][*(u16 *)p * 0x2c + 0x12] &
+                    ->sets[0][p->pieces[0] * 0x2c + 0x12] &
                 0x20)
               continue;
           } else {
-            if (k == 1 && Unk_0060ff90(side, 0)[0x3a] != 0)
+            if (k == 1 && ((CUSTOMISERSLOT_s *)Unk_0060ff90(side, 0))->b3a != 0)
               continue;
             if (((Cv00612960 *)CustomiserMenu::g_obj00acad30.chars)
-                    ->sets[k][((u16 *)Unk_0060ff90(side, 0))[k] * 0x2c + 0x12] &
+                    ->sets[k][((CUSTOMISERSLOT_s *)Unk_0060ff90(side, 0))
+                                      ->pieces[k] *
+                                  0x2c +
+                              0x12] &
                 0x40)
               continue;
           }
@@ -2151,13 +2123,12 @@ void Customiser_UpperNames_00612d50(void) {
   i32 i;
   i32 len;
   for (i = 0; i < 2; i++) {
-    NuStrUpr((*(char **)&g_unk009c59d0) + i * 0x3c + 0x18,
-             (*(char **)&g_unk009c59d0) + i * 0x3c + 0x18);
-    len = NuStrLen((*(char **)&g_unk009c59d0) + i * 0x3c + 0x18);
+    NuStrUpr(g_unk009c59d0[i].name, g_unk009c59d0[i].name);
+    len = NuStrLen(g_unk009c59d0[i].name);
     for (; len < 0xc; len++) {
-      Unk_0060ff90(i, 0)[len + 0x18] = ' ';
+      ((CUSTOMISERSLOT_s *)Unk_0060ff90(i, 0))->name[len] = ' ';
     }
-    (*(char **)&g_unk009c59d0)[i * 0x3c + 0x24] = 0;
+    g_unk009c59d0[i].name[0xc] = 0;
     FUN_00611850(i, 0);
   }
 }
@@ -2282,11 +2253,6 @@ struct Cust6130b0 {
   u8 pad170[0xb88 - 0x170];
   u8 animation_state[2]; // 0xb88
 };
-struct Save006130b0 { // 0x3c
-  u16 pieces[29];
-  u8 b3a;
-  u8 b3b;
-};
 struct Obj6130b0 {
   u8 pad0[0xce];
   u16 animation; // 0xce
@@ -2326,23 +2292,17 @@ void FUN_006130b0(WORLDINFO_s *world) {
     ((CustomiserInternal *)&g_obj00acad30)
         ->UpdateCustomPieceAnim((CustomPieceAnim *)g_arr00acaca0[side], 0xe000,
                                 0x4000);
-    g_unk00acad00[side * 3] = SeekValF(
-        g_unk00acad00[side * 3],
-        ((Save006130b0 *)g_unk009c59d0)[side].b3a != 0 ? (f64)0.42f * 0.4f
-                                                       : 0.0,
-        10.0f);
-    g_unk00acad00[side * 3 + 6] = SeekValF(
-        g_unk00acad00[side * 3 + 6],
-        ((Save006130b0 *)g_unk009c59d0)[side].b3a == 0 ? (f64)0.42f * 0.4f
-                                                       : 0.0,
-        10.0f);
+    g_unk00acad00[side * 3] =
+        SeekValF(g_unk00acad00[side * 3],
+                 g_unk009c59d0[side].b3a != 0 ? (f64)0.42f * 0.4f : 0.0, 10.0f);
+    g_unk00acad00[side * 3 + 6] =
+        SeekValF(g_unk00acad00[side * 3 + 6],
+                 g_unk009c59d0[side].b3a == 0 ? (f64)0.42f * 0.4f : 0.0, 10.0f);
     ((CustomiserSettingsView *)&g_obj00acad30)->f38[side] += FRAMETIME;
     model = APICharacterLoaded(customiser->character_ids[side]);
     if (model != NULL && model->load_state != 0) {
       Unk_JumpSlotFromId(
-          customiser
-              ->piece_sets[3][((Save006130b0 *)g_unk009c59d0)[side].pieces[3]]
-              .weapon_model,
+          customiser->piece_sets[3][g_unk009c59d0[side].pieces[3]].weapon_model,
           0);
       if (customiser->animation_state[side] > 0) {
         --customiser->animation_state[side];
@@ -2408,26 +2368,22 @@ void FUN_006130b0(WORLDINFO_s *world) {
             customiser->categories[category]->material_tag == -1) {
           continue;
         }
-        resource += ((u16 *)Unk_0060ff90(side, 0))[category];
+        resource +=
+            ((CUSTOMISERSLOT_s *)Unk_0060ff90(side, 0))->pieces[category];
         if (resource->tex == 0) {
           continue;
         }
-        for (material = 0; material < *(i32 *)((char *)model->hierarchy + 0x10);
+        for (material = 0; material < model->hierarchy->material_count;
              ++material) {
-          if ((*(Unk611640Mtl ***)((char *)model->hierarchy + 0xc))[material]
-                      ->f9a == customiser->categories[category]->material_tag &&
-              (i16)(*(Unk611640Mtl ***)((char *)model->hierarchy +
-                                        0xc))[material]
-                      ->f74 != resource->tex) {
+          if (model->hierarchy->materials[material]->pad9a[0] ==
+                  customiser->categories[category]->material_tag &&
+              model->hierarchy->materials[material]->tex_id != resource->tex) {
             if (customiser->texture_ids[side][category] == -1) {
-              customiser->texture_ids[side][category] = (i16)(*(
-                  Unk611640Mtl ***)((char *)model->hierarchy + 0xc))[material]
-                                                            ->f74;
+              customiser->texture_ids[side][category] =
+                  model->hierarchy->materials[material]->tex_id;
             }
-            (*(Unk611640Mtl ***)((char *)model->hierarchy + 0xc))[material]
-                ->f74 = (u16)resource->tex;
-            NuMtlUpdate((numtl_s *)(*(
-                Unk611640Mtl ***)((char *)model->hierarchy + 0xc))[material]);
+            model->hierarchy->materials[material]->tex_id = (u16)resource->tex;
+            NuMtlUpdate(model->hierarchy->materials[material]);
           }
         }
       }
@@ -2537,8 +2493,8 @@ void Customiser::Draw3D() {
       g_unk00963508 > -1 && world != NULL && world->camera_splines != NULL &&
       ((i32 **)world->camera_splines)[g_unk00963508] != NULL &&
       (g_unk00acacf4 & 2)) {
-    u8 *row = g_unk009c59d0;
-    for (i32 i = 0; i < 2; i++, row += 0x3c) {
+    CUSTOMISERSLOT_s *row = g_unk009c59d0;
+    for (i32 i = 0; i < 2; i++, row++) {
       if (((Unk6723e0View *)&g_obj00acad30)->Select(i) >= 0 &&
           Customiser_GetSlotState_00610300(i) == 2) {
         static const f32 scale = 1.0f;
@@ -2580,9 +2536,9 @@ void Customiser::Draw3D() {
       ((Cls00673be0 *)&g_obj00acad30)->Fn(i);
       u32 r[2];
       r[0] = ((Unk672310View *)&g_obj00acad30)
-                 ->Mask((u16 *)row, sel, (i32)(u8 *)cd, 0);
+                 ->Mask(row->pieces, sel, (i32)(u8 *)cd, 0);
       r[1] = ((Unk672310View *)&g_obj00acad30)
-                 ->Mask((u16 *)row, sel, (i32)(u8 *)cd, 1);
+                 ->Mask(row->pieces, sel, (i32)(u8 *)cd, 1);
       i32 drawn;
       for (i32 j = 0; j < 2; j++) {
         __declspec(align(16)) f32 p[4];
@@ -2723,7 +2679,7 @@ void Customiser::Draw3D() {
                     ->uses_special == 0) {
           continue;
         }
-        Res006137e0 *res = &set[((u16 *)row)[k]];
+        Res006137e0 *res = &set[row->pieces[k]];
         if (NuSpecialExistsFn((nuhspecial_s *)res->special) == 0) {
           continue;
         }
@@ -2758,7 +2714,7 @@ void Customiser::Draw3D() {
       {
         Unk610260Item *it =
             &((Unk610260Chars *)CustomiserMenu::g_obj00acad30.chars)
-                 ->items[((u16 *)g_unk009c59d0)[(i) * 30 + 3]];
+                 ->items[g_unk009c59d0[i].pieces[3]];
         if (it == NULL) {
           item = NULL;
         } else {
@@ -2772,7 +2728,7 @@ void Customiser::Draw3D() {
       } else {
         Unk610260Item *it =
             &((Unk610260Chars *)CustomiserMenu::g_obj00acad30.chars)
-                 ->items[((u16 *)g_unk009c59d0)[(i) * 30 + 3]];
+                 ->items[g_unk009c59d0[i].pieces[3]];
         if (it == NULL) {
           continue;
         }
@@ -2885,11 +2841,11 @@ void Customiser_CopyNames_006145d0(void) {
   if (CustomiserMenu::g_obj00acad30.chars != NULL) {
     for (i32 i = 0; i < 2; i++) {
       for (i32 k = 0; k < 11; k++) {
-        ((u16 *)Unk_0060ff90(i, 0))[k] =
+        ((CUSTOMISERSLOT_s *)Unk_0060ff90(i, 0))->pieces[k] =
             *(u16 *)((u8 *)CustomiserMenu::g_obj00acad30.chars + 0xda4 +
                      i * 0x18 + k * 2);
       }
-      g_unk009c59d0[i * 0x3c + 0x3a] = 1;
+      g_unk009c59d0[i].b3a = 1;
     }
   }
   Customiser_UpperNames_00612d50();

@@ -3,9 +3,11 @@
 #include "../gameapi/arcade_unk.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/customiser_settings_unk.h"
+#include "../gameapi/cutscene/cutinfo_unk.h"
 #include "../gameapi/edata_unk.h"
 #include "../gameapi/fadesys_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gizbuildit_unk.h"
@@ -13,7 +15,6 @@
 
 #include "../gameapi/minikit_unk.h"
 
-#include "../gameapi/gizmoblowup_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/hubareainfo_unk.h"
 #include "../gameapi/menu_unk.h"
@@ -219,11 +220,11 @@ i32 g_unk009c9708 = 0;
 void (*g_unk009c970c)(WORLDINFO_s *world) = 0;
 void (*g_unk009c9710)(WORLDINFO_s *wi) = 0;
 f32 *g_unk009c9718 = 0;
-void *g_unk009c971c = 0;
+CUTINFO_s *g_unk009c971c = 0;
 i32 g_unk009c9720 = 0;
 f32 g_unk009c9724 = 0.0f;
 void *g_unk009c9728 = 0;
-char **HubArcadeLevels[1] = {0};
+AREADATA_s **HubArcadeLevels[1] = {0};
 f32 HubArcadeMenuY = 0.0f;
 u16 HubIconWibbleAngle[4] = {0};
 f32 HubIconWibbleTime[4] = {0};
@@ -485,16 +486,16 @@ typedef void *(*NEWCUTSCENE4FN)(void *, void *, char *, i32);
 void BackupMenu(void);
 enum HubFadeType { HUBFADE_3 = 3, HUBFADE_6 = 6 };
 
-void Hub_StartLevelEntry(char *level) {
+void Hub_StartLevelEntry(LEVELDATA_s *level) {
   i32 flag = 0;
-  if (level[0xab] >= 0) {
-    flag = ADataList[level[0xab]].flags & 0x800000;
+  if (level->area_index >= 0) {
+    flag = ADataList[level->area_index].flags & 0x800000;
   }
-  NewLData = (LEVELDATA_s *)level;
+  NewLData = level;
   HubSelectLevelFromEvent();
   g_unk009c9f68 = 0;
   if (flag == 0 && g_unk009c971c != 0) {
-    *(i16 *)((char *)g_unk009c971c + 0xf4) = NewLData->index;
+    g_unk009c971c->goto_level = NewLData->index;
     NewLData = 0;
     ((NEWCUTSCENE4FN)NewCutScene)(g_unk009c971c, WORLD->cutscene_sys, 0, 0);
     if (g_unk0099e384 != 0) {
@@ -563,12 +564,12 @@ i32 Hub_GetRandomCharType() {
       i32 n = HIGHGAMEOBJECT;
       i32 j = 0;
       if (n > 0) {
-        char *o = (char *)Obj;
+        GameObject_s *o = Obj;
         do {
-          if (o && *(i16 *)(o + 0x15b0) == i)
+          if (o && o->character_id == i)
             goto next;
           j++;
-          o += 0x1648;
+          o++;
         } while (j < n);
       }
       return i;
@@ -829,8 +830,7 @@ extern i16 g_unk009cd8a8;
 extern i16 g_unk009cd898;
 extern i32 HubArcadeScore[2];
 void Text_MakeScore(u32 score, char *text);
-struct ArcLevel;
-ArcLevel *FUN_00648170(int *out, ArcLevel **tbl[]);
+AREADATA_s *FUN_00648170(int *out, AREADATA_s **tbl[]);
 
 void Text_MakeScore(u32 score, char *text);
 
@@ -851,14 +851,14 @@ static void HubDrawArcadeMenu(i32 selected, f32 alpha) {
       if (text[0] != 0) {
         NuStrCat(text, ": ");
       }
-      char *area = *HubArcadeLevels[HubArcadeEntries[i].index];
-      if (area != NULL && *(u16 *)(area + 0x78) != 0 &&
-          TTab[*(i16 *)(area + 0x78)] != NULL) {
-        NuStrCat(text, TTab[*(i16 *)(area + 0x78)]);
+      AREADATA_s *area = *HubArcadeLevels[HubArcadeEntries[i].index];
+      if (area != NULL && (u16)area->name_id != 0 &&
+          TTab[area->name_id] != NULL) {
+        NuStrCat(text, TTab[area->name_id]);
       } else {
         NuStrCat(text, "?");
       }
-      if (area == NULL || Game_->areas[*(u8 *)(area + 0x84)].open == 0) {
+      if (area == NULL || Game_->areas[area->index].open == 0) {
         opacity /= 3;
       }
       break;
@@ -907,8 +907,7 @@ static void HubDrawArcadeMenu(i32 selected, f32 alpha) {
       }
       break;
     case 4:
-      if (((void *(*)(int *, char ***))FUN_00648170)(NULL, HubArcadeLevels) ==
-          NULL) {
+      if (FUN_00648170(NULL, HubArcadeLevels) == NULL) {
         opacity /= 3;
       }
       break;
@@ -981,8 +980,7 @@ static void HubDrawArcadeStats(f32 alpha) {
       return;
     }
     i32 unavailable;
-    if (((void *(*)(int *, char ***))FUN_00648170)(&unavailable,
-                                                   HubArcadeLevels) != NULL ||
+    if (FUN_00648170(&unavailable, HubArcadeLevels) != NULL ||
         unavailable != 1) {
       return;
     }
@@ -1542,7 +1540,7 @@ void Unk_00494f30(void) {
         g_unk00ad1168[1] = 0;
       }
       Hub_StartLevelEntry(
-          (char *)Area_FindNextPlayLevel(LDataList[hub_new_level].index));
+          Area_FindNextPlayLevel(LDataList[hub_new_level].index));
     }
     break;
   case 2:
@@ -1863,21 +1861,21 @@ static void Hub_DrawMiniKitCount(i32 count, f32 x, f32 y, i32 total,
                            (u16)(i32)(NuSinApprox(ang * 2) * 1820.0), ang, 0,
                            &WORLD->lev_objs[idx].special, 2);
   if (idx == 0xad) {
-    char *p = (char *)WORLD->lev_objs;
-    if (*(u8 *)(p + 0xaee) != 0) {
+    LEVEL_OBJECT_RUNTIME_s *objs = WORLD->lev_objs;
+    if (objs[174].active != 0) {
       DrawPanel3DObjectNoAlpha(
           x, g_unk00966830 + y - g_unk00966838, 1.0f, v, v, v, 0, 0,
           (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 15.0f) / 15.0 *
                      -65536.0),
-          (nuhspecial_s *)(p + 0xae0), 2);
+          &objs[174].special, 2);
     }
-    p = (char *)WORLD->lev_objs;
-    if (*(u8 *)(p + 0xafe) != 0) {
+    objs = WORLD->lev_objs;
+    if (objs[175].active != 0) {
       DrawPanel3DObjectNoAlpha(
           x, g_unk00966830 + y - g_unk00966838, 1.0f, v, v, v, 0, 0,
           (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 15.0f) / 15.0 *
                      65536.0),
-          (nuhspecial_s *)(p + 0xaf0), 2);
+          &objs[175].special, 2);
     }
   }
 }
@@ -2027,8 +2025,7 @@ static void Hub_DrawMiniKitPanel(i32 index, f32 phase) {
   const i32 alpha = (i32)(phase * 128.0);
   f32 scale;
   char *text;
-  const char *save = (char *)Game_ + index * 12;
-  if (*(u8 *)(save + 0x77de) != 0) {
+  if (Game_->areas[index].minikit_complete != 0) {
     scale = HubEpisodeTitleSize;
     const i32 kit = area->minikit_id;
     if (kit != -1 && CDataList[kit].name_id != -1 &&
@@ -2040,27 +2037,27 @@ static void Hub_DrawMiniKitPanel(i32 index, f32 phase) {
     }
     sprintf(title, "(%s)", TTab[area->name_id]);
     text = title;
-  } else if (*(u8 *)(save + 0x77dd) > 0) {
+  } else if (Game_->areas[index].minikit_count > 0) {
     scale = HubEpisodeSubtitleSize;
-    Hub_DrawMiniKitCount(*(u8 *)(save + 0x77dd), 0.0f, HubEpisodeTitleY, 10,
-                         phase);
+    Hub_DrawMiniKitCount(Game_->areas[index].minikit_count, 0.0f,
+                         HubEpisodeTitleY, 10, phase);
     text = TTab[area->name_id];
   } else if (g_unk009c9130 != 0) {
     const i32 episode = area->episode_index;
     if (episode != -1 && (i8)area->area_index != -1) {
       scale = HubEpisodeSubtitleSize;
-      Hub_DrawMiniKitCount(*(u8 *)(save + 0x77dd), 0.0f, HubEpisodeTitleY, 10,
-                           phase);
+      Hub_DrawMiniKitCount(Game_->areas[index].minikit_count, 0.0f,
+                           HubEpisodeTitleY, 10, phase);
       NuSPrintf(title, "%s, %s %i", TTab[EDataList[episode].name_id],
                 TTab[g_unk009cd728], (i8)ADataList[index].area_index + 1);
       text = title;
     } else {
       return;
     }
-  } else if (*(u8 *)(save + 0x77da) != 0) {
+  } else if (Game_->areas[index].open != 0) {
     scale = HubEpisodeSubtitleSize;
-    Hub_DrawMiniKitCount(*(u8 *)(save + 0x77dd), 0.0f, HubEpisodeTitleY, 10,
-                         phase);
+    Hub_DrawMiniKitCount(Game_->areas[index].minikit_count, 0.0f,
+                         HubEpisodeTitleY, 10, phase);
     sprintf(title, "%s", TTab[area->name_id]);
     text = title;
   } else {
@@ -3228,8 +3225,7 @@ static void HubDrawBonusMode(void) {
   f32 prompt_alpha = 1.0f;
   if (g_unk009c90a4 != 0) {
     prompt_alpha = 0.333f;
-    if ((g_unk009c9170 == 4 && ((void *(*)(int *, char ***))FUN_00648170)(
-                                   NULL, HubArcadeLevels) != NULL) ||
+    if ((g_unk009c9170 == 4 && FUN_00648170(NULL, HubArcadeLevels) != NULL) ||
         (g_unk009c9170 == 3 && HubArcadeEntries[3].index == 1)) {
       prompt_alpha = 1.0f;
     }
@@ -3735,14 +3731,14 @@ void Hub_UpdateMiniKits(WORLDINFO_s *wi) {
       if (g_unk00acb6b4[1] > 0.0f) {
         speed = (g_unk00acb6b4[0] + g_unk00acb6b4[1]) * 0.5;
         angle = (i32)((f64)RotDiff(g_unk00acb6a0[0], g_unk00acb6a0[1]) * 0.5 +
-                      g_unk00acb6a0[0] + *(i32 *)((u8 *)GameCam + 0x1fc));
+                      g_unk00acb6a0[0] + GameCam->yaw);
       } else {
         speed = g_unk00acb6b4[0];
-        angle = g_unk00acb6a0[0] + *(i32 *)((u8 *)GameCam + 0x1fc);
+        angle = g_unk00acb6a0[0] + GameCam->yaw;
       }
     } else if (g_unk00acb6b4[1] > 0.0f) {
       speed = g_unk00acb6b4[1];
-      angle = g_unk00acb6a0[1] + *(i32 *)((u8 *)GameCam + 0x1fc);
+      angle = g_unk00acb6a0[1] + GameCam->yaw;
     }
   }
   WORLDINFO_s *world = wi;
@@ -4085,10 +4081,8 @@ void Hub_DrawMiniKits(WORLDINFO_s *wi) {
                        (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 15.0f) /
                                   15.0 * 65536.0) -
                            ((index * 20) << 16) / 360);
-    NuMtxRotateYInline(&matrix_c.m00,
-                       RotDiff(0, *(i32 *)((u8 *)GameCam + 0x1fc)));
-    NuMtxRotateYInline(&matrix_b.m00,
-                       RotDiff(0, *(i32 *)((u8 *)GameCam + 0x1fc)));
+    NuMtxRotateYInline(&matrix_c.m00, RotDiff(0, GameCam->yaw));
+    NuMtxRotateYInline(&matrix_b.m00, RotDiff(0, GameCam->yaw));
     NuMtxRotateYInline(&matrix.m00, rotation);
     *(NUVEC *)&matrix.m30 = position;
     matrix.m30 += kit->offset_x;
@@ -4561,10 +4555,6 @@ extern f32 g_unk009ccc28;
 
 extern const nuvec_s g_unk00859ed0 = {0.7f};
 
-struct HubCustomiserSlot {
-  i32 words[15];
-};
-
 u32 Hub_CanStartMenu(u32 mask, u32 *out);
 
 // Per-frame update of the hub (Batcave / Arkham) level.
@@ -4840,10 +4830,8 @@ void Hub_Update(WORLDINFO_s *world) {
     } else {
       PcInput_SetCtrlStringPlayer(1);
     }
-    *(HubCustomiserSlot *)Unk_0060ff90(0, 1) =
-        *(HubCustomiserSlot *)Game_->customiser[0];
-    *(HubCustomiserSlot *)Unk_0060ff90(1, 1) =
-        *(HubCustomiserSlot *)Game_->customiser[1];
+    *(CUSTOMISERSLOT_s *)Unk_0060ff90(0, 1) = Game_->customiser[0];
+    *(CUSTOMISERSLOT_s *)Unk_0060ff90(1, 1) = Game_->customiser[1];
     MakeMenuPacket();
     NewMenuBatte(0xc, -1, -1);
     Hint_CancelCurrent();
@@ -5429,17 +5417,17 @@ void Hub_DrawPanel(WORLDINFO_s *world) {
           181, 0.0f, HubEpisodeSubtitleY, HubStatsTime,
           game->gold_bricks > total ? total : game->gold_bricks, total);
     } else {
-      char *info = (char *)HubAreaInfo_Get();
+      HUBAREAINFO_s *info = HubAreaInfo_Get();
       if (info != NULL) {
-        u8 **gizmo = *(u8 ***)(info + HubEpisode * 0x40 + 0x34);
+        GIZMO_s *gizmo = info[HubEpisode].gizmo2_ptr;
         if (gizmo != NULL) {
-          u8 *buildit = *gizmo;
+          GIZBUILDIT_s *buildit = (GIZBUILDIT_s *)gizmo->object;
           i32 count = Game_->gold_bricks;
-          if (count > buildit[0x70]) {
-            count = buildit[0x70];
+          if (count > buildit->anim_object_count) {
+            count = buildit->anim_object_count;
           }
           Hub_DrawImportantBrick(181, 0.0f, HubEpisodeSubtitleY, HubStatsTime,
-                                 count, buildit[0x70]);
+                                 count, buildit->anim_object_count);
         }
       }
     }
@@ -5692,7 +5680,7 @@ static void HubUpdateSelectMode(void) {
     }
     NextArea_FreePlay = 0;
     FreePlay = 0;
-    Hub_StartLevelEntry(LDataList[hub_new_level].dir);
+    Hub_StartLevelEntry(&LDataList[hub_new_level]);
     return;
   case 3:
     g_unk009c9184 += FRAMETIME;
@@ -5831,13 +5819,12 @@ static void HubUpdateBonusMode(void) {
             GameAudio_PlaySfx(0x45, NULL, 0, 0);
           }
         } else if (g_unk009c9170 == 4) {
-          char *area = (char *)((void *(*)(int *, char ***))FUN_00648170)(
-              NULL, HubArcadeLevels);
+          AREADATA_s *area = FUN_00648170(NULL, HubArcadeLevels);
           if (area != NULL) {
             GameAudio_PlaySfx(0x43, NULL, 0, 0);
-            hub_new_level = *(i16 *)(area + 0x60);
+            hub_new_level = area->levels[0];
             g_unk009c96ac = 1;
-            FUN_0049b2e0(*(u8 *)(area + 0x84), -1, -1);
+            FUN_0049b2e0(area->index, -1, -1);
             NewMenuBatte(0x13, -1, -1);
           } else {
             GameAudio_PlaySfx(0x45, NULL, 0, 0);

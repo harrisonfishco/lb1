@@ -21,8 +21,12 @@
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/gcdata_unk.h"
+#include "../gameapi/gizmoblowup_unk.h"
+#include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/grabbersys_unk.h"
+#include "../gameapi/grapple_unk.h"
 #include "../gameapi/levelprogress_unk.h"
+#include "../gameapi/playeritem_unk.h"
 #include "../gameapi/playeritems_unk.h"
 #include "../gameapi/playerprogress_unk.h"
 #include "../gameapi/playplane_unk.h"
@@ -33,6 +37,7 @@
 #include "../nu2api/nu3d/nucamera.h"
 #include "../nu2api/nu3d/nudynamiclight_unk.h"
 #include "../nu2api/nu3d/nugscn_unk.h"
+#include "../nu2api/nu3d/nuhgobj_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -562,7 +567,7 @@ void FUN_0041db30(GameObject_s *obj, void *unused) {
   obj->flags1310 &= 0xfe3fffffu;
   obj->combo_input_timer = 0.0f;
   *(i16 *)&obj->looping_sfx = -1;
-  (*(f32 *)((char *)obj + 0x1338)) = 0.0f;
+  obj->f1338 = 0.0f;
   obj->streaks1344[0] = 0;
   obj->f127c = 0.0f;
   obj->streaks1344[1] = 0;
@@ -2786,11 +2791,7 @@ extern "C" float NuAnimEndFrame(void *animation_data);
 
 extern i16 g_unk00961b20;
 extern i16 g_unk00961b24;
-struct Unk423780Mid {
-  i32 pad0[2];
-  char *f8;
-};
-struct Unk5f1330Mid *PlayerItems_CurrentItem(struct Unk5f1330Obj *p);
+PLAYERITEM_s *PlayerItems_CurrentItem(GameObject_s *obj);
 
 static __inline void Set423780(char *obj, i16 *slot, i16 v) {
   if (v != -1 && (*(i32 **)(*(char **)(obj + 0x50) + 0xc))[v] != 0) {
@@ -2827,21 +2828,20 @@ void FUN_00423780(GameObject_s *obj, i32 flag) {
   if (flag != 0) {
     return;
   }
-  Unk423780Mid *mid =
-      (Unk423780Mid *)PlayerItems_CurrentItem((struct Unk5f1330Obj *)obj);
-  if (mid != NULL) {
-    Set423780((char *)obj, &obj->idle_anim, *(u16 *)(mid->f8 + (0xce)));
-    Set423780((char *)obj, &obj->s162e, *(u16 *)(mid->f8 + (0xe0)));
-    Set423780((char *)obj, &obj->walk_anim, *(u16 *)(mid->f8 + (0xde)));
-    Set423780((char *)obj, &obj->run_anim, *(u16 *)(mid->f8 + (0xdc)));
-    Set423780((char *)obj, &obj->jump_animation, *(u16 *)(mid->f8 + (0xe2)));
-    Set423780((char *)obj, &obj->land_animation, *(u16 *)(mid->f8 + (0xe4)));
-    Set423780((char *)obj, &obj->weapon_anim, *(u16 *)(mid->f8 + (0xd0)));
-    Set423780((char *)obj, &obj->s1636, *(u16 *)(mid->f8 + (0xd2)));
-    Set423780((char *)obj, &obj->shoot_anim, *(u16 *)(mid->f8 + (0xd4)));
-    Set423780((char *)obj, &obj->s163a, *(u16 *)(mid->f8 + (0xd6)));
-    Set423780((char *)obj, &obj->s163c, *(u16 *)(mid->f8 + (0xd8)));
-    Set423780((char *)obj, &obj->s163e, *(u16 *)(mid->f8 + (0xda)));
+  PLAYERITEM_s *item = PlayerItems_CurrentItem(obj);
+  if (item != NULL) {
+    Set423780((char *)obj, &obj->idle_anim, item->type->idle_action);
+    Set423780((char *)obj, &obj->s162e, item->type->tiptoe_action);
+    Set423780((char *)obj, &obj->walk_anim, item->type->walk_action);
+    Set423780((char *)obj, &obj->run_anim, item->type->run_action);
+    Set423780((char *)obj, &obj->jump_animation, item->type->jump_action);
+    Set423780((char *)obj, &obj->land_animation, item->type->land_action);
+    Set423780((char *)obj, &obj->weapon_anim, item->type->in_action);
+    Set423780((char *)obj, &obj->s1636, item->type->out_action);
+    Set423780((char *)obj, &obj->shoot_anim, item->type->shoot_action);
+    Set423780((char *)obj, &obj->s163a, item->type->shootback_action);
+    Set423780((char *)obj, &obj->s163c, item->type->shootleft_action);
+    Set423780((char *)obj, &obj->s163e, item->type->shootright_action);
   }
   BATARANG_s *batarang = obj->batarang;
   if (batarang != NULL && batarang->active != 0) {
@@ -3108,12 +3108,8 @@ void FUN_00424090(GameObject_s *obj) {
         n++;
       i32 idx = qrand() / (0xffff / n + 1);
       f32 lim =
-          *(i8 *)(*(char **)((char *)obj->p50->animation_configs + 0x17c) +
-                  0xe) *
-              0.3f * idx +
-          1.0f;
-      if ((f64)lim <
-          NuAnimEndFrame(*(void **)((char *)obj->p50->animations + 0x17c)))
+          obj->p50->animation_configs[0x5f]->playback_rate * 0.3f * idx + 1.0f;
+      if ((f64)lim < NuAnimEndFrame(obj->p50->animations[0x5f]))
         *p = lim;
       ((Unk00424090Flags *)&obj->b130c)->parity = idx;
     }
@@ -3884,7 +3880,7 @@ void FUN_00426270(void) {
   ents[3].model_id = -1;
   ents[4].model_id = -1;
   ents->load = 1;
-  *(u8 *)((char *)ents + 0x3) = 0;
+  ents->pad03 = 0;
   *(u16 *)&ents[1].load = 0;
   *(u16 *)&ents[2].load = 0;
   *(u16 *)&ents[3].load = 0;
@@ -4489,8 +4485,7 @@ void InitPlayerAI(GameObject_s *object_) {
   object->p150c = 0;
   object->dont_avoid_character = 0;
   object->u264 = 0;
-  (*(u32 *)&object->collision_exclusion_bits) = 0;
-  (*(u32 *)((char *)((char *)object) + (0x26c))) = 0;
+  object->collision_exclusion_bits = 0;
   if ((object->p54->model_flags & 0x4000) != 0 &&
       (object->b24c == -1 || object->p1158 != 0)) {
     object->flags1fc |= 2;
@@ -4983,8 +4978,7 @@ void ResetAICreature(GameObject_s *object_, AISYS_s *system) {
   }
   object->last_safe_position = object->position;
   object->saved_position = object->position;
-  if ((object->b1580 & 0x10) != 0 &&
-      (*(u32 *)((char *)((char *)object->p50->animations) + (0x104))) != 0) {
+  if ((object->b1580 & 0x10) != 0 && object->p50->animations[0x41] != 0) {
     object->context_timer = 1000000000.0f;
     object->character_context = 0x17;
     object->context_animation = 0x41;
@@ -5178,13 +5172,13 @@ __declspec(noinline) i32 GameDrawCharacterModel(
   }
   complex_shadow = 0;
   if (object != NULL && (object->p54->model_flags & 0x10000) != 0) {
-    (*(u8 *)((char *)((char *)model->hierarchy) + (0x1a0))) = 0;
+    model->hierarchy->suppress_shadow_points = 0;
     if (reflection != NULL) {
       ConfigureComplexShadow(object);
       complex_shadow = 1;
     }
   } else {
-    (*(u8 *)((char *)((char *)model->hierarchy) + (0x1a0))) = 1;
+    model->hierarchy->suppress_shadow_points = 1;
   }
   drawcharactermodel_keepmergeaction = g_unk009c5980;
   (*(void **)&MakeLayerList) =
@@ -5488,12 +5482,12 @@ static void DrawWeapons(GameObject_s *o, i32 draw_reflection, f32 scale) {
   i32 main_id = -1;
   i32 refl[4] = {-1, -1, -1, -1};
   void *spec[4] = {0, 0, 0, 0};
-  void *mid;
+  PLAYERITEM_s *mid;
   i32 slot;
   if (g_unk00962144 != 0) {
     return;
   }
-  mid = (Unk423780Mid *)PlayerItems_CurrentItem((struct Unk5f1330Obj *)o);
+  mid = PlayerItems_CurrentItem(o);
   if (scale <= 0.0f || (o->p54->game_character->b148 & 2)) {
     return;
   }
@@ -5697,7 +5691,7 @@ void FUN_0042ab30(GameObject_s *obj, numtx_s *joints, i32 a3) {
                obj->reflection_active, (i32)&packet, -1);
 }
 
-void FUN_00610df0(struct Obj00610df0 *obj, f32 *matrices);
+void FUN_00610df0(GameObject_s *obj, f32 *matrices);
 void FUN_0042ab30(GameObject_s *obj, numtx_s *joints, i32 a3);
 u32 FUN_004269a0(u32 bits, GameObject_s *obj);
 void CharMiniKit_Draw(i32 id, NUMTX *matrix, i32 reflection_axis,
@@ -5841,12 +5835,11 @@ static void FUN_0042ad10(void *object) {
             carried->reflection_active, layers, 0, 0, 1.0f, 1.0f, 0, 0);
       }
 
-      ((void (*)(void *, void *))FUN_0042ab30)((char *)carried,
-                                               (char *)carried + 0xb98);
+      ((void (*)(void *, void *))FUN_0042ab30)(carried,
+                                               carried->locator_matrices);
       if (carried->character_id == id_WEIRDO1 ||
           carried->character_id == id_WEIRDO2) {
-        FUN_00610df0((struct Obj00610df0 *)carried,
-                     &carried->locator_matrices[0].m00);
+        FUN_00610df0(carried, &carried->locator_matrices[0].m00);
       }
       FUN_00424720(carried);
     }
@@ -6063,7 +6056,7 @@ static void FUN_0042ad10(void *object) {
                  obj->reflection_active, 0);
   }
 drawn:
-  if (((*(u8 *)((char *)((char *)obj) + (0x130f))) & 1) != 0) {
+  if ((((u8 *)&obj->flags130c)[3] & 1) != 0) {
     i32 locator = Unk_SelectIndex_0040e190(obj);
     fraction = 1.0f;
     i16 first;
@@ -6093,7 +6086,7 @@ drawn:
   if ((((u8)obj->character_context) == 0x46 ||
        ((u8)obj->character_context) == 0x6b ||
        ((u8)obj->character_context) == 0x6c) &&
-      ((*(u8 *)((char *)((char *)obj->context_object) + (0x1e))) & 4) == 0) {
+      (((GRAPPLE_s *)obj->context_object)->b1e & 4) == 0) {
     FUN_005aa370(obj, 0);
     if (g_unk00961974 != -1 && obj->context_animation == g_unk00961974) {
       FUN_004251d0(obj->p54->game_character->grapple_gun_locator, obj, 0xdc, -1,
@@ -6112,7 +6105,7 @@ drawn:
   } else if (((u8)obj->character_context) == 0x62) {
     FUN_006071b0((struct WhipDrawObj *)obj);
   }
-  ((void (*)(void *, void *))FUN_0042ab30)((char *)obj, (char *)obj + 0xb98);
+  ((void (*)(void *, void *))FUN_0042ab30)(obj, obj->locator_matrices);
   if (((u8)obj->character_context) == 0x5d) {
     FUN_00425c60(obj, obj->reflection_active);
   }
@@ -6120,16 +6113,16 @@ drawn:
     Unk_004fecd0(obj);
   }
   if (obj->p54->game_character->hover_fall_mode == 0) {
-    FUN_00610df0((struct Obj00610df0 *)obj, 0);
+    FUN_00610df0(obj, 0);
   }
   if ((obj->p54->game_character->flags13c & 0x1000000) != 0 &&
       obj->glow_alpha > 0.0f && obj->glow_radius > 0.0f &&
       ((u8)obj->character_context) == 0x56) {
     nuvec_s *target = 0;
     if (obj->context_phase == 4) {
-      target = (nuvec_s *)(((char *)obj->context_object) + 0x58);
+      target = &((GIZMOBLOWUP_s *)obj->context_object)->mid_position;
     } else if (obj->context_phase == 5) {
-      target = (nuvec_s *)(((char *)obj->context_object) + 0x10);
+      target = &((GIZOBSTACLE_s *)obj->context_object)->position;
     }
     if (target != 0) {
       Transform_DrawTarget(
@@ -6149,11 +6142,10 @@ drawn:
       }
       if (pressed != 0) {
         if (obj->context_phase == 4) {
-          Transform_DrawBeam(obj,
-                             (nuvec_s *)(((char *)obj->context_object) + 0x40));
+          Transform_DrawBeam(
+              obj, &((GIZMOBLOWUP_s *)obj->context_object)->initial_position);
         } else if (obj->context_phase == 5) {
-          Transform_DrawBeam(obj,
-                             (nuvec_s *)(((char *)obj->context_object) + 0x28));
+          Transform_DrawBeam(obj, &((GIZOBSTACLE_s *)obj->context_object)->v28);
         }
       }
     }
@@ -6360,7 +6352,6 @@ void DrawGameObjects() {
   global_camera.far_clip_override = saved_far_clip;
   NuCameraSet((i32)&global_camera);
 }
-#define WORLD ((Unk0042World *)WORLD)
 extern void *g_unk009ca890;
 struct AISCRIPTPROCESS_s;
 i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *process, char *name);
@@ -6376,7 +6367,7 @@ void *ActivateCharacter(char *name, void *pos, i32 has_angle, i32 angle) {
     return 0;
   }
   GameObject_s *object;
-  if (name != 0 && (object = GetNamedGameObject(WORLD->ai_sys, name)) != 0 &&
+  if (name != 0 && (object = GetNamedGameObject(WORLD->aisys, name)) != 0 &&
       (object->flags1fc & 0x1000) == 0 &&
       (FreePlay == 0 || (object->flags1f8 & 0x400) != 0)) {
     if (object->b3c8 == 0xff) {
@@ -6384,8 +6375,8 @@ void *ActivateCharacter(char *name, void *pos, i32 has_angle, i32 angle) {
       AIScriptSetBaseScriptStateByName((AISCRIPTPROCESS_s *)&object->u290,
                                        "Base");
     } else {
-      ResetAICreature(object, WORLD->ai_sys);
-      if (WORLD->level == g_unk009ca890 &&
+      ResetAICreature(object, WORLD->aisys);
+      if (WORLD->current_level == g_unk009ca890 &&
           (u16)object->character_id == id_STOMPYROBOT) {
         object->character_context = -1;
         ResetAnimPacket((ANIMPACKET_s *)&object->anim_time, 1);
@@ -6397,7 +6388,7 @@ void *ActivateCharacter(char *name, void *pos, i32 has_angle, i32 angle) {
     }
     if (pos != 0) {
       object->position = *(nuvec_s *)pos;
-      AISysGetCharacterPathPos(WORLD->ai_sys, object,
+      AISysGetCharacterPathPos(WORLD->aisys, object,
                                (struct AIPACKET_s *)&object->u290, 0xff, 1);
       object->collision_position = object->position;
       object->v98 = object->position;
@@ -6472,7 +6463,7 @@ void Players_Init() {
     return;
   }
   g_unk00ab3988 = 0;
-  if ((*((u8 *)WORLD->level + 0x64) & 2) != 0) {
+  if ((*(u8 *)&WORLD->current_level->flags & 2) != 0) {
     if (FreePlay == 0 &&
         (WORLD->area == 0 || (WORLD->area->flags & 0x40) == 0)) {
       if (UsePlayerList == 1) {

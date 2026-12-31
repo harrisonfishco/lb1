@@ -1075,7 +1075,7 @@ struct Unk433b50Obj;
 u32 Unk_00433910(void *context, Unk433910Obj *obj, u32 flags);
 void FUN_00433970(Unk433b50Obj *obj, NUVEC *position);
 void FUN_00433b50(Unk433b50Obj *obj, NUVEC *position);
-u8 *g_unk009c59d0 = 0;
+CUSTOMISERSLOT_s *g_unk009c59d0 = 0;
 ADAPTIVEDIFFICULTY adaptivedifficulty = {0};
 GAMESAVE_s *g_unk009c59e0 = 0; // the save as it was when the level began
 nuvec_s g_unk009c59e4 = {0};
@@ -1197,7 +1197,7 @@ void Unk_00431cd0(char **p) {
   a = (GAMESAVE_s *)(((u32)*p + 0xf) & ~0xf);
   *p = (char *)a + 0x7e18;
   g_unk009c59e0 = a;
-  g_unk009c59d0 = Game_->customiser[0];
+  g_unk009c59d0 = Game_->customiser;
 }
 
 struct Unk431d20Options {
@@ -1349,7 +1349,7 @@ void InitGameBeforeConfig(void) {
   GAMESAVE_s *second = (GAMESAVE_s *)permbuffer_base.addr;
   permbuffer_base.addr += 0x7e18;
   g_unk009c59e0 = second;
-  g_unk009c59d0 = Game_->customiser[0];
+  g_unk009c59d0 = Game_->customiser;
   SaveSystemInitialiseEx(6, GetGameU16_00431d70, Game_, 0x7e18, 1,
                          (i32)Unk_004dbe60);
   Game_OptionsSave = &Game_->options;
@@ -2551,8 +2551,8 @@ void FUN_00434120() {
       CDataList[id_WEIRDO2].name_id = g_937dc4;
     }
   }
-  Unk_0060ff90(0, 0)[0x38] = 1;
-  Unk_0060ff90(1, 0)[0x38] = 1;
+  ((CUSTOMISERSLOT_s *)Unk_0060ff90(0, 0))->use_saved_name = 1;
+  ((CUSTOMISERSLOT_s *)Unk_0060ff90(1, 0))->use_saved_name = 1;
   for (i = 0; i < g_itemTable->count; i++) {
     u8 v = g_itemTable->items[i].type;
     if (v != prev) {

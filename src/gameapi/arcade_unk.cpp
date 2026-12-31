@@ -1,6 +1,7 @@
 // gameapi/arcade_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "area_unk.h"
 #include "emptystring_unk.h"
 #include "gamemsg_unk.h"
 #include "gameobject_unk.h"
@@ -49,11 +50,6 @@ i32 Players_BothActive();
 
 bool Arcade_BothPlayersActive(void) { return Players_BothActive() != 0; }
 
-struct ArcLevel {
-  char pad0[0x84];
-  u8 idx;
-};
-
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
 
@@ -63,9 +59,9 @@ i32 FUN_00648150(void) {
   return -1;
 }
 
-ArcLevel *FUN_00648170(i32 *out, ArcLevel **tbl[]) {
-  ArcLevel *l = *tbl[HubArcadeEntries->index];
-  if (l && Game_AreaSave && Game_AreaSave[l->idx].open != 0)
+AREADATA_s *FUN_00648170(i32 *out, AREADATA_s **tbl[]) {
+  AREADATA_s *l = *tbl[HubArcadeEntries->index];
+  if (l && Game_AreaSave && Game_AreaSave[l->index].open != 0)
     return l;
   if (out)
     *out = 1;

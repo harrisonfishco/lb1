@@ -12,8 +12,8 @@
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gizmo_unk.h"
+#include "../gameapi/playeritem_unk.h"
 #include "../gameapi/timer_unk.h"
-#include "../gameapi/unk5f1330mid_unk.h"
 #include "../nu2api/nu3d/nuhgobj_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -144,11 +144,6 @@ void FindPlayerAndSetWeapon(i32 id, i32 weapon) {
   }
 }
 
-struct Unk43d6a0Data {
-  char pad0[0x24];
-  GAMECHARACTERDATA_s *gc;
-  char pad28[0x48 - 0x28];
-};
 u32 FUN_004269a0(u32 bits, struct Unk4269a0Obj *obj);
 
 // from saga-pc legogame/game_obj.cpp
@@ -231,29 +226,9 @@ static void FUN_0043d9a0(PART_s *part) {
   AddGameDebris(WORLD->debris_sys, 0x78, position);
 }
 
-struct Unk43eb20Stat {
-  char pad0[0x12c];
-  f32 thresh;
-};
-struct Unk43eb20Tgt {
-  char pad0[0x54];
-};
-struct Unk43eb20Hold {
-  char pad0[0x24];
-  Unk43eb20Stat *stat;
-};
-
 void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
                f32 vertical_scale, i32 use_reset_velocity, u16 *angle, f32 amp);
 
-struct Unk43d9d0Fx {
-  char pad0[0x960];
-  i32 f960;
-};
-struct Unk43d9d0P8 {
-  char pad0[8];
-  Unk43d9d0Fx *p8;
-};
 extern f32 FRAMETIME;
 extern WORLDINFO_s *WORLD;
 void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
@@ -561,12 +536,11 @@ void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
       if (excluded != -1 && layer == excluded) {
         continue;
       }
-      rp = &((NUHGOBJ_EVAL *)obj->p50->hierarchy)->render_parts[layer];
+      rp = &obj->p50->hierarchy->render_parts[layer];
       if (rp->rigid == 0) {
         continue;
       }
-      for (joint = 0;
-           joint < ((NUHGOBJ_EVAL *)obj->p50->hierarchy)->joint_count;
+      for (joint = 0; joint < obj->p50->hierarchy->joint_count;
            joint++, part_index++) {
         if (rp->rigid[joint] == 0) {
           continue;
@@ -751,7 +725,6 @@ struct TORPEDOPACKET_s;
 struct Unk4c6fa0Obj;
 struct Unk63a200Obj;
 struct GIZBUILDIT_s;
-struct Unk5f1330Obj;
 struct ANIMPACKET_s;
 struct CHARACTERMODEL_s;
 
@@ -774,7 +747,7 @@ void NewBuzzFrames(nupad_s *pad, i32 frames, i32 flags);
 void PlayHurtSfx(GameObject_s *object);
 i32 Unk_005d7750(GameObject_s *owner);
 i32 GetUnk0093618c(void);
-Unk5f1330Mid *PlayerItems_CurrentItem(Unk5f1330Obj *p);
+PLAYERITEM_s *PlayerItems_CurrentItem(GameObject_s *obj);
 extern u32 AnimFlags(CHARACTERMODEL_s *model, i32 animation);
 extern void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 void GameAudio_PlaySfxById(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -1108,9 +1081,9 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
   }
   if (!stun) {
     if (!no_impact && !bolt) {
-      Unk5f1330Mid *item = NULL;
+      PLAYERITEM_s *item = NULL;
       if (attacker && (flags & 0x2100)) {
-        item = PlayerItems_CurrentItem((Unk5f1330Obj *)attacker);
+        item = PlayerItems_CurrentItem(attacker);
         if (!(sabre ? item->type->flags & 0x100000000ULL
                     : item->type->flags & 4)) {
           item = NULL;
@@ -1123,8 +1096,8 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
                  ? 1 << attacker->b24c
                  : 0),
             0);
-      } else if (item && item->type->hit_sfx != -1) {
-        GameAudio_PlaySfxById(item->type->hit_sfx, &target->collision_position,
+      } else if (item && item->type->sfx_bash != -1) {
+        GameAudio_PlaySfxById(item->type->sfx_bash, &target->collision_position,
                               0, 0);
       } else if (flags & 0x40) {
         if (attacker && attacker->character_context == 0x26 &&
@@ -1731,46 +1704,6 @@ struct GAMEMESSAGE_s;
 
 // UpdateGameObjects: the game object and character config as this function
 // reads them.
-struct UgoCfg {
-  u8 pad0[0x13c - 0x0];
-  u32 flags13c; // 0x13c
-  u8 pad1[0x14c - 0x140];
-  union {
-    u32 flags14c;
-    struct {
-      u32 : 25;
-      u32 b14c_25 : 1;
-    };
-  }; // 0x14c
-  u8 pad2[0x180 - 0x150];
-  f32 update_distance[4]; // 0x180
-  u8 update_interval[4];  // 0x190
-  u8 pad3[0x21a - 0x194];
-  i8 ride_locator; // 0x21a
-  u8 pad4[0x22b - 0x21b];
-  u8 variant; // 0x22b
-  u8 pad5[0x237 - 0x22c];
-  u8 b237; // 0x237
-};
-struct UgoCharData {
-  u8 pad0[0x4 - 0x0];
-  u32 model_flags; // 0x4
-  u8 pad1[0x24 - 0x8];
-  UgoCfg *cfg; // 0x24
-  u8 pad2[0x3c - 0x28];
-  f32 model_scale; // 0x3c
-  u8 pad3[0x4c - 0x40];
-};
-struct UgoGroup {
-  u8 pad0[0x50 - 0x0];
-  u8 flags; // 0x50
-  u8 pad1[0x54 - 0x51];
-};
-struct UgoLocator {
-  u8 pad0[0x30 - 0x0];
-  nuvec_s pos; // 0x30
-  u8 pad1[0x40 - 0x3c];
-};
 extern i8 g_unk009ce749;
 extern i8 g_unk009ce74a;
 extern f32 g_unk00acb6b4[2];
@@ -3486,14 +3419,6 @@ void PlayerTakeHit(GameObject_s *obj, GameObject_s *att) {
 }
 
 extern SGO_Action_s *g_unk00942cb0;
-struct SGO_Obj_s_p24 {
-  char pad0[0x128];
-  f32 f128;
-};
-struct SGO_Obj_s_p54 {
-  char pad0[0x24];
-  SGO_Obj_s_p24 *p24;
-};
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 i32 SpecialMove_VictimIgnoreAttacks(GameObject_s *obj);
 int ReturnZero_00433140(i32 character_id);

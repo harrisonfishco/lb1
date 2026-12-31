@@ -13,18 +13,23 @@ typedef struct GRAPPLEROPEPOINT_s {
   u8 padc[0x24 - 0xc];
 } GRAPPLEROPEPOINT;
 typedef struct GRAPPLE_s {
-  char name[0x10];                 // 0x00
-  nuvec_s position;                // 0x10
-  u8 has_terrain_platform;         // 0x1c
-  u8 b1d;                          // 0x1d
-  u16 active : 1;                  // 0x1e
-  u16 visible : 1;                 // 0x1e bit 1
-  u16 disabled : 1;                // 0x1e bit 2
-  u16 reversed : 1;                // 0x1e bit 3
-  u16 b4 : 1;                      // 0x1e bit 4
-  u16 no_special : 1;              // 0x1e bit 5
-  u16 b6 : 2;                      // 0x1e bits 6-7
-  u16 b8 : 8;                      // 0x1f
+  char name[0x10];         // 0x00
+  nuvec_s position;        // 0x10
+  u8 has_terrain_platform; // 0x1c
+  u8 b1d;                  // 0x1d
+  union {
+    u8 b1e; // 0x1e, the low byte of the flags
+    struct {
+      u16 active : 1;     // 0x1e
+      u16 visible : 1;    // 0x1e bit 1
+      u16 disabled : 1;   // 0x1e bit 2
+      u16 reversed : 1;   // 0x1e bit 3
+      u16 b4 : 1;         // 0x1e bit 4
+      u16 no_special : 1; // 0x1e bit 5
+      u16 b6 : 2;         // 0x1e bits 6-7
+      u16 b8 : 8;         // 0x1f
+    };
+  };
   u16 y_rotation;                  // 0x20
   u16 x_rotation;                  // 0x22
   nuvec_s ground_position;         // 0x24

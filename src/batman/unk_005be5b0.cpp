@@ -24,6 +24,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
+#include "gamesave_unk.h"
 #include "leveldata_unk.h"
 #include "worldapiobjsys_unk.h"
 #include "worldinfo_unk.h"
@@ -1134,13 +1135,7 @@ extern i16 *g_unk00a9581c;
 
 // The two weirdo character ids (saga's id_WEIRDO1/id_WEIRDO2).
 
-// saga's Game.customizer[i] fields
-struct Unk_0060ff90 {
-  u8 pad0[0x18];
-  char name[0x20];   // 0x18
-  u8 use_saved_name; // 0x38
-};
-unsigned char *Unk_0060ff90(i32 index, i32 b);
+u8 *Unk_0060ff90(i32 index, i32 b);
 
 i32 Text_GetMaxOverallStrings(void);
 
@@ -1160,14 +1155,14 @@ char *GameObj_GetName(i32 model, GameObject_s *object, char *buffer,
   if (buffer != NULL && g_obj00acad30.chars != NULL) {
     i32 index = -1;
     if (model == g_obj00acad30.chars->id_weirdo1) {
-      if (((struct Unk_0060ff90 *)Unk_0060ff90(0, 0))->use_saved_name)
+      if (((CUSTOMISERSLOT_s *)Unk_0060ff90(0, 0))->use_saved_name)
         index = 0;
     } else if (model == g_obj00acad30.chars->id_weirdo2) {
-      if (((struct Unk_0060ff90 *)Unk_0060ff90(1, 0))->use_saved_name)
+      if (((CUSTOMISERSLOT_s *)Unk_0060ff90(1, 0))->use_saved_name)
         index = 1;
     }
     if (index != -1) {
-      NuStrCpy(buffer, ((struct Unk_0060ff90 *)Unk_0060ff90(index, 0))->name);
+      NuStrCpy(buffer, ((CUSTOMISERSLOT_s *)Unk_0060ff90(index, 0))->name);
       i32 i = 11;
       while (i >= 0 && buffer[i] == ' ') {
         buffer[i] = '\0';

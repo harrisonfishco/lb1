@@ -7,6 +7,7 @@
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gameobject_unk.h"
+#include "../gameapi/playeritem_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "worldinfo_type_unk.h"
@@ -15,24 +16,15 @@
 
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-struct Unk415bc0Info {
-  char pad0[0xfb];
-  signed char value;
-};
-struct Unk415bc0Mid {
-  char pad0[8];
-  Unk415bc0Info *info;
-};
-struct Unk5f1330Mid *PlayerItems_CurrentItem(struct Unk5f1330Obj *p);
+PLAYERITEM_s *PlayerItems_CurrentItem(GameObject_s *obj);
 
 struct GameObject_s;
 i32 PlayerItems_GetSlotValue(GameObject_s *obj_, i32 fallback) {
   GameObject_s *obj = obj_;
   if (obj != 0) {
-    Unk415bc0Mid *mid =
-        (Unk415bc0Mid *)PlayerItems_CurrentItem((struct Unk5f1330Obj *)obj);
-    if (mid != 0) {
-      signed char v = mid->info->value;
+    PLAYERITEM_s *item = PlayerItems_CurrentItem(obj);
+    if (item != 0) {
+      i8 v = (i8)item->type->bolt_id;
       if (v != -1) {
         return v;
       }

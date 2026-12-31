@@ -35,7 +35,7 @@ struct CHARACTERMODEL_s {
     u8 area : 1;
   };
   u8 load_state;                       // 0x03
-  struct NUHGOBJ *hierarchy;           // 0x04
+  struct NUHGOBJ_EVAL *hierarchy;      // 0x04
   CHARACTERANIM_s **animation_configs; // 0x08, indexed by animation
   void **animations;   // 0x0c, indexed by animation: its data, 0 = none
   void **model_data_c; // 0x10
