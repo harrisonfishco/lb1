@@ -377,7 +377,7 @@ AREA_FILES = {
         "batman/unk_0048eee0",  # GizPanel_*
         "batman/unk_004916c0",  # GizTorpMachine
         "batman/unk_004efef0",  # Signal_*
-        "batman/unk_005a63a0",  # Techno_*
+        "gameapi/unk_005a63a0",  # Techno_*
         "batman/unk_005b9e10",  # Lever_*
         "batman/unk_00608ad0",  # PushBlock_*
         "gameapi/unk_005b2cc0",  # GizSpinner_*
@@ -408,7 +408,6 @@ AREA_FILES = {
         "batman/unk_005be590",  # the game object list: add, find, snap, flicker
         "batman/gameobjects_unk",  # TakeOver*, Tag*: swapping characters
         "gameapi/apiobject_unk",  # APICharacter*, APIObject*: models, animation
-        "gameapi/unk_005a2930",  # GamePad rumble
         "gameapi/unk_005cf5a0",  # JumpCode, StartBigJump
         "gameapi/unk_005e23b0",  # ClimbObj_*, ledge terrain
         "gameapi/unk_006320a0",  # MovePlayer_Rails
@@ -417,7 +416,6 @@ AREA_FILES = {
         "gameapi/unk_00663810",  # RideObject_*
     ),
     "Level editor tools": (
-        "gameapi/unk_0058f490",  # rtleditor.cpp
         "gameapi/unk_0065e640",  # edSpline
         "gameapi/unk_0066dda0",  # edbobs
     ),
@@ -425,7 +423,7 @@ AREA_FILES = {
 
 
 def area_of(path):
-    stem = (path or "").removeprefix("src/").removesuffix(".cpp")
+    stem = (path or "").removeprefix("src/").rpartition(".")[0]
     for i, (name, _, _) in enumerate(AREAS):
         if stem in AREA_FILES.get(name, ()):
             return i
@@ -662,20 +660,14 @@ def exe_map(units):
     return {"sections": sections, "kinds": list(kinds), "runs": rows}
 
 
-def write_badges(out, by, total, functions, areas, file):
-    """The README's badges, drawn by the script all the games share. They go to
-    the site, not into the repo: a number in a tracked file would conflict in
-    every PR."""
+def write_badges(out, exact, file):
+    """The badges at /badges/, for other pages: the README's own three, and two more."""
     from report import badges
-    got = [a for a in areas if a[0] in (".rdata", ".data")]
-    shown = [badges.percent("exact", "exact match", 100 * by[MATCHED][1] / total),
-             badges.count("functions", "functions matched", by[MATCHED][0], functions),
-             badges.percent("data", "data", 100 * sum(a[3] for a in got) / sum(a[2] for a in got)),
+    shutil.copytree(ROOT / "docs/badges", out / "badges", dirs_exist_ok=True)
+    shown = [badges.percent("data", "data", 100 * exact["exact_data_bytes"] / exact["data_bytes"]),
              badges.percent("exe", "whole exe", 100 * file[0] / file[1])]
     for name, text in badges.files(shown).items():
-        path = out / "badges" / Path(name).name
-        path.parent.mkdir(exist_ok=True)
-        path.write_text(text)
+        (out / "badges" / Path(name).name).write_text(text)
 
 
 # --- data.json: everything the GitHub Pages site needs ------------------------
@@ -797,7 +789,7 @@ def write_site(out, funcs, lib, names, state, saga, total, by, pct, hist, who, p
     areas = [[n, d, 0, 0, 0, 0, 0, []] for n, d in [a[:2] for a in AREAS] + [AREA_REST]]
     for i, u in enumerate(units):
         areas[area_of(u)][7].append(i)
-    gone = [f for fs in AREA_FILES.values() for f in fs if not (ROOT / f"src/{f}.cpp").exists()]
+    gone = [f for fs in AREA_FILES.values() for f in fs if not any((ROOT / f"src/{f}{s}").exists() for s in (".cpp", ".c"))]
     if gone:
         print(f"STALE: AREA_FILES in tools/progress.py names no such file: {', '.join(gone)}")
     for a, (size, _) in funcs.items():
@@ -845,9 +837,11 @@ def write_site(out, funcs, lib, names, state, saga, total, by, pct, hist, who, p
     }
     data["exe"] = exe_progress(funcs, lib, by)
     data["map"] = exe_map(units)
+    # the README's numbers
+    data["exact"] = json.loads((ROOT / "matching.json").read_text())["progress"]
     shutil.copytree(ROOT / "site", out, dirs_exist_ok=True)
     (out / "data.json").write_text(json.dumps(data, separators=(",", ":")))
-    write_badges(out, by, total, sum(a not in lib for a in funcs), data["exe"]["areas"], data["exe"]["file"])
+    write_badges(out, data["exact"], data["exe"]["file"])
     write_report(out, funcs, lib, names, state, where, home, src_name, fuzzy)
 
 

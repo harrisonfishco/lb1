@@ -183,7 +183,7 @@ The lines he quotes from a red `check` are `make check`'s own:
 - job `format`: run `make fmt` and commit the result.
 - job `completeness`: the row of a function is gone; put the function back.
 
-The next run's result replaces this one's. He also runs the nightly audit
+The next run's result replaces this one's. He also runs the audit
 against the real exe (commit status `exe`, `docs/pipeline.md`).
 
 ### no test files

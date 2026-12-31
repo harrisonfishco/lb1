@@ -10,7 +10,7 @@
                                  and merge that PR if it may merge itself
     tools/alfred.py credit SHA   after the site deployed SHA: tell the authors of
                                  the PRs in it that they are on lb1.dev
-    tools/alfred.py audit        the nightly audit, where orig/ has the exe (the
+    tools/alfred.py audit        the audit after a merge, where orig/ has the exe (the
                                  maintainer's machine, docs/pipeline.md): the real
                                  match, the commit status `exe`, and a PR for
                                  whatever make refresh changed
@@ -134,19 +134,19 @@ TWICE = "I wrote twice here by mistake; [the first note]({url}) is the one I kee
 
 EXE_OK = "All in order against the original: {verdict}"
 EXE_BAD = "I regret that main is at odds with the original: {verdict}"
-AUDIT_TITLE = "The nightly audit finds main at odds with the original"
+AUDIT_TITLE = "The audit finds main at odds with the original"
 AUDIT_BODY = ("I regret to report that `main` at {sha} does not stand up against the original executable. "
               "CI cannot see this: it compares against the manifest, and the manifest is evidently behind "
               "or mistaken.\n\n```\n{log}\n```\n\nI ran `tools/match.py` and `make check`; the commit carries the status `exe`. I shall close "
-              "this myself on the first night all is in order again.")
+              "this myself as soon as all is in order again.")
 AUDIT_AGAIN = "Still amiss as of {sha}, I am afraid.\n\n```\n{log}\n```"
 AUDIT_FIXED = "All is in order again as of {sha}: {verdict}. I have taken the liberty of closing this."
 REFRESH_TITLE = "tools: refresh the generated files"
-REFRESH_BODY = ("The nightly audit found `main` at {sha} in order against the original ({verdict}), and "
+REFRESH_BODY = ("The audit found `main` at {sha} in order against the original ({verdict}), and "
                 "`make refresh` had the following to say for itself:\n\n```\n{stat}\n```\n\nThese are the "
                 "tracked files only `make refresh` writes (docs/pipeline.md): sizes, stub scores, the "
-                "manifest. Nothing here was written by hand. It touches `tools/`, so it waits for the "
-                "maintainer; I replace this branch each night until it is merged.")
+                "numbers. Nothing here was written by hand. The maintainer's machine merges it once `check` is "
+                "green, unless the manifest itself changed: then it waits for him. The next audit replaces it.")
 REFRESH_STALE = "`main` has caught up with this, so it is no longer wanted. I have closed it."
 
 

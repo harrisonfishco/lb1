@@ -143,12 +143,14 @@
 
     const [libDone, libSize] = D.exe.areas.find(r => r[1] === "static libraries").slice(2).reverse();
     $("#bar").innerHTML = `<u data-w="${exeAt.toFixed(2)}"></u><u data-w="${(100 * (libSize - libDone) / exeSize).toFixed(2)}"></u>`;
-    $("#builds").innerHTML = [["The whole exe", exeAt], ["The game's own code", D.pct]]
+    const X = D.exact;
+    $("#builds").innerHTML = [["exact match", X.exact_match_percent], ["fuzzy match", X.fuzzy_coverage_percent],
+      ["of the code exact", 100 * X.exact_code_bytes / X.code_bytes], ["of the data exact", 100 * X.exact_data_bytes / X.data_bytes]]
       .map(([name, p]) => `<span><b>${down(p, p === 100 ? 0 : 2)}%</b> ${name}</span>`).join("");
 
     const [ours, data] = part(".rdata", ".data");
     const stats = [
-      ["m", C.matched, "functions matched", done ? "all of the game's code" : "of " + num(game) + ", byte for byte"],
+      ["m", X.exact_functions, "functions exact", "of " + num(X.functions) + ", libraries and addresses included"],
       ["m", ours, "bytes of data from source", "of " + num(data) + ": strings, tables, globals"],
       ["", new Set(F.filter(f => f.st === "m").map(f => f.file)).size, "source files", "C and C++ in src/"],
       ["u", exeSize - exeDone, "bytes to go", "until the file's hash is the original's"],

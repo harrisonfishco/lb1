@@ -143,9 +143,10 @@ they feed the site and `make next`:
   `tools/progress.py` prints how many are current, older and never scored.
 `make refresh` followed by an empty `git status` means nothing was stale.
 
-## the nightly audit
+## the audit
 
-CI has no exe, so it judges `src/` against the manifest. Once a night the
+CI has no exe, so it judges `src/` against the manifest. After every merge
+that changes what is built, within about 45 minutes while it is on, the
 maintainer's machine judges main against the exe itself:
 `tools/alfred.py audit` runs `tools/match.py` and `make check` on main's
 head, then, as the repo's GitHub App (Alfred):
@@ -157,8 +158,11 @@ head, then, as the repo's GitHub App (Alfred):
   the `DIFF`/`WRONG`/`VTABLE`/`GAP`/`MISS`/`LINT`/`LAYOUT` lines; on the next
   success, closes it.
 - on success, runs `make refresh`. If a tracked file changed, the diff
-  becomes his one open PR from branch `alfred/refresh`, replaced each night
-  until the maintainer merges it (it touches `tools/`).
+  becomes his one open PR from branch `alfred/refresh`, replaced by each later
+  run. The machine merges it as the maintainer once `check` is green, so the
+  README, the badges and lb1.dev follow main by themselves. If
+  `functions.tsv`, `manifest.tsv` or `consts.tsv` changed it waits for him:
+  those decide what counts as matched.
 
 Only those verdict lines leave the machine: no bytes of the exe, no
 disassembly. A check that could not run (no compiler, no exe) is no
@@ -169,15 +173,15 @@ what `.github/workflows/pr.yml` lists.
 Setup, once, on the machine that has `orig/` and the toolchain:
 
 - a checkout of its own that nothing else uses (the audit resets it to
-  main's head each night), with `orig/LEGOBatman.exe`, the Ghidra project and the
+  main's head each time), with `orig/LEGOBatman.exe`, the Ghidra project and the
   toolchain reachable as in `CONTRIBUTING.md`;
 - the App's private key in `~/.config/lb1-alfred/key.pem` (mode 600) and its
   client id in `~/.config/lb1-alfred/client-id`;
-- a timer that runs, in that checkout, `git fetch` and
-  `git checkout --force --detach` of main's head, then
-  `tools/alfred.py audit` inside `nix develop`. Set `$VC8`, `$WINSDK6` and
-  `$DXSDK` inside it, not before: the dev shell points them at
-  `./toolchain`.
+- a timer that runs every 30 minutes and, if main has moved, does in that
+  checkout `git fetch` and `git checkout --force --detach` of main's head,
+  `tools/alfred.py audit` inside `nix develop`, and the merge above. Set
+  `$VC8`, `$WINSDK6` and `$DXSDK` inside it, not before: the dev shell points
+  them at `./toolchain`.
 
 To refresh without waiting for the timer, start by hand the unit it starts
 (`systemctl --user start lb1-audit.service`). It does nothing if main's head
