@@ -89,7 +89,7 @@ half4 materialEdge_px(half2 uv : TEXCOORD0) : COLOR {
   return half4(0, 0, 0, abs(albedo - lit) * strength);
 }
 
-#line 162 "c:\TT\legobatman1_clean\Batman_Resub2\nu2api\nu3d\Shaders\deferredFilter.hlsl"
+#line 162 "d:\Projects\nu2api\nu3d\Shaders\deferredFilter.hlsl"
 float readDepthFloat(sampler2D tex, float2 coords) { return dot(tex2D(tex, coords), float4(1, 0, 0, 0)); }
 
 #line 166
